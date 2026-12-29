@@ -1,3 +1,4 @@
+import {boothStep,boothVerge} from './lake-garden-entry.js';
 import {westBayLift,westBayVerge,westBays} from './lake-grid.js';
 // Western shore of 祈福湖. The open areas in tools/places.py locate the
 // round lookout and the southern bend. The approach through the trees
@@ -40,7 +41,7 @@ function near(x,z,pad){
   }
   return false;
 }
-export const lakePaving=(x,z)=>near(x,z,0)||sailApproach(x,z)||ringWalk(x,z)||ringEntry(x,z)||southFan(x,z)||galleryLift(x,z)>0||westBayLift(x,z)>0;
+export const lakePaving=(x,z)=>near(x,z,0)||sailApproach(x,z)||ringWalk(x,z)||ringEntry(x,z)||southFan(x,z)||galleryLift(x,z)>0||westBayLift(x,z)>0||boothStep(x,z);
 
 // The original straight footpath is read from the survey, including the
 // bend near the crossing. Leave a flush connection to its eastern edge.
@@ -84,6 +85,7 @@ const grade=(x,z,g,level)=>{
   return g+lawnRise(x,z)+Math.max(0,(level+.42-g)*shore,(crest-g)*Math.max(apron,hill));
 };
 export function lakeFloor(x,z,ground,level){
+  if(boothStep(x,z))return ground(x,z)+.15;
   const h=galleryLift(x,z)||westBayLift(x,z);
   if(h)return ground(x,z)+h;
   if(southFan(x,z))return ground(x,z)+fanLift(z);
@@ -202,6 +204,7 @@ export function lakePlants(items,ground,level,bounds,roads,lake){
   // random sequence elsewhere in the estate.
   for(const t of items){
     clearSailWalk(t);
+    boothVerge(t);
     if(t.k>3||!near(t.x,t.z,.92))continue;
     const x=t.x,z=t.z;
     for(let d=1;d<=15;d++){

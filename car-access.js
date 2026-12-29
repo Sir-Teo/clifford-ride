@@ -195,6 +195,10 @@ export function carAccess({S,CARS,compact,proxy,near,things,traffic,batches,park
       return {k,color,plate};
     }
     const t=spot.parked;
+    // Keep the support plane already solved against the actual pavement
+    // triangles. Read a single instance only when the door is used.
+    const m=t.matrix?.elements??parked.m,j=t.matrix?0:16*t.slot;
+    spot.support={y:m[j+13],pitch:Math.asin(m[j+9]),bank:Math.atan2(m[j+1],m[j+5])};
     cells(things,t.x,t.z,1.5,items=>{
       const i=items.indexOf(t);
       if(i>=0)items.splice(i,1);

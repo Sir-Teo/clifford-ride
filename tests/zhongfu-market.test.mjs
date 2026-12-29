@@ -15,7 +15,7 @@ const site={...W,tops:roofs,buf:m=>meshes[m]??=new W.Buf(),box:(...q)=>boxes.pus
 const items=makeZhongfu(site);
 
 test('the northern shops and western service lane lose only the registered default fronts',()=>{
-  const edges={1705:[6,7,8],1706:[0,3,4],1709:[0],1712:[0]};
+  const edges={1705:[2,6,7,8],1706:[0,3,4],1709:[0],1712:[0]};
   const matches=p=>p.map((q,i)=>i).filter(i=>zhongfuWall(D,p,i));
   const targets=roofs.filter(t=>matches(t.p).length);
   assert.equal(targets.length,4);

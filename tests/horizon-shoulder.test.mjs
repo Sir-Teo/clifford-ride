@@ -104,7 +104,7 @@ test('all 40 tyre contacts in the two lowered rows meet the same triangles as th
 
 test('the slotted piers and hedge stay inside the two boundaries, with a break by the bins',()=>{
   const walls=[],items=[],slots=[],v=p=>new T.Vector3(...p);
-  let rails=0;
+  let rails=0,brass=0;
   const inside=(x,z)=>{
     assert.ok(W.inside(estate,x,z)&&W.inside(district,x,z),[x,z].join());
     assert.ok(W.roadGap(x,z)>.04);
@@ -113,17 +113,21 @@ test('the slotted piers and hedge stay inside the two boundaries, with a break b
     for(const i of [-1,1])for(const j of [-1,1])
       inside(x+i*w*.5*Math.cos(a)+j*l*.5*Math.sin(a),z+j*l*.5*Math.cos(a)-i*w*.5*Math.sin(a));
     if(c==='#484640')slots.push(parkStation(x,z));
-  },buf:m=>({quad(a,b,c,d,n){
+  },buf:m=>({quad(a,b,c,d,n,uv,colour){
     for(const [x,,z] of [a,b,c,d])inside(x,z);
     for(const [q,r]of [[b,c],[c,d]])
       assert.ok(v(q).sub(v(a)).cross(v(r).sub(v(a))).dot(v(n))>1e-8,[a,n].join());
     if(m==='metal'){
       const s=[a,b,c,d].map(([x,,z])=>parkStation(x,z)[0]);
       assert.ok(Math.max(...s)<285.65||Math.min(...s)>287.86);
-      rails++;
+      if(colour[0]===.83){
+        assert.ok(s.every(t=>t>298.9&&t<304.8));
+        brass++;
+      }else rails++;
     }
   }})},items);
   assert.equal(slots.length,10);
+  assert.equal(brass,52);
   assert.ok(rails>330&&rails<450,String(rails));
   assert.equal(walls.length,8);
   assert.equal(items.length,5);

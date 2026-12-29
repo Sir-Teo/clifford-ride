@@ -26,4 +26,16 @@ export function deckEdge(D,p,i){
 export function onDeckDrive(x,z){
   return x>=-621.8&&x<=-530.95&&z>=-605.1&&z<=-443.99;
 }
-export const deckLift=(x,z)=>onDeckDrive(x,z)?.103:0;
+export const deckLift=(x,z)=>zhongfuApron(x,z)?.103:0;
+
+// A parking exit, not a public through road. Continue along the market's
+// western loading aisle to the stub of service road 424.
+export function zhongfuApron(x,z){
+  if(onDeckDrive(x,z))return true;
+  if(x< -627.65||x> -617.48||z> -590||z< -719)return false;
+  return x<=aisleEdge(z);
+}
+
+export function aisleEdge(z){
+  return z> -605.1?-621.8:-617.48-Math.max(0,-701-z)*.283;
+}

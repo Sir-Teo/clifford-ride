@@ -5,6 +5,7 @@ import * as T from '../lib/three.module.min.js';
 import data from '../data/world.json' with {type:'json'};
 import {kerbFrame} from '../kerb-frame.js';
 import {aislePath,hospitalAisle,aisleVerge,aisleLift} from '../hospital-aisle.js';
+import {roundDriveKerb} from '../hospital-round.js';
 import {parkingHeights} from '../parking-pose.js';
 import {roadIndex,blocksTravelLane} from '../navigation.js';
 W.setData(data);
@@ -87,5 +88,34 @@ test('the 603 return has a continuous car-width line past the backs of the bays'
         assert.ok(Math.hypot(side,end)>1.05,[d,q.x,q.z].join());
       }else assert.ok(Math.hypot(a,b)>1.25,[d,q.x,q.z].join());
     }
+  }
+});
+
+test('the striped 601 bed replaces three misplaced bays and leaves a continuous centre line',()=>{
+  const road=W.roads[601],east=kerbFrame(road.p.slice(-2).reverse());
+  for(const d of [2.47,5.33,8.19]){
+    assert.ok(roundDriveKerb(601,...east.point(d,-2.83)));
+    assert.ok(!roundDriveKerb(601,...east.point(d,2.83)));
+  }
+  const moved=before.filter(t=>t.x> -381&&t.x< -368&&t.z> -813&&t.z< -803);
+  assert.equal(moved.length,3);
+  const points=[];
+  for(const t of moved){
+    const c=Math.cos(t.s),s=Math.sin(t.s);
+    for(const dx of [-.84,.84])for(const dz of [-1.37,1.37])points.push([t.x+c*dx+s*dz,t.z-s*dx+c*dz]);
+    for(const u of items)if(u!==t){
+      const x=u.x-t.x,z=u.z-t.z;
+      assert.ok(Math.abs(c*x-s*z)>(u.k===4?2.13:1.58)||
+        Math.abs(s*x+c*z)>(u.k===4?4.89:2.96),[t.x,t.z,u.x,u.z].join());
+    }
+  }
+  paved(points);
+  for(let i=0;i<260;i++){
+    const [x,z]=east.point(i/10,0);
+    for(const [X,Z,w,h,a] of solids){
+      const u=x-X,v=z-Z,c=Math.cos(a),s=Math.sin(a);
+      assert.ok(Math.abs(u*c-v*s)>w/2+1.05||Math.abs(u*s+v*c)>h/2+1.05);
+    }
+    for(const t of items)if(t.k===4)assert.ok(Math.hypot(t.x-x,t.z-z)>3.61);
   }
 });

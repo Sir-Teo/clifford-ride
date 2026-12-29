@@ -11,7 +11,7 @@ These Baidu views date from **2 May 2017**. The parked vehicles, lamps and bin p
 | [Across from 5座](https://map.baidu.com/@12617935.43,2610911.06,19z#panoid=09004800121705021659482229B&panotype=street&heading=156) | An orange scooter, parallel parking and a low clipped edge. |
 | [Garden behind the parked cars](https://map.baidu.com/@12617954.37,2610903.72,19z#panoid=09004800121705021659527359B&panotype=street&heading=144) | White piers with a narrow vertical slot, dark rails between them, planting and trees. |
 | [Two blue bins](https://map.baidu.com/@12617961.25,2610901.58,19z#panoid=09004800121705021659542669B&panotype=street&heading=202) | The bin pair sits along the edge of the planting. |
-| [Yellow hatch and silver saloon](https://map.baidu.com/@12617972.3,2610898.02,19z#panoid=09004800121705021659567979B&panotype=street&heading=190) | The same pale piers and black railings continue behind the cars. The roof of the real yellow car is dark. The game retains its single-colour hatch. |
+| [Yellow hatch and silver saloon](https://map.baidu.com/@12617972.3,2610898.02,19z#panoid=09004800121705021659567979B&panotype=street&heading=190) | The same pale piers and black railings continue behind the cars. The roof of the real yellow car is dark. The two-tone paint follows the car when the player drives it away. |
 | [Dark cars](https://map.baidu.com/@12617978.25,2610896.02,19z#panoid=09004800121705021659582689B&panotype=street&heading=177) and [scooter](https://map.baidu.com/@12617986.76,2610892.84,19z#panoid=09004800121705021700002609B&panotype=street&heading=187) | The rail has a row of diagonal bars at the top. Tree trunks and the clipped hedge screen the lower bars. |
 
 The [ten slotted piers](../horizon-piers.js) and intervening panels fit the available verge. The exact setback is uncertain. Their spacing, height, colours, five tree positions, planting and the break by the bins are estimates. The geometry stops on the road side of the mapped district edge. The low retaining faces join the corrected parking bed to the original bank. Their exposed height follows the terrain. The photographs do not give a reliable height measurement.
@@ -32,6 +32,14 @@ Crossfall below is the difference between the two road edge heights divided by 4
 | 321 m | 13.36% | 2.68% |
 
 At centimetre intervals between stations 263 and 329 m, peak road crossfall falls from 14.20% to 2.93%. Both openings stay under 3%. The [two fitted parking rows](../horizon-shoulder.js) occupy 255.51–273.61 and 275.37–316.72 m. Four terrain cuts follow the bends under the bays. The parking surface rises at an estimated 1.8% from the asphalt and sits up to 93 cm below the old bank at its outer edge. The maintenance cart, first row, gate and garage retain their levels.
+
+## Pulling out on the slope
+
+Compare the [rear roofline](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800121705021659567979B&from=PC), [driver’s side](https://mapsv0.bdimg.com/?qt=pdata&pos=4_2&z=5&sid=09004800121705021659582689B&from=PC) and [adjoining fence](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800121705021659582689B&from=PC). The yellow car carries a dark roof, and diamonds sit between the piers behind it. A supplied close-up of the estate railings gives the outline of the gold motif. Its use at these two panels, the 87 cm width and the exact colour are inferred. [View from the carriageway](../index.html#survey/1327.3/421.42/199/4/61/2.53). Both decorations together add 104 triangles to the metal batch. A 56 cm sampling interval along the two straight-edged retaining strips saves 68 triangles, for a net increase of 36.
+
+The parked SUV at (1337.7, 428.8) previously gained 17 cm in height and tilted sideways by 24° when entering. Rolling tyre contact now uses the cut hillside. [Start beside the SUV](../index.html#bike/1338.37/427.35/3.57), reverse briefly with the steering to the right, steer left as you pull forward and straighten up by the next entrance.
+
+The [departure check](../tests/horizon-departure.cjs) stages the walker at each of 11 driver or passenger doors for independent runs. All 11 cars stopped on road 241, between 13.11 and 14.58 m from their starting positions. The centres finished at least 1.6 m inside the road. At 50 ms per frame the largest height change was 1.31 cm rounded up, and the greatest body roll was 2°. These measurements agree in full Chromium and compact touch WebKit.
 
 ## Checks
 

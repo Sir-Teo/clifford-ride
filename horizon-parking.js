@@ -25,6 +25,7 @@ export {parkPoint,parkStation,parallelRows,southCuts} from './horizon-shoulder.j
 
 const black=[.017,.022,.027],slate=[.079,.101,.142],wine=[.346,.033,.041];
 const silver=[.484,.526,.557],white=[.822,.838,.854];
+// Station 301.11 uses the two-tone hatch paint in assets.js.
 const places=[
   [238.52,black,0],[244.63,wine,3],
   [258.33,wine,0],[263.89,silver,3],[269.24,white,2],

@@ -34,6 +34,12 @@ let SHEET;
 export {SHEET as vehiclePlateSheet};
 function carPaint(map,moving,street){const m=new T.MeshStandardMaterial({map,roughness:.6,metalness:0,envMapIntensity:1.15});
   m.onBeforeCompile=s=>{s.uniforms.carL=moving?carLight:{value:0};s.uniforms.sheet={value:SHEET};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float kind;'+(moving?'attribute float plate;':'')+'varying float vK,vFr;flat varying float vNo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=kind;vFr=position.z;\n#ifdef USE_INSTANCING\nvNo=floor(64.*fract('+(moving?'plate/64.+.004':'sin(dot(floor(instanceMatrix[3].xz*4.),vec2(12.9898,78.233)))*437.585')+'));\n#else\nvNo=0.;\n#endif\nif(kind>3.5 && mod(vNo,4.)>2.5)transformed.x*=480./440.;');
+    // The two-tone hatch at 天湖居 6座 keeps its livery when driven or
+    // left elsewhere. The instance tint travels with the vehicle.
+    s.vertexShader=s.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
+#ifdef USE_INSTANCING_COLOR
+if(position.y>1.36 && all(equal(instanceColor,vec3(.92,.618,.012))))vColor.rgb=vec3(.018,.021,.026);
+#endif`);
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vK,vFr;flat varying float vNo;uniform float carL;uniform sampler2D sheet;').replace('#include <color_fragment>',`float pt=vK<.5?clamp(sampledDiffuseColor.a*2.-1.,0.,1.):0.;bool gl=vK>.5&&vK<1.5,lp=vK>1.5&&vK<2.5;
 #ifdef USE_COLOR
 diffuseColor.rgb*=mix(vec3(1.),vColor,pt);

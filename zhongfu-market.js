@@ -5,7 +5,7 @@ import {deckEdge} from './zhongfu-site.js';
 import {square} from './zhongfu-square.js';
 
 const sites=[
-  [1705,[6,7,8],'-6173,-7260,-6169,-7167,-6175,-6930,-6176,-6058,-5300,-6043,-5335,-6868,-5331,-7228,-5606,-7239,-5623,-7254'],
+  [1705,[2,6,7,8],'-6173,-7260,-6169,-7167,-6175,-6930,-6176,-6058,-5300,-6043,-5335,-6868,-5331,-7228,-5606,-7239,-5623,-7254'],
   [1706,[0,3,4],'-5469,-7338,-5211,-7338,-5211,-7695,-5352,-7695,-5470,-7604'],
   [1712,[0],'-5370,-7341,-5372,-7246,-5330,-7245,-5335,-6868,-5221,-6866,-5211,-7338'],
   // This boundary coincides with the mall wall and projects a few
@@ -349,6 +349,25 @@ function arcade(f,side){
   }
 }
 
+// Service elevation behind the ramp. A deep shadow band, blank panels,
+// ochre pilasters and rainwater pipes replace the unrelated shops.
+function loadingWall({L,block,plane,top}){
+  const width=L/11;
+  plane(0,L,3,top-3,.071,'#d7cbb6');
+  plane(0,L*.54,3,5.46,.102,'#413f39');
+  block(L/2,top-.56,.26,L,.35,.63,'#706c61');
+  for(let i=0;i<11;i++){
+    const a=i*width,b=a+width;
+    plane(a+.52,b-.19,8.62,top-9.59,.137,'#eae2cd');
+    block(a+.21,3.8,.214,.43,top-4.22,.41,i<6?'#b3976e':'#b8a688');
+    if(i%2===1){
+      block(a+.59,4.3,.323,.122,top-4.98,.142,silver,'metal');
+      for(const y of [6,10,14])block(a+.59,y,.323,.175,.082,.2,'#5c5751','metal');
+    }
+  }
+  for(let j=0;j<3;j++)block(L-.93,4.67+j*.248,.193,1.7,.188,.264,'#295779');
+}
+
 export function makeZhongfu(W){
   if(!W.D?.fuyi)return [];
   const items=[];
@@ -360,6 +379,7 @@ export function makeZhongfu(W){
     const draw=i=>frame(W,t,i,id===1708?.021:.042);
     if(id===1705){
       main=true;
+      loadingWall(draw(2));
       bank(draw(6));draw(7);
       const f=draw(8);
       entrance(f);supermarket(f);

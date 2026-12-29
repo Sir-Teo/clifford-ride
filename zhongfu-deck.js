@@ -1,6 +1,7 @@
 // 钟福广场. Two open car lanes are visible between the rows of columns.
 // Only the piers, stairs, shopfronts and parked vehicles block a rider.
 import {parkingShade} from './garden-concrete.js';
+import {westAisle} from './zhongfu-aisle.js';
 import {deckLanes} from './zhongfu-arcade.js';
 import {deckCourts} from './zhongfu-tennis.js';
 
@@ -165,6 +166,7 @@ export function zhongfuDeck(W){
   const items=[];
   materials(W);
   floor(W,items);
+  westAisle(W);
   undercroft(W);
   stairs(W,-586.1,-548.42);
   stairs(W,-575.31,-501.5);

@@ -4,7 +4,8 @@ import data from '../data/world.json' with {type:'json'};
 import roofs from '../data/compact.json' with {type:'json'};
 import * as W from '../world.js';
 import {fuyiLift} from '../fuyi.js';
-import {zhongfuSite} from '../zhongfu-site.js';
+import {westAisle} from '../zhongfu-aisle.js';
+import {zhongfuSite,zhongfuApron} from '../zhongfu-site.js';
 import {zhongfuDeck} from '../zhongfu-deck.js';
 
 W.setData(data);
@@ -65,3 +66,25 @@ for(const compact of [true,false]){
     }
   });
 }
+
+test('the western loading aisle connects both sides to 424 and stops at the paving',()=>{
+  const meshes={},boxes=[],solids=[];
+  westAisle({...W,buf:m=>meshes[m]??=new W.Buf(),box:(...q)=>boxes.push(q),solid:(...q)=>solids.push(q)});
+  assert.equal(solids.filter(a=>a[2]===.41).length,17);
+  assert.equal(solids.filter(a=>a[2]===.385).length,7);
+  assert.equal(solids.filter(a=>a[2]===.264).length,2);
+  for(const x of [-625.14,-620.67])for(let z=-610;z>=-719;z-=.25){
+    const X=x+Math.max(0,-702-z)*(-625.14-x)/17;
+    assert.equal(fuyiLift(X,z),.103);
+    assert.ok(solids.every(([a,b,w,d])=>Math.abs(X-a)>w/2+1.05||Math.abs(z-b)>d/2+1.05));
+  }
+  for(const [x,z] of [[-628,-650],[-617,-678],[-621,-718],[-625,-720],[-623,-589]])
+    assert.equal(zhongfuApron(x,z),false);
+  const faces=Object.values(meshes).reduce((total,m)=>{
+    const original=m.I.slice(0,m.ni);
+    m.orient();
+    assert.deepEqual(m.I.subarray(0,m.ni),original);
+    return total+m.ni/3;
+  },0);
+  assert(faces+boxes.length*12<=2500);
+});

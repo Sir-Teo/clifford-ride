@@ -1,25 +1,64 @@
 // 环湖北路 at the east end of the bridge. See docs/lake-garden-entry.md.
 // The dark English panel reads down, with upright characters beside it.
 function lettering(g,w,h){
-  g.fillStyle='#14849a';
-  g.fillRect(w*.635,0,w*.365,h);
-  g.fillStyle='#fffcf2';
-  g.font='bold '+Math.round(w*.223)+'px sans-serif';
-  [...'烧烤园'].forEach((c,i)=>g.fillText(c,w*.815,h*(.255+.236*i)));
-  g.translate(w*.31,h*.537);
+  // Reuse one sign plane. The blue crest and the round red badge
+  // project beyond the panel, so leave their corners transparent.
+  g.scale(w/92,h/158);
+  g.fillStyle='#172856';
+  g.fillRect(0,18,75,140);
+  g.fillStyle='#168ca0';
+  g.fillRect(37,18,38,140);
+  g.fillStyle='#fffef4';
+  g.font='bold 22px sans-serif';
+  [...'烧烤园'].forEach((c,i)=>g.fillText(c,55,54+30*i));
+  g.save();
+  g.translate(18.5,18);
+  g.rotate(Math.PI/4);
+  g.fillStyle='#172856';g.fillRect(-12.5,-12.5,25,25);
+  g.fillStyle='#25628d';g.fillRect(-11,-11,22,22);
+  g.rotate(-Math.PI/4);
+  g.fillStyle='#dce8df';g.fillRect(-10,-4,20,2);
+  g.fillStyle='#3e9e98';g.fillRect(-11,0,22,4);g.fillRect(-7,6,14,2);
+  g.restore();
+  // The smaller badge's symbol is indistinct in both panoramas.
+  g.fillStyle='#ede7d8';g.beginPath();g.arc(75,19,15,0,2*Math.PI);g.fill();
+  g.fillStyle='#a13656';g.beginPath();g.arc(75,19,13,0,2*Math.PI);g.fill();
+  g.translate(18.5,94);
   g.rotate(Math.PI/2);
-  g.font='bold '+Math.round(w*.272)+'px sans-serif';
-  g.fillText('BBQ Garden',0,0,h*.834);
+  g.fillStyle='#fffef4';
+  g.font='bold 18px sans-serif';
+  g.fillText('BBQ Garden',0,0,111);
 }
 
+// A short concrete return from the avenue pavement to booth 55.
+// Use the existing, higher sidewalk beyond the 6.6 m edge of road 620.
+const boothX=549.92,boothZ=593.41,angle55=.315,c=Math.cos(angle55),s=Math.sin(angle55);
+export function boothStep(x,z){
+  if(x<549||x>552||z<593||z>596)return false;
+  const dx=x-boothX,dz=z-boothZ,u=dx*c-dz*s,v=dx*s+dz*c;
+  return u>-.83&&u<.83&&v>.81&&v<1.91&&
+    (550.9-x)*87.1+(z-575.4)*29.3>=6.6*Math.hypot(87.1,29.3);
+}
+export function boothVerge(t){
+  if(t.k!==2||t.x<546||t.x>551)return;
+  if(t.x===550.2&&t.z===594.4){t.x=548.1;t.z=593.3}
+  if(t.x===548.8&&t.z===594.7){t.x=547.6;t.z=592.5}
+  if(t.x===548.3&&t.z===594.7){t.x=547.9;t.z=594.1}
+  if(t.x===546.5&&t.z===595){t.x=546.2;t.z=594.1}
+}
 export function gardenEntry({ground,box,cyl,sign,solid}){
-  const x=549.92,z=593.41,y=ground(x,z)+.142,a=.315,C=Math.cos(a),S=Math.sin(a);
+  const x=boothX,z=boothZ,y=ground(x,z)+.142,a=angle55,C=c,S=s;
   const wall='#e6dfca',trim='#fff8e2',glass='#344957';
   const at=(u,v)=>[x+C*u+S*v,z-S*u+C*v];
   function part(u,v,b,w,h,d,color,m='plain'){
     const [X,Z]=at(u,v);
     box(m,X,y+b,Z,w,h,d,color,a);
   }
+  const [px,pz]=at(0,1.36);
+  const dh=ground(px,pz),du=ground(px+.5*C,pz-.5*S)-ground(px-.5*C,pz+.5*S),
+    dv=ground(px+.5*S,pz+.5*C)-ground(px-.5*S,pz-.5*C);
+  box('plain',px+.09*(du*C+dv*S),dh-.032,pz+.09*(dv*C-du*S),
+    1.66*Math.hypot(1,du),.18,1.1,'#b4b09c',a,-Math.atan(dv),Math.atan(du));
   // Moulded guard cabin, glazed door towards the bridge, side window
   // facing the avenue. The beacon and notices remain unlit.
   part(0,0,-.56,1.66,.61,1.77,'#aaa394');
@@ -43,9 +82,9 @@ export function gardenEntry({ground,box,cyl,sign,solid}){
   const X=546.88,Z=595.18,h=ground(X,Z),angle=.917;
   box('metal',X,h-.19,Z,.094,2.128,.083,'#324353',angle);
   box('plain',X,h+.419,Z,.755,1.41,.082,'#182753',angle);
-  sign?.('',X+.043*Math.sin(angle),h+1.124,Z+.043*Math.cos(angle),angle,.748,1.4,
-    {bg:'#172856',glow:0,draw:lettering,pixelsPerMetre:156});
-  box('plain',X-.108,h+1.731,Z+.144,.354,.354,.096,'#2f7884',angle,0,Math.PI/4);
+  const sn=Math.sin(angle),cs=Math.cos(angle);
+  sign?.('',X+.044*sn+.085*cs,h+1.214,Z+.044*cs-.085*sn,angle,.92,1.58,
+    {glow:0,draw:lettering,pixelsPerMetre:132});
   solid(X,Z,.755,.09,angle);
 }
 

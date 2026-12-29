@@ -2,6 +2,29 @@
 
 This pass covers the 24 named housing and commercial polygons of Clifford Estates, the public spaces between them, and the routes crossing the game boundary. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## From a parked car to the road
+
+The [bay test](../tests/car-bays.cjs) checks a selectable approach, initial movement and an exit. It also checks that the selected body retains its original height and angles. The [four route tests](car-entry.md#leaving-the-parking-space) go further. Full Chromium and compact WebKit used the same controls and steering model for these departures.
+
+| Start | Destination | What the drive revealed |
+| --- | --- | --- |
+| [天湖居 south shoulder](horizon-shoulder.md#pulling-out-on-the-slope) | 祈福天湖一街 | The original hillside could tilt a car on entry. Eleven tight parallel spaces now have tested routes into the lane. |
+| [祈福医院 parking aisle](hospital-601.md#eastbound-departure-from-the-deep-row) | Road 67 via 601, 600, 603, 613 and 612 | Three cars obstructed the drive beside a hedge. The west row now holds them. The continuous test covers 492.68 m. |
+| [钟福广场 undercroft](zhongfu-deck.md#driving-out-along-the-west-wall) | Road 424 | The service lane extends the reachable drive past the car park. The test ends 156.39 m from the starting bay. |
+| [环湖北路 beside the lake](lake-garden-entry.md#from-the-lakeside-parking-bay-to-booth-55) | 烧烤园 on 717, then booth 55 on foot | The front step now meets the pavement and the shrubs leave the door clear. |
+
+To locate parking manoeuvres for further testing, run `BAY_REACH=1 node tests/car-bays.cjs`. Each line of JSON gives the profile and a `manoeuvres` list with coordinates, nearest road ID, reverse clearance and forward clearance. The check tries 1 cm and then 10 cm intervals up to 4 m on the original heading. With less than 4 m clear in both directions, a driver may need to turn or reverse. There were 689 such cars in full and 706 in compact, including 668 shared positions. The largest group by nearest road was 241 (59 cars in each profile).
+
+| Further areas to drive | Full | Compact |
+| --- | ---: | ---: |
+| 学院路 · 192 | 38 | 38 |
+| 绿怡南路 · 4 | 26 | 25 |
+| 倚湖路 · 19 | 25 | 25 |
+| Western loop · 20 | 21 | 21 |
+| 福怡路 · 649 | 20 | 20 |
+
+Two starting points on 192 are (244.51, −464.8) and (235.53, −349.4). The first has 1.1 m behind and 1.5 m ahead. The second has 1.3 and 1.4 m. Compare the profiles at (−162.5, −288.4) on road 7 and (751.87, −538.39) near road 672, both flagged only in full. The independent browser runs pause or stage through traffic. They do not establish a complete route from every bay.
+
 ## Driving between streets
 
 After [taking a car](car-entry.md), drive through the [hospital junction](hospital-link.md#turning-south-of-the-link). Two 113° turns between roads 609 and 612 that failed with the original parking now pass. Other changes connect the [环湖北路 crossings](east-court.md#lower-turn-at-环湖北路), level the [祈福大道 landing](avenue-approach.md#northern-landing-at-the-palm-circle) and clear the [绿怡花园 ramp](luyi-verge.md#the-turn-from-十八街).

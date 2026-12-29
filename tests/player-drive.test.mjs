@@ -187,3 +187,65 @@ test('a stationary follow arm keeps easing without tracing the same obstruction 
   d.move(player,.05,gas,0);
   changed(()=>camera(1.5,1.1));
 });
+
+test('the market aisle joins both ways and still respects walls, water and its outer edge',()=>{
+  const model={halfWidth:.97,halfLength:2.39,root:{},lighting:{},update(){}};
+  const d=driver({model,veh:[],nearRoad:()=>null,clearFoot:open,
+    blocked:(x,z)=>z< -19,inWater:(x,z)=>z>19,apronSurface:(x,z)=>x<4&&x> -4});
+  for(const h of [0,Math.PI]){
+    assert.ok(d.clear(0,0,h));
+    assert.ok(!d.clear(4,0,h));
+    assert.ok(!d.clear(0,-18,h));
+    assert.ok(!d.clear(0,18,h));
+  }
+});
+
+test('a traffic sweep matches checking every body on every substep including an approaching bus',()=>{
+  const road={p:[[0,120],[0,-140]],L:[0,260],len:260,w:120,c:4};
+  const {nearRoad}=roadIndex([road]);
+  for(const v of [18,-6])for(const steer of [0,.4,-.65]){
+    const model={halfWidth:.97,halfLength:2.39,root:{},lighting:{},axles:{rear:1.41},update(){},select(){}};
+    const access={nearby:()=>({x:0,z:0,h:0,v,k:1}),take:t=>t};
+    let reads=0;
+    const veh=Array.from({length:29},()=>({get x(){reads++;return 85},z:0,h:1}));
+    const bus={bus:true,x:null,z:-Math.sign(v)*11,h:0};
+    veh.push(bus);
+    const d=driver({model,veh,access,nearRoad,clearFoot:open,blocked:()=>false,
+      inWater:()=>false,ground:()=>0,lift:()=>0,surf:()=>0});
+    const player={...car(),dist:0};
+    assert.ok(d.enter(player,player,0));
+    const ref={...d.car},axes={...gas,gas:Math.sign(v),steer};
+    let checked=0;
+    for(let i=0;i<36;i++){
+      if(i===1)bus.x=0;
+      driveStep(ref,.05,axes,(x,z,h)=>{checked++;return d.clear(x,z,h)},1.41);
+      reads=0;
+      d.move(player,.05,axes,0);
+      assert.equal(reads,29);
+      for(const key of ['x','z','h','v','steer','brake'])assert.equal(d.car[key],ref[key]);
+      if(!ref.v)break;
+    }
+    assert.ok(checked>6);
+    if(!steer)assert.equal(ref.v,0);
+  }
+});
+
+test('the measured support plane follows a parked car through a short reversal and a return to its seat',()=>{
+  const {d,player,access}=streetDriver();
+  access.nearby=()=>({x:0,z:0,h:0,k:1,support:{y:.2,pitch:.02,bank:-.01}});
+  assert.ok(d.enter(player,player,0));
+  assert.equal(d.car.y,.2);
+  assert.equal(d.car.bank,-.01);
+  assert.equal(d.car.pitch,.02);
+  d.move(player,.3,{...gas,gas:-1},0);
+  const first=d.car.y;
+  assert.ok(first>.17&&first<.2);
+  assert.ok(d.exit(player));
+  access.nearby=()=>undefined;
+  assert.ok(d.enter(player,player,0));
+  assert.equal(d.car.y,first);
+  d.move(player,1.3,gas,0);
+  assert.equal(d.car.y,0);
+  assert.equal(d.car.pitch,0);
+  assert.equal(d.car.bank,0);
+});

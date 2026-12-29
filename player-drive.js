@@ -77,10 +77,10 @@ export function overlaps(x,z,s,c,w,l,other){
     Math.abs(a*dx+b*dz)<L+l*cos+w*sin&&Math.abs(b*dx-a*dz)<W+w*cos+l*sin;
 }
 
-export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,surf,veh,trafficOffset,access,trunk}){
+export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,surf,veh,trafficOffset,access,trunk,apronSurface}){
   let car,active=false,orbit=0,tilt=0,hold=0,arm=7.65,yaw=0;
   let width=model.halfWidth,length=model.halfLength,offsets=[0,length-.78,.78-length];
-  let spec,apron;
+  let spec,apron,departure;
   function nearby(p,ray){
     if(active)return;
     const target=access?.nearby(p,car,ray);
@@ -101,14 +101,16 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
     }
     return true;
   }
-  function clear(x,z,h,advance=false){
+  function clear(x,z,h,advance=false,traffic=veh){
     const s=Math.sin(h),c=Math.cos(h);
     let inLane=true;
     for(let i=0;i<offsets.length;i++){
       const o=offsets[i],X=x+o*s,Z=z-o*c;
       // Kerbside bays and forecourts lie outside the road graph. Allow
       // manoeuvring there until both axles are on a motor road.
-      if(!insideRoad(X,Z,margins[i])){
+      // The market loading aisle connects directly to its road. Accept
+      // each probe on that surveyed surface in either direction.
+      if(!insideRoad(X,Z,margins[i])&&!apronSurface?.(X,Z)){
         if(!apron||(X-apron.x)**2+(Z-apron.z)**2>apron.range)return false;
         inLane=false;
       }
@@ -116,7 +118,7 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
       const radius=apron&&o!==0?Math.min(width,.91):width+.043;
       if(blocked(X,Z)||inWater(X,Z)||!clearFoot(X,Z,radius))return false;
     }
-    for(const f of veh)if(f.x!=null&&overlaps(x,z,s,c,width+.065,length+.075,f))return false;
+    for(const f of traffic)if(f.x!=null&&overlaps(x,z,s,c,width+.065,length+.075,f))return false;
     if(inLane&&advance&&apron&&(x-apron.x)**2+(z-apron.z)**2>9)apron=null;
     return true;
   }
@@ -173,12 +175,26 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
     const gap=ahead-(f.bus?5.3:2.38)-length*along-width*side;
     return Math.max(0,(gap-1.28-wet*1.2)*.85);
   }
-  function pose(travel,night,dt){
+  function pose(travel,night,dt,support){
     const {x,z,h}=car;
     if(travel||car.y==null){
       const fit=movingPose(x,z,Math.sin(h),-Math.cos(h),model.axles,ground,lift);
       car.y=surf(x,z)+fit.rise;
       car.pitch=fit.pitch;car.bank=fit.bank;
+      // Fade the difference between a parked triangle fit and the cheaper
+      // rolling sample as the footprint leaves its bay. Reversing back
+      // within the bay restores the same contact, even on a slope.
+      if(support){
+        departure={x,z,y:support.y-car.y,pitch:support.pitch-car.pitch,bank:support.bank-car.bank};
+      }
+      if(departure){
+        const d=Math.hypot(x-departure.x,z-departure.z)/length;
+        if(d>=1)departure=null;
+        else{
+          const w=(1-d)*(1-d)*(1+2*d);
+          car.y+=departure.y*w;car.pitch+=departure.pitch*w;car.bank+=departure.bank*w;
+        }
+      }
     }
     model.lighting.parked=!active;
     model.update({...car,travel,night,dt});
@@ -192,6 +208,7 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
     if(!spot){apron=previous;return false}
     if(spot===car)apron=previous;
     else if(access){
+      departure=null;
       if(car&&(!spec.quick||target))access.leave(car,spec,length);
       spec=target?access.take(spot):access.starter();
       model.select(target?spec:undefined);
@@ -218,7 +235,7 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
         if(clear){orbit=angle;hold=.6;break}
       }
     }
-    pose(0,night,0);
+    pose(0,night,0,spot.support);
     Object.assign(player,{x:car.x,y:car.y,z:car.z,h:car.h,dx:0,dz:0,v:car.v,tunnel:null,on:nearRoad(car.x,car.z,street)});
     return true;
   }
@@ -246,9 +263,22 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
     }
     return false;
   }
-  const canAdvance=(x,z,h)=>clear(x,z,h,true);
+  // Traffic poses are fixed during one driveStep. Bound the entire
+  // swept centre, including the yaw about the rear axle, once per frame.
+  const candidates=[];
+  const canAdvance=(x,z,h)=>clear(x,z,h,true,candidates);
   function move(player,dt,axes,night){
-    const d=driveStep(car,dt,axes,canAdvance,model.axles?.rear);
+    const rear=model.axles?.rear??1.35;
+    if(car.v||axes.gas){
+      const reach=10+dt*(Math.abs(car.v)+5.1*dt)*(1+.225*rear);
+      let n=0;
+      for(const f of veh){
+        const x=f.x;
+        if(x!=null&&Math.abs(x-car.x)<=reach&&Math.abs(f.z-car.z)<=reach)candidates[n++]=f;
+      }
+      candidates.length=n;
+    }
+    const d=driveStep(car,dt,axes,canAdvance,rear);
     pose(d,night,dt);
     if(!d&&player.v===car.v){player.dx=player.dz=0;return}
     const dx=car.x-player.x,dz=car.z-player.z;

@@ -64,3 +64,17 @@ With Playwright and a local source server, set `RIDE_URL` and `CHROMIUM_PATH`. R
 * `node tests/local-wheels.cjs` renders one front wheel on each of the ten local models at rest, moving, reversed back to its starting angle and steered. Both browser profiles recovered the original image after reversing.
 * `node tests/car-entry.cjs` and `WEBKIT=1 node tests/car-entry.cjs` exercise mouse, keyboard and touch, including direct selection of a parked car and a moving car. Each walked between two cars, pulled out 5 m, checked an approaching car stopped 6 m away, returned to the first car, then took over a moving car at 2.28 m/s. Traffic was staged on the same street.
 * `QUALITY=full node tests/driving.cjs` and `WEBKIT=1 node tests/driving.cjs` check driving, Gate 5, walking into 105 and returning to reverse out.
+
+## Leaving the parking space
+
+The [driver](../player-drive.js) uses the same levelled parking ground as the parked cars at 天湖居, the club lot and 倚云居. On taking a car, its [stored matrix](../car-access.js) supplies the height, pitch and roll already fitted to the road mesh. The residual correction fades smoothly as the centre moves half a car length from the bay. Reversing a short distance within that footprint retains the fit. A vehicle left elsewhere after a switch uses its new matrix. The fleet check compares all 8,491 accessible initial poses to the original matrices, including the steep northern spaces at 天湖居 where the previous roll difference reached 33.72°.
+
+The west service aisle at 钟福广场 accepts the same tyre probes in either direction as the approach to 424. This keeps collisions with the parapet, shop walls, water and parked cars in effect. The short manoeuvring allowance is still available at other parking spaces.
+
+Run `node tests/horizon-departure.cjs` and `node tests/hospital-departure.cjs`, then repeat with `WEBKIT=1`. Both `node tests/zhongfu-drive.cjs` and `node tests/lake-garden-bay.cjs` exercise both profiles in one run. All four support `SHOTS` pointing to an existing folder. See [route coverage](estate-coverage.md#from-a-parked-car-to-the-road) for results and remaining gaps.
+
+### Traffic checks during steering
+
+Other vehicles hold their poses while one frame of player movement is integrated. The maximum reach for that frame includes the current speed, acceleration and rotation around the rear axle. A short candidate list now replaces the full traffic scan at each 120 Hz substep. The [comparison test](../tests/player-drive.test.mjs) checks forwards, reverse, turns, and a bus appearing in the path.
+
+The [driver benchmark](../tools/estate-traffic.cjs) uses a flat unobstructed street and repeats the same 18,000 movement updates with 30 vehicles on desktop or 14 in the touch profile. It alternates the prior driver at `d37c6ba` and the current driver, discards four warmups and reports the median of nine runs. At a 30 Hz input cadence, time fell from 11.1 to 6.4 ms in Chromium and 5 to 4 ms in WebKit. Travel distances matched at 20, 30 and 60 Hz between versions. The benchmark excludes rendering, terrain sampling cost and live traffic simulation. The combined app and shared module grew by 2,584 bytes to 3,115,570 bytes gzipped across the four areas. World data stayed at 841,318 bytes gzipped.

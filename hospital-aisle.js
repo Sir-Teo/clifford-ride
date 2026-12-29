@@ -14,6 +14,7 @@ function onBay(d,t,pad){
   return rows.some(([l,s,n,w])=>Math.abs(t)<w+pad&&s*t>0&&d>=l-pad&&d<=l+n*pitch+pad);
 }
 export function aisleLift(x,z){
+  if(x> -381&&x< -368&&z> -813&&z< -803&&eastBay(x,z))return .146;
   if(outside(x,z))return 0;
   const p=station(x,z,-8.46,8.46);
   return p&&(Math.abs(p[1])<=2.94||onBay(...p,0)) ? .146 : 0;
@@ -34,6 +35,7 @@ export function aisleVerge(items){
       t.s=Math.atan2(-v,u);
       t.parkModel=2;
     }
+    if(t.x> -381&&t.x< -352&&t.z> -817&&t.z< -803&&!eastVerge(t))continue;
     if(!outside(t.x,t.z)){
       if(t.k===4&&[[-430.7,-783.5],[-438.5,-781.4],[-425.5,-784.9]].some(([x,z])=>t.x===x&&t.z===z)){
         displaced.push(t);
@@ -65,6 +67,7 @@ export function aisleVerge(items){
 }
 export function hospitalAisle(W){
   const lane=W.buf('lane',-415,-802),plain=W.buf('plain',-415,-802);
+  eastBed(W,lane,plain);
   const at=(d,t,h)=>{const [x,z]=point(d,t);return [x,W.ground(x,z)+h,z]};
   function strip(l,r,a,b,h,color,B=lane){
     const n=Math.ceil((r-l)/1.24),m=Math.ceil(Math.abs(b-a)/1.78);
@@ -117,5 +120,70 @@ export function hospitalAisle(W){
     last=post;
     const [X,Y,Z]=at(d,4.78+(i===7?.49:0),0);
     W.box('hedge',X,Y-.165,Z,2.46,.728,1.173,'#78a346',a);
+  }
+}
+
+// Short, rounded bed on the right as drivers look east along 601.
+// Measure east from the road cap and south from the lane centre.
+const angle=Math.atan2(34.4,128.4),c=Math.cos(angle),s=Math.sin(angle);
+const east=(d,t)=>[-381.2+c*d+s*t,-811.8-s*d+c*t];
+export function eastBay(x,z){
+  const X=x+381.2,Z=z+811.8,d=X*c-Z*s,t=X*s+Z*c;
+  return d>=1.04&&d<=9.62&&t>=2.74&&t<=8.42;
+}
+function eastVerge(t){
+  if(t.k===4){
+    // The procedural row put bumpers in the lane and over the bed.
+    // Reuse the cars in the three perpendicular stalls to its west.
+    const i=[-363.7,-358.4,-353.2].indexOf(t.x);
+    if(i!==-1){
+      [t.x,t.z]=east(2.47+i*pitch,5.61);
+      t.s=angle;
+    }
+  }else if(t.k<2){
+    if(t.x===-371.4)[t.x,t.z]=east(11.55,6.92);
+    if(t.x===-375.6)[t.x,t.z]=east(14.62,6.91);
+    if(t.x===-360.2)[t.x,t.z]=east(18.03,4.74);
+  }else if(t.k===2){
+    const d=(t.x+381.2)*c-(t.z+811.8)*s,y=(t.x+381.2)*s+(t.z+811.8)*c;
+    if(d>.7&&d<21&&y>2.5&&y<8.65)return false;
+  }
+  return true;
+}
+function eastBed(W,lane,plain){
+  const point=(d,t,h)=>{
+    const [x,z]=east(d,t);
+    return [x,W.ground(x,z)+h,z];
+  };
+  function patch(B,d,w,h,paint){
+    for(let j=0;j<4;j++){
+      const t=2.74+1.42*j;
+      const q=[[d,t],[d,t+1.42],[d+w,t+1.42],[d+w,t]].map(([a,b])=>point(a,b,h));
+      B.quad(...q,[0,1,0],q.map(([x,,z])=>[x*.643,z*.643]),paint);
+    }
+  }
+  for(let i=0;i<6;i++)patch(lane,1.04+1.43*i,1.43,.146,[.328,.312,.297]);
+  for(let i=0;i<=3;i++)patch(plain,1.005+pitch*i,.07,.162,[.76,.731,.675]);
+  const dark='#333036',gold='#efb230';
+  // Follow the crown in short sections, with a chamfer at the tip.
+  const edge=[[9.95,3.07],[18,3.07],[19.44,3.9],[20.3,5.52],[20.3,7.9]];
+  for(let i=1;i<edge.length;i++){
+    const [l,a]=edge[i-1],[r,b]=edge[i],w=Math.hypot(r-l,b-a);
+    const n=Math.round(w/1.13),yaw=angle-Math.atan2(b-a,r-l);
+    for(let j=0;j<n;j++){
+      const f=(j+.5)/n,[x,y,z]=point(l+(r-l)*f,a+(b-a)*f,-.06);
+      W.box('plain',x,y,z,w/n+.014,.305,.195,(j+i)%2?gold:dark,yaw);
+    }
+    const [x,y,z]=point((l+r)/2-.47*(b-a)/w,(a+b)/2+.47*(r-l)/w,-.12);
+    W.box('hedge',x,y,z,w+.08,.784,.83,'#68863b',yaw);
+    W.solid(x,z,w,.88,yaw);
+  }
+  const [x,y,z]=point(12.68,3.68,0);
+  W.box('metal',x,y-.07,z,.102,3.39,.102,dark,angle);
+  W.box('metal',x,y+3.05,z,.82,.066,.067,dark,angle);
+  for(const a of [-.375,.375]){
+    const X=x+c*a,Z=z-s*a;
+    W.box('plain',X,y+3.09,Z,.23,.31,.23,'#ecd59a',angle);
+    W.box('metal',X,y+3.4,Z,.355,.096,.355,dark,angle);
   }
 }

@@ -11,7 +11,7 @@ function margins({buf,ground,walls},row){
   const height=(s,t)=>Math.max(ground(...pos(s,t))+.047,bed(s,t)+.094);
   const green=[.097,.148,.056],earth=[.224,.223,.197];
   for(let i=1;i<row.length;i++){
-    const a=row[i-1],b=row[i],n=Math.ceil((b-a)/.48);
+    const a=row[i-1],b=row[i],n=Math.ceil((b-a)/.56);
     walls.push([...pos(a,5.131),...pos(b,5.131)]);
     const [x,z]=pos(a,5.15),[X,Z]=pos(b,5.15),len=Math.hypot(X-x,Z-z),N=[(Z-z)/len,0,(x-X)/len];
     const edge=buf('plain',x,z);
@@ -40,6 +40,24 @@ function margins({buf,ground,walls},row){
 
 const facing='#e0dcd0',lintel='#ede9da',shade='#484640';
 const stations=[[276.58,281.048,285.516],[288.045,292.61,297.215,301.88,306.588,311.326,315.923]];
+// The two panels behind the yellow hatch. Stand the brass clear
+// of the upright bars and reuse their metal batch.
+function crest(sheet,point,normal){
+  const brass=[.83,.516,.108];
+  function path(points){
+    for(let i=1;i<points.length;i++){
+      const [x,y]=points[i-1],[X,Y]=points[i],scale=.014/Math.hypot(X-x,Y-y);
+      const a=(y-Y)*scale,b=(X-x)*scale;
+      sheet.quad(point(x+a,y+b),point(X+a,Y+b),point(X-a,Y-b),point(x-a,y-b),normal,uv,brass);
+    }
+  }
+  path([[0,.436],[.436,0],[0,-.436],[-.436,0],[0,.436]]);
+  for(const d of [-1,1]){
+    path([[0,.215],[d*.064,.151],[d*.098,.077],[d*.183,.125],[d*.267,.132],[d*.242,.046],
+      [d*.335,.057],[d*.426,0]]);
+    path([[d*.426,0],[d*.298,.012],[d*.199,-.03],[d*.07,-.129],[0,-.141]]);
+  }
+}
 function railings({ground,buf,box},array){
   const base=s=>ground(...pos(s,5.72));
   const t=5.697,metal=[.039,.043,.041];
@@ -63,6 +81,10 @@ function railings({ground,buf,box},array){
       const [x,z]=pos(m,t);
       return [x,foot+(y-foot)*(m-a)/(s-a)+h,z];
     };
+    if(s===301.88||s===306.588)crest(sheet,(d,h)=>{
+      const [x,y,z]=p((u+v)/2+d,1.07+h);
+      return [x+.026*N[0],y,z+.026*N[2]];
+    },N);
     const tape=(m,y,n,h,k)=>sheet.quad(p(m,y),p(m,y+k),p(n,h+k),p(n,h),N,uv,metal);
     for(const h of [.267,1.421,1.677])tape(u,h,v,h,.036);
     const n=2*Math.ceil(L/.375);

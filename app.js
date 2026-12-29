@@ -79,6 +79,7 @@ import {yihuNorth} from './yihu-north.js';
 import {xiaofengStreet} from './xiaofeng-street.js';
 import {northPaths} from './horizon-paths.js';
 import {northBank} from './horizon-bank.js';
+import {zhongfuApron} from './zhongfu-site.js';
 import {parkingGround} from './horizon-north.js';
 import {parkClears,parkLift as tianhuParkingLift} from './horizon-parking.js';
 import {driveFloor,onDrive} from './horizon-drive.js';
@@ -1143,7 +1144,8 @@ const fuhuaLift=fuhuaWalk(W);
 const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefined;
 const parkingBase=D.tianhuPark?parkingGround(ground):ground;
 const parkingBed=D.clubKerb?lotGround(parkingBase):parkingBase;
-const lakePath=(x,z)=>D.waterClub&&atClubWalk(x,z)||mall&&(westCourtLift(x,z)>0||wonderEastLift(x,z)>0)||D.banshan&&x>=1094&&z>=220&&(banshanLift(x,z,W.ground)>0||hillsideLift(hillDoors,x,z,W.ground)>0)||
+const tyreBed=D.yiyunCourt?yiyunBed(parkingBed):parkingBed;
+const lakePath=(x,z)=>D.zhongfu&&zhongfuApron(x,z)||D.waterClub&&atClubWalk(x,z)||mall&&(westCourtLift(x,z)>0||wonderEastLift(x,z)>0)||D.banshan&&x>=1094&&z>=220&&(banshanLift(x,z,W.ground)>0||hillsideLift(hillDoors,x,z,W.ground)>0)||
   D.mingjia&&x>=895&&z< -505&&mingjiaLift(x,z,W.ground)>0||D.hujing&&southBayLift(x,z)>0||D.kangyi&&(kangyiArcLift(x,z)>0||padLift(x,z,W.ground)>0)||
   D.avenueApproach&&(insideBeds(x,z)||circleWalk(x,z)>0||circleLift(x,z)>0)||D.shoreCourt&&shoreCourtLift(x,z,W.ground)>0||D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.kornvilleEntry?.innerCars&&villaCourtLift(x,z)>0||D.avenuePalms&&(gardenPlayLift(x,z)>0||x< -166.9&&palmRowLift(x,z)>0)||D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.kornvilleEntry&&sideGateLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.qiTurn&&qiTurnLift(x,z)>0||D.qiTenth&&qiTenthLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||D.qiNorth&&(qingyiPassage(x,z)||lowPad(x,z))||D.qiNorth&&qiNorthLift(x,z)>0||D.qiRim&&rimLift(x,z)>0||D.qiWest&&(qiWestLift(x,z)>0||turnLift(x,z)>0||parallelLift(x,z)>0)||D.qiSecond&&secondLift(x,z)>0||D.qiCircle&&qiCircleBay(x,z)||D.qiVerge&&vergeBay(x,z)||D.qiJunction&&junctionLift(x,z)>0||D.qiEntry&&(entryApron(x,z)||entryBay(x,z))||D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
@@ -1704,7 +1706,7 @@ function overheadCars(cars,x,z,limit,radiusSq){
 // Fit parked cars once, before splitting the same matrices across all LODs.
 {
   const o=by[4];
-  poseParkedCars(o,CARS.cars,S,W.mats,D.yiyunCourt?yiyunBed(parkingBed):parkingBed,by[5],!CARS.trim);
+  poseParkedCars(o,CARS.cars,S,W.mats,tyreBed,by[5],!CARS.trim);
   // The fitted covers follow two different body profiles. Leave the
   // fallback proxies bare when the detailed vehicle pack is unavailable.
   const cover=fittedCovers(W);
@@ -1927,7 +1929,9 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batc
     m.instanceMatrix.array.set(mx.elements,16*f.i);
   }
   for(const m of vcar)m.instanceMatrix.needsUpdate=true;vbus[0].instanceMatrix.needsUpdate=vbus[1].instanceMatrix.needsUpdate=true}
-const blocked=(x,z)=>{if(D.fuyi&&atFuyiBed(x,z))return true;for(const p of bldH.get(x,z))if(W.inside(p,x,z))return true;return false};
+// Empty collision cells are read only. Reuse them for the 120 Hz bumper probes.
+const emptyContacts=[];
+const blocked=(x,z)=>{if(D.fuyi&&atFuyiBed(x,z))return true;for(const p of bldH.get(x,z,emptyContacts))if(W.inside(p,x,z))return true;return false};
 const sites=crossingSites(W.roads,blocked,thingH,roadH);
 const life=makeLife({sites,S,compact,camera:cam,sunDirection:sdir,touch:reduced,W,lift,advance,dodge,surf,veh,blocked,scoot:CARS,gates:GATES});
 // street signs at junctions
@@ -1960,13 +1964,13 @@ const access=carAccess({S,CARS,playerBody:playerModel.root,compact,proxy:carProx
     if(Math.abs(y-p.y)>1.1)return false;
     return seatPath(p,x,z,wallH,blocked);
   }});
-const driving=driver({access,
+const driving=driver({access,apronSurface:D.zhongfu?zhongfuApron:undefined,
   trunk(x,z){
-    for(const item of thingH.get(x,z))if(item.k<2&&(item.x-x)**2+(item.z-z)**2<.81)return true;
+    for(const item of thingH.get(x,z,emptyContacts))if(item.k<2&&(item.x-x)**2+(item.z-z)**2<.81)return true;
     return false;
   },model:playerModel,nearRoad,clearFoot,
   blocked:(x,z)=>D.mingwang&&mingwangStairs(x,z)||blocked(x,z),
-  inWater:drivingWater(W,nearRoad),ground,lift,surf,veh,trafficOffset:laneOffset});
+  inWater:drivingWater(W,nearRoad),ground:tyreBed,lift,surf,veh,trafficOffset:laneOffset});
 const dash=dashboard();
 const headlights=()=>Math.max(TIMES[time].n,weather.rain.value*.65);
 const follow=followCamera((x,z,eye)=>{
@@ -1989,11 +1993,11 @@ const follow=followCamera((x,z,eye)=>{
 });
 function clearFoot(x,z,r){
   if(busBlocked(x,z,r))return false;
-  for(const [a,b,c,d] of wallH.get(x,z)){
+  for(const [a,b,c,d] of wallH.get(x,z,emptyContacts)){
     const u=c-a,v=d-b,t=clamp(((x-a)*u+(z-b)*v)/(u*u+v*v||1),0,1);
     if((x-a-t*u)**2+(z-b-t*v)**2<r*r)return false;
   }
-  for(const item of thingH.get(x,z)){
+  for(const item of thingH.get(x,z,emptyContacts)){
     const dx=x-item.x,dz=z-item.z;
     if(item.k===4){
       const c=Math.cos(item.s),s=Math.sin(item.s);
@@ -2027,7 +2031,7 @@ function slide(x,z){
     const a=door.pass(x,player.z,null,player.y)?x:player.x;
     return [a,door.pass(a,z,null,player.y)?z:player.z];
   }
-  for(const [a,b,c,d] of wallH.get(x,z)){
+  for(const [a,b,c,d] of wallH.get(x,z,emptyContacts)){
     const u=c-a,v=d-b,t=clamp(((x-a)*u+(z-b)*v)/(u*u+v*v||1),0,1);
     const dx=x-a-t*u,dz=z-b-t*v,r=Math.hypot(dx,dz);
     if(r<.285&&r>0){
@@ -2035,7 +2039,7 @@ function slide(x,z){
       z+=dz*(.285/r-1);
     }
   }
-  for(const p of thingH.get(x,z)){
+  for(const p of thingH.get(x,z,emptyContacts)){
     const dx=x-p.x,dz=z-p.z;
     if(p.k===4){
       const c=Math.cos(p.s),s=Math.sin(p.s),u=dx*c-dz*s,v=dx*s+dz*c;
@@ -2977,6 +2981,9 @@ function hud(){
     const reverse=Math.cos(player.h-player.tunnel.h)<0;
     const metres=Math.round(reverse?player.tunnel.s:W.tunnel.length-player.tunnel.s);
     t=(lang==='zh'?(reverse?'鸿福路':'金山大道方向'):(reverse?'Hongfu Rd':'Towards Jinshan Ave'))+' · '+metres+(lang==='zh'?' 米':' m');
+  }else if(D.zhongfu&&zhongfuApron(x,z)){
+    const aisle=z< -605.1;
+    [nm,t]=lang==='zh'?['钟福广场',aisle?'西侧通道':'停车场']:['Zhongfu Plaza',aisle?'West service lane':'Car park'];
   }else if(n?.r.i===717&&n.e<.5){
     [nm,t]=lang==='zh'?['烧烤园入口桥','祈福湖']:['BBQ Garden bridge','Clifford Lake'];
   }else if(n?.r.i===713&&n.e<.5&&z>601&&z<675){
