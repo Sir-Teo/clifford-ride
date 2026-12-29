@@ -117,3 +117,32 @@ test('gate figures keep their height across detail switches and resample on a ne
   }
   assert.equal(samples,2);
 });
+
+test('a gate resident outside the view keeps a cached pose for turns and low sun',()=>{
+  const geometry=new T.BufferGeometry(),material=new T.MeshBasicMaterial();
+  const camera=new T.PerspectiveCamera(60,1,.1,200),sunDirection=new T.Vector3(0,1,0);
+  const g=[0,21,.1,'talk',3];
+  let samples=0;
+  const life=makeLife({S:new T.Scene(),camera,sunDirection,W:{roads:[],at(){}},veh:[],
+    surf:()=>{samples++;return 1},blocked:()=>false,
+    scoot:{scoot:[geometry],scootM:material},gates:[g]});
+  life.people.length=0;
+  const lod=[0,1].map(()=>({m:new T.InstancedMesh(geometry,material,1),
+    iF:new T.InstancedBufferAttribute(new Float32Array(3),3)}));
+  life.dress({who:[{lod}],dur:{talk:3},clips:{talk:[0,24]}});
+  const step=()=>{
+    life.update(.05,0,0,true,99);
+    return lod[1].m.count;
+  };
+  assert.equal(step(),0);
+  camera.rotation.y=Math.PI;
+  assert.equal(step(),1);
+  const pose=lod[1].m.instanceMatrix.array.slice(),phase=lod[1].iF.array.slice();
+  camera.rotation.y=0;
+  assert.equal(step(),0);
+  sunDirection.set(0,.1,-.995);
+  assert.equal(step(),1);
+  assert.equal(samples,1);
+  assert.deepEqual(lod[1].m.instanceMatrix.array,pose);
+  assert.notDeepEqual(lod[1].iF.array,phase);
+});

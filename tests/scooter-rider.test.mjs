@@ -111,3 +111,34 @@ test('the fleet keeps rider paint, plate and helmet through a slot change and br
   step(true,false);
   for(const mesh of [bikes,trim,helmets])assert.equal(mesh.visible,false);
 });
+
+for(const compact of [false,true])test('turning away keeps motion and shadow casters, compact='+compact,()=>{
+  const S=new T.Scene(),camera=new T.PerspectiveCamera(60,1,.1,200);
+  const sunDirection=new T.Vector3(0,1,0),road={c:5,len:200,w:10,s:true};
+  camera.position.set(3,1.5,50);
+  const life=makeLife({S,touch:true,compact,camera,sunDirection,
+    W:{roads:[road],at:(r,d)=>[3,d,0,1]},surf:()=>0,veh:[],blocked:()=>false,
+    advance:(o,d)=>{o.d+=d;return true},dodge:(x,z)=>[x,z],
+    scoot:{scoot:[scooterModel()],scootM:new T.MeshStandardMaterial(),
+      trim:{g:new T.BoxGeometry(),m:new T.MeshStandardMaterial()}}});
+  const [a,b]=life.people.slice(26,28);
+  life.people.splice(0,life.people.length,a,b);
+  for(const [o,d] of [[a,20],[b,70]])Object.assign(o,{r:road,d,dir:1,v:5,sp:5,wall:0,out:0});
+  const bikes=S.getObjectByName('Moving scooters'),trim=S.getObjectByName('Moving scooter trim');
+  const helmets=S.getObjectByName('Rider helmets'),figures=S.children.filter(m=>m.geometry.attributes.iA);
+  const turn=(heading,slots)=>{
+    camera.rotation.y=heading;
+    life.update(.05,3,50,true,0);
+    for(const mesh of [bikes,trim,helmets])assert.equal(mesh.count,slots.length);
+    assert.equal(figures.reduce((n,m)=>n+m.count,0),slots.length);
+    assert.deepEqual(Array.from(trim.geometry.attributes.scooterID.array.slice(0,slots.length)),slots);
+  };
+  turn(0,[0]);
+  const prior=a.travel;
+  for(let i=0;i<12;i++)turn(Math.PI,[1]);
+  assert.ok(a.travel>prior+1&&a.z>21);
+  turn(0,[0]);
+  assert.ok(Math.abs(bikes.instanceMatrix.array[14]-a.z)<.001);
+  sunDirection.set(0,.1,-.995);
+  turn(0,[0,1]);
+});

@@ -99,6 +99,26 @@ The table totals nine street views measured with `tests/render-submissions.cjs` 
 | 1200 × 720 shadow triangles | 1,426,135 | 1,316,843 | 7.7% |
 | 1200 × 720 draw calls | 4,157 | 4,093 | 1.5% |
 
+## People and scooters outside the frame
+
+Riders and walkers keep moving when the camera turns away. On both profiles we now skip drawing them, including the people at the gates, when neither the person nor a conservative allowance for their shadow can reach the frame. The allowance grows as the sun drops. Campus walkers still decide which side to pass on before this check.
+
+Across nine paired frames in daylight, at dusk and at night, every RGBA byte matched after refreshing shadows. The reference includes all nearby people and scooters even behind the camera.
+
+| Browser | Reference triangles | With visibility check | Draw calls saved across nine frames |
+| --- | ---: | ---: | ---: |
+| Desktop Chromium | 62,972,405 | 58,013,293 | 128 |
+| Compact WebKit | 11,877,418 | 10,939,186 | 56 |
+
+Desktop submits 7.9% fewer triangles in these views. At the [south lake gate](../index.html#survey/384/870.6/0/-5/67/2.45), the daytime reduction is 1,218,512 triangles. Mobile already skipped many people outside the frame, so its comparison with the uncapped reference includes earlier savings. These are rendering counts with forced shadow updates. Frame time on a phone depends on its GPU and the route.
+
+Run against an unbundled local server with `RIDE_URL` pointing to its root.
+
+```sh
+RANGE=crowd QUALITY=full node tests/traffic-range.cjs
+RANGE=crowd WEBKIT=1 node tests/traffic-range.cjs
+```
+
 ## Reproducing the checks
 
 Use Node 24 and the packaging commands in [the Pages workflow](../.github/workflows/pages.yml). The generated files go under `site/bundles/`. Serve `site` on port 8791. With Playwright and its browsers installed, run the following from the repository root.

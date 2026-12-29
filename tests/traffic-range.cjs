@@ -7,6 +7,7 @@ async function run(){
   const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8793/');
   assert(['127.0.0.1','localhost','[::1]'].includes(url.hostname));
   const phone=!!process.env.WEBKIT,ground=process.env.RANGE==='ground',markings=process.env.RANGE==='markings';
+  const crowd=process.env.RANGE==='crowd';
   const browser=await (phone?webkit:chromium).launch(phone?{}:{
     executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
   });
@@ -21,7 +22,13 @@ async function run(){
       let seed=66;
       Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
     });
-    if(ground||markings)await page.route('**/static-range.js',async r=>{
+    if(crowd)await page.route('**/life.js',async r=>{
+      const response=await r.fetch(),source=await response.text();
+      const body=source.replaceAll('view.intersectsSphere(bounds)','(window.unlimited||view.intersectsSphere(bounds))');
+      assert.notEqual(body,source);
+      await r.fulfill({response,body});
+    });
+    else if(ground||markings)await page.route('**/static-range.js',async r=>{
       const response=await r.fetch();
       const source=await response.text();
       const body=markings?source.replace('bindRange(mesh,bounds,parts,count,reach);',
@@ -43,7 +50,13 @@ async function run(){
     await page.goto(url.href);
     await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:90000});
     let saved=0;
-    const poses=markings?[
+    const poses=crowd?[
+      [384,870.6,0,-5,67,2.45],[384,870.6,180,-5,67,2.45],
+      [-293.83,-232.37,296,8,54,1.79],[395.82,-339.31,268.89,-1.6,37.65,1.21],
+      [744,-615,299,4,66,2.2],[-549,380.8,270,-3,65,1.75],
+      [237,-405,285,-4,65,1.8,1],[384,870.6,0,-5,67,2.45,1],
+      [744,-615,299,4,66,2.2,2]
+    ]:markings?[
       [277,872,2,-7,72,2.5],[277,872,180,0,72,2.5],[-338,-255,116,-3,65,1.9],
       [307.65,-135,0,2,67,1.68],[139,-68.3,90,-3,68,2.1],[409,383,0,-2,70,2],
       [99.8,-37.89,90,3,70,2.3],[416,221,270,-3,60,1.8],[111.6,-80,181,0,76,1.71],
@@ -58,9 +71,10 @@ async function run(){
     ]:[[-398,-808,255,-6,73,2.15],[-445,-786,36,-6,72,2.1],[554,859,344,-4,64,2.06],
       [307.65,-135,0,2,67,1.68],[-1106.68,354.7,113,31,47,1.21],[590,-897,41,30,71,1.7]];
     for(const pose of poses){
-      const stats=await page.evaluate(async([x,z,hdg,v,fov,h])=>{
+      const stats=await page.evaluate(async({pose:[x,z,hdg,v,fov,h,time=0],crowd})=>{
         const W=await import('./world.js');
         const {cam,R,player}=ride,gl=R.getContext();
+        if(crowd)ride.setTime(time);
         Object.assign(player,{x,z,h:hdg*Math.PI/180});
         for(let i=0;i<5;i++)ride.tick(.05);
         cam.position.set(x,W.ground(x,z)+h,z);
@@ -75,20 +89,24 @@ async function run(){
           gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
           return {calls,triangles,pixels};
         };
+        // Repack at the fixed camera and simulation time before each
+        // shadow refresh. Keep the whole population in the reference.
+        const repack=()=>{if(crowd)ride.life.update(0,player.x,player.z,true,time===2?34:99,player,time===2)};
         const meshes=window.trafficMeshes||[];
         window.unlimited=true;
         const hooks=meshes.map(({onBeforeRender,onBeforeShadow})=>({onBeforeRender,onBeforeShadow}));
         const noop=()=>{};
         for(const m of meshes)m.onBeforeRender=m.onBeforeShadow=noop;
-        frame();
+        repack();frame();
         const a=frame();
         meshes.forEach((m,i)=>Object.assign(m,hooks[i]));
         window.unlimited=false;
+        repack();
         const b=frame();
         let delta=0;
         for(let i=0;i<a.pixels.length;i++)if(a.pixels[i]!==b.pixels[i])delta++;
         return {before:a.triangles,after:b.triangles,calls:a.calls-b.calls,delta,gl:gl.getError()};
-      },pose);
+      },{pose,crowd});
       console.log(pose[0],stats);
       assert.equal(stats.gl,0);
       assert.equal(stats.delta,0);
