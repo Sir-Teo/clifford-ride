@@ -82,8 +82,6 @@ export function garden(env){
     }
     if(s)plant(x,z,1,s,h,[1.12,1.26,1]);
   }
-  // The west doorway is flanked by a palm, clear of the approach.
-  plants.push({x:630.4,z:-815.03,k:1,s:.64,c:[1.24,1.32,1.15],azimuth:1.52});
   // Low planting under the first helix. Leave room for the radial arms.
   island(708.3,-792.6,2.35,0,33.17);
   island(719.5,-800.4,1.32,0,33.17);

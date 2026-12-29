@@ -1,5 +1,6 @@
 import {wonderlandNorth} from './wonderland-north.js';
 export {blocksWonderlandDoors} from './wonderland-north.js';
+import {wonderlandEast} from './wonderland-east.js';
 import {shoppingCentre,wallSeed} from './architecture.js';
 
 // The three shopping streets and the southwest bevel have individual elevations.
@@ -33,7 +34,7 @@ export function wonderlandFront(site,env){
     const count=Math.ceil(length/10.5),w=length/count;
     for(let e=0;e<count;e++){
       const s=(e+.5)*w,[,,Z]=point(s,0,0);
-      if(i===6 && Math.abs(Z+832)<w/2+5)continue;
+      if(i===6 && (Math.abs(Z+832)<w/2+5 || e>=10&&e<=12))continue;
       const grade=Math.min(lo,Math.max(base(e*w),base(s),base((e+1)*w))+.12);
       const y=grade+fh+.46,h=top-y-.15;
       const corner=i===7 || i===6 && e>=21;
@@ -52,5 +53,6 @@ export function wonderlandFront(site,env){
       }
     }
   }
+  wonderlandEast(env,top);
   return wonderlandNorth(site,env);
 }

@@ -1,3 +1,4 @@
+import {atClubWalk} from './club-bridge-walk.js';
 import {lobbyLight} from './tower-entry.js';
 import {clubClock} from './club-clock.js';
 // Club on the east side of 福华路. The export supplies the exterior and
@@ -47,6 +48,7 @@ function atClock(x,z){
   return x>621.93&&x<635.5&&Math.abs(z+808.7)<(x>=631.62?5.55:x>=629.39?4.44:2.96);
 }
 export function atWaterClub({x,z,k}){
+  if(k<=4&&x>=621.7&&x<636&&z>=-835.9&&z< -812)return true;
   if(clubHallBlocked({x,z,k}))return true;
   if(k<3&&x>622&&z>=-754.6&&z< -728&&x<655){
     const a=Math.atan2(z+754.4,654.8-x);
@@ -72,7 +74,7 @@ function atEntrance(x,z){
     Math.hypot(x-654.8,z+754.4)<=outerRadius(Math.atan2(z+754.4,654.8-x))+.06;
 }
 export function waterClubLift(x,z){
-  return atEntrance(x,z) ? .085 : atClock(x,z) ? .074 : 0;
+  return atEntrance(x,z) ? .085 : atClock(x,z) ? .074 : atClubWalk(x,z) ? .099 : 0;
 }
 
 const uv=(w,h)=>[[0,0],[w,0],[w,h],[0,h]];
@@ -157,6 +159,9 @@ function glazing(e,u,w,y,Y,id,recess=false,business=false){
   if(!recess)block(u,y-.14,.116,w+.23,.14,.25,trim);
 }
 
+const westCuts=L=>[[.31,30.2],[36,50.9],[61.9,L-.31]];
+const mainLevels=[37.64,41.64,45.35,slab];
+
 function frontage(env,i,a,b,south=false){
   const e=edge(env,a,b),{L,block,panel,pos,yaw}=e;
   const cap=south?shops:slab;
@@ -188,10 +193,10 @@ function frontage(env,i,a,b,south=false){
     return;
   }
 
-  const levels=south?[33.91,37.64,41.35,shops]:[37.64,41.64,45.35,slab];
+  const levels=south?[33.91,37.64,41.35,shops]:mainLevels;
   // Divide the long west face around the actual shopping bridge head.
   // No relief or glazing projects through the portal at z=-832.
-  const cuts=west?[[.31,30.2],[36,50.9],[61.9,L-.31]]:[[.31,L-.31]];
+  const cuts=west?westCuts(L):[[.31,L-.31]];
   for(const [l,r] of cuts){
     const count=Math.max(1,Math.round((r-l)/(service?5.8:4.85))),w=(r-l)/count;
     for(let j=0;j<count;j++){
@@ -457,7 +462,21 @@ export function compactClubClock(env,p){
   if(!clubFootprint(p))return;
   netMaterial(env.mats);
   env.mats.clubWest??=westGlass();
-  clubClock(env);
+  // Two panes per bay over the plaster in compact-blocks. Keep the
+  // clock and bridge openings on the same grid as the full frontage.
+  const e=edge(env,p[5],p[6]);
+  for(const [a,b] of westCuts(e.L)){
+    const n=Math.round((b-a)/4.85),w=(b-a)/n;
+    for(let j=0;j<n;j++){
+      const u=a+w*(j+.5);
+      for(let f=0;f<4;f++){
+        const y=f?mainLevels[f-1]+.54:33.255,Y=mainLevels[f]-.61;
+        e.panel(u-w/2+.44,u+w/2-.44,y,Y,.04,'#3c6164','clubWest');
+        e.panel(u-.047,u+.047,y,Y,.065,dark,'metal');
+      }
+    }
+  }
+  clubClock(env,36);
   clockRail(env,p);
 }
 

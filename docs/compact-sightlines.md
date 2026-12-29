@@ -114,3 +114,20 @@ The compact model reuses a fence corner when the next home ends at the same poin
 In the full export fixture this took the combined geometry from 349,877 to 347,976 vertices. The compactHome batch kept all 133,920 indices. The savings of 1,901 vertices represent 60,832 bytes of attribute data at 32 bytes per vertex. Actual street batches split at 500 m boundaries and omit the generic shells replaced by site models. The fixture isolates the effect on the shared geometry.
 
 Against c13c48c the compressed startup scripts grew from 3,034,853 to 3,043,040 bytes across the eastern and lakeside passes. The packed world remained 841,318 bytes compressed. Both profiles launched directly into the aerial 3D view. The [eastern walk](../tests/estate-east.cjs) uses normal movement ticks to climb each tower doorstep and the kindergarten stairs. The [street selection comparison](../tests/estate-bands.cjs) matched 624 compact and 696 full samples, using 103,528 and 142,216 bytes respectively. The route check completed all 556 directions per profile on the first attempt.
+
+## Looking across the mall
+
+The 181 m north wall and 239 m east wall exceeded the old 132 m limit. [Wall selection](../wall-view.js) now accepts opaque panels up to 256 m. Consecutive rectangles in one mesh can act as one wall only when their entire shared edge coincides, with identical horizontal direction, length and facing. [Tests](../tests/wall-view.test.mjs) include a slit, an offset and a diagonal view past an edge. The foundation behind the east shop fronts reaches the upper wall. The open arcades retain their cutouts.
+
+The comparison switches between the selector in f5c5b39 and the revised one in a single loaded scene with the same geometry. It fixes the simulation tick, camera and random seed, and refreshes shadows in both draws. The figures include shadow submissions. They measure work sent to WebGL, not frame time. Each pair of PNGs matched byte for byte across 24 poses in each of three configurations, including night, overhead, school and residential views. All 72 checks returned GL error 0.
+
+| Street camera | Browser and profile | Calls before → after | Triangles before → after |
+| --- | --- | ---: | ---: |
+| [North entrance](../index.html#survey/417.78/-907.48/175/12/55/2.25) | Chromium 1032 × 632 full | 1,619 → 1,197 | 10,700,031 → 2,827,386 |
+| North entrance | Chromium compact | 1,082 → 956 | 831,470 → 483,144 |
+| North entrance | WebKit 390 × 844 compact | 570 → 450 | 627,785 → 317,304 |
+| [East doors](../index.html#survey/600/-748/270/8/68/2) | Chromium full | 1,613 → 1,201 | 10,492,861 → 2,501,820 |
+| East doors | Chromium compact | 1,142 → 925 | 2,042,870 → 577,612 |
+| East doors | WebKit compact | 473 → 419 | 501,590 → 373,432 |
+
+The 24 poses also include open views where the selector saved no work. The subsequent mobile clock and street plate changes are outside this comparison. Across the combined pass, the two startup scripts grew from 3,049,939 to 3,056,641 gzip bytes (+6,702, about 0.22%). The packed world stayed at 841,318 gzip bytes.

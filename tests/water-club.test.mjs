@@ -149,6 +149,12 @@ test('compact mode keeps the clock, plaque, roof guards and threshold within 5,0
   assert.deepEqual(Object.keys(materials).sort(),['clubMesh','clubWest']);
   assert.equal(walls.length,3);
   assert.equal(cells.clubMesh.nv,8);
+  const panes=cells.clubWest;
+  assert.equal(panes.nv,19*4*4);
+  for(let i=2;i<panes.nv*3;i+=3){
+    const z=panes.P[i];
+    assert.ok(Math.abs(z+832)>2.7&&Math.abs(z+808.7)>5.4);
+  }
   const triangles=boxes.length*12+Object.values(cells).reduce((sum,b)=>sum+b.ni/3,0);
   assert.ok(triangles<5000,'triangles '+triangles);
   const landing=cells.plain.P.subarray(0,cells.plain.nv*3);

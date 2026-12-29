@@ -134,3 +134,47 @@ test('shared ground tiles can be revisited after releasing every uploaded CPU at
   assert.notDeepEqual(draw(Math.PI),ranges);
   assert.deepEqual(draw(0),ranges);
 });
+
+test('wide retail frontages stop at their actual ends, including from an oblique street',()=>{
+  for(const width of [180.5,239.1]){
+    const {camera,view}=wall({x:width/2,z:-30,halfHeight:10});
+    const a=view();
+    assert.ok(hidden(volume(0,0,-85),a));
+    assert.ok(hidden(volume(width-3,0,-60),a));
+    assert.ok(!hidden(volume(width+2,0,-60),a));
+    assert.ok(!hidden(volume(0,21,-60),a));
+    camera.position.x=width/2-4;
+    assert.ok(hidden(volume(width/2,0,-60),view()));
+    assert.ok(!hidden(volume(width/2+6,0,-60),view()));
+  }
+});
+
+test('a continuous foundation and upper panel screen a box across the joint only when flush',()=>{
+  function panels({gap=0,dx=0,dz=0,reverse=false,split=false}={}){
+    const g=new T.BufferGeometry(),p=[],ids=[];
+    function add(l,r,y,Y,z,rev=false){
+      const k=p.length/3;
+      p.push(l,y,z,r,y,z,r,Y,z,l,Y,z);
+      for(const i of rev?[0,2,1,0,3,2]:[0,1,2,0,2,3])ids.push(k+i);
+    }
+    add(-90,90,-4,0,-20);
+    if(split){
+      add(-90,-4,0,12,-20);
+      add(4,90,0,12,-20);
+    }else add(-90+dx,90+dx,gap,12,-20+dz,reverse);
+    g.setAttribute('position',new T.Float32BufferAttribute(p,3));
+    g.setIndex(ids);
+    const m=new T.Mesh(g,new T.MeshStandardMaterial());
+    const scene=new T.Scene(),cam=new T.PerspectiveCamera(63,1,.1,800);
+    staticRange(m,'plain');
+    scene.add(m);scene.updateMatrixWorld();cam.updateMatrixWorld();
+    return wallView({info:{render:{frame:1}}},scene,cam);
+  }
+  const across=volume(0,0,-60,2);
+  const joined=panels();
+  assert.equal(joined.length,1);
+  assert.ok(hidden(across,joined));
+  for(const change of [{gap:.001},{dx:.01},{dz:.02},{reverse:true},{split:true}])
+    assert.ok(!hidden(across,panels(change)),JSON.stringify(change));
+  assert.ok(!hidden(volume(0,12,-60),panels({split:true})));
+});

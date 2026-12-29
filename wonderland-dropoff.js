@@ -72,7 +72,7 @@ export function hoopRails({ground,buf,lin,box,solid},rail,runs){
 
 // Original drawing after the eastern entrance visible in the 2022 view.
 // The two rows of raised white lettering sit over a bright skyline.
-function parkSign(g,w,h){
+export function parkSign(g,w,h){
   g.clearRect(0,0,w,h);
   g.save();g.scale(w/800,h/440);
   const colors=['#db3945','#3baddd','#9ebc29','#fab925','#e43f82','#42c3b3'];

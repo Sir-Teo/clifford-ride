@@ -31,15 +31,16 @@ export function bridgePlans(tops,ground){
     const roof=Math.min(y+3.8,mall.top-.42);
     if(roof-y<3.1)continue;
     const piers=(east?[578,589,609,630]:[-619,-585.6]).map(v=>v-start);
-    const stair=east?length-4.4:length+schoolEnd.first;
+    // The clubhouse end continues straight into the building. Only
+    // the school end has a photographed exterior return.
     const top=y+.35;
-    const foot=ground(...(east?point(stair,15):point(length+schoolEnd.second,-schoolEnd.west)))+.04;
-    const risers=east?Math.ceil((top-foot)/.165):2*Math.ceil((top-foot)/.33);
-    const flights=east?3:2;
-    const run=east?13:2*(schoolEnd.turn-schoolEnd.west)+schoolEnd.landing-schoolEnd.turn;
-    const tread=(run-(east?3:schoolEnd.landing-schoolEnd.turn))/risers;
+    const foot=east?top:ground(...point(length+schoolEnd.second,-schoolEnd.west))+.04;
+    const risers=east?0:2*Math.ceil((top-foot)/.33);
+    const flights=east?0:2;
+    const run=east?0:2*(schoolEnd.turn-schoolEnd.west)+schoolEnd.landing-schoolEnd.turn;
+    const tread=east?0:(run-schoolEnd.landing+schoolEnd.turn)/risers;
     const panels=east?10:6;
-    plans.push({east,point,length,y,roof,piers,stair,run,top,foot,flights,risers,tread,panels});
+    plans.push({east,point,length,y,roof,piers,run,top,foot,flights,risers,tread,panels});
   }
   return plans;
 }
@@ -56,7 +57,7 @@ const white='#f3efe5',stone='#c5b69d',steel='#869494',dark='#32454a';
 
 export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob}){
   for(const bridge of bridgePlans(tops,ground)){
-    const {east,point,length:L,y,roof,piers,stair,top,panels}=bridge;
+    const {east,point,length:L,y,roof,piers,top,panels}=bridge;
     const angle=east?0:-Math.PI/2;
     const pt=(s,h,d)=>{
       const [x,z]=point(s,d);
@@ -109,23 +110,18 @@ export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob})
       block(L/2,roof+.06,edge,L,.115,.54,white);
       block(L/2,roof-.38,edge,L,.05,.49,east?'#a33c4a':'#ac9b83');
 
-      // A side opening interrupts the truss and handrails at the stair.
-      const runs=east?(side<0?[[0,L]]:[[0,stair-1.4],[stair+1.4,L]]):
-        (side<0?[[0,L+schoolEnd.front]]:[[0,L]]);
-      for(const [a,b] of runs){
-        const posts=Math.ceil((b-a)/2);
-        for(let i=0;i<=posts;i++)block(a+(b-a)*i/posts,top,rail,.054,1.21,.07,steel);
-        for(const h of [.36,.77,1.18])block((a+b)/2,top+h,rail,b-a,.066,.07,steel);
-        if(b-a<1)continue;
-        const count=Math.max(1,Math.round((b-a)/(L/panels)));
-        for(let i=0;i<2*count;i++){
-          const x=a+(b-a)*i/(2*count),u=a+(b-a)*(i+1)/(2*count);
-          // Two parallel shoes per diagonal on the east span. The school
-          // view shows deep white box members below a pale raised spine.
-          for(const off of east?[-.094,.094]:[0])
-            beam('metal',pt(x,i%2?roof-.24:y+.36,edge+off),
-              pt(u,i%2?y+.36:roof-.24,edge+off),east?.15:.34,east?.31:.39,white);
-        }
+      const a=0,b=!east&&side<0?L+schoolEnd.front:L;
+      const posts=Math.ceil((b-a)/2);
+      for(let i=0;i<=posts;i++)block(a+(b-a)*i/posts,top,rail,.054,1.21,.07,steel);
+      for(const h of [.36,.77,1.18])block((a+b)/2,top+h,rail,b-a,.066,.07,steel);
+      const count=Math.max(1,Math.round((b-a)/(L/panels)));
+      for(let i=0;i<2*count;i++){
+        const x=a+(b-a)*i/(2*count),u=a+(b-a)*(i+1)/(2*count);
+        // Two parallel shoes per diagonal on the east span. The school
+        // view shows deep white box members below a pale raised spine.
+        for(const off of east?[-.094,.094]:[0])
+          beam('metal',pt(x,i%2?roof-.24:y+.36,edge+off),
+            pt(u,i%2?y+.36:roof-.24,edge+off),east?.15:.34,east?.31:.39,white);
       }
     }
     for(let j=0;j<=panels;j++){
@@ -137,7 +133,6 @@ export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob})
     for(const d of [-1.47,1.47])block(L/2,y-.369,d,L,.03,.053,'#8d7e6a');
     if(east){
       eastLights(bridge,block,sign);
-      stairs(bridge,block,pt,beam,solid,ground,angle);
     }else{
       block(L/2,roof+.13,0,L,.205,1.53,'#c5af91');
       block(L/2,roof+.335,0,L,.125,1.79,'#f4e1bd');
@@ -416,36 +411,7 @@ function schoolLanding({point,length:L,top,roof,foot,risers,tread},block,pt,beam
   place(shaft+1.08,base+1.29,front-.175,.062,.069,.016,white);
 }
 
-function stairs({point,stair:s,top,foot,risers,run,tread,flights},block,pt,beam,solid,ground,angle){
-  const rise=(top-foot)/risers;
-  let d=2;
-  // Three runs with two flat intermediate landings. Match the far kerb
-  // height and leave a gap in the long rails at the head of the stair.
-  for(let flight=0;flight<flights;flight++){
-    const a=Math.round(flight*risers/flights),b=Math.round((flight+1)*risers/flights);
-    const y=top-a*rise,h=top-b*rise,end=d+(b-a)*tread;
-    for(let j=1;j<=b-a;j++)
-      block(s,y-j*rise-.23,d+(j-.5)*tread,2.56,.23,tread+.005,white,'plain');
-    for(const side of [-1,1]){
-      const u=s+side*1.25;
-      beam('plain',pt(u,y-.20,d),pt(u,h-.20,end),.22,.37,stone);
-      for(const offset of [.48,1.02])
-        beam('metal',pt(u,y+offset,d),pt(u,h+offset,end),.055,.067,steel);
-      for(let j=0;j<=4;j++)block(u,y+(h-y)*j/4-.2,d+(end-d)*j/4,.06,1.25,.06,steel);
-    }
-    if(flight===flights-1)break;
-    block(s,h-.32,end+.75,2.7,.32,1.5,stone,'plain');
-    const [x,z]=point(s,end+.75),base=ground(x,z)-.3;
-    block(s,base,end+.75,.7,h-.3-base,.74,stone,'plain');
-    for(const side of [-1,1])for(const offset of [.48,1.02])
-      block(s+side*1.25,h+offset,end+.75,.055,.067,1.5,steel);
-    d=end+1.5;
-  }
-  const [x,z]=point(s,2+run/2);
-  solid(x,z,2.7,run,angle);
-}
-
-function bridgeConflict({east,origin,length,piers,stair,run},{x,z,k}){
+function bridgeConflict({east,origin,length,piers},{x,z,k}){
   const s=east?x-origin[0]:z-origin[1];
   if(s<0)return false;
   const d=east?z-origin[1]:origin[0]-x;
@@ -453,7 +419,6 @@ function bridgeConflict({east,origin,length,piers,stair,run},{x,z,k}){
   if(!east&&s>length+schoolEnd.front-margin&&s<length+schoolEnd.back+margin&&
     d>-schoolEnd.east-margin&&d<2.6+margin)return true;
   if(s>length+2)return false;
-  if(east&&Math.abs(s-stair)<1.35+margin&&d>2-margin&&d<2+run+margin)return true;
   if(Math.abs(d)<.75+margin){
     for(let i=0;i<piers.length;i++)if(Math.abs(piers[i]-s)<.6+margin)return true;
   }

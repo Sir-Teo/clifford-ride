@@ -36,7 +36,7 @@ test('the north entrance fits between 5座 and 6座 above the light blue storefr
   assert.ok(Math.max(...heights)-Math.min(...heights)>.22);
   assert.equal(canopyLamps.length,4);
   assert.ok(canopyLamps.every(({x,z,h})=>x>412&&x<428&&z< -880&&h>5.9&&h<6.6));
-  const doors=quads.filter(([m])=>m==='streetWindow');
+  const doors=quads.filter(([m,a])=>m==='streetWindow'&&a[2]<-850);
   assert.equal(doors.length,17);
   for(const [,a,b,,,normal,uv] of doors){
     assert.ok(!W.inside(p,a[0],a[2])&&!W.inside(p,b[0],b[2]));
@@ -63,7 +63,7 @@ test('the queue, crossing and hoop rails stay clear of through traffic',()=>{
   for(const [,a,b,c] of stripes){
     assert.ok(c[0]-b[0]>6&&b[2]-a[2]<.5&&a[2]>-894&&b[2]<-889);
   }
-  for(const [m,...q] of quads)if(m==='lane'||m==='pave'){
+  for(const [m,...q] of quads)if(q[0][2]<-850&&(m==='lane'||m==='pave')){
     for(const [x,y,z] of q.slice(0,4))assert.ok(Math.abs(y-W.ground(x,z)-.11)<1e-4);
   }
 });
@@ -119,9 +119,11 @@ test('the second storey remains below the roof and clears both bridge landings',
   }
   // North and east, including the north corners. The west and south
   // elevations have their own glazing, tested separately.
-  assert.equal(seeds.length,54);
+  assert.equal(seeds.length,50);
   assert.ok(seeds.every(n=>Number.isInteger(n) && n>=0 && n<65536));
   assert.equal(new Set(seeds).size,seeds.length);
   // Include the waved relief, all 27 hoop panels, the coach bays and six stone balls.
-  assert.ok(boxes.length*12+quads.length*2<19000);
+  const northBoxes=boxes.filter(([,x,,z])=>x<570||z<-768||z>-736);
+  const northQuads=quads.filter(([,a])=>a[0]<570||a[2]<-768||a[2]>-736);
+  assert.ok(northBoxes.length*12+northQuads.length*2<19000);
 });

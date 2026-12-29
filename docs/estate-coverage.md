@@ -28,6 +28,11 @@ The two recovered roof matches account for six original outlines. The remaining 
 
 ### 祈福缤纷世界 and 月明轩
 
+* [Gate 3 to 活力花园二期](huoli-layout.md) runs 237 m out and back via the bank steps and scooter parking. The opening is passable. The available views do not confirm zebra markings here.
+* North of Gate 3, the [潮流服饰 stair](wonderland-crossing.md) has two walkable flights and a pavement around the planters. The independent 布多斯 sign belongs farther along 家兴五街.
+* The [Wonder Park walk](wonderland-east.md) runs 851 m from the south drop-off to the eastern doors and back to 福华路 for a 52 m drive. The café names follow the 2019 view. The eastern shop changed by 2021.
+* The [clubhouse pavement](wonderland-bridges.md#from-the-bridge-to-the-clock) connects the bridge island, B1 frontage and the clock entrance. The outdoor stair previously estimated here has been removed. Upper floors remain scenery.
+
 * At [Gate 3 on 学院路](wonderland-west.md), follow the two walking lines through the bridge, turn toward the parking entrance and return past the arches. Above the bridge, check the [paired northwest panels](wonderland-model.md) in both profiles.
 * At the [north entrance](wonderland-front.md), cross to both coach bays. At the [鸿福路 court](estate-north-gaps.md), follow the restaurant return to the parking turn. Both runs use the same street scene.
 * Follow [the four central 月明轩 buildings](yueming-evidence.md) around the pond. At street level the garden rails and slatted shades now appear on mobile.
@@ -184,7 +189,7 @@ node tools/compact-map.mjs --check
 node --test tests/kangyi-ends.test.mjs tests/qingyi-junction.test.mjs tests/routing.test.mjs
 QUALITY=compact node tools/estate-rides.cjs > /tmp/estate-compact.json
 QUALITY=full node tools/estate-rides.cjs > /tmp/estate-full.json
-for area in links circle shore; do
+for area in links circle shore west bank park club; do
   node tests/estate-"$area".cjs
   WEBKIT=1 node tests/estate-"$area".cjs
 done

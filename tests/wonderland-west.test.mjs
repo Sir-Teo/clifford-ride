@@ -12,8 +12,9 @@ const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url)
 W.setData(data);
 W.prepRoads();
 const mall=data.buildings[925],p=W.pts(mall[4]),top=30.079+shoppingCentre.height;
-const boxes=[],quads=[],signs=[],SHOPS=[],patches=[];
+const boxes=[],quads=[],signs=[],SHOPS=[],patches=[],rails=[],barriers=[];
 wonderlandWest({p,top},{
+  beam:(...a)=>rails.push(a),solid:(...a)=>barriers.push(a),
   box:(...a)=>boxes.push(a),sign:(...a)=>signs.push(a),patch:(...a)=>patches.push(a),
   buf:m=>({quad:(...a)=>quads.push([m,...a])}),ground:W.ground,lin:W.lin,SHOPS
 });
@@ -42,12 +43,12 @@ test('west shop thresholds step with the grade and the relocated sign faces the 
       doors.push(A[2]);
     }
   }
-  assert.equal(new Set(doors).size,18);
+  assert.equal(new Set(doors).size,17);
   assert.ok(seeds.length>15 && seeds.every(s=>Number.isInteger(s)&&s>=0&&s<65536));
   assert.equal(new Set(seeds).size,seeds.length);
-  assert.ok(boxes.length*12+quads.length*2<12000);
-  assert.equal(signs.length,1);
-  const [[name,x,y,z,yaw]]=signs;
+  assert.ok((boxes.length+rails.length)*12+quads.length*2<12000);
+  assert.deepEqual(signs.map(a=>a[0]),['COFFEE','潮流服饰','遇见小面']);
+  const [name,x,y,z,yaw]=signs.at(-1);
   assert.equal(name,'遇见小面');
   assert.ok(Math.abs(z+673)<.15 && Math.sin(yaw)<-.99 && y>W.ground(x,z)+4);
   assert.deepEqual(SHOPS,[[name,x,z,Math.sin(yaw),Math.cos(yaw)]]);
@@ -75,6 +76,39 @@ test('the flared branch meets road 282, then runs seven metres wide to the west 
     if(x>257.7 && x<259.5 && Math.abs(z+747)<w/2+3.4)
       assert.ok(y-W.ground(x,z)>4.3);
   }
+});
+
+test('the unnumbered fashion stair has two clear flights and a shared landing',()=>{
+  const risers=quads.filter(([m,A,B,,,n])=>m==='plain'&&n[0]===-1&&B[2]-A[2]>8&&A[2]<-790);
+  assert.equal(risers.length,12);
+  const z=-793.2;
+  for(const [,A,B,C,D] of risers){
+    assert.ok(A[0]>=253&&A[0]<258);
+    near((A[2]+B[2])/2,z);
+    near(westCourtLift(A[0],z),(A[1]+D[1])/2-W.ground(A[0],A[2]));
+    near(C[1]-B[1],D[1]-A[1]);
+  }
+  assert.equal(rails.filter(([m])=>m==='metal').length,4);
+  const open=(x,z)=>!barriers.some(([a,b,w,d])=>Math.abs(x-a)<w/2+.4&&Math.abs(z-b)<d/2+.4);
+  const floor=(x,q)=>W.ground(x,q)+westCourtLift(x,q);
+  for(const q of [z-1.79,z+1.86]){
+    for(let x=241.77;x<258.39;x+=.27){
+      assert.ok(open(x,q));
+      assert.ok(Math.abs(floor(x+.27,q)-floor(x,q))<.125);
+    }
+    for(const [x,v,k] of data.items)if(x>=2410&&x<2596&&Math.abs(v/10-q)<1.2&&k<3)
+      assert.ok(blocksWonderlandWest({x:x/10,z:v/10,k}));
+  }
+  for(let q=z-1.79;q<z+1.87;q+=.12){
+    assert.ok(open(258.39,q));
+    near(westCourtLift(258.39,q),1.45);
+  }
+  assert.ok(!open(255,z)&&!open(259,z));
+  for(let q=z-8;q<z+8;q+=.25){
+    assert.ok(open(252,q));
+    near(westCourtLift(252,q),.082);
+  }
+  for(const [x,q] of [[240.8,z],[260,z],[255,z+5],[255,z-5]])near(westCourtLift(x,q),0);
 });
 
 test('the apron cuts only the east kerb and clears planting and parked cars',()=>{

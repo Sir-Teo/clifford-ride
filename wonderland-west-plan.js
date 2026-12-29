@@ -18,7 +18,16 @@ export function openWest(walls){
   if(i>=0)walls.splice(i,1,...westLine.slice(1).map((b,j)=>[...westLine[j],...b]));
 }
 
+// West fashion stair at the north end of the same frontage. The flight
+// rises with the existing crossfall. Keep foot contact smooth over the treads.
+export const fashionStair={x:253.24,z:-793.2,count:12,run:.34,rise:.114,half:4.34};
 export function westCourtLift(x,z){
+  if(z< -784){
+    const s=fashionStair;
+    if(x>=251&&x<=254.2&&Math.abs(z-s.z)<=8.2&&Math.abs(z-s.z)>s.half)return .082;
+    if(x<241||x>259.7||Math.abs(z-s.z)>s.half||x>259.2+(z+828.4)*2.2/199.7)return 0;
+    return .082+s.rise*Math.max(0,Math.min(s.count,(x-s.x)/s.run+.5));
+  }
   if(x<240.97||x>300||z< -755.8||z> -736)return 0;
   if(x<260.15){
     const d=Math.abs(z+747);

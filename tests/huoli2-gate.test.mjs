@@ -15,7 +15,8 @@ test('East approach runs to both towers, with a clear passage through the right 
     cyl(m,x,y,z,r,h){assert.ok(Number.isFinite(y)&&r>0&&h>0)},
     solid:(...args)=>walls.push(args),sign:(...args)=>signs.push(args)});
   assert.ok(W.D.huoli2);
-  assert.equal(signs.length,1);
+  assert.equal(signs.length,2);
+  assert.match(signs[1][0][0],/中国邮政储蓄银行/);
   assert.match(signs[0][0].replaceAll(' ',''),/祈福活力花园DYNAMICGARDEN/);
   assert.equal(eastMap.canopies.length,1);
   const [[a,z],[b]] =eastMap.canopies[0];

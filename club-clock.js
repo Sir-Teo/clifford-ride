@@ -212,7 +212,7 @@ function forecourt({buf,lin,ground}){
   rim(landing(-2.96,1),landing(2.96,1),[-1,0,0]);
 }
 
-export function clubClock({box,sign,buf,lin,walls,ground}){
+export function clubClock({box,sign,buf,lin,walls,ground},segments=48){
   forecourt({buf,lin,ground});
   const b=(u,y,v,w,h,d,col,m='plain',a=0)=>box(m,...point(u,y,v),w,h,d,col,ry,0,a);
   const plate=(u,y,v,w,h,draw,glow=.28)=>sign('',...point(u,y,v),ry,w,h,{draw,glow,day:.095});
@@ -256,8 +256,8 @@ export function clubClock({box,sign,buf,lin,walls,ground}){
     b(1.851*Math.cos(angle),y+1.851*Math.sin(angle)-.011,.337,1.402,.022,.024,sand,'plain',angle);
   const circle=(t,r,v)=>point(r*Math.cos(t),y+r*Math.sin(t),v);
   const rim=[[1.18,.316],[1.29,.42],[1.29,.544],[1.233,.583],[1.149,.583],[1.113,.515]];
-  for(let j=0;j<48;j++){
-    const a=j*pi/24,c=(j+1)*pi/24,t=(a+c)/2;
+  for(let j=0;j<segments;j++){
+    const a=j*2*pi/segments,c=(j+1)*2*pi/segments,t=(a+c)/2;
     for(let k=1;k<rim.length;k++){
       const [r,v]=rim[k-1],[R,V]=rim[k],l=Math.hypot(R-r,V-v);
       q.quad(circle(a,r,v),circle(c,r,v),circle(c,R,V),circle(a,R,V),

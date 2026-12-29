@@ -1,3 +1,5 @@
+import {bankFront,bankLift} from './huoli2-bank.js';
+
 // East gate, 活力花园二期. The portal and court occupy the strip between
 // the apartment wings and the original garden. Dimensions in local metres.
 const steel='#545b60',silver='#a2a9a7',stone='#675548',white='#eae5db';
@@ -11,6 +13,7 @@ const rect=([a,b,x,z])=>[[a,b],[x,b],[x,z],[a,z]];
 const pad=[145,-619.6,150,-615],roof=[149.65,-621.1,164,-615.3];
 export const eastMap={decks:decks.map(rect),canopies:[rect(roof)],booths:[rect(pad)]};
 export function eastGateLift(x,z,ground){
+  if(x>=197)return bankLift(x,z,ground);
   if(x<144||x>172||z< -759||z> -604)return 0;
   for(const [u,v] of entrances)if(Math.abs(z-v)<2.08&&x>u-3.02&&x<=u)
     return ground(u-2,v)+.52-ground(x,z)-.13*Math.ceil(Math.max(0,u-x-2)/.34);
@@ -26,7 +29,8 @@ const plants=[[144,-607],[147.5,-612],[166,-614],[169,-610],
   [166.5,-654],[167,-664],[170,-686],[166,-700],[164,-713]];
 export const eastPlants=()=>plants.map(([x,z],i)=>({x,z,k:1,s:.77+.065*(i%4)}));
 
-export function eastGate({box,cyl,lin,buf,ground,solid,sign}){
+export function eastGate(site){
+  const {box,cyl,lin,buf,ground,solid,sign}=site;
   const base=ground(156,-618)+.116;
   function cube(x,y,z,w,h,d,c,m='plain'){box(m,x,base+y,z,w,h,d,c)}
   function pave(a,b,x,z,c){
@@ -132,4 +136,5 @@ export function eastGate({box,cyl,lin,buf,ground,solid,sign}){
     cyl('plain',x,y+.85,-616.5,.41,.41,'#648031',9,.31);
     solid(x,-616.5,.72,.72);
   }
+  bankFront(site);
 }

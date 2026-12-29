@@ -31,9 +31,16 @@ export function collectWalls(mesh,name){
     if(sign===1?index[i+2]!==k+2||index[i+4]!==k+2||index[i+5]!==k+3:
       index[i+1]!==k+2||index[i+2]!==k+1||index[i+4]!==k+3||index[i+5]!==k+2)continue;
     const x=p[a],z=p[a+2],dx=p[r]-x,dz=p[r+2]-z,w=Math.hypot(dx,dz);
-    if(w<4.25||w>132)continue;
+    // Include the continuous 181 m north and 239 m east shop walls.
+    if(w<4.25||w>256)continue;
     const face=sign*(horizontal?1:-1)*Math.sign(p[c+1]-p[a+1]);
-    panels.push({mesh,x,z,w,h,c:dx/w,s:dz/w,y:Math.min(p[a+1],p[c+1]),face});
+    const y=Math.min(p[a+1],p[c+1]),prev=panels[panels.length-1];
+    // Foundation and upper wall can be consecutive quads in one batch.
+    // Only join when both full edges coincide and face the same way.
+    // Never bridge a doorway, setback or even a small horizontal slit.
+    if(prev&&prev.x===x&&prev.z===z&&prev.w===w&&prev.c===dx/w&&prev.s===dz/w&&
+        prev.face===face&&prev.y+prev.h===y)prev.h+=h;
+    else panels.push({mesh,x,z,w,h,c:dx/w,s:dz/w,y,face});
     i+=3;
   }
   if(!panels.length)return;
@@ -110,7 +117,7 @@ export function wallView(renderer,scene,camera){
       if(off>(depth+w*.5+h*.5)/projection[0])continue;
       // Keep the stronger nearby candidates first. Fill spare slots
       // by projected width so distant, edge-on gables do not displace
-      // the broad side of a building. Width is at most 132 metres.
+      // the broad side of a building.
       p.score=score>=.085&&Math.abs(d)<=190
         ?1+score/(1+off/Math.max(1,depth))
         :.001*width/Math.max(1,depth);

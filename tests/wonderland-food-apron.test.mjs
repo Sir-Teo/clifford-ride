@@ -28,18 +28,26 @@ test('the turning pavement behind 568 grades onto 祈福食街 without an abrupt
 });
 
 test('the apron mesh is continuous, faces upwards and stays off the carriageway',()=>{
-  const quads=[];
-  foodApron({...W,buf:()=>({quad:(...q)=>quads.push(q)})});
-  assert.ok(quads.length>0&&quads.length<=44);
-  let last;
-  for(const [a,b,c,d,n] of quads){
-    if(last)assert.deepEqual([a,d],last);
-    assert.ok((b[0]-a[0])*(a[2]-d[2])>0&&n[1]>.99);
-    for(const [x,y,z] of [a,b,c,d]){
-      assert.ok(W.roadGap(x,z)>1.96);
-      assert.ok(Math.abs(y-W.ground(x,z)-foodApronLift(x,z))<.011);
+  const rows=[];
+  foodApron({...W,buf:()=>{
+    const row=[];
+    rows.push(row);
+    return {quad:(...q)=>row.push(q)};
+  }});
+  assert.equal(rows.length,2);
+  assert.ok(rows[0].length>0&&rows[0].length<=44);
+  assert.equal(rows[1].length,8);
+  for(const quads of rows){
+    let last;
+    for(const [a,b,c,d,n] of quads){
+      if(last)assert.deepEqual([a,d],last);
+      assert.ok((b[0]-a[0])*(a[2]-d[2])>0&&n[1]>.99);
+      for(const [x,y,z] of [a,b,c,d]){
+        assert.ok(W.roadGap(x,z)>1.96);
+        assert.ok(Math.abs(y-W.ground(x,z)-foodApronLift(x,z))<.011);
+      }
+      last=[b,c];
     }
-    last=[b,c];
   }
 });
 
@@ -50,4 +58,21 @@ test('west and east paving joins transition over a metre',()=>{
       assert.ok(Math.abs(h-.098*(1-i/10))<1e-6);
     }
   }
+});
+
+test('the turn past the Wonder Park balls descends to the restaurant flags',()=>{
+  for(const x of [489.3,489.6,492.4,497.3]){
+    let h=height(x,-616.52);
+    assert.equal(h,.275);
+    for(let i=1;i<=53;i++){
+      const y=height(x,-616.52-i*.1);
+      assert.ok(y<=h&&h-y<.02,JSON.stringify({x,i,y,h}));
+      h=y;
+    }
+    assert.equal(h,.098);
+  }
+  assert.equal(foodApronLift(478,-620),0);
+  assert.equal(foodApronLift(490,-615),0);
+  assert.equal(foodApronLift(490,-625),0);
+  assert.equal(foodApronLift(525,-622),.098);
 });

@@ -1144,6 +1144,7 @@ export function kerbCuts(bays){
   const shade=D?.equ&&southRow(roads);
   const gates=gardenGates(roads),front=schoolVerge(roads),dorm=D?.academy&&dormFront(roads);
   const shut=(x,z,r,g)=>{
+    if(D?.huoli2&&r.i===332&&x<226&&z>=-766&&z<=-756)return true;
     if(D?.ninthJunction&&ninthOpening(r.i,x,z))return true;
     if(D?.northVerge&&(r.i===489||r.i===490)&&northOpening(r.i,x,z))return true;
     if(D?.kangyiEnds&&r.i===490&&kangyiOpening(x,z))return true;
@@ -1849,7 +1850,10 @@ export function makeBuildings(){
       // The recessed arcade supplies its own backing, including the
       // opening into the inner court. Keep the shop atlas order below.
       const courtWall=mall&&(i===2||i===4);
-      if(!portico&&!courtWall)W(Q,lo,hi,0,L/3,0,(hi-lo)/3,stone);
+      // Edge 6 has uninterrupted masonry behind the stepped shop sheets.
+      // Its top meets the upper floor. Keep the two open arcade edges cut.
+      const backing=mall&&i===6?y0:hi;
+      if(!portico&&!courtWall)W(Q,lo,backing,0,L/3,0,(backing-lo)/3,stone);
       if(academy&&academyWall(academy,a,b)){
         W(Q,hi,top+par,0,L/3,0,(top+par-hi)/3,lin('#efece2'));
         continue;
@@ -1885,7 +1889,7 @@ export function makeBuildings(){
       if(retail||(!noShop&&!entry&&!district&&!diewu&&!hospitalFace&&hi-lo>fh+.8))for(let e=0;e<N;e++){const A=at(e/N),C=at((e+1)/N),M=at((e+.5)/N),g0=Math.max(ground(...A),ground(...C),ground(...M)),l=L/N,o=.05,q=(m,y,Y,u0,u1,v0,v1,c)=>m.quad([A[0]+n[0]*o,y,A[1]+n[2]*o],[C[0]+n[0]*o,y,C[1]+n[2]*o],[C[0]+n[0]*o,Y,C[1]+n[2]*o],[A[0]+n[0]*o,Y,A[1]+n[2]*o],n,[[u0,v0],[u1,v0],[u1,v1],[u0,v1]],c);
         if(retail){const gl=Math.min(y0-fh,Math.max(lo+.5,g0+.12)),m=Math.max(1,Math.floor((y0-gl)/fh+.02)),w=Math.max(1,Math.round(sb));
           const s=shopAt;
-          shopAt=(shopAt+w)%16;const mt=cx>250&&cx<620&&cz>-890&&cz<-615?'mall'+((s+i)%32>>4):cx<-500&&cx>-545&&cz>-780&&cz<-455?cz<-585?'mall2':'mall3':'shop';q(buf(mt,cx,cz),gl,gl+fh,s/16,(s+w)/16,0,1,[1,1,1]);if(l/w>1.8)shopTrim(mt,s,w,l,gl,fh,cx,cz,(t,d,y)=>[A[0]+dx/L*t+n[0]*d,y,A[1]+dz/L*t+n[2]*d],n,dx/L,dz/L);if(m>1)q(buf('retail',cx,cz),gl+fh,gl+m*fh,0,w/4,0,(m-1)/4,tint);if(y0-gl-m*fh>.02)q(Q,gl+m*fh,y0+.02,0,l/3,0,(y0-gl-m*fh)/3,trim)}
+          shopAt=(shopAt+w)%16;const mt=cx>250&&cx<620&&cz>-890&&cz<-615?'mall'+((s+i)%32>>4):cx<-500&&cx>-545&&cz>-780&&cz<-455?cz<-585?'mall2':'mall3':'shop';q(buf(mt,cx,cz),gl,gl+fh,s/16,(s+w)/16,0,1,[1,1,1]);if(l/w>1.8&&!(mall&&i===6&&e>=10&&e<=12))shopTrim(mt,s,w,l,gl,fh,cx,cz,(t,d,y)=>[A[0]+dx/L*t+n[0]*d,y,A[1]+dz/L*t+n[2]*d],n,dx/L,dz/L);if(m>1)q(buf('retail',cx,cz),gl+fh,gl+m*fh,0,w/4,0,(m-1)/4,tint);if(y0-gl-m*fh>.02)q(Q,gl+m*fh,y0+.02,0,l/3,0,(y0-gl-m*fh)/3,trim)}
         else{const m=Math.floor((hi-g0-.3)/fh);if(m>0&&!hotel&&!suites&&st!==0&&l>2)q(B,hi-m*fh,hi,(u0+e*sb)/4,(u0+(e+1)*sb)/4,(v0+4-m%4)/4,(v0+4-m%4+m)/4,tint)}}
       // outlines: stair towers that rise past the roof, rooms built out over the garden, or pilasters between the bays. Which house has which is made up
       const shape=own&&!own.bay&&F>1&&L>2.8?(/绿怡居/.test(lk&&lk[7]||'')&&bi%3?3:[1,2,3,2,1,0,2,3][(row+(bi*11%5<3?bi:0))%8]):0,pd=hip?.62:.85,

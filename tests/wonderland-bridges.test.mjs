@@ -47,14 +47,14 @@ test('bridge decks end on mapped faces with clearance over the road',()=>{
   }
 });
 
-test('bridge meshes have finite dimensions and all eight collision rectangles clear the streets',()=>{
+test('bridge meshes have finite dimensions and all seven collision rectangles clear the streets',()=>{
   assert.ok(beams.filter(([,a,b])=>Math.abs(a[1]-b[1])>3).length>=90);
   for(const [,a,b,w,h] of beams)assert.ok(a.concat(b).every(Number.isFinite)&&w>0&&h>0);
   for(const [,x,y,z,w,h,d,,angle=0] of boxes){
     assert.ok([x,y,z,w,h,d,angle].every(Number.isFinite));
     assert.ok(w>0&&h>0&&d>0);
   }
-  assert.equal(solids.length,8);
+  assert.equal(solids.length,7);
   for(const [x,z,w,d,angle] of solids){
     for(let i=-w/2;i<=w/2+.001;i+=w/8)for(let j=-d/2;j<=d/2+.001;j+=d/16){
       const u=x+i*Math.cos(angle)+j*Math.sin(angle),v=z-i*Math.sin(angle)+j*Math.cos(angle);
@@ -64,9 +64,14 @@ test('bridge meshes have finite dimensions and all eight collision rectangles cl
   }
 });
 
-test('stair flights reach the ground under the eastward return and beside the clubhouse',()=>{
-  assert.deepEqual(bridges.map(b=>b.flights),[3,2]);
-  for(const {east,risers,tread,foot,top} of bridges){
+test('the school stair doubles back while both clubhouse rails reach the wall',()=>{
+  assert.deepEqual(bridges.map(b=>b.flights),[0,2]);
+  const [east]=bridges;
+  for(const z of [-832-1.76,-832+1.76]){
+    const rails=boxes.filter(([,x,,v,w,h])=>v===z&&w===east.length&&h===.066);
+    assert.equal(rails.length,3);
+  }
+  for(const {east,risers,tread,foot,top} of bridges.slice(1)){
     assert.ok((top-foot)/risers<=.165);
     assert.ok(tread>=.26);
     const steps=boxes.filter(([m,,,,,,d])=>m==='plain'&&d>tread&&d<tread+.006)

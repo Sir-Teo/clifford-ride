@@ -1,6 +1,8 @@
 import {wallSeed} from './architecture.js';
 import {retailMaterials} from './wonderland-window.js';
 import {stationGlass} from './transport-north.js';
+import {fashionEntrance} from './wonderland-fashion.js';
+import {fashionStair} from './wonderland-west-plan.js';
 
 // The drive continues through the food street bridge in wonderland-west-court.js.
 const axis=-747, halfLane=3.5, radius=4.7;
@@ -13,6 +15,8 @@ export const wonderlandWestCuts=[[2410,-7510],[2410,-7470],[2410,-7430]];
 
 export function blocksWonderlandWest({x,z,k}){
   if(z<north||z>south||x<238.5||x>wallX(z)+.5)return false;
+  if(k<3&&x>=241&&Math.abs(z-fashionStair.z)<fashionStair.half+1.1)return true;
+  if(k<3&&x>250&&Math.abs(z-fashionStair.z)<8.6)return true;
   if(Math.abs(z-axis)<halfLane+radius+(k===4?2.8:.45))return true;
   return x>wallX(z)-5.9&&k<3;
 }
@@ -117,7 +121,7 @@ export function wonderlandWest({top},site){
   // End of unit in world Z, wall finish, number of upper openings,
   // optional design of the room behind the shop windows.
   const units=[
-    [-818.6,sand,2],[-807.8,sand,2,1],[-798.9,red,1,2],[-787.5,red,1,3],
+    [-818.6,sand,2],[-807.8,sand,2,1],[-798.9,red,1,2],[-787.5,red,1],
     [-777,umber,1],[-766.5,sand,2,0],[-756.3,sand,2],[-737.7,bronze,1],
     [-727.5,sand,2,1],[-718,red,1],[-707.1,red,1,3],[-698,red,1,0],
     [-687.7,umber,1],[-678.6,sand,2,2],[-667.5,sand,2,0],[-658,ochre,2],
@@ -127,6 +131,7 @@ export function wonderlandWest({top},site){
     const a=i?units[i-1][0]:north,z=(a+b)/2,w=b-a;
     const dark=wall===umber,corner=a>=-647.2;
     const y=base(z)+.106,head=corner?base(b)+.092+5.88:y+5.28,cap=top-.18;
+    const stair=a<fashionStair.z&&b>fashionStair.z;
     const outer=dark?.98:wall===red?.76:.61;
     const opening=a<axis&&b>axis,restaurant=a< -673&&b> -673;
     if(opening)continue;
@@ -152,7 +157,7 @@ export function wonderlandWest({top},site){
     const pair=slots===2;
     const offset=pair?1.22:.84,sill=head+(pair?h*.21:.36);
     for(let j=0;!corner&&j<slots;j++){
-      const mid=z+w/slots*(j+.5-slots/2),width=w/slots-offset;
+      const mid=stair?z+1:z+w/slots*(j+.5-slots/2),width=stair?6.55:w/slots-offset;
       const rise=cap-sill-(pair?h*.18:.69);
       const recess=outer+.11;
       block(mid,sill-.13,recess-.102,width+.26,rise+.26,.11,'#352d29');
@@ -168,12 +173,17 @@ export function wonderlandWest({top},site){
       if(!pair){
         const frame=wall===red?red:ink;
         for(let n=1;n<spans*2;n++){
+          if(stair&&n!==2)continue;
           block(mid+width*(n/(spans*2)-.5),sill,recess+.073,.105,rise,.172,frame);
         }
         block(mid,sill+rise*.69,recess+.049,width,.086,.13,frame);
       }
     }
 
+    if(stair){
+      fashionEntrance(site,{block,facade,point,yaw,head});
+      continue;
+    }
     // Carry the view into each dining room across the recessed doors.
     // Blue-tinted glass and vertical timber screens separate the groups.
     const dining=(mid,Y,d,width,height)=>{
@@ -183,7 +193,7 @@ export function wonderlandWest({top},site){
     };
     const lip=base(z)+.16;
     const depth=dark?1.58:i%3?1.14:1.36;
-    const fascia=restaurant?'#ae2820':dark?'#40322a':bronze;
+    const fascia=restaurant?'#ae2820':dark?'#40322a':i===2?'#3b625b':bronze;
     block(z,y-.72,.14,w-.02,head-y+.72,.25,'#2e302e');
     const door=2.21,span=(w-door)/2-.44, sillY=y+.29;
     for(const side of [-1,1]){
@@ -225,6 +235,7 @@ export function wonderlandWest({top},site){
     block(z,y+3.4,.5,w-.645,head-y-3.4,.77,fascia);
     block(z,head-.315,depth/2,w-.033,.324,depth,dark?'#412d21':wall);
     block(z,head-.25,depth-.029,w-.04,.139,.124,'#ccb48a','metal');
+    if(i===2)sign('COFFEE',...point(z,y+4.13,.91),yaw,3.32,.64,{fg:'#fffbee',glow:1.1});
     if(restaurant){
       const text='遇见小面',pos=point(z,y+4.12,.931);
       sign(text,...pos,yaw,5.58,1.14,{fg:'#fff3e1',glow:1.35,fill:.86});
@@ -233,7 +244,7 @@ export function wonderlandWest({top},site){
     if(i%3===1||dark)light(z,head-.375,depth-.153,w-.99);
     else for(const side of [-1,1])light(z+side*w*.244,head-.384,depth-.22,.45);
     // Pairs of short striped awnings, as on the adjoining south elevation.
-    if(i===1||i===3||i===8||i===11||i===16){
+    if(i===1||i===8||i===11||i===16){
       const cloth=buf('white',wallX(z),z),stripes=13;
       const cream=lin('#ead6a8'),colour=lin(wall===red?'#933c2a':'#315451');
       for(const side of [-1,1]){

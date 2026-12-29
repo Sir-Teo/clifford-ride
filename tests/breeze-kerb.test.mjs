@@ -6,6 +6,7 @@ import * as W from '../world.js';
 import {breezeKerb,breezeRoad,station,corner,cornerLift,kerbCut,bays,boxes,landings,gardenGates} from '../breeze-kerb.js';
 import compact from '../data/compact.json' with {type:'json'};
 import {breezePergolas,breezeStreet} from '../breeze-street.js';
+import {breezePlate} from '../breeze-plate.js';
 import {breezePools} from '../breeze-pools.js';
 import {blocksBreezeSign} from '../breeze-signs.js';
 import {zebraCrossings} from '../tactile.js';
@@ -144,6 +145,23 @@ test('the 迎风中街 plate faces the street with opposing 晋景路 arrows, cl
     open(...p,.48);
     assert.equal(cornerLift(...p),.124);
   }
+});
+
+test('the west plate diffuses direct sun without dimming the night lettering',()=>{
+  const material=new T.MeshStandardMaterial(),colours=[];
+  let options;
+  breezePlate({ground:W.ground,box(){},solid(){},sign(...args){
+    options=args.at(-1);return {material};
+  }});
+  const pen=new Proxy({fillRect(){colours.push(new T.Color(this.fillStyle))}},
+    {get:(o,k)=>o[k]??(()=>{})});
+  options.draw(pen,678,207);
+  const [blue,letter]=colours;
+  assert.ok(blue.b>blue.g&&blue.g>blue.r);
+  assert.ok(letter.g>blue.g*3);
+  assert.ok(material.roughness>=.95&&material.color.g>=.25&&material.color.g<.4);
+  assert.ok(options.day===0&&options.glow>=.12&&options.glow<.2);
+  material.dispose();
 });
 
 test('both zebra landings meet the pavement without a step down to grass',()=>{
