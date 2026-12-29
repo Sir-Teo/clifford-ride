@@ -43,6 +43,7 @@ import {qiCorner,qiBay} from './qingyi-south.js';
 import {climbCars,climbShade} from './shan-climb-parking.js';
 import {canReverse} from './road-direction.js';
 import {collegeVerges,vergeTraffic} from './college-verges.js';
+import {sixteenApproach} from './college-sixteen.js';
 import {collegeGates,gatePlant} from './college-gates.js';
 import {academyFront,schoolPlant} from './academy-front.js';
 import {schoolNotices,noticeApron} from './school-notices.js';
@@ -326,7 +327,7 @@ import {springMap} from './shan-walk-map.js';
 import {streetName} from './explore-places.js';
 import {shanGardens,shanBlocked,shanLift} from './shan-gardens.js';
 import {bendPlanting} from './shan-bend.js';
-import {sunshade,silverCover,saloonSheet} from './shan-sunshade.js';
+import {fittedCovers} from './shan-sunshade.js';
 import {shanBays,shanCars,shanShade} from './shan-parking.js';
 import {boardingLift,boardingTrees} from './yue-boarding.js';
 import {yueThroat,yueLoop,yueStop,yueStopClear,yueStopCars,yueParking} from './yue-stop.js';
@@ -1051,6 +1052,7 @@ if(D.yihuNorth)eastGarden.push(...yihuNorth(compactSite(S),compact));
 if(D.yihuUtility)eastGarden.push(...yihuUtility(compactSite(S),compact));
 const college=collegeCorner(compactSite(S));
 const gardenEntry=collegeGates(compactSite(S));
+const sixteenItems=gardenEntry?sixteenApproach(compactSite(S)):[];
 const atSchoolVerge=schoolVerge(W.roads);
 if(atSchoolVerge){
   const site=compactSite(S);
@@ -1528,6 +1530,7 @@ items.push(...newTrees);
 W.shadeRoots(terrain,items);
 items.push(...westDeck.cars);
 if(D.shan)items.push(...climbCars(W.roads[13]),...starCars());
+items.push(...sixteenItems);
 performance.mark('I-stand');
 // The site builders have finished using the original packed survey rows.
 // Release them before allocating instance transforms and procedural models.
@@ -1663,9 +1666,10 @@ function overheadCars(cars,x,z,limit,radiusSq){
   poseParkedCars(o,CARS.cars,S,W.mats,D.yiyunCourt?yiyunBed(parkingBed):parkingBed,by[5],!CARS.trim);
   // The fitted covers follow two different body profiles. Leave the
   // fallback proxies bare when the detailed vehicle pack is unavailable.
+  const cover=fittedCovers(W);
   if(D.shan&&CARS.cars[2][0].attributes.kind)for(const [i,car] of o.a.entries()){
     if(!car.sunshade&&!car.silverCover)continue;
-    const body=car.sunshade?sunshade():car.parkModel===0?saloonSheet():silverCover(W,car.silverCover);
+    const body=cover(car);
     body.matrixAutoUpdate=false;body.matrix.fromArray(o.m,16*i);
     body.matrixWorldNeedsUpdate=true;S.add(body);localCars.push({car,body});
   }

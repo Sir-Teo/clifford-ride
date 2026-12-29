@@ -17,7 +17,9 @@ function vehicle(x,z,heading,random){
 function easternTree(site,plants){
   const road=roads[622],a=site.width/2;
   if(!road||!site.last||site.x+a<=106)return;
-  const v=10.1+.23*rng(site.seed+101)();
+  // Beside 十五街 the tree stands behind the hydrant. Leave the
+  // north pier open for the two signs and the leaning bicycle.
+  const v=site.road===669&&site.side>0?4.81:10.1+.23*rng(site.seed+101)();
   const [edge,z]=hujingPoint(site,a,v);
   const i=road.p.findIndex((p,j)=>j&&p[1]<=z&&road.p[j-1][1]>=z);
   if(i<1||Math.abs(z-442.9)<2||Math.abs(z-698)<2)return;

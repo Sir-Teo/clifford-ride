@@ -45,7 +45,9 @@ export function clippedHedges({ground,buf}){
     const slices=Math.ceil((end-first)/1.6);
     const profile=i=>{
       const z=first+i*(end-first)/slices,x=centre(z)-9.1,y=ground(x,z);
-      const h=1.83+.052*Math.sin(z*.7)+.042*Math.sin(i*4.6),r=.512+.028*Math.sin(i*7.9);
+      // Cut down the last two spans to meet the low bed at booth 28.
+      const fall=Math.max(0,z+407.2)*.29;
+      const h=1.83-fall+.052*Math.sin(z*.7)+.042*Math.sin(i*4.6),r=.512+.028*Math.sin(i*7.9);
       return [[-r,-.18],[-r,.28],[-r,h-.15],[-r+.1,h],[r-.11,h],[r,h-.145],[r,.28],[r,-.18]]
         .map(([u,v])=>[x+u,y+v,z]);
     };

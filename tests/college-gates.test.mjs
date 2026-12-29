@@ -11,6 +11,7 @@ import {speedHumps,humpField} from '../speed-humps.js';
 import {laneMarks} from '../road-markings.js';
 import {zebraCrossings,warningStrip} from '../tactile.js';
 import {collegeGates,gatePlant} from '../college-gates.js';
+import {sixteenApproach} from '../college-sixteen.js';
 import {academyBlocked} from '../academy-site.js';
 import {gardenGates,collegeApron} from '../college-road.js';
 
@@ -172,5 +173,31 @@ test('booth 28, yellow grid, hedge and concertina gate leave both travel lines c
     const t={x:x/10,z:z/10,k};
     if(gatePlant(t))assert.ok(k===0||k===2);
     else if(k<=2)assert.ok(!collegeApron(t.x,t.z));
+  }
+});
+
+test('the two markers sit on the west table and the parked row leaves the villa lane open',()=>{
+  const blocks=[],feet=[],shade=[];
+  const items=sixteenApproach({roads,ground,lin:W.lin,solid:(...p)=>blocks.push(p),
+    buf:()=>({quad(){}}),box:(mat,x,y,z,w)=>{if(w===.35)feet.push([x,y,z])},
+    cyl:(mat,...p)=>{if(mat==='white')shade.push(p)}});
+  const table=tables.find(t=>t.r===main&&t.d===184.5);
+  assert.equal(feet.length,2);
+  for(const [x,y,z] of feet){
+    assert.ok(x<table.x-3.78&&Math.abs(z-table.z)<.03);
+    for(const u of [-.175,.175])assert.ok(lift(x+u,z)>.049);
+    assert.ok(Math.abs(y+.022-ground(x,z)-W.roadY(main.c)-lift(x,z))<.002);
+    assert.ok(blocks.some(([a,b,w,d])=>x===a&&z===b&&w===.35&&d===w));
+  }
+  const [bike,covered,saloon]=items;
+  const [a,,b,r]=shade[0];
+  assert.ok(Math.hypot(bike.x-a,bike.z-b)<r&&bike.x>a+.4&&bike.x<229.2);
+  assert.ok(Math.hypot(a-228.47,b+400.41)>r+1.55);
+  assert.ok(covered.silverCover&&saloon.x+5<covered.x);
+  const west=tables.find(t=>t.r===sixteen&&t.d===22.9);
+  for(const car of [covered,saloon]){
+    const d=seg(car.x,car.z,sixteen.p[1],sixteen.p[2])[0];
+    assert.ok(car.x+2.4<west.x-.94&&car.z>west.z);
+    assert.ok(d>2.11&&d<sixteen.w/2);
   }
 });

@@ -105,7 +105,8 @@ test('both clipped hedge runs follow the verge and have finite outward-wound fac
     assert.ok(height>=-.4&&height<2.2);
     assert.ok(x>gardenFenceX(z)+1&&across(x,z)< -road.w/2-2.1);
     assert.ok(z<=-541||z>=-514,'leave the opening clear');
-    if(height>1.6)ends.add(z);
+    if(z===-404)assert.ok(height<1.08,'keep a view over the low booth hedge');
+    if(height>1.6||z===-404&&height>.78)ends.add(z);
   }
   for(const z of [-579,-541,-514,-404])assert.ok(ends.has(z));
   const point=i=>new Vector3().fromArray(P,i*3);

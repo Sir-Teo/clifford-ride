@@ -110,3 +110,15 @@ export function saloonSheet(){
   geo.computeVertexNormals();
   return new Mesh(geo,new MeshStandardMaterial({vertexColors:true,roughness:.48,metalness:.23}));
 }
+
+// Each fitted car has a distinct transform and visibility, but only four
+// cloth patterns exist. Keep their buffers and materials local to this build.
+export function fittedCovers(W){
+  const patterns=[];
+  return car=>{
+    const k=car.sunshade?0:car.parkModel===0?1:car.silverCover==='lime'?2:3;
+    const fit=patterns[k];
+    if(fit)return new Mesh(fit.geometry,fit.material);
+    return patterns[k]=k===0?sunshade():k===1?saloonSheet():silverCover(W,car.silverCover);
+  };
+}

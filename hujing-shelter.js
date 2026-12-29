@@ -5,14 +5,16 @@ const pole=[-69.6,114.63];
 export function hujingPlate(r){
   if(r.i===652&&r.n==='湖景二十六街'&&r.w===5.5&&r.p[0]?.join()==='-97.6,110')return pole;
 }
-function enamel(g,w,h){
+export const fifteenPole=[108.86,440.57];
+export const fifteenStreet=r=>r.i===669&&r.n==='湖景十五街'&&r.w===5.5&&r.p.at(-1)?.join()==='116.3,445.4';
+export function hujingEnamel(g,w,h,number){
   g.scale(w/240,h/160);
   g.fillStyle='#196070';
   g.fillRect(7,7,99,146);
   g.fillRect(110,7,123,146);
   g.fillStyle='#eef2e9';
   g.font='bold 35px serif';g.fillText('湖景',56,62,88);
-  g.font='bold 82px Georgia,serif';g.fillText('26',171,62,108);
+  g.font='bold 82px Georgia,serif';g.fillText(number,171,62,108);
   g.font='bold 17px Georgia,serif';g.fillText('LAKE VIEW',56,123,89);
   g.font='bold 21px Georgia,serif';g.fillText('STREET',155,122,77);
   g.font='bold 21px serif';g.fillText('街',210,122);
@@ -30,15 +32,15 @@ function entrance(W){
   box('metal',x+.41,y+2.86,z,.88,.042,.05,iron);
   box('metal',x+.451,y+2.29,z,.765,.58,.043,'#788681');
   sign('',x+.451,y+2.58,z-.025,Math.PI,.765,.58,
-    {bg:'#eef2e9',draw:enamel,streetPlate:true,pixelsPerMetre:245,day:.04,glow:.12});
+    {bg:'#eef2e9',draw:(g,w,h)=>hujingEnamel(g,w,h,'26'),streetPlate:true,pixelsPerMetre:245,day:.04,glow:.12});
   noEntry(W,x-.4,y+2.17,z+.43,-Math.PI/2);
 }
 
 // Short rubber strip, not a kerb or a wall. Keep both sides inside
 // the lane and align the blocks to its actual eastward slope.
-function strip({ground,roadY,buf,lin},r){
+export function hujingStrip({ground,roadY,buf,lin},r,at){
   const [[x,z],[X,Z]]=r.p,d=Math.hypot(X-x,Z-z),c=(X-x)/d,s=(Z-z)/d;
-  const along=(-77-x)/c,b=buf('plain',-77,110),y=roadY(r.c);
+  const along=(at-x)/c,b=buf('plain',at,z+s*along),y=roadY(r.c);
   const point=(a,v,h)=>{
     const u=x+c*(along+a)-s*v,w=z+s*(along+a)+c*v;
     return [u,ground(u,w)+y+h,w];
@@ -59,7 +61,7 @@ export function hujingShelter(W){
   const {roads,box,solid,ground,buf,lin}=W;
   if(!roads[652]||!hujingPlate(roads[652]))return;
   entrance(W);
-  strip(W,roads[652]);
+  hujingStrip(W,roads[652],-77);
   const x=-79,z=127,y=ground(x,z)+.14;
   const frame='#d5d8ce',iron='#829291';
   // Open right through the middle, on the path from the parked

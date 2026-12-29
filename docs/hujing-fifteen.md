@@ -1,0 +1,17 @@
+# 湖景居 · 湖景十五街 at 湖景路
+
+[Look into Fifteenth from 湖景路](../index.html#survey/115.67/444.45/285/-5/61/2.42) or [approach the plate from the south](../index.html?quality=compact#survey/114.8/449/320/-4/59/2.35). Follow the west pavement past the bicycle and turn west at the two blue bins. The black and yellow strip crosses the narrow side street. The broader table on 湖景路 is a separate feature.
+
+## Matching the north corner
+
+* On 3 May 2017 the [Baidu camera looking west](https://map.baidu.com/@12616658.03,2610875.49,19z#panoid=09004800011705030935443049B&panotype=street&heading=280&pitch=-6) saw a dark canopy above the sloping white return. The [near corner](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800011705030935443049B&from=PC) shows a bicycle against the wall, a red hydrant at the hedge break and the two bins. The villa path [715](lakeview-crosswalks.md) lies opposite.
+* The [next camera south](https://map.baidu.com/@12616658.04,2610862.08,19z#panoid=09004800011705030935417359B&panotype=street&heading=325&pitch=-5) shows the [turquoise 15 plate](https://mapsv0.bdimg.com/?qt=pdata&pos=3_10&z=5&sid=09004800011705030935417359B&from=PC) facing across the lane behind a red disc. The [lower view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800011705030935417359B&from=PC) shows the alternating black and yellow blocks. The similar [corner two lanes south](https://map.baidu.com/@12616658.06,2610803.1,19z#panoid=09004800011705030935327229B&panotype=street&heading=270&pitch=-5) has a different tree position.
+* The [Bilibili flight](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=34) from 24 May 2022 shows the tree-lined divide between the villa plots and the apartment rows at 00:34–00:39. Those frames establish the broader alignment. The street details are too small to corroborate.
+
+The BD-09 Mercator camera positions project to roughly (114.1, 443.6) and (114.1, 456.0) in the estate grid. The existing map junction at (116.3, 445.4) and the terrace return at (108.7, 440) determine the fit. The fitted sign replaces the generic eastern blade on the opposite side of the lane. Small lettering follows the [26 plate](hujing-shop.md). The red disc depicts the 2017 scene. Road direction remains as mapped. Canopy depth, rubber strip position, tree height, exact object spacing and movable items are estimates. The verge keeps the bins short of the footway so the walk stays open.
+
+## Checks
+
+[Geometry tests](../tests/hujing-fifteen.test.mjs) cover the replacement sign, tree and walking gaps, the 3 cm strip and the compact wall. The corner adds 1,860 raw triangles on desktop and 1,870 on mobile before allowing for the removed generic blade. The ten extra mobile triangles cover the standard glass return with the sloping white wall. The new module compresses to about 1.6 kB.
+
+Both Chromium and touch WebKit walked from (111.45, 427.5) on the west footway to (111.45, 445.4), turned onto Fifteenth, passed the strip and returned from (92, 445.42). The 74.7 m round trip in each profile recorded no measurable drift or graphics error. The maximum step was 10.94 cm at the kerb.

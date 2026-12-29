@@ -1,0 +1,64 @@
+// Looking west from 湖景路, May 2017. See docs/hujing-fifteen.md.
+import {hydrant} from './lakeview-verges.js';
+import {clippedHedge} from './street-hedge.js';
+import {bicycle} from './cuiyi-south-details.js';
+import {noEntry} from './garden-traffic.js';
+import {fifteenPole,fifteenStreet,hujingEnamel,hujingStrip} from './hujing-shelter.js';
+
+export function fifteenCorner(W,compact){
+  const road=W.roads[669];
+  if(!road||!fifteenStreet(road))return;
+  const {ground,box,solid,sign}=W,iron='#354043';
+  hujingStrip(W,road,106.8);
+
+  // The small plate runs across the garden face. The disc faces
+  // the avenue, and both poles are clear of the pavement.
+  const [x,z]=fifteenPole,y=ground(x,z);
+  for(const u of [x,x+.412]){
+    box('metal',u,y-.081,z,.059,2.94,.059,iron);
+    solid(u,z,.068,.068);
+  }
+  box('metal',x-.364,y+2.78,z,.834,.04,.04,iron);
+  box('metal',x-.409,y+2.20,z,.765,.58,.043,'#788681');
+  sign('',x-.409,y+2.49,z+.024,0,.765,.58,
+    {bg:'#eef2e9',draw:(g,w,h)=>hujingEnamel(g,w,h,'15'),streetPlate:true,pixelsPerMetre:245,day:.04,glow:.12});
+  noEntry(W,x+.47,y+2.295,z,Math.PI/2);
+
+  // The awning ends over the sloped wall, below the next balcony.
+  const Y=ground(108.48,439.94)+3.41;
+  if(compact){
+    // Cover this end's standard glass panel with the masonry slope
+    // from hujing-gardens. The existing wall remains the collider.
+    const B=W.buf('plain',108.72,439),white=W.lin('#e1e1dc');
+    const face=(p,n)=>B.quad(...p,n,p.map(([x,y,z])=>[(x+z)/3,y/3]),white);
+    const top=Y-.35,low=Y-1.34,foot=Y-3.71;
+    for(const [a,b,h,H] of [[434.45,438.99,top,top],[438.99,439.96,top,low]]){
+      face([[108.721,foot,a],[108.721,h,a],[108.721,H,b],[108.721,foot,b]],[1,0,0]);
+      face([[108.5,h,a],[108.5,H,b],[108.721,H,b],[108.721,h,a]],[0,1,0]);
+    }
+    face([[108.5,foot,439.96],[108.721,foot,439.96],[108.721,low,439.96],[108.5,low,439.96]],[0,0,1]);
+  }
+  box('metal',105.12,Y,439.21,6.92,.042,1.74,'#82928d',0,.052);
+  for(const v of [438.39,440.03])
+    box('metal',105.12,Y+.052*(439.21-v)-.07,v,6.94,.096,.056,iron);
+  for(let j=0;j<=6;j++)
+    box('metal',101.71+1.136*j,Y+.04,439.21,.052,.036,1.771,'#636865',0,.052);
+  for(const u of [101.74,105.18,108.47])
+    box('metal',u,Y-2.34,439.97,.057,2.28,.058,iron);
+
+  // Bike leans west against the wall. Rotate the ground sampler too
+  // so both tyres sit on the verge at their own elevation.
+  const bx=109.109,bz=438.51;
+  bicycle({...W,ground:u=>ground(bx,bz+u-bx)},bx,bz,-Math.PI/2);
+  for(const [i,c] of ['#134b91','#446794'].entries()){
+    const u=109.935,v=440.527-i*.658,h=ground(u,v);
+    box('plain',u,h+.038,v,.536,.817,.524,c);
+    box('metal',u,h+.841,v,.617,.075,.594,c);
+    box('metal',u+.271,h+.482,v,.016,.284,.288,'#203f69');
+    for(const d of [-1,1])box('metal',u-.24,h-.013,v+.223*d,.137,.145,.083,iron);
+    solid(u,v,.555,.54);
+  }
+  hydrant(W,109.964,438.128,.012);
+  clippedHedge(W,()=>109.857,430.782,437.692,.691,.633,[.563,.766,.36]);
+  solid(109.857,434.237,.691,6.91);
+}

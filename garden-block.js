@@ -2,6 +2,7 @@
 // block. Each side has a pair of independently finished entrances.
 import {wallSeed} from './architecture.js';
 import {ninthPorch,onNinth} from './garden-ninth.js';
+import {seventhCovers} from './garden-seventh-covers.js';
 import {dquPlants} from './dqu-plants.js';
 
 // Solar hot-water unit. The absorber tilts south on both sides of the
@@ -81,7 +82,9 @@ function patchFace({cap,lin,x,y,z,side,front,w,d,r,patch,end}){
   }
 }
 
-export function broadHip(env,{x,z,rowPlan:plan},y,a,b,compact=false){
+export function broadHip(env,v,y,a,b,compact=false){
+  const {x,z,rowPlan:plan}=v;
+  if(v.row===19)seventhCovers(env,v,y,a,b);
   const {buf,box,lin}=env;
   const roof=buf('tile',x,z),cap=buf('white',x,z);
   const w=a+.43,d=b+.43,r=plan.rise,l=w-d;

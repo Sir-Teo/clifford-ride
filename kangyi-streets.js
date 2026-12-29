@@ -1,5 +1,6 @@
 // 康怡居, inside the estate. The first and third streets reach the avenue.
 // The second and fifth stop behind the same line of fence and vegetation.
+import {fifthWalk,fifthWalkLift} from './kangyi-fifth-walk.js';
 import {kangyiStreetHedge} from './kangyi-verge.js';
 
 const streets=[
@@ -30,6 +31,7 @@ function centre(z){
 
 export function kangyiStreetLift(x,z,site){
   if(!site||z<472||z>824||x> -162||x< -448)return 0;
+  if(z>=553&&z<=559&&x< -230)return fifthWalkLift(x,z);
   if(z<475){
     const d=z-sixthEdge(x);
     return d>=-.52&&d<=0&&sixth.some(([a,b])=>x>=a&&x<=b)?parking:0;
@@ -181,6 +183,7 @@ export function kangyiStreets(W,compact){
   }))return;
   boundary(W);
   gardenPath(W);
+  fifthWalk(W);
   for(const z of [566.85,729.12])bench(W,z);
   for(const opening of gateRows)openGate(W,opening,compact);
   sixthStreet(W);

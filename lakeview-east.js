@@ -1,5 +1,6 @@
 // The two white buildings near 二十五街 and the verges down to 一街.
 // Coordinates and evidence in docs/lakeview-east.md.
+import {fifteenCorner} from './hujing-fifteen.js';
 import {eastRoofs} from './lakeview-east-plan.js';
 import {lakeviewCrosswalks} from './lakeview-crosswalks.js';
 
@@ -317,4 +318,5 @@ export function lakeviewEast(W,compact){
   eastVerge(W,compact);
   lakeviewCrosswalks(W);
   firstStreet(W);
+  fifteenCorner(W,compact);
 }

@@ -395,3 +395,20 @@ for(const compact of [true,false])test('Climb parking keeps all four tyres on th
     assert.ok(Math.abs(p.y-y[i])<.02,[i,p.x,p.z,p.y-y[i]].join());
   }
 });
+
+test('parked covers share four cloth patterns but retain individual poses and culling',async()=>{
+  const {fittedCovers}=await import('../shan-sunshade.js');
+  const cover=fittedCovers(W);
+  const row=[{sunshade:true},{parkModel:0,silverCover:true},
+    {parkModel:2,silverCover:'orange'},{parkModel:2,silverCover:'lime'}];
+  const first=row.map(cover);
+  assert.equal(new Set(first.map(m=>m.geometry)).size,4);
+  for(const [i,car] of row.entries()){
+    const a=first[i],b=cover(car);
+    assert.equal(a.geometry,b.geometry);
+    assert.equal(a.material,b.material);
+    a.visible=false;
+    a.matrix.makeTranslation(12,0,37);
+    assert.ok(b.visible&&b.matrix.equals(new T.Matrix4()));
+  }
+});

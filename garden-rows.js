@@ -65,7 +65,7 @@ export function gardenRowPlan(row,column,front){
     23:[[],[],[[-.81,2.04]],[[.92,1.93],[3.24,1.93]]],
     24:[[],[],[[0,-2.18]],[[-1.06,-2.24]]]
   })[row]?.[column]??[];
-  return {...common,panels,treatment,collectors,rise:1.63+.071*(variant%5),
+  return {...common,column,panels,treatment,collectors,rise:1.63+.071*(variant%5),
     light:row!==18||column!==3};
 }
 

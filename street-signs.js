@@ -13,7 +13,7 @@ import {nineProfile} from './luyi-nine.js';
 import {courtPoles} from './cuiyi-signs.js';
 import {tenth} from './luyi-streets.js';
 import {firstPlate} from './luyi-first-stop.js';
-import {hujingPlate} from './hujing-shelter.js';
+import {hujingPlate,fifteenStreet,fifteenPole} from './hujing-shelter.js';
 
 // Only supply readings for recognised names. In particular, never turn a
 // route code or the contents of an OSM annotation into a guessed street name.
@@ -120,8 +120,9 @@ export function signSites(roads,index,streetName=r=>r.n){
           // The eastern post is part of the photographed iron bracket.
           const east17=r.i===599&&end&&isSeventeenStreet(r);
           const qi=end&&qiRoad(r);
-          const meadows=qi||east17||r.i===598&&end&&isSixteenStreet(r);
-          if(meadows)[x,z]=qi?qiPole:east17?seventeenPole:sixteenPole;
+          const lake15=end&&fifteenStreet(r);
+          const meadows=lake15||qi||east17||r.i===598&&end&&isSixteenStreet(r);
+          if(meadows)[x,z]=lake15?fifteenPole:qi?qiPole:east17?seventeenPole:sixteenPole;
           if(index.get(x,z).some(([a,b,q])=>q.c<8&&seg(x,z,a,b)[0]<q.w/2+.5))continue;
           const name=streetName(r,x);
           if(!sites.some(s=>s.name===name&&Math.hypot(s.x-x,s.z-z)<70))

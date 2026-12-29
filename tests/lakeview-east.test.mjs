@@ -42,9 +42,11 @@ for(const compact of [true,false])test((compact?'compact':'full')+' entrances, h
     V:(x,y,z)=>({x,y,z}),beam:(m,a,b)=>{for(const {x,y,z} of [a,b])check(m,x,y,z,1,1,1)},
     solid:(...p)=>solids.push(p),sign:(...p)=>signs.push(p),buf:()=>buf},compact);
   assert.deepEqual(tops,eastRoofs(W.ground));
-  assert.equal(signs.length,2);
+  assert.equal(signs.filter(([,x,,z])=>x>108&&x<109&&z>440&&z<441).length,1);
+  assert.equal(signs.length,3);
   assert.equal(tops.length,2);
-  assert.equal(solids.length,23);
+  assert.equal(solids.filter(([x,z])=>x>108&&x<111&&z>430&&z<441).length,7);
+  assert.equal(solids.length,30);
   for(const {p,lo,top} of tops)for(const [x,z] of p){
     inside(x,z);
     assert.ok(lo<W.ground(x,z)&&top>W.ground(x,z)+4);

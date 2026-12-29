@@ -2,6 +2,13 @@
 
 This pass covers the 24 named housing and commercial polygons of Clifford Estates, the public spaces between them, and the routes crossing the game boundary. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## Four entrances and side paths
+
+* On 学院路, pass [booth 28](college-gates.md#booth-28-and-the-first-two-cars) and turn west on foot from 192 into 630. The lowered hedge reveals the second parasol. The covered car is beyond 635.
+* Follow 644 to 638 and look north between the four villas on [绿怡花园七街](garden-seventh-covers.md). The different roof levels are easiest to see from above the street.
+* Turn off 湖景路 at [湖景十五街](hujing-fifteen.md), road 669. Look for the enamel plate, the sloping wall and the bicycle behind the two blue bins.
+* Walk the [康怡五街 garden path](kangyi-fifth.md) north of 488. The curved paving links the existing approaches to 977 and 979. The joins under the trees are estimates.
+
 ## Source outlines and the visible streets
 
 The [月明轩 roof](yueming-annex.md) recovered a missing building. Another pass covered all 66 original outlines inside the estate that still lacked a roof overlap at that point.
