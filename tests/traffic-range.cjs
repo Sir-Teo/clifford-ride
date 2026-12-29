@@ -8,6 +8,7 @@ async function run(){
   assert(['127.0.0.1','localhost','[::1]'].includes(url.hostname));
   const phone=!!process.env.WEBKIT,ground=process.env.RANGE==='ground',markings=process.env.RANGE==='markings';
   const crowd=process.env.RANGE==='crowd',produce=process.env.RANGE==='produce';
+  const screens=process.env.RANGE==='screens';
   const browser=await (phone?webkit:chromium).launch(phone?{}:{
     executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
   });
@@ -22,7 +23,14 @@ async function run(){
       let seed=66;
       Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
     });
-    if(crowd)await page.route('**/life.js',async r=>{
+    if(screens)await page.route('**/app.js',async r=>{
+      const response=await r.fetch(),source=await response.text();
+      const body=source.replace('  streetView.update(', '  streetView.reset();streetView.update(')
+        .replace('const walls=compact?null:wallView(', 'const walls=compact||window.unlimited?null:wallView(');
+      assert.notEqual(body,source);
+      await r.fulfill({response,body});
+    });
+    else if(crowd)await page.route('**/life.js',async r=>{
       const response=await r.fetch(),source=await response.text();
       const body=source.replaceAll('view.intersectsSphere(bounds)','(window.unlimited||view.intersectsSphere(bounds))');
       assert.notEqual(body,source);
@@ -46,12 +54,17 @@ async function run(){
         'export function trafficRange(mesh){(window.trafficMeshes??=[]).push(mesh);');
       await r.fulfill({response,body});
     });
-    url.searchParams.set('quality',(ground||produce)?'full':phone?'compact':process.env.QUALITY||'compact');
+    url.searchParams.set('quality',(ground||produce||screens)?'full':phone?'compact':process.env.QUALITY||'compact');
     url.hash='campus/gardengate';
     await page.goto(url.href);
     await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:90000});
     let saved=0;
-    const poses=produce?[
+    const poses=screens?[
+      [-436,-96,90,2,65,1.75],[-302,-23,90,-3,66,1.7],[-703,116,327,-5,70,1.8],
+      [1391,466,5,-5,72,1.75],[-603,495,128,-9,65,1.8],[259.2,-748.6,90,0,68,1.7],
+      [-510,-687,261,-4,64,1.86],[-480,-670,267,0,24,2.1],[100,300,270,-21,66,203],
+      [-518.018,-697.532,271.214,-15,61,1.62,2]
+    ]:produce?[
       [74,-150.6,282,3,65,1.77],[814,246,1,-21,75,7],[-307,484,91,0,64,1.74],
       [-510,-687,261,-4,64,1.86],[-480,-670,267,0,24,2.1],[384,870.6,0,-5,67,2.45],
       [100,300,270,-21,66,203],[590,-897,41,30,71,1.7],
@@ -77,10 +90,10 @@ async function run(){
     ]:[[-398,-808,255,-6,73,2.15],[-445,-786,36,-6,72,2.1],[554,859,344,-4,64,2.06],
       [307.65,-135,0,2,67,1.68],[-1106.68,354.7,113,31,47,1.21],[590,-897,41,30,71,1.7]];
     for(const pose of poses){
-      const stats=await page.evaluate(async({pose:[x,z,hdg,v,fov,h,time=0],crowd})=>{
+      const stats=await page.evaluate(async({pose:[x,z,hdg,v,fov,h,time=0],crowd,screens})=>{
         const W=await import('./world.js');
         const {cam,R,player}=ride,gl=R.getContext();
-        if(crowd)ride.setTime(time);
+        if(crowd||screens)ride.setTime(time);
         Object.assign(player,{x,z,h:hdg*Math.PI/180});
         for(let i=0;i<5;i++)ride.tick(.05);
         cam.position.set(x,W.ground(x,z)+h,z);
@@ -112,7 +125,7 @@ async function run(){
         let delta=0;
         for(let i=0;i<a.pixels.length;i++)if(a.pixels[i]!==b.pixels[i])delta++;
         return {before:a.triangles,after:b.triangles,calls:a.calls-b.calls,delta,gl:gl.getError()};
-      },{pose,crowd});
+      },{pose,crowd,screens});
       console.log(pose[0],stats);
       assert.equal(stats.gl,0);
       assert.equal(stats.delta,0);

@@ -441,6 +441,7 @@ import {fetchAsset,loadImage} from './loading.js';
 import {isCliffordHotel,hotelApproach} from './hotel.js';
 import {fittingModels} from './fittings.js';
 import {distantTrees,orbitCanopy,bandBounds,selectBand} from './distance.js';
+import {wallView} from './wall-view.js';
 import {instanceView,streetVisibility,trafficRange} from './instance-view.js';
 import {terrainTiles,enableStaticSpans} from './static-range.js';
 import {centreAir,gestureAir,moveAir,northYaw} from './air-map.js';
@@ -1643,7 +1644,10 @@ S.onBeforeRender=(_renderer,_scene,camera)=>{
   if(bm!=='ride'||!camera.layers.isEnabled(0))return;
   treeView.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   sun.shadow.updateMatrices(sun);
-  streetView.update(camera.userData.streetView||treeView,sun.shadow.getFrustum());
+  // In Three r170 the scene callback runs one frame counter increment
+  // before mesh callbacks. Both passes can use the same opaque panels.
+  const walls=compact?null:wallView(_renderer,_scene,camera,_renderer.info.render.frame+1);
+  streetView.update(camera.userData.streetView||treeView,sun.shadow.getFrustum(),walls);
 };
 layer(by[2],TM.shrub,0,110*q,1,5000);
 layer(by[3],[[lamps.g,lamps.m],[lamps.k,lamps.h]],0,compact?155:650,1,3000);

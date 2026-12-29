@@ -138,6 +138,14 @@ The four views together submitted 11.2% fewer triangles. At the counter itself t
 
 For a repeatable check of the distance limit in isolation, run `RANGE=produce node tests/traffic-range.cjs` against a local source server. This keeps the new batches, switches their range off and on within the same frame and compares raw RGBA values. Across nine views, including an aerial and a narrow lens, submissions fell from 47,684,517 to 43,536,652 triangles and all pixels matched.
 
+### Looking down a residential lane
+
+On the full profile, nearby opaque walls can screen detailed trees, scooters, lamps and parked cars. The instance pass shares the [same wall planes](../wall-view.js) as the street meshes. Three r170 increments its frame number between the scene callback and the individual mesh callbacks, so the scene prepares the panels for the upcoming draw. The [instance filter](../instance-view.js) checks a box enclosing the entire wind-expanded sphere, keeps a partially visible object, and still submits a hidden shadow caster to the light. Models below 160 triangles bypass the check. Compact mode retains the frustum test alone.
+
+Run `RANGE=screens node tests/traffic-range.cjs` with the local server in `RIDE_URL`. The ten Chromium views include 青怡居, 海晴居, 天湖居, 康怡雅园, the school, two narrow street views, an overhead view and a night scene. With simulation time fixed and shadows refreshed, every output pixel matched. Together the frames went from 44,424,296 to 43,870,297 submitted triangles and saved 58 draws. The largest reduction in the sample was 13.2% at night. Three views saved no triangles, including the aerial.
+
+A local CPU check forced the instance lists to refresh 120 times per sample at nine street positions. The differences between median selection costs with and without the extra check were under 0.05 ms per update. A stationary camera reuses the selection until a wall, object band or shadow frustum changes. These measurements describe submission work on this machine. They do not predict frame rates on other hardware.
+
 ## Reproducing the checks
 
 Use Node 24 and the packaging commands in [the Pages workflow](../.github/workflows/pages.yml). The generated files go under `site/bundles/`. Serve `site` on port 8791. With Playwright and its browsers installed, run the following from the repository root.

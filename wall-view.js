@@ -50,6 +50,9 @@ export function collectWalls(mesh,name){
     let state=scenes.get(scene);
     if(!state){
       state={grid:new Map(),active:[],candidates:[]};
+      // Plane arrays are refilled in place. Keep the fixed source
+      // rectangles available for stationary visibility checks.
+      state.active.panels=state.candidates;
       scenes.set(scene,state);
     }
     for(const wall of panels){
@@ -81,10 +84,9 @@ function pyramid(wall,eye,out){
   return out;
 }
 
-export function wallView(renderer,scene,camera){
+export function wallView(renderer,scene,camera,frame=renderer?.info?.render?.frame){
   const state=scenes.get(scene);
   if(!state||!camera.isPerspectiveCamera||scene.overrideMaterial||!renderer?.info)return;
-  const frame=renderer.info.render.frame;
   if(state.frame===frame&&state.camera===camera)return state.active;
   state.frame=frame;state.camera=camera;
   const {active,candidates,grid}=state,eye=camera.position,m=camera.matrixWorldInverse.elements;

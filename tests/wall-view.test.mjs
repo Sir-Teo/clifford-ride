@@ -1,3 +1,4 @@
+import {instanceView,streetVisibility} from '../instance-view.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
@@ -177,4 +178,44 @@ test('a continuous foundation and upper panel screen a box across the joint only
   for(const change of [{gap:.001},{dx:.01},{dz:.02},{reverse:true},{split:true}])
     assert.ok(!hidden(across,panels(change)),JSON.stringify(change));
   assert.ok(!hidden(volume(0,12,-60),panels({split:true})));
+});
+
+test('a fully screened detailed instance still casts, while a grazing one remains visible',()=>{
+  const {scene,camera,r,mesh}=wall();
+  camera.updateMatrixWorld();
+  scene.updateMatrixWorld();
+  const panels=wallView(r,scene,camera,r.info.render.frame+1);
+  r.info.render.frame++;
+  assert.equal(panels,wallView(r,scene,camera));
+  const eye=new T.Frustum().setFromProjectionMatrix(camera.projectionMatrix);
+  const source={m:new Float32Array(32),c:[1,0,0,0,1,0]};
+  new T.Matrix4().makeTranslation(0,0,-10).toArray(source.m);
+  new T.Matrix4().makeTranslation(7.5,0,-10).toArray(source.m,16);
+  for(const detail of [1,5]){
+    const group=new T.InstancedMesh(new T.BoxGeometry(1,1,1,detail,detail,detail),new T.MeshBasicMaterial(),2);
+    group.instanceColor=new T.InstancedBufferAttribute(new Float32Array(6),3);
+    const instances=instanceView(source,[group],2,true);
+    instances.add(0);instances.add(1);
+    const street=streetVisibility([{cast:true,instances}],[]);
+    street.update(eye,eye,panels);
+    assert.equal(group.count,2);
+    group.onBeforeRender();
+    assert.equal(group.count,detail===1?2:1);
+    if(detail>1)assert.equal(group.instanceColor.getY(0),1);
+    group.onAfterRender();
+    assert.equal(group.count,2);
+    mesh.visible=false;
+    // Swap the occluder for one that intersects the instance.
+    // The panel count, camera and shadow frustum all stay the same.
+    const low=wall({halfHeight:1.15,z:-9.5}).mesh;
+    scene.add(low);
+    scene.updateMatrixWorld();
+    const next=wallView(r,scene,camera,++r.info.render.frame);
+    assert.equal(next.length,1);
+    street.update(eye,eye,next);
+    group.onBeforeRender();
+    assert.equal(group.count,2);
+    scene.remove(low);mesh.visible=true;
+    wallView(r,scene,camera,++r.info.render.frame);
+  }
 });

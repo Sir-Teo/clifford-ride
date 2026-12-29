@@ -2,6 +2,16 @@
 // change on every frame. Keep the band in survey order and only upload rows
 // that move when the visible subset changes.
 import * as T from './lib/three.module.min.js';
+import {hidden} from './wall-view.js';
+
+// Reuse the bound expanded for wind and scale. A partial overlap
+// must leave the instance visible, including its moving tips.
+const box=new T.Box3();
+function behind(walls,x,y,z,r){
+  box.min.set(x-r,y-r,z-r);
+  box.max.set(x+r,y+r,z+r);
+  return hidden(box,walls);
+}
 
 const transform=new T.Matrix4(),world=new T.Sphere();
 
@@ -29,14 +39,23 @@ function changed(previous,current){
 
 export function streetVisibility(layers,tiles){
   const camera=new T.Frustum(),sun=new T.Frustum();
+  const previous=[];
   let fresh=true;
   return {
     reset(){fresh=true},
-    update(view,shadow){
+    update(view,shadow,walls){
+      // A panel can disappear or be replaced at a stationary camera.
+      // The wall pass reuses its scratch arrays across frames.
+      const panels=walls?.panels??walls,n=panels?.length??0;
+      if(previous.length!==n||previous.some((p,i)=>p!==panels[i])){
+        previous.length=n;
+        for(let i=0;i<n;i++)previous[i]=panels[i];
+        fresh=true;
+      }
       const moved=changed(camera,view)||fresh,lit=changed(sun,shadow)||fresh;
       if(!moved&&!lit)return;
       if(moved)for(const tile of tiles)tile.cull(view);
-      for(const layer of layers)if(moved||layer.cast)layer.instances.draw(view,shadow);
+      for(const layer of layers)if(moved||layer.cast)layer.instances.draw(view,shadow,walls);
       fresh=false;
     }
   };
@@ -44,10 +63,12 @@ export function streetVisibility(layers,tiles){
 
 export function instanceView(source,meshes,limit,cast){
   const shape=new T.Box3();
+  let vertices=0;
   for(const m of meshes){
     const g=m.geometry;
     if(!g.boundingBox)g.computeBoundingBox();
     shape.union(g.boundingBox);
+    vertices+=(g.index??g.attributes.position).count;
   }
   // Cover wind displacement in the leaf shader, including stretched trees.
   const extent=Math.max(Math.abs(shape.min.y),Math.abs(shape.max.y));
@@ -71,13 +92,16 @@ export function instanceView(source,meshes,limit,cast){
     spheres[size*4+3]=world.radius+.01;
     size++;
   }
-  function draw(view,shadow){
+  function draw(view,shadow,walls){
+    // A distant silhouette costs less to draw than to check against
+    // every nearby wall. Reserve the check for more detailed models.
+    const screen=vertices>=480&&walls?.length;
     let back=limit;
     visible=0;
     for(let j=0;j<size;j++){
       if(view){
         const k=j*4,x=spheres[k],y=spheres[k+1],z=spheres[k+2],cut=-spheres[k+3];
-        if(!inView(view.planes,x,y,z,cut)){
+        if(!inView(view.planes,x,y,z,cut)||screen&&behind(walls,x,y,z,-cut)){
           if(cast&&inView(shadow.planes,x,y,z,cut))order[--back]=rows[j];
           continue;
         }
