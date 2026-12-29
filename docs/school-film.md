@@ -2,6 +2,8 @@
 
 The [school tour](school-tour.md) includes seven close-ups based on visual checks of two films published by Clifford International School. The bilingual and International programmes share a campus. A photographed object in one programme gives us evidence about the object, while its placement in the other programme’s room is an estimate. The films remain on the school’s site. The game uses original models and drawings, with no embedded footage, recorded sound, student names or portraits.
 
+See also the [Bilibili film guide](school-bilibili.md) for the International Building, lockers, north plaza, athletics deck and robotics project.
+
 ## Walk through the Showcase classrooms
 
 Start at the [International Building](https://teozeng.dev/clifford-ride/#campus/international). Hold **W** to walk up the steps, through both doors and into Room 105. From the entrance hall, face the classroom doors and turn left for 104 or right for 106 and 108. Keep right past the trophy cases and take the stairs to the [upper gallery](#upstairs-exhibits). Continue to the [other eight classrooms on floors three to five](school-open-day.md). All fifteen share the campus map.

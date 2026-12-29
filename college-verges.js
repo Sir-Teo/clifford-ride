@@ -91,6 +91,41 @@ function crossingKiosk(W,items){
   for(let i=0;i<3;i++)panel(-.266,1.89+.036*i,-.767,.277,.01,.006);
 }
 
+// The returning bus at 06:14.43 looks east along 鸿福路. Its 30 plate
+// faces drivers coming from the west, beyond the 学院路 corner kiosk.
+function hongfuCorner(W){
+  const r=W.roads[11];
+  if(r?.n!=='鸿福路'||r.w!==9||r.one!==1||r.p[3]?.join()!=='240.4,-590.3'||
+    r.p[4]?.join()!=='302.4,-591')return;
+  const slope=.7/62,edge=x=>-585.8-(x-240.4)*slope;
+  // Two clips under the existing trees. Keep the full width of the
+  // pavement open in front and the school garage grilles visible above.
+  for(const [a,b,offset,w,h,tint] of [[251.64,293.4,3.25,1.09,1.67,[.425,.647,.273]],
+    [251.41,293.62,2.39,.597,.587,[.534,.791,.374]]]){
+    clippedHedge(W,x=>edge(x)+offset,a,b,w,h,tint,-.08,true);
+  }
+  const centre=272.515;
+  W.solid(centre,edge(centre)+2.94,42.21,1.7,Math.atan(slope));
+  const x=257.31,z=edge(x)+2.051,y=W.ground(x,z),h=y+2.219,yaw=-pi/2-.133;
+  W.cyl('metal',x,y-.09,z,.046,2.558,'#828c89',12);
+  W.cyl('metal',x,y+.15,z,.077,.36,'#606965',12);
+  const mount=d=>[x+d*Math.sin(yaw),h,z+d*Math.cos(yaw)];
+  W.put('metal',new CylinderGeometry(.423,.423,.052,40),W.at(...mount(.098),yaw,pi/2),steel);
+  for(const dy of [-.164,.164]){
+    W.box('metal',x-.05,h+dy,z,.544,.043,.055,trim,yaw);
+    W.cyl('metal',x,h+dy-.031,z,.061,.062,trim,10);
+  }
+  W.sign('',...mount(.128),yaw,.836,.836,{streetPlate:true,glow:.12,pixelsPerMetre:183,draw(g,w,h){
+    g.scale(w/128,h/128);
+    for(const [r,c] of [[64,'#edece5'],[62,'#b72a23'],[53,'#f9f7ed']]){
+      g.beginPath();g.arc(64,64,r,0,2*pi);g.fillStyle=c;g.fill();
+    }
+    g.font='bold 71px Arial, sans-serif';g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle='#181a19';g.fillText('30',64,68);
+  }});
+  W.solid(x,z,.155,.155);
+}
+
 function mirror(W,x,z,ry){
   const y=W.ground(x,z),s=Math.sin(ry),c=Math.cos(ry);
   W.cyl('metal',x,y-.123,z,.041,2.31,teal,8);
@@ -270,6 +305,7 @@ export function collegeVerges(W){
     }
   }
   crossingKiosk(W,items);
+  hongfuCorner(W);
   southernVerge(W,items);
   return items;
 }

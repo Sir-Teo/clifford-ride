@@ -104,7 +104,7 @@ import {onLakePlaza,lakePlazaLift,plazaPoint} from './lake-plaza.js';
 import {lakeWalk,lakeFloor,lakePaving,lakeRoute,westApproach,lakePlants,bankLimits,bankFloor} from './lake-walk.js';
 import {hedgeLift,hedgeWalk,hedgeBlocked} from './hedge-walk.js';
 import {parkWalk,parkCanopy,parkPlants,parkPaving,parkRoute,parkBranch,parkLift,parkCentre} from './park-walk.js';
-import {photoNames,photoLook,landmarkViews,landmarkLook,photoDaylight,cloudCover,gardenNames} from './photo-views.js';
+import {filmSources,photoNames,photoLook,landmarkViews,landmarkLook,photoDaylight,cloudCover,gardenNames} from './photo-views.js';
 import {ensureRoundRect} from './canvas-compat.js';
 import {drawingRatio,qualityURL,resolutionController} from './graphics.js';
 import {blocksMetroBParking} from './metro-b-approach.js';
@@ -184,7 +184,8 @@ import {officeLinkBlocked} from './office-link.js';
 import {academyBlocked,academyLift} from './academy-site.js';
 import {dormCourtBlocked,dormCourtLift} from './dorm-court.js';
 import {dormBlocked,dormLift} from './academy-dorms.js';
-import {academyPlazaBlocked} from './academy-plaza.js';
+import {academyPlazaBlocked,setPlaza2018} from './academy-plaza.js';
+import {schoolBusYard} from './school-buses.js';
 import {schoolLink,schoolTour} from './school-tour.js';
 import {yardLanding} from './lower-court.js';
 import {academyLook} from './academy-ride.js';
@@ -674,7 +675,7 @@ function setTime(i){
   const north=location.hash==='#wonderland2'||location.hash==='#hotelwalk';
   // Low sunlight catches the west faces reflected in the balcony photo.
   const photoSun=i===0&&(afternoon?{az:292,el:29}:gardenDaylight[gardenHash]??(
-    stopHash==='#laundry'?{az:75,el:56}:morningSun(location.hash)));
+    stopHash==='#buses2022'?{az:280,el:53}:stopHash==='#laundry'?{az:75,el:56}:morningSun(location.hash)));
   const t=TIMES[i],a=(photoSun?photoSun.az:schoolLight?114:thirdStreet?49:lakeView?(location.hash==='#hujingwest'?201:71):markets?103:schoolside?283:house?66:luyiDay?135:roofDay?168:clinicDay?150:dormDay?111:gardenDay?(northWing?138:146):shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
     e=(photoSun?photoSun.el:schoolLight?41:thirdStreet?47:lakeView?(location.hash==='#hujingwest'?49:36):markets?43:schoolside?31:house?33:luyiDay?49:roofDay?72:clinicDay?50:dormDay?61:gardenDay?(northWing?62:68):shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
   sdir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
@@ -1744,6 +1745,8 @@ await step(96);
 // interfaces all use h=0 looking north. Movement is camera-relative.
 const deck=createDeck(W);
 let upstairs=false;
+const buses=schoolBusYard(S);
+let coachWalk=location.hash==='#campus/coaches';
 const door=D.academy?schoolDoor(S,ground,compact,W.tops.find(t=>t.academy===5775)?.lo):null;
 const player={x:0,z:0,h:0,v:0,y:0,dist:0,dx:0,dz:0,on:null};
 let mode='air',look={x:0,y:0},placed=false,run=false,zoom=1;
@@ -1765,6 +1768,7 @@ const follow=followCamera((x,z,eye)=>{
   return eye>ground(x,z)+.29&&clearFoot(x,z,.18);
 });
 function clearFoot(x,z,r){
+  if(buses.blocked(x,z,r))return false;
   for(const [a,b,c,d] of wallH.get(x,z)){
     const u=c-a,v=d-b,t=clamp(((x-a)*u+(z-b)*v)/(u*u+v*v||1),0,1);
     if((x-a-t*u)**2+(z-b-t*v)**2<r*r)return false;
@@ -1781,6 +1785,10 @@ function clearFoot(x,z,r){
 // Resolve contact along the actual tangent. Axis-only movement leaves
 // players stuck against a diagonally parked car or a sloping kerb.
 function slide(x,z){
+  if(buses.blocked(x,z,.285)){
+    if(buses.blocked(x,player.z,.285))x=player.x;
+    if(buses.blocked(x,z,.285))z=player.z;
+  }
   // At the southeast opening the graded pavement meets the running deck.
   // Hand over at the edge itself in either direction, never through a rail.
   if(deck.gate(x,z)){
@@ -2171,6 +2179,7 @@ function safeStart(start){
   return {x,z,h};
 }
 function placePlayer(start){
+  coachWalk=start.id==='coaches';
   trailTarget=start.target;
   interiors?.release();
   start=safeStart(start);
@@ -2197,6 +2206,11 @@ function airCam(P,Q){
     const tilt=lk.p+(balcony?.pitch??0)-(gardenHash==='#street18'?.05*clamp((cam.aspect-.65)/.78,0,1):0);
     // Leave room for the number plaque on the right post in portrait.
     const yaw=lk.yaw+(balcony?.yaw??0)-(gardenHash==='#no2'?.025*clamp((.68-cam.aspect)/.19,0,1):0);
+    v0.set(-Math.sin(yaw)*Math.cos(tilt),-Math.sin(tilt),-Math.cos(yaw)*Math.cos(tilt)).add(P);
+  }else if(sitePreset?.portrait&&cam.aspect<1){
+    // Re-aim a tight crop without moving the mapped camera position.
+    const f=clamp((1-cam.aspect)/.54,0,1)*Math.PI/180;
+    const yaw=eye.yaw-sitePreset.portrait.turn*f,tilt=p+sitePreset.portrait.down*f;
     v0.set(-Math.sin(yaw)*Math.cos(tilt),-Math.sin(tilt),-Math.cos(yaw)*Math.cos(tilt)).add(P);
   }else v0.set(lk.x,y,lk.z);
   mx.lookAt(P,v0,UP);Q.setFromRotationMatrix(mx);
@@ -2354,6 +2368,10 @@ function doPins(){const show=mode==='air'&&!fly&&!atGarden&&(!sitePreset||lk.d>=
   }
   for(const p of pins){v0.set(p.x,ground(p.x,p.z)+25,p.z).project(cam);const x=(v0.x+1)/2*innerWidth,y=(1-v0.y)/2*innerHeight;p.w??=p.b.offsetWidth;p.h??=p.b.offsetHeight;const a=x-p.w/2,b=y-p.h-16;const ok=v0.z<1&&a>4&&a+p.w<innerWidth-4&&b>4&&y<innerHeight-10&&!used.some(u=>a<u[0]+u[2]+5&&a+p.w+5>u[0]&&b<u[1]+u[3]+5&&b+p.h+5>u[1]);p.b.style.visibility=ok?'':'hidden';if(ok){used.push([a,b,p.w,p.h]);p.b.style.transform=`translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`}}}
 function ui(){
+  // Only load the fleet for the dated view or its associated walk. A
+  // temporary flight over the map should preserve the walk on return.
+  setPlaza2018(stopHash==='#plaza2018');
+  buses.show(stopHash==='#buses2022'||coachWalk&&(fly?.to??mode)==='ride');
   document.body.classList.remove('clearPhoto');
   const air=mode==='air',garden=(atGarden||!!stopHash)&&air&&!fly;
   $('airTools').hidden=$('airAim').hidden=!browse3D||!air||!!fly||garden;
@@ -2364,6 +2382,14 @@ function ui(){
   $('walkSchool').lastElementChild.textContent=lang==='zh'?'走进英校':'Walk into school';
   $('photoViews').textContent=lang==='zh'?'实景视角':'Photo views';
   if(inPhotos)$('gardenStop').querySelector('b').textContent=lang==='zh'?'祈福新邨 · 实景视角':'Clifford Estates';
+  const film=filmSources[stopHash],source=$('filmSource');
+  source.hidden=!film;
+  $('gardenStop').querySelector('b').hidden=!!film;
+  if(film){
+    const [video,t]=film;
+    source.href='https://www.bilibili.com/video/'+video+'/?t='+t;
+    source.textContent=(lang==='zh'?'哔哩哔哩':'Bilibili')+' · '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' ↗';
+  }
   $('gardenRide').textContent=lang==='zh'?'附近步行':'Walk nearby';
   $('gardenMap').textContent=lang==='zh'?'鸟瞰':'Aerial view';
   const viewpoints=$('gardenFacing');
@@ -2394,7 +2420,7 @@ $('bExplore').onclick=()=>{
 $('bRideHere').onclick=()=>{
   const point=browse3D?goal:lk;
   if(!fly&&mode==='air'&&door){
-    const site=nearestStop(point.x,point.z);
+    const site=nearestStop(point.x,point.z,false);
     if(site&&Math.hypot(site.x-point.x,site.z-point.z)<28)return startCampus(site);
   }
   if(!fly&&mode==='air')land(point.x,point.z);
@@ -2439,7 +2465,7 @@ function nearby(){
   if(mode==='ride'&&!fly&&!paused&&!$('campusButton').hidden){
     resetInput();
     const atWing=!interiors?.state&&door.wing.inside(player.x,player.z);
-    showCampus(lang,nearestStop(player.x,player.z),streetStop(player.x,player.z),
+    showCampus(lang,nearestStop(player.x,player.z,coachWalk),streetStop(player.x,player.z),
       atWing?door.wing.storey(player):null,trailTarget);
   }
 }
@@ -2593,7 +2619,7 @@ function hud(){
   const key=[player.x,player.z,player.h,Math.abs(look.y)<.02,lang,trailTarget?.id,door?.wing.storey(player),finds?.got.size,player.on?.r?.i].join();
   if(key===miniKey)return;
   miniKey=key;
-  const school=door&&nearestStop(player.x,player.z);
+  const school=door&&nearestStop(player.x,player.z,coachWalk);
   const street=door&&streetStop(player.x,player.z);
   const guide=trailTarget&&trailGuide(trailTarget,player,door.wing,lang);
   if(!guide)trailTarget=undefined;

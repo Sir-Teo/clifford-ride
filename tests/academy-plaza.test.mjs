@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {academyWall,academyLift} from '../academy-site.js';
-import {makeAcademyPlaza,academyPlazaBlocked} from '../academy-plaza.js';
+import {makeAcademyPlaza,academyPlazaBlocked,setPlaza2018} from '../academy-plaza.js';
 
 W.setData(data);
 W.prepRoads();
@@ -135,7 +135,7 @@ test('support collisions and tree trunks leave the dropoff and all pedestrian ap
 });
 
 test('all four pergolas have paired supports, open east beams and walkable bays',()=>{
-  const posts=solids.filter(p=>p.w===.47&&p.d===.47);
+  const posts=solids.filter(p=>p.w===.47&&p.d===.47&&Math.abs(p.x-307.65)>2);
   assert.equal(posts.length,56);
   const beamTop=W.ground(307.65,-152.45)+3.63;
   const bars=parts.filter(p=>p.d===.307&&p.h===.291&&Math.abs(p.y-beamTop-.033)<.001);
@@ -156,18 +156,57 @@ test('all four pergolas have paired supports, open east beams and walkable bays'
   assert.ok(academyPlazaBlocked({x:330.9,z:-132.7,k:0,s:.97}));
 });
 
-test('two inset grates run flush against the lower school side of the lawn',()=>{
+test('all four slotted channels follow the straight paths and turn at the mitres',()=>{
   const g=cells.metal;
-  assert.equal(g.ni/3,840);
+  assert.equal(g.ni/3,816);
   const sides=new Set();
   for(let i=0;i<g.nv;i++){
     const [x,y,z]=g.P.subarray(i*3,i*3+3);
-    const d=Math.abs(x-307.65);
-    assert.ok(d>3.01&&d<3.22&&z> -145.7&&z< -132.4);
-    assert.ok(Math.abs(y-W.ground(x,z)-.131)<.005);
-    sides.add(Math.sign(x-307.65));
+    const u=x-307.65,v=z+152.45,r=Math.hypot(u,v),d=Math.min(Math.abs(u),Math.abs(v));
+    const gap=Math.max(3.27-d,r-20.36,7.51-r);
+    assert.ok([.17,.366].some(offset=>Math.abs(gap-offset)<.001));
+    assert.ok(Math.abs(y-W.ground(x,z)-.135)<.001);
+    sides.add([Math.sign(u),Math.sign(v)].join());
+    if(i%4===1){
+      const first=i-1-(i-1)%408,next=first+(i+3-first)%408;
+      assert.ok(Math.hypot(x-g.P[3*next],z-g.P[3*next+2])<.0001);
+    }
   }
-  assert.equal(sides.size,2);
+  assert.equal(sides.size,4);
+});
+
+test('north walk climbs a single step and passes between the two tiled columns',()=>{
+  const posts=solids.filter(p=>p.w===.47&&Math.abs(p.x-307.65)<2);
+  assert.equal(posts.length,2);
+  for(const p of posts)assert.ok(Math.abs(p.z+174.64)<.001);
+  const sightline=solids.filter(p=>p.z< -173&&p.z> -187);
+  for(const p of sightline)assert.ok(Math.abs(p.x-307.65)-p.w/2>1.1);
+  const lift=z=>academyLift(307.65,z,W.ground);
+  assert.equal(lift(-173),.116);
+  assert.ok(Math.abs(lift(-175)-.224)<.001);
+  assert.equal(lift(-178),.116);
+  for(let z=-178;z< -173;z+=.05)assert.ok(Math.abs(lift(z)-lift(z+.05))<.014);
+});
+
+test('2018 film and school gallery each show one name on the north gable',()=>{
+  const signs=[],noop=()=>{};
+  const make=()=>makeAcademyPlaza({...env,box:noop,solid:noop,patch:noop,cyl:noop,
+    buf:()=>({quad:noop}),sign:(s,x,y,z)=>{
+      const mesh={s,isMesh:true,visible:true};
+      if(s&&z< -173&&z> -174)signs.push(mesh);
+      return mesh;
+    }});
+  const visible=()=>signs.filter(p=>p.visible).map(p=>p.s);
+  try{
+    make();
+    assert.deepEqual(visible(),['小','学','ELEMENTARY']);
+    setPlaza2018(true);
+    assert.deepEqual(visible(),['中','学','SECONDARY']);
+    signs.length=0;make();
+    assert.deepEqual(visible(),['中','学','SECONDARY']);
+    setPlaza2018(false);
+    assert.deepEqual(visible(),['小','学','ELEMENTARY']);
+  }finally{setPlaza2018(false)}
 });
 
 test('both profiles keep the same three portals and the raised beds clear of the spokes',async()=>{
@@ -187,7 +226,9 @@ test('both profiles keep the same three portals and the raised beds clear of the
     assert.equal(makeAcademyPlaza(site).length,6);
     assert.deepEqual(names.filter(s=>/[A-Z]/.test(s)),['ELEMENTARY','ELEMENTARY','ADMINISTRATION']);
     assert.deepEqual(walls,solids);
-    assert.equal(size.length,2);
+    assert.equal(size.length,4);
+    assert.equal(batches.academyGrate.ni/3,816);
+    assert.equal(batches.northTile.ni/3,384);
     if(compact)assert.ok(size.every(n=>n<=96*96));
     for(const m of ['academyPane','academyQuiet','academyVine','hedge']){
       const B=batches[m];
@@ -197,7 +238,8 @@ test('both profiles keep the same three portals and the raised beds clear of the
     assert.equal(mats.academyPane.map,mats.academyQuiet.map);
     assert.equal(mats.academyQuiet.emissiveIntensity,0);
     const tiles=batches.white;
-    assert.ok(tiles.ni/3>10000&&tiles.ni/3<(compact?11000:15000));
+    // 56 pergola posts, two new north shafts and four panel reliefs.
+    assert.equal(tiles.ni/3,58*12*(compact?8:11)*2+32);
     const B=batches.hedge;
     for(let i=0;i<B.nv;i++){
       const [x,y,z]=B.P.subarray(i*3,i*3+3);

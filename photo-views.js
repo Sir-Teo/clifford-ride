@@ -42,6 +42,8 @@ export function cloudCover(hash){
 // The walk and the clearing are both under the trees, with more sky
 // reaching the paving between the two figures. All distances are metres.
 export const photoDaylight={
+  '#buses2022':{exposure:1.14,saturation:.93,lift:[.016,.017,.019],haze:.0023},
+  '#grad2019':{exposure:1.16,saturation:.86,lift:[.011,.012,.013]},
   '#lakeview':{exposure:.94,saturation:.95,lift:[.005,.006,.007]},
   '#hedgewalk':{exposure:1.035,saturation:.93,lift:[.016,.017,.024],haze:.0055},
   '#laundry':{exposure:1.025,saturation:.91,lift:[.007,.011,.016],haze:.00048},
@@ -163,6 +165,24 @@ export const xueyuanViews={
   '#ninthlane':['9th Street · Gabled porch','九街 · 瓦檐门廊','#ride9'],
   '#pairedporch':['9th Street · Paired houses','九街 · 双拼住宅','#ride9'],
   '#diamondrail':['9th Street · Detached house','九街 · 独栋住宅','#ride9']
+};
+// Elapsed seconds in the public videos, independent of the orbit distance.
+// The dates label the sources. See docs/school-bilibili.md for placement limits.
+export const schoolFilmViews={
+  '#plaza2018':['CA · Secondary 2018','CA · 中学楼 2018','#campus/upper'],
+  '#grad2019':['Graduation · International 2019','毕业季 · 国际楼 2019','#campus/international'],
+  '#sports2019':['Sports day · Stands 2019','运动会 · 看台 2019','#campus/bleachers'],
+  '#jump2019':['Sports day · Long jump 2019','运动会 · 跳远 2019','#campus/jump'],
+  '#buses2022':['Xueyuan · School buses 2022','学院路 · 校车 2022','#campus/coaches'],
+  '#busone2023':['Bus 1 · Xueyuan junction 2023','村巴1号线 · 学院路口 2023','#xueyuan']
+};
+export const filmSources={
+  '#plaza2018':['BV1ft411Q7r5',97],
+  '#grad2019':['BV1w4411K7jb',203],
+  '#sports2019':['BV1CJ41127ms',218],
+  '#jump2019':['BV1CJ41127ms',335],
+  '#buses2022':['BV1nP4y1F7Xw',145],
+  '#busone2023':['BV19h4y1D7Ha',374]
 };
 export const hongfuDetailViews={
   '#buslanes':['Hongfu Tunnel · Bus lanes','鸿福隧道 · 客车专用道','#hongfutunnel'],
@@ -292,13 +312,14 @@ export const southViews={
 
 export const landmarkGroups=[...northGroups,['Clifford Lake','祈福湖',lakeViews],
   ['Lakeside neighbourhoods','湖畔街区',shoreViews],['Xueyuan Road and Lüyi Garden','学院路与绿怡花园',xueyuanViews],
+  ['Clifford School on Bilibili','祈福英校 · 哔哩哔哩',schoolFilmViews],
   ['Along Hongfu Road','鸿福路沿线',hongfuDetailViews],['Clifford Square and Huoli Garden','祈福广场与活力花园',squareViews],
   ['Villa streets','别墅街区',villaViews],
   ['Eastern schools and sport','东区学校与运动场',eastViews],
   ['Western schools and Jinfu Road','西区学校与晋福路',westViews],
   ['Western hill landmarks','西部山坡地标',hillViews],
   ['Southwest slopes and Lake View','西南山坡与湖景居',southViews]];
-export const landmarkViews={...northViews,...lakeViews,...shoreViews,...xueyuanViews,...hongfuDetailViews,...squareViews,...villaViews,...eastViews,...westViews,...hillViews,...southViews};
+export const landmarkViews={...northViews,...lakeViews,...shoreViews,...xueyuanViews,...schoolFilmViews,...hongfuDetailViews,...squareViews,...villaViews,...eastViews,...westViews,...hillViews,...southViews};
 
 export function landmarkLook(hash,ground,metroSite,tunnel){
   // Derive the orbit pivot from the standing eye and viewing angle, so
@@ -443,6 +464,14 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     case '#garageexit':return eye(238.55,-545.6,24.547,136,5,18,61);
     // South goal and penalty area in the 祈福新邨 photograph, and the
     // opposite pier on 学院路 in the February 2024 news centre report.
+    case '#plaza2018':return standing(302.85,-158.5,ground(302.85,-158.5)+5,-10*Math.PI/180,4.5*Math.PI/180,17,45,65);
+    case '#grad2019':return {...standing(312,-319,ground(312,-319)+.31,-88*Math.PI/180,-25*Math.PI/180,26,59,85),
+      portrait:{turn:20,down:1}};
+    case '#sports2019':return standing(309,-501,28.82,110*Math.PI/180,-3*Math.PI/180,47,29,46);
+    case '#jump2019':return standing(354.86,-532.75,28.22,166.25*Math.PI/180,-Math.PI/180,48,30,47);
+    case '#buses2022':return {...standing(238,-315,95,-166*Math.PI/180,40*Math.PI/180,94,43,62),
+      portrait:{turn:-5,down:13}};
+    case '#busone2023':return street(242.1,-589.3,2.14,97,-4,19,55);
     case '#southbend':return standing(304.4,-503.5,49.65,-Math.PI,16.5*Math.PI/180,67.95,53.3,69);
     case '#gatefivefront':return standing(248.3,-306.5,ground(248.3,-306.5)+1.42,-91*Math.PI/180,0,6,58,76);
     case '#administration':return eye(294.5,-152.45,35.12,90,2.4,35.64,32);

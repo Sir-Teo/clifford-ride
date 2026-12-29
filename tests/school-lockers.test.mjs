@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {makeInternationalHall} from '../school-international-hall.js';
+import {makeSchoolRoom} from '../school-room.js';
+import {floors,lastFloor,frontZ} from '../international-plan.js';
+
+for(const compact of [true,false])test('locker gallery in '+(compact?'compact':'full'),()=>{
+  const old=globalThis.document,labels=[];
+  const ctx=new Proxy({fillText(s){labels.push(s)}},{get:(o,k)=>o[k]??(()=>{})});
+  globalThis.document={createElement:()=>({getContext:()=>ctx})};
+  let gallery;
+  try{
+    gallery=makeSchoolRoom(W=>makeInternationalHall(W,lastFloor),compact);
+    const meshes=gallery.scene.children.filter(o=>o.isMesh);
+    assert.ok(meshes.length<=7);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<11000);
+    for(const m of meshes){
+      const {position,uv}=m.geometry.attributes;
+      assert.ok(position.array.every(Number.isFinite));
+      if(uv)assert.ok(uv.array.every(Number.isFinite));
+    }
+    const sheets=meshes.filter(m=>m.material.map?.image.width===512);
+    assert.equal(sheets.length,1);
+    assert.ok(sheets[0].geometry.attributes.uv.array.every(t=>t>=0&&t<=1));
+    for(let i=534;i<=545;i++)assert.ok(labels.includes(String(i)));
+
+    const {safe,clear}=gallery.floors[0];
+    // Clear sight line to the chairs, clear turns at 510 and the stairs.
+    for(const [x,z] of [[1.24,15.97],[1.41,15.31],[2.21,19.59],[3.14,14.7]]){
+      assert.ok(safe(x,z)&&clear(x,z));
+    }
+    for(const x of [2.25,2.76,3.37]){
+      for(let z=10.27;z<25.9;z+=.04)assert.ok(safe(x,z),String([x,z]));
+    }
+    for(const d of floors[lastFloor])for(let x=1.26;x<4.36;x+=.04)
+      assert.ok(safe(x,d.z-frontZ),'door '+d.no);
+    // Plant, both seats, column, locker lip, bench and pipe.
+    for(const [x,z] of [[.64,11.51],[4,12.46],[4,13.27],[4,13.927],
+      [3.91,16.25],[3.98,19.12],[4.27,20.34]])assert.equal(safe(x,z),false,String([x,z]));
+    assert.equal(clear(3.91,16.25),false);
+  }finally{gallery?.dispose();globalThis.document=old}
+});

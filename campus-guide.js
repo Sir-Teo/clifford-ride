@@ -7,10 +7,11 @@ import {streetStops} from './campus-street.js';
 import {schoolDirectory} from './school-directory.js';
 export const campusStart=hash=>groundStart(hash)||streetStops.find(s=>hash==='#xueyuan/'+s.id)||
   showcaseStops.find(s=>hash==='#showcase/'+s.id)||trailStart(hash);
-export function nearestStop(x,z){
+export function nearestStop(x,z,includeBuses=true){
   if(x<224||x>406||z< -584||z>76)return;
   let dist=Infinity,stop;
   for(const s of campusStops){
+    if(!includeBuses&&s.id==='coaches')continue;
     const d=(x-s.x)**2+(z-s.z)**2;
     if(d<dist){stop=s;dist=d}
   }

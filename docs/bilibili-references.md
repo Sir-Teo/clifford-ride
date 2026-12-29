@@ -2,7 +2,9 @@
 
 For future Clifford Estates aerial checks, start with [中山珠海Andy仔房產 on Bilibili](https://space.bilibili.com/1601899458). Search for **祈福新邨** and **祈福新村** alongside the neighbourhood name. The [绿怡花园 aerial](https://www.bilibili.com/video/BV1nP4y1F7Xw/) covers the villa streets beside the school. 绿怡居 is a separate neighbourhood.
 
-The observations below come from public Bilibili storyboard previews for five videos. Full playback was unavailable. The links point to approximate sample times, and dates refer to publication in China. Capture dates are unknown. The repository contains no video frames from this review.
+The [school and 学院路 film guide](school-bilibili.md) covers six videos, including a closer review of the full visual track of 绿怡花园 at 02:18–02:38. It links directly to the new camera angles in the game.
+
+The earlier observations below come from public Bilibili storyboard previews for five videos. The links point to approximate sample times, and dates refer to publication in China. Capture dates are unknown. The repository contains no video frames from this review.
 
 ## 绿怡花园 · 24 May 2022 · 3 min 12 s
 

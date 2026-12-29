@@ -145,6 +145,9 @@ export function academyLift(x,z,g,base,poolWingBase,west){
   if(x>=294.8&&x<=315.6&&z>=-95.4&&z<=-71.4)return .081;
   if(x>280.65&&x<334.65&&z> -186.45&&z< -128.45){
     const u=Math.abs(x-307.65),v=Math.abs(z+152.45),r=Math.hypot(u,v);
+    // The film shows a single tiled step across the north portico.
+    if(z< -173.39&&z> -177.75&&u<8.12)
+      return .116+.108*Math.min(1,(-173.39-z)/.4,(z+177.75)/.4,(8.12-u)/.4);
     // Ease over the low coping at the round lawn and the four quarters.
     const centre=Math.min(1,Math.max(0,(3.43-r)/.48));
     const bed=Math.min(1,Math.max(0,Math.min(u-3.03,v-3.03,r-7.27,20.6-r)/.48));

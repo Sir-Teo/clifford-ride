@@ -15,8 +15,8 @@ W.prepRoads();
 const deck=createDeck(W),level=schoolDeckHeight(W.ground);
 const raised=campusStops.filter(t=>deck.contains(t.x,t.z));
 
-test('only the seven raised starts use the athletics deck and have full camera travel',()=>{
-  assert.deepEqual(raised.map(t=>t.id).sort(),['bend','courts','field','jump','tennis','track','volleyball']);
+test('only the eight raised starts use the athletics deck and have full camera travel',()=>{
+  assert.deepEqual(raised.map(t=>t.id).sort(),['bend','bleachers','courts','field','jump','tennis','track','volleyball']);
   const camera=followCamera(deck.clear);
   for(const t of raised){
     const {x,z,h}=t;
@@ -37,6 +37,23 @@ test('only the seven raised starts use the athletics deck and have full camera t
   assert.equal(deck.height(305,-400),W.ground(305,-400));
   const stale=createDeck({...W,D:{...W.D,areas:[]}});
   assert.ok(!stale.contains(305,-460)&&!stale.safe(305,-460)&&!stale.clear(305,-460));
+});
+
+test('the west stand start faces a clear route through the two booths',()=>{
+  const start=raised.find(t=>t.id==='bleachers');
+  const {westBanks}=schoolSportsPlan(W.D);
+  assert.equal(westBanks.length,2);
+  for(const f of [deck.safe,deck.clear]){
+    for(const {x,booth,stairs} of westBanks){
+      assert.ok(!f(x,booth)&&!f(x,stairs));
+    }
+    for(let t=0;t<=19.6;t+=.1){
+      const x=start.x+Math.sin(start.h)*t,z=start.z-Math.cos(start.h)*t;
+      assert.ok(f(x,z),[x,z]);
+    }
+    // Continuous apron between the front of the stands and lane eight.
+    for(let z=-550;z<=-432;z+=.125)assert.ok(f(258,z));
+  }
 });
 
 test('both pergolas have an open entry and aisle, with room for lane eight on the bend',()=>{

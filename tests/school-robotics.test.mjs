@@ -1,0 +1,49 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
+import {projectBike} from '../school-project-bike.js';
+import {makeSchoolRoom} from '../school-room.js';
+import {makeRobotics,roboticsViews} from '../school-robotics.js';
+
+test('the bicycle fits the worktop and stays in view at the fifth existing stop',()=>{
+  const room=makeSchoolRoom(W=>projectBike(W,-2.072,6.784),false);
+  const [x,y,z,yaw,pitch,lens]=roboticsViews[4],r=Math.PI/180;
+  const meshes=room.scene.children.filter(o=>o.isMesh);
+  const p=new Vector3();
+  try{
+    assert.equal(meshes.length,3);
+    for(const aspect of [390/844,1.75]){
+      const cam=new PerspectiveCamera(Math.min(99,lens/Math.min(1,Math.sqrt(aspect))),aspect,.03,100);
+      cam.position.set(x,y,z);cam.rotation.set(pitch*r,-yaw*r,0,'YXZ');cam.updateMatrixWorld();
+      for(const m of meshes){
+        const g=m.geometry.attributes.position;
+        for(let i=0;i<g.count;i++){
+          p.fromBufferAttribute(g,i);
+          assert.ok(Math.abs(p.x+2.097)<.9&&Math.abs(p.z-7.022)<.9,'over green desktop');
+          assert.ok(p.y>.758&&p.y<1.65);
+          p.project(cam);
+          assert.ok(Math.max(Math.abs(p.x),Math.abs(p.y),Math.abs(p.z))<1,'in frame at '+aspect);
+        }
+      }
+    }
+  }finally{room.dispose()}
+});
+
+for(const compact of [true,false])test('all four robotics stations retain the practice kits, compact='+compact,()=>{
+  const old=globalThis.document,gradient={addColorStop(){}};
+  const g=new Proxy({createLinearGradient:()=>gradient},{get:(o,k)=>o[k]??(()=>{})});
+  globalThis.document={createElement:()=>({getContext:()=>g})};
+  let room;
+  try{
+    room=makeSchoolRoom(makeRobotics,compact);
+    const meshes=room.scene.children.filter(o=>o.isMesh),floor=room.floors[0];
+    const mats=meshes.find(o=>o.material.map?.image.height===416);
+    assert.equal(mats.geometry.index.count,4*6);
+    assert.ok(meshes.length<=12);
+    assert.ok(meshes.reduce((n,o)=>n+o.geometry.index.count/3,0)<40000);
+    for(let z=2.61;z<8.82;z+=.051)assert.ok(floor.safe(0,z));
+    for(let x=-3.6;x<3.65;x+=.042)assert.ok(floor.safe(x,5.16));
+    assert.ok(floor.safe(-.625,5.441));
+    assert.equal(floor.safe(-2.072,6.784),false);
+  }finally{room?.dispose();globalThis.document=old}
+});

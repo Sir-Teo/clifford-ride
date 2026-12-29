@@ -10,10 +10,10 @@ import {makeSchoolSports,roadMast,courtPaint,schoolSportsPlan,jumpSurface} from 
 
 W.setData(data);W.prepRoads();
 const deck=schoolDeckHeight(W.ground);
-const mats={},night=[],walls=[],boxes=[],poles=[],nets=[],beams=[],patches=[];
+const mats={},night=[],walls=[],boxes=[],poles=[],nets=[],pennants=[],beams=[],patches=[];
 const env={ground:W.ground,lin:W.lin,mats,night,walls,
   box:(...a)=>boxes.push(a),cyl:(...a)=>poles.push(a),beam:(...a)=>beams.push(a),
-  buf:m=>({quad:(...a)=>nets.push([m,...a])}),cv:()=>[{}, {fillRect(){}}],tx:c=>c,
+  buf:m=>({quad:(...a)=>(m==='white'?pennants:nets).push([m,...a])}),cv:()=>[{}, {fillRect(){}}],tx:c=>c,
   patch(x,z,X,Z,res,draw,lift){
     const ovals=[],paints=[],yy=[];
     const context=new Proxy({roundRect:(...a)=>ovals.push(a),fillRect:(...a)=>{if(a[2]>7)paints.push(a)}},
@@ -50,8 +50,31 @@ test('three takeoff boards face two landings between lane eight and the divider'
   for(const {x,z,w,d,lanes,finish} of jumps){
     assert.ok(x-w/2>strip.x&&x+w/2<strip.X&&z-d/2>strip.z&&finish<=strip.Z);
     assert.equal(boards.filter(([,X,,Z])=>Math.abs(X-x)<w/2&&Z>z+d/2&&Z<finish).length,lanes);
+    const edges=boxes.filter(([,X,,Z,W,,D])=>Math.abs(X-x)<w/2&&Math.abs(Z-z)<d/2&&(W===.154||D===.154));
+    assert.equal(edges.length,4);
+    for(const [,,Y,,,H] of edges)assert.ok(Y+H<deck+.06);
   }
   assert.ok(masts.every(([x])=>x+.29<strip.x||x-.29>strip.X));
+});
+
+test('white stand booths flank the display and the pennants stay behind the top row',()=>{
+  const {westBanks}=schoolSportsPlan(W.D);
+  const band=boxes.find(([,x,,z,w,,d])=>x>256&&x<257&&z===-491.5&&d>9);
+  assert.ok(band&&band[2]>deck+3.2&&band[2]+band[5]<deck+4.76);
+  for(const {x,w,booth,side,start,end} of westBanks){
+    assert.equal(booth-side*2.25,-491.5+side*4.5);
+    const pair=boxes.filter(([m,X,,Z,,,d])=>m==='metal'&&X===x+w/2&&Math.abs(Z-booth)<2.25&&d>1);
+    assert.equal(pair.length,2);
+    const flags=pennants.filter(([,a])=>a[2]>=start&&a[2]<=end);
+    assert.ok(flags.length>=40&&flags.length%2===0);
+    const colours=new Set();
+    for(const [,a,b,c,d,n,,rgb] of flags){
+      for(const [X,Y,Z] of [a,b,c,d])assert.ok(X>253.45&&X<253.9&&Y>deck+3.4&&Y<deck+5.5&&Z>start&&Z<end+.35);
+      assert.ok(Math.abs(Math.hypot(...n)-1)<1e-6);
+      colours.add(rgb.join());
+    }
+    assert.ok(colours.size>=4);
+  }
 });
 
 test('court paint follows the surveyed rectangles at reduced texture density',async()=>{

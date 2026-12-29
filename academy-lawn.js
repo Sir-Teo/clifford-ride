@@ -52,23 +52,46 @@ export function clippedLawns({buf,ground,lin}){
     fill([pt(i,2.85),pt(i,3.05),pt(i+1,3.05),pt(i+1,2.85)],[1,.65,.65,1]);
     if(!(i%2))fill([[X,y,Z],pt(i,.8),pt(i+1,.8),pt(i+2,.8)],[1,1,1,1]);
   }
-  // The dark, regularly divided channels border the two straight
-  // edges seen looking south from the circle towards Lower Elementary.
-  const drain=buf('metal',X,Z+13),bed=lin('#494740'),lip=lin('#797368');
-  for(const s of [-1,1]){
-    const strip=(a,b,l,r,y,c)=>{
-      const p=(u,v)=>at([X+s*u,Z+v],y);
-      drain.quad(p(l,a),p(r,a),p(r,b),p(l,b),up,[[0,0],[1,0],[1,1],[0,1]],c);
-    };
-    for(let i=0;i<14;i++){
-      const v=6.77+i*.947;
-      strip(v,v+.944,3.025,3.214,.127,bed);
-      strip(v,v+.944,3.021,3.048,.134,lip);
-      strip(v,v+.944,3.181,3.207,.134,lip);
-      for(let j=0;j<12;j++){
-        const z=v+j*.0789;
-        strip(z,z+(j?.031:.057),3.046,3.185,.135,lip);
+}
+
+// The shot at 01:27.83 resolves the continuous channel around each lawn.
+// One pale tile separates it from the coping. Intersect each offset arc
+// with its straight edges so the mitres meet even at the inside corners.
+export function lawnDrains({buf,ground,lin,mats,cv,tx}){
+  if(mats?.white&&cv&&tx&&!mats.academyGrate){
+    const [sheet,g]=cv(96,32);
+    g.fillStyle='#514e49';g.fillRect(0,0,96,32);
+    g.fillStyle='#79736c';g.fillRect(0,1,96,2);g.fillRect(0,29,96,2);
+    for(let i=0;i<8;i++){
+      const u=i*12+2;
+      g.fillStyle='#8b7d6e';g.fillRect(u,5,8,22);
+      g.fillStyle='#171616';g.fillRect(u,4,7,22);
+      g.fillStyle='#28221f';g.fillRect(u,4,7,2);
+    }
+    g.fillStyle='#1d1c19';g.fillRect(94,0,2,32);
+    const m=mats.academyGrate=mats.white.clone();
+    m.map=tx(sheet);m.map.anisotropy=8;m.roughness=.76;
+  }
+  const b=buf(mats?.academyGrate?'academyGrate':'metal',X,Z);
+  const uv=[[0,0],[1,0],[1,1],[0,1]],ink=lin(mats?.academyGrate?'#e0dfdd':'#373532');
+  for(const a of [-1,1])for(const s of [-1,1]){
+    function vertex(section,t,offset){
+      const u=3.27-offset,r=7.51-offset,R=20.36+offset;
+      const v=Math.sqrt(r*r-u*u),w=Math.sqrt(R*R-u*u);
+      let dx,dz;
+      if(section===0){dx=u;dz=v+(w-v)*t}
+      else if(section===2){dz=u;dx=w+(v-w)*t}
+      else{
+        const radius=section===1?R:r,angle=Math.asin(u/radius);
+        const theta=angle+(Math.PI/2-2*angle)*(section===1?1-t:t);
+        dx=radius*Math.cos(theta);dz=radius*Math.sin(theta);
       }
+      const x=X+a*dx,z=Z+s*dz;
+      return [x,ground(x,z)+.135,z];
+    }
+    for(const [section,count] of [24,44,24,10].entries())for(let j=0;j<count;j++){
+      const p=(i,k)=>vertex(section,(j+i)/count,k?.366:.17);
+      b.quad(p(0,0),p(1,0),p(1,1),p(0,1),[0,1,0],uv,ink);
     }
   }
 }
@@ -194,8 +217,8 @@ export function jointLines(mesh){
     shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`
       #include <color_fragment>
       vec2 court=vMapUv*vec2(88.,-65.)+vec2(-53.65,27.45);
-      float r=length(court), course=floor((7.09-r)/.217);
-      vec2 p=court/.22;
+      float r=length(court), course=floor((7.09-r)/.11);
+      vec2 p=court/.11;
       bool arrival=court.x< -29.;
       if(arrival){
         p=court/vec2(.59,.39);
@@ -203,15 +226,15 @@ export function jointLines(mesh){
       }
       vec2 aa=fwidth(p);
       if(r<7.09){
-        p.x=(7.09-r)/.217;
-        p.y=atan(court.y,court.x)/6.2831853*floor((7.09-.217*course)*29.+.5)+.5*mod(course,2.);
+        p.x=(7.09-r)/.11;
+        p.y=atan(court.y,court.x)/6.2831853*floor((7.09-.11*course)*57.12+.5)+.5*mod(course,2.);
       }
       vec2 width=max(aa,vec2(.012));
       vec2 edge=abs(fract(p+.5)-.5);
-      vec2 seam=(1.-smoothstep(vec2(.016),vec2(.023)+width*.66,edge))*(1.-smoothstep(vec2(.05),vec2(.72),width));
+      vec2 seam=(1.-smoothstep(vec2(.018),vec2(.03)+width*.46,edge))*(1.-smoothstep(vec2(.05),vec2(.62),width));
       float weather=fract(52.982*fract(dot(floor(p),vec2(.06711,.00584))));
       if(diffuseColor.g<diffuseColor.r)
-        diffuseColor.rgb*=1.-(arrival?.31:.64)*max(seam.x,seam.y)-.112*weather;
+        diffuseColor.rgb*=1.-(arrival?.31:.82)*max(seam.x,seam.y)-.103*weather;
     `);
   };
   m.customProgramCacheKey=()=>'academyLawn';

@@ -32,6 +32,14 @@ The photographs show different rooms and lessons. Exact quantities, placements, 
 
 The [equipment trolley](https://teozeng.dev/clifford-ride/#school/robotics/2) follows the [closer photograph](https://cdn.xkb.com.cn/webpic/W0202312/W020231214/W020231214626449159155.png). Look for light tracks, upright sensor heads, paired circular openings, cables, steel shelves and rows of upright storage boxes. The front rows show four robots across. The depth of the lower shelf, total robot count, table spacing, rear storage and board designs are estimates. The practice route and tablet interface are drawn for the scene. The source does not distinguish the exact room used for this activity from the school's other maker facilities.
 
+### Bicycle exhibit · 自行车科创作品
+
+The [fifth robotics view](https://teozeng.dev/clifford-ride/#school/robotics/5) faces the rear left worktable. The white bicycle stands above a silver display base, beside a tablet and line-following mat.
+
+The 祈福新邨 Bilibili feature published on 30 March 2026 shows [the bicycle on two black stands at 00:30–00:36](https://www.bilibili.com/video/BV1n3XeBtEWA/?t=30). [At 02:18–02:19](https://www.bilibili.com/video/BV1n3XeBtEWA/?t=138), closer views show the white fork, spoked wheels, disc brakes, silver rear guard and pale box on the rack. The [model](../school-project-bike.js) uses those visible forms. Its two green displays are static. Original illustrations replace photographs on the illuminated board.
+
+The film does not identify the workshop as this elementary classroom. The game scales down the bicycle to share a worktable with the existing practice equipment. The position, dimensions, frame details and shape of the display base are estimates. No footage, student identities or audio appear in the game.
+
 ## Walking checks
 
 [Arrival positions](../school-landings.js) pair each separate indoor destination with an open aisle. They are gameplay coordinates. The [landing test](../tests/school-landings.test.mjs) checks the floor mask in compact and full modes, advances a walker from the exit mat, then walks back to the same point. It also checks nine points on each mat for obstructions and tests the starting camera at phone and landscape aspect ratios. The [tour tests](../tests/school-tour.test.mjs) also check camera clearance, material and geometry budgets, and disposal for each view.

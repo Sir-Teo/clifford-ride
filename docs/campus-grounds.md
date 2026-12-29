@@ -1,8 +1,12 @@
 # On foot at Clifford School · 祈福英语实验学校
 
-The [37 walking starts](../campus-grounds.js) cover the school on 学院路 inside 祈福新邨. The [school's address](https://cliffordschool.org/zh/contact-us/) and the [Bilingual Elementary facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) identify the shared campus. The separate 祈福新邨学校 does not supply any of these locations.
+The [39 walking starts](../campus-grounds.js) cover the school on 学院路 inside 祈福新邨. The [school's address](https://cliffordschool.org/zh/contact-us/) and the [Bilingual Elementary facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) identify the shared campus. The separate 祈福新邨学校 does not supply any of these locations.
 
 The starting points and directions are choices for the game. The accompanying room lists group related destinations. See the [walking routes](school-tour.md) for their connections in the game. They give no information about actual room assignments, entrances open to visitors or routes through the buildings. In particular, the walk from the lawn up two steps into a Lower Elementary classroom uses an estimated doorway and a classroom arrangement created for play.
+
+## School films
+
+[Compare six Bilibili shots with the game](school-bilibili.md). The [2022 school bus walk](https://teozeng.dev/clifford-ride/#campus/coaches) begins at the north end of the west yard. Choose **West yard** in the directory for the open lanes. [Trackside stands](https://teozeng.dev/clifford-ride/#campus/bleachers) faces the paired white booths from sports day.
 
 ## Four photographs
 

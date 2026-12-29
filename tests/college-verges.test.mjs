@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
+import {Vector3} from '../lib/three.module.min.js';
 import data from '../data/world.json' with {type:'json'};
 import fleet from '../models/cars.json' with {type:'json'};
 import {collegeVerges,vergeTraffic,vergeFit} from '../college-verges.js';
@@ -22,6 +23,40 @@ const walls=[],labels=[],batch=new W.Buf(),noop=()=>{};
 const items=collegeVerges({...W,solid:(...args)=>walls.push(args),sign:(...args)=>labels.push(args),
   cyl:noop,box:noop,buf:()=>batch,at:noop,put:noop});
 const cars=items.filter(t=>t.k===4);
+
+test('the 30 disc faces eastbound traffic on 鸿福路 and the two hedge rows leave the footway open',()=>{
+  const [plate]=labels.filter(q=>q[1]>250&&q[3]< -580);
+  const [,x,y,z,yaw,w,h,o]=plate;
+  assert.ok(o.streetPlate&&w===h&&Math.sin(yaw)<-.98);
+  assert.ok(z> -584.1&&z< -583.8&&y-h/2>ground(x,z)+1.79);
+  const rings=[],text=[];
+  o.draw({scale:noop,beginPath:noop,arc:(u,v,r)=>rings.push(r),fill:noop,
+    fillText:t=>text.push(t)},128,128);
+  assert.deepEqual(text,['30']);
+  assert.ok(rings[0]>rings.at(-1));
+  for(const [X,Z,width,depth,angle=0] of walls.filter(([u,v])=>u>251&&v< -580))
+    for(const a of [-width/2,width/2])for(const b of [-depth/2,depth/2]){
+      const u=X+a*Math.cos(angle)+b*Math.sin(angle),v=Z-a*Math.sin(angle)+b*Math.cos(angle);
+      assert.ok(v> -585.8-(u-240.4)*.7/62+1.95);
+    }
+  const stale=roads.with(11,{...roads[11],one:0});
+  const signs=[];
+  collegeVerges({...W,roads:stale,solid:noop,sign:(...args)=>signs.push(args),
+    cyl:noop,box:noop,buf:()=>({quad:noop}),at:noop,put:noop});
+  assert.ok(!signs.some(q=>q[1]>250&&q[3]< -580));
+  const {P,N,I,ni}=batch,point=i=>new Vector3().fromArray(P,3*i);
+  const levels=new Set();
+  for(let i=0;i<ni;i+=3){
+    const [a,b,c]=I.subarray(i,i+3),p=point(a);
+    if(p.x<251||p.z> -580)continue;
+    const normal=point(b).sub(p).cross(point(c).sub(p)).normalize();
+    assert.ok(normal.dot(new Vector3().fromArray(N,4*a).divideScalar(127))>.95);
+    if(normal.y>.97)levels.add(Math.round(p.y-ground(p.x,p.z)));
+    assert.ok(p.z> -585.8-(p.x-240.4)*.7/62+2.06);
+  }
+  assert.deepEqual(levels,new Set([1,2]));
+});
+
 function extent({x,z,s,parkModel}){
   const {mn,s:d}=fleet.head.cars[parkModel].geo;
   const sin=Math.sin(s),cos=Math.cos(s);

@@ -58,7 +58,54 @@ const apple=!!process.env.WEBKIT,shots=process.env.SHOTS;
       assert.ok(Math.hypot(walk.x-x,walk.z-z)<.04);
       if(ground==='field')assert.ok(Math.abs(walk.y-27.57)<.02);
     }
+    // Select the films without a reload. The dated signs and fleet
+    // must be scoped to their own view, including after stepping down.
+    await p.goto(base.href,{waitUntil:'domcontentloaded'});
+    await p.fill('#mapSearch','#grad2019');
+    await p.keyboard.press('Enter');
+    await p.click('#mapPhoto');
+    const fleet=()=>p.evaluate(()=>!!ride.S.getObjectByName('Clifford school buses · 2022')?.visible);
+    for(const [id,x,z,video,t] of [
+      ['grad2019',312,-319,'BV1w4411K7jb',203],
+      ['sports2019',309,-501,'BV1CJ41127ms',218],
+      ['jump2019',354.86,-532.75,'BV1CJ41127ms',335],
+      ['buses2022',238,-315,'BV1nP4y1F7Xw',145],
+      ['busone2023',242.1,-589.3,'BV19h4y1D7Ha',374],
+      ['plaza2018',302.85,-158.5,'BV1ft411Q7r5',97]
+    ]){
+      if(id!=='grad2019')await p.selectOption('#gardenFacing','#'+id);
+      const photo=await draw(id);
+      assert.ok(Math.hypot(photo.eye[0]-x,photo.eye[2]-z)<.01,id);
+      assert.equal(await fleet(),id==='buses2022');
+      assert.ok(await p.isVisible('#filmSource'));
+      assert.equal(await p.getAttribute('#filmSource','href'),'https://www.bilibili.com/video/'+video+'/?t='+t);
+      const {x:left,width}=await p.locator('#gardenStop').boundingBox();
+      assert.ok(left>=0&&left+width<=(apple?375:1080),id);
+    }
+    await p.selectOption('#gardenFacing','#upperschool');
+    await draw('upper-current');
+    assert.equal(await p.isVisible('#filmSource'),false);
+    await p.selectOption('#gardenFacing','#buses2022');
+    await p.click('#gardenRide');
+    const stop=await draw('coaches');
+    assert.equal(new URL(p.url()).hash,'#campus/coaches');
+    assert.equal(await fleet(),true);
+    assert.ok(Math.abs(stop.y-33.183)<.02);
+    const crossBay=()=>p.evaluate(()=>{
+      Object.assign(ride.player,{x:269.43,z:-278,h:Math.PI});
+      ride.key.w=1;
+      for(let i=0;i<64;i++)ride.tick(.05);
+      ride.key.w=0;
+      return ride.player.z;
+    });
+    const bumper=await crossBay();
+    assert.ok(bumper< -273.3&&bumper> -273.4,bumper);
+    await p.click('#campusButton');
+    await p.click('[data-site="west"]');
+    await draw('west-current');
+    assert.equal(await fleet(),false);
+    assert.ok(await crossBay()> -272);
     assert.deepEqual(errors,[]);
-    console.log(apple?'WebKit':'Chromium','map search, both school views, athletics deck and Gate 5 walk passed');
+    console.log(apple?'WebKit':'Chromium','map search, eight school and street views, film links, athletics deck, Gate 5 and bus yard transition passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

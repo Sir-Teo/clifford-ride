@@ -24,6 +24,7 @@ export const campusStops=[
   {id:'arcade',en:'Covered walk',zh:'西侧长廊',x:274.17,z:-112.1,h:south,rooms:['lower','library']},
   {id:'skylights',en:'Skylight walk',zh:'采光天井长廊',x:274.17,z:-58.65,h:north,photo:{tilt:-.015,zoom:.78},rooms:['lower','gym']},
   {id:'pitches',en:'Mini football pitches',zh:'小型足球场',x:263.5,z:-58.4,h:north,rooms:['gym','hall']},
+  {id:'coaches',en:'School buses · 2022',zh:'校车 · 2022',x:263.98,z:-279.1,h:2.83,rooms:['classroom','computers']},
   {id:'west',en:'West yard',zh:'西侧场地',x:262.8,z:-209.4,h:.33,rooms:['classroom','computers']},
 
   // The Open Day map labels this end of the complex 中学楼. See the
@@ -39,6 +40,7 @@ export const campusStops=[
   {id:'track',en:'Running track',zh:'田径跑道',x:262.7,z:-460.6,h:2.72,rooms:['hall','fitness']},
   {id:'bend',en:'Trackside pergolas',zh:'南弯道花架',x:284.9,z:-414.5,h:south+.625,photo:{tilt:.095,zoom:.9},rooms:['hall','arena','stage']},
   {id:'jump',en:'Jump runways',zh:'跳远助跑道',x:350.75,z:-467,h:.22,rooms:['fitness','hall']},
+  {id:'bleachers',en:'Trackside stands',zh:'田径场看台',x:272.2,z:-491.5,h:west,rooms:['fitness','hall']},
   {id:'field',en:'Football field',zh:'足球场',x:305.5,z:-515,h:south,rooms:['fitness','hall']},
   {id:'courts',en:'East basketball courts',zh:'东侧篮球场',x:370.2,z:-485,h:south,rooms:['hall','gym']},
   {id:'tennis',en:'Tennis court',zh:'网球场',x:369.2,z:-565.2,h:east,rooms:['hall','fitness']},

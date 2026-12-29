@@ -2,6 +2,7 @@
 // show the lobed desks, tablet stands, practice mats and tracked robot cart.
 import {roomShell,pi,ink,steel,trim,pearl,paint} from './school-fittings.js';
 import {blueCurtain} from './school-secondary.js';
+import {projectBike,projectDisplay} from './school-project-bike.js';
 
 export const roboticsViews=[
   [2.78,1.58,4.92,-28,-18,60],[.007,1.528,2.79,0,-31,58],
@@ -193,9 +194,11 @@ function station(W,shadow,x,z,index){
     q(0,.654,d+.219,.395,.192,.044,'#a5cc40');
     q(0,.61,d+.216,.414,.017,.022,alloy,'metal');
   }
-  const Z=z+(index%2 ? -.157 : .047);
-  p(x,.759,Z,.784,.01,.644,'#ae916c');
-  plane('course',x,.77,Z,.785,.643);
+  // Keep the demonstration course on the fourth station. Slide it to
+  // the back corner to leave room for the angled presentation stand.
+  const X=index===3?x-.475:x,Z=z+(index===3?.491:index%2?-.157:.047);
+  p(X,.759,Z,.784,.01,.644,'#ae916c');
+  plane('course',X,.77,Z,.785,.643);
   if(index===0||index===2){
     robot(W,x+.123,.771,Z-.231,false,pi/2);
     robot(W,x+.491,.759,Z+.039,false,pi/2);
@@ -205,8 +208,9 @@ function station(W,shadow,x,z,index){
     p(x+.622,.769,Z+.57,.236,.113,.014,trim);
     p(x+.622,.769,Z+.452,.236,.044,.014,trim);
   }else{
-    tablet(W,x-.59,Z+.181,false);
-    robot(W,x-.311,.77,Z-.011,false,0);
+    if(index===3)projectBike(W,x+.025,z-.238);
+    tablet(W,index===3?x-.67:x-.59,index===3?z-.365:Z+.181,false);
+    robot(W,X-.311,.77,Z-.011,false,0);
     p(x+.61,.763,Z,.247,.047,.166,pearl);
     for(let j=0;j<3;j++)p(x+.537+j*.076,.809,Z,.037,.029,.126,paint[2+j]);
   }
@@ -223,7 +227,8 @@ export function makeRobotics(W){
   // Rolling equipment trays along the unobserved side of the room.
   for(const z of [4.038,6.469,8.554]){
     p(-4.49,.01,z,.467,1.966,1.96,trim);
-    for(let i=0;i<5;i++)for(let j=0;j<5;j++){
+    if(z===8.554)projectDisplay(W,z);
+    for(let i=0;i<(z===8.554?3:5);i++)for(let j=0;j<5;j++){
       const y=.123+i*.358,v=z+(j-2)*.379;
       p(-4.223,y,v,.26,.308,.353,['#387e8d','#3868a4','#d7bd83'][(i+j)%3]);
       p(-4.079,y+.143,v,.03,.069,.104,pearl);

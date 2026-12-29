@@ -16,11 +16,25 @@ Portal dimensions, individual window divisions, the six tree placements and the 
 
 ## 正门广场 and the four pergolas
 
-The [March 2025 open-day guide](https://www.sohu.com/a/866681099_121293471) for 祈福英语实验学校 includes a [schematic map credited to 祈福新邨](https://q4.itc.cn/images01/20250304/41814bdaf0394439bb3c6cb609a79ae2.jpeg). With 学院路 at the bottom and 行政大楼 opposite gate 1, the four lawns around the central circle identify 正门广场. The smaller square near gate 5 is separate. The guide calls the adjoining north wing 中学楼. The Elementary sign follows the earlier school gallery. The dates do not establish whether the building changed use or housed more than one programme.
+The [March 2025 open-day guide](https://www.sohu.com/a/866681099_121293471) for 祈福英语实验学校 includes a [schematic map credited to 祈福新邨](https://q4.itc.cn/images01/20250304/41814bdaf0394439bb3c6cb609a79ae2.jpeg). With 学院路 at the bottom and 行政大楼 opposite gate 1, the four lawns around the central circle identify 正门广场. The smaller square near gate 5 is separate. The guide calls the adjoining north wing 中学楼. The school gallery and a 2018 film show two different names at its entrance.
 
 Compare the [view from above](../index.html#survey/284.1/-152/90/-51/57/50) with **01:57.94** of the [school film uploaded in March 2025](https://cliffordschool.org/wp-content/uploads/2025/03/clifford-international-school-showcase-banner.mp4#t=117,120). On the Administration side, crossbeams connect pairs of curved rails with open sky between them. The western arcs have green tops and planting behind them. The guide’s [reception photograph](https://q1.itc.cn/images01/20250304/09c1b02e115948a695bd2f7e2fafdec4.jpeg) looks towards the palms and gate. It resolves the rectangular cream tiles on the round columns and clipped shrubs beneath the outer trees. The tables and banners were event furnishings and are omitted.
 
-[Stand under the northwest pergola](../index.html#survey/287/-167/40/19/76/1.68) or [follow the walk to Lower Elementary](../index.html#survey/308/-154/178/7/56/1.73). The two low dark lines beside that walk are interpreted as slotted drains. The diagonal faces over the poster bays are modelled as shallow reliefs. Both follow the Lower Elementary photograph above. The model estimates the spacing and number of supports, trellis strips, tile courses, drain slots, plant species and outlines of the corner beds. The [clearance checks](../tests/academy-plaza.test.mjs) cover both rows of columns and the central pedestrian approaches.
+[Stand under the northwest pergola](../index.html#survey/287/-167/40/19/76/1.68) or [follow the walk to Lower Elementary](../index.html#survey/308/-154/178/7/56/1.73). The diagonal faces over the poster bays are modelled as shallow reliefs. The model estimates the spacing and number of supports, trellis strips, tile courses, drain slots, plant species and outlines of the corner beds. The [clearance checks](../tests/academy-plaza.test.mjs) cover both rows of columns and the central pedestrian approaches.
+
+## The north entrance in the 2018 CA film
+
+[Compare the north entrance in 2018](https://teozeng.dev/clifford-ride/#plaza2018) with the [school gallery view](../index.html#survey/302.85/-158.5/10/-4.5/45/5). The [CA promotional film](https://www.bilibili.com/video/BV1ft411Q7r5/) was posted on 30 November 2018. Its opening sequence passes through Gate 1 towards the four lawns. Following the same camera from the gate establishes which entrance carries each name.
+
+| Film time | Evidence and reconstruction |
+| --- | --- |
+| [00:01–00:09](https://www.bilibili.com/video/BV1ft411Q7r5/?t=1) | Looking through the peaked entrance, the flagpole, circular lawn and Administration passage line up between rows of palms. The outer walks follow the curved edges of four raised beds. The 2018 foliage is dense. The game keeps sections of open trellis visible in the later 2025 film. |
+| [00:10–00:13](https://www.bilibili.com/video/BV1ft411Q7r5/?t=10) | The camera turns left to the north porch. A single low tiled step continues under the openings. Cream tiles wrap the round columns. A framed tree picture hangs in the west recess. The [view along the step](../index.html#survey/299/-168/39/-8/64/1.65) uses two original landscapes. The eastern picture is indistinct. |
+| [01:27–01:30](https://www.bilibili.com/video/BV1ft411Q7r5/?t=87) | At 01:27.83 transverse slots are clear in the dark grille. A strip of pale tiles separates it from the lawn edging. The drain turns and curves around the circular paving. [Look down at the corner](../index.html#survey/303.95/-157.75/8/-28/57/1.31) to see the change from straight courses to rings, and the pink cross bands framing each path. |
+| [01:35–01:38](https://www.bilibili.com/video/BV1ft411Q7r5/?t=95) | At 01:37.90 the north pediment reads **中学 / SECONDARY**. The two small openings have projecting diagonal reliefs. Two round supports flank the main approach with a pair of lamps between them. The dated view shows the film lettering. The ordinary walk retains **小学 / ELEMENTARY**, visible in the school gallery. |
+| [01:49–01:52](https://www.bilibili.com/video/BV1ft411Q7r5/?t=109) | The view in the opposite direction confirms **小学 / ELEMENTARY** on the south entrance. Its sign stays the same in both views. |
+
+The sources leave open whether programmes shared the building or the signs changed over time. The model estimates an 11 cm tile, a 10.8 cm step and a 19.6 cm drain, with the same channel around all four lawns. The turn beyond the visible grating, porch depth and heights are inferred. Steps and teal classroom doors follow at [00:16–00:21](https://www.bilibili.com/video/BV1ft411Q7r5/?t=16), but the cuts leave their precise location uncertain. The north passage ends at the existing glazed doors. All film references stay outside the game assets.
 
 ## Approaching at walking height
 
@@ -41,3 +55,5 @@ The [view from the court](../index.html#arcadeyard) looks along the open galleri
 ## Checks
 
 Run `node --test tests/academy-plaza.test.mjs tests/academy-site.test.mjs tests/lower-court.test.mjs` to verify the building tags, sign orientations, glazing placement and clearances along roads 408, 409 and 581–584. The path data comes from the project map, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
+
+The plaza tests also check the 2018 sign change, closed drainage loops and the walker's height over the north step. A 237 m Chromium walk in each graphics mode crossed the lawn from the west, entered between the two tiled columns, turned back from the glazed doors, passed both poster recesses and continued to the south and east approaches before returning to the west.

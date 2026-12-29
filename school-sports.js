@@ -37,8 +37,16 @@ export function schoolSportsPlan(data){
     const stations=side<0?[-572.6,-510.5,-455.5]:[-560,-499,-420];
     for(const z of stations)masts.push([side<0?253.1:357.25,z,-side]);
   }
-  return {old,courts,goals,masts,eastLights,terraces,jumps,serviceBlocks,backstops};
+  return {old,courts,goals,masts,eastLights,terraces,jumps,serviceBlocks,backstops,westBanks};
 }
+
+// The stepped stands and their end booths share a footprint. Leave a
+// nine metre opening under the fascia, centred on the scoreboard.
+const westBanks=[[-549,-496,-524],[-487,-433,-462]].map(([a,b,stairs],i)=>{
+  const side=i?1:-1,booth=-491.5+side*6.75;
+  return {x:255.35,z:(a+b)/2,w:3.75,d:b-a,stairs,side,booth,
+    start:i?booth+2.25:a,end:i?b:booth-2.25};
+});
 
 // The two low, white structures flanking the crossover in the drone
 // footage. Their roles aren't legible. Keep the footprints off the oval
@@ -441,17 +449,75 @@ function approachLight({ground,box,cyl,beam,walls}){
   cyl('metal',x,top+.39,z,.023,.7,seam,6,.012);
 }
 
-function westStand({box},y){
-  // Keep a gap around the mid-line fittings and separate short flights of steps.
-  for(const [a,b] of [[-549,-525],[-523,-502],[-484,-463],[-461,-433]]){
-    for(let i=0;i<5;i++){
+// The school sports day film shows a thin rail above a solid white wall.
+// Hang a pair of folded faces from each pole, visible from 学院路 as well.
+function standRail({box,buf,lin},y,{start,end}){
+  const x=253.61,z=(start+end)/2,d=end-start,n=Math.round(d/2.25);
+  box('plain',x,y-.04,z,.22,3.05,d,'#eceae1');
+  box('white',x,y+3.01,z,.265,.074,d,white);
+  box('metal',x,y+3.36,z,.052,.052,d,white);
+  const colours=['#ea5c55','#edc554','#6da6c6','#e56386','#acd096'];
+  for(let i=0;i<=n;i++){
+    const Z=start+.13+(d-.26)*i/n;
+    box('metal',x,y+3.084,Z,.048,.276,.048,white);
+    box('metal',x,y+3.411,Z,.028,2.09,.028,'#b0a598');
+    const cloth=buf('white',x,Z),c=lin(colours[i%colours.length]);
+    const tail=.09*Math.sin(i*1.83),drop=.14*Math.cos(i*2.1),drift=.135*Math.cos(i*1.21);
+    const point=(u,v,w)=>[x+u,y+v,Z+w];
+    const a=point(0,5.43,0),b=point(.064,5.39,.33),e=point(0,4.74,0),f=point(-.06,4.72,.29+.35*drift);
+    const g=point(tail,4.03+drop,.044+drift),h=point(tail+.086,3.92+drop,.31+drift);
+    const uv=[[0,0],[1,0],[1,1],[0,1]];
+    cloth.quad(a,b,f,e,[.96,0,.28],uv,c,undefined,[1,.95,.72,.85]);
+    cloth.quad(e,f,h,g,[.96,0,-.28],uv,c,undefined,[.85,.72,.99,.84]);
+  }
+}
+
+// Two dark windows face the lanes. The doors and returns face the opening.
+function standBooth({box},y,{x,w,booth:z,side:s}){
+  const face=x+w/2,end=z-s*2.25;
+  box('plain',x,y-.05,z,w,3.29,4.5,'#efede3');
+  box('plain',x,y-.043,z,w+.048,.24,4.542,'#aca99d');
+  box('plain',x,y+3.07,z,w+.034,.17,4.54,'#cbc7ba');
+  box('white',x,y+3.24,z,w+.42,.17,4.86,white);
+  box('plain',x,y+3.41,z,w+.14,.08,4.62,'#b4b2a6');
+  box('white',x,y+3.49,z,w+.25,.108,4.71,white);
+  for(const t of [-1,1]){
+    const Z=z+t*1.026;
+    box('metal',face,y+1.354,Z,.054,1.422,1.16,'#768287');
+    box('metal',face+.029,y+1.401,Z,.023,1.326,1.071,'#273940');
+    box('metal',face+.043,y+2.287,Z,.018,.435,1.071,'#44545a');
+    box('metal',face+.05,y+1.389,Z,.03,1.345,.041,'#707c81');
+    box('white',face,y+1.296,Z,.21,.066,1.265,white);
+  }
+  box('metal',x-.93,y+.017,end,.985,2.469,.093,'#8e9798');
+  box('plain',x-.93,y+.045,end-.05*s,.902,2.388,.032,'#d0d5d3');
+  box('metal',x-1.24,y+1.056,end-.1*s,.14,.036,.086,steel);
+  box('metal',x+.61,y+1.35,end,1.07,1.42,.063,'#6c797f');
+  box('metal',x+.61,y+1.41,end-.038*s,.965,1.31,.023,'#2a3e47');
+  box('white',x+.61,y+1.29,end,1.18,.08,.198,white);
+  // Roof cabinets and brackets supporting the red strip between them.
+  box('metal',x+.926,y+3.598,z,.62,1.04,.73,steel);
+  box('metal',x+1.25,y+3.642,z,.035,.942,.653,'#161d24');
+  box('metal',x+1.12,y+3.598,end+s*.29,.15,.159,.15,steel);
+}
+
+function westStand(env,y){
+  const {box}=env;
+  for(const bank of westBanks){
+    const {start,end,stairs}=bank;
+    for(const [a,b] of [[start,stairs-1],[stairs+1,end]])for(let i=0;i<5;i++){
       const x=256.85-i*.75;
-      box('plain',x,y-.05,(a+b)/2,.75,.44+i*.37,b-a,i%2?'#d9d5cb':'#c9c4b8');
+      box('plain',x,y-.05,(a+b)/2,.75,.44+i*.37,b-a,i%2?'#dad9d4':'#cfceca');
       box('white',x+.34,y+.39+i*.37,(a+b)/2,.08,.03,b-a,white);
     }
+    for(let j=0;j<10;j++)
+      box('plain',257.0325-j*.375,y-.05,stairs,.375,.255+j*.185,1.98,'#c7c5c0');
+    standRail(env,y,bank);
+    standBooth(env,y,bank);
   }
-  for(const z of [-524,-462])for(let j=0;j<10;j++)
-    box('plain',257.0325-j*.375,y-.05,z,.375,.255+j*.185,1.98,'#c7c5c0');
+  // Keep the overhead band below the board and above the camera path.
+  box('metal',256.47,y+3.75,-491.5,.28,.58,9.87,'#b84134');
+  box('plain',256.62,y+3.79,-491.5,.034,.5,9.43,'#d76443');
   for(const z of [-494.6,-488.4])box('metal',252.8,y-.05,z,.33,5.2,.41,steel);
   box('metal',252.91,y+4.76,-491.5,.6,5.42,9.42,steel);
   box('white',253.24,y+4.97,-491.5,.072,5,9,'#101417');
@@ -471,10 +537,20 @@ function jumpPits(env,y,surface){
     for(const {x,z,w,d,lanes,finish} of jumps){
       const L=lanes*1.22,start=z+d/2;
       g.fillStyle='#94423a';g.fillRect(x-L/2-.18,start,L+.36,finish-start);
-      g.fillStyle='#d4bb8f';g.fillRect(x-w/2,z-d/2,w,d);
+      g.fillStyle='#d6c8a8';g.fillRect(x-w/2,z-d/2,w,d);
       for(let i=0;i<1350;i++){
         g.fillStyle=i%2?'#89633833':'#fbebc94f';
         g.fillRect(x-w/2+rand()*(w-.106),z-d/2+rand()*(d-.224),.106,.224);
+      }
+      // Elongated scuffs interrupt the finer rake lines. Offset the
+      // sunlit lip of each impression from its slightly darker hollow.
+      for(let i=0;i<90;i++){
+        const u=x+(rand()-.5)*(w-.86),v=z+(rand()-.5)*(d-.9);
+        const a=rand()*2.2-1.1,r=.05+rand()*.092,l=.14+rand()*.18;
+        for(const k of [1,0]){
+          g.fillStyle=k?'#fff7dd99':'#69573c57';
+          g.beginPath();g.ellipse(u+.076*k,v+.061*k,r,l,a,0,2*PI);g.fill();
+        }
       }
       for(let i=0;i<5;i++){
         g.fillStyle='#53372315';
@@ -518,8 +594,9 @@ function jumpPits(env,y,surface){
     const L=lanes*1.22;
     const tile=(u,v,b,D,color,h)=>box('plain',x+u,y-.016,z+v,b,h+.016,D,color);
     for(const s of [-1,1]){
-      tile(s*(w-.084)/2,0,.084,d,'#d8d2bd',.032);
-      tile(0,s*(d-.084)/2,w-.168,.084,'#d8d2bd',.032);
+      tile(s*(w-.154)/2,0,.154,d,'#b7786d',.052);
+      tile(0,s*(d-.154)/2,w-.308,.154,'#b7786d',.052);
+      tile(s*(w-.026)/2,0,.026,d,'#d99c86',.056);
     }
     for(let i=0;i<lanes;i++){
       const u=1.22*(i+.5)-L/2;
@@ -545,7 +622,8 @@ function courtEdge(env,y){
   for(const v of eastLights){
     const z=v+9;
     box('plain',x,y-.06,z,1.17,.42,15,'#b2a18a');
-    box('plain',x,y+.36,z,1.18,.063,15,pale);
+    box('plain',x,y+.30,z,1.176,.039,15,'#7e715a');
+    box('plain',x,y+.339,z,1.235,.084,15,pale);
     box('plain',x,y+.423,z,.97,.022,14.81,'#4b452f');
     for(const s of [-1,1])box('plain',x+.581*s,y+.061,z,.021,.066,15,'#7e715a');
     const leafy=env.mats.hedge&&env.mats.white&&env.rng;
@@ -556,7 +634,7 @@ function courtEdge(env,y){
       cyl('plain',x,y+.429,u,.073,h,'#675237',7,.038);
       for(let i=0;i<3;i++){
         const a=.31+2*PI*i/3,r=.402;
-        rod(env,[x+r*Math.cos(a),y+.419,u+r*Math.sin(a)],[x,y+1.98,u],.041,'#79684b');
+        rod(env,[x+r*Math.cos(a),y+.419,u+r*Math.sin(a)],[x,y+1.98,u],.052,'#b8aa83');
       }
       cyl('metal',x,y+1.915,u,.098,.077,steel,8);
       if(!leafy)continue;
@@ -575,7 +653,8 @@ function courtEdge(env,y){
       for(const k of [-1,1]){
         const Z=u+1.24*k;
         creeper(env,x,y+.399,Z,.338,.442,.591,rnd);
-        for(const s of [-1,1])vergeSprays(site,x,Z-.601,Z+.601,.676,.922,s,[.187,.377,.061]);
+        const colour=dz===0||k>0?[.187,.377,.061]:[.368,.074,.037];
+        for(const s of [-1,1])vergeSprays(site,x,Z-.601,Z+.601,.676,.922,s,colour);
       }
     }
   }

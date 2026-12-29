@@ -32,10 +32,9 @@ export function createDeck(W){
   function block(list,x,z,w,d,overhead=false){
     list.push({l:x-w/2,r:x+w/2,n:z-d/2,s:z+d/2,overhead});
   }
-  // West seating and its two narrow stairways, scoreboard posts and the
-  // palm planters inside the northern rail.
-  block(field,255.35,-525.5,3.76,47);
-  block(field,255.35,-458.5,3.76,51);
+  // The end booths sit on the same line as the seating and stairs. The
+  // opening between them clears both the walker and the trailing camera.
+  for(const {x,z,w,d} of plan.westBanks)block(field,x,z,w,d);
   for(const z of [-494.6,-488.4])block(field,252.8,z,.33,.41);
   for(const x of [277.8,284.2,290.9,319.2,325.6,332.1])block(field,x,-578.81,1.25,1.18);
   for(const [x,z] of plan.masts)block(x<355.9?field:courts,x,z,.58,.58);

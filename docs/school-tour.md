@@ -2,7 +2,7 @@
 
 [Start on the lawn](https://teozeng.dev/clifford-ride/#walkschool) facing 小学. Walk straight up the two steps and through the open teal door. Keep going past the carpet, through the door opposite and along the reading gallery to the lower courtyard. You can turn around and walk the same route back. The [classroom](lower-classroom.md), passage and [portico](academy-plaza.md) share the outdoor scene.
 
-Approach a labelled double door to walk into that room. The compass points back to the **出口 EXIT** mat and shows the distance in metres. Step on the mat to return through the same door. You can hold **S** to back out or turn around and walk forward. The same stick, camera, sprint and photo controls work throughout. Tap the minimap or press **E** for optional shortcuts to [37 outdoor locations](campus-grounds.md), 25 rooms and courtyards, [15 Open Day classrooms](school-open-day.md) and [15 places on 学院路](campus-art.md).
+Approach a labelled double door to walk into that room. The compass points back to the **出口 EXIT** mat and shows the distance in metres. Step on the mat to return through the same door. You can hold **S** to back out or turn around and walk forward. The same stick, camera, sprint and photo controls work throughout. Tap the minimap or press **E** for optional shortcuts to [39 outdoor locations](campus-grounds.md), 25 rooms and courtyards, [15 Open Day classrooms](school-open-day.md) and [15 places on 学院路](campus-art.md).
 
 ## Walking routes in the game
 

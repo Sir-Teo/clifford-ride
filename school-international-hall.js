@@ -4,6 +4,7 @@ import {gallerySlabs,stairwell} from './school-stairs.js';
 import {frontX,frontZ,classX,hallEnd,floors,studioDoors,lastFloor,steps} from './international-plan.js';
 import {roomDoors} from './school-entries.js';
 import {welcomeHall} from './school-welcome.js';
+import {lockerBay} from './school-lockers.js';
 import {pi,pearl,trim,steel,ink,paint} from './school-fittings.js';
 
 const jade='#087d78',red='#91352c',oak='#c89c68',blue='#163468',gold='#f6cf57';
@@ -245,6 +246,15 @@ export function makeInternationalHall(W,storey=0){
     const z=(start+end)/2;
     b(side-.048,0,z,.095,3.28,end-start,pearl);
     b(side-.105,0,z,.039,.123,end-start,'#7e7868');
+    if(upper){
+      // The 2019 graduation film shows broad tan tiles below the
+      // displays. The joints stop at each open doorway.
+      b(side-.111,.123,z,.033,.714,end-start,'#c4a888');
+      b(side-.117,.837,z,.032,.017,end-start,'#ead6ba');
+      const n=Math.ceil((end-start)/.76);
+      for(let i=1;i<n;i++)
+        panel('plain',side-.129,.125,start+(end-start)*i/n,.006,.708,-pi/2,'#e9d2b6');
+    }
   };
   for(const [i,d] of rooms.entries()){
     const z=d.z-frontZ;
@@ -269,6 +279,7 @@ export function makeInternationalHall(W,storey=0){
   }
   if(!upper)for(const z of [-6.7,-11.21,8.89,13.2])trophies(W,z);
   for(const [j,z] of [-6.05,4.26,14.66,24.62].entries()){
+    if(storey===lastFloor&&j===2){lockerBay(W);continue}
     b(side-.148,.842,z,.093,1.73,5.66,oak);
     b(side-.206,.895,z,.034,1.612,5.542,j===1?'#bd443a':floorInk[storey]);
     for(let i=0;i<8;i++){

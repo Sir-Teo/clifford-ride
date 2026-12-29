@@ -25,6 +25,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #gardenStop{position:fixed;bottom:max(18px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100% - 24px);left:50%;transform:translateX(-50%);display:flex;gap:18px;align-items:center;padding:10px 10px 10px 17px;background:#123730f2;border-radius:18px;box-shadow:0 4px 18px #09251f40}
 .clearPhoto #tools,.clearPhoto #gardenStop{display:none}
 #gardenStop b{font-size:18px}
+#filmSource{color:#f6dbac;font-size:15px;font-weight:650;text-underline-offset:3px}
 #panControls{display:flex;align-items:center;gap:8px}
 #panControls button{background:#286453;color:#fff;min-width:76px;height:36px;border-radius:9px;font-size:14px}
 #panControls button:hover{background:#387661}
@@ -413,7 +414,7 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
 </dialog>
 </template>
 <aside id="gardenStop" hidden>
-  <div><b>绿怡花园18街2号</b>
+  <div><b>绿怡花园18街2号</b><a id="filmSource" target="_blank" rel="noopener noreferrer" hidden></a>
     <div id="panControls" hidden>
       <button type="button" id="panPlay"></button>
       <input id="panTime" type="range" min="0" step="0.01" value="0">

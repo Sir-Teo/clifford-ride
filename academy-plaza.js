@@ -1,6 +1,6 @@
 // Clifford School, three separate porticos around the circular lawn.
 // Dimensions in metres. See docs/academy-plaza.md for the photo match.
-import {classroomGlass,clippedLawns,creeper,galleryGarden,jointLines,tiledColumn,vineSprig} from './academy-lawn.js';
+import {classroomGlass,clippedLawns,creeper,galleryGarden,jointLines,lawnDrains,tiledColumn,vineSprig} from './academy-lawn.js';
 import {walkAxis} from './academy-drive-grade.js';
 const X=307.65,Z=-152.45,PI=Math.PI;
 const treeX=20.97,treeNorth=21.24,treeSouth=19.93;
@@ -12,6 +12,16 @@ const planterOffset=5.83,planterInset=2.33;
 const white='#edece7',stone='#d6cdb9',shade='#bcbcb4',teal='#568988',alloy='#b3babc';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 const lowerFront=-132.36,landing=.334,doorHeight=2.4,opening=.75;
+// Each profile creates its own sign meshes. Let the film route swap
+// just the two different words without rebuilding any plaza geometry.
+let film2018=false,northSigns=[];
+export function setPlaza2018(enabled){
+  film2018=!!enabled;
+  for(const [today,film] of northSigns){
+    today.visible=!film2018;
+    film.visible=film2018;
+  }
+}
 // The surveyed wall runs at a slight angle to the portico. Split at
 // world x, so the classroom jambs align on both sides of the masonry.
 // The original wall segment remains in the bicycle collision list.
@@ -75,34 +85,30 @@ function courtyard({patch,ground,cyl,rng,compact,roads}){
     g.fillStyle='#c7bead';g.fillRect(-31,-38,w,d+2);
     // Four broad straight walks. Thin dark mortar joints remain visible
     // where the paving changes to concentric courses around the lawn.
-    for(let i=-7;i<=7;i++){
-      g.fillStyle='#a35d5085';
-      g.fillRect(i*5.28,-38,.44,68);
-      g.fillRect(-31,i*5.28,66,.44);
+    // The pink cross bands frame rectangular panels. At 01:37.9
+    // there is no longitudinal stripe down the centre of the walk.
+    for(let i=-8;i<=8;i++){
+      g.fillStyle='#a35d506b';
+      g.fillRect(i*4.4-.22,-38,.44,68);
+      g.fillRect(-31,i*4.4-.22,66,.44);
     }
-    g.lineWidth=.029;g.strokeStyle='#71685f';g.beginPath();
-    for(let i=-178;i<=178;i++){
-      g.moveTo(i*.22,-38);g.lineTo(i*.22,29);
-      g.moveTo(-31,i*.22);g.lineTo(35,i*.22);
+    for(let i=0;i<4;i++){
+      g.save();g.rotate(i*PI/2);
+      g.fillStyle='#cdc3b2';g.fillRect(-2.98,6.7,5.96,14.02);
+      g.fillStyle='#b68c79';
+      for(const a of [-2.53,2.2])g.fillRect(a,6.7,.33,14.02);
+      for(let j=0;j<4;j++)g.fillRect(-2.53,7.26+4.29*j,5.06,.33);
+      g.restore();
     }
-    g.stroke();
     for(const a of [-1,1])for(const b of [-1,1]){
       g.save();g.scale(a,b);g.beginPath();
       g.moveTo(3.18,6.7);g.lineTo(3.18,20.18);g.arc(0,0,20.43,1.415,.16,true);
       g.lineTo(6.72,3.25);g.arc(0,0,7.46,.451,1.122);g.closePath();
       g.fillStyle='#657e42';g.fill();g.lineWidth=.22;g.strokeStyle='#a59886';g.stroke();g.restore();
     }
-    disc(0,0,7.12,'#b99c83');
-    for(let i=0;i<18;i++){
-      const r=7.09-i*.217,n=Math.round(r*29);
-      disc(0,0,r,i===2||i===3||i===14?'#b99783':'#d2c9b5');
-      g.beginPath();g.arc(0,0,r,0,2*PI);
-      for(let j=0;j<n;j++){
-        const a=(j+.5*(i%2))*2*PI/n,u=Math.cos(a),v=Math.sin(a);
-        g.moveTo(u*r,v*r);g.lineTo(u*(r-.217),v*(r-.217));
-      }
-      g.stroke();
-    }
+    // Both the rectangular and concentric joints are resolved in jointLines.
+    for(const [r,c] of [[7.12,'#b99783'],[6.76,'#d2c9b5'],[4.01,'#b99783'],[3.79,'#d2c9b5']])
+      disc(0,0,r,c);
     for(let i=0;i<8600;i++){
       g.fillStyle=i%2?'#47312712':'#fff9e51a';g.fillRect(rnd()*66-31,rnd()*67-38,.085,.064);
     }
@@ -321,9 +327,16 @@ function pediment(W,F,admin,h,r){
   for(const s of [-1,1])block(s*r,h,.1,.066,.75,1.047);
   emblem(W,F,h+.77,.693,1);
   const opts={serif:true,fg:'#33302e',fill:.8,glow:.12};
-  for(const s of [-1,1])W.sign(admin?(s<0?'行 政':'大 楼'):(s<0?'小':'学'),
+  const north=nz===1;
+  if(north)northSigns=[];
+  const label=(text,alt,...position)=>{
+    const primary=W.sign(text,...position);
+    if(north&&alt&&primary?.isMesh)northSigns.push([primary,W.sign(alt,...position)]);
+  };
+  for(const s of [-1,1])label(admin?(s<0?'行 政':'大 楼'):(s<0?'小':'学'),s<0?'中':null,
     ...point((admin?1.36:.96)*s,h+.76,.676),yaw,admin?1.58:.81,.67,opts);
-  W.sign(admin?'ADMINISTRATION':'ELEMENTARY',...point(0,h-.09,.692),yaw,admin?6.5:5.76,.675,opts);
+  label(admin?'ADMINISTRATION':'ELEMENTARY','SECONDARY',...point(0,h-.09,.692),yaw,admin?6.5:5.76,.675,opts);
+  if(north)setPlaza2018(film2018);
 }
 
 // Sloped stair walls frame a bright landing between two shaded openings.
@@ -430,10 +443,74 @@ function soffit(W,F,depth,clear,admin){
   }
 }
 
+// A single course of turned-down square tiles edges the north porch.
+// The step and side displays appear close up at 00:12–00:13.
+function northPorch(W,F){
+  const {mats,cv,tx}=W,{block,point}=F;
+  if(mats?.white&&cv&&tx&&!mats.northTile){
+    const [sheet,g]=cv(96,96),rnd=W.rng(20181130);
+    g.fillStyle='#413c32';g.fillRect(0,0,96,96);
+    for(let i=0;i<6;i++)for(let j=0;j<6;j++){
+      const light=Math.round(210+rnd()*19);
+      g.fillStyle='rgb('+[light,light-9,light-25]+')';
+      g.fillRect(i*16+.56,j*16+.56,14.88,14.88);
+    }
+    const m=mats.northTile=mats.white.clone();
+    m.map=tx(sheet);m.roughness=.89;
+  }
+  const floor=W.buf(mats?.northTile?'northTile':'plain',F.x,F.z),tone=W.lin('#f6efe9');
+  const p=(u,h,v)=>point(u,h,v);
+  for(let i=-12;i<12;i++){
+    const u=.66*i,U=u+.66;
+    for(let j=0;j<6;j++){
+      const v=.56-.66*j,V=v-.66;
+      const light=x=>(.94-j*.061)*(Math.abs(x)<3.76||Math.abs(Math.abs(x)-5.94)<.99?1:.66);
+      floor.quad(p(u,.094,v),p(U,.094,v),p(U,.094,V),p(u,.094,V),[0,1,0],uv,
+        tone,undefined,[light(u),light(U),light(U),light(u)]);
+    }
+    for(const s of [-1,1]){
+      const v=s>0?.56:-3.4;
+      floor.quad(p(u,-.033,v),p(U,-.033,v),p(U,.094,v),p(u,.094,v),[0,0,s],
+        [[0,0],[1,0],[1,1/6],[0,1/6]],tone,undefined,[.36,.36,.75,.75]);
+    }
+  }
+  for(const side of [-1,1]){
+    block(side*7.91,-.025,-1.42,.032,.113,3.96,shade);
+    const u=5.95*side,v=-2.75;
+    block(u,-.081,v,3.43,4.45,.197,'#dfdbd1');
+    W.solid(F.x+u,F.z+v,3.43,.197);
+    block(u,1.015,v+.115,2.4,1.47,.066,'#655848','metal');
+    W.sign('',...point(u,1.75,v+.155),0,2.296,1.362,{bg:'#fefdef',glow:.055,draw(g,w,h){
+      // Original planting studies for the two framed posters.
+      g.scale(w/240,h/140);
+      g.fillStyle=side<0?'#8ccede':'#a3ccd1';g.fillRect(0,0,240,140);
+      g.fillStyle='#eff6d9';g.beginPath();g.arc(188,36,18,0,2*PI);g.fill();
+      for(const [x,y,c] of [[33,116,'#61964e'],[186,131,'#91b450'],[100,154,'#486c47']]){
+        g.fillStyle=c;g.beginPath();g.ellipse(x,y,161,44,0,0,2*PI);g.fill();
+      }
+      g.lineWidth=5;g.strokeStyle='#795738';g.beginPath();
+      g.moveTo(73,108);g.quadraticCurveTo(61,41,156,31);g.moveTo(78,68);g.lineTo(40,35);g.stroke();
+      for(let i=0;i<9;i++){
+        g.fillStyle=i%2?'#6a9738':'#9cc54e';
+        g.beginPath();g.ellipse(32+16*i,31+10*Math.cos(i*1.8),19,9,i%2?.56:-.64,0,2*PI);g.fill();
+      }
+    }});
+    const [x,y,z]=point(side*1.17,4.363,-.46);
+    W.cyl('metal',x,y-.154,z,.137,.156,'#555047',12);
+    W.cyl('white',x,y-.167,z,.108,.029,'#ffebc7',12);
+  }
+  const r=W.rng(2018);
+  for(let i=0;i<5;i++)creeper(W,F.x-7.94,F.y+3.26+i*.395,F.z+.22,.301,.675,.438,r);
+}
+
 function portal(W,id,x,z,nx,nz,depth){
   const admin=id===5777,base=W.ground(x,z)+.13;
   const F=face(W,x,z,nx,nz,base),{block,pane,pier,shaft}=F;
-  const lintel=admin?8.54:5.18,clear=admin?3.76:4.02;
+  const north=id===5776,lintel=admin?8.54:north?5.68:5.18,clear=admin?3.76:north?4.36:4.02;
+  if(north){
+    northPorch(W,F);
+    block(0,clear,-.11,7.74,lintel-clear-.49,1.32,white);
+  }
   // Lower Elementary opens through to the classroom. The two other
   // approaches still terminate at the stair or glazed doors.
   if(admin){
@@ -446,24 +523,23 @@ function portal(W,id,x,z,nx,nz,depth){
   soffit(W,F,depth,clear,admin);
   for(const side of [-1,1]){
     for(const u of [4.44,7.49])pier(u*side,0,u<5?1.25:1.39,1.02,lintel+.16);
-    if(!admin)shaft(2.83*side,-1.31,-.22,4.33,.286);
+    if(north)tiledColumn(W,x+1.99*side,z-.49,base+clear);
+    else if(!admin)shaft(2.83*side,-1.31,-.22,4.33,.286);
     if(depth>8)shaft(2.83*side,-depth+.92,-.21,clear+.2,.243);
     // Shaded returns and slender side lights frame the entrance.
     block(3.6*side,-.24,-depth+.45,.53,clear+.24,.98,stone);
     pane(2.59*side,.083,-depth+.28,1.21,3.21);
     if(!admin){
-      block(5.94*side,4.01,.04,4.12,1.29,1.08,white);
-      // The reliefs on the lower-school entrance have a dark diagonal
-      // and a projecting triangular face, seen from the centre lawn.
-      if(id===767){
-        const q=W.buf('white',x,z),u=5.94*side;
-        const at=(a,b,v)=>F.point(u+a*.53,4.851+b*.493,v);
-        block(u,4.358,.602,1.06,.986,.099,white);
-        q.quad(at(-1,-1,.656),at(1,-1,.656),at(1,1,.656),at(-1,1,.656),[0,0,-1],uv,W.lin('#e1e0dc'));
-        q.quad(at(-1,-1,.742),at(1,-1,.742),at(0,0,.745),at(-1,1,.744),[0,0,-1],uv,W.lin(white));
-        q.quad(at(-1,-1,.656),at(1,-1,.656),at(1,-1,.742),at(-1,-1,.742),[0,-1,0],uv,W.lin(shade));
-        q.quad(at(-1,1,.656),at(1,-1,.656),at(1,-1,.742),at(-1,1,.744),[.707,.707,0],uv,W.lin(stone));
-      }else block(5.94*side,4.39,.56,.72,.73,.19,white);
+      const low=north?3.61:4.01;
+      block(5.94*side,low,.04,4.12,lintel+.12-low,1.08,white);
+      // Diagonally divided reliefs above both pairs of poster bays.
+      const q=W.buf('white',x,z),u=5.94*side;
+      const at=(a,b,v)=>F.point(u+a*.53,lintel-.329+b*.493,v);
+      block(u,lintel-.822,.602,1.06,.986,.099,white);
+      q.quad(at(-1,-1,.656),at(1,-1,.656),at(1,1,.656),at(-1,1,.656),[0,0,nz],uv,W.lin('#e1e0dc'));
+      q.quad(at(-1,-1,.742),at(1,-1,.742),at(0,0,.745),at(-1,1,.744),[0,0,nz],uv,W.lin(white));
+      q.quad(at(-1,-1,.656),at(1,-1,.656),at(1,-1,.742),at(-1,-1,.742),[0,-1,0],uv,W.lin(shade));
+      q.quad(at(-1,1,.656),at(1,-1,.656),at(1,-1,.742),at(-1,1,.744),[nz*.707,.707,0],uv,W.lin(stone));
       if(id===767)schoolPrint(W,F,side,depth);
     }
   }
@@ -597,6 +673,7 @@ export function makeAcademyPlaza(W){
   vineSprig(W);
   courtyard(W);
   clippedLawns(W);
+  lawnDrains(W);
   classrooms(W,5776,tops[0]);
   classrooms(W,767,tops[1]);
   administration(W,tops[2]);
