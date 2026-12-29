@@ -2,6 +2,24 @@
 
 This pass covers the 24 named housing and commercial polygons of Clifford Estates, the public spaces between them, and the routes crossing the game boundary. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## Connected walks and street details
+
+The table follows routes through the game. The linked notes record source dates, model coordinates and the limits of each reconstruction.
+
+| Route | What to look for | What remains uncertain |
+| --- | --- | --- |
+| [Dormitories and school](rear-walk.md) | From the pink-bordered path through the colonnade to the [kindergarten court](kindergarten.md). Compare window openings, sports equipment and the art area. | The toys were photographed for an event. Their everyday placement is unknown. |
+| [绿怡花园十九街](garden-north-screen.md) to [祈福食街](wonderland-food.md) | The hedge breaks at the crossings. Walk the shop side of the palm bed to Gate 6 and look behind the bus shelter. Continue to the [garage turn](estate-north-gaps.md#the-turn-beneath-鸿福路b). | Kerb transitions are fitted for walking. Store tenants and parking controls may have changed. The garage descent remains unverified. |
+| [千色园](qianse-mart.md) | At the lockers, step onto the shop mat or walk past the windows to the park. | Trees conceal the last few metres of the real path. |
+| [市广路站](shiguanglu.md) | Approach Exit A from the tactile strip. Compare the raised beds and landing with Exit C. | The stairs stop at the entrance. There is no surveyed underground connection. |
+| [天湖居](tianhu.md) | Approach from 687 and circle the fountain on 240. | The older sign is on the island to leave the street open. Water operation today is unknown. |
+| [迎风阁](breeze-evidence.md) and [the west checkpoint](west-checkpoint.md) | Check the north return from 20 into 14 and the directory by the club. | Six courtyard roofs, iron gate lettering and the smaller directory panels remain uncertain. |
+| [湖畔豪庭](lakeview-crosswalks.md) to [环湖南路](lake-forecourt.md) | Cross to 环湖西路 and back through both gates. Follow the ring to 623 and the brick forecourt. Compare the [four broad gardens](hupan.md#four-gardens-north-of-the-east-crossing) from above. | The opening to 713 is unpaved in the game. Neither imagery nor the [northern garden sign](lake-garden-entry.md) establishes current public access. |
+
+The [lake walk replay](../tests/estate-lake.cjs) covers 1,174 m through 39 waypoints with the same character and live traffic. On 622 take the pavement around the guard booth. On the south ring walk past the lamp at the end of 豪景西路 and around the parked cars at the sand court. Cross the brick forecourt opposite 623 and walk out to 713 and back. Both desktop Chromium profiles and 390 × 844 WebKit completed the route with no WebGL errors. The largest height change in a 50 ms tick was 14.1 cm. This replay complements the separate traffic-free sweep of 556 directions on 278 roads per graphics setting.
+
+The [compact measurements](compact-sightlines.md) compare the school, lake, shopping area and the long westward views from the eastern boundary. The packed application grew from 2,948,075 to 2,959,403 bytes with the same gzip settings. Both the desktop and phone builds start on the 3D camera and load the flat map only on request.
+
 ## Places to check in the game
 
 | Area | Evidence, decisions and open questions |

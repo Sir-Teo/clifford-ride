@@ -12,7 +12,7 @@ export function horizonBed(x,z){
 }
 
 function marker({ground,cv,tx,buf,mats,box,lin,walls,night,compact}){
-  const x=1310.79,z=184.24,y=ground(x,z)+.056,angle=Math.PI-.39,c=Math.cos(angle),s=Math.sin(angle);
+  const x=1310.79,z=184.24,y=ground(x,z)+.46,angle=Math.PI-.39,c=Math.cos(angle),s=Math.sin(angle);
   const P=(u,h,d)=>[x+c*u+s*d,y+h,z-s*u+c*d];
   const block=(u,h,d,w,H,D,col,m='plain')=>box(m,...P(u,h,d),w,H,D,col,angle);
   const stone='#eee9d8';
@@ -89,8 +89,70 @@ function basin({ground,buf,walls,cyl,lin}){
       pool.quad(...q,[0,1,0],q.map(([x,,z])=>[x*.33,z*.33]),lin(col));
     }
   }
-  cyl('plain',X,y-.14,Z,.655,.25,'#d3cec0',32,.509);
-  cyl('metal',X,y+.11,Z,.294,.04,'#807560',20);
+  // May 2017, Baidu 09004800121705021703387669B. The arcs fall
+  // inwards from dark nozzles on the lip of the smaller upper pool.
+  cyl('plain',X,y-.05,Z,2.46,.71,'#454544',32,2.23);
+  for(let j=0;j<4;j++)cyl('metal',X,y+.12+.16*j,Z,2.45-.052*j,.046,'#898574',32);
+  cyl('metal',X,y+.66,Z,2.21,.025,'#7cc2ce',32);
+  const leaves=buf('hedge',X,Z);
+  for(let i=0;i<4;i++){
+    const a=i*tau/4,x=X+Math.cos(a)*2.56,z=Z+Math.sin(a)*2.56;
+    cyl('plain',x,y-.05,z,.58,.8,'#bcab87',12,.71);
+    cyl('plain',x,y+.75,z,.75,.09,'#ded6bb',12);
+    cyl('plain',x,y+.84,z,.64,.063,'#434d28',12);
+    // Cycad fronds arch out of the four stone planters.
+    for(let j=0;j<24;j++){
+      const t=a+j*2.4,c=Math.cos(t),s=Math.sin(t),h=.94+(j%5)*.21;
+      const p=(r,H,d)=>[x+c*r-s*d,y+H,z+s*r+c*d];
+      const w=.093+.029*Math.sin(t*7),r=1.13-.064*(j%5);
+      const arc=[p(.1,.89,-.05),p(.1,.89,.05),p(.55,h+.37,w),p(.55,h+.37,-w)];
+      for(const q of [arc,[arc[3],arc[2],p(r,h,.01),p(r,h,-.01)]]){
+        leaves.quad(...q,[.6*c,.8,.6*s],[[0,0],[.5,1],[1,0],[.5,-1]],lin(j%3?'#487535':'#85a350'));
+      }
+    }
+  }
+  // Share the club spray shader and its clock. The first UV component
+  // is elapsed flight time, including descent to the receiving pool.
+  const spray=buf('clubCornerJet',X,Z),tint=lin('#ddfaff');
+  for(let j=0;j<36;j++){
+    const fan=j<20,outer=j>=28,t=fan?(j+.5)*tau/20:(j+.5)*tau/8;
+    const c=Math.cos(t),s=Math.sin(t);
+    const r=fan?2.13:outer?4.14:.06,span=fan?-1.66:outer?.18:.34;
+    const v=fan?4.44:outer?2.51:6.68+.29*Math.sin(j*3.9);
+    const rise=fan?.14:0;
+    if(fan)cyl('metal',X+r*c,y+.68,Z+r*s,.032,.15,'#524d3e',5);
+    const flight=(v+Math.sqrt(v*v+19.62*rise))/9.81;
+    const p=(u,d)=>{
+      const w=d*(fan?.03:outer?.067:.086)*(1+u*.41),a=r+span*u,b=u*flight;
+      return [X+a*c-s*w,y+(outer?0:.685)+rise+v*b-4.905*b*b,Z+a*s+c*w];
+    };
+    const n=outer?4:9;
+    for(let i=0;i<n;i++){
+      const l=i/n,u=(i+1)/n;
+      spray.quad(p(l,-1),p(l,1),p(u,1),p(u,-1),[0,1,0],
+        [[l*flight,j],[l*flight,j+.73],[u*flight,j+.73],[u*flight,j]],tint);
+    }
+  }
+
+  // The thin lime border opens into scallops against dark green. Its
+  // inner edge follows the pool, the outer edge follows the grade.
+  const bed=a=>{
+    const r=5.91+.74*Math.pow(.5+.5*Math.cos(8*a),2);
+    const q=(r,h)=>[X+r*Math.cos(a),h,Z+r*Math.sin(a)];
+    const [x,,z]=q(7),base=ground(x,z);
+    const top=u=>q(u,y+.015+(base+.56-y-.015)*(u-5.22)/1.78);
+    return [top(5.22),top(r),top(6.9),q(7,base+.42),q(7,base-.14)];
+  };
+  const greens=['#c7de60','#62923e','#548637','#477931'].map(lin);
+  for(let i=0;i<n;i++){
+    const a=tau*i/n,d=tau*(i+1)/n,A=bed(a),B=bed(d);
+    walls.push([A[3][0],A[3][2],B[3][0],B[3][2]]);
+    for(let j=0;j<4;j++){
+      const q=[A[j],B[j],B[j+1],A[j+1]],t=(a+d)/2,h=(j<2?0:j-1)*tau/8;
+      leaves.quad(...q,[Math.cos(t)*Math.sin(h),Math.cos(h),Math.sin(t)*Math.sin(h)],
+        q.map(([x,y,z])=>[x+y,z+y]),greens[j]);
+    }
+  }
 }
 
 // A clipped hedge on the rise beside the vestibule. Follow the slope
@@ -127,7 +189,7 @@ export function horizonCourt(env){
 
 export function horizonPlants(plants){
   for(const [x,z,s] of [[1303.33,184.95,.93],[1313.30,187.36,1.01],
-    [1302.41,193.03,.88],[1312.1,193.79,.84],[1301.10,210.36,.82],[1313.85,210.32,.87]]){
+    [1301.10,210.36,.82],[1313.85,210.32,.87]]){
     plants.push({x,z,k:1,s,horizonEntry:true});
   }
   // Low greenery against the garden-facing plinth.
@@ -135,12 +197,6 @@ export function horizonPlants(plants){
     const u=i*.86;
     plants.push({x:1307.6+u,z:250.31-.021*u*u,k:2,s:.79+.18*Math.cos(i*2.91),
       c:i%8?[.89,1.17,.64]:[1.89,.62,.59]});
-  }
-  for(let j=0;j<60;j++){
-    const a=tau*j/60,r=5.92+.21*Math.sin(j*1.73);
-    const x=X+r*Math.cos(a),z=Z+r*Math.sin(a);
-    if(x>1308.89&&x<1313.02&&z<185.6)continue;
-    plants.push({x,z,k:2,s:.61+.13*Math.cos(1.61*j),c:j%6?[.84,1.15,.61]:[1.85,.62,.51]});
   }
   for(const d of [-1,1])for(let j=0;j<15;j++){
     const x=1307.16+d*(3.39+j*.86),z=211.39+.16*Math.cos(j*2.58);

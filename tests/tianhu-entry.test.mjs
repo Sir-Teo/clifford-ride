@@ -20,7 +20,7 @@ function court(compact){
 
 for(const compact of [true,false])test('the Horizon sign and basin fit the island in '+(compact?'compact':'full'),()=>{
   const {walls,night,mats,batches,labels}=court(compact);
-  assert.equal(walls.length,4+64);
+  assert.equal(walls.length,4+64+64);
   for(const [x,z] of walls){
     assert.ok(W.roadGap(x,z)>2.1);
     assert.ok(horizonBed(x,z));
@@ -32,6 +32,16 @@ for(const compact of [true,false])test('the Horizon sign and basin fit the islan
     assert.equal(y,water.P[1]);
     assert.ok(y>W.ground(x,z)+.02);
   }
+  const jets=batches.clubCornerJet;
+  assert.equal(jets.nv,(28*9+8*4)*4);
+  const peaks=[0,0,0];
+  for(let i=0;i<jets.nv;i++){
+    const [x,y,z]=jets.P.subarray(i*3,i*3+3),r=Math.hypot(x-1307.48,z-189.54);
+    assert.ok(r<4.65&&y>=water.P[1]-.001);
+    const k=r<.46?0:r<2.18?1:2;
+    peaks[k]=Math.max(peaks[k],y-water.P[1]);
+  }
+  assert.ok(peaks[0]>2.8&&peaks[1]>1.6&&peaks[2]>.28);
   assert.equal(batches.horizonName.nv,4);
   assert.equal(mats.horizonName.map.image.width,compact?160:480);
   assert.equal(labels.filter((_,i)=>i%2===0).join(''),'天湖居HORIZON');
@@ -42,7 +52,7 @@ test('only planted palms receive the new fan crowns at the island and on 湖畔�
   const plants=[];
   horizonPlants(plants);
   const palms=plants.filter(t=>t.k===1);
-  assert.equal(palms.length,6);
+  assert.equal(palms.length,4);
   for(const t of palms){
     assert.ok(horizonPalm(t));
     assert.ok(!horizonPalm({x:t.x,z:t.z}));

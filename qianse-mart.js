@@ -7,6 +7,49 @@ import {martFurniture} from './qianse-stoop.js';
 const X=106.74,Z=-291.85,L=7.56,D=6.03;
 export const martSite={x:X,z:Z,length:L,depth:D};
 
+// The opening north of the shop is 1.70 m wide. Carry the street
+// pavement into the grove to meet the western edge of the park walk.
+const kerb=104.72,join=119.24,north=Z-1.7;
+export const onMartLink=(x,z)=>x>=kerb&&x<=join&&z>=north&&z<Z;
+const passage=(x,z,ground)=>ground(x,z)+.097+.14*Math.max(0,1-(x-kerb)/2.8);
+const landingY=ground=>ground(X,Z)+.43;
+const run=.315,rise=.158,toe=X-1.65-run-.175;
+export function martFloor(x,z,ground){
+  if(onMartLink(x,z))return passage(x,z,ground);
+  if(x<toe||x>X||z<Z||z>Z+L)return;
+  return landingY(ground)-rise*(x<toe+run?2:x<X-1.51?1:0);
+}
+
+function martPassage({buf,lin,ground,box,solid}){
+  const batch=buf('pave',X,Z),up=[0,1,0];
+  const edge=(x,z)=>[x,passage(x,z,ground),z];
+  const strip=(x,a,b,c,tint)=>{
+    const q=[edge(x,a),edge(x,b),edge(c,b),edge(c,a)];
+    batch.quad(...q,up,q.map(([u,,v])=>[u*.71,v*.71]),lin(tint));
+  };
+  for(let i=0;i<16;i++){
+    const x=kerb+i*(join-kerb)/16,c=kerb+(i+1)*(join-kerb)/16;
+    strip(x,north,north+.098,c,'#978978');
+    strip(x,north+.098,Z-.098,c,i%2?'#c2b29d':'#bdad99');
+    strip(x,Z-.098,Z,c,'#978978');
+  }
+  // Four pale uprights and a dark open slatted top show over the
+  // planter wall in both north views. Keep the bay open below.
+  const x=109.54,z=-297.16,y=ground(x,z),stone='#c7c3b2';
+  for(const s of [-1,1]){
+    const a=x+s*1.19;
+    for(const t of [-1,1]){
+      const b=z+t*1.49;
+      box('plain',a,y-.22,b,.239,2.62,.239,stone);
+      solid(a,b,.239,.239);
+    }
+    box('plain',a,y+2.396,z,.28,.244,3.53,stone);
+    box('plain',x,y+2.396,z+s*1.49,2.14,.244,.265,stone);
+  }
+  for(let i=-6;i<=6;i++)
+    box('plain',x,y+2.64,z+.261*i,2.98,.116,.104,'#674d3f');
+}
+
 const scooters=[[.025,.031,.046],[.04,.21,.33],[.025,.156,.32],
   [.87,.64,.047],[.42,.036,.034]].map((c,i)=>({
     x:102.17+.093*Math.sin(i),z:Z+.48+i*.85,k:5,s:1.256+.271*Math.cos(i*2.53),c
@@ -16,6 +59,17 @@ export function martVerge(items){
   let stem=0,hedge=0;
   // Keep the original array order for the estate's seeded planting.
   for(const t of items){
+    // One trunk straddled the planter wall. Keep the seeded trees
+    // behind the tiles and the path clear of the rear condensers.
+    if(t.k<=2&&t.x>105&&t.x<119&&t.z>=north-.76&&t.z<Z-.26){
+      t.x=Math.max(106.59,t.x);
+      t.z=Math.min(t.z,north-1.15-.11*Math.cos(t.x));
+      continue;
+    }
+    if(t.k<=2&&Math.abs(t.x-109.54)<1.95&&Math.abs(t.z+297.16)<2.05){
+      t.x=111.82;
+      continue;
+    }
     if(t.x<103.2||t.x>113.8||t.z<Z-1.25||t.z>Z+14.2||t.k>3)continue;
     if(t.k===2){
       const i=hedge++;
@@ -24,8 +78,8 @@ export function martVerge(items){
     }else if(t.k===3){
       t.x=104.56;t.z=Z+14.74;
     }else{
-      const poses=[[106.96,-282.78],[111.4,-282.3],[109.13,-294.11],
-        [114.2,-287],[113.7,-292.95],[107.1,-276.5]];
+      const poses=[[106.96,-282.78],[111.4,-282.3],[107.14,-300.31],
+        [114.2,-287],[114.55,-294.83],[107.1,-276.5]];
       [t.x,t.z]=poses[stem++%poses.length];
       t.s=1.13+.17*Math.sin(stem);t.crown=stem%2;
     }
@@ -35,7 +89,8 @@ export function martVerge(items){
 
 export function qianseMart(env){
   const {box,solid,ground,tops}=env;
-  const y=ground(X,Z)+.43;
+  martPassage(env);
+  const y=landingY(ground);
   const print=martFinish(env,X,y,Z);
   const block=(u,h,v,w,b,d,c,m='white')=>box(m,X-v,y+h,Z+u,d,b,w,c);
   const front=(u,h,w,b,v,d,c='#d6d2c6')=>{
@@ -49,9 +104,9 @@ export function qianseMart(env){
   const dark='#242724',cream='#dedbd1';
   // The pavement falls to the south. The two risers and the shop floor
   // remain level. A narrow slot stays open down the north side.
-  block(L/2,-1,-D/2+.75,L,1,D+1.5,'#b0a18a','plain');
+  block(L/2,-1,-D/2+.75,L,.954,D+1.5,'#b0a18a','plain');
   for(let i=0;i<2;i++){
-    const v=1.65+i*.315,H=-.158*(1+i);
+    const v=1.65+i*run,H=-rise*(1+i);
     block(L/2,-1,v,L,.99+H,.318,'#94816f','plain');
     block(L/2,H-.032,v+.013,L,.032,.35,'#b7a695');
     for(let u=.3;u<L;u+=.317)block(u,H-.155,v+.16,.008,.152,.005,'#635b4c');
@@ -59,7 +114,16 @@ export function qianseMart(env){
   block(L/2,-.045,.75,L,.045,1.52,'#a89682','pave');
   for(let u=.29;u<L;u+=.317)block(u,-.003,.75,.007,.007,1.5,'#756a61');
   for(let v=.30;v<1.5;v+=.30)block(L/2,-.003,v,L,.007,.007,'#716354');
-  solid(X+D/2-.96,Z+L/2,D+2.04,L);
+  // The old footprint covered both steps. Stop at the glazing, the
+  // projecting leaf and the machines instead. Leave the red mat open.
+  solid(X+D/2,Z+L/2,D,L);
+  solid(X-.28,Z+1.956,.58,.077,.527);
+  solid(X-.87,Z+5.76,.87,2.31);
+  // High end faces of the stoop and wall-mounted condensers.
+  for(const [u,s] of [[0,-1],[L,1]]){
+    solid(X-.75,Z+u,1.46,.041);
+    solid(X+4.68,Z+u+s*.16,1.97,.332);
+  }
   const p=[[X,Z],[X+D,Z],[X+D,Z+L],[X,Z+L]];
   tops.push({p,lo:y-.7,top:y+4.25,floors:1,st:0,qianseMart:true,name:'便利店'});
   block(L/2,0,-D/2-.51,L,3.04,D-1.03,'#aca89a','plain');

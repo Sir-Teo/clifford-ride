@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
-import {qianseMart,martSite,martVerge} from '../qianse-mart.js';
+import {qianseMart,martSite,martVerge,martFloor,onMartLink} from '../qianse-mart.js';
 import {parkRoute} from '../park-walk.js';
 import {roadIndex} from '../navigation.js';
 import data from '../data/world.json' with {type:'json'};
@@ -23,7 +23,7 @@ test('the 2017 shop faces 绿怡东路 and the park route runs behind it',()=>{
   assert.equal(tops.length,1);
   assert.equal(tops[0].floors,1);
   assert.deepEqual(tops[0].p,[[x,z],[x+depth,z],[x+depth,z+length],[x,z+length]]);
-  assert.equal(solids.length,5);
+  assert.equal(solids.length,15);
   for(const [a,b,w,d] of solids){
     assert.ok(a-w/2>103.55);
     for(const [X,Z] of parkRoute)assert.ok(Math.abs(X-a)>w/2+1.2||Math.abs(Z-b)>d/2+1.2);
@@ -59,4 +59,36 @@ test('parked scooter row leaves the travel lane open and the tile roof clear of 
     assert.ok(d>3.2&&d+.97<r.w/2);
   }
   for(const t of items)if(t.k<3)assert.ok(!W.inside(tops[0].p,t.x,t.z));
+});
+
+test('the two treads give access to the mat without crossing the door or machines',()=>{
+  const {x,z}=martSite;
+  const y=W.ground(x,z)+.43;
+  const clear=(a,b)=>solids.every(([X,Z,w,d,angle=0])=>{
+    const u=a-X,v=b-Z,c=Math.cos(angle),s=Math.sin(angle);
+    return Math.abs(u*c-v*s)>w/2+.285||Math.abs(v*c+u*s)>d/2+.285;
+  });
+  for(let u=103.7;u<=105.96;u+=.02)assert.ok(clear(u,z+1.43));
+  for(const [a,h] of [[104.75,.316],[105.1,.158],[105.76,0]])
+    assert.ok(Math.abs(martFloor(a,z+1.43,W.ground)+h-y)<1e-5);
+  assert.ok(!clear(x-.49,z+2.1));
+  assert.ok(!clear(x-.87,z+5.16));
+  assert.equal(martFloor(103.66,z,W.ground),undefined);
+});
+
+test('the side passage clears planting and reaches the park path at its own height',()=>{
+  const items=data.items.map(([x,z,k])=>({x:x/10,z:z/10,k}));
+  martVerge(items);
+  assert.ok(!items.some(({x,z,k})=>k<3&&onMartLink(x,z)));
+  assert.ok(!items.some(({x,z,k})=>k<2&&Math.abs(x-109.54)<1.94&&Math.abs(z+297.16)<2.05));
+  const z=-292.73;
+  for(let x=104.73;x<=119.24;x+=.06){
+    assert.ok(onMartLink(x,z));
+    assert.ok(solids.every(([u,v,w,h])=>Math.abs(x-u)>w/2+.35||Math.abs(z-v)>h/2+.35));
+    const y=martFloor(x,z,W.ground);
+    assert.ok(Math.abs(y-martFloor(x+.01,z,W.ground))<.005);
+  }
+  assert.ok(Math.abs(martFloor(119.24,z,W.ground)-W.ground(119.24,z)-.097)<1e-5);
+  assert.ok(parkRoute.some(([u,v])=>Math.hypot(u-119.24,v-z)<1.1));
+  assert.equal(boxes.filter(q=>q[7]==='#674d3f').length,13);
 });

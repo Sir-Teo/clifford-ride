@@ -1,5 +1,6 @@
 // 鸿福路, opposite the school field. The X positions are a fit against
 // the towers in the photograph, not the boundaries of individual leases.
+import {foodApron} from './wonderland-food-apron.js';
 import {foodStreet,courtPlants,foodShops} from './wonderland-food.js';
 import {gateSix,stopShelter,parkingReader} from './wonderland-stop.js';
 import {dropoff,wonderPark} from './wonderland-dropoff.js';
@@ -484,5 +485,6 @@ export function wonderlandSouth({top},env){
   shade(env,F,290.51,3.06,34.24,33.11,1.47,copper,9);
   shade(env,F,333.87,7.98,30.11,29.31,1.49,'#908476',1);
   shade(env,F,341.82,5.73,30.35,29.68,1.1,'#b4a99a',1);
+  foodApron(env);
   return [...courtPlants(env,kerb),...promenade(env),...dropoff(env,kerb),...deliveryBays(env,kerb)];
 }

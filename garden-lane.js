@@ -12,6 +12,7 @@ import {MeshStandardMaterial,DataTexture,DoubleSide,SRGBColorSpace,RepeatWrappin
   LinearFilter,LinearMipmapLinearFilter} from './lib/three.module.min.js';
 import {gardenPlateImage} from './garden-no2-finish.js';
 import {gardenGate} from './garden-gate.js';
+import {gardenNorthScreen} from './garden-north-screen.js';
 import {gardenPlants,streetPlants,streetCrowns,banyanPots,banyanRoots,porticoTree,porticoBedEnd} from './garden-plants.js';
 import {gardenFrontage,gardenBorder,pierGlobe} from './garden-frontages.js';
 import {gardenRowPlan,gardenQuarters} from './garden-rows.js';
@@ -547,6 +548,7 @@ export const gardenTurf=(x,z)=>approach(x,z)||x>141&&x<221&&z> -582&&z<72&&(
   rowGardens.some(v=>Math.abs(x-v.x)<v.width/2+.3&&(z-v.z)*v.front>0&&(z-v.edge)*v.front<1.8));
 export const gardenBayBlocked=(x,z)=>x>130&&x<247&&z> -586&&z<76;
 export function gardenBlocked({x,z,k}){
+  if(k<3&&x>153.9&&x<157.3&&z> -591&&z< -588.4)return true;
   if(k===4)return gardenBayBlocked(x,z);
   if(approach(x,z))return true;
   // There is a gap in the trees opposite the exit. Keep the next mature
@@ -672,6 +674,7 @@ export function gardenLane(env){
   const {ground,buf,box,rng,lin,walls,tops}=env;
   const {x,z,width,depth}=COURT;
   env.mats.gardenTile=gardenPaving(rng);
+  gardenNorthScreen(env);
   function wall(a,b,c,d,h,w=.16,colour='#e2dfd2'){
     const len=Math.hypot(c-a,d-b),count=Math.ceil(len/2);
     for(let i=0;i<count;i++){
