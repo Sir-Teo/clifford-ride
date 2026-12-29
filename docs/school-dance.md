@@ -4,7 +4,7 @@
 
 To see your character in the mirror, open the [Recreation Center](https://teozeng.dev/clifford-ride/#campus/sports). Walk up the steps and use the far door on the right, or press **E** and select **Rooms → Dance studio**. Walk into the open floor and turn back toward the green door. The windows should be on your left. Move sideways to see the reflection pass behind the seams of the mirror.
 
-Walk past the lime seats and through the open door. The trolley is on the left as you enter. From the studio, turn back to face the foyer. The chair is between the door and the mirror. Look across the hall for the timber court sign.
+Follow the tiles from [the street entrance](school-sports-foyer.md), past the lime seats and through the open door. The trolley is on the left as you enter. From the studio, turn back to face the foyer. The chair is between the door and the mirror. Look across the hall for the timber court sign.
 
 ## Reading the film
 
@@ -22,4 +22,4 @@ A [2018 school profile](https://gz.xdf.cn/study/lxzx/201803/8398570.html) lists 
 
 ## How the reflection works
 
-The camera behind the glass sits as far from the mirror as the viewer. It renders through the four edges of the glass so that the reflected floor meets the real floor as the viewer moves. The mirror skips the extra render when out of view or when the camera is still in the foyer behind the glass. The [tests](../tests/school-dance.test.mjs) compare projected points with their expected positions on the glass, check recovery from a failed draw and verify that leaving the studio releases the reflection texture.
+The camera behind the glass sits as far from the mirror as the viewer. It renders through the four edges of the glass so that the reflected floor meets the real floor as the viewer moves. The mirror skips the extra render when out of view or when the camera is still in the foyer behind the glass. The [tests](../tests/school-dance.test.mjs) compare projected points with their expected positions on the glass, check recovery from a failed draw and verify that walking back down the steps releases the reflection texture.

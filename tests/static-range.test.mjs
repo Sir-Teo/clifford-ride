@@ -168,3 +168,23 @@ test('a large hidden middle span is skipped while a light can still see all thre
   m.onBeforeRender(r,null,cam);
   assert.deepEqual(draw(),[[0,30],[ix.length-30,30]]);
 });
+
+test('a doorway limits the main view and leaves the street shadow pass intact',()=>{
+  const {mesh,geo}=city();
+  const renderer={info:{render:{frame:1}}};
+  const main=new T.PerspectiveCamera(89,1,.05,680);
+  main.position.set(0,9,278);main.updateMatrixWorld();
+  const shadow=main.clone();
+  mesh.onBeforeRender(renderer,null,main);
+  const before=geo.drawRange.count;
+  assert.ok(before>0);
+  // From an indoor viewpoint the wall hides this entire cell.
+  main.userData.streetView={intersectsBox:()=>false};
+  mesh.onBeforeRender(renderer,null,main);
+  assert.equal(geo.drawRange.count,0);
+  mesh.onBeforeShadow(renderer,mesh,main,shadow);
+  assert.equal(geo.drawRange.count,before);
+  main.userData.streetView=null;
+  mesh.onBeforeRender(renderer,null,main);
+  assert.equal(geo.drawRange.count,before);
+});

@@ -5,6 +5,7 @@ import {studioDoors} from './international-plan.js';
 import {passageRooms} from './school-passage.js';
 import {reading,upperFoyer} from './school-upper-foyer.js';
 import {highFoyer} from './school-high-foyer.js';
+import {gymDoorZ} from './school-apron.js';
 import {sportsFoyer} from './school-sports-foyer.js';
 import {schoolDirectory} from './school-directory.js';
 import {highX,highZ} from './secondary-stair.js';
@@ -24,7 +25,7 @@ export const entrances=[
   {id:'upper',x:upperX,z:upperZ,h:0},
   {id:'high',x:highX,z:highZ,h:Math.PI},
   ...studioDoors.map(campusPose),
-  {id:'sports',x:264.45,z:-373.95,h:east},
+  {id:'sports',x:265,z:gymDoorZ,h:east},
   {id:'theatre',x:341.57,z:-153.28,h:east},
   {id:'boarding',x:305.46,z:42.5,h:west},
   {id:'cafeteria',x:345.45,z:46,h:east}
@@ -112,20 +113,22 @@ export function makeFoyer(W,id){
   W.mats.hallPanes=W.mats.glow.clone();
   const col={sports:'#416388',high:'#35616e',upper:'#297967'}[id];
   const doors=foyerDoors(id);
-  b(0,-.15,-5,4.68,.15,10.42,'#d9d3bf');
-  b(0,3.27,-5,4.88,.18,10.52,cream);
-  for(let i=0;i<16;i++)b(0,.001,-.125-i*.65,4.68,.002,.009,'#aea48f');
-  for(let j=-3;j<=3;j++)b(j*.665,.002,-5,.009,.002,10.4,'#aea48f');
-  if(id!=='sports'){
-    b(0,2.5,.28,4.82,.86,.18,cream);
-    for(const s of [-1,1]){
-      b(s*1.67,-.1,.28,1.48,2.6,.18,cream);
-      box('hallPanes',s*1.431,.204,.171,.89,2.23,.034,'#b0cbd1');
-      for(const x of [.937,1.432,1.912])b(s*x,.014,.136,.054,2.502,.099,trim);
-      for(let i=0;i<=4;i++)b(s*1.43,.155+i*.578,.139,1.014,.053,.087,trim);
-      b(s*2.014,.002,.103,.184,2.544,.227,cream);
-    }
-  }else b(0,-.1,.28,4.82,3.46,.18,cream);
+  // The west foyer runs back far enough to keep the studio windows
+  // within the surveyed wall. The last rug sits behind the open pair.
+  const extra=id==='sports'?3.45:0,mid=-5+extra/2;
+  b(0,-.15,mid,4.68,.15,10.42+extra,'#d9d3bf');
+  b(0,3.27,mid,4.88,.18,10.52+extra,cream);
+  for(let i=extra?-5:0;i<16;i++)b(0,.001,-.125-i*.65,4.68,.002,.009,'#aea48f');
+  for(let j=-3;j<=3;j++)b(j*.665,.002,mid,.009,.002,10.4+extra,'#aea48f');
+  b(0,2.5,.28+extra,4.82,.86,.18,cream);
+  for(const s of [-1,1]){
+    b(s*1.67,-.1,.28+extra,1.48,2.6,.18,cream);
+    if(extra)continue;
+    box('hallPanes',s*1.431,.204,.171,.89,2.23,.034,'#b0cbd1');
+    for(const x of [.937,1.432,1.912])b(s*x,.014,.136,.054,2.502,.099,trim);
+    for(let i=0;i<=4;i++)b(s*1.43,.155+i*.578,.139,1.014,.053,.087,trim);
+    b(s*2.014,.002,.103,.184,2.544,.227,cream);
+  }
   if(id==='upper'){
     for(const s of [-1,1])b(s*1.545,-.1,-10.12,1.73,3.46,.18,cream);
     b(0,2.4,-10.12,1.36,.96,.18,cream);
@@ -138,14 +141,14 @@ export function makeFoyer(W,id){
     const gap=shared?.58:dance?.742:0;
     if(shared)b(x,0,-2.63,.12,3.33,5.69,'#f6f1e5');
     if(dance)b(x,2.59,-6.91,.12,.74,2*gap,'#f6f1e5');
-    for(const [a,bz] of gap?[[-10.2,-6.91-gap],[-6.91+gap,.2]]:[[-10.2,.2]]){
+    for(const [a,bz] of gap?[[-10.2,-6.91-gap],[-6.91+gap,.2+extra]]:[[-10.2,.2+extra]]){
       const z=(a+bz)/2,d=bz-a;
       if(!shared)b(x,0,z,.12,3.33,d,'#f6f1e5');
       b(2.322*s,0,z,.045,1.04,d,'#e7decd');
       b(2.308*s,1,z,.075,.11,d,col);
       b(2.31*s,0,z,.097,.135,d,'#798987');
     }
-    b(1.947*s,.004,-5,.061,.004,10.36,col);
+    b(1.947*s,.004,mid,.061,.004,10.36+extra,col);
     const panes=id==='upper'?[-1.15,-8.9]:[-1.15,-5.04,-8.9];
     if(!doors.some(d=>d.z===-6.91&&Math.sign(d.x)===s))panes.push(-6.91);
     for(const z of panes){
@@ -157,7 +160,7 @@ export function makeFoyer(W,id){
       b(2.299*s,2.966,z,.12,.087,1.624,col);
     }
   }
-  for(let k=0;k<4;k++){
+  for(let k=extra?-1:0;k<4;k++){
     const z=-1.13-2.54*k;
     b(0,3.16,z,4.71,.11,.18,'#e9e7de');
     b(0,3.095,z,1.82,.071,.217,trim);
@@ -200,10 +203,10 @@ export function makeFoyer(W,id){
       }
     }
   }
-  roomDoors(W,[...doors,{id:'exit',x:0,z:.04,h:Math.PI}],0,0,id!=='sports');
+  roomDoors(W,[...doors,{id:'exit',x:0,z:.04+extra,h:Math.PI}],0,0,true);
   if(id==='upper')upperFoyer(W);
   if(id==='high')highFoyer(W);
-  if(id==='sports')sportsFoyer(W);
+  if(extra)sportsFoyer(W,extra);
 }
 
 // Original subject illustrations, one pair per wing. They also make a

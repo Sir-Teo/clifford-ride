@@ -50,6 +50,9 @@ for(const compact of [true,false])test('assembly sightlines and audience floor, 
     visibleAt(screen,.5,.50);
     visibleAt(screen,.293,.619);
     visibleAt(screen,.71,.619);
+    // The speaker's stand is outside the supplied 4:3 photograph.
+    const flowers=new Vector3(6.738,2.145,15.981);
+    assert.ok(flowers.clone().project(camera).x>1);
     const start=walkingStart(room.floors,view);
     assert.equal(start.floor.y,0);
     assert.ok(Math.hypot(start.x-x,start.z-z)<.05);
@@ -82,6 +85,21 @@ for(const compact of [true,false])test('assembly sightlines and audience floor, 
     camera.fov=fov;camera.updateProjectionMatrix();camera.updateMatrixWorld();
     visibleAt(screen,.56,.546);
     visibleAt(led,.5,.363);
+    const bouquet=flowers.clone().project(camera);
+    assert.ok(bouquet.x>.55&&bouquet.x<.86&&Math.abs(bouquet.y)<.43);
+    const ray=new Raycaster();
+    ray.setFromCamera(bouquet,camera);
+    const hit=ray.intersectObjects(meshes,false)[0];
+    assert.ok(hit.point.distanceTo(flowers)<.075,'right wing flowers clear the curtains');
+    // Guard, lower window, roller shutter and vent on the opposite wall.
+    for(const [y,z,x] of [[1.021,27.3,-11.089],[1.44,27.3,-11.277],
+      [1.65,22.87,-11.243],[8.281,24.203,-10.738]]){
+      ray.set(new Vector3(-9,y,z),new Vector3(-1,0,0));
+      const front=ray.intersectObjects(meshes,false)[0];
+      assert.ok(Math.abs(front.point.x-x)<.007,[y,z,front.point.x]);
+    }
+    for(let z=18.5;z<30;z+=.1)assert.ok(start.floor.safe(-10.12,z));
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<(compact?43500:46700));
     assert.ok(find('Spring Concert')&&stageViews.slice(0,6).every(v=>v[2]<12.5));
   }finally{room.dispose()}
 });

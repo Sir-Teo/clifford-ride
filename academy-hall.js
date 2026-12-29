@@ -446,8 +446,9 @@ function westPortico(W){
   const {p,block,pane,window}=facade(W,265,y,z,angle,
     u=>[[[.09,.09],[.79,.09],[.79,.83],[.09,.83]],[.54+.04*Math.cos(u),.64,.69]]);
   // Continue a pale wall around the recessed entrance and side landing.
-  block(0,-4.3,.095,26.47,10.23,.24,stone);
+  block(0,2.4,.095,2,3.53,.24,stone);
   for(const s of [-1,1]){
+    block(s*7.1175,-4.3,.095,12.235,10.23,.24,stone);
     for(const u of [8.76,12.17]){
       if(s<0&&u===8.76)continue;
       window(u*s,-.21,3.04,2.33,5,.264);
@@ -478,12 +479,21 @@ function westPortico(W){
     front.quad(...face,[-1,0,0],uv,W.lin(white));
     W.box('plain',...p(s*1.955,5.568,1.977),4.093,.114,.324,white,angle,0,-s*.224);
   }
-  pane(0,.018,11.91,2.65,.248,true);
-  for(const h of [.036,.78,1.363,2.137,2.643])block(0,h,.305,11.86,.054,.109,sash,'metal');
-  for(let i=-4;i<=4;i++)block(i*1.463,.018,.296,.077,2.632,.136,sash,'metal');
-  for(const side of [-1,1]){
-    for(const u of [.126,2.816])block(side*u,.824,.393,.047,.403,.16,stone,'metal');
-    block(side*4.836,.091,.34,1.783,.217,.058,sash,'metal');
+  // White aluminium doors below a short transom. The two central
+  // leaves fold outward, as in the 09:21 graduation sequence.
+  pane(0,2.384,2,.284,.248,true);
+  block(0,2.643,.305,11.86,.054,.109,sash,'metal');
+  block(0,2.368,.305,11.86,.064,.109,sash,'metal');
+  block(0,-.043,.226,2.04,.052,.605,plinth);
+  for(const s of [-1,1]){
+    pane(s*3.477,.018,4.955,2.65,.248,true);
+    for(const h of [.036,.78,1.363,1.95])block(s*3.47,h,.305,4.98,.054,.109,sash,'metal');
+    for(let i=0;i<=5;i++)block(s*(.968+i*.991),.018,.296,.074,2.632,.136,sash,'metal');
+    block(s*4.836,.091,.34,1.783,.217,.058,sash,'metal');
+    for(const d of [.324,1.276])block(.98*s,.018,d,.083,2.345,.064,sash,'metal');
+    for(const h of [.034,.78,1.363,1.95,2.29])block(.98*s,h,.8,.076,h===.034?.134:.053,.94,sash,'metal');
+    for(const h of [.849,1.181])block(.98*s,h,1.185,.281,.026,.034,stone,'metal');
+    for(const u of [.854,1.106])block(u*s,.836,1.185,.031,.379,.036,stone,'metal');
   }
   W.solid(264.779,z,.223,12.44);
   W.sign(['体 艺 综 合 楼','RECREATION CENTER'],...p(0,3.747,2.079),angle,6.458,1.375,

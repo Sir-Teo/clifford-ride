@@ -71,7 +71,7 @@ function volleyball(W,z){
   }
 }
 
-export function sportsFoyer(W){
+export function sportsFoyer(W,extra){
   const {box,panel,plane,mats}=W;
   kit(mats.bulletin.map.image.getContext('2d'));
   const metal=(...a)=>box('metal',...a),plain=(...a)=>box('plain',...a);
@@ -121,13 +121,20 @@ export function sportsFoyer(W){
   volleyball(W,z);
   for(const x of [-1.875,1.963])plane('plain',x,.009,z,.38,1.52,'#c3bca8');
 
+  plane('plain',0,.009,extra-.625,1.81,1.541,'#5e292e');
+  for(const s of [-1,1]){
+    plain(.92*s,.003,extra+.264,.081,2.446,.314,'#b9bbaf');
+    plain(2.279*s,1.162,1.72,.113,1.721,2.597,'#e2e1d7');
+    for(const y of [1.217,2.758])plain(2.198*s,y,1.72,.064,.066,2.611,'#9daba9');
+    for(let j=-1;j<=1;j++)plain(2.202*s,1.28,1.72+.811*j,.055,1.49,.037,'#9daba9');
+  }
   // The divided lights on both sides of the exit continue the rhythm
   // of the white aluminium entrance seen from the steps on 学院路.
   for(const s of [-1,1]){
     const x=s*1.517;
-    panel('hallPanes',x,.157,.121,1.162,2.778,Math.PI,'#c3d9e4');
-    for(const u of [-.597,0,.597])plain(x+u,.104,.086,.046,2.87,.064,'#eff0e9');
+    panel('hallPanes',x,.157,extra+.121,1.162,2.778,Math.PI,'#c3d9e4');
+    for(const u of [-.597,0,.597])plain(x+u,.104,extra+.086,.046,2.87,.064,'#eff0e9');
     for(const h of [.119,.721,1.316,1.913,2.458,2.921])
-      plain(x,h,.083,1.238,.047,.083,'#eff0e9');
+      plain(x,h,extra+.083,1.238,.047,.083,'#eff0e9');
   }
 }

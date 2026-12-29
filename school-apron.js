@@ -38,6 +38,19 @@ export function rampLevel(x,z,g){
   return yardHeight(x,z,g,y);
 }
 
+// Keep the vehicle wall. Only the visible masonry opens at the landing.
+export function gymDoorWall(batch,[x,z],[X,Z],n,bottom,top,g,paint,
+  coords=[[0,0],[1,0],[1,1],[0,1]],shade){
+  if(x!==265||X!==265||Math.min(z,Z)>gymDoorZ-1||Math.max(z,Z)<gymDoorZ+1)return false;
+  const y=rampLevel(x,gymDoorZ,g),s=Math.sign(Z-z),a=gymDoorZ-s,b=gymDoorZ+s;
+  const wall=(u,v,lo,hi)=>{
+    if(hi>lo)batch.quad([x,lo,u],[x,lo,v],[x,hi,v],[x,hi,u],n,coords,paint,undefined,shade);
+  };
+  wall(z,a,bottom,top);wall(b,Z,bottom,top);
+  wall(a,b,bottom,Math.min(top,y-.012));wall(a,b,Math.max(bottom,y+2.404),top);
+  return true;
+}
+
 function switchback(W,y){
   const mid=y+4.5*riser,high=y+9*riser;
   const B=W.buf('plain',260,turn);

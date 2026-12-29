@@ -51,7 +51,7 @@ const tag=apple?'webkit':quality;
     const check=(id,n,s)=>{
       const views=schoolRooms.find(r=>r[0]===id)[4];
       const [x,y,z,bearing,pitch,lens,portrait]=views[n-1],lower=id==='lower';
-      const key=id+'/'+n,upper=id==='classroom',ca=id==='ca';
+      const key=id+'/'+n,upper=id==='classroom',ca=id==='ca',dance=id==='dance';
       assert.equal(s.error,0,key);
       assert.equal(s.mode,'ride');
       assert.equal(s.interior,lower?undefined:id,key);
@@ -62,11 +62,11 @@ const tag=apple?'webkit':quality;
       const source=roomFilms[id]?.[n];
       assert.equal(s.film,source?'https://www.bilibili.com/video/'+source[0]+'/?t='+source[1]:null,key);
       assert.equal(s.reachable,!!source,key);
-      near(s.eye[0],lower?309.11-z:upper?307.65+x:ca?306.75-x:x,key);
-      if(!lower)near(s.eye[1],upper?33.52+y:ca?36.645+y:y,key);
-      near(s.eye[2],lower?-120.3+x:upper?-188.04+z:ca?-276-z:z,key);
+      near(s.eye[0],lower?309.11-z:upper?307.65+x:ca?306.75-x:dance?268.7-z:x,key);
+      if(!lower)near(s.eye[1],upper?33.52+y:ca?36.645+y:dance?29.77650041644+y:y,key);
+      near(s.eye[2],lower?-120.3+x:upper?-188.04+z:ca?-276-z:dance?-373.95+x:z,key);
       const factor=Math.min(1,Math.max(0,(.94-s.aspect)/.36));
-      const h=(bearing+(lower?90:ca?180:0)+(portrait?.turn??0)*factor)*Math.PI/180,t=pitch*Math.PI/180;
+      const h=(bearing+(lower||dance?90:ca?180:0)+(portrait?.turn??0)*factor)*Math.PI/180,t=pitch*Math.PI/180;
       near(s.direction[0],Math.sin(h)*Math.cos(t),key);
       near(s.direction[1],Math.sin(t),key);
       near(s.direction[2],-Math.cos(h)*Math.cos(t),key);
@@ -134,7 +134,7 @@ const tag=apple?'webkit':quality;
     await p.keyboard.press('p');
     await snap('lobby');
     // Open every registered room from the directory. Both elementary classrooms
-    // and CA share the outdoor scene and the campus coordinate frame.
+    // and the CA and dance rooms share the outdoor scene and the campus coordinate frame.
     let total=0;
     for(const [id,,,,views] of schoolRooms){
       await p.keyboard.press('e');await p.click('#indoors');

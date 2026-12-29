@@ -6,9 +6,8 @@ import {makeSchoolRoom} from './school-room.js';
 import {schoolRooms} from './school-tour.js';
 import {walkLevels,roomFloor} from './school-walk.js';
 import {landings} from './school-landings.js';
-import {foyers,openRooms,foyerDoors,doorstep,entering,entrances,names} from './school-entries.js';
+import {foyers,openRooms,doorstep,entering,entrances,names} from './school-entries.js';
 
-const lobbyExit={x:0,z:-.61,h:0,y:0};
 function exitMat({x,z,h,y}){
   const canvas=document.createElement('canvas');
   canvas.width=384;canvas.height=192;
@@ -38,37 +37,25 @@ export function schoolInside(S,avatar,compact,teaching){
     state.room.dispose();
     state=null;
   }
-  function enter(outer,via,returnFrom,angle=0){
-    const id=via?.id||outer.id,lobby=!!foyers[id];
+  function enter(outer,via){
+    const id=via?.id||outer.id;
     release();
-    const draw=schoolRooms.find(r=>r[0]===(openRooms[id]||id))[3];
+    const draw=schoolRooms.find(r=>r[0]===id)[3];
     const room=makeSchoolRoom(draw,compact,walkLevels(id));
-    const [x,z,deg,y]=lobby?[lobbyExit.x,lobbyExit.z,0,0]:landings[id];
-    const h=deg*Math.PI/180;
-    // An open classroom has one physical exit mat, at the building
-    // entrance. The compass first guides the walker to the doorway.
-    const shared=openRooms[outer.id]===id;
-    const exit=shared?via:{x,z,h,y};
-    const marker=exitMat(shared?lobbyExit:exit);
+    const [x,z,deg,y]=landings[id],h=deg*Math.PI/180;
+    const exit={x,z,h,y},marker=exitMat(exit);
     room.scene.add(avatar.root,marker.mat);
-    const doors=lobby?foyerDoors(id):[];
-    const start=returnFrom?doorstep(doors.find(d=>d.id===returnFrom)):doorstep({x,z,h},-1.16);
-    const body={...start,y,dx:0,dz:0};
+    const body={...doorstep(exit,-1.16),y,dx:0,dz:0};
     const floor=roomFloor(id,room.floors,body);
-    body.h+=angle;
-    state={id,outer,via,room,floor,marker,doors,body,exit,labels:names(id)};
+    state={id,outer,via,room,floor,marker,doors:[],body,exit,labels:names(id)};
     return body;
   }
-  function leave(player,angle=Math.PI){
+  function leave(player,angle){
     const {via,outer}=state;
-    if(via&&teaching&&(outer.id==='upper'||outer.id==='high')){
-      release();
-      return Object.assign(player,teaching(outer.z).arrival(via,angle));
-    }
-    if(via)return enter(outer,null,via.id,angle);
     release();
-    Object.assign(player,doorstep(outer),{h:outer.h+angle,dx:0,dz:0});
-    return player;
+    const start=via?teaching(outer.z).arrival(via,angle):
+      {...doorstep(outer),h:outer.h+angle,dx:0,dz:0};
+    return Object.assign(player,start);
   }
   function advance(player){
     if(!state){
@@ -79,10 +66,10 @@ export function schoolInside(S,avatar,compact,teaching){
         return;
       }
       const d=entering(entrances,player);
-      if(d&&d.id!=='upper'&&d.id!=='high')return enter(d);
+      if(d&&!foyers[d.id])return enter(d);
       return;
     }
-    const {outer,body:b,exit:e,doors}=state;
+    const {body:b,exit:e}=state;
     // Both brushed-steel lifts at the end of the locker gallery stop at
     // the two visited levels. Turn out of the car onto the same floor
     // tiles at the new height. Keep the lobby exit on the ground floor.
@@ -90,21 +77,6 @@ export function schoolInside(S,avatar,compact,teaching){
       Object.assign(b,{x:-5.75,y:b.y?0:14.4,z:-14.2,h:Math.PI,dx:0,dz:0});
       return b;
     }
-    // Only the name, available photographs and compass target change at
-    // an open sill. Preserve the body, camera, floor and render resources.
-    const wing=outer.id,open=openRooms[wing];
-    if(open&&(state.id===wing||state.id===open)){
-      const inside=b.x>(wing==='high'?2.41:2.51);
-      if(inside!==(state.id===open)){
-        const id=inside?open:wing;
-        const all=foyerDoors(wing),via=inside?all.find(d=>d.id===id):null;
-        Object.assign(state,{id,labels:names(id),exit:via||lobbyExit,via,doors:inside?[]:all});
-        return;
-      }
-      if(inside)return;
-    }
-    const d=entering(doors,b);
-    if(d&&d.id!==open)return enter(outer,d);
     // Use the same return strip however the player approaches it. The
     // relative view angle keeps both S and turning round then W natural.
     const s=Math.sin(e.h),c=Math.cos(e.h),x=b.x-e.x,z=b.z-e.z;

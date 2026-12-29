@@ -2,6 +2,7 @@ import {balconyArch,balconyService} from './terrace-balcony.js';
 import {zhongfuWall} from './zhongfu-market.js';
 import {academyWall} from './academy-site.js';
 import {internationalDoorWall} from './international-plan.js';
+import {gymDoorWall} from './school-apron.js';
 import {upperDoorWall} from './upper-entry.js';
 import {lowerDoorWall} from './academy-plaza.js';
 import {academyBlock} from './academy-hall.js';
@@ -350,7 +351,7 @@ export function compactBlocks(tops,env){
       const bottom=portico?lo+6.2:Math.min(lo,ground(x,z),ground(X,Z),ground((x+X)/2,(z+Z)/2))-.18;
       if(st===7&&D?.academy&&t.academy===5774&&internationalDoorWall(R,p[i],p[(i+1)%p.length],n,
         bottom,y,lo,lin('#efece2'),plaster,[.73,.73,1,1]))continue;
-      const split=t.academy===767?lowerDoorWall:t.academy===5776?upperDoorWall:null;
+      const split=t.academy===767?lowerDoorWall:t.academy===5776?upperDoorWall:t.academy===5773?gymDoorWall:null;
       if(st===7&&D?.academy&&split&&split(R,p[i],p[(i+1)%p.length],n,
         bottom,y,ground,lin('#efece2'),plaster,[.73,.73,1,1]))continue;
       if(academy&&academyWall(t.academy,p[i],p[(i+1)%p.length])){

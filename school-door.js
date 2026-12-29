@@ -1,6 +1,7 @@
 // A playable connection, not a surveyed room assignment. The two risers
 // face the lawn. The classroom's local -X wall faces north in the estate.
 import {Group,PointLight} from './lib/three.module.min.js';
+import {recreationWalk} from './school-recreation.js';
 import {teachingWalk,secondaryLayer} from './school-teaching-walk.js';
 import {teachingLayer,internationalWalk} from './school-international.js';
 import {makeOpenLowerRoom} from './school-lower-room.js';
@@ -17,9 +18,11 @@ export function schoolDoor(S,ground,compact,internationalBase){
   const adminTop=ground(330.14,-153.28)+.13;
   const upper=teachingWalk(S,ground,compact,teachingLayer);
   const high=teachingWalk(S,ground,compact,secondaryLayer);
-  const teaching=z=>z< -245?high:upper;
+  const sports=recreationWalk(S,ground,compact);
+  const teaching=z=>z< -351.4?sports:z< -245?high:upper;
   const wing=internationalWalk(S,ground,compact,internationalBase);
   function update(x,z,time,rain,eye,body){
+    sports.update(x,z,eye,time,rain);
     const highLit=high.update(x,z,eye,time,rain);
     wing.update(x,z,time,rain,eye,body,highLit);
     const upperLit=upper.update(x,z,eye,time,rain);
@@ -73,6 +76,7 @@ export function schoolDoor(S,ground,compact,internationalBase){
     return x>299.36&&x<309.11&&z>=-125.1&&z< -115.5;
   }
   function level(x,z,feet){
+    if(z< -351.4)return sports.level(x,z);
     if(z< -300)return wing.level(x,z,feet);
     if(z< -185)return teaching(z).level(x,z);
     if(inside(x,z))return floor;
@@ -91,6 +95,7 @@ export function schoolDoor(S,ground,compact,internationalBase){
   // jambs. The returned undefined always delegates to estate collisions.
   function pass(x,z,eye,feet){
     if(x>338.48&&x<=341.6&&Math.abs(z+153.28)<1.24)return Math.abs(z+153.28)<.91;
+    if(z< -351.4)return sports.pass(x,z,eye);
     if(z< -300)return wing.pass(x,z,eye,feet);
     if(z< -185)return teaching(z).pass(x,z,eye);
     if(room&&z>=passageZ-.08&&z< -94.91&&Math.abs(x-X)<2.54){
@@ -112,5 +117,5 @@ export function schoolDoor(S,ground,compact,internationalBase){
     if(z> -115.86)return dx<clear&&eye<floor+2.29;
     return x>299.56&&x<308.9;
   }
-  return {update,inside,level,pass,wing,upper,high,teaching};
+  return {update,inside,level,pass,wing,upper,high,sports,teaching};
 }

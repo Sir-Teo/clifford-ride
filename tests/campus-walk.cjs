@@ -166,7 +166,7 @@ const walk=2.2,sprint=5.4;
         move('w',31,site);
         const hash=location.hash;
         room(main,site);
-        move('s',13,'out');
+        move('s',16,'out');
         if(location.hash!==hash)throw Error('Lost '+hash);
       }
       // Walk from 学院路 through both open doors in Upper Elementary.
@@ -352,10 +352,37 @@ const walk=2.2,sprint=5.4;
       if(ride.interior!=='art')throw Error('Missing studio');
       move('s',2.2,'out');
       if(Math.abs(b.y-base)>.06)throw Error('Studio exit height '+[b.y,base]);
-      start('sports');move('w',31,'sports');move('w',5.14);b.h=-Math.PI/2;
+      start('sports');move('w',18.06);b.h=0;
       room('arena','sports');
-      start('sports');move('w',31,'sports');move('w',5.14);b.h=Math.PI/2;
-      room('dance','sports');
+      // Cross 学院路 at the wicket, round the end of the fence, enter via
+      // the landing, then pass the open studio door. Return by the ramp.
+      start('recreation','xueyuan');
+      const gymHash=location.hash;
+      function recreation(path,fast=false){
+        key.w=1;key.shift=+fast;
+        for(const [x,z,expect] of path){
+          for(let j=0;j<450;j++){
+            const distance=Math.hypot(x-b.x,z-b.z);
+            if(distance<.008)break;
+            const px=b.x,pz=b.z;
+            b.h=Math.atan2(x-b.x,b.z-z);
+            tick(Math.min(.05,distance/(fast?sprint:walk)));
+            if(Math.hypot(b.x-px,b.z-pz)>.28||walker.parent!==ride.S)throw Error('Recreation jump');
+          }
+          if(Math.hypot(x-b.x,z-b.z)>.02||location.hash!==gymHash||ride.interior!==expect)
+            throw Error('Recreation route '+[b.x,b.z,x,z,ride.interior]);
+        }
+        key.w=key.shift=0;
+      }
+      recreation([[233.51,-298.8],[247.1,-298.8],[247.1,-303.23],[258.125,-303.23],[258.125,-307.75],[254.67,-307.75],[254.67,-373.95],[257.55,-373.95]],true);
+      recreation([[265.5,-373.95,'sports'],[275.61,-373.95,'sports'],[275.61,-369,'dance'],[272,-359,'dance']]);
+      visited.push('dance');
+      b.h=0;
+      for(let j=0;j<21;j++)tick(.05);
+      render();
+      if(R.info.render.triangles>54000||R.getContext().getError())throw Error('Studio render');
+      recreation([[275.61,-369,'dance'],[275.61,-373.95,'sports'],[262.61,-373.95],
+        [262.61,-382.61],[261.49,-382.61],[261.49,-393.43],[259.12,-393.43],[259.12,-373.95]]);
       start('international');move('w',15.66);move('d',8.15);
       move('w',5,'well');
       visited.push('well');

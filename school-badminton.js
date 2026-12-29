@@ -53,7 +53,8 @@ function floor(g,w,h){
       g.fillStyle=c;g.fillRect(-25,-20,50,40);
     };
     edge(s*25,0);edge(0,s*20);
-    for(const x of windows)for(const t of [-1,1])light(x+t*3.42,s*19.8,1.1,.98,'#192527bb');
+    for(const x of windows)for(const t of [-1,1])
+      light(x+t*3.42,s>0?19.09:-19.8,s>0?1.62:1.1,.98,'#192527bb');
     for(const x of courts)for(const z of rows){
       light(x+s*3.5,z,.95,.39,'#040f1485');
       light(x+s*3.5,z,.58,.17,'#050607b8');
@@ -244,7 +245,54 @@ function equipment({box,cyl,bar}){
   }
 }
 
+// At 08:48–50 the wall steps out over seven shaded bays. The six
+// piers line up with the shallow jambs already behind the equipment.
+function endBays({rect,box}){
+  const edges=[-24.9,-15.06,-8.24,-3.41,3.41,8.24,15.06,24.9];
+  const half=x=>Math.abs(x)>16?0:Math.abs(x)===3.41?.84:.715;
+  const face=(a,b,y,h,z,color,shade)=>rect('gymTile',[[a,y,z],[b,y,z],[b,h,z],[a,h,z]],
+    [0,0,-1],color,[[a,y],[b,y],[b,h],[a,h]].map(([u,v])=>[u*.7,v/1.4]),shade);
+  for(let i=1;i<edges.length;i++){
+    const a=edges[i-1]+half(edges[i-1]),b=edges[i]-half(edges[i]);
+    const narrow=b-a<4,front=narrow?19.08:18.83;
+    // A warm pool from the pendants behind the flags and a light
+    // falloff under the lintels, all baked into the vertex colours.
+    const levels=[3.01,5.88,8.57,11.34];
+    const light=(x,h)=>.67-.14*((2*x-a-b)/(b-a))**4+
+      .49*Math.exp(-((x+1)**2+(h-8.6)**2)/7)-.09*(h>10);
+    for(let j=0;j<4;j++)for(let k=1;k<levels.length;k++){
+      const u=a+(b-a)*j/4,v=u+(b-a)/4,y=levels[k-1],h=levels[k];
+      face(u,v,y,h,front,i===4?'#fbf2db':'#f6f3e9',[light(u,y),light(v,y),light(v,h),light(u,h)]);
+    }
+    rect('plain',[[a,3.01,front],[b,3.01,front],[b,3.01,19.83],[a,3.01,19.83]],
+      [0,-1,0],'#aca694',uv,[1,1,.5,.5]);
+    face(a,b,.075,2.14,19.796,'#c4b89d',[.41,.41,.31,.31]);
+    face(a,b,2.14,3.01,19.796,'#cec9be',[.34,.34,.18,.18]);
+    if(narrow){
+      const x=b-.38;
+      box(x,.32,19.738,.41,.204,.082,'#136649');
+      box(x,.385,19.681,.26,.068,.034,'#75ef92','gymLamp');
+    }
+    if(i===edges.length-1)break;
+    const x=edges[i],w=2*half(x);
+    box(x,0,19.147,w,11.347,.846,'#e3ded3');
+    box(x,.001,19.138,w+.012,2.135,.849,'#cabc9f');
+    box(x,0,19.129,w+.021,.094,.852,'#766b5e');
+  }
+  for(const s of [-1,1]){
+    // Small bracketed wall fittings above the outer recesses.
+    const x=s*22.74;
+    box(x,3.79,18.81,.195,.274,.067,steel,'metal');
+    box(x,3.88,18.694,.084,.058,.224,coal,'metal');
+    box(x,3.91,18.586,.138,.154,.306,silver,'metal');
+    box(x,3.926,18.424,.109,.115,.029,coal);
+    box(s*19.67-.96,2.39,19.69,.58,.241,.116,'#196346');
+    box(s*19.67-.96,2.492,19.624,.352,.05,.036,'#8cf0a2','gymLamp');
+  }
+}
+
 function shell({box,rect}){
+  endBays({box,rect});
   // Keep the slim upper windows in line with the three outer window bays.
   for(const s of [-1,1]){
     const z=s*20;
@@ -257,13 +305,12 @@ function shell({box,rect}){
       box(0,h,s*19.935,50,b,.12,col);
       box(s*24.93,h,0,.12,b,40,col);
     }
-    for(const x of windows){
+    if(s<0)for(const x of windows){
       for(const a of [-1,1]){
         box(x+a*3.41,0,z-s*.29,.78,13.8,.62,'#e4e0d9');
         box(x+a*3.41,0,z-s*.31,.82,2.13,.624,'#c6b99d');
         box(x+a*3.41,0,z-s*.314,.828,.091,.633,'#716b60');
       }
-      if(s>0)continue;
       for(const [h,H] of [[.92,2.32],[4.81,2.32],[8.7,2.32],[12.05,1.31]]){
         box(x,h-.095,z+.106,6.14,H+.186,.17,silver,'metal');
         box(x,h,z+.192,5.97,H,.039,'#d3f4fe','gymWindow');
@@ -352,10 +399,18 @@ function trusses({box,cyl,bar,rect}){
     }
     for(let j=0;j<4;j++)box(x+.343+j*.086,11.692,0,.053,.102,39.81,steel,'metal');
   }
+  // Two broader runs emerge either side of the flags at 08:49.
+  for(const x of [-5.76,5.76]){
+    box(x,11.06,-.27,.684,.402,38.69,duct,'metal');
+    for(let z=-17;z<=18;z+=5){
+      box(x,11.044,z,.708,.432,.048,iron,'metal');
+      box(x,11.47,z,.041,2.241,.044,steel,'metal');
+    }
+  }
   for(let x=-20;x<=20;x+=5)for(let j=-3;j<=3;j++){
     const z=j*5.38;
-    cyl(x,11.433,z,.018,2.34,iron,5);
-    cyl(x,11.223,z,.097,.243,duct);
+    box(x,11.433,z,.032,2.34,.032,iron,'metal');
+    cyl(x,11.223,z,.097,.243,duct,6);
     cyl(x,11.078,z,.244,.177,'#b9afa4',10,.095);
     cyl(x,11.03,z,.229,.05,'#fffde6',10,.237,'gymLamp');
   }

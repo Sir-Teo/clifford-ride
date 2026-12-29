@@ -282,9 +282,13 @@ function stage(W){
       block(8.561,-.586,9.975,.125,7.061,5.03,'#120e1d');
       block(8.561,2.52,6.46,.125,3.955,2,'#120e1d');
     }
+    // The slats run from floor to ceiling against a solid side wall.
+    // Only their inward faces and the two narrow returns are exposed.
     for(let j=0;j<68;j++){
       const shade=j<13?s>0?'#342035':'#142440':'#171223';
-      block(s*8.467,0,.055+j*.058,.07,6.35,.027,shade);
+      const z=.055+j*.058;
+      panel('plain',s*8.432,0,z,.027,6.375,-s*pi/2,shade);
+      for(const t of sides)panel('plain',s*8.467,0,z+t*.0135,.07,6.375,t>0?0:pi,shade);
     }
     block(x,0,.047,1.086,2.288,.099,'#171423');
     block(x,.058,.109,.964,2.146,.032,s<0?'#222c54':'#402330');
@@ -313,6 +317,86 @@ function stage(W){
   block(0,3.455,.049,4.051,.044,.041,'#c899b5');
 }
 
+// The CA film pan at 01:55 shows two levels of glass. The view from
+// the timber court in April 2026 resolves the corner nearest the stage.
+function courtWindows({box,panel,buf,lin}){
+  const frame='#6b7273',light='#bab7aa',grille='#444041';
+  const face=(z,y,w,h,c,x=-11.28,m='plain')=>panel(m,x,y,z,w,h,pi/2,c);
+  const bar=(z,y,w,h)=>face(z,y,w,h,frame,-11.261);
+  for(const z of [21.07,27.73]){
+    box('plain',-11.12,6.43,z,.138,1.394,4.975,light);
+    box('metal',-11.058,6.418,z,.054,.044,4.989,frame);
+  }
+  // Glazed exit, recessed shutter and the guard across the lower windows.
+  for(const [z,w,y,n] of [[20.54,1.63,.024,2],[27.73,4.86,.248,7]]){
+    const glass=dy=>[-11.277,dy,z-w/2];
+    const a=glass(y),b=glass(2.33);
+    buf('glow').quad(a,b,[b[0],b[1],z+w/2],[a[0],a[1],z+w/2],
+      [1,0,0],unit,lin('#dceaf0'),undefined,[.58,.97,1,.62]);
+    for(let j=0;j<=n;j++)bar(z+w*(j/n-.5),y,.047,2.33-y);
+    for(let j=0;j<=4;j++)bar(z,y+(2.33-y)*j/4-.018,w,.047);
+  }
+  panel('exitPlate',-11.26,2.431,20.54,.407,.151,pi/2);
+  for(const t of sides)box('metal',-11.219,.891,20.54+t*.075,.094,.226,.036,frame);
+  face(22.87,.547,1.782,2.338,'#998265');
+  face(22.87,.618,1.646,2.181,grille,-11.259);
+  for(let i=0;i<24;i++)face(22.87,.637+i*.09,1.641,.064,'#968e82',-11.243);
+  box('metal',-11.119,.994,27.73,.061,.059,4.924,frame);
+  for(let i=-10;i<=10;i++)face(27.73+i*.242,.211,.033,.799,frame,-11.119);
+  box('plain',-11.224,.012,27.73,.28,.217,4.979,'#9c856f');
+  // Round outlets sit below the concrete bays above the shades.
+  box('plain',-11.064,7.938,24.203,.63,.74,13.65,'#605854');
+  const vents=buf('plain'),n=10;
+  for(let i=-4;i<=4;i++){
+    const z=24.203+i*1.544;
+    const p=(x,y,d,c)=>vents.v(x,y,z+d,1,0,0,0,0,...lin(c));
+    const k=p(-10.738,8.281,0,'#0f1020');
+    for(let j=0;j<n;j++){
+      const a=j*2*pi/n,y=Math.cos(a),d=Math.sin(a);
+      p(-10.667,8.281+.143*y,.143*d,'#302b31');
+      p(-10.704,8.281+.222*y,.222*d,y<0?'#e2d7c6':'#948c86');
+      const l=k+1+j*2,r=k+1+(j+1)%n*2;
+      vents.tri(k,l,r,l,l+1,r,l+1,r+1,r);
+    }
+  }
+}
+
+// A lectern between the gathered curtains appears in the Grade 7
+// reception. The angled top and trailing flowers follow the 2026 close-up.
+function lectern({box,beam,V,buf,lin},r){
+  const x=6.738,z=15.48;
+  box('plain',x,1.092,z,.704,.067,.536,'#493238');
+  box('plain',x,1.159,z,.566,.976,.401,'#815347');
+  box('plain',x,2.093,z,.749,.131,.577,'#70494b',0,-.18);
+  box('plain',x,1.17,z+.203,.43,.958,.017,'#9e7058');
+  for(const s of sides){
+    const a=V(x+s*.198,2.231,z+.123),b=V(x+s*.141,2.514,z-.075);
+    beam('metal',a,b,.016,.016,dark);
+    beam('metal',b,b.clone().lerp(a,.245),.043,.044,inkMetal);
+  }
+  const spray=buf('foliage');
+  for(let j=0;j<36;j++){
+    const a=j*2.4,c=Math.cos(a),s=Math.sin(a),d=.324+r()*.172;
+    const p=(u,t)=>[x+c*d*t-u*s,2.13+s*d*t-.198*t*t,15.764+.143*Math.sin(t*2.51)+u*.45];
+    spray.quad(p(0,0),p(.045,.53),p(0,1),p(-.045,.53),[0,0,1],unit,
+      lin(j%2?'#5d883d':'#98a44e'),undefined,[.29,.85,.64,1]);
+  }
+  const colours=['#d71b40','#ffd452','#f687b6','#ffecc1','#c11e5f'];
+  for(let j=0;j<37;j++){
+    const a=2.4*j,d=Math.sqrt(j/37),trail=j>=31;
+    const X=x+.329*d*Math.cos(a),Y=2.145+.166*d*Math.sin(a)-(trail?.17:0);
+    const Z=15.981-.065*d*d,R=trail?.045:.053+r()*.026;
+    const colour=lin(trail?'#cc3aa7':colours[j%5]);
+    const k=spray.v(X,Y,Z,0,0,1,0,0,...lin(j%2?'#a54136':'#e79534'));
+    for(let i=0;i<15;i++){
+      const t=a+i*2*pi/15,l=i%3?R:R*.62;
+      spray.v(X+l*Math.cos(t),Y+l*Math.sin(t),Z+(i%3?.025:.007),0,0,1,0,0,
+        ...colour.map(c=>c*[.53,1,.77][i%3]));
+      spray.tri(k,k+i+1,k+(i+1)%15+1);
+    }
+  }
+}
+
 export function makeStage(W){
   let seed=5525;
   const r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -322,4 +406,6 @@ export function makeStage(W){
   flowers(W,r);
   // A second event set. Keep the spring concert and its six bookmarks intact.
   makeAssembly(W,r);
+  courtWindows(W);
+  lectern(W,r);
 }

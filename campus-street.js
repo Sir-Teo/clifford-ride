@@ -7,7 +7,7 @@ export const streetStops=[
   ['parked','Garage approach','车库外侧',233.8,-505,169],
   ['sixteen','16th Street','十六街',246.3,-404,247],
   ['booth28','Booth 28','28号岗亭',233.68,-395.35,323],
-  ['recreation','Recreation Center','体艺综合楼外',233.48,-385.4,104],
+  ['recreation','Recreation Center','体艺综合楼外',233.94,-371.15,84],
   ['gatecrossing','Gate 5 crossing','5号门斑马线',233.07,-298.8,74],
   ['schoolwall','School wall','校园围墙',245.9,-244,150],
   ['rail','West railings','西侧围栏',245.89,-239.7,99],

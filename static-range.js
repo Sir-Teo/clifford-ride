@@ -5,6 +5,9 @@ import {dropUploadedArray,workArray} from './static-storage.js';
 import {collectWalls,wallView,hidden} from './wall-view.js';
 const identity=new T.Matrix4(),matrix=new T.Matrix4(),local=new T.Frustum();
 const world=new T.Frustum();
+// Through an open door only world-space batches beyond its edges can
+// appear. Keep both tests for narrow phones and oblique views.
+const throughDoor={intersectsBox:box=>world.intersectsBox(box)&&lastCamera.userData.streetView.intersectsBox(box)};
 let lastFrame,lastCamera,lastView;
 // Spreading the four bits of each axis produces a 16 × 16 Morton grid.
 // Neighbouring cells usually stay close in the index buffer.
@@ -162,7 +165,7 @@ function bindRange(mesh,bounds,parts,count){
       const view=scene&&wallView(renderer,scene,camera);
       lastView=view?.length?view:undefined;
     }
-    select(world,lastView);
+    select(camera.userData?.streetView?throughDoor:world,lastView);
   }
   mesh.onBeforeRender=draw;
   mesh.onBeforeShadow=(r,object,view,camera)=>draw(r,null,camera);

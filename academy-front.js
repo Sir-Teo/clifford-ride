@@ -7,20 +7,22 @@ import {parkingBorder,topiary} from './xueyuan-planting.js';
 import {noEntry} from './garden-traffic.js';
 import {westRail,schoolRail} from './school-west-rail.js';
 import {schoolScooterBays} from './school-scooter-bays.js';
+import {clippedHedge} from './street-hedge.js';
 
 const green='#355444',ivory='#e4e3d8',steel='#838a85',up=[0,1,0];
 const paint={
   pearl:[.96,.96,.91],silver:[.57,.59,.61],ink:[.021,.027,.036],ruby:[.326,.055,.047],
-  rose:[.71,.288,.32],ash:[.182,.194,.211]
+  rose:[.71,.288,.32],ash:[.182,.194,.211],champagne:[.512,.442,.323],bronze:[.147,.084,.067]
 };
 // Pairs of stalls interleaved with the beds in the 2017 views. Positive
 // indices face into the school, negative ones face the road. Zero is vacant.
 const courts=[
-  // The trees divide short groups of cars in front of the recreation
-  // wing. Leave a longer planted interval between the two groups.
+  // Three views along the Recreation Center show five cars nose in,
+  // a clear strip, then three more. The last field is the width of the
+  // opening between the light saloon and the dark one.
   {lo:-393,hi:-325,pairs:[
-    [-387,3,'ink',1,'silver'],[-377.8,-1,'pearl',-1,'ash'],[-368.8,1,'ink',1,'silver'],
-    [-351.1,-3,'ruby',1,'ink'],[-341.43,1,'pearl',-1,'silver'],[-332.6,3,'ash',1,'ink']]},
+    [-387,2,'bronze',1,'silver'],[-377.8,1,'champagne',2,'pearl'],[-372.08,1,'silver',1,'bronze'],
+    [-366.36,1,'silver',1,'ink',1.35],[-359.29,4,'champagne',2,'ash'],[-341.43,1,'ink',2,'ink']]},
   {lo:-265,hi:-197,pairs:[
     [-260.1,-1,'silver',0],[-249.6,3,'pearl',1,'ruby'],[-240.6,-2,'silver',0],
     [-230.1,1,'ash',4,'pearl'],[-219.5,0,null,-1,'ink'],[-210.3,1,'pearl',-2,'silver'],
@@ -54,6 +56,12 @@ export function schoolPlant(t){
   // Seat trunks on the west rail or the rear footway behind the plinth.
   if(t.k===0&&t.x===253.3&&(t.z===-217.3||t.z===-208.5))t.x=254.04;
   if(t.k===0&&t.x>=251.64&&t.x<254&&t.z>-393&&t.z<-325)t.x=254.04;
+  // Retain all three trees displaced by the continuous runs of paving.
+  if(t.k===0&&t.x===247.9){
+    if(t.z===-374.9){t.x=250.24;t.z=-382.51}
+    if(t.z===-367.7){t.x=249.62;t.z=-355.05}
+    if(t.z===-361.8){t.x=250.78;t.z=-352.65}
+  }
   if(!schoolParking(t.x,t.z))return false;
   // The four poles on the front path already align with planted dividers.
   // Seat them inside the hedge so that the entire strip remains usable.
@@ -71,7 +79,10 @@ export function schoolPlant(t){
 
 function court(W,{lo,hi,pairs},cars){
   const {ground,buf,lin,fence,solid}=W;
-  const P=buf('pave',248,lo),G=buf('westPaver',248,lo),grey=lin('#bfd1df'),stone=lin('#dbd9bc');
+  const recreation=lo===-393;
+  const P=buf('pave',248,lo),G=buf('westPaver',248,lo),grey=lin('#bfd1df');
+  const stone=lin(recreation?'#bab6a0':'#dbd9bc');
+  const apron=recreation?buf('lane',248,lo):P,concrete=recreation?lin('#edece5'):grey;
   const point=(x,z)=>[x,ground(x,z)+.143,z];
   // One continuous walking strip at the rear of the spaces and a
   // narrow concrete entrance strip between the blocks and the asphalt.
@@ -80,30 +91,43 @@ function court(W,{lo,hi,pairs},cars){
     B.quad(point(x,z),point(x,Z),point(X,Z),point(X,z),up,uv,c);
   }
   if(lo===-265)westRail(W,lo,hi);
-  else if(lo===-393)schoolRail(W,lo,hi,true);
-  else fence([[250.5,hi],[253.25,hi],[253.25,lo],[250.5,lo]]);
+  else if(recreation){
+    schoolRail(W,lo,hi,true);
+    // The low hedge is visible above the bonnets and stops at the gap.
+    // Keep a metre of pavement between the greenery and the piers.
+    const split=pairs[3][0],gap=pairs[3][5];
+    for(const [a,b] of [[pairs[1][0]-bedWidth,split],[split+gap,pairs[4][0]+bedWidth]]){
+      clippedHedge(W,()=>251.83,a,b,.25,.862,[.448,.706,.278]);
+      solid(251.83,(a+b)/2,.25,b-a);
+    }
+  }else fence([[250.5,hi],[253.25,hi],[253.25,lo],[250.5,lo]]);
   let prev=lo;
-  for(const [z,a,A,b,B] of [...pairs,[hi+bedWidth]]){
+  for(const [z,a,A,b,B,gap=0] of [...pairs,[hi+bedWidth]]){
     const end=z-bedWidth;
     if(end-prev>1){
       const x=249.1;
       parkingBorder(W,x,prev+.08,end-.08);
       solid(x,(prev+end)/2,4.91,end-prev-.16);
     }
-    const last=Math.min(hi,z+bedWidth);
+    const last=Math.min(hi,z+bedWidth+gap);
     for(let v=prev;v<last;v+=1.24){
       const V=Math.min(last,v+1.24);
-      pave(P,244.58,246.575,v,V,grey,.41);
+      pave(apron,244.58,246.575,v,V,concrete,recreation?.175:.41);
       pave(P,251.64,253.25,v,V,grey,.41);
     }
     if(last===hi)break;
     for(let j=0;j<4;j++)for(let k=0;k<4;k++){
-      const x=246.575+j*1.26625,v=end+k*1.43;
+      const x=246.575+j*1.26625,v=end+k*1.43+(k>=2?gap:0);
       pave(G,x,x+1.26625,v,v+1.43,stone,1.38);
     }
-    for(const [dir,c,d] of [[a,A,-1.43],[b,B,1.43]]){
+    if(gap)pave(apron,246.575,251.64,z,z+gap,concrete,.175);
+    for(const [dir,c,d] of [[a,A,-1.43],[b,B,1.43+gap]]){
       if(!dir)continue;
       const car={x:249.1,z:z+d,k:4,s:Math.sign(dir)*Math.PI/2,parkModel:Math.abs(dir)-1,c:paint[c]};
+      if(recreation){
+        car.s+=.031*Math.cos(car.z*2.08);
+        car.x-=.046*(1+Math.sin(car.z));
+      }
       if(z===-56.5&&d<0){
         Object.assign(car,{vehicle:'xueyuanVan',axles:vanAxles});
         vanPail(W,car.x,car.z);

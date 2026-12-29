@@ -5,6 +5,7 @@ import {doorFor,doorstep,entering,entrances,foyerDoors,foyers} from '../school-e
 import {schoolInside} from '../school-inside.js';
 import {schoolDirectory} from '../school-directory.js';
 import {schoolDoor,schoolStart} from '../school-door.js';
+import {gymDoorWall,gymDoorZ as G} from '../school-apron.js';
 import {teachingWalk,secondaryLayer} from '../school-teaching-walk.js';
 import {upperX as X,upperZ as Z,upperDoorWall} from '../upper-entry.js';
 import {highX,highZ,secondaryStair,stairY} from '../secondary-stair.js';
@@ -53,74 +54,116 @@ test('the lawn and lower court share a continuous route and two separate flights
   d.update(100,100,0);assert.equal(scene.children.length,0);
 }));
 
-test('recreation foyer doors return to their own side and release room resources',()=>fixtures(()=>{
+for(const compact of [true,false])test('Recreation Center opens east, compact='+compact,()=>fixtures(()=>{
   const scene=new Scene(),avatar={root:new Group()};
   scene.add(avatar.root);
-  const walk=schoolInside(scene,avatar,true);
-  for(const outer of entrances.filter(d=>d.id==='sports')){
-    const player=doorstep(outer,.49);
-    player.dx=Math.sin(player.h);player.dz=-Math.cos(player.h);
-    walk.advance(player);
-    assert.equal(walk.state.id,outer.id);
-    for(const d of foyerDoors(outer.id)){
-      const {floor,body}=walk.state;
-      const {h}=d,dx=Math.sin(h),dz=-Math.cos(h);
-      Object.assign(body,doorstep(d,1.44),{dx,dz});
-      assert.ok(floor.safe(body.x,body.z));
-      floor.move(body,dx*.96,dz*.96);
-      walk.advance(player);
-      if(d.id==='dance'){
-        // At the old trigger point we can now see through the jamb.
-        // Continue through the opening and back on the same floor.
-        const {room,marker}=walk.state,from={...body},heading=body.h;
-        assert.equal(walk.state.id,outer.id);
-        for(const sign of [1,-1]){
-          for(let i=0;i<28;i++){
-            const {x,z}=body;
-            body.dx=.076*dx*sign;
-            body.dz=.076*dz*sign;
-            floor.move(body,body.dx,body.dz);
-            assert.equal(walk.advance(player),undefined);
-            assert.ok(Math.hypot(body.x-x-body.dx,body.z-z-body.dz)<1e-5,d.id);
-            assert.equal(body.h,heading);
-            assert.equal(walk.state.body,body);
-            assert.equal(walk.state.room,room);
-            assert.equal(walk.state.floor,floor);
-            assert.equal(walk.state.marker,marker);
-            assert.deepEqual(marker.mat.position.toArray(),[0,.055,-.61]);
-            assert.equal(avatar.root.parent,room.scene);
-          }
-          assert.equal(walk.state.id,sign>0?d.id:outer.id);
-          assert.equal(walk.state.doors.length,sign>0?0:5);
-          if(sign>0)assert.deepEqual(walk.state.exit,d);
-        }
-        assert.ok(Math.hypot(body.x-from.x,body.z-from.z)<1e-5);
-        continue;
-      }
-      const {id,body:b,exit,room,marker}=walk.state;
-      assert.equal(id,d.id);
-      assert.equal(avatar.root.parent,room.scene);
-      assert.ok(walk.state.floor.safe(b.x,b.z));
-      Object.assign(b,doorstep(exit,-.27),{h:exit.h+Math.PI,dx:-Math.sin(exit.h),dz:Math.cos(exit.h)});
-      walk.advance(player);
-      assert.equal(walk.state.id,outer.id);
-      assert.equal(room.scene.children.length,0);
-      assert.equal(room.floors.length,0);
-      assert.equal(marker.mat.material.map.image.width,0);
-      const a=walk.state.body;
-      const outside=doorstep(d);
-      assert.ok(Math.hypot(a.x-outside.x,a.z-outside.z)<.001);
-      assert.ok(Math.cos(a.h-h)<-.99);
+  const site=schoolDoor(scene,()=>30,compact),hall=site.teaching(G);
+  const walk=schoolInside(scene,avatar,compact,site.teaching);
+  const frame='Recreation Center · 体艺综合楼',room='Dance · 舞蹈室';
+  site.update(249,G,0,0,31.7);
+  assert.ok(scene.getObjectByName(frame));
+  assert.ok(!scene.getObjectByName(room),'no mirror allocation at the roadside');
+  site.update(264,G,0,0,32.9);
+  const group=scene.getObjectByName(room);
+  assert.ok(group);
+  const y=31.359;
+  for(const side of [-1,1]){
+    assert.equal(site.pass(265,G+.84*side),false,'glass');
+    assert.equal(site.pass(265,G,y+2.44),false,'transom');
+    assert.equal(site.pass(275.61+.84*side,G+2.48),false,'studio jamb');
+  }
+  const player={y};
+  const at=(u,v,h)=>{
+    Object.assign(player,{x:268.7-v,z:G+u,h:h+Math.PI/2,dx:Math.cos(h),dz:Math.sin(h)});
+    assert.equal(site.pass(player.x,player.z),true,[u,v].join());
+    assert.equal(site.pass(player.x,player.z,y+1.6),true);
+    if(player.x>=265)assert.ok(Math.abs(site.level(player.x,player.z)-y)<1e-6);
+  };
+  for(const sign of [1,-1]){
+    for(let j=0;j<=750;j++){
+      const t=.026*(sign===1?j:750-j);
+      const u=Math.max(0,t-12.01),v=Math.max(-6.91,5.1-t);
+      at(u,v,(u?Math.PI/2:0)+(sign<0?Math.PI:0));
+      const old={...player};
+      assert.equal(walk.advance(player),undefined);
+      assert.ok(!walk.state);
+      assert.deepEqual(player,old);
+      assert.equal(hall.location(player)?.id,v>3.705?undefined:u>2.51?'dance':'sports');
+      assert.equal(avatar.root.parent,scene);
     }
-    const {body:b,exit}=walk.state;
-    Object.assign(b,exit,{dx:0,dz:.1});
+  }
+  // Side trips preserve the correct landing, heading and door sign.
+  for(const d of foyerDoors('sports')){
+    if(d.id==='dance')continue;
+    const p=doorstep(d,.49);
+    at(p.x,p.z,p.h);
+    const b=walk.advance(player);
+    const {id,exit,room,marker}=walk.state;
+    assert.equal(id,d.id);
+    assert.equal(avatar.root.parent,room.scene);
+    assert.ok(walk.state.floor.safe(b.x,b.z));
+    Object.assign(b,doorstep(exit,-.27),{h:exit.h+Math.PI,dx:-Math.sin(exit.h),dz:Math.cos(exit.h)});
     walk.advance(player);
     assert.ok(!walk.state);
-    assert.equal(avatar.root.parent,scene);
-    assert.equal(scene.children.length,1);
+    assert.equal(room.scene.children.length,0);
+    assert.equal(room.floors.length,0);
+    assert.equal(marker.mat.material.map.image.width,0);
+    const a=hall.location(player).body,outside=doorstep(d);
+    assert.ok(Math.hypot(a.x-outside.x,a.z-outside.z)<.001);
+    assert.ok(Math.cos(a.h-d.h)<-.99);
   }
+  const cam=new PerspectiveCamera(56,1.3,.1,800);
+  cam.position.set(270,y+1.6,G);
+  cam.rotation.y=Math.PI/2;
+  assert.equal(hall.enclosed(cam),false,'street visible through both jambs');
+  for(const u of [-1.91,0,1.91]){
+    const eye=new Vector3(274,y+1.73,G+u),street=hall.street(eye);
+    for(const h of [.06,2.41])for(const side of [-.95,.95]){
+      const a=eye.clone().lerp(new Vector3(265,y+h,G+side),3);
+      assert.ok(street.containsPoint(a),'a sightline through the entrance');
+    }
+    assert.ok(!street.containsPoint(new Vector3(249,y+1.8,G+12)));
+  }
+  assert.equal(hall.street(new Vector3(257,y+1.73,G)),undefined);
+  cam.rotation.y=-Math.PI/2;
+  assert.equal(hall.enclosed(cam),true);
+  const start=hall.arrival();
+  assert.equal(hall.location(start).id,'dance');
+  assert.equal(site.pass(start.x,start.z),true);
+  assert.equal(start.h,Math.PI);
+  // The virtual eye must project the real avatar, facing the same
+  // wall in estate coordinates even after the quarter turn.
+  cam.position.set(271,y+1.6,G+8);
+  cam.rotation.y=0;
+  assert.ok(hall.enclosed(cam));
+  let mirror=0;
+  hall.reflect({getRenderTarget(){},setRenderTarget(){},render(s,c){
+    mirror++;
+    assert.equal(s,scene);
+    assert.ok(c.layers.isEnabled(hall.layer)&&!c.layers.isEnabled(0));
+    assert.ok(Math.abs(c.position.z-(G+2*2.67-8))<1e-6);
+    assert.ok(Math.abs(c.position.x-271)<1e-6);
+    assert.ok(c.getWorldDirection(new Vector3()).z>.999);
+  }},cam);
+  assert.equal(mirror,1);
+  site.update(100,0,0,0,31);
+  assert.equal(group.children.length,0);
+  assert.equal(scene.children.length,1);
 }));
 
+test('the Recreation Center wall clears both the survey plinth and the lintel in either winding',()=>{
+  for(const [a,b] of [[-350.5,-397.4],[-397.4,-350.5]]){
+    const quads=[],batch={quad:(p,q,r)=>quads.push([p,q,r])};
+    for(const [lo,hi] of [[26,33],[33,49]])
+      assert.equal(gymDoorWall(batch,[265,a],[265,b],null,lo,hi,()=>30,null),true);
+    assert.equal(quads.length,6);
+    for(const [p,q,r] of quads){
+      assert.ok((q[2]-p[2])*(b-a)>0);
+      if(p[1]<33.75&&r[1]>31.359)
+        assert.ok(Math.min(p[2],q[2])>=G+1||Math.max(p[2],q[2])<=G-1);
+    }
+  }
+});
 
 for(const compact of [true,false])test('Upper Elementary opens onto the lawn, compact='+compact,()=>fixtures(()=>{
   const scene=new Scene(),avatar={root:new Group()};

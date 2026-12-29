@@ -41,11 +41,26 @@ function mirrorWall({scene,compact,mats,panel,box}){
   eye.name='Dance mirror';
   // The reflected camera faces +X so screen right corresponds to +Z.
   panel('danceMirror',(left+right)/2,bottom,0,right-left,top-bottom,0,pearl,[[1,0],[0,0],[0,1],[1,1]]);
-  scene.onBeforeRender=(renderer,room,camera)=>{
-    if(camera===eye||camera.position.x<X+.05)return;
+  const viewer=new Vector3(),inverse=new Matrix4();
+  scene.onBeforeRender=(renderer,room,camera)=>scene.userData.reflect(renderer,room,camera);
+  scene.userData.reflect=(renderer,room,camera,group,layer)=>{
+    if(camera===eye)return;
+    viewer.copy(camera.position);
+    if(group){
+      group.updateMatrixWorld();
+      viewer.applyMatrix4(inverse.copy(group.matrixWorld).invert());
+    }
+    if(viewer.x<X+.05)return;
     proj.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
+    if(group)proj.multiply(group.matrixWorld);
     if(!clip.setFromProjectionMatrix(proj).intersectsBox(glass))return;
-    mirrorEye(eye,camera.position);
+    mirrorEye(eye,viewer);
+    if(group){
+      eye.position.applyMatrix4(group.matrixWorld);
+      eye.quaternion.premultiply(group.quaternion);
+      eye.layers.set(layer);
+      eye.updateMatrixWorld();
+    }
     const save=renderer.getRenderTarget();
     mirror.visible=false;
     try{
@@ -59,6 +74,7 @@ function mirrorWall({scene,compact,mats,panel,box}){
   mirror.addEventListener('dispose',()=>{
     target.dispose();
     delete scene.onBeforeRender;
+    delete scene.userData.reflect;
   });
   for(const y of [bottom,top])box('metal',(left+right)/2,y-.021,.022,right-left+.08,.042,.049,'#bea87a');
   for(let i=0;i<=7;i++){
@@ -329,7 +345,7 @@ function studioSide({box,cyl}){
   for(const s of [-1,1])b(5.167,.334,13.598+s*1.307,.968,.422,.182,'#e5d6b4');
 }
 
-export function makeDance(W){
+export function makeStudio(W){
   const b=(...p)=>W.box('plain',...p);
   b(0,-.132,depth/2,width,.132,depth,'#bf985e');
   b(0,height,depth/2,width,.16,depth,plaster);
@@ -346,5 +362,9 @@ export function makeDance(W){
   woodFloor(W);windows(W);ceiling(W);
   mirrorWall(W);curtain(W);rails(W);entrance(W);studioSide(W);
   W.turn(X,Z,true);
+}
+
+export function makeDance(W){
+  makeStudio(W);
   makeFoyer(W,'sports');
 }
