@@ -333,6 +333,7 @@ import {gardenEntryLift} from './haiqing-south-entry.js';
 import {haiqingGardens} from './haiqing-gardens.js';
 import {haiqingBlocked,haiqingCars} from './haiqing-site.js';
 import {metroCHeight} from './metro-c-approach.js';
+import {metroAHeight} from './metro-a-approach.js';
 import {hupanPathFloor} from './hupan-paths.js';
 import {hupanSouth} from './hupan-south.js';
 import {hupanCars} from './hupan-cars.js';
@@ -1072,7 +1073,11 @@ const lakePath=(x,z)=>D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.kornvil
   secondRow&&secondRow.lift(x,z)>0||
   D.palmWalk&&palmLift(x,z)>0||D.bridgeWalk&&channelApproachLift(x,z)>0||D.haiqingCorner&&haiqingCornerLift(x,z)>0||D.eastLane&&eastApronLift(x,z)>0||
   westBend&&bendLift(x,z)>0||D.haiqingAnnex&&annexLift(x,z)>0||D.channelBays&&channelGround(x,z,.19)||D.eastGardenBays&&gardenPaving(x,z)||D.haiqingWalk&&passageFloor(x,z)||villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z)||lookoutFloor(x,z)!=null;
+const exitAFloor=(x,z)=>x>970&&x<1020&&z> -1005&&z< -958
+  ?metroAHeight(x,z,ground,W.metroSite?.portals?.[0]):undefined;
 const surf=(x,z)=>{
+  const exitA=exitAFloor(x,z);
+  if(exitA!=null)return exitA;
   if(x>944&&x<1003&&z> -926&&z< -882){
     const h=metroCHeight(x,z,ground,W.metroSite?.portals?.[2]);
     if(h!=null)return h;
@@ -2813,6 +2818,8 @@ function hud(){
     const number=springWalk.n.slice(3);
     [nm,t]=lang==='zh'?['山泉居',number||'花园步道']:
       ['Spring Garden',number?streetName(springWalk.n).slice('Spring Garden '.length):'Garden walk'];
+  }else if(exitAFloor(x,z)!=null){
+    [nm,t]=lang==='zh'?['市广路站','22号线 · A口']:['Shiguanglu','Line 22 · Exit A'];
   }else if(x>944&&x<1003&&z> -926&&z< -882&&metroCHeight(x,z,ground,W.metroSite?.portals?.[2])!=null){
     [nm,t]=lang==='zh'?['市广路站','22号线 · C口']:['Shiguanglu','Line 22 · Exit C'];
   }else if(D.hupan&&n?.r.i===10&&z>855&&z<865.6){

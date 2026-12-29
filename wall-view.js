@@ -7,7 +7,7 @@ const solid=new Set(['plain','white','metal','kerb','compactRoof','compactTower'
   'school','dormTile','hosp','civic','hi','apt','bay','city','villa','tower','village','old','old2','old3',
   'mid','mid2','bquTile']);
 const scenes=new WeakMap(),identity=new T.Matrix4();
-const cell=112,limit=8;
+const cell=112,limit=14;
 function fixed(mesh){
   const m=mesh.material;
   return !!((m?.isMeshStandardMaterial||m?.isMeshLambertMaterial)&&!m.transparent&&!m.alphaTest&&!m.alphaMap&&!m.displacementMap&&
@@ -88,34 +88,54 @@ export function wallView(renderer,scene,camera){
   const projection=camera.projectionMatrix.elements;
   const near=camera.near*Math.hypot(1,(1+Math.abs(projection[8]))/projection[0],(1+Math.abs(projection[9]))/projection[5]);
   const a=Math.floor(eye.x/cell),b=Math.floor(eye.z/cell);
-  for(let i=a-1;i<=a+1;i++)for(let j=b-1;j<=b+1;j++){
+  for(let i=a-2;i<=a+2;i++)for(let j=b-2;j<=b+2;j++){
     const walls=grid.get(i*4096+j);
     if(!walls)continue;
     for(const p of walls){
       const {mesh,x,z,c,s,w,h,y,face}=p;
       const dx=eye.x-x,dz=eye.z-z,d=-s*dx+c*dz;
-      if(Math.abs(d)<near+.17||Math.abs(d)>90||d*face<0&&mesh.material.side!==T.DoubleSide)continue;
+      if(Math.abs(d)<near+.17||Math.abs(d)>190||d*face<0&&mesh.material.side!==T.DoubleSide)continue;
       const u=c*dx+s*dz,ax=Math.max(0,-u,u-w),ay=Math.max(0,y-eye.y,eye.y-y-h);
       const score=Math.min(w,h*2)/(Math.abs(d)+2*ax+2*ay);
-      if(score<.16||ax>60||ay>20)continue;
+      if(score<.085||ax>157||ay>20)continue;
       // Drop walls wholly behind the camera.
       const rear=m[2]*x+m[6]*y+m[10]*z+m[14]+Math.min(0,m[6]*h)+Math.min(0,(c*m[2]+s*m[10])*w);
-      if(rear> -camera.near-.02||!mesh.visible||mesh.parent!==scene||!mesh.layers.test(camera.layers)||
+      if(rear> -camera.near-.02)continue;
+      // Prefer walls near the centre of the lens. This only ranks
+      // candidates. The exact planes below still decide visibility.
+      const screenX=m[0]*(x+c*w/2)+m[4]*(y+h/2)+m[8]*(z+s*w/2)+m[12];
+      const depth=-(m[2]*(x+c*w/2)+m[6]*(y+h/2)+m[10]*(z+s*w/2)+m[14]);
+      const width=Math.abs(m[0]*c+m[8]*s)*w;
+      const off=Math.max(0,Math.abs(screenX)-width*.5);
+      if(off>(depth+w*.5+h*.5)/projection[0])continue;
+      p.score=score/(1+off/Math.max(1,depth));
+      let k=candidates.length;
+      if(k===limit&&p.score<=candidates[k-1].score)continue;
+      if(!mesh.visible||mesh.parent!==scene||!mesh.layers.test(camera.layers)||
         !fixed(mesh)||!mesh.matrixWorld.equals(identity))continue;
-      p.score=score;
-      candidates.push(p);
+      // Keep a short sorted list without sorting every nearby facade.
+      if(k===limit)k--;
+      while(k>0&&p.score>candidates[k-1].score){
+        candidates[k]=candidates[k-1];
+        k--;
+      }
+      candidates[k]=p;
     }
   }
-  candidates.sort((l,r)=>r.score-l.score);
   state.pool??=Array.from({length:limit},()=>new Float64Array(20));
-  for(let i=0;i<Math.min(limit,candidates.length);i++)active.push(pyramid(candidates[i],eye,state.pool[i]));
+  for(let i=0;i<candidates.length;i++)active.push(pyramid(candidates[i],eye,state.pool[i]));
   return active;
 }
 export function hidden(box,view){
   const {min,max}=box;
   wall:for(let j=0;j<view.length;j++){
     const p=view[j];
-    for(let i=0;i<20;i+=4){
+    // Horizontal planes for the back and sides have no Y term.
+    for(let i=0;i<12;i+=4){
+      const x=p[i],z=p[i+2];
+      if(x*(x<0?max.x:min.x)+z*(z<0?max.z:min.z)+p[i+3]<=0)continue wall;
+    }
+    for(let i=12;i<20;i+=4){
       const x=p[i],y=p[i+1],z=p[i+2];
       if(x*(x<0?max.x:min.x)+y*(y<0?max.y:min.y)+z*(z<0?max.z:min.z)+p[i+3]<=0)continue wall;
     }

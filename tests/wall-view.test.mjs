@@ -4,9 +4,9 @@ import * as T from '../lib/three.module.min.js';
 import {staticRange,terrainTiles} from '../static-range.js';
 import {hidden,wallView} from '../wall-view.js';
 
-function wall({type='plain',material={},reverse=false,tilt=0}={}){
-  const g=new T.BufferGeometry(),x=4,z=-5;
-  const p=[-x,-3,z,x,-3,z,x,3,z,-x+tilt,3,z];
+function wall({type='plain',material={},reverse=false,tilt=0,x=4,z=-5,halfHeight=3}={}){
+  const g=new T.BufferGeometry();
+  const p=[-x,-halfHeight,z,x,-halfHeight,z,x,halfHeight,z,-x+tilt,halfHeight,z];
   g.setAttribute('position',new T.Float32BufferAttribute(p,3));
   g.setIndex(reverse?[0,2,1,0,3,2]:[0,1,2,0,2,3]);
   const mesh=new T.Mesh(g,new T.MeshStandardMaterial(material));
@@ -39,6 +39,21 @@ test('a real opaque rectangle screens only entirely concealed bounds',()=>{
   assert.equal(view().length,0);
   mesh.visible=true;mesh.position.x=1;
   assert.equal(view().length,0);
+});
+
+test('a distant facade hides only complete bounds and releases them on a turn',()=>{
+  const {camera,view}=wall({x:15,z:-156,halfHeight:12});
+  const covered=volume(0,0,-234);
+  assert.ok(hidden(covered,view()));
+  for(const [x,y,z] of [[22.25,0,-234],[-22.25,0,-234],[0,17.75,-234],[0,-17.75,-234],[0,0,-156.7]])
+    assert.equal(hidden(volume(x,y,z),view()),false);
+  camera.rotation.y=Math.PI*.5;
+  assert.equal(hidden(covered,view()),false);
+  camera.rotation.y=0;
+  camera.position.x=64;
+  assert.equal(hidden(covered,view()),false);
+  camera.position.x=0;
+  assert.ok(hidden(covered,view()));
 });
 
 test('cutouts, sloping corners, backfaces and clipped panels cannot hide the view',()=>{

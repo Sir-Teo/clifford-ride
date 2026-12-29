@@ -116,6 +116,68 @@ function hut({box,ground,solid},x,s){
   for(let j=-2;j<=2;j++)box('plain',x+s*.962,y+2.863,z+.96*j,.144,.228,.209,white);
 }
 
+// Just inside the two outlying huts. Both the January 2021 and December
+// 2022 frames show the club direction. The small tenant panels changed.
+function approach({box,buf,solid,cyl,ground,sign,lin}){
+  const up=[0,1,0],uv=[[0,0],[1,0],[1,1],[0,1]];
+  const base=(x,z)=>ground(x,z)+westGateHeight;
+  for(const side of sides){
+    const x=side<0?-1131.25:-1110.59,z=11.27;
+    solid(x,z,1.45,10.15);
+    // Reuse the planting texture for the burgundy underplanting and
+    // the clipped crowns. Give each short kerb run its own road grade.
+    for(let i=0;i<20;i++){
+      const u=z+(i-9.5)*.506,a=x-side*.674;
+      box('metal',a,base(a,u)-.023,u,.147,.179,.506,i%2?'#2e3031':'#e4ad37');
+      if(i%4===0){
+        const d=u+.759;
+        box('hedge',x,base(x,d)-.048,d,1.216,.403,2.026,[.94,.235,.293]);
+      }
+    }
+    const Q=buf('hedge',x,z);
+    for(const [i,u] of [9.25,12.12,15.1].entries()){
+      const y=base(x,u)+.332,r=i===1?.673:.596;
+      const p=(j,h,R)=>[x+r*R*Math.sin(j*Math.PI/4),y+h*r,u+r*R*Math.cos(j*Math.PI/4)];
+      for(let j=0;j<8;j++){
+        const t=(j+.5)*Math.PI/4;
+        for(const [a,b,R,T,s,c] of [[-.19,.54,.85,1,1,0],[.54,1.05,1,.74,.9,.43],[1.05,1.37,.74,.014,.38,.925]]){
+          Q.quad(p(j,a,R),p(j+1,a,R),p(j+1,b,T),p(j,b,T),[s*Math.sin(t),c,s*Math.cos(t)],uv,
+            i===1?[.89,.97,.56]:[1.11,1.1,.51]);
+        }
+      }
+    }
+  }
+  // The brown slab faces the approaching traffic at a shallow angle.
+  const X=-1131.16,Z=7.38,y=base(X,Z),angle=2.09;
+  const a=Math.cos(angle),b=Math.sin(angle),P=(u,h,d)=>[X+u*a+d*b,y+h,Z-u*b+d*a];
+  box('plain',X,y-.054,Z,1.755,3.45,.192,'#4a302b',angle);
+  sign(['半山会所','SKYLINE CLUB'],...P(.19,3.024,.111),angle,1.268,.55,
+    {fg:'#fff9e5',fill:.95,glow:.24,pixelsPerMetre:143});
+  const Q=buf('metal',X,Z);
+  function rect(x,h,w,H,c,d=.109,k=0){
+    const p=(i,j)=>P(x+i*w/2,h+j*H/2+i*k,d);
+    Q.quad(p(-1,-1),p(1,-1),p(1,1),p(-1,1),[b,0,a],uv,lin(c));
+  }
+  for(let i=0;i<3;i++)for(const s of sides)
+    rect(-.731+i*.092,2.875+s*.059,.071,.051,'#fffbee',.116,s*.055);
+  for(const [i,tint] of ['#27282a','#326a9c','#487da5','#865340','#1d2833','#302c26','#972c25','#256398'].entries()){
+    const u=i%2?.409:-.409,h=2.476-.411*Math.floor(i/2);
+    rect(u,h,.783,.378,tint);
+    rect(u-.232,h,.11,.124,i===1?'#eabd37':'#c4bda7',.12);
+    rect(u+.084,h+.037,.362,.031,'#f4eee1',.12);
+    rect(u+.05,h-.048,.294,.02,'#cecbbc',.12);
+  }
+  // Across the road a pale security mast has a box camera above a dome.
+  const M=-1110.74,D=7.21,H=base(M,D);
+  cyl('metal',M,H,D,.073,3.49,white,8);
+  box('metal',M,H+1.64,D,.224,.481,.158,ash);
+  box('metal',M-.159,H+2.726,D,.391,.065,.096,white);
+  cyl('white',M-.314,H+2.512,D,.145,.211,white,8,.097);
+  cyl('metal',M-.314,H+2.391,D,.084,.123,dark,8,.135);
+  box('metal',M,H+3.421,D,.193,.166,.408,white,0,-.22);
+  box('metal',M,H+3.375,D-.207,.141,.11,.022,dark,0,-.22);
+}
+
 export function westCheckpoint(site){
   if(!site.D?.west)return;
   const y=site.ground(X,Z)+westGateHeight;
@@ -128,4 +190,5 @@ export function westCheckpoint(site){
   control(site,-1114.34,Z+1.446,1);
   hut(site,-1130.47,1);
   hut(site,-1110.89,-1);
+  approach(site);
 }

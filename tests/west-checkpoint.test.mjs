@@ -21,7 +21,7 @@ test('the western road signature enables one numbered Hilltop checkpoint',()=>{
   assert.equal(W.roads[20].w,7.6);
   const {boxes,lamps,signs,buffers,cylinders}=scene();
   assert.equal(lamps.length,2);
-  assert.deepEqual(signs.map(([s])=>[].concat(s).join('').replaceAll(' ','')),['半山区CLIFFORDHILLTOP','7','P']);
+  assert.deepEqual(signs.map(([s])=>[].concat(s).join('').replaceAll(' ','')),['半山区CLIFFORDHILLTOP','7','P','半山会所SKYLINECLUB']);
   assert(signs[0][3]<gateZ&&signs[0][4]===Math.PI);
   assert.equal(boxes.filter(([m,x,y,z,w,h,d])=>m==='white'&&d===1.71).length,60);
   assert.equal(boxes.filter(([,x,y,z,w,h,d,c])=>c==='#aa2827').length,9);
@@ -77,4 +77,21 @@ test('repositioning existing trees, lamp and parking preserves vehicle and ridin
       assert(Math.abs(p.x-x)>w/2+1.2||Math.abs(p.z-z)>d/2+2.6,[p.x,p.z,x,z]);
   }
   assert.equal(parked,5);
+});
+
+test('the club directory and opposite camera pole stand in planting beyond the two huts',()=>{
+  const {boxes,solids,signs,cylinders,buffers}=scene();
+  const [,x,y,z,angle]=signs.find(([t])=>t[1]==='SKYLINE CLUB');
+  assert(Math.sin(angle)>.7&&Math.cos(angle)<-.4);
+  assert(x<boothX&&y>W.ground(x,z)+3);
+  const beds=solids.filter(([,z,w])=>z===11.27&&w===1.45);
+  assert.equal(beds.length,2);
+  for(const [X,Z,w,d] of beds){
+    assert(Z-d/2>2.31+2.01+1.5&&Z+d/2<gateZ-2.96);
+    assert(onWestGate(X-w/2,Z)&&onWestGate(X+w/2,Z));
+    assert.equal(boxes.filter(([m,u,h,v,width])=>m==='metal'&&width===.147&&Math.abs(u-X)<1).length,20);
+  }
+  const mast=cylinders.find(([,x,y,z,r,h])=>h===3.49&&r===.073);
+  assert(mast&&Math.abs(mast[1]-beds[1][0])<.5&&Math.abs(x-beds[0][0])<.5);
+  assert.equal(buffers.hedge.ni/6,6*8*3);
 });

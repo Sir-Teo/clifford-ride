@@ -1,6 +1,7 @@
 // The two white buildings near 二十五街 and the verges down to 一街.
 // Coordinates and evidence in docs/lakeview-east.md.
 import {eastRoofs} from './lakeview-east-plan.js';
+import {lakeviewCrosswalks} from './lakeview-crosswalks.js';
 
 const enamel='#eeeae1',grey='#999890',skirt='#89877f',glass='#38515a',white='#ebede5',
   dark='#424342',iron='#575a59',frame='#bcc2bf',shutter='#66635c';
@@ -314,5 +315,6 @@ export function lakeviewEast(W,compact){
   scooterWall(W);
   bank(W);
   eastVerge(W,compact);
+  lakeviewCrosswalks(W);
   firstStreet(W);
 }

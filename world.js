@@ -1213,6 +1213,10 @@ export function kerbCuts(bays){
     if(D?.qingyiBays&&r.i===78&&z< -245&&x> -193.5&&x<= -168)return true;
     if(D?.kangyi&&r.i===18&&kangyiParkingCut(x,z))return true;
     if(D?.warehouse&&r.i===1064&&(warehouseKerb(x,z)||freightKerb(x,z)))return true;
+    // The two gated footways cross the eastern kerb of 湖景路.
+    // Class 9 paths are outside the automatic road junction mask.
+    if(D?.hupan&&r.i===622&&r.n==='湖景路'&&x>119&&x<124&&
+      (Math.abs(z-442.8)<1.32||Math.abs(z-697.9)<1.32))return true;
     // The lakeside walk arrives at the south kerb of the causeway.
     if(r.i===717&&z>603&&z<606&&Math.abs(x-536)<1.8)return true;
     // The two legs of the reservoir hairpin share the same road ID.

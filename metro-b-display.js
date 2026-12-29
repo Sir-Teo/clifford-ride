@@ -1,4 +1,4 @@
-// Exit B and C have matching sign layouts. All graphics are drawn in the two existing
+// Exits A, B and C have matching sign layouts. All graphics are drawn in the two existing
 // sign sheets, including the small train pictogram and split code capsule.
 const ivory='#fff5e8',red='#a02c30',black='#1d2121';
 function symbols(g,w,h,font){

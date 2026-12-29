@@ -13,47 +13,6 @@ function lettering(g,font){
   };
 }
 
-function header(ref,font){
-  return {bg:red,glow:1.08,day:.32,draw(g,w,h){
-    const label=lettering(g,font);
-    label('市广路站',w*.16,h*.32,h*.47,white,.27*w);
-    label('Shiguanglu',w*.16,h*.76,h*.28,white,.27*w);
-    // Static safety message in the central dot-matrix window.
-    g.fillStyle='#18221f';g.fillRect(w*.315,0,w*.35,h);
-    label('乘坐扶梯请握紧扶手',w*.49,h*.33,h*.245,'#adff8f',w*.33);
-    label('Hold the handrail',w*.49,h*.7,h*.213,'#adff8f',w*.33);
-    g.fillStyle='#ce5822';g.fillRect(.67*w,.07*h,.115*w,.86*h);
-    label('22',.727*w,.38*h,h*.57,white,.11*w);
-    label('号线',.727*w,.79*h,h*.24,white,.11*w);
-    g.fillStyle='#05824a';g.fillRect(.795*w,.18*h,h*.64,h*.64);
-    label('←',.795*w+.32*h,.47*h,.56*h,white,.57*h);
-    label(ref,w*.899,h*.51,h*.74,white,.076*w);
-    label('入口',w*.963,h*.39,h*.33,white,.069*w);
-    label('Entrance',w*.963,h*.72,h*.17,white,.067*w);
-  }};
-}
-
-// The projecting yellow blade points towards the aperture on both faces.
-// Draw it on the same sheet as the pole so it shares the night response.
-function marker(ref,direction,font){
-  return {glow:1.17,day:.28,draw(g,w,h){
-    const label=lettering(g,font),x=direction>0?w*.25:w*.75;
-    g.fillStyle=red;g.fillRect(x-w*.25,0,w*.5,h);
-    [...'市广路站'].forEach((ch,i)=>label(ch,x,(.045+i*.057)*h,w*.3,white,w*.44));
-    g.fillStyle=gold;g.beginPath();
-    g.moveTo(x-direction*w*.25,h*.242);
-    g.lineTo(x+direction*w*.75,h*.343);
-    g.lineTo(x-direction*w*.25,h*.444);
-    g.closePath();g.fill();
-    label('地铁',x,h*.344,w*.23,dark,w*.4);
-    label(ref,x,h*.51,w*.394,white,w*.45);
-    label('入口',x,h*.568,w*.19,white,w*.41);
-    g.fillStyle='#04618f';g.fillRect(x-w*.195,.636*h,w*.39,w*.39);
-    label('22',x,h*.675,w*.275,white,w*.37);
-    label('22 | 02',x,h*.771,w*.14,white,w*.45);
-  }};
-}
-
 function landing(B,rail){
   // A broad granite landing, three exposed risers and a narrow tactile lead.
   B('pave',0,-.64,.55,7.22,1.1,2.28,granite);
@@ -88,12 +47,12 @@ function landing(B,rail){
 export function metroEntrance({box,beam,V,cyl,solid,sign,font,ground,mats,glassBands,night,compact=false},portal){
   const {ref,side,point:P,angle:ry,length:L}=portal;
   const y=ground(...P(0,0)),rear=Math.max(0,ground(...P(0,-L))-y);
-  const exitB=ref==='B',updated=exitB||ref==='C';
-  if(updated)metroBFinish(mats,night);
-  const trim=updated&&mats.metroSteel?'metroSteel':'metal';
+  const exitB=ref==='B';
+  metroBFinish(mats,night);
+  const trim=mats.metroSteel?'metroSteel':'metal';
   const B=(mat,u,h,v,w,t,d,col)=>{
     const [x,z]=P(u,v);
-    box(updated&&mat==='pave'?'metroGranite':mat==='metal'?trim:mat,x,y+h,z,w,t,d,col,ry);
+    box(mat==='pave'?'metroGranite':mat==='metal'?trim:mat,x,y+h,z,w,t,d,col,ry);
   };
   const p=(u,h,v)=>{const [x,z]=P(u,v);return V(x,y+h,z)};
   const rail=(a,b,w,t,col,m=trim)=>beam(m,p(...a),p(...b),w,t,col);
@@ -116,13 +75,13 @@ export function metroEntrance({box,beam,V,cyl,solid,sign,font,ground,mats,glassB
 
   // Sweep up over the apron. The underlights sit between adjacent ribs.
   const span=L+3.1,H=t=>4.15+rear*.55*(1-t)+(exitB?1.92:1.39)*t*t*t;
-  const shell=updated&&mats.metroBlue?'metroBlue':'metal';
+  const shell=mats.metroBlue?'metroBlue':'metal';
   const D=t=>-L-.6+span*t;
   for(let i=0;i<12;i++){
     const a=i/12,b=(i+1)/12,h=H(a),k=H(b),v=D(a),w=D(b);
     rail([0,h,v],[0,k,w+.018],7.68,.18,blue,shell);
     rail([0,h-.123,v],[0,h-.123,v+.051],7.55,.073,'#193f66',shell);
-    if(exitB){
+    if(ref!=='C'){
       // Flush seams between blue soffit panels. The front return rises
       // above the last sheet, with a narrow lip and exposed supports.
       for(const u of [-2.03,2.03])
@@ -183,19 +142,19 @@ export function metroEntrance({box,beam,V,cyl,solid,sign,font,ground,mats,glassB
   for(const u of [-3.24,3.24])B('metal',u,.42,.076,.167,4.31,.211,plum);
   B('metal',0,3.573,.042,6.52,1.186,.26,plum);
   for(let i=0;i<3;i++)B('metal',0,3.61+i*.072,.18,6.31,.053,.05,steel);
-  text(0,4.28,.19,0,6.28,.744,updated?bHeader(font,ref):header(ref,font));
+  text(0,4.28,.19,0,6.28,.744,bHeader(font,ref));
 
   const u=side*3.953;
   // The dome hangs under the canopy on the marker side.
   const [x,z]=P(side*2.61,1.96);
-  cyl(trim,x,y+4.575,z,.035,exitB?1.34:ref==='C'?H((L+2.56)/span)-4.6:.78,steel,8);
+  cyl(trim,x,y+4.575,z,.035,exitB?1.34:H((L+2.56)/span)-4.6,steel,8);
   cyl(exitB?trim:'white',x,y+4.38,z,.189,.223,granite,10,.109);
   cyl('metal',x,y+4.2,z,.076,.196,dark,10,.173);
-  const shaft=updated?.382:.558,height=updated?5.02:5.93;
+  const shaft=.382,height=5.02;
   B('metal',u,-.26,2.68,shaft,height+.26,.218,red);
   for(const face of [-1,1])
     text(u-side*.28,(height+.26)/2,2.68+face*.121,face>0?0:Math.PI,
-      1.12,height-.26,updated?bMarker(font,-side*face,ref):marker(ref,-side*face,font));
+      1.12,height-.26,bMarker(font,-side*face,ref));
   solid(...P(u,2.68),shaft,.218,ry);
   solid(...P(0,-L/2),7.8,L,ry);
 }
