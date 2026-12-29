@@ -105,3 +105,31 @@ test('the awards photo equipment fits below the five-pane window off the perimet
     }
   }
 });
+
+test('the red awards stand fits under the gallery with the doorway, toy display and perimeter walk clear',()=>{
+  for(const compact of [true,false]){
+    const {solids,boxes,posts,planes}=model(compact);
+    const steps=boxes.filter(([,x,,z,,,,c])=>z===-54.13&&c==='#ad1725');
+    assert.equal(steps.length,3);
+    const [second,first,third]=steps;
+    assert.ok(first[5]>second[5]&&second[5]>third[5]);
+    assert.ok(Math.abs(first[1]-347)<.001);
+    for(const [,x,y,z,w,h,d] of steps){
+      assert.ok(y<W.ground(x,z)+kindergartenLift(x,z));
+      assert.ok(z+d/2< -53.7&&x-w/2>344.8&&x+w/2<349.3);
+      assert.ok(!clear(x,z,solids));
+    }
+    const pots=posts.filter(([,x,,z,r])=>z===-54.13&&r===.252);
+    assert.equal(pots.length,2);
+    for(const [,x,,z] of pots)assert.ok(!clear(x,z,solids));
+    const numerals=planes.filter(([m,a])=>m==='metal'&&Math.abs(a[2]+53.764)<.0001);
+    assert.equal(numerals.length,12);
+    for(const [,a,b,c,d,n] of numerals){
+      assert.deepEqual(n,[0,0,1]);
+      for(const [X,Y,Z] of [a,b,c,d])assert.ok(steps.some(([,x,y,z,w,h,D])=>
+        Math.abs(X-x)<w/2&&Y>y&&Y<y+h&&Z>z+D/2&&Z<z+D/2+.005));
+    }
+    for(let x=346;x<=360;x+=.12)assert.ok(clear(x,-52.24,solids));
+    for(let z=-54.4;z< -51.35;z+=.06)assert.ok(clear(344.36+.42*Math.max(0,z+53.49),z,solids),String(z));
+  }
+});

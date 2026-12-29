@@ -1,3 +1,4 @@
+import {upperDrive} from './yiyun-upper.js';
 // The upper gate, the fire gate and the planted arc leading down to
 // 半山会所. For the survey views see docs/yiyun-street.md.
 import {paveRows} from './parking-surface.js';
@@ -187,6 +188,7 @@ function planting(W){
 
 export function yiyunStreet(W){
   paving(W);
+  upperDrive(W);
   lodge(W);
   fire(W);
   return planting(W);

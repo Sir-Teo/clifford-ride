@@ -82,3 +82,40 @@ export function sportsToys(W,lift){
   for(const [u,v] of [[2.396,-.12],[2.637,-.072]])ball(u,v,.117,'#aa5235');
   W.solid(X+2.52,z-.101,.49,.24);
 }
+
+// In the wider awards photograph the red rostrum sits in a sheltered
+// bay, off the blue tiles. Use the clear bay west of the sports toys.
+// The photo does not establish the compass direction.
+export function awardsBay(W,lift){
+  const x=347,z=-54.13,y=W.ground(x,z)+lift;
+  const trim=W.buf('metal',x,z),leaves=W.buf('plain',x,z);
+  const uv=[[0,0],[1,0],[1,1],[0,1]],cream=W.lin('#fff4d9');
+  for(const [i,height,digit] of [[-1,.245,'abged'],[0,.345,'bc'],[1,.17,'abgcd']]){
+    const X=x+i*.912;
+    W.box('metal',X,y-.008,z,.91,height+.008,.726,'#ad1725');
+    W.box('metal',X,y+height,z,.912,.024,.734,'#dc3040');
+    // Paint the three small numerals directly on the risers.
+    for(const [k,u,v,w,h] of [['a',0,2,2.36,.5],['g',0,0,2.36,.5],['d',0,-2,2.36,.5],
+        ['b',1,1,.5,2],['c',1,-1,.5,2],['e',-1,-1,.5,2]]){
+      if(!digit.includes(k))continue;
+      const pt=(a,b)=>[X+.024*(u-(i?0:1)+a*w),y+height/2+.024*(v+b*h),z+.366];
+      trim.quad(pt(-.5,-.5),pt(.5,-.5),pt(.5,.5),pt(-.5,.5),[0,0,1],uv,cream);
+    }
+  }
+  W.solid(x,z,2.736,.734);
+  // Broad upright crowns in low red pots at the gallery piers.
+  for(const side of [-1,1]){
+    const X=x+(side<0?-1.86:2.024);
+    W.cyl('plain',X,y-.011,z,.166,.365,'#a64c30',8,.24);
+    W.cyl('plain',X,y+.333,z,.252,.058,'#8b3929',8);
+    W.solid(X,z,.505,.505);
+    for(let j=0;j<13;j++){
+      const a=j*2.4+side,c=Math.cos(a),s=Math.sin(a),r=.27+.15*Math.sin(j*1.7);
+      const H=.547+.42*(.42-r)/.3+.096*Math.cos(j*7);
+      const p=(t,h,w)=>[X+r*t*c-w*s,y+.35+h*H,z+r*t*s+w*c];
+      const tint=W.lin(['#537635','#759544','#38613a'][j%3]);
+      leaves.quad(p(.04,0,.021),p(.04,0,-.021),p(.64,.81,-.096),p(.64,.81,.096),[c,0,s],uv,tint);
+      leaves.quad(p(.64,.81,.096),p(.64,.81,-.096),p(1,1,-.007),p(1,1,.007),[c,0,s],uv,tint);
+    }
+  }
+}

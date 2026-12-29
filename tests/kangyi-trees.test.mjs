@@ -56,3 +56,22 @@ test('a low red hedge encircles the fountain inside the drive',()=>{
   }
   assert.equal(sectors.size,36,'missing section of the hedge');
 });
+
+test('broadleaf crowns overlook both northern lanes while trunks stay behind the hedges',()=>{
+  const rows=new Map();
+  for(const {x,z,s,k,growth} of plants.filter(t=>t.growth)){
+    assert.equal(k,0);
+    assert.ok(growth*s>.42&&growth*s<.69);
+    assert.ok(W.roadGap(x,z)>1.2);
+    for(const site of sites){
+      const dx=x-site.x,dz=z-site.z;
+      const u=(dx*site.fz-dz*site.fx)*site.mirror,v=dx*site.fx+dz*site.fz;
+      const distance=Math.hypot(Math.max(0,Math.abs(u)-site.width/2),Math.max(0,Math.abs(v)-site.depth/2));
+      assert.ok(distance>=6.25*s+.349,'crown against villa '+site.index);
+      if(u<1.5||u>site.width/2||v<site.depth/2||v>site.gate)continue;
+      assert.ok(site.gate-v>.70&&site.gate-v<.8);
+      rows.set(site.row,(rows.get(site.row)??0)+1);
+    }
+  }
+  for(const row of 'ABCD')assert.ok(rows.get(row)>=15,'missing shade in '+row);
+});

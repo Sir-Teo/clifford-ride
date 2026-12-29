@@ -1,3 +1,5 @@
+import {onUpper,upperCars,upperLift} from './yiyun-upper.js';
+export {yiyunBed} from './yiyun-upper.js';
 // The upper 倚云居 gate and the second, closed fire entrance. Road
 // distances increase northwards. Negative t is on the tower side.
 import {kerbFrame} from './kerb-frame.js';
@@ -50,6 +52,7 @@ function width(d,t){
   return w;
 }
 export function yiyunLift(x,z){
+  if(x< -1079.63&&z>=643&&z<=658){const h=upperLift(x,z);if(h)return h}
   const p=yiyunStation(x,z);
   if(!p)return 0;
   const [d,t]=p;
@@ -62,6 +65,7 @@ export function yiyunCut(x,z,i){
 }
 export function yiyunClear({x,z,k}){
   if(k>2)return false;
+  if(onUpper(x,z,1.22))return true;
   const p=yiyunStation(x,z);
   if(!p)return false;
   const [d,t]=p;
@@ -76,6 +80,7 @@ export function yiyunPlan(D){
   const original=D.items.filter(([x,z,k])=>k===4&&z>5580&&z<6400&&old.includes(x));
   if(original.length!==old.length)return D;
   const {cars,paint}=loopFleet(slots,'yiyunBay');
+  const upper=upperCars(paint);
   const replace=new Map(original.map((t,i)=>[t,cars[i]]));
   const lamps=new Map([[-10293,[594.54,-4.82]],[-10389,[631.21,4.74]],[-10632,[648.34,-4.78]],[-10702,[701.74,4.77]]]);
   for(const t of D.items)if(t[2]===3&&t[1]>5500&&t[1]<6700&&lamps.has(t[0])){
@@ -83,8 +88,8 @@ export function yiyunPlan(D){
     replace.set(t,[Math.round(10*x),Math.round(10*z),3,t[3]]);
   }
   const items=D.items.filter(([x,z,k])=>k>1||!yiyunClear({x:x/10,z:z/10,k}))
-    .map(t=>replace.get(t)??t).concat(cars.slice(old.length));
-  return {...D,items,yiyunCourt:{cars,paint}};
+    .map(t=>replace.get(t)??t).concat(cars.slice(old.length),upper);
+  return {...D,items,yiyunCourt:{cars,paint,upper}};
 }
 
 export function loopFleet(rows,flag,pos=yiyunPoint){

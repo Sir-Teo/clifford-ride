@@ -5,7 +5,10 @@ import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {yiyunGrade} from '../yiyun-grade.js';
 import {yiyunStreet} from '../yiyun-street.js';
-import {driveCentre,yiyunPlan,yiyunPoint as pos,yiyunStation as station,yiyunCut,yiyunLift,shoulders} from '../yiyun-parking.js';
+import {carLow} from '../models.js';
+import {parkingHeights,poseParkedCars} from '../parking-pose.js';
+import {onUpper} from '../yiyun-upper.js';
+import {yiyunBed,driveCentre,yiyunPlan,yiyunPoint as pos,yiyunStation as station,yiyunCut,yiyunLift,shoulders} from '../yiyun-parking.js';
 import {yueStopCars} from '../yue-stop.js';
 import {crescentBlocked} from '../crescent-club.js';
 import {obstructedParking} from '../parking-clearance.js';
@@ -109,7 +112,7 @@ test('only the upper of the two gates admits a rider and the blue board faces th
   const B={},signs=[],solids=[],part=(m,x,y,z)=>{check(x,z);assert.ok(Number.isFinite(y))};
   const plants=yiyunStreet({...W,buf:key=>B[key]??=new W.Buf(),box:part,cyl:part,
     V:(...p)=>new T.Vector3(...p),beam:(m,a,b)=>{check(a.x,a.z);check(b.x,b.z)},
-    solid:(x,z,w,d)=>{check(x,z);clear(x,z,Math.max(w,d)/2);solids.push([...station(x,z),w,d])},
+    solid:(x,z,w,d)=>{check(x,z);clear(x,z,Math.max(w,d)/2);const p=station(x,z);if(p)solids.push([...p,w,d]);else assert.ok(onUpper(x,z,.01))},
     sign:(...t)=>signs.push(t)});
   for(const {x,z} of plants)check(x,z);
   for(const {x,z} of plants.concat(westernGardens(D,roads,D.items,W.rng))){
@@ -133,5 +136,47 @@ test('only the upper of the two gates admits a rider and the blue board faces th
   for(const b of Object.values(B)){
     assert.ok(b.I.slice(0,b.ni).every(j=>j<b.nv));
     for(let j=0;j<b.nv*3;j+=3){check(b.P[j],b.P[j+2]);assert.ok(Number.isFinite(b.P[j+1]))}
+  }
+});
+
+test('booth 129 drive reaches the 6栋 parking row and supports all twenty tyres',()=>{
+  const bed=yiyunBed(ground),mesh={},walls=[];
+  yiyunStreet({...W,buf:key=>mesh[key]??=new W.Buf(),box(){},solid:(...args)=>walls.push(args),
+    V:(...p)=>new T.Vector3(...p),beam(){},cyl(){},sign(){}});
+  const lane=mesh.lane,surface=new T.BufferGeometry(),mats={lane:new T.MeshBasicMaterial()};
+  surface.setAttribute('position',new T.Float32BufferAttribute(lane.P.slice(0,lane.nv*3),3));
+  surface.setIndex(Array.from(lane.I.slice(0,lane.ni)));
+  const scene=new T.Scene();
+  scene.add(new T.Mesh(surface,mats.lane));
+  const {upper,paint}=D.yiyunCourt;
+  assert.equal(upper.length,5);
+  assert.ok(paint.get(upper[1]).c[0]>.8&&paint.get(upper[1]).c[2]<.1);
+  const a=upper.map(([x,z])=>({x:x/10,z:z/10})),m=new Float32Array(a.length*16);
+  for(const [i,{x,z}] of a.entries()){
+    assert.ok(D.items.includes(upper[i]));
+    new T.Matrix4().setPosition(x,ground(x,z),z).toArray(m,i*16);
+  }
+  poseParkedCars({a,m},Array(8).fill([carLow().g]),scene,mats,bed);
+  const samples=[];
+  for(let i=0;i<a.length;i++)for(const u of [-.82,.82])for(const v of [-1.35,1.35]){
+    const {x,y,z}=new T.Vector3(u,0,v).applyMatrix4(new T.Matrix4().fromArray(m,16*i));
+    samples.push([x,z,y]);
+  }
+  const path=[pos(driveCentre(-50),-50),[-1092,653.66],[-1102,654.44],[-1119.4,654.44],[-1131,650.91],[-1144,646.78]];
+  for(let j=1;j<path.length;j++){
+    const [x,z]=path[j-1],[X,Z]=path[j];
+    for(let i=0;i<140;i++)for(const delta of [-1.32,0,1.32]){
+      const u=x+(X-x)*i/140,v=z+(Z-z)*i/140+delta;
+      check(u,v);
+      assert.ok(yiyunLift(u,v)>0,[u,v].join());
+      assert.ok(!W.inside(W.pts(D.buildings[1119][4]),u,v));
+      assert.ok(!walls.some(([a,b,w,d])=>Math.abs(a-u)<w/2+.45&&Math.abs(b-v)<d/2+.45));
+      samples.push([u,v]);
+    }
+  }
+  const heights=parkingHeights(samples.map(t=>t[0]),samples.map(t=>t[1]),scene,mats,bed);
+  for(const [i,[x,z,y]] of samples.entries()){
+    if(y!=null)assert.ok(Math.abs(heights[i]-y)<.012,[x,z,y,heights[i]].join());
+    assert.ok(Math.abs(heights[i]-ground(x,z)-yiyunLift(x,z))<.055,[x,z,heights[i]-ground(x,z)-yiyunLift(x,z)].join());
   }
 });

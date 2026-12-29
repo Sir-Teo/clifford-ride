@@ -65,7 +65,7 @@ import {innerFuning} from './funing-inner.js';
 import {innerLift} from './funing-inner-plan.js';
 import {funingGarden,funingGardenLift} from './funing-garden.js';
 import {firstStop,firstStopLift} from './luyi-first-stop.js';
-import {yiyunClear,yiyunLift} from './yiyun-parking.js';
+import {yiyunBed,yiyunClear,yiyunLift} from './yiyun-parking.js';
 import {yiyunStreet} from './yiyun-street.js';
 import {northClear,northLift} from './yihu-north-plan.js';
 import {yihuNorth} from './yihu-north.js';
@@ -1129,7 +1129,7 @@ const surf=(x,z)=>{
     const y=driveFloor(x,z,ground)??arbourFloor(x,z,ground);
     if(y!=null)return y;
   }
-  if(D.yiyunCourt&&yiyunLift(x,z))return ground(x,z)+.171;
+  if(D.yiyunCourt){const h=yiyunLift(x,z);if(h)return ground(x,z)+h}
   if(D.xiaofengCourt&&benchLift(x,z))return ground(x,z)+.171;
   if(D.yihuLink){
     const y=garageFloor(x,z,ground);
@@ -1563,7 +1563,7 @@ function overheadCars(cars,x,z,limit,radiusSq){
 // Fit parked cars once, before splitting the same matrices across all LODs.
 {
   const o=by[4];
-  poseParkedCars(o,CARS.cars,S,W.mats,parkingBed,CARS.trim?by[5]:null);
+  poseParkedCars(o,CARS.cars,S,W.mats,D.yiyunCourt?yiyunBed(parkingBed):parkingBed,CARS.trim?by[5]:null);
   // The fitted covers follow two different body profiles. Leave the
   // fallback proxies bare when the detailed vehicle pack is unavailable.
   if(D.shan&&CARS.cars[2][0].attributes.kind)for(const [i,car] of o.a.entries()){

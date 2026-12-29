@@ -8,6 +8,7 @@ import {zebraCrossings} from '../tactile.js';
 import {yuxiuCars} from '../yuxiu-parking.js';
 import {parking} from '../yuxiu-drive.js';
 import {carLow,parkedCarSilhouette} from '../models.js';
+import {yiyunBed} from '../yiyun-parking.js';
 import {lotGround} from '../club-lot.js';
 import {parkingGround} from '../horizon-north.js';
 import {footprint,parkedModel,poseParkedCars,parkingHeights} from '../parking-pose.js';
@@ -108,7 +109,7 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   const scene=new T.Scene();
   for(const key of ['road','lane','pave','kerb','paint','plain','laneIron'])W.mats[key]=new T.MeshBasicMaterial();
   W.makeRoads(bays);W.flush(scene);
-  const bed=fitted?lotGround(parkingGround(W.ground)):W.ground;
+  const bed=fitted?yiyunBed(lotGround(parkingGround(W.ground))):W.ground;
   const surface=(x,z)=>{
     let y=0,p=0;
     for(const [a,b,r] of roadH.get(x,z)){
@@ -198,7 +199,8 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   // One hatchback at the stepping stones on 467.
   // Clear the overlapping cars at the north gate and the villa tracks.
   if(fitted)for(const [x,z] of [[-312.7,-581],[161.6,860.4]])assert.ok(!carsHere.some(t=>t.x===x&&t.z===z));
-  assert.equal(carsHere.length,fitted?7870:7499);
+  // Five occupied spaces at the bend beyond the 倚云居 booth.
+  assert.equal(carsHere.length,fitted?7875:7499);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

@@ -83,6 +83,7 @@ export function kangyiTrees(sites,lanes){
     }
   }
 
+  const fronts=[];
   for(const s of sites){
     const a=s.width/2,b=s.depth/2,rand=rng(s.seed+637);
     const bed=s.gate-b,point=(u,v)=>gardenPoint(s,s.mirror*u,v);
@@ -95,7 +96,8 @@ export function kangyiTrees(sites,lanes){
       // The narrow lane photograph has a row of leafy clipped crowns,
       // with only occasional palms visible above them.
       const k=bed<3.82?(s.seed%4===1?1:0):(rand()<.27?1:0);
-      tree(...point(u,v),k,.65+rand()*.29,s);
+      if(tree(...point(u,v),k,.65+rand()*.29,s)&&!k&&'ABCD'.includes(s.row))
+        fronts.push([plants.at(-1),...point(u,s.gate-.74),s]);
     }
     const n=Math.min(5,Math.floor(bed/.94));
     for(let j=0;j<n;j++){
@@ -192,6 +194,16 @@ export function kangyiTrees(sites,lanes){
       [t.x,t.z]=slots[j++];
       t.s=Math.min(t.s,.94,room(t.x,t.z).crown/6.25);
     }
+  }
+  // On 1093/1094 the clipped crowns rise above the gate lamps. Move the
+  // existing broadleaf trunks towards the inside edge of the front hedge,
+  // keeping their position in the seeded planting order and their lot.
+  for(const [t,x,z,s] of fronts){
+    const {root,crown}=room(x,z,s);
+    if(root<.56)continue;
+    t.x=x;t.z=z;
+    t.s=Math.min(.59,crown/6.25);
+    t.growth=Math.min(1.84,(.59+s.seed%7*.016)/t.s);
   }
   return plants.filter(t=>!inBlueGarden(t.x,t.z));
 }

@@ -1,6 +1,6 @@
 // Eastern court of the lower school. The aerial resolves the bow, blue
 // surface, circular pad and equipment footprint. See docs/kindergarten.md.
-import {sportsToys} from './school-kindergarten-sports.js';
+import {sportsToys,awardsBay} from './school-kindergarten-sports.js';
 const lift=.081,west=343,east=364.4,north=-55,south=-32;
 const white='#f3f1e8',stone='#d7d2c8',teal='#28a2ae',steel='#c1cbca',ink='#344d58';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
@@ -35,6 +35,15 @@ function pad(g,w,d){
       g.beginPath();g.ellipse(x,z,r*i/4,h*i/4,0,0,Math.PI*2);
       g.fillStyle='#1124442f';g.fill();
     }
+  }
+  // The awards gallery stands on the tan strip behind the border.
+  g.fillStyle='#3522204f';g.fillRect(2.59,.452,2.82,.852);
+  for(const x of [2.14,6.024]){
+    g.beginPath();g.ellipse(x,.87,.336,.31,0,0,Math.PI*2);g.fill();
+  }
+  g.fillStyle='#deb64d';
+  for(let i=0;i<8;i++){
+    g.beginPath();g.ellipse(8.39+i*1.5,3.39,.077,.077,0,0,Math.PI*2);g.fill();
   }
   // Soft contact shadows keep the platforms legible in flat light.
   for(const [x,z,r,h] of [[9.8,11.2,3.84,1.37],[8.45,13.48,.96,2.18],[13.28,11.25,1.9,.7]]){
@@ -106,7 +115,7 @@ function galleries(W,Y){
           panel(v,y+.997,.121,.465,1.295,'#324f54');
           panel(v+.427,y+.844,.127,.055,.326,steel);
         }
-        if(!j&&!b&&!awards){
+        if(!j&&!b&&!awards&&!(z===north&&Z===north&&i===0)){
           const colours=['#e6ae42','#bc6255','#63a69e','#91af69'];
           for(let k=0;k<6;k++){
             const v=u+.43+(k-2.5)*w/6;
@@ -135,7 +144,16 @@ function galleries(W,Y){
         box(L/2,y-.273,out,L,1.125,.217,teal);
         for(const v of [.915,1.086])box(L/2,y+v,out,L,.055,.061,steel,'metal');
         const n=Math.ceil(L/1.58);
-        for(let i=0;i<n;i++)box((i+.5)*L/n,y+.845,out,.048,.263,.049,steel,'metal');
+        // Both ends of each upright are concealed by the rail and
+        // parapet. Retain the four outside faces in the same batch.
+        const rails=W.buf('metal',x,z),colour=W.lin(steel);
+        for(let i=0;i<n;i++){
+          const [a,h,b]=P((i+.5)*L/n,y+.845,out);
+          for(const [u,v] of [[0,1],[1,0],[0,-1],[-1,0]]){
+            const pt=(s,k)=>[a+.024*(u+s*v),h+k,b+.024*(v-s*u)];
+            rails.quad(pt(-1,0),pt(1,0),pt(1,.263),pt(-1,.263),[u,0,v],uv,colour);
+          }
+        }
       }
     }
     box(L/2,10.835,out/2,L+.053,.31,out+.534);
@@ -244,4 +262,5 @@ export function makeKindergarten(W){
   galleries(W,y);
   play(W,y-.013);
   sportsToys(W,lift);
+  awardsBay(W,lift);
 }

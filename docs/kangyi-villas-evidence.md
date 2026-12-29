@@ -54,3 +54,13 @@ Both renderers now use the same joined hips and stepped rooms. The compact versi
 ## Fountain
 
 The [ground-level photograph](https://imgs.soufunimg.com/viewimage/house/2012_04/26/gz/1335424848981_000/1400x1050.jpg?t=1) shows open shell sculptures with pale pearls on a rocky plinth, inside three concentric basins. The [01:20 aerial](https://www.bilibili.com/video/BV1wt4y1s7S8/?t=80) shows the planting border and the three lobes of the central group. The game estimates the shell curvature, size, water levels and materials.
+
+## Shade on the two lanes north of the fountain
+
+At [the westward view on 1093](../index.html#survey/-691/381.5/272/-3/65/1.7) and [the eastward view on 1094](../index.html#survey/-738/428/91/0/68/1.7), much of the original planting disappeared behind the globe posts. The [lane photograph](https://img7.jiwu.com/xiaoqupic/20/0183/183526_m.jpg) puts the clipped crowns well above those posts, with gaps at driveways. The exact street in the photograph remains uncertain.
+
+* Follow the end of the curved row in the [45 s](https://www.bilibili.com/video/BV1wt4y1s7S8/?t=45), [50 s](https://www.bilibili.com/video/BV1wt4y1s7S8/?t=50) and [55 s](https://www.bilibili.com/video/BV1wt4y1s7S8/?t=55) aerial samples. The lane between straight rows of smaller roofs remains visible in stretches beneath crowns on both sides. The cars in those views do not identify permanent spaces.
+* Using the fountain reference and approximately 0.275 m per pixel from the villa plan, 1093 crosses [tile 427172, 227770](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227770/427172) near image row 158. Compare [Wayback release 13192](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227770/427172). The gap between A and B shows patches of paving through trees.
+* On 1094, [tile 427174, 227771](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227771/427174) near row 62 shows a wider band of trees between C and D. [The archived view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227771/427174) also shows cover through much of the block. The actual capture dates are uncertain.
+
+The game moves 74 existing broadleaf trees closer to their garden hedges and raises the crowns. The 0.74 m offset behind the gate line and individual heights are estimates. The test checks that the shaded rows still have over 1.2 m between each trunk centre and the lane edge. The same 3,123 garden plants serve both profiles. No driveways, gates or lane boundaries moved.
