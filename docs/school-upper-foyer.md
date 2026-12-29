@@ -1,6 +1,6 @@
 # Reading Month at Upper Elementary
 
-[Walk north into Upper Elementary](https://teozeng.dev/clifford-ride/#campus/upper). Beyond the library door, look left for a train on a green board. Across the hall, a blue board holds letters to book characters. Look closely at the paper models on the window ledges. Each has twelve pentagonal faces.
+[Walk north into Upper Elementary](https://teozeng.dev/clifford-ride/#campus/upper). Before the [two side halls](school-reading.md), look left for a train on a green board. Across the hall, a blue board holds letters to book characters. Look closely at the paper models on the window ledges. Each has twelve pentagonal faces.
 
 Beyond the last pair of windows, the right poster shows the reading goal for March 2025. Walk between the low shelves through the open door into the [classroom](https://teozeng.dev/clifford-ride/#school/classroom/1). The teaching station is on your left. Look for the three-legged stool and the counter beyond it. Turn around in the doorway to see across the circular lawn to [Lower Elementary](lower-portico.md).
 

@@ -183,22 +183,27 @@ for(const compact of [true,false])test('Upper Elementary opens onto the lawn, co
   cam.position.set(X+6,35.14,Z-14);
   assert.ok(hall.enclosed(cam),'classroom wall blocks the view');
   for(const d of foyerDoors('upper').slice(1)){
-    const at=doorstep(d,.49),p={x:X+at.x,y:33.52,z:Z+at.z,h:d.h,dx:Math.sin(d.h),dz:-Math.cos(d.h)};
-    assert.ok(hall.pass(p.x,p.z),d.id);
-    walk.advance(p);
-    const {id,room,marker,exit,body}=walk.state;
-    assert.equal(id,d.id);
-    assert.equal(avatar.root.parent,room.scene);
-    Object.assign(body,doorstep(exit,-.27),{h:exit.h+Math.PI,dx:-Math.sin(exit.h),dz:Math.cos(exit.h)});
-    assert.equal(walk.advance(p),p);
-    assert.equal(walk.state,null);
-    const back=doorstep(d);
-    assert.equal(p.x,X+back.x);
-    assert.equal(p.z,Z+back.z);
-    assert.equal(p.h,d.h+Math.PI);
-    assert.equal(avatar.root.parent,scene);
-    assert.equal(marker.mat.material.map.image.width,0);
-    assert.equal(room.floors.length,0);
+    const start=hall.arrival(null,0,d.id);
+    hall.update(start.x,start.z,start.y+1.62,0,0);
+    assert.equal(hall.location(start).id,d.id);
+    assert.ok(hall.pass(start.x,start.z),d.id);
+    for(const dir of [1,-1]){
+      for(let i=0;i<=55;i++){
+        const t=dir===1?i/55:1-i/55,at=doorstep(d,1.31-2.43*t);
+        const p={x:X+at.x,y:33.52,z:Z+at.z,h:dir>0?0:Math.PI,dx:0,dz:-dir};
+        hall.update(p.x,p.z,35.14,0,0);
+        assert.equal(hall.pass(p.x,p.z),true,d.id+' walk '+at.z);
+        assert.equal(hall.pass(p.x,p.z,35.14),true,d.id+' lens');
+        assert.equal(hall.location(p).id,at.z>d.z?'upper':d.id);
+        const old={...p};
+        assert.equal(walk.advance(p),undefined);
+        assert.deepEqual(p,old);
+        assert.ok(!walk.state);
+        assert.equal(avatar.root.parent,scene);
+      }
+    }
+    assert.equal(hall.pass(X+d.x,Z+d.z,36.08),false);
+    for(const s of [-1,1])assert.equal(hall.pass(X+d.x+s*1.027,Z+d.z),false);
     assert.equal(scene.getObjectByName(name),group);
   }
   hall.update(X,-82,35,0,0);

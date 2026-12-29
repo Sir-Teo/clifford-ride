@@ -2100,7 +2100,7 @@ const lowerCameras=schoolRooms.find(r=>r[0]==='lower')[4].map(([x,y,z,a,...rest]
 const lens=walkCamera({$,cam,player,look,key,resetInput,language:()=>lang,bookmark,
   room:()=>currentRoom()||(door&&player.z>=-125.1&&player.z< -115.5&&door.inside(player.x,player.z)?{id:'lower'}:null),
   cameraShots:id=>id==='lower'?lowerCameras:openRooms[id]==='sports'?door.sports.shots[id]:
-    openRooms[id]?door[openRooms[id]].shots:schoolRooms.find(r=>r[0]===id)?.[4],
+    openRooms[id]?door.upper.branches[id]??door[openRooms[id]].shots:schoolRooms.find(r=>r[0]===id)?.[4],
   frame:()=>door&&!interiors?.state?campusFrame(player,look):null,
   draw:()=>{tick(.001);renderWorld()},
   time:()=>setTime((time+1)%3),rain:()=>setRain(!weather.enabled)});

@@ -5,6 +5,9 @@ import {Mesh,MeshBasicMaterial,CanvasTexture,PlaneGeometry,SRGBColorSpace} from 
 import {makeSchoolRoom} from './school-room.js';
 import {schoolRooms} from './school-tour.js';
 import {walkLevels,roomFloor} from './school-walk.js';
+import {calligraphyExit} from './school-calligraphy.js';
+import {roboticsWayBack} from './school-robotics.js';
+import {computersWayBack} from './school-computers.js';
 import {landings} from './school-landings.js';
 import {foyers,openRooms,doorstep,entering,entrances,names} from './school-entries.js';
 
@@ -91,6 +94,25 @@ export function schoolInside(S,avatar,compact,teaching){
 function wayBack(id,{x,y,z}){
   // Leave the shelf rows or the reading tables along their own aisles
   // before pointing across the room at the door.
+  if(id==='stacks'&&(z<3.39||z>3.84)){
+    // Leave the table ends through a gap between angled chair backs.
+    // From the outer seats, keep to the narrow strip against the wall.
+    if(z>5.8&&z<8.6&&(x> -4.5&&x< -3.56||x< -1.3&&x> -2.38))
+      return [x< -3?-5:-.62,z<8?6.65:9.7];
+    if(x< -3.56)return x> -4.85?[-5,z]:[x,3.56];
+    if(x< -2.38){
+      if(z>8.6)return z<9.52?[x,9.72]:[-5,z];
+      return [x,3.56];
+    }
+    // Choose the nearer shelf end. The last row extends furthest
+    // towards the windows, so the return lane starts past x=4.25.
+    if(x< -.74)return [-.62,z];
+    if(z<3.03||z>4.21){
+      const end=z<3.03?3.79:z<6.46?4.04:4.3;
+      if(x> -.53&&x<end)return [x<1.94?-.62:4.52,z];
+    }
+    return [x,3.56];
+  }
   if(id==='hall'){
     // The two rows of portable nets leave a clear north-south lane
     // next to the west end. Stay in the aisle until past the posts.
@@ -131,10 +153,9 @@ function wayBack(id,{x,y,z}){
     }
   }
   if(id==='theatre'&&y>.01)return Math.abs(x)>.24?[0,13.67]:[0,8.11];
-  if(id==='calligraphy'){
-    if(x< -4.17)return [-3.38,4.82];
-    if(x>4.17)return [3.36,.617];
-  }
+  if(id==='calligraphy')return calligraphyExit(x,z);
+  if(id==='robotics')return roboticsWayBack({x,z});
+  if(id==='computers')return computersWayBack({x,z});
   if(id==='stage'){
     if(z>16){
       const a=Math.abs(x),aisle=a<3.33?0:Math.sign(x)*6.37;

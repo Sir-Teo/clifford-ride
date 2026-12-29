@@ -53,6 +53,8 @@ In the [CA basketball sequence at 01:53–01:56](https://www.bilibili.com/video/
 
 ## Three school films
 
+In the [Upper Elementary halls](school-reading.md), compare the low sockets, doorstops and kick plates with [the CA film at 00:18–00:22](https://www.bilibili.com/video/BV1ft411Q7r5/?t=18). The [later night shot](https://www.bilibili.com/video/BV1ft411Q7r5/?t=83) shows the divided lights in the passage. The film supplies school finishes. The room order is inferred.
+
 **30 November 2018 · 致我们洒在这里的青春**. [The first pass through Gate 1](https://www.bilibili.com/video/BV1ft411Q7r5/?t=2) places Administration straight ahead. The [close-up at 01:28](https://www.bilibili.com/video/BV1ft411Q7r5/?t=88) shows slotted drains beside the curved lawn and straight paving. After the drone shot the camera turns back to the opposite [小学 entrance at 01:49](https://www.bilibili.com/video/BV1ft411Q7r5/?t=109). The [plaza notes](academy-plaza.md) explain the north step, pillars, cladding and the two sets of lettering. The north plaza film view uses the earlier sign. The walk uses the gallery version.
 
 **11 June 2019 · Clifford International School graduation**. Compare [the opening](https://www.bilibili.com/video/BV1w4411K7jb/?t=3), [plaza paving at 02:03](https://www.bilibili.com/video/BV1w4411K7jb/?t=123) and the [low-angle approach](https://www.bilibili.com/video/BV1w4411K7jb/?t=203) with the [south facade](international-wing.md). The [lockers at 09:05](https://www.bilibili.com/video/BV1w4411K7jb/?t=545), [bench at 09:59](https://www.bilibili.com/video/BV1w4411K7jb/?t=599) and [gallery at 14:40](https://www.bilibili.com/video/BV1w4411K7jb/?t=880) informed the [locker bay](school-lockers.md). Leave [Room 510](https://teozeng.dev/clifford-ride/#showcase/510) and turn left. The labels suggest a fifth-floor setting. The actual room and floor remain uncertain.
@@ -65,7 +67,7 @@ In the [CA basketball sequence at 01:53–01:56](https://www.bilibili.com/video/
 
 **10 August 2023 · 祈福新村内线村巴1号线**. Compare [01:14 westbound](https://www.bilibili.com/video/BV19h4y1D7Ha/?t=74) with [06:13 eastbound](https://www.bilibili.com/video/BV19h4y1D7Ha/?t=373). The hedge, kiosk, bridge and street sequence locate the corner. The video provides no close view of Gate 5 or 十六街. See the [road notes](xueyuan-road.md) for the separate zebra crossing on 学院路.
 
-**30 March 2026 · 祈福新邨官方号**. [At 00:33](https://www.bilibili.com/video/BV1n3XeBtEWA/?t=33) a bicycle stands on a raised pad in front of a lit display. The [later shot](https://www.bilibili.com/video/BV1n3XeBtEWA/?t=139) shows the rear rack and pale enclosure. The [robotics exhibit](https://teozeng.dev/clifford-ride/#school/robotics/5) interprets the project. The room assignment is a modelling choice.
+**30 March 2026 · 祈福新邨官方号**. The [medal cases at 00:23–00:25](https://www.bilibili.com/video/BV1n3XeBtEWA/?t=23) inspired the lit cabinet on the way to robotics. [At 00:33](https://www.bilibili.com/video/BV1n3XeBtEWA/?t=33) a bicycle stands on a raised pad in front of a lit display. The [later shot](https://www.bilibili.com/video/BV1n3XeBtEWA/?t=139) shows the rear rack and pale enclosure. The [robotics exhibit](https://teozeng.dev/clifford-ride/#school/robotics/5) interprets the project. The room assignment is a modelling choice.
 
 ## Finding more views
 

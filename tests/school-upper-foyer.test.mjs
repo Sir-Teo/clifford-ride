@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {makeSchoolRoom} from '../school-room.js';
 import {makeFoyer,foyerDoors} from '../school-entries.js';
 
-for(const compact of [true,false])test('upper elementary reading displays and five clear approaches in '+(compact?'compact':'full'),()=>{
+for(const compact of [true,false])test('upper elementary reading displays and both wing approaches in '+(compact?'compact':'full'),()=>{
   const labels=[],old=globalThis.document;
   const g=new Proxy({fillText:t=>labels.push(t)},{get:(o,k)=>o[k]??(()=>{})});
   globalThis.document={createElement:()=>({getContext:()=>g})};
@@ -43,7 +43,7 @@ for(const compact of [true,false])test('upper elementary reading displays and fi
   const floor=room.floors[0];
   for(let z=-1.02;z> -9.3;z-=.1)
     for(const x of [-1.35,0,1.35])assert.ok(floor.safe(x,z),[x,z].join());
-  for(const d of foyerDoors('upper')){
+  for(const d of [foyerDoors('upper')[0],...[-1,1].map(s=>({x:2.35*s,z:-6.91,h:s*Math.PI/2,id:'branch'}))]){
     for(let i=.5;i<=1.8;i+=.1)
       assert.ok(floor.safe(d.x-i*Math.sin(d.h),d.z+i*Math.cos(d.h)),d.id);
   }

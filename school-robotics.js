@@ -36,7 +36,7 @@ function materials(W){
       g.fillText(['↑','→','↻','↓','+','×'][i%6],x+14,y+23);
     }
   },true);
-  for(const syllabus of [true,false])art(syllabus?'programme':'history',628,264,(g,w,h)=>{
+  for(const syllabus of [true,false])art(syllabus?'programme':'history',596,264,(g,w,h)=>{
     g.scale(w/768,h/304);
     const grad=g.createLinearGradient(0,0,768,304);
     grad.addColorStop(0,'#172d5b');grad.addColorStop(1,'#3b4971');
@@ -63,7 +63,7 @@ function materials(W){
       }
     }
   });
-  art('sensor',128,64,(g,w,h)=>{
+  art('sensor',256,96,(g,w,h)=>{
     g.fillStyle='#7a8991';g.fillRect(0,0,w,h);
     for(const x of [33,95]){
       for(const [r,c] of [[30,'#4c5460'],[27,'#eeeeec'],[22,'#96958e'],[19,black],[10,'#384651']]){
@@ -71,52 +71,95 @@ function materials(W){
       }
       g.fillStyle='#def6ff';g.beginPath();g.arc(x-7,25,3,0,pi*2);g.fill();
     }
+    // The trolley close-up shows a dark inner belt, small hubs, a
+    // silver side inset and a paper inventory tag on the blue casing.
+    g.fillStyle=black;g.fillRect(129,0,86,35);
+    g.fillStyle=azure;g.fillRect(141,11,60,13);
+    for(const x of [145,198])for(const [r,c] of [[8,steel],[4,ink]]){
+      g.beginPath();g.arc(x,17,r,0,2*pi);g.fillStyle=c;g.fill();
+    }
+    g.fillStyle='#e2dacc';g.fillRect(148,43,49,37);
+    g.strokeStyle='#c36959';g.lineWidth=3;g.strokeRect(151,46,43,31);
+    g.fillStyle='#b76d5d';for(let j=0;j<3;j++)g.fillRect(159,53+6*j,26-j*3,2);
+    g.fillStyle=pearl;g.fillRect(0,65,128,31);
+    for(let j=0;j<11;j++){
+      g.fillStyle=ink;g.fillRect(4+11*j,65,2.5,31);
+      g.fillStyle='#b5bbc1';g.fillRect(7+11*j,65,1,31);
+    }
+    // Stacked equipment visible through upright frosted cases.
+    g.fillStyle='#d6d8dc';g.fillRect(216,0,40,96);
+    for(let i=0;i<2;i++){
+      g.fillStyle='#959faf';g.beginPath();g.roundRect(219+i*19,5,15,85,6);g.fill();
+      for(const y of [18,78]){
+        g.fillStyle='#788697';g.beginPath();g.arc(226+i*19,y,6,0,2*pi);g.fill();
+      }
+    }
+    for(const u of [219,223,246,250]){
+      g.fillStyle='#fbfdff46';g.fillRect(u,0,3,96);
+    }
   });
 }
 
-// Round the ends of a continuous track and follow its perimeter with
-// contrasting cleats. The robots on the cart face the aisle, those on
-// the practice table straddle the dark line, facing along the tabletop.
+const tex=(x,y)=>[x/256,1-y/96];
+const crop=(x,y,w,h)=>[tex(x,y+h),tex(x+w,y+h),tex(x+w,y),tex(x,y)];
+
+// One closed belt per side. Lay the dark cleats along the entire wrap.
+// Each side plate shares ring vertices instead of overlapping boxes.
+function tread(W,point,u,tall,c,s){
+  const B=W.buf('sensor'),body=W.lin(tall?pearl:'#41464d'),rim=W.lin(pearl);
+  const edge=[];
+  for(const k of [-1,1])for(let i=0;i<=5;i++){
+    const a=i*pi/5;
+    edge.push([.035-.031*k*Math.cos(a),k*(.057+.031*Math.sin(a))]);
+  }
+  for(const j of [-1,1]){
+    const start=B.nv;
+    for(const [y,z] of edge){
+      const p=point(u+j*.015,y,z);
+      B.v(p.x,p.y,p.z,c*j,0,-s*j,...tex(172+455*z,17-475*(y-.035)),...rim);
+      if(B.nv-start>2)B.tri(start,B.nv-2,B.nv-1);
+    }
+  }
+  for(let i=0;i<edge.length;i++){
+    const a=edge[i],d=edge[(i+1)%edge.length];
+    const y=d[1]-a[1],z=a[0]-d[0],r=Math.hypot(y,z);
+    const p=(j,[h,b])=>point(u+j*.015,h,b).toArray();
+    const t=(i%6)*11;
+    B.quad(p(-1,a),p(-1,d),p(1,d),p(1,a),[-s*z/r,-y/r,-c*z/r],
+      i%6===5?crop(2,67,121,27):crop(2+t,67,11,27),body);
+  }
+}
+
 function robot(W,x,y,z,tall,heading=0){
-  const c=Math.cos(heading),s=Math.sin(heading),shell=tall?pearl:black;
+  const c=Math.cos(heading),s=Math.sin(heading);
   const point=(a,b,d)=>W.V(x+c*a+s*d,y+b,z-s*a+c*d);
   const part=(a,b,d,w,h,l,col,rx=0)=>W.box('plain',...point(a,b,d).toArray(),w,h,l,col,heading,rx);
   part(0,.024,0,.13,.037,.167,azure);
   part(0,.056,-.019,.106,.018,.138,'#183453');
+  const h=tall||.071;
+  if(tall)W.plane('sensor',x+.037,y+.075,z+.021,.028,.026,pearl,crop(148,43,49,37));
   for(const sign of [-1,1]){
-    const u=sign*.078;
-    part(u,.004,0,.029,.063,.132,shell);
-    part(u,.013,0,.029,.046,.161,shell);
-    part(u,.02,0,.029,.03,.177,shell);
-    part(u+sign*.015,.015,0,.006,.044,.123,black);
-    part(u+sign*.019,.021,0,.005,.033,.083,azure);
-    for(const end of [-1,1]){
-      const a=end*.057;
-      part(u+sign*.019,.022,a,.008,.029,.024,steel);
-      part(u+sign*.023,.029,a,.004,.015,.012,ink);
-    }
-    for(let j=0;j<11;j++)part(u,.066,-.06+j*.012,.029,.003,.003,tall?'#7b8086':steel);
-    for(let j=0;j<5;j++){
-      const a=j*pi/5;
-      part(u,.035+.031*Math.cos(a),.058+.031*Math.sin(a),.029,.003,.004,tall?ink:steel,a);
-    }
-    const cable=[point(.035*sign,.076,-.049),point(.042*sign,.104,-.012),
-      point(.029*sign,tall ? .158 : .104,.042),point(.026*sign,tall ? .164 : .074,.069)];
-    for(let i=1;i<cable.length;i++)W.beam('plain',cable[i-1],cable[i],.0035,.0035,sign>0?'#d5603e':trim);
+    tread(W,point,sign*.078,tall,c,s);
+    const cable=tall?
+      [point(.009*sign,.075,.016),point(.034*sign,.099,.089),
+        point(.032*sign,h-.026,.087),point(.026*sign,h+.002,.069)]:
+      [point(.035*sign,.076,-.049),point(.042*sign,.104,-.012),
+        point(.029*sign,.104,.042),point(.026*sign,.074,.069)];
+    for(let i=1;i<cable.length;i++)W.beam('plain',cable[i-1],cable[i],.0035,.0035,sign>0?trim:ink,true);
     part(.026*sign,.074,-.022,.017,.009,.036,alloy);
     part(.034*sign,.073,-.064,.014,.024,.012,azure);
+    if(tall)part(.019*sign,.058,.054,.009,h-.037,.023,alloy);
   }
-  const h=tall ? .163 : .071;
-  part(0,.058,.054,.045,h-.037,.023,tall?alloy:azure);
+  if(!tall)part(0,.058,.054,.045,h-.037,.023,azure);
   part(0,h,.068,.072,.038,.022,azure);
   part(0,h+.001,.084,.069,.034,.021,steel);
-  W.panel('sensor',...point(0,h+.001,.095).toArray(),.069,.034,heading);
+  W.panel('sensor',...point(0,h+.001,.095).toArray(),.069,.034,heading,pearl,crop(1,1,126,62));
   part(0,.079,-.012,.027,.006,.027,black);
 }
 
 function cart(W,shadow){
   const {box}=W;
-  const m=(...a)=>box('metal',...a),Z=1.584;
+  const m=(...a)=>box('metal',...a),Z=1.38;
   shadow(0,Z,1.02,.465,.58);
   for(const x of [-.495,.495])for(const z of [Z-.226,Z+.226]){
     m(x,.049,z,.031,1.143,.031,steel);
@@ -133,11 +176,10 @@ function cart(W,shadow){
       for(let j=0;j<9;j++){
         const x=.099*(j-4);
         box('plain',x,y+.029,Z,.094,.271,.377,j%2?'#bcc7cf':'#d2d6d5');
-        box('plain',x,y+.028,Z+.183,.012,.266,.023,trim);
-        box('plain',x,y+.169,Z+.191,.072,.051,.01,pearl);
-        box('plain',x,y+.198,Z+.198,.04,.009,.005,paint[(j+i)%8]);
+        W.panel('sensor',x,y+.032,Z+.19,.091,.264,0,(i+j)%4?pearl:'#a9b5c0',crop(217,1,38,94));
       }
-    }else for(let j=0;j<4;j++)for(const s of [-1,1])robot(W,(j-1.5)*.224,y+.03,Z+s*.112,true);
+    }else for(let j=0;j<4;j++)for(const s of [-1,1])
+      robot(W,(j-1.5)*.224,y+.03,Z+s*.112,s===1?.121:.163);
   }
 }
 
@@ -169,11 +211,11 @@ function station(W,shadow,x,z,index){
     const centre=mesh.v(x,.759,z,0,1,0,0,0,...col);
     const underside=mesh.v(x,.729,z,0,-1,0,0,0,...col);
     const ring=outline.map(([b,d])=>[x+v*b+u*d,z+v*d-u*b]);
+    const face=ring.map(([a,b])=>mesh.v(a,.759,b,0,1,0,0,0,...col));
+    const bottom=ring.map(([a,b])=>mesh.v(a,.729,b,0,-1,0,0,0,...col));
     for(let i=1;i<ring.length;i++){
       const [A,B]=ring[i-1],[C,D]=ring[i],n=Math.hypot(A-C,B-D);
-      const add=(a,b,y,s)=>mesh.v(a,y,b,0,s,0,0,0,...col);
-      mesh.tri(centre,add(A,B,.759,1),add(C,D,.759,1),
-        underside,add(C,D,.729,-1),add(A,B,.729,-1));
+      mesh.tri(centre,face[i-1],face[i],underside,bottom[i],bottom[i-1]);
       mesh.quad([A,.729,B],[C,.729,D],[C,.759,D],[A,.759,B],[(B-D)/n,0,(C-A)/n],[[0,0],[1,0],[1,1],[0,1]],col);
     }
     q(.705,.012,.705,.39,.716,.398,'#aed055');
@@ -217,7 +259,7 @@ function station(W,shadow,x,z,index){
 }
 
 export function makeRobotics(W){
-  const {block:p,shadow}=roomShell(W,9.6,9.6,3.68);
+  const {block:p,shadow}=roomShell(W,9.6,9.6,3.68,{doorway:{z:1.38,width:1.76,height:2.46}});
   materials(W);
   for(const z of [2.08,6.944])blueCurtain(W,4.444,z,3.116,'#9c9b8b');
   for(const s of [-1,1]){
@@ -231,7 +273,7 @@ export function makeRobotics(W){
     for(let i=0;i<(z===8.554?3:5);i++)for(let j=0;j<5;j++){
       const y=.123+i*.358,v=z+(j-2)*.379;
       p(-4.223,y,v,.26,.308,.353,['#387e8d','#3868a4','#d7bd83'][(i+j)%3]);
-      p(-4.079,y+.143,v,.03,.069,.104,pearl);
+      W.panel('plain',-4.091,y+.143,v,.104,.069,pi/2,pearl);
       p(-4.073,y+.243,v,.077,.026,.237,steel);
     }
   }
@@ -254,4 +296,31 @@ export function makeRobotics(W){
   p(-.131,1.06,9.504,4.639,1.324,.029,'#355553');
   p(-.131,1.013,9.453,4.72,.048,.115,trim);
   for(let i=0;i<3;i++)p(.23+i*.19,1.062,9.437,.121,.018,.016,paint[i]);
+}
+
+export function roboticsWayBack({x,z}){
+  // Pass the trolley on the door side. From the far wall, cross
+  // in front of it. From the middle aisle, go behind it instead.
+  if(z<.89&&x>-.94)return [-1.26,z];
+  if(z<1.84){
+    if(x< -4.35&&z<.9)return [-4.2,z];
+    if(Math.abs(x)<.8)return [Math.sign(x),z];
+    if(x>0)return [Math.max(.89,Math.min(x,4.05)),.63];
+    if(z<.96||z>1.54)return [x,1.28];
+    return;
+  }
+  if(z<2.01){
+    if(x< -1.03||x>2)return [x,1.43];
+    if(z<1.91)return [x,1.97];
+    return [-1.24,z];
+  }
+  // Chair backs narrow all three long aisles. Centre on a lane
+  // before approaching a table, and use the two clear cross aisles.
+  const a=Math.abs(x);
+  if(x< -4.35)return [-3.72,z];
+  if(z>9.08)return [x,8.88];
+  if(a>.18&&(z>8.68||z>4.91&&z<5.45))return [0,z];
+  const lane=a<2?0:x<0?-3.707:3.91;
+  if(Math.abs(x-lane)>.065)return [lane,z];
+  return [x,lane?1.39:1.97];
 }

@@ -32,6 +32,15 @@ export function directions(room,body,zh){
   const {x,z,h}=body;
   if(!Number.isFinite(x+z+h))return;
   const s=Math.sin(h),c=Math.cos(h);
+  if(room?.id==='upper'&&z< -4.6){
+    if(!room.reading&&Math.abs(s)>.61)return s<0?(zh?'左廊 · 图书馆和电脑室':'West hall · Library and computers'):
+      (zh?'右廊 · 机器人和书法教室':'East hall · Robotics and calligraphy');
+    if(room.reading&&Math.abs(s)>.58&&z> -10.1){
+      if(x*s<0)return zh?'前方 · 读书月大厅':'Ahead · Reading hall';
+      if(x< -10)return zh?'前方 · 电脑室':'Ahead · Computer room';
+      if(x>10.6)return zh?'尽头左转 · 书法教室':'Turn left at the end · Calligraphy';
+    }
+  }
   if(room?.hallway){
     if(s>.56&&x> -1.4)return zh?'前方 · 春季音乐会':'Ahead · Spring concert';
     if(s<-.56&&x<1.4)return zh?'前方 · 四楼羽毛球馆楼梯':'Ahead · Stairs to badminton on 4F';

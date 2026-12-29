@@ -17,6 +17,40 @@ const rows=[2.491,4.031,5.571,7.111],tables=[-1.488,1.488];
 const rect=(g,c,...a)=>{g.fillStyle=c;g.fillRect(...a)};
 const script='"Kaiti SC","KaiTi","STKaiti","Noto Serif CJK SC",serif';
 const words=['春风细雨竹林新','秋水清明远山青','白云轻舟过小桥','朝阳照水莲叶圆','心静手稳笔墨香','一笔一画写福字'];
+
+export function calligraphyExit(x,z){
+  // Pass the end of the tea table before turning into the west passage.
+  if(x< -4.08){
+    if(x< -11.22&&z<3.7){
+      const aisle=x< -14?-15.38:-12.58;
+      return Math.abs(x-aisle)>.15?[aisle,z]:[aisle,4.78];
+    }
+    return z<4.65||z>4.94?[x,4.78]:[-3.31,4.78];
+  }
+  if(x<11.19||x<11.74&&z<1.4){
+    // All three writing aisles meet in front of the demonstration table.
+    // First clear the chair backs and the corners of the window recess.
+    if(x<3.02||z>1.77){
+      if(z<1.54)return [x,1.64];
+      if(z<1.77)return [3.16,1.64];
+      if(z>8.04&&Math.abs(x)>3.54)return [x,7.8];
+      const aisle=Math.abs(x)<1?0:x<0?-3.31:3.16;
+      return Math.abs(x-aisle)>.12?[aisle,z]:[aisle,1.64];
+    }
+    if(x<11.19&&(z<.52||z>.78))return [x,.635];
+    return [12.13,.635];
+  }
+  // Come around the chest of drawers and turn between the timber jambs.
+  const side=Math.abs(x-14);
+  if(z<2.56){
+    if(side<.36)return;
+    if(side<1.62&&z<.69)return [x<14?12.13:15.87,z];
+    return z<1.68||z>1.89?[x,1.79]:[14,1.79];
+  }
+  if(side>1.41&&z<3.92)return [x,4.13];
+  if(side>.46&&z>7.53)return [x,7.31];
+  if(side>.46)return [14,Math.min(7,z+1)];
+}
 function pool(g,x,y,w,h,col){
   g.save();g.translate(x,y);g.scale(w,h);
   const l=g.createRadialGradient(0,0,0,0,0,1);
@@ -115,19 +149,19 @@ function materials({art,compact}){
 // three dark belt ribs and a tapered diffuser at the bottom.
 function lantern({cyl,beam,V},x,z,h){
   const y=h-1.034,body='#ffe48a';
-  cyl('plain',x,y+.64,z,.009,h-y-.64,dark,6);
+  cyl('plain',x,y+.64,z,.009,h-y-.64,dark,6,.009,0);
   cyl('plain',x,y+.652,z,.154,.037,ebony,8);
-  cyl('glow',x,y+.57,z,.245,.089,body,8,.151);
-  cyl('glow',x,y+.093,z,.246,.479,body,8);
-  cyl('glow',x,y,z,.159,.098,body,8,.246);
+  cyl('glow',x,y+.57,z,.246,.089,body,8,.151,0);
+  cyl('glow',x,y+.093,z,.246,.479,body,8,.246,0);
+  cyl('glow',x,y,z,.159,.098,body,8,.246,0);
   for(const d of [.088,.12,.156,.504,.539,.574])cyl('plain',x,y+d,z,.252,.008,ebony,8);
   cyl('plain',x,y-.011,z,.163,.021,dark,8);
   cyl('glow',x,y-.015,z,.106,.008,'#fff4c2',8);
   for(let i=0;i<8;i++){
     const a=i*pi/4,p=(r,d)=>V(x+r*Math.cos(a),y+d,z+r*Math.sin(a));
-    beam('plain',p(.153,.671),p(.249,.58),.011,.011,dark);
-    beam('plain',p(.249,.58),p(.249,.091),.01,.01,dark);
-    beam('plain',p(.249,.091),p(.156,0),.011,.011,dark);
+    beam('plain',p(.153,.671),p(.249,.58),.011,.011,dark,true);
+    beam('plain',p(.249,.58),p(.249,.091),.01,.01,dark,true);
+    beam('plain',p(.249,.091),p(.156,0),.011,.011,dark,true);
   }
 }
 
@@ -240,13 +274,13 @@ function card({buf,lin},x,y,z,s,n,angle=0){
 function chair({V,beam,box},x,z,yaw=0){
   const c=Math.cos(yaw),s=Math.sin(yaw);
   const p=(u,v,w)=>V(x+u*c+w*s,v,z-u*s+w*c);
-  const slat=(a,q,w,h)=>beam('plain',p(...a),p(...q),w,h,mahogany);
+  const slat=(a,q,w,h,open=true)=>beam('plain',p(...a),p(...q),w,h,mahogany,open);
   box('plain',x,.413,z,.412,.048,.395,'#93492c',yaw);
   for(const d of [-1,1]){
     for(const k of [-1,1])slat([.19*d,.009,.17*k],[.169*d,.415,.154*k],.039,.039);
     slat([.169*d,.415,.154],[.172*d,.826,.231],.034,.031);
     slat([0,.857,.232],[.172*d,.826,.231],.043,.049);
-    slat([.172*d,.826,.231],[.241*d,.865,.204],.033,.039);
+    slat([.172*d,.826,.231],[.241*d,.865,.204],.033,.039,false);
     slat([.169*d,.174,.17],[.169*d,.174,-.17],.026,.021);
   }
   slat([0,.414,.153],[0,.864,.233],.123,.031);
@@ -256,18 +290,18 @@ function chair({V,beam,box},x,z,yaw=0){
 function rack({V,beam,compact},b,x,z,angle){
   const c=Math.cos(angle),s=Math.sin(angle);
   const p=(u,v,w=0)=>V(x+c*u+w*s,.826+v,z+s*u-w*c);
-  const slat=(a,q,w,h)=>beam('plain',a,q,w,h,mahogany);
+  const slat=(a,q,w,h,open=true)=>beam('plain',a,q,w,h,mahogany,open);
   const frame=(u,v)=>p(u,.03+.279*v,.12*v);
   for(let i=0;i<=5;i++){
     const w=i%5?.011:.021,u=-.205+i*.082;
     slat(frame(u,0),frame(u,1),w,.018);
   }
-  for(let i=0;i<=4;i++)slat(frame(-.211,i/4),frame(.211,i/4),.019,i%4?.013:.026);
+  for(let i=0;i<=4;i++)slat(frame(-.211,i/4),frame(.211,i/4),.019,i%4?.013:.026,false);
   for(const k of [-1,1]){
     const u=.156*k;
-    slat(p(u,.012),p(u,.012,.214),.022,.024);
+    slat(p(u,.012),p(u,.012,.214),.022,.024,false);
     slat(frame(u,.626),p(u,.012,.201),.019,.026);
-    if(!compact)slat(frame(u,.074),p(u,.036,-.056),.018,.022);
+    if(!compact)slat(frame(u,.074),p(u,.036,-.056),.018,.022,false);
   }
   b(x,.837,z,.436,.032,.052,red,-angle);
 }
@@ -351,6 +385,15 @@ function worktables(W,b){
     cyl('plain',x,.826,.852,.04,.128,j%2?ivory:ink,8);
     cyl('metal',x,.946,.852,.028,.031,j%2?'#eec98e':gold,8);
   }
+  // Upright guides and a white lidded jar in the wide exchange picture.
+  for(let j=0;j<4;j++){
+    const u=1.459+j*.042,h=.244+Math.sin(j*3.71)*.036;
+    b(u,.824,.71,.039,h,.19,[dark,'#455031',gold,ivory][j]);
+    for(const y of [.832,.785+h])b(u,y,.807,.035,.009,.004,gold);
+  }
+  cyl('plain',1.511,.824,.955,.071,.134,'#ffffee',10,.061,0);
+  cyl('plain',1.511,.956,.955,.063,.022,'#fff8de',10,.038,0);
+  cyl('plain',1.511,.978,.955,.038,.014,ivory,10,.021,2);
 }
 
 export function makeCalligraphy(W){
@@ -419,8 +462,31 @@ function demonstration({art,panel},b){
   panel('examples',0,1.251,.103,3.172,1.583);
 }
 
-// Corridor view derived from the 2021 entrance picture.
-// A separate enclosure avoids inventing the route to the classroom.
+// Blue flowers face the corridor in the school photo. Reserve one corner
+// of the lettering atlas for the two forward facets of each porcelain pot.
+function porcelain(g){
+  rect(g,'#e1ded4',490,150,150,234);
+  for(const d of [-1,1]){
+    g.strokeStyle='#80919c';g.lineWidth=2;
+    g.beginPath();g.moveTo(565,343);
+    g.quadraticCurveTo(560+d*8,287,565+d*59,207);g.stroke();
+    for(let j=0;j<4;j++){
+      g.fillStyle=j%2?'#687998':'#476185';
+      g.beginPath();g.ellipse(565+d*(22+10*j),289-j*17,6,15,d*(1.68-j*.47),0,2*pi);g.fill();
+    }
+  }
+  for(const [x,y,r] of [[553,218,17],[578,258,11],[595,193,9]]){
+    for(let j=0;j<5;j++){
+      const a=2*pi*j/5;
+      g.fillStyle=j%2?'#375189':'#607ca4';
+      g.beginPath();g.arc(x+r*Math.cos(a),y+r*Math.sin(a),r*.69,0,2*pi);g.fill();
+    }
+    g.fillStyle=gold;g.beginPath();g.arc(x,y,r*.44,0,2*pi);g.fill();
+  }
+}
+
+// Corridor view derived from the 2021 entrance picture. The opening
+// behind the viewer, onto the Upper Elementary walk, is estimated.
 function entrance(W,b){
   const {box,cyl,beam,V,art,panel}=W;
   const x=14,z=2.604,h=3.37,wall='#f0e8db';
@@ -451,10 +517,17 @@ function entrance(W,b){
     for(const a of [1.252,2.271])panel('porch',x+s*a,0,z+.092,1.021,h);
     b(x+s*.791,0,z,.076,2.544,.249,ebony);
     b(x+s*1.031,.409,z+.127,.411,1.985,.091,dark);
+    // Recessed timber returns and hinge plates inside the inner opening.
+    b(x+s*.795,.018,z-.248,.108,2.431,.305,dark);
+    b(x+s*.731,.026,z-.339,.038,2.396,.063,mahogany);
+    for(const y of [.218,1.097,2.206])box('metal',x+s*.734,y,z-.144,.023,.093,.054,gold);
 
     b(x+s*2.767,0,(8.12+from)/2,.037,.094,8.12-from,steel);
+    b(x+s*1.96,0,8.064,1.76,h,.112,wall);
+    b(x+s*1.04,0,8.031,.08,2.45,.178,ebony);
   }
-  b(x,0,8.071,5.668,h,.112,wall);
+  b(x,2.53,8.064,2.16,h-2.53,.112,wall);
+  b(x,2.45,8.031,2.16,.08,.178,ebony);
   b(x,0,.01,5.691,h,.092,'#b79660');
   b(x,0,.302,2.574,.068,.529,'#573123');
   b(x,h,4.053,5.721,.077,8.121,'#eff1ee');
@@ -467,20 +540,18 @@ function entrance(W,b){
   art('hallName',640,384,(g,w,h)=>{
     rect(g,dark,0,0,w,h);
     g.fillStyle='#ffdf8f';g.textAlign='center';g.font='95px '+script;
-    g.fillText('孟丽红国学馆',320,115);
-    for(let j=0;j<2;j++){
-      g.save();g.translate(10,217+110*j);g.scale(1,1.04);
-      for(const [i,v] of [...(j?'纸上春山秀':'砚中秋水清')].entries()){
-        g.font='72px '+script;g.fillText(v,54+126*i,28);
-      }
-      g.restore();
-    }
+    g.fillText('孟麗紅國學館',320,115);
+    g.save();g.rotate(-pi/2);
+    letters(g,'硯中秋水清',-199,75,72,96,'#ffdf8f');
+    letters(g,'紙上春山秀',-326,75,72,96,'#ffdf8f');
+    g.restore();
+    porcelain(g);
   },true);
   panel('hallName',x,2.654,z+.159,1.798,.366,0,ivory,uv(.002,.611,.998,.998));
-  for(const d of [-1,1])for(let i=0;i<5;i++){
-    const u=i*.197;
-    const v=d>0?.01:.313;
-    panel('hallName',x+1.031*d,2.025-i*.355,z+.179,.336,.258,0,ivory,uv(.006+u,v,.196+u,v+.265));
+  for(const d of [-1,1]){
+    const v=d>0?.024:.355;
+    panel('hallName',x+1.031*d,.412,z+.174,.408,1.979,0,ivory,
+      [[.75,v],[.75,v+.253],[0,v+.253],[0,v]]);
   }
   const frame=(u,t,angle,w,h,n)=>{
     const s=Math.sin(angle),c=Math.cos(angle),y=1.012;
@@ -490,6 +561,7 @@ function entrance(W,b){
   };
   for(let i=0;i<2;i++)for(const d of [-1,1])frame(2.734*d,3.371+1.245*i,-d*pi/2,.875,1.832,i);
   frame(2.175,z+.168,0,.876,1.852,4);
+  b(x,h-.044,2.962,5.554,.046,.069,'#aeaaa7');
   for(const u of [-2.357,-1.404,0,1.404,2.357]){
     b(x+u,h-.093,2.962,.215,.095,.193,steel);
     cyl('glow',x+u,h-.121,2.962,.069,.031,'#fffbe0',8);
@@ -508,6 +580,8 @@ function entrance(W,b){
     b(u,y+.083,1.318,.036,.043,.038,gold);
   }
   for(const s of [-1,1]){
+    for(const t of [-1,1])panel('scrolls',x+s*(.426+t*.071),1.397,.538,.114,1.071,0,'#ffdc94',
+      uv(t<0?.214:.258,.178,t<0?.263:.308,.818));
     b(x+.429*s,1.162,1.086,.339,.296,.063,gold);
     b(x+.429*s,1.183,1.126,.294,.246,.029,ivory);
     panel('scrolls',x+.429*s,1.211,1.147,.246,.184,0,ivory,uv(.23,.165,.303,.787));
@@ -515,24 +589,41 @@ function entrance(W,b){
   cyl('plain',x,1.161,1.085,.063,.232,ivory,10,.039);
   for(let j=0;j<27;j++){
     const u=x+.248*Math.sin(j*2.443),y=1.715+.23*Math.cos(j*.88),t=1.085+.062*Math.cos(j);
-    beam('plain',V(x,1.357,1.085),V(u,y,t),.008,.008,'#847640');
+    beam('plain',V(x,1.357,1.085),V(u,y,t),.008,.008,'#847640',true);
     for(let k=0;k<3;k++)b(u+.027*Math.sin(k*4),y+.019*k,t,.048,.057,.046,j%3?'#ffcb41':'#f69925',j*1.48);
   }
   for(const d of [-1,1]){
     const u=x+d*1.588,t=3.094;
-    cyl('plain',u,0,t,.249,.041,'#b4a284',12);
-    cyl('plain',u,.04,t,.147,.302,'#faf9eb',12,.211);
+    cyl('plain',u,0,t,.249,.041,'#b1b0a9',12,.249,2);
+    cyl('plain',u,.04,t,.147,.302,'#faf9eb',12,.211,0);
     cyl('plain',u,.314,t,.226,.027,'#44587d',12);
-    cyl('plain',u,.341,t,.21,.016,'#423123',12);
-    for(let i=0;i<24;i++){
-      const a=i*2.398,h=.478+i*.047,r=.32-i*.008;
+    cyl('plain',u,.341,t,.21,.016,'#423123',12,.21,2);
+    for(const k of [-1,0]){
+      const pt=(i,y,r)=>[u+r*Math.sin(pi*i/6),y,t+r*Math.cos(pi*i/6)];
+      const a=(565+k*72)/640;
+      W.buf('hallName').quad(pt(k,.052,.151),pt(k+1,.052,.151),pt(k+1,.309,.206),pt(k,.309,.206),
+        [0,0,1],uv(a,.008,a+72/640,.601),W.lin('#cecdc8'));
+    }
+    for(let i=0;i<34;i++){
+      const a=i*2.398+d,h=.484+i*.033,r=.284-i*.004;
       const p=(k,v,m=0)=>V(u+Math.sin(a)*k+Math.cos(a)*m,v,t+Math.cos(a)*k-Math.sin(a)*m);
-      beam('plain',p(0,.346),p(r*.887,h+.066),.014,.018,'#677335');
-      const q=[p(r-.094,h-.06),p(r,h+.124,.114),p(r+.159,h+.118),p(r,h+.081,-.12)];
-      const E=q.map(p=>p.toArray()),A=q[1].sub(q[0]),B=q[3].sub(q[0]),normal=A.cross(B).normalize();
-      const shade=W.lin(['#557632','#82963a','#658326'][i%3]);
-      W.buf('plain').quad(...E,normal.toArray(),uv(0,0,1,1),shade);
-      W.buf('plain').quad(...E,normal.negate().toArray(),uv(0,0,1,1),shade);
+      beam('plain',p(0,.346),p(r-.114,h-.06),.009,.012,'#677335',true);
+      const root=p(r-.114,h-.06),tip=p(r+.197,h+.089+.132*Math.sin(i)),rib=p(r+.03,h+.106);
+      for(const k of [-1,1]){
+        const edge=p(r-.019,h+.041,k*.097);
+        const n=rib.clone().sub(root).cross(edge.clone().sub(root)).normalize();
+        const leaf=W.lin(['#64852a','#8eab36','#57912d'][i%3]);
+        const outer=p(r+.108,h+.055+.07*Math.sin(i),k*.102);
+        const vs=[root,rib,tip,outer,edge],buf=W.buf('plain');
+        for(const dir of [-1,1]){
+          const base=buf.nv;
+          for(const [j,v] of vs.entries()){
+            const shade=[.44,1,.85,.67,.56][j];
+            buf.v(v.x,v.y,v.z,n.x*dir,n.y*dir,n.z*dir,0,0,leaf[0]*shade,leaf[1]*shade,leaf[2]*shade);
+          }
+          buf.tri(base,base+1,base+4,base+1,base+3,base+4,base+1,base+2,base+3);
+        }
+      }
     }
   }
 }
@@ -577,10 +668,10 @@ function tea(W,b){
   b(x,.738,z,1.031,.069,2.616,'#aa5521');
   W.plane('teaBoard',x,.812,z,1.027,2.614);
   chair(W,x,.652,pi);
-  // Unglazed brick base, dark cap, two vertical scrolls behind the seat.
+  // The brick base lies flush with the wall. Only its room side is seen.
   for(let j=0;j<8;j++)for(let i=-9;i<=9;i++){
     const u=x+i*.329+(j%2)*.165;
-    b(u,.077*j,.027,.325,.074,.047,'#aa9175');
+    panel('plain',u,.077*j,.051,.325,.074,0,'#aa9175');
   }
   b(x,.619,.031,5.925,.044,.081,dark);
   // Porcelain pot, lid, upturned spout and bent handle on a shallow tray.
@@ -612,5 +703,12 @@ function tea(W,b){
     cyl('plain',x+.068*d,.859,t-.542,.057,.177,d<0?ivory:'#ad3426',10);
     cyl('metal',x+.068*d,1.032,t-.542,.059,.022,gold,10);
   }
-  b(x+.349,.815,t-.221,.099,.024,.356,'#765134');
+  // The photo shows a pale lid and a blue band on the left-hand cup.
+  cyl('plain',x-.164,.865,t+.016,.041,.066,ivory,12,.059,0);
+  cyl('plain',x-.164,.931,t+.016,.061,.008,'#536986',12,.061,0);
+  cyl('plain',x-.164,.939,t+.016,.061,.017,'#fff6de',12,.016,0);
+  cyl('plain',x-.164,.956,t+.016,.016,.011,'#536986',9,.018,2);
+  b(x+.349,.813,t-.175,.147,.009,.377,'#90694a');
+  b(x+.349,.822,t-.175,.149,.004,.365,'#a27650');
+  for(let j=-7;j<=7;j++)W.plane('plain',x+.349+j*.009,.816,t+.02,.006,.02,'#775237');
 }

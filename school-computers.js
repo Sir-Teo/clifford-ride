@@ -9,7 +9,7 @@ export const computerViews=[
 ];
 export function makeComputers(W){
   const {box,art,beam,V,cyl,panel,plane}=W;
-  const {block:b,shadow}=roomShell(W,9.6,8.7,3.48,{shades:true});
+  const {block:b,shadow}=roomShell(W,9.6,8.7,3.48,{shades:true,doorway:{z:1.38,width:1.76,height:2.46}});
   computerLesson(W,b);
   const pc='#272e33',desk='#dde2dc',edge='#a4b3ab';
   art('screen',384,224,(g,w,h)=>{
@@ -35,7 +35,7 @@ export function makeComputers(W){
     }
   });
   for(const row of [0,1,2,3]){
-    const z=1.94+row*1.52;
+    const z=2+row*1.5;
     for(const s of [-1,1])for(let j=0;j<4;j++){
       const x=s*(.956+.847*j);
       shadow(x,z,.811,.606);
@@ -46,8 +46,9 @@ export function makeComputers(W){
       b(x-.372,.014,z,.066,.684,.577,desk);
       b(x+.306,.012,z,.204,.682,.577,desk);
       b(x+.308,.125,z+.294,.161,.415,.028,'#394149');
-      b(x+.308,.472,z+.312,.105,.019,.016,steel);
-      for(let k=0;k<5;k++)b(x+.414,.27+k*.043,z,.017,.019,.323,edge);
+      panel('plain',x+.308,.472,z+.31,.105,.019,0,steel);
+      // Thin ventilation slots are flush with each individual cabinet.
+      for(let k=0;k<5;k++)panel('plain',x+.41,.27+k*.043,z,.323,.019,pi/2,'#8f9e96');
       // A tapered pedestal, foot, separate monitor lip and asset label.
       const Z=z-.122;
       if(open)foldingConsole(W,b,x,Z);
@@ -56,16 +57,16 @@ export function makeComputers(W){
         b(x,.748,Z-.047,.069,.263,.061,pc);
         b(x,.869,Z,.472,.305,.044,pc);
         b(x,.917,Z-.036,.293,.195,.045,ink);
-        b(x,.993,Z-.063,.113,.041,.012,trim);
+        panel('plain',x,1.008,Z-.061,.113,.041,pi,trim);
+        panel('plain',x,1.128,Z-.024,.068,.021,pi,steel);
         panel(row===2&&j%2?'maze':(row+j)%3===1?'logic':'screen',x,.893,Z+.024,.433,.258);
-        box('glow',x+.202,.879,Z+.026,.012,.007,.003,'#71ddba');
+        panel('glow',x+.202,.879,Z+.026,.012,.007,0,'#71ddba');
         // A cable from the back of each panel to the round desktop grommet.
-        cyl('plain',x-.105,.733,Z-.123,.024,.005,pc,8);
+        cyl('plain',x-.105,.733,Z-.123,.024,.005,pc,8,.024,2);
         const cable=[V(x-.069,.928,Z-.058),V(x-.087,.806,Z-.123),
           V(x-.119,.743,Z-.149),V(x-.105,.737,Z-.123)];
-        for(let k=1;k<cable.length;k++)beam('plain',cable[k-1],cable[k],.006,.006,pc);
-        b(x,.884,Z-.036,.167,.012,.036,'#191e23');
-        for(let k=0;k<6;k++)b(x-.117+.042*k,1.083,Z-.06,.025,.006,.004,pc);
+        for(let k=1;k<cable.length;k++)beam('plain',cable[k-1],cable[k],.006,.006,pc,true);
+        for(let k=0;k<6;k++)panel('plain',x-.117+.042*k,1.083,Z-.061,.025,.006,pi,pc);
       }
       b(x-.03,.734,z+.105,.351,.018,.121,pc);
       plane('keys',x-.03,.754,z+.105,.343,.118);
@@ -74,25 +75,30 @@ export function makeComputers(W){
       for(const k of [-1,1])b(x+.25+k*.013,.76,z+.119,.024,.009,.045,ink,0,-.132);
       b(x+.25,.761,z+.158,.047,.008,.032,ink);
       b(x+.25,.768,z+.117,.006,.006,.011,steel);
-      beam('plain',V(x+.25,.757,z+.101),V(x+.271,.753,z-.035),.006,.006,ink);
-      // Loose headsets rest on the return. Empty seats stay anonymous.
+      beam('plain',V(x+.25,.757,z+.101),V(x+.271,.753,z-.035),.006,.006,ink,true);
+      // Pale earcup rings and boom microphones in the elementary
+      // gallery. The headband joins the cups under their outer edges.
       if(!open&&(j+row)%3!==1){
         const X=x-.295;
         for(let k=0;k<8;k++){
           const p=i=>V(X+.072*Math.cos(i*pi/8),.749,z-.087*Math.sin(i*pi/8));
-          beam('plain',p(k),p(k+1),.013,.018,pc);
+          beam('plain',p(k),p(k+1),.013,.018,pc,true);
         }
-        for(const a of [-1,1])cyl('plain',X+a*.067,.736,z,.032,.043,pc,8);
+        for(const a of [-1,1])cyl('plain',X+a*.067,.734,z,.032,.043,pc,8,.027,2);
+        cyl('plain',X+.067,.777,z,.021,.004,'#abc578',8,.021,2);
+        const mic=V(X-.036,.743,z+.081);
+        beam('plain',V(X+.067,.758,z+.01),mic,.006,.006,pc,true);
+        b(mic.x,.735,mic.z,.033,.016,.017,pc,.43);
       }
       const v=z+.661+.047*Math.sin(j*7+row);
       shadow(x,v,.409,.401);
       b(x,.399,v,.416,.05,.402,edge);
-      b(x,.598,v+.174,.421,.211,.052,desk);
-      b(x,.809,v+.174,.383,.018,.051,desk);
-      for(const t of [-1,1])b(x+t*.145,.66,v+.203,.009,.108,.005,edge);
+      b(x,.598,v+.174,.421,.229,.052,desk);
+      for(const t of [-1,1])panel('plain',x+t*.145,.66,v+.202,.009,.108,0,edge);
       for(const a of [-1,1]){
-        b(x+a*.156,.009,v-.162,.034,.401,.035,steel);
-        b(x+a*.156,.009,v+.167,.034,.706,.035,steel);
+        // The ends of the posts terminate in the chair or on the floor.
+        b(x+a*.156,.188,v-.162,.034,.035,.411,steel,0,pi/2,0,true);
+        b(x+a*.156,.34,v+.167,.034,.035,.715,steel,0,pi/2,0,true);
       }
     }
   }
@@ -234,7 +240,8 @@ export function computerLesson(W,b,{height=3.48,depth=8.7,stationery}={}){
     }
     if(stationery)stationery(g);
   });
-  panel('labRules',-4.765,.95,5.277,5.962,2.246,pi/2,'#ffffff',
+  // Leave the Upper Elementary door reveal clear. Room 407 has its own layout.
+  panel('labRules',-4.765,.95,stationery?5.277:5.385,stationery?5.962:5.746,2.246,pi/2,'#ffffff',
     stationery?[[0,.25],[1,.25],[1,1],[0,1]]:undefined);
   // The classroom photo shows a low line of cables, small grommets and
   // a clean rear board. Preserve the empty field of that board.
@@ -245,4 +252,21 @@ export function computerLesson(W,b,{height=3.48,depth=8.7,stationery}={}){
     for(let i=0;i<10;i++)b(x,height-.034,3.114+i*.045,.482,.012,.019,ink);
   }
   for(const s of [-1,1])b(2.212+s*.058,1.791+.071*s,depth-.212,.025,.023,.015,red);
+}
+
+export function computersWayBack({x,z}){
+  // Leave the two banks of desks along the centre or a wall aisle.
+  // Stay on the desk side of the tall cupboard at the back left.
+  if(x>4.23&&z>8.25)return [4.12,z];
+  if(x< -4.26&&z>7.71)return [x,7.62];
+  if(z>7.45&&x> -4.21&&Math.abs(x)>.15){
+    if(z<7.625||z>7.73)return [x,7.68];
+    return [x< -3.6?-4.29:0,z];
+  }
+  if(z>1.4){
+    const aisle=Math.abs(x)<2?0:x<0?-4.27:4.19;
+    if(Math.abs(x-aisle)>.077)return [aisle,z];
+    return [x,1.16];
+  }
+  if(z<.94)return x< -4.35?[-4.22,z]:[x,1.19];
 }

@@ -21,8 +21,8 @@ export function upperDoorWall(batch,a,b,n,bottom,top,ground,paint,
   };
   let from=a,to=b;
   if(seam){
-    if(z<v)from=[x,-207.76];
-    else to=[x,-207.76];
+    if(z<v)from=[x,-220.12];
+    else to=[x,-220.12];
   }else{
     const at=t=>[x+t*(u-x),z+t*(v-z)];
     const centre=((north?highX:upperX)-x)/(u-x),radius=1.01/Math.abs(u-x);

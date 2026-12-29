@@ -6,7 +6,7 @@ const tire='#22232b',rim='#373f4d',silver='#bdc6c9',mint='#378761',dark='#171b26
 export function projectBike(W,X,Z){
   const yaw=2.18,c=Math.cos(yaw),s=Math.sin(yaw);
   const at=(u,v,w)=>W.V(X+u*c+w*s,.796+v,Z-u*s+w*c);
-  const rod=(a,b,r,col=dark,m='metal')=>W.beam(m,at(...a),at(...b),r,r,col);
+  const rod=(a,b,r,col=dark,m='metal',joined=false)=>W.beam(m,at(...a),at(...b),r,r,col,joined);
   const block=(x,y,z,w,h,d,col,m='metal',rx=0,rz=0)=>
     W.box(m,...at(x,y-h/2,z).toArray(),w,h,d,col,yaw,rx,rz);
   // Build round profiles about the hub axis for the tyres, rims,
@@ -28,6 +28,15 @@ export function projectBike(W,X,Z){
 
   block(0,-.019,0,1.296,.037,.416,'#969fa7');
   block(0,.001,0,1.284,.003,.407,'#bec5c9');
+  // The 00:31.68 close-up shows two stacked grey cases and a small
+  // yellow item between the stands. The marks are decorative.
+  for(const y of [.044,.127]){
+    block(.045,y,-.083,.154,.08,.128,'#b8c9c6');
+    block(.045,y,-.016,.139,.064,.009,'#dcdfda');
+    block(.094,y+.008,-.01,.017,.018,.008,dark);
+  }
+  for(let i=0;i<3;i++)block(-.003+i*.024,.116,-.01,.014,.014,.011,'#bb4238');
+  block(.061,.014,.125,.102,.023,.058,'#eaa72a','plain');
   const h=.302,r=.207;
   for(const x of [-.38,.38]){
     for(const k of [-1,1]){
@@ -48,7 +57,7 @@ export function projectBike(W,X,Z){
     for(let i=0;i<24;i++){
       const a=i*pi/12,b=a+(i%2?1:-1);
       rod([x+.016*Math.cos(b),h+.016*Math.sin(b),i%2?.023:-.023],
-        [x+.182*Math.cos(a),h+.182*Math.sin(a),0],.0026,steel);
+        [x+.182*Math.cos(a),h+.182*Math.sin(a),0],.0026,steel,'metal',true);
     }
     rod([x,h,-.075],[x,h,.075],.024,silver);
     round(x,h,.035,.049,.005,silver,24,4);
@@ -115,6 +124,11 @@ export function projectBike(W,X,Z){
   block(.371,.7,0,.329,.126,.187,'#e5dfcc','plain');
   for(const j of [-1,1]){
     const z=.098*j;
+    const segment=(u,v,w,h)=>{
+      const p=(a,b)=>at(u+a*w/2,v+b*h/2,.109*j).toArray();
+      W.buf('glow').quad(p(-1,-1),p(1,-1),p(1,1),p(-1,1),[s*j,0,c*j],
+        [[0,0],[1,0],[1,1],[0,1]],W.lin('#4aed9a'));
+    };
     for(const x of [.259,.339]){
       block(x,.701,z,.067,.049,.012,tire);
       block(x,.701,.105*j,.056,.039,.004,'#132738');
@@ -122,11 +136,11 @@ export function projectBike(W,X,Z){
         const u=x+(i-1)*.016*j;
         const one=x>.3&&!i;
         for(const k of [-1,0,1])if(!one&&(i!==2||k))
-          block(u,.701+k*.012,.109*j,.011,.002,.002,'#4aed9a','glow');
+          segment(u,.701+k*.012,.011,.002);
         for(const k of [-1,1])for(const q of [-1,1])if(one?q===j:i===2||k===q*j)
-          block(u+q*.005,.701+k*.006,.109*j,.002,.01,.002,'#4aed9a','glow');
+          segment(u+q*.005,.701+k*.006,.002,.01);
       }
-      block(x+.008*j,.689,.109*j,.002,.002,.002,'#4aed9a','glow');
+      segment(x+.008*j,.689,.002,.002);
     }
     for(const x of [.416,.471]){
       block(x,.701,z,.032,.042,.017,rim);

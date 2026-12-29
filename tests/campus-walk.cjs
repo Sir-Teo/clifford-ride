@@ -466,15 +466,44 @@ const walk=2.2,sprint=5.4;
         b.h=(i%2?1:-1)*Math.PI/2;
         room(id,'out');
       }
-      // Turn around in a side room and keep moving forward through its
-      // exit. Reversing with S must not be necessary.
-      start('upper');move('w',31,'upper');move('w',3.04);
-      b.h=Math.PI/2;move('w',4.05,'robotics');
-      b.h+=Math.PI;move('w',2.07,'upper');
-      if(Math.sin(b.h)>-.99)throw Error('Facing the wrong way on return');
+      // Upper Elementary is one walk. Use the outdoor controls for all
+      // four doors, the calligraphy exhibition passages and the return.
+      start('upper');
+      const readingHash=location.hash;
+      function reading(u,v,id='upper'){
+        const x=307.65+u,z=-188.04+v;
+        key.w=key.shift=1;
+        for(let i=0;i<250;i++){
+          const dist=Math.hypot(x-b.x,z-b.z);
+          if(dist<.004)break;
+          const a=b.x,c=b.z,feet=b.y;
+          b.h=Math.atan2(x-a,c-z);
+          tick(Math.min(.05,dist/sprint));
+          if(Math.hypot(b.x-a,b.z-c)>.28||Math.abs(b.y-feet)>.14||walker.parent!==ride.S)throw Error('Reading hall jump');
+        }
+        key.w=key.shift=0;
+        if(Math.hypot(x-b.x,z-b.z)>.015||(ride.interior||'out')!==id||location.hash!==readingHash)
+          throw Error('Upper Elementary '+[u,v,b.x,b.z,ride.interior,id,location.hash]);
+      }
+      function visit(u,v,id){
+        reading(u,v,id);
+        visited.push(id);
+        render();
+        if(R.info.render.triangles>66000||R.getContext().getError())throw Error(id+' render '+R.info.render.triangles);
+      }
+      reading(0,-6.91);reading(9.73,-6.91);visit(9.73,-13.58,'robotics');
+      reading(9.73,-6.91);reading(20,-6.91);visit(20,-25.22,'calligraphy');
+      const inkPath=[[20,-29.43],[18.13,-29.43],[18.13,-30.685],[9.16,-30.685],[9.16,-29.67],
+        [6,-29.67],[2.69,-29.67],[2.69,-26.52],[-8,-26.52]];
+      for(const [x,z] of [...inkPath,...inkPath.reverse()])reading(x,z,'calligraphy');
+      reading(20,-6.91);reading(-9,-6.91);visit(-9,-20.27,'stacks');
+      reading(-9,-6.91);reading(-20.24,-6.91);reading(-20.24,-10.51,'computers');
+      reading(-20.6,-11.04,'computers');visit(-20.6,-15.16,'computers');
+      reading(-20.6,-11.04,'computers');reading(-20.24,-10.1);reading(-20.24,-6.91);
+      reading(0,-6.91);reading(0,1.5,'out');
       return visited;
     },{walk,sprint});
-    assert.equal(visits.length,23);
+    assert.equal(visits.length,27);
     await p.click('#campusButton');
     await p.click('#campusClose');
     await p.click('#bMap');await tick(4,true);
@@ -506,6 +535,6 @@ const walk=2.2,sprint=5.4;
     assert.ok(route.metres>650&&route.metres<670);
     assert.equal(route.error,0);
     assert.deepEqual(errors,[]);
-    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, both gates, 15 Open Day classrooms, International, Secondary and Recreation Center stairs and return passed');
+    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, both gates, 15 Open Day classrooms, Upper Elementary wings, International, Secondary and Recreation Center stairs and return passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

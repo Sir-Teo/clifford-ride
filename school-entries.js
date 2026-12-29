@@ -3,6 +3,7 @@
 import {campusPose} from './international-axis.js';
 import {studioDoors} from './international-plan.js';
 import {passageRooms} from './school-passage.js';
+import {readingDoors,hallMouth} from './school-reading-hall.js';
 import {reading,upperFoyer} from './school-upper-foyer.js';
 import {highFoyer} from './school-high-foyer.js';
 import {gymDoorZ} from './school-apron.js';
@@ -18,7 +19,7 @@ export const foyers={
   sports:['Recreation Center','体艺综合楼','arena','fitness','stage','hall','dance']
 };
 // Walking, directory shortcuts and labels all use the same open sills.
-export const openRooms={classroom:'upper',ca:'high',dance:'sports',arena:'sports',fitness:'sports',stage:'sports',hall:'sports'};
+export const openRooms={classroom:'upper',stacks:'upper',computers:'upper',robotics:'upper',calligraphy:'upper',ca:'high',dance:'sports',arena:'sports',fitness:'sports',stage:'sports',hall:'sports'};
 export const entrances=[
   ...passageRooms,
   {id:'upper',x:upperX,z:upperZ,h:0},
@@ -30,6 +31,7 @@ export const entrances=[
   {id:'cafeteria',x:345.45,z:46,h:east}
 ];
 export function foyerDoors(id){
+  if(id==='upper')return [{id:'classroom',x:0,z:-9.89,h:0},...readingDoors];
   return foyers[id].slice(2).map((id,i)=>i?
     {id,x:(i%2?-1:1)*2.195,z:i<=2?-3.13:-6.91,h:i%2?west:east}:
     {id,x:0,z:-9.89,h:0});
@@ -65,8 +67,8 @@ export function roomDoors(W,doors,originX=0,originZ=0,openExit=false){
   art('doorLabels',512*scale,128*count*scale,g=>{
     if(scale!==1)g.scale(scale,scale);
     for(const [i,d] of doors.entries()){
-      const [en,zh]=d.id==='stage'?['Spring concert','春季音乐会']:
-        d.id==='hall'?['Badminton    4F    →','羽毛球馆    四楼    →']:d.id==='exit'?['Exit','出口']:names(d.id);
+      const [en,zh]=d.label|| (d.id==='stage'?['Spring concert','春季音乐会']:
+        d.id==='hall'?['Badminton    4F    →','羽毛球馆    四楼    →']:d.id==='exit'?['Exit','出口']:names(d.id));
       g.fillStyle=d.id==='exit'?'#176947':'#155652';g.fillRect(0,128*i,512,128);
       g.fillStyle='#ffe2a9';g.fillRect(0,i*128+122,512,6);
       g.textAlign='center';g.fillStyle=cream;
@@ -80,7 +82,7 @@ export function roomDoors(W,doors,originX=0,originZ=0,openExit=false){
     const outside=d.id==='exit',lo=1-(i+1)/count,hi=1-i/count;
     if(outside&&openExit||openRooms[d.id]){
       // Only the name board spans the opening. Attach it to the lintel.
-      const y=d.id==='hall'||d.id==='stage'?1.64:d.id==='dance'?2.667:outside?2.576:openRooms[d.id]==='sports'?2.56:2.482;
+      const y=d.label?d.y:d.id==='hall'||d.id==='stage'?1.64:d.id==='dance'?2.667:outside?2.576:openRooms[d.id]==='sports'?2.56:2.482;
       b(0,y,-.074,1.76,.49,.088,teal);
       panel('doorLabels',x-s*.023,y+.03,z-c*.023,1.72,.425,a,cream,[[0,lo],[1,lo],[1,hi],[0,hi]]);
       continue;
@@ -113,6 +115,15 @@ export function makeFoyer(W,id){
   W.mats.hallPanes=W.mats.glow.clone();
   const col={sports:'#416388',high:'#35616e',upper:'#297967'}[id];
   const doors=foyerDoors(id);
+  if(id==='upper'){
+    // Bilingual sign pairs on the approach, actual door plates in the hall.
+    for(const d of doors.slice(1)){
+      const side=d.x<0?-1:1,west=side<0,far=Math.abs(d.x)>16;
+      const [en,zh]=names(d.id);
+      doors[doors.indexOf(d)]={id:d.id,x:2.26*side,h:side*east,z:-3.13,y:far?1.11:1.64,
+        label:west?[en+' →',zh+' →']:['← '+en,'← '+zh]};
+    }
+  }
   // The west foyer runs back far enough to keep the studio windows
   // within the surveyed wall. The last rug sits behind the open pair.
   const extra=id==='sports'?3.45:0,mid=-5+extra/2;
@@ -139,7 +150,14 @@ export function makeFoyer(W,id){
     // The CA classroom shares the last bays of the east wall. The
     // studio mirror has its own backing behind the sports hall wall.
     const shared=id==='high'&&s===1,dance=extra&&s===1;
-    const gap=shared?.58:dance?.742:extra?.895:0,at=extra&&s<0?-3.13:-6.91;
+    const upper=id==='upper';
+    const gap=shared?.58:dance?.742:extra?.895:upper?.878:0,at=extra&&s<0?-3.13:hallMouth;
+    if(upper){
+      b(x,2.48,at,.12,.85,gap*2,cream);
+      for(const d of [-1,1])b(x,0,at+d*gap,.219,2.51,.081,teal);
+      b(x,2.416,at,.219,.102,gap*2+.08,teal);
+      b(x,.001,at,.234,.008,gap*2,trim);
+    }
     if(shared)b(x,0,-2.63,.12,3.33,5.69,'#f6f1e5');
     if(dance)b(x,2.59,-6.91,.12,.74,2*gap,'#f6f1e5');
     if(extra&&!dance)b(x,2.4,at,.12,.93,2*gap,'#f6f1e5');
@@ -152,7 +170,7 @@ export function makeFoyer(W,id){
     }
     b(1.947*s,.004,mid,.061,.004,10.36+extra,col);
     const panes=id==='upper'?[-1.15,-8.9]:[-1.15,-5.04,-8.9];
-    if(!doors.some(d=>d.z===-6.91&&Math.sign(d.x)===s))panes.push(-6.91);
+    if(!upper&&!doors.some(d=>d.z===-6.91&&Math.sign(d.x)===s))panes.push(-6.91);
     for(const z of panes){
       b(2.31*s,1.19,z,.09,1.74,1.48,trim);
       box('hallPanes',2.251*s,1.23,z,.035,1.64,1.4,'#d7e9e9');

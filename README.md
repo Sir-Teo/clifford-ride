@@ -8,7 +8,7 @@ Pass the [school-zone warning](docs/west-warning.md) on 学院路. For the short
 
 [Walk into Clifford School](https://teozeng.dev/clifford-ride/#walkschool). Start on the circular lawn, head up the two steps and walk through the open teal door. Keep walking through the classroom and reading gallery to the courtyard. Step up to a labelled door to enter a room. Follow the compass back to the exit mat to leave. Tap the minimap or press **E** for [41 outdoor starts](docs/campus-grounds.md) and [30 rooms and courtyards](docs/school-tour.md). Try the [track](https://teozeng.dev/clifford-ride/#campus/track), [International Building](https://teozeng.dev/clifford-ride/#campus/international) or [pool](https://teozeng.dev/clifford-ride/#campus/pool).
 
-[Walk into Upper Elementary](https://teozeng.dev/clifford-ride/#campus/upper). Go straight under the portico, between the [Reading Month displays](docs/school-upper-foyer.md) and into the classroom. Turn around at the teaching desk to see across the lawn to the [Lower Elementary entrance](docs/lower-portico.md). The classroom sits on the ground floor for this walk. The school places its English rooms upstairs.
+[Walk into Upper Elementary](https://teozeng.dev/clifford-ride/#campus/upper). Under the portico, continue to the [Reading Month displays](docs/school-upper-foyer.md). Follow the [left hall](docs/school-reading.md) to the library and computer room or turn right for robotics and the paintings leading to the calligraphy studio. The English classroom is straight ahead. Turn around at the teaching desk to see across the lawn to the [Lower Elementary entrance](docs/lower-portico.md). The classroom sits on the ground floor for this walk. The school places its English rooms upstairs.
 
 [Four school photographs in 3D](docs/campus-grounds.md#four-photographs) · Visit the [skylights](https://teozeng.dev/clifford-ride/#campus/skylights), [pink tile path](https://teozeng.dev/clifford-ride/#campus/dormpath), [tiled courtyard](https://teozeng.dev/clifford-ride/#campus/lightwell) and [alumni assembly](https://teozeng.dev/clifford-ride/#school/stage/7). Tap the camera or press **P** before moving at the first three stops to frame the view.
 
@@ -265,7 +265,7 @@ See [city research, map updates and checks](docs/city-methods.md) for the New Yo
 ## Files
 
 - `navigation.js` handles road queries and parking clearance. `follower.js` selects turns for traffic.
-- `third-person.js` and `foot-avatar.js` control the player and camera. `school-door.js` connects the courtyard, both elementary classrooms and the International Building. `school-teaching-walk.js` connects the Upper Elementary reading hall and the Secondary staircase to their classrooms. `school-entries.js` and `school-inside.js` handle the other thresholds.
+- `third-person.js` and `foot-avatar.js` control the player and camera. `school-door.js` connects the courtyard, both elementary classrooms and the International Building. `school-teaching-walk.js` connects the Upper Elementary foyer and the Secondary staircase to their classrooms. `school-reading.js` places the two side halls and four open rooms in the same building. `school-entries.js` and `school-inside.js` handle the other thresholds.
 - `controls.js` handles the Places menu. `ride-starts.js` stores street bookmarks.
 - `route-graph.js` and `routing.js` calculate routes for the separate WebGL-free map. `plan-ui.js` and `ride-charts.js` show the route and elevation.
 - `static-range.js` reduces offscreen geometry in street and shadow draws. `metro.js` validates station placement.
