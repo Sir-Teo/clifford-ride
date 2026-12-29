@@ -58,7 +58,7 @@ export function overlaps(x,z,s,c,w,l,other){
 }
 
 export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,surf,veh,trafficOffset}){
-  let car,active=false,inside=false,reversing=false,orbit=0,tilt=0,hold=0,arm=7.65,yaw=0;
+  let car,active=false,orbit=0,tilt=0,hold=0,arm=7.65,yaw=0;
   const width=model.halfWidth,length=model.halfLength;
   const offsets=[0,length-.78,.78-length];
   function clear(x,z,h){
@@ -121,7 +121,6 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
     const {x,z,h}=car;
     const fit=movingPose(x,z,Math.sin(h),-Math.cos(h),model.axles,ground,lift);
     car.y=surf(x,z)+fit.rise;
-    car.pitch=fit.pitch;car.bank=fit.bank;
     model.lighting.parked=!active;
     model.update({...car,...fit,travel,night,dt});
   }
@@ -129,7 +128,7 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
     const spot=start(pos);
     if(!spot)return false;
     car={x:spot.x,z:spot.z,h:spot.h,v:0,steer:0,throttle:0,brake:false};
-    active=model.root.visible=true;inside=reversing=false;
+    active=model.root.visible=true;
     orbit=tilt=hold=0;arm=7.65;yaw=car.h;
     pose(0,night,0);
     Object.assign(player,{x:car.x,y:car.y,z:car.z,h:car.h,dx:0,dz:0,v:0,tunnel:null,on:nearRoad(car.x,car.z,street)});
@@ -138,7 +137,7 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
   function park(){
     if(!active)return;
     car.brake=false;car.v=car.steer=car.throttle=0;
-    setSeat(false);active=false;pose(0,0,0);
+    active=false;pose(0,0,0);
   }
   function exit(player){
     if(!active)return false;
@@ -156,25 +155,12 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
   }
   function move(player,dt,axes,night){
     const d=driveStep(car,dt,axes,clear,model.axles?.rear);
-    if(car.v<-.015)reversing=true;
-    else if(car.v>.015||axes.gas>0&&car.v===0)reversing=false;
     pose(d,night,dt);
     const dx=car.x-player.x,dz=car.z-player.z;
     Object.assign(player,{x:car.x,z:car.z,h:car.h,y:car.y,v:car.v,dx,dz,on:nearRoad(car.x,car.z,street)});
     player.dist+=Math.abs(d);
   }
-  function setSeat(enable){
-    if(!active)return;
-    inside=!!enable;
-    model.root.visible=!inside;
-    orbit=tilt=hold=0;yaw=car.h;
-  }
   function orbitBy(dx,dy){
-    if(inside){
-      orbit=clamp(orbit+dx*.0047,-1.54,1.54);
-      tilt=clamp(tilt+dy*.0037,-.414,.245);hold=.97;
-      return;
-    }
     orbit=turn(orbit+dx*.005);tilt=clamp(tilt+dy*.0035,-.18,.55);hold=.96;
   }
   function camera(dt,aspect,zoom){
@@ -182,31 +168,19 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
     if(!hold&&Math.abs(car.v)>.3){
       orbit*=Math.exp(-dt*3.6);tilt*=Math.exp(-dt*3.6);
     }
-    if(inside){
-      // A rear bumper camera stays on while stopped in reverse. Moving
-      // forward brings back the same seat and resets the head turn.
-      if(reversing){
-        orbit=tilt=0;
-        const s=Math.sin(car.h),c=Math.cos(car.h);
-        const rearAxle=model.axles?.rear??1.35,rearOverhang=length-rearAxle;
-        const x=car.x-s*length,z=car.z+c*length,y=car.y+1.02;
-        return {rear:true,rearAxle,rearOverhang,x,y,z,tx:x-6*s,ty:y-1.8,tz:z+6*c};
-      }
-      return {seat:true,down:.139+tilt,turn:orbit};
-    }
     yaw+=turn(car.h-yaw)*(1-Math.exp(-dt*8.8));
     const a=yaw+orbit,s=Math.sin(a),c=Math.cos(a);
     const desired=(7.65+Math.abs(car.v)*.092+Math.max(0,1-aspect)*3.1)*zoom;
-    let reach=desired;
+    let length=desired;
     for(let d=1.8;d<desired;d+=.36){
       const x=car.x-s*d,z=car.z+c*d;
-      if(blocked(x,z)||ground(x,z)>car.y+1.9+d*.23){reach=d-.5;break}
+      if(blocked(x,z)||ground(x,z)>car.y+1.9+d*.23){length=d-.5;break}
     }
-    arm=Math.min(reach,arm+(reach-arm)*(1-Math.exp(-dt*5)));
+    arm=Math.min(length,arm+(length-arm)*(1-Math.exp(-dt*5)));
     const x=car.x-s*arm,z=car.z+c*arm;
     const y=Math.max(ground(x,z)+1.01,car.y+1.54+arm*(.246+tilt));
     return {x,y,z,tx:car.x+s*3.3,ty:car.y+1.1,tz:car.z-c*3.3};
   }
-  return {enter,move,park,exit,setSeat,get seat(){return inside},orbitBy,camera,clear,speedLimit,get active(){return active},get car(){return car},
+  return {enter,move,park,exit,orbitBy,camera,clear,speedLimit,get active(){return active},get car(){return car},
     get actor(){return car&&model.lighting}};
 }

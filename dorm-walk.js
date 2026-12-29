@@ -11,12 +11,15 @@ const centre=z=>{
   return 268.56+(arcade-268.56)*t*t*(3-2*t);
 };
 const radius=z=>half+(1.95-half)*clamp((-48-z)/5);
+// The near corner of the turn flares out into the main walk.
+const flare=z=>.72*clamp(1+(z-join)/.96)**3;
 const level=(x,z,g)=>.057+clamp((-48-z)/5)*(33.589-g(x,z)-.057);
 
 export function dormWalkLift(x,z,g){
   if(z< -53||z>axis+half||x<gate||x>305.28)return 0;
   if(z>=join)return .057;
-  return Math.abs(x-centre(z))<=radius(z)+.0001?level(x,z,g):0;
+  const d=x-centre(z);
+  return Math.abs(d)<=radius(z)+.0001+(d>0?flare(z):0)?level(x,z,g):0;
 }
 export function dormWalkPlant(x,z){
   if(z< -53||z> -11.75||x<259||x>306)return false;
@@ -48,33 +51,42 @@ function stone(W){
 
 function paving(W){
   const B=W.buf(stone(W),274,-23),edge=W.buf('white',274,-23);
-  const pink=W.lin('#c4929a'),white=W.lin('#d2dcdf'),rim=W.lin('#978982');
-  // Each band consists of two red tiles, twelve light ones and two red
-  // tiles. Turn the last five metres into a shallow splay to the arcade.
+  const margin=W.buf('vergeSprays',274,-23);
+  const pink=W.lin('#cb9fa9'),white=W.lin('#c5cdd1'),rim=W.lin('#978982');
+  // Fourteen tiles across. Keep the double pink line unbroken where
+  // the branch joins, and ease the near edge out around the corner.
+  const inner=5/7;
   const path=(length,main)=>{
     const point=(d,u,down=0)=>{
-      const x=main?gate+d:centre(join-d)+u*radius(join-d);
+      const x=main?gate+d:centre(join-d)+u*radius(join-d)+Math.max(0,u)*flare(join-d);
       const z=main?axis+u*half:join-d;
       return [x,W.ground(x,z)+level(x,z,W.ground)-down,z];
     };
     for(let j=0;j*.48<length;j++){
-      const a=j*.48,b=Math.min(a+.48,length),atTurn=main&&(j===13||j===17);
+      const a=j*.48,b=Math.min(a+.48,length),cross=j%6===5;
+      const atTurn=main?j===13||j===17||j===18:j<2;
       const section=(A,D,cross)=>{
-        for(const [u,v] of [[-1,-.75],[-.75,.75],[.75,1]]){
-          const gap=main&&u===-1&&A>=6.48-1e-6&&D<=8.4+1e-6;
-          const col=cross||u!==-.75&&!gap?pink:white;
-          const uv=(t,s)=>[t/(2*half),(s+1)*.5];
+        for(const [u,v] of [[-1,-inner],[-inner,inner],[inner,1]]){
+          const col=cross||u!==-inner?pink:white;
+          const uv=(t,s)=>[t/(2*half),(s+1)*7/16];
           B.quad(point(A,u),point(A,v),point(D,v),point(D,u),up,
             [uv(A,u),uv(A,v),uv(D,v),uv(D,u)],col);
         }
         for(const s of [-1,1]){
-          if(main&&s===-1&&A>=6.48-1e-6&&D<=8.4+1e-6)continue;
+          if(main&&s===-1&&A>=6.48-1e-6&&D<=9.12+1e-6)continue;
           edge.quad(point(A,s),point(D,s),point(D,s,.148),point(A,s,.148),
             main?[0,0,s]:[s,0,0],[[0,0],[1,0],[1,1],[0,1]],rim);
+          // Faded patches along the straight, sampling the opaque leaf
+          // cell. Sink the irregular outer lip into the existing lawn.
+          if(main&&A>=9.12-1e-6&&D<=24){
+            const worn=t=>point(t,s*(1+(.197+.065*Math.sin(t*4.4+s))*clamp(Math.min(t-9.12,24-t))),.068);
+            margin.quad(point(A,s,.028),point(D,s,.028),worn(D),worn(A),up,
+              [[.54,.06],[.95,.06],[.95,.43],[.54,.43]],[.387,.388,.173],undefined,[.95,.79,.41,.38]);
+          }
         }
       };
-      if((j%5===0||atTurn)&&b-a>.241){
-        section(a,a+.24,j%5===0);
+      if((cross||atTurn)&&b-a>.241){
+        section(a,a+.24,cross);
         section(a+.24,b,false);
       }else section(a,b,false);
     }
@@ -87,16 +99,16 @@ export function dormWalk(W){
   wicket(W);
   // The cross-path passes between this palm bank and the hedge at the
   // gate. The three slender saplings stand just off the paving.
-  vergeSprays(W,276.7,-19.7,-16.17,1.32,.62,-1);
-  for(const [x,z,h] of [[279,-16.95,1.367],[278.51,-17.06,2.573],[278.14,-17.43,1.794],
+  vergeSprays(W,277.56,-18.07,-16.17,2.22,.68,1);
+  for(const [x,z,h] of [[278.78,-16.74,1.067],[278.51,-17.06,2.573],[278.14,-17.43,1.794],
     [277.4,-16.78,2.56],[277.96,-16.59,1.217],[278.96,-18.15,2.68],
     [276.31,-17.29,2.28],[275.72,-16.78,1.56],[274.91,-17.04,2.59],[274.17,-17.58,1.22],
-    [275.06,-18.31,1.882],[276.7,-16.31,1.07]])palm(W,x,z,h);
+    [275.06,-18.31,1.882],[276.7,-16.51,.89]])palm(W,x,z,h);
   for(const [i,x] of [266.54,270.33,275.62].entries())sapling(W,x,-12.58+.076*i,710+i);
   const x=261.88;
-  W.box('hedge',x,W.ground(x,-17.37)-.251,-17.37,1.103,1.578,1.608,'#688549');
+  W.box('hedge',x,W.ground(x,-17.37)-.251,-17.37,1.103,2.078,1.608,'#688549');
   W.solid(x,-17.37,1.103,1.608);
-  vergeSprays(W,x,-18.174,-16.566,1.103,1.326,1);
+  vergeSprays(W,x,-18.174,-16.566,1.103,1.826,1);
 }
 
 // A shallow recess behind the existing roadside fence. Its two dark
@@ -116,8 +128,14 @@ function wicket(W){
       const edge=i===0||i===13;
       box('metal',x,y+.137,axis+(.039+.114*i)*side,edge?.061:.024,edge?1.86:1.89,edge?.052:.023,iron);
     }
-    box('metal',x+.037,y+.81,axis+.085*side,.034,.17,.137,iron);
-    box('metal',x+.065,y+.918,axis+.108*side,.032,.032,.142,'#8f9187');
+    // Two tall pulls at the centre and a row of small crossed bars.
+    for(const h of [.81,1.22])box('metal',x+.054,y+h,axis+.153*side,.087,.019,.021,iron);
+    box('metal',x+.094,y+.81,axis+.153*side,.022,.429,.021,'#717672');
+    box('metal',x+.036,y+.85,axis+.587*side,.041,.281,.152,iron);
+    for(let i=2;i<13;i+=3)for(const a of [-1,1]){
+      const Z=axis+side*(.096+.114*i);
+      box('metal',x,y+1.768,Z,.017,.209,.014,iron,0,a*.537);
+    }
   }
   solid(x,axis,.376,post*2+.38);
   const end=axis-post;
@@ -125,6 +143,16 @@ function wicket(W){
   for(let i=0;i<11;i++)box('metal',x,y+.439,-11.321-i*.139,.023,1.561,.023,iron);
   for(const h of [.428,1.815])box('metal',x,y+h,-12.035,.052,.043,1.527,iron);
   solid(x,-12.035,.328,1.516);
+  // The hedge behind the side grille stands above the wall. On the
+  // garden face a pipe runs along the plinth and elbows into the soil.
+  box('plain',x,y+.467,-12.035,.386,.067,1.55,'#d0d0c6');
+  box('hedge',x-.57,y-.61,-12.123,.756,2.709,1.038,'#617e49');
+  solid(x-.57,-12.123,.756,1.038);
+  box('metal',x+.251,y+.244,-11.744,.082,.081,.891,'#914c42');
+  cyl('metal',x+.251,y-.021,-12.157,.041,.338,'#914c42',7);
+  for(const z of [-11.49,-12.11])box('metal',x+.251,y+.228,z,.108,.111,.043,iron);
+  box('metal',x,y+2.309,axis+post,.146,.126,.188,iron);
+  box('white',x+.075,y+2.329,axis+post,.018,.083,.142,cream);
   // Short masonry base with stepped coping and a raking grille.
   const slope=(x-253.25)/3;
   for(let i=0;i<3;i++){
@@ -168,24 +196,28 @@ function wicket(W){
 
 function sapling(W,x,z,seed){
   const r=W.rng(seed),g=W.ground(x,z),b=W.buf('vergeSprays',x,z);
-  const h=1.59+.536*r(),bark='#74583e';
+  const h=1.77+.721*r(),bark='#74583e';
   const vec=(a,H,c)=>new Vector3(x+a,g+H,z+c);
   const stem=vec(.131*r(),h,.146*r());
   W.beam('white',vec(0,-.07,0),stem,.079,.078,bark);
   W.solid(x,z,.089,.089);
   for(let i=0;i<9;i++){
     const t=i*2.4+seed,c=Math.cos(t),s=Math.sin(t);
-    const d=.32+r()*.672,f=.356+.675*r();
-    const root=vec(.047,h*(.6+i*.036),.062);
+    const d=.34+r()*.821,f=.45+.892*r();
+    const root=vec(0,-.07,0).lerp(stem,.42+i*.061);
     const elbow=vec(.64*d*c,h+.267*f-.155,.64*d*s);
     const tip=vec(d*c,h+f,d*s);
     W.beam('white',root,elbow,.021,.023,bark);
     W.beam('white',elbow,tip,.015,.015,bark);
-    for(let j=-3;j<=3;j++){
+    for(let j=-3;j<=2;j++){
       const u=Math.cos(t+j*1.41),v=Math.sin(t+j*1.41);
-      const a=tip.clone().lerp(elbow,r()),L=.193+r()*.178;
-      a.x+=.288*u;a.z+=.288*v;a.y+=.17*r();
-      W.beam('white',j%2?elbow:tip,a,.009,.009,bark);
+      const a=tip.clone().lerp(elbow,r()),L=.15+r()*.159;
+      // Half the shoots grow directly from the bough, saving 81 beams.
+      if(j%2){
+        const start=a.clone();
+        a.x+=.242*u;a.z+=.242*v;a.y+=.19;
+        W.beam('white',start,a,.012,.012,bark);
+      }
       const p=(q,k)=>[a.x+L*(q*u-.652*k*v),a.y+L*q*.806,a.z+L*(q*v+.652*k*u)];
       const l=i%2?.004:.504;
       for(const m of [-1,1])b.quad(p(-.077,-1),p(-.077,1),p(1.16,1),p(1.16,-1),
@@ -203,17 +235,17 @@ function palm(W,x,z,H){
   W.cyl('plain',x,y-.081,z,.076,H+.093,'#736a45',7,.052);
   W.solid(x,z,.155,.155);
   for(let i=0;i<n;i++){
-    const t=i*2.4+x,c=Math.cos(t),s=Math.sin(t),L=.773+.618*r();
-    const bend=.421+.335*r(),reach=-.99+1.82*i/n;
+    const t=i*2.4+x,c=Math.cos(t),s=Math.sin(t),L=.89+.648*r(),roll=i%2?.7:-.67;
+    const bend=.39+.318*r(),reach=Math.max(.12-H,-.92+1.72*i/n);
     const point=(q,k)=>{
-      const d=L*q,w=k*(.057+.252*Math.sin(q*Math.PI));
-      return [x+c*d-s*w,y+H+q*reach+4*bend*q*(1-q)+.236*w,z+s*d+c*w];
+      const d=L*q,w=k*(.093+.238*Math.sin(q*Math.PI));
+      return [x+c*d-s*w,y+H+q*reach+4*bend*q*(1-q)+roll*w,z+s*d+c*w];
     };
     for(let j=0;j<5;j++){
-      const a=j*.2,d=a+.2,h=reach+4*bend*(1-a-d),l=Math.hypot(L,h);
+      const a=j*.2,d=a+.2,h=reach+4*bend*(1-a-d),l=Math.hypot(L,h,roll*L);
       const v=.005+.489*a,w=.005+.489*d;
       for(const m of [-1,1])b.quad(point(a,-1),point(a,1),point(d,1),point(d,-1),
-        [-c*h*m/l,L*m/l,-s*h*m/l],[[.005,v],[.493,v],[.493,w],[.005,w]],
+        [(s*roll*L-c*h)*m/l,L*m/l,(-c*roll*L-s*h)*m/l],[[.005,v],[.493,v],[.493,w],[.005,w]],
         [.072,.219+.094*i/n,.092],undefined,[.63+a*.31,.6+a*.25,.729+d*.22,.82+d*.173]);
     }
   }

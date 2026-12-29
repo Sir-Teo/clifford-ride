@@ -48,12 +48,12 @@ test('closing a view cancels a retry even if the walking URL was already visible
 test('a pending camera cannot overwrite navigation outside the viewer',t=>{
   const nav=tab(t);
   bookmark('#school/hall/8');
-  location.hash='#driver';
+  location.hash='#walkschool';
   nav.blocked=false;
-  assert.equal(currentBookmark(),'#driver');
+  assert.equal(currentBookmark(),'#walkschool');
   t.mock.timers.tick(250);
   assert.equal(nav.writes,1);
-  assert.equal(location.hash,'#driver');
+  assert.equal(location.hash,'#walkschool');
 });
 
 test('a permanently blocked tab stops retrying',t=>{

@@ -96,6 +96,14 @@ for(const [name,,,draw,views] of schoolRooms)for(const compact of [true,false]){
         assert.equal(new Raycaster(pos,v,0,.095).intersectObjects(meshes,false).length,0,[name,x,y,z,i].join());
       }
     }
+    // Simulate the first upload. Indoor maps do not share mutable sources.
+    for(const texture of resources)if(texture.isCanvasTexture||texture.isData3DTexture){
+      assert.equal(typeof texture.onUpdate,'function',name);
+      texture.onUpdate(texture);
+      assert.equal(texture.onUpdate,null);
+      if(texture.isCanvasTexture)assert.deepEqual([texture.image.width,texture.image.height],[1,1]);
+      if(texture.isData3DTexture)assert.equal(texture.image.data,null);
+    }
     for(const obj of resources)obj.addEventListener('dispose',()=>resources.delete(obj));
     dispose();
     assert.equal(resources.size,0);

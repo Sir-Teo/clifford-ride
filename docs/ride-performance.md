@@ -2,9 +2,15 @@
 
 ## Safari startup and riding
 
-The default page now opens a searchable Qifu map. Panning, zooming, route planning and **2D walk** load no WebGL world, models or surface textures. **3D walk** and the aerial **3D** control load compact graphics at the selected location. Switching between the map and 3D replaces the current history entry. If a killed tab retains session storage, it can reopen on the map near the last checkpoint. When WebGL is unavailable a walk launched from the map continues in 2D.
+The default page opens the 3D aerial view. Choose **2D** to open the searchable Qifu map. Panning, zooming, route planning and **2D walk** load no WebGL world, models or surface textures. **3D walk** and the aerial **3D** control load compact graphics at the selected location. Switching between the map and 3D replaces the current history entry. If a killed tab retains session storage, it can reopen on the map near the last checkpoint. When WebGL is unavailable a walk launched from the map continues in 2D.
 
 The 3D builder packs repeated vertices, uses smaller storage for eligible material attributes and releases arrays after GPU upload. On iOS it limits spare capacity as buffers grow. The renderer skips occluded geometry, shares shader programs, coalesces resize events and leaves the drawing buffer alone when only the viewpoint changes. Compact mode retains the existing 800,000 pixel ceiling and adapts resolution while riding.
+
+### Indoor artwork
+
+Each occupied room builds its own artwork and lighting. Once the GPU has received a static canvas or the lighting volume, the game releases its backing pixels. Changing the time of day or weather updates the lighting without repainting the canvases. The dance studio’s live mirror keeps its own render target. Leaving the room still releases the meshes, textures and floor mask.
+
+In a compact Chromium render of [the assembly stage](school-stage.md) at 800 × 600, the eleven drawing canvases and one lighting array held 9,811,752 bytes before upload. The retained pixel data after upload was 44 bytes across eleven 1 × 1 placeholders. This measures those CPU copies only. The GPU textures stay full size. In a pixel comparison the first frame matched the restored daylight view after a switch to night and rain.
 
 ### Map and 3D ride follow-up
 

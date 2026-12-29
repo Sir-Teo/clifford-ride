@@ -7,6 +7,7 @@ const chalk='#fafaf6',alloy='#c1c9c9',black='#333939',door='#365953';
 const east=299.04,tip=296.39,mid=23.55;
 const fold=[[east,20.79],[tip,23.31],[tip,23.79],[east,26.31]];
 const post=[296.85,21.59];
+const grateStart=281.25,grateEnd=293.85,grateZ=20.56,grateWidth=.45;
 
 function finishes(W){
   const {cv,tx,mats,compact}=W;
@@ -61,14 +62,15 @@ function pavement(g,w,d,random){
   g.fillStyle='#625d54';g.fillRect(0,0,w,d);
   const tones=['#c0b3a3','#d0bfa9','#bcb19e','#c3b39c','#c9bba9'];
   for(let i=0;i<247;i++)for(let j=0;j<69;j++){
-    const stripe=[16,18,50,52].includes(j)||i%42===2||i%42===4;
+    const stripe=[19,21,50,52].includes(j)||i%42===2||i%42===4;
     g.fillStyle=stripe?'#878888':tones[(i*113+37*j+157*i*j)%5];
     g.fillRect(i*.15,j*.15,.139,.139);
   }
-  g.fillStyle='#41898366';
-  for(const z of [2.1,2.56,7.74,8.2])g.fillRect(18.7,z,13.4,.05);
-  for(const x of [18.7,19.46,23.42,27.38,31.34,32.1])g.fillRect(x,2.1,.05,6.1);
-  for(const x of [18.7,27.38])g.fillRect(x,5.15,4.72,.045);
+  g.fillStyle='#28878291';
+  const lines=[2.64,3.1,8.28,8.74];
+  for(const z of lines)g.fillRect(18.7,z,13.4,.05);
+  for(const x of [18.7,19.46,23.42,27.38,31.34,32.1])g.fillRect(x,lines[0],.05,lines[3]-lines[0]);
+  for(const x of [18.7,27.38])g.fillRect(x,(lines[0]+lines[3])/2,4.72,.045);
   // Patchy scuff marks across the glaze and the remnants of the paint.
   g.fillStyle='#423a2e34';
   for(let i=0;i<2800;i++){
@@ -77,15 +79,16 @@ function pavement(g,w,d,random){
   }
   g.fillStyle='#bfb4a1a0';
   for(let i=0;i<550;i++){
-    const x=18.7+random()*13.4,z=[2.1,2.56,7.74,8.2][i%4];
+    const x=18.7+random()*13.4,z=lines[i%4];
     g.fillRect(x,z,.046,.044);
   }
-  // Linear slot drain and softer shade at the covered edges.
-  for(const z of [1.69,8.4]){
-    g.fillStyle='#4c5252';g.fillRect(0,z,w,.19);
-    g.fillStyle='#1b2526';
-    for(let i=0;i<w;i+=.094)g.fillRect(i,z+.013,.062,.163);
-  }
+  // The grille ends just beyond the second pier and turns in to the walk.
+  g.fillStyle='#15171b';
+  g.fillRect(grateStart-264,grateZ-18.4,grateEnd-grateStart,grateWidth);
+  g.fillRect(grateEnd-264-.083,1.2,.083,grateZ-18.4-1.2);
+  g.fillStyle='#4c5252';g.fillRect(0,8.8,w,.19);
+  g.fillStyle='#1b2526';
+  for(let i=0;i<w;i+=.094)g.fillRect(i,8.813,.062,.163);
   for(const [x,z] of [[w,0],[0,d]]){
     const a=g.createLinearGradient(0,0,x,z);
     const r=2.7/(x+z);
@@ -99,6 +102,27 @@ function pavement(g,w,d,random){
     for(const [x,z] of fold)g.lineTo(x-264-r,z-18.4+(z>mid?r:-r));
     g.lineTo(w,8.2+r);g.fill();
     g.fillRect(post[0]-264-.2-r*.4,post[1]-18.4-.16-r*.3,.4+.8*r,.32+.6*r);
+  }
+}
+
+// A slot is narrower than a texel on compact devices. Lay flat strips
+// over the dark paving instead of allocating a larger paving map.
+function grate(W){
+  const start=grateStart,z=grateZ,b=W.buf('metal',start,z);
+  function strip(x,v,w,d,col,height){
+    const at=(x,v)=>[x,W.ground(x,v)+tileLift+height,v];
+    b.quad(at(x,v),at(x,v+d),at(x+w,v+d),at(x+w,v),[0,1,0],
+      [[0,0],[0,1],[1,1],[1,0]],W.lin(col));
+  }
+  for(let i=0;i<=8;i++){
+    const rim=i===0||i===8;
+    const width=rim?.022:.016;
+    strip(start,z+.011+i*(grateWidth-.022)/8-width/2,grateEnd-start,
+      width,rim?'#525459':'#79797a',.009);
+  }
+  for(let i=0;i<Math.round((grateEnd-start)/.15);i++){
+    const joint=i%3===0;
+    strip(grateEnd-(i+1)*.15+.01,z,joint?.027:.017,grateWidth,joint?'#68676b':'#838184',.011);
   }
 }
 
@@ -123,10 +147,16 @@ function stair(W,Y,H){
     const {L,panel,box,solid}=plane(W,Y,fold[i],fold[i+1]),u=L/2;
     const tile=i===2?'#d8dede':chalk;
     panel(u,-.29,0,L,H+.29,tile,'dormTile',L/3,(H+.29)/3);
-    panel(u,-.063,.012,L,1,tile,'dormFoot');
+    panel(u,-.063,.012,L,1,tile,'dormFoot',L/3.6);
     box(u,H-.078,0,L+.04,.12,.105,alloy);
     solid(u,-.051,L,.11);
-    if(i===1)continue;
+    if(i===1){
+      // Slim surface run on the clipped corner with a pale box at eye level.
+      box(.129,1.82,.022,.023,3.05,.026,'#aaa69a','metal');
+      box(.129,1.74,.034,.105,.136,.058,'#e0dcca','white');
+      for(const y of [1.74,1.86,2.98,4.23,4.83])panel(.129,y,.068,.094,.021,'#756c62');
+      continue;
+    }
     for(let f=1;f<=5;f++){
       const y=f*(H-.72)/6-.29,w=2.16,h=2.23;
       panel(u,y-.106,.026,w+.21,h+.21,'#626b6c');
@@ -163,7 +193,11 @@ function stair(W,Y,H){
 export function makeTiledCourt(W,t){
   const Y=W.ground(tip,mid)+tileLift,H=t.top-Y;
   finishes(W);
-  W.patch(264,18.4,301,28.7,W.compact?27:48,(g,w,d)=>pavement(g,w,d,W.rng(503)),tileLift,.84,false);
+  const paving=W.patch(264,18.4,301,28.7,W.compact?27:48,(g,w,d)=>pavement(g,w,d,W.rng(503)),tileLift,.84,false);
+  // This pad already sits above the terrain. A slope bias would occlude
+  // the far ribs of the grate when looking along it from eye level.
+  if(paving?.material)paving.material.polygonOffsetFactor=0;
+  grate(W);
   gallery(W,Y,H,[301,18.4],[301,28.7],301-east,[9.16],true);
   gallery(W,Y,H,[281,18.4],[east,18.4],1.52,[.28,4.5,9.28,13.99,17.78]);
   gallery(W,Y,H,[east,28.7],[264,28.7],1.52,[.27,4.48,8.86,13.24,17.56,21.86,26.18,30.48,34.77]);
@@ -219,9 +253,11 @@ function gallery(W,Y,H,a,b,depth,pillars,rear=false){
     // Keep a metre clear on both sides of the stair by recessing the
     // final pair of columns towards the covered walk.
     const corner=!rear&&at(u,0,0)[0]>298;
-    const d=corner?wall-.235:wall;
-    box(u,-.344,d,.49,H+.344,.478,chalk);
-    solid(u,d,.49,.478);
+    // The broad face in the left foreground projects past the rail.
+    const extra=a[1]===18.4&&!rear&&u===4.5 ? .32 : 0;
+    const d=corner?wall-.235:wall+extra/2;
+    box(u,-.344,d,.49,H+.344,.478+extra,extra?'#c7c4bc':chalk);
+    solid(u,d,.49,.478+extra);
   }
   for(const u of doorways){
     const w=rear?1.37:1.57;

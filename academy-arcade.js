@@ -10,7 +10,7 @@ const x=walkX,side=1.56,cream='#eee5d7',up=[0,1,0],uv=[[0,0],[1,0],[1,1],[0,1]];
 const bottom=y+3.61,top=bottom+.238;
 // A warm bounce from the terracotta paving softens the green sky fill
 // under the slab. Only downward faces pick up this tint.
-const bounce=[1.87,1.03,1.18];
+const bounce=[1.91,1.13,1.38],beamFace='#d9ae92';
 function soffit(W,X,Y,Z,w,d){
   const p=(u,v)=>[X+w*u/2,Y-.006,Z+d*v/2];
   W.buf('white',X,Z).quad(p(-1,-1),p(1,-1),p(1,1),p(-1,1),[0,-1,0],uv,bounce);
@@ -28,20 +28,34 @@ function finishes(W){
   for(const shaft of [true,false]){
     const w=shaft?384:768,h=768;
     const [c,g]=W.cv(w,h);
-    g.fillStyle=shaft?'#f3e7d4':'#66564b';g.fillRect(0,0,w,h);
-    const rows=shaft?19:35,cols=shaft?20:36;
-    const a=w/cols,b=h/rows,gap=shaft?1.24:1.96;
+    g.fillStyle=shaft?'#f2ddc8':'#5c453c';g.fillRect(0,0,w,h);
+    const rows=shaft?19:35,cols=shaft?20:41;
+    const a=w/cols,b=h/rows,gap=shaft?1.1:1.78;
     for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
-      const rose=j===0||j===rows-1;
+      const rose=j===2||j===rows-3;
       const l=Math.round(12*r());
-      g.fillStyle=shaft?'rgb('+(211+l)+','+(181+l)+','+(145+l)+')':
-        rose?'rgb('+(211+l)+','+(151+l)+','+(131+l)+')':
-          'rgb('+(219+l)+','+(206+l)+','+(183+l)+')';
+      g.fillStyle=shaft?'rgb('+(214+l)+','+(172+l)+','+(144+l)+')':
+        rose?'rgb('+(200+l)+','+(145+l)+','+(123+l)+')':
+          'rgb('+(210+l)+','+(184+l)+','+(159+l)+')';
       g.fillRect(i*a+gap/2,j*b+gap/2,a-gap,b-gap);
       g.fillStyle='rgba(255,255,255,.3)';g.fillRect(i*a+gap/2,j*b+gap/2,a-gap,1.1);
     }
     W.speck(g,w,h,shaft?25000:42000,.096);
     if(!shaft){
+      // The wall side is sheltered. A low-contrast diagonal across the
+      // sunward half repeats with the piers, including over the UV seam.
+      const edge=g.createLinearGradient(0,0,w,0);
+      edge.addColorStop(0,'#43241545');edge.addColorStop(.16,'#522c1600');
+      edge.addColorStop(.53,'#522c1600');edge.addColorStop(.565,'#2c223440');
+      edge.addColorStop(.87,'#31252f50');edge.addColorStop(1,'#23192170');
+      g.fillStyle=edge;g.fillRect(0,0,w,h);
+      const u=w*(.5-side/3.9);
+      for(const t of [0,h])for(const d of [53,59,65]){
+        g.beginPath();
+        g.moveTo(u,t-d);g.lineTo(.56*w,t-d+.68*h);
+        g.lineTo(.56*w,t+d+.68*h);g.lineTo(u,t+d);
+        g.closePath();g.fillStyle='rgba(42,31,34,.13)';g.fill();
+      }
       for(const s of [-1,1])for(const z of [0,h]){
         const u=w*(.5+s*side/3.9),a=g.createRadialGradient(u,z,30,u,z,143);
         a.addColorStop(0,'#402715a1');a.addColorStop(.24,'#40271559');a.addColorStop(1,'#40271500');
@@ -49,8 +63,8 @@ function finishes(W){
       }
     }else{
       const a=g.createLinearGradient(0,0,0,h);
-      a.addColorStop(0,'#36260f88');a.addColorStop(.24,'#36260f00');
-      a.addColorStop(.9,'#33230d00');a.addColorStop(1,'#33230d73');
+      a.addColorStop(0,'#36260f88');a.addColorStop(.17,'#36260f00');
+      a.addColorStop(.92,'#33230d00');a.addColorStop(1,'#33230da8');
       g.fillStyle=a;g.fillRect(0,0,w,h);
     }
     const m=W.mats[shaft?'pierTiles':'walkTiles']=W.mats.white.clone();
@@ -63,7 +77,8 @@ function finishes(W){
 // across the opening, including in the compact renderer.
 function skylight(W,z){
   const B=W.buf('white',x,z),n=W.compact?24:32;
-  const tint=W.lin(cream),rim=W.lin('#fff8e7'),roof=W.lin('#b8b4a8');
+  const tint=W.lin('#dec3ab'),rim=[1.29,1,.81],roof=W.lin('#b8b4a8');
+  const lip=bottom-.103,hole=.445;
   const point=(i,y,r)=>{
     const a=i*2*Math.PI/n,c=Math.cos(a),s=Math.sin(a);
     const d=r??.72/Math.max(Math.abs(c),Math.abs(s));
@@ -76,11 +91,11 @@ function skylight(W,z){
       if(reverse)B.quad(q,p,v,u,normal,uv,col);
       else B.quad(p,q,u,v,normal,uv,col);
     };
-    ring(top,top,.474,null,up,roof);
+    ring(top,top,hole,null,up,roof);
     ring(bottom-.006,bottom-.006,.557,null,[0,-1,0],bounce,true);
-    ring(bottom-.054,bottom-.054,.474,.557,[0,-1,0],bounce,true);
-    ring(bottom-.054,top,.474,.474,[-c,0,-s],rim);
-    ring(bottom-.054,bottom,.557,.557,[c,0,s],tint,true);
+    ring(lip,lip,hole,.557,[0,-1,0],bounce,true);
+    ring(lip,top,hole,hole,[-c,0,-s],rim);
+    ring(lip,bottom,.557,.557,[c,0,s],tint,true);
   }
   for(const s of [-1,1]){
     slab(W,x+s*1.29,z,1.14,1.44);
@@ -98,6 +113,29 @@ function border(W,s,a,b){
   if(s>0)for(let v=a+1.25;v<b-1;v+=2.39){
     vergeFan(site,277.38,v);
     vergeFan({...site,ground:()=>y+.54},277.56,v+.54);
+  }
+}
+
+// The court-side fascia in Photo 1 has a thin loose end, then a twisted
+// drop behind it. Two crossing strips keep the lead visible from the side.
+function drops(W){
+  const X=x-1.919;
+  for(const [bay,d,h] of [[17,-1.49,2.22],[16,.35,.84],[15,.54,2.22]]){
+    const z=firstBay+pitch*bay+d,b=W.buf('white',X,z);
+    const paired=bay===16,n=paired?18:1;
+    const width=paired?.009:.005;
+    for(const s of paired?[-1,1]:[1]){
+      const c=W.lin(s<0?'#796452':'#413635');
+      const p=(j,e,f)=>{
+        const t=j/n,a=j*1.86,r=paired&&j?.017*s:0;
+        return [X+e*width+r*Math.cos(a),y+3.29+(h-3.29)*t,
+          z+f*width+r*Math.sin(a)+.043*t];
+      };
+      for(let i=0;i<n;i++){
+        b.quad(p(i,-1,0),p(i+1,-1,0),p(i+1,1,0),p(i,1,0),[0,0,1],uv,c);
+        b.quad(p(i,0,1),p(i+1,0,1),p(i+1,0,-1),p(i,0,-1),[1,0,0],uv,c);
+      }
+    }
   }
 }
 
@@ -121,8 +159,9 @@ function goal(W,z){
 export function westArcade(W){
   finishes(W);
   const {box,cyl,solid,ground}=W;
+  drops(W);
   for(const s of [-1,1]){
-    box('white',x+s*1.696,y+3.252,-87.205,.478,.564,74.79,cream);
+    box('white',x+s*1.696,y+3.252,-87.205,.478,.564,74.79,beamFace);
     soffit(W,x+s*1.696,y+3.252,-87.205,.478,74.79);
     box('white',x+s*1.926,top-.116,-87.205,.135,.214,74.86,'#faf4ea');
     box('plain',x+s*1.922,top-.178,-87.205,.081,.062,74.8,'#88867a');
@@ -139,11 +178,12 @@ export function westArcade(W){
       cyl('pierTiles',X,y-.004,z,.218,3.292,'#ffffff',20);
       solid(X,z,.436,.436);
     }
-    box('white',x,y+3.261,z,3.531,.382,.438,cream);
-    soffit(W,x,y+3.261,z,2.92,.438);
-    cyl('plain',x,lampY+.015,z,.113,.079,'#c7b9a6',12,.126);
-    cyl('metal',x,lampY+.002,z,.106,.014,'#74685c',12);
-    cyl('white',x,lampY-.057,z,.039,.059,'#ebdebf',12,.099);
+    box('white',x,y+3.261,z,3.531,.382,.535,beamFace);
+    soffit(W,x,y+3.261,z,2.92,.535);
+    cyl('plain',x,lampY+.015,z,.113,.079,'#efdbbf',10,.079);
+    cyl('metal',x,lampY+.002,z,.106,.014,'#564739',8);
+    cyl('white',x,lampY-.041,z,.084,.043,'#c4a586',10,.099);
+    cyl('white',x,lampY-.074,z,.031,.033,'#b9997f',8,.084);
     if(i===bays)continue;
     const centre=z+pitch/2;
     if(i%3===1)skylight(W,centre);

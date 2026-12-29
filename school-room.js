@@ -3,6 +3,8 @@
 import * as T from './lib/three.module.min.js';
 import {roomLighting} from './school-light.js';
 import {walkFloor} from './school-walk.js';
+import {releasePaint} from './static-paint.js';
+import {releasePixels} from './texture-copies.js';
 import {Buf,lin} from './mesh-buffer.js';
 
 const uv=[[0,0],[1,0],[1,1],[0,1]];
@@ -26,6 +28,9 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     const t=new T.CanvasTexture(canvas);
     t.colorSpace=T.SRGBColorSpace;
     t.anisotropy=compact?1:4;
+    // Each room draws its own immutable artwork. Once uploaded, the GPU
+    // keeps the full image until exit. Sky changes use uniforms only.
+    t.onUpdate=releasePaint;
     textures.add(t);
     return t;
   };
@@ -128,6 +133,7 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     scene.add(mesh);
   }
   const volume=light.apply(meshes,compact,mats);
+  if(volume)volume.onUpdate=releasePixels;
   const floors=levels.map(y=>walkFloor(meshes,y));
   let lastTime=0,lastRain=0;
   function setSky(time=0,rain=0,court=false){

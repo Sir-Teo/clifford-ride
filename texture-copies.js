@@ -7,7 +7,7 @@ export function fixedArtwork(texture){
   artwork.add(texture);
 }
 
-function releasePixels(texture){
+export function releasePixels(texture){
   // Keep the DataTexture source and its dimensions for Three. The ride
   // rebuilds the scene after context loss instead of reusing this upload.
   texture.image.data=null;

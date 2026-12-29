@@ -14,7 +14,7 @@ const reduced=compactTops.find(t=>t.academy===766);
 
 function fixture(compact){
   const t=compact?reduced:full;
-  const boxes=[],solids=[],faces=[],patches=[],poles=[];
+  const boxes=[],solids=[],faces=[],patches=[],poles=[],paving={material:{polygonOffsetFactor:-1}};
   const mats={white:{clone:()=>({})},courtTile:{}};
   const g=new Proxy({createLinearGradient:()=>({addColorStop(){}})},{
     get:(target,key)=>target[key]??((...v)=>assert.ok(v.every(Number.isFinite)))
@@ -24,6 +24,7 @@ function fixture(compact){
     patch(x,z,X,Z,px,draw,lift){
       patches.push({x,z,X,Z,px,lift});
       draw(g,X-x,Z-z);
+      return paving;
     },
     buf:m=>({quad(...q){
       assert.ok(q.flat(2).every(Number.isFinite));
@@ -37,7 +38,7 @@ function fixture(compact){
     cyl(m,x,y,z,r,h,c,n){poles.push({m,x,y,z,r,h,c,n})},
     solid(x,z,w,d,yaw=0){solids.push({x,z,w,d,yaw})}
   },t);
-  return {mats,boxes,solids,faces,patches,poles};
+  return {mats,boxes,solids,faces,patches,poles,paving};
 }
 
 const distance=(x,z,s)=>{
@@ -46,7 +47,7 @@ const distance=(x,z,s)=>{
     Math.max(0,Math.abs(dx*u+dz*c)-s.d/2));
 };
 for(const compact of [false,true]){
-  const {mats,boxes,solids,faces,patches,poles}=fixture(compact);
+  const {mats,boxes,solids,faces,patches,poles,paving}=fixture(compact);
   const profile=compact?'compact':'survey';
   test(profile+' court has two five-window folds, a chamfer and four screened floors',()=>{
     assert.equal(faces.filter(f=>f.m==='dormTile').length,3);
@@ -58,7 +59,19 @@ for(const compact of [false,true]){
     assert.ok(mats.dormGrille.alphaTest>0);
     assert.deepEqual(mats.courtTile,{});
     const count=faces.length*2+boxes.length*12+poles.reduce((n,p)=>n+4*p.n,0);
-    assert.ok(count<11000,String(count));
+    assert.ok(count<8800,String(count));
+  });
+  test(profile+' eight-slot grate follows the paving and leaves the gallery approach clear',()=>{
+    const strips=faces.filter(f=>f.m==='metal'&&f.q[4][1]===1);
+    const ribs=strips.filter(({q})=>q[2][0]-q[0][0]>10);
+    assert.equal(ribs.length,9);
+    assert.equal(strips.length-ribs.length,84);
+    assert.equal(paving.material.polygonOffsetFactor,0);
+    for(const {q} of strips)for(const [x,y,z] of q.slice(0,4)){
+      const h=y-W.ground(x,z)-tileLift;
+      assert.ok(h>0&&h<.015);
+    }
+    for(let x=281.25;x<294;x+=.1)assert.ok(solids.every(s=>distance(x,20.785,s)>.43));
   });
   test(profile+' paving and contact height agree over the open court',()=>{
     assert.deepEqual(patches,[{x:264,z:18.4,X:301,Z:28.7,px:compact?27:48,lift:tileLift}]);

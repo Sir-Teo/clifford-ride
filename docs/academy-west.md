@@ -16,7 +16,9 @@ The [school's facilities page](https://www.cliffordelementarybilingual.com/facil
 
 [Look north from the south end](https://teozeng.dev/clifford-ride/#campus/skylights) and press **P**. The first supplied photograph shows two rows of round columns faced with narrow sand-coloured tiles. The floor has darker joints, pairs of pink courses and clipped hedges along its edges. Small domes hang from crossbeams. Circular openings between some of the beams show sky, with a white rim projecting below the soffit.
 
-The [reconstruction](../academy-arcade.js) fits 20 bays into the measured run, with paired 436 mm shafts, 21 lamps and seven open skylights. These counts, diameters and spacing are estimates. Follow the arcade south to the [pink tile path](dorm-walk.md). The bend connecting the two views is inferred. The court edge retains four blue basketball supports from the older use seen in the photograph, alongside the newer football markings. There is no evidence that both were present at the same time.
+The [reconstruction](../academy-arcade.js) fits 20 bays into the measured run, with paired 436 mm shafts, 21 lamps and seven open skylights. These counts, diameters and spacing are estimates. The first photo also shows a thin dangling cord and a twisted pair beside the court. Their purpose is unclear. The [clearance checks](../tests/academy-arcade.test.mjs) keep them outside the columns. The paired pink rows and diagonal shade repeat in the existing tile texture, so some shade remains under the lamps at night.
+
+Follow the arcade south to the [pink tile path](dorm-walk.md). The bend connecting the two views is inferred. The court edge retains four blue basketball supports from the older use seen in the photograph, alongside the newer football markings. There is no evidence that both were present at the same time.
 
 ## Evidence of changing uses
 

@@ -30,7 +30,7 @@ for(const compact of [true,false])test('assembly sightlines and audience floor, 
     const meshes=room.scene.children.filter(o=>o.isMesh);
     const labels=o=>o.material.map?.image.labels||[];
     const find=text=>meshes.find(o=>labels(o).some(s=>s.includes(text)));
-    const screen=find('The Founding Assembly of the Alumni Association');
+    const screen=find('The Founding Assembly of Alumni Association');
     const led=find('祈福英语实验学校校友会成立大会'),cards=find('校友代表');
     assert.ok(screen&&led&&screen!==led&&cards);
     assert.deepEqual(labels(cards),['校友代表','Alumni']);
