@@ -12,7 +12,7 @@ The [Bilingual Elementary Program facilities gallery](https://www.cliffordelemen
 
 The [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) overhead view at zoom 19 places the curved block north of the lawn and the flat entrance to the south. The model uses the existing campus walls of 5776, 767 and 5777 respectively for Upper Elementary, Lower Elementary and Administration. The lawn centre at (307.65, −152.45) follows the mapped circular walk. Paving and supports follow the four pedestrian approaches. The west drop-off remains open.
 
-Portal dimensions, individual window divisions, the six tree placements and the simplified school emblems are estimates. No reference photos are distributed with the scene.
+Portal dimensions, individual window divisions, the nine tree placements and the simplified school emblems are estimates. No reference photos are distributed with the scene.
 
 ## 正门广场 and the four pergolas
 
@@ -21,6 +21,8 @@ The [March 2025 open-day guide](https://www.sohu.com/a/866681099_121293471) for 
 Compare the [view from above](../index.html#survey/284.1/-152/90/-51/57/50) with **01:57.94** of the [school film uploaded in March 2025](https://cliffordschool.org/wp-content/uploads/2025/03/clifford-international-school-showcase-banner.mp4#t=117,120). On the Administration side, crossbeams connect pairs of curved rails with open sky between them. The western arcs have green tops and planting behind them. The guide’s [reception photograph](https://q1.itc.cn/images01/20250304/09c1b02e115948a695bd2f7e2fafdec4.jpeg) looks towards the palms and gate. It resolves the rectangular cream tiles on the round columns and clipped shrubs beneath the outer trees. The tables and banners were event furnishings and are omitted.
 
 [Stand under the northwest pergola](../index.html#survey/287/-167/40/19/76/1.68) or [follow the walk to Lower Elementary](../index.html#survey/308/-154/178/7/56/1.73). The diagonal faces over the poster bays are modelled as shallow reliefs. The model estimates the spacing and number of supports, trellis strips, tile courses, drain slots, plant species and outlines of the corner beds. The [clearance checks](../tests/academy-plaza.test.mjs) cover both rows of columns and the central pedestrian approaches.
+
+[Compare the flag, palms and ground-level views](forecourt-film.md) with the 2018 video. The [football start](https://teozeng.dev/clifford-ride/#campus/kick) faces south from the northwest quarter of the grass.
 
 ## The north entrance in the 2018 CA film
 

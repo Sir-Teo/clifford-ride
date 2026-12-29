@@ -45,14 +45,14 @@ export function stickAxes(x,y){
 }
 
 export function followCamera(clear){
-  let reach=0,heading,tilt=0,sprint=0,enclosure;
+  let reach=0,heading,tilt=0,sprint=0,enclosure,play;
   function reset(h){
     heading=h;
     reach=Infinity;
     tilt=sprint=0;
-    enclosure=undefined;
+    play=enclosure=undefined;
   }
-  function follow(body,dt,travel,indoor,look,aspect,zoom,framing=0,calm=false){
+  function follow(body,dt,travel,indoor,look,aspect,zoom,framing=0,calm=false,football=0){
     const {x,y,z,h}=body;
     // Actual travel prevents the view from pumping while pushing against
     // a wall. A shorter extension keeps indoor sight lines clear.
@@ -74,12 +74,17 @@ export function followCamera(clear){
     enclosure=enclosure==null?room:enclosure+(room-enclosure)*(1-Math.exp(-dt*7));
     if(Math.abs(room-enclosure)<.001)enclosure=room;
     const outside=1-enclosure;
-    const target=1.34*enclosure+(1.23+.34*framing)*outside;
-    const pitch=clamp(look.y-.206+.15*framing,-.89,.67);
+    // Near the football, look down past the shoulder so the walker
+    // can't hide the ball. Clip the wider arm against the same walls.
+    play=play==null||indoor?football:play+(football-play)*(1-Math.exp(-dt*6));
+    if(Math.abs(football-play)<.001)play=football;
+    const target=1.34*enclosure+(1.23+.34*framing-.47*play)*outside;
+    const pitch=clamp(look.y-.206+.15*framing-.514*play,-.89,.67);
     const length=((2.35+.12*sprint)*enclosure+(3.65+.34*sprint)*outside)*zoom;
     const scale=Math.min(1,aspect);
     const s=Math.sin(h),c=Math.cos(h);
-    const shoulder=scale*(.36+.11*outside);
+    const shift=play*(1.03+.16*(1-scale));
+    const shoulder=scale*(.36+.11*outside)+shift;
     const dx=-s*Math.cos(pitch)+c*shoulder/length;
     const dz=c*Math.cos(pitch)+s*shoulder/length;
     const dy=-Math.sin(pitch),anchor=y+target;
@@ -98,7 +103,7 @@ export function followCamera(clear){
     const fade=clamp((reach-near)/(indoor?.24:.61),0,1);
     const eye=anchor+reach*dy+(1-fade)*(1.56-target);
     tilt+=(pitch-tilt)*(1-Math.exp(-dt*22));
-    return {x:x+dx*reach,y:eye,z:z+dz*reach,yaw:h,pitch:tilt,heading,fade,widen:sprint*(2+2*outside)};
+    return {x:x+dx*reach,y:eye,z:z+dz*reach,yaw:h-Math.atan2(shift,length)*fade,pitch:tilt,heading,fade,widen:sprint*(2+2*outside)};
   }
   return {reset,follow};
 }

@@ -53,7 +53,7 @@ for(const compact of [true,false])test('学院路 planting fits the footways in 
   // The new crowns are on the lawn inside the school. Their leaf mesh
   // shares the street texture, with separate height and triangle limits.
   const palm=batches.island;
-  assert.ok(palm.ni/3>1620&&palm.ni/3<(compact?2600:3800));
+  assert.ok(palm.ni/3>1620&&palm.ni/3<(compact?3400:5000));
   const banks=new Set();
   for(let i=0;i<palm.nv;i++){
     const [x,y,z]=palm.P.subarray(3*i,3*i+3),h=y-W.ground(x,z);

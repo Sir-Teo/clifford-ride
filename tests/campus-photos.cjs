@@ -67,6 +67,14 @@ const apple=!!process.env.WEBKIT,shots=process.env.SHOTS;
     const fleet=()=>p.evaluate(()=>!!ride.S.getObjectByName('Clifford school buses · 2022')?.visible);
     for(const [id,x,z,video,t] of [
       ['grad2019',312,-319,'BV1w4411K7jb',203],
+      ['flag2018',245.75,-153.38,'BV1ft411Q7r5',3],
+      ['palms2018',314,-160,'BV1ft411Q7r5',102],
+      ['stool2018',297.3,-150.18,'BV1ft411Q7r5',106],
+      ['play2018',302.955,-164.03,'BV1ft411Q7r5',109],
+      ['north2019',276,-555,'BV1CJ41127ms',42],
+      ['pitch2019',260,-529,'BV1CJ41127ms',70],
+      ['buswest2023',231,-598.15,'BV19h4y1D7Ha',76],
+      ['sideline2019',387,-339.35,'BV1w4411K7jb',235],
       ['sports2019',309,-501,'BV1CJ41127ms',218],
       ['tents2019',358.53,-475.8,'BV1CJ41127ms',302],
       ['roof2018',300.7,-168.66,'BV1ft411Q7r5',99],
@@ -108,6 +116,6 @@ const apple=!!process.env.WEBKIT,shots=process.env.SHOTS;
     assert.equal(await fleet(),false);
     assert.ok(await crossBay()> -272);
     assert.deepEqual(errors,[]);
-    console.log(apple?'WebKit':'Chromium','map search, ten school and street views, film links, athletics deck, Gate 5 and bus yard transition passed');
+    console.log(apple?'WebKit':'Chromium','map search, eighteen school and street views, film links, athletics deck, Gate 5 and bus yard transition passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

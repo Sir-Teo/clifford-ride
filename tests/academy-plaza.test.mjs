@@ -40,7 +40,8 @@ test('three academy tags are required before changing the school approach',()=>{
   assert.ok(x===254&&X===342&&Math.max(X-x,Z-z)*k<=2048);
   assert.ok(h>W.roadY(W.roads[408].c)&&h<W.roadY(W.roads[409].c));
   assert.ok(parts.some(p=>p.m==='hedge'&&p.x===307.65&&p.z===-152.45&&p.w>6));
-  assert.equal(trees.length,6);
+  assert.equal(trees.length,9);
+  assert.equal(trees.filter(p=>p.k===1&&p.x<290&&p.z> -145).length,2);
 });
 
 test('the two school signs and the administration sign face the circular lawn',()=>{
@@ -223,14 +224,14 @@ test('both profiles keep the same three portals and the raised beds clear of the
       patch:(x,z,X,Z,k)=>{if(compact)assert.ok((X-x)*(Z-z)*k*k<210000)},
       cv:(w,h)=>{size.push(w*h);return [{width:w,height:h},new Proxy({},{get:()=>noop})]},
       tx:c=>new Texture(c)};
-    assert.equal(makeAcademyPlaza(site).length,6);
+    assert.equal(makeAcademyPlaza(site).length,9);
     assert.deepEqual(names.filter(s=>/[A-Z]/.test(s)),['ELEMENTARY','ELEMENTARY','ADMINISTRATION']);
     assert.deepEqual(walls,solids);
     assert.equal(size.length,4);
     assert.equal(batches.academyGrate.ni/3,816);
     assert.equal(batches.northTile.ni/3,384);
     if(compact)assert.ok(size.every(n=>n<=96*96));
-    for(const m of ['academyPane','academyQuiet','academyVine','hedge']){
+    for(const m of ['academyPane','academyQuiet','academyVine','academyTurf','hedge']){
       const B=batches[m];
       assert.ok(B.nv>30);
       assert.ok(B.P.subarray(0,B.nv*3).every(Number.isFinite));
@@ -240,8 +241,7 @@ test('both profiles keep the same three portals and the raised beds clear of the
     const tiles=batches.white;
     // 56 pergola posts, two new north shafts and four panel reliefs.
     assert.equal(tiles.ni/3,58*12*(compact?8:11)*2+32);
-    const B=batches.hedge;
-    for(let i=0;i<B.nv;i++){
+    for(const B of [batches.hedge,batches.academyTurf])for(let i=0;i<B.nv;i++){
       const [x,y,z]=B.P.subarray(i*3,i*3+3);
       const dx=Math.abs(x-307.65),dz=Math.abs(z+152.45);
       if(Math.hypot(dx,dz)>25&&y<W.ground(x,z)+.2){

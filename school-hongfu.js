@@ -1,6 +1,7 @@
 // Northern exterior of the raised school field. Baidu, 2019–22, and
 // the street registration are described in docs/school-garage.md.
 import {MeshStandardMaterial,RepeatWrapping} from './lib/three.module.min.js';
+import {northPalms} from './school-north-bend.js';
 
 const west=396.55,east=406.1,end=-549.5;
 // Intersect the actual southern edge of road 11. Carry a slight fall
@@ -187,12 +188,12 @@ function parkingEntry({box,walls,ground,buf,lin,cv,tx,mats}){
 export function schoolHongfu(env,deck){
   // The palms in the south-facing 2021 panorama stand above the
   // parapet. Keep their trunks in the strip before the outer track.
-  for(const [i,x] of [277.8,284.2,290.9,319.2,325.6,332.1].entries()){
+  for(const [i,x] of northPalms.entries()){
     const z=-578.81;
     env.box('plain',x,deck-.056,z,1.25,.365,1.18,'#d3cfc1');
     env.box('plain',x,deck+.307,z,1.106,.017,1.04,'#605642');
     env.items?.push({x,z,y:deck+.279,k:1,s:.587+.045*Math.cos(i*1.71),
-      stretch:.53+.042*Math.sin(i*2.61),c:[.88,1.16,.77],azimuth:i*1.37});
+      stretch:.94+.057*Math.sin(i*2.61),c:[.88,1.16,.77],azimuth:i*1.37});
   }
   tiledScreen(env,deck);
   parkingEntry(env);

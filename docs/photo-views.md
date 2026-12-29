@@ -1,5 +1,7 @@
 # Photographs and street evidence
 
+The [Bilibili comparison guide](school-bilibili.md) pairs 16 exterior views and 27 indoor cameras with timestamps. Start [above Gate 1](https://teozeng.dev/clifford-ride/#flag2018) or [over the International atrium](https://teozeng.dev/clifford-ride/#school/well/1).
+
 On the 3D map, open **Places → Photo views**. Select a view, switch between morning, dusk and night with **T**, or try rain with **R**. **Walk nearby** starts you on foot on the [west shore walk](../index.html#lakewalk), in 千色园 or on the nearest suitable street. **Aerial view** returns to the overview. Compact and full modes use the same coordinates. The 2D map has no photo cameras.
 
 The nine distinct photographs and the 8.73-second clip guided the geometry, lighting and camera angles. The game renders these scenes from the world model. The original media and the external reference images stay outside the repository.

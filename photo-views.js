@@ -169,13 +169,21 @@ export const xueyuanViews={
 export {filmSources} from './school-film-links.js';
 // The dates label the sources. See docs/school-bilibili.md for placement limits.
 export const schoolFilmViews={
+  '#flag2018':['CA · Gate 1 flyover','CA · 飞越正门','#campus/courtyard'],
   '#plaza2018':['CA · Secondary 2018','CA · 中学楼 2018','#campus/upper'],
   '#roof2018':['CA · Above the pool 2018','CA · 教学楼与泳池 2018','#campus/pool'],
+  '#palms2018':['CA · Twin palms','CA · 花架双椰','#campus/courtyard'],
+  '#stool2018':['CA · Blue stool','CA · 广场蓝凳','#campus/upper'],
+  '#play2018':['CA · Football on the lawn','CA · 草坪足球','#campus/kick'],
   '#grad2019':['Graduation · International 2019','毕业季 · 国际楼 2019','#campus/international'],
+  '#sideline2019':['Graduation · Court walk','毕业季 · 球场步道','#campus/southcourts'],
+  '#north2019':['Sports day · North bend','运动会 · 北弯道','#campus/field'],
+  '#pitch2019':['Sports day · Start line','运动会 · 起跑线','#campus/bleachers'],
   '#sports2019':['Sports day · Stands 2019','运动会 · 看台 2019','#campus/bleachers'],
   '#tents2019':['Sports day · Shelters 2019','运动会 · 帐篷 2019','#campus/tents'],
   '#jump2019':['Sports day · Long jump 2019','运动会 · 跳远 2019','#campus/jump'],
   '#buses2022':['Xueyuan · School buses 2022','学院路 · 校车 2022','#campus/coaches'],
+  '#buswest2023':['Bus 1 · Hongfu booth','村巴1号线 · 鸿福路岗亭','#xueyuan'],
   '#busone2023':['Bus 1 · Xueyuan junction 2023','村巴1号线 · 学院路口 2023','#xueyuan']
 };
 export const hongfuDetailViews={
@@ -458,16 +466,24 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     case '#garageexit':return eye(238.55,-545.6,24.547,136,5,18,61);
     // South goal and penalty area in the 祈福新邨 photograph, and the
     // opposite pier on 学院路 in the February 2024 news centre report.
+    case '#flag2018':return standing(245.75,-153.38,ground(245.75,-153.38)+16.23,-88.78*Math.PI/180,9.36*Math.PI/180,49,29.9,48);
     case '#plaza2018':return standing(302.85,-158.5,ground(302.85,-158.5)+5,-10*Math.PI/180,4.5*Math.PI/180,17,45,65);
     case '#roof2018':return {...standing(300.7,-168.66,86.96,-23.55*Math.PI/180,26.38*Math.PI/180,66,37.7,59),
       portrait:{turn:-2.1,down:1.3}};
+    case '#palms2018':return standing(314,-160,ground(314,-160)+0.62,132*Math.PI/180,-4*Math.PI/180,29,38,59);
+    case '#stool2018':return standing(297.3,-150.18,ground(297.3,-150.18)+.284,-16*Math.PI/180,-1.28*Math.PI/180,16,36,56);
+    case '#play2018':return standing(302.955,-164.03,ground(302.955,-164.03)+0.492,-166.9*Math.PI/180,-1.03*Math.PI/180,6,31,48);
     case '#grad2019':return {...standing(312,-319,ground(312,-319)+.31,-88*Math.PI/180,-25*Math.PI/180,26,59,85),
       portrait:{turn:20,down:1}};
+    case '#sideline2019':return standing(387,-339.35,ground(387,-339.35)+1.37,87.80000000000001*Math.PI/180,-0.65*Math.PI/180,34,35.6,56);
+    case '#north2019':return standing(276,-555,ground(276,-555)+4.61,-29*Math.PI/180,5*Math.PI/180,34,49,74);
+    case '#pitch2019':return standing(260,-529,ground(260,-529)+6.41,-84*Math.PI/180,6*Math.PI/180,43,49,74);
     case '#sports2019':return standing(309,-501,28.82,110*Math.PI/180,-3*Math.PI/180,47,29,46);
     case '#tents2019':return street(358.53,-475.8,2.88,10,-5,21,55);
     case '#jump2019':return standing(354.86,-532.75,28.22,166.25*Math.PI/180,-Math.PI/180,48,30,47);
     case '#buses2022':return {...standing(238,-315,95,-166*Math.PI/180,40*Math.PI/180,94,43,62),
       portrait:{turn:-5,down:13}};
+    case '#buswest2023':return standing(231,-598.15,ground(231,-598.15)+2.34,78*Math.PI/180,4.5*Math.PI/180,19,51,77);
     case '#busone2023':return street(242.1,-589.3,2.14,97,-4,19,55);
     case '#southbend':return standing(304.4,-503.5,49.65,-Math.PI,16.5*Math.PI/180,67.95,53.3,69);
     case '#gatefivefront':return standing(248.3,-306.5,ground(248.3,-306.5)+1.42,-91*Math.PI/180,0,6,58,76);

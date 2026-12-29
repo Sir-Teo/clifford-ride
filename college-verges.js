@@ -8,6 +8,7 @@ import {schoolVerge} from './college-road.js';
 import {cuihuFit,kerbBin} from './cuihu-gates.js';
 import {clippedHedge} from './street-hedge.js';
 import {vergeSprays} from './xueyuan-planting.js';
+import {hongfuShelter} from './hongfu-shelter.js';
 
 const pi=Math.PI,ivory='#eee9d7',trim='#c5bcaa',steel='#93999a',black='#262b2d',teal='#33705e';
 const dark=[.021,.029,.039],white=[.91,.89,.84],grey=[.518,.551,.589],red=[.374,.024,.032];
@@ -306,6 +307,7 @@ export function collegeVerges(W){
   }
   crossingKiosk(W,items);
   hongfuCorner(W);
+  hongfuShelter(W,items);
   southernVerge(W,items);
   return items;
 }

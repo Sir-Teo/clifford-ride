@@ -34,8 +34,8 @@ function atlas(W){
       }
     }
   }
-  for(let i=0;i<21;i++){
-    const t=i/21;
+  for(let i=0;i<32;i++){
+    const t=i/32;
     for(const s of [-1,1]){
       const x=128+s*2,y=493-212*t;
       const span=(48+43*Math.sin(t*3.1))*(1-t**6)*(.86+.21*r()),a=-s*(.17+.88*t);
@@ -254,14 +254,14 @@ export function schoolPalms(W){
       }
     }
     // The taller pair retain long brown fronds below their crowns.
-    const count=W.compact?16:22,skirt=h>7?10:4;
+    const count=W.compact?24:31,skirt=h>7?10:4;
     for(let i=-skirt;i<count;i++){
       const a=i*2.4+z,c=Math.cos(a),s=Math.sin(a),f=Math.max(0,i/count);
       const L=i<0?.49+.38*r():(2.97+.83*r())*(.52+.48*Math.sin(3.1*f));
       const rise=i<0?-(.53+r())*(h>7?1.42:.64):-2.39+f*4.26+.3*r();
       const bend=i<0?.17:.86+.49*r();
       const p=(t,d)=>{
-        const w=d*(.18+.44*Math.sin(Math.PI*t));
+        const w=d*(.21+.499*Math.sin(Math.PI*t));
         return [x+c*L*t-s*w,y+h+t*(rise+4*bend*(1-t)),z+s*L*t+c*w];
       };
       const colour=i<0?[.249,.158,.071]:[.15+.118*f+.052*r(),.26+.21*f+.11*r(),.082+.052*r()];
@@ -270,7 +270,7 @@ export function schoolPalms(W){
         const t=k/steps,T=(k+1)/steps,v=.005+t*.484,V=.005+T*.484;
         const slope=(rise+4*bend*(1-t-T))/L,m=1/Math.hypot(1,slope);
         const light=.31+.69*Math.min(1,t*2);
-        for(const side of [-1,1])B.quad(p(t,-1),p(t,1),p(T,1),p(T,-1),
+        for(const side of [-1,1])B.quad(p(t,-side),p(t,side),p(T,side),p(T,-side),
           [-slope*c*m*side,m*side,-slope*s*m*side],[[.005,v],[.495,v],[.495,V],[.005,V]],
           colour,undefined,[light,light,Math.min(1,light+.3),Math.min(1,light+.3)]);
       }

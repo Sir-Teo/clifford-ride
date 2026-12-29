@@ -153,3 +153,23 @@ test('sprint camera eases back in the open and respects walls and reduced motion
   assert.equal(calm.widen,0);
   assert.equal(calm.z,walk.z);
 });
+
+test('a player approaching the football can see past the shoulder on wide and tall screens',()=>{
+  for(const aspect of [1180/680,390/844]){
+    const rig=followCamera(()=>true);
+    const body={x:303.15,y:0,z:-165.1,h:Math.PI};
+    const frame=weight=>rig.follow(body,.05,0,false,{y:0},aspect,1,1,true,weight);
+    rig.reset(body.h);
+    for(let i=0;i<8;i++)frame(1);
+    const v=frame(1),camera=new T.PerspectiveCamera(58,aspect,.03,180);
+    camera.position.set(v.x,v.y,v.z);
+    camera.rotation.set(v.pitch,-v.yaw,0,'YXZ');camera.updateMatrixWorld();
+    const ball=new T.Vector3(body.x,.113,body.z+2.35).project(camera);
+    const arm=new T.Vector3(body.x-.36,1.18,body.z).project(camera);
+    assert.ok(Math.abs(ball.x)<.56&&Math.abs(ball.y)<.63);
+    assert.ok(ball.x>arm.x+.035);
+    assert.ok(frame(0).yaw>v.yaw&&frame(0).yaw<body.h);
+    for(let i=0;i<25;i++)frame(0);
+    assert.equal(frame(0).yaw,body.h);
+  }
+});

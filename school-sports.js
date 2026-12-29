@@ -6,6 +6,9 @@ import {creeper} from './academy-lawn.js';
 import {vergeSprays} from './xueyuan-planting.js';
 import {plantBend} from './school-bend.js';
 import {sportsDay,shadeShelters} from './school-sports-day.js';
+import {sportsPanels} from './school-sports-panels.js';
+import {paintedCourt,sideline} from './school-court-walk.js';
+import {northBend,returnWalks} from './school-north-bend.js';
 
 const PI=Math.PI, white='#f1f0e7', steel='#282f34', green='#187365';
 const legacy=[['track',259,-578,352,-405],['courts',358,-580,395,-412],['courts',341,-388,392,-339]];
@@ -125,6 +128,12 @@ export function trackPaint(surface,env){
         if(u<=8.){
           stripe=max(stripe,trackInk(p.y-endM,.035,dp.y));
           float stopM=trackPoint.x>0.?endM-trackPoint.y:trackPoint.y-40.;
+          if(trackPoint.x<0.&&abs(trackPoint.y+40.)<1.5){
+            float startM=trackPoint.y+40.;
+            stripe=max(stripe,trackInk(abs(startM)-.08,.026,dp.y));
+            float taper=clamp(.059-.19*abs(startM-.65),0.,.044);
+            stripe=max(stripe,trackInk(dx*laneM,taper,dp.x));
+          }
           if(abs(stopM)<4.){
             // West labels face south. The east start faces north.
             float dir=trackPoint.x>0.?-1.:1.;
@@ -190,6 +199,7 @@ function pitch(g,w,d){
   // Short grass beyond the north turn. The opposite two corners show
   // pale paving in the drone's overhead approach to the gym.
   g.fillStyle='#555b36';g.fillRect(0,0,w,d);
+  returnWalks(g);
   g.fillStyle='#c9bdab';g.fillRect(0,d/2,w,d/2);
   g.fillStyle='#84756040';
   for(let i=0;i<w;i+=2)g.fillRect(i,d-28,.065,28);
@@ -757,14 +767,16 @@ export function makeSchoolSports(env,data){
   const field=surface(...p.old[0].slice(1),true,pitch,6);
   westStand(env,y);
   plantBend(env,y);
+  northBend(env,y);
+  sportsPanels(env,y);
   approachLight(env);
   for(const frame of p.goals)goal(env,y,frame);
   for(const [x,z,face] of p.masts)flood(env,x,y,z,face);
   trackPaint(field,env);
   lightCourt(field,env.night,p.masts,24.5,.92);
   eastDeck(env,y);
-  for(const [x,z,X,Z,east] of [[355.9,-580,396.4,-406.5,true],[341,-388,392,-336.9,false]]){
-    const courts=p.courts.filter(q=>q.east===east);
+  for(const [x,z,X,Z,east] of [[355.9,-580,396.4,-406.5,true],[341,-388,392,sideline,false]]){
+    const courts=p.courts.filter(q=>q.east===east).map(paintedCourt);
     const floor=surface(x,z,X,Z,east,(g,w,d)=>{
       g.fillStyle=east?'#5b6b60':'#ae5d49';g.fillRect(0,0,w,d);
       g.save();g.translate(-x,-z);

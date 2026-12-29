@@ -2,17 +2,18 @@
 // The paving decal remains below the coping, even at the downhill ends.
 const X=307.65,Z=-152.45,TAU=Math.PI*2;
 export function clippedLawns({buf,ground,lin}){
-  const turf=buf('hedge',X,Z),rim=buf('plain',X,Z);
+  const turf=buf('academyTurf',X,Z),rim=buf('plain',X,Z);
   const at=([x,z],h)=>[x,ground(x,z)+h,z];
-  const up=[0,1,0],cover=[.69,.82,.43];
+  const up=[0,1,0],cover=[.482,.74,.19];
   const edges=['#b1a896','#bdb7a7','#b6afa1','#c2bbad','#b2ada0'].map(c=>lin(c));
   // Subtle bands of warmer and cooler green, darker along the raised
   // coping and at the canopy. Use vertex tint, not a second ground map.
   const green=([x,,z])=>.907+.074*Math.sin(1.32*x+.071*z)+.055*Math.cos(z*1.73+x*.21)
     +.034*Math.sin(3.88*z+1.776*x);
-  // Wrapped turf coordinates avoid a single magnified leaf pattern.
+  // Mix fine blades with the broader dry patches visible at ball height.
   function fill(p,shade){
-    turf.quad(...p,up,p.map(([x,,z])=>[x*.87,z*.87]),cover,undefined,p.map((v,i)=>green(v)*shade[i]));
+    turf.quad(...p,up,p.map(([x,,z])=>[x*.67-z*.23,z*.67+x*.23]),cover,undefined,
+      p.map((v,i)=>green(v)*shade[i]));
   }
   function coping(u,v){
     const dx=v[0]-u[0],dz=v[1]-u[1],L=Math.hypot(dx,dz),n=[-dz/L,0,dx/L];

@@ -292,6 +292,37 @@ const walk=2.2,sprint=5.4;
       room('dining','high');
       start('high');move('w',31,'high');move('w',5.14);b.h=Math.PI/2;
       room('ca','high');
+      start('international');move('w',15.66);move('d',8.15);
+      b.h=Math.PI/2;move('w',5,'well');
+      visited.push('well');
+      // From the doorway pass the columns, ride either lift, look down
+      // into the well, and take the same cab back to the entrance.
+      move('a',5.75);
+      const eye=()=>{
+        $('openLens').click();tick(.016);
+        const xyz=ride.cam.position.toArray();
+        $('lensClose').click();tick(.016);
+        return xyz;
+      };
+      const bottom=eye();
+      for(const up of [true,false]){
+        b.h=0;
+        move('w',up?30.43:26.56);
+        const [x,y,z]=eye();
+        if(Math.abs(x+5.75)>.15||Math.abs(y-bottom[1]-(up?14.4:0))>.1||
+           Math.abs(z+14.2)>.35||Math.cos(b.h)>-.98)throw Error('Lift '+[x,y,z,b.h,...bottom]);
+        move('w',up?25.5:29.3);
+      }
+      move('a',5.75);move('w',2,'out');
+      // Approach the ball from the same walkway as the low film view.
+      start('kick');
+      const ball=ride.S.getObjectByName('Football · CA 2018');
+      const before=ball.position.clone();
+      move('w',2.8);render();
+      if(ball.position.z-before.z<1||ride.interior||R.getContext().getError())
+        throw Error('Kick '+[...ball.position.toArray(),b.x,b.z]);
+      start('kick');
+      if(ball.position.distanceTo(before)>.001)throw Error('Kickoff reset');
       for(const [id,h] of [['maker',0],['art',Math.PI],['drama',-Math.PI/2]]){
         start('international');move('w',15.66);
         if(id==='drama')move('d',5.67);
@@ -314,7 +345,7 @@ const walk=2.2,sprint=5.4;
       if(Math.sin(b.h)>-.99)throw Error('Facing the wrong way on return');
       return visited;
     },{walk,sprint});
-    assert.equal(visits.length,19);
+    assert.equal(visits.length,20);
     await p.click('#campusButton');
     await p.click('#campusClose');
     await p.click('#bMap');await tick(4,true);

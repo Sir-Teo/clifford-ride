@@ -4,6 +4,8 @@ import {schoolDeckHeight,deckPassage,fieldGate} from './school-garage.js';
 import {schoolSportsPlan,basketPost,netHalf,jumpSurface} from './school-sports.js';
 import {bendGardens} from './school-bend.js';
 import {sportsDayBlocks} from './school-sports-day.js';
+import {panelBlocks} from './school-sports-panels.js';
+import {northBendBlocks} from './school-north-bend.js';
 
 export function createDeck(W){
   const plan=schoolSportsPlan(W.D);
@@ -37,7 +39,8 @@ export function createDeck(W){
   // opening between them clears both the walker and the trailing camera.
   for(const {x,z,w,d} of plan.westBanks)block(field,x,z,w,d);
   for(const z of [-494.6,-488.4])block(field,252.8,z,.33,.41);
-  for(const x of [277.8,284.2,290.9,319.2,325.6,332.1])block(field,x,-578.81,1.25,1.18);
+  northBendBlocks((...args)=>block(field,...args));
+  panelBlocks((...args)=>block(field,...args));
   for(const [x,z] of plan.masts)block(x<355.9?field:courts,x,z,.58,.58);
   for(const {x,z,w,d} of plan.serviceBlocks)block(x<355.9?field:courts,x,z,w+.16,d);
   for(const {x,z,w} of plan.backstops)block(courts,x,z,w+.072,.072);

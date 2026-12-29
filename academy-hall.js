@@ -1,3 +1,4 @@
+import {courtWalk} from './school-court-walk.js';
 import {recreationApron,gateWalk} from './school-apron.js';
 import {approachWidth} from './academy-site.js';
 import {walkingJoints} from './academy-paving.js';
@@ -364,6 +365,7 @@ function hall(W,t){
   hallFace(W,t,299.8,-397.4,Math.PI,true);
   hallFace(W,t,265,-373.95,-Math.PI/2,false);
   courtHall(W,t);
+  courtWalk(W);
   vault(W,t.top);
   // Low service roofs flank the barrel. The north caps sit above the
   // lower eave, with slimmer paired stacks and recessed weathering decks.

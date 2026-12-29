@@ -44,6 +44,9 @@ export function stairRise(v){
 export const studioDoors=[
   {id:'maker',x:340.75,z:frontZ+hallEnd[0]+.18,h:0,inside:true},
   {id:'art',x:340.75,z:frontZ+hallEnd[1]-.18,h:Math.PI,inside:true},
+  // East side of the first gallery between 105 and 106. The short
+  // connection to the inner court is inferred from the filmed interior.
+  {id:'well',x:classX-.255,z:frontZ+8.15,h:Math.PI/2,inside:true},
   {id:'drama',x:frontX+.25,z:frontZ+5.68,h:-Math.PI/2,inside:true}
 ];
 

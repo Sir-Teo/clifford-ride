@@ -86,7 +86,12 @@ test('each separate room has a clear arrival, forward path and return to the mat
           assert.ok(floor?.safe(x,z),id);
           assert.ok(floor.clear(x-.31*Math.sin(angle),z+.31*Math.cos(angle)),id);
           checkMat(room,id,x,y,z,angle);
-          if(room.floors.length>1)checkStairs(id,room.floors,views);
+          if(id==='well'){
+            const [ground,gallery]=room.floors;
+            const byLevel=f=>views.filter(v=>walkingStart(room.floors,v).floor===f);
+            checkExhibitAisles(id,ground,[...byLevel(ground),[-5.75,0,-15.16]],x,z);
+            checkExhibitAisles(id,gallery,byLevel(gallery),-5.75,-14.2);
+          }else if(room.floors.length>1)checkStairs(id,room.floors,views);
           else checkExhibitAisles(id,floor,views,x,z);
           const body={x:x+1.16*Math.sin(angle),z:z-1.16*Math.cos(angle),h:angle,y};
           assert.ok(floor.safe(body.x,body.z),id);

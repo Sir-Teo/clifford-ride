@@ -775,6 +775,7 @@ export function makeMaterials({singleBuilding=false,compact=false,tight=false}={
   }
   const r=rng(3);
   const PT=(k,b,mix,con,nk,o={},wall=0)=>{const c=photo(k,b,mix,con);return weather(new T.MeshStandardMaterial({map:fixedMap(c,true),normalMap:normalFrom(photo(k,128,0,1),nk,true),vertexColors:true,roughness:.92,...o}),wall)};
+  if(D?.academy&&!singleBuilding)mats.academyTurf=PT('grass',156,.82,1.52,2.3);
   mats.plain=PT('plaster',240,.5,.4,.8,{side:T.DoubleSide},2);{const k=mats.plain;mats.kerb=weather(new T.MeshStandardMaterial({map:k.map,normalMap:k.normalMap,vertexColors:true,roughness:.92,color:'#e4e2dc',side:T.DoubleSide}),1)}
   mats.tile=PT('tile',116,1,1.05,2.6,{roughness:.82,side:T.DoubleSide});
   kerbWear(mats.kerb);

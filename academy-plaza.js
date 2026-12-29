@@ -1,6 +1,7 @@
 // Clifford School, three separate porticos around the circular lawn.
 // Dimensions in metres. See docs/academy-plaza.md for the photo match.
 import {classroomGlass,clippedLawns,creeper,galleryGarden,jointLines,lawnDrains,tiledColumn,vineSprig} from './academy-lawn.js';
+import {forecourt} from './academy-forecourt.js';
 import {walkAxis} from './academy-drive-grade.js';
 const X=307.65,Z=-152.45,PI=Math.PI;
 const treeX=20.97,treeNorth=21.24,treeSouth=19.93;
@@ -644,17 +645,22 @@ function galleries(W){
           .259,.042,.073,'#938e82','white');
         beam(between(inner,outer,.5),between(...next,.5),.334,2.67,.138,[.49,.67,.43],'hedge');
       }
-      const count=sx<0?4:i<2?4:2;
+      const count=sx<0?4:6;
       for(let k=0;k<count;k++){
-        const p=(k+.5)/count,r=.168+rnd()*(sx<0?.41:.51);
+        const p=(k+.5)/count,r=sx<0?.168+rnd()*.41:.3+rnd()*.56;
         const [x,z]=between(inner,next[0],p);
         creeper(W,x,top+.37-r,z,.671,r+.215,.649,rnd);
       }
     }
     const x=X+sx*treeX,z=Z+(sz<0?-treeNorth:treeSouth);
     galleryGarden(W,x,z,sx,sz);
-    plants.push({x,z,k:0,s:sx>0?.94:.72});
-    if(sx>0)plants.push({x:335.35,z:Z+sz*18.39,k:0,s:1.05});
+    // In the CA fly-through the northeast canopies reach above the
+    // Administration roof. Two much narrower palms frame the SW return.
+    if(sx<0&&sz>0){
+      plants.push({x,z,k:1,s:1.28},{x:x-3.68,z:z-3.92,k:1,s:1.17});
+    }else plants.push({x,z,k:0,s:sx>0?(sz<0?1.88:1.52):1.08});
+    if(sx>0)plants.push({x:335.35,z:Z+sz*18.39,k:0,s:sz<0?1.7:1.51},
+      {x:323.72,z:Z+sz*(sz<0?25.42:23.53),k:0,s:sz<0?1.72:1.33});
   }
   for(const s of [-1,1]){
     // The tendrils obscure the join between the gallery and the portico.
@@ -672,6 +678,7 @@ export function makeAcademyPlaza(W){
   classroomGlass(W);
   vineSprig(W);
   courtyard(W);
+  forecourt(W);
   clippedLawns(W);
   lawnDrains(W);
   classrooms(W,5776,tops[0]);

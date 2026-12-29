@@ -1,0 +1,104 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
+import {academyLift} from '../academy-site.js';
+import {mast,seat,platformLift,forecourt} from '../academy-forecourt.js';
+import {kickoff,clothPoint,ballStep} from '../school-lawn-play.js';
+import {courtWalk,paintedCourt,sideline} from '../school-court-walk.js';
+import {schoolSportsPlan} from '../school-sports.js';
+import {landmarkLook} from '../photo-views.js';
+import {groundStart} from '../campus-grounds.js';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+
+W.setData(data);W.prepRoads();
+const surface=(x,z)=>W.ground(x,z)+academyLift(x,z,W.ground);
+const close=(a,b,epsilon=.001)=>assert.ok(Math.abs(a-b)<epsilon,[a,b].join());
+
+test('the flag hoist stays on the taper and the stone plinth carries the walker',()=>{
+  const {x,z}=mast,ground=W.ground,base=ground(x,z)+.263;
+  const solids=[],poles=[];
+  forecourt({ground,box(){},cyl:(...v)=>poles.push(v),solid:(...v)=>solids.push(v)});
+  assert.deepEqual(solids.map(([x,z])=>[x,z]),[[x,z],[seat.x,seat.z]]);
+  close(Math.max(...poles.map(([,x,y,z,r,h])=>y+h)),ground(x,z)+mast.top,.07);
+  for(const dx of [-1,0,1])for(const dz of [-2,0,2])close(surface(x+dx,z+dz),base);
+  assert.equal(platformLift(x+1.61,z,ground),0);
+  close(surface(seat.x,seat.z),ground(seat.x,seat.z)+.116);
+  for(let t=0;t<17;t+=.3){
+    for(const v of [0,.5,1])assert.deepEqual(clothPoint(0,v,t),clothPoint(0,v,0));
+    assert.ok(clothPoint(1,0,t)[2]<-.7);
+    assert.ok(clothPoint(.6,1,t)[1]<clothPoint(.6,0,t)[1]-1.27);
+  }
+  assert.ok(Math.abs(clothPoint(1,0,0)[2]-clothPoint(1,0,2)[2])>.46);
+});
+
+test('CA flyover and low shot retain the film landmarks in the uncropped 852 × 480 frame',()=>{
+  const project=hash=>{
+    const {x,z,d,focus,p,yaw,fov}=landmarkLook(hash,W.ground);
+    const camera=new PerspectiveCamera(fov,852/480,.03,1000);
+    const aim=new Vector3(x,W.ground(x,z)+focus,z);
+    camera.position.copy(aim).add(new Vector3(Math.sin(yaw)*Math.cos(p),Math.sin(p),Math.cos(yaw)*Math.cos(p)).multiplyScalar(d));
+    camera.lookAt(aim);camera.updateMatrixWorld();
+    return (x,z,h,u,v,tolerance)=>{
+      const pt=new Vector3(x,W.ground(x,z)+h,z).project(camera);
+      close(426*(1+pt.x),u,tolerance);close(240*(1-pt.y),v,tolerance);
+    };
+  };
+  const fly=project('#flag2018');
+  fly(mast.x,mast.z,mast.top,449,103,20);
+  fly(307.65,-152.45,.287,449,264,21);
+  fly(329.52,-153.28,10.95,448,133,31);
+  fly(307.65,-173.53,7.58,163,182,45);
+  fly(307.65,-132.98,7.08,766,172,46);
+  project('#play2018')(kickoff.x,kickoff.z,.344,492,353,36);
+  project('#stool2018')(seat.x,seat.z,.33,445,231,29);
+});
+
+const fresh=()=>({...kickoff,y:surface(kickoff.x,kickoff.z)+.113,vx:0,vy:0,vz:0,wait:0});
+test('approach, sprint and retreat on the plaza. Ball settles at 20, 60 and 120 Hz',()=>{
+  const start=groundStart('#campus/kick');
+  close(kickoff.x,start.x);assert.ok(kickoff.z>start.z);
+  const roll=(speed,hz)=>{
+    const b=fresh(),walker={...start,z:b.z-.51,dx:0,dz:Math.sign(speed),v:Math.abs(speed)};
+    ballStep(b,1/hz,walker,surface);
+    if(speed<=0){close(b.z,kickoff.z);return}
+    assert.ok(b.y>fresh().y&&b.vz>4);
+    walker.v=0;
+    for(let i=1;i<12*hz;i++){
+      ballStep(b,1/hz,walker,surface);
+      assert.ok(b.y>=surface(b.x,b.z)+.1129);
+      assert.ok(Math.hypot(b.x-307.65,b.z+152.45)<=19.94001);
+    }
+    close(Math.hypot(b.vx,b.vy,b.vz),0);
+    return b.z;
+  };
+  roll(-2.2,20);roll(0,60);
+  const slow=roll(2.2,120);
+  assert.ok(slow-kickoff.z>4);
+  for(const hz of [20,60])close(roll(2.2,hz),slow,.005);
+  assert.ok(roll(5.4,60)>slow+1);
+});
+
+test('03:55 basketball sideline has continuous tiles, hedge and screen clear of all three goals',()=>{
+  const blocks=[],rails=[];
+  courtWalk({ground:W.ground,patch:(x,z,X,Z,res,draw)=>{
+    close(z,sideline);draw({fillRect(){}},X-x,Z-z);
+  },solid:(...s)=>blocks.push(s),box:(m,x,y,z,w,h,d)=>{
+    if(m==='metal'&&w>10)rails.push([x,z]);
+    assert.ok(w>0&&h>0&&d>0&&z-d/2>sideline);
+  }});
+  assert.equal(rails.length,9);
+  for(let x=340;x<394;x+=.35){
+    for(const z of [-339.2,-340.6]){
+      assert.ok(!blocks.some(([u,v,w,d])=>Math.abs(x-u)<w/2+.31&&Math.abs(z-v)<d/2+.31));
+      close(surface(x,z),30.335);
+    }
+  }
+  const all=schoolSportsPlan(data).courts;
+  for(const q of all){
+    const updated=paintedCourt(q);
+    if(!q.half){assert.equal(updated,q);continue}
+    close(updated.z-updated.d/2,q.z-q.d/2);
+    assert.ok(updated.z+updated.d/2<sideline&&updated.d>8.4);
+  }
+});

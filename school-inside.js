@@ -68,6 +68,13 @@ export function schoolInside(S,avatar,compact){
       return;
     }
     const {outer,body:b,exit:e,doors}=state;
+    // Both brushed-steel lifts at the end of the locker gallery stop at
+    // the two visited levels. Turn out of the car onto the same floor
+    // tiles at the new height. Keep the lobby exit on the ground floor.
+    if(state.id==='well'&&Math.abs(b.x+5.75)<1.826&&b.z< -15.13&&b.dz<0){
+      Object.assign(b,{x:-5.75,y:b.y?0:14.4,z:-14.2,h:Math.PI,dx:0,dz:0});
+      return b;
+    }
     const d=entering(doors,b);
     if(d)return enter(outer,d);
     // Use the same return strip however the player approaches it. The
@@ -82,6 +89,15 @@ export function schoolInside(S,avatar,compact){
 // When a straight line would point across a void or through the back of
 // a stage, aim for the next turn on the way back to the same exit mat.
 function wayBack(id,{x,y,z}){
+  if(id==='well'){
+    if(y>0){
+      if(x> -5.12&&z>9.36)return [-5.78,11.48];
+      if(x> -5.12&&z< -9.36)return [-5.78,-11.77];
+      return [-5.75,-15.32];
+    }
+    if(x> -5.12&&z< -9.36)return [-5.78,-11.77];
+    if(x< -3.87&&z<14.57)return [-5.78,15.09];
+  }
   if(id==='atrium'){
     if(z< -12.59&&x< -7.08){
       if(z< -17.49)return x> -9.12?[-9.43,-18]:[-9.43,-12.81];
@@ -116,7 +132,7 @@ export function compass(g,{id,body:b,exit},zh){
   g.fillStyle='#163c37e8';g.beginPath();g.arc(0,0,131,0,Math.PI*2);g.fill();
   g.fillStyle='#fff6df';g.font='bold 32px sans-serif';g.textAlign='center';
   const stairs=id==='atrium'||id==='theatre'||b.y<0;
-  const label=stairs?(zh?'楼梯':'STAIRS'):(zh?'通道':'PASSAGE');
+  const label=id==='well'&&b.y>0?(zh?'电梯':'LIFT'):stairs?(zh?'楼梯':'STAIRS'):(zh?'通道':'PASSAGE');
   g.fillText(next?label:zh?'出口':'EXIT',0,-4);g.font='25px sans-serif';
   g.fillText(metres.toFixed(1)+' m',0,29);
   g.rotate(Math.atan2(dx,-dz)-b.h);

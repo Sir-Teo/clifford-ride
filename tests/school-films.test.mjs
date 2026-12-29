@@ -13,13 +13,21 @@ import {mapEye} from '../explore-photos.js';
 
 test('each film cut has an elapsed source time, fixed eye and nearby walking start',()=>{
   const shots=[
+    ['#flag2018',3,245.75,-153.38,'courtyard'],
     ['#plaza2018',97,302.85,-158.5,'upper'],
     ['#roof2018',99,300.7,-168.66,'pool'],
+    ['#palms2018',102,314,-160,'courtyard'],
+    ['#stool2018',106,297.3,-150.18,'upper'],
+    ['#play2018',109,302.955,-164.03,'kick'],
     ['#grad2019',203,312,-319,'international'],
+    ['#sideline2019',235,387,-339.35,'southcourts'],
+    ['#north2019',42,276,-555,'field'],
+    ['#pitch2019',70,260,-529,'bleachers'],
     ['#sports2019',218,309,-501,'bleachers'],
     ['#tents2019',302,358.53,-475.8,'tents'],
     ['#jump2019',335,354.86,-532.75,'jump'],
     ['#buses2022',145,238,-315,'coaches'],
+    ['#buswest2023',76,231,-598.15,'xueyuan'],
     ['#busone2023',374,242.1,-589.3,'xueyuan']
   ];
   assert.deepEqual(shots.map(s=>s[0]),Object.keys(filmSources));
@@ -85,7 +93,7 @@ test('indoor timecodes select existing shots and clear between views',()=>{
     assert.equal(link.href,undefined);
     assert.equal(link.textContent,'');
   }
-  assert.equal(cuts.length,21);
+  assert.equal(cuts.length,27);
   setFilmSource(link,roomFilms.dance[1],true);
   assert.equal(link.textContent,'哔哩哔哩 · 8:10 ↗');
   assert.equal(link.href,'https://www.bilibili.com/video/BV1w4411K7jb/?t=490');

@@ -11,10 +11,11 @@ export function groundStart(hash){
 export const campusStops=[
   {id:'lower',en:'Lower Elementary',zh:'低年级教学楼',x:307.65,z:-142.1,h:south,rooms:['lower','library','atrium','gym']},
   {id:'upper',en:'Upper Elementary',zh:'高年级教学楼',x:307.65,z:-163.6,h:north,rooms:['classroom','stacks','robotics','computers','calligraphy']},
+  {id:'kick',en:'Football on the lawn',zh:'广场踢球',x:303.15,z:-165.1,h:south,rooms:['ca','arena','gym']},
   {id:'courtyard',en:'Main plaza',zh:'正门广场',x:286.4,z:-152.45,h:east,rooms:['garden','atrium']},
   {id:'admin',en:'Administration',zh:'行政楼',x:318.5,z:-153.28,h:east,rooms:['clinic','theatre','cafeteria']},
   {id:'gate',en:'Main gate · 1',zh:'正门 · 1号门',x:262,z:-153.63,h:west,rooms:['clinic','garden']},
-  {id:'gatefive',en:'Gate 5',zh:'5号门',x:246.87,z:-307.75,h:east,rooms:['drama','art','maker']},
+  {id:'gatefive',en:'Gate 5',zh:'5号门',x:246.87,z:-307.75,h:east,rooms:['drama','art','maker','well']},
   {id:'wicket',en:'Gate 5 on foot',zh:'5号门小门',x:248.46,z:-303.23,h:east,photo:{tilt:-.04,zoom:.88},rooms:['arena','stage','drama']},
   {id:'northgate',en:'North driveway',zh:'北侧车道',x:259.4,z:-179.65,h:west,rooms:['classroom','stacks']},
   {id:'southgate',en:'South driveway',zh:'南侧车道',x:259.4,z:-129.7,h:west,rooms:['lower','library']},
@@ -30,7 +31,7 @@ export const campusStops=[
   // The Open Day map labels this end of the complex 中学楼. See the
   // Upper Elementary gallery for the lettering at the opposite end.
   {id:'high',en:'Secondary plaza',zh:'中学楼 · 小广场',x:306.8,z:-310.4,h:south,rooms:['secondary','ca','lab','science','dining','computers']},
-  {id:'international',en:'International Building',zh:'国际楼',x:325.1,z:-307.75,h:east,rooms:['drama','art','maker','lab','music']},
+  {id:'international',en:'International Building',zh:'国际楼',x:325.1,z:-307.75,h:east,rooms:['drama','art','maker','well','lab','music']},
   {id:'sports',en:'Recreation Center',zh:'体艺综合楼',x:290,z:-313.5,h:.83,rooms:['hall','arena','fitness','stage','dance','gym']},
   {id:'theatre',en:'Theatre forecourt',zh:'剧场前庭',x:355.8,z:-198.6,h:3.83,rooms:['theatre','stage','music']},
   {id:'pool',en:'Swimming pool',zh:'游泳池',x:347.65,z:-208.02,h:.91,rooms:['fitness','hall']},

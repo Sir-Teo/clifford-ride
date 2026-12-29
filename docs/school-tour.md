@@ -4,7 +4,7 @@
 
 Use **WASD** or the touch stick to move. Drag or use the arrow keys to look around. Near a school entrance or lobby door, the label gives the room name, direction and distance. Aim at the opening and walk forward. Inside, follow the compass to the **出口 EXIT** mat and step on it to return through the same door. Lower Elementary has an open doorway at each end.
 
-Tap the minimap or press **E** to choose from [40 campus starts](campus-grounds.md), 28 rooms and courtyards, [15 Open Day classrooms](school-open-day.md) and [17 stops on 学院路](campus-art.md).
+Tap the minimap or press **E** to choose from [41 campus starts](campus-grounds.md), 29 rooms and courtyards, [15 Open Day classrooms](school-open-day.md) and [17 stops on 学院路](campus-art.md).
 
 ## Walking routes in the game
 
@@ -15,6 +15,7 @@ Tap the minimap or press **E** to choose from [40 campus starts](campus-grounds.
 | [Secondary plaza](https://teozeng.dev/clifford-ride/#campus/high) | Cross the forecourt toward the recessed entrance for the secondary classroom, the science exhibition and the optics lab. The far doors lead to the [sports day dining hall](school-dining.md#sports-day-dining-hall) on the left and the [CA high school classroom](school-ca.md) on the right. |
 | [Gate 5](https://teozeng.dev/clifford-ride/#campus/gatefive) | Walk east from 学院路 through the folded gate and across 小广场 to 国际楼. The glazed entrance straight ahead leads to the band equipment and the classrooms. |
 | [International Building](https://teozeng.dev/clifford-ride/#campus/international) | Continue up the steps and straight into 105 for the five senses lesson. Turn left for 104 and the maker space, or right for 106, 108, drama and art. For the [upstairs classrooms](school-film.md#upstairs-exhibits), turn right before 105. Pass the band and trophy cases. Take the stairs on the right under the blue 2F sign opposite 108. Turn left on the landing and head back along the upper gallery. Rooms 210, 204 and 201 are on your right. At the end of the rail, turn left for the [stairs to floors 3–5](school-open-day.md). |
+| [International atrium](https://teozeng.dev/clifford-ride/#school/well) | In the first-floor gallery, turn right from 105 and take the door between 105 and 106. Turn left before the round pillars, then right along the lockers. Step into either lift and follow the [fifth-floor overlook](grad-backgrounds.md). Return the same way. |
 | [Recreation Center](https://teozeng.dev/clifford-ride/#campus/sports) | Enter at the top of the broad steps. The fitness room is first on your left and the [timber court](school-arena.md) is second. The concert stage is on the right, followed by the [dance studio](school-dance.md). The green badminton hall is straight ahead. |
 | [Administration](https://teozeng.dev/clifford-ride/#campus/admin) | Climb between the two white stair walls to enter the presentation theatre. |
 | [West](https://teozeng.dev/clifford-ride/#campus/dorms) and [east](https://teozeng.dev/clifford-ride/#campus/eastdorm) dormitories | The west portico leads to the boarding room. The east one leads to the cafeteria. |
@@ -29,7 +30,7 @@ A room link such as [#school/ca](https://teozeng.dev/clifford-ride/#school/ca) l
 
 In any room, tap the camera or press **P** to start at eye level. Use the chevrons or the bracket keys `[` and `]` to cycle through that room’s presets. Drag or use the arrow keys to aim, zoom with **+** and **−** or the wheel, and press **Home** to reset a preset. The shutter or **Enter** saves a PNG. **P**, **Esc** or **×** returns you to your original aisle, floor and facing direction, even after looking down from an upper gallery.
 
-There are 178 camera presets. In [21 of them](school-bilibili.md#inside-the-school), the **Bilibili** timestamp opens the source in another tab. Try the [art wash-up counter](https://teozeng.dev/clifford-ride/#school/art/6), [dance studio mirror](https://teozeng.dev/clifford-ride/#school/dance/1) or [bicycle exhibit](https://teozeng.dev/clifford-ride/#school/robotics/5).
+There are 184 camera presets. In [27 of them](school-bilibili.md#inside-the-school), the **Bilibili** timestamp opens the source in another tab. Try the [art wash-up counter](https://teozeng.dev/clifford-ride/#school/art/6), [dance studio mirror](https://teozeng.dev/clifford-ride/#school/dance/1) or [bicycle exhibit](https://teozeng.dev/clifford-ride/#school/robotics/5).
 
 ## Photographic matches and estimates
 

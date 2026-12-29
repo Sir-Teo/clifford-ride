@@ -89,7 +89,7 @@ export function walkFloor(meshes,y){
 
 // Heights are local to the room. The court and galleries share one shell.
 // The badminton hall is the only interior drawn in world coordinates.
-export const walkLevels=id=>id==='atrium'?[0,3.6,7.2]:
+export const walkLevels=id=>id==='well'?[0,14.4]:id==='atrium'?[0,3.6,7.2]:
   id==='stage'?[-.58,0]:id==='theatre'?[0,.595]:id==='hall'?[34.4]:[0];
 
 // Keep the rasterised floors immutable. Bridge only the actual stairs,

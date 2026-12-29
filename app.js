@@ -333,6 +333,7 @@ import {poseParkedCars,parkedModel} from './parking-pose.js';
 import {prepareRollingWheels,movingPose} from './wheels.js';
 import {neighbourhoodSound} from './neighbourhood-sound.js';
 import {trafficSound,roadNoise,driveSound} from './traffic-sound.js';
+import {lawnPlay} from './school-lawn-play.js';
 import {makePlayerCar} from './player-car.js';
 import {driver,schoolDrive} from './player-drive.js';
 import {dashboard} from './player-dashboard.js';
@@ -1753,6 +1754,7 @@ await step(96);
 const deck=createDeck(W);
 let upstairs=false;
 const buses=schoolBusYard(S);
+const lawn=D.academy&&lawnPlay(S,ground,surf);
 let coachWalk=location.hash==='#campus/coaches';
 const door=D.academy?schoolDoor(S,ground,compact,W.tops.find(t=>t.academy===5775)?.lo):null;
 const player={x:0,z:0,h:0,v:0,y:0,dist:0,dx:0,dz:0,on:null};
@@ -1900,7 +1902,8 @@ function walkCam(P,Q,dt){
   const indoor=!!room||door?.inside(player.x,player.z);
   const framing=door&&!room&&!inWing?schoolWeight(player.x,player.z)*
     clamp((Math.abs(player.x-schoolStart.x)+Math.abs(player.z+120)-6)/7,0,1):0;
-  const view=follow.follow(body,dt,walkDistance,indoor,look,cam.aspect,zoom,framing,calm);
+  const play=lawn&&!indoor?lawn.framing(player.x,player.z):0;
+  const view=follow.follow(body,dt,walkDistance,indoor,look,cam.aspect,zoom,framing,calm,play);
   if(cam.fov!==fov+view.widen){cam.fov=fov+view.widen;cam.updateProjectionMatrix()}
   P.set(view.x,view.y,view.z);
   const rise=framing*clamp((10-Math.hypot(player.x-318.5,player.z+153.28))/6,0,1);
@@ -2226,6 +2229,7 @@ function safeStart(start){
 }
 function placePlayer(start){
   driving.park();
+  if(start.id==='kick')lawn?.reset();
   coachWalk=start.id==='coaches';
   trailTarget=start.target;
   interiors?.release();
@@ -2430,7 +2434,8 @@ function doPins(){const show=mode==='air'&&!fly&&!atGarden&&(!sitePreset||lk.d>=
 function ui(){
   // Only load the fleet for the dated view or its associated walk. A
   // temporary flight over the map should preserve the walk on return.
-  setPlaza2018(stopHash==='#plaza2018');
+  setPlaza2018(['#plaza2018','#flag2018','#play2018','#stool2018','#palms2018'].includes(stopHash));
+  if(stopHash==='#play2018')lawn?.reset();
   buses.show(stopHash==='#buses2022'||coachWalk&&(fly?.to??mode)==='ride');
   document.body.classList.remove('clearPhoto');
   const air=mode==='air',garden=(atGarden||!!stopHash)&&air&&!fly;
@@ -2827,6 +2832,10 @@ function hud(){
   if(school?.photo&&campusFrame(player,look))t=lang==='zh'?'点相机查看取景':'Open camera for photo view';
   if(!driving.active&&school&&!upstairs&&!door.wing.above(player))
     t=directions(null,player,lang==='zh')||t;
+  if(!driving.active&&lawn?.close(x,z)){
+    nm=lang==='zh'?'广场草坪':'Plaza lawn';
+    t=lang==='zh'?'朝球走去就能踢球，跑起来踢得更远':'Walk into the ball to kick it. Run to kick farther.';
+  }
   const k=nm+t;
   if(k!==hudK){hudK=k;$('street').textContent=nm;$('zone').textContent=t}
 }
@@ -2950,7 +2959,7 @@ function tick(dt,elapsed=dt){
   else{mode==='ride'?walkCam(cam.position,cam.quaternion,dt):airCam(cam.position,cam.quaternion)}
   if(interiors?.state){
     const {room,id}=interiors.state;
-    room.setSky(time,rain,id==='garden'||id==='atrium');
+    room.setSky(time,rain,id==='garden'||id==='atrium'||id==='well');
     avatar.root.visible=!lens.active;
     if(cam.near!==.035){cam.near=.035;cam.updateProjectionMatrix()}
     if((mt+=dt)>.06){mt=0;hud()}
@@ -3095,6 +3104,8 @@ function tick(dt,elapsed=dt){
     R.shadowMap.autoUpdate=false;
     if(K!==shK){shK=K;R.shadowMap.needsUpdate=true}
   }
+  lawn?.update(dt,mode==='ride'&&!driving.active&&!lens.active?player:null,wind.value,calm,
+    Math.abs(fx-292)<135&&Math.abs(fz+153)<126);
   finds?.update(dt,player,mode==='ride'&&!underground,time);avatar.root.visible=!driving.active&&!lens.active&&(mode==='ride'||fly?.to==='ride');traffic(dt,fx,fz);
   streetLights.traffic(driving.actor?[driving.actor,...veh]:veh,fx,fz,low?Math.max(TIMES[time].n,rain*.65):0,lampSizes,thingH,wallH,low);
   life.update(dt,player.x,player.z,low,time===2?(reduced?12:34):99,player,time===2,weather.wet.value);turf.visible=litter.visible=low;if(low){doSigns(player.x,player.z);const f=GR*.45;doTurf(player.x+Math.sin(player.h)*f,player.z-Math.cos(player.h)*f)}if((mt+=dt)>.09&&mode==='ride'){mt=0;hud()}doPins();

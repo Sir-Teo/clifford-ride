@@ -42,6 +42,14 @@ export function schoolPlant(t){
   // The northern zebra path goes past two small public noticeboards.
   // Move the one generated shrub off that paving, into the hedge behind.
   if(t.k===2&&t.x===233.7&&t.z===-582.1)t.x=231.72;
+  // Keep the westbound booth and parked two-wheelers free of shrubs.
+  if(t.k===2&&((t.x===220.1&&t.z===-605)||(t.x===219.5&&t.z===-606.5)||
+    (t.x===245.9&&t.z===-605.4)))t.z=-607.03;
+  // Two mature trees frame the booth. Keep their branches above its roof.
+  if(t.k===0&&((t.x===221.2&&t.z===-605.3)||(t.x===216.9&&t.z===-605.2))){
+    t.crownPose={stretch:1.57};
+    if(t.x===221.2)t.z=-606.23;
+  }
   // Seat the two trunks that fell on the west rail behind its plinth.
   if(t.k===0&&t.x===253.3&&(t.z===-217.3||t.z===-208.5))t.x=254.04;
   if(!schoolParking(t.x,t.z))return false;
