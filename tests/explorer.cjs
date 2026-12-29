@@ -186,7 +186,7 @@ const root=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     assert(!requests.some(u=>/world\.json|\/app\.js|three\.module|\/tex\/|\/models\//.test(u)));
     // Simulate the next launch of a WebKit tab whose process was killed.
     await p.evaluate(()=>sessionStorage.setItem('clifford-ride-active','#explore/82/-188/2.4'));
-    await p.goto(root+'?quality=compact#no2');await ready();
+    await p.goto(root+'?quality=compact#bike/82/-188/0');await ready();
     assert.deepEqual(pos(),['explore','82.000','-188.000','2.40000']);
     assert(!requests.some(u=>u.includes('/app.js')));
     assert.equal(await p.isVisible('#mapNotice'),true);

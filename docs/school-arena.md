@@ -1,6 +1,6 @@
 # Recreation Center gym · 体艺中心球场
 
-[Stand on the timber floor facing the stage](https://teozeng.dev/clifford-ride/#school/arena) or [look back from the apron](https://teozeng.dev/clifford-ride/#school/arena/2). The [elementary facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) captions the [first angle](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i586a14460bc5a7ee/version/1789630139/image.jpg) **Recreation Center Gymnasium**. It shows a wide stage with six dark openings along the front, a school entrance on the backdrop, black side panels, a suspended lighting bar, chest-high blue padding on the yellow basket support, wall speakers and stacks of blue and white chairs. Red, white and blue court markings overlap on the boards.
+[Stand on the timber floor facing the stage](https://teozeng.dev/clifford-ride/#school/arena/1) or [look back from the apron](https://teozeng.dev/clifford-ride/#school/arena/2). The [elementary facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) captions the [first angle](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i586a14460bc5a7ee/version/1789630139/image.jpg) **Recreation Center Gymnasium**. It shows a wide stage with six dark openings along the front, a school entrance on the backdrop, black side panels, a suspended lighting bar, chest-high blue padding on the yellow basket support, wall speakers and stacks of blue and white chairs. Red, white and blue court markings overlap on the boards.
 
 ## Matching the opposite walls
 
@@ -17,7 +17,7 @@ The [school’s Grade 7 welcome notice](https://www.125school.com/xuexiao259/huo
 
 The school’s [indoor Winter Fair diagram](https://cliffordschool.org/wp-content/uploads/2026/12/Winter-Fair-Map-2-1.png) identifies separate gyms on floors 1 and 4 and a first-floor hallway next to the lobby. The diagram uses different tints for two copies of the same court drawing. These colours do not establish the surface materials. An [alternative plan](https://cliffordschool.org/wp-content/uploads/2026/12/Winter-Fair-Map-1.png) places stalls on the track. The [March 2025 programme](https://www.sohu.com/a/866681099_121293471) places drama on the first floor of 体艺楼. The [illustrating stage](https://q8.itc.cn/images01/20250304/a06a9d99b8f345a3b51060a3c9b18681.jpeg) resembles the stage at the timber court. The placement of the trussed green hall upstairs remains an inference. The evidence leaves the route between gyms and the choice of fair plan open.
 
-The [badminton hall](badminton.md), the timber court and the [Lower Elementary gym](lower-gym.md) remain separate scenes. The sports entrance in the game groups tour stops for navigation. Their links do not establish a real route between floors. The [concert stage](school-stage.md) has separate references.
+The [badminton hall](badminton.md), the timber court and the [Lower Elementary gym](lower-gym.md) remain separate scenes. The Recreation Center lobby connects the badminton hall and timber court. Their links do not establish a real route between floors. The [concert stage](school-stage.md) has separate references.
 
 ## Verification
 

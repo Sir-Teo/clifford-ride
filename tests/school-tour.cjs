@@ -14,144 +14,146 @@ const tag=apple?'webkit':quality;
     const p=await browser.newPage({hasTouch:apple,viewport:apple?{width:390,height:844}:{width:1080,height:640}});
     const errors=[],requests=[];
     p.on('request',r=>{if(new URL(r.url()).hostname.endsWith('bilibili.com'))requests.push(r.url())});
+    const {schoolRooms}=await import('../school-tour.js');
     const {roomFilms}=await import('../school-film-links.js');
     p.on('pageerror',e=>errors.push(e.message));
     p.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|THREE/.test(m.text()))errors.push(m.text().slice(0,300))});
-    if(apple)await p.addInitScript(()=>localStorage.setItem('ride-lang','zh'));
+    await p.addInitScript(zh=>{
+      if(zh)localStorage.setItem('ride-lang','zh');
+      const raf=requestAnimationFrame;
+      window.requestAnimationFrame=f=>f.name==='frame'?0:raf(f);
+    },apple);
     p.setDefaultTimeout(90000);
-    const open=async hash=>{
-      url.hash=hash;
-      await p.goto(url.href,{waitUntil:'domcontentloaded'});
-      await p.waitForFunction(()=>window.ride&&!document.querySelector('#load'));
-      assert.deepEqual(errors,[]);
-    };
-    const frame=async()=>p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+    const ready=()=>p.waitForFunction(()=>window.ride&&!document.querySelector('#load'));
     const snap=async name=>{
       if(output)await p.screenshot({path:output+'/tour-'+tag+'-'+name+'.jpg',quality:89});
     };
-    const info=()=>p.evaluate(()=>{
-      const {R}=ride,link=document.querySelector('#roomFilm'),box=link?.getBoundingClientRect();
-      const reachable=!!box&&document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)===link;
-      return {hash:location.hash,triangles:R.info.render.triangles,calls:R.info.render.calls,
-        textures:R.info.memory.textures,geo:R.info.memory.geometries,error:R.getContext().getError(),
-        film:link?.getAttribute('href'),reachable,
-        view:document.querySelector('#viewNumber').textContent};
-    });
-    await open('#school/classroom/2');
-    const dialog=p.locator('#schoolTour');
-    assert.ok(await dialog.isVisible());
-    assert.equal((await info()).view,'2 / 7');
-    assert.equal(await p.locator('#schoolName').innerText(),apple?'祈福英语实验学校':'Clifford School');
-    const rooms=await p.locator('#roomName option').evaluateAll(list=>list.map(t=>t.value));
-    assert.ok(rooms.includes('library')&&rooms.includes('classroom')&&rooms.includes('hall'));
-    const isolated=await p.evaluate(()=>{
-      window.schoolRenderer=ride.R;
-      return [ride.mode,performance.getEntriesByType('resource').filter(e=>/\/(world\.(json|js)|app\.js|models\/|tex\/)/.test(e.name)).map(e=>e.name)];
-    });
-    assert.deepEqual(isolated,['school',[]]);
-    assert.ok(['stacks','lower','theatre','clinic','boarding','science','atrium','calligraphy','stage'].every(name=>rooms.includes(name)));
-    // A rapid tour can exhaust WebKit's history write allowance.
+    const info=async(count=2,draw=true)=>p.evaluate(([count,draw])=>{
+      for(let i=0;i<count;i++)ride.tick(.05);
+      if(draw)ride.render();
+      const {R,cam,mode,interior}=ride,$=id=>document.getElementById(id);
+      const link=$('shotSource'),box=link.getBoundingClientRect();
+      return {mode,interior,eye:cam.position.toArray(),direction:cam.getWorldDirection(cam.position.clone()).toArray(),
+        hash:location.hash,fov:cam.fov,aspect:cam.aspect,zoom:cam.zoom,
+        triangles:R.info.render.triangles,calls:R.info.render.calls,
+        error:draw?R.getContext().getError():0,film:link.getAttribute('href'),
+        reachable:document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)===link,
+        view:$('roomShots').hidden?null:$('shotNumber').textContent,camera:!$('lens').hidden};
+    },[count,draw]);
+    const near=(a,b,id)=>assert.ok(Math.abs(a-b)<1e-5,id+' '+a+' expected '+b);
+    const check=(id,n,s)=>{
+      const views=schoolRooms.find(r=>r[0]===id)[4];
+      const [x,y,z,bearing,pitch,lens,portrait]=views[n-1],lower=id==='lower';
+      const key=id+'/'+n;
+      assert.equal(s.error,0,key);
+      assert.equal(s.mode,'ride');
+      assert.equal(s.interior,lower?undefined:id,key);
+      assert.equal(s.camera,true,key);
+      assert.equal(s.hash,'#school/'+key);
+      assert.equal(s.view,n+' / '+views.length,key);
+      const source=roomFilms[id]?.[n];
+      assert.equal(s.film,source?'https://www.bilibili.com/video/'+source[0]+'/?t='+source[1]:null,key);
+      assert.equal(s.reachable,!!source,key);
+      near(s.eye[0],lower?309.11-z:x,key);
+      if(!lower)near(s.eye[1],y,key);
+      near(s.eye[2],lower?-120.3+x:z,key);
+      const factor=Math.min(1,Math.max(0,(.94-s.aspect)/.36));
+      const h=(bearing+(lower?90:0)+(portrait?.turn??0)*factor)*Math.PI/180,t=pitch*Math.PI/180;
+      near(s.direction[0],Math.sin(h)*Math.cos(t),key);
+      near(s.direction[1],Math.sin(t),key);
+      near(s.direction[2],-Math.cos(h)*Math.cos(t),key);
+      near(s.fov,Math.min(99,lens*(1+(portrait?.widen??0)*factor)/Math.min(1,Math.sqrt(s.aspect))),key);
+      assert.equal(s.zoom,1,key);
+    };
+    // A numbered link is already in the live game, with a player at the
+    // doorway. Adjusting a reference only moves the lens.
+    url.hash='#school/ca/3';
+    await p.goto(url.href,{waitUntil:'domcontentloaded'});await ready();
+    assert.deepEqual(errors,[]);
+    const direct=await info();
+    check('ca',3,direct);
+    await snap('direct');
+    await p.mouse.move(202,345);await p.mouse.down();
+    await p.mouse.move(70,375,{steps:5});await p.mouse.up();
+    await p.click('#lensIn');
+    const aimed=await info();
+    assert.notDeepEqual(aimed.direction,direct.direction);
+    assert.deepEqual(aimed.eye,direct.eye);
+    assert.ok(aimed.zoom>1);
+    await p.keyboard.press('Home');
+    check('ca',3,await info());
+    const download=p.waitForEvent('download');
+    await p.click('#shutter');
+    assert.match((await download).suggestedFilename(),/\.png$/);
+    // The history fallback must work even after rapid preset changes.
     await p.evaluate(()=>{
+      window.schoolRenderer=ride.R;
       const original=history.replaceState;
       history.replaceState=function(){
         history.replaceState=original;
         throw new DOMException('Rate limited','SecurityError');
       };
     });
-    await p.locator('#nextRoom').click();
-    assert.equal((await info()).hash,'#school/lower');
     await p.keyboard.press('[');
-    assert.equal((await info()).hash,'#school/classroom');
-    await p.keyboard.press('[');
-    assert.equal((await info()).hash,'#school/'+rooms.at(-1));
+    check('ca',2,await info());
     await p.keyboard.press(']');
-    assert.equal((await info()).hash,'#school/classroom');
-    const first={};let views=0;
-    for(let n=0;n<2;n++)for(const id of rooms){
-      await p.selectOption('#roomName',id);
-      await frame();
-      const s=await info();
-      assert.equal(s.hash,'#school/'+id);
-      assert.equal(s.error,0);
-      assert.ok(s.triangles>2500&&s.triangles<50100,JSON.stringify(s));
-      assert.ok(s.calls<=22,s.calls);
-      if(n){
-        assert.ok(s.geo<=first[id].geo+2&&s.textures<=first[id].textures+2,JSON.stringify([s,first[id]]));
-        continue;
-      }
-      first[id]=s;
-      console.log(id,s.calls,'calls',s.triangles,'triangles');
-      const count=Number(s.view.split('/')[1]);
-      for(let j=1;j<=count;j++){
-        const v=await info();
-        assert.equal(v.view,j+' / '+count);
-        assert.equal(v.error,0);
-        const source=roomFilms[id]?.[j];
-        assert.equal(v.film,source?'https://www.bilibili.com/video/'+source[0]+'/?t='+source[1]:null,id+'/'+j);
-        assert.equal(v.reachable,!!source,id+'/'+j);
-        assert.ok(await p.isVisible('#roomWalk'),[id,j].join());
-        await snap(id+j);
-        await p.locator('#nextRoomView').click();await frame();views++;
-      }
-      assert.equal((await info()).view,'1 / '+count);
-    }
-    assert.deepEqual(requests,[]);
-    await p.locator('#prevRoomView').click();
-    await p.locator('#roomDrag').focus();
-    await p.keyboard.press('w');
-    assert.ok((await info()).view.startsWith('1 / '));
-    const shot=async()=>p.screenshot({clip:{x:75,y:112,width:201,height:122}});
-    const before=await shot();
-    await p.mouse.move(202,345);await p.mouse.down();await p.mouse.move(70,375,{steps:5});await p.mouse.up();await frame();
-    assert.ok(!before.equals(await shot()));
-    await p.locator('#resetRoom').click();await frame();
-    assert.ok(before.equals(await shot()));
-    // The hall has a clear long aisle. Walk away from the photo, let go,
-    // and verify that returning to the photo restores the exact frame.
-    const motion=async key=>{
-      await p.keyboard.down(key);
-      await p.waitForTimeout(390);
-      await p.keyboard.up(key);
-      await frame();
-    };
-    await p.click('#roomWalk');await frame();
-    assert.ok(await p.isVisible('#roomStick'));
-    const walking=await shot();
-    await motion('w');
-    assert.ok(!walking.equals(await shot()));
-    assert.equal((await info()).view,'1 / 6');
-    await snap('walk');
-    const stop=await shot();
-    await p.waitForTimeout(120);assert.ok(stop.equals(await shot()));
-    const stick=await p.locator('#roomStick').boundingBox();
-    await p.mouse.move(stick.x+58,stick.y+59);await p.mouse.down();
-    await p.mouse.move(stick.x+91,stick.y+58);await p.waitForTimeout(310);await p.mouse.up();
-    await frame();assert.ok(!stop.equals(await shot()));
-    await p.keyboard.press('f');await frame();
-    assert.ok(!await p.isVisible('#roomStick'));
-    assert.ok(before.equals(await shot()));
-    if(apple){
-      await p.setViewportSize({width:844,height:390});
-      await p.waitForTimeout(320);await snap('landscape');
-    }
-    await p.evaluate(()=>{
-      const observer=new MutationObserver(()=>{
-        const back=document.querySelector('#load');
-        if(!back)return;
-        window.backScreen=back;
-        observer.disconnect();
-      });
-      observer.observe(document.body,{childList:true});
-    });
+    check('ca',3,await info());
     await p.keyboard.press('Escape');
-    await p.waitForFunction(()=>!document.querySelector('#schoolTour').open&&location.hash==='#courtyard');
-    await p.waitForFunction(()=>window.ride&&ride.mode!=='school'&&!document.querySelector('#load'));
-    assert.ok(await p.evaluate(()=>ride.R===window.schoolRenderer));
-    assert.deepEqual(await p.evaluate(()=>Array.from(window.backScreen.querySelectorAll('[data-mode="map"],[data-mode="compact"]'),l=>l.hash)),['#courtyard','#courtyard']);
-    await frame();await snap('return');
-    assert.ok((await info()).calls>45);
-    assert.equal(await p.locator('#placeSchool,#rideSchool,#photoSchool').count(),0);
-    assert.deepEqual(errors,[]);
+    const walk=await info();
+    assert.equal(walk.camera,false);
+    assert.equal(walk.hash,'#school/ca');
+    assert.equal(walk.interior,'ca');
+    assert.ok(await p.isVisible('#campusButton'));
+    await snap('walk');
+    await p.keyboard.press('p');
+    const here=await info();
+    assert.equal(here.view,apple?'当前视角':'Your view');
+    assert.equal(here.film,null);
+    assert.notDeepEqual(here.eye,direct.eye);
+    await p.click('#shotPrev');
+    check('ca',7,await info());
+    await p.click('#shotNext');
+    check('ca',1,await info());
+    await p.keyboard.press('p');await info();
+    await p.keyboard.press('p');
+    assert.deepEqual((await info()).eye,here.eye);
+    await p.click('#lensClose');
+    await p.keyboard.down('s');
+    assert.equal((await info(13)).interior,'high');
+    await p.keyboard.up('s');
+    await p.keyboard.press('p');
+    assert.equal((await info()).view,null);
+    await p.keyboard.press('p');
+    await snap('lobby');
+    // Open every registered room from the directory. Lower Elementary
+    // shares the outdoor scene and the campus coordinate frame.
+    let total=0;
+    for(const [id,,,,views] of schoolRooms){
+      await p.keyboard.press('e');await p.click('#indoors');
+      await p.click('[data-site="'+id+'"]');
+      const initial=await info(4,false);
+      assert.ok(!initial.camera,id);
+      await p.keyboard.press('p');
+      const eye=await info(1,false);
+      assert.equal(eye.view,here.view,id);
+      for(let j=1;j<=views.length;j++){
+        await p.click('#shotNext');
+        const s=await info(1,j===1||!!output);
+        check(id,j,s);
+        if(j===1&&id!=='lower'){
+          assert.ok(s.triangles>2500&&s.triangles<50100,[id,s.triangles].join());
+          assert.ok(s.calls<=22,[id,s.calls].join());
+        }
+        await snap(id+j);total++;
+      }
+      await p.keyboard.press('p');
+      assert.equal((await info(1,false)).hash,initial.hash,id);
+      assert.deepEqual(errors,[]);
+    }
+    assert.ok(await p.evaluate(()=>window.schoolRenderer===ride.R));
+    assert.deepEqual(requests,[]);
+    // An unnumbered room from the map starts on foot, with its exit
+    // compass and the same P control as an ordinary visit.
     url.searchParams.set('quality','explore');
     url.hash='#explore/255/-156/3';
     await p.goto(url.href,{waitUntil:'domcontentloaded'});
@@ -163,14 +165,20 @@ const tag=apple?'webkit':quality;
     await p.fill('#mapSearch',apple?'祈福英校校医室':'Clifford School Upper Elementary library');
     await p.keyboard.press('Enter');
     await p.waitForSelector('#mapPhoto');
-    assert.equal(await p.locator('#mapPhoto').getAttribute('title'),apple?'查看实景':'View scene');
     await snap('map');
     await p.click('#mapPhoto');
-    const target=apple?'#school/clinic':'#school/stacks';
-    await p.waitForURL(u=>u.hash===target);
-    await p.waitForFunction(()=>window.ride&&document.querySelector('#schoolTour')?.open&&!document.querySelector('#load'));
-    assert.equal((await info()).hash,target);
+    const id=apple?'clinic':'stacks';
+    await p.waitForURL(u=>u.hash==='#school/'+id);
+    await ready();
+    const arrival=await info(8);
+    assert.equal(arrival.mode,'ride');
+    assert.equal(arrival.interior,id);
+    assert.equal(arrival.camera,false);
+    assert.ok(await p.isVisible('#campusButton'));
+    await p.keyboard.press('p');
+    await p.click('#shotNext');
+    check(id,1,await info());
     assert.deepEqual(errors,[]);
-    console.log(tag,views,'views, two room cycles and outdoor return passed');
+    console.log(tag,total,'camera presets, walking return and map shortcut passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

@@ -262,9 +262,26 @@ function stage(W){
   block(0,-.608,10.12,17,.028,4.772,'#070711');
   block(0,-.59,12.45,17,7.1,.132,'#06060f');
   block(0,-.043,7.797,17,.043,.028,'#443150');
+  // A low stair at the left wing reaches the audience. Keep the camera
+  // aisle and the apron clear across the rest of the platform.
+  for(let j=0;j<3;j++){
+    const z=7.98+j*.36,h=.435-j*.145;
+    block(-7.08,-.58,z,1.82,h,.36,'#382b45');
+    block(-7.08,h-.583,z+.156,1.82,.009,.044,'#c29868');
+  }
+  for(const x of [-7.99,-6.17]){
+    for(const z of [7.73,8.93])block(x,z<8?0:-.58,z,.047,.923,.051,inkMetal);
+    W.beam('metal',W.V(x,.923,7.73),W.V(x,.343,8.93),.051,.054,'#cca575');
+  }
+  for(let j=0;j<14;j++)box('glow',-7.02+1.08*j,-.526,12.357,.291,.029,.039,'#b98555');
   for(const s of sides){
     const x=s*5.931;
-    block(s*8.561,-.586,6.245,.125,7.061,12.49,'#120e1d');
+    if(s<0)block(-8.561,-.586,6.245,.125,7.061,12.49,'#120e1d');
+    else{
+      block(8.561,-.586,2.73,.125,7.061,5.46,'#120e1d');
+      block(8.561,-.586,9.975,.125,7.061,5.03,'#120e1d');
+      block(8.561,2.52,6.46,.125,3.955,2,'#120e1d');
+    }
     for(let j=0;j<68;j++){
       const shade=j<13?s>0?'#342035':'#142440':'#171223';
       block(s*8.467,0,.055+j*.058,.07,6.35,.027,shade);

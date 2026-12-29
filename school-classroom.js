@@ -215,7 +215,8 @@ export function makeClassroom(W){
   readingGroup(W,b,shadow);
   // Bilingual Elementary specifies six or seven seats per group. Pair the
   // table halves and give each long side three places facing the other row.
-  for(const x of [-2.38,0,2.38])for(const z of [3.45,6.089]){
+  // Leave a passage between the last row of chairs and the shades.
+  for(const x of [-2.38,0,2.25])for(const z of [3.45,6.089]){
     shadow(x,z,1.22,1.79);
     for(const s of [-1,1]){
       const X=x+s*.308;

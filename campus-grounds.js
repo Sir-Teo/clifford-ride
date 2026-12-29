@@ -20,7 +20,7 @@ export const campusStops=[
   {id:'southgate',en:'South driveway',zh:'南侧车道',x:259.4,z:-129.7,h:west,rooms:['lower','library']},
 
   {id:'loweryard',en:'Lower courtyard',zh:'低年级中庭',x:305.1,z:-90.6,h:south,rooms:['atrium','lower','music']},
-  {id:'upperyard',en:'Secondary courtyard',zh:'中学楼中庭',x:308.4,z:-232.6,h:north,rooms:['classroom','stacks','garden']},
+  {id:'upperyard',en:'Secondary courtyard',zh:'中学楼中庭',x:308.4,z:-232.6,h:north,rooms:['ca','classroom','stacks','garden']},
   {id:'arcade',en:'Covered walk',zh:'西侧长廊',x:274.17,z:-112.1,h:south,rooms:['lower','library']},
   {id:'skylights',en:'Skylight walk',zh:'采光天井长廊',x:274.17,z:-58.65,h:north,photo:{tilt:-.015,zoom:.78},rooms:['lower','gym']},
   {id:'pitches',en:'Mini football pitches',zh:'小型足球场',x:263.5,z:-58.4,h:north,rooms:['gym','hall']},
@@ -29,7 +29,7 @@ export const campusStops=[
 
   // The Open Day map labels this end of the complex 中学楼. See the
   // Upper Elementary gallery for the lettering at the opposite end.
-  {id:'high',en:'Secondary plaza',zh:'中学楼 · 小广场',x:306.8,z:-310.4,h:south,rooms:['secondary','lab','science','dining','computers']},
+  {id:'high',en:'Secondary plaza',zh:'中学楼 · 小广场',x:306.8,z:-310.4,h:south,rooms:['secondary','ca','lab','science','dining','computers']},
   {id:'international',en:'International Building',zh:'国际楼',x:325.1,z:-307.75,h:east,rooms:['drama','art','maker','lab','music']},
   {id:'sports',en:'Recreation Center',zh:'体艺综合楼',x:290,z:-313.5,h:.83,rooms:['hall','arena','fitness','stage','dance','gym']},
   {id:'theatre',en:'Theatre forecourt',zh:'剧场前庭',x:355.8,z:-198.6,h:3.83,rooms:['theatre','stage','music']},
@@ -42,6 +42,7 @@ export const campusStops=[
   {id:'jump',en:'Jump runways',zh:'跳远助跑道',x:350.75,z:-467,h:.22,rooms:['fitness','hall']},
   {id:'bleachers',en:'Trackside stands',zh:'田径场看台',x:272.2,z:-491.5,h:west,rooms:['fitness','hall']},
   {id:'field',en:'Football field',zh:'足球场',x:305.5,z:-515,h:south,rooms:['fitness','hall']},
+  {id:'tents',en:'Sports day shelters',zh:'运动会帐篷',x:359.22,z:-476.1,h:.09,rooms:['dining','hall','gym']},
   {id:'courts',en:'East basketball courts',zh:'东侧篮球场',x:370.2,z:-485,h:south,rooms:['hall','gym']},
   {id:'tennis',en:'Tennis court',zh:'网球场',x:369.2,z:-565.2,h:east,rooms:['hall','fitness']},
   {id:'volleyball',en:'Volleyball courts',zh:'排球场',x:367.2,z:-414.4,h:north,rooms:['hall','fitness']},

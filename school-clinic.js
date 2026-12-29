@@ -207,7 +207,7 @@ export function makeClinic(W){
   linen(W,2.066,.417,1.43,.736,.195,1.711,1.7,'#e4d99c');
   linen(W,2.063,.582,.841,.585,.16,.587,3.7,'#d9d78e');
   // Armchair with a cloth draped over the back. The other chair swivels.
-  for(const [x,z,swivel] of [[-.91,2.923,false],[-2.098,3.076,true]]){
+  for(const [x,z,swivel] of [[-.56,2.988,false],[-2.098,3.076,true]]){
     const chair=swivel?'#425776':'#ced5e0';
     shade(x,z,.488,.471);
     b(x,.397,z,.479,.048,.437,ink);

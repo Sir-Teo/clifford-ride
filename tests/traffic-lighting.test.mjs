@@ -91,3 +91,12 @@ test('the bicycle beam lights the carriageway and fades above the bumper',async(
   assert(sample(.5,.2)<sample(.5,.4));
   assert(sample(.8,.45)<sample(.5,.45));
 });
+
+test('the parked player sedan casts a tyre shadow without shining headlights',()=>{
+  const {uniforms,update}=trafficLighting();
+  const sedan=car(0,0);
+  sedan.parked=true;
+  update([sedan],0,0,1,null,null,null,true);
+  assert.equal(uniforms.beamShape.value[0].w,0);
+  assert.ok(uniforms.beamWheels.value[0].w>0);
+});

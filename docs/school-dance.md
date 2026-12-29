@@ -1,6 +1,6 @@
 # Dance studio · 舞蹈室
 
-[Face the mirror](https://teozeng.dev/clifford-ride/#school/dance) and open **Bilibili · 8:10** to compare the 2019 Clifford International School graduation film. Drag to look around the room. Choose **Walk** or press **F** to move the camera along the barre.
+[Face the mirror](https://teozeng.dev/clifford-ride/#school/dance/1) and open **Bilibili · 8:10** to compare the 2019 Clifford International School graduation film. Drag to look around the room. Press **P** or close the camera to walk along the barre.
 
 To see your character in the mirror, open the [Recreation Center](https://teozeng.dev/clifford-ride/#campus/sports). Walk up the steps and use the far door on the right, or press **E** and select **Rooms → Dance studio**. Walk into the open floor and turn back toward the green door. The windows should be on your left. Move sideways to see the reflection pass behind the seams of the mirror.
 
@@ -8,7 +8,7 @@ To see your character in the mirror, open the [Recreation Center](https://teozen
 
 | Game view | Film time | Visible clues |
 | --- | --- | --- |
-| [Mirror and green door](https://teozeng.dev/clifford-ride/#school/dance) | [08:10](https://www.bilibili.com/video/BV1w4411K7jb/?t=490) | Bright panels with three strips of light, a warm timber floor, a dark reflection opposite the mirror and a glazed green door with a lit sign. |
+| [Mirror and green door](https://teozeng.dev/clifford-ride/#school/dance/1) | [08:10](https://www.bilibili.com/video/BV1w4411K7jb/?t=490) | Bright panels with three strips of light, a warm timber floor, a dark reflection opposite the mirror and a glazed green door with a lit sign. |
 | [Opposite wall](https://teozeng.dev/clifford-ride/#school/dance/2) | [07:41](https://www.bilibili.com/video/BV1w4411K7jb/?t=461) and [07:58](https://www.bilibili.com/video/BV1w4411K7jb/?t=478) | The dark curtains run across the end of the room. The barres stand on metal feet. Short pale ties mark the joins in the fabric. |
 | [Window barre](https://teozeng.dev/clifford-ride/#school/dance/3) | [07:54](https://www.bilibili.com/video/BV1w4411K7jb/?t=474) and [08:11](https://www.bilibili.com/video/BV1w4411K7jb/?t=491) | The blinds stop at different heights. Narrow piers separate the window bays. The second shot looks the other way. |
 | [Mirror at close range](https://teozeng.dev/clifford-ride/#school/dance/4) | [07:34](https://www.bilibili.com/video/BV1w4411K7jb/?t=454) | The reflected curtain and windows sit behind the line of the barre. |

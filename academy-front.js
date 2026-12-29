@@ -4,6 +4,7 @@ import {wireHedge,discs} from './college-gates.js';
 import {schoolParking,schoolVerge} from './college-road.js';
 import {parkingBorder,topiary} from './xueyuan-planting.js';
 import {noEntry} from './garden-traffic.js';
+import {westRail} from './school-west-rail.js';
 import {schoolScooterBays} from './school-scooter-bays.js';
 
 const green='#355444',ivory='#e4e3d8',steel='#838a85',up=[0,1,0];
@@ -41,6 +42,8 @@ export function schoolPlant(t){
   // The northern zebra path goes past two small public noticeboards.
   // Move the one generated shrub off that paving, into the hedge behind.
   if(t.k===2&&t.x===233.7&&t.z===-582.1)t.x=231.72;
+  // Seat the two trunks that fell on the west rail behind its plinth.
+  if(t.k===0&&t.x===253.3&&(t.z===-217.3||t.z===-208.5))t.x=254.04;
   if(!schoolParking(t.x,t.z))return false;
   // The four poles on the front path already align with planted dividers.
   // Seat them inside the hedge so that the entire strip remains usable.
@@ -66,7 +69,8 @@ function court(W,{lo,hi,pairs},cars){
     const uv=[[x,z],[x,Z],[X,Z],[X,z]].map(([a,b])=>[a*scale,b*scale]);
     B.quad(point(x,z),point(x,Z),point(X,Z),point(X,z),up,uv,c);
   }
-  fence([[250.5,hi],[253.25,hi],[253.25,lo],[250.5,lo]]);
+  if(lo===-265)westRail(W,lo,hi);
+  else fence([[250.5,hi],[253.25,hi],[253.25,lo],[250.5,lo]]);
   let prev=lo;
   for(const [z,a,A,b,B] of [...pairs,[hi+bedWidth]]){
     const end=z-bedWidth;

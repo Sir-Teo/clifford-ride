@@ -6,6 +6,6 @@ The photograph shows a wide grey rug with a darker border, pale square tiles, a 
 
 The photograph gives no scale or plan. The 8.25 × 7.61 m room, fittings, spacing, shelf contents, paper crafts and 88-key digital upright with three pedals are estimates. The door, lights, speakers, lake illustration, bilingual instrument posters and percussion shelf on the unseen walls are original additions. The instruments are silent. The scene uses original drawings and models and includes no photographs or people.
 
-The first six views cover the [rug](../index.html#school/music), [piano](../index.html#school/music/2), [blue cupboard](../index.html#school/music/3), [view from the desk](../index.html#school/music/4), [activity area](../index.html#school/music/5) and [percussion shelf](../index.html#school/music/6).
+The first six views cover the [rug](../index.html#school/music/1), [piano](../index.html#school/music/2), [blue cupboard](../index.html#school/music/3), [view from the desk](../index.html#school/music/4), [activity area](../index.html#school/music/5) and [percussion shelf](../index.html#school/music/6).
 
 The [classroom film notes](school-film.md) compare the other three views with the International programme’s Grade 3 session. The musical equipment, recording desk, green backdrop and chairs form a staged activity in the bilingual room. The grey rug and window furniture still follow the bilingual photograph.

@@ -1,8 +1,8 @@
 # 绿怡花园十八街
 
-[Ride 18th Street](https://teozeng.dev/clifford-ride/#ride18) or [start on the balcony](https://teozeng.dev/clifford-ride/#garden). Pedal east for 52 metres and look to the right for the courtyard. On a touch screen, drag up to pedal and sideways to steer.
+[Walk along 18th Street](https://teozeng.dev/clifford-ride/#ride18) or [start on the balcony](https://teozeng.dev/clifford-ride/#garden). Walk east for 52 metres and look to the right for the courtyard. Use **WASD** or the touch stick to move and drag to look around.
 
-On the balcony, **Ride 18th Street** starts the same route in the current light. The view looks northeast across the gate towards the junction at the eastern end of 十八街. The model places 绿怡花园18街2号 on the **south side** of the street. Use the lighting control to see the gate lamps at night. **Full map** returns to the estate overview and ride planner.
+On the balcony, **Walk nearby** starts the same route in the current light. The view looks northeast across the gate towards the junction at the eastern end of 十八街. The model places 绿怡花园18街2号 on the **south side** of the street. Use the lighting control to see the gate lamps at night. **Aerial view** returns to the estate overview and ride planner.
 
 ## The 18th Street panorama
 

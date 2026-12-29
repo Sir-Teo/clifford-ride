@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {directions} from '../school-directions.js';
+import {entrances,doorstep,doorFor,foyerDoors,foyers,entering,names} from '../school-entries.js';
+import {frontX,frontZ,steps} from '../international-plan.js';
+
+function checkDoor(room,d){
+  const body=doorstep(d,1.98);
+  for(const zh of [false,true]){
+    const name=names(d.id)[zh?1:0];
+    assert.equal(directions(room,body,zh),(zh?'前方':'Ahead')+' · '+name+(zh?' · 2 米':' · 2 m'));
+    const close=doorstep(d,.48);
+    assert.equal(directions(room,close,zh),(zh?'向前进入':'Walk in')+' · '+name);
+    assert.equal(entering(room?.doors||entrances,{...close,dx:Math.sin(close.h),dz:-Math.cos(close.h)}),d);
+  }
+}
+
+test('both language prompts lead to all 15 real lobby rooms and 15 ground-level thresholds',()=>{
+  for(const d of entrances){
+    checkDoor(null,d);
+    if(foyers[d.id]){
+      const room={id:d.id,doors:foyerDoors(d.id)};
+      for(const leaf of room.doors)checkDoor(room,leaf);
+    }
+  }
+});
+
+test('heading selects a door across the lobby, then directs a turn near the side mats',()=>{
+  const room={id:'high',doors:foyerDoors('high')};
+  const body=Object.freeze({x:0,z:-6.91,h:Math.PI/2});
+  assert.equal(directions(room,body,false),'Ahead · CA high school classroom · 2 m');
+  assert.equal(directions(room,{...body,h:-Math.PI/2},true),'前方 · 运动会餐厅 · 2 米');
+  assert.equal(directions(room,{...body,h:0},false),'Ahead · Secondary classroom · 3 m');
+  assert.equal(directions(room,{...body,h:0,x:-1.62},false),'Left · Sports day dining hall');
+  assert.equal(directions(room,{...body,h:2*Math.PI,x:1.62},true),'右侧 · 中美班教室');
+  assert.equal(directions(room,{...body,x:-1.62},false),'Ahead · CA high school classroom · 4 m');
+});
+
+test('a wall, side of the theatre stair, stairs upstairs and unrelated interiors hide prompts',()=>{
+  const sports=doorFor('sports'),at=doorstep(sports);
+  assert.equal(directions(null,doorstep(sports,-.1)),undefined);
+  assert.equal(directions(null,{...at,x:at.x+3}),undefined);
+  assert.equal(directions(null,{...at,z:at.z+20}),undefined);
+  const theatre=doorstep(doorFor('theatre'));
+  assert.equal(directions(null,{...theatre,z:theatre.z+1.1}),undefined);
+  const art=doorstep(doorFor('art'));
+  for(const flags of [{storey:1},{upstairs:true},{tunnel:true}])
+    assert.equal(directions(null,{...art,...flags}),undefined);
+  assert.equal(directions(null,{x:frontX+1,z:frontZ+steps.end,h:Math.PI}),undefined);
+  assert.equal(directions(null,{x:frontX-.01,z:doorFor('drama').z,h:0}),undefined);
+  assert.equal(directions({id:'ca',doors:[]},at),undefined);
+  assert.equal(directions(null,{}),undefined);
+});

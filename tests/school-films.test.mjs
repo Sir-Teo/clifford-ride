@@ -14,8 +14,10 @@ import {mapEye} from '../explore-photos.js';
 test('each film cut has an elapsed source time, fixed eye and nearby walking start',()=>{
   const shots=[
     ['#plaza2018',97,302.85,-158.5,'upper'],
+    ['#roof2018',99,300.7,-168.66,'pool'],
     ['#grad2019',203,312,-319,'international'],
     ['#sports2019',218,309,-501,'bleachers'],
+    ['#tents2019',302,358.53,-475.8,'tents'],
     ['#jump2019',335,354.86,-532.75,'jump'],
     ['#buses2022',145,238,-315,'coaches'],
     ['#busone2023',374,242.1,-589.3,'xueyuan']
@@ -83,7 +85,7 @@ test('indoor timecodes select existing shots and clear between views',()=>{
     assert.equal(link.href,undefined);
     assert.equal(link.textContent,'');
   }
-  assert.equal(cuts.length,14);
+  assert.equal(cuts.length,21);
   setFilmSource(link,roomFilms.dance[1],true);
   assert.equal(link.textContent,'哔哩哔哩 · 8:10 ↗');
   assert.equal(link.href,'https://www.bilibili.com/video/BV1w4411K7jb/?t=490');

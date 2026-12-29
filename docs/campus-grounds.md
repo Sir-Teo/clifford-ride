@@ -1,23 +1,23 @@
 # On foot at Clifford School · 祈福英语实验学校
 
-The [39 walking starts](../campus-grounds.js) cover the school on 学院路 inside 祈福新邨. The [school's address](https://cliffordschool.org/zh/contact-us/) and the [Bilingual Elementary facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) identify the shared campus. The separate 祈福新邨学校 does not supply any of these locations.
+The [40 walking starts](../campus-grounds.js) cover the school on 学院路 inside 祈福新邨. The [school's address](https://cliffordschool.org/zh/contact-us/) and the [Bilingual Elementary facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) identify the shared campus. The separate 祈福新邨学校 does not supply any of these locations.
 
 The starting points and directions are choices for the game. The accompanying room lists group related destinations. See the [walking routes](school-tour.md) for their connections in the game. They give no information about actual room assignments, entrances open to visitors or routes through the buildings. In particular, the walk from the lawn up two steps into a Lower Elementary classroom uses an estimated doorway and a classroom arrangement created for play.
 
 ## School films
 
-[Compare six Bilibili shots with the game](school-bilibili.md). The [2022 school bus walk](https://teozeng.dev/clifford-ride/#campus/coaches) begins at the north end of the west yard. Choose **West yard** in the directory for the open lanes. [Trackside stands](https://teozeng.dev/clifford-ride/#campus/bleachers) faces the paired white booths from sports day.
+[Compare eight outdoor shots with the films](school-bilibili.md). The [2022 school bus walk](https://teozeng.dev/clifford-ride/#campus/coaches) begins at the north end of the west yard. Choose **West yard** in the directory for the open lanes. From the [trackside stands](https://teozeng.dev/clifford-ride/#campus/bleachers), face the two white booths. The [sports day shelters](https://teozeng.dev/clifford-ride/#campus/tents) line the apron beside the basketball courts. Use **Walk nearby** in the [2018 roof view](https://teozeng.dev/clifford-ride/#roof2018) to start beside the pool.
 
 ## Four photographs
 
-Use **P** or the camera button at the first three starts for the photographed angle. Close the camera to walk. Moving or turning first keeps your own framing. The fourth link opens the stage tour.
+Use **P** or the camera button at the first three starts for the photographed angle. Close the camera to walk. Moving or turning first keeps your own framing. The fourth link opens the live stage camera.
 
 | Photo | In the game | How we placed it |
 | --- | --- | --- |
 | 1 | [Skylight walk](https://teozeng.dev/clifford-ride/#campus/skylights) | With the court on the left and the teal classroom bands on the right, the view fits the [west arcade](academy-west.md#the-colonnade-at-eye-level) facing north. |
 | 2 | [Pink tile path](https://teozeng.dev/clifford-ride/#campus/dormpath) | Walk toward the gate and turn right onto the path to the arcade. The [branch and gate](dorm-walk.md) are placed by the folded bays along the north wall of the west dormitory. |
 | 3 | [Tiled courtyard](https://teozeng.dev/clifford-ride/#campus/lightwell) | Look up from the court markings to the folded stair window. The six levels and grilles fit the [west dormitory](academy-dorms.md), though the image does not establish the location. |
-| 4 | [Alumni assembly](https://teozeng.dev/clifford-ride/#school/stage/7) | Use **Walk** to see the table and plants up close. Change views to return to the [spring concert](school-stage.md). The building is uncertain. |
+| 4 | [Alumni assembly](https://teozeng.dev/clifford-ride/#school/stage/7) | Zoom in on the table and plants. Use the chevrons to return to the [spring concert](school-stage.md). The building is uncertain. |
 
 These are modelled views based on four supplied photographs. The files contain no location tags. The game uses original geometry and drawings. The photographs, names and individual likenesses are omitted.
 
@@ -38,7 +38,7 @@ The [view over the field](https://teozeng.dev/clifford-ride/#southbend) faces th
 | Teaching forecourt | From the Recreation Center apron, face the teaching blocks or turn east to the International entrance. | The [Bilingual Secondary programme](https://www.cliffordsecondary.com/) confirms a Secondary building serving grades 7–12. The Open Day map labels the block north of the main lawn 中学楼 and its internal yard 中学楼中庭. The photographed Upper Elementary lettering on the opposite side stays in the model. The sources do not resolve how the programmes currently share this block. **Secondary plaza** groups science and computer rooms. The [International wing](international-wing.md) is a provisional match. The [school's facilities list](https://cliffordschool.org/about-us/our-campus/) supports the art, science, music and maker activities. |
 | Recreation Center and pool | Face the bilingual entrance from the parking stripes. The second door on the left inside leads to the [timber court](school-arena.md). At the pool compare the southern starting blocks, east stand, side wing and lower elevation with the awning. | [Sports gallery and reference views](school-sports.md) show the pool and stands. The [small wing](academy.md#the-small-wing-beside-the-pool) has no confirmed use. The presentation theatre and concert stage are related visits. The theatre extension beside the pool is an estimate. |
 | Running track, pitch, courts and garage | Lane markings curve past the hall. At the [jump runways](https://teozeng.dev/clifford-ride/#campus/jump) look north to the takeoff boards and landing pits. The raised eastern strip has tennis, basketball and volleyball markings. A second group of basketball courts lies south of the deck. The garage view starts on the lower ramp at street level. | [School photographs and court outlines](school-sports.md) guide the deck. The court counts differ between map and school descriptions. [Baidu place markers, reporting and construction photos](school-garage.md) support the two ramp openings and the raised field. Underground levels are outside the model. |
-| Dormitories, oval garden and south garden gate | Two dormitory elevations face a pale oval with two tree beds. The short southern path ends at the closed gate toward 绿怡南路. | [Dormitory photos and 2025 aerial imagery](academy-dorms.md) inform the two wings. The [south gate](dorm-gate.md) is separate from the south arm of the drop-off drive. The room tour's garden is an independent interpretation of the school gallery. |
+| Dormitories, oval garden and south garden gate | Two dormitory elevations face a pale oval with two tree beds. The short southern path ends at the closed gate toward 绿怡南路. | [Dormitory photos and 2025 aerial imagery](academy-dorms.md) inform the two wings. The [south gate](dorm-gate.md) is separate from the south arm of the drop-off drive. The [garden room](https://teozeng.dev/clifford-ride/#school/garden) is an independent interpretation of the school gallery. |
 
 ## Placement
 

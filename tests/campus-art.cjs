@@ -55,7 +55,7 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact',shots=pr
       return ids;
     };
     const streets=await checkTab('xueyuan');
-    assert.equal(streets.length,16);
+    assert.equal(streets.length,17);
     await snap('street-guide');
     await p.click('#showcase');
     const showcase=await checkTab('showcase');

@@ -7,7 +7,7 @@ import {schoolDirectory} from './school-directory.js';
 const east=Math.PI/2,west=-east;
 export const foyers={
   upper:['Upper Elementary','小学高年级部','classroom','stacks','robotics','calligraphy','computers'],
-  high:['Secondary studies','中学部','secondary','science','lab','dining'],
+  high:['Secondary studies','中学部','secondary','science','lab','dining','ca'],
   sports:['Recreation Center','体艺综合楼','hall','fitness','stage','arena','dance']
 };
 export const entrances=[

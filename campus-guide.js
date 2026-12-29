@@ -87,7 +87,7 @@ export function campusGuide({$,go,visit,endTrail}){
   }
   tabs.forEach((t,i)=>t.onclick=()=>show(i));
   $('campusClose').onclick=()=>panel.close();
-  panel.addEventListener('close',()=>{if(!$('schoolTour')?.open)$('view').focus({preventScroll:true})});
+  panel.addEventListener('close',()=>{$('view').focus({preventScroll:true})});
   panel.onkeydown=e=>e.stopPropagation();
   return function open(lang,here,street,level,target){
     storey=level;

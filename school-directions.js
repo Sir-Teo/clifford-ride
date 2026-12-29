@@ -1,0 +1,52 @@
+// The entry controller walks through a 1.48 m opening. Test the heading
+// against that opening, so a side door doesn't win just by being closer.
+import {entrances,foyers,names} from './school-entries.js';
+import {passageRooms,passageX,passageZ} from './school-passage.js';
+import {frontX,frontZ,classX,hallEnd,steps} from './international-plan.js';
+
+function approach(d,b,normal,across){
+  if(normal<0||normal>5.5)return false;
+  if(!d.inside){
+    // The narrow stair up to the theatre has a wall on either side.
+    return Math.abs(across)<(d.id==='theatre'?.91:Math.min(1.94,.85+normal*.46));
+  }
+  // Doors in a passage must only be seen from within that passage.
+  if(passageRooms.includes(d))
+    return Math.abs(b.x-passageX)<2.04&&b.z>passageZ&&b.z< -95.4;
+  const u=b.x-frontX,v=b.z-frontZ;
+  return u>.3&&b.x<classX-.68&&v>hallEnd[0]&&v<hallEnd[1]&&
+    !(u<steps.edge&&b.z>=frontZ+steps.begin&&b.z<=frontZ+steps.end);
+}
+
+// Outside, the caller knows the active storey from the wing's floor height.
+// Indoor body coordinates are local to the active lobby.
+export function directions(room,body,zh){
+  if(!body||body.tunnel||body.upstairs||body.storey>0)return;
+  if(room&&(!foyers[room.id]||!room.doors?.length))return;
+  const {x,z,h}=body;
+  if(!Number.isFinite(x+z+h))return;
+  const s=Math.sin(h),c=Math.cos(h);
+  let target;
+  for(const d of room?room.doors:entrances){
+    const dx=d.x-x,dz=d.z-z,range=dx*dx+dz*dz;
+    if(!room&&range>(d.inside?3.4:5.5)**2)continue;
+    const sn=Math.sin(d.h),cn=Math.cos(d.h);
+    const normal=dx*sn-dz*cn,across=dx*cn+dz*sn;
+    if(!room&&!approach(d,body,normal,across))continue;
+    const forward=s*sn+c*cn;
+    // Predict the lateral offset as the walker first reaches the mat.
+    const aimed=forward>.35&&Math.abs(across-Math.max(0,normal-.5)*(s*cn-c*sn)/forward)<.74;
+    if(target&&(aimed===target.aimed?range>=target.range:!aimed))continue;
+    target={d,range,aimed,dx,dz};
+  }
+  if(!target)return;
+  const {d,range,aimed,dx,dz}=target;
+  const metres=Math.sqrt(range),name=names(d.id)[zh?1:0];
+  if(aimed&&metres<1.15)return (zh?'向前进入':'Walk in')+' · '+name;
+  let turn;
+  if(aimed)turn=zh?'前方':'Ahead';
+  else if(dx*s-dz*c<-.72*metres)turn=zh?'回头':'Turn around';
+  else if(dx*c+dz*s<0)turn=zh?'左侧':'Left';
+  else turn=zh?'右侧':'Right';
+  return turn+' · '+name+(metres<1.15?'':' · '+Math.round(metres)+(zh?' 米':' m'));
+}

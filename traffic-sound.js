@@ -152,3 +152,30 @@ export function trafficSound(context,noise){
     }
   };
 }
+
+// A stationary listener in the chase camera hears the car at the same
+// distance through a turn. Two upshifts drop the motor pitch while tyre
+// noise continues to follow road speed, including when coasting.
+export function driveMix({v,throttle,brake},wet){
+  const speed=Math.abs(v),roll=unit(speed/19),load=brake?0:Math.abs(throttle);
+  const ratio=v<0||speed<6?13:speed<12?7.3:5;
+  const motor=46+speed*ratio+load*12;
+  return {pan:0,level:1,doppler:1,cutoff:2800,tread:810+speed*59,
+    hiss:(.19+.09*wet)*roll**1.2,rumble:motor*1.6,body:.053+.08*load+.07*roll,
+    motor,drive:.008+.019*load+.005*roll};
+}
+
+export function driveSound(context,noise){
+  let motor,next=0;
+  return (car,wet)=>{
+    const t=context.currentTime;
+    if(!car){
+      if(motor?.vehicle)motor.fade(t);
+      next=0;return;
+    }
+    if(t<next)return;
+    next=t+.025;
+    motor??=voice(context,noise,1.5);
+    motor.set(driveMix(car,wet),t,car);
+  };
+}

@@ -16,7 +16,7 @@ The gallery does not locate those activities in the rooms shown in the tour. The
 
 ## The art studio in the graduation film
 
-The [2019 graduation film](https://www.bilibili.com/video/BV1w4411K7jb/?t=100) gives a wide view at 01:37–01:41. Look for lowered grey blinds along one side, easels and a long corkboard opposite, then painted masks under small ceiling lights. The [art studio](https://teozeng.dev/clifford-ride/#school/art) looks along this arrangement from the other end.
+The [2019 graduation film](https://www.bilibili.com/video/BV1w4411K7jb/?t=100) gives a wide view at 01:37–01:41. Look for lowered grey blinds along one side, easels and a long corkboard opposite, then painted masks under small ceiling lights. The [art studio](https://teozeng.dev/clifford-ride/#school/art/1) looks along this arrangement from the other end.
 
 | Compare in the game | Film evidence | Details in the model |
 | --- | --- | --- |

@@ -169,7 +169,7 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
   // add room coordinates, street labels or ride starts to the survey.
   const school=all.find(p=>p.start==='#walkschool'&&p.zh==='祈福英语实验学校');
   if(school)for(const [id,en,zh,aliases] of schoolDirectory){
-    const alias=aliases.split(' ').map(word=>(/[a-z]/.test(word)?'Clifford School ':'祈福英校')+word).join(' ');
+    const alias=aliases.split(' ').map(word=>(/[a-z]/i.test(word)?'Clifford School ':'祈福英校')+word).join(' ');
     add({type:'room',x:school.x,z:school.z,en:'Clifford School · '+en,zh:'祈福英校 · '+zh,
       tour:'#school/'+id,alias:'#school/'+id+' 祈福英语实验学校'+zh+' '+aliases+' '+alias});
   }
@@ -181,6 +181,7 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
     const address=addresses.get(key);
     return all.filter(p=>p.key.includes(key)).sort((a,b)=>
       Number(b===address)-Number(a===address)||
+      Number(b.tour===key)-Number(a.tour===key)||
       Number(b.photo===key&&cameras.get(key)===b)-Number(a.photo===key&&cameras.get(key)===a)||
       rank(a)-rank(b)||
       Number(!a.key.startsWith(key))-Number(!b.key.startsWith(key))).slice(0,40);

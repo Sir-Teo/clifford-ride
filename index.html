@@ -78,7 +78,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
   padding:3px;border-radius:26px;background:var(--ride-bg);box-shadow:0 2px 7px #0e302533
 }
 #tools button,#pause button,#places button{background:none;min-width:44px;min-height:44px;padding:0 12px;border-radius:22px;white-space:nowrap;font-size:15px;flex:none}
-#tools #bExplore,#pause #resume,#places button[aria-pressed=true]{background:#eef7ef;color:#143931;font-weight:600}
+#tools #bDrive,#pause #resume,#places button[aria-pressed=true]{background:#eef7ef;color:#143931;font-weight:600}
 #tools #bRideHere{color:#fff1bf;font-weight:600}
 #tools button:hover,#pause button:hover,#places button:hover,#tools button[aria-pressed=true]{background:#34695c}
 #tools button:focus-visible,#places button:focus-visible,#pause button:focus-visible{outline-offset:-3px}
@@ -251,57 +251,6 @@ body[data-map-recovery="no-webgl"] #explorer:not(.cycling) #mapCycle{background:
   .mapCredit{bottom:calc(var(--bottom) + 65px)}
 }
 
-/* Keep the school tour on the same WebGL canvas. */
-body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
-#schoolTour,#schoolTour::backdrop{background:transparent}
-#schoolTour{position:fixed;inset:0;border:none;margin:0;padding:0;height:100%;width:100%;max-width:none;max-height:none;color:white;user-select:none}
-#roomDrag{position:absolute;inset:0;outline:none;cursor:grab;touch-action:none}
-#roomDrag:active{cursor:grabbing}
-#schoolTour header{position:absolute;top:max(14px,env(safe-area-inset-top));left:var(--ride-left);right:var(--ride-right);display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
-#schoolTour footer{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;display:grid;justify-items:center;gap:7px;pointer-events:none}
-#schoolTour button,.roomTitle,.roomBar{pointer-events:auto}
-#schoolTour button{width:44px;height:44px;background:transparent;display:grid;place-items:center;padding:0;flex:none;border-radius:50%}
-.roomBar,.roomTitle,#schoolTour #leaveRoom,#schoolNote{background:#113d35f2;box-shadow:0 2px 12px #12271f29;border:1px solid #fff3}
-#schoolTour button:hover,#schoolTour #leaveRoom:hover{background:#2a6b5a}
-#schoolTour svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none}
-.roomTitle{border-radius:17px;padding:8px 6px 5px 10px;display:flex;align-items:center;min-width:0}
-.roomTitle label{position:relative;min-width:0}
-#roomCount{margin-inline-start:10px;font-weight:400;color:#c7ddce;font-variant-numeric:tabular-nums}
-#schoolTour #nextRoom{margin-left:4px;border-left:1px solid #ffffff36;border-radius:0 11px 11px 0}
-.roomTitle label::after{content:"";position:absolute;right:6px;bottom:15px;width:6px;height:6px;border:solid #cfecdc;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
-#roomSchool{display:block;font-weight:600;font-size:12px;letter-spacing:.035em;color:#b4e6cd;margin-left:4px}
-#roomName{appearance:none;padding:0 20px 0 4px;font:600 17px/1.4 Outfit,"PingFang SC",sans-serif;max-width:100%;min-height:32px;background:transparent;border:none;color:white;cursor:pointer}
-#roomName option{background:#123b31}
-.roomBar{display:flex;align-items:center;gap:4px;border-radius:27px;padding:3px}
-.roomBar div{display:grid;text-align:center;min-width:103px;font-weight:600;font-variant-numeric:tabular-nums}
-#roomHelp{font-size:12px;font-weight:400;color:#d6e9e0}
-#schoolTour #roomWalk{width:auto;min-width:54px;padding:0 13px;border-radius:22px;font-size:14px;background:#376757}
-#schoolTour #roomWalk:hover{background:#498370}
-#schoolTour #roomWalk[aria-pressed="true"]{background:#e7f5da;color:#154636}
-#roomStick{position:absolute;left:var(--ride-left);bottom:max(108px,calc(env(safe-area-inset-bottom) + 96px));width:116px;height:116px;touch-action:none;cursor:grab;border-radius:50%;background:#15393266;box-shadow:0 0 0 1px #fff7 inset,0 2px 8px #1234}
-#roomStick i{display:block;position:absolute;left:36px;top:36px;width:44px;height:44px;border-radius:50%;background:#eff9f0e6;box-shadow:0 2px 7px #14352955;pointer-events:none}
-#roomStick svg{position:absolute;width:100%;height:100%;stroke:#fff;stroke-width:3}
-#schoolNote{border-radius:15px;font-size:12px;padding:3px 11px}
-#roomFilm{margin-left:11px;pointer-events:auto;color:#f6dbac;font-size:13px;font-weight:600;text-underline-offset:3px;padding:7px 0}
-@media(max-width:420px){
-  #roomName{font-size:14px}
-  #schoolNote{font-size:11px}
-}
-@media(max-width:365px){
-  #schoolTour #nextRoom{display:none}
-  #roomName{font-size:13px}
-  .roomBar{gap:1px}
-  #schoolTour #roomWalk{padding:0 9px;min-width:47px}
-}
-@media(max-height:440px){
-  #schoolTour footer{display:flex;justify-content:center;bottom:max(6px,env(safe-area-inset-bottom))}
-  #schoolNote:not(:has(a[href])),#schoolNote span{display:none}
-  #roomFilm{margin:0}
-  #roomStick{bottom:72px}
-}
-@media(min-width:650px){
-  #roomStick{left:max(35px,var(--ride-left));bottom:max(34px,env(safe-area-inset-bottom))}
-}
 #campus{box-sizing:border-box;width:min(854px,96vw);max-height:calc(100dvh - 30px);border:none;padding:20px;border-radius:22px;background:#f6f6ed;color:#173c33;box-shadow:0 18px 70px #07181370}
 #campus[open]{display:flex;flex-direction:column}
 #campus::backdrop{background:#10251fba;backdrop-filter:blur(6px)}
@@ -372,6 +321,11 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
 #lens output{width:46px;text-align:center;font-variant-numeric:tabular-nums;color:white;font-weight:600;text-shadow:0 1px 3px #102e28,0 1px 7px black}
 #lens>div:last-child{justify-content:center;gap:9px}
 #lens #shutter{height:62px;width:62px;border:3px solid white;background:#fff;box-shadow:0 0 0 3px #143a32 inset,0 2px 12px #0004;margin-left:18px}
+#lens #roomShots{position:absolute;align-self:center;bottom:calc(max(18px,env(safe-area-inset-bottom)) + 78px);background:#113d35ed;pointer-events:auto;color:white;border-radius:24px;font-size:14px;font-weight:600;gap:3px}
+#lens #roomShots button{background:transparent;font-size:26px}
+#lens #roomShots button:hover{background:#326f61}
+#shotSource{padding:12px 16px 12px 10px;color:#ffe5ad;text-underline-offset:3px}
+@media(max-height:440px) and (min-width:550px){#lens #roomShots{align-self:flex-start;bottom:max(18px,env(safe-area-inset-bottom))}}
 #lens #shutter:active{background:#8ac6b7}
 @media(max-width:445px){#openLens{bottom:auto;top:calc(max(14px,env(safe-area-inset-top)) + 58px)}}
 </style>
@@ -386,33 +340,6 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
   <nav><button id="grounds"></button><button id="indoors"></button><button id="xueyuan"></button><button id="showcase"></button></nav>
   <div id="campusTrip" role="group" hidden><button id="campusDirect"></button><button id="campusWalk"></button></div>
   <div id="campusList"></div>
-</dialog>
-</template>
-<template id="roomTemplate">
-<dialog id="schoolTour" aria-labelledby="roomSchool">
-  <div id="roomDrag" tabindex="0" role="application"></div>
-  <header>
-    <div class="roomTitle">
-      <label><small id="roomSchool"><span id="schoolName"></span><span id="roomCount"></span></small>
-        <select id="roomName"></select>
-      </label>
-      <button id="nextRoom" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6M18 6v12"/></svg></button>
-    </div>
-    <button id="leaveRoom" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
-  </header>
-  <div id="roomStick" aria-hidden="true" hidden>
-    <svg viewBox="0 0 116 116"><path d="m51 18 7-6 7 6M51 98l7 6 7-6M18 51l-6 7 6 7M98 51l6 7-6 7"/></svg><i></i>
-  </div>
-  <footer>
-    <div class="roomBar">
-      <button id="prevRoomView" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
-      <div><output id="viewNumber" aria-live="polite"></output><small id="roomHelp"></small></div>
-      <button id="nextRoomView" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
-      <button id="roomWalk" type="button" aria-pressed="false"></button>
-      <button id="resetRoom" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
-    </div>
-    <small id="schoolNote"><span></span><a id="roomFilm" target="_blank" rel="noopener noreferrer" hidden></a></small>
-  </footer>
 </dialog>
 </template>
 <aside id="gardenStop" hidden>
@@ -478,6 +405,11 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
 </div>
 <div id="lens" hidden>
   <div><button id="lensTime"></button><button id="lensRain"></button><button id="lensClose" aria-keyshortcuts="Escape">×</button></div>
+  <div id="roomShots" hidden>
+    <button id="shotPrev" aria-label="Previous view">‹</button><span id="shotNumber"></span>
+    <button id="shotNext" aria-label="Next view">›</button>
+    <a id="shotSource" target="_blank" rel="noopener noreferrer" hidden></a>
+  </div>
   <div><button id="lensOut">−</button><output id="lensZoom"></output><button id="lensIn">+</button><button id="shutter" aria-keyshortcuts="Enter"></button></div>
 </div>
 <button id="walkSchool" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20h20M4 20V9l8-5 8 5v11M9 20v-6h6v6M12 4V1h5v2h-5"/><circle cx="12" cy="9" r="1.2"/></svg><span></span></button>
@@ -489,7 +421,7 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
   <button id="airOut">−</button>
 </div>
 <div id="tools" hidden>
-<button id="bExplore"></button><button id="bRideHere" hidden></button><button id="bMap"></button><button id="bPlaces" aria-controls="places" aria-expanded="false"></button>
+<button id="bDrive" aria-keyshortcuts="F"></button><button id="bExplore"></button><button id="bRideHere" hidden></button><button id="bMap"></button><button id="bPlaces" aria-controls="places" aria-expanded="false"></button>
 <button id="bRun" aria-pressed="false" aria-keyshortcuts="Shift"></button>
 <button id="bMore" aria-controls="secondary" aria-expanded="false">•••</button>
 <div id="secondary"><button id="bTime"></button><button id="bRain" aria-pressed="false" aria-keyshortcuts="R"></button><button id="bLang"></button><button id="bPause"></button></div>
@@ -634,7 +566,7 @@ async function start(){
     last=sessionStorage.getItem('clifford-ride-active');
     sessionStorage.removeItem('clifford-ride-active');
   }catch{}
-  const explore=preference==='explore'||(!preference&&location.hash.startsWith('#explore/'));
+  const explore=preference==='explore';
   // A map-launched photo has a named hash, unlike an aerial or bike link.
   // Its origin alone never triggers recovery on a normal first visit.
   const cameraKey='clifford-camera-origin';
@@ -664,9 +596,12 @@ async function start(){
     }
     try{history.replaceState(null,'',target.href)}catch{}
   }
-  if(!explore&&preference!=='map'&&(last||interrupted&&mapEntry))
+  // Start in 3D even on low-memory devices and after stale checkpoints.
+  // A failed launch from the optional street map can return to its pin.
+  const retryMap=preference==='compact'&&mapEntry&&(interrupted||last);
+  if(retryMap)
     recover(last||mapEntry,'interrupted');
-  if(explore||last||preference==='map'||interrupted||(!preference&&location.hash&&navigator.deviceMemory<=2)){
+  if(explore||preference==='map'||retryMap){
     if(explore||last)screen.querySelector('[data-mode="explore"]').hidden=true;
     screen.querySelector('[data-mode="map"]').hidden=true;
     return loadMap();
@@ -684,11 +619,6 @@ async function start(){
     throw Object.assign(new Error('WebGL 2 unavailable'),{rideStage:'webgl'});
   }
   if(cameraOrigin)addEventListener('pagehide',clearCamera,{once:true});
-  if(location.hash.startsWith('#school/')&&!window.claude?.hot){
-    const {visitSchool}=await import('./school-entry.js');
-    await visitSchool(screen);
-    refreshLinks();
-  }
   return import('./app.js');
 }
 start().catch(showFailure);

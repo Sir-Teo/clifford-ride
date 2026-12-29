@@ -68,6 +68,8 @@ const apple=!!process.env.WEBKIT,shots=process.env.SHOTS;
     for(const [id,x,z,video,t] of [
       ['grad2019',312,-319,'BV1w4411K7jb',203],
       ['sports2019',309,-501,'BV1CJ41127ms',218],
+      ['tents2019',358.53,-475.8,'BV1CJ41127ms',302],
+      ['roof2018',300.7,-168.66,'BV1ft411Q7r5',99],
       ['jump2019',354.86,-532.75,'BV1CJ41127ms',335],
       ['buses2022',238,-315,'BV1nP4y1F7Xw',145],
       ['busone2023',242.1,-589.3,'BV19h4y1D7Ha',374],
@@ -106,6 +108,6 @@ const apple=!!process.env.WEBKIT,shots=process.env.SHOTS;
     assert.equal(await fleet(),false);
     assert.ok(await crossBay()> -272);
     assert.deepEqual(errors,[]);
-    console.log(apple?'WebKit':'Chromium','map search, eight school and street views, film links, athletics deck, Gate 5 and bus yard transition passed');
+    console.log(apple?'WebKit':'Chromium','map search, ten school and street views, film links, athletics deck, Gate 5 and bus yard transition passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

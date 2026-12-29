@@ -152,7 +152,9 @@ async function test() {
     const lights=await page.evaluate(()=>{
       const {S,veh,bike,tick}=ride;
       const scooters=S.getObjectByName('Moving scooters');
-      const meshes=S.children.filter(m=>m!==scooters&&m.geometry?.attributes.brake);
+      const sedan=S.getObjectByName('Player sedan');
+      if(!sedan?.geometry.attributes.brake||sedan.visible)throw Error('Expected separate hidden player car');
+      const meshes=S.children.filter(m=>m!==scooters&&m!==sedan&&m.geometry?.attributes.brake);
       // Each bus batch also includes terminal bays. Check their brake lights
       // separately from the moving fleet (see transport-site.test.mjs).
       const buses=meshes.filter(m=>m.geometry.attributes.shuttle);
@@ -203,6 +205,13 @@ async function test() {
     await soundState('running');
     await step();
     assert.deepEqual(await page.evaluate(()=>window.contexts.map(c=>c.panners)),[4,4]);
+    await el('bDrive').tap();await step();
+    assert.equal(await page.evaluate(()=>ride.driving.active),true);
+    assert.equal(await el('bDrive').textContent(),'下车');
+    assert.equal(await page.evaluate(()=>window.contexts.at(-1).panners),5);
+    await el('bDrive').tap();await step();
+    assert.equal(await page.evaluate(()=>ride.driving.active),false);
+    assert.equal(await el('bDrive').textContent(),'上车');
     assert.deepEqual(errors,[]);
     console.log('Manual controls, map, traffic, audio, rain and language switching passed');
   } finally {

@@ -1,0 +1,186 @@
+// Positions are metres east/south, heading clockwise from north, speeds
+// in m/s. A parked car stays in the same world as the pedestrian.
+import {at,clamp} from './road-surface.js';
+import {motorRoad} from './traffic-turns.js';
+import {canReverse} from './road-direction.js';
+import {movingPose} from './wheels.js';
+import {vehicleContact} from './navigation.js';
+
+export const schoolDrive={x:238.11,z:-307.5,h:Math.PI+.0023};
+const toward=(x,y,d)=>x+clamp(y-x,-d,d);
+const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
+const street=r=>motorRoad(r)&&r.w>=3.45;
+const startRoad=r=>street(r)&&r.len>19;
+const close=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+
+// The steering rack has less lock at speed. Integrate at the rear axle
+// so turns pivot behind the driver and reversing changes the yaw sign.
+export function driveStep(car,dt,{gas,steer,brake,wet},clear,rear=1.35){
+  car.throttle=gas;
+  let travel=0;
+  const steps=Math.max(1,Math.ceil(dt*120)),t=dt/steps;
+  for(let i=0;i<steps;i++){
+    const old=car.v,speed=Math.abs(old);
+    const opposed=old*gas<0,traction=1-.24*wet;
+    car.brake=brake||opposed;
+    if(brake||opposed)car.v=toward(old,0,(brake?11:8.7)*traction*t);
+    else if(gas){
+      const top=(gas>0?19:6.4)*(1-.17*wet)*Math.abs(gas);
+      car.v=toward(old,Math.sign(gas)*top,(speed>top?3:5.1-.114*speed)*traction*t);
+    }else car.v=toward(old,0,(1.39+.008*speed*speed)*t);
+    const lock=Math.min(.225,6.75*traction/(speed*speed+14));
+    car.steer=toward(car.steer,clamp(steer,-1,1)*lock,t*(steer?.79:1.21));
+    const d=.5*(old+car.v)*t;
+    if(!d)continue;
+    const h=car.h+d*car.steer,mid=(h+car.h)/2;
+    const x=car.x+d*Math.sin(mid)+rear*(Math.sin(h)-Math.sin(car.h));
+    const z=car.z-d*Math.cos(mid)-rear*(Math.cos(h)-Math.cos(car.h));
+    if(!clear(x,z,h)){
+      car.v=0;car.brake=true;
+      break;
+    }
+    travel+=d;
+    car.h=h;car.x=x;car.z=z;
+  }
+  return travel;
+}
+
+// Test the two vehicles' side and longitudinal axes. Their heading
+// conventions differ because the AI models face +Z.
+export function overlaps(x,z,s,c,w,l,other){
+  const dx=other.x-x,dz=other.z-z;
+  if(Math.abs(dx)>10||Math.abs(dz)>10)return false;
+  const a=Math.sin(other.h),b=Math.cos(other.h);
+  const cos=Math.abs(s*a-c*b),sin=Math.abs(s*b+c*a);
+  const W=other.bus?1.24:.96,L=other.bus?5.3:2.38;
+  return Math.abs(s*dx-c*dz)<l+L*cos+W*sin&&Math.abs(c*dx+s*dz)<w+W*cos+L*sin&&
+    Math.abs(a*dx+b*dz)<L+l*cos+w*sin&&Math.abs(b*dx-a*dz)<W+w*cos+l*sin;
+}
+
+export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,surf,veh,trafficOffset}){
+  let car,active=false,orbit=0,tilt=0,hold=0,arm=7.65,yaw=0;
+  const width=model.halfWidth,length=model.halfLength;
+  const offsets=[0,length-.78,.78-length];
+  function clear(x,z,h){
+    const s=Math.sin(h),c=Math.cos(h);
+    for(const o of offsets){
+      const X=x+o*s,Z=z-o*c;
+      const n=nearRoad(X,Z,street);
+      if(!n||n.e>.24||blocked(X,Z)||inWater(X,Z)||!clearFoot(X,Z,width+.043))return false;
+    }
+    for(const f of veh)if(f.x!=null&&overlaps(x,z,s,c,width+.065,length+.075,f))return false;
+    return true;
+  }
+  // A drive from the aerial map starts in the nearest unobstructed lane.
+  // Look both ways along each candidate street before trying a wider ring.
+  function start(pos){
+    if(car&&close(pos,car)<8)return car;
+    if(close(pos,schoolDrive)<2&&clear(schoolDrive.x,schoolDrive.z,schoolDrive.h))return schoolDrive;
+    const seen=new Set();
+    let best,distance=Infinity;
+    for(const radius of [0,18,43,85,150,260,440]){
+      for(let i=0;i<(radius?16:1);i++){
+        const angle=i*Math.PI/8;
+        const n=nearRoad(pos.x+radius*Math.sin(angle),pos.z+radius*Math.cos(angle),startRoad);
+        if(!n||seen.has(n.r))continue;
+        seen.add(n.r);
+        const {r}=n;
+        for(const delta of [0,4,-4,8,-8,14,-14,21,-21,32,-32]){
+          const d=clamp(n.at+delta,3.2,r.len-3.2);
+          const [x,z,tx,tz]=at(r,d);
+          for(const dir of canReverse(r,d)?[1,-1]:[1]){
+            const h=Math.atan2(tx*dir,-tz*dir);
+            const offset=trafficOffset(r,z,Math.min(3.1,r.w*.222));
+            for(const o of [offset,Math.min(1.7,offset),0]){
+              const p={x:x-dir*tz*o,z:z+dir*tx*o,h};
+              const score=close(pos,p)+Math.abs(offset-o)*1.6+
+                (pos.h==null?0:1.8*(1-Math.cos(h-pos.h)));
+              if(score>=distance||!clear(p.x,p.z,h))continue;
+              best=p;distance=score;
+            }
+          }
+        }
+      }
+      if(best)return best;
+    }
+  }
+  // Give cross traffic room to stop even when the driver parks at an
+  // angle. Project the two ends of the player car onto the other lane.
+  function speedLimit(f,fx,fz,wet){
+    const dx=car.x-f.x,dz=car.z-f.z;
+    if(Math.abs(dx)>28||Math.abs(dz)>28)return Infinity;
+    const ahead=dx*fx+dz*fz;
+    if(ahead<=0||ahead>=27)return Infinity;
+    const s=Math.sin(car.h),c=-Math.cos(car.h);
+    const along=Math.abs(fx*s+fz*c),side=Math.abs(fz*s-fx*c);
+    if(Math.abs(dx*fz-dz*fx)>=(f.bus?1.24:.96)+length*side+width*along+.07)return Infinity;
+    const gap=ahead-(f.bus?5.3:2.38)-length*along-width*side;
+    return Math.max(0,(gap-1.28-wet*1.2)*.85);
+  }
+  function pose(travel,night,dt){
+    const {x,z,h}=car;
+    const fit=movingPose(x,z,Math.sin(h),-Math.cos(h),model.axles,ground,lift);
+    car.y=surf(x,z)+fit.rise;
+    model.lighting.parked=!active;
+    model.update({...car,...fit,travel,night,dt});
+  }
+  function enter(player,pos,night){
+    const spot=start(pos);
+    if(!spot)return false;
+    car={x:spot.x,z:spot.z,h:spot.h,v:0,steer:0,throttle:0,brake:false};
+    active=model.root.visible=true;
+    orbit=tilt=hold=0;arm=7.65;yaw=car.h;
+    pose(0,night,0);
+    Object.assign(player,{x:car.x,y:car.y,z:car.z,h:car.h,dx:0,dz:0,v:0,tunnel:null,on:nearRoad(car.x,car.z,street)});
+    return true;
+  }
+  function park(){
+    if(!active)return;
+    car.brake=false;car.v=car.steer=car.throttle=0;
+    active=false;pose(0,0,0);
+  }
+  function exit(player){
+    if(!active)return false;
+    const {x,z,h}=car,s=Math.sin(h),c=Math.cos(h);
+    // Try beside the front doors first, then the back doors and bumpers.
+    for(const [side,along] of [[1.61,.44],[-1.61,.44],[1.72,-1],[-1.72,-1],[0,-3.19],[0,3.19]]){
+      const X=x+c*side+s*along,Z=z+s*side-c*along;
+      if(!clearFoot(X,Z,.36)||blocked(X,Z)||inWater(X,Z)||Math.abs(surf(X,Z)-car.y)>.62||
+        veh.some(v=>v.x!=null&&vehicleContact(X,Z,v)))continue;
+      park();
+      Object.assign(player,{x:X,z:Z,h,y:surf(X,Z),dx:0,dz:0,v:0,tunnel:null,on:nearRoad(X,Z)});
+      return true;
+    }
+    return false;
+  }
+  function move(player,dt,axes,night){
+    const d=driveStep(car,dt,axes,clear,model.axles?.rear);
+    pose(d,night,dt);
+    const dx=car.x-player.x,dz=car.z-player.z;
+    Object.assign(player,{x:car.x,z:car.z,h:car.h,y:car.y,v:car.v,dx,dz,on:nearRoad(car.x,car.z,street)});
+    player.dist+=Math.abs(d);
+  }
+  function orbitBy(dx,dy){
+    orbit=turn(orbit+dx*.005);tilt=clamp(tilt+dy*.0035,-.18,.55);hold=.96;
+  }
+  function camera(dt,aspect,zoom){
+    hold=Math.max(0,hold-dt);
+    if(!hold&&Math.abs(car.v)>.3){
+      orbit*=Math.exp(-dt*3.6);tilt*=Math.exp(-dt*3.6);
+    }
+    yaw+=turn(car.h-yaw)*(1-Math.exp(-dt*8.8));
+    const a=yaw+orbit,s=Math.sin(a),c=Math.cos(a);
+    const desired=(7.65+Math.abs(car.v)*.092+Math.max(0,1-aspect)*3.1)*zoom;
+    let length=desired;
+    for(let d=1.8;d<desired;d+=.36){
+      const x=car.x-s*d,z=car.z+c*d;
+      if(blocked(x,z)||ground(x,z)>car.y+1.9+d*.23){length=d-.5;break}
+    }
+    arm=Math.min(length,arm+(length-arm)*(1-Math.exp(-dt*5)));
+    const x=car.x-s*arm,z=car.z+c*arm;
+    const y=Math.max(ground(x,z)+1.01,car.y+1.54+arm*(.246+tilt));
+    return {x,y,z,tx:car.x+s*3.3,ty:car.y+1.1,tz:car.z-c*3.3};
+  }
+  return {enter,move,park,exit,orbitBy,camera,clear,speedLimit,get active(){return active},get car(){return car},
+    get actor(){return car&&model.lighting}};
+}

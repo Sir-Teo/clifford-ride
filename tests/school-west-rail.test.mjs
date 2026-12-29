@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import * as T from '../lib/three.module.min.js';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {westRail} from '../school-west-rail.js';
+import {schoolPlant} from '../academy-front.js';
+
+W.setData(data);
+W.prepRoads();
+const solid=[],sign=[],rods=[],boxes=[],meshes=[],buffers={},V=(...p)=>new T.Vector3(...p);
+const at=(x,y,z,ry,rx,rz,scale=[1,1,1])=>new T.Matrix4().compose(V(x,y,z),
+  new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz,'YXZ')),V(...scale));
+westRail({...W,V,at,solid:(...p)=>solid.push(p),sign:(...p)=>sign.push(p),
+  box:(...p)=>boxes.push(p),beam:(...p)=>rods.push(p),cyl:()=>{},
+  buf:m=>buffers[m]??=new W.Buf(),put:(mat,g,m)=>meshes.push({g,m})},-265,-197);
+
+test('sixteen paired iron panels follow the full rise behind the parking row',()=>{
+  const base=rods.filter(([mat,a,b,w])=>mat==='white'&&w===.301&&b.z>a.z);
+  const bars=boxes.filter(([mat,x,y,z,w,h])=>mat==='metal'&&x===253.25&&h>1.7);
+  const discs=meshes.filter(({g,m})=>g.parameters.radiusTop===.14&&m.elements[12]>252);
+  assert.equal(base.length,16);
+  assert.equal(discs.length,17);
+  for(const [i,[,a,b]] of base.entries()){
+    assert.equal(a.z,-265+4.25*i);
+    assert.equal(b.z,a.z+4.25);
+    for(const v of [a,b])assert.ok(Math.abs(v.y-W.ground(v.x,v.z)-.106)<1e-6);
+    const picks=bars.filter(([,,y,z])=>z>a.z&&z<b.z);
+    assert.equal(picks.length,22);
+    for(const [,x,y,z] of picks)assert.ok(Math.abs(y-W.ground(x,z)-.425)<.02);
+  }
+  for(const [x,z,k] of data.items)if(k===0&&x>=2530&&z> -2650&&z< -1970){
+    const tree={x:x/10,z:z/10,k};
+    schoolPlant(tree);
+    assert.ok(tree.x>=254);
+  }
+});
+
+test('tyres rest on the sloping blocks and the frame clears the front mudguard',()=>{
+  const tyres=meshes.filter(({g})=>g.type==='TorusGeometry'&&g.parameters.tube===.024);
+  assert.equal(tyres.length,2);
+  for(const {g,m} of tyres){
+    let min=Infinity;
+    for(let i=0;i<g.attributes.position.count;i++){
+      const {x,y,z}=V().fromBufferAttribute(g.attributes.position,i).applyMatrix4(m);
+      assert.ok(x>246.575&&x<251.64&&z> -240.6&&z< -237.74);
+      min=Math.min(min,y-W.ground(x,z)-.143);
+    }
+    assert.ok(Math.abs(min)<.003);
+  }
+  const [,a,b,w]=rods.find(([mat,a,b,w])=>w===.049&&a.x<250);
+  const front=V().setFromMatrixPosition(tyres[1].m);
+  const nearest=new T.Line3(a,b).closestPointToPoint(front,true,V());
+  assert.ok(nearest.distanceTo(front)>.257+.0065+w/2);
+});
+
+test('the 20 faces the northbound lane and both footways pass all the new objects',()=>{
+  assert.equal(sign.length,1);
+  const [[,x,y,z,yaw,w,h,opts]]=sign;
+  assert.ok(x>246.6&&x<247.1&&z> -216.64&&z< -213.16);
+  assert.ok(w===h&&y-h/2>W.ground(x,z)+1.8&&Math.sin(yaw)<0&&Math.cos(yaw)>.93);
+  const text=[],noop=()=>{};
+  opts.draw({fillText:t=>text.push(t),beginPath:noop,arc:noop,scale:noop,fill:noop},100,100);
+  assert.deepEqual(text,['20']);
+  const clear=(x,z)=>solid.every(([u,v,w,d])=>Math.abs(x-u)>w/2+.35||Math.abs(z-v)>d/2+.35);
+  for(let z=-264;z<=-198;z+=.1)assert.ok(clear(245.89,z)&&clear(252.33,z));
+  const yawStart=99*Math.PI/180;
+  for(let d=0;d<=.9;d+=.05)assert.ok(clear(245.89+Math.sin(yawStart)*d,-239.7-Math.cos(yawStart)*d));
+  assert.ok(!clear(248.76,-239.09)&&!clear(247.01,-221.98));
+  assert.ok(!clear(253.25,-231)&&!clear(252,-265)&&!clear(252,-197));
+});

@@ -14,12 +14,22 @@ const tag=apple?'phone':'desktop';
     p.setDefaultTimeout(110000);
     p.on('pageerror',e=>errors.push(e.message));
     p.on('request',r=>requests.push(new URL(r.url()).pathname));
+    // Opening the home URL should always try 3D, even if a checkpoint
+    // survived the last visit and the browser reports very little RAM.
+    await p.addInitScript(()=>{
+      Object.defineProperty(navigator,'deviceMemory',{value:2,configurable:true});
+      if(!location.hash&&!location.search){
+        sessionStorage.setItem('clifford-ride-active','#explore/82/-188/2.4');
+        sessionStorage.setItem('clifford-ride-compact-pending','1');
+      }
+    });
     await p.goto(root.href,{waitUntil:'domcontentloaded'});
     await p.waitForSelector('#load',{state:'detached'});
     assert.deepEqual(errors,[]);
     assert.equal(await p.isVisible('#explorer'),false);
     assert.ok(await p.isVisible('#airTools'));
     assert.ok(await p.isVisible('#bRideHere'));
+    assert.ok(await p.isVisible('#bDrive'));
     assert.ok(await p.isVisible('#bPlaces'));
     assert.equal(requests.some(u=>u.endsWith('/map.json')||u.endsWith('/map-ride.js')),false);
     const view=()=>p.evaluate(()=>[ride.mode,ride.goal.x,ride.goal.z,ride.goal.d,ride.goal.p,ride.R.getContext().getError()]);

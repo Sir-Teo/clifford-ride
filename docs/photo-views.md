@@ -1,6 +1,6 @@
 # Photographs and street evidence
 
-On the 3D map, open **Places → Photo views**. Select a view, switch between morning, dusk and night with **T**, or try rain with **R**. **Ride nearby** starts the bicycle on the [west shore walk](../index.html#lakewalk), in 千色园 or on the nearest suitable street. **Full map** returns to the overview. Compact and full modes use the same coordinates. The 2D map has no photo cameras.
+On the 3D map, open **Places → Photo views**. Select a view, switch between morning, dusk and night with **T**, or try rain with **R**. **Walk nearby** starts you on foot on the [west shore walk](../index.html#lakewalk), in 千色园 or on the nearest suitable street. **Aerial view** returns to the overview. Compact and full modes use the same coordinates. The 2D map has no photo cameras.
 
 The nine distinct photographs and the 8.73-second clip guided the geometry, lighting and camera angles. The game renders these scenes from the world model. The original media and the external reference images stay outside the repository.
 
@@ -32,6 +32,6 @@ Close vehicles use the three existing [18th Street parking-bay panoramas](garden
 
 ## Verification
 
-Run `node --test tests/*.test.mjs` and `node tools/compact-map.mjs --check`. Serve the project locally on port 8791 and set `CHROMIUM_PATH` to a Chromium executable with Playwright available. Run `node tests/photo-views.cjs` and `RIDE_QUALITY=full node tests/photo-views.cjs`. Set `RIDE_PROOF` to an existing directory to save the rendered frames. The browser checks visit all twelve camera angles, pedal past both figures, and return to the map. The separate device check covers graphics recovery and the mobile canvas budget.
+Run `node --test tests/*.test.mjs` and `node tools/compact-map.mjs --check`. Serve the project locally on port 8791 and set `CHROMIUM_PATH` to a Chromium executable with Playwright available. Run `node tests/photo-views.cjs` and `RIDE_QUALITY=full node tests/photo-views.cjs`. Set `RIDE_PROOF` to an existing directory to save the rendered frames. The browser checks visit all twelve camera angles, walk past both figures, and return to the map. The separate device check covers graphics recovery and the mobile canvas budget.
 
 For a single-file local build, create `dist` and run `python3 -B tools/standalone.py dist/clifford-offline.html`. The generated file and browser proof frames in `dist/views` stay outside Git. To repeat the full-detail file check, create the views directory and run `RIDE_URL="file://$PWD/dist/clifford-offline.html" RIDE_QUALITY=full RIDE_PROOF="$PWD/dist/views" node tests/photo-views.cjs`.

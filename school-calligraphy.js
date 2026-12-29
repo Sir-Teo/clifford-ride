@@ -1,5 +1,5 @@
-// Calligraphy at 孟丽红国学馆, Clifford School. Three separate vignettes
-// share one material set. Their positions imply no campus floor plan.
+// Calligraphy at 孟丽红国学馆, Clifford School. The three observed areas
+// share one material set. Connections between them are estimates.
 // Photo credits, observed features and estimates in docs/school-calligraphy.md.
 export const calligraphyViews=[
   [.091,1.476,1.131,180,0,56],
@@ -160,18 +160,23 @@ function shell(W,b){
   artCeiling(W);
   for(const d of [-1,1]){
     const n=6;
+    const opening=d<0?3:0,z0=opening*depth/n,z1=(opening+1)*depth/n;
+    const skirt=(y,w,h,c)=>{
+      if(z0)b(half*d,y,z0/2,w,h,z0,c);
+      b(half*d,y,(z1+depth)/2,w,h,depth-z1,c);
+    };
     for(let j=0;j<n;j++){
-      panel('light',half*d,0,depth*(j+.5)/n,depth/n+.001,ceiling,-d*pi/2);
+      if(j!==opening)panel('light',half*d,0,depth*(j+.5)/n,depth/n+.001,ceiling,-d*pi/2);
       panel('light',2*half*((j+.5)/n-.5),0,d<0?0:depth,half*2/n+.001,ceiling,d>0?pi:0);
     }
     for(let i=0;i<7;i++){
       const col=i%2?'#968577':'#9a8a78';
-      b(half*d, i*.092,depth*.5,.041,.087,depth,col);
+      skirt(i*.092,.041,.087,col);
       b(0,i*.092,d<0?0:depth,2*half,.087,.041,col);
     }
-    b(half*d,.637,depth*.5,.075,.047,depth,ebony);
+    skirt(.637,.075,.047,ebony);
     b(0,.637,d<0?0:depth,2*half,.047,.075,ebony);
-    b(half*d,0,depth*.5,.058,.071,depth,dark);
+    skirt(0,.058,.071,dark);
     b(0,0,d<0?0:depth,2*half,.071,.058,dark);
     for(const z of [2.086,depth-2.086]){
       lantern(W,1.741*d,z,ceiling);
@@ -221,7 +226,7 @@ function shell(W,b){
   for(let j=0;j<4;j++)b(x+.063,.122+.613*j,z,.059,.052,.987,ebony);
   b(x+.058,.118,z,.059,2.32,.048,ebony);
   box('metal',x+.111,.98,z-.375,.081,.039,.143,gold);
-  for(let i=0;i<3;i++)scroll(W,x+.02,2.296+i*.965,.848,2.291,i+3,pi/2);
+  for(let i=0;i<3;i++)scroll(W,x+.02,1.869+i*.965,.848,2.291,i+3,pi/2);
   for(let i=0;i<2;i++)scroll(W,i?2.578:-2.578,.072,.853,2.236,i+2);
 }
 
@@ -356,6 +361,43 @@ export function makeCalligraphy(W){
   demonstration(W,b);
   entrance(W,b);
   tea(W,b);
+  passages(W,b);
+}
+
+// Walk from the front cabinet to the entrance and from the wall scrolls
+// to tea. Keep the original pictures in their own spaces, joined here by
+// short, timber-framed exhibition corridors.
+function passages(W,b){
+  for(const d of [-1,1]){
+    const west=d<0,end=west?11.041:11.166,len=end-half,x=(half+end)*d/2;
+    const a=west?4.02:.057,c=west?5.343:1.214,z=(a+c)/2;
+    const start=west?depth/2:0,stop=start+depth/6;
+    b(x,-.067,z,len+.09,.066,c-a,'#ae6d3b');
+    b(x,2.67,z,len+.05,.125,c-a,'#ffdfbd');
+    for(const s of [-1,1]){
+      const q=s<0?a:c;
+      b(x,0,q,len,2.71,.088,'#e5c69f');
+      b(x,.015,q-s*.057,len,.107,.046,dark);
+      b(x,.593,q-s*.057,len,.039,.042,ebony);
+      for(const wall of [half,end])b(wall*d,0,q,.14,2.575,.137,ebony);
+      // Infill between the new door frame and the existing wall finish.
+      const h=s<0?start:stop;
+      b(half*d,0,(q+h)/2,.09,2.54,Math.abs(h-q),dark);
+    }
+    b(half*d,2.54,(start+stop)/2,.11,ceiling-2.54,stop-start+.015,'#e4caaa');
+    for(const wall of [half,end]){
+      b(wall*d,2.466,z,.176,.106,c-a+.129,ebony);
+      b(wall*d,2.45,z,.156,.025,c-a,gold);
+    }
+    for(let j=-2;j<=2;j++){
+      const u=x+1.235*j;
+      b(u,2.596,z,.097,.082,c-a,ebony);
+      W.box('glow',u,2.577,z,.068,.024,.731,'#ffe1aa');
+      b(u,.001,z,.015,.003,c-a,dark);
+      const s=j%2?1:-1;
+      scroll(W,u,z+s*((c-a)/2-.111),.784,1.601,j+2,s<0?0:pi);
+    }
+  }
 }
 
 // Original teaching panel for the unseen wall. The exchange report
@@ -377,7 +419,7 @@ function demonstration({art,panel},b){
   panel('examples',0,1.251,.103,3.172,1.583);
 }
 
-// Detached corridor view derived from the 2021 entrance picture.
+// Corridor view derived from the 2021 entrance picture.
 // A separate enclosure avoids inventing the route to the classroom.
 function entrance(W,b){
   const {box,cyl,beam,V,art,panel}=W;
@@ -402,13 +444,15 @@ function entrance(W,b){
     pool(g,96,256,145,53,'#52433146');
   },true);
   for(const s of [-1,1]){
-    b(x+s*2.837,0,4.052,.11,h,8.123,wall);
+    const from=s<0?1.214:0;
+    b(x+s*2.837,0,(from+8.12)/2,.11,h,8.12-from,wall);
+    if(from)b(x+s*2.837,2.54,from/2,.11,h-2.54,from,wall);
     b(x+s*1.798,0,z,2.061,h,.176,wall);
     for(const a of [1.252,2.271])panel('porch',x+s*a,0,z+.092,1.021,h);
     b(x+s*.791,0,z,.076,2.544,.249,ebony);
     b(x+s*1.031,.409,z+.127,.411,1.985,.091,dark);
 
-    b(x+s*2.767,0,4.1,.037,.094,8.12,steel);
+    b(x+s*2.767,0,(8.12+from)/2,.037,.094,8.12-from,steel);
   }
   b(x,0,8.071,5.668,h,.112,wall);
   b(x,0,.01,5.691,h,.092,'#b79660');
@@ -513,7 +557,8 @@ function tea(W,b){
   for(const d of [-1,1]){
     for(let j=0;j<4;j++){
       panel('light',x-2.229+j*1.486,0,d<0?0:5.346,1.488,3.227,d<0?0:pi);
-      panel('light',x+d*2.959,0,.669+j*1.338,1.341,3.222,-d*pi/2);
+      if(d>0&&j===3)b(x+d*2.959,2.54,4.678,.099,.695,1.344,'#f4d8a3');
+      else panel('light',x+d*2.959,0,.669+j*1.338,1.341,3.222,-d*pi/2);
     }
     scroll(W,x+d*.738,.068,.444,2.518,d<0?1:4);
     box('metal',x+d*.738,3.134,.384,.112,.093,.122,gold);

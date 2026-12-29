@@ -3,6 +3,17 @@
 const cell=.0625;
 const painted=1,blocked=2,tall=4;
 const margin=4;
+function slide(point,dx,dz,pass){
+  const steps=Math.ceil(Math.hypot(dx,dz)/(cell*.45));
+  if(!Number.isFinite(steps)||steps<1||steps>256)return false;
+  const x=point.x,z=point.z;
+  dx/=steps;dz/=steps;
+  for(let i=0;i<steps;i++){
+    if(pass(point.x+dx,point.z))point.x+=dx;
+    if(pass(point.x,point.z+dz))point.z+=dz;
+  }
+  return x!==point.x||z!==point.z;
+}
 export function walkFloor(meshes,y){
   let x0=Infinity,z0=Infinity,x1=-Infinity,z1=-Infinity;
   for(const {geometry:{boundingBox:{min,max}}} of meshes){
@@ -72,17 +83,7 @@ export function walkFloor(meshes,y){
       }
     }
   }
-  function move(point,dx,dz){
-    const steps=Math.ceil(Math.hypot(dx,dz)/(cell*.45));
-    if(!Number.isFinite(steps)||steps<1||steps>256)return false;
-    const x=point.x,z=point.z;
-    dx/=steps;dz/=steps;
-    for(let i=0;i<steps;i++){
-      if(safe(point.x+dx,point.z))point.x+=dx;
-      if(safe(point.x,point.z+dz))point.z+=dz;
-    }
-    return x!==point.x||z!==point.z;
-  }
+  const move=(point,dx,dz)=>slide(point,dx,dz,safe);
   return {safe,clear:(x,z)=>safe(x,z,true),start,move,y,bytes:cells.byteLength};
 }
 
@@ -90,6 +91,52 @@ export function walkFloor(meshes,y){
 // The badminton hall is the only interior drawn in world coordinates.
 export const walkLevels=id=>id==='atrium'?[0,3.6,7.2]:
   id==='stage'?[-.58,0]:id==='theatre'?[0,.595]:id==='hall'?[34.4]:[0];
+
+// Keep the rasterised floors immutable. Bridge only the actual stairs,
+// where each horizontal mask stops just before its first riser. The
+// previous foot height selects the right flight of a stacked stair.
+const fraction=t=>Math.min(1,Math.max(0,t));
+function stairHeight(id,x,z,y){
+  if(id==='stage'&&Math.abs(x+7.08)<.62&&z>7.4&&z<9.37)
+    return -.58*fraction((z-7.62)/1.44);
+  if(id==='theatre'&&Math.abs(x)<.266&&z>8.47&&z<13.55){
+    let h=.019;
+    for(let i=1;i<5;i++)h+=.144*fraction((z-8.445-i*.989+.18)/.36);
+    return h;
+  }
+  if(id==='atrium'&&x> -9.92&&x< -7.44&&z< -12.42&&z> -18.48){
+    let rise;
+    if(z> -13.26)rise=0;
+    else if(z< -17.49)rise=1.8;
+    else{
+      if(Math.abs(x+8.68)<.32)return;
+      const t=fraction((-13.56-z)/3.63);
+      rise=1.8*(x< -8.68?t:2-t);
+    }
+    const base=Math.round((y-rise)/3.6);
+    if(base>=0&&base<=1||z> -13.26&&base===2)return base*3.6+rise;
+  }
+}
+
+export function roomFloor(id,floors,body){
+  if(floors.length===1)return floors[0];
+  function height(x,z,y,clear=false){
+    const h=stairHeight(id,x,z,y);
+    if(h!=null&&Math.abs(y-h)<(clear?1.85:.058))return h;
+    for(const f of floors)if(Math.abs(y-f.y)<.058&&f.safe(x,z,clear))return f.y;
+  }
+  return {
+    get y(){return body.y},
+    safe:(x,z)=>height(x,z,body.y)!=null,
+    clear:(x,z)=>height(x,z,body.y,true)!=null,
+    move:(p,dx,dz)=>slide(p,dx,dz,(x,z)=>{
+      const y=height(x,z,p.y);
+      if(y==null)return false;
+      p.y=y;
+      return true;
+    })
+  };
+}
 export function walkingStart(floors,[x,y,z]){
   const cost=f=>Math.abs(y-f.y-1.56);
   let best,score=Infinity;

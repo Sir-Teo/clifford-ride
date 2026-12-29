@@ -1,5 +1,5 @@
 // The founding assembly in the supplied low-angle photograph. This is an
-// event set like the spring concert, with its own floor beyond the dark wall.
+// event set like the spring concert, reached along a short side passage.
 import {DoubleSide} from './lib/three.module.min.js';
 
 const pi=Math.PI,uv=[[0,0],[1,0],[1,1],[0,1]];
@@ -197,13 +197,67 @@ function seats({box,buf,lin}){
   }
 }
 
+// The two events are separated in time. This inferred wing links them
+// without placing a doorway or a second stage in either photograph.
+function passage({box,art,panel}){
+  const b=(...p)=>box('plain',...p);
+  const wall='#bbaa93',jamb='#523b39',trim='#cd9a61';
+  // The right-hand door next to the assembly stage is open.
+  b(-1.193,0,12.78,20.614,9.43,.15,'#0c111e');
+  b(11.067,0,12.78,.866,9.43,.15,'#0c111e');
+  b(9.874,2.52,12.78,1.52,6.91,.15,'#0c111e');
+  b(8.76,0,14.965,.708,8.412,4.18,'#d5bc91');
+  b(11.032,0,14.965,.796,8.412,4.18,'#d5bc91');
+  b(9.874,2.52,14.965,1.52,5.892,4.18,'#d5bc91');
+  for(const x of [9.114,10.634])b(x,0,17.075,.094,2.545,.12,jamb);
+  b(9.874,2.474,17.075,1.6,.101,.12,jamb);
+  b(9.58,-.093,9.12,2.16,.092,7.36,'#896554');
+  b(9.874,0,14.948,1.52,.003,4.387,'#896554');
+  b(9.58,2.52,9.12,2.16,.127,7.36,'#d9cbb0');
+  b(9.571,0,5.46,2.043,2.52,.11,wall);
+  b(8.84,0,10.11,.548,2.52,5.3,wall);
+  b(10.684,0,9.088,.1,2.56,7.356,wall);
+  for(const z of [5.46,7.46])b(8.512,0,z,.149,2.564,.145,jamb);
+  b(8.491,2.465,6.46,.128,.071,2,jamb);
+  for(const x of [9.114,10.634]){
+    b(x,.048,12.28,.041,.106,9.61,jamb);
+    b(x,1.017,12.28,.048,.039,9.61,trim);
+  }
+  for(let i=0;i<6;i++){
+    const z=6.333+1.918*i;
+    b(9.874,2.448,z,1.039,.079,.235,jamb);
+    box('glow',9.874,2.429,z,.963,.029,.154,'#fff7da');
+    for(const k of [-1,0,1])b(9.874,.004,z+.602*k,1.512,.002,.012,'#563832');
+  }
+  for(const [x,z,w,h,art] of [[10.61,8.435,.91,.758,'drop'],[9.15,10.875,1.87,.779,'alumni'],
+    [10.61,12.924,.91,.758,'drop'],[9.15,15.12,1.87,.779,'alumni']]){
+    const s=x<9.5?1:-1,y=1.59-h/2;
+    b(x,y-.043,z,.065,h+.086,w+.086,jamb);
+    panel(art,x+s*.041,y,z,w,h,s*pi/2);
+  }
+  art('events',320,160,g=>{
+    g.scale(.625,.625);
+    g.fillStyle='#293038';g.fillRect(0,0,512,256);
+    for(const [i,[zh,en]] of [['校友会','Alumni Assembly'],['音乐会','Spring Concert']].entries()){
+      g.strokeStyle='#c89b69';g.lineWidth=4;g.strokeRect(6,6+i*128,500,116);
+      g.fillStyle='#ffdf9d';g.font='bold 53px sans-serif';g.textAlign='center';
+      g.fillText(zh,256,63+i*128);
+      g.fillStyle='#ffffea';g.font='30px sans-serif';g.fillText(en,256,103+i*128);
+    }
+  },true);
+  const top=[[0,.5],[1,.5],[1,1],[0,1]],bottom=[[0,0],[1,0],[1,.5],[0,.5]];
+  panel('events',8.48,2.612,6.46,1.61,.401,-pi/2,'#ffffff',top);
+  panel('events',9.874,2.651,17.149,1.4,.35,0,'#ffffff',bottom);
+  panel('events',9.874,1.413,5.521,1.24,.31,0,'#ffffff',bottom);
+}
+
 function gym(W){
   const {box,cyl,panel}=W,b=(...a)=>box('plain',...a);
   const plaster='#bab6a8',sand='#ac916b',concrete='#575354',iron='#33313a';
   b(0,-.065,22.06,23,.065,18.68,'#171321');
   b(0,0,31.39,23,9.43,.14,'#948f84');
   b(0,0,31.297,23,2.18,.06,sand);
-  b(0,0,12.78,23,9.43,.15,'#0c111e');
+  passage(W);
   b(0,9.36,22.06,23,.12,18.68,'#433f41');
   // Shallow concrete bays with suspended saucer lights.
   for(let i=-3;i<=3;i++)b(i*3.77,8.79,24.2,.26,.58,14.4,concrete);
@@ -237,13 +291,15 @@ function gym(W){
         for(let k=0;k<4;k++)b(-11.091,4.17+.966*k,z,.053,.057,4.86,'#536165');
       }
     }
-    b(d*9.968,0,14.965,3.124,8.412,4.18,'#d5bc91');
     b(d*9.874,4.009,17.071,1.08,2.367,.079,'#2e2930');
     for(let j=0;j<14;j++)b(d*9.874,4.067+j*.16,17.12,.881,.026,.047,'#54474a');
-    b(d*9.874,0,17.085,1.207,2.56,.083,'#654e43');
-    b(d*9.874,.071,17.143,1.092,2.424,.043,'#a49079');
-    b(d*9.874-.398*d,1.038,17.183,.184,.052,.094,'#4a4141');
-    panel('exitPlate',d*9.874,2.692,17.124,.491,.182);
+    if(d<0){
+      b(-9.968,0,14.965,3.124,8.412,4.18,'#d5bc91');
+      b(-9.874,0,17.085,1.207,2.56,.083,'#654e43');
+      b(-9.874,.071,17.143,1.092,2.424,.043,'#a49079');
+      b(-9.476,1.038,17.183,.184,.052,.094,'#4a4141');
+      panel('exitPlate',-9.874,2.692,17.124,.491,.182);
+    }
     // Warm reveals visible in the gaps between the gathered wings.
     b(d*6.903,1.026,13.169,3.217,5.565,.219,'#ab9467');
     b(d*8.347,1.026,14.484,.174,5.56,2.98,'#dcc08c');

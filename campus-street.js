@@ -10,6 +10,7 @@ export const streetStops=[
   ['recreation','Recreation Center','体艺综合楼外',233.48,-385.4,104],
   ['gatecrossing','Gate 5 crossing','5号门斑马线',233.07,-298.8,74],
   ['schoolwall','School wall','校园围墙',245.9,-244,150],
+  ['rail','West railings','西侧围栏',245.89,-239.7,99],
   ['facade','Clifford School','祈福英语实验学校',232.9,-155.4,85],
   ['crossing','Garden crossing','绿怡花园路口',245.9,-114,336],
   ['scooters','Scooter bay','电动车位',245.8,-94.92,93],

@@ -15,8 +15,8 @@ W.prepRoads();
 const deck=createDeck(W),level=schoolDeckHeight(W.ground);
 const raised=campusStops.filter(t=>deck.contains(t.x,t.z));
 
-test('only the eight raised starts use the athletics deck and have full camera travel',()=>{
-  assert.deepEqual(raised.map(t=>t.id).sort(),['bend','bleachers','courts','field','jump','tennis','track','volleyball']);
+test('only the nine raised starts use the athletics deck and have full camera travel',()=>{
+  assert.deepEqual(raised.map(t=>t.id).sort(),['bend','bleachers','courts','field','jump','tennis','tents','track','volleyball']);
   const camera=followCamera(deck.clear);
   for(const t of raised){
     const {x,z,h}=t;

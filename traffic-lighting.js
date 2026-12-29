@@ -87,7 +87,7 @@ export function trafficLighting(){
       const limit=v=>level?beamLimit(X+dz*v,Z-dx*v,dx,dz,f,fleet,things,walls):0;
       const fade=Math.min(1,(cutoff-d)/Math.max(.25,cutoff*.24));
       axes[i].set(f.x,f.z,dx,dz);
-      shape[i].set(nose,tail,offset,level*fade*fade*(3-2*fade));
+      shape[i].set(nose,tail,offset,f.parked?0:level*fade*fade*(3-2*fade));
       reach[i].set(limit(-offset),limit(offset),f.braking>0?1:.12,f.flash||0);
       const a=f.axles;
       const shade=contact?Math.max(0,Math.min(1,(42-d)/10,fade*2)):0;

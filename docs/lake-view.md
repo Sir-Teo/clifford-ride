@@ -32,7 +32,7 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 ## Cycling past the western lawn
 
-[Start on the west walk](../index.html#lakewalk) or choose **Clifford Lake** from Places. From the first photographic view, **Ride nearby** puts the bicycle about 4.3 metres behind the camera on the paved bend. Look across the water at the towers and follow the curve to the right. The same walk passes the domed lookout and joins the southern loop.
+[Start on the west walk](../index.html#lakewalk) or choose **Clifford Lake** from Places. From the first photographic view, **Walk nearby** starts you about 4.3 metres behind the camera on the paved bend. Look across the water at the towers and follow the curve to the right. The same walk passes the domed lookout and joins the southern loop.
 
 The [aerial tracing](../tools/places.py) records the clearing near (283, 767), the route through (270, 790) and (284, 815), and the way south. The [164-metre link](../lake-walk.js) interpolates the gaps between the original footpaths and the opening on 环湖西路. Its northern approach, paving, column profiles, benches, shrubs and the crest behind the hedge are estimates. The original west lookout location, roof span and column circle carry over to compact mode. The eight columns face a gap eastward so the lake remains visible.
 

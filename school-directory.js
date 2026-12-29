@@ -19,6 +19,7 @@ export const schoolDirectory=[
   ['boarding','Boarding room','学生宿舍','dormitory dorm room 宿舍 寄宿生宿舍'],
   ['atrium','Lower Elementary galleries','低年级连廊','lower atrium 低年级中庭 小学部连廊'],
   ['secondary','Secondary classroom','中学教室','bilingual secondary reading classroom 双语部 中学部教室 阅读课'],
+  ['ca','CA high school classroom','中美班教室','CA Chinese American High School Program 中美课程 美高 中美高中 高中项目 中美班 2018'],
   ['drama','Fringe Festival','校园戏剧节','drama performance rehearsal 戏剧课 戏剧排练室 戏剧教室 戏剧节'],
   ['dance','Dance studio','舞蹈室','dance room studio rehearsal ballet mirrored barre 舞蹈教室 排练厅 形体室 镜子'],
   ['robotics','Robotics classroom','机器人教室','AI classroom programming lab AI 教室 人工智能实验室 机器人 编程'],

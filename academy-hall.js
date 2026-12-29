@@ -542,12 +542,6 @@ export function upperClassrooms(W,t,westOnly=false){
     }
     for(const u of [-2.83,2.83])block(u,0,.207,.32,height-.2,.45,white);
     block(0,height-.24,.29,6.1,.37,.94,white);
-    for(const a of [-1,1]){
-      const X=x-s*1.37,Z=z+1.23*a,h=t.top;
-      W.box('plain',X,h,Z,.98,.91,1.49,stone);
-      W.box('metal',X+s*.48,h+.08,Z,.055,.73,1.33,vent);
-      for(let k=0;k<4;k++)W.box('metal',X+s*.522,h+.19+k*.14,Z,.05,.031,1.32,sash);
-    }
   }
 }
 // The foyer material has a diagonal streak on its left. Shift the crop

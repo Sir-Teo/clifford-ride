@@ -1,5 +1,6 @@
 // Secondary courtyard, building 5776. The paired sports markings are visible
 // in the current vertical image. See docs/school-tour.md for earlier views.
+import {teachingRoof} from './academy-court-roof.js';
 import {classroomGlass} from './academy-lawn.js';
 import {topiary} from './xueyuan-planting.js';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
@@ -239,18 +240,9 @@ function stair(W,base,H){
 
 export function upperCourt(W,t){
   classroomGlass(W);
-  const {box,cyl}=W;
+  teachingRoof(W,t);
   W.patch(296.9,-253.7,317.3,-227.3,W.compact?16:32,paint,.08);
-  // The service housings just overlap the parapet. Both graphics modes
-  // use the same ten covers and the circular stair head.
   const h=t.top;
-  cyl('plain',307.3,h-.5,-272.5,6.2,3.6,'#8b857b',28);
-  cyl('white',307.3,h+3.1,-272.5,6.6,.35,tile,28);
-  for(const x of [291.8,321.5])for(let i=0;i<5;i++){
-    box('plain',x,h-.5,-260+i*10,8,2.9,7.6,'#a39d92');
-    box('plain',x,h+2.4,-260+i*10,8.6,.22,8.2,'#b0a99c');
-  }
-  box('plain',307.2,h-.5,-209,9.5,1.6,34,'#99938a');
   const base=W.ground(307.1,-240.5)+.08,H=(h-base-.98)/6;
   gallery(W,base,H,-1);
   gallery(W,base,H,1);

@@ -147,7 +147,7 @@ const walk=2.2,sprint=5.4;
         if(goal&&(ride.interior||'out')!==goal)throw Error('Expected '+goal+' at '+[b.x,b.z,b.h,ride.interior]);
         if(!goal&&Math.abs(b.dist-start-metres)>.01)throw Error('Blocked moving '+k+' at '+[b.x,b.z,ride.interior]);
         for(let i=0;i<3;i++)tick(.05);
-        if($('schoolTour').open||ride.mode!=='ride'||R!==ride.R)throw Error('Unexpected scene change');
+        if($('schoolTour')?.open||ride.mode!=='ride'||R!==ride.R)throw Error('Unexpected scene change');
       }
       function start(id,section='grounds'){
         if(!$('campus').open)$('campusButton').click();
@@ -290,6 +290,8 @@ const walk=2.2,sprint=5.4;
       room('dance','sports');
       start('high');move('w',31,'high');move('w',5.14);b.h=-Math.PI/2;
       room('dining','high');
+      start('high');move('w',31,'high');move('w',5.14);b.h=Math.PI/2;
+      room('ca','high');
       for(const [id,h] of [['maker',0],['art',Math.PI],['drama',-Math.PI/2]]){
         start('international');move('w',15.66);
         if(id==='drama')move('d',5.67);
@@ -312,7 +314,7 @@ const walk=2.2,sprint=5.4;
       if(Math.sin(b.h)>-.99)throw Error('Facing the wrong way on return');
       return visited;
     },{walk,sprint});
-    assert.equal(visits.length,18);
+    assert.equal(visits.length,19);
     await p.click('#campusButton');
     await p.click('#campusClose');
     await p.click('#bMap');await tick(4,true);

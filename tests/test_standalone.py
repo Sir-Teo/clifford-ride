@@ -23,10 +23,12 @@ class OfflineGameTests(unittest.TestCase):
         self.assertIn('three.js · MIT', page)
         self.assertIn('OpenStreetMap contributors', page)
         imports, files = self.check_bundle(page)
-        for name in ('ride/app.js', 'ride/school-entry.js', 'ride/ride-display.js', 'ride/lib/three.module.min.js', 'ride/plan-ui.js',
+        for name in ('ride/app.js', 'ride/school-inside.js', 'ride/ride-display.js', 'ride/lib/three.module.min.js', 'ride/plan-ui.js',
+                     'ride/player-car.js', 'ride/player-dashboard.js', 'ride/player-drive.js',
                      'ride/map-snapshot.js', 'ride/explorer.js', 'ride/explore-paint.js',
                      'ride/metro.js', 'ride/data/junctions.js'):
             self.assertIn(name, imports)
+        self.assertNotIn('ride/school-entry.js', imports)
         self.assertNotIn('ride/dqu-viewer.js', imports)
         for name in ('./data/map.json', './data/world.json', './models/people-base.bin', './models/people-extra.bin',
                      './tex/road.jpg', './tex/sky_day.jpg', './tex/sky_cirrus.jpg',

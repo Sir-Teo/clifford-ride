@@ -218,7 +218,9 @@ function walkway(W,wall,len,north=false){
   const east=p(0,0,0)[0]>0;
   if(!north)b(0,-.082,-.138,len,roof+.885,.277,'#e3e4df');
   else{
-    for(const s of [-1,1])b(6.2*s,-.08,-.143,8.4,roof+.861,.287,'#e1e4e2');
+    b(6.2,-.08,-.143,8.4,roof+.861,.287,'#e1e4e2');
+    b(-5.385,-.08,-.143,6.77,roof+.861,.287,'#e1e4e2');
+    b(-10.245,-.08,-.143,.31,roof+.861,.287,'#e1e4e2');
     b(0,3.215,-.149,4.2,roof-2.46,.299,'#dce0dd');
   }
   b(0,roof-.252,.899,len,.29,1.88,'#d8dbd9');
@@ -232,14 +234,18 @@ function walkway(W,wall,len,north=false){
     const q=(v-u)/1.18;
     W.buf('galleryTile').quad(p(u,t,0),p(v,t,0),p(v,t,D),p(u,t,D),[0,1,0],
       [[0,1],[q,1],[q,0],[0,0]],W.lin(white));
-    if(!north||y)b(0,y+.049,.031,len,.097,.067,shade);
+    if(!north)b(0,y+.049,.031,len,.097,.067,shade);
+    else if(y)b(.815,y+.049,.031,len-1.63,.097,.067,shade);
     if(y){
       b(0,y-.219,.899,len,.226,1.769,'#d3d5cf');
-      b(0,y-.245,1.619,len,1.137,.175,turquoise);
-      b(0,y+.878,1.615,len,.038,.193,'#8cc4c0');
-      for(const h of [1.032,1.214])b(0,y+h,1.607,len,.042,.048,rail,'metal');
-      for(let k=-10;k<=10;k++)b(k*len/21,y+.91,1.61,.043,.311,.043,rail,'metal');
-      for(let k=-15;k<=15;k++)panel(k*len/31,y-.218,1.709,.011,1.11,'#3a9eac');
+      // Return at the corners of the void. Each side gallery continues
+      // behind the north railing to the stair landing.
+      const m=north?0:east?.8075:-.8075,w=len-(north?3.23:1.615);
+      b(m,y-.245,1.619,w,1.137,.175,turquoise);
+      b(m,y+.878,1.615,w,.038,.193,'#8cc4c0');
+      for(const h of [1.032,1.214])b(m,y+h,1.607,w,.042,.048,rail,'metal');
+      for(let k=-10;k<=10;k++)b(m+k*w/21,y+.91,1.61,.043,.311,.043,rail,'metal');
+      for(let k=-15;k<=15;k++)panel(m+k*w/31,y-.218,1.709,.011,1.11,'#3a9eac');
     }
     // Trough lights under the galleries. Narrow shadow below each slab.
     b(0,y+fh-.356,.043,len,.143,.082,'#bdc5c1');
@@ -252,8 +258,14 @@ function walkway(W,wall,len,north=false){
       if(y)pane(0,y+.91,.084,3.37,1.875,5);
       for(const s of [-1,1]){
         glass(4.09*s,y+.237,1.619,3.29,3.071);
-        pane(7.42*s,y+.883,.073,2.865,1.926,5,y?0:s+2);
-        door(9.43*s,y);
+        pane(s<0?-7.291:7.42,y+.883,.073,s<0?2.556:2.865,1.926,5,y?0:s+2);
+        if(s>0)door(9.43,y);
+        else{
+          b(-9.43,y+2.54,-.143,1.32,1.06,.287,'#e1e4e2');
+          b(-9.43,y+2.475,.012,1.451,.091,.125,'#266268');
+          for(const u of [-10.09,-8.77])b(u,y,.004,.073,2.5,.134,'#266268');
+          panel(-9.43,y+2.607,.023,.92,.29,white,'stairSigns',[[0,.751],[1,.751],[1,.999],[0,.999]]);
+        }
       }
     }else{
       for(let j=-1;j<=1;j++){
@@ -283,6 +295,51 @@ function walkway(W,wall,len,north=false){
       pier(u,s<0?i+2:-1);
     }
     pier(8.556,4);pier(-8.615,5);
+  }
+}
+
+// The north-west door opens into an inferred return stair behind the
+// gallery. The two landings are clear across their full width so the
+// player can turn without backing into the centre rail.
+function galleryStairs({box,beam,panel,V}){
+  const b=(...p)=>box('plain',...p);
+  b(-8.68,-.153,-16.18,3.05,.145,5.29,'#969e9c');
+  b(-8.68,0,-18.87,3.15,roof,.13,pearl);
+  b(-8.68,roof-.16,-15.47,3.13,.161,6.85,white);
+  for(const d of [-1,1]){
+    const x=-8.68+d*1.56;
+    b(x,-.12,-15.51,.138,roof+.12,6.839,'#dbe2dc');
+    b(x-d*.08,.048,-15.51,.046,.101,6.811,shade);
+  }
+  for(let i=0;i<3;i++){
+    const y=i*fh,v=(2-i)*.25;
+    b(-8.68,y-.146,-12.78,3.048,.161,1.56,'#d6cbb7');
+    b(-8.68,y+3.26,-12.78,.84,.052,.28,shade);
+    box('glow',-8.68,y+3.245,-12.78,.792,.034,.247,'#fff5d7');
+    panel('stairSigns',-7.88,y+1.148,-12.302,1.18,.371,pi,white,
+      [[0,v+.001],[1,v+.001],[1,v+.249],[0,v+.249]]);
+    if(i===2)break;
+    b(-8.68,y+1.653,-18,3.058,.164,1.62,'#d6cbb7');
+    box('glow',-8.68,y+2.651,-18.773,2.47,1.783,.061,'#e4f5f4');
+    for(let k=-2;k<=2;k++)b(-8.68+k*.608,y+2.633,-18.723,.041,1.813,.044,rail);
+    for(const h of [2.614,3.127,4.441])b(-8.68,y+h,-18.721,2.508,.051,.056,rail);
+    for(const d of [-1,1]){
+      const x=-8.68+.75*d;
+      for(let j=0;j<11;j++){
+        const z=-13.725-.33*j,t=y+1.8*(d<0?(j+1)/11:2-j/11);
+        b(x,t-.241,z,1.492,.256,.33,'#b6aaa1');
+        b(x,t-.012,z,1.493,.031,.337,'#d5cdbc');
+        b(x,t+.017,z-d*.131,1.487,.005,.038,'#a87942');
+        if(j%2===0)b(x-d*.69,t,z,.042,.951,.04,rail);
+      }
+      const Y=y+(d<0?0:3.6);
+      for(const s of [-1,1])beam('metal',V(x+.692*s,Y+.996,-13.56),
+        V(x+.692*s,y+2.796,-17.19),.047,.054,turquoise);
+    }
+  }
+  for(const [x,y] of [[-7.93,0],[-9.43,7.2]]){
+    b(x,y,-13.542,1.479,.887,.098,turquoise);
+    b(x,y+.878,-13.542,1.493,.072,.124,rail);
   }
 }
 
@@ -399,6 +456,12 @@ export function makeAtrium(W){
   tiles(W);
   art(W);
   walkwayFinish(W);
+  W.art('stairSigns',240,304,g=>{
+    g.fillStyle='#155659';g.fillRect(0,0,240,304);
+    g.textAlign='center';g.fillStyle='#fff5e3';g.font='bold 35px sans-serif';
+    for(const [i,label] of ['楼梯  Stairs','1F   庭院','2F   连廊','3F   连廊'].entries())g.fillText(label,120,51+i*76);
+  },true);
+  galleryStairs(W);
   for(const s of [-1,1])walkway(W,edge(W,s*10.4,0,-s*pi/2),24);
   walkway(W,edge(W,0,-12,0),20.8,true);
   bow(W);

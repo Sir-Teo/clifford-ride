@@ -3,6 +3,7 @@
 import {schoolDeckHeight,deckPassage,fieldGate} from './school-garage.js';
 import {schoolSportsPlan,basketPost,netHalf,jumpSurface} from './school-sports.js';
 import {bendGardens} from './school-bend.js';
+import {sportsDayBlocks} from './school-sports-day.js';
 
 export function createDeck(W){
   const plan=schoolSportsPlan(W.D);
@@ -57,6 +58,7 @@ export function createDeck(W){
     for(const x of [359,395.5])block(courts,x,z,.188,.188);
   }
   for(const z of plan.terraces)block(courts,357.25,z,1.14,10.28);
+  sportsDayBlocks((...args)=>block(courts,...args));
   for(const q of plan.courts){
     if(!q.east)continue;
     const {kind,x,z,d}=q;

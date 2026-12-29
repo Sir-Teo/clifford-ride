@@ -170,8 +170,10 @@ export {filmSources} from './school-film-links.js';
 // The dates label the sources. See docs/school-bilibili.md for placement limits.
 export const schoolFilmViews={
   '#plaza2018':['CA · Secondary 2018','CA · 中学楼 2018','#campus/upper'],
+  '#roof2018':['CA · Above the pool 2018','CA · 教学楼与泳池 2018','#campus/pool'],
   '#grad2019':['Graduation · International 2019','毕业季 · 国际楼 2019','#campus/international'],
   '#sports2019':['Sports day · Stands 2019','运动会 · 看台 2019','#campus/bleachers'],
+  '#tents2019':['Sports day · Shelters 2019','运动会 · 帐篷 2019','#campus/tents'],
   '#jump2019':['Sports day · Long jump 2019','运动会 · 跳远 2019','#campus/jump'],
   '#buses2022':['Xueyuan · School buses 2022','学院路 · 校车 2022','#campus/coaches'],
   '#busone2023':['Bus 1 · Xueyuan junction 2023','村巴1号线 · 学院路口 2023','#xueyuan']
@@ -457,9 +459,12 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     // South goal and penalty area in the 祈福新邨 photograph, and the
     // opposite pier on 学院路 in the February 2024 news centre report.
     case '#plaza2018':return standing(302.85,-158.5,ground(302.85,-158.5)+5,-10*Math.PI/180,4.5*Math.PI/180,17,45,65);
+    case '#roof2018':return {...standing(300.7,-168.66,86.96,-23.55*Math.PI/180,26.38*Math.PI/180,66,37.7,59),
+      portrait:{turn:-2.1,down:1.3}};
     case '#grad2019':return {...standing(312,-319,ground(312,-319)+.31,-88*Math.PI/180,-25*Math.PI/180,26,59,85),
       portrait:{turn:20,down:1}};
     case '#sports2019':return standing(309,-501,28.82,110*Math.PI/180,-3*Math.PI/180,47,29,46);
+    case '#tents2019':return street(358.53,-475.8,2.88,10,-5,21,55);
     case '#jump2019':return standing(354.86,-532.75,28.22,166.25*Math.PI/180,-Math.PI/180,48,30,47);
     case '#buses2022':return {...standing(238,-315,95,-166*Math.PI/180,40*Math.PI/180,94,43,62),
       portrait:{turn:-5,down:13}};

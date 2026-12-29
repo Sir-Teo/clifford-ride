@@ -5,6 +5,7 @@ import {schoolDeckHeight} from './school-garage.js';
 import {creeper} from './academy-lawn.js';
 import {vergeSprays} from './xueyuan-planting.js';
 import {plantBend} from './school-bend.js';
+import {sportsDay,shadeShelters} from './school-sports-day.js';
 
 const PI=Math.PI, white='#f1f0e7', steel='#282f34', green='#187365';
 const legacy=[['track',259,-578,352,-405],['courts',358,-580,395,-412],['courts',341,-388,392,-339]];
@@ -722,6 +723,7 @@ function eastDeck(env,y){
     net(env,p(-.5,.18),p(.5,.18),p(.5,1.15),p(-.5,1.15),steel,.097);
   }
   courtEdge(env,y);
+  sportsDay(env,y);
   for(const z of eastLights){
     for(const x of [359,395.5]){
       const s=x<380?1:-1;
@@ -770,6 +772,7 @@ export function makeSchoolSports(env,data){
         g.fillStyle='#c9bdab';
         g.fillRect(x,-408.63,w,2.13);
         g.fillRect(x,-415.5,4.2,6.87);
+        shadeShelters(g);
       }
       for(const {x,z,w,d,kind} of courts){
         g.fillStyle=kind==='volleyball'?'#52655d':'#47655b';
