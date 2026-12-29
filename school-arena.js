@@ -62,9 +62,14 @@ function boards(g,w,h){
     light(s*15.56,z,1.58,.82,'#21160df0');
   }
   for(const z of stacks)light(17.1,z,.78,.57,'#1f1622a8');
-  for(const s of [-1,1])light(s*5.25,21.6,1.25,6.6,'#fffceeaa');
-  for(let j=0;j<8;j++)for(let k=-3;k<=3;k++)
-    light(k*4.6,j*5-15.5,3.66,4,'#fff6df43');
+  for(const s of [-1,1]){
+    light(s*5.25,21.6,1.25,6.6,'#fffceeaa');
+    for(const a of [-1,1])light(s*5.25+a*.48,21,.51,5.38,'#fffbeb77');
+  }
+  light(.88,21.48,1.05,.63,'#221a17cd');
+  for(const s of [-1,1])light(s*13.59,21.52,1.15,.67,'#2c201db5');
+  for(let j=0;j<8;j++)for(const x of lampPositions(j))
+    light(x,j*5-15.5,3.66,4,'#fff6df43');
   g.save();g.translate(0,-apronOffset);audienceShadows(g);g.restore();
 }
 
@@ -88,6 +93,18 @@ function score(g,w,h){
     g.font='bold 12px sans-serif';g.fillText('E X I T',x,138);
     g.font='bold 16px sans-serif';
   }
+  // Use the unprinted section beside the notices for the six pools of
+  // light above the board. The upper eave shadows their leading edge.
+  g.fillStyle='#928d89';g.fillRect(132,108,128,36);
+  g.save();g.translate(196,112);g.scale(1.69,1.11);
+  const beam=g.createRadialGradient(0,0,0,0,0,34);
+  beam.addColorStop(0,'#fafcff');beam.addColorStop(.48,'#b8c8d1');beam.addColorStop(1,'#d0d0cc00');
+  g.fillStyle=beam;g.fillRect(-37,-3,74,31);g.restore();
+  g.fillStyle='#514f52';g.fillRect(132,108,128,3);
+  // The small blue notices in the corners are too distant to read.
+  g.fillStyle='#233660';g.fillRect(270,108,34,36);
+  g.fillStyle='#eae8dd';
+  for(let i=0;i<4;i++)g.fillRect(277,115+5*i,i===3?13:20,i?1:2);
 }
 
 function platform(W){
@@ -139,6 +156,38 @@ function platform(W){
   }
 }
 
+// At 01:53 the cart stands alongside the two cones. Leave both lines
+// from the doors and the centre of the return route unobstructed.
+function equipment(W){
+  const {box}=W;
+  for(const s of [-1,1]){
+    const x=.88+s*.492;
+    box('metal',x,.108,21.455,.032,.793,.596,iron);
+    for(const d of [-1,1])box('plain',x,.006,21.455+d*.234,.083,.122,.116,'#2b2926');
+  }
+  box('plain',.88,.182,21.455,.971,.561,.501,'#3a414b');
+  for(const h of [.142,.704,.876])box('metal',.88,h,21.17,1.014,.035,.038,silver);
+  for(let j=-4;j<=4;j++)W.panel('plain',.88+j*.102,.16,21.15,.015,.564,Math.PI,'#191d26');
+  for(const s of [-1,1]){
+    // The 2023 court photograph resolves the two-colour bins near the
+    // corners and the separate teal door beyond each group.
+    const u=s*15.8;
+    box('plain',u,.017,21.833,1.318,2.401,.192,'#938979');
+    box('metal',u,.024,21.736,1.164,2.315,.104,'#24746d');
+    box('metal',u-s*.42,.976,21.642,.039,.378,.071,silver);
+    W.panel('plain',u,.035,21.677,1.136,.177,Math.PI,'#a6acac');
+    for(const a of [-1,1]){
+      const x=(13.59+.25*a)*s;
+      box('plain',x,.017,21.54,.459,.623,.494,a>0?'#476169':'#245785');
+      box('plain',x,.626,21.54,.478,.068,.52,iron);
+      W.panel('plain',x,.279,21.286,.254,.153,Math.PI,'#e4e4df');
+      W.panel('plain',x,.496,21.286,.318,.089,Math.PI,'#181d26');
+    }
+    W.panel('score',s*14.85,1.53,21.896,.357,.431,Math.PI,'#ffffff',
+      [[.71,.009],[.785,.009],[.785,.24],[.71,.24]]);
+  }
+}
+
 function rearWall(W){
   const {box}=W;
   // The pan at 01:53.87 shows daylight through both sets of doors,
@@ -148,15 +197,18 @@ function rearWall(W){
     box('plain',x,0,22.06,b-a,10,.12,plaster);
     box('plain',x,0,21.952,b-a,2.19,.096,cream);
     box('plain',x,0,21.88,b-a,.094,.071,'#9f9281');
+    box('plain',x,2.189,21.949,b-a,.053,.136,'#f7f5e3');
   }
+  W.art('score',384,144,score,true);
+  equipment(W);
   for(const x of [-1.914,-1.618]){
     box('plain',x,0,21.468,.27,.039,.27,'#cc5037');
     W.cyl('plain',x,.038,21.468,.116,.397,'#f67534',9,.026);
     W.cyl('plain',x,.237,21.468,.076,.056,'#fff4da',9,.063);
   }
-  box('plain',0,7.63,21.35,36,.52,1.45,'#d8d7cc');
+  box('plain',0,7.18,21.35,36,1.62,1.45,'#d8d7cc');
+  box('plain',0,7.132,20.625,35.94,.117,.142,'#d1c8b9');
   box('metal',0,4.54,21.857,4.87,1.91,.259,'#292833');
-  W.art('score',384,144,score,true);
   W.panel('score',0,4.603,21.714,4.73,1.78,Math.PI,'#ffffff',[[0,.25],[1,.25],[1,1],[0,1]]);
   for(const s of [-1,1]){
     const x=s*5.25;
@@ -176,7 +228,11 @@ function rearWall(W){
     }
     box('glow',x,2.76,21.765,.524,.189,.065,'#209567');
     box('glow',x,2.822,21.716,.269,.05,.048,'#c5ffe1');
-    for(let j=0;j<3;j++)box('glow',s*(2.92+5.71*j),7.578,20.88,.75,.07,.222,'#fffbf5');
+    for(let j=0;j<3;j++){
+      const lamp=s*(2.91+5.82*j);
+      W.panel('score',lamp,7.249,20.616,5.82,1.55,Math.PI,'#ffffff',
+        [[.35,.009],[.67,.009],[.67,.241],[.35,.241]]);
+    }
   }
 }
 
@@ -199,6 +255,10 @@ function leftWall(W){
         stile(-17.637,y,z+d,.057,h,.051,mullion);
       for(let j=1;j<rows;j++)box('metal',-17.61,y+j*h/rows,z,.083,.049,5.21,mullion,0,0,0,true);
     }
+    // A broad blind descends to the head of each seven-light opening.
+    // A strip of sky remains visible above the roller behind the duct.
+    box('plain',-17.668,7.035,z,.108,1.426,5.21,'#c9c7bf');
+    box('metal',-17.605,7.018,z,.051,.062,5.24,mullion,0,0,0,true);
     if(z===bays[0]){
       box('metal',-17.575,0,z,.161,2.67,2.04,'#766e64');
       box('gymWindow',-17.484,.05,z,.042,2.54,1.92,'#fbf5e9');
@@ -212,6 +272,10 @@ function leftWall(W){
       box('metal',-17.386,.292,z,.06,.04,5.16,iron);
     }
   }
+  // The high four-light corner window is visible beyond the yellow mast.
+  W.panel('gymWindow',-17.925,5.57,20.153,1.196,1.516,Math.PI/2);
+  stile(-17.894,5.57,20.153,.042,1.516,.046,mullion);
+  box('metal',-17.892,6.306,20.153,.061,.044,1.201,mullion,0,0,0,true);
   box('plain',-17.77,0,-8.25,.219,2.99,2.84,'#b89473');
   box('metal',-17.628,0,-8.25,.067,2.88,2.68,'#82898a');
   for(let i=0;i<28;i++)box('metal',-17.558,.07+i*.1,-8.25,.098,.033,2.672,silver,0,0,0,true);
@@ -256,7 +320,8 @@ function walls(W){
       box('plain',17.817*s,0,z+a*2.98,.53,9.2,.582,'#e9e8e4');
       box('plain',17.796*s,0,z+a*2.98,.594,2.254,.59,'#dfceb6');
     }
-    const z=s<0?20.01:-17.02;
+    if(s<0)continue;
+    const z=-17.02;
     box('plain',17.793*s,0,z,.238,2.57,1.85,'#8e877f');
     for(const t of [-1,1]){
       box('metal',17.641*s,0,z+t*.44,.104,2.504,.85,'#266963');
@@ -277,12 +342,22 @@ function walls(W){
     for(const s of [-1,1])W.panel('plain',s*17.987,2.3,j*1.91+1.91,.023,5.87,-s*Math.PI/2,'#c7c6c1');
   }
   leftWall(W);
-  for(const z of bays){
-    box('metal',17.81,3.51,z,.386,.082,.168,iron);
-    box('metal',17.39,3.23,z,.415,.715,.579,'#202126',0,0,-.23);
-    box('plain',17.177,3.257,z,.019,.667,.508,'#323338',0,0,-.23);
+  for(const s of [-1,1])for(const z of bays){
+    // The pass behind the yellow hoop at 01:55.75 shows black cabinets
+    // tipped towards the court on both the solid and glazed walls.
+    box('metal',s*17.743,3.51,z,.49,.082,.168,iron);
+    box('metal',s*17.39,3.23,z,.415,.715,.523,'#171922',0,0,s*.207);
+    box('plain',s*17.18,3.219,z,.018,.651,.476,'#2a2b30',0,0,s*.207);
+    box('metal',s*17.23,3.222,z,.031,.027,.089,silver);
+  }
+  for(const z of [1.96,11.48]){
+    W.panel('score',-17.959,2.42,z,.59,.37,Math.PI/2,'#ffffff',[[0,0],[1/6,0],[1/6,.247],[0,.247]]);
   }
   stacks.forEach((z,i)=>seat(W,z,i));
+}
+
+function lampPositions(row){
+  return row===7?[-14.55,-8.73,-2.91,2.91,8.73,14.55]:[-13.8,-9.2,-4.6,0,4.6,9.2,13.8];
 }
 
 // Shallow square coffers, suspended high bays and paired ducts with
@@ -302,31 +377,30 @@ function ceiling(W){
     for(let i=0;i<20;i++){
       const z=i*1.94-16.78;
       box('metal',s*16.431,7.818,z+.88,1.45,.894,.034,'#716f71',0,0,0,true);
-      box('metal',s*16.431,8.69,z+.88,.042,.56,.057,iron);
-      // Share the twelve corners of each ring. A triangle fan avoids
-      // the collapsed inner edges where the dark recess runs to a point.
+      const hanger=h=>W.V(s*16.431,h,z+.88);
+      W.beam('metal',hanger(8.68),hanger(9.941),.042,.057,iron,true);
+      // Shade the flared bezel between the two radii. The circular lip
+      // and dark recessed centre share the same twelve angular samples.
       const base=b.v(s*15.646,8.255,z,-s,0,0,0,0,...hole);
       for(let k=0;k<12;k++){
         const a=Math.PI*k/6;
         const v=(r,f,c)=>b.v(s*(15.741-f),8.255+r*Math.cos(a),z+r*Math.sin(a),-s,0,0,0,0,...c);
-        v(.237,.004,lip);v(.192,.116,lip);
-        v(.192,.116,inner);v(.136,.132,inner);
-        v(.136,.132,hole);
+        v(.237,.004,lip);v(.136,.132,inner);v(.136,.132,hole);
       }
       for(let k=0;k<12;k++){
-        const p=base+1+k*5,q=base+1+(k+1)%12*5;
-        b.tri(p,q,q+1,p,q+1,p+1,p+2,q+2,q+3,p+2,q+3,p+3,p+4,q+4,base);
+        const p=base+1+k*3,q=base+1+(k+1)%12*3;
+        b.tri(p,q,q+1,p,q+1,p+1,p+2,q+2,base);
       }
     }
   }
-  for(let j=0;j<8;j++)for(let k=-3;k<=3;k++){
-    const x=k*4.6,z=j*5-15.5;
+  for(let j=0;j<8;j++)for(const x of lampPositions(j)){
+    const z=j*5-15.5,rise=j===7?.38:0;
     // The stem, collar and reflector overlap. The front of the lamp
     // is the only cap visible from the court.
-    cyl('metal',x,8.667,z,.017,1.27,iron,4,.017,0);
-    cyl('metal',x,8.481,z,.09,.212,iron,6,.09,0);
-    cyl('metal',x,8.318,z,.221,.185,silver,9,.072,0);
-    cyl('glow',x,8.287,z,.211,.036,'#fff9e5',9,.221,1);
+    cyl('metal',x,8.667+rise,z,.017,1.27-rise,iron,4,.017,0);
+    cyl('metal',x,8.481+rise,z,.09,.212,iron,6,.09,0);
+    cyl('metal',x,8.318+rise,z,.221,.185,silver,9,.072,0);
+    cyl('glow',x,8.287+rise,z,.211,.036,'#fff9e5',9,.221,1);
   }
 }
 

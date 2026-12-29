@@ -113,6 +113,24 @@ for(const compact of [true,false])test('Recreation Center opens east, compact='+
   assert.equal(hall.street(new Vector3(257,y+1.73,G)),undefined);
   cam.rotation.y=-Math.PI/2;
   assert.equal(hall.enclosed(cam),true);
+  cam.position.set(262.7,y+1.79,G+.36);
+  assert.ok(hall.approach(cam));
+  assert.ok(!hall.enclosed(cam),'the shoulders of the open doors are visible');
+  const apron=hall.street(cam.position,cam);
+  assert.ok(apron.containsPoint(new Vector3(264.78,y+1.6,G+.91)));
+  assert.ok(!apron.containsPoint(new Vector3(346,y+1.6,G)));
+  for(const x of [264.91,265.07,265.39]){
+    cam.position.x=x;
+    assert.ok(hall.enclosed(cam),'inward through the opening');
+    cam.rotation.y=Math.PI/2;
+    assert.ok(!hall.approach(cam)&&!hall.enclosed(cam),'return view stays open');
+    cam.rotation.y=-Math.PI/2;
+  }
+  cam.position.set(263,y+1.57,G);
+  cam.lookAt(265,y+26,G);
+  assert.ok(!hall.approach(cam),'sky above the entrance');
+  cam.rotation.set(0,-Math.PI/2,0);
+  cam.position.set(270,y+1.6,G);
   const start=hall.arrival();
   assert.equal(hall.location(start).id,'dance');
   assert.equal(site.pass(start.x,start.z),true);
@@ -471,6 +489,13 @@ for(const compact of [true,false])test('spring concert and assembly share the co
     if(p===concert)assert.ok(group(set)&&!group(event),'only the concert at the south entrance');
   }
   const actor=group(set),props=group(event),court=group('First floor gym · 一楼球场');
+  for(const index of [6,7]){
+    const p=hall.arrival(null,0,'stage',index);
+    const [x,,z,a]=hall.shots.stage[index];
+    assert.deepEqual([p.x,p.z,p.h],[x,z,a*Math.PI/180]);
+    assert.equal(hall.location(p).id,'stage');
+    assert.ok(site.pass(p.x,p.z,null,p.y));
+  }
   const chairs=court.children.find(m=>m.material.name==='chairs');
   const far=props.children.find(m=>m.material.name==='far');
   const screens=props.children.filter(m=>m.material.name==='screen');
@@ -527,4 +552,29 @@ for(const compact of [true,false])test('spring concert and assembly share the co
   site.update(240,G-55,0,0,y+1.62);
   assert.ok(!group(event)&&!group(set));
   assert.equal(props.children.length+actor.children.length,0);
+}));
+
+for(const compact of [true,false])test('the concert doorway sees the turn for the stair and back, compact='+compact,()=>fixtures(()=>{
+  const scene=new Scene(),site=schoolDoor(scene,()=>30,compact),hall=site.sports;
+  const camera=new PerspectiveCamera(59,1.55,.1,170),eye=hall.arrival(null,0,'stage').y+1.61;
+  const end='Court passage · 球场走廊',room='Spring concert · 春季音乐会';
+  const ray=new Raycaster();
+  ray.layers.set(hall.layer);
+  for(const [z,d,id] of [[-362,-1,end],[-368,-1,end],[-391,1,room],[-384,1,room]]){
+    site.update(285.1,z,0,0,eye);
+    camera.position.set(285.1,eye,z);
+    camera.lookAt(285.1,eye,z+d);
+    assert.ok(hall.enclosed(camera));
+    const opposite=scene.getObjectByName(id);
+    assert.ok(opposite?.visible,id+' seen from '+z);
+    scene.updateMatrixWorld();
+    ray.setFromCamera({x:0,y:0},camera);
+    const hit=ray.intersectObjects([opposite],true)[0];
+    assert.ok(hit&&Math.abs(hit.point.z-(d<0?-393.16:-351.27))<.33,id+' closes the far doorway at '+hit?.point.z);
+    hall.restore();
+    camera.lookAt(285.1,eye,z-d);
+    hall.enclosed(camera);
+    assert.equal(opposite.visible,false,'behind the observer');
+    hall.restore();
+  }
 }));

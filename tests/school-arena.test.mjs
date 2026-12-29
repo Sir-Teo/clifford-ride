@@ -21,7 +21,9 @@ for(const compact of [true,false])test('Recreation Center photos and both courts
     const meshes=scene.children.filter(o=>o.isMesh);
     const triangles=meshes.reduce((n,m)=>n+m.geometry.index.count/3,0);
     assert.ok(triangles<39000,triangles);
-    assert.ok(meshes.length<=10);
+    const court=meshes.filter(m=>m.material.name!=='chairs').reduce((n,m)=>n+m.geometry.index.count/3,0);
+    assert.ok(court<=24320,court);
+    assert.ok(meshes.length<=9);
     const images=new Set();
     for(const {material:m} of meshes)for(const t of [m.map,m.alphaMap])if(t)images.add(t.image);
     const pixels=[...images].reduce((n,i)=>n+i.width*i.height,0);
@@ -42,6 +44,34 @@ for(const compact of [true,false])test('Recreation Center photos and both courts
     assert.ok(!floor.safe(0,-18.2));
     assert.ok(!floor.safe(17.15,3.9));
     assert.ok(!floor.safe(-17.4,6));
+    // The six washes and blue corner signs must use the same scored
+    // sheet as the board, with their UVs outside its printed digits.
+    const first=(x,y,z,dx,dy,dz)=>new Raycaster(new Vector3(x,y,z),new Vector3(dx,dy,dz),0,5)
+      .intersectObjects(meshes,false)[0];
+    const board=first(0,5.4,18.2,0,0,1);
+    assert.equal(board.object.material.map.image.width,384);
+    assert.ok(board.uv.y>.25);
+    assert.ok(!floor.safe(.88,21.46));
+    for(const s of [-1,1]){
+      for(const x of [2.91,8.73,14.55]){
+        const lamp=first(s*x,7.92,18.2,0,0,1);
+        assert.equal(lamp.object,board.object);
+        assert.ok(lamp.uv.y<.25&&lamp.uv.x>.35&&lamp.uv.x<.67);
+      }
+      const notice=first(s*14.85,1.7,18.2,0,0,1);
+      assert.equal(notice.object,board.object);
+      assert.ok(notice.uv.y<.25&&notice.uv.x>.71);
+      assert.ok(!floor.safe(s*13.59,21.54));
+      assert.ok(floor.safe(s*5.25,21.46));
+      // Both rows of speakers lean inward above head height.
+      const grille=y=>first(s*15.5,y,6,s,0,0).distance;
+      assert.ok(Math.abs(grille(3.57)-1.66)<.025);
+      assert.ok(grille(3.82)<grille(3.57)-.04);
+    }
+    const corner=first(-16,6,20.33,-1,0,0);
+    assert.ok(Math.abs(corner.distance-1.925)<.01);
+    assert.equal(corner.object,first(-16,6,6,-1,0,0).object);
+    assert.ok(Math.abs(first(-16,7.55,6,-1,0,0).distance-1.614)<.01);
     // Walk out and back from the actual mat. Traversing the centre of the
     // playing area also rules out gaps in the tiled boards and paint.
     const visitor={x,z};

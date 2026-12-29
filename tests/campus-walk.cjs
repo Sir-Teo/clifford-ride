@@ -370,7 +370,12 @@ const walk=2.2,sprint=5.4;
       recreation([[233.51,-298.8],[247.1,-298.8],[247.1,-303.23],[258.125,-303.23],[258.125,-307.75],[254.67,-307.75],[254.67,-373.95],[257.55,-373.95]],true);
       const roomNames=['Weight room · 健身室','First floor gym · 一楼球场','Dance · 舞蹈室','Spring concert · 春季音乐会','Alumni assembly · 校友会成立大会'];
       if(roomNames.some(n=>ride.S.getObjectByName(n)))throw Error('Indoor geometry on the forecourt');
-      recreation([[265.5,-373.95,'sports'],[271.83,-373.95,'sports'],[271.83,-378.6,'fitness'],
+      recreation([[265.5,-373.95,'sports'],[267.2,-373.95,'sports']]);
+      for(let j=0;j<14;j++)tick(.05);
+      render();
+      if(R.info.render.triangles>100000||R.getContext().getError())
+        throw Error('Looking in through the open gym doors '+[R.info.render.triangles,...ride.cam.position.toArray()]);
+      recreation([[271.83,-373.95,'sports'],[271.83,-378.6,'fitness'],
         [278.44,-378.6,'fitness'],[278.44,-378.84,'fitness']]);
       visited.push('fitness');
       render();
@@ -395,12 +400,13 @@ const walk=2.2,sprint=5.4;
       recreation([[296.7,-379.2,'arena'],[309.2,-373.95,'arena']]);
       visited.push('arena');render();
       if(R.info.render.triangles>54000||R.getContext().getError())throw Error('Court render '+[R.info.render.triangles,R.info.render.calls,...ride.cam.position.toArray()]);
-      // The alumni photograph looks down the actual court aisle. Stop
-      // at the skirt, return by the other door and climb the stage steps.
-      recreation([[325,-373.95,'stage']]);
+      // Pass through both camera positions on foot, crossing in front
+      // of the audience before heading back through the other door.
+      recreation([[315.2,-373.95,'stage'],[320.3,-374.61,'stage'],[325,-374.61,'stage']]);
       render();
       if(R.info.render.triangles>72000||R.getContext().getError())throw Error('Assembly render '+R.info.render.triangles);
-      recreation([[309.2,-373.95,'arena'],[302.7,-368.7,'arena'],[285.1,-368.7,'sports']]);
+      recreation([[325,-366.342,'stage'],[314.617,-366.342,'stage'],[309.2,-366.342,'arena'],
+        [302.7,-368.7,'arena'],[285.1,-368.7,'sports']]);
       const concert=[[285.1,-363.7],[285.1,-352.46],[282.6,-352.46],[282.67,-358.5],[280.65,-358.5]].map(([x,z])=>[x,z,'stage']);
       recreation(concert);
       visited.push('stage');render();

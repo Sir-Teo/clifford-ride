@@ -58,15 +58,85 @@ function vault(W,y){
   }
 }
 
+// The street panorama shows two inscriptions. The higher one runs across
+// a continuous head below the clerestory. The track wall has no such band.
+function highLetters(g,w,h){
+  g.font='bold '+h*.84+'px Georgia,"Songti SC",serif';
+  g.fillStyle='#333a46';
+  [...'体艺综合楼'].forEach((v,i)=>g.fillText(v,w*(.042+i*.097),h*.54));
+  g.fillText('RECREATION CENTER',w*.765,h*.56,w*.45);
+  g.translate((w-h)/2,0);
+  crest(g,h,h);
+}
+
+// Narrow folds behind the sash. Leave the middle lights clear.
+function curtains(W,p,u,y,d,w,h){
+  const b=W.buf('metal',265,gymDoorZ);
+  for(const s of [-1,1]){
+    let a=u+s*w*.49;
+    for(let j=0;j<10;j++){
+      const c=a-s*w*(s===1?.031:.026),l=Math.min(a,c),r=Math.max(a,c);
+      const top=y+h-.02,side=s===1?.035:-.035;
+      b.quad(p(l,y,d),p(r,y,d),p(r+side,top,d),p(l+side,top,d),
+        [-1,0,0],uv,W.lin(['#526889','#8295ab','#7088a5','#52627a'][j%4]));
+      a=c;
+    }
+  }
+}
+
+function streetBanks(W,{p,block,pane},h){
+  const b=W.buf('metal',265,gymDoorZ);
+  // The steeply angled views below these windows show the colour in
+  // the reveals. Give them depth and keep the repeated subdivisions flat.
+  const bar=(u,y,d,w,H,tint=sash)=>{
+    const l=u-w/2,r=u+w/2;
+    b.quad(p(l,y,d),p(r,y,d),p(r,y+H,d),p(l,y+H,d),[-1,0,0],uv,W.lin(tint));
+  };
+  const head=h-4.18;
+  block(0,head,.324,28.32,1.39,.72,white);
+  block(0,head-.105,.271,26.28,.105,.739,plinth);
+  W.sign('',...p(0,head+.693,.714),-Math.PI/2,18.82,1.089,
+    {draw:highLetters,pixelsPerMetre:32,glow:.25});
+  for(const j of [-1,0,1]){
+    const u=j*10.09;
+    for(const [k,y] of [3.23,7.47,11.71,15.94,h-2.69].entries()){
+      if(!j&&!k)continue;
+      const H=k===4?1.46:2.09,w=6.06;
+      if(k&&k<4)block(u,y-2.15,.174,w+.074,2.15,.364,j?teal:'#d5d7d4');
+      // Ground-floor canopy returns stand .215 m proud of the wall.
+      block(u,y-.036,.225,w+.063,H+.065,.074,vent);
+      pane(u,y,w,H,.273);
+      if(k===3||!k)curtains(W,p,u,y,.286,w,H);
+      for(let i=0;i<=8;i++)bar(u+w*(i/8-.5),y,.312,.048,H);
+      for(let i=1;i<=2;i++)bar(u,y+H*i/3,.316,w,.052);
+      block(u,y-.089,.307,w+.089,.084,.191,stone);
+    }
+  }
+  block(0,3.26,.174,6.13,2.07,.364,white);
+  for(const s of [-1,1]){
+    block(s*13.634,3.26,.303,1.052,head-3.26,.76,white);
+    block(s*5.045,3.26,.223,4.024,12.293,.45,white);
+    block(s*5.045,16.034,.243,1.282,1.298,.547,white);
+    // Two thin screens per side with a central spine and pale cross ties.
+    for(const [off,w,d] of [[5.045,1.57,.488],[14.83,1.12,.181]]){
+      const bottom=3.32,span=10.533,u=s*off;
+      bar(u,bottom,d,w,span,'#424d53');
+      for(let i=0;i<49;i++)bar(u,bottom+i*span/49,d+.022,w,i%12===0?.174:.056);
+      block(u,bottom,d+.049,.052,span,.067,white,'metal');
+    }
+  }
+}
+
 // The facade continues below the school datum at the track. Five ranks
 // of panes and a shorter clerestory fit between the two stair towers.
 function hallFace(W,t,x,z,ry,north){
-  const h=t.top-t.lo,half=north?34.8:23.45,step=north?11.65:8.25;
-  const {p,block,window}=facade(W,x,t.lo,z,ry,(u,v)=>{
+  const h=t.top-t.lo,half=north?34.8:23.45,step=11.65;
+  const face=facade(W,x,t.lo,z,ry,(u,v)=>{
     const a=.18+.005*u,b=.05+.0088*v;
     const k=.54+.24*Math.cos(u*4.62+v*.6);
     return [[[a,b],[a+.64,b],[a+.64,b+.73],[a,b+.73]],[k,k*1.14,k*1.23]];
   });
+  const {p,block,window}=face;
   const base=north?-2.78:-1.94,floor=(h-4.12-base)/4.58;
   const reserve=(u,w,d)=>{
     const [X,,Z]=p(u,0,d/2);
@@ -82,32 +152,31 @@ function hallFace(W,t,x,z,ry,north){
   block(0,h-.39,.82,wing,.21,1.85,'#bab8ab');
   block(0,h-.18,.96,wing,.23,2.12,white);
   block(0,h+.05,.98,wing,.08,2.21,stone);
-  for(let j=-1;j<=1;j++){
-    const u=j*step,w=north?5.99:6.31;
+  if(!north)streetBanks(W,face,h);
+  else for(let j=-1;j<=1;j++){
+    const u=j*step,w=5.99;
     // Projecting frame around a shadowed recess, with boxed heads.
-    const jamb=north?1.09:.65;
-    const foot=north?base:base+2*floor-.15;
-    for(const s of [-1,1])block(u+s*(w+jamb)/2,foot,.32,jamb,h-3.36-foot,.72,white);
+    const jamb=1.09;
+    for(const s of [-1,1])block(u+s*(w+jamb)/2,base,.32,jamb,h-3.36-base,.72,white);
     block(u,h-3.56,.31,w,.77,.73,white);
     block(u,h-3.72,.28,w,.16,.63,plinth);
     for(let k=0;k<5;k++){
-      if(!north&&k<2)continue;
       const y=base+k*floor,H=floor*.556;
       if(k>0){
-        block(u,y+H-floor,.19,w,floor-H,.34,north?'#337f7d':teal);
-        block(u,y-.13,.35,w,.12,.15,north?'#426463':plinth);
+        block(u,y+H-floor,.19,w,floor-H,.34,'#337f7d');
+        block(u,y-.13,.35,w,.12,.15,'#426463');
       }
       window(u,y,w-.09,H,8,.174);
       block(u,y+H*.31,.204,w,.058,.05,sash,'metal');
       block(u,y-.06,.36,w+.11,.088,.25,stone);
     }
     window(u,h-2.61,w-.37,1.38,8,.16);
-    if(north)reserve(u,w+2*jamb,.68);
+    reserve(u,w+2*jamb,.68);
   }
   for(const s of [-1,1]){
     // Long narrow fins descend from the eave into boxed corbels.
-    for(const offset of [.5,1.5]){
-      const u=s*step*offset;
+    for(const offset of north?[step*.5,step*1.5]:[14.85]){
+      const u=s*offset;
       block(u,h-6.29,.48,.42,5.93,.99,white);
       block(u,h-6.56,.49,1.31,1.05,1.05,white);
       block(u,h-6.65,.52,1.45,.12,1.17,stone);
@@ -122,12 +191,28 @@ function hallFace(W,t,x,z,ry,north){
     const a=s*(half-3.86),width=3.76;
     block(a,-5.47,.43,7.76,5.47+base,.94,stone);
     block(a,base,.43,7.76,h+2.42-base,.97,white);
+    reserve(a,7.76,1.14);
+    if(!north){
+      // The narrow lights sit in the otherwise plain returns below
+      // each projecting cap, one pair at each storey.
+      const u=s*18.48;
+      for(let k=0;k<6;k++){
+        const y=h-2.56-4.08*k;
+        window(u,y,1.26,1.18,2,1.012);
+        block(u,y-.083,1.065,1.38,.086,.259,stone);
+      }
+      block(a,h+.05,.879,7.44,2.03,.182,'#d6dbd4');
+      block(a,h-.18,.932,7.79,.23,2.047,white);
+      block(a,h-.39,.92,7.79,.21,1.831,stone);
+      for(const sign of [-1,1])block(a+sign*3.65,h+.048,1.179,.263,2.072,.577,white);
+      continue;
+    }
     block(a,base,.93,width+.23,h-1.49-base,.14,stone);
     const pitch=(h-1.75-base)/4.53;
     for(let k=0;k<5;k++){
       const y=base+pitch*k,H=pitch*.53;
       if(k>0)block(a,y+H-pitch,1.05,width,pitch-H,.14,teal);
-      if(!north||s===1){
+      if(s===1){
         block(a,y,1.008,width,H,.08,vent,'metal');
         for(let l=0;l<10;l++)block(a,y+H*(l+.5)/10,1.09,width,.056,.083,sash,'metal');
         block(a,y,1.10,.06,H,.085,sash,'metal');
@@ -139,9 +224,7 @@ function hallFace(W,t,x,z,ry,north){
       block(a+sign*3.12,h-6.21,1.05,.39,8.65,.71,white);
       block(a+sign*3.12,h-6.39,.91,1.05,.82,1.21,white);
     }
-    reserve(a,7.76,1.14);
-    const stairs=north?[9.36,13.15]:[9.12];
-    for(const offset of stairs)for(let k=0;k<6;k++){
+    for(const offset of [9.36,13.15])for(let k=0;k<6;k++){
       const u=s*(half-offset),y=base+.65+k*(h-3.17-base)/5;
       window(u,y,1.07,1.09,2,.09);
       block(u,y-.127,.15,1.23,.12,.35,stone);
@@ -449,9 +532,12 @@ function westPortico(W){
   block(0,2.4,.095,2,3.53,.24,stone);
   for(const s of [-1,1]){
     block(s*7.1175,-4.3,.095,12.235,10.23,.24,stone);
+    block(s*10.44,3.676,.212,5.62,.092,.46,white);
     for(const u of [8.76,12.17]){
       if(s<0&&u===8.76)continue;
       window(u*s,-.21,3.04,2.33,5,.264);
+      curtains(W,p,u*s,-.21,.272,3.04,2.33);
+      block(u*s,2.163,.226,3.24,.061,.208,plinth);
       block(u*s,-.322,.292,3.22,.111,.16,sash);
       block(u*s,.649,.309,3.04,.045,.08,sash,'metal');
     }
@@ -461,13 +547,10 @@ function westPortico(W){
     W.solid(263.975,z+s*3.49,1.838,.73);
     W.solid(264.893-depth/2,z+s*7.01,depth,1.128);
     block(s*5.27,3.188,1.982,.894,.91,.164,stone);
-    for(const h of [2.52,3.34])block(s*7.14,h,.135+depth,.083,.22,.064,'#b44531','metal');
+    for(const h of [2.423,3.032])block(s*7.14,h,h>2.8?1.959:.135+depth,.083,.22,.064,'#b44531','metal');
     block(s*5.26,2.748,1.004,3.998,.132,1.806,'#c6c3b8');
     block(s*5.26,2.715,1.014,.828,.046,.337,'#f9f9f1','white');
     block(s*5.728,4.471,1.742,3.669,.13,.47,stone);
-    // A narrow grille and the teal panel below the next bank of glass.
-    block(s*6.5,4.612,.268,1.206,2.43,.19,vent,'metal');
-    for(let i=0;i<11;i++)block(s*6.5,4.696+.205*i,.404,1.16,.063,.105,sash,'metal');
   }
   block(0,2.796,.991,15.313,1.687,1.904,white);
   block(0,2.734,1.533,7.84,2.316,1.052,white);
@@ -502,7 +585,9 @@ function westPortico(W){
   const door=-8.677;
   block(door,.011,.267,1.993,2.493,.102,white);
   pane(door,.078,1.824,2.365,.332,true);
-  block(door,.061,.377,.066,2.335,.088,sash,'metal');
+  curtains(W,p,door,.078,.341,1.824,2.365);
+  for(const i of [-1,0,1])block(door+i*.466,.061,.377,.053,2.335,.088,sash,'metal');
+  for(const v of [.716,1.319])block(door,v,.379,1.855,.057,.101,sash,'metal');
   block(door,1.927,.379,1.855,.067,.101,sash,'metal');
   for(const a of [-1,1])block(door+.113*a,.85,.451,.044,.433,.127,stone,'metal');
   W.solid(264.595,z+door,.161,1.932);

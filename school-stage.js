@@ -1,14 +1,16 @@
-// Stage only. The source photos do not identify the venue, audience plan
-// or building. See docs/school-stage.md for the photographic evidence.
+// The spring concert and the front audience rows. See docs/school-stage.md
+// for the two events and the inferred room layout.
 import {DoubleSide} from './lib/three.module.min.js';
-import {makeAssembly} from './school-assembly.js';
+import {makeAssembly,potX} from './school-assembly.js';
+import {concertDesk} from './school-concert-desk.js';
+import {concertSeats} from './school-concert-seats.js';
 export const stageViews=[
   [.19,1.34,10.27,359,1,43],
   [-7.418,1.327,4.547,47,1,58],
   [4.551,1.574,4.537,329,2,64],
   [-2.204,1.265,3.447,341,6,60],
   [6.072,1.246,3.678,304,6,61],
-  [.188,1.062,5.482,358,5,45],
+  [7.67,1.34,6.46,229,-5,63,{turn:6}],
   [-.66,1.635,24.1,3.54,12.69,51,{widen:.31}],
   [7.608,1.487,29.783,333,9,53,{widen:.22}]
 ];
@@ -31,42 +33,75 @@ function pool(g,x,y,w,h,col,strength){
 // performer imagery and music never enter this scene.
 function backdrop(g,w,h,r){
   const a=g.createLinearGradient(0,0,0,h);
-  for(const [k,c] of [[0,'#7999ec'],[.29,'#cec7f6'],[.6,'#e1e3ed'],[1,'#7eb380']])a.addColorStop(k,c);
+  for(const [k,c] of [[0,'#909ee5'],[.33,'#ded6ff'],[.56,'#fff0c1'],[1,'#589861']])a.addColorStop(k,c);
   g.fillStyle=a;g.fillRect(0,0,w,h);
-  for(let i=0;i<236;i++)pool(g,r()*w,h*(.19+r()*.59),41+r()*57,18,'#d7eae2',.062);
-  for(let i=0;i<670;i++){
-    const x=r()*w,y=h*(.63+.411*r())-56*Math.cos(x*.009);
+  for(let i=0;i<62;i++)pool(g,r()*w,h*(.19+r()*.59),41+r()*57,18,'#d7eae2',.075);
+  // Tapering blue flower spikes above the meadow, visible near the
+  // right seam in the fifth photograph.
+  for(const x of [35,139,203,398,588,635,674]){
+    const y=232+r()*107;
+    g.fillStyle='#548353';g.fillRect(x,y+28,4,h-y);
+    for(let j=0;j<29;j++){
+      g.fillStyle=['#3342a9','#614fa8','#6e87d1'][j%3];
+      g.beginPath();g.arc(x+.6*j*Math.cos(2.38*j),y+2.55*j,3+r()*4,0,2*pi);g.fill();
+    }
+  }
+  for(let i=0;i<440;i++){
+    const x=r()*w,y=h*(.616+.391*r())-25*Math.cos(x*.021);
     g.strokeStyle=i%2?'#459749':'#1c7d61';g.lineWidth=1+r()*2;
     g.beginPath();g.moveTo(x,h);g.quadraticCurveTo(x,y+42,x-9+r()*19,y);g.stroke();
-    if(i%4)continue;
+    if(i%3)continue;
     g.save();g.translate(x,y);
-    const color=['#ffedf3','#ffd761','#eeaec5','#b6bdfc'][i/4%4];
-    g.fillStyle=color;
-    for(let k=0;k<6;k++){
-      g.rotate(pi/3);
-      g.beginPath();g.ellipse(0,7,3+r()*4,7+r()*6,.12,0,2*pi);g.fill();
+    g.fillStyle=['#ffffef','#ffdc68','#ffefb9','#f8c1ba'][i/3%4];
+    for(let k=0;k<8;k++){
+      g.rotate(pi/4);
+      g.beginPath();g.ellipse(0,11,4+r()*5,9+r()*7,.12,0,2*pi);g.fill();
     }
     g.fillStyle='#ef9137';g.beginPath();g.arc(0,0,5,0,pi*2);g.fill();g.restore();
   }
-  for(const [x,c] of washes)pool(g,w*(x+2)/4,h*.45,w*.32,h*.84,c,.54);
+  // The concert pictures show different cues. Keep the strong blue
+  // centre wash above the flowers and a warm band beside the left seam.
+  for(const [x,c] of [[0,'#ff435b'],[.43,'#a073ff'],[1,'#56e6ff']])
+    pool(g,w*x,h*.39,w*.36,h*.54,c,.38);
   g.save();g.globalCompositeOperation='multiply';
   const lamp=g.createLinearGradient(0,0,w,0);
-  lamp.addColorStop(0,'#e57285');lamp.addColorStop(.46,'#d296ff');lamp.addColorStop(1,'#75cffa');
+  lamp.addColorStop(0,'#ff6559');lamp.addColorStop(.39,'#794af9');lamp.addColorStop(1,'#66cbff');
   g.fillStyle=lamp;g.fillRect(0,0,w,h);g.restore();
-  g.font='bold 78px Georgia,serif';g.textAlign='center';g.fillStyle='#21173a';
-  g.fillText('Spring Concert',w/2,106,w*.915);
-  for(let i=0;i<6;i++){
-    g.fillStyle='#f4e0df1e';g.fillRect(120*i,0,2,h);
-    g.fillStyle='#36224d28';g.fillRect(120*i+3,0,2,h);
+  const title='Spring Concert';
+  g.font='bold 92px Georgia,serif';g.textAlign='center';g.fillStyle='#191233';
+  g.strokeStyle='#261845';g.lineJoin='round';g.lineWidth=2.25;
+  g.strokeText(title,w/2-4,102,w*.867);
+  g.fillText(title,w/2,102,w*.867);
+  for(let i=0;i<19;i++){
+    g.beginPath();g.moveTo(i%2?w:0,i*29);
+    g.lineTo(i%2?w:0,i*29+22);
+    g.lineTo(i%2?420+r()*175:130+r()*173,i*26+37);
+    g.fillStyle=i%2?'#f4e0df1e':'#36224d13';g.fill();
   }
-  g.strokeStyle='#e1d7e4';g.lineWidth=3;g.strokeRect(4,4,w-8,h-8);
-  for(const s of sides)for(let j=0;j<10;j++){
-    g.fillStyle='#342f49';g.beginPath();g.arc(s>0?w-13:13,14+j*63,3.5,0,2*pi);g.fill();
+  for(const s of sides){
+    g.fillStyle=s<0?'#ffd1c4':'#d9e7ff';g.fillRect(s>0?w-15:0,0,15,h);
+    for(let j=0;j<10;j++){
+      g.fillStyle='#342f49';g.beginPath();g.arc(s>0?w-8:8,11+j*57,2.7,0,2*pi);g.fill();
+    }
   }
 }
 
+// The grass trim in concert photos 5–6 occupies the bottom tenth of
+// the same sheet as the drop. The black treads remain visible above.
+function grass(g,r){
+  g.fillStyle='#0c4336';g.fillRect(0,540,720,60);
+  g.fillStyle='#fbf5ae';g.fillRect(0,557,720,4);
+  for(let i=0;i<222;i++){
+    const x=r()*720;
+    g.fillStyle=['#00af79','#73d548','#289b58','#25bc89'][i%4];
+    g.beginPath();g.moveTo(x-9,601);g.lineTo(x+17*r()-9,546+28*r());
+    g.lineTo(x+8,601);g.fill();
+  }
+  g.fillStyle='#062a4396';g.fillRect(0,588,720,12);
+}
+
 function stageArt({art,mats,compact},r){
-  const size=compact?768:1280;
+  const size=compact?768:1152;
   art('stageDeck',size,size*.5,(g,w,h)=>{
     g.scale(w/17,h/7.8);g.translate(8.5,0);
     g.fillStyle='#0e0a17';g.fillRect(-8.5,0,17,7.8);
@@ -87,6 +122,10 @@ function stageArt({art,mats,compact},r){
       g.fillStyle='#0404116e';g.fillRect(s*2.487-.418,4.924,.839,.556);
       pool(g,s*6.742,1.426,2.72,2.957,'#005bca',.343);
     }
+    // Angled tape at the front corners in the graduation choir shot.
+    g.strokeStyle='#99d7e98a';g.lineWidth=.03;g.beginPath();
+    g.moveTo(-6.72,3.42);g.lineTo(-4.69,6.36);g.lineTo(0,6.36);g.lineTo(.045,4.67);
+    g.moveTo(0,6.36);g.lineTo(4.69,6.36);g.lineTo(6.72,3.42);g.stroke();
     const fade=g.createLinearGradient(0,5,0,7.799);
     fade.addColorStop(0,'#03030800');fade.addColorStop(1,'#05040e');
     g.fillStyle=fade;g.fillRect(-8.5,5,17,2.8);
@@ -121,7 +160,9 @@ function stageArt({art,mats,compact},r){
     fade.addColorStop(.45,'#13091800');fade.addColorStop(.85,'#13091819');fade.addColorStop(1,'#100919aa');
     g.fillStyle=fade;g.fillRect(-8.5,0,17,6.375);
   },true);
-  art('drop',720,600,(g,w,h)=>backdrop(g,w,h,r),true);
+  art('drop',compact?576:720,compact?480:600,(g,w,h)=>{
+    g.scale(w/720,h/600);backdrop(g,720,540,r);grass(g,r);
+  },true);
   art('tissue',128,96,g=>{
     g.fillStyle='#eae5e4';g.fillRect(0,0,128,96);
     for(let j=0;j<128;j++){
@@ -158,48 +199,52 @@ function grille(art){
   });
 }
 
-// Free-standing tissue decorations in the wings on either side of the
-// choir. Each fan has its own tilt and the outer corners flare outwards.
+// The broad petals in photos 1 and 4 face the audience. Each pleated
+// sheet gathers at one vertex on the centre of the flower.
 function flowers(W,r){
   const {V,buf,lin,beam,cyl}=W;
-  const petals=buf('tissue');
+  const petals=buf('tissue'),centres=buf('glow');
   function fan(origin,aim,w,reach,tint){
-    const axis=aim.normalize(),across=V(0,1,0).cross(axis).normalize();
+    const axis=aim.normalize(),across=V(0,0,1).cross(axis).normalize();
     const up=axis.clone().cross(across);
-    const point=(u,d)=>{
-      const v=origin.clone().addScaledVector(axis,reach*d-.028*d*u*u);
-      v.addScaledVector(across,w*u*(.11+.89*d));
-      v.addScaledVector(up,w*d*(.27*Math.cos(u*9)-.21*u*u));
-      return v.toArray();
-    };
-    for(let i=0;i<6;i++){
-      const u=i/3-1,v=u+1/3;
-      const uv=unit.map(([x,y])=>[(i+x)/6,y]);
-      const q=[point(u,0),point(v,0),point(v,1),point(u,1)];
-      petals.quad(...q,up.toArray(),uv,tint,undefined,[.39,.42,.82+.18*r(),.68+.31*r()]);
+    const add=(v,u,d,k)=>petals.v(v.x,v.y,v.z,up.x,up.y,up.z,u,d,...tint.map(a=>a*k));
+    const start=add(origin,.5,0,.34);
+    for(let i=0;i<=5;i++){
+      const u=i*.4-1;
+      const p=origin.clone().addScaledVector(axis,reach-.03*u*u+.02*r());
+      p.addScaledVector(across,w*u);
+      p.addScaledVector(up,w*(i%2?.24:-.22));
+      const j=add(p,i/5,1,i%2?.72:1);
+      if(i)petals.tri(start,j-1,j);
     }
   }
   for(const s of sides)for(const [i,[x,z,y]] of [[1.48,1.498,1.627],[4.96,1.279,1.554]].entries()){
-    const t=s>0?i?'#ffbb73':'#89f8ea':i?'#b6b7ff':'#f795d8';
-    const base=V(x*s,0,z+r()*.312);
-    cyl('metal',base.x,0,z,.235,.034,dark,16);
+    const t=s>0?i?'#ffcc93':'#98f5f0':i?'#beb5ff':'#ff87d2';
+    const base=V(x*s,.028,z+.096);
+    cyl('metal',base.x,0,base.z,.211,.034,dark,12,.211,2);
     for(let j=0;j<3;j++){
       const u=j-1;
-      const bud=V(base.x+u*(.247+.175*r()),y+.301*Math.cos(u*2.534+i)+.148*r(),z+r()*.37);
+      const bud=V(base.x+u*(.324+.103*r()),y+.265*Math.cos(u*2.534+i)+.128*r(),z+r()*.3);
       const bend=base.clone().lerp(bud,.59).add(V(.083*u,0,.049));
-      beam('plain',base,bend,.019,.023,t);
-      beam('plain',bend,bud,.014,.018,t);
-      for(let k=0;k<3;k++){
-        const leaf=bend.clone().lerp(base,.08+.193*k);
-        fan(leaf,V(k%2?1:-1,.41+.33*r(),.46*r()),.098,.269,lin('#78c7b8'));
+      beam('glow',base,bend,.019,.023,t,true);
+      beam('glow',bend,bud,.014,.018,t,true);
+      for(let k=0;k<2;k++){
+        const leaf=bend.clone().lerp(base,.08+.314*k);
+        fan(leaf,V(k?1:-1,.41+.33*r(),.46*r()),.062,.23,lin('#b0d7ab'));
       }
-      for(let k=0;k<18;k++){
-        const a=2*pi*k/11+.72*j,flare=k<11?1:.55;
-        const v=V(Math.cos(a)*flare+.26*u,.38+.64*r()+Math.sin(a)*flare,.29+r()*.51);
-        const tint=lin(t).map(c=>Math.min(1,c*(.81+r()*.42)));
-        fan(bud,v,.086+r()*.068,.22+.223*r(),tint);
+      for(let k=0;k<16;k++){
+        const a=2*pi*k/10+.72*j,outer=k<10;
+        const v=V(Math.cos(a)+.176*u,.15+Math.sin(a),r()*.51+(outer?-.2:.12));
+        const tint=lin(t).map(c=>Math.min(1,c*(.79+r()*.55)));
+        fan(bud,v,.086+r()*.071,(outer?.29:.16)+r()*.119,tint);
       }
-      cyl('glow',bud.x,bud.y-.029,bud.z+.036,.066,.077,t,9,.027);
+      const {x:X,y:Y,z:Z}=bud;
+      const centre=centres.v(X,Y,Z+.115,0,0,1,0,0,1,.92,.49);
+      for(let k=0;k<14;k++){
+        const a=k*pi/7,d=k%2?.067:.086;
+        const v=centres.v(X+d*Math.cos(a),Y+d*Math.sin(a),Z+.032,0,0,1,0,0,1,k%2?.5:.28,.074);
+        centres.tri(centre,v,k===13?centre+1:v+1);
+      }
     }
   }
 }
@@ -228,7 +273,7 @@ function equipment(W){
     }
     const cable=[p(.406*s,.061,.147),p(.537*s,.012,.184),p(.826*s,.013,.126),p(1.15*s,.012,-.118),
       p(2.147*s,.012,-.319),p(3.326*s,.012,-.235),p(5.973*s,.012,.077)];
-    for(let j=1;j<cable.length;j++)beam('metal',V(...cable[j-1]),V(...cable[j]),.012,.013,'#100c1a');
+    for(let j=1;j<cable.length;j++)beam('metal',V(...cable[j-1]),V(...cable[j]),.012,.013,'#100c1a',true);
   }
   // Twin boom stands by the ribbed left wall. Model a clipped microphone,
   // the thumb screw, tripod feet and the cable falling down the upright.
@@ -237,7 +282,7 @@ function equipment(W){
     for(let i=0;i<3;i++){
       const t=i*2*pi/3+j*.417;
       const toe=V(x+.323*Math.cos(t),.028,z+.323*Math.sin(t));
-      beam('metal',V(x,.148,z),toe,.022,.02,dark);
+      beam('metal',V(x,.148,z),toe,.022,.02,dark,true);
       cyl('metal',toe.x,.006,toe.z,.021,.046,'#242033',8);
     }
     cyl('metal',x,.049,z,.016,1.015,'#262337',8);
@@ -249,22 +294,64 @@ function equipment(W){
     cyl('metal',tip.x,tip.y-.033,tip.z,.04,.074,'#514e5f',10);
     const path=[tip,base,V(x-.017,.043,z),V(x-.114,.015,z-.168),
       V(x-.433,.013,z-.185),V(-7.73,.015,z-.012),V(-8.46,.013,z-.064)];
-    for(let k=1;k<path.length;k++)beam('metal',path[k-1],path[k],.012,.011,'#100e17');
+    for(let k=1;k<path.length;k++)beam('metal',path[k-1],path[k],.012,.011,'#100e17',true);
   }
 }
 
 // The passage light falls across the carpet to the stair. Tint a
 // shared grid of vertices instead of allocating another image or lamp.
 function carpet({buf,lin}){
-  const b=buf('glow'),base=lin('#302438'),door=lin('#a87961'),wash=lin('#385490');
+  const b=buf('glow'),base=lin('#775b49'),door=lin('#a87961'),wash=lin('#385490');
   const cols=35;
   for(let i=0;i<=9;i++)for(let j=0;j<cols;j++){
     const x=(j-17)*.5,z=7.79+i*.37;
     const d=Math.exp(-((8.5-x)*.8+(z-9.23)**2*2));
     const w=Math.exp(-((x+6.98)**2*.69+(z-8.8)**2));
-    const c=base.map((v,k)=>v*(.98-.43*Math.cos(i*.7))+d*door[k]+.45*w*wash[k]);
+    const c=base.map((v,k)=>v*(.64-.53*Math.cos(i*.7))+d*door[k]+.45*w*wash[k]);
     const a=b.v(x,-.576,z,0,1,0,0,0,...c);
     if(i&&j)b.tri(a-1,a,a-cols,a-1,a-cols,a-cols-1);
+  }
+}
+
+// In the 2019 pan, white light panels stand out against the dark rig.
+// Draw their open flaps and the warm recessed house lights from below.
+function house({box,panel,buf,lin}){
+  const light=buf('glow'),down=[0,-1,0];
+  function lamp(x,y,z,w,d,drop,c){
+    const inner=[],outer=[];
+    for(let i=0;i<4;i++){
+      const a=i===0||i===3?-1:1,b=i<2?-1:1;
+      inner.push([x+w*a,y,z+d*b]);
+      outer.push([x+(w+.09)*a,y-drop,z+(d+.09)*b]);
+    }
+    light.quad(...inner,down,unit,lin(c));
+    const edge=lin(y>6?'#c29571':'#747074');
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4;
+      light.quad(outer[i],outer[j],inner[j],inner[i],down,unit,edge,undefined,[.08,.08,.81,.81]);
+    }
+  }
+  for(const z of [4.79,6.74]){
+    box('metal',0,5.896,z,16.8,.09,.083,inkMetal);
+    for(let j=-4;j<=4;j++)lamp(1.73*j,5.869,z,.276,.199,.136,'#fffaf1');
+  }
+  box('plain',0,6.121,9.655,16.98,.25,3.29,'#af997c');
+  for(const x of [-6,-2,2,6])lamp(x,6.111,9.58,1.26,.803,.112,'#ffdfb9');
+  // Side monitor and flanking cabinets seen beyond the blue seats.
+  panel('plain',-8.479,-.57,9.378,3.72,6.69,pi/2,'#b99370');
+  box('plain',-8.399,2.32,9.31,.144,1.011,1.776,'#161521');
+  panel('plain',-8.319,2.37,9.31,1.658,.895,pi/2,'#242236');
+  for(const z of [7.954,10.68]){
+    box('plain',-8.122,3.69,z,.312,.64,.391,'#201e26',0,0,-.15);
+    panel('grille',-7.892,3.73,z,.368,.562,pi/2);
+  }
+  // The vertical timber strips continue around the right-hand pier.
+  for(const s of sides){
+    box('plain',8.167*s,0,7.578,.525,6.33,.717,'#8d6547');
+    for(let i=0;i<10;i++){
+      panel('plain',s*(7.939+.051*i),0,7.942,.016,6.33,0,'#443442');
+      panel('plain',7.898*s,0,7.247+.073*i,.017,6.33,-s*pi/2,'#473542');
+    }
   }
 }
 
@@ -273,17 +360,21 @@ function stage(W){
   const block=(...p)=>box('plain',...p);
   plane('stageDeck',0,0,3.9,17,7.8);
   panel('stagePanels',0,0,0,17,6.375);
-  // The short audience apron faces a black sound curtain. A real
-  // side threshold lines up with the end of the court corridor.
+  // The curtain closes off the unsurveyed area behind the front rows.
+  // The side threshold lines up with the end of the court corridor.
   block(0,6.375,5.661,17,.17,11.342,'#06060e');
   block(0,-.58,3.897,17,.577,7.798,'#140d1e');
   block(0,-.608,9.504,17,.028,3.588,'#130f1a');
+  concertSeats(W);
+  concertDesk(W);
   carpet(W);
+  house(W);
   block(0,-.59,11.264,17,7.1,.132,'#0e0a17');
-  for(let j=-35;j<=35;j++){
-    const x=j*.239;
-    panel('glow',x,-.52,11.147,.14,6.9,pi+.53,j%2?'#21182a':'#1e1726');
-    panel('glow',x+.119,-.52,11.147,.14,6.9,pi-.53,'#342339');
+  for(let j=-28;j<28;j++){
+    const x=j*.3+.075;
+    const shade=.39+.61*Math.cos(x*pi/4)**2;
+    panel('glow',x,-.52,11.147,.17,6.9,pi+.49,[.053*shade,.032*shade,.035*shade]);
+    panel('glow',x+.15,-.52,11.147,.17,6.9,pi-.49,[.138*shade,.088*shade,.065*shade]);
   }
   panel('glow',1.16,-.57,7.801,14.66,.524,0,'#25172a');
   panel('glow',1.16,-.051,7.819,14.66,.041,0,'#765540');
@@ -298,7 +389,7 @@ function stage(W){
     for(const z of [7.73,8.93])block(x,z<8?0:-.58,z,.047,.923,.051,inkMetal);
     W.beam('metal',W.V(x,.923,7.73),W.V(x,.343,8.93),.051,.054,'#cca575');
   }
-  for(let j=0;j<14;j++)box('glow',-7.02+1.08*j,-.526,11.048,.291,.029,.039,'#b98555');
+  for(const x of [-7.4,-.57,.57])panel('glow',x,-.526,11.048,.291,.029,pi,'#b98555');
   for(const s of sides){
     const x=s*5.931;
     if(s<0)block(-8.561,-.586,5.658,.125,7.061,11.316,'#120e1d');
@@ -316,13 +407,11 @@ function stage(W){
       // A strip under the threshold also supports the lens on the jamb.
       block(8.78,-.614,9.22,1.05,.034,2.24,'#69443b');
     }
-    // The slats run from floor to ceiling against a solid side wall.
-    // Only their inward faces and the two narrow returns are exposed.
+    // Shaded strips against both solid side walls.
     for(let j=0;j<68;j++){
       const shade=j<13?s>0?'#342035':'#142440':'#171223';
       const z=.055+j*.058;
       panel('plain',s*8.432,0,z,.027,6.375,-s*pi/2,shade);
-      for(const t of sides)panel('plain',s*8.467,0,z+t*.0135,.07,6.375,t>0?0:pi,shade);
     }
     block(x,0,.047,1.086,2.288,.099,'#171423');
     block(x,.058,.109,.964,2.146,.032,s<0?'#222c54':'#402330');
@@ -336,19 +425,22 @@ function stage(W){
       const y=.247*(j+1),z=1.944-.666*j;
       block(s*3.429,0,z,2.578,y,.669,'#161323');
       block(s*3.429,y,z,2.592,.034,.681,'#2d2139');
-      box('glow',s*3.429,y+.014,z+.345,2.575,.013,.01,s<0?'#9369b6':'#55a2a1');
+      panel('drop',s*3.429,y-.244,z+.338,2.544,.244,0,s<0?'#9bc5ef':'#ccfcd7',
+        [[.005,.005],[.995,.005],[.995,.095],[.005,.095]]);
+      panel('glow',s*3.429,y+.014,z+.345,2.575,.013,0,s<0?'#9369b6':'#86c6be');
     }
   }
-  panel('drop',0,.151,.049,3.994,3.318);
+  panel('drop',0,.151,.049,3.994,3.318,0,'#ffffff',[[0,.102],[1,.102],[1,1],[0,1]]);
   for(const s of sides){
-    for(let j=0;j<10;j++){
-      const y=.262+j*.348;
-      box('metal',s*1.937,y,.064,.027,.027,.021,inkMetal);
-    }
     block(s*1.995,.149,.028,.03,3.334,.043,'#caaacc');
-    cyl('metal',s*1.923,3.47,.042,.008,2.811,inkMetal,6);
+    cyl('metal',s*1.923,3.47,.042,.008,2.811,inkMetal,6,.008,0);
   }
   block(0,3.455,.049,4.051,.044,.041,'#c899b5');
+  // The hanging line and brass-coloured end by the last letter of
+  // Concert appear against both the red wash and the cool blue cue.
+  block(1.795,2.812,.078,.008,3.563,.009,dark);
+  block(1.795,2.732,.078,.018,.081,.018,'#251428');
+  box('glow',1.795,2.798,.078,.027,.015,.024,'#dc9e55');
 }
 
 // A lectern between the gathered curtains appears in the Grade 7
@@ -422,26 +514,26 @@ export function makeFarAlumni({buf,lin,panel,plane}){
     down,unit,lin(c),undefined,[.7,.7,1,1]);
   plane('plain',0,1.092,14.95,16.94,4.29,'#54354a');
   front(0,1.058,17.144,16.98,.033,'#a87990');
-  front(0,.95,12.98,10.71,4.22,dark);
+  front(0,.95,12.98,10.39,4.22,dark);
   front(0,4.98,15.147,16.88,.943,dark);
   front(0,5.81,15.56,17,.782,dark);
-  front(0,6.621,18.391,17,1.014,'#968e76');
-  soffit(0,6.621,15.367,8.5,3.024,'#968e76');
-  for(let i=-6;i<=6;i++)soffit(i*1.308,6.612,15.37,.007,3.02,'#382f30');
-  soffit(.287,6.59,15.88,.765,2.02,'#0a111c');
+  front(0,6.621,18.391,17,1.014,'#a9a78e');
+  soffit(0,6.621,15.367,8.5,3.024,'#a9a78e');
+  for(let i=-6;i<=6;i++)soffit(i*1.308,6.612,15.37,.003,3.02,'#736c61');
+  soffit(.37,6.59,15.88,.815,2.02,'#0a111c');
   soffit(0,6.589,15.56,8.4,.32,'#962e2d');
-  folds(0,17.11,16.9,1.067,100,'#421831');
-  folds(4.82,15.282,16.89,.821,76,'#243638');
+  folds(0,17.11,16.9,1.067,100,'#69203a');
+  folds(4.743,15.282,16.89,.898,76,'#243638');
   folds(5.59,15.389,16.88,.29,32,'#2d1622');
-  for(let i=0;i<24;i++)front((i-11.5)*.56,4.756,15.115,.142,.17,'#171622');
+  for(let i=-6;i<=6;i++)front((i-.38)*1.06,4.703,15.115,.108,.124,'#171622');
   for(const d of sides){
     front(d*8.45,0,14.98,4.32,1.09,'#1f1322',d*pi/2);
     front(d*8.434,1.026,14.484,2.98,5.56,'#d9bd88',d*pi/2);
     front(d*8.26,1.026,14.484,2.98,5.56,'#dcc08c',-d*pi/2);
     front(d*6.903,1.026,13.279,3.217,5.565,'#76634d');
-    front(d*6.116,1.036,13.402,1.653,5.414,'#121a1c');
+    front(d*6.116,1.036,13.402,1.997,5.414,'#121a1c');
     front(d*8.5,5.81,15.39,.34,.782,dark,d*pi/2);
-    front(d*8.5,6.621,16.879,3.024,1.014,'#968e76',d*pi/2);
+    front(d*8.5,6.621,16.879,3.024,1.014,'#a9a78e',d*pi/2);
     for(let j=0;j<3;j++){
       const x=d*(5.745+j*.989),u=x+.117*d;
       for(const i of [-1,0,1])strip(u+.147*i,2.14,14.16,.076,x+i*.36,5.898,.182,'#281c2a',[.28,.9,1,.37]);
@@ -474,10 +566,10 @@ export function makeFarAlumni({buf,lin,panel,plane}){
   // Keep every pot. Three pointed blades at different depths form each
   // fan, including in the long view from a sideline.
   for(let i=0;i<23;i++){
-    const x=(i-11)*.341+.027*Math.sin(i*3.9);
+    const x=potX(i);
     strip(x,1.092,16.742,.07,x,1.188,.1,'#684038');
     for(const j of [-1,0,1]){
-      const h=1.59-.071*Math.abs(j)+.043*Math.cos(i*1.8+j),z=16.794+.051*j;
+      const h=1.637-.071*Math.abs(j)+.043*Math.cos(i*1.8+j),z=16.794+.051*j;
       b.quad([x,1.181,z],[x+.092*j+.064,1.38,z],[x+.19*j+.035*Math.sin(i*2+j),h,z],
         [x+.092*j-.064,1.38,z],face,unit,lin((j+i)%2?'#2a6631':'#5d8031'),undefined,[.07,.24,1,.63]);
     }

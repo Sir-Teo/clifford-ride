@@ -52,8 +52,15 @@ export function recreationWalk(S,ground,compact){
     const [u,v,a]=landings[id];
     const p=d?doorstep(d):doorstep({x:u,z:v,h:a*Math.PI/180},-1.16);
     if(id==='hall')return {...p,y:upperY,dx:0,dz:0};
-    if(id==='stage')return shot>=6?{x:gym+6,y,z:Z,h:angle,dx:0,dz:0}:
-      {x:cx+k*p.z,y,z:cz-k*p.x,h:p.h-angle,dx:0,dz:0};
+    if(id==='stage'){
+      // Both assembly photographs have a clear standing place in the
+      // actual aisles. Keep the walker there when the lens closes.
+      if(shot>=6){
+        const [x,,z,a]=shots.stage[shot];
+        return {x,y,z,h:a*Math.PI/180,dx:0,dz:0};
+      }
+      return {x:cx+k*p.z,y,z:cz-k*p.x,h:p.h-angle,dx:0,dz:0};
+    }
     if(id==='fitness')return {x:weight+p.x,y,z:north+p.z,h:p.h,dx:0,dz:0};
     return {x:(id==='arena'?gym:X)-p.z,y,z:Z+p.x,h:p.h+angle+turn,dx:0,dz:0};
   }
@@ -167,7 +174,9 @@ export function recreationWalk(S,ground,compact){
       return;
     }
     const h=eye-y,upper=h>8.5,well=stairWell(x,z),route=passage(x,z);
-    if(!link&&h<6&&(well||route||u<.5&&v< -10.15&&v> -20.9))
+    // The concert doorway looks straight through the court corridor to
+    // the turn for the stairs. Keep the opposite end of that view open.
+    if(!link&&h<6&&(well||route||v< -10.15&&v> -20.9))
       link=mount(northPassage,'Court passage · 球场走廊',0,0,0,y,[]);
     if(!steps&&(well||route||upper&&upstairs(x,z)))
       steps=mount(sportsStair,'Sports stair · 体艺楼梯',0,0,0,y,[]);
@@ -180,11 +189,11 @@ export function recreationWalk(S,ground,compact){
     if(link){link.group.visible=!upper;link.room.setSky(time,rain)}
     if(badminton){badminton.group.visible=upper;badminton.room.setSky(time,rain,true)}
     const south=!above&&inConcert(x,z);
-    if(!music&&!above&&(south||Math.abs(u)<9.24&&v< -14.21&&v> -19.6)){
+    if(!music&&!upper&&(south||!above&&Math.abs(u)<9.24&&v< -14.21&&v> -19.6||route&&x>283.46)){
       music=mount(makeStage,'Spring concert · 春季音乐会',cx,cz,angle,y+.58*k,walkLevels('stage'));
       music.group.scale.setScalar(k);
     }
-    if(music&&(above||v> -5)){release(music);music=null}
+    if(music&&(well||upper||route&&x<281||v> -5)){release(music);music=null}
     // No court, workout gear or mirror on a street drive. Unload the
     // side rooms when a player crosses to the far side of the courts.
     if(!above&&!dance&&d<1.64&&v> -12&&u> -2.6&&(Math.abs(u)<2.6||inside(x,z)))
@@ -311,26 +320,51 @@ export function recreationWalk(S,ground,compact){
   }
   const backdrop=new Box3(new Vector3(apron-26.86,y,Z-8.7),new Vector3(apron-12,y+7.72,Z+8.7));
   const stairsIn=box(283.45,286.79,-9.32,-9.05);
+  // Test all four corner rays against the west portico. From the
+  // stairs the aperture still needs its frame and the outdoor light.
+  // Once the entire picture fits between the handles we can draw the
+  // interior alone, even with the chase camera just behind the sill.
+  const ray=new Vector3();
+  function fits(cam,width,low,high){
+    const eye=cam.position;
+    cam.updateMatrixWorld();
+    for(let i=0;i<4;i++){
+      ray.set(i&1?1:-1,i&2?1:-1,0).unproject(cam).sub(eye);
+      if(ray.x<=0)return false;
+      const t=Math.max(front-eye.x,0)/ray.x;
+      const h=eye.y-y+t*ray.y;
+      if(h<low||h>high||Math.abs(eye.z-Z+t*ray.z)>width)return false;
+    }
+    return true;
+  }
+  function approach(cam){
+    const {x,z}=cam.position;
+    return hall&&x<front&&x>front-16&&Math.abs(z-Z)<6&&fits(cam,13.16,-4.16,5.79);
+  }
   function enclosed(cam){
     const {x,z,y:eye}=cam.position,u=z-Z,v=X-x;
-    if(!hall||x<front+.18)return false;
+    if(!hall)return false;
+    const through=x>front-.75&&x<front+.96&&fits(cam,.842,.04,2.28);
+    if(x<front+.18&&!through)return false;
     cam.updateMatrixWorld();
     view.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
     const upper=eye-y>8.5,well=stairWell(x,z),route=!upper&&passage(x,z);
     if(steps)steps.group.visible=well||(upper?view.intersectsBox(topDoor):route&&z<axis+2.36);
-    if(link)link.group.visible=!upper&&(route||well&&eye-y<3.55&&x>268.46||v< -10.15&&v> -20.9&&view.intersectsBox(stairsIn));
+    const seeStairs=view.intersectsBox(stairsIn);
+    if(link)link.group.visible=!upper&&(route||well&&eye-y<3.55&&x>268.46||v< -10.15&&v> -20.9&&seeStairs);
     if(badminton)badminton.group.visible=upper&&(!well||view.intersectsBox(topDoor));
     const south=!upper&&inConcert(x,z),visibleDoor=view.intersectsBox(musicDoor);
-    if(music)music.group.visible=south||!upper&&!well&&!route&&v< -14.14&&v> -19.59&&visibleDoor;
+    if(music)music.group.visible=south||!upper&&!well&&(!route||seeStairs)&&v< -14.14&&v> -19.59&&visibleDoor;
     if(event)event.group.visible=false;
     if(south){
-      for(const p of [weights,court,dance,link])if(p)p.group.visible=false;
+      if(link)link.group.visible=visibleDoor&&seeStairs;
+      for(const p of [weights,court,dance])if(p)p.group.visible=false;
       for(const m of hall.group.children)if(m.isMesh)m.visible=visibleDoor;
       return true;
     }
     if(well||upper||route){
-      for(const p of [weights,court,dance])if(p)p.group.visible=!!(p===court&&route&&z> -387&&view.intersectsBox(stairsIn));
-      for(const m of hall.group.children)if(m.isMesh)m.visible=route&&view.intersectsBox(stairsIn);
+      for(const p of [weights,court,dance])if(p)p.group.visible=!!(p===court&&route&&z> -387&&seeStairs);
+      for(const m of hall.group.children)if(m.isMesh)m.visible=route&&seeStairs;
       return true;
     }
     const inCourt=v<=-18.42,inStudio=u>2.51&&v> -10.21,inWeights=u< -2.5&&v> -14.42;
@@ -352,14 +386,22 @@ export function recreationWalk(S,ground,compact){
     }
     const show=inCourt?gymDoors:inStudio?atDance:inWeights?atWeights:true;
     for(const m of hall.group.children)if(m.isMesh)m.visible=show;
-    return inCourt||inStudio||inWeights||v< -10.21&&Math.abs(u)>1+(-v-10.21)*.157||!view.intersectsBox(opening);
+    return inCourt||inStudio||inWeights||v< -10.21&&Math.abs(u)>1+(-v-10.21)*.157||
+      !view.intersectsBox(opening)||through;
   }
   function restore(){
     if(hall)for(const m of hall.group.children)if(m.isMesh)m.visible=true;
   }
   const west=new Matrix4(),outside=new Frustum();
-  function street({x,y:h,z}){
-    if(!hall||x<front+1.1||!inside(x,z))return;
+  function street({x,y:h,z},cam){
+    if(cam&&x<front){
+      // Keep the portico. The foyer owns its own geometry, independent
+      // of these static street batches, plants and parked cars.
+      outside.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+      outside.planes[4].setComponents(-1,0,0,front+1.1);
+      return outside;
+    }
+    if(!hall||x<front+.21||!inside(x,z))return;
     west.set(0,0,-1,z, 0,1,0,-h, 1,0,0,-x, 0,0,0,1);
     matrix.makePerspective(z-Z-1.06,z-Z+1.06,y+2.55-h,y-.08-h,x-front,2300);
     return outside.setFromProjectionMatrix(matrix.multiply(west));
@@ -368,6 +410,6 @@ export function recreationWalk(S,ground,compact){
     if(dance?.group.visible&&cam.position.z>Z+2.67&&cam.position.x<X+8.36)
       dance.room.scene.userData.reflect(renderer,S,cam,dance.group,layer);
   }
-  return {layer,update,inside,location,cover,pass,arrival,shots,enclosed,reflect,street,restore,
+  return {layer,update,inside,location,cover,pass,arrival,shots,approach,enclosed,reflect,street,restore,
     depth:(_,x)=>x-front,level};
 }

@@ -2950,8 +2950,9 @@ function frame(){
 const wingSkyBackup=new T.Color(),streetBounce=new T.Color(),plasterLight=new T.Color('#fff5e6');
 function renderWorld(){
   const {x,z}=cam.position;
-  const section=door?.teaching(z,x),teaching=section?.inside(x,z);
-  if(mode!=='ride'||fly||!teaching&&!door?.wing.inside(x,z))return PO.render(S,sdir);
+  if(mode!=='ride'||fly||!door)return PO.render(S,sdir);
+  const section=door.teaching(z,x),teaching=section.inside(x,z)||section.approach?.(cam);
+  if(!teaching&&!door.wing.inside(x,z))return PO.render(S,sdir);
   // Light reflected off pale plaster and tiles replaces the lawn bounce
   // gradually. Keep the bright view back through the entrance continuous.
   const mask=cam.layers.mask,power=hemi.intensity,k=clamp((teaching?section.depth(z,x):entranceZ-z)/2,0,1);
@@ -2966,7 +2967,7 @@ function renderWorld(){
   if(enclosed)cam.layers.set(teaching?section.layer:teachingLayer);
   else if(teaching){
     if(section===door.lower)cam.layers.enable(passageLayer);
-    cam.userData.streetView=section.street?.(cam.position);
+    cam.userData.streetView=section.street?.(cam.position,cam);
   }else cam.layers.enable(teachingLayer);
   try{
     if(teaching)section.reflect?.(R,cam);

@@ -24,6 +24,8 @@ export const filmSources={
   '#busone2023':['BV19h4y1D7Ha',374]
 };
 export const roomFilms={
+  stage:{1:[grad,26],2:[grad,196],6:[grad,65]},
+  arena:{2:[ca,113],3:[ca,115]},
   fitness:{7:[grad,750],8:[grad,557],9:[grad,559],10:[grad,621]},
   hall:{7:[grad,529],8:[grad,759]},
   shelves:{1:[grad,203],2:[grad,203],3:[grad,204],4:[grad,204],5:[grad,205],6:[grad,730]},

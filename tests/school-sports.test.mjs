@@ -4,6 +4,8 @@ import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
 import {gardenLook,gardenView,portraitBalcony} from '../garden-lane.js';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
+import {makeAcademyHall} from '../academy-hall.js';
+import {gymDoorZ} from '../school-apron.js';
 import {schoolDeckHeight} from '../school-garage.js';
 import {createDeck} from '../campus-deck.js';
 import {landmarkLook} from '../photo-views.js';
@@ -289,4 +291,36 @@ test('western lane stencils use a single small atlas and compose with court ligh
   assert.ok(program.fragmentShader.includes('totalEmissiveRadiance*=vCourtBeam'));
   m.dispose();
   assert.ok(freed);
+});
+
+for(const compact of [true,false])test('the upper street sign spans the three west bays above the entrance, compact='+compact,()=>{
+  const outline=W.D.buildings[5773][4],lo=31,top=lo+22.6;
+  const hall={academy:5773,floors:6,p:W.pts(outline),lo,top};
+  const glass=[],front=[],signs=[],sills=[],noop=()=>{};
+  makeAcademyHall({compact,D:W.D,tops:[hall],lin:W.lin,ground:W.ground,
+    solid:noop,cyl:noop,patch:noop,sign:(...a)=>signs.push(a),
+    box:(m,x,y,z,w,h,d)=>{
+      if(Math.abs(z-gymDoorZ)<.01&&w>18&&x<265)sills.push({x,y,w,h,d});
+    },
+    buf:m=>({quad(a,b,c,d,n){
+      if(n[0]>-.99||a[0]<263||a[0]>=265)return;
+      const pane={y:a[1],top:c[1],u:(a[2]+b[2])/2-gymDoorZ,w:b[2]-a[2]};
+      if(m==='foyer')glass.push(pane);
+      if(m==='metal')front.push(pane);
+    }})});
+  const [,x,y,z,angle,w,h,paint]=signs.find(([,x,y])=>y>top-5);
+  assert.equal(z,gymDoorZ);
+  assert.equal(angle,-Math.PI/2);
+  assert.ok(sills.some(q=>q.w>w&&q.x-q.d/2>x&&q.x-q.d/2-x<.06&&q.y<y-h/2&&q.y+q.h>y+h/2));
+  const words=[];
+  paint.draw({fillText:s=>words.push(s),translate:noop,beginPath:noop,arc:noop,fill:noop,fillRect:noop},600,35);
+  assert.equal(words.slice(0,6).join(''),'体艺综合楼RECREATION CENTER');
+  assert.ok(w*h*paint.pixelsPerMetre**2<22000);
+  const bays=glass.filter(q=>q.w>5);
+  assert.equal(bays.filter(q=>q.y>y+h/2).length,3);
+  assert.ok(bays.every(q=>q.y>y+h/2||q.top<y-h/2));
+  for(const s of [-1,1]){
+    assert.equal(glass.filter(q=>q.u*s>17&&q.w<1.4).length,6);
+    assert.equal(front.filter(q=>q.u*s>0&&q.top-q.y>10).length,2);
+  }
 });

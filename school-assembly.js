@@ -9,22 +9,22 @@ const rect=(g,c,...p)=>{g.fillStyle=c;g.fillRect(...p)};
 function assemblyScreen(g,w,h,r){
   g.scale(w/1920,h/800);
   const sky=g.createLinearGradient(0,0,0,800);
-  sky.addColorStop(0,'#7b90f1');sky.addColorStop(.57,'#9dabff');sky.addColorStop(1,'#b3c3fe');
+  sky.addColorStop(0,'#535dec');sky.addColorStop(.56,'#7884ff');sky.addColorStop(1,'#96a7ff');
   rect(g,sky,0,0,1920,800);
   // Watercolour canopy, swifts and a small stack of books.
   for(let i=0;i<1050;i++){
-    const x=1290+660*r(),u=(x-1290)/660,y=(48+148*u*u*u)*r()-21;
-    g.fillStyle=['#084955a9','#11977394','#25af7584','#18737296','#064650aa'][i%5];
+    const x=1290+660*r(),u=(x-1290)/660,y=(35+172*u*u*u+13*Math.sin(u*16))*r()-21;
+    g.fillStyle=['#013037ac','#008050b9','#00b771a4','#006d4896','#001921aa'][i%5];
     g.beginPath();g.ellipse(x,y,6+20*r(),5+10*r(),r()*pi,0,2*pi);g.fill();
   }
   for(let i=0;i<13;i++){
-    const x=12+246*r(),y=432-91*x/258+58*r(),s=5+21*r();
+    const x=12+18*i+15*r(),y=441-91*x/258+58*r(),s=5+21*r();
     g.strokeStyle='#2f416e';g.lineWidth=s*.145;g.beginPath();
     g.moveTo(x-s,y-s*.3);g.quadraticCurveTo(x-s*.32,y-s*.38,x,y+s*.2);
     g.quadraticCurveTo(x+s*.46,y-s*.46,x+s,y-s*.26);g.stroke();
   }
   for(let i=0;i<5;i++){
-    g.save();g.translate(222+70*r(),737-i*61);g.rotate(.038-.14*r());
+    g.save();g.translate(217+44*r(),737-i*61);g.rotate(-.018-.12*r());
     g.fillStyle=i%2?'#7f95d3':'#aebce9';
     g.beginPath();g.moveTo(-330,0);g.lineTo(0,0);g.lineTo(89,40);g.lineTo(-335,45);g.fill();
     rect(g,'#3c3d65',-330,0,330,60);rect(g,'#c6cdef',-330,5,327,49);
@@ -32,15 +32,15 @@ function assemblyScreen(g,w,h,r){
       g.strokeStyle='#515280';g.lineWidth=2;g.beginPath();g.moveTo(u,3);
       g.quadraticCurveTo(u-12,27,u,55);g.stroke();
     }
-    g.transform(1,.39,0,1,0,0);
+    g.transform(1,.67,0,1,0,0);
     rect(g,'#404975',0,0,100,60);rect(g,'#e0e6fb',4,4,96,51);
     for(let j=1;j<5;j++)rect(g,'#8998bd',6,j*11,95,2);
     g.restore();
   }
   // Photo 4. A scalloped border surrounds the CS monogram, open pages
   // and pale ribbon. Paint on the existing screen at either resolution.
-  g.save();g.translate(960,191);g.scale(1.32,.954);g.textAlign='center';
-  const seal='#0427ae',paper='#93c0fc';
+  g.save();g.translate(960,199);g.scale(1.42,.972);g.textAlign='center';
+  const seal='#001aa8',paper='#6fa1f5';
   for(let i=0;i<10;i++){
     const a=i*pi/5;
     g.fillStyle=seal;g.beginPath();g.arc(80*Math.sin(a),80*Math.cos(a),81,0,pi*2);g.fill();
@@ -51,21 +51,22 @@ function assemblyScreen(g,w,h,r){
   for(let i=0;i<name.length;i++){
     g.save();g.rotate((i-7)*.252);g.fillText(name[i],0,-121);g.restore();
   }
-  g.fillStyle=seal;g.font='900 167px Impact,sans-serif';
+  g.fillStyle=seal;g.font='900 167px Impact,"Arial Black",sans-serif';
   g.fillText('C',-33,55,62);g.fillText('S',33,55,62);
   for(const d of [-1,1]){
     g.save();g.scale(d,1);
     for(let i=0;i<5;i++){
+      // The leaves of the book fan out from one central spine.
       g.fillStyle=paper;g.beginPath();g.moveTo(0,22+i*3);
-      g.quadraticCurveTo(29,-20+12*i,55+10*i,-45+17*i);
-      g.lineTo(57+10*i,-28+17*i);g.quadraticCurveTo(35,12+7*i,0,42+i*3);g.fill();
+      g.quadraticCurveTo(29,-28+14*i,55+10*i,-45+17*i);
+      g.lineTo(57+10*i,-28+17*i);g.lineTo(0,34+i*3);g.fill();
       g.fillStyle=seal;g.beginPath();g.moveTo(0,26+3*i);
-      g.quadraticCurveTo(29,-13+12*i,53+9*i,-38+17*i);
-      g.lineTo(53+9*i,-28+17*i);g.quadraticCurveTo(32,-5+12*i,0,34+i*3);g.fill();
+      g.quadraticCurveTo(29,-17+12*i,53+9*i,-38+17*i);
+      g.lineTo(53+9*i,-28+17*i);g.quadraticCurveTo(32,-5+11*i,0,34+i*3);g.fill();
     }
     g.restore();
   }
-  g.strokeStyle=blue;g.lineWidth=5;g.fillStyle='#b7dcff';
+  g.scale(.94,1);g.strokeStyle=blue;g.lineWidth=5;g.fillStyle='#83c1f8';
   g.beginPath();g.moveTo(-181,118);g.quadraticCurveTo(0,63,181,118);
   g.lineTo(170,133);g.lineTo(181,157);g.quadraticCurveTo(0,105,-181,157);
   g.lineTo(-168,134);g.closePath();g.fill();g.stroke();
@@ -82,19 +83,19 @@ function assemblyScreen(g,w,h,r){
   g.restore();
   g.textAlign='center';g.lineJoin='round';g.lineWidth=7;g.strokeStyle='#222954';
   const title='校友会成立大会';
-  g.font='bold 127px "Kaiti SC","STKaiti","KaiTi",serif';
+  g.font='bold 133px "Kaiti SC","STKaiti","KaiTi",serif';
   for(let i=0;i<7;i++){
-    const x=960+(i-3)*171;
+    const x=960+(i-3)*177;
     const fill=g.createLinearGradient(0,2,0,-116);
-    for(let j=0;j<=5;j++)fill.addColorStop(j/5,'hsl('+([342,351,9,44,129,161,199][i]+j*14)+',96%,51%)');
-    g.save();g.translate(x,476);g.scale(1.21,.96);g.rotate(.077*Math.sin(i*3.71));
+    for(let j=0;j<=5;j++)fill.addColorStop(j/5,'hsl('+([349,350,4,29,126,157,207][i]+j*[20,20,31,20,15,12,7][i])+',99%,47%)');
+    g.save();g.translate(x,476);g.scale(1.21,.96);g.transform(1,0,-.14,1,0,0);g.rotate(.103*Math.sin(i*3.71));
     g.strokeText(title[i],0,0);g.fillStyle=fill;g.fillText(title[i],0,0);g.restore();
   }
-  g.font='bold 44px Georgia,serif';
+  g.font='bold 40px Georgia,serif';
   const line=g.createLinearGradient(380,0,1540,0);
-  for(const [k,c] of [[0,'#bb2357'],[.33,'#925936'],[.55,'#067377'],[1,blue]])line.addColorStop(k,c);
+  for(const [k,c] of [[0,'#df3961'],[.33,'#ae7d48'],[.55,'#05a99a'],[1,blue]])line.addColorStop(k,c);
   g.fillStyle=line;g.fillText('The Founding Assembly of Alumni Association',960,555,1200);
-  g.fillStyle=blue;g.font='bold 39px serif';g.fillText('祈 福 英 语 实 验 学 校',960,609);
+  g.fillStyle=blue;g.font='bold 39px serif';g.fillText('祈 福 英 语 实 验 学 校',960,625);
   // Small red and violet handprints on the artwork behind the table.
   for(const [x,y,a,c] of [[68,735,-.73,'#d91b39'],[611,628,-.24,'#de147f'],
     [806,668,-.52,'#a3239b'],[1226,629,.46,'#9923a7']]){
@@ -112,7 +113,7 @@ function assemblyScreen(g,w,h,r){
 
 function art({art,panel,compact},r){
   art('alumni',compact?1248:1920,compact?520:800,(g,w,h)=>assemblyScreen(g,w,h,r),true);
-  panel('alumni',0,.991,13.08,10.58,4.09);
+  panel('alumni',0,.991,13.08,10.15,4.062);
   art('marquee',compact?2048:3072,compact?88:132,(g,w,h)=>{
     g.scale(w/2048,h/88);
     rect(g,'#16121f',0,0,2048,88);
@@ -139,25 +140,29 @@ function drape({buf,lin,compact},r,z,y,w,h,n,palette,depth){
   // The fold crosses its centre twice per repeat. Join the two nearly
   // straight faces here on mobile, keeping every ridge and trough.
   if(compact)for(const i of [1,4])tints[i]=tints[i].map((v,k)=>(v+tints[i-1][k])*.5);
-  const gleam=lin(y>5.5?'#d6bf9f':'#bcc080');
+  const gleam=lin(y>5.5?'#ffe4bd':'#ffeea5');
+  const green=y>4&&y<5.5;
   const strips=n*6;
   let prev;
   for(let i=0;i<=strips;i++){
-    const a=i*pi/3,x=(i/strips-.5)*w,d=depth*(Math.sin(a)+.25*Math.sin(a*.24));
-    const hem=y+depth*.36*Math.sin(a*.73),drift=(y<1?1.25:.24)*depth*Math.cos(.19*a);
+    const a=i*pi/3,x=(i/strips-.5)*w+depth*.37*Math.sin(a*.37),d=depth*(Math.sin(a)+.25*Math.sin(a*.24));
+    const hem=y+depth*(.36*Math.sin(a*.73)+.23*Math.cos(.14*a));
+    const drift=(y<1?1.44:.41)*depth*Math.cos(.19*a);
     const next=[[x+drift,hem,z+d*1.21],[x,y+h,z+d]];
     if(i){
-      const bright=.77+.23*r();
+      // Individual bunches pick up pools of light across the valance.
+      const pool=.5+.5*Math.sin(x*3.32+.42*Math.cos(4*x));
+      const bright=(.65+.35*r())*(green?.43+1.29*pool:.83+.47*pool);
       if(compact&&i<strips&&i%3===0)continue;
       cloth.quad(prev[0],next[0],next[1],prev[1],[0,0,1],uv,tints[i%6],undefined,
-        [bright*.58,bright*.57,bright,bright]);
+        green?[bright,bright,bright*.39,bright*.4]:[bright*.63,bright*.62,bright,bright]);
       // A few vertical slits in each gathered valance pick up the
       // warm house lights above the screen in Photo 4.
       if(y>4&&i%6===2&&Math.abs(Math.sin(1.53*x+.65*y))<.25){
         const p=(edge,t)=>edge[0].map((v,k)=>v+t*(edge[1][k]-v)+(k===2?.003:0));
         const lo=y>5.5?.16:.66,hi=lo+(y>5.5?.57:.072)*bright;
         cloth.quad(p(prev,lo),p(next,lo),p(next,hi),p(prev,hi),[0,0,1],uv,gleam,undefined,
-          [.08,.04,.61*bright,.78*bright]);
+          [.14,.08,1.02*bright,1.33*bright]);
       }
     }
     prev=next;
@@ -183,7 +188,7 @@ function reflections({buf,lin},r){
   for(let i=0;i<84;i++){
     const x=-8.4+i*.2;
     lip.quad([x,6.589,15.56],[x+.2,6.589,15.56],[x+.2,6.589,15.88],[x,6.589,15.88],
-      [0,-1,0],uv,lin(r()<.4?'#a43933':'#a1403a'),undefined,[.4,.5,.99,.97]);
+      [0,-1,0],uv,lin(r()<.4?'#a4463a':'#c03331'),undefined,[.34,.38,.99,.72]);
   }
 }
 
@@ -255,7 +260,7 @@ function wings(W){
     // Warm reveals visible in the gaps between the gathered wings.
     b(d*6.903,1.026,13.169,3.217,5.565,.219,'#ab9467');
     b(d*8.347,1.026,14.484,.174,5.56,2.98,'#dcc08c');
-    b(d*6.116,1.036,13.354,1.653,5.414,.097,'#121a1c');
+    b(d*6.116,1.036,13.354,1.997,5.414,.097,'#101d1b');
     for(let j=0;j<3;j++){
       const x=d*(5.745+j*.989);
       for(let i=-4;i<=4;i++){
@@ -275,24 +280,24 @@ function proscenium(W,r){
   b(0,0,14.95,16.9,1.068,4.25,'#1f1322');
   b(0,1.065,14.95,16.94,.027,4.29,'#54354a');
   b(0,1.058,17.121,16.98,.033,.046,'#a87990');
-  b(0,.95,12.98,10.71,4.22,.15,ink);
-  const velvet=['#220f1a','#4a182c','#72233d','#4a1227','#260b18','#160816'];
+  b(0,.95,12.98,10.39,4.22,.15,ink);
+  const velvet=['#271220','#642039','#94364c','#631731','#300d20','#1a0918'];
   drape(W,r,17.11,.008,16.9,1.056,151,velvet,.024);
   b(0,4.98,15.147,16.88,.943,.071,'#0c0d15');
-  drape(W,r,15.282,4.82,16.89,.821,151,['#112225','#263d3a','#3b5449','#192d30','#122226','#0a111a'],.054);
+  drape(W,r,15.282,4.743,16.89,.898,158,['#142728','#234035','#425952','#273f37','#172f2c','#101b1f'],.054);
   drape(W,r,15.389,5.59,16.88,.29,124,['#160b15','#311727','#4b2933','#210f1c','#170c18','#1c0f16'],.044);
-  for(let i=0;i<24;i++){
-    const x=(i-11.5)*.56;
-    cyl('metal',x,4.761,15.115,.072,.192,ink,8,.072,1);
-    cyl('metal',x,4.75,15.115,.055,.012,'#b6a18a',8,.055,1);
+  for(let i=-6;i<=6;i++){
+    const x=(i-.38)*1.06;
+    cyl('metal',x,4.703,15.115,.054,.124,'#1a1926',6,.068,1);
+    cyl('metal',x,4.699,15.115,.04,.008,'#56505c',6,.04,1);
   }
   b(0,5.81,15.39,17,.782,.34,ink);
   // Red reflection on the lip, then the panelled soffit with its black inset.
   reflections(W,r);
-  b(0,6.621,16.879,17,1.014,3.024,'#968e76');
-  for(let i=-6;i<=6;i++)b(i*1.308,6.612,16.879,.012,.012,3.02,'#382f30');
-  b(.287,6.59,16.89,1.53,.03,2.02,'#0a111c');
-  for(let i=0;i<16;i++)b(.287,6.583,16.018+i*.102,1.48,.008,.012,'#191823');
+  b(0,6.621,16.879,17,1.014,3.024,'#a9a78e');
+  for(let i=-6;i<=6;i++)b(i*1.308,6.615,16.879,.006,.006,3.02,'#736c61');
+  b(.37,6.59,16.89,1.63,.03,2.02,'#07101f');
+  b(.082,6.581,16.001,.169,.013,.064,'#263043');
   // Two wedge monitors bracket the front plants.
   for(const d of [-1,1]){
     const x=d*4.35;
@@ -361,7 +366,7 @@ function plants({cyl,buf,lin,mats,compact},r){
   const green=['#509635','#79a52f','#286e33','#89ae31','#276127','#609637'].map(lin);
   const earth=buf('plain'),brown=lin('#261e20');
   for(let i=0;i<23;i++){
-    const x=(i-11)*.341+.027*Math.sin(i*3.9),z=16.708+.075*r(),y=1.092;
+    const x=potX(i),z=16.708+.075*r(),y=1.092;
     cyl('plain',x,y,z,.069,.081,'#543637',sides,.094,0);
     cyl('plain',x,y+.077,z,.1,.019,'#966f5e',sides,.1,2);
     // Flat soil inside the pot rim. Both are above the solid platform.
@@ -375,7 +380,7 @@ function plants({cyl,buf,lin,mats,compact},r){
     // at the centre of the fan, shorter ones curl over the rim.
     for(let k=0;k<19;k++){
       const a=2.39996*k+1.72*i,c=Math.cos(a),s=Math.sin(a);
-      const h=.166+r()*.126+.16*k/19+.033*Math.cos(i*1.8),spread=.201-.12*k/19+.08*r();
+      const h=.178+r()*.163+.177*k/19+.044*Math.cos(i*1.8),spread=.227-.118*k/19+.08*r();
       const col=green[Math.floor(r()*green.length)],curl=.06+r()*.078;
       if(compact&&k%4===2)continue;
       const base=leaves.nv;
@@ -384,7 +389,7 @@ function plants({cyl,buf,lin,mats,compact},r){
         const height=h*t+curl*Math.sin(2.45*t)-.063*t**4;
         const side=j===0||j===3?0:1;
         for(let d=-side;d<=side;d++){
-          const w=(j===1?.029:.025)*d,shade=(.057+.93*t)*(d<0?.14:d>0?.48:1.27);
+          const w=(j===1?.034:.03)*d,shade=(.044+.85*t)*(d<0?.14:d>0?.44:1.43);
           leaves.v(x+rad*c-w*s,y+.091+height-.017*Math.abs(d),z+rad*s+w*c,0,1,0,0,0,
             col[0]*shade,col[1]*shade,col[2]*shade);
         }
@@ -396,6 +401,10 @@ function plants({cyl,buf,lin,mats,compact},r){
     }
   }
 }
+
+// The pots crowd towards the lectern. The left end of the screen,
+// including the lower spines of the books, stays in view.
+export const potX=i=>(i-11)*(i<11?.292:.337)+.027*Math.sin(i*3.9);
 
 export function makeAssembly(W,r){
   art(W,r);
