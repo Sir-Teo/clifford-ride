@@ -12,6 +12,7 @@ import {funingEnd} from './funing-verge.js';
 // The compact renderer uses the assembled footprints, including replacements,
 // but puts the glazing, sills, railings and lit rooms on two small sheets.
 import * as T from './lib/three.module.min.js';
+import {gardenBays} from './compact-hupan-courts.js';
 import {hupanDeckTint} from './hupan-east.js';
 import {southLobby} from './horizon-south.js';
 import {eastLobby} from './horizon-east.js';
@@ -256,16 +257,24 @@ function fins(B,x,z,ex,ez,n,count,L,lo,top){
 }
 
 // Opposing faces of the same party wall used to z-fight along the
-// roofline. Keep the deeper face only where the entire reversed edge
-// and the two parapet elevations match. Never drop a stepped return.
-function sharedWalls(tops){
+// roofline. Keep an entire reversed edge if it covers the full vertical
+// extent of both faces. A taller wall can start higher on sloping ground.
+function sharedWalls(tops,ground){
   const edges=new Map(),hidden=new Map();
   for(const t of tops){
     if(t.st!==0||!t.flat||t.terrace||t.street18||t.floors!==4)continue;
     for(const [i,a] of t.p.entries()){
-      const b=t.p[(i+1)%t.p.length],other=edges.get([t.top,b,a].join('/'));
-      if(!other){edges.set([t.top,a,b].join('/'),{t,i});continue}
-      const side=t.lo>=other.t.lo?{t,i}:other;
+      const b=t.p[(i+1)%t.p.length],other=edges.get([b,a].join('/'));
+      if(!other){edges.set([a,b].join('/'),{t,i});continue}
+      const side=t.top===other.t.top?(t.lo>=other.t.lo?{t,i}:other)
+        :t.top<other.t.top?{t,i}:other;
+      if(t.top!==other.t.top){
+        const taller=side.t===t?other:{t,i};
+        // The stepped eave on the front of 湖景居 has its own height.
+        if(taller.t.p.length===28&&taller.i>=8&&taller.i<=18)continue;
+        const floor=Math.min(ground(...a),ground(...b),ground((a[0]+b[0])/2,(a[1]+b[1])/2));
+        if(Math.min(taller.t.lo,floor)>Math.min(side.t.lo,floor))continue;
+      }
       if(!hidden.has(side.t))hidden.set(side.t,new Set());
       hidden.get(side.t).add(side.i);
     }
@@ -289,7 +298,7 @@ function schoolRings(p,sign,id){
 
 export function compactBlocks(tops,env){
   const {buf,mats,ground,lin,night,D}=env,match=frontageIndex(D,tops),tower=towerIndex(D);
-  const hidden=sharedWalls(tops);
+  const hidden=sharedWalls(tops,ground);
   bindShopRows(tops,D);
   mats.compactHome=windows(false,night);
   mats.compactTower=windows(true,night);
@@ -458,6 +467,7 @@ export function compactBlocks(tops,env){
       }
       const shade=stack ? .81 : floors<8 ? .59 : .75;
       facade.quad([x,bottom,z],[X,bottom,Z],[X,y,Z],[x,y,z],n,uv,wall,id,[shade,shade,1,1]);
+      if(gallery&&site.front<0&&site.group===2&&n[0]>.999)gardenBays(R,facade,site,x,y,id,lin);
       if(st===2&&floors>10)fins(R,x,z,dx/L,dz/L,n,finsCount,L,bottom,y);
     }
   }

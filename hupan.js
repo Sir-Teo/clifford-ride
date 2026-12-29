@@ -1,3 +1,4 @@
+import {poolTone,basinRing} from './hupan-basins.js';
 // Shared street, private gardens and entrances on 豪景西路.
 import {MeshStandardMaterial,ShapeUtils,Vector2} from './lib/three.module.min.js';
 import {dquPlants} from './dqu-plants.js';
@@ -62,9 +63,10 @@ function approaches(local,s){
 }
 
 function pool({buf,lin,box,walls},s){
-  const {p,type}=s.pool,h=s.base+s.deck;
-  const tone=lin(type==='o'?'#457f89':['#42b0c5','#337fa0','#277792','#489899'][s.index%4]);
+  const {p}=s.pool,h=s.base+s.deck;
+  const tone=lin(poolTone(s));
   const water=buf('hupanWater',s.x,s.z),offset=water.nv;
+  basinRing({buf,lin},s);
   for(const [x,z] of p)water.v(x,h+.033,z,0,1,0,x/5,z/5,...tone);
   for(const t of ShapeUtils.triangulateShape(p.map(([x,z])=>new Vector2(x,z)),[]))
     water.tri(...t.map(i=>i+offset));

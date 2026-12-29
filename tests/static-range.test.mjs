@@ -222,3 +222,24 @@ test('compact street detail returns on approach, zoom, shadow and overview passe
     check(0,70,.1,far);
   }
 });
+
+test('compact ground finishes remain on approach, narrow lenses and elevated views',()=>{
+  const lens=new T.PerspectiveCamera(70,1,.1,3000);
+  const r={};
+  for(const name of ['kerb','pave','lane','hedge','road','plain','compactTower']){
+    const g=new T.PlaneGeometry(8,4,50,30).translate(0,0,-920);
+    g.computeBoundingBox();
+    const mesh=new T.Mesh(g,new T.MeshStandardMaterial());
+    staticRange(mesh,name,null,true);
+    const visible=(z,fov,near)=>{
+      lens.position.z=z;lens.fov=fov;lens.near=near;
+      lens.updateProjectionMatrix();lens.updateMatrixWorld();
+      mesh.onBeforeRender(r,null,lens);
+      return g.drawRange.count===g.index.count;
+    };
+    assert.equal(visible(0,70,.1),['road','plain','compactTower'].includes(name));
+    assert.ok(visible(-130,70,.1));
+    assert.ok(visible(0,26,.1));
+    assert.ok(visible(0,70,3));
+  }
+});

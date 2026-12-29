@@ -171,5 +171,14 @@ test('coincident party walls keep the deeper face and preserve differing parapet
     assert.ok(Math.abs(edge[0]-(a.lo-.18))<1e-5);
   }
   assert.equal(build([a,{...b,top:b.top+.1}]).compactHome.nv,32);
+  // With ground below both foundations the taller wall spans both.
+  for(const pair of [[a,{...b,top:b.top+.1}],[{...b,top:b.top+.1},a]]){
+    const h=build(pair,()=>-1).compactHome;
+    assert.equal(h.nv,28);
+    for(let i=0;i<h.nv*3;i+=12){
+      const p=h.P.slice(i,i+12);
+      if([0,3,6,9].every(j=>p[j]===12))assert.ok(Math.abs(p[7]-b.top-.1)<1e-5);
+    }
+  }
   assert.equal(build([a,{...b,p:b.p.map(([x,z])=>[x+.01,z])}]).compactHome.nv,32);
 });

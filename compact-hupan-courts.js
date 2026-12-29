@@ -1,3 +1,4 @@
+import {poolTone,basinRing} from './hupan-basins.js';
 // 湖畔豪庭. Keep the lot limits, slopes, pools and path openings of the
 // detailed scene. Bake the pale coping and wall caps into existing batches.
 import {hupanHeight} from './hupan-roofs.js';
@@ -5,7 +6,6 @@ import {hupanYard} from './hupan-east.js';
 import {ShapeUtils,Vector2} from './lib/three.module.min.js';
 const up=[0,1,0],uv=[[0,0],[0,1],[1,1],[1,0]];
 
-const blue=['#42b0c5','#337fa0','#277792','#489899'];
 
 export function compactHupanCourt({buf,lin,walls},s){
   const {outer,back,pitch,z,base,deck,foundation,index,group,start,end,pool}=s;
@@ -41,8 +41,9 @@ export function compactHupanCourt({buf,lin,walls},s){
 
   // Preserve both the round and the L-shaped outlines. The same edges
   // define the swimming basin, tile border and collision in either mode.
-  const {p,type}=pool,water=buf('white',outer,z),offset=water.nv;
-  const tint=lin(type==='o'?'#457f89':blue[index%4]);
+  const {p}=pool,water=buf('white',outer,z),offset=water.nv;
+  const tint=lin(poolTone(s));
+  basinRing({buf,lin},s);
   for(const [x,z] of p)water.v(x,h+.033,z,0,1,0,x/5,z/5,...tint);
   const contour=p.map(([x,z])=>new Vector2(x,z));
   for(const tri of ShapeUtils.triangulateShape(contour,[]))
@@ -77,4 +78,35 @@ function compactRooflight(B,{x,z,width,depth},y,lin){
   }
   panel(u,v,1.37,1.65,h,trim);
   panel(u,v,1.05,1.34,h+.035,glass);
+}
+
+// Four broad garden fronts between the two cross paths in the film.
+// Keep continuous casement UVs around the chords of each projecting bay.
+// The original wall stays behind them and closes the ground floor.
+export function gardenBays(body,facade,s,x,roof,id,lin){
+  const trim=lin('#f6f3ea'),sand=lin('#b69c8d'),glass=lin('#c8d4ce');
+  const h=roof-.065,base=h-6.6;
+  for(const side of [-1,1]){
+    const wide=side===(s.index%3===0?1:-1);
+    const width=s.width*(wide?.438:.407),z=s.z+side*s.width*.23;
+    const bow=wide?.71:.25,reach=wide?1.53:1.04;
+    const edge=[[-.5,0],[-.5,reach-bow],[-.24,reach-.08],[.24,reach-.08],[.5,reach-bow],[.5,0]];
+    for(let i=1;i<edge.length;i++){
+      const [a,u]=edge[i-1],[b,v]=edge[i];
+      const dz=(b-a)*width,dx=v-u,len=Math.hypot(dx,dz);
+      const n=[dz/len,0,-dx/len];
+      const A=y=>[x+u,y,z+a*width],B=y=>[x+v,y,z+b*width];
+      const U=i===1?-.25:2*a+1,V=i===5?2.25:2*b+1;
+      for(const y of [base,base+3.26]){
+        const top=y===base?base+3.26:h-.23;
+        facade.quad(A(y+.23),B(y+.23),B(top),A(top),n,
+          [[U,0],[V,0],[V,1],[U,1]],glass,id,[.73,.73,1,1]);
+      }
+      for(const y of [base,base+3.26,h-.23])
+        body.quad(A(y),B(y),B(y+.23),A(y+.23),n,uv,trim);
+      if(!dz)continue;
+      body.quad([x,h,z+a*width],[x,h,z+b*width],B(h),A(h),up,uv,sand);
+      body.quad(A(base),B(base),[x,base,z+b*width],[x,base,z+a*width],[0,-1,0],uv,sand);
+    }
+  }
 }

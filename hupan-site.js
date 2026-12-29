@@ -14,6 +14,16 @@ const waterE=['xx-x-x','-xoz','zozz','xx-xzx','x-ol-x','-xx-x-'];
 function poolAt({front,x,z,depth,pitch,group,j}){
   const w=front>0,type=(w?waterW:waterE)[group][j];
   if(type==='-')return null;
+  // Unlike the northern oval this basin narrows between two lobes.
+  // The path north of it and the tree belt east of it constrain the fit.
+  if(!w&&group===2&&j===1){
+    const half=[[203.8,0],[204.05,1.49],[204.86,2.76],[206.28,3.54],
+      [207.96,3.72],[209.72,3.29],[211.2,2.97],[212.67,3.23],
+      [214.24,3.58],[216.08,3.29],[217.49,2.65],[218.38,1.48],[218.65,0]];
+    const p=half.map(([x,v])=>[x,z-v]);
+    for(const [x,v] of half.slice(1,-1).reverse())p.push([x,z+v]);
+    return {type,p,bounds:[203.8,z-3.72,218.65,z+3.72]};
+  }
   const rear=x-front*depth/2;
   const a=w?127.15:rear+(type==='z'?8:4.35),b=w?rear-6.78:type==='z'?a+5.4:218.65;
   const width=type==='z'?pitch-4:type==='o'?pitch*.62:type==='l'?pitch-3:w?5.6:5;

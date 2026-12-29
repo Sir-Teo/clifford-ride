@@ -58,6 +58,9 @@ function partition(geometry,work) {
 // A narrow inspection lens can resolve the same feature farther away.
 const closeFoliage=new Set(['gardenLeaf','qianseLeaves','gardenSpray','vergeSprays',
   'dquFoliage','lakeLeaves','walkBlade']);
+// At street level the outer part of the frustum can include most of
+// Qifu. Limit fine ground finishes at that distance in compact views.
+const groundFinish=new Set(['kerb','hedge','pave','lane']);
 const smallTrim=new Set(['crack','flowerRail','walkupIron','cultureTrim','huoliCarving',
   'kyLight','martPearl']);
 
@@ -70,7 +73,7 @@ export function staticRange(mesh,name,work,compact=false) {
   if(count<3000)return;
   const bounds=geometry.boundingBox.clone().expandByScalar(.01);
   const parts=material.transparent || count<6000?null:partition(geometry,work);
-  const reach=compact?(closeFoliage.has(name)?255:smallTrim.has(name)?390:0):0;
+  const reach=compact?(closeFoliage.has(name)?255:smallTrim.has(name)?390:groundFinish.has(name)?800:0):0;
   bindRange(mesh,bounds,parts,count,reach);
 }
 

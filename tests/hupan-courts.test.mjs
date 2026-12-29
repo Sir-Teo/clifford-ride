@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
-import {compactHupanCourt} from '../compact-hupan-courts.js';
+import {compactHupanCourt,gardenBays} from '../compact-hupan-courts.js';
 import {hupanDeckTint,hupanYard} from '../hupan-east.js';
 import {fitHupan} from '../hupan-site.js';
 import {hupanPathFloor} from '../hupan-paths.js';
@@ -80,4 +80,37 @@ test('the two villa entrances preserve both approaches and all eligible warning 
   }
   const tiles=crossingTiles(new Map([[road,[166.2]]]),W.D,clear);
   assert.equal(tiles.geometry.attributes.position.count,8);
+});
+
+test('the blue basin has two lobes, a narrow waist and an inset ring',()=>{
+  const s=sites.find(t=>t.front<0&&t.index===11),{p}=s.pool;
+  const upper=p.slice(0,13);
+  assert.ok(upper[6][1]>upper[4][1]+.5&&upper[6][1]>upper[8][1]+.5);
+  const cells={},buf=m=>cells[m]??=new W.Buf(),walls=[];
+  compactHupanCourt({buf,lin:W.lin,walls},s);
+  let vertices=0;
+  const mesh=cells.plain;
+  for(let i=0;i<mesh.nv;i++){
+    const [x,y,z]=mesh.P.subarray(3*i,3*i+3);
+    if(Math.abs(y-s.base-s.deck-.061)>.001)continue;
+    assert.ok(W.inside(p,x,z));
+    vertices++;
+  }
+  assert.equal(vertices,40);
+  for(const [x,z] of p)assert.ok(walls.some(([a,b])=>a===x&&b===z));
+});
+
+test('both garden bays stay above the ground floor and behind the pool edge',()=>{
+  for(const s of sites.filter(t=>t.front<0&&t.group===2)){
+    const body=new W.Buf(),glass=new W.Buf();
+    const x=s.x+s.depth*.5+1.8,roof=s.base+10.3;
+    gardenBays(body,glass,s,x,roof,4,W.lin);
+    assert.ok(glass.nv>0&&(body.ni+glass.ni)/3<140);
+    for(const m of [body,glass])for(let i=0;i<m.nv;i++){
+      const [X,y,z]=m.P.subarray(3*i,3*i+3);
+      assert.ok(X>=x-.001&&X<s.pool.bounds[0]-.2);
+      assert.ok(y>s.base+3&&y<=roof);
+      assert.ok(Math.abs(z-s.z)<s.width/2);
+    }
+  }
 });
