@@ -1,13 +1,14 @@
 // Main Clifford School entrance on 学院路. Cameras and placement notes
 // in docs/academy-entrance.md. Local x looks into the school, +z is south.
 import {at as roadAt,roadCell} from './road-surface.js';
-import {walkAxis} from './academy-drive-grade.js';
+import {walkAxis,gateLanding} from './academy-drive-grade.js';
 import {schoolBorder,schoolPalms,topiary} from './xueyuan-planting.js';
 import {driveGates} from './academy-drive-gates.js';
 
-const x=251.5,z=-154.45,white='#f0efea',edge='#cccac3',trim='#e6e3d9',dark='#343435';
+const x=251.5,z=gateLanding.z,white='#f0efea',edge='#cccac3',trim='#e6e3d9',dark='#343435';
 const uv=[[0,0],[1,0],[1,1],[0,1]],up=[0,1,0];
 const both=[-1,1];
+const piers=[4.08,8.14,12.19,15.31,16.31,18.73];
 
 // Only the name around the rim is clear in the school film. Keep the
 // book, initials and gold ribbon an original school-themed design.
@@ -36,8 +37,16 @@ function portico({box,cyl,solid,ground,sign,buf,lin}){
   const h=ground(x,z)+.39;
   // Pairs of round columns at the two returns and on each side of the
   // pedestrian entrance. Keep their capitals on a common horizontal line.
-  for(const dir of both)for(const u of [10.7,16.85,18.73])for(const d of [-1.13,1.13]){
+  for(const dir of both)for(const u of piers)for(const d of [-1.13,1.13]){
     const X=x+d,Z=z+dir*u,Y=ground(X,Z);
+    // Slender round shafts and a plain square head beneath the name.
+    // Only the groups under the projecting ends have deep plinths.
+    if(u<16){
+      cyl('white',X,Y-.086,Z,.232,h+4.398-Y,white,12);
+      box('white',X,h+4.296,Z,.508,.173,.497,trim);
+      solid(X,Z,.464,.464);
+      continue;
+    }
     box('white',X,Y-.18,Z,.737,.73,.737,trim);
     box('plain',X,Y-.096,Z,.754,.247,.754,'#b3ab9c');
     box('white',X,Y+.55,Z,.812,.124,.812,edge);
@@ -54,9 +63,9 @@ function portico({box,cyl,solid,ground,sign,buf,lin}){
   // two deeper beams, with a transverse seam above each pair of columns.
   for(const s of both){
     box('white',x+s*1.132,h+4.291,z,.49,.182,38.92,'#e0ded9');
-    for(const u of [10.7,16.85,18.73]){
+    for(const u of piers){
       box('white',x,h+4.339,z+s*u,2.136,.123,.136,trim);
-      for(const t of both)box('white',x+1.299*t,h+4.287,z+s*u,.713,.79,.653,white);
+      for(const t of both)box('white',x+1.299*t,h+4.287,z+s*u,.713,.79,u<16?.489:.653,white);
     }
   }
   for(let j=-2;j<=2;j++)box('white',x,h+4.435,z+4.277*j,1.794,.04,4.246,'#fffefa');
@@ -89,7 +98,7 @@ function portico({box,cyl,solid,ground,sign,buf,lin}){
       box('metal',x-1.669,h+6.88,z+dir*u,.138,.156,.18,'#736f68');
       box('metal',x-1.748,h+6.897,z+dir*u,.097,.137,.153,'#26282a');
     }
-    for(const u of (dir<0?[0,5.31,10.74,16.92,19.27]:[5.31,10.74,16.92,19.27])){
+    for(const u of (dir<0?[0,...piers]:piers)){
       const X=x-(u<16?1.811:1.874),Z=z+dir*u;
       cyl('metal',X,h+4.982,Z,.118,.102,'#777269',10,.134);
       cyl('white',X,h+4.952,Z,.083,.034,'#fff1c5',10,.096);
@@ -139,12 +148,12 @@ function ironwork({ground,box,solid,buf,lin}){
   // Eight pale ovals stand out against the black iron in the 2026
   // newspaper photograph. The subjects are too small to read. Use a
   // simple open book, built into the same metal batch as the pickets.
-  const plate=buf('metal',x,z);
+  const face=x-1.13,plate=buf('metal',face,z);
   const colors=['#7b776a','#e6e5d5','#fcf9ec','#39606d','#759e93'].map(c=>lin(c));
   function oval(Z){
-    const Y=ground(x,Z)+1.083;
+    const Y=ground(face,Z)+1.21;
     for(const s of both){
-      const p=(u,v,d)=>[x+s*d,Y+v,Z-s*u];
+      const p=(u,v,d)=>[face+s*d,Y+v,Z-s*u];
       const q=(a,b,c,d,i)=>plate.quad(a,b,c,d,[s,0,0],uv,colors[i]);
       const pt=(i,r)=>p(.603*r*Math.cos(i*Math.PI/8),.395*r*Math.sin(i*Math.PI/8),.059);
       for(let i=0;i<16;i++){
@@ -159,6 +168,16 @@ function ironwork({ground,box,solid,buf,lin}){
       }
     }
   }
+  // Crosses and centre bosses occupy alternating squares of the upper
+  // band on the fixed frames and on the leaves facing into the walk.
+  const iron=lin(dark);
+  function cross(p,folded){
+    for(const s of both){
+      const n=folded?[0,0,s]:[s,0,0];
+      for(const d of both)plate.quad(p(s,-1,-d-.13),p(s,-1,-d+.13),p(s,1,d+.13),p(s,1,d-.13),n,uv,iron);
+      plate.quad(p(s,-.32,-.29),p(s,-.32,.29),p(s,.32,.29),p(s,.32,-.29),n,uv,iron);
+    }
+  }
   function rail(X,a,b){
     const n=Math.ceil((b-a)/.241),g=ground(X,(a+b)/2);
     for(let j=0;j<=n;j++){
@@ -166,54 +185,66 @@ function ironwork({ground,box,solid,buf,lin}){
       box('metal',X,g+.084,Z,t,1.924,t,dark);
     }
     for(const h of [.139,.534,1.689,1.941])box('metal',X,g+h,(a+b)/2,.069,.067,b-a,dark);
-    // Crosses and small centre bosses occupy alternating squares of the
-    // upper band. Use a single double-sided strip per diagonal.
-    if(X===x){
-      const w=(b-a)/n,iron=lin(dark),Y=g+1.847;
+    if(X===face){
+      const w=(b-a)/n,Y=g+1.847;
       for(let j=1;j<n;j+=2){
         const Z=a+(j+.5)*w;
-        const p=(s,t,u)=>[x+.019*s,Y+.111*t,Z+u*w*.5];
-        for(const s of both){
-          for(const d of both)plate.quad(p(s,-1,-d-.13),p(s,-1,-d+.13),p(s,1,d+.13),p(s,1,d-.13),[s,0,0],uv,iron);
-          plate.quad(p(s,-.32,-.29),p(s,-.32,.29),p(s,.32,.29),p(s,.32,-.29),[s,0,0],uv,iron);
-        }
+        cross((s,t,u)=>[face+.019*s,Y+.111*t,Z+u*w*.5],false);
       }
     }
     solid(X,(a+b)/2,.08,b-a);
   }
   for(const dir of both){
     const span=(X,a,b)=>rail(X,Math.min(z+dir*a,z+dir*b),Math.max(z+dir*a,z+dir*b));
-    span(x,2.013,10.3);span(x,10.33,19.86);
-    // Low white sill under the fixed panels. The photographed gate
-    // rises to meet in the middle. Fold each leaf back on the school
-    // side here so the whole paved walk remains open at head height.
-    for(const [a,b] of [[4.08,10.3],[10.33,16.84],[16.84,19.86]]){
-      const Z=z+dir*(a+b)/2,Y=ground(x,Z);
-      box('white',x,Y-.085,Z,.265,.409,b-a,trim);
-      box('plain',x,Y+.318,Z,.311,.049,b-a,'#b4aa99');
-      box('white',x,Y+.367,Z,.286,.046,b-a,white);
+    // Each fixed panel seats between round columns on a low masonry sill.
+    // The two wider bays are each split into two frames in the front photo.
+    for(let i=0;i<piers.length-1;i++){
+      const a=piers[i]+.2,b=piers[i+1]-.2,d=b-a;
+      const Z=z+dir*(a+b)/2,Y=ground(face,Z);
+      span(face,a,b);
+      box('white',face,Y-.085,Z,.265,.409,d,trim);
+      box('plain',face,Y+.318,Z,.311,.049,d,'#b4aa99');
+      box('white',face,Y+.367,Z,.286,.046,d,white);
+      if(i<2){
+        for(const k of both)box('metal',face,Y+.39,Z+k*.052,.089,1.62,.053,dark);
+        for(const k of both)oval(Z+k*d*.25);
+      }
     }
-    const hinge=z+dir*2.013,H=ground(x,hinge);
-    box('white',x,H-.086,z+dir*6.17,.373,2.3,.337,white);
-    box('white',x,H+2.21,z+dir*6.17,.416,.081,.406,trim);
-    for(let j=0;j<9;j++){
-      const t=j/8,Z=hinge+dir*t*1.94;
-      box('metal',x+.177,H+.177,Z,.045,1.83+.368*t,.044,dark);
+    // At the end the grille returns to the square pier at the driveway.
+    const ret=z+dir*18.73;
+    for(const h of [.14,.535,1.69,1.94])
+      box('metal',x-.57,ground(x,ret)+h,ret,1.16,.069,.066,dark);
+    for(let i=0;i<5;i++){
+      const X=x-.817+.202*i;
+      box('metal',X,ground(x,ret)+.088,ret,.04,1.924,.04,dark);
     }
-    box('metal',x+.177,H+2.163,hinge+dir*.97,.072,.063,2.022,dark,0,-dir*Math.atan2(.368,1.94));
-    box('metal',x+.177,H+.156,hinge+dir*.97,.062,.059,2.01,dark);
-    for(const d of [4.92,8.23,13.51,17.76])oval(z+dir*d);
-    for(const h of [.24,1.74]){
-      box('metal',x+.054,ground(x,z+dir*2.15)+h,z+dir*2.16,.067,.113,.374,'#55524c');
-      box('metal',x+.054,ground(x,z+dir*10.3)+h,z+dir*10.293,.079,.131,.38,'#615c54');
+    solid(x-.57,ret,1.14,.08);
+    span(x,18.73,19.89);
+
+    // Fold both leaves into the court. Their top rails rise from the
+    // hinge to the meeting stile above the sloping tiled landing.
+    const hinge=z+dir*3.71,A=gateLanding.x,B=gateLanding.end;
+    const y=ground(A,hinge)+.122,rise=ground(B,hinge)+.122-y,L=B-A;
+    for(let j=0;j<=16;j++){
+      const t=j/16,w=j%8?.034:.069;
+      box('metal',A+t*L,y+.086+t*rise,hinge,w,1.883+.429*t,w,dark);
+      if(j%2)cross((s,v,u)=>{
+        const a=(j+.5+.5*u)/16;
+        return [A+a*L,y+1.816+a*rise+.109*v,hinge+.019*s];
+      },true);
     }
+    for(const [h,d] of [[.106,rise],[1.689,rise],[1.942,rise],[1.942,rise+.429]]){
+      box('metal',(A+B)/2,y+h+d/2-.028,hinge,Math.hypot(d,L)+.044,.056,.064,dark,0,0,Math.atan2(d,L));
+    }
+    for(const h of [.32,1.72]){
+      box('metal',A,y+h,hinge+dir*.117,.121,.084,.277,'#55524c');
+      box('metal',A,y+h-.052,hinge,.068,.184,.074,dark);
+    }
+    solid((A+B)/2,hinge,L+.072,.082);
     const Z=z+dir*20.12,Y=ground(x,Z);
     box('white',x,Y-.288,Z,.6,2.646,.587,white);
     box('white',x,Y+2.35,Z,.75,.134,.764,edge);
     solid(x,Z,.619,.59);
-    // Folded leaf, hinge, and stop wheel on the approach side.
-    span(x-.302,18.24,19.89);
-    box('metal',x-.33,Y+.092,Z-dir*1.89,.089,.178,.181,dark);
   }
 }
 
@@ -227,7 +258,7 @@ function beds(W){
       box('hedge',X+.855,ground(X+.855,Z)-.12,Z,.947,1.267,1.46,'#7e3740');
     }
     solid(248.28,z+dir*10.97,1.855,17.24);
-    for(const [d,X,potted] of [[3.22,250.294,true],[15.64,249.735,false]]){
+    for(const [d,X,potted] of [[3.067,249.76,true],[14.35,249.39,false]]){
       const Z=z+dir*d,Y=ground(X,Z);
       if(potted){
         cyl('plain',X,Y-.042,Z,.398,.155,'#644632',12);
@@ -236,7 +267,7 @@ function beds(W){
         cyl('plain',X,Y+.621,Z,.493,.013,'#503e2b',12);
       }
       cyl('plain',X,Y-.085,Z,.116,1.387,'#584c38',8);
-      topiary(W,X,Y+1.583,Z,potted?1.007:.858,potted);
+      topiary(W,X,Y+1.583,Z,potted?.917:.827,potted);
       solid(X,Z,potted?1:.37,potted?1:.37);
     }
   }
@@ -281,15 +312,15 @@ function pavement(W){
   const courses=[-1.74,-1.625,-1.417,-.945,-.472,0,.472,.945,1.417,1.625,1.74];
   for(let i=0;i<16;i++){
     const a=246.8+i*.46,b=a+.46;
+    const outer=i<8;
     const P=(x,d,h=.122)=>{
-      const v=walkAxis(x)+d;
+      const v=outer?walkAxis(x)+d:z+gateLanding.half*d/1.74;
       return [x,ground(x,v)+h,v];
     };
     for(let j=0;j<courses.length-1;j++){
       const d=courses[j],D=courses[j+1];
       // Worn open pavers between the street and the light tiles at the
       // threshold. Preserve both heights at the join on the sloping walk.
-      const outer=i<8;
       const C=outer?(j<3||j>6?moss:wear):j===0||j===9||i===8?rim:j===1||j===8?sand:grey;
       const c=C.map(t=>t*(.926+.042*Math.cos(18.7*j+7*i)));
       const k=outer?1.45:.54;
@@ -298,6 +329,10 @@ function pavement(W){
     }
     for(const dir of both){
       const d=dir*1.74;
+      if(i===8){
+        const point=h=>[a,ground(a,walkAxis(a)+d)+h,walkAxis(a)+d];
+        paving.quad(point(-.037),point(.122),P(a,d),P(a,d,-.037),[-1,0,0],uv,rim);
+      }
       paving.quad(P(a,d,-.037),P(b,d,-.037),P(b,d),P(a,d),[0,0,dir],uv,rim);
     }
   }

@@ -4,7 +4,10 @@ import {Box3,Frustum,Group,Matrix4,PointLight,Vector3} from './lib/three.module.
 import {makeSchoolRoom} from './school-room.js';
 import {makeStudio,danceViews} from './school-dance.js';
 import {makeFitness,fitnessViews} from './school-fitness.js';
-import {makeArena,arenaViews} from './school-arena.js';
+import {makeStage,makeAlumni,makeFarAlumni,stageViews} from './school-stage.js';
+import {chairZ,farSeats} from './school-assembly.js';
+import {stairHeight,walkLevels} from './school-walk.js';
+import {makeArena,arenaViews,apronOffset} from './school-arena.js';
 import {hallViews,makeBadminton} from './school-badminton.js';
 import {stairWell,stairY,stairPass,stairReturn,storey,topFloor,axis,entry,passage,northPassage,sportsStair} from './school-sports-stair.js';
 import {courtHall,courtDoors} from './school-court-hall.js';
@@ -17,14 +20,22 @@ export function recreationWalk(S,ground,compact){
   const outer=doorFor('sports'),{x:front,z:Z,h:angle}=outer;
   const X=front+3.7,y=rampLevel(front,Z,ground),layer=recreationLayer;
   const gym=X+40.5,weight=X+1.22,north=Z-7.82;
+  // Fit the spring set between the studio and the south court door.
+  // Its audience is 58 model centimetres below the performers.
+  const cx=277.25,cz=-358.48,k=.85,apron=gym+apronOffset;
+  const threshold=cz-8.5*k;
+  const inConcert=(x,z)=>x>277.12&&x<287.02&&z>=threshold&&z< -351.25;
   const shots={};
+  shots.stage=stageViews.map(([u,h,v,a,...opt],i)=>i<6?
+    [cx+k*v,y+k*(h+.58),cz-k*u,a-90,...opt]:
+    [apron-v,y+h,Z+u,a+90,...opt]);
   for(const [id,views] of [['dance',danceViews],['fitness',fitnessViews],['arena',arenaViews]]){
     shots[id]=views.map(([u,h,v,a,...rest])=>id==='fitness'?[weight+u,y+h,north+v,a,...rest]:
       [(id==='arena'?gym:X)-v,y+h,Z+u,a+90,...rest]);
   }
   const modelY=landings.hall[3],upperY=y+topFloor;
   shots.hall=hallViews.map(([x,h,...rest])=>[x,h-modelY+upperY,...rest]);
-  const doors=foyerDoors('sports').filter(d=>d.id!=='hall'),body={y:0};
+  const doors=foyerDoors('sports').filter(d=>d.id!=='hall'&&d.id!=='stage'),body={y:0};
   const place=(id,doors,exit)=>({id,labels:names(id),body,outer,doors,exit});
   const foyer=place('sports',doors,{x:0,z:3.99});
   const corridor=place('sports',courtDoors,{x:0,z:-9.63});
@@ -32,13 +43,17 @@ export function recreationWalk(S,ground,compact){
   const studio=place('dance',[],doors.find(d=>d.id==='dance'));
   const fitness=place('fitness',[],{x:1.91,z:5.55});
   const arena=place('arena',[],{x:0,z:22.51});
+  const concert=place('stage',[],{x:8.9,z:9.235});
+  const assembly=place('stage',[],{x:0,z:31.29});
   const hall4=place('hall',[],{x:entry-.36,z:axis});
   const stair=place('sports',[],{x:0,z:0});
   stair.stairs=true;
-  function arrival(d,turn=0,id='dance'){
+  function arrival(d,turn=0,id='dance',shot=0){
     const [u,v,a]=landings[id];
     const p=d?doorstep(d):doorstep({x:u,z:v,h:a*Math.PI/180},-1.16);
     if(id==='hall')return {...p,y:upperY,dx:0,dz:0};
+    if(id==='stage')return shot>=6?{x:gym+6,y,z:Z,h:angle,dx:0,dz:0}:
+      {x:cx+k*p.z,y,z:cz-k*p.x,h:p.h-angle,dx:0,dz:0};
     if(id==='fitness')return {x:weight+p.x,y,z:north+p.z,h:p.h,dx:0,dz:0};
     return {x:(id==='arena'?gym:X)-p.z,y,z:Z+p.x,h:p.h+angle+turn,dx:0,dz:0};
   }
@@ -46,7 +61,7 @@ export function recreationWalk(S,ground,compact){
     return x>=entry&&x<=324.8&&z>=-396.6&&z<=-356.6;
   }
   function inside(x,z){
-    if(stairWell(x,z)||passage(x,z)||upstairs(x,z))return true;
+    if(stairWell(x,z)||passage(x,z)||upstairs(x,z)||inConcert(x,z))return true;
     const u=z-Z,v=X-x;
     if(v<=-18.42)return v>=-58.72&&Math.abs(u)<18.02;
     if(v<=-14.42)return Math.abs(u)<9.2;
@@ -57,12 +72,18 @@ export function recreationWalk(S,ground,compact){
   function location(p){
     if(!inside(p.x,p.z))return;
     const h=p.y-y,u=p.z-Z,v=X-p.x;
+    body.y=0;body.scale=1;
     if(stairWell(p.x,p.z)||h>topFloor-.5&&upstairs(p.x,p.z)||passage(p.x,p.z)){
       body.x=p.x;body.z=p.z;body.h=p.h;body.dx=p.dx;body.dz=p.dz;
       if(h>topFloor-.5&&upstairs(p.x,p.z))return hall4;
       [stair.exit.x,stair.exit.z]=stairReturn(p.x,p.z,h);
       stair.storey=1+Math.round(h/storey);
       return stair;
+    }
+    if(inConcert(p.x,p.z)){
+      body.scale=k;body.x=(cz-p.z)/k;body.z=(p.x-cx)/k;body.y=h/k-.58;
+      body.h=p.h+angle;body.dx=-p.dz/k;body.dz=p.dx/k;
+      return concert;
     }
     if(u< -2.5&&v> -14.42){
       body.x=p.x-weight;body.z=p.z-north;
@@ -72,6 +93,10 @@ export function recreationWalk(S,ground,compact){
     body.x=u;body.z=v;body.h=p.h-angle;
     body.dx=p.dz;body.dz=-p.dx;
     if(v<=-18.42){
+      if(p.x>gym+4&&Math.abs(u)<9.4){
+        body.z=apron-p.x;
+        return assembly;
+      }
       body.z=gym-p.x;
       arena.exit.x=u<0?-5.25:5.25;
       return arena;
@@ -95,7 +120,16 @@ export function recreationWalk(S,ground,compact){
     return {room,group};
   }
   function lobby(W){makeFoyer(W,'sports');courtHall(W)}
-  let hall,dance,weights,court,lights,link,steps,badminton;
+  let hall,dance,weights,court,lights,link,steps,badminton,music,event;
+  function alumni(W){
+    makeAlumni(W);
+    // Share both display textures and the local light volume at any distance.
+    W.mats.alumni.name=W.mats.marquee.name='screen';
+    W.mats.far=W.mats.plain.clone();W.mats.far.name='far';
+    farSeats(W);
+    const far=f=>(_,...args)=>f('far',...args);
+    makeFarAlumni({buf:far(W.buf),lin:W.lin,panel:far(W.panel),plane:far(W.plane)});
+  }
   // The fourth floor above the 10.06 m arena leaves 13.5 m to the
   // parapet. Lower only the clerestory and lattice, never the nets,
   // doors, baskets or players. The lighting and floor remain in metres.
@@ -128,8 +162,8 @@ export function recreationWalk(S,ground,compact){
       hall.group.add(lights);
     }else if(eye>y+16||r>43**2&&!inside(x,z)){
       release(hall);release(dance);release(weights);release(court);
-      release(steps);release(link);release(badminton);
-      dance=weights=court=hall=lights=link=steps=badminton=null;
+      release(steps);release(link);release(badminton);release(music);release(event);
+      music=event=dance=weights=court=hall=lights=link=steps=badminton=null;
       return;
     }
     const h=eye-y,upper=h>8.5,well=stairWell(x,z),route=passage(x,z);
@@ -145,19 +179,28 @@ export function recreationWalk(S,ground,compact){
     if(steps){steps.group.visible=well||route||upper;steps.room.setSky(time,rain)}
     if(link){link.group.visible=!upper;link.room.setSky(time,rain)}
     if(badminton){badminton.group.visible=upper;badminton.room.setSky(time,rain,true)}
+    const south=!above&&inConcert(x,z);
+    if(!music&&!above&&(south||Math.abs(u)<9.24&&v< -14.21&&v> -19.6)){
+      music=mount(makeStage,'Spring concert · 春季音乐会',cx,cz,angle,y+.58*k,walkLevels('stage'));
+      music.group.scale.setScalar(k);
+    }
+    if(music&&(above||v> -5)){release(music);music=null}
     // No court, workout gear or mirror on a street drive. Unload the
     // side rooms when a player crosses to the far side of the courts.
     if(!above&&!dance&&d<1.64&&v> -12&&u> -2.6&&(Math.abs(u)<2.6||inside(x,z)))
       dance=mount(makeStudio,'Dance · 舞蹈室');
     if(!above&&!weights&&d<.2&&v> -14.42&&u<2.6&&inside(x,z))
       weights=mount(makeFitness,'Weight room · 健身室',weight,north,0);
-    if(!above&&!court&&v< -7.2&&inside(x,z)&&(v< -14.42||Math.abs(u)<2.6))
+    if(!above&&!south&&!court&&v< -7.2&&inside(x,z)&&(v< -14.42||Math.abs(u)<2.6))
       court=mount(makeArena,'First floor gym · 一楼球场',gym);
-    if(d>9||v< -24||well||route&&z< -386||upper){release(dance);release(weights);dance=weights=null}
-    if(court&&(v>1.5||well||route&&z< -387||upper)){release(court);court=null}
+    if(south||d>9||v< -24||well||route&&z< -386||upper){release(dance);release(weights);dance=weights=null}
+    if(court&&(v>1.5||well||route&&z< -387||upper)){
+      release(court);release(event);court=event=null;
+    }
+    if(court&&!event&&!south&&v< -13.85)event=mount(alumni,'Alumni assembly · 校友会成立大会',apron,Z,-angle,y,[]);
     hall.group.visible=inside(x,z)||d>-.5&&Math.abs(u)<2.6+Math.max(d,0)*1.3;
     hall.room.setSky(time,rain);
-    for(const p of [dance,weights,court])if(p){
+    for(const p of [dance,weights,court,music,event])if(p){
       p.group.visible=d<.35;
       p.room.setSky(time,rain);
     }
@@ -175,6 +218,10 @@ export function recreationWalk(S,ground,compact){
         };
         point(a,270,Math.min(h+1.3,topFloor+3),axis,289,-382);
         point(b,route?285:274,h+.9,route?-387:axis,310,-370);
+      }else if(south){
+        a.position.set(12.3,4.39,-12);
+        b.position.set(18.66,4.21,-15.5);
+        a.intensity=b.intensity=49;a.distance=b.distance=14;
       }else if(v< -17){
         const t=Math.min(1,(-v-17)/6);
         a.position.set(-7*t,3+4*t,-15-13*t);
@@ -191,6 +238,10 @@ export function recreationWalk(S,ground,compact){
   function level(x,z,feet=y){
     if(stairWell(x,z))return y+stairY(x,z,feet-y);
     if(feet>upperY-.45&&upstairs(x,z))return upperY;
+    if(inConcert(x,z)){
+      const u=(cz-z)/k,v=(x-cx)/k;
+      return y+k*(.58+(stairHeight('stage',u,v)??(v<7.8?0:-.58)));
+    }
     if(inside(x,z))return y;
   }
   function pass(x,z,eye,feet=y){
@@ -203,6 +254,13 @@ export function recreationWalk(S,ground,compact){
       return badminton.room.floors[0].safe(x,z,camera);
     }
     if(h>1.1&&x>=265&&x<334&&z>=-397.4&&z< -351.4)return false;
+    if(x>277.12&&x<287.12&&z>=threshold-.49&&z< -351.25){
+      if(!music||camera&&(look<.08||look>5.74))return false;
+      if(z<threshold+.47)return Math.abs(x-285.1)<(camera?.739:.584)&&(!camera||look<2.39);
+      const a=(cz-z)/k,b=(x-cx)/k,floor=level(x,z,feet)-y;
+      if(camera?look<floor+.08:Math.abs(floor-h)>.128)return false;
+      return stairHeight('stage',a,b)!=null||music.room.floors[b<7.8?1:0].safe(a,b,camera);
+    }
     if(passage(x,z)||z< -382.73&&z> -383.15&&x>283.48&&x<286.72){
       if(!link||camera&&(look<.11||look>(z> -383.42?2.42:3.1)))return false;
       const d=camera?.195:.333;
@@ -239,6 +297,19 @@ export function recreationWalk(S,ground,compact){
   const side=box(X+6.11,X+7.71,2.15,2.75),training=box(X+2.17,X+4.09,-2.84,-2.13);
   const left=box(gym-22.3,gym-21.62,-6.56,-3.94),right=box(gym-22.3,gym-21.62,3.94,6.56);
   const topDoor=new Box3(new Vector3(entry-.12,upperY,axis-1.13),new Vector3(entry+.48,upperY+2.43,axis+1.13));
+  const musicDoor=box(284.08,286.11,8.05,8.4);
+  // All seats in a row occupy a contiguous range of the same buffer.
+  // Clip the unused ends without splitting up the batch or collision map.
+  const rows=chairZ.map(v=>new Box3(new Vector3(apron-v-.26,y,Z-5.26),new Vector3(apron-v+.26,y+.86,Z+5.26)));
+  function trimSeats(m,near){
+    let a=0,b=near?rows.length:0;
+    while(a<b&&!view.intersectsBox(rows[a]))a++;
+    while(b>a&&!view.intersectsBox(rows[b-1]))b--;
+    m.visible=b>a;
+    const n=m.geometry.index.count/rows.length;
+    m.geometry.setDrawRange(a*n,(b-a)*n);
+  }
+  const backdrop=new Box3(new Vector3(apron-26.86,y,Z-8.7),new Vector3(apron-12,y+7.72,Z+8.7));
   const stairsIn=box(283.45,286.79,-9.32,-9.05);
   function enclosed(cam){
     const {x,z,y:eye}=cam.position,u=z-Z,v=X-x;
@@ -249,6 +320,14 @@ export function recreationWalk(S,ground,compact){
     if(steps)steps.group.visible=well||(upper?view.intersectsBox(topDoor):route&&z<axis+2.36);
     if(link)link.group.visible=!upper&&(route||well&&eye-y<3.55&&x>268.46||v< -10.15&&v> -20.9&&view.intersectsBox(stairsIn));
     if(badminton)badminton.group.visible=upper&&(!well||view.intersectsBox(topDoor));
+    const south=!upper&&inConcert(x,z),visibleDoor=view.intersectsBox(musicDoor);
+    if(music)music.group.visible=south||!upper&&!well&&!route&&v< -14.14&&v> -19.59&&visibleDoor;
+    if(event)event.group.visible=false;
+    if(south){
+      for(const p of [weights,court,dance,link])if(p)p.group.visible=false;
+      for(const m of hall.group.children)if(m.isMesh)m.visible=visibleDoor;
+      return true;
+    }
     if(well||upper||route){
       for(const p of [weights,court,dance])if(p)p.group.visible=!!(p===court&&route&&z> -387&&view.intersectsBox(stairsIn));
       for(const m of hall.group.children)if(m.isMesh)m.visible=route&&view.intersectsBox(stairsIn);
@@ -265,6 +344,12 @@ export function recreationWalk(S,ground,compact){
     if(weights)weights.group.visible=inWeights||v> -14.42&&atWeights&&
       (!inStudio||atDance&&-v>6.11+.36*(u-2.75));
     if(court)court.group.visible=inCourt||v< -7.2&&!inStudio&&!inWeights&&gymDoors;
+    const near=x>gym+2.1;
+    if(court)for(const m of court.group.children)if(m.material.name==='chairs')trimSeats(m,near);
+    if(event&&court.group.visible&&view.intersectsBox(backdrop)){
+      event.group.visible=true;
+      for(const m of event.group.children)m.visible=m.material.name==='screen'||(m.material.name==='far')!==near;
+    }
     const show=inCourt?gymDoors:inStudio?atDance:inWeights?atWeights:true;
     for(const m of hall.group.children)if(m.isMesh)m.visible=show;
     return inCourt||inStudio||inWeights||v< -10.21&&Math.abs(u)>1+(-v-10.21)*.157||!view.intersectsBox(opening);

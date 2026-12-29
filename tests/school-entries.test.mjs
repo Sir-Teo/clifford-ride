@@ -92,26 +92,13 @@ for(const compact of [true,false])test('Recreation Center opens east, compact='+
       assert.equal(avatar.root.parent,scene);
     }
   }
-  // Side trips preserve the correct landing, heading and door sign.
-  for(const d of foyerDoors('sports')){
-    if(['fitness','arena','dance','hall'].includes(d.id))continue;
-    const p=doorstep(d,.49);
-    at(p.x,p.z,p.h);
-    const b=walk.advance(player);
-    const {id,exit,room,marker}=walk.state;
-    assert.equal(id,d.id);
-    assert.equal(avatar.root.parent,room.scene);
-    assert.ok(walk.state.floor.safe(b.x,b.z));
-    Object.assign(b,doorstep(exit,-.27),{h:exit.h+Math.PI,dx:-Math.sin(exit.h),dz:Math.cos(exit.h)});
-    walk.advance(player);
-    assert.ok(!walk.state);
-    assert.equal(room.scene.children.length,0);
-    assert.equal(room.floors.length,0);
-    assert.equal(marker.mat.material.map.image.width,0);
-    const a=hall.location(player).body,outside=doorstep(d);
-    assert.ok(Math.hypot(a.x-outside.x,a.z-outside.z)<.001);
-    assert.ok(Math.cos(a.h-d.h)<-.99);
-  }
+  // The concert sign replaces the old trigger on a blank lobby wall.
+  const sign=foyerDoors('sports').find(d=>d.id==='stage');
+  const foot=doorstep(sign,.49);
+  at(foot.x,foot.z,foot.h);
+  assert.equal(walk.advance(player),undefined);
+  assert.equal(avatar.root.parent,scene);
+  assert.equal(hall.location(player).id,'sports');
   const cam=new PerspectiveCamera(56,1.3,.1,800);
   cam.position.set(270,y+1.6,G);
   cam.rotation.y=Math.PI/2;
@@ -442,4 +429,74 @@ for(const compact of [true,false])test('both basketball exits, weight room and t
   assert.ok(!find(1)&&find(2));
   site.update(352,G,0,0,32);
   for(let i=0;i<3;i++)assert.ok(!find(i));
+}));
+
+for(const compact of [true,false])test('spring concert and assembly share the court junction, compact='+compact,()=>fixtures(()=>{
+  const scene=new Scene(),site=schoolDoor(scene,()=>30,compact),hall=site.teaching(G);
+  const concert=hall.arrival(null,0,'stage'),photo=hall.arrival(null,0,'stage',6),y=concert.y;
+  const group=id=>scene.getObjectByName(id);
+  const event='Alumni assembly · 校友会成立大会',set='Spring concert · 春季音乐会';
+  for(const p of [concert,photo]){
+    assert.equal(hall.location(p).id,'stage');
+    site.update(p.x,p.z,0,0,p.y+1.62);
+    assert.equal(site.pass(p.x,p.z,null,p.y),true);
+    if(p===concert)assert.ok(group(set)&&!group(event),'only the concert at the south entrance');
+  }
+  const actor=group(set),props=group(event),court=group('First floor gym · 一楼球场');
+  const chairs=court.children.find(m=>m.material.name==='chairs');
+  const far=props.children.find(m=>m.material.name==='far');
+  const screens=props.children.filter(m=>m.material.name==='screen');
+  assert.equal(screens.length,2);
+  const camera=new PerspectiveCamera(56,1.3,.1,800);
+  camera.rotation.y=-Math.PI/2;
+  for(const x of [300,320,325,312,300]){
+    site.update(x,G,0,0,y+1.62);
+    camera.position.set(x,y+1.62,G);
+    assert.ok(hall.enclosed(camera));
+    assert.ok(props.visible&&screens.every(m=>m.visible));
+    assert.equal(chairs.visible,x>310&&x<325);
+    const {geometry:g}=chairs;
+    assert.equal(g.drawRange.start,x===325?g.index.count:0);
+    if(x===320)assert.ok(g.drawRange.count>0&&g.drawRange.count<g.index.count);
+    else assert.equal(g.drawRange.count,x===312?g.index.count:0);
+    assert.equal(far.visible,x===300);
+    assert.ok(!actor.visible&&group(event)===props);
+    assert.equal(site.pass(320,G),true);
+    assert.equal(site.pass(320,G+2.767),false);
+    hall.restore();
+  }
+  const doorZ=-365.705;
+  site.update(285.1,doorZ,0,0,y+1.62);
+  assert.equal(site.pass(284.11,doorZ),false,'west jamb');
+  assert.equal(site.pass(286.09,doorZ),false,'east jamb');
+  assert.equal(site.pass(285.1,doorZ,y+2.65),false,'lintel');
+  scene.updateMatrixWorld();
+  const meshes=[...actor.children,...group('Recreation Center · 体艺综合楼').children.filter(m=>m.isMesh)];
+  for(const m of meshes){
+    const bounds=m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);
+    assert.ok(bounds.min.x>=264.7&&bounds.max.x<=334.6&&bounds.min.z>=-397.4&&bounds.max.z<=-350.5,m.parent.name);
+  }
+  for(const sign of [-1,1]){
+    const ray=new Raycaster(new Vector3(285.1,y+1.61,doorZ-2*sign),new Vector3(0,0,sign),0,4);
+    assert.equal(ray.intersectObjects(meshes,false).length,0,'unobstructed doorway');
+  }
+  let feet=y;
+  const path=[[285.1,-368.7],[285.1,-352.46],[282.6,-352.46],[282.67,-358.5],[280.65,-358.5]];
+  const route=[...path,...path.slice(0,-1).reverse()];
+  for(let i=1;i<route.length;i++){
+    const [x,z]=route[i-1],[a,b]=route[i],steps=Math.ceil(Math.hypot(a-x,b-z)/.046);
+    for(let j=0;j<=steps;j++){
+      const u=x+(a-x)*j/steps,v=z+(b-z)*j/steps;
+      assert.equal(site.pass(u,v,null,feet),true,[u,v,feet].join());
+      assert.equal(site.pass(u,v,feet+1.62,feet),true,'camera');
+      const level=site.level(u,v,feet);
+      assert.ok(Math.abs(level-feet)<.028);
+      feet=level;
+    }
+    if(i===4)assert.ok(Math.abs(feet-y-.493)<1e-5);
+  }
+  assert.equal(feet,y);
+  site.update(240,G-55,0,0,y+1.62);
+  assert.ok(!group(event)&&!group(set));
+  assert.equal(props.children.length+actor.children.length,0);
 }));

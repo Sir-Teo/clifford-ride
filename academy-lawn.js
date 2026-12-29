@@ -123,27 +123,26 @@ export function classroomGlass({cv,tx,mats,night,compact}){
   night.push([m,.22]);
 }
 
-// Cream rectangular tiles wrapped around the posts in the open-day
-// view. Leave a thin gap to the darker backing at each mortar joint.
-export function tiledColumn(W,x,z,top){
-  const y=W.ground(x,z),H=top-y;
-  const radius=.228,sides=12,rows=W.compact?8:11;
-  W.cyl('plain',x,y-.12,z,radius,H+.133,'#b9af9d',sides);
+// Reuse the porch joints on the shafts. A narrow soldier course wraps
+// the foot below the taller rectangular tiles visible at 00:11.65.
+export function tiledColumn(W,x,z,top,lift=.224){
+  const y=W.ground(x,z)+lift,sides=18;
+  const b=W.buf(W.mats?.northTile?'northTile':'white',x,z);
+  const tone=W.lin('#fff7e9');
   W.solid(x,z,.47,.47);
-  W.cyl('plain',x,y+.046,z,.254,.205,'#cec2b2',sides);
-  W.cyl('white',x,top-.128,z,.265,.142,'#efece7',sides);
-  const b=W.buf('white',x,z),tone=W.lin('#f1e7da');
-  const point=(i,h)=>[x+.231*Math.cos(2*Math.PI*i/sides),y+h,z+.231*Math.sin(2*Math.PI*i/sides)];
-  const pitch=(H-.36)/rows;
+  const point=(i,h)=>[x+.231*Math.cos(TAU*i/sides),h,z+.231*Math.sin(TAU*i/sides)];
+  const rings=[[y-.018,0,.46],[y+.155,1/6,.95],[y+.477,1/6,1],[top-.333,1.5,.91],[top+.04,1/6,.51]];
   for(let i=0;i<sides;i++){
-    const a=2*Math.PI*(i+.5)/sides,n=[Math.cos(a),0,Math.sin(a)];
-    for(let j=0;j<rows;j++){
-      const h=.25+j*pitch,t=h+pitch-.005;
-      const c=tone.map(v=>v*(.969+.038*Math.sin(51*i+j*8+x+z)));
-      const lit=v=>.76+.24*Math.min(1,v,rows-v);
-      b.quad(point(i+.019,h),point(i+.981,h),point(i+.981,t),point(i+.019,t),
-        n,[[0,h],[.14,h],[.14,t],[0,t]],c,undefined,[lit(j),lit(j),lit(j+1),lit(j+1)]);
+    const a=TAU*(i+.5)/sides,n=[Math.cos(a),0,Math.sin(a)];
+    for(let j=1;j<rings.length;j++){
+      const [h,,l]=rings[j-1],[H,t,r]=rings[j];
+      const u=i/(j===1?3:6),v=(i+1)/(j===1?3:6);
+      b.quad(point(i,h),point(i+1,h),point(i+1,H),point(i,H),n,
+        [[u,0],[v,0],[v,t],[u,t]],tone,undefined,[l,l,r,r]);
     }
+    // The roof beams can be narrower than the shaft at their crossing.
+    if(i%2===0)b.quad([x,top+.04,z],point(i,top+.04),point(i+1,top+.04),point(i+2,top+.04),
+      [0,1,0],[[.08,.08],[.04,.04],[.04,.12],[.12,.12]],tone);
   }
 }
 

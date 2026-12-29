@@ -1,0 +1,90 @@
+// North pergolas, CA film at 00:05–00:12. The first and last pairs
+// of supports set the two limits of the raised paths under the vines.
+const X=307.65,Z=-152.45,lo=s=>s<0?.4:.422,hi=1.205;
+const angle=(s,i)=>lo(s)+(hi-lo(s))*i/6;
+const position=(s,a,d)=>[X+s*(23.81+d)*Math.cos(a),Z-(23.42+d)*Math.sin(a)];
+export const northPair=(s,i)=>[0,2.7].map(d=>position(s,angle(s,i),d));
+
+// Smooth the step over a single stride. On the last metre, join the
+// elliptical run to the same 36 tile courses that cross the porch.
+export function galleryLift(dx,v){
+  const u=Math.abs(dx);
+  if(v<8||v>26||u>26)return;
+  const a=Math.min(hi,Math.atan2(v*25.16,u*24.77)),c=Math.cos(a),s=Math.sin(a);
+  const d=(u-23.81*c)*c+(v-23.42*s)*s;
+  // Each edge meets the rectangular entrance at a different angle.
+  const join=(r,lip,arc)=>{
+    const end=r*Math.cos(hi);
+    return arc+(lip-arc)*Math.max(0,Math.min(1,(end-u)/(end-7.92)));
+  };
+  const gap=Math.min(join(23.4,v-21.14,d+.41),join(26.92,25.1-v,3.11-d),(a-lo(dx))*25+.41);
+  if(gap>-.2)return .116+.108*Math.min(1,.5+gap/.4);
+}
+
+export function galleryTiles(W,s){
+  const B=W.buf(W.mats?.northTile?'northTile':'plain',X,Z);
+  const tint=W.lin('#f8efe3'),up=[0,1,0];
+  const widths=[-.41,0,.49,1.35,2.21,2.7,3.11];
+  const sections=[-.125];
+  for(let i=0;i<6;i++)sections.push(i,i+.158,i+.5,i+.842);
+  sections.push(6,7);
+  const point=(i,d)=>{
+    const [x,z]=i===7?[X+s*7.92,-173.59-(d+.41)*1.125]:position(s,angle(s,i),d);
+    return [x,W.ground(x,z)+.224,z];
+  };
+  const light=(i,j)=>{
+    const edge=Math.abs(j-3),post=i%1===0&&i!==7;
+    if(post&&edge>=2)return edge===2?.19:.63;
+    return (edge===3?.98:edge===2?.71:.82)*(post?.78:1);
+  };
+  function lip(a,b,side){
+    const dx=b[0]-a[0],dz=b[2]-a[2],l=Math.hypot(dx,dz);
+    const drop=([x,y,z])=>[x,y-.128,z];
+    const t=l/.66;
+    B.quad(a,b,drop(b),drop(a),[-side*dz/l,0,side*dx/l],
+      [[0,1/6],[t,1/6],[t,0],[0,0]],tint,undefined,[.9,.9,.32,.32]);
+  }
+  for(let i=1;i<sections.length;i++){
+    const a=sections[i-1],b=sections[i];
+    for(let j=1;j<widths.length;j++){
+      const p=point(a,widths[j-1]),q=point(b,widths[j-1]),r=point(b,widths[j]),t=point(a,widths[j]);
+      const uv=[p,q,r,t].map(([x,,z])=>[(x-X)/.66,(z+173.59)/.66]);
+      B.quad(p,q,r,t,up,uv,tint,undefined,[light(a,j-1),light(b,j-1),light(b,j),light(a,j)]);
+      if(i===1)lip(t,p,-s);
+      if(j===1)lip(p,q,-s);
+      if(j===widths.length-1)lip(r,t,-s);
+    }
+  }
+}
+
+// The pass along the west arc shows a stepped end beam, a dark fitting
+// on top and a pale hanging unit farther along the row (00:08.97–10.54).
+export function galleryFittings({box},top){
+  const [a,b]=northPair(-1,0),x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;
+  const cream='#f2ede0',iron='#34343a';
+  const end=(u,h,v,w,H,d,c,tilt=0,turn=0)=>
+    box('white',x+u*Math.cos(.4)-v*Math.sin(.4),top+h,z+u*Math.sin(.4)+v*Math.cos(.4),
+      w,H,d,c,turn-.4,tilt);
+  end(0,-.019,.156,3.25,.296,.26,cream);
+  end(0,.277,.146,3.29,.046,.17,'#aca896');
+  end(0,.323,.127,3.344,.139,.47,cream);
+  end(0,.067,.303,.269,.124,.058,'#928c7f');
+  end(0,.082,.348,.213,.082,.049,'#f9e8be',-.27);
+  end(1.34,.462,.125,.271,.035,.24,iron);
+  for(const s of [-1,1])end(1.34+s*.139,.482,.111,.027,.263,.064,iron);
+  end(1.34,.539,.154,.35,.316,.16,iron,.53,-.29);
+  end(1.367,.584,.078,.279,.246,.018,'#b3b7af',.53,-.29);
+  for(let i=0;i<4;i++)end(1.254+i*.048,.568,.217+i*.014,.026,.229,.035,'#16181f',.53,-.29);
+
+  const [[X,Z]]=northPair(-1,4),r=Math.PI/2-angle(-1,4);
+  const fixture=(u,h,v,w,H,d,c,roll=0)=>
+    box('white',X+u*Math.cos(r)+v*Math.sin(r),top+h,Z-u*Math.sin(r)+v*Math.cos(r),
+      w,H,d,c,r,0,roll);
+  fixture(0,-1.014,.226,.127,.672,.064,'#afa490');
+  fixture(0,-1.023,.326,.26,.628,.153,cream);
+  fixture(0,-.985,.406,.202,.544,.013,'#ccc4b4');
+  for(let i=0;i<11;i++)fixture(0,-.969+i*.049,.416,.174,.012,.006,'#908977');
+  fixture(.061,-.407,.258,.018,.411,.017,'#786e65');
+  for(const s of [-1,1])fixture(s*.053,-1.153,.305,.015,.14,.014,iron,-.28*s);
+  fixture(0,-1.158,.305,.079,.016,.014,iron);
+}

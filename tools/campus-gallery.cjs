@@ -58,6 +58,15 @@ const assert=require('node:assert/strict');
             let draw,view;
             if(section==='indoors'){
               [,,,draw,[view]]=schoolRooms[i];
+              if(id==='arena'){
+                const {makeAlumni}=await import('./school-stage.js');
+                const {makeArena,apronOffset}=await import('./school-arena.js');
+                draw=W=>{
+                  makeAlumni(W);
+                  W.turn(0,0);W.turn(0,-apronOffset);
+                  makeArena(W);
+                };
+              }
             }else{
               const {storey}=showcaseStops[i];
               draw=classroomBuilder(storey,floors[storey].find(d=>String(d.no)===id));

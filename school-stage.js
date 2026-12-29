@@ -141,6 +141,9 @@ function stageArt({art,mats,compact},r){
     g.lineTo(30,49);g.lineTo(52,70);g.stroke();
     g.fillRect(203,22,31,54);g.fillStyle='#0c4840';g.fillRect(203,26,23,50);
   },true);
+  grille(art);
+}
+function grille(art){
   art('grille',256,128,g=>{
     g.fillStyle='#322d3d';g.fillRect(0,0,256,128);
     for(const x of [64,181]){
@@ -250,18 +253,40 @@ function equipment(W){
   }
 }
 
+// The passage light falls across the carpet to the stair. Tint a
+// shared grid of vertices instead of allocating another image or lamp.
+function carpet({buf,lin}){
+  const b=buf('glow'),base=lin('#302438'),door=lin('#a87961'),wash=lin('#385490');
+  const cols=35;
+  for(let i=0;i<=9;i++)for(let j=0;j<cols;j++){
+    const x=(j-17)*.5,z=7.79+i*.37;
+    const d=Math.exp(-((8.5-x)*.8+(z-9.23)**2*2));
+    const w=Math.exp(-((x+6.98)**2*.69+(z-8.8)**2));
+    const c=base.map((v,k)=>v*(.98-.43*Math.cos(i*.7))+d*door[k]+.45*w*wash[k]);
+    const a=b.v(x,-.576,z,0,1,0,0,0,...c);
+    if(i&&j)b.tri(a-1,a,a-cols,a-1,a-cols,a-cols-1);
+  }
+}
+
 function stage(W){
   const {panel,plane,box,cyl}=W;
   const block=(...p)=>box('plain',...p);
   plane('stageDeck',0,0,3.9,17,7.8);
   panel('stagePanels',0,0,0,17,6.375);
-  block(0,6.375,6.22,17,.17,12.48,'#06060e');
-  // No model of the auditorium beyond the camera. Keep the view back
-  // from the platform in darkness, with the stage apron still visible.
+  // The short audience apron faces a black sound curtain. A real
+  // side threshold lines up with the end of the court corridor.
+  block(0,6.375,5.661,17,.17,11.342,'#06060e');
   block(0,-.58,3.897,17,.577,7.798,'#140d1e');
-  block(0,-.608,10.12,17,.028,4.772,'#070711');
-  block(0,-.59,12.45,17,7.1,.132,'#06060f');
-  block(0,-.043,7.797,17,.043,.028,'#443150');
+  block(0,-.608,9.504,17,.028,3.588,'#130f1a');
+  carpet(W);
+  block(0,-.59,11.264,17,7.1,.132,'#0e0a17');
+  for(let j=-35;j<=35;j++){
+    const x=j*.239;
+    panel('glow',x,-.52,11.147,.14,6.9,pi+.53,j%2?'#21182a':'#1e1726');
+    panel('glow',x+.119,-.52,11.147,.14,6.9,pi-.53,'#342339');
+  }
+  panel('glow',1.16,-.57,7.801,14.66,.524,0,'#25172a');
+  panel('glow',1.16,-.051,7.819,14.66,.041,0,'#765540');
   // A low stair at the left wing reaches the audience. Keep the camera
   // aisle and the apron clear across the rest of the platform.
   for(let j=0;j<3;j++){
@@ -273,14 +298,23 @@ function stage(W){
     for(const z of [7.73,8.93])block(x,z<8?0:-.58,z,.047,.923,.051,inkMetal);
     W.beam('metal',W.V(x,.923,7.73),W.V(x,.343,8.93),.051,.054,'#cca575');
   }
-  for(let j=0;j<14;j++)box('glow',-7.02+1.08*j,-.526,12.357,.291,.029,.039,'#b98555');
+  for(let j=0;j<14;j++)box('glow',-7.02+1.08*j,-.526,11.048,.291,.029,.039,'#b98555');
   for(const s of sides){
     const x=s*5.931;
-    if(s<0)block(-8.561,-.586,6.245,.125,7.061,12.49,'#120e1d');
+    if(s<0)block(-8.561,-.586,5.658,.125,7.061,11.316,'#120e1d');
     else{
-      block(8.561,-.586,2.73,.125,7.061,5.46,'#120e1d');
-      block(8.561,-.586,9.975,.125,7.061,5.03,'#120e1d');
-      block(8.561,2.52,6.46,.125,3.955,2,'#120e1d');
+      block(8.498,-.586,4.045,.125,7.061,8.09,'#120e1d');
+      block(8.498,-.586,10.834,.125,7.061,.964,'#120e1d');
+      block(8.498,2.41,9.22,.125,4.065,2.27,'#120e1d');
+      // The wall lining covers the reverse face of the hall tile.
+      for(const z of [8.096,10.346]){
+        block(8.51,-.58,z,.205,2.99,.084,'#966445');
+        panel('glow',8.369,-.58,z,.12,2.99,-pi/2,'#77463a');
+      }
+      panel('glow',8.369,2.379,9.22,2.395,.146,-pi/2,'#705056');
+      panel('exitPlate',8.382,2.654,9.22,.908,.337,-pi/2);
+      // A strip under the threshold also supports the lens on the jamb.
+      block(8.78,-.614,9.22,1.05,.034,2.24,'#69443b');
     }
     // The slats run from floor to ceiling against a solid side wall.
     // Only their inward faces and the two narrow returns are exposed.
@@ -315,50 +349,6 @@ function stage(W){
     cyl('metal',s*1.923,3.47,.042,.008,2.811,inkMetal,6);
   }
   block(0,3.455,.049,4.051,.044,.041,'#c899b5');
-}
-
-// The CA film pan at 01:55 shows two levels of glass. The view from
-// the timber court in April 2026 resolves the corner nearest the stage.
-function courtWindows({box,panel,buf,lin}){
-  const frame='#6b7273',light='#bab7aa',grille='#444041';
-  const face=(z,y,w,h,c,x=-11.28,m='plain')=>panel(m,x,y,z,w,h,pi/2,c);
-  const bar=(z,y,w,h)=>face(z,y,w,h,frame,-11.261);
-  for(const z of [21.07,27.73]){
-    box('plain',-11.12,6.43,z,.138,1.394,4.975,light);
-    box('metal',-11.058,6.418,z,.054,.044,4.989,frame);
-  }
-  // Glazed exit, recessed shutter and the guard across the lower windows.
-  for(const [z,w,y,n] of [[20.54,1.63,.024,2],[27.73,4.86,.248,7]]){
-    const glass=dy=>[-11.277,dy,z-w/2];
-    const a=glass(y),b=glass(2.33);
-    buf('glow').quad(a,b,[b[0],b[1],z+w/2],[a[0],a[1],z+w/2],
-      [1,0,0],unit,lin('#dceaf0'),undefined,[.58,.97,1,.62]);
-    for(let j=0;j<=n;j++)bar(z+w*(j/n-.5),y,.047,2.33-y);
-    for(let j=0;j<=4;j++)bar(z,y+(2.33-y)*j/4-.018,w,.047);
-  }
-  panel('exitPlate',-11.26,2.431,20.54,.407,.151,pi/2);
-  for(const t of sides)box('metal',-11.219,.891,20.54+t*.075,.094,.226,.036,frame);
-  face(22.87,.547,1.782,2.338,'#998265');
-  face(22.87,.618,1.646,2.181,grille,-11.259);
-  for(let i=0;i<24;i++)face(22.87,.637+i*.09,1.641,.064,'#968e82',-11.243);
-  box('metal',-11.119,.994,27.73,.061,.059,4.924,frame);
-  for(let i=-10;i<=10;i++)face(27.73+i*.242,.211,.033,.799,frame,-11.119);
-  box('plain',-11.224,.012,27.73,.28,.217,4.979,'#9c856f');
-  // Round outlets sit below the concrete bays above the shades.
-  box('plain',-11.064,7.938,24.203,.63,.74,13.65,'#605854');
-  const vents=buf('plain'),n=10;
-  for(let i=-4;i<=4;i++){
-    const z=24.203+i*1.544;
-    const p=(x,y,d,c)=>vents.v(x,y,z+d,1,0,0,0,0,...lin(c));
-    const k=p(-10.738,8.281,0,'#0f1020');
-    for(let j=0;j<n;j++){
-      const a=j*2*pi/n,y=Math.cos(a),d=Math.sin(a);
-      p(-10.667,8.281+.143*y,.143*d,'#302b31');
-      p(-10.704,8.281+.222*y,.222*d,y<0?'#e2d7c6':'#948c86');
-      const l=k+1+j*2,r=k+1+(j+1)%n*2;
-      vents.tri(k,l,r,l,l+1,r,l+1,r+1,r);
-    }
-  }
 }
 
 // A lectern between the gathered curtains appears in the Grade 7
@@ -404,8 +394,100 @@ export function makeStage(W){
   stage(W);
   equipment(W);
   flowers(W,r);
-  // A second event set. Keep the spring concert and its six bookmarks intact.
+}
+
+export function makeAlumni(W){
+  let seed=5525;
+  const r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  grille(W.art);
   makeAssembly(W,r);
-  courtWindows(W);
   lectern(W,r);
+}
+
+// Across the court the actual screen and LED strip stay on. Draw the
+// visible faces around them in one batch, without a second light volume.
+export function makeFarAlumni({buf,lin,panel,plane}){
+  const b=buf('plain'),face=[0,0,1],down=[0,-1,0];
+  const front=(x,y,z,w,h,c,a=0)=>panel('plain',x,y,z,w,h,a,c);
+  const strip=(x,y,z,w,u,h,r,c,shade)=>b.quad([x-w,y,z],[x+w,y,z],[u+r,h,z],[u-r,h,z],
+    face,unit,lin(c),undefined,shade);
+  const folds=(y,z,w,h,n,c)=>{
+    const r=w/(2*n),hem=i=>(2*i-n)*r+.013*Math.sin(i*1.7);
+    for(let i=0;i<n;i++){
+      const a=hem(i),v=hem(i+1);
+      strip((a+v)/2,y,z,(v-a)/2,(2*i+1-n)*r,y+h,r,c,[.13,.66,.99,.19]);
+    }
+  };
+  const soffit=(x,y,z,w,d,c)=>b.quad([x-w,y,z],[x+w,y,z],[x+w,y,z+d],[x-w,y,z+d],
+    down,unit,lin(c),undefined,[.7,.7,1,1]);
+  plane('plain',0,1.092,14.95,16.94,4.29,'#54354a');
+  front(0,1.058,17.144,16.98,.033,'#a87990');
+  front(0,.95,12.98,10.71,4.22,dark);
+  front(0,4.98,15.147,16.88,.943,dark);
+  front(0,5.81,15.56,17,.782,dark);
+  front(0,6.621,18.391,17,1.014,'#968e76');
+  soffit(0,6.621,15.367,8.5,3.024,'#968e76');
+  for(let i=-6;i<=6;i++)soffit(i*1.308,6.612,15.37,.007,3.02,'#382f30');
+  soffit(.287,6.59,15.88,.765,2.02,'#0a111c');
+  soffit(0,6.589,15.56,8.4,.32,'#962e2d');
+  folds(0,17.11,16.9,1.067,100,'#421831');
+  folds(4.82,15.282,16.89,.821,76,'#243638');
+  folds(5.59,15.389,16.88,.29,32,'#2d1622');
+  for(let i=0;i<24;i++)front((i-11.5)*.56,4.756,15.115,.142,.17,'#171622');
+  for(const d of sides){
+    front(d*8.45,0,14.98,4.32,1.09,'#1f1322',d*pi/2);
+    front(d*8.434,1.026,14.484,2.98,5.56,'#d9bd88',d*pi/2);
+    front(d*8.26,1.026,14.484,2.98,5.56,'#dcc08c',-d*pi/2);
+    front(d*6.903,1.026,13.279,3.217,5.565,'#76634d');
+    front(d*6.116,1.036,13.402,1.653,5.414,'#121a1c');
+    front(d*8.5,5.81,15.39,.34,.782,dark,d*pi/2);
+    front(d*8.5,6.621,16.879,3.024,1.014,'#968e76',d*pi/2);
+    for(let j=0;j<3;j++){
+      const x=d*(5.745+j*.989),u=x+.117*d;
+      for(const i of [-1,0,1])strip(u+.147*i,2.14,14.16,.076,x+i*.36,5.898,.182,'#281c2a',[.28,.9,1,.37]);
+      strip(u,1.092,14.24,.253,u,2.16,.22,'#211525',[.38,.8,.7,.35]);
+      front(u,2.087,14.325,.574,.065,'#7c5d3b');
+    }
+    const x=d*4.35;
+    b.quad([x-.42,1.097,17.043],[x+.42,1.097,17.043],[x+.42,1.46,16.764],[x-.42,1.46,16.764],
+      [0,.61,.79],unit,lin('#363848'));
+    for(const s of sides){
+      const u=x+.42*s;
+      b.quad([u,1.097,16.374],[u,1.097,17.043],[u,1.46,16.764],[u,1.46,16.374],
+        [s,0,0],unit,lin('#1a1d28'));
+    }
+    front(d*4.181,1.094,15.341,.655,.625,'#330e27',d*pi/2);
+    front(d*4.043,1.092,14.754,.463,.466,'#291627',d*pi/2);
+    front(6.738+d*.283,1.092,15.48,.401,1.08,'#815347',d*pi/2);
+    strip(6.738+d*.19,2.15,15.48,.01,6.738+d*.141,2.514,.012,inkMetal);
+  }
+  // Namecards, water and dark chair backs break the table silhouette.
+  folds(1.092,15.69,8.37,.607,32,'#571932');
+  front(0,1.686,15.693,8.411,.033,'#c89ab2');
+  for(let i=-5;i<=5;i++){
+    const x=i*.756;
+    front(x,1.092,14.6,.526,.74,'#352032');
+    front(x,1.719,15.613,.266,.103,'#ffdee2');
+    front(x-.205,1.719,15.495,.069,.186,'#d2d8e0');
+    strip(x+.221,1.719,15.43,.012,x+.161,2.031,.015,inkMetal);
+  }
+  // Keep every pot. Three pointed blades at different depths form each
+  // fan, including in the long view from a sideline.
+  for(let i=0;i<23;i++){
+    const x=(i-11)*.341+.027*Math.sin(i*3.9);
+    strip(x,1.092,16.742,.07,x,1.188,.1,'#684038');
+    for(const j of [-1,0,1]){
+      const h=1.59-.071*Math.abs(j)+.043*Math.cos(i*1.8+j),z=16.794+.051*j;
+      b.quad([x,1.181,z],[x+.092*j+.064,1.38,z],[x+.19*j+.035*Math.sin(i*2+j),h,z],
+        [x+.092*j-.064,1.38,z],face,unit,lin((j+i)%2?'#2a6631':'#5d8031'),undefined,[.07,.24,1,.63]);
+    }
+  }
+  front(6.738,1.092,15.68,.566,1.08,'#815347');
+  front(6.738,2.093,15.764,.75,.131,'#70494b');
+  strip(6.738,1.955,15.831,.223,6.738,2.281,.407,'#568333',[.14,.46,1,.57]);
+  for(let j=0;j<13;j++){
+    const x=6.738+.258*Math.sin(j*2.4),y=2.145+.107*Math.cos(j*2.4),z=15.93+.005*j;
+    b.quad([x,y-.081,z],[x+.102,y,z],[x,y+.075,z],[x-.098,y,z],
+      face,unit,lin(['#de2978','#ffa041','#da4947'][j%3]),undefined,[.49,.84,1,.75]);
+  }
 }

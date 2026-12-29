@@ -2,8 +2,9 @@ import {rampLevel,gateWalkLift} from './school-apron.js';
 import {fieldGate,fieldApproachY} from './school-garage.js';
 // Clifford School, east of 学院路. Distances in game metres. The source
 // rings stay in the survey and are also used in the comparison viewer.
+import {galleryLift} from './academy-gallery.js';
 import {platformLift} from './academy-forecourt.js';
-import {walkAxis} from './academy-drive-grade.js';
+import {walkAxis,gateLanding} from './academy-drive-grade.js';
 const outlines=[
   [765,5,849628653],[766,5,-1159118605],[767,4,-490800602],
   [5773,4,543855610],[5774,3,2040528362],[5775,4,-750229160],
@@ -156,7 +157,10 @@ export function academyLift(x,z,g,base,poolWingBase,west){
   if(x>266&&x<270&&z> -157&&z< -150){
     const h=platformLift(x,z,g);if(h)return h;
   }
-  if(x>=246.8&&x<=264&&Math.abs(z-walkAxis(x))<=1.74)return x<254.16?.122:.116;
+  if(x>=246.8&&x<=264){
+    if(x>=gateLanding.x&&x<=gateLanding.end&&Math.abs(z-gateLanding.z)<=gateLanding.half)return .122;
+    if(Math.abs(z-walkAxis(x))<=1.74)return x<gateLanding.end?.122:.116;
+  }
   if(west&&x>=256&&x<=278){
     if(x>=257.5&&x<=272.5&&z>=-286&&z<=-202)return upperWestY-g(x,z);
     if(z>=-120&&z<=-53)return lowerWestY-g(x,z);
@@ -166,9 +170,10 @@ export function academyLift(x,z,g,base,poolWingBase,west){
   if(x>=294.8&&x<=315.6&&z>=-95.4&&z<=-71.4)return .081;
   if(x>280.65&&x<334.65&&z> -186.45&&z< -128.45){
     const u=Math.abs(x-307.65),v=Math.abs(z+152.45),r=Math.hypot(u,v);
-    // The film shows a single tiled step across the north portico.
-    if(z< -173.39&&z> -177.75&&u<8.12)
-      return .116+.108*Math.min(1,(-173.39-z)/.4,(z+177.75)/.4,(8.12-u)/.4);
+    if(z< -160){
+      const step=galleryLift(x-307.65,v);
+      if(step!=null)return step;
+    }
     // Ease over the low coping at the round lawn and the four quarters.
     const centre=Math.min(1,Math.max(0,(3.43-r)/.48));
     const bed=Math.min(1,Math.max(0,Math.min(u-3.03,v-3.03,r-7.27,20.6-r)/.48));

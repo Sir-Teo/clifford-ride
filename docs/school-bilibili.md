@@ -6,11 +6,11 @@ Dates in the view names identify the uploads. The scenes combine details from se
 
 | In the game | Compare with the film | What to look for |
 | --- | --- | --- |
-| [Gate 1 flyover](https://teozeng.dev/clifford-ride/#flag2018) | [CA 高中项目宣传片 · 00:03](https://www.bilibili.com/video/BV1ft411Q7r5/?t=3) | [Compare the pole, palms and three gables](forecourt-film.md) as the camera clears the white gate. |
+| [Gate 1 flyover](https://teozeng.dev/clifford-ride/#flag2018) | [CA 高中项目宣传片 · 00:03](https://www.bilibili.com/video/BV1ft411Q7r5/?t=3) | [Compare the pole, palms and three gables](forecourt-film.md) as the camera clears the [paired gate columns](academy-portico.md). |
 | [North plaza](https://teozeng.dev/clifford-ride/#plaza2018) | [CA 高中项目宣传片 · 01:37](https://www.bilibili.com/video/BV1ft411Q7r5/?t=97) | 中学 and SECONDARY on the north gable. Switch to [Upper Elementary](https://teozeng.dev/clifford-ride/#upperschool) to see the different lettering in the [school gallery](https://www.cliffordelementarybilingual.com/facilities/). |
 | [Above the pool](https://teozeng.dev/clifford-ride/#roof2018) | [CA 高中项目宣传片 · 01:39](https://www.bilibili.com/video/BV1ft411Q7r5/?t=99) | Two rows of five square roof covers, a circular canopy and the blue pool. Compare the [roof measurements](academy-court-roof.md) at 01:39.57. Walk nearby to start at the pool. |
 | [Twin palms](https://teozeng.dev/clifford-ride/#palms2018) | [CA · 01:42](https://www.bilibili.com/video/BV1ft411Q7r5/?t=102) | Looking back at the southwest pergola and guardhouse. |
-| [Blue stool](https://teozeng.dev/clifford-ride/#stool2018) | [CA · 01:46](https://www.bilibili.com/video/BV1ft411Q7r5/?t=106) | The stool on the tiled path lines up with the left opening of 中学. |
+| [Blue stool](https://teozeng.dev/clifford-ride/#stool2018) | [CA · 01:46](https://www.bilibili.com/video/BV1ft411Q7r5/?t=106) | The stool on the [raised tiled walk](academy-gallery.md) lines up with the left opening of 中学. Watch the base of each column as it passes the camera. |
 | [Football](https://teozeng.dev/clifford-ride/#play2018) | [CA · 01:49](https://www.bilibili.com/video/BV1ft411Q7r5/?t=109) | The dark panels, yellowed grass and opposite entrance. Choose **Walk nearby** and [kick the ball](https://teozeng.dev/clifford-ride/#campus/kick). |
 | [Drone ascent](https://teozeng.dev/clifford-ride/#rise2019) | [Graduation · 01:26](https://www.bilibili.com/video/BV1w4411K7jb/?t=86) | Press **Play** to rise past both crests. Watch the [roof opening, vault and distant towers](international-wing.md) emerge. |
 | [小广场 in every direction](https://teozeng.dev/clifford-ride/#plaza2019) | [Graduation · 02:00](https://www.bilibili.com/video/BV1w4411K7jb/?t=120) | Turn slowly past the long drain, Gate 5 approach, [Secondary entrance](school-high-foyer.md) and east gable. Pause and choose **Walk nearby** to set off in that direction. |
@@ -46,6 +46,10 @@ The 41 numbered links below open the in-game camera. Select the timestamp to com
 | [Robotics exhibit](https://teozeng.dev/clifford-ride/#school/robotics/5) | Compare the raised bicycle platform with [00:33](https://www.bilibili.com/video/BV1n3XeBtEWA/?t=33) in the 2026 film. |
 
 The indoor links point to the shots that informed the furnishings. The lobby doors, room dimensions and equipment positions are estimates. The [walking guide](school-tour.md) explains how to reach each room in the game.
+
+### Two walls of the same gym
+
+In the [CA basketball sequence at 01:53–01:56](https://www.bilibili.com/video/BV1ft411Q7r5/?t=113), look behind the ball at the two bright doors below the black scoreboard. As the camera follows the basket, the shutter, upper windows and black wall speakers come into view. [Stand at the apron](https://teozeng.dev/clifford-ride/#school/arena/2) and turn towards the windows. Behind you the [alumni event from Photo 4](school-assembly.md) uses the other end of the same timber floor. The film establishes the gym fittings. The [school reception photograph](https://www.125school.com/Uploads/Ueditor/image/20200805/1596610416583096.png) helps place the audience chairs.
 
 ## Three school films
 

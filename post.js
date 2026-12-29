@@ -159,13 +159,18 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
       pass(roomFinish,null);
       R.info.autoReset=auto;
     },
-    render(scene,sun){const auto=R.info.autoReset;R.info.autoReset=false;R.info.reset();R.setRenderTarget(main);R.render(scene,cam);
+    render(scene,sun,enclosed=false){const auto=R.info.autoReset;R.info.autoReset=false;R.info.reset();R.setRenderTarget(main);R.render(scene,cam);
       // All passes share these vectors. Use the actual projection, including
       // optical zoom, when reconstructing view-space depth and reflections.
       const projection=cam.projectionMatrix.elements;
       U.nf.set(cam.near,cam.far);
       U.tn.set(1/projection[0],1/projection[5]);
-      if(!compact&&mOut.uniforms.showers.value){
+      // A closed room has no wet street or sun behind it. Keep its
+      // colour grading and occlusion, skip the nine outdoor bloom passes.
+      const o=mOut.uniforms,rain=o.showers.value,n=enclosed?0:N;
+      o.bl.value=enclosed?null:up[0]?.texture??null;
+      if(enclosed)o.showers.value=false;
+      if(!compact&&o.showers.value){
         const scale=low?3:2;
         sheen.setSize(Math.max(1,Math.floor(main.width/scale)),Math.max(1,Math.floor(main.height/scale)));
         reflection.uniforms.upView.value.set(0,1,0).transformDirection(cam.matrixWorldInverse);
@@ -173,15 +178,14 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
         mOut.uniforms.reflections.value=sheen.texture;
       }
       if(this.ao)occlusion();
-      let src=main;for(let i=0;i<N;i++){mDn.uniforms.t.value=src.texture;mDn.uniforms.d.value.set(.5/src.width,.5/src.height);mDn.uniforms.th.value=i?0:1.6;pass(mDn,dn[i]);src=dn[i]}
-      let u=dn[N-1];for(let i=N-2;i>=0;i--){mUp.uniforms.t.value=u.texture;mUp.uniforms.b.value=dn[i].texture;mUp.uniforms.d.value.set(1/u.width,1/u.height);pass(mUp,up[i]);u=up[i]}
-      const o=mOut.uniforms;
+      let src=main;for(let i=0;i<n;i++){mDn.uniforms.t.value=src.texture;mDn.uniforms.d.value.set(.5/src.width,.5/src.height);mDn.uniforms.th.value=i?0:1.6;pass(mDn,dn[i]);src=dn[i]}
+      let u=dn[n-1];for(let i=n-2;i>=0;i--){mUp.uniforms.t.value=u.texture;mUp.uniforms.b.value=dn[i].texture;mUp.uniforms.d.value.set(1/u.width,1/u.height);pass(mUp,up[i]);u=up[i]}
       o.toW.value.setFromMatrix4(cam.matrixWorld);
       o.streetEye.value.setFromMatrixPosition(cam.matrixWorld);
       o.lakeUp.value.set(0,1,0).transformDirection(cam.matrixWorldInverse);
       o.sv.value.copy(sun).transformDirection(cam.matrixWorldInverse);
       o.asp.value=cam.aspect;
-      o.shaftWeight.value=o.dayAir.value*sunInFrame(o.sv.value,U.tn,origin);
+      o.shaftWeight.value=enclosed?0:o.dayAir.value*sunInFrame(o.sv.value,U.tn,origin);
       if(o.shaftWeight.value>0){
         shafts.setSize(Math.max(1,main.width>>2),Math.max(1,main.height>>2));
         pass(scatter,shafts);
@@ -191,6 +195,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
       if(!this.ao)o.aoK.value=0;
       pass(mOut,null);
       o.aoK.value=strength;
+      o.showers.value=rain;
       R.info.autoReset=auto;
     }
   };

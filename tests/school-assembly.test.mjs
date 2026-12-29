@@ -2,9 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {PerspectiveCamera,Raycaster,Vector3} from '../lib/three.module.min.js';
 import {makeSchoolRoom} from '../school-room.js';
-import {walkLevels,walkingStart} from '../school-walk.js';
+import {walkingStart} from '../school-walk.js';
 import {schoolLink} from '../school-tour.js';
-import {makeStage,stageViews} from '../school-stage.js';
+import {makeArena,apronOffset} from '../school-arena.js';
+import {makeAlumni,stageViews} from '../school-stage.js';
 
 function build(compact){
   const before=globalThis.document,gradient={addColorStop(){}};
@@ -16,7 +17,15 @@ function build(compact){
       fillText:s=>labels.push(s)},{get:(o,k)=>o[k]??(()=>{})});
     return {getContext:()=>g,labels};
   }};
-  try{return makeSchoolRoom(makeStage,compact,walkLevels('stage'))}
+  try{
+    return makeSchoolRoom(W=>{
+      makeArena(W);
+      // Each turn reverses both axes. The pair translates the entire
+      // court into the assembly photos' frame without mirroring seats.
+      W.turn(0,0);W.turn(0,apronOffset);
+      makeAlumni(W);
+    },compact,[0]);
+  }
   finally{if(before)globalThis.document=before;else delete globalThis.document}
 }
 
@@ -70,7 +79,8 @@ for(const compact of [true,false])test('assembly sightlines and audience floor, 
     const [u,,v,a,b,fov]=stageViews[7];
     const path={x,z};
     function to(X,Z){
-      for(let i=0;i<4;i++)start.floor.move(path,(X-path.x)/(4-i),(Z-path.z)/(4-i));
+      const steps=Math.ceil(Math.hypot(X-path.x,Z-path.z)/3);
+      for(let i=steps;i>0;i--)start.floor.move(path,(X-path.x)/i,(Z-path.z)/i);
       assert.ok(Math.hypot(path.x-X,path.z-Z)<.01,'Blocked heading to '+[X,Z]);
     }
     to(x,19.37);to(u,19.37);to(u,v);
@@ -79,6 +89,15 @@ for(const compact of [true,false])test('assembly sightlines and audience floor, 
       const cross={x,z:23.73};
       start.floor.move(cross,5*d,0);
       assert.ok(Math.abs(cross.x)<1.42,'Cannot walk through a chair');
+      // Check the opening from behind the aisle seat after all turns.
+      const back=new Raycaster(new Vector3(),new Vector3(0,0,-1),0,.37);
+      const shell=h=>{
+        back.ray.origin.set(d*1.643,h,23.732+.4);
+        return back.intersectObjects(meshes,false)[0]?.object;
+      };
+      const seat=shell(.655);
+      assert.ok(seat&&seat===shell(.81));
+      assert.equal(shell(.736),undefined);
     }
     camera.position.set(u,stageViews[7][1],v);
     camera.rotation.set(b*Math.PI/180,-a*Math.PI/180,0,'YXZ');
@@ -91,15 +110,24 @@ for(const compact of [true,false])test('assembly sightlines and audience floor, 
     ray.setFromCamera(bouquet,camera);
     const hit=ray.intersectObjects(meshes,false)[0];
     assert.ok(hit.point.distanceTo(flowers)<.075,'right wing flowers clear the curtains');
-    // Guard, lower window, roller shutter and vent on the opposite wall.
-    for(const [y,z,x] of [[1.021,27.3,-11.089],[1.44,27.3,-11.277],
-      [1.65,22.87,-11.243],[8.281,24.203,-10.738]]){
-      ray.set(new Vector3(-9,y,z),new Vector3(-1,0,0));
+    // The court's lower guard and glazing line up with the upper sash.
+    // Start beyond the basketball mast for the shutter. The last ray
+    // hits the inward-facing vent on the overhead duct.
+    for(const [y,z,x,origin] of [[1.25,31.7,-17.35,-9],[1.44,31.7,-17.668,-9],
+      [4.9,31.7,-17.668,-9],[1.686,26.95,-17.509,-16.85],[8.255,32,-15.646,-9]]){
+      ray.set(new Vector3(origin,y,z),new Vector3(-1,0,0));
       const front=ray.intersectObjects(meshes,false)[0];
       assert.ok(Math.abs(front.point.x-x)<.007,[y,z,front.point.x]);
     }
-    for(let z=18.5;z<30;z+=.1)assert.ok(start.floor.safe(-10.12,z));
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<(compact?43500:46700));
-    assert.ok(find('Spring Concert')&&stageViews.slice(0,6).every(v=>v[2]<12.5));
+    const score=find('主 队');
+    ray.set(new Vector3(0,5.3,30),new Vector3(0,0,1));
+    const rear=ray.intersectObjects(meshes,false)[0];
+    assert.ok(score&&rear.object===score&&Math.abs(rear.point.z-56.914)<.007);
+    // Continue through the former dividing wall to the second court.
+    to(x,55.5);to(x,z);
+    for(let z=18.5;z<55;z+=.1)assert.ok(start.floor.safe(-10.12,z));
+    const triangles=meshes.reduce((n,m)=>n+m.geometry.index.count/3,0);
+    assert.ok(triangles<(compact?58000:64000),triangles);
+    assert.ok(!find('Spring Concert')&&stageViews.slice(0,6).every(v=>v[2]<12.5));
   }finally{room.dispose()}
 });

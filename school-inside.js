@@ -136,18 +136,24 @@ function wayBack(id,{x,y,z}){
     if(x>4.17)return [3.36,.617];
   }
   if(id==='stage'){
-    if(y<0)return Math.abs(x+7.08)>.49?[-7.08,9.57]:[-7.08,6.69];
-    if(z>17.13&&x<9.57){
-      if(z>21.05&&Math.abs(x)<5.62)return z>27.29?[7.19,28.33]:[0,19.62];
-      return [9.87,19.59];
+    if(z>16){
+      const a=Math.abs(x),aisle=a<3.33?0:Math.sign(x)*6.37;
+      if(z<21.42&&a>1.05&&a<5.74)return [aisle,19.72];
+      return [aisle,31.29];
     }
-    if(x>8.42)return z>6.89?[9.87,6.42]:[7.48,6.42];
+    // Reach the downstage side of the wedge speakers before crossing.
+    if(z<5.91&&x> -3.43){
+      const cross=Math.abs(x)<2.48?0:Math.sign(x)*Math.max(3.6,Math.abs(x));
+      return [cross,6.4];
+    }
+    if(z<7.64&&Math.abs(x+7.08)>.49)return [-7.08,6.69];
+    if(z<9.15&&x< -6.11)return [-7.08,9.57];
   }
 }
 export function compass(g,{id,body:b,exit,stairs:onStair},zh){
   const next=wayBack(id,b);
   const e=next?{x:next[0],z:next[1]}:exit;
-  const dx=e.x-b.x,dz=e.z-b.z,metres=Math.hypot(dx,dz);
+  const dx=e.x-b.x,dz=e.z-b.z,metres=Math.hypot(dx,dz)*(b.scale??1);
   g.clearRect(0,0,264,264);g.save();g.translate(132,132);
   g.fillStyle='#163c37e8';g.beginPath();g.arc(0,0,131,0,Math.PI*2);g.fill();
   g.fillStyle='#fff6df';g.font='bold 32px sans-serif';g.textAlign='center';

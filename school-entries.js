@@ -18,7 +18,7 @@ export const foyers={
   sports:['Recreation Center','体艺综合楼','arena','fitness','stage','hall','dance']
 };
 // Walking, directory shortcuts and labels all use the same open sills.
-export const openRooms={classroom:'upper',ca:'high',dance:'sports',arena:'sports',fitness:'sports',hall:'sports'};
+export const openRooms={classroom:'upper',ca:'high',dance:'sports',arena:'sports',fitness:'sports',stage:'sports',hall:'sports'};
 export const entrances=[
   ...passageRooms,
   {id:'upper',x:upperX,z:upperZ,h:0},
@@ -65,7 +65,8 @@ export function roomDoors(W,doors,originX=0,originZ=0,openExit=false){
   art('doorLabels',512*scale,128*count*scale,g=>{
     if(scale!==1)g.scale(scale,scale);
     for(const [i,d] of doors.entries()){
-      const [en,zh]=d.id==='hall'?['Badminton    4F    →','羽毛球馆    四楼    →']:d.id==='exit'?['Exit','出口']:names(d.id);
+      const [en,zh]=d.id==='stage'?['Spring concert','春季音乐会']:
+        d.id==='hall'?['Badminton    4F    →','羽毛球馆    四楼    →']:d.id==='exit'?['Exit','出口']:names(d.id);
       g.fillStyle=d.id==='exit'?'#176947':'#155652';g.fillRect(0,128*i,512,128);
       g.fillStyle='#ffe2a9';g.fillRect(0,i*128+122,512,6);
       g.textAlign='center';g.fillStyle=cream;
@@ -79,7 +80,7 @@ export function roomDoors(W,doors,originX=0,originZ=0,openExit=false){
     const outside=d.id==='exit',lo=1-(i+1)/count,hi=1-i/count;
     if(outside&&openExit||openRooms[d.id]){
       // Only the name board spans the opening. Attach it to the lintel.
-      const y=d.id==='hall'?1.64:d.id==='dance'?2.667:outside?2.576:openRooms[d.id]==='sports'?2.56:2.482;
+      const y=d.id==='hall'||d.id==='stage'?1.64:d.id==='dance'?2.667:outside?2.576:openRooms[d.id]==='sports'?2.56:2.482;
       b(0,y,-.074,1.76,.49,.088,teal);
       panel('doorLabels',x-s*.023,y+.03,z-c*.023,1.72,.425,a,cream,[[0,lo],[1,lo],[1,hi],[0,hi]]);
       continue;

@@ -229,7 +229,8 @@ test('both profiles keep the same three portals and the raised beds clear of the
     assert.deepEqual(walls,solids);
     assert.equal(size.length,4);
     assert.equal(batches.academyGrate.ni/3,816);
-    assert.equal(batches.northTile.ni/3,384);
+    // Shared porch tile, 58 capped shafts and the two raised runs.
+    assert.equal(batches.northTile.ni/3,384+58*18*9+2*428);
     if(compact)assert.ok(size.every(n=>n<=96*96));
     for(const m of ['academyPane','academyQuiet','academyVine','academyTurf','hedge']){
       const B=batches[m];
@@ -238,9 +239,6 @@ test('both profiles keep the same three portals and the raised beds clear of the
     }
     assert.equal(mats.academyPane.map,mats.academyQuiet.map);
     assert.equal(mats.academyQuiet.emissiveIntensity,0);
-    const tiles=batches.white;
-    // 56 pergola posts, two new north shafts and four panel reliefs.
-    assert.equal(tiles.ni/3,58*12*(compact?8:11)*2+32);
     for(const B of [batches.hedge,batches.academyTurf])for(let i=0;i<B.nv;i++){
       const [x,y,z]=B.P.subarray(i*3,i*3+3);
       const dx=Math.abs(x-307.65),dz=Math.abs(z+152.45);
@@ -265,4 +263,34 @@ test('the rider follows the circular lawn, raised quarters and lower stone paths
       for(const z of [0,9])assert.ok(Math.abs(rise(d*x,z)-rise(d*(x+.05),z))<.02);
   }
   assert.equal(rise(-37,0),0);
+});
+
+test('both tiled north arcs meet the porch and climb smoothly between the posts',()=>{
+  const lift=(x,z)=>academyLift(x,z,W.ground);
+  const h=.224;
+  for(const side of [-1,1]){
+    // Start under the gable and follow the middle of each covered bay.
+    const posts=solids.filter(({x,z,w})=>w===.47&&z< -160&&side*(x-307.65)>8);
+    const route=parts.filter(p=>p.d===.307&&p.h===.291&&p.z< -160&&side*(p.x-307.65)>8)
+      .sort((a,b)=>a.z-b.z);
+    assert.equal(route.length,7);
+    assert.equal(posts.length,14);
+    let last={x:307.65,z:-175.7};
+    for(const {x,z} of route){
+      for(let t=0;t<=1;t+=.025){
+        const X=last.x+(x-last.x)*t,Z=last.z+(z-last.z)*t;
+        assert.ok(Math.abs(lift(X,Z)-h)<.001);
+        assert.ok(posts.every(p=>Math.hypot(p.x-X,p.z-Z)>1));
+      }
+      last={x,z};
+    }
+    for(let i=0;i<6;i++){
+      const a=(route[i].x+route[i+1].x)/2,b=(route[i].z+route[i+1].z)/2;
+      const d=Math.hypot(a-307.65,b+152.45);
+      const cross=t=>lift(a+t*(a-307.65)/d,b+t*(b+152.45)/d);
+      assert.equal(cross(-2.15),.116);
+      assert.equal(cross(2.15),.116);
+      for(let t=-2.15;t<2.15;t+=.05)assert.ok(Math.abs(cross(t)-cross(t+.05))<.016);
+    }
+  }
 });

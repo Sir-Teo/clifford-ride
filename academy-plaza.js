@@ -1,6 +1,8 @@
 // Clifford School, three separate porticos around the circular lawn.
 // Dimensions in metres. See docs/academy-plaza.md for the photo match.
 import {classroomGlass,clippedLawns,creeper,galleryGarden,jointLines,lawnDrains,tiledColumn,vineSprig} from './academy-lawn.js';
+import {RepeatWrapping} from './lib/three.module.min.js';
+import {northPair,galleryTiles,galleryFittings} from './academy-gallery.js';
 import {upperPortal} from './upper-entry.js';
 import {forecourt} from './academy-forecourt.js';
 import {walkAxis} from './academy-drive-grade.js';
@@ -487,14 +489,14 @@ function northPorch(W,F){
   const {mats,cv,tx}=W,{block,point}=F;
   if(mats?.white&&cv&&tx&&!mats.northTile){
     const [sheet,g]=cv(96,96),rnd=W.rng(20181130);
-    g.fillStyle='#413c32';g.fillRect(0,0,96,96);
+    g.fillStyle='#847460';g.fillRect(0,0,96,96);
     for(let i=0;i<6;i++)for(let j=0;j<6;j++){
       const light=Math.round(210+rnd()*19);
       g.fillStyle='rgb('+[light,light-9,light-25]+')';
-      g.fillRect(i*16+.56,j*16+.56,14.88,14.88);
+      g.fillRect(i*16+.45,j*16+.32,15.1,15.36);
     }
     const m=mats.northTile=mats.white.clone();
-    m.map=tx(sheet);m.roughness=.89;
+    m.map=tx(sheet);m.map.wrapS=m.map.wrapT=RepeatWrapping;m.roughness=.89;
   }
   const floor=W.buf(mats?.northTile?'northTile':'plain',F.x,F.z),tone=W.lin('#f6efe9');
   const p=(u,h,v)=>point(u,h,v);
@@ -668,6 +670,7 @@ function portal(W,id,x,z,nx,nz,depth){
 function galleries(W){
   const rnd=W.rng(408),plants=[];
   const top=W.ground(X,Z)+3.63;
+  galleryFittings(W,top);
   const beam=([x,z],[u,v],h,d,H,c,m='plain')=>{
     const yaw=Math.atan2(z-v,u-x),len=Math.hypot(u-x,v-z);
     W.box(m,(x+u)/2,top+h,(z+v)/2,len+.12,H,d,c,yaw);
@@ -675,13 +678,14 @@ function galleries(W){
   for(const sx of [-1,1])for(const sz of [-1,1]){
     const R=sz<0?23.42:20.96,lo=arcStart(sx,sz),hi=1.205;
     const n=6,points=[];
+    if(sz<0)galleryTiles(W,sx);
     for(let i=0;i<=n;i++){
       const a=lo+(hi-lo)*i/n;
-      points.push([0,2.7].map(d=>[X+sx*(23.81+d)*Math.cos(a),Z+sz*(R+d)*Math.sin(a)]));
+      points.push(sz<0?northPair(sx,i):[0,2.7].map(d=>[X+sx*(23.81+d)*Math.cos(a),Z+sz*(R+d)*Math.sin(a)]));
     }
     for(let i=0;i<=n;i++){
       const [inner,outer]=points[i];
-      for(const [x,z] of [inner,outer])tiledColumn(W,x,z,top);
+      for(const [x,z] of [inner,outer])tiledColumn(W,x,z,top,sz<0?.224:.116);
       beam(inner,outer,.033,.307,.291,white);
       if(i===n||i===0&&sx===1){
         for(const [x,z] of [inner,outer]){

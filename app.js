@@ -2567,14 +2567,14 @@ function startCampus(site){
   bookmark(site.target?'#walkto/'+site.target.id:site.id==='lower'?'#walkschool':(site.storey!=null?'#showcase/':site.rooms?'#campus/':'#xueyuan/')+site.id);
   placePlayer(site);fly.T=.01;
 }
-function visitRoom(id){
+function visitRoom(id,shot=0){
   driving.park();
   if(trailTarget)endTrail();
   // A directory shortcut puts the walker at the same door as a visit
   // on foot. Return through that doorway to continue around campus.
   if(id==='lower'||openRooms[id]){
     interiors.release();resetInput();
-    const start=id==='lower'?{...schoolStart,z:-123.94}:door[openRooms[id]].arrival(null,0,id);
+    const start=id==='lower'?{...schoolStart,z:-123.94}:door[openRooms[id]].arrival(null,0,id,shot);
     Object.assign(player,start,{tunnel:null,on:null});
     settleDoor(player);
     return;
@@ -2959,11 +2959,12 @@ function renderWorld(){
   hemi.groundColor.lerp(plasterLight,.89*k);
   hemi.color.lerp(plasterLight,(time===2?.77:.37)*k);
   hemi.intensity+=((time===2?1.41:2.09)-power)*k;
-  if((teaching?section:door.wing).enclosed(cam))cam.layers.set(teaching?section.layer:teachingLayer);
+  const enclosed=(teaching?section:door.wing).enclosed(cam);
+  if(enclosed)cam.layers.set(teaching?section.layer:teachingLayer);
   else if(teaching)cam.userData.streetView=section.street?.(cam.position);
   try{
     if(teaching)section.reflect?.(R,cam);
-    PO.render(S,sdir);
+    PO.render(S,sdir,enclosed);
   }finally{
     cam.userData.streetView=null;
     if(teaching)section.restore();
@@ -3169,7 +3170,7 @@ performance.mark('L-life');finds=makeFinds({S,W,LM:{inBld,roadGap},items,nearRoa
   if(roomStart){
     mode='ride';placed=true;
     const [i,j]=roomStart;
-    visitRoom(schoolRooms[i][0]);
+    visitRoom(schoolRooms[i][0],j);
     afternoonWalk(true);
     if(location.hash.split('/').length===3)lens.openShot(j);
   }

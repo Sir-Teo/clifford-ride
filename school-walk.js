@@ -101,7 +101,7 @@ export const walkLevels=id=>id==='well'?[0,14.4]:id==='atrium'?[0,3.6,7.2]:
 // where each horizontal mask stops just before its first riser. The
 // previous foot height selects the right flight of a stacked stair.
 const fraction=t=>Math.min(1,Math.max(0,t));
-function stairHeight(id,x,z,y){
+export function stairHeight(id,x,z,y){
   if(id==='stage'&&Math.abs(x+7.08)<.62&&z>7.4&&z<9.37)
     return -.58*fraction((z-7.62)/1.44);
   if(id==='theatre'&&Math.abs(x)<.266&&z>8.47&&z<13.55){

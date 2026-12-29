@@ -429,7 +429,7 @@ export function goal(W,s,centre=0,standard='green'){
     tube(14.82,3.09,0,14.16,3.37,0,.154,gold);
     tube(14.21,3.37,0,12.9,3.37,0,.155,gold);
     for(const d of [-1,1]){
-      for(const x of [14.91,16.39])cyl('plain',x*s,.008,centre+.51*d,.083,.11,'#30343d',8);
+      for(const x of [14.91,16.39])cyl('plain',x*s,.008,centre+.51*d,.083,.11,'#30343d',8,.083,0);
       tube(16.45,.57,.44*d,14.83,2.94,.075*d,.045,gold);
       tube(14.59,3.136,.053*d,12.86,3.799,.688*d,.039,gold);
       tube(14.16,3.4,.069*d,12.86,3.057,.624*d,.039,gold);
@@ -444,7 +444,7 @@ export function goal(W,s,centre=0,standard='green'){
     tube(14.768,.67,0,15.328,2.91,0,.416,greenPad);
     tube(15.327,2.87,0,12.89,3.18,0,.184,green);
     for(const d of [-1,1]){
-      for(const x of [14.76,16.02])cyl('plain',x*s,.024,centre+.49*d,.084,.118,'#222d30',8);
+      for(const x of [14.76,16.02])cyl('plain',x*s,.024,centre+.49*d,.084,.118,'#222d30',8,.084,0);
       tube(16.098,.795,.514*d,15.267,2.564,.125*d,.05,green);
       tube(15.28,2.741,.129*d,13.25,3.078,.136*d,.053,green);
       tube(14.46,3.011,.091*d,12.865,3.58,.667*d,.046,green);
@@ -465,15 +465,17 @@ export function goal(W,s,centre=0,standard='green'){
   const point=(a,r,y)=>V((12.42+r*Math.cos(a))*s,y,centre+r*Math.sin(a));
   for(let i=0;i<24;i++){
     const a=i*Math.PI/12;
-    beam('metal',point(a,.234,3.05),point(a+Math.PI/12,.234,3.05),.019,.019,rim);
+    // Overlap neighbouring lengths by the outer half of the mitre, so
+    // the open tube ends stay hidden when looking up through the rim.
+    beam('metal',point(a-.0056,.234,3.05),point(a+Math.PI/12+.0056,.234,3.05),.019,.019,rim,true);
     // Zig-zag through alternating courses of string, tapering at the base.
     const sign=i%2?1:-1,theta=Math.floor(i/2)*Math.PI/6;
     let p=point(theta,.231,3.045);
     for(const [j,r] of [.19,.144,.126,.126].entries()){
       const q=point(theta+sign*(j+1)*Math.PI/12,r,2.94-.108*j);
-      beam('plain',p,q,.0065,.0065,edge);p=q;
+      beam('plain',p,q,.0065,.0065,edge,true);p=q;
     }
-    if(i%2)beam('plain',p,point(theta+Math.PI/2,.126,2.616),.005,.005,edge);
+    if(i%2)beam('plain',p,point(theta+Math.PI/2,.126,2.616),.005,.005,edge,true);
   }
 }
 
