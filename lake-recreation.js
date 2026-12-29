@@ -4,6 +4,7 @@ import {fountainCourt} from './lake-fountain.js';
 import {lakeLookout} from './lake-lookout.js';
 import {ringFurniture} from './lake-ring-entry.js';
 import {gardenEntry} from './lake-garden-entry.js';
+import {lakeForecourt} from './lake-forecourt.js';
 import {lakeAccess} from './lake-access.js';
 import {southShore} from './lake-south.js';
 import {northShore} from './lake-north.js';
@@ -62,6 +63,7 @@ export function lakeRecreation(site,level){
   northShore(site,level);
   southShore(site,slab);
   lakeAccess(site);
+  lakeForecourt(site);
   ringFurniture(site);
   lakeLookout(site);
 }

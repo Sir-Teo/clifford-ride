@@ -14,8 +14,8 @@ breezeSigns({
   box:(material,x,y,z,w,h,d,colour,a)=>boxes.push({x,y,z,w,h,d,a})
 });
 
-test('the two signed faces address their respective junctions and use both photographed names',()=>{
-  assert.equal(signs.length,2);
+test('the three signed faces address their respective junctions and use both photographed names',()=>{
+  assert.equal(signs.length,3);
   const seen=[];
   for(const {x,y,z,a,w,h,o} of signs){
     const labels=[];
@@ -25,14 +25,14 @@ test('the two signed faces address their respective junctions and use both photo
     const m=breezeMonuments.find(b=>b.a===a);
     assert.ok(m&&labels.join('').includes(m.english));
     assert.ok(y-W.ground(x,z)>.9);
-    const facing=m.oval?Math.atan2(-1116.7-x,381.9-z):Math.atan2(-1109.4-x,436.6-z);
+    const facing=z<250?Math.atan2(-1117.5-x,233-z):m.oval?Math.atan2(-1116.7-x,381.9-z):Math.atan2(-1109.4-x,436.6-z);
     assert.ok(Math.cos(a-facing)>.92);
   }
-  assert.deepEqual(seen,['迎风阁','倚云居']);
+  assert.deepEqual(seen,['迎风阁','倚云居','迎风阁']);
 });
 
 test('the collision rings enclose the stone, gilt relief and fence without blocking either sidewalk',()=>{
-  assert.equal(walls.length,8);
+  assert.equal(walls.length,12);
   for(const [i,[x,z,X,Z]] of walls.entries()){
     const next=walls[(i-i%4)+(i+1)%4];
     assert.deepEqual([X,Z],next.slice(0,2));

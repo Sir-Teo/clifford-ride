@@ -58,6 +58,7 @@ export function kerbCut(x,z,i){
   return !!p&&(p[0]<=45.14||p[0]>=49.49)&&Math.abs(p[1])>3.48&&Math.abs(p[1])<6.22&&onApron(...p);
 }
 export function vergeClear({x,z,k}){
+  if(k<3&&x> -1107.43&&x< -1101.8&&z>223&&z<228)return true;
   if(k>=3)return false;
   const p=station(x,z);
   if(!p)return false;

@@ -50,3 +50,16 @@ test('the guard booth and fire gate preserve both through lanes and the yellow b
     assert.ok(W.roadGap(X,Z)>-.9,JSON.stringify([x,z,w,d]));
   }
 });
+
+test('north cabin, arm and iron return leave both pavements of 14 open',()=>{
+  const parts=[];
+  makeBreezeJunction({ground:W.ground,lin:W.lin,box(){},cyl(){},solid:(x,z,w,d)=>{
+    if(z<250)parts.push([x,z,w,d]);
+  },sign(){},buf:()=>({quad(){}})});
+  assert.equal(parts.length,5);
+  for(const [x,z,w,d] of parts){
+    for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])
+      assert.ok(W.roadGap(x+u,z+v)>.07);
+    for(const lane of [228,232.96,237.62])assert.ok(Math.abs(z-lane)>d/2+.45);
+  }
+});

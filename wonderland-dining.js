@@ -144,12 +144,15 @@ function steakhouse(g,w,h){
 export function diningRow(F,env,top){
   const {block,panel,word,rail,at}=F;
   upperWindows(F,top);
-  block(384.1,391,30.49,1.86,1.02,.411,'#422f2a','metal');
-  for(let i=0;i<40;i++){
-    const x=384.15+i*.172;
+  // The blue shop face ends before the barbecue restaurant's timber.
+  block(384.1,387.29,30.13,2.22,1.02,.411,'#183467','metal');
+  word('FANS',385.68,31.35,1.26,2.62,.81,{fg:'#dde1df',glow:.52});
+  block(387.29,391,30.49,1.86,1.02,.411,'#422f2a','metal');
+  for(let i=0;i<21;i++){
+    const x=387.36+i*.172;
     panel(x,x+.052,30.49,1.86,1.234,'#7c533b','metal');
   }
-  word('串城缘   BBQ',387.55,31.39,1.266,5.5,1.16,{fg:paper,serif:true,glow:.97});
+  word('串城缘   BBQ',389.15,31.39,1.266,3.4,.81,{fg:paper,serif:true,glow:.97});
   canopy(F,env,391.11,398.89,32.92,30.62,2.26,'#557578',7);
   redFront(F,env);
   menus(F,env);

@@ -51,9 +51,15 @@ export function gateSix({base,block,word,panel,at},{solid,canopyLamps,ground},to
 
 // Red piers, a broad aluminium lid, three seats and a turquoise hanging
 // plate. The bus numbers record a photograph, not a current timetable.
-export function stopShelter({box,solid,ground,sign,canopyLamps},kerb){
+export function stopShelter({box,solid,ground,sign,canopyLamps,buf,lin},kerb){
   const x=382.16,z=kerb(x)-5.69,g=ground(x,z)+.1;
   const b=(u,y,v,w,h,d,c,m='metal')=>box(m,x+u,g+y,z+v,w,h,d,c,0);
+  const Q=buf('metal',x,z);
+  const paint=(u,h,d,w,H,col)=>{
+    const p=(s,v)=>[x+u+s*w/2,g+h+v*H/2,z+d];
+    Q.quad(p(-1,-1),p(1,-1),p(1,1),p(-1,1),[0,0,1],
+      [[0,0],[1,0],[1,1],[0,1]],lin(col));
+  };
   b(0,2.94,0,5.6,.18,1.94,steel);
   b(0,2.902,.62,4.85,.042,.09,paper,'goldScreen');
   for(const u of [-1.45,0,1.45])canopyLamps?.push({x:x+u,z:z+.62,h:g+2.902-ground(x+u,z+.62)});
@@ -61,11 +67,24 @@ export function stopShelter({box,solid,ground,sign,canopyLamps},kerb){
     const u=s*2.24;
     b(u,-.18,0,.51,3.13,.68,red,'redCourse');
     b(u,-.2,0,.55,.65,.73,steel);
-    b(u,1.21,.35,.49,1.08,.076,charcoal);
+    // Glazed panels stand beyond the piers. Keep the green and violet
+    // layouts but leave out the temporary advertising and small print.
+    const v=u+s*.603;
+    b(v,.021,0,.702,2.23,.156,charcoal);
+    solid(x+v,z,.702,.156);
+    paint(v,.249,.081,.669,.441,steel);
+    paint(v,1.362,.084,.638,1.733,s<0?'#194731':'#382d5e');
+    paint(v,2.118,.089,.638,.19,s<0?'#3476a4':'#8c3872');
+    for(let j=0;j<4;j++){
+      const h=1.904-.367*j;
+      paint(v-.078,h,.091,.403,.046,paper);
+      if(s>0)for(const i of [-1,0,1])paint(v+i*.185,h-.151,.095,.146,.178,j%2?'#ddaabf':'#ded6c6');
+      else paint(v,h-.125,.094,.531,.099,j%2?'#bed68e':'#709451');
+    }
     solid(x+u,z,.55,.73);
-    sign(['1,2,3号线','BUS STOP'],x+u,g+1.91,z+.397,0,.47,.25,
+    sign(['1,2,3号线','BUS STOP'],x+u,g+1.91,z+.354,0,.47,.25,
       {fg:paper,bg:'#108682',pixelsPerMetre:252,glow:.25});
-    for(let j=0;j<4;j++)b(u+j*.091-.136,.77,.397,.063,.55,.013,j===0?'#229d91':'#e5d8c4');
+    paint(u,1.64,.352,.244,.132,'#ece2c8');
   }
   for(const side of [-1,1]){
     b(side*.94,.002,0,.068,.46,.41,charcoal);
@@ -75,22 +94,23 @@ export function stopShelter({box,solid,ground,sign,canopyLamps},kerb){
   for(let i=-1;i<=1;i++){
     b(i*.74,.474,0,.713,.076,.49,steel);
     b(i*.74,.54,-.219,.713,.4,.06,'#6b7372');
-    for(const y of [.61,.71,.81])b(i*.74,y,-.18,.65,.036,.04,charcoal);
+    for(const y of [.61,.71,.81])paint(i*.74,y,-.181,.65,.036,charcoal);
   }
   solid(x,z,2.37,.53);
-  b(-3.11,0,.03,.09,3.66,.09,'#7e837c');
-  b(-3.83,3.51,.03,1.52,.064,.08,'#a69870');
-  b(-3.85,2.58,.03,1.41,.93,.084,'#227b77');
-  sign(['1,2,3 号线','巴士上落点 BUS STOP'],x-3.85,g+3.08,z+.082,0,1.37,.78,
+  b(-3.39,0,.03,.09,3.66,.09,'#7e837c');
+  b(-4.11,3.51,.03,1.52,.064,.08,'#a69870');
+  b(-4.13,2.58,.03,1.41,.93,.084,'#227b77');
+  sign(['1,2,3 号线','巴士上落点 BUS STOP'],x-4.13,g+3.08,z+.082,0,1.37,.78,
     {fg:'#fbf8d7',bg:'#1f827c',fill:.88,glow:.22,pixelsPerMetre:166});
-  solid(x-3.11,z+.03,.13,.13);
+  solid(x-3.39,z+.03,.13,.13);
   for(const s of [-1,1]){
-    const u=3.03+s*.21;
+    const u=3.56+s*.21;
     b(u,0,.16,.4,.81,.49,s>0?'#3174a3':'#504d47');
-    b(u,.68,.411,.32,.091,.018,charcoal);
-    b(u,.44,.411,.18,.108,.018,paper);
+    paint(u,.699,.412,.37,.147,charcoal);
+    paint(u,.48,.412,.079,.079,paper);
+    for(let j=0;j<3;j++)paint(u,.366-.065*j,.413,.22,.019,paper);
   }
-  solid(x+3.03,z+.16,.85,.49);
+  solid(x+3.56,z+.16,.85,.49);
 }
 
 export function parkingReader({ground,box,solid,sign},kerb){

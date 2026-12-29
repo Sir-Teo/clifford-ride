@@ -268,6 +268,26 @@ function elevation(F,a,b,top,kind,n){
     block(r,right,sill,lintel-sill,width/2,width,colour,surface);
     block(l,r,sill,.15,.69,.91,framed?copper:bronze,'metal');
     panel(l,r,sill+.15,lintel-sill-.15,.316,fins?'#347182':framed?'#537079':'#43575a');
+    // The two bays over the bus stop are recessed and flower-lined in
+    // 2019, 2021 and 2022. Their lower ledges project beyond the stone.
+    if(a===374){
+      panel(l,r,sill+.15,lintel-sill-.15,.331,'#202a2f','metal');
+      for(const h of [37.58,38.64])F.rail(l,r,h,.21,.549,.53,'#354a4d');
+      block(l,r,sill,.211,.903,.674,'#9d5345','metal');
+      for(let j=0;j<4;j++){
+        const u=l+(j+.5)*(r-l)/4;
+        panel(u-.312,u+.312,34.31,.349,1.136,'#dbab83','white');
+        panel(u-.355,u+.355,34.554,.082,1.16,'#efc99d','white');
+        panel(u-.387,u+.387,34.61,.265,1.18,'#4d7433','white');
+        panel(u-.216,u+.178,34.74,.244,1.195,'#6e8c3a','white');
+        for(let k=-1;k<=1;k++){
+          const c=u+.234*k;
+          panel(c-.073,c+.073,34.79+.101*Math.sin(j*2+k),.135,1.223,
+            (k+j)%2?'#ed9b91':'#f1e7c1','white');
+        }
+      }
+      continue;
+    }
     const divs=fins?26:Math.max(2,Math.floor((r-l)/1.36));
     for(let j=0;j<=divs;j++){
       const x=l+(r-l)*j/divs;
@@ -418,8 +438,19 @@ export function wonderlandSouth({top},env){
     if(a===374){
       block(374.22,378.47,30,2.12,.99,.32,ink,'metal');
       word('HELLO YANGS',376.33,31,1.18,3.62,.92,{fg:'#82b0bd',glow:.77});
-      block(378.47,383.91,30.02,2.06,1.05,.41,ivory,'metal');
-      word('霓裳茶舞',381.15,31.15,1.27,4.35,1.25,{tenant:true,fg:'#1c5b54',glow:.53});
+      block(378.47,382.55,30.02,2.06,1.05,.41,ivory,'metal');
+      word('霓裳茶舞',380.5,31.31,1.27,3.53,.97,{tenant:true,fg:'#1c5b54',glow:.53});
+      word('CHINA FRESH TEA',380.5,30.61,1.27,2.46,.224,{fg:ink,glow:.33});
+      for(const [i,tint] of ['#88ba75','#e3a934','#9b494e','#429e91','#5899c3'].entries()){
+        const x=382.71+i*.252;
+        F.panel(x,x+.17,30.32,1.72,1.037,tint,'metal');
+      }
+      // The shelter roof obscures the small lettering on the fins.
+      for(let j=0;j<3;j++){
+        const x=382.87+j*.337;
+        F.panel(x,x+.266,30.51,.064,1.095,ivory,'white');
+        F.panel(x+.052,x+.208,30.41,.053,1.095,ivory,'white');
+      }
     }
     if(a===415){
       block(419.35,426.35,34.48,4.34,.965,.27,'#21302d','metal');

@@ -1,0 +1,84 @@
+// The 2021 school sports report shows these toys together below the
+// window that reflects two yellow roofs. See docs/kindergarten.md.
+export function sportsToys(W,lift){
+  const z=-53.23,X=353.45,Y=W.ground(X,z)+lift;
+  const gold='#ffc215',rubber='#272537',pink='#ed438d',green='#95d635';
+  const batch=W.buf('plain',X,z),uv=[[0,0],[1,0],[1,1],[0,1]];
+  const quad=(a,b,c,d,n,t)=>batch.quad(a,b,c,d,n,uv,W.lin(t));
+  const box=(u,y,v,w,h,d,c)=>W.box('plain',X+u,Y+y,z+v,w,h,d,c);
+  // Narrow tires and bright flat hubs. All six wheels share one batch.
+  function wheel(u,v,r,w,col){
+    const pt=(j,s)=>[X+u+s*w/2,Y+r+r*Math.cos(j*Math.PI/4),z+v+r*Math.sin(j*Math.PI/4)];
+    for(let j=0;j<8;j++){
+      const a=(j+.5)*Math.PI/4;
+      quad(pt(j,-1),pt(j+1,-1),pt(j+1,1),pt(j,1),[0,Math.cos(a),Math.sin(a)],rubber);
+    }
+    for(const s of [-1,1])for(let j=1;j<7;j+=2)
+      quad(pt(0,s),pt(s*j,s),pt(s*(j+1),s),pt(s*(j+2),s),[s,0,0],col);
+  }
+  for(const s of [-1,1]){
+    wheel(s*.19,-.232,.097,.053,gold);
+    box(s*.058,.123,.218,.025,.406,.033,gold);
+    box(s*.16,.565,.218,.132,.033,.037,rubber);
+    box(s*.091,.104+Math.min(0,.054*s),.218,.014,.076,.014,rubber);
+    box(s*.125,.114+.054*s,.218,.069,.032,.093,rubber);
+    wheel(-.87+.103*s,-.154,.065,.045,pink);
+  }
+  wheel(0,.218,.136,.065,gold);
+  box(0,.114,.218,.194,.021,.023,'#908b81');
+  box(0,.08,-.232,.382,.037,.051,gold);
+  box(0,.11,-.007,.042,.06,.469,gold);
+  box(0,.15,-.136,.055,.155,.043,gold);
+  box(0,.304,-.135,.213,.042,.177,rubber);
+  box(0,.328,-.225,.21,.129,.036,gold);
+  box(0,.568,.218,.277,.034,.036,gold);
+  box(0,.412,.218,.155,.125,.03,gold);
+  // The front plate has a dark roundel and the number one.
+  const badge=(u,h,d)=>[X+u,Y+h,z+.233+d];
+  const mark=(w,h,d,c)=>quad(badge(-w,.476-h,d),badge(w,.476-h,d),badge(w,.476+h,d),
+    badge(-w,.476+h,d),[0,0,1],c);
+  const rim=i=>badge(.047*Math.sin(i*Math.PI/4),.476+.047*Math.cos(i*Math.PI/4),.002);
+  for(let i=1;i<7;i+=2)quad(rim(0),rim(i+2),rim(i+1),rim(i),[0,0,1],'#943923');
+  mark(.006,.029,.004,'#fff4d1');
+  quad(badge(-.018,.482,.004),badge(-.006,.49,.004),badge(-.006,.505,.004),
+    badge(-.018,.495,.004),[0,0,1],'#fff4d1');
+  W.solid(X,z,.46,.71);
+  wheel(-.87,.194,.076,.04,pink);
+  box(-.87,.081,.008,.176,.037,.422,pink);
+  box(-.87,.08,.194,.029,.52,.031,'#e0d7ce');
+  box(-.87,.58,.194,.35,.036,.041,pink);
+  W.solid(X-.87,z,.327,.51);
+
+  function ball(u,v,r,c,slices=8){
+    const pt=(j,k)=>{
+      const a=2*j*Math.PI/slices,b=(k-2)*Math.PI/4;
+      return [X+u+r*Math.cos(b)*Math.sin(a),Y+r+r*Math.sin(b),z+v+r*Math.cos(b)*Math.cos(a)];
+    };
+    for(let j=0;j<slices;j++)for(let k=0;k<4;k++){
+      const a=(j+.5)*2*Math.PI/slices,b=(k-1.5)*Math.PI/4;
+      quad(pt(j,k),pt(j+1,k),pt(j+1,k+1),pt(j,k+1),
+        [Math.cos(b)*Math.sin(a),Math.sin(b),Math.cos(b)*Math.cos(a)],c);
+    }
+    if(c===green)return;
+    // Dark seams on the basketballs, fitted to the low-poly facets.
+    for(let j=0;j<slices;j++){
+      const a=(j+.5)*2*Math.PI/slices;
+      quad(pt(j,1.96),pt(j+1,1.96),pt(j+1,2.04),pt(j,2.04),
+        [Math.sin(a),0,Math.cos(a)],'#492929');
+    }
+    for(const j of [0,4])for(let k=0;k<4;k++){
+      const a=2*j*Math.PI/slices,b=(k-1.5)*Math.PI/4;
+      quad(pt(j-.05,k),pt(j+.05,k),pt(j+.05,k+1),pt(j-.05,k+1),
+        [Math.cos(b)*Math.sin(a),Math.sin(b),Math.cos(b)*Math.cos(a)],'#492929');
+    }
+  }
+  ball(.843,-.074,.222,green,12);
+  for(const s of [-1,1])box(.843+s*.051,.423,-.074,.034,.127,.034,green);
+  box(.843,.53,-.074,.122,.029,.033,green);
+  W.solid(X+.843,z-.074,.43,.43);
+  // A pair of green step cups sits between the ball and the hopper.
+  for(const u of [1.344,1.492])W.cyl('plain',X+u,Y,z-.083,.059,.093,'#63d889',6,.04);
+  W.solid(X+1.418,z-.083,.271,.127);
+  for(const [u,v] of [[2.396,-.12],[2.637,-.072]])ball(u,v,.117,'#aa5235');
+  W.solid(X+2.52,z-.101,.49,.24);
+}

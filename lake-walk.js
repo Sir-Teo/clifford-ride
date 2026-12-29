@@ -10,6 +10,7 @@ import {sailApproach,sailFloor,clearSailWalk} from './lake-sails.js';
 import {seg,spatialHash} from './navigation.js';
 import {clearLakePaths} from './lake-path-trees.js';
 import {shoreShrubs} from './lake-shrubs.js';
+import {southFan,fanLift,fanPlants} from './lake-forecourt.js';
 import {ringEntry,entryRise,moveRingVerge,paveRingEntry} from './lake-ring-entry.js';
 import {ringWalk,ringRamp,ringPlants,paveRingWalk} from './lake-ring-walk.js';
 
@@ -37,7 +38,7 @@ function near(x,z,pad){
   }
   return false;
 }
-export const lakePaving=(x,z)=>near(x,z,0)||sailApproach(x,z)||ringWalk(x,z)||ringEntry(x,z);
+export const lakePaving=(x,z)=>near(x,z,0)||sailApproach(x,z)||ringWalk(x,z)||ringEntry(x,z)||southFan(x,z);
 
 // The original straight footpath is read from the survey, including the
 // bend near the crossing. Leave a flush connection to its eastern edge.
@@ -81,6 +82,7 @@ const grade=(x,z,g,level)=>{
   return g+lawnRise(x,z)+Math.max(0,(level+.42-g)*shore,(crest-g)*Math.max(apron,hill));
 };
 export function lakeFloor(x,z,ground,level){
+  if(southFan(x,z))return ground(x,z)+fanLift(z);
   if(ringEntry(x,z,.001))return ground(x,z)+entryRise(z);
   const ramp=ringRamp(x,z);
   if(ramp!=null)return ground(x,z)+ramp;
@@ -207,6 +209,7 @@ export function lakePlants(items,ground,level,bounds,roads,lake){
   }
   ringPlants(items);
   moveRingVerge(items);
+  fanPlants(items);
   if(roads)clearLakePaths(items,roads,ground);
   for(const t of items)if(t.k<3&&t.y==null&&t.x>250&&t.x<310&&t.z>701&&t.z<800){
     const [a,b]=bounds.get(Math.floor(t.z));

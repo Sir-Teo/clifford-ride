@@ -79,3 +79,29 @@ for(const compact of [false,true]){
     assert.ok(tris>0&&tris<7500,'geometry excluding ground patch and sign '+tris);
   });
 }
+
+test('the awards photo equipment fits below the five-pane window off the perimeter walk',()=>{
+  for(const compact of [true,false]){
+    const {solids,planes,posts,signs,boxes}=model(compact);
+    const slab=boxes.find(([,x,,z,,h])=>x===353.7&&z< -54&&h===.28);
+    assert.ok(signs[0][3]>slab[3]+slab[6]/2,'both lines clear the projecting floor slab');
+    const equipment=solids.filter(([x,z])=>x>352&&x<356.5&&z> -53.7&&z< -52.8);
+    assert.equal(equipment.length,5);
+    for(const [x,z,w,d] of equipment){
+      assert.ok(z+d/2< -52.8&&kindergartenLift(x,z)>0);
+      assert.ok(clear(x,-51.35,solids));
+    }
+    const cups=posts.filter(([,x,,z])=>x>354.7&&x<355&&z< -53);
+    assert.equal(cups.length,2);
+    const tread=planes.filter(([m,a])=>m==='plain'&&a[0]>352.38&&a[0]<353.7&&
+      a[2]> -53.6&&a[2]< -52.82&&a[1]<34.1);
+    const rims=tread.filter(([,a,b,c,d,n])=>Math.abs(n[0])===1);
+    assert.equal(rims.length,6*2*3);
+    const hinged=planes.filter(([m,,,,,n])=>m==='foyer'&&n[1]>.3&&n[2]>.9);
+    assert.equal(hinged.length,2);
+    for(const [,a,b,c] of hinged){
+      assert.ok(Math.abs(a[2]-c[2]-.133)<.002);
+      assert.ok(a[1]>W.ground(a[0],a[2])+1.8);
+    }
+  }
+});

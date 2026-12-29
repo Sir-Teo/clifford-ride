@@ -1,3 +1,4 @@
+import {breezeNorthGate} from './breeze-north-gate.js';
 // 3 May 2017, looking north from 09004800011705031025377789B and
 // south from 09004800011705031025411559B. Fit the parking to road 20.
 // The distances here follow its mapped bends. Positive x is east.
@@ -205,6 +206,7 @@ function garden(e){
   return items;
 }
 export function makeBreezeJunction(e){
+  breezeNorthGate(e);
   parking(e);
   lodge(e);
   return [...breezeParking(),...garden(e)];

@@ -276,3 +276,22 @@ test('west turn to 鸿福路B stays open until the surveyed ramp limit',()=>{
   const bar=boxes.find(([,x,y])=>x===470.82&&y===28.18);
   assert.ok(bar[2]-W.ground(bar[1],bar[3])-wonderCourtLift(bar[1],bar[3])>2);
 });
+
+test('Hongfu stop retains two clear walking lines between the displays, seats and shops',()=>{
+  const names=['HELLO YANGS','霓裳茶舞','FANS','串城缘   BBQ'];
+  const row=names.map(name=>signs.find(([s])=>s===name));
+  for(const [i,[,x,,,yaw,w]] of row.entries()){
+    assert.ok(Math.abs(yaw)<.02);
+    if(i)assert.ok(row[i-1][1]+row[i-1][5]/2<x-w/2);
+  }
+  const panels=solids.filter(([,z,w,d])=>w===.702&&d===.156);
+  assert.equal(panels.length,2);
+  const posts=solids.filter(([x,z,w,d])=>x>378&&x<386&&w===.55&&d===.73);
+  assert.equal(posts.length,2);
+  for(const i of [0,1])assert.ok(Math.abs(panels[i][0]-posts[i][0])>.6);
+  for(const z of [-621.47,-618.9])for(const [x,v,w,d] of solids)
+    if(x+w/2>377&&x-w/2<387.7)assert.ok(Math.abs(v-z)>d/2+.41);
+  const pots=quads.filter(([m,A,B,C])=>m==='white'&&A[0]>374&&B[0]<384.1&&
+    Math.abs(A[1]-34.31)<.001&&Math.abs(C[1]-A[1]-.349)<.001);
+  assert.equal(pots.length,8);
+});

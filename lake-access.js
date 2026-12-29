@@ -125,9 +125,9 @@ function paving({ground},stone){
   }
 }
 
-function entrance({box,cyl,solid,beam,V,mats,put,at,ground,items},lights){
+export function shoreLamp({cyl,solid,beam,V,mats,put,at,ground},lights){
   const glass=new SphereGeometry(.167,10,7),lens=mats.lakeDownlight?'lakeDownlight':'white';
-  function lamp(x,z,arms){
+  return function lamp(x,z,arms){
     const y=ground(x,z),top=y+(arms?4.51:2.97);
     cyl('metal',x,y-.09,z,.158,.56,iron,10,.111);
     cyl('metal',x,y+.47,z,.079,top-y-.47,iron,10,.054);
@@ -145,6 +145,10 @@ function entrance({box,cyl,solid,beam,V,mats,put,at,ground,items},lights){
       bulb(x+u,top-.15,z+v);
     }
   }
+}
+
+function entrance(site,lights){
+  const {ground,box,solid,items}=site,lamp=shoreLamp(site,lights);
   lamp(335.68,861.35,true);
   lamp(332.03,846.01,false);
   lamp(327.43,832.15,false);

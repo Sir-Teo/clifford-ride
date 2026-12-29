@@ -1,5 +1,6 @@
 // Eastern court of the lower school. The aerial resolves the bow, blue
 // surface, circular pad and equipment footprint. See docs/kindergarten.md.
+import {sportsToys} from './school-kindergarten-sports.js';
 const lift=.081,west=343,east=364.4,north=-55,south=-32;
 const white='#f3f1e8',stone='#d7d2c8',teal='#28a2ae',steel='#c1cbca',ink='#344d58';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
@@ -9,10 +10,13 @@ export function kindergartenLift(x,z){
 
 function pad(g,w,d){
   g.fillStyle='#d4c5b2';g.fillRect(0,0,w,d);
-  g.fillStyle='#534837';
-  g.fillRect(.74,.74,w-1.48,d-1.48);
-  g.fillStyle='#316eab';
-  g.fillRect(.85,.85,w-1.7,d-1.7);
+  // Blue square rubber tiles and the yellow border beside the gallery.
+  g.fillStyle='#71aec5';g.fillRect(.69,.69,w-1.38,d-1.38);
+  g.fillStyle='#edbf61';g.fillRect(1.12,1.12,w-2.24,d-2.24);
+  g.fillStyle='#3b8bbb';g.fillRect(1.39,1.39,w-2.78,d-2.78);
+  g.fillStyle='#12365a35';
+  for(let u=1.39;u<w-1.39;u+=.5)g.fillRect(u,1.39,.042,d-2.78);
+  for(let v=1.39;v<d-1.39;v+=.5)g.fillRect(1.39,v,w-2.78,.042);
   // Circles are in local court metres. A slightly paler edge separates
   // the safety surface from the blue rubber around it.
   for(const [r,c] of [[5.41,'#7196b2'],[5.28,'#804743'],[4.97,'#693e42']]){
@@ -23,6 +27,14 @@ function pad(g,w,d){
     const e=.87+i*.162;
     g.fillRect(0,0,e,d);g.fillRect(w-e,0,e,d);
     g.fillRect(e,0,w-e*2,e);g.fillRect(e,d-e,w-e*2,e);
+  }
+  // The small wheels and balls sit just outside the north gallery.
+  for(const [x,z,r,h] of [[9.58,1.77,.2,.33],[10.45,1.77,.35,.4],
+    [11.29,1.7,.26,.16],[11.87,1.69,.19,.09],[12.97,1.67,.31,.15]]){
+    for(let i=1;i<=4;i++){
+      g.beginPath();g.ellipse(x,z,r*i/4,h*i/4,0,0,Math.PI*2);
+      g.fillStyle='#1124442f';g.fill();
+    }
   }
   // Soft contact shadows keep the platforms legible in flat light.
   for(const [x,z,r,h] of [[9.8,11.2,3.84,1.37],[8.45,13.48,.96,2.18],[13.28,11.25,1.9,.7]]){
@@ -50,8 +62,23 @@ function galleries(W,Y){
     const glass=(u,y,d,w,h,n)=>{
       panel(u,y-.036,d-.021,w+.105,h+.072,ink);
       panel(u,y,d,w,h,[.65,.81,.86],'foyer');
-      for(let k=1;k<n;k++)panel(u+w*(k/n-.5),y,d+.016,.052,h,steel);
-      for(const f of [.335,.695])panel(u,y+f*h,d+.025,w,.052,steel);
+      if(n===5){
+        for(const f of [-.25,-.11,.11,.25])panel(u+w*f,y,d+.016,.052,h,steel);
+        // Project the two narrow top-hinged panes. The opening direction
+        // follows the graduation arcade. The tilt is approximate.
+        for(const side of [-1,1]){
+          const leaf=(a,b,A,B,col,m='plain')=>{
+            const pt=(s,t)=>P(u+w*(side*.18+s),y+h*(.75-.22*t),d+.042+.16*t);
+            const length=Math.hypot(.16,.22*h);
+            W.buf(m,x,z).quad(pt(a,B),pt(A,B),pt(A,b),pt(a,b),[0,.16/length,.22*h/length],
+              uv,typeof col==='string'?W.lin(col):col);
+          };
+          leaf(-.061,.085,.061,.916,[.55,.69,.78],'foyer');
+          for(const a of [-.068,.061])leaf(a,0,a+.007,1,steel);
+          for(const b of [0,.916])leaf(-.061,b,.061,b+.085,steel);
+        }
+      }else for(let k=1;k<n;k++)panel(u+w*(k/n-.5),y,d+.016,.052,h,steel);
+      for(const f of n===5?[.25,.5,.75]:[.335,.695])panel(u,y+f*h,d+.025,w,.052,steel);
     };
     // In plan the three-storey bow projects into the west of the yard.
     if(bow){
@@ -70,7 +97,8 @@ function galleries(W,Y){
       for(let j=above?1:0;j<3;j++){
         const y=step*j,d=bow?.198:.115,w=b?pitch*.713:pitch*.552;
         if(bow&&j===1)box(u,y-.15,.08,pitch-.05,3.75,.153,teal);
-        glass(u+(b?0:.43),y+.846,d,w,1.912,b?3:6);
+        const awards=z===north&&Z===north&&i===1&&!j;
+        glass(u+(b?0:.43),y+.846,d,w,1.912,b?3:awards?5:6);
         if(!b){
           const v=u-pitch*.371;
           panel(v,y,.07,1.126,2.65,ink);
@@ -78,7 +106,7 @@ function galleries(W,Y){
           panel(v,y+.997,.121,.465,1.295,'#324f54');
           panel(v+.427,y+.844,.127,.055,.326,steel);
         }
-        if(!j&&!b){
+        if(!j&&!b&&!awards){
           const colours=['#e6ae42','#bc6255','#63a69e','#91af69'];
           for(let k=0;k<6;k++){
             const v=u+.43+(k-2.5)*w/6;
@@ -119,7 +147,8 @@ function galleries(W,Y){
   row(east,south,360.5,south,1,false,true);
   const x=k=>west+1.32*(1-(k/3-1)**2),z=k=>south-23*k/6;
   for(let i=0;i<6;i++)row(x(i),z(i),x(i+1),z(i+1),1,true);
-  W.sign(['祈福英语实验幼儿园','CLIFFORD KINDERGARTEN'],353.7,Y+3.968,-53.712,0,5.48,.866,
+  // Clear the slab nose so it cannot cover the English line from below.
+  W.sign(['祈福英语实验幼儿园','CLIFFORD KINDERGARTEN'],353.7,Y+3.968,-53.624,0,5.48,.866,
     {fg:'#fffbea',bg:'#21818b',pixelsPerMetre:71,fill:.83,glow:.32});
 }
 
@@ -159,7 +188,12 @@ function play(W,y){
   function rail(x,v,across,c){
     for(const h of [deck+.06,deck+.887])
       box(x,h,v,across?1.548:.079,.082,across?.079:1.548,c);
-    for(let i=-3;i<=3;i++)cyl(x+(across?i*.19:0),deck+.13,v+(across?0:i*.19),.028,.762,c,6);
+    // The uprights meet closed rails, so their end caps are hidden.
+    for(let i=-3;i<=3;i++){
+      const pt=(j,h)=>[x+(across?i*.19:0)+.028*Math.cos(j*Math.PI/3),
+        y+deck+h,v+(across?0:i*.19)+.028*Math.sin(j*Math.PI/3)];
+      for(let j=0;j<6;j++)sheet(pt(j,.13),pt(j,.892),pt(j+1,.892),pt(j+1,.13),c);
+    }
   }
   for(const j of [-1,1])rail(352.97,z+j*.592,true,red);
   rail(left-.748,z,false,blue);
@@ -176,8 +210,8 @@ function play(W,y){
       });
     }
     let q=row(0);
-    for(let i=1;i<=14;i++){
-      const p=row(i/14);
+    for(let i=1;i<=12;i++){
+      const p=row(i/12);
       for(let k=0;k<q.length;k++){
         const j=(k+1)%q.length;
         sheet(q[k],q[j],p[j],p[k],k<2||k>7?amber:gold);
@@ -209,4 +243,5 @@ export function makeKindergarten(W){
   const y=W.ground(353,-40)+lift;
   galleries(W,y);
   play(W,y-.013);
+  sportsToys(W,lift);
 }

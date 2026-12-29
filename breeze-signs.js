@@ -4,7 +4,8 @@
 // a is Three's Y rotation, +local Z faces the approaching rider.
 export const breezeMonuments=[
   {x:-1101.75,z:426.56,a:-.89,w:4.32,d:1.78,name:'迎风阁',english:'THE BREEZE'},
-  {x:-1129.7,z:389.86,a:2.34,w:4.32,d:1.78,name:'倚云居',english:'RAINBOW COURT',oval:true}
+  {x:-1129.7,z:389.86,a:2.34,w:4.32,d:1.78,name:'倚云居',english:'RAINBOW COURT',oval:true},
+  {x:-1107.35,z:241.94,a:-2.292,w:4.32,d:1.78,name:'迎风阁',english:'THE BREEZE'}
 ];
 
 // Preserve the sight line from the southbound lane through the
@@ -13,7 +14,7 @@ export function inSignView({x,z,k}){
   return k<=2&&x>-1130&&x<-1120&&z>381&&z<390&&Math.abs(x+.96*(z-386)+1126.1)<1.69;
 }
 export function blocksBreezeSign(x,z,padding=0){
-  if(Math.abs(x+1116)>17+padding||Math.abs(z-408)>22+padding)return false;
+  if(Math.abs(x+1116)>17+padding||Math.abs(z-408)>22+padding&&Math.abs(z-242)>3+padding)return false;
   return breezeMonuments.some(m=>{
     const dx=x-m.x,dz=z-m.z,c=Math.cos(m.a),s=Math.sin(m.a);
     const u=Math.max(0,Math.abs(c*dx-s*dz)-m.w/2);
