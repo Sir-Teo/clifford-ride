@@ -10,6 +10,7 @@ import {clippedHedge} from './street-hedge.js';
 import {vergeSprays} from './xueyuan-planting.js';
 import {pickupAxles,hatchAxles} from './xueyuan-parking.js';
 import {hongfuShelter} from './hongfu-shelter.js';
+import {laneScooters} from './school-apron.js';
 
 const pi=Math.PI,ivory='#eee9d7',trim='#c5bcaa',steel='#93999a',black='#262b2d',teal='#33705e';
 const dark=[.021,.029,.039],white=[.91,.89,.84],grey=[.518,.551,.589],red=[.374,.024,.032];
@@ -300,6 +301,7 @@ function southernVerge(W,items){
 export function collegeVerges(W){
   if(!vergeFit(W.roads)||!W.D?.academy||!W.D.equ)return [];
   const items=parallelRows(W.roads[192]);
+  for(const [x,z,s,c] of laneScooters)items.push({x,z,s,c:W.lin(c),k:5});
   // Lower foliage at the foot of the clipped runs beside the garage.
   // Stop short of the opening aligned with 十八街.
   for(const [a,b] of [[-578.9,-541.1],[-513.9,-404.4]]){

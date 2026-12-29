@@ -62,7 +62,7 @@ export function schoolInside(S,avatar,compact,teaching){
       const hall=teaching?.(player.z).location(player);
       if(hall){
         const d=entering(hall.doors,hall.body);
-        if(d&&d.id!==openRooms[hall.id])return enter(hall.outer,d);
+        if(d&&!openRooms[d.id])return enter(hall.outer,d);
         return;
       }
       const d=entering(entrances,player);

@@ -347,7 +347,7 @@ import {walkCamera} from './walk-camera.js';
 import {streetStop} from './campus-street.js';
 import {campusStart,nearestStop,campusGuide,campusFrame} from './campus-guide.js';
 import {schoolInside,compass as exitCompass} from './school-inside.js';
-import {doorFor,doorstep,entrances,foyerDoors,names} from './school-entries.js';
+import {doorFor,doorstep,entrances,foyerDoors,names,openRooms} from './school-entries.js';
 import {drawTrail} from './school-trail-map.js';
 import {trailGuide} from './school-trail.js';
 import {galleryMap} from './school-gallery-map.js';
@@ -2099,7 +2099,8 @@ const lowerCameras=schoolRooms.find(r=>r[0]==='lower')[4].map(([x,y,z,a,...rest]
   [309.11-z,ground(307.65,-132.36)+.464+y,-120.3+x,a+90,...rest]);
 const lens=walkCamera({$,cam,player,look,key,resetInput,language:()=>lang,bookmark,
   room:()=>currentRoom()||(door&&player.z>=-125.1&&player.z< -115.5&&door.inside(player.x,player.z)?{id:'lower'}:null),
-  cameraShots:id=>id==='lower'?lowerCameras:id==='classroom'?door.upper.shots:id==='ca'?door.high.shots:id==='dance'?door.sports.shots:schoolRooms.find(r=>r[0]===id)?.[4],
+  cameraShots:id=>id==='lower'?lowerCameras:openRooms[id]==='sports'?door.sports.shots[id]:
+    openRooms[id]?door[openRooms[id]].shots:schoolRooms.find(r=>r[0]===id)?.[4],
   frame:()=>door&&!interiors?.state?campusFrame(player,look):null,
   draw:()=>{tick(.001);renderWorld()},
   time:()=>setTime((time+1)%3),rain:()=>setRain(!weather.enabled)});
@@ -2571,9 +2572,9 @@ function visitRoom(id){
   if(trailTarget)endTrail();
   // A directory shortcut puts the walker at the same door as a visit
   // on foot. Return through that doorway to continue around campus.
-  if(id==='lower'||id==='classroom'||id==='ca'||id==='dance'){
+  if(id==='lower'||openRooms[id]){
     interiors.release();resetInput();
-    const start=id==='lower'?{...schoolStart,z:-123.94}:door.teaching(doorFor(id).z).arrival();
+    const start=id==='lower'?{...schoolStart,z:-123.94}:door[openRooms[id]].arrival(null,0,id);
     Object.assign(player,start,{tunnel:null,on:null});
     settleDoor(player);
     return;

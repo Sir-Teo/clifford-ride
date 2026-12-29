@@ -65,15 +65,29 @@ function office(W,b,r){
     b(X,.994,-4.15,.269,.838,.016,steel);
     box('glow',X,1.008,-4.138,.237,.807,.014,s<0?'#667c77':'#fbffff');
     for(const h of [1.135,1.216])b(X,h,-4.128,.224,.018,.009,s<0?'#485451':'#95aa92');
-    box('metal',x+s*.06,.916,-4.123,.062,.056,.085,steel);
+    box('metal',x+s*.054,.916,-4.123,.061,.058,.082,steel);
+    for(const y of [.212,1.986])box('metal',x+s*.732,y,-4.151,.029,.141,.023,silver);
   }
+  box('glow',x+.359,.008,-4.154,.7,.013,.019,'#f5ffff');
   b(x,2.26,-4.248,.423,.191,.122,charcoal);
   panel('cards',x,2.282,-4.177,.385,.139,0,white,tile(0));
   panel('clock',8.881,2.523,-4.26,.318,.318);
   panel('cards',9.923,1.582,-4.263,.723,.525,0,white,tile(1));
-  for(const X of [9.697,10.165])b(X,2.089,-4.243,.054,.061,.021,red);
+  b(9.93,1.572,-4.245,.164,.034,.076,charcoal);
+  b(9.93,1.605,-4.219,.121,.015,.027,white);
+  // Two folded red bows clip to the top edge of the weekly board.
+  const bows=W.buf('plain');
+  for(const X of [9.697,10.165]){
+    const k=bows.v(X,2.125,-4.205,0,0,1,0,0,...W.lin('#e49649'));
+    for(let i=0;i<16;i++){
+      const a=i*pi/8,r=i%2?.031:.061;
+      bows.v(X+Math.cos(a)*r,2.125+Math.sin(a)*r,-4.24,0,0,1,0,0,...W.lin(i%2?'#811632':red));
+      bows.tri(k,k+i+1,k+(i+1)%16+1);
+    }
+  }
   panel('cards',10.519,1.63,-4.26,.202,.285,0,white,tile(6));
   panel('cards',9.858,2.368,-4.26,.421,.496,0,white,tile(5));
+  b(11.349,1.42,-3.81,.028,1.068,.79,charcoal);
   panel('cards',11.332,1.437,-3.81,.756,1.034,-pi/2,white,tile(7));
   b(11.31,1.946,-4.269,.02,1.201,.023,steel);
 }
@@ -93,10 +107,31 @@ function artwork({art},r){
       };
       rect(white,0,0,192,192);
       if(!i){
-        rect('#166143',0,0,192,192);text('#dbffbd',74,'出口',96,90);text(white,62,'EXIT',96,156);
-      }else if(i===1||i===6){
+        rect('#084630',0,0,192,192);
+        const green='#adf4cd';
+        g.font='bold 62px sans-serif';g.textAlign='center';
+        g.fillStyle=green;g.fillText('出口',30,132,52);g.fillText('EXIT',160,132,56);
+        rect(green,62,22,62,137);rect('#084630',67,32,52,127);dot(green,101,53,12);
+        g.strokeStyle=green;g.lineWidth=10;g.beginPath();
+        g.moveTo(69,94);g.lineTo(84,66);g.lineTo(111,91);g.lineTo(128,91);
+        g.moveTo(97,77);g.lineTo(82,111);g.lineTo(109,123);g.lineTo(127,165);
+        g.moveTo(84,111);g.lineTo(74,143);g.lineTo(52,165);
+        g.stroke();
+      }else if(i===1){
+        // The filmed board resolves the weekday grid and red and black
+        // handwriting. Fill indistinct entries with sample activities.
+        rect(steel,0,0,192,192);rect(white,5,6,182,180);dot(yellow,72,21,5);
+        const sport=['','Ultimate Frisbee','Volleyball','Badminton','Basketball'];
+        for(const [j,day] of ['Mon','Tue','Wed','Thu','Fri'].entries()){
+          const y=20+34*j;
+          rect('#bec9cc',6,y+17,180,1);dot(blue,11,y,4);text(charcoal,11,day,31,y+5);
+          g.save();g.translate(49,y);g.rotate(.055*Math.sin(j*7));g.fillStyle=j%2?red:charcoal;
+          g.textAlign='left';g.font='italic 17px cursive';g.fillText(sport[j],0,5,127);g.restore();
+        }
+        text(red,14,'Cougars',151,24);
+      }else if(i===6){
         rect(steel,0,0,192,192);rect(white,5,6,182,180);
-        text(red,19,i===1?'This week':'Practice',96,32);
+        text(red,19,'Practice',96,32);
         ['Volleyball','Badminton','Basketball','Athletics'].forEach((t,j)=>{
           dot(blue,13,53+j*32,4);text(j%2?red:blue,15,t,85,59+j*32);
           rect(steel,148,49+j*32,24,4);rect(steel,148,55+j*32,17,2);
@@ -104,17 +139,34 @@ function artwork({art},r){
       }else if(i===2){
         rect('#212327',0,0,192,192);
         for(const [j,n] of ['0','1','0','0'].entries()){
-          rect('#171922',j*48+2,3,44,183);
-          g.save();g.translate(j*48+24,133);g.scale(.442,1);
-          text(j===0||j===3?'#ddeb65':white,111,n,0,0);g.restore();
-          rect('#151a19',j*48+1,94,45,3);
+          const outer=j===0||j===3;
+          rect('#13151a',j*48+2,3,44,outer?183:144);
+          g.save();g.translate(j*48+24,outer?144:111);g.scale(outer?.442:.57,1);
+          text(outer?'#deec69':white,outer?139:102,n,0,0);g.restore();
+          rect('#151a1955',j*48+1,outer?94:73,45,3);
         }
       }else if(i===5){
-        for(let j=0;j<96;j++){
-          const a=pi*j/48;
-          dot(j%3?red:steel,96+72*Math.cos(a),96+72*Math.sin(a),8);
+        // Small foil holiday decoration, hanging above the calendar.
+        dot(red,102,63,58);dot(red,150,55,26);dot(white,163,81,15);
+        for(let j=0;j<40;j++){
+          const a=pi*j/20,X=96+69*Math.cos(a),Y=117+56*Math.sin(a);
+          dot(j%2?silver:'#908282',X,Y,15);dot(white,X,Y,10);
         }
-        text(red,72,'✳',96,113);text(charcoal,14,'WINTER',96,139);
+        dot('#edb39f',89,76,49);
+        for(let j=0;j<9;j++)dot('#e1ded4',42+j*12,42-14*Math.sin(j*pi/8),14);
+        for(const s of sides){
+          dot(charcoal,89+s*20,69,5);dot('#ce6d62',89+s*33,85,10);dot(white,89+s*15,101,20);
+        }
+        dot('#ad3934',89,83,9);text(red,28,'Merry',95,140);
+      }else if(i===7){
+        for(const [j,t] of ['PRC','GISSA'].entries()){
+          const x=j*96;
+          rect(j?'#94485b':'#37647e',x,0,96,192);text(white,19,t,x+48,31);
+          for(let k=0;k<5;k++){
+            dot('#efe0bd',x+16,56+k*28,8);
+            rect('#e8d3ba',x+32,53+k*28,44,3);rect(white,x+32,60+k*28,23,2);
+          }
+        }
       }else{
         const bg=[blue,'#ebcf94','#9f4667'][i%3];
         rect(bg,0,0,192,192);rect(white,9,11,174,170);
@@ -206,10 +258,23 @@ function seats(W,b){
   cushion(11.91,.565,3.866,.579,.174,.512,'#ece2c5',false,-.31,.117,true);
   cushion(10.073,.735,4.567,.493,.468,.168,'#ad7894',false,-.393,.337,true);
   cushion(10.618,.615,4.312,.474,.306,.225,flax,true,-.324,.452,true);
-  // The U-shaped red neck rest lies on the cushions in the reverse view.
-  for(let j=0;j<9;j++){
-    const a=-2.04+.51*j;
-    cushion(11.835+.137*Math.sin(a),.515,4.48+.115*Math.cos(a),.092,.117,.12,red,false,a);
+  // The reverse shot shows a single curved neck rest. Share the rings
+  // of its fabric tube and round the two tips over the seat.
+  const count=16,n=10,start=cloth.nv,col=W.lin('#c22c43');
+  for(let i=0;i<=count;i++){
+    const a=(i-count/2)*.312,s=Math.sin(a),c=Math.cos(a);
+    const t=Math.min(i,count-i),d=t===0?0:t===1?.78:1;
+    for(let j=0;j<n;j++){
+      const u=j*2*pi/n,h=Math.sin(u),r=Math.cos(u);
+      const v=W.V(s*r,h,c*r);
+      if(!t)v.set(c,0,-s).multiplyScalar(i?1:-1);
+      cloth.v(11.835+(.137+.052*d*r)*s,.515+.061*d*h,4.48+(.115+.052*d*r)*c,
+        v.x,v.y,v.z,i/count,.04+.37*j/n,...col);
+      if(!i)continue;
+      const x=start+i*n+j,y=start+i*n+(j+1)%n;
+      if(i>1)cloth.tri(x-n,y-n,x);
+      if(i<count)cloth.tri(y-n,y,x);
+    }
   }
 }
 
@@ -228,7 +293,7 @@ function prizes(W,b){
       const a=profile[j-1],d=profile[j],A=d[0]-a[0],B=a[1]-d[1],l=Math.hypot(A,B);
       for(let i=0;i<n;i++){
         const t=(i+.5)*2*pi/n,k=.72+.26*Math.sin(t*4+.32*j)+.133*Math.cos(t*5);
-        const flare=Math.pow(Math.max(0,Math.cos(4*t+.04*j)),9);
+        const flare=Math.pow(Math.max(0,Math.cos(4*t+.051*j)),5);
         const col=W.lin(tint).map(c=>c*k*(j>13?.56:1.24)+flare*.52);
         mesh.quad(point(i,a),point(i+1,a),point(i+1,d),point(i,d),
           [A/l*Math.cos(t),B/l,A/l*Math.sin(t)],uv,col);
@@ -239,9 +304,16 @@ function prizes(W,b){
       const line=(a,d,w,c)=>W.beam('metal',at(...a),at(...d),w*h,w*h,c);
       const handle=[[.178,.66],[.276,.68],[.325,.811],[.286,.855],[.202,.81]];
       for(let i=1;i<handle.length;i++)line(handle[i-1],handle[i],.035,tint);
-      if(k%3!==1){
-        line([.29,.8],[.34,.179,.071],.036,k%2?blue:red);
-        line([.303,.793],[.281,.25,.066],.037,white);
+      // Striped ribbons fold back towards the plinth below the handles.
+      for(const t of sides){
+        const c=W.lin(t===1?'#e7e0ce':k%3?'#ae3449':'#626193');
+        const p=(u,j)=>{
+          const v=[.802,.65,.202+.038*t][j];
+          const x=j?.282+.037*Math.sin(2.83*j+k):.32;
+          return at(x+.018*(u+t),v,[.006,.062,.11][j]).toArray();
+        };
+        for(let j=0;j<2;j++)mesh.quad(p(-1,j),p(1,j),p(1,j+1),p(-1,j+1),
+          [0,.124,.992],uv,c,undefined,[1,.62,.78,.95]);
       }
     }
     if(k%3===1){
@@ -249,8 +321,8 @@ function prizes(W,b){
       W.cyl('metal',x,y+h*1.012,z,h*.033,h*.078,tint,8);
     }
   }
-  for(let i=0;i<5;i++)cup(6.562+i*.147,1.893,-3.967,.352+.041*(i%3),i);
-  for(let i=0;i<7;i++)cup(9.738+i*.168,.828,-3.841-.09*(i%2),.327+.051*(i*3%4),i+4);
+  for(let i=0;i<5;i++)cup(6.536+i*.168,1.893,-3.888-.168*(i%2),.352+.041*(i%3),i===2?8:i);
+  for(let i=0;i<7;i++)cup(9.741+i*.156,.828,-3.832-.169*(i%2),.327+.051*(i*3%4),i+4);
 }
 
 function cabinet(W,b){
@@ -267,14 +339,22 @@ function cabinet(W,b){
   for(const h of [.95,1.36,1.851])b(x,h,z,.981,.042,.452,'#bcc1b0');
   for(const dx of [-.086,.36])b(x+dx,.992,z+.239,.046,.864,.042,'#c9cbbd');
   b(x+.135,1.018,z+.073,.389,.785,.039,'#82928e');
-  for(let k=0;k<3;k++)b(x+.099+.041*k,1.412,z+.114,.04,.317,.197,k===0?charcoal:blue);
-  b(x-.281,1.002,z+.042,.268,.104,.22,'#d9d0a9');
+  // A second little scoreboard is visible through the sliding window.
+  b(x+.16,1.402,z+.11,.356,.227,.105,charcoal);
+  panel('cards',x+.106,1.432,z+.166,.106,.164,0,silver,tile(2).map(([u,v])=>[.5+(u-.5)*.25,v]));
+  for(const X of [x+.192,x+.233])panel('glow',X,1.65,z+.198,.011,.201,0,'#bccbc6');
+  b(x+.12,1.005,z+.103,.294,.044,.197,'#d5d3b4');
+  b(x-.281,1.002,z+.042,.268,.081,.22,'#d9d0a9');
+  for(const s of sides)b(x-.281+.064*s,1.083,z+.044,.073,s===1?.122:.053,.067,s===1?steel:charcoal);
   b(x-.27,1.402,z+.074,.21,.038,.124,red);
-  b(7.514,.012,z,.303,.69,.436,'#ce6431');b(7.516,.305,z+.22,.189,.193,.009,white);
+  b(7.514,.012,z,.303,.69,.436,'#ce6431');b(7.516,.443,z+.22,.118,.084,.009,white);
+  b(7.815,.012,z,.271,.437,.37,'#d1b533');b(7.815,.321,z+.19,.188,.057,.012,charcoal);
   // Cooler, paper sign and a projecting header.
   b(8.568,.024,-3.965,.569,1.829,.491,charcoal);
   b(8.568,.127,-3.703,.51,1.527,.05,'#567076');
   b(8.568,1.607,-3.667,.518,.179,.021,blue);
+  box('glow',8.568,1.679,-3.654,.417,.024,.013,'#fcfdf7');
+  b(8.568,1.777,-3.692,.51,.049,.067,'#457986');
   W.panel('cards',8.566,1.029,-3.659,.328,.47,0,white,tile(6));
   for(let j=0;j<3;j++){
     b(8.57,.2+j*.259,-3.654,.492,.024,.076,steel);
@@ -298,27 +378,50 @@ function cabinet(W,b){
     b(11.097,Y+.178,-3.621,.159,.049,.032,steel);
     b(11.097,Y+.289,-3.626,.022,.024,.019,charcoal);
   }
-  for(let i=0;i<5;i++)W.cyl('plain',10.907+i*.093,1.491,-3.777,.043,.13+.027*(i%3),
-    [red,white,teal,silver,charcoal][i],8);
+  for(let i=0;i<3;i++)W.cyl('plain',10.907+i*.093,1.491,-3.777,.043,.13+.027*(i%3),
+    [red,white,teal][i],8);
+  // Two crinkled packets lean back towards the framed notice.
+  for(const s of sides){
+    const X=11.211+s*.059,Z=-3.901+s*.11;
+    box('plain',X,1.49,Z,.161,.24,.136,'#a63544',.45*s,.14,-.243);
+    box('plain',X+.032,1.701,Z+.019,.166,.049,.072,charcoal,.45*s,.14,-.243);
+    box('plain',X-.079,1.554,Z+.059,.071,.059,.083,'#dcaf62',.45*s,.14,-.243);
+  }
   // Table, folding frame and the storage cartons underneath.
   b(9.871,.784,-3.925,1.861,.044,.638,'#c49b63');
   for(const s of sides){
     const X=9.871+s*.859;
     for(const t of sides)b(X,.01,-3.931+t*.24,.032,.775,.032,charcoal);
     b(X,.352,-3.931,.034,.032,.5,charcoal);
+    W.beam('metal',W.V(X,.565,-3.691),W.V(X-s*.315,.761,-3.691),.027,.029,charcoal);
     b(9.871,.747,-3.931+s*.25,1.731,.037,.042,charcoal);
   }
   for(let i=0;i<3;i++){
-    b(9.48+i*.46,.01,-3.919,.441,.253,.583,'#35865a');
-    b(9.48+i*.46,.261,-3.919,.45,.092,.594,white);
-    b(9.48+i*.46,.118,-3.619,.18,.069,.019,white);
+    const u=9.556+i*.458;
+    b(u,.01,-3.919,.441,.253,.583,'#35865a');
+    b(u,.261,-3.919,.45,.092,.594,white);
+    b(u,.118,-3.619,.18,.069,.019,white);
+    b(u,.353,-4.034,.434,.104,.351,'#318150');
+    b(u,.457,-4.034,.45,.128,.361,white);
+    b(u,.494,-3.849,.17,.049,.018,silver);
   }
-  b(10.039,.355,-3.959,1.127,.171,.481,'#c6caca');
-  // Soft cases below the table and a pair of loose items on the ledge.
-  b(10.313,.036,-3.619,.672,.091,.212,charcoal);
-  for(const s of sides)b(10.313+s*.065,.086,-3.511,.011,.082,.014,charcoal);
-  b(10.313,.158,-3.511,.131,.012,.014,charcoal);
-  b(9.444,.425,-3.899,.277,.164,.357,red);
+  // The black bag rests on the row of lids and its loop hangs over the edge.
+  b(10.313,.353,-3.729,.642,.11,.228,charcoal);
+  for(const s of sides)b(10.313+s*.065,.247,-3.608,.014,.184,.014,charcoal);
+  b(10.313,.24,-3.608,.139,.014,.014,charcoal);
+  b(9.195,.007,-3.899,.238,.547,.357,red);
+  b(9.195,.554,-3.899,.191,.041,.263,'#782330');
+  for(const s of sides){
+    const X=10.196+s*.236;
+    box('plain',X,.828,-3.716,.331,.018,.182,'#979189',.08*s);
+    box('plain',X,.847,-3.717,.309,.005,.17,'#e5e3d8',.133*s);
+  }
+  // Two small flasks fill the gap between the oven and the first trophy.
+  for(const s of sides){
+    const X=9.693+.041*s;
+    W.cyl('metal',X,.828,-3.693,.034,.189,s<0?silver:charcoal,8);
+    W.cyl('plain',X,1.017,-3.693,.022,.036,blue,8);
+  }
   // Countertop microwave beneath a small flip scoreboard.
   b(9.335,.835,-3.885,.578,.312,.414,'#dcd5b9');
   b(9.292,.878,-3.671,.371,.216,.023,charcoal);

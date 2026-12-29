@@ -116,7 +116,7 @@ function backdrop(g,w,h){
 }
 
 function score(g,w,h){
-  g.scale(w/384,h/144);
+  g.save();g.scale(w/384,h/192);
   g.fillStyle='#161a30';g.fillRect(0,0,384,144);
   g.textAlign='center';g.fillStyle='#c2cbde';
   g.font='bold 15px sans-serif';
@@ -126,6 +126,15 @@ function score(g,w,h){
   g.fillStyle='#e4b565';g.font='bold 31px monospace';g.fillText('00:00',192,68);
   g.fillStyle='#638da3';g.font='bold 11px sans-serif';g.fillText('第  1  节',192,102);
   for(const x of [38,284])for(let i=0;i<5;i++)g.fillRect(x+14*i,111,9,5);
+  // Reuse the bottom quarter of this sheet for both red exit notices.
+  g.restore();g.fillStyle='#fff7ed';g.fillRect(0,108,384,36);
+  g.fillStyle='#a23230';g.font='bold 16px sans-serif';g.textAlign='center';
+  for(const s of [-1,1]){
+    const x=64+32*s;
+    g.fillText(s<0?'← 出口':'出口 →',x,124,58);
+    g.font='bold 12px sans-serif';g.fillText('E X I T',x,138);
+    g.font='bold 16px sans-serif';
+  }
 }
 
 function platform(W){
@@ -180,22 +189,39 @@ function platform(W){
 
 function rearWall(W){
   const {box}=W;
-  box('plain',0,0,22.06,36,10,.12,plaster);
-  box('plain',0,0,21.952,36,2.19,.096,cream);
-  box('plain',0,0,21.88,36,.094,.071,'#9f9281');
+  // The pan at 01:53.87 shows daylight through both sets of doors,
+  // the scoreboard centred between them and orange cones off to one side.
+  for(const [a,b] of [[-18,-6.47],[-4.03,4.03],[6.47,18]]){
+    const x=(a+b)/2;
+    box('plain',x,0,22.06,b-a,10,.12,plaster);
+    box('plain',x,0,21.952,b-a,2.19,.096,cream);
+    box('plain',x,0,21.88,b-a,.094,.071,'#9f9281');
+  }
+  for(const x of [-1.914,-1.618]){
+    box('plain',x,0,21.468,.27,.039,.27,'#cc5037');
+    W.cyl('plain',x,.038,21.468,.116,.397,'#f67534',9,.026);
+    W.cyl('plain',x,.237,21.468,.076,.056,'#fff4da',9,.063);
+  }
   box('plain',0,7.63,21.35,36,.52,1.45,'#d8d7cc');
   box('metal',0,4.54,21.857,4.87,1.91,.259,'#292833');
   W.art('score',384,144,score,true);
-  W.panel('score',0,4.603,21.714,4.73,1.78,Math.PI);
+  W.panel('score',0,4.603,21.714,4.73,1.78,Math.PI,'#ffffff',[[0,.25],[1,.25],[1,1],[0,1]]);
   for(const s of [-1,1]){
     const x=s*5.25;
-    box('plain',x,0,21.845,2.62,2.69,.26,iron);
-    box('gymWindow',x,.087,21.698,2.49,2.53,.044,'#f7f4e4');
+    box('plain',x,2.61,22.06,2.44,7.39,.12,plaster);
+    box('metal',x,2.56,21.94,2.585,.12,.42,iron);
     for(const a of [-1,1]){
-      box('metal',x+a*.616,0,21.652,.048,2.62,.054,iron);
-      box('metal',x+a*.52,1.04,21.621,.981,.048,.097,silver);
+      const u=x+1.164*a;
+      box('metal',x+1.225*a,0,21.94,.115,2.56,.42,iron);
+      for(const z of [20.711,21.81])box('metal',u,.015,z,.067,2.49,.061,iron);
+      for(const y of [.041,1.055,2.431])box('metal',u,y,21.26,.068,.083,1.085,silver);
+      box('metal',u-.053*a,1.057,21.265,.071,.059,.876,iron);
+      // Small red notices flank both entrances in the film.
+      box('plain',x+a*2.39,1.878,21.862,.613,.431,.042,'#f7f5ed');
+      const atlasX=a<0?0:1/6;
+      W.panel('score',x+a*2.39,1.905,21.835,.59,.374,Math.PI,'#ffffff',
+        [[atlasX,0],[atlasX+1/6,0],[atlasX+1/6,.247],[atlasX,.247]]);
     }
-    box('metal',x,0,21.66,.074,2.66,.066,iron);
     box('glow',x,2.76,21.765,.524,.189,.065,'#209567');
     box('glow',x,2.822,21.716,.269,.05,.048,'#c5ffe1');
     for(let j=0;j<3;j++)box('glow',s*(2.92+5.71*j),7.578,20.88,.75,.07,.222,'#fffbf5');
@@ -287,11 +313,12 @@ function walls(W){
   // Wide pale acoustic panels are faintly jointed above the crash strip.
   for(let j=0;j<6;j++){
     const y=2.29+j*.969;
-    box('plain',0,y,21.994,35.96,.016,.011,'#cdccc7');
+    if(j)box('plain',0,y,21.994,35.96,.016,.011,'#cdccc7');
     for(const s of [-1,1])box('plain',s*17.993,y,1.95,.014,.016,39.96,'#d0cfc9');
   }
   for(let j=-9;j<=9;j++){
-    box('plain',j*1.88,2.24,21.996,.021,5.38,.013,'#d4d3cf');
+    const h=Math.abs(j)===3?2.68:2.24;
+    box('plain',j*1.88,h,21.996,.021,7.62-h,.013,'#d4d3cf');
     for(const s of [-1,1])box('plain',s*17.993,2.3,j*1.91+1.91,.012,5.87,.023,'#d6d5cf');
   }
   leftWall(W);

@@ -28,6 +28,10 @@ export function directions(room,body,zh){
   const {x,z,h}=body;
   if(!Number.isFinite(x+z+h))return;
   const s=Math.sin(h),c=Math.cos(h);
+  if(room?.hallway){
+    if(Math.abs(x)<1.85&&c>.46)return zh?'左右两侧 · 体艺中心球场':'Gym doors on both sides';
+    if(c<-.44||x*s< -1.6)return zh?'沿指针返回大堂':'Follow the arrow to the lobby';
+  }
   let target;
   for(const d of room?room.doors:entrances){
     const dx=d.x-x,dz=d.z-z,range=dx*dx+dz*dz;

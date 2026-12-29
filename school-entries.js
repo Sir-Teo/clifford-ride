@@ -15,11 +15,10 @@ const east=Math.PI/2,west=-east;
 export const foyers={
   upper:['Upper Elementary','小学高年级部','classroom','stacks','robotics','calligraphy','computers'],
   high:['Secondary studies','中学部','secondary','science','lab','dining','ca'],
-  sports:['Recreation Center','体艺综合楼','hall','fitness','stage','arena','dance']
+  sports:['Recreation Center','体艺综合楼','arena','fitness','stage','hall','dance']
 };
-// Each of the three furnished halls shares a floor with one open room.
-// Keep these keys in hall coordinates for both walking and direct arrivals.
-export const openRooms={upper:'classroom',high:'ca',sports:'dance'};
+// Walking, directory shortcuts and labels all use the same open sills.
+export const openRooms={classroom:'upper',ca:'high',dance:'sports',arena:'sports',fitness:'sports'};
 export const entrances=[
   ...passageRooms,
   {id:'upper',x:upperX,z:upperZ,h:0},
@@ -78,9 +77,9 @@ export function roomDoors(W,doors,originX=0,originZ=0,openExit=false){
     const x=d.x-originX,z=d.z-originZ,a=-d.h,s=Math.sin(a),c=Math.cos(a);
     const b=(u,y,v,w,h,t,col,m='plain')=>box(m,x+u*c+v*s,y,z-u*s+v*c,w,h,t,col,a);
     const outside=d.id==='exit',lo=1-(i+1)/count,hi=1-i/count;
-    if(outside&&openExit||Object.values(openRooms).includes(d.id)){
+    if(outside&&openExit||openRooms[d.id]){
       // Only the name board spans the opening. Attach it to the lintel.
-      const y=d.id==='dance'?2.667:outside?2.576:2.482;
+      const y=d.id==='dance'?2.667:outside?2.576:openRooms[d.id]==='sports'?2.56:2.482;
       b(0,y,-.074,1.76,.49,.088,teal);
       panel('doorLabels',x-s*.023,y+.03,z-c*.023,1.72,.425,a,cream,[[0,lo],[1,lo],[1,hi],[0,hi]]);
       continue;
@@ -129,19 +128,21 @@ export function makeFoyer(W,id){
     for(let i=0;i<=4;i++)b(s*1.43,.155+i*.578,.139,1.014,.053,.087,trim);
     b(s*2.014,.002,.103,.184,2.544,.227,cream);
   }
-  if(id==='upper'){
-    for(const s of [-1,1])b(s*1.545,-.1,-10.12,1.73,3.46,.18,cream);
-    b(0,2.4,-10.12,1.36,.96,.18,cream);
+  if(id!=='high'){
+    const gap=extra?.925:.68;
+    for(const s of [-1,1])b(s*(2.41+gap)/2,-.1,-10.12,2.41-gap,3.46,.18,cream);
+    b(0,2.4,-10.12,2*gap,.96,.18,cream);
   }else b(0,-.1,-10.12,4.82,3.46,.18,cream);
   for(const s of [-1,1]){
     const x=2.4*s;
     // The CA classroom shares the last bays of the east wall. The
     // studio mirror has its own backing behind the sports hall wall.
-    const shared=id==='high'&&s===1,dance=id==='sports'&&s===1;
-    const gap=shared?.58:dance?.742:0;
+    const shared=id==='high'&&s===1,dance=extra&&s===1;
+    const gap=shared?.58:dance?.742:extra?.895:0,at=extra&&s<0?-3.13:-6.91;
     if(shared)b(x,0,-2.63,.12,3.33,5.69,'#f6f1e5');
     if(dance)b(x,2.59,-6.91,.12,.74,2*gap,'#f6f1e5');
-    for(const [a,bz] of gap?[[-10.2,-6.91-gap],[-6.91+gap,.2+extra]]:[[-10.2,.2+extra]]){
+    if(extra&&!dance)b(x,2.4,at,.12,.93,2*gap,'#f6f1e5');
+    for(const [a,bz] of gap?[[-10.2,at-gap],[at+gap,.2+extra]]:[[-10.2,.2+extra]]){
       const z=(a+bz)/2,d=bz-a;
       if(!shared)b(x,0,z,.12,3.33,d,'#f6f1e5');
       b(2.322*s,0,z,.045,1.04,d,'#e7decd');

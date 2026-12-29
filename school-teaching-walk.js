@@ -12,7 +12,7 @@ import {highY,secondaryStair,hallDepth,rise,stairY,stairPass,stairsBack} from '.
 export const secondaryLayer=2;
 export function teachingWalk(S,ground,compact,layer){
   const high=layer===secondaryLayer,sign=high?-1:1,angle=high?Math.PI:0;
-  const id=high?'high':'upper',outer=doorFor(id),{x:X,z:front}=outer,lesson=openRooms[id];
+  const id=high?'high':'upper',outer=doorFor(id),{x:X,z:front}=outer,lesson=Object.keys(openRooms).find(key=>openRooms[key]===id);
   const base=high?highY(ground):upperY(ground);
   const y=base+(high?rise:0),Z=front+(high?hallDepth:0);
   const shots=(high?wingViews:classViews).map(([u,h,v,a,...rest])=>

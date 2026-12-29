@@ -94,7 +94,7 @@ for(const compact of [true,false])test('Recreation Center opens east, compact='+
   }
   // Side trips preserve the correct landing, heading and door sign.
   for(const d of foyerDoors('sports')){
-    if(d.id==='dance')continue;
+    if(['fitness','arena','dance'].includes(d.id))continue;
     const p=doorstep(d,.49);
     at(p.x,p.z,p.h);
     const b=walk.advance(player);
@@ -377,3 +377,69 @@ test('the Secondary facade preserves the panels and clears the central pair',()=
     assert.ok(walls.some(([a,b,c])=>a[1]>35.4&&c[1]===55));
   }
 });
+
+for(const compact of [true,false])test('both basketball exits, weight room and trophy lounge fit the same shell, compact='+compact,()=>fixtures(()=>{
+  const scene=new Scene(),site=schoolDoor(scene,()=>30,compact);
+  const hall=site.teaching(G),y=31.359;
+  const names=['Recreation Center · 体艺综合楼','Weight room · 健身室','First floor gym · 一楼球场'];
+  const find=i=>scene.getObjectByName(names[i]);
+  // Driving past on the west side should never build the gym interiors.
+  for(let i=0;i<85;i++){
+    site.update(242,G+42-i,0,0,32);
+    assert.ok(!find(1)&&!find(2));
+  }
+  site.update(271.83,G,0,0,32);
+  assert.ok(find(1)&&!find(2));
+  site.update(278,G,0,0,32);
+  assert.ok(find(2));
+  scene.updateMatrixWorld();
+  const fixtures=[];
+  for(let i=0;i<3;i++)for(const m of find(i).children.filter(o=>o.isMesh)){
+    const box=m.geometry.boundingBox.clone().applyMatrix4(m.matrixWorld);
+    // The existing glazed facade projects 30 cm over the entrance landing.
+    assert.ok(box.min.x>=(i===0?264.7:265)&&box.max.x<=334.6,[m.parent.name,box.min.x,box.max.x].join());
+    assert.ok(box.min.z>=-397.4&&box.max.z<=-350.5);
+    fixtures.push(m);
+  }
+  const start=hall.arrival(null,0,'fitness');
+  assert.equal(hall.location(start).id,'fitness');
+  assert.equal(start.h,0);
+  assert.equal(site.pass(start.x,start.z),true);
+  const gym=hall.arrival(null,0,'arena');
+  assert.equal(hall.location(gym).id,'arena');
+  assert.equal(site.pass(gym.x,gym.z),true);
+  const go=(x,z,X,Z)=>{
+    const length=Math.hypot(x-X,z-Z);
+    for(let i=0;i<=120;i++){
+      const a=x+(X-x)*i/120,b=z+(Z-z)*i/120;
+      assert.equal(site.pass(a,b),true,[a,b].join());
+      assert.equal(site.pass(a,b,y+1.62),true);
+      assert.ok(Math.abs(site.level(a,b)-y)<1e-6);
+    }
+    // A collision bypass alone would leave a visually solid wall.
+    for(const direction of [-1,1]){
+      const origin=new Vector3(direction===1?x:X,y+1.62,direction===1?z:Z);
+      const ray=new Raycaster(origin,new Vector3(X-x,0,Z-z).normalize().multiplyScalar(direction),0,length);
+      assert.equal(ray.intersectObjects(fixtures,false).length,0,[x,z,X,Z].join());
+    }
+  };
+  go(271.83,G,271.83,G-4.65);
+  go(271.83,G-4.65,278.44,G-4.65);
+  go(274,G,285.1,G);
+  go(285.1,G-5.25,285.1,G+5.25);
+  for(const s of [-1,1]){
+    go(285.1,G+s*5.25,309.2,G+s*5.25);
+    for(const j of [-1,1]){
+      assert.equal(site.pass(287.12,G+s*5.25+1.38*j),false,'exit surround');
+      assert.equal(site.pass(271.83+j,G-2.5),false,'weight room jamb');
+    }
+    assert.equal(site.pass(287.12,G+s*5.25,y+2.67),false,'court head');
+    assert.equal(hall.location({x:297,z:G+s*7}).exit.x,s*5.25);
+  }
+  assert.equal(site.pass(287.16,G),false,'painted wall beneath scoreboard');
+  // Past the near baseline the gym no longer retains either side room.
+  site.update(310,G,0,0,33);
+  assert.ok(!find(1)&&find(2));
+  site.update(352,G,0,0,32);
+  for(let i=0;i<3;i++)assert.ok(!find(i));
+}));

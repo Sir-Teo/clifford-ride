@@ -161,14 +161,10 @@ const walk=2.2,sprint=5.4;
         visited.push(name);
         move('s',2.2,from);
       }
-      for(const [site,main] of [['upper','classroom'],['sports','hall']]){
-        start(site);
-        move('w',31,site);
-        const hash=location.hash;
-        room(main,site);
-        move('s',16,'out');
-        if(location.hash!==hash)throw Error('Lost '+hash);
-      }
+      start('upper');move('w',31,'upper');
+      const lawnHash=location.hash;
+      room('classroom','upper');move('s',16,'out');
+      if(location.hash!==lawnHash)throw Error('Lost '+lawnHash);
       // Walk from 学院路 through both open doors in Upper Elementary.
       // A room shortcut would freeze or relocate the estate walker.
       start('facade','xueyuan');
@@ -353,7 +349,8 @@ const walk=2.2,sprint=5.4;
       move('s',2.2,'out');
       if(Math.abs(b.y-base)>.06)throw Error('Studio exit height '+[b.y,base]);
       start('sports');move('w',18.06);b.h=0;
-      room('arena','sports');
+      room('hall','sports');
+      b.h=Math.PI/2;move('d',.755);move('s',16,'out');
       // Cross 学院路 at the wicket, round the end of the fence, enter via
       // the landing, then pass the open studio door. Return by the ramp.
       start('recreation','xueyuan');
@@ -375,7 +372,19 @@ const walk=2.2,sprint=5.4;
         key.w=key.shift=0;
       }
       recreation([[233.51,-298.8],[247.1,-298.8],[247.1,-303.23],[258.125,-303.23],[258.125,-307.75],[254.67,-307.75],[254.67,-373.95],[257.55,-373.95]],true);
-      recreation([[265.5,-373.95,'sports'],[275.61,-373.95,'sports'],[275.61,-369,'dance'],[272,-359,'dance']]);
+      const roomNames=['Weight room · 健身室','First floor gym · 一楼球场','Dance · 舞蹈室'];
+      if(roomNames.some(n=>ride.S.getObjectByName(n)))throw Error('Indoor geometry on the forecourt');
+      recreation([[265.5,-373.95,'sports'],[271.83,-373.95,'sports'],[271.83,-378.6,'fitness'],
+        [278.44,-378.6,'fitness'],[278.44,-378.84,'fitness']]);
+      visited.push('fitness');
+      render();
+      if(R.info.render.triangles>60000||R.getContext().getError())throw Error('Weight room render');
+      recreation([[278.44,-378.6,'fitness'],[271.83,-378.6,'fitness'],[271.83,-373.95,'sports'],
+        [285.1,-373.95,'sports'],[285.1,-379.2,'sports'],[296.7,-379.2,'arena'],[309.2,-373.95,'arena']]);
+      visited.push('arena');render();
+      if(R.info.render.triangles>54000||R.getContext().getError())throw Error('Court render');
+      recreation([[302.7,-368.7,'arena'],[285.1,-368.7,'sports'],[285.1,-373.95,'sports'],
+        [275.61,-373.95,'sports'],[275.61,-369,'dance'],[272,-359,'dance']]);
       visited.push('dance');
       b.h=0;
       for(let j=0;j<21;j++)tick(.05);
@@ -442,7 +451,7 @@ const walk=2.2,sprint=5.4;
       if(Math.sin(b.h)>-.99)throw Error('Facing the wrong way on return');
       return visited;
     },{walk,sprint});
-    assert.equal(visits.length,21);
+    assert.equal(visits.length,22);
     await p.click('#campusButton');
     await p.click('#campusClose');
     await p.click('#bMap');await tick(4,true);

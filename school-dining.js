@@ -18,6 +18,7 @@ const trays=[[5.095,14.965,true],[4.749,14.26,true],[2.566,5.88,false],[-2.206,9
 const columnStations=[1.721,9.959,15.836];
 const bays=[1.85,5.55,9.25,12.95,16.65];
 const ivory='#f8f2e6',frame='#8a9598',dark='#282c30',steel='#bdc4c6';
+const standX=-7.302,standZ=9.499,bandX=5.127,bandZ=15.427,bottleX=5.061,bottleZ=15.722;
 
 // Nine places on each side of each run. Keep the central and window-side
 // aisles open and leave a cross aisle by the middle pair of columns.
@@ -52,6 +53,8 @@ function finishes({art,compact,plane}){
       }
     }
     for(const z of [3.11,6.48,11.422,15.378])pool(g,-7.35,z,.888,2.345,'#28343a91');
+    pool(g,standX,standZ-.26,.59,1.11,'#30262277');
+    for(const s of sides)for(const t of sides)pool(g,standX+s*.267,standZ+t*.41,.101,.096,'#21191693');
   });
   plane('diningFloor',0,0,9.25,15.5,18.5);
   // One strip per tabletop. The dark stroke at a tray's foot softens
@@ -65,7 +68,17 @@ function finishes({art,compact,plane}){
       for(let i=0;i<320;i++){
         g.fillStyle=i%2?'#e2b48724':'#fff9e815';g.fillRect(i*811%648,(i*9.12)%80,28+.2*i,.29);
       }
+      for(const i of [162,324,486]){
+        g.fillStyle='#7c665659';g.fillRect(i-.56,0,1.12,80);
+        g.fillStyle='#fff8e791';g.fillRect(i+.56,0,.71,80);
+      }
       for(let i=0;i<4;i++)pool(g,324+100*cupZ(0,i),40,10,7,'#47341fa7');
+      if(x===rows[3]&&z===runs[1]){
+        const spot=(X,Z,w,h)=>pool(g,324+100*(Z-z),40-100*(X-x),w,h,'#34232199');
+        for(const s of sides)spot(bandX+s*.079,bandZ,7,5);
+        spot(bandX,bandZ+.119,9,12);
+        spot(bottleX,bottleZ,7,9);
+      }
       for(const [X,Z,milk] of trays)if(Math.abs(x-X)<.4&&Math.abs(z-Z)<3.24){
         const u=324+100*(Z-z),v=40-100*(X-x);
         g.save();g.shadowBlur=w*.007;g.shadowColor='#432f19';g.fillStyle='#654b3d';
@@ -88,12 +101,9 @@ function chairs({mats,buf,beam,V,lin}){
     [.154,.44,.193],[.186,.505,.171],[.189,.582,.169],[.184,.687,.202],[.209,.793,.208],
     [.214,.821,.182],[.228,.824,.172]];
   const across=[-1,-.82,0,.82,1],colours=['#425b70','#542d2b','#483033','#506c7b','#4a5053'].map(lin);
-  let index=0;
-  for(const x of rows)for(const z of runs)for(let i=0;i<9;i++)for(const s of sides){
-    const n=index++,angle=.065*Math.sin(11*n),c=Math.cos(angle),d=Math.sin(angle);
-    const X=x+s*(.581+.03*Math.cos(3*n)),Z=seatZ(z,i)+.019*Math.cos(7*n);
+  function seat(X,Z,s,angle,col){
+    const c=Math.cos(angle),d=Math.sin(angle);
     const point=(u,y,v)=>V(X+s*c*u+d*v,y,Z+c*v-s*d*u);
-    const col=colours[(n*7+(i%3))%colours.length];
     for(let j=0;j<path.length;j++){
       const [u,y,w]=path[j],a=path[Math.max(j-1,0)],b=path[Math.min(j+1,path.length-1)];
       const len=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=(a[1]-b[1])/len,ny=(b[0]-a[0])/len;
@@ -111,12 +121,19 @@ function chairs({mats,buf,beam,V,lin}){
       beam('metal',point(.19*a,.016,.169*b),point(.133*a,.423,.145*b),.021,.022,dark);
     beam('metal',point(0,.39,-.171),point(0,.39,.171),.285,.038,dark);
   }
+  let index=0;
+  for(const x of rows)for(const z of runs)for(let i=0;i<9;i++)for(const s of sides){
+    const n=index++;
+    seat(x+s*(.581+.03*Math.cos(3*n)),seatZ(z,i)+.019*Math.cos(7*n),s,
+      .065*Math.sin(11*n),colours[(n*7+(i%3))%colours.length]);
+  }
+  seat(standX,standZ-.689,1,1.485,colours[4]);
 }
 
 // Uneven highlights wrap around a tapered steel tumbler. A pair of
 // folded white slips project just beyond the rolled lip at 04:42.
-function tumbler({buf,lin,box},x,z){
-  const b=buf('metal');
+function tumbler({buf,lin},x,z){
+  const b=buf('metal'),inner=lin('#454950');
   const bands=['#b4ac99','#fff9eb','#a0a4a4','#4a505a','#b3c0c5','#ecede8','#b4b3a4','#e5ebeb','#505460','#a0a9a9'];
   const pt=(a,r,y)=>[x+r*Math.cos(a),y,z+r*Math.sin(a)];
   for(let i=0;i<10;i++){
@@ -124,9 +141,17 @@ function tumbler({buf,lin,box},x,z){
     const p=pt(u,.05,.91),q=pt(v,.05,.91);
     b.quad(pt(u,.032,.774),pt(v,.032,.774),q,p,[Math.cos(a),-.13,Math.sin(a)],uv,lin(bands[i]),undefined,[.57,.62,1,1]);
     b.quad(p,q,pt(v,.044,.91),pt(u,.044,.91),[0,1,0],uv,lin(steel));
-    b.quad(pt(u,.044,.91),pt(v,.044,.91),pt(v,.001,.861),pt(u,.001,.861),[-Math.cos(a),.78,-Math.sin(a)],uv,lin('#454950'));
+    const k=b.nv;
+    for(const p of [pt(u,.044,.91),pt(v,.044,.91),[x,.861,z]])
+      b.v(...p,-Math.cos(a)*.74,.67,-Math.sin(a)*.74,0,0,...inner);
+    b.tri(k,k+1,k+2);
   }
-  for(const s of sides)box('plain',x+.007*s,.888,z,.058,.05,.013,ivory,s*.32,0,-s*.12);
+  // The folded paper shares the two-sided chair material. The flared
+  // edges are especially clear above the cups in the 04:42 pan.
+  for(const s of sides){
+    const p=(u,t)=>[x+u*(.026+t*.015)+s*t*.006,.895+t*(.049+.01*s+u*.006),z+s*(.009+t*.014)];
+    buf('shell').quad(p(-1,0),p(1,0),p(1,1),p(-1,1),[0,.25,s*.97],uv,lin(ivory));
+  }
 }
 
 function tables(W){
@@ -243,6 +268,92 @@ function drinkingWater({box,cyl}){
   cyl('plain',-7.64,0,z+.669,.026,3.42,'#307ea2',8);
 }
 
+// At 04:42 the pan continues past the three taps. A braced side table
+// holds an open carton. Treat the pale shapes over its rim as paper.
+function sideTable({box,beam,V,buf,lin,panel}){
+  const x=standX,z=standZ;
+  box('plain',x,.74,z,.644,.033,.97,'#dfc39c');
+  for(const s of sides)for(const t of sides){
+    const X=x+s*.267,Z=z+t*.41;
+    box('metal',X,0,Z,.037,.74,.043,dark);
+    beam('metal',V(X,.542,Z),V(X,.74,Z-t*.182),.025,.028,dark);
+  }
+  const u=x+.046,v=z+.164;
+  box('plain',u,.773,v,.282,.219,.294,'#a67d50');
+  box('plain',u,.992,v,.263,.006,.276,'#624a35');
+  for(const s of sides){
+    box('plain',u+.166*s,.982,v,.006,.082,.291,'#ca9c68',0,0,-s*.68);
+    box('plain',u,.989,v+s*.157,.281,.123,.007,'#b28b60',0,s*.16);
+    panel('plain',u+.143,.852+s*.019,v,s<0?.079:.131,.012,pi/2,ivory);
+  }
+  // Fold four loose sheets over the lip at different heights.
+  for(let i=0;i<4;i++){
+    const Z=v-.108+i*.058,Y=1.074+.027*Math.sin(i*2);
+    const p=(h,s)=>[u-.059+h*(i%2?.269:.182),Y+.013*s+.027*h,Z+.029*s];
+    buf('shell').quad([u-.107,.994,Z-.025],[u-.107,.994,Z+.025],p(0,1),p(0,-1),[-.65,.76,0],uv,lin('#ddd6c8'));
+    buf('shell').quad(p(0,-1),p(0,1),p(1,1),p(1,-1),[-.15,.99,0],uv,lin(i%2?ivory:'#e2e4df'));
+    if(i%2)buf('shell').quad(p(1,-1),p(1,1),[u+.231,.958,Z+.033],[u+.236,.932,Z-.026],
+      [.98,.15,0],uv,lin(ivory));
+  }
+  for(const Z of [14.162,14.714])panel('plain',-7.724,1.684,Z,.128,.204,pi/2,'#efb1b4');
+}
+
+// A dark bag with one loop above the back of a chair in the same pan.
+function satchel({box,buf,lin}){
+  const x=4.318,z=seatZ(runs[1],3),body=buf('plain'),navy=lin('#23324c');
+  const seam=[[.431,.104,.158],[.667,.115,.174],[.819,.095,.155],[.863,.064,.116]];
+  const p=(s,i,t)=>[x+s*seam[i][1],seam[i][0],z+t*seam[i][2]];
+  for(const s of sides)for(let i=0;i<3;i++){
+    const y=i===2?.57:.1;
+    body.quad(p(s,i,-1),p(s,i,1),p(s,i+1,1),p(s,i+1,-1),[s,y,0],uv,navy,undefined,[.7,.75,1,1]);
+    body.quad(p(-1,i,s),p(1,i,s),p(1,i+1,s),p(-1,i+1,s),[0,y,s],uv,navy);
+  }
+  body.quad(p(-1,3,-1),p(1,3,-1),p(1,3,1),p(-1,3,1),[0,1,0],uv,navy);
+  box('plain',x+.096,.552,z,.07,.249,.262,'#344969');
+  box('plain',x+.133,.784,z,.011,.014,.257,'#152339');
+  box('metal',x+.142,.764,z+.094,.012,.037,.013,steel);
+  const q=(i,s)=>[x+s*.024,.854+.14*Math.sin(i*pi/10),z+.113*Math.cos(i*pi/10)];
+  for(let j=0;j<10;j++){
+    const a=(j+.5)*pi/10;
+    buf('shell').quad(q(j,-1),q(j,1),q(j+1,1),q(j+1,-1),[0,Math.sin(a),Math.cos(a)],uv,navy);
+  }
+}
+
+// The camera shifts focus from the meal to two dark, padded earcups
+// at 03:44–46. Their axis lies across the table, the band rests flat.
+function headphones({buf,lin,beam,V,cyl,box}){
+  const x=bandX,z=bandZ,b=buf('metal');
+  const bands=[[.047,.024,'#242731'],[.044,.036,'#232630'],[.05,.048,'#303543'],
+    [.071,.048,'#171e27'],[.074,.044,'#495b75'],[.081,.046,'#344962'],[.097,.044,'#28394d'],[.104,.037]];
+  const p=(s,a,d,h)=>[x+s*d,.822+h*Math.cos(a),z+h*Math.sin(a)];
+  for(const s of sides){
+    for(let i=0;i<14;i++){
+      const a=i*pi/7,A=(i+1)*pi/7,t=(a+A)/2;
+      for(let j=1;j<bands.length;j++){
+        const [u,r,tint]=bands[j-1],[U,R]=bands[j],n=Math.hypot(r-R,U-u);
+        b.quad(p(s,a,u,r),p(s,A,u,r),p(s,A,U,R),p(s,a,U,R),
+          [s*(r-R)/n,(U-u)*Math.cos(t)/n,(U-u)*Math.sin(t)/n],uv,lin(tint));
+      }
+      for(const [d,r,n,tint] of [[.104,.037,s,'#192534'],[.047,.024,-s,'#151922']]){
+        const k=b.nv;
+        for(const q of [p(s,a,d,r),p(s,A,d,r),p(s,a,d,0)])b.v(...q,n,0,0,0,0,...lin(tint));
+        b.tri(k,k+1,k+2);
+      }
+    }
+    beam('metal',V(x+s*.089,.823,z+.036),V(x+s*.101,.791,z+.088),.018,.023,'#334259');
+    box('metal',x+s*.104,.812,z,.003,.021,.006,'#556e87');
+  }
+  const q=(a,h,r=.101)=>[x+r*Math.cos(a),.779+h,z+.086+r*Math.sin(a)];
+  for(let i=0;i<14;i++){
+    const a=i*pi/14,A=(i+1)*pi/14,t=(a+A)/2;
+    buf('shell').quad(q(a,0),q(A,0),q(A,.026),q(a,.026),[Math.cos(t),0,Math.sin(t)],uv,lin('#263549'));
+    b.quad(q(a,.026),q(A,.026),q(A,.026,.091),q(a,.026,.091),[0,1,0],uv,lin('#425169'));
+  }
+  cyl('plain',bottleX,.774,bottleZ,.042,.204,'#64abc8',12);
+  cyl('plain',bottleX,.978,bottleZ,.045,.052,'#78b9db',12,.039);
+  box('plain',bottleX+.041,.969,bottleZ,.012,.028,.019,'#347293');
+}
+
 // The high windows and white columns continue behind the warming
 // cabinets. Trays can be collected from the end beside the water taps.
 function service({box,beam,V,cyl}){
@@ -267,7 +378,7 @@ function service({box,beam,V,cyl}){
       beam('metal',V(x+s*.432,.875,z+u),V(x+s*.287,1.403,z+u),.031,.03,frame);
     m(x,1.392,z,.696,.046,3.369,'#b5c2c8');
     for(const s of sides)m(x,1.127,z+1.634*s,.646,.449,.027,'#9a9e9e');
-    for(let j=0;j<7;j++)cyl('plain',x,1.443+j*.027,z-.84+i,.143,.037,ivory,14,.163);
+    for(let j=0;j<7;j++)cyl('plain',x,1.443+j*.027,z-.84+i,.143,.037,ivory,10,.163);
     for(let j=0;j<9;j++)m(x,.88+j*.024,z+(i?-1.891:1.891),.4,.018,.297,steel);
   }
   for(const z of [1.34,7.732,12.64,17.45]){
@@ -388,5 +499,8 @@ export function makeDining(W){
   notices(W);
   drinkingWater(W);
   service(W);
+  sideTable(W);
+  satchel(W);
+  headphones(W);
   for(const [x,z,milk] of trays)meal(W,x,z,milk);
 }

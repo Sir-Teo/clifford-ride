@@ -56,6 +56,12 @@ export function schoolPlant(t){
   // Seat trunks on the west rail or the rear footway behind the plinth.
   if(t.k===0&&t.x===253.3&&(t.z===-217.3||t.z===-208.5))t.x=254.04;
   if(t.k===0&&t.x>=251.64&&t.x<254&&t.z>-393&&t.z<-325)t.x=254.04;
+  // Retain the crowns over the lane inside Gate 5. Keep two trunks in
+  // the plinth hedge and stagger the others along the planted east edge.
+  if(t.k===0&&t.x>=254&&t.x<260.61&&t.z> -351.5&&t.z< -316){
+    if(t.x===254)t.x=260.73;
+    else if(t.x>254.1)t.x+=t.x<258?4.64:3.97;
+  }
   // Retain all three trees displaced by the continuous runs of paving.
   if(t.k===0&&t.x===247.9){
     if(t.z===-374.9){t.x=250.24;t.z=-382.51}

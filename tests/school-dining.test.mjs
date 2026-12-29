@@ -22,8 +22,8 @@ for(const compact of [true,false])test('sports day dining room, compact='+compac
   try{
     const f=floors[0],meshes=scene.children.filter(o=>o.isMesh);
     assert.equal(diningViews.length,6);
-    assert.ok(meshes.length<=9);
-    assert.ok(meshes.reduce((s,m)=>s+m.geometry.index.count/3,0)<38000);
+    assert.ok(meshes.length<=8);
+    assert.ok(meshes.reduce((s,m)=>s+m.geometry.index.count/3,0)<=34314);
     const atlas=meshes.find(m=>m.material.map?.image.labels?.join('').includes('文明用餐'));
     assert.ok(atlas&&atlas.material.map.image.labels.includes('牛奶'));
 
@@ -48,11 +48,24 @@ for(const compact of [true,false])test('sports day dining room, compact='+compac
     assert.ok(cup.y>.78&&cup.y<.92&&Math.abs(cup.z-15.455)<.065);
     assert.ok(hit(435,154).point.z<.26);
     assert.ok(hit(760,104).point.x>7.25);
+    view(1);
+    const bag=hit(465,349).point;
+    assert.ok(bag.y>.8&&Math.abs(bag.z-12.28)<.1);
     view(2);
     assert.equal(hit(294,259).object,atlas,'milk carton');
+    // At 03:45 both earcups are solid, including the inside of the
+    // far cushion. The blue flask is on the same table, behind them.
+    const near=hit(168,249).point,far=hit(216,220).point,flask=hit(65,133).point;
+    assert.ok(Math.abs(near.x-5.231)<.01&&Math.abs(far.x-5.08)<.01);
+    assert.ok(flask.z>near.z+.24&&flask.y>.9);
     view(3);
     const tap=hit(449,258).point;
     assert.ok(tap.x< -7&&Math.abs(tap.z-10.713)<.6);
+    const carton=hit(579,290).point,desk=hit(620,325).point;
+    assert.ok(Math.abs(carton.z-9.66)<.1&&carton.y>desk.y+.12);
+    assert.ok(Math.abs(desk.y-.773)<.005);
+    assert.ok(!f.safe(-7.3,9.5)&&!f.safe(-7.3,8.81));
+    for(let i=0;i<42;i++)assert.ok(f.safe(-6.31,8.34+i*.07));
 
     // Follow the actual floor grid from the south exit around both rows
     // of chairs. Wide cross aisles must connect the service and window sides.

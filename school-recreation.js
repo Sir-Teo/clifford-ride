@@ -1,8 +1,11 @@
-// Face east from 学院路. Foyer +X points south and +Z points back to
-// the steps. Keep the studio behind the west wall, including its blinds.
+// Face east from 学院路. Lobby +X points south and +Z points back to
+// the steps. Use the same transforms for floors, the lens and the exit.
 import {Box3,Frustum,Group,Matrix4,PointLight,Vector3} from './lib/three.module.min.js';
 import {makeSchoolRoom} from './school-room.js';
 import {makeStudio,danceViews} from './school-dance.js';
+import {makeFitness,fitnessViews} from './school-fitness.js';
+import {makeArena,arenaViews} from './school-arena.js';
+import {courtHall,courtDoors} from './school-court-hall.js';
 import {makeFoyer,doorFor,doorstep,foyerDoors,names} from './school-entries.js';
 import {landings} from './school-landings.js';
 import {rampLevel} from './school-apron.js';
@@ -11,112 +14,175 @@ export const recreationLayer=3;
 export function recreationWalk(S,ground,compact){
   const outer=doorFor('sports'),{x:front,z:Z,h:angle}=outer;
   const X=front+3.7,y=rampLevel(front,Z,ground),layer=recreationLayer;
-  const shots=danceViews.map(([u,h,v,a,...rest])=>[X-v,y+h,Z+u,a+90,...rest]);
+  const gym=X+40.5,weight=X+1.22,north=Z-7.82;
+  const shots={};
+  for(const [id,views] of [['dance',danceViews],['fitness',fitnessViews],['arena',arenaViews]]){
+    shots[id]=views.map(([u,h,v,a,...rest])=>id==='fitness'?[weight+u,y+h,north+v,a,...rest]:
+      [(id==='arena'?gym:X)-v,y+h,Z+u,a+90,...rest]);
+  }
   const doors=foyerDoors('sports'),body={y:0};
-  const foyer={id:'sports',labels:names('sports'),body,outer,doors,exit:{x:0,z:3.99}};
-  const studio={id:'dance',labels:names('dance'),body,outer,doors:[],exit:doors.find(d=>d.id==='dance')};
-  function arrival(d,turn=0){
-    const [u,v,a]=landings.dance;
+  const place=(id,doors,exit)=>({id,labels:names(id),body,outer,doors,exit});
+  const foyer=place('sports',doors,{x:0,z:3.99});
+  const corridor=place('sports',courtDoors,{x:0,z:-9.63});
+  corridor.hallway=true;
+  const studio=place('dance',[],doors.find(d=>d.id==='dance'));
+  const fitness=place('fitness',[],{x:1.91,z:5.55});
+  const arena=place('arena',[],{x:0,z:22.51});
+  function arrival(d,turn=0,id='dance'){
+    const [u,v,a]=landings[id];
     const p=d?doorstep(d):doorstep({x:u,z:v,h:a*Math.PI/180},-1.16);
-    return {x:X-p.z,y,z:Z+p.x,h:p.h+angle+turn,dx:0,dz:0};
+    if(id==='fitness')return {x:weight+p.x,y,z:north+p.z,h:p.h,dx:0,dz:0};
+    return {x:(id==='arena'?gym:X)-p.z,y,z:Z+p.x,h:p.h+angle+turn,dx:0,dz:0};
   }
   function inside(x,z){
     const u=z-Z,v=X-x;
-    return u>2.51?u<19.19&&v> -8.36&&v<3.29:Math.abs(u)<2.51&&v<=3.705&&v> -10.22;
+    if(v<=-18.42)return v>=-58.72&&Math.abs(u)<18.02;
+    if(v<=-14.42)return Math.abs(u)<9.2;
+    if(u< -2.5)return x>weight-4.51&&x<weight+12.61&&z>north-5.21;
+    if(u>2.51)return u<19.19&&v> -8.36&&v<3.29;
+    return v<=3.705&&(v>=-10.21||Math.abs(u)<2.01);
   }
   function location(p){
     if(!inside(p.x,p.z))return;
-    body.x=p.z-Z;body.z=X-p.x;body.h=p.h-angle;
+    const u=p.z-Z,v=X-p.x;
+    if(u< -2.5&&v> -14.42){
+      body.x=p.x-weight;body.z=p.z-north;
+      body.h=p.h;body.dx=p.dx;body.dz=p.dz;
+      return fitness;
+    }
+    body.x=u;body.z=v;body.h=p.h-angle;
     body.dx=p.dz;body.dz=-p.dx;
-    return body.x>2.51?studio:foyer;
+    if(v<=-18.42){
+      body.z=gym-p.x;
+      arena.exit.x=u<0?-5.25:5.25;
+      return arena;
+    }
+    if(v<=-10.21){
+      corridor.exit.z=Math.abs(u)>1.38?-16.4:-9.63;
+      return corridor;
+    }
+    return u>2.51?studio:foyer;
   }
   function cover(x,z){
     if(x>=front)return inside(x,z)?1:0;
     return Math.max(0,Math.min(1,(x-front+9)/7,(4-Math.abs(z-Z))*.5));
   }
-  function mount(draw,name,street){
+  function mount(draw,name,x=X,z=Z,turn=-angle){
     const room=makeSchoolRoom(draw,compact),group=new Group();
-    group.position.set(X,y,Z);group.rotation.y=-angle;group.name=name;
+    group.position.set(x,y,z);group.rotation.y=turn;group.name=name;
     group.add(...room.scene.children.filter(m=>m.isMesh));
-    group.traverse(o=>street?o.layers.enable(layer):o.layers.set(layer));
+    group.traverse(o=>draw===lobby?o.layers.enable(layer):o.layers.set(layer));
     S.add(group);
     return {room,group};
   }
-  let hall,dance,lights;
-  function release({room,group}){
-    S.remove(group);group.clear();room.dispose();
+  function lobby(W){makeFoyer(W,'sports');courtHall(W)}
+  let hall,dance,weights,court,lights;
+  function release(p){
+    if(p){S.remove(p.group);p.group.clear();p.room.dispose()}
   }
   function update(x,z,eye=y+1.6,time,rain){
-    const d=front-x,r=d*d+(z-Z)**2;
+    const d=front-x,r=d*d+(z-Z)**2,u=z-Z,v=X-x;
     if(!hall){
-      if(eye>y+8||r>32**2||d<-.5&&!inside(x,z))return;
-      hall=mount(W=>makeFoyer(W,'sports'),'Recreation Center · 体艺综合楼',true);
+      if(eye>y+8||!inside(x,z)&&(r>32**2||d<-.5))return;
+      hall=mount(lobby,'Recreation Center · 体艺综合楼');
       lights=new Group();
       for(let i=0;i<2;i++){
         const lamp=new PointLight(0xfff3db,35,13,1.43);
         lamp.layers.enable(layer);lights.add(lamp);
       }
       hall.group.add(lights);
-    }else if(eye>y+16||r>43**2){
-      release(hall);
-      if(dance)release(dance);
-      dance=hall=lights=null;
+    }else if(eye>y+16||r>43**2&&!inside(x,z)){
+      release(hall);release(dance);release(weights);release(court);
+      dance=weights=court=hall=lights=null;
       return;
     }
-    // The side passage cannot be seen from the road. Allocate its
-    // mirror, wood grain and floor mask only after reaching the steps.
-    if(!dance&&d<1.64&&(Math.abs(z-Z)<2.6||inside(x,z)))
-      dance=mount(makeStudio,'Dance · 舞蹈室',false);
-    if(dance&&d>9){release(dance);dance=null}
-    if(dance){
-      dance.group.visible=d<.35;
-      dance.room.setSky(time,rain);
-    }
-    hall.group.visible=eye<y+7&&(inside(x,z)||d>-.5&&Math.abs(z-Z)<2.6+Math.max(d,0)*1.3);
+    // No court, workout gear or mirror on a street drive. Unload the
+    // side rooms when a player crosses to the far side of the courts.
+    if(!dance&&d<1.64&&v> -12&&u> -2.6&&(Math.abs(u)<2.6||inside(x,z)))
+      dance=mount(makeStudio,'Dance · 舞蹈室');
+    if(!weights&&d<.2&&v> -14.42&&u<2.6&&inside(x,z))
+      weights=mount(makeFitness,'Weight room · 健身室',weight,north,0);
+    if(!court&&v< -7.2&&inside(x,z)&&(v< -14.42||Math.abs(u)<2.6))
+      court=mount(makeArena,'First floor gym · 一楼球场',gym);
+    if(d>9||v< -24){release(dance);release(weights);dance=weights=null}
+    if(court&&v>1.5){release(court);court=null}
+    hall.group.visible=eye<y+7&&(inside(x,z)||d>-.5&&Math.abs(u)<2.6+Math.max(d,0)*1.3);
     hall.room.setSky(time,rain);
+    for(const p of [dance,weights,court])if(p){
+      p.group.visible=d<.35;
+      p.room.setSky(time,rain);
+    }
     lights.visible=time===2;
     if(lights.visible){
-      const k=Math.max(0,Math.min(1,(z-Z-1.2)/3.8));
-      lights.children[0].position.set(7*k,3,-.28-2.57*k);
-      lights.children[1].position.set(14.7*k,3,-7.6+4.74*k);
+      const k=Math.max(0,Math.min(1,(Math.abs(u)-1.2)/3.8));
+      const west=Math.min(1,Math.max(0,(-v-6)/10));
+      const [a,b]=lights.children;
+      if(v< -17){
+        const t=Math.min(1,(-v-17)/6);
+        a.position.set(-7*t,3+4*t,-15-13*t);
+        b.position.set(7*t,3+4*t,-19-30*t);
+        a.intensity=b.intensity=24+t*107;a.distance=b.distance=13+t*17;
+      }else{
+        const f=u<0;
+        a.intensity=b.intensity=24-(f?12:5)*k*(1-west);a.distance=b.distance=13;
+        a.position.set((f?-7:7)*k,3,-.28-2.57*k-14.72*west);
+        b.position.set((f?-8:14.7)*k,3,-7.6+(f?-1.86:4.74)*k-11.4*west);
+      }
     }
   }
   function pass(x,z,eye){
     const u=z-Z,v=X-x,camera=eye!=null;
-    if(!hall||x<front-1.54||v< -10.43||u< -2.64||u>19.45)return;
+    if(!hall||x<front-1.54||v< -59||u< -18.3||u>19.45)return;
     if(x<front+.37){
       if(Math.abs(u)>2.48&&x<front)return;
       if(x<front-.68&&Math.abs(u)>1.4)return;
       return Math.abs(u)<(camera?.76:.583)&&(!camera||eye>y+.075&&eye<y+2.33);
     }
-    if(camera&&(eye<y+.1||eye>y+(u>2.7?3.61:3.14)))return false;
-    // Bridge the clearance margin at the two floor mask edges.
-    if(u>1.96&&u<3.12)return !!dance&&Math.abs(v+6.91)<(camera?.498:.342)&&(!camera||eye<y+2.43);
-    const floor=(u>=3.12?dance:hall)?.room.floors[0];
-    return !!floor&&(camera?floor.clear(u,v):floor.safe(u,v));
+    if(camera&&(eye<y+.1||eye>y+(v< -19?8.08:u>2.7?3.61:3.1)))return false;
+    const clear=(space,a,b)=>space&&space.room.floors[0].safe(a,b,camera);
+    // Bridge just the clearance margins where the separate meshes meet.
+    if(v< -18.03){
+      if(v> -18.91)return !!court&&Math.abs(Math.abs(u)-5.25)<(camera?.98:.82)&&(!camera||eye<y+2.42);
+      return !!clear(court,u,gym-x);
+    }
+    if(v> -14.42&&u< -1.99){
+      if(u> -2.99)return !!weights&&Math.abs(v+3.13)<(camera?.631:.468)&&(!camera||eye<y+2.31);
+      return !!clear(weights,x-weight,z-north);
+    }
+    if(v> -10.2&&u>1.96){
+      if(u<3.12)return !!dance&&Math.abs(v+6.91)<(camera?.498:.342)&&(!camera||eye<y+2.43);
+      return !!clear(dance,u,v);
+    }
+    return clear(hall,u,v);
   }
   const view=new Frustum(),matrix=new Matrix4();
-  const opening=new Box3(new Vector3(front-.42,y-.06,Z-1),new Vector3(front+.2,y+2.55,Z+1));
-  const side=new Box3(new Vector3(X+6.11,y-.02,Z+2.15),new Vector3(X+7.71,y+2.65,Z+2.75));
+  const box=(x0,x1,z0,z1)=>new Box3(new Vector3(x0,y-.06,Z+z0),new Vector3(x1,y+2.68,Z+z1));
+  const opening=box(front-.42,front+.2,-1,1);
+  const side=box(X+6.11,X+7.71,2.15,2.75),training=box(X+2.17,X+4.09,-2.84,-2.13);
+  const left=box(gym-22.3,gym-21.62,-6.56,-3.94),right=box(gym-22.3,gym-21.62,3.94,6.56);
   function enclosed(cam){
-    const {x,z}=cam.position;
+    const {x,z}=cam.position,u=z-Z,v=X-x;
     if(!hall||x<front+.18)return false;
     cam.updateMatrixWorld();
     view.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
-    const inStudio=z>Z+2.51;
-    if(dance){
-      const across=view.intersectsBox(side);
-      dance.group.visible=inStudio||across;
-      // Keep the lamps active even when the foyer is behind the lens.
-      for(const m of hall.group.children)if(m.isMesh)m.visible=!inStudio||across;
-    }
-    return inStudio||!view.intersectsBox(opening);
+    const inCourt=v<=-18.42,inStudio=u>2.51&&v> -10.21,inWeights=u< -2.5&&v> -14.42;
+    const gymDoors=view.intersectsBox(left)||view.intersectsBox(right);
+    const atDance=view.intersectsBox(side),atWeights=view.intersectsBox(training);
+    // A sightline through both side doors must clear their nearest
+    // opposite jambs. A wide lens alone can see the far door's box
+    // through the wall, notably in the dance mirror and trophy views.
+    if(dance)dance.group.visible=inStudio||v> -14.42&&atDance&&
+      (!inWeights||atWeights&&-v<4.09+.36*(u+2.84));
+    if(weights)weights.group.visible=inWeights||v> -14.42&&atWeights&&
+      (!inStudio||atDance&&-v>6.11+.36*(u-2.75));
+    if(court)court.group.visible=inCourt||v< -7.2&&!inStudio&&!inWeights&&gymDoors;
+    const show=inCourt?gymDoors:inStudio?atDance:inWeights?atWeights:true;
+    for(const m of hall.group.children)if(m.isMesh)m.visible=show;
+    return inCourt||inStudio||inWeights||v< -10.21&&Math.abs(u)>1+(-v-10.21)*.157||!view.intersectsBox(opening);
   }
   function restore(){
     if(hall)for(const m of hall.group.children)if(m.isMesh)m.visible=true;
   }
-  // The street can only be seen through this rectangle. Reuse its four
-  // edge planes for trees and parked cars. The sun keeps its own bounds.
   const west=new Matrix4(),outside=new Frustum();
   function street({x,y:h,z}){
     if(!hall||x<front+1.1||!inside(x,z))return;
@@ -125,7 +191,8 @@ export function recreationWalk(S,ground,compact){
     return outside.setFromProjectionMatrix(matrix.multiply(west));
   }
   function reflect(renderer,cam){
-    if(dance&&cam.position.z>Z+2.67) dance.room.scene.userData.reflect(renderer,S,cam,dance.group,layer);
+    if(dance?.group.visible&&cam.position.z>Z+2.67&&cam.position.x<X+8.36)
+      dance.room.scene.userData.reflect(renderer,S,cam,dance.group,layer);
   }
   return {layer,update,inside,location,cover,pass,arrival,shots,enclosed,reflect,street,restore,
     depth:(_,x)=>x-front,level:(x,z)=>inside(x,z)?y:undefined};

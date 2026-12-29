@@ -100,8 +100,11 @@ function shell(W,b){
   W.plane('ash',0,0,0,9,10.4);
   b(0,H,0,9,.11,10.4,white);
   for(const s of [-1,1]){
-    b(0,0,5.25*s,9,H,.103,white);
-    b(0,0,5.181*s,9,.125,.037,grey);
+    for(const [a,c] of s<0?[[-4.5,4.5]]:[[-4.5,1.015],[2.805,4.5]]){
+      b((a+c)/2,0,5.25*s,c-a,H,.103,white);
+      b((a+c)/2,0,5.181*s,c-a,.125,.037,grey);
+      if(s>0)b((a+c)/2,.14,5.164,c-a,.72,.077,'#c6d9d7');
+    }
     // Cut the east wall, dado and skirting. The opening is continuous
     // on foot, including below the threshold and across the floor mask.
     for(const [a,c] of s<0?[[-5.2,5.2]]:[[-5.2,2.25],[4.09,5.2]]){
@@ -139,16 +142,21 @@ function shell(W,b){
     b(x,3.063,-5.073,2.632,.102,.115,enamel);
     W.cyl('plain',x+1.289,1.836,-5.031,.006,1.262,grey,6);
   }
-  b(0,.14,5.164,9,.72,.077,'#c6d9d7');
-  for(const x of [2.43,3.377]){
-    b(x,0,5.091,.941,2.393,.121,teal);
-    b(x,1.038,5.026,.288,1.078,.022,steel);
-    b(x,1.076,5.012,.238,.997,.018,'#b6d3dc');
-    b(x<3?x+.351:x-.351,.823,4.989,.049,.33,.054,steel);
-    b(x,.067,5.021,.885,.211,.012,steel);
+  // Fold the two glazed leaves against the jambs. The floor strip
+  // spans the join with the corridor on the other side of the wall.
+  b(1.91,2.43,5.25,1.79,H-2.43,.103,white);
+  b(1.91,2.394,5.28,1.956,.107,.46,'#725543');
+  b(1.91,-.047,5.345,1.79,.052,.44,steel);
+  for(const s of [-1,1]){
+    const x=1.91+s*.817;
+    b(1.91+s*.895,0,5.28,.084,2.497,.46,'#725543');
+    b(x,.002,4.732,.079,2.368,.882,teal);
+    b(x,1.03,4.732,.098,1.078,.288,steel);
+    b(x,1.067,4.732,.104,1.006,.233,'#b6d3dc');
+    b(x,.068,4.732,.091,.19,.877,steel);
+    b(x-s*.086,.845,4.39,.041,.343,.031,steel);
+    for(const h of [.86,1.161])b(x-s*.05,h,4.39,.082,.023,.025,steel);
   }
-  for(const x of [1.916,3.891])b(x,0,5.082,.092,2.497,.139,'#725543');
-  b(2.901,2.394,5.082,2.06,.107,.14,'#725543');
 }
 
 // Horizontal axles. The two rings carry separate end and rim normals.
@@ -417,7 +425,7 @@ function frieze(W,b){
     g.fillStyle=white;g.textAlign='center';g.font='bold 51px sans-serif';g.fillText('健 身 室',216,56);
     g.font='bold 22px sans-serif';g.fillText('WEIGHT ROOM',216,88);
   });
-  W.panel('doorplate',2.904,2.594,5.142,1.185,.283,pi);
+  W.panel('doorplate',1.91,2.594,5.142,1.185,.283,pi);
   W.panel('track',4.459,1.209,-1.911,4.246,1.36,-pi/2);
   W.panel('track',-4.459,1.158,1.282,4.246,1.36,pi/2);
   for(const s of [-1,1]){

@@ -4,7 +4,7 @@
 
 To see your character in the mirror, open the [Recreation Center](https://teozeng.dev/clifford-ride/#campus/sports). Walk up the steps and use the far door on the right, or press **E** and select **Rooms → Dance studio**. Walk into the open floor and turn back toward the green door. The windows should be on your left. Move sideways to see the reflection pass behind the seams of the mirror.
 
-Follow the tiles from [the street entrance](school-sports-foyer.md), past the lime seats and through the open door. The trolley is on the left as you enter. From the studio, turn back to face the foyer. The chair is between the door and the mirror. Look across the hall for the timber court sign.
+Follow the tiles from [the street entrance](school-sports-foyer.md), past the lime seats and through the open door. The trolley is on the left as you enter. From the studio, turn back to face the foyer. The chair is between the door and the mirror. Look across the hall for the badminton hall sign.
 
 ## Reading the film
 
