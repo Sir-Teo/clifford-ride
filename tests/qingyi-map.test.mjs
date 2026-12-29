@@ -16,7 +16,7 @@ const places=catalogue(map,snapshot.pins);
 const walks=map.mapRoads.filter(r=>r.qingyi);
 const homes=places.all.filter(s=>s.type==='building'&&here(s.x,s.z)==='青怡居');
 
-test('Qingyi uses the nine paved passages on the cycling map and keeps traffic off them',()=>{
+test('Qingyi uses the nine paved passages on the walking map and keeps traffic off them',()=>{
   assert.deepEqual(snapshot.walks.filter(r=>r.qingyi),qingyiWalks());
   assert.equal(walks.length,9);
   assert.equal(map.roads.length,1115);
@@ -26,7 +26,7 @@ test('Qingyi uses the nine paved passages on the cycling map and keeps traffic o
     for(const dir of [-1,1]){
       const [x,z]=at(r,dir===1?5:r.len-5);
       const bike=mapBike(map,nearRoad,ridePoint(map.mapRoads,x,z,r));
-      for(let t=0;t<1800&&bike.dist<r.len-11;t++){
+      for(let t=0;t<Math.ceil(r.len/(.05*1.8))&&bike.dist<r.len-11;t++){
         bike.step(.05,1,0);
         assert.equal(qingyiPassageAt(bike.x,bike.z)?.street,r.n);
       }

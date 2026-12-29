@@ -21,42 +21,46 @@ async function check(browser,quality){
     const state=await page.evaluate(({steps,save})=>{
       for(let i=0;i<steps;i++)ride.tick(.025);
       ride.render();
-      const get=id=>ride.S.getObjectByName(id);
-      return {quality:ride.quality,v:ride.bike.v,angle:get('Left brake lever').rotation.y,
-        left:get('Left glove').morphTargetInfluences,right:get('Right glove').morphTargetInfluences,
-        bell:get('Bell paddle').rotation.y,error:ride.R.getContext().getError(),
+      const {player:b,S}=ride;
+      return {quality:ride.quality,v:b.v,x:b.x,z:b.z,h:b.h,
+        oldRig:!!S.getObjectByName('Left brake lever'),error:ride.R.getContext().getError(),
         frame:save?ride.R.domElement.toDataURL().split(',')[1]:null};
     },{steps,save:!!(name&&process.env.RIDE_PROOF)});
     if(state.frame)writeFileSync(join(process.env.RIDE_PROOF,quality+'-'+name+'.png'),Buffer.from(state.frame,'base64'));
     assert.equal(state.quality,quality);
     assert.equal(state.error,0);
     assert.deepEqual(errors,[]);
-    assert.equal(state.left[0],state.right[0]);
-    assert.equal(state.right[1],0);
+    assert.equal(state.oldRig,false);
     return state;
   };
+  const start=await run(1);
   await page.keyboard.down('w');
-  const pedal=await run(57,'pedal');
+  const walking=await run(24,'walk');
+  assert.ok(Math.abs(walking.v-1.8)<.001);
+  await page.keyboard.down('Shift');
+  const sprint=await run(14,'sprint');
+  assert.ok(Math.abs(sprint.v-4.2)<.001);
   await page.keyboard.up('w');
-  assert.ok(pedal.v>2&&pedal.angle===0);
-  await page.keyboard.down('s');
-  const braking=await run(6,'braking');
-  await page.keyboard.up('s');
-  assert.ok(braking.v<pedal.v&&braking.angle<-.13&&braking.left[0]>.94);
-  await page.keyboard.press('Space');
-  const ring=await run(3,'ring');
-  assert.ok(ring.left[1]>.95&&ring.bell>.1);
-  const released=await run(15);
-  assert.ok(!released.angle&&!released.bell&&!released.left[1]);
+  await page.keyboard.up('Shift');
+  const stopped=await run(1);
+  assert.equal(stopped.v,0);
+  assert.ok(Math.hypot(start.x-stopped.x,start.z-stopped.z)>2.5);
   const session=await page.context().newCDPSession(page);
-  const touch=(type,y)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:y?[{x:630,y}]:[]});
-  await touch('touchStart',320);
-  await touch('touchMove',347);
-  const half=await run(6,'half');
+  const touch=(type,...touchPoints)=>session.send('Input.dispatchTouchEvent',{type,touchPoints});
+  const base={x:238,y:419,id:1},left={...base,y:392},right={x:742,y:297,id:2};
+  await touch('touchStart',base);
+  await touch('touchMove',left);
+  await page.waitForFunction(()=>!document.getElementById('stick').hidden);
+  const half=await run(6,'partial');
+  assert.ok(half.v>.8&&half.v<.95);
+  await touch('touchStart',left,right);
+  await touch('touchMove',left,{...right,x:right.x+110});
+  await page.waitForFunction(h=>ride.player.h>h+.52,half.h,{timeout:6000});
+  const turned=await run(10);
   await touch('touchEnd');
-  assert.ok(half.left[0]>.4&&half.left[0]<.55);
-  assert.equal((await run(15)).left[0],0);
-  console.log(quality,'full and partial pulls, bell and release passed');
+  assert.ok(turned.h-half.h>.52&&turned.v>.8,JSON.stringify([turned.h,half.h,turned.v]));
+  assert.equal((await run(3)).v,0);
+  console.log(quality,'walk, sprint, two-thumb movement and release passed');
   await page.close();
 }
 

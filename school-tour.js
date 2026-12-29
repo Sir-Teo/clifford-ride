@@ -1,7 +1,8 @@
-// Switch the existing canvas to a single indoor scene. The bike, time of
+// Switch the existing canvas to a single indoor scene. The outdoor position, time of
 // day and camera stay exactly where the player left them on 学院路.
 import {PerspectiveCamera} from './lib/three.module.min.js';
 import {schoolDirectory} from './school-directory.js';
+import {walkBy,walkLevels,walkingStart} from './school-walk.js';
 import {makeSchoolRoom} from './school-room.js';
 import {makeClassroom,classViews} from './school-classroom.js';
 import {makeLibrary,libraryViews} from './school-library.js';
@@ -13,6 +14,7 @@ import {makeSchoolGarden,gardenViews} from './school-garden.js';
 import {makeBadminton,hallViews} from './school-badminton.js';
 
 import {makeCalligraphy,calligraphyViews} from './school-calligraphy.js';
+import {makeStage,stageViews} from './school-stage.js';
 import {makeScience,scienceViews} from './school-science.js';
 import {makeAtrium,atriumViews} from './school-atrium.js';
 import {makeStacks,stackViews} from './school-stacks.js';
@@ -21,7 +23,16 @@ import {makeClinic,clinicViews} from './school-clinic.js';
 import {makeTheatreRoom,theatreViews} from './school-theatre-room.js';
 import {makeBoarding,boardingViews} from './school-boarding.js';
 
+import {makeFitness,fitnessViews} from './school-fitness.js';
+import {makeLab,labViews} from './school-optics.js';
+import {makeArt,makeMaker,artViews,makerViews} from './school-studios.js';
+import {followCamera,roomStart} from './third-person.js';
+
 const spaces={
+  fitness:[makeFitness,fitnessViews],
+  lab:[makeLab,labViews],
+  art:[makeArt,artViews],
+  maker:[makeMaker,makerViews],
   classroom:[makeClassroom,classViews],
   lower:[makeLowerRoom,lowerViews],
   stacks:[makeStacks,stackViews],
@@ -30,6 +41,7 @@ const spaces={
   computers:[makeComputers,computerViews],
   calligraphy:[makeCalligraphy,calligraphyViews],
   atrium:[makeAtrium,atriumViews],
+  stage:[makeStage,stageViews],
   science:[makeScience,scienceViews],
   theatre:[makeTheatreRoom,theatreViews],
   cafeteria:[makeCafeteria,cafeViews],
@@ -48,7 +60,7 @@ export function schoolLink(hash){
 }
 
 // Suggest a first view by frontage, not an exact room or door location.
-// The arrival point and the bike's bookmark stay independent of this choice.
+// The arrival point and the street bookmark stay independent of this choice.
 export function schoolArrival(hash,bike){
   if(bike){
     const {x,z}=bike;
@@ -68,7 +80,7 @@ export function schoolArrival(hash,bike){
   }
 }
 
-export function schoolTour({$,PO,compact,bookmark,resetInput,language,sound,wake,onLeave}){
+export function schoolTour({$,PO,compact,avatar,bookmark,resetInput,language,sound,wake,onLeave}){
   if(!$('schoolTour'))document.body.append($('roomTemplate').content.cloneNode(true));
   const dialog=$('schoolTour'),select=$('roomName'),close=$('leaveRoom'),drag=$('roomDrag');
   const camera=new PerspectiveCamera(59,1,.035,91);
@@ -77,28 +89,123 @@ export function schoolTour({$,PO,compact,bookmark,resetInput,language,sound,wake
   const rad=Math.PI/180;
   let current,room,index=-1,view=0,yaw,pitch,lens,dirty=false,previous;
   const title=(en,zh)=>language()==='zh'?zh:en;
+  const stick=$('roomStick'),walk=$('roomWalk'),keys=new Set();
+  let entrance,floor,contact,forward=0,side=0,previousFrame=0;
+  let outdoor,walker;
+  const follow=followCamera((x,z)=>floor.clear(x,z));
+  function stopMotion(){
+    keys.clear();
+    forward=side=previousFrame=0;
+    contact=null;
+    stick.lastElementChild.style.transform='';
+  }
+  function walking(active){
+    stopMotion();
+    if(outdoor){
+      outdoor.add(avatar.root);
+      outdoor=walker=null;
+    }
+    floor=active;
+    stick.hidden=!active;
+    walk.setAttribute('aria-pressed',String(!!active));
+    walk.textContent=active?title('Back','返回'):title('Walk','步行');
+    walk.title=active?title('Return to viewpoint (F)','回到原视角 (F)'):title('Walk around (F)','自由步行 (F)');
+    $('roomHelp').textContent=active?title('Stick or WASD','摇杆或 WASD'):title('Drag to look around','拖动环顾四周');
+  }
+  walk.onclick=()=>{
+    if(floor)return step(view);
+    // At the back of the classroom and upper gallery the reference
+    // camera is against a wall. Angle along the aisle when in chase view.
+    if(avatar&&view===0){
+      if(room[0]==='classroom')yaw-=40;
+      if(room[0]==='atrium')yaw+=50;
+    }
+    const start=avatar&&entrance?roomStart(entrance,yaw*rad):entrance;
+    if(!start)return;
+    camera.position.set(start.x,start.y,start.z);
+    walking(start.floor);
+    if(avatar){
+      outdoor=avatar.root.parent;
+      current.scene.add(avatar.root);
+      avatar.root.visible=true;
+      walker={x:start.x,y:start.floor.y,z:start.z,h:yaw*rad,dx:0,dz:0};
+      follow.reset(walker.h);
+    }
+    pitch=clamp(pitch,-9,9);
+    lens=Math.max(lens,60);
+    drag.focus({preventScroll:true});
+    dirty=true;wake?.();
+  };
+  function steer(e){
+    if(!floor||e.pointerId!==contact)return;
+    const rect=stick.getBoundingClientRect();
+    const x=e.clientX-rect.left-rect.width/2,z=e.clientY-rect.top-rect.height/2;
+    const norm=Math.max(36,Math.hypot(x,z));
+    side=x/norm;forward=-z/norm;
+    stick.lastElementChild.style.transform='translate('+(36*side)+'px,'+(-36*forward)+'px)';
+    wake?.();
+  }
+  stick.onpointerdown=e=>{
+    if(contact!=null||!floor||e.button!==0)return;
+    e.preventDefault();
+    stick.setPointerCapture(e.pointerId);
+    contact=e.pointerId;steer(e);
+  };
+  stick.onpointermove=steer;
+  stick.onpointerup=stick.onlostpointercapture=stick.onpointercancel=e=>{
+    if(contact===e.pointerId)stopMotion();
+  };
+  dialog.onkeyup=e=>keys.delete(e.key.toLowerCase());
+  dialog.onfocusout=stopMotion;
+  function move(heading){
+    if(!floor)return;
+    const dx=side+keys.has('d')-keys.has('a');
+    const dz=forward+keys.has('w')-keys.has('s');
+    if(!walker&&!dx&&!dz){previousFrame=0;return}
+    const now=performance.now();
+    const dt=previousFrame?Math.min(.08,(now-previousFrame)*.001):1/60;
+    previousFrame=now;
+    const pos=walker||camera.position,{x,z}=pos;
+    if(walkBy(floor,pos,heading*rad,dx,dz,dt,keys.has('shift')?3:1.8))dirty=true;
+    if(walker){
+      walker.h=heading*rad;walker.dx=pos.x-x;walker.dz=pos.z-z;
+      const moved=Math.hypot(pos.x-x,pos.z-z);
+      const view=follow.follow(walker,dt,moved,true,{y:pitch*rad},camera.aspect,1);
+      avatar.update(pos.x,floor.y,pos.z,view.heading,moved,dt,view.fade);
+      camera.position.set(view.x,view.y,view.z);
+      camera.rotation.set(view.pitch,-view.yaw,0,'YXZ');
+      dirty=true;
+    }
+    wake?.();
+  }
   function step(j){
+    walking(null);
     const list=room[4];
     view=(j+list.length)%list.length;
     const [x,y,z,a,b,fov]=list[view];
     camera.position.set(x,y,z);
+    entrance=walkingStart(current.floors,list[view]);
+    walk.hidden=!entrance;
     yaw=a;pitch=b;lens=fov;
     dirty=true;wake?.();
     $('viewNumber').textContent=(view+1)+' / '+list.length;
     bookmark('#school/'+room[0]+(view?'/'+(view+1):''));
   }
   function choose(i,j=0){
+    const keepWalking=!!walker;
     if(i!==index){
+      walking(null);
       current?.dispose();
       room=schoolRooms[i];
-      current=makeSchoolRoom(room[3],compact);
+      current=makeSchoolRoom(room[3],compact,walkLevels(room[0]));
       index=i;
       select.selectedIndex=i;
       $('roomCount').textContent=(i+1)+' / '+schoolRooms.length;
     }
     step(j);
+    if(keepWalking&&entrance)walk.click();
   }
-  function open(i=0,j=0){
+  function open(i=0,j=0,onFoot=false){
     if(dialog.open)return;
     previous=schoolLink(location.hash)?'#courtyard':location.hash;
     resetInput();
@@ -114,14 +221,18 @@ export function schoolTour({$,PO,compact,bookmark,resetInput,language,sound,wake
       const el=$(id);el.title=title(en,zh);el.setAttribute('aria-label',el.title);
     }
     choose(i,j);
+    addEventListener('blur',stopMotion);
     sound?.(false);dialog.showModal();
+    if(onFoot&&entrance)walk.click();
     drag.focus({preventScroll:true});
   }
   function leave(){
     if(!dialog.open)return;
+    removeEventListener('blur',stopMotion);
+    walking(null);
     dialog.close();sound?.(true);
     current.dispose();
-    current=room=null;index=-1;
+    current=room=entrance=null;index=-1;
     fingers.clear();
     resetInput();bookmark(previous);
     $('view').focus({preventScroll:true});
@@ -142,7 +253,12 @@ export function schoolTour({$,PO,compact,bookmark,resetInput,language,sound,wake
   }
   dialog.onkeydown=e=>{
     if(e.target===select||e.ctrlKey||e.metaKey||e.altKey)return;
+    const k=e.key.toLowerCase();
+    if(floor&&['w','a','s','d','shift'].includes(k)){
+      keys.add(k);wake?.();e.preventDefault();return;
+    }
     switch(e.key){
+      case 'f':case 'F':if(!e.repeat&&!walk.hidden)walk.click();break;
       case 'Escape':e.stopPropagation();leave();break;
       case '[':advance(-1);break;
       case ']':advance(1);break;
@@ -184,16 +300,17 @@ export function schoolTour({$,PO,compact,bookmark,resetInput,language,sound,wake
     turn(0,0,Math.exp(clamp(e.deltaY,-200,200)*.0015));
   };
   return {open,leave,get active(){return dialog.open},resize(){dirty=true;wake?.()},render(){
-    if(!dirty)return;
-    dirty=false;
     camera.aspect=innerWidth/innerHeight;
     // Keep the subject in frame on phones without moving the camera
     // through a wall or resetting a visitor's zoom on orientation change.
     const portrait=room[4][view][6];
     const amount=portrait?clamp((.94-camera.aspect)/.36,0,1):0;
     const heading=yaw+(portrait?.turn??0)*amount;
+    move(heading);
+    if(!dirty)return;
+    dirty=false;
     const width=1+(portrait?.widen??0)*amount;
-    camera.rotation.set(pitch*rad,-heading*rad,0,'YXZ');
+    if(!walker)camera.rotation.set(pitch*rad,-heading*rad,0,'YXZ');
     camera.fov=Math.min(99,lens*width/Math.min(1,Math.sqrt(camera.aspect)));
     camera.updateProjectionMatrix();
 

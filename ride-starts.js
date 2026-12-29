@@ -14,7 +14,7 @@ const starts={
   '#metrob':[770.12,-973.32,1.9368],
   '#turn18':[218.28,-519.07,-1.5744],
   '#ride18':[157.986048,-519.371766,1.567187],
-  // #fuhua already looks over the C区 terraces. Aim this ride down
+  // #fuhua already looks over the C区 terraces. Start this walk down
   // the inner through lane and clear both pedestrian refuges.
   '#fuhuaride':[593.68,-946,3.111],
   '#fuyi':[-497.074706,-750.031666,3.139356],
@@ -202,7 +202,7 @@ export const districts=[
     ['crescent','Hillside Club','半山会所'],
     ['clubdrive','Hillside Club · Forecourt','半山会所 · 门前车道']
   ]],
-  ['Around the lake','环湖骑行',[
+  ['Around the lake','环湖步行',[
     ['northbank','Clifford Lake · North entrance','祈福湖 · 北岸入口'],
     ['southcourt','Clifford Lake · South court','祈福湖 · 南岸球场'],
     ['sailwalk','Clifford Lake · Twin sails walk','祈福湖 · 双帆亭步道'],

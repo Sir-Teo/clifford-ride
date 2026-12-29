@@ -26,7 +26,7 @@ async function run(browser,quality){
     const result=await page.evaluate(([n,capture,sky])=>{
       for(let i=0;i<n;i++)ride.tick(.05);
       ride.render();
-      const {cam,bike,R,S}=ride;
+      const {cam,player,R,S}=ride;
       const sun=S.children.find(o=>o.isDirectionalLight);
       const blue=[];
       if(sky){
@@ -37,7 +37,7 @@ async function run(browser,quality){
           blue.push([...pixel.slice(0,3)]);
         }
       }
-      return {mode:ride.mode,quality:ride.quality,x:bike.x,z:bike.z,v:bike.v,blue,
+      return {mode:ride.mode,quality:ride.quality,x:player.x,z:player.z,v:player.v,blue,
         frame:capture?R.domElement.toDataURL():null,tri:R.info.render.triangles,
         fov:cam.fov,eye:cam.position.toArray(),light:sun.intensity,err:R.getContext().getError()};
     },[n,!!process.env.RIDE_PROOF,label==='laundry']);
@@ -104,30 +104,32 @@ async function run(browser,quality){
   assert.ok(Math.abs(start.x-114.48)<.05);
   assert.ok(Math.abs(start.z+525.7)<.05);
   assert.ok(start.light>lake.light);
+  await page.keyboard.down('Shift');
   await page.keyboard.down('w');
   const passing=await render('approach',100);
   assert.ok(passing.z> -513&&passing.z< -501);
   const out=await render('past',89);
   await page.keyboard.up('w');
+  await page.keyboard.up('Shift');
   assert.ok(out.z> -494&&Math.abs(out.x-start.x)<.15);
   assert.ok(out.v>1);
-  // Turn through the grove to the plaza using only ordinary riding controls.
+  // Turn through the grove to the plaza using only the running and camera controls.
   const {parkRoute}=await import('../park-walk.js');
   const maxError=await page.evaluate(points=>{
-    const {bike:b,key}=ride,dist=j=>Math.hypot(b.x-points[j][0],b.z-points[j][1]);
+    const {player:b,key}=ride,dist=j=>Math.hypot(b.x-points[j][0],b.z-points[j][1]);
     let max=0,i=points.findIndex(([,z])=>z>b.z-2);
     for(let k=0;k<1640&&b.z< -264;k++){
       while(i<points.length-1&&dist(i+1)<dist(i))i++;
       max=Math.max(max,dist(i));
       const [x,z]=points[Math.min(i+3,points.length-1)];
       const angle=Math.atan2(x-b.x,b.z-z)-b.h;
-      const err=Math.atan2(Math.sin(angle),Math.cos(angle))-.46*b.st;
-      key.d=err>.018;
-      key.a=err<-.018;
-      key.w=b.v<4.6;
+      const err=Math.atan2(Math.sin(angle),Math.cos(angle));
+      key.arrowright=err>.047;
+      key.arrowleft=err<-.047;
+      key.w=key.shift=true;
       ride.tick(.05);
     }
-    key.d=key.a=key.w=false;
+    key.arrowright=key.arrowleft=key.w=key.shift=false;
     return max;
   },[...parkRoute,[120.49,-270],[120.49,-267],[120.49,-264]]);
   const medallion=await render('medallion',0);
@@ -168,25 +170,25 @@ async function run(browser,quality){
   const dock=await render('lakewalk');
   assert.equal(dock.mode,'ride');
   assert.ok(Math.hypot(dock.x-275.79,dock.z-738.91)<.1);
-  // Use only the game's pedal and steering inputs to follow the path to
+  // Use only the run and camera controls to follow the path to
   // the existing southern loop. Track distance to its centre at every tick.
   let index=72;
   for(const [stop,name] of [[91,'lookout'],[111,'westplaza'],[142,'southbend'],[lakeRoute.length-2,'southloop']]){
     const result=await page.evaluate(({points,i,stop})=>{
-      const {bike:b,key}=ride,dist=j=>Math.hypot(b.x-points[j][0],b.z-points[j][1]);
+      const {player:b,key}=ride,dist=j=>Math.hypot(b.x-points[j][0],b.z-points[j][1]);
       let max=0;
       for(let n=0;i<stop&&n<400;n++){
         while(i<points.length-1&&dist(i+1)<dist(i))i++;
         max=Math.max(max,dist(i));
         const [x,z]=points[Math.min(i+3,points.length-1)];
         const angle=Math.atan2(x-b.x,b.z-z)-b.h;
-        const err=Math.atan2(Math.sin(angle),Math.cos(angle))-.46*b.st;
-        key.d=err>.018;
-        key.a=err<-.018;
-        key.w=b.v<3.6;
+        const err=Math.atan2(Math.sin(angle),Math.cos(angle));
+        key.arrowright=err>.047;
+        key.arrowleft=err<-.047;
+        key.w=key.shift=true;
         ride.tick(.05);
       }
-      key.d=key.a=key.w=false;
+      key.arrowright=key.arrowleft=key.w=key.shift=false;
       return {i,max};
     },{points:lakeRoute,i:index,stop});
     index=result.i;

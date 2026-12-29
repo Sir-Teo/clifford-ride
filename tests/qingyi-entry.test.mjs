@@ -81,7 +81,7 @@ test('the moving bikes split around the island and walkers keep outside both rai
   for(let x=-319;x< -308;x+=.25)close(lift(x,52.1),.05);
 });
 
-test('the fitted route joins 青怡路 and its circle. The map bike reaches both ends beside the booth',()=>{
+test('the fitted route joins 青怡路 and its circle. The map walker reaches both ends beside the booth',()=>{
   const map=restoreMap(structuredClone(baked));
   assert.ok(map.D.sitePlans.some(([k,p])=>k==='gate'&&p.join()===entryRoof.join()));
   assert.deepEqual(map.roads[479],r);
@@ -95,7 +95,7 @@ test('the fitted route joins 青怡路 and its circle. The map bike reaches both
     assert.equal(f.r.i,to);
     const [x,z,dx,dz]=W.at(r,start+dir);
     const bike=mapBike(map,nearRoad,{x,z,h:Math.atan2(dx*dir,-dz*dir)});
-    for(let j=0;j<320&&dir*(bike.z-(dir>0?40.55:88.1))>0;j++){
+    for(let j=0;j<Math.ceil(r.len/(.05*1.8))&&dir*(bike.z-(dir>0?40.55:88.1))>0;j++){
       const [a,b]=W.at(r,start+dir*(bike.dist+3));
       bike.step(.05,1,0,Math.atan2(a-bike.x,bike.z-b));
       if(bike.z<75&&bike.z>65)assert.ok(bike.x< -316);

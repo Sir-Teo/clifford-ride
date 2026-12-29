@@ -168,7 +168,7 @@ function rug(W,shadow){
   W.plane('rug',0,.0165,z,size,size);
 }
 
-function teachingWall(W,b,shadow){
+function teachingWall(W,b,shadow,open){
   const {panel,box,cyl}=W;
   const sign=(x,y,z,w,h,...args)=>panel('seasons',x,y,z,w,h,0,'#fff',tile(...args));
   b(0,.93,.058,5.83,1.76,.114,steel);
@@ -202,7 +202,7 @@ function teachingWall(W,b,shadow){
     box('glow',p,2.867,.544,1.264,.018,.074,'#fffff7');
   }
   // Freestanding wipe board and pen shelf by the reading corner.
-  const x=-3.29,z=.94;
+  const x=-3.29,z=open?.78:.94;
   shadow(x,z,.816,.46,.36);
   b(x,.648,z,.788,.899,.037,ink);
   b(x,.69,z+.026,.723,.818,.016,'#edece7');
@@ -326,7 +326,7 @@ function table(W,shadow,x,z,a,n){
   }
 }
 
-function workDisplays(W,b,shadow){
+function workDisplays(W,b,shadow,open){
   const x=-half;
   function pages(X,Z,yaw,n){
     const {xy,b}=corner(W,X,Z,yaw);
@@ -342,7 +342,7 @@ function workDisplays(W,b,shadow){
   pages(0,depth-.005,pi,16);
   pages(x+.005,6.63,pi/2,5);
   // A second teal corridor door, upper observation panes and kick plates.
-  for(const z of [1.46,8.68]){
+  for(const z of open?[8.68]:[1.46,8.68]){
     b(x+.095,0,z,.18,2.395,1.154,'#926147');
     b(x+.198,.018,z,.029,2.313,1.046,turquoise);
     b(x+.218,1.224,z,.02,.99,.399,shale);
@@ -358,7 +358,7 @@ function workDisplays(W,b,shadow){
     b(x+.113,1.123,z,.026,1.206,.763,['#f09c39','#cedd8b','#d57a52'][i]);
     for(let j=0;j<2;j++)W.panel('seasons',x+.141,1.508,z+.305*j,.291,.39,pi/2,pearl,tile(64*(i*2+j)+1,300,62,82));
   }
-  for(let i=0;i<5;i++)chair(W,shadow,x+.379,2.289+i*.419,pi/2,true);
+  for(let i=0;i<5;i++)chair(W,shadow,x+.379,(open?2.37:2.289)+i*.419,pi/2,true);
   // Grey cabinet with an open-grid upper face.
   const z=4.952;
   shadow(x+.257,z,.84,1.21,.56);
@@ -521,13 +521,48 @@ function footShadow(W){
   };
 }
 
-export function makeLowerRoom(W){
-  const {block:b,shadow}=roomShell(W,half*2,depth,ceil);
+// Estimated entrance for the connected campus. The portico supplies the
+// exterior reveal. The threshold sits just below its paving so the room
+// walk mask reaches the landing without a second visible floor surface.
+const entrance={z:1.46,width:1.30,height:2.40};
+function openEntrance(W,b){
+  const {z,width,height}=entrance,x=-half;
+  W.plane('plain',x-.275,-.008,z,.55,1.5,'#b9b6a9');
+  for(const side of [-1,1]){
+    const t=z+side*(width/2+.037);
+    b(x+.029,.001,t,.061,height,.074,'#926147');
+    b(x+.063,.006,t,.012,height-.006,.047,'#b18261');
+    b(x+.036,.002,t,.074,.138,.074,steel);
+  }
+  b(x+.031,height,z,.065,.093,width+.148,'#926147');
+  b(x+.066,height+.019,z,.012,.051,width+.125,'#b18261');
+  // Leaf folded back against the exterior glazing. Its hardware and
+  // kick plate follow the second teal door visible inside the classroom.
+  const face=x-.58,hinge=z+width/2,centre=hinge+.547;
+  b(face,.022,centre,.048,2.321,1.046,turquoise);
+  for(const y of [.257,1.119,2.104]){
+    W.cyl('metal',face+.013,y,hinge+.021,.018,.132,steel,8);
+    b(face+.029,y+.033,hinge+.062,.011,.066,.083,steel);
+  }
+  b(face-.025,1.224,centre,.026,.99,.399,shale);
+  b(face-.041,1.25,centre,.011,.939,.348,'#294449');
+  b(face-.048,1.277,centre,.008,.883,.302,'#b1cece');
+  b(face-.032,.023,centre,.018,.134,1.041,'#888683');
+  const latch=centre+.438;
+  W.box('metal',face-.032,.838,latch,.021,.239,.071,steel);
+  W.box('metal',face-.074,.968,latch,.082,.033,.034,steel);
+  W.box('metal',face-.116,.968,latch-.062,.029,.031,.151,steel);
+  b(face-.045,.883,latch,.011,.031,.014,ink);
+}
+
+function lowerRoom(W,open){
+  const {block:b,shadow}=roomShell(W,half*2,depth,ceil,open?{doorway:entrance}:undefined);
+  if(open)openEntrance(W,b);
   drawings(W);
   rug(W,shadow);
   const contact=footShadow(W);
-  teachingWall(W,b,contact);
-  workDisplays(W,b,contact);
+  teachingWall(W,b,contact,open);
+  workDisplays(W,b,contact,open);
   windows(W,b,contact);
   for(const [i,[x,z,a]] of [[-3.319,5.819,pi/2],[3.37,4.748,pi/2],[-1.331,7.281,0],[1.331,7.281,0]].entries()){
     table(W,contact,x,z,a,i);
@@ -535,3 +570,5 @@ export function makeLowerRoom(W){
   desks(W,b,contact);
   finish(W,b);
 }
+export function makeLowerRoom(W){lowerRoom(W,false)}
+export function makeOpenLowerRoom(W){lowerRoom(W,true)}

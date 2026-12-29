@@ -1,0 +1,42 @@
+// Clifford School walking starts in estate metres. Heading runs clockwise
+// from north (−z). Rooms are related tour choices, not assignments to wings.
+// See docs/campus-grounds.md for the evidence and placement limits.
+const north=0,east=Math.PI/2,south=Math.PI,west=3*Math.PI/2;
+export const campusStops=[
+  {id:'lower',en:'Lower Elementary',zh:'低年级教学楼',x:307.65,z:-142.1,h:south,rooms:['lower','library','atrium','gym']},
+  {id:'upper',en:'Upper Elementary',zh:'高年级教学楼',x:307.65,z:-163.6,h:north,rooms:['classroom','stacks','computers','calligraphy']},
+  {id:'courtyard',en:'Main lawn',zh:'中心草坪',x:286.4,z:-152.45,h:east,rooms:['garden','atrium']},
+  {id:'admin',en:'Administration',zh:'行政楼',x:318.5,z:-153.28,h:east,rooms:['clinic','theatre','cafeteria']},
+  {id:'gate',en:'Main gate',zh:'正门',x:262,z:-153.63,h:west,rooms:['clinic','garden']},
+  {id:'northgate',en:'North driveway',zh:'北侧车道',x:259.4,z:-179.65,h:west,rooms:['classroom','stacks']},
+  {id:'southgate',en:'South driveway',zh:'南侧车道',x:259.4,z:-129.7,h:west,rooms:['lower','library']},
+
+  {id:'loweryard',en:'Lower courtyard',zh:'低年级中庭',x:305.1,z:-90.6,h:south,rooms:['atrium','lower','music']},
+  {id:'upperyard',en:'Upper courtyard',zh:'高年级中庭',x:308.4,z:-232.6,h:north,rooms:['classroom','stacks','garden']},
+  {id:'arcade',en:'Covered walk',zh:'西侧长廊',x:274.17,z:-112.1,h:south,rooms:['lower','library']},
+  {id:'pitches',en:'Mini football pitches',zh:'小型足球场',x:263.5,z:-58.4,h:north,rooms:['gym','hall']},
+  {id:'west',en:'West yard',zh:'西侧场地',x:262.8,z:-209.4,h:.33,rooms:['classroom','computers']},
+
+  // Secondary is a themed stop on the teaching forecourt. Its building
+  // is documented but its outline has not been independently identified.
+  {id:'high',en:'Secondary studies',zh:'中学部课程',x:306.8,z:-310.4,h:south,rooms:['lab','science','computers']},
+  {id:'international',en:'International Building',zh:'国际楼',x:325.1,z:-310.6,h:1.78,rooms:['art','maker','lab','music']},
+  {id:'sports',en:'Recreation Center',zh:'体艺综合楼',x:290,z:-313.5,h:.75,rooms:['hall','fitness','stage','gym']},
+  {id:'theatre',en:'Theatre forecourt',zh:'剧场前庭',x:359.3,z:-198.6,h:2.55,rooms:['theatre','stage','music']},
+  {id:'pool',en:'Swimming pool',zh:'游泳池',x:347.65,z:-208.02,h:.91,rooms:['fitness','hall']},
+  {id:'stand',en:'Pool grandstand',zh:'泳池看台',x:373.6,z:-263.6,h:2.86,rooms:['hall','fitness']},
+  {id:'poolwing',en:'Poolside wing',zh:'泳池侧楼',x:374.3,z:-208.03,h:east,rooms:['fitness','gym']},
+
+  {id:'track',en:'Running track',zh:'田径跑道',x:262.7,z:-460.6,h:2.72,rooms:['hall','fitness']},
+  {id:'field',en:'Football field',zh:'足球场',x:305.5,z:-515,h:south,rooms:['fitness','hall']},
+  {id:'courts',en:'East basketball courts',zh:'东侧篮球场',x:370.2,z:-485,h:south,rooms:['hall','gym']},
+  {id:'tennis',en:'Tennis court',zh:'网球场',x:369.2,z:-565.2,h:east,rooms:['hall','fitness']},
+  {id:'volleyball',en:'Volleyball courts',zh:'排球场',x:367.2,z:-414.4,h:north,rooms:['hall','fitness']},
+  {id:'southcourts',en:'South basketball courts',zh:'南侧篮球场',x:366.6,z:-361.5,h:north,rooms:['gym','hall']},
+  {id:'garage',en:'Garage entrance',zh:'车库出入口',x:247.3,z:-425.7,h:east,rooms:['hall','fitness']},
+
+  {id:'dorms',en:'West dormitory',zh:'西宿舍楼',x:319.2,z:42.5,h:west,rooms:['boarding','cafeteria','clinic']},
+  {id:'eastdorm',en:'East dormitory',zh:'东宿舍楼',x:331.5,z:46,h:east,rooms:['boarding','cafeteria']},
+  {id:'garden',en:'Dormitory garden',zh:'宿舍庭院',x:318.4,z:55.3,h:.42,rooms:['garden','boarding']},
+  {id:'gardengate',en:'South garden gate',zh:'南侧花园门',x:325,z:66.2,h:south,rooms:['boarding','garden']}
+];

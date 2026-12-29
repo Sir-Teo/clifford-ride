@@ -45,7 +45,7 @@ const tag=apple?'webkit':quality;
       return [ride.mode,performance.getEntriesByType('resource').filter(e=>/\/(world\.(json|js)|app\.js|models\/|tex\/)/.test(e.name)).map(e=>e.name)];
     });
     assert.deepEqual(isolated,['school',[]]);
-    assert.ok(['stacks','lower','theatre','clinic','boarding','science','atrium','calligraphy'].every(name=>rooms.includes(name)));
+    assert.ok(['stacks','lower','theatre','clinic','boarding','science','atrium','calligraphy','stage'].every(name=>rooms.includes(name)));
     // A rapid tour can exhaust WebKit's history write allowance.
     await p.evaluate(()=>{
       const original=history.replaceState;
@@ -82,6 +82,7 @@ const tag=apple?'webkit':quality;
         const v=await info();
         assert.equal(v.view,j+' / '+count);
         assert.equal(v.error,0);
+        assert.ok(await p.isVisible('#roomWalk'),[id,j].join());
         await snap(id+j);
         await p.locator('#nextRoomView').click();await frame();views++;
       }
@@ -96,6 +97,30 @@ const tag=apple?'webkit':quality;
     await p.mouse.move(202,345);await p.mouse.down();await p.mouse.move(70,375,{steps:5});await p.mouse.up();await frame();
     assert.ok(!before.equals(await shot()));
     await p.locator('#resetRoom').click();await frame();
+    assert.ok(before.equals(await shot()));
+    // The hall has a clear long aisle. Walk away from the photo, let go,
+    // and verify that returning to the photo restores the exact frame.
+    const motion=async key=>{
+      await p.keyboard.down(key);
+      await p.waitForTimeout(390);
+      await p.keyboard.up(key);
+      await frame();
+    };
+    await p.click('#roomWalk');await frame();
+    assert.ok(await p.isVisible('#roomStick'));
+    const walking=await shot();
+    await motion('w');
+    assert.ok(!walking.equals(await shot()));
+    assert.equal((await info()).view,'1 / 6');
+    await snap('walk');
+    const stop=await shot();
+    await p.waitForTimeout(120);assert.ok(stop.equals(await shot()));
+    const stick=await p.locator('#roomStick').boundingBox();
+    await p.mouse.move(stick.x+58,stick.y+59);await p.mouse.down();
+    await p.mouse.move(stick.x+91,stick.y+58);await p.waitForTimeout(310);await p.mouse.up();
+    await frame();assert.ok(!stop.equals(await shot()));
+    await p.keyboard.press('f');await frame();
+    assert.ok(!await p.isVisible('#roomStick'));
     assert.ok(before.equals(await shot()));
     if(apple){
       await p.setViewportSize({width:844,height:390});

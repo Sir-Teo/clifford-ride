@@ -2,15 +2,15 @@ import {paintMap,paintProfile} from './map-paint.js';
 import {elevation} from './routing.js';
 
 const labels={
-  en:{title:'Plan a ride',from:'Start',to:'Destination',swap:'Swap start and destination',
+  en:{title:'Plan a walk',from:'Start',to:'Destination',swap:'Swap start and destination',
     distance:'Distance',climb:'Climb',descent:'Descent',
     profile:'Elevation',close:'Close planner',metre:' m',
-    note:'Follows the game streets to the nearest rideable stop. Drag the elevation chart to explore.',
-    same:'Choose two different places.',unavailable:'No rideable connection in this map.'},
-  zh:{title:'规划骑行',from:'起点',to:'终点',swap:'交换起点和终点',
+    note:'Follow paths and streets to the closest stop on foot. Drag the elevation chart to explore.',
+    same:'Choose two different places.',unavailable:'No walking route connects these places.'},
+  zh:{title:'规划步行路线',from:'起点',to:'终点',swap:'交换起点和终点',
     distance:'距离',climb:'累计上升',descent:'累计下降',profile:'海拔',close:'关闭路线规划',metre:' 米',
-    note:'路线沿游戏道路前往附近可骑行的停靠点。拖动海拔图可查看沿途位置。',
-    same:'请选择不同的起点和终点。',unavailable:'地图上没有连通的骑行路线。'}
+    note:'沿道路和步道前往最近的停靠点。拖动海拔图可查看沿途位置。',
+    same:'请选择不同的起点和终点。',unavailable:'两地之间没有连通的步行路线。'}
 };
 
 export function plannerUI($,world,pins,lang,plan){

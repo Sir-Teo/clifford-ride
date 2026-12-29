@@ -1,13 +1,23 @@
 # Inside Clifford School · 祈福英语实验学校
 
-[Open the classroom](https://teozeng.dev/clifford-ride/#school/classroom) or search the map for **Clifford School** or **祈福英校** and choose **School tour**. In 3D, the same button appears beside the minimap on the school frontage of 学院路, in Places, and at the school photo viewpoints. The [approach ride](https://teozeng.dev/clifford-ride/#academy) starts near the recreation centre.
+[Start on the lawn](https://teozeng.dev/clifford-ride/#walkschool) facing 小学. Walk straight up the two steps and through the teal door. Turn around and you can still see the portico and lawn. The [classroom furnishings](lower-classroom.md) and [entrance](academy-plaza.md) use school photographs. Their connection, the side of the door that opens and the exact room position are estimates for the game.
 
-Choose a room at the top left. The arrow beside the room list steps through the campus. Use the left and right bracket keys to switch rooms in either direction. Drag or use the arrow keys to look around, pinch or scroll to zoom and use the chevrons or W and S to move between viewpoints. The round arrow or Home restores the current view. Close with × or Escape. A direct room link returns to the circular lawn. If you entered while riding, the bike waits in place.
+Press **E** or tap **Campus** to choose among [30 outdoor locations](campus-grounds.md) and 21 indoor or courtyard scenes. The directory puts related rooms first. These open as separate 3D scenes with your character, with **×** or **Escape** to return to where you were standing. The walkable door at Lower Elementary is the one continuous exterior-to-interior connection. The upper levels and athletic deck are accessible through the directory or viewpoint controls. The school has not published a complete floor plan in the sources used here.
+
+[Open the classroom](https://teozeng.dev/clifford-ride/#school/classroom) or search the map for **Clifford School** or **祈福英校** and choose **School tour**. In 3D, the same button appears beside the minimap on the school frontage of 学院路, in Places, and at the school photo viewpoints. The [approach walk](https://teozeng.dev/clifford-ride/#academy) starts near the recreation centre.
+
+Choose a room at the top left. The arrow beside the room list steps through the campus. Use the left and right bracket keys to switch rooms in either direction. Drag or use the arrow keys to look around, pinch or scroll to zoom and use the chevrons or W and S to move between viewpoints. The round arrow or Home restores the current view. Close with × or Escape. A direct room link returns to the circular lawn. If you entered from the street you return to the same spot.
+
+## Walking through a room
+
+Choose **Walk** or press **F**. Drag the round control with one thumb and turn the view with the other. On a keyboard, use **W A S D** to walk and the arrow keys to look around. **Back** or **F** restores the original camera. You can switch viewpoints or rooms at any time. Links always open at the chosen viewpoint, even if you copied the link while walking.
+
+Try the [upper gallery](https://teozeng.dev/clifford-ride/#school/atrium/4), the [science display](https://teozeng.dev/clifford-ride/#school/science) and the [concert stage](https://teozeng.dev/clifford-ride/#school/stage/2). A visitor starts on a nearby clear patch of floor, which can be a step away from the camera for a close-up or below an elevated view. Each walk stays on one level. Use the viewpoint arrows to move to a different floor, between the stalls and the rear tier, or between the apron and the stage. The photo sources do not establish connecting routes between all these spaces.
 
 ## Choosing a starting point
 
-- [Ride beside the sports hall](https://teozeng.dev/clifford-ride/#academy) and choose **School tour** to see the courts. As you ride south on 学院路, the suggested room changes from the hall to the upper classroom, the lower classroom and finally a boarding room.
-- [Start inside the play yard](https://teozeng.dev/clifford-ride/#yardride) and choose **School tour** to step up to a gallery. Close the tour to return to the same place on the bike.
+- [Walk beside the sports hall](https://teozeng.dev/clifford-ride/#academy) and choose **School tour** to see the courts. As you walk south on 学院路, the suggested room changes from the hall to the upper classroom, the lower classroom and finally a boarding room.
+- [Start inside the play yard](https://teozeng.dev/clifford-ride/#yardride) and choose **School tour** to step up to a gallery. Close the tour to return to the same place on foot.
 - On the [street map](https://teozeng.dev/clifford-ride/?quality=explore), search for **Clifford School Upper Elementary library**, **祈福英校校医室** or **孟丽红国学馆**. Each result opens a room from the same school pin. The pin marks the campus. The suggestions along 学院路 are a way to browse the collection.
 
 ## Photographic matches and estimates
@@ -25,6 +35,7 @@ The [bilingual elementary program](https://www.cliffordelementarybilingual.com/f
 | [Music room](https://teozeng.dev/clifford-ride/#school/music) | Compare the [teacher's corner](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i5a7fe5b06525a5c5/version/1789630139/image.jpg) with the grey rug, blue cabinet and open shelves. [Music room notes](school-music.md) identify the inferred instruments. |
 | [Computer room](https://teozeng.dev/clifford-ride/#school/computers) | [Desktop stations](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i46255098c1add4d8/version/1789630139/image.jpg) show cream cases with side vents, black monitor backs and headsets. The charts on the screens and keyboards are original. |
 | [Calligraphy studio](https://teozeng.dev/clifford-ride/#school/calligraphy) | [孟丽红国学馆](school-calligraphy.md) includes the desk stands, amber lanterns, display scrolls, entrance and tea setting. |
+| [Concert stage](https://teozeng.dev/clifford-ride/#school/stage) | [The school’s spring concert photographs](school-stage.md) show the backdrop, large floral decorations, stepped risers, microphones and the stage wings. The venue is uncertain. |
 | [Science Lab](https://teozeng.dev/clifford-ride/#school/science) | [彭磷基科学馆](school-science.md) has six illuminated awards and an angular blue and orange portal. The model-making exhibits illustrate reported activities. |
 | [Presentation Theater](https://teozeng.dev/clifford-ride/#school/theatre) | The [teaching theatre](school-theatre.md) has pale blue desks in front of stepped dark blue seating. |
 | [Cafeteria](https://teozeng.dev/clifford-ride/#school/cafeteria) | The [dining photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i0fa644f2625093c9/version/1789630139/image.jpg) shows metal serving trays, an angled menu sheet, transverse seat bars, dark round and square stools, steel cups, large grouped windows and cream floor air conditioners. [Dining room notes](school-dining.md) cover the serving counter and window hardware. |
@@ -33,18 +44,25 @@ The [bilingual elementary program](https://www.cliffordelementarybilingual.com/f
 | [Lower Elementary galleries](https://teozeng.dev/clifford-ride/#school/atrium) | The [curved gallery, tiled court and glass blocks](school-atrium.md) follow the outline of the rideable play yard. |
 | [Garden](https://teozeng.dev/clifford-ride/#school/garden) | The curved tiled seats, trees, white glazed bay and a small canopy follow the gallery views below. This is a separate reconstruction of the photographed space. |
 | [Lower Elementary gym](https://teozeng.dev/clifford-ride/#school/gym) | [Two views of the gym](lower-gym.md) show the yellow court, padded walls, retractable equipment and stage. |
+| [Art studio](https://teozeng.dev/clifford-ride/#school/art) and [maker space](https://teozeng.dev/clifford-ride/#school/maker) | [Studio references](school-studios.md) identify materials and projects. The workstations follow an estimated layout. |
+| [Science classroom](https://teozeng.dev/clifford-ride/#school/lab) | The [International program](https://cliffordschool.org/about-us/our-campus/) describes four labs. The prism diagram, lens carriers, adjustable screens, observation sheets and cabinet arrangement are an illustrative optics lesson. This scene is separate from the 彭磷基科学馆 display. |
+| [Fitness room](https://teozeng.dev/clifford-ride/#school/fitness) | [Weight room notes](school-fitness.md) cover the treadmills, bench, free weights and strength equipment. |
 | [Badminton hall](https://teozeng.dev/clifford-ride/#school/hall) | [Court, structure and net notes](badminton.md) cover the wheeled net posts, roof trusses and high glazing. |
 
 ## Which courtyard is visible today?
 
 The [northern court from above](https://teozeng.dev/clifford-ride/#survey/307/-241/0/-89/59/47) sits inside the six-storey Upper Elementary shell, record 5776. The [west half](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227761/427186) and [east half](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227761/427187) resolve two adjacent green surfaces on a red surround beneath the round roof head. The east edge is in heavy shadow. [Wayback 239](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/239/19/227761/427186) and [29260](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227761/427186) show paler paving. Both game profiles use the more recent markings. The service lines, six bands of glazing, door and transom divisions are inferred. The [gallery garden](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i9f0455a131003c6b/version/1789630139/image.jpg) and [covered corner](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i545f9b6ca7e6afca/version/1789630139/image.jpg) cannot be assigned a reliable date or precise position from those overhead views.
 
-The compact version shares the pool-facing classroom bays, the International wing, the stepped stands and the pool with the detailed version. [Sports grounds](school-sports.md), [the full road](xueyuan-road.md) and [the verges](college-verges.md) describe the outdoor evidence and provide ride links.
+The compact version shares the pool-facing classroom bays, the International wing, the stepped stands and the pool with the detailed version. [Sports grounds](school-sports.md), [the full road](xueyuan-road.md) and [the verges](college-verges.md) describe the outdoor evidence and provide links to the grounds.
 
 ## Rendering and checks
 
-A direct room link loads the tour before the outdoor world. The game waits until you exit to fetch estate data and build the street scene, reusing the renderer for the courtyard. Entering on the bike pauses the ride in place.
+A direct room link loads the tour before the outdoor world. The game waits until you exit to fetch estate data and build the street scene, reusing the renderer for the courtyard. Entering from the grounds pauses the outdoor scene.
 
 One room at a time is built into local material batches. The book labels share a texture and desk shadows are baked into the floor. A room uses the existing canvas, colour, depth and ambient occlusion buffers. Its still frames are redrawn on interaction or resize. Changing rooms disposes of meshes, materials and textures and frees the drawing canvases. Cylinders share ring vertices and keep separate cap normals. No indoor mesh is added to the outdoor scene.
 
-The [geometry tests](../tests/school-tour.test.mjs) check camera clearance, buffers, release and court placement. The [browser test](../tests/school-tour.cjs) visits every viewpoint, changes rooms twice, checks resource counts and restores the bike. It also exercises the search result on the map.
+Before the renderer releases the mesh data, the [walking code](../school-walk.js) projects the room’s floor and obstacles onto a 6.25 cm grid. It reserves space for the visitor around furniture, walls and floor edges. A movement step is shorter than half a cell, even during a slow frame. The grid is discarded on room changes. The tests cap retained grid storage at 560,000 bytes per room.
+
+The [geometry tests](../tests/school-tour.test.mjs) check camera clearance, buffers, release and court placement. The [browser test](../tests/school-tour.cjs) visits every viewpoint, changes rooms twice, checks resource counts and restores the player. It also exercises the search result on the map.
+
+Run `node tests/campus-walk.cjs` with the game server at `RIDE_URL`. The browser check walks through the door and returns, visits all grounds and rooms, and verifies that leaving a room restores the outside position. Set `WEBKIT=1` for a phone viewport.

@@ -33,7 +33,7 @@ async function run(){
       const response=await route.fetch();
       const source=await response.text();
       const body=source.replace('window.ride={quality:',`window.ride={
-        advance:ride,safeStart,ramp:(x,z)=>enterRamp(W.tunnel,x,z),
+        advance:walk,safeStart,ramp:(x,z)=>enterRamp(W.tunnel,x,z),
         report:(x,z)=>({
           items:thingH.get(x,z).filter(t=>Math.hypot(t.x-x,t.z-z)<3.1).map(t=>[t.k,t.x,t.z,t.s]),
           walls:wallH.get(x,z).filter(w=>seg(x,z,w.slice(0,2),w.slice(2))[0]<.7)

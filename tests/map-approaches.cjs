@@ -39,7 +39,7 @@ const paths=[
   // Six Places choices use special 3D starts. Repeat from the original road.
   [3,[-128.1,-568]],
   [4,[236,752],[238,761],[246,762.5],[258,763.5],[269,766.7],[277,768.4],[283,768.4]],
-  [11,[917,-930],[918,-922],[944,-929],[981,-915],[982,-899],[976,-897]],
+  [11,[917,-930],[918,-921],[925,-922],[944,-929],[951,-927.4],[961,-922.53],[981,-915],[982,-899],[976,-897]],
   [12,[619,-812],[623,-808.5],[629,-808.5]],
   // Keep to the north side on Jinfu. Buses pass close to the centre.
   [17,[-496,-139],[-500,-132.1],[-604,-131.7],[-607.2,-135],[-607.2,-170]],
@@ -81,9 +81,9 @@ async function review(browser,quality){
     }
     const {start,finish,plan,...result}=await page.evaluate(async ({i,way,road,save})=>{
       const W=await import('./world.js'),N=await import('./navigation.js');
-      const {tick,bike:b,R}=ride;
+      const {tick,player:b,R}=ride;
       const pin=N.mapPlaces(W.D,W.roads)[i];
-      // Repeat the planner projection. The actual rider may be offset from
+      // Repeat the planner projection. The actual walker may be offset from
       // the road centre, including a small adjustment around parked cars.
       const index=N.roadIndex(W.roads),pose=index.landing(pin.x,pin.z);
       const n=index.nearRoad(pose.x,pose.z,N.rideable);
@@ -103,21 +103,18 @@ async function review(browser,quality){
           dispatchEvent(new KeyboardEvent(next.includes(key)?'keydown':'keyup',{key}));
         held=next;
       };
-      for(let count=0;count<2600;count++){
-        const {x,z,h,v,st}=b,[X,Z]=way[stage],d=Math.hypot(x-X,z-Z),last=stage===way.length-1;
-        if(!last&&d<.75){stage++;continue}
-        if(last&&d<.45&&v<.28)break;
-        const a=Math.atan2(X-x,z-Z)-h,angle=Math.atan2(Math.sin(a),Math.cos(a));
-        // Allow for residual steering as the handlebars spring back.
-        const err=angle-v*Math.tan(st)*.14/1.12;
-        let speed=Math.min(4,Math.abs(angle)>.31?1.8:4,d<6?2.25:4);
-        if(i===7&&stage<3)speed=Math.min(speed,.87);
-        if(last)speed=Math.min(speed,d<.45?0:Math.sqrt(7*(d-.25)));
-        keys((speed>v+.04?'w':speed<v-.18?'s':'')+(err>.012?'d':err<-.012?'a':''));
+      for(let count=0;count<4600;count++){
+        const {x,z,v}=b,[X,Z]=way[stage],d=Math.hypot(x-X,z-Z),last=stage===way.length-1;
+        if(!last&&d<.18){stage++;continue}
+        if(last&&d<.18&&v<.28)break;
+        // Aim the view down the next segment. W now follows the camera
+        // and releasing it stops movement without a braking interval.
+        b.h=Math.atan2(X-x,z-Z);
+        keys(d<.18?'':'w');
         tick(.05);driven+=Math.hypot(b.x-x,b.z-z);
         if(save&&count%3===0)course.push([b.x,b.z]);
         // Detect collision correction against walls, props and moving vehicles.
-        if(Math.hypot(b.x-x-b.v*Math.sin(b.h)*.05,b.z-z+b.v*Math.cos(b.h)*.05)>.002)contact=[x,z];
+        if(Math.hypot(b.x-x-(held?1.8:0)*Math.sin(b.h)*.05,b.z-z+(held?1.8:0)*Math.cos(b.h)*.05)>.002)contact=[x,z];
         if(count>10&&Math.abs(b.v)<.01)stalled++;else stalled=0;
         if(stalled>4||contact||driven>389)break;
       }

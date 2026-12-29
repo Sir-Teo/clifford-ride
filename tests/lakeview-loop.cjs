@@ -47,13 +47,13 @@ async function run(browser,hash,quality){
     const {rideStart}=await import('../ride-starts.js');
     const start=rideStart(hash);
     assert.ok(start&&paths[hash],hash);
-    const initial=await page.evaluate(()=>({mode:ride.mode,quality:ride.quality,x:ride.bike.x,z:ride.bike.z,h:ride.bike.h}));
+    const initial=await page.evaluate(()=>({mode:ride.mode,quality:ride.quality,x:ride.player.x,z:ride.player.z,h:ride.player.h}));
     console.log(hash,initial);
     assert.equal(initial.mode,'ride');
     assert.equal(initial.quality,quality);
     assert.ok(Math.hypot(initial.x-start.x,initial.z-start.z)<.1&&Math.abs(initial.h-start.h)<.01);
     const result=await page.evaluate(({points,street})=>{
-      const b=ride.bike,held=new Set(),used=new Set();
+      const b=ride.player,held=new Set(),used=new Set();
       function key(k,on){
         if(held.has(k)===on)return;
         document.body.dispatchEvent(new KeyboardEvent(on?'keydown':'keyup',{key:k,bubbles:true}));
@@ -61,7 +61,7 @@ async function run(browser,hash,quality){
       }
       const line=[[b.x,b.z],...points];
       let distance=0,drift=0,index=1,stuck=0,worst,contact=0;
-      for(let step=0;step<3600&&index<line.length;step++){
+      for(let step=0;step<4200&&index<line.length;step++){
         const [x,z]=line[index],remaining=Math.hypot(b.x-x,b.z-z);
         const radius=index===line.length-1 ? .33 : street ? 2.43 : 1.52;
         if(remaining<radius){index++;continue}
@@ -71,21 +71,24 @@ async function run(browser,hash,quality){
         const along=((b.x-a)*(x-a)+(b.z-c)*(z-c))/length;
         const t=Math.min(1,(along+(street?6:3.2))/length);
         const aim=Math.atan2(a+t*(x-a)-b.x,b.z-c-t*(z-c))-b.h;
-        const turn=Math.atan2(Math.sin(aim),Math.cos(aim))-.145*b.v*Math.tan(b.st)/1.12;
-        const speed=street&&remaining>8?5.5:2.46;
-        key('w',b.v<speed);
-        key('s',b.v>speed+.3);
-        key('a',turn<-.026);
-        key('d',turn>.026);
+        const turn=Math.atan2(Math.sin(aim),Math.cos(aim));
+        // Arrow keys rotate the camera at 1.88 rad/s. Turn in place at
+        // sharp bends and walk the final metres of each short arc.
+        const forward=Math.abs(turn)<.32,run=forward&&remaining>4;
+        key('w',forward);
+        key('Shift',run);
+        key('ArrowLeft',turn<-.047);
+        key('ArrowRight',turn>.047);
+        const speed=forward?(run?4.2:1.8):0;
         const X=b.x,Z=b.z;
         ride.tick(.05);
         const moved=Math.hypot(b.x-X,b.z-Z);
-        if(!Number.isFinite(moved+b.y+b.h+b.v))throw Error('Non-finite bike pose');
+        if(!Number.isFinite(moved+b.y+b.h+b.v))throw Error('Non-finite player pose');
         // A collision corrects the proposed displacement. Compare
         // the actual step with the one implied by speed and heading.
-        if(Math.hypot(b.x-X-Math.sin(b.h)*b.v*.05,b.z-Z+Math.cos(b.h)*b.v*.05)>.005)contact++;
+        if(Math.hypot(b.x-X-Math.sin(b.h)*speed*.05,b.z-Z+Math.cos(b.h)*speed*.05)>.005)contact++;
         distance+=moved;
-        stuck=moved<.006?stuck+1:0;
+        stuck=forward&&moved<.006?stuck+1:0;
         if(stuck>30)break;
         let gap=Infinity;
         for(let j=Math.max(1,index-6);j<=Math.min(index+1,line.length-1);j++){
@@ -102,7 +105,7 @@ async function run(browser,hash,quality){
     assert.equal(result.index,paths[hash].length+1);
     assert.ok(result.distance>=({'#hujing':625,'#kywalk':41,'#lakebend':116,'#hujing1':280,'#kangyi':154})[hash]);
     assert.ok(result.drift<1);
-    if(hash==='#hujing')assert.deepEqual(result.keys.sort(),['a','d','s','w']);
+    if(hash==='#hujing')assert.deepEqual(result.keys.sort(),['ArrowLeft','ArrowRight','Shift','w']);
     assert.equal(result.contact,0);
     assert.deepEqual(errors,[]);
   }finally{await page.close()}

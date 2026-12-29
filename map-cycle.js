@@ -1,28 +1,33 @@
 import {mapBike} from './map-bike.js';
 import {streetName} from './explore-places.js';
 
-// An input session is active only while riding on the vector map. Releasing
-// the controls stops repainting once the last metre of coasting finishes.
+// Register input only during a walk. Keep the original IDs and public API
+// so bookmarks, map recovery and changes of mode share the same controls.
 export function cycleControls($,world,lookup,t,follow){
   const canvas=$('view'),marker=$('bikeAim'),stick=$('bikeStick');
   const keys=new Set();
-  let rider,frame=0,last=0,saveAt=0,drag=null;
+  let walker,frame=0,last=0,saveAt=0,drag=null;
   function label(){
-    const active=!!rider;
-    $('mapCycle').querySelector('span').textContent=active?t('End ride','结束骑行'):t('2D ride','二维骑行');
-    $('rideHere').querySelector('span').textContent=t('3D ride','三维骑行');
-    canvas.setAttribute('aria-label',active?t('Drag to ride or use the arrow keys. Escape ends the ride.','拖动或使用方向键骑行。按 Esc 结束骑行。'):t('Drag to explore Qifu. Tap a place, then Ride here.','拖动地图，点选地点后即可骑行。'));
-    $('rideHere').setAttribute('aria-label',active?t('3D ride','三维骑行'):t('Ride here in 3D','从这里开始三维骑行'));
+    const active=!!walker;
+    $('mapCycle').querySelector('span').textContent=active?t('End walk','结束步行'):t('2D walk','二维步行');
+    $('rideHere').querySelector('span').textContent=t('3D walk','三维步行');
+    canvas.setAttribute('aria-label',active?
+      t('Drag or use WASD or arrow keys to walk. Drag farther or hold Shift to run. Escape ends the walk.',
+        '拖动或按 WASD、方向键步行。拖远或按住 Shift 跑步，按 Esc 结束。'):
+      t('Drag to explore Qifu. Select a place to start walking.','拖动地图，点选地点后即可步行。'));
+    $('rideHere').setAttribute('aria-label',active?t('3D walk','三维步行'):t('Walk from here in 3D','从这里开始三维步行'));
     if(active)stats();
   }
   function stats(){
-    const n=rider.road.n;
+    const n=walker.road.n;
     const name=n?t(streetName(n),n):t('Clifford Estates','祈福新邨');
     if($('locName').textContent!==name)$('locName').textContent=$('locName').title=name;
-    const distance=rider.dist<1000?Math.floor(rider.dist)+' m':(rider.dist/1000).toFixed(2)+' km';
-    const stats=Math.round(rider.v*3.6)+' km/h · '+distance;
+    const distance=walker.dist<1000?Math.floor(walker.dist)+t(' m',' 米'):(walker.dist/1000).toFixed(2)+t(' km',' 公里');
+    const stats=walker.dist===0?
+      (matchMedia('(pointer:coarse)').matches?t('Drag farther to run','拖远可跑步'):t('Hold Shift to run','按住 Shift 跑步')):
+      walker.v.toFixed(1)+t(' m/s · ',' 米/秒 · ')+distance;
     if($('locDetail').textContent!==stats)$('locDetail').textContent=stats;
-    marker.style.transform='rotate('+rider.h+'rad)';
+    marker.style.transform='rotate('+walker.h+'rad)';
   }
   function wake(){
     if(frame)return;
@@ -35,18 +40,18 @@ export function cycleControls($,world,lookup,t,follow){
     last=now;
     const pressed=(a,b)=>+(keys.has(a)||keys.has(b));
     const forward=pressed('w','arrowup')-pressed('s','arrowdown');
-    const turn=pressed('d','arrowright')-pressed('a','arrowleft');
-    rider.step(dt,drag?drag.power:forward,turn,drag?.heading);
-    const tail=rider.trail.at(-1);
-    if(Math.hypot(tail[0]-rider.x,tail[1]-rider.z)>1){
-      rider.trail.push([rider.x,rider.z]);
-      if(rider.trail.length>145)rider.trail.shift();
+    const side=pressed('d','arrowright')-pressed('a','arrowleft');
+    if(drag)walker.step(dt,drag.power,0,drag.heading,drag.run||keys.has('shift'));
+    else walker.step(dt,forward,side,0,keys.has('shift'));
+    const tail=walker.trail.at(-1);
+    if(Math.hypot(tail[0]-walker.x,tail[1]-walker.z)>1){
+      walker.trail.push([walker.x,walker.z]);
+      if(walker.trail.length>145)walker.trail.shift();
     }
     stats();
-    // Holding a brake or returning the stick to neutral needs no more
-    // animation frames after the bike stops. New input calls wake().
-    const moving=rider.v>0||turn||drag?.power||forward>0;
-    follow(rider,now>=saveAt||!moving);
+    // Sleep at rest or against a kerb. A changed key or drag wakes us.
+    const moving=walker.v>0||(!dt&&(drag?drag.power:forward||side));
+    follow(walker,now>=saveAt||!moving);
     if(now>=saveAt)saveAt=now+1500;
     if(moving)frame=requestAnimationFrame(step);
   }
@@ -61,30 +66,32 @@ export function cycleControls($,world,lookup,t,follow){
   }
   function move(e){
     if(e.pointerId!==drag?.id)return;
-    const x=e.clientX-drag.x,y=e.clientY-drag.y,d=Math.hypot(x,y),f=34/Math.max(d,34);
+    const x=e.clientX-drag.x,y=e.clientY-drag.y,d=Math.hypot(x,y),f=34/Math.max(d,54);
     stick.firstElementChild.style.transform='translate('+x*f+'px,'+y*f+'px)';
-    drag.power=Math.min(1,Math.max(0,(d-6)/36));
+    drag.power=Math.min(1,Math.max(0,(d-6)/25));
+    drag.run=d>=54;
     drag.heading=d>6?Math.atan2(x,-y):null;
-    if(d>6)wake();
+    wake();
   }
   function up(e){
     if(drag?.id!==e.pointerId)return;
-    drag=null;stick.hidden=true;
+    drag=null;stick.hidden=true;wake();
   }
   function key(e){
     const k=e.key.toLowerCase();
-    if(e.altKey||e.ctrlKey||e.metaKey||!['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'].includes(k))return;
-    e.preventDefault();
+    if(!['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright','shift'].includes(k))return;
     if(e.type==='keyup'){
-      // Releasing one of two opposing controls can resume a stopped bike.
-      if(keys.delete(k)&&keys.size)wake();
+      if(keys.delete(k))wake();
+      return;
     }
-    else{keys.add(k);wake()}
+    if(e.altKey||e.ctrlKey||e.metaKey||!$('planner').hidden)return;
+    if(k!=='shift')e.preventDefault();
+    if(!keys.has(k)){keys.add(k);wake()}
   }
   function reset(){
     cancelAnimationFrame(frame);frame=0;
     keys.clear();drag=null;stick.hidden=true;
-    if(rider){rider.v=0;label();follow(rider,true)}
+    if(walker){walker.v=0;label();follow(walker,true)}
   }
   const listeners=[
     [canvas,'pointerdown',down],[canvas,'pointermove',move],[canvas,'pointerup',up],
@@ -93,23 +100,23 @@ export function cycleControls($,world,lookup,t,follow){
     [document,'visibilitychange',reset]
   ];
   function start(position){
-    rider=mapBike(world,lookup().nearRoad,position);
-    if(!rider)return;
+    walker=mapBike(world,lookup().nearRoad,position);
+    if(!walker)return;
     for(const [target,type,f] of listeners)target.addEventListener(type,f);
     $('explorer').classList.add('cycling');
-    rider.trail=[[rider.x,rider.z]];
+    walker.trail=[[walker.x,walker.z]];
     marker.removeAttribute('hidden');
     canvas.focus({preventScroll:true});
     label();
-    return rider;
+    return walker;
   }
   function stop(){
     reset();
-    rider=null;
+    walker=null;
     for(const [target,type,f] of listeners)target.removeEventListener(type,f);
     $('explorer').classList.remove('cycling');
     marker.setAttribute('hidden','');
     label();
   }
-  return {start,stop,label,get rider(){return rider}};
+  return {start,stop,label,reset,get rider(){return walker}};
 }

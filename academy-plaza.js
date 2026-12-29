@@ -2,8 +2,30 @@
 // Dimensions in metres. See docs/academy-plaza.md for the photo match.
 import {classroomGlass,clippedLawns,creeper,jointLines,vineSprig} from './academy-lawn.js';
 const X=307.65,Z=-152.45,PI=Math.PI;
+const adminX=330.14,adminZ=-153.28,adminDepth=342-adminX;
+const planterOffset=5.83,planterInset=2.33;
 const white='#edece7',stone='#d6cdb9',shade='#bcbcb4',teal='#568988',alloy='#b3babc';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
+const lowerFront=-132.36,landing=.334,doorHeight=2.4,opening=.75;
+// The surveyed wall runs at a slight angle to the portico. Split at
+// world x, so the classroom jambs align on both sides of the masonry.
+// The original wall segment remains in the bicycle collision list.
+export function lowerDoorWall(batch,a,b,n,bottom,top,ground,paint,coords=uv,shade){
+  if(Math.max(a[1],b[1])>=-124||Math.min(a[0],b[0])>=X-opening||
+    Math.max(a[0],b[0])<=X+opening)return false;
+  const floor=ground(X,lowerFront)+.13+landing;
+  const at=x=>[x,a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])];
+  const direction=Math.sign(b[0]-a[0]),l=at(X-direction*opening),r=at(X+direction*opening);
+  const panel=([x,z],[u,v],lo,hi)=>{
+    if(hi>lo)batch.quad([x,lo,z],[u,lo,v],[u,hi,v],[x,hi,z],n,coords,paint,undefined,shade);
+  };
+  panel(a,l,bottom,top);
+  panel(r,b,bottom,top);
+  panel(l,r,bottom,Math.min(top,floor));
+  panel(l,r,Math.max(bottom,floor+doorHeight),top);
+  return true;
+}
+
 export function academyPlazaBlocked({x,z,k,s=1}){
   if(k>4||z< -198||z> -124)return false;
   const r=k<2?3.3*s:k===2?.8*s:.6;
@@ -63,6 +85,25 @@ function courtyard({patch,ground,cyl,rng,compact,roads}){
     }
     for(let i=0;i<8600;i++){
       g.fillStyle=i%2?'#47312712':'#fff9e51a';g.fillRect(rnd()*66-31,rnd()*67-38,.085,.064);
+    }
+    g.restore();
+    // Continue the tiled walk under the full width of the Administration
+    // canopy. Both side bays used to expose grass past the lawn texture.
+    // Use the courtyard mesh for the paving and the pale slivers
+    // down the left of the passage in the school's entrance photograph.
+    g.save();g.translate(adminX-254,adminZ+190);
+    g.fillStyle='#bbb5a9';g.fillRect(0,-6.96,8.87,13.92);
+    g.fillRect(8.86,-6.96,3,12.72);
+    for(const s of [-1,1]){
+      disc(planterInset,s*planterOffset,.626,'#372f2448');
+      disc(planterInset,s*planterOffset,.463,'#372f2477');
+    }
+    g.fillStyle='#726e694d';g.fillRect(0,-2.32,adminDepth,.094);g.fillRect(0,2.23,adminDepth,.094);
+    g.fillStyle='#fff2c0aa';
+    for(let i=0;i<5;i++){
+      const u=3.75+i*1.053;
+      g.beginPath();g.moveTo(u,-2.17);g.lineTo(u+.32,-2.17);
+      g.lineTo(u+.79,-1.73);g.lineTo(u+.47,-1.73);g.fill();
     }
     g.restore();
     // The courtyard and lane use different triangle spacings. At the
@@ -128,7 +169,8 @@ function classrooms(W,id,t){
     const {block,pane}=face(W,(x+a)/2,(z+b)/2,nx,nz,t.lo);
     // The compact export retains its shell. Cover the generic apartment
     // windows between the classroom bays, flush against that facade.
-    if(W.compact)block(0,-.9,.024,L+.01,t.top-t.lo+.89,.076,white);
+    // The lower portico already has a split plaster wall in compactBlocks.
+    if(W.compact&&upper)block(0,-.9,.024,L+.01,t.top-t.lo+.89,.076,white);
     const n=Math.max(1,Math.round(L/4.65)),pitch=L/n;
     for(let j=0;j<n;j++){
       const u=(j+.5)*pitch-L/2,dist=Math.abs((x+a)/2+u*nz-X);
@@ -221,13 +263,70 @@ function pediment(W,F,admin,h,r){
   W.sign(admin?'ADMINISTRATION':'ELEMENTARY',...point(0,h-.09,.692),yaw,admin?6.5:5.76,.675,opts);
 }
 
+// Sloped stair walls frame a bright landing between two shaded openings.
+// The ride stops at the existing bottom step.
+function administrationStair(W,F,depth,count){
+  const {block,point}=F;
+  const foot=-depth+.32+count*.228,top=-depth+.226;
+  const low=.936,high=low+(foot-top)*.163/.228;
+  const B=W.buf('plain',F.x-depth*F.nx,F.z),slope=Math.atan2(high-low,foot-top);
+  const wall=W.lin('#ecece7'),cap=W.lin('#fbfaf0');
+  for(const s of [-1,1]){
+    const l=s*1.153,r=s*1.341;
+    for(const u of [l,r]){
+      const normal=[0,0,u===l?-s:s];
+      B.quad(point(u,-.08,foot),point(u,-.08,top),point(u,high-.065,top),point(u,low-.065,foot),
+        normal,uv,wall,undefined,[.66,.61,.88,1]);
+      B.quad(point(u,low-.065,foot),point(u,high-.065,top),point(u,high,top),point(u,low,foot),
+        normal,uv,cap);
+    }
+    B.quad(point(l,-.08,foot),point(r,-.08,foot),point(r,low,foot),point(l,low,foot),[-1,0,0],uv,wall);
+    B.quad(point(l,low,foot),point(r,low,foot),point(r,high,top),point(l,high,top),
+      [-Math.sin(slope),Math.cos(slope),0],uv,cap);
+    // Dark side openings under white returns, behind the narrower walls.
+    block(s*1.642,2.36,-depth+1.47,.608,.83,2.65,white);
+    block(s*1.642,.017,-depth+.313,.605,2.345,.085,'#393734');
+    block(s*1.642,-.025,-depth+1.47,.608,.084,2.65,shade);
+    const [sx,,sz]=point(s*1.607,0,(foot+top)/2);
+    W.solid(sx,sz,.927,foot-top,F.yaw);
+    const [jx,,jz]=point(s*2.3,0,-depth+3.27);
+    W.solid(jx,jz,.37,.6,F.yaw);
+    // Rounded greenery appears in both outer openings, between the piers.
+    const [x,y,z]=point(planterOffset*s,0,-planterInset);
+    W.cyl('plain',x,y-.031,z,.333,.38,'#635849',12,.458);
+    W.cyl('plain',x,y+.266,z,.477,.086,'#887664',12);
+    // Use just the rounded foliage clusters here, without hanging vines.
+    const shrub={buf:W.buf},rnd=W.rng(5777+s);
+    creeper(shrub,x,y+.315,z,.581,.808,.537,rnd);
+    creeper(shrub,x-.091,y+.589,z+.038,.465,.64,.448,rnd);
+    W.solid(x,z,.949,.949);
+  }
+}
+
+function lowerLanding({block},depth,clear){
+  const head=landing+doorHeight,iron='#4e5353';
+  // From the back of the second tread to the classroom floor. The 10 cm
+  // reveals take the 1.50 m rough opening down to 1.30 m clear.
+  block(0,-.06,-depth+.0575,3.72,landing+.06,.515,stone);
+  for(const s of [-1,1]){
+    const side=(half,y,v,h,d,c,m)=>block(s*(half+opening)/2,y,-depth+v,half-opening,h,d,c,m);
+    side(3.44,-.12,.104,clear+.12,.16,'#2a3436','metal');
+    side(1.915,0,.21,3.31,.035,'#867d73','white');
+    block(s*.70,landing,-depth+.0525,.10,doorHeight,.505,alloy,'metal');
+    block(s*.75,landing,-depth+.30,.056,doorHeight,.068,iron,'metal');
+    block(s*1.78,landing,-depth+.27,.044,2.89,.065,iron,'metal');
+  }
+  block(0,head,-depth+.0525,1.5,clear-head,.505,white);
+  block(0,head,-depth+.31,3.74,.059,.063,iron,'metal');
+}
+
 function portal(W,id,x,z,nx,nz,depth){
   const admin=id===5777,base=W.ground(x,z)+.13;
   const F=face(W,x,z,nx,nz,base),{block,pane,pier,shaft}=F;
   const lintel=admin?8.54:5.18,clear=admin?3.76:4.02;
-  // Each approach stops at the existing school wall. The administration
-  // and lower entrances frame steps. The upper one has glazed doors.
-  block(0,clear,-depth/2,15.8,.29,depth+.68,shade);
+  // Lower Elementary opens through to the classroom. The two other
+  // approaches still terminate at the stair or glazed doors.
+  block(0,clear,-depth/2,15.8,.29,depth+.68,admin?white:shade);
   block(0,clear+.29,-depth/2,15.92,.12,depth+.76);
   for(const side of [-1,1]){
     for(const u of [4.44,7.49])pier(u*side,0,u<5?1.25:1.39,1.02,lintel+.16);
@@ -241,11 +340,9 @@ function portal(W,id,x,z,nx,nz,depth){
       block(5.94*side,4.39,.56,.72,.73,.19,white);
     }
   }
-  block(0,-.12,-depth+.104,6.88,clear+.12,.16,'#2a3436','metal');
+  if(id!==767)block(0,-.12,-depth+.104,6.88,clear+.12,.16,'#2a3436','metal');
   if(id===5776)pane(0,.064,-depth+.287,3.71,3.25,true);
   else {
-    // Model the view down the passage in the last metres of the
-    // approach. The visible risers stop against the mapped rear wall.
     const stairs=admin?11:2;
     for(const s of [-1,1]){
       block(s*1.94,-.1,-depth+1.45,.25,clear+.1,2.81,'#77766c');
@@ -253,19 +350,16 @@ function portal(W,id,x,z,nx,nz,depth){
       block(s*2.3,.03,-depth+3.27,.37,.21,.6,shade);
     }
     block(0,3.19,-depth+2.92,4.86,.62,.36,white);
-    block(0,0,-depth+.21,3.83,3.31,.035,admin?'#e5e4dd':'#867d73','white');
-    if(admin)for(const side of [-1,1]){
-      block(side*1.48,-.08,-depth+1.41,.63,2.33,2.48,'#8b8981');
-      block(side*1.48,2.22,-depth+1.41,.65,.07,2.49,white);
-    }
+    if(admin){
+      block(0,0,-depth+.21,3.83,clear,.035,'#e5e4dd','white');
+      administrationStair(W,F,depth,stairs);
+    }else lowerLanding(F,depth,clear);
     for(let j=0;j<stairs;j++){
       const v=-depth+.435+(stairs-1-j)*.228;
-      block(0,-.09,v,admin?2.32:3.72,.26+j*.163,.24,admin?'#887d70':stone);
+      const tone=admin?(j<3?'#b5a991':j<6?'#c4b79e':'#d0c4aa'):stone;
+      const h=!admin&&j===1?landing+.09:.26+j*.163;
+      block(0,-.09,v,admin?2.32:3.72,h,.24,tone);
       block(0,j*.163+.145,v+.105,admin?2.32:3.72,.024,.063,white,'white');
-    }
-    if(!admin){
-      for(let i=-2;i<=2;i++)block(i*.89,.36,-depth+.27,.044,2.89,.065,'#4e5353','metal');
-      block(0,2.64,-depth+.31,3.74,.059,.063,'#4e5353','metal');
     }
     const [sx,,sz]=F.point(0,0,-depth+.32+stairs*.228);
     W.solid(sx,sz,admin?2.32:3.72,.16,F.yaw);
@@ -347,7 +441,7 @@ export function makeAcademyPlaza(W){
   classrooms(W,767,tops[1]);
   administration(W,tops[2]);
   portal(W,5776,X,-174.15,0,1,13.85);
-  portal(W,767,X,-132.36,0,-1,7.06);
-  portal(W,5777,330.14,-153.28,-1,0,11.86);
+  portal(W,767,X,lowerFront,0,-1,7.06);
+  portal(W,5777,adminX,adminZ,-1,0,adminDepth);
   return galleries(W);
 }

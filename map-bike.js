@@ -1,56 +1,50 @@
-// North-up cycling with the same widths, heights and metre coordinates
-// as the ride. The lightweight snapshot has no car or pedestrian meshes.
+// The old export and #bike links remain valid for saved map positions.
 import {rideable} from './navigation.js';
-import {ground,clamp} from './road-surface.js';
+import {clamp} from './road-surface.js';
 import {ridePoint} from './explore-position.js';
 
 export function mapBike({roads,box},nearRoad,start){
   let {x,z,h}=start;
   let on=nearRoad(x,z,rideable);
   if(!on||on.e>0){
-    // A special 3D viewpoint may be on a plaza absent from the 2D roads.
+    // Some photographs start on plazas absent from the 2D roads.
     const lane=ridePoint(roads,x,z);
     if(!lane)return;
     ({x,z,h}=lane);
     on=nearRoad(x,z,rideable);
   }
   if(!on)return;
-  const bike={x,z,h,v:0,dist:0,road:on.r};
-  function advance(dt,throttle,turn,heading){
-    if(heading!=null){
-      const a=heading-bike.h;
-      const diff=Math.atan2(Math.sin(a),Math.cos(a));
-      turn=clamp(diff*4,-3.6,3.6);
-      throttle*=Math.max(0,Math.cos(diff));
-    }else turn*=2.25;
-    bike.h+=turn*dt;
-    const tx=Math.sin(bike.h),tz=-Math.cos(bike.h);
-    const slope=ground(x+tx*.5,z+tz*.5)-ground(x-tx*.5,z-tz*.5);
-    if(throttle>0){
-      bike.v=clamp(bike.v+(3.7*throttle-.4*bike.v-9.8*clamp(slope,-.35,.35))*dt,0,11.5);
-    }else bike.v=Math.max(0,bike.v-(throttle<0?10:5)*dt);
-    if(!bike.v)return;
-    let X=clamp(x+tx*bike.v*dt,box[0],box[1]);
-    let Z=clamp(z+tz*bike.v*dt,box[2],box[3]);
-    const next=nearRoad(X,Z,rideable);
-    if(!next){bike.v=0;return}
-    // Slide along a kerb on a glancing approach. A head-on approach
-    // stops the bike and lets the rider turn at rest.
-    if(next.e>0){
-      const scale=next.e/next.d;
-      X-=(X-next.x)*scale;
-      Z-=(Z-next.z)*scale;
+  const walker={x,z,h,v:0,dist:0,road:on.r};
+  walker.step=(dt,forward,side,heading=h,run=false)=>{
+    const length=Math.hypot(side,forward);
+    walker.v=0;
+    if(!length||!(dt>0)||!Number.isFinite(dt+length))return;
+    // North-up input uses heading 0. Direct calls can also follow a
+    // bookmarked bearing. A diagonal step has the same speed as a straight one.
+    const angle=heading+Math.atan2(side,forward);
+    const distance=dt*(run?4.2:1.8)*Math.min(1,length);
+    const count=Math.ceil(distance/.09);
+    const dx=Math.sin(angle)*distance/count,dz=-Math.cos(angle)*distance/count;
+    walker.h=angle;
+    let travel=0;
+    for(let i=0;i<count;i++){
+      let X=clamp(x+dx,box[0],box[1]),Z=clamp(z+dz,box[2],box[3]);
+      const next=nearRoad(X,Z,rideable);
+      if(!next)break;
+      // Keep the component of a step parallel to the edge of the path.
+      if(next.e>0){
+        const scale=next.e/next.d;
+        X-=(X-next.x)*scale;
+        Z-=(Z-next.z)*scale;
+      }
+      const moved=Math.hypot(X-x,Z-z);
+      if(moved<1e-6)break;
+      travel+=moved;
+      walker.x=x=X;walker.z=z=Z;
+      walker.road=next.r;
     }
-    const moved=Math.hypot(X-x,Z-z);
-    if(moved<1e-6){bike.v=0;return}
-    bike.v=Math.min(bike.v,moved/dt);
-    bike.x=x=X;bike.z=z=Z;
-    bike.dist+=moved;
-    bike.road=next.r;
-  }
-  bike.step=(dt,throttle,turn,heading)=>{
-    const n=Math.ceil(dt/.025);
-    for(let i=0;i<n;i++)advance(dt/n,throttle,turn,heading);
+    walker.dist+=travel;
+    walker.v=travel/dt;
   };
-  return bike;
+  return walker;
 }

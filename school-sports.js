@@ -8,7 +8,7 @@ const legacy=[['track',259,-578,352,-405],['courts',358,-580,395,-412],['courts'
 
 // Take ownership of the three legacy patches together, only on the matching
 // map. Keep the original area centres and dimensions, rectifying slight skew.
-function plan(data){
+export function schoolSportsPlan(data){
   const old=legacy.map(t=>data?.sport?.find(a=>a.length===5&&t.every((v,i)=>a[i]===v)));
   if(old.some(r=>!r))return;
   const courts=[];
@@ -23,8 +23,21 @@ function plan(data){
     });
     courts.push({x:(x+X)/2,z:(z+Z)/2,w:X-x,d:Z-z,kind,east:i>=73,half:i>=70&&i<=72});
   }
-  if(hash===1778527675)return {old,courts};
+  if(hash!==1778527675)return;
+  // Both the rendered fittings and the walking clearances use these
+  // dimensions. Keep them off the global bike collision layer below.
+  const goals=[],masts=[];
+  for(const side of [-1,1]){
+    goals.push({x:305.5,z:-491.5+side*52.5,dx:0,dz:side,half:3.66,h:2.44,d:2.18,r:.058});
+    for(const z of [-520,-463])goals.push({x:305.5+side*32,z,dx:side,dz:0,half:2.4,h:2,d:1.56,r:.045});
+    const stations=side<0?[-572.6,-510.5,-455.5]:[-560,-499,-420];
+    for(const z of stations)masts.push([side<0?253.1:354.5,z,-side]);
+  }
+  return {old,courts,goals,masts,eastLights};
 }
+
+export const netHalf=q=>q.kind==='tennis'?q.d/2+.5:q.w/2+.6;
+export const basketPost=(z,side)=>z-side*.49;
 
 function line(g,x,z,X,Z){
   g.beginPath();g.moveTo(x,z);g.lineTo(X,Z);g.stroke();
@@ -212,8 +225,7 @@ function rod({beam},a,b,size,color=white){
   beam('metal',new Vector3(...a),new Vector3(...b),size,size,color);
 }
 
-function goal(env,x,y,z,dx,dz,main){
-  const half=main?3.66:2.4,h=main?2.44:2,d=main?2.18:1.56,r=main?.058:.045;
+function goal(env,y,{x,z,dx,dz,half,h,d,r}){
   const p=(u,v,H)=>[x+dx*v-dz*u,y+H,z+dz*v+dx*u];
   for(const side of [-half,half]){
     const a=p(side,0,0),b=p(side,d,0),c=p(side,d*.52,h),e=p(side,0,h);
@@ -230,7 +242,7 @@ function goal(env,x,y,z,dx,dz,main){
 function basket(env,x,y,z,s,raised){
   const {box,walls}=env;
   // Posts fit between adjacent baselines (smallest gap is 1.7 m).
-  const post=z-s*.49,board=z+s*1.2;
+  const post=basketPost(z,s),board=z+s*1.2;
   box('metal',x,y-.01,post,.23,3.06,.26,green);
   box('metal',x,y,post,.51,.16,.56,'#245049');
   rod(env,[x,y+2.35,post],[x,y+3.25,board],.125,green);
@@ -258,7 +270,7 @@ function courtKit(env,q,y){
     for(const s of half?[1]:[1,-1])basket(env,x,y,z-s*d/2,s,east);
     return;
   }
-  const tennis=kind==='tennis',l=tennis?d/2+.5:w/2+.6,h=tennis?1.07:2.43;
+  const tennis=kind==='tennis',l=netHalf(q),h=tennis?1.07:2.43;
   const p=(u,v)=>[x+(tennis?0:u),y+v,z+(tennis?u:0)];
   for(const u of [-l,l])env.cyl('metal',...p(u,0),.046,h+.095,green,8);
   for(const u of [-l,l]){
@@ -372,7 +384,7 @@ function eastDeck(env,y){
 }
 
 export function makeSchoolSports(env,data){
-  const p=plan(data);
+  const p=schoolSportsPlan(data);
   if(!p)return new Set();
   const y=schoolDeckHeight(env.ground);
   materials(env);
@@ -391,22 +403,13 @@ export function makeSchoolSports(env,data){
     }
     return surface;
   }
-  const masts=[],field=surface(...p.old[0].slice(1),true,pitch);
+  const field=surface(...p.old[0].slice(1),true,pitch);
   westStand(env,y);
   approachLight(env);
-  for(const side of [-1,1]){
-    goal(env,305.5,y,-491.5+side*52.5,0,side,true);
-    for(const z of [-520,-463])goal(env,305.5+side*32,y,z,side,0,false);
-    // The west poles pass outside the last riser of the stand.
-    const stations=side<0?[-572.6,-510.5,-455.5]:[-560,-499,-420];
-    for(const z of stations){
-      const x=side<0?253.1:354.5;
-      masts.push([x,z]);
-      flood(env,x,y,z,-side);
-    }
-  }
+  for(const frame of p.goals)goal(env,y,frame);
+  for(const [x,z,face] of p.masts)flood(env,x,y,z,face);
   trackPaint(field,env);
-  lightCourt(field,env.night,masts,24.5,.92);
+  lightCourt(field,env.night,p.masts,24.5,.92);
   eastDeck(env,y);
   for(const [x,z,X,Z,east] of [[355.9,-580,396.4,-406.5,true],[341,-388,392,-336.9,false]]){
     const courts=p.courts.filter(q=>q.east===east);

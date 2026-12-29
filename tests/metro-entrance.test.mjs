@@ -36,7 +36,7 @@ test('Shiguanglu markers stand left at A and B and right at C with inward blades
       opts.draw(g,w*100,h*100);
       if(h>2&&w>h){
         assert.equal(ref,'C');
-        assert.ok(words.includes('骑游祈福'));
+        assert.ok(words.includes('漫步祈福'));
         continue;
       }
       assert.ok(words.includes(ref)&&words.includes('22')&&words.includes('入口'));

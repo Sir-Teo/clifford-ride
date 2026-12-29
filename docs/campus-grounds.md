@@ -1,0 +1,23 @@
+# On foot at Clifford School · 祈福英语实验学校
+
+The [30 walking starts](../campus-grounds.js) cover the school on 学院路 inside 祈福新邨. The [school's address](https://cliffordschool.org/zh/contact-us/) and the [Bilingual Elementary facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) identify the shared campus. The separate 祈福新邨学校 does not supply any of these locations.
+
+The starting points and directions are choices for the game. The accompanying room lists group related parts of the tour. They give no information about actual room assignments, entrances open to visitors or routes through the buildings. In particular, the walk from the lawn up two steps into a Lower Elementary classroom uses an estimated doorway and a classroom arrangement created for play.
+
+## Matching the grounds
+
+| Area | How to recognise it | Evidence and limits |
+| --- | --- | --- |
+| Main gate and two driveways | The white gate sits between two guardhouses. Both arms of the drive return to 学院路. | [Gate photographs from May 2017](academy-entrance.md) establish the three openings, clipped planting and yellow box. The game keeps the drives clear. |
+| Main lawn, Administration and the elementary entrances | Look east along the centre walk for the arch. The curved Upper Elementary elevation is on the left. The lower portico is on the right. | The [three school photographs](academy-plaza.md) and the circular path establish the arrangement. The starts use the paved arms of the path. |
+| Elementary courts, covered walk and west grounds | Face the bowed wall in the lower courtyard, then compare the paired markings in the upper yard. Two small football pitches sit beside the long covered walk. | [Courtyard photographs and aerials](school-tour.md) and [the west side in 2017, 2022 and 2025](academy-west.md) show changes in use. The striped yard west of Upper Elementary has no verified current use. |
+| Teaching forecourt | From the Recreation Center apron, face the teaching blocks or turn east to the International entrance. | The [Bilingual Secondary programme](https://www.cliffordsecondary.com/) confirms a Secondary building serving grades 7–12. Its footprint remains unresolved. **Secondary studies** opens on the shared forecourt and groups science and computer rooms. The [International wing](international-wing.md) is a provisional match. The [school's facilities list](https://cliffordschool.org/about-us/our-campus/) supports the art, science, music and maker activities. |
+| Recreation Center and pool | Face the bilingual entrance from the parking stripes. At the pool compare the southern starting blocks, east stand, side wing and lower elevation with the awning. | [Sports gallery and reference views](school-sports.md) show the pool and stands. The [small wing](academy.md#the-small-wing-beside-the-pool) has no confirmed use. The presentation theatre and concert stage are related visits. The theatre extension beside the pool is an estimate. |
+| Running track, pitch, courts and garage | Lane markings curve past the hall. The raised eastern strip has tennis, basketball and volleyball markings. A second group of basketball courts lies south of the deck. The garage view starts on the lower ramp at street level. | [School photographs and court outlines](school-sports.md) guide the deck. The court counts differ between map and school descriptions. [Baidu place markers, reporting and construction photos](school-garage.md) support the two ramp openings and the raised field. Underground levels are outside the model. |
+| Dormitories, oval garden and south garden gate | Two dormitory elevations face a pale oval with two tree beds. The short southern path ends at the closed gate toward 绿怡南路. | [Dormitory photos and 2025 aerial imagery](academy-dorms.md) inform the two wings. The [south gate](dorm-gate.md) is separate from the south arm of the drop-off drive. The room tour's garden is an independent interpretation of the school gallery. |
+
+## Placement
+
+Coordinates use the same metre grid as [the estate](../world.js). Heading increases clockwise from north. The starts lie inside the estate boundary and outside the [building rings](../academy-site.js), including the open space within each elementary courtyard. The playing fields over the garage use the [raised deck](../school-garage.js) elevation. The level west grounds, poolside path and south garden each have their own surface heights.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The school photographs, Baidu views and Esri imagery remain with their publishers. No photographic or map tiles are included here.

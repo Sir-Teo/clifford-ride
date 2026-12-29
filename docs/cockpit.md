@@ -1,6 +1,8 @@
-# The bike from the saddle
+# Archived bicycle model
 
-Look down while riding to see the brake levers, pivot bolts and adjusters. The cable housings pass between the basket and the stem. The brass bell has a thumb striker. Two bands support the speed display and two stays brace the wire basket. The wrist positions follow the mirrored gloves on the swept handlebar. Six mandarins sit on the basket floor, with three above them.
+The playable character now explores on foot. This page records the earlier model for reference.
+
+The original view showed the brake levers, pivot bolts and adjusters. The cable housings pass between the basket and the stem. The brass bell has a thumb striker. Two bands support the speed display and two stays brace the wire basket. The wrist positions follow the mirrored gloves on the swept handlebar. Six mandarins sit on the basket floor, with three above them.
 
 The shapes take cues from [Shimano’s flat-bar cable adjuster diagram, page 20](https://si.shimano.com/en/pdfs/dm/RBMBR01/DM-RBMBR01-00-ENG.pdf#page=20) and [CatEye’s band and rubber pad mount](https://www.cateye.com/manual/en/CC-SC100B/setup5_bracket.html). The [model](../models.js) is an invented city bike. The cables end at the head tube. Steering, pedalling, bell feedback and the live computer display retain their original controls. The [handlebar controls](../handlebar.js) follow the two-finger layout in [Shimano’s lever assembly drawing](https://dassets.shimano.com/content/dam/global/cg1SHICCycling/final/ev/ev/EV-BL-T4000-3669.pdf). The dimensions and movement are estimates.
 
@@ -24,4 +26,4 @@ The bike groups rigid parts sharing a material within each parent. The front whe
 
 The earlier isolated Chromium comparison used a 1200 × 770 viewport, 62° vertical field of view, eye at (0, 1.6, 0.02), pitch −0.165 radians, level ground and straight bars. The comparison omitted the city, post-processing and shadow pass. Draw counts vary with the camera, and these figures do not establish frame rates.
 
-Run `node tests/handlebar.cjs` with Playwright, `CHROMIUM_PATH` and the game server to check motion from the keyboard and a touch drag in both rendering modes. Run `node --test tests/{cockpit,market-basket}.test.mjs` to check mesh and triangle budgets, the animated parts, basket clearance, spring settling and display updates. The test substitutes a drawing context for the two canvases. Check the materials visually in a WebGL browser.
+The browser check `node tests/handlebar.cjs` now verifies that the old controls are absent and tests walking, sprinting and two-thumb input.

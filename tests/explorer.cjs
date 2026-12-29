@@ -65,7 +65,7 @@ const root=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     assert.ok(+pos()[3]>+home[3]);
     assert.equal(await p.evaluate(()=>motion.layers.size),1);
     await p.tap('#exploreLang');
-    assert.equal(await p.textContent('#rideHere span'),'三维骑行');
+    assert.equal(await p.textContent('#rideHere span'),'三维步行');
     await p.fill('#mapSearch','千色园');
     await p.locator('#matches button').first().tap();
     assert.equal(await p.textContent('#locName'),'千色园');
@@ -77,7 +77,7 @@ const root=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     await p.tap('#closePlan');
     await p.tap('#exploreLang');
     // Preserve the row in a narrow map card, including both copies
-    // of the disputed number. Each ride starts beside its own path.
+    // of the disputed number. Each walk starts beside its own path.
     for(const [name,label,x,z] of [
       ['康怡居三街12号','Kangyi 3rd St · 12',-290.415,606.4],
       ['Kangyi 6-6 North','Kangyi 6-6 North',-420.589,480.915],
@@ -140,24 +140,29 @@ const root=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     const here=pos();
     await p.tap('#mapCycle');
     await p.waitForSelector('#bikeAim');
-    assert.equal(await p.textContent('#rideHere span'),'3D ride');
+    assert.equal(await p.textContent('#rideHere span'),'3D walk');
     assert.equal(await p.isVisible('#mapAim'),false);
     await moved();
     const before=await p.evaluate(()=>[motion.copies,motion.draws]);
-    await p.keyboard.down('ArrowRight');await moved();await p.keyboard.up('ArrowRight');
+    await p.keyboard.down('Shift');await moved();await p.keyboard.up('Shift');
     assert.deepEqual(await p.evaluate(()=>[motion.copies,motion.draws]),before);
     await p.tap('#mapCycle');await moved();
     assert.deepEqual(pos(),here);
     await p.tap('#mapCycle');
-    const bikeX=+pos()[1];
+    const startX=+pos()[1];
     await p.mouse.move(110,500);await p.mouse.down();await p.mouse.move(170,500,{steps:4});
-    await p.waitForFunction(()=>parseInt(document.getElementById('locDetail').textContent)>3);
+    await p.waitForFunction(()=>document.getElementById('locDetail').textContent.startsWith('4.2 m/s'));
+    await moved();
     await p.mouse.up();
-    await p.waitForFunction(()=>document.getElementById('locDetail').textContent.startsWith('0 km/h'));
-    await p.waitForFunction(x=>Number(location.hash.split('/')[1])>x+.1,bikeX,{timeout:3000});
-    await p.keyboard.down('ArrowUp');
-    await p.waitForFunction(()=>parseInt(document.getElementById('locDetail').textContent)>2);
-    await p.keyboard.up('ArrowUp');
+    await p.waitForFunction(()=>document.getElementById('locDetail').textContent.startsWith('0.0 m/s'));
+    await p.waitForFunction(x=>Number(location.hash.split('/')[1])>x+.1,startX,{timeout:3000});
+    await p.keyboard.down('ArrowLeft');
+    await p.waitForFunction(()=>document.getElementById('locDetail').textContent.startsWith('1.8 m/s'));
+    await p.keyboard.down('Shift');
+    await p.waitForFunction(()=>document.getElementById('locDetail').textContent.startsWith('4.2 m/s'));
+    await p.keyboard.up('Shift');
+    await p.keyboard.up('ArrowLeft');
+    await p.waitForFunction(()=>document.getElementById('locDetail').textContent.startsWith('0.0 m/s'));
     await p.keyboard.press('Escape');await moved();
     assert.equal(await p.isVisible('#bikeAim'),false);
     assert.equal(pos()[3],here[3]);

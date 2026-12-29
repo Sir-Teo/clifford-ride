@@ -85,6 +85,33 @@ test('glazing follows the curved wall and the two square fronts',()=>{
   assert.deepEqual([...panels].sort(),[5776,5777,767]);
 });
 
+test('Administration cheek walls follow the steps and leave a clear approach between the shrubs',()=>{
+  const z=-153.28,centre=t=>Math.abs(t.z-z)<.001;
+  const steps=parts.filter(t=>centre(t)&&t.x>339&&t.m==='plain'&&t.w>2&&t.d<.25&&t.h<2)
+    .sort((a,b)=>a.x-b.x);
+  assert.equal(steps.length,11);
+  const caps=[],b=cells.plain;
+  for(let i=0;i<b.nv;i+=4){
+    if(b.P[i*3]<338||b.N[i*4]>=0||b.N[i*4+1]<=0)continue;
+    caps.push(Array.from({length:4},(_,j)=>Array.from(b.P.subarray(3*(i+j),3*(i+j+1)))));
+  }
+  assert.equal(caps.length,2);
+  for(const [i,s] of [-1,1].entries()){
+    const [[x,y],[,,u],[X,Y]]=caps[i];
+    assert.ok((u-z)*s>1.16&&x<steps[0].x&&X>steps.at(-1).x&&X<342);
+    for(const t of steps){
+      const height=y+(Y-y)*(t.x-x)/(X-x)-t.y-t.h;
+      assert.ok(height>.76&&height<.96,[t.x,height]);
+    }
+    const pots=parts.filter(p=>p.x>330&&p.x<335&&p.w>.8&&p.w<1&&
+      Math.abs(p.z-z-s*5.83)<.01&&p.h<.15);
+    assert.equal(pots.length,1);
+    assert.ok(solids.some(p=>p.x===pots[0].x&&p.z===pots[0].z&&p.w>.9));
+  }
+  assert.ok(solids.some(t=>centre(t)&&t.x>339&&t.x<339.3&&t.w>=steps[0].w));
+  assert.ok(!solids.some(t=>t.x>330&&t.x<339&&Math.abs(t.z-z)<1.1));
+});
+
 test('support collisions and tree trunks leave the dropoff and all pedestrian approaches clear',()=>{
   assert.ok(solids.length>40);
   for(const id of [408,409,581,582,583,584]){

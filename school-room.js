@@ -1,6 +1,7 @@
 // A single room owns these batches. Nothing here enters the estate's cells,
 // shadow map, collision grid, parked fleet or permanent texture cache.
 import * as T from './lib/three.module.min.js';
+import {walkFloor} from './school-walk.js';
 import {Buf,lin} from './mesh-buffer.js';
 
 const uv=[[0,0],[1,0],[1,1],[0,1]];
@@ -11,7 +12,7 @@ const faces=[
   [[0,4,6,2],[-1,0,0]], [[5,1,3,7],[1,0,0]],
   [[2,6,7,3],[0,1,0]], [[0,1,5,4],[0,-1,0]]
 ];
-export function makeSchoolRoom(draw,compact){
+export function makeSchoolRoom(draw,compact,levels=[0]){
   const scene=new T.Scene(),batches=new Map(),textures=new Set();
   scene.background=new T.Color('#e2edf2');
   const mats={
@@ -112,7 +113,9 @@ export function makeSchoolRoom(draw,compact){
     meshes.push(mesh);
     scene.add(mesh);
   }
-  return {scene,dispose(){
+  const floors=levels.map(y=>walkFloor(meshes,y));
+  return {scene,floors,dispose(){
+    floors.length=0;
     for(const {geometry} of meshes)geometry.dispose();
     for(const m of new Set(Object.values(mats))){if(m.map)textures.add(m.map);m.dispose()}
     // WebKit can retain the backing store of a detached canvas long after

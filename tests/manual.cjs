@@ -54,7 +54,7 @@ async function test() {
     assert.equal(await page.locator('#load').count(),0,'Boot failed '+errors.join(' ').slice(0,200));
     if(singleFile)assert.equal(await page.locator('#credits details').count(),2);
     const ids=await page.evaluate(()=>window.ride.finds.list.map(item=>item.id));
-    assert.equal(ids.length,483);
+    assert.equal(ids.length,485);
     assert.equal(new Set(ids).size,ids.length);
     assert(ids.includes('p育英小学'));
     assert(ids.includes('p广州番禺区毓贤学校'));
@@ -182,7 +182,7 @@ async function test() {
     const soundState=state=>page.waitForFunction(s=>window.contexts.at(-1)?.state===s,state);
     await soundState('running');
     assert.equal(await page.evaluate(()=>window.contexts[0].panners),4);
-    assert.equal(await page.locator('dialog,[role=dialog],#find,#book').count(),0);
+    assert.equal(await page.locator('dialog[open],[role=dialog]:visible,#find,#book').count(),0);
     await el('bMore').tap();
     await el('bPause').tap();
     assert.equal(await el('tools').isVisible(),false);

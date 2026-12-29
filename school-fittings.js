@@ -4,17 +4,28 @@ export const ink='#353c45',trim='#dedbd2',pearl='#f6f4ee',steel='#a2a6a5',wood='
 export const paint=['#ae4051','#e2a543','#1b817f','#5377a8','#8c9b57','#754160','#ca6d46','#78adce'];
 export const pi=Math.PI;
 
-export function roomShell(W,width,depth,height,{planks=false,shades=false}={}){
+export function roomShell(W,width,depth,height,{planks=false,shades=false,doorway}={}){
   const {box,art,plane,panel,compact}=W;
   const h=width/2;
   const block=(...p)=>box('plain',...p);
   block(0,0,-.08,width,height,.16,pearl);
   block(0,0,depth+.08,width,height,.16,pearl);
-  block(-h-.08,0,depth/2,.16,height,depth,pearl);
+  // A connected room needs the wall and skirting cut through, including
+  // the surfaces used by the walk mask. The tour keeps its closed door.
+  const leftSide=(x,y,w,tall,col)=>{
+    if(!doorway)return block(x,y,depth/2,w,tall,depth,col);
+    const {z,width:span,height:head}=doorway;
+    const a=z-span/2,b=z+span/2;
+    block(x,y,a/2,w,tall,a,col);
+    block(x,y,(b+depth)/2,w,tall,depth-b,col);
+    if(y+tall>head)block(x,head,z,w,y+tall-head,span,col);
+  };
+  leftSide(-h-.08,0,.16,height,pearl);
   block(h+.08,0,depth/2,.16,height,depth,pearl);
   block(0,height,depth/2,width,.12,depth,'#edece3');
   for(const s of [-1,1]){
-    block(s*(h-.018),.002,depth/2,.037,.126,depth,steel);
+    if(s<0)leftSide(-h+.018,.002,.037,.126,steel);
+    else block(h-.018,.002,depth/2,.037,.126,depth,steel);
     block(0,.002,s<0?.018:depth-.018,width,.126,.037,steel);
   }
   // One painted floor stores all contact shadows. No shadow maps or
@@ -106,6 +117,7 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false}={}){
   }
   // Corridor door with a slim observation pane, dark rubber gasket and
   // separate lever. Keep the floor behind the door free of furniture.
+  if(doorway)return {shadow,block};
   const z=1.46;
   block(-h+.041,0,z,.085,2.32,1.09,steel);
   block(-h+.095,.025,z,.041,2.22,.975,'#90aaa2');

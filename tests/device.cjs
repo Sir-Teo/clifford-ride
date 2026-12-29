@@ -91,15 +91,16 @@ async function run(browser){
   await page.keyboard.down('w');
   const rolling=await frame('rolling',35);
   await page.keyboard.up('w');
-  assert.ok(rolling.x>b.x+1&&rolling.speed>1,'Pedal ignored');
+  assert.ok(rolling.x>b.x+1&&rolling.speed>1,'Forward walk ignored');
   await page.keyboard.down('a');
   const turn=await frame('turn',5);
   await page.keyboard.up('a');
-  assert.ok(turn.heading<rolling.heading,'Steering ignored');
-  await page.keyboard.down('s');
-  await page.evaluate(()=>{for(let i=0;i<30&&ride.bike.v>.05;i++)ride.tick(.05)});
-  await page.keyboard.up('s');
-  assert.ok(Math.abs(await page.evaluate(()=>ride.bike.v))<.31,'Brake ignored');
+  assert.equal(turn.heading,rolling.heading);
+  assert.ok(Math.hypot(turn.x-rolling.x,turn.z-rolling.z)>.15,'Strafe ignored');
+  await page.keyboard.down('ArrowLeft');
+  assert.ok((await frame('look',5)).heading<turn.heading);
+  await page.keyboard.up('ArrowLeft');
+  assert.equal((await frame('stopped',1)).speed,0);
   await page.evaluate(()=>{ride.setTime(2);ride.setRain(true)});
   await frame('night',140);
   if(!wk){
@@ -110,7 +111,7 @@ async function run(browser){
     });
     const retry=page.locator('#retry');
     await retry.waitFor();
-    assert.equal(await retry.innerText(),'Open compact ride');
+    assert.equal(await retry.innerText(),'Open compact game');
     await Promise.all([page.waitForEvent('domcontentloaded'),retry.tap()]);
     const target=new URL(page.url());
     assert.equal(target.hash,route);

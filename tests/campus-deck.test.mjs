@@ -1,0 +1,98 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import {campusStops} from '../campus-grounds.js';
+import {createDeck} from '../campus-deck.js';
+import {makeSchoolSports} from '../school-sports.js';
+import {schoolDeckHeight,schoolGarage} from '../school-garage.js';
+import {followCamera} from '../third-person.js';
+
+W.setData(data);
+W.prepRoads();
+const deck=createDeck(W),level=schoolDeckHeight(W.ground);
+const raised=campusStops.filter(t=>deck.contains(t.x,t.z));
+
+test('only the five raised starts use the athletics deck and have full camera travel',()=>{
+  assert.deepEqual(raised.map(t=>t.id).sort(),['courts','field','tennis','track','volleyball']);
+  const camera=followCamera(deck.clear);
+  for(const t of raised){
+    const {x,z,h}=t;
+    assert.equal(deck.height(x,z),level);
+    assert.ok(level>W.ground(x,z));
+    for(let i=-1;i<=1;i+=.25){
+      assert.ok(deck.safe(x+i,z)&&deck.safe(x,z+i),t.id);
+    }
+    camera.reset(h);
+    const eye=camera.follow({...t,y:level},.016,0,false,{y:0},1.7,1);
+    assert.ok(Math.hypot(eye.x-x,eye.z-z)>3.55,t.id);
+  }
+  assert.equal(deck.height(258,-460),level-.035);
+  assert.equal(deck.contains(247.3,-425.7),false);
+  assert.equal(deck.contains(363,-405),false);
+  assert.equal(deck.contains(363,-407),true);
+  assert.equal(deck.height(305,-400),W.ground(305,-400));
+  const stale=createDeck({...W,D:{...W.D,areas:[]}});
+  assert.ok(!stale.contains(305,-460)&&!stale.safe(305,-460)&&!stale.clear(305,-460));
+});
+
+test('deck keeps the player and camera inside both railings, including the divider',()=>{
+  for(const f of [deck.safe,deck.clear]){
+    for(let z=-579;z<=-405;z+=.5){
+      for(const x of [251.57,355.57,396.18])assert.ok(!f(x,z),[x,z]);
+    }
+    for(let x=252;x<=396;x+=.5){
+      for(const z of x<355.9?[-579.6,-404.4]:[-579.8,-406.7])assert.ok(!f(x,z),[x,z]);
+    }
+    for(const [x,z] of [[250,-470],[397,-460],[360,-404],[305,-580.1],[305,-399]]){
+      assert.ok(!f(x,z));
+    }
+    assert.ok(f(355,-450)&&f(356.14,-450));
+    assert.ok(f(255.5,-491.5),'space between the two banks of seating');
+  }
+});
+
+test('walk and camera masks match actual posts, stands, railings, planters and nets',()=>{
+  const pieces=[],nets=[],noop=()=>{};
+  const env={ground:W.ground,lin:W.lin,walls:[],mats:{},night:[],beam:noop,speck:noop,
+    cv:()=>[{}, {fillRect:noop,strokeRect:noop,fillText:noop}],tx:c=>c,
+    patch:()=>({geometry:{attributes:{position:{count:0}},computeBoundingSphere:noop}}),
+    buf:m=>({quad:(a,b,c,d)=>{if(m==='schoolCord')nets.push([a,b,c,d])}}),
+    box:(m,x,y,z,w,h,d)=>pieces.push({x,y,z,w,h,d}),
+    cyl:(m,x,y,z,r,h)=>pieces.push({x,y,z,w:2*r,h,d:2*r})};
+  makeSchoolSports(env,W.D);
+  schoolGarage(env);
+  let body=0,camera=0;
+  for(const {x,y,z,h} of pieces){
+    if(!deck.contains(x,z)||y+h<level+.12||y>level+3.2)continue;
+    assert.ok(!deck.clear(x,z),'camera '+[x,z,y]);
+    camera++;
+    if(y>level+1.86)continue;
+    assert.ok(!deck.safe(x,z),'walker '+[x,z,y]);
+    body++;
+  }
+  assert.ok(body>280&&camera>body);
+  let cloth=0;
+  for(const [a,b,c,d] of nets){
+    if(!deck.contains(a[0],a[2])||Math.min(a[1],b[1],c[1],d[1])>level+1.86)continue;
+    for(let i=0;i<=8;i++){
+      const at=k=>((a[k]+d[k])*(8-i)+(b[k]+c[k])*i)/16;
+      assert.ok(!deck.safe(at(0),at(2))&&!deck.clear(at(0),at(2)),[a,b,c,d]);
+    }
+    cloth++;
+  }
+  assert.ok(cloth>=24);
+});
+
+test('a person can stand under the crossbar while the camera stays out of the top net',()=>{
+  for(const z of [-544.25,-438.75]){
+    assert.ok(deck.safe(305.5,z));
+    assert.ok(!deck.clear(305.5,z));
+    assert.ok(!deck.safe(309.16,z));
+  }
+  for(const x of [273.3,337.7]){
+    assert.ok(deck.safe(x,-463));
+    assert.ok(!deck.clear(x,-463));
+    assert.ok(!deck.safe(x,-465.4));
+  }
+});

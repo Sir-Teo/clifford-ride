@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Raycaster,Vector3,DoubleSide} from '../lib/three.module.min.js';
+import {walkBy,walkLevels,walkingStart} from '../school-walk.js';
 import {makeSchoolRoom} from '../school-room.js';
 import {schoolArrival,schoolRooms,schoolLink} from '../school-tour.js';
 import {upperCourt} from '../academy-court.js';
@@ -20,17 +21,17 @@ test('school links address individual viewpoints and reject unknown rooms and po
     assert.equal(schoolLink(hash),undefined);
 });
 
-function build(draw,compact){
+function build(draw,compact,id){
   const before=globalThis.document,gradient={addColorStop(){}};
   const g=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},
     {get:(o,k)=>o[k]??(()=>{})});
   globalThis.document={createElement:()=>({getContext:()=>g})};
-  try{return makeSchoolRoom(draw,compact)}
+  try{return makeSchoolRoom(draw,compact,walkLevels(id))}
   finally{if(before)globalThis.document=before;else delete globalThis.document}
 }
 for(const [name,,,draw,views] of schoolRooms)for(const compact of [true,false]){
   test(name+' has clear viewpoints, bounded batches and no retained textures, compact='+compact,()=>{
-    const {scene,dispose}=build(draw,compact);
+    const {scene,dispose,floors}=build(draw,compact,name);
     const meshes=scene.children.filter(m=>m.isMesh);
     const resources=new Set(),canvases=new Set();
     let triangles=0,pixels=0;
@@ -51,7 +52,23 @@ for(const [name,,,draw,views] of schoolRooms)for(const compact of [true,false]){
     assert.ok(meshes.length<=18,meshes.length);
     assert.ok(triangles>2500&&triangles<50000,triangles);
     assert.ok(pixels<(compact?2200000:4200000),pixels);
+    assert.ok(floors.reduce((sum,f)=>sum+f.bytes,0)<=560000);
     for(const [x,y,z,a,b,fov] of views){
+      const start=walkingStart(floors,[x,y,z]);
+      assert.ok(start,name+' '+[x,y,z].join());
+      const {floor}=start;
+      assert.ok(floor.safe(start.x,start.z));
+      if(name==='atrium')assert.equal(floor.y,y>7?7.2:y>4?3.6:0);
+      if(name==='hall')assert.equal(floor.y,34.4);
+      // Check every starting place against the actual mesh, independently
+      // of the occupancy map, including elevated corridors and platforms.
+      const feet=new Vector3(start.x,floor.y+.12,start.z);
+      assert.ok(new Raycaster(feet,new Vector3(0,-1,0),0,.16).intersectObjects(meshes,false).length);
+      for(let i=0;i<8;i++){
+        const p={x:start.x,z:start.z};
+        for(let j=0;j<95;j++)walkBy(floor,p,i*Math.PI/4,0,1,.08);
+        assert.ok(floor.safe(p.x,p.z));
+      }
       const yaw=a*Math.PI/180,pitch=b*Math.PI/180;
       const pos=new Vector3(x,y,z);
       const look=new Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
@@ -69,6 +86,7 @@ for(const [name,,,draw,views] of schoolRooms)for(const compact of [true,false]){
     assert.equal(resources.size,0);
     for(const c of canvases)assert.deepEqual([c.width,c.height],[0,0]);
     assert.equal(scene.children.length,0);
+    assert.equal(floors.length,0);
   });
 }
 
@@ -128,4 +146,26 @@ test('frontage shortcuts suggest a related room without assigning surveyed coord
     assert.equal(schoolArrival(hash,bike),id);
     assert.ok(schoolLink('#school/'+id));
   }
+});
+
+test('walking slides along walls and cannot cross a thin upright, a net or an open edge',()=>{
+  const room=build(W=>{
+    W.plane('plain',0,0,0,10,8);
+    W.panel('plain',0,.32,0,10,1.08);
+    W.box('plain',0,0,-2,.008,2,4,'#fff');
+    W.box('plain',-2,2.12,-1,4,.27,2,'#fff');
+  },true);
+  const [floor]=room.floors;
+  const p={x:-2,z:-2};
+  floor.move(p,4,1);
+  assert.ok(p.x<-.17&&p.x>-.42&&Math.abs(p.z+1)<1e-5);
+  floor.move(p,0,5);
+  assert.ok(p.z<-.17&&p.z>-.42);
+  floor.move(p,-6,0);
+  assert.ok(p.x> -4.85&&p.x< -4.5);
+  assert.ok(!floor.safe(5.4,0)&&!floor.safe(NaN,2));
+  const q={x:-3,z:2};
+  walkBy(floor,q,0,1,1,8);
+  assert.ok(Math.abs(Math.hypot(q.x+3,q.z-2)-1.8*.08)<.00001);
+  room.dispose();
 });

@@ -25,29 +25,29 @@ async function school(browser,quality){
   if(dir)mkdirSync(dir,{recursive:true});
   async function stage(name,target,turn=false){
     const sample=await page.evaluate(({target,turn,save})=>{
-      const {bike:b,R}=ride;
+      const {player:b,R}=ride;
       const steer=(key,held)=>{
-        if(!!ride.key[key]!==held)window.dispatchEvent(new KeyboardEvent(
-          held?'keydown':'keyup',{key,code:'Key'+key.toUpperCase()}));
+        if(!!ride.key[key.toLowerCase()]!==held)window.dispatchEvent(new KeyboardEvent(
+          held?'keydown':'keyup',{key,code:key}));
       };
-      // Keep W held and steer through the gate before aiming at the
+      // Keep W held and turn through the gate before aiming at the
       // opening between the playhouse and the toddler slide.
       let blocked=0;
       for(let i=0;i<330&&b.x<target;i++){
-        const {x,z,h,st,v}=b;
+        const {x,z,h}=b;
         if(turn){
           const aim=x<692.85?1.0417:x<695.5?2.14:
             Math.PI/2+Math.atan2(712.83+(x+2.25-699.48)*.18-z,2.25);
-          const err=aim-h-v*st*.142;
-          steer('d',err>.035);
-          steer('a',err<-.035);
+          const err=aim-h;
+          steer('ArrowRight',err>.047);
+          steer('ArrowLeft',err<-.047);
         }
         ride.tick(.05);
         // Detect even a brief slide along a jamb or a collision with a car.
-        const dx=b.x-x-Math.sin(b.h)*b.v*.05,dz=b.z-z+Math.cos(b.h)*b.v*.05;
+        const dx=b.x-x-Math.sin(b.h)*1.8*.05,dz=b.z-z+Math.cos(b.h)*1.8*.05;
         blocked=Math.max(blocked,Math.hypot(dx,dz));
       }
-      steer('a',false);steer('d',false);
+      steer('ArrowLeft',false);steer('ArrowRight',false);
       ride.render();
       return {quality:ride.quality,x:b.x,y:b.y,z:b.z,h:b.h,v:b.v,blocked,
         err:R.getContext().getError(),image:save?R.domElement.toDataURL().split(',')[1]:null};
@@ -61,7 +61,7 @@ async function school(browser,quality){
   }
 
   const gate=await stage('kindergate',0);
-  // safeStart can shift the bike 1.25 m sideways in the approach lane.
+  // safeStart can shift the walker 1.25 m sideways in the approach lane.
   assert.ok(Math.hypot(gate.x-686.55,gate.z-713.43)<1.32);
   assert.ok(Math.abs(gate.h-1.0417)<.01);
   await page.keyboard.down('w');
@@ -71,7 +71,7 @@ async function school(browser,quality){
   assert.ok(Math.abs(door.z-717)<1.21,'entered school portico');
   await page.keyboard.up('w');
 
-  // Enter the other ride from Places, without setting bike coordinates.
+  // Enter the other walk from Places, without setting player coordinates.
   await page.click('#bMap');
   await page.evaluate(()=>{for(let i=0;i<60;i++)ride.tick(.05)});
   await page.click('#bPlaces');

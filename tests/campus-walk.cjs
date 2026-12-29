@@ -1,0 +1,134 @@
+// Browser integration. Advance simulation time deterministically so the
+// route also runs on software WebGL at low frame rates.
+const {chromium,webkit}=require('playwright');
+const assert=require('node:assert/strict');
+const {mkdirSync}=require('node:fs');
+const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact';
+const out=process.env.SHOTS;
+(async()=>{
+  const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8793/');
+  url.searchParams.set('quality',quality);
+  const browser=await (apple?webkit:chromium).launch(apple?{}:{
+    executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
+  try{
+    const p=await browser.newPage({viewport:apple?{width:375,height:812}:{width:1200,height:740},
+      hasTouch:apple,reducedMotion:'reduce'});
+    const errors=[];
+    p.setDefaultTimeout(120000);
+    p.on('pageerror',e=>errors.push(e.message));
+    p.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|THREE/.test(m.text()))errors.push(m.text().slice(0,210))});
+    await p.addInitScript(()=>{
+      const frame=requestAnimationFrame;
+      window.requestAnimationFrame=fn=>{
+        if(fn.name!=='frame')return frame(fn);
+        window.renderGame=fn;return 0;
+      };
+    });
+    await p.goto(url.href,{waitUntil:'domcontentloaded'});
+    await p.waitForSelector('#load',{state:'detached'});
+    const snap=async name=>{
+      if(!out)return;
+      mkdirSync(out,{recursive:true});
+      await p.screenshot({path:out+'/campus-'+(apple?'phone':quality)+'-'+name+'.jpg',quality:89});
+    };
+    const tick=async (n,draw=false)=>{
+      const stats=await p.evaluate(({n,draw})=>{
+        const {player:b,cam,R}=ride;
+        for(let i=0;i<n;i++)ride.tick(.05);
+        if(draw)ride.render();
+        return [b.x,b.y,b.z,b.h,b.v,...cam.position.toArray(),R.getContext().getError()];
+      },{n,draw});
+      assert.ok(stats.every(Number.isFinite));
+      assert.equal(stats.pop(),0);
+      return stats;
+    };
+    await p.click('#walkSchool');
+    const start=await tick(14,true);
+    assert.ok(Math.abs(start[2]+142.1)<.05);
+    assert.equal(new URL(p.url()).hash,'#walkschool');
+    assert.ok(await p.isVisible('#campusButton'));
+    await snap('lawn');
+    await p.keyboard.down('w');
+    const porch=await tick(167,true);
+    assert.ok(porch[2]>-127.2&&porch[2]<-126.7);
+    await snap('porch');
+    const room=await tick(64,true);
+    assert.ok(room[2]>-121.5&&room[2]<-121.2);
+    assert.ok(room[1]>start[1]+.3&&room[1]<start[1]+.41);
+    assert.ok((await p.locator('#street').innerText()).includes('classroom'));
+    assert.ok(!await p.isVisible('#schoolTour'));
+    await snap('class');
+    await p.keyboard.up('w');
+    assert.equal((await tick(2))[4],0);
+    await p.keyboard.down('s');await p.keyboard.down('Shift');
+    const outside=await tick(99,true);
+    assert.ok(Math.abs(outside[2]-start[2])<.1&&outside[4]>4);
+    await p.keyboard.up('Shift');await p.keyboard.up('s');
+    await tick(3);
+    await p.keyboard.press('e');
+    await snap('guide');
+    const places=()=>p.locator('#campusList button').evaluateAll(l=>l.map(b=>b.dataset.site));
+    const stops=await places();
+    assert.ok(stops.includes('lower')&&stops.includes('field')&&stops.length>=30);
+    for(const id of stops){
+      await p.click('[data-site="'+id+'"]');
+      const [x,y,z]=await tick(12,!!out||id==='field');
+      assert.ok(await p.isVisible('#campusButton'),id);
+      assert.equal(new URL(p.url()).hash,id==='lower'?'#walkschool':'#campus/'+id);
+      await snap('stop-'+id);
+      await p.keyboard.down('w');
+      const [X,Y,Z]=await tick(5);
+      await p.keyboard.up('w');
+      assert.ok(Math.hypot(X-x,Z-z)>.35&&Math.abs(Y-y)<.65,[id,x,y,z,X,Y,Z].join());
+      await p.click('#campusButton');
+    }
+    await p.click('#indoors');
+    const rooms=await places();
+    assert.ok(rooms.includes('lab')&&rooms.includes('maker')&&rooms.length>=21);
+    const home=await tick(24);
+    for(const id of rooms){
+      await p.click('[data-site="'+id+'"]');
+      await p.waitForSelector('#schoolTour[open]');
+      assert.equal(await p.locator('#roomWalk').getAttribute('aria-pressed'),'true');
+      await p.keyboard.down('w');
+      await p.evaluate(()=>{window.renderGame();window.renderGame()});
+      await p.keyboard.up('w');
+      await snap('room-'+id);
+      await p.keyboard.press('Escape');
+      assert.deepEqual((await tick(1)).slice(0,4),home.slice(0,4));
+      assert.deepEqual(errors,[]);
+      await p.click('#campusButton');await p.click('#indoors');
+    }
+    await p.click('#campusClose');
+    await p.click('#bMap');await tick(4,true);
+    assert.equal(await p.evaluate(()=>ride.mode),'air');
+    // From the sports hall on 学院路, turn through the north arm of
+    // the drive. Walk back the same way without changing scenes.
+    const route=await p.evaluate(()=>{
+      const {player:b,tick,key,hop,render,R}=ride;
+      // Fix the street geometry test independently of randomly arriving
+      // cars. The route crosses both live traffic lanes in the game.
+      ride.veh.length=0;
+      hop(237.79,-393.3,Math.PI);
+      const origin=[b.x,b.z],points=[[237.65,-180.3],[257.3,-180],[264.7,-178.8],
+        [270.3,-174.9],[275.4,-169.6],[278.1,-162.9],[278,-152.45],[295,-152.45],
+        [298,-145],[307.65,-142.1],[307.65,-120.3]];
+      const start=b.dist;
+      key.w=key.shift=1;
+      for(const [X,Z] of [...points,...points.slice(0,-1).reverse(),origin]){
+        let i=0;
+        while(Math.hypot(b.x-X,b.z-Z)>.12){
+          if(++i>1480)throw Error('Blocked near '+[b.x,b.z]+' heading to '+[X,Z]);
+          b.h=Math.atan2(X-b.x,b.z-Z);
+          tick(.05);
+        }
+      }
+      key.w=key.shift=0;tick(.05);render();
+      return {metres:b.dist-start,error:R.getContext().getError()};
+    });
+    assert.ok(route.metres>650&&route.metres<670);
+    assert.equal(route.error,0);
+    assert.deepEqual(errors,[]);
+    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, round trip through the school door, sprint and return passed');
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

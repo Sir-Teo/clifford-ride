@@ -176,8 +176,8 @@ export function metroEntrance({box,beam,V,cyl,solid,sign,font,ground,mats,glassB
         const t=.15+.32*Math.sin(i*.78)**2;
         g.fillRect(w*(.68+i*.032),h*(.82-t),.03*w,h*t);
       }
-      label('骑游祈福',w*.35,h*.346,h*.372,ink,w*.61);
-      label('CLIFFORD RIDE',w*.35,h*.651,h*.152,ink,w*.6);
+      label('漫步祈福',w*.35,h*.346,h*.372,ink,w*.61);
+      label('QIFU ON FOOT',w*.35,h*.651,h*.152,ink,w*.6);
     }});
   }
   // Recessed shutter, front trim and display under the leading edge.

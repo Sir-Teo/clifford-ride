@@ -13,6 +13,25 @@ async function run(browser,label){
   page.on('pageerror',e=>errors.push(e.message));
   page.setDefaultTimeout(300000);
   await page.addInitScript(()=>{
+    // Hold the closest of eight WASD directions relative to the camera.
+    // Recompute at each tick so a curved path needs no heading mutation.
+    const held=new Set();
+    function key(name,down){
+      if(held.has(name)===down)return;
+      document.body.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{key:name,bubbles:true}));
+      if(down)held.add(name);else held.delete(name);
+    }
+    window.walkTo=(x,z)=>{
+      const p=ride.player;
+      const angle=Math.atan2(x-p.x,p.z-z)-p.h;
+      const heading=Math.round(angle/(Math.PI/4))*Math.PI/4;
+      const side=Math.sin(heading),forward=Math.cos(heading);
+      key('w',forward>.5);key('s',forward<-.5);
+      key('d',side>.5);key('a',side<-.5);
+      key('Shift',true);
+      ride.tick(.05);
+    };
+    window.releaseWalk=()=>{for(const k of held)key(k,false)};
     const gl=WebGL2RenderingContext.prototype;
     for(const name of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced']){
       gl[name]=()=>{};
@@ -98,7 +117,7 @@ async function run(browser,label){
     assert.equal(new URL(page.url()).hash,expected);
   }
   const snapshot=()=>page.evaluate(()=>({
-    mode:ride.mode,x:ride.bike.x,z:ride.bike.z,speed:ride.bike.v,h:ride.bike.h,
+    mode:ride.mode,x:ride.player.x,z:ride.player.z,speed:ride.player.v,h:ride.player.h,
     pan:ride.look.x,tilt:ride.look.y
   }));
   const step=n=>page.evaluate(n=>{for(let i=0;i<n;i++)ride.tick(.05)},n);
@@ -116,7 +135,7 @@ async function run(browser,label){
   assert.deepEqual(await snapshot(),start,label+' moved without input');
   assert.equal(await page.locator('#journey,#guidedRides,#bCruise,#tip').count(),0);
   // A short start check can pass even when the kerb or a newly added
-  // porch blocks the far end. Ride through the measured section.
+  // porch blocks the far end. Run through the measured section.
   const distance={'#turn18':44,'#ride18':54,'#ride9':31,'#schoolcourt':34,'#yardride':14,'#xueyuan':64,
     '#wonderland':119,'#mingwang':45,'#huoli':42,'#yard':44,'#busyard':47,
     '#mingduentry':83,'#estatesdrive':51,'#yuxiuclimb':96,'#yuxiuentry':32,'#gymroad':31,'#carelane':31,
@@ -130,22 +149,27 @@ async function run(browser,label){
     '#shelters':108,'#depotlane':118,'#huoliwalk':41}[label];
   if(distance){
     await page.keyboard.down('w');
+    await step(5);
+    assert.ok(Math.abs((await snapshot()).speed-1.8)<1e-5,label+' walking speed');
+    await page.keyboard.down('Shift');
+    await step(1);
+    assert.ok(Math.abs((await snapshot()).speed-4.2)<1e-5,label+' running speed');
     const leg=await page.evaluate(({start,distance})=>{
       let advance=0,drift=0;
       const dx=Math.sin(start.h),dz=-Math.cos(start.h);
-      // Longer streets and steep garden paths need more simulation time.
-      const limit=Math.max(420,Math.ceil(distance*12));
+      const limit=Math.ceil(distance/(4.2*.05))+20;
       for(let i=0;i<limit&&advance<distance;i++){
         ride.tick(.05);
-        const x=ride.bike.x-start.x,z=ride.bike.z-start.z;
+        const x=ride.player.x-start.x,z=ride.player.z-start.z;
         advance=x*dx+z*dz;
         drift=Math.max(drift,Math.abs(z*dx-x*dz));
       }
       return {advance,drift};
     },{start,distance});
+    await page.keyboard.up('Shift');
     await page.keyboard.up('w');
     assert.ok(leg.advance>=distance&&leg.drift<.1,label+' '+JSON.stringify(leg));
-    console.log('Rode',label,distance,'m');
+    console.log('Ran',label,distance,'m');
   }
   if(label==='#moonentry'||label==='#moonwalk'){
     // Keep the two bends and every segment of the fountain circle in
@@ -157,26 +181,16 @@ async function run(browser,label){
     const route=label==='#moonentry'?[...gate.p.slice(2),...ring.p.slice(18),...ring.p.slice(1,18)]:
       [...south.p.slice(1,5),W.at(south,105).slice(0,2)];
     const result=await page.evaluate(path=>{
-      const b=ride.bike,held=new Set();
-      function key(name,down){
-        if(held.has(name)===down)return;
-        document.body.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{key:name,bubbles:true}));
-        if(down)held.add(name);else held.delete(name);
-      }
+      const b=ride.player;
       let i=0,distance=0;
       for(let j=0;j<1250&&i<path.length;j++){
         const [x,z]=path[i];
         if(Math.hypot(x-b.x,z-b.z)<1.93){i++;continue}
-        const angle=Math.atan2(x-b.x,b.z-z)-b.h;
-        const turn=Math.atan2(Math.sin(angle),Math.cos(angle))-.15*b.v*Math.tan(b.st)/1.12;
-        key('w',b.v<2.6);
-        key('s',b.v>3.25);
-        key('a',turn<-.055);key('d',turn>.055);
         const X=b.x,Z=b.z;
-        ride.tick(.05);
+        walkTo(x,z);
         distance+=Math.hypot(b.x-X,b.z-Z);
       }
-      for(const k of held)key(k,false);
+      releaseWalk();
       return {i,x:b.x,z:b.z,distance};
     },route);
     console.log(label,result);
@@ -187,13 +201,7 @@ async function run(browser,label){
     // events. The first straight leg ends on the first bridge span.
     const {huoliMap}=await import('../huoli-lake.js');
     const crossing=await page.evaluate(tracks=>{
-      const b=ride.bike;
-      const held=new Set();
-      function key(name,down){
-        if(held.has(name)===down)return;
-        document.body.dispatchEvent(new KeyboardEvent(down?'keydown':'keyup',{key:name,bubbles:true}));
-        if(down)held.add(name);else held.delete(name);
-      }
+      const b=ride.player;
       function centre(z){
         for(const [[x1,z1],[x2,z2]] of tracks)
           if(z>=z2)return x1+(x2-x1)*(z-z1)/(z2-z1);
@@ -201,15 +209,10 @@ async function run(browser,label){
       }
       let deviation=0;
       for(let i=0;i<640&&b.z> -736.5;i++){
-        const aim=Math.atan2(centre(b.z-2.35)-b.x,2.35);
-        const turn=aim-b.h-.13*b.v*Math.tan(b.st)/1.12;
-        key('w',b.v<2.85);
-        key('s',b.v>3.5);
-        key('a',turn<-.035);key('d',turn>.035);
-        ride.tick(.05);
+        walkTo(centre(b.z-.42),b.z-.42);
         deviation=Math.max(deviation,Math.abs(b.x-centre(b.z)));
       }
-      for(const k of held)key(k,false);
+      releaseWalk();
       return {x:b.x,z:b.z,deviation};
     },huoliMap.tracks);
     console.log('Huoli crossing',crossing);
@@ -224,11 +227,15 @@ async function run(browser,label){
     await touch('touchMove',160,299);
     await page.waitForFunction(()=>document.querySelector('#stick i').style.transform.includes('-45px'),null,{timeout:10000});
     await step(25);
-    assert.ok((await snapshot()).speed>1);
+    const straight=await snapshot();
+    assert.ok(Math.abs(straight.speed-1.8)<1e-5);
     await touch('touchMove',196,299);
     await page.waitForFunction(()=>!document.querySelector('#stick i').style.transform.startsWith('translate(0px'),null,{timeout:10000});
     await step(5);
-    assert.ok((await snapshot()).h>start.h);
+    const diagonal=await snapshot();
+    assert.equal(diagonal.h,start.h);
+    const right=(diagonal.x-straight.x)*Math.cos(start.h)+(diagonal.z-straight.z)*Math.sin(start.h);
+    assert.ok(right>.15,'touch movement did not strafe right');
     await touch('touchCancel');
     await page.locator('#stick').waitFor({state:'hidden',timeout:10000});
   }

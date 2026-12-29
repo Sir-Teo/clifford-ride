@@ -13,13 +13,13 @@ export function startMap(world,pins){
   let lang='en';
   try{if(localStorage.getItem('ride-lang')==='zh')lang='zh'}catch{}
   const labels={
-    en:['Map ride','Play route','Pause','Resume','Replay','Return to 3D','中文'],
-    zh:['地图骑行','播放路线','暂停','继续','重播','返回三维骑行','English']
+    en:['Walking routes','Preview walk','Pause','Resume','Replay','Return to 3D','中文'],
+    zh:['步行路线','预览步行路线','暂停','继续','重播','返回三维','English']
   };
   // Only build the route graph if someone opens the planner.
   let routes,index,walkIndex;
   function lookup(){return index??=roadIndex(world.roads)}
-  function bikeLookup(){
+  function walkLookup(){
     if(!world.mapRoads||world.mapRoads.length===world.roads.length)return lookup();
     const road=lookup(),walk=walkIndex??=roadIndex(world.mapRoads.slice(world.roads.length));
     return {nearRoad(x,z,ok){
@@ -102,7 +102,7 @@ export function startMap(world,pins){
       $('explorer').setAttribute('aria-hidden','true');
       localize();
       $('closePlan').focus();
-    },bikeLookup);
+    },walkLookup);
     document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!planner.hidden)dismiss()});
   }else localize();
   $('load').remove();

@@ -24,12 +24,12 @@ async function cross(browser,quality){
   const wet=quality==='compact';
   await page.evaluate(wet=>{if(wet){ride.setTime(2);ride.setRain(true)}},wet);
 
-  const {pierStation,pierPoint,pierAxis}=await import('../lake-pier.js');
+  const {pierStation,pierPoint,pierAxis,pierTip}=await import('../lake-pier.js');
   const dir=process.env.RIDE_PROOF;
   if(dir)mkdirSync(dir,{recursive:true});
   async function advance(ticks,name){
     const sample=await page.evaluate(({ticks,save})=>{
-      const {bike:b,R}=ride;
+      const {player:b,R}=ride;
       for(let i=0;i<ticks;i++)ride.tick(.05);
       ride.render();
       return {quality:ride.quality,x:b.x,y:b.y,z:b.z,v:b.v,dist:b.dist,
@@ -44,16 +44,21 @@ async function cross(browser,quality){
     if(name!=='side')assert.ok(Math.abs(t+.84)<.01,name+' central aisle');
     return {s,t,v,dist,y};
   }
+  // Fifty milliseconds per tick, 4.2 m/s while running. The character
+  // centre stops 28.5 cm short of each rail's centre line.
+  const clearance=.285;
+  await page.keyboard.down('Shift');
   await page.keyboard.down('w');
-  for(const [ticks,name,station] of [[0,'start',-16.43],[64,'arch',-8],[62,'deck',8.7],[62,'pier',28]]){
+  for(const [ticks,name,station] of [[0,'start',-16.43],[40,'arch',-8],[80,'deck',8.7],[92,'pier',28]]){
     const {s}=await advance(ticks,name);
-    assert.ok(Math.abs(s-station)<.75,name+' station '+s);
+    assert.ok(Math.abs(s-station)<.12,name+' station '+s);
   }
   const tip=await advance(80,'tip');
-  assert.ok(Math.abs(tip.s-40.37)<.005);
-  assert.equal(tip.v,0);
+  assert.ok(Math.abs(tip.s-(pierTip-.13-clearance))<.005,JSON.stringify(tip));
+  assert.ok(tip.v<1e-7);
   const stopped=await advance(28,'stopped');
-  assert.equal(stopped.dist,tip.dist);
+  assert.ok(Math.abs(stopped.dist-tip.dist)<1e-7);
+  await page.keyboard.up('Shift');
   await page.keyboard.up('w');
   await page.keyboard.down('s');
   assert.ok((await advance(60,'reverse')).s<38);
@@ -61,26 +66,26 @@ async function cross(browser,quality){
   await page.evaluate(([x,z])=>ride.hop(x,z,Math.PI/4),pierPoint(19,pierAxis));
   await page.keyboard.down('w');
   const side=await advance(100,'side');
-  assert.ok(Math.abs(side.t-.7)<.005&&Math.abs(side.s-19)<.005);
-  assert.equal(side.v,0);
+  assert.ok(Math.abs(side.t-(pierAxis+2.4-clearance))<.005&&Math.abs(side.s-19)<.005,JSON.stringify(side));
+  assert.ok(side.v<1e-7);
   await page.keyboard.up('w');
   // Approach the sagging net and the nearest arc of the south garden
-  // head-on. The wheels must stay on the accessible side in the rain.
+  // head-on. The walker must stay on the accessible side in the rain.
   await page.click('#bMap');
   await page.evaluate(()=>{for(let i=0;i<60;i++)ride.tick(.05)});
   await page.click('#bPlaces');
   await page.click('#streetMode');
   await page.click('[data-start="#southcourt"]');
   await page.evaluate(()=>{for(let i=0;i<6;i++)ride.tick(.05)});
-  for(const [z0,stop] of [[835.55,355.2],[837.42,270.62]]){
+  for(const [z0,stop] of [[835.55,355.8-clearance],[837.42,261.28+8.74+clearance]]){
     if(stop<300)await page.evaluate(()=>{
-      Object.assign(ride.bike,{x:275,z:837.42,h:-Math.PI/2,v:0});
+      Object.assign(ride.player,{x:275,z:837.42,h:-Math.PI/2,v:0});
       for(let i=0;i<30;i++)ride.tick(.05);
     });
     await page.keyboard.down('w');
     const [x,z,v]=await page.evaluate(()=>{
-      for(let i=0;i<260;i++)ride.tick(.05);
-      const {x,z,v}=ride.bike;
+      for(let i=0;i<340;i++)ride.tick(.05);
+      const {x,z,v}=ride.player;
       return [x,z,v];
     });
     await page.keyboard.up('w');
@@ -92,18 +97,18 @@ async function cross(browser,quality){
   for(const [a,b] of [[6.43,.25],[.25,6.43]]){
     const [x,z]=lookoutPoint(a,0),[X,Z]=lookoutPoint(b,0);
     await page.evaluate(start=>{
-      Object.assign(ride.bike,start);
+      Object.assign(ride.player,start);
       for(let i=0;i<18;i++)ride.tick(.05);
     },{x,z,h:Math.atan2(X-x,z-Z),v:0});
     await page.keyboard.down('w');
     const [distance,step,error]=await page.evaluate(([X,Z])=>{
-      const {bike,R}=ride;
+      const {player,R}=ride;
       let step=0,distance=Infinity;
       for(let i=0;i<100&&distance>.22;i++){
-        const y=bike.y;
+        const y=player.y;
         ride.tick(.05);
-        step=Math.max(step,Math.abs(y-bike.y));
-        distance=Math.hypot(bike.x-X,bike.z-Z);
+        step=Math.max(step,Math.abs(y-player.y));
+        distance=Math.hypot(player.x-X,player.z-Z);
       }
       ride.render();
       return [distance,step,R.getContext().getError()];

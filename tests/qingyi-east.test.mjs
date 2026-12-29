@@ -98,7 +98,7 @@ test('both scooter and pedestrian lines pass the divider, gate motors and statio
   }
 });
 
-test('the map bike and Cruise keep the existing junctions at both ends of 六街',()=>{
+test('the map walker and Cruise keep the existing junctions at both ends of 六街',()=>{
   const map=restoreMap(structuredClone(baked));
   assert.deepEqual(map.roads[78],r);
   assert.deepEqual([r.p[0],...r.p.slice(-2)],W.pts(data.roads[78][5]));
@@ -109,7 +109,7 @@ test('the map bike and Cruise keep the existing junctions at both ends of 六街
     assert.equal(f.r.i,to);
     const [x,z,dx,dz]=W.at(r,start+dir);
     const bike=mapBike(map,nearRoad,{x,z,h:Math.atan2(dx*dir,-dz*dir)});
-    for(let j=0;j<610&&bike.dist<r.len-3;j++){
+    for(let j=0;j<Math.ceil(r.len/(.05*1.8))&&bike.dist<r.len-3;j++){
       const [a,b]=W.at(r,start+dir*(bike.dist+3));
       bike.step(.05,1,0,Math.atan2(a-bike.x,bike.z-b));
       if(bike.x>=-260&&bike.x<=-200)assert.ok(bike.z> -248.5&&bike.z< -245);

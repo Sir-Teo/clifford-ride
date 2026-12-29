@@ -58,30 +58,29 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     open3D(target);
   };
   const pointers=new Map();
-  let beforeRide,rolling=false;
+  let beforeWalk,moving=false;
   const cycle=cycleControls($,world,lookup,t,(rider,store)=>{
     const changed=view.x!==rider.x||view.z!==rider.z;
     view.x=rider.x;view.z=rider.z;
     if(store)save();
-    // A turn at rest only rotates the DOM marker. Paint one exact frame
-    // after coasting stops, then leave the canvas alone.
-    if(changed||rolling)draw();
-    rolling=rider.v>0;
+    // Paint one exact frame after movement stops, then let the canvas rest.
+    if(changed||moving)draw();
+    moving=rider.v>0;
   });
   function toggleCycle(position){
     if(cycle.rider){
       const moved=cycle.rider.dist>.01;
       cycle.stop();
-      if(!moved){view=beforeRide.view;selected=beforeRide.selected}
-      else view.s=beforeRide.view.s;
-      beforeRide=null;
+      if(!moved){view=beforeWalk.view;selected=beforeWalk.selected}
+      else view.s=beforeWalk.view.s;
+      beforeWalk=null;
     }else{
       settle();
       closeSearch();
       if(!start)return;
       const rider=cycle.start(position||start);
       if(!rider)return;
-      beforeRide={view,selected,start};
+      beforeWalk={view,selected,start};
       view={x:rider.x,z:rider.z,s:Math.max(view.s,6)};
       selected=start=null;
       pointers.clear();canvas.classList.remove('panning');
@@ -95,7 +94,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     if(drawId)return;
     drawId=requestAnimationFrame(()=>{
       drawId=0;
-      painter.paint(view,lang(),selected,start,!!pointers.size||!!settleTimer||rolling,cycle.rider?.trail);
+      painter.paint(view,lang(),selected,start,!!pointers.size||!!settleTimer||moving,cycle.rider?.trail);
     });
   }
   function save(){
@@ -110,7 +109,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     const name=lang()==='en'?streetName(road):road;
     const title=selected?.[lang()]||name||nearby||t('Clifford Estates','祈福新邨');
     const distance=start?Math.round(Math.hypot(start.x-x,start.z-z)):0;
-    const detail=distance>8?t('Ride starts '+distance+' m away','骑行起点距此 '+distance+' 米'):
+    const detail=distance>8?t('Walk starts '+distance+' m away','步行起点距此 '+distance+' 米'):
       t('Panyu, Guangzhou','广州 · 番禺');
     photo.hidden=!(selected?.photo||selected?.tour);
     photo.classList.toggle('tour',!!selected?.tour);
@@ -124,7 +123,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
       selected?.approach&&floors?t('~'+floors+' floors','约 '+floors+' 层'):
       selected?.approximate?t('Approx. location','位置为估计'):floors?floors+t(floors===1?' floor':' floors',' 层'):null;
     const area=selected&&road&&title!==name?name:nearby!==title?nearby:'';
-    const unit=selected?.sharedNumber?t(' m',' 米'):t(' m to bike',' 米至起点');
+    const unit=selected?.sharedNumber?t(' m',' 米'):t(' m to start',' 米至起点');
     $('locDetail').textContent=note?[note,distance>8?distance+unit:area].filter(Boolean).join(' · '):
       distance>8?detail:area||detail;
   }
@@ -163,7 +162,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     selected=p;
     const zoom=p.type==='building'||p.type==='photo'||p.type==='view'?5:p.type==='zone'?1.3:p.type==='street'?2.7:1.7;
     let scale=Math.max(view.s,zoom);
-    // Frame the dry ride entrance with its landmark, even for a camera
+    // Frame the dry walking entrance with its landmark, even for a camera
     // beyond the shore. Don't change zoom during manual exploration.
     const bike=p.type==='view'&&rideStart(p.start);
     if(bike){
@@ -220,14 +219,14 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     selected=null;view=home();search.value='';closeSearch();move();settle();
   };
   $('exploreLang').onclick=toggle;
-  $('mapPlan').onclick=plan;
+  $('mapPlan').onclick=()=>{if(cycle.rider)cycle.reset();plan()};
   function depart(ride){
     if(mapRecovery==='no-webgl')return toggleCycle();
     settle();
     try{sessionStorage.setItem('clifford-map-zoom',String(view.s))}catch{}
     if(ride){
       const bike=cycle.rider;
-      const pos=bike?(bike.dist>.01?bike:beforeRide.start):start;
+      const pos=bike?(bike.dist>.01?bike:beforeWalk.start):start;
       if(pos)open3D(viewHash('bike',pos.x,pos.z,pos.h));
     }else open3D(viewHash('air',view.x,view.z,innerHeight*.73/view.s));
   }
@@ -331,7 +330,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     const unavailable=mapRecovery==='no-webgl';
     if(unavailable&&restored?.h!=null)toggleCycle(restored);
     const notice=$('mapNotice');
-    notice.textContent=unavailable?t('3D unavailable · 2D ride','三维不可用 · 地图骑行'):
+    notice.textContent=unavailable?t('3D unavailable · 2D walk','三维不可用 · 地图步行'):
       t('3D interrupted · Try 2D','三维已中断 · 可试二维');
     notice.hidden=false;
     const dismiss=()=>{notice.hidden=true};

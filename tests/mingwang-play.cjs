@@ -1,6 +1,6 @@
 // With the project served at RIDE_URL (default http://127.0.0.1:8791/):
 // CHROMIUM_PATH=/usr/bin/chromium node tests/mingwang-play.cjs [output-dir] [width]
-// Capture the manual start and first steering input.
+// Capture the manual start and first steps.
 // This checks simulation and camera motion, not real-time GPU throughput.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -42,17 +42,17 @@ async function play(page){
   const history=[];
   async function sample(label,frames){
     const {pose,stats,rows,png}=await page.evaluate(({frames,capture})=>{
-      const {bike,cam,look,tick,R}=ride;
+      const {player,cam,look,tick,R}=ride;
       const q=cam.quaternion.clone(),rows=[];
       let steps=0,maxStep=0,maxTurn=0;
       while(steps<frames){
-        const {x,z}=bike;
+        const {x,z}=player;
         q.copy(cam.quaternion);
         tick(1/60);
-        const distance=Math.hypot(bike.x-x,bike.z-z),angle=cam.quaternion.angleTo(q);
+        const distance=Math.hypot(player.x-x,player.z-z),angle=cam.quaternion.angleTo(q);
         maxStep=Math.max(maxStep,distance);
         maxTurn=Math.max(maxTurn,angle*60*180/Math.PI);
-        if(capture)rows.push([bike.x,bike.z,look.x,look.y,bike.v,distance,angle]);
+        if(capture)rows.push([player.x,player.z,player.h,look.y,player.v,distance,angle]);
         steps++;
       }
       let png;
@@ -63,12 +63,12 @@ async function play(page){
         png=R.domElement.toDataURL('image/png').split(',')[1];
         window.drawing=false;
       }
-      return {pose:{x:bike.x,z:bike.z,v:bike.v,h:bike.h,pan:look.x,mode:ride.mode},
+      return {pose:{x:player.x,z:player.z,v:player.v,h:player.h,pitch:look.y,mode:ride.mode},
         stats:{steps,maxStep,maxTurn},rows,png};
     },{frames,capture:!!folder});
     console.log(label,pose,stats);
     assert.equal(pose.mode,'ride');
-    assert(stats.maxStep<=.2,label+' jumped more than 20 cm');
+    assert(stats.maxStep<=4.2/60+1e-7,label+' exceeded sprint speed');
     if(folder){
       history.push(...rows);
       fs.writeFileSync(path.join(folder,label+'.png'),Buffer.from(png,'base64'));
@@ -79,28 +79,38 @@ async function play(page){
   const end=await sample('parked',180);
   assert.deepEqual(end,start);
   assert.equal(end.v,0);
-  if(folder)fs.writeFileSync(path.join(folder,'motion.json'),JSON.stringify(history));
 
-  // Drag to look around, then pedal, steer and brake.
+  // Turning changes the view heading. Strafing changes the direction
+  // of the body while keeping that view. Use a fixed pixel drag at every size.
   await page.mouse.move(width*.62,height*.45);
   await page.mouse.down();
-  await page.mouse.move(width*.33,height*.57,{steps:8});
+  await page.mouse.move(width*.62-110,height*.45+38,{steps:8});
   await page.mouse.up();
-  assert(Math.abs(await page.evaluate(()=>ride.look.x)-end.pan)>.15,'camera drag ignored');
-  const advance=n=>page.evaluate(n=>{for(let i=0;i<n;i++)ride.tick(1/60)},n);
+  const turn=await sample('turn',1);
+  assert(Math.abs(turn.h-end.h)>.15&&Math.abs(turn.pitch-end.pitch)>.05,'camera drag ignored');
+  const forward=(a,b)=>(b.x-a.x)*Math.sin(turn.h)-(b.z-a.z)*Math.cos(turn.h);
+  const across=(a,b)=>(b.x-a.x)*Math.cos(turn.h)+(b.z-a.z)*Math.sin(turn.h);
   await page.keyboard.down('w');
   await page.keyboard.down('a');
-  await advance(21);
+  const step=await sample('diagonal',16);
+  assert.equal(step.h,turn.h);
+  assert(forward(turn,step)>.29&&across(turn,step)<-.29,'diagonal step ignored');
+  assert(Math.abs(step.v-1.8)<.01,'walking speed');
   await page.keyboard.up('a');
-  await advance(115);
+  await page.keyboard.down('Shift');
+  const run=await sample('manual',20);
+  assert(forward(step,run)>1.25&&Math.abs(run.v-4.2)<.01,'running ignored');
+  await page.keyboard.up('Shift');
   await page.keyboard.up('w');
-  const pedal=await sample('manual',0);
-  assert(pedal.v>1&&Math.hypot(pedal.x-end.x,pedal.z-end.z)>.7,'pedalling ignored');
-  assert(Math.abs(pedal.h-end.h)>.05,'steering ignored');
+  const still=await sample('stopped',2);
+  assert.equal(still.v,0);
+  assert.equal(still.x,run.x);
+  assert.equal(still.z,run.z);
   await page.keyboard.down('s');
-  await advance(28);
+  const back=await sample('reverse',14);
   await page.keyboard.up('s');
-  assert(await page.evaluate(()=>ride.bike.v)<pedal.v*.65,'brake ignored');
+  assert(forward(run,back)<-.38&&Math.abs(back.v-1.8)<.01,'backward walking ignored');
+  if(folder)fs.writeFileSync(path.join(folder,'motion.json'),JSON.stringify(history));
   assert.deepEqual(errors,[]);
 }
 

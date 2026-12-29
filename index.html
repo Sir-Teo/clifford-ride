@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Qifu · 祈福新邨</title>
-<meta name="description" content="Explore the streets and gardens of 祈福新邨 in Panyu, Guangzhou. Choose a place to start riding.">
+<meta name="description" content="Explore the streets and gardens of 祈福新邨 in Panyu, Guangzhou. Explore on foot from street level.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23b8281c'/%3E%3Ctext x='4' y='24' fill='white' font-size='24'%3E福%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600&family=Noto+Sans+SC:wght@400;700&display=swap">
@@ -59,6 +59,9 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #hud{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:max(18px,env(safe-area-inset-bottom));display:flex;gap:14px;align-items:center;pointer-events:none;text-shadow:0 1px 6px rgba(0,0,0,.8)}
 #mini{width:100px;height:100px;border-radius:50%;border:2px solid rgba(255,255,255,.55);flex:none}
 #street{font-size:22px;font-weight:700;line-height:1.2}#zone{font-size:15px}
+#walkSchool{position:fixed;left:var(--ride-left);bottom:max(20px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;background:#12372fed;border:1px solid #a9d6bd77;border-radius:24px;min-height:46px;padding:0 18px;box-shadow:0 2px 8px #14231e40}
+#walkSchool svg{width:21px;height:21px;fill:none;stroke:#ffe3a2;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#walkSchool:hover,#walkSchool:focus-visible{background:#135546}
 #airAim{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;width:17px;height:17px;border-radius:50%;border:3px solid white;box-shadow:0 1px 6px #14231ecc,inset 0 0 3px #14231eaa;background:#ee673db3}
 #airTools{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));display:grid;gap:1px;border-radius:22px;box-shadow:0 2px 9px #14231e44;overflow:hidden}
 #airTools button{width:46px;height:46px;display:grid;place-content:center;font-size:24px;line-height:1;background:#152e28e8}
@@ -163,7 +166,7 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #planner.mapRide #closePlan,#mapLang{width:auto;font:inherit;padding:6px 10px;border-radius:14px}
 #mapLang{margin:0 8px 0 auto}
 @media(max-width:420px){#planner.mapRide #planTitle{font-size:18px}#planner.mapRide header button{font-size:14px}}
-/* The map stays interactive between the search bar and the ride controls. */
+/* The map stays interactive between the search bar and the walking controls. */
 #view.mapView{cursor:grab;background:#ebece1}
 #view.panning{cursor:grabbing}
 #explorer{
@@ -273,6 +276,12 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
 .roomBar{display:flex;align-items:center;gap:4px;border-radius:27px;padding:3px}
 .roomBar div{display:grid;text-align:center;min-width:103px;font-weight:600;font-variant-numeric:tabular-nums}
 #roomHelp{font-size:12px;font-weight:400;color:#d6e9e0}
+#schoolTour #roomWalk{width:auto;min-width:54px;padding:0 13px;border-radius:22px;font-size:14px;background:#376757}
+#schoolTour #roomWalk:hover{background:#498370}
+#schoolTour #roomWalk[aria-pressed="true"]{background:#e7f5da;color:#154636}
+#roomStick{position:absolute;left:var(--ride-left);bottom:max(108px,calc(env(safe-area-inset-bottom) + 96px));width:116px;height:116px;touch-action:none;cursor:grab;border-radius:50%;background:#15393266;box-shadow:0 0 0 1px #fff7 inset,0 2px 8px #1234}
+#roomStick i{display:block;position:absolute;left:36px;top:36px;width:44px;height:44px;border-radius:50%;background:#eff9f0e6;box-shadow:0 2px 7px #14352955;pointer-events:none}
+#roomStick svg{position:absolute;width:100%;height:100%;stroke:#fff;stroke-width:3}
 #schoolNote{border-radius:15px;font-size:12px;padding:3px 11px}
 #rideSchool{pointer-events:auto;border-radius:20px;min-height:38px;padding:0 16px;margin-top:5px;font-size:14px;background:#174838}
 @media(max-width:420px){
@@ -282,16 +291,50 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
 @media(max-width:365px){
   #schoolTour #nextRoom{display:none}
   #roomName{font-size:13px}
+  .roomBar{gap:1px}
+  #schoolTour #roomWalk{padding:0 9px;min-width:47px}
 }
 @media(max-height:440px){
   #schoolTour footer{display:flex;justify-content:center;bottom:max(6px,env(safe-area-inset-bottom))}
   #schoolNote{display:none}
+  #roomStick{bottom:72px}
+}
+@media(min-width:650px){
+  #roomStick{left:max(35px,var(--ride-left));bottom:max(34px,env(safe-area-inset-bottom))}
+}
+#campus{width:min(610px,94vw);max-height:calc(100dvh - 30px);border:none;padding:20px;border-radius:22px;background:#f6f6ed;color:#173c33;box-shadow:0 18px 70px #07181370}
+#campus[open]{display:flex;flex-direction:column}
+#campus::backdrop{background:#10251fd1}
+#campus header,#campus nav{display:flex;align-items:center;gap:6px}
+#campus h2{font-size:23px;line-height:1.14;margin:0 auto 0 0}
+#campus button{min-height:44px;padding:0 14px;background:#e2e9dc;color:#25463a;border-radius:24px;font-size:15px}
+#campus button:hover,#campus button:focus-visible{background:#c7dbcc;outline-offset:-3px}
+#campus #campusClose{font-size:24px;width:44px;padding:0}
+#campus nav button[aria-pressed=true]{background:#134d42;color:white}
+#campusCaption{margin:12px 0;font-size:14px;line-height:1.4;color:#355949}
+#campusList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin-top:14px;overflow-y:auto;overscroll-behavior:contain;gap:5px;scrollbar-width:thin;scrollbar-color:#688b79 transparent}
+#campusList button{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:66px;padding:10px 13px;line-height:1.17;border-radius:11px;background:#ebeee4;text-align:left;gap:4px}
+#campusList .related{background:#fae8bd}
+#campusList small{font-size:12px;color:#476354}
+#campusButton{background:#174838;min-height:42px;border-radius:22px;padding:0 14px;pointer-events:auto;margin:5px 5px 0 0;font-size:14px}
+@media(max-width:540px){
+  #campus{padding:14px}
+  #campusList button{font-size:14px;padding:8px 10px}
+  #campusButton,#rideSchool{padding:0 10px;font-size:13px;min-height:42px}
 }
 </style>
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="3D view of the estate"></canvas>
 <div id="pins"></div>
+<template id="campusTemplate">
+<dialog id="campus" aria-labelledby="campusHeading" aria-describedby="campusCaption">
+  <header><h2 id="campusHeading"></h2><button type="button" id="campusClose">×</button></header>
+  <p id="campusCaption"></p>
+  <nav><button id="grounds"></button><button id="indoors"></button></nav>
+  <div id="campusList"></div>
+</dialog>
+</template>
 <template id="roomTemplate">
 <dialog id="schoolTour" aria-labelledby="roomSchool">
   <div id="roomDrag" tabindex="0" role="application"></div>
@@ -304,11 +347,15 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
     </div>
     <button id="leaveRoom" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
   </header>
+  <div id="roomStick" aria-hidden="true" hidden>
+    <svg viewBox="0 0 116 116"><path d="m51 18 7-6 7 6M51 98l7 6 7-6M18 51l-6 7 6 7M98 51l6 7-6 7"/></svg><i></i>
+  </div>
   <footer>
     <div class="roomBar">
       <button id="prevRoomView" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
       <div><output id="viewNumber" aria-live="polite"></output><small id="roomHelp"></small></div>
       <button id="nextRoomView" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+      <button id="roomWalk" type="button" aria-pressed="false"></button>
       <button id="resetRoom" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
     </div>
     <small id="schoolNote"></small>
@@ -363,12 +410,13 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
     <div class="mapText"><strong id="locName" aria-live="polite"></strong><small id="locDetail"></small><small id="mapNotice" role="status" hidden></small></div>
     <button id="mapPhoto" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg><span class="screenReader"></span></button>
     <button id="mapCycle"><span></span></button>
-    <button id="rideHere"><svg viewBox="0 0 28 24"><circle cx="6" cy="16" r="5"/><circle cx="22" cy="16" r="5"/><path d="M6 16 12 7h7m-3-4h2l4 13M8 4h4m-2 0 5 12H6"/></svg><span></span></button>
+    <button id="rideHere"><svg viewBox="0 0 24 24"><circle cx="14" cy="4" r="2"/><path d="m5 12 2-3 5-1 3 4 4 1M12 8l-2 7-5 6m5-6 5 1 2 6"/></svg><span></span></button>
   </div>
   <div class="mapCredit"><span id="mapScale"></span><a href="https://www.openstreetmap.org/copyright" rel="license">© OpenStreetMap</a></div>
 </section>
-<div id="hud" hidden><canvas id="mini" width="264" height="264"></canvas><div><div id="street"></div><div id="zone"></div><button type="button" id="rideSchool" aria-haspopup="dialog" hidden></button>
+<div id="hud" hidden><canvas id="mini" width="264" height="264"></canvas><div><div id="street"></div><div id="zone"></div><button type="button" id="campusButton" aria-haspopup="dialog" aria-keyshortcuts="E" hidden></button><button type="button" id="rideSchool" aria-haspopup="dialog" hidden></button>
 </div></div>
+<button id="walkSchool" hidden><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 20h20M4 20V9l8-5 8 5v11M9 20v-6h6v6M12 4V1h5v2h-5"/><circle cx="12" cy="9" r="1.2"/></svg><span></span></button>
 <div id="airAim" aria-hidden="true" hidden></div>
 <div id="airTools" hidden>
   <button id="airNorth"><svg aria-hidden="true" viewBox="0 0 28 28"><path fill="#ff754e" d="M14 0 21 15 14 12 7 15Z"/><path fill="white" d="M14 28 7 15 14 12 21 15Z"/></svg></button>
@@ -378,7 +426,7 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
 </div>
 <div id="tools" hidden>
 <button id="bExplore"></button><button id="bRideHere" hidden></button><button id="bMap"></button><button id="bPlaces" aria-controls="places" aria-expanded="false"></button>
-<button id="bBell"></button>
+<button id="bRun" aria-pressed="false" aria-keyshortcuts="Shift"></button>
 <button id="bMore" aria-controls="secondary" aria-expanded="false">•••</button>
 <div id="secondary"><button id="bTime"></button><button id="bRain" aria-pressed="false" aria-keyshortcuts="R"></button><button id="bLang"></button><button id="bPause"></button></div>
 </div>
@@ -443,7 +491,7 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
   </details>
 </section>
 <div id="load"><p id="loadT" role="status">Opening Qifu</p><div id="bar"><i></i></div><button id="retry" hidden>Try again</button>
-<nav><a data-mode="explore" href="?quality=explore">Explore map</a><a data-mode="compact" href="?quality=compact">Compact 3D</a><a data-mode="map" href="?quality=map">Map ride</a></nav></div>
+<nav><a data-mode="explore" href="?quality=explore">Explore map</a><a data-mode="compact" href="?quality=compact">Compact 3D</a><a data-mode="map" href="?quality=map">Walking routes</a></nav></div>
 <script type="module">
 // Catch module download failures as well as exceptions during world assembly.
 const screen = document.getElementById('load');
@@ -456,7 +504,7 @@ screen.addEventListener('click',event=>{
   location.replace(link.href);
 });
 function showFailure(error) {
-  console.error('Ride startup failed', error);
+  console.error('Game startup failed', error);
   if (screen.classList.contains('failed')) return;
   screen.style.removeProperty('opacity');
   if(!screen.isConnected)document.body.append(screen);
@@ -464,10 +512,10 @@ function showFailure(error) {
   try { zh = localStorage.getItem('ride-lang') === 'zh'; } catch {}
   const messages = {
     file: ['Start a local web server in the game folder and open the game through localhost.', '请在游戏文件夹中启动本地服务器，然后通过 localhost 打开游戏。'],
-    context: ['The graphics connection was lost. Reopen the ride in compact mode.', '图形连接已中断。请使用轻量版重新打开骑行。'],
+    context: ['The graphics connection was lost. Reopen the game in compact mode.', '图形连接已中断。请使用轻量版重新打开游戏。'],
     webgl: ['This browser could not start WebGL 2. Enable hardware acceleration or try another browser.', '浏览器无法启动 WebGL 2。请开启硬件加速，或换一个浏览器再试。'],
     map: ['The map did not load. Check your connection and try again.', '地图加载失败，请检查网络连接后重试。'],
-    game: ['The ride could not start. Check your connection and try again.', '游戏启动失败，请检查网络连接后重试。']
+    game: ['The game could not start. Check your connection and try again.', '游戏启动失败，请检查网络连接后重试。']
   };
   const stage = location.protocol === 'file:' ? 'file' : error?.rideStage;
   refreshLinks();
@@ -481,7 +529,7 @@ function showFailure(error) {
   button.hidden = false;
   const recover=stage==='context'||!['file','map','webgl'].includes(stage);
   if(recover)screen.querySelector('[data-mode="compact"]').hidden=true;
-  if(recover)button.textContent=zh?'打开轻量版':'Open compact ride';
+  if(recover)button.textContent=zh?'打开轻量版':'Open compact game';
   button.onclick=()=>{
     const target=new URL(location.href);
     if(recover)target.searchParams.set('quality','compact');
@@ -506,7 +554,7 @@ function refreshLinks(){
       target.hash=last||'';
     }
     link.href=target;
-    link.textContent=mode==='explore'?(zh?'自由地图':'Explore map'):mode==='map'?(zh?'地图骑行':'Map ride'):(zh?'轻量三维':'Compact 3D');
+    link.textContent=mode==='explore'?(zh?'自由地图':'Explore map'):mode==='map'?(zh?'步行路线':'Walking routes'):(zh?'轻量三维':'Compact 3D');
   }
 }
 async function start(){

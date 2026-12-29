@@ -31,6 +31,7 @@ const url=process.env.RIDE_URL||'http://127.0.0.1:8791/';
       assert(requests.some(r=>r.includes('/bundles/map.json')));
       assert(!requests.some(r=>/world\.json|three\.module/.test(r)));
     }
+    assert.equal(await page.textContent('#rideTrip'),'Preview walk');
     await page.locator('#rideTrip').tap();
     await page.waitForSelector('#positionDot:visible');
     await page.locator('#rideTrip').tap();
@@ -38,7 +39,7 @@ const url=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     await page.locator('#swapTrip').tap();
     assert.equal(await page.inputValue('#scrub'),'0');
     await page.locator('#mapLang').tap();
-    assert.equal(await page.textContent('#planTitle'),'地图骑行');
+    assert.equal(await page.textContent('#planTitle'),'步行路线');
     assert.equal(await page.getAttribute('#tripMap','aria-label'),'千色园 → 祈福大道正门');
     await page.selectOption('#tripFrom',await page.inputValue('#tripTo'));
     assert(await page.isDisabled('#rideTrip'));
