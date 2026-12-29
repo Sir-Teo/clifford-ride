@@ -102,7 +102,7 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     const p=(u,v)=>[x+u*w/2,y,z+v*d/2];
     buf(m).quad(p(-1,1),p(1,1),p(1,-1),p(-1,-1),[0,1,0],coords,color(tint));
   }
-  draw({V,lin,cv,tx,buf,box,cyl,beam,art,mats,panel,plane,compact});
+  draw({V,lin,cv,tx,buf,box,cyl,beam,art,mats,panel,plane,compact,scene});
   const sky=new T.HemisphereLight(0xfffbf4,0xd5d1d0,2.25);
   const sun=new T.DirectionalLight(0xfffbf6,1.38);
   sun.position.set(7,9,4);

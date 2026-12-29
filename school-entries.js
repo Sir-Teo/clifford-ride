@@ -7,8 +7,8 @@ import {schoolDirectory} from './school-directory.js';
 const east=Math.PI/2,west=-east;
 export const foyers={
   upper:['Upper Elementary','小学高年级部','classroom','stacks','robotics','calligraphy','computers'],
-  high:['Secondary studies','中学部','secondary','science','lab'],
-  sports:['Recreation Center','体艺综合楼','hall','fitness','stage','arena']
+  high:['Secondary studies','中学部','secondary','science','lab','dining'],
+  sports:['Recreation Center','体艺综合楼','hall','fitness','stage','arena','dance']
 };
 export const entrances=[
   ...passageRooms,
@@ -90,6 +90,7 @@ export function makeFoyer(W,id){
   const {box,panel,art}=W,b=(...args)=>box('plain',...args);
   W.mats.hallPanes=W.mats.glow.clone();
   const col={sports:'#416388',high:'#35616e',upper:'#297967'}[id];
+  const doors=foyerDoors(id);
   b(0,-.15,-5,4.68,.15,10.42,'#d9d3bf');
   b(0,3.27,-5,4.88,.18,10.52,cream);
   for(let i=0;i<16;i++)b(0,.001,-.125-i*.65,4.68,.002,.009,'#aea48f');
@@ -102,7 +103,9 @@ export function makeFoyer(W,id){
     b(2.308*s,1,-5,.075,.11,10.4,col);
     b(2.31*s,0,-5,.097,.135,10.4,'#798987');
     b(1.947*s,.004,-5,.061,.004,10.36,col);
-    for(const z of [-1.15,-5.04,-8.9,...(id==='high'||id==='sports'&&s>0?[-6.91]:[])]){
+    const panes=[-1.15,-5.04,-8.9];
+    if(!doors.some(d=>d.z===-6.91&&Math.sign(d.x)===s))panes.push(-6.91);
+    for(const z of panes){
       b(2.31*s,1.19,z,.09,1.74,1.48,trim);
       box('hallPanes',2.251*s,1.23,z,.035,1.64,1.4,'#d7e9e9');
       for(const h of [1.23,2.39,2.86])b(2.208*s,h,z,.084,.049,1.43,cream);
@@ -148,7 +151,7 @@ export function makeFoyer(W,id){
       }
     }
   }
-  roomDoors(W,[...foyerDoors(id),{id:'exit',x:0,z:.04,h:Math.PI}]);
+  roomDoors(W,[...doors,{id:'exit',x:0,z:.04,h:Math.PI}]);
 }
 
 // Original subject illustrations, one pair per wing. They also make a

@@ -7,3 +7,13 @@ The first viewpoint looks past the stainless serving counter toward the corner w
 [The reconstruction](../school-cafeteria.js) uses an estimated 11.8 × 10.44 m footprint, four table rows and a tiled floor. Table lengths, seat count, service trays and covers, fixture spacing and unseen walls are estimates. The pale inserts and orange tray interpret indistinct shapes. The grid on the cabinet is a drawing with no menu or personal information. The image is a reference only.
 
 The six viewpoints include the serving counter and a close look at a table. The scene uses shared material batches and procedural textures. Daylight and contact shadows are painted into the floor and table surfaces.
+
+## Sports day dining hall
+
+[Look along the window tables](https://teozeng.dev/clifford-ride/#school/dining) and compare [03:42 in the sports day film](https://www.bilibili.com/video/BV1CJ41127ms/?t=222). The upload dates to November 2019 and identifies the 2018 cohort. The title notes that the colour has been reworked. The filming date is uncertain.
+
+The camera looks along a pale tabletop past tapered steel cups. Awning windows fill the right wall. White columns, pairs of ceiling lights and two blue fixtures help place the far end. The [view across the tables](https://teozeng.dev/clifford-ride/#school/dining/2) uses [04:03](https://www.bilibili.com/video/BV1CJ41127ms/?t=243) for the upper windows, service cabinets and framed vertical notices. The chairs have curved backs and slender legs. The gallery photograph above shows fixed seats. The school describes several cafeterias, and the two sources could show different sections or furnishings from different dates.
+
+The [tray close-up](https://teozeng.dev/clifford-ride/#school/dining/3) takes its red and white cartons from [03:46](https://www.bilibili.com/video/BV1CJ41127ms/?t=226). The [drinking station](https://teozeng.dev/clifford-ride/#school/dining/4) follows [04:42](https://www.bilibili.com/video/BV1CJ41127ms/?t=282), where a blue pipe, three taps, a red indicator and a food poster appear behind the tables. The meal, unbranded cartons, poster illustrations and Chinese messages are original interpretations. The footage supplies no readable menu or reliable room dimensions.
+
+The [model](../school-dining.js) fits eight tables and 144 seats into an estimated 15.5 × 18.5 m room. Six viewpoints share the walkable floor. The entrance through the [Secondary studies lobby](https://teozeng.dev/clifford-ride/#campus/high) is a game connection. The film does not establish which building housed the room. The [tests](../tests/school-dining.test.mjs) check the view along the table, the drinking station and the route between all six viewpoints in both graphics modes.

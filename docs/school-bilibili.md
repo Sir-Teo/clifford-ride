@@ -13,6 +13,19 @@ Dates in the view names identify the uploads. The scenes combine details from se
 | [West bus lanes](https://teozeng.dev/clifford-ride/#buses2022) | [绿怡花园 flyover · 02:25](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=145) | Five yellow roofs between the school and 学院路. [Walk among the buses](https://teozeng.dev/clifford-ride/#campus/coaches) or compare the [empty west yard](https://teozeng.dev/clifford-ride/#campus/west). |
 | [North junction](https://teozeng.dev/clifford-ride/#busone2023) | [村巴1号线 · 06:14](https://www.bilibili.com/video/BV19h4y1D7Ha/?t=374) | Look east along 鸿福路 toward the truss bridge. The turn into 学院路 is on the right. Walk nearby to head south along the school. |
 
+## Inside the school
+
+Fourteen indoor views include a timestamp below the camera controls. Open it to see the corresponding detail in a separate tab. **Walk** starts at the camera position. Some views face back along the room or bring a distant object closer.
+
+| In the game | Compare with the film |
+| --- | --- |
+| [Dance studio](school-dance.md) | Face the [mirror](https://teozeng.dev/clifford-ride/#school/dance) at [08:10](https://www.bilibili.com/video/BV1w4411K7jb/?t=490). Look back at the [curtains](https://teozeng.dev/clifford-ride/#school/dance/2), follow the [window barre](https://teozeng.dev/clifford-ride/#school/dance/3), then inspect the [glass](https://teozeng.dev/clifford-ride/#school/dance/4) and [doorway](https://teozeng.dev/clifford-ride/#school/dance/6). |
+| [Sports day dining hall](school-dining.md#sports-day-dining-hall) | Compare [the window table](https://teozeng.dev/clifford-ride/#school/dining) with [03:42](https://www.bilibili.com/video/BV1CJ41127ms/?t=222). The other views show the [chairs](https://teozeng.dev/clifford-ride/#school/dining/2), [lunch tray](https://teozeng.dev/clifford-ride/#school/dining/3) and [water taps](https://teozeng.dev/clifford-ride/#school/dining/4). The [cafeteria](https://teozeng.dev/clifford-ride/#school/cafeteria) follows a different photograph. The two sources may show different rooms or changes over time. |
+| [Art studio](school-studios.md#the-art-studio-in-the-graduation-film) | Compare [the room](https://teozeng.dev/clifford-ride/#school/art) from the opposite end with [01:40](https://www.bilibili.com/video/BV1w4411K7jb/?t=100). Look for the [drawing tablet](https://teozeng.dev/clifford-ride/#school/art/2), [paint trays](https://teozeng.dev/clifford-ride/#school/art/6) and [easels](https://teozeng.dev/clifford-ride/#school/art/7). |
+| [Robotics exhibit](https://teozeng.dev/clifford-ride/#school/robotics/5) | Compare the raised bicycle platform with [00:33](https://www.bilibili.com/video/BV1n3XeBtEWA/?t=33) in the 2026 film. |
+
+The indoor links point to the shots that informed the furnishings. The lobby doors, room dimensions and equipment positions are estimates. The [walking guide](school-tour.md) explains how to reach each room in the game.
+
 ## Three school films
 
 **30 November 2018 · 致我们洒在这里的青春**. [The first pass through Gate 1](https://www.bilibili.com/video/BV1ft411Q7r5/?t=2) places Administration straight ahead. The [close-up at 01:28](https://www.bilibili.com/video/BV1ft411Q7r5/?t=88) shows slotted drains beside the curved lawn and straight paving. After the drone shot the camera turns back to the opposite [小学 entrance at 01:49](https://www.bilibili.com/video/BV1ft411Q7r5/?t=109). The [plaza notes](academy-plaza.md) explain the north step, pillars, cladding and the two sets of lettering. Only the film view changes the sign. The walk uses the gallery version.

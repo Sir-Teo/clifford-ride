@@ -1,0 +1,392 @@
+// Sports day, 03:42–04:45. Local room axes, inferred floor plan and exit.
+// The gallery's backless benches remain in school-cafeteria.js.
+import {DoubleSide} from './lib/three.module.min.js';
+
+export const diningViews=[
+  [4.982,1.094,17.43,356.4,-3.85,42.5],
+  [6.082,1.126,13.58,304,-.9,32],
+  [6.01,1.157,14.716,246,-18,31],
+  [-4.91,1.48,8.98,233,-8,59],
+  [-6.31,1.68,1.16,128,-9,62],
+  [0,1.63,14.87,0,-6,64]
+];
+
+const pi=Math.PI,sides=[-1,1],uv=[[0,0],[1,0],[1,1],[0,1]];
+const rows=[-4.92,-2.38,2.38,4.92],runs=[4.72,12.995];
+const tops=rows.flatMap(x=>runs.map(z=>[x,z]));
+const trays=[[5.095,14.965,true],[4.749,14.26,true],[2.566,5.88,false],[-2.206,9.999,true],[-4.703,3.895,false]];
+const columnStations=[1.721,9.959,15.836];
+const bays=[1.85,5.55,9.25,12.95,16.65];
+const ivory='#f8f2e6',frame='#8a9598',dark='#282c30',steel='#bdc4c6';
+
+// Nine places on each side of each run. Keep the central and window-side
+// aisles open and leave a cross aisle by the middle pair of columns.
+const seatZ=(z,i)=>z+(i-4)*.72;
+const cupZ=(z,i)=>z+(i-1.5)*1.64;
+function finishes({art,compact,plane}){
+  function pool(g,x,y,w,h,c){
+    g.save();g.translate(x,y);g.scale(w,h);
+    const a=g.createRadialGradient(0,0,0,0,0,1);
+    a.addColorStop(0,c);a.addColorStop(.3,c);a.addColorStop(1,c.slice(0,7)+'00');
+    g.fillStyle=a;g.fillRect(-1,-1,2,2);g.restore();
+  }
+  art('diningFloor',compact?620:992,compact?740:1184,(g,w,h)=>{
+    g.scale(w/15.5,h/18.5);g.translate(7.75,0);
+    g.fillStyle='#948e82';g.fillRect(-7.75,0,15.5,18.5);
+    for(let i=-13;i<13;i++)for(let j=0;j<31;j++){
+      g.fillStyle=['#e3e1d9','#dad8d2','#dfddd5'][Math.abs(i*31+j*7+i*j)%3];
+      g.fillRect(i*.6,j*.6,.592,.592);
+    }
+    for(const s of sides){
+      pool(g,7.72*s,9.25,1.39,21,'#503d2f64');
+      pool(g,0,9.25+s*9.28,17,.719,'#503d2f50');
+      for(const z of columnStations)pool(g,1.117*s,z,.784,.758,'#4e3c2d92');
+    }
+    for(const z of bays)pool(g,6.91,z,4.49,2.074,'#f3fcffbf');
+    for(const x of rows)for(const z of runs){
+      pool(g,x,z,1.221,4.042,'#46332972');
+      for(let i=0;i<9;i++)for(const s of sides){
+        const u=x+s*.584,v=seatZ(z,i);
+        pool(g,u,v,.438,.443,'#241f2056');
+        for(const a of sides)for(const b of sides)pool(g,u+.186*a,v+.166*b,.084,.094,'#34221b89');
+      }
+    }
+    for(const z of [3.11,6.48,11.422,15.378])pool(g,-7.35,z,.888,2.345,'#28343a91');
+  });
+  plane('diningFloor',0,0,9.25,15.5,18.5);
+  // One strip per tabletop. The dark stroke at a tray's foot softens
+  // toward the aisle while the window edge picks up a cool reflection.
+  art('ash',compact?648:972,compact?640:960,(g,w,h)=>{
+    g.scale(w/648,h/640);
+    for(const [x,z] of tops){
+      const a=g.createLinearGradient(0,0,0,80);
+      for(const [v,c] of [[0,'#c9b297'],[.08,'#f8e9d8'],[.24,'#e9d7c0'],[.83,'#f2e1cc'],[1,'#d8b895']])a.addColorStop(v,c);
+      g.fillStyle=a;g.fillRect(0,0,648,80);
+      for(let i=0;i<320;i++){
+        g.fillStyle=i%2?'#e2b48724':'#fff9e815';g.fillRect(i*811%648,(i*9.12)%80,28+.2*i,.29);
+      }
+      for(let i=0;i<4;i++)pool(g,324+100*cupZ(0,i),40,10,7,'#47341fa7');
+      for(const [X,Z,milk] of trays)if(Math.abs(x-X)<.4&&Math.abs(z-Z)<3.24){
+        const u=324+100*(Z-z),v=40-100*(X-x);
+        g.save();g.shadowBlur=w*.007;g.shadowColor='#432f19';g.fillStyle='#654b3d';
+        g.fillRect(u-21,v-14,42,29);
+        if(milk)g.fillRect(u+25,v-9,8,7);
+        g.restore();
+      }
+      g.translate(0,80);
+    }
+  });
+}
+
+// A continuous pressed shell curls upward from the front lip into a
+// rounded backrest. Share vertices along both curves for a soft reflection.
+function chairs({mats,buf,beam,V,lin}){
+  const plastic=mats.shell=mats.metal.clone();
+  plastic.side=DoubleSide;plastic.shininess=34;plastic.specular.setHex(0x656e73);
+  const shell=buf('shell');
+  const path=[[-.202,.409,.157],[-.19,.438,.196],[-.109,.444,.208],[.079,.421,.208],
+    [.154,.44,.193],[.186,.505,.171],[.189,.582,.169],[.184,.687,.202],[.209,.793,.208],
+    [.214,.821,.182],[.228,.824,.172]];
+  const across=[-1,-.82,0,.82,1],colours=['#425b70','#542d2b','#483033','#506c7b','#4a5053'].map(lin);
+  let index=0;
+  for(const x of rows)for(const z of runs)for(let i=0;i<9;i++)for(const s of sides){
+    const n=index++,angle=.065*Math.sin(11*n),c=Math.cos(angle),d=Math.sin(angle);
+    const X=x+s*(.581+.03*Math.cos(3*n)),Z=seatZ(z,i)+.019*Math.cos(7*n);
+    const point=(u,y,v)=>V(X+s*c*u+d*v,y,Z+c*v-s*d*u);
+    const col=colours[(n*7+(i%3))%colours.length];
+    for(let j=0;j<path.length;j++){
+      const [u,y,w]=path[j],a=path[Math.max(j-1,0)],b=path[Math.min(j+1,path.length-1)];
+      const len=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=(a[1]-b[1])/len,ny=(b[0]-a[0])/len;
+      for(const [k,t] of across.entries()){
+        const bow=t*t,nz=-t*(j>4?.31:.16),q=1/Math.hypot(1,nz);
+        const p=point(u+bow*(j>4?-.032:.009),y+bow*(j>7?-.017:.018),w*t);
+        const light=(j<5?.71:.91)+(j===9?.38:.1*bow);
+        const sheen=(j===9?.28:j===8?.105:j===7?.061:.008)*(1-.68*bow);
+        const h=shell.v(p.x,p.y,p.z,(nx*s*c+nz*d)*q,ny*q,(nz*c-nx*s*d)*q,0,0,
+          col[0]*light+sheen*.32,col[1]*light+sheen*.73,col[2]*light+sheen);
+        if(k&&j)shell.tri(h-6,h-5,h,h-6,h,h-1);
+      }
+    }
+    for(const a of sides)for(const b of sides)
+      beam('metal',point(.19*a,.016,.169*b),point(.133*a,.423,.145*b),.021,.022,dark);
+    beam('metal',point(0,.39,-.171),point(0,.39,.171),.285,.038,dark);
+  }
+}
+
+// Uneven highlights wrap around a tapered steel tumbler. A pair of
+// folded white slips project just beyond the rolled lip at 04:42.
+function tumbler({buf,lin,box},x,z){
+  const b=buf('metal');
+  const bands=['#b4ac99','#fff9eb','#a0a4a4','#4a505a','#b3c0c5','#ecede8','#b4b3a4','#e5ebeb','#505460','#a0a9a9'];
+  const pt=(a,r,y)=>[x+r*Math.cos(a),y,z+r*Math.sin(a)];
+  for(let i=0;i<10;i++){
+    const u=i*pi/5,v=(i+1)*pi/5,a=(u+v)/2;
+    const p=pt(u,.05,.91),q=pt(v,.05,.91);
+    b.quad(pt(u,.032,.774),pt(v,.032,.774),q,p,[Math.cos(a),-.13,Math.sin(a)],uv,lin(bands[i]),undefined,[.57,.62,1,1]);
+    b.quad(p,q,pt(v,.044,.91),pt(u,.044,.91),[0,1,0],uv,lin(steel));
+    b.quad(pt(u,.044,.91),pt(v,.044,.91),pt(v,.001,.861),pt(u,.001,.861),[-Math.cos(a),.78,-Math.sin(a)],uv,lin('#454950'));
+  }
+  for(const s of sides)box('plain',x+.007*s,.888,z,.058,.05,.013,ivory,s*.32,0,-s*.12);
+}
+
+function tables(W){
+  const {box,plane}=W;
+  for(const [j,[x,z]] of tops.entries()){
+    const v=1-j/8,V=v-.125;
+    box('plain',x,.736,z,.8,.036,6.48,'#bb9571');
+    plane('ash',x,.774,z,.8,6.48,'#fffafa',[[1,V],[1,v],[0,v],[0,V]]);
+    for(const s of sides){
+      box('metal',x+.32*s,.681,z,.043,.057,6.383,dark);
+      for(const k of [-1,0,1])box('metal',x+.317*s,.008,z+3.13*k,.043,.687,.046,dark);
+    }
+    for(let i=0;i<4;i++)tumbler(W,x,cupZ(z,i));
+  }
+  chairs(W);
+}
+
+// Original illustrations for the indistinct food posters. One atlas also
+// holds the framed column messages and the unbranded red milk carton.
+function notices({art,box,panel}){
+  const captions=['珍惜粮食','文明用餐','节约用水','保持整洁'];
+  art('notices',1024,768,g=>{
+    g.fillStyle='#fff9ea';g.fillRect(0,0,1024,768);
+    const dot=(x,y,r,c)=>{
+      g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,2*pi);g.fill();
+    };
+    for(let j=0;j<2;j++){
+      g.save();g.translate(j*512,0);
+      const ink=j?'#c06032':'#207560';
+      g.fillStyle=j?'#fff1d8':'#ddf2ed';g.fillRect(4,4,504,370);
+      g.fillStyle=ink;g.font='bold 42px sans-serif';g.fillText(j?'五色蔬果':'营养早餐',30,65);
+      g.font='bold 17px sans-serif';g.fillText(j?'Fruit & vegetables':'Breakfast',282,62);
+      dot(173,221,133,'#8ab6a5');dot(173,219,130,'#fffcf6');
+      dot(173,219,112,'#ecdcbe');
+      for(let i=0;i<15;i++){
+        const a=i*.419;
+        dot(173+92*Math.cos(a),218+92*Math.sin(a),21,i%3?'#729e41':'#c6cc51');
+      }
+      if(j){
+        for(const [x,y,c] of [[133,178,'#d74c34'],[201,181,'#ffb53c'],[156,254,'#df7123'],[224,248,'#d43732']]){
+          dot(x,y,41,c);dot(x-13,y-14,8,'#fff4b5');
+          g.fillStyle='#547739';g.beginPath();g.ellipse(x+14,y-37,22,8,-.7,0,pi*2);g.fill();
+        }
+      }else{
+        for(let i=-1;i<=1;i++){
+          g.save();g.translate(173+48*i,221);g.rotate(.31);
+          g.fillStyle='#bf6a43';g.beginPath();g.ellipse(0,4,32,76,0,0,2*pi);g.fill();
+          g.fillStyle='#ec955f';g.beginPath();g.ellipse(0,0,28,71,0,0,2*pi);g.fill();
+          for(let k=-2;k<=2;k++){g.fillStyle='#f9c782';g.fillRect(-18,k*22,30,5)}
+          g.restore();
+        }
+      }
+      g.fillStyle=ink;
+      for(const [i,t] of (j?['红番茄','青苹果','甜橙']:['谷物','牛奶','鸡蛋']).entries()){
+        g.font='bold 27px sans-serif';g.fillText(t,353,154+i*74);
+        g.fillRect(354,167+i*74,85,3);
+      }
+      g.restore();
+    }
+    g.textAlign='center';
+    for(const [i,t] of captions.entries()){
+      const x=i*192;
+      g.fillStyle='#4c8966';g.fillRect(x+6,396,180,360);
+      g.fillStyle='#fbf3dc';g.fillRect(x+10,400,172,352);
+      g.fillStyle='#2d7962';g.font='bold 65px serif';
+      for(let k=0;k<t.length;k++)g.fillText(t[k],x+96,489+k*73);
+      g.fillStyle='#ae503a';g.fillRect(x+141,703,20,20);
+    }
+    g.fillStyle='#cf3934';g.fillRect(768,384,256,384);
+    g.fillStyle='#fffdf7';
+    g.beginPath();g.moveTo(768,384);g.lineTo(1024,384);g.lineTo(1024,449);
+    g.quadraticCurveTo(932,450,896,526);g.quadraticCurveTo(862,450,768,449);g.fill();
+    g.font='bold 66px sans-serif';g.fillText('牛奶',896,621);
+    g.font='bold 35px sans-serif';g.fillText('MILK',896,672);
+    g.fillRect(831,707,130,4);
+  });
+  const image=(x,y,z,w,h,a,i)=>{
+    const c=Math.cos(a),s=Math.sin(a),u=i<2?.5*i:(i-2)*.1875,v=i<2?.5:0,U=u+(i<2?.5:.1875);
+    box('plain',x,y-.024,z,w+.045,h+.048,.049,i<2?'#cac6b7':'#997958',a);
+    panel('notices',x+.026*s,y,z+.026*c,w,h,a,'#fffdf8',[[u,v],[U,v],[U,v+.5],[u,v+.5]]);
+  };
+  for(const s of sides)for(const [i,z] of columnStations.entries()){
+    if(s<0||i===0)image(s*1.117,1.615,z+.319,.48,1.043,0,2+i);
+    if(s>0||i===2)image(s*1.117,1.615,z-.319,.48,1.043,pi,2+(i+1)%4);
+    if(i!==0)image(s*1.436,1.615,z,.421,.942,s*pi/2,2+(i+2)%4);
+  }
+  for(const [i,z] of [3.87,10.73,11.967,15.42].entries())image(-7.705,1.351,z,1.043,.771,pi/2,i%2);
+  for(const [x,i] of [[-.34,1],[-4.896,0]])image(x,1.468,.047,1.478,1.098,0,i);
+  for(const x of [4.21,-3.453]){
+    box('plain',x,1.985,.095,.924,.476,.189,frame);
+    box('glow',x,2.035,.193,.836,.345,.026,'#80dfed');
+    for(let k=0;k<5;k++)box('metal',x,2.071+k*.07,.215,.874,.017,.031,steel);
+    for(const s of sides)box('metal',x+.3*s,2.456,.083,.019,.964,.025,steel);
+  }
+}
+
+function drinkingWater({box,cyl}){
+  const x=-7.437,z=10.713;
+  const m=(...p)=>box('metal',...p);
+  m(x,.011,z,.58,.754,1.109,steel);
+  m(x,.756,z,.615,.048,1.147,'#7e8b91');
+  m(x-.228,.793,z,.173,.396,1.112,steel);
+  m(x-.113,1.16,z,.231,.055,1.135,'#c3cbd1');
+  for(const s of [-1,0,1]){
+    const Z=z+.352*s;
+    m(x-.011,1.041,Z,.236,.034,.04,frame);
+    cyl('metal',x+.094,.961,Z,.026,.097,steel,9);
+    m(x-.025,1.065,Z,.079,.042,.052,'#276580');
+    cyl('metal',x+.096,.796,Z,.083,.014,'#374040',12);
+  }
+  m(x+.302,.514,z,.035,.181,.296,dark);
+  box('glow',x+.323,.567,z,.012,.082,.099,'#ef493a');
+  for(let i=0;i<6;i++)m(x+.294,.11+i*.034,z,.024,.015,.486,frame);
+  cyl('plain',-7.64,0,z+.669,.026,3.42,'#307ea2',8);
+}
+
+// The high windows and white columns continue behind the warming
+// cabinets. Trays can be collected from the end beside the water taps.
+function service({box,beam,V,cyl}){
+  const m=(...p)=>box('metal',...p);
+  for(const [i,z] of [4.316,15.05].entries()){
+    const x=-7.066;
+    m(x,.153,z,.884,.675,4.095,'#b6bcbf');
+    m(x,.806,z,1.025,.075,4.217,steel);
+    for(const s of sides){
+      for(const t of sides)m(x+.371*s,0,z+1.91*t,.055,.181,.058,frame);
+      m(x+.451,.159,z+s,.023,.592,1.909,'#929ca3');
+      m(x+.474,.65,z+s+.67,.044,.036,.324,dark);
+    }
+    for(let k=-2;k<=2;k++){
+      const Z=z+.581*k;
+      m(x,.881,Z,.763,.032,.532,frame);
+      m(x,.913,Z,.697,.023,.478,'#e0ded6');
+      for(const s of sides)m(x,.936,Z+s*.067,.021,.043,.021,frame);
+      m(x,.973,Z,.019,.021,.156,frame);
+    }
+    for(const u of [-1.635,0,1.635])for(const s of sides)
+      beam('metal',V(x+s*.432,.875,z+u),V(x+s*.287,1.403,z+u),.031,.03,frame);
+    m(x,1.392,z,.696,.046,3.369,'#b5c2c8');
+    for(const s of sides)m(x,1.127,z+1.634*s,.646,.449,.027,'#9a9e9e');
+    for(let j=0;j<7;j++)cyl('plain',x,1.443+j*.027,z-.84+i,.143,.037,ivory,14,.163);
+    for(let j=0;j<9;j++)m(x,.88+j*.024,z+(i?-1.891:1.891),.4,.018,.297,steel);
+  }
+  for(const z of [1.34,7.732,12.64,17.45]){
+    box('plain',-7.442,0,z,.591,3.42,.542,ivory);
+    box('plain',-7.442,0,z,.617,.127,.56,frame);
+  }
+}
+
+function meal({box,cyl,buf,lin,panel},x,z,milk){
+  // A shallow divided metal tray with chopsticks and a bun.
+  const m=(...p)=>box('metal',...p);
+  m(x,.776,z,.302,.023,.426,'#839095');
+  for(const s of sides){
+    m(x+.146*s,.79,z,.014,.029,.429,steel);
+    m(x,.79,z+.206*s,.284,.029,.014,steel);
+    box('plain',x+.103+s*.009,.802,z-.021,.007,.008,.246,'#96613a',.046);
+  }
+  m(x-.031,.799,z,.012,.023,.41,steel);
+  m(x-.087,.799,z-.012,.114,.024,.011,steel);
+  // A pleated bun, orange segments and greens for the estimated meal.
+  const side=buf('plain');
+  for(let i=0;i<24;i++){
+    const a=i*pi/12,b=a+pi/12;
+    const point=(v,h,r)=>[x+.031+r*Math.cos(v),h,z+.078+r*Math.sin(v)];
+    const base=v=>point(v,.799,.046),rim=v=>point(v,.835,.057),fold=v=>point(v,.862,.044-.004*Math.cos(v*12));
+    const n=t=>[Math.cos(a)*Math.cos(t),Math.sin(t),Math.sin(a)*Math.cos(t)];
+    side.quad(base(a),base(b),rim(b),rim(a),n(-.26),uv,lin('#cf9b62'),undefined,[.52,.52,1,1]);
+    side.quad(rim(a),rim(b),fold(b),fold(a),n(.478),uv,lin('#e4b880'));
+    side.quad(fold(a),fold(b),point(b,.868,.004),point(a,.868,.004),n(1.37),uv,
+      lin(i%2?'#fbe3b1':'#e3bf88'));
+  }
+  for(let j=0;j<3;j++){
+    const u=x-.087,Z=z+.046+j*.05;
+    cyl('plain',u,.799,Z,.023,.031,'#d87d25',10,.026);
+    cyl('plain',u,.83,Z,.024,.009,'#ffc053',10,.014);
+    for(const s of sides)box('plain',u+.019*s,.803+.008*j,z-.052-.054*j,.04,.022,.068,
+      s<0?'#759135':'#4d792c',s*.47,j*.14,s*.23);
+  }
+  if(!milk)return;
+  const X=x+.06,Z=z+.289;
+  box('plain',X,.775,Z,.074,.113,.075,ivory);
+  const red=lin('#d93736');
+  for(const s of sides){
+    panel('notices',X+s*.038,.776,Z,.074,.112,s*pi/2,'#ffffff',[[.75,0],[1,0],[1,.5],[.75,.5]]);
+    const p=(u,y,v)=>[X+s*u,y,Z+v];
+    buf('plain').quad(p(.037,.888,-.037),p(.037,.888,.037),p(.004,.919,.037),p(.004,.919,-.037),
+      [s*.685,.729,0],uv,red);
+    buf('plain').quad(p(-.037,.888,.037*s),p(.037,.888,.037*s),p(.004,.919,.037*s),p(-.004,.919,.037*s),
+      [0,0,s],uv,lin('#ede3cd'),undefined,[.91,.91,.65,.65]);
+  }
+  box('plain',X,.916,Z,.008,.017,.074,ivory);
+}
+
+
+function shell({box,beam,panel,V}){
+  const b=(...p)=>box('plain',...p);
+  b(0,3.42,9.25,15.74,.12,18.75,'#fff7e7');
+  for(const s of sides){
+    b(s*7.82,0,9.25,.14,3.42,18.5,ivory);
+    b(0,0,9.25+9.32*s,15.78,3.42,.14,ivory);
+    b(s*7.737,0,9.25,.041,.12,18.5,frame);
+    b(0,0,9.25+9.233*s,15.5,.12,.041,frame);
+  }
+  // The lower leaves tip away from the windowsill on two slim stays.
+  for(const [i,z] of bays.entries()){
+    panel('daylight',7.727,.82,z,2.96,2.472,-pi/2);
+    b(7.627,.76,z,.241,.073,3.052,'#e8ded0');
+    for(let j=-2;j<=2;j++)b(7.676,.8,z+j*.74,.09,2.494,.044,frame);
+    for(const y of [.807,1.624,2.428,3.272])b(7.671,y,z,.094,.045,2.988,frame);
+    for(const j of [-1.5,-.5,.5,1.5]){
+      const u=z+j*.74,k=i===3&&j===-.5?.05:.237;
+      for(const s of sides){
+        const v=u+.327*s;
+        beam('metal',V(7.613,1.617,v),V(7.613-k,.891,v),.027,.031,frame);
+        beam('metal',V(7.62,.863,v),V(7.613-k*.63,1.177,v),.016,.016,dark);
+      }
+      b(7.613-k,.876,u,.044,.041,.69,frame);
+      b(7.585-k,.898,u,.035,.031,.103,dark);
+    }
+    // High interior windows above the service side.
+    panel('daylight',-7.724,2.191,z,2.63,.834,pi/2,'#c2c0b4');
+    for(const k of [-1,0,1])b(-7.663,2.16,z+k*1.315,.11,.893,.045,frame);
+    for(const y of [2.155,3.015])b(-7.67,y,z,.117,.041,2.682,frame);
+    if(i===4)continue;
+    b(7.538,0,z+1.85,.424,3.42,.57,ivory);
+    b(7.49,3.165,z+1.85,.521,.255,.66,'#eeece3');
+    b(7.301,0,z+1.63,.042,3.4,.041,'#b7b7af');
+  }
+  for(const x of [-5.72,-2.96,0,2.96,5.72])for(let j=0;j<7;j++){
+    const z=1.432+j*2.593;
+    b(x,3.376,z,.491,.045,1.217,'#cabfa8');
+    b(x,3.368,z,.405,.012,1.15,'#b4ac98');
+    for(const s of sides)box('glow',x+s*.133,3.363,z,.119,.018,1.102,'#fffdf8');
+  }
+  for(const s of sides){
+    const x=.557*s;
+    b(x,0,18.419,1.115,2.786,.151,frame);
+    panel('daylight',x,.156,18.328,1.018,2.552,pi,'#d3dfdf');
+    box('metal',s*.126,.91,18.255,.04,.509,.056,dark);
+    b(x,1.6,18.31,1.054,.078,.05,frame);
+    b(x,2.236,18.31,1.054,.052,.05,frame);
+    for(const z of columnStations){
+      b(s*1.117,0,z,.587,3.42,.576,ivory);
+      b(s*1.117,0,z,.609,.123,.593,frame);
+    }
+  }
+}
+
+export function makeDining(W){
+  W.art('daylight',288,256,g=>{
+    const a=g.createLinearGradient(0,0,14,256);
+    a.addColorStop(0,'#a1c8e2');a.addColorStop(.57,'#e8f5fc');a.addColorStop(1,'#b8cfdc');
+    g.fillStyle=a;g.fillRect(0,0,288,256);
+  },true);
+  finishes(W);
+  shell(W);
+  tables(W);
+  notices(W);
+  drinkingWater(W);
+  service(W);
+  for(const [x,z,milk] of trays)meal(W,x,z,milk);
+}

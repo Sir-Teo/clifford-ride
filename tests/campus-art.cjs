@@ -55,7 +55,7 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact',shots=pr
       return ids;
     };
     const streets=await checkTab('xueyuan');
-    assert.equal(streets.length,15);
+    assert.equal(streets.length,16);
     await snap('street-guide');
     await p.click('#showcase');
     const showcase=await checkTab('showcase');
@@ -146,6 +146,6 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact',shots=pr
     assert.ok(await p.isVisible('#hud'));
     await snap('after-rain');
     assert.deepEqual(failures,[]);
-    console.log(apple?'WebKit':quality,'15 street walks and 15 Open Day starts, all directory frames, five camera presets, photo export and return passed');
+    console.log(apple?'WebKit':quality,streets.length,'street walks and',showcase.length,'Open Day starts, all directory frames, five camera presets, photo export and return passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

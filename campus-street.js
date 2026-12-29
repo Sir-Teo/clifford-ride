@@ -12,6 +12,7 @@ export const streetStops=[
   ['schoolwall','School wall','校园围墙',245.9,-244,150],
   ['facade','Clifford School','祈福英语实验学校',232.9,-155.4,85],
   ['crossing','Garden crossing','绿怡花园路口',245.9,-114,336],
+  ['scooters','Scooter bay','电动车位',245.8,-94.92,93],
   ['verge','Tree walk','林荫步道',233,-33,183],
   ['luyinan','Lüyi South Road','绿怡南路口',232.65,81,169],
   ['cuihu','Cuihu gates','翠湖居路口',245.2,176,242],

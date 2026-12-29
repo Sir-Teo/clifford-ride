@@ -12,7 +12,9 @@ const tag=apple?'webkit':quality;
     executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   try{
     const p=await browser.newPage({hasTouch:apple,viewport:apple?{width:390,height:844}:{width:1080,height:640}});
-    const errors=[];
+    const errors=[],requests=[];
+    p.on('request',r=>{if(new URL(r.url()).hostname.endsWith('bilibili.com'))requests.push(r.url())});
+    const {roomFilms}=await import('../school-film-links.js');
     p.on('pageerror',e=>errors.push(e.message));
     p.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|THREE/.test(m.text()))errors.push(m.text().slice(0,300))});
     if(apple)await p.addInitScript(()=>localStorage.setItem('ride-lang','zh'));
@@ -28,9 +30,11 @@ const tag=apple?'webkit':quality;
       if(output)await p.screenshot({path:output+'/tour-'+tag+'-'+name+'.jpg',quality:89});
     };
     const info=()=>p.evaluate(()=>{
-      const {R}=ride;
+      const {R}=ride,link=document.querySelector('#roomFilm'),box=link?.getBoundingClientRect();
+      const reachable=!!box&&document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)===link;
       return {hash:location.hash,triangles:R.info.render.triangles,calls:R.info.render.calls,
         textures:R.info.memory.textures,geo:R.info.memory.geometries,error:R.getContext().getError(),
+        film:link?.getAttribute('href'),reachable,
         view:document.querySelector('#viewNumber').textContent};
     });
     await open('#school/classroom/2');
@@ -82,12 +86,16 @@ const tag=apple?'webkit':quality;
         const v=await info();
         assert.equal(v.view,j+' / '+count);
         assert.equal(v.error,0);
+        const source=roomFilms[id]?.[j];
+        assert.equal(v.film,source?'https://www.bilibili.com/video/'+source[0]+'/?t='+source[1]:null,id+'/'+j);
+        assert.equal(v.reachable,!!source,id+'/'+j);
         assert.ok(await p.isVisible('#roomWalk'),[id,j].join());
         await snap(id+j);
         await p.locator('#nextRoomView').click();await frame();views++;
       }
       assert.equal((await info()).view,'1 / '+count);
     }
+    assert.deepEqual(requests,[]);
     await p.locator('#prevRoomView').click();
     await p.locator('#roomDrag').focus();
     await p.keyboard.press('w');

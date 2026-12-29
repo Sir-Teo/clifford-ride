@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Scene,Box3} from '../lib/three.module.min.js';
-import {filmSources,schoolFilmViews,landmarkLook,landmarkViews} from '../photo-views.js';
+import {schoolLink} from '../school-tour.js';
+import {filmSources,roomFilms,setFilmSource} from '../school-film-links.js';
+import {schoolFilmViews,landmarkLook,landmarkViews} from '../photo-views.js';
 import {busBays,schoolBusYard} from '../school-buses.js';
 import {upperWestY} from '../academy-site.js';
 import {nearestStop} from '../campus-guide.js';
@@ -64,4 +66,25 @@ test('only the film walk occupies the west yard, with a free aisle beside all fi
   buses.show(true);
   assert.equal(fleet.visible,true);
   assert.equal(scene.children.length,1);
+});
+
+test('indoor timecodes select existing shots and clear between views',()=>{
+  const link={removeAttribute(name){delete this[name]}};
+  const cuts=[];
+  for(const [id,list] of Object.entries(roomFilms))for(const [view,source] of Object.entries(list)){
+    assert.equal(schoolLink('#school/'+id+'/'+view)[1],Number(view)-1);
+    cuts.push(id+'/'+view);
+    setFilmSource(link,source,false);
+    assert.equal(link.hidden,false);
+    assert.match(link.href,/^https:\/\/www\.bilibili\.com\/video\/BV[0-9A-Za-z]{10}\/\?t=\d+$/);
+    assert.match(link.textContent,/^Bilibili · \d+:\d\d ↗$/);
+    setFilmSource(link,undefined,false);
+    assert.equal(link.hidden,true);
+    assert.equal(link.href,undefined);
+    assert.equal(link.textContent,'');
+  }
+  assert.equal(cuts.length,14);
+  setFilmSource(link,roomFilms.dance[1],true);
+  assert.equal(link.textContent,'哔哩哔哩 · 8:10 ↗');
+  assert.equal(link.href,'https://www.bilibili.com/video/BV1w4411K7jb/?t=490');
 });

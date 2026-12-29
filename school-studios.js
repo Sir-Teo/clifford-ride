@@ -2,6 +2,7 @@
 // This pair of illustrative rooms borrows motifs from the school's Showcase,
 // not a surveyed layout. See docs/school-studios.md for the source limits.
 import {modelShow} from './school-showcase.js';
+import {artwork,washCounter,easelWall,drawingTable} from './school-art-room.js';
 import {roomShell,pi,ink,pearl,steel,trim,paint} from './school-fittings.js';
 
 export const artViews=[
@@ -9,7 +10,9 @@ export const artViews=[
   [-3.46,1.54,1.33,136,-10,63],
   [-3.371,1.393,4.26,316,-9,64],
   [.28,1.33,7.04,64,-18,49],
-  [.82,1.32,2.17,326,-5,50]
+  [.82,1.32,2.17,326,-5,50],
+  [4.151,1.237,7.13,155,-16,43],
+  [-.67,1.57,7.81,287,0,51]
 ];
 export const makerViews=[
   [-3.85,1.61,1.66,136,-11,60],
@@ -157,6 +160,9 @@ function surfaces(W,maker){
         shade(0,0,puzzle?1.15:bridge?1.16:1.42,bridge?.36:.78);
         shade(.804,-.29,.333,.349);shade(-.821,-.16,.322,.412);
         for(let j=0;j<6;j++)shade(.776+.124*Math.sin(i+j*2.62),.052+j*.072,.101,.059);
+      }else if(i===0){
+        shade(-.512,.155,.409,.318);shade(-.543,-.256,.385,.25);
+        shade(.331,.117,.521,.421);shade(.682,-.304,.269,.39);shade(.793,.148,.269,.39);
       }else{
         for(const s of [-1,1])shade(s*.539,.209,.381,.481);
         shade(0,.27,.331,.177);shade(0,-.302,.111,.113);
@@ -284,31 +290,24 @@ function studio(W,maker){
   // Low cupboards below the sill. A segmented counter runs over them.
   const edge=4.733;
   shadow(edge,5.837,.872,8.667,.31);
-  b(edge,0,5.837,.609,.769,8.533,'#737473');
+  b(edge,0,5.837,.609,maker?.769:.529,8.533,'#737473');
   for(let j=0;j<15;j++){
     const z=1.861+j*.568;
     b(edge-.314,.064,z,.032,.662,.56,'#d5dad8');
     b(edge-.347,.612,z,.034,.028,.136,graphite);
   }
-  b(edge,.769,5.837,.683,.067,8.61,maker?maple:steel);
-  if(!maker)for(const z of [3.075,8.575]){
-    b(edge,.836,z,.55,.024,.833,graphite);
-    b(edge,.86,z,.418,.008,.705,'#6d7475');
-    cyl('metal',edge+.238,.861,z,.024,.312,steel,9);
-    b(edge+.126,1.137,z,.252,.044,.049,steel);
-    b(edge,1.08,z,.048,.071,.045,steel);
-  }
+  if(maker)b(edge,.769,5.837,.683,.067,8.61,maple);
+  else washCounter(W);
 
   return {b,shadow,rod,panel,plane,cyl,pin,bin};
 }
 
 export function makeArt(W){
+  artwork(W);
   const {b,shadow,rod,cyl,plane,panel,pin}=studio(W,false);
-  // Side gallery and timber A-frames with sliding top clamps.
-  b(-5.029,.92,6.436,.073,1.781,7.8,maple);
-  b(-4.977,.969,6.436,.045,1.699,7.727,'#233f40');
-  for(let j=0;j<9;j++)pin(-4.933,1.317,3.08+j*.832,j%8,.712,pi/2);
-  for(let j=0;j<4;j++){
+  easelWall(W,pin);
+  // Retain the first and last of the original exhibition canvases.
+  for(const j of [0,3]){
     const z=3.481+2.18*j,x=-4.117;
     shadow(x-.19,z,.896,1.055,.33);
     for(const s of [-1,1])rod([x,0,z+s*.443],[x,1.875,z+s*.09],.061,maple);
@@ -355,6 +354,7 @@ export function makeArt(W){
     b(x+.031,y+.153,z,.079,.014,.038,leaf,-.41,0,.28);
   }
   for(const [j,[x,z]] of positions.entries()){
+    if(j===0){drawingTable(W,x,z);continue}
     for(const s of [-1,1]){
       const u=x+s*.539;
       plane('studies',u,.803,z+.209,.381,.481,paper,page((j+(s>0?2:5))%8));
@@ -372,7 +372,7 @@ export function makeArt(W){
       fruit(x-.158,.8,z+.029,j+1);
     }
   }
-  for(const z of [2,5.1,6.3,7.07,9.819])brushes(4.617,.836,z,Math.floor(z));
+  for(const z of [2,5.1,6.24,9.924])brushes(4.617,.836,z,Math.floor(z));
   // Demonstration still life, with the same citrus motif as the prints.
   b(0,.8,.875,1.383,.015,.753,teal,.072);
   cyl('plain',-.27,.815,.836,.118,.226,blue,16,.161);

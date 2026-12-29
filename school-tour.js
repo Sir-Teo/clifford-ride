@@ -2,6 +2,7 @@
 // day and camera stay exactly where the player left them on 学院路.
 import {PerspectiveCamera} from './lib/three.module.min.js';
 import {schoolDirectory} from './school-directory.js';
+import {roomFilms,setFilmSource} from './school-film-links.js';
 import {walkLevels,walkingStart} from './school-walk.js';
 import {makeSchoolRoom} from './school-room.js';
 import {makeClassroom,classViews} from './school-classroom.js';
@@ -30,9 +31,13 @@ import {makeBoarding,boardingViews} from './school-boarding.js';
 import {makeFitness,fitnessViews} from './school-fitness.js';
 import {makeLab,labViews} from './school-optics.js';
 import {makeArt,makeMaker,artViews,makerViews} from './school-studios.js';
+import {makeDining,diningViews} from './school-dining.js';
+import {makeDance,danceViews} from './school-dance.js';
 import {followCamera,roomStart,locomotion} from './third-person.js';
 
 const spaces={
+  dance:[makeDance,danceViews],
+  dining:[makeDining,diningViews],
   fitness:[makeFitness,fitnessViews],
   lab:[makeLab,labViews],
   art:[makeArt,artViews],
@@ -185,6 +190,10 @@ export function schoolTour({$,PO,compact,avatar,bookmark,resetInput,language,sou
     yaw=a;pitch=b;lens=fov;
     dirty=true;wake?.();
     $('viewNumber').textContent=(view+1)+' / '+list.length;
+    const source=roomFilms[room[0]]?.[view+1];
+    setFilmSource($('roomFilm'),source,language()==='zh');
+    $('schoolNote').firstElementChild.textContent=source?title('Layout estimated','布局为估计'):
+      title('Based on campus imagery · Layout estimated','根据校园影像复原 · 布局为估计');
     bookmark('#school/'+room[0]+(view?'/'+(view+1):''));
   }
   function choose(i,j=0){
@@ -208,7 +217,6 @@ export function schoolTour({$,PO,compact,avatar,bookmark,resetInput,language,sou
     select.replaceChildren(...schoolRooms.map(([key,en,zh])=>new Option(title(en,zh),key)));
     select.setAttribute('aria-label',title('Choose a room','切换房间'));
     $('schoolName').textContent=title('Clifford School','祈福英语实验学校');
-    $('schoolNote').textContent=title('Based on campus photos · Layout estimated','根据校园照片复原 · 布局为估计');
     $('roomHelp').textContent=title('Drag to look around','拖动环顾四周');
     drag.setAttribute('aria-label',title('Drag or use arrow keys to look around. Press W or S to change viewpoint.',
       '拖动或用方向键环顾，按 W 或 S 切换视角'));

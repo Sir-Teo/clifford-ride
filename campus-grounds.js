@@ -29,9 +29,9 @@ export const campusStops=[
 
   // The Open Day map labels this end of the complex 中学楼. See the
   // Upper Elementary gallery for the lettering at the opposite end.
-  {id:'high',en:'Secondary plaza',zh:'中学楼 · 小广场',x:306.8,z:-310.4,h:south,rooms:['secondary','lab','science','computers']},
+  {id:'high',en:'Secondary plaza',zh:'中学楼 · 小广场',x:306.8,z:-310.4,h:south,rooms:['secondary','lab','science','dining','computers']},
   {id:'international',en:'International Building',zh:'国际楼',x:325.1,z:-307.75,h:east,rooms:['drama','art','maker','lab','music']},
-  {id:'sports',en:'Recreation Center',zh:'体艺综合楼',x:290,z:-313.5,h:.83,rooms:['hall','arena','fitness','stage','gym']},
+  {id:'sports',en:'Recreation Center',zh:'体艺综合楼',x:290,z:-313.5,h:.83,rooms:['hall','arena','fitness','stage','dance','gym']},
   {id:'theatre',en:'Theatre forecourt',zh:'剧场前庭',x:355.8,z:-198.6,h:3.83,rooms:['theatre','stage','music']},
   {id:'pool',en:'Swimming pool',zh:'游泳池',x:347.65,z:-208.02,h:.91,rooms:['fitness','hall']},
   {id:'stand',en:'Pool grandstand',zh:'泳池看台',x:373.6,z:-263.6,h:2.86,rooms:['hall','fitness']},

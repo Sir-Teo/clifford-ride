@@ -1,0 +1,76 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
+import {makeDance,mirrorEye} from '../school-dance.js';
+import {makeSchoolRoom} from '../school-room.js';
+
+test('the reflection stays registered to the glass across the floor and at the edge of the door',()=>{
+  const eye=new PerspectiveCamera();
+  for(const viewer of [new Vector3(-4,1.8,3.5),new Vector3(1,1.46,12),new Vector3(4.35,1.4,.35)]){
+    mirrorEye(eye,viewer);
+    assert.equal(eye.position.z,-viewer.z);
+    assert.ok(new Vector3(0,1,-.005).project(eye).z< -1);
+    for(const obj of [new Vector3(-2.1,1.4,2.8),new Vector3(3,1.7,13),new Vector3(-5,2.9,16.4)]){
+      // Intersect the ray to the reflected point with the glass. The
+      // mirror panel uses right-to-left U and bottom-to-top V.
+      const hit=viewer.clone().lerp(obj,viewer.z/(viewer.z+obj.z));
+      const p=obj.clone().project(eye);
+      assert.ok(Math.abs((1-p.x)/2-(hit.x+5.64)/8.9)<1e-6);
+      assert.ok(Math.abs((1+p.y)/2-(hit.y-.124)/2.996)<1e-6);
+      assert.ok(p.z> -1&&p.z<1);
+      assert.ok(p.unproject(eye).distanceTo(obj)<1e-6);
+    }
+  }
+});
+
+function studio(compact){
+  const before=globalThis.document,gradient={addColorStop(){}};
+  const g=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},
+    {get:(o,k)=>o[k]??(()=>{})});
+  globalThis.document={createElement:()=>({getContext:()=>g})};
+  try{return makeSchoolRoom(makeDance,compact)}
+  finally{if(before)globalThis.document=before;else delete globalThis.document}
+}
+
+for(const compact of [true,false])test('mirror draws only while visible, recovers and releases its target, compact='+compact,()=>{
+  const {scene,dispose}=studio(compact);
+  const main=new PerspectiveCamera(60,1.7,.02,60),saved={};
+  let calls=0,current=saved,target,disposed=0;
+  const glass=scene.children.find(m=>m.material?.map?.isRenderTargetTexture).material;
+  const renderer={
+    getRenderTarget:()=>current,
+    setRenderTarget(t){current=t},
+    render(room,camera){
+      calls++;
+      assert.ok(calls<=2);
+      assert.equal(room,scene);
+      assert.equal(camera.position.z,-5);
+      assert.equal(glass.visible,false);
+      assert.equal(glass.map,current.texture);
+      assert.equal(current.width,compact?768:1408);
+      room.onBeforeRender(renderer,room,camera);
+      if(!target){
+        target=current;
+        target.addEventListener('dispose',()=>disposed++);
+        throw Error('interrupted render');
+      }
+      assert.equal(current,target);
+    }
+  };
+  const render=()=>{main.updateMatrixWorld();scene.onBeforeRender(renderer,scene,main)};
+  main.position.set(0,1.5,5);
+  main.rotation.y=Math.PI;
+  render();
+  assert.equal(calls,0);
+  main.rotation.y=0;
+  assert.throws(render,/interrupted render/);
+  assert.equal(current,saved);
+  assert.ok(glass.visible);
+  render();
+  assert.equal(calls,2);
+  assert.equal(current,saved);
+  assert.ok(glass.visible);
+  dispose();
+  assert.equal(disposed,1);
+  assert.ok(!Object.hasOwn(scene,'onBeforeRender'));
+});

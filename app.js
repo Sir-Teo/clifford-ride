@@ -104,7 +104,8 @@ import {onLakePlaza,lakePlazaLift,plazaPoint} from './lake-plaza.js';
 import {lakeWalk,lakeFloor,lakePaving,lakeRoute,westApproach,lakePlants,bankLimits,bankFloor} from './lake-walk.js';
 import {hedgeLift,hedgeWalk,hedgeBlocked} from './hedge-walk.js';
 import {parkWalk,parkCanopy,parkPlants,parkPaving,parkRoute,parkBranch,parkLift,parkCentre} from './park-walk.js';
-import {filmSources,photoNames,photoLook,landmarkViews,landmarkLook,photoDaylight,cloudCover,gardenNames} from './photo-views.js';
+import {filmSources,setFilmSource} from './school-film-links.js';
+import {photoNames,photoLook,landmarkViews,landmarkLook,photoDaylight,cloudCover,gardenNames} from './photo-views.js';
 import {ensureRoundRect} from './canvas-compat.js';
 import {drawingRatio,qualityURL,resolutionController} from './graphics.js';
 import {blocksMetroBParking} from './metro-b-approach.js';
@@ -2382,14 +2383,9 @@ function ui(){
   $('walkSchool').lastElementChild.textContent=lang==='zh'?'走进英校':'Walk into school';
   $('photoViews').textContent=lang==='zh'?'实景视角':'Photo views';
   if(inPhotos)$('gardenStop').querySelector('b').textContent=lang==='zh'?'祈福新邨 · 实景视角':'Clifford Estates';
-  const film=filmSources[stopHash],source=$('filmSource');
-  source.hidden=!film;
+  const film=filmSources[stopHash];
+  setFilmSource($('filmSource'),film,lang==='zh');
   $('gardenStop').querySelector('b').hidden=!!film;
-  if(film){
-    const [video,t]=film;
-    source.href='https://www.bilibili.com/video/'+video+'/?t='+t;
-    source.textContent=(lang==='zh'?'哔哩哔哩':'Bilibili')+' · '+Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' ↗';
-  }
   $('gardenRide').textContent=lang==='zh'?'附近步行':'Walk nearby';
   $('gardenMap').textContent=lang==='zh'?'鸟瞰':'Aerial view';
   const viewpoints=$('gardenFacing');

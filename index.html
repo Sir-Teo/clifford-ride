@@ -282,6 +282,7 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
 #roomStick i{display:block;position:absolute;left:36px;top:36px;width:44px;height:44px;border-radius:50%;background:#eff9f0e6;box-shadow:0 2px 7px #14352955;pointer-events:none}
 #roomStick svg{position:absolute;width:100%;height:100%;stroke:#fff;stroke-width:3}
 #schoolNote{border-radius:15px;font-size:12px;padding:3px 11px}
+#roomFilm{margin-left:11px;pointer-events:auto;color:#f6dbac;font-size:13px;font-weight:600;text-underline-offset:3px;padding:7px 0}
 @media(max-width:420px){
   #roomName{font-size:14px}
   #schoolNote{font-size:11px}
@@ -294,7 +295,8 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
 }
 @media(max-height:440px){
   #schoolTour footer{display:flex;justify-content:center;bottom:max(6px,env(safe-area-inset-bottom))}
-  #schoolNote{display:none}
+  #schoolNote:not(:has(a[href])),#schoolNote span{display:none}
+  #roomFilm{margin:0}
   #roomStick{bottom:72px}
 }
 @media(min-width:650px){
@@ -409,7 +411,7 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
       <button id="roomWalk" type="button" aria-pressed="false"></button>
       <button id="resetRoom" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
     </div>
-    <small id="schoolNote"></small>
+    <small id="schoolNote"><span></span><a id="roomFilm" target="_blank" rel="noopener noreferrer" hidden></a></small>
   </footer>
 </dialog>
 </template>

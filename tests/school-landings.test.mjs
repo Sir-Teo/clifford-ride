@@ -57,7 +57,7 @@ test('each separate room has a clear arrival, forward path and return to the mat
           assert.ok(floor?.safe(x,z),id);
           assert.ok(floor.clear(x-.31*Math.sin(angle),z+.31*Math.cos(angle)),id);
           checkMat(room,id,x,y,z,angle);
-          if(['maker','computers','music','science','secondary'].includes(id))checkExhibitAisles(id,floor,views,x,z);
+          if(['maker','computers','music','science','secondary','dance','dining','art'].includes(id))checkExhibitAisles(id,floor,views,x,z);
           const body={x:x+1.16*Math.sin(angle),z:z-1.16*Math.cos(angle),h:angle,y};
           assert.ok(floor.safe(body.x,body.z),id);
           for(const aspect of [390/844,1.72]){

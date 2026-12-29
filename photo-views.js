@@ -166,7 +166,7 @@ export const xueyuanViews={
   '#pairedporch':['9th Street · Paired houses','九街 · 双拼住宅','#ride9'],
   '#diamondrail':['9th Street · Detached house','九街 · 独栋住宅','#ride9']
 };
-// Elapsed seconds in the public videos, independent of the orbit distance.
+export {filmSources} from './school-film-links.js';
 // The dates label the sources. See docs/school-bilibili.md for placement limits.
 export const schoolFilmViews={
   '#plaza2018':['CA · Secondary 2018','CA · 中学楼 2018','#campus/upper'],
@@ -175,14 +175,6 @@ export const schoolFilmViews={
   '#jump2019':['Sports day · Long jump 2019','运动会 · 跳远 2019','#campus/jump'],
   '#buses2022':['Xueyuan · School buses 2022','学院路 · 校车 2022','#campus/coaches'],
   '#busone2023':['Bus 1 · Xueyuan junction 2023','村巴1号线 · 学院路口 2023','#xueyuan']
-};
-export const filmSources={
-  '#plaza2018':['BV1ft411Q7r5',97],
-  '#grad2019':['BV1w4411K7jb',203],
-  '#sports2019':['BV1CJ41127ms',218],
-  '#jump2019':['BV1CJ41127ms',335],
-  '#buses2022':['BV1nP4y1F7Xw',145],
-  '#busone2023':['BV19h4y1D7Ha',374]
 };
 export const hongfuDetailViews={
   '#buslanes':['Hongfu Tunnel · Bus lanes','鸿福隧道 · 客车专用道','#hongfutunnel'],

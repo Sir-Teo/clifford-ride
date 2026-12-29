@@ -4,6 +4,7 @@ import {wireHedge,discs} from './college-gates.js';
 import {schoolParking,schoolVerge} from './college-road.js';
 import {parkingBorder,topiary} from './xueyuan-planting.js';
 import {noEntry} from './garden-traffic.js';
+import {schoolScooterBays} from './school-scooter-bays.js';
 
 const green='#355444',ivory='#e4e3d8',steel='#838a85',up=[0,1,0];
 const paint={
@@ -143,5 +144,6 @@ export function academyFront(W){
   if(!schoolVerge(W.roads))return cars;
   garden(W);
   for(const c of courts)court(W,c,cars);
+  schoolScooterBays(W);
   return cars;
 }
