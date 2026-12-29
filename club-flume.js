@@ -23,9 +23,9 @@ export function flumeAt(d){
 const cream='#f4f2e4',zinc='#b7c6c7';
 const colors=['#e04149','#f98522','#ffd536','#1db484','#18b5dd','#3368bc','#a72c83'];
 const point=(s,u=0,v=0)=>V(s.x-s.dz*u,s.y+v,s.z+s.dx*u);
-export function clubFlume(env){
-  const {buf,lin,box,cyl,beam}=env;
-  const b=buf('white',ax,az);
+function sectionShape(compact){
+  // Keep an open trough in the phone view, using six points per section.
+  if(compact)return [[-.8,.71],[-.34,0],[.34,0],[.8,.71],[.47,-.09],[-.47,-.09]];
   // A rolled rim on a U-shaped fibreglass section. The lining is
   // lighter at the water line. Keep the outside of the chute solid.
   const profile=[[-.812,.71],[-.771,.753],[-.705,.74],[-.675,.69]];
@@ -38,7 +38,13 @@ export function clubFlume(env){
     const t=i*pi/12;
     profile.push([.755*Math.cos(t),.67-.764*Math.sin(t)]);
   }
-  const outline=profile.map(([x,y],i,p)=>{
+  return profile;
+}
+
+export function clubFlume(env){
+  const {buf,lin,box,cyl,beam,compact}=env;
+  const b=buf('white',ax,az),steps=compact?2:7;
+  const outline=sectionShape(compact).map(([x,y],i,p)=>{
     const [a,c]=p[(i+p.length-1)%p.length],[u,v]=p[(i+1)%p.length];
     const nx=c-v,ny=u-a,n=Math.hypot(nx,ny);
     return [x,y,nx/n,ny/n];
@@ -47,7 +53,7 @@ export function clubFlume(env){
     const start=b.nv;
     for(const [i,[u,v,nx,ny]] of outline.entries()){
       const p=point(s,u+nx*(collar?.021:0),v+ny*(collar?.021:0));
-      const shade=i>19?.78:i>=3&&i<=16?1.17:1;
+      const shade=compact?(i<4?1.16:.78):i>19?.78:i>=3&&i<=16?1.17:1;
       b.v(p.x,p.y,p.z,-s.dz*nx,ny,s.dx*nx,0,0,c[0]*shade,c[1]*shade,c[2]*shade);
     }
     return start;
@@ -63,25 +69,45 @@ export function clubFlume(env){
   for(let i=0;i<segments;i++){
     const col=lin(colors[(i+4)%7]);
     let prev;
-    for(let j=0;j<=7;j++){
-      const s=flumeAt(flumeLength*(i+j/7)/segments);
+    for(let j=0;j<=steps;j++){
+      const s=flumeAt(flumeLength*(i+j/steps)/segments);
       const row=section(s,col);
       if(j)join(prev,row);
       prev=row;
     }
-    if(i>0){
+    if(!compact&&i>0){
       const d=i*flumeLength/segments;
       join(section(flumeAt(d-.023),col,true),section(flumeAt(d+.023),col,true));
     }
   }
   const strut=(a,b,r=.085,c=cream)=>beam('white',a,b,r,r,c);
+  const loops=[[ax,az,0,arc,ra],[bx,bz,arc+crossing,end,rb]];
+  if(compact){
+    const z=az+ra;
+    for(const side of [-1,1])
+      box('white',ax+3.28,33.12,z+side*1.09,.22,10.12,.22,cream);
+    box('plain',ax+1.72,43.24,z,3.45,.23,2.47,'#eee3bc');
+    beam('white',V(ax+2.44,43.37,z+1.21),V(ax+2.44,38.42,z+9.12),1.43,.19,cream);
+    for(const [x,Z,start,stop,r] of loops){
+      box('white',x,33.12,Z,.42,flumeAt(start).y+1.12-33.12,.42,cream);
+      for(let d=start+.45;d<stop;d+=pi*r/2){
+        const v=point(flumeAt(d),0,-.14);
+        strut(V(x,v.y,Z),v,.16);
+      }
+    }
+    for(const d of [arc,arc+crossing,end+1,end+4.76]){
+      const {x,y,z}=flumeAt(d);
+      box('white',x,33.12,z,.31,y-33.2,.31,cream);
+    }
+    return;
+  }
   const column=(x,z,cap,r)=>{
     cyl('white',x,33.12,z,r,cap-33.12,cream,16);
     cyl('plain',x,33.145,z,r+.114,Math.min(.33,cap-33.145),'#d6cabb',16);
     cyl('metal',x,cap-.16,z,r+.038,.12,zinc,16);
   };
   // The two central masts carry a radial bracket at each quarter turn.
-  for(const [x,z,d0,d1,r] of [[ax,az,0,arc,ra],[bx,bz,arc+crossing,end,rb]]){
+  for(const [x,z,d0,d1,r] of loops){
     column(x,z,flumeAt(d0).y+1.12,.225);
     for(let d=d0+.45;d<d1;d+=pi*r/2){
       const s=flumeAt(d),m=point(s,0,-.19);

@@ -6,7 +6,7 @@ This pass covers the 24 named housing and commercial polygons of Clifford Estate
 
 | Photo | In-game view | Evidence and remaining gaps |
 | --- | --- | --- |
-| 1 | [Wonderland from the east bank](../index.html#survey/775/-789/267/-5/64/7.2) | [Canal and club](water-club.md) with a night lighting reference. Camera height and fittings are estimated. |
+| 1 | [Wonderland from the east bank](../index.html?time=night#survey/775/-789/267/-5/64/7.2) | [Canal and club](water-club.md) with a night lighting reference. Camera height and fittings are estimated. |
 | 2 | [青怡路](../index.html#survey/-310/91/163/-5/45/1.75) and [蝶舞十街](../index.html#survey/-241.68/93.2/180/-7/53/1.76) | [Both hydrants](qingyi-junction.md) appear in 2017 panoramas. The exact photo location is open. |
 | 3 | [福怡路 crossing](../index.html#survey/-478/77/273/0/49/1.69) | [Trackside stop](fuyi-school.md) with two signs. The small text is unresolved. |
 | 4 | [迎风阁](../index.html#survey/-1116.3/351.4/89/22/66/1.58) | [Likely tower group](breeze-photo.md) based on the roof frames and palm beds. The exact bay is estimated. |

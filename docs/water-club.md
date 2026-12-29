@@ -51,17 +51,19 @@ From the [club lane](../index.html#club), pass the clock entrance and continue s
 
 ## Clifford Wonderland at night
 
-[Look west from above the east bank](../index.html#survey/775/-789/267/-5/64/7.2). Use **T** to select night. The camera is an approximate match for the contributed portrait photograph, Photo 1. The green shade sits directly behind the letters, the flume appears higher and the apartment towers rise behind the club. This is a different sign from the freestanding letters on 钟屏岔道.
+[Look west from above the east bank](../index.html?time=night#survey/775/-789/267/-5/64/7.2). Use **T** to cycle through daylight, dusk and night. The camera is an approximate match for the contributed portrait photograph, Photo 1. The green shade sits directly behind the letters, the flume appears higher and the apartment towers rise behind the club. This is a different sign from the freestanding letters on 钟屏岔道.
 
 The photograph resolves the white 祈福缤纷世界 name, a striped rainbow disc, four contrasting letters in the visible part of CLIFFORD WONDERLAND and a dark planted backdrop. Gold strips trace the stepped bank and a low, rounded lookout interrupts them. Two pairs of globes stand on curling bronze stems above a blue edge strip. The light on the water follows the existing ripples. The game approximates reflected colour locally to avoid rendering the scene twice.
 
 I checked the [April 2025 aerial over the canal](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227753/427193) and its [southern neighbour](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227754/427193) against the daytime sources below. The tile date identifies an imagery edition. The photograph's date is unknown. The lettering beyond its right edge, precise viewpoint, widths, light spacing and lookout function remain estimates.
 
-The compact scene now includes both water levels, planted banks, shade roof and raised walks. It uses simpler walk edges and omits the flume and spray. This elevated photo viewpoint sits above the water. The promenade and pool remain bounded at street level.
+The compact scene now includes both water levels, planted banks, shade roof and raised walks. It uses simpler walk edges and slide supports and omits the moving spray. This elevated photo viewpoint sits above the water. The promenade and pool remain bounded at street level.
 
 In the [Bilibili aerial at 0:47](https://www.bilibili.com/video/BV18R4y1A7tP/?t=47) and [0:53](https://www.bilibili.com/video/BV18R4y1A7tP/?t=53), the camera looks across the shopping roof. The background fixes the bend of the narrow canal relative to the round green canopy and broader pool. The video was published on 9 May 2022. It does not date the night lights. Photo 1 shows the lit iron screens, diamond piers and a row of high windows in the south wing. The model fits those windows to the existing building corner and lights three at its north end. One shared 32 × 32 brightness texture supplies the warm wall lighting.
 
-The simplified pool dropped from 13,829 to 6,820 static triangles during this pass. In a controlled compact Chromium comparison with the same camera and other scenery, the pool added 23,627 submitted triangles over the empty view, down from 32,097 before the rail and planting reductions. The lighter version used two additional draw calls.
+The first compact pool went from 13,829 to 6,820 static triangles before adding the slide. In a controlled compact Chromium comparison with the same camera and other scenery, the pool added 23,627 submitted triangles over the empty view, down from 32,097 before the rail and planting reductions. The lighter version used two additional draw calls.
+
+[Follow the two spirals](../index.html#survey/738/-808/246/-10/52/10) from above the water. The compact slide shares the full model’s centre line and 32 colour bands. A six-point section traces the open trough. Simplifying the outer coping and dry steps saved 801 triangles while preserving every vertex on the water boundary, lit bank and collision lines. The finished compact pool including the slide, signs and rails uses 6,959 static triangles and 96 plant instances. The [pool tests](../tests/club-pool.test.mjs) check the geometry budget and compare both water surfaces. The [slide test](../tests/compact-flume.test.mjs) follows the descent and checks the joints.
 
 ## Dating the pool
 

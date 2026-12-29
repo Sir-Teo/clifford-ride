@@ -4,7 +4,7 @@ import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {clubPool} from '../club-pool.js';
 import {flumeAt,flumeLength} from '../club-flume.js';
-import {canal,lagoon,upperWalk,lowerWalk,channelDeck,gardenDeck,walkTop} from '../club-water.js';
+import {waterCourt,canal,lagoon,upperWalk,lowerWalk,channelDeck,gardenDeck,walkTop} from '../club-water.js';
 import {atWaterClub} from '../water-club.js';
 
 W.setData(data);
@@ -41,6 +41,45 @@ test('both water planes fit the correct apron, clear the promenades and sit abov
     }
   }
   assert.ok(labels.some(([t])=>t==='CLIFFORD WONDERLAND'));
+});
+
+test('compact trims dry coping while keeping both water areas, barriers and lit steps exact',()=>{
+  const walls=[],meshes={};
+  waterCourt({compact:true,buf:m=>meshes[m]??=new W.Buf(),lin:W.lin,mats:{},walls,
+    cyl(){},beam(){},ball(){}});
+  const water=meshes.clubWater;
+  for(const name of ['clubWater','canalLight']){
+    const a=meshes[name],b=panels[name];
+    assert.deepEqual(a.P.subarray(0,3*a.nv),b.P.subarray(0,3*b.nv));
+    assert.deepEqual(a.I.subarray(0,a.ni),b.I.subarray(0,b.ni));
+  }
+  const areas=[0,0];
+  for(let i=0;i<water.ni;i+=3){
+    const t=water.I.subarray(i,i+3);
+    const k=water.P[3*t[0]+1]<33.3?0:1;
+    areas[k]+=area(Array.from(t,j=>[water.P[3*j],water.P[3*j+2]]));
+  }
+  assert.ok(Math.abs(areas[0]-area(lagoon))<.01);
+  assert.ok(Math.abs(areas[1]-area(canal))<.01);
+  for(const ring of [lagoon,canal,channelDeck,gardenDeck]){
+    for(const [i,[x,z]] of ring.entries()){
+      const [u,v]=ring[(i+1)%ring.length];
+      assert.ok(walls.some(([a,b,c,d])=>a===x&&b===z&&c===u&&d===v));
+    }
+  }
+  // Match all four stepped profiles through the lit bank, including
+  // the outermost vertical. Expanding a simplified path would skew them.
+  const stone=meshes.canalStone;
+  for(let i=65;i<=91;i++){
+    const [x,z]=canal[i],[a,b]=canal[i-1],[u,v]=canal[i+1];
+    const len=Math.hypot(u-a,v-b);
+    for(let j=0;j<4;j++){
+      const f=(.33+j*.29)/len;
+      const X=x+(v-b)*f,Z=z-(u-a)*f;
+      assert.ok(stone.P.subarray(0,stone.nv*3).some((n,k)=>k%3===0&&
+        Math.abs(n-X)<.0001&&Math.abs(stone.P[k+2]-Z)<.0001));
+    }
+  }
 });
 
 test('open slide descends smoothly, including at the two changes of curvature and level exit',()=>{

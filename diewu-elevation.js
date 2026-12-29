@@ -65,7 +65,7 @@ export function walkupPlan(p,site,door){
     const east=site.third===997||site.northRow===990;
     const utility=east&&i===2||site.third===994&&i===8||site.northRow===986&&i===9;
     const southern=site.firstRow&&[10,12,14].includes(i)?i:0;
-    const fenced=southern===12||site.inset&&(i===(slot+2)%24||i===(slot+22)%24)||
+    const fenced=i===11&&north&&tenthRow(p[i],p[i+1])===1101||southern===12||site.inset&&(i===(slot+2)%24||i===(slot+22)%24)||
       east&&(i===0||i===4)||site.third===994&&(i===6||i===10)||site.northRow===986&&(i===7||i===11);
     return {endBay,southern,pocket,fenced,cells:utility?cells.map(()=>'solid'):cells,cols,long,wing,basin,north,west,south,service,utility,kangyiCentre:centre,emblem:north&&wing&&!service&&sideDoor<0,
       pediment:north&&long&&L>19&&!west&&!pairedSouth(south)&&!wideSouth(south),cap:north&&(long||wing||service===105||service===109),sideDoor};

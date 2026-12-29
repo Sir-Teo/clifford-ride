@@ -37,8 +37,8 @@ function shade(env){
       brace(p(i,5.44,36.23),p(i,1.24,40.14),.12,'#e1bb5c');
     }
   }
-  cyl('white',x,33.35,z,.32,7.31,'#efd17b',24);
-  cyl('white',x,40.6,z,.39,.22,cream,24);
+  cyl('white',x,33.35,z,.32,7.31,'#efd17b',env.compact?8:24);
+  cyl('white',x,40.6,z,.39,.22,cream,env.compact?8:24);
   if(env.compact)return;
   // Suspended rippled lengths of fabric under the outer membrane.
   for(let i=0;i<16;i++){
@@ -209,6 +209,7 @@ export function clubPool(env){
   waterCourt(env);
   canalWalk(env,{upperWalk,lowerWalk,walkTop,strip,surface});
   if(env.compact){
+    clubFlume(env);
     shade(env);
     return garden(env).filter((t,i)=>{
       if(t.k===1)return true;

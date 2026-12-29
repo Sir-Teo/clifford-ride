@@ -7,7 +7,7 @@ import {diewuSite} from '../diewu-site.js';
 import {tenthRow,tenthGarden} from '../diewu-ten.js';
 import {planDiewuDoors} from '../diewu-doors.js';
 import {walkupPlan} from '../diewu-elevation.js';
-import {compactDiewu} from '../diewu-corners.js';
+import {compactDiewu,diewuCorners} from '../diewu-corners.js';
 
 W.setData(data);
 W.prepRoads();
@@ -79,4 +79,19 @@ test('Both sets of garden rails stay in the district, with a clear gap to each s
   }
   for(const {P,nv} of Object.values(mesh))for(let i=0;i<nv*3;i+=3)
     if(local(P[i],P[i+2]))assert.ok(interior(P[i],P[i+2])&&Number.isFinite(P[i+1]));
+});
+
+test('Photo 2 has one continuous garden rail behind the parking row on full and compact',()=>{
+  const home=sites.find(t=>t.id===1101);
+  assert.equal(walkupPlan(home.p,home.diewu,home.walkup)[11].fenced,true);
+  const boxes=[],walls=[],mesh=new W.Buf();
+  const env={ground,D:{},roads:[],tops:[home],box:(...a)=>boxes.push(a),walls,buf:()=>mesh};
+  diewuCorners(env,true);
+  assert.equal(walls.length,0); // Compact already fits these rails when drawing the house.
+  diewuCorners(env,false);
+  assert.equal(walls.length,1);
+  assert.equal(mesh.ni,18);
+  const [[x,z,X,Z]]=walls;
+  assert.ok(x> -241.64&&X< -241.64&&Math.min(z,Z)>102.68);
+  assert.equal(boxes.filter(b=>b[7]==='#b9c3b9').length,1);
 });

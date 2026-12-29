@@ -105,6 +105,13 @@ export function tenthGarden(id,{P,Q,n,trim,w,hi,count=4}){
   }else if(id===1101){
     porch(w-.02,3*w+.02,8,[.346,.204,.106],[.177,.116,.066]);
     slab(w-.098,3*w+.103,2.704,2.819,1.125,1.421,stile);
+    // Photo 2. Green canopy over the gap by the corner bay, with
+    // narrow alternating folds hanging on its east edge.
+    slab(w-.79,w+.287,2.518,2.582,.48,1.44,[.108,.237,.071]);
+    for(let j=0;j<8;j++){
+      const a=w-.769+j*.064;
+      front(a,a+.064,1.166,2.519,1.366+.014*(j%2),j%2?shade:[.095,.034,.021]);
+    }
     // White linen draped over the right-hand rail in the May view.
     const y=7.368,u=2.193*w;
     for(let i=0;i<10;i++){

@@ -205,6 +205,10 @@ function clearBox({buf,ground,lin}){
 }
 
 export function diewuCorners(W,compact=false){
+  // A parked car on the far side of the verge suppresses this entire
+  // panel in the generic full-detail fence. Use the same line as compact.
+  if(!compact)for(const t of W.tops)if(t.walkup&&t.diewu?.roadIndex===481&&
+      t.p.length>12&&tenthRow(t.p[11],t.p[12])===1101)rails(W,t.p,t.walkup,11);
   if(W.D?.ninthVerge&&middleCourt(W.pts(W.D.buildings[1092][4]))===1092){
     // The generic full fence skips whole panels when a car is nearby.
     // Both modes can use the exact line behind the fitted parking pads.
@@ -304,8 +308,9 @@ function curvedRail(Q,M,P,mid,w,lo,trim,shade,key){
 
 // Match the full renderer's garden line at 1.70 m from the wall.
 // End the plinth either side of the approach to each stair.
-function rails({ground,box,buf,walls},p,gate){
+function rails({ground,box,buf,walls},p,gate,only){
   for(const [i,a] of p.entries()){
+    if(only!=null&&i!==only)continue;
     const b=p[(i+1)%p.length],L=Math.hypot(a[0]-b[0],a[1]-b[1]);
     if(L<6||Math.abs(a[1]-b[1])>.45)continue;
     const dx=(b[0]-a[0])/L,dz=(b[1]-a[1])/L,angle=Math.atan2(-dz,dx);
@@ -318,7 +323,8 @@ function rails({ground,box,buf,walls},p,gate){
       if(b[0]<-452)segments.at(-1)[1]-=.68;
     }
     for(const [l,r] of segments){
-      const count=Math.ceil((r-l)/3.61);
+      const postGarden=i===11&&tenthRow(a,b)===1101;
+      const count=Math.ceil((r-l)/(postGarden?5:3.61));
       if(r-l<1.75)continue;
       walls.push([...pt(l),...pt(r)]);
       for(let j=0;j<=count;j++){
@@ -329,6 +335,10 @@ function rails({ground,box,buf,walls},p,gate){
         if(!j)continue;
         const v=u-(r-l)/count,[X,Z]=pt(v),G=ground(X,Z),bottom=Math.min(g,G)-.258;
         box('plain',(x+X)/2,bottom,(z+Z)/2,u-v,(g+G)*.5-bottom+.32,.192,'#c6bcab',angle);
+        if(postGarden&&j===1){
+          // Frosted panel on the house side, behind the low ironwork.
+          box('plain',(x+X)/2+.14*dz,(g+G)/2+.296,(z+Z)/2-.14*dx,u-v-.29,1.013,.033,'#b9c3b9',angle);
+        }
         buf('walkupIron',x,z).quad([X,G+.274,Z],[x,g+.274,z],[x,g+1.52,z],[X,G+1.52,Z],
           [-dz,0,dx],[[0,0],[u-v,0],[u-v,1],[0,1]],iron);
       }

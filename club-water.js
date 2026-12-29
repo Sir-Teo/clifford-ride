@@ -143,6 +143,30 @@ export function poolMaterial(){
   };
   return m;
 }
+// Use shorter lists only for the outside of the coping and the dry
+// steps. Keep the water, inner wall, deck cutout and barriers identical.
+// At most four chords may merge, within 11 cm of the original bank.
+// The lit promenade needs all samples to match its LEDs and landings.
+function compactRim(p){
+  const keep=[];
+  for(let i=0;i<p.length;){
+    keep.push(i);
+    const [x,z]=p[i];
+    let j=i+1;
+    extend:while(j<p.length&&j<i+4){
+      if(p===canal&&j>=65&&j<=91)break;
+      const [a,b]=p[(j+1)%p.length],dx=a-x,dz=b-z;
+      for(let k=i+1;k<=j;k++){
+        const [u,v]=p[k];
+        if(Math.abs((u-x)*dz-(v-z)*dx)>.11*Math.hypot(dx,dz))break extend;
+      }
+      j++;
+    }
+    i=j;
+  }
+  return keep;
+}
+
 export function waterCourt(env){
   const {mats,walls}=env;
   mats.clubWater??=poolMaterial();
@@ -151,7 +175,12 @@ export function waterCourt(env){
   // Two separate water levels. The second canal adjoins Tower 1 on
   // higher ground. Continue the low deck underneath its raised plinth.
   for(const [i,[outer,inner,y]] of [[gardenDeck,lagoon,33.26],[channelDeck,canal,33.64]].entries()){
-    const lip=expanded(inner,.36);
+    const keep=env.compact&&compactRim(inner);
+    const edgeAt=r=>{
+      const edge=expanded(inner,r);
+      return keep?keep.map(j=>edge[j]):edge;
+    };
+    const lip=edgeAt(.36);
     surface(env,i?'canalStone':'plain',outer,y,i?'#dccfbc':'#eddcc1',[inner],2.6);
     strip(env,'plain',outer,i?32.03:31.7,y,'#c6baa2');
     surface(env,'clubWater',inner,y-(i?.04:.09),i?'#1689a3':'#22c5e5',[],4);
@@ -159,7 +188,7 @@ export function waterCourt(env){
     strip(env,'plain',inner,y-.16,y+.036,i?'#324048':'#bfdacb');
     strip(env,'plain',lip,y-.012,y+.036,'#958b79');
     if(i)for(let j=1;j<4;j++){
-      const a=expanded(inner,.33+j*.29),b=expanded(inner,.33+(j-1)*.29);
+      const a=edgeAt(.33+j*.29),b=edgeAt(.33+(j-1)*.29);
       surface(env,'canalStone',a,y+.035+j*.135,'#505557',[b]);
       strip(env,'plain',b,y+.025+(j-1)*.135,y+.035+j*.135,'#30373b');
       if(j===3)strip(env,'plain',a,y,y+.035+j*.135,'#424b4d');
