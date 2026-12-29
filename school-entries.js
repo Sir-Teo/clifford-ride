@@ -20,7 +20,7 @@ export const foyers={
   sports:['Recreation Center','体艺综合楼','arena','fitness','stage','hall','dance']
 };
 // Walking, directory shortcuts and labels all use the same open sills.
-export const openRooms={atrium:'lower',gym:'lower',garden:'lower',library:'lower',music:'lower',clinic:'lower',classroom:'upper',stacks:'upper',computers:'upper',robotics:'upper',calligraphy:'upper',ca:'high',secondary:'high',lab:'high',science:'high',dining:'high',dance:'sports',arena:'sports',fitness:'sports',stage:'sports',hall:'sports'};
+export const openRooms={well:'wing',shelves:'wing',art:'wing',maker:'wing',drama:'wing',atrium:'lower',gym:'lower',garden:'lower',library:'lower',music:'lower',clinic:'lower',classroom:'upper',stacks:'upper',computers:'upper',robotics:'upper',calligraphy:'upper',ca:'high',secondary:'high',lab:'high',science:'high',dining:'high',dance:'sports',arena:'sports',fitness:'sports',stage:'sports',hall:'sports'};
 export const entrances=[
   ...passageRooms,
   {id:'atrium',x:307.65,z:-95.46,h:Math.PI,inside:true},
@@ -45,12 +45,15 @@ export const names=id=>foyers[id]||schoolDirectory.find(r=>r[0]===id).slice(1);
 
 export function doorstep(door,back=1.44){
   const {x,z,h}=door;
-  return {x:x-Math.sin(h)*back,z:z+Math.cos(h)*back,h};
+  const p={x:x-Math.sin(h)*back,z:z+Math.cos(h)*back,h};
+  if(door.storey!=null)p.storey=door.storey;
+  return p;
 }
 // Walk towards the leaf. Passing across the mouth of a corridor or
 // standing near an entrance while turning should never open it.
 export function entering(doors,b){
   for(const d of doors){
+    if(d.storey!=null&&d.storey!==(b.storey??0))continue;
     const x=d.x-b.x,z=d.z-b.z;
     if(x*x+z*z>1.65)continue;
     const s=Math.sin(d.h),c=Math.cos(d.h),a=x*s-z*c;

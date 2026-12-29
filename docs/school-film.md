@@ -6,7 +6,7 @@ See also the [Bilibili film guide](school-bilibili.md) for 20 outdoor views and 
 
 ## Walk through the Showcase classrooms
 
-Start at the [International Building](https://teozeng.dev/clifford-ride/#campus/international). Hold **W** to walk north up the two low steps, through the doors and into Room 105. From the entrance hall, face the classroom doors and turn left for 104 or right for 106 and 108. Keep right past the trophy cases and take the stairs to the [upper gallery](#upstairs-exhibits). Continue to the [other eight classrooms on floors three to five](school-open-day.md). All fifteen share the campus map.
+Start at the [International Building](https://teozeng.dev/clifford-ride/#campus/international). Hold **W** to walk north up the two low steps, through the doors towards the [Class of 2019 display](grad-backgrounds.md). Turn left for 105 and 104 or right for 106 and 108. Keep right past the trophy cases and take the stairs to the [upper gallery](#upstairs-exhibits). Continue to the [other eight classrooms on floors three to five](school-open-day.md). All fifteen share the campus map.
 
 For the longer in-game route, [start on 学院路](https://teozeng.dev/clifford-ride/#xueyuan/facade). Cross to the main gate, continue to the edge of the circular lawn and turn left. Follow the passage between the blue running lanes and the teaching building. At the tree-lined walk from Gate 5, turn right and walk east to 小广场. Turn left to face the white gable marked 国际楼 and continue north. The [browser test](../tests/campus-walk.cjs) covers the whole route without changing scenes.
 
@@ -49,7 +49,7 @@ Visual samples of [Gala Night](https://cliffordschool.org/2024/11/gala-night-202
 
 ## Open Day · 校园开放日
 
-[Start at Gate 5](https://teozeng.dev/clifford-ride/#campus/gatefive) on 学院路 and walk east. Follow the tree-lined walk to 小广场. Turn left and head north to the white 国际楼 gable. At the top of the steps, look right for the band equipment. Face the classroom doors again to find 104 on the left, 105 straight ahead and 106 and 108 to the right.
+[Start at Gate 5](https://teozeng.dev/clifford-ride/#campus/gatefive) on 学院路 and walk east. Follow the tree-lined walk to 小广场. Turn left and head north to the white 国际楼 gable. At the top of the steps, look right for the band equipment. Look past the two round columns to the 2019 class display. As you face it, 105 and 104 are to the left and 106 and 108 are to the right.
 
 See the [公众号 source guide](wechat-sources.md) for the school and estate account names, photo credits and [entrance hall](school-welcome.md) references.
 

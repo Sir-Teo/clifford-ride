@@ -57,8 +57,8 @@ function mats(W){
   });
   W.plane('foam',0,.015,2.27,3.96,1.98);
   for(const s of [-1,1]){
-    for(let i=0;i<22;i++)W.box('plain',-1.942+i*.18,.001,2.27+s, .084,.014,.044,ink);
-    for(let j=0;j<11;j++)W.box('plain',2*s,.001,1.37+j*.18,.042,.014,.086,ink);
+    for(let i=0;i<22;i++)W.plane('plain',-1.942+i*.18,.014,2.27+s,.084,.044,ink);
+    for(let j=0;j<11;j++)W.plane('plain',2*s,.014,1.37+j*.18,.042,.086,ink);
   }
 }
 
@@ -83,13 +83,13 @@ function zither(W,shadow,x,z){
     const u=x-.285+i*.029+.022*Math.sin(i),v=z+(i-10)*.014;
     p(u,.697,v,.043,.044,.011,walnut);
     p(u,.734,v,.013,.013,.011,trim);
-    p(x,.746,v,1.253,.002,.002,i%5?'#ead8b7':'#5c9169');
+    W.plane('plain',x,.748,v,1.253,.002,i%5?'#ead8b7':'#5c9169');
   }
 }
 
 function drop(W,shadow){
   const {box,beam,V,art}=W;
-  const x=-1,z=8.71;
+  const x=-1,z=8.57;
   for(const s of [-1,1]){
     const X=x+1.68*s;
     box('metal',X,.136,z,.027,2.648,.027,ink);
@@ -126,7 +126,7 @@ function drop(W,shadow){
 
 export function makeDrama(W){
   const {box,cyl,art,panel}=W;
-  const {block:p,shadow}=roomShell(W,9.6,9.6,3.72);
+  const {block:p,shadow}=roomShell(W,9.6,9.6,3.72,{doorway:{z:2.36,width:1.54,height:2.36}});
   blueCurtain(W,4.37,2.42,3.9);blueCurtain(W,4.37,7.85,2.38);
   // The Canada display continues above the folding stage flats.
   p(0,.704,.046,6.03,2.174,.086,'#be905c');
@@ -149,20 +149,20 @@ export function makeDrama(W){
   });
   panel('canada',0,.77,.096,5.97,2.068);
   bookcase(W,3.817,.308,1.122,2.08,5,2);
-  screen(W,shadow,-2.13,.65,8,.575,true);
-  screen(W,shadow,-3.43,1.92,3,.486);
+  screen(W,shadow,-2.13,.756,8,.575,true);
+  screen(W,shadow,-3.43,1.109,3,.486);
   mats(W);studySet(W,shadow,0,2.122,{seat:.716});
   // Broom, pointed hat and a covered prop table.
-  cyl('plain',-2.295,.02,1.347,.124,.196,'#926738',16,.048);
-  cyl('plain',-2.295,.214,1.347,.038,.06,'#923443');
-  cyl('plain',-2.295,.268,1.347,.017,1.246,'#9b6a3d');
+  cyl('plain',-3.552,.02,1.087,.124,.196,'#926738',14,.048);
+  cyl('plain',-3.552,.214,1.087,.038,.06,'#923443',8);
+  cyl('plain',-3.552,.268,1.087,.017,1.246,'#9b6a3d',8);
   studySet(W,shadow,2.807,1.78,{chair:false});
   p(2.807,.752,1.78,.736,.014,.508,'#9f233e');
   for(const s of [-1,1])p(2.807+s*.354,.072,1.78,.024,.686,.505,'#8d2433');
   cyl('plain',2.809,.771,1.793,.215,.015,ink,24);
   cyl('plain',2.809,.786,1.793,.14,.318,'#29293a',24,.003);
   cyl('plain',2.809,.802,1.793,.145,.047,'#704690',24,.122);
-  zither(W,shadow,-2.825,3.18);
+  zither(W,shadow,-2.73,3.2);
   for(let j=0;j<3;j++)for(let i=0;i<4;i++)studySet(W,shadow,-1.55+1.044*i,4.62+j*.777,{desk:false,seat:0});
   // Side cupboards, sink and nested trays visible beyond the screens.
   p(-4.479,.047,5.88,.542,.796,4.786,trim);
@@ -177,18 +177,33 @@ export function makeDrama(W){
   box('metal',-4.652,.897,6.84,.032,.293,.032,steel);
   box('metal',-4.568,1.165,6.84,.204,.025,.028,steel);
   box('metal',-4.482,1.093,6.84,.026,.088,.026,steel);
-  for(let i=0;i<6;i++){
-    p(-4.489,.891+i*.029,5.85,.327,.035,.487,paint[(i+1)%8]);
-    cyl('plain',-4.46,.891,4.376+i*.172,.055,.159+i*.019,paint[(i+2)%8]);
-    cyl('plain',-4.46,1.05+i*.019,4.376+i*.172,.032,.033,pearl);
+  // The counter in the festival photograph has a basket of folders,
+  // a yellow tote with dark webbing and a pair of pump bottles.
+  for(const [z,c,h] of [[5.48,'#ca3a3a',.017],[5.49,'#369a68',.042]]){
+    p(-4.473,.891+h,z,.322,.077,.439,c);
+    p(-4.473,.956+h,z,.339,.015,.452,c);
+  }
+  for(let i=0;i<4;i++)p(-4.54+i*.049,.981,5.476,.023,.14-.009*i,.326,paint[i],0,0,.12);
+  p(-4.479,.892,4.727,.24,.296,.343,'#f4c130');
+  for(const s of [-1,1]){
+    p(-4.351,.909,4.727+s*.088,.016,.398,.026,ink);
+    p(-4.479,1.161,4.727+s*.131,.246,.027,.049,ink);
+  }
+  p(-4.351,1.29,4.727,.019,.024,.186,ink);
+  p(-4.347,.967,4.727,.012,.063,.31,ink);
+  for(const [z,h,c] of [[6,.17,pearl],[6.173,.222,'#b2cfdb'],[6.377,.143,'#e3ccce']]){
+    cyl('plain',-4.556,.892,z,.061,h,c,10,.051,2);
+    cyl('plain',-4.556,.892+h,z,.024,.056,steel,8,.024,0);
+    p(-4.556,.943+h,z+.017,.046,.027,.091,z===6?'#3c558d':'#bc5352');
+    panel('plain',-4.497,.941,z,.069,.064,pi/2,'#89c6cc');
   }
   readingBoard(W,-4.774,5.44,2.56,'History',navy,4,pi/2);
   readingBoard(W,-4.774,7.695,1.84,'Law','#ba8e41',5,pi/2);
   // Loose costume pieces are staged next to the spare screen.
-  p(-3.289,.005,9.217,.841,1.926,.518,'#c5c5be');
+  p(-3.289,.005,9.29,.841,1.926,.518,'#c5c5be');
   for(const s of [-1,1]){
-    p(-3.289+s*.207,.083,8.941,.403,1.817,.048,trim);
-    p(-3.289+s*.053,1.092,8.91,.016,.097,.024,steel);
+    p(-3.289+s*.207,.083,9.014,.403,1.817,.048,trim);
+    p(-3.289+s*.053,1.092,8.983,.016,.097,.024,steel);
   }
   p(-3.154,1.933,9.209,.813,.042,.443,navy,.054);
   p(-3.169,1.977,9.214,.769,.028,.406,pearl,-.043);
@@ -202,4 +217,61 @@ export function makeDrama(W){
     studySet(W,shadow,x,z,{seat:.412});
     p(x,.755,z,.377,.027,.291,paint[i+1]);
   }
+}
+
+export function dramaExit(x,z){
+  if(x< -4.26&&Math.abs(z-2.36)>.38)return [-4.11,z];
+  // Walk around the two folding screens and the three desks at the rear.
+  if(z>8.14){
+    if(x< -2.89){
+      if(z>8.707&&x< -3.28)return [x,8.5];
+      return x< -3.79||x> -3.43?[-3.64,z]:[x,7.58];
+    }
+    if(x<=.66&&z>8.56)return z<9.2?[x,9.28]:[1.62,z];
+    if(x>1.14||x>.66&&z>8.54){
+      if(z<8.53&&x<3.41)return [x,8.74];
+      return x<3.91||x>4.06?[3.98,z]:[x,7.55];
+    }
+    return [x,8.02];
+  }
+  if(z>7.69&&x>1.22&&x<3.79)return [x,z>8?8.6:7.35];
+  if(z>6.87){
+    if(z>7.98&&x> -2.44&&x<.38)return [-2.82,z];
+    if(z>7.83&&x< -2&&x> -2.31)return [-2.7,z];
+    if(z>7.83&&x>.14&&x<.45)return [.68,z];
+    if(x< -2.19||x>.2)return [x,6.74];
+    return [-2.65,z];
+  }
+  if(z>=6.653&&Math.abs(x)<2.12)return [x<0?-2.47:2.52,z];
+  if(z>4.15){
+    if(x>3.73&&z<6.11)return [x,6.3];
+    if(x>2.9||x>1.69&&x<2.16)return [2.57,z];
+    if(x< -1.67&&x> -2.16)return [-2.68,z];
+    if(Math.abs(x)<1.4&&Math.abs(x-Math.round(x)*1.056)>.076)return [Math.round(x)*1.056,z];
+    return [x,3.88];
+  }
+  // Pass across the front of the audience, then along the mat edge.
+  if(z>3.74)return x>-.84||x< -1.45?[-1.13,z]:[x,2.36];
+  if(x>2.18&&z<2&&z>.495&&(x>2.34||z<1.31)){
+    if(z>1.25&&x<2.56)return [x,1.15];
+    if(x>3.29&&z>1.14)return [x,1.02];
+    if(x<2.53||x>2.91)return [2.73,z];
+    return [x,.392];
+  }
+  if(x>-.32&&z>=1.65){
+    if(x>2.99)return [2.59,z];
+    return x<.76&&z<3.36?[1.21,z]:[x,3.89];
+  }
+  if(z<1.22&&x< -2.3||x< -3.79&&z<1.66){
+    if(z>.69&&x> -3.6)return [x,.54];
+    return x> -4.02?[-4.16,z]:[x,2.36];
+  }
+  if(z<.74)return z>.495?[x,.392]:[-4.1,z];
+  if(z<1.31&&x< -1.69)return x< -2.075?[-2.68,z]:[-1.51,z];
+  if(z<1.65&&x> -1.16)return z<1.31?[x,1.45]:[-1.36,z];
+  if(x< -3.61&&z>2.73)return x> -3.77?[-3.85,z]:[x,2.36];
+  if(x>-.78)return [-1.09,z];
+  if(z>2.51&&x> -1.53)return x>-.86?[-1.11,z]:[x,2.36];
+  if(z>2.69&&x< -1.53)return [x,z>3.2?3.94:2.36];
+  if(z<2.14||z>2.51)return [x,2.36];
 }

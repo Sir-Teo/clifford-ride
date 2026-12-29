@@ -12,6 +12,9 @@ import {labExit} from './school-optics.js';
 import {calligraphyExit} from './school-calligraphy.js';
 import {roboticsWayBack} from './school-robotics.js';
 import {computersWayBack} from './school-computers.js';
+import {studioExit} from './school-studios.js';
+import {shelvesExit} from './school-shelves.js';
+import {dramaExit} from './school-drama.js';
 import {gardenExit} from './school-garden.js';
 import {gymExit} from './school-gym.js';
 import {musicExit} from './school-music.js';
@@ -139,7 +142,10 @@ function wayBack(id,{x,y,z,guide}){
     if(z<2.78||z>3.05)return [x,2.96];
     return [3.84,2.96];
   }
-  if(id==='shelves'&&(z<3.32||z>4.93))return [x,4.18];
+  if(id==='art'||id==='maker')return studioExit(id,x,z);
+  if(id==='drama')return dramaExit(x,z);
+  if(id==='shelves')return shelvesExit(x,z);
+  if(id==='well'&&guide)return guide(x,y,z);
   if(id==='well'){
     if(y>0){
       if(x> -5.12&&z>9.36)return [-5.78,11.48];

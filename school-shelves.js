@@ -10,7 +10,7 @@ export const shelfViews=[
 
 const sides=[-1,1],uv=[[0,0],[1,0],[1,1],[0,1]];
 const pitch=1.96,green='#c9d1c1',grey='#c3c6c4',line='#777e7a';
-const bindings=['#254877','#2e85a6','#cc4940','#394053','#6e9650','#d49234','#e3e0d4','#7c3827',
+const bindings=['#254877','#2e85a6','#cc4940','#394053','#6e9650','#f1ce33','#e3e0d4','#7c3827',
   '#385453','#192336','#e0b688','#53535c','#661e38','#24212d','#802f27','#226ab1'];
 
 // Five original studies, ordered left to right along the back wall.
@@ -108,14 +108,14 @@ function books({art,lin,buf},r){
   });
   const spine=buf('titles'),pg=buf('plain'),paper=lin('#d5ccba'),tint=lin(pearl),colors=bindings.map(lin);
   const labels=colors.map((_,i)=>uv.map(([u,v])=>[(i+.009+.982*u)/16,v]));
-  return (x,y,z,s,w,h,d,tilt,i)=>{
+  return (x,y,z,s,w,h,d,tilt,i,left,right)=>{
     const p=(u,v,q)=>[x+s*q,y+v*h,z+u+tilt*v];
     const a=p(0,0,0),b=p(w,0,0),c=p(w,1,0),e=p(0,1,0);
     const A=p(0,0,-d),B=p(w,0,-d),C=p(w,1,-d),E=p(0,1,-d);
     const f=s<0?[a,b,c,e]:[b,a,e,c];
     spine.quad(...f,[s,0,0],labels[i],tint,undefined,[.77,.79,.93,.91]);
-    pg.quad(a,e,E,A,[0,tilt/h,-1],uv,colors[i],undefined,[1,1,.63,.57]);
-    pg.quad(b,c,C,B,[0,-tilt/h,1],uv,colors[i],undefined,[1,1,.63,.57]);
+    if(left)pg.quad(a,e,E,A,[0,tilt/h,-1],uv,colors[i],undefined,[1,1,.63,.57]);
+    if(right)pg.quad(b,c,C,B,[0,-tilt/h,1],uv,colors[i],undefined,[1,1,.63,.57]);
     pg.quad(c,e,E,C,[0,1,0],uv,paper,undefined,[.95,.95,.59,.59]);
   };
 }
@@ -137,7 +137,8 @@ function ranges(W,block,shadow,r){
     for(const [base,n,tiers,col] of [[.12,2,6,grey],[1.95,1,4,green]]){
       const tall=n===2,depth=n*.9,z=base+depth/2,h=.124+tiers*.336;
       block(x,.004,z,.52,.103,depth,line);
-      block(x,.08,z,.019,h-.113,depth,line);
+      const open=!tall&&i===3;
+      block(x,.08,z,.019,h-.113-(open?.336:0),depth,line);
       for(let b=0;b<=n;b++){
         const Z=base+b*.9;
         block(x,0,Z,.574,h,.034,col);
@@ -155,17 +156,37 @@ function ranges(W,block,shadow,r){
           flat(x-.154,y,Z+.29,.239,.217,5+j);flat(x-.158,y,Z+.571,.23,.235,1+j);
           continue;
         }
-        if(!tall&&i===3&&s===-1&&j===3)continue;
+        if(!tall&&i===3&&s===-1&&j===3){
+          // The moving shot at 03:24.63 exposes the other row of books
+          // behind a low rail. A hand slot pierces its return at the end.
+          block(x,y,Z+.42,.023,.102,.859,green);
+          const u=x-.143,v=Z+.018;
+          for(const h of [0,.101])block(u,y+h,v,.253,.037,.026,green);
+          for(const a of sides){
+            block(u+.094*a,y+.037,v,.065,.064,.026,green);
+            for(const h of [.04,.098])block(u+.057*a,y+h-.009,v,.026,.018,.026,green,0,0,pi/4);
+          }
+          W.panel('plain',u,y+.037,v-.016,.123,.064,0,'#4a514e');
+          continue;
+        }
         const lean=r()>.6?.083:0,span=.681+.14*r()-(r()<.15?.29:0)-lean;
-        let u=0;
+        let u=0,prev;
         while(u<span-.024){
           const w=Math.min(.022+.028*r(),span-u),height=.201+.093*r();
           const language=tall&&i===4&&s===-1&&j===3&&b===1&&u>.2&&u<.29;
           const yellow=!tall&&i===2&&s===1&&j===3&&u>.43&&u<.485;
           const k=language?1:yellow?5:Math.floor(16*r());
-          book(x+s*(.241+.031*r()),y,Z+u,s,w,height,.147+.074*r(),u>span*.65?lean*height/.31:0,k);
+          const front=.241+.031*r(),d=.147+.074*r(),tilt=u>span*.65&&!(open&&j===3)?lean*height/.31:0;
+          if(open&&j===3)W.panel('plain',x+front-d,y,Z+u+w/2,w+.003,height,-pi/2,'#d1b897');
+          // Where two upright volumes touch, keep only the exposed
+          // cover faces. Leave all the faces on a leaning volume.
+          const straight=prev&&!prev.tilt&&!tilt;
+          if(prev)book(...prev.args,prev.left,!straight||front<prev.front||height<prev.height);
+          const left=!straight||front>prev.front||height>prev.height;
+          prev={front,height,tilt,left,args:[x+s*front,y,Z+u,s,w+(tilt?0:.003),height,d,tilt,k]};
           u+=w+.003;
         }
+        if(prev)book(...prev.args,prev.left,true);
         if(!lean&&u<.7){
           const col=j%2?'#245487':steel;
           block(x+s*.141,y,Z+u,.218,.175,.008,col);
@@ -177,15 +198,28 @@ function ranges(W,block,shadow,r){
   }
 }
 
+export function shelvesExit(x,z){
+  const u=Math.abs(x),s=Math.sign(x);
+  if(x< -6.65&&Math.abs(z-4.45)>.39)return [-6.55,z];
+  if(z<3.22){
+    const a=s*Math.min(6,Math.round(u/pitch)*pitch);
+    return Math.abs(x-a)>.21?[a,z]:[x,4.45];
+  }
+  if(z>4.99){
+    if(z>7.26&&u>3.84&&u<4.56){
+      if(z>7.46)return [s*6.62,z];
+      return u<(x<0?4.18:4.09)?[s*4.24,z]:[x,7.68];
+    }
+    if(u>=4.56)return u<6.5?[s*6.62,z]:[x,4.45];
+    if(u>3.57)return [s*3.45,z];
+  }
+  if(z<4.09||z>4.81)return [x,4.45];
+}
+
 export function makeShelves(W){
   let seed=20355;
   const r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-  const {block,shadow}=roomShell(W,14.4,8,3.03,{doorway:{z:4.45,width:1.32,height:2.31}});
-  block(-7.18,0,4.45,.082,2.311,1.325,steel);
-  block(-7.127,.023,4.45,.052,2.243,1.225,'#769792');
-  block(-7.091,1.084,4.45,.021,1.01,.892,ink);
-  block(-7.078,1.103,4.45,.011,.969,.853,'#b1c6c5');
-  W.box('metal',-7.046,.964,4.897,.099,.051,.187,steel);
+  const {block,shadow}=roomShell(W,14.4,8,3.03,{doorway:{z:4.45,width:1.54,height:2.36}});
   shadow(0,1.57,14.4,3.1,.21);
   pictures(W,r);
   ranges(W,block,shadow,r);
@@ -262,7 +296,7 @@ function reading(W,block,shadow,r){
   }
   spread(-.35,.026,6.19);spread(1.3,.026,5.58);
   for(const s of sides){
-    const x=s*5.12,z=6.37;
+    const x=s*5.12,z=6.22;
     shadow(x,z,1.17,1.97,.25);
     block(x,.659,z,1.093,.06,1.91,aluminium);
     block(x,.719,z,1.102,.024,1.927,pearl);
@@ -279,11 +313,11 @@ function reading(W,block,shadow,r){
   }
   // Pale mullions and an indistinct glazed partition beyond the tables.
   for(let j=0;j<3;j++){
-    const z=5.55+j*.87;
-    block(-7.146,0,z,.092,2.804,.865,'#b6c2c5');
-    block(-7.087,0,z-.428,.065,2.802,.056,aluminium);
-    block(-7.087,2.239,z,.065,.054,.867,aluminium);
-    block(-7.087,.026,z,.065,.132,.87,aluminium);
+    const z=5.78+j*.81;
+    block(-7.146,0,z,.092,2.804,.806,'#b6c2c5');
+    block(-7.087,0,z-.402,.065,2.802,.056,aluminium);
+    block(-7.087,2.239,z,.065,.054,.807,aluminium);
+    block(-7.087,.026,z,.065,.132,.81,aluminium);
     for(const s of sides)block(-7.096,1.912,z+s*.18,.011,.027,.205,'#d9deda');
   }
 }

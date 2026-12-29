@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Raycaster,Vector3} from '../lib/three.module.min.js';
-import {classX,frontZ,studioDoors} from '../international-plan.js';
+import {frontX,frontZ,studioDoors} from '../international-plan.js';
 import {landings} from '../school-landings.js';
 import {roomFilms} from '../school-film-links.js';
 import {compass} from '../school-inside.js';
@@ -27,7 +27,7 @@ for(const compact of [true,false])test('International library sweep, book detail
     assert.equal(shelfViews.length,7);
     assert.deepEqual(Object.values(roomFilms.shelves).map(v=>v[1]),[203,203,204,204,205,730]);
     const door=studioDoors.find(d=>d.id==='shelves');
-    assert.deepEqual([door.x,door.z,door.h],[classX-.255,frontZ-2.26,Math.PI/2]);
+    assert.deepEqual([door.x,door.z,door.h,door.storey],[frontX+7.25,frontZ-14.37,0,4]);
     const [x,z]=landings.shelves,p={x,z},floor=room.floors[0];
     const bearing=(u,v)=>{
       let angle;

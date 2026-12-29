@@ -61,8 +61,8 @@ test('the route crosses door 105 on the rotated gallery map, with upright labels
       fillText(label){labels.push([label,angle,x,y])},
       fillRect(u,v,w,d){if(w===1.28&&d===1.54)doors.push(at(u+w/2,v+d/2))}
     },{get:(o,k)=>o[k]??(()=>{})});
-    const player={x:304.5,z:-329.26,h};
-    const guide={line:[[304.5,-329.26],[304.5,-336.45]],goal:true};
+    const player={x:290.45,z:-329.26,h};
+    const guide={line:[[290.45,-329.26],[290.45,-336.45]],goal:true};
     galleryMap(g,player,0,guide);
     const [X,Y]=lines[0],distance=7.19*8.25;
     assert.ok(Math.hypot(X-132+distance*Math.sin(h),Y-150+distance*Math.cos(h))<1e-6);

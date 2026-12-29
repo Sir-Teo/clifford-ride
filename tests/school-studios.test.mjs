@@ -1,54 +1,50 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PerspectiveCamera,Raycaster,Vector3} from '../lib/three.module.min.js';
+import {Raycaster,Vector3} from '../lib/three.module.min.js';
 import {makeSchoolRoom} from '../school-room.js';
-import {makeArt,artViews} from '../school-studios.js';
-import {landings} from '../school-landings.js';
+import {makeArt,makeMaker,artViews,makerViews,studioExit} from '../school-studios.js';
 
-test('the art close-ups frame the paint trays and paired easels on desktop and phone',()=>{
-  const r=Math.PI/180;
-  assert.equal(artViews.length,7);
-  for(const [index,targets] of [
-    [5,[[4.711,.925,7.996],[4.711,.925,8.482],[4.741,1.26,8.42]]],
-    [6,[[-4.11,1.3,5.958],[-4.11,1.3,7.508],[-4.93,2.91,6.375]]]
-  ])for(const aspect of [1.75,390/844]){
-    const [x,y,z,a,b,lens]=artViews[index];
-    const camera=new PerspectiveCamera(Math.min(99,lens/Math.min(1,Math.sqrt(aspect))),aspect,.03,100);
-    camera.position.set(x,y,z);camera.rotation.set(b*r,-a*r,0,'YXZ');camera.updateMatrixWorld();
-    for(const target of targets){
-      const p=new Vector3(...target).project(camera);
-      assert.ok(Math.abs(p.x)<.95&&Math.abs(p.y)<.95&&Math.abs(p.z)<1,[index,aspect,target,p.toArray()]);
-    }
-  }
-});
-
-for(const compact of [true,false])test('art room sink recesses and walk from the door, compact='+compact,()=>{
-  const old=globalThis.document,gradient={addColorStop(){}};
-  const g=new Proxy({createLinearGradient:()=>gradient},{get:(o,k)=>o[k]??(()=>{})});
+for(const [id,draw,views] of [['art',makeArt,artViews],['maker',makeMaker,makerViews]])
+for(const compact of [true,false])test(id+' studio doorway, table aisles and return bearings, compact='+compact,()=>{
+  const saved=globalThis.document,gradient={addColorStop(){}};
+  const g=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},
+    {get:(o,k)=>o[k]??(()=>{})});
   globalThis.document={createElement:()=>({getContext:()=>g})};
   let room;
   try{
-    room=makeSchoolRoom(makeArt,compact);
-    const meshes=room.scene.children.filter(o=>o.isMesh),floor=room.floors[0];
+    room=makeSchoolRoom(draw,compact);
+    const floor=room.floors[0],meshes=room.scene.children.filter(m=>m.isMesh);
+    const hit=(y,z)=>new Raycaster(new Vector3(-5.61,y,z),new Vector3(1,0,0),0,.81)
+      .intersectObjects(meshes,false).length;
+    for(const y of [.058,1.58,2.35]){
+      for(const z of [.70,1.46,2.22])assert.equal(hit(y,z),0);
+      for(const z of [.68,2.24])assert.ok(hit(y,z));
+    }
+    assert.ok(hit(2.37,1.46));
+    const p={x:-4.79,z:1.46};
+    function walk(x,z){
+      const n=Math.ceil(Math.hypot(x-p.x,z-p.z)/.1);
+      for(let i=n;i>0;i--)floor.move(p,(x-p.x)/i,(z-p.z)/i);
+      assert.ok(Math.hypot(p.x-x,p.z-z)<.001,'Blocked near '+[p.x,p.z]);
+    }
+    assert.ok(floor.safe(p.x,p.z));
+    walk(3.57,1.46);walk(3.57,10.55);
+    walk(0,10.55);walk(0,1.79);walk(-3.49,1.79);
+    walk(-3.49,10.55);walk(-3.49,4.86);walk(3.57,4.86);
+    assert.equal(studioExit(id,-4.79,1.46),undefined);
+    for(const [u,,v] of views){
+      let x=u,z=v;
+      for(let i=0;i<460&&x> -4.79;i++){
+        assert.ok(floor.safe(x,z),'Compass route blocked near '+[x,z]);
+        const [a,b]=studioExit(id,x,z)??[-5.5,1.46],step=.057/Math.hypot(a-x,b-z);
+        x+=(a-x)*step;z+=(b-z)*step;
+      }
+      assert.ok(x<=-4.79&&Math.abs(z-1.46)<.42,'Missed sill from '+[u,v]);
+    }
     assert.equal(meshes.length,8);
-    assert.ok(meshes.reduce((sum,m)=>sum+m.geometry.index.count/3,0)<40000);
-    const surface=(x,z)=>new Raycaster(new Vector3(x,1.5,z),new Vector3(0,-1,0),0,1.5)
-      .intersectObjects(meshes,false)[0].point.y;
-    for(const z of [3.116,8.598]){
-      assert.ok(surface(4.54,z)<.6);
-      assert.ok(surface(4.424,z)>.82);
-      assert.ok(surface(4.933,z)>.82);
-    }
-    const [x,z]=landings.art,body={x,z};
-    function walk(u,v){
-      assert.ok(floor.move(body,u-body.x,v-body.z));
-      assert.ok(Math.hypot(body.x-u,body.z-v)<.001,'clear path to '+[u,v]);
-    }
-    walk(x,2.09);walk(0,2.09);walk(0,7.81);
-    const [e,,f]=artViews[6],[s,,t]=artViews[5];
-    walk(e,f);walk(3.737,f);walk(3.737,t);walk(s,t);
-    for(const [a,,b] of artViews)assert.ok(floor.safe(a,b));
-    assert.equal(floor.safe(4.61,8.13),false);
-    assert.equal(floor.safe(-4.13,5.958),false);
-  }finally{room?.dispose();globalThis.document=old}
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<(id==='art'?34000:25000));
+  }finally{
+    room?.dispose();
+    if(saved)globalThis.document=saved;else delete globalThis.document;
+  }
 });

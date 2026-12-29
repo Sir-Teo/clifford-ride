@@ -1,8 +1,8 @@
 // CIS Showcase 00:19–21, 00:25–42 and 00:58–01:07. The display contents
 // are original illustrations without individual portraits or signatures.
 import {gallerySlabs,stairwell} from './school-stairs.js';
-import {frontX,frontZ,classX,hallEnd,floors,studioDoors,lastFloor,steps} from './international-plan.js';
-import {roomDoors} from './school-entries.js';
+import {frontX,frontZ,classX,hallEnd,westEnd,floors,studioDoors,lastFloor,steps} from './international-plan.js';
+import {names,roomDoors} from './school-entries.js';
 import {welcomeHall} from './school-welcome.js';
 import {lockerBay} from './school-lockers.js';
 import {pi,pearl,trim,steel,ink,paint} from './school-fittings.js';
@@ -58,7 +58,15 @@ function hallArt(g,rooms){
     }
   }
   g.restore();
-  rect(0,297,506,103,'#126643');line(250,373,'↑  出口   EXIT',70);
+  // Only 1F has an outside door. Reuse its atlas slot upstairs.
+  const storey=floors.indexOf(rooms);
+  if(storey){
+    const [en,zh]=storey===lastFloor?['Library  ·  Atrium','图书馆  ·  中庭']:names(studioDoors[storey].id);
+    rect(0,297,506,103,'#155652');rect(0,395,506,5,'#ffe2a9');
+    line(253,343,zh,44);line(253,383,en,31);
+  }else{
+    rect(0,297,506,103,'#126643');line(250,373,'↑  出口   EXIT',70);
+  }
   rect(512,297,512,103,blue);line(768,367,rooms.map(r=>r.no).join('  •  '),39,gold,474);
   // Small alternating painted and mounted works, with different skies,
   // hills, tree lines and paper borders on each project.
@@ -154,7 +162,7 @@ function trophies(W,z){
 
 // The Open Day musicians were photographed against the glazed entrance.
 // Set the instruments against the south window bank to keep both the exit
-// and the drama-room approach free. No recording or likenesses are used.
+// and the lobby approach free. No recording or likenesses are used.
 function band(W){
   const {box,beam,V,cyl}=W,black='#212331',chrome='#a5afbd';
   const b=(...a)=>box('plain',...a);
@@ -221,12 +229,26 @@ function band(W){
 export function makeInternationalHall(W,storey=0){
   const rooms=floors[storey],upper=storey>0,upward=storey<lastFloor;
   const {box,art,panel,plane}=W,b=(...a)=>box('plain',...a);
-  const [n,s]=hallEnd,len=s-n;
+  const n=westEnd(storey),s=hallEnd[1],len=s-n;
   W.mats.hallPanes=W.mats.glow.clone();
   art('exhibit',1024,1024,g=>hallArt(g,rooms),true);
   gallerySlabs(W,side,storey);
   if(upward)stairwell(W,storey);
-  for(const z of [n,s])b(side/2,0,z,side,3.3,.16,pearl);
+  const studio=studioDoors[storey];
+  const endBay=upper&&storey<lastFloor;
+  b(side/2,0,s,side,3.3,.16,pearl);
+  if(endBay){
+    const x=studio.x-frontX,lo=x-.77,hi=x+.77;
+    b(lo/2,0,n,lo,3.3,.16,pearl);
+    b((hi+side)/2,0,n,side-hi,3.3,.16,pearl);
+    b(x,2.31,n,1.54,.99,.16,pearl);
+    b(x,0,n-.16,1.54,.009,.38,steel);
+    for(const k of [-1,1]){
+      b(x+.769*k,0,n,.082,2.36,.48,red);
+      b(x+.702*k,0,n-.461,.053,2.29,.49,jade);
+      b(x+.67*k,.012,n-.461,.02,.142,.475,steel);
+    }
+  }else b(side/2,0,n,side,3.3,.16,pearl);
   const bays=Math.round(len/2.82);
   for(let j=0;j<bays;j++){
     const z=n+(j+.5)*len/bays;
@@ -290,6 +312,14 @@ export function makeInternationalHall(W,storey=0){
   };
   for(const [i,d] of rooms.entries()){
     const z=d.z-frontZ;
+    if(!upper&&i===2){
+      fill(-4.3);start=4.3;
+      b(side-.048,3.08,0,.095,.2,8.6,pearl);
+    }
+    if(storey===lastFloor&&!i){
+      fill(-14.39);start=-12.05;
+      b(side-.048,2.61,-13.22,.095,.67,2.34,pearl);
+    }
     fill(z-.65);start=z+.65;
     b(side-.05,2.4,z,.1,.88,1.3,pearl);
     for(const k of [-1,1])b(side-.044,0,z+.653*k,.197,2.484,.085,red);
@@ -309,8 +339,8 @@ export function makeInternationalHall(W,storey=0){
     b(2.24,2.532,z,1.73,.334,.066,blue);
     for(const k of [-1,1])panel('exhibit',2.24,2.544,z+k*.038,1.68,.312,k<0?pi:0,pearl,crop(512,297,512,103));
   }
-  if(!upper)for(const z of [-6.7,-11.21,8.89,13.2])trophies(W,z);
-  for(const [j,z] of [-6.05,4.26,14.66,24.62].entries()){
+  if(!upper)for(const z of [-21.7,-11.21,8.89,13.2])trophies(W,z);
+  for(const [j,z] of (upper?[-6.05,4.26,14.66,24.62]:[-8.15,-19.21,14.66,24.62]).entries()){
     if(storey===lastFloor&&j===2){lockerBay(W);continue}
     b(side-.148,.842,z,.093,1.73,5.66,oak);
     b(side-.206,.895,z,.034,1.612,5.542,j===1?'#bd443a':floorInk[storey]);
@@ -323,7 +353,13 @@ export function makeInternationalHall(W,storey=0){
       else for(const k of [0,1])panel('exhibit',side-.231,.964+k*.748,u,.555,.682,-pi/2,pearl,crop((j?7-i:i)*128,404+156*k,126,154));
     }
   }
-  if(upper)return;
+  if(upper){
+    const x=endBay?studio.x-frontX:classX-frontX-.255,z=endBay?studio.z-frontZ:-13.22;
+    const y=endBay?2.482:2.669,a=endBay?0:-pi/2;
+    b(x,y,z,1.76,.49,.088,'#155652',a);
+    panel('exhibit',x+.052*Math.sin(a),y+.055,z+.052*Math.cos(a),1.72,.38,a,pearl,crop(1,298,504,101));
+    return;
+  }
   welcomeHall(W,crop,rooms);
   for(let i=0;i<8;i++){
     const z=-4.29,x=.42+i%4*.397,h=1.77-.529*Math.floor(i/4);
@@ -332,7 +368,8 @@ export function makeInternationalHall(W,storey=0){
     if(i<4)b(x,2.25,z,.014,1.036,.016,steel);
   }
   band(W);
-  roomDoors(W,studioDoors,frontX,frontZ);
+  roomDoors(W,[{id:'well',x:frontX+.26,z:frontZ-15.55,h:-pi/2,
+    label:['←  105     104  →','←  一年级     四年级  →'],y:1.52}],frontX,frontZ);
 }
 
 // Student presentations in the school film at 01:01, 01:04 and 01:29.
@@ -400,13 +437,15 @@ function upperGallery(W,storey){
   W.panel('poetry',2.04,.816,s-.18,3.201,1.59,pi,pearl,crop(1,513,1022,510));
   for(const x of [.438,3.635])for(const y of [.875,2.328])
     W.box('metal',x,y,s-.186,.037,.034,.012,steel);
-  const z=n+.53;
+  // The west ends are now through routes. Face the folded table
+  // toward the stair landing and leave those doorways clear.
+  const z=s-.586;
   p(2.57,.741,z,2.949,.072,.617,oak);
   for(const a of [-1,1]){
     for(const t of [-1,1])p(2.57+a*1.244,.025,z+t*.232,.054,.732,.054,steel);
     const x=2.57+.754*a;
     p(x,.813,z,1.296,1.07,.061,blue);
-    for(let j=0;j<3;j++)W.panel('poetry',x+(j-1)*.41,.878,z+.035,.387,.945,0,pearl,
+    for(let j=0;j<3;j++)W.panel('poetry',x+(j-1)*.41,.878,z-.035,.387,.945,pi,pearl,
       crop(((j+(a===1?1:0))%4)*256,0,255,511));
   }
 }

@@ -58,7 +58,7 @@ function paper(W,x,z,yaw){
 }
 
 function welcome(W){
-  const x=4.284,z=-2.098;
+  const x=4.284,z=-5.49;
   const {shape,rect,title,stroke,dot}=paper(W,x,z,-pi/2);
   // Wire mesh surrounds a black illustrated sheet. Leave the five
   // GRADE cards and the plaque at the edge of 105 fully exposed.
@@ -153,7 +153,7 @@ function timetable(W,crop,rooms){
 }
 
 function guidance(W,crop){
-  const z=-4.708,x=4.202,desk=x-.481;
+  const z=-8.17,x=4.202,desk=x-.481;
   const {rect,title}=paper(W,x,z,-pi/2);
   W.box('plain',x+.036,.932,z,.071,1.493,2.592,'#faf9f1');
   title('GUIDANCE',0,2.207,1.021,.123,.017,navy,.008);

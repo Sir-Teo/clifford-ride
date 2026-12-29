@@ -1,6 +1,6 @@
 // Same coordinates as the collision plan, including the step opening and
 // all room-specific depths. Keep the door numbers upright while turning.
-import {frontX,frontZ,classX,width,depth,doorZ,hallEnd,floors,lastFloor,steps,studioDoors} from './international-plan.js';
+import {frontX,frontZ,classX,width,depth,doorZ,hallEnd,westEnd,floors,lastFloor,steps,studioDoors} from './international-plan.js';
 import {toGallery} from './international-axis.js';
 import {drawTrail} from './school-trail-map.js';
 
@@ -19,12 +19,20 @@ export function galleryMap(g,player,i,guide){
   // the outdoor map and crosses the threshold in campus coordinates.
   g.save();g.rotate(-Math.PI/2);g.translate(-x,-z);
   const rect=(x,z,w,d,c)=>{g.fillStyle=c;g.fillRect(x,z,w,d)};
-  const [a,b]=hallEnd;
+  const a=westEnd(i),b=hallEnd[1];
   rect(frontX,frontZ+a,classX-frontX,b-a,floor);
   if(!i){
     rect(frontX-4,frontZ-1.01,4,2.02,entry);
-    for(const {x,z} of studioDoors)rect(x-.63,z-.63,1.26,1.26,entry);
+    rect(classX,frontZ-4.3,9.8,8.6,floor);
+  }else if(i===lastFloor){
+    rect(classX,frontZ-14.45,9.9,2.46,floor);
+    rect(frontX+2.8,frontZ-28.95,8,14.15,'#9bcbb9');
+  }else{
+    const drama=studioDoors[i].id==='drama';
+    rect(frontX+.79,frontZ+a-(drama?9.85:10.45),drama?9.6:11.8,drama?9.6:10.2,'#9bcbb9');
   }
+  const door=studioDoors[i];
+  rect(door.x-.63,door.z-.63,1.26,1.26,entry);
   const bottom=frontZ+steps.begin,run=steps.end-steps.begin;
   rect(frontX,bottom,steps.edge,run,gold);
   for(let i=0;i<9;i++)rect(frontX,bottom+i*run/9,steps.edge,.19,wall);

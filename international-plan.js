@@ -1,12 +1,12 @@
-// The west entrance follows the existing gable on 5775. Classroom labels
+// The south entrance follows the existing gable on 5774. Classroom labels
 // follow the CIS film and March 2026 programme. Order, spacing and wing assignment are inferred.
 import {frontX,frontZ,entranceX,entranceZ,campusPose} from './international-axis.js';
 export {frontX,frontZ};
 export const landing=.09,lintel=2.23;
 export const hallEnd=[-14.55,27.83],classX=343.15,width=9.6,depth=9.75,doorZ=1.46;
 export const lessons=[
-  {id:'light',z:frontZ-10.27,no:104,grade:'4A',en:'Light',zh:'光与色彩'},
-  {id:'senses',z:frontZ,no:105,grade:'1',en:'Five senses',zh:'五感科学'},
+  {id:'light',z:frontZ-24.32,no:104,grade:'4A',en:'Light',zh:'光与色彩'},
+  {id:'senses',z:frontZ-14.05,no:105,grade:'1',en:'Five senses',zh:'五感科学'},
   {id:'boats',z:frontZ+10.27,depth:9.3,no:106,grade:'2',en:'Boat challenge',zh:'造船挑战'},
   {id:'geometry',z:frontZ+19.94,depth:9.3,no:108,grade:'5B',en:'Geometry & model cars',zh:'几何与模型车'}
 ];
@@ -43,15 +43,16 @@ export function stairRise(v){
   return steps.rise*Math.max(0,Math.min(1,(v-steps.begin)/(steps.end-steps.begin)));
 }
 
+// The continuous pullback at 03:34–36 puts the lobby, rather than a
+// classroom, immediately behind the south doors. Extend the ground hall
+// to the west under the studios to keep both pairs of classroom bays.
+export const westEnd=i=>i?hallEnd[0]:-27.34;
 export const studioDoors=[
-  {id:'maker',x:340.75,z:frontZ+hallEnd[0]+.18,h:0,inside:true},
-  {id:'art',x:340.75,z:frontZ+hallEnd[1]-.18,h:Math.PI,inside:true},
-  // Classroom side of the first gallery between 105 and 106. The short
-  // connection to the inner court is inferred from the filmed interior.
-  {id:'well',x:classX-.255,z:frontZ+8.15,h:Math.PI/2,inside:true},
-  // The library doorway between 104 and 105 is inferred.
-  {id:'shelves',x:classX-.255,z:frontZ-2.26,h:Math.PI/2,inside:true},
-  {id:'drama',x:frontX+.25,z:frontZ+5.68,h:-Math.PI/2,inside:true}
+  {id:'well',x:classX-.255,z:frontZ,h:Math.PI/2,storey:0,inside:true},
+  ...['maker','art','drama'].map((id,j)=>({
+    id,x:frontX+(j===2?2.72:2.25),z:frontZ+hallEnd[0]+.18,h:0,storey:j+1,inside:true
+  })),
+  {id:'shelves',x:frontX+7.25,z:frontZ-14.37,h:0,storey:4,inside:true}
 ];
 
 // Cut the opening in both renderers without changing the courtyard or

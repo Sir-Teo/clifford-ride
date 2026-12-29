@@ -2,6 +2,8 @@
 
 Choose one of 20 outdoor views below. The **Bilibili** link in the camera panel plays the public video at the reference time. **Walk nearby** puts you on the street or school grounds. The reference link needs internet access. The model renders independently of Bilibili.
 
+Try the [International entrance](https://teozeng.dev/clifford-ride/#campus/international) with the [graduation film at 03:34](https://www.bilibili.com/video/BV1w4411K7jb/?t=214). Watch how the class board stays centred as the camera passes the two mosaic columns, glass doors and red couplets. Walk through those doors towards the [display](https://teozeng.dev/clifford-ride/#school/well/5) and past either side to the hedge. This continuous shot fixes the entrance alignment. There is a cut after the shot of the lifts. The [gallery route](grad-backgrounds.md) and the floors of the specialist rooms are estimates. The [2026 programme credited to the 祈福新邨 account](https://www.sohu.com/a/998368717_121293471) identifies the event rooms and the approach from Gate 5.
+
 Dates in the view names identify the uploads. The scenes combine details from several years. Camera positions, dimensions, colours and obscured surfaces are estimates. We sampled the visual tracks, then checked individual frames around each landmark. The game uses original geometry and drawings. It contains no footage, audio or portraits from these videos.
 
 | In the game | Compare with the film | What to look for |

@@ -20,11 +20,13 @@ The photographs show different rooms and lessons. Exact quantities, placements, 
 
 ## Fringe Festival · 校园戏剧节
 
-[Walk onto the foam mats](https://teozeng.dev/clifford-ride/#school/drama). The International programme’s [school events page](https://cliffordschool.org/student-life/school-events/) describes a week of short performances. Its photographs show several temporary sets. The game arranges them inside a single classroom for comparison.
+At the west end of the fourth-floor International gallery, [walk onto the foam mats](https://teozeng.dev/clifford-ride/#school/drama) between a folding screen and a zither. The International programme’s [school events page](https://cliffordschool.org/student-life/school-events/) describes a week of short performances. Its photographs show several temporary sets. The game arranges them inside a single classroom for comparison.
 
 - The [performance area](https://cliffordschool.org/wp-content/uploads/2023/05/clifford-international-school-panyu-guangzhou-fringe-festival-event-7-scaled.jpg) has woven folding screens, a Canada display, an individual desk and chair and interlocking blue and dark mats. The [next production](https://cliffordschool.org/wp-content/uploads/2023/05/clifford-international-school-panyu-guangzhou-fringe-festival-event-3-scaled.jpg) shows a broom and a blue window curtain.
 - Compare the [zither](https://teozeng.dev/clifford-ride/#school/drama/3) and covered prop table with the [instrument and folding stands](https://cliffordschool.org/wp-content/uploads/2023/05/clifford-international-school-panyu-guangzhou-fringe-festival-event-5-scaled.jpg). The bridge positions and string count are illustrative.
 - The [fabric backdrop and three desks](https://cliffordschool.org/wp-content/uploads/2023/05/clifford-international-school-panyu-guangzhou-fringe-festival-event-8-scaled.jpg) appear opposite the main set. The side counter, shallow drawers, stacked trays and sink follow a [separate classroom view](https://cliffordschool.org/wp-content/uploads/2023/05/clifford-international-school-panyu-guangzhou-fringe-festival-event-1-scaled.jpg). Their placement, the seating arrangement and storage of costumes between performances are inferred.
+
+In [view 6](../index.html#school/drama/6) look for the yellow bag with black handles, nested red and green trays and small pump bottles by the sink. The counter photograph shows their colours and order. The contents, dimensions, 1.54 × 2.36 m opening and fourth-floor location are estimates. The [walking checks](../tests/school-drama-library.test.mjs) follow the aisle past the audience seats and the tripod legs at the back.
 
 ## Elementary robotics · 机器人教室
 

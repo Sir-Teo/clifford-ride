@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DoubleSide,Raycaster,Vector3} from '../lib/three.module.min.js';
+import {makeSchoolRoom} from '../school-room.js';
+import {makeDrama,dramaViews,dramaExit} from '../school-drama.js';
+import {makeShelves,shelfViews,shelvesExit} from '../school-shelves.js';
+
+const spaces=[
+  ['drama',makeDrama,dramaViews,dramaExit,-4.8,2.36,13000,13,
+    [[-4.04,8.86],[1.59,8.86],[3.81,1.68],[2.56,6.4],[-1.03,5.82]]],
+  ['library',makeShelves,shelfViews,shelvesExit,-7.2,4.45,36000,9,
+    [[-6.55,7.58],[6.56,7.6],[4.22,7.43],[-4.25,7.57],[1.96,.58],[-3.92,.58]]]
+];
+
+for(const [name,draw,views,exit,x,z,budget,batches,corners] of spaces)
+  for(const compact of [true,false])test('Open International '+name+' and routes, compact='+compact,()=>{
+    const old=globalThis.document,grad={addColorStop(){}};
+    const g=new Proxy({createLinearGradient:()=>grad},{get:(o,k)=>o[k]??(()=>{})});
+    globalThis.document={createElement:()=>({getContext:()=>g})};
+    let room;
+    try{
+      room=makeSchoolRoom(W=>{
+        draw(W);
+        W.plane('plain',x-.52,0,z,1.04,1.54);
+      },compact);
+      const f=room.floors[0],meshes=room.scene.children.filter(m=>m.isMesh);
+      assert.ok(meshes.length<=batches);
+      assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<budget);
+      for(const m of meshes)m.material.side=DoubleSide;
+      const hit=(p,d,t)=>new Raycaster(new Vector3(...p),new Vector3(...d),0,t).intersectObjects(meshes,false)[0];
+      const wall=(dz,h)=>hit([x-.37,h,z+dz],[1,0,0],.77);
+      for(const h of [.06,1.55,2.35]){
+        for(const dz of [-.76,0,.76])assert.ok(!wall(dz,h),'opening '+[dz,h]);
+        for(const dz of [-.78,.78])assert.ok(wall(dz,h),'jamb '+[dz,h]);
+      }
+      assert.ok(wall(0,2.37),'header');
+      if(name==='library'){
+        // The now open top tier exposes the low divider and opposite pages.
+        assert.ok(hit([.62,1.18,2.16],[1,0,0],.38));
+        assert.ok(!hit([.62,1.3,2.16],[1,0,0],.38));
+      }else{
+        assert.ok(hit([-4.14,1.05,4.72],[-1,0,0],.29),'tote');
+        assert.ok(hit([-4.38,1.18,6.2],[-1,0,0],.24),'pump');
+      }
+      assert.equal(exit(x+.72,z),undefined);
+      const p={x:x-.34,z};
+      f.move(p,3.79,0);
+      assert.ok(Math.abs(p.x-x-3.45)<.001,'hall to main aisle');
+      const starts=views.map(([a,,b])=>f.start(a,b));
+      for(const {x:a,z:b} of [...starts,...corners.map(([x,z])=>({x,z}))]){
+        let u=a,v=b;
+        assert.ok(f.safe(u,v),'start '+[a,b]);
+        for(let j=0;j<420&&u>x-.14;j++){
+          const [X,Z]=exit(u,v)??[x-.42,z];
+          const d=(compact?.056:.095)/Math.hypot(X-u,Z-v);
+          u+=(X-u)*d;v+=(Z-v)*d;
+          assert.ok(f.safe(u,v),'route from '+[a,b]+' past '+[u,v]);
+        }
+        assert.ok(u<=x-.14&&Math.abs(v-z)<.46,'return from '+[a,b]);
+      }
+    }finally{room?.dispose();globalThis.document=old}
+  });

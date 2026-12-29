@@ -54,11 +54,20 @@ for(const compact of [true,false])test('International classrooms share one conti
       }
     };
     wing.update(304.5,-323.5,0,0);
-    assert.equal(scene.children.length,6);
+    assert.equal(scene.children.length,8);
+    const [hall,...initial]=scene.children;
+    const second=scene.getObjectByName('Gallery · 2F');
+    const lobby=scene.getObjectByName('International lobby · 国际楼大堂');
+    const court=scene.getObjectByName('International atrium · 国际楼中庭');
+    const classrooms=initial.filter(g=>/^\d/.test(g.name));
+    assert.equal(classrooms.length,4);
+    // The halls and four original rooms retain their existing budget.
+    // The connected lobby and atrium are measured in school-cis.
     let meshes=0,triangles=0;
-    scene.traverse(m=>{
+    for(const g of [hall,...classrooms,second])g.traverse(m=>{
       if(!m.isMesh)return;
-      meshes++;triangles+=m.geometry.index.count/3;
+      meshes++;
+      triangles+=m.geometry.index.count/3;
       assert.ok(m.geometry.attributes.position.array.every(Number.isFinite));
     });
     assert.ok(meshes<=42&&triangles<109000,[meshes,triangles].join(' '));
@@ -69,7 +78,6 @@ for(const compact of [true,false])test('International classrooms share one conti
     assert.equal(wing.pass(304.5,-327,35.48),false);
     assert.equal(wing.level(304.5,-327),33.09);
     assert.equal(wing.inside(338.5,-307.75),false);
-    const hall=scene.children[0];
     assert.deepEqual(hall.position.toArray(),[304.5,33.09,-327]);
     assert.equal(hall.rotation.y,Math.PI/2);
     const cam=new PerspectiveCamera(62,1.7,.1,600);
@@ -80,7 +88,7 @@ for(const compact of [true,false])test('International classrooms share one conti
       assert.equal(wing.enclosed(cam),z!==frontZ);
       cam.lookAt(x,34.58,-339.5);
       assert.equal(wing.enclosed(cam),true);
-      assert.deepEqual(scene.children.slice(1,5).map(g=>g.visible),lessons.map(l=>l.z===z));
+      assert.deepEqual(classrooms.map(g=>g.visible),lessons.map(l=>l.z===z));
       wing.showRooms();
       assert.ok(scene.children.every(g=>g.visible));
       walk(304.5,hallZ,x,hallZ);
@@ -97,9 +105,12 @@ for(const compact of [true,false])test('International classrooms share one conti
     assert.equal(wing.enclosed(cam),false);
     cam.lookAt(304.5,34.58,-338.5);
     assert.equal(wing.enclosed(cam),true);
-    assert.deepEqual(scene.children.slice(1,5).map(g=>g.visible),[false,true,false,false]);
+    assert.ok(classrooms.every(g=>!g.visible));
+    assert.ok(lobby.visible&&court.visible);
     wing.showRooms();
-    for(const {id} of studioDoors){
+    // The other studios and library open on their own floors. Their
+    // entrances are exercised on the connected route in school-cis.
+    for(const {id} of studioDoors.filter(d=>!d.storey)){
       const door=doorFor(id),{x,z}=doorstep(door);
       walk(304.5,hallZ,x,hallZ);
       walk(x,hallZ,x,z);
@@ -108,10 +119,12 @@ for(const compact of [true,false])test('International classrooms share one conti
     }
     const lower=entranceX+steps.begin-1,upper=entranceX+steps.end+1;
     wing.update(lower,hallZ,0,0);
-    assert.equal(scene.children.length,9);
+    assert.equal(scene.children.length,11);
     // Bound the fully streamed footprint too. No second-floor meshes
     // participate in the estate visibility layer on outdoor passes.
-    for(const group of scene.children.slice(5)){
+    const upstairs=scene.children.filter(g=>g.position.y>feet+.1);
+    assert.equal(upstairs.length,4);
+    for(const group of upstairs){
       let count=0,tris=0;
       group.traverse(m=>{
         if(!m.isMesh)return;
@@ -154,7 +167,7 @@ for(const compact of [true,false])test('International classrooms share one conti
       cam.position.set(x,feet+1.6,aisleZ);
       cam.lookAt(x,feet+1.6,entranceZ);
       assert.equal(wing.enclosed(cam),true);
-      assert.ok(scene.children.slice(1,5).every(g=>!g.visible));
+      assert.ok(classrooms.every(g=>!g.visible));
       wing.showRooms();
     }
     walk(upper,hallZ,upper,railZ);

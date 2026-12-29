@@ -16,7 +16,7 @@ function checkDoor(room,d){
   }
 }
 
-test('both language prompts lead to all 15 real lobby rooms and 15 ground-level thresholds',()=>{
+test('both language prompts lead to all 15 real lobby rooms and entrances on five levels',()=>{
   for(const d of entrances){
     checkDoor(null,d);
     if(foyers[d.id]){
@@ -67,7 +67,9 @@ test('a wall, side of the theatre stair, stairs upstairs and unrelated interiors
   const theatre=doorstep(doorFor('theatre'));
   assert.equal(directions(null,{...theatre,z:theatre.z+1.1}),undefined);
   const art=doorstep(doorFor('art'));
-  for(const flags of [{storey:1},{upstairs:true},{tunnel:true}])
+  assert.match(directions(null,{...art,storey:1}),/Maker/);
+  assert.match(directions(null,{...art,storey:3}),/Fringe Festival/);
+  for(const flags of [{storey:0},{upstairs:true},{tunnel:true}])
     assert.equal(directions(null,{...art,...flags}),undefined);
   assert.equal(directions(null,campusPose({x:frontX+1,z:frontZ+steps.end,h:Math.PI})),undefined);
   assert.equal(directions(null,{x:doorFor('drama').x,z:-326.99,h:Math.PI}),undefined);

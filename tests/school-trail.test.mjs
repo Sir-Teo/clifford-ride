@@ -56,8 +56,8 @@ test('the route crosses at the zebra, passes the narrow gate and turns into the 
   assert.match(at(B(304.5,-307.75,0,Math.PI/2)).text,/← .*Enter the building/);
   assert.match(at(B(304.5,-327)).text,/↑ .*Into the lobby/);
   assert.deepEqual(at(B(304.5,-329.26)).line.slice(1),[[320.9,-329.26],[320.9,-327.98],[330.1,-327.98]]);
-  assert.match(at(B(306.5,-336.45)).text,/Find the door/);
-  assert.match(at(B(304.5,-333)).text,/Return to the gallery/);
+  assert.match(at(B(292.45,-336.45)).text,/Find the door/);
+  assert.match(at(B(290.45,-333)).text,/Return to the gallery/);
   assert.match(at(B(315,-297.75)).text,/Back to the route/);
 });
 

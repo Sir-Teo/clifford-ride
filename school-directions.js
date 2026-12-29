@@ -16,6 +16,8 @@ function approach(d,b,normal,across){
   if(d.id==='atrium'||passageRooms.includes(d))
     return Math.abs(b.x-passageX)<2.04&&b.z>passageZ&&b.z< -95.4;
   const {x,z}=toGallery(b.x,b.z),u=x-frontX,v=z-frontZ;
+  if(d.id==='shelves')return Math.abs(across)<1.46&&v< -11.9;
+  if(d.storey)return u>.3&&x<classX-.44&&v>hallEnd[0]&&v<hallEnd[0]+4;
   return u>.3&&x<classX-.68&&v>hallEnd[0]&&v<hallEnd[1]&&
     !(u<steps.edge&&z>=frontZ+steps.begin&&z<=frontZ+steps.end);
 }
@@ -23,7 +25,15 @@ function approach(d,b,normal,across){
 // Outside, the caller knows the active storey from the wing's floor height.
 // Indoor body coordinates are local to the active lobby.
 export function directions(room,body,zh){
-  if(!body||body.tunnel||body.upstairs||body.storey>0)return;
+  if(!body||body.tunnel||body.upstairs)return;
+  if(room?.id==='well'&&body.guide){
+    if(body.y)return body.x<293?
+      (zh?'五楼 · 南侧通道通往图书馆':'5F · South passage to library'):
+      (zh?'五楼 · 电梯在西端':'5F · Lifts at the west end');
+    if(body.z> -341.5)return zh?'绕过毕业展板，在绿篱前左转':'Pass the class display and turn left at the hedge';
+    if(body.x<292)return zh?'踏上绿色箭头前往五楼':'Step onto either green arrow for 5F';
+    return zh?'一楼 · 向西走到电梯':'1F · Walk west to the lifts';
+  }
   if(room?.storey){
     const f=room.storey;
     return zh?f+'楼 · 羽毛球馆在四楼 · 一楼出口':f+'F · Badminton on 4F · Exit on 1F';
@@ -62,6 +72,7 @@ export function directions(room,body,zh){
   }
   let target;
   for(const d of room?room.doors:entrances){
+    if(!room&&(d.storey??0)!==(body.storey??0))continue;
     const dx=d.x-x,dz=d.z-z,range=dx*dx+dz*dz;
     if(!room&&range>(d.inside?3.4:5.5)**2)continue;
     const sn=Math.sin(d.h),cn=Math.cos(d.h);

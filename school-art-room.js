@@ -7,6 +7,26 @@ const uv=(x,y,w,h)=>[[x,y+h],[x+w,y+h],[x+w,y],[x,y]].map(([a,b])=>[a/768,1-b/76
 const sea=uv(386,2,380,316),sunset=uv(2,2,380,316),sketch=uv(2,324,208,288);
 const stains=i=>uv(218+184*i,324,180,154);
 
+// Front of the studio, 01:37–41. The framed works, projected thumbnails
+// and painted ceiling tiles share the same sheet as the easel paintings.
+export function teachingDisplay(W){
+  const b=(...p)=>W.box('plain',...p),board='#384040';
+  b(0,1.171,.158,2.48,1.338,.052,board);
+  W.panel('studioArt',0,1.225,.186,2.361,1.225,0,pearl,uv(218,612,301,152));
+  for(const s of [-1,1]){
+    b(s*2.424,2.563,.115,.256,.351,.215,'#242931');
+    W.panel('studioArt',s*1.946,1.195,.135,1.276,1.277,0,pearl,uv(s<0?524:646,615,118,143));
+  }
+  for(let i=0;i<3;i++){
+    const x=.46+i*.551;
+    b(x,2.546,.107,.536,.35,.05,board);
+    W.panel('studioArt',x,2.566,.134,.491,.309,0,pearl,i%2?sunset:sea);
+    const z=4.136+1.77*i;
+    W.buf('studioArt').quad([-.88,3.487,z],[-.32,3.487,z],[-.32,3.487,z+.551],[-.88,3.487,z+.551],
+      [0,-1,0],i%2?sea:sunset,W.lin(pearl));
+  }
+}
+
 // One sheet for the painted canvas, pencil drawing, tablet preview,
 // stained palettes, counter and cork. All compositions are original.
 export function artwork(W){
@@ -76,10 +96,28 @@ export function artwork(W){
       }
       g.restore();
     }
-    clip(216,482,552,280);rect(0,0,552,280,'#b38152');
-    for(let j=0;j<7000;j++)rect(552*rnd(),280*rnd(),1+2*rnd(),2*rnd(),j%2?'#eec69042':'#64371940');
-    for(let j=0;j<47;j++)spot(552*rnd(),280*rnd(),rnd()*1.5,'#65381d90');
+    clip(216,482,552,125);rect(0,0,552,125,'#b38152');
+    for(let j=0;j<3500;j++)rect(552*rnd(),125*rnd(),1+2*rnd(),2*rnd(),j%2?'#eec69042':'#64371940');
+    for(let j=0;j<47;j++)spot(552*rnd(),125*rnd(),rnd()*1.5,'#65381d90');
     g.restore();
+    rect(216,610,305,157,'#f0fffe');rect(216,614,305,9,'#c6d0ce');
+    rect(221,626,67,3,'#37879f');
+    for(let i=0;i<27;i++){
+      const x=224+i%9*32,y=634+Math.floor(i/9)*43;
+      rect(x,y,28,31,'#294351');
+      spot(x+6+15*rnd(),y+8,4,paint[i%8]);
+      for(let j=0;j<28;j++)rect(x+j,y+31,1,-8-6*Math.sin(i+j*.18),paint[(i+4)%8]);
+      rect(x,y+33,19,2,steel);
+    }
+    for(const x of [522,644]){
+      rect(x,610,124,157,x===522?'#cdedaa':'#eae3ad');
+      rect(x+13,633,81,5,ink);rect(x+11,647,50,3,steelBlue);
+      for(let j=0;j<5;j++)rect(x+13,662+j*6,55+43*rnd(),2,steelBlue);
+      for(let i=0;i<3;i++){
+        const u=x+10+i*36;rect(u,708,32,32,porcelain);
+        spot(u+16,724,11,paint[(x+i)%8]);spot(u+11,718,4,'#ffffff77');
+      }
+    }
     clip(0,616,112,152);rect(0,0,112,152,'#77858b');
     for(let i=0;i<303;i++)rect(112*rnd(),152*rnd(),.5,152*rnd(),i%2?'#f3ebdd42':'#071b3929');
     for(let i=0;i<28;i++)spot(112*rnd(),152*rnd(),.7+1.2*rnd(),paint[i%8]+'aa');
@@ -111,7 +149,8 @@ function tray(W,x,y,z,c,w=.27,d=.39){
     for(const [n,a,b] of [[12,w,0],[18,d,1]]){
       for(let i=0;i<n;i++){
         const u=((i+.5)/n-.5)*a;
-        box(x+(b?s*w/2:u),y,z+(b?u:s*d/2),.006,.091,.006,c);
+        const X=x+(b?s*w/2:u),Z=z+(b?u:s*d/2);
+        W.beam('plain',W.V(X,y+.005,Z),W.V(X,y+.091,Z),.006,.006,c,true);
       }
     }
   }
@@ -129,8 +168,8 @@ function basket(W,x,y,z,c){
 
 function tap(W,z){
   const x=4.866,h=1.134,r=.126,metal='#b9c8ca';
-  for(const [y,d,t] of [[.945,.03,.031],[.974,.019,.09],[1.052,.013,.09]])
-    W.cyl('metal',x,y,z,d,t,metal,12);
+  for(const [y,d,t] of [[.832,.03,.144],[.974,.019,.09],[1.052,.013,.09]])
+    W.cyl('metal',x,y,z,d,t,metal,12,d,2);
   // Sweep a slim circular tube around an arch, shading its inside bend.
   const mesh=W.buf('metal'),base=mesh.nv,col=W.lin(metal);
   for(let i=0;i<=18;i++)for(let j=0;j<8;j++){
@@ -196,8 +235,8 @@ export function washCounter(W){
       m(center+k*.195,.82,z,.018,.02,d,'#d5dada');
       m(center,.82,z+k*(d/2-.008),.389,.02,.017,'#d5dada');
     }
-    W.cyl('metal',center,.566,z+.128,.044,.008,'#c6cbcf',18);
-    for(let i=0;i<8;i++)W.cyl('plain',center+.024*Math.cos(i*pi/4),.574,z+.128+.024*Math.sin(i*pi/4),.005,.002,ink,6);
+    W.cyl('metal',center,.565,z+.128,.044,.009,'#c6cbcf',18,.044,2);
+    for(let i=0;i<8;i++)W.cyl('plain',center+.024*Math.cos(i*pi/4),.574,z+.128+.024*Math.sin(i*pi/4),.005,.002,ink,6,.005,2);
     for(let i=0;i<count;i++)tap(W,a+(i+.5)*d/count);
     for(let i=0;i<17;i++){
       const u=a+.071+(d-.136)*((i*17)%37)/37;
@@ -295,7 +334,7 @@ export function easelWall(W,pin){
   const b=(...p)=>W.box('plain',...p);
   b(-5.029,.967,6.436,.073,1.551,7.8,'#896947');
   for(let i=0;i<3;i++)
-    W.panel('studioArt',-4.986,1.012,3.856+2.58*i,2.581,1.472,pi/2,pearl,uv(217,484,549,275));
+    W.panel('studioArt',-4.986,1.012,3.856+2.58*i,2.581,1.472,pi/2,pearl,uv(217,484,549,121));
   for(const y of [.971,2.481])W.box('metal',-4.974,y,6.436,.052,.043,7.83,'#676562');
   for(const u of [2.553,10.331])W.box('metal',-4.974,.975,u,.052,1.539,.039,steelBlue);
   for(const j of [0,1,8])pin(-4.944,1.273,3.08+j*.832,j%8,.712,pi/2);
@@ -304,15 +343,16 @@ export function easelWall(W,pin){
   for(let i=0;i<7;i++){
     const z=3.24+i*1.045;
     mask(W,z,i);
-    W.cyl('metal',-4.484,3.19,z,.087,.022,steel,16);
-    W.cyl('glow',-4.484,3.187,z,.066,.008,'#fff3c6',16);
+    W.cyl('metal',-4.484,3.19,z,.087,.022,steel,16,.087,1);
+    W.cyl('glow',-4.484,3.187,z,.066,.008,'#fff3c6',16,.066,1);
   }
   easel(W,5.958,false);easel(W,7.508,true);
   // Spare drawing boards rest against the wall on either side.
   for(const z of [4.725,8.481]){
-    for(let j=0;j<3;j++)b(-4.864+j*.031,0,z-.027*j,.026,1.017-.054*j,.766,'#d7ae78',0,0,.15);
+    const x=z<6?-4.987:-4.864;
+    for(let j=0;j<3;j++)b(x+j*.031,0,z-.027*j,.026,1.017-.054*j,.766,'#d7ae78',0,0,.15);
     if(z<6){
-      for(let i=0;i<11;i++)b(-4.819+.009*i,.745-.056*i,z+.266*Math.sin(4.8*i),.011,.021,.075,paint[i%8],i);
+      for(let i=0;i<11;i++)b(x+.045+.009*i,.745-.056*i,z+.266*Math.sin(4.8*i),.011,.021,.075,paint[i%8],i);
     }else{
       W.buf('studioArt').quad([-4.746,.193,z+.177],[-4.746,.193,z-.177],
         [-4.819,.677,z-.177],[-4.819,.677,z+.177],[.989,.15,0],uv(116,618,94,148),W.lin(pearl));
@@ -334,7 +374,7 @@ export function drawingTable(W,x,z){
   b(-.512,.802,.155,.409,.021,.318,steelBlue);
   b(-.512,.823,.155,.388,.004,.302,ink);
   for(let j=0;j<5;j++)for(let i=0;i<12;i++)
-    b(-.687+i*.031,.827,.118+j*.029,.027,.005,.025,(i+j)%5?black:steelBlue);
+    plane('plain',x-.687+i*.031,.829,z+.118+j*.029,.027,.025,(i+j)%5?black:steelBlue);
   b(-.512,.827,.055,.111,.002,.061,steelBlue);
   b(-.512,.812,.334,.411,.241,.014,ink,0,.155);
   W.buf('studioArt').quad([x-.706,.823,z+.305],[x-.318,.823,z+.305],

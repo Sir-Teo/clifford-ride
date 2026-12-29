@@ -48,6 +48,8 @@ const tag=apple?'webkit':quality;
       return {...s,hash:await p.evaluate(()=>location.hash)};
     };
     const near=(a,b,id)=>assert.ok(Math.abs(a-b)<1e-5,id+' '+a+' expected '+b);
+    // The compact map rounds the ground elevation at the west wing.
+    const cisFloor=quality==='full'?31.669166:31.67;
     let initialFloor;
     const check=(id,n,s)=>{
       const views=schoolRooms.find(r=>r[0]===id)[4];
@@ -58,6 +60,11 @@ const tag=apple?'webkit':quality;
       const court=id==='atrium',play=id==='gym',garden=id==='garden';
       const second=id==='secondary',lab=id==='lab',dining=id==='dining',science=id==='science';
       const concert=id==='stage'&&n<=6,alumni=id==='stage'&&n>6;
+      // The west studios face east. The fifth lightwell preset stands
+      // in the entrance lobby, outside the rotated courtyard's axes.
+      const cis={maker:[284.6,-327.79,3.6,.957],art:[284.6,-327.79,7.2,.957],
+        drama:[284.9,-327.36,10.8,.918],shelves:[282.49,-329.8,14.4,1]}[id];
+      const well=id==='well',entry=well&&n===5;
       assert.equal(s.error,0,key);
       assert.equal(s.mode,'ride');
       assert.equal(s.interior,lower?undefined:id,key);
@@ -68,13 +75,16 @@ const tag=apple?'webkit':quality;
       const source=roomFilms[id]?.[n];
       assert.equal(s.film,source?'https://www.bilibili.com/video/'+source[0]+'/?t='+source[1]:null,key);
       assert.equal(s.reachable,!!source,key);
-      near(s.eye[0],court?305.2+x:play?307.2-x:garden?326.5+x:clinic?299.594+z:music?300.869-x:library?316.306+x:second?314.58-z:lab?320.39+z:dining?325.57-x:science?315.25+x:wing?wing[0]+z:ink?313.65+x:lower?309.11-z:upper?307.65+x:ca?306.75-x:dance?268.7-z:gym?309.2-z:concert?277.25+.85*z:alumni?344.4-z:weights?269.92+x:x,key);
-      if(court||play)near(s.eye[1],33.603166+y,key);
+      near(s.eye[0],cis?cis[0]-x:well?304.5+(entry?x:z):
+        court?305.2+x:play?307.2-x:garden?326.5+x:clinic?299.594+z:music?300.869-x:library?316.306+x:second?314.58-z:lab?320.39+z:dining?325.57-x:science?315.25+x:wing?wing[0]+z:ink?313.65+x:lower?309.11-z:upper?307.65+x:ca?306.75-x:dance?268.7-z:gym?309.2-z:concert?277.25+.85*z:alumni?344.4-z:weights?269.92+x:x,key);
+      if(cis||well)near(s.eye[1],cisFloor+(cis?cis[2]+y*cis[3]:y),key);
+      else if(court||play)near(s.eye[1],33.603166+y,key);
       else if(clinic||music||library||garden)near(s.eye[1],initialFloor+y,key);
       else if(!lower)near(s.eye[1],upper||wing||ink?33.52+y:ca||second||lab||dining||science?36.645+y:id==='hall'?29.77650041644+10.2+y-34.4:concert?29.77650041644+.85*(y+.58):dance||gym||weights||alumni?29.77650041644+y:y,key);
-      near(s.eye[2],court?-83.4+z:play?-56.4-z:garden?-82.8+z:clinic?-111.36-x:music?-98.11-z:library?-112.61+z:second?-260.66+x:lab?-275.84-x:dining?-246.96-z:science?-277.16+z:wing?wing[1]-x:ink?-219.36+z:lower?-120.3+x:upper?-188.04+z:ca?-276-z:concert?-358.48-.85*x:dance||gym||alumni?-373.95+x:weights?-381.77+z:z,key);
+      near(s.eye[2],cis?cis[1]-z:well?(entry?-344.15+z:-347.21-.732*x):
+        court?-83.4+z:play?-56.4-z:garden?-82.8+z:clinic?-111.36-x:music?-98.11-z:library?-112.61+z:second?-260.66+x:lab?-275.84-x:dining?-246.96-z:science?-277.16+z:wing?wing[1]-x:ink?-219.36+z:lower?-120.3+x:upper?-188.04+z:ca?-276-z:concert?-358.48-.85*x:dance||gym||alumni?-373.95+x:weights?-381.77+z:z,key);
       const factor=Math.min(1,Math.max(0,(.94-s.aspect)/.36));
-      const h=(bearing+(lower||dance||gym||alumni||second?90:concert||wing||lab||clinic?-90:music||play?-180:ca||dining?180:0)+(portrait?.turn??0)*factor)*Math.PI/180,t=pitch*Math.PI/180;
+      const h=(bearing+(lower||dance||gym||alumni||second?90:concert||wing||lab||clinic||well&&!entry?-90:music||play||cis?-180:ca||dining?180:0)+(portrait?.turn??0)*factor)*Math.PI/180,t=pitch*Math.PI/180;
       near(s.direction[0],Math.sin(h)*Math.cos(t),key);
       near(s.direction[1],Math.sin(t),key);
       near(s.direction[2],-Math.cos(h)*Math.cos(t),key);

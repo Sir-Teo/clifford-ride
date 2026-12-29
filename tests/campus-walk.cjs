@@ -191,11 +191,12 @@ const walk=2.2,sprint=5.4;
       move('w',37.8);
       if(ride.interior||Math.abs(b.z+163.62)>.6||location.hash!==origin)throw Error('Upper return');
       // The complete street-to-class walk. Cross the main gate, pass
-      // between the blue lanes and Upper Elementary, then face the gable.
+      // between the blue lanes and Upper Elementary, then turn west for 105.
       start('facade','xueyuan');
       const streetHash=location.hash;
+      const to105=[[304.5,-307.75],[304.5,-329.26],[290.45,-329.26],[290.45,-336.45]];
       key.w=key.shift=1;
-      for(const [x,z] of [[275.4,-154.4],[275.4,-307.75],[304.5,-307.75],[304.5,-336.45]]){
+      for(const [x,z] of [[275.4,-154.4],[275.4,-307.75],...to105]){
         for(let j=0;j<900;j++){
           const distance=Math.hypot(x-b.x,z-b.z);
           if(distance<.04)break;
@@ -213,7 +214,7 @@ const walk=2.2,sprint=5.4;
       start('booth28','xueyuan');
       key.w=key.shift=1;
       for(const [x,z] of [[233.48,-391],[233.4,-355],[233.51,-298.8],[247.1,-298.8],
-        [247.1,-303.23],[258.125,-303.23],[258.125,-307.75],[304.5,-307.75],[304.5,-336.45]]){
+        [247.1,-303.23],[258.125,-303.23],[258.125,-307.75],...to105]){
         for(let j=0;j<650;j++){
           const distance=Math.hypot(x-b.x,z-b.z);
           if(distance<.04)break;
@@ -248,7 +249,7 @@ const walk=2.2,sprint=5.4;
       }
       // Look back out from 105 and cross to the opposite entrance,
       // still on the walk that began on 学院路 by the parking booth.
-      b.h=Math.PI;move('w',28.7);
+      b.h=Math.PI;move('w',7.19);move('a',14.05);move('w',21.51);
       b.h=Math.PI/2;move('w',2.25);
       const steps=[[0,-3,0],[0,3.77,0],[6.73,3.77,1.8],[6.73,6.23,1.8],[0,6.23,3.6],[0,9.04,3.6]];
       walkHigh(steps);
@@ -285,29 +286,28 @@ const walk=2.2,sprint=5.4;
       // Turn north at the centre of the International Building's south apron.
       move('w',57.63);
       b.h=0;
-      move('w',28.7);
-      if(Math.abs(b.x-304.5)>.05||Math.abs(b.z+336.45)>.08||ride.interior||
+      move('w',21.51);move('a',14.05);move('w',7.19);
+      if(Math.abs(b.x-290.45)>.05||Math.abs(b.z+336.45)>.08||ride.interior||
         !$('street').innerText.includes('105'))throw Error('Gate 5 to 105 '+[b.x,b.z]);
       // Walk across the apron, turn into each lesson and return the
-      // same way. No loading a classroom scene, even at the centre door.
-      for(const [offset,no] of [[0,105],[-10.27,104],[10.27,106],[19.94,108]]){
+      // same way with the original renderer and address.
+      for(const [offset,no] of [[-14.05,105],[-24.32,104],[10.27,106],[19.94,108]]){
         start('international');
         const hash=location.hash;
         move('w',15.66);
-        if(offset)move(offset<0?'a':'d',Math.abs(offset));
+        move(offset<0?'a':'d',Math.abs(offset));
         move('w',7.2);
         if(Math.abs(b.x-304.5-offset)>.05||Math.abs(b.z+336.46)>.09||
           ride.interior||!$('street').innerText.includes(no))throw Error('Class '+no+' '+[b.x,b.z,$('street').innerText]);
         move('d',5.94);render();
         if(R.getContext().getError()||b.x<310.25+offset)throw Error('Aisle '+no);
         move('a',5.94);move('s',7.2);
-        if(offset)move(offset<0?'d':'a',Math.abs(offset));
+        move(offset<0?'d':'a',Math.abs(offset));
         move('s',15.66);render();
         if(location.hash!==hash||Math.abs(b.x-304.5)>.07||Math.abs(b.z+313.6)>.12||
           ride.interior||R.getContext().getError())throw Error('Return '+no+' '+[b.x,b.z]);
       }
-      // Use the same staircase and both landings, even while passing
-      // directly over the triggers for the ground floor studios.
+      // Use the same staircase and both landings on each floor.
       start('international');move('w',15.66);
       const base=b.y;
       move('d',16.4);move('s',1.28);move('d',9.2);
@@ -347,14 +347,6 @@ const walk=2.2,sprint=5.4;
       move('a',16.4);
       if(Math.abs(b.y-base)>.06||ride.interior)throw Error('Ground floor return');
       move('s',15.66);
-      // A ground-floor studio selected from upstairs must let us out
-      // through its actual door, never into the gallery one storey up.
-      start('international');move('w',15.66);
-      move('d',16.4);move('s',1.28);move('d',9.2);
-      start('art','indoors');
-      if(ride.interior!=='art')throw Error('Missing studio');
-      move('s',2.2,'out');
-      if(Math.abs(b.y-base)>.06)throw Error('Studio exit height '+[b.y,base]);
       // Cross 学院路 at the wicket, round the end of the fence, enter via
       // the landing, then pass the open studio door. Return by the ramp.
       start('recreation','xueyuan');
@@ -422,34 +414,66 @@ const walk=2.2,sprint=5.4;
       if(R.info.render.triangles>54000||R.getContext().getError())throw Error('Studio render');
       recreation([[275.61,-369,'dance'],[275.61,-373.95,'sports'],[262.61,-373.95],
         [262.61,-382.61],[261.49,-382.61],[261.49,-393.43],[259.12,-393.43],[259.12,-373.95]]);
-      start('international');move('w',15.66);move('d',8.15);
-      move('w',5,'well');
-      visited.push('well');
-      // From the doorway pass the columns, ride either lift, look down
-      // into the well, and take the same cab back to the entrance.
-      move('a',5.75);
-      const eye=()=>{
-        $('openLens').click();tick(.016);
-        const xyz=ride.cam.position.toArray();
-        $('lensClose').click();tick(.016);
-        return xyz;
-      };
-      const bottom=eye();
-      for(const up of [true,false]){
-        b.h=0;
-        move('w',up?30.43:26.56);
-        const [x,y,z]=eye();
-        if(Math.abs(x+5.75)>.15||Math.abs(y-bottom[1]-(up?14.4:0))>.1||
-           Math.abs(z+14.2)>.35||Math.cos(b.h)>-.98)throw Error('Lift '+[x,y,z,b.h,...bottom]);
-        move('w',up?25.5:29.3);
+      // Keep the same estate walker from the lobby to the lift, then
+      // back via the library and the west end of each studio gallery.
+      start('international');
+      const internationalHash=location.hash,scene=ride.S;
+      function across(x,z,id,lift=false){
+        key.w=key.shift=1;
+        let changed=false;
+        for(let i=0;i<460;i++){
+          const len=Math.hypot(x-b.x,z-b.z);
+          if(len<.002)break;
+          const px=b.x,py=b.y,pz=b.z;
+          b.h=Math.atan2(x-px,pz-z);
+          tick(Math.min(.04,len/sprint));
+          if(walker.parent!==scene||ride.S!==scene||ride.R!==R||location.hash!==internationalHash)
+            throw Error('International walk interrupted '+[b.x,b.y,b.z,location.hash]);
+          if(lift&&Math.abs(b.y-py)>13){changed=true;break}
+          if(Math.hypot(b.x-px,b.z-pz)>.22||Math.abs(b.y-py)>.15)
+            throw Error('International jump '+[b.x,b.y,b.z]);
+        }
+        key.w=key.shift=0;
+        for(let i=0;i<6;i++)tick(.05);
+        if((lift?!changed:Math.hypot(x-b.x,z-b.z)>.02)||ride.interior!==id)
+          throw Error('International route '+[x,z,id,b.x,b.y,b.z,ride.interior]);
       }
-      move('a',5.75);move('w',2,'out');
-      // Continue along the gallery past 105 to the library, without
-      // reloading the outdoor stop between the two doors.
-      if(Math.hypot(b.x-312.65,b.z+329.955)>.06)throw Error('Atrium return '+[b.x,b.z]);
-      b.h=0;move('s',.695);move('a',10.41);
-      room('shelves','out');
-      if(Math.hypot(b.x-302.24,b.z+329.955)>.06)throw Error('Library return '+[b.x,b.z]);
+      function internationalRoom(x,z,id,i){
+        across(x,z,id);
+        render();
+        if(Math.abs(b.y-base-i*3.6)>.05||R.getContext().getError())throw Error('Floor or render '+[id,i,b.y]);
+        visited.push(id);
+      }
+      across(304.5,-329.26);
+      across(304.5,-331.6,'well');across(301.4,-331.6,'well');
+      across(301.4,-335,'well');across(301.4,-339.32,'well');
+      internationalRoom(301.4,-343.01,'well',0);
+      // Check the return trip in the same cab before leaving on 5F.
+      for(const i of [4,0,4]){
+        across(289.27,-343.01,'well',true);
+        if(Math.hypot(b.x-290.3,b.z+343,b.y-base-3.6*i)>.05||Math.sin(b.h)<.98)
+          throw Error('Lift landing '+[b.x,b.y,b.z,b.h]);
+        $('openLens').click();tick(.016);
+        const lens=ride.cam.position;
+        if(Math.hypot(b.x-lens.x,b.z-lens.z)>.1||Math.abs(lens.y-b.y-1.62)>.15)
+          throw Error('Lift camera '+lens.toArray());
+        $('lensClose').click();tick(.016);
+        across(291.28,-343.01,'well');
+      }
+      across(291.28,-338);across(291.28,-334.25);
+      internationalRoom(284.3,-334.25,'shelves',4);
+      across(291.28,-334.25);across(291.28,-329.26);
+      for(let i=3;i>=0;i--){
+        across(330.1,-329.26);across(330.1,-327.98);
+        across(320.9,-327.98);across(320.9,-329.26);
+        if(Math.abs(b.y-base-i*3.6)>.05)throw Error('West gallery return '+[i,b.y]);
+        if(!i)break;
+        const z=i===3?-329.72:-329.25;
+        across(291.4,z);
+        internationalRoom(286,z,['maker','art','drama'][i-1],i);
+        across(291.4,z);
+      }
+      across(304.5,-329.26);across(304.5,-312.34);
       // Approach the ball from the same walkway as the low film view.
       start('kick');
       const ball=ride.S.getObjectByName('Football · CA 2018');
@@ -459,11 +483,6 @@ const walk=2.2,sprint=5.4;
         throw Error('Kick '+[...ball.position.toArray(),b.x,b.z]);
       start('kick');
       if(ball.position.distanceTo(before)>.001)throw Error('Kickoff reset');
-      for(const [id,h] of [['maker',-Math.PI/2],['art',Math.PI/2],['drama',Math.PI]]){
-        start('international');move('w',15.66);
-        if(id==='drama')move('d',5.67);
-        b.h=h;room(id,'out');
-      }
       for(const [site,id] of [['admin','theatre'],['dorms','boarding'],['eastdorm','cafeteria']]){
         start(site);room(id,'out');
       }

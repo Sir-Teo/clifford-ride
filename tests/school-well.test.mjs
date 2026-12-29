@@ -25,7 +25,7 @@ for(const compact of [true,false])test('International lightwell, lift round trip
     const windows=meshes.find(m=>m.material.isMeshBasicMaterial&&m.material.map?.image.width===512);
     assert.equal(windows.geometry.index.count,6*5*6);
     assert.equal(art(320,512).geometry.index.count,2*2*6);
-    assert.ok(art(768,768).material.map.image.labels.some(t=>t.includes('OUR GARDEN')));
+    assert.ok(art(768,768).material.map.image.labels.some(t=>t.includes('class of 2019')));
     assert.equal(wellViews.length,6);
     assert.deepEqual(Object.values(roomFilms.well).map(v=>v[1]),[206,207,213,212,214,755]);
     for(const [i,[x,y,z]] of wellViews.slice(0,2).entries()){

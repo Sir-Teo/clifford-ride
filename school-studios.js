@@ -2,7 +2,7 @@
 // This pair of illustrative rooms borrows motifs from the school's Showcase,
 // not a surveyed layout. See docs/school-studios.md for the source limits.
 import {modelShow} from './school-showcase.js';
-import {artwork,washCounter,easelWall,drawingTable} from './school-art-room.js';
+import {artwork,washCounter,easelWall,drawingTable,teachingDisplay} from './school-art-room.js';
 import {roomShell,pi,ink,pearl,steel,trim,paint} from './school-fittings.js';
 
 export const artViews=[
@@ -28,6 +28,34 @@ const red='#d65842',sun='#f5b835',blue='#3781ab',leaf='#62915b';
 const kit=[sun,teal,red,blue,leaf,'#72395d','#ee8c48','#60b0ab'];
 const positions=[[-1.95,3.4],[1.95,3.4],[-1.95,6.3],[1.95,6.3],[-1.95,9.2],[1.95,9.2]];
 const worktables=positions.slice(0,4);
+export function studioExit(id,x,z){
+  if(z<1.98){
+    if(x>4.11&&z>.4)return [3.84,z];
+    if(z<1.39||x< -4.43&&z>1.8)return [x,1.56];
+    return x> -2.14?[-2.43,1.54]:undefined;
+  }
+  // Step into the nearest gap between two worktables. The maker
+  // exhibition uses two shorter banks of desks in the last row.
+  const a=Math.abs(x),art=id==='art';
+  if(x< -3.71&&z>10.74&&z<10.9)return [-3.55,z];
+  if(z>10.87)return [x,10.63];
+  if(art&&x< -4.21){
+    if(z>3.61&&z<6&&x< -4.63)return [-4.56,z];
+    if(z<3.41&&z>2.62)return [x,2.45];
+    if(z>3.41&&z<4.29)return [x,4.64];
+    if(z>5.12&&z<6)return [x,4.91];
+    if(z>7.95&&z<8.37)return [x,8.58];
+    if(z>8.94&&z<9.88)return x< -4.52?[-4.46,z]:[x,8.89];
+    if(z>9.88&&z<10.75)return [x,10.84];
+  }
+  if(a<.6||x< -3.27&&x> -3.71||x>3.3&&x<4.11)return [x,1.65];
+  if(a>1.54&&a<2.41){
+    const row=Math.round((z-1.93)/2.9);
+    const gap=[1.76,4.83,art?7.73:8.01,10.61][row];
+    if(Math.abs(gap-z)>.19)return [x,gap];
+  }
+  return [a>1.95?Math.sign(x)*3.52:0,z];
+}
 const page=i=>{
   const x=i%4/4,y=1-(i>>2)/2;
   return [[x+.002,y-.497],[x+.248,y-.497],[x+.248,y-.003],[x+.002,y-.003]];
@@ -182,7 +210,7 @@ function surfaces(W,maker){
 function studio(W,maker){
   prints(W,maker);
   surfaces(W,maker);
-  const {block:b,shadow}=roomShell(W,10.2,11.8,3.5);
+  const {block:b,shadow}=roomShell(W,10.2,11.8,3.5,{doorway:{z:1.46,width:1.54,height:2.36}});
   const {box,panel,plane,cyl}=W;
   const rod=(a,z,w,col)=>W.beam('plain',W.V(...a),W.V(...z),w,w,col);
   const pin=(x,y,z,i,w,angle=0)=>{
@@ -208,7 +236,8 @@ function studio(W,maker){
   b(0,.986,.057,5.4,1.61,.11,graphite);
   b(0,1.017,.119,5.322,1.545,.021,maker?'#264c5e':'#246056');
   b(0,.991,.16,5.413,.046,.167,steel);
-  for(let i=0;i<6;i++)pin(-2.214+.886*i,1.292,.145,(i+1)%8,.751);
+  if(maker)for(let i=0;i<6;i++)pin(-2.214+.886*i,1.292,.145,(i+1)%8,.751);
+  else teachingDisplay(W);
   for(const s of [-1,1]){
     b(3.784*s,1.081,.056,1.444,1.493,.117,maple);
     b(3.784*s,1.107,.12,1.375,1.436,.028,'#c89c6f');
@@ -232,18 +261,26 @@ function studio(W,maker){
   }
   function stool(x,z){
     shadow(x,z,.402,.408,.21);
-    cyl('plain',x,.429,z,.194,.041,maker?birch:maple,12);
-    cyl('plain',x,.463,z,.191,.018,maker?maple:birch,12);
+    if(!maker&&z>9.8&&Math.abs(x)<2){
+      // The two nearest chairs looking down the room in the film.
+      const c=x<0?'#9ec845':'#c6c7bb';
+      b(x,.427,z,.39,.044,.36,c);
+      for(const t of [-1,1])b(x+t*.14,.453,z+.136,.02,.246,.027,steel);
+      b(x,.598,z+.164,.387,.272,.034,c,0,.104);
+    }else{
+      cyl('plain',x,.429,z,.194,.041,maker?birch:maple,12,.194,1);
+      cyl('plain',x,.463,z,.194,.018,maker?maple:birch,12,.194,2);
+    }
     for(const s of [-1,1]){
       b(x,.163,z+s*.142,.295,.018,.019,steel);
       for(const t of [-1,1]){
-        rod([x+s*.109,.446,z+t*.109],[x+s*.16,.018,z+t*.16],.026,steel);
+        W.beam('plain',W.V(x+s*.109,.446,z+t*.109),W.V(x+s*.16,.018,z+t*.16),.026,.026,steel,true);
         b(x+s*.16,0,z+t*.16,.039,.038,.039,ink);
         shadow(x+s*.16,z+t*.16,.057,.055,.41);
       }
     }
   }
-  bench(0,.898,2.97,.866,maker?'#c68650':pearl);
+  bench(0,.678,2.97,.866,maker?'#c68650':pearl);
   for(const [x,z] of maker?worktables:positions){
     bench(x,z,2.08,1.12,maker?'#c68650':pearl);
     for(const s of [-1,1])for(const t of [-1,1])stool(x+s*.52,z+t*(.698+.038*Math.sin(z*s+x)));
@@ -253,9 +290,9 @@ function studio(W,maker){
   function bin(x,y,z,w,h,c,n){
     b(x,y,z,w,h,.341,c);
     b(x,y+h,z,w+.022,.025,.365,trim);
-    b(x,y+h*.32,z-.173,w*.39,h*.45,.011,pearl);
-    b(x,y+h*.49,z-.18,w*.27,.012,.006,graphite);
-    for(const s of [-1,1])b(x+s*(w/2-.036),y+h-.037,z-.184,.076,.059,.017,maker?red:paint[n%8]);
+    panel('plain',x,y+h*.32,z-.174,w*.39,h*.45,pi,pearl);
+    panel('plain',x,y+h*.49,z-.175,w*.27,.012,pi,graphite);
+    for(const s of [-1,1])b(x+s*(w/2-.036),y+h-.037,z-.184,.076,.059,.017,maker?'#eb623e':paint[n%8]);
   }
   // Back wall of pale open shelving. Darker backs model the occlusion
   // inside the bays without requiring real shadow maps.
@@ -308,7 +345,7 @@ export function makeArt(W){
   easelWall(W,pin);
   // Retain the first and last of the original exhibition canvases.
   for(const j of [0,3]){
-    const z=3.481+2.18*j,x=-4.117;
+    const z=j?9.881:3.481,x=-4.117;
     shadow(x-.19,z,.896,1.055,.33);
     for(const s of [-1,1])rod([x,0,z+s*.443],[x,1.875,z+s*.09],.061,maple);
     rod([x-.674,0,z],[x,1.867,z],.069,maple);
@@ -321,8 +358,8 @@ export function makeArt(W){
     b(x+.122,1.754,z,.027,.049,.041,graphite);
   }
   function brushes(x,y,z,n){
-    cyl('plain',x,y,z,.065,.129,paint[n%8],10,.076);
-    cyl('plain',x,y+.129,z,.068,.003,ink,10);
+    cyl('plain',x,y,z,.065,.129,paint[n%8],10,.076,2);
+    cyl('plain',x,y+.129,z,.068,.003,ink,10,.068,2);
     for(let k=0;k<5;k++){
       const dx=.087*Math.sin(k*2.5+n),dz=.083*Math.cos(k*2.5+n);
       const point=(h)=>[x+dx*h,y+(.198+k*.037)*h,z+dz*h];
@@ -348,8 +385,8 @@ export function makeArt(W){
   }
   function fruit(x,y,z,n){
     const c=n%2?'#dc5429':'#ffb02f';
-    cyl('plain',x,y,z,.033,.059,c,10,.075);
-    cyl('plain',x,y+.059,z,.075,.084,c,10,.044);
+    cyl('plain',x,y,z,.033,.059,c,10,.075,1);
+    cyl('plain',x,y+.059,z,.075,.084,c,10,.044,2);
     rod([x,y+.142,z],[x-.021,y+.184,z],.01,ink);
     b(x+.031,y+.153,z,.079,.014,.038,leaf,-.41,0,.28);
   }
@@ -374,26 +411,26 @@ export function makeArt(W){
   }
   for(const z of [2,5.1,6.24,9.924])brushes(4.617,.836,z,Math.floor(z));
   // Demonstration still life, with the same citrus motif as the prints.
-  b(0,.8,.875,1.383,.015,.753,teal,.072);
-  cyl('plain',-.27,.815,.836,.118,.226,blue,16,.161);
-  cyl('plain',-.27,1.041,.836,.161,.118,blue,16,.065);
-  cyl('plain',-.27,1.159,.836,.065,.091,blue,16);
+  b(0,.8,.655,1.383,.015,.753,teal,.072);
+  cyl('plain',-.27,.815,.616,.118,.226,blue,16,.161,0);
+  cyl('plain',-.27,1.041,.616,.161,.118,blue,16,.065,0);
+  cyl('plain',-.27,1.159,.616,.065,.091,blue,16,.065,2);
   for(let j=0;j<6;j++){
-    const x=-.27+.212*Math.cos(j*6.95),y=1.469+.117*Math.sin(j*1.24),z=.836+.141*Math.sin(j*6.95);
-    rod([-.27,1.237,.836],[x,y,z],.009,leaf);
+    const x=-.27+.212*Math.cos(j*6.95),y=1.469+.117*Math.sin(j*1.24),z=.616+.141*Math.sin(j*6.95);
+    rod([-.27,1.237,.616],[x,y,z],.009,leaf);
     cyl('plain',x,y,z,.019,.077,j%2?sun:red,8,.071);
   }
-  for(let i=0;i<5;i++)fruit(.111+.154*(i%3),.815,.841+.159*(i>>1),i);
-  hanging(-1.029,.8,.935);
-  tray(1.143,.8,1.147);
-  brushes(1.119,.8,.789,4);
+  for(let i=0;i<5;i++)fruit(.111+.154*(i%3),.815,.621+.159*(i>>1),i);
+  hanging(-1.029,.8,.715);
+  tray(1.143,.8,.927);
+  brushes(1.119,.8,.569,4);
 }
 
 export function makeMaker(W){
   const {b,shadow,rod,plane,cyl,bin}=studio(W,true);
   // Open kits on the side wall, with loose parts in divided bins.
   for(let i=0;i<4;i++){
-    const z=3.57+i*2.016;
+    const z=3.49+i*2;
     shadow(-4.815,z,.76,2.083,.24);
     b(-5.047,.067,z,.072,2.512,1.968,graphite);
     for(const s of [-1,1])b(-4.81,.059,z+s*.968,.457,2.54,.051,steel);
@@ -408,8 +445,8 @@ export function makeMaker(W){
         }else{
           b(-4.756,y+.043,u,.395,.291,.407,c);
           b(-4.546,y+.217,u,.033,.146,.418,c);
-          b(-4.521,y+.231,u,.018,.091,.226,pearl);
-          b(-4.511,y+.269,u,.007,.016,.132,ink);
+          W.panel('plain',-4.527,y+.231,u,.226,.091,pi/2,pearl);
+          W.panel('plain',-4.525,y+.269,u,.132,.016,pi/2,ink);
         }
       }
     }
@@ -435,17 +472,29 @@ export function makeMaker(W){
   // Colourful plate puzzle and miniature planted plots, inspired by
   // the wood table and garden model in the school Showcase pictures.
   function puzzle(x,y,z,n){
+    // The 2023 close-up resolves teeth around the foam tiles, a sheet
+    // over the yellow half and the two little eyes on the blue half.
+    const foam=s=>s<0?'#f2c740':'#5daeda';
     for(const s of [-1,1]){
-      b(x+.289*s,y,z,.575,.026,.783,s<0?'#f2c740':'#5daeda');
+      b(x+.302*s,y,z,.536,.026,.783,foam(s));
+      for(let i=0;i<4;i++){
+        const v=z+(i-1.5)*.196;
+        b(x,y,v+.049*s,.068,.026,.097,foam(s));
+        b(x+s*.585,y,v,.03,.026,.096,foam(s));
+        for(const d of [-1,1])b(x+s*(.102+.131*i),y,z+d*.407,.066,.026,.031,foam(s));
+      }
       for(let j=0;j<8;j++){
         const u=x+.289*s+(j%2-.5)*.252,v=z+(Math.floor(j/2)-1.5)*.185;
-        if((n+j+s)%6===0)continue;
-        const c=kit[(n+j*5+s+8)%8];
+        if(s<0&&j>=2&&j<6||s>0&&j===3||(n+j+s)%6===0)continue;
+        const c=s>0&&j===7?ink:kit[(n+j*5+s+8)%8];
         b(u,y+.026,v,.177,.048,.077,c);
         b(u+s*.047,y+.026,v-.061,.083,.046,.064,c);
-        if(!W.compact)for(const du of [-.047,.047])cyl('plain',u+du,y+.074,v,.017,.009,c,7);
+        if(!W.compact)for(const du of [-.047,.047])cyl('plain',u+du,y+.074,v,.017,.009,c,7,.017,2);
       }
+      cyl('plain',x+.42+s*.026,y+.026,z-.076,.025,.028,pearl,9,.025,2);
+      cyl('plain',x+.42+s*.026,y+.054,z-.076,.012,.004,ink,8,.012,2);
     }
+    plane('studies',x-.302,y+.028,z-.023,.401,.302,paper,page(5));
   }
   function garden(x,y,z){
     b(x,y,z,1.42,.044,.831,'#328363');
@@ -456,7 +505,7 @@ export function makeMaker(W){
       b(u,y+.044,v,.452,.033,.242,'#95b643');
       for(let j=-1;j<=1;j++){
         const X=u+j*.129,h=.123+Math.abs(j+t+s)*.054;
-        cyl('plain',X,y+.077,v,.019,h,maple,6);
+        cyl('plain',X,y+.077,v,.019,h,maple,6,.019,0);
         cyl('plain',X,y+h,v,.085,.211,j===0?'#cab92f':j>0?'#357e3f':'#709931',7,.026);
       }
     }
@@ -472,7 +521,7 @@ export function makeMaker(W){
     for(let j=0;j<6;j++)b(x+.776+.124*Math.sin(i+j*2.62),.8,z+.052+j*.072,.096,.044,.057,kit[(j+i)%8],j*.143);
   }
   for(let j=0;j<8;j++)bin(4.678,.836,2.245+j*.993,.413,.187,kit[j],j);
-  bridge(0,.8,.901,1.18);
-  bin(1.211,.8,.982,.433,.218,'#a1bfc5',3);
-  plane('studies',-1.205,.802,.89,.427,.536,paper,page(0));
+  bridge(0,.8,.681,1.18);
+  bin(1.211,.8,.762,.433,.218,'#a1bfc5',3);
+  plane('studies',-1.205,.802,.67,.427,.536,paper,page(0));
 }

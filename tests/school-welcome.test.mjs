@@ -41,11 +41,11 @@ for(const compact of [true,false])test('hall keeps both sides of the entrance wa
     // The route runs between the two fixtures. The booth tables and
     // the mobile directory must themselves stop the walker.
     assert.equal(floor.safe(.58,-2.74),false);
-    assert.equal(floor.safe(3.74,-4.7),false);
+    assert.equal(floor.safe(3.74,-8.17),false);
     for(const x of [2.125,2.25,2.84]){
       for(let z=-7.8;z<=0;z+=.031)assert.ok(floor.safe(x,z),String([x,z]));
     }
-    for(let x=.48;x<=4.38;x+=.03)assert.ok(floor.safe(x,0),String(x));
+    for(let x=.48;x<=4.21;x+=.03)assert.ok(floor.safe(x,0),String(x));
     assert.ok(floor.safe(1.45,-2.72));
     assert.ok(floor.safe(2.97,-4.66));
   }finally{

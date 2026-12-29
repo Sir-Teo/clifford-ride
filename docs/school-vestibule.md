@@ -10,6 +10,6 @@ In the [close view at 09:20–09:26](https://www.bilibili.com/video/BV1w4411K7jb
 
 ## What is estimated
 
-The rail spacing, wall depth and colours are visual estimates. The side glazing uses the existing glass shading on the outside and the hall’s daylight surface on the inside. The central opening gives the actual view through to the gallery. The view across a planted court in the close shot does not establish its distance from the entrance. The playable plan still leads straight to room 105.
+The rail spacing, wall depth and colours are visual estimates. The side glazing uses the existing glass shading on the outside and the hall’s daylight surface on the inside. The central opening gives the actual view through to the gallery. The view across a planted court in the close shot does not establish its distance from the entrance. Walk straight to the [class display](grad-backgrounds.md) and pass either side to reach the hedge. Turn left before the pillars to find 105.
 
 Only fragments of the lettering are clear. The couplet 春满校园桃李艳 / 福盈书苑栋梁新, the 福 medallion and the notice are original interpretations. They share a 144-pixel strip on the first gallery’s existing exhibit sheet with all eight student projects retained beside them. The [entrance tests](../tests/school-vestibule.test.mjs) check the clear glazing, registration of the rails and scrolls on both sides of the threshold, and room to cross the mat.
