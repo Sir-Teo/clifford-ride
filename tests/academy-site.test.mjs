@@ -131,7 +131,7 @@ function fixture(){
   const boxes=[],planes=[],signs=[],solids=[],patches=[],cylinders=[];
   const cutouts=[];
   const ctx={fillText(){},clearRect:(...a)=>cutouts.push(a),fillRect(...rect){assert.ok(rect.every(Number.isFinite))}};
-  const env={lin:W.lin,ground:W.ground,mats:{},waterMat:{normalMap:{}},
+  const env={lin:W.lin,ground:W.ground,walls:[],mats:{},waterMat:{normalMap:{}},
     cv:(w,h)=>[{width:w,height:h},ctx],tx:c=>c,tops:ids.map(top),
     box:(...args)=>boxes.push(args),cyl:(...args)=>cylinders.push(args),
     solid:(...args)=>solids.push(args),sign:(...args)=>signs.push(args),
@@ -333,7 +333,7 @@ test('the 50 metre water plane, start blocks and stepped stand share mapped foot
   const frontRail=f.boxes.filter(([m,x,,z,w,h])=>m==='metal'&&x>374.5&&x<375&&z>=-257&&z<=-216&&w<.1&&h>1);
   assert.equal(frontRail.length,37);
   for(const [,px,py,pz] of frontRail)assert.ok(py<=W.ground(px,pz)+lift+.005);
-  const steps=f.boxes.filter(([,x0,y0,z0,w,h,d])=>W.inside(stand,x0,z0)&&y0<y&&d>=40&&w<1&&h>.6);
+  const steps=f.boxes.filter(([,x0,y0,z0,w,h,d])=>W.inside(stand,x0,z0)&&y0<y&&d>=40&&w<1.4&&h>.6);
   assert.equal(steps.length,15);
   assert.ok(steps.at(-1)[5]>steps[0][5]+5);
   for(let i=1;i<steps.length;i++){
@@ -370,15 +370,19 @@ test('the small wing south of the stand has a recessed entry, stair lights and a
   assert.ok(Math.abs(piers[1][1]-piers[0][1])-piers[0][3]>3);
 });
 
-test('hall and pool wing reflections vary without changing classroom or door glazing',()=>{
+test('hall, pool wing and pool-side classroom reflections vary while other glazing stays unchanged',()=>{
   const f=fixture();
   makeAcademyHall(f.env);
   const panes=f.planes.filter(([m])=>m==='foyer'||m==='lobbyGlass');
   const wing=panes.filter(([m,a])=>m==='foyer'&&a[0]>380);
   assert.equal(wing.length,38);
+  const pool=panes.filter(([m,a,,,d,n])=>m==='foyer'&&n[0]===1&&a[0]>335.4&&a[0]<335.6&&
+    a[2]>-272&&a[2]<-196&&d[1]>a[1]);
+  assert.equal(pool.length,8*6);
+  assert.equal(new Set(pool.map(q=>q[7].join())).size,pool.length);
   for(const q of panes){
     const [m,a,b,c,d,n,uv,col]=q;
-    if(wing.includes(q)||(m==='foyer'&&a[2]<-350)){
+    if(wing.includes(q)||pool.includes(q)||(m==='foyer'&&a[2]<-350)){
       assert.ok(uv.flat().every(t=>t>.02&&t<.98),[a,uv].join());
       assert.ok(uv[0][1]<uv[2][1]&&Math.abs(uv[0][0]-uv[1][0])>.5);
     }else{

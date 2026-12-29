@@ -5,10 +5,13 @@ import {showcaseStops} from './international-plan.js';
 import {campusStops,groundStart} from './campus-grounds.js';
 import {streetStops} from './campus-street.js';
 import {schoolDirectory} from './school-directory.js';
+import {poolStop} from './school-pool-stand.js';
 export const campusStart=hash=>groundStart(hash)||streetStops.find(s=>hash==='#xueyuan/'+s.id)||
   showcaseStops.find(s=>hash==='#showcase/'+s.id)||trailStart(hash);
 export function nearestStop(x,z,includeBuses=true){
   if(x<224||x>406||z< -584||z>76)return;
+  const pool=poolStop(x,z);
+  if(pool)return groundStart('#campus/'+pool);
   let dist=Infinity,stop;
   for(const s of campusStops){
     if(!includeBuses&&s.id==='coaches')continue;

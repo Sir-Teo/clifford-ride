@@ -183,6 +183,7 @@ import {officeBlocked,officeLook} from './office-site.js';
 import {officeGardensBlocked} from './office-gardens.js';
 import {officeLinkBlocked} from './office-link.js';
 import {academyBlocked,academyLift} from './academy-site.js';
+import {poolStop,standCamera,standPitch} from './school-pool-stand.js';
 import {dormCourtBlocked,dormCourtLift} from './dorm-court.js';
 import {dormBlocked,dormLift} from './academy-dorms.js';
 import {academyPlazaBlocked,setPlaza2018} from './academy-plaza.js';
@@ -1032,6 +1033,7 @@ performance.mark('L-marks');W.flush(S);await step(90);
 const wallH=spatialHash(12),thingH=spatialHash(8);for(const w of W.walls)wallH.put(Math.min(w[0],w[2])-1,Math.min(w[1],w[3])-1,Math.max(w[0],w[2])+1,Math.max(w[1],w[3])+1,w);
 const hospitalDatum=D.hospitalNorth&&W.tops.find(t=>t.name==='二号楼'&&t.podium===6)?.lo;
 const poolWingBase=D.academy&&W.tops.find(t=>t.academy===5778)?.lo;
+const poolStandBase=poolWingBase&&ground(359,-236)+.125;
 const recreationBase=D.academy&&W.tops.find(t=>t.academy===5774)?.lo;
 // Use the rendered paving and ramps underfoot.
 // Only the mapped footbridge spans are hard surfaces over the pools.
@@ -1780,6 +1782,10 @@ const headlights=()=>Math.max(TIMES[time].n,weather.rain.value*.65);
 const follow=followCamera((x,z,eye)=>{
   if(deck.gateView(x,z))return true;
   if(upstairs)return deck.clear(x,z);
+  if(poolStandBase&&x>374&&x<387){
+    const clear=standCamera(x,z,eye,poolStandBase);
+    if(clear!=null)return clear;
+  }
   const pass=door?.pass(x,z,eye,player.y);
   if(pass!=null)return pass;
   if(player.tunnel){
@@ -1915,7 +1921,8 @@ function walkCam(P,Q,dt){
   const framing=door&&cover<1?(1-cover)*schoolWeight(player.x,player.z)*
     clamp((Math.abs(player.x-schoolStart.x)+Math.abs(player.z+120)-6)/7,0,1):0;
   const play=lawn&&!indoor?lawn.framing(player.x,player.z):0;
-  const slope=door&&cover===1?stairPitch(body.x,body.z,body.h):0;
+  const slope=door&&cover===1?stairPitch(body.x,body.z,body.h):
+    poolStandBase?standPitch(body.x,body.z,body.h):0;
   // Centre the camera between the gallery window and the paired piers.
   // Blend back to the usual over-shoulder view across the open yard.
   const shoulder=door?.lower.inYard(body.x,body.z)?
@@ -2861,7 +2868,7 @@ function hud(){
   }else if(door&&z>=-124.22&&z<=-26.72&&Math.abs(x-274.17)<(z< -50?1.95:1)){
     nm=z< -50?(lang==='zh'?'西侧长廊':'Covered walk'):(lang==='zh'?'宿舍楼外小径':'Pink tile path');
     t=lang==='zh'?'祈福英语实验学校':'Clifford School';
-  }else if(school&&Math.hypot(x-school.x,z-school.z)<18){
+  }else if(school&&(poolStop(x,z)||Math.hypot(x-school.x,z-school.z)<18)){
     nm=school[lang];t=lang==='zh'?'祈福英语实验学校':'Clifford School';
   }else if(upstairs&&deck.contains(x,z)){
     nm=lang==='zh'?'学校运动场':'Athletics grounds';

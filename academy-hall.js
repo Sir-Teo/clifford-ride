@@ -6,6 +6,7 @@ import {walkingJoints} from './academy-paving.js';
 import {topiary,vergeSprays} from './xueyuan-planting.js';
 import {crest} from './international-wing.js';
 import {fieldGate,fieldApproachY} from './school-garage.js';
+import {poolClassrooms} from './academy-court.js';
 // Repeated teal spandrels, narrow grilles and overhanging pale roofs on
 // the recreation building. See the track and corner photos in docs/academy.md.
 const white='#f6f4eb',stone='#e2dfd0',plinth='#b6b5aa',sash='#aeb8b8',
@@ -689,10 +690,10 @@ function teachingForecourt(W,t){
 
 export function upperClassrooms(W,t,westOnly=false){
   const height=t.top-t.lo,step=(height-1)/t.floors;
+  if(!westOnly)poolClassrooms(W,t);
   // Long window walls alternate with solid stair bays every ten metres.
-  for(const s of westOnly?[-1]:[-1,1])for(let i=0;i<8;i++){
-    const x=s<0?277.2:335.4,z=-269+i*10;
-    const {block,window}=facade(W,x,t.lo,z,s*Math.PI/2);
+  for(let i=0;i<8;i++){
+    const {block,window}=facade(W,277.2,t.lo,-269+i*10,-Math.PI/2);
     if(westOnly)block(0,-.54,.019,6,height+.51,.052,white);
     for(let j=0;j<t.floors;j++){
       const y=j*step;
@@ -706,7 +707,7 @@ export function upperClassrooms(W,t,westOnly=false){
 // The foyer material has a diagonal streak on its left. Shift the crop
 // across a row so the streak trails off instead of restarting in every bay.
 // Keep a common horizon per storey and mirror only on the opposite faces.
-const poolTints=[[.78,.94,1],[.71,.85,.94],[.83,.96,.97],[.74,.91,.98],[.67,.82,.89]];
+const poolTints=[[.57,.68,.75],[.42,.53,.62],[.61,.73,.79],[.51,.61,.69],[.39,.48,.52]];
 function poolGlass(u,v,angle){
   const left=.03+(u+9)*.022,right=left+.56,low=.05+.019*v,high=.8+.015*v;
   const [a,b]=angle>0?[right,left]:[left,right];
@@ -714,15 +715,74 @@ function poolGlass(u,v,angle){
   return [[[a,low],[b,low],[b,high],[a,high]],tint];
 }
 
-// Three-storey block south of the outdoor stand. The two survey views
-// show the north return and covered approach, with the east face hidden.
+// The gallery shows a ribbed sheet behind the last seats. The contrasting
+// runs on the pool side are clearer in the overhead views. Thin ribs on a
+// solid sheet keep the underside continuous from the path.
+function poolCover(W,{p,block},angle,l,r,reach,fall,ribs,pale=false){
+  const y=3.36,span=Math.hypot(reach,fall),mid=(l+r)/2,tilt=Math.atan2(fall,reach);
+  const b=W.buf('metal',383,-214);
+  const n=[Math.sin(angle)*fall/span,reach/span,Math.cos(angle)*fall/span];
+  const colour=pale?'#e4dfca':'#83b2a8',rib=pale?'#bcb7a9':'#538581';
+  W.box('metal',...p(mid,y-fall/2-.076,reach/2),r-l,.076,span,colour,angle,tilt);
+  const head=u=>p(u,y+.012,.017),toe=u=>p(u,y-fall+.012,reach-.015);
+  for(let i=0;i<ribs;i++){
+    const u=l+(r-l)*(i+.5)/ribs;
+    b.quad(toe(u-.021),toe(u+.021),head(u+.021),head(u-.021),n,uv,W.lin(rib));
+  }
+  const bays=Math.ceil((r-l)/1.98);
+  for(let j=1;j<bays;j++){
+    const u=l+(r-l)*j/bays;
+    W.box('metal',...p(u,y-fall/2-.14,reach/2),.052,.084,span,grey,angle,tilt);
+  }
+  for(const u of [l,r])W.box('metal',...p(u,y-fall/2-.123,reach/2),
+    .064,.154,span+.05,sash,angle,tilt);
+  block(mid,y-fall-.129,reach,r-l+.09,.155,.096,white);
+  block(mid,y-fall-.133,reach+.052,r-l+.097,.04,.029,grey,'metal');
+  // Tie the ends back to the wall without adding posts in the passage.
+  for(const u of [l+.194,r-.194]){
+    const d=reach*.54,H=.53;
+    W.box('metal',...p(u,y-fall*.54-H/2-.111,d/2),.057,.081,Math.hypot(d,H),sash,
+      angle,-Math.atan2(H,d));
+  }
+}
+
+// The compact slab sits level with the parapet. The full-detail slab is
+// recessed. Keep the darker sheets just above the respective surfaces.
+function poolWingRoof(W,top){
+  const deck=top+(W.compact?.024:-.917),b=W.buf('plain',387,-203);
+  for(let i=0;i<12;i++){
+    const l=383.24+i*.631,r=l+.631;
+    const strip=(x,X,c)=>b.quad([x,deck,-193.14],[X,deck,-193.14],[X,deck,-213.86],[x,deck,-213.86],
+      [0,1,0],[[0,0],[.19,0],[.19,6.91],[0,6.91]],W.lin(c));
+    strip(l,r-.038,i%2?'#62594e':'#695e52');
+    strip(r-.038,r,'#504838');
+  }
+}
+
+// Three-storey block south of the outdoor stand. This is separate from
+// the two rows of dark lights under the theatre's pale roof.
 function poolWing(W,t){
   if(!t)return;
   const {lo,top}=t;
+  poolWingRoof(W,top);
   for(const [x,z,angle,L] of [[391,-203.5,Math.PI/2,21],[383,-203.5,-Math.PI/2,21],
     [387,-193,0,8],[387,-214,Math.PI,8]]){
-    const {block,window,pane}=facade(W,x,lo,z,angle,poolGlass);
+    const face=facade(W,x,lo,z,angle,poolGlass),{p,block,pane}=face;
     const west=x===383,east=x===391,north=z===-214;
+    // Keep the projecting reveals and sills. At the glass, draw just
+    // the exposed faces of the three-by-four metal light divisions.
+    const frame=W.buf('metal',x,z),n=[Math.sin(angle),0,Math.cos(angle)];
+    const bar=(u,y,d,w,h,c=sash)=>{
+      const a=u-w/2,b=u+w/2;
+      frame.quad(p(a,y,d),p(b,y,d),p(b,y+h,d),p(a,y+h,d),n,uv,W.lin(c));
+    };
+    const window=(u,y,w,h,count,d=.13)=>{
+      block(u,y-.049,d-.049,w+.104,h+.097,.08,ink);
+      pane(u,y,w,h,d);
+      for(let j=0;j<=count;j++)bar(u+w*(j/count-.5),y-.013,d+.018,.042,h+.026);
+      const rows=north?2:3;
+      for(let j=0;j<=rows;j++)bar(u,y+j*h/rows-.023,d+.026,w+.054,.046);
+    };
     block(0,-.45,.026,L,.67,.075,plinth);
     block(0,top-lo-.39,.08,L+.36,.23,.46,stone);
     block(0,top-lo-.18,.09,L+.58,.18,.49,white);
@@ -743,17 +803,31 @@ function poolWing(W,t){
       }
     }
     if(north){
+      poolCover(W,face,angle,-3.99,.72,5.42,.58,10);
+      // Complete the narrow paved strip under the end of the cover.
+      // The main pool apron finishes at x 389. No new step or posts.
+      const floor=W.ground(389,-217)+.055;
+      W.box('plain',389.52,floor-.09,-217,1.04,.09,6,'#bdb5a6');
+      W.box('plain',389.973,floor,-217,.114,.008,6,'#8a837b');
+      for(let j=1;j<12;j++){
+        const v=-214-j*.5,h=floor+.004;
+        frame.quad([389,h,v],[389.916,h,v],[389.916,h,v-.014],[389,h,v-.014],[0,1,0],uv,W.lin('#9e9388'));
+      }
       for(const u of [-2.74,2.74]){
-        block(u,0,.142,.095,top-lo-.29,.118,grey,'metal');
-        for(let j=0;j<5;j++)block(u,j*2.19+.5,.073,.19,.074,.25,sash,'metal');
+        block(u,-.204,.142,.095,top-lo-.086,.118,grey,'metal');
+        block(u,-.317,.138,.126,.149,.144,ink,'metal');
+        for(let j=0;j<5;j++)bar(u,j*2.19+.5,.212,.19,.074);
+        block(u,top-lo-.64,.144,.17,.217,.207,ink,'metal');
       }
     }
     if(west){
+      poolCover(W,face,angle,-10.308,1.24,1.985,.243,19);
+      poolCover(W,face,angle,1.295,8.157,2.744,.377,12,true);
       // Enclosed stairs behind the tall slot facing the pool.
       block(6.52,0,.08,3.39,9.98,.22,white);
-      for(let j=0;j<5;j++){
-        window(6.52,.96+j*1.81,1.64,1.36,3,.246);
-        block(6.52,.78+j*1.81,.24,1.94,.115,.27,stone);
+      for(const y of [1.04,3.761,5.296,6.831,8.366]){
+        window(6.52,y,1.64,1.31,3,.246);
+        block(6.52,y-.145,.24,1.94,.105,.27,stone);
       }
       const door=-4.53;
       block(door,-.13,.109,2.39,2.79,.24,ink);
@@ -761,13 +835,19 @@ function poolWing(W,t){
       block(door,0,.275,.065,2.55,.085,sash,'metal');
       block(door,2.07,.28,2.21,.068,.086,sash,'metal');
       for(const s of [-1,1]){
-        block(door+s*.117,.85,.32,.045,.46,.16,stone,'metal');
+        bar(door+s*.54,.044,.291,1.01,.151,grey);
+        bar(door+s*.54,.811,.291,1.01,.041);
+        block(door+s*1.09,.011,.272,.065,2.55,.095,sash,'metal');
+        block(door+s*.117,.85,.358,.04,.46,.044,stone,'metal');
+        for(const h of [.876,1.247])block(door+s*.117,h,.302,.036,.038,.123,grey,'metal');
         block(door+s*1.73,-.46,1.32,.13,3.44,.13,white);
       }
       block(door,-.49,.83,3.72,.5,1.76,plinth);
       block(door,-.49,1.875,3.72,.36,.33,stone);
-      block(door,2.96,.82,4.08,.14,1.73,stone);
-      block(door,3.10,.82,4.2,.085,1.88,white);
+      for(const [d,h] of [[1.689,-.017],[2.021,-.157]])block(door,h,d,3.72,.029,.053,white);
+      block(door,2.96,1.32,3.87,.174,.183,white);
+      block(door,2.932,1.31,3.88,.032,.216,grey);
+      block(door,2.507,.277,2.23,.056,.092,sash,'metal');
       for(const s of [-1,1])W.solid(381.68,z+door+s*1.73,.13,.13);
     }
   }

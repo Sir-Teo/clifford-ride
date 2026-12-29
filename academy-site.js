@@ -5,6 +5,7 @@ import {fieldGate,fieldApproachY} from './school-garage.js';
 import {galleryLift} from './academy-gallery.js';
 import {platformLift} from './academy-forecourt.js';
 import {walkAxis,gateLanding} from './academy-drive-grade.js';
+import {standLift} from './school-pool-stand.js';
 const outlines=[
   [765,5,849628653],[766,5,-1159118605],[767,4,-490800602],
   [5773,4,543855610],[5774,3,2040528362],[5775,4,-750229160],
@@ -85,9 +86,11 @@ export function academyWall(id,a,b){
     case 5773:return Math.min(z,Z)<-351;
     case 5774:return z===-327&&Z===-327;
     case 5775:return x===X&&(x===338.5||x===396.5)||z===Z&&(z===-279.5||z===-336);
+    // Keep the pool-side returns plain too. Residential sills would
+    // project through the tall grilles in the four-metre recesses.
     case 5776:return Math.max(z,Z)<=-284||Math.min(x,X)>=296.6&&Math.max(x,X)<=317.6&&
-      Math.min(z,Z)>=-254&&Math.max(z,Z)<=-227||Math.min(z,Z)>=-196||Math.abs(Z-z)>5.9&&
-      (Math.max(x,X)<280||Math.min(x,X)>333);
+      Math.min(z,Z)>=-254&&Math.max(z,Z)<=-227||Math.min(z,Z)>=-196||
+      Math.min(x,X)>333||Math.abs(Z-z)>5.9&&Math.max(x,X)<280;
     case 5777:return Math.max(x,X)<=342;
     case 767:return Math.max(z,Z)<-124||Math.min(x,X)>=294.8&&Math.max(x,X)<=316&&
       Math.max(z,Z)<-70&&Math.min(z,Z)>-96;
@@ -190,7 +193,7 @@ export function academyLift(x,z,g,base,poolWingBase,west){
         foot+.14*Math.min(1,(x-381.125)/.33);
       return Math.max(.079,h);
     }
-    if(x>=341.5)return .079;
+    if(x>=341.5)return .079+standLift(x,z);
   }
   return 0;
 }

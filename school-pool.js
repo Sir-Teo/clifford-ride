@@ -1,3 +1,4 @@
+import {front as left,back,north,south,seatRows,seatRise as rise,step,aisles,banks,half} from './school-pool-stand.js';
 import {poolWalls,poolTrees} from './academy-site.js';
 import {walkingJoints} from './academy-paving.js';
 // The long white strip in the overhead view is an open spectator stand.
@@ -5,55 +6,50 @@ import {walkingJoints} from './academy-paving.js';
 // in the two reciprocal pool photographs linked in docs/academy.md.
 import {MeshStandardMaterial,Vector2} from './lib/three.module.min.js';
 
-const X=345.8,Z=-261,w=25,d=50,left=375,back=386,north=-257,south=-216;
+const X=345.8,Z=-261,w=25,d=50;
 const cream='#e8e1d2',steel='#438787',silk='#9ca8a8';
 const poolY=g=>g(359,-236)+.125;
 // The Open Day photo and the overhead view both show eight T marks.
 // From the south deck the block numbers decrease towards the stand.
 const lanes=8,pitch=2.5,sideMargin=(w-pitch*lanes)/2;
 const laneX=i=>X+sideMargin+(i+.5)*pitch;
-const seatRows=15,seatRise=.37;
 
 function poolTiles(g){
-  const h=1024;
-  // The lane lines lie below the highlights of the water normal map.
-  g.fillStyle='#379fbe';g.fillRect(0,0,512,h);
-  for(let i=0;i<32;i++){
-    g.fillStyle=i%2?'#3298bc':'#389ec0';
-    g.fillRect(i*16,0,16,h);
-  }
-  g.fillStyle='rgba(28,113,144,.19)';
-  for(let i=0;i<512;i+=5.12)g.fillRect(i,0,.64,h);
-  for(let i=0;i<1024;i+=5.12)g.fillRect(0,i,512,.64);
-  for(let i=0;i<26;i++){
-    g.fillStyle='rgba(0,53,91,.028)';
-    g.fillRect(i,0,1,h);g.fillRect(511-i,0,1,h);
-    g.fillRect(0,i,512,1);g.fillRect(0,h-1-i,512,1);
+  // Pale blue mosaic with darker joints and a falloff below the coping.
+  // Quarter-scale canvases keep the same joints in the same places.
+  g.fillStyle='#299aca';g.fillRect(0,0,512,1024);
+  g.fillStyle='#0b507e2a';
+  for(let i=0;i<100;i++)g.fillRect(i*5.12,0,.54,1024);
+  for(let i=0;i<200;i++)g.fillRect(0,i*5.12,512,.54);
+  g.fillStyle='#0437740e';
+  for(let a=1;a<=29;a+=3){
+    g.fillRect(0,0,a,1024);g.fillRect(512-a,0,a,1024);
+    g.fillRect(a,0,512-2*a,a);g.fillRect(a,1024-a,512-2*a,a);
   }
 }
 
 function start(W,y,x,z,s,j){
   const u=z+s*.288;
-  W.cyl('metal',x,y+.086,u,.164,.047,'#556068',10);
-  W.cyl('metal',x,y+.122,u,.102,.361,'#707c81',10);
-  W.box('metal',x,y+.43,u,.41,.046,.37,'#80898b');
+  W.cyl('metal',x,y+.086,u,.177,.036,'#455660',10,.147);
+  W.cyl('metal',x,y+.122,u,.102,.361,'#acb6b9',10);
+  W.box('metal',x,y+.43,u,.41,.046,.37,'#85989b');
   W.box('white',x,y+.471,u,.604,.114,.683,'#eae4d4',0,-.077*s);
   W.box('plain',x,y+.584,u,.565,.014,.634,'#d9d5c8',0,-.077*s);
-  W.box('metal',x,y+.199,z-s*.125,.468,.038,.041,silk);
+  W.box('metal',x,y+.199,z-s*.125,.468,.038,.041,'#c3c9c9');
   const label=(a,b,c,d,n)=>W.buf('swimNumber',x,z).quad(a,b,c,d,n,
     [[j/lanes,0],[(j+1)/lanes,0],[(j+1)/lanes,1],[j/lanes,1]],[1,1,1]);
   for(const a of [-1,1]){
-    // Backstroke grip on the water side. Leave the short return below
-    // the tilted slab, with room to hold the bar beside the pedestal.
-    W.box('metal',x+.212*a,y+.23,z-s*.124,.036,.109,.039,silk);
-    W.box('metal',x+.212*a,y+.317,z+s*.01,.038,.036,.289,silk);
-    W.box('metal',x+.13*a,y+.317,z+s*.224,.197,.036,.198,silk);
-    const p=(v,h)=>[x+.303*a,y+h,u-a*v];
-    label(p(-.051,.486),p(.051,.486),p(.051,.569),p(-.051,.569),[a,0,0]);
+    // The Open Day view looks straight through the steel grips. Two
+    // narrow returns converge on the stem beneath the tilted platform.
+    W.box('metal',x+.212*a,y+.225,z-s*.125,.036,.121,.036,silk);
+    W.box('metal',x+.212*a,y+.315,z-s*.015,.036,.036,.243,silk);
+    W.box('metal',x+.134*a,y+.315,z+s*.185,.036,.036,.26,silk,-a*s*.712);
+    const p=(v,h)=>[x+.305*a,y+.528+h-s*a*v*.077,u-a*v];
+    label(p(-.066,-.054),p(.066,-.054),p(.066,.054),p(-.066,.054),[a,0,0]);
   }
   // Label on the raised edge facing the approach, pitched with the top.
-  const q=(v,h)=>[x+s*v,y+.554+h,u+s*(.344-h*.077)];
-  label(q(-.056,-.046),q(.056,-.046),q(.056,.046),q(-.056,.046),[0,Math.sin(.077),s*Math.cos(.077)]);
+  const q=(v,h)=>[x+s*v,y+.554+h,u+s*(.346-h*.077)];
+  label(q(-.072,-.055),q(.072,-.055),q(.072,.055),q(-.072,.055),[0,Math.sin(.077),s*Math.cos(.077)]);
 }
 
 // Profile of a single swept handrail, in outward distance and height.
@@ -65,29 +61,33 @@ const ladder=[
   [.192,.269],[.192,.065]
 ];
 function poolLadder(W,x,y,z,s){
-  const b=W.buf('metal',x,z),uv=[[0,0],[1,0],[1,1],[0,1]],tint=W.lin('#b3c4c7');
+  const b=W.buf('metal',x,z),uv=[[0,0],[1,0],[1,1],[0,1]],tint=W.lin('#c7cfd2');
+  // Reuse the same small tube section along both S bends. Face normals
+  // follow each link rather than the tangent of the following ring.
+  const section=Array.from({length:6},(_,i)=>{
+    const a=i*Math.PI/3;
+    return [.022*Math.cos(a),.022*Math.sin(a),Math.cos(a+Math.PI/6),Math.sin(a+Math.PI/6)];
+  });
   for(const v of [z-.264,z+.264]){
     let prev;
     for(let i=0;i<ladder.length;i++){
       const [u,h]=ladder[i],[a,A]=ladder[i-1]||ladder[i],[c,C]=ladder[i+1]||ladder[i];
       const t=Math.atan2(C-A,s*(c-a)),sn=Math.sin(t),cs=Math.cos(t);
-      const ring=[];
-      for(let k=0;k<8;k++){
-        const theta=k*Math.PI/4,r=.022*Math.cos(theta);
-        ring.push([x+s*u+r*sn,y+h-r*cs,v+.022*Math.sin(theta)]);
-      }
-      if(prev)for(let k=0;k<8;k++){
-        const next=(k+1)%8,mid=(k+.5)*Math.PI/4,r=Math.cos(mid);
-        b.quad(prev[k],ring[k],ring[next],prev[next],[r*sn,-r*cs,Math.sin(mid)],uv,tint);
+      const ring=section.map(([r,d])=>[x+s*u+r*sn,y+h-r*cs,v+d]);
+      if(prev){
+        const len=Math.hypot(u-a,h-A);
+        for(let k=0;k<section.length;k++){
+          const next=(k+1)%section.length,[,,r,d]=section[k];
+          b.quad(prev[k],ring[k],ring[next],prev[next],[r*(h-A)/len,-r*s*(u-a)/len,d],uv,tint);
+        }
       }
       prev=ring;
     }
-    for(const foot of [.587,.192]){
-      W.cyl('metal',x+s*foot,y+.08,v,.064,.018,'#78888c',10);
-      W.cyl('metal',x+s*foot,y+.098,v,.048,.023,silk,10,.028);
-    }
-    W.box('metal',x+s*.049,y+.184,v,.294,.022,.023,silk);
-    W.box('metal',x-s*.09,y-.075,v,.023,.26,.023,silk);
+    for(const foot of [.587,.192])W.cyl('metal',x+s*foot,y+.086,v,.064,.018,silk,8,.031);
+    // Both links carry the tread. Keep them thick enough to survive
+    // the compact trim filter and join the return and the submerged bar.
+    W.box('metal',x+s*.049,y+.172,v,.313,.035,.035,silk);
+    W.box('metal',x-s*.09,y-.075,v,.035,.28,.035,silk);
   }
   W.box('metal',x-s*.092,y+.029,z,.071,.032,.557,'#778689');
 }
@@ -100,7 +100,7 @@ export function poolReflection(m){
     s.vertexShader='varying vec2 swimPoint;\n'+s.vertexShader.replace('#include <uv_vertex>',`
       #include <uv_vertex>
       #ifdef USE_NORMALMAP
-        vNormalMapUv+=(vec2(2.,5.)*uv);
+        vNormalMapUv+=vec2(9.,19.)*uv;
       #endif
     `).replace('#include <begin_vertex>',`
       #include <begin_vertex>
@@ -111,11 +111,19 @@ export function poolReflection(m){
     // already sampled for the highlights to ripple the paint.
     s.fragmentShader='varying vec2 swimPoint;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`
       #include <normal_fragment_maps>
+      vec3 swimEye=inverseTransformDirection(-normalize(vViewPosition),viewMatrix);
+      float swimBand;
       {
         vec2 waterNormal=inverseTransformDirection(normal,viewMatrix).xz;
         vec2 p=swimPoint-vec2(${laneX(0).toFixed(2)},-236.);
         vec2 pixel=clamp(fwidth(p),vec2(.001),vec2(.52));
-        p+=waterNormal*.76;
+        // CA 01:39.53 and the Open Day photograph show a dark blue
+        // band below both long walls. Its visible width contracts when
+        // looking straight down or away from that side of the pool.
+        float side=p.x-8.75;
+        float lip=12.5-abs(side)-.67*max(0.,swimEye.x*sign(side));
+        swimBand=1.-smoothstep(.048,.133+pixel.x,lip+waterNormal.x*.15);
+        p+=waterNormal*.65;
         float centre=${pitch.toFixed(2)}*clamp(floor(p.x/${pitch.toFixed(2)}+.5),0.,${lanes-1}.);
         vec2 gap=abs(vec2(p.x-centre,p.y));
         vec2 lane=vec2(.107,23.)-gap;
@@ -124,15 +132,15 @@ export function poolReflection(m){
         vec2 endAA=clamp(.5+end/pixel,0.,1.);
         float ink=max(lineAA.x*lineAA.y,endAA.x*endAA.y);
         diffuseColor.rgb*=mix(vec3(1.),vec3(.105,.161,.31),ink);
-        float glint=clamp(length(waterNormal)*5.,0.,1.);
-        diffuseColor.rgb*=.96+.31*glint;
+        float glint=clamp(length(waterNormal)*8.,0.,1.);
+        diffuseColor.rgb*=.905+.43*glint;
+        diffuseColor.rgb*=mix(vec3(1.),vec3(.11,.084,.26),swimBand);
       }
     `).replace('#include <lights_fragment_maps>',`
       #include <lights_fragment_maps>
       #if defined(USE_ENVMAP) && defined(RE_IndirectSpecular)
         vec3 ray=inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix);
-        vec3 eye=inverseTransformDirection(-geometryViewDir,viewMatrix);
-        vec3 dir=mix(eye*vec3(1.,-1.,1.),ray,.54);
+        vec3 dir=mix(swimEye*vec3(1.,-1.,1.),ray,.47);
         // Nearest side of the courtyard. The steps face west, classrooms
         // east, International Building south and the low wing north.
         vec2 limit=mix(vec2(335.4,-279.5),vec2(380.5,-193.),step(vec2(0.),dir.xz));
@@ -151,14 +159,13 @@ export function poolReflection(m){
         float pane=1.-smoothstep(1.08,1.2,abs(mod(h,3.6)-1.91));
         vec3 finish=mix(vec3(.59,.65,.68),mix(vec3(.124,.36,.34),vec3(.058,.147,.192),pane),window);
         if(stands){
-          float slot=smoothstep(.38,.43,abs(fract((xy.y+257.)*7./41.)-.5));
-          float seat=smoothstep(.48,.66,fract(h/${seatRise.toFixed(3)}));
+          float slot=smoothstep(.39,.44,abs(fract((xy.y+257.)*5./41.)-.5));
+          float seat=smoothstep(.48,.66,fract(h/${rise.toFixed(3)}));
           finish=h>5.54?mix(vec3(.76,.77,.7),vec3(.13,.34,.32),slot):
             mix(vec3(.24,.22,.19),vec3(.61,.59,.51),seat);
         }
-        float grazing=1.-smoothstep(.04,.91,-eye.y);
-        radiance*=mix(vec3(.56,.75,.88),finish,wall*grazing);
-        diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*.54+finish*vec3(.14,.27,.40),wall*grazing*.74);
+        float grazing=1.-smoothstep(.04,.91,-swimEye.y);
+        radiance*=mix(vec3(.53,.69,.89),finish,wall*grazing)*(1.-.78*swimBand);
       #endif
     `);
   };
@@ -171,11 +178,11 @@ function competitionPool(W,y){
     poolTiles(g);
     const [strip,q]=W.cv(48*lanes,40);
     q.fillStyle='#eae4d4';q.fillRect(0,0,48*lanes,40);
-    q.fillStyle='#1b3447';q.font='bold 36px sans-serif';q.textAlign='center';
+    q.fillStyle='#172534';q.font='bold 39px sans-serif';q.textAlign='center';
     for(let j=0;j<lanes;j++)q.fillText(lanes-j,24+48*j,33);
     W.mats.swimNumber=new MeshStandardMaterial({map:W.tx(strip),roughness:.75});
     W.mats.lapWater=poolReflection(new MeshStandardMaterial({map:W.tx(c),normalMap:W.waterMat.normalMap,
-      normalScale:new Vector2(.245,.23),roughness:.11,metalness:.13,envMapIntensity:1.45}));
+      normalScale:new Vector2(.34,.3),roughness:.12,metalness:.11,envMapIntensity:1.36}));
   }
   const plane=W.buf('lapWater',X,Z);
   plane.quad([X,y,Z],[X,y,Z+d],[X+w,y,Z+d],[X+w,y,Z],
@@ -188,7 +195,9 @@ function competitionPool(W,y){
     const x=X+w*(1+s)/2,z=Z+d*(1+s)/2;
     const blue='#80bddb';
     box(x+s*.336,-.19,Z+25,.672,.276,51.344,blue);
-    box(x+s*.024,.062,Z+25,.048,.03,50,'#98c8da');
+    // A narrow dark inner face continues the underwater band at eye
+    // level along both walls. Leave the full 25 m of water exposed.
+    box(x+s*.021,-.004,Z+25,.048,.083,50,'#195284');
     box(X+12.5,-.19,z+s*.336,25,.276,.672,blue);
     box(X+12.5,.062,z+s*.024,25,.03,.048,'#98c8da');
     for(let j=0;j<lanes;j++)start(W,y,laneX(j),z,s,j);
@@ -198,60 +207,89 @@ function competitionPool(W,y){
 
 function bleachers(W,y){
   const box=(x,h,z,a,b,c,col,m='plain',rz=0)=>W.box(m,x,y+h,z,a,b,c,col,0,0,rz);
-  const step=(back-left)/seatRows,rise=seatRise,top=seatRows*rise;
-  W.solid(380.5,-236.5,11,41);
+  const top=seatRows*rise,uv=[[0,0],[1,0],[1,1],[0,1]],stone=W.buf('plain',380,-236);
+  // Thin courses share one face with the concrete below. Use the
+  // exterior faces only, even on the narrow edges of the half steps.
+  function strip(x,h,w,l,r,col){
+    stone.quad([x,y+h,l],[x,y+h,r],[x+w,y+h,r],[x+w,y+h,l],[0,1,0],uv,W.lin(col));
+  }
+  const runs=[[north+.437,.826],...aisles.map(z=>[z,half*2]),[south-.437,.826]];
+  W.solid(back-.16,-236.5,.32,41);
   for(let i=0;i<seatRows;i++){
-    const x=left+(i+.5)*step,h=(i+1)*rise;
-    box(x,-.42,-236.5,step+.001,h+.42,41,i%2?'#9c978b':'#a19b8f');
-    // The aerial shows strips of darker seating ending at the aisles.
-    // Recess the strip under each projecting light nosing.
-    for(const [l,r] of [[north+.85,-248.2],[-246.8,-226.2],[-224.8,south-.85]]){
-      box(x-.163,h-.006,(l+r)/2,.469,.049,r-l,'#bcb4a5');
-      box(x-step/2-.007,h-.058,(l+r)/2,.043,.058,r-l,'#6d6d67','metal');
-      box(x-step/2-.012,h-.004,(l+r)/2,.088,.045,r-l,'#d7cebc','white');
+    const x=left+i*step,h=(i+1)*rise,width=i===seatRows-1?back-x:step;
+    box(x+width/2,-.42,-236.5,width+.001,h+.42,41,i%2?'#898880':'#908c82');
+    for(const [a,b] of banks){
+      // Block the riser only. A walker can go along each row, and
+      // the last tread carries on across the full width behind it.
+      W.walls.push([x,a,x,b]);
+      const l=a===north?a+.85:a,r=b===south?b-.85:b;
+      strip(x,h+.005,.47,l,r,i%3?'#aaa89c':'#b3ad9e');
+      strip(x-.026,h+.009,.072,l,r,'#d2caba');
+      stone.quad([x-.026,y+h-.06,l],[x-.026,y+h-.06,r],[x-.026,y+h+.009,r],[x-.026,y+h+.009,l],
+        [-1,0,0],uv,W.lin('#696b64'));
+      strip(x+step-.052,h+.004,.051,l,r,'#827f75');
+      const count=Math.round((r-l)/1.69);
+      for(let j=1;j<count;j++){
+        const z=l+(r-l)*j/count;
+        strip(x+.046,h+.008,.56,z-.007,z+.007,'#847f73');
+      }
     }
-    // Half steps on the two stair runs between the seating banks.
-    for(const [z,width] of [[north+.437,.826],[-247.5,1.4],[-225.5,1.4],[south-.437,.826]]){
-      box(x-step*.75,h-rise-.01,z,step/2,.01+rise/2,width,cream);
-      box(x-step*.95,h-rise/2,z,.053,.012,width,'#aba38e');
-      box(x-step*.04,h,z,.046,.015,width,'#e0d5bd');
+    for(const [z,w] of runs){
+      box(x-step/4,h-rise-.01,z,step/2,.01+rise/2,w,cream);
+      const l=z-w/2,r=z+w/2;
+      strip(x,h+.005,step/2,l,r,'#ddd6c5');
+      strip(x-step/2+.028,h-rise/2+.006,.041,l,r,'#978c76');
+      strip(x+.028,h+.01,.041,l,r,'#978c76');
     }
   }
-  // The white rear parapet has seven separated panels, with rail across the gaps.
-  for(let j=0;j<7;j++){
-    const z=north+(j+.5)*41/7;
-    box(back-.17,top-.03,z,.26,1.05,4.68,cream);
-    box(back-.17,top+1.02,z,.33,.07,4.78,'#f8f5e9');
+  // The flight shows four narrow breaks between five white panels.
+  // The reverse school view shows turquoise steelwork in the gaps.
+  const span=41/5;
+  for(let j=0;j<5;j++){
+    const z=north+(j+.5)*span;
+    const edge=j===0?-.355:j===4?.355:0;
+    box(back-.17,top-.03,z+edge,.26,1.05,span-1.42+2*Math.abs(edge),cream);
+    box(back-.17,top+1.02,z+edge,.33,.07,span-1.36+2*Math.abs(edge),'#f8f5e9');
     if(j){
-      const mid=z-41/14;
+      const mid=z-span/2;
       W.cyl('metal',back-.19,y+top,mid,.029,2.63,silk,7,.018);
-      // Diagonal steel inserts in the narrow gaps between the panels.
-      for(let k=0;k<6;k++)for(const s of [-1,1])
-        W.box('metal',back-.21,y+top+.353,mid+(k-2.5)*.16,.018,.024,.678,steel,0,s*1.048);
-      box(back-.21,top+.063,mid,.063,.046,1.22,steel,'metal');
-      box(back-.21,top+.656,mid,.063,.046,1.22,steel,'metal');
+      for(let k=0;k<7;k++)for(const s of [-1,1])
+        W.box('metal',back-.21,y+top+.353,mid+(k-3)*.18,.018,.024,.678,steel,0,s*1.048);
+      box(back-.21,top+.063,mid,.063,.046,1.46,steel,'metal');
+      box(back-.21,top+.656,mid,.063,.046,1.46,steel,'metal');
     }
   }
   const front=left-.11,paint='#428678';
-  for(let j=0;j<=36;j++){
-    const z=north+j*41/36;
-    box(front,-.051,z,.083,1.21,.078,paint,'metal');
-    box(front,-.094,z,.166,.227,.168,'#a29a8a');
-    box(front,.133,z,.116,.038,.123,silk,'metal');
+  for(const [l,r] of banks){
+    const count=Math.round((r-l)/1.12);
+    W.solid(front,(l+r)/2,.16,r-l);
+    for(let j=0;j<=count;j++){
+      const z=l+(r-l)*j/count;
+      box(front,-.051,z,.083,1.21,.078,paint,'metal');
+      box(front,-.094,z,.166,.227,.168,'#a29a8a');
+      box(front,.133,z,.116,.038,.123,silk,'metal');
+    }
+    for(const h of [.325,.523,.721,.918,1.12])box(front,h,(l+r)/2,.058,.056,r-l,paint,'metal');
   }
-  for(const h of [.325,.523,.721,.918,1.12])box(front,h,-236.5,.058,.056,41.14,paint,'metal');
   for(const z of [north+.094,south-.094]){
+    W.solid(380.5,z,11,.19);
     for(let j=0;j<seatRows;j++)box(left+step*(j+.5),rise*(j+1),z,.056,1.19,.051,steel,'metal');
-    const angle=Math.atan2(top,11),len=Math.hypot(11,top);
-    box(380.5,top/2-.104,z,len,.64,.184,'#ddd9cf','plain',angle);
-    box(380.5,top/2+.216,z,len,.084,.216,'#f2efe8','white',angle);
-    for(const h of [.505,.705,.905,1.105,1.305])box(380.5,top/2+h,z,len,.042,.046,paint,'metal',angle);
+    const run=step*seatRows,angle=Math.atan2(top,run),len=Math.hypot(run,top);
+    const start=left-step/2,end=start+run;
+    function rail(h,b,d,c,m){
+      box(start+run/2,top/2+h,z,len,b,d,c,m,angle);
+      box((end+back)/2,top+h,z,back-end,b,d,c,m);
+    }
+    rail(-.104,.64,.184,'#ddd9cf','plain');
+    rail(.216,.084,.216,'#f2efe8','white');
+    for(const h of [.505,.705,.905,1.105,1.305])rail(h,.042,.046,paint,'metal');
     W.cyl('metal',back-.19,y+top+1.08,z,.126,.121,'#68767a',8);
     W.cyl('white',back-.19,y+top+1.2,z,.127,.106,cream,8,.033);
   }
   for(const z of [-254.9,-245.7,-236.5,-227.3,-218.1]){
     box(386.12,-.41,z,.3,top+.59,.58,cream);
     // Low service cabinets and exposed vents along the rear.
+    W.solid(386.35,z+.34,.7,1.36);
     box(386.42,.27,z+.54,.51,.71,.95,'#b9b7ae');
     for(let i=0;i<6;i++)box(386.69,.41+i*.082,z+.54,.04,.023,.75,'#7e8684','metal');
     box(386.07,.14,z-.46,.122,top+.74,.109,'#9c9d93','metal');

@@ -71,6 +71,56 @@ function elevation(W,base,x,z,yaw){
   return {panel,box,solid,window};
 }
 
+// On the pool side the school's southward view shows five storeys
+// inside a projecting white surround, with a shorter window above it.
+// Keep the eight surveyed bays and the recesses between them.
+export function poolClassrooms(W,t){
+  const h=t.top-t.lo,H=(h-1)/t.floors,white='#f5f4ee';
+  const face=z=>elevation(W,t.lo,335.4,z,Math.PI/2).box;
+  const eave=face(-234);
+  eave(0,h-.35,.11,77.8,.204,3.98,'#b9bdb9');
+  eave(0,h-.16,.146,78.18,.267,4.26,white);
+  for(let i=0;i<8;i++){
+    const z=-269+i*10,box=face(z);
+    // Crop the common glass at slightly different offsets. Each glazing
+    // bar needs only a front face against the window.
+    function pane(u,y,d,w,height,c,m='metal',coords=uv){
+      const p=(a,b)=>[335.4+d,t.lo+y+b,z-u-a];
+      W.buf(m,335.4,z).quad(p(-w/2,0),p(w/2,0),p(w/2,height),p(-w/2,height),
+        [1,0,0],coords,Array.isArray(c)?c:W.lin(c));
+    }
+    const head=5*H-.49;
+    box(0,head,-.018,6,1.31,.52,white);
+    box(0,head-.128,.076,5.31,.13,.31,'#a0abae');
+    for(const s of [-1,1])box(s*2.81,-.36,.095,.38,head+.36,.31,white);
+    box(0,head+1.31,.014,5.998,h-head-1.675,.077,'#d2d8d7');
+    for(let j=0;j<t.floors;j++){
+      const top=j===5,y=j*H+(top?.99:.86),w=top?4.96:5.26,g=top?1.64:1.97;
+      if(j&&!top){
+        pane(0,y-H+g,.126,w,H-g,'#217676','plain');
+        pane(0,y-H+g,.132,w,.082,'#325d60');
+      }
+      const a=.154+.125*Math.cos(i*3.13+j*5.8),b=.032+.038*j,k=.45+.11*Math.sin(i+3.9*j);
+      pane(0,y-.046,.081,w+.096,g+.098,'#54656e');
+      pane(0,y,.102,w,g,[k,k*1.16,k*1.31],'foyer',[[a,b],[a+.67,b],[a+.67,b+.73],[a,b+.73]]);
+      for(let n=-3;n<=3;n++)pane(n*w/8,y,.133,.075,g,'#98a9af');
+      for(const v of [.32,.69])pane(0,y+g*v,.145,w,.076,'#98a9af');
+    }
+    if(i===7)continue;
+    // The inset strips have tall, dark grilles. The fins descend from
+    // the overhang to square pads above them in the Open Day image.
+    const back=-1.8;
+    pane(-5,-.41,back+.035,4,h+.385,'#d9dcd7','plain');
+    box(-5,h-6.06,back/2,.321,5.72,2.746,white);
+    box(-5,h-6.96,back/2,1.272,1.14,2.854,white);
+    const tall=h-8.83;
+    pane(-5,.321,back+.078,2.05,tall,'#38494e');
+    for(let n=0;n<=44;n++)
+      pane(-5,.321+n*tall/44,back+.111,2.08,n%11?.076:.112,'#889697');
+    pane(-5,.321,back+.121,.078,tall,'#b6bebb');
+  }
+}
+
 function gallery(W,base,H,side){
   const depth=side<0?.84:2.05;
   const {panel,box,solid,window}=elevation(W,base,307.1+side*10.5,-240.5,-side*Math.PI/2);

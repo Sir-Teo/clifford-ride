@@ -539,6 +539,24 @@ const walk=2.2,sprint=5.4;
         [307.65,-152.45],[322.65,-153.28],[340.65,-153.28]])across(...pt);
       across(348.205,-153.28,'theatre');across(348.205,-141.72,'theatre');
       across(348.205,-153.28,'theatre');across(338.5,-153.28);
+      // Round the north end of the pierced pool wall. Go up the south
+      // stairs, cross the back landing, step out along row eight, then
+      // descend the north aisle and return to Gate 1 on the same walk.
+      const poolApproach=[[337.25,-153.28],[337.25,-190],[339.2,-190],
+        [339.2,-233],[339.2,-267.45],[373.55,-267.45],[373.55,-247.5]];
+      for(const pt of poolApproach)across(...pt);
+      const deckY=b.y;
+      across(373.55,-225.5);across(385.15,-225.5);across(385.15,-236.5);
+      b.h=-Math.PI/2;
+      for(let j=0;j<12;j++)tick(.05);
+      render();
+      if(Math.abs(b.y-deckY-5.596)>.025||ride.cam.position.y<b.y+2||
+        !/Pool grandstand|泳池看台/.test($('street').textContent)||R.getContext().getError())
+        throw Error('Top of pool stand '+[b.x,b.y,b.z,$('street').textContent]);
+      across(385.15,-247.5);across(380.175,-247.5);across(380.175,-236.5);
+      if(Math.abs(b.y-deckY-3.006)>.025)throw Error('Middle of pool stand '+b.y);
+      across(380.175,-247.5);
+      for(const pt of poolApproach.reverse())across(...pt);
       for(const pt of [[318.5,-153.28],[304.4,-152.45],[277.75,-152.45],[267.96,-152.46]])across(...pt);
       for(const pt of gatePath.reverse())across(...pt);
       across(232.9,-155.4);
@@ -677,6 +695,6 @@ const walk=2.2,sprint=5.4;
     assert.ok(route.metres>650&&route.metres<670);
     assert.equal(route.error,0);
     assert.deepEqual(errors,[]);
-    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, both gates, 15 Open Day classrooms, Gate 1 to theatre and back, photos 1–3 on foot, dormitory garden crossing, Lower galleries, garden and gym, Upper Elementary wings, International, Secondary and Recreation Center stairs and return passed');
+    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, both gates, 15 Open Day classrooms, Gate 1 to theatre and pool stand and back, photos 1–3 on foot, dormitory garden crossing, Lower galleries, garden and gym, Upper Elementary wings, International, Secondary and Recreation Center stairs and return passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

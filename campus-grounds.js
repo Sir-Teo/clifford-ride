@@ -35,7 +35,7 @@ export const campusStops=[
   {id:'sports',en:'Recreation Center',zh:'体艺综合楼',x:257.55,z:-373.95,h:east,rooms:['hall','arena','fitness','stage','dance','gym']},
   {id:'theatre',en:'Theatre forecourt',zh:'剧场前庭',x:355.8,z:-198.6,h:3.83,rooms:['theatre','stage','music']},
   {id:'pool',en:'Swimming pool',zh:'游泳池',x:347.65,z:-208.02,h:.91,rooms:['fitness','hall']},
-  {id:'stand',en:'Pool grandstand',zh:'泳池看台',x:373.6,z:-263.6,h:2.86,rooms:['hall','fitness']},
+  {id:'stand',en:'Pool grandstand',zh:'泳池看台',x:382.7625,z:-247.5,h:west,rooms:['hall','fitness']},
   {id:'poolwing',en:'Poolside wing',zh:'泳池侧楼',x:374.3,z:-208.03,h:east,rooms:['fitness','gym']},
 
   {id:'track',en:'Running track',zh:'田径跑道',x:262.7,z:-460.6,h:2.72,rooms:['hall','fitness']},

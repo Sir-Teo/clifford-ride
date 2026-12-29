@@ -5,6 +5,8 @@ import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {landmarkLook} from '../photo-views.js';
 import {teachingRoof} from '../academy-court-roof.js';
+import {poolClassrooms} from '../academy-court.js';
+import {academyWall} from '../academy-site.js';
 
 W.setData(data);
 const [,storeys,,,outline]=W.D.buildings[5776];
@@ -16,6 +18,53 @@ for(const [i,[x,z]] of ring.entries()){
   for(let j=0;j<n;j++)base=Math.max(base,W.ground(x+(u-x)*j/n,z+(v-z)*j/n)+.25);
 }
 const top=base+storeys*3.6+1;
+
+test('pool windows sit below one eave and the recessed grilles clear the surveyed returns',()=>{
+  const boxes=[],faces=[];
+  poolClassrooms({lin:W.lin,
+    box:(m,x,y,z,w,h,d,c,yaw)=>boxes.push({m,x,y,z,w,h,d,yaw}),
+    buf:m=>({quad:(a,b,c,d,n)=>faces.push({m,a,c,n})})
+  },{lo:base,top,floors:storeys});
+  const eave=boxes.find(b=>b.w>78&&b.y+b.h>=top);
+  assert.ok(eave&&eave.x+eave.d/2>337&&eave.yaw===Math.PI/2);
+  const windows=faces.filter(f=>f.m==='foyer');
+  assert.equal(windows.length,8*storeys);
+  for(let i=0;i<8;i++){
+    const z=-269+i*10;
+    const bank=windows.filter(({a,c})=>Math.abs((a[2]+c[2])/2-z)<.01).sort((a,b)=>a.a[1]-b.a[1]);
+    assert.equal(bank.length,6);
+    for(const [j,{a,c,n}] of bank.entries()){
+      assert.equal(n[0],1);
+      assert.ok(a[0]>335.4&&a[2]>c[2]&&c[1]<eave.y);
+      assert.ok(Math.abs(a[2]-eave.z)<eave.w/2&&Math.abs(c[2]-eave.z)<eave.w/2);
+      assert.ok(j===5?c[1]-a[1]<1.8:c[1]-a[1]>1.9);
+    }
+  }
+  // Both wall builders use this test before emitting residential sills.
+  // Check the sides too, since they face the player at the ends of the pool.
+  let backs=0,returns=0;
+  for(const [i,a] of ring.entries()){
+    const b=ring[(i+1)%ring.length];
+    if(Math.min(a[0],b[0])<333.6||Math.min(a[1],b[1])< -266||Math.max(a[1],b[1])> -202)continue;
+    for(const [p,q] of [[a,b],[b,a]])assert.ok(academyWall(5776,p,q));
+    if(a[1]===b[1])returns++;
+    if(a[0]!==333.6||b[0]!==333.6)continue;
+    backs++;
+    const z=(a[1]+b[1])/2;
+    const panel=faces.find(f=>f.m==='metal'&&f.c[1]-f.a[1]>12&&
+      Math.abs((f.a[2]+f.c[2])/2-z)<.01&&f.a[2]-f.c[2]>2);
+    assert.ok(panel&&panel.a[0]>333.6&&panel.a[0]<333.85);
+    assert.ok(boxes.some(b=>b.z===z&&b.w>1&&b.w<1.5&&b.y>panel.c[1]&&b.x+b.d/2>335.4));
+  }
+  assert.equal(backs,7);
+  assert.equal(returns,14);
+  // No additional ground collisions or unlit materials. The outside
+  // edge of all ground trim fits inside the player's wall clearance.
+  assert.ok(boxes.every(b=>b.y>base+2||b.x+b.d/2<335.685));
+  assert.ok(faces.every(f=>f.a[1]>base+2||f.a[0]<335.685));
+  assert.ok(boxes.length*12+faces.length*2<=2600);
+});
+
 function roof(compact){
   const boxes=[],round=[],faces=[],mats={white:{clone:()=>({})}};
   const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??(()=>{})});
