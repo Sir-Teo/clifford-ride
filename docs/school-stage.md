@@ -7,3 +7,13 @@ The first photo shows the lettering on a large central hanging backdrop and over
 [The scene](../school-stage.js) stops at the stage and its immediate surroundings. The precise dimensions, stepped risers, mirrored speaker, cables, number and folds of flowers and combined lighting are estimates. The backdrop, flowers and textures are original drawings or geometry. No performers, photographs or concert audio are included.
 
 The [elementary school](https://www.cliffordelementarybilingual.com/facilities/) mentions an auditorium in its Recreation Center and two lecture halls. The [international program](https://cliffordschool.org/about-us/our-campus/) describes a theatre for nearly 250 students. The concert photographs do not establish the building, room, capacity or seating plan. The scene leaves the audience area dark.
+
+## Alumni assembly · 校友会成立大会
+
+[View 7](https://teozeng.dev/clifford-ride/#school/stage/7) looks up at the stage from the audience. Select **Walk** to approach the pleated apron or move along the row of potted plants. **Back** restores the photograph’s angle. The next view wraps to the [spring concert](https://teozeng.dev/clifford-ride/#school/stage).
+
+The supplied fourth photograph shows a red bilingual marquee, a dark inset in the panelled ceiling, two tiers of curtains, a luminous blue backdrop, a long table, display cards, bottled water and black floor monitors. The [assembly set](../school-assembly.js) recreates this arrangement with folded fabric, individually modelled leaves and an original screen illustration of books, swifts and a tree canopy. The book and sunrise emblem is a new design. Each card reads 校友代表 and Alumni. The game includes no photograph, personal names or likenesses from this event.
+
+A [March 2025 programme](https://www.sohu.com/a/866681099_121293471) lists a bilingual performance on the first floor of 体艺楼. Its [stage illustration](https://q8.itc.cn/images01/20250304/a06a9d99b8f345a3b51060a3c9b18681.jpeg) shows a similar red display, dark ceiling inset, curtain and pleated apron. The [Recreation Center court](school-arena.md) also has a stage with a central dark inset. These similarities suggest a possible venue. The photograph alone leaves the precise location open.
+
+The two events have separate walkable areas in the stage tour. Change viewpoints to switch events. The camera position, dimensions, plants and chair counts, microphones, floor reflections and space behind the camera are estimates. The [assembly test](../tests/school-assembly.test.mjs) checks the 4∶3 sightlines, walking clearance and stage edge in both graphics modes.

@@ -2,7 +2,7 @@
 // One texel per half metre keeps the light under the arcade roof distinct
 // from the mini pitches. See docs/campus-art.md for placement assumptions.
 import * as T from './lib/three.module.min.js';
-import {lowerWestY} from './academy-site.js';
+import {walkX,firstBay,pitch,bays,lampY} from './academy-arcade.js';
 import {schoolDeckHeight} from './school-garage.js';
 
 const x0=176,z0=-612,width=480,height=2048;
@@ -16,8 +16,8 @@ export function schoolWeight(x,z){
 export function campusLenses(ground){
   const lamps=[];
   const add=(x,z,y)=>lamps.push({x,z,h:y-ground(x,z)});
-  // The five small square fixtures on the crossbeams.
-  for(let i=1;i<=15;i+=3)add(274.17,-124.215+74.02*i/15,lowerWestY+3.56);
+  // One dome hangs at the centre of each crossbeam.
+  for(let i=0;i<=bays;i++)add(walkX,firstBay+i*pitch,lampY);
   const gate=ground(251.5,-154.45)+.39;
   for(const sign of [-1,1])for(const d of [3.4,10,16.92]){
     add(249.91,-154.45+sign*d,gate+5);

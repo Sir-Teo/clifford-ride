@@ -1,5 +1,7 @@
 // South campus of Clifford School. The site overlay checks both source rings
 // before these walls replace the classroom windows. See docs/academy-dorms.md.
+import {dormWalk,dormWalkLift,dormWalkPlant} from './dorm-walk.js';
+import {makeTiledCourt,tileLift} from './school-tiled-court.js';
 const chalk='#f4f3ed',lintel='#d9d9d0',sill='#c8c7bb',shade='#5e635f',dark='#303a3e';
 const warm='#e1dac8',frame='#ebeae2';
 const tones=['#e9eeef','#f1ece3','#d0dadb','#e3e9e9','#fbfcfa'];
@@ -163,6 +165,11 @@ function projectingBay(F,c,r,d,kind){
         if(broad||i===(kind==='left'?0:1))
           face.window(m,y+.84,w,1.74,large?(i+j)%4:7,.036);
         else face.window(m,y+1.43,m*.7,1.04,6,.037);
+        if(kind==='left'&&i===0&&a[1]<0&&a[0]<289&&j===0){
+          face.box(m,y-.052,.218,1.188,.091,.544,lintel);
+          face.box(m,y+.038,.235,.943,.624,.381,chalk);
+          face.cell(m,y+.062,.432,.903,.574,5,'#eeefeb');
+        }
       });
       if(large)face.window(m,H-1.97,1.38*m,1.38,7,.037);
     }
@@ -219,18 +226,32 @@ function endWall(F,east){
   for(const s of [-1,1])rooms(y=>window(q+s*3.33,y+1.28,1.18,1.02,7,.091,true));
 }
 
-// Four close pairs on the long room fronts, including the sunlit edge of
-// the central light court. Keep each pair separate below the coping.
-function roomFront(F){
+// Four close pairs on the outer fronts and two beside the covered walk.
+function roomFront(F,limit=Infinity){
   const {rooms,window,alongX,box,H}=F;
+  const north=F.plan(0)[1]<0;
   for(const x of [267.77,277.75,287.77,297.56]){
+    if(x>limit)break;
     const u=alongX(x);
     projectingBay(F,u-1.28,1.061,1.18,'left');
     projectingBay(F,u+1.28,1.061,1.18,'right');
     window(u,.79,3.31,2.067,7);
     box(u,2.95,.128,3.94,.115,.35,lintel);
+    // Thin white sunshades project past the points. The condensers
+    // occupy the V-shaped recesses above the saplings in Photo 2.
+    if(north&&x<289){
+      rooms((y,j)=>{
+        for(const s of [-1,1])slab(F,u+1.28*s,1.405,1.657,y+2.694,.102,chalk);
+        if(j!==0&&j!==2)return;
+        box(u,y+.053,.588,.95,.622,.374,lintel);
+        F.cell(u,y+.083,.788,.927,.558,5,'#e9ecea');
+        box(u,y+.009,.412,1.208,.053,.979,sill);
+      });
+      for(const s of [-1,1])box(u+2.374*s,-.15,.062,.089,H-.118,.131,lintel);
+    }
   }
   for(const x of [272.7,282.81,292.84]){
+    if(x>limit)break;
     const u=alongX(x);
     for(const sign of [-1,1])rooms(y=>window(u+sign*1.08,y+.9,1.8,1.68));
     window(u,1.32,1.98,1.02,6);
@@ -257,6 +278,8 @@ const swDoor={x:305.2-.4*(57.4-42.5)/69,z:42.5,nx:69/len,nz:-.4/len,reach:4.18};
 const seDoor={x:345.8,z:46,nx:-1,nz:0,reach:3.84};
 
 export function dormLift(x,z,ground){
+  if(x>=264&&x<=301&&z>=18.4&&z<=28.7)return tileLift;
+  if(z< -11)return dormWalkLift(x,z,ground);
   if(x<304||x>346||z<38||z>50)return 0;
   const {x:X,z:Z,nx,nz,reach}=x<325?swDoor:seDoor;
   const d=(x-X)*nx+(z-Z)*nz,u=Math.abs((x-X)*nz-(z-Z)*nx),full=reach+3*step;
@@ -308,7 +331,8 @@ function southwest(W,t,mat){
   const east=F(26,27);
   endWall(east,true);
   entrance(east,swDoor);
-  for(const [a,b] of [[27,0],[25,26],[11,12]])roomFront(F(a,b));
+  for(const [a,b] of [[27,0],[25,26]])roomFront(F(a,b));
+  roomFront(F(11,12),W.patch?281:Infinity);
   // Loop around the two small end courts. The west sides and the middle
   // garden are split at the hidden 20 cm roof-triangulation cuts.
   for(const i of [2,18]){
@@ -316,8 +340,11 @@ function southwest(W,t,mat){
     for(let j=1;j<=3;j++)gallery(F(i+j,i+j+1),3);
   }
   gallery(F(14,11),3);
-  gallery(F(12,13),3);
-  gallery(F(13,14),10);
+  if(W.patch)makeTiledCourt(W,t);
+  else{
+    gallery(F(12,13),3);
+    gallery(F(13,14),10);
+  }
 }
 
 // Dark pointed canopies extend the short slatted roof links. Keep an
@@ -419,12 +446,16 @@ function southeast(W,t,mat){
 }
 
 export function makeDormFacades(W,t){
-  if(t?.academy===766)southwest(W,t,glazing(W));
+  if(t?.academy===766){
+    southwest(W,t,glazing(W));
+    if(W.D?.academy)dormWalk(W);
+  }
   else if(t?.academy===765)southeast(W,t,glazing(W));
 }
 
 // Leave the straight row of avenue trees and the central planted islands.
 export function dormBlocked({x,z,k,s=1}){
+  if(k<=2&&dormWalkPlant(x,z))return true;
   if(k>2||x<253||x>397||z< -17||z>65)return false;
   const r=k===2?.78:2.31*s;
   return x>258-r&&x<307+r&&z> -12.9-r&&z<59.1+r||

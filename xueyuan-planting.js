@@ -156,7 +156,8 @@ function crown(W,x,a,b,h,w,c){
   }
 }
 
-function fan(W,x,z){
+export function vergeFan(W,x,z){
+  if(!atlas(W))return;
   const y=W.ground(x,z),B=W.buf('vergeSprays',x,z);
   W.cyl('plain',x,y-.059,z,.097,1.369,'#726144',8,.079);
   // Three curved sections per frond across a low skirt and a taller fan.
@@ -219,7 +220,7 @@ export function schoolBorder(W,z,dir){
     edge.quad(p(246.91,-.01),p(247.47,-.01),p(247.47,.235),p(246.91,.235),
       [0,0,v===lo?-1:1],[[0,0],[.56,0],[.56,.235],[0,.235]],[.36,.369,.346]);
   }
-  for(const d of [8.43,12.46,17.89])fan(W,249.012,z+dir*d);
+  for(const d of [8.43,12.46,17.89])vergeFan(W,249.012,z+dir*d);
   return true;
 }
 

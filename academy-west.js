@@ -1,5 +1,6 @@
 // Clifford School façades and play surfaces west of the two Elementary
 // buildings. For photo dates and inferred dimensions see docs/academy-west.md.
+import {westArcade} from './academy-arcade.js';
 import {upperClassrooms} from './academy-hall.js';
 import {lowerWestY,upperWestY,westWalkLift} from './academy-site.js';
 
@@ -112,36 +113,13 @@ function lower(W,t){
   }
 }
 
-function arcade({box,cyl,solid,ground}){
-  const z0=-124.6,z1=-49.81,x=274.17,y=lowerWestY+3.79;
-  const run=z1-z0,mid=(z1+z0)/2;
-  box('plain',x,y-.14,mid,3.86,.309,run,'#b7aa9c');
-  box('white',x,y+.158,mid,3.99,.16,run+.078,ivory);
-  box('plain',x,y+.317,mid,3.7,.05,run-.025,shadow);
-  // A short return meets the existing portico at the north wall.
-  box('plain',277.74,y-.14,z0+1.746,3.28,.31,3.49,stone);
-  box('white',277.74,y+.164,z0+1.746,3.281,.16,3.518,ivory);
-  for(let i=0;i<=15;i++){
-    const z=z0+.385+(run-.77)*i/15;
-    for(const s of [-1,1]){
-      const X=x+1.533*s,g=ground(X,z);
-      cyl('plain',X,g-.084,z,.21,y-g+.056,'#d6cabc',12);
-      cyl('white',X,y-.36,z,.283,.238,ivory,12);
-      cyl('plain',X,g-.085,z,.277,Math.max(.38,lowerWestY-g+.369),stone,12);
-      solid(X,z,.491,.491);
-    }
-    box('plain',x,y-.197,z,3.73,.116,.352,pale);
-    if(i%3===1)box('white',x,y-.224,z,.347,.047,.28,chalk);
-  }
-}
-
 export function academyWest(W){
   const upperBlock=W.tops.find(t=>t.academy===5776);
   const lowerBlock=W.tops.find(t=>t.academy===767);
   if(!W.D?.academy?.west||!upperBlock||!lowerBlock)return;
   upper(W,upperBlock);
   lower(W,lowerBlock);
-  arcade(W);
+  westArcade(W);
   grounds(W);
 }
 
@@ -215,7 +193,6 @@ function grounds(W){
   }
   const y=lowerWestY;
   box('pave',274.5,y-.959,-86.5,7,.959,67,'#c7c0b4');
-  for(let i=1;i<17;i++)box('plain',274.5,y,-120+67*i/17,7,.007,.127,'#b19177');
   // At the driveway end ease onto the level surface within five metres.
   const B=W.buf('pave',274.5,-122.5);
   // Close the downhill edge of the ramp where it joins the terrace.

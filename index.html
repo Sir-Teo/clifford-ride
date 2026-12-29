@@ -309,6 +309,21 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
 #campus #campusClose{font-size:24px;width:44px;padding:0}
 #campus nav button[aria-pressed=true]{background:#134d42;color:white}
 #campusCaption{margin:12px 0;font-size:14px;line-height:1.4;color:#355949}
+#campusTrip{display:flex;gap:4px;align-self:flex-start;margin-top:12px;padding:3px;border:1px solid #becebf;background:#e6ece2;border-radius:12px}
+#campusTrip button{font-size:14px;font-weight:600;border-radius:9px;min-height:38px;padding:0 12px;background:transparent}
+#campusTrip button[aria-pressed=true]{background:#fff;color:#174739;box-shadow:0 1px 4px #173c3330}
+#campusTrip #campusWalk[aria-pressed=true]{background:#ffdc82;color:#382d0b}
+#campus #endTrail{background:#ffe6a5;white-space:nowrap}
+#trail{display:inline-block;max-width:100%;color:#fff1bd;background:#112e28e8;border-left:3px solid #ffd057;border-radius:4px 9px 9px 4px;font-size:15px;line-height:1.28;padding:7px 10px;margin:0 0 6px;text-shadow:none}
+@media(max-width:540px){
+  #trail{font-size:13px}
+  #campusTrip button{font-size:13px;padding:0 8px}
+  #campus #endTrail{font-size:12px;padding:0 10px}
+}
+@media(max-height:490px){
+  #campusTrip{margin-top:4px;padding:1px}
+  #campusTrip button{min-height:33px}
+}
 #campusList{display:grid;grid-auto-rows:max-content;align-content:start;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px;overflow-y:auto;overscroll-behavior:contain;gap:12px;scrollbar-width:thin;scrollbar-color:#688b79 transparent}
 #campusList button{display:flex;min-height:max-content;flex-direction:column;align-items:stretch;min-width:0;padding:0 0 12px;line-height:1.21;border-radius:12px;background:#e6ece2;text-align:left;overflow:hidden;font-size:16px;font-weight:600}
 #campusList .related{background:#fae8bd}
@@ -363,9 +378,10 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
 <div id="pins"></div>
 <template id="campusTemplate">
 <dialog id="campus" aria-labelledby="campusHeading" aria-describedby="campusCaption">
-  <header><h2 id="campusHeading"></h2><button type="button" id="campusClose">×</button></header>
+  <header><h2 id="campusHeading"></h2><button id="endTrail" hidden></button><button type="button" id="campusClose">×</button></header>
   <p id="campusCaption"></p>
   <nav><button id="grounds"></button><button id="indoors"></button><button id="xueyuan"></button><button id="showcase"></button></nav>
+  <div id="campusTrip" role="group" hidden><button id="campusDirect"></button><button id="campusWalk"></button></div>
   <div id="campusList"></div>
 </dialog>
 </template>
@@ -454,7 +470,7 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3Z M9 2v17 M15 5v17"/></svg>
     </button>
   </div>
-  <div><div id="street"></div><div id="zone"></div></div>
+  <div><div id="trail" hidden></div><div id="street"></div><div id="zone"></div></div>
 <button type="button" id="openLens" aria-keyshortcuts="P"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
 </div>
 <div id="lens" hidden>

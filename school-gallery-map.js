@@ -1,10 +1,11 @@
 // Same coordinates as the collision plan, including the step opening and
 // all room-specific depths. Keep the door numbers upright while turning.
 import {frontX,frontZ,classX,width,depth,doorZ,hallEnd,floors,lastFloor,steps,studioDoors} from './international-plan.js';
+import {drawTrail} from './school-trail-map.js';
 
 const floor='#eadfbd',wall='#344843',entry='#68ebc9',gold='#f9bc57';
 const scale=8.25;
-export function galleryMap(g,player,i){
+export function galleryMap(g,player,i,guide){
   const {x,z,h}=player,rooms=floors[i];
   g.save();
   g.clearRect(0,0,264,264);
@@ -45,7 +46,8 @@ export function galleryMap(g,player,i){
   // A gold pointer shows which end of the flight to approach, even
   // beyond the edge of the radar. It disappears on the flight itself.
   const dx=frontX+.98-x,dz=bottom+(i===lastFloor?run+1:-1)-z;
-  if(Math.hypot(dx,dz)>13&&!(z>=bottom&&z<=bottom+run&&x<frontX+steps.edge)){
+  if(guide)drawTrail(g,player,guide,scale);
+  else if(Math.hypot(dx,dz)>13&&!(z>=bottom&&z<=bottom+run&&x<frontX+steps.edge)){
     g.save();g.translate(x,z);g.rotate(Math.atan2(dx,-dz));
     g.translate(0,-Math.min(10.8,Math.hypot(dx,dz)));
     g.fillStyle=gold;g.strokeStyle=wall;g.lineWidth=.29;

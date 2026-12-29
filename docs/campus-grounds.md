@@ -1,8 +1,21 @@
 # On foot at Clifford School · 祈福英语实验学校
 
-The [32 walking starts](../campus-grounds.js) cover the school on 学院路 inside 祈福新邨. The [school's address](https://cliffordschool.org/zh/contact-us/) and the [Bilingual Elementary facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) identify the shared campus. The separate 祈福新邨学校 does not supply any of these locations.
+The [35 walking starts](../campus-grounds.js) cover the school on 学院路 inside 祈福新邨. The [school's address](https://cliffordschool.org/zh/contact-us/) and the [Bilingual Elementary facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) identify the shared campus. The separate 祈福新邨学校 does not supply any of these locations.
 
 The starting points and directions are choices for the game. The accompanying room lists group related destinations. See the [walking routes](school-tour.md) for their connections in the game. They give no information about actual room assignments, entrances open to visitors or routes through the buildings. In particular, the walk from the lawn up two steps into a Lower Elementary classroom uses an estimated doorway and a classroom arrangement created for play.
+
+## Four photographs
+
+Use **P** or the camera button at the first three starts for the photographed angle. Close the camera to walk. Moving or turning first keeps your own framing. The fourth link opens the stage tour.
+
+| Photo | In the game | How we placed it |
+| --- | --- | --- |
+| 1 | [Skylight walk](https://teozeng.dev/clifford-ride/#campus/skylights) | With the court on the left and the teal classroom bands on the right, the view fits the [west arcade](academy-west.md#the-colonnade-at-eye-level) facing north. |
+| 2 | [Pink tile path](https://teozeng.dev/clifford-ride/#campus/dormpath) | Walk toward the gate and turn right onto the path to the arcade. The [branch and gate](dorm-walk.md) are placed by the folded bays along the north wall of the west dormitory. |
+| 3 | [Tiled courtyard](https://teozeng.dev/clifford-ride/#campus/lightwell) | Look up from the court markings to the folded stair window. The six levels and grilles fit the [west dormitory](academy-dorms.md), though the image does not establish the location. |
+| 4 | [Alumni assembly](https://teozeng.dev/clifford-ride/#school/stage/7) | Use **Walk** to see the table and plants up close. Change views to return to the [spring concert](school-stage.md). The building is uncertain. |
+
+These are modelled views based on four supplied photographs. The files contain no location tags. The game uses original geometry and drawings. The photographs, names and individual likenesses are omitted.
 
 ## Matching the grounds
 

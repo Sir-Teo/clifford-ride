@@ -7,7 +7,7 @@ export const schoolDirectory=[
   ['music','Music room','音乐教室','music classroom 音乐室'],
   ['computers','Computer room','电脑室','computer lab 计算机教室 机房'],
   ['calligraphy','Calligraphy studio','书法教室','calligraphy brush painting 孟丽红国学馆 书法室 国学馆'],
-  ['stage','Concert stage','音乐会舞台','spring concert stage 春季音乐会 舞台'],
+  ['stage','Concert stage','音乐会舞台','spring concert stage alumni assembly 春季音乐会 舞台 校友会成立大会'],
   ['art','Art studio','美术教室','visual arts 绘画 美术室'],
   ['maker','Maker space','创客空间','maker lab 机器人 设计室'],
   ['lab','Science classroom','科学实验室','optics physics lab 光学实验室 物理实验室'],

@@ -338,9 +338,11 @@ import {schoolWeight,campusLenses,bakeCampus,lightCampus} from './campus-light.j
 import {fallingLeaves} from './campus-breeze.js';
 import {walkCamera} from './walk-camera.js';
 import {streetStop} from './campus-street.js';
-import {campusStart,nearestStop,campusGuide} from './campus-guide.js';
+import {campusStart,nearestStop,campusGuide,campusFrame} from './campus-guide.js';
 import {schoolInside,compass as exitCompass} from './school-inside.js';
 import {doorFor,doorstep,entrances,foyerDoors,names} from './school-entries.js';
+import {drawTrail} from './school-trail-map.js';
+import {trailGuide} from './school-trail.js';
 import {galleryMap} from './school-gallery-map.js';
 import {teachingLayer} from './school-international.js';
 import {frontX,frontZ,classX,floors,lastFloor} from './international-plan.js';
@@ -2041,6 +2043,7 @@ $('gardenMap').onclick=()=>{
 // ---------- input
 const key={};let joy=null;const cvs=$('view'),ptr=new Map();let moved=0,pinch=0;
 const lens=walkCamera({$,cam,player,look,key,resetInput,language:()=>lang,
+  frame:()=>door&&!interiors?.state?campusFrame(player,look):null,
   draw:()=>{tick(.001);renderWorld()},
   time:()=>setTime((time+1)%3),rain:()=>setRain(!weather.enabled)});
 addEventListener('keydown',e=>{
@@ -2150,6 +2153,9 @@ function land(x,z,h){
 }
 function safeStart(start){
   let {x,z,h}=start;
+  // The guided walk starts on the pavement. The narrow-lane alignment
+  // for 十六街 otherwise nudges a south-facing walker off the trail.
+  if(start.target)return {x,z,h};
   // These positions are in a classroom aisle, beyond the road network.
   if(start.storey!=null&&door)return {x,z,h,y:door.wing.height(start.storey)};
   const n=nearRoad(x,z,rideable);
@@ -2165,6 +2171,7 @@ function safeStart(start){
   return {x,z,h};
 }
 function placePlayer(start){
+  trailTarget=start.target;
   interiors?.release();
   start=safeStart(start);
   Object.assign(player,start,{v:0,tunnel:enterRamp(W.tunnel,start.x,start.z)});
@@ -2392,13 +2399,21 @@ $('bRideHere').onclick=()=>{
   }
   if(!fly&&mode==='air')land(point.x,point.z);
 };
+let trailTarget;
+function endTrail(){
+  trailTarget=undefined;
+  $('trail').hidden=true;
+  if(location.hash.startsWith('#walkto/'))bookmark('');
+  miniKey='';
+}
 function startCampus(site){
   if(fly||paused||!door)return;
   menu.closePlaces();audio();
-  bookmark(site.id==='lower'?'#walkschool':(site.storey!=null?'#showcase/':site.rooms?'#campus/':'#xueyuan/')+site.id);
+  bookmark(site.target?'#walkto/'+site.target.id:site.id==='lower'?'#walkschool':(site.storey!=null?'#showcase/':site.rooms?'#campus/':'#xueyuan/')+site.id);
   placePlayer(site);fly.T=.01;
 }
-const showCampus=campusGuide({$,go:startCampus,visit:id=>{
+const showCampus=campusGuide({$,go:startCampus,endTrail,visit:id=>{
+  if(trailTarget)endTrail();
   // A directory shortcut puts the walker at the same door as a visit
   // on foot. Return through that doorway to continue around campus.
   if(id==='lower'){
@@ -2425,7 +2440,7 @@ function nearby(){
     resetInput();
     const atWing=!interiors?.state&&door.wing.inside(player.x,player.z);
     showCampus(lang,nearestStop(player.x,player.z),streetStop(player.x,player.z),
-      atWing?door.wing.storey(player):null);
+      atWing?door.wing.storey(player):null,trailTarget);
   }
 }
 let compassAngle;
@@ -2496,7 +2511,7 @@ function localStreetName(r,x){
 // set of nearby segments. Rotating within it only changes the transform.
 const miniRoads=new Set();
 let miniX,miniZ,miniKey='';
-function streetMini(school){
+function streetMini(school,guide){
   const i=Math.floor(player.x/24),j=Math.floor(player.z/24);
   if(i!==miniX||j!==miniZ){
     miniX=i;miniZ=j;
@@ -2559,11 +2574,13 @@ function streetMini(school){
     mark(schoolStart.x,-125.1);mark(schoolStart.x,-95.4);
     for(const d of entrances)if(!d.inside)mark(d.x,d.z);
   }
+  if(guide)drawTrail(mini,player,guide,.95);
   if(!player.tunnel&&finds)for(const l of finds.list)if(l.t<2&&!l.o&&!finds.got.has(l.id)&&Math.hypot(l.x-player.x,l.z-player.z)<165){mini.fillStyle=l.t?'#8fd0e6':'#ffc14d';mini.beginPath();mini.arc(l.x,l.z,6.5,0,7);mini.fill()}mini.restore();
 }
 function hud(){
   const room=interiors?.state;
   if(room){
+    if(trailTarget)endTrail();
     const indoorKey=[room.id,room.body.x,room.body.z,player.h,lang].join();
     if(miniKey===indoorKey)return;
     miniKey=indoorKey;hudK='';
@@ -2573,14 +2590,18 @@ function hud(){
     $('zone').textContent=lang==='zh'?'沿指针走回出口':'Follow the arrow to the exit';
     return;
   }
-  const key=[player.x,player.z,player.h,lang,door?.wing.storey(player),finds?.got.size,player.on?.r?.i].join();
+  const key=[player.x,player.z,player.h,Math.abs(look.y)<.02,lang,trailTarget?.id,door?.wing.storey(player),finds?.got.size,player.on?.r?.i].join();
   if(key===miniKey)return;
   miniKey=key;
   const school=door&&nearestStop(player.x,player.z);
   const street=door&&streetStop(player.x,player.z);
-  $('campusButton').hidden=!school&&!street;
-  if(door?.wing.inside(player.x,player.z))galleryMap(mini,player,door.wing.storey(player));
-  else streetMini(school);
+  const guide=trailTarget&&trailGuide(trailTarget,player,door.wing,lang);
+  if(!guide)trailTarget=undefined;
+  $('trail').hidden=!guide;
+  if(guide&&$('trail').textContent!==guide.text)$('trail').textContent=guide.text;
+  $('campusButton').hidden=!school&&!street&&!guide;
+  if(door?.wing.inside(player.x,player.z))galleryMap(mini,player,door.wing.storey(player),guide);
+  else streetMini(school,guide);
   mini.fillStyle='#ff6a3d';mini.strokeStyle='#fff';mini.lineWidth=3;mini.beginPath();mini.moveTo(132,134);mini.lineTo(144,164);mini.lineTo(132,157);mini.lineTo(120,164);mini.closePath();mini.fill();mini.stroke();
   const a=-player.h-Math.PI/2;mini.fillStyle='#fff';mini.font='600 22px Outfit,sans-serif';mini.textAlign='center';mini.textBaseline='middle';mini.fillText(lang==='zh'?'北':'N',132+Math.cos(a)*112,132+Math.sin(a)*112);
   const {x,z,on:n}=player;
@@ -2673,6 +2694,7 @@ function hud(){
   else if(school&&Math.hypot(x-school.x,z-school.z)<18){
     nm=school[lang];t=lang==='zh'?'祈福英语实验学校':'Clifford School';
   }
+  if(school?.photo&&campusFrame(player,look))t=lang==='zh'?'点相机查看取景':'Open camera for photo view';
   const k=nm+t;
   if(k!==hudK){hudK=k;$('street').textContent=nm;$('zone').textContent=t}
 }
@@ -3000,5 +3022,6 @@ if (hot?.ready) {
   hot.ready(d=>begin(d).catch(error=>window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:error}))));
 } else {
   const start=mapTarget?.h!=null?mapTarget:door&&campusStart(location.hash)||rideStart(location.hash);
+  trailTarget=start?.target;
   await begin(start?{...safeStart(start),ride:true,time:initialTime}:hot?.data);
 }

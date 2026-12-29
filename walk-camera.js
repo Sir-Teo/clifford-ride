@@ -1,6 +1,6 @@
 // Photograph the live scene at eye height. The canvas excludes the HUD.
 // No retained drawing buffer, upload, or second full-size render target.
-export function walkCamera({$,cam,player,look,key,resetInput,draw,language,time,rain}){
+export function walkCamera({$,cam,player,look,key,resetInput,draw,language,time,rain,frame}){
   const panel=$('lens'),button=$('openLens'),shutter=$('shutter');
   let pose;
   function labels(){
@@ -30,10 +30,11 @@ export function walkCamera({$,cam,player,look,key,resetInput,draw,language,time,
       pose=null;
     }else{
       pose={h:player.h,tilt:look.y,zoom:cam.zoom};
-      look.y=Math.min(.88,look.y+.073);
+      const reference=frame?.();
+      look.y=reference?.tilt??Math.min(.88,look.y+.073);
       player.v=player.dx=player.dz=0;
       labels();
-      zoom(1/cam.zoom);
+      zoom((reference?.zoom??1)/cam.zoom);
     }
     panel.hidden=!pose;
     document.body.classList.toggle('takingPhoto',!!pose);

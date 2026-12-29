@@ -59,7 +59,7 @@ test('continuous walking speed through both straight and curved portions of each
 
 test('the arcade, plaza and pitch use separate light pools with bounded storage',()=>{
   const lamps=campusLenses(W.ground);
-  assert.equal(lamps.filter(p=>p.x===274.17).length,5);
+  assert.equal(lamps.filter(p=>p.x===274.17).length,21);
   const {data,width,height}=bakeCampus(W.ground,[{x:231,z:-256,s:1}],lamps);
   const channels=(x,z)=>{
     const k=4*(Math.floor((z+612)*2)*width+Math.floor((x-176)*2));

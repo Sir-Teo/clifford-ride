@@ -1,13 +1,15 @@
 // Stage only. The source photos do not identify the venue, audience plan
 // or building. See docs/school-stage.md for the photographic evidence.
 import {DoubleSide} from './lib/three.module.min.js';
+import {makeAssembly} from './school-assembly.js';
 export const stageViews=[
   [.19,1.34,10.27,359,1,43],
   [-7.418,1.327,4.547,47,1,58],
   [4.551,1.574,4.537,329,2,64],
   [-2.204,1.265,3.447,341,6,60],
   [6.072,1.246,3.678,304,6,61],
-  [.188,1.062,5.482,358,5,45]
+  [.188,1.062,5.482,358,5,45],
+  [-.66,1.635,24.1,3.54,12.69,51,{widen:.31}]
 ];
 
 const pi=Math.PI,sides=[-1,1],dark='#171322',inkMetal='#4c4c61';
@@ -300,4 +302,6 @@ export function makeStage(W){
   stage(W);
   equipment(W);
   flowers(W,r);
+  // A second event set. Keep the spring concert and its six bookmarks intact.
+  makeAssembly(W,r);
 }

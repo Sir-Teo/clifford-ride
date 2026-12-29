@@ -74,11 +74,11 @@ test('six levels of Upper Elementary, three levels of Lower Elementary and the c
   const [a,b]=modes;
   assert.deepEqual(a.solids,b.solids);
   for(const {panes,poles,boxes} of modes){
-    const shafts=poles.filter(t=>t.h>1);
-    assert.equal(shafts.length,32);
+    const shafts=poles.filter(t=>t.m==='pierTiles');
+    assert.equal(shafts.length,42);
     for(const p of shafts){
-      assert.ok(p.y<=W.ground(p.x,p.z));
-      assert.ok(Math.abs(p.y+p.h-lowerWestY-3.762)<.001);
+      assert.ok(p.y<=lowerWestY&&p.r===.218);
+      assert.ok(Math.abs(p.y+p.h-lowerWestY-3.288)<.001);
       assert.ok(a.solids.some(q=>q.x===p.x&&q.z===p.z));
     }
     const classrooms=panes.filter(p=>p.m==='academyPane'||p.m==='academyQuiet');
@@ -147,5 +147,29 @@ test('all support edges and planted borders clear the gate loop and the access t
   for(let i=0;i<100;i++){
     const [x,z]=W.at(W.roads[409],W.roads[409].len*i/99);
     inside(x,z);assert.equal(lift(x,z),0);
+  }
+});
+
+test('the west arcade has seven open skylights, lit beams and continuous jointed tiles',()=>{
+  for(const [i,{panes,poles,solids}] of modes.entries()){
+    const beams=poles.filter(p=>p.x===274.17&&p.r===.106);
+    assert.equal(beams.length,21);
+    const rings=panes.filter(({m,q:[A]})=>m==='white'&&Math.abs(A[1]-lowerWestY-3.848)<.0001);
+    assert.equal(rings.length,7*(i?24:32));
+    for(const {q:[a,b,c,d,n]} of rings){
+      const cross=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]);
+      assert.ok(cross>0&&n[1]===1);
+      assert.ok(Math.abs(a[1]-d[1])<1e-6);
+    }
+    const row=panes.filter(p=>p.m==='walkTiles');
+    let end=-120;
+    for(const {q:[a,b,c]} of row){
+      assert.ok(Math.abs(end-a[2])<1e-6);
+      assert.ok(Math.abs(c[0]-a[0]-3.9)<1e-5);
+      end=b[2];
+    }
+    assert.equal(end,-53);
+    for(const {x,z,w} of solids)if(z>=-124.3&&z<=-50)
+      assert.ok(Math.abs(x-274.17)-w/2>1.31,'clear centre aisle');
   }
 });
