@@ -3,6 +3,8 @@
 // south entrance is also open, with its pickets folded against the fence.
 import {CylinderGeometry,SphereGeometry,RepeatWrapping} from './lib/three.module.min.js';
 import {topiary} from './xueyuan-planting.js';
+import {gateCorner} from './college-road.js';
+import {walkU} from './road-wear.js';
 
 const ivory='#f1f0e6',sand='#d4cdbc',shade='#a8a596',ink='#283137';
 const steel='#a6aeb0',iron='#243238';
@@ -249,8 +251,79 @@ function border(W,a,b,z,width,base){
   }
 }
 
+// The low planted island rounds the corner between the crossing and the
+// tiled path. Carry the existing courses and joints around that return.
+function corner(W){
+  const {x,z,r,walk}=gateCorner;
+  const flags=W.buf(wicketPaving(W),x,z),K=W.buf('white',x,z),G=W.buf('hedge',x,z);
+  const p=(a,b,h=.148)=>[a,W.ground(a,b)+h,b];
+  const stone=W.lin('#9a9890'),slate=W.lin('#959aa3'),leaf=[.393,.664,.259];
+  const tile=(a,b,c,d)=>{
+    const q=[a,b,c,d];
+    flags.quad(...q,up,q.map(([u,,v])=>[(u-253.2)/6.432,(v+304.21)/3.42]),slate);
+  };
+  const start=-302.5;
+  tile(p(walk,start),p(walk,z-r),p(x,z-r),p(x,start));
+  // In compact mode the generic ribbon drops a full station (3 m)
+  // before the opening. Carry the footway to its first raised joint.
+  const end=z+.024;
+  const lip=(u,d)=>p(u,d,.265);
+  const bridge=[lip(245.46,start),lip(245.46,end),lip(walk,end),lip(walk,start)];
+  W.buf('pave',x,z).quad(...bridge,up,bridge.map(([u,,v])=>[walkU(0)+u-246.425,v+590.316]),
+    W.lin('#bfd6ed'));
+  const kerbEnd=-302.224;
+  K.quad(lip(245.29,start),lip(245.46,start),lip(245.46,kerbEnd),lip(245.29,kerbEnd),up,uv,stone);
+  K.quad(lip(245.29,start),lip(245.29,kerbEnd),p(245.29,kerbEnd),p(245.29,start),[-1,0,0],uv,stone);
+  K.quad(lip(245.29,start),lip(walk,start),p(walk,start),p(245.29,start),[0,0,-1],uv,stone);
+  K.quad(lip(walk,start),lip(walk,z),p(walk,z),p(walk,start),[1,0,0],uv,stone);
+  // A thin coping course runs between the hatch and the outer flags.
+  for(let i=0;i<9;i++){
+    const a=245.298+i*.873,b=a+.862;
+    const pt=(u,v)=>p(u,-304.21+v,.157);
+    K.quad(pt(a,-.045),pt(a,.089),pt(b,.089),pt(b,-.045),up,uv,stone,undefined,
+      [.72,.96,.94,.72]);
+  }
+  const foliage=W.mats?.vergeSprays&&W.buf('vergeSprays',x,z);
+  const edge=i=>{
+    const a=Math.min(i,12)*Math.PI/24,u=-Math.sin(a),v=-Math.cos(a);
+    const at=(w,h)=>p(x+(r-w)*u,z+(r-w)*v+Math.max(i-12,0)*.49,h);
+    return {at,u,v};
+  };
+  for(let i=0;i<15;i++){
+    const {at:a,u,v}=edge(i),{at:b,u:U,v:V}=edge(i+1);
+    const A=a(0,.148),B=b(0,.148);
+    if(i<12)tile(A,B,p(walk,B[2]),p(walk,A[2]));
+    const normal=[(u+U)/2,0,(v+V)/2];
+    const side=(batch,w,h,d,H,n,c,shade)=>{
+      const pts=[a(w,h),b(w,h),b(d,H),a(d,H)];
+      batch.quad(...pts,n,uv,c,undefined,shade);
+    };
+    side(K,0,-.075,0,.268,normal,stone,[.18,.18,.8,.8]);
+    side(K,0,.268,.125,.268,up,stone);
+    side(G,.123,.165,.151,.597,normal,leaf,[.24,.24,.86,.86]);
+    side(G,.151,.597,.259,.688,[normal[0]*.64,.768,normal[2]*.64],leaf);
+    side(G,.259,.688,.884,.653,up,leaf);
+    side(G,.884,.653,1.039,-.066,normal.map(c=>-c),leaf,[.74,.74,.25,.25]);
+    if(foliage){
+      const f=i%2*.5,h=.737+.044*Math.sin(i*4);
+      const cut=[[f+.13,.51],[f+.38,.51],[f+.38,1],[f+.13,1]],c=[.112,.212,.042];
+      foliage.quad(a(.095,.372),b(.105,.306),b(.132,h),a(.153,h-.041),normal,cut,c,
+        undefined,[.29,.46,.85,1]);
+      foliage.quad(a(.176,.67),b(.154,.678),b(.673,h+.042),a(.724,h+.067),up,cut,c);
+    }
+    if(i===0||i===14){
+      const end=i?b:a,n=i?[0,0,1]:[1,0,0];
+      K.quad(end(0,-.075),end(.125,-.075),end(.125,.268),end(0,.268),n,uv,stone);
+      G.quad(end(.123,.165),end(.151,.597),end(.884,.653),end(1.039,-.066),n,uv,leaf);
+      G.quad(end(.151,.597),end(.259,.688),end(.884,.653),end(.517,.625),n,uv,leaf);
+    }
+    const [X,,Z]=a(.532,0),[s,,t]=b(.532,0);
+    W.solid((X+s)/2,(Z+t)/2,.935+Math.abs(X-s),.935+Math.abs(Z-t));
+  }
+}
+
 function bin(W){
-  const x=248.68,z=-301.67,y=W.ground(x,z)+.013;
+  const x=248.22,z=-301.97,y=W.ground(x,z)+.148;
   const body='#293b45',lid='#40514a';
   for(const v of [-.217,.217]){
     W.put('metal',new CylinderGeometry(.096,.096,.059,10),W.at(x+.21,y+.105,z+v,0,Math.PI/2),ink);
@@ -275,5 +348,6 @@ export function gateFive(W,x){
   border(W,262.89,266.73,-313.75,1.79,.148);
   border(W,259.24,266.73,-304.6,1.37,.148);
   for(const z of [-311.55,-305.45])border(W,267.22,273.3,z,1.19,0);
+  corner(W);
   bin(W);
 }

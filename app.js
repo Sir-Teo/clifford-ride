@@ -354,6 +354,7 @@ import {galleryMap} from './school-gallery-map.js';
 import {teachingLayer} from './school-international.js';
 import {entranceX,entranceZ,toGallery} from './international-axis.js';
 import {classX,floors,lastFloor} from './international-plan.js';
+import {upperZ} from './upper-entry.js';
 import {schoolDoor,schoolStart} from './school-door.js';
 import {lampDimensions} from './traffic-lighting.js';
 import {fuhuaSurface} from './fuhua-paving.js';
@@ -1487,7 +1488,7 @@ const streetView=streetVisibility(layers,[...canopyTiles,distantPalms]);
 // The scene callback runs after the camera matrices update but before
 // Three uploads the instance buffers. Also runs on stationary free look.
 S.onBeforeRender=(_renderer,_scene,camera)=>{
-  if(bm!=='ride')return;
+  if(bm!=='ride'||camera.layers.mask===(1<<teachingLayer))return;
   treeView.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   sun.shadow.updateMatrices(sun);
   streetView.update(treeView,sun.shadow.getFrustum());
@@ -1766,7 +1767,8 @@ let readyToDress=false;
 const avatar=createWalker(W,()=>readyToDress);
 S.add(avatar.root);
 for(const root of [avatar.root,sun,hemi])root.traverse(o=>o.layers.enable(teachingLayer));
-const interiors=door&&schoolInside(S,avatar,compact);
+const interiors=door&&schoolInside(S,avatar,compact,door.upper);
+const currentRoom=()=>interiors?.state||door?.upper.location(player);
 const driving=driver({model:makePlayerCar({S,CARS}),nearRoad,clearFoot,blocked,
   inWater:W.inWater,ground,lift,surf,veh,trafficOffset:laneOffset});
 const dash=dashboard();
@@ -1894,7 +1896,8 @@ function walkCam(P,Q,dt){
   // A portrait viewport can otherwise frame only the walker's shoulders
   // when a desk or a wall shortens the camera arm inside a room.
   const inWing=door?.wing.inside(player.x,player.z);
-  const fov=rideFov+(room||inWing?15*clamp((.93-cam.aspect)/.47,0,1):0);
+  const cover=room||inWing?1:door?.upper.cover(player.x,player.z)||0;
+  const fov=rideFov+cover*15*clamp((.93-cam.aspect)/.47,0,1);
   if(lens.active){
     if(lens.place(P,Q,cam.aspect))return;
     if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
@@ -1902,8 +1905,8 @@ function walkCam(P,Q,dt){
     Q.setFromEuler(rideAngles.set(look.y,-player.h,0,'YXZ'));
     return;
   }
-  const indoor=!!room||door?.inside(player.x,player.z);
-  const framing=door&&!room&&!inWing?schoolWeight(player.x,player.z)*
+  const indoor=cover||door?.inside(player.x,player.z);
+  const framing=door&&cover<1?(1-cover)*schoolWeight(player.x,player.z)*
     clamp((Math.abs(player.x-schoolStart.x)+Math.abs(player.z+120)-6)/7,0,1):0;
   const play=lawn&&!indoor?lawn.framing(player.x,player.z):0;
   const view=follow.follow(body,dt,walkDistance,indoor,look,cam.aspect,zoom,framing,calm,play);
@@ -2092,8 +2095,8 @@ const key={};let joy=null;const cvs=$('view'),ptr=new Map();let moved=0,pinch=0;
 const lowerCameras=schoolRooms.find(r=>r[0]==='lower')[4].map(([x,y,z,a,...rest])=>
   [309.11-z,ground(307.65,-132.36)+.464+y,-120.3+x,a+90,...rest]);
 const lens=walkCamera({$,cam,player,look,key,resetInput,language:()=>lang,bookmark,
-  room:()=>interiors?.state||(door&&player.z>=-125.1&&player.z< -115.5&&door.inside(player.x,player.z)?{id:'lower'}:null),
-  cameraShots:id=>id==='lower'?lowerCameras:schoolRooms.find(r=>r[0]===id)?.[4],
+  room:()=>currentRoom()||(door&&player.z>=-125.1&&player.z< -115.5&&door.inside(player.x,player.z)?{id:'lower'}:null),
+  cameraShots:id=>id==='lower'?lowerCameras:id==='classroom'?door.upper.shots:schoolRooms.find(r=>r[0]===id)?.[4],
   frame:()=>door&&!interiors?.state?campusFrame(player,look):null,
   draw:()=>{tick(.001);renderWorld()},
   time:()=>setTime((time+1)%3),rain:()=>setRain(!weather.enabled)});
@@ -2319,7 +2322,7 @@ function settleDoor(body){
   if(body===player)snap();
   else follow.reset(body.h);
   const hash=currentBookmark();
-  if(hash.startsWith('#school/')&&!interiors?.state&&hash!=='#school/lower')
+  if(hash.startsWith('#school/')&&!currentRoom()&&hash!=='#school/lower')
     bookmark(viewHash('bike',player.x,player.z,player.h));
   miniKey='';hud();
 }
@@ -2348,8 +2351,14 @@ function walk(dt){
   }else walkOutside(dx,dz,dt);
   player.v=walkDistance/(dt||1);
   player.dist+=walkDistance;
-  if(!inside&&currentBookmark()==='#school/lower'&&walkDistance&&
-    (player.z< -125.1||player.z> -115.5))bookmark('#walkschool');
+  if(!inside&&walkDistance){
+    const hash=currentBookmark();
+    if(hash==='#school/lower'&&(player.z< -125.1||player.z> -115.5))bookmark('#walkschool');
+    // A direct link to any of the four side rooms returns through this
+    // foyer too. Retire the link when the walker reaches the lawn.
+    if(hash.startsWith('#school/')&&!door?.upper.inside(player.x,player.z)&&
+      doorFor(hash.slice(8))?.id==='upper')bookmark('#campus/upper');
+  }
   if(!inside&&door?.inside(player.x,player.z)&&player.z> -123&&player.z< -115.5)finds?.enterClass();
   if(forward<0&&walkDistance>0)finds?.backwards();
   if(interiors&&walkDistance&&!upstairs&&(inside||!door.wing.above(player))){
@@ -2558,9 +2567,10 @@ function visitRoom(id){
   if(trailTarget)endTrail();
   // A directory shortcut puts the walker at the same door as a visit
   // on foot. Return through that doorway to continue around campus.
-  if(id==='lower'){
+  if(id==='lower'||id==='classroom'){
     interiors.release();resetInput();
-    Object.assign(player,{...schoolStart,z:-123.94,tunnel:null,on:null});
+    const start=id==='lower'?{...schoolStart,z:-123.94}:door.upper.arrival();
+    Object.assign(player,start,{tunnel:null,on:null});
     settleDoor(player);
     return;
   }
@@ -2726,7 +2736,7 @@ function streetMini(school,guide){
   if(!player.tunnel&&finds)for(const l of finds.list)if(l.t<2&&!l.o&&!finds.got.has(l.id)&&Math.hypot(l.x-player.x,l.z-player.z)<165){mini.fillStyle=l.t?'#8fd0e6':'#ffc14d';mini.beginPath();mini.arc(l.x,l.z,6.5,0,7);mini.fill()}mini.restore();
 }
 function hud(){
-  const room=interiors?.state;
+  const room=currentRoom();
   if(room){
     if(trailTarget)endTrail();
     const indoorKey=[room.id,room.body.x,room.body.z,player.h,lang].join();
@@ -2935,15 +2945,16 @@ function renderWorld(){
   const room=interiors?.state;
   if(room)return PO.renderRoom(room.room.scene,cam);
   const {x,z}=cam.position;
-  if(mode!=='ride'||fly||!door?.wing.inside(x,z))return PO.render(S,sdir);
+  const upper=door?.upper.inside(x,z);
+  if(mode!=='ride'||fly||!upper&&!door?.wing.inside(x,z))return PO.render(S,sdir);
   // Light reflected off pale plaster and tiles replaces the lawn bounce
   // gradually. Keep the bright view back through the entrance continuous.
-  const mask=cam.layers.mask,power=hemi.intensity,k=clamp((entranceZ-z)/2,0,1);
+  const mask=cam.layers.mask,power=hemi.intensity,k=clamp(((upper?upperZ:entranceZ)-z)/2,0,1);
   wingSkyBackup.copy(hemi.color);streetBounce.copy(hemi.groundColor);
   hemi.groundColor.lerp(plasterLight,.89*k);
   hemi.color.lerp(plasterLight,(time===2?.77:.37)*k);
   hemi.intensity+=((time===2?1.41:2.09)-power)*k;
-  if(door.wing.enclosed(cam))cam.layers.set(teachingLayer);
+  if((upper?door.upper:door.wing).enclosed(cam))cam.layers.set(teachingLayer);
   try{PO.render(S,sdir)}
   finally{
     door.wing.showRooms();
@@ -3188,7 +3199,7 @@ performance.mark('L-life');finds=makeFinds({S,W,LM:{inBld,roadGap},items,nearRoa
     },750);
   },30);
 };
-window.ride={driving,quality:compact?'compact':'full',weather,setRain,life,finds,SHOPS,player,bike:player,look,land,setTime,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:renderWorld,get interior(){return interiors?.state?.id},hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
+window.ride={driving,quality:compact?'compact':'full',weather,setRain,life,finds,SHOPS,player,bike:player,look,land,setTime,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:renderWorld,get interior(){return currentRoom()?.id},hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({ride:mode==='ride',x:player.x,z:player.z,h:player.h,time,tunnel:!!player.tunnel}));
 if (hot?.ready) {
   hot.ready(d=>begin(d).catch(error=>window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:error}))));

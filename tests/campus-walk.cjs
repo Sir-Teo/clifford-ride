@@ -169,6 +169,31 @@ const walk=2.2,sprint=5.4;
         move('s',13,'out');
         if(location.hash!==hash)throw Error('Lost '+hash);
       }
+      // Walk from 学院路 through both open doors in Upper Elementary.
+      // A room shortcut would freeze or relocate the estate walker.
+      start('facade','xueyuan');
+      const walker=ride.S.getObjectByName('Walker');
+      const origin=location.hash;
+      key.w=key.shift=1;
+      for(const [x,z] of [[275.4,-154.4],[307.65,-152.45],[307.65,-201.42]]){
+        for(let j=0;j<450;j++){
+          const distance=Math.hypot(x-b.x,z-b.z);
+          if(distance<.04)break;
+          const px=b.x,pz=b.z;
+          b.h=Math.atan2(x-px,pz-z);
+          tick(Math.min(.05,distance/sprint));
+          if(Math.hypot(b.x-px,b.z-pz)>.28||walker.parent!==ride.S)throw Error('Upper entrance jump');
+        }
+        if(Math.hypot(x-b.x,z-b.z)>.06||location.hash!==origin||document.querySelector('dialog[open]'))
+          throw Error('Street to Upper Elementary '+[b.x,b.z,x,z]);
+      }
+      key.w=key.shift=0;
+      if(ride.interior!=='classroom')throw Error('Missing classroom');
+      render();
+      if(R.info.render.triangles>65000||R.getContext().getError())throw Error('Upper classroom render');
+      b.h=Math.PI;
+      move('w',37.8);
+      if(ride.interior||Math.abs(b.z+163.62)>.6||location.hash!==origin)throw Error('Upper return');
       // The complete street-to-class walk. Cross the main gate, pass
       // between the blue lanes and Upper Elementary, then face the gable.
       start('facade','xueyuan');
@@ -348,7 +373,7 @@ const walk=2.2,sprint=5.4;
       }
       // Turn around in a side room and keep moving forward through its
       // exit. Reversing with S must not be necessary.
-      start('upper');move('w',31,'upper');move('w',1.35);
+      start('upper');move('w',31,'upper');move('w',3.04);
       b.h=Math.PI/2;move('w',4.05,'robotics');
       b.h+=Math.PI;move('w',2.07,'upper');
       if(Math.sin(b.h)>-.99)throw Error('Facing the wrong way on return');

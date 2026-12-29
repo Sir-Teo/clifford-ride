@@ -70,7 +70,7 @@ export function followCamera(clear){
     // Through a real door the walker stays in the same scene. Ease the
     // whole camera rig between its two poses, then clip it to the walls.
     // A reset starts directly at the right distance for a new scene.
-    const room=indoor?1:0;
+    const room=Number(indoor)||0;
     enclosure=enclosure==null?room:enclosure+(room-enclosure)*(1-Math.exp(-dt*7));
     if(Math.abs(room-enclosure)<.001)enclosure=room;
     const outside=1-enclosure;

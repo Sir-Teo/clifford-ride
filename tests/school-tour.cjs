@@ -51,7 +51,7 @@ const tag=apple?'webkit':quality;
     const check=(id,n,s)=>{
       const views=schoolRooms.find(r=>r[0]===id)[4];
       const [x,y,z,bearing,pitch,lens,portrait]=views[n-1],lower=id==='lower';
-      const key=id+'/'+n;
+      const key=id+'/'+n,upper=id==='classroom';
       assert.equal(s.error,0,key);
       assert.equal(s.mode,'ride');
       assert.equal(s.interior,lower?undefined:id,key);
@@ -62,9 +62,9 @@ const tag=apple?'webkit':quality;
       const source=roomFilms[id]?.[n];
       assert.equal(s.film,source?'https://www.bilibili.com/video/'+source[0]+'/?t='+source[1]:null,key);
       assert.equal(s.reachable,!!source,key);
-      near(s.eye[0],lower?309.11-z:x,key);
-      if(!lower)near(s.eye[1],y,key);
-      near(s.eye[2],lower?-120.3+x:z,key);
+      near(s.eye[0],lower?309.11-z:upper?307.65+x:x,key);
+      if(!lower)near(s.eye[1],upper?33.52+y:y,key);
+      near(s.eye[2],lower?-120.3+x:upper?-188.04+z:z,key);
       const factor=Math.min(1,Math.max(0,(.94-s.aspect)/.36));
       const h=(bearing+(lower?90:0)+(portrait?.turn??0)*factor)*Math.PI/180,t=pitch*Math.PI/180;
       near(s.direction[0],Math.sin(h)*Math.cos(t),key);
@@ -133,8 +133,8 @@ const tag=apple?'webkit':quality;
     assert.equal((await info()).view,null);
     await p.keyboard.press('p');
     await snap('lobby');
-    // Open every registered room from the directory. Lower Elementary
-    // shares the outdoor scene and the campus coordinate frame.
+    // Open every registered room from the directory. Both elementary classrooms
+    // share the outdoor scene and the campus coordinate frame.
     let total=0;
     for(const [id,,,,views] of schoolRooms){
       await p.keyboard.press('e');await p.click('#indoors');
@@ -188,6 +188,25 @@ const tag=apple?'webkit':quality;
     await p.keyboard.press('p');
     await p.click('#shotNext');
     check(id,1,await info());
+    if(id==='stacks'){
+      await p.click('#lensClose');
+      const back=await p.evaluate(()=>{
+        const {key,player,tick}=ride;
+        key.s=1;
+        for(let i=0;i<25&&ride.interior==='stacks';i++)tick(.05);
+        key.s=0;
+        if(ride.interior!=='upper')return false;
+        player.h=Math.PI/2;
+        key.w=1;
+        for(let i=0;i<10&&player.x<307.59;i++)tick(.05);
+        player.h=Math.PI;
+        for(let i=0;i<65&&player.z< -185;i++)tick(.05);
+        key.w=0;
+        return !ride.interior&&player.z>=-185;
+      });
+      assert.ok(back,'library to lawn');
+      await settledHash(await info(),'#campus/upper');
+    }
     assert.deepEqual(errors,[]);
     console.log(tag,total,'camera presets, walking return and map shortcut passed');
   }finally{await browser.close()}

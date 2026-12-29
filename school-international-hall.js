@@ -79,6 +79,10 @@ function hallArt(g,rooms){
     }
     rect(x+12,y+137,40+i*23%62,3,'#52687e');
   }
+  // Keep all eight project sheets. The ground floor gives the last
+  // 144 pixels of this row to the papers on the entrance doors.
+  const entrance=rooms===floors[0];
+  g.save();if(entrance)g.scale(110/128,1);
   for(let i=0;i<8;i++){
     const x=i*128,c=paint[(i*3)%8];
     rect(x,718,126,303,pearl);rect(x+7,726,112,35,c);
@@ -90,6 +94,28 @@ function hallArt(g,rooms){
     }
     rect(x+8,965,110,4,ink);rect(x+31,990,64,5,c);
   }
+  g.restore();
+  if(!entrance)return;
+  // The close-up shows the gold handwriting but only fragments are
+  // legible. The lines here are original, arranged right to left.
+  for(const [i,words] of ['福盈书苑栋梁新','春满校园桃李艳'].entries()){
+    const x=881+i*41;
+    rect(x,718,40,304,'#b42125');
+    for(const y of [723,1011]){
+      rect(x+4,y,32,6,gold);
+      rect(x+9,y+2,22,2,red);
+    }
+    g.font='bold 32px "Kaiti SC",KaiTi,serif';g.fillStyle=gold;
+    for(let j=0;j<7;j++)g.fillText(words[j],x+20,762+j*39,35);
+  }
+  rect(964,718,60,60,'#902529');
+  for(const [r,c] of [[27,gold],[25,'#bb2423']]){
+    g.fillStyle=c;g.beginPath();g.arc(994,748,r,0,2*pi);g.fill();
+  }
+  line(994,761,'福',36,gold);
+  rect(964,784,60,87,pearl);rect(967,787,54,81,'#33628f');
+  line(994,806,'CIS',14);line(994,831,'国际部',13);
+  for(let i=0;i<3;i++)rect(973,843+6*i,42-4*i,2,pearl);
 }
 
 function trophies(W,z){
@@ -222,23 +248,29 @@ export function makeInternationalHall(W,storey=0){
     }
     b(.065,2.23,0,.13,1.05,2.08,pearl);
     for(const k of [-1,1]){
-      for(let i=0;i<3;i++){
-        const z=k*(1.56+i*1.02);
-        b(.151,.085,z,.086,2.746,1.014,steel);
-        box('hallPanes',.202,.178,z,.027,2.589,.937,'#d2e6e9');
-        for(const h of [.76,1.31,1.86,2.23])b(.231,h,z,.071,.054,.948,pearl);
-        b(.232,.162,z,.074,2.63,.043,trim);
+      panel('exhibit',-.231,.713,k*3.297,.218,1.586,-pi/2,pearl,crop(k<0?882:923,719,38,302));
+      for(let i=0;i<2;i++){
+        const z=k*(1.53+i*1.02),u=k*(i?1:-1);
+        b(.151,0,z,.086,2.819,1.019,steel);
+        box('hallPanes',.202,.081,z,.027,2.686,.917,'#d2e6e9');
+        for(const h of [.55,1.077,1.604,2.23])b(.231,h,z,.071,.062,.948,pearl);
+        b(.226,0,z+.476*u,.068,2.816,.068,steel);
+        box('metal',.232,.87,z-.456*u,.063,.177,.052,steel);
+        box('metal',.283,.954,z-.387*u,.043,.03,.153,trim);
       }
       b(.147,0,1.045*k,.3,2.316,.069,steel);
     }
+    panel('exhibit',-.275,1.171,-1.53,.402,.402,-pi/2,pearl,crop(965,719,58,58));
+    panel('exhibit',-.869,1.19,-.996,.244,.363,0,pearl,crop(965,785,58,85));
     b(.18,2.23,0,.13,.097,2.155,steel);
     box('hallPanes',.162,2.331,0,.048,.435,2.044,'#daeef2');
     b(.211,2.33,0,.04,.48,.042,trim);
     b(.293,2.565,0,.123,.319,1.386,ink);
     panel('exhibit',.36,2.583,0,1.33,.274,pi/2,pearl,crop(0,297,506,103));
     plane('plain',-.22,-.002,0,.48,2.06,trim);
-    b(.94,.009,0,1.32,.017,1.95,'#6c6961');
-    for(let k=0;k<17;k++)b(.38+k*.068,.026,0,.019,.005,1.9,'#99948c');
+    b(.94,.009,0,1.32,.017,2.16,'#562330');
+    plane('plain',.94,.028,0,1.24,2.08,'#832531');
+    for(let k=0;k<17;k++)plane('plain',.38+k*.07,.03,0,.027,2.04,'#902b36');
   }
   // Continuous inner wall, with true openings facing the classrooms.
   let start=n;
@@ -286,7 +318,8 @@ export function makeInternationalHall(W,storey=0){
       // Four spaces next to the welcome poster hold the guidance chart.
       if(!upper&&j===0&&i>=4)continue;
       const u=z+(i-3.5)*.672;
-      if(j%2)panel('exhibit',side-.231,1.053,u,.552,1.3,-pi/2,pearl,crop(i*128,718,126,302));
+      if(j%2)panel('exhibit',side-.231,1.053,u,.552,1.3,-pi/2,pearl,
+        upper?crop(i*128,718,126,302):crop(i*110,718,108,302));
       else for(const k of [0,1])panel('exhibit',side-.231,.964+k*.748,u,.555,.682,-pi/2,pearl,crop((j?7-i:i)*128,404+156*k,126,154));
     }
   }

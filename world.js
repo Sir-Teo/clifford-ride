@@ -183,6 +183,7 @@ import {plantShade,marginMask,turfMaterial} from './turf.js';
 import {hillsideBase} from './hillside-base.js';
 import {academyModel,academyWall} from './academy-site.js';
 import {internationalDoorWall} from './international-plan.js';
+import {upperDoorWall} from './upper-entry.js';
 import {lowerDoorWall} from './academy-plaza.js';
 import {roundDriveKerb} from './hospital-round.js';
 import {hospitalLane} from './hospital-link.js';
@@ -1793,8 +1794,9 @@ export function makeBuildings(){
         W(Q,lo,hi,0,L/3,0,(hi-lo)/3,stone);
         continue;
       }
-      if(academy===767&&lowerDoorWall(Q,a,b,n,lo,hi,ground,stone)){
-        lowerDoorWall(Q,a,b,n,hi,top+par,ground,lin('#efece2'));
+      const split=academy===767?lowerDoorWall:academy===5776?upperDoorWall:null;
+      if(split&&split(Q,a,b,n,lo,hi,ground,stone)){
+        split(Q,a,b,n,hi,top+par,ground,lin('#efece2'));
         continue;
       }
       if(!portico)W(Q,lo,hi,0,L/3,0,(hi-lo)/3,stone);

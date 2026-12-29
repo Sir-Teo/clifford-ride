@@ -22,7 +22,14 @@ export function collegeGap(r,d,length){
 export const gardenGates=roads=>collegeRoad(roads[192])&&roads[192].p[1]?.join()==='240,-395.8'&&
   roads[192].p[2]?.join()==='239.8,-305.5'&&roads[630]?.p[1]?.join()==='221.1,-395.8'&&
   roads[632]?.p.at(-1).join()==='221.4,-305.4'&&roads[635]?.p[12]?.join()==='221.4,-305.4';
-export const collegeApron=(x,z)=>x>=245.16&&x<=267&&z>=-315&&z<=-302.5;
+// The grey flags widen into the footway at the zebra beside Gate 5.
+// Keep the curved return outside the samples used to cut the road kerb.
+export const gateCorner={x:250.3,z:-299.3,r:2.8,walk:247.37};
+export function collegeApron(x,z){
+  if(z<=-302.5)return x>=245.16&&x<=267&&z>=-315;
+  const q=gateCorner;
+  return z<=q.z&&x>=q.walk&&x<=q.x&&(x-q.x)**2+(z-q.z)**2>=q.r*q.r;
+}
 
 // Dropped parking shoulders in front of the playing fields. The two
 // driveway openings and the western footway stay at their existing grade.

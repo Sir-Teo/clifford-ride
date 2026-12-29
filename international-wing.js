@@ -118,9 +118,12 @@ function elevation(W,t,faces){
     }
     for(let i=0;i<count;i++){
       const u=(i-(count-1)/2)*spacing;
+      // The piers framing the upper windows stop at the porch soffit.
+      // Running them to ground level hid the two inner sidelights.
+      const foot=entry&&Math.abs(u)<spacing?3:0;
       for(const side of [-1,1]){
-        block(u+side*(w/2+.42),.21,.26,.84,fh*5.14,.5,white);
-        block(u+side*(w/2+.062),.36,.298,.105,fh*5-.36,.3,shade);
+        block(u+side*(w/2+.42),.21+foot,.26,.84,fh*5.14-foot,.5,white);
+        block(u+side*(w/2+.062),.36+foot,.298,.105,fh*5-.36-foot,.3,shade);
       }
       block(u,5*fh-.47,.26,w,.96,.5,white);
       for(let j=0;j<6;j++){
@@ -174,7 +177,7 @@ function elevation(W,t,faces){
     for(const side of [-1,1]){
       const u=side*4.6;
       block(u,-1.8,.56,.62,5.86,1.25,white);
-      light(u*.695,.65,1.77,2.13,2);
+      block(side*3.75,.09,.102,1.28,3,.192,white);
       block(side*8.2,-2,.79,.88,6.24,1.68,white);
       W.solid(x+side*8.2,z+.79,.88,1.68);
       // Clipped potted crowns beneath the long white canopy, CIS 00:03.
@@ -189,21 +192,31 @@ function elevation(W,t,faces){
         W.solid(X,Z,.8,.8);
       }
     }
-    // Open leaves with metal rails. The centre sightline remains clear
-    // from both sides, even through the foundation and the weather strip.
-    light(0,2.393,4.26,.526,4,.29);
+    // BV1w4411K7jb 01:26 and 09:20. Three pairs under six transom
+    // panes. Keep both outer pairs shut as in the frontal view.
+    const rails=[.64,1.167,1.694];
+    panel(0,2.35,.274,6.16,.51,[.29,.35,.37],'foyer');
+    for(let i=-3;i<=3;i++)panel(i*1.02,2.35,.312,.068,.53,silver,'metal');
+    block(0,2.86,.293,6.19,.068,.094,silver,'metal');
     for(const k of [-1,1]){
-      const u=1.59*k;
-      light(u,.18,1.02,2.14,2,.29);
-      for(const h of [.642,1.208,1.762])block(u,h,.342,1,.061,.072,white,'metal');
+      const u=2.04*k;
+      panel(u,.155,.264,2.04,2.165,[.3,.37,.38],'foyer');
+      for(const h of [.094,...rails])block(u,h,.302,2.04,.062,.062,silver,'metal');
+      for(const a of [-1,1]){
+        block(u+a*.04,.1,.298,.073,2.236,.082,silver,'metal');
+        block(u+a*.06,.957,.368,.045,.18,.062,shade,'metal');
+        block(u+a*.119,1.043,.411,.133,.037,.038,white,'metal');
+      }
+      block(k*3.064,.09,.263,.085,2.83,.156,silver,'metal');
+      block(k*.098,2.627,.349,.164,.146,.075,shade,'metal');
       block(1.054*k,.09,.207,.089,2.3,.372,silver,'metal');
       block(1.032*k,.113,.83,.057,2.17,.982,'#536c72');
       for(const d of [.36,1.31])block(1.03*k,.107,d,.078,2.2,.062,silver,'metal');
-      for(const h of [.104,.874,2.21])block(1.03*k,h,.84,.078,.087,.952,silver,'metal');
-      for(const h of [.821,1.297])block(.974*k,h,1.19,.103,.038,.049,white,'metal');
-      block(.931*k,.81,1.19,.037,.53,.035,white,'metal');
+      for(const h of [.104,...rails,2.228])block(1.03*k,h,.84,.078,.069,.952,silver,'metal');
+      block(.982*k,.963,1.288,.094,.18,.049,shade,'metal');
+      block(.929*k,1.047,1.221,.043,.037,.175,white,'metal');
     }
-    block(0,2.32,.228,4.291,.084,.39,white,'metal');
+    block(0,2.32,.228,6.19,.084,.39,white,'metal');
     block(0,.088,.11,2.08,.009,.24,silver,'metal');
     block(0,3.03,1.06,37.32,.24,2.21,shade);
     for(const a of [-1,1]){

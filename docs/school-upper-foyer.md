@@ -2,7 +2,15 @@
 
 [Walk north into Upper Elementary](https://teozeng.dev/clifford-ride/#campus/upper). Beyond the library door, look left for a train on a green board. Across the hall, a blue board holds letters to book characters. Look closely at the paper models on the window ledges. Each has twelve pentagonal faces.
 
-Beyond the last pair of windows, the right poster shows the reading goal for March 2025. Walk between the low shelves through the open door into the [classroom](https://teozeng.dev/clifford-ride/#school/classroom/1). The teaching station is on your left. Look for the three-legged stool and the counter beyond it. Turn around to see the displays through the doorway.
+Beyond the last pair of windows, the right poster shows the reading goal for March 2025. Walk between the low shelves through the open door into the [classroom](https://teozeng.dev/clifford-ride/#school/classroom/1). The teaching station is on your left. Look for the three-legged stool and the counter beyond it. Turn around in the doorway to see across the circular lawn to [Lower Elementary](lower-portico.md).
+
+## Through the north entrance
+
+The [school photograph](https://image.jimcdn.com/app/cms/image/transf/dimension=2048x2048:format=jpg:rotate=90/path/se900770ef25b633a/image/ie22fbc061da7ccdd/version/1789630139/image.jpg) guides the silver frames, dark side panels and shallow step. Compare the [round columns in the CA film](https://www.bilibili.com/video/BV1ft411Q7r5/?t=12) and the [2018 gable](https://www.bilibili.com/video/BV1ft411Q7r5/?t=97). The film shows 中学 on that gable. The [open-day diagram](academy-plaza.md#正门广场-and-the-four-pergolas) and school photographs help place the walk across the lawn.
+
+The [school facilities guide](https://www.cliffordelementarybilingual.com/facilities/) puts the Upper Elementary English rooms on floors three and four. This walk brings one down to the entrance level. The dimensions, number of panes and alignment of the two open doorways are estimates. The film cuts away before showing a continuous walk to a classroom.
+
+In the [walk test](../tests/campus-walk.cjs), the same walker crosses Gate 1 from 学院路, goes through the reading hall and turns around at the teaching desk. The [door tests](../tests/school-entries.test.mjs) cover the four side rooms, the views through the doors and the two lamps shared across the lawn at night.
 
 ## What the photographs show
 

@@ -1,0 +1,7 @@
+# Lower Elementary from the lawn
+
+[Face the entrance](https://teozeng.dev/clifford-ride/#lowerschool) or [walk between the columns](https://teozeng.dev/clifford-ride/#walkschool) to the classroom. Above the gable, two small windows share a low shelf and railing. The next pair sits in shade under a flat roof.
+
+The [2018 CA film at 01:42–01:44](https://www.bilibili.com/video/BV1ft411Q7r5/?t=102) resolves the west end above the pergola. In the [football shot at 01:49–01:52](https://www.bilibili.com/video/BV1ft411Q7r5/?t=109) the side openings end below the central lintel. As the camera moves, the east pair of windows clears the gable and two dark round fittings become visible behind the columns. Compare the [low view in the game](https://teozeng.dev/clifford-ride/#play2018).
+
+The [school gallery photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/id250e8f5168af072/version/1789630139/image.jpg) shows three fittings on a recessed beam. On the 640-pixel image the entrance spans about 311 pixels, the central opening 124 and each side opening 39. The difference in lintel heights is about 16 pixels. The [model](../academy-plaza.js) fits those ratios to the existing width and leaves about 3.75 m between the round shafts. The [checks](../tests/lower-portico.test.mjs) use those same proportions. Column depth, the outer window repetitions and the railing details are estimates. The footage does not identify the fittings.

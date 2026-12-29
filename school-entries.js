@@ -7,6 +7,7 @@ import {reading,upperFoyer} from './school-upper-foyer.js';
 import {highFoyer} from './school-high-foyer.js';
 import {sportsFoyer} from './school-sports-foyer.js';
 import {schoolDirectory} from './school-directory.js';
+import {upperX,upperZ} from './upper-entry.js';
 
 const east=Math.PI/2,west=-east;
 export const foyers={
@@ -19,7 +20,7 @@ export const foyers={
 export const openRooms={upper:'classroom',high:'ca',sports:'dance'};
 export const entrances=[
   ...passageRooms,
-  {id:'upper',x:307.65,z:-187.61,h:0},
+  {id:'upper',x:upperX,z:upperZ,h:0},
   {id:'high',x:306.75,z:-284.38,h:Math.PI},
   ...studioDoors.map(campusPose),
   {id:'sports',x:264.45,z:-373.95,h:east},
@@ -53,7 +54,7 @@ export function entering(doors,b){
 
 const teal='#175f60',brass='#d9b778',cream='#f3ecdc',trim='#a9b4aa';
 // Batch lettering into a single atlas for all doors in a given hall.
-export function roomDoors(W,doors,originX=0,originZ=0){
+export function roomDoors(W,doors,originX=0,originZ=0,openExit=false){
   const {box,panel,art}=W;
   const count=doors.length;
   // Reduce notice lettering first so that the art on tablets, books
@@ -75,9 +76,9 @@ export function roomDoors(W,doors,originX=0,originZ=0){
     const x=d.x-originX,z=d.z-originZ,a=-d.h,s=Math.sin(a),c=Math.cos(a);
     const b=(u,y,v,w,h,t,col,m='plain')=>box(m,x+u*c+v*s,y,z-u*s+v*c,w,h,t,col,a);
     const outside=d.id==='exit',lo=1-(i+1)/count,hi=1-i/count;
-    if(Object.values(openRooms).includes(d.id)){
+    if(outside&&openExit||Object.values(openRooms).includes(d.id)){
       // Only the name board spans the opening. Attach it to the lintel.
-      const y=d.id==='dance'?2.667:2.482;
+      const y=d.id==='dance'?2.667:outside?2.576:2.482;
       b(0,y,-.074,1.76,.49,.088,teal);
       panel('doorLabels',x-s*.023,y+.03,z-c*.023,1.72,.425,a,cream,[[0,lo],[1,lo],[1,hi],[0,hi]]);
       continue;
@@ -114,7 +115,16 @@ export function makeFoyer(W,id){
   b(0,3.27,-5,4.88,.18,10.52,cream);
   for(let i=0;i<16;i++)b(0,.001,-.125-i*.65,4.68,.002,.009,'#aea48f');
   for(let j=-3;j<=3;j++)b(j*.665,.002,-5,.009,.002,10.4,'#aea48f');
-  b(0,-.1,.28,4.82,3.46,.18,cream);
+  if(id==='upper'){
+    b(0,2.5,.28,4.82,.86,.18,cream);
+    for(const s of [-1,1]){
+      b(s*1.67,-.1,.28,1.48,2.6,.18,cream);
+      box('hallPanes',s*1.431,.204,.171,.89,2.23,.034,'#b0cbd1');
+      for(const x of [.937,1.432,1.912])b(s*x,.014,.136,.054,2.502,.099,trim);
+      for(let i=0;i<=4;i++)b(s*1.43,.155+i*.578,.139,1.014,.053,.087,trim);
+      b(s*2.014,.002,.103,.184,2.544,.227,cream);
+    }
+  }else b(0,-.1,.28,4.82,3.46,.18,cream);
   if(id==='upper'){
     for(const s of [-1,1])b(s*1.545,-.1,-10.12,1.73,3.46,.18,cream);
     b(0,2.4,-10.12,1.36,.96,.18,cream);
@@ -189,7 +199,7 @@ export function makeFoyer(W,id){
       }
     }
   }
-  roomDoors(W,[...doors,{id:'exit',x:0,z:.04,h:Math.PI}]);
+  roomDoors(W,[...doors,{id:'exit',x:0,z:.04,h:Math.PI}],0,0,id==='upper');
   if(id==='upper')upperFoyer(W);
   if(id==='high')highFoyer(W);
   if(id==='sports')sportsFoyer(W);

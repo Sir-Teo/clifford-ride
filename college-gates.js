@@ -17,7 +17,7 @@ export function gatePlant(t){
   if(t.k!==0&&t.k!==2)return false;
   if(avenueTree(t))return false;
   if(t.x===247.8&&t.z===-315.6){t.z=-319.81;return false}
-  if(t.x===247.7&&t.z===-301.6){t.z=-299.4;t.x=250.38;return false}
+  if(t.x===247.7&&t.z===-301.6){t.z=-299.4;t.x=249.46;return false}
   if(t.x===232&&t.z===-401.2){t.z=-403.66;return false}
   if(t.k===2&&t.x===232.7&&t.z===-391.5){t.x=231.56;t.z=-390.76;return false}
   return t.x>=245&&t.x<=267&&t.z> -316.2&&t.z< -300.85||

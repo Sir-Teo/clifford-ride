@@ -55,11 +55,10 @@ export function finishInternational(W,t){
     const pipe=axis+side*17.58;
     box(pipe,.37,-343.42,.112,.116,12.82,rust,'metal');
     for(let i=0;i<=4;i++)box(pipe,.064,-337.19-i*3,.175,.31,.16,coping);
-    // Paired red panels flank the doors. Lettering is illegible in
-    // the moving shot, so leave only the gold borders and red field.
-    const strip=axis+side*3.73;
-    W.box('plain',strip,t.lo+.64,front+.545,.342,2.15,.032,'#d8a360');
-    W.box('plain',strip,t.lo+.68,front+.569,.308,2.07,.022,'#a02826');
+    // The hall's exhibit sheet supplies the lettering at walking range.
+    const strip=axis+side*3.297;
+    W.box('plain',strip,t.lo+.791,front+.208,.238,1.61,.022,'#d8a360');
+    W.box('plain',strip,t.lo+.803,front+.22,.218,1.586,.01,'#a02826');
     // Low slatted waiting benches behind the two outermost pots.
     const u=axis+side*13.98,z=front+1.14,y=W.ground(u,z)+.053;
     for(const k of [-1,1]){

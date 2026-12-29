@@ -1,6 +1,6 @@
 # Clifford School courtyard
 
-From the gate on 学院路, walk east along the centre path. A small circular lawn divides the path. The Administration building is straight ahead. Turn left for the north teaching wing or right for Lower Elementary. See [entrance details and the north walk](academy-exteriors.md) for the view from the other side.
+From the gate on 学院路, walk east along the centre path. A small circular lawn divides the path. The Administration building is straight ahead. Turn left to walk through the [Upper Elementary reading hall](school-upper-foyer.md) into the classroom, or right for the [Lower Elementary portico](lower-portico.md). See [entrance details and the north walk](academy-exteriors.md) for the view from the other side.
 
 ## Evidence
 

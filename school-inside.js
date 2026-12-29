@@ -29,7 +29,7 @@ function exitMat({x,z,h,y}){
   }};
 }
 
-export function schoolInside(S,avatar,compact){
+export function schoolInside(S,avatar,compact,upper){
   let state;
   function release(){
     if(!state)return;
@@ -61,6 +61,10 @@ export function schoolInside(S,avatar,compact){
   }
   function leave(player,angle=Math.PI){
     const {via,outer}=state;
+    if(via&&outer.id==='upper'){
+      release();
+      return Object.assign(player,upper.arrival(via,angle));
+    }
     if(via)return enter(outer,null,via.id,angle);
     release();
     Object.assign(player,doorstep(outer),{h:outer.h+angle,dx:0,dz:0});
@@ -68,8 +72,14 @@ export function schoolInside(S,avatar,compact){
   }
   function advance(player){
     if(!state){
+      const hall=upper?.location(player);
+      if(hall){
+        const d=entering(hall.doors,hall.body);
+        if(d&&d.id!=='classroom')return enter(hall.outer,d);
+        return;
+      }
       const d=entering(entrances,player);
-      if(d)return enter(d);
+      if(d&&d.id!=='upper')return enter(d);
       return;
     }
     const {outer,body:b,exit:e,doors}=state;
@@ -84,7 +94,7 @@ export function schoolInside(S,avatar,compact){
     // an open sill. Preserve the body, camera, floor and render resources.
     const wing=outer.id,open=openRooms[wing];
     if(open&&(state.id===wing||state.id===open)){
-      const inside=wing==='upper'?b.z< -10.2:b.x>(wing==='high'?2.41:2.51);
+      const inside=b.x>(wing==='high'?2.41:2.51);
       if(inside!==(state.id===open)){
         const id=inside?open:wing;
         const all=foyerDoors(wing),via=inside?all.find(d=>d.id===id):null;
