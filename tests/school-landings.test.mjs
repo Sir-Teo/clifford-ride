@@ -44,7 +44,7 @@ function checkExhibitAisles(id,floor,views,x,z){
 function checkStairs(id,floors,views){
   // Walk along the actual treads in both directions. A preset above a
   // railing or below an apron must not require a jump or camera shortcut.
-  const flight=[[-9.43,-11.11],[-9.43,-18],[-7.93,-18],[-7.93,-12.87],[-9.43,-12.87]];
+  const flight=[[-9.43,-11.11],[-9.43,-12.78],[-11.1,-12.78],[-11.1,-18],[-9.6,-18],[-9.6,-12.78],[-9.43,-12.78]];
   const path=id==='stage'?[[-7.08,9.67],[-7.08,6.61]]:
     id==='theatre'?[[0,8.13],[0,13.67]]:
     [...flight,[-9.43,-7.65],...flight,[-9.43,-7.65]];

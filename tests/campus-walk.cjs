@@ -79,7 +79,7 @@ const walk=2.2,sprint=5.4;
     await snap('reading');
     const yard=await toZ(-90.08);
     assert.ok(Math.abs(yard[2]+90.08)<.05);
-    assert.equal(await p.evaluate(()=>ride.interior),undefined);
+    assert.equal(await p.evaluate(()=>ride.interior),'atrium');
     await snap('yard');
     await p.keyboard.up('w');
     await p.keyboard.down('s');await toZ(-121.31);
@@ -467,12 +467,6 @@ const walk=2.2,sprint=5.4;
       for(const [site,id] of [['admin','theatre'],['dorms','boarding'],['eastdorm','cafeteria']]){
         start(site);room(id,'out');
       }
-      for(const [z,sign,id] of [[-113.97,1,'atrium'],[-107.14,-1,'gym'],[-97.3,1,'garden']]){
-        start('lower');
-        move('w',142.1+z);
-        b.h=sign*Math.PI/2;
-        room(id,'out');
-      }
       // Keep the walker on one floor from the lower classroom through
       // three side rooms, back to the passage and out to the yard.
       start('lower');
@@ -492,8 +486,51 @@ const walk=2.2,sprint=5.4;
         if(ride.interior||Math.hypot(b.x-307.65,b.z-z,b.y-y)>.01||location.hash!==lowerHash)
           throw Error('Lower hall '+[id,b.x,b.y,b.z,location.hash]);
       }
-      b.h=Math.PI;move('w',7.5);
-      if(b.z< -92.1||ride.interior)throw Error('Lower courtyard');
+      function lowerTo(x,z,id){
+        key.w=key.shift=1;
+        for(let i=0;i<256;i++){
+          const d=Math.hypot(x-b.x,z-b.z);
+          if(d<.004)break;
+          const px=b.x,pz=b.z,h=b.y;
+          b.h=Math.atan2(x-px,pz-z);
+          tick(Math.min(.05,d/sprint));
+          if(Math.hypot(b.x-px,b.z-pz)>.28||Math.abs(b.y-h)>.15||walker.parent!==ride.S)
+            throw Error('Courtyard jump '+[b.x,b.y,b.z]);
+        }
+        key.w=key.shift=0;
+        if(Math.hypot(x-b.x,z-b.z)>.018||ride.interior!==id||location.hash!==lowerHash)
+          throw Error('Lower Elementary '+[x,z,id,b.x,b.y,b.z,ride.interior,location.hash]);
+      }
+      function viewLower(id){
+        render();
+        if(R.getContext().getError()||R.info.render.triangles>75000)throw Error(id+' render '+R.info.render.triangles);
+        visited.push(id);
+      }
+      lowerTo(307.65,-97.3);
+      for(const [h,name] of [[Math.PI,'Lower Elementary galleries'],[Math.PI/2,'Courtyard garden']]){
+        b.h=h;tick(.05);tick(.05);tick(.05);
+        if($('street').textContent!=='Reading Month gallery'||!$('zone').textContent.startsWith('Ahead · '+name))
+          throw Error('Reading Month junction '+[$('street').textContent,$('zone').textContent]);
+      }
+      lowerTo(326.5,-97.3);lowerTo(326.5,-82.8,'garden');viewLower('garden');
+      lowerTo(326.5,-97.3);lowerTo(307.65,-97.3);
+      lowerTo(307.65,-91.05,'atrium');viewLower('atrium');
+      const courtFloor=b.y;
+      lowerTo(295.77,-91.05,'atrium');
+      const flight=[[295.77,-94.51],[295.77,-96.18],[294.10,-96.18],[294.10,-101.4],
+        [295.60,-101.4],[295.60,-96.18],[295.77,-96.18],[295.77,-94.51],[295.77,-91.05]];
+      for(const n of [1,2,1,0]){
+        for(const [x,z] of n>0&&b.y<courtFloor+3.6*n-.5?flight:flight.slice().reverse())lowerTo(x,z,'atrium');
+        if(Math.abs(b.y-courtFloor-3.6*n)>.04)throw Error('Gallery '+n+' height '+b.y);
+        render();
+        if(R.getContext().getError())throw Error('Gallery '+n+' render');
+      }
+      lowerTo(307.65,-91.05,'atrium');lowerTo(307.2,-80.84,'atrium');
+      lowerTo(307.2,-71.92);lowerTo(307.2,-56.4,'gym');viewLower('gym');
+      lowerTo(307.2,-78.3,'atrium');lowerTo(307.65,-90,'atrium');
+      lowerTo(307.65,-115);
+      b.h=0;move('w',16);
+      if(b.z> -130.97||ride.interior||location.hash!==lowerHash)throw Error('Courtyard return to lawn');
       // Upper Elementary is one walk. Use the outdoor controls for all
       // four doors, the calligraphy exhibition passages and the return.
       start('upper');
@@ -564,6 +601,6 @@ const walk=2.2,sprint=5.4;
     assert.ok(route.metres>650&&route.metres<670);
     assert.equal(route.error,0);
     assert.deepEqual(errors,[]);
-    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, both gates, 15 Open Day classrooms, Upper Elementary wings, International, Secondary and Recreation Center stairs and return passed');
+    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, both gates, 15 Open Day classrooms, Lower galleries, garden and gym, Upper Elementary wings, International, Secondary and Recreation Center stairs and return passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

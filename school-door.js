@@ -20,7 +20,7 @@ export function schoolDoor(S,ground,compact,internationalBase){
   const upper=teachingWalk(S,ground,compact,teachingLayer);
   const high=teachingWalk(S,ground,compact,secondaryLayer);
   const sports=recreationWalk(S,ground,compact);
-  const lower=passageWalk(S,floor,compact);
+  const lower=passageWalk(S,floor,compact,ground(X,-94.68)+.081);
   const teaching=z=>z< -351.4?sports:z< -245?high:z< -155?upper:lower;
   const wing=internationalWalk(S,ground,compact,internationalBase);
   function update(x,z,time,rain,eye,body){
@@ -35,7 +35,7 @@ export function schoolDoor(S,ground,compact,internationalBase){
       S.remove(group);
       group.clear();room.dispose();passage.dispose();passage=null;
       room=group=light=null;
-    }else if(!room&&d<72**2){
+    }else if(!room&&(d<72**2||lower.inside(x,z))){
       room=makeSchoolRoom(makeOpenLowerRoom,compact);
       group=new Group();
       group.name='Lower Elementary · 低年级教室';
@@ -53,7 +53,9 @@ export function schoolDoor(S,ground,compact,internationalBase){
       }
       passage=makeSchoolRoom(W=>{
         makePassage(W);
-        roomDoors(W,passageRooms,passageX,passageZ);
+        roomDoors(W,[...passageRooms,
+          {id:'gym',label:['Gym across the yard  ↑','穿过中庭 · 体育馆  ↑'],x:X,z:-95.74,h:Math.PI,y:2.55}
+        ],passageX,passageZ);
       },compact,[]);
       const hall=new Group();
       hall.name='Reading Month · 阅读月';
@@ -83,11 +85,13 @@ export function schoolDoor(S,ground,compact,internationalBase){
     if(z< -351.4)return sports.level(x,z,feet);
     if(z< -300)return wing.level(x,z,feet);
     if(z< -185)return teaching(z).level(x,z);
-    if(inside(x,z))return floor;
+    const h=lower.level(x,z,feet);
+    if(h!=null)return h;
     if(z>=-95.4&&z< -94.68&&Math.abs(x-X)<.92){
       const drop=floor-ground(x,z)-.081;
       return floor-.137*clamp((z+95.28)/.28)-(drop-.137)*clamp((z+95)/.32);
     }
+    if(inside(x,z))return floor;
     if(x>338.9&&x<342&&Math.abs(z+153.28)<1.12)
       return adminTop+.17*clamp((x-338.91)/.38)+1.63*clamp((x-339.29)/2.28);
     if(Math.abs(x-X)>1.86||z>=-125.1||z< -132.36)return;
@@ -102,7 +106,7 @@ export function schoolDoor(S,ground,compact,internationalBase){
     if(z< -351.4)return sports.pass(x,z,eye,feet);
     if(z< -300)return wing.pass(x,z,eye,feet);
     if(z< -185)return teaching(z).pass(x,z,eye);
-    const side=room?lower.pass(x,z,eye):undefined;
+    const side=lower.pass(x,z,eye,feet);
     if(side!=null)return side;
     if(room&&z>=passageZ-.08&&z< -94.91&&Math.abs(x-X)<2.54){
       const dx=Math.abs(x-X),camera=eye!=null;

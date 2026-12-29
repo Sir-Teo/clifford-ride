@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DoubleSide,Raycaster,Vector3} from '../lib/three.module.min.js';
+import {makeSchoolRoom} from '../school-room.js';
+import {makeSchoolGarden,gardenExit,gardenViews} from '../school-garden.js';
+
+for(const compact of [true,false])test('Garden entrance and return paths, compact='+compact,()=>{
+  const old=globalThis.document,grad={addColorStop(){}};
+  const g=new Proxy({createLinearGradient:()=>grad},{get:(o,k)=>o[k]??(()=>{})});
+  globalThis.document={createElement:()=>({getContext:()=>g})};
+  let room;
+  try{
+    room=makeSchoolRoom(W=>{
+      makeSchoolGarden(W);
+      W.plane('plain',0,0,-12.6,1.76,1.2);
+    },compact);
+    const floor=room.floors[0],meshes=room.scene.children.filter(m=>m.isMesh);
+    assert.ok(meshes.length<=8);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<22000);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.attributes.position.count,0)<36500);
+    for(const m of meshes)m.material.side=DoubleSide;
+    const hit=(a,b,len)=>new Raycaster(new Vector3(...a),new Vector3(...b),0,len).intersectObjects(meshes,false)[0];
+    const wall=(x,y)=>hit([x,y,-12.36],[0,0,1],.8);
+    for(const y of [.04,1.57,2.45]){
+      for(const x of [-.87,0,.87])assert.ok(!wall(x,y),'clear opening '+[x,y]);
+      for(const x of [-.89,.89])assert.ok(wall(x,y),'jamb '+[x,y]);
+    }
+    assert.ok(wall(0,2.47),'lintel');
+    // Look straight at an open sash, below and just beneath its top hinge.
+    const a=1.5*Math.PI/22,c=Math.cos(a),s=Math.sin(a);
+    const vent=y=>hit([-8.98+4*c,y,.4+4*s],[-c,0,-s],.55).distance;
+    assert.ok(vent(2.08)+.13<vent(2.6));
+    const visitor={x:0,z:-12.4};
+    for(let i=0;i<4;i++)floor.move(visitor,0,5.8);
+    assert.ok(Math.abs(visitor.z-10.8)<.001,'straight walk through all three beds');
+    assert.equal(gardenExit(0,-10.96),undefined);
+    assert.equal(gardenViews.length,6);
+    const starts=gardenViews.map(([x,,z])=>[x,z]);
+    // Both sides of the round bay, the lamp posts and the canopy legs.
+    starts.push([-4.04,2.8],[-7.2,7.67],[-5.05,-6],[-6.96,-5.7],
+      [5.24,4.5],[7.62,6.99],[4.42,1.24],[1.49,6.81],[2.78,-11.6]);
+    for(const [u,v] of starts){
+      let x=u,z=v;
+      assert.ok(floor.safe(x,z),'start '+[x,z]);
+      for(let j=0;j<620&&z> -12.12;j++){
+        const [X,Z]=gardenExit(x,z)??[0,-12.42],d=(compact?.056:.11)/Math.hypot(X-x,Z-z);
+        x+=(X-x)*d;z+=(Z-z)*d;
+        assert.ok(floor.safe(x,z),'route from '+[u,v]+' past '+[x,z]);
+      }
+      assert.ok(z<=-12.12&&Math.abs(x)<.56,'return from '+[u,v]);
+    }
+  }finally{room?.dispose();globalThis.document=old}
+});

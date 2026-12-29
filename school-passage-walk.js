@@ -7,6 +7,7 @@ import {landings} from './school-landings.js';
 import {makeSchoolRoom} from './school-room.js';
 import {makeLibrary,libraryViews} from './school-library.js';
 import {makeMusic,musicViews} from './school-music.js';
+import {courtWalk} from './school-yard-walk.js';
 import {makeClinic,clinicViews} from './school-clinic.js';
 
 export const passageLayer=4;
@@ -15,7 +16,7 @@ const spaces={
   music:[makeMusic,musicViews,180,-4.125,1.46,8.25,0,7.61],
   clinic:[makeClinic,clinicViews,90,1.41,5.4,5.4,-2.7,2.7]
 };
-export function passageWalk(S,y,compact){
+export function passageWalk(S,y,compact,base=y-.27){
   const box=(x,z,a,b)=>new Box3(new Vector3(x-a,y,z-b),new Vector3(x+a,y+2.48,z+b));
   const branches={},view=new Frustum(),matrix=new Matrix4();
   const rooms=passageRooms.filter(d=>spaces[d.id]).map(outer=>{
@@ -38,12 +39,13 @@ export function passageWalk(S,y,compact){
     return {id,x,z,ox,oz,side,angle,c,s,world,local,draw,contains,gap,place,
       opening:box(x-side*.16,z,.18,gap)};
   });
+  const courts=courtWalk(y,base,prepare,release,branches);
   const at=(x,z)=>rooms.find(d=>d.contains(x,z));
   const inside=(x,z)=>z<Z?z>=-125.1&&x>299.36&&x<309.11:
-    z< -95.4&&(Math.abs(x-X)<2.34||!!at(x,z));
+    z< -95.4&&(Math.abs(x-X)<2.34||!!at(x,z))||!!courts.at(x,z);
   function location(p){
     const r=at(p.x,p.z);
-    if(!r)return;
+    if(!r)return courts.location(p);
     const b=r.place.body;
     [b.x,b.z]=r.local(p.x,p.z);
     b.h=p.h+r.angle;
@@ -52,6 +54,7 @@ export function passageWalk(S,y,compact){
   }
   function arrival(_,turn,id){
     const r=rooms.find(d=>d.id===id);
+    if(!r)return courts.arrival(id);
     const [a,b,h]=landings[id],p=doorstep({x:a,z:b,h:h*Math.PI/180},-1.16);
     const [x,z]=r.world(p.x,p.z);
     return {x,y,z,h:p.h-r.angle,dx:0,dz:0};
@@ -60,33 +63,40 @@ export function passageWalk(S,y,compact){
   function prepare(r){
     if(!r.model){
       resident++;
-      r.model=makeSchoolRoom(r.draw,compact);
+      r.model=makeSchoolRoom(r.draw,compact,r.levels);
       const g=r.group=new Group();
-      g.name=r.place.labels.slice(0,2).join(' · ');
-      g.position.set(r.ox,y,r.oz);g.rotation.y=r.angle;
+      g.name=r.name||r.place.labels.slice(0,2).join(' · ');
+      g.position.set(r.ox,r.height??y,r.oz);g.rotation.y=r.angle;
       g.add(...r.model.scene.children.filter(o=>o.isMesh));
       g.traverse(m=>m.layers.set(passageLayer));
       S.add(g);
     }
-    r.model.setSky(sky,wet);
+    r.model.setSky(sky,wet,r.id==='garden'||r.id==='atrium');
+  }
+  function release(r){
+    if(!r.model)return;
+    resident--;S.remove(r.group);r.group.clear();r.model.dispose();
+    r.group=r.model=null;
   }
   function update(x,z,time,rain,eye=y+1.62){
     sky=time;wet=rain;
-    const walk=eye<y+6&&inside(x,z);
+    courts.update(x,z,eye);
+    const walk=eye<y+6&&z< -95.4&&x<324&&inside(x,z);
     if(!resident&&!walk)return;
     for(const r of rooms){
       const d=Math.abs(z-r.z),u=(x-X)*r.side,here=r.contains(x,z);
       // A long diagonal look can expose the last door from the
       // classroom. Avoid disposing and rebuilding that room every frame.
-      if(!walk&&(eye>y+9||z< -127||z> -93||Math.abs(x-X)>15)){
-        if(r.model){
-          resident--;S.remove(r.group);r.group.clear();r.model.dispose();
-          r.group=r.model=null;
-        }
+      if(!walk&&(eye>y+9||z< -127||z> -93&&!r.seen||z> -40||Math.abs(x-X)>15)){
+        release(r);
       }else if(r.model||walk&&(here||d<2.6&&u>-.44&&u<=2.34))prepare(r);
     }
   }
-  function pass(x,z,eye){
+  function pass(x,z,eye,feet){
+    if(z> -104){
+      const ok=courts.pass(x,z,eye,feet);
+      if(ok!=null)return ok;
+    }
     const camera=eye!=null,u=Math.abs(x-X);
     if(z<Z||z>=-95.4||u<1.12)return;
     if(x>X+1.19&&x<X+2.5&&Math.abs(z-fairZ)<1.59&&!camera)return false;
@@ -137,9 +147,9 @@ export function passageWalk(S,y,compact){
     cam.updateMatrixWorld();
     view.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
     const {x,z}=cam.position,here=at(x,z);
-    const inClass=z<Z;
-    const corridor=inClass?view.intersectsBox(ends[0]):!here||view.intersectsBox(here.opening);
-    const lesson=inClass||corridor&&endVisible(0,here,x,z);
+    const inClass=z<Z,court=courts.at(x,z),h=cam.position.y;
+    const corridor=court?courts.hallView(view,x,z,h,court):inClass?view.intersectsBox(ends[0]):!here||view.intersectsBox(here.opening);
+    const lesson=inClass||corridor&&(!court||Math.abs(x-X)<1.6)&&endVisible(0,here,x,z);
     if(hall){
       hall.visible=corridor;
       for(const mesh of classroom.children)if(mesh.isMesh)mesh.visible=lesson;
@@ -151,21 +161,34 @@ export function passageWalk(S,y,compact){
       if(!show&&corridor&&(!here||here.side!==r.side)&&view.intersectsBox(r.opening)){
         const d=(r.x-x)*r.side;
         show=d>0&&Math.abs(r.z-z)*.316<(d*2-.316)*r.gap;
+        if(show&&(court||inClass)){
+          // Sight lines from the far end also have to clear the
+          // courtyard or classroom opening at the end of the passage.
+          const end=inClass?Z:-95.4;
+          const dz=r.z-z;
+          if(Math.abs(dz)>r.gap+.1){
+            const u=(end-z)/dz;
+            show=u>=-.06&&Math.abs(x+u*(r.x-x)-X)<.83+Math.abs(d*u*r.gap)/(Math.abs(dz)-r.gap);
+          }
+        }
         if(show&&here){
           const t=(here.x-x)/(r.x-x);
           show=Math.abs(z+t*(r.z-z)-here.z)<=here.gap+t*r.gap;
         }
       }
-      if(show&&!r.model)prepare(r);
+      // A gap between the piers can still frame an open classroom.
+      r.seen=!!show&&!!court;
+      if(show)prepare(r);
       if(r.group)r.group.visible=show;
     }
     // To see the lawn the ray must pass through both classroom doors.
-    const front=lesson&&view.intersectsBox(frontDoor)&&(inClass||!here&&Math.abs(x-X)*9.6<(z-Z)*1.42+6.8);
-    const yard=corridor&&endVisible(1,here,x,z)&&(!inClass||Math.abs(x-X)*20.1<(Z-z)*1.53+14.68);
-    side=Number(yard)-Number(front);
-    return !front&&!yard;
+    const front=!court&&lesson&&view.intersectsBox(frontDoor)&&(inClass||!here&&Math.abs(x-X)*9.6<(z-Z)*1.42+6.8);
+    const yard=!court&&corridor&&endVisible(1,here,x,z)&&(!inClass||Math.abs(x-X)*20.1<(Z-z)*1.53+14.68);
+    courts.visible(view,x,z,h,court,corridor,yard);
+    side=front?-1:0;
+    return !front;
   }
-  return {inside,pass,update,location,arrival,branches,enclosed,street,layer:passageLayer,
-    cover:(x,z)=>inside(x,z)?Math.min(1,z+125.1,-95.4-z):0,
-    depth:z=>Math.min(z+125.1,-95.4-z),connect,restore};
+  return {inYard:courts.inYard,inside,pass,update,location,arrival,branches,enclosed,street,level:courts.level,layer:passageLayer,
+    cover:(x,z)=>inside(x,z)?Math.min(1,z+125.1):0,
+    depth:z=>z+125.1,connect,restore};
 }

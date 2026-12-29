@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Raycaster,Vector3} from '../lib/three.module.min.js';
+import {makeSchoolRoom} from '../school-room.js';
+import {gymExit,gymViews,makeGym} from '../school-gym.js';
+
+for(const compact of [true,false])test('Lower gym doorway, storage clearance and return to the gallery, compact='+compact,()=>{
+  const saved=globalThis.document,gradient={addColorStop(){}};
+  const g=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},
+    {get:(o,k)=>o[k]??(()=>{})});
+  globalThis.document={createElement:()=>({getContext:()=>g})};
+  let room;
+  try{
+    room=makeSchoolRoom(makeGym,compact);
+    const floor=room.floors[0],meshes=room.scene.children.filter(m=>m.isMesh);
+    const hit=(x,y)=>new Raycaster(new Vector3(x,y,9.75),new Vector3(0,0,1),0,1.8)
+      .intersectObjects(meshes,false)[0]?.point.z;
+    // The skirting, tiled wall and horizontal wall trim must all end
+    // before the opening. Test both sides just inside and outside.
+    for(const y of [.055,1.58,2.38,2.395]){
+      for(const x of [0,-.94,.94])assert.equal(hit(x,y),undefined);
+      for(const x of [-.95,.95])assert.ok(hit(x,y)>11.26);
+    }
+    assert.ok(hit(0,2.405)>11.26);
+    for(const s of [-1,1]){
+      for(const x of [1.31,1.91,2.51])assert.ok(Math.abs(hit(x*s,1.55)-11.27)<.01);
+      assert.ok(hit(3.42*s,1.6)>11.21&&hit(3.42*s,4.21)<10.27);
+    }
+    // Walk from the actual sill margin across the centre circle to
+    // the stage, then out to both ends and back past the benches.
+    const p={x:0,z:11.16};
+    function walk(x,z){
+      const n=Math.ceil(Math.hypot(x-p.x,z-p.z)/.1);
+      for(let i=n;i>0;i--)floor.move(p,(x-p.x)/i,(z-p.z)/i);
+      assert.ok(Math.hypot(p.x-x,p.z-z)<.001,'Blocked near '+[p.x,p.z]);
+    }
+    assert.ok(floor.safe(p.x,p.z)&&floor.safe(0,10.8));
+    walk(0,9.64);walk(0,-8.42);
+    for(const s of [-1,1]){
+      walk(13.84*s,-8.42);walk(13.84*s,8.6);walk(0,8.6);walk(0,-8.42);
+      assert.ok(!floor.safe(15*s,0)&&!floor.safe(8.38*s,9.54));
+    }
+    assert.ok(!floor.safe(0,-9.12));
+    const starts=[...gymViews.map(([x,,z])=>[x,z]),[-15,-8],[15,-8],
+      [1.55,10.93],[-13,-10.6],[15.7,10.61],[-3.41,10.74],[9.06,-10.83],[7.17,-9.88]];
+    for(let [x,z] of starts){
+      for(let i=0;i<550&&z<11.05;i++){
+        assert.ok(floor.safe(x,z)&&!(z>10.88&&Math.abs(x)<1.33&&Math.abs(x)>.606),'Compass directs into furniture near '+[x,z]);
+        const [u,v]=gymExit(x,z)??[0,11.89],f=.058/Math.hypot(u-x,v-z);
+        x+=(u-x)*f;z+=(v-z)*f;
+      }
+      assert.ok(Math.abs(x)<.62&&z>=11.05,'Missed the exit near '+[x,z]);
+    }
+    assert.equal(gymExit(0,10.8),undefined);
+    assert.ok(meshes.length===8&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<20000);
+  }finally{
+    room?.dispose();
+    if(saved)globalThis.document=saved;else delete globalThis.document;
+  }
+});

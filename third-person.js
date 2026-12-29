@@ -52,7 +52,7 @@ export function followCamera(clear){
     tilt=sprint=0;
     play=enclosure=undefined;
   }
-  function follow(body,dt,travel,indoor,look,aspect,zoom,framing=0,calm=false,football=0){
+  function follow(body,dt,travel,indoor,look,aspect,zoom,framing=0,calm=false,football=0,shoulderScale=1){
     const {x,y,z,h}=body;
     // Actual travel prevents the view from pumping while pushing against
     // a wall. A shorter extension keeps indoor sight lines clear.
@@ -84,7 +84,7 @@ export function followCamera(clear){
     const scale=Math.min(1,aspect);
     const s=Math.sin(h),c=Math.cos(h);
     const shift=play*(1.03+.16*(1-scale));
-    const shoulder=scale*(.36+.11*outside)+shift;
+    const shoulder=scale*shoulderScale*(.36+.11*outside)+shift;
     const dx=-s*Math.cos(pitch)+c*shoulder/length;
     const dz=c*Math.cos(pitch)+s*shoulder/length;
     const dy=-Math.sin(pitch),anchor=y+target;

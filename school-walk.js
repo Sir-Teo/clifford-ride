@@ -89,7 +89,7 @@ export function walkFloor(meshes,y){
     }
   }
   const move=(point,dx,dz)=>slide(point,dx,dz,safe);
-  return {safe,clear:(x,z)=>safe(x,z,true),start,move,y,bytes:cells.byteLength};
+  return {grid:{w,h,cell,x0,z0},safe,clear:(x,z)=>safe(x,z,true),start,move,y,bytes:cells.byteLength};
 }
 
 // Heights are local to the room. The court and galleries share one shell.
@@ -109,14 +109,14 @@ export function stairHeight(id,x,z,y){
     for(let i=1;i<5;i++)h+=.144*fraction((z-8.445-i*.989+.18)/.36);
     return h;
   }
-  if(id==='atrium'&&x> -9.92&&x< -7.44&&z< -12.42&&z> -18.48){
+  if(id==='atrium'&&x> -11.59&&x< -9.11&&z< -12.42&&z> -18.48){
     let rise;
     if(z> -13.26)rise=0;
     else if(z< -17.49)rise=1.8;
     else{
-      if(Math.abs(x+8.68)<.32)return;
+      if(Math.abs(x+10.35)<.32)return;
       const t=fraction((-13.56-z)/3.63);
-      rise=1.8*(x< -8.68?t:2-t);
+      rise=1.8*(x< -10.35?t:2-t);
     }
     const base=Math.round((y-rise)/3.6);
     if(base>=0&&base<=1||z> -13.26&&base===2)return base*3.6+rise;

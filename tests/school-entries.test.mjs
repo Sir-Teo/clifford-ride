@@ -42,8 +42,8 @@ test('the lawn and lower court share a continuous route and two separate flights
   let y=33;
   for(let i=0;i<=1268;i++){
     const Z=-126.4+i*.025;
-    assert.equal(d.pass(x,Z),Z< -94.91?true:undefined,String(Z));
-    assert.equal(d.pass(x,Z,34.97),Z< -94.91?true:undefined,String(Z));
+    assert.equal(d.pass(x,Z),true,String(Z));
+    assert.equal(d.pass(x,Z,34.97),true,String(Z));
     const h=d.level(x,Z);
     if(i)assert.ok(Math.abs(h-y)<.04,String(Z));
     y=h;

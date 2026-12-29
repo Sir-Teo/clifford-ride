@@ -20,9 +20,11 @@ export const foyers={
   sports:['Recreation Center','体艺综合楼','arena','fitness','stage','hall','dance']
 };
 // Walking, directory shortcuts and labels all use the same open sills.
-export const openRooms={library:'lower',music:'lower',clinic:'lower',classroom:'upper',stacks:'upper',computers:'upper',robotics:'upper',calligraphy:'upper',ca:'high',secondary:'high',lab:'high',science:'high',dining:'high',dance:'sports',arena:'sports',fitness:'sports',stage:'sports',hall:'sports'};
+export const openRooms={atrium:'lower',gym:'lower',garden:'lower',library:'lower',music:'lower',clinic:'lower',classroom:'upper',stacks:'upper',computers:'upper',robotics:'upper',calligraphy:'upper',ca:'high',secondary:'high',lab:'high',science:'high',dining:'high',dance:'sports',arena:'sports',fitness:'sports',stage:'sports',hall:'sports'};
 export const entrances=[
   ...passageRooms,
+  {id:'atrium',x:307.65,z:-95.46,h:Math.PI,inside:true},
+  {id:'gym',x:307.2,z:-67.86,h:Math.PI,inside:true},
   {id:'upper',x:upperX,z:upperZ,h:0},
   {id:'high',x:highX,z:highZ,h:Math.PI},
   ...studioDoors.map(campusPose),

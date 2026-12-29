@@ -35,7 +35,7 @@ for(const compact of [true,false]){
       const {x}=doorFor(id),s=Math.sign(h);
       assert.ok((x-X)*s>2);
       visit(X,z);
-      const room=scene.getObjectByName(label(id));
+      const room=scene.getObjectByName(id==='garden'?'Courtyard walk · 花园廊':label(id));
       scene.updateMatrixWorld(true);
       for(const off of [-.28,0,.28]){
         const ray=new Raycaster(new Vector3(X,y+1.56,z+off),new Vector3(s,0,0),0,3.5);
@@ -54,7 +54,7 @@ for(const compact of [true,false]){
       assert.equal(door.lower.location(p)?.id,id);
       assert.ok(door.pass(p.x,p.z));
       visit(X,-115);
-      assert.equal(scene.getObjectByName(label(id)),room,'keeps a previously seen room');
+      assert.ok(scene.getObjectByName(room.name)===room,'keeps a previously seen room');
     }
     visit(X,-90);
     for(const id of Object.keys(passageWidth))assert.ok(!scene.getObjectByName(label(id)));
@@ -67,7 +67,12 @@ for(const compact of [true,false]){
       return lower.enclosed(camera);
     };
     for(const [z,to] of [[-111,-87],[-106,-134],[-121,-88],[-120,-137]]){
-      assert.equal(aim(X+.48,z,X,to),false);
+      const south=to>z;
+      assert.equal(aim(X+.48,z,X,to),south);
+      if(south){
+        assert.ok(scene.getObjectByName(label('atrium')).visible);
+        lower.restore();continue;
+      }
       const outside=lower.street(camera.position);
       assert.ok(outside.containsPoint(new Vector3(X,y+1.63,to)));
       assert.equal(outside.containsPoint(new Vector3(X+10,y+1.63,to)),false);

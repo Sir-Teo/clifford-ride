@@ -26,6 +26,13 @@ test('both language prompts lead to all 15 real lobby rooms and 15 ground-level 
   }
 });
 
+test('Facing the courtyard picks the opening ahead, turning east picks the garden',()=>{
+  const p={x:307.65,z:-97.3,h:Math.PI};
+  assert.equal(directions(null,p,false),'Ahead · '+names('atrium')[0]+' · 2 m');
+  assert.equal(directions(null,{...p,h:Math.PI/2},true),'前方 · '+names('garden')[1]+' · 2 米');
+  assert.equal(directions(null,{x:308.8,z:-69,h:Math.PI}),undefined);
+});
+
 test('Secondary directions distinguish the gallery from the opposite CA classroom',()=>{
   const room={id:'high',doors:foyerDoors('high').filter(d=>d.id==='ca')};
   const body=Object.freeze({x:0,z:-6.91,h:Math.PI/2});

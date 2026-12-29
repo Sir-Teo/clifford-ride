@@ -12,6 +12,8 @@ import {labExit} from './school-optics.js';
 import {calligraphyExit} from './school-calligraphy.js';
 import {roboticsWayBack} from './school-robotics.js';
 import {computersWayBack} from './school-computers.js';
+import {gardenExit} from './school-garden.js';
+import {gymExit} from './school-gym.js';
 import {musicExit} from './school-music.js';
 import {clinicExit} from './school-clinic.js';
 import {libraryExit} from './school-library.js';
@@ -98,7 +100,7 @@ export function schoolInside(S,avatar,compact,teaching){
 
 // When a straight line would point across a void or through the back of
 // a stage, aim for the next turn on the way back to the same exit mat.
-function wayBack(id,{x,y,z}){
+function wayBack(id,{x,y,z,guide}){
   // Leave the shelf rows or the reading tables along their own aisles
   // before pointing across the room at the door.
   if(id==='stacks'&&(z<3.39||z>3.84)){
@@ -147,17 +149,16 @@ function wayBack(id,{x,y,z}){
     if(x> -5.12&&z< -9.36)return [-5.78,-11.77];
     if(x< -3.87&&z<14.57)return [-5.78,15.09];
   }
+  if(id==='garden')return gardenExit(x,z);
+  if(id==='gym')return gymExit(x,z);
   if(id==='atrium'){
-    if(z< -12.59&&x< -7.08){
-      if(z< -17.49)return x> -9.12?[-9.43,-18]:[-9.43,-12.81];
-      if(z< -13.26)return x< -8.68?[-9.43,-12.81]:[-7.93,-18];
-      if(y>0)return x< -8.23?[-7.93,-12.81]:[-7.93,-18];
-      return x> -9.14?[-9.43,-12.81]:[-9.43,-11.15];
+    if(z< -12.44){
+      if(z< -17.49)return x> -10.77?[-11.1,-18]:[-11.1,-12.78];
+      if(z< -13.26)return x< -10.35?[-11.1,-12.78]:[-9.6,-18];
+      if(y>.29)return x< -9.85?[-9.6,-12.78]:[-9.6,-18];
+      return x< -9.79?[-9.43,-12.78]:[-9.43,-11.2];
     }
-    if(y>0){
-      if(z> -10.94)return [x>0?9.53:-9.53,-11.19];
-      return x> -9.12?[-9.43,-11.19]:[-9.43,-12.81];
-    }
+    return guide?.(x,y,z);
   }
   if(id==='theatre'&&y>.01)return Math.abs(x)>.24?[0,13.67]:[0,8.11];
   if(id==='library')return libraryExit(x,z);
@@ -192,7 +193,7 @@ export function compass(g,{id,body:b,exit,stairs:onStair},zh){
   g.clearRect(0,0,264,264);g.save();g.translate(132,132);
   g.fillStyle='#163c37e8';g.beginPath();g.arc(0,0,131,0,Math.PI*2);g.fill();
   g.fillStyle='#fff6df';g.font='bold 32px sans-serif';g.textAlign='center';
-  const stairs=onStair||id==='atrium'||id==='theatre'||b.y<0;
+  const stairs=onStair||id==='atrium'&&(b.y>.29||b.z< -12.44)||id==='theatre'||b.y<0;
   const label=id==='well'&&b.y>0?(zh?'电梯':'LIFT'):stairs?(zh?'楼梯':'STAIRS'):(zh?'通道':'PASSAGE');
   g.fillText(next||onStair&&b.x>1.41?label:zh?'出口':'EXIT',0,-4);g.font='25px sans-serif';
   g.fillText(metres.toFixed(1)+' m',0,29);

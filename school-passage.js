@@ -3,15 +3,15 @@
 // Local +z goes south. The long sides carry the Reading Month exhibition.
 export const passageX=307.65,passageZ=-115.5;
 export const passageRooms=[
-  [['clinic',-112.77],['gym',-107.14],['music',-99.57]],
-  [['atrium',-113.97],['library',-105.1],['garden',-97.3]]
+  [['clinic',-112.77],['music',-99.57]],
+  [['library',-105.1],['garden',-97.3]]
 ].flatMap((bays,k)=>bays.map(([id,z])=>({
   id,x:passageX+(k?1:-1)*2.195,z,h:(k?1:-1)*Math.PI/2,inside:true
 })));
 
 // Clear half widths. The lining joins each room shell 316 mm beyond
 // the inside face. Leave space for the cabinet behind the fair table.
-export const passageWidth={library:.88,music:.83,clinic:.85};
+export const passageWidth={library:.88,music:.83,clinic:.85,garden:.88};
 export const sill=2.656,fairZ=-110.26;
 
 const cream='#f0ebde',tile='#96c6bd',bronze='#a46a41',sea='#22736e',ivory='#fffdf3';
@@ -137,10 +137,16 @@ export function makePassage({box,panel,plane,art,compact,mats}){
       for(let j=-3;j<=3;j++)b(x-s*.038,2.72,z+j*.46,.045,.41,.038,'#829992');
     }
     for(const [z,span] of [[.085,.65],[L-.16,.75]]){
-      b((side+span)*s/2,0,z,side-span,3.23,.17,cream);
+      b((side+span+.044)*s/2,0,z,side-span-.044,3.23,.17,cream);
       b((span+.039)*s,.002,z,.078,2.59,.28,sea);
     }
     for(const z of [.085,L-.16])b(0,2.54,z,1.54,.7,.17,cream);
+  }
+  // With the gallery and gym beyond the two steps, their old door
+  // recesses become display panels on the route to the yard.
+  for(const [s,z,i] of [[-1,8.4,3],[1,1.66,2]]){
+    b(s*2.28,1.12,z,.106,1.465,2.042,bronze);
+    panel('reading',s*2.213,1.16,z,1.933,1.38,-s*Math.PI/2,ivory,uv(i));
   }
   bookFair(box,panel,plane,uv,side,fairZ-passageZ);
   // Two shallow treads down to the play yard.

@@ -589,7 +589,7 @@ const sky=new T.Mesh(new T.SphereGeometry(1,48,24),new T.ShaderMaterial({uniform
  ${rainClouds}
  gl_FragColor=vec4(lowlandHaze(c,v,cameraPosition.y,rain),1.);
 
- }`}));sky.frustumCulled=false;sky.renderOrder=1000;S.add(sky);
+ }`}));sky.layers.enable(passageLayer);sky.frustumCulled=false;sky.renderOrder=1000;S.add(sky);
 const relief=distantRidges(S,SU);
 const PM=hdr?new T.PMREMGenerator(R):null,envS=new T.Scene(),envSky=new T.Mesh(new T.SphereGeometry(50,32,16),sky.material.clone());envSky.material.uniforms=SU;envSky.material.vertexShader='varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';envSky.material.fragmentShader=envSky.material.fragmentShader.replace('gl_FragColor=','if(v.y<0.)c=mix(hor*.55,vec3(.10,.115,.06)*dot(hor,vec3(.6)),smoothstep(0.,-.12,v.y));gl_FragColor=');envS.add(envSky);let env,envKey;
 const TIMES=[{pk:.8,pt:'#dcecff',rl:.2,az:118,el:43,sun:'#ffe9c5',si:5.2,ha:1.1,top:'#1f5fae',hor:'#b4cad6',glow:'#fff1cf',cl:'#ffffff',fog:'#b4cad6',he:.42,exp:1.6,env:.76,n:0,cov:.56},
@@ -1913,7 +1913,11 @@ function walkCam(P,Q,dt){
     clamp((Math.abs(player.x-schoolStart.x)+Math.abs(player.z+120)-6)/7,0,1):0;
   const play=lawn&&!indoor?lawn.framing(player.x,player.z):0;
   const slope=!room&&door&&cover===1?stairPitch(body.x,body.z,body.h):0;
-  const view=follow.follow(body,dt,walkDistance,indoor,slope?{y:look.y+slope}:look,cam.aspect,zoom,framing,calm,play);
+  // Centre the camera between the gallery window and the paired piers.
+  // Blend back to the usual over-shoulder view across the open yard.
+  const shoulder=!room&&door?.lower.inYard(body.x,body.z)?
+    clamp((9.47-Math.abs(body.x-305.2))/2.1,0,1):1;
+  const view=follow.follow(body,dt,walkDistance,indoor,slope?{y:look.y+slope}:look,cam.aspect,zoom,framing,calm,play,shoulder);
   if(cam.fov!==fov+view.widen){cam.fov=fov+view.widen;cam.updateProjectionMatrix()}
   P.set(view.x,view.y,view.z);
   const rise=framing*clamp((10-Math.hypot(player.x-318.5,player.z+153.28))/6,0,1);
@@ -2820,7 +2824,9 @@ function hud(){
   }
   const entry=school&&!door?.wing.above(player)&&entrances.find(d=>Math.hypot(d.x-x,d.z-z)<(d.inside?2.23:6)&&
     ((d.x-x)*Math.sin(d.h)-(d.z-z)*Math.cos(d.h))>0);
-  if(entry){
+  // In the reading hall two doors can be within reach at once. Keep the
+  // hall name steady and let directions() select the door ahead.
+  if(entry&&openRooms[entry.id]!=='lower'){
     nm=names(entry.id)[lang==='zh'?1:0];
     t=lang==='zh'?'走到门前即可进入':'Walk up to the door to enter';
   }else if(door?.wing.inside(x,z)){
@@ -2846,6 +2852,14 @@ function hud(){
   }else if(door&&z<entranceZ+16&&z>entranceZ&&Math.abs(x-entranceX)<5){
     nm=lang==='zh'?'国际楼':'International Building';
     t=lang==='zh'?'沿台阶走进教学楼':'Walk up the steps to the classrooms';
+  }else if(door?.inside(x,z)&&z> -95.4&&x<316){
+    nm=lang==='zh'?'体育馆入口':'Gym approach';
+    t=lang==='zh'?'北侧中庭 · 南侧体育馆':'Courtyard north · Gym south';
+  }else if(door?.inside(x,z)&&z> -100&&x>=309.99){
+    const back=Math.sin(player.h)<-.3||Math.cos(player.h)>.7;
+    nm=lang==='zh'?'庭院花园':'Courtyard garden';
+    t=back?(lang==='zh'?'向西返回阅读月长廊':'West to Reading Month'):
+      x>325.18?(lang==='zh'?'向南进入花园':'South to the garden'):(lang==='zh'?'走到尽头右转':'Turn right at the end');
   }else if(door?.inside(x,z)&&z>=-115.5){
     nm=lang==='zh'?'阅读月长廊':'Reading Month gallery';
     t=lang==='zh'?'穿过长廊前往中庭':'Through to the courtyard';

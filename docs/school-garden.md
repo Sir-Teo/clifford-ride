@@ -1,0 +1,16 @@
+# Courtyard garden · 庭院花园
+
+Take the east branch of the [Reading Month passage](school-passage.md) and turn right at the end. From the [garden entrance](../index.html#school/garden), the paved path runs between three tiled seats to the canopy. Look right toward the curved windows or turn around beneath the canopy to see the glazed entrance between the white columns.
+
+## What the photographs show
+
+The [bilingual school’s facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) shows the garden from two angles.
+
+- Compare the [overhead photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i9f0455a131003c6b/version/1789630139/image.jpg) with [view 2](../index.html#school/garden/2). The projecting seats follow the bends of the planters. Two narrow lines cross the turf beside the rounded bay.
+- In the [covered corner photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i545f9b6ca7e6afca/version/1789630139/image.jpg), dark glazing lies in the shade between white supports, with pairs of framed displays on the wall. Compare [view 1](../index.html#school/garden/1). Several panes in the middle row of the curved windows tilt outward. Walk toward the bay from [view 4](../index.html#school/garden/4) to see the lower edges and projecting frames.
+
+In the [2019 graduation film at 03:25.7–03:27.1](https://www.bilibili.com/video/BV1w4411K7jb/?t=205), a pair of similar top-hung windows projects above a ledge. The straight hedge beds and air conditioners identify a [different courtyard](grad-backgrounds.md). The film helps with sash construction only.
+
+The photographs give no reliable date, site position or dimensions. The connection to the reading passage, the 18 × 24 m footprint, gallery count, precise locations of the opening panes, glazing divisions and 1.76 × 2.46 m doorway are estimates. The [outdoor sports deck](school-tour.md) keeps its mapped location.
+
+The [walking checks](../tests/school-garden.test.mjs) cover the doorway, a straight route between the seats and compass returns from all six views and the narrower paths behind the planters. Each quality mode uses eight draw calls. The turf and tiled path share vertices within each surface.

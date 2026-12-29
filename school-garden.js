@@ -16,7 +16,7 @@ const pi=Math.PI,ivory='#efece4',shadow='#bfc1bb',sash='#939c99';
 const unit=[[0,0],[1,0],[1,1],[0,1]];
 const beds=[
   // centre, radii, bow, skew, crown height
-  [-2.29,3.87,1.41,2.79,-.95,-.8,9.22],
+  [-2.63,3.87,1.41,2.79,-.95,-.8,9.22],
   [2.72,-.93,1.48,1.99,.11,.77,7.61],
   [-2.93,-5.54,1.51,2.12,-.25,.69,8.54]
 ];
@@ -111,9 +111,10 @@ function gardenKit(W,r){
     const knee=W.V(x+lean*.25,h*.253,z-.09);
     const middle=W.V(x+lean*.88,h*.627,z+.3);
     const top=W.V(x+lean*1.93,h*.861,z+.22);
-    stem(root,knee,.139,.109,'#67513e',9);
-    stem(knee,split,.111,.089,'#735943',8);
-    stem(split,middle,.091,.061,'#6b5140',7);
+    // Let adjacent rings overlap at the bend, including the sunlit side.
+    stem(root,knee.clone().lerp(root,-.016),.139,.109,'#67513e',9);
+    stem(knee,split.clone().lerp(knee,-.029),.111,.089,'#735943',8);
+    stem(split,middle.clone().lerp(split,-.016),.091,.061,'#6b5140',7);
     stem(middle,top,.063,.032,'#6b5140',6);
     for(let i=0;i<9;i++){
       const a=i*2.39+r()*.49,rise=h*(.466+.44*i/9),radius=1.87+r()*1.17;
@@ -127,7 +128,7 @@ function gardenKit(W,r){
         const b=a+(j%2?1:-1)*(.32+r()*1.05);
         const start=p.clone().lerp(tip,.27+.174*j);
         const end=W.V(start.x+.83*Math.cos(b),start.y+.28+r()*.54,start.z+.83*Math.sin(b));
-        stem(start,end,.023,.009,'#61553f',4);
+        stem(start,end,.023,.009,'#61553f',3);
         for(let k=0;k<11;k++){
           const w=end.clone().lerp(start,r()*.69);
           fern(w,b+pi*k/5+r()*.33,.67+.72*r(),.31+r()*.22,.06+r()*.72-.46,
@@ -140,7 +141,7 @@ function gardenKit(W,r){
 }
 
 // Smoothly widen the central paving at the classroom and gallery doors.
-function paths({q}){
+function paths({buf,lin}){
   const light=(x,z)=>{
     let v=.83+.06*Math.sin(.66*z-.56*x)+.058*Math.cos(x-1.72*z);
     for(const [u,t] of beds){
@@ -150,30 +151,33 @@ function paths({q}){
       v-=.43*Math.max(0,1-d/2.7);
     }
     v-=.28*Math.max(0,(Math.abs(x)-6)/3);
+    v-=.41*Math.max(0,1-(z+12)*.61)*Math.max(0,1-Math.max(0,Math.abs(x)-2.3));
     v+=.22*Math.max(0,1-Math.abs(z-6.2)*.47-Math.abs(x-1)*.13);
     return Math.min(1,Math.max(.147,v+.018*Math.sin(x*13+z*10)));
   };
-  for(let j=0;j<48;j++){
-    const cross=n=>{
-      const z=n*.5-12;
-      const d=Math.max(0,(Math.abs(z)-6.7)/5.3);
-      const spread=1.93+.21*Math.cos(z*.79)+d*d*6.95;
-      const mid=.51*Math.sin(z*.593+.84);
-      return [-9,Math.max(-8.98,mid-spread),Math.min(8.98,mid+spread),9].map(x=>[x,0,z]);
-    };
-    const a=cross(j),b=cross(j+1);
+  // Adjacent tiles use the same vertices and dappled shade. Duplicate
+  // just the two seams where turf gives way to the tiled path.
+  const grass=lin('#a5b6a6'),stone=lin('#fffbef'),edge=lin('#907967');
+  for(let j=0;j<=48;j++){
+    const z=j*.5-12,d=Math.max(0,(Math.abs(z)-6.7)/5.3);
+    const spread=1.93+.21*Math.cos(z*.79)+d*d*6.95;
+    const mid=.51*Math.sin(z*.593+.84);
+    const a=[-9,Math.max(-8.98,mid-spread),Math.min(8.98,mid+spread),9];
     for(let k=0;k<3;k++){
       const path=k===1,pitch=path?1.42:2.3;
-      const step=(line,i)=>[line[k][0]+(line[k+1][0]-line[k][0])*i/12,0,line[k][2]];
-      for(let i=0;i<12;i++){
-        const p=[step(a,i),step(b,i),step(b,i+1),step(a,i+1)];
-        q(path?'gardenStone':'gardenGrass',p,[0,1,0],path?'#fffbef':'#a5b6a6',
-          p.map(([x,,z])=>[x/pitch,z/pitch]),p.map(([x,,z])=>light(x,z)));
+      const b=buf(path?'gardenStone':'gardenGrass'),col=path?stone:grass;
+      for(let i=0;i<=12;i++){
+        const x=a[k]+(a[k+1]-a[k])*i/12,f=light(x,z);
+        const v=b.v(x,0,z,0,1,0,x/pitch,z/pitch,col[0]*f,col[1]*f,col[2]*f);
+        if(j&&i){
+          const t=v-(path?13:26);
+          b.tri(t-1,v-1,v,t-1,v,t);
+        }
       }
       if(k<2){
-        const p=a[k+1],t=b[k+1];
-        q('plain',[[p[0]-.032,.009,p[2]],[t[0]-.032,.009,t[2]],
-          [t[0]+.032,.009,t[2]],[p[0]+.032,.009,p[2]]],[0,1,0],'#907967');
+        const b=buf('plain'),x=a[k+1],t=b.nv;
+        for(const u of [-.032,.032])b.v(x+u,.009,z,0,1,0,0,0,...edge);
+        if(j)b.tri(t-4,t,t+1,t-4,t+1,t-3);
       }
     }
   }
@@ -186,6 +190,8 @@ function planting(W,kit,r){
     // sitting on the path side. Follow each segment's tangent for the tiles.
     const point=(a,e,y)=>{
       const c=Math.cos(a),s=Math.sin(a);
+      // Round the ends of the projecting seat back into the planter.
+      if(e>0)e*=Math.min(1,Math.max(.12,(Math.abs(c)-.55)*4.5));
       return [x+c*(rx+e)*(1+.1*c-(h>9?.29:0)*Math.exp(-s*s*16))+s*skew+bow*(s*s-.45),y,z+s*(rz+e)];
     };
     const n=48;
@@ -240,8 +246,8 @@ function planting(W,kit,r){
     for(let k=0;k<23;k++)stem(p(k),p(k+1),.016,.016,'#343728',4);
   }
   for(const [x,z] of [[-5.64,7.6],[-5.83,-5.91],[4.97,4.14],[4.18,-6.24]]){
-    W.cyl('metal',x,0,z,.073,.232,'#232f28',8);
-    W.cyl('glow',x,.223,z,.058,.069,'#ddd9c2',8);
+    W.cyl('metal',x,0,z,.073,.232,'#232f28',8,.073,2);
+    W.cyl('glow',x,.223,z,.058,.069,'#ddd9c2',8,.058,0);
     W.cyl('metal',x,.287,z,.091,.027,'#414641',8,.074);
   }
 }
@@ -257,28 +263,51 @@ function architecture(W,{q,fern},r){
       wall(u,y,d,width,tall,'#eee9df','gardenGlass');
       for(let j=0;j<=k;j++)wall(u+width*(j/k-.5),y,d+.022,.054,tall,sash);
       for(const a of [0,1])wall(u,y+a*tall,d+.028,width+.081,.052,sash);
-      block(u,y-.089,d+.052,width+.14,.089,.153,shadow);
+      if(y<H)block(u,y-.089,d+.052,width+.14,.089,.153,shadow);
+      else wall(u,y-.076,d+.035,width+.14,.076,shadow);
     };
     // A dark door behind each gallery. The far side of the court is
     // in shade, with a second bank of high windows above the parapet.
     const door=(u,y,d)=>{
-      block(u,y,d,1.23,2.38,.124,'#bcb8ae');
+      if(y>0)wall(u,y,d,1.23,2.38,'#bcb8ae');
+      else block(u,y,d,1.23,2.38,.124,'#bcb8ae');
       wall(u,y,d+.078,1.082,2.283,'#1f4945');
       wall(u+.12,y+1.14,d+.102,.39,.85,'#ceebea','gardenGlass');
-      block(u-.34,y+.926,d+.138,.187,.051,.081,sash,'metal');
-      block(u+.861,y+1.66,d,.215,.225,.156,'#35413f');
+      if(!y)block(u-.34,y+.926,d+.138,.187,.051,.081,sash,'metal');
+      wall(u+.861,y+2.17,d+.08,.215,.225,'#35413f');
     };
     const n=length/6;
     for(let i=0;i<6;i++){
       const y=H*i,h=i>0?1.07:H;
-      block(0,y,-.094,length,h,.188,i===0?'#dfded8':i<3?'#efede7':'#fffdf8');
+      if(!i&&z<0){
+        // The path ends at an open, shaded bay in the facilities photo.
+        const lintel=2.46;
+        for(const side of [-1,1]){
+          block(side*4.94,0,-.094,8.12,H,.188,'#dfded8');
+          wall(side*1.48,0,.006,1.2,3.02,'#a9a9a0');
+          block(side*2.08,0,.201,.46,3.034,.413,ivory);
+          block(side*2.08,0,.203,.474,.136,.429,'#8c8e83');
+          block(side*.915,0,.014,.07,lintel,.023,'#354845');
+          // Fanlights and narrow sidelights flanking the two clear leaves.
+          wall(side*1.133,.032,.015,.375,2.432,'#294441');
+          for(const y of [.85,1.657])
+            wall(side*1.133,y,.022,.298,.739,'#bdc9b8','gardenGlass');
+          wall(side*1.133,.15,.023,.288,.591,'#385753');
+        }
+        block(0,lintel,-.094,1.76,H-lintel,.188,'#dfded8');
+        block(0,lintel,.016,2.643,.53,.024,'#354845');
+        for(let j=-2;j<=2;j++)wall(j*.517,2.526,.031,.463,.396,'#b6c3b2','gardenGlass');
+        block(0,3.01,.214,5.42,.46,.447,'#eae9e1');
+        block(0,2.972,.297,5.46,.04,.272,'#9da198');
+      }else block(0,y,-.094,length,h,.188,i===0?'#dfded8':i<3?'#efede7':'#fffdf8');
       block(0,y+h-.078,0,length,.085,.255,ivory);
       block(0,y+H-.21,-1.11,length+(z===0?4.46:0),.21,2.269,shadow);
       if(i>0)block(0,y,-2.23,length+4.48,H,.17,'#bcb8ae');
       for(let k=0;k<n;k++){
         const u=(k+.5)*6-length/2;
         if(i===0){
-          if((z<0&&k===1)||(z>0&&k!==1))door(u,y,.076);
+          if(z<0&&k===1)continue;
+          if(z>0&&k!==1)door(u,y,.076);
           else if(z===0&&x<0&&Math.abs(u)<5)continue;
           else window(u,y+2.036,.019,3.976,.726,6);
         }else{
@@ -296,7 +325,7 @@ function architecture(W,{q,fern},r){
       if(x<0&&Math.abs(j)<3.51)continue;
       const h=.66+r()*.22;
       block(j,.07,.51,1.036,h-.055,.664,'#afd194','gardenGrass');
-      for(let k=-1;k<2;k++)cyl('plain',...p(j+k*.318,0,.535),.029,.29,'#483e2f',5);
+      for(let k=-1;k<2;k++)cyl('plain',...p(j+k*.318,0,.535),.029,.29,'#483e2f',5,.029,0);
       for(let k=0;k<9;k++){
         const b=W.V(...p(j+r()-.49,h-.075,.46));
         fern(b,yaw+pi*r(),.332,.21,.25+r()*.17,'#abc89c');
@@ -304,7 +333,7 @@ function architecture(W,{q,fern},r){
     }
   }
 
-  // White reading bay with a continuous curved sill and two glazed bands.
+  // The centre row on the round bay has several outward-tilting vents.
   const bay=(t,h,r=3.52)=>[-8.98+r*Math.cos(t),h,.4+r*Math.sin(t)];
   for(let j=0;j<22;j++){
     const a=pi*(j/22-.5),b=pi*((j+1)/22-.5),u=(a+b)/2;
@@ -320,7 +349,15 @@ function architecture(W,{q,fern},r){
       face(h+.616,.055,sash,'metal',3.56);
       face(h+1.41,.055,sash,'metal',3.56);
       face(h-.018,.089,shadow,'metal',3.56);
-      cyl('metal',...bay(a,h,3.548),.046,1.893,sash,6);
+      cyl('metal',...bay(a,h,3.548),.046,1.893,sash,6,.046,0);
+      if((j===6||j===7||j===12||j===15)&&k<2){
+        const left=W.V(...bay(a,h+.712,3.84)),right=W.V(...bay(b,h+.712,3.84));
+        const top=W.V(...bay(a,h+1.422,3.57)),end=W.V(...bay(b,h+1.422,3.57));
+        q('gardenGlass',[left,right,end,top].map(p=>p.toArray()),
+          [n[0]*.935,.355,n[2]*.935],'#fdffec');
+        for(const [l,r] of [[top,left],[left,right],[right,end]])
+          W.beam('metal',l,r,.052,.052,sash,true);
+      }
     }
     q('plain',[bay(a,11.91),bay(b,11.91),[-8.98,11.91,.4],[-8.98,11.91,.4]],[0,1,0],ivory);
     face(0,.63,'#9cb081','gardenGrass',4.18);
@@ -354,7 +391,38 @@ export function makeSchoolGarden(W){
   const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   finishes(W,random);
   const kit=gardenKit(W,random);
-  paths(kit);
+  paths(W);
   architecture(W,kit,random);
   planting(W,kit,random);
+}
+
+// The benches leave a continuous opening between the staggered beds.
+// At either end of the court clear the posts before crossing the paving.
+export function gardenExit(x,z){
+  const u=Math.abs(x);
+  if(z< -11.16&&u>.55)return [x,-10.31];
+  if(x>=-.045&&x<.47||z<1.1&&u<.44)return;
+  if(z< -9.64&&z> -10.1&&x>7.7)return [x,-10.54];
+  if(z< -8.12)return [0,z];
+  if(z>10.48)return [x,9.88];
+  if(z>7.23){
+    if(x< -5.64&&z<8.1)return [x,z>7.6?8.6:6.96];
+    return [0,z];
+  }
+  if(z>6.43&&x>1.04)return [x,z>6.84?7.62:5.87];
+  if(z>3.66&&z<4.6&&x>4.97)return [x,z>4.14?5:3.35];
+  // Follow the grass around the back of the long bed by the curved bay.
+  if(z>.85&&x< -2.18){
+    if(z>6.24&&x> -3.91)return [x,7.45];
+    if(z>3.57)return x< -5.02||x> -4.64?[-4.82,z]:[x,3.21];
+    return x< -4.14||x> -3.86?[-4,z]:[x,.26];
+  }
+  if(z< -3.17&&x< -2.45){
+    if(z< -7.21)return [x,-8.58];
+    if(x< -5.83&&z< -4.18)return x> -6.39?[-6.64,z]:[x,-8.58];
+    return x< -5.37||x> -4.92?[-5.12,z]:[x,-8.58];
+  }
+  if(z<1.41&&z> -3.22&&x>(z> -1?3.52:2.2)||z< -5.76&&x>4.18)
+    return x<5.24?[5.58,z]:[x,-8.52];
+  return [0,z];
 }

@@ -12,7 +12,8 @@ function approach(d,b,normal,across){
     return Math.abs(across)<(d.id==='theatre'?.91:Math.min(1.94,.85+normal*.46));
   }
   // Doors in a passage must only be seen from within that passage.
-  if(passageRooms.includes(d))
+  if(d.id==='gym')return Math.abs(across)<.91&&b.z> -74.25;
+  if(d.id==='atrium'||passageRooms.includes(d))
     return Math.abs(b.x-passageX)<2.04&&b.z>passageZ&&b.z< -95.4;
   const {x,z}=toGallery(b.x,b.z),u=x-frontX,v=z-frontZ;
   return u>.3&&x<classX-.68&&v>hallEnd[0]&&v<hallEnd[1]&&
