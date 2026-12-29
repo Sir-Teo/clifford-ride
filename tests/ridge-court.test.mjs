@@ -56,15 +56,16 @@ test('the offset entry ends on the inner footway and wraps the planted island',(
   }
   assert.equal(ridgeLift(735.8,319),0);
 });
-test('grading leaves the complete carriageways and footways of 683 and 688 unchanged',()=>{
+test('grading leaves the carriageways and footways of 683, 688 and the adjacent section of 698 unchanged',()=>{
   assert.equal(ridgePlan({...data,roads:[]},data.terrain,data.box).ridgeCourt,undefined);
   const samples=[];
-  for(const id of [683,688]){
+  for(const id of [683,688,698]){
     const path=W.roads[id].p;
     for(let i=1;i<path.length;i++){
       const [x,z]=path[i-1],dx=path[i][0]-x,dz=path[i][1]-z,L=Math.hypot(dx,dz);
       for(let d=0;d<=L;d+=.5)for(const s of [-6,-3.8,0,3.8,6]){
         const u=x+(dx*d-dz*s)/L,v=z+(dz*d+dx*s)/L;
+        if(id===698&&v<188)continue;
         samples.push([u,v,grid(u,v)]);
       }
     }

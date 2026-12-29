@@ -12,7 +12,7 @@ import {funingEnd} from './funing-verge.js';
 // The compact renderer uses the assembled footprints, including replacements,
 // but puts the glazing, sills, railings and lit rooms on two small sheets.
 import * as T from './lib/three.module.min.js';
-import {gardenBays} from './compact-hupan-courts.js';
+import {gardenBays,gardenReturnWall} from './compact-hupan-courts.js';
 import {hupanDeckTint} from './hupan-east.js';
 import {southLobby} from './horizon-south.js';
 import {eastLobby} from './horizon-east.js';
@@ -409,6 +409,7 @@ export function compactBlocks(tops,env){
         continue;
       }
       if(D?.yuxian&&home&&funingEnd(t,i,R,n,bottom,lin))continue;
+      if(gallery&&gardenReturnWall(site,i,n,t,bottom,R,facade,lin))continue;
       if(skyline?.(i,bottom))continue;
       // The bevel and both arcades have their own glazing and doors.
       if(t.mall&&(i===2||i===3||i===4)){

@@ -22,6 +22,7 @@ export function ridgePlan(D,terr,box){
   // the planner, keeping every vertex that can affect the public road.
   if(terr.step!==12||box[0]!==-2350||box[2]!==-1900||
       D.roads[688]?.[5]?.slice(-4).join()!=='6051,3848,6044,3781'||
+      D.roads[698]?.[5]?.slice(0,4).join()!=='8586,2391,8568,-3224'||
       D.roads[683]?.[5]?.slice(-2).join()!=='6040,2971')return D;
   const {H,nx}=terr;
   for(let z=200;z<=296;z+=12)for(let x=638;x<=794;x+=12){
@@ -35,6 +36,10 @@ export function ridgePlan(D,terr,box){
     else if(x>=662&&x<=674&&z>=272&&z<=296)H[i]=41.37;
     else if(z===236&&x>=710&&x<=758)H[i]=43.86;
   }
+  // Eastern tennis surface inside the wooded bend. Keep the apron
+  // clear of the grid cells supporting the outer road.
+  for(let z=200;z<=248;z+=12)for(let x=806;x<=830;x+=12)
+    H[(z-box[2])/12*nx+(x-box[0])/12]=42.6;
   gardenGrade(terr,box);
   return {...D,ridgeCourt:true};
 }

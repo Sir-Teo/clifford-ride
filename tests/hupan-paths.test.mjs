@@ -18,12 +18,13 @@ for(const f of [1,-1])for(let group=0;group<5;group++){
   const a=sites.find(t=>t.group===group&&t.front===f&&t.end);
   const b=sites.find(t=>t.group===group+1&&t.front===f&&t.start);
   const north=a.z+a.pitch/2,south=b.z-b.pitch/2;
-  const sections=quads.filter(q=>q.m==='lane'&&q.n[1]===1&&q.z===(north+south)/2&&q.x===a.outer);
+  const material=group===0||group===3?'pave':'lane';
+  const sections=quads.filter(q=>q.m===material&&q.n[1]===1&&q.z===(north+south)/2&&q.x===a.outer);
   gaps.push({a,b,north,south,sections,f});
 }
 
 test('five passages per side have paired collision walls, stone bases, piers and clipped hedges',()=>{
-  assert.equal(walls.length,20);
+  assert.equal(walls.length,20+2*6); // long walls plus returns on two arches
   assert.ok(mats.hupanStone.map.isDataTexture);
   for(const {a,b,north,south} of gaps){
     for(const [s,z] of [[a,north],[b,south]]){
@@ -39,6 +40,20 @@ test('five passages per side have paired collision walls, stone bases, piers and
     }
   }
   assert.ok(boxes.length*12+quads.length*2<18000);
+});
+
+test('the two western portals leave the full footway and its headroom open',()=>{
+  for(const [group,z] of [[0,442.08],[3,697.39]]){
+    const {a,sections}=gaps.find(g=>g.f>0&&g.a.group===group);
+    const x=a.back-.45;
+    const arch=quads.filter(q=>q.m==='plain'&&q.x===x&&q.z===z&&q.n[1]<0);
+    assert.equal(arch.length,8);
+    for(const {p} of arch)for(const [X,y,Z] of p)assert.ok(y>W.ground(X,Z)+2.32);
+    const piers=walls.filter(([u,,v])=>u===x&&v>x);
+    assert.equal(piers.length,2);
+    for(const {p} of sections)for(const [X,,Z] of p)
+      if(X>x&&X<x+3.64)assert.ok(Z>piers[0][1]+.15&&Z<piers[1][1]-.15);
+  }
 });
 
 test('masonry, clipped hedges and footways stay outside villa plots, balconies and pool decks',()=>{

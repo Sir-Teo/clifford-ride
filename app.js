@@ -155,6 +155,7 @@ import {avenueStreet,avenueLift} from './avenue-approach.js';
 import {sixthCorner} from './qingyi-sixth-corner.js';
 import {qingyiSixth} from './qingyi-sixth.js';
 import {atDiewuDoor,diewuCorners,diewuPalms} from './diewu-corners.js';
+import {approachBays,approachCars} from './kangyi-approach.js';
 import {kangyiArc,kangyiArcLift,kangyiArcVerge,kangyiArcBay} from './kangyi-arc.js';
 import {kangyiPad,padLift,padVerge} from './kangyi-pad.js';
 import {kangyiCanopy} from './kangyi-canopy.js';
@@ -1032,6 +1033,7 @@ if(D.kangyi){
   const site=compactSite(S);
   kangyiPad(site);
   kangyiArc(site,compact);
+  approachBays(site);
 }
 if(D.aqu)aquLawn(compactSite(S));
 if(D.ridgeCourt)ridgeCourt(compactSite(S));
@@ -1531,6 +1533,7 @@ W.shadeRoots(terrain,items);
 items.push(...westDeck.cars);
 if(D.shan)items.push(...climbCars(W.roads[13]),...starCars());
 items.push(...sixteenItems);
+if(D.kangyi)items.push(...approachCars());
 performance.mark('I-stand');
 // The site builders have finished using the original packed survey rows.
 // Release them before allocating instance transforms and procedural models.

@@ -5,11 +5,34 @@ import {lampID,lampUV} from '../compact-lanterns.js';
 import {hupanOpenings,hupanPortico,shadeDrive} from '../compact-hupan.js';
 import {fitHupan,laneX} from '../hupan-site.js';
 import {compactStreets} from '../compact-streets.js';
+import {gardenReturnWall} from '../compact-hupan-courts.js';
 import data from '../data/world.json' with {type:'json'};
 
 W.setData(data);
 W.prepRoads();
 const sites=W.D.hupan.sites.map(s=>fitHupan(s,W.ground));
+
+test('the ten garden passages retain two side windows per floor and closed end walls',()=>{
+  let count=0;
+  for(const s of sites)for(const i of [1,3]){
+    const spans=[],windows=[];
+    const mesh=list=>({quad(...q){list.push(q);spans.push(q)}});
+    const t={p:s.p,lo:s.base,top:s.base+10.3};
+    if(!gardenReturnWall(s,i,[0,0,i===1?1:-1],t,s.base-.45,mesh([]),mesh(windows),W.lin))continue;
+    count++;
+    assert.equal(windows.length,2);
+    for(const q of windows){
+      assert.equal(q[7]%16,6);
+      assert.equal(q[5][2][1],s.front>0?2:3);
+      assert.ok(Math.abs(q[0][0]-q[1][0])<4);
+    }
+    const middle=spans.slice(2);
+    assert.equal(middle[0][0][0],s.p[i][0]);
+    for(let j=1;j<middle.length;j++)assert.deepEqual(middle[j-1][1],middle[j][0]);
+    assert.equal(middle.at(-1)[1][0],s.p[(i+1)%4][0]);
+  }
+  assert.equal(count,20);
+});
 
 test('the narrow Haojing entrances stay straight and the broad ones carry two arches',()=>{
   let westCount=0,vertices=0,lit=0;

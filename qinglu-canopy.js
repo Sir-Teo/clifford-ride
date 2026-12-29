@@ -35,10 +35,13 @@ export function qingluCanopy({D,tops,roads,roadGap,rng},items){
     }
     // The narrow verges from Fifth to Eleventh are tightly planted. Give
     // these trunks a taller crown without broadening it against the homes.
-    const slim=t.x<85&&(t.z< -219&&t.z> -221||t.z< -185&&t.z> -188||t.z< -252&&t.z> -254||
+    // South of 八街 the parked row leaves a narrow gap at the screen.
+    // Keep its crowns slender and grow them upwards like the row opposite.
+    const behindBays=t.x<85&&t.z<=-143.7&&t.z>=-144.6;
+    const slim=behindBays||t.x<85&&(t.z< -219&&t.z> -221||t.z< -185&&t.z> -188||t.z< -252&&t.z> -254||
       t.z< -152&&t.z> -154||t.z< -119&&t.z> -122||t.z< -87&&t.z> -89||t.z< -45&&t.z> -47||
       t.z< -21.6&&t.z> -22.6||t.z>10.8&&t.z<11.9);
-    if(gap<(slim?2.7:3.85)||gap>8.6||roadGap(t.x,t.z)<(slim?.51:.68))continue;
+    if(gap<(behindBays?1.85:slim?2.7:3.85)||gap>8.6||roadGap(t.x,t.z)<(slim?.51:.68))continue;
     const age=.5+.5*Math.sin(t.x*3.787+t.z*6.169);
     const broad=!slim&&gap>5.8&&age>.42;
     t.crown=broad?0:1;

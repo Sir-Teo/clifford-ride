@@ -1,3 +1,4 @@
+import {approachLift,approachVerge} from './kangyi-approach.js';
 // 青怡路 at 617/618. Fit the paired arcs to the existing fountain
 // centre. Keep the entire circulation lane inside the parked cars.
 const X=-247.4,Z=483.8,step=.117,end=7.5*step,inner=17.04,outer=28.3;
@@ -12,6 +13,7 @@ export function kangyiArcBay(x,z){
 
 export function kangyiArcLift(x,z){
   const u=x-X,v=z-Z;
+  if(x< -269.3)return approachLift(x,z);
   if(Math.abs(u)>22||Math.abs(v)>29||Math.abs(u)>Math.abs(v)*Math.tan(end)+.001)return 0;
   const r=Math.hypot(u,v);
   return r>=inner-.04&&r<=outer+.001?level(r):0;
@@ -58,6 +60,7 @@ export function kangyiArc({ground,buf,lin},compact){
 // The four northern and six southern stalls are keyed by measured angle.
 export function kangyiArcVerge(items){
   for(const t of items){
+    approachVerge(t);
     const u=t.x-X,v=t.z-Z;
     if(Math.abs(u)>24||Math.abs(v)>30||Math.abs(v)<10)continue;
     const side=Math.sign(v),a=Math.atan2(u,Math.abs(v));

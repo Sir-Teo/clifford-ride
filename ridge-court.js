@@ -1,6 +1,7 @@
 // Tiled porticoes and stepped courts in the woods north of the bend on
 // road 688. Only the roof outlines are traced. Elevations are estimates.
 import {ShapeUtils,Vector2,PlaneGeometry,ConeGeometry} from './lib/three.module.min.js';
+import {ridgeTennis,tennisLift} from './ridge-tennis.js';
 import {ridgeRoof} from './ridge-roof.js';
 import {ridgeGarden,gardenLift,gardenClear} from './ridge-garden.js';
 import {ridgeRoofs,ridgePools,roundCourt} from './ridge-court-plan.js';
@@ -21,7 +22,8 @@ function insideDeck(x,z,pad=0){
     decks.some(([l,t,r,b])=>x>=l-pad&&x<=r+pad&&z>=t-pad&&z<=b+pad);
 }
 export function ridgeLift(x,z){
-  if(x<648||x>751||z<207||z>320)return 0;
+  if(x<648||x>824||z<207||z>320)return 0;
+  if(x>751)return tennisLift(x,z);
   if(z<245)return gardenLift(x,z);
   if(Math.hypot(x-cx,z-cz)<=10.4)return .18;
   if(insideDeck(x,z))return z>311?ramp(x,z):.14;
@@ -108,6 +110,7 @@ function portico(W,x,z,y){
 export function ridgeCourt(W){
   const {box,buf,lin,ground,solid,water}=W;
   ridgeGarden(W);
+  ridgeTennis(W);
   for(const roof of ridgeRoofs())wing(W,roof);
   ridgeRoof(W);
   portico(W,699.41,292,51.84);

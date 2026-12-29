@@ -58,6 +58,14 @@ export function nineLine(i,line,east=true){
   const s=nineProfile(i);
   return s&&line.join()===s.before?(east?s.line:s.survey):line;
 }
+// Both ends of 八街 show trunks between the parking and the gate walls.
+// Reuse trees from the tightest groups opposite. Keys are the fitted
+// north verge positions in decimetres, values are the new eastings.
+const eighthShade=new Map([
+  [-1076,-1082],[-940,-972],[-808,-859],[-645,-752],[-572,-635],
+  [-432,-535],[-310,-387],[-163,-224],[-47,-80],[74,66],
+  [226,245],[382,386],[534,532],[664,651],[784,758],[857,839]
+]);
 export function luyiNineSite(D){
   if(D.luyiNine||!D.items||streets.some(({i,name,before})=>
     D.roads?.[i]?.[4]!==name||D.roads[i][5].join()!==before))return D;
@@ -94,11 +102,23 @@ export function luyiNineSite(D){
       x=X/10+Math.ceil(j/2)*(j%2?-.46:.46);
     row.push(x);
     used.set(key,row);
+    if(s===eight&&north&&k===0){
+      const u=eighthShade.get(Math.round(x*10));
+      if(u!==undefined){
+        const z=eight.axis(u/10)+6.07;
+        return [u,Math.round(z*10),k,Math.min(108,t[3]+10)];
+      }
+    }
     const d=(north?-1:1)*(north===(s===five)?Math.max(3.1,s.edge(x))+.49:
       x>85||x< -108?3.27:k===2?2.86:2.93);
     return [Math.round(x*10),Math.round((s.axis(x)+d)*10),k,t[3]];
   });
   return {...D,luyiNine:true,items};
+}
+// On the last northern approach the running edge curves around
+// the vertex (87, -150.3) before picking up the eastward bend.
+function eighthKerb(x){
+  return x>87?-150.3-Math.sqrt(2.3**2-(x-87)**2):eight.axis(x)-2.3;
 }
 export function nineLift(x,z){
   if(z>24)return firstLift(x,z);
@@ -109,6 +129,22 @@ export function nineLift(x,z){
   }
   const s=z>1?two:z> -33?three:z> -66?five:z> -99?six:z> -129?seven:z> -165?eight:z> -210?nine:eleven;
   const u=s===five?s.axis(x)-z:z-s.axis(x);
+  if(s===eight){
+    // Match the short tile ramps at the north kerb and the existing
+    // parking apron connectors opposite. Leave the tree beds at grade.
+    if(u< -2.3&&u> -5.8&&s.north.some(d=>Math.abs(x-d)<.77)){
+      if(x>87&&u> -3.7&&Math.abs(x-87.59)>.41)return 0;
+      const depth=eighthKerb(x)-z;
+      return depth<=0?0:Math.max(.055,.13-depth*.075);
+    }
+    if(u>=2.24){
+      const d=u-s.edge(x);
+      if(d<=0)return .13;
+      if(u<7.9&&s.south.some(a=>Math.abs(x-a)<.76))
+        return Math.max(.056,.13-d*.157);
+    }
+    return 0;
+  }
   return u>=2.24&&u<=s.edge(x)?.13:0;
 }
 export function nineCut(x,z,i){
@@ -192,6 +228,14 @@ export function nineCourt(l,ground){
   }
   if(north&&s===seven&&x< -90)c.screen='#206451';
   if(!north&&s===six&&x>67)c.screen='#136050';
+  if(north&&s===eight){
+    // The original garden walks stop short of the kerb, particularly
+    // where the eastern lane bends. Retain the three offset approaches.
+    const [offset,,width]=e.walk?.at(-1)??[0,0,.94];
+    const end=eighthKerb(x+offset*e.dx)-e.z;
+    c.path=e.walk?.slice(0,-1)??[[0,e.run-.08,width],[0,depth,width]];
+    c.path.push([offset,end-1,width],[offset,end+.1,width,eighthKerb]);
+  }
   if(north===(s===five)){
     // Clip each path at the parking strip, including the sharp taper at
     // the eastern end. The former walks carried on underneath the slab.

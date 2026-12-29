@@ -1,4 +1,5 @@
 import {southBayCut} from './lakeview-south.js';
+import {approachCut} from './kangyi-approach.js';
 import {kangyiArcLift} from './kangyi-arc.js';
 import {circleCut} from './avenue-circle-bays.js';
 import {ridgePlan} from './ridge-court-plan.js';
@@ -1220,6 +1221,7 @@ export function kerbCuts(bays){
     if(D?.avenuePalms&&palmRowCut(r.i,x,z))return true;
     if(D?.qifuTurn&&crossingCut(x,z,r.i))return true;
     if(D?.hujing&&southBayCut(r.i,x,z))return true;
+    if(D?.kangyi&&approachCut(r.i,x,z))return true;
     if(D?.kangyi&&r.i===447&&kangyiArcLift(x,z))return true;
     if(D?.avenueApproach&&(avenueCut(x,z,r.i)||circleCut(r.i,x,z)))return true;
     if(D?.qingyiBays&&r.i===78&&z< -245&&x> -193.5&&x<= -168)return true;

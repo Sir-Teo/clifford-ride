@@ -23,6 +23,15 @@ for(const [x,z,dx,dz,n] of [[710,296.3,1.48,0,10],[687.6,293.5,1.31,0,6],
   for(let i=0;i<n;i++)shrubs.push([x+dx*i,z+dz*i,.81]);
 
 export function ridgeVerge(items,clear){
+  // Move the trees and shrubs that once grew through the court
+  // towards the nearest wooded margins. Preserve item order.
+  for(const t of items)if(t.k<3&&t.x>=803&&t.x<=826&&t.z>=207&&t.z<=246){
+    if(t.z<211)t.z-=6;
+    else if(t.z>243)t.z+=2;
+    else if(t.x<810)t.x-=6;
+    else if(t.x<818)t.z=249.5;
+    else t.x+=t.x<824?8:3;
+  }
   const groups=[[],[],[]];
   for(const t of items)if(t.k<3&&clear(t.x,t.z))groups[t.k].push(t);
   for(const [k,slots] of [trees,palms,shrubs].entries()){

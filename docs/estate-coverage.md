@@ -2,6 +2,13 @@
 
 This pass covers the 24 named housing and commercial polygons of Clifford Estates, the public spaces between them, and the routes crossing the game boundary. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## Four approaches away from the main roads
+
+* Walk from [绿怡东路 through 绿怡八街](luyi-eight.md). The shaded parking side and the narrow entrance at the bend have continuous approaches to all 40 gates.
+* Follow the [康怡居 approach](kangyi-approach.md) from 青怡路 along 617. Return from the fountain on 618 past the second row of parking spaces.
+* At 湖畔豪庭 take the [arched passages](hupan-passages.md) from 715 and 719 to the interior gardens. The four paths have matching tile finishes on mobile and desktop.
+* From 688, pass the pool and head east across the lawn to the [tennis court](ridge-tennis.md). The court outline is visible in the aerials. Access rules and the narrow structure to its east remain unverified.
+
 ## Details from the two sets of street photographs
 
 * At the [5,6 stop on 福怡路](fuyi-school.md), look along the red bands and flowering fence to the second boarding gap.

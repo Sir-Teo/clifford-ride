@@ -4,9 +4,38 @@ import {poolside} from './hupan-poolside.js';
 // detailed scene. Bake the pale coping and wall caps into existing batches.
 import {hupanHeight} from './hupan-roofs.js';
 import {hupanYard} from './hupan-east.js';
+import {wallSeed} from './architecture.js';
 import {ShapeUtils,Vector2} from './lib/three.module.min.js';
 const up=[0,1,0],uv=[[0,0],[0,1],[1,1],[1,0]];
 
+// The walls on either side of each passage have just two stacks of
+// casements. Keep the same axes and floor pitch as hupanEast / hupanWest.
+export function gardenReturnWall(s,i,n,{p,lo,top},bottom,body,glass,lin){
+  if(!(i===1&&s.end&&s.group<5||i===3&&s.start&&s.group>0))return false;
+  const [x,z]=p[i],X=p[(i+1)%4][0],west=s.front>0;
+  const low=lo+(west?3.2:0),high=lo+9.6;
+  const paint=lin('#f6f5ee'),plaster=uv.map(()=>[.15,.15]);
+  const panel=(a,b,l,h,shade,slot)=>{
+    const pane=slot!==undefined;
+    // Layout 6 uses the narrow two-light window in the tower atlas.
+    const id=pane?(wallSeed(s.seed,i,slot)&65520)+6:undefined;
+    const tex=pane?[[0,0],[1,0],[1,west?2:3],[0,west?2:3]]:plaster;
+    (pane?glass:body).quad([a,l,z],[b,l,z],[b,h,z],[a,h,z],n,tex,paint,id,shade);
+  };
+  panel(x,X,bottom,low,[.58,.58,.79,.79]);
+  panel(x,X,high,top,[.92,.92,1,1]);
+  const bays=west?[[-.191,1.42],[.213,1.42]]:[[-.204,1.53],[.29,1.95]];
+  if(x>X)bays.reverse();
+  let last=x;
+  for(const [j,[v,w]] of bays.entries()){
+    const centre=s.x+s.depth*v,d=Math.sign(X-x)*w;
+    panel(last,centre-d,low,high,[.79,.79,.92,.92]);
+    panel(centre-d,centre+d,low,high,[.79,.79,.92,.92],j);
+    last=centre+d;
+  }
+  panel(last,X,low,high,[.79,.79,.92,.92]);
+  return true;
+}
 
 export function compactHupanCourt({buf,lin,walls},s){
   const {outer,back,pitch,z,base,deck,foundation,index,group,start,end,pool}=s;

@@ -126,6 +126,9 @@ function profile({ground,roads},a,b,north,south){
   if(stub){
     const [[x,z],[X,Z]]=stub.p;
     extension=Math.max(f*(x-outer),f*(X-outer))+stub.w/2+.18;
+    // Keep the tile strip straight under the arch before blending
+    // towards the offset kerb ramp on 豪景西路.
+    if(f>0)extension=Math.max(extension,a.back+4-outer);
     axis=u=>z+(Z-z)*(u-x)/(X-x);
   }
   const section=d=>{
@@ -141,7 +144,7 @@ function profile({ground,roads},a,b,north,south){
   };
   const steps=Math.ceil(length/1.38);
   const sections=Array.from({length:steps+1},(_,i)=>section(length*i/steps));
-  return {outer,f,middle,length,sections};
+  return {outer,f,middle,length,sections,tiled:!!stub};
 }
 
 function* pairs(sites){
@@ -176,12 +179,13 @@ export function hupanPathFloor(sites,roads,ground){
 
 function path(env,a,b,north,south){
   const {buf,ground,lin}=env;
-  const {outer,f,middle,sections}=profile(env,a,b,north,south);
-  const batch=buf('lane',outer,middle),colour=lin('#98938a'),edge=lin('#736857');
+  const {outer,f,middle,sections,tiled}=profile(env,a,b,north,south);
+  const batch=buf(tiled?'pave':'lane',outer,middle),colour=tiled?[1.65,1.68,1.64]:lin('#98938a'),edge=lin('#736857');
   const grass=buf('hedge',outer,middle),leaves=buf('plain',outer,middle);
   const litter=['#846843','#bc9d54','#d7b557','#96844d'].map(lin);
   const lower=([x,y,z])=>[x,y-.3,z];
-  const face=(p,n,c)=>batch.quad(...p,n,p.map(([x,y,z])=>[.32*x,.32*(n[1]?z:y)]),c);
+  const scale=tiled?.68:.32;
+  const face=(p,n,c)=>batch.quad(...p,n,p.map(([x,y,z])=>[scale*x,scale*(n[1]?z:y)]),c);
   let prev=sections[0];
   for(let i=1;i<sections.length;i++){
     const next=sections[i];
@@ -199,7 +203,7 @@ function path(env,a,b,north,south){
       grass.quad(...q,up,q.map(([x,,z])=>[x*1.8,z*1.8]),[.95,1,.66],
         undefined,[.93,.98,.45,.43]);
     }
-    if(i%3===2){
+    if(!tiled&&i%3===2){
       const joint=(j,k)=>{
         const [x,y,z]=prev[j];
         return [x+k*f*.035,y+.006,z];
@@ -226,11 +230,43 @@ function path(env,a,b,north,south){
   }
 }
 
+// The two west approaches pass under low segmental arches. The view
+// through each opening is clear. Limit the covered run to the first bay.
+function westArch({ground,buf,lin,box,walls},a,north,south){
+  const x=a.back-.45,X=x+3.64,z=a.group===0?442.08:697.39,r=1.62;
+  const y=ground(x,z)+.145,pale='#eae6da',trim='#bfb8a8',h=3.72;
+  const slab=(u,Y,v,w,H,d,c)=>box('plain',u,y+Y,v,w,H,d,c);
+  for(const s of [-1,1]){
+    const edge=z+s*r,end=s<0?north+.22:south-.22;
+    const mid=(edge+end)/2,d=Math.abs(edge-end);
+    slab((x+X)/2,-.28,mid,X-x,h+.28,d,pale);
+    slab(x,2.23,mid,.16,.094,d+.108,trim);
+    walls.push([x,edge,X,edge],[x,end,x,edge],[X,edge,X,end]);
+  }
+  slab((x+X)/2,h,(north+south)/2,X-x+.26,.12,south-north-.32,trim);
+  slab(x,3.33,(north+south)/2,.098,.076,south-north-.36,'#d4cfbf');
+  slab(x-.073,2.83,z,.195,.378,.23,'#e3ddcb');
+  const mesh=buf('plain',x,z),uv=[[0,0],[1,0],[1,1],[0,1]];
+  const pt=(u,t,H=0)=>[u,y+2.26+.55*(1-t*t)+H,z+t*r];
+  for(let i=0;i<8;i++){
+    const l=i/4-1,b=l+.25;
+    const angle=Math.atan(.55*(l+b)/r);
+    mesh.quad(pt(x,l),pt(X,l),pt(X,b),pt(x,b),[0,-Math.cos(angle),-Math.sin(angle)],uv,lin('#bab4a7'));
+    for(const u of [x,X]){
+      const n=[u===x?-1:1,0,0];
+      mesh.quad(pt(u,l),pt(u,b),[u,y+h,z+b*r],[u,y+h,z+l*r],n,uv,lin(pale));
+      const v=u+n[0]*.016;
+      mesh.quad(pt(v,l),pt(v,b),pt(v,b,.084),pt(v,l,.084),n,uv,lin(trim));
+    }
+  }
+}
+
 export function hupanPaths(env,sites){
   for(const [a,b,north,south] of pairs(sites)){
     env.mats.hupanStone??=fieldstone(env.rng);
     boundary(env,a,north,1);
     boundary(env,b,south,-1);
     path(env,a,b,north,south);
+    if(a.front>0&&(a.group===0||a.group===3))westArch(env,a,north,south);
   }
 }

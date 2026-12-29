@@ -207,3 +207,36 @@ test('the tangerine trays stay discoverable on the lawn beside Second',()=>{
   assert.ok(Math.abs(nineProfile(588).axis(x)-z)<8.5);
   for(const [u,v] of [[-115,20],[-120,13],[8,-12]])assert.deepEqual(trayHome(u,v),[u,v]);
 });
+
+test('八街 shares its existing trees between the verges without blocking car bays or gates',()=>{
+  const s=nineProfile(590),trees=W.D.items.filter(([x,z,k])=>
+    k===0&&x>=-1160&&x<=900&&Math.abs(z/10-s.axis(x/10))<6.4);
+  const cars=items.filter(t=>t.k===4&&Math.abs(t.z-s.axis(t.x))<8);
+  const south=trees.filter(([x,z])=>z/10>s.axis(x/10));
+  assert.equal(south.length,16);
+  assert.equal(trees.length,33);
+  assert.equal(cars.length,22);
+  for(const [X,Z] of south){
+    const x=X/10,z=Z/10;
+    assert.ok(z-s.axis(x)>s.edge(x)+.25&&nineLift(x,z)===0);
+    assert.ok(s.south.every(u=>Math.abs(x-u)>2));
+    for(const c of cars){
+      const a=x-c.x,b=z-c.z,sn=Math.sin(c.s),cs=Math.cos(c.s);
+      assert.ok(Math.abs(a*cs-b*sn)>1.6||Math.abs(a*sn+b*cs)>3,[x,c.x].join());
+    }
+    for(const [u,v,w,d] of compact.solids){
+      assert.ok(Math.abs(x-u)>w/2+.23||Math.abs(z-v)>d/2+.23,[x,z,u,v].join());
+    }
+  }
+});
+
+test('the last north landing on 八街 follows the narrow offset walk and road bend',()=>{
+  const s=nineProfile(590);
+  assert.equal(nineLift(88.45,s.axis(88.45)-2.8),0);
+  for(const x of [87.2,87.6,87.98]){
+    const edge=-150.3-Math.sqrt(2.3**2-(x-87)**2);
+    assert.ok(Math.abs(W.roadGap(x,edge))<.001);
+    assert.equal(nineLift(x,edge+.04),0);
+    assert.ok(Math.abs(nineLift(x,edge-.5)-.0925)<1e-6);
+  }
+});

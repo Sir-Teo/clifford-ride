@@ -68,9 +68,11 @@ export function luyiDoors(tops,{ground,box,buf}){
     const pad=buf('pave',x,z),count=Math.ceil((depth-run)/1.1);
     const path=gate?.path||e.walk||Array.from({length:count+1},(_,i)=>
       [0,run-.08+(depth-run+.08)*i/count,.94]);
-    const foot=([s,d,w],side)=>{
+    const foot=([s,d,w,kerb],side)=>{
       const q=doorPoint(s+side*w,0,d);
-      q[1]=ground(q[0],q[2])+.055;
+      // Fit both corners to the running edge even on a bend.
+      if(kerb)q[2]=kerb(q[0])+.1;
+      q[1]=ground(q[0],q[2])+(kerb?.14:.055);
       return q;
     };
     for(let i=1;i<path.length;i++){
