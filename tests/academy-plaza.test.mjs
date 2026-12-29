@@ -334,3 +334,23 @@ test('both tiled north arcs meet the porch and climb smoothly between the posts'
     }
   }
 });
+
+test('the plaza loop and four spokes meet the drive at one shared walking node',()=>{
+  const drive=W.roads[409],loop=W.roads[408],west=W.roads[584];
+  assert.deepEqual(drive.p[4],west.p[1]);
+  assert.equal(drive.L.length,drive.p.length);
+  assert.ok(Math.abs(drive.len-113.34)<.02);
+  for(const r of [drive,west]){
+    for(let j=1;j<r.p.length;j++){
+      const [x,z]=r.p[j-1],[u,v]=r.p[j];
+      assert.ok(Math.abs(r.L[j]-r.L[j-1]-Math.hypot(x-u,z-v))<1e-7);
+    }
+  }
+  for(const path of W.roads.slice(581,585)){
+    assert.equal(path.c,9);
+    assert.ok(path.p.some(a=>loop.p.some(b=>b.join()===a.join())));
+  }
+  const canopy=trees.filter(t=>t.x>320&&t.k===0);
+  assert.equal(canopy.length,6);
+  assert.ok(canopy.every(t=>t.crownPose.stretch<1&&t.s>=1.79));
+});

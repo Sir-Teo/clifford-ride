@@ -29,13 +29,15 @@ export function xiaofengTerraces(d,g,box){
   for(const z of [872,884,896,908])
     row(z,-694,[45,45,45,45,45,36+(z-872)/12,36+(z-872)/12,32,34,34,31,24.5,26,26,26,26]);
   row(860,-694,[45,45,45,45]);
-  row(920,-682,[45,45,43,41,39,39,32,34,34,30,28,27,27]);
-  row(932,-658,[44,41,40,40,37,33,33,33,33,32]);
+  // Ease the abrupt drop from the round court towards the southeast
+  // entrance. Leave the pool bench and all five thresholds in place.
+  row(920,-682,[45,45,43,41,39,39,36.65,34.5,33.5,33,32,27,27]);
+  row(932,-658,[44,41,40,40,37,34.45,33,33,33,32]);
   for(const z of [944,956,968])
-    row(z,-658,[43,41,41,41,38+(z-944)/10,33,33,33,33,33]);
-  row(980,-658,[44,41,41,41,41,37,34,33,33,33]);
+    row(z,-658,[43,41,41,41,z===968?39.8:38+(z-944)/10,z===968?33.7:33,33,33,33,33]);
+  row(980,-658,[44,41,41,41,41,37.8,35.6,33,33,33]);
   for(const z of [992,1004,1016,1028])
-    row(z,-646,[41,41,41,41,41,41,36]);
+    row(z,-646,[41,41,41,41,41,z===992?39.25:41,36]);
 }
 const rect=(x,z,X,Z)=>[[x,z],[x,Z],[X,Z],[X,z]],arc=(x,z,a,b=a,wiggle=0)=>
   Array.from({length:48},(_,i)=>{
@@ -48,7 +50,7 @@ const segment=(a,b,r)=>{
     [b[0]+v*f,b[1]-u*f],[a[0]+v*f,a[1]-u*f]];
 };
 const beds=[[-645,879,1.3,4],[-620,874,1.7,9],[-635,902,1.3,6],
-  [-649,917,4,2.5],[-598,920,5,2.4],[-556,929,6,3.8],[-642,974,5,3],
+  [-649,917,4,2.5],[-598,920,5,2.4],[-556,929,6,3.8],[-644,974,3.8,3],
   [-607,967,2,4],[-604,989,1.5,3],[-559,866,5.6,2],[-578,864,4,2],
   [-652,865,5,2],[-678,862,3,2]].map(q=>arc(...q));
 const pool=arc(-634.8,952,9.4,10.4,.104);
@@ -58,19 +60,33 @@ const walks=[drive,segment([-619,921],[-570.5,930],1.64),
   segment([-628,928],[-619,944],1.62),segment([-619,944],[-615.4,977],1.62),
   segment([-636,927],[-650,945],1.15),segment([-650,945],[-648,963],1.15),
   segment([-648,963],[-616,976],1.15)];
+// Paired outside and inside edges of the red-brown apron. The wide
+// southwest shoulder is visible in both vertical views. See docs/xiaofeng.md.
+const returnEdges=[
+  [-637.5,966.9,-633,968.7],[-639,979,-634.5,980],[-645.5,992,-640,993],
+  [-644,1014,-640,1013],[-641,1022,-636.2,1016],[-633,1028,-629,1021],
+  [-625,1030,-624,1025.5],[-606,1030,-606.5,1025.5],[-597,1026,-600,1021],
+  [-587.5,1016,-592,1014],[-586.5,993,-591,994],[-587.5,981,-592,984],
+  [-593,976,-595,980.5],[-604,974.5,-604,979],[-616,974.6,-616,979]
+];
+const apron=returnEdges.slice(1).map(([x,z,u,v],i)=>{
+  const [a,b,c,d]=returnEdges[i];
+  return [[a,b],[x,z],[u,v],[c,d]];
+});
 const starts=[848.4,853,853.38,929,975];
 const landings=xiaofengSites.map(({x,z},i)=>rect(x-2.65,starts[i],x+2.65,z-20.9));
 const trees=[[-645,879],[-620,874],[-635,902],[-649,917],[-598,920],[-556,929],
-  [-642,974],[-607,967],[-604,989],[-559,866],[-578,864],[-652,865],[-678,862],
+  [-644,974],[-607,967],[-604,989],[-559,866],[-578,864],[-652,865],[-678,862],
   [-649,872],[-639,865],[-620,891],[-638,889],[-642,912],[-605,911],[-577,910],
   [-556,908],[-530,908],[-534,919],[-545,925],[-559,937],[-585,935],[-596,943],
   [-631,967],[-641.3,964],[-622,952],[-625,939],[-641,940],[-620,965],[-649,980],
-  [-638,988],[-628,990],[-603,1020],[-629,1022],[-636,1021],[-588,994],[-585,984],
+  [-633.8,988],[-628,990],[-603,1020],[-629,1018],[-634,1017],[-582,994],[-585,984],
   [-653,909],[-680,876],[-691,881],[-631,981],[-523,874],[-539,862],[-569,860],
   [-586,860],[-601,861],[-614,860],[-684,855]].map(([x,z],i)=>({x,z,k:i%4?0:1,s:.71+i%5*.091}));
-export const xiaofengMap={decks:[...walks,...landings],beds,pools:[pool],courts:[court],trees};
+export const xiaofengMap={decks:[...walks,...landings,...apron],beds,pools:[pool],courts:[court],trees};
 export function xiaofengBlocked({x,z,k}){
   if(x< -697||x> -513||z>1032||z<846)return false;
+  if(z>=966&&k<3&&x>=-647&&x<=-585&&apron.some(p=>inside(p,x,z)))return true;
   if(z<855&&k>=3)return false;
   if(z<851)return x< -645||Math.abs(x+628)<5;
   return x>=-697+Math.max(0,Math.min(46,(z-894)*.77))&&
@@ -90,12 +106,13 @@ function pad(i,x,z,ground){
   return Math.max(y,y+(s.y+.12-y)*f);
 }
 export function xiaofengLift(x,z,ground){
-  if(x< -669||x> -540||z<848||z>985)return 0;
+  if(x< -669||x> -540||z<848||z>1030)return 0;
   for(let i=0;i<5;i++)if(inside(landings[i],x,z))return pad(i,x,z,ground)-ground(x,z);
   if(Math.hypot(x+628,z-920)<10.5)return .132;
   if(inside(drive,x,z))return approachHeight(x,z,ground)-ground(x,z);
   if(inside(xiaofengParking,x,z)||inside(xiaofengApron,x,z))return .08;
   for(let j=1;j<walks.length;j++)if(inside(walks[j],x,z))return .08+j*.007;
+  if(z>=966&&apron.some(p=>inside(p,x,z)))return .077;
   return 0;
 }
 
@@ -156,6 +173,7 @@ export function makeXiaofengGrounds(W){
     }
     z=Z;
   }
+  for(const p of apron)surface(W,p,.077,'#be9581');
   surface(W,xiaofengApron,.08,'#b1aeaa');
   compactPorticos(W,xiaofengSites);
   surface(W,xiaofengParking,.08,'#afb3bd');

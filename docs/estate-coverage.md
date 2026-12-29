@@ -34,7 +34,7 @@ Starting on [绿怡南路](../index.html#survey/-456/82/180/-8/62/3), follow lan
 
 Each of the 278 lines wholly inside the ring is counted once, by midpoint. Each of the 4,647 assembled roofs wholly inside is grouped by centroid. Where game zones overlap, the first matching zone in map order wins. A zero can mean that the entrance road runs along the boundary. The northeast review also counts streets overlapping an area, so its figures need not equal the midpoint counts here.
 
-The two gap columns flag roofs without a reviewed Baidu camera within 45 m and roads without one within 14 m. The 19,493 archived camera records include different dates and adjacent angles. Proximity alone cannot establish visibility. The estate has 940 roof gaps and 56 road gaps. Start a later imagery pass with the numbered gaps below. The original map and street photographs stay out of the game bundle.
+The two gap columns flag roofs without a reviewed Baidu camera within 45 m and roads without one within 14 m. The 19,493 archived camera records include different dates and adjacent angles. Proximity alone cannot establish visibility. The estate has 940 roof gaps and 56 road gaps. The [second pass](estate-gap-review.md) covers these records and identifies the evidence still missing. See the [complete ID list](estate-gap-ids.md). The original map and street photographs stay out of the game bundle.
 
 | Area | Roofs | Roof gaps | Lines | Road and path IDs | Line gaps |
 | --- | ---: | ---: | ---: | --- | --- |

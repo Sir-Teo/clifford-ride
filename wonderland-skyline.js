@@ -5,6 +5,10 @@ import {wallSeed} from './architecture.js';
 import {balconyFloors,separatorWidth} from './wonderland-balconies.js';
 
 const rows={
+  // Above the central rooflights, 13 and 14 share the stepped western
+  // return and paired screen rhythm of 22 and 23. See estate-east-gaps.
+  928:{3:['front',371.7,-754.9,411.2,-755.2],2:['end',371.5,-774.7,371.7,-754.9]},
+  929:{1:['front',411.3,-744.3,450.9,-744.7],0:['join',411.1,-764.2,411.3,-744.3]},
   // Rectangular towers. 23座 partly adjoins 22座 on its west side.
   931:{0:['front',316.1,-624.9,355.8,-625.3],3:['end',315.9,-644.7,316.1,-624.9]},
   930:{3:['front',374.1,-636.8,413.7,-637.2],2:['end',374,-656.7,374.1,-636.8]},
@@ -124,7 +128,7 @@ export function wonderlandSkyline({buf,lin,rng},id,i,a,b,base,fh,floors,par){
     };
     if(kind==='end'||kind==='join'){
       // Blank blades frame one narrow stair stack. Keep the first
-      // 9.4 m of 23座 solid against the return of 22座.
+      // 9.4 m solid at both the 13–14 and 22–23 junctions.
       const start=from+(length-from)*.37,w=kind==='join'?2.78:4.24;
       plane(q,from,length,foot,roof,.072,pale);
       for(const x of [start-.27,start+w+.27])

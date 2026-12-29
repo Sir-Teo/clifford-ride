@@ -775,9 +775,16 @@ function galleries(W){
     // Administration roof. Two much narrower palms frame the SW return.
     if(sx<0&&sz>0){
       plants.push({x,z,k:1,s:1.28},{x:x-3.68,z:z-3.92,k:1,s:1.17});
-    }else plants.push({x,z,k:0,s:sx>0?(sz<0?1.88:1.52):1.08});
-    if(sx>0)plants.push({x:335.35,z:Z+sz*18.39,k:0,s:sz<0?1.7:1.51},
-      {x:323.72,z:Z+sz*(sz<0?25.42:23.53),k:0,s:sz<0?1.72:1.33});
+    }else if(sx<0)plants.push({x,z,k:0,s:1.08});
+    else{
+      // In the flyover at 00:05–00:07 the crowns overlap behind
+      // the gallery and mask the side walls. Keep all six trunk sites.
+      const north=sz<0;
+      plants.push(
+        {x,z,k:0,s:north?2.19:1.92,crown:0,crownPose:{stretch:.86,azimuth:.47}},
+        {x:335.35,z:Z+sz*18.39,k:0,s:north?2.03:1.94,crown:1,crownPose:{stretch:.81,azimuth:1.85}},
+        {x:323.72,z:Z+sz*(north?25.42:23.53),k:0,s:north?2.02:1.79,crown:1,crownPose:{stretch:.87,azimuth:3.61}});
+    }
   }
   for(const s of [-1,1]){
     // The tendrils obscure the join between the gallery and the portico.

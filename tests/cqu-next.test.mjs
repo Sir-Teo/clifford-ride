@@ -11,7 +11,7 @@ const counts=[
   [6,45,9,14], [7,34,7,19], [8,43,13,12], [9,28,7,9],
   [10,24,9,11], [11,24,6,10], [12,26,9,17], [13,27,7,18],
   [14,36,8,8], [15,42,4,6], [16,36,11,5], [17,26,5,21],
-  [18,37,4,11], [19,26,9,17], [20,22,9,21], [21,25,9,18]
+  [18,37,4,11], [19,26,9,17], [20,22,10,20], [21,25,9,18]
 ];
 const sites=fitCqu(cquSites,()=>0);
 const near=(a,b)=>Math.abs(a-b)<1e-6;
@@ -78,5 +78,6 @@ test('C区 roof landmarks retain their observed positions from north to south',(
   assert.deepEqual(at(13,1,1,2),[pale,pale]);
   assert.deepEqual(at(16,0,-1,0),[red,red]);
   assert.deepEqual(at(18,1,1,1),[buff,pale]);
+  assert.deepEqual(at(20,1,-1,1),[buff,'.']);
   assert.deepEqual(at(21,1,1,2),['?',blue]);
 });

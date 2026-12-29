@@ -1,5 +1,6 @@
 // The track, school hall and basketball courts occupy a terrace cut into
 // the hill. Source plan signatures use decimetres, from OpenStreetMap.
+import {yardSurface} from './yuxian-yard.js';
 import {sceneBuildings} from './hupan-site.js';
 import {yuxianPlan} from './yuxian-school.js';
 import {nurseryPlan} from './yuxian-nursery.js';
@@ -26,7 +27,9 @@ function grade({H,nx,nz,step},box){
       // Keep the playing fields away from the foundation of 3栋 at the
       // hill’s southeast foot. The forest can rise more slowly to the west.
       const south=416-60*smooth((x-1034)/72);
-      const f=smooth((x-(edge-78))/78)*smooth((south-z)/(south-332));
+      // Carry the school terrace under the parking row at the rear.
+      const rear=x>=1010&&x<=1094?344:332;
+      const f=smooth((x-(edge-78))/78)*smooth((south-z)/(south-rear));
       if(x>=1118&&z<=236){
         // Preserve all samples used by the turning lane at z=168.
         if(z===164||z===176&&x>=1130)continue;
@@ -63,7 +66,9 @@ export function yuxianModel(data,terr,box){
 export function schoolGround({x,z,k}){
   // Unmarked generated cars on the west kerb occupied the steps and
   // obscured the portal as soon as the rider turned towards the nursery.
-  if(k===4)return x>1164&&x<1170&&z>180&&z<198;
+  if(k===4)return x>1164&&x<1170&&(z>180&&z<198||
+    x===1167.6&&(z===103.2||z===109.4)||x===1167.7&&z===140.4||x===1167.8&&z===152.8);
+  if(k<=2&&yardSurface(x,z))return true;
   if(k>2||x<946||x>1180||z<158||z>338)return false;
   return x>=950&&x<1099&&z<230||
     x>=1111&&x<1168&&z<=239||

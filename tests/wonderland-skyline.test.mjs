@@ -15,9 +15,10 @@ for(let id=926;id<=949;id++){
   });
 }
 
-test('eight mapped towers expose the expected faces toward the field and 18街',()=>{
+test('ten towers expose the expected faces toward the field, 18街 and inner court',()=>{
   assert.deepEqual(surfaces.map(([id,i])=>[data.buildings[id][3],i]),
-    [['22座',2],['22座',3],['21座',0],['21座',3],['23座',0],['23座',1],
+    [['13座',2],['13座',3],['14座',0],['14座',1],
+     ['22座',2],['22座',3],['21座',0],['21座',3],['23座',0],['23座',1],
      ['20座',0],['20座',2],['20座',7],['19座',0],['19座',1],['24座',0],['24座',10],
      ['10座',0],['10座',2],['10座',7],['9座',0],['9座',1]]);
   for(const [id,i,a,b] of surfaces){
@@ -52,8 +53,8 @@ test('the lower lobby stays clear and the two tall vents step above each twin bl
         assert.ok(d<1.31&&d>=-3.81);
         assert.ok(y>base+2.9&&y<roof+4.83);
       }
-      if(id===932&&i===0&&A[2]< -636.8){
-        // 23座 abuts the east end of 22座. Projecting detail here
+      if((id===932&&A[2]< -636.8||id===929&&A[2]< -755.2)&&i===0){
+        // Both pairs meet at the western return. Projecting detail here
         // would pierce its wall at the shared part of the west face.
         assert.equal(m,'plain');
         assert.ok(Math.abs(A[0]-a[0])<.01);
@@ -69,9 +70,10 @@ test('the lower lobby stays clear and the two tall vents step above each twin bl
       assert.ok(guards>=30*tall);
     }else if(side){
       assert.equal(tall+short,0);
-      const stair=id===930||id===931||id===932;
+      const stair=id>=928&&id<=932;
       assert.equal(guards,stair?30:0);
-      assert.equal(seeds.size,stair?id===932?1:2:3);
+      const joined=id===929||id===932;
+      assert.equal(seeds.size,joined?1:stair?2:3);
     }else{
       assert.equal(tall,0);
       assert.equal(short,2);
@@ -105,12 +107,12 @@ test('distant glazing stays ahead of its solid back wall at grazing angles',()=>
   }
 });
 
-test('compact balconies and screens follow the 18 surveyed edges with no extra building sheets',async()=>{
+test('compact balconies and screens follow the 22 surveyed edges with no extra building sheets',async()=>{
   const {default:roofs}=await import('../data/compact.json',{with:{type:'json'}});
   const {compactWonderland}=await import('../compact-wonderland.js');
   const {schoolPlan}=await import('../wonderland-skyline.js');
   const matched=[],screens=[];
-  let quads=0;
+  let quads=0,innerQuads=0,outerPair=0;
   for(const t of roofs){
     const solid=[],windows=[];
     const batch=out=>({quad:(...a)=>{out.push(a);quads++}});
@@ -124,6 +126,8 @@ test('compact balconies and screens follow the 18 surveyed edges with no extra b
       copy.p[i][0]+=.01;
       assert.equal(schoolPlan(copy.p),undefined);
     }
+    if(id===928||id===929)innerQuads+=windows.length+solid.length;
+    if(id===930||id===932)outerPair+=windows.length+solid.length;
     const roof=t.top;
     for(const [a,b,c,d,n,uv,col] of [...windows,...solid]){
       assert.ok([a,b,c,d,n,uv,col].flat(2).every(Number.isFinite));
@@ -140,6 +144,8 @@ test('compact balconies and screens follow the 18 surveyed edges with no extra b
     assert.equal(compactWonderland({...t,floors:32}),undefined);
   }
   assert.deepEqual(matched.sort(),surfaces.map(([id,i])=>[id,i]).sort());
-  assert.equal(screens.length,8);
-  assert.ok(quads<=242,'stay within the cost of the generic window and roof fins');
+  assert.equal(screens.length,12);
+  assert.equal(innerQuads,outerPair);
+  assert.ok(innerQuads<=77);
+  assert.ok(quads-innerQuads<=242,'stay within the cost of the generic window and roof fins');
 });

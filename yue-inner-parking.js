@@ -1,6 +1,6 @@
 // Back-to-back parking southwest of the upper service drive. See
 // docs/estate-kornville.md for the three generations of imagery.
-import {D} from './world.js';
+
 
 const u=30/Math.hypot(30,40.4),v=40.4/Math.hypot(30,40.4);
 const x0=-807.8,z0=549.3;
@@ -8,15 +8,18 @@ export const innerPoint=(d,t)=>[x0+d*u-t*v,z0+d*v+t*u];
 // The short end aisles link to the existing road. The outer return keeps
 // an unbroken walking line behind both rows of parked cars.
 const start=8.1,pitch=2.96,slots=9,end=start+pitch*slots;
-const active=()=>D?.yue&&D.roads[1113]?.[5]?.slice(-4).join()==='-8078,5493,-7778,5897';
+let active=false;
+export function prepareInnerParking(data){
+  active=!!data.yue&&data.roads[1113]?.[5]?.slice(-4).join()==='-8078,5493,-7778,5897';
+}
 export function innerApron(x,z,pad=0){
-  if(x< -825||x> -778||z<546||z>600||!active())return false;
+  if(x< -825||x> -778||z<546||z>600||!active)return false;
   const a=x-x0,b=z-z0,d=a*u+b*v,t=b*u-a*v;
   return d>=2.4-pad&&d<=end+5.7+pad&&t>=2.16-pad&&t<=19.1+pad;
 }
 
 export function innerParked(){
-  if(!active())return [];
+  if(!active)return [];
   const cars=[],swatches=[[.77,.76,.72],[.043,.04,.041],[.4,.42,.43],[.072,.094,.121]];
   for(const side of [0,1]){
     for(let j=0;j<slots;j++){
@@ -29,7 +32,7 @@ export function innerParked(){
   return cars;
 }
 export function innerPaving({buf,ground,lin,box}){
-  if(!active())return;
+  if(!active)return;
   const pos=(d,t,h)=>{
     const [x,z]=innerPoint(d,t);
     return [x,ground(x,z)+h,z];

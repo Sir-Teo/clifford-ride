@@ -4,6 +4,7 @@ import data from '../data/world.json' with {type:'json'};
 import compact from '../data/compact.json' with {type:'json'};
 import * as W from '../world.js';
 import {qingyiCircle} from '../qingyi-circle.js';
+import {seg} from '../navigation.js';
 
 W.setData(data);
 W.prepRoads();
@@ -22,7 +23,7 @@ const radius=(x,z)=>Math.hypot(x+314.5,z+242.45);
 
 test('the central circle has a level pool, five cups and a tilted spout within the collision ring',()=>{
   const {batches,plinths}=site;
-  const walls=site.walls.filter(([x])=>x> -350);
+  const walls=site.walls.filter(([x,z])=>radius(x,z)<19);
   const water=vertices(batches.yueWater),metal=vertices(batches.metal);
   const level=water[0][1];
   assert.ok(water.every(([x,y,z])=>y===level&&y>W.ground(x,z)+.15));
@@ -30,10 +31,11 @@ test('the central circle has a level pool, five cups and a tilted spout within t
   assert.equal(plinths.filter(([m,x,y,z])=>m==='plain'&&radius(x,z)>1).length,5);
   assert.ok(metal.some(([x,y,z])=>y>level+3.98&&z> -241.55&&Math.abs(x+314.5)<.07));
   assert.ok(metal.some(([,y,z])=>y>level+2.85&&z> -240.75));
-  assert.equal(walls.length,48);
+  assert.equal(walls.length,54);
+  assert.equal(walls.filter(([x,z])=>radius(x,z)<16).length,6);
   for(const [i,[x,z,X,Z]] of walls.entries()){
     const [u,v]=walls[(i+1)%walls.length];
-    assert.ok(Math.abs(radius(x,z)-18.05)<1e-6&&Math.hypot(X-u,Z-v)<1e-6);
+    assert.ok([18.05,15.04].some(r=>Math.abs(radius(x,z)-r)<1e-6)&&Math.hypot(X-u,Z-v)<1e-6);
   }
   assert.ok(Object.values(batches).reduce((n,b)=>n+b.nv,0)<9000);
   for(const b of Object.values(batches)){
@@ -102,5 +104,26 @@ test('the low enclosure and iron deck sit within the northern cut, clear of the 
   }
   assert.ok(site.boxes.some(([m,x,y,z,w,h])=>m==='metal'&&w===1.555&&h===.057));
   const noDeck=build(compact.filter(t=>t.name!=='六街10栋'));
-  assert.equal(noDeck.walls.length,48);
+  assert.equal(noDeck.walls.length,62);
+});
+
+test('the path passes both sets of seats and enters all three openings while the water remains blocked',()=>{
+  const walls=site.walls.filter(([x,z])=>radius(x,z)<25);
+  const cars=site.items.filter(t=>t.k===4&&t.z> -300);
+  const clearance=(r,a)=>{
+    const x=-314.5+r*Math.cos(a),z=-242.45+r*Math.sin(a);
+    return Math.min(...walls.map(([u,v,X,Z])=>seg(x,z,[u,v],[X,Z])[0]));
+  };
+  for(let i=0;i<360;i++)assert.ok(clearance(19.53,i*Math.PI/180)>1.1);
+  for(const i of [3,43,71]){
+    const a=i*Math.PI/48;
+    for(let r=15.7;r<=19.53;r+=.1)assert.ok(clearance(r,a)>.56);
+    assert.ok(clearance(15.04,a)<.05);
+  }
+  const tableEdges=walls.filter(([x,z])=>radius(x,z)>20);
+  assert.equal(tableEdges.length,8);
+  for(const [x,z] of tableEdges){
+    assert.ok(radius(x,z)<23.3);
+    assert.ok(cars.every(t=>Math.hypot(x-t.x,z-t.z)>3.2));
+  }
 });

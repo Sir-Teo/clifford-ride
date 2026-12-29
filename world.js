@@ -1,3 +1,4 @@
+import {joinKangyiApproach} from './kangyi-apron.js';
 import {Buf as MeshBuffer,lin} from './mesh-buffer.js';
 import {villaVergePlan,villaMargins,villaOffset} from './fuyi-verge.js';
 import {islandPlan,islandFloor,islandCut} from './kornville-island.js';
@@ -183,7 +184,7 @@ import {waterClubModel} from './water-club.js';
 import {edgeMesh} from './terrain-edge.js';
 import {plantShade,marginMask,turfMaterial} from './turf.js';
 import {hillsideBase} from './hillside-base.js';
-import {academyModel,academyWall} from './academy-site.js';
+import {academyModel,academyWall,joinPlazaWalk} from './academy-site.js';
 import {internationalDoorWall} from './international-plan.js';
 import {gymDoorWall} from './school-apron.js';
 import {upperDoorWall} from './upper-entry.js';
@@ -270,6 +271,7 @@ import {approachGrade} from './approach-grade.js';
 import {innerFuningPlan,innerCut} from './funing-inner-plan.js';
 import {funingGardenPlan,funingGardenCut} from './funing-garden-grade.js';
 import {funingGrade} from './funing-grade.js';
+import {prepareInnerParking} from './yue-inner-parking.js';
 import {yueLoop,yueHatch,yueParking,yueThroat} from './yue-stop.js';
 import {yueGrade} from './yue-grade.js';
 import {westernGrade} from './western-grade.js';
@@ -1007,6 +1009,9 @@ export function prepRoads(overlay=junctions){
     roads.push({i,c:sixth||bend||twin||round||channel?8:walk||court||orchard||promenade?9:r[0],w:promenade?2.8:sixth||twin||bend?sixthWidth:channel?2.2:round||orchard?2.6:court?1.8:walk?2.4:r[1],s:r[2],one:r[3],n,p,L,len:L[L.length-1]});
     if(widths)roads[i].widths=widths;
   });
+  prepareInnerParking(D);
+  joinKangyiApproach(roads);
+  if(D.academy)joinPlazaWalk(roads);
   // Both red discs face the pool at the northern fork. Beyond that
   // point the western side of the loop carries traffic in both directions.
   if(D.shan)roads[15].inboundEnd=roads[15].L[6];

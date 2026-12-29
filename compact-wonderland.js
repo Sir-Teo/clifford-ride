@@ -1,4 +1,4 @@
-// The eight tower silhouettes across 学院路 in Photo 7. Reuse the
+// Eight 学院路 towers in Photo 7 and two inner towers. Reuse the
 // existing tower windows, room lights and roof sheet for every face.
 import {schoolPlan,frontLayout} from './wonderland-skyline.js';
 import {shoppingCentre,wallSeed} from './architecture.js';

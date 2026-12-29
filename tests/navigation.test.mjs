@@ -78,6 +78,12 @@ test('fifteen shared garden junctions and the avenue approach match the fitted n
     // parking and meets the adjacent node on the same roundabout.
     if(i===67)expected.splice(6,0,[-315.8,-591.5]);
     if(i===647)expected.splice(3,0,[-451.9,849.8]);
+    // A through street gains a vertex where the side arm meets it.
+    const school=[278.014859437751,-152.3],fountain=[-300.6914691943128,478.9];
+    if(i===409)expected.splice(4,0,school);
+    if(i===584)expected[1]=school;
+    if(i===85)expected.splice(7,0,fountain);
+    if(i===618)expected[1]=fountain;
     if(i===85)expected[0]=[-309.9,812-142.2*2.3/301.5];
     if(i===494)expected.splice(1,0,[-309.9,812-142.2*2.3/301.5]);
     if(i===6)expected.splice(4,0,[-456.3,90.2-20.6*.73/141.9],[-335,89.47],[-313.3,89.5],[-300,89.29]);

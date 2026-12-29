@@ -1,20 +1,21 @@
 // North-facing Baidu panoramas, 2 May 2017. See docs/funing-road.md.
 // The red and black cars occupy the eastern shoulder, away from the
 // kindergarten stairs. The southern arm continues to the newer school.
+import {yardSurface} from './yuxian-yard.js';
 const green='#177963',iron='#43494a',stone='#d7cfc0';
 const blue=[.022,.036,.069],white=[.91,.895,.869],black=[.017,.019,.024];
 
 export function funingItems(){
   const items=[];
   for(const [x,z,parkModel,s,c] of [
-    [1174.06,197.96,0,-.018,black],[1174.02,191.75,0,.023,[.61,.043,.033]],
-    [1173.99,180.4,2,Math.PI,white],[1168.13,176.75,0,.02,[.51,.52,.55]],
+    [1175.02,197.96,0,-.018,black],[1175.02,191.75,0,.023,[.61,.043,.033]],
+    [1174.99,180.4,2,Math.PI,white],[1167.15,176.75,0,.02,[.51,.52,.55]],
     [1187.54,212.19,0,.17,white],[1190.52,212.32,6,3.31,[.29,.32,.36]],
     [1193.57,212.21,1,.14,black],[1199.4,212.24,2,.12,white],
     [1202.32,212.31,0,3.23,blue]
   ])items.push({x,z,k:4,s,c,parkModel});
   for(const [z,s,c] of [[196.74,2.12,black],[197.81,2.02,blue],[198.99,1.93,black],
-    [200.18,2.11,[.065,.062,.071]]])items.push({x:1167.96,z,k:5,s:s-Math.PI,c});
+    [200.18,2.11,[.065,.062,.071]]])items.push({x:1167.18,z,k:5,s:s-Math.PI,c});
   // Crown heights and colours are estimated. Leave the centre of the
   // portal clear from the other side of the street in both modes.
   for(const [i,[x,z,s]] of [[1163.65,176.52,.79],[1163.94,196.5,.76],[1163.79,201.6,.78],
@@ -35,6 +36,7 @@ export function funingCut(x,z){
 }
 
 export function funingLift(x,z){
+  if(yardSurface(x,z))return .092;
   if(x<955||x>1206||z<164||z>282.55)return 0;
   if(funingCut(x,z))return .158;
   if(x>=1161.96&&x<=1164.85&&z>=184.1&&z<=192.68)return .251;

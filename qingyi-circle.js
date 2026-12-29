@@ -101,6 +101,11 @@ function fountain(site,items){
   };
   const edge=(a,r,d)=>Math.max(ground(...polar(plaza,r,a))+d,level+d-.73);
   const burgundy=[.75,.124,.34],green=[.87,.77,.68];
+  // The ground photograph shows the bare track on the east. Earlier
+  // aerial releases show breaks through the hedge down to the pool.
+  const cuts=[2,42,70],soil=lin('#f0bf81'),track=buf('lane',x,z);
+  const worn=(u,d)=>19.53+d+.067*Math.sin(7*u)+.048*Math.sin(29*u);
+  const beds=[[15.36,17.11,.84,burgundy],[17.11,18.05,.49,green]];
   for(let i=0;i<n;i++){
     const a=i*tau/n,t=(i+1)*tau/n,m=(a+t)/2,out=[Math.cos(m),0,Math.sin(m)];
     const section=(b,r,R,h,H,col,N=up)=>{
@@ -119,9 +124,37 @@ function fountain(site,items){
     section(tile,14.46,14.46,-.06,.176,blue,[-out[0],0,-out[2]]);
     section(tile,14.46,15.03,.176,.176,cap);
     section(tile,15.03,15.03,.176,-1.38,wall,out);
+    // An uneven grass edge and a level crossing at each spoke. Ground
+    // falls towards the east, so sample each corner of the apron.
+    const spoke=cuts.includes(i-i%2);
+    function strip(inner,outer,colour){
+      const q=[[a,inner],[t,inner],[t,outer],[a,outer]].map(([u,r])=>{
+        const d=typeof r==='number'?r:r(u);
+        return P(d,ground(...polar(plaza,d,u))+.026,u);
+      });
+      track.quad(...q,up,q.map(([x,,z])=>[x*.29,z*.29]),colour);
+    }
+    const inner=u=>worn(u,-.294+.071*Math.cos(13*u));
+    strip(inner,u=>worn(u,.294+.044*Math.cos(17*u)),soil);
+    if(spoke){
+      strip(14.98,inner,soil);
+      if(i%2===0){
+        const end=a+2*tau/n;
+        const lip=angle=>polar(plaza,15.04,angle);
+        walls.push([...polar(plaza,18.05,a),...lip(a)],[...lip(a),...lip(end)],
+          [...lip(end),...polar(plaza,18.05,end)]);
+      }
+      for(const [r,R,h,col] of beds){
+        const side=i%2?1:-1,u=side>0?t:a;
+        const base=ground(...polar(plaza,r,u))-.09,top=edge(u,(r+R)/2,h);
+        const q=[P(r,base,u),P(R,base,u),P(R,top,u),P(r,top,u)];
+        hedge.quad(...q,[side*Math.sin(u),0,-side*Math.cos(u)],[[0,0],[1,0],[1,.5],[0,.5]],col);
+      }
+      continue;
+    }
     // Concentric clipped borders. The higher foliage is inside the lime
     // hedge. Sink both beds into the bank on the lower side of the plot.
-    for(const [r,R,h,col] of [[15.36,17.11,.84,burgundy],[17.11,18.05,.49,green]]){
+    for(const [r,R,h,col] of beds){
       const high=u=>edge(u,(r+R)/2,h+.041*Math.sin(45*u)+.036*Math.sin(19*u));
       section(hedge,R,R,u=>ground(...polar(plaza,R,u))-.055,high,col,out);
       section(hedge,r,R,high,high,col);
@@ -142,6 +175,32 @@ function fountain(site,items){
   for(const [dy,w] of [[1.08,.35],[.998,.58],[.945,.53],[.861,.54]])
     box('white',X+.022,h+dy,Z,.006,.016,w,'#cbddd6');
   kettle(site,level);
+  plazaSeats(site);
+}
+
+// Residential listings place tables and seats on the main square. The
+// two clusters sit in gaps in the parked cars, outside the entire track.
+function plazaSeats({ground,box,cyl,walls}){
+  const stone='#ddd6c6',base='#b8ac99',wood='#876044';
+  for(const degrees of [117,204]){
+    const a=degrees*tau/360,[x,z]=polar(plaza,22.04,a),c=Math.cos(a),s=Math.sin(a);
+    const row=(u,v)=>[x+u*c-v*s,z+u*s+v*c],y=ground(x,z);
+    cyl('white',x,y-.066,z,.272,.207,base,10,.186);
+    cyl('white',x,y+.121,z,.148,.534,stone,10);
+    cyl('white',x,y+.638,z,.512,.122,stone,18);
+    for(const side of [-1,1])for(const axis of [0,1]){
+      const [X,Z]=row(axis?0:side*.911,axis?side*.911:0),Y=ground(X,Z);
+      const yaw=-a+axis*Math.PI/2;
+      box('plain',X,Y-.072,Z,.301,.424,.386,base,yaw);
+      box('white',X,Y+.332,Z,.408,.064,.532,stone,yaw);
+      for(const d of [-.116,0,.116]){
+        const [p,q]=row(axis?0:side*.911+d,axis?side*.911+d:0);
+        box('metal',p,Y+.396,q,.102,.048,.496,wood,yaw);
+      }
+    }
+    const ring=[[-1.11,-1.11],[1.11,-1.11],[1.11,1.11],[-1.11,1.11]].map(t=>row(...t));
+    ring.forEach((p,i)=>walls.push([...p,...ring[(i+1)%4]]));
+  }
 }
 
 function parking({patch,rng,ground,lin,buf},items,circle){

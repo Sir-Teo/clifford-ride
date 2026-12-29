@@ -103,3 +103,30 @@ test('uphill booth and side barrier leave a clear ride beside a graded parking r
   for(let z=856;z<881;z+=.25)for(const x of [-630,-628,-626])
     assert.ok(Math.abs(floor(x,z+.25)-floor(x,z))<.05);
 });
+
+test('southern apron stays inside the estate, wraps the tower and meets both garden paths',()=>{
+  const ring=W.pts(d.estate[0]);
+  const route=[[-635.25,967.8],[-636.75,979.5],[-642.75,992.5],
+    [-642,1013.5],[-638.6,1019],[-631,1024.5],[-624.5,1027.75],
+    [-606.25,1027.75],[-598.5,1023.5],[-589.75,1015],[-588.75,993.5],
+    [-589.75,982.5],[-594,978.25],[-604,976.75],[-615.4,976.8]];
+  const south=decks.filter(p=>p.some(([,z])=>z>985));
+  assert.ok(south.length>0);
+  for(const p of south)for(const q of p){
+    assert.ok(W.inside(ring,...q));
+    assert.ok(!xiaofengSites.some(t=>W.inside(t.p,...q)));
+  }
+  for(const path of [route,[[-628,920],[-619,921],[-570.5,930],[-570.5,938]],
+      [[-628,920],[-628,928],[-619,944],[-615.4,977],[-615.4,982]]]){
+    let y=floor(...path[0]);
+    for(let i=1;i<path.length;i++){
+      const [a,b]=path[i-1],[u,v]=path[i],n=Math.ceil(Math.hypot(u-a,v-b)/.27);
+      for(let j=1;j<=n;j++){
+        const x=a+(u-a)*j/n,z=b+(v-b)*j/n,h=floor(x,z);
+        assert.ok(h>g(x,z)+.07&&Math.abs(h-y)<.16,[x,z,h-y].join());
+        assert.ok(!xiaofengSites.some(t=>W.inside(t.p,x,z)));
+        y=h;
+      }
+    }
+  }
+});

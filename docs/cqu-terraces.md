@@ -34,10 +34,10 @@ Each shared stair has two terrace halves in the [site model](../cqu-site.js). A 
 | 6–8 | 122 | 29 | 45 |
 | 9–11 | 76 | 22 | 30 |
 | 12–16 | 167 | 39 | 54 |
-| 17–21 | 136 | 36 | 88 |
-| **6–21** | **501** | **126** | **217** |
+| 17–21 | 136 | 37 | 87 |
+| **6–21** | **501** | **127** | **216** |
 
-The observations combine dates. A patch may be a resurfaced deck or a temporary shade. Colours, heights, walls beneath covers and the exact edges are estimates. The broad rows use a hatch centre 8.42 m from the rear wall. Elsewhere in strips 6–21 that distance is 5.36 m. The model keeps the existing stair counts and outlines, including at tree-covered ends where the last divider is hard to place.
+The [east survey](estate-east-gaps.md) identifies a further buff patch on strip 20. The observations combine dates. A patch may be a resurfaced deck or a temporary shade. Colours, heights, walls beneath covers and the exact edges are estimates. The broad rows use a hatch centre 8.42 m from the rear wall. Elsewhere in strips 6–21 that distance is 5.36 m. The model keeps the existing stair counts and outlines, including at tree-covered ends where the last divider is hard to place.
 
 ## Compact roofs
 

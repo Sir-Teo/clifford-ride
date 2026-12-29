@@ -208,3 +208,23 @@ export function academyLift(x,z,g,base,poolWingBase,west){
   }
   return 0;
 }
+
+// The western path touches the centre of the drop-off drive between
+// two surveyed vertices. Split that straight for the pedestrian graph.
+// Keep both gate station distances and the four lawn paths unchanged.
+export function joinPlazaWalk(roads){
+  const drive=roads[409],path=roads[584];
+  if(drive?.p[3]?.join()!=='277.9,-138'||drive.p[4]?.join()!=='278.1,-162.9'||
+     path?.p.join()!=='301.8,-152.4,278,-152.3')return;
+  const [x,z]=drive.p[3],[X,Z]=drive.p[4],v=path.p[1][1],f=(v-z)/(Z-z);
+  const u=x+f*(X-x);
+  drive.p.splice(4,0,[u,v]);
+  // Accumulate in the same order as restoreMap, even for collinear legs.
+  for(let i=4;i<drive.p.length;i++){
+    const [a,b]=drive.p[i-1],[c,d]=drive.p[i];
+    drive.L[i]=drive.L[i-1]+Math.hypot(c-a,d-b);
+  }
+  drive.len=drive.L.at(-1);
+  path.p[1]=[u,v];
+  path.len=path.L[1]=Math.hypot(u-path.p[0][0],v-path.p[0][1]);
+}

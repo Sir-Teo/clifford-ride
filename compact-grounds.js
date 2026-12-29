@@ -1,3 +1,4 @@
+import {compactKangyiBasin} from './kangyi-apron.js';
 import {makeThird} from './shan-third.js';
 import {compactShanFronts} from './shan-fronts.js';
 import {makeShanSteps} from './shan-steps.js';
@@ -182,6 +183,7 @@ export function compactGrounds(site){
     const ball=(m,x,y,z,r,c)=>e.put(m,globe,e.at(x,y,z,0,0,0,[r,r,r]),c);
     items.push(...kangyiFrontages({...e,ball},D.kangyi.sites));
     pearlFountain(e);
+    compactKangyiBasin(e);
   }
   if(D.mingdu){
     makeMingduGate({...e,cv:site.cv,compact:true});

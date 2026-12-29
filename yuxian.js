@@ -3,6 +3,7 @@ import {funingVerge} from './funing-verge.js';
 import {gallery,schoolBase,nurseryBase} from './yuxian-site.js';
 import {yuxianSchool} from './yuxian-school.js';
 import {nurserySchool} from './yuxian-nursery.js';
+import {yuxianYard} from './yuxian-yard.js';
 import {yuxianSports} from './yuxian-sport.js';
 
 const shell='#f2eee4',slate='#27383e',tint='#354742';
@@ -174,5 +175,5 @@ export function makeYuxian(env,areas){
   eastGate(env);
   for(const s of gallery)register('gallery',{...s,lo:schoolBase-.35,top:schoolBase+s.height},false);
   yuxianSports(env,areas);
-  return funingVerge(env);
+  return funingVerge(env).concat(yuxianYard(env));
 }
