@@ -146,3 +146,40 @@ test('uploaded private buffers are discarded immediately without detaching a nei
   attr.onUploadCallback();
   assert.equal(shared.at(-1),77);
 });
+
+test('opposite trim tiles independently cull for camera and sun after upload',()=>{
+  const d=closeDetails(),scene=new T.Scene(),metal=new T.MeshStandardMaterial();
+  for(const x of [-46,46]){
+    const batch=d.batch('metal',x,18,W.Buf);
+    for(let i=0;i<3500;i++){
+      const h=i%10;
+      batch.quad([x,h,18],[x+.4,h,18],[x+.4,h+.2,18],[x,h+.2,18],normal,unit,rgb);
+      if(i<330)d.box('metal',x,h,18,.04,.3,.06,rgb,0,0,0);
+    }
+  }
+  d.flush(scene,{metal},()=>true);
+  const [p,a,q,b]=scene.children;
+  assert.equal(a.geometry,b.geometry);
+  const camera=new T.PerspectiveCamera(40,1,.1,130),sun=new T.OrthographicCamera(-15,15,15,-15,.1,130);
+  for(const m of [a,b])for(const attr of [m.instanceMatrix,m.instanceColor])attr.onUploadCallback();
+  for(const m of [p,q])for(const attr of [m.geometry.index,...Object.values(m.geometry.attributes)])attr.onUploadCallback();
+  for(const dir of [-1,1,-1]){
+    for(const [eye,x] of [[camera,dir*46],[sun,-dir*46]]){
+      eye.position.set(x,5,59);eye.updateMatrixWorld();
+    }
+    d.update(camera,230);
+    for(const [m,side] of [[p,-1],[a,-1],[q,1],[b,1]]){
+      const count=()=>m.isInstancedMesh?m.count:m.geometry.drawRange.count;
+      const all=m.isInstancedMesh?330:21000;
+      m.onBeforeShadow(null,m,camera,sun);
+      assert.equal(count(),dir!==side?all:0);
+      m.onAfterShadow();
+      m.onBeforeRender(null,scene,camera);
+      assert.equal(count(),dir===side?all:0);
+      m.onAfterRender();
+      assert.equal(a.count,330);
+      assert.equal(b.count,330);
+      assert.equal(a.geometry.drawRange.count,Infinity);
+    }
+  }
+});

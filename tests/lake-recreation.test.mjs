@@ -206,3 +206,21 @@ test('the new pier bed stays below the landing without lowering the ride on 713'
   }
   assert.ok(landing>850);
 });
+
+test('the bank opposite the short pontoon meets the back of the wall and stays out of the lake',()=>{
+  // The 70 cm wide perimeter beam runs from 23 cm below the water to 47 cm above.
+  const start=lake.findIndex(([x,z])=>x===556&&z===801);
+  assert.deepEqual(lake.slice(start,start+3),[[556,801],[540,806],[508,812]]);
+  for(const i of [start,start+1]){
+    const a=lake[i];
+    const b=lake[i+1],dx=b[0]-a[0],dz=b[1]-a[1],r=.35/Math.hypot(dx,dz);
+    for(let k=0;k<=640;k++){
+      const x=a[0]+dx*k/640,z=a[1]+dz*k/640;
+      if(x<518.1)continue;
+      const shore=grid(x+r*dz,z-r*dx);
+      assert.ok(shore>level-.23&&shore<level+.47,[x,z,shore].join());
+      assert.ok(grid(x-r*dz,z+r*dx)<level-.01,[x,z].join());
+    }
+  }
+  assert.ok(grid(535.5,806.5)<level);
+});

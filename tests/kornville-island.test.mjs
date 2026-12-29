@@ -14,7 +14,7 @@ W.setData(data);
 W.prepRoads();
 const {D,roads}=W,{roadH,nearRoad}=roadIndex(roads),estate=W.pts(data.estate[0]);
 const {islandCars}=D.kornvilleEntry,batch=new W.Buf(),solids=[],plates=[];
-const inside=(x,z)=>assert.ok(x>=-548&&x<=-495&&z>=692&&z<=757&&W.inside(estate,x,z),[x,z].join());
+const inside=(x,z)=>assert.ok(x>=-548&&x<=-495&&z>=692&&z<=844&&W.inside(estate,x,z),[x,z].join());
 const rotate=(x,z,a,u,v)=>[x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a)];
 const site={...W,buf:()=>batch,solid:(...t)=>solids.push(t),sign:(...t)=>plates.push(t),cyl:(k,x,y,z,r)=>{
   inside(x-r,z-r);inside(x+r,z+r);
@@ -25,14 +25,14 @@ islandGarden(site);
 islandFloor(site);
 
 test('the two private drives turn inside the villa rail, with no route through the gate',()=>{
-  for(const x of [-548,-495])for(const z of [692,757]){
+  for(const x of [-548,-495])for(const z of [692,757,844]){
     inside(x,z);
-    for(const [i,p] of estate.entries())assert.ok(seg(x,z,p,estate[(i+1)%estate.length])[0]>150);
+    for(const [i,p] of estate.entries())assert.ok(seg(x,z,p,estate[(i+1)%estate.length])[0]>(z===844?63:150));
   }
   for(let i=0;i<batch.nv;i++)inside(batch.P[i*3],batch.P[i*3+2]);
   assert.deepEqual(plates.map(t=>t.at(-1).draw.name),['straightAhead','speed20']);
   const rail=solids.filter(([x,z,w,d])=>x===-502.74&&d===.455);
-  assert.equal(rail.length,5);
+  assert.equal(rail.length,9);
   const gate=solids.find(([x,z,w])=>x===-502.74&&w===.168);
   assert.ok(Math.abs(gate[1]-gate[3]/2-727.81)<1e-6);
   let end=gate[1]+gate[3]/2;
@@ -40,7 +40,7 @@ test('the two private drives turn inside the villa rail, with no route through t
     assert.ok(Math.abs(z-w/2-end)<1e-6);
     end=z+w/2;
   }
-  assert.ok(end>753&&nearRoad(-502.74,730.49).e>5);
+  assert.ok(Math.abs(end-769.17)<1e-6&&nearRoad(-502.74,730.49).e>5);
   assert.deepEqual(roads[1099].p.at(-1),[-515.3,710.7]);
   assert.deepEqual(roads[1104].p.at(-1),[-514.2,745.9]);
   assert.equal(islandLift(-499.64,734.29),.042);
@@ -77,6 +77,14 @@ for(const compact of [true,false])test('the poured loop, private tyres and gate 
   for(let x=-534.24;x< -495.86;x+=.207)for(let z=708.7;z<745.94;z+=.161)if(islandLift(x,z)>.11)add(x,z);
   for(const [x,z,,a] of islandCars)for(const u of [-.89,.89])for(const v of [-1.61,1.61])
     add(...rotate(x/10,z/10,a/100,u,v));
+  // Check both margins and the centre of the red walk. Include
+  // path 475 where the old walk height dropped inside the pavement.
+  for(const d of [-.73,0,.73]){
+    for(let x=-502.56;x< -496.23;x+=.13)add(x,771.53+d);
+    for(let z=774;z<825;z+=.22)add(-500.55+d,z);
+    for(let i=0;i<=90;i++)add(-515.55+(15+d)*Math.cos(i*Math.PI/180),825+(15+d)*Math.sin(i*Math.PI/180));
+    for(let z=840.24;z<843.8;z+=.1)add(-515.55,z);
+  }
   for(const k of ['road','lane','kerb','pave','paint','plain','laneIron'])W.mats[k]=new T.MeshBasicMaterial();
   W.makeRoads([],compact);
   W.flush(scene);
@@ -85,6 +93,18 @@ for(const compact of [true,false])test('the poured loop, private tyres and gate 
     const x=X[i],z=Z[i],h=islandLift(x,z);
     // The two existing private drive caps are higher than the court.
     const cap=x< -512&&(z<713||z>742);
-    assert.ok(h>.11&&Math.abs(y-W.ground(x,z)-h)<(cap?.03:.012),[x,z,h,y-W.ground(x,z)].join());
+    assert.ok(h>(z>757?.08:.11)&&Math.abs(y-W.ground(x,z)-h)<(cap?.03:.012),[x,z,h,y-W.ground(x,z)].join());
   }
+});
+
+test('the red bend keeps the shoulder clear and meets the two physical pavement heights',()=>{
+  for(const [x,z,k] of D.items)if(k<=2&&z>=7697&&z<=8438)
+    assert.equal(islandLift(x/10,z/10),0,[x,z].join());
+  const plants=list=>list.filter(([x,z,k])=>k<=2&&x>=-5200&&x< -4960&&z>7570&&z<=8440).length;
+  assert.equal(plants(D.items),plants(data.items));
+  for(const x of [-497.65,-496.82,-496.22])
+    for(const z of [770.9,771.38,771.8])assert.equal(islandLift(x,z),.26);
+  for(const z of [775,785,810,825])for(const d of [-.9,0,.9])assert.ok(islandLift(-500.55+d,z)>=.12);
+  assert.ok(solids.some(([x,z])=>x===-503.02&&z===775.51));
+  assert.equal(roads[475].p.at(-1)[1],770.6);
 });

@@ -1,3 +1,4 @@
+import {westBayWalk} from './lake-grid.js';
 import {campusWalkers,positionOnPath} from './campus-life.js';
 import {eastWalk} from './luyi-east-parking.js';
 import {eastArmLane} from './qingyi-east.js';
@@ -254,8 +255,9 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const end=W.D?.palmWalk?(189-o.d)/4:(a[1]-154)/3;
       const narrow=row?Math.max(0,Math.min(1,end,((W.D.eastLane?308:305)-a[1])/4)):0;
       const nominal=o.cross?o.cross.offset*o.dir:(o.wall?Math.max(0,o.r.w/2-.6):off(o.r,o)+(o.chat?.35:0))*sd+(o.out||0)*Math.sign(sd);
-      const west=!o.rider&&!o.cross&&!o.plan&&o.side===-1&&o.r.i===580&&
-        W.D?.luyiEastCars&&eastWalk(o.r,a[1]);
+      const west=!o.rider&&!o.cross&&!o.plan&&o.side===-1&&(
+        o.r.i===580&&W.D?.luyiEastCars&&eastWalk(o.r,a[1])||
+        o.r.i===621&&westBayWalk(o.r,a[1]));
       const O=o.rider&&W.tunnel?W.tunnel.jinshanOffset(o.r,a[1],nominal):
         west?nominal+(west.offset*sd-nominal)*west.mix:
         narrow?nominal+(3.43*sd-nominal)*narrow:nominal;

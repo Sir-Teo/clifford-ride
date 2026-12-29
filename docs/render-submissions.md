@@ -142,3 +142,18 @@ The small luminous pieces on the 康怡居 entrances, 祈福大道 gate and 青�
 [Look west on 241](../index.html#survey/1241.4/232/270/0/67/1.9). With the same lens and a refreshed shadow pass, the lamp batches in desktop Chromium at 1376 × 820 fell from 125,772 to 792 triangles. In touch WebKit at 540 × 960 they fell from 25,126 to 792. The day and night counts agreed. These figures isolate the bulb material before enabling [ridge occlusion](terrain-ridge-view.md). They measure submissions at this camera. The other four comparison views included the Banshan sign, lake canopies and road 14, where no bulb batches were removed, and the water club, where full fell from 8,458 to 792.
 
 Run `node --test tests/static-range.test.mjs` to check return on approach, zoom, overhead and shadow passes.
+
+## Close architectural trim
+
+The existing 125 m [detail tiles](../detail.js) include railings, panels and other close architectural details. For opaque meshes with at least 1,000 triangles, [trimRange](../static-range.js) checks the box around the whole tile. From 2,000 triangles up, it also groups the 16 × 16 Hilbert grid into 8 × 8 bins by dropping the low two bits of the index. All three triangle corners contribute to the bounds. This adds CPU work and up to 64 bin bounds per eligible mesh. The renderer can release its uploaded arrays. No trim acts as an occluding wall.
+
+For tiles with at least 100 instanced boxes, the renderer can skip the whole batch by setting its instance count to zero. It restores the count after the pass and leaves the shared box geometry alone. The main camera and shadow camera select their own ranges. [Storage tests](../tests/static-storage.test.mjs) exercise opposing camera directions after upload and boxes shared by multiple tiles.
+
+Serve the unbundled checkout locally, set `RIDE_URL` and `CHROMIUM_PATH`, then run [node tests/trim-range.cjs](../tests/trim-range.cjs). Each pair uses one simulation state, one set of uploaded buffers and the same index order. Both renders refresh the shadows. Only the trim visibility callbacks change. This isolates selection from any effect of reordering triangles at construction.
+
+| Profile, 16 views each | Triangles disabled | Triangles enabled | Reduction | Draw calls disabled → enabled |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium 1376 × 820, full | 77,101,036 | 72,589,848 | 5.85% | 18,908 → 18,764 |
+| Touch WebKit 540 × 960, compact | 18,548,803 | 18,020,189 | 2.85% | 8,742 → 8,713 |
+
+All 32 pairs matched byte for byte in RGBA with no WebGL errors. Individual views can vary in draw calls. These totals measure submitted geometry. Frame time and device memory were not measured.

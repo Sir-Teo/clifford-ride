@@ -85,6 +85,11 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
     if(d<=214.5)shore[side<0?0:1].push(d);
   });
   assert.deepEqual(shore,[[19.5,214.5],[19.5,58.5,97.5,136.5,175.5,214.5]]);
+  const lake=[[],[]];
+  W.streetDrains(W.roads[621],shut,(_,point,d,side)=>{
+    if(d>360)lake[side<0?0:1].push(d);
+  });
+  assert.deepEqual(lake,[[370.5,409.5,448.5],[370.5,409.5,448.5]]);
   assert.equal(count,1994);
   assert.equal(triangles,2*count);
   assert.equal(streets.size,119);

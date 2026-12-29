@@ -1,3 +1,4 @@
+import {westBayCut} from './lake-grid.js';
 import {southBayCut} from './lakeview-south.js';
 import {approachCut} from './kangyi-approach.js';
 import {kangyiArcLift} from './kangyi-arc.js';
@@ -1252,6 +1253,7 @@ export function kerbCuts(bays){
     if(D?.avenuePalms&&palmRowCut(r.i,x,z))return true;
     if(D?.qifuTurn&&crossingCut(x,z,r.i))return true;
     if(D?.hujing&&southBayCut(r.i,x,z))return true;
+    if(r.i===621&&westBayCut(r,x,z))return true;
     if(D?.kangyi&&approachCut(r.i,x,z))return true;
     if(D?.kangyi&&r.i===447&&kangyiArcLift(x,z))return true;
     if(D?.avenueApproach&&(avenueCut(x,z,r.i)||circleCut(r.i,x,z)))return true;
@@ -1371,7 +1373,10 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
     const turn=D?.qiTurn&&r.i===90&&side===1&&d===67.5;
     // Keep the slots below the perpendicular bays in the road edge.
     const court=D?.fuyiCourt&&courtCut(r,X,Z);
-    if(!second&&!rim&&!turn&&!court&&[-1.5,0,1.5].some(u=>shut(X+tx*u+nx*.3,Z+tz*u+nz*.3,r,.9)))continue;
+    // The west grass bank replaces the high sidewalk, leaving the low
+    // kerb and both grates sitting on the same road triangles.
+    const bank=D?.lakeviewPassage&&r.i===621&&side>0&&(d===409.5||d===448.5);
+    if(!bank&&!second&&!rim&&!turn&&!court&&[-1.5,0,1.5].some(u=>shut(X+tx*u+nx*.3,Z+tz*u+nz*.3,r,.9)))continue;
     // Reconstruct the outer triangle in ribbon() so even a sloping inlet
     // sits just above the tarmac where the terrain grid changes gradient.
     const height=(u,v)=>ground(X+tx*u+nx*v,Z+tz*u+nz*v);
@@ -2193,7 +2198,7 @@ export function flush(scene){
     scene.add(m);
   }
   cells.clear();
-  details?.flush(scene,mats,prepareBatch,pack);
+  details?.flush(scene,mats,prepareBatch,pack,work);
 }
 // ---------- water
 export const waters=[];export let waterMat;

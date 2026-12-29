@@ -3,7 +3,7 @@
 import {trafficDisc} from './garden-traffic.js';
 import {markers,stopBoard} from './fuyi-wayfinding.js';
 
-function parkingNotice(g,w,h){
+export function parkingNotice(g,w,h){
   g.fillStyle='#18386d';g.fillRect(0,0,w,h);
   g.fillStyle=g.strokeStyle='#edefe8';g.textAlign='center';g.textBaseline='middle';
   g.font='bold '+h*.189+'px sans-serif';

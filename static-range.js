@@ -28,7 +28,7 @@ for(let z=0;z<16;z++)for(let x=0;x<16;x++){
   curve[x+16*z]=order;
 }
 
-function partition(geometry,work) {
+function partition(geometry,work,shift=0) {
   const index = geometry.index.array, points = geometry.attributes.position.array;
   const {min,max} = geometry.boundingBox;
   const sx = 15.999 / (max.x - min.x || 1), sz = 15.999 / (max.z - min.z || 1);
@@ -37,7 +37,7 @@ function partition(geometry,work) {
   for (let i=0; i<index.length; i+=3) {
     const a=index[i]*3;
     const x=(points[a]-min.x)*sx|0, z=(points[a+2]-min.z)*sz|0;
-    const bin=curve[x+16*z];
+    const bin=curve[x+16*z]>>shift;
     ids[i/3]=bin;
     counts[bin]+=3;
     // The first corner chooses a bin. All three corners determine its bounds.
@@ -97,6 +97,25 @@ export function staticRange(mesh,name,work,compact=false) {
     markings.has(name)?780:
     groundFinish.has(name)?(compact?800:1050):0;
   bindRange(mesh,bounds,parts,count,reach);
+}
+
+// Trim tiles are only 125 m across. Group each four successive Hilbert
+// bins to bound the cost at 64 boxes per tile. Tiny panels and shared
+// instances are never used as occluding walls.
+export function trimRange(mesh,work){
+  if(mesh.isInstancedMesh){
+    // All tiles share the same unit box. Only its owner may change the
+    // instance count, never the shared geometry's draw range.
+    const count=mesh.count;
+    if(count<100)return;
+    bindRange(mesh,mesh.boundingBox.clone().expandByScalar(.01),null,count);
+    mesh.onAfterRender=mesh.onAfterShadow=()=>{mesh.count=count};
+    return;
+  }
+  const g=mesh.geometry,count=g.index.count;
+  if(count<3000||mesh.material.transparent)return;
+  const parts=count>=6000?partition(g,work,2):null;
+  bindRange(mesh,g.boundingBox.clone().expandByScalar(.01),parts,count);
 }
 
 // The ground spans the entire estate. Partition its index once and let
@@ -169,6 +188,10 @@ function bindRange(mesh,bounds,parts,count,reach=0){
   function select(frustum,view) {
     if(cuts)cuts.length=0;
     // Buf releases vertex data after upload, so use only precomputed boxes.
+    if(mesh.isInstancedMesh){
+      mesh.count=outside(bounds,frustum,view)?0:count;
+      return;
+    }
     if(outside(bounds,frustum,view))return geometry.setDrawRange(0,0);
     if(!parts)return geometry.setDrawRange(0,count);
     // First discard the invisible prefix and suffix at no draw cost.

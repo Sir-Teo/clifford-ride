@@ -72,7 +72,7 @@ for(const compact of [true,false])test('pergola clearance and contact points in 
     buf:m=>({quad:(a,b,c,d)=>quads.push({m,p:[a,b,c,d]})})};
   lakeviewPassage(site,compact);
   assert.deepEqual(signs[0][0],['湖 景 居','LAKE VIEW']);
-  assert.equal(signs.length,3);
+  assert.equal(signs.length,5);
   assert.ok(quads.some(q=>q.m==='hupanStone'&&q.p.every(([x,,z])=>x>223&&Math.abs(z-697)<2)));
   for(const {p} of quads)for(const [x,y,z] of p)assert.ok(inside(x,z)&&Number.isFinite(y));
   for(const [,x,y,z] of [...primitives,...signs])assert.ok(inside(x,z)&&Number.isFinite(y));
@@ -112,4 +112,33 @@ for(const compact of [true,false])test('pergola clearance and contact points in 
     assert.ok(Math.abs(p.y-y[i])<.01);
     assert.ok(Math.abs(y[i]-W.ground(p.x,p.z)-.15)<.025);
   }
+});
+
+test('the grass shoulder keeps the open Hupan walk clear across to 621',()=>{
+  const floor=hupanPathFloor(W.D.hupan.sites,roads,W.ground);
+  const solids=[],signs=[];
+  lakeviewPassage({...W,buf:()=>({quad(){}}),box(){},cyl(){},
+    sign:(...args)=>signs.push(args),solid:(...args)=>solids.push(args)},false);
+  const boards=signs.filter(([,x,,z])=>x>229&&z>740);
+  assert.deepEqual(boards.map(s=>s[3]),[765.2,819.7]);
+  assert.equal(boards[0][7].draw,boards[1][7].draw);
+  assert.ok(passageCut(233.3,778.5,621));
+  assert.ok(!passageCut(242.2,778.5,621));
+  assert.ok(!passageCut(233.3,778.5,620));
+  assert.ok(Math.abs(floor(222,778.5)-W.ground(222,778.5)-.075)<.001);
+  const nearby=W.D.items.filter(([x,z,k])=>k<=4&&k!==2&&x>=2200&&x<=2360&&z>=7730&&z<=7840);
+  for(let x=221;x<235;x+=.125)for(const z of [777.9,778.5,779.1]){
+    for(const [X,Z,w,d] of solids)
+      assert.ok(Math.hypot(Math.max(0,Math.abs(x-X)-w/2),Math.max(0,Math.abs(z-Z)-d/2))>.58);
+    for(const [X,Z,k] of nearby){
+      assert.ok(Math.hypot(x-X/10,z-Z/10)>(k===4?2.9:.6));
+    }
+  }
+  let last=0;
+  for(let x=229.6;x<=233.19;x+=.02){
+    const h=passageLift(x,778.5);
+    assert.ok(Math.abs(h-last)<.02);
+    last=h;
+  }
+  assert.equal(last,.176);
 });

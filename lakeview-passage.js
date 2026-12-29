@@ -2,6 +2,7 @@
 // The existing Hupan path reaches x=222. Its 2.084 m tread sits 146 mm
 // above the planting. Keep the same station and fall across the join.
 import {northGates,northGateLift,northGateCut,clearNorthGate} from './lakeview-north-gates.js';
+import {southVerge,vergeItems,vergeSpan} from './lakeview-verge.js';
 const axis=x=>697+(237.8-x)*.9/51.2;
 const half=x=>1.042+.412*Math.max(0,Math.min(1,(x-226.5)/6));
 const curb=z=>238.3-.7*(z-369.9)/500.2-4.5;
@@ -25,16 +26,20 @@ export function lakeviewPassagePlan(data){
     if(x===1857&&k===0&&z===6898)return [2251,7064,k,a];
     if(x===1921&&k===0&&z===6918)return [2241,6936,k,a];
     if(x===1758&&k===0&&z===6951)return [2239,7007,k,a];
-    return clearNorthGate(t);
+    return z>7400?vergeItems(t):clearNorthGate(t);
   });
   return {...data,items,lakeviewPassage:true};
 }
 
 export function passageCut(x,z,id){
-  return id===621&&x<237&&(z>681&&z<714||northGateCut(z));
+  return id===621&&x<237&&(z>681&&z<714||northGateCut(z)||z>vergeSpan[0]&&z<vergeSpan[1]);
 }
 export function passageLift(x,z){
   if(z<540)return northGateLift(x,z);
+  if(z>=vergeSpan[0]&&z<=vergeSpan[1]){
+    const d=curb(z)-x;
+    return d<0||d>3.3?0:d<.16?.176:.018+.154*(3.3-d)/3.15;
+  }
   if(x<222||x>233.4||z<681||z>714||x>curb(z))return 0;
   if(Math.abs(z-axis(x))<=half(x))return .146;
   return x>230.05?.018+.154*(x-curb(z)+3.3)/3.15:0;
@@ -70,7 +75,7 @@ function pavement({buf,ground,lin}){
     }
   }
   // Replace the generic high sidewalk with a grass bank and low kerb.
-  for(const [a,b] of [[681,695.62],[698.53,714]]){
+  for(const [a,b] of [[681,695.62],[698.53,714],vergeSpan]){
     const n=Math.ceil((b-a)/1.2);
     for(let i=0;i<n;i++){
       const z=a+(b-a)*i/n,Z=a+(b-a)*(i+1)/n;
@@ -267,4 +272,5 @@ export function lakeviewPassage(W,compact){
   arch(W,compact);
   markers(W);
   northGates(W,compact,arch);
+  southVerge(W,compact,leaf);
 }

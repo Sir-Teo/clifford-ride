@@ -1,6 +1,7 @@
 // Construction batches for close architectural trim. Keep whole boxes together
 // and use conservative world bounds, so a long railing can't vanish at a tile edge.
 import * as T from './lib/three.module.min.js';
+import {trimRange} from './static-range.js';
 import {dropUploadedArray,nextCapacity,resizeStorage} from './static-storage.js';
 
 export function trimBox(w,h,d){
@@ -47,19 +48,20 @@ export function closeDetails(tight=false){
       .scale(scale.set(w,h,d)).setPosition(x,y+h/2,z).toArray(t.matrices,i*16);
     t.colors.set(rgb,i*3);
   }
-  function add(scene,m,bounds){
+  function add(scene,m,bounds,work){
+    trimRange(m,work);
     m.castShadow=m.receiveShadow=true;
     m.matrixAutoUpdate=false;
     visible.push({m,bounds});
     scene.add(m);
   }
-  function flush(scene,materials,prepare,pack){
+  function flush(scene,materials,prepare,pack,work=[]){
     for(const t of tiles.values()){
       const material=materials[t.name];
       if(t.panels){
         const geo=t.panels.geo(prepare(material));
         pack?.(geo,material);
-        add(scene,new T.Mesh(geo,material),geo.boundingBox);
+        add(scene,new T.Mesh(geo,material),geo.boundingBox,work);
       }
       if(t.count){
         // Hand over the static transforms directly. Only the precomputed
@@ -73,7 +75,7 @@ export function closeDetails(tight=false){
         mesh.boundingSphere=mesh.boundingBox.getBoundingSphere(new T.Sphere());
         mesh.instanceMatrix.onUpload(dropUploadedArray);
         mesh.instanceColor.onUpload(dropUploadedArray);
-        add(scene,mesh,mesh.boundingBox);
+        add(scene,mesh,mesh.boundingBox,work);
       }
     }
     tiles.clear();

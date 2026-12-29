@@ -12,6 +12,14 @@ A [circular basin](lake-fountain.md) and a curved path replace the tall tiered f
 
 ## South bank
 
+### 环湖西路 parking and walk
+
+Face east at the [middle bays](../index.html#survey/236/800/85/-10/65/2.5) or look [north to the lookout](../index.html#survey/238/822/55/-7/69/2.25). In Baidu's 2 May 2017 sequence, [the north view](https://map.baidu.com/@12616790.30,2610498.10,19z#panoid=09004800121705021605429999B&panotype=street&heading=90&pitch=-12) shows white and silver cars nose-in and nose-out with white stones marking the divides. [The next camera](https://map.baidu.com/@12616791.15,2610489.58,19z#panoid=09004800121705021605417489B&panotype=street&heading=90&pitch=-12) shows a clipped island, red saloon and empty grass blocks. [Farther south](https://map.baidu.com/@12616790.31,2610475.00,19z#panoid=09004800121705021605392329B&panotype=street&heading=90&pitch=-12) a pedestrian and grey path are visible behind the row.
+
+[Wayback 13192](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227776/427186) and [12718](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227776/427185) place short hardstanding beside the road. Exposure dates remain uncertain. The [24 May 2022 Bilibili flight at 01:25–01:34](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=85) helps identify the villa gardens opposite. Trees hide individual bays. I fitted the Baidu sequence to the WGS84 street edge and park entrances using the local camera positions near z 793, 801 and 814 as approximate guides. The seven spaces, two palm beds, 1.64 m rear walk and its sloping returns are estimates. Current occupancy and the ends of the full row remain unknown.
+
+The [model](../lake-grid.js) shifts four existing parked cars, reuses the grass-block tile and adds 134 triangles before the old kerb and paving are cut. The [checks](../tests/lake-grid.test.mjs) cover beds, grade, car clearance and pedestrian routing. In desktop Chromium and compact touch WebKit, I walked 248.81 m from (243.4, 762.6) behind the bays, out through the empty space at z 802.75, back to the rear walk, south through the ring junction and up path 718 to (255.2, 792.9), then reversed. The largest change in a 0.27 m step was 3.63 cm at the existing ring approach.
+
 ### 环湖西路 and the circular garden
 
 From [the west kerb](../index.html#survey/238/825/92/-5/60/1.65), follow the brick walk between the palms, cross the older path at (251, 824.9) and curve left for the western promenade. The right fork follows the garden down to the south path. The [walk](../lake-ring-walk.js) fills the gap from the road to this junction and carries the same paving through the trees.
@@ -42,7 +50,13 @@ The [west tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Image
 
 Two height samples underneath the deck held grass above water. Lowering them brings water to the end of the flared neck. Five more samples inside the lake, between the deck and the [white railing](../index.html#survey/557.2/786.4/51/-10/65/4.6), carried the lawn up to 14 m past the wall. The [bed adjustment](../lake-pier.js) brings the water back to the stonework and the [level path](../lake-climb.js) stays at its previous height. Adjacent strips of grass now share a common edge around the bends. The coping and square footings at the turns are estimates.
 
-The aerial shows open berths where the old model placed 24 boats. The three low pedal boats, cleats, lines, deck grain, post caps and lights in [the marina](../lake-marina.js) are illustrative. The hulls extend 24 cm below the water. Only the main upper deck is open to the rider. The narrower floating sections sit 30 cm lower.
+### Across the short landing
+
+[Look southwest from the jetty](../index.html#survey/542.787/776.343/207/-10/65/5.907). A triangular patch of grass used to project through the wall towards the nearest moorings. The [terrain correction](../lake-pier.js) lowers one 12 m grid sample behind the wall at (530, 812) and brings two adjacent samples up towards the back of the stonework. Their heights are estimates. The waterline is 18.31 m in game coordinates.
+
+[Wayback 12718](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227776/427190), [13192](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227776/427190) and [29260](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227776/427190) show open water between the short landing and the wooded bank. These are edition numbers. The number of occupied berths varies. The trees obscure the jetty in the [first](https://map.baidu.com/@12617203.6,2610492.6,19z#panoid=09004800121705021601101559B&panotype=street&heading=250&pitch=-3) and [next](https://map.baidu.com/@12617207,2610503.5,19z#panoid=09004800121705021601121579B&panotype=street&heading=252&pitch=-3) Baidu views from 2 May 2017. The [Bilibili villa aerial](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=24) does not resolve this shoreline. The three low pedal boats, cleats, lines, deck grain, post caps and lights in [the marina](../lake-marina.js) are illustrative. The hulls extend 24 cm below the water. Only the upper deck is open to walkers. The narrower floating sections sit 30 cm lower.
+
+The [shoreline test](../tests/lake-recreation.test.mjs) checks both faces of the wall. A before and after comparison found identical ground heights at 15,300 points across path 713. In Chromium and touch WebKit the walker crossed the pavilion, reached the end and side rails, followed 713 west and returned to the deck. The largest step was 3.2 cm. This correction adds no geometry or materials.
 
 ## Compare the banks
 

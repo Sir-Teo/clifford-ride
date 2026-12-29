@@ -25,16 +25,22 @@ async function cross(browser,quality){
   await page.evaluate(wet=>{if(wet){ride.setTime(2);ride.setRain(true)}},wet);
 
   const {pierStation,pierPoint,pierAxis,pierTip}=await import('../lake-pier.js');
+  const {sprintSpeed}=await import('../third-person.js');
   const dir=process.env.RIDE_PROOF;
   if(dir)mkdirSync(dir,{recursive:true});
-  async function advance(ticks,name){
-    const sample=await page.evaluate(({ticks,save})=>{
+  async function advance(ticks,name,distance=Infinity){
+    const sample=await page.evaluate(({ticks,save,distance,sprintSpeed})=>{
       const {player:b,R}=ride;
-      for(let i=0;i<ticks;i++)ride.tick(.05);
+      const x=b.x,z=b.z;
+      for(let i=0;i<ticks;i++){
+        const left=distance-Math.hypot(b.x-x,b.z-z);
+        if(left<.0001)break;
+        ride.tick(Math.min(.05,left/sprintSpeed));
+      }
       ride.render();
       return {quality:ride.quality,x:b.x,y:b.y,z:b.z,v:b.v,dist:b.dist,
         err:R.getContext().getError(),image:save?R.domElement.toDataURL().split(',')[1]:null};
-    },{ticks,save:!!dir});
+    },{ticks,save:!!dir,distance,sprintSpeed});
     const {x,y,z,v,dist,err,image}=sample;
     assert.equal(err,0);
     assert.equal(sample.quality,quality);
@@ -44,13 +50,16 @@ async function cross(browser,quality){
     if(name!=='side')assert.ok(Math.abs(t+.84)<.01,name+' central aisle');
     return {s,t,v,dist,y};
   }
-  // Fifty milliseconds per tick, 4.2 m/s while running. The character
+  // Stop each sample at its measured distance, allowing for the first
+  // stride and acceleration. The tick counts cap travel time. The character
   // centre stops 28.5 cm short of each rail's centre line.
   const clearance=.285;
   await page.keyboard.down('Shift');
   await page.keyboard.down('w');
+  let previous=-16.43;
   for(const [ticks,name,station] of [[0,'start',-16.43],[40,'arch',-8],[80,'deck',8.7],[92,'pier',28]]){
-    const {s}=await advance(ticks,name);
+    const {s}=await advance(ticks,name,station-previous);
+    previous=s;
     assert.ok(Math.abs(s-station)<.12,name+' station '+s);
   }
   const tip=await advance(80,'tip');

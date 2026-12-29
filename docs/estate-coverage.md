@@ -2,6 +2,15 @@
 
 This pass covers the 24 named housing and commercial polygons of Clifford Estates, the public spaces between them, and the routes crossing the game boundary. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## From the villa gardens to the lake
+
+* Walk from 豪景西路 through the [garden gate on 环湖西路](lakeview-verge.md). The game holds the gate open for the crossing. The 2017 street view shows it apparently shut.
+* Cross to the [seven grass-grid parking spaces](lake-recreation.md#环湖西路-parking-and-walk) and continue between the parked cars to the circular walk and promenade. The 759.32 m check also covers the verge in both directions.
+* Look back from the [short landing at the marina](lake-recreation.md#across-the-short-landing). The bank now stays behind the wall. Check the deck, end stop and side rails in daylight and rain.
+* Southwest of the lake, follow the [red footpath from 康怡雅园 towards 晓峰园](kornville-island.md#the-public-walk-south-to-晓峰园). The 577.69 m check covers the landing at path 475 and the turn past the cabin and hydrant.
+
+Full and compact each completed all 556 road directions without retries. The app and shared module grew by 6,075 bytes gzipped, from 3,094,050 to 3,100,125. World data stayed at 841,318 bytes gzipped. [Architectural trim checks](render-submissions.md#close-architectural-trim) compare 16 views per profile with the new visibility checks enabled and disabled.
+
 ## From the school perimeter into the gardens
 
 * At [祈福新邨学校](estates-track.md), enter from 晋福路, run a lap and reach the closed gate beside the courts. On [绿怡南路](fuyi-school.md), the public walk follows the fence west to the bike parking and the pavement beside the shops. These two walks cover 1,109.13 m and 498.11 m.

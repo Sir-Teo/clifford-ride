@@ -1,4 +1,5 @@
 // The south-east return in 康怡雅园. See docs/kornville-island.md.
+import {bendFloor,bendHeight,bendPlant,bendGarden} from './kornville-bend.js';
 import {gardenGate} from './kornville-gate.js';
 import {kornvillePanel,kornvillePier} from './kangyi-stone.js';
 import {border} from './huoli-greens.js';
@@ -22,7 +23,7 @@ export function islandPlan(D){
     if(k===0&&x===-5009&&z===7332)return [-5006,7348,k,s];
     if(k===2&&x===-5015&&z===7277)return [x,7235,k,s];
     if(k===2&&x>=-4995&&x<=-4994&&z>=7366&&z<=7553)return [-5015,z,k,Math.min(s,91)];
-    return t;
+    return bendPlant(t);
   });
   return {...D,items:items.concat(islandCars),qiBays:{...D.qiBays,paint},
     kornvilleEntry:{...D.kornvilleEntry,islandCars}};
@@ -60,6 +61,7 @@ function spans(rows){
 const court=spans(rows),mouth=spans(apron);
 const mix=(a,b,t)=>a+(b-a)*t;
 export function islandLift(x,z){
+  if(z>757)return bendHeight(x,z);
   if(z<708.69||z>745.94||x< -534.26||x> -495.86)return 0;
   if(x>X&&Math.hypot(x-cover[0],z-cover[1])<=.354)return .042;
   for(const [a,l,r,b,L,R] of x>X?mouth:court)if(z>=a&&z<=b){
@@ -74,6 +76,7 @@ export function islandCut(i,x,z,g){
   return i===1104&&x> -518.41&&z<745;
 }
 export function islandFloor({buf,ground}){
+  bendFloor({buf,ground});
   const out=buf('lane',X,Z),stone=[.74,.733,.704];
   const slab=(q,n,c)=>out.quad(...q,n,q.map(([x,,z])=>[x*.22,z*.22]),c);
   for(const band of [court,mouth])for(const [a,l,r,b,L,R] of band){
@@ -153,4 +156,5 @@ export function islandGarden(W){
   for(let i=0;i<3;i++)seat('plain',0,.559+i*.116,-.226,1.77,.099,.04,'#976a47');
   solid(x,z,1.772,.524,turn);
   discs(W);
+  bendGarden(W);
 }

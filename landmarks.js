@@ -42,6 +42,8 @@ import {hedgeBlocked,walkFurniture} from './hedge-walk.js';
 import {yihuCorner,yihuJunction} from './yihu-junction.js';
 import {lakeRecreation,promenadeRail} from './lake-recreation.js';
 import {lakePromenade,compactCrowns} from './lake-view.js';
+import {vergeSpan} from './lakeview-verge.js';
+import {westBayCut} from './lake-grid.js';
 import {trimBox} from './detail.js';
 import {makeJinfu} from './jinfu.js';
 import {westCampus} from './yuzheng-site.js';
@@ -1112,6 +1114,8 @@ function streets(compact=false){
       if(W.D.yiyunCourt&&yiyunCut(x,z,q.i)||W.D.xiaofengCourt&&benchCut(x,z,q.i))continue;
       if(W.D.luyiNine&&q.i===4&&nineCut(x,z,q.i))continue;
       if(W.D.cuiyiWalk&&cuiyiWalkCut(x,z,q.i))continue;
+      // Keep the walkable verge and the grass-block bays free of generated seats.
+      if(q.i===621&&(westBayCut(q,x,z)||W.D.lakeviewPassage&&x<237&&z>vergeSpan[0]&&z<vergeSpan[1]))continue;
       if(W.tunnel&&q.i===188&&d>=28&&d<479)continue;
       if(W.tunnel?.clear(x,z)||onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z,1.2)||fuhuaKerb(q,z)||occupiesHujingVerge(q.i,x,z))continue;
       if(q.i===288&&x>286&&x<327)continue;
