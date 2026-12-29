@@ -1,4 +1,5 @@
 // West of the school access road, inside the bend of 晋福路.
+import {yardEntrance} from './west-yard-drive.js';
 import {frontRow,rowClear,rowApron,makeFrontRow} from './west-front-row.js';
 import {westFronts,makeWestFronts,makeFrontageGround,frontageItems,frontLift,frontTrees,westDecks} from './west-fronts.js';
 import {westWorksPlan,makeWestWorks,westWorksPaved,westWorksMap} from './west-works.js';
@@ -27,6 +28,7 @@ export const westMap={trees:frontTrees,circles:westWorksMap.circles,
 export function makeWest(W){
   makeWestWorks(W);
   makeWestYard(W);
+  yardEntrance(W);
   makeWestFronts(W);
   makeFrontageGround(W);
   makeFrontRow(W);

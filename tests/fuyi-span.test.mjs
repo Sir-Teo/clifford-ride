@@ -5,6 +5,8 @@ import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {exitFurniture} from '../fuyi-span.js';
+import {lastTower} from '../fuyi-verge.js';
+import {atFuyiBed} from '../fuyi-median.js';
 import {courtFurniture} from '../fuyi-mast.js';
 import {exitStripes} from '../fuyi-crossings.js';
 import {courtPlan,courtLift,courtTower,exitTower,villaTower} from '../fuyi-court.js';
@@ -46,13 +48,13 @@ test('the kiosk, stop and no-parking board are on the inside approach, with no p
   assert.equal(courtPlan(stale),stale);
 });
 
-test('three towers meet the same twelve wires over the crest and clear every lamp',()=>{
+test('four towers meet the same twelve wires over the crest and clear every lamp',()=>{
   courtFurniture(site);
   const {fuyiWire:b}=batches;
-  assert.equal(b.nv,2*12*24*4);
+  assert.equal(b.nv,3*12*24*4);
   for(let i=0;i<b.nv;i+=96){
     const [x,y,z]=b.P.subarray(i*3,i*3+3),[X,Y,Z]=b.P.subarray((i+95)*3,(i+96)*3);
-    const [a,c]=i<12*96?[courtTower,exitTower]:[exitTower,villaTower];
+    const [a,c]=i<12*96?[courtTower,exitTower]:i<24*96?[exitTower,villaTower]:[villaTower,lastTower];
     assert.equal(z,a[1]);
     assert.equal(Z,c[1]);
     assert.ok(Math.abs((X-x)-(c[0]-a[0]))<.0001);
@@ -135,5 +137,20 @@ for(const compact of [true,false])test('the crossover remains continuously suppo
     assert.ok(h>.1&&h<.16,[X[i],Z[i],h].join());
     if(i%27)assert.ok(Math.abs(h-height[i-1])<.007);
     if(i>=27)assert.ok(Math.abs(h-height[i-27])<.007);
+  }
+});
+
+test('the roundabout frame sits between the two kerbs, clear of parked vehicles and trunks',()=>{
+  const [x,z]=lastTower;
+  assert.ok(atFuyiBed(x,z)&&atFuyiBed(x-2.16,z+.52));
+  assert.ok(!atFuyiBed(x-3,z)&&!atFuyiBed(x,z+3.3));
+  for(const [X,Z,k] of D.items){
+    const dx=Math.abs(X/10-x),dz=Math.abs(Z/10-z);
+    if(k===4)assert.ok(dx>2.895+1.08||dz>3.23+2.63);
+    if(k<3)assert.ok(dx>2.895+.52||dz>3.23+.52,[X,Z,k].join());
+  }
+  for(const road of [roads[649],roads[224]]){
+    const i=road.i===649?road.p.length-1:1;
+    assert.ok(seg(x,z,road.p[i-1],road.p[i])[0]>road.w/2+2.895);
   }
 });

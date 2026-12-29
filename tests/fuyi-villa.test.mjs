@@ -15,7 +15,7 @@ W.prepRoads();
 const {D,roads}=W,cars=D.fuyiCourt.cars.filter(t=>t[1]>5430&&t[1]<6190);
 const [x,z]=villaTower,walls=[],boxes=[],posts=[],batches={};
 courtFurniture({...W,mats:{},walls,cyl(){},sign(){},buf:k=>batches[k]??=new W.Buf(),
-  box:(...b)=>{if(b[3]>550)boxes.push(b)},solid:(a,b,w,d)=>{if(b>550)posts.push([a,b,w,d])}});
+  box:(...b)=>{if(b[3]>550&&b[3]<620)boxes.push(b)},solid:(a,b,w,d)=>{if(b>550&&b<620)posts.push([a,b,w,d])}});
 
 test('the plinth, four striped feet, five boards and trimmed beds match the gate views',()=>{
   assert.ok(Math.abs(x+483.53)<.005&&z===586);

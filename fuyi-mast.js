@@ -1,3 +1,4 @@
+import {lastTower} from './fuyi-verge.js';
 import {crossingFurniture} from './fuyi-wayfinding.js';
 import {boardFurniture} from './fuyi-board.js';
 import {exitFurniture} from './fuyi-span.js';
@@ -9,7 +10,7 @@ import {trafficDisc} from './garden-traffic.js';
 // tower. Reuse the tapered frame from farther north on this same road.
 function mast(W,[x,z]){
   const {box,solid,ground}=W,y=ground(x,z);
-  const south=z!==courtTower[1],villa=z===villaTower[1];
+  const south=z!==courtTower[1],last=z===lastTower[1],villa=z===villaTower[1]||last;
   const tips=latticeFrame(W,x,z,4.2,villa?'chevrons':south?2:1);
   for(const s of [-1,1]){
     const a=x+s*2.81,b=z+s*3.14;
@@ -27,6 +28,15 @@ function mast(W,[x,z]){
         box('metal',v,y+1.33,w,.417,.173,.417,'#852a30');
       }
     }
+  }
+  if(last){
+    // The dark concrete end wall faces the parked row. The underside
+    // reaches the lower corner of the sloping median.
+    solid(x,z,5.79,6.46);
+    box('plain',x,y-.65,z,5.62,1.58,6.25,'#635d54');
+    for(const [u,paint] of [[-.83,'#355a8e'],[0,'#acaaa5'],[.83,'#2b6b54']])
+      box('metal',x+u,y+3.94,z+2.074,.581,.635,.049,paint);
+    return tips;
   }
   if(villa){
     // The near face photographed from the west has a pale coping,
@@ -101,7 +111,9 @@ function booth({box,ground,cyl,solid}){
 export function courtFurniture(W){
   const north=mast(W,courtTower),middle=mast(W,exitTower);
   wireSpan(W,north,middle,-484,265);
-  wireSpan(W,middle,mast(W,villaTower),-483.8,483);
+  const villa=mast(W,villaTower);
+  wireSpan(W,middle,villa,-483.8,483);
+  wireSpan(W,villa,mast(W,lastTower),-483.2,692);
   exitFurniture(W);
   boardFurniture(W);
   courtBeds(W);

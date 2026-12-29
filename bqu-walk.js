@@ -1,5 +1,6 @@
 // Garden path past three pairs of B区 terraces, along local x 692.
 // Adjoining angles and uncertainties in docs/bqu-walk.md.
+import {seventeenthEnd} from './bqu-seventeenth.js';
 import {fulinWalkAxes as axes} from './bqu-site.js';
 const half=.82,shear=.0034;
 const centre=z=>692.05+shear*(z+85);
@@ -103,5 +104,6 @@ export function fulinPath({ground,buf,lin,walls,box}){
     for(const u of [-.21,.21])box('metal',x+u,y-.026,z-.19,.082,.16,.137,'#2c2d29');
     walls.push([x-.29,z,x+.29,z]);
   }
+  seventeenthEnd({ground,box,walls});
   return plants;
 }

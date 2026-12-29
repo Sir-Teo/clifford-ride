@@ -1,5 +1,6 @@
 // Southbound 福怡路 at 康怡雅园. Stations match the 3 m road
 // samples. The two margins run inland from the outside lane edge.
+export const lastTower=[-483,797];
 const edges=[
   [546,0,2.1],[549,0,1.46],[552,.13,1.54],[555,1.26,2.63],[558,1.94,3.3],
   [561,2.04,3.39],[564,1.14,2.52],[567,0,1.51],[576,0,1.48],[579,1.57,2.93],
@@ -32,6 +33,15 @@ export function villaVergePlan(D){
     D.roads[649]?.slice(0,5).join()!=='5,9.4,1,1,福怡路'||D.roads[649][5].slice(-2).join()!=='-4909,8397')return D;
   const items=D.items.map(t=>{
     const [x,z,k,s]=t;
+    // The eastern kerb is on the left of this southbound carriageway.
+    // Use the existing fleet slots. Their procedural half-turn pointed
+    // drivers straight into opposing traffic on departure.
+    if(k===4&&s===314&&((z>=-5723&&z<=600&&x>=-4910&&x<=-4893)||
+        (z>=7730&&z<=8164&&x>=-4874&&x<=-4873)))return [x,z,k,0];
+    // Keep the tree and shrubs south and north of the last pylon.
+    if(k===0&&x===-4821&&z===7988)return [-4832,8080,k,s];
+    if(k===2&&x>=-4833&&x<=-4827&&z>=7943&&z<=7988)
+      return [x,z+(z<7960?-54:54),k,s];
     if(k===0&&x>=-4989&&x<=-4987&&z>=5487&&z<=6127)
       return [...(buttress.get(z)??[-5003,z]),k,s];
     if(k===2&&x===-4998&&(z===6117||z===6139))return [-5010,z,k,s];

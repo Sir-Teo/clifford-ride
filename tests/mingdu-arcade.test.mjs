@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {mingduArcade,arcadeBays,beds} from '../mingdu-arcade.js';
-import {mingduGateCars} from '../mingdu-gate.js';
+import {mingduGateCars,mingduDrive,mingduGateLift} from '../mingdu-gate.js';
 
 W.setData(data);W.prepRoads();
 function checkSite(){
@@ -66,4 +66,20 @@ test('the sign sheet is drawn lazily, reuses its night image and releases CPU pi
   assert.deepEqual(sizes,[128,768]);
   assert.equal(m.map.image.width,1);
   assert.equal(night[0][0],m);
+});
+
+test('the western aisle reaches the gate deck clear of the arcade and the parked row',()=>{
+  const {edges}=checkSite(),parked=mingduGateCars().filter(p=>p.x< -640&&p.k===4);
+  assert.equal(parked.length,13);
+  for(const t of parked){
+    assert.ok(mingduDrive(t.x,t.z));
+    assert.ok(t.z-2.52*Math.abs(Math.cos(t.s))-1.02*Math.abs(Math.sin(t.s))> -141.18);
+  }
+  for(let x=-823;x< -613;x+=.25){
+    assert.ok(mingduDrive(x,-142.2)&&mingduGateLift(x,-142.2)>0);
+    assert.ok(edges.every(e=>Math.abs(x-e.x)>e.w/2+1||Math.abs(e.z+142.2)>e.d/2+1));
+  }
+  assert.ok(mingduDrive(-618,-130));
+  for(const [x,z] of [[-824,-142],[-612,-142],[-730,-145],[-740,-128],[-620,-128]])
+    assert.equal(mingduDrive(x,z),false);
 });

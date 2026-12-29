@@ -35,8 +35,8 @@ test('six ends meet the numbered streets and keep A and B house entrances indepe
   assert.equal(fulinPathLift(692,8),0);
 });
 
-test('three lines traverse the clipped beds and both bins without touching a car or a wall',()=>{
-  assert.ok(panels.length*2+boxes.length*12<1350);
+test('three lines traverse the clipped beds and both bin groups without touching a car or a wall',()=>{
+  assert.ok(panels.length*2+boxes.length*12<2070);
   assert.equal(trees.length,18);
   const cars=bquCars().filter(t=>Math.abs(t.x-692)<8);
   for(const s of [-.47,0,.47]){
@@ -53,4 +53,20 @@ test('three lines traverse the clipped beds and both bins without touching a car
       for(const t of cars)assert.ok(Math.hypot(x-t.x,z-t.z)>3);
     }
   }
+});
+
+test('three bins flank the walk opposite the pitched cover on Seventeenth',()=>{
+  const group=boxes.filter(([,x,,z])=>x>688&&x<698&&z> -10);
+  assert.equal(group.length,52);
+  assert.ok(panels.length*2+(boxes.length-group.length)*12<1350);
+  const bins=group.filter(a=>a[4]===.59);
+  assert.deepEqual(bins.map(a=>a[7]),['#215793','#31383c','#215793']);
+  for(const [,x,,z,w,,d] of bins){
+    assert.ok(x+w/2<690.22);
+    assert.ok(W.roadGap(x,z+d/2)>0);
+  }
+  const roof=group.filter(a=>a[7]==='#e1d6af');
+  assert.equal(roof.length,2);
+  assert.ok(roof[0][10]>.4&&roof[0][10]===-roof[1][10]);
+  assert.ok(roof[0][1]>694);
 });

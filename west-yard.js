@@ -235,6 +235,25 @@ function shelters(e){
   }
 }
 
+// The low service main in the grass beside the driveway, January 2021.
+function yardFittings({box,cyl,ground,solid}){
+  const z=-45.15,y=ground(-986.5,z)+.43,blue='#25649a';
+  box('metal',-986.55,y,z,4.9,.14,.14,rim);
+  solid(-986.55,z,5.18,.29);
+  for(const x of [-989,-984.1]){
+    const b=ground(x,z)-.07;
+    cyl('metal',x,b,z,.116,y-b+.14,blue,7);
+    cyl('metal',x,y+.14,z,.042,.14,steel,5);
+    cyl('metal',x,y+.28,z,.157,.042,blue,8);
+  }
+  const x=-981.75,h=-46.93,b=ground(x,h),red='#c33e2c';
+  cyl('metal',x,b-.1,h,.115,.83,red,8);
+  box('metal',x,b+.47,h,.49,.136,.145,red);
+  cyl('metal',x,b+.73,h,.155,.085,red,8);
+  solid(x,h,.41,.24);
+  cyl('metal',-991,ground(-991,-46)-.055,-46,.51,.102,steel,12);
+}
+
 export function makeWestYard(W){
   const site=W.D.west?.yard;
   if(!site)return;
@@ -243,4 +262,5 @@ export function makeWestYard(W){
   pavingMesh(W);
   steps(W);
   shelters(W);
+  yardFittings(W);
 }

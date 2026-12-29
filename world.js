@@ -132,6 +132,7 @@ import {kangyiParking} from './kangyi-parking.js';
 import {logisticsSite,logisticsTop} from './logistics-shed.js';
 import {freightRoad,freightMarks,freightKerb} from './freight-gate.js';
 import {loadingSite,loadingTop} from './loading-fronts.js';
+import {westYardMouth} from './west-yard-drive.js';
 import {onWestGate} from './west-checkpoint-apron.js';
 import {wenxingSource,wenxingRoof} from './wenxing.js';
 import {isTerminal,terminalTop} from './transport-site.js';
@@ -1272,7 +1273,7 @@ export function kerbCuts(bays){
     // The west entrance crosses both edges of the access lane and
     // meets the east kerb of Xueyuan Road. Keep the far pavement intact.
     if(D?.hospitalNorth&&roundDriveKerb(r.i,x,z))return true;
-    if(D?.west&&r.i===20&&onWestGate(x,z))return true;
+    if(D?.west&&r.i===20&&(onWestGate(x,z)||westYardMouth(x,z)))return true;
     if(D?.breeze&&r.i===20&&breezeCut(x,z))return true;
     if(D?.yuxiu&&r.i===20&&x>=-1115&&x<=-1111&&z>=98&&z<=108)return true;
     if(D?.shan&&r.i===13&&(starCut(x,z)||shanSideCut(x,z)||shanNorthCut(x,z)||thirdOpening(x,z)))return true;

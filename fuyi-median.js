@@ -1,4 +1,5 @@
 import {fuyiSouth} from './fuyi-crossings.js';
+import {lastTower} from './fuyi-verge.js';
 import {underFuyiFrame} from './fuyi-fittings.js';
 // Between the one-way roads, leaving both hospital drives and the
 // cross-street at road 67 open. See the three views in docs/fuyi.md.
@@ -12,6 +13,9 @@ const centre=z=>-487.05+(z+694)*.0026;
 // Keep walking paths open across the gaps. The planting exclusion
 // below also clears any procedural shrubs in those gaps.
 export function atFuyiBed(x,z){
+  // The solid frame base also stops the follow camera when leaving
+  // the parallel bays immediately south of the final span.
+  if(z>790&&Math.abs(z-lastTower[1])<=3.23&&Math.abs(x-lastTower[0])<=2.895)return true;
   return z>=-756.2&&z<=-173.7&&Math.abs(x-centre(z))<2.94&&
     (underFuyiFrame(x,z)||(z< -590?beds:south).some(([a,b])=>z>=a-.2&&z<=b+.2));
 }

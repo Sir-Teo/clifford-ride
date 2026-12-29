@@ -20,7 +20,7 @@ const {D,roads}=W,{cars,line}=D.fuyiCourt;
 const {roadH}=roadIndex(roads),estate=W.pts(data.estate[0]);
 const marks=zebraCrossings(roads),cross=[];
 for(const [r,ds] of marks)for(const d of ds)cross.push([...W.at(r,d).slice(0,2),r.w/2]);
-const inside=(x,z)=>assert.ok(x>=-545&&x<=-433&&z>=95&&(z<=420||x>=-524&&z<=546||x>=-506&&x<=-459&&z<=751)&&W.inside(estate,x,z),[x,z].join());
+const inside=(x,z)=>assert.ok(x>=-545&&x<=-433&&z>=95&&(z<=420||x>=-524&&z<=546||x>=-506&&x<=-459&&z<=751||x>=-489&&x<=-477&&z<=801)&&W.inside(estate,x,z),[x,z].join());
 
 test('the mast, entrance, approach, plants and full parking footprint stay inside the estate',()=>{
   for(const x of [-545,-433])for(const z of [95,420]){
@@ -38,6 +38,10 @@ test('the mast, entrance, approach, plants and full parking footprint stay insid
   for(const x of [-506,-459])for(const z of [675,751]){
     inside(x,z);
     for(const [i,p] of estate.entries())assert.ok(seg(x,z,p,estate[(i+1)%estate.length])[0]>155);
+  }
+  for(const x of [-489,-477])for(const z of [751,801]){
+    inside(x,z);
+    for(const [i,p] of estate.entries())assert.ok(seg(x,z,p,estate[(i+1)%estate.length])[0]>105);
   }
   assert.equal(courtPlan(D),D);
   assert.equal(courtPlan(data),data);
@@ -64,7 +68,7 @@ test('the mast, entrance, approach, plants and full parking footprint stay insid
   assert.ok(batch.nv>1200);
   for(let i=0;i<batch.nv;i++)inside(batch.P[3*i],batch.P[3*i+2]);
   assert.ok(walls.some(([x,z])=>Math.hypot(x-courtTower[0],z-courtTower[1])<3.2));
-  for(const [id,a,b] of [[224,91,742],[649,970,1621],[461,0,14]])
+  for(const [id,a,b] of [[224,35,742],[649,970,1681],[461,0,14]])
     for(let d=a;d<=b;d+=.25){
       const [x,z]=W.at(roads[id],d);
       for(const w of walls)assert.ok(seg(x,z,w.slice(0,2),w.slice(2))[0]>4);
@@ -106,7 +110,7 @@ test('both rows and kerbside pockets clear the bus lane without parking avoidanc
     things.put(x-3,z-3,x+3,z+3,{x,z,s,k:4});
   }
   const dodge=parkedAvoidance(things,x=>x);
-  for(const [id,a,b] of [[224,91,742],[649,970,1621]]){
+  for(const [id,a,b] of [[224,35,742],[649,970,1681]]){
     for(let d=a;d<=b;d+=.125){
       const [X,Z,u,v,x,z]=laneTarget({r:roads[id],d,dir:1,plan:{}});
       assert.deepEqual(dodge(X,Z,u,v,x,z,2.4),[X,Z]);

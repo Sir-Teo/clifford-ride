@@ -85,3 +85,21 @@ test('the tapered approach meets five level treads without obstructing the door'
     assert.ok(Math.abs(y+h-W.ground(x,z)-westYardLift(x,z,W.ground))<.0001);
   assert.ok(cylinders.every(([,x,,z])=>x< -985||x> -982||Math.abs(z+15.5)>1.8));
 });
+
+test('the two blue valves, hydrant and inspection lid stay on the grass east of the gate',()=>{
+  const main=posts.find(([,z,w])=>z===-45.15&&w>5),hydrant=posts.find(([,z])=>z===-46.93);
+  assert.ok(main&&hydrant);
+  const valves=cylinders.filter(([,,,,r])=>r===.157);
+  assert.equal(valves.length,2);
+  for(const [,x,y,z] of valves){
+    assert.ok(Math.abs(main[0]-x)<main[2]/2&&z===main[1]);
+    assert.ok(y-W.ground(x,z)>.5&&y-W.ground(x,z)<1);
+  }
+  for(const [x,z,w,d] of [main,hydrant,[-991,-46,1.02,1.02]]){
+    assert.ok(x-w/2> -994.5);
+    for(const X of [x-w/2,x+w/2])for(const Z of [z-d/2,z+d/2]){
+      assert.equal(westYardLift(X,Z,W.ground),0);
+      assert.ok(W.roadGap(X,Z)>3);
+    }
+  }
+});

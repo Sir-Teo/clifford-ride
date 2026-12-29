@@ -6,6 +6,7 @@ import {amenityRoofs} from './estate-annexes.js';
 import {thirdStreet} from './fuyi-third.js';
 import {fifthStops} from './fuyi-fifth.js';
 import {medianGap} from './fuyi-open.js';
+import {oneWayParking} from './one-way-parking.js';
 import {villaRoots,villaMargins} from './fuyi-verge.js';
 import {streetArrow} from './fuyi-wayfinding.js';
 import {islandGarden,islandLift} from './kornville-island.js';
@@ -270,6 +271,7 @@ import {wonderCourtRing,openWonderCourt,wonderCourtLift} from './wonderland-cour
 import {northGapParking} from './north-gap-parking.js';
 import {transportBlocked} from './transport-roof.js';
 import {westBlocked,westLift} from './west.js';
+import {westYardDrive,westYardMouth,westYardHeight} from './west-yard-drive.js';
 import {onWestGate,westGateHeight,clearWestGate} from './west-checkpoint-apron.js';
 import {westPark,parkStreetTrees} from './west-park.js';
 import {westCheckpoint} from './west-checkpoint.js';
@@ -290,7 +292,7 @@ import {atServiceHall,serviceHallLift} from './service-hall.js';
 import {huoliVerge} from './huoli2-bank.js';
 import {eastBlocked,eastGateLift,eastPlants} from './huoli2-gate.js';
 import {mingduBlocked,mingduLift,mingduCars} from './mingdu-court.js';
-import {mingduGateLift,mingduGateBlocked,mingduGatePlants,mingduGateCars} from './mingdu-gate.js';
+import {mingduDrive,mingduGateLift,mingduGateBlocked,mingduGatePlants,mingduGateCars} from './mingdu-gate.js';
 import {huoliLook} from './huoli-ride.js';
 import {huoliMap,huoliLift,huoliBlocked} from './huoli-lake.js';
 import {blocksHuoliGate,gatePlants,gateLift} from './huoli-gate.js';
@@ -379,6 +381,7 @@ import {prepareRollingWheels,movingPose} from './wheels.js';
 import {neighbourhoodSound} from './neighbourhood-sound.js';
 import {trafficSound,roadNoise,driveSound} from './traffic-sound.js';
 import {lawnPlay} from './school-lawn-play.js';
+import {coverRoads,coverCount} from './ground-cover.js';
 import {carAccess,seatPath,indexCar,parkedContact} from './car-access.js';
 import {makePlayerCar} from './player-car.js';
 import {driver,drivingWater,schoolDrive} from './player-drive.js';
@@ -1299,6 +1302,7 @@ const surf=(x,z)=>{
     const [a,b]=bank.get(Math.floor(z));
     if(x>a&&x<b)return bankFloor(x,z,ground,lakeLevel)+.022;
   }
+  if(D.west&&westYardMouth(x,z))return ground(x,z)+westYardHeight(x,z);
   if(D.west&&onWestGate(x,z))return ground(x,z)+westGateHeight;
   const play=playFloor(x,z)??(atShade?sunFloor(x,z)??cascadeFloor(x,z)??gardenSteps(x,z,ground):undefined);
   if(play!=null)return play;
@@ -1390,6 +1394,7 @@ for(let i=0;i<D.items.length;i++){
   const row=D.items[i],x=row[0],z=row[1],k=row[2],s=row[3];
   if(k===4&&occupiedByPost(x,z))continue;
   const t={x:x/10,z:z/10,k,s:s/100};
+  if(k===4)oneWayParking(t,W.roads);
   if(row===D.yihuOne?.cars[0])Object.assign(t,{parkModel:0,c:[.506,.51,.483]});
   if(row===D.yihuOne?.cars[1])Object.assign(t,{parkModel:0,c:[.021,.035,.082]});
   if(k===4&&D.qiBays)Object.assign(t,D.qiBays.paint.get(row));
@@ -1620,20 +1625,23 @@ for(const b of D.jinfu?.plan??[])indexFootprint(W.pts(b[4]));
 for(const {p} of villas)indexFootprint(p);
 const lakeTurfWet=(x,z)=>x>263&&x<581&&z>391&&z<826&&W.inWater(x,z);
 const noLitter=(x,z)=>D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||lakeTurfWet(x,z);
-function gCell(i,j){const k=i+','+j;let c=gCells.get(k);if(c)return c;const r=rng(i*7349+j*911),g=[],gc=[],l=[],lc=[],e=new T.Euler(),e0=e;for(let n=0;n<(reduced?46:88);n++){const x=(i+r())*4,z=(j+r())*4,y=ground(x,z);let d=99,road=false;for(const[a,b,R0]of roadH.get(x,z)){const s=segmentDistance(x,z,a,b)-R0.w/2,v=R0.i===649&&x< -496&&villaMargins(R0,z),o=s-(v?v[1]+.05:R0.s?2.15:.25);if(o<0)road=true;d=Math.min(d,Math.abs(s))}
+function gCell(i,j){const k=i+','+j;let c=gCells.get(k);if(c)return c;
+  const near=coverRoads(roadH,i*4+2,j*4+2);
+  const r=rng(i*7349+j*911),g=[],gc=[],l=[],lc=[],e=new T.Euler(),e0=e;for(let n=0;n<(reduced?46:88);n++){const x=(i+r())*4,z=(j+r())*4;let d=99,road=false;for(const[a,b,R0]of near){const s=segmentDistance(x,z,a,b)-R0.w/2,v=R0.i===649&&x< -496&&villaMargins(R0,z),o=s-(v?v[1]+.05:R0.s?2.15:.25);if(o<0)road=true;d=Math.min(d,Math.abs(s))}
     if(D.huoli2&&x>=164.9&&x<=206&&z>=-715&&z<=-675&&eastGateLift(x,z,ground)>0)continue;
     if(lakeTurfWet(x,z)||D.equ&&equGateLift(x,z)>0||D.aqu&&D.bqu&&nineteenthLift(x,z))continue;
-    const u=r(),wet=bldH.get(x,z).some(p=>W.inside(p,x,z));if(wet||W.fuhuaJunction&&inJunction(x,z)||lakePath(x,z)||parkPaving(x,z)||onMartLink(x,z)||gateCircle(x,z)||onGateApron(x,z)||blocksWonderlandSouth({x,z,k:2})||inQiansePlaza(x,z)||onLuyiVerge(x,z)||gardenTurf(x,z)||onPrivateGround({x,z,k:2})||(D.huoli&&(blocksHuoliGate({x,z,k:2})||huoliBlocked({x,z,k:2})))||(D.yuxian&&(schoolGround({x,z,k:2})||funingCut(x,z)))||(D.breeze&&(breezeBlocked({x,z,k:2})||blocksBreezeSign(x,z,1.35)))||(D.shore&&(lakeBlocked({x,z,k:2})||lowBlocked({x,z,k:2})))||(D.equ&&equBlocked({x,z,k:2}))||(D.aqu&&aquBlocked({x,z,k:2}))||(D.bqu&&bquBlocked({x,z,k:2}))||(D.cqu&&cquBlocked({x,z,k:2}))||(D.hujing&&hujingBlocked({x,z,k:2}))||(D.shan&&shanBlocked({x,z,k:2,s:.1},D.shan.sites))||(D.yue&&yueBlocked({x,z,k:2,s:.1},D.yue.sites))||(D.haiqing&&haiqingBlocked({x,z,k:2,s:.1}))||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,y-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
-    if(u<(d<1?.5:road?.05:.16)){mx.compose(v0.set(x,(road?surf(x,z):y)+.008,z),q0.setFromEuler(e.set((r()-.5)*.5,r()*6.28,(r()-.5)*.5)),v1.setScalar(.75+r()*.8)).toArray(l,l.length);const t=r();lc.push(...(t<.45?[.23,.13,.045]:t<.75?[.36,.23,.06]:t<.9?[.13,.075,.035]:[.13,.17,.04]))}}
+    const u=r(),wet=bldH.get(x,z).some(p=>W.inside(p,x,z));if(wet||W.fuhuaJunction&&inJunction(x,z)||lakePath(x,z)||parkPaving(x,z)||onMartLink(x,z)||gateCircle(x,z)||onGateApron(x,z)||blocksWonderlandSouth({x,z,k:2})||inQiansePlaza(x,z)||onLuyiVerge(x,z)||gardenTurf(x,z)||onPrivateGround({x,z,k:2})||(D.huoli&&(blocksHuoliGate({x,z,k:2})||huoliBlocked({x,z,k:2})))||(D.yuxian&&(schoolGround({x,z,k:2})||funingCut(x,z)))||(D.breeze&&(breezeBlocked({x,z,k:2})||blocksBreezeSign(x,z,1.35)))||(D.shore&&(lakeBlocked({x,z,k:2})||lowBlocked({x,z,k:2})))||(D.equ&&equBlocked({x,z,k:2}))||(D.aqu&&aquBlocked({x,z,k:2}))||(D.bqu&&bquBlocked({x,z,k:2}))||(D.cqu&&cquBlocked({x,z,k:2}))||(D.hujing&&hujingBlocked({x,z,k:2}))||(D.shan&&shanBlocked({x,z,k:2,s:.1},D.shan.sites))||(D.yue&&yueBlocked({x,z,k:2,s:.1},D.yue.sites))||(D.haiqing&&haiqingBlocked({x,z,k:2,s:.1}))||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,ground(x,z)-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
+    if(u<(d<1?.5:road?.05:.16)){mx.compose(v0.set(x,(road?surf(x,z):ground(x,z))+.008,z),q0.setFromEuler(e.set((r()-.5)*.5,r()*6.28,(r()-.5)*.5)),v1.setScalar(.75+r()*.8)).toArray(l,l.length);const t=r();lc.push(...(t<.45?[.23,.13,.045]:t<.75?[.36,.23,.06]:t<.9?[.13,.075,.035]:[.13,.17,.04]))}}
   // leaves gather along the kerb
-  for(let n=0;n<(reduced?50:150);n++){const x=(i+r())*4,z=(j+r())*4;let d=99;for(const[a,b,R0]of roadH.get(x,z))d=Math.min(d,Math.max(0,R0.w/2-segmentDistance(x,z,a,b))||99);if(d>.55||r()<d||noLitter(x,z)||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||W.tunnel?.clear(x,z)||onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z))continue;mx.compose(v0.set(x,surf(x,z)+.01,z),q0.setFromEuler(e.set((r()-.5)*.6,r()*6.28,(r()-.5)*.6)),v1.setScalar(.7+r()*.9)).toArray(l,l.length);const t=r();lc.push(...(t<.4?[.26,.15,.045]:t<.7?[.42,.27,.06]:t<.88?[.14,.08,.035]:[.15,.19,.05]))}
+  for(let n=0;n<(reduced?50:150);n++){const x=(i+r())*4,z=(j+r())*4;let d=99;for(const[a,b,R0]of near)d=Math.min(d,Math.max(0,R0.w/2-segmentDistance(x,z,a,b))||99);if(d>.55||r()<d||noLitter(x,z)||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||W.tunnel?.clear(x,z)||onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z))continue;mx.compose(v0.set(x,surf(x,z)+.01,z),q0.setFromEuler(e.set((r()-.5)*.6,r()*6.28,(r()-.5)*.6)),v1.setScalar(.7+r()*.9)).toArray(l,l.length);const t=r();lc.push(...(t<.4?[.26,.15,.045]:t<.7?[.42,.27,.06]:t<.88?[.14,.08,.035]:[.15,.19,.05]))}
   // and drift into heaps against it here and there
-  const near=roadH.get(i*4+2,j*4+2);for(const[a,b,R0]of near){if(Math.abs(segmentDistance(i*4+2,j*4+2,a,b)-R0.w/2)>3.5)continue;const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1,m=((i*4+2-a[0])*dx+(j*4+2-a[1])*dz)/L;for(const e of[-1,1])for(let n=0;n<(reduced?36:130);n++){const t=m+(r()-.5)*6,o=R0.w/2-.03-r()*r()*.55,x=a[0]+dx/L*t-dz/L*o*e,z=a[1]+dz/L*t+dx/L*o*e;if(noLitter(x,z)||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||W.tunnel?.clear(x,z)||onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z)||t<0||t>L||x<i*4||x>=i*4+4||z<j*4||z>=j*4+4||Math.sin(x*.21+z*.37)+Math.sin(z*.13-x*.29)<r()*1.1-.55)continue;let ok=true;for(const[p,q,R1]of near)if(R1!==R0&&segmentDistance(x,z,p,q)<R1.w/2+.1){ok=false;break}if(!ok)continue;
+  for(const[a,b,R0]of near){if(Math.abs(segmentDistance(i*4+2,j*4+2,a,b)-R0.w/2)>3.5)continue;const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1,m=((i*4+2-a[0])*dx+(j*4+2-a[1])*dz)/L;for(const e of[-1,1])for(let n=0;n<(reduced?36:130);n++){const t=m+(r()-.5)*6,o=R0.w/2-.03-r()*r()*.55,x=a[0]+dx/L*t-dz/L*o*e,z=a[1]+dz/L*t+dx/L*o*e;if(noLitter(x,z)||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||W.tunnel?.clear(x,z)||onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z)||t<0||t>L||x<i*4||x>=i*4+4||z<j*4||z>=j*4+4||Math.sin(x*.21+z*.37)+Math.sin(z*.13-x*.29)<r()*1.1-.55)continue;let ok=true;for(const[p,q,R1]of near)if(R1!==R0&&segmentDistance(x,z,p,q)<R1.w/2+.1){ok=false;break}if(!ok)continue;
     mx.compose(v0.set(x,surf(x,z)+.012+r()*.02,z),q0.setFromEuler(e0.set((r()-.5)*.8,r()*6.28,(r()-.5)*.8)),v1.setScalar(1+r()*1.1)).toArray(l,l.length);const k=r();lc.push(...(k<.4?[.3,.17,.045]:k<.75?[.5,.33,.06]:k<.9?[.16,.09,.035]:[.2,.24,.05]))}}
   c={g:Float32Array.from(g),gc:Float32Array.from(gc),l:Float32Array.from(l),lc:Float32Array.from(lc)};gCells.set(k,c);if(gCells.size>(compact?220:900))gCells.delete(gCells.keys().next().value);return c}
 let gx=1e9,gz=1e9;function doTurf(x,z){if(Math.hypot(x-gx,z-gz)<2)return;gx=x;gz=z;let a=0,b=0;const R0=Math.ceil(GR/4),ci=Math.floor(x/4),cj=Math.floor(z/4),L0=[];for(let i=-R0;i<=R0;i++)for(let j=-R0;j<=R0;j++){const d=Math.hypot((ci+i+.5)*4-x,(cj+j+.5)*4-z);if(d<GR)L0.push([d,ci+i,cj+j])}L0.sort((p,q)=>p[0]-q[0]);
   for(const[,i,j]of L0){const c=gCell(i,j),n=c.gc.length/3,m=c.lc.length/3;if(a+n<=GN){turf.instanceMatrix.array.set(c.g,a*16);turf.instanceColor.array.set(c.gc,a*3);a+=n}if(b+m<=LN){litter.instanceMatrix.array.set(c.l,b*16);litter.instanceColor.array.set(c.lc,b*3);b+=m}}
-  turf.count=a;litter.count=b;for(const m of[turf,litter]){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}}
+  coverCount(turf,a);coverCount(litter,b);
+}
 const layer=(o,parts,near,far,cast,max)=>{
   o.bounds??=bandBounds(o.a);
   const n=Math.min(o.n,max),ms=parts.map(([g,m])=>{const i=new T.InstancedMesh(g,m,n);i.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);i.frustumCulled=false;i.castShadow=!!cast;i.receiveShadow=true;i.count=0;S.add(i);return i});for(const i of ms.slice(1)){i.instanceMatrix=ms[0].instanceMatrix;i.instanceColor=ms[0].instanceColor}const l={o,ms,near,far,cast,max:n,instances:instanceView(o,ms,n,cast)};layers.push(l);return l};
@@ -1770,28 +1778,33 @@ performance.mark('L-parked');// sills, grilles and air conditioners on the house
   });
 }
 performance.mark('L-fits');let bx=1e9,bz=1e9,bm='';
-let treeEye=null;
+let treeEye=null,parkedDirty=false;
 function bucket(x,z,mode,altitude){
   if(time===2)streetLights.update(x,z,mode==='air');
   const chg=bm!==mode,air=mode==='air',hov=mode==='low';
-  const fresh=chg||Math.hypot(x-bx,z-bz)>=(air?120:hov?40:14);
+  const fresh=chg||(parkedDirty&&mode!=='ride')||Math.hypot(x-bx,z-bz)>=(air?120:hov?40:14);
   const eye=hov?orbitCanopy(treeEye,cam.position,altitude,lk.d,reduced):null;
-  if(!fresh&&eye===treeEye)return;
+  if(!fresh&&!parkedDirty&&eye===treeEye)return;
   if(eye!==treeEye){treeEye=eye;shK=''}
-  if(fresh){
-    // Reselecting distance bands changes the rows, even at the same pose.
+  const carsOnly=parkedDirty&&!fresh;
+  if(fresh||parkedDirty){
+    // A switch in the same street band only changes parked rows. Retain
+    // the original centre for all LODs, including covers and returned cars.
+    parkedDirty=false;
     streetView.reset();
-    bx=x;bz=z;bm=mode;
+    if(fresh){bx=x;bz=z;bm=mode}
     for(const {car,body} of localCars)
-      body.visible=!car.taken&&!air&&Math.hypot(car.x-x,car.z-z)<150*q;
-    access.update(x,z,air);
+      body.visible=!car.taken&&!air&&Math.hypot(car.x-bx,car.z-bz)<150*q;
+    access.update(bx,bz,air);
+  }
+  if(fresh){
     const horizon=compact?1080:undefined;
     for(const canopy of canopyTiles)canopy(x,z,mode,MI,horizon);
     distantPalms(x,z,mode,MI,horizon);
   }
   for(const l of layers){
     const tree=l.o.a[0].k<2;
-    if(!fresh&&!tree)continue;
+    if(carsOnly?l.o.a[0].k!==4:!fresh&&!tree)continue;
     let n0=l.near,n1=l.far;
     // The camera over 祈福大道 looks past five end walls before
     // reaching the orbit centre. Keep the units on the near shelves.
@@ -1959,13 +1972,14 @@ const currentRoom=()=>(player.z< -300?door?.wing.location(player):null)||door?.t
 // quick start and reject cars behind a fence or on a different floor.
 const playerModel=makePlayerCar({S,CARS});
 const access=carAccess({S,CARS,playerBody:playerModel.root,compact,proxy:carProxy,near:150*q,things:thingH,traffic:veh,batches:vcar,parked:by[4],locals:localCars,
-  refresh(){bx=Infinity;shK=''},
+  refresh(){parkedDirty=true;shK=''},
   reachable(p,x,z,source){
     const y=source.y??(source.slot!=null?by[4].m[16*source.slot+13]:surf(x,z));
     if(Math.abs(y-p.y)>1.1)return false;
     return seatPath(p,x,z,wallH,blocked);
   }});
-const driving=driver({access,apronSurface:D.zhongfu?zhongfuApron:undefined,
+const driving=driver({access,apronSurface:(x,z)=>D.zhongfu&&zhongfuApron(x,z)||
+  D.mingdu&&mingduDrive(x,z)||D.west&&westYardDrive(x,z),
   trunk(x,z){
     for(const item of thingH.get(x,z,emptyContacts))if(item.k<2&&(item.x-x)**2+(item.z-z)**2<.81)return true;
     return false;

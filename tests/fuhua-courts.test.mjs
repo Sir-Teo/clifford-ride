@@ -115,3 +115,12 @@ test('the Seventh Street booth keeps the pavement open between the two C rows',(
     assert.ok(Math.hypot(595.46-x-t*u,z-a-t*v)>.38);
   }
 });
+
+test('the shrub by 绿怡南路 stays in the narrow bed beside the walking strip',()=>{
+  const shrub={x:597.7,z:80.2,k:2,s:1.02};
+  const items=[shrub];
+  fuhuaTrees(W,items);
+  assert.ok(items.includes(shrub));
+  assert.ok(shrub.x-shrub.s>=595.3&&shrub.x+shrub.s<=596.6);
+  assert.ok(nearRoad(shrub.x,shrub.z).e>2.1);
+});

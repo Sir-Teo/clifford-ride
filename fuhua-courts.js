@@ -182,6 +182,10 @@ export function fuhuaTrees(W,items){
   const lamps=items.filter(t=>t.k===3&&t.x>594&&t.x<612);
   let keep=0;
   for(const t of items){
+    // A map shrub sat directly on the corner footway. Keep its foliage
+    // on the narrow grass between the chain and the pavement.
+    if(t.k===2&&t.x===597.7&&t.z===80.2){t.x=595.94;t.s=.61}
+
     if(t.k<=2&&t.x>592&&t.x<612&&rows.some(({a,b,side,axis})=>{
       if(t.z<a-.55||t.z>b+.55)return false;
       const q=(t.x-axis(t.z))*side;

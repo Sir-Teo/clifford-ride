@@ -94,3 +94,17 @@ for(const compact of [true,false])test('the pavement follows all three doglegs i
     assert.ok(h===.26&&Math.abs(y-W.ground(x,z)-h)<.026,[x,z,h,y-W.ground(x,z)].join());
   }
 });
+
+test('parallel parking on the east edge of 649 faces the southbound lane',()=>{
+  const row=data.items.filter(([x,z,k,s])=>k===4&&s===314&&
+    ((z>=-5723&&z<=600)||(z>=7730&&z<=8164))&&x>=-4910&&x<=-4873);
+  assert.equal(row.length,43);
+  for(const [X,Z] of row){
+    const x=X/10,z=Z/10;
+    const i=r.p.findIndex(p=>p[1]>=z);
+    const [a,b]=r.p[i-1],[u,v]=r.p[i];
+    const offset=x-(a+(z-b)*(u-a)/(v-b));
+    assert.ok(offset>3.54&&offset<3.78,[x,z,offset].join());
+    assert.ok(D.items.some(([c,d,k,s])=>c===X&&d===Z&&k===4&&Math.cos(s/100)>.999));
+  }
+});

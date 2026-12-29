@@ -17,6 +17,10 @@ const shops=wings.map(([l,r,n,s])=>rect((l+r)/2,(n+s)/2,r-l,s-n));
 const roofs=[[-618.04,-170,11.92,5.5,7.8],[-607.45,-170,13.45,6.45,9.25]];
 const decks=[rect(cx,-159.35,24.6,50.7),rect(cx,-188.35,14.4,7.3)];
 const tracks=[[[-823,-140.5],[-624.7,-140.5],6.5],[[-600.1,-140.5],[-522,-140.5],6.5]];
+// The western parking aisle continues onto the gate deck beside the fountain.
+export function mingduDrive(x,z){
+  return x>=-823&&x<=cx&&z>=-144&&z<=-129;
+}
 export const mingduGateMap={shops,canopies:roofs.map(r=>rect(...r)),decks,
   fountains:[rect(cx,-158.5,2.94,11)],tracks};
 export function mingduGateBlocked({x,z,k}){

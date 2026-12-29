@@ -93,3 +93,15 @@ The [selection benchmark](../tools/estate-selection.cjs) replays four positions 
 | Touch WebKit compact | 9 ms | 5 ms | 37,488 | 35,423 |
 
 Headlights reuse the intersection result while a beam stays in the same cell. The [two-lens test](../tests/traffic-lighting.test.mjs) uses the 7座 bays and a test wall. It reduced intersection checks from 24 to 7 with the same two beam lengths. Neither benchmark measures overall frame rate. The app and shared module together grew by 1,041 bytes to 3,116,611 bytes gzipped, including all four streets. World data remained at 841,318 bytes gzipped.
+
+## Switching vehicles on the same street
+
+Taking or replacing a car marks the parked rows for reselection. While the player remains within the current 14 m update radius, the game keeps the original centre for trees, lamps, covers and the vehicle layers. A change of view or a move across the boundary still refreshes the whole scene.
+
+The [refresh test](../tests/parked-refresh.cjs) compares the selected instance indices in every layer against a forced rebuild. Both profiles gave identical selections. Taking the test car refreshed 18 of 42 layers in Chromium and 20 of 40 in compact WebKit. An unchanged second frame refreshed zero. Moving across the boundary refreshed all layers and showed the previous car parked in the street.
+
+## Roadside planting while driving
+
+Each 4 m grass patch fits inside one 24 m road lookup cell. [Ground cover](../ground-cover.js) filters the cell once, allowing for the patch diagonal, the widest 福怡路 planting strip and leaf piles. The game submits only the occupied part of the colour and transform buffers on subsequent updates.
+
+[The comparison](../tools/estate-cover.cjs) runs the old generator from revision `8ae1c91` on the same terrain as the new one. It matched all four arrays in 1,347 patches per profile. For eight views the requested update ranges totalled 3,707,584 bytes in full quality and 244,112 bytes in compact quality. Whole buffers would have totalled 18,240,000 and 1,520,000 bytes respectively. These are calculated upload sizes after initial allocation. GPU driver behaviour and frame rate will vary by device.

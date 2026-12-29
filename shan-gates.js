@@ -145,14 +145,15 @@ function boom({block,solid,foot}){
 export function gateCars(){
   const white=[.88,.86,.78],black=[.026,.028,.032],silver=[.471,.473,.464];
   const cars=[];
-  function along(g,r,a,c,model,reverse=false){
+  function along(g,r,a,c,model){
     const x=west-r*Math.sin(a),z=168.15-g.s*r*Math.cos(a);
-    const s=Math.atan2(-Math.cos(a),g.s*Math.sin(a))+(reverse?Math.PI:0);
+    const s=Math.atan2(-Math.cos(a),g.s*Math.sin(a));
     cars.push({x,z,s,k:4,parkModel:model,c});
   }
   const [north,south]=gates;
-  along(north,35.08,.205,white,0,true);
-  along(north,35.08,.399,white,2,true);
+  // The three parked cars face inward past the no-entry signs.
+  along(north,35.08,.205,white,0);
+  along(north,35.08,.399,white,2);
   along(north,43.64,.348,[.973,.61,.015],4);
   along(south,35.26,.218,[.289,.122,.059],2);
   along(south,35.26,.403,black,0);
