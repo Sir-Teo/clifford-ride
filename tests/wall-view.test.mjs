@@ -73,6 +73,17 @@ test('a second row can use spare slots without displacing a nearer facade',()=>{
   assert.ok(selected.every(p=>hidden(volume(0,0,-64),[p])));
 });
 
+test('a broad distant wall can screen the approach behind a row of narrow gables',()=>{
+  const {scene,view}=wall({x:27,z:-200,halfHeight:5.5});
+  for(let i=0;i<14;i++)scene.add(wall({x:6,z:-200-i,halfHeight:10}).mesh);
+  const selected=view();
+  assert.equal(selected.length,14);
+  assert.ok(hidden(volume(24,0,-230),selected));
+  assert.ok(hidden(volume(0,8,-230),selected));
+  assert.ok(!hidden(volume(24,8,-230),selected));
+  assert.ok(!hidden(volume(24,0,-190),selected));
+});
+
 test('cutouts, sloping corners, backfaces and clipped panels cannot hide the view',()=>{
   for(const options of [{tilt:.1},{reverse:true},{type:'cloth'},{material:{alphaTest:.4}},
     {material:{depthWrite:false}},{material:{transparent:true}}])assert.equal(wall(options).view().length,0);

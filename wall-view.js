@@ -108,11 +108,12 @@ export function wallView(renderer,scene,camera){
       const width=Math.abs(m[0]*c+m[8]*s)*w;
       const off=Math.max(0,Math.abs(screenX)-width*.5);
       if(off>(depth+w*.5+h*.5)/projection[0])continue;
-      // Looking east through the Breeze gardens, part of the second
-      // row fits inside the same grid search. Use spare slots for those
-      // walls. Their score stays below 1 (width <= 132, distance > 190
-      // or score < .085), so they cannot displace the nearer shortlist.
-      p.score=(score>=.085&&Math.abs(d)<=190?1:0)+score/(1+off/Math.max(1,depth));
+      // Keep the stronger nearby candidates first. Fill spare slots
+      // by projected width so distant, edge-on gables do not displace
+      // the broad side of a building. Width is at most 132 metres.
+      p.score=score>=.085&&Math.abs(d)<=190
+        ?1+score/(1+off/Math.max(1,depth))
+        :.001*width/Math.max(1,depth);
       let k=candidates.length;
       if(k===limit&&p.score<=candidates[k-1].score)continue;
       if(!mesh.visible||mesh.parent!==scene||!mesh.layers.test(camera.layers)||

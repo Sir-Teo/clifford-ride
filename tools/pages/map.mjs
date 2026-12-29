@@ -150,6 +150,7 @@ export function snapshot(){
   if(D.haiqingCorner)floorsByRoof.push(2); // estimated from the louvred roof on 459
   if(D.kangyiFirst)floorsByRoof.push(4); // estimated from four tiers beside 康怡一街
   if(D.ridgeCourt)floorsByRoof.push(2,2);
+  if(D.yue)floorsByRoof.push(1); // straight parapet east of the last curved apartment
   // A sparse survey of canopy positions keeps the vector map independent
   // of the 3D instance list. Retain one tree per occupied 12 m square.
   const trees=[],cells=new Set();

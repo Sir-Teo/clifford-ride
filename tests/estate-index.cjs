@@ -23,12 +23,12 @@ const {pathToFileURL}=require('node:url');
         site.b.every(t=>valid(t.above)&&(!t.pose||valid(t.pose))),
         site.r.every(t=>t.near.every(([j])=>site.cameras[j]))];
     });
-    assert.deepEqual(check,[1115,5785,5395,true,true,true,true]);
+    assert.deepEqual(check,[1115,5785,5396,true,true,true,true]);
     assert.equal(await page.inputValue('#scope'),'inside');
-    assert.match(await page.textContent('#stat'),/^4,649 scene roofs$/);
+    assert.match(await page.textContent('#stat'),/^4,650 scene roofs$/);
     assert(await page.evaluate(()=>current.inside&&eligible.includes(index)));
     const inside=await page.evaluate(()=>['r','s','b'].map(k=>site[k].map(t=>t.inside)));
-    assert.deepEqual(inside.map(list=>list.filter(Boolean).length),[278,5090,4649]);
+    assert.deepEqual(inside.map(list=>list.filter(Boolean).length),[278,5090,4650]);
     const gate=await page.evaluate(()=>{
       const g=site.b.find(t=>t.p[0][0]===-445.4&&t.p[0][1]===818.35);
       return [g.inside,g.matches.length,g.road,...g.pose];
@@ -44,6 +44,12 @@ const {pathToFileURL}=require('node:url');
       const roof=site.b[i];
       return [roof.p[0],roof.inside,roof.road,roof.f,roof.matches.length];
     })),[[[674,256],true,688,2,0],[[751,255],true,688,2,0]]);
+    // The low roof overlaps a former apartment outline. Both layers
+    // retain their own floor count and point to one another.
+    assert.deepEqual(await page.evaluate(()=>{
+      const source=site.s[5480],roof=site.b[5395];
+      return [source.matches,source.f,roof.matches,roof.f,roof.inside,roof.road];
+    }),[[5395],7,[5480],1,true,1112]);
     // 祈福天湖路 leaves the estate between two in-bound vertices.
     assert.equal(inside[0][687],false);
     for(const [i,name] of ['roads','footprints','roofs'].entries()){
@@ -59,9 +65,9 @@ const {pathToFileURL}=require('node:url');
     assert.match(await page.textContent('#stat'),/^5,090 source footprints$/);
     assert(await page.evaluate(()=>current.inside&&eligible[0]===index));
     await page.selectOption('#focus','different');
-    assert.match(await page.textContent('#stat'),/^67 /);
+    assert.match(await page.textContent('#stat'),/^66 /);
     await page.selectOption('#scope','all');
-    assert.match(await page.textContent('#stat'),/^69 /);
+    assert.match(await page.textContent('#stat'),/^68 /);
     await page.click('#next');
     await page.selectOption('#scope','inside');
     await page.selectOption('#group','r');

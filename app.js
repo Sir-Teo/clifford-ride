@@ -326,6 +326,7 @@ import {palmMouth,palmLift} from './haiqing-palm.js';
 import {bridgeMouth,bridgeLift as channelApproachLift} from './haiqing-bridge.js';
 import {eastMouth,apronLift as eastApronLift} from './haiqing-lane.js';
 import {sixthMouth} from './haiqing-sixth.js';
+import {yuemingAnnex} from './yueming-annex.js';
 import {ridgeVerge} from './ridge-verge.js';
 import {ridgeCourt,ridgeClear,ridgeLift} from './ridge-court.js';
 import {kangyiFirst} from './kangyi-first.js';
@@ -985,6 +986,7 @@ if(D.haiqingAnnex)walkItems.push(...haiqingAnnex(compactSite(S)));
 if(D.haiqingCorner)walkItems.push(...haiqingCorner(compactSite(S)));
 if(D.kangyiFirst)kangyiFirst(compactSite(S));
 if(D.ridgeCourt)ridgeCourt(compactSite(S));
+if(D.yue)yuemingAnnex(compactSite(S));
 if(D.haiqing){
   haiqingHall(compactSite(S),compact);
   haiqingBank(W);

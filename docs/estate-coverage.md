@@ -88,9 +88,9 @@ Starting on [绿怡南路](../index.html#survey/-456/82/180/-8/62/3), follow lan
 
 ## Route inventory
 
-Each of the 278 lines wholly inside the ring is counted once, by midpoint. Each of the 4,649 assembled roofs wholly inside is grouped by centroid. Where game zones overlap, the first matching zone in map order wins. A zero can mean that the entrance road runs along the boundary. The northeast review also counts streets overlapping an area, so its figures need not equal the midpoint counts here.
+Each of the 278 lines wholly inside the ring is counted once, by midpoint. Each of the 4,650 assembled roofs wholly inside is grouped by centroid. Where game zones overlap, the first matching zone in map order wins. A zero can mean that the entrance road runs along the boundary. The northeast review also counts streets overlapping an area, so its figures need not equal the midpoint counts here.
 
-The two gap columns flag roofs without a reviewed Baidu camera within 45 m and roads without one within 14 m. The 19,493 archived camera records include different dates and adjacent angles. Proximity alone cannot establish visibility. The estate has 942 roof gaps and 56 road gaps. The [second pass](estate-gap-review.md) covers the earlier 940 roof gaps and all 56 road gaps. The two additional roofs face road 688. See the [complete ID list](estate-gap-ids.md). The original map and street photographs stay out of the game bundle.
+The two gap columns flag roofs without a reviewed Baidu camera within 45 m and roads without one within 14 m. The 19,493 archived camera records include different dates and adjacent angles. Proximity alone cannot establish visibility. The estate has 943 roof gaps and 56 road gaps. The [second pass](estate-gap-review.md) covers the earlier 940 roof gaps and all 56 road gaps. Of the three later additions, [two wings face road 688](ridge-court.md) and [one low roof stands by road 1112](yueming-annex.md). See the [complete ID list](estate-gap-ids.md). The original map and street photographs stay out of the game bundle.
 
 | Area | Roofs | Roof gaps | Lines | Road and path IDs | Line gaps |
 | --- | ---: | ---: | ---: | --- | --- |
@@ -118,7 +118,7 @@ The two gap columns flag roofs without a reviewed Baidu camera within 45 m and r
 | 祈福·名望天下 | 5 | 2 | 1 | 616 | 616 |
 | E区 | 65 | 10 | 11 | 651, 673–682 | 674, 681–682 |
 | 活力花园二期 | 2 | 0 | 0 | — | — |
-| Other estate ground | 147 | 58 | 86 | 4, 6–9, 11, 17–18, 20, 48, 67, 119–120, 174, 192, 240, 243, 245–246, 267–268, 282, 332–333, 408–409, 435–437, 439–440, 538, 568–571, 581–584, 600–615, 620–622, 624–625, 645–648, 683, 698, 705, 713–714, 717–718, 721–724, 727, 1049, 1107–1114 | 408, 439, 581–584, 713–714, 1107–1108, 1110, 1112–1113 |
+| Other estate ground | 148 | 59 | 86 | 4, 6–9, 11, 17–18, 20, 48, 67, 119–120, 174, 192, 240, 243, 245–246, 267–268, 282, 332–333, 408–409, 435–437, 439–440, 538, 568–571, 581–584, 600–615, 620–622, 624–625, 645–648, 683, 698, 705, 713–714, 717–718, 721–724, 727, 1049, 1107–1114 | 408, 439, 581–584, 713–714, 1107–1108, 1110, 1112–1113 |
 
 The additional boundary lines are 191, 224, 230, 242, 280, 286, 318, 320–321, 327, 449–450, 536, 561, 567, 649, 687–688, 725–726, 801, 803 and 838. Only 688 has no nearby reviewed camera.
 
