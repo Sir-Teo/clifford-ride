@@ -23,7 +23,7 @@ test('each film cut has an elapsed source time, fixed eye and nearby walking sta
     ['#rise2019',86,304.5,-295,'international'],
     ['#plaza2019',120,304.5,-309,'international'],
     ['#grad2019',203,293.25,-301,'international'],
-    ['#sideline2019',235,387,-339.35,'southcourts'],
+    ['#sideline2019',235,395.82,-339.31,'southcourts'],
     ['#north2019',42,276,-555,'field'],
     ['#pitch2019',70,260,-529,'bleachers'],
     ['#skipping2019',157,300,-557,'field'],

@@ -77,7 +77,7 @@ const apple=!!process.env.WEBKIT,shots=process.env.SHOTS;
       ['north2019',276,-555,'BV1CJ41127ms',42],
       ['pitch2019',260,-529,'BV1CJ41127ms',70],
       ['buswest2023',231,-598.15,'BV19h4y1D7Ha',76],
-      ['sideline2019',387,-339.35,'BV1w4411K7jb',235],
+      ['sideline2019',395.82,-339.31,'BV1w4411K7jb',235],
       ['skipping2019',300,-557,'BV1CJ41127ms',157],
       ['twin2019',335.14,-543.9,'BV1CJ41127ms',161],
       ['sports2019',309,-501,'BV1CJ41127ms',218],

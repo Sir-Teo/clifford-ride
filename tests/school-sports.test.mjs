@@ -204,7 +204,16 @@ test('one east-facing 9 by 5 display and six mast arrays share a night material'
 });
 
 test('every basketball board is on its mapped court and all anchors clear nearby fittings and roads',()=>{
-  const boards=boxes.filter(([m])=>m==='glass');
+  // The clear boards now share the net material. Read the actual four
+  // corners, excluding twine panels which always have varying UVs.
+  const panels=nets.filter(([,a,b,c,d,n,uv])=>uv.every(([u,v])=>u===1/128&&v===1/128));
+  const boards=panels.map(([m,a,b,c,d,n])=>{
+    assert.ok(Math.abs(Math.abs(a[0]-b[0])-1.8)<1e-6);
+    assert.ok(Math.abs(c[1]-a[1]-1.05)<1e-6);
+    assert.equal(a[2],c[2]);
+    assert.equal(Math.abs(n[2]),1);
+    return [m,(a[0]+b[0])/2,a[1],a[2]];
+  });
   assert.equal(boards.length,25);
   for(const [,p,kind] of data.areas.slice(67,84)){
     const xs=p.filter((_,i)=>!(i%2)),zs=p.filter((_,i)=>i%2);
@@ -212,7 +221,18 @@ test('every basketball board is on its mapped court and all anchors clear nearby
     assert.equal(inside.length,kind!=='basketball'?0:Math.max(...zs)-Math.min(...zs)<150?1:2);
     for(const [,x,y,z] of inside)assert.ok(Math.abs(y-2.9-(z< -400?deck:W.ground(x,z)+patches[2].lift))<1e-6);
   }
-  const bases=boxes.filter(([, , , ,w,h,d])=>w===.51&&h===.16&&d===.56);
+  const bases=boxes.filter(([, , , ,w,h,d])=>w===.51&&[.16,.065,.026].includes(h)&&d===.56);
+  assert.equal(bases.filter(b=>b[5]===.16).length,14);
+  assert.equal(bases.filter(b=>b[5]===.065).length,2);
+  assert.equal(bases.filter(b=>b[5]===.026).length,6);
+  // The three tubular practice supports enter the pavement directly.
+  for(const q of schoolSportsPlan(W.D).courts.filter(q=>q.half)){
+    const post=q.z-q.d/2-.49;
+    assert.ok(walls.some(([x,z,X,Z])=>Math.abs((x+X)/2-q.x)<1e-6&&z===post&&Z===post));
+    assert.ok(stand.some(([m,a])=>m==='metal'&&Math.abs(a[0]-q.x)<.11&&Math.abs(a[2]-post)<.11&&
+      Math.abs(a[1]-W.ground(q.x,post)-.075)<.001));
+    bases.push(['metal',q.x,0,post]);
+  }
   assert.equal(bases.length,boards.length);
   for(const a of bases)for(const b of bases)if(a!==b)
     assert.ok(Math.abs(a[1]-b[1])>.51||Math.abs(a[3]-b[3])>.56);
@@ -245,6 +265,44 @@ test('west lights rise behind the risers and frame the two views across the pitc
     const height=lights.reduce((sum,b)=>sum+b[2]+b[5]/2,0)/lights.length;
     const q=new Vector3(X,height,Z).project(camera);
     assert.ok(Math.hypot((1+q.x)*640-u,(1-q.y)*480-v)<24);
+  }
+});
+
+test('the 05:29 pair beside the tents shares a single upright and retains both backboards',()=>{
+  const x=370.225,z=-462.6,deckWalk=createDeck(W);
+  const columns=boxes.filter(([m,,,,w,h,d])=>m==='metal'&&w===.205&&d===.205&&h>3.7);
+  assert.equal(columns.length,1);
+  assert.equal(columns[0][1],x);
+  assert.equal(columns[0][3],z);
+  const arms=beams.filter(([,a])=>a.x===x&&a.z===z);
+  assert.equal(arms.length,2);
+  for(const board of [-464.7,-460.5]){
+    const arm=arms.find(([,,b])=>Math.abs(b.z-board)<.001);
+    assert.ok(arm&&arm[1].y===arm[2].y);
+    assert.ok(boxes.some(([,u,,v,w])=>u===arm[2].x&&v===arm[2].z&&w===1.8));
+  }
+  assert.ok(!deckWalk.safe(x,z)&&!deckWalk.clear(x,z));
+  for(const side of [-1,1])assert.ok(deckWalk.safe(x+side*.8,z));
+});
+
+test('the 08:39 pair has an open trestle opposite a single bent post, with both rims over their keys',()=>{
+  const close=(a,b)=>Math.abs(a-b)<.001;
+  for(const q of schoolSportsPlan(W.D).courts.filter(q=>q.kind==='basketball')){
+    const {x,z,d,east,half}=q;
+    for(const s of half?[1]:[1,-1]){
+      const line=z-s*d/2,post=line-s*.49,ring=line+s*1.575;
+      const y=east?deck:W.ground(x,z)+.085;
+      const legs=beams.filter(([,a,b])=>Math.abs(a.x-x)<.25&&Math.abs(a.z-post)<.28&&
+        close(a.y,y)&&b.y-y>2.8);
+      assert.equal(legs.length,east||half?0:4);
+      const panels=nets.filter(([,a])=>close(a[1],y+3.05)&&
+        close(Math.hypot(a[0]-x,a[2]-ring),.225));
+      assert.equal(panels.length,12);
+      for(const [,,,c] of panels){
+        assert.ok(close(c[1],y+2.67));
+        assert.ok(close(Math.hypot(c[0]-x,c[2]-ring),.123));
+      }
+    }
   }
 });
 

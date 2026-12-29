@@ -559,8 +559,12 @@ function cliffordSchool(site,sports){
   const academy=W.D.academy;
   // The return stops at the north wall of the shop. The south wall,
   // gate and railings are shared with compact in dorm-gate.js.
-  if(academy&&dormFront(W.roads))fence([[398.08,-563.5],[398.5,-400],[398.5,42.8]],2.2);
-  else fence([[398.08,-563.5],[398.5,-400],[398.5,70],[252,70]],2.2);
+  if(academy){
+    // Return behind the court gatehouse. The ironwork between the two returns is in courtEdge.
+    fence([[398.08,-563.5],[398.5,-400],[398.5,-388],[405,-388]],2.2);
+    const tail=dormFront(W.roads)?[[398.5,42.8]]:[[398.5,70],[252,70]];
+    fence([[405,-325.6],[398.5,-325.6],...tail],2.2);
+  }else fence([[398.08,-563.5],[398.5,-400],[398.5,70],[252,70]],2.2);
   if(academy){
     const block=i=>tops.find(t=>t.academy===i);
     makeAcademyHall(site);

@@ -1,6 +1,7 @@
 // BV1w4411K7jb 01:26–01:32. The parapet, the rectangular lightwell
 // and the gym vault emerge in that order. The red deck is four strips
 // around an actual opening in the mapped roof, never a cap over it.
+import {courtPaths} from './school-court-path.js';
 import {approachWidth} from './academy-site.js';
 import {walkingJoints} from './academy-paving.js';
 import {entranceX as axis,entranceZ as front} from './international-axis.js';
@@ -100,6 +101,7 @@ export function southPaving(W){
   walkingJoints(east,7.5,19.5,tile,tile);
 }
 export function plazaPaving(W){
+  courtPaths(W);
   if(!W.patch)return;
   // Rose checks and a continuous dark channel across the moving shot
   // at 02:00–02:03. Distances are inferred from the window bays.

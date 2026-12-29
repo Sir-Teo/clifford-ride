@@ -319,14 +319,18 @@ export function courtPaint(surface,courts){
             ink=max(ink,max(ballLine(p.y,spread.y),ballLine(p.y-3.,spread.y)));
           }else{
             float y=game==1?bounds.w+uv.y:gap.y;
+            // Keep the rim and restricted area centred over each other.
+            // Fit the remaining practice markings before the end disc.
+            float hoopY=y;
+            if(game==1)y+=.42*max(0.,y-1.575);
             float pitch=.5*(spread.x+spread.y);
             float ring=length(vec2(p.x,y-5.8));
-            float tint=0.;
-            if(game==0){
-              float r=length(p);
-              ink=max(ink,max(ballLine(p.y,spread.y),ballLine(r-1.8,pitch)));
-              tint=1.-smoothstep(1.8-pitch*.5,1.8+pitch*.5,r);
-            }
+            // The reverse view at 08:42 shows a red half-disc cut by
+            // the south end line beside the tiles.
+            float r=length(vec2(p.x,game==1?bounds.w-uv.y:p.y));
+            if(game==0)ink=max(ink,ballLine(p.y,spread.y));
+            ink=max(ink,ballLine(r-1.8,pitch));
+            float tint=1.-smoothstep(1.8-pitch*.5,1.8+pitch*.5,r);
             if(y<5.8){
               ink=max(ink,ballLine(p.x-2.45,spread.x));
               if(p.x<2.45)tint=1.;
@@ -334,13 +338,14 @@ export function courtPaint(surface,courts){
             if(p.x<2.45)ink=max(ink,ballLine(y-5.8,spread.y));
             if(y>5.8||fract(atan(y-5.8,max(.0001,p.x))*3.8197)<.56)
               ink=max(ink,ballLine(ring-1.8,pitch));
-            float dist=length(vec2(p.x,y-1.575));
+            float dist=length(vec2(p.x,hoopY-1.575));
             if(y>1.575)ink=max(ink,ballLine(dist-1.25,pitch));
             else if(y>1.2)ink=max(ink,ballLine(p.x-1.25,spread.x));
+            if(game==1)dist=length(vec2(p.x,y-1.575));
             ink=max(ink,y<2.99?ballLine(p.x-6.6,spread.x):ballLine(dist-6.75,pitch));
             if(abs(p.x-2.5)<.075&&y<5.1)
               ink=max(ink,ballLine(y-clamp(floor(y+.07),1.,4.)-.43,spread.y));
-            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.277,.079,.058),tint);
+            diffuseColor.rgb=mix(diffuseColor.rgb,${courts[0].east?'vec3(.347,.111,.086)':'vec3(.311,.104,.077)'},tint);
           }
         }
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.866,.825,.705),ink);
@@ -391,35 +396,105 @@ function goal(env,y,{x,z,dx,dz,half,h,d,r}){
   net(env,p(-half,0,h),p(half,0,h),p(half,d*.52,h),p(-half,d*.52,h));
 }
 
-function basket(env,x,y,z,s,raised){
-  const {box,walls}=env;
-  // Posts fit between adjacent baselines (smallest gap is 1.7 m).
-  const post=basketPost(z,s),board=z+s*1.2;
-  box('metal',x,y-.01,post,.23,3.06,.26,green);
-  box('metal',x,y,post,.51,.16,.56,'#245049');
-  rod(env,[x,y+2.35,post],[x,y+3.25,board],.125,green);
-  rod(env,[x,y+3.02,post],[x,y+3.44,board],.094,green);
-  box('glass',x,y+2.90,board,1.8,1.05,.055,'#adcec4');
-  for(const [w,h,H] of [[1.8,1.05,2.90],[.59,.45,3.05]]){
-    for(const t of [-1,1]){
-      box('white',x+t*(w-.042)/2,y+H,board+s*.032,.042,h,.036,white);
-      box('white',x,y+H+(t>0?h-.042:0),board+s*.032,w-.084,.042,.036,white);
+// The near pair seen through the blue tents at 05:29.55 in 运动会.
+// Centre one post between the slightly offset surveyed baselines.
+const twin={x:370.225,z:-462.6};
+
+// In the 08:39 reverse shot the thick cranked tubes face the short
+// courts. Directly behind them the long courts have open trestles.
+function basket(env,x,y,z,s,east,half){
+  const {box,buf,lin,walls}=env,post=basketPost(z,s),board=z+s*1.2;
+  const paired=east&&Math.abs(x-twin.x)<.1&&Math.abs(z-twin.z)<1;
+  const paint=paired?'#77c4a1':east?'#399479':'#198978',edge='#ba4824';
+  const p=(u,h,v)=>[x+u,y+h,post+s*v];
+  const bar=(a,b,w)=>rod(env,a,b,w,paint);
+  // Two crossed faces for the thin stays and rungs. The heavier arms
+  // retain a closed profile, including when looking up from beneath.
+  function stay(a,b,w=.022){
+    const cross=new Vector3(...b).sub(new Vector3(...a)).normalize();
+    const u=new Vector3(1,0,0);
+    if(Math.abs(cross.x)>.9)u.set(0,0,1);
+    const v=cross.clone().cross(u).normalize().multiplyScalar(w);
+    u.crossVectors(v,cross);
+    for(const r of [u,v]){
+      const offset=(q,t)=>new Vector3(...q).addScaledVector(r,t).toArray();
+      standFace(env,'metal',paint,offset(a,1),offset(b,1),offset(b,-1),offset(a,-1));
     }
   }
-  const point=(i,r,H)=>[x+Math.sin(i*PI/6)*r,y+H,z+s*1.575+Math.cos(i*PI/6)*r];
-  box('metal',x,y+3.01,board+s*.10,.13,.05,.2,'#d25631');
-  for(let i=0;i<12;i++){
-    const a=point(i,.225,3.05),b=point(i+1,.225,3.05);
-    rod(env,a,b,.024,'#ce512b');
-    net(env,a,b,point(i+1,.123,2.67),point(i,.123,2.67),white,.047);
+  if(paired){
+    // The two anchoring pads stay within the existing deck collision
+    // footprints. Both backboards retain their mapped centres.
+    box('metal',x,y,post,.51,.065,.56,'#366456');
+    if(s>0){
+      box('metal',twin.x,y,twin.z,.34,.087,.56,paint);
+      box('metal',twin.x,y+.082,twin.z,.205,3.776,.205,paint);
+    }
+    bar([twin.x,y+3.045,twin.z],[x,y+3.045,board],.16);
+    const root=[(x+twin.x)/2,y+3.045,(board+twin.z)/2];
+    for(const t of [-1,1]){
+      stay(root,[x+t*.62,y+3.856,board],.032);
+      stay(root,[twin.x+t*.074,y+3.81,twin.z],.027);
+    }
+  }else if(!east&&!half){
+    box('metal',x,y,post,.51,.026,.56,'#323c39');
+    for(const t of [-.207,.207]){
+      bar(p(t,0,.20),p(t,3.914,.20),.054);
+      bar(p(t,0,-.225),p(t,2.91,.20),.055);
+      for(const h of [2.95,3.88])stay(p(t,h,.20),p(t,h,1.69),.029);
+    }
+    for(const h of [.72,2.65,3.86])stay(p(-.21,h,.20),p(.21,h,.20));
+  }else{
+    if(east)box('metal',x,y,post,.51,.16,.56,'#285648');
+    // Mitre a single tube at the two changes of direction.
+    const r=east?.087:.106;
+    const elbow=(v,h,k)=>i=>{
+      const a=i*PI/4,b=r*Math.sin(a);
+      return p(r*Math.cos(a),h-b*k,v+b*(1-k));
+    };
+    const sections=[elbow(0,-.01,0),elbow(0,2.565,.4),elbow(.47,3.035,.6),elbow(1.69,3.035,1)];
+    for(let j=0;j<3;j++){
+      const a=sections[j],b=sections[j+1];
+      for(let i=0;i<8;i++)standFace(env,'metal',paint,a(i),b(i),b(i+1),a(i+1));
+    }
+    stay(p(0,2.05,0),p(0,3.035,.94),.035);
+    stay(p(0,2.565,0),p(0,2.565,.49));
+    for(const t of [-1,1])stay(p(0,3.035,.82),p(.62*t,3.85,1.69));
   }
-  if(!raised)walls.push([x-.18,post,x+.18,post]);
+  // The clear panel samples a solid thread in the existing transparent
+  // net material. Both sides see the target through the same sheet.
+  const pane=(u,h,v=0)=>[x+s*u,y+h,board+s*v];
+  const clear=[1/128,1/128];
+  buf('schoolCord',x,board).quad(pane(-.9,2.9),pane(.9,2.9),pane(.9,3.95),pane(-.9,3.95),
+    [0,0,s],[clear,clear,clear,clear],lin('#95bebb'));
+  const strip=(a,b,c,d,color,v=.012)=>standFace(env,'white',color,
+    pane(a,b,v),pane(c,b,v),pane(c,d,v),pane(a,d,v));
+  for(const t of [-1,1]){
+    const a=.873*t,b=.275*t;
+    strip(a-.027,2.9,a+.027,3.95,white);
+    const mount=t*((east||half) ? .62 : .207);
+    strip(mount-.045,3.805,mount+.045,3.932,paint,-.009);
+    strip(b-.021,3.05,b+.021,3.506,white);
+    const h=t>0?3.464:3.05;
+    strip(-.255,h,.255,h+.042,white);
+  }
+  strip(-.846,3.896,.846,3.95,white);
+  box('metal',x,y+2.90,board,1.8,.079,.063,paint);
+  // The rolled ring has a continuous lip, with no end caps per segment.
+  const point=(i,r,H)=>[x+Math.sin(i*PI/6)*r,y+H,z+s*1.575+Math.cos(i*PI/6)*r];
+  box('metal',x,y+3.01,board+s*.10,.13,.05,.2,edge);
+  for(let i=0;i<12;i++){
+    const a=point(i,.237,3.062),b=point(i+1,.237,3.062);
+    standFace(env,'metal',edge,a,point(i,.237,3.035),point(i+1,.237,3.035),b);
+    standFace(env,'metal','#e77032',a,b,point(i+1,.213,3.062),point(i,.213,3.062));
+    net(env,point(i,.225,3.05),point(i+1,.225,3.05),point(i+1,.123,2.67),point(i,.123,2.67),white,.047);
+  }
+  if(!east)walls.push([x-.18,post,x+.18,post]);
 }
 
 function courtKit(env,q,y){
   const {x,z,w,d,east,kind,half}=q;
   if(kind==='basketball'){
-    for(const s of half?[1]:[1,-1])basket(env,x,y,z-s*d/2,s,east);
+    for(const s of half?[1]:[1,-1])basket(env,x,y,z-s*d/2,s,east,half);
     return;
   }
   const tennis=kind==='tennis',l=netHalf(q),h=tennis?1.07:2.43;
@@ -923,7 +998,7 @@ export function makeSchoolSports(env,data){
   for(const [x,z,X,Z,east] of [[355.9,-580,396.4,-406.5,true],[341,-388,392,sideline,false]]){
     const courts=p.courts.filter(q=>q.east===east).map(paintedCourt);
     const floor=surface(x,z,X,Z,east,(g,w,d)=>{
-      g.fillStyle=east?'#5b6b60':'#ae5d49';g.fillRect(0,0,w,d);
+      g.fillStyle=east?'#587664':'#a15e52';g.fillRect(0,0,w,d);
       g.save();g.translate(-x,-z);
       if(east){
         g.fillStyle='#c9bdab';
@@ -932,8 +1007,20 @@ export function makeSchoolSports(env,data){
         shadeShelters(g);
       }
       for(const {x,z,w,d,kind} of courts){
-        g.fillStyle=kind==='volleyball'?'#52655d':'#47655b';
+        g.fillStyle=kind==='volleyball'?'#52655d':east?'#547967':'#528f69';
         g.fillRect(x-w/2,z-d/2,w,d);
+      }
+      if(!east){
+        // Narrow dark seam between the two banks of posts.
+        g.fillStyle='#683a3d';
+        g.fillRect(x,-352.38,w,.132);
+        // Small patches of worn paint, visible in the low reverse shot.
+        for(let i=1;i<230;i++){
+          g.fillStyle=i%3?'#e6d6c00d':'#36252212';
+          g.beginPath();
+          g.ellipse(x+(i*7.31)%w,z+(i*13.27)%d,.15+i%5*.09,.12+i%3*.07,i*.367,0,2*PI);
+          g.fill();
+        }
       }
       g.restore();
     });

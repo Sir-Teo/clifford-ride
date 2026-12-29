@@ -1,5 +1,8 @@
 // The south front of the International Building and the teaching block
 // beside the pool share a language of teal glazing, deep jambs and fins.
+import {courtSill,courtDoor} from './school-court-stair.js';
+import {classroomGlass} from './academy-lawn.js';
+import {courtWindows} from './school-court-wing.js';
 import {finishInternational,plazaPaving} from './international-plaza.js';
 const white='#f1f2ee',shade='#d4dada',teal='#428990',silver='#b8c4c6',stone='#bdc0b9';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
@@ -13,9 +16,11 @@ export const crest=(g,w,h)=>{
 };
 
 export function makeTeachingWing(W,t){
+  classroomGlass(W);
+  courtWindows(W,t);
   elevation(W,t,[
     ['south',367.5,-279.5,58,0],['west',338.5,-307.75,56.5,-Math.PI/2],
-    ['north',367.5,-336,58,Math.PI],['east',396.5,-307.75,56.5,Math.PI/2]
+    ['east',396.5,-307.75,56.5,Math.PI/2]
   ]);
   // Looking down the walk from Gate 5, a second shallow gable fills
   // the east end of the plaza. Its name is unreadable at 02:05.17.
@@ -59,6 +64,12 @@ export function makeTeachingWing(W,t){
 
 export function makeInternationalWing(W,t){
   elevation(W,t,[['entrance',304.5,-327,60.2,0]]);
+  // Continue the wall behind the east stair to the north elevation.
+  // Its south end stops at the gallery jamb. It screens the west side
+  // of the estate even when the interior furnishings have unloaded.
+  const y=courtSill(W.ground)-.23,p=(z,h)=>[332.36,h,z];
+  W.buf('plain',332.36,courtDoor.z).quad(p(-331.51,y),p(-350.38,y),
+    p(-350.38,t.top-.08),p(-331.51,t.top-.08),[1,0,0],uv,W.lin('#443e38'));
   finishInternational(W,t);
   plazaPaving(W);
 }
@@ -100,22 +111,6 @@ function elevation(W,t,faces){
     if(entry)for(const k of [-1,1])block(k*(half+1.04)/2,.04,.054,half-1.04,.23,.17,shade);
     else block(0,.04,.054,width,.23,.17,shade);
     W.solid(x+s*.22,z+c*.22,width,.46,yaw);
-    if(face==='north'){
-      // The mapped corner by the court is nearly three metres below the
-      // upper apron. Continue the white uprights down to the pavement.
-      // Details of the shaded plinth are inferred from the adjoining bays.
-      block(0,-2.922,.078,width,.194,.149,'#918f88');
-      block(0,-.166,.164,width,.136,.298,'#dadbd4');
-      for(const u of [-13.8,-4.6,4.6,13.8]){
-        for(const side of [-1,1]){
-          block(u+side*3.196,-2.986,.192,.79,3.189,.383,white);
-          const l=u+side*1.218;
-          panel(l,-1.991,.105,2.197,1.248,'#405758');
-          for(let i=0;i<9;i++)panel(l,-1.959+i*.143,.128,2.196,.042,'#839393','metal');
-          block(l,-2.073,.197,2.34,.088,.22,shade);
-        }
-      }
-    }
     for(let i=0;i<count;i++){
       const u=(i-(count-1)/2)*spacing;
       // The piers framing the upper windows stop at the porch soffit.

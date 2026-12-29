@@ -484,7 +484,7 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     case '#plaza2019':return standing(304.5,-309,ground(304.5,-309)+2.31,0,4*Math.PI/180,14,63,83);
     case '#grad2019':return {...standing(293.25,-301,ground(293.25,-301)+.31,-1.5*Math.PI/180,-23*Math.PI/180,26,60,85),
       portrait:{turn:20,down:1}};
-    case '#sideline2019':return standing(387,-339.35,ground(387,-339.35)+1.37,87.80000000000001*Math.PI/180,-0.65*Math.PI/180,34,35.6,56);
+    case '#sideline2019':return standing(395.82,-339.31,ground(395.82,-339.31)+1.21,91.11*Math.PI/180,-1.6*Math.PI/180,34,37.65,56);
     case '#north2019':return standing(276,-555,ground(276,-555)+4.61,-29*Math.PI/180,5*Math.PI/180,34,49,74);
     case '#pitch2019':return standing(260,-529,ground(260,-529)+6.41,-84*Math.PI/180,6*Math.PI/180,43,49,74);
     case '#skipping2019':return standing(300,-557,ground(300,-557)+2.86,-139*Math.PI/180,4*Math.PI/180,9,31,51);

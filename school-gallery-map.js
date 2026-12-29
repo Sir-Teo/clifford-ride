@@ -23,6 +23,10 @@ export function galleryMap(g,player,i,guide){
   rect(frontX,frontZ+a,classX-frontX,b-a,floor);
   if(!i){
     rect(frontX-4,frontZ-1.01,4,2.02,entry);
+    rect(frontX+1,frontZ+27.83,12.62,2.27,floor);
+    rect(frontX+5.72,frontZ+27.94,4.75,2.04,gold);
+    for(let n=1;n<8;n++)rect(frontX+5.72+n*4.75/8,frontZ+27.94,.12,2.04,wall);
+    rect(frontX+11.2,frontZ+30.1,2.3,3.25,entry);
     rect(classX,frontZ-4.3,9.8,8.6,floor);
   }else if(i===lastFloor){
     rect(classX,frontZ-14.45,9.9,2.46,floor);

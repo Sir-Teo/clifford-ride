@@ -13,6 +13,14 @@ Two clues changed the placement.
 
 The [model](../international-wing.js) places the south-facing International doors at the north side of 小广场. The [open roof and apron](../international-plaza.js) follow the same axes. The exterior heights, parapets, pipe runs and number of air conditioners are estimates. Public materials identify activities in the building but do not provide a survey or a measured floor plan. The Recreation Center faces the west parking area in this reconstruction. Its entrance is less certain than the position of the vault.
 
+## From Room 108 to the south courts
+
+[Walk in from 小广场](https://teozeng.dev/clifford-ride/#campus/international). Turn right inside the doors and follow the gallery with 106 and 108 on your left. Go under the green exit sign. Turn left at the framed pictures, descend eight steps and turn right under the covered walk. Go straight for the [basketball courts](https://teozeng.dev/clifford-ride/#campus/southcourts) or turn right between the buildings to return outdoors to 小广场. The same walker can go back up to Room 108 through the opening under the canopy.
+
+The [first flight at 00:00.55](https://www.bilibili.com/video/BV1w4411K7jb/?t=0) and [rise above 国际楼 at 01:31](https://www.bilibili.com/video/BV1w4411K7jb/?t=91) put the gym vault directly behind the classroom wing. At [03:55](https://www.bilibili.com/video/BV1w4411K7jb/?t=235), the path runs to a dark recess at the south end of the [combined façade](hall-east.md). The [08:39–08:44 reverse view](https://www.bilibili.com/video/BV1w4411K7jb/?t=519) identifies the [far end of the walk](court-sideline.md).
+
+The [open-day notice credited to 祈福新邨](https://www.sohu.com/a/998368717_121293471) places visitors at the plaza by Gate 5. Neither it nor the films establish what is behind the shaded opening. The [passage](../school-court-stair.js), gallery connection, signs and exhibits are a reconstruction. Eight shallow treads and a short sloped sill fit the difference in ground levels in the game. The [route tests](../tests/school-court-passage.test.mjs) check the height at each end, the two wall layers, upper-floor separation and the view down the stair.
+
 ## Similar buildings by the pool
 
 [Clifford International School](https://cliffordschool.org/about-us/our-campus/) describes a six-storey building completed in 2014 and a 50 m pool with spectator seating. The school's [entrance photograph](https://cliffordschool.org/wp-content/uploads/2023/05/campus-clifford-international-school-guangzhou-panyu-china-scaled.jpg) shows the paired central frame, metal screens, gridded windows, bilingual lettering and pots along the wall.

@@ -1,5 +1,6 @@
 // The south entrance follows the existing gable on 5774. Classroom labels
 // follow the CIS film and March 2026 programme. Order, spacing and wing assignment are inferred.
+import {courtDoor,courtSill} from './school-court-stair.js';
 import {frontX,frontZ,entranceX,entranceZ,campusPose} from './international-axis.js';
 export {frontX,frontZ};
 export const landing=.09,lintel=2.23;
@@ -58,7 +59,20 @@ export const studioDoors=[
 // Cut the opening in both renderers without changing the courtyard or
 // substituting a new footprint. Preserve the winding of the source wall.
 export function internationalDoorWall(batch,a,b,n,bottom,top,base,col,
-  coords=[[0,0],[1,0],[1,1],[0,1]],shade){
+  coords=[[0,0],[1,0],[1,1],[0,1]],shade,ground){
+  if(ground&&a[0]===courtDoor.x&&b[0]===courtDoor.x&&
+    Math.min(a[1],b[1])<=courtDoor.z-courtDoor.half&&Math.max(a[1],b[1])>=courtDoor.z+courtDoor.half){
+    const {x,z,half,head}=courtDoor,d=Math.sign(b[1]-a[1])*half;
+    const floor=courtSill(ground);
+    const panel=(s,t,y,h)=>{
+      if(h>y)batch.quad([x,y,s],[x,y,t],[x,h,t],[x,h,s],n,coords,col,undefined,shade);
+    };
+    panel(a[1],z-d,bottom,top);
+    panel(z+d,b[1],bottom,top);
+    panel(z-d,z+d,bottom,Math.min(top,floor-.14));
+    panel(z-d,z+d,Math.max(bottom,floor+head),top);
+    return true;
+  }
   if(a[1]!==entranceZ||b[1]!==entranceZ||Math.min(a[0],b[0])>=entranceX-1.04||
       Math.max(a[0],b[0])<=entranceX+1.04)return false;
   const d=Math.sign(b[0]-a[0])*1.04,l=entranceX-d,r=entranceX+d,floor=base+landing;

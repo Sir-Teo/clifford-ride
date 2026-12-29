@@ -2,6 +2,7 @@
 import {Box3,Frustum,Group,Matrix4,PointLight,Vector3} from './lib/three.module.min.js';
 import {frontX,frontZ,classX,doorZ,depth,width,hallEnd,westEnd,floors,lastFloor,steps,stairRise,landing,lintel} from './international-plan.js';
 import {toCampus,toGallery,entranceX,entranceZ} from './international-axis.js';
+import {courtDoor,courtSill,courtVisible,passage,passageClear,passageFloor} from './school-court-stair.js';
 import {cisRooms} from './school-cis.js';
 import {makeSchoolRoom} from './school-room.js';
 import {makeInternationalHall} from './school-international-hall.js';
@@ -35,6 +36,7 @@ export function internationalWalk(S,ground,compact,base){
   campusMatrix.setPosition(entranceX-frontZ,0,entranceZ+frontX);
   const {begin,end,edge,rise}=steps;
   const height=i=>y+i*rise;
+  const drop=y-courtSill(ground);
   const cis=cisRooms(S,compact,height,teachingLayer);
   const nearest=h=>Math.max(0,Math.min(lastFloor,Math.round((h-y)/rise)));
   function storey(body){
@@ -50,7 +52,7 @@ export function internationalWalk(S,ground,compact,base){
   const levels=floors.map((rooms,i)=>{
     const Y=height(i);
     return [{x:frontX,z:frontZ,Y,name:i?'Gallery · '+(i+1)+'F':'International · 国际楼',
-      draw:W=>makeInternationalHall(W,i)},...rooms.map(d=>({
+      draw:W=>makeInternationalHall(W,i,drop)},...rooms.map(d=>({
         x:classX+width/2,z:d.z-doorZ,Y,lesson:d,
         aperture:new Box3(new Vector3(classX-.31,Y-.12,d.z-.85),new Vector3(classX+.1,Y+2.55,d.z+.85)),
         name:d.no+' · '+d.en,draw:classroomBuilder(i,d)
@@ -117,12 +119,14 @@ export function internationalWalk(S,ground,compact,base){
     return floors[+i].find(d=>z>d.z-doorZ&&z<d.z-doorZ+(d.depth??depth));
   }
   function inside(x,z){
+    if(passage(x-frontX,z-frontZ))return true;
     if(x<frontX||x>frontX+23.4||z<frontZ-30||z>frontZ+hallEnd[1])return false;
     const w=toCampus(x,z);
     return x<classX+width&&z>frontZ+westEnd(0)||cis.inside(w.x,w.z);
   }
   function level(x,z,feet=y){
     if(onSteps(x,z))return stepHeight(z,feet);
+    if(passage(x-frontX,z-frontZ))return y+passageFloor(x-frontX,z-frontZ,drop);
     if(inside(x,z))return height(nearest(feet));
     if(x>335.13&&x<frontX&&Math.abs(z-frontZ)<4.8){
       const foot=toCampus(335.13,z);
@@ -132,6 +136,14 @@ export function internationalWalk(S,ground,compact,base){
   }
   const eyeFloor=eye=>nearest(eye-1.62);
   function pass(x,z,eye,feet=y){
+    // The L-shaped passage opens at court level. It is the only
+    // ground-floor break in the east end wall beside room 108.
+    if(hall.room&&z>frontZ+27.39&&z<frontZ+30.59&&x>=frontX&&x<frontX+14.32){
+      const v=z-frontZ,u=x-frontX;
+      if(v>=30.1&&Math.abs(u-12.35)>1.19)return;
+      if(v>=27.83||u>1.2&&u<3.78)return (eye!=null?eyeFloor(eye):nearest(feet))===0&&
+        passageClear(u,v,eye==null?null:eye-y,drop);
+    }
     if(!hall.room||x<334.83||x>frontX+23.44||z<frontZ-30.1||z>frontZ+hallEnd[1]+.15)return;
     const v=z-frontZ,dz=Math.abs(v),u=x-frontX,camera=eye!=null;
     const i=camera?eyeFloor(eye):nearest(feet);
@@ -168,6 +180,9 @@ export function internationalWalk(S,ground,compact,base){
   }
   const worldView=new Frustum(),view=new Frustum(),m=new Matrix4(),opening=new Box3(
     new Vector3(frontX-.13,y-.09,frontZ-1.2),new Vector3(frontX+.23,y+lintel+.13,frontZ+1.2));
+  const eastExit=new Box3(
+    new Vector3(courtDoor.x-.15,y-drop-.23,courtDoor.z-1.26),
+    new Vector3(courtDoor.x+.14,y-drop+courtDoor.head+.14,courtDoor.z+1.26));
   const flights=floors.slice(1).map((_,i)=>new Box3(
     new Vector3(frontX,height(i)+3.05,frontZ+begin-.3),
     new Vector3(frontX+edge+.2,height(i+1)+1.27,frontZ+end+.3)));
@@ -205,8 +220,14 @@ export function internationalWalk(S,ground,compact,base){
     cam.updateMatrixWorld();
     worldView.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
     view.setFromProjectionMatrix(m.multiply(campusMatrix));
-    const i=eyeFloor(h),here=cis.visible(cam.position.x,cam.position.z,i,worldView,x>classX+.2&&lessonAt(z,i));
-    clipRooms(x,z,h,i,here);
+    const i=eyeFloor(h),u=x-frontX,v=z-frontZ;
+    // Beyond the blind corner, neither the main door nor any of the
+    // classrooms are visible. Keep the hall batch with the stair itself.
+    const east=!i&&u>5.7&&passage(u,v);
+    const here=cis.visible(cam.position.x,cam.position.z,i,worldView,east||x>classX+.2&&lessonAt(z,i));
+    clipRooms(x,z,h,i,east?{inside:true}:here);
+    if(!i&&v>27.5&&courtVisible(u,v)&&worldView.intersectsBox(eastExit))return false;
+    if(east)return true;
     if(here.inside)return i>0||here.interior||!view.intersectsBox(opening);
     if(i||onSteps(x,z)||!view.intersectsBox(opening))return true;
     // From inside a classroom a line of sight must fit through *both*

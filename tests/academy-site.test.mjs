@@ -215,25 +215,28 @@ test('the three banks facing the track have clerestories and paired stair lights
   for(const q of [...bays,...stair])assert.ok(q[3][1]<soffit);
 });
 
-test('four glazed banks and six open canopy bays face the south basketball courts',()=>{
+test('four glazed banks span the two roofs, with a covered walk from the courts to the gallery',()=>{
   const f=fixture();
   f.env.canopyLamps=[];
   makeAcademyHall(f.env);
   const east=f.planes.filter(([m,a,b,c,d,n])=>m==='foyer'&&n[0]>.99&&a[0]>334.6&&
-    a[0]<335.6&&a[2]<-350.5&&Math.abs(b[2]-a[2])>5);
+    a[0]<335.6&&a[2]<-327&&Math.abs(b[2]-a[2])>5);
   assert.equal(east.length,24);
-  assert.equal(new Set(east.map(([,a,b])=>Math.round((a[2]+b[2])*50))).size,4);
-  const supports=f.solids.filter(([x,z])=>x===338.02&&z<-350);
-  assert.equal(supports.length,7);
+  for(const z of [-378.85,-367.75,-356.65,-345.55])
+    assert.equal(east.filter(([,a,b])=>close((a[2]+b[2])/2,z)).length,6);
+  const supports=f.solids.filter(([x,z])=>x===338.82&&z<-337);
+  assert.equal(supports.length,10);
   const lamps=f.env.canopyLamps.filter(p=>p.x===336.95);
-  assert.equal(lamps.length,6);
+  assert.equal(lamps.length,supports.length-1);
   for(const {h,z} of lamps){
     assert.ok(h>3.4&&h<4.9);
     assert.ok(f.solids.every(([x,v,w,d])=>Math.abs(z-v)>d/2+.36||Math.abs(336.96-x)>w/2+.36));
   }
-  for(let z=-389;z<-352;z+=.15){
+  for(let z=-390;z<-337;z+=.15){
     assert.equal(academyLift(336.96,z,W.ground),.044);
     assert.ok(academyBlocked({x:336.96,z,k:0}));
+    for(const x of [336.96,338])assert.ok(f.solids.every(([u,v,w,d])=>
+      Math.abs(z-v)>d/2+.36||Math.abs(x-u)>w/2+.36),[x,z]);
   }
 });
 
@@ -387,7 +390,8 @@ test('hall, pool wing and both classroom elevations vary reflections while other
   assert.equal(new Set(west.map(q=>q[6][0].join())).size,west.length);
   for(const q of panes){
     const [m,a,b,c,d,n,uv,col]=q;
-    if(wing.includes(q)||pool.includes(q)||west.includes(q)||(m==='foyer'&&a[2]<-350)){
+    const courtFace=m==='foyer'&&n[0]>.99&&a[0]>334.6&&a[0]<335.6&&a[2]<-327;
+    if(wing.includes(q)||pool.includes(q)||west.includes(q)||courtFace||(m==='foyer'&&a[2]<-350)){
       assert.ok(uv.flat().every(t=>t>.02&&t<.98),[a,uv].join());
       assert.ok(uv[0][1]<uv[2][1]&&Math.abs(uv[0][0]-uv[1][0])>.5);
     }else{
@@ -570,7 +574,7 @@ test('the west ramp and upper landing lead around the stair cheek to the main do
   assert.ok(f.signs.some(([t,x,y,z,r,w,h,o])=>!t&&close(z,-373.95)&&y>base+5.42&&typeof o.draw==='function'));
 });
 
-test('the ridge, seams, hood banks and paired vents sit on the 5773 roof',()=>{
+test('the ridge, seams and hood banks sit on 5773 with the final pair of vents above 5774',()=>{
   const f=fixture(),h=top(5773);
   makeAcademyHall(f.env);
   const seams=f.planes.filter(([m,a,b,c,d,n])=>m==='white'&&n[1]>.9&&
@@ -583,6 +587,9 @@ test('the ridge, seams, hood banks and paired vents sit on the 5773 roof',()=>{
   assert.ok(ridge&&ridge[2]>h.top+2.8);
   const flues=f.boxes.filter(([,x,y,z,w])=>close(w,1.15)&&close(y,h.top+5.67));
   assert.equal(flues.length,8);
+  const corner=flues.filter(([,,y,z])=>z>-350.5);
+  assert.equal(corner.length,2);
+  assert.ok(corner.every(([,x,y,z])=>x>330&&W.inside(ring(5774),x,z)));
 });
 
 test('the Secondary crest faces the Gate 5 crossing above the clear lobby aisle',()=>{

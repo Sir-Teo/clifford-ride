@@ -1,5 +1,6 @@
 // CIS Showcase 00:19–21, 00:25–42 and 00:58–01:07. The display contents
 // are original illustrations without individual portraits or signatures.
+import {courtStair} from './school-court-stair.js';
 import {gallerySlabs,stairwell} from './school-stairs.js';
 import {frontX,frontZ,classX,hallEnd,westEnd,floors,studioDoors,lastFloor,steps} from './international-plan.js';
 import {names,roomDoors} from './school-entries.js';
@@ -226,7 +227,7 @@ function band(W){
   }
 }
 
-export function makeInternationalHall(W,storey=0){
+export function makeInternationalHall(W,storey=0,drop=1.32){
   const rooms=floors[storey],upper=storey>0,upward=storey<lastFloor;
   const {box,art,panel,plane}=W,b=(...a)=>box('plain',...a);
   const n=westEnd(storey),s=hallEnd[1],len=s-n;
@@ -236,7 +237,8 @@ export function makeInternationalHall(W,storey=0){
   if(upward)stairwell(W,storey);
   const studio=studioDoors[storey];
   const endBay=upper&&storey<lastFloor;
-  b(side/2,0,s,side,3.3,.16,pearl);
+  if(upper)b(side/2,0,s,side,3.3,.16,pearl);
+  else courtStair(W,drop,crop);
   if(endBay){
     const x=studio.x-frontX,lo=x-.77,hi=x+.77;
     b(lo/2,0,n,lo,3.3,.16,pearl);

@@ -310,101 +310,158 @@ function plantRow(W,axis,trees,alongZ=false){
   }
 }
 
-// The Chinese campus gallery looks across the southern basketball courts.
-// Unlike the three frames on the track wall, four broad teal bays flank
-// three narrower vertical strips. Stacks appear over both stair towers.
+// BV1w4411K7jb, 00:00.76 and 03:55. The four frames extend past the
+// vault, across the joint with the wing facing the International gallery.
 function courtHall(W,t){
   const {lo,top}=t,H=top-lo;
-  const x=334.6,z=-373.95;
-  const {block,window}=facade(W,x,lo,z,Math.PI/2,(u,v)=>{
-    const a=.189+.005*u,b=.055+.008*v;
-    const k=.615+.163*Math.cos(u*4.62+v*.6);
-    return [[[a,b],[a+.623,b],[a+.623,b+.738],[a,b+.738]],[k,k*1.19,k*1.26]];
+  const x=334.6,z=-362.2,pitch=11.1,w=6.94;
+  const {block,p,pane}=facade(W,x,lo,z,Math.PI/2,(u,v)=>{
+    const a=.176+.004*u,b=.037+.008*v;
+    const k=.486+.149*Math.cos(u*4.62+v*.6);
+    return [[[a,b],[a+.61,b],[a+.61,b+.74],[a,b+.74]],[k,k*1.19,k*1.26]];
   });
-  const pitch=7.998,w=5.88,base=-3.13;
-  block(0,base,.078,46.86,3.44,.206,plinth);
-  block(0,H-.724,.716,45.96,.43,1.467,'#bebfb5');
-  block(0,H-.321,.833,46.36,.386,1.812,white);
-  block(0,H+.063,.851,46.53,.098,1.93,stone);
-  for(const k of [-1.5,-.5,.5,1.5]){
-    const u=pitch*k;
-    for(const s of [-1,1]){
-      block(u+s*(w/2+.369),base,.422,.742,H+.36,.777,white);
-      block(u+s*(w/2+.051),.18,.373,.102,H-2.968,.368,stone);
-    }
-    for(let i=0;i<5;i++){
-      const h=.542+3.38*i;
-      window(u,h,w,1.647,7,.203);
-      if(i<4){
-        block(u,h+1.647,.212,w,1.718,.202,'#2c8383');
-        block(u,h+1.656,.327,w,.038,.084,'#5caaa5','metal');
-      }
-      block(u,h-.088,.253,w+.03,.085,.315,stone);
-    }
-    block(u,15.723,.425,w,.702,.781,white);
-    block(u,15.613,.386,w,.11,.581,plinth);
-    window(u,16.718,w-.33,1.116,6,.226);
+  // Fine bars and grilles have a single visible side. Keep depth at
+  // the flanking ribs, deep window heads and square collars.
+  function bar(u,y,d,width,h,c=sash){
+    const l=u-width/2,r=u+width/2;
+    W.buf('metal',x,z-u).quad(p(l,y,d),p(r,y,d),p(r,y+h,d),p(l,y+h,d),[1,0,0],uv,W.lin(c));
   }
-  for(let i=-1;i<=1;i++){
+  function glass(u,h,width,height,d,n,open){
+    bar(u,h-.046,d-.018,width+.104,height+.089,vent);
+    pane(u,h,width,height,d);
+    const a=width/n;
+    if(open!=null){
+      // A top-hinged light casts a dark slit along the lower rail.
+      const U=u+a*(open+.5-n/2),y=h+height*.678,l=U-a/2+.043,r=U+a/2-.043;
+      const b=y+.1,t=h+height-.025,span=Math.hypot(t-b,.171);
+      bar(U,y,d+.009,a-.047,t-y,'#1c2c32');
+      W.buf('metal',x,z-u).quad(p(l,b,d+.21),p(r,b,d+.21),p(r,t,d+.039),p(l,t,d+.039),
+        [(t-b)/span,.171/span,0],uv,W.lin('#738790'));
+      block(U,b-.024,d+.21,a-.072,.055,.047,sash,'metal');
+    }
+    for(let j=1;j<n;j++)bar(u+a*(j-n/2),h,d+.025,.067,height);
+    for(const r of n===2?[.5]:[.329,.675])bar(u,h+height*r-.032,d+.031,width,.065);
+  }
+  // Leave the west end of the tiled court walk open into the gallery.
+  for(const [a,b] of [[-397.4,-341.01],[-337.69,-327]]){
+    const v=(a+b)/2;
+    block(z-v,-3.13,.078,b-a,3.44,.206,plinth);
+    W.solid(335.15,v,1.1,b-a);
+  }
+  block(0,3.17,.018,70.32,H-3.18,.066,white);
+  block(0,H-.665,.743,50.44,.411,1.51,'#bebfb5');
+  block(0,H-.263,.873,50.54,.346,1.848,white);
+  block(0,H+.081,.933,50.75,.103,1.997,stone);
+  for(const [j,k] of [-1.5,-.5,.5,1.5].entries()){
+    const u=pitch*k;
+    for(const s of [-1,1])block(u+s*(w/2+.565),-.91,.385,1.131,H-1.985,.815,white);
+    block(u,H-4.016,.385,w,1.118,.815,white);
+    block(u,H-4.172,.379,w,.162,.72,plinth);
+    glass(u,.251,w,2.638,.197,6);
+    block(u,.16,.207,w+.021,.093,.431,stone);
+    for(let i=0;i<4;i++){
+      const h=4.374+3.869*i;
+      glass(u,h,w,2.023,.222,6,(i+2*j)%3?null:(i+j)%6);
+      const y=i?h-1.846:3.732;
+      block(u,y,.177,w,h-y,.278,'#348782');
+      bar(u,y,.324,w,.047,'#4a7778');
+    }
+    glass(u,H-2.85,w-.264,1.733,.204,6,j===2?4:null);
+  }
+  // Five paired louvre strips, with a solid infill in the outer pair.
+  for(let i=-2;i<=2;i++){
     const u=i*pitch;
-    block(u,3.127,.124,.629,10.648,.189,'#617477');
-    for(let j=0;j<30;j++)block(u,3.392+.35*j,.247,.622,.088,.093,sash,'metal');
-    block(u,13.847,.541,.306,H-14.15,.817,white);
-    block(u,13.37,.603,.744,.653,.929,white);
+    bar(u,3.749,.127,1.887,11.073,'#434e52');
+    for(let j=0;j<60;j++)bar(u,3.75+j*.184,.154,1.87,j%10===0?.123:.062,
+      Math.abs(i)===2&&j%20>7?'#bec1b9':'#929e9f');
+    bar(u,3.749,.18,.093,11.08,white);
+    block(u,16.94,.526,.29,H-17.45,.896,white);
+    block(u,16.11,.582,1.49,1.23,.924,white);
   }
   for(const s of [-1,1]){
-    const u=s*19.67;
-    block(u,-2.92,.317,7.56,H+4.93,.685,white);
-    for(const du of [-3.54,3.54])block(u+du,-2.91,.721,.395,H+5.02,.626,stone);
-    for(const du of [-1.91,1.91])for(let k=0;k<5;k++){
-      const h=1.04+3.22*k;
-      window(u+du,h,.982,.951,2,.716);
-      block(u+du,h-.125,.814,1.135,.118,.332,plinth);
+    const u=s*29.95;
+    block(u,-2.92,.308,10.49,H+4.93,.691,white);
+    for(const v of [-4.931,4.931]){
+      block(u+v,-2.91,.678,.574,H+5.02,.516,stone);
+      block(u+v,16.216,.726,.355,H-14.09,.781,white);
+      block(u+v,15.62,.696,.958,.872,.738,white);
     }
-    block(u,H-1.255,.731,5.88,.225,.283,stone);
+    for(const du of [-2.331,2.331])for(let k=0;k<5;k++)
+      glass(u+du,.928+3.858*k,1.162,1.128,.698,2);
+    block(u,H-1.255,.71,9.32,.166,.229,stone);
   }
-  W.solid(335.15,z,1.1,46.85);
 
-  // Set the narrow canopy back from the painted sideline. Each support
-  // has a solid footing. Leave an open path between them and the glazing.
-  const path=W.patch(334.73,-390.15,339.53,-351.42,7,(g,w,d)=>{
-    g.fillStyle='#bcb39f';g.fillRect(0,0,w,d);
-    g.fillStyle='#958977';g.fillRect(0,0,.297,d);g.fillRect(w-.228,0,.228,d);
+  const north=-390.15,south=-337,span=south-north,middle=(north+south)/2;
+  const column=338.82,start=-388.31,step=5.87;
+  const path=W.patch(334.73,north,339.53,-341.34,7,(g,width,d)=>{
+    g.fillStyle='#bcb39f';g.fillRect(0,0,width,d);
+    g.fillStyle='#958977';g.fillRect(0,0,.297,d);g.fillRect(width-.228,0,.228,d);
     for(let i=0;i<7;i++){
-      g.fillStyle='#2f27251c';g.fillRect(0,0,w-.188*i,d);
+      g.fillStyle='#2f27251c';g.fillRect(0,0,width-.188*i,d);
     }
-    for(let k=0;k<7;k++){
-      g.fillStyle='#3531284f';g.fillRect(2.739,1.243+k*5.91,1.121,1.095);
+    for(let k=0;k<9;k++){
+      g.fillStyle='#3531284f';g.fillRect(3.518,start-north-.55+k*step,1.121,1.095);
     }
   },.044);
-  walkingJoints(path,4.8,38.73,.469,.316);
-  const cap=lo+3.373,middle=-370.58;
-  W.box('plain',337.036,cap,middle,3.877,.237,38.15,'#cccbba');
-  W.box('white',337.126,cap+.237,middle,4.119,.146,38.38,white);
-  for(let k=0;k<7;k++){
-    const X=338.02,Z=-388.31+5.91*k,y=W.ground(X,Z);
+  walkingJoints(path,4.8,-341.34-north,.469,.316);
+  // The short return butts against the pink courses of the sideline.
+  const corner=W.buf('pave',336.96,-339.35);
+  // Follow the grade breaks and the x+z=-2 diagonal in the rising cell.
+  const cornerAt=(X,Z)=>[X,W.ground(X,Z)+.044,Z];
+  for(const [a,b] of [[-341.34,-340],[-340,-337]])for(const [l,r] of [[334.73,335],[335,338],[338,338.75]]){
+    const q=[cornerAt(r,a),cornerAt(l,a),cornerAt(l,b),cornerAt(r,b)];
+    corner.quad(...q,[0,1,0],q.map(([X,,Z])=>[X*.46,Z*.46]),W.lin('#cfc5b4'));
+  }
+  const edge=cornerAt(338.75,-341.34),end=cornerAt(338.75,-337);
+  const stepUp=([X,Y,Z])=>[X,Y+.041,Z];
+  corner.quad(edge,end,stepUp(end),stepUp(edge),[-1,0,0],uv,W.lin(plinth));
+  const cap=lo+3.373;
+  W.box('plain',336.979,cap,middle,4.531,.236,span-.23,'#cccbba');
+  W.box('white',337.01,cap+.236,middle,4.735,.146,span,white);
+  W.box('plain',337.037,cap+.382,middle,4.28,.021,span-.46,'#555557');
+  W.box('white',339.311,cap+.382,middle,.115,.092,span,stone);
+  // The first second of the flight resolves different-sized white
+  // condenser cabinets on the dark slab, with pipe runs between them.
+  for(const u of [-20.34,-18.97,-9.34,-7.52,-6.13,-1.46,.33,1.571,8.47,10.25,11.61,15.88,19.41,21.07]){
+    const tall=Math.abs(u%3)>1.27,h=tall?1.086:.691,b=tall?.627:.911,d=tall?1.41:1.553;
+    block(u,3.776,d,b,h,.423,'#dbdcd6','metal');
+    // The narrow cabinets have two grilles, the shorter ones one.
+    for(const y of tall?[4.073,4.564]:[4.128]){
+      const U=u+(tall?0:.078);
+      bar(U,y-.215,d+.223,.438,.434,'#526065');
+      for(const s of [-1,0,1])bar(U,y-.016+s*.12,d+.235,.441,.028,'#a9aca7');
+    }
+  }
+  block(0,3.808,1.971,42.9,.081,.074,'#b8b8b5','metal');
+  for(let k=0;k<=9;k++){
+    const X=column,Z=k===9?-337.29:start+step*k,y=W.ground(X,Z);
     W.box('white',X,y-.134,Z,.404,cap-y+.134,.409,white);
     W.box('plain',X,y+.042,Z,.542,.215,.542,plinth);
     W.box('white',X,cap-.13,Z,.569,.13,.569,stone);
-    W.box('plain',337.018,cap-.182,Z,3.218,.192,.248,plinth);
+    W.box('plain',337.023,cap-.182,Z,3.896,.192,.248,plinth);
     W.solid(X,Z,.551,.551);
-    if(k===6)continue;
-    const lens=Z+2.955;
+    if(k===9)continue;
+    if(k>0&&W.mats?.white){
+      // Clipped foliage breaks the straight line of the canopy edge.
+      W.box('plain',339.114,cap+.39,Z,.435,.197,1.366,'#ada89e');
+      W.box('hedge',339.152,cap+.585,Z,.438,.235,1.414,[.45,.62,.33]);
+      vergeSprays({...W,ground:()=>cap},339.18,Z-.811,Z+.811,.463,.812,1);
+    }
+    const lens=k===8?-339.35:Z+step/2;
     W.box('metal',336.95,cap-.045,lens,.31,.053,1.17,sash);
     W.box('white',336.95,cap-.066,lens,.236,.025,1.094,'#ffefc9');
     W.canopyLamps?.push({x:336.95,z:lens,h:cap-.066-W.ground(336.95,lens)});
-    // Low beds against the canopy edge. Leave a break beside each
-    // support so the covered walk still opens onto the sideline.
-    const u=339.99,v=Z+2.955,Y=W.ground(u,v);
-    W.box('plain',u,Y-.58,v,1.056,.784,4.116,stone);
-    W.box('plain',u,Y+.204,v,1.11,.091,4.184,white);
-    W.box('hedge',u,Y+.295,v,.888,.192,3.958,[.713,.912,.419]);
-    W.cyl('plain',u,Y+.461,v,.087,1.541,'#5d5037',7,.057);
+    if(k===8)continue;
+    const u=339.99,Y=W.ground(u,lens);
+    W.box('plain',u,Y-.58,lens,1.056,.784,4.116,stone);
+    W.box('plain',u,Y+.204,lens,1.11,.091,4.184,white);
+    W.box('hedge',u,Y+.295,lens,.888,.192,3.958,[.713,.912,.419]);
+    W.cyl('plain',u,Y+.461,lens,.087,2.873,'#5d5037',7,.057);
     if(W.mats?.white){
-      topiary(W,u,Y+2.365+.267*Math.cos(k*2),v,.872+.119*Math.sin(k));
-      for(const s of [-1,1])vergeSprays(W,u,v-1.973,v+1.973,.899,.542,s);
+      topiary(W,u,Y+3.481+.267*Math.cos(k*2),lens,.972+.119*Math.sin(k));
+      for(const s of [-1,1])vergeSprays(W,u,lens-1.973,lens+1.973,.899,.542,s);
     }
-    W.solid(u,v,1.11,4.184);
+    W.solid(u,lens,1.11,4.184);
   }
 }
 
@@ -501,16 +558,20 @@ function hall(W,t){
         for(let i=-3;i<=3;i++)roof(u,z+i*.77,.88,.53,.58,.055,grey);
       }
     }
-    for(const z of [-391.7,-356.3]){
-      const X=x+(x>300?.4:-.4),Z=z+(z<-375?-.41:.41);
-      roof(x,z,11.38,11.32,-.65,2.79,stone);
-      roof(X,Z,13.47,13.47,2.13,.19,plinth);
-      roof(X,Z,14.35,14.35,2.32,.23,white);
-      roof(X,Z,13.84,13.84,2.55,.07,'#9e9486');
+    for(const z of [-391.7,x>300?-332.7:-356.3]){
+      // The southeast pair stands beside the existing International
+      // penthouse. Stop the eave at the south face of that penthouse.
+      const se=z===-332.7,base=se?332.75:x;
+      const X=se?333.55:x+(x>300?.4:-.4),Z=se?z:z+(z<-375?-.41:.41);
+      const w=se?5.74:14.35,d=se?12.54:14.35;
+      roof(base,z,se?4.36:11.38,se?10.38:11.32,-.65,2.79,stone);
+      roof(X,Z,w-.88,d-.88,2.13,.19,plinth);
+      roof(X,Z,w,d,2.32,.23,white);
+      roof(X,Z,w-.51,d-.51,2.55,.07,'#9e9486');
       for(const s of [-1,1]){
-        roof(X+s*7.03,Z,.25,14.31,2.54,.21,white);
-        roof(X,Z+s*7.03,13.87,.25,2.54,.21,white);
-        const u=x+1.17*s;
+        roof(X+s*(w/2-.145),Z,.25,d-.04,2.54,.21,white);
+        roof(X,Z+s*(d/2-.145),w-.48,.25,2.54,.21,white);
+        const u=base+1.17*s;
         roof(u,z,1.57,1.79,2.62,.35,stone);
         roof(u,z,1.02,1.31,2.97,2.48,white);
         roof(u,z,.93,1.2,5.45,.22,vent);

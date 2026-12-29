@@ -31,6 +31,9 @@ function build(academy,make){
 }
 const teaching=build(5775,makeTeachingWing);
 const international=build(5774,makeInternationalWing);
+// The court sits below the pool apron used by the other three elevations.
+const courtFloor=W.ground(368,-336.6)+.085;
+const courtStep=(teaching.t.top-courtFloor-1.21)/6;
 
 test('the teaching block retains four corner caps and a clear open court by the pool',()=>{
   const {t,boxes,signs,collisions}=teaching;
@@ -53,7 +56,9 @@ test('six floors of glazing line all four teaching faces and the International s
     for(let i=0;i<nv;i++){
       if(t.academy===5774&&(P[i*3+2]< -327||P[i*3+1]>t.top))continue;
       const nx=N[i*4],nz=N[i*4+2];
-      levels[nz>0?0:nx<0?1:nz<0?2:3].add(Math.floor((P[i*3+1]-t.lo)/3.6));
+      const north=t.academy===5775&&nz<0;
+      const floor=north?courtFloor:t.lo,step=north?courtStep:3.6;
+      levels[nz>0?0:nx<0?1:nz<0?2:3].add(Math.floor((P[i*3+1]-floor)/step));
     }
     for(const row of t.academy===5774?[levels[0]]:levels)
       assert.deepEqual([...row].sort(),[0,1,2,3,4,5]);
@@ -61,6 +66,44 @@ test('six floors of glazing line all four teaching faces and the International s
       assert.ok(P.subarray(0,nv*3).every(Number.isFinite));
       assert.ok(U.subarray(0,nv*2).every(Number.isFinite));
     }
+  }
+});
+
+test('six banks face the lower court, with top-hung opening lights and seven runs of louvres',()=>{
+  const close=(a,b)=>Math.abs(a-b)<.001;
+  function northPanels({P,N,nv}){
+    const panels=[];
+    for(let i=0;i<nv;i+=4){
+      const k=3*i;
+      if(N[4*i+2]>=0||P[k+2]>=-336)continue;
+      panels.push({x:(P[k]+P[k+3])/2,y:P[k+1]-courtFloor,
+        w:Math.abs(P[k]-P[k+3]),h:P[k+7]-P[k+1],tilt:P[k+8]-P[k+2]});
+    }
+    return panels;
+  }
+  const glass=northPanels(teaching.cells.foyer),metal=northPanels(teaching.cells.metal);
+  const panes=glass.filter(q=>close(q.w,5.9));
+  assert.equal(panes.length,36);
+  for(let bank=0;bank<6;bank++){
+    const x=367.5+(bank-2.5)*8.52;
+    const rows=panes.filter(q=>close(q.x,x)).sort((a,b)=>a.y-b.y);
+    assert.equal(rows.length,6);
+    rows.forEach(({y,h},i)=>{
+      assert.ok(close(y,1.01+courtStep*i));
+      assert.ok(close(h,2.162));
+    });
+  }
+  const open=glass.filter(q=>Math.abs(q.tilt)>.01);
+  assert.ok(open.some(q=>q.y<courtStep)&&open.some(q=>q.y>courtStep));
+  for(const {x,y,w,h,tilt} of open){
+    assert.ok(close(tilt,.151)&&close(w,.662)&&close(h,.578));
+    assert.ok(panes.some(p=>Math.abs(p.x-x)+w/2<p.w/2&&y>p.y&&y+h<p.y+p.h));
+  }
+  for(let i=-3;i<=3;i++){
+    const fins=metal.filter(q=>close(q.x,367.5+8.52*i)).sort((a,b)=>a.y-b.y);
+    assert.equal(fins.length,101);
+    assert.ok(fins.every((q,j)=>close(q.w,1.34)&&close(q.h,.058)&&
+      close(q.y,.575+j*courtStep*5/101)));
   }
 });
 

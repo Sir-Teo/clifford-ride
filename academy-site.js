@@ -85,7 +85,7 @@ export function academyWall(id,a,b){
   switch(id){
     case 765:case 766:case 5778:return true;
     case 5773:return Math.min(z,Z)<-351;
-    case 5774:return z===-327&&Z===-327;
+    case 5774:return z===-327&&Z===-327||x===334.6&&X===334.6;
     case 5775:return x===X&&(x===338.5||x===396.5)||z===Z&&(z===-279.5||z===-336);
     // Keep the pool-side returns plain too. Residential sills would
     // project through the tall grilles in the four-metre recesses.
@@ -126,7 +126,7 @@ export function academyBlocked({x,z,k},west){
   if(gateWalkLift(x,z)!=null)return true;
   const approach=approachWidth(z);
   if(approach&&Math.abs(x-306.75)<approach+.58)return true;
-  if(x>=335.3&&x<=341.2&&z>=-390.15&&z<=-351.42)return true;
+  if(x>=334.7&&x<=341.2&&z>=-390.15&&z<=-327)return true;
   if(x>=331&&x<=338.5&&z>=-326&&z<=-289.5)return true;
   if(west&&x>=255.4&&x<280&&z>=-120.5&&z<=-48.7)return true;
   return (x>345&&x<379&&z> -199.3&&z< -183.9)||
@@ -154,8 +154,9 @@ export function academyLift(x,z,g,base,poolWingBase,west){
   const walk=gateWalkLift(x,z);
   if(walk!=null)return walk;
   if(z>=-309&&z<=-284&&Math.abs(x-306.75)<=approachWidth(z))return .045;
-  if(x>=338.75&&x<=394.22&&z>=-341.34&&z<=-336.53)return .085;
-  if(z>=-390.15&&z<=-351.42&&x>=334.73&&x<=339.53)return .044;
+  if(x>=339.53&&x<=396&&z>=-388&&z<=-341.34)return .085;
+  if(x>=338.75&&x<=400.76&&z>=-341.34&&z<=(x<=396.5?-336:-336.53))return .085;
+  if(z>=-390.15&&z<=-327&&x>=334.6&&x<=(z< -341.34?339.53:338.75))return .044;
   if(z>=-326&&z<=-289.5&&x>=331&&x<=338.5)return .045;
   if(x>=345.4&&x<=379&&z> -200.5&&z<=-194)return .071;
   if(x>266&&x<270&&z> -157&&z< -150){

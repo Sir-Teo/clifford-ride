@@ -2820,7 +2820,10 @@ function hud(){
     const i=door.wing.storey(player),zh=lang==='zh',d=toGallery(x,z).x>classX-.24&&door.wing.lessonAt(x,i);
     const title=zh?'国际楼':'International',floor=zh?(i+1)+'楼':(i+1)+'F';
     nm=d?d.no+' · '+d[lang]:i?title+' · '+floor:(zh?'国际楼长廊':'International Building');
-    if(i===4&&x<292.6&&z< -331.48){
+    if(!i&&x>332.33){
+      nm=zh?'国际楼东梯':'International · East stairs';
+      t=zh?'北往篮球场 · 南往108室':'Courts north · Room 108 south';
+    }else if(i===4&&x<292.6&&z< -331.48){
       nm=zh?'图书馆走廊':'Library passage';
       t=zh?'往北到中庭 · 往西到图书馆':'North to atrium · West to library';
     }else if(door.wing.onSteps(x,z)){
@@ -2832,6 +2835,12 @@ function hud(){
       const numbers=floors[i].map(d=>d.no).join(' / ');
       t=names(studioDoors[i].id)[zh?1:0]+' ←   '+numbers+(i===lastFloor?'   ↓ 4F':'   ↑ '+(i+2)+'F   ↓ '+i+'F');
     }else t=zh?'← 104 · 105     中庭 ↑     106 · 108 →':'← 104 · 105    Atrium ↑    106 · 108 →';
+  }else if(door&&x>=334.6&&x<400.76&&z>=-341.34&&z<=-336.53){
+    nm=lang==='zh'?'篮球场步道':'Court walk';
+    t=lang==='zh'?'西往国际楼 · 北往篮球场':'International west · Courts north';
+  }else if(door&&x>=334.6&&x<=339.53&&z>=-390.15&&z< -321){
+    nm=lang==='zh'?'体育馆连廊':'Gym walkway';
+    t=lang==='zh'?'北往田径场 · 南往小广场':'Track north · Plaza south';
   }else if(fleet&&x>=257.5&&x<277&&z>=-286&&z<=-202){
     nm=lang==='zh'?'西侧校车场':'School bus yard';
     t=lang==='zh'?'北往5号门 · 南往正门':'Gate 5 north · Main gate south';

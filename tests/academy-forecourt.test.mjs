@@ -95,15 +95,16 @@ test('approach, sprint and retreat on the plaza. Ball settles at 20, 60 and 120 
 
 test('03:55 basketball sideline has continuous tiles, hedge and screen clear of all three goals',()=>{
   const blocks=[],rails=[];
-  courtWalk({ground:W.ground,patch:(x,z,X,Z,res,draw)=>{
+  courtWalk({ground:W.ground,lin:W.lin,buf:()=>({quad(){}}),patch:(x,z,X,Z,res,draw)=>{
     close(z,sideline);draw({fillRect(){}},X-x,Z-z);
   },solid:(...s)=>blocks.push(s),box:(m,x,y,z,w,h,d)=>{
     if(m==='metal'&&w>10)rails.push([x,z]);
-    assert.ok(w>0&&h>0&&d>0&&z-d/2>sideline);
+    assert.ok(w>0&&h>0&&d>0&&(x-w/2>400||z-d/2>sideline));
   }});
-  assert.equal(rails.length,9);
+  assert.equal(rails.length,3);
+  for(const [x,z] of rails){close(x,367.4);close(z,-337.32)}
   for(let x=340;x<394;x+=.35){
-    for(const z of [-339.2,-340.6]){
+    for(const z of [-339.2,-339.35,-340.6]){
       assert.ok(!blocks.some(([u,v,w,d])=>Math.abs(x-u)<w/2+.31&&Math.abs(z-v)<d/2+.31));
       close(surface(x,z),30.335);
     }

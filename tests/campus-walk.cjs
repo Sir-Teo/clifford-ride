@@ -333,6 +333,25 @@ const walk=2.2,sprint=5.4;
         if(location.hash!==hash||Math.abs(b.x-304.5)>.07||Math.abs(b.z+313.6)>.12||
           ride.interior||R.getContext().getError())throw Error('Return '+no+' '+[b.x,b.z]);
       }
+      // The opening under the gym canopy leads to the same gallery
+      // as the front steps. Visit the court and return through 108.
+      start('international');
+      const courtsHash=location.hash,turn=[333.43,-329.26],foot=[333.43,-339.35],corner=[336.96,-339.35];
+      followPath([[304.5,-329.26],turn,[333.43,-335.5]],courtsHash,true);
+      render();
+      if(!/East stairs|国际楼东梯/.test($('street').textContent)||b.y<30.98||b.y>31.09)
+        throw Error('East stair '+[b.x,b.y,b.z,$('street').textContent]);
+      followPath([foot,corner,[336.96,-386],corner,[396.2,-339.35]],courtsHash,true);
+      render();
+      if(!/Court walk|篮球场步道/.test($('street').textContent)||R.getContext().getError())
+        throw Error('Court walk '+[b.x,b.z,$('street').textContent]);
+      followPath([[394,-348],[368,-348],[368,-339.35],corner,foot,turn,
+        [324.44,-329.26],[324.44,-336.45]],courtsHash,true);
+      if(!$('street').textContent.includes('108'))throw Error('Court return to 108');
+      followPath([[324.44,-329.26],[304.5,-329.26],[304.5,-319.2],
+        [336.96,-319.2],corner],courtsHash,true);
+      render();
+      if(R.getContext().getError()||document.querySelector('dialog[open]'))throw Error('Plaza to court');
       // Use the same staircase and both landings on each floor.
       start('international');move('w',15.66);
       const base=b.y;
