@@ -77,6 +77,7 @@ export function staticRange(mesh,name,work,compact=false) {
   const bounds=geometry.boundingBox.clone().expandByScalar(.01);
   const parts=material.transparent || count<6000?null:partition(geometry,work);
   const reach=closeFoliage.has(name)?(compact?255:510):
+    name==='shopProduce'?445:
     smallTrim.has(name)?(compact?390:610):
     markings.has(name)?780:
     groundFinish.has(name)?(compact?800:1050):0;

@@ -198,6 +198,7 @@ test('compact street detail returns on approach, zoom, shadow and overview passe
     ['kettleLeaves',true,false],['qianseLeaves',true,false],['vergeSprays',true,false],['gardenLeaf',true,false],
     ['paint',true,true],['flatpaint',true,true],['iron',true,true],['laneIron',true,true],
     ['zebra',true,true],['paint',false,true],['flowerRail',true,false],['gardenLeaf',false,true],['plain',true,true],
+    ['shopProduce',false,false],['shopProduce',true,false],['white',false,true],
     ['pave',true,true],['compactHome',true,true],['lakeTurf',true,true]
   ]){
     const g=new T.PlaneGeometry(8,4,50,30).translate(0,0,-480);

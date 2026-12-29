@@ -7,7 +7,7 @@ async function run(){
   const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8793/');
   assert(['127.0.0.1','localhost','[::1]'].includes(url.hostname));
   const phone=!!process.env.WEBKIT,ground=process.env.RANGE==='ground',markings=process.env.RANGE==='markings';
-  const crowd=process.env.RANGE==='crowd';
+  const crowd=process.env.RANGE==='crowd',produce=process.env.RANGE==='produce';
   const browser=await (phone?webkit:chromium).launch(phone?{}:{
     executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
   });
@@ -28,13 +28,14 @@ async function run(){
       assert.notEqual(body,source);
       await r.fulfill({response,body});
     });
-    else if(ground||markings)await page.route('**/static-range.js',async r=>{
+    else if(ground||markings||produce)await page.route('**/static-range.js',async r=>{
       const response=await r.fetch();
       const source=await response.text();
-      const body=markings?source.replace('bindRange(mesh,bounds,parts,count,reach);',
-        "bindRange(mesh,bounds,parts,count,reach,markings.has(name));")
-        .replace('count,reach=0){','count,reach=0,marking){')
-        .replace('eye=reach&&','eye=!(marking&&window.unlimited)&&reach&&'):
+      const target=produce?"name==='shopProduce'":"markings.has(name)";
+      const body=produce||markings?source.replace('bindRange(mesh,bounds,parts,count,reach);',
+        `bindRange(mesh,bounds,parts,count,reach,${target});`)
+        .replace('count,reach=0){','count,reach=0,selected){')
+        .replace('eye=reach&&','eye=!(selected&&window.unlimited)&&reach&&'):
         source.replace('eye=reach&&','eye=!window.unlimited&&reach&&');
       assert.notEqual(body,source);
       await r.fulfill({response,body});
@@ -45,12 +46,17 @@ async function run(){
         'export function trafficRange(mesh){(window.trafficMeshes??=[]).push(mesh);');
       await r.fulfill({response,body});
     });
-    url.searchParams.set('quality',ground?'full':phone?'compact':process.env.QUALITY||'compact');
+    url.searchParams.set('quality',(ground||produce)?'full':phone?'compact':process.env.QUALITY||'compact');
     url.hash='campus/gardengate';
     await page.goto(url.href);
     await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:90000});
     let saved=0;
-    const poses=crowd?[
+    const poses=produce?[
+      [74,-150.6,282,3,65,1.77],[814,246,1,-21,75,7],[-307,484,91,0,64,1.74],
+      [-510,-687,261,-4,64,1.86],[-480,-670,267,0,24,2.1],[384,870.6,0,-5,67,2.45],
+      [100,300,270,-21,66,203],[590,-897,41,30,71,1.7],
+      [-518.018,-697.532,271.214,-15,61,1.62]
+    ]:crowd?[
       [384,870.6,0,-5,67,2.45],[384,870.6,180,-5,67,2.45],
       [-293.83,-232.37,296,8,54,1.79],[395.82,-339.31,268.89,-1.6,37.65,1.21],
       [744,-615,299,4,66,2.2],[-549,380.8,270,-3,65,1.75],

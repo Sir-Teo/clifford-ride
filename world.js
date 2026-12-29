@@ -542,7 +542,7 @@ export function buf(m,x,z){
   if(!b){
     // Only these two built-in materials are guaranteed to be solid
     // during construction. Other batches may acquire a shader or map.
-    const useUV=!(m==='white'||m==='metal')||!solidColour(mats[m]);
+    const useUV=!(m==='white'||m==='metal'||m==='shopProduce')||!solidColour(mats[m]);
     b=details&&trimMaterials.has(m)?new BuildingBatch(useUV):new Buf(useUV);
     b.m=m;
     cells.set(k,b);
@@ -743,7 +743,36 @@ function shopTrim(mt,s,w,l,gl,fh,cx,cz,P,n,ex,ez){const S=buf(mt,cx,cz),W=buf('w
   for(let k=0;k<w;k++){const j=(s+k)%16,h=Math.abs(Math.sin(j*12.9+s*3.1+cx*.7+cz*.3+k)*43758.5)%1,a=k*cw+.12,b=(k+1)*cw-.12;
     if(h<.36){const c=lin(['#b23a2e','#2f6f52','#d8cfb8','#2f5f8f','#c98a2e'][h*13.8|0]),A=P(a,D+.02,y0+.1),B=P(b,D+.02,y0+.1),C=P(b,1.45,y0-.42),F=P(a,1.45,y0-.42),v=q=>[q[0],q[1]-.2,q[2]];W.quad(F,C,B,A,[n[0]*.4,.91,n[2]*.4],u4,c);W.quad(v(F),v(C),C,F,n,u4,c.map(q=>q*.8));for(const x of[a+.03,b-.03])M.quad(P(x-.015,1.42,y0-.44),P(x+.015,1.42,y0-.44),P(x+.015,D,y0-.3),P(x-.015,D,y0-.3),up,u4,[.6,.6,.6])}
     else if(h>.62){const x=(a+b)/2,Y=y1+.1,o0=.12,o1=1.5,H=.36,U=[(j*256+6)/4096,(j*256+250)/4096],V=[1-70/256,1-10/256],q=.05;S.quad(P(x+q,o1,Y),P(x+q,o0,Y),P(x+q,o0,Y+H),P(x+q,o1,Y+H),E,[[U[0],V[0]],[U[1],V[0]],[U[1],V[1]],[U[0],V[1]]],[1,1,1]);S.quad(P(x-q,o0,Y),P(x-q,o1,Y),P(x-q,o1,Y+H),P(x-q,o0,Y+H),e,[[U[0],V[0]],[U[1],V[0]],[U[1],V[1]],[U[0],V[1]]],[1,1,1]);box(W,x-q,x+q,o0,o1+.02,Y-.03,Y,lt);W.quad(P(x-q,o1+.02,Y),P(x+q,o1+.02,Y),P(x+q,o1+.02,Y+H),P(x-q,o1+.02,Y+H),n,u4,lt)}
-    if((FRUIT[mt]||[]).includes(j))for(let i=0;i<4;i++){const x=a+.15+i*(b-a-.75)/3,c=[[.85,.38,.05],[.32,.5,.1],[.72,.07,.05],[.85,.68,.1]][(i+j)%4];for(const[d,y]of[[.35,.42],[.85,.16]]){box(W,x,x+.52,d,d+.44,gl+y-.4,gl+y+.18,[.2,.115,.05]);for(let f=0;f<14;f++){const X=x+.07+(f%5)*.095+(f>9?.05:0),Q=d+.09+(f/5|0)*.12,o=P(X,Q,gl+y+.19+(f*7%3)*.015+(f>9?.03:0)),q=c.map(v=>v*(.55+(f*5%4)*.08)),R=.06,ring=(k,h,m)=>[0,1,2,3,4,5].map(i=>{const a=i*1.0472+f,X=Math.cos(a),Z=Math.sin(a);return W.v(o[0]+X*R*k,o[1]+h*R,o[2]+Z*R*k,X*m,Math.sqrt(1-m*m),Z*m,0,0,...q)}),V=ring(1,.1,.99),V2=ring(.72,.75,.7),t=W.v(o[0],o[1]+R*1.02,o[2],0,1,0,0,0,...q);for(let i=0;i<6;i++){const j=(i+1)%6;W.tri(V[i],V[j],V2[j]);W.tri(V[i],V2[j],V2[i]);W.tri(V2[i],V2[j],t)}}}}}}
+    if(!(FRUIT[mt]||[]).includes(j))continue;
+    // Keep crates in the shopfront. The individual fruit used to force
+    // 2,016 extra triangles per stall to follow the entire building.
+    const fruit=buf('shopProduce',cx,cz);
+    for(let i=0;i<4;i++){
+      const x=a+.15+i*(b-a-.75)/3;
+      const c=[[.85,.38,.05],[.32,.5,.1],[.72,.07,.05],[.85,.68,.1]][(i+j)%4];
+      for(const [d,y] of [[.35,.42],[.85,.16]]){
+        box(W,x,x+.52,d,d+.44,gl+y-.4,gl+y+.18,[.2,.115,.05]);
+        for(let f=0;f<14;f++){
+          const X=x+.07+(f%5)*.095+(f>9?.05:0),Q=d+.09+(f/5|0)*.12;
+          const o=P(X,Q,gl+y+.19+(f*7%3)*.015+(f>9?.03:0));
+          const q=c.map(v=>v*(.55+(f*5%4)*.08)),R=.06;
+          const ring=(k,h,m)=>[0,1,2,3,4,5].map(i=>{
+            const a=i*1.0472+f,X=Math.cos(a),Z=Math.sin(a);
+            return fruit.v(o[0]+X*R*k,o[1]+h*R,o[2]+Z*R*k,X*m,Math.sqrt(1-m*m),Z*m,0,0,...q);
+          });
+          const V=ring(1,.1,.99),V2=ring(.72,.75,.7);
+          const t=fruit.v(o[0],o[1]+R*1.02,o[2],0,1,0,0,0,...q);
+          for(let i=0;i<6;i++){
+            const j=(i+1)%6;
+            fruit.tri(V[i],V[j],V2[j]);
+            fruit.tri(V[i],V2[j],V2[i]);
+            fruit.tri(V2[i],V2[j],t);
+          }
+        }
+      }
+    }
+  }
+}
 function shopfront(list){
   const W=4096,H=256,r=rng(5),[c,g]=cv(W,H),[ec,eg]=cv(W,H);g.fillStyle='#8a8a86';g.fillRect(0,0,W,H);eg.fillStyle='#000';eg.fillRect(0,0,W,H);
   (list||[['便利店','#0b8a4b'],['新鲜水果','#d8432b'],['大药房','#1d6fb8'],['发型屋','#222'],['肠粉','#c8261c'],['糖水铺','#e08a1e'],['五金','#33557a'],['奶茶','#7a4b2c'],['茶餐厅','#0f6b5a',4],['文具店','#d8902a',0],['房产中介','#1f8a57',7],['水果捞','#c23b6b',1],['眼镜店','#23405e',2],['美甲','#a8577f',3],['烘焙坊','#8a5a2f',5],['电器维修','#c23a22',6]]).forEach(([n,k,like],j)=>{const x=j*256,i=like??j;
@@ -848,6 +877,8 @@ export function makeMaterials({singleBuilding=false,compact=false,tight=false}={
     cell(3,()=>{for(let i=0;i<7;i++){const x=256+(r()-.5)*170,y=256+(r()-.5)*170,R=40+r()*110,q=g.createRadialGradient(x,y,0,x,y,R);q.addColorStop(0,'rgba(12,12,13,.42)');q.addColorStop(.6,'rgba(14,14,15,.2)');q.addColorStop(1,'rgba(14,14,15,0)');g.fillStyle=q;g.fillRect(0,0,512,512)}});
     mats.crack=new T.MeshStandardMaterial({map:tex(c,true),vertexColors:true,transparent:true,depthWrite:false,roughness:.8,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})}
   mats.white=new T.MeshStandardMaterial({vertexColors:true,roughness:.62,side:T.DoubleSide});mats.metal=new T.MeshStandardMaterial({vertexColors:true,roughness:.38,metalness:.55,side:T.DoubleSide});
+  // Same shader as shop trim, independent batches for the 12 cm fruit.
+  mats.shopProduce=mats.white;
   for(const k of ['foyer','solarium']){
     const [c,g]=cv(256);
     glassPanel(g,k==='solarium');

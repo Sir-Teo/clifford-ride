@@ -119,6 +119,25 @@ RANGE=crowd QUALITY=full node tests/traffic-range.cjs
 RANGE=crowd WEBKIT=1 node tests/traffic-range.cjs
 ```
 
+## Small shop displays seen from other districts
+
+The [fruit stall near 福怡路](../index.html#survey/-518.018/-697.532/271.214/-15/61/1.62) has eight crates. Each crate has 14 pieces of fruit with 18 triangles each. Previously those 2,016 triangles per shop shared the building trim batch. A view looking down 绿怡八街 could submit fruit more than 1.5 km away.
+
+Only the 12 cm fruit now uses a separate batch, sharing the existing material. Crates, awnings, signs and façades keep their normal range. The 445 m street limit expands with optical zoom and leaves shadows and aerial views alone.
+
+In desktop Chromium at 1376 × 820, four PNG captures matched byte for byte between the original and revised builds. The counts include fresh shadows. These results measure rendering work on this route. The compact renderer uses a different building model.
+
+| Camera | Before triangles | After triangles | Before calls | After calls |
+| --- | ---: | ---: | ---: | ---: |
+| [绿怡八街](../index.html#survey/74/-150.6/282/3/65/1.77) | 7,404,334 | 6,165,589 | 1,164 | 1,142 |
+| [Tennis court at 688](../index.html#survey/814/246/1/-21/75/7) | 7,277,952 | 6,403,420 | 1,405 | 1,402 |
+| [Approach to 康怡居](../index.html#survey/-307/484/91/0/64/1.74) | 7,741,915 | 7,215,011 | 1,237 | 1,237 |
+| Fruit crates close up | 1,193,624 | 1,180,552 | 470 | 472 |
+
+The four views together submitted 11.2% fewer triangles. At the counter itself the new batch costs two draw calls. The compressed application grew by 72 bytes.
+
+For a repeatable check of the distance limit in isolation, run `RANGE=produce node tests/traffic-range.cjs` against a local source server. This keeps the new batches, switches their range off and on within the same frame and compares raw RGBA values. Across nine views, including an aerial and a narrow lens, submissions fell from 47,684,517 to 43,536,652 triangles and all pixels matched.
+
 ## Reproducing the checks
 
 Use Node 24 and the packaging commands in [the Pages workflow](../.github/workflows/pages.yml). The generated files go under `site/bundles/`. Serve `site` on port 8791. With Playwright and its browsers installed, run the following from the repository root.
