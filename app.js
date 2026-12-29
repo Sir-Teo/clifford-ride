@@ -335,6 +335,8 @@ import {neighbourhoodSound} from './neighbourhood-sound.js';
 import {trafficSound,roadNoise,driveSound} from './traffic-sound.js';
 import {lawnPlay} from './school-lawn-play.js';
 import {makePlayerCar} from './player-car.js';
+import {rearGuide} from './reverse-guide.js';
+import {createCabin} from './sedan-cabin.js';
 import {driver,schoolDrive} from './player-drive.js';
 import {dashboard} from './player-dashboard.js';
 import {directions} from './school-directions.js';
@@ -534,7 +536,8 @@ try {
 const mapTarget=parsePosition(location.hash,D.box);
 // Begin over the same part of Qifu as the street map. This is a free
 // aerial camera, so show the place pins and enable pan, tilt and zoom.
-const homeAir=!location.hash||location.hash==='#drive'?{x:schoolDrive.x,z:schoolDrive.z,d:795,yaw:-.22,p:.83}:
+const seatStart=location.hash==='#driver';
+const homeAir=!location.hash||location.hash==='#drive'||seatStart?{x:schoolDrive.x,z:schoolDrive.z,d:795,yaw:-.22,p:.83}:
   mapTarget?.s?{x:mapTarget.x,z:mapTarget.z,d:clamp(680/mapTarget.s,82,2150),yaw:0,p:.99}:null;
 let browse3D=!!homeAir||mapTarget?.d!=null||mapTarget?.h!=null;
 const entry=homeAir||mapTarget||rideStart(location.hash);
@@ -1770,6 +1773,7 @@ const interiors=door&&schoolInside(S,avatar,compact);
 const driving=driver({model:makePlayerCar({S,CARS}),nearRoad,clearFoot,blocked,
   inWater:W.inWater,ground,lift,surf,veh,trafficOffset:laneOffset});
 const dash=dashboard();
+let cabin,backup;
 const headlights=()=>Math.max(TIMES[time].n,weather.rain.value*.65);
 const follow=followCamera((x,z,eye)=>{
   if(interiors?.state)return interiors.state.floor.clear(x,z);
@@ -1883,8 +1887,20 @@ function snap(){
 function walkCam(P,Q,dt){
   if(driving.active){
     const v=driving.camera(dt,cam.aspect,zoom);
-    const fov=54+Math.min(9,Math.abs(driving.car.v)*.48);
+    const portrait=Math.max(0,1-cam.aspect);
+    const fov=v.seat?(touch&&cam.aspect>1&&innerHeight<=600?71:63)+portrait*24:
+      v.rear?74+portrait*52:54+Math.min(9,Math.abs(driving.car.v)*.48);
+    if(cabin)cabin.root.visible=!!v.seat;
     if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
+    if(v.rear){
+      backup??=rearGuide(S);
+      backup.update(driving.car,v);
+    }else if(backup)backup.rails.visible=false;
+    if(v.seat){
+      cabin??=createCabin(S);
+      cabin.frame(driving.car,driving.actor.flash,v,P,Q,weather.rain.value,dt,player.on?.r,lang==='zh');
+      return;
+    }
     P.set(v.x,v.y,v.z);v0.set(v.tx,v.ty,v.tz);
     mx.lookAt(P,v0,UP);Q.setFromRotationMatrix(mx);
     return;
@@ -2114,6 +2130,7 @@ addEventListener('keydown',e=>{
   if(e.repeat)return;
   if(k==='f'||driving.active)audio();
   if(k==='f')toggleDrive();
+  if(k==='v')toggleSeat();
   if(k==='e')nearby();
   if(k==='m')mode==='air'?back():toAir();
   if(k==='t')setTime((time+1)%3);
@@ -2488,7 +2505,15 @@ function syncDriveUI(){
   if(btn.textContent!==label){btn.textContent=label;btn.title=label+' (F)'}
   $('bRun').hidden=air||active;
   $('openLens').hidden=active;
-  dash.show(active&&!paused,zh);
+  dash.show(active&&!paused,zh,driving.seat);
+  if(cabin&&!active)cabin.root.visible=false;
+  if(backup&&!active)backup.rails.visible=false;
+}
+function toggleSeat(){
+  if(paused||fly||!driving.active)return;
+  driving.setSeat(!driving.seat);
+  bookmark(driving.seat?'#driver':'#drive');
+  syncDriveUI();
 }
 function leaveCar(){
   if(!driving.exit(player))return false;
@@ -2638,6 +2663,7 @@ function pause(v) {
   (v?$('resume'):cvs).focus({preventScroll:true});
 }
 const tap=(id,f)=>$(id).onclick=e=>{f();if(e.detail)$(id).blur()};tap('bDrive',()=>{audio();toggleDrive()});
+tap('driveView',toggleSeat);
 $('drivePedals').addEventListener('pointerdown',audio);
 tap('bMap',()=>mode==='air'?back():toAir());tap('bTime',()=>setTime((time+1)%3));tap('bRain',()=>setRain(!weather.enabled));tap('bRun',()=>{run=!run;$('bRun').setAttribute('aria-pressed',run)});tap('bLang',()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('ride-lang',lang)}catch{}words()});tap('bPause',()=>pause(true));tap('resume',()=>pause(false));tap('sound',()=>{snd=!snd;if(!snd&&AC){AC.close();AC=passing=engine=showerSound=ambient=null}words()});
 const mini=$('mini').getContext('2d'),ZP=D.zones.map(z=>[z[0],W.pts(z[3])]).filter(z=>z[1].length>2);let mt=0,hudK='';
@@ -2842,8 +2868,14 @@ function hud(){
     nm=lang==='zh'?'学院路':'Xueyuan Road';
     if(Math.abs(z-street.z)<15)t=street[lang];
   }
-  else if(school&&Math.hypot(x-school.x,z-school.z)<18){
+  else if(upstairs&&x>=297&&x<=314&&z>=-560&&z<=-546){
+    nm=lang==='zh'?'跳绳区':'Skipping area';
+    t=lang==='zh'?'运动场 · 北球门':'Athletics grounds · North goal';
+  }else if(school&&Math.hypot(x-school.x,z-school.z)<18){
     nm=school[lang];t=lang==='zh'?'祈福英语实验学校':'Clifford School';
+  }else if(upstairs&&deck.contains(x,z)){
+    nm=lang==='zh'?'学校运动场':'Athletics grounds';
+    t=lang==='zh'?'祈福英语实验学校':'Clifford School';
   }
   if(school?.photo&&campusFrame(player,look))t=lang==='zh'?'点相机查看取景':'Open camera for photo view';
   if(!driving.active&&school&&!upstairs&&!door.wing.above(player))
@@ -3145,7 +3177,8 @@ performance.mark('L-life');finds=makeFinds({S,W,LM:{inBld,roadGap},items,nearRoa
     afternoonWalk(true);
     if(location.hash.split('/').length===3)lens.openShot(j);
   }
-  if(location.hash==='#drive')toggleDrive();
+  if(location.hash==='#drive'||seatStart)toggleDrive();
+  if(seatStart)toggleSeat();
   ui();airCam(cam.position,cam.quaternion);tick(.001);
   if(!graphics.samples)S.traverse(o=>{if(o.material?.alphaToCoverage)o.material.alphaToCoverage=false});
   // Compact mode prepares only the shaders used in the first picture.

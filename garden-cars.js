@@ -1,3 +1,4 @@
+import {lemonHatch,darkPickup} from './xueyuan-parking.js';
 import {xueyuanVan} from './xueyuan-van.js';
 import {rackTruck} from './qingyi-flatbed.js';
 import {streetProbe} from './street-probe.js';
@@ -15,7 +16,7 @@ const finishes={
   rubber:[0x1d2024,.86,0],dark:[0x222429,.54,.18],black:[0x111416,.22,.31],
   alloy:[0xbec3c7,.3,.58],chrome:[0xededeb,.19,.69],brake:[0x737778,.65,.53],
   caliper:[0x45464a,.4,.5],glass:[0x18232e,.155,.39],red:[0xa51124,.24,.25],
-  amber:[0xff3b1f,.24,.17],lamp:[0xeef7ff,.24,.1],plate:[0x3477ad,.48,.12],
+  gold:[0xf3b72e,.31,.12],amber:[0xff3b1f,.24,.17],lamp:[0xeef7ff,.24,.1],plate:[0x3477ad,.48,.12],
   white:[0xf3f4ef,.29,.17],greenPlate:[0x79caa0,.43,.14]
 };
 // The saloon shares the nearest SUV panorama. The sky was left out of the
@@ -93,6 +94,8 @@ function glazing(street,level){
   };
 }
 const models={
+  lemonHatch:{name:'学院路 yellow hatchback',build:lemonHatch,paint:0xffea22,row:.5},
+  darkPickup:{name:'十六街 double cab',build:darkPickup,paint:0x18272e,row:.5},
   xueyuanVan:{name:'学院路 silver van',build:xueyuanVan,paint:0x9da7b0,row:.5},
   flatbed:{name:'七街 rack truck',build:rackTruck,paint:0xe9e1ca,row:.5},
   roadster:{name:'White roadster',build:roadster,paint:0xf5f7f8,row:.5},
@@ -104,15 +107,15 @@ const models={
 // Use the same intentionally fictional 粤A designs as the moving fleet.
 // No copied registrations, no additional canvas. The front of a plate is
 // +Z on the nose and -Z on the tail. The atlas uploads top down.
-export function plateUV(position,green){
+export function plateUV(position,green,hatch=false){
   const out=new Float32Array(position.length/3*2);
   for(let i=0,j=0;i<position.length;i+=3){
     const [x,y,z]=[position[i],position[i+1],position[i+2]];
     const u=x*Math.sign(z)/(green?.466:.445)+.5;
-    const v=((green?(z>0?.542:.463):.652)-y)/(green?.142:.14)+.5;
+    const v=((green?(z>0?.542:.463):hatch?(z>0?.536:.817):.652)-y)/(green?.142:.14)+.5;
     const clamp=t=>Math.min(.99,Math.max(.01,t));
     out[j++]=((green?3:1)+clamp(u))/4;
-    out[j++]=((green?11:3)+clamp(v))/16;
+    out[j++]=((green?11:hatch?7:3)+clamp(v))/16;
   }
   return new T.BufferAttribute(out,2);
 }
@@ -166,8 +169,9 @@ export function gardenCar(model,street=null){
     const geo=new T.BufferGeometry();
     geo.setAttribute('position',new T.BufferAttribute(position,3));
     geo.setAttribute('normal',new T.BufferAttribute(normal,3));
-    if(vehiclePlateSheet&&((model==='saloon'||model==='roadster'||model==='flatbed')&&key==='plate'||model==='green4x4'&&key==='greenPlate')){
-      geo.setAttribute('uv',plateUV(position,key==='greenPlate'));
+    const bluePlate=key==='plate'&&['saloon','roadster','flatbed','darkPickup','lemonHatch'].includes(model);
+    if(vehiclePlateSheet&&(bluePlate||model==='green4x4'&&key==='greenPlate')){
+      geo.setAttribute('uv',plateUV(position,key==='greenPlate',model==='lemonHatch'));
       material.map=vehiclePlateSheet;
       material.color.setHex(0xffffff);
       material.metalness=.025;

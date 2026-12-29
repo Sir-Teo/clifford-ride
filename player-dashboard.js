@@ -12,6 +12,25 @@ const style=`
   white-space:nowrap;border-radius:22px;padding:13px 20px;font-weight:500;font-size:14px;
   color:#f0fffa;background:var(--ride-bg);box-shadow:0 3px 10px #0d302742}
 #driveHelp span+span{display:none}
+#driveView{
+  pointer-events:auto;justify-self:end;display:flex;gap:7px;align-items:center;justify-content:center;
+  padding:0 14px;min-height:44px;min-width:44px;border-radius:22px;border:1px solid #ebfff532;
+  background:var(--ride-bg);color:#fff;font-size:14px;font-weight:600;box-shadow:0 3px 10px #0d302742
+}
+#driveView svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+#driveView[aria-pressed=true]{color:#a8f0d1}
+@media(min-width:850px) and (pointer:fine){
+  #playerDash.seated:not(.reverse) #driveMeter{
+    position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden
+  }
+  #playerDash.seated #driveView{position:fixed;right:var(--ride-right);top:calc(var(--ride-top) + 62px)}
+  #playerDash.seated #driveHelp{top:calc(var(--ride-top) + 3px);bottom:auto}
+}
+#driveView:hover{background:#245043}
+@media(any-pointer:coarse) and (max-height:570px){
+  #driveView{position:fixed;right:calc(var(--ride-right) + 174px);bottom:max(12px,env(safe-area-inset-bottom))}
+  #driveView span{display:none}
+}
 @media(max-width:1010px){
   #driveHelp{bottom:auto;top:calc(var(--ride-top) + 62px);font-size:13px;padding:11px 14px}
 }
@@ -92,6 +111,39 @@ const style=`
   #playerDash{bottom:max(10px,env(safe-area-inset-bottom))}
   #drivePedals{grid-template-rows:44px 54px}
 }
+@media(any-pointer:coarse) and (orientation:portrait){
+  #playerDash.seated #driveHelp{
+    top:calc(var(--ride-top) + 60px);bottom:auto;left:var(--ride-left);max-width:calc(100vw - 24px)
+  }
+  #playerDash.seated #driveView{bottom:calc(max(18px,env(safe-area-inset-bottom)) + 130px);right:var(--ride-right)}
+}
+/* Leave the right side of the windscreen and the fascia display clear.
+   Thumb targets run vertically along the outer edge of a short screen. */
+@media(any-pointer:coarse) and (orientation:landscape) and (max-height:600px){
+  #playerDash.seated #driveView{
+    position:fixed;top:var(--ride-top);left:calc(var(--ride-left) + 129px);
+    right:auto;bottom:auto;padding:0;min-width:44px;min-height:44px
+  }
+  #playerDash.seated #driveView span{display:none}
+  #playerDash.seated #driveMeter{
+    position:fixed;top:var(--ride-top);left:var(--ride-left);width:122px;padding:6px 10px;gap:3px
+  }
+  #playerDash.seated #driveSpeed{font-size:22px}
+  #playerDash.seated #driveGear{height:25px;width:25px;font-size:16px}
+  #playerDash.seated #driveMeter i{height:3px}
+  #playerDash.seated #drivePedals{
+    justify-self:end;width:62px;grid-template-columns:1fr;
+    grid-template-rows:clamp(44px,15vh,62px) clamp(46px,17vh,67px) clamp(46px,17vh,67px);gap:6px
+  }
+  #playerDash.seated #drivePedals button{grid-column:1;grid-row:auto;gap:1px;border-radius:16px;font-size:12px}
+  #playerDash.seated #drivePedals svg{width:22px;height:22px}
+  #playerDash.seated #driveHelp{top:calc(var(--ride-top) + 53px);bottom:auto}
+  body:has(#tools.expanded) #playerDash.seated :is(#driveMeter,#driveView){visibility:hidden}
+}
+@media(any-pointer:coarse) and (orientation:landscape) and (max-width:410px){
+  #playerDash.seated #driveView{left:var(--ride-left);top:calc(var(--ride-top) + 52px)}
+  #playerDash.seated #driveHelp{display:none}
+}
 `;
 
 const controls=[
@@ -106,6 +158,10 @@ export function dashboard(){
   panel.hidden=true;
   panel.innerHTML=`<style>${style}</style>
     <div id="driveHelp"><span></span><span></span></div>
+    <button id="driveView" type="button" aria-keyshortcuts="V" aria-pressed="false">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2.4"/>
+      <path d="M3 10l7 1M21 10l-7 1M10.8 14l-1 7M13.2 14l1 7"/></svg><span></span>
+    </button>
     <div id="driveMeter" role="meter" aria-valuemin="0" aria-valuemax="70">
       <span id="driveSpeed">0</span><small>km/h</small><b id="driveGear">D</b><i aria-hidden="true"></i>
     </div>
@@ -165,7 +221,17 @@ export function dashboard(){
   window.addEventListener('blur',reset);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)reset()});
 
-  function show(visible,chinese){
+  const view=panel.querySelector('#driveView');
+  function show(visible,chinese,inside=false){
+    panel.classList.toggle('seated',inside);
+    const title=chinese?'驾驶座视角':'Driver view';
+    const label=inside?(chinese?'跟车视角':'Chase view'):title;
+    if(view.lastElementChild.textContent!==label){
+      view.lastElementChild.textContent=label;
+      view.title=label+' (V)';
+      view.setAttribute('aria-label',title);
+      view.setAttribute('aria-pressed',String(inside));
+    }
     if(!visible&&!panel.hidden)reset();
     if(visible&&panel.hidden){last=-1;gear='D'}
     if(panel.hidden!==!visible)panel.hidden=!visible;

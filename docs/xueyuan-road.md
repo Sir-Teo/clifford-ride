@@ -14,7 +14,7 @@ The [north face of the booth](https://mapsv0.bdimg.com/?qt=pdata&pos=2_7&z=4&sid
 
 ## School frontage
 
-[Drive south](https://teozeng.dev/clifford-ride/#drive) and stop by [Gate 5](gate-five.md). On foot, take the smaller opening and follow the walk to [小广场](international-wing.md). Farther south along 学院路, look for the [open van](xueyuan-van.md) near the garden crossing. On the pavement beside its rear hatch, turn towards the parked cars to see the shelf and striped pail.
+[Drive south](https://teozeng.dev/clifford-ride/#drive) and stop by [Gate 5](gate-five.md). On foot, take the smaller opening and follow the walk to [小广场](international-wing.md). To see the [double-cab pickup and yellow hatchback](xueyuan-parking.md), follow the west pavement north towards 十六街. Farther south along 学院路, look for the [open van](xueyuan-van.md) near the garden crossing. On the pavement beside its rear hatch, turn towards the parked cars to see the shelf and striped pail.
 
 The [run past 十六街](https://mapsv0.bdimg.com/?qt=pdata&pos=2_4&z=4&sid=09004800011705030930213189B&from=PC) and [concrete joint by the parked cars](https://mapsv0.bdimg.com/?qt=pdata&pos=2_4&z=4&sid=09004800011705030930302279B&from=PC) show short white dashes. Projecting their ends onto a level road from an assumed 2.35 m camera height suggests about 2 m of paint between gaps of similar length. The game fits 2.02 m strokes to the northern road and 1.95 m to the southern slabs. All nine raised tables keep their own markings.
 

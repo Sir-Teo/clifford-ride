@@ -8,6 +8,7 @@ import {schoolVerge} from './college-road.js';
 import {cuihuFit,kerbBin} from './cuihu-gates.js';
 import {clippedHedge} from './street-hedge.js';
 import {vergeSprays} from './xueyuan-planting.js';
+import {pickupAxles,hatchAxles} from './xueyuan-parking.js';
 import {hongfuShelter} from './hongfu-shelter.js';
 
 const pi=Math.PI,ivory='#eee9d7',trim='#c5bcaa',steel='#93999a',black='#262b2d',teal='#33705e';
@@ -31,6 +32,8 @@ export function parallelRows(r){
     const j=r.p.findIndex(p=>p[1]>z);
     const [x,a]=r.p[j-1],[X,b]=r.p[j],s=(X-x)/(b-a);
     const car={x:x+(z-a)*s+(i?4.37:-4.37),z,k:4,parkModel,s:Math.atan(s)+i*pi,c};
+    if(z===-380.6)Object.assign(car,{vehicle:'darkPickup',axles:pickupAxles});
+    if(z===-355.5)Object.assign(car,{vehicle:'lemonHatch',axles:hatchAxles});
     // A silver sheet with green mirror tape beside the final hump.
     if(cover){car.silverCover=cover;car.s-=pi}
     cars.push(car);

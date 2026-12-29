@@ -181,11 +181,11 @@ function sixteen(W){
 }
 
 // The former through line is a continuous hedge and green wire fence.
-export function wireHedge(W,x,Z,end){
+export function wireHedge(W,x,Z,end,border=gardenBorder){
   const {ground,cyl,beam,V,solid,buf}=W;
   const count=Math.round((end-Z)/2),span=(end-Z)/count;
   const c=W.lin('#53785c'),B=buf(W.mats?.clubMesh?'clubMesh':'rail',x,Z);
-  gardenBorder(W,x,Z,end);
+  border(W,x,Z,end);
   for(let i=0;i<=count;i++){
     const z=Z+span*i,y=ground(x,z),h=ground(x,z+span);
     cyl('metal',x,y-.11,z,.043,2.14,green,7);
@@ -198,6 +198,18 @@ export function wireHedge(W,x,Z,end){
 }
 function gardenFence(W){
   const {ground,sign,box,cyl}=W;
+  // Continue the diamond fence south from 十六街. The taller planting
+  // behind the mesh is intermittent, leaving views through to the villas.
+  wireHedge(W,231.52,-390.6,-321.29,(W,x,a,b)=>{
+    clippedHedge(W,()=>x+.454,a,b,.872,.517,[.34,.734,.389]);
+    // The low sprays show most clearly in the openings between crowns.
+    for(const [u,v] of [[-384.8,-383],[-380.8,-378.7],[-373.6,-371],[-351.5,-350.7],[-341,-338],[-323.3,-321.6]])
+      vergeSprays(W,x+.398,u,v,.872,.51,1);
+  });
+  for(const [a,b,h] of [[-388.1,-385,1.36],[-383.1,-380.8,1.15],[-378.7,-373.6,1.54],
+    [-371,-366.1,1.69],[-365.4,-351.5,1.86],[-350.7,-341,1.7],[-338,-329.2,1.52],[-328.1,-323.3,1.67]]){
+    clippedHedge(W,()=>231.13,a,b,.644,h,[.36,.648,.362]);
+  }
   wireHedge(W,231.52,-321.2,-289.2);
   discs(W,217.88,-308.51);
   const X=232.18,z=-318.69,y=ground(X,z);

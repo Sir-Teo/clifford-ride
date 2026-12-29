@@ -91,6 +91,12 @@ export function schoolInside(S,avatar,compact){
 function wayBack(id,{x,y,z}){
   // Leave the shelf rows or the reading tables along their own aisles
   // before pointing across the room at the door.
+  if(id==='fitness'&&x>4.25){
+    // Pass the striped sofa on the nearer side and take the open arch.
+    if(z<-.62&&x>7.09&&x<9.91)return [x<8.5?6.82:10.15,z];
+    if(z<2.78||z>3.05)return [x,2.96];
+    return [3.84,2.96];
+  }
   if(id==='shelves'&&(z<3.32||z>4.93))return [x,4.18];
   if(id==='well'){
     if(y>0){

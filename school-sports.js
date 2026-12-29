@@ -6,6 +6,7 @@ import {creeper} from './academy-lawn.js';
 import {vergeSprays} from './xueyuan-planting.js';
 import {plantBend} from './school-bend.js';
 import {sportsDay,shadeShelters} from './school-sports-day.js';
+import {skippingStation,shadeStation} from './school-skipping.js';
 import {sportsPanels} from './school-sports-panels.js';
 import {paintedCourt,sideline} from './school-court-walk.js';
 import {northBend,returnWalks} from './school-north-bend.js';
@@ -225,7 +226,9 @@ function pitch(g,w,d){
   g.translate(w/2,d/2);
   // The green run-off at the camera end reaches the track. Keep the
   // lighter strips inside the two goals, as in the school photograph.
-  g.fillStyle='#354921';g.fillRect(-38,-58,76,d/2+58);
+  // The red north infield starts just behind the net at the skipping event.
+  const runoff=55.75;
+  g.fillStyle='#354921';g.fillRect(-38,-runoff,76,d/2+runoff);
   for(let i=0;i<20;i++){
     g.fillStyle=i%2?'#314e20':'#4c6023';
     g.fillRect(-36,-52.5+i*5.25,72,5.26);
@@ -236,16 +239,17 @@ function pitch(g,w,d){
   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   for(const [ink,n] of [['#16281226',18500],['#c2d57824',19000]]){
     g.fillStyle=ink;
-    for(let i=0;i<n;i++)g.fillRect(-36+72*rand(),-58+rand()*145,.07+rand()*.18,.058+rand()*.052);
+    for(let i=0;i<n;i++)g.fillRect(-36+72*rand(),-runoff+rand()*(d/2+runoff),.07+rand()*.18,.058+rand()*.052);
   }
   g.fillStyle='#14311714';
-  for(let x=-32;x<=32;x+=4)g.fillRect(x,-58,.115,144);
+  for(let x=-32;x<=32;x+=4)g.fillRect(x,-runoff,.115,d/2+runoff);
   g.fillStyle='#b4964a22';
   for(const z of [-50,50])for(let i=0;i<680;i++){
     const x=(rand()+rand()-1)*6,y=(rand()+rand()-1)*3.1;
     g.fillRect(x,z+y,.12+rand()*.21,.08+rand()*.06);
   }
   g.restore();
+  shadeStation(g);
 }
 
 // A 75 mm stripe is only 0.3 texels wide on a compact court. Keep the
@@ -769,6 +773,7 @@ export function makeSchoolSports(env,data){
   plantBend(env,y);
   northBend(env,y);
   sportsPanels(env,y);
+  skippingStation(env,y);
   approachLight(env);
   for(const frame of p.goals)goal(env,y,frame);
   for(const [x,z,face] of p.masts)flood(env,x,y,z,face);

@@ -26,6 +26,8 @@ test('each film cut has an elapsed source time, fixed eye and nearby walking sta
     ['#sideline2019',235,387,-339.35,'southcourts'],
     ['#north2019',42,276,-555,'field'],
     ['#pitch2019',70,260,-529,'bleachers'],
+    ['#skipping2019',157,300,-557,'field'],
+    ['#twin2019',161,335.14,-543.9,'field'],
     ['#sports2019',218,309,-501,'bleachers'],
     ['#tents2019',302,358.53,-475.8,'tents'],
     ['#jump2019',335,354.86,-532.75,'jump'],
@@ -96,7 +98,7 @@ test('indoor timecodes select existing shots and clear between views',()=>{
     assert.equal(link.href,undefined);
     assert.equal(link.textContent,'');
   }
-  assert.equal(cuts.length,36);
+  assert.equal(cuts.length,39);
   setFilmSource(link,roomFilms.dance[1],true);
   assert.equal(link.textContent,'哔哩哔哩 · 8:10 ↗');
   assert.equal(link.href,'https://www.bilibili.com/video/BV1w4411K7jb/?t=490');

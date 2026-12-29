@@ -30,7 +30,7 @@ A room link such as [#school/ca](https://teozeng.dev/clifford-ride/#school/ca) l
 
 In any room, tap the camera or press **P** to start at eye level. Use the chevrons or the bracket keys `[` and `]` to cycle through that room’s presets. Drag or use the arrow keys to aim, zoom with **+** and **−** or the wheel, and press **Home** to reset a preset. The shutter or **Enter** saves a PNG. **P**, **Esc** or **×** returns you to your original aisle, floor and facing direction, even after looking down from an upper gallery.
 
-There are 194 camera presets. In [36 of them](school-bilibili.md#inside-the-school), the **Bilibili** timestamp opens the source in another tab. Try the [art wash-up counter](https://teozeng.dev/clifford-ride/#school/art/6), [dance studio mirror](https://teozeng.dev/clifford-ride/#school/dance/1) or [bicycle exhibit](https://teozeng.dev/clifford-ride/#school/robotics/5).
+There are 197 camera presets. In [39 of them](school-bilibili.md#inside-the-school), the **Bilibili** timestamp opens the source in another tab. Try the [art wash-up counter](https://teozeng.dev/clifford-ride/#school/art/6), [dance studio mirror](https://teozeng.dev/clifford-ride/#school/dance/1) or [bicycle exhibit](https://teozeng.dev/clifford-ride/#school/robotics/5).
 
 ## Photographic matches and estimates
 
@@ -65,7 +65,7 @@ The [bilingual elementary program](https://www.cliffordelementarybilingual.com/f
 | [Lower Elementary gym](https://teozeng.dev/clifford-ride/#school/gym) | [Two views of the gym](lower-gym.md) show the yellow court, padded walls, retractable equipment and stage. |
 | [Art studio](https://teozeng.dev/clifford-ride/#school/art) and [maker space](https://teozeng.dev/clifford-ride/#school/maker) | [Studio references](school-studios.md) identify materials and projects. The [Grade 8 models](school-film.md) follow the Showcase film. Their position in the maker space is estimated. |
 | [Science classroom](https://teozeng.dev/clifford-ride/#school/lab) | The [International program](https://cliffordschool.org/about-us/our-campus/) describes four labs. The prism diagram, lens carriers, adjustable screens, observation sheets and cabinet arrangement are an illustrative optics lesson. This scene is separate from the 彭磷基科学馆 display. |
-| [Fitness room](https://teozeng.dev/clifford-ride/#school/fitness) | [Weight room notes](school-fitness.md) cover the treadmills, bench, free weights and strength equipment. Compare the [graduation film angle](https://teozeng.dev/clifford-ride/#school/fitness/7). |
+| [Fitness room](https://teozeng.dev/clifford-ride/#school/fitness) | Turn right inside the doorway to walk into the [trophy lounge](school-trophy.md). [Weight room notes](school-fitness.md) cover the treadmills, bench, free weights and strength equipment. Compare the [graduation film angle](https://teozeng.dev/clifford-ride/#school/fitness/7). |
 | [Recreation Center gym](https://teozeng.dev/clifford-ride/#school/arena) | Compare the [padded yellow basket supports, board floor, stage and chair stacks](school-arena.md) with the opposite view of the scoreboard. |
 | [Badminton hall](https://teozeng.dev/clifford-ride/#school/hall) | [Court, structure and net notes](badminton.md) cover the wheeled net posts, roof trusses and high glazing. Compare the [court view](https://teozeng.dev/clifford-ride/#school/hall/7) and [upward view](https://teozeng.dev/clifford-ride/#school/hall/8) from the graduation film. |
 

@@ -1,5 +1,7 @@
 // The International gym's equipment classes come from the campus guide.
 // Layout, counts, finish and graphics are illustrative. See docs/school-fitness.md.
+import {trophyLounge,trophyViews} from './school-trophy.js';
+
 export const fitnessViews=[
   [1.462,1.608,2.449,343,-9,57,{turn:-6,widen:.16}],
   [-2.854,1.483,.746,11,-12,50],
@@ -7,7 +9,8 @@ export const fitnessViews=[
   [-.749,1.462,-.386,182,-6,55,{turn:18}],
   [-1.981,1.458,-1.18,359,-7,27,{widen:.16}],
   [1.484,1.316,1.96,214,-11,45],
-  [-3.68,1.629,3.115,101,12,27]
+  [-3.68,1.629,3.115,101,12,27],
+  ...trophyViews
 ];
 
 const pi=Math.PI,white='#f4f1e9',iron='#212832',rubber='#121a23',grey='#48545e',
@@ -97,11 +100,21 @@ function shell(W,b){
   W.plane('ash',0,0,0,9,10.4);
   b(0,H,0,9,.11,10.4,white);
   for(const s of [-1,1]){
-    b(4.55*s,0,0,.103,H,10.4,white);b(0,0,5.25*s,9,H,.103,white);
-    b(4.482*s,0,0,.036,.125,10.4,grey);b(0,0,5.181*s,9,.125,.037,grey);
-    b(4.485*s,.126,0,.03,.752,10.4,'#c6d9d7');
-    b(4.482*s,.875,0,.036,.028,10.4,teal);
+    b(0,0,5.25*s,9,H,.103,white);
+    b(0,0,5.181*s,9,.125,.037,grey);
+    // Cut the east wall, dado and skirting. The opening is continuous
+    // on foot, including below the threshold and across the floor mask.
+    for(const [a,c] of s<0?[[-5.2,5.2]]:[[-5.2,2.25],[4.09,5.2]]){
+      const z=(a+c)/2,d=c-a;
+      b(4.55*s,0,z,.103,H,d,white);
+      b(4.482*s,0,z,.036,.125,d,grey);
+      b(4.485*s,.126,z,.03,.752,d,'#c6d9d7');
+      b(4.482*s,.875,z,.036,.028,d,teal);
+    }
   }
+  b(4.55,2.432,3.17,.103,H-2.432,1.84,white);
+  b(4.548,2.382,3.17,.173,.121,1.954,'#693d35');
+  for(const z of [2.265,4.075])b(4.548,0,z,.173,2.391,.096,'#693d35');
   for(let i=-7;i<=7;i++)b(i*.598,H-.008,0,.012,.009,10.4,'#c2c3bd');
   for(let i=-8;i<=8;i++)b(0,H-.008,i*.611,9,.009,.013,'#c2c3bd');
   for(const x of [-2.697,.299,2.693]){
@@ -420,4 +433,5 @@ export function makeFitness(W){
   for(const x of mills)treadmill(W,b,line,x);
   freeWeights(W,b,line);
   presses.forEach((x,i)=>station(W,b,line,x,i===0));
+  trophyLounge(W,b);
 }

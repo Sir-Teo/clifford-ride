@@ -4,6 +4,7 @@ import {schoolDeckHeight,deckPassage,fieldGate} from './school-garage.js';
 import {schoolSportsPlan,basketPost,netHalf,jumpSurface} from './school-sports.js';
 import {bendGardens} from './school-bend.js';
 import {sportsDayBlocks} from './school-sports-day.js';
+import {skippingBlocks} from './school-skipping.js';
 import {panelBlocks} from './school-sports-panels.js';
 import {northBendBlocks} from './school-north-bend.js';
 
@@ -41,6 +42,7 @@ export function createDeck(W){
   for(const z of [-494.6,-488.4])block(field,252.8,z,.33,.41);
   northBendBlocks((...args)=>block(field,...args));
   panelBlocks((...args)=>block(field,...args));
+  skippingBlocks((...args)=>block(field,...args));
   for(const [x,z] of plan.masts)block(x<355.9?field:courts,x,z,.58,.58);
   for(const {x,z,w,d} of plan.serviceBlocks)block(x<355.9?field:courts,x,z,w+.16,d);
   for(const {x,z,w} of plan.backstops)block(courts,x,z,w+.072,.072);

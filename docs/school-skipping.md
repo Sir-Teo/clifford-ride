@@ -1,0 +1,7 @@
+# Skipping behind the north goal
+
+[Face the tables](https://teozeng.dev/clifford-ride/#skipping2019) and compare the [sports day film at 02:25–02:38](https://www.bilibili.com/video/BV1CJ41127ms/?t=145). A long blue rope swings across the red infield. Two blue canopies stand at the edge of the turf. At 02:37 a light desk on dark legs, blue stools and a coil on the ground show through the gap between participants. The [game](../school-skipping.js) lays the rope down between rounds. [Look under the nearest canopy](https://teozeng.dev/clifford-ride/#survey/308.3/-551.8/222/-24/50/2.87). The second desk, supplies, rope pattern and seat arrangement are estimates.
+
+[Look west along the goal line](https://teozeng.dev/clifford-ride/#twin2019) at [02:41](https://www.bilibili.com/video/BV1CJ41127ms/?t=161). The striped pitch is on the left, the red surface on the right and the west stand beyond the net. The two roofs almost overlap. This places the pair parallel to the north goal line, just beyond the green run-off. The [projection test](../tests/school-skipping.test.mjs) checks the peaks and two field corners within four pixels of the 853 × 480 frame. These points helped fit the view, so the dimensions and camera position remain approximate.
+
+Walk around either post, between the net and the tents, or across the loose rope. The stools and desks block the walker. The cloth and braces also keep the trailing camera out of the roof.

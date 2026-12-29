@@ -184,6 +184,8 @@ export const schoolFilmViews={
   '#sideline2019':['Graduation · Court walk','毕业季 · 球场步道','#campus/southcourts'],
   '#north2019':['Sports day · North bend','运动会 · 北弯道','#campus/field'],
   '#pitch2019':['Sports day · Start line','运动会 · 起跑线','#campus/bleachers'],
+  '#skipping2019':['Sports day · Skipping ropes','运动会 · 跳绳区','#campus/field'],
+  '#twin2019':['Sports day · Behind the goal','运动会 · 球门后方','#campus/field'],
   '#sports2019':['Sports day · Stands 2019','运动会 · 看台 2019','#campus/bleachers'],
   '#tents2019':['Sports day · Shelters 2019','运动会 · 帐篷 2019','#campus/tents'],
   '#jump2019':['Sports day · Long jump 2019','运动会 · 跳远 2019','#campus/jump'],
@@ -485,6 +487,8 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     case '#sideline2019':return standing(387,-339.35,ground(387,-339.35)+1.37,87.80000000000001*Math.PI/180,-0.65*Math.PI/180,34,35.6,56);
     case '#north2019':return standing(276,-555,ground(276,-555)+4.61,-29*Math.PI/180,5*Math.PI/180,34,49,74);
     case '#pitch2019':return standing(260,-529,ground(260,-529)+6.41,-84*Math.PI/180,6*Math.PI/180,43,49,74);
+    case '#skipping2019':return standing(300,-557,ground(300,-557)+2.86,-139*Math.PI/180,4*Math.PI/180,9,31,51);
+    case '#twin2019':return standing(335.14,-543.9,ground(335.14,-543.9)+3.11,-274*Math.PI/180,6.1*Math.PI/180,9,41.3,67);
     case '#sports2019':return standing(309,-501,28.82,110*Math.PI/180,-3*Math.PI/180,47,29,46);
     case '#tents2019':return street(358.53,-475.8,2.88,10,-5,21,55);
     case '#jump2019':return standing(354.86,-532.75,28.22,166.25*Math.PI/180,-Math.PI/180,48,30,47);

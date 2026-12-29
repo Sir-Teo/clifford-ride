@@ -7,15 +7,17 @@ const bays=[-488.5,-485.5,-482.5,-479.5,-472.5,-469.5,-466.5];
 const bins=[-482.35,-469.1],ends=[-1,1],banner=bays.at(-1)+legZ;
 const iron='#292f3d',rim='#98a6a4',paper='#f8f6ee';
 
+export function shelterBlocks(block,x,z){
+  block(x,z,rx*2,rz*2,true);
+  for(const s of ends)for(const t of ends)block(x+s*legX,z+t*legZ,.103,.103);
+}
+
 // Only the cloth roof and cross braces are high enough to walk under.
 // The two lines of seats leave the centre of each tent open.
 export function sportsDayBlocks(block){
   for(const z of bays){
-    block(x,z,rx*2,rz*2,true);
-    for(const s of ends){
-      for(const t of ends)block(x+s*legX,z+t*legZ,.103,.103);
-      block(x+s*row,z,.55,2.12);
-    }
+    shelterBlocks(block,x,z);
+    for(const s of ends)block(x+s*row,z,.55,2.12);
   }
   block(x,banner,2*legX,.038);
   for(const z of bins)block(358.07,z,.374,.374);
@@ -37,7 +39,7 @@ function strut({beam},a,b,r,c=iron){
   beam('metal',new Vector3(...a),new Vector3(...b),r,r,c);
 }
 
-function shelter(env,y,z,i){
+export function shelter(env,x,y,z,i){
   const {box,buf,lin,mats}=env;
   const blue=i%3===1?'#284eb8':'#2f53c7',eave=y+2.33;
   // The tensioned fabric dips between the four seams and the crown.
@@ -125,7 +127,7 @@ function seats(env,y,z,i){
 export function sportsDay(env,y){
   const {box,cyl}=env;
   bays.forEach((z,i)=>{
-    shelter(env,y,z,i);
+    shelter(env,x,y,z,i);
     seats(env,y,z,i);
     box('white',x-rx-.064,y+.008,z,.057,.005,3,paper);
     if(i===0||i===3||i===4||i===6){

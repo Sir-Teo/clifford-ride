@@ -14,6 +14,8 @@ export const filmSources={
   '#sideline2019':[grad,235],
   '#north2019':[sport,42],
   '#pitch2019':[sport,70],
+  '#skipping2019':[sport,157],
+  '#twin2019':[sport,161],
   '#sports2019':[sport,218],
   '#tents2019':[sport,302],
   '#jump2019':[sport,335],
@@ -22,7 +24,7 @@ export const filmSources={
   '#busone2023':['BV19h4y1D7Ha',374]
 };
 export const roomFilms={
-  fitness:{7:[grad,750]},
+  fitness:{7:[grad,750],8:[grad,557],9:[grad,559],10:[grad,621]},
   hall:{7:[grad,529],8:[grad,759]},
   shelves:{1:[grad,203],2:[grad,203],3:[grad,204],4:[grad,204],5:[grad,205],6:[grad,730]},
   well:{1:[grad,206],2:[grad,207],3:[grad,213],4:[grad,212],5:[grad,214],6:[grad,755]},
