@@ -1,6 +1,6 @@
 # On foot from 十六街 to 5号门
 
-From the west pavement of 学院路, follow the hedge south from booth 28 to the zebra crossing at the school. Across the road, the two southern piers of 5号门 frame a separate pedestrian gate. Go through it and turn left beyond the shade roof. The reddish paving borders lead up to 小广场, with 国际楼 straight ahead.
+From the west pavement of 学院路, follow the hedge south from booth 28 to the zebra crossing at the school. Across the road, the two southern piers of 5号门 frame a separate pedestrian gate. Walk east through it and turn left beyond the shade roof. Turn right onto the tree-lined path and continue east between the reddish paving borders. At 小广场 turn left and head north to the two low steps beneath the 国际楼 sign.
 
 The reconstruction uses Baidu street photographs taken on 3 May 2017 and a closer view of Gate 5 from 20 February 2024. The game builds the scenery from geometry, materials and generated foliage. The photos remain at the source.
 
@@ -32,7 +32,7 @@ The earlier street adjustment left a 26% slope just inside the gate. Four workin
 
 ## Repeating the checks
 
-* [Walk from Gate 5](https://teozeng.dev/clifford-ride/#campus/gatefive) toward the gable. Compare the views [from the apron](../index.html#survey/246.4/-307.75/90/-2/64/1.84) and [looking back](../index.html#survey/272/-308/269/-6/67/1.84). For booth 28, look [past the hedge](../index.html#survey/234/-403/224/-12/71/1.84) or [across 十六街](../index.html#survey/237/-391/297/-13/65/2.25).
+* [Walk from Gate 5](https://teozeng.dev/clifford-ride/#campus/gatefive) to the [turn at 小广场](../index.html#survey/304.5/-307.75/0/5/64/1.84). Compare the views [from the apron](../index.html#survey/246.4/-307.75/90/-2/64/1.84) and [looking back](../index.html#survey/272/-308/269/-6/67/1.84). For booth 28, look [past the hedge](../index.html#survey/234/-403/224/-12/71/1.84) or [across 十六街](../index.html#survey/237/-391/297/-13/65/2.25).
 * Compare the [front view](../index.html#survey/248.3/-306.5/91/0/58/1.42) with the 2024 image, step up to the [numbered pier](../index.html#survey/250/-305/94/-5/68/1.84) or [turn back under the canopy](../index.html#survey/258.16/-303.23/281/-5/68/1.72).
 * `tests/college-gates.test.mjs` checks the lamps, ⑤, canopy, sashes, crosshatching, trees, barriers, collision clearance through both openings and the turn beyond the shade roof. `tests/xueyuan-planting.test.mjs` checks the foliage and paving textures in both renderers. `tests/xueyuan-south.test.mjs` compares the old and new grade along four lines across the drive.
-* A Chromium walk with traffic disabled covered 387 m in each graphics mode. It followed the west pavement from booth 28, crossed the road, entered the south gate at z −303.23, turned at x 258.125 and walked as far as x 325. The return used the main opening and the same pavement.
+* The [guided walking test](../tests/school-trail.cjs) goes south from booth 28, crosses the zebra and enters the pedestrian gate at z = −303.23. It turns behind the shade roof at x = 258.125, follows the path east to (304.5, −307.75) and turns north to the doors at (304.5, −327). The [driving test](../tests/driving.cjs) follows the walk to 105 and back to the parked car.

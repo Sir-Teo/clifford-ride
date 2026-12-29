@@ -6,7 +6,8 @@ export const fitnessViews=[
   [.893,1.417,-.356,62,-14,53],
   [-.749,1.462,-.386,182,-6,55,{turn:18}],
   [-1.981,1.458,-1.18,359,-7,27,{widen:.16}],
-  [1.484,1.316,1.96,214,-11,45]
+  [1.484,1.316,1.96,214,-11,45],
+  [-3.68,1.629,3.115,101,12,27]
 ];
 
 const pi=Math.PI,white='#f4f1e9',iron='#212832',rubber='#121a23',grey='#48545e',
@@ -225,6 +226,72 @@ function freeWeights(W,b,line){
   axle(W,x-.112,.404,-1.778,.033,.075,gold);
 }
 
+// In the 2019 graduation montage the camera looks up through a black
+// cable frame. The wheel grooves and bolt heads fill most of the shot.
+function pulleyRack(W,b,line,x){
+  const graphite='#343537',rim='#22262a',bracket='#444747',bolt='#92918a';
+  const front=3.158,back=3.75;
+  for(const k of [-1,1]){
+    const u=x+k*.064;
+    line([u,1.49,front-.164],[u,2.139,front+.059],.048,.082,graphite);
+    b(u,1.494,back,.049,.65,.081,graphite);
+    b(u,2.08,3.49,.049,.073,.711,graphite);
+    line([u,1.543,back],[u,1.97,front],.031,.035,graphite);
+    b(u,1.492,3.37,.049,.064,.76,graphite);
+    for(const z of [front+.057,back]){
+      axle(W,u,2.119,z,.024,.087,bracket,12);
+      axle(W,u,2.119,z,.016,.097,bolt,6);
+    }
+  }
+  // Recessed beds for the cable, raised flanges on either face, washers
+  // and hexagonal bolts through the plates on the outside of the wheel.
+  const wheel=(y,z,high,side)=>{
+    axle(W,x,y,z,.087,.039,rim,26);
+    axle(W,x,y,z,.046,.079,graphite,20);
+    for(const k of [-1,1]){
+      axle(W,x+.023*k,y,z,.096,.009,graphite,24);
+      axle(W,x+.029*k,y,z,.082,.004,rim,24);
+      axle(W,x+.043*k,y,z,.049,.021,bracket,20);
+      const X=x+.068*k;
+      if(high)b(X,y,z,.029,2.122-y,.094,bracket);
+      if(side)b(X,y-.042,z+.088,.03,.084,.183,bracket);
+      axle(W,X,y,z,.046,.033,bracket,16);
+      axle(W,x+.09*k,y,z,.024,.014,rim,14);
+      axle(W,x+.101*k,y,z,.017,.015,bolt,6);
+      axle(W,x+.11*k,y,z,.009,.005,graphite,6);
+    }
+  };
+  wheel(1.983,3.44,true,false);
+  wheel(1.961,front,false,false);
+  wheel(1.742,front-.077,false,false);
+  wheel(1.771,3.577,false,true);
+  const cord=(y,z,h,u)=>line([x,y,z],[x,h,u],.009,.009,'#181a1b');
+  cord(2.047,front,2.07,3.44);
+  cord(1.877,front,1.86,3.577);
+  cord(1.683,3.577,1.655,front-.077);
+  cord(1.829,front-.077,1.907,3.44);
+  cord(1.824,front-.108,2.125,3.028);
+  for(const k of [-1,1]){
+    const u=x+k*.077;
+    line([u,1.772,3.577],[u,1.704,3.489],.016,.029,graphite);
+    line([u,1.704,3.489],[u,1.857,3.453],.014,.018,graphite);
+  }
+  b(x,1.852,3.451,.176,.019,.031,graphite);
+  // The coloured area behind the cables is indistinct. Use an abstract
+  // orange and green graphic on the far side of the rack.
+  W.art('pulleyPanel',256,288,g=>{
+    const green=g.createLinearGradient(0,25,234,286);
+    green.addColorStop(0,'#26612d');green.addColorStop(.59,'#76ac36');green.addColorStop(1,'#246133');
+    g.fillStyle=green;g.fillRect(0,0,256,288);
+    for(const [x,y,c] of [[48,211,'#87342a'],[71,162,'#db7631'],[140,129,'#474937'],[200,77,'#efb848']]){
+      g.fillStyle=c;g.beginPath();g.ellipse(x,y,67,24,-.87,0,2*pi);g.fill();
+    }
+  });
+  b(x+.177,1.39,3.423,.044,.786,.722,graphite);
+  W.panel('pulleyPanel',x+.152,1.41,3.423,.686,.747,-pi/2);
+  for(const h of [1.501,2.11])b(x+.121,h,3.73,.139,.047,.061,graphite);
+}
+
 function station(W,b,line,x,pull){
   const X=x+.526;
   for(const z of [2.441,3.987]){
@@ -254,7 +321,7 @@ function station(W,b,line,x,pull){
   b(X,1.466,3.854,.313,.432,.067,white);
   for(let j=0;j<6;j++)b(X-.018,1.491+j*.06,3.815,.219+.019*(j%3),.019,.009,j<5?steel:teal);
   b(x,.176,3.983,.081,1.994,.135,enamel);
-  b(x,2.082,3.404,.105,.12,1.632,enamel);
+  b(x,2.082,3.404,.105,.12,1.632,pull?iron:enamel);
   b(x,2.058,3.886,1.092,.096,.09,grey);
   for(const z of [3.733,2.656]){
     axle(W,x,2.131,z,.116,.079,grey,16);
@@ -271,6 +338,7 @@ function station(W,b,line,x,pull){
   b(x,.47,2.815,.398,.086,.477,pad);
   axle(W,x,.366,2.818,.025,.175,gold);
   if(pull){
+    pulleyRack(W,b,line,x);
     line([x,2.156,2.546],[x,1.86,2.555],.014,.014,rubber);
     axle(W,x,1.848,2.553,.021,.815,steel);
     for(const s of [-1,1]){

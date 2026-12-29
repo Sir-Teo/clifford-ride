@@ -74,7 +74,7 @@ import {makeDormFacades} from './academy-dorms.js';
 import {makeDormCourt} from './dorm-court.js';
 import {makeDormRoofs} from './dorm-roofs.js';
 import {upperCourt} from './academy-court.js';
-import {makeInternationalWing} from './international-wing.js';
+import {makeInternationalWing,makeTeachingWing} from './international-wing.js';
 import {makeLowerCourt} from './lower-court.js';
 import {makeSchoolPool} from './school-pool.js';
 import {makeSchoolSports} from './school-sports.js';
@@ -564,7 +564,8 @@ function cliffordSchool(site,sports){
   if(academy){
     const block=i=>tops.find(t=>t.academy===i);
     makeAcademyHall(site);
-    makeInternationalWing(site,block(5775));
+    makeInternationalWing(site,block(5774));
+    makeTeachingWing(site,block(5775));
     upperCourt(site,block(5776));
     makeLowerCourt(site,block(767));
     schoolGarden(site);

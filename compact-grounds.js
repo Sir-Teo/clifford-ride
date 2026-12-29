@@ -71,7 +71,7 @@ import {makeShanCourt} from './shan-court.js';
 import {makeHaiqingPark} from './haiqing-park.js';
 import {makeAcademyHall,academyBlock} from './academy-hall.js';
 import {upperCourt} from './academy-court.js';
-import {makeInternationalWing} from './international-wing.js';
+import {makeInternationalWing,makeTeachingWing} from './international-wing.js';
 import {makeSchoolPool} from './school-pool.js';
 import {makeYuePark} from './yue-park.js';
 
@@ -123,9 +123,11 @@ export function compactGrounds(site){
     // seating replaces the closed shell, including its own solid edges.
     const sports={...e,tops:site.tops,compact:true};
     makeAcademyHall(sports);
-    const international=site.tops.find(t=>t.academy===5775&&academyBlock(t,D));
+    const international=site.tops.find(t=>t.academy===5774&&academyBlock(t,D));
+    const teaching=site.tops.find(t=>t.academy===5775&&academyBlock(t,D));
     const upper=site.tops.find(t=>t.academy===5776&&academyBlock(t,D));
     if(international)makeInternationalWing(sports,international);
+    if(teaching)makeTeachingWing(sports,teaching);
     if(upper)upperCourt({...sports,cv:site.cv,patch:site.patch},upper);
     const stand=site.tops.find(t=>t.academy===5779&&academyBlock(t,D));
     if(stand){

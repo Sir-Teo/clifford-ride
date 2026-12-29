@@ -48,7 +48,8 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact';
         tick(dt);
         if(ride.interior||ride.mode!=='ride'||location.hash!=='#walkto/510'||document.querySelector('dialog[open]'))
           throw Error('Unexpected scene change at '+[b.x,b.y,b.z]);
-        if(b.x<343.65&&(!trail.getClientRects().length||!trail.textContent.includes('510')))
+        const arrived=b.z<=-332.15&&Math.abs(b.x-314.77)<3;
+        if(!arrived&&(!trail.getClientRects().length||!trail.textContent.includes('510')))
           throw Error('Lost guidance at '+[b.x,b.y,b.z,trail.textContent]);
       }
       function to(x,z){
@@ -60,21 +61,22 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact';
         }
         throw Error('Blocked at '+[b.x,b.y,b.z]+' heading to '+[x,z]);
       }
-      // Cross at Gate 5, turn behind the shade roof and enter the gallery.
+      // Cross at Gate 5 and turn north through the entrance on the plaza.
       for(const [x,z] of [[233.48,-391],[233.4,-355],[233.51,-298.8],[247.1,-298.8],
-        [247.1,-303.23],[258.125,-303.23],[258.125,-307.75],[340.76,-307.75]])to(x,z);
+        [247.1,-303.23],[258.125,-303.23],[258.125,-307.75],[304.5,-307.75],
+        [304.5,-327],[304.5,-329.26]])to(x,z);
       key.w=key.shift=0;
       for(let i=0;i<6;i++)step(.05);
       const base=b.y;
       key.w=1;
       for(let floor=1;floor<=4;floor++){
-        to(340.76,-291.35);to(339.48,-291.35);
-        to(339.48,-282.15);to(340.76,-282.15);
+        to(320.9,-329.26);to(320.9,-327.98);
+        to(330.1,-327.98);to(330.1,-329.26);
         if(Math.abs(b.y-base-3.6*floor)>.06)throw Error('Wrong landing '+[floor,b.x,b.y,b.z]);
         render();
         if(R.getContext().getError())throw Error('Rendering floor '+(floor+1));
       }
-      to(340.76,-297.48);to(343.55,-297.48);to(347.95,-297.48);to(347.95,-295.64);
+      to(314.77,-329.26);to(314.77,-332.05);to(314.77,-336.45);to(316.61,-336.45);
       key.w=0;
     });
     await p.keyboard.up('Shift');await p.keyboard.up('w');

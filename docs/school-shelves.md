@@ -1,0 +1,21 @@
+# International library
+
+[Enter the library](https://teozeng.dev/clifford-ride/#school/shelves) or look between rooms 104 and 105 in the [International Building](https://teozeng.dev/clifford-ride/#campus/international). The wide cross aisle leads to five short aisles and a reading rug. Press **P** to look through the camera and step through the views.
+
+## Matching the shelf ends
+
+The [2019 graduation film at 03:23](https://www.bilibili.com/video/BV1w4411K7jb/?t=203) cuts from the International Building sign to a brief sweep along bookshelves, then to the [planted lightwell](grad-backgrounds.md). The wall pictures reveal how far the camera travels. The pale green cabinets nearest the lens move past it quickly while the same picture stays in view. The model uses six double-sided steel ranges with two tall bays and a shorter bay at the aisle end of each.
+
+| Camera | Film time | Details used |
+| --- | --- | --- |
+| [1](https://teozeng.dev/clifford-ride/#school/shelves/1) and [2](https://teozeng.dev/clifford-ride/#school/shelves/2) | 03:23.75 and 03:23.95 | Blue water beneath a yellow sky, books laid flat to the left, horizontal stacks farther down the right side. |
+| [3](https://teozeng.dev/clifford-ride/#school/shelves/3) | 03:24.35 | Red loop on a pale background. The display of flat books is now on the right. |
+| [4](https://teozeng.dev/clifford-ride/#school/shelves/4) | 03:24.75 | Dark boat picture, a partly empty shelf and projecting pale green shelf caps. |
+| [5](https://teozeng.dev/clifford-ride/#school/shelves/5) | 03:25.34 | The camera has passed a dark green landscape and reached a red landscape above blue water. |
+| [6](https://teozeng.dev/clifford-ride/#school/shelves/6) | [12:10](https://www.bilibili.com/video/BV1w4411K7jb/?t=730) | Close view of coloured bindings including a blue language volume. Its shelf and room are unconfirmed. |
+
+## Looking back towards the reading area
+
+[View 7](https://teozeng.dev/clifford-ride/#school/shelves/7) uses the [2026 International library photo](https://q6.itc.cn/images01/20260319/e50e99e8f9cf4e9fb6ffe02bad4d93d9.jpeg). It shows a blue-grey rug, books on the floor, bright blue open shelving, pale tables, dark chairs and a glazed partition. A [2022 school gallery](https://cliffordschool.jimdoweb.com/2022/09/09/looking-back-at-week-2-%E6%9C%AC%E5%91%A8%E5%9B%9E%E9%A1%BE/) also shows the blue shelving.
+
+The game combines different dates. The sources do not establish whether the blue shelves and the steel ranges ever shared one room. The film sequence suggests an International library, although no room sign confirms the location. The first-floor connection, 14.4 × 8 m room, 1.96 m range spacing, glazing, cabinet counts and precise angles are estimates. The [room model](../school-shelves.js) draws the studies and book covers locally. Titles, shelf letters and ticket numbers are illustrative. No film frames, photographs or audio are stored in the game.

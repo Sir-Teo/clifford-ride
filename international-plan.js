@@ -1,6 +1,8 @@
 // The west entrance follows the existing gable on 5775. Classroom labels
 // follow the CIS film and March 2026 programme. Order, spacing and wing assignment are inferred.
-export const frontX=338.5,frontZ=-307.75,landing=.09,lintel=2.23;
+import {frontX,frontZ,entranceX,entranceZ,campusPose} from './international-axis.js';
+export {frontX,frontZ};
+export const landing=.09,lintel=2.23;
 export const hallEnd=[-14.55,27.83],classX=343.15,width=9.6,depth=9.75,doorZ=1.46;
 export const lessons=[
   {id:'light',z:frontZ-10.27,no:104,grade:'4A',en:'Light',zh:'光与色彩'},
@@ -29,7 +31,7 @@ export const floors=[lessons,upperLessons,[
 ]];
 export const lastFloor=floors.length-1;
 const frontViews=new Set([104,105,108,407,503]);
-export const showcaseStops=floors.flatMap((rooms,storey)=>rooms.map(d=>({
+export const showcaseStops=floors.flatMap((rooms,storey)=>rooms.map(d=>campusPose({
   // Stand far enough into the central aisle for a full chase camera.
   // Face the teaching wall for the lessons led from the front.
   id:String(d.no),en:d.en,zh:d.zh,storey,x:classX+width/2,
@@ -44,9 +46,11 @@ export function stairRise(v){
 export const studioDoors=[
   {id:'maker',x:340.75,z:frontZ+hallEnd[0]+.18,h:0,inside:true},
   {id:'art',x:340.75,z:frontZ+hallEnd[1]-.18,h:Math.PI,inside:true},
-  // East side of the first gallery between 105 and 106. The short
+  // Classroom side of the first gallery between 105 and 106. The short
   // connection to the inner court is inferred from the filmed interior.
   {id:'well',x:classX-.255,z:frontZ+8.15,h:Math.PI/2,inside:true},
+  // The library doorway between 104 and 105 is inferred.
+  {id:'shelves',x:classX-.255,z:frontZ-2.26,h:Math.PI/2,inside:true},
   {id:'drama',x:frontX+.25,z:frontZ+5.68,h:-Math.PI/2,inside:true}
 ];
 
@@ -54,14 +58,14 @@ export const studioDoors=[
 // substituting a new footprint. Preserve the winding of the source wall.
 export function internationalDoorWall(batch,a,b,n,bottom,top,base,col,
   coords=[[0,0],[1,0],[1,1],[0,1]],shade){
-  if(a[0]!==frontX||b[0]!==frontX||Math.min(a[1],b[1])>=frontZ-1.04||
-      Math.max(a[1],b[1])<=frontZ+1.04)return false;
-  const d=Math.sign(b[1]-a[1])*1.04,l=frontZ-d,r=frontZ+d,floor=base+landing;
-  function face(z,t,y,h){
-    if(h>y)batch.quad([frontX,y,z],[frontX,y,t],[frontX,h,t],[frontX,h,z],n,coords,col,undefined,shade);
+  if(a[1]!==entranceZ||b[1]!==entranceZ||Math.min(a[0],b[0])>=entranceX-1.04||
+      Math.max(a[0],b[0])<=entranceX+1.04)return false;
+  const d=Math.sign(b[0]-a[0])*1.04,l=entranceX-d,r=entranceX+d,floor=base+landing;
+  function face(x,t,y,h){
+    if(h>y)batch.quad([x,y,entranceZ],[t,y,entranceZ],[t,h,entranceZ],[x,h,entranceZ],n,coords,col,undefined,shade);
   }
-  face(a[1],l,bottom,top);
-  face(r,b[1],bottom,top);
+  face(a[0],l,bottom,top);
+  face(r,b[0],bottom,top);
   face(l,r,bottom,Math.min(top,floor));
   face(l,r,Math.max(bottom,floor+lintel),top);
   return true;

@@ -27,6 +27,7 @@ export const schoolDirectory=[
   ['gym','Lower Elementary gym','低年级体育馆','lower gym 体育馆'],
   ['fitness','Fitness room','健身室','weight room fitness gym 健身房 器械室'],
   ['arena','Recreation Center gym','体艺中心球场','recreation basketball gymnasium 体艺中心 体育馆 篮球馆'],
+  ['shelves','International library','国际部图书馆','CIS reading room shelves books 国际楼 阅览室 书架'],
   ['well','International atrium','国际楼中庭','CIS international lightwell garden lift hedges 国际部 天井 电梯 花园'],
   ['hall','Badminton hall','羽毛球馆','badminton court 羽毛球场']
 ];

@@ -112,7 +112,7 @@ const walk=2.2,sprint=5.4;
     }
     await p.click('#indoors');
     const rooms=await places();
-    for(const id of ['lab','maker','secondary','robotics','drama'])assert.ok(rooms.includes(id));
+    for(const id of ['lab','maker','secondary','robotics','drama','shelves'])assert.ok(rooms.includes(id));
     for(const id of rooms){
       await p.click('[data-site="'+id+'"]');
       await tick(9,true);
@@ -174,7 +174,7 @@ const walk=2.2,sprint=5.4;
       start('facade','xueyuan');
       const streetHash=location.hash;
       key.w=key.shift=1;
-      for(const [x,z] of [[275.4,-154.4],[275.4,-307.75],[347.95,-307.75]]){
+      for(const [x,z] of [[275.4,-154.4],[275.4,-307.75],[304.5,-307.75],[304.5,-336.45]]){
         for(let j=0;j<900;j++){
           const distance=Math.hypot(x-b.x,z-b.z);
           if(distance<.04)break;
@@ -192,7 +192,7 @@ const walk=2.2,sprint=5.4;
       start('booth28','xueyuan');
       key.w=key.shift=1;
       for(const [x,z] of [[233.48,-391],[233.4,-355],[233.51,-298.8],[247.1,-298.8],
-        [247.1,-303.23],[258.125,-303.23],[258.125,-307.75],[347.95,-307.75]]){
+        [247.1,-303.23],[258.125,-303.23],[258.125,-307.75],[304.5,-307.75],[304.5,-336.45]]){
         for(let j=0;j<650;j++){
           const distance=Math.hypot(x-b.x,z-b.z);
           if(distance<.04)break;
@@ -214,8 +214,11 @@ const walk=2.2,sprint=5.4;
       move('w',9.665);
       if(Math.hypot(b.x-258.125,b.z+303.23)>.06)throw Error('Gate 5 on foot '+[b.x,b.z]);
       start('gatefive');
-      move('w',101.08);
-      if(Math.abs(b.x-347.95)>.08||Math.abs(b.z+307.75)>.05||ride.interior||
+      // Turn north at the centre of the International Building's south apron.
+      move('w',57.63);
+      b.h=0;
+      move('w',28.7);
+      if(Math.abs(b.x-304.5)>.05||Math.abs(b.z+336.45)>.08||ride.interior||
         !$('street').innerText.includes('105'))throw Error('Gate 5 to 105 '+[b.x,b.z]);
       // Walk across the apron, turn into each lesson and return the
       // same way. No loading a classroom scene, even at the centre door.
@@ -225,14 +228,14 @@ const walk=2.2,sprint=5.4;
         move('w',15.66);
         if(offset)move(offset<0?'a':'d',Math.abs(offset));
         move('w',7.2);
-        if(Math.abs(b.x-347.96)>.09||Math.abs(b.z+307.75-offset)>.05||
+        if(Math.abs(b.x-304.5-offset)>.05||Math.abs(b.z+336.46)>.09||
           ride.interior||!$('street').innerText.includes(no))throw Error('Class '+no+' '+[b.x,b.z,$('street').innerText]);
         move('d',5.94);render();
-        if(R.getContext().getError()||b.z< -302+offset)throw Error('Aisle '+no);
+        if(R.getContext().getError()||b.x<310.25+offset)throw Error('Aisle '+no);
         move('a',5.94);move('s',7.2);
         if(offset)move(offset<0?'d':'a',Math.abs(offset));
         move('s',15.66);render();
-        if(location.hash!==hash||Math.abs(b.x-325.1)>.12||Math.abs(b.z+307.75)>.07||
+        if(location.hash!==hash||Math.abs(b.x-304.5)>.07||Math.abs(b.z+313.6)>.12||
           ride.interior||R.getContext().getError())throw Error('Return '+no+' '+[b.x,b.z]);
       }
       // Use the same staircase and both landings, even while passing
@@ -293,7 +296,7 @@ const walk=2.2,sprint=5.4;
       start('high');move('w',31,'high');move('w',5.14);b.h=Math.PI/2;
       room('ca','high');
       start('international');move('w',15.66);move('d',8.15);
-      b.h=Math.PI/2;move('w',5,'well');
+      move('w',5,'well');
       visited.push('well');
       // From the doorway pass the columns, ride either lift, look down
       // into the well, and take the same cab back to the entrance.
@@ -314,6 +317,12 @@ const walk=2.2,sprint=5.4;
         move('w',up?25.5:29.3);
       }
       move('a',5.75);move('w',2,'out');
+      // Continue along the gallery past 105 to the library, without
+      // reloading the outdoor stop between the two doors.
+      if(Math.hypot(b.x-312.65,b.z+329.955)>.06)throw Error('Atrium return '+[b.x,b.z]);
+      b.h=0;move('s',.695);move('a',10.41);
+      room('shelves','out');
+      if(Math.hypot(b.x-302.24,b.z+329.955)>.06)throw Error('Library return '+[b.x,b.z]);
       // Approach the ball from the same walkway as the low film view.
       start('kick');
       const ball=ride.S.getObjectByName('Football · CA 2018');
@@ -323,7 +332,7 @@ const walk=2.2,sprint=5.4;
         throw Error('Kick '+[...ball.position.toArray(),b.x,b.z]);
       start('kick');
       if(ball.position.distanceTo(before)>.001)throw Error('Kickoff reset');
-      for(const [id,h] of [['maker',0],['art',Math.PI],['drama',-Math.PI/2]]){
+      for(const [id,h] of [['maker',-Math.PI/2],['art',Math.PI/2],['drama',Math.PI]]){
         start('international');move('w',15.66);
         if(id==='drama')move('d',5.67);
         b.h=h;room(id,'out');
@@ -345,7 +354,7 @@ const walk=2.2,sprint=5.4;
       if(Math.sin(b.h)>-.99)throw Error('Facing the wrong way on return');
       return visited;
     },{walk,sprint});
-    assert.equal(visits.length,20);
+    assert.equal(visits.length,21);
     await p.click('#campusButton');
     await p.click('#campusClose');
     await p.click('#bMap');await tick(4,true);

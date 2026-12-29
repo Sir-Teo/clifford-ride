@@ -2,6 +2,7 @@
 // floor height]. These pair the game doors with clear aisles, not surveyed
 // room locations. Lower Elementary already opens directly onto the lawn.
 export const landings={
+  shelves:[-6.35,4.45,90,0],
   well:[0,16.35,0,0],
   ca:[3.89,1.44,270,0],
   dance:[4.35,1.08,208,0],

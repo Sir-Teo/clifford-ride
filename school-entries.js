@@ -1,5 +1,6 @@
 // Estate positions are fitted to the modelled glazing and stairs. Destination
 // assignments and lobby dimensions are gameplay estimates, not a floor plan.
+import {campusPose} from './international-axis.js';
 import {studioDoors} from './international-plan.js';
 import {passageRooms} from './school-passage.js';
 import {schoolDirectory} from './school-directory.js';
@@ -14,8 +15,8 @@ export const entrances=[
   ...passageRooms,
   {id:'upper',x:307.65,z:-187.61,h:0},
   {id:'high',x:306.75,z:-284.38,h:Math.PI},
-  ...studioDoors,
-  {id:'sports',x:304.3,z:-326.58,h:0},
+  ...studioDoors.map(campusPose),
+  {id:'sports',x:264.45,z:-373.95,h:east},
   {id:'theatre',x:341.57,z:-153.28,h:east},
   {id:'boarding',x:305.46,z:42.5,h:west},
   {id:'cafeteria',x:345.45,z:46,h:east}

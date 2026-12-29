@@ -1,3 +1,4 @@
+import {sampleTrack} from './camera-track.js';
 // 绿怡花园十八街, phone video at 29 fps. Relative rotations from tracked
 // corners, anchored to the two traffic poles, lamps and inspection covers.
 // Frame number, bearing from west towards north, down tilt, clockwise bank.
@@ -33,26 +34,11 @@ const path=[
 export const panDuration=8.73;
 export const panFov=69.92;
 
-// Limit tangents at changes of direction. A straight interpolation of
-// bearings would introduce visible jumps in turn rate at the keyframes.
-function tangent(keys,i,k){
-  const a=keys[i-1],b=keys[i],c=keys[i+1];
-  if(!a||!c)return 0;
-  const u=(b[k]-a[k])/(b[0]-a[0]),v=(c[k]-b[k])/(c[0]-b[0]);
-  return u*v>0?2*u*v/(u+v):0;
-}
-function sample(keys,seconds){
-  const t=Math.max(0,Math.min(keys.at(-1)[0],seconds*29));
-  const i=keys.findIndex((key,index)=>index>0&&key[0]>=t);
-  const a=keys[i-1],b=keys[i],span=b[0]-a[0],u=(t-a[0])/span;
-  return k=>a[k]+(b[k]-a[k])*u*u*(3-2*u)+span*u*(1-u)*
-    ((1-u)*tangent(keys,i-1,k)-u*tangent(keys,i,k));
-}
 export function streetPan(seconds){
-  const angle=sample(angles,seconds);
+  const angle=sampleTrack(angles,seconds*29);
   return {yaw:Math.PI/2-angle(1)/10000,p:angle(2)/10000,roll:angle(3)/10000};
 }
 export function panOffset(seconds){
-  const coord=sample(path,seconds);
+  const coord=sampleTrack(path,seconds*29);
   return {dx:coord(1)/1000,dy:coord(2)/1000,dz:coord(3)/1000};
 }

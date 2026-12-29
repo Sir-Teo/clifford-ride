@@ -1,6 +1,6 @@
-// Six-storey court building north of the pool. See docs/international-wing.md.
-// The original shell, courtyard cut and ground datum remain.
-import {walkingJoints} from './academy-paving.js';
+// The south front of the International Building and the teaching block
+// beside the pool share a language of teal glazing, deep jambs and fins.
+import {finishInternational,plazaPaving} from './international-plaza.js';
 const white='#f1f2ee',shade='#d4dada',teal='#428990',silver='#b8c4c6',stone='#bdc0b9';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 export const crest=(g,w,h)=>{
@@ -12,14 +12,60 @@ export const crest=(g,w,h)=>{
   g.fillStyle='#c8a452';g.fillRect(-.45*w,.29*h,.9*w,.08*h);
 };
 
-export function makeInternationalWing(W,t){
-  const roof=t.top-t.lo,fh=(roof-1)/6;
-  // The aerial from the north and the view over the older basketball
-  // courts show broad dark banks beneath the eaves on both long faces.
-  for(const [face,x,z,width,yaw] of [
+export function makeTeachingWing(W,t){
+  elevation(W,t,[
     ['south',367.5,-279.5,58,0],['west',338.5,-307.75,56.5,-Math.PI/2],
     ['north',367.5,-336,58,Math.PI],['east',396.5,-307.75,56.5,Math.PI/2]
-  ]){
+  ]);
+  // Looking down the walk from Gate 5, a second shallow gable fills
+  // the east end of the plaza. Its name is unreadable at 02:05.17.
+  const z=-307.75,x=338.5,base=W.ground(x-2.63,z)+.046;
+  const lintel=(u,y,d,w,h,b,c)=>W.box('plain',x-d,base+y,z+u,b,h,w,c);
+  lintel(0,-.09,1.42,16.46,.112,2.84,stone);
+  lintel(0,3.44,1.55,16.45,1.31,3.1,white);
+  lintel(0,4.75,1.54,16.75,.123,3.27,shade);
+  lintel(0,3.4,3.12,9.47,1.6,.23,white);
+  lintel(0,4.76,3.24,7.42,.114,.196,stone);
+  lintel(0,.016,.446,14.56,3.41,.09,'#344b4f');
+  for(const side of [-1,1]){
+    for(const u of [3.04,5.87,7.8]){
+      lintel(side*u,-.19,2.686,.61,3.67,.738,white);
+      lintel(side*u,-.075,2.686,.698,.29,.808,stone);
+      W.solid(x-2.686,z+u*side,.808,.698);
+    }
+    for(let j=0;j<3;j++){
+      lintel((.069+j*1.32)*side,.04,.527,.068,3.38,.086,silver);
+      lintel(1.27*side,.086+j*1.312,.568,2.52,.059,.086,silver);
+    }
+    lintel(side*.232,1,.62,.041,.564,.067,'#d5c9a0');
+    const A=[x-3.18,base+4.95,z],B=[x-3.18,base+4.95,z+side*4.738],
+      C=[x-3.18,base+6.23,z],D=[x-3,base+6.23,z];
+    const triangle=W.buf('plain',x,z);
+    const start=triangle.nv;
+    for(const point of (side===1?[A,B,C]:[B,A,C]))triangle.v(...point,-1,0,0,0,0,...W.lin(white));
+    triangle.tri(start,start+1,start+2);
+    const cap=[C,B,[x-3,B[1],B[2]],D];
+    triangle.quad(...(side===1?cap:cap.reverse()),[0,.966,side*.26],uv,W.lin(stone));
+  }
+  W.sign('',x-3.241,base+5.246,z,-Math.PI/2,1.035,1.035,{draw:crest,glow:.18});
+  W.solid(x-.494,z,.196,14.7);
+  // Stair headhouses surround the open court north of the pool.
+  for(const x of [344.25,390.75])for(const z of [-330.25,-285.25]){
+    W.box('plain',x,t.top-.98,z,11.49,2.92,11.49,shade);
+    W.box('plain',x,t.top+1.92,z,11.67,.18,11.67,'#bdc2be');
+    W.box('plain',x,t.top+2.10,z,13.56,.27,13.56,white);
+  }
+}
+
+export function makeInternationalWing(W,t){
+  elevation(W,t,[['entrance',304.5,-327,60.2,0]]);
+  finishInternational(W,t);
+  plazaPaving(W);
+}
+
+function elevation(W,t,faces){
+  const roof=t.top-t.lo,fh=(roof-1)/6;
+  for(const [face,x,z,width,yaw] of faces){
     const s=Math.sin(yaw),c=Math.cos(yaw),n=[s,0,c],half=width/2;
     const P=(u,y,d)=>[x+c*u+s*d,t.lo+y,z-s*u+c*d];
     const block=(u,y,d,w,h,b,col,m='plain')=>W.box(m,...P(u,y,d),w,h,b,col,yaw);
@@ -30,12 +76,22 @@ export function makeInternationalWing(W,t){
     };
     // Deep jambs in solid geometry, fine glazing bars on the recessed plane.
     const light=(u,y,w,h,bars,d=.115)=>{
-      panel(u,y,d,w,h,[.64,.83,1.02],'foyer');
+      panel(u,y,d,w,h,entry?[.52,.71,.81]:[.64,.83,1.02],'foyer');
+      if(entry&&bars===6){
+        // Gathered curtains in adjoining panes, with the odd open light.
+        for(let k=0;k<bars;k++){
+          const key=(Math.floor(y)*7+Math.round(u*5)+k+91)%13;
+          if(key===0||key===6)continue;
+          const span=w/bars*(.49+.038*key),v=u+w*((k+.5)/bars-.5);
+          panel(v,y+.025,d+.007,span,h-.05,key%3?'#91a9b3':'#a4b4b8');
+          for(const s of [-1,1])panel(v+s*span*.29,y+.025,d+.012,.052,h-.05,'#758b99');
+        }
+      }
       for(let i=0;i<=bars;i++)panel(u+w*(i/bars-.5),y,d+.018,.057,h,silver);
-      for(const a of [0,.68,1])panel(u,y+a*h-.032,d+.023,w+.06,.064,silver);
+      for(const a of entry&&bars===6?[0,.333,.667,1]:[0,.68,1])panel(u,y+a*h-.032,d+.023,w+.06,.064,silver);
       block(u,y-.085,d+.032,w+.18,.087,.18,shade);
     };
-    const entry=face==='west',end=face==='east';
+    const entry=face==='entrance',end=face==='east';
     const count=end?3:4,spacing=end?8.8:9.2,w=spacing-3.68;
     const floor=6*fh;
     // Basement visible on the downhill side. Leave a narrow collision
@@ -108,31 +164,28 @@ export function makeInternationalWing(W,t){
     block(0,floor+.36,.076,width,.65,.22,shade);
 
     if(!entry)continue;
-    // Low, pedimented entrance toward the west apron. A shallow flight
-    // takes up the local grade without extending to the trees opposite.
-    const rise=.09,foot=3.24;
-    block(0,-1.86,.5,9.65,1.86+rise,1,stone);
-    for(let i=0;i<7;i++){
-      const d=1.16+.32*i,h=rise-.159*i;
-      block(0,-1.86,d,9.65,h+1.86,.32,stone);
-      block(0,h-.048,d+.02,9.72,.051,.34,white);
-    }
-    W.solid(x-foot/2,z,foot,9.72);
+    // In the graduation film the apron meets the entry with two low
+    // stone nosings. The old seven stair risers belonged to a steeper site.
+    block(0,-.74,.56,9.65,.83,1.12,stone);
+    block(0,.049,.59,9.72,.044,1.18,white);
+    block(0,-.64,1.65,9.72,.618,.965,stone);
+    block(0,-.054,1.684,9.81,.042,.998,white);
+    W.solid(x,z+1.09,9.72,2.18);
     for(const side of [-1,1]){
       const u=side*4.6;
       block(u,-1.8,.56,.62,5.86,1.25,white);
       light(u*.695,.65,1.77,2.13,2);
       block(side*8.2,-2,.79,.88,6.24,1.68,white);
-      W.solid(x-.79,z+side*8.2,1.68,.88);
+      W.solid(x+side*8.2,z+.79,.88,1.68);
       // Clipped potted crowns beneath the long white canopy, CIS 00:03.
-      for(const [j,u] of [5.72,7.06,9.48,10.92,12.37].entries()){
+      for(const [j,u] of [4.04,6.85,9.71,12.58,15.46].entries()){
         const v=side*u;
-        const [X,,Z]=P(v,0,1.53),y=W.ground(X,Z)+.035;
+        const [X,,Z]=P(v,0,2.067),y=W.ground(X,Z)+(j?.046:.172);
         W.cyl('plain',X,y,Z,.294,.57,'#9d5944',9,.396);
         W.cyl('plain',X,y+.50,Z,.42,.1,'#ae7158',9);
         W.cyl('plain',X,y+.585,Z,.338,.031,'#423b29',9);
         W.cyl('plain',X,y+.62,Z,.062,.42,'#644d39',7);
-        W.ball('hedge',X,y+1.29,Z,.586+j%2*.043,[.53,.94,.58],1.02);
+        W.ball('hedge',X,y+1.29,Z,.723+j%2*.043,[.53,.94,.58],1.02);
         W.solid(X,Z,.8,.8);
       }
     }
@@ -183,32 +236,8 @@ export function makeInternationalWing(W,t){
         face.tri(k,k+1,k+2);
       }
     }
-    W.sign(['国 际 楼','INTERNATIONAL'],...P(0,4.24,2.35),yaw,6.55,1.29,
+    W.sign(['国 际 楼','INTERNATIONAL'],...P(0,4.24,2.35),yaw,5.83,1.54,
       {fg:'#242b30',serif:true,glow:.3});
     W.sign('',...P(0,5.53,2.35),yaw,1.03,1.03,{draw:crest,glow:.26});
-    if(W.patch){
-      const apron=W.patch(331,-326,338.5,-289.5,11,(g,w,d)=>{
-        // Open Day graduation view. Square stone grid with intersecting
-        // two-tile rose bands aligned to the returns of the front stairs.
-        g.fillStyle='#c9c1b2';g.fillRect(0,0,w,d);
-        g.fillStyle='#b18176';
-        for(let j=0;j<7;j++)g.fillRect(0,1.62+j*5.4,w,.36);
-        for(let i=0;i<2;i++)g.fillRect(.72+i*4.32,0,.36,d);
-        for(const i of [0,1]){
-          g.fillStyle='#59453339';g.fillRect(5.35,i?23.92:0,2.15,12.58);
-        }
-        for(let i=0;i<6;i++){
-          g.fillStyle='#392c2313';
-          g.fillRect(4.41-i*.145,13.19,3.12+i*.145,10.13);
-        }
-      },.045);
-      walkingJoints(apron,7.5,36.5,.18,.18);
-    }
-  }
-  // Stair headhouses on the four corner pads of the deck.
-  for(const x of [344.25,390.75])for(const z of [-330.25,-285.25]){
-    W.box('plain',x,t.top-.98,z,11.49,2.92,11.49,shade);
-    W.box('plain',x,t.top+1.92,z,11.67,.18,11.67,'#bdc2be');
-    W.box('plain',x,t.top+2.10,z,13.56,.27,13.56,white);
   }
 }

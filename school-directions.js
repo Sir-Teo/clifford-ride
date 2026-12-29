@@ -3,6 +3,7 @@
 import {entrances,foyers,names} from './school-entries.js';
 import {passageRooms,passageX,passageZ} from './school-passage.js';
 import {frontX,frontZ,classX,hallEnd,steps} from './international-plan.js';
+import {toGallery} from './international-axis.js';
 
 function approach(d,b,normal,across){
   if(normal<0||normal>5.5)return false;
@@ -13,9 +14,9 @@ function approach(d,b,normal,across){
   // Doors in a passage must only be seen from within that passage.
   if(passageRooms.includes(d))
     return Math.abs(b.x-passageX)<2.04&&b.z>passageZ&&b.z< -95.4;
-  const u=b.x-frontX,v=b.z-frontZ;
-  return u>.3&&b.x<classX-.68&&v>hallEnd[0]&&v<hallEnd[1]&&
-    !(u<steps.edge&&b.z>=frontZ+steps.begin&&b.z<=frontZ+steps.end);
+  const {x,z}=toGallery(b.x,b.z),u=x-frontX,v=z-frontZ;
+  return u>.3&&x<classX-.68&&v>hallEnd[0]&&v<hallEnd[1]&&
+    !(u<steps.edge&&z>=frontZ+steps.begin&&z<=frontZ+steps.end);
 }
 
 // Outside, the caller knows the active storey from the wing's floor height.

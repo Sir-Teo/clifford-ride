@@ -93,14 +93,14 @@ const out=process.env.SHOTS;
       window.walkRoute=walk;
       // Cross on the stripes before doubling back to the pedestrian door.
       walk(b.x,-298.8);walk(247.1,-298.8);walk(247.1,-303.23);walk(258.125,-303.23);
-      walk(258.125,-307.75);walk(347.95,-307.75);render();
+      walk(258.125,-307.75);walk(304.5,-307.75);walk(304.5,-336.45);render();
       return document.getElementById('street').textContent;
     });
     assert.match(visit,/105/);
     assert.equal(await p.isVisible('#bDrive'),false);
     await snap('room105');
     await p.evaluate(()=>{
-      walkRoute(258.125,-307.75);walkRoute(258.125,-303.23);
+      walkRoute(304.5,-307.75);walkRoute(258.125,-307.75);walkRoute(258.125,-303.23);
       walkRoute(247.1,-303.23);walkRoute(247.1,-298.8);
       walkRoute(239,-298.8);
     });

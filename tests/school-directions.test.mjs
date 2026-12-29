@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {directions} from '../school-directions.js';
 import {entrances,doorstep,doorFor,foyerDoors,foyers,entering,names} from '../school-entries.js';
-import {frontX,frontZ,steps} from '../international-plan.js';
+import {frontX,frontZ,steps,studioDoors} from '../international-plan.js';
+import {campusPose} from '../international-axis.js';
 
 function checkDoor(room,d){
   const body=doorstep(d,1.98);
@@ -36,18 +37,29 @@ test('heading selects a door across the lobby, then directs a turn near the side
   assert.equal(directions(room,{...body,x:-1.62},false),'Ahead · CA high school classroom · 4 m');
 });
 
+test('studio entrances face the rotating walker on the gallery side of the doors',()=>{
+  for(const local of studioDoors){
+    const door=doorFor(local.id),p=campusPose(local);
+    assert.ok(Math.hypot(door.x-p.x,door.z-p.z)<1e-6);
+    assert.ok(Math.cos(door.h-p.h)>.99999);
+    const approach=doorstep(door,1.44);
+    assert.match(directions(null,approach,false),/^Ahead/);
+    assert.match(directions(null,{...approach,h:approach.h+Math.PI},true),/^回头/);
+  }
+});
+
 test('a wall, side of the theatre stair, stairs upstairs and unrelated interiors hide prompts',()=>{
   const sports=doorFor('sports'),at=doorstep(sports);
   assert.equal(directions(null,doorstep(sports,-.1)),undefined);
-  assert.equal(directions(null,{...at,x:at.x+3}),undefined);
-  assert.equal(directions(null,{...at,z:at.z+20}),undefined);
+  assert.equal(directions(null,{...at,z:at.z+3}),undefined);
+  assert.equal(directions(null,{...at,x:at.x-20}),undefined);
   const theatre=doorstep(doorFor('theatre'));
   assert.equal(directions(null,{...theatre,z:theatre.z+1.1}),undefined);
   const art=doorstep(doorFor('art'));
   for(const flags of [{storey:1},{upstairs:true},{tunnel:true}])
     assert.equal(directions(null,{...art,...flags}),undefined);
-  assert.equal(directions(null,{x:frontX+1,z:frontZ+steps.end,h:Math.PI}),undefined);
-  assert.equal(directions(null,{x:frontX-.01,z:doorFor('drama').z,h:0}),undefined);
+  assert.equal(directions(null,campusPose({x:frontX+1,z:frontZ+steps.end,h:Math.PI})),undefined);
+  assert.equal(directions(null,{x:doorFor('drama').x,z:-326.99,h:Math.PI}),undefined);
   assert.equal(directions({id:'ca',doors:[]},at),undefined);
   assert.equal(directions(null,{}),undefined);
 });

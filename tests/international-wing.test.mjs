@@ -1,32 +1,41 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
+import {Vector3} from '../lib/three.module.min.js';
 import data from '../data/world.json' with {type:'json'};
-import {makeInternationalWing} from '../international-wing.js';
+import {makeInternationalWing,makeTeachingWing} from '../international-wing.js';
 
 W.setData(data);
 W.prepRoads();
-const raw=W.D.buildings[5775][4];
-const p=Array.from({length:raw.length/2},(_,i)=>[raw[2*i]/10,raw[2*i+1]/10]);
-const lo=Math.max(...p.map(([x,z])=>W.ground(x,z)))+.25;
-const floors=W.D.buildings[5775][1];
-const t={p,lo,top:lo+floors*3.6+1,academy:5775,floors};
-const boxes=[],signs=[],collisions=[],cells={};
-const buf=m=>cells[m]??=new W.Buf();
-makeInternationalWing({buf,ground:W.ground,lin:W.lin,
-  box(m,x,y,z,w,h,d,col,yaw=0){
-    assert.ok([x,y,z,w,h,d,yaw].every(Number.isFinite)&&w>0&&h>0&&d>0);
+function build(academy,make){
+  const [,floors,,,raw]=W.D.buildings[academy];
+  const p=Array.from({length:raw.length/2},(_,i)=>[raw[2*i]/10,raw[2*i+1]/10]);
+  const lo=Math.max(...p.map(([x,z])=>W.ground(x,z)))+.25;
+  const t={p,lo,top:lo+floors*3.6+1,academy,floors};
+  const boxes=[],signs=[],collisions=[],cells={},patches=[];
+  const buf=m=>cells[m]??=new W.Buf();
+  function footprint(x,z,w,d,yaw=0){
     const a=Math.abs(Math.cos(yaw)),b=Math.abs(Math.sin(yaw));
-    boxes.push({x,y,z,w:w*a+d*b,h,d:d*a+w*b,col});
-  },
-  sign(text,x,y,z,ry,w,h,o){signs.push({text,x,y,z,ry,w,h,o})},
-  cyl(){},ball(){},solid(x,z,w,d,yaw=0){
-    const a=Math.abs(Math.cos(yaw)),b=Math.abs(Math.sin(yaw));
-    collisions.push({x,z,w:w*a+d*b,d:d*a+w*b});
-  }},t);
+    return {x,z,w:w*a+d*b,d:d*a+w*b};
+  }
+  make({buf,ground:W.ground,lin:W.lin,V:(...p)=>new Vector3(...p),
+    box(m,x,y,z,w,h,d,col,yaw=0){
+      assert.ok([x,y,z,w,h,d,yaw].every(Number.isFinite)&&w>0&&h>0&&d>0);
+      boxes.push({...footprint(x,z,w,d,yaw),y,h,col});
+    },
+    sign(text,x,y,z,ry,w,h,o){signs.push({text,x,y,z,ry,w,h,o})},
+    patch(x,z,X,Z,scale,draw,height){patches.push({x,z,X,Z,height,draw})},
+    cyl(){},ball(){},solid(...args){collisions.push(footprint(...args))}
+  },t);
+  return {t,boxes,signs,collisions,cells,patches};
+}
+const teaching=build(5775,makeTeachingWing);
+const international=build(5774,makeInternationalWing);
 
-test('the four corner caps shelter the roof without covering the open court',()=>{
+test('the teaching block retains four corner caps and a clear open court by the pool',()=>{
+  const {t,boxes,signs,collisions}=teaching;
   assert.equal(t.floors,6);
+  assert.ok(!signs.some(o=>o.text.includes('INTERNATIONAL')));
   const caps=boxes.filter(b=>b.y>t.top+2&&b.w>10&&b.d>10);
   assert.equal(caps.length,4);
   for(const b of caps)assert.ok(W.inside(t.p,b.x,b.z));
@@ -37,27 +46,82 @@ test('the four corner caps shelter the roof without covering the open court',()=
   }
 });
 
-test('glazing follows six floor lines with pitched entrance lettering on the west',()=>{
-  const {P,N,nv}=cells.foyer;
-  const levels=Array.from({length:4},()=>new Set());
-  for(let i=0;i<nv;i++){
-    const nx=N[i*4],nz=N[i*4+2];
-    levels[nz>0?0:nx<0?1:nz<0?2:3].add(Math.floor((P[i*3+1]-lo)/3.6));
+test('six floors of glazing line all four teaching faces and the International south front',()=>{
+  for(const {cells,t} of [teaching,international]){
+    const {P,N,nv}=cells.foyer;
+    const levels=Array.from({length:4},()=>new Set());
+    for(let i=0;i<nv;i++){
+      if(t.academy===5774&&(P[i*3+2]< -327||P[i*3+1]>t.top))continue;
+      const nx=N[i*4],nz=N[i*4+2];
+      levels[nz>0?0:nx<0?1:nz<0?2:3].add(Math.floor((P[i*3+1]-t.lo)/3.6));
+    }
+    for(const row of t.academy===5774?[levels[0]]:levels)
+      assert.deepEqual([...row].sort(),[0,1,2,3,4,5]);
+    for(const {P,U,nv} of Object.values(cells)){
+      assert.ok(P.subarray(0,nv*3).every(Number.isFinite));
+      assert.ok(U.subarray(0,nv*2).every(Number.isFinite));
+    }
   }
-  for(const row of levels)assert.deepEqual([...row].sort(),[0,1,2,3,4,5]);
-  for(const {P,U,nv} of Object.values(cells)){
-    assert.ok(P.subarray(0,nv*3).every(Number.isFinite));
-    assert.ok(U.subarray(0,nv*2).every(Number.isFinite));
+});
+
+test('two International roof towers and the condenser banks leave the rectangular lightwell open',()=>{
+  const {t,boxes,collisions}=international;
+  const roof=boxes.filter(o=>o.y+o.h>t.top);
+  const towers=roof.filter(b=>b.y>t.top+3&&b.w>10&&b.d>10);
+  assert.equal(towers.length,2);
+  assert.ok(towers[0].x<290.6&&towers[1].x>318.4);
+  assert.ok(towers.every(b=>W.inside(t.p,b.x,b.z)));
+  assert.ok(!W.inside(t.p,303,-345));
+  for(const {x,z,w,d} of roof){
+    assert.ok(x+w/2<=290.7||x-w/2>=318.3||z+d/2<=-349||z-d/2>=-341.1,
+      'blocked lightwell at '+[x,z,w,d]);
   }
+  const units=roof.filter(o=>o.w>.35&&o.w<.4&&o.h>.6&&o.h<.8&&o.d>.9&&o.d<1);
+  for(const s of [-1,1]){
+    assert.ok(units.filter(o=>(o.x-304.5)*s>0).length>=8);
+    const bench=collisions.find(o=>(o.x-304.5)*s>12&&o.w>1.8&&o.w<2.2&&o.d>.45&&o.z> -327);
+    assert.ok(bench);
+    assert.ok(boxes.filter(o=>o.x===bench.x&&o.w===bench.w&&Math.abs(o.z-bench.z)<.25).length>=4);
+  }
+});
+
+test('the bilingual pediment, open leaves and two low stone nosings face 小广场',()=>{
+  const {t,boxes,signs,cells,collisions,patches}=international;
+  assert.equal(t.floors,6);
+  assert.deepEqual(t.p.slice(0,2),[[274,-327],[334.6,-327]]);
   const label=signs.find(o=>o.text.includes('INTERNATIONAL'));
-  assert.ok(label.x<337&&label.z===-307.75&&Math.sin(label.ry)<-.99);
+  assert.ok(label.x===304.5&&label.z> -325&&Math.cos(label.ry)>.99);
   assert.ok(label.text.join('').replaceAll(' ','').includes('国际楼'));
-  const steps=boxes.filter(b=>b.x<337.5&&b.y<lo+.1&&b.h<.1&&b.d>9).sort((a,b)=>a.x-b.x);
-  assert.ok(steps.length>=5);
-  for(const [i,b] of steps.entries()){
-    if(i)assert.ok(b.y>steps[i-1].y&&b.y-steps[i-1].y<.19);
-    assert.ok(collisions.some(c=>Math.abs(c.x-b.x)<=c.w/2&&c.d>9));
+  assert.ok(signs.some(o=>o.x===label.x&&o.y>label.y&&o.o?.draw));
+  const steps=boxes.filter(b=>b.x===304.5&&b.z> -327&&b.z< -324.6&&
+    b.y<t.lo+.1&&b.h<.1&&b.w>9).sort((a,b)=>b.z-a.z);
+  assert.equal(steps.length,2);
+  assert.ok(Math.abs(steps[0].y+steps[0].h-W.ground(304.5,steps[0].z)-.045)<.1);
+  assert.ok(steps[1].y>steps[0].y&&steps[1].y-steps[0].y<.19);
+  assert.ok(Math.abs(steps[1].y+steps[1].h-t.lo-.09)<.01);
+  for(const b of steps)assert.ok(collisions.some(c=>Math.abs(c.z-b.z)<=c.d/2&&c.w>9));
+  const apron=patches.find(p=>p.z===-327&&p.Z===-309&&p.x<304.5&&p.X>304.5&&p.height===.045);
+  assert.ok(apron);
+  const strips=[];
+  apron.draw({fillRect:(...p)=>strips.push(p)},apron.X-apron.x,apron.Z-apron.z);
+  assert.ok(strips.some(([x,z,w,d])=>x===0&&w>53&&z>6&&z<7&&d>.25&&d<.4));
+  assert.ok(strips.filter(([,z,w])=>z>6&&z<7&&w<.1).length>300);
+
+  // The wing's walking mask takes over on the steps. Check the apron
+  // before it, plus the actual rendered geometry across the threshold.
+  for(const {x,z,w,d} of collisions)
+    assert.ok(Math.abs(x-304.5)>w/2+.4||z+d/2< -323.6||z-d/2> -309);
+  const crosses=(x,X,y,Y,z,Z)=>x<305.3&&X>303.7&&y<t.lo+2.25&&Y>t.lo+.12&&z< -324&&Z>=-327;
+  for(const {x,z,w,d,y,h} of boxes)
+    assert.ok(!crosses(x-w/2,x+w/2,y,y+h,z-d/2,z+d/2),'entrance blocked by trim');
+  for(const {P,I,ni} of Object.values(cells)){
+    for(let i=0;i<ni;i+=3){
+      const p=I.subarray(i,i+3);
+      const bounds=j=>{
+        const values=Array.from(p,k=>P[k*3+j]);
+        return [Math.min(...values),Math.max(...values)];
+      };
+      assert.ok(!crosses(...bounds(0),...bounds(1),...bounds(2)),'panel in the doorway');
+    }
   }
-  const first=steps[0];
-  assert.ok(Math.abs(first.y+first.h-W.ground(first.x,first.z))<.20,'flight meets apron');
 });

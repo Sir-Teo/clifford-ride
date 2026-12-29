@@ -33,7 +33,7 @@ const tag=apple?'webkit':quality;
       if(draw)ride.render();
       const {R,cam,mode,interior}=ride,$=id=>document.getElementById(id);
       const link=$('shotSource'),box=link.getBoundingClientRect();
-      return {mode,interior,eye:cam.position.toArray(),direction:cam.getWorldDirection(cam.position.clone()).toArray(),
+      return {pins:!$('pins').hidden,mode,interior,eye:cam.position.toArray(),direction:cam.getWorldDirection(cam.position.clone()).toArray(),
         hash:location.hash,fov:cam.fov,aspect:cam.aspect,zoom:cam.zoom,
         triangles:R.info.render.triangles,calls:R.info.render.calls,
         error:draw?R.getContext().getError():0,film:link.getAttribute('href'),
@@ -48,6 +48,7 @@ const tag=apple?'webkit':quality;
       assert.equal(s.error,0,key);
       assert.equal(s.mode,'ride');
       assert.equal(s.interior,lower?undefined:id,key);
+      assert.equal(s.pins,false,key);
       assert.equal(s.camera,true,key);
       assert.equal(s.hash,'#school/'+key);
       assert.equal(s.view,n+' / '+views.length,key);

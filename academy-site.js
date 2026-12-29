@@ -38,7 +38,7 @@ export function academyModel(d){
     !d.pools?.some(p=>p.join(',')==='346,-262,370.5,-210'))return d;
   const old=new Map(outlines.map(([i])=>[i,d.buildings[i]]));
   const buildings=d.buildings.slice();
-  for(const i of [765,766,767,5773,5775,5776,5777])buildings[i]=buildings[i].slice();
+  for(const i of [765,766,767,5773,5774,5775,5776,5777])buildings[i]=buildings[i].slice();
   buildings[765][4]=dm(spine);
   const south=buildings[766][4].slice();
   // Narrow end courts between the roof banks, wider garden in the middle.
@@ -59,7 +59,15 @@ export function academyModel(d){
   // In the Administration photograph the rear roofline is just below
   // the arch when viewed from the far side of the circular lawn.
   buildings[5777][1]=3;
-  buildings[5773][1]=5;
+  buildings[5773][1]=6;
+  buildings[5774][1]=6;
+  buildings[5774][5]=2;
+  // The 20 cm seam in the survey links the lightwell to the perimeter.
+  // Route it around the back instead of splitting the main doors and
+  // cutting a false pair of full-height walls through room 105.
+  buildings[5774][4]=dm([[274,-327],[334.6,-327],[334.6,-350.4],
+    [304.6,-350.4],[304.6,-349.4],[318.4,-349.4],[318.4,-341],[290.6,-341],
+    [290.6,-349.4],[304.4,-349.4],[304.4,-350.4],[274,-350.4]]);
   buildings[5775][1]=6;
   buildings[5775][5]=2;
   const pools=d.pools.map(p=>p[0]===346&&p[1]===-262?[345.8,-261,370.8,-211]:p);
@@ -98,14 +106,17 @@ export const poolTrees=poolWalls.flatMap(([x,z,dx,dz,n])=>
   Array.from({length:n},(_,i)=>({x:x+(i+.5)*dx-(dz?1.36:0),
     z:z+(i+.5)*dz+(dx?1.21:0),s:(dz ? .56 : .63)+.05*(i%3),k:dz?1:0})));
 export const academyMap={
-  decks:[academyRect(341.5,-268.5,389,-200.5),academyRect(281,-326,331,-309),
+  decks:[academyRect(341.5,-268.5,389,-200.5),academyRect(281,-327,338.5,-309),
+    academyRect(251.5,-396,265,-351.5),
     academyRect(294.8,-95.4,315.6,-71.4),academyRect(353.3,-321.7,378.7,-293.3),
     academyRect(296.9,-253.7,317.3,-227.3)],
   pools:[],trees:poolTrees,beds:[],courts:[]
 };
 
 export function academyBlocked({x,z,k},west){
-  if(k>2||x<253||x>400||z< -400||z>64)return false;
+  if(k>2||x<251.5||x>400||z< -400||z>64)return false;
+  if(x<=265&&z>=-396&&z<=-351.5)return true;
+  if(x>=281&&x<=338.5&&z>=-327&&z<=-309)return true;
   if(x>=fieldGate.l-.46&&x<=fieldGate.r+.46&&z<=-388)return true;
   if(gateWalkLift(x,z)!=null)return true;
   const approach=approachWidth(z);
@@ -128,6 +139,11 @@ export function westWalkLift(x,z,g){
   return .059*(1-v)+(lowerWestY-g(x,z))*v;
 }
 export function academyLift(x,z,g,base,poolWingBase,west){
+  if(x>=251.5&&x<=265&&z>=-396&&z<=-351.5){
+    const ramp=rampLevel(x,z,g,base);
+    if(ramp!=null)return ramp-g(x,z);
+  }
+  if(x>=281&&x<=338.5&&z>=-327&&z<=-309)return .045;
   if(z>=fieldGate.z&&z<=-388&&x>=fieldGate.l&&x<=fieldGate.r)return fieldApproachY(x,z,g)-g(x,z);
   if(z>=-398&&z<=-388&&x>fieldGate.r&&x<=394)return .085;
   const walk=gateWalkLift(x,z);
@@ -169,9 +185,5 @@ export function academyLift(x,z,g,base,poolWingBase,west){
     }
     if(x>=341.5)return .079;
   }
-  const ramp=rampLevel(x,z,g,base);
-  if(ramp!=null)return ramp-g(x,z);
-  if(Math.abs(x-304.3)>6.32||z< -327||z> -322.44||base==null)return 0;
-  const step=Math.max(0,Math.min(8,(z+326.48)/.472));
-  return Math.max(0,base+1.13-step*.14-g(x,z));
+  return 0;
 }

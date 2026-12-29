@@ -1,5 +1,6 @@
 // The villa fence, wicket opposite Clifford School and the two shoulders
 // beside the sports fields. See docs/academy-front.md for source tiles.
+import {vanAxles,vanPail} from './xueyuan-van.js';
 import {wireHedge,discs} from './college-gates.js';
 import {schoolParking,schoolVerge} from './college-road.js';
 import {parkingBorder,topiary} from './xueyuan-planting.js';
@@ -26,7 +27,7 @@ const courts=[
     [-201.5,3,'silver',0]]},
   {lo:-107,hi:-50,pairs:[
     [-102.1,0,null,-2,'ash'],[-93.2,0,null,1,'ink'],[-84.1,1,'silver',-1,'ink'],
-    [-75.1,3,'silver',1,'rose'],[-66.5,-3,'pearl',0],[-56.5,5,'silver',1,'pearl']]},
+    [-75.1,3,'silver',1,'rose'],[-66.5,-3,'pearl',0],[-56.5,5,'silver',3,'pearl']]},
   // East side opposite the last villa gardens. Leave islands of shade
   // between groups, with empty slots opening to the path behind them.
   {lo:-43,hi:56,pairs:[
@@ -100,7 +101,12 @@ function court(W,{lo,hi,pairs},cars){
     }
     for(const [dir,c,d] of [[a,A,-1.43],[b,B,1.43]]){
       if(!dir)continue;
-      cars.push({x:249.1,z:z+d,k:4,s:Math.sign(dir)*Math.PI/2,parkModel:Math.abs(dir)-1,c:paint[c]});
+      const car={x:249.1,z:z+d,k:4,s:Math.sign(dir)*Math.PI/2,parkModel:Math.abs(dir)-1,c:paint[c]};
+      if(z===-56.5&&d<0){
+        Object.assign(car,{vehicle:'xueyuanVan',axles:vanAxles});
+        vanPail(W,car.x,car.z);
+      }
+      cars.push(car);
     }
     prev=last;
   }

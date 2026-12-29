@@ -1,0 +1,115 @@
+// BV1w4411K7jb 01:26–01:32. The parapet, the rectangular lightwell
+// and the gym vault emerge in that order. The red deck is four strips
+// around an actual opening in the mapped roof, never a cap over it.
+import {approachWidth} from './academy-site.js';
+import {walkingJoints} from './academy-paving.js';
+import {entranceX as axis,entranceZ as front} from './international-axis.js';
+
+const plaster='#ebebe3',coping='#a7aaa4',returnWall='#dbdcd6',rust='#823834';
+function condenser(W,x,y,z,side){
+  const block=(u,h,d,w,b,l,c)=>W.box('metal',x+u*side,y+h,z+d,w,b,l,c);
+  block(0,0,0,.41,.11,1.04,'#777973');
+  block(0,.11,0,.374,.69,.93,plaster);
+  block(.189,.185,.079,.019,.54,.59,'#484e4d');
+  for(let j=-2;j<=2;j++)block(.202,.187,.08+j*.106,.011,.535,.022,'#929691');
+  block(0,.187,.467,.27,.075,.012,coping);
+}
+
+export function finishInternational(W,t){
+  const box=(x,y,z,w,h,d,c=plaster,m='plain')=>W.box(m,x,t.top+y,z,w,h,d,c);
+  const deck=(x,z,X,Z)=>box((x+X)/2,-.04,(z+Z)/2,X-x,.103,Z-z,'#ad7367');
+  deck(274.1,-341,334.5,-327.1);
+  deck(274.1,-350.3,290.6,-341);
+  deck(318.4,-350.3,334.5,-341);
+  deck(290.6,-350.3,318.4,-349.4);
+  const rim=(x,z,w,d,h)=>{
+    box(x,.048,z,w,h,d,returnWall);
+    box(x,h+.048,z,w+.076,.078,d+.076,coping);
+    box(x,.057,z,w+.065,.16,d+.065,'#877e74');
+  };
+  for(const z of [-340.91,-349.49])rim(axis,z,28.1,.18,1.045);
+  for(const x of [290.51,318.49])rim(x,-345.2,.18,8.4,1.045);
+  rim(304.3,-327.15,60.5,.24,.897);
+  box(304.3,-.14,-327,60.5,.196,.35,'#81817d');
+  // Short service enclosure on the far side of the well.
+  box(297.56,.062,-349.75,4.34,2.51,1.13,returnWall);
+  box(297.56,2.56,-349.75,4.61,.135,1.44);
+  box(299.11,.062,-349.16,.091,2.49,.08,coping,'metal');
+  // East and west stair penthouses, overhanging slab and exposed conduit.
+  for(const side of [-1,1]){
+    const x=axis+side*20.64;
+    box(x,.047,-332.18,9.38,3.43,9.71,returnWall);
+    box(x,3.24,-332.18,9.64,.26,9.93,coping);
+    box(x,3.46,-332.18,10.95,.286,11.28);
+    box(x-side*4.716,.065,-329.43,.082,3.13,.083,'#517574','metal');
+    box(x-side*4.716,3.089,-330.96,.082,.08,3.11,'#517574','metal');
+    box(x-side*4.709,1.36,-328.21,.056,1.02,.54,'#53595c');
+    for(const a of [-1,1])box(x-side*4.74,1.31,-328.21+a*.28,.078,1.1,.071);
+    rim(axis+side*29.95,-338.75,.194,23,.77);
+    // The outer edges of the penthouses are screened from the gym.
+    for(let j=0;j<4;j++)condenser(W,axis+side*25.79,t.top+.069,-340-j*1.41,-side);
+    for(const u of [1.47,7.35,7.97,11.23,11.93,14.52])
+      condenser(W,axis+side*u,t.top+.069,-330.33,-side);
+    for(const u of [8.17,8.82,11.86,12.49])
+      condenser(W,axis+side*u,t.lo+4.75,front+1.32,-side);
+    const pipe=axis+side*17.58;
+    box(pipe,.37,-343.42,.112,.116,12.82,rust,'metal');
+    for(let i=0;i<=4;i++)box(pipe,.064,-337.19-i*3,.175,.31,.16,coping);
+    // Paired red panels flank the doors. Lettering is illegible in
+    // the moving shot, so leave only the gold borders and red field.
+    const strip=axis+side*3.73;
+    W.box('plain',strip,t.lo+.64,front+.545,.342,2.15,.032,'#d8a360');
+    W.box('plain',strip,t.lo+.68,front+.569,.308,2.07,.022,'#a02826');
+    // Low slatted waiting benches behind the two outermost pots.
+    const u=axis+side*13.98,z=front+1.14,y=W.ground(u,z)+.053;
+    for(const k of [-1,1]){
+      W.box('metal',u+k*.82,y,z,.08,.46,.41,'#585f5b');
+      W.box('metal',u+k*.82,y+.41,z-.19,.054,.41,.05,'#585f5b');
+    }
+    for(let j=0;j<4;j++)W.box('metal',u,y+.445,z-.159+j*.106,1.99,.055,.085,coping);
+    for(let j=0;j<3;j++)W.box('metal',u,y+.578+j*.106,z-.183,1.99,.082,.051,coping);
+    W.solid(u,z,1.99,.53);
+  }
+  box(axis,.376,-339.05,35.26,.114,.11,rust,'metal');
+  for(let i=-5;i<=5;i++)box(axis+i*3.2,.064,-339.05,.135,.312,.188,coping);
+}
+
+// The second turn in the film shows the same rose checks all the way
+// up to SECONDARY. Align the courses on every part of the apron.
+const tile=.125;
+function checks(g,w,d){
+  g.fillStyle='#cfc6b8';g.fillRect(0,0,w,d);
+  g.fillStyle='#b47d78';
+  for(let z=-.1875;z<d;z+=3)g.fillRect(0,z,w,.375);
+  for(let x=1.25;x<w;x+=2.5)g.fillRect(x,0,.375,d);
+}
+export function southPaving(W){
+  const apron=W.patch(281,-309,331,-284,20,(g,w,d)=>{
+    checks(g,w,d);
+    for(let j=0;j<125;j++){
+      const z=j/5,r=approachWidth(z-309);
+      g.clearRect(0,z,25.75-r,.24);
+      g.clearRect(25.75+r,z,Math.max(0,24.25-r),.24);
+    }
+    for(let j=0;j<6;j++){
+      g.fillStyle='#453e3417';
+      g.fillRect(22.07,24.7-.33*j,7.36,.3+.33*j);
+    }
+  },.045);
+  walkingJoints(apron,50,25,tile,tile);
+  const east=W.patch(331,-309,338.5,-289.5,20,checks,.045);
+  walkingJoints(east,7.5,19.5,tile,tile);
+}
+export function plazaPaving(W){
+  if(!W.patch)return;
+  // Rose checks and a continuous dark channel across the moving shot
+  // at 02:00–02:03. Distances are inferred from the window bays.
+  const apron=W.patch(281,-327,338.5,-309,20,(g,w,d)=>{
+    checks(g,w,d);
+    g.fillStyle='#635e57';g.fillRect(0,6.53,w,.384);
+    g.fillStyle='#262c30';g.fillRect(0,6.58,w,.284);
+    g.fillStyle='#666865';
+    for(let x=0;x<w;x+=.151)g.fillRect(x,6.58,.052,.284);
+  },.045);
+  walkingJoints(apron,57.5,18,tile,tile);
+}

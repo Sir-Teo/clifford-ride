@@ -1,6 +1,7 @@
 // All five galleries share the estate's walker, camera, sun and render target.
 import {Box3,Frustum,Group,Matrix4,PointLight,Vector3} from './lib/three.module.min.js';
 import {frontX,frontZ,classX,doorZ,depth,width,hallEnd,floors,lastFloor,steps,stairRise,landing,lintel} from './international-plan.js';
+import {toCampus,toGallery,entranceX,entranceZ} from './international-axis.js';
 import {makeSchoolRoom} from './school-room.js';
 import {makeInternationalHall} from './school-international-hall.js';
 import {makeBridges} from './school-bridges.js';
@@ -26,11 +27,18 @@ export function classroomBuilder(storey,d){
 // keeps just the wing and walker when solid walls hide the exterior.
 export const teachingLayer=1;
 export function internationalWalk(S,ground,compact,base){
-  const y=(base??ground(frontX,-279.5)+.25)+landing;
+  const y=(base??ground(entranceX,entranceZ)+.25)+landing;
+  // All three axes for frustum tests must be in the same frame. Rotate
+  // the projection into the gallery frame once, including for the stairs.
+  const campusMatrix=new Matrix4().makeRotationY(Math.PI/2);
+  campusMatrix.setPosition(entranceX-frontZ,0,entranceZ+frontX);
   const {begin,end,edge,rise}=steps;
   const height=i=>y+i*rise;
   const nearest=h=>Math.max(0,Math.min(lastFloor,Math.round((h-y)/rise)));
-  const storey=body=>inside(body.x,body.z)?nearest(body.y):0;
+  function storey(body){
+    const {x,z}=toGallery(body.x,body.z);
+    return inside(x,z)?nearest(body.y):0;
+  }
   const above=body=>storey(body)>0;
   const onSteps=(x,z)=>x>frontX&&x<frontX+edge&&z>=frontZ+begin&&z<=frontZ+end;
   // Four runs share a plan. Subtract the local rise before choosing
@@ -52,7 +60,9 @@ export function internationalWalk(S,ground,compact,base){
     p.room=makeSchoolRoom(p.draw,compact);
     p.group=new Group();
     p.group.name=p.name;
-    p.group.position.set(p.x,p.Y,p.z);
+    const position=toCampus(p.x,p.z);
+    p.group.rotation.y=Math.PI/2;
+    p.group.position.set(position.x,p.Y,position.z);
     p.group.add(...p.room.scene.children.filter(m=>m.isMesh));
     if(p===hall)p.group.add(...lamps);
     // Upper floors have no sightline to the exterior.
@@ -68,7 +78,7 @@ export function internationalWalk(S,ground,compact,base){
       if(hall.room)for(const p of spaces)if(p.room)release(p);
       return;
     }
-    const current=body?storey(body):0;
+    const current=body&&inside(x,z)?nearest(body.y):0;
     const approach=Math.hypot(x-frontX-1,z-frontZ-begin);
     const descent=Math.hypot(x-frontX-1,z-frontZ-end);
     // Stream in the next gallery before climbing. Its classrooms appear
@@ -105,7 +115,8 @@ export function internationalWalk(S,ground,compact,base){
     if(onSteps(x,z))return stepHeight(z,feet);
     if(inside(x,z))return height(nearest(feet));
     if(x>335.13&&x<frontX&&Math.abs(z-frontZ)<4.8){
-      const low=ground(335.13,z)+.045;
+      const foot=toCampus(335.13,z);
+      const low=ground(foot.x,foot.z)+.045;
       return low+(y-low)*Math.min(1,(x-335.13)/2.29);
     }
   }
@@ -150,8 +161,7 @@ export function internationalWalk(S,ground,compact,base){
     new Vector3(frontX+3.53,height(i+1)+3.3,frontZ+end+1.42)));
   // The upper guard and directory belong to the lower flight. Keep
   // both galleries visible through the opening, even at the slab edge.
-  function clipRooms(cam,current){
-    const {x,y:h,z}=cam.position;
+  function clipRooms(x,z,h,current){
     const local=x>classX+.2&&lessonAt(z,current);
     const flight=onSteps(x,z)?flightAt(z,h-1.62):-1;
     for(const [i,level] of levels.entries()){
@@ -174,12 +184,12 @@ export function internationalWalk(S,ground,compact,base){
     if(hall.room)for(const o of hall.group.children)if(o.isMesh)o.visible=true;
   }
   function enclosed(cam){
-    const {x,y:h,z}=cam.position;
+    const {x,z}=toGallery(cam.position.x,cam.position.z),h=cam.position.y;
     if(!hall.room||!inside(x,z)||x<frontX+.34||h<=y||h>height(lastFloor)+3.18)return false;
     cam.updateMatrixWorld();
-    view.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+    view.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(campusMatrix));
     const i=eyeFloor(h);
-    clipRooms(cam,i);
+    clipRooms(x,z,h,i);
     if(i||onSteps(x,z)||!view.intersectsBox(opening))return true;
     // From inside a classroom a line of sight must fit through *both*
     // apertures. Project the exterior opening onto the classroom wall.
@@ -189,5 +199,18 @@ export function internationalWalk(S,ground,compact,base){
     const t=(x-classX)/(x-frontX);
     return Math.abs(z+(frontZ-z)*t-d.z)>.82+t*1.22;
   }
-  return {inside,update,pass,level,height,storey,above,onSteps,flightAt,lessonAt,enclosed,showRooms};
+  // Translate only at the boundary. Door tests and floor masks inside
+  // the hall run in the same local axes used by the builders.
+  const along=x=>frontZ+(x-entranceX);
+  const into=z=>frontX+(entranceZ-z);
+  return {
+    inside:(x,z)=>inside(into(z),along(x)),
+    update:(x,z,time,rain,eye,body)=>update(into(z),along(x),time,rain,eye,body),
+    pass:(x,z,eye,feet)=>pass(into(z),along(x),eye,feet),
+    level:(x,z,feet)=>level(into(z),along(x),feet),
+    onSteps:(x,z)=>onSteps(into(z),along(x)),
+    flightAt:(x,feet)=>flightAt(along(x),feet),
+    lessonAt:(x,i)=>lessonAt(along(x),i),
+    height,storey,above,enclosed,showRooms
+  };
 }

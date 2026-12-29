@@ -1,6 +1,7 @@
 // Clifford School gym, inside the vault on 5773. Survey fit, gallery links
 // and limits of the reconstruction are in docs/badminton.md.
 import {DoubleSide,MeshLambertMaterial,RepeatWrapping,Vector3} from './lib/three.module.min.js';
+import {graduationHall} from './school-hall-film.js';
 
 export const hallViews=[
   [322.8,36.21,-361,302,7,67],
@@ -8,7 +9,9 @@ export const hallViews=[
   [299.8,36.2,-392.24,178,4,64],
   [282.45,36.13,-376.6,58,7,66],
   [276.25,36.28,-359.3,49,3,66],
-  [319.4,36.02,-376.7,269,18,73]
+  [319.4,36.02,-376.7,269,18,73],
+  [299.8,36.05,-382.35,180,3.5,62],
+  [308.73,36.107,-358.26,36.87,34,26.5]
 ];
 
 const X=299.8,Y=34.4,Z=-376.6;
@@ -26,7 +29,7 @@ function finish(W,w,h,draw){
 }
 function floor(g,w,h){
   g.scale(w/50,h/40);g.translate(25,20);
-  g.fillStyle='#819787';g.fillRect(-25,-20,50,40);
+  g.fillStyle='#618f7d';g.fillRect(-25,-20,50,40);
   for(let i=0;i<20;i++){
     g.fillStyle=i%2?'#f5fffa07':'#151c3005';
     g.fillRect(-25,-20+i*2,50,2);
@@ -60,6 +63,8 @@ function floor(g,w,h){
     light(x,z,w,d,'#120e117a');
     light(x,z,w*.55,d*.64,'#140b19a8');
   }
+  for(const x of [-9.83,9.83])light(x,18.966,1.25,1.36,'#052417bb');
+  for(const x of [-20.65,-17.55,16.76,19.58])light(x,18.98,1.87,.85,'#0d221b97');
   let n=5773;
   const rand=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296);
   // Irregular drag marks where the rolling standards have been moved.
@@ -364,4 +369,5 @@ export function makeBadminton(W){
   equipment(room);
   trusses(room);
   games(room);
+  graduationHall(W,room);
 }

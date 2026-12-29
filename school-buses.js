@@ -7,19 +7,25 @@ export const busBays=[[269.43,-267.45],[269.6,-251.53],[269.36,-235.59],
   [269.5,-212.31],[265.51,-244.43]];
 const halfWidth=1.24,halfLength=5.6;
 
-export function schoolBusYard(scene){
+// At 02:03 in the graduation film a single yellow coach appears through
+// trees southwest of the group. Use the north end of the old painted
+// lane to keep it clear of both the gate walk and the west arcade.
+export function graduationBus(scene){
+  return schoolBusYard(scene,[[269.43,-279.45]],'Clifford school bus · 2019');
+}
+export function schoolBusYard(scene,bays=busBays,name='Clifford school buses · 2022'){
   let fleet;
   return {
     show(enable){
       if(enable&&!fleet){
-        fleet=buildFleet();
+        fleet=buildFleet(bays,name);
         scene.add(fleet);
       }
       if(fleet)fleet.visible=enable;
     },
     blocked(x,z,r){
-      if(!fleet?.visible||x<263||x>272||z< -275||z> -205)return false;
-      for(const [u,v] of busBays){
+      if(!fleet?.visible||x<263||x>272||z< -286||z> -205)return false;
+      for(const [u,v] of bays){
         const dx=Math.max(0,Math.abs(x-u)-halfWidth);
         const dz=Math.max(0,Math.abs(z-v)-halfLength);
         if(dx*dx+dz*dz<r*r)return true;
@@ -31,9 +37,9 @@ export function schoolBusYard(scene){
 
 // Dimensions, hatches, mirrors and window divisions are approximations.
 // Use the yellow body and dark waist band visible through the 2017 fence.
-function buildFleet(){
+function buildFleet(bays,name){
   const group=new T.Group();
-  group.name='Clifford school buses · 2022';
+  group.name=name;
   group.position.y=upperWestY;
   const boxes=[],rounds=[],shadows=[];
   const yellow=0xfbb730,ochre=0xca7917,gold=0xffce51,black=0x20252c,
@@ -92,9 +98,9 @@ function buildFleet(){
   const body=new T.MeshLambertMaterial();
   const pose=new T.Object3D(),color=new T.Color();
   function instances(parts,geometry,material){
-    const mesh=new T.InstancedMesh(geometry,material,busBays.length*parts.length);
+    const mesh=new T.InstancedMesh(geometry,material,bays.length*parts.length);
     let i=0;
-    for(const [X,Z] of busBays)for(const [x,y,z,w,h,d,c,a=0] of parts){
+    for(const [X,Z] of bays)for(const [x,y,z,w,h,d,c,a=0] of parts){
       pose.position.set(X+x,y,Z+z);
       pose.rotation.z=a;
       pose.scale.set(w,h,d);

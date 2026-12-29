@@ -6,4 +6,4 @@ The gallery gives a few finish references. A [wood-floored activity room](https:
 
 The [scene](../school-fitness.js) estimates a single 9 × 10.4 m room and leaves a clear route between three treadmills, a two-tier dumbbell rack, an adjustable bench and two cable machines. The chest press and pulldown are representative choices. Counts, dimensions, placement, finishes, wall graphics, labels and the view through the windows are illustrative. The tour makes no assumption about the room’s floor or its exact position within the gym.
 
-The six views share 15,018 triangles and six locally drawn textures. All six starting positions cleared the walking mask in compact and full graphics. Chrome and portrait WebKit checks covered drawing, valid geometry and disposal when leaving the room.
+The [graduation film close-up](fitness-film.md) guides the four additional pulleys on the pulldown station. The updated seven views share 19,874 triangles and seven locally drawn textures. All seven starting positions cleared the walking mask in compact and full graphics. Chrome and portrait WebKit checks covered drawing, valid geometry and disposal when leaving the room.

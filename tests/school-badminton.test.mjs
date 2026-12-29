@@ -1,3 +1,4 @@
+import {walkFloor} from '../school-walk.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
@@ -48,7 +49,7 @@ for(const compact of [true,false])test('the hall fits inside 5773 and releases a
   }
   const floor=meshes.find(m=>m.material.map?.image.width===512).geometry.boundingBox;
   assert.ok(close((floor.max.x-floor.min.x)*(floor.max.z-floor.min.z),2000));
-  assert.equal(hallViews.length,6);
+  assert.equal(hallViews.length,8);
   for(const [x,y,z,yaw,pitch,fov] of hallViews){
     assert.ok(inside(x,z)&&x>floor.min.x&&x<floor.max.x&&z>floor.min.z&&z<floor.max.z);
     assert.ok(y>35.95&&y<36.3&&Number.isFinite(yaw+pitch+fov));
@@ -60,5 +61,25 @@ for(const compact of [true,false])test('the hall fits inside 5773 and releases a
   dispose();
   assert.equal(scene.children.length,0);
   assert.equal(dropped,meshes.length);
-  assert.equal(unmapped,3);
+  assert.equal(unmapped,4);
+});
+
+test('parked baskets and lime seats leave the back lines and north-south route walkable',()=>{
+  const {scene,dispose}=room(true);
+  const meshes=scene.children.filter(o=>o.isMesh);
+  const floor=walkFloor(meshes,34.4);
+  for(const x of [289.97,309.63]){
+    assert.ok(!floor.safe(x,-357.59));
+    const basket=meshes.find(m=>m.material.isMeshPhongMaterial).geometry.attributes.position;
+    let rim=0;
+    for(let i=0;i<basket.count;i++){
+      const d=Math.hypot(x-basket.getX(i),-359.46-basket.getZ(i));
+      if(d>.208&&d<.243&&Math.abs(basket.getY(i)-37.45)<.019)rim++;
+    }
+    assert.ok(rim>180);
+  }
+  for(let x=277;x<322;x+=.1)assert.ok(floor.safe(x,-360));
+  for(let i=0;i<6;i++)assert.ok(!floor.safe(280.91+.545*i,-357.56));
+  for(const [x,,z] of hallViews.slice(6))assert.ok(floor.safe(x,z));
+  dispose();
 });

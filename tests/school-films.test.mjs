@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Scene,Box3} from '../lib/three.module.min.js';
+import {schoolRise,riseDuration,plazaTurn,turnDuration} from '../school-rise.js';
 import {schoolLink} from '../school-tour.js';
 import {filmSources,roomFilms,setFilmSource} from '../school-film-links.js';
 import {schoolFilmViews,landmarkLook,landmarkViews} from '../photo-views.js';
-import {busBays,schoolBusYard} from '../school-buses.js';
+import {busBays,schoolBusYard,graduationBus} from '../school-buses.js';
 import {upperWestY} from '../academy-site.js';
 import {nearestStop} from '../campus-guide.js';
 import {groundStart} from '../campus-grounds.js';
@@ -19,7 +20,9 @@ test('each film cut has an elapsed source time, fixed eye and nearby walking sta
     ['#palms2018',102,314,-160,'courtyard'],
     ['#stool2018',106,297.3,-150.18,'upper'],
     ['#play2018',109,302.955,-164.03,'kick'],
-    ['#grad2019',203,312,-319,'international'],
+    ['#rise2019',86,304.5,-295,'international'],
+    ['#plaza2019',120,304.5,-309,'international'],
+    ['#grad2019',203,293.25,-301,'international'],
     ['#sideline2019',235,387,-339.35,'southcourts'],
     ['#north2019',42,276,-555,'field'],
     ['#pitch2019',70,260,-529,'bleachers'],
@@ -93,8 +96,36 @@ test('indoor timecodes select existing shots and clear between views',()=>{
     assert.equal(link.href,undefined);
     assert.equal(link.textContent,'');
   }
-  assert.equal(cuts.length,27);
+  assert.equal(cuts.length,36);
   setFilmSource(link,roomFilms.dance[1],true);
   assert.equal(link.textContent,'哔哩哔哩 · 8:10 ↗');
   assert.equal(link.href,'https://www.bilibili.com/video/BV1w4411K7jb/?t=490');
+});
+
+test('the graduation ascent clears the parapet and the plaza pan holds four headings',()=>{
+  assert.equal(riseDuration,6);
+  assert.deepEqual(schoolRise(-1),{height:0,tilt:0});
+  let h=0;
+  for(let i=0;i<=360;i++){
+    const {height,tilt}=schoolRise(i/60);
+    assert.ok(height>=h&&height-h<.25);
+    assert.ok(tilt>=0&&tilt<.0873);
+    h=height;
+  }
+  assert.ok(h>22&&h<23);
+  assert.equal(schoolRise(8).height,h);
+  assert.equal(turnDuration,16);
+  for(let i=0;i<=4;i++)assert.equal(plazaTurn(i*4),i*Math.PI/2);
+});
+
+test('the 2019 coach stays in the painted school lane and leaves Gate 5 open',()=>{
+  const scene=new Scene(),coach=graduationBus(scene);
+  coach.show(true);
+  const box=new Box3().setFromObject(scene.children[0]);
+  assert.ok(box.min.z> -286&&box.max.z< -273&&box.min.x>257.5&&box.max.x<272.5);
+  assert.ok(coach.blocked(269.4,-279,.285));
+  assert.ok(!coach.blocked(269.4,-267,.285));
+  for(let z=-311;z<=-306;z++)assert.ok(!coach.blocked(269.4,z,.285));
+  coach.show(false);
+  assert.ok(!coach.blocked(269.4,-279,.285));
 });

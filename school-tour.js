@@ -26,12 +26,14 @@ import {makeBoarding,boardingViews} from './school-boarding.js';
 import {makeFitness,fitnessViews} from './school-fitness.js';
 import {makeLab,labViews} from './school-optics.js';
 import {makeArt,makeMaker,artViews,makerViews} from './school-studios.js';
+import {makeShelves,shelfViews} from './school-shelves.js';
 import {makeWell,wellViews} from './school-well.js';
 import {makeCA,caViews} from './school-ca.js';
 import {makeDining,diningViews} from './school-dining.js';
 import {makeDance,danceViews} from './school-dance.js';
 
 const spaces={
+  shelves:[makeShelves,shelfViews],
   well:[makeWell,wellViews],
   ca:[makeCA,caViews],
   dance:[makeDance,danceViews],

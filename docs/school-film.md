@@ -2,13 +2,13 @@
 
 The [school tour](school-tour.md) includes seven close-ups based on visual checks of two films published by Clifford International School. The bilingual and International programmes share a campus. A photographed object in one programme gives us evidence about the object, while its placement in the other programme’s room is an estimate. The films remain on the school’s site. The game uses original models and drawings, with no embedded footage, recorded sound, student names or portraits.
 
-See also the [Bilibili film guide](school-bilibili.md) for the International Building, lockers, north plaza, athletics deck and robotics project.
+See also the [Bilibili film guide](school-bilibili.md) for 18 outdoor views and 36 indoor comparisons. The 2019 graduation film shows the [drone ascent](https://teozeng.dev/clifford-ride/#rise2019) at [01:26](https://www.bilibili.com/video/BV1w4411K7jb/?t=86), the [graduation plaza](https://teozeng.dev/clifford-ride/#plaza2019) at [02:00](https://www.bilibili.com/video/BV1w4411K7jb/?t=120) and the [International Building sign](https://teozeng.dev/clifford-ride/#grad2019) at [03:23](https://www.bilibili.com/video/BV1w4411K7jb/?t=203). Use **Play** or the slider to follow the six-second climb. The model slows the turn in 小广场 to 16 seconds so you can pause at each building.
 
 ## Walk through the Showcase classrooms
 
-Start at the [International Building](https://teozeng.dev/clifford-ride/#campus/international). Hold **W** to walk up the steps, through both doors and into Room 105. From the entrance hall, face the classroom doors and turn left for 104 or right for 106 and 108. Keep right past the trophy cases and take the stairs to the [upper gallery](#upstairs-exhibits). Continue to the [other eight classrooms on floors three to five](school-open-day.md). All fifteen share the campus map.
+Start at the [International Building](https://teozeng.dev/clifford-ride/#campus/international). Hold **W** to walk north up the two low steps, through the doors and into Room 105. From the entrance hall, face the classroom doors and turn left for 104 or right for 106 and 108. Keep right past the trophy cases and take the stairs to the [upper gallery](#upstairs-exhibits). Continue to the [other eight classrooms on floors three to five](school-open-day.md). All fifteen share the campus map.
 
-For the longer in-game route, [start on 学院路](https://teozeng.dev/clifford-ride/#xueyuan/facade). Cross to the main gate, continue to the edge of the circular lawn and turn left. Follow the passage between the blue running lanes and the teaching building. At the Recreation Center turn right toward the white gable marked 国际楼. The [browser test](../tests/campus-walk.cjs) covers the whole route without changing scenes.
+For the longer in-game route, [start on 学院路](https://teozeng.dev/clifford-ride/#xueyuan/facade). Cross to the main gate, continue to the edge of the circular lawn and turn left. Follow the passage between the blue running lanes and the teaching building. At the tree-lined walk from Gate 5, turn right and walk east to 小广场. Turn left to face the white gable marked 国际楼 and continue north. The [browser test](../tests/campus-walk.cjs) covers the whole route without changing scenes.
 
 The following observations come from Clifford International School’s [Showcase film](https://cliffordschool.org/wp-content/uploads/2025/03/clifford-international-school-showcase-banner.mp4). These are visual references for one school event. A filmed lesson or exhibition may have been temporary.
 
@@ -21,7 +21,7 @@ The following observations come from Clifford International School’s [Showcase
 | 00:41–00:47 | Grade 5B, 108, classroom flags, a square and rhombus comparison, number chart and dark grid | Flag strings, matching geometry prompts and an illustrative counting frame |
 | 00:58–01:07 | Wire display grids and colourful exhibition boards | Original landscapes, charts and paper displays in the hall |
 
-The camera cuts between these shots. The [west wing plan](international-wing.md) estimates the classroom positions, corridor dimensions, furniture counts and doorway spacing. Room numbers and class labels follow the visible signs. Staff names and student identities are omitted. The drawings, charts and cabinet contents were made for the game. The development references stay outside the distributed game.
+The camera cuts between these shots. The [International Building plan](international-wing.md) estimates the classroom positions, corridor dimensions, furniture counts and doorway spacing. Room numbers and class labels follow the visible signs. Staff names and student identities are omitted. The drawings, charts and cabinet contents were made for the game. The development references stay outside the distributed game.
 
 ## What to look for
 
@@ -49,7 +49,7 @@ Visual samples of [Gala Night](https://cliffordschool.org/2024/11/gala-night-202
 
 ## Open Day · 校园开放日
 
-[Start at Gate 5](https://teozeng.dev/clifford-ride/#campus/gatefive) on 学院路 and walk east. Pass between the Recreation Center on the left and 中学楼 on the right. Cross 小广场 toward the white 国际楼 gable. At the top of the steps, look right for the band equipment. Face the classroom doors again to find 104 on the left, 105 straight ahead and 106 and 108 to the right.
+[Start at Gate 5](https://teozeng.dev/clifford-ride/#campus/gatefive) on 学院路 and walk east. Follow the tree-lined walk to 小广场. Turn left and head north to the white 国际楼 gable. At the top of the steps, look right for the band equipment. Face the classroom doors again to find 104 on the left, 105 straight ahead and 106 and 108 to the right.
 
 See the [公众号 source guide](wechat-sources.md) for the school and estate account names, photo credits and [entrance hall](school-welcome.md) references.
 
@@ -57,7 +57,7 @@ The [March 2025 bilingual event notice](https://www.sohu.com/a/866681099_1212934
 
 | Evidence | What it establishes | What the game estimates |
 | --- | --- | --- |
-| [2025 campus diagram](https://q4.itc.cn/images01/20250304/41814bdaf0394439bb3c6cb609a79ae2.jpeg) and 2026 arrival instructions | Guests for 国际楼 entered through 5号门 near 小广场. The map distinguishes this from 1号门 at 正门广场 and identifies 中学楼中庭. | The folding gate position, two event boards, paving and the straight walking line to the doors. |
+| [2025 campus diagram](https://q4.itc.cn/images01/20250304/41814bdaf0394439bb3c6cb609a79ae2.jpeg) and 2026 arrival instructions | Guests for 国际楼 entered through 5号门 near 小广场. The map distinguishes this from 1号门 at 正门广场 and identifies 中学楼中庭. | The folding gate position, two event boards, paving and the turn north toward the doors. |
 | [Entrance clip](https://q2.itc.cn/images01/20260319/85d1f367bc234add9310bb76356f6ad8.gif) and [graduation photograph](https://q9.itc.cn/images01/20260319/5abf844ecafe4fbe980d6913a2ff70e3.png) | Pale gridded paving crossed by rose-coloured strips, potted shrubs and raised squares on either side of the gable. | Tile size, pattern repeat and distances from the steps. |
 | [Band photograph](https://q0.itc.cn/images01/20260319/5ad6a3f64a8842699ee32287dd30c251.png) and the lobby performance listing | Keyboard on a black X stand, blue stools, a four-string red bass with white pickguard, wooden box drum, speakers, microphones and cables in front of gridded glass. | The instruments stand beside the lobby windows, clear of the main path and the theatre door. |
 | [Classroom clip](https://q7.itc.cn/images01/20260319/7d62455a64974b44ad6607f36a627696.gif), Showcase film and 21 March 2026 timetable | The programme pairs Grade 4 light experiments with 104, Grade 1 senses with 105, Grade 2 boat building with 106 and Grade 5 model cars with 108. The earlier film shows geometry in 108. | The four rooms share a corridor. The water trays, sails, counting blocks, car track and model designs are illustrative. The geometry lesson stays on the screen in 108. |

@@ -64,9 +64,12 @@ const apple=!!process.env.WEBKIT,shots=process.env.SHOTS;
     await p.fill('#mapSearch','#grad2019');
     await p.keyboard.press('Enter');
     await p.click('#mapPhoto');
+    const coach=()=>p.evaluate(()=>!!ride.S.getObjectByName('Clifford school bus · 2019')?.visible);
     const fleet=()=>p.evaluate(()=>!!ride.S.getObjectByName('Clifford school buses · 2022')?.visible);
     for(const [id,x,z,video,t] of [
-      ['grad2019',312,-319,'BV1w4411K7jb',203],
+      ['grad2019',293.25,-301,'BV1w4411K7jb',203],
+      ['rise2019',304.5,-295,'BV1w4411K7jb',86],
+      ['plaza2019',304.5,-309,'BV1w4411K7jb',120],
       ['flag2018',245.75,-153.38,'BV1ft411Q7r5',3],
       ['palms2018',314,-160,'BV1ft411Q7r5',102],
       ['stool2018',297.3,-150.18,'BV1ft411Q7r5',106],
@@ -86,7 +89,38 @@ const apple=!!process.env.WEBKIT,shots=process.env.SHOTS;
       if(id!=='grad2019')await p.selectOption('#gardenFacing','#'+id);
       const photo=await draw(id);
       assert.ok(Math.hypot(photo.eye[0]-x,photo.eye[2]-z)<.01,id);
+      assert.equal(await p.isVisible('#panControls'),id==='rise2019'||id==='plaza2019');
+      if(id==='plaza2019'){
+        assert.equal(await p.getAttribute('#panTime','max'),'16');
+        for(const [sec,heading] of [[4,270],[8,180],[12,90],[16,0]]){
+          await p.locator('#panTime').evaluate((el,t)=>{el.value=t;el.dispatchEvent(new Event('input'))},sec);
+          const snap=await draw('square-'+heading);
+          assert.deepEqual(snap.eye,photo.eye);
+          const a=await p.evaluate(()=>{
+            const v=ride.cam.getWorldDirection(ride.cam.position.clone());
+            return Math.atan2(v.x,-v.z);
+          });
+          assert.ok(Math.cos(a-heading*Math.PI/180)>.9999);
+        }
+      }
+      if(id==='rise2019'){
+        assert.equal(await p.getAttribute('#panTime','max'),'6');
+        await p.click('#panPlay');
+        const start=await draw('ascent');
+        assert.ok(start.eye[1]>photo.eye[1]+5);
+        await p.click('#panPlay');
+        const still=await draw('paused');
+        assert.deepEqual(still.eye,start.eye);
+        await p.locator('#panTime').press('End');
+        const top=await draw('skyline');
+        assert.ok(Math.abs(top.eye[1]-photo.eye[1]-22.92)<.01);
+        assert.ok(Math.abs(top.eye[2]-z)<.01);
+        await p.click('#panPlay');
+        const again=await draw('replay');
+        assert.deepEqual(again.eye,start.eye);
+      }
       assert.equal(await fleet(),id==='buses2022');
+      assert.equal(await coach(),id==='plaza2019');
       assert.ok(await p.isVisible('#filmSource'));
       assert.equal(await p.getAttribute('#filmSource','href'),'https://www.bilibili.com/video/'+video+'/?t='+t);
       const {x:left,width}=await p.locator('#gardenStop').boundingBox();
@@ -95,11 +129,24 @@ const apple=!!process.env.WEBKIT,shots=process.env.SHOTS;
     await p.selectOption('#gardenFacing','#upperschool');
     await draw('upper-current');
     assert.equal(await p.isVisible('#filmSource'),false);
+    await p.selectOption('#gardenFacing','#plaza2019');
+    await p.locator('#panTime').evaluate(el=>{el.value=4;el.dispatchEvent(new Event('input'))});
+    await p.click('#gardenRide');
+    const west=await draw('plaza-to-gate');
+    assert.equal(west.mode,'ride');
+    assert.equal(await coach(),true);
+    assert.ok(Math.hypot(west.x-304.5,west.z+309)<.03);
+    assert.ok(await p.evaluate(()=>Math.sin(ride.player.h)<-.999));
+    await p.click('#bMap');
+    await draw('aerial');
+    await p.click('#bPlaces');
+    await p.click('#photoViews');
     await p.selectOption('#gardenFacing','#buses2022');
     await p.click('#gardenRide');
     const stop=await draw('coaches');
     assert.equal(new URL(p.url()).hash,'#campus/coaches');
     assert.equal(await fleet(),true);
+    assert.equal(await coach(),false);
     assert.ok(Math.abs(stop.y-33.183)<.02);
     const crossBay=()=>p.evaluate(()=>{
       Object.assign(ride.player,{x:269.43,z:-278,h:Math.PI});
@@ -116,6 +163,6 @@ const apple=!!process.env.WEBKIT,shots=process.env.SHOTS;
     assert.equal(await fleet(),false);
     assert.ok(await crossBay()> -272);
     assert.deepEqual(errors,[]);
-    console.log(apple?'WebKit':'Chromium','map search, eighteen school and street views, film links, athletics deck, Gate 5 and bus yard transition passed');
+    console.log(apple?'WebKit':'Chromium','map search, twenty school and street views, film links, athletics deck, Gate 5 and bus yard transition passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

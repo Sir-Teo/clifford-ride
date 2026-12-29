@@ -32,7 +32,11 @@ test('academy replaces matching school geometry once and preserves the compariso
   });
   assert.deepEqual([767,5776].map(id=>current.buildings[id][1]),[3,6]);
   assert.deepEqual([767,5776].map(id=>current.academy.old.get(id)[1]),[4,5]);
-  assert.equal(current.buildings[5773][1],5);
+  assert.equal(current.buildings[5773][1],6);
+  assert.equal(current.buildings[5774][1],6);
+  assert.equal(current.buildings[5774][5],2);
+  assert.ok(academyMap.decks.some(p=>W.inside(p,257.55,-373.95)));
+  assert.ok(academyMap.decks.some(p=>W.inside(p,281.5,-326.5)&&W.inside(p,333,-310)));
   assert.equal(current.buildings[5775][1],6);
   assert.equal(current.buildings[5775][5],2);
   assert.ok(academyBlocked({x:355,z:-230,k:0}));
@@ -90,7 +94,7 @@ test('the new courts and the existing interior voids have open centres and narro
     [765,370,44,350,42.1,0,.17],
     [766,282,6,267,5.6,0,.17],[766,282,23,262,23.1,0,.17],[766,282,42,267,41.5,0,.17],
     [767,308,-101,290,-105.4,0,.17],[767,305,-86,287,-86.9,0,.17],
-    [5774,304,-345,304.5,-330,.17,0],[5775,366,-300,366,-285,.17,0],
+    [5774,304,-345,304.5,-349.96,.17,0],[5775,366,-300,366,-285,.17,0],
     [5776,307,-240,307.1,-208,.17,0]
   ]){
     const p=ring(i);
@@ -164,7 +168,7 @@ test('vault closes on the hall and window bays sit on the selected facades',()=>
   assert.ok(roof[0][1][1]>=hall.top&&Math.max(...roof.map(q=>q[1][1]))>hall.top+2);
   const windows=f.planes.filter(([m])=>m==='foyer'||m==='lobbyGlass');
   for(const [i,x,z,sx,sz] of [[5773,300,-397.4,0,-1],[5773,265,-374,-1,0],[5773,334.6,-374,1,0],
-    [5774,300,-327,0,1],[5776,277.2,-269,-1,0],[5776,335.4,-269,1,0]]){
+    [5776,277.2,-269,-1,0],[5776,335.4,-269,1,0]]){
     const p=ring(i);
     assert.ok(p.some((a,j)=>{
       const b=p[(j+1)%p.length];
@@ -180,10 +184,11 @@ test('vault closes on the hall and window bays sit on the selected facades',()=>
       Math.abs(a[2]+269)<4&&Math.abs(Math.min(a[1],d[1])-sill)<.2),'upper classroom '+(j+1)+' side '+side);
   }
   const [,x,y,z,angle,w]=f.signs.find(([text])=>String(text).includes('RECREATION'));
-  assert.equal(angle,0);
-  const backing=f.boxes.filter(([,X,Y,Z,W,H])=>Math.abs(x-X)<.5&&Y<y&&Y+H>y&&W>=w);
+  assert.equal(angle,-Math.PI/2);
+  assert.ok(close(z,-373.95)&&x<265);
+  const backing=f.boxes.filter(([,X,Y,Z,W,H])=>Math.abs(z-Z)<.01&&Math.abs(x-X)<.7&&Y<y&&Y+H>y&&W>=w);
   assert.ok(backing.length>0);
-  const gap=z-Math.max(...backing.map(b=>b[3]+b[6]/2));
+  const gap=Math.min(...backing.map(b=>b[1]-b[6]/2))-x;
   assert.ok(gap>.001&&gap<.1,'lettering must clear the front of its fascia');
 });
 
@@ -258,11 +263,11 @@ test('the trees beside the hall stand inside the hedges and clear the track',()=
     assert.ok(y<W.ground(x,z)&&h>8);
     assert.ok(f.solids.some(([a,b,w,d])=>Math.abs(x-a)+r<w/2&&Math.abs(z-b)+r<d/2));
   }
-  const leaves=f.planes.filter(([m,a])=>m==='hallSpray'&&a[2]<-350);
-  const east=f.planes.filter(([m,a])=>m==='hallSpray'&&a[2]>=-350);
+  const leaves=f.planes.filter(([m,a])=>m==='hallSpray'&&a[2]<-390);
+  const east=f.planes.filter(([m,a])=>m==='hallSpray'&&a[2]>=-390);
   assert.ok(east.length>170);
   for(const [,a,b,c,d] of east)for(const [x,y,z] of [a,b,c,d]){
-    assert.ok(x>312&&x<332&&y>33&&z>-326.72&&z<-320.55,[x,y,z].join());
+    assert.ok(x>258&&x<265&&y>30&&z>-366.9&&z<-351.5,[x,y,z].join());
   }
   assert.ok(leaves.length>500);
   for(const [,a,b,c,d] of leaves){
@@ -270,23 +275,23 @@ test('the trees beside the hall stand inside the hedges and clear the track',()=
   }
 });
 
-test('recreation centre ride height follows each tread and clears the approach',()=>{
-  const f=fixture(),base=top(5774).lo;
+test('recreation steps connect the west forecourt to the centre of the glazed doors',()=>{
+  const f=fixture(),z=-373.95;
   makeAcademyHall(f.env);
-  const treads=f.boxes.filter(([,x,y,z,w,h,d])=>
-    close(x,304.3)&&w>12&&z> -327&&y<base&&d<.6);
+  const treads=f.boxes.filter(([m,x,y,v,w,h,d])=>m==='plain'&&close(v,z)&&close(d,12.644));
   assert.equal(treads.length,9);
-  for(const [,x,y,z,w,h] of treads){
-    for(const u of [x-w/2+.1,x,x+w/2-.1]){
-      assert.ok(close(W.ground(u,z)+academyLift(u,z,W.ground,base),y+h));
-    }
-    assert.equal(academyLift(x,z,W.ground,null),0);
-    assert.equal(academyLift(x+w/2+.1,z,W.ground,base),0);
+  let last;
+  for(const [,x,y,v,w,h] of treads){
+    for(const u of [z-6.09,z,z+6.09])assert.ok(close(W.ground(x,u)+academyLift(x,u,W.ground),y+h));
+    if(last)assert.ok(close(last-y-h,.14));
+    last=y+h;
   }
-  const last=treads.reduce((a,b)=>a[3]>b[3]?a:b);
-  const lastRise=last[2]+last[5]-W.ground(last[1],last[3]);
-  assert.ok(lastRise>0&&lastRise<.19);
-  assert.equal(academyLift(304.3,-320,W.ground,base),0);
+  const height=x=>W.ground(x,z)+academyLift(x,z,W.ground);
+  assert.ok(close(last-height(259.4),.14));
+  for(let x=254;x<=264.1;x+=.055){
+    assert.ok(f.solids.every(([u,v,w,d])=>Math.abs(x-u)>w/2+.33||Math.abs(z-v)>d/2+.33),String(x));
+    assert.ok(height(x)>=height(x-.055)-.001&&height(x)-height(x-.055)<.141);
+  }
 });
 
 test('the 50 metre water plane, start blocks and stepped stand share mapped footprints and collision coverage',()=>{
@@ -374,7 +379,7 @@ test('hall and pool wing reflections vary without changing classroom or door gla
   for(const q of panes){
     const [m,a,b,c,d,n,uv,col]=q;
     if(wing.includes(q)||(m==='foyer'&&a[2]<-350)){
-      assert.ok(uv.flat().every(t=>t>.02&&t<.98));
+      assert.ok(uv.flat().every(t=>t>.02&&t<.98),[a,uv].join());
       assert.ok(uv[0][1]<uv[2][1]&&Math.abs(uv[0][0]-uv[1][0])>.5);
     }else{
       assert.deepEqual(uv,[[0,0],[1,0],[1,1],[0,1]]);
@@ -525,27 +530,67 @@ test('paving shares one program but keeps separate joint dimensions and pre-exis
   assert.deepEqual(b,[50,40,.5]);
 });
 
-test('the western ramp rises to the adjacent door and clears two handrails',()=>{
-  const f=fixture(),base=top(5774).lo;
+test('the west ramp and upper landing lead around the stair cheek to the main doors',()=>{
+  const f=fixture();
   makeAcademyHall(f.env);
-  const decks=f.planes.filter(([m,a,b,c,d,n])=>m==='plain'&&close(a[2],-326.21)&&close(b[2],-324.45)&&n[1]>.95);
-  assert.equal(decks.length,2);
-  const [,a,b,c,d]=decks[0];
-  assert.ok(c[1]>b[1]+1.16&&close(c[1],base+1.13)&&close(c[1],d[1]));
-  assert.ok(close(a[1],b[1])&&close(decks[1][1][1],c[1])&&close(decks[1][3][1],c[1]));
-  const clear=(x,z)=>f.solids.every(([u,v,w,h])=>Math.abs(x-u)>w/2+.35||Math.abs(z-v)>h/2+.35);
-  for(const [,l,,,r] of decks)for(let j=0;j<=100;j++){
-    const t=j/100,x=l[0]+(r[0]-l[0])*t;
-    for(const z of [-325.63,-325.27,-324.96]){
-      const y=W.ground(x,z)+academyLift(x,z,W.ground,base);
-      assert.ok(close(y,l[1]+(r[1]-l[1])*t));
-      if(x<297.27)assert.ok(clear(x,z),[x,z].join());
+  const decks=f.planes.filter(([m,a,b,c,d,n])=>m==='plain'&&a[0]>=258.35&&a[0]<264&&a[2]<-380&&n[1]>.95);
+  assert.equal(decks.length,4);
+  const height=(x,z)=>W.ground(x,z)+academyLift(x,z,W.ground);
+  const clear=(x,z)=>f.solids.every(([u,v,w,h])=>Math.abs(x-u)>w/2+.36||Math.abs(z-v)>h/2+.36);
+  for(const [,a,b,c,d] of decks){
+    assert.ok(Math.abs(b[1]-a[1])/(b[2]-a[2])<.081);
+    for(let i=0;i<16;i++){
+      const t=i/16,x=(a[0]+d[0])/2,z=a[2]+(b[2]-a[2])*t;
+      assert.ok(close(height(x,z),a[1]+(b[1]-a[1])*t));
     }
   }
-  for(const z of [-325.32,-325.74,-326.07]){
-    assert.ok(clear(295.62,z));
-    assert.ok(close(W.ground(295.62,z)+academyLift(295.62,z,W.ground,base),base+1.13));
+  const route=[[257.55,-373.95],[259.12,-373.95],[259.12,-393.43],[261.49,-393.43],
+    [261.49,-382.61],[262.61,-382.61],[262.61,-373.95],[264.1,-373.95]];
+  const base=height(...route[0]);
+  let prev=base;
+  for(let i=1;i<route.length;i++){
+    const [x,z]=route[i-1],[X,Z]=route[i];
+    for(let j=0;j<=200;j++){
+      const u=x+(X-x)*j/200,v=z+(Z-z)*j/200,h=height(u,v);
+      assert.ok(clear(u,v),[u,v].join());
+      assert.ok(h>=prev-.00001&&h-prev<.01);
+      prev=h;
+    }
   }
-  assert.ok(f.signs.some(([t,x,y,z,r,w,h,o])=>!t&&x===304.3&&y>base+5.42&&typeof o.draw==='function'));
-  for(const x of [283,295,303,317,324,330])for(const z of [-318.4,-320.2])assert.ok(clear(x,z));
+  assert.ok(close(prev-height(259.12,-380.7),1.26));
+  assert.ok(f.signs.some(([t,x,y,z,r,w,h,o])=>!t&&close(z,-373.95)&&y>base+5.42&&typeof o.draw==='function'));
+});
+
+test('the ridge, seams, hood banks and paired vents sit on the 5773 roof',()=>{
+  const f=fixture(),h=top(5773);
+  makeAcademyHall(f.env);
+  const seams=f.planes.filter(([m,a,b,c,d,n])=>m==='white'&&n[1]>.9&&
+    a[1]>h.top&&close(Math.abs(a[0]-d[0]),.108));
+  assert.equal(seams.length,41*20);
+  const hood=f.boxes.filter(([,x,y,z,w])=>close(w,1.184)&&y>h.top&&z<-350);
+  assert.equal(hood.length,12);
+  for(const [m,x,y,z] of hood)assert.ok(W.inside(h.p,x,z)&&close(y,h.top+.271));
+  const ridge=f.boxes.find(([,x,y,z,w])=>close(w,47.07)&&close(z,-376));
+  assert.ok(ridge&&ridge[2]>h.top+2.8);
+  const flues=f.boxes.filter(([,x,y,z,w])=>close(w,1.15)&&close(y,h.top+5.67));
+  assert.equal(flues.length,8);
+});
+
+test('the Secondary crest faces the Gate 5 crossing above the clear lobby aisle',()=>{
+  const f=fixture();
+  makeAcademyHall(f.env);
+  const axis=306.75;
+  const [,x,y,z,yaw,w]=f.signs.find(([text])=>text==='SECONDARY');
+  assert.ok(close(x,axis)&&yaw===Math.PI&&z<-291.5);
+  const panel=f.boxes.find(([,a,b,c,d,h,e])=>a===x&&b<y&&b+h>y&&d>w&&c-e/2>z&&c-e/2<z+.05);
+  assert.ok(panel);
+  assert.ok(f.signs.some(([m,u,v,t,,,,opts])=>!m&&x===u&&z===t&&v>y&&typeof opts.draw==='function'));
+  const clear=(u,v)=>f.solids.every(([a,b,d,e])=>Math.abs(a-u)>d/2+.36||Math.abs(b-v)>e/2+.36);
+  for(let v=-310.4;v<=-284.49;v+=.072)for(const u of [axis-1,axis,axis+1])assert.ok(clear(u,v));
+  for(let u=267;u<331;u+=.075)assert.ok(clear(u,-308.5));
+  for(const s of [-1,1]){
+    assert.ok(!clear(axis+s*6.54,-292.513));
+    assert.ok(!clear(axis+s*1.966,-291.418));
+    assert.ok(f.signs.some(([m,u,,t])=>m===(s===1?'中':'学')&&s*(u-x)>0&&t===z));
+  }
 });

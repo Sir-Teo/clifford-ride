@@ -1789,7 +1789,7 @@ export function makeBuildings(){
       const k=portico?2:entry||retail?1:0,y0=hi+fh*k;
       // The foundation here reaches above the classroom floor. Cut its
       // stone band as well as the plaster, after recording the bike wall.
-      if(academy===5775&&internationalDoorWall(Q,a,b,n,hi,top+par,hi,lin('#efece2'))){
+      if(academy===5774&&internationalDoorWall(Q,a,b,n,hi,top+par,hi,lin('#efece2'))){
         W(Q,lo,hi,0,L/3,0,(hi-lo)/3,stone);
         continue;
       }

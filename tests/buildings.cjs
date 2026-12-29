@@ -18,6 +18,7 @@ const path=require('node:path');
     const result=await page.evaluate(async()=>{
       const W=await import('./world.js'),T=await import('./lib/three.module.min.js');
       const {makeLandmarks}=await import('./landmarks.js');
+      const {westPaver}=await import('./west-park.js');
       const {terraceDoorIndex}=await import('./terrace-doors.js');
       const {hasEntrance}=await import('./architecture.js');
       const [data]=await Promise.all([fetch('./data/world.json').then(r=>r.json()),W.loadTextures(true)]);
@@ -27,6 +28,9 @@ const path=require('node:path');
       await junction.decode();
       setLuyiReflection(junction);
       W.setData(data);W.prepRoads();W.makeMaterials();
+      // The school forecourts use these pavers even when the commercial
+      // lanes that usually initialise the material are outside this test.
+      W.mats.westPaver=westPaver();
       const match=terraceDoorIndex(data.yards,W.rng);
       const aligned=new Set(),projecting=new Set(),solariums=new Set(),quad=W.Buf.prototype.quad;
       let upstairs=0;
@@ -258,8 +262,8 @@ const path=require('node:path');
         ['learnTrack',[236,101,-582],[310,37,-447],false],
         ['learnHall',[293,36,-452],[300,40,-397],false],
         ['learnEnd',[245,34,-374],[265,39,-374],false],
-        ['learnRec',[303,34,-298],[304,36,-327],false],
-        ['learnWing',[295,40,-303],[338.5,43,-307.75],false],
+        ['learnRec',[247,33.5,-372],[264.45,34.5,-373.95],false],
+        ['learnWing',[304.5,36,-296],[304.5,43,-327],false],
         ['learnPool',[346,39,-219],[367,43,-279.5],false],
         ['learnTheatre',[356,39,-224],[362,38,-194],false],
         ['learnStand',[346,37,-235],[380,36,-235],false],

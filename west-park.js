@@ -44,11 +44,14 @@ function cladding(paving){
   return new T.MeshStandardMaterial({map,roughness:.92,vertexColors:true,side:T.DoubleSide});
 }
 
+// Also used on the permeable paving at the school entrances.
+export const westPaver=()=>cladding(true);
+
 // The lower walls and columns are physical. The outer glass envelope
 // overhangs the parking strip and is visible on the map one storey up.
 export function westPark({ground,buf,lin,box,solid,tops,mats}){
   mats.westBrick=cladding(false);
-  mats.westPaver=cladding(true);
+  mats.westPaver=westPaver();
   const roofs=westParkRoofs(ground),items=[],bays=[];
   for(let i=0;i<westParkPlan.length;i++){
     const [x,z,w,d,yaw]=westParkPlan[i],a=w/2,b=d/2,c=Math.cos(yaw),s=Math.sin(yaw);

@@ -1,0 +1,11 @@
+# Two gym details in the 2019 graduation film
+
+The [Clifford International School film](https://www.bilibili.com/video/BV1w4411K7jb/) cuts between rooms. It gives good views of the equipment but leaves the floor and connecting route uncertain. The game keeps the [green hall](badminton.md), [timber gym](school-arena.md) and [weight room](school-fitness.md) separate.
+
+[Face the hanging flags](https://teozeng.dev/clifford-ride/#school/hall/7) and compare [08:48–08:50](https://www.bilibili.com/video/BV1w4411K7jb/?t=528). The green floor, pale piers, exposed dark trusses and hanging lights match the school’s badminton photograph. Two dark portable basketball supports stand at the wall. A white board and folded red frames are visible on the left. On the right are a rack of light and yellow garments and a dark bin. [10:15](https://www.bilibili.com/video/BV1w4411K7jb/?t=615) shows lime seats beside that corner. The model interprets the garments as practice bibs. It keeps the badminton nets in play as seen in the school’s photograph.
+
+[Look up through the basket](https://teozeng.dev/clifford-ride/#school/hall/8) and compare [12:39](https://www.bilibili.com/video/BV1w4411K7jb/?t=759). White loops hang from a red rim and give way to a red diamond mesh. The short clip does not establish which basket was filmed. The [model](../school-hall-film.js) repeats that net on both parked baskets. The court stripes remain fixed. The bay depths, spacing, flag sizes and equipment counts are estimates.
+
+[Look across the pulleys](https://teozeng.dev/clifford-ride/#school/fitness/7) at [12:30](https://www.bilibili.com/video/BV1w4411K7jb/?t=750). Two left wheels sit behind a sloping dark frame. A third hangs from a short upper bracket and a fourth stands off the right upright. The bolt heads, circular plates, diagonal brace and crossing cables inform the overhead rack on the pulldown station. The green and orange area behind the frame is unclear. The game uses a simple graphic there. The film does not identify the machine or show the rest of this room.
+
+Run `node --test tests/school-badminton.test.mjs tests/school-fitness.test.mjs tests/school-tour.test.mjs` for both graphics profiles, the walk behind the courts, the bench and cable-machine aisles, camera clearance and texture disposal.

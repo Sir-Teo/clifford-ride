@@ -71,7 +71,7 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact',shots=pr
       await p.keyboard.down('w');
       const forward=await tick(6);
       await p.keyboard.up('w');
-      assert.ok(Math.abs(forward.z-here.z)>.48,'centre aisle '+s);
+      assert.ok(Math.abs(forward.x-here.x)>.48&&Math.abs(forward.z-here.z)<.03,'centre aisle '+s);
       await p.click('#campusButton');
       assert.equal(await p.getAttribute('#showcase','aria-pressed'),'true');
       assert.ok(await p.locator('[data-site="'+s+'"]').evaluate(b=>b.classList.contains('related')));

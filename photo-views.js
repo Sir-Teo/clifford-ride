@@ -33,6 +33,8 @@ export function cloudCover(hash){
   if(hash==='#schoolarch'||hash==='#splashpool'||hash==='#lowgardens')return .53;
   if(hash==='#courtyardplay'||hash==='#lobbydoors')return .69;
   if(hash==='#tortoise')return .55;
+  if(hash==='#rise2019')return .84;
+  if(hash==='#grad2019'||hash==='#plaza2019')return .52;
   if(hash==='#brickwalk')return .37;
   return 0;
 }
@@ -43,6 +45,7 @@ export function cloudCover(hash){
 // reaching the paving between the two figures. All distances are metres.
 export const photoDaylight={
   '#buses2022':{exposure:1.14,saturation:.93,lift:[.016,.017,.019],haze:.0023},
+  '#rise2019':{exposure:1.1,saturation:.86,lift:[.009,.009,.01]},
   '#grad2019':{exposure:1.16,saturation:.86,lift:[.011,.012,.013]},
   '#lakeview':{exposure:.94,saturation:.95,lift:[.005,.006,.007]},
   '#hedgewalk':{exposure:1.035,saturation:.93,lift:[.016,.017,.024],haze:.0055},
@@ -175,6 +178,8 @@ export const schoolFilmViews={
   '#palms2018':['CA · Twin palms','CA · 花架双椰','#campus/courtyard'],
   '#stool2018':['CA · Blue stool','CA · 广场蓝凳','#campus/upper'],
   '#play2018':['CA · Football on the lawn','CA · 草坪足球','#campus/kick'],
+  '#rise2019':['Drone ascent · International 2019','国际楼 · 无人机升空 2019','#campus/international'],
+  '#plaza2019':['Small Plaza · 360° turn 2019','小广场 · 360° 环视 2019','#campus/international'],
   '#grad2019':['Graduation · International 2019','毕业季 · 国际楼 2019','#campus/international'],
   '#sideline2019':['Graduation · Court walk','毕业季 · 球场步道','#campus/southcourts'],
   '#north2019':['Sports day · North bend','运动会 · 北弯道','#campus/field'],
@@ -473,7 +478,9 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     case '#palms2018':return standing(314,-160,ground(314,-160)+0.62,132*Math.PI/180,-4*Math.PI/180,29,38,59);
     case '#stool2018':return standing(297.3,-150.18,ground(297.3,-150.18)+.284,-16*Math.PI/180,-1.28*Math.PI/180,16,36,56);
     case '#play2018':return standing(302.955,-164.03,ground(302.955,-164.03)+0.492,-166.9*Math.PI/180,-1.03*Math.PI/180,6,31,48);
-    case '#grad2019':return {...standing(312,-319,ground(312,-319)+.31,-88*Math.PI/180,-25*Math.PI/180,26,59,85),
+    case '#rise2019':return standing(304.5,-295,ground(304.5,-295)+3.87,0,0,32,32.2,43);
+    case '#plaza2019':return standing(304.5,-309,ground(304.5,-309)+2.31,0,4*Math.PI/180,14,63,83);
+    case '#grad2019':return {...standing(293.25,-301,ground(293.25,-301)+.31,-1.5*Math.PI/180,-23*Math.PI/180,26,60,85),
       portrait:{turn:20,down:1}};
     case '#sideline2019':return standing(387,-339.35,ground(387,-339.35)+1.37,87.80000000000001*Math.PI/180,-0.65*Math.PI/180,34,35.6,56);
     case '#north2019':return standing(276,-555,ground(276,-555)+4.61,-29*Math.PI/180,5*Math.PI/180,34,49,74);

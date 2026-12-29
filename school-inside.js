@@ -89,6 +89,9 @@ export function schoolInside(S,avatar,compact){
 // When a straight line would point across a void or through the back of
 // a stage, aim for the next turn on the way back to the same exit mat.
 function wayBack(id,{x,y,z}){
+  // Leave the shelf rows or the reading tables along their own aisles
+  // before pointing across the room at the door.
+  if(id==='shelves'&&(z<3.32||z>4.93))return [x,4.18];
   if(id==='well'){
     if(y>0){
       if(x> -5.12&&z>9.36)return [-5.78,11.48];

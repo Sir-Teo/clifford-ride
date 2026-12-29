@@ -1,3 +1,4 @@
+import {xueyuanVan} from './xueyuan-van.js';
 import {rackTruck} from './qingyi-flatbed.js';
 import {streetProbe} from './street-probe.js';
 import {vehiclePlateSheet} from './assets.js';
@@ -92,6 +93,7 @@ function glazing(street,level){
   };
 }
 const models={
+  xueyuanVan:{name:'学院路 silver van',build:xueyuanVan,paint:0x9da7b0,row:.5},
   flatbed:{name:'七街 rack truck',build:rackTruck,paint:0xe9e1ca,row:.5},
   roadster:{name:'White roadster',build:roadster,paint:0xf5f7f8,row:.5},
   saloon:{name:'White saloon',build:gardenSaloon,paint:0xfafaf8,row:.5},

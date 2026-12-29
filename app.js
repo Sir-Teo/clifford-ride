@@ -186,7 +186,7 @@ import {academyBlocked,academyLift} from './academy-site.js';
 import {dormCourtBlocked,dormCourtLift} from './dorm-court.js';
 import {dormBlocked,dormLift} from './academy-dorms.js';
 import {academyPlazaBlocked,setPlaza2018} from './academy-plaza.js';
-import {schoolBusYard} from './school-buses.js';
+import {schoolBusYard,graduationBus} from './school-buses.js';
 import {schoolLink,schoolRooms} from './school-tour.js';
 import {yardLanding} from './lower-court.js';
 import {academyLook} from './academy-ride.js';
@@ -352,7 +352,8 @@ import {drawTrail} from './school-trail-map.js';
 import {trailGuide} from './school-trail.js';
 import {galleryMap} from './school-gallery-map.js';
 import {teachingLayer} from './school-international.js';
-import {frontX,frontZ,classX,floors,lastFloor} from './international-plan.js';
+import {entranceX,entranceZ,toGallery} from './international-axis.js';
+import {classX,floors,lastFloor} from './international-plan.js';
 import {schoolDoor,schoolStart} from './school-door.js';
 import {lampDimensions} from './traffic-lighting.js';
 import {fuhuaSurface} from './fuhua-paving.js';
@@ -377,6 +378,7 @@ import {speedHumps,drawHump,humpField} from './speed-humps.js';
 import {setGardenReflection,setGardenPlates,setGardenPapers} from './garden-no2-finish.js';
 import {gardenDaylight,phoneShadow} from './garden-daylight.js';
 import {panDuration,streetPan,panOffset} from './garden-pan.js';
+import {schoolRise,riseDuration,plazaTurn,turnDuration} from './school-rise.js';
 import {gardenBayBlocked,gardenBlocked,gardenCanopy,gardenScooters,gardenSpaces,gardenTrees,gardenTurf,gardenView,gardenLook,gardenFov,portraitBalcony,replacedGardenBuilding,villas} from './garden-lane.js';
 import {schoolGarageLift,blocksSchoolGarage,blocksSchoolCanopy,schoolLaneX} from './school-garage.js';
 import {compactSite,compactLandmarks,makeLandmarks,canopyLamps,lakeItems,westItems,estatesPlants,clubPlants,mingjiaTrees,yuxiuTrees,hilltopTrees,banshanTrees,mingduTrees,huoliTrees,breezeTrees,shoreGround,equGround,hupanPlants,kangyiPlants,haiqingPlants,yuePlants,shanPlants,hujingPlants,cquPlants,bquPlants,aquPlants,blocksDquPath,blocksQingyiPath,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
@@ -1753,10 +1755,11 @@ await step(96);
 // interfaces all use h=0 looking north. Movement is camera-relative.
 const deck=createDeck(W);
 let upstairs=false;
-const buses=schoolBusYard(S);
+const buses=schoolBusYard(S),coach=graduationBus(S);
+const busBlocked=(x,z,r)=>buses.blocked(x,z,r)||coach.blocked(x,z,r);
 const lawn=D.academy&&lawnPlay(S,ground,surf);
-let coachWalk=location.hash==='#campus/coaches';
-const door=D.academy?schoolDoor(S,ground,compact,W.tops.find(t=>t.academy===5775)?.lo):null;
+let coachWalk=location.hash==='#campus/coaches',graduationWalk=false;
+const door=D.academy?schoolDoor(S,ground,compact,W.tops.find(t=>t.academy===5774)?.lo):null;
 const player={x:0,z:0,h:0,v:0,y:0,dist:0,dx:0,dz:0,on:null};
 let mode='air',look={x:0,y:0},placed=false,run=false,zoom=1;
 let readyToDress=false;
@@ -1781,7 +1784,7 @@ const follow=followCamera((x,z,eye)=>{
   return eye>ground(x,z)+.29&&clearFoot(x,z,.18);
 });
 function clearFoot(x,z,r){
-  if(buses.blocked(x,z,r))return false;
+  if(busBlocked(x,z,r))return false;
   for(const [a,b,c,d] of wallH.get(x,z)){
     const u=c-a,v=d-b,t=clamp(((x-a)*u+(z-b)*v)/(u*u+v*v||1),0,1);
     if((x-a-t*u)**2+(z-b-t*v)**2<r*r)return false;
@@ -1798,9 +1801,9 @@ function clearFoot(x,z,r){
 // Resolve contact along the actual tangent. Axis-only movement leaves
 // players stuck against a diagonally parked car or a sloping kerb.
 function slide(x,z){
-  if(buses.blocked(x,z,.285)){
-    if(buses.blocked(x,player.z,.285))x=player.x;
-    if(buses.blocked(x,z,.285))z=player.z;
+  if(busBlocked(x,z,.285)){
+    if(busBlocked(x,player.z,.285))x=player.x;
+    if(busBlocked(x,z,.285))z=player.z;
   }
   // At the southeast opening the graded pavement meets the running deck.
   // Hand over at the edge itself in either direction, never through a rail.
@@ -1949,28 +1952,30 @@ const viewMin=()=>{
 const lk={...(homeAir||sitePreset||(atGarden?gardenView:overview))},goal={...lk};let fly=null;
 // Explicit play keeps bookmarks still, including on reduced-motion devices.
 const panTime=$('panTime'),panPlay=$('panPlay');
-panTime.max=panDuration;
+const clipLength=()=>stopHash==='#rise2019'?riseDuration:stopHash==='#plaza2019'?turnDuration:panDuration;
 let panSeconds=0,panPlaying=false;
 function panLabel(){
-  const label=panPlaying?['Pause','暂停']:panSeconds>=panDuration?['Replay','重播']:['Play','播放'];
+  const label=panPlaying?['Pause','暂停']:panSeconds>=clipLength()?['Replay','重播']:['Play','播放'];
   panPlay.textContent=label[lang==='zh'?1:0];
 }
 function panUI(){
-  const active=gardenHash==='#pan18';
+  const rise=stopHash==='#rise2019',active=rise||stopHash==='#plaza2019'||gardenHash==='#pan18';
   $('panControls').hidden=!active;
   $('gardenStop').querySelector('b').hidden=active;
   if(!active)return;
-  panTime.setAttribute('aria-label',lang==='zh'?'全景进度（秒）':'Pan position in seconds');
+  panTime.max=clipLength();
+  panTime.setAttribute('aria-label',rise?(lang==='zh'?'航拍进度（秒）':'Flight position in seconds'):
+    (lang==='zh'?'全景进度（秒）':'Pan position in seconds'));
   panLabel();
   $('panReadout').textContent=panSeconds.toFixed(1)+' s';
 }
 function seekPan(t){
-  panSeconds=Math.min(panDuration,t);
-  const angles=streetPan(panSeconds);
+  panSeconds=Math.min(clipLength(),t);
+  const angles=gardenHash==='#pan18'?streetPan(panSeconds):sitePreset;
   Object.assign(lk,angles);Object.assign(goal,angles);
   panTime.value=panSeconds;
   $('panReadout').textContent=panSeconds.toFixed(1)+' s';
-  if(panSeconds>=panDuration)stopPan();
+  if(panSeconds>=clipLength())stopPan();
 }
 function stopPan(){
   if(!panPlaying)return;
@@ -1979,7 +1984,7 @@ function stopPan(){
 }
 panPlay.onclick=()=>{
   if(panPlaying)return stopPan();
-  if(panSeconds>=panDuration)seekPan(0);
+  if(panSeconds>=clipLength())seekPan(0);
   panPlaying=true;panLabel();
 };
 panTime.oninput=()=>{
@@ -2048,11 +2053,15 @@ $('gardenRide').onclick=()=>{
     audio();
     const start=stopHash==='#lakeview'?'#lakewalk':
       stopHash==='#brickwalk'?'#brickride':stopHash==='#tortoise'?'#parkride':landmarkViews[stopHash]?.[2];
-    if(start)placePlayer(rideStart(start)||campusStart(start));
+    // Keep the selected direction when stepping out of the 360° turn.
+    const square=stopHash==='#plaza2019';
+    if(square)placePlayer({id:'plaza2019',x:304.5,z:-309,h:-plazaTurn(panSeconds)});
+    else if(start)placePlayer(rideStart(start)||campusStart(start));
     else land(sitePreset.x,sitePreset.z,-sitePreset.yaw);
     if(fly){
       fly.T=.01;
-      if(start)bookmark(start);
+      if(square)bookmark(viewHash('bike',player.x,player.z,player.h));
+      else if(start)bookmark(start);
     }
     cvs.focus({preventScroll:true});
     return;
@@ -2066,6 +2075,7 @@ $('gardenRide').onclick=()=>{
   if(fly)fly.T=.01;
 };
 $('gardenMap').onclick=()=>{
+  stopPan();
   if(stopHash){
     stopHash='';sitePreset=null;
     cam.fov=rideFov;cam.updateProjectionMatrix();
@@ -2231,6 +2241,7 @@ function placePlayer(start){
   driving.park();
   if(start.id==='kick')lawn?.reset();
   coachWalk=start.id==='coaches';
+  graduationWalk=start.id==='plaza2019';
   trailTarget=start.target;
   interiors?.release();
   start=safeStart(start);
@@ -2243,9 +2254,10 @@ function placePlayer(start){
 function airCam(P,Q){
   // At a photo location, keep the eye on its landing or in the lane.
   // Rotating about the target or dollying would pass through the house.
+  const rise=stopHash==='#rise2019'?schoolRise(panSeconds):null;
   const eye=atGarden?(sitePreset||gardenView):lk;
   const {dx,dy,dz}=gardenHash==='#pan18'?panOffset(panSeconds):{dx:0,dy:0,dz:0};
-  const y=ground(eye.x+dx,eye.z+dz)+(sitePreset?.focus??0)+dy;
+  const y=ground(eye.x+dx,eye.z+dz)+(sitePreset?.focus??0)+dy+(rise?.height??0);
   const p=sitePreset?.clearance?streetPitch(eye,sitePreset):eye.p;
   P.set(eye.x+dx+Math.sin(eye.yaw)*Math.cos(p)*eye.d,y+Math.sin(p)*eye.d,
     eye.z+dz+Math.cos(eye.yaw)*Math.cos(p)*eye.d);
@@ -2265,12 +2277,15 @@ function airCam(P,Q){
     v0.set(-Math.sin(yaw)*Math.cos(tilt),-Math.sin(tilt),-Math.cos(yaw)*Math.cos(tilt)).add(P);
   }else v0.set(lk.x,y,lk.z);
   mx.lookAt(P,v0,UP);Q.setFromRotationMatrix(mx);
-  if(gardenHash==='#pan18')Q.multiply(q0.setFromAxisAngle(v1.set(0,0,-1),lk.roll));
+  if(rise)Q.multiply(q0.setFromAxisAngle(v1.set(1,0,0),rise.tilt));
+  else if(stopHash==='#plaza2019')Q.premultiply(q0.setFromAxisAngle(UP,plazaTurn(panSeconds)));
+  else if(gardenHash==='#pan18')Q.multiply(q0.setFromAxisAngle(v1.set(0,0,-1),lk.roll));
   else if(sitePreset?.bankRoll)Q.multiply(q0.setFromAxisAngle(v1.set(0,0,1),sitePreset.bankRoll));
 }
 function start(to){
   afternoonWalk(!!door&&to==='ride'&&schoolWeight(player.x,player.z)>.5);
   if(sitePreset&&to==='ride'){
+    stopPan();
     const resetSky=daylightCloud()||stopHash==='#laundry';
     stopHash='';
     if(sitePreset.fov){cam.fov=rideFov;cam.updateProjectionMatrix()}
@@ -2436,6 +2451,7 @@ function ui(){
   // temporary flight over the map should preserve the walk on return.
   setPlaza2018(['#plaza2018','#flag2018','#play2018','#stool2018','#palms2018'].includes(stopHash));
   if(stopHash==='#play2018')lawn?.reset();
+  coach.show(stopHash==='#plaza2019'||graduationWalk&&(fly?.to??mode)==='ride');
   buses.show(stopHash==='#buses2022'||coachWalk&&(fly?.to??mode)==='ride');
   document.body.classList.remove('clearPhoto');
   const air=mode==='air',garden=(atGarden||!!stopHash)&&air&&!fly;
@@ -2449,7 +2465,7 @@ function ui(){
   if(inPhotos)$('gardenStop').querySelector('b').textContent=lang==='zh'?'祈福新邨 · 实景视角':'Clifford Estates';
   const film=filmSources[stopHash];
   setFilmSource($('filmSource'),film,lang==='zh');
-  $('gardenStop').querySelector('b').hidden=!!film;
+  $('gardenStop').querySelector('b').hidden=!!film||gardenHash==='#pan18';
   $('gardenRide').textContent=lang==='zh'?'附近步行':'Walk nearby';
   $('gardenMap').textContent=lang==='zh'?'鸟瞰':'Aerial view';
   const viewpoints=$('gardenFacing');
@@ -2488,7 +2504,7 @@ function toggleDrive(){
   }else{
     if(!driving.enter(player,mode==='air'?goal:player,headlights()))return;
     mode='ride';placed=true;
-    upstairs=coachWalk=false;
+    upstairs=coachWalk=graduationWalk=false;
     look.x=look.y=walkDistance=0;
     endTrail();
     afternoonWalk(!!door&&schoolWeight(player.x,player.z)>.5);
@@ -2696,7 +2712,7 @@ function streetMini(school,guide){
     const mark=(x,z)=>{
       mini.fillRect(x-5,z-5,10,10);mini.strokeRect(x-5,z-5,10,10);
     };
-    mark(frontX,frontZ);
+    mark(entranceX,entranceZ);
     mark(schoolStart.x,-125.1);mark(schoolStart.x,-95.4);
     for(const d of entrances)if(!d.inside)mark(d.x,d.z);
   }
@@ -2790,11 +2806,11 @@ function hud(){
     nm=names(entry.id)[lang==='zh'?1:0];
     t=lang==='zh'?'走到门前即可进入':'Walk up to the door to enter';
   }else if(door?.wing.inside(x,z)){
-    const i=door.wing.storey(player),zh=lang==='zh',d=x>classX-.24&&door.wing.lessonAt(z,i);
+    const i=door.wing.storey(player),zh=lang==='zh',d=toGallery(x,z).x>classX-.24&&door.wing.lessonAt(x,i);
     const title=zh?'国际楼':'International',floor=zh?(i+1)+'楼':(i+1)+'F';
     nm=d?d.no+' · '+d[lang]:i?title+' · '+floor:(zh?'国际楼长廊':'International Building');
     if(door.wing.onSteps(x,z)){
-      const lower=door.wing.flightAt(z,player.y)+1;
+      const lower=door.wing.flightAt(x,player.y)+1;
       nm=zh?'国际楼楼梯':'International stairs';
       t=zh?lower+'楼  ↔  '+(lower+1)+'楼':lower+'F  ↔  '+(lower+1)+'F';
     }else if(d)t=title+' · '+floor+(d.grade?'  ·  '+(zh?d.grade+' 年级':'Grade '+d.grade):'');
@@ -2802,14 +2818,14 @@ function hud(){
       const numbers=floors[i].map(d=>d.no).join(' / ');
       t=numbers+(i===lastFloor?'   ↓ 4F':'   ↑ '+(i+2)+'F   ↓ '+i+'F');
     }else t=zh?'104–108  ·  沿金色箭头上楼':'104–108  ·  Gold arrow to stairs';
-  }else if(door&&x>246.2&&x<317&&Math.abs(z-frontZ)<(x<=267?5.7:2.5)){
+  }else if(door&&x>246.2&&x<317&&Math.abs(z+307.75)<(x<=267?5.7:2.5)){
     nm=x<267?(lang==='zh'?'5号门':'Gate 5'):(lang==='zh'?'小广场':'Secondary plaza');
-    t=lang==='zh'?'向东步行至国际楼':'Walk east to the International Building';
+    t=lang==='zh'?'国际楼在小广场北侧':'International is on the north side of the plaza';
     if(school?.id==='wicket'&&x<258.8&&Math.abs(z-school.z)<1){
       nm=school[lang];
       t=lang==='zh'?'经过岗亭后左转，前往小广场':'Turn left past the booth for the plaza';
     }
-  }else if(door&&x>frontX-10&&x<frontX&&Math.abs(z-frontZ)<4){
+  }else if(door&&z<entranceZ+16&&z>entranceZ&&Math.abs(x-entranceX)<5){
     nm=lang==='zh'?'国际楼':'International Building';
     t=lang==='zh'?'沿台阶走进教学楼':'Walk up the steps to the classrooms';
   }else if(door?.inside(x,z)&&z>=-115.5){
@@ -2915,7 +2931,7 @@ function renderWorld(){
   if(mode!=='ride'||fly||!door?.wing.inside(x,z))return PO.render(S,sdir);
   // Light reflected off pale plaster and tiles replaces the lawn bounce
   // gradually. Keep the bright view back through the entrance continuous.
-  const mask=cam.layers.mask,power=hemi.intensity,k=clamp((x-frontX)/2,0,1);
+  const mask=cam.layers.mask,power=hemi.intensity,k=clamp((entranceZ-z)/2,0,1);
   wingSkyBackup.copy(hemi.color);streetBounce.copy(hemi.groundColor);
   hemi.groundColor.lerp(plasterLight,.89*k);
   hemi.color.lerp(plasterLight,(time===2?.77:.37)*k);
