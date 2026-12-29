@@ -6,7 +6,7 @@ const assert=require('node:assert/strict');
 async function run(){
   const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8793/');
   assert(['127.0.0.1','localhost','[::1]'].includes(url.hostname));
-  const phone=!!process.env.WEBKIT;
+  const phone=!!process.env.WEBKIT,ground=process.env.RANGE==='ground';
   const browser=await (phone?webkit:chromium).launch(phone?{}:{
     executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
   });
@@ -21,19 +21,32 @@ async function run(){
       let seed=66;
       Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
     });
-    await page.route('**/instance-view.js',async r=>{
+    if(ground)await page.route('**/static-range.js',async r=>{
+      const response=await r.fetch();
+      const body=(await response.text()).replace('eye=reach&&','eye=!window.unlimited&&reach&&');
+      await r.fulfill({response,body});
+    });
+    else await page.route('**/instance-view.js',async r=>{
       const response=await r.fetch();
       const body=(await response.text()).replace('export function trafficRange(mesh){',
         'export function trafficRange(mesh){(window.trafficMeshes??=[]).push(mesh);');
       await r.fulfill({response,body});
     });
-    url.searchParams.set('quality',phone?'compact':process.env.QUALITY||'compact');
+    url.searchParams.set('quality',ground?'full':phone?'compact':process.env.QUALITY||'compact');
     url.hash='campus/gardengate';
     await page.goto(url.href);
     await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:90000});
     let saved=0;
-    for(const pose of [[-398,-808,255,-6,73,2.15],[-445,-786,36,-6,72,2.1],[554,859,344,-4,64,2.06],
-      [307.65,-135,0,2,67,1.68],[-1106.68,354.7,113,31,47,1.21],[590,-897,41,30,71,1.7]]){
+    const poses=ground?[
+      [277,872,2,-7,72,2.5],[-338,-255,116,-3,65,1.9],[-478,77,273,0,49,1.69],
+      [-1116.3,351.4,89,22,66,1.58],[307.65,-135,0,2,67,1.68],[259.2,-748.6,90,0,68,1.7],
+      [221,385,180,-7,70,3],[0,0,0,-63,65,440],[200,-832,178,4,67,1.8],
+      [417.78,-907.48,175,12,55,2.25],[-310,91,163,-5,45,1.75],[547,151,210,5,61,2],
+      [201,-459,120,0,68,2.35],[305,875,345,0,60,3],[279,885,354,-3,70,6],
+      [214,0,185,2,65,2],[487,144,45,2,61,2],[-1106.68,354.7,113,31,47,1.21]
+    ]:[[-398,-808,255,-6,73,2.15],[-445,-786,36,-6,72,2.1],[554,859,344,-4,64,2.06],
+      [307.65,-135,0,2,67,1.68],[-1106.68,354.7,113,31,47,1.21],[590,-897,41,30,71,1.7]];
+    for(const pose of poses){
       const stats=await page.evaluate(async([x,z,hdg,v,fov,h])=>{
         const W=await import('./world.js');
         const {cam,R,player}=ride,gl=R.getContext();
@@ -41,6 +54,8 @@ async function run(){
         for(let i=0;i<5;i++)ride.tick(.05);
         cam.position.set(x,W.ground(x,z)+h,z);
         cam.rotation.set(v*Math.PI/180,-hdg*Math.PI/180,0,'YXZ');
+        if(h>=20)cam.near=h*.05;
+        else cam.near=.1;
         cam.fov=fov;cam.updateProjectionMatrix();cam.updateMatrixWorld();
         const frame=()=>{
           R.shadowMap.needsUpdate=true;ride.render();
@@ -49,13 +64,15 @@ async function run(){
           gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
           return {calls,triangles,pixels};
         };
-        const meshes=window.trafficMeshes;
+        const meshes=window.trafficMeshes||[];
+        window.unlimited=true;
         const hooks=meshes.map(({onBeforeRender,onBeforeShadow})=>({onBeforeRender,onBeforeShadow}));
         const noop=()=>{};
         for(const m of meshes)m.onBeforeRender=m.onBeforeShadow=noop;
         frame();
         const a=frame();
         meshes.forEach((m,i)=>Object.assign(m,hooks[i]));
+        window.unlimited=false;
         const b=frame();
         let delta=0;
         for(let i=0;i<a.pixels.length;i++)if(a.pixels[i]!==b.pixels[i])delta++;

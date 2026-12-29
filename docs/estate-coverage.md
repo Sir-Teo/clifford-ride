@@ -96,6 +96,14 @@ Walk east across the zebra by the 迎风阁 shuttle shelter, then turn right. Th
 | 3 | [福怡路 crossing](../index.html#survey/-478/77/273/0/49/1.69) | [Trackside stop](fuyi-school.md) with two signs. The small text is unresolved. |
 | 4 | [迎风阁](../index.html#survey/-1116.3/351.4/89/22/66/1.58) | [Likely tower group](breeze-photo.md) based on the roof frames and palm beds. The exact bay is estimated. |
 
+## Short walks at three boarding areas
+
+* At [迎风阁](breeze-street.md), walk behind the shelter, pass the hydrant near the pool and return on the road side past the hooded bin. The May 2017 photographs support the fittings. This hydrant has a different setting from the contributed photo of the overflowing hydrant.
+* At [福怡路](fuyi-school.md), take the brick path skirting the track and try both links to the beige pavement. Three palms stand behind the parked cars. Small shelter lettering remains unreadable.
+* Follow lane 1098 through the [K/L turn](kornville-court.md#behind-5号站-at-the-kl-lane) behind the 5号站 fence. Parked vehicles are visible in the 2017 views. The turning length and vehicle positions are approximate. Keep to the villa side of the railing.
+
+[The street walk check](../tests/estate-links.cjs) exercises these three routes and checks for sideways deflection around the new furniture, disconnection from the walker and uneven footfalls. Maximum height changes were 2.86, 6.64 and 2.25 cm per tick respectively in both Chromium and touch WebKit.
+
 ## Connected walks and street details
 
 The table follows routes through the game. The linked notes record source dates, model coordinates and the limits of each reconstruction.

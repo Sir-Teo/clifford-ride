@@ -10,7 +10,7 @@ const row=[
   [-5079,808,309,5,[.446,.36,.235]],[-5049,806,291,0,ivory],
   [-5019,803,275,0,ivory]
 ];
-const trees=new Map([[-5193,[-5202,741]],[-5112,[-5112,732]],[-5040,[-5040,731]],[-5001,[-5001,748]]]);
+const trees=new Map([[-5193,[-5228,722]],[-5112,[-5298,728]],[-5040,[-5334,736]],[-5001,[-5001,748]]]);
 
 export function schoolPlan(D){
   if(!D.qiWest||D.fuyiSchool||D.sport?.[1]?.join()!=='track,-597,-110,-505,60'||
@@ -32,9 +32,13 @@ export function schoolPlan(D){
     if(k===4&&((x===-5237&&z===852)||(z===851&&(x===-5113||x===-5051))||
       x===-4893&&(z===662||z===786)))return car(row[cars.length],true);
     if(k===3&&x===-5048&&z===835)return [-5100,768,k,a];
+    // Keep both spurs to the red track walk clear. Preserve tree order
+    // and move broad crowns onto the lawn beyond the two openings.
+    if(k===0&&x===-5001&&z===701)return [-5030,726,k,a];
+    if(k===2&&x===-5012&&z===710)return [-5031,714,k,a];
+    if(k===2&&x===-5012&&z>=775)return [x-8,z===797?741:z-91,k,a];
     if(k===0&&trees.has(x)&&z>780)return [...trees.get(x),k,a];
-    if(k===2&&x===-5012&&z>=775)return [x-8,z-91,k,a];
-    if(k===2&&x< -5000&&z>=804&&z<=806)return [x,746,k,a];
+    if(k===2&&x< -5000&&z>=804&&z<=806)return [x===-5199?-5183:x===-5052?-5028:x,746,k,a];
     return t;
   });
   if(cars.length!==5)return D;
@@ -46,7 +50,13 @@ export function schoolPlan(D){
 
 const left=-521.42,right=-497.5,top=77.42;
 const edge=x=>83.98-(x+492.9)*2.3/210.2;
+// Red path in front of the iron fence. Two short returns descend
+// from the higher beige walk behind the parking apron.
+const ends=[[-521.42,-519.6],[-505.9,-503.8]];
+const trackLift=(x,z)=>.104+.156*Math.max(0,Math.min(1,Math.max(z-73.97,x+501.69)/2));
 export function schoolLift(x,z){
+  if(x>=left&&x<=-499.69&&z>=69&&z<75.97&&
+      (z<=71||ends.some(([a,b])=>x>=a&&x<=b)))return trackLift(x,z);
   if(x>=-486.23&&x<=-483.63&&Math.abs(z-76.7)<=1.61)return .26;
   if(x<left||x>right||z<top-1.45||z>edge(x))return 0;
   return z<top?.26:.147;
@@ -68,6 +78,27 @@ export function schoolPaving({buf,ground,lin,mats},r,surface){
   function quad(key,a,b,c,d,col,n=up){
     const pts=[a,b,c,d];
     buf(key,a[0],a[2]).quad(...pts,n,pts.map(([x,,z])=>[x*.44,z*.44]),col);
+  }
+  const brick=lin('#ba7969');
+  const track=(a,b,l,r,sides)=>{
+    const at=(x,z)=>p(x,z,trackLift(x,z));
+    const q=[at(a,r),at(b,r),at(b,l),at(a,l)];
+    quad('pave',...q,brick);
+    const down=([x,,z])=>p(x,z,-.026);
+    for(const i of sides){
+      const j=(i+1)%4,n=[[0,0,1],[1,0,0],[0,0,-1],[-1,0,0]][i];
+      quad('kerb',q[i],down(q[i]),down(q[j]),q[j],stone,n);
+    }
+  };
+  const stops=[left,-519.6,-516,-512,-509,-505.9,-503.8,-501.69,-499.69];
+  for(let i=1;i<stops.length;i++){
+    const a=stops[i-1],b=stops[i];
+    // Both openings share the north kerb. The first has a west end-cap.
+    track(a,b,69,71,a===left?[2,3]:a===ends[1][0]?[2]:[0,2]);
+  }
+  for(const [a,b] of ends){
+    track(a,b,71,73.97,[1,3]);
+    track(a,b,73.97,75.97,[1,3]);
   }
   // Bridge the grass gap between the two existing island pavements.
   const landing=(x,z)=>p(x,z,.263);
@@ -128,4 +159,8 @@ export function schoolFurniture(W){
     box('metal',a,h+6.29,b,.308,.122,.125,white);
     box('metal',a+side*.158,h+6.302,b,.014,.084,.089,'#303336');
   }
+  // Upright palms on the lawn, distinct from the canopy inside the track.
+  return [[-517.3,72.85,1.12],[-513.6,72.74,1.08],[-510.2,72.35,.98]].map(([x,z,s],i)=>({
+    x,z,s,k:1,azimuth:.3+2.3*i,stretch:1.08,c:[.97,.99,.88]
+  }));
 }

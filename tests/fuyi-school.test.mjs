@@ -11,6 +11,7 @@ import {parkingHeights} from '../parking-pose.js';
 import {schoolStripe,westStripe} from '../fuyi-crossings.js';
 import {schoolFurniture,schoolPlan,schoolLift} from '../fuyi-school.js';
 import {trackStop} from '../fuyi-track-stop.js';
+import {estatesBlocked} from '../estates-school.js';
 
 W.setData(data);
 W.prepRoads();
@@ -136,4 +137,34 @@ for(const compact of [true,false])test('all tyres, six lid decals and full grate
   }
   assert.ok(Math.abs(lids-6*.92**2)<.002,lids);
   assert.ok(Math.abs(grate-18*.85*.55)<.002,grate);
+});
+
+test('the red track walk joins the stop and both spurs without crossing the palm lawn',()=>{
+  const palms=schoolFurniture({...W,sign(){},solid(){},box(){},cyl(){},V:(...p)=>p,beam(){}});
+  assert.equal(palms.length,3);
+  for(const {x,z,k,c,azimuth,stretch} of palms){
+    assert.ok(k===1&&c.length===3&&Number.isFinite(azimuth+stretch));
+    assert.ok(x> -519&&x< -507&&z>72&&z<74);
+    assert.equal(schoolLift(x,z),0);
+  }
+  // A move behind the iron fence would silently drop those source
+  // plants and change the seeded order of later trees and vehicle paint.
+  for(const k of [0,2]){
+    const count=items=>items.filter(([x,z,type])=>k===type&&x>=-5350&&x< -4990&&z>=660&&z<=830&&
+      !estatesBlocked({x:x/10,z:z/10,k})).length;
+    // The pre-existing parking row already placed one shrub at Z 68.4.
+    assert.equal(count(D.items),count(data.items)-(k===2?1:0));
+  }
+  for(const [x,z,k] of D.items)if(k<3&&z>=690&&z<760&&x>=-5214&&x< -4997)
+    assert.equal(schoolLift(x/10,z/10),0,'blocked path '+[x,z]);
+  const height=(x,z)=>schoolLift(x,z)||roadLift(roadH,x,z,W.roadY);
+  for(const x of [-520.51,-504.85]){
+    for(let z=70;z<76.5;z+=.1)
+      assert.ok(height(x,z)>.1&&Math.abs(height(x,z+.1)-height(x,z))<.009);
+    assert.equal(height(x,76.5),.26);
+  }
+  for(let x=-520.51;x< -498.8;x+=.1)
+    assert.ok(height(x,70)>.1&&Math.abs(height(x+.1,70)-height(x,70))<.009);
+  assert.equal(height(-498.79,70),.26);
+  assert.equal(schoolLift(-505,68.6),0);
 });

@@ -22,7 +22,7 @@ const solids=[],parts=[],mesh={},signs=[];
 const plants=breezeStreet({...W,buf:m=>mesh[m]??=new W.Buf(),
   box:(m,x,y,z,w,h,d)=>parts.push([x,y,z,w,h,d]),
   cyl:(m,x,y,z,r,h)=>parts.push([x,y,z,r,h,r]),
-  sign:(...args)=>signs.push(args),solid:(...p)=>solids.push(p),
+  sign:(...args)=>signs.push(args),solid:(x,z,w,d,a=0)=>solids.push([x,z,w,d,a]),
   V:(...p)=>new T.Vector3(...p),beam:(m,a,b)=>parts.push([a.x,a.y,a.z,.035,.035,a.distanceTo(b)])});
 function check(x,z){
   assert.ok(W.inside(estate,x,z),[x,z].join());
@@ -72,6 +72,28 @@ test('the 迎风阁 stop, street furniture and both paired entrances stay inside
     assert.ok(!blocksBreezeSign(X,Z,.07),[X,Z].join());
     assert.ok(!W.inside(W.pts(D.buildings[1115][4]),X,Z));
   }
+});
+
+test('the shelter bin and hydrant occupy the verge, leaving the zebra and the north walk clear',()=>{
+  for(const [d,t,h] of [[51.18,6.98,.903],[65.23,10.09,.844]]){
+    const [x,z]=corner(d,t),y=W.ground(x,z)+cornerLift(x,z);
+    assert.ok(solids.some(([X,Z])=>Math.hypot(x-X,z-Z)<.01));
+    const top=parts.filter(([X,,Z])=>Math.hypot(x-X,z-Z)<.01)
+      .map(([,Y,,,H])=>Y+H-y);
+    assert.ok(Math.abs(Math.max(...top)-h)<.01);
+  }
+  for(const d of [63,67,71,74]){
+    // Low bed ends before the hydrant and the opening north of the bays.
+    assert.ok(parts.some(([x,,z,w,h])=>{
+      const [u,t]=station(x,z)??[];
+      return Math.abs(t-10.16)<.01&&h===.48&&Math.abs(u-d)<w/2&&
+        Math.abs(u-65.23)>w/2+.35&&u+w/2<75.03;
+    }));
+  }
+  for(let d=46;d<=77;d+=.1)open(...corner(d,11.47),.48);
+  for(let t=6.02;t<=11.5;t+=.1)open(...corner(48.29,t),.48);
+  for(let d=48.29;d<=54.87;d+=.1)open(...corner(d,6.02),.48);
+  for(let t=6.02;t<=7.25;t+=.1)open(...corner(54.87,t),.48);
 });
 
 test('31 parking poses clear the kerbs, streetlamps, gate leaves and shelter',()=>{

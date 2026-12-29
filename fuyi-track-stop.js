@@ -39,6 +39,8 @@ export function trackStop({ground,box,solid,sign}){
     solid(-499.476,z,.12,.12);
   }
 
+  // A pair of bright seams divide the three shallow roof panels.
+  for(const dz of [-.46,.46])metal(-498.75,2.4,centre+dz,1.68,.034,.034);
   // The clipped band turns along the track fence. Keep the lower part
   // open where the running surface shows through the bars.
   for(let i=0;i<6;i++){
@@ -53,6 +55,11 @@ export function trackStop({ground,box,solid,sign}){
   }
   // The three-tube queue rails break at both boarding positions.
   const line=-497.84;
+  // Three grey plates are set behind the upper rails on the stop side.
+  for(const z of [70.99,65.94,60.91]){
+    metal(line-.049,.68,z,.033,.38,.44,'#8f9999');
+    metal(line-.045,1.06,z,.042,.025,.46);
+  }
   for(const [a,b] of [[59.96,61.18],[62.88,66.18],[67.69,69.02],[70.56,71.76]]){
     const n=Math.ceil((b-a)/1.38);
     for(let i=0;i<=n;i++){

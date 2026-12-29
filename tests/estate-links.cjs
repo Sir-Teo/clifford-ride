@@ -108,7 +108,30 @@ async function run(){
           if(++turns===6)ride.render();
         }
       }
-      return {western,hydrants,hospital:finish()};
+      const hospital=finish();
+
+      // Use the same avatar and test the two sides of each boarding area.
+      function circuit(route,height){
+        start(...route[0],height);
+        for(const [x,z] of route.slice(1)){
+          walk(x,z,true);
+          if(++turns===4)ride.render();
+        }
+        return finish();
+      }
+      const {corner}=await import('./breeze-kerb.js');
+      const breeze=circuit([[46,11.47],[54.87,11.47],[65.7,11.47],[76.9,11.47],
+        [76.9,9.1],[76.9,11.47],[65.7,11.47],[48.29,11.47],[48.29,6.02],
+        [51.18,6.02],[54.87,6.02],[54.87,7.25],[54.87,6.02],[48.29,6.02],
+        [48.29,11.47],[46,11.47]].map(([u,v])=>corner(u,v)),.124);
+      const s=-498.79;
+      const track=circuit([[s,76.7],[s,70],[-520.51,70],[-520.51,76.6],
+        [-520.51,70],[-504.85,70],[-504.85,76.6],[-504.85,70],[s,70],
+        [s,67],[-497.56,67],[s,67],[s,62.2],[-497.56,62.2],[s,62.2],[s,76.7]],.26);
+      const court=circuit([[-534.8,657.6],[-515.3,657.6],[-509.15,657.6],
+        [-509.15,671],[-509.15,689],[-509.15,671],[-509.15,657.6],
+        [-515.3,657.6],[-534.8,657.6]],.115);
+      return {western,hydrants,hospital,breeze,track,court};
     });
     assert.deepEqual(errors,[]);
     assert.equal(result.western.turns,17);
@@ -120,6 +143,12 @@ async function run(){
     assert.equal(result.hospital.turns,54);
     assert.ok(result.hospital.maxStep<.08);
     assert.equal(result.hospital.gl,0);
+    for(const [name,n,height] of [['breeze',15,.05],['track',15,.16],['court',8,.05]]){
+      const route=result[name];
+      assert.equal(route.turns,n);
+      assert.ok(route.maxStep<height,JSON.stringify({name,...route}));
+      assert.equal(route.gl,0);
+    }
     console.log(phone?'WebKit':'Chromium',result);
   }finally{await browser.close()}
 }

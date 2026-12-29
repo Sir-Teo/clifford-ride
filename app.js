@@ -994,7 +994,7 @@ if(D.kornvilleEntry){
   if(D.kornvilleEntry.gardenBay){kornvilleTerrace(site);cornerGarden(site)}
   if(W.roads[474]?.widths)laneGardens(site);
 }
-if(D.fuyiSchool)schoolFurniture(compactSite(S));
+if(D.fuyiSchool)newTrees.push(...schoolFurniture(compactSite(S)));
 if(D.qiWest){westGate(compactSite(S));turnFurniture(compactSite(S))}
 if(D.qiJunction)junctionGate(compactSite(S));
 if(D.qiEntry)entryBooth(compactSite(S));

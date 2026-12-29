@@ -9,6 +9,9 @@ const X=-502.74,Z=592,gate=2.52;
 const row=[[5554,0,2,[.045,.06,.069]],[5642,314,0,[.067,.051,.059]],
   [5718,0,1,[.817,.817,.779]],[5789,314,0,[.448,.492,.512]]];
 const verge=new Map([[5925,[-5072,5961]],[5946,[-5048,5972]],[5733,[-5012,5733]]]);
+// K/L has uninterrupted railings behind the west boarding plate.
+// The turn goes south on the villa side of that fence.
+const kl=657.6,edge=-504.56,end=692.16;
 
 export function villaCourtPlan(D){
   if(!D.kornvilleEntry||D.kornvilleEntry.innerCars||
@@ -20,8 +23,13 @@ export function villaCourtPlan(D){
     paint.set(t,{parkModel,c});
     return t;
   });
+  const byStop=D.roads[1098]?.[5]?.slice(-4).join()==='-5955,6576,-5142,6576'&&
+    D.kangyi.sites[163]?.row==='K'&&D.kangyi.sites[169]?.row==='L';
+  const stopCars=byStop?[[-5062,6634,4,0],[-5062,6883,4,314]]:[];
+  for(const [i,t] of stopCars.entries())paint.set(t,{parkModel:i?0:1,c:i?[.47,.49,.52]:[.52,.55,.56]});
   const items=D.items.map(t=>{
     const [x,z,k,s]=t;
+    if(byStop&&k===0&&x===-5051&&z>=6590&&z<=6925)return [-5036,z,k,s];
     if(k===0&&x>=-5071&&x<=-5024&&verge.has(z))return [...verge.get(z),k,s];
     // Move the old band of shrubs crossing the courtyard to the hedge.
     if(k===2&&x>=-5086&&x<=-5029&&z>=5636&&z<=5651)
@@ -34,18 +42,20 @@ export function villaCourtPlan(D){
     }
     return t;
   });
-  return {...D,items:items.concat(innerCars),qiBays:{...D.qiBays,paint},kornvilleEntry:{...D.kornvilleEntry,innerCars}};
+  return {...D,items:items.concat(innerCars,stopCars),qiBays:{...D.qiBays,paint},kornvilleEntry:{...D.kornvilleEntry,innerCars,stopCars}};
 }
 
 const west=-511.13,east=-503.58,north=550.93,padStart=Z-1.91;
 export function villaCourtLift(x,z){
+  if(z>=kl-1.91&&z<=end&&x<=edge&&x>=(z<=kl+1.91?-514.22:west))
+    return .115+.015*Math.max(0,(-512-x)/2.22);
   if(z>=padStart&&z<=Z+1.91&&x>=-514.22&&x<=X)return .115+.015*Math.max(0,(-512-x)/2.22);
   if(z>=north&&z<padStart&&x>=west&&x<=east)return .115;
   return 0;
 }
 
 export function villaCourtFloor({buf,ground}){
-  const b=buf('lane',X,Z);
+  let b=buf('lane',X,Z);
   const p=(x,z,h=0)=>[x,ground(x,z)+villaCourtLift(x,z)-h,z];
   const face=(q,n,col)=>b.quad(...q,n,q.map(([u,,v])=>[u*.21,v*.21]),col);
   const side=(a,b,c,d,u,v)=>face([p(a,b),p(c,d),p(c,d,.25),p(a,b,.25)],[u,0,v],[.48,.47,.44]);
@@ -65,6 +75,20 @@ export function villaCourtFloor({buf,ground}){
     if(u===(pad?X:east))side(u,z,u,v,1,0);
     if(z===north||z===padStart&&(x<west||u>east))side(x,z,u,z,0,-1);
     if(v===Z+1.91)side(x,v,u,v,0,1);
+  }
+  // Short L-shaped return. Keep the gap to the ironwork planted,
+  // including at the end of road 1098. No cut onto 福怡路.
+  b=buf('lane',X,kl);
+  const across=[-514.22,-512,west,-509,-507.25,-506.2,edge];
+  const along=[kl-1.91,kl,kl+1.91,662,664,666,668,670,672,674,676,678,680,682,684,686,688,690,end];
+  for(let j=1;j<along.length;j++)for(let i=1;i<across.length;i++){
+    const x=across[i-1],u=across[i],z=along[j-1],v=along[j];
+    if(j>2&&x<west)continue;
+    face([p(x,z),p(x,v),p(u,v),p(u,z)],[0,1,0],[.8,.79,.76]);
+    if(j===1)side(x,z,u,z,0,-1);
+    if(v===end||j===2&&x<west)side(x,v,u,v,0,1);
+    if(j>2&&x===west)side(x,z,x,v,-1,0);
+    if(u===edge)side(u,z,u,v,1,0);
   }
 }
 

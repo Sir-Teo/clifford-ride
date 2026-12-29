@@ -200,7 +200,9 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   // Clear the overlapping cars at the north gate and the villa tracks.
   if(fitted)for(const [x,z] of [[-312.7,-581],[161.6,860.4]])assert.ok(!carsHere.some(t=>t.x===x&&t.z===z));
   // Five occupied spaces at the bend beyond the 倚云居 booth.
-  assert.equal(carsHere.length,fitted?7875:7499);
+  // The two saloons behind the K/L fence stay on the private side.
+  if(fitted)for(const z of [663.4,688.3])assert.ok(carsHere.some(t=>t.x===-506.2&&t.z===z));
+  assert.equal(carsHere.length,fitted?7877:7499);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

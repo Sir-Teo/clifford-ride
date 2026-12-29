@@ -74,14 +74,37 @@ test('four private cars stay inside the piers without obstructing the turning pa
   }
 });
 
-for(const compact of [true,false])test('the I/J return and all sixteen tyre positions follow the '+(compact?'compact':'full')+' mesh',()=>{
+test('the K/L return beside 5号站 stays on the private side of the fence',()=>{
+  const {stopCars}=D.kornvilleEntry;
+  assert.equal(stopCars.length,2);
+  assert.deepEqual(roads[1098].p.at(-1),[-514.2,657.6]);
+  const blocked=obstructedParking(D.items);
+  for(const car of stopCars){
+    const [x,z,,heading]=car;
+    assert.ok(D.items.includes(car)&&!blocked(x,z));
+    assert.ok(!blocksTravelLane(x/10,z/10,roadH,heading/100));
+    for(const dx of [-1.22,1.22])for(const dz of [-2.6,2.6]){
+      const u=x/10+dx,v=z/10+dz;
+      assert.ok(u< -504.56&&u> -507.6&&W.inside(estate,u,v));
+      assert.equal(villaCourtLift(u,v),.115);
+    }
+  }
+  for(let z=655;z<693;z+=.2)assert.equal(villaCourtLift(-503.6,z),0);
+  const plants=D.items.filter(t=>t[2]<3).map(([x,z,k])=>({x:x/10,z:z/10,k})).filter(t=>!oldKangyiPlant(t));
+  for(const {x,z} of plants.concat(kangyiTrees(D.kangyi.sites,roads)))
+    if(z>650&&z<695)assert.equal(villaCourtLift(x,z),0,[x,z].join());
+});
+
+for(const compact of [true,false])test('I/J and K/L returns and all 24 tyre positions follow the '+(compact?'compact':'full')+' mesh',()=>{
   const X=[],Z=[],scene=new T.Scene();
   function probe(x,z){X.push(x);Z.push(z)}
   for(const s of [-.69,0,.69]){
     for(let z=551;z<592;z+=.2)probe(-509.18+s,z);
     for(let x=-514.2;x< -503;x+=.2)probe(x,592+s);
+    for(let x=-514.2;x<=-509;x+=.2)probe(x,657.6+s);
+    for(let z=657.6;z<=692;z+=.2)probe(-509.18+s,z);
   }
-  for(const [x,z] of innerCars)for(const a of [-.89,.89])for(const b of [-1.61,1.61])probe(x/10+a,z/10+b);
+  for(const [x,z] of innerCars.concat(D.kornvilleEntry.stopCars))for(const a of [-.89,.89])for(const b of [-1.61,1.61])probe(x/10+a,z/10+b);
   for(const k of ['road','lane','kerb','pave','paint','plain','laneIron'])W.mats[k]=new T.MeshBasicMaterial();
   W.makeRoads([],compact);
   W.flush(scene);

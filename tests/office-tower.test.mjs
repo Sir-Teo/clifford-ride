@@ -63,7 +63,7 @@ test('the west screen ends in horizontal lights and switches off in daylight',()
   const blue=leds.filter(({color:[,g,b]})=>b>g);
   assert.equal(blue.length,29*2);
   assert.ok(blue.every(q=>q.n[0]<-.99&&q.a[1]>lo+terrace&&q.d[1]<lo+roof));
-  const bands=leds.filter(q=>q.color[1]>q.color[2]&&q.d[1]-q.a[1]<.2);
+  const bands=leds.filter(q=>q.color[1]>q.color[2]&&q.d[1]-q.a[1]<.3);
   const upper=bands.filter(q=>q.a[1]>lo+terrace);
   const lower=bands.filter(q=>q.a[1]<lo+terrace);
   assert.equal(new Set(upper.map(q=>q.a[1])).size,18);
@@ -72,6 +72,14 @@ test('the west screen ends in horizontal lights and switches off in daylight',()
   assert.ok(lower.every(q=>q.a[0]<podium[0][0]&&q.n[0]<-.99));
   assert.ok(signs.some(([s,x,y,z,yaw])=>s.includes('CLIFFORD GROUP')&&
     x<tower[0][0]&&Math.sin(yaw)<-.99&&y>blue[0].d[1]&&z<blue.at(-1).a[2]));
+  const warm=leds.filter(q=>q.color[0]>.9&&q.color[1]>.7);
+  assert.equal(warm.length,12);
+  for(const row of [upper,lower]){
+    const gap=row[1].a[2]-row[0].b[2];
+    assert.ok(row===upper?gap>.17&&gap<.2:gap>.07&&gap<.09);
+    const top=row===upper?lo+terrace:lo;
+    assert.equal(warm.filter(q=>q.a[1]>top&&q.a[1]<top+(row===upper?12:terrace)).length,6);
+  }
   const light=mats.officeLED;
   assert.equal(light.depthWrite,false);
   for(const level of [0,.5,1,0]){

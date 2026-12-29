@@ -183,6 +183,14 @@ export function kangyiTrees(sites,lanes){
     if(t.z>588)t.z=588.32;
     t.s=Math.min(t.s,room(t.x,t.z).crown/6.25);
   }
+  // K/L's blind return is on the south side of the drive. Reuse
+  // mature crowns from the old lawn along the west planting strip.
+  if(lanes[1098]?.p.at(-1)?.join()==='-514.2,657.6')for(const t of plants){
+    if(t.k!==0||t.x< -511.8||t.x> -504||t.z<655||t.z>692.6)continue;
+    t.x=-512.16;
+    if(t.z<660)t.z=653.18;
+    t.s=Math.min(t.s,room(t.x,t.z).crown/6.25);
+  }
   // The southern court occupies part of the old gap between the
   // drive ends. Keep seeded order and move its grove to the verges.
   if(lanes[1099]?.p.at(-1)?.join()==='-515.3,710.7'&&lanes[1104]?.p.at(-1)?.join()==='-514.2,745.9'){

@@ -65,19 +65,30 @@ function frontage(W,base,[x,z],[X,Z]){
       coords,typeof c==='string'?W.lin(c):c,undefined,shade);
   }
   function green(a,b,y,d,bays,cyan=false){
-    const step=(b-a)/bays;
+    // The upper strips break at each mullion. Along the wider
+    // projecting podium the seams are finer than the light spill.
+    const step=(b-a)/bays,gap=y>terrace?.092:.04;
     for(let i=0;i<bays;i++){
-      const l=a+i*step+.04,r=a+(i+1)*step-.04;
-      wall(l,r,y-.12,y+.055,d,cyan?'#00ffcb':'#00ff70',1,1,'officeLED');
-      wall(l,r,y-1.44,y-.12,d,cyan?'#009687':'#009443',1,1,'officeLED',[0,0,.61,.61]);
+      const l=a+i*step+gap,r=a+(i+1)*step-gap;
+      wall(l,r,y-.18,y+.061,d,cyan?'#00ffb2':'#00ff64',1,1,'officeLED');
+      wall(l,r,y-1.72,y-.18,d,cyan?'#00ae85':'#00a54e',1,1,'officeLED',[0,0,.71,.71]);
     }
   }
-  return {box,wall,pt,L,yaw,green};
+  // Isolated warm bays on the otherwise dark west screen. Reuse
+  // the lighting batch so the daytime glazing stays untouched.
+  function litBay(a,y,w,d){
+    for(let i=0;i<3;i++){
+      const l=a+i*w+.05,r=l+w-.104;
+      wall(l,r,y+.33,y+2.83,d,'#fff1bf',1,1,'officeLED',[.14,.14,.8,.8]);
+      wall(l,r,y+2.92,y+3.26,d,'#fff3dc',1,1,'officeLED');
+    }
+  }
+  return {box,wall,pt,L,yaw,green,litBay};
 }
 function crown(W,t){
   const base=t.lo;
   for(let i=0;i<4;i++){
-    const {L,box,wall,pt,yaw,green}=frontage(W,base,tower[i],tower[(i+1)%4]);
+    const {L,box,wall,pt,yaw,green,litBay}=frontage(W,base,tower[i],tower[(i+1)%4]);
     const n=i%2?27:39,w=L/n;
     // North and east rise straight from the entrance apron. The projecting
     // west and south podium galleries conceal the lower five levels.
@@ -94,12 +105,13 @@ function crown(W,t){
         const u=j*w,d=j<4?.84:.4;
         // A soft edge keeps the narrow strips legible in a phone viewport.
         for(const side of [-1,1]){
-          const a=side<0?u-.22:u;
-          wall(a,a+.22,terrace+.15,roof-1.97,d,'#004aff',1,1,'officeLED',
+          const a=side<0?u-.247:u;
+          wall(a,a+.247,terrace+.15,roof-1.97,d,'#0062ff',1,1,'officeLED',
             side<0?[0,1,1,0]:[1,0,0,1]);
         }
       }
       for(let j=1;j<=18;j++)green(ribs*w,L,terrace+j*4.03-.38,.09,n-ribs);
+      litBay(32*w,terrace+2*4.03,w,.061);
       W.sign('祈福集团 ◈ CLIFFORD GROUP',...pt(18.7*w,roof-1.03,.89),yaw,
         25.82,1.77,{fg:'#fff1c9',glow:1.66,fill:.93});
     }
@@ -142,7 +154,7 @@ function shoppingWing(W,t){
   const y=t.lo;
   // Projecting lower wing. The tower itself closes the last, inner edge.
   for(let i=-1;i<podium.length-1;i++){
-    const {wall,box,L,green}=frontage(W,y,i===-1?[640.53,-971]:podium[i],podium[i+1]);
+    const {wall,box,L,green,litBay}=frontage(W,y,i===-1?[640.53,-971]:podium[i],podium[i+1]);
     const bays=Math.max(1,Math.round(L/1.37));
     wall(0,L,-4.8,-.1,.047,black,1,1,'plain');
     const pane=(u,v,d)=>wall(u,v,-.1,5.32,d,[.38,.45,.47],bays*(v-u)/L,1);
@@ -158,6 +170,7 @@ function shoppingWing(W,t){
       box(L/2,h-.08,.1,L+.04,.12,.17,black);
       if(i===0&&j>0&&j<4)green(0,L,h-.1,.24,bays,j===2);
     }
+    if(i===0)litBay(26*L/bays,terrace-4.36,L/bays,.074);
     for(let j=0;j<bays;j+=4){
       const u=(j+.5)*L/bays;
       if(i!==1||u<a-.21||u>b+.21){

@@ -8,6 +8,7 @@ import {boxes,corner,gardenGates,landings,rows} from './breeze-kerb.js';
 import {pitch} from './yiyun-parking.js';
 import {paveRows} from './parking-surface.js';
 import {basis,shelter,stopBay} from './club-street.js';
+import {hydrant} from './lakeview-verges.js';
 
 const ivory='#edece5',brass='#c69d4d',ink='#262929',red='#af3028',glass='#284748';
 const apron=(W,d,t)=>basis(W,d,t,corner);
@@ -176,8 +177,33 @@ function gardens(W,kit){
   }
 }
 
+// The pool-side parking row has a lower, interrupted strip in front
+// of the walk, separate from the taller hedge below the gold grille.
+function shelterVerge(W){
+  for(const [a,b] of [[60.35,64.82],[65.65,68.5],[68.84,72.67],[72.94,74.91]]){
+    const {block,floor}=apron(W,(a+b)/2,10.16);
+    block(0,0,floor(0,0)-.17,b-a,.48,.912,[1.66,1.56,.81],'hedge');
+  }
+  hydrant(W,...corner(65.23,10.09),.124);
+
+  // Small dark litter bin at the south end of the yellow box.
+  const {block,solid,floor}=apron(W,51.18,6.98);
+  const [x,z]=corner(51.18,6.98),y=floor(0,0);
+  W.cyl('metal',x,y,z,.276,.53,ink,10,.253);
+  W.cyl('metal',x,y+.528,z,.26,.031,'#464c52',10);
+  for(const s of [-1,1])block(s*.211,0,y+.556,.047,.167,.12,ink);
+  W.cyl('metal',x,y+.72,z,.3,.128,'#30363d',10,.222);
+  W.cyl('metal',x,y+.848,z,.222,.055,'#30363d',10,.103);
+  solid(0,0,.52,.52);
+  for(const d of [51.02,58.72]){
+    const bed=apron(W,d,8.67);
+    bed.block(0,0,bed.floor(0,0)-.16,2.83,.491,1.444,[1.66,1.56,.81],'hedge');
+  }
+}
+
 function furniture(W){
   shelter(W,54.87,corner);
+  shelterVerge(W);
   const {block,solid,floor}=apron(W,55.01,-8.54);
   for(let j=-1;j<=1;j++){
     const d=j*.696,h=floor(d,0);
@@ -256,11 +282,15 @@ export function breezeStreet(W){
 
     if(Math.floor(d)%9===0)items.push({x,z,k:s<0?0:1,s:.797+.157*Math.cos(d),stretch:1.09,azimuth:d});
   }
-  for(const [l,r,s] of [[21.3,43.15,1],[60.34,99.014,1],[112.2,130.3,1],[21.13,44.92,-1],[69.18,129.2,-1]]){
+  for(const [l,r,s] of [[21.3,43.15,1],[62.15,74.91,1],[79.89,99.014,1],[112.2,130.3,1],[21.13,44.92,-1],[69.18,129.2,-1]]){
     for(let d=l;d<r;d+=3.91){
       const [x,z]=corner(d,s*10.117);
       items.push({x,z,k:2,c:[.63,1.2,.414],s:1.356,azimuth:d,stretch:1.206});
     }
+  }
+  for(const d of [50.7,58.2]){
+    const [x,z]=corner(d,8.67);
+    items.push({x,z,k:2,c:[.63,1.2,.414],s:1.28,azimuth:d,stretch:1.13});
   }
   // Photo 4 and the views either side of the 迎风阁 garden crossing.
   // The longer leaves stand well above the fans behind the parked cars.

@@ -131,3 +131,13 @@ The comparison switches between the selector in f5c5b39 and the revised one in a
 | East doors | WebKit compact | 473 → 419 | 501,590 → 373,432 |
 
 The 24 poses also include open views where the selector saved no work. The subsequent mobile clock and street plate changes are outside this comparison. Across the combined pass, the two startup scripts grew from 3,049,939 to 3,056,641 gzip bytes (+6,702, about 0.22%). The packed world stayed at 841,318 gzip bytes.
+
+## Distant detail in full mode
+
+At an ordinary street lens the full renderer now stops drawing individual sprays and leaves after 510 m, small fittings after 610 m, and kerb, lane, paving and hedge finishes after 1,050 m. The camera can still see structural walls, roofs, tree crowns, roads and the terrain beyond them. The range increases when zoomed in. Aerial and sun views retain their previous reach. The compact distances are unchanged.
+
+Run `RANGE=ground node tests/traffic-range.cjs` with Playwright and `RIDE_URL` pointing at the local source server. The harness toggles the range check between two draws in the same frame. It compares every framebuffer channel after refreshing shadows. Without the environment variable the same script still checks moving vehicles.
+
+In Chromium at 1032 × 632 the 18 full-profile cameras submitted 121,785,934 triangles with the filter and 134,565,963 without it. That saved 9.5% of triangles and 778 draw calls in total. No framebuffer channels differed and all WebGL checks returned zero. The view from the lake entrance dropped from 15,623,085 to 12,996,628 triangles and the palm view at 迎风阁 dropped from 14,413,616 to 11,620,913. Frame time on physical devices was not measured.
+
+The tower lights, three boarding areas and full distance changes together added 1,274 compressed bytes to the two startup scripts, for a total of 3,057,915. The packed world remained 841,318 compressed bytes.

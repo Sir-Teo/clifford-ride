@@ -243,3 +243,28 @@ test('compact ground finishes remain on approach, narrow lenses and elevated vie
     assert.ok(visible(0,70,3));
   }
 });
+
+test('full street detail extends beyond compact range and preserves distant roofs and shadow casters',()=>{
+  const lens=new T.PerspectiveCamera(70,1,.1,3000);
+  const light=new T.OrthographicCamera(-8,8,8,-8,.1,3000);
+  const renderer={};
+  for(const [name,reach] of [['gardenLeaf',510],['walkupIron',610],['pave',1050],
+      ['hedge',1050],['kerb',1050],['lane',1050],['road',0],['plain',0],['white',0]]){
+    const g=new T.PlaneGeometry(8,4,50,30).translate(0,0,-(reach||1100)-10);
+    g.computeBoundingBox();
+    const mesh=new T.Mesh(g,new T.MeshStandardMaterial());
+    staticRange(mesh,name,null,false);
+    const visible=(z,near=.1,fov=70)=>{
+      lens.position.z=z;
+      lens.near=near;lens.fov=fov;
+      lens.updateProjectionMatrix();lens.updateMatrixWorld();
+      mesh.onBeforeRender(renderer,null,lens);
+      return g.drawRange.count===g.index.count;
+    };
+    assert.equal(visible(0),!reach,name);
+    mesh.onBeforeShadow(renderer,mesh,lens,light);
+    assert.equal(g.drawRange.count,g.index.count);
+    assert.ok(visible(-15)&&visible(0,1)&&visible(0,.1,36),name);
+    assert.equal(visible(0),!reach);
+  }
+});

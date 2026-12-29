@@ -53,13 +53,13 @@ function partition(geometry,work) {
   return ranges;
 }
 
-// Only small surface details use a shorter range on mobile. Structural
+// Small surface details use a shorter range on mobile. Structural
 // walls, paths, the tree canopy and the ground keep their existing reach.
 // A narrow inspection lens can resolve the same feature farther away.
 const closeFoliage=new Set(['gardenLeaf','qianseLeaves','gardenSpray','vergeSprays',
   'dquFoliage','lakeLeaves','walkBlade']);
 // At street level the outer part of the frustum can include most of
-// Qifu. Limit fine ground finishes at that distance in compact views.
+// Qifu. Keep fine ground finishes closer than the distant skyline.
 const groundFinish=new Set(['kerb','hedge','pave','lane']);
 const smallTrim=new Set(['crack','flowerRail','walkupIron','cultureTrim','huoliCarving',
   'kyLight','martPearl']);
@@ -73,7 +73,9 @@ export function staticRange(mesh,name,work,compact=false) {
   if(count<3000)return;
   const bounds=geometry.boundingBox.clone().expandByScalar(.01);
   const parts=material.transparent || count<6000?null:partition(geometry,work);
-  const reach=compact?(closeFoliage.has(name)?255:smallTrim.has(name)?390:groundFinish.has(name)?800:0):0;
+  const reach=closeFoliage.has(name)?(compact?255:510):
+    smallTrim.has(name)?(compact?390:610):
+    groundFinish.has(name)?(compact?800:1050):0;
   bindRange(mesh,bounds,parts,count,reach);
 }
 
