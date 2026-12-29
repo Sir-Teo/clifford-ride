@@ -45,6 +45,18 @@ export function southCheckpoint(W){
   cabin(0,0,2.78,2.19,.304,3.08,pale);
   cabin(0,0,3.105,2.98,.127,3.17,pale);
   const b=buf('plain',...point(U,D)),tex=[[0,0],[1,0],[1,1],[0,1]];
+  // From 241 the door is to the left of the service window. Keep the
+  // frosted glass opaque and the frame just ahead of the sill bands.
+  const door=buf('metal',...point(U,D));
+  function panel(u,d,h,w,H,col){
+    const p=(t,v)=>pos(U+u+t,D-d,y+v);
+    door.quad(p(w/2,h),p(-w/2,h),p(-w/2,h+H),p(w/2,h+H),[-s,0,-c],tex,lin(col));
+  }
+  panel(.42,1.19,.03,.83,2.05,'#51605d');
+  panel(.42,1.198,.041,.773,2.013,'#f0f1ec');
+  panel(.42,1.205,.125,.646,.787,'#c3ced3');
+  panel(.42,1.205,1.011,.646,.972,'#87a49f');
+  cabin(.736,-1.224,.928,.07,.072,.071,iron,'metal');
   for(const k of [-1,1]){
     const p=(t,h)=>pos(U+t,D+k*1.55,y+h);
     for(let j=-4;j<4;j++){

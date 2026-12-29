@@ -30,8 +30,25 @@ test('South checkpoint sits inside the estate, clear of both pavements and road 
     for(let j=0;j<nv;j++)check(P[3*j],P[3*j+2]);
     triangles+=ni/3;
   }
-  assert.ok(triangles<800,triangles);
+  assert.ok(triangles<=640,triangles);
   assert.equal(stops,9);
+});
+
+test('the half-glazed door faces 241 and clears the projecting sill',()=>{
+  const angle=Math.atan2(32.3,73.1),c=Math.cos(angle),s=Math.sin(angle);
+  const y=ground(1384.9+7.29*c+9.97*s,450.1-7.29*s+9.97*c)+.22;
+  const panels=[],noop=()=>{};
+  southCheckpoint({D,ground,lin,box:noop,solid:noop,put:noop,buf:k=>({
+    quad(a,b,e,f,n){
+      if(k!=='metal'||n[0]*s+n[2]*c>-.999)return;
+      const q=[a,b,e,f].map(([x,h,z])=>[(x-1384.9)*c-(z-450.1)*s-7.29,h-y,
+        (x-1384.9)*s+(z-450.1)*c-9.97]);
+      if(q.every(([u,h,d])=>u>0&&h>=0&&h<2.1&&d< -1.18))panels.push(q);
+    }
+  })});
+  assert.equal(panels.length,4);
+  const [kick,glass]=panels.filter(q=>Math.abs(q[0][0]-q[1][0])<.7);
+  assert.ok(kick[0][1]<.14&&kick[2][1]<glass[0][1]&&glass[2][1]>1.95);
 });
 
 test('Only the surveyed road pair gets the booth and its four relocated plants',()=>{
