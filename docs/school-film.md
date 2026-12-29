@@ -4,7 +4,7 @@ The [school tour](school-tour.md) includes seven close-ups based on visual check
 
 ## Walk through the Showcase classrooms
 
-Start at the [International Building](https://teozeng.dev/clifford-ride/#campus/international). Hold **W** to walk up the steps, through both doors and into Room 105. From the entrance hall, face the classroom doors and turn left for 104 or right for 108. The three classrooms are part of the campus map. There is no separate visit control.
+Start at the [International Building](https://teozeng.dev/clifford-ride/#campus/international). Hold **W** to walk up the steps, through both doors and into Room 105. From the entrance hall, face the classroom doors and turn left for 104 or right for 106 and 108. The four classrooms are part of the campus map. There is no separate visit control.
 
 For the longer in-game route, [start on 学院路](https://teozeng.dev/clifford-ride/#xueyuan/facade). Cross to the main gate, continue to the edge of the circular lawn and turn left. Follow the passage between the blue running lanes and the teaching building. At the Recreation Center turn right toward the white gable marked 国际楼. The [browser test](../tests/campus-walk.cjs) covers the whole route without changing scenes.
 
@@ -44,3 +44,25 @@ The [Grade 3 film](https://cliffordschool.org/2024/11/grade-3-music/) shows a vi
 ## Other footage checked
 
 Visual samples of [Gala Night](https://cliffordschool.org/2024/11/gala-night-2024/) show a different performing space with a turquoise wall and an acoustic upright. [Halloween](https://cliffordschool.org/2024/11/halloween-2024/) has event graphics around the performers. The [Pink Shirt Day and Terry Fox Run films](https://cliffordschool.org/student-life/school-events/) and a [short tree-lined route clip](https://cliffordschool.org/wp-content/uploads/2024/11/clifford-international-school-guangzhou-banner-video.mp4) primarily cover outdoor activities. Only the two films in the table informed these classroom details.
+
+## Open Day · 校园开放日
+
+[Start at Gate 5](https://teozeng.dev/clifford-ride/#campus/gatefive) on 学院路 and walk east. Pass between the Recreation Center on the left and 中学楼 on the right. Cross 小广场 toward the white 国际楼 gable. At the top of the steps, look right for the band equipment. Face the classroom doors again to find 104 on the left, 105 straight ahead and 106 and 108 to the right.
+
+The [March 2025 bilingual event notice](https://www.sohu.com/a/866681099_121293471) and [March 2026 International programme](https://www.sohu.com/a/998368717_121293471) are public republications. Several photographs and the map carry the credit **公众号 · 祈福新邨**. The original WeChat articles could not be checked directly. The game combines different event dates. It does not describe current access arrangements.
+
+| Evidence | What it establishes | What the game estimates |
+| --- | --- | --- |
+| [2025 campus diagram](https://q4.itc.cn/images01/20250304/41814bdaf0394439bb3c6cb609a79ae2.jpeg) and 2026 arrival instructions | Guests for 国际楼 entered through 5号门 near 小广场. The map distinguishes this from 1号门 at 正门广场 and identifies 中学楼中庭. | The folding gate position, two event boards, paving and the straight walking line to the doors. |
+| [Entrance clip](https://q2.itc.cn/images01/20260319/85d1f367bc234add9310bb76356f6ad8.gif) and [graduation photograph](https://q9.itc.cn/images01/20260319/5abf844ecafe4fbe980d6913a2ff70e3.png) | Pale gridded paving crossed by rose-coloured strips, potted shrubs and raised squares on either side of the gable. | Tile size, pattern repeat and distances from the steps. |
+| [Band photograph](https://q0.itc.cn/images01/20260319/5ad6a3f64a8842699ee32287dd30c251.png) and the lobby performance listing | Keyboard on a black X stand, blue stools, a four-string red bass with white pickguard, wooden box drum, speakers, microphones and cables in front of gridded glass. | The instruments stand beside the lobby windows, clear of the main path and the theatre door. |
+| [Classroom clip](https://q7.itc.cn/images01/20260319/7d62455a64974b44ad6607f36a627696.gif), Showcase film and 21 March 2026 timetable | The programme pairs Grade 4 light experiments with 104, Grade 1 senses with 105, Grade 2 boat building with 106 and Grade 5 model cars with 108. The earlier film shows geometry in 108. | The four rooms share a corridor. The water trays, sails, counting blocks, car track and model designs are illustrative. The geometry lesson stays on the screen in 108. |
+| [Grade 8 parent Open Day, April 2021](https://www.sohu.com/a/462998093_120660084) | Visitor stools, green trays and bags at the ends of desks. | The [secondary room](secondary-rooms.md) combines these fittings with a later reading lesson. |
+
+The 2026 programme also places bridge building in 204, computing in 407, robotics in 408, French café activities in 502 and Mandarin activities in 510. It gives a fourth-floor gym and ground-floor theatre. It does not locate connecting staircases or show every floor. These listings are useful leads for future comparisons. The current recreation and teaching rooms have their own [placement notes](school-tour.md).
+
+### Video checks
+
+The [Bilingual Elementary video archive](https://www.cliffordelementarybilingual.com/videos/) offers additional classroom views. The review used preview frames for [Open House](https://www.youtube.com/watch?v=NkBRO3ofZio), [Elementary Teachers](https://www.youtube.com/watch?v=7eT1eyp49R4), [Grade 1 maths](https://www.youtube.com/watch?v=HK6piQTDX-U), [Chinese Cultural Festival](https://www.youtube.com/watch?v=qgeJG_wDU7c), [Peer Reading](https://www.youtube.com/watch?v=oBGWUkVY78A) and other clips. Wall displays, grouped tables and event decorations recur across several classes. The previews cannot establish where a particular International classroom sits. The [school event films](https://cliffordschool.org/zh/student-life/school-events/) also include off-campus activity. The [2024 Terry Fox run](https://cliffordschool.org/wp-content/uploads/2024/11/clifford-international-school-guangzhou-china-terry-fox-run-2024.mp4) shows lakeside paths, which were excluded from the school layout.
+
+See the [pool and spectator stands](school-sports.md), [pergolas at 正门广场](academy-plaza.md) and [彭磷基科学馆 workshop and models](school-science.md) for separate image comparisons.

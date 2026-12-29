@@ -15,6 +15,7 @@ function hallArt(g){
   };
   // Two dark blue acrylic plates with gold letters, separate room number
   // and corner screws. Letter strips hang alongside the observation glass.
+  g.save();g.scale(.75,1);
   for(const [i,{no,grade}] of lessons.entries()){
     const x=i*340;
     rect(x,0,336,222,blue);
@@ -28,8 +29,9 @@ function hallArt(g){
       line(x+33+k*66,282,'GRADE'[k],57,'#14202c');
     }
   }
+  g.restore();
   rect(0,297,506,103,'#126643');line(250,373,'↑  出口   EXIT',70);
-  rect(512,297,512,103,blue);line(768,367,'104    •    105    •    108',46,gold);
+  rect(512,297,512,103,blue);line(768,367,'104  •  105  •  106  •  108',39,gold,474);
   // Small alternating painted and mounted works, with different skies,
   // hills, tree lines and paper borders on each project.
   for(let i=0;i<16;i++){
@@ -96,6 +98,72 @@ function trophies(W,z){
   }
 }
 
+// The Open Day musicians were photographed against the glazed entrance.
+// Set the instruments against the south window bank to keep both the exit
+// and the drama-room approach free. No recording or likenesses are used.
+function band(W){
+  const {box,beam,V,cyl}=W,black='#212331',chrome='#a5afbd';
+  const b=(...a)=>box('plain',...a);
+  const rod=(a,c,w=.019,col=black)=>beam('metal',V(...a),V(...c),w,w,col);
+  // Black X stand, fold-up music rest, octave groups and two blue stools.
+  const z=3.222;
+  for(const k of [-1,1]){
+    for(const x of [.762,1.016])rod([x,.036,z+k*.407],[x,.787,z-k*.33],.036);
+    b(.881,.01,z+k*.407,.543,.042,.051,black);
+    const u=z+.668*k;
+    for(const a of [-1,1])for(const j of [-1,1])
+      b(.527+a*.124,.018,u+j*.124,.051,.409,.051,'#2159b8',0,j*.094,-a*.094);
+    b(.527,.391,u,.357,.069,.357,'#316ada');
+  }
+  b(.893,.785,z,.419,.123,1.25,black);
+  b(1.022,.897,z,.084,.202,.63,black,0,0,-.22);
+  for(const j of [-1,1])b(.976,.923,z+j*.128,.011,.179,.252,pearl,0,0,-.22);
+  for(let i=0;i<36;i++){
+    const u=z+(i-17.5)*.0296;
+    b(.807,.905,u,.209,.013,.028,pearl);
+    if(i<35&&![2,6].includes(i%7))b(.856,.918,u+.015,.11,.024,.015,black);
+  }
+  for(let j=0;j<8;j++)b(.997,.904,z-.572+j*.036,.043,.014,.027,j===2?red:steel);
+  // Speaker cabinet with grille, a cajón and microphones on tripods.
+  b(.567,.013,4.277,.417,.794,.506,black);
+  for(let i=0;i<12;i++)b(.778,.109+.051*i,4.277,.011,.026,.44,'#383b41');
+  b(.781,.697,4.277,.012,.052,.201,steel);
+  b(1.247,.026,2.086,.343,.48,.327,'#704224');
+  b(1.421,.026,2.086,.015,.48,.324,'#d3a067');
+  for(const h of [.055,.467])for(const j of [-1,1])b(1.431,h,2.086+j*.133,.005,.012,.012,ink);
+  for(const u of [1.427,4.262]){
+    const x=1.306;
+    for(let k=0;k<3;k++)rod([x,.177,u],[x+.269*Math.sin(2*pi*k/3),.016,u+.269*Math.cos(2*pi*k/3)]);
+    cyl('metal',x,.085,u,.013,1.164,black,7);
+    cyl('metal',x,1.185,u,.031,.088,ink,8);
+    rod([x+.22,1.093,u],[x-.3,1.486,u],.021);
+    rod([x-.229,1.489,u],[x-.382,1.513,u],.043);
+    rod([x-.382,1.513,u],[x-.427,1.523,u],.058,chrome);
+    for(let j=0;j<12;j++){
+      const p=t=>[x-.054+.186*Math.sin(t),.015,u+.134*Math.cos(t)];
+      rod(p(j*pi/6),p((j+1)*pi/6),.009);
+    }
+    rod([x,.016,u+.129],[.567,.016,4.284],.01);
+  }
+  // Four-string bass. A second, smaller outlined body forms the pickguard.
+  const X=.69,Z=1.875;
+  for(const k of [-1,1])rod([X+.131,.018,Z+k*.177],[X-.085,.611,Z],.029);
+  for(let i=0;i<12;i++){
+    const w=[.194,.282,.337,.372,.382,.353,.293,.241,.258,.294,.256,.176][i];
+    b(X,.121+i*.036,Z,.092,.037,w,'#af213b');
+    if(i>1&&i<10)b(X+.049,.121+i*.036,Z+.031,.012,.037,w*.571,pearl);
+  }
+  b(X,.498,Z,.057,.793,.061,'#a86e3e');
+  b(X+.036,.45,Z,.022,.751,.061,ink);
+  b(X,1.204,Z,.058,.198,.087,'#e6bc80');
+  for(let j=0;j<16;j++)b(X+.05,.518+j*.024+j*j*.0011,Z,.006,.004,.062,chrome);
+  for(const h of [.193,.332,.428])b(X+.062,h,Z,.012,.047,.086,black);
+  for(let j=0;j<4;j++){
+    b(X+.071,.21,Z+(j-1.5)*.014,.002,1.024,.002,chrome);
+    b(X,1.235+j*.046,Z-.059,.026,.022,.039,chrome);
+  }
+}
+
 export function makeInternationalHall(W){
   const {box,art,panel,plane}=W,b=(...a)=>box('plain',...a);
   const [n,s]=hallEnd,len=s-n,mid=(n+s)/2;
@@ -103,12 +171,13 @@ export function makeInternationalHall(W){
   art('exhibit',1024,1024,hallArt,true);
   b(side/2,-.14,mid,side,.14,len,'#e4dccc');
   b(side/2,3.28,mid,side,.14,len,'#f8f6eb');
-  for(let i=0;i<48;i++)b(side/2,.001,n+i*.703,side,.003,.01,'#c3bbaa');
+  for(let i=0;i<len/.703;i++)b(side/2,.001,n+i*.703,side,.003,.01,'#c3bbaa');
   for(let i=1;i<6;i++)b(i*side/6,.002,mid,.011,.003,len,'#c3bbaa');
   for(const x of [.5,side-.5])b(x,.005,mid,.061,.002,len,'#b19579');
   for(const z of [n,s])b(side/2,0,z,side,3.3,.16,pearl);
-  for(let j=0;j<12;j++){
-    const z=n+1.34+j*2.82;
+  const bays=Math.round(len/2.82);
+  for(let j=0;j<bays;j++){
+    const z=n+(j+.5)*len/bays;
     if(j%2===0)b(side/2,3.122,z+.87,side,.158,.34,trim);
     for(const x of [1.13,3.34]){
       b(x,3.211,z,.43,.069,1.34,steel);
@@ -140,7 +209,7 @@ export function makeInternationalHall(W){
   plane('plain',-.22,-.002,0,.48,2.06,trim);
   b(.94,.009,0,1.32,.017,1.95,'#6c6961');
   for(let k=0;k<17;k++)b(.38+k*.068,.026,0,.019,.005,1.9,'#99948c');
-  // Continuous inner wall, with true openings facing the three rooms.
+  // Continuous inner wall, with true openings facing the classrooms.
   let start=n;
   const fill=end=>{
     const z=(start+end)/2;
@@ -153,12 +222,12 @@ export function makeInternationalHall(W){
     b(side-.05,2.4,z,.1,.88,1.3,pearl);
     for(const k of [-1,1])b(side-.044,0,z+.653*k,.197,2.484,.085,red);
     b(side-.044,2.394,z,.198,.09,1.34,red);
-    for(let j=0;j<5;j++)panel('exhibit',side-.111,1.931-.235*j,z-.851,.222,.222,-pi/2,pearl,crop(66*j,226,66,67));
+    for(let j=0;j<5;j++)panel('exhibit',side-.111,1.931-.235*j,z-.851,.222,.222,-pi/2,pearl,crop(49.5*j,226,49.5,67));
     b(side-.122,1.37,z+1.22,.049,.51,.763,blue);
-    panel('exhibit',side-.15,1.373,z+1.22,.752,.5,-pi/2,pearl,crop(i*340,0,336,222));
+    panel('exhibit',side-.15,1.373,z+1.22,.752,.5,-pi/2,pearl,crop(i*255,0,252,222));
     for(const h of [1.391,1.825])for(const k of [-1,1])box('metal',side-.16,h,z+1.22+k*.342,.018,.027,.026,steel);
     b(side-.156,2.553,z,.151,.29,.94,blue);
-    panel('exhibit',side-.234,2.56,z,.88,.265,-pi/2,pearl,crop(i*340,9,336,123));
+    panel('exhibit',side-.234,2.56,z,.88,.265,-pi/2,pearl,crop(i*255,9,252,123));
     plane('plain',side+.081,.002,z,.19,1.297,trim);
   }
   fill(s);
@@ -169,12 +238,12 @@ export function makeInternationalHall(W){
     for(const k of [-1,1])panel('exhibit',2.24,2.544,z+k*.038,1.68,.312,k<0?pi:0,pearl,crop(512,297,512,103));
   }
   for(const z of [-6.7,-11.21,8.89,13.2])trophies(W,z);
-  for(const [j,z] of [-6.05,4.26,14.66].entries()){
+  for(const [j,z] of [-6.05,4.26,14.66,24.62].entries()){
     b(side-.148,.842,z,.093,1.73,5.66,oak);
     b(side-.206,.895,z,.034,1.612,5.542,j===1?'#bd443a':jade);
     for(let i=0;i<8;i++){
       const u=z+(i-3.5)*.672;
-      if(j===1)panel('exhibit',side-.231,1.053,u,.552,1.3,-pi/2,pearl,crop(i*128,718,126,302));
+      if(j%2)panel('exhibit',side-.231,1.053,u,.552,1.3,-pi/2,pearl,crop(i*128,718,126,302));
       else for(const k of [0,1])panel('exhibit',side-.231,.964+k*.748,u,.555,.682,-pi/2,pearl,crop((j?7-i:i)*128,404+156*k,126,154));
     }
   }
@@ -184,5 +253,6 @@ export function makeInternationalHall(W){
     for(const k of [-1,1])panel('exhibit',x,h+.031,z+k*.022,.346,.43,k<0?pi:0,pearl,crop(i*128,560,126,154));
     if(i<4)b(x,2.25,z,.014,1.036,.016,steel);
   }
+  band(W);
   roomDoors(W,studioDoors,frontX,frontZ);
 }

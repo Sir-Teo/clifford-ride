@@ -1,4 +1,4 @@
-import {rampLevel} from './school-apron.js';
+import {rampLevel,gateWalkLift} from './school-apron.js';
 import {fieldGate,fieldApproachY} from './school-garage.js';
 // Clifford School, east of 学院路. Distances in game metres. The source
 // rings stay in the survey and are also used in the comparison viewer.
@@ -89,12 +89,13 @@ export const academyRect=(x,z,X,Z)=>[[x,z],[x,Z],[X,Z],[X,z]];
 // The forecourt narrows between two planted islands towards the recess
 // on the north side of Upper Elementary. Half-width relative to x=306.75.
 export function approachWidth(z){
-  return z< -309||z> -284?0:Math.min(24.25,3.68+.118*Math.max(0,-z-293)**2);
+  return z< -309||z> -284?0:z<=-306.45?25.75:Math.min(24.25,3.68+.118*Math.max(0,-z-293)**2);
 }
 export const poolWalls=[[342.2,-265.7,0,3.41,18],[342.2,-204.32,3.52,0,10]];
+// The west return has a line of palm crowns behind the pierced wall.
 export const poolTrees=poolWalls.flatMap(([x,z,dx,dz,n])=>
   Array.from({length:n},(_,i)=>({x:x+(i+.5)*dx-(dz?1.36:0),
-    z:z+(i+.5)*dz+(dx?1.21:0),s:.63+.05*(i%3),k:0})));
+    z:z+(i+.5)*dz+(dx?1.21:0),s:(dz ? .56 : .63)+.05*(i%3),k:dz?1:0})));
 export const academyMap={
   decks:[academyRect(341.5,-268.5,389,-200.5),academyRect(281,-326,331,-309),
     academyRect(294.8,-95.4,315.6,-71.4),academyRect(353.3,-321.7,378.7,-293.3),
@@ -105,6 +106,7 @@ export const academyMap={
 export function academyBlocked({x,z,k},west){
   if(k>2||x<253||x>400||z< -400||z>64)return false;
   if(x>=fieldGate.l-.46&&x<=fieldGate.r+.46&&z<=-388)return true;
+  if(gateWalkLift(x,z)!=null)return true;
   const approach=approachWidth(z);
   if(approach&&Math.abs(x-306.75)<approach+.58)return true;
   if(x>=335.3&&x<=341.2&&z>=-390.15&&z<=-351.42)return true;
@@ -127,6 +129,8 @@ export function westWalkLift(x,z,g){
 export function academyLift(x,z,g,base,poolWingBase,west){
   if(z>=fieldGate.z&&z<=-388&&x>=fieldGate.l&&x<=fieldGate.r)return fieldApproachY(x,z,g)-g(x,z);
   if(z>=-398&&z<=-388&&x>fieldGate.r&&x<=394)return .085;
+  const walk=gateWalkLift(x,z);
+  if(walk!=null)return walk;
   if(z>=-309&&z<=-284&&Math.abs(x-306.75)<=approachWidth(z))return .045;
   if(z>=-390.15&&z<=-351.42&&x>=334.73&&x<=339.53)return .044;
   if(z>=-326&&z<=-289.5&&x>=331&&x<=338.5)return .045;

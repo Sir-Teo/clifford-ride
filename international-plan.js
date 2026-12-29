@@ -1,11 +1,12 @@
 // The west entrance follows the existing gable on 5775. Classroom labels
-// are visible in the CIS film. Order, spacing and wing assignment are inferred.
+// follow the CIS film and March 2026 programme. Order, spacing and wing assignment are inferred.
 export const frontX=338.5,frontZ=-307.75,landing=.09,lintel=2.23;
-export const hallEnd=[-14.55,19.25],classX=343.15,width=9.6,depth=9.75,doorZ=1.46;
+export const hallEnd=[-14.55,27.83],classX=343.15,width=9.6,depth=9.75,doorZ=1.46;
 export const lessons=[
   {id:'light',z:frontZ-10.27,no:104,grade:'4A',en:'Light',zh:'光与色彩'},
   {id:'senses',z:frontZ,no:105,grade:'1',en:'Five senses',zh:'五感科学'},
-  {id:'geometry',z:frontZ+10.27,no:108,grade:'5B',en:'Geometry',zh:'平面几何'}
+  {id:'boats',z:frontZ+10.27,depth:9.3,no:106,grade:'2',en:'Boat challenge',zh:'造船挑战'},
+  {id:'geometry',z:frontZ+19.94,depth:9.3,no:108,grade:'5B',en:'Geometry & model cars',zh:'几何与模型车'}
 ];
 export const studioDoors=[
   {id:'maker',x:340.75,z:frontZ+hallEnd[0]+.18,h:0,inside:true},

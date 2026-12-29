@@ -1,4 +1,4 @@
-import {recreationApron} from './school-apron.js';
+import {recreationApron,gateWalk} from './school-apron.js';
 import {approachWidth} from './academy-site.js';
 import {walkingJoints} from './academy-paving.js';
 import {topiary,vergeSprays} from './xueyuan-planting.js';
@@ -466,6 +466,7 @@ function recreation(W,t){
 // Center. The four angled walls follow the outline. Bay divisions and
 // entrance glazing use the language of the south and west facades.
 function teachingForecourt(W,t){
+  gateWalk(W);
   const X=306.75;
   const apron=W.patch(281,-309,331,-284,10,g=>{
     for(let j=0;j<125;j++){

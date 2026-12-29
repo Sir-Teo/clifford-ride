@@ -297,7 +297,7 @@ test('the 50 metre water plane, start blocks and stepped stand share mapped foot
   assert.equal(plants.length,poolWalls.reduce((n,w)=>n+w[4],0));
   for(const [x,z,dx,dz,count] of poolWalls)for(let i=0;i<count;i++){
     const X=x+(i+.5)*dx,Z=z+(i+.5)*dz;
-    assert.ok(plants.some(t=>t.k===0&&(dx?close(t.x,X)&&t.z>Z:close(t.z,Z)&&t.x<X)&&
+    assert.ok(plants.some(t=>t.k===(dz?1:0)&&(dx?close(t.x,X)&&t.z>Z:close(t.z,Z)&&t.x<X)&&
       Math.hypot(t.x-X,t.z-Z)<1.5));
   }
   assert.ok(plants.length>0&&plants.every(({x,z,s})=>Number.isFinite(x+z+s)&&W.roadGap(x,z)>1));
@@ -321,15 +321,15 @@ test('the 50 metre water plane, start blocks and stepped stand share mapped foot
   }
   for(const end of [z,Z]){
     const starts=f.boxes.filter(([m,x0,y0,z0,w])=>m==='white'&&Math.abs(z0-end)<1&&y0>y+.35&&w>.5);
-    assert.equal(starts.length,10);
-    for(let i=0;i<10;i++)assert.ok(starts.some(q=>close(q[1],x+1.25+2.5*i)));
+    assert.equal(starts.length,8);
+    for(let i=0;i<8;i++)assert.ok(starts.some(q=>close(q[1],x+3.75+2.5*i)));
   }
   const stand=ring(5779);
   const frontRail=f.boxes.filter(([m,x,,z,w,h])=>m==='metal'&&x>374.5&&x<375&&z>=-257&&z<=-216&&w<.1&&h>1);
-  assert.ok(frontRail.length>2);
+  assert.equal(frontRail.length,37);
   for(const [,px,py,pz] of frontRail)assert.ok(py<=W.ground(px,pz)+lift+.005);
   const steps=f.boxes.filter(([,x0,y0,z0,w,h,d])=>W.inside(stand,x0,z0)&&y0<y&&d>=40&&w<1&&h>.6);
-  assert.ok(steps.length>=15);
+  assert.equal(steps.length,15);
   assert.ok(steps.at(-1)[5]>steps[0][5]+5);
   for(let i=1;i<steps.length;i++){
     assert.ok(steps[i][5]>steps[i-1][5]);
@@ -409,20 +409,35 @@ test('riding from the pool deck to the wing follows the nosing and landing smoot
   assert.equal(academyLift(381.125,-205,W.ground,null,lo),.079);
 });
 
-test('each starting block has a mounted grip and a lane number on both sides',()=>{
+test('eight lanes, mounted grips and descending numbers on both sides and rear of each starting block',()=>{
   const f=fixture();
+  const digits=[];
+  const canvas=f.env.cv;
+  f.env.cv=(w,h)=>{
+    const pair=canvas(w,h);
+    pair[1].fillText=(...args)=>digits.push(args);
+    return pair;
+  };
   makeSchoolPool(f.env);
+  assert.deepEqual(digits.map(([j])=>j),[8,7,6,5,4,3,2,1]);
+  for(const [j,[,x,y]] of digits.entries()){
+    assert.equal(x,j*48+24);
+    assert.ok(y>0&&y<40);
+  }
   const labels=f.planes.filter(([m])=>m==='swimNumber');
   const pedestals=f.cylinders.filter(([, , , ,r,h])=>r===.102&&h===.361);
   const grips=f.boxes.filter(([, , , ,w,h,d])=>w===.468&&h===.038&&d===.041);
-  assert.equal(labels.length,40);
-  assert.equal(pedestals.length,20);
-  assert.equal(grips.length,20);
+  assert.equal(labels.length,48);
+  assert.equal(pedestals.length,16);
+  assert.equal(grips.length,16);
   for(const [,x,,z] of pedestals){
-    const i=Math.round((x-347.05)/2.5);
+    const i=Math.round((x-349.55)/2.5);
     const sides=labels.filter(([,a,b])=>Math.abs(a[0]-x)<.32&&close((a[2]+b[2])/2,z));
+    const rear=labels.filter(([,a,b])=>close((a[0]+b[0])/2,x)&&Math.abs(a[2]-z)<.4);
     assert.deepEqual(sides.map(q=>q[5][0]),[-1,1]);
-    for(const q of sides)assert.deepEqual(q[6].map(p=>p[0]),[i/10,(i+1)/10,(i+1)/10,i/10]);
+    assert.equal(rear.length,1);
+    assert.ok(Math.sign(rear[0][5][2])===Math.sign(z+236));
+    for(const q of [...sides,...rear])assert.deepEqual(q[6].map(p=>p[0]),[i/8,(i+1)/8,(i+1)/8,i/8]);
     assert.ok(grips.some(([,u,,v])=>u===x&&Math.abs(v-z)<.42&&Math.abs(v+236)<25));
   }
   // Both ends retain open routes to the poolside wing and the west aisle.
@@ -432,6 +447,29 @@ test('each starting block has a mounted grip and a lane number on both sides',()
   const masts=f.cylinders.filter(([, , , ,r,h])=>r===.126&&h>14);
   assert.equal(masts.length,2);
   for(const [,x,,z] of masts)assert.ok(f.solids.some(([u,v])=>x===u&&z===v));
+});
+
+test('S-shaped pool rails terminate in paired deck sockets and the lane paint reuses the water normals',()=>{
+  const f=fixture();
+  makeSchoolPool(f.env);
+  geometryChecks(f);
+  const rings=f.cylinders.filter(([m,,,,r,h])=>m==='metal'&&r===.064&&h===.018);
+  assert.equal(rings.length,24);
+  for(const [edge,s] of [[345.8,-1],[370.8,1]])for(const z of [-259.7,-236,-212.3]){
+    for(const v of [z-.264,z+.264])for(const foot of [.192,.587])
+      assert.ok(rings.some(([,u,,w])=>close(u,edge+s*foot)&&close(v,w)));
+    const rail=f.planes.filter(([m,p])=>m==='metal'&&Math.abs(p[0]-edge)<.7&&Math.abs(p[2]-z)<.3);
+    assert.ok(rail.some(([,p])=>(p[0]-edge)*s<-.1));
+    assert.ok(rail.some(([,p])=>p[1]>W.ground(edge,z)+1));
+  }
+  const shader={vertexShader:'#include <uv_vertex>\n#include <begin_vertex>',
+    fragmentShader:'#include <normal_fragment_maps>\n#include <lights_fragment_maps>'};
+  f.env.mats.lapWater.onBeforeCompile(shader);
+  assert.ok(shader.fragmentShader.includes('vec2(349.55,-236.)'));
+  assert.ok(shader.fragmentShader.includes('2.50*clamp(floor(p.x/2.50+.5),0.,7.)'));
+  assert.ok(shader.fragmentShader.includes('#include <normal_fragment_maps>'));
+  assert.ok(shader.fragmentShader.includes('#include <lights_fragment_maps>'));
+  assert.ok(f.planes.length<2200,'rails and folded fabric fit the existing static batches');
 });
 
 test('the school accepts either surveyed winding, retaining altered shells',()=>{
@@ -456,6 +494,14 @@ test('the north classroom walk narrows between the wings and stays clear of scat
   for(const z of [-309,-303,-298,-292,-286]){
     assert.equal(academyLift(306.75,z,W.ground),.045);
     assert.ok(academyBlocked({x:306.75,z,k:0}));
+  }
+  for(const z of [-308.8,-307.75,-306.6]){
+    for(let x=267;x<=331;x+=.5){
+      const level=academyLift(x,z,W.ground);
+      assert.ok(Math.abs(level-(.045+.103*Math.max(0,281-x)/14))<1e-6);
+      assert.ok(academyBlocked({x,z,k:0}));
+      assert.ok(f.solids.every(([u,v,w,d])=>Math.abs(x-u)>w/2+.35||Math.abs(z-v)>d/2+.35));
+    }
   }
   assert.ok(approachWidth(-305)>approachWidth(-297));
   assert.equal(academyLift(355.8,-198.6,W.ground),.071);

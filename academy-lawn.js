@@ -52,6 +52,25 @@ export function clippedLawns({buf,ground,lin}){
     fill([pt(i,2.85),pt(i,3.05),pt(i+1,3.05),pt(i+1,2.85)],[1,.65,.65,1]);
     if(!(i%2))fill([[X,y,Z],pt(i,.8),pt(i+1,.8),pt(i+2,.8)],[1,1,1,1]);
   }
+  // The dark, regularly divided channels border the two straight
+  // edges seen looking south from the circle towards Lower Elementary.
+  const drain=buf('metal',X,Z+13),bed=lin('#494740'),lip=lin('#797368');
+  for(const s of [-1,1]){
+    const strip=(a,b,l,r,y,c)=>{
+      const p=(u,v)=>at([X+s*u,Z+v],y);
+      drain.quad(p(l,a),p(r,a),p(r,b),p(l,b),up,[[0,0],[1,0],[1,1],[0,1]],c);
+    };
+    for(let i=0;i<14;i++){
+      const v=6.77+i*.947;
+      strip(v,v+.944,3.025,3.214,.127,bed);
+      strip(v,v+.944,3.021,3.048,.134,lip);
+      strip(v,v+.944,3.181,3.207,.134,lip);
+      for(let j=0;j<12;j++){
+        const z=v+j*.0789;
+        strip(z,z+(j?.031:.057),3.046,3.185,.135,lip);
+      }
+    }
+  }
 }
 
 // Pleated curtains with narrow horizontal vent lights. One shared repeat
@@ -80,8 +99,62 @@ export function classroomGlass({cv,tx,mats,night,compact}){
   night.push([m,.22]);
 }
 
-// The east gallery has a heavy canopy, a vine reaching the left parapet
-// and trailing sprays around the lower edge. Share the hedge material.
+// Cream rectangular tiles wrapped around the posts in the open-day
+// view. Leave a thin gap to the darker backing at each mortar joint.
+export function tiledColumn(W,x,z,top){
+  const y=W.ground(x,z),H=top-y;
+  const radius=.228,sides=12,rows=W.compact?8:11;
+  W.cyl('plain',x,y-.12,z,radius,H+.133,'#b9af9d',sides);
+  W.solid(x,z,.47,.47);
+  W.cyl('plain',x,y+.046,z,.254,.205,'#cec2b2',sides);
+  W.cyl('white',x,top-.128,z,.265,.142,'#efece7',sides);
+  const b=W.buf('white',x,z),tone=W.lin('#f1e7da');
+  const point=(i,h)=>[x+.231*Math.cos(2*Math.PI*i/sides),y+h,z+.231*Math.sin(2*Math.PI*i/sides)];
+  const pitch=(H-.36)/rows;
+  for(let i=0;i<sides;i++){
+    const a=2*Math.PI*(i+.5)/sides,n=[Math.cos(a),0,Math.sin(a)];
+    for(let j=0;j<rows;j++){
+      const h=.25+j*pitch,t=h+pitch-.005;
+      const c=tone.map(v=>v*(.969+.038*Math.sin(51*i+j*8+x+z)));
+      const lit=v=>.76+.24*Math.min(1,v,rows-v);
+      b.quad(point(i+.019,h),point(i+.981,h),point(i+.981,t),point(i+.019,t),
+        n,[[0,h],[.14,h],[.14,t],[0,t]],c,undefined,[lit(j),lit(j),lit(j+1),lit(j+1)]);
+    }
+  }
+}
+
+// Ground cover and clipped hedges behind the four gallery arcs. The
+// pockets fit around the existing tree count, leaving the paths open.
+export function galleryGarden(W,x,z,sx,sz){
+  const dark=W.lin('#bcb19d'),grass=W.buf('hedge',x,z),edge=W.buf('plain',x,z);
+  const pos=(u,v,h)=>{
+    const X=x+u*.707-sx*sz*v*.707,Z=z+v*.707+sx*sz*u*.707;
+    return [X,W.ground(X,Z)+h,Z];
+  };
+  const w=2.15,d=3.04,level=.13;
+  // Park the low shrubs on the gallery edge of each pocket. Keep a
+  // generous setback from the outer line of columns.
+  const a=-sx*1.55,[X,,Z]=pos(a,0,0);
+  W.solid(X,Z,1.13,5.34,-sx*sz*Math.PI/4);
+  for(let k=0;k<5;k++){
+    const [X,h,Z]=pos(a,-2.12+1.06*k,level);
+    creeper(W,X,h,Z,.672,.746+.063*Math.sin(k),.662,W.rng(Math.round(z*139+k)));
+  }
+  const corner=(i,t,y)=>pos(w*i,d*t,y);
+  for(const t of [-1,1]){
+    for(const i of [-1,1]){
+      const p=[corner(0,0,level),corner(i,0,level),corner(i,t,level),corner(0,t,level)];
+      grass.quad(...p,[0,1,0],p.map(([x,,z])=>[x*.69,z*.69]),[.46,.74,.37],undefined,[.54,.69,.8,.73]);
+    }
+    const n=[t*.707,t*sx*sz*.707];
+    for(const [u,v,U,V,nx,nz] of [[t,-1,t,1,...n],[-1,t,1,t,-n[1],n[0]]]){
+      edge.quad(corner(u,v,-.023),corner(U,V,-.023),corner(U,V,level),corner(u,v,level),
+        [nx,0,nz],[[0,0],[2,0],[2,.14],[0,.14]],dark,undefined,[.25,.25,1,1]);
+    }
+  }
+}
+
+// Climbing vines at the Administration parapet and trailing sprays.
 export function creeper(W,x,y,z,rx,h,rz,rnd){
   const b=W.buf('hedge',x,z),n=5;
   if(W.mats?.academyVine){

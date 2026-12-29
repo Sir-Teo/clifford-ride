@@ -7,7 +7,7 @@
 | View | What to look for |
 | --- | --- |
 | [Track](https://teozeng.dev/clifford-ride/#track) | Six goals sit on striped turf. Three banks of windows face the track behind a line of trees. Look for the paired stair windows and teal panels beneath the corner roofs. |
-| [Pool](https://teozeng.dev/clifford-ride/#swim) | Ten marked lanes face the north wing. The stand rises to the east with stair aisles at both ends. |
+| [Pool](https://teozeng.dev/clifford-ride/#swim) | Eight marked lanes face the north wing. The stand rises to the east behind green rails. |
 | [Main lawn](https://teozeng.dev/clifford-ride/#courtyard) | Three entrances face the lawn. The curved drop-off drive passes between the west gate and the gardens. |
 | [Lower Elementary](https://teozeng.dev/clifford-ride/#schoolyard) | A bowed classroom wall forms the south side of a court with open galleries. Look north for a smaller light well. |
 | [Dormitory entrance](https://teozeng.dev/clifford-ride/#dorms) | Two pointed bays frame a covered entrance. Look up to see the paired condensers on shelves. |
@@ -30,7 +30,7 @@ The newer views from above the field show taller trees along the wall and pairs 
 
 ## Model limits
 
-The sources span several years. Heights, unseen elevations, pool width, lane and seating counts, the south roof equipment, trees and the theatre extension are estimates. The ride uses the two existing road centrelines and an assumed stopping point. It does not establish public access to the campus. All geometry and markings are generated locally. No source photography or map tiles are included.
+The sources span several years. Heights, unseen elevations, pool width, lane spacing and the seating count, the south roof equipment, trees and the theatre extension are estimates. The ride uses the two existing road centrelines and an assumed stopping point. It does not establish public access to the campus. All geometry and markings are generated locally. No source photography or map tiles are included.
 
 The [site overlay](../academy-site.js) checks ten building outlines, seven roads and the original pool before changing any of them. The planner, collisions and comparison use the same replacement rings. Narrow seams connect interior courtyards to the outer boundaries for roof triangulation. The [sports surfaces](../school-sports.js) check the court records separately. The comparison keeps the older campus layout available with `--without-academy`.
 

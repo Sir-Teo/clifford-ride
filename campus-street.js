@@ -18,8 +18,8 @@ export const streetStops=[
 ].map(([id,en,zh,x,z,a])=>({id,en,zh,x,z,h:a*Math.PI/180}));
 
 export function streetStop(x,z){
-  // At the ramp mouth, keep the garage in the grounds directory.
-  if(x>246.2&&z>=-442&&z<=-420)return;
+  // Both the garage ramp and the walk through Gate 5 lead onto the grounds.
+  if(x>246.2&&(z>=-442&&z<=-420||z>=-315&&z<=-302))return;
   if(z< -592||z>372||Math.abs(x-(239-.0022*z))>10.8)return;
   let best;
   for(const s of streetStops)if(!best||Math.abs(s.z-z)<Math.abs(best.z-z))best=s;

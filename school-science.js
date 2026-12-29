@@ -1,6 +1,8 @@
 // Clifford Science Lab. The entrance, display cases and glimpse through
 // the door follow the school photograph. The reverse wall is illustrative.
-// Its models are inspired by the school's reported construction projects.
+// The railway study follows a separate open-day photograph.
+import {scienceWorkshop} from './school-workshop.js';
+import {westernRailway,railwayPaint} from './school-railway.js';
 import {DoubleSide,MeshPhongMaterial} from './lib/three.module.min.js';
 
 export const scienceViews=[
@@ -10,7 +12,11 @@ export const scienceViews=[
   [-2.41,1.53,-.669,330,-6,61],
   [-2.201,1.372,3.224,194,-14,51],
   [.085,1.559,3.218,182,-16,49],
-  [1.86,1.376,3.31,158,-11,49]
+  [1.86,1.376,3.31,158,-11,49],
+  [2.633,1.451,4.096,180,-17,37,{widen:.1,turn:9}],
+  [3.718,1.588,4.102,212,-19,36,{widen:.04,turn:-14}],
+  [-1.547,1.55,-1.844,21,-11,51,{turn:16}],
+  [-1.443,1.309,-.848,68,-6,44]
 ];
 
 const pi=Math.PI,shale='#515963',white='#eeeae2',alloy='#a5acb2',ink='#253344',navy='#20416c';
@@ -39,13 +45,11 @@ function shell(W,b){
   b(0,height,(front+back)/2,width,.125,back-front,'#ebeae5');
   for(let j=-8;j<=7;j++)b(0,height-.011,j*.744,width,.012,.012,'#c8c9c6');
   for(let j=-5;j<=5;j++)b(j*.746,height-.008,(back+front)/2,.013,.011,back-front,'#cdccc9');
-  // Recessed fluorescent strips in the classroom, and spots in the hall.
+  // Recessed strips and spots in the hall. The classroom has pendants.
   for(const x of [-3.028,0,3.028]){
-    for(const z of [-1.782,-4.949,2.76]){
-      b(x,height-.081,z,.312,.081,1.347,alloy);
-      for(const s of [-1,1])W.box('glow',x+.058*s,height-.097,z,.065,.037,1.237,'#fffdf8');
-      for(const d of [-.573,.573])b(x,height-.112,z+d,.246,.057,.018,white);
-    }
+    b(x,height-.081,2.76,.312,.081,1.347,alloy);
+    for(const s of [-1,1])W.box('glow',x+.058*s,height-.097,2.76,.065,.037,1.237,'#fffdf8');
+    for(const d of [-.573,.573])b(x,height-.112,2.76+d,.246,.057,.018,white);
     for(const z of [.66,4.936]){
       W.cyl('metal',x,height-.061,z,.092,.067,alloy,12);
       W.cyl('glow',x,height-.067,z,.076,.007,'#fff6d3',12);
@@ -62,7 +66,7 @@ function shell(W,b){
       g.fillRect(i*.672,j*.672,.664,.664);
     }
     for(const x of [-3.12,0,3.12]){
-      for(const z of [-1.782,-4.949,2.76])halo(g,x,z,1.153,1.986,'#fffffb81');
+      halo(g,x,2.76,1.153,1.986,'#fffffb81');
       halo(g,x,5.482,1.965,1.073,'#121425e5');
     }
     for(const s of [-1,1]){
@@ -72,6 +76,17 @@ function shell(W,b){
     }
     halo(g,2.35,.803,2.764,.843,'#8298f492');
     halo(g,-2.376,-3.527,1.125,2.981,'#1d1412b0');
+    for(const x of [-1.94,1.552])for(const z of [-2.014,-5.208])
+      halo(g,x,z,1.153,1.986,'#fffffb81');
+    for(const [x,z,w,d] of [[-3.283,-3.741,.998,3.15],[-2.032,-4.316,.717,.916],
+      [-2.587,-4.316,.503,.492],[-1.776,-5.942,2.224,.769]])halo(g,x,z,w,d,'#352422ad');
+    for(const x of [.072,2.499])for(const z of [-1.33,-3.174,-5.018]){
+      halo(g,x,z,1.676,.831,'#18223591');
+      for(const s of [-1,1]){
+        halo(g,x+s*.829,z,.316,.633,'#1f242e7d');
+        halo(g,x+s*.477,z+.58,.318,.289,'#141627a2');
+      }
+    }
     for(let i=0;i<8;i++)halo(g,centre+Math.sin(i)*1.5,1.07+i*.11,.28,.956,'#7090c23c');
     for(const [x,y,w] of cases)halo(g,x,.244+y*.49,w*.566,.73,'#c1dfff93');
   });
@@ -120,12 +135,12 @@ function plaques(W){
   W.art('scienceTitle',768,161,g=>{
     g.save();g.transform(1,0,-.172,1,27,0);
     for(const k of [5,0]){
-      g.fillStyle=k?'#35344166':'#687299';
+      g.fillStyle=k?'#35344166':'#455a92';
       g.font='bold 80px sans-serif';g.fillText('彭磷基科学馆',17+k,83+k,581);
       g.font='italic 900 58px sans-serif';g.fillText('CLIFFORD SCIENCE LAB',144+k,142+k,581);
     }
     g.restore();
-  });
+  },true);
   W.mats.scienceTitle.alphaTest=.32;
   W.art('portal',256,256,(g,w,h)=>{
     const t=g.createLinearGradient(0,0,48,h);
@@ -300,8 +315,8 @@ function lab(W,b){
   }
   for(let j=0;j<3;j++)for(let i=0;i<2;i++){
     const x=.072+2.427*i,z=-1.33-1.844*j;
-    b(x,.734,z,1.927,.053,.819,navy);
-    b(x,.788,z,1.955,.052,.857,'#dce0d9');
+    b(x,.734,z,1.927,.053,.819,white);
+    b(x,.788,z,1.955,.052,.857,'#9ea5ac','metal');
     for(const s of [-1,1]){
       b(x+.829*s,.015,z,.054,.734,.645,alloy,'metal');
       const u=x+.477*s;
@@ -312,9 +327,8 @@ function lab(W,b){
   }
 }
 
-// The three plinths and the miniature designs are interpretive examples.
-// The school reports a bamboo bridge challenge, community models and
-// a Hong Kong–Zhuhai–Macao Bridge model activity.
+// The school reports a bamboo bridge challenge and community models.
+// The railway was photographed on a courtyard floor at an open day.
 
 // Texture runs across each of the display bases. The separate relief
 // models cast small contact patches, painted directly into that atlas.
@@ -339,12 +353,11 @@ function modelPaint(W){
           if(!j||j>0&&v<0)continue;
           halo(g,j*.298+.012,v+.018,.224,.213,'#212c19d9');
         }
-      }else{
+      }else if(i===0){
         g.fillStyle='#0b253130';g.fillRect(-1.086,-.096,2.201,.255);
-        for(const s of [-1,1]){
-          if(i===0)halo(g,s*.912,.021,.397,.719,'#29634693');
-          else for(const u of [.412,.826,1.023])halo(g,s*u,.019,.088,.21,'#15394fbe');
-        }
+        for(const s of [-1,1])halo(g,s*.912,.021,.397,.719,'#29634693');
+      }else{
+        railwayPaint(g,halo,rng(411));
       }
       g.restore();
     }
@@ -387,28 +400,15 @@ function miniatureExtras(W,b,z,y){
       W.cyl('glow',X,y+.101,z+.037,.012,.014,'#fffbc9',6);
     }
   }
-  // Small vehicles and navigation buoys give the long spans a scale.
-  for(let i=0;i<4;i++){
-    const x=2.701+[.237,-.226,.732,-.613][i],Z=z+(i%2?.065:-.062);
-    const c=[white,'#bc513e','#dec374','#5292b8'][i];
-    b(x,y+.225,Z,.072,.018,.031,c);
-    b(x,y+.242,Z,.039,.01,.029,ink);
-    b(x,y+.251,Z,.032,.004,.031,c);
-  }
-  for(const s of [-1,1])for(const u of [-.722,.733]){
-    const x=2.701+u,v=z+s*.336;
-    W.cyl('plain',x,y+.003,v,.023,.013,white,8);
-    W.cyl('plain',x,y+.016,v,.012,.036,s<0?'#b74135':'#44776c',7,.007);
-  }
 }
 
 function displays(W,b){
   const z=5.296,y=.856;
   modelPaint(W);
-  const bamboo='#c79050',honey='#e1b97c',steel='#647a83',water='#4d9bb3';
+  const bamboo='#c79050',honey='#e1b97c',water='#4d9bb3';
   const span=(x,h,v,X,H,V,t,c)=>W.beam('plain',W.V(x,y+h,z+v),W.V(X,y+H,z+V),t,t,c);
   W.art('labels',512,288,g=>{
-    const words=[['竹签桥','Bamboo truss bridge'],['我的社区','A model community'],['斜拉桥','Cable-stayed bridge']];
+    const words=[['竹签桥','Bamboo truss bridge'],['我的社区','A model community'],['西部高铁','Western high-speed rail']];
     for(const [i,[a,b]] of words.entries()){
       const t=i*96;
       g.fillStyle='#193352';g.fillRect(0,t,512,96);
@@ -425,7 +425,7 @@ function displays(W,b){
     b(x,.012,z,2.185,.074,.866,ink);
     b(x,.086,z,2.231,.664,.881,'#e3e1de');
     b(x,.751,z,2.323,.051,.982,navy);
-    b(x,.804,z,2.281,.052,.95,i===1?'#91b770':water);
+    b(x,.804,z,2.281,.052,.95,i===1?'#91b770':i===2?'#adad98':water);
     W.plane('diorama',x,.857,z,2.28,.95,'#ffffff',uv(1,192*i+1,766,190,768,576));
     b(x,.373,z-.451,1.196,.272,.039,alloy,'metal');
     W.panel('labels',x,.404,z-.474,1.128,.209,pi,'#ffffff',uv(1,i*96+1,510,94,512,288));
@@ -484,27 +484,9 @@ function displays(W,b){
     W.cyl('plain',u,y+.002,z+v,.009,h,oakBrown,6);
     W.cyl('plain',u,y+h*.64,z+v,.042,h, j%3?'#527f49':'#638853',7,.009);
   }
-  const X=2.701;
-  b(X,y+.173,z,2.129,.036,.272,'#849298');
-  b(X,y+.212,z,2.126,.01,.22,steel);
-  for(let i=-11;i<=11;i++)b(X+i*.091,y+.223,z,.047,.004,.011,white);
-  for(const s of [-1,1]){
-    for(const u of [.412,.826,1.023]){
-      b(X+s*u,y,z,.044,.176,.202,white);
-      b(X+s*u,y+.002,z,.091,.041,.236,shadeGrey);
-    }
-    const u=X+.412*s;
-    for(const d of [-1,1]){
-      const v=.124*d;
-      span(u,.178,v,u,.594,v*.47,.037,white);
-      for(let j=1;j<=6;j++)for(const dir of [-1,1])
-        span(u,.395+j*.03,v*(.721-j*.041),u+j*.067*dir,.216,v,.005,white);
-      b(X,y+.225,z+.114*d,2.082,.012,.014,'#bacddd');
-    }
-    span(u,.583,-.061,u,.583,.061,.03,white);
-  }
+  westernRailway(W,2.701,.857,z,rng(265));
 }
-const shadeGrey='#bac7c8',oakBrown='#815238';
+const oakBrown='#815238';
 
 export function makeScience(W){
   const b=(x,y,z,w,h,d,c,m='plain',a=0)=>W.box(m,x,y,z,w,h,d,c,a);
@@ -517,5 +499,6 @@ export function makeScience(W){
   facade(W,b);
   cabinets(W,b);
   lab(W,b);
+  scienceWorkshop(W);
   displays(W,b);
 }

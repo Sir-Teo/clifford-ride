@@ -5,21 +5,22 @@ const north=0,east=Math.PI/2,south=Math.PI,west=3*Math.PI/2;
 export const campusStops=[
   {id:'lower',en:'Lower Elementary',zh:'低年级教学楼',x:307.65,z:-142.1,h:south,rooms:['lower','library','atrium','gym']},
   {id:'upper',en:'Upper Elementary',zh:'高年级教学楼',x:307.65,z:-163.6,h:north,rooms:['classroom','stacks','robotics','computers','calligraphy']},
-  {id:'courtyard',en:'Main lawn',zh:'中心草坪',x:286.4,z:-152.45,h:east,rooms:['garden','atrium']},
+  {id:'courtyard',en:'Main plaza',zh:'正门广场',x:286.4,z:-152.45,h:east,rooms:['garden','atrium']},
   {id:'admin',en:'Administration',zh:'行政楼',x:318.5,z:-153.28,h:east,rooms:['clinic','theatre','cafeteria']},
-  {id:'gate',en:'Main gate',zh:'正门',x:262,z:-153.63,h:west,rooms:['clinic','garden']},
+  {id:'gate',en:'Main gate · 1',zh:'正门 · 1号门',x:262,z:-153.63,h:west,rooms:['clinic','garden']},
+  {id:'gatefive',en:'Gate 5',zh:'5号门',x:246.87,z:-307.75,h:east,rooms:['drama','art','maker']},
   {id:'northgate',en:'North driveway',zh:'北侧车道',x:259.4,z:-179.65,h:west,rooms:['classroom','stacks']},
   {id:'southgate',en:'South driveway',zh:'南侧车道',x:259.4,z:-129.7,h:west,rooms:['lower','library']},
 
   {id:'loweryard',en:'Lower courtyard',zh:'低年级中庭',x:305.1,z:-90.6,h:south,rooms:['atrium','lower','music']},
-  {id:'upperyard',en:'Upper courtyard',zh:'高年级中庭',x:308.4,z:-232.6,h:north,rooms:['classroom','stacks','garden']},
+  {id:'upperyard',en:'Secondary courtyard',zh:'中学楼中庭',x:308.4,z:-232.6,h:north,rooms:['classroom','stacks','garden']},
   {id:'arcade',en:'Covered walk',zh:'西侧长廊',x:274.17,z:-112.1,h:south,rooms:['lower','library']},
   {id:'pitches',en:'Mini football pitches',zh:'小型足球场',x:263.5,z:-58.4,h:north,rooms:['gym','hall']},
   {id:'west',en:'West yard',zh:'西侧场地',x:262.8,z:-209.4,h:.33,rooms:['classroom','computers']},
 
-  // Secondary is a themed stop on the teaching forecourt. Its building
-  // is documented but its outline has not been independently identified.
-  {id:'high',en:'Secondary studies',zh:'中学部课程',x:306.8,z:-310.4,h:south,rooms:['secondary','lab','science','computers']},
+  // The Open Day map labels this end of the complex 中学楼. See the
+  // Upper Elementary gallery for the lettering at the opposite end.
+  {id:'high',en:'Secondary plaza',zh:'中学楼 · 小广场',x:306.8,z:-310.4,h:south,rooms:['secondary','lab','science','computers']},
   {id:'international',en:'International Building',zh:'国际楼',x:325.1,z:-307.75,h:east,rooms:['drama','art','maker','lab','music']},
   {id:'sports',en:'Recreation Center',zh:'体艺综合楼',x:290,z:-313.5,h:.83,rooms:['hall','fitness','stage','gym']},
   {id:'theatre',en:'Theatre forecourt',zh:'剧场前庭',x:355.8,z:-198.6,h:3.83,rooms:['theatre','stage','music']},

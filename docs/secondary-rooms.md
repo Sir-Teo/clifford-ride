@@ -8,6 +8,16 @@ These [three school scenes](school-tour.md) add six viewpoints each. The bilingu
 
 The [2020 classroom gallery](https://www.125school.com/xuexiao259/tuji/1386.html) provides a clearer sightline to the free-standing T-shaped feet, dark rubber caps and a pale teacher’s desk. The game combines these details with the later reading scene. The rows, front wall, seating count and individual pieces of work are estimates. The reading questions, drawings and book pages are original.
 
+### Grade 8 parent day
+
+The [26 April 2021 report](https://www.sohu.com/a/462998093_120660084) covers several Grade 8 classes that welcomed parents on 15 April. Five photographs help fill in details around the later reading lesson.
+
+- [Visitors at the back](https://p6.itc.cn/images01/20210426/34de96cd70f64822b4a59aab7448fad8.png) sit on blue stools with open sides beside a potted plant. The [front aisle](https://p4.itc.cn/images01/20210426/dfdd89830e89452ea0619de8f30ec3fb.png) shows the same style of stool and rows of green trays along the window cupboard.
+- [The storage corner](https://p6.itc.cn/images01/20210426/44b730c1fdd6473886b45723158ecb52.png) shows blue pulls on the green trays and metallic trophies on top of a bookcase. [The view from the front](https://p5.itc.cn/images01/20210426/dbf1b590dc194a9399280637737f5ae1.png) shows the rear clock, lettering, narrow blue banner, water bottles and dark schoolbags with yellow panels hanging from desk ends.
+- [The physics lesson](https://p8.itc.cn/images01/20210426/3d071dbcb0074a40b481f31a6f96e34a.png) shows dark speakers above the sliding board and stacks of exercise books inside desks. Look down the [window aisle](https://teozeng.dev/clifford-ride/#school/secondary/2) for those details in the game.
+
+The photographs show different rooms and lessons. Exact quantities, placements, the clock time, lettering layout and bag decorations are estimates. The game keeps the newer reading displays and navy curtains, places eight bags on the outer desks to preserve the inner aisles and leaves a path between the visitor stools and the last row of chairs.
+
 ## Fringe Festival · 校园戏剧节
 
 [Walk onto the foam mats](https://teozeng.dev/clifford-ride/#school/drama). The International programme’s [school events page](https://cliffordschool.org/student-life/school-events/) describes a week of short performances. Its photographs show several temporary sets. The game arranges them inside a single classroom for comparison.

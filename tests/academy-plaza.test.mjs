@@ -134,6 +134,42 @@ test('support collisions and tree trunks leave the dropoff and all pedestrian ap
   }
 });
 
+test('all four pergolas have paired supports, open east beams and walkable bays',()=>{
+  const posts=solids.filter(p=>p.w===.47&&p.d===.47);
+  assert.equal(posts.length,56);
+  const beamTop=W.ground(307.65,-152.45)+3.63;
+  const bars=parts.filter(p=>p.d===.307&&p.h===.291&&Math.abs(p.y-beamTop-.033)<.001);
+  assert.equal(bars.length,28);
+  const canopy=parts.filter(p=>p.m==='hedge'&&p.d===2.67);
+  assert.equal(canopy.length,12);
+  assert.ok(canopy.every(p=>p.x<307.65));
+  for(const {x,z} of bars){
+    const bank=posts.filter(p=>Math.abs(Math.hypot(p.x-x,p.z-z)-1.35)<.001);
+    assert.equal(bank.length,2);
+    assert.ok(Math.hypot(bank[0].x-bank[1].x,bank[0].z-bank[1].z)>2.69);
+    for(const p of solids){
+      const c=Math.cos(p.ry),s=Math.sin(p.ry),u=x-p.x,v=z-p.z;
+      const gap=Math.hypot(Math.max(0,Math.abs(c*u-s*v)-p.w/2),Math.max(0,Math.abs(s*u+c*v)-p.d/2));
+      assert.ok(gap>.7);
+    }
+  }
+  assert.ok(academyPlazaBlocked({x:330.9,z:-132.7,k:0,s:.97}));
+});
+
+test('two inset grates run flush against the lower school side of the lawn',()=>{
+  const g=cells.metal;
+  assert.equal(g.ni/3,840);
+  const sides=new Set();
+  for(let i=0;i<g.nv;i++){
+    const [x,y,z]=g.P.subarray(i*3,i*3+3);
+    const d=Math.abs(x-307.65);
+    assert.ok(d>3.01&&d<3.22&&z> -145.7&&z< -132.4);
+    assert.ok(Math.abs(y-W.ground(x,z)-.131)<.005);
+    sides.add(Math.sign(x-307.65));
+  }
+  assert.equal(sides.size,2);
+});
+
 test('both profiles keep the same three portals and the raised beds clear of the spokes',async()=>{
   const {default:outlines}=await import('../data/compact.json',{with:{type:'json'}});
   const {MeshStandardMaterial,Texture}=await import('../lib/three.module.min.js');
@@ -160,11 +196,17 @@ test('both profiles keep the same three portals and the raised beds clear of the
     }
     assert.equal(mats.academyPane.map,mats.academyQuiet.map);
     assert.equal(mats.academyQuiet.emissiveIntensity,0);
+    const tiles=batches.white;
+    assert.ok(tiles.ni/3>10000&&tiles.ni/3<(compact?11000:15000));
     const B=batches.hedge;
     for(let i=0;i<B.nv;i++){
       const [x,y,z]=B.P.subarray(i*3,i*3+3);
       const dx=Math.abs(x-307.65),dz=Math.abs(z+152.45);
-      assert.ok(y>W.ground(x,z)+.2);
+      if(Math.hypot(dx,dz)>25&&y<W.ground(x,z)+.2){
+        // Corner gardens sit flush with the outer paving.
+        const lift=academyLift(x,z,W.ground);
+        assert.ok(lift===.116&&Math.abs(y-W.ground(x,z)-lift)<.029);
+      }else assert.ok(y>W.ground(x,z)+.2);
       if(Math.hypot(dx,dz)>3.1)assert.ok(Math.min(dx,dz)>3.24);
     }
   }

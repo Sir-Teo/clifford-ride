@@ -2628,7 +2628,10 @@ function hud(){
     const d=x>classX-.24&&door.wing.lessonAt(z);
     nm=d?d.no+' · '+d[lang]:(lang==='zh'?'国际楼长廊':'International Building');
     t=d?(lang==='zh'?'国际楼 · '+d.grade+' 年级':'Grade '+d.grade+' · International'):
-      (lang==='zh'?'104 光与色彩  ·  105 五感  ·  108 几何':'104 Light  ·  105 Senses  ·  108 Geometry');
+      (lang==='zh'?'104 光与色彩  ·  105 五感  ·  106 造船  ·  108 模型车':'104 Light  ·  105 Senses  ·  106 Boats  ·  108 Cars');
+  }else if(door&&x>246.2&&x<317&&Math.abs(z-frontZ)<(x<=267?5.7:2.5)){
+    nm=x<267?(lang==='zh'?'5号门':'Gate 5'):(lang==='zh'?'小广场':'Secondary plaza');
+    t=lang==='zh'?'向东步行至国际楼':'Walk east to the International Building';
   }else if(door&&x>frontX-10&&x<frontX&&Math.abs(z-frontZ)<4){
     nm=lang==='zh'?'国际楼':'International Building';
     t=lang==='zh'?'沿台阶走进教学楼':'Walk up the steps to the classrooms';
@@ -2742,6 +2745,7 @@ function renderWorld(){
   if(door.wing.enclosed(cam))cam.layers.set(teachingLayer);
   try{PO.render(S,sdir)}
   finally{
+    door.wing.showRooms();
     cam.layers.mask=mask;
     hemi.groundColor.copy(streetBounce);hemi.color.copy(wingSkyBackup);hemi.intensity=power;
   }

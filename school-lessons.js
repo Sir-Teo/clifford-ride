@@ -1,7 +1,8 @@
 // Original classroom reconstructions from the CIS Showcase (00:25–00:48).
 // No video frames, names, faces, or actual student work are used as maps.
+import {boatBoard,buildBoats,buildCars} from './school-challenges.js';
 import {roomShell,paint,pearl,steel,trim,ink,pi} from './school-fittings.js';
-import {width,depth,doorZ} from './international-plan.js';
+import {width,depth as defaultDepth,doorZ} from './international-plan.js';
 
 const paper='#fffef2',desk='#dddccf',tub='#1c9289',navy='#294177',teal='#067271';
 const hues=['#ca464a','#ee8c3e','#e5be3c','#5f9c56','#419bb3','#4873b6','#9863a0'];
@@ -43,6 +44,8 @@ function printLesson(g,id){
       if(i===2)dot(0,0,7,paper);
       g.restore();
     }
+  }else if(id==='boats'){
+    boatBoard(rect,text,shape,g);
   }else{
     rect(0,0,1024,500,'#eefaff');text(512,58,'Compare the attributes of the shapes',39,navy);
     for(const i of [0,1]){
@@ -57,7 +60,7 @@ function printLesson(g,id){
   // Two flanking boards, with the magnetic weekly schedule, senses
   // posters, or a grid of maths vocabulary. Use the lower band for work.
   const labels=id==='light'?['EXPLORING LIGHT','COLOURS']:id==='senses'?['SIGHT','SMELL']:['POLYGONS','QUADRILATERALS'];
-  for(const i of [0,1]){
+  if(id!=='boats')for(const i of [0,1]){
     const x=i*512;
     rect(x,504,510,316,id==='senses'?'#f3dc81':paper);
     text(x+255,556,labels[i],42,ink,464);
@@ -121,9 +124,9 @@ function printLesson(g,id){
 }
 
 export function makeLesson(W,d){
-  const {art,box,plane,panel,cyl,beam,V}=W;
+  const {art,box,plane,panel,cyl,beam,V}=W,depth=d.depth??defaultDepth;
   const {block:b,shadow}=roomShell(W,width,depth,3.29,{doorway:{z:doorZ,width:1.3,height:2.4}});
-  const young=d.id==='senses',math=d.id==='geometry',light=d.id==='light';
+  const boats=d.id==='boats',young=boats||d.id==='senses',math=d.id==='geometry',light=d.id==='light';
   const uv=(x,y,w,h)=>[[x,y+h],[x+w,y+h],[x+w,y],[x,y]].map(([u,v])=>[u/1024,1-v/1024]);
   const worksheet=uv(0,824,410,200);
   art('lesson',1024,1024,g=>printLesson(g,d.id),true);
@@ -150,7 +153,7 @@ export function makeLesson(W,d){
   panel('lesson',0,.905,.264,3.13,1.50,0,pearl,uv(0,0,1024,500));
   for(const k of [-1,1]){
     const X=k*2.45;
-    if(!young)panel('lesson',X,1.163,.196,1.452,.914,0,pearl,uv(light||k>0?512:0,504,508,315));
+    if(!young||boats)panel('lesson',X,1.163,.196,1.452,.914,0,pearl,uv(light||k>0?512:0,504,508,315));
     else{
       for(let j=0;j<7;j++)b(X+.531,1.18+j*.134,.195,.193,.104,.023,hues[j]);
       for(let j=0;j<2;j++)b(X,1.89+j*.171,.198,.572,.016,.013,'#9eb6b4');
@@ -174,8 +177,8 @@ export function makeLesson(W,d){
   W.mats.clock.alphaTest=.52;
   panel('clock',.071,2.594,.044,.413,.413);
   // Pleated navy/cyan curtains on a projecting rail.
-  b(4.43,2.932,4.91,.082,.065,9.5,steel);
-  for(const [pos,n] of [[.22,young?4:12],[4.48,5],[young?9.06:8.27,young?6:15]]){
+  b(4.43,2.932,depth/2,.082,.065,depth-.25,steel);
+  for(const [pos,n] of [[.22,young?4:12],[4.48,5],[depth-(young?.69:1.48),young?6:15]]){
     for(let j=0;j<n;j++)b(4.42+.051*Math.sin(j*2.1),.129+j%3*.012,pos+j*.09,.097,2.804,.123,
       ['#2b5f80','#377a9d','#3b8aaf','#316a89'][j%4],j%2?.47:-.47);
   }
@@ -225,7 +228,7 @@ export function makeLesson(W,d){
     }
     b(x,h-.045,z,.892,.047,.582,desk);
     b(x,h-.058,z,.896,.017,.588,'#819092');
-    if(i%4!==2){
+    if(i%4!==2&&!(boats&&z<4||math&&x>0&&z<3)){
       plane('lesson',x-.066,h+.005,z,.406,.272,pearl,math?uv(413+i%6*102,826,98,196):worksheet);
       b(x+.219,h+.004,z,.017,.017,.227,paint[i%8],.28);
     }
@@ -248,6 +251,8 @@ export function makeLesson(W,d){
     const u=s*(.988+j*(young?.937:1.077)),k=young&&r%2===0?-1:1;
     station(u,young?3.24+Math.floor(r/2)*3.09+r%2*.606:2.604+r*1.633,k,3*r+j+(s>0?1:0));
   }
+  if(boats)for(const s of [-1,1])buildBoats(W,b,s,height);
+  if(math)buildCars(W,b,2.604,height);
   // Open classroom storage and the instructor's desk.
   const sx=3.831;
   b(sx,.012,.207,1.01,2.199,.325,'#747573');

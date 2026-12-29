@@ -85,9 +85,139 @@ export function readingBoard(W,x,z,w,title,shade,seed,yaw=pi){
   W.panel(key,x,1.02,z,w,1.33,yaw);
 }
 
+// Grade 8 open day, April 2021. Keep the earlier classroom fittings here
+// so the shared drama and robotics desks stay unchanged.
+function openDay(W,p,shadow){
+  // Interlocking green bins with an overhanging lip and blue finger pull.
+  const x=4.404,z=1.876;
+  shadow(x,z,.48,1.741);
+  p(x,.014,z,.392,.864,1.674,'#b6b6ae');
+  p(x,.878,z,.43,.048,1.711,pearl);
+  for(let j=-2;j<=2;j++){
+    const v=z+j*.331;
+    p(x-.194,.068,v,.032,.8,.326,'#e3e0d8');
+    p(x-.218,.764,v,.019,.035,.087,steel);
+    for(let k=0;k<[4,5,6,5,6][j+2];k++){
+      const y=.927+k*.106,u=v+.007*Math.sin(j*3+k);
+      p(x,y,u,.353,.099,.303,k%2?'#33b641':'#39b23a');
+      p(x,y+.084,u,.379,.022,.321,'#5ccb45');
+      p(x-.184,y+.039,u,.014,.048,.137,'#197c60');
+      p(x-.195,y+.046,u,.014,.032,.096,'#4193c5');
+    }
+  }
+  // Small plastic visitor stools. A narrow top flares to the rubber
+  // feet, with a pair of open rectangular slots on each side.
+  function stool(x,z,i){
+    const blue=i%2?'#214fa1':'#255cc2';
+    shadow(x,z,.351,.338,.32);
+    p(x,.415,z,.32,.038,.318,blue);
+    p(x,.454,z,.031,.002,.02,'#194070');
+    for(const s of [-1,1]){
+      for(const t of [-1,1]){
+        W.beam('plain',W.V(x+s*.153,.008,z+t*.152),W.V(x+s*.124,.429,z+t*.124),.064,.061,blue);
+        p(x+s*.153,.004,z+t*.152,.067,.015,.063,'#173b81');
+      }
+      for(const h of [.054,.226,.371]){
+        const a=s*(.156-h*.073);
+        p(x+a,h,z,.048,.053,.276,blue);
+        p(x,h,z+a,.273,.053,.047,blue);
+      }
+    }
+  }
+  for(const [i,u] of [-2.956,-2.43,-1.904,-1.378,.42,.96,1.5,2.04].entries())stool(u,9.276,i);
+  for(let i=0;i<2;i++)stool(4.386,3.124+.473*i,i);
+  // A potted plant stands behind the seats in the parent row.
+  shadow(-3.638,9.298,.435,.411,.5);
+  W.cyl('plain',-3.638,.005,9.298,.112,.279,'#955434',12,.166);
+  W.cyl('plain',-3.638,.284,9.298,.17,.042,'#bb7745',12);
+  W.cyl('plain',-3.638,.327,9.298,.147,.006,'#635046',12);
+  W.cyl('plain',-3.638,.321,9.298,.019,1.037,'#5e6632',7,.005);
+  for(let j=0;j<26;j++){
+    const a=j*2.4,h=.681+j*.027,r=.068+.042*Math.cos(j);
+    const x=-3.638+r*Math.cos(a),z=9.298-r*Math.sin(a);
+    W.beam('plain',W.V(-3.638,h-.117,9.298),W.V(x,h,z),.007,.007,'#556937');
+    const c=['#396447','#37613f','#52794b'][j%3];
+    p(x+.049*Math.cos(a),h+.017,z-.049*Math.sin(a),.128,.008,.061,c,a,0,.29);
+    p(x+.146*Math.cos(a),h+.005,z-.146*Math.sin(a),.103,.008,.048,c,a,0,-.64);
+  }
+
+  // Clock and wall strip above the report boards. Bag panels occupy
+  // the remaining strip in the same atlas. No names or school seals.
+  W.art('visitorDay',768,384,g=>{
+    g.fillStyle='#236277';g.fillRect(0,0,768,112);
+    g.fillStyle=pearl;g.font='bold 31px sans-serif';g.textAlign='center';
+    g.fillText('我们的价值观',126,68);
+    g.font='22px sans-serif';
+    g.fillText('富强   民主   文明   和谐    自由   平等   公正   法治',500,48);
+    g.fillText('爱国   敬业   诚信   友善',496,83);
+    for(const [r,c] of [[114,'#774530'],[106,'#bd9875'],[101,'#fffcf2']]){
+      g.fillStyle=c;g.beginPath();g.arc(129,250,r,0,2*pi);g.fill();
+    }
+    g.save();g.translate(129,250);
+    for(let i=0;i<60;i++){
+      g.fillStyle=ink;g.fillRect(-1,-99,2,i%5?5:11);
+      g.rotate(pi/30);
+    }
+    g.fillRect(-69,-3,74,6);g.rotate(.81);g.fillRect(-2,-86,4,89);g.restore();
+    g.fillStyle=ink;g.font='bold 36px sans-serif';
+    g.fillText('团  结  一  心',385,169);g.fillText('乘  风  破  浪',648,169);
+    for(const [i,base,accent] of [[0,'#142139','#e0ac39'],[1,'#517275','#9bb5a8']]){
+      g.save();g.translate(276+i*222,197);
+      g.fillStyle=base;g.fillRect(0,0,205,186);
+      g.fillStyle=accent;g.beginPath();g.moveTo(0,120);g.quadraticCurveTo(32,-12,205,27);
+      g.lineTo(205,45);g.quadraticCurveTo(74,23,0,165);g.fill();
+      g.fillStyle='#bdc5bc';g.lineWidth=4;g.strokeStyle='#bdc5bc';g.beginPath();
+      g.arc(111,101,21,0,pi*2);g.stroke();g.fillRect(101,96,20,9);
+      g.restore();
+    }
+  });
+  W.mats.visitorDay.alphaTest=.42;
+  const cut=(u,v,w,h)=>[[u,v+h],[u+w,v+h],[u+w,v],[u,v]].map(([a,b])=>[a/768,1-b/384]);
+  W.panel('visitorDay',.11,2.921,9.572,3.118,.343,pi,'#ffffff',cut(1,1,766,110));
+  W.panel('visitorDay',.11,2.417,9.553,.49,.49,pi,'#ffffff',cut(10,131,238,238));
+  for(const s of [-1,1])
+    W.panel('visitorDay',.11+s*.988,2.529,9.555,1.364,.314,pi,'#ffffff',cut(s>0?274:534,119,221,66));
+  // Metallic cups on top of the class bookshelf.
+  for(const [i,u] of [3.757,4.064].entries()){
+    const color=i?'#c98b43':'#b9c4cc';
+    p(u,2.28,9.33,.154,.058,.135,ink);
+    W.cyl('metal',u,2.338,9.33,.044,.109,color,10,.019);
+    W.cyl('metal',u,2.447,9.33,.024,.151,color,12,.082);
+    W.cyl('plain',u,2.599,9.33,.069,.002,'#866944',12);
+    for(const d of [-1,1])W.beam('metal',W.V(u+d*.053,2.508,9.33),W.V(u+d*.108,2.595,9.33),.011,.011,color);
+  }
+  return (x,z,s,variant)=>{
+    const dark=variant?'#415f62':'#162338',edge=variant?'#94b6b0':'#d9a838';
+    const X=x+s*.405;
+    shadow(X,z,.193,.283,.37);
+    // A folded webbing handle loops over the hook beneath the desktop.
+    p(x+s*.336,.651,z,.089,.013,.032,steel);
+    for(const d of [-1,1]){
+      W.beam('plain',W.V(x+s*.365,.67,z),W.V(X,.537,z+.069*d),.016,.019,ink);
+      p(X-s*.054,.165,z+.078*d,.024,.351,.031,ink);
+      p(X-s*.051,.053,z+.085*d,.019,.132,.017,ink,0,-.19*d);
+    }
+    p(X,.18,z,.137,.305,.286,dark);
+    for(let j=0;j<5;j++){
+      p(X,.484+.019*j,z,.139-.002*j*j,.021,.288-.009*j*j,dark);
+      p(X,.181-.01*j,z,.139-.002*j*j,.011,.288-.006*j*j,dark);
+    }
+    p(X+s*.07,.177,z,.064,.301,.259,dark);
+    p(X+s*.074,.474,z,.054,.018,.226,edge);
+    W.panel('visitorDay',X+s*.103,.197,z,.256,.281,s*pi/2,'#ffffff',cut(277+222*variant,198,203,184));
+    for(const d of [-1,1]){
+      p(X,.25,z+.144*d,.102,.126,.016,dark);
+      p(X,.371,z+.144*d,.103,.013,.016,edge);
+      p(X,.496,z+.143*d,.122,.029,.005,edge);
+      p(X+s*.051,.417,z+.152*d,.014,.052,.009,steel);
+    }
+  };
+}
+
 export function makeSecondary(W){
   const {box,art,panel,plane}=W;
   const {block:p,shadow}=roomShell(W,9.6,9.6,3.72);
+  const backpack=openDay(W,p,shadow);
   const navy='#244381';
   blueCurtain(W,4.443,.73,.65);
   blueCurtain(W,4.443,8.78,.74);
@@ -140,6 +270,15 @@ export function makeSecondary(W){
   p(-1.802,.89,1.14,.1,.032,.11,'#a54138');
   p(-1.92,.891,.975,.22,.009,.011,navy,.13);
   p(0,.906,.035,5.08,1.44,.067,'#316058');
+  // The open day photos show a dark speaker above the end of the
+  // board and silver tracks above and below the sliding leaves.
+  for(const side of [-1,1]){
+    box('metal',0,side===1?2.34:.876,.069,5.132,.045,.056,steel);
+    p(side*2.53,.889,.072,.029,1.475,.042,ink);
+    p(side*2.422,2.424,.124,.287,.354,.2,'#1e2228');
+    for(let j=0;j<8;j++)p(side*2.422,2.479+j*.032,.225,.236,.009,.005,'#31363c');
+    p(side*2.422,2.78,.028,.014,.741,.015,steel);
+  }
   p(0,2.398,.164,3.06,.116,.141,steel);
   p(0,.925,.151,2.94,1.484,.028,ink);
   art('lesson',640,320,(g,w,h)=>{
@@ -183,6 +322,20 @@ export function makeSecondary(W){
   for(let row=0;row<5;row++)for(let i=0;i<6;i++){
     const n=i+6*row,x=(i-2.5)*1.192,z=2.41+1.301*row;
     studySet(W,shadow,x,z,{seat:.497+.065*Math.cos(n*5)});
+    // Slim exercise books visible inside the formerly dark cubbies.
+    if(n%4!==1)for(let k=0;k<2+n%3;k++){
+      const X=x+.072*Math.cos(n*3+k*.28),Z=z+.18+.008*Math.sin(k+n);
+      p(X,.611+.021*k,Z,.301,.016,.09,pearl);
+      p(X,.627+.021*k,Z,.304,.004,.094,paint[(n+k)%8]);
+    }
+    if((i===0&&row!==0)||(i===5&&row!==2))backpack(x,z,i===5?1:-1,n===11||n===18?1:0);
+    if([1,6,9,15,17,20,24,27].includes(n)){
+      const X=x+.287,Z=z-.117;
+      W.cyl('plain',X,.752,Z,.039,.181,n%2?'#c4d7b0':'#d4d8da',12);
+      W.cyl('plain',X,.933,Z,.036,.021,steel,12,.026);
+      W.cyl('plain',X,.954,Z,.031,.029,[navy,'#80b743','#a64042'][n%3],12);
+      p(X,.813,Z-.04,.034,.051,.003,paint[n%8]);
+    }
     if(n===2||n===4)continue;
     p(x+.069,.752,z,.278,.031,.33,'#586abc',.065*Math.sin(n));
     p(x+.171,.783,z+.129,.048,.002,.032,pearl);

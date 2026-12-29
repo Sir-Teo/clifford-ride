@@ -187,20 +187,24 @@ const walk=2.2,sprint=5.4;
       key.w=key.shift=0;
       render();
       if(R.getContext().getError())throw Error('Street to 105 render');
+      start('gatefive');
+      move('w',101.08);
+      if(Math.abs(b.x-347.95)>.08||Math.abs(b.z+307.75)>.05||ride.interior||
+        !$('street').innerText.includes('105'))throw Error('Gate 5 to 105 '+[b.x,b.z]);
       // Walk across the apron, turn into each lesson and return the
       // same way. No loading a classroom scene, even at the centre door.
-      for(const [offset,no] of [[0,105],[-1,104],[1,108]]){
+      for(const [offset,no] of [[0,105],[-10.27,104],[10.27,106],[19.94,108]]){
         start('international');
         const hash=location.hash;
         move('w',15.66);
-        if(offset)move(offset<0?'a':'d',10.27);
+        if(offset)move(offset<0?'a':'d',Math.abs(offset));
         move('w',7.2);
-        if(Math.abs(b.x-347.96)>.09||Math.abs(b.z+307.75-10.27*offset)>.05||
+        if(Math.abs(b.x-347.96)>.09||Math.abs(b.z+307.75-offset)>.05||
           ride.interior||!$('street').innerText.includes(no))throw Error('Class '+no+' '+[b.x,b.z,$('street').innerText]);
         move('d',5.94);render();
-        if(R.getContext().getError()||b.z< -302+10.27*offset)throw Error('Aisle '+no);
+        if(R.getContext().getError()||b.z< -302+offset)throw Error('Aisle '+no);
         move('a',5.94);move('s',7.2);
-        if(offset)move(offset<0?'d':'a',10.27);
+        if(offset)move(offset<0?'d':'a',Math.abs(offset));
         move('s',15.66);render();
         if(location.hash!==hash||Math.abs(b.x-325.1)>.12||Math.abs(b.z+307.75)>.07||
           ride.interior||R.getContext().getError())throw Error('Return '+no+' '+[b.x,b.z]);

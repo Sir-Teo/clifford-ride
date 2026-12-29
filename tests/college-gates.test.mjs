@@ -96,7 +96,10 @@ test('booth 28, yellow grid, hedge and concertina gate leave both travel lines c
   }
   assert.ok(posts.some(([x,z,w,d])=>x===231.79&&d===32));
   assert.deepEqual(fences.map(f=>f.at(-1)),[[253.2,-315],[253.2,-302.27]]);
-  assert.ok(posts.some(([x,z,w,d])=>x===253.2&&d>10.75));
+  assert.ok(labels.some(t=>t[0]==='5号门'));
+  assert.ok(posts.some(([x,z,w,d])=>x===253.2&&d>4.8&&d<4.9));
+  for(const [x,z,w,d] of posts)if(x+w/2>=246&&x-w/2<=267)
+    assert.ok(Math.abs(z+307.75)>d/2+1,'Gate 5 walking route');
   for(const [x,z,k] of D.items){
     const t={x:x/10,z:z/10,k};
     if(gatePlant(t))assert.ok(k===0||k===2);

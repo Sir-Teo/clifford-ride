@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Scene,PerspectiveCamera} from '../lib/three.module.min.js';
 import {internationalWalk} from '../school-international.js';
-import {classX,frontX,frontZ,lessons,studioDoors,internationalDoorWall} from '../international-plan.js';
+import {classX,frontX,frontZ,depth,doorZ,lessons,studioDoors,internationalDoorWall} from '../international-plan.js';
 import {doorstep} from '../school-entries.js';
 
 test('the entrance is open through the plinth in both shell windings',()=>{
@@ -34,32 +34,40 @@ for(const compact of [true,false])test('International classrooms share one conti
       }
     };
     wing.update(335,frontZ,0,0);
-    assert.equal(scene.children.length,4);
+    assert.equal(scene.children.length,5);
     let meshes=0,triangles=0;
     scene.traverse(m=>{
       if(!m.isMesh)return;
       meshes++;triangles+=m.geometry.index.count/3;
       assert.ok(m.geometry.attributes.position.array.every(Number.isFinite));
     });
-    assert.ok(meshes<=27&&triangles<75000,[meshes,triangles].join(' '));
+    assert.ok(meshes<=34&&triangles<95000,[meshes,triangles].join(' '));
     walk(335,frontZ,340.75,frontZ);
     assert.equal(wing.pass(frontX,frontZ+.91),false);
     assert.equal(wing.pass(frontX,frontZ,35.48),false);
     assert.equal(wing.level(frontX,frontZ),33.09);
     const cam=new PerspectiveCamera(62,1.7,.1,600);
-    for(const {z} of lessons){
+    for(const {z,depth:size=depth} of lessons){
       cam.position.set(347.95,34.58,z);
       cam.lookAt(frontX,34.58,frontZ);
       assert.equal(wing.enclosed(cam),z!==frontZ);
       cam.lookAt(351,34.58,z);
       assert.equal(wing.enclosed(cam),true);
+      assert.deepEqual(scene.children.slice(1).map(g=>g.visible),lessons.map(l=>l.z===z));
+      wing.showRooms();
+      assert.ok(scene.children.every(g=>g.visible));
       walk(340.75,frontZ,340.75,z);
       walk(340.75,z,347.95,z);
-      walk(347.95,z,347.95,z+7.49);
+      walk(347.95,z,347.95,z+size-doorZ-.8);
       assert.equal(wing.pass(classX,z-.6),false);
       assert.equal(wing.pass(346.96,z+1.73),false,'no walking through desks');
       assert.equal(wing.pass(352.8,z),false);
     }
+    cam.position.set(340.75,34.58,frontZ);
+    cam.lookAt(350,34.58,frontZ);
+    assert.equal(wing.enclosed(cam),true);
+    assert.deepEqual(scene.children.slice(1).map(g=>g.visible),[false,true,false,false]);
+    wing.showRooms();
     for(const door of studioDoors){
       const {x,z}=doorstep(door);
       walk(340.75,frontZ,340.75,z);

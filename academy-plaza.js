@@ -1,8 +1,12 @@
 // Clifford School, three separate porticos around the circular lawn.
 // Dimensions in metres. See docs/academy-plaza.md for the photo match.
-import {classroomGlass,clippedLawns,creeper,jointLines,vineSprig} from './academy-lawn.js';
+import {classroomGlass,clippedLawns,creeper,galleryGarden,jointLines,tiledColumn,vineSprig} from './academy-lawn.js';
 import {walkAxis} from './academy-drive-grade.js';
 const X=307.65,Z=-152.45,PI=Math.PI;
+const treeX=20.97,treeNorth=21.24,treeSouth=19.93;
+// The Administration portal sits slightly north of the axis. Shorten
+// its northern arc to clear the projecting corner of the outer pier.
+const arcStart=(sx,sz)=>sz>0?.44:sx>0?.422:.4;
 const adminX=330.14,adminZ=-153.28,adminDepth=342-adminX;
 const planterOffset=5.83,planterInset=2.33;
 const white='#edece7',stone='#d6cdb9',shade='#bcbcb4',teal='#568988',alloy='#b3babc';
@@ -34,7 +38,8 @@ export function lowerDoorWall(batch,a,b,n,bottom,top,ground,paint,coords=uv,shad
 export function academyPlazaBlocked({x,z,k,s=1}){
   if(k>4||z< -198||z> -124)return false;
   const r=k<2?3.3*s:k===2?.8*s:.6;
-  return Math.hypot(x-X,z-Z)<25.7+r||
+  const corner=Math.hypot(Math.abs(x-X)-treeX,z-Z+(z<Z?treeNorth:-treeSouth));
+  return Math.hypot(x-X,z-Z)<27.13+r||corner<2.5+r||
     (x>=297-r&&x<=318+r&&z>=-190&&z<=-125)||
     (x>=327-r&&x<=342&&z>=-166-r&&z<=-142+r);
 }
@@ -109,10 +114,12 @@ function courtyard({patch,ground,cyl,rng,compact,roads}){
           g.fillStyle=c;
           g.fillRect(3.21-w,6.79,w,13.4);g.fillRect(6.79,3.21-w,13.4,w);
         }
-        for(let j=0;j<=6;j++){
-          const lo=t<0?.4:.44,a=lo+(1.205-lo)*j/6;
-          const x=23.81*Math.cos(a),z=(t<0?23.42:20.96)*Math.sin(a);
+      for(let j=0;j<=6;j++){
+        const lo=arcStart(s,t),a=lo+(1.205-lo)*j/6;
+        for(const offset of [0,2.7]){
+          const x=(23.81+offset)*Math.cos(a),z=((t<0?23.42:20.96)+offset)*Math.sin(a);
           for(let i=0;i<6;i++)disc(x,z,.29+.092*i,'#37241018');
+        }
         }
         g.restore();
       }
@@ -446,7 +453,17 @@ function portal(W,id,x,z,nx,nz,depth){
     pane(2.59*side,.083,-depth+.28,1.21,3.21);
     if(!admin){
       block(5.94*side,4.01,.04,4.12,1.29,1.08,white);
-      block(5.94*side,4.39,.56,.72,.73,.19,white);
+      // The reliefs on the lower-school entrance have a dark diagonal
+      // and a projecting triangular face, seen from the centre lawn.
+      if(id===767){
+        const q=W.buf('white',x,z),u=5.94*side;
+        const at=(a,b,v)=>F.point(u+a*.53,4.851+b*.493,v);
+        block(u,4.358,.602,1.06,.986,.099,white);
+        q.quad(at(-1,-1,.656),at(1,-1,.656),at(1,1,.656),at(-1,1,.656),[0,0,-1],uv,W.lin('#e1e0dc'));
+        q.quad(at(-1,-1,.742),at(1,-1,.742),at(0,0,.745),at(-1,1,.744),[0,0,-1],uv,W.lin(white));
+        q.quad(at(-1,-1,.656),at(1,-1,.656),at(1,-1,.742),at(-1,-1,.742),[0,-1,0],uv,W.lin(shade));
+        q.quad(at(-1,1,.656),at(1,-1,.656),at(1,-1,.742),at(-1,1,.744),[.707,.707,0],uv,W.lin(stone));
+      }else block(5.94*side,4.39,.56,.72,.73,.19,white);
       if(id===767)schoolPrint(W,F,side,depth);
     }
   }
@@ -512,40 +529,54 @@ function portal(W,id,x,z,nx,nz,depth){
   pediment(W,F,admin,lintel,admin?6.22:4.91);
 }
 
-// Four open galleries. The piers stop on either side of the four
-// pedestrian spokes, with the driveway open at the west end.
+// Open bays between concentric beams are visible looking down on the
+// east arc. The two western runs carry dense planting on the crossbars.
 function galleries(W){
   const rnd=W.rng(408),plants=[];
+  const top=W.ground(X,Z)+3.63;
+  const beam=([x,z],[u,v],h,d,H,c,m='plain')=>{
+    const yaw=Math.atan2(z-v,u-x),len=Math.hypot(u-x,v-z);
+    W.box(m,(x+u)/2,top+h,(z+v)/2,len+.12,H,d,c,yaw);
+  };
   for(const sx of [-1,1])for(const sz of [-1,1]){
-    const R=sz<0?23.42:20.96,lo=sz<0?.4:.44,hi=1.205;
+    const R=sz<0?23.42:20.96,lo=arcStart(sx,sz),hi=1.205;
     const n=6,points=[];
     for(let i=0;i<=n;i++){
       const a=lo+(hi-lo)*i/n;
-      points.push([X+sx*23.81*Math.cos(a),Z+sz*R*Math.sin(a)]);
+      points.push([0,2.7].map(d=>[X+sx*(23.81+d)*Math.cos(a),Z+sz*(R+d)*Math.sin(a)]));
     }
-    const top=W.ground(X,Z)+3.63;
     for(let i=0;i<=n;i++){
-      const [x,z]=points[i],y=W.ground(x,z);
-      W.cyl('plain',x,y-.23,z,.232,top-y+.24,stone,12);
-      W.solid(x,z,.46,.46);
-      W.cyl('white',x,top-.18,z,.31,.18,white,12);
-      if(i===n)continue;
-      const [u,v]=points[i+1],yaw=Math.atan2(z-v,u-x),len=Math.hypot(u-x,v-z);
-      const beam=(h,d,H,c,m='plain')=>W.box(m,(x+u)/2,top+h,(z+v)/2,len+.28,H,d,c,yaw);
-      beam(0,2.44,.24,shade);
-      beam(.236,2.57,.132,white);
-      // Vines are densest beside Administration.
-      if(sx>0||i%3===0){
-        beam(.34,2.29,.13+rnd()*.24,[.48,.68,.34],'hedge');
-
-        const count=sx>0?6:2;
-        for(let k=0;k<count;k++){
-          const p=(k+.5)/count,r=.23+rnd()*.71;
-          creeper(W,x+(u-x)*p-sx*.91,top+.46-r,z+(v-z)*p-sz*.58,.65,r+.21,.69,rnd);
+      const [inner,outer]=points[i];
+      for(const [x,z] of [inner,outer])tiledColumn(W,x,z,top);
+      beam(inner,outer,.033,.307,.291,white);
+      if(i===n||i===0&&sx===1){
+        for(const [x,z] of [inner,outer]){
+          const edge=i===n?[X+sx*7.86,z]:[x,adminZ+sz*7.71];
+          beam([x,z],edge,.021,.34,.354,white);
         }
       }
+      if(i===n)continue;
+      const next=points[i+1];
+      for(let j=0;j<2;j++){
+        beam(points[i][j],next[j],0,.326,.302,white);
+        beam(points[i][j],next[j],.301,.388,.065,stone);
+      }
+      const between=(a,b,t)=>[a[0]*(1-t)+b[0]*t,a[1]*(1-t)+b[1]*t];
+      // Narrow wires under the west canopy, seen through the leaves.
+      if(sx<0){
+        for(let j=1;j<6;j++)beam(between(inner,next[0],j/6),between(outer,next[1],j/6),
+          .259,.042,.073,'#938e82','white');
+        beam(between(inner,outer,.5),between(...next,.5),.334,2.67,.138,[.49,.67,.43],'hedge');
+      }
+      const count=sx<0?4:i<2?4:2;
+      for(let k=0;k<count;k++){
+        const p=(k+.5)/count,r=.168+rnd()*(sx<0?.41:.51);
+        const [x,z]=between(inner,next[0],p);
+        creeper(W,x,top+.37-r,z,.671,r+.215,.649,rnd);
+      }
     }
-    const x=X+sx*18,z=Z+sz*17.65;
+    const x=X+sx*treeX,z=Z+(sz<0?-treeNorth:treeSouth);
+    galleryGarden(W,x,z,sx,sz);
     plants.push({x,z,k:0,s:sx>0?.94:.72});
     if(sx>0)plants.push({x:335.35,z:Z+sz*18.39,k:0,s:1.05});
   }

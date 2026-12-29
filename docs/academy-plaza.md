@@ -1,6 +1,6 @@
 # Clifford School courtyard
 
-From the gate on 学院路, walk east along the centre path. A small circular lawn divides the path. The Administration building is straight ahead. Turn left for Upper Elementary or right for Lower Elementary. See [entrance details and the north walk](academy-exteriors.md) for the view from the other side.
+From the gate on 学院路, walk east along the centre path. A small circular lawn divides the path. The Administration building is straight ahead. Turn left for the north teaching wing or right for Lower Elementary. See [entrance details and the north walk](academy-exteriors.md) for the view from the other side.
 
 ## Evidence
 
@@ -12,7 +12,15 @@ The [Bilingual Elementary Program facilities gallery](https://www.cliffordelemen
 
 The [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) overhead view at zoom 19 places the curved block north of the lawn and the flat entrance to the south. The model uses the existing campus walls of 5776, 767 and 5777 respectively for Upper Elementary, Lower Elementary and Administration. The lawn centre at (307.65, −152.45) follows the mapped circular walk. Paving and supports follow the four pedestrian approaches. The west drop-off remains open.
 
-Portal dimensions, individual window divisions, the six tree placements and the simplified school emblems are estimates. The model depicts the exterior and ends each covered approach at the existing building wall. The Administration photograph shows a view deeper into the building than the model provides. No reference photos are distributed with the scene.
+Portal dimensions, individual window divisions, the six tree placements and the simplified school emblems are estimates. No reference photos are distributed with the scene.
+
+## 正门广场 and the four pergolas
+
+The [March 2025 open-day guide](https://www.sohu.com/a/866681099_121293471) for 祈福英语实验学校 includes a [schematic map credited to 祈福新邨](https://q4.itc.cn/images01/20250304/41814bdaf0394439bb3c6cb609a79ae2.jpeg). With 学院路 at the bottom and 行政大楼 opposite gate 1, the four lawns around the central circle identify 正门广场. The smaller square near gate 5 is separate. The guide calls the adjoining north wing 中学楼. The Elementary sign follows the earlier school gallery. The dates do not establish whether the building changed use or housed more than one programme.
+
+Compare the [view from above](../index.html#survey/284.1/-152/90/-51/57/50) with **01:57.94** of the [school film uploaded in March 2025](https://cliffordschool.org/wp-content/uploads/2025/03/clifford-international-school-showcase-banner.mp4#t=117,120). On the Administration side, crossbeams connect pairs of curved rails with open sky between them. The western arcs have green tops and planting behind them. The guide’s [reception photograph](https://q1.itc.cn/images01/20250304/09c1b02e115948a695bd2f7e2fafdec4.jpeg) looks towards the palms and gate. It resolves the rectangular cream tiles on the round columns and clipped shrubs beneath the outer trees. The tables and banners were event furnishings and are omitted.
+
+[Stand under the northwest pergola](../index.html#survey/287/-167/40/19/76/1.68) or [follow the walk to Lower Elementary](../index.html#survey/308/-154/178/7/56/1.73). The two low dark lines beside that walk are interpreted as slotted drains. The diagonal faces over the poster bays are modelled as shallow reliefs. Both follow the Lower Elementary photograph above. The model estimates the spacing and number of supports, trellis strips, tile courses, drain slots, plant species and outlines of the corner beds. The [clearance checks](../tests/academy-plaza.test.mjs) cover both rows of columns and the central pedestrian approaches.
 
 ## Approaching at walking height
 

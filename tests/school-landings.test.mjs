@@ -19,7 +19,7 @@ function checkMat(room,id,x,y,z,a){
   }
 }
 
-// The instrument arc, project desks and computer bays narrow the aisles.
+// Instruments, hanging bags, computer bays and lab benches narrow the aisles.
 // A clear patch at a camera position can still be cut off from the door.
 function checkExhibitAisles(id,floor,views,x,z){
   const step=1/16, queue=[[0,0]],seen=new Set(['0,0']);
@@ -57,7 +57,7 @@ test('each separate room has a clear arrival, forward path and return to the mat
           assert.ok(floor?.safe(x,z),id);
           assert.ok(floor.clear(x-.31*Math.sin(angle),z+.31*Math.cos(angle)),id);
           checkMat(room,id,x,y,z,angle);
-          if(['maker','computers','music'].includes(id))checkExhibitAisles(id,floor,views,x,z);
+          if(['maker','computers','music','science','secondary'].includes(id))checkExhibitAisles(id,floor,views,x,z);
           const body={x:x+1.16*Math.sin(angle),z:z-1.16*Math.cos(angle),h:angle,y};
           assert.ok(floor.safe(body.x,body.z),id);
           for(const aspect of [390/844,1.72]){

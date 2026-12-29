@@ -188,9 +188,13 @@ export function makeInternationalWing(W,t){
     W.sign('',...P(0,5.53,2.35),yaw,1.03,1.03,{draw:crest,glow:.26});
     if(W.patch){
       const apron=W.patch(331,-326,338.5,-289.5,11,(g,w,d)=>{
-        g.fillStyle='#c1b29a';g.fillRect(0,0,w,d);
+        // Open Day graduation view. Square stone grid with intersecting
+        // two-tile rose bands aligned to the returns of the front stairs.
+        g.fillStyle='#c9c1b2';g.fillRect(0,0,w,d);
+        g.fillStyle='#b18176';
+        for(let j=0;j<7;j++)g.fillRect(0,1.62+j*5.4,w,.36);
+        for(let i=0;i<2;i++)g.fillRect(.72+i*4.32,0,.36,d);
         for(const i of [0,1]){
-          g.fillStyle='#947959';g.fillRect(0,12.67+i*10.92,w,.286);
           g.fillStyle='#59453339';g.fillRect(5.35,i?23.92:0,2.15,12.58);
         }
         for(let i=0;i<6;i++){
@@ -198,7 +202,7 @@ export function makeInternationalWing(W,t){
           g.fillRect(4.41-i*.145,13.19,3.12+i*.145,10.13);
         }
       },.045);
-      walkingJoints(apron,7.5,36.5,.56,.39,true);
+      walkingJoints(apron,7.5,36.5,.18,.18);
     }
   }
   // Stair headhouses on the four corner pads of the deck.

@@ -154,20 +154,38 @@ function schoolGate(W){
   const x=253.2,Z=-314.75,y=z=>ground(x,z)+.154;
   W.fence([[250.5,-321],[250.5,-315],[x,-315]]);
   W.fence([[250.5,-296],[250.5,-302.27],[x,-302.27]]);
-  for(let i=0;i<=24;i++){
-    const z=Z+i*.45,h=y(z);
+  // Gate 5 is the advertised pedestrian entrance on Open Day. Fold
+  // the same wheeled leaves to the north of the walk and park the motor.
+  const pitch=.168,count=24;
+  for(let i=0;i<=count;i++){
+    const z=Z+i*pitch,h=y(z);
     cyl('metal',x,h+.12,z,.022,1.709,steel,6);
     cyl('metal',x,h+.007,z,.065,.129,ink,6);
-    if(i===24)continue;
-    const d=z+.45,b=y(d);
+    if(i===count)continue;
+    const d=z+pitch,b=y(d);
     beam('metal',V(x,h+1.797,z),V(x,b+1.797,d),.097,.064,steel);
     for(const j of [0,1])beam('metal',V(x,h+.216+1.49*j,z),V(x,b+1.706-1.49*j,d),.033,.038,steel);
   }
-  const c=Z+5.4;
+  const c=Z+count*pitch+.408;
   box('metal',x,y(c),c,.416,1.762,.816,steel);
   for(let i=0;i<7;i++)box('plain',x-.214,y(c)+.148+.117*i,c,.014,.032,.618,'#626b70');
   box('plain',x-.215,y(c)+1.07,c,.014,.469,.63,'#d9d7c6');
-  solid(x,c,.438,10.81);
+  W.sign('5号门',x-.224,y(c)+1.302,c,-pi/2,.573,.285,
+    {fg:'#153d62',fill:.93,glow:.05,pixelsPerMetre:245});
+  const span=count*pitch+.816;
+  solid(x,Z+span/2,.438,span);
+  // Temporary event board alongside the wicket, outside the drive line.
+  const a5=x-.72,z5=Z+11.04,h5=y(z5);
+  box('metal',a5,h5,z5,.54,.072,1.16,ink);
+  for(const k of [-1,1])box('metal',a5,h5+.07,z5+k*.43,.044,1.96,.043,steel);
+  box('plain',a5,h5+.343,z5,.091,1.69,1.205,'#163766');
+  for(const k of [-1,1]){
+    W.sign(['5号门','GATE  5'],a5+k*.048,h5+1.534,z5,k*pi/2,1.07,.763,
+      {fg:ivory,fill:.87,glow:.08,pixelsPerMetre:214});
+    W.sign(['校园开放日','OPEN  DAY'],a5+k*.048,h5+.818,z5,k*pi/2,1.084,.45,
+      {fg:'#ffda78',fill:.93,glow:.08,pixelsPerMetre:222});
+  }
+  solid(a5,z5,.54,1.2);
   for(const z of [Z-.25,Z+11.04,-302.27]){
     const h=y(z);
     box('plain',x,h-.28,z,.506,2.31,.442,ivory);

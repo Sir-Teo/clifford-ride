@@ -42,6 +42,51 @@ function westRamp(W,base){
   for(const z of [front,rear])W.cyl('metal',east,top+.56,z,.028,.425,'#bec2bd',6);
 }
 
+// The Open Day map puts 小广场 on this axis between the two blocks.
+// Continue the driveway over the grass gap, easing down to the plaza.
+export function gateWalkLift(x,z){
+  if(x>=267&&x<=281&&z>=-310.55&&z<=-306.45)return .045+.103*(281-x)/14;
+}
+
+export function gateWalk(W){
+  const mesh=W.buf('pave',274,-308);
+  function stone(x,z,X,Z,c){
+    const p=(u,v)=>[u,W.ground(u,v)+gateWalkLift(u,v),v];
+    mesh.quad(p(x,z),p(x,Z),p(X,Z),p(X,z),[0,1,0],
+      [[x,z],[x,Z],[X,Z],[X,z]].map(([u,v])=>[u*.37,v*.37]),W.lin(c));
+  }
+  for(let i=0;i<14;i++){
+    const x=267+i;
+    for(const [a,b] of [[-310.55,-310.28],[-310.28,-309],[-309,-307.81],[-307.81,-306.72],[-306.72,-306.45]])
+      stone(x,a,x+1,b,b-a<.3||i===3||i===12?'#b98d7a':'#e0dbcf');
+  }
+  // Temporary open-day wayfinding, drawn for the game. East is ahead.
+  const x=286.9,z=-304.43,y=W.ground(x,z);
+  for(const k of [-1,1]){
+    W.box('metal',x,y-.125,z+.83*k,.088,2.249,.089,'#627070');
+    W.box('plain',x,y-.067,z+.83*k,.388,.226,.256,'#a8a49b');
+  }
+  W.box('plain',x,y+.682,z,.106,1.443,1.964,'#153c55');
+  W.box('metal',x,y+2.123,z,.206,.043,2.035,'#687980');
+  W.sign('',x-.056,y+1.4,z,-Math.PI/2,1.895,1.376,{bg:'#fff8eb',glow:.25,pixelsPerMetre:236,
+    draw(g,w,h){
+      g.scale(w/500,h/360);
+      g.fillStyle='#153c55';g.fillRect(0,0,500,74);
+      g.fillStyle='#fff9e9';g.font='bold 35px sans-serif';g.textAlign='center';
+      g.fillText('小广场   ·   OPEN DAY',250,38);
+      for(const [i,[arrow,title,en]] of [
+        ['↑','国际楼','International'],['←','体艺楼','Recreation'],['→','中学楼','Secondary']
+      ].entries()){
+        const v=122+91*i;
+        g.fillStyle=i?'#207769':'#b64934';g.font='bold 61px sans-serif';g.fillText(arrow,54,v);
+        g.fillStyle='#143c53';g.font='bold 34px sans-serif';g.fillText(title,164,v);
+        g.font='bold 29px sans-serif';g.fillText(en,356,v,234);
+        if(i<2){g.fillStyle='#c1c9c0';g.fillRect(18,v+43,464,2)}
+      }
+    }});
+  W.solid(x,z,.384,1.976);
+}
+
 export function recreationApron(W,base){
   const paving=W.patch(281,-326,331,-309,8,(g,w,d)=>{
     g.fillStyle='#aaa59b';g.fillRect(0,0,w,d);
