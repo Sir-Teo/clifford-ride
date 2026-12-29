@@ -203,11 +203,23 @@ function southSign(W,items){
 }
 
 // The small white two-tier block at the end of the fifth villa row.
+// Index the walls themselves, excluding the projecting roof lip and steps.
+const face=226.41,north=271.02,south=293.913,width=10.674,door=291.83,height=7.636;
+const westWall=face-width;
+export const collegeBlockRing=[[westWall,north],[face,north],[face,south],[westWall,south]];
+export const collegeBlockFits=({D,roads})=>!!(D?.academy&&D.equ&&roads?.length&&vergeFit(roads));
+export function collegeBlockRoof(ground){
+  return {p:collegeBlockRing,st:0,floors:2,name:'',
+    lo:ground(westWall,south)-.241,top:ground(face,door)+.418+height+.117+.056};
+}
+
 // Flat brown louvres sit behind a light-coloured surround. Thin slats
 // share a batch with the gate rails and require no extra textures.
 function louvredBlock(W){
-  const x=226.41,n=271.02,s=293.913,w=10.674,z=291.83;
-  const y=W.ground(x,z)+.418,h=7.636,b=W.ground(x-w,s)-.241;
+  const roof=collegeBlockRoof(W.ground);
+  W.tops.push(roof);
+  const x=face,n=north,s=south,w=width,z=door;
+  const y=W.ground(x,z)+.418,h=height,b=roof.lo;
   const chalk='#e9e8e3',shade='#918e82',slat='#8b8379';
   const block=(u,H,v,a,B,d,c,m='metal')=>W.box(m,x+u,y+H,v,a,B,d,c);
   block(-w/2,b-y,(n+s)/2,w,h+y-b,s-n,chalk,'plain');
@@ -299,7 +311,7 @@ function southernVerge(W,items){
 }
 
 export function collegeVerges(W){
-  if(!vergeFit(W.roads)||!W.D?.academy||!W.D.equ)return [];
+  if(!collegeBlockFits(W))return [];
   const items=parallelRows(W.roads[192]);
   for(const [x,z,s,c] of laneScooters)items.push({x,z,s,c:W.lin(c),k:5});
   // Lower foliage at the foot of the clipped runs beside the garage.

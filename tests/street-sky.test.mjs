@@ -15,13 +15,19 @@ function pixel({data,width,height},x,z){
   return [data[i],data[i]?224*data[i+1]/data[i]:0];
 }
 
+test('the 学院路 louvred block uses the four wall corners in both lighting passes',()=>{
+  const {p,lo,top}=roofs[5396];
+  assert.deepEqual(p,[[215.736,271.02],[226.41,271.02],[226.41,293.913],[215.736,293.913]]);
+  assert.ok(Math.abs(lo-26.865)<.001&&Math.abs(top-35.994)<.001);
+});
+
 for(const compact of [true,false]){
   const profile=compact?'compact':'full';
-  test(profile+' covers every assembled wall including the last 36 site roofs',()=>{
-    assert.equal(roofs.length,5396);
+  test(profile+' covers every assembled wall including the last 37 site roofs',()=>{
+    assert.equal(roofs.length,5397);
     const field=streetSky(compact);
-    field.add(roofs.slice(0,roofs.length-36));
-    field.add(roofs,roofs.length-36);
+    field.add(roofs.slice(0,roofs.length-37));
+    field.add(roofs,roofs.length-37);
     const image=field.finish();
     assert.ok(image.data.byteLength<=(compact?1.5:4.2)*1024**2);
     for(const {p,top,lo} of roofs){

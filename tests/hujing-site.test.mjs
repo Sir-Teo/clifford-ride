@@ -124,3 +124,30 @@ test('the five slots line up with the western photograph at 800 by 600',()=>{
     assert.ok(Math.hypot((1+q.x)*400-u,(1-q.y)*300-v)<9,[s.n,q.x,q.y]);
   }
 });
+
+test('compact Lake View keeps the same two paved courts and ten seats within a small mesh budget',async()=>{
+  const {hujingCourtDetails}=await import('../hujing-courts.js');
+  const render=compact=>{
+    const walls=[],mesh=new W.Buf();
+    let triangles=0;
+    const plants=hujingCourtDetails({...W,walls,box(){triangles+=12},buf:()=>mesh},compact);
+    return {walls,plants,triangles:triangles+mesh.ni/3,mesh};
+  };
+  const full=render(false),small=render(true);
+  assert.equal(small.walls.length,10);
+  assert.deepEqual(small.walls,full.walls);
+  assert.ok(small.triangles<1500&&small.triangles<full.triangles/2);
+  assert.equal(small.plants.length,65);
+  for(const t of small.plants){
+    assert.ok(Number.isFinite(t.azimuth)&&Array.isArray(t.c));
+    assert.ok(t.k===2||Number.isFinite(t.stretch));
+    assert.ok(full.plants.some(p=>p.x===t.x&&p.z===t.z&&p.k===t.k));
+  }
+  const {P,nv}=small.mesh;
+  for(const {x,z,w,d} of hujingCourts)for(const a of [-1,1])for(const b of [-1,1]){
+    const u=x+a*w/2,v=z+b*d/2,y=W.ground(u,v)+.14;
+    let found=false;
+    for(let i=0;i<nv*3;i+=3)if(Math.hypot(P[i]-u,P[i+1]-y,P[i+2]-v)<.001)found=true;
+    assert.ok(found);
+  }
+});

@@ -284,6 +284,7 @@ import {lakeBlocked} from './lake-courts.js';
 import {equBlocked} from './equ-parking.js';
 import {aquCars,aquTrees,aquBlocked} from './aqu-parking.js';
 import {fuxiangName} from './aqu-ride.js';
+import {aquLawn,lawnLift,lawnVerge} from './aqu-lawn.js';
 import {aquLift} from './aqu-gardens.js';
 import {fulinVerge} from './bqu-corner.js';
 import {bquCars,bquTrees,bquBlocked} from './bqu-parking.js';
@@ -298,7 +299,7 @@ import {hujingNorthPlants} from './hujing-north-plants.js';
 import {hujingCars,hujingMedian,hujingBays,hujingTrees,hujingBlocked} from './hujing-parking.js';
 import {hujingLook,streetPitch} from './hujing-ride.js';
 import {hujingLift} from './hujing-gardens.js';
-import {courtHeight} from './hujing-courts.js';
+import {courtHeight,hujingCourtDetails} from './hujing-courts.js';
 import {shanApproachLift as apartmentApproachLift} from './shan-approach.js';
 import {springMap} from './shan-walk-map.js';
 import {streetName} from './explore-places.js';
@@ -982,9 +983,12 @@ gardenBed(compactSite(S));
 if(D.avenueApproach)avenueStreet(compactSite(S),compact);
 if(D.lakeviewPassage)lakeviewPassage(compactSite(S),compact);
 if(D.hujing)lakeviewEast(compactSite(S),compact);
+// Full mode builds these with the apartment gardens in makeHujing.
+const courtGreens=compact&&D.hujing?hujingCourtDetails(compactSite(S),true):null;
 if(D.haiqingAnnex)walkItems.push(...haiqingAnnex(compactSite(S)));
 if(D.haiqingCorner)walkItems.push(...haiqingCorner(compactSite(S)));
 if(D.kangyiFirst)kangyiFirst(compactSite(S));
+if(D.aqu)aquLawn(compactSite(S));
 if(D.ridgeCourt)ridgeCourt(compactSite(S));
 if(D.yue)yuemingAnnex(compactSite(S));
 if(D.haiqing){
@@ -1083,6 +1087,7 @@ const parkingBase=D.tianhuPark?parkingGround(ground):ground;
 const parkingBed=D.clubKerb?lotGround(parkingBase):parkingBase;
 const lakePath=(x,z)=>D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.kornvilleEntry?.innerCars&&villaCourtLift(x,z)>0||D.avenuePalms&&(gardenPlayLift(x,z)>0||x< -166.9&&palmRowLift(x,z)>0)||D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.kornvilleEntry&&sideGateLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.qiTurn&&qiTurnLift(x,z)>0||D.qiTenth&&qiTenthLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||D.qiNorth&&(qingyiPassage(x,z)||lowPad(x,z))||D.qiNorth&&qiNorthLift(x,z)>0||D.qiRim&&rimLift(x,z)>0||D.qiWest&&(qiWestLift(x,z)>0||turnLift(x,z)>0||parallelLift(x,z)>0)||D.qiSecond&&secondLift(x,z)>0||D.qiCircle&&qiCircleBay(x,z)||D.qiVerge&&vergeBay(x,z)||D.qiJunction&&junctionLift(x,z)>0||D.qiEntry&&(entryApron(x,z)||entryBay(x,z))||D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
+  D.hujing&&courtHeight(x,z)>0||D.aqu&&lawnLift(x,z)>0||
   D.ridgeCourt&&ridgeLift(x,z)>0||D.hospitalNorth&&aisleLift(x,z)>0||D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
   secondPier&&pierWalk(x,z)>0||
   secondRow&&secondRow.lift(x,z)>0||
@@ -1261,6 +1266,7 @@ const surf=(x,z)=>{
     D.breeze?breezeLift(x,z,W.ground):0,
     shoreGround&&((x>115&&x<710&&z>760&&z<946)||(x>1244&&x<1486&&z>195&&z<450))?shoreGround.lift(x,z):0,
     equGround&&x>120&&x<550&&z>90&&z<369?equGround.lift(x,z):0,
+    D.aqu?lawnLift(x,z):0,
     D.aqu&&x>619&&x<1164&&z> -580&&z< -43?aquLift(x,z,D.aqu.sites,ground):0,
     D.bqu&&x>607&&x<852&&z> -373&&z<85?bquLift(x,z,D.bqu.sites,ground):0,
     D.cqu&&x>418&&x<600&&z> -575&&z<298?cquLift(x,z,D.cqu.sites,ground):0,
@@ -1439,6 +1445,8 @@ if(D.haiqing)items.push(...haiqingCanopy(items,W.roads,D.haiqing.sites));
 if(D.hujing)lakeviewAccess(items);
 if(D.cuiyiStop)items.push(...stopTrees());
 if(D.avenuePalms&&D.qingyiBays)items.push(...playTrees(),bedTree());
+if(courtGreens)items.push(...courtGreens);
+if(D.aqu)lawnVerge(items);
 W.shadeRoots(terrain,items);
 items.push(...westDeck.cars);
 if(D.shan)items.push(...climbCars(W.roads[13]),...starCars());

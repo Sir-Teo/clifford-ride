@@ -1,3 +1,5 @@
+import {collegeBlockFits} from '../../college-verges.js';
+import {hujingCourts} from '../../hujing-courts.js';
 import {ridgeClear} from '../../ridge-court.js';
 import {strandEdge} from '../../ridge-garden.js';
 import {ridgePools,roundCourt} from '../../ridge-court-plan.js';
@@ -63,6 +65,9 @@ function sitePlans(){
   const strip=(rows,edge)=>[...rows.map(r=>edge(r,-1)),...rows.map(r=>edge(r,1)).reverse()];
   const oval=(x,z,w,d)=>Array.from({length:24},(_,i)=>
     [x+w*Math.cos(Math.PI*i/12),z+d*Math.sin(Math.PI*i/12)]);
+  if(world.D.hujing)for(const {x,z,w,d} of hujingCourts){
+    add('court',[[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]]);
+  }
   if(world.D.ridgeCourt){
     for(const p of [...ridgePools,strandEdge])add('pool',p);
     add('court',oval(...roundCourt,10.4,10.4));
@@ -151,6 +156,7 @@ export function snapshot(){
   if(D.kangyiFirst)floorsByRoof.push(4); // estimated from four tiers beside 康怡一街
   if(D.ridgeCourt)floorsByRoof.push(2,2);
   if(D.yue)floorsByRoof.push(1); // straight parapet east of the last curved apartment
+  if(collegeBlockFits(world))floorsByRoof.push(2); // white louvred block west of 学院路
   // A sparse survey of canopy positions keeps the vector map independent
   // of the 3D instance list. Retain one tree per occupied 12 m square.
   const trees=[],cells=new Set();
