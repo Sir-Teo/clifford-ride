@@ -343,7 +343,7 @@ import {schoolInside,compass as exitCompass} from './school-inside.js';
 import {doorFor,doorstep,entrances,foyerDoors,names} from './school-entries.js';
 import {galleryMap} from './school-gallery-map.js';
 import {teachingLayer} from './school-international.js';
-import {frontX,frontZ,classX} from './international-plan.js';
+import {frontX,frontZ,classX,floors,lastFloor} from './international-plan.js';
 import {schoolDoor,schoolStart} from './school-door.js';
 import {lampDimensions} from './traffic-lighting.js';
 import {fuhuaSurface} from './fuhua-paving.js';
@@ -1845,7 +1845,7 @@ const pace=locomotion();
 let walkDistance=0;
 function snap(){
   upstairs=player.x>258.5&&deck.safe(player.x,player.z);
-  door?.update(player.x,player.z);
+  door?.update(player.x,player.z,time,weather.rain.value,player.y+1.62,player);
   player.y=feet(player.x,player.z);
   player.v=player.dx=player.dz=walkDistance=0;
   follow.reset(player.h);
@@ -1855,7 +1855,8 @@ function walkCam(P,Q,dt){
   body.h=player.h;
   // A portrait viewport can otherwise frame only the walker's shoulders
   // when a desk or a wall shortens the camera arm inside a room.
-  const fov=rideFov+(room?15*clamp((.93-cam.aspect)/.47,0,1):0);
+  const inWing=door?.wing.inside(player.x,player.z);
+  const fov=rideFov+(room||inWing?15*clamp((.93-cam.aspect)/.47,0,1):0);
   if(lens.active){
     if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
     P.set(body.x,body.y+1.62,body.z);
@@ -1863,7 +1864,7 @@ function walkCam(P,Q,dt){
     return;
   }
   const indoor=!!room||door?.inside(player.x,player.z);
-  const framing=door&&!room?schoolWeight(player.x,player.z)*
+  const framing=door&&!room&&!inWing?schoolWeight(player.x,player.z)*
     clamp((Math.abs(player.x-schoolStart.x)+Math.abs(player.z+120)-6)/7,0,1):0;
   const view=follow.follow(body,dt,walkDistance,indoor,look,cam.aspect,zoom,framing,calm);
   if(cam.fov!==fov+view.widen){cam.fov=fov+view.widen;cam.updateProjectionMatrix()}
@@ -2149,6 +2150,8 @@ function land(x,z,h){
 }
 function safeStart(start){
   let {x,z,h}=start;
+  // These positions are in a classroom aisle, beyond the road network.
+  if(start.storey!=null&&door)return {x,z,h,y:door.wing.height(start.storey)};
   const n=nearRoad(x,z,rideable);
   const width=n?.r.widths?laneWidth(n.x):n?.r.w;
   if(!lakePath(x,z)&&!parkPaving(x,z)&&n&&n.e<1&&width<=9){
@@ -2165,7 +2168,7 @@ function placePlayer(start){
   interiors?.release();
   start=safeStart(start);
   Object.assign(player,start,{v:0,tunnel:enterRamp(W.tunnel,start.x,start.z)});
-  player.y=surf(player.x,player.z);
+  player.y=start.y??surf(player.x,player.z);
   for(const f of veh)if(f.x!=null&&Math.hypot(f.x-player.x,f.z-player.z)<18)spawn(f,player.x,player.z);
   placed=true;
   down();
@@ -2392,8 +2395,8 @@ $('bRideHere').onclick=()=>{
 function startCampus(site){
   if(fly||paused||!door)return;
   menu.closePlaces();audio();
-  bookmark(site.id==='lower'?'#walkschool':(site.rooms?'#campus/':'#xueyuan/')+site.id);
-  placePlayer({x:site.x,z:site.z,h:site.h});fly.T=.01;
+  bookmark(site.id==='lower'?'#walkschool':(site.storey!=null?'#showcase/':site.rooms?'#campus/':'#xueyuan/')+site.id);
+  placePlayer(site);fly.T=.01;
 }
 const showCampus=campusGuide({$,go:startCampus,visit:id=>{
   // A directory shortcut puts the walker at the same door as a visit
@@ -2420,7 +2423,9 @@ $('campusButton').onclick=nearby;
 function nearby(){
   if(mode==='ride'&&!fly&&!paused&&!$('campusButton').hidden){
     resetInput();
-    showCampus(lang,nearestStop(player.x,player.z),streetStop(player.x,player.z));
+    const atWing=!interiors?.state&&door.wing.inside(player.x,player.z);
+    showCampus(lang,nearestStop(player.x,player.z),streetStop(player.x,player.z),
+      atWing?door.wing.storey(player):null);
   }
 }
 let compassAngle;
@@ -2568,13 +2573,13 @@ function hud(){
     $('zone').textContent=lang==='zh'?'沿指针走回出口':'Follow the arrow to the exit';
     return;
   }
-  const key=[player.x,player.z,player.h,lang,door?.wing.above(player),finds?.got.size,player.on?.r?.i].join();
+  const key=[player.x,player.z,player.h,lang,door?.wing.storey(player),finds?.got.size,player.on?.r?.i].join();
   if(key===miniKey)return;
   miniKey=key;
   const school=door&&nearestStop(player.x,player.z);
   const street=door&&streetStop(player.x,player.z);
   $('campusButton').hidden=!school&&!street;
-  if(door?.wing.inside(player.x,player.z))galleryMap(mini,player,door.wing.above(player));
+  if(door?.wing.inside(player.x,player.z))galleryMap(mini,player,door.wing.storey(player));
   else streetMini(school);
   mini.fillStyle='#ff6a3d';mini.strokeStyle='#fff';mini.lineWidth=3;mini.beginPath();mini.moveTo(132,134);mini.lineTo(144,164);mini.lineTo(132,157);mini.lineTo(120,164);mini.closePath();mini.fill();mini.stroke();
   const a=-player.h-Math.PI/2;mini.fillStyle='#fff';mini.font='600 22px Outfit,sans-serif';mini.textAlign='center';mini.textBaseline='middle';mini.fillText(lang==='zh'?'北':'N',132+Math.cos(a)*112,132+Math.sin(a)*112);
@@ -2633,15 +2638,18 @@ function hud(){
     nm=names(entry.id)[lang==='zh'?1:0];
     t=lang==='zh'?'走到门前即可进入':'Walk up to the door to enter';
   }else if(door?.wing.inside(x,z)){
-    const high=door.wing.above(player),zh=lang==='zh',d=x>classX-.24&&door.wing.lessonAt(z,high);
-    const title=zh?'国际楼':'International';
-    nm=d?d.no+' · '+d[lang]:high?(zh?'国际楼二楼':'International · 2F'):(zh?'国际楼长廊':'International Building');
+    const i=door.wing.storey(player),zh=lang==='zh',d=x>classX-.24&&door.wing.lessonAt(z,i);
+    const title=zh?'国际楼':'International',floor=zh?(i+1)+'楼':(i+1)+'F';
+    nm=d?d.no+' · '+d[lang]:i?title+' · '+floor:(zh?'国际楼长廊':'International Building');
     if(door.wing.onSteps(x,z)){
+      const lower=door.wing.flightAt(z,player.y)+1;
       nm=zh?'国际楼楼梯':'International stairs';
-      t=zh?'一楼大厅  ↔  二楼长廊':'1F Lobby  ↔  2F Gallery';
-    }else if(d)t=d.grade?(zh?title+' · '+d.grade+' 年级':'Grade '+d.grade+' · '+title):title+' · 2F';
-    else if(high)t=zh?'201 食谱  ·  204 桥梁  ·  210 新闻':'201 Recipes  ·  204 Bridges  ·  210 News';
-    else t=zh?'104–108  ·  沿金色箭头上二楼':'104–108  ·  Gold arrow to 2F stairs';
+      t=zh?lower+'楼  ↔  '+(lower+1)+'楼':lower+'F  ↔  '+(lower+1)+'F';
+    }else if(d)t=title+' · '+floor+(d.grade?'  ·  '+(zh?d.grade+' 年级':'Grade '+d.grade):'');
+    else if(i){
+      const numbers=floors[i].map(d=>d.no).join(' / ');
+      t=numbers+(i===lastFloor?'   ↓ 4F':'   ↑ '+(i+2)+'F   ↓ '+i+'F');
+    }else t=zh?'104–108  ·  沿金色箭头上楼':'104–108  ·  Gold arrow to stairs';
   }else if(door&&x>246.2&&x<317&&Math.abs(z-frontZ)<(x<=267?5.7:2.5)){
     nm=x<267?(lang==='zh'?'5号门':'Gate 5'):(lang==='zh'?'小广场':'Secondary plaza');
     t=lang==='zh'?'向东步行至国际楼':'Walk east to the International Building';
@@ -2804,7 +2812,7 @@ function tick(dt,elapsed=dt){
     }
     return;
   }
-  door?.update(cam.position.x,cam.position.z,time,rain,cam.position.y);
+  door?.update(cam.position.x,cam.position.z,time,rain,cam.position.y,player);
   const c=cam.position,al=c.y-ground(c.x,c.z),low=mode==='ride'||(fly&&al<220);const n=low&&al<20?.1:clamp(al*.05,.1,30);if(Math.abs(n-cam.near)>n*.1){cam.near=n;cam.updateProjectionMatrix()}
   PO.out.sat.value=low?[1.008,1.015,1][time]:1.02;PO.out.con.value=low?[.285,.265,.2][time]:.18;PO.out.ex.value=TIMES[time].exp*(low?1:.82);PO.out.hz.value=low?[.0009,.0035,.0016][time]:.00012;S.fog.density=low?[.0006,.001,.0016][time]:.00011+.0001*clamp(1-al/900,0,1);
   // Diffuse sky fill on narrow streets where the opposing façades
@@ -2953,7 +2961,7 @@ function tick(dt,elapsed=dt){
 const initialTime=new URLSearchParams(location.search).get('time')==='night'||
   (mall&&location.hash==='#eastbridge')?2:0;
 size();words();setTime(initialTime);snap();
-performance.mark('L-life');finds=makeFinds({S,W,LM:{inBld,roadGap},items,nearRoad,rideable,note});performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.assign(player,{x:d.x,z:d.z,h:d.h,tunnel:d.tunnel&&W.tunnel?.nearest(d.x,d.z)});placed=true;afternoon=!!door&&schoolWeight(player.x,player.z)>.5;setTime(d.time|0);snap();mode='ride'}ui();airCam(cam.position,cam.quaternion);tick(.001);
+performance.mark('L-life');finds=makeFinds({S,W,LM:{inBld,roadGap},items,nearRoad,rideable,note});performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.assign(player,{x:d.x,z:d.z,h:d.h,y:d.y??0,tunnel:d.tunnel&&W.tunnel?.nearest(d.x,d.z)});placed=true;afternoon=!!door&&schoolWeight(player.x,player.z)>.5;setTime(d.time|0);snap();mode='ride'}ui();airCam(cam.position,cam.quaternion);tick(.001);
   if(!graphics.samples)S.traverse(o=>{if(o.material?.alphaToCoverage)o.material.alphaToCoverage=false});
   // Compact mode prepares only the shaders used in the first picture.
   checkGraphics();

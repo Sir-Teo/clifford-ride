@@ -1,11 +1,11 @@
 // Same coordinates as the collision plan, including the step opening and
 // all room-specific depths. Keep the door numbers upright while turning.
-import {frontX,frontZ,classX,width,depth,doorZ,hallEnd,lessons,upperLessons,steps,studioDoors} from './international-plan.js';
+import {frontX,frontZ,classX,width,depth,doorZ,hallEnd,floors,lastFloor,steps,studioDoors} from './international-plan.js';
 
 const floor='#eadfbd',wall='#344843',entry='#68ebc9',gold='#f9bc57';
 const scale=8.25;
-export function galleryMap(g,player,high){
-  const {x,z,h}=player,rooms=high?upperLessons:lessons;
+export function galleryMap(g,player,i){
+  const {x,z,h}=player,rooms=floors[i];
   g.save();
   g.clearRect(0,0,264,264);
   g.beginPath();g.arc(132,132,132,0,Math.PI*2);g.clip();
@@ -14,7 +14,7 @@ export function galleryMap(g,player,high){
   const rect=(x,z,w,d,c)=>{g.fillStyle=c;g.fillRect(x,z,w,d)};
   const [a,b]=hallEnd;
   rect(frontX,frontZ+a,classX-frontX,b-a,floor);
-  if(!high){
+  if(!i){
     rect(frontX-4,frontZ-1.01,4,2.02,entry);
     for(const {x,z} of studioDoors)rect(x-.63,z-.63,1.26,1.26,entry);
   }
@@ -32,10 +32,20 @@ export function galleryMap(g,player,high){
     g.fillStyle='#132e2a';g.font='bold 27px sans-serif';g.textAlign='center';g.textBaseline='middle';
     g.fillText(r.no,0,0);g.restore();
   }
+  // On intermediate floors the two landings lead in different
+  // directions. Keep the arrows upright as the map turns under them.
+  for(const up of [false,true]){
+    if(up?i===lastFloor:!i)continue;
+    g.save();g.translate(frontX+.87,bottom+(up?-1.28:run+1.28));
+    g.rotate(h);g.scale(1/scale,1/scale);
+    g.fillStyle=wall;g.beginPath();g.arc(0,0,15,0,Math.PI*2);g.fill();
+    g.fillStyle=up?gold:entry;g.font='bold 24px sans-serif';
+    g.textAlign='center';g.textBaseline='middle';g.fillText(up?'↑':'↓',0,0);g.restore();
+  }
   // A gold pointer shows which end of the flight to approach, even
   // beyond the edge of the radar. It disappears on the flight itself.
-  const dx=frontX+.98-x,dz=bottom+(high?run+1:-1)-z;
-  if(Math.hypot(dx,dz)>2.2&&!(z>=bottom&&z<=bottom+run&&x<frontX+steps.edge)){
+  const dx=frontX+.98-x,dz=bottom+(i===lastFloor?run+1:-1)-z;
+  if(Math.hypot(dx,dz)>13&&!(z>=bottom&&z<=bottom+run&&x<frontX+steps.edge)){
     g.save();g.translate(x,z);g.rotate(Math.atan2(dx,-dz));
     g.translate(0,-Math.min(10.8,Math.hypot(dx,dz)));
     g.fillStyle=gold;g.strokeStyle=wall;g.lineWidth=.29;

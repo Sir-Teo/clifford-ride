@@ -8,13 +8,34 @@ export const lessons=[
   {id:'boats',z:frontZ+10.27,depth:9.3,no:106,grade:'2',en:'Boat challenge',zh:'造船挑战'},
   {id:'geometry',z:frontZ+19.94,depth:9.3,no:108,grade:'5B',en:'Geometry & model cars',zh:'几何与模型车'}
 ];
-// Room activities follow the 2026 programme. Placement of the single
-// stair and the order along the gallery are inferred within the shell.
+// Room activities follow the 2026 programme. Placement of the stairs
+// and the order along each gallery are inferred within the shell.
 export const upperLessons=[
   {id:'recipes',z:frontZ-10.27,no:201,grade:'6',en:'Recipes',zh:'食谱分享'},
   {id:'bridges',z:frontZ,no:204,grade:'3',en:'Bridges',zh:'桥梁结构'},
-  {id:'news',z:frontZ+10.27,no:210,grade:'',en:'Student news',zh:'校园新闻'}
+  {id:'news',z:frontZ+10.27,no:210,plate:'News',en:'Student news',zh:'校园新闻'}
 ];
+export const floors=[lessons,upperLessons,[
+  {id:'stories',z:frontZ,no:302,grade:'7 / 8',en:'Stories & strategy',zh:'新闻与棋盘游戏'},
+  {id:'greek',z:frontZ+10.27,no:303,plate:'Recipes',en:'Recipe fair',zh:'食谱展台'}
+],[
+  {id:'heart',z:frontZ-10.27,no:405,plate:'Biology',en:'Heart models',zh:'心脏模型'},
+  {id:'computing',z:frontZ,no:407,plate:'Computing',en:'Computer lab',zh:'计算机实验室'},
+  {id:'robots',z:frontZ+10.27,no:408,plate:'Robotics',en:'Robotics & coding',zh:'机器人与编程'}
+],[
+  {id:'cafe',z:frontZ-10.27,no:502,plate:'French',en:'French café',zh:'法式咖啡馆'},
+  {id:'peace',z:frontZ,no:503,plate:'Peacekeeping',en:'Peacekeeping',zh:'维和演讲'},
+  {id:'culture',z:frontZ+10.27,no:510,plate:'Mandarin',en:'Chinese culture',zh:'中国文化体验'}
+]];
+export const lastFloor=floors.length-1;
+const frontViews=new Set([104,105,108,407,503]);
+export const showcaseStops=floors.flatMap((rooms,storey)=>rooms.map(d=>({
+  // Stand far enough into the central aisle for a full chase camera.
+  // Face the teaching wall for the lessons led from the front.
+  id:String(d.no),en:d.en,zh:d.zh,storey,x:classX+width/2,
+  z:d.z+(frontViews.has(d.no)?4.85:1.84),
+  h:frontViews.has(d.no)?0:Math.PI
+})));
 export const steps={begin:17.4,end:24.6,edge:1.76,rise:3.6,count:22};
 export function stairRise(v){
   return steps.rise*Math.max(0,Math.min(1,(v-steps.begin)/(steps.end-steps.begin)));

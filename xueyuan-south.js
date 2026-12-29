@@ -16,6 +16,18 @@ export function xueyuanSouth(data,{nx,nz,step,H,h},bounds){
         H[i]+=weight*(level+.024*(x-236)-H[i]);
       }
     }
+    // The tree-lined drive at Gate 5 is visible through the entrance.
+    // The street correction above used to leave a rise of over 3 m in
+    // the next 12 m cell. Distribute that grade along the avenue, keeping
+    // the gate, buildings, sports courts and 小广场 at their own levels.
+    if(data.academy&&[-316,-304].every((z,j)=>[266,278,290].every(x=>
+      Math.abs(H[key(x,z)]-[31.65,32.95][j])<.002))){
+      for(const z of [-316,-304]){
+        const start=H[key(254,z)],rise=H[key(290,z)]-start;
+        H[key(266,z)]=start+rise/3;
+        H[key(278,z)]=start+rise*2/3;
+      }
+    }
   }
   if(hash(data.roads?.[620]?.[5])!==-171658198||hash(data.roads?.[624]?.[5])!==-187153502||
     hash(data.roads?.[717]?.[5])!==153479755||h[key(554,572)]!==541)return;

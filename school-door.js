@@ -15,8 +15,8 @@ export function schoolDoor(S,ground,compact,internationalBase){
   const clamp=t=>Math.max(0,Math.min(1,t));
   const adminTop=ground(330.14,-153.28)+.13;
   const wing=internationalWalk(S,ground,compact,internationalBase);
-  function update(x,z,time,rain,eye){
-    wing.update(x,z,time,rain,eye);
+  function update(x,z,time,rain,eye,body){
+    wing.update(x,z,time,rain,eye,body);
     const d=(x-304)**2+(z+121)**2;
     if(room&&d>110**2){
       S.remove(group);

@@ -1,10 +1,12 @@
 // The directory pairs related rooms with outdoor walks. A room is never
 // presented as a navigable real floor plan. See docs/campus-grounds.md.
+import {showcaseStops} from './international-plan.js';
 import {campusStops} from './campus-grounds.js';
 import {streetStops} from './campus-street.js';
 import {schoolDirectory} from './school-directory.js';
 export const campusStart=hash=>hash==='#walkschool'?campusStops[0]:
-  campusStops.find(s=>hash==='#campus/'+s.id)||streetStops.find(s=>hash==='#xueyuan/'+s.id);
+  campusStops.find(s=>hash==='#campus/'+s.id)||streetStops.find(s=>hash==='#xueyuan/'+s.id)||
+  showcaseStops.find(s=>hash==='#showcase/'+s.id);
 export function nearestStop(x,z){
   if(x<224||x>406||z< -584||z>76)return;
   let dist=Infinity,stop;
@@ -16,12 +18,12 @@ export function nearestStop(x,z){
 }
 
 const rooms=schoolDirectory.map(([id,en,zh])=>({id,en,zh}));
-const sections=[campusStops,rooms,streetStops];
-const keys=['grounds','indoors','xueyuan'];
+const sections=[campusStops,rooms,streetStops,showcaseStops];
+const keys=['grounds','indoors','xueyuan','showcase'];
 export function campusGuide({$,go,visit}){
   document.body.append($('campusTemplate').content.cloneNode(true));
   const panel=$('campus'),list=$('campusList'),tabs=keys.map($);
-  let zh,near,road;
+  let zh,near,road,storey;
   const title=(a,b)=>zh?b:a;
   function show(index){
     tabs.forEach((t,i)=>t.setAttribute('aria-pressed',String(i===index)));
@@ -33,14 +35,14 @@ export function campusGuide({$,go,visit}){
     list.style.setProperty('--sheet','url("'+(globalThis.rideFiles?.[path]??path)+'")');
     list.style.setProperty('--rows',rows*100+'%');
     const order=index===2?[road?.id]:index===1?near.rooms:[near.id];
-    const rank=s=>order.includes(s.id)?order.indexOf(s.id):100;
+    const rank=s=>index===3?(s.storey===storey?0:100):order.includes(s.id)?order.indexOf(s.id):100;
     // Keep the road in geographic order from north to south.
-    const choices=index===2?entries:[...entries].sort((a,b)=>rank(a)-rank(b));
+    const choices=index>=2?entries:[...entries].sort((a,b)=>rank(a)-rank(b));
     for(const s of choices){
       const row=document.createElement('button');
       row.type='button';row.dataset.site=s.id;
       const name=document.createElement('span'),label=document.createElement('small');
-      name.textContent=title(s.en,s.zh);label.textContent=title(s.zh,s.en);
+      name.textContent=(index===3?s.id+' · ':'')+title(s.en,s.zh);label.textContent=title(s.zh,s.en);
       const still=document.createElement('span'),i=entries.indexOf(s);
       still.className='still';
       still.style.backgroundPosition=(25*(i%5))+'% '+(100*Math.floor(i/5)/(rows-1))+'%';
@@ -54,25 +56,28 @@ export function campusGuide({$,go,visit}){
       list.append(row);
     }
     list.scrollTop=0;
-    if(index===2&&road)list.querySelector('.related')?.scrollIntoView({block:'nearest'});
+    if(index===2&&road||index===3&&storey!=null)list.querySelector('.related')?.scrollIntoView({block:'start'});
     $('campusCaption').textContent=[
       title('Walk through the teal classroom door to reach the courtyard.','穿过低年级教室的青绿色大门，沿长廊走到中庭。'),
       title('Follow the exit arrow to leave. Room layouts and connections are estimated.','沿箭头走回出口。室内布局和楼栋连接为估计。'),
-      title('960 m from Hongfu Road to the lake, north to south.','从鸿福路向南到湖边，全长约 960 米。')
+      title('960 m from Hongfu Road to the lake, north to south.','从鸿福路向南到湖边，全长约 960 米。'),
+      title('International Building · Walk out to the gallery to change floors. The room layout is estimated.','国际楼 · 从教室走到长廊，沿楼梯上下楼。教室位置为估计。')
     ][index];
   }
   tabs.forEach((t,i)=>t.onclick=()=>show(i));
   $('campusClose').onclick=()=>panel.close();
   panel.addEventListener('close',()=>{if(!$('schoolTour')?.open)$('view').focus({preventScroll:true})});
   panel.onkeydown=e=>e.stopPropagation();
-  return function open(lang,here,street){
+  return function open(lang,here,street,level){
+    storey=level;
     near=here||campusStops[0];zh=lang==='zh';road=street;
     $('campusHeading').textContent=title('Clifford School','祈福英语实验学校');
     $('campusClose').setAttribute('aria-label',title('Close','关闭'));
     tabs[0].textContent=title('Grounds','校园')+' · '+campusStops.length;
     tabs[1].textContent=title('Rooms','室内')+' · '+rooms.length;
     tabs[2].textContent=title('Xueyuan Rd','学院路')+' · '+streetStops.length;
+    tabs[3].textContent=title('Open Day','开放日')+' · '+showcaseStops.length;
     panel.showModal();
-    show(street?2:0);
+    show(storey!=null?3:street?2:0);
   };
 }

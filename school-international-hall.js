@@ -1,13 +1,38 @@
 // CIS Showcase 00:19–21, 00:25–42 and 00:58–01:07. The display contents
 // are original illustrations without individual portraits or signatures.
 import {gallerySlabs,stairwell} from './school-stairs.js';
-import {frontX,frontZ,classX,hallEnd,lessons,studioDoors,upperLessons,steps} from './international-plan.js';
+import {frontX,frontZ,classX,hallEnd,floors,studioDoors,lastFloor,steps} from './international-plan.js';
 import {roomDoors} from './school-entries.js';
 import {pi,pearl,trim,steel,ink,paint} from './school-fittings.js';
 
 const jade='#087d78',red='#91352c',oak='#c89c68',blue='#163468',gold='#f6cf57';
 const side=classX-frontX-.16;
 const crop=(x,y,w,h)=>[[x,y+h],[x+w,y+h],[x+w,y],[x,y]].map(([u,v])=>[u/1024,1-v/1024]);
+
+// Distinct background colours help identify the floor from either end.
+const floorInk=[jade,'#13636b','#9d4830','#225d8b','#733d63'];
+function landingGuide(g,i){
+  const tone=floorInk[i],x=307;
+  g.fillStyle=tone;g.fillRect(0,512,1024,512);
+  g.fillStyle=gold;g.fillRect(0,512,1024,12);
+  g.fillStyle=pearl;g.textAlign='center';
+  g.font='bold 157px sans-serif';g.fillText((i+1)+'F',154,785);
+  g.font='bold 43px sans-serif';g.fillText('国际楼',154,872);
+  g.font='bold 26px sans-serif';g.fillText('OPEN DAY',154,931);
+  g.fillStyle='#fff9ee';g.fillRect(x,547,688,439);
+  const rooms=floors[i],step=399/rooms.length;
+  // List the doors in the order encountered from the top landing.
+  for(const [j,d] of [...rooms].reverse().entries()){
+    const y=569+(j+.5)*step;
+    g.fillStyle=tone;g.fillRect(x+24,y-46,151,93);
+    g.font='bold 58px sans-serif';g.fillStyle=pearl;g.fillText(d.no,x+100,y+21);
+    g.textAlign='left';
+    g.fillStyle=tone;g.font='bold 43px sans-serif';g.fillText(d.zh,x+199,y-9,457);
+    g.fillStyle=ink;g.font='bold 34px sans-serif';g.fillText(d.en,x+199,y+36,457);
+    g.textAlign='center';
+    if(j){g.fillStyle='#ded6c6';g.fillRect(x+25,y-step/2,633,3)}
+  }
+}
 
 function hallArt(g,rooms){
   const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
@@ -17,12 +42,12 @@ function hallArt(g,rooms){
   // Two dark blue acrylic plates with gold letters, separate room number
   // and corner screws. Letter strips hang alongside the observation glass.
   g.save();g.scale(.75,1);
-  for(const [i,{no,grade}] of rooms.entries()){
+  for(const [i,{no,grade,plate}] of rooms.entries()){
     const x=i*340;
     rect(x,0,336,222,blue);
     line(x+168,32,'祈福英语实验学校',18,pearl);
     line(x+168,56,'C L I F F O R D   S C H O O L',13,pearl);
-    line(x+168,124,grade?'Grade '+grade:'News',49,gold);
+    line(x+168,124,grade?'Grade '+grade:plate,49,gold,305);
     rect(x,145,336,7,'#172244');
     line(x+168,208,String(no),61,gold);
     for(let k=0;k<5;k++){
@@ -165,18 +190,19 @@ function band(W){
   }
 }
 
-export function makeInternationalHall(W,upper=false){
-  const rooms=upper?upperLessons:lessons;
+export function makeInternationalHall(W,storey=0){
+  const rooms=floors[storey],upper=storey>0,upward=storey<lastFloor;
   const {box,art,panel,plane}=W,b=(...a)=>box('plain',...a);
   const [n,s]=hallEnd,len=s-n;
   W.mats.hallPanes=W.mats.glow.clone();
   art('exhibit',1024,1024,g=>hallArt(g,rooms),true);
-  gallerySlabs(W,side,upper);
+  gallerySlabs(W,side,storey);
+  if(upward)stairwell(W,storey);
   for(const z of [n,s])b(side/2,0,z,side,3.3,.16,pearl);
   const bays=Math.round(len/2.82);
   for(let j=0;j<bays;j++){
     const z=n+(j+.5)*len/bays;
-    const cut=!upper&&z>steps.begin-1.57&&z<steps.end+1;
+    const cut=upward&&z>steps.begin-1.57&&z<steps.end+1;
     const l=cut?steps.edge:0;
     if(j%2===0)b((side+l)/2,3.122,z+.87,side-l,.158,.34,trim);
     for(const x of (cut?[3.34]:[1.13,3.34])){
@@ -184,7 +210,7 @@ export function makeInternationalHall(W,upper=false){
       for(const u of [-.136,0,.136])box('glow',x+u,3.19,z,.098,.029,1.272,'#fffef9');
     }
   }
-  if(upper)upperGallery(W);
+  if(upper)upperGallery(W,storey);
   else{
     // The inside of the glazed bank. Only the open central pair reveals
     // the exterior. Fixed panes pick up outdoor time and weather.
@@ -211,7 +237,6 @@ export function makeInternationalHall(W,upper=false){
     plane('plain',-.22,-.002,0,.48,2.06,trim);
     b(.94,.009,0,1.32,.017,1.95,'#6c6961');
     for(let k=0;k<17;k++)b(.38+k*.068,.026,0,.019,.005,1.9,'#99948c');
-    stairwell(W);
   }
   // Continuous inner wall, with true openings facing the classrooms.
   let start=n;
@@ -226,7 +251,7 @@ export function makeInternationalHall(W,upper=false){
     b(side-.05,2.4,z,.1,.88,1.3,pearl);
     for(const k of [-1,1])b(side-.044,0,z+.653*k,.197,2.484,.085,red);
     b(side-.044,2.394,z,.198,.09,1.34,red);
-    for(let j=0;j<5;j++)panel('exhibit',side-.111,1.931-.235*j,z-.851,.222,.222,-pi/2,pearl,crop(49.5*j,226,49.5,67));
+    if(d.grade)for(let j=0;j<5;j++)panel('exhibit',side-.111,1.931-.235*j,z-.851,.222,.222,-pi/2,pearl,crop(49.5*j,226,49.5,67));
     b(side-.122,1.37,z+1.22,.049,.51,.763,blue);
     panel('exhibit',side-.15,1.373,z+1.22,.752,.5,-pi/2,pearl,crop(i*255,0,252,222));
     for(const h of [1.391,1.825])for(const k of [-1,1])box('metal',side-.16,h,z+1.22+k*.342,.018,.027,.026,steel);
@@ -244,7 +269,7 @@ export function makeInternationalHall(W,upper=false){
   if(!upper)for(const z of [-6.7,-11.21,8.89,13.2])trophies(W,z);
   for(const [j,z] of [-6.05,4.26,14.66,24.62].entries()){
     b(side-.148,.842,z,.093,1.73,5.66,oak);
-    b(side-.206,.895,z,.034,1.612,5.542,j===1?'#bd443a':jade);
+    b(side-.206,.895,z,.034,1.612,5.542,j===1?'#bd443a':floorInk[storey]);
     for(let i=0;i<8;i++){
       const u=z+(i-3.5)*.672;
       if(j%2)panel('exhibit',side-.231,1.053,u,.552,1.3,-pi/2,pearl,crop(i*128,718,126,302));
@@ -264,7 +289,7 @@ export function makeInternationalHall(W,upper=false){
 
 // Student presentations in the school film at 01:01, 01:04 and 01:29.
 // Paper colour, title strips and board formats are modelled separately.
-function upperGallery(W){
+function upperGallery(W,storey){
   const [n,s]=hallEnd;
   const p=(...a)=>W.box('plain',...a);
   p(.062,0,(n+s)/2,.124,3.3,s-n,pearl);
@@ -282,13 +307,20 @@ function upperGallery(W){
         p(.314+j%2*.05,.773,z+k*(1.582+.082*j),.118,2.134,.098,['#3b698f','#537fb2'][j%2],.39*k);
     }
   }
-  W.art('poetry',1024,512,g=>{
+  W.art('poetry',1024,1024,g=>{
+    landingGuide(g,storey);
     for(let i=0;i<4;i++){
       const x=i*256;
       g.fillStyle=['#544261','#253b39','#a53830','#256585'][i];g.fillRect(x,0,256,512);
       g.textAlign='center';g.fillStyle=pearl;g.font='bold 31px Georgia';
-      g.fillText(i===3?'SCIENCE':'SONNET',x+128,43,232);
-      g.fillStyle=gold;g.fillText(i===3?'JOURNAL':'ANALYSIS',x+128,78,232);
+      const theme=[
+        ['SONNET ANALYSIS','SONNET ANALYSIS','SONNET ANALYSIS','SCIENCE JOURNAL'],
+        ['PHOTO ESSAY','FEATURE STORY','BOOK CLUB','FOOD HISTORY'],
+        ['HUMAN HEART','ROBOT DESIGN','GAME LOGIC','DATA SCIENCE'],
+        ['GLOBAL ISSUES','PEACE TALKS','FRENCH CAFÉ','INK PAINTING']
+      ][storey-1][i].split(' ');
+      g.fillText(theme[0],x+128,43,232);
+      g.fillStyle=gold;g.fillText(theme[1],x+128,78,232);
       for(let j=0;j<8;j++){
         const u=x+14+j%2*117,v=100+Math.floor(j/2)*101;
         g.fillStyle=(i+j)%3?pearl:'#ffe3b1';g.fillRect(u,v,109,91);
@@ -310,19 +342,22 @@ function upperGallery(W){
       if(k===2){
         for(let i=0;i<6;i++)W.panel('exhibit',.322,1.03+Math.floor(i/2)*.503,u+(i%2-.5)*.46,
           .391,.428,pi/2,pearl,crop((i+j)%8*128,404+j*156,126,154));
-      }else W.panel('poetry',.324,.974,u,.916,1.574,pi/2,pearl,crop(j*256,0,255,512).map(([u,v])=>[u,2*v-1]));
+      }else W.panel('poetry',.324,.974,u,.916,1.574,pi/2,pearl,crop(j*256,0,255,511));
     }
   }
-  // Exhibition trestle beneath the end wall and two folding display boards.
-  for(const z of [n+.53,s-.53]){
-    const k=z<0?1:-1;
-    p(2.57,.741,z,2.949,.072,.617,oak);
-    for(const a of [-1,1]){
-      for(const t of [-1,1])p(2.57+a*1.244,.025,z+t*.232,.054,.732,.054,steel);
-      const x=2.57+.754*a;
-      p(x,.813,z,1.296,1.07,.061,blue);
-      for(let j=0;j<3;j++)W.panel('poetry',x+(j-1)*.41,.878,z+.035*k,.387,.945,k===1?0:pi,pearl,
-        [[0,0],[.25,0],[.25,1],[0,1]].map(([u,v])=>[u+((j+(a===1?1:0))%4)*.25,v]));
-    }
+  // The landing directory faces the ascending walker. Keep the
+  // exhibition trestle and the paired displays at the far end instead.
+  p(2.04,.779,s-.128,3.276,1.666,.092,oak);
+  W.panel('poetry',2.04,.816,s-.18,3.201,1.59,pi,pearl,crop(1,513,1022,510));
+  for(const x of [.438,3.635])for(const y of [.875,2.328])
+    W.box('metal',x,y,s-.186,.037,.034,.012,steel);
+  const z=n+.53;
+  p(2.57,.741,z,2.949,.072,.617,oak);
+  for(const a of [-1,1]){
+    for(const t of [-1,1])p(2.57+a*1.244,.025,z+t*.232,.054,.732,.054,steel);
+    const x=2.57+.754*a;
+    p(x,.813,z,1.296,1.07,.061,blue);
+    for(let j=0;j<3;j++)W.panel('poetry',x+(j-1)*.41,.878,z+.035,.387,.945,0,pearl,
+      crop(((j+(a===1?1:0))%4)*256,0,255,511));
   }
 }

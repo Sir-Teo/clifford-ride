@@ -187,6 +187,22 @@ const walk=2.2,sprint=5.4;
       key.w=key.shift=0;
       render();
       if(R.getContext().getError())throw Error('Street to 105 render');
+      // Follow the west pavement from booth 28 to the crossing. Take
+      // the separate wicket, turn behind the shade roof and walk to 105.
+      start('booth28','xueyuan');
+      key.w=key.shift=1;
+      for(const [x,z] of [[233.48,-391],[233.4,-355],[233.51,-298.8],[247.1,-298.8],
+        [247.1,-303.23],[258.125,-303.23],[258.125,-307.75],[347.95,-307.75]]){
+        for(let j=0;j<650;j++){
+          const distance=Math.hypot(x-b.x,z-b.z);
+          if(distance<.04)break;
+          b.h=Math.atan2(x-b.x,b.z-z);
+          tick(Math.min(.05,distance/sprint));
+        }
+        if(Math.hypot(x-b.x,z-b.z)>.06||ride.interior||location.hash!=='#xueyuan/booth28')
+          throw Error('Pedestrian gate '+[b.x,b.z,x,z]);
+      }
+      key.w=key.shift=0;
       start('gatefive');
       move('w',101.08);
       if(Math.abs(b.x-347.95)>.08||Math.abs(b.z+307.75)>.05||ride.interior||
@@ -224,7 +240,30 @@ const walk=2.2,sprint=5.4;
            R.getContext().getError())throw Error('Upstairs '+[no,b.x,b.y,b.z,$('street').innerText]);
         move('a',5.73);move('s',7.2);
       }
-      move('d',25.6-v);move('s',1.28);move('a',9.2);move('w',1.28);move('a',16.4);
+      const higher=[
+        [[10.27,303],[0,302]],
+        [[10.27,408],[0,407],[-10.27,405]],
+        [[10.27,510],[0,503],[-10.27,502]]
+      ];
+      const hash=location.hash;
+      for(const [i,classes] of higher.entries()){
+        move('d',16.4-v);move('s',1.28);move('d',9.2);move('w',1.28);
+        v=25.6;
+        for(const [z,no] of classes){
+          move('a',v-z);v=z;
+          move('w',7.2);move('d',5.73);render();
+          if(!$('street').innerText.includes(no)||Math.abs(b.y-base-(i+2)*3.6)>.06||
+            ride.interior||R.getContext().getError()||location.hash!==hash)
+            throw Error('Open Day '+[no,b.x,b.y,b.z,$('street').innerText]);
+          move('a',5.73);move('s',7.2);
+        }
+      }
+      for(let i=3;i>=0;i--){
+        move('d',25.6-v);move('s',1.28);move('a',9.2);move('w',1.28);
+        v=16.4;
+        if(Math.abs(b.y-base-i*3.6)>.06)throw Error('Landing '+[i,b.x,b.z,b.y]);
+      }
+      move('a',16.4);
       if(Math.abs(b.y-base)>.06||ride.interior)throw Error('Ground floor return');
       move('s',15.66);
       // A ground-floor studio selected from upstairs must let us out
@@ -291,6 +330,6 @@ const walk=2.2,sprint=5.4;
     assert.ok(route.metres>650&&route.metres<670);
     assert.equal(route.error,0);
     assert.deepEqual(errors,[]);
-    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, round trip through the school door, sprint and return passed');
+    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, both gates, 15 Open Day classrooms, four flights and return passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

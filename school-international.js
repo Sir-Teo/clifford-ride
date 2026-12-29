@@ -1,141 +1,173 @@
-// Two levels of adjoining rooms mounted in the actual estate. Crossing any of
-// these thresholds keeps the same walker, camera, sun and render target.
+// All five galleries share the estate's walker, camera, sun and render target.
 import {Box3,Frustum,Group,Matrix4,PointLight,Vector3} from './lib/three.module.min.js';
-import {frontX,frontZ,classX,doorZ,depth,width,hallEnd,lessons,upperLessons,steps,stairRise,landing,lintel} from './international-plan.js';
+import {frontX,frontZ,classX,doorZ,depth,width,hallEnd,floors,lastFloor,steps,stairRise,landing,lintel} from './international-plan.js';
 import {makeSchoolRoom} from './school-room.js';
 import {makeInternationalHall} from './school-international-hall.js';
 import {makeBridges} from './school-bridges.js';
 import {makeShowcase} from './school-recipe-room.js';
 import {makeLesson} from './school-lessons.js';
+import {makeStoryRoom} from './school-story-room.js';
+import {makeTechRoom} from './school-tech-rooms.js';
+import {makeCultureRoom} from './school-culture-rooms.js';
 
-// The default layer always contains the complete scene. Layer 1 keeps
-// just the wing and walker when solid walls hide the exterior.
+// Shared with the illustrated directory. Keep builders out of the plan
+// so that a map or a list of room numbers needs no renderer.
+export function classroomBuilder(storey,d){
+  switch(storey){
+    case 0:return W=>makeLesson(W,d);
+    case 1:return d.id==='bridges'?makeBridges:W=>makeShowcase(W,d);
+    case 2:return W=>makeStoryRoom(W,d.id);
+    case 3:return W=>makeTechRoom(W,d.id);
+    case 4:return W=>makeCultureRoom(W,d.id);
+  }
+}
+
+// The default layer always contains the complete outdoor scene. Layer 1
+// keeps just the wing and walker when solid walls hide the exterior.
 export const teachingLayer=1;
 export function internationalWalk(S,ground,compact,base){
   const y=(base??ground(frontX,-279.5)+.25)+landing;
   const {begin,end,edge,rise}=steps;
-  const above=body=>inside(body.x,body.z)&&body.y>y+rise/2;
+  const height=i=>y+i*rise;
+  const nearest=h=>Math.max(0,Math.min(lastFloor,Math.round((h-y)/rise)));
+  const storey=body=>inside(body.x,body.z)?nearest(body.y):0;
+  const above=body=>storey(body)>0;
   const onSteps=(x,z)=>x>frontX&&x<frontX+edge&&z>=frontZ+begin&&z<=frontZ+end;
-  function floorPlan(high,rooms){
-    const Y=y+(high?rise:0);
-    return [{x:frontX,z:frontZ,Y,high,name:high?'Gallery · 二楼':'International · 国际楼',
-      draw:W=>makeInternationalHall(W,high)},...rooms.map(d=>({
-        x:classX+width/2,z:d.z-doorZ,Y,high,lesson:d,
+  // Four runs share a plan. Subtract the local rise before choosing
+  // the flight so that rounding at mid-flight cannot jump a storey.
+  const flightAt=(z,feet)=>Math.min(lastFloor-1,nearest(feet-stairRise(z-frontZ)));
+  const stepHeight=(z,feet)=>height(flightAt(z,feet))+stairRise(z-frontZ);
+  const levels=floors.map((rooms,i)=>{
+    const Y=height(i);
+    return [{x:frontX,z:frontZ,Y,name:i?'Gallery · '+(i+1)+'F':'International · 国际楼',
+      draw:W=>makeInternationalHall(W,i)},...rooms.map(d=>({
+        x:classX+width/2,z:d.z-doorZ,Y,lesson:d,
         aperture:new Box3(new Vector3(classX-.31,Y-.12,d.z-.85),new Vector3(classX+.1,Y+2.55,d.z+.85)),
-        name:d.no+' · '+d.en,draw:W=>(!high?makeLesson:d.id==='bridges'?makeBridges:makeShowcase)(W,d)
+        name:d.no+' · '+d.en,draw:classroomBuilder(i,d)
       }))];
-  }
-  const groundFloor=floorPlan(false,lessons),upperFloor=floorPlan(true,upperLessons);
-  const spaces=[...groundFloor,...upperFloor],hall=groundFloor[0];
+  });
+  const spaces=levels.flat(),hall=levels[0][0];
   const lamps=[0,1].map(()=>new PointLight(0xfff4e3,19,11,1.55));
-  function update(x,z,time,rain,eye){
+  function mount(p,i){
+    p.room=makeSchoolRoom(p.draw,compact);
+    p.group=new Group();
+    p.group.name=p.name;
+    p.group.position.set(p.x,p.Y,p.z);
+    p.group.add(...p.room.scene.children.filter(m=>m.isMesh));
+    if(p===hall)p.group.add(...lamps);
+    // Upper floors have no sightline to the exterior.
+    p.group.traverse(o=>i?o.layers.set(teachingLayer):o.layers.enable(teachingLayer));
+    S.add(p.group);
+  }
+  function release(p){
+    S.remove(p.group);p.group.clear();p.room.dispose();p.group=p.room=null;
+  }
+  function update(x,z,time,rain,eye,body){
     const dist=Math.hypot(x-frontX,z-frontZ);
-    const stairDistance=Math.hypot(x-frontX-1,z-frontZ-begin);
-    // Stagger construction on approach. Keep the entire interior resident
-    // while crossing between classes, even when the camera looks outside.
-    for(const [i,p] of spaces.entries()){
-      // The second floor rooms stream in on approach to the flight.
-      const near=p.high&&p.lesson?stairDistance<18-3*(i-groundFloor.length):dist<63-6*i;
-      if(!p.room&&near){
-        p.room=makeSchoolRoom(p.draw,compact);
-        p.group=new Group();
-        p.group.name=p.name;
-        p.group.position.set(p.x,p.Y,p.z);
-        p.group.add(...p.room.scene.children.filter(m=>m.isMesh));
-        if(!i)p.group.add(...lamps);
-        // The high rooms have no sightline to the exterior. Leave them
-        // out of the outdoor, aerial and survey passes altogether.
-        p.group.traverse(o=>p.high?o.layers.set(teachingLayer):o.layers.enable(teachingLayer));
-        S.add(p.group);
-      }
+    if(dist>88){
+      if(hall.room)for(const p of spaces)if(p.room)release(p);
+      return;
+    }
+    const current=body?storey(body):0;
+    const approach=Math.hypot(x-frontX-1,z-frontZ-begin);
+    const descent=Math.hypot(x-frontX-1,z-frontZ-end);
+    // Stream in the next gallery before climbing. Its classrooms appear
+    // one at a time as the walker approaches the steps. Retain the last
+    // landing for the return trip, but release distant classroom textures.
+    for(const [i,level] of levels.entries())for(const [j,p] of level.entries()){
+      const diff=i-current;
+      let near=false;
+      if(i===0&&(!j||!current))near=dist<63-6*j;
+      else if(!diff)near=true;
+      else if(diff===1)near=j?approach<18-3*j:dist<33;
+      else if(diff===-1)near=!j||descent<18-2*j;
+      if(!p.room&&near)mount(p,i);
       if(!p.room)continue;
-      if(dist>88){
-        S.remove(p.group);p.group.clear();p.room.dispose();p.group=p.room=null;
-      }else p.room.setSky(time,rain);
+      if(p!==hall&&Math.abs(diff)>1)release(p);
+      else p.room.setSky(time,rain);
     }
     if(!hall.room)return;
-    const high=eye>y+3.42,local=lessonAt(z,high),inClass=x>classX&&local;
-    const lift=onSteps(x,z)?stairRise(z-frontZ):high?rise:0;
+    const local=lessonAt(z,current),inClass=x>classX&&local;
+    const lift=onSteps(x,z)?stepHeight(z,body?.y??(eye!=null?eye-1.6:y))-y:current*rise;
     for(const [i,lamp] of lamps.entries()){
       lamp.visible=time===2;
       const centre=inClass?local.z+3.04:z;
       lamp.position.set(inClass?9.2+(i?1.48:-1.48):2.34,2.76+lift,Math.min(hallEnd[1]-1.8,Math.max(-12.7,centre-frontZ+(i?2.65:-2.65))));
     }
   }
-  function lessonAt(z,high=false){
-    return (high?upperLessons:lessons).find(d=>z>d.z-doorZ&&z<d.z-doorZ+(d.depth??depth));
+  function lessonAt(z,i=0){
+    return floors[+i].find(d=>z>d.z-doorZ&&z<d.z-doorZ+(d.depth??depth));
   }
   function inside(x,z){
     return x>=frontX&&x<classX+width&&z>frontZ+hallEnd[0]&&z<frontZ+hallEnd[1];
   }
-  function level(x,z,feet){
-    if(onSteps(x,z))return y+stairRise(z-frontZ);
-    if(inside(x,z))return feet>y+rise/2?y+rise:y;
+  function level(x,z,feet=y){
+    if(onSteps(x,z))return stepHeight(z,feet);
+    if(inside(x,z))return height(nearest(feet));
     if(x>335.13&&x<frontX&&Math.abs(z-frontZ)<4.8){
       const low=ground(335.13,z)+.045;
       return low+(y-low)*Math.min(1,(x-335.13)/2.29);
     }
   }
-  function pass(x,z,eye,feet){
+  const eyeFloor=eye=>nearest(eye-1.62);
+  function pass(x,z,eye,feet=y){
     if(!hall.room||x<334.83||x>classX+width+.2||z<frontZ+hallEnd[0]-.15||z>frontZ+hallEnd[1]+.15)return;
     const v=z-frontZ,dz=Math.abs(v),u=x-frontX,camera=eye!=null;
-    const high=camera?eye>y+3.42:feet>y+rise/2;
-    // Only the lower end admits walkers from 1F and only the upper end
-    // opens onto 2F. The collision mask alone cannot distinguish them.
+    const i=camera?eyeFloor(eye):nearest(feet);
     const r=camera?.12:.274;
     if(u>0&&u<edge+r&&v>begin-.355&&v<end+.355){
       if(u<.244+r||u>edge-.075-r)return false;
-      const step=y+stairRise(v);
-      if(camera)return eye>step+.1&&eye<step+3.13;
-      return Math.abs((feet??y)-step)<.38;
+      const step=stepHeight(z,camera?eye-1.62:feet);
+      if(camera)return eye>step+.23&&eye<step+3.13;
+      return Math.abs(feet-step)<.38;
     }
-    if(high){
+    if(i){
       if(u<.36)return false;
     }else{
       if(u< -1.67)return dz<4.91?dz<4.02:undefined;
       if(u< -.52&&dz>1.67)return dz<4.91?dz<4.02:undefined;
       if(u<.56)return dz<(camera?.84:.661)&&(!camera||eye>y+.12&&eye<y+lintel-.02);
     }
-    const h=y+(high?rise:0);
+    const h=height(i);
     if(camera&&(eye<h+.12||eye>h+3.11))return false;
-    const levelRooms=high?upperFloor:groundFloor;
-    let p=levelRooms[0];
+    let p=levels[i][0];
     if(x>classX-.68){
-      const d=lessonAt(z,high);
+      const d=lessonAt(z,i);
       if(!d)return false;
       if(x<classX+.32)return Math.abs(z-d.z)<(camera?.446:.346)&&(!camera||eye<h+2.31);
-      p=levelRooms.find(r=>r.lesson===d);
+      p=levels[i].find(r=>r.lesson===d);
     }
     const floor=p.room?.floors[0];
     return !!floor&&(camera?floor.clear:floor.safe)(x-p.x,z-p.z);
   }
   const view=new Frustum(),m=new Matrix4(),opening=new Box3(
     new Vector3(frontX-.13,y-.09,frontZ-1.2),new Vector3(frontX+.23,y+lintel+.13,frontZ+1.2));
-  const stairOpening=new Box3(
-    new Vector3(frontX,y+3.05,frontZ+begin-.3),
-    new Vector3(frontX+edge+.2,y+rise+1.27,frontZ+end+.3));
-  // The upper floor marker and hanging directory share a batch with
-  // the rails, but sit just beyond the end of the stair opening.
-  const upperSigns=new Box3(
-    new Vector3(frontX+.12,y+rise+1.1,frontZ+end+.56),
-    new Vector3(frontX+3.53,y+rise+3.3,frontZ+end+1.42));
-  // The rooms share one wall. A camera east of it can only see its
-  // own class and the hall. West of it, retain any doorway in the view.
-  // Only hide groups during this camera's pass, never for map or fly.
-  function clipRooms(cam,high){
-    const {x,z}=cam.position;
-    const local=x>classX+.2&&lessonAt(z,high);
-    const flight=onSteps(x,z),across=flight||view.intersectsBox(stairOpening);
-    // Stair rails live in the lower gallery. Preserve both light sources
-    // even where the slab hides the rest of that group.
-    if(high&&!across&&!view.intersectsBox(upperSigns)){
-      for(const o of hall.group.children)if(o.isMesh)o.visible=false;
+  const flights=floors.slice(1).map((_,i)=>new Box3(
+    new Vector3(frontX,height(i)+3.05,frontZ+begin-.3),
+    new Vector3(frontX+edge+.2,height(i+1)+1.27,frontZ+end+.3)));
+  const signs=floors.slice(1).map((_,i)=>new Box3(
+    new Vector3(frontX+.12,height(i+1)+1.1,frontZ+end+.56),
+    new Vector3(frontX+3.53,height(i+1)+3.3,frontZ+end+1.42)));
+  // The upper guard and directory belong to the lower flight. Keep
+  // both galleries visible through the opening, even at the slab edge.
+  function clipRooms(cam,current){
+    const {x,y:h,z}=cam.position;
+    const local=x>classX+.2&&lessonAt(z,current);
+    const flight=onSteps(x,z)?flightAt(z,h-1.62):-1;
+    for(const [i,level] of levels.entries()){
+      const inFlight=flight>=0&&(i===flight||i===flight+1);
+      const adjacent=Math.abs(i-current)===1;
+      const visible=i===current||inFlight||!local&&adjacent&&(
+        view.intersectsBox(flights[Math.min(i,current)])||i<current&&view.intersectsBox(signs[i]));
+      const group=level[0].group;
+      if(group){
+        // Keep the shared pair of lamps active even above the lobby.
+        if(i===0){for(const o of group.children)if(o.isMesh)o.visible=visible}
+        else group.visible=visible;
+      }
+      for(const p of level)if(p.lesson&&p.room)
+        p.group.visible=(inFlight||i===current)&&(local?p.lesson===local:x>classX-.34||view.intersectsBox(p.aperture));
     }
-    if(upperFloor[0].room)upperFloor[0].group.visible=high||across;
-    // From the flight, looking down into 108 is still possible above
-    // the second-floor slab. Test doorways on both levels here.
-    for(const p of spaces)if(p.room&&p.lesson)
-      p.group.visible=(flight||p.high===high)&&(local?p.lesson===local:x>classX-.34||view.intersectsBox(p.aperture));
   }
   function showRooms(){
     for(const p of spaces)if(p.room)p.group.visible=true;
@@ -143,12 +175,12 @@ export function internationalWalk(S,ground,compact,base){
   }
   function enclosed(cam){
     const {x,y:h,z}=cam.position;
-    if(!hall.room||!inside(x,z)||x<frontX+.34||h<=y||h>y+rise+3.18)return false;
+    if(!hall.room||!inside(x,z)||x<frontX+.34||h<=y||h>height(lastFloor)+3.18)return false;
     cam.updateMatrixWorld();
     view.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
-    const high=h>y+3.42;
-    clipRooms(cam,high);
-    if(high||onSteps(x,z)||!view.intersectsBox(opening))return true;
+    const i=eyeFloor(h);
+    clipRooms(cam,i);
+    if(i||onSteps(x,z)||!view.intersectsBox(opening))return true;
     // From inside a classroom a line of sight must fit through *both*
     // apertures. Project the exterior opening onto the classroom wall.
     if(x<classX+.32)return false;
@@ -157,5 +189,5 @@ export function internationalWalk(S,ground,compact,base){
     const t=(x-classX)/(x-frontX);
     return Math.abs(z+(frontZ-z)*t-d.z)>.82+t*1.22;
   }
-  return {inside,update,pass,level,above,onSteps,lessonAt,enclosed,showRooms};
+  return {inside,update,pass,level,height,storey,above,onSteps,flightAt,lessonAt,enclosed,showRooms};
 }

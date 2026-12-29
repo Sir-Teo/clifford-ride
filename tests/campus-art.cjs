@@ -36,7 +36,7 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact',shots=pr
       await p.screenshot({path:shots+'/'+(apple?'phone':quality)+'-'+name+'.jpg',quality:91});
     };
     const first=await tick(59);
-    assert.ok(Math.abs(first.z+545)<.2);
+    assert.ok(Math.abs(first.z+532.65)<.2);
     assert.equal(first.err,0);
     await p.evaluate(()=>{ride.veh.length=0});
     await p.click('#campusButton');
@@ -55,8 +55,27 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact',shots=pr
       return ids;
     };
     const streets=await checkTab('xueyuan');
-    assert.equal(streets.length,13);
+    assert.equal(streets.length,15);
     await snap('street-guide');
+    await p.click('#showcase');
+    const showcase=await checkTab('showcase');
+    assert.equal(showcase.length,15);
+    await snap('open-day');
+    for(const s of showcase){
+      await p.click('[data-site="'+s+'"]');
+      const here=await tick();
+      assert.equal(here.err,0);
+      assert.equal(new URL(p.url()).hash,'#showcase/'+s);
+      assert.ok((await p.innerText('#street')).includes(s));
+      await snap('showcase-'+s);
+      await p.keyboard.down('w');
+      const forward=await tick(6);
+      await p.keyboard.up('w');
+      assert.ok(Math.abs(forward.z-here.z)>.48,'centre aisle '+s);
+      await p.click('#campusButton');
+      assert.equal(await p.getAttribute('#showcase','aria-pressed'),'true');
+      assert.ok(await p.locator('[data-site="'+s+'"]').evaluate(b=>b.classList.contains('related')));
+    }
     for(const key of ['indoors','grounds']){
       await p.click('#'+key);
       await checkTab(key);
@@ -113,6 +132,6 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact',shots=pr
     assert.ok(await p.isVisible('#hud'));
     await snap('after-rain');
     assert.deepEqual(failures,[]);
-    console.log(apple?'WebKit':quality,'13 street walks, all directory frames, photo export and return passed');
+    console.log(apple?'WebKit':quality,'15 street walks and 15 Open Day starts, all directory frames, photo export and return passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

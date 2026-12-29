@@ -4,7 +4,7 @@ The [school tour](school-tour.md) includes seven close-ups based on visual check
 
 ## Walk through the Showcase classrooms
 
-Start at the [International Building](https://teozeng.dev/clifford-ride/#campus/international). Hold **W** to walk up the steps, through both doors and into Room 105. From the entrance hall, face the classroom doors and turn left for 104 or right for 106 and 108. Keep right past the trophy cases and take the stairs to the [upper gallery](#upstairs-exhibits). All seven classrooms are part of the campus map.
+Start at the [International Building](https://teozeng.dev/clifford-ride/#campus/international). Hold **W** to walk up the steps, through both doors and into Room 105. From the entrance hall, face the classroom doors and turn left for 104 or right for 106 and 108. Keep right past the trophy cases and take the stairs to the [upper gallery](#upstairs-exhibits). Continue to the [other eight classrooms on floors three to five](school-open-day.md). All fifteen share the campus map.
 
 For the longer in-game route, [start on 学院路](https://teozeng.dev/clifford-ride/#xueyuan/facade). Cross to the main gate, continue to the edge of the circular lawn and turn left. Follow the passage between the blue running lanes and the teaching building. At the Recreation Center turn right toward the white gable marked 国际楼. The [browser test](../tests/campus-walk.cjs) covers the whole route without changing scenes.
 
@@ -61,7 +61,7 @@ The [March 2025 bilingual event notice](https://www.sohu.com/a/866681099_1212934
 
 ## Upstairs exhibits
 
-The [21 March 2026 programme](https://www.sohu.com/a/998368717_121293471) reproduced from 祈福新邨 gives room numbers for the International Building activities. It lists middle school recipe sharing in 201 and 303, Grade 3 bridge building in 204 and the student news videos in 210. The [model](international-wing.md) uses 201 for the recipe exhibition. The Grade 6 label comes from the earlier film. The recordings and photographs below help furnish the spaces. They do not establish where the camera stood in the building or how the rooms connect.
+The [21 March 2026 programme](https://www.sohu.com/a/998368717_121293471) reproduced from 祈福新邨 gives room numbers for the International Building activities. It lists middle school recipe sharing in 201 and 303, Grade 3 bridge building in 204 and the student news videos in 210. The [model](international-wing.md) uses 201 for the potato salad and [303](school-open-day.md#third-floor-displays) for the Greek exhibit. The Grade 6 label comes from the earlier film. The recordings and photographs below help furnish the spaces. They do not establish where the camera stood in the building or how the rooms connect.
 
 | Walk from the upper landing | Evidence | Reconstruction |
 | --- | --- | --- |
@@ -70,7 +70,7 @@ The [21 March 2026 programme](https://www.sohu.com/a/998368717_121293471) reprod
 | 204 · Bridges | The [school's classroom photographs](https://cliffordschool.org/academics/international-program/) show blue drapes, grey seating, classroom displays and equipment. | Four [bridge models](school-bridges.md) illustrate beam, arch, truss and suspension designs. Their forms and the arrangement of the stations are estimates. |
 | 201 · Recipes | In the [Showcase at 01:33–01:36](https://cliffordschool.org/wp-content/uploads/2025/03/clifford-international-school-showcase-banner.mp4#t=93,96), a German potato salad stand has two metal bowls and a spoon. Look for the ELA homework heading, red and mint checked cloths, a blue Dragons pennant, cups, a tablet and blue stools. | The [exhibition tables](../school-recipe-room.js) have draped cloths, folded hems, recessed bowls and individual food pieces. The other recipes and illustrations are original. The film predates the 2026 event and does not identify the room as 201. |
 
-The programme also places computing in 407, robotics in 408, French café activities in 502 and Chinese cultural activities in 510. It lists a fourth-floor gym and ground-floor theatre. The [Recreation Center photographs](school-arena.md) leave the location of that gym unresolved. The [game entrances](school-tour.md) for those spaces are estimates.
+The [third-floor exhibition](school-open-day.md#third-floor-displays), [fourth-floor projects](school-tech-rooms.md) and [fifth-floor classes](school-culture-rooms.md) follow the same programme. It also lists a fourth-floor gym and ground-floor theatre. The [sports facilities notes](school-arena.md) compare these with the two gyms on the winter fair diagram. The [game entrances](school-tour.md) for those spaces are estimates.
 
 ## Video checks
 

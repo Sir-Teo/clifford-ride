@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Scene,PerspectiveCamera} from '../lib/three.module.min.js';
 import {internationalWalk} from '../school-international.js';
-import {classX,frontX,frontZ,depth,doorZ,lessons,upperLessons,steps,studioDoors,internationalDoorWall} from '../international-plan.js';
+import {campusStart} from '../campus-guide.js';
+import {floors,showcaseStops,classX,frontX,frontZ,depth,doorZ,lessons,upperLessons,steps,studioDoors,internationalDoorWall} from '../international-plan.js';
 import {doorstep} from '../school-entries.js';
 
 test('the entrance is open through the plinth in both shell windings',()=>{
@@ -139,4 +140,86 @@ for(const compact of [true,false])test('International classrooms share one conti
     assert.equal(scene.children.length,0);
     for(const group of groups)assert.equal(group.children.length,0);
   }finally{globalThis.document=prev}
+});
+
+
+test('Open Day bookmarks cover the fifteen programme rooms in order',()=>{
+  assert.deepEqual(showcaseStops.map(s=>Number(s.id)),[104,105,106,108,201,204,210,302,303,405,407,408,502,503,510]);
+  for(const s of showcaseStops){
+    assert.equal(campusStart('#showcase/'+s.id),s);
+    assert.equal(s.storey+1,Math.floor(Number(s.id)/100));
+  }
+  assert.equal(campusStart('#showcase/unknown'),undefined);
+});
+
+for(const compact of [true,false])test('all four flights, classroom aisles and return in '+(compact?'compact':'full'),()=>{
+  const prev=globalThis.document,gradient={addColorStop(){}};
+  const g=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},
+    {get:(o,k)=>o[k]??(()=>{})});
+  globalThis.document={createElement:()=>({getContext:()=>g})};
+  const scene=new Scene(),wing=internationalWalk(scene,()=>32,compact,33);
+  const cam=new PerspectiveCamera(67,1.75,.1,500);
+  const x=340.75,X=339.48,a=frontZ+steps.begin-1,b=frontZ+steps.end+1;
+  const body={x,y:33.09,z:frontZ};
+  const track=()=>wing.update(body.x,body.z,2,.5,body.y+1.62,body);
+  const move=(toX,toZ)=>{
+    const {x,z}=body,n=Math.max(1,Math.ceil(Math.hypot(toX-x,toZ-z)/.023));
+    for(let i=1;i<=n;i++){
+      body.x=x+(toX-x)*i/n;body.z=z+(toZ-z)*i/n;
+      const {x:u,y,z:v}=body;
+      assert.ok(wing.pass(u,v,null,y),'walker '+[u,y,v]);
+      const h=wing.level(u,v,y);
+      assert.ok(Math.abs(y-h)<.013,'slope '+[u,y,h,v]);
+      assert.ok(wing.pass(u,v,h+1.62,y),'camera '+[u,y,v]);
+      body.y=h;
+      if(i%6===0||i===n)track();
+    }
+  };
+  try{
+    track();
+    for(let i=0;i<floors.length;i++){
+      if(i){
+        move(x,a);move(X,a);move(X,(a+b)/2);
+        assert.equal(wing.flightAt(body.z,body.y),i-1);
+        assert.equal(wing.pass(frontX+steps.edge,body.z,null,body.y),false);
+        assert.equal(wing.pass(X,body.z,body.y+3.36,body.y),false,'ceiling');
+        move(X,b);move(x,b);
+      }
+      assert.equal(wing.storey(body),i);
+      assert.ok(Math.abs(body.y-33.09-i*3.6)<.001);
+      for(const s of showcaseStops.filter(s=>s.storey===i)){
+        const door=wing.lessonAt(s.z,i).z;
+        move(x,door);move(s.x,door);move(s.x,s.z);
+        assert.equal(wing.lessonAt(s.z,i).no,Number(s.id));
+        cam.position.set(body.x,body.y+1.6,s.z);
+        cam.lookAt(body.x,body.y+1.4,s.z+7);
+        assert.ok(wing.enclosed(cam));
+        const rooms=scene.children.filter(g=>g.visible&&/^\d/.test(g.name));
+        assert.equal(rooms.length,1);
+        const room=rooms[0];
+        assert.equal(room.name.split(' ')[0],s.id);
+        const tris=room.children.reduce((n,o)=>n+o.geometry.index.count/3,0);
+        assert.ok(tris<25000&&room.children.length<=8,[s.id,tris,room.children.length]);
+        wing.showRooms();
+        move(s.x,door+(wing.lessonAt(s.z,i).depth??depth)-doorZ-.8);
+        move(s.x,door);move(x,door);
+      }
+      assert.equal(wing.pass(frontX,frontZ,null,body.y),i===0);
+      for(const child of scene.children)if(/^\d/.test(child.name))
+        assert.ok(Math.abs(child.position.y-body.y)<=steps.rise+.01,'release distant floors');
+    }
+    move(x,a);move(X,a);
+    assert.equal(wing.pass(X,a+1.1,null,body.y),false,'top guard');
+    move(x,a);
+    for(let i=floors.length-2;i>=0;i--){
+      move(x,b);move(X,b);move(X,a);move(x,a);
+      assert.equal(wing.storey(body),i);
+    }
+    move(x,frontZ);move(frontX,frontZ);
+    assert.equal(body.y,33.09);
+  }finally{
+    wing.update(0,0,0,0);
+    assert.equal(scene.children.length,0);
+    globalThis.document=prev;
+  }
 });

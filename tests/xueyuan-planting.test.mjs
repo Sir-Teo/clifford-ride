@@ -20,7 +20,7 @@ for(const compact of [true,false])test('学院路 planting fits the footways in 
     cv:(w,h)=>{sheets.push([w,h]);return [{},g]},tx:e=>e,
     box:noop,beam:noop,ball:noop,cyl:noop,put:noop,at:noop,fence:noop,sign:noop,
     V:(...v)=>new Vector3(...v),solid:noop,
-    buf:(m,x)=>batches[m==='vergeSprays'&&x>260?'island':m]??=new W.Buf()};
+    buf:(m,x,z)=>batches[m==='vergeSprays'&&x>253?(z< -290?'gate5':'island'):m]??=new W.Buf()};
   academyEntrance(site,schoolGatehouses);
   collegeGates(site);academyFront(site);collegeVerges(site);cuihuGates(site);
   const b=batches.vergeSprays;
@@ -52,4 +52,14 @@ for(const compact of [true,false])test('学院路 planting fits the footways in 
   }
   assert.equal(banks.size,2);
   assert.ok(palm.U.subarray(0,palm.nv*2).every(v=>v>=0&&v<=1));
+  const avenue=batches.gate5;
+  assert.ok(avenue.ni>0&&avenue.ni/3<1800);
+  const sides=new Set();
+  for(let i=0;i<avenue.nv;i++){
+    const [x,y,z]=avenue.P.subarray(i*3,i*3+3),h=y-W.ground(x,z);
+    assert.ok(x>255&&x<274&&z> -315&&z< -303.8&&h>-.13&&h<1.5);
+    assert.ok(W.inside(ring,x,z)&&Math.abs(z+308.5)>2.15);
+    sides.add(Math.sign(z+308.5));
+  }
+  assert.equal(sides.size,2);
 });

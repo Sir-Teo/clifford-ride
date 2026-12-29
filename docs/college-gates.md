@@ -14,8 +14,10 @@ The [March 2025 Open Day diagram](https://q4.itc.cn/images01/20250304/41814bdaf0
 
 ## Fit and checks
 
+The [closer street views and revised walk](gate-five.md) cover the booth windows, the separate pedestrian entrance, the planted borders and the grade correction behind the gate.
+
 The measured map correction removes just the last 18.40 m of prepared road 632. It now ends at the existing node on 635 at (221.4, −305.4). The villa service lane and the turn into 630 remain connected. The original source polylines, road IDs, 20 starting locations and all 380 directed journeys remain available. Fourteen route lengths change, all involving 千色园. School journeys in either direction gain 181.10 m and the other twelve gain about 0.50 m. The map comparison changes only road 632. Cars and buses continue on 学院路.
 
-Positions, planting limits, materials, dimensions, barrier heights, cone spacing and the number of folding bays are estimates. The lowered arm is shortened to preserve the clear bike line. The grade follows the existing terrain. The driveway extends to x 267 behind the gate. The zebra is at station 291.5 on road 192, with two raised warning strips. One previously generated parked car falls within the crossing clearance. The painted tables at stations 184.5 on 192 and 22.9 on 630 share the standard tyre response. The first replaces the generic rubber strip.
+Positions, planting limits, materials, dimensions, barrier heights, cone spacing and the number of folding bays are estimates. The lowered arm is shortened to preserve the clear bike line. The driveway extends to x 267 behind the gate. The zebra is at station 291.5 on road 192, with two raised warning strips. One previously generated parked car falls within the crossing clearance. The painted tables at stations 184.5 on 192 and 22.9 on 630 share the standard tyre response. The first replaces the generic rubber strip.
 
 Tests in `tests/college-gates.test.mjs` check topology, stale data, traffic, pavement, table lift, landmarks and collision clearances. Browser checks covered both directions on the two side streets and adjoining parts of 192 and 635, each at centre and ±0.69 m. All 48 compact and full runs completed. Street-level checks also caught a generic full-mode fence across the school opening, now split at the two gate returns.

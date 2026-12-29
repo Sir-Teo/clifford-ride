@@ -3,10 +3,12 @@
 // Keep them off both traffic lanes and clear of the divider.
 export const streetStops=[
   ['hongfu','Hongfu crossing','鸿福路口',233.4,-568,164],
-  ['canopy','Entrance canopy','北侧门廊',234.1,-545,168],
+  ['canopy','Entrance canopy','北侧门廊',234.04,-532.65,167],
   ['parked','Garage approach','车库外侧',233.8,-505,169],
-  ['sixteen','16th Street','十六街',246.3,-404,235],
-  ['recreation','Recreation Center','体艺综合楼外',232.9,-353,121],
+  ['sixteen','16th Street','十六街',246.3,-404,247],
+  ['booth28','Booth 28','28号岗亭',233.68,-395.35,293],
+  ['recreation','Recreation Center','体艺综合楼外',233.48,-385.4,104],
+  ['gatecrossing','Gate 5 crossing','5号门斑马线',233.07,-298.8,77],
   ['schoolwall','School wall','校园围墙',245.9,-244,195],
   ['facade','Clifford School','祈福英语实验学校',232.9,-155.4,85],
   ['crossing','Garden crossing','绿怡花园路口',245.9,-114,336],

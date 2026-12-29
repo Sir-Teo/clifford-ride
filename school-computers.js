@@ -112,7 +112,7 @@ export function makeComputers(W){
 // The International School Showcase shows a hinged panel set into a
 // honey-coloured worktop. Keep one demonstration row and the bilingual
 // programme's free-standing monitors in the rest of the room.
-function foldingConsole(W,b,x,z){
+export function foldingConsole(W,b,x,z,screen='maze'){
   const alloy='#d2d4ce',graphite='#353744';
   b(x,.733,z,.609,.009,.349,alloy);
   b(x,.741,z,.461,.006,.269,'#6a7475');
@@ -130,13 +130,13 @@ function foldingConsole(W,b,x,z){
   // The face follows the same rake as the monitor and its back plate.
   const a=.192,c=Math.cos(a),s=Math.sin(a);
   const p=(u,v)=>[x+u,.917+c*v+s*.026,z-.049-s*v+c*.026];
-  W.buf('maze').quad(p(-.224,-.125),p(.224,-.125),p(.224,.125),p(-.224,.125),
+  W.buf(screen).quad(p(-.224,-.125),p(.224,-.125),p(.224,.125),p(-.224,.125),
     [0,s,c],[[0,0],[1,0],[1,1],[0,1]],W.lin(pearl));
   b(x,.741,z+.159,.49,.033,.019,alloy);
   for(const t of [-1,1])W.beam('plain',W.V(x+.196*t,.78,z+.018),W.V(x+.138*t,.747,z+.109),.005,.005,ink);
 }
 
-function computerLesson(W,b){
+export function computerLesson(W,b,{height=3.48,depth=8.7,stationery}={}){
   const {art,panel}=W;
   const blue='#365cbd',green='#29966c',red='#b85439',cream='#f8f5e9';
   // An original maze exercise and an enlarged teaching example. The
@@ -186,7 +186,9 @@ function computerLesson(W,b){
     }
   }
   // Left wall, high black rules band above a hub diagram and reference charts.
-  art('labRules',1024,384,(g,w,h)=>{
+  // Room 407 shares the rules and diagrams with the demonstration row.
+  // Its keyboard legends and inventory cards fit just below the posters.
+  art('labRules',1024,stationery?512:384,(g,w,h)=>{
     const colours=['#e7b04a','#e7886c','#648abf','#99d6ce',cream];
     g.fillStyle='#f2efe8';g.fillRect(0,0,w,h);
     const rules=['Work safely','Water outside','Save your files','Quiet voices','Ask first','Print less','Get help','Sign out','Screen off'];
@@ -230,15 +232,17 @@ function computerLesson(W,b){
         g.fillStyle='#647277';for(let k=0;k<4;k++)g.fillRect(x+57,183+32*j+k*6,78+(i+j+k)%5*5,2);
       }
     }
+    if(stationery)stationery(g);
   });
-  panel('labRules',-4.765,.95,5.277,5.962,2.246,pi/2);
+  panel('labRules',-4.765,.95,5.277,5.962,2.246,pi/2,'#ffffff',
+    stationery?[[0,.25],[1,.25],[1,1],[0,1]]:undefined);
   // The classroom photo shows a low line of cables, small grommets and
   // a clean rear board. Preserve the empty field of that board.
-  for(let j=1;j<16;j++)b(-4.8+.6*j,3.474,4.35,.008,.006,8.694,'#d4d1c6');
-  for(let j=1;j<15;j++)b(0,3.472,.6*j,9.59,.008,.009,'#cdcbc6');
+  for(let j=1;j<16;j++)b(-4.8+.6*j,height-.006,depth/2,.008,.006,depth-.006,'#d4d1c6');
+  for(let j=1;j*.6<depth;j++)b(0,height-.008,.6*j,9.59,.008,.009,'#cdcbc6');
   for(const x of [-1.49,1.49]){
-    b(x,3.453,3.315,.552,.019,.537,steel);
-    for(let i=0;i<10;i++)b(x,3.446,3.114+i*.045,.482,.012,.019,ink);
+    b(x,height-.027,3.315,.552,.019,.537,steel);
+    for(let i=0;i<10;i++)b(x,height-.034,3.114+i*.045,.482,.012,.019,ink);
   }
-  for(const s of [-1,1])b(2.212+s*.058,1.791+.071*s,8.488,.025,.023,.015,red);
+  for(const s of [-1,1])b(2.212+s*.058,1.791+.071*s,depth-.212,.025,.023,.015,red);
 }

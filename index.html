@@ -322,7 +322,7 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
   #campusList{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
   #campusList span:not(.still),#campusList small{margin-inline:9px}
   #campus nav button{padding:0 4px;flex:1;font-size:clamp(11px,3.5vw,14px)}
-  #campus nav{gap:3px}
+  #campus nav{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 }
 @media(max-height:490px){
   #campus{padding:10px 14px;max-height:95dvh}
@@ -365,7 +365,7 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
 <dialog id="campus" aria-labelledby="campusHeading" aria-describedby="campusCaption">
   <header><h2 id="campusHeading"></h2><button type="button" id="campusClose">×</button></header>
   <p id="campusCaption"></p>
-  <nav><button id="grounds"></button><button id="indoors"></button><button id="xueyuan"></button></nav>
+  <nav><button id="grounds"></button><button id="indoors"></button><button id="xueyuan"></button><button id="showcase"></button></nav>
   <div id="campusList"></div>
 </dialog>
 </template>

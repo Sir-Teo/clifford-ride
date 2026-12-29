@@ -11,6 +11,7 @@ import {speedHumps,humpField} from '../speed-humps.js';
 import {laneMarks} from '../road-markings.js';
 import {zebraCrossings,warningStrip} from '../tactile.js';
 import {collegeGates,gatePlant} from '../college-gates.js';
+import {academyBlocked} from '../academy-site.js';
 import {gardenGates,collegeApron} from '../college-road.js';
 
 W.setData(data);W.prepRoads();
@@ -62,7 +63,7 @@ test('both painted tables have wheel contact and both zebra ends keep their rais
 });
 
 function model(){
-  const labels=[],posts=[],fences=[],positions=[],grid=[];
+  const labels=[],posts=[],fences=[],positions=[],grid=[],windows=[];
   const part=(mat,...p)=>positions.push(p);
   const site={roads,ground,lin:W.lin,box:part,cyl:part,ball:part,mats:{clubMesh:{}},
     solid:(...p)=>posts.push(p),put:(mat,mesh,p)=>positions.push(p),at:(...p)=>p,
@@ -70,10 +71,47 @@ function model(){
     beam:(mat,a,b)=>positions.push(a.toArray(),b.toArray()),buf:mat=>({quad(...p){
       positions.push(...p.slice(0,4));
       if(mat==='plain')grid.push(...p.slice(0,4));
+      if(mat==='foyer')windows.push(p.slice(0,4));
     }})};
   assert.ok(collegeGates(site));
-  return {labels,posts,fences,positions,grid};
+  return {labels,posts,fences,positions,grid,windows};
 }
+
+test('booth 28 has four sliding sashes and a desk clear of the adjoining street',()=>{
+  const {posts,windows}=model();
+  assert.equal(windows.length,4);
+  for(const [a,b,c] of windows){
+    assert.ok(Math.abs(Math.hypot(a[0]-b[0],a[2]-b[2])-.55)<.001);
+    assert.ok(Math.abs(c[1]-a[1]-.95)<.001);
+  }
+  assert.ok(posts.some(([x,z,w,d])=>x<230&&w>1&&d>.5&&z+d/2< -399));
+});
+
+test('the main avenue and south wicket connect to both lawns beside the plaza',()=>{
+  const {posts,fences}=model();
+  const trees=[];
+  for(const [x,z,k] of D.items){
+    const t={x:x/10,z:z/10,k};
+    if(k===0&&x>2550&&!gatePlant(t)&&(t.x!==x/10||t.z!==z/10)){
+      assert.ok(!academyBlocked(t,D.academy.west));
+      trees.push([t.x,t.z,.61,.61]);
+    }
+  }
+  assert.equal(trees.length,6);
+  assert.equal(trees.filter(([,z])=>z< -310.55).length,3);
+  const clear=(x,z,r)=>{
+    for(const [u,v,w,d] of [...posts,...trees])
+      assert.ok(Math.hypot(Math.max(0,Math.abs(x-u)-w/2),Math.max(0,Math.abs(z-v)-d/2))>r,
+        'blocked at '+[x,z]+' by '+[u,v]);
+    for(const points of fences)for(let i=1;i<points.length;i++)
+      assert.ok(seg(x,z,points[i-1],points[i])[0]>r);
+  };
+  for(let x=234;x<=281;x+=.125)clear(x,-307.75,x<247?.85:1.36);
+  for(let x=247;x<=258.125;x+=.125)clear(x,-303.23,.36);
+  for(let z=-307.75;z<=-303.23;z+=.125)clear(258.125,z,.48);
+  for(let z=-316;z<=-301;z+=.125)clear(275.4,z,1.25);
+  assert.ok(posts.some(([x,z,w,d])=>x>253.4&&Math.abs(z+302.59)<.01&&w>1.3&&d<.15));
+});
 
 test('booth 28, yellow grid, hedge and concertina gate leave both travel lines clear',()=>{
   const {labels,posts,fences,positions,grid}=model();
@@ -87,7 +125,8 @@ test('booth 28, yellow grid, hedge and concertina gate leave both travel lines c
   }
   for(const [x,y,z] of positions){
     assert.ok(W.inside(estate,x,z)&&Number.isFinite(y));
-    assert.ok(x>=217&&x<=267.1&&z>=-405&&z<=-289);
+    if(x>267.1)assert.ok(x<273.4&&z> -312.2&&z< -304.8&&Math.abs(z+308.5)>2.4);
+    else assert.ok(x>=217&&z>=-405&&z<=-289);
   }
   for(const [x,z,w,d] of posts){
     assert.ok(Math.min(...estate.map((a,i)=>seg(x,z,a,estate[(i+1)%estate.length])[0]))>540);

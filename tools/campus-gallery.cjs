@@ -1,4 +1,4 @@
-// Render the three contact sheets used by the walk directory. Run against
+// Render the four contact sheets used by the walk directory. Run against
 // the source server, with Playwright and CHROMIUM_PATH as in campus-walk.
 const {chromium}=require('playwright');
 const {writeFileSync}=require('node:fs');
@@ -29,7 +29,7 @@ const assert=require('node:assert/strict');
       ride.veh.length=0;
       for(let i=0;i<70;i++)ride.tick(.05);
     });
-    for(const section of ['grounds','indoors','xueyuan']){
+    for(const section of ['grounds','indoors','xueyuan','showcase']){
       if(process.env.SECTION&&process.env.SECTION!==section)continue;
       const sheet=await p.evaluate(async section=>{
         const {campusStops}=await import('./campus-grounds.js');
@@ -38,7 +38,9 @@ const assert=require('node:assert/strict');
         const {schoolRooms}=await import('./school-tour.js');
         const {makeSchoolRoom}=await import('./school-room.js');
         const {PerspectiveCamera}=await import('./lib/three.module.min.js');
-        const ids=section==='indoors'?schoolDirectory.map(s=>s[0]):
+        const {floors,showcaseStops}=await import('./international-plan.js');
+        const {classroomBuilder}=await import('./school-international.js');
+        const ids=section==='showcase'?showcaseStops.map(s=>s.id):section==='indoors'?schoolDirectory.map(s=>s[0]):
           (section==='grounds'?campusStops:streetStops).map(s=>s.id);
         const w=288,h=162,canvas=document.createElement('canvas');
         canvas.width=w*5;canvas.height=h*Math.ceil(ids.length/5);
@@ -50,10 +52,29 @@ const assert=require('node:assert/strict');
         const night=new Set(['gate','northgate']);
         for(const [i,id] of ids.entries()){
           let room;
-          if(section==='indoors'){
+          if(section==='indoors'||section==='showcase'){
             // Use the first reference view for the guide. Walking in starts
             // closer to the threshold, with a player in front of the camera.
-            const [,,,draw,[[x,y,z,a,b,fov]]]=schoolRooms[i];
+            let draw,view;
+            if(section==='indoors'){
+              [,,,draw,[view]]=schoolRooms[i];
+            }else{
+              const {storey}=showcaseStops[i];
+              draw=classroomBuilder(storey,floors[storey].find(d=>String(d.no)===id));
+              // Alternate sightlines down the central aisle and back
+              // towards the teaching display. Close in on smaller exhibits.
+              const angles={
+                104:[-.2,1.62,7.7,12,-6,61],105:[.04,1.59,7.7,0,-6,60],
+                108:[-.45,1.57,6.8,13,-9,64],201:[0,1.44,4.99,-48,-12,58],
+                204:[0,1.49,4.92,38,-9,59],302:[0,1.45,1.46,180,-7,58],
+                303:[-.36,1.37,4.86,-44,-12,55],
+                405:[-1.213,1.777,1.744,208,-21,43],407:[0,1.65,8.51,0,-6,62],
+                408:[-1.281,1.337,5.011,203,-14,47],
+                503:[0,1.54,8.1,0,-5,60]
+              };
+              view=angles[id]??[0,1.57,1.51,180,-7,66];
+            }
+            const [x,y,z,a,b,fov]=view;
             room=makeSchoolRoom(draw,true,[]);
             const camera=new PerspectiveCamera(fov,16/9,.035,91);
             camera.position.set(x,y,z);

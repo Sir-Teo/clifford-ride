@@ -19,13 +19,13 @@ W.setData(data);
 W.prepRoads();
 const current=W.terr.H,roads=W.roads.slice();
 
-test('the new grades leave the villa lots, northern deck, lake and both school sites alone',()=>{
+test('only the gate approaches extend the street grade into the school',()=>{
   const H=before.slice(),terrain={...W.terr,H};
   xueyuanSouth({...W.D,roads:[]},terrain,W.box);
   assert.deepEqual(H,before);
   assert.equal(data.terrain.h[school],632);
   assert.equal(data.terrain.h[lake],541);
-  let schoolPoints=0,drivePoints=0,lakePoints=0;
+  let schoolPoints=0,drivePoints=0,avenuePoints=0,lakePoints=0;
   for(let i=0;i<H.length;i++){
     const delta=current[i]-before[i];
     if(!delta)continue;
@@ -33,6 +33,9 @@ test('the new grades leave the villa lots, northern deck, lake and both school s
     if(x>=230&&x<=254&&z>=-340&&z<=68){
       schoolPoints++;
       assert.ok(Math.abs(delta)<3.5);
+    }else if((x===266||x===278)&&(z===-316||z===-304)){
+      avenuePoints++;
+      assert.ok(delta<0&&delta> -2.11);
     }else if(x===266&&z>=-184&&z<=-112||x===278&&(z===-172||z===-136)){
       // The paired bends of the school drop-off share the street blend.
       drivePoints++;
@@ -46,6 +49,7 @@ test('the new grades leave the villa lots, northern deck, lake and both school s
     }
   }
   assert.equal(drivePoints,9);
+  assert.equal(avenuePoints,4);
   assert.ok(schoolPoints>=90&&lakePoints>=130);
 });
 
@@ -70,6 +74,28 @@ test('the linked carriageways keep their climb without tipping into the lake',()
     }
     const slope=peak(current,624,155,311).slope;
     assert.ok(slope>.16&&slope<.20);
+  }finally{W.terr.H=current}
+});
+
+test('Gate 5 spreads the climb between the entrance and 小广场 over three cells',()=>{
+  const old=current.slice();
+  for(const x of [266,278])for(const z of [-316,-304]){
+    const i=grid(x,z);
+    old[i]=data.terrain.h[i]/20;
+  }
+  try{
+    for(const z of [-309.9,-308.5,-307.75,-306.7]){
+      W.terr.H=old;
+      const a=W.ground(254,z),b=W.ground(290,z);
+      assert.ok(W.ground(266,z)-W.ground(265,z)>.26);
+      W.terr.H=current;
+      assert.equal(W.ground(254,z),a);
+      assert.equal(W.ground(290,z),b);
+      for(let x=254;x<=289;x+=.25){
+        const rise=W.ground(x+1,z)-W.ground(x,z);
+        assert.ok(rise>.053&&rise<.088);
+      }
+    }
   }finally{W.terr.H=current}
 });
 
