@@ -1,5 +1,6 @@
 // The large and small turning circles on 青怡路. Dimensions are derived
 // from the overhead relative to the mapped road, see docs/qingyi-circle.md.
+import {kettleBorder} from './qingyi-borders.js';
 import {qiNorthMarker,seventhGate} from './qingyi-north.js';
 const tau=Math.PI*2;
 const plaza={x:-314.5,z:-242.45,inner:24.1,outer:33.05,bays:60};
@@ -111,7 +112,7 @@ function kettle({buf,lin,cyl},y){
   }
 }
 
-function fountain(site,items){
+function fountain(site){
   const {ground,buf,lin,walls,box}=site;
   const {x,z}=plaza,n=96;
   const level=Math.max(...Array.from({length:n},(_,i)=>ground(...polar(plaza,15,i*tau/n))))+.19;
@@ -127,7 +128,8 @@ function fountain(site,items){
   // aerial releases show breaks through the hedge down to the pool.
   const cuts=[2,42,70],soil=lin('#f0bf81'),track=buf('lane',x,z);
   const worn=(u,d)=>19.53+d+.067*Math.sin(7*u)+.048*Math.sin(29*u);
-  const beds=[[15.36,17.11,.84,burgundy],[17.11,18.05,.49,green]];
+  const border=kettleBorder(site,x,z);
+  const beds=[[15.36,17.11,.81,burgundy],[17.11,18.05,.44,green]];
   for(let i=0;i<n;i++){
     const a=i*tau/n,t=(i+1)*tau/n,m=(a+t)/2,out=[Math.cos(m),0,Math.sin(m)];
     const section=(b,r,R,h,H,col,N=up)=>{
@@ -180,12 +182,8 @@ function fountain(site,items){
       const high=u=>edge(u,(r+R)/2,h+.041*Math.sin(45*u)+.036*Math.sin(19*u));
       section(hedge,R,R,u=>ground(...polar(plaza,R,u))-.055,high,col,out);
       section(hedge,r,R,high,high,col);
+      border(a,t,high,r===15.36);
       if(r===15.36)section(hedge,r,r,u=>ground(...polar(plaza,r,u))-.055,high,col,[-out[0],0,-out[2]]);
-    }
-    for(const dt of [.18,.72]){
-      const [X,Z]=polar(plaza,16.84,a+dt*tau/n);
-      items.push({x:X,z:Z,k:2,y:edge(a,16.23,.252),s:.77+.084*Math.sin(49*a+dt*4),
-        c:[1.61,.285,.59],azimuth:i*2.4+dt*5});
     }
     if(i%2===0)walls.push([...polar(plaza,18.05,a),...polar(plaza,18.05,a+2*tau/n)]);
   }
@@ -365,13 +363,13 @@ export function qingyiCircle(site,items,previous=()=>false){
   sixthStreet(site);
   qiNorthMarker(site);
   seventhGate(site,items);
-  fountain(site,items);
+  fountain(site);
   parking(site,items,plaza);
   const small=roads[90]?.n==='青怡路'&&roads[90].p[0].join()==='-315.5,-502.7';
   if(small)parking(site,items,north);
   // Two groups of palms flank the side walls of the west approach.
-  for(const [x,z,s] of [[-354.8,-241.9,.85],[-358.2,-242.7,.71],[-370,-242.8,.92],
-    [-355.9,-255.3,.93],[-359.2,-254.7,.82],[-366.8,-254.8,.69],[-348.9,-263.2,.81]])
+  for(const [x,z,s] of [[-354.8,-241.9,1.31],[-358.2,-242.7,1.14],[-370,-242.8,1.15],
+    [-355.9,-255.3,1.28],[-359.2,-254.7,1.09],[-366.8,-254.8,.96],[-348.9,-263.2,1.34]])
     items.push({k:1,x,z,s,azimuth:x*z,stretch:1.08,c:[.89,.9,.77]});
   return t=>{
     if(t.k<=2&&t.x> -348&&t.x< -281){

@@ -48,7 +48,9 @@ export function makeForecourt(W){
   // Brushed posts set back from the live carriageway. Two openings
   // line up with the ground floor fire and bicycle approaches.
   for(let i=0;i<33;i++){
-    const x=640.6+i*2.42,z=-619.58+(x-641)*.009;
+    const x=640.6+i*2.42;
+    // Behind the parked cars, keep a clear route to the 5座 lobby.
+    const z=x>652&&x<666||x>679&&x<694?-623.77:-619.58+(x-641)*.009;
     if(x>648&&x<656||x>663&&x<669||x>697&&x<707)continue;
     const g=W.ground(x,z);
     W.cyl('metal',x,g,z,.113,.14,'#554c43',10);

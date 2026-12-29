@@ -195,7 +195,7 @@ test('compact street detail returns on approach, zoom, shadow and overview passe
   const calls=[],r={renderBufferDirect(){calls.push(1)}};
   enableStaticSpans(r);
   for(const [name,compact,far] of [
-    ['qianseLeaves',true,false],['vergeSprays',true,false],['gardenLeaf',true,false],
+    ['kettleLeaves',true,false],['qianseLeaves',true,false],['vergeSprays',true,false],['gardenLeaf',true,false],
     ['paint',true,true],['flatpaint',true,true],['iron',true,true],['laneIron',true,true],
     ['zebra',true,true],['paint',false,true],['flowerRail',true,false],['gardenLeaf',false,true],['plain',true,true],
     ['pave',true,true],['compactHome',true,true],['lakeTurf',true,true]

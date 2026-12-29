@@ -5,7 +5,8 @@ import {cornerBalcony} from './kornville-corner.js';
 export function kangyiPlan({width:w,depth:d,variant,mirror:m,index,row}){
   const rear=Math.min(w-.22,d*(variant===177?.64:variant===234?.60:.57));
   const wing=w*(variant===177?.45:variant===234?.50:.48);
-  const inset=variant!==260&&row!=='outer'&&row!=='inner'&&index%3===1?.16*w:0;
+  const aligned=(row==='A'&&index<28)||(row==='C'&&index!==77);
+  const inset=!aligned&&variant!==260&&row!=='outer'&&row!=='inner'&&index%3===1?.16*w:0;
   return [{u:0,v:(rear-d)/2,w,d:rear},
     {u:m*((w-wing)/2-inset),v:(rear-.26)/2,w:wing,d:d-rear-.26}];
 }

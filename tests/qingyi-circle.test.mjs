@@ -38,11 +38,33 @@ test('the central circle has a level pool, five cups and a tilted spout within t
     const [u,v]=walls[(i+1)%walls.length];
     assert.ok([18.05,15.04].some(r=>Math.abs(radius(x,z)-r)<1e-6)&&Math.hypot(X-u,Z-v)<1e-6);
   }
-  assert.ok(Object.values(batches).reduce((n,b)=>n+b.nv,0)<9000);
+  const {kettleLeaves,...fixed}=batches;
+  assert.ok(kettleLeaves.nv<=2160);
+  assert.ok(Object.values(fixed).reduce((n,b)=>n+b.nv,0)<9000);
   for(const b of Object.values(batches)){
     assert.ok(vertices(b).flat().every(Number.isFinite));
     assert.ok(b.I.subarray(0,b.ni).every(i=>i<b.nv));
   }
+});
+
+test('the two leaf strips follow the coping, expose all three paths and replace the round shrubs',()=>{
+  const {items,batches:{kettleLeaves:b}}=site;
+  assert.equal(items.filter(t=>t.k===2&&radius(t.x,t.z)<18.2).length,0);
+  assert.equal(b.ni/3,90*12);
+  const groups=[0,0];
+  for(const [i,[x,y,z]] of vertices(b).entries()){
+    const r=radius(x,z),bed=b.U[i*2+1]>.5?1:0;
+    groups[bed]++;
+    assert.equal(b.C[i*4+3],65535);
+    assert.ok(bed?r>15.5&&r<17.22:r>17.44&&r<18.16);
+    for(const j of [3,43,71]){
+      const a=j*Math.PI/48;
+      const point=d=>[-314.5+d*Math.cos(a),-242.45+d*Math.sin(a)];
+      assert.ok(seg(x,z,point(15),point(20))[0]>.96);
+    }
+    assert.ok(y>W.ground(x,z)-.15);
+  }
+  assert.deepEqual(groups,[720,1440]);
 });
 
 test('the bilingual plaque faces the east track, clear of the hedge and on the left of the opening',()=>{

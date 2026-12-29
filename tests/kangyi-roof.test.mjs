@@ -50,7 +50,7 @@ test('joined hips cover each upper plan exactly with aligned valleys and true-sc
     }
     let area=0;
     for(const [m,P,,uv] of render(site).faces){
-      if(m!=='tile')continue;
+      if(m!==(site.index===71?'white':'tile'))continue;
       for(let j=0;j<4;j++){
         const a=P[j],b=P[(j+1)%4];
         check(a);
@@ -66,5 +66,35 @@ test('joined hips cover each upper plan exactly with aligned valleys and true-sc
       }
     }
     near(area,w*d+k*wing.d);
+  }
+});
+
+test('the runs of full-width L returns beside 1093 and 1094 change sides at the aerial breaks',()=>{
+  for(const [first,last,side] of [[0,15,-1],[16,22,1],[23,27,-1],[54,64,-1],[65,65,1],[66,76,-1]]){
+    for(const s of kangyiSites.slice(first,last+1)){
+      const [rear,wing]=kangyiPlan(s);
+      near(wing.u+side*wing.w/2,side*rear.w/2);
+      assert.ok(s.fz>.99 && s.mirror===side);
+      // The garage and its apron are opposite the projecting upper room.
+      const drive=-s.mirror*.317*s.width;
+      assert.ok(drive*wing.u<0 && s.edge(drive)>s.gate);
+    }
+  }
+  const [a,b,c]=[28,53,77].map(i=>kangyiSites[i]);
+  assert.deepEqual([a.mirror,b.mirror,c.mirror],[1,-1,-1]);
+  assert.ok(kangyiPlan(a)[1].u<1);
+});
+
+test('the pale hipped house is sixth from 1100 on the north side of 1094',()=>{
+  const row=kangyiSites.filter(s=>s.row==='C'&&s.x> -658.2);
+  assert.equal(row.length,12);
+  const pale=row[5];
+  near(pale.x,-590.601);near(pale.z,413.3605);
+  for(const s of kangyiSites){
+    const {faces}=render(s);
+    const parts=new Set(faces.map(([material])=>material));
+    assert.equal(parts.has('white'),s===pale);
+    assert.equal(parts.has('tile'),s!==pale);
+    if(s===pale)assert.deepEqual([...parts].sort(),['plain','white']);
   }
 });

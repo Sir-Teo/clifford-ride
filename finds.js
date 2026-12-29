@@ -229,6 +229,13 @@ export function placeTerraceTackle(props,level){
   set.m.rotation.y=PI;
 }
 
+// Keep the mahjong set in reach of the same street on the lawn west
+// of the gate. Moving it after placement preserves every seeded find.
+export function placeSailTable(props,ground){
+  const table=props.find(p=>p.k==='mahjong'&&Math.hypot(p.x-383.56,p.z-862.95)<.38);
+  if(table)gardenHome(table,ground,378.64,856.85,table.home[3]);
+}
+
 // The 6座 apron now covers the old melon mat. Preserve the seeded
 // discovery and align its mat to the lawn, clear of the steps.
 export function placeGardenMelons(props,ground){
@@ -445,6 +452,7 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,note}){
   // street radius at the deck would award the find 70 m away at the gate.
   if(W.D.shore?.north)placeGardenMelons(props,ground);
   if(W.D.tianhuPark)placeWestFinds(props,ground);
+  placeSailTable(props,ground);
   placeTerraceTackle(props,W.waters.find(w=>w.o===lake)?.y);
   performance.mark('F-reach');
   const got=got0,streets=streets0;let acc=0,still=0,off=0,clock=0;

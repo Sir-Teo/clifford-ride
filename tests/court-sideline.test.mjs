@@ -39,5 +39,10 @@ test('the high screen faces the court, with an open approach under its east cano
     assert.equal(slats.length,10);
   }
   assert.ok(quads.some(({m,q:[a]})=>m==='hedge'&&a[0]>352&&a[0]<355));
+  const leaves=quads.filter(({m})=>m==='vergeSprays');
+  assert.equal(leaves.length,200);
+  // The eighth argument fills the alpha channel. Zero made the
+  // entire planting disappear at the material's alpha threshold.
+  for(const {q} of leaves)assert.equal(q[7],undefined);
   assert.ok(boxes.length*12+quads.length*2<=2350);
 });

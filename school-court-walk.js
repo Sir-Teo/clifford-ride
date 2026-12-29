@@ -56,13 +56,14 @@ function planting(W,y){
   // Irregular sprays along the upper edge, using the existing street atlas.
   const B=W.buf('vergeSprays',367,z);
   for(let i=0;i<100;i++){
-    const x=342.65+.5*i,h=.937+.03*Math.sin(7*x),u=i%2?.005:.505;
+    const x=342.65+.5*i,h=.911+.026*Math.sin(7*x),u=i%2?.005:.505;
+    const lean=.081*Math.sin(17*x),depth=.62+.06*Math.cos(x*18);
     const p=(a,b,c)=>[x+a,y+b,z+c];
     const tex=[[u,.506],[u+.49,.506],[u+.49,.994],[u,.994]];
-    B.quad(p(.31,.52,-.358),p(-.31,.49,-.356),p(-.36,h,-.402),p(.34,h,-.406),
-      [0,.6,-.8],tex,[.271,.363,.122],0,[.28,.32,.84,.93]);
-    B.quad(p(-.147,.622,-.396),p(-.053,.622,.204),p(.157,h,.148),p(.163,h,-.42),
-      [.8,.6,0],tex,[.314,.394,.157],0,[.32,.4,1,.9]);
+    B.quad(p(.39,depth,-.286),p(-.36,depth-.031,-.282),p(-.37+lean,h,-.365),p(.379+lean,h,-.368),
+      [0,.92,-.392],tex,[.076,.152,.042],undefined,[.17,.23,.72,.75]);
+    B.quad(p(-.207,.68,-.29),p(-.053,.674,.204),p(.157,h,.148),p(.163,h,-.342),
+      [.8,.6,0],tex,[.102,.143,.038],undefined,[.32,.4,1,.9]);
   }
 }
 

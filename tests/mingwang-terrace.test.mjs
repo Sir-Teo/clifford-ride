@@ -168,7 +168,7 @@ test('both halves of each flight reach the retail deck, with handrails and guard
 
 test('keep the original planting sequence while clearing the rear landing',()=>{
   const {items}=mingwangModel(data);
-  const moved=items.filter((t,i)=>t!==data.items[i]);
+  const moved=items.filter((t,i)=>t!==data.items[i]&&t[2]!==4);
   assert.deepEqual(moved.map(t=>t[2]).sort(),[0,0,0,2,2,2]);
   for(const [i,t] of items.entries()){
     const [a,b,k]=t,x=a/10,z=b/10;

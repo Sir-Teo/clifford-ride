@@ -1,5 +1,7 @@
 // South promenade, opposite the junction with road 331. The white columns
 // and broad opening to the shelter are visible from 环湖南路 in May 2017.
+import {clippedHedge} from './street-hedge.js';
+import {sailGate} from './lake-sail-gate.js';
 import {pierTop} from './lake-pier.js';
 
 // Widths of the clearing, footpath under the trees and flared street mouth.
@@ -34,6 +36,7 @@ export function sailFloor(x,z,ground,level){
 export function clearSailWalk(t){
   const {x,z}=t;
   if(t.k>2||t.y!=null||x<370||x>397||z<798||z>864)return;
+  if(t.k===0&&x===388.1&&z===836.9){t.x=392.4;return}
   if(t.k===1&&z>862&&x>385&&x<389){t.x=389.85;return}
   if(z>=839&&z<=844&&x>370.8&&x<396.5){
     t.z=z<841.5?838.17:844.85;
@@ -46,7 +49,7 @@ export function clearSailWalk(t){
 
 const up=[0,1,0],uv=[[0,0],[1,0],[1,1],[0,1]];
 const edge=[.426,.344,.251],border=[.215,.17,.128],mortar=[.349,.275,.199],deck=[.587,.497,.39];
-const white='#e9d9b6';
+
 
 function paving({buf,ground,mats},level){
   const stone=buf(mats.lakeStone?'lakeStone':'plain',384,810),walk=buf('pave',384,836);
@@ -67,14 +70,19 @@ function paving({buf,ground,mats},level){
     const a=row(x,z),b=row(X,Z);
     for(let j=0;j<N;j++){
       const p=[a[j],b[j],b[j+1],a[j+1]],outer=Math.min(j,N-j-1);
-      const col=outer===0?edge:outer===1?border:mesh===stone?deck:[.76,.697,.597];
+      const entrance=z>=858.3;
+      const col=outer===0?edge:outer===1?border:mesh===stone?deck:
+        entrance?[.88,.618,.582]:[.76,.697,.597];
       if(mesh===stone&&outer>=2){
         const q=[P(p[0][0]+.007,z+.006),P(p[1][0]+.007,Z-.006),
           P(p[2][0]-.007,Z-.006),P(p[3][0]-.007,z+.006)];
         const hue=.94+.047*Math.sin(j*4.64-z*3.88);
         mesh.quad(...p.map(v=>foot(v,.009)),up,uvAt(p),mortar,undefined,p.map(shade));
         mesh.quad(...q,up,uvAt(q),col,undefined,q.map(v=>hue*shade(v)));
-      }else mesh.quad(...p,up,uvAt(p),col,undefined,p.map(shade));
+      }else{
+        const tile=entrance?p.map(([u,,v])=>[u*1.7,v*1.7]):uvAt(p);
+        mesh.quad(...p,up,tile,col,undefined,p.map(shade));
+      }
     }
     if(!cap)return;
     for(const j of [0,N]){
@@ -103,29 +111,12 @@ function paving({buf,ground,mats},level){
   }
 }
 
-function entrance({ground,cyl,box,solid,beam,V,items},level){
-  const floor=(x,z)=>sailFloor(x,z,ground,level);
-  // The street images show paired light shafts with square bases and
-  // broad caps, flanked by palm trunks and clipped planting.
+function entrance(site,level){
+  const {ground,beam,V,items}=site;
+  sailGate(site,(x,z)=>sailFloor(x,z,ground,level));
   for(const sign of [-1,1]){
-    for(const z of [858.93,862.38]){
-      const x=384+3.68*sign,y=floor(x,z);
-      box('plain',x,y-.07,z,1.97,.45,1.1,'#806c54');
-      box('plain',x,y+.38,z,2.08,.137,1.19,white);
-      solid(x,z,2.08,1.19);
-      for(const u of [x-.461,x+.461]){
-        cyl('plain',u,y+.51,z,.364,.181,'#cbb48e',10,.303);
-        cyl('plain',u,y+.69,z,.295,3.51,white,12,.248);
-        cyl('plain',u,y+4.19,z,.25,.243,'#d7c298',10,.39);
-        cyl('plain',u,y+4.429,z,.412,.105,white,10);
-      }
-      box('plain',x,y+4.525,z,2.012,.124,1.032,white);
-      box('plain',x,y+4.649,z,2.115,.072,1.136,'#b7a27f');
-    }
-    for(const side of [-1,1]){
-      const x=384+sign*8.32,z=861.4+side*.78,y=ground(x,z);
-      box('hedge',x,y-.11,z,6.56,1.02,1.56,'#a3b47b');
-    }
+    const mid=384+sign*8.32;
+    clippedHedge(site,()=>861.56,mid-3.28,mid+3.28,3.43,.836,[.754,.934,.487],-.14,true);
     const p=z=>V(384+sign*2.8,ground(384+sign*2.8,z)+.31,z);
     beam('hedge',p(846.4),p(854.9),1.24,.84,'#859a6e');
     // Reuse the street shrub meshes at the edge of the clipped rows.
@@ -136,13 +127,6 @@ function entrance({ground,cyl,box,solid,beam,V,items},level){
         azimuth:z*2.61,c:[.71,.92,.54]});
     }
   }
-  // Blue bin just inside the east pair. Use the corner of the paved
-  // threshold, leaving a clear sightline down the middle of the walk.
-  const x=386.93,z=860.64,y=floor(x,z);
-  box('metal',x,y,z,.633,.935,.643,'#315974');
-  box('plain',x,y+.931,z,.702,.115,.692,'#3971a1');
-  box('metal',x,y+.682,z+.324,.435,.147,.021,'#222b35');
-  solid(x,z,.7,.69);
 }
 
 export function sailPromenade(site,level){

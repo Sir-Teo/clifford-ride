@@ -40,7 +40,7 @@ Baidu street imagery from 28 December 2022 shows the entrance from [across the p
 
 Turn east for [the sculpture at the bend](https://map.baidu.com/@12617366.53,2612010.86,19z#panoid=09004800122212280841118536P&panotype=street&heading=38&pitch=4&l=19&tn=B_NORMAL_MAP). [The reverse angle](https://map.baidu.com/@12617390.96,2611994.25,19z#panoid=09004800122212280838255336P&panotype=street&heading=332&pitch=2&l=19&tn=B_NORMAL_MAP) separates the golden ribs from the planting and white barrier. The [aerial view](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227756/427193) helps locate the island relative to the turn.
 
-The [modelled sign](../mingwang-gate.js) occupies about 14 m of the 23.4 m span. Its size, lettering, flower relief and illumination are approximations. The [sculpture](../mingwang-sculpture.js) uses two simplified bird silhouettes. The rib count, bed diameter, booth position and street furniture spacing are estimates. The parked cars still vary from those in the panoramas. All details use game geometry and lettering, with no panorama pixels included.
+The [modelled sign](../mingwang-gate.js) occupies about 14 m of the 23.4 m span. Its size, lettering, flower relief and illumination are approximations. The [sculpture](../mingwang-sculpture.js) uses two simplified bird silhouettes. The rib count, bed diameter, booth position and street furniture spacing are estimates. The [garage approach and western parking](mingwang-ramp.md) follow the later aerial. Vehicle colours and occupancy are estimates. All details use game geometry and lettering, with no panorama pixels included.
 
 ## Walk from the south entrance to the rear lane
 

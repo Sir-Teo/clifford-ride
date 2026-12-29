@@ -29,7 +29,7 @@ test('the approved tower and court overlay needs the exact five footprints, stre
   assert.deepEqual(Object.values(crownHeights),[178.3,177.45,177.45,177.45,177.93]);
 });
 
-test('tower skirts, the L, four connecting galleries and courts fit between roads and retain the garage bays',()=>{
+test('tower skirts, the L, four connecting galleries and courts fit between roads and leave the new forecourt bay row clear',()=>{
   assert.equal(shopRings.length,11);
   assert.equal(podiumRings.length,7);
   for(const p of [...shopRings,...courtRings])for(let i=0;i<p.length;i++){
@@ -53,4 +53,29 @@ test('deck and street presets share the real map axes and do not override the ya
     const eye=[x+d*Math.sin(yaw)*Math.cos(p),z+d*Math.cos(yaw)*Math.cos(p)];
     for(const i of Object.keys(crownHeights))assert.ok(!W.inside(W.pts(data.buildings[i][4]),...eye));
   }
+});
+
+test('616 keeps an open approach while its six bay slots follow the angled row west of the garage',async()=>{
+  const {obstructedParking}=await import('../parking-clearance.js');
+  const occupied=obstructedParking(W.D.items);
+  const mapped=mingwangModel(data);
+  const moved=mapped.items.filter((t,i)=>t[2]===4&&t!==data.items[i]);
+  assert.equal(moved.length,6);
+  assert.equal(mapped.items.length,data.items.length);
+  for(const [x,z,,a] of moved){
+    assert.ok(!occupied(x,z));
+    const bay=W.D.bays.find(([X,Z])=>X===x&&Z===z);
+    assert.ok(bay&&Math.abs(Math.sin((a-bay[2])/100))<.002);
+    for(const [X,Z] of moved)if(X>x&&z===Z)
+      assert.ok((X-x)/10*Math.cos(bay[2]/100)>3.5,'painted bays overlap');
+    const c=Math.cos(a/100),s=Math.sin(a/100);
+    for(const side of [-1.08,1.08])for(const end of [-2.55,2.55]){
+      const u=x/10+side*c+end*s,v=z/10-side*s+end*c;
+      assert.ok(W.roadGap(u,v)>1.1);
+      assert.ok(Math.abs(u-667)>.85);
+    }
+  }
+  const near=([x,z])=>x>7240&&x<7550&&z< -6180&&z> -6320;
+  assert.ok(!W.D.items.some(t=>t[2]===4&&near(t)));
+  assert.ok(!W.D.bays.some(near));
 });

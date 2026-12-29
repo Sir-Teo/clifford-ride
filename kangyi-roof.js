@@ -15,7 +15,10 @@ export function kangyiRoof({block,quad,rng},site){
   const pitch=fall(site),scale=Math.hypot(1,pitch)/2.52;
   // Vary firing tone by roof, keeping the main pitch and return together.
   // Both pale orange and weathered rust appear in the northern rows.
-  const red=[.95+random()*.37,.65+random()*.22,.58+random()*.17];
+  // The sixth house east of 1100 is pale in the drone view and all
+  // three overheads. Its front apron and porch retain their old finish.
+  const pale=site.row==='C'&&site.index===71;
+  const finish=pale?'#e2e0da':[.95+random()*.37,.65+random()*.22,.58+random()*.17];
 
   // Stop the return at the outer edge of each band. Overlapping the
   // rectangles here would leave two coplanar soffits in the inside corners.
@@ -38,7 +41,7 @@ export function kangyiRoof({block,quad,rng},site){
   // on the hips. Split a triangular end into three true quads.
   function face(axis,P,Q,U,V){
     function sheet(points){
-      quad('tile',points,red,points.map(p=>[p[axis]/2.52,(p[1]-eave)/pitch*scale]));
+      quad(pale?'white':'tile',points,finish,points.map(p=>[p[axis]/2.52,(p[1]-eave)/pitch*scale]));
     }
     if(V)return sheet([P,Q,U,V]);
     const mid=(a,b)=>a.map((x,i)=>(x+b[i])/2);
@@ -65,9 +68,9 @@ export function kangyiRoof({block,quad,rng},site){
       edge(p,0,.083),edge(p,.054,.054),edge(p,.075,-.036)];
     const start=ring(from),end=ring(to);
     for(let j=0;j<4;j++)
-      quad('plain',[start[j],end[j],end[j+1],start[j+1]],'#b65538');
+      quad('plain',[start[j],end[j],end[j+1],start[j+1]],pale?'#ebebe7':'#b65538');
     if(from[1]===eave)
-      quad('plain',[start[0],start[1],start[3],start[4]],'#8f442c');
+      quad('plain',[start[0],start[1],start[3],start[4]],pale?'#babcb8':'#8f442c');
   }
   cap(left,right);
   cap(p,left);cap(q,right);
@@ -77,7 +80,7 @@ export function kangyiRoof({block,quad,rng},site){
 
   // Dark rectangular units are visible on a subset of the main slopes.
   // Lay a slim framed collector along the rear fall, clear of both hips.
-  if(random()<.17){
+  if(!pale&&random()<.17){
     const centre=rear.u+(random()-.5)*1.34;
     const P=(u,v,h)=>[centre+u,eave+pitch*v+h,B+v];
     function panel(u,v,U,V,h,colour){

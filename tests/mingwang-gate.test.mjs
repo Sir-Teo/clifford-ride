@@ -59,3 +59,16 @@ test('both modes keep the booth, rounded planters, stone balls and sloping rail 
     assert.ok(compact.batches[key].nv<full.batches[key].nv);
   }
 });
+
+test('616 warning band and centre dashes follow the lane at paint height',async()=>{
+  const {garageReader}=await import('../mingwang-ramp.js');
+  const marks=[],boxes=[];
+  garageReader({...W,box:(...a)=>boxes.push(a),solid(){},
+    buf:m=>({quad:(...a)=>{if(m==='plain')marks.push(a.slice(0,4))}})});
+  assert.equal(marks.length,19);
+  assert.ok(boxes.length<=16);
+  for(const quad of marks)for(const [x,y,z] of quad){
+    assert.ok(Math.abs(y-W.ground(x,z)-W.roadY(7)-.022)<.001);
+    assert.ok(W.roadGap(x,z)<0);
+  }
+});

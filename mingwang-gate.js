@@ -1,6 +1,7 @@
 // South face of the link from wing 11 to 4座. Baidu's 28 December 2022
 // views from the parking entrance show a separate frame over the glass.
 // Local X runs along the bridge, positive Z faces the drop-off.
+import {garageReader} from './mingwang-ramp.js';
 const X=729.1,Z=-640.87,TAU=2*Math.PI;
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 const rust='#994433',steel='#929c9c',iron='#34383a',peach='#d68f73';
@@ -195,6 +196,7 @@ function sphere(W,x,y,z,r){
 }
 
 export function parkingEntry(W){
+  garageReader(W);
   booth(W,722.5,-629.39);
   const signs=[[720.31,-626.41,.94,2.31],[735.51,-619.18,.865,2.9]];
   for(const [x,z,w,h] of signs){
@@ -205,6 +207,11 @@ export function parkingEntry(W){
       W.sign('P →',x+.061,y+1.79,z+.111,.48,w-.072,.59,{fg:'#f1f0d9',glow:.47});
       for(const v of [.85,1.28])W.box('plain',x+.064,y+v,z+.127,w-.12,.27,.05,'#877d6d',.48);
     }else{
+      // A blue-framed notice below the speed disc, lettering unresolved.
+      for(const [v,H,w,t,c] of [[.71,1.53,.79,.126,'#253f74'],[1.04,.95,.67,.143,'#e2dcc8'],
+        [1.34,.35,.37,.162,'#83aa91'],[1.48,.067,.51,.18,'#7688a2']]){
+        W.box('metal',x+Math.sin(.48)*t,y+v,z+Math.cos(.48)*t,w,H,.023,c,.48);
+      }
       W.sign('',x+.078,y+h-.12,z+.143,.48,.92,.92,{glow:.36,draw:(g,s)=>{
         const c=s/2;
         for(const [r,col] of [[1,'#ba2929'],[.82,'#f7f4ec']]){

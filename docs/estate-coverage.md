@@ -2,6 +2,14 @@
 
 This pass covers the 24 named housing and commercial polygons of Clifford Estates, the public spaces between them, and the routes crossing the game boundary. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## From the west villas to the lake and the east shops
+
+* Follow 1093 and 1094 through [康怡雅园](kornville-wings.md). The upper rooms turn in groups on both sides of 1100. A pale roof breaks up the red line east of the junction.
+* At [青怡居](qingyi-circle.md#the-two-planted-borders), walk in from 78 and take the inside path around road 68. Three breaks in the planted border lead to the kettle basin.
+* At 331, cross 环湖南路 to the [south park gate](lake-sail-gate.md). From the four piers, follow the path past the [two-tier fountain](lake-sail-fountain.md) to the twin sails. The east branch remains open.
+* On [名望天下’s garage approach](mingwang-ramp.md), road 616, the foot of the shopping terrace is clear again. The two groups of angled parking now flank the 5座 lobby approach farther west.
+* The [school court walk](court-sideline.md) restores the leaf cover along the hedge between the practice courts and classroom windows.
+
 ## Four entrances and side paths
 
 * On 学院路, pass [booth 28](college-gates.md#booth-28-and-the-first-two-cars) and turn west on foot from 192 into 630. The lowered hedge reveals the second parasol. The covered car is beyond 635.

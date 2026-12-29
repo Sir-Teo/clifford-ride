@@ -2,6 +2,7 @@
 // The seven gold panels in the photo give the bearing and focal length.
 import {lawnTrees,nearHedge} from './lake-planting.js';
 import {sailPromenade,sailRail,sailFloor} from './lake-sails.js';
+import {sailFountain} from './lake-sail-fountain.js';
 import {landing} from './lake-landing.js';
 import {lightShelters,sailMasts} from './lake-lighting.js';
 import {clearLandingTrees} from './lake-plaza.js';
@@ -88,6 +89,7 @@ function shade(site,level){
   }
   sailPromenade(site,level);
   sailRail(site,level);
+  sailFountain(site);
 }
 
 function westLawn({items,box},level){

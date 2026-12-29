@@ -18,12 +18,27 @@ export function mingwangModel(d){
     ['7280,-7137',[7427,-7197]],['7415,-7093',[7498,-7167]],['7226,-7094',[7384,-7171]],
     ['7334,-7142',[7419,-7153]],['7248,-7131',[7401,-7153]],['7229,-7131',[7383,-7153]]
   ]);
+  // Six diagonal templates crossed the entrance to the garage and
+  // the foot of the steps. Keep the fleet order and their painted bays
+  // together on the angled row west of the ramp (docs/mingwang-ramp.md).
+  const move=new Map([
+    ['7273,-6218',6554],['7310,-6261',6595],['7362,-6296',6636],
+    ['7429,-6310',6829],['7485,-6311',6870],['7540,-6311',6911]
+  ]);
+  function apron(t){
+    if(t[0]<7273||t[0]>7540||t[1]<-6311||t[1]>-6218)return t;
+    const x=move.get(t[0]+','+t[1]);
+    if(!x)return t;
+    const z=x<6700?-6201:-6199;
+    return t.length===3?[x,z,53]:[x,z,4,t[3]<400?53:367];
+  }
   const items=d.items.map(t=>{
+    if(t[2]===4)return apron(t);
     if(t[2]>2||t[0]<7220||t[0]>7420||t[1]< -7150||t[1]> -7090)return t;
     const spot=edge.get(t[0]+','+t[1]);
     return spot?[...spot,t[2],t[3]]:t;
   });
-  return {...d,items,mingwang:true};
+  return {...d,items,bays:d.bays?.map(apron),mingwang:true};
 }
 export const crownHeights={103:178.3,104:177.45,105:177.45,106:177.45,924:177.93};
 export const plazaLevel=32.18;
@@ -65,7 +80,7 @@ function onPaving(p,x,z){
   return inside;
 }
 // Suppress the original random planting under the development. The bay
-// row against the garage drive and the real perimeter lights stay put.
+// row along the western apron and the real perimeter lights stay put.
 export function mingwangBlocked({x,z,k},includeNorth=true){
   if(k>2)return false;
   // Surveyed palms replace the generated broadleaf trees at the bend.

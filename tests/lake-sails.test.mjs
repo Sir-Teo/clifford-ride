@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Object3D,Vector3} from '../lib/three.module.min.js';
-import {placeTerraceTackle} from '../finds.js';
+import {placeTerraceTackle,placeSailTable} from '../finds.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {lakeViews} from '../photo-views.js';
@@ -13,22 +13,31 @@ import {sailApproach,sailFloor,sailPromenade,sailRail,clearSailWalk} from '../la
 W.setData(data);W.prepRoads();
 const [h,p]=data.water.find(w=>w[3]==='祈福湖'),level=h/100,lake=W.pts(p);
 function build(compact){
-  const meshes={},solids=[],posts=[],items=[];
+  const meshes={},solids=[],posts=[],items=[],boxes=[];
   const site={compact,ground:W.ground,mats:{lakeStone:{}},items,
     buf:m=>meshes[m]??=new W.Buf(),solid:(...row)=>solids.push(row),
-    V:(...pos)=>new Vector3(...pos),box(){},beam(){},cyl:(...args)=>posts.push(args)};
+    V:(...pos)=>new Vector3(...pos),box:(...args)=>boxes.push(args),beam(){},cyl:(...args)=>posts.push(args)};
   sailPromenade(site,level);
   sailRail(site,level);
-  return {meshes,solids,posts,items};
+  return {meshes,solids,posts,items,boxes};
 }
 
 test('the twin sails walk starts on the north sidewalk, clears the columns and stops before open water',()=>{
   const start=rideStart('#sailwalk');
   assert.equal(lakeViews['#sails'][2],'#sailwalk');
   assert.deepEqual(start,{x:384,z:864.28,h:0});
-  const {solids,posts,items}=build(true);
-  assert.equal(posts.filter(([,x,y,z,r,height])=>height>3).length,8);
-  assert.equal(solids.filter(([x,z])=>z>858).length,5);
+  const {solids,posts,items,boxes}=build(true);
+  const piers=boxes.filter(([,x,y,z,w,h,d])=>z>858&&w===d&&h>3);
+  assert.equal(piers.length,4);
+  assert.equal(posts.filter(([,x,y,z,r,h])=>z>858&&h>3).length,0);
+  const gate=solids.filter(([x,z])=>z>858);
+  assert.equal(gate.length,4);
+  for(const [,x,y,z,w,h,d] of piers)
+    assert.ok(gate.some(([u,v,a,b])=>Math.abs(u-x)+w/2<=a/2&&Math.abs(z-v)+d/2<=b/2));
+  const bins=gate.filter(([x,z])=>x>388);
+  assert.equal(bins.length,2);
+  assert.ok(bins.every(([x,z,w,d])=>x+w/2<388.94&&z+d/2<863.68));
+  assert.ok(Math.abs(bins[0][1]-bins[1][1])>.67);
   const rail=solids.find(([x,z,w])=>z<800&&w>14);
   assert.ok(rail);
   const stop=rail[1]+rail[3]/2+.6;
@@ -58,11 +67,11 @@ test('the twin sails walk starts on the north sidewalk, clears the columns and s
   assert.equal(onPier(384,807.26),false);
 });
 
-test('both graphics levels keep the new deck above the slope using two existing materials',()=>{
+test('both graphics levels keep the new deck above the slope with a clipped hedge off the walk',()=>{
   const a=build(false),b=build(true);
   assert.deepEqual(a.solids,b.solids);
   assert.deepEqual(a.posts,b.posts);
-  assert.deepEqual(Object.keys(b.meshes),['lakeStone','pave']);
+  assert.deepEqual(Object.keys(b.meshes),['lakeStone','pave','hedge']);
   let triangles=0;
   for(const [key,mesh] of Object.entries(b.meshes)){
     triangles+=mesh.ni/3;
@@ -70,6 +79,10 @@ test('both graphics levels keep the new deck above the slope using two existing 
     for(let i=0;i<mesh.nv;i++){
       const [x,y,z]=mesh.P.subarray(3*i,3*i+3);
       assert.ok(Number.isFinite(x+y+z));
+      if(key==='hedge'){
+        assert.ok(x<379.06||x>388.94);
+        continue;
+      }
       if(mesh.N[4*i+1]<124)continue;
       const h=sailFloor(x,z,W.ground,level);
       assert.ok(y>W.ground(x,z)+.074,'terrain intrusion at '+[x,z]);
@@ -99,4 +112,19 @@ test('only the fishing set at the entrance moves, keeping its identity and reach
   // At the front rail the upper section of the rod clears the crossbar.
   const v=z-799.065,rod=1+.35*(v-1.5)/.8;
   assert.ok(rod>.76&&v>1.5&&v<2.3&&heading===Math.PI);
+});
+
+test('the game table moves outside both walks and remains reachable from the same entrance',()=>{
+  const table={k:'mahjong',id:'smahjongLast round',home:[383.56,20.7,862.95,.015],R:8.5,
+    x:383.56,z:862.95,m:new Object3D()};
+  const other={...table,x:440};
+  placeSailTable([table,other],W.ground);
+  assert.equal(other.x,440);
+  assert.equal(table.id,'smahjongLast round');
+  assert.equal(table.R,8.5);
+  assert.equal(table.home[3],.015);
+  assert.ok(!sailApproach(table.x,table.z));
+  assert.ok(Math.hypot(table.x-380.67,table.z-859.09)>2);
+  assert.ok(Math.hypot(table.x-384,table.z-862)<table.R);
+  assert.deepEqual(table.m.position.toArray(),table.home.slice(0,3));
 });

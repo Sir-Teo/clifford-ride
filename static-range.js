@@ -56,7 +56,7 @@ function partition(geometry,work) {
 // Small surface details use a shorter range on mobile. Structural
 // walls, paths, the tree canopy and the ground keep their existing reach.
 // A narrow inspection lens can resolve the same feature farther away.
-const closeFoliage=new Set(['gardenLeaf','qianseLeaves','gardenSpray','vergeSprays',
+const closeFoliage=new Set(['gardenLeaf','kettleLeaves','qianseLeaves','gardenSpray','vergeSprays',
   'dquFoliage','lakeLeaves','walkBlade']);
 // At street level the outer part of the frustum can include most of
 // Qifu. Keep fine ground finishes closer than the distant skyline.

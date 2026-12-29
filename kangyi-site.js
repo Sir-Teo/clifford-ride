@@ -54,8 +54,12 @@ export const gardenPoint=(s,u,v)=>[s.x+s.fz*u+s.fx*v,s.z-s.fx*u+s.fz*v];
 function add(row,variant,u,v,bearing){
   const index=kangyiSites.length;
   const [width,depth]=variant===177?[8.2,10]:variant===234?[8.9,11.6]:[9.35,12.1];
+  // Across 1100 the upper rooms turn together, rather than at every
+  // other house. Retain both bespoke east ends. See kornville-wings.md.
+  const mirror=row==='A'&&index<28?(index>=16&&index<=22?1:-1):
+    row==='C'?(index===65?1:-1):index%2?-1:1;
   const s={index,x:X(u),z:Z(v),fx:Math.sin(bearing),fz:Math.cos(bearing),
-    variant,width,depth,row,mirror:index%2?-1:1,seed:14681+index*313};
+    variant,width,depth,row,mirror,seed:14681+index*313};
   s.p=[[-1,-1],[-1,1],[1,1],[1,-1]].map(([a,b])=>gardenPoint(s,width*a/2,depth*b/2));
   kangyiSites.push(s);
 }
