@@ -188,3 +188,37 @@ test('a doorway limits the main view and leaves the street shadow pass intact',(
   mesh.onBeforeRender(renderer,null,main);
   assert.equal(geo.drawRange.count,before);
 });
+
+test('compact street detail returns on approach, zoom, shadow and overview passes',()=>{
+  const lens=new T.PerspectiveCamera(70,1.3,.1,3000);
+  const shadow=new T.OrthographicCamera(-30,30,30,-30,.1,3000);
+  const calls=[],r={renderBufferDirect(){calls.push(1)}};
+  enableStaticSpans(r);
+  for(const [name,compact,far] of [
+    ['qianseLeaves',true,false],['vergeSprays',true,false],['gardenLeaf',true,false],
+    ['flowerRail',true,false],['gardenLeaf',false,true],['plain',true,true],
+    ['pave',true,true],['compactHome',true,true],['lakeTurf',true,true]
+  ]){
+    const g=new T.PlaneGeometry(8,4,50,30).translate(0,0,-480);
+    g.computeBoundingBox();
+    const mesh=new T.Mesh(g,new T.MeshStandardMaterial());
+    staticRange(mesh,name,null,compact);
+    const check=(z,fov,near,shown)=>{
+      lens.position.z=z;
+      lens.fov=fov;lens.near=near;lens.updateProjectionMatrix();lens.updateMatrixWorld();
+      mesh.onBeforeRender(r,null,lens);
+      calls.length=0;
+      r.renderBufferDirect(lens,null,g,mesh.material,mesh);
+      assert.equal(calls.length,Number(shown),name);
+      assert.equal(g.drawRange.count,shown?g.index.count:0,name);
+    };
+    check(0,70,.1,far);
+    mesh.onBeforeShadow(r,mesh,lens,shadow);
+    assert.equal(g.drawRange.count,g.index.count);
+    check(0,70,.1,far);
+    check(-330,70,.1,true);
+    check(0,24,.1,true);
+    check(0,70,4,true);
+    check(0,70,.1,far);
+  }
+});

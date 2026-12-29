@@ -186,10 +186,49 @@ function goal(W,z){
   W.solid(271.101,z,1.788,1.2);
 }
 
+// Graduation film, 03:28.90 and 03:29.68. Two red slatted bodies remain
+// visible together. Place each just beyond a court-side shaft in the
+// direction of the dorms. The two particular bays are estimates.
+function arcadeBins(W){
+  const X=x-side-.046,iron='#323633';
+  for(const bay of [9,15]){
+    const Z=firstBay+pitch*bay+.59;
+    const box=(dx,h,dz,w,H,d,c)=>W.box('metal',X+dx,y+h,Z+dz,w,H,d,c);
+    box(0,.013,0,.44,.085,.46,iron);
+    box(0,.089,0,.407,.601,.415,'#542d24');
+    for(const s of [-1,1])box(s*.225,.043,0,.037,.947,.062,iron);
+    box(0,.688,0,.448,.052,.458,iron);
+    // Inset dark liner behind the thin return on the lip.
+    box(0,.74,0,.37,.004,.379,'#0e1110');
+    for(const s of [-1,1]){
+      box(s*.191,.74,0,.018,.034,.409,iron);
+      box(0,.74,s*.197,.371,.034,.015,iron);
+    }
+    box(0,.943,0,.53,.064,.516,iron);
+    box(0,1.007,0,.421,.018,.38,'#545950');
+    const Q=W.buf('metal',X,Z);
+    for(const [u,v] of [[1,0],[0,1],[0,-1]]){
+      const P=(w,h,d)=>[X+d*u+w*v,y+h,Z+d*v-w*u];
+      const strip=(a,b,c,e,d,col)=>Q.quad(P(a,b,d),P(c,b,d),P(c,e,d),P(a,e,d),
+        [u,0,v],uv,W.lin(col));
+      for(let i=-3;i<=3;i++)strip(i*.057-.024,.105,i*.057+.024,.682,.211,
+        i%2?'#a04932':'#8e3629');
+      // A pale plate with a small dark basket, legible from either end.
+      if(v){
+        strip(-.081,.332,.081,.511,.215,'#e0dcc6');
+        strip(-.033,.358,.037,.432,.219,iron);
+        strip(-.043,.44,.047,.454,.219,iron);
+      }
+    }
+    W.solid(X,Z,.53,.516);
+  }
+}
+
 export function westArcade(W){
   finishes(W);
   const {box,cyl,solid,ground}=W;
   drops(W);
+  arcadeBins(W);
   for(const s of [-1,1]){
     box('white',x+s*1.696,beamY,-87.205,.478,.564,74.79,beamFace);
     soffit(W,x+s*1.696,beamY,-87.205,.478,74.79);

@@ -99,3 +99,23 @@ test('both planted rows, ten roof openings and dorm through walk use the existin
     assert.ok(tris>400&&tris<500,String(tris));
   }
 });
+test('the two court-side bins sit beside shafts and leave the same aisle in both profiles',()=>{
+  for(const compact of [true,false]){
+    const stops=[],boxes=[],panels=[];
+    westArcade({compact,lin,ground:()=>lowerWestY,box:(...a)=>boxes.push(a),
+      solid:(...a)=>stops.push(a),cyl(){},
+      buf:m=>({quad:(...q)=>{if(m==='metal')panels.push(q)}})});
+    const bins=stops.filter(([x,z,w,d])=>w===.53&&d===.516);
+    assert.equal(bins.length,2);
+    for(const [x,z,w,d] of bins){
+      const bay=(z-firstBay)/pitch;
+      assert.ok(x+w/2<walkX-1.33&&x-w/2>walkX-1.95);
+      assert.ok((bay%1)*pitch>d/2+.218,'clears the column');
+      assert.ok(boxes.some(([m,u,h,v,W,H,D])=>m==='metal'&&x===u&&z===v&&
+        W===w&&D===d&&h>lowerWestY+.9));
+      const faces=panels.filter(([[u,h,v]])=>Math.abs(v-z)<.25&&Math.abs(u-x)<.25);
+      assert.equal(faces.filter(([a,b,c])=>c[1]-a[1]>.55).length,21);
+      assert.ok(faces.every(q=>q.slice(0,4).flat().every(Number.isFinite)));
+    }
+  }
+});

@@ -9,8 +9,18 @@ export function dropoff({ground,buf,lin,box,solid},kerb){
   // Short alternating sleeves replace the hoops opposite the bus stop.
   for(let j=0;j<20;j++){
     const x=376.75+.63*j;
-    for(let i=0;i<6;i++)box('metal',...point(x,i*.165-.048),.095,.166,.095,
-      i%2?'#e7b644':'#353437',0);
+    // The sleeves share their rims. Omit buried caps between colours.
+    const [,y,z]=point(x,-.048),batch=buf('metal',x,z);
+    const uv=[[0,0],[1,0],[1,1],[0,1]],yellow=lin('#e7b644'),ink=lin('#353437');
+    const corners=[[-1,-1],[-1,1],[1,1],[1,-1]];
+    const pt=(j,i)=>[x+corners[j][0]*.0475,y+i*.165,z+corners[j][1]*.0475];
+    for(let j=0;j<4;j++){
+      const k=(j+1)%4;
+      const n=[(corners[j][1]-corners[k][1])/2,0,(corners[k][0]-corners[j][0])/2];
+      for(let i=0;i<6;i++)
+        batch.quad(pt(j,i),pt(k,i),pt(k,i+1),pt(j,i+1),n,uv,i%2?yellow:ink);
+    }
+    batch.quad(pt(0,6),pt(1,6),pt(2,6),pt(3,6),[0,1,0],uv,yellow);
     solid(x,rail(x),.105,.105);
   }
   hoopRails({ground,buf,lin,box,solid},rail,[[327.6,335.6,3],[335.6,376.3,14],[389.17,465.2,26]]);

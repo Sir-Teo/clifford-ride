@@ -1,8 +1,9 @@
 // South entrance on 鸿福路. The in-game grade is continuous through
 // this recess. Source views and the limit of the survey are in estate-north-gaps.
+import {parkingMouth} from './wonderland-parking.js';
 const edge=x=>-622-(x-268.3)*2.9/295.5;
-const recess=[[473.5,edge(473.5)],[473.5,-638],[470.3,-638],[470.3,-654],
-  [485.6,-654],[485.6,-638],[481.8,-638],[481.8,edge(481.8)]];
+const recess=[[473.5,edge(473.5)],[473.5,-638],[470.3,-638],[470.3,-652],[465,-652],
+  [465,-660],[470.3,-660],[470.3,-662],[485.6,-662],[485.6,-638],[481.8,-638],[481.8,edge(481.8)]];
 const west=[268.3,-622],east=[563.8,-624.9];
 const front=([x,z,X,Z])=>x===west[0]&&z===west[1]&&X===east[0]&&Z===east[1];
 
@@ -36,8 +37,11 @@ export function wonderCourt({buf,box,lin,ground,sign,cyl,solid,plants},top){
     buf('pave',x,z).quad(pt(x,z),pt(X,z),pt(X,Z),pt(x,Z),[0,1,0],
       [[0,0],[(X-x)/2,0],[(X-x)/2,(z-Z)/2],[0,(z-Z)/2]],lin(c));
   };
-  for(let z=-624;z>-654;z-=2){
-    strip(z>-638?473.5:470.3,475,z,z-2,'#dacaba');
+  for(let z=-624;z>-662;z-=2){
+    if(z<=-652&&z>-660){
+      strip(465,470.3,z,z-2,'#383434');
+      strip(470.3,475,z,z-2,'#646568');
+    }else strip(z>-638?473.5:470.3,475,z,z-2,'#dacaba');
     strip(475,480.45,z,z-2,'#646568');
     strip(480.45,z>-638?481.8:485.6,z,z-2,'#dacaba');
   }
@@ -59,26 +63,32 @@ export function wonderCourt({buf,box,lin,ground,sign,cyl,solid,plants},top){
     for(let j=0;j<4;j++)beam(x,y+j*.126,z,.42-j*.036,.126,.42-j*.036,j%2?'#e9b533':'#302e30');
     solid(x,z,.42,.42);
   }
-  // Both side rows return behind the bridge. Keep the far end shallow
-  // until a reliable through-route to the rest of the podium is available.
+  // The east shop row continues past the west-facing parking turn.
   for(const side of [-1,1]){
     const x=side>0?485.6:470.3;
     const glass=(x,z,l,b,t,variant)=>sheet([x,z-side*l/2],[x,z+side*l/2],b,t,
       '#8c8684',variant==null?'storeUpper':'streetWindow',variant);
     for(let i=0;i<2;i++)glass(side>0?481.74:473.56,-630.42-3.83*i,3.55,26.82-.25*i,30.46,i+4);
     beam(x-side*.89,34.3,-646,1.82,.26,16,'#eddfca');
-    for(let i=0;i<4;i++){
+    for(let i=0;i<(side>0?6:4);i++){
       const z=-640-i*4;
-      glass(x-side*.12,z,3.62,26.50-i*.25,30.17,side>0?5:i);
+      if(side<0&&i===3){
+        glass(x+.12,-651,1.76,25.72,30.17,3);
+        beam(x+.12,30.17,-651,.42,1.18,2,'#6a4739');
+        continue;
+      }
+      glass(x-side*.12,z,3.62,26.5-i*.25,30.17,side>0?5:i);
       beam(x-side*.08,25.45,z,.18,4.84,.083,'#383634');
       beam(x-side*.12,30.17,z,.42,1.18,4,side>0?'#402e2c':'#6a4739');
       glass(x-side*.12,z,3.62,31.44,34.1);
     }
   }
-  beam(478,31.4,-653.68,15.2,.24,.68,'#dfc6a1');
+  sheet([470.3,-652],[470.3,-660],29.5,top,'#cb976e');
+  parkingMouth({sign,plants,ground,solid},sheet,beam);
+  beam(478,31.4,-661.68,15.2,.24,.68,'#dfc6a1');
   for(let i=0;i<4;i++){
     const a=470.62+i*3.77;
-    sheet([a,-653.88],[a+3.4,-653.88],25.72,30.12,'#847e75','streetWindow',i+2);
+    sheet([a,-661.88],[a+3.4,-661.88],25.21,30.12,'#847e75','streetWindow',i+2);
   }
   // Round ventilation ports on the ochre bridge face, west planting beds.
   beam(477.65,31.48,-638.17,8.45,1.14,.37,'#be8b53');
@@ -101,7 +111,8 @@ export function wonderCourt({buf,box,lin,ground,sign,cyl,solid,plants},top){
 
 // Grade of the apron and the short return up onto the pavement.
 export function wonderCourtLift(x,z){
-  if(z< -654||z> -616.7||x<470.3||x>485.6)return 0;
+  if(x>=465&&x<470.3&&z>=-660&&z<=-652)return .098;
+  if(z< -662||z> -616.7||x<470.3||x>485.6)return 0;
   if(z> -638&&(x<473.5||x>481.8))return 0;
   return .098+.14*Math.max(0,Math.min(1,(z+617.68)*1.5));
 }

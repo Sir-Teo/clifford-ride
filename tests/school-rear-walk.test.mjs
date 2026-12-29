@@ -58,3 +58,16 @@ test('the bridge covers only the passage and each lamp has a corresponding baked
   const triangles=boxes.length*12+quads.length*2+posts.reduce((n,p)=>n+4*p[7],0);
   assert.ok(triangles<3600,triangles+' triangles');
 });
+
+test('three open paint pots and two brushes remain on the grass, clear of the chair and tiled path',()=>{
+  const pots=quads.filter(([m,[x,y,z]])=>m==='white'&&x>343.23&&x<343.7&&z> -4.05&&z< -3.79);
+  const base=W.ground(343,-4.7);
+  const rims=pots.filter(([,a,b,c,d,n])=>n[1]===1&&Math.abs(a[1]-base-.097)<1e-5);
+  assert.equal(rims.length,3*(8+3));
+  assert.equal(pots.filter(([,a,b,c])=>c[1]>base+.3).length,4);
+  for(const q of pots)for(const [x,y,z] of q.slice(1,5)){
+    assert.ok(Number.isFinite(y)&&y>=W.ground(x,z)-.01);
+    assert.equal(rearWalkLift(x,z),0);
+    assert.ok(x>342.51+.436/2);
+  }
+});

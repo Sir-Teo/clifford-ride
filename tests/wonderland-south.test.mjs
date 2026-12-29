@@ -245,16 +245,34 @@ test('the Wonder Park passage clears the same recess in both wall indices',()=>{
   openWonderCourt(walls);
   assert.deepEqual(walls,loop(inside));
   const panes=quads.filter(([m,A])=>m==='streetWindow'&&W.inside(p,A[0],A[2]));
-  assert.equal(panes.length,16);
+  assert.equal(panes.length,18);
   for(let z=-618;z>=-652;z-=.25){
     assert.ok(!W.inside(inside,477.65,z));
     assert.ok(wonderCourtLift(477.65,z)>0);
     assert.ok(!solids.some(([x,Z,w,d])=>Math.abs(x-477.65)<w/2+.4&&Math.abs(z-Z)<d/2+.4));
   }
-  for(const pt of [[473,-627],[482,-627],[469,-644],[486,-644],[477,-655]]){
+  for(const pt of [[473,-627],[482,-627],[469,-644],[486,-644],[477,-663]]){
     assert.ok(W.inside(inside,...pt));
     assert.equal(wonderCourtLift(...pt),0);
   }
   for(const x of [285,450,472,483,529])assert.ok(quads.some(([m,A,B,C])=>
     m==='plain'&&A[0]<x&&B[0]>x&&A[1]<20&&C[1]===top));
+});
+
+test('west turn to 鸿福路B stays open until the surveyed ramp limit',()=>{
+  const ring=wonderCourtRing(p);
+  for(let x=479;x>=466;x-=.25){
+    const z=-656;
+    assert.ok(!W.inside(ring,x,z));
+    assert.ok(wonderCourtLift(x,z)>0);
+    assert.ok(!solids.some(([X,Z,w,d])=>Math.abs(x-X)<w/2+.4&&Math.abs(z-Z)<d/2+.4));
+  }
+  for(const [x,z] of [[464.9,-656],[468,-651],[468,-661],[477,-663]]){
+    assert.ok(W.inside(ring,x,z));
+    assert.equal(wonderCourtLift(x,z),0);
+  }
+  assert.equal(signs.find(([s])=>s.includes('鸿福路B'))[4],Math.PI/2);
+  assert.equal(signs.find(([s])=>s==='TYGRIN')[4],-Math.PI/2);
+  const bar=boxes.find(([,x,y])=>x===470.82&&y===28.18);
+  assert.ok(bar[2]-W.ground(bar[1],bar[3])-wonderCourtLift(bar[1],bar[3])>2);
 });

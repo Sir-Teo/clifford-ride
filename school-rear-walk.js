@@ -152,14 +152,44 @@ function outdoorArt(W){
   const x=342.51,z=-3.99,violet='#8444a9';
   const chair=(u,h,d,w,H,D,t=0)=>W.box('white',x+u,y+h,z+d,w,H,D,violet,0,t);
   chair(0,.31,0,.425,.055,.36);
-  chair(0,.464,.19,.421,.229,.044,.15);
+  // Broad curved back, with the gap between seat and shell visible
+  // against the grass in the photo. Keep the curved lip above the legs.
+  const back=W.buf('white',x,z),blank=[[0,0],[1,0],[1,1],[0,1]];
+  const edge=(u,h,d)=>[x+.21*u,y+.463+.227*h+.022*(1-u*u),z+.163+.038*h-.025*u*u+d];
+  const panel=(u,v,d,D,n)=>back.quad(edge(u,0,d),edge(v,0,D),
+    edge(v,1,D),edge(u,1,d),n,blank,W.lin(violet));
+  for(let i=0;i<3;i++){
+    const a=(i-1.5)/1.5,b=(i-.5)/1.5;
+    panel(a,b,.024,.024,[.12*(a+b),-.16,.98]);
+    panel(b,a,0,0,[-.12*(a+b),.16,-.98]);
+    for(const h of [0,1])back.quad(edge(a,h,0),edge(a,h,.024),
+      edge(b,h,.024),edge(b,h,0),[0,2*h-1,0],blank,W.lin('#a064bf'));
+  }
+  for(const s of [-1,1])panel(s,s,.024,0,[s,0,0]);
   for(const i of [-1,1]){
     chair(i*.177,.346,.168,.048,.17,.043);
     for(const s of [-1,1])chair(i*.168,-.015,.166*s,.046,.34,.048,-s*.25);
   }
   W.solid(x,z,.436,.48);
+  // Open colour pots in the grass. Share the easel batch and leave off
+  // the unseen bases. Two crossed planes give each brush a slender shaft.
+  const Q=W.buf('white',343.45,-3.94),uv=blank;
   for(const [i,c] of ['#d84837','#e5ae32','#68ad83'].entries()){
-    W.cyl('plain',343.32+i*.14,y,-3.94,.048,.097,c,8,.062);
+    const X=343.32+i*.14,Z=-3.94+(i===1?.065:0);
+    const P=(j,r,h)=>[X+r*Math.cos(j*Math.PI/4),y+h,Z+r*Math.sin(j*Math.PI/4)];
+    for(let j=0;j<8;j++){
+      const a=(j+.5)*Math.PI/4;
+      Q.quad(P(j,.047,0),P(j,.061,.097),P(j+1,.061,.097),P(j+1,.047,0),
+        [Math.cos(a),0,Math.sin(a)],uv,W.lin(c));
+      Q.quad(P(j,.061,.097),P(j,.05,.097),P(j+1,.05,.097),P(j+1,.061,.097),up,
+        uv,W.lin('#dbd2ae'));
+    }
+    for(let j=1;j<=5;j+=2)Q.quad(P(0,.05,.097),P(j+2,.05,.097),P(j+1,.05,.097),P(j,.05,.097),
+      up,uv,W.lin(['#9f1728','#ffcc12','#227e5b'][i]));
+    if(i===1)continue;
+    const tip=(u,v,h)=>[X+(i-1)*(h-.097)*.28+u,y+h,Z+v];
+    for(const [u,v] of [[.009,0],[0,.009]])Q.quad(tip(-u,-v,.092),tip(u,v,.092),
+      tip(u,v,.328),tip(-u,-v,.328),[-v/.009,0,u/.009],uv,W.lin('#b87839'));
   }
 }
 

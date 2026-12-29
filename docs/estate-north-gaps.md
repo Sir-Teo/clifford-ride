@@ -1,6 +1,6 @@
 # From 鸿福路 into the shopping arcade
 
-[Stand at the entrance](../index.html#survey/477.65/-619/0/2/64/1.7) or [look back towards the school](../index.html#survey/480/-651/186/7/62/1.75). The same pavement, walker and street continue beneath the red portal. This pass opens the first 30 m of the vehicle court and fixes obstructions found during the [edge survey](estate-edges.md).
+[Stand at the entrance](../index.html#survey/477.65/-619/0/2/64/1.7) or [look back towards the school](../index.html#survey/480/-651/186/7/62/1.75). The same pavement, walker and street continue beneath the red portal. This pass opens the first 38 m of the vehicle court and fixes obstructions found during the [edge survey](estate-edges.md).
 
 ## What the cameras show
 
@@ -8,7 +8,13 @@ Baidu's 4 November 2019 [threshold](https://map.baidu.com/@12617055.49,2612033.4
 
 I compared adjacent [aerial frames](https://www.bilibili.com/video/BV18R4y1A7tP/?t=21) and the [shopping street sequence](https://www.bilibili.com/video/BV18R4y1A7tP/?t=103) via Bilibili's public storyboard. These support the contrast between light pedestrian paving and darker bands elsewhere. The [Esri 12718 roof](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227755/427189) and [45134 comparison](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227755/427189) cannot resolve the route under the podium. Edition numbers identify releases. Capture dates differ by tile.
 
-For local alignment I used game x = (Baidu projected X − 12616534) / 1.087 and z = (2611355 − Y) / 1.081, then matched the red entrance and street edge. The cameras run around x = 480. The aperture spans x = 473.5–481.8. Widths, levels, shops behind glass, planting, lamps and post counts are estimates. The [model](../wonderland-court.js) closes the far end at z = −654 with generic glazing. The actual lane turns and serves parking, but the ramp slope, through connection and present vehicle permissions remain unresolved.
+For local alignment I used game x = (Baidu projected X − 12616534) / 1.087 and z = (2611355 − Y) / 1.081, then matched the red entrance and street edge. The cameras run around x = 480. The aperture spans x = 473.5–481.8. Widths, levels, shops behind glass, planting, lamps and post counts are estimates. The [model](../wonderland-court.js) now stops at z = −662 behind the planted island.
+
+## The turn beneath 鸿福路B
+
+[Approach the bend](../index.html#survey/480/-650/300/4/76/1.9) or [look west into the garage](../index.html#survey/481/-655/269/3/68/1.75). Compare the [penultimate position](https://map.baidu.com/@12617056.32,2612055.4,19z#panoid=09004800121911041002012468V&panotype=street&heading=304) at (480.5, −647.9) with [the final panorama](https://map.baidu.com/@12617055.47,2612058.36,19z#panoid=09004800121911041002021958V&panotype=street&heading=296&pitch=2) at (479.7, −650.7). In the 4 November 2019 run, the darker paving and posts bend west under a blue parking sign and striped bar. A painted landscape runs along the right wall. The shop signs, address plate and striped canopy reflect this historical view. Present tenants may differ.
+
+The [entrance](../wonderland-parking.js) extends an estimated 5.3 m into the podium at the court grade. The mural and warning text are approximations. The height number is unclear. This camera run ends before the descent. Neither the roof imagery nor the Bilibili views establish a ramp slope, underground layout, onward exit or current vehicle permissions. The dark back wall marks the limit of the reconstruction.
 
 ## Four approach checks
 
@@ -21,4 +27,6 @@ For local alignment I used game x = (Baidu projected X − 12616534) / 1.087 and
 
 Using a temporary selection in the [ride harness](../tools/estate-rides.cjs), Chromium full and 390 × 844 touch WebKit compact each completed 4.42 km of walking across these routes, both directions without retries. With moving traffic suppressed, both driving directions of 688 and 439 cleared at a 1.596 m offset and about 3 m/s. These are single-car tests.
 
-The 82 m arcade walk out and back kept the same player and no WebGL errors. The maximum tick height change fell from 23.3 cm to 7.4 cm with the apron transition. The compact view just inside the portal cost about 604k triangles and 321 draw calls. Looking back toward the school from under the bridge reached 1.62M and 612, including the surrounding world. The two added modules total about 2.9 kB gzip. No survey imagery ships.
+The original 82 m arcade walk out and back kept the same player and no WebGL errors. The maximum tick height change fell from 23.3 cm to 7.4 cm with the apron transition. The compact view just inside the portal cost about 604k triangles and 321 draw calls. Looking back toward the school from under the bridge reached 1.62M and 612, including the surrounding world. The two added modules total about 2.9 kB gzip. No survey imagery ships.
+
+The extended walk passes the striped posts, turns west to (467, −656), crosses back to the shops and returns through the portal. Chromium full and touch WebKit compact kept the same walker with zero WebGL errors and a maximum 7.4 cm height change per tick. At the west turn (478.8, −656), the compact view submitted 679,060 triangles in 510 calls and full 5,040,477 in 1,357, including the surrounding world. The parking module adds 1.8 kB gzip. Removing hidden faces between the existing rail colour bands keeps the south frontage under its 42,000 triangle test budget.

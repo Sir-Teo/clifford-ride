@@ -53,7 +53,15 @@ function partition(geometry,work) {
   return ranges;
 }
 
-export function staticRange(mesh,name,work) {
+// Only small surface details use a shorter range on mobile. Structural
+// walls, paths, the tree canopy and the ground keep their existing reach.
+// A narrow inspection lens can resolve the same feature farther away.
+const closeFoliage=new Set(['gardenLeaf','qianseLeaves','gardenSpray','vergeSprays',
+  'dquFoliage','lakeLeaves','walkBlade']);
+const smallTrim=new Set(['crack','flowerRail','walkupIron','cultureTrim','huoliCarving',
+  'kyLight','martPearl']);
+
+export function staticRange(mesh,name,work,compact=false) {
   collectWalls(mesh,name);
   const {geometry,material}=mesh;
   const count=geometry.index.count;
@@ -62,7 +70,8 @@ export function staticRange(mesh,name,work) {
   if(count<3000)return;
   const bounds=geometry.boundingBox.clone().expandByScalar(.01);
   const parts=material.transparent || count<6000?null:partition(geometry,work);
-  bindRange(mesh,bounds,parts,count);
+  const reach=compact?(closeFoliage.has(name)?255:smallTrim.has(name)?390:0):0;
+  bindRange(mesh,bounds,parts,count,reach);
 }
 
 // The ground spans the entire estate. Partition its index once and let
@@ -103,6 +112,8 @@ const spans=Symbol('static draw spans');
 export function enableStaticSpans(renderer){
   const draw=renderer.renderBufferDirect;
   renderer.renderBufferDirect=function(camera,scene,geometry,material,object,group){
+    // Let the next pass restore the span without issuing an empty draw.
+    if(geometry.drawRange.count===0)return;
     const cuts=geometry[spans];
     // Three intersects a group's range with the geometry's drawRange.
     // Respect existing material groups, non-triangles and wireframe views.
@@ -115,7 +126,7 @@ export function enableStaticSpans(renderer){
   };
 }
 
-function bindRange(mesh,bounds,parts,count){
+function bindRange(mesh,bounds,parts,count,reach=0){
   const {geometry}=mesh;
   const cuts=parts&&parts.at(-1).end-parts[0].start>gap?[]:null;
   // Reuse the groups even as the camera moves between disjoint spans.
@@ -126,23 +137,27 @@ function bindRange(mesh,bounds,parts,count){
     cuts.push(group);
   }
   if(cuts)geometry[spans]=cuts;
+  let eye,limit;
+  function outside(box,frustum,view){
+    return !frustum.intersectsBox(box)||eye&&box.distanceToPoint(eye)>limit||view&&hidden(box,view);
+  }
   function select(frustum,view) {
     if(cuts)cuts.length=0;
     // Buf releases vertex data after upload, so use only precomputed boxes.
-    if(!frustum.intersectsBox(bounds)||view&&hidden(bounds,view))return geometry.setDrawRange(0,0);
+    if(outside(bounds,frustum,view))return geometry.setDrawRange(0,0);
     if(!parts)return geometry.setDrawRange(0,count);
     // First discard the invisible prefix and suffix at no draw cost.
     let a=0,b=parts.length-1;
-    while(a<=b && (!frustum.intersectsBox(parts[a].box)||view&&hidden(parts[a].box,view)))a++;
+    while(a<=b &&outside(parts[a].box,frustum,view))a++;
     if(a>b)return geometry.setDrawRange(0,0);
-    while(a<b && (!frustum.intersectsBox(parts[b].box)||view&&hidden(parts[b].box,view)))b--;
+    while(a<b &&outside(parts[b].box,frustum,view))b--;
     let first=parts[a].start;
     geometry.setDrawRange(first,parts[b].end-first);
     if(!cuts||b-a<2||parts[b].start-parts[a].end<gap)return;
     let end=parts[a].end;
     for(let i=a+1;i<=b;i++){
       const bin=parts[i];
-      if(i<b&&(!frustum.intersectsBox(bin.box)||view&&hidden(bin.box,view)))continue;
+      if(i<b&&outside(bin.box,frustum,view))continue;
       if(bin.start-end>=gap){
         add(first,end);
         first=bin.start;
@@ -154,6 +169,10 @@ function bindRange(mesh,bounds,parts,count){
   // Almost all streets are already in world coordinates. Build the
   // six frustum planes once per camera pass, including shadow passes.
   function draw(renderer,scene,camera){
+    // Keep shadow and overview passes independent of the street lens.
+    eye=reach&&camera.isPerspectiveCamera&&camera.near<1&&mesh.matrixWorld.equals(identity)
+      ?camera.position:null;
+    if(eye)limit=reach*Math.max(1,camera.projectionMatrix.elements[5]/1.5);
     const frame=renderer?.info?.render?.frame;
     if(frame===undefined||!mesh.matrixWorld.equals(identity)){
       matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(mesh.matrixWorld);

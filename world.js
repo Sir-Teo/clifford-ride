@@ -2135,7 +2135,7 @@ export function flush(scene){
     pack?.(m.geometry,material);
     m.castShadow=!unshadowed.has(b.m);
     m.receiveShadow=true;
-    staticRange(m,b.m,work);
+    staticRange(m,b.m,work,lightStorage);
     m.matrixAutoUpdate=false;
     scene.add(m);
   }
