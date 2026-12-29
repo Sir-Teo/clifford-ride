@@ -6,6 +6,7 @@ import {galleryLift} from './academy-gallery.js';
 import {platformLift} from './academy-forecourt.js';
 import {walkAxis,gateLanding} from './academy-drive-grade.js';
 import {standLift} from './school-pool-stand.js';
+import {busWalkY} from './school-bus-walk.js';
 const outlines=[
   [765,5,849628653],[766,5,-1159118605],[767,4,-490800602],
   [5773,4,543855610],[5774,3,2040528362],[5775,4,-750229160],
@@ -90,7 +91,7 @@ export function academyWall(id,a,b){
     // project through the tall grilles in the four-metre recesses.
     case 5776:return Math.max(z,Z)<=-284||Math.min(x,X)>=296.6&&Math.max(x,X)<=317.6&&
       Math.min(z,Z)>=-254&&Math.max(z,Z)<=-227||Math.min(z,Z)>=-196||
-      Math.min(x,X)>333||Math.abs(Z-z)>5.9&&Math.max(x,X)<280;
+      Math.min(x,X)>333||Math.max(x,X)<=280;
     case 5777:return Math.max(x,X)<=342;
     case 767:return Math.max(z,Z)<-124||Math.min(x,X)>=294.8&&Math.max(x,X)<=316&&
       Math.max(z,Z)<-70&&Math.min(z,Z)>-96;
@@ -166,6 +167,10 @@ export function academyLift(x,z,g,base,poolWingBase,west){
   }
   if(west&&x>=256&&x<=278){
     if(x>=257.5&&x<=272.5&&z>=-286&&z<=-202)return upperWestY-g(x,z);
+    if(z>=-306.45&&z< -172){
+      const h=busWalkY(x,z,g,upperWestY);
+      if(h!=null)return h-g(x,z);
+    }
     if(z>=-120&&z<=-53)return lowerWestY-g(x,z);
     if(x>=271&&z>=-125&&z< -120)return westWalkLift(x,z,g);
   }

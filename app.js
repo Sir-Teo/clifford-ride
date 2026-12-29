@@ -182,12 +182,13 @@ import {setOfficeReflection,conventionPost} from './office-convention.js';
 import {officeBlocked,officeLook} from './office-site.js';
 import {officeGardensBlocked} from './office-gardens.js';
 import {officeLinkBlocked} from './office-link.js';
-import {academyBlocked,academyLift} from './academy-site.js';
+import {academyBlocked,academyLift,upperWestY} from './academy-site.js';
 import {poolStop,standCamera,standPitch} from './school-pool-stand.js';
 import {dormCourtBlocked,dormCourtLift} from './dorm-court.js';
 import {dormBlocked,dormLift} from './academy-dorms.js';
 import {academyPlazaBlocked,setPlaza2018} from './academy-plaza.js';
-import {schoolBusYard,graduationBus} from './school-buses.js';
+import {busContact} from './school-buses.js';
+import {yardFleet} from './school-yard-fleet.js';
 import {schoolLink,schoolRooms} from './school-tour.js';
 import {yardLanding} from './lower-court.js';
 import {academyLook} from './academy-ride.js';
@@ -1764,10 +1765,10 @@ await step(96);
 // interfaces all use h=0 looking north. Movement is camera-relative.
 const deck=createDeck(W);
 let upstairs=false;
-const buses=schoolBusYard(S),coach=graduationBus(S);
-const busBlocked=(x,z,r)=>buses.blocked(x,z,r)||coach.blocked(x,z,r);
+const fleet=D.academy?.west&&yardFleet(S);
+const busBlocked=(x,z,r)=>fleet&&busContact(x,z,r,graduationWalk);
 const lawn=D.academy&&lawnPlay(S,ground,surf);
-let coachWalk=location.hash==='#campus/coaches',graduationWalk=false;
+let graduationWalk=false;
 const door=D.academy?schoolDoor(S,ground,compact,W.tops.find(t=>t.academy===5774)?.lo):null;
 const player={x:0,z:0,h:0,v:0,y:0,dist:0,dx:0,dz:0,on:null};
 let mode='air',look={x:0,y:0},placed=false,run=false,zoom=1;
@@ -1787,6 +1788,9 @@ const follow=followCamera((x,z,eye)=>{
     const clear=standCamera(x,z,eye,poolStandBase);
     if(clear!=null)return clear;
   }
+  // The bus yard planters stop the walker but the camera clears the
+  // clipped tops. Leave space for the classroom ribs beyond the beds.
+  if(fleet&&x>272.6&&x<276.62&&z> -273.6&&z< -194.4&&eye>upperWestY+1.06)return true;
   const pass=door?.pass(x,z,eye,player.y);
   if(pass!=null)return pass;
   if(player.tunnel){
@@ -2245,6 +2249,9 @@ function land(x,z,h){
 }
 function safeStart(start){
   let {x,z,h}=start;
+  // A walk begun by zooming down onto a bus starts in the adjacent
+  // aisle, even when the detailed vehicle hasn't been drawn yet.
+  if(busBlocked(x,z,.34))x=x<267?263.53:271.56;
   // The guided walk starts on the pavement. The narrow-lane alignment
   // for 十六街 otherwise nudges a south-facing walker off the trail.
   if(start.target)return {x,z,h};
@@ -2265,7 +2272,6 @@ function safeStart(start){
 function placePlayer(start){
   driving.park();
   if(start.id==='kick')lawn?.reset();
-  coachWalk=start.id==='coaches';
   graduationWalk=start.id==='plaza2019';
   trailTarget=start.target;
   start=safeStart(start);
@@ -2465,12 +2471,8 @@ function doPins(){const show=mode==='air'&&!fly&&!atGarden&&(!sitePreset||lk.d>=
   }
   for(const p of pins){v0.set(p.x,ground(p.x,p.z)+25,p.z).project(cam);const x=(v0.x+1)/2*innerWidth,y=(1-v0.y)/2*innerHeight;p.w??=p.b.offsetWidth;p.h??=p.b.offsetHeight;const a=x-p.w/2,b=y-p.h-16;const ok=v0.z<1&&a>4&&a+p.w<innerWidth-4&&b>4&&y<innerHeight-10&&!used.some(u=>a<u[0]+u[2]+5&&a+p.w+5>u[0]&&b<u[1]+u[3]+5&&b+p.h+5>u[1]);p.b.style.visibility=ok?'':'hidden';if(ok){used.push([a,b,p.w,p.h]);p.b.style.transform=`translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`}}}
 function ui(){
-  // Only load the fleet for the dated view or its associated walk. A
-  // temporary flight over the map should preserve the walk on return.
   setPlaza2018(['#plaza2018','#flag2018','#play2018','#stool2018','#palms2018'].includes(stopHash));
   if(stopHash==='#play2018')lawn?.reset();
-  coach.show(stopHash==='#plaza2019'||graduationWalk&&(fly?.to??mode)==='ride');
-  buses.show(stopHash==='#buses2022'||coachWalk&&(fly?.to??mode)==='ride');
   document.body.classList.remove('clearPhoto');
   const air=mode==='air',garden=(atGarden||!!stopHash)&&air&&!fly;
   $('airTools').hidden=$('airAim').hidden=!browse3D||!air||!!fly||garden;
@@ -2522,7 +2524,7 @@ function toggleDrive(){
   }else{
     if(!driving.enter(player,mode==='air'?goal:player,headlights()))return;
     mode='ride';placed=true;
-    upstairs=coachWalk=graduationWalk=false;
+    upstairs=graduationWalk=false;
     look.x=look.y=walkDistance=0;
     endTrail();
     afternoonWalk(!!door&&schoolWeight(player.x,player.z)>.5);
@@ -2588,7 +2590,7 @@ function nearby(){
   if(mode==='ride'&&!fly&&!paused&&!$('campusButton').hidden){
     resetInput();
     const atWing=door.wing.inside(player.x,player.z);
-    showCampus(lang,nearestStop(player.x,player.z,coachWalk),streetStop(player.x,player.z),
+    showCampus(lang,nearestStop(player.x,player.z,!graduationWalk),streetStop(player.x,player.z),
       atWing?door.wing.storey(player):null,trailTarget);
   }
 }
@@ -2747,7 +2749,7 @@ function hud(){
   const key=[driving.active,player.x,player.z,player.h,Math.abs(look.y)<.02,lang,trailTarget?.id,door?.wing.storey(player),finds?.got.size,player.on?.r?.i].join();
   if(key===miniKey)return;
   miniKey=key;syncDriveUI();
-  const school=door&&nearestStop(player.x,player.z,coachWalk);
+  const school=door&&nearestStop(player.x,player.z,!graduationWalk);
   const street=door&&streetStop(player.x,player.z);
   const guide=trailTarget&&trailGuide(trailTarget,player,door.wing,lang);
   if(!guide)trailTarget=undefined;
@@ -2830,6 +2832,9 @@ function hud(){
       const numbers=floors[i].map(d=>d.no).join(' / ');
       t=names(studioDoors[i].id)[zh?1:0]+' ←   '+numbers+(i===lastFloor?'   ↓ 4F':'   ↑ '+(i+2)+'F   ↓ '+i+'F');
     }else t=zh?'← 104 · 105     中庭 ↑     106 · 108 →':'← 104 · 105    Atrium ↑    106 · 108 →';
+  }else if(fleet&&x>=257.5&&x<277&&z>=-286&&z<=-202){
+    nm=lang==='zh'?'西侧校车场':'School bus yard';
+    t=lang==='zh'?'北往5号门 · 南往正门':'Gate 5 north · Main gate south';
   }else if(door&&x>246.2&&x<317&&Math.abs(z+307.75)<(x<=267?5.7:2.5)){
     nm=x<267?(lang==='zh'?'5号门':'Gate 5'):(lang==='zh'?'小广场':'Secondary plaza');
     t=lang==='zh'?'国际楼在小广场北侧':'International is on the north side of the plaza';
@@ -2963,6 +2968,7 @@ function frame(){
 const wingSkyBackup=new T.Color(),streetBounce=new T.Color(),plasterLight=new T.Color('#fff5e6');
 function renderWorld(){
   const {x,z}=cam.position;
+  if(fleet)fleet(cam.position,stopHash,graduationWalk);
   if(mode!=='ride'||fly||!door)return PO.render(S,sdir);
   const section=door.teaching(z,x),teaching=section.inside(x,z)||section.approach?.(cam);
   if(!teaching&&!door.wing.inside(x,z))return PO.render(S,sdir);

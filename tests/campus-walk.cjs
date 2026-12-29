@@ -196,19 +196,45 @@ const walk=2.2,sprint=5.4;
       const streetHash=location.hash;
       const to105=[[304.5,-307.75],[304.5,-329.26],[290.45,-329.26],[290.45,-336.45]];
       key.w=key.shift=1;
-      for(const [x,z] of [[275.4,-154.4],[275.4,-307.75],...to105]){
+      for(const [x,z] of [[275.4,-154.4],[275.4,-242],[275.4,-307.75],...to105]){
         for(let j=0;j<900;j++){
           const distance=Math.hypot(x-b.x,z-b.z);
           if(distance<.04)break;
           b.h=Math.atan2(x-b.x,b.z-z);
           tick(Math.min(.05,distance/sprint));
         }
+        if(z===-242&&ride.cam.position.z-b.z<3.35)throw Error('Hedge clips the classroom walk');
         if(Math.hypot(x-b.x,z-b.z)>.06||ride.interior||location.hash!==streetHash||
           document.querySelector('dialog[open]'))throw Error('Street to 105 '+[b.x,b.z,x,z]);
       }
       key.w=key.shift=0;
       render();
       if(R.getContext().getError())throw Error('Street to 105 render');
+      function followPath(path,hash,fast=false){
+        key.w=1;key.shift=+fast;
+        for(const [x,z,expect] of path){
+          for(let j=0;j<450;j++){
+            const distance=Math.hypot(x-b.x,z-b.z);
+            if(distance<.008)break;
+            const px=b.x,pz=b.z,py=b.y;
+            b.h=Math.atan2(x-b.x,b.z-z);
+            tick(Math.min(.05,distance/(fast?sprint:walk)));
+            if(Math.hypot(b.x-px,b.z-pz)>.28||Math.abs(b.y-py)>.16||walker.parent!==ride.S)throw Error('Campus jump '+[b.x,b.z,b.y,py]);
+          }
+          if(Math.hypot(x-b.x,z-b.z)>.02||location.hash!==hash||ride.interior!==expect)
+            throw Error('Campus route '+[b.x,b.z,x,z,ride.interior]);
+        }
+        key.w=key.shift=0;
+      }
+      // Complete the loop through the bus yard on the same visit.
+      followPath([[290.45,-329.26],[304.5,-329.26],[304.5,-307.75],[265,-307.75],
+        [265,-282],[262,-276],[262,-255]],streetHash,true);
+      render();
+      if(!ride.S.getObjectByName('Clifford school buses · 2022')?.visible||
+        !/School bus yard|西侧校车场/.test($('street').textContent)||Math.abs(b.y-33.183)>.02||
+        R.getContext().getError())throw Error('Gate 5 to bus yard '+[b.x,b.y,b.z,$('street').textContent]);
+      followPath([[262,-225.1],[265,-225.1],[265,-179.15],[270.3,-174.9],
+        [275.4,-169.6],[275.4,-154.4],[239,-154.4]],streetHash,true);
       // Follow the west pavement from booth 28 to the crossing. Take
       // the separate wicket, turn behind the shade roof and walk to 105.
       start('booth28','xueyuan');
@@ -351,22 +377,7 @@ const walk=2.2,sprint=5.4;
       // the landing, then pass the open studio door. Return by the ramp.
       start('recreation','xueyuan');
       const gymHash=location.hash;
-      function recreation(path,fast=false){
-        key.w=1;key.shift=+fast;
-        for(const [x,z,expect] of path){
-          for(let j=0;j<450;j++){
-            const distance=Math.hypot(x-b.x,z-b.z);
-            if(distance<.008)break;
-            const px=b.x,pz=b.z,py=b.y;
-            b.h=Math.atan2(x-b.x,b.z-z);
-            tick(Math.min(.05,distance/(fast?sprint:walk)));
-            if(Math.hypot(b.x-px,b.z-pz)>.28||Math.abs(b.y-py)>.16||walker.parent!==ride.S)throw Error('Recreation jump');
-          }
-          if(Math.hypot(x-b.x,z-b.z)>.02||location.hash!==gymHash||ride.interior!==expect)
-            throw Error('Recreation route '+[b.x,b.z,x,z,ride.interior]);
-        }
-        key.w=key.shift=0;
-      }
+      const recreation=(path,fast)=>followPath(path,gymHash,fast);
       recreation([[233.51,-298.8],[247.1,-298.8],[247.1,-303.23],[258.125,-303.23],[258.125,-307.75],[254.67,-307.75],[254.67,-373.95],[257.55,-373.95]],true);
       const roomNames=['Weight room · 健身室','First floor gym · 一楼球场','Dance · 舞蹈室','Spring concert · 春季音乐会','Alumni assembly · 校友会成立大会'];
       if(roomNames.some(n=>ride.S.getObjectByName(n)))throw Error('Indoor geometry on the forecourt');

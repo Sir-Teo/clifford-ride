@@ -1,0 +1,75 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {PlaneGeometry} from '../lib/three.module.min.js';
+import data from '../data/world.json' with {type:'json'};
+import tops from '../data/compact.json' with {type:'json'};
+import {academyWest} from '../academy-west.js';
+import {upperWestY} from '../academy-site.js';
+import {busContact} from '../school-buses.js';
+import {yardShade} from '../school-bus-shade.js';
+import * as W from '../world.js';
+
+W.setData(data);
+W.prepRoads();
+
+test('the short turquoise canopy rests on the slope, clear of tree trunks and the yard',()=>{
+  const parts=[],hits=[];
+  yardShade({ground:W.ground,box:(m,x,y,z,w,h,d)=>parts.push({x,y,z,w,h,d}),solid:(...p)=>hits.push(p)});
+  assert.ok(parts.length*12<=150);
+  const posts=parts.filter(p=>p.h>2),roof=parts.find(p=>p.w>2&&p.d>4);
+  assert.ok(roof&&roof.x>254&&roof.x<255&&roof.z>-253&&roof.z<-251);
+  assert.equal(posts.length,4);
+  assert.deepEqual(hits,posts.map(p=>[p.x,p.z,p.w,p.d]));
+  for(const {x,y,z,w,h,d} of parts){
+    assert.ok(x-w/2>252&&x+w/2<256.1);
+    for(const [X,Z,k] of W.D.items)if(k===0)
+      assert.ok(Math.abs(x-X/10)>w/2+1.5||Math.abs(z-Z/10)>d/2+1.5);
+    for(const u of [x-w/2,x+w/2])for(const v of [z-d/2,z+d/2]){
+      if(h>2)assert.ok(y<W.ground(u,v)&&Math.abs(roof.y-(y+h))<.1);
+      else assert.ok(y-W.ground(u,v)>2.35);
+    }
+  }
+});
+
+for(const compact of [true,false])test('bus pavement, paint and west retaining edge, compact='+compact,()=>{
+  const paint=[],wall=[];
+  let yard;
+  academyWest({...W,tops,compact,box(){},solid(){},cyl(){},speck(){},
+    patch(x,z,X,Z,res,draw){
+      const w=X-x,d=Z-z;
+      const geometry=new PlaneGeometry(w,d,Math.ceil(w/3),Math.ceil(d/3)).rotateX(-Math.PI/2);
+      const material={polygonOffset:true};
+      if(x===257.5&&z===-286){
+        yard={geometry,material};
+        assert.ok(w*d*res**2<=1260*(compact?36:64));
+        draw(new Proxy({},{get:()=>()=>{}}),w,d);
+      }
+      return {geometry,material};
+    },
+    buf:m=>({quad(a,b,c,d,n){
+      if(m!=='plain')return;
+      if(n[0]===-1&&a[0]>257.4&&a[0]<257.5&&a[2]<-201)wall.push([a,b,c,d]);
+      if(n[1]===1&&a[1]>upperWestY&&a[1]<upperWestY+.02&&a[2]>-286&&a[2]<-202&&a[0]<272.5)
+        paint.push([a,b,c,d]);
+    }})});
+  assert.equal(yard.material.polygonOffset,false);
+  const {index,attributes:{position:p}}=yard.geometry;
+  assert.equal(index.count,6);
+  let area=0;
+  for(let i=0;i<6;i+=3){
+    const [a,b,c]=index.array.slice(i,i+3);
+    for(const v of [a,b,c])assert.ok(Math.abs(p.getY(v)-upperWestY)<.00001);
+    area+=((p.getZ(b)-p.getZ(a))*(p.getX(c)-p.getX(a))-(p.getX(b)-p.getX(a))*(p.getZ(c)-p.getZ(a)))/2;
+  }
+  assert.equal(area,15*84);
+  assert.equal(wall.length,16);
+  assert.equal(paint.filter(([a,b])=>b[2]-a[2]>80).length,3);
+  const rungs=paint.filter(([a,,c])=>a[0]<259&&c[0]-a[0]>1);
+  assert.ok(rungs.length>=10&&rungs.every(([a,,c])=>c[0]<260&&a[2]>-285&&c[2]<-267));
+  for(const [a,,c] of paint){
+    assert.ok(a[0]>=257.5&&c[0]<=272.5&&a[2]>-285&&c[2]<-203);
+    for(let x=a[0];x<c[0];x+=.1)for(let z=a[2];z<c[2];z+=.1){
+      assert.ok(!busContact(x,z,.15,true)&&!busContact(x,z,.15,false),'stripe crosses coach body');
+    }
+  }
+});

@@ -162,8 +162,9 @@ const apple=!!process.env.WEBKIT,shots=process.env.SHOTS;
     await p.click('#campusButton');
     await p.click('[data-site="west"]');
     await draw('west-current');
-    assert.equal(await fleet(),false);
-    assert.ok(await crossBay()> -272);
+    assert.equal(await fleet(),true);
+    assert.equal(await coach(),false);
+    assert.ok(Math.abs((await crossBay())-bumper)<.01);
     assert.deepEqual(errors,[]);
     console.log(apple?'WebKit':'Chromium','map search, twenty-two school and street views, film links, athletics deck, Gate 5 and bus yard transition passed');
   }finally{await browser.close()}

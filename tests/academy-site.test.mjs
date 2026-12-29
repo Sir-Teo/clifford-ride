@@ -370,7 +370,7 @@ test('the small wing south of the stand has a recessed entry, stair lights and a
   assert.ok(Math.abs(piers[1][1]-piers[0][1])-piers[0][3]>3);
 });
 
-test('hall, pool wing and pool-side classroom reflections vary while other glazing stays unchanged',()=>{
+test('hall, pool wing and both classroom elevations vary reflections while other glazing stays unchanged',()=>{
   const f=fixture();
   makeAcademyHall(f.env);
   const panes=f.planes.filter(([m])=>m==='foyer'||m==='lobbyGlass');
@@ -380,9 +380,14 @@ test('hall, pool wing and pool-side classroom reflections vary while other glazi
     a[2]>-272&&a[2]<-196&&d[1]>a[1]);
   assert.equal(pool.length,8*6);
   assert.equal(new Set(pool.map(q=>q[7].join())).size,pool.length);
+  const west=panes.filter(([m,a,,,d,n])=>m==='foyer'&&n[0]===-1&&a[0]>276.8&&a[0]<277.2&&
+    a[2]>-272&&a[2]<-196&&d[1]>a[1]);
+  assert.equal(west.length,8*6);
+  assert.equal(new Set(west.map(q=>q[7].join())).size,west.length);
+  assert.equal(new Set(west.map(q=>q[6][0].join())).size,west.length);
   for(const q of panes){
     const [m,a,b,c,d,n,uv,col]=q;
-    if(wing.includes(q)||pool.includes(q)||(m==='foyer'&&a[2]<-350)){
+    if(wing.includes(q)||pool.includes(q)||west.includes(q)||(m==='foyer'&&a[2]<-350)){
       assert.ok(uv.flat().every(t=>t>.02&&t<.98),[a,uv].join());
       assert.ok(uv[0][1]<uv[2][1]&&Math.abs(uv[0][0]-uv[1][0])>.5);
     }else{

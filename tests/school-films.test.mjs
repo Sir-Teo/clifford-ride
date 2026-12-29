@@ -52,7 +52,7 @@ test('each film cut has an elapsed source time, fixed eye and nearby walking sta
   }
 });
 
-test('only the film walk occupies the west yard, with a free aisle beside all five buses',()=>{
+test('the west yard has a free aisle beside all five school buses',()=>{
   const scene=new Scene(),buses=schoolBusYard(scene);
   const {x,z,h}=groundStart('#campus/coaches');
   assert.equal(nearestStop(x,z,true).id,'coaches');

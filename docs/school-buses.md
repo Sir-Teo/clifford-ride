@@ -1,0 +1,23 @@
+# The yellow buses beside 学院路
+
+From the [west bus lanes](https://teozeng.dev/clifford-ride/#campus/coaches), look just above the front wheels. The yellow bonnet projects forward of the tall windscreen. Walk down the aisle to see the dark side windows, narrow belt stripe and rounded roof shoulders. The [flyover view](https://teozeng.dev/clifford-ride/#buses2022) shows the shallow roof housings.
+
+## Reading the photographs
+
+* In the [graduation pan at 02:03–02:04](https://www.bilibili.com/video/BV1w4411K7jb/?t=123), watch the gap beyond the hedge at the top right. The yellow side and low nose emerge on either side of the tree. The footage gives one partial view from 小广场.
+* The [3 May 2017 street panorama](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800011705030930447419B&from=PC) puts the windscreen behind the front wheel. The [adjacent panel](https://mapsv0.bdimg.com/?qt=pdata&pos=3_7&z=5&sid=09004800011705030930447419B&from=PC) and [next camera](https://mapsv0.bdimg.com/?qt=pdata&pos=3_7&z=5&sid=09004800011705030930467459B&from=PC) show the dark glazing, divided windows, broad yellow roof edge and low, rounded equipment cover. The black railing crosses the body in these views.
+* Compare the [24 May 2022 aerial at 02:25](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=145). Five short noses sit beyond five dark windscreens. Four roofs follow the classroom frontage, with one bus offset toward 学院路. See the [west yard](academy-west.md#evidence-of-changing-uses) for the changing use of this space.
+
+The two years share a representative model. The 11.2 m by 2.48 m parking footprint, 1.4 m bonnet projection, 3.30 m overall height, exact window count, roof fittings, wheel spacing, door, grille and lamps are estimates. No plate characters, operator markings or model names were legible.
+
+## Rendering cost
+
+[The model](../school-buses.js) shares its body, wheel and soft ground shadow between years. A complete bus uses 978 triangles, down from 2,768. At full detail the five bays require 4,890 triangles across three instanced draws, previously 13,840. The painted faces and shadow falloff use vertex colours. No image files or texture maps are needed. [The geometry checks](../tests/school-bus-body.test.mjs) cover wheel contact, bonnet depth, high mirrors, shared geometry and triangle cost.
+
+On a normal approach, the distant view draws five simple bodies and roofs in one call, using 300 triangles in total. Within 151 m the detailed buses take over. They stay visible until the camera retreats past 174 m to avoid switching repeatedly near the threshold. The [fleet tests](../tests/school-yard-fleet.test.mjs) cover both years, overhead views and walking clearance.
+
+Compared with `f2c703d`, the compressed Pages game module grew by 4,007 bytes, from 2,908,700 to 2,912,707 bytes using Node's default gzip settings. The two directory sheets together grew by 1,806 bytes. They load when the directory opens.
+
+In six compact views starting from the bus walk, total triangles submitted fell from 13,659,251 to 13,505,565 and draw calls rose from 5,185 to 5,194. These totals include the surrounding estate and shadows. The test used Chromium at 1060 × 642, a fixed random seed and the draw suppression method from [render-submissions](../tests/render-submissions.cjs). It measures geometry submitted to the renderer. Frame rate depends on the device.
+
+The poses in metres and degrees clockwise from north were (265, −282, 180°), (262, −255, 144°), (262, −225.1, 90°), (275.4, −221, 0°), (275.4, −242, 0°) and (263.98, −279.1, 162°). Each pose used the usual follow camera after nine 50 ms updates.

@@ -7,6 +7,7 @@ import {topiary,vergeSprays} from './xueyuan-planting.js';
 import {crest} from './international-wing.js';
 import {fieldGate,fieldApproachY} from './school-garage.js';
 import {poolClassrooms} from './academy-court.js';
+import {westClassrooms} from './academy-west-facade.js';
 // Repeated teal spandrels, narrow grilles and overhanging pale roofs on
 // the recreation building. See the track and corner photos in docs/academy.md.
 const white='#f6f4eb',stone='#e2dfd0',plinth='#b6b5aa',sash='#aeb8b8',
@@ -689,20 +690,8 @@ function teachingForecourt(W,t){
 }
 
 export function upperClassrooms(W,t,westOnly=false){
-  const height=t.top-t.lo,step=(height-1)/t.floors;
   if(!westOnly)poolClassrooms(W,t);
-  // Long window walls alternate with solid stair bays every ten metres.
-  for(let i=0;i<8;i++){
-    const {block,window}=facade(W,277.2,t.lo,-269+i*10,-Math.PI/2);
-    if(westOnly)block(0,-.54,.019,6,height+.51,.052,white);
-    for(let j=0;j<t.floors;j++){
-      const y=j*step;
-      if(j)block(0,y-.62,.1,5.26,1.5,.19,teal);
-      window(0,y+.86,5.28,1.97,7,.23);
-    }
-    for(const u of [-2.83,2.83])block(u,0,.207,.32,height-.2,.45,white);
-    block(0,height-.24,.29,6.1,.37,.94,white);
-  }
+  westClassrooms(W,t);
 }
 // The foyer material has a diagonal streak on its left. Shift the crop
 // across a row so the streak trails off instead of restarting in every bay.

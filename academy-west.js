@@ -2,13 +2,14 @@
 // buildings. For photo dates and inferred dimensions see docs/academy-west.md.
 import {westArcade} from './academy-arcade.js';
 import {upperClassrooms} from './academy-hall.js';
+import {westReturns} from './academy-west-facade.js';
 import {lowerWestY,upperWestY,westWalkLift} from './academy-site.js';
+import {busWalk} from './school-bus-walk.js';
 
 const ivory='#edece7',pale='#ddddda',teal='#6abeb5',shadow='#a6aaa7';
 const metal='#a7b0ad',dark='#465655',stone='#b7aa9a',chalk='#f8f8ef';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 
-// Classroom openings along the west side of the two measured footprints.
 // The long wall of Lower Elementary drifts east by ~60 cm over its length.
 function opening(W,F,z,y,w,h,div,lit,door=false){
   const x=F(z);
@@ -16,10 +17,9 @@ function opening(W,F,z,y,w,h,div,lit,door=false){
   const l=z-w*.5,r=z+w*.5;
   const pane=door?'foyer':lit?'academyPane':'academyQuiet';
   const p=(s,v,d=.161)=>[x-d,y+v,s];
-  const lower=F===westX&&!door;
   W.buf(pane,x,z).quad(p(l,0),p(r,0),p(r,h),p(l,h),[-1,0,0],uv,
-    door?[.44,.6,.62]:lower?[.58,.86,1.04]:[.83,.92,.91],undefined,[.87,.87,.63,.63]);
-  if(lower){
+    door?[.44,.6,.62]:[.58,.86,1.04],undefined,[.87,.87,.63,.63]);
+  if(!door){
     // A three-light sash behind each projecting white surround. The
     // horizontal rails and jambs have depth, the glazing bars lie flush.
     const face=W.buf('plain',x,z),silver=W.lin('#bbc3bf');
@@ -35,35 +35,14 @@ function opening(W,F,z,y,w,h,div,lit,door=false){
   }
   for(let i=0;i<=div;i++)part(.181,0,w*(i/div-.5),.05,h,
     i===0||i===div?.082:.039,metal);
-  for(const q of [0,door?.81:.71,1])part(.19,h*q-.021,0,.052,.053,w+.046,metal);
-  if(door){
-    for(const s of [-1,1])part(.27,.77,s*.123,.095,.512,.037,ivory);
-  }else{
-    part(.209,-.104,0,.318,.102,w+.15,pale);
-    if(!W.compact)part(.233,.215,0,.068,.032,w,metal);
-  }
+  for(const q of [0,.81,1])part(.19,h*q-.021,0,.052,.053,w+.046,metal);
+  for(const s of [-1,1])part(.27,.77,s*.123,.095,.512,.037,ivory);
 }
 
 function upper(W,t){
-  // The compact renderer only had the residential atlas on this side.
-  // Reuse the eight 6 m classroom bays and fill the narrow recessed returns.
+  // Full-detail classroom projections are built in makeAcademyHall.
   if(W.compact)upperClassrooms(W,t);
-  const dh=(t.top-t.lo-1)/6;
-  for(let i=0;i<8;i++){
-    const z=-264+10*i,x=279;
-    W.box('plain',x-.035,t.lo-.48,z,.111,t.top-t.lo+.46,3.998,ivory);
-    // The two 1.8 m cheeks of each recess have no room for a window.
-    // Mask the compact apartment windows that used to cross the returns.
-    if(W.compact)for(const side of i===7?[-1]:[-1,1])
-      W.box('plain',278.075,t.lo-.48,z+side*1.967,1.895,t.top-t.lo+.46,.08,pale);
-    for(let j=0;j<6;j++){
-      const h=t.lo+j*dh;
-      opening(W,()=>x,z,h+.91,2.09,1.85,3,(i+j)%4===0);
-      W.box('plain',x-.169,h+2.82,z,.39,.136,2.24,pale);
-    }
-    W.box('metal',x-.173,t.lo-.245,z-1.59,.11,dh*6+.279,.091,shadow);
-    W.box('plain',x-.1,t.top-.29,z,.326,.235,4,ivory);
-  }
+  westReturns(W,t);
 }
 
 const westX=z=>279.2+(z+125.1)*.6/108.7;
@@ -139,18 +118,49 @@ export function academyWest(W){
   grounds(W);
 }
 
-// April 2025. The west strip at Upper Elementary has three lengthwise
-// strokes, with returns only on the east side. Its use is unclear.
-function lanes(g,w,d){
-  g.fillStyle='#687a78';g.fillRect(0,0,w,d);
-  g.fillStyle='#516262';g.fillRect(0,0,1.63,d);g.fillRect(w-1.03,0,1.03,d);
-  g.strokeStyle='#dbddc7';g.lineWidth=.105;g.beginPath();
+// Mix the 2025 long stripes with worn paving and the short yellow marks
+// beside the trees in the 2022 flyover. See docs/bus-yard-surface.md.
+function lanes(g,w,d,W,X,Z){
+  const r=W.rng(5776),batch=W.buf('plain',X,Z);
+  // Keep a faded trace in the paving for distant views. The narrow strokes
+  // themselves are less than one texel across, so give them crisp edges.
+  const ink=(x,z,a,b,tone)=>{
+    const p=(u,v)=>[X+x+u,upperWestY+.008,Z+z+v];
+    batch.quad(p(0,0),p(0,b),p(a,b),p(a,0),[0,1,0],uv,W.lin(tone));
+  };
+  g.fillStyle='#8b8980';g.fillRect(0,0,w,d);
+  g.fillStyle='#79796f';g.fillRect(0,0,2.26,d);g.fillRect(6.18,0,3.92,d);
+  g.fillStyle='#655f56';g.fillRect(w-.81,0,.81,d);
+  // Long joints and uneven wear in the concrete under the eastern row.
+  for(let z=0;z<d;z+=4){
+    g.fillStyle='#312e2844';g.fillRect(.2,z,w-.4,.083);
+    g.fillStyle=r()<.5?'#d6c8ac48':'#aea59237';
+    g.fillRect(10.24,z+.1,3.72,3.85);
+  }
+  for(let i=0;i<860;i++){
+    g.fillStyle=r()<.5?'#e9d9bc23':'#302b2823';
+    g.beginPath();g.ellipse(w*r(),d*r(),.14+r()*.63,.15+r()*.98,r(),0,7);g.fill();
+  }
+  for(const x of [4.22,8.14,12.06]){
+    for(let i=0;i<34;i++){
+      const z=2+r()*(d-6),u=x+r()*.38-.19;
+      g.fillStyle='#332d2921';
+      for(const s of [-1,1])g.fillRect(u+s*.99-.19,z,.27+r()*.25,1+r()*3.4);
+    }
+  }
+  // The ladder stops short of the through lane and both end ramps.
+  for(let i=0;i<=20;i++)ink(.43,1.82+i*.82,1.77,.112,'#e3ac52');
+  ink(.31,1.82,.12,16.512,'#e3ac52');
+  for(const z of [18.6,34.5,50.4,66.3])ink(6.24,z,3.8,.101,'#cab88b');
+  g.strokeStyle='#eee1b158';g.lineWidth=.145;g.beginPath();
   for(const x of [2.26,6.18,10.1]){
     g.moveTo(x,1.37);g.lineTo(x,d-1.37);
+    ink(x-.06,1.37,.12,d-2.74,'#e6d7af');
   }
-  for(let j=0;j<5;j++){
-    const z=10.55+j*15.94;
+  // Keep the end returns clear of both the 2019 and 2022 coaches.
+  for(const z of [12.55,26.49,42.43,58.37,80.75]){
     g.moveTo(10.1,z);g.lineTo(14.04,z);
+    ink(10.16,z-.06,3.88,.12,'#e6d7af');
   }
   g.stroke();
 }
@@ -185,12 +195,22 @@ function grounds(W){
   for(const north of [true,false]){
     const [x,z,X,Z,y]=north?[257.5,-286,272.5,-202,upperWestY]:[256,-120,271,-53,lowerWestY];
     const mid=(z+Z)*.5,D=Z-z,w=X-x;
-    const surface=W.patch(x,z,X,Z,W.compact?7:north?9:13,(g,width,depth)=>{
-      (north?lanes:football)(g,width,depth);
-      W.speck(g,width,depth,north?4800:8300,.07);
-    },.06,.9,false).geometry;
+    const density=north?(W.compact?6:8):(W.compact?7:13);
+    const {geometry:surface,material}=W.patch(x,z,X,Z,density,(g,width,depth)=>{
+      if(north)lanes(g,width,depth,W,x,z);
+      else football(g,width,depth);
+      W.speck(g,width,depth,north?2550:8300,north?.102:.07);
+    },.06,.9,false);
+    // The patch sits above the terrain here. Its usual slope offset can
+    // cover thin paint at a shallow viewing angle, even several metres away.
+    if(north&&material)material.polygonOffset=false;
     const p=surface.attributes.position;
     for(let i=0;i<p.count;i++)p.setY(i,y);
+    // This level yard needs only the corner triangles of the terrain grid.
+    if(north&&surface.parameters?.widthSegments){
+      const row=surface.parameters.widthSegments+1,last=p.count-row;
+      surface.setIndex([0,last,row-1,last,p.count-1,row-1]);
+    }
     p.needsUpdate=true;surface.computeBoundingSphere();
     // A retaining face on the low side spans the grade between the
     // street and the school plinth. Cap both ends up to level ground.
@@ -201,11 +221,20 @@ function grounds(W){
       solid(x,z,w,d);
     };
     cap(x,mid,.231,D);
-    for(const q of [z,Z])cap(x+w/2,q,w,.23);
+    if(north)busWalk(W,y,cap);
+    else for(const q of [z,Z])cap(x+w/2,q,w,.23);
     for(let i=0;i<=16;i++){
       const v=z+D*i/16,h=ground(x,v);
       box('plain',x-.086,h-.276,v,.238,y-h+.224,.38,pale);
-      if(north)box('metal',x,y+.151,v,.056,.841,.054,dark);
+      if(north){
+        box('metal',x,y+.151,v,.056,.841,.054,dark);
+        // Slightly darker foot on the west face, between the existing ribs.
+        if(i){
+          const a=v-D/16,p=(z,t)=>[x-.021,t,z];
+          W.buf('plain',x,v).quad(p(a,h-.3),p(v,h-.3),p(v,y-.203),p(a,y-.203),
+            [-1,0,0],uv,W.lin(i%2?'#c2bfb4':'#c7c4bc'),undefined,[.46,.46,.98,.98]);
+        }
+      }
       else box('plain',x,y+.151,v,.153,1.169,.157,ivory);
     }
     if(north)for(const h of [.51,.946])box('metal',x,y+h,mid,.051,.058,D,dark);

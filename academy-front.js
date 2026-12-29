@@ -42,6 +42,14 @@ const bedWidth=2.86;
 // The new clipped hedges replace only shrubs on the two paved shoulders.
 export function schoolPlant(t){
   if(t.k!==0&&t.k!==2&&t.k!==3)return false;
+  // Keep the trees on the sloping grass either side of the bus lane.
+  if(t.k===0&&t.x>262.5&&t.x<276.9&&t.z>=-301&&t.z< -184){
+    if(t.x<267.5){
+      if(t.z===-293.8||t.z===-289)t.x=261.95;
+      if(t.z===-297.9||t.z===-194.3||t.z===-300.6)t.x=267.98;
+    }else if(t.z===-289.9||t.z===-190.3)t.x=272.85;
+    else if(t.z===-292.5)t.x=277.3;
+  }
   // The north curve looks over these young roadside trees to 祈福食街
   // in the 01:17 race shot. Retain their positions and seeded variation.
   if(t.k===0&&t.x>295&&t.x<306&&t.z< -582&&t.z> -611)
