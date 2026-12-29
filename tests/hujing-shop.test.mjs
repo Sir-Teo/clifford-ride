@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import {segmentDistance} from '../navigation.js';
+import {shopRing,shopRoof,shopLift} from '../hujing-shop-plan.js';
+import {shopPaving} from '../hujing-forecourt.js';
+import {hujingShop} from '../hujing-shop.js';
+
+W.setData(data);
+W.prepRoads();
+const walls=[],tops=[],boxes=[],solids=[],bufs={};
+hujingShop({...W,walls,tops,mats:{martFront:true,martPearl:true},
+  box:(...p)=>boxes.push(p),solid:(...p)=>solids.push(p),
+  buf:m=>bufs[m]??=new W.Buf()});
+
+test('one low roof and four solid sides occupy the surveyed plot',()=>{
+  assert.deepEqual(shopRing,[[-67.9,119.4],[-49.7,119.4],[-49.7,136.9],[-67.9,136.9]]);
+  assert.deepEqual(tops,[shopRoof(W.ground)]);
+  const [r]=tops;
+  assert.equal(r.floors,1);
+  for(const [i,[x,z]] of shopRing.entries()){
+    assert.deepEqual(walls[i],[x,z,...shopRing[(i+1)%4]]);
+    assert.ok(r.lo<W.ground(x,z)&&W.ground(x,z)+3<r.top);
+  }
+  assert.ok(boxes.some(([,x,y,z,w,h])=>Math.abs(x+58.8)<.001&&Math.abs(z-119.45)<.001&&Math.abs(y+h-r.top)<.001&&w>18));
+  assert.equal(boxes.filter(([,,,z,w,h])=>z<119.4&&w>3.8&&h>.65&&h<.7).length,4);
+});
+
+test('the west steps follow the rendered surfaces across the falling frontage',()=>{
+  const slabs=boxes.filter(([,x,,,,,d])=>x< -67.9&&d===17.5);
+  assert.equal(slabs.length,6);
+  for(let i=0;i<=32;i++){
+    const z=119.41+17.48*i/32;
+    const paving=shopPaving(-70.06,z);
+    assert.ok(paving>0);
+    let height=W.ground(-70.06,z)+paving;
+    for(let j=0;j<70;j++){
+      const x=-70.035+j*.03;
+      const level=W.ground(x,z)+shopLift(x,z,W.ground);
+      const top=Math.max(...slabs.filter(([,u,,,w])=>Math.abs(x-u)<w/2).map(([,,y,,,h])=>y+h));
+      assert.ok(Math.abs(level-top)<1e-6);
+      assert.ok(level>=height-1e-6&&level-height<.131);
+      height=level;
+    }
+    if(z>120&&z<136.3)for(const [a,b,u,v] of walls)
+      assert.ok(segmentDistance(-68.8,z,[a,b],[u,v])>.55);
+  }
+  for(const [x,z] of [[-65,123],[-68.5,119],[-68.5,137],[-70,112]])
+    assert.equal(shopLift(x,z,W.ground),0);
+});
+
+test('the poster leaves the centre approach clear and shop windows reuse the shared atlas',()=>{
+  assert.ok(solids.some(([x,z,w])=>x< -71&&z+w<124));
+  assert.ok(bufs.martGlass.ni>0);
+  const tris=boxes.length*12+Object.values(bufs).reduce((n,b)=>n+b.ni/3,0);
+  assert.ok(tris<1600,tris);
+});

@@ -21,13 +21,20 @@ test('the 学院路 louvred block uses the four wall corners in both lighting pa
   assert.ok(Math.abs(lo-26.865)<.001&&Math.abs(top-35.994)<.001);
 });
 
+test('the one-storey 湖景二十六街 shop casts its own low wall shadow',()=>{
+  const {p,lo,top,floors}=roofs[5397];
+  assert.deepEqual(p,[[-67.9,119.4],[-49.7,119.4],[-49.7,136.9],[-67.9,136.9]]);
+  assert.equal(floors,1);
+  assert.ok(Math.abs(top-lo-5.14)<.001);
+});
+
 for(const compact of [true,false]){
   const profile=compact?'compact':'full';
-  test(profile+' covers every assembled wall including the last 37 site roofs',()=>{
-    assert.equal(roofs.length,5397);
+  test(profile+' covers every assembled wall including the last 38 site roofs',()=>{
+    assert.equal(roofs.length,5398);
     const field=streetSky(compact);
-    field.add(roofs.slice(0,roofs.length-37));
-    field.add(roofs,roofs.length-37);
+    field.add(roofs.slice(0,roofs.length-38));
+    field.add(roofs,roofs.length-38);
     const image=field.finish();
     assert.ok(image.data.byteLength<=(compact?1.5:4.2)*1024**2);
     for(const {p,top,lo} of roofs){

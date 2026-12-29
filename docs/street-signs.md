@@ -2,7 +2,9 @@
 
 The [street signs](../street-signs.js) use Guangzhou’s blue ground and white lettering on both east–west and north–south streets. [Nansha District Civil Affairs](https://www.gzns.gov.cn/zfxxgkml/gzsnsqmzj/zwdt/content/post_11027135.html) explains the citywide sign guidance. Its [photographs](https://www.gzns.gov.cn/img/1/1697/1697577/11027135.png) show Chinese names, a second line in uppercase pinyin and a compass point in Chinese and Latin letters at either end. These are examples from another Guangzhou district. The placement, dimensions, colour values and post profiles in Panyu are illustrative.
 
-Of 428 street-name sites, 410 use the standard blue plate. It runs parallel to the local street segment. The two faces swap compass ends so that west stays west when the rider crosses the street. Curved streets use the closest cardinal axis at the post. These posts share one instanced metal profile. Only nearby plates are built.
+Of 428 street-name sites, 409 use the standard blue plate. It runs parallel to the local street segment. The two faces swap compass ends so that west stays west when the rider crosses the street. Curved streets use the closest cardinal axis at the post. These posts share one instanced metal profile. Only nearby plates are built.
+
+The [shop beside 湖景二十六街](hujing-shop.md) has a small turquoise 26 plate at its northwestern corner. The adjacent red disc faces the roundabout. The English line on the plate is inferred from the estate’s bilingual signs.
 
 Both faces now read the same 336 × 104 pixels. The back swaps two 30 × 72 patches around the compass labels. The street name, pinyin, rim, dividers and each letter remain upright. For every ten distinct blue plates, the renderer allocates 1,397,760 fewer bytes of canvas space with the same lettering resolution. The test covers every pixel of each face and checks that the labels change sides exactly once.
 

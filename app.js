@@ -299,6 +299,10 @@ import {hujingNorthPlants} from './hujing-north-plants.js';
 import {hujingCars,hujingMedian,hujingBays,hujingTrees,hujingBlocked} from './hujing-parking.js';
 import {hujingLook,streetPitch} from './hujing-ride.js';
 import {hujingLift} from './hujing-gardens.js';
+import {shopPaving,shopForecourt,shopVerge} from './hujing-forecourt.js';
+import {hujingShelter} from './hujing-shelter.js';
+import {hujingShop} from './hujing-shop.js';
+import {shopLift as lakeviewShopLift} from './hujing-shop-plan.js';
 import {courtHeight,hujingCourtDetails} from './hujing-courts.js';
 import {shanApproachLift as apartmentApproachLift} from './shan-approach.js';
 import {springMap} from './shan-walk-map.js';
@@ -983,6 +987,12 @@ gardenBed(compactSite(S));
 if(D.avenueApproach)avenueStreet(compactSite(S),compact);
 if(D.lakeviewPassage)lakeviewPassage(compactSite(S),compact);
 if(D.hujing)lakeviewEast(compactSite(S),compact);
+if(D.hujing){
+  const site=compactSite(S);
+  shopForecourt(site);
+  hujingShop(site);
+  hujingShelter(site);
+}
 // Full mode builds these with the apartment gardens in makeHujing.
 const courtGreens=compact&&D.hujing?hujingCourtDetails(compactSite(S),true):null;
 if(D.haiqingAnnex)walkItems.push(...haiqingAnnex(compactSite(S)));
@@ -1087,7 +1097,7 @@ const parkingBase=D.tianhuPark?parkingGround(ground):ground;
 const parkingBed=D.clubKerb?lotGround(parkingBase):parkingBase;
 const lakePath=(x,z)=>D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.kornvilleEntry?.innerCars&&villaCourtLift(x,z)>0||D.avenuePalms&&(gardenPlayLift(x,z)>0||x< -166.9&&palmRowLift(x,z)>0)||D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.kornvilleEntry&&sideGateLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.qiTurn&&qiTurnLift(x,z)>0||D.qiTenth&&qiTenthLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||D.qiNorth&&(qingyiPassage(x,z)||lowPad(x,z))||D.qiNorth&&qiNorthLift(x,z)>0||D.qiRim&&rimLift(x,z)>0||D.qiWest&&(qiWestLift(x,z)>0||turnLift(x,z)>0||parallelLift(x,z)>0)||D.qiSecond&&secondLift(x,z)>0||D.qiCircle&&qiCircleBay(x,z)||D.qiVerge&&vergeBay(x,z)||D.qiJunction&&junctionLift(x,z)>0||D.qiEntry&&(entryApron(x,z)||entryBay(x,z))||D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
-  D.hujing&&courtHeight(x,z)>0||D.aqu&&lawnLift(x,z)>0||
+  D.hujing&&(courtHeight(x,z)>0||shopPaving(x,z)>0)||D.aqu&&lawnLift(x,z)>0||
   D.ridgeCourt&&ridgeLift(x,z)>0||D.hospitalNorth&&aisleLift(x,z)>0||D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
   secondPier&&pierWalk(x,z)>0||
   secondRow&&secondRow.lift(x,z)>0||
@@ -1219,6 +1229,10 @@ const surf=(x,z)=>{
     if(inJunction(x,z))return ground(x,z)+junctionLevel(z,x);
     const h=fuhuaSurface(x,z,W.roadY(6));
     if(h!=null)return ground(x,z)+h;
+  }
+  if(D.hujing&&x>=-98&&x< -48&&z>=113&&z<=145){
+    const h=lakeviewShopLift(x,z,ground)||shopPaving(x,z);
+    if(h)return ground(x,z)+h;
   }
   if(D.ridgeCourt){const h=ridgeLift(x,z);if(h)return ground(x,z)+h}
   if(bank&&lakePaving(x,z))return lakeFloor(x,z,ground,lakeLevel);
@@ -1447,6 +1461,7 @@ if(D.cuiyiStop)items.push(...stopTrees());
 if(D.avenuePalms&&D.qingyiBays)items.push(...playTrees(),bedTree());
 if(courtGreens)items.push(...courtGreens);
 if(D.aqu)lawnVerge(items);
+if(D.hujing)shopVerge(items);
 W.shadeRoots(terrain,items);
 items.push(...westDeck.cars);
 if(D.shan)items.push(...climbCars(W.roads[13]),...starCars());

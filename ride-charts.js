@@ -1,3 +1,4 @@
+import {shopRing as lakeviewShopRing} from './hujing-shop-plan.js';
 import {collegeBlockFits,collegeBlockRing} from './college-verges.js';
 import {yuemingRing} from './yueming-annex-plan.js';
 import {ridgeWings} from './ridge-court-plan.js';
@@ -34,7 +35,7 @@ export function mapFootprints(world){
   const shops=world.D.mingdu?.shops??[];
   if(!world.tops?.length){
     const plans=mapPlans(world);
-    return plans.map(b=>world.pts(b[4])).concat(villas.map(v=>v.p),shops,westParkRings(),[fuyinRing],eastPlans.map(t=>t.p),[hallRing,bendRing,...serviceRings,sevenRing,luyiServiceRing,shopRing,...utilityRings,northRing],world.D.funingMart?[funingRing]:[],world.D.haiqingAnnex?[annexRing]:[],world.D.haiqingCorner?[cornerRing]:[],world.D.kangyiFirst?[gateRing]:[],world.D.ridgeCourt?ridgeWings:[],world.D.yue?[yuemingRing]:[],collegeBlockFits(world)?[collegeBlockRing]:[]);
+    return plans.map(b=>world.pts(b[4])).concat(villas.map(v=>v.p),shops,westParkRings(),[fuyinRing],eastPlans.map(t=>t.p),[hallRing,bendRing,...serviceRings,sevenRing,luyiServiceRing,shopRing,...utilityRings,northRing],world.D.funingMart?[funingRing]:[],world.D.haiqingAnnex?[annexRing]:[],world.D.haiqingCorner?[cornerRing]:[],world.D.kangyiFirst?[gateRing]:[],world.D.ridgeCourt?ridgeWings:[],world.D.yue?[yuemingRing]:[],collegeBlockFits(world)?[collegeBlockRing]:[],world.D.hujing?[lakeviewShopRing]:[]);
   }
   // compact.json rounds many villas to centimetres. Draw the original group
   // once, including the two detailed rows already present in the 3D world.

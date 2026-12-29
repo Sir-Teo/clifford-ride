@@ -13,6 +13,7 @@ import {nineProfile} from './luyi-nine.js';
 import {courtPoles} from './cuiyi-signs.js';
 import {tenth} from './luyi-streets.js';
 import {firstPlate} from './luyi-first-stop.js';
+import {hujingPlate} from './hujing-shelter.js';
 
 // Only supply readings for recognised names. In particular, never turn a
 // route code or the contents of an OSM annotation into a guessed street name.
@@ -72,7 +73,7 @@ export function signSites(roads,index,streetName=r=>r.n){
       const [x,z]=r.i===4?southPlate:eastPlate;
       sites.push({x,z,name:streetName(r,x),angle:r.i===4?-.066:1.79,eastWest:r.i===4,meadows:true});
     }
-    const plate=firstPlate(r);
+    const plate=firstPlate(r)||hujingPlate(r);
     if(plate){
       const [x,z]=plate;
       sites.push({x,z,name:streetName(r,x),meadows:true,...bladeAxis(1,0)});

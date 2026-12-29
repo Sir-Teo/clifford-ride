@@ -79,3 +79,13 @@ Using the same Pages packaging and gzip settings as the previous photo pass (6e1
 | Chromium full, 1032 × 632 | 38,914,460 | 37,092,406 | 97 |
 
 These counts depend on traffic and camera heading. They measure submissions in a browser, with device frame rates still unknown. From the previous photo pass through the gallery, hospital and rendering changes, the gzipped game entry and shared JavaScript grew from 3,004,410 to 3,012,629 bytes. The gzipped world stayed at 841,318 bytes.
+
+## The hillside approach and western gate
+
+After selecting the strong nearby walls, [the renderer](../wall-view.js) now ranks spare candidates by their width across the screen. This favours a broad face over a narrow view of a gable. The same 14-wall cap and five-plane containment tests apply. [Coverage tests](../tests/wall-view.test.mjs) preserve open sightlines above and beside a low wall.
+
+With the same poses and scene inputs, the 19 compact Chromium frame comparisons matched, including a separate paired run for the 月明轩 angle. At [the upper approach](../index.html#survey/739/316/0/1/71/2.05) submissions fell from 1,164 to 1,146 calls and from 1,523,576 to 1,461,935 triangles. Eight compact WebKit comparisons at 624 × 832 also matched visually. Seven were unchanged in cost and the eighth submitted 1,916 more triangles. These counters measure renderer submissions. Physical phone frame rates remain unmeasured.
+
+The later 湖景居 mobile pass restored two court surfaces and five planted seating areas. Across eight local views, the simplified version saved 26,888 submitted triangles in total compared with using the full planting layout. It still adds 3,566–19,858 triangles per view compared with empty grass.
+
+With the [hillside](ridge-court.md), [月明轩](yueming-annex.md), [A区](ac-unmatched.md), [E区](equ-unmatched.md) and [Lake View shop](hujing-shop.md) integrated, the packed app and its common JS chunk grew from 3,012,629 to 3,025,970 bytes gzip relative to eda9960. The compressed world stayed at 841,318 bytes. These totals exclude textures, later downloads and the optional planner. The bundled startup checks loaded the 3D view on desktop and mobile without requesting the planner.

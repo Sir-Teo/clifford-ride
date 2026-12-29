@@ -6,11 +6,13 @@ This pass covers the 24 named housing and commercial polygons of Clifford Estate
 
 The [月明轩 roof](yueming-annex.md) recovered a missing building. Another pass covered all 66 original outlines inside the estate that still lacked a roof overlap at that point.
 
-* [湖景居](hujing-openings.md) accounts for 35. Five groves and two courts were missing from mobile.
+* [湖景居](hujing-openings.md) accounts for 35. Five groves and two courts were missing from mobile. Four outlines now match [the shop at 二十六街](hujing-shop.md).
 * [A区 and C区](ac-unmatched.md) account for 11. A paved passage and planted lawn meet 福祥二街.
 * [E区](equ-unmatched.md) accounts for 12. Two now match the existing louvred block in the index.
 * [康怡雅园](kangyi-unmatched.md) accounts for six, including three across existing streets.
 * [市广路站](shiguanglu.md) accounts for two. Records 35 and 37 are the dedicated street entrances B and C.
+
+The two recovered roof matches account for six original outlines. The remaining 60 are still listed as unmatched. Many fall on walks and green space or belong to dedicated station models.
 
 ## From 福华路 to the wooded bend
 
@@ -98,7 +100,7 @@ Starting on [绿怡南路](../index.html#survey/-456/82/180/-8/62/3), follow lan
 
 ## Route inventory
 
-Each of the 278 lines wholly inside the ring is counted once, by midpoint. Each of the 4,651 assembled roofs wholly inside is grouped by centroid. Where game zones overlap, the first matching zone in map order wins. A zero can mean that the entrance road runs along the boundary. The northeast review also counts streets overlapping an area, so its figures need not equal the midpoint counts here.
+Each of the 278 lines wholly inside the ring is counted once, by midpoint. Each of the 4,652 assembled roofs wholly inside is grouped by centroid. Where game zones overlap, the first matching zone in map order wins. A zero can mean that the entrance road runs along the boundary. The northeast review also counts streets overlapping an area, so its figures need not equal the midpoint counts here.
 
 The two gap columns flag roofs without a reviewed Baidu camera within 45 m and roads without one within 14 m. The 19,493 archived camera records include different dates and adjacent angles. Proximity alone cannot establish visibility. The estate has 943 roof gaps and 56 road gaps. The [second pass](estate-gap-review.md) covers the earlier 940 roof gaps and all 56 road gaps. Of the three later additions, [two wings face road 688](ridge-court.md) and [one low roof stands by road 1112](yueming-annex.md). See the [complete ID list](estate-gap-ids.md). The original map and street photographs stay out of the game bundle.
 
@@ -110,7 +112,7 @@ The two gap columns flag roofs without a reviewed Baidu camera within 45 m and r
 | 活力花园 | 12 | 5 | 0 | — | — |
 | 青怡居 | 166 | 105 | 8 | 68, 77–78, 90, 92, 479, 573–574 | 68, 77, 90, 573–574 |
 | 康怡居 | 163 | 110 | 26 | 21, 85, 253, 447, 480–498, 617–619 | 253, 447, 482–484, 486–489, 491–493, 495–497, 617–618 |
-| 湖景居 | 375 | 153 | 22 | 16, 650, 652–671 | — |
+| 湖景居 | 376 | 153 | 22 | 16, 650, 652–671 | — |
 | 祈福缤纷汇 | 25 | 7 | 0 | — | — |
 | A区 | 1035 | 0 | 5 | 672, 689–692 | — |
 | C区 | 590 | 30 | 9 | 263, 684–686, 693–697 | — |
