@@ -53,6 +53,7 @@ import {makeYuzhengSports} from './yuzheng-sports.js';
 import {makeYuzhengVerge} from './yuzheng-verge.js';
 import {kangyiLanding} from './kangyi-canopy.js';
 import {kangyiStreetHedge} from './kangyi-verge.js';
+import {worksCorner} from './east-works-corner.js';
 import {makeEastWorks} from './east-works.js';
 import {wonderlandLetters} from './wonderland-letters.js';
 import {mingwangBend} from './mingwang-bend.js';
@@ -857,7 +858,7 @@ function northEast(site){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832
     makeMingwangPodium(site);
     lakeItems.push(...mingwangBend(site));
   }
-  if(W.D.eastWorks)makeEastWorks(site);
+  if(W.D.eastWorks){makeEastWorks(site);worksCorner(site)}
   northernApproaches(site);
   // Fallback for data without the two fitted retail buildings on 福怡路.
   if(!W.D.fuyi)for(const[t,x,z,c]of[['钟福广场',-505.1,-690,'#b3201c'],['祈福名都',-508.4,-515,'#8a5a1e']]){if(W.D.mingdu&&t==='祈福名都')continue;const b=tops.find(q=>inside(q.p,x-3,z));if(b)sign(t,x+.5,b.top-1.1,z,PI/2,13,2.3,{fg:c,glow:1.8});

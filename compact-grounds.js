@@ -1,3 +1,4 @@
+import {worksCorner} from './east-works-corner.js';
 import {compactKangyiBasin} from './kangyi-apron.js';
 import {makeThird} from './shan-third.js';
 import {compactShanFronts} from './shan-fronts.js';
@@ -155,7 +156,7 @@ export function compactGrounds(site){
   if(D.eastCourt)items.push(...makeEastCourt({...e,compact:true}));
   if(D.lakeStreet)items.push(...makeLakeStreet(e));
   if(D.xiaofeng)items.push(...makeXiaofengGrounds(e));
-  if(D.eastWorks)makeEastWorks(e);
+  if(D.eastWorks){makeEastWorks(e);worksCorner(e)}
   for(const [record,draw] of [[D.fireStation,fireStation],[D.hongfu,hongfuSite],
     ...(D.kangyiInfill||[]).map(b=>[b,kangyiInfill])]){
     if(!record)continue;

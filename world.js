@@ -1,3 +1,4 @@
+import {ridgePlan} from './ridge-court-plan.js';
 import {clubZebraRoad,clubZebraDrop,clubZebraStations} from './office-landing.js';
 import {joinKangyiApproach} from './kangyi-apron.js';
 import {Buf as MeshBuffer,lin} from './mesh-buffer.js';
@@ -306,6 +307,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   box=d.box;
   terr={...d.terrain,H:Float32Array.from(d.terrain.h,v=>v/20)};
   setSurface(terr,box,d.cause,pts(d.roads?.[713]?.[5]||[]));
+  D=ridgePlan(D,terr,box);
   approachGrade(D,terr,box);
   if(D.yue)yueTerraces(terr,box,grid,D.yue.sites,D.roads[20]);
   if(springGrade(D,terr,box))D={...D,springApproach:true};

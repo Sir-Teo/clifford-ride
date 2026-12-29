@@ -4,6 +4,7 @@
 import {clippedHedge} from './street-hedge.js';
 import {bquGate} from './bqu-gardens.js';
 import {seventhBooth,seventhBikes,seventhCorner} from './fuhua-seventh.js';
+import {endScreens} from './cqu-end-screens.js';
 import {cquGate} from './cqu-gardens.js';
 
 const white='#fafbf9',coping='#e3e4df',rim='#babcb7';
@@ -155,6 +156,7 @@ function boundary(W,run){
     box('plain',(d+house)/2,H,pos,l+.098,.064,.209,coping);
     walls.push([d,pos,house,pos]);
   }
+  if(west&&n>=18&&n<=20)endScreens(W,run,edge);
   if(!west&&n===9)dryingBay(W,run);
   walls.push([edge(a),a,edge(b),b]);
 }

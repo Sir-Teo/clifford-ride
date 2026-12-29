@@ -28,8 +28,16 @@ The Baidu panoramas show earlier conditions in May 2017.
 
 [Approach Seventh from the south](../index.html#survey/602/-344/1/-4/61/1.72). Each crest sits in a complete three-metre road mesh cell between white dashes, away from the bends, street mouths and zebra stripes. The two tyres follow the existing [painted profile](speed-humps.md). A parked car moves along the same kerb at Twelfth.
 
+## The three high screens at the south end of C区
+
+[Look west from 福华路](../index.html#survey/602/194/270/15/77/1.83). Two condenser fans sit behind thin bars under a shallow roof in the opening between the gables. On [strip 18](../index.html#survey/602/153/270/15/77/1.83) and [strip 20](../index.html#survey/602/236/270/15/77/1.83) darker and lighter panels fill that opening.
+
+Baidu's 2 May 2017 sequence gives the order. The [north approach](https://map.baidu.com/@12617188.06,2611194.1,19z#panoid=09004800121705021547352979B&panotype=street&heading=244&pitch=18) shows a dark inset and a stepped pipe with a small box. [One position south](https://map.baidu.com/@12617188.07,2611180.19,19z#panoid=09004800121705021547372729B&panotype=street&heading=296&pitch=18) the same trees flank the wall. The [central view](https://map.baidu.com/@12617188.07,2611138.74,19z#panoid=09004800121705021547433599B&panotype=street&heading=304&pitch=17) shows both fans. The [next pair](https://map.baidu.com/@12617188.92,2611103.63,19z#panoid=09004800121705021547485659B&panotype=street&heading=253&pitch=17) and [reverse angle](https://map.baidu.com/@12617188.92,2611094.47,19z#panoid=09004800121705021547499169B&panotype=street&heading=306&pitch=17) show a pale infill behind bars and a sloping top.
+
+The [2022](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227768/427190) and [2025](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227768/427190) Esri releases show the paired roof lines. The [east-edge detail](../cqu-end-screens.js) follows the model's 3.2 m gap between these rows. Cover depth, spacing of the bars, mirrored pipe positions and panel colours are estimates. The aerials cannot confirm which fittings survived the frontage work. The same footway stays open past all three screens.
+
 ## Scope and checks
 
-The [court model](../fuhua-courts.js) joins 19 pairs of C house ends and 11 pairs of B ends to the side streets. The first and eleventh C rows fall well short of the carriageway. The 126 tree positions, 29 condensers, stepped wall heights, planting, sign lettering, rail dimensions and table positions are estimates. The two graphics profiles use the same collision segments, gates and walk height. The [clipped hedge](../street-hedge.js) also follows the slopes on [福荫路](fuyin-road.md).
+The [court model](../fuhua-courts.js) joins 19 pairs of C house ends and 11 pairs of B ends to the side streets. The first and eleventh C rows fall well short of the carriageway. The 126 tree positions, 31 condensers, stepped wall heights, planting, sign lettering, rail dimensions and table positions are estimates. The two graphics profiles use the same collision segments, gates and walk height. The [clipped hedge](../street-hedge.js) also follows the slopes on [福荫路](fuyin-road.md).
 
 Run `node --test tests/fuhua-courts.test.mjs tests/fuyin-road.test.mjs tests/speed-humps.test.mjs` to check the road clearances, tree and lamp spacing, fitted condensers, walk surfaces and the location of both wheel contacts.

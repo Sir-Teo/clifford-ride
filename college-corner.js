@@ -85,6 +85,39 @@ function plates(W){
   solid(x,z,.264,.238);
 }
 
+// 绿怡花园一街 side entrance. The 20 faces east along the main
+// road, unlike the no-entry disc across this narrower driveway.
+function gardenDivider(W){
+  const {ground,solid,box,cyl,beam,V}=W;
+  const x=227.48,z=81.33,y=ground(x,z),a=1.43;
+  cyl('metal',x,y-.03,z,.043,2.74,green,8);
+  W.put('metal',new CylinderGeometry(.322,.322,.048,20),W.at(x+.059,y+2.431,z+.008,a,pi/2),green);
+  W.sign('',x+.089,y+2.431,z+.013,a,.638,.638,
+    {draw:speed20,pixelsPerMetre:182,streetPlate:true,glow:.12});
+  solid(x,z,.094,.094);
+  const X=228.13,Z=80.57,H=ground(X,Z),grey='#636766';
+  cyl('metal',X,H-.07,Z,.094,6.56,grey,8,.064);
+  beam('metal',V(X,H+6.41,Z),V(X+1.68,H+6.47,Z),.066,.076,grey);
+  box('metal',X+1.93,H+6.415,Z,.578,.103,.226,grey);
+  box('white',X+1.93,H+6.396,Z,.502,.022,.193,'#ebe9da');
+  solid(X,Z,.189,.189);
+  // Fold the planted strip around the mirror. Keep the apron from
+  // First Street to the desk open on the west side of the island.
+  clippedHedge(W,()=>227.94,80.42,81.67,2.71,.647,planted);
+  const arc=[[225.71,81.29],[225.86,81.64],[226.25,81.89],[226.88,82.01],
+    [228.27,82.01],[229.04,81.93],[229.64,81.68],[229.91,81.39]];
+  for(let i=1;i<arc.length;i++){
+    const stone=([x,z])=>V(x,ground(x,z)+.157,z);
+    beam('plain',stone(arc[i-1]),stone(arc[i]),.105,.13,i%2?'#aaa99b':'#b8b4a9');
+  }
+  // The simple desk shows against the pale booth under the pink shade.
+  const u=226.7,v=77.72,h=ground(u,v)+.103;
+  box('plain',u,h+.042,v,.611,.657,.838,'#89553d');
+  box('plain',u,h+.699,v,.687,.061,.934,'#5e4533');
+  for(const d of [-.382,.382])box('metal',u-.304,h,v+d,.029,.686,.034,steel);
+  solid(u,v,.687,.934);
+}
+
 function booth(W){
   const {ground,box,cyl,solid}=W;
   // Small cream booth and sunshade on the planted divider between
@@ -123,11 +156,11 @@ function booth(W){
   box('metal',u,h-.18,v,.378,1.32,.38,'#dea536');
   solid(u,v,.38,.38);
   box('metal',u-.208,h+1.005,v,.193,.158,.155,steel);
-  // Back of the circular mirror seen above the clipped shrubs.
+  // The light face is visible from the southeast, over the shrubs.
   const m=226.75,M=80.6,Y=ground(m,M);
   cyl('metal',m,Y-.03,M,.039,2.05,steel,8);
-  W.put('metal',new CylinderGeometry(.379,.379,.085,24),W.at(m,Y+2.084,M,-.48,pi/2),steel);
-  W.put('metal',new CylinderGeometry(.348,.348,.013,24),W.at(m+.023,Y+2.084,M-.042,-.48,pi/2),'#658574');
+  W.put('metal',new CylinderGeometry(.379,.379,.085,24),W.at(m,Y+2.084,M,.48,pi/2),steel);
+  W.put('metal',new CylinderGeometry(.348,.348,.013,24),W.at(m+.023,Y+2.084,M+.043,.48,pi/2),'#cad3d0');
   solid(m,M,.092,.092);
   for(let i=0;i<8;i++){
     const t=.427*i;
@@ -140,6 +173,7 @@ function booth(W){
   // Narrow planting between the service gate and the school road.
   clippedHedge(W,()=>229.45,71.1,81.51,.778,.698,planted);
   clippedHedge(W,()=>230.88,80.18,81.51,2.16,.698,planted);
+  gardenDivider(W);
 }
 
 export function collegeCorner(W){

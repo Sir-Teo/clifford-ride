@@ -67,7 +67,18 @@ for(const compact of [true,false])test((compact?'compact':'full')+' · C gable f
     const h=P[i+1]-W.ground(P[i],P[i+2]);
     assert.ok(h>.119&&h<.75);
   }
-  assert.equal(fits.length,29);
+  const pair=fits.filter(([,x,,z])=>x>595&&x<596&&Math.abs(z-194.126)<1);
+  assert.equal(pair.length,2);
+  assert.equal(fits.length-pair.length,29);
+  for(const {n,a,b,axis,north,south} of rows.filter(r=>r.side<0&&r.n>=18&&r.n<=20)){
+    const x=axis((a+b)/2)-7.32;
+    const spans=boxes.filter(([m,X,,z,w])=>m==='metal'&&Math.abs(X-x)<.03&&w===.046&&z>a&&z<b);
+    assert.equal(spans.length,11,'bars on C strip '+n);
+    for(const [,X,y,z,w,h] of spans){
+      assert.ok(X+w/2<axis(z)-7.29);
+      assert.ok(y-Math.max(north.base,south.base)>=3&&h>.7&&h<1.5);
+    }
+  }
   for(const [k,x,y,z,angle] of fits){
     assert.equal(k,3);
     assert.equal(angle,Math.PI/2);

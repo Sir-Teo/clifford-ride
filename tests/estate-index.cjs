@@ -23,12 +23,12 @@ const {pathToFileURL}=require('node:url');
         site.b.every(t=>valid(t.above)&&(!t.pose||valid(t.pose))),
         site.r.every(t=>t.near.every(([j])=>site.cameras[j]))];
     });
-    assert.deepEqual(check,[1115,5785,5392,true,true,true,true]);
+    assert.deepEqual(check,[1115,5785,5395,true,true,true,true]);
     assert.equal(await page.inputValue('#scope'),'inside');
-    assert.match(await page.textContent('#stat'),/^4,646 scene roofs$/);
+    assert.match(await page.textContent('#stat'),/^4,649 scene roofs$/);
     assert(await page.evaluate(()=>current.inside&&eligible.includes(index)));
     const inside=await page.evaluate(()=>['r','s','b'].map(k=>site[k].map(t=>t.inside)));
-    assert.deepEqual(inside.map(list=>list.filter(Boolean).length),[278,5090,4646]);
+    assert.deepEqual(inside.map(list=>list.filter(Boolean).length),[278,5090,4649]);
     const gate=await page.evaluate(()=>{
       const g=site.b.find(t=>t.p[0][0]===-445.4&&t.p[0][1]===818.35);
       return [g.inside,g.matches.length,g.road,...g.pose];
@@ -37,6 +37,13 @@ const {pathToFileURL}=require('node:url');
     assert.ok(Math.abs(gate[3]+452)<.4&&gate[4]>818&&gate[4]<831&&Math.abs(gate[5]-90)<5);
     assert.equal(inside[0][622],true);
     assert.equal(inside[0][1064],false);
+    // Both court wings are inside the estate, although their best
+    // geometric sightlines come from a road crossing the boundary.
+    assert.equal(inside[0][688],false);
+    assert.deepEqual(await page.evaluate(()=>[5393,5394].map(i=>{
+      const roof=site.b[i];
+      return [roof.p[0],roof.inside,roof.road,roof.f,roof.matches.length];
+    })),[[[674,256],true,688,2,0],[[751,255],true,688,2,0]]);
     // 祈福天湖路 leaves the estate between two in-bound vertices.
     assert.equal(inside[0][687],false);
     for(const [i,name] of ['roads','footprints','roofs'].entries()){

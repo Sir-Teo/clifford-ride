@@ -58,7 +58,7 @@ function build(){
 }
 test('the gate, sign brackets and edge posts preserve the side drive and both walking approaches',()=>{
   const {posts,labels,boxes}=build();
-  assert.equal(labels.length,4);
+  assert.equal(labels.length,5);
   for(const [x,y,z] of boxes)assert.ok(inside(x,z)&&Number.isFinite(y));
   for(const [x,z,w,d] of posts){
     const radius=Math.hypot(w,d)/2;
@@ -72,10 +72,21 @@ test('the gate, sign brackets and edge posts preserve the side drive and both wa
     opts.draw(new Proxy({fillText:t=>words.push(t)},{get:(g,k)=>g[k]??(()=>{})}),w*240,h*240);
   assert.equal(words.filter(s=>s==='COLLEGE ROAD').length,2);
   assert.equal(words.filter(s=>s==='学院路').length,2);
+  assert.equal(words.filter(s=>s==='20').length,3);
   for(const row of [[231.4,81.6],[231.1,96.6]]){
     const tree={x:row[0],z:row[1],k:0};collegeVerge(tree);
     assert.ok(inside(tree.x,tree.z)&&W.roadGap(tree.x,tree.z)>2.2);
   }
+});
+
+test('the east-facing 20 and garden desk stay on the divider beside the side lane',()=>{
+  const {posts,labels,boxes}=build();
+  const [,x,y,z,yaw,w]=labels.find(([,x,y,z])=>x>226&&x<229&&z>81&&z<82);
+  assert.ok(Math.sin(yaw)>.97&&Math.cos(yaw)>0&&w>.6);
+  assert.ok(y-ground(x,z)>2.3&&y-ground(x,z)<2.6);
+  const desk=posts.find(([x,z])=>collegePad(x,z)&&z>77&&z<78);
+  assert.ok(desk&&desk[0]-desk[2]/2>226.3);
+  assert.ok(boxes.some(([x,y,z,w])=>x>229&&x<231&&z<81&&w>.5&&y-ground(x,z)>6));
 });
 
 test('yellow hatching remains above the sloping road and short of the zebra and table',()=>{

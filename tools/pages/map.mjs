@@ -1,3 +1,6 @@
+import {ridgeClear} from '../../ridge-court.js';
+import {strandEdge} from '../../ridge-garden.js';
+import {ridgePools,roundCourt} from '../../ridge-court-plan.js';
 import {kangyiAddresses} from './kangyi.mjs';
 import {entryRoof} from '../../qingyi-entry.js';
 // Bake only what the WebGL-free planner draws or queries. Run after grading
@@ -60,6 +63,11 @@ function sitePlans(){
   const strip=(rows,edge)=>[...rows.map(r=>edge(r,-1)),...rows.map(r=>edge(r,1)).reverse()];
   const oval=(x,z,w,d)=>Array.from({length:24},(_,i)=>
     [x+w*Math.cos(Math.PI*i/12),z+d*Math.sin(Math.PI*i/12)]);
+  if(world.D.ridgeCourt){
+    for(const p of [...ridgePools,strandEdge])add('pool',p);
+    add('court',oval(...roundCourt,10.4,10.4));
+    add('roundel',oval(...roundCourt,5.7,5.7));
+  }
   if(world.D.kornvilleEntry)add('pool',kornvillePoolRing);
   if(world.D.shan){
     const [x,z,X,Z]=square;
@@ -141,10 +149,12 @@ export function snapshot(){
   if(D.haiqingAnnex)floorsByRoof.push(2); // white building west of 457 in 海晴居
   if(D.haiqingCorner)floorsByRoof.push(2); // estimated from the louvred roof on 459
   if(D.kangyiFirst)floorsByRoof.push(4); // estimated from four tiers beside 康怡一街
+  if(D.ridgeCourt)floorsByRoof.push(2,2);
   // A sparse survey of canopy positions keeps the vector map independent
   // of the 3D instance list. Retain one tree per occupied 12 m square.
   const trees=[],cells=new Set();
   for(const [x,z,k] of D.items)if(k===0||k===1){
+    if(D.ridgeCourt&&ridgeClear(x/10,z/10))continue;
     const cell=Math.floor(x/120)*1024+Math.floor(z/120);
     if(cells.has(cell))continue;
     cells.add(cell);

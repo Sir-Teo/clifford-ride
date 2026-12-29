@@ -2,6 +2,7 @@
 // distinguishes two stands of trees from the scraped areas between.
 // These are site tracks, deliberately absent from the cycling network.
 import {shedRing,eastShed} from './east-shed.js';
+import {onWorksCorner} from './east-works-corner.js';
 
 const sum=p=>p?.reduce((h,n)=>Math.imul(h,31)+n|0,0);
 export function eastWorksModel(d){
@@ -36,7 +37,7 @@ export const tracks=[
   [[1016,-669],[1064,-692],[1106,-752],[1138,-813]]
 ];
 export function worksBlocked({x,z,k},inside){
-  return k<3&&x>=840&&x<=1155&&z>=-914&&z<=-627&&inside(worksRing,x,z);
+  return k<3&&(onWorksCorner(x,z)||(x>=840&&x<=1155&&z>=-914&&z<=-627&&inside(worksRing,x,z)));
 }
 export function worksTrees({inside,rng,roadGap}){
   const out=[],r=rng(51182);
