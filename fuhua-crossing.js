@@ -2,6 +2,10 @@
 // the service lanes. All dimensions are in metres, +Z points south.
 import {wings,junctionLevel,approaches,officeAxis} from './fuhua-junction.js';
 
+// January 2021 Baidu 09004800122101261342316465A, tiles 4_4–4_11.
+// The cars nose towards the palms. The stripe angle and the width of
+// the aisle behind them are fitted to the compressed junction.
+const bayX=607.58,yaw=-1.2,bays=[-957.96,-952.43,-946.99];
 const up=[0,1,0],uv=[[0,0],[0,1],[1,1],[1,0]];
 export function crossingPaving(W){
   // The isolated building viewer omits the road paint atlas.
@@ -103,9 +107,10 @@ export function crossingPaving(W){
     const x=611.43+i*1.025;
     stripe(x,-963.36,x,-960.48,.487);
   }
-  for(let i=0;i<6;i++){
-    const z=-959.49+i*2.7;
-    stripe(606.6,z,611.15,z,.105);
+  for(const z of bays)for(const offset of [-1.37,1.37]){
+    const line=x=>z+offset+(x-bayX)/Math.tan(yaw);
+    const x=z===bays[2]&&offset>0?605.43:604.89;
+    stripe(x,line(x),610.09,line(610.09),.105);
   }
   for(const x of [592.91,599.55,602.59])stripe(x,-930.2,x,-920,.11);
   for(const x of [591.3,594.56,598.1,601.14,604.11]){
@@ -166,39 +171,44 @@ export function junctionEdges(W){
       }
     }
   }
-  island([[-960.83,604.18,605.95],[-960.26,604.04,606.35],[-944.74,604.82,606.68],
+  island([[-960.83,603.58,604.44],[-960.26,603.35,604.74],[-944.74,603.52,604.82],
     [-943,605.07,610.85],[-936,606.36,611.4],[-919,606.38,611.36],
     [-916.6,607.9,611],[-915.37,609.22,610.71],[-915.03,609.7,610.31]],true);
   island([[-893.15,610.31,612.6],[-892.73,609.95,613.21],[-890,607.22,615.03],
     [-886,607.31,615.03],[-881,607.7,614.4],[-879.9,608,614.26]],true);
   for(let i=0;i<9;i++){
     const z=-959.13+i*4.66;
-    plant(i<4?605.21+.14*i:608.23,z,1,.77+.034*(i%3),.34);
+    plant(i<4?604.04+.03*i:608.23,z,1,.77+.034*(i%3),.34);
   }
   for(let i=-17;i<22;i++)for(const side of [-1,1]){
-    const x=i< -1?605.64+.033*i+side*.45:608.3+side*.67;
+    const x=i< -2?604.14+.007*i+side*.35:i===-2?606.04+side*.49:608.3+side*.67;
     plant(x,-941.69+1.01*i,2,.67,.32,i%5?[.92,1.11,.74]:[2.9,.6,1.1]);
   }
   for(const z of [-887.9,-882.4]){
     plant(609.01,z,1,.71,.34);
     for(let j=0;j<5;j++)plant(608.6,z+j*.68-1.62,2,.67,.35);
   }
-  // White concertina barrier between the bays and the side access.
-  for(let i=0;i<=18;i++){
-    const z=-961+i*1.94,x=611.26+.014*(z+961),y=W.ground(x,z);
-    W.box('metal',x,y+.12,z,.078,.784,.075,'#eeeeeb');
-    W.box('metal',x,y+.088,z,.319,.12,.27,'#444948');
-    if(i===18)break;
-    for(const sign of [-1,1]){
-      for(const h of [.42,.797])
-        W.box('metal',x+.02*sign,y+h+.047,z+.97,.041,.036,1.942,'#e5e8e6',0,-.054);
-      W.box('metal',x+.028*sign,y+.65,z+.97,.036,.042,2.012,'#ebede4',0,-.054+sign*.237);
+  // Fan the northern fence out around the manoeuvring aisle, returning
+  // to the club-side island below the last bay. Leave the service lane
+  // east of the fence open along its entire length.
+  const fence=[[613.31,-959.38,0],[613.31,-945.48,7],[611.56,-939.66,3],[611.75,-926.08,7]];
+  for(let j=1;j<fence.length;j++){
+    const [a,b]=fence[j-1],[A,B,n]=fence[j];
+    const dx=(A-a)/n,dz=(B-b)/n,L=Math.hypot(dx,dz),h=Math.atan2(dx,dz);
+    W.solid((a+A)/2,(b+B)/2,.148,L*n,h);
+    for(let i=0;i<n+(j===fence.length-1);i++){
+      const x=a+i*dx,z=b+i*dz,y=W.ground(x,z);
+      W.box('metal',x,y+.12,z,.078,.784,.075,'#eeeeeb',h);
+      W.box('metal',x,y+.088,z,.319,.12,.27,'#444948',h);
+      if(i===n)break;
+      for(const sign of [-1,1]){
+        for(const v of [.42,.797])
+          W.box('metal',x+dx/2+.02*sign,y+v+.047,z+dz/2,.041,.036,L+.002,'#e5e8e6',h,-.054);
+        W.box('metal',x+dx/2+.028*sign,y+.65,z+dz/2,.036,.042,L+.072,'#ebede4',h,-.054+sign*.237);
+      }
     }
   }
-  W.solid(611.506,-943.53,.148,34.94,.014);
-  for(const z of [-957.96,-952.43,-946.99]){
-    plants.push({x:608.72,z,s:Math.PI/2,k:4});
-  }
+  for(const z of bays)plants.push({x:bayX,z,s:yaw,k:4});
   for(const x of [641.9,647.05,652.2,662,667.2,672.37,677.58,682.71,687.86,693.04,698.22,703.42]){
     const z=officeAxis(x),y=W.ground(x,z)+.151;
     W.box('metal',x,y-.02,z,.303,.056,.303,'#252628');

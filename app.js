@@ -371,12 +371,13 @@ import {hupanSouth} from './hupan-south.js';
 import {hupanCars} from './hupan-cars.js';
 import {hupanStreet,oldHupanPlant,sceneBuildings} from './hupan-site.js';
 import {gardenCar} from './garden-cars.js';
-import {obstructedParking} from './parking-clearance.js';
+import {obstructedParking,duplicateBay} from './parking-clearance.js';
 import {poseParkedCars,parkedModel} from './parking-pose.js';
 import {prepareRollingWheels,movingPose} from './wheels.js';
 import {neighbourhoodSound} from './neighbourhood-sound.js';
 import {trafficSound,roadNoise,driveSound} from './traffic-sound.js';
 import {lawnPlay} from './school-lawn-play.js';
+import {carAccess} from './car-access.js';
 import {makePlayerCar} from './player-car.js';
 import {driver,schoolDrive} from './player-drive.js';
 import {dashboard} from './player-dashboard.js';
@@ -876,7 +877,7 @@ const onPrivateGround=t=>
   (D.fireStation&&atFireStation(t))||(D.serviceHall&&atServiceHall(t));
 const occupiedByPost=obstructedParking(D.items);
 const bays=(D.bays||[]).filter(([x,z,s])=>
-  !occupiedByPost(x,z)&&!(D.kangyi&&kangyiArcBay(x/10,z/10))&&
+  !duplicateBay(x,z)&&!occupiedByPost(x,z)&&!(D.kangyi&&kangyiArcBay(x/10,z/10))&&
   !onPrivateGround({x:x/10,z:z/10,k:4,s:s/100})&&
   !(D.equ&&equBlocked({x:x/10,z:z/10,k:4}))&&
   !(D.aqu&&aquBlocked({x:x/10,z:z/10,k:4}))&&
@@ -1549,6 +1550,15 @@ performance.mark('I-stand');
 D.items=[];
 const types=Array.from({length:6},()=>[]);
 for(const item of items)types[item.k].push(item);
+// Keep the original paint sequence and make indices when removing a
+// redundant car where a generated row overlaps a perpendicular bay.
+let skipped=0;
+types[4]=types[4].filter((t,i)=>{
+  if(duplicateBay(t.x*10,t.z*10)){skipped++;return false}
+  if(skipped){t.samplePaint=(t.samplePaint||0)+skipped;skipped=0}
+  t.parkModel=parkedModel(t,i);
+  return true;
+});
 const by=types.map(mk);
 types.length=0;
 const PAINT=['#e9e9e6','#1d1f21','#b3262b','#2f5f8f','#7fb8a8','#d9c9a8','#5a5d60'];const CAR=['#f4f4f2','#f4f4f2','#c9ccd0','#1b1c1f','#3c4046','#7d1f1f','#2c4f7c','#b9d6cd'];
@@ -1562,6 +1572,7 @@ const fuhua=mall&&!compact?fuhuaLighting(W.mats,ground):null;
 wetRoads(W.mats,weather.wet,weather.clock,impact);
 performance.mark('I-by');
 by.forEach((o,k)=>o.a.forEach((t,i)=>{
+  if(k===4)t.slot=i;
   const s=k===2?t.s*.85:k<3?t.s:1;
   const y=t.deckY??t.y??(k>3?surf(t.x,t.z):ground(t.x,t.z)+(t.lift??0)-(k<3?.08:.02));
   // Fit surveyed silhouettes after drawing the usual variation, keeping
@@ -1590,7 +1601,10 @@ function indexFootprint(p){
   bldH.put(Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z),p);
 }
 for(const b of sceneBuildings(D))if(b!==W.metroSite.underground&&!replacedGardenBuilding(b)){
-  const p=W.pts(b[4]);
+  // The open undercroft already has solid columns and stairwells.
+  // Match the replacement block in world.js, not the old market outline.
+  if(b===D.zhongfu?.garage)continue;
+  const p=b===D.zhongfu?.old?D.zhongfu.west:W.pts(b[4]);
   indexFootprint(mall&&b===D.buildings[925]?westRing(wonderCourtRing(p)):p);
 }
 for(const b of D.yuzheng?.plan??[])indexFootprint(W.pts(b[4]));
@@ -1668,7 +1682,7 @@ function overheadCars(cars,x,z,limit,radiusSq){
   let count=0;
   for(let i=0;i<cars.length;i++){
     const car=cars[i],dx=car.x-x,dz=car.z-z,d=dx*dx+dz*dz;
-    if(d>=radiusSq)continue;
+    if(d>=radiusSq||car.taken)continue;
     carRange[i]=gardenCars.has(car)?-1:d;
     carOrder[count++]=i;
   }
@@ -1756,7 +1770,8 @@ function bucket(x,z,mode,altitude){
     streetView.reset();
     bx=x;bz=z;bm=mode;
     for(const {car,body} of localCars)
-      body.visible=!air&&Math.hypot(car.x-x,car.z-z)<150*q;
+      body.visible=!car.taken&&!air&&Math.hypot(car.x-x,car.z-z)<150*q;
+    access.update(x,z,air);
     const horizon=compact?1080:undefined;
     for(const canopy of canopyTiles)canopy(x,z,mode,MI,horizon);
     distantPalms(x,z,mode,MI,horizon);
@@ -1924,7 +1939,27 @@ const avatar=createWalker(W,()=>readyToDress);
 S.add(avatar.root);
 for(const root of [avatar.root,sun,hemi])root.traverse(o=>{o.layers.enable(teachingLayer);o.layers.enable(secondaryLayer);o.layers.enable(recreationLayer);o.layers.enable(passageLayer);o.layers.enable(southLayer)});
 const currentRoom=()=>(player.z< -300?door?.wing.location(player):null)||door?.teaching(player.z,player.x).location(player);
-const driving=driver({model:makePlayerCar({S,CARS}),nearRoad,clearFoot,
+// The door action is local to the pedestrian. Keep aerial Drive as a
+// quick start and reject cars behind a fence or on a different floor.
+const access=carAccess({S,CARS,compact,things:thingH,traffic:veh,batches:vcar,parked:by[4],locals:localCars,
+  refresh(){bx=Infinity;shK=''},
+  reachable(p,x,z,source){
+    const y=source.y??(source.slot!=null?by[4].m[16*source.slot+13]:surf(x,z));
+    if(Math.abs(y-p.y)>1.1)return false;
+    const dx=x-p.x,dz=z-p.z;
+    for(const [a,b,c,d] of wallH.get(p.x+dx*.5,p.z+dz*.5)){
+      const u=c-a,v=d-b,k=dx*v-dz*u;
+      if(!k)continue;
+      const t=((a-p.x)*v-(b-p.z)*u)/k,w=((a-p.x)*dz-(b-p.z)*dx)/k;
+      if(t>0&&t<1&&w>=0&&w<=1)return false;
+    }
+    return !blocked(p.x+dx*.5,p.z+dz*.5);
+  }});
+const driving=driver({access,
+  trunk(x,z){
+    for(const item of thingH.get(x,z))if(item.k<2&&(item.x-x)**2+(item.z-z)**2<.81)return true;
+    return false;
+  },model:makePlayerCar({S,CARS}),nearRoad,clearFoot,
   blocked:(x,z)=>D.mingwang&&mingwangStairs(x,z)||blocked(x,z),
   inWater:W.inWater,ground,lift,surf,veh,trafficOffset:laneOffset});
 const dash=dashboard();
@@ -2646,12 +2681,12 @@ function ui(){
   $('bRideHere').hidden=!air||!!fly||garden;
   menu.update(lang,air&&!fly);$('tools').hidden=paused;$('hud').hidden=air;$('bMap').textContent=air?L('back'):(lang==='zh'?'鸟瞰':'Fly');$('bMap').hidden=air&&!placed;syncDriveUI();
 }
-function syncDriveUI(){
-  const active=driving.active,air=mode==='air',zh=lang==='zh',car=driving.car;
-  const near=car&&!air&&Math.hypot(car.x-player.x,car.z-player.z)<8;
+function syncDriveUI(near=mode==='ride'&&!driving.active&&!!driving.nearby(player)){
+  const active=driving.active,air=mode==='air',zh=lang==='zh';
   const btn=$('bDrive');
   btn.hidden=!!fly||atGarden||air&&!!stopHash||!air&&!active&&
     !!(upstairs||player.tunnel||door?.inside(player.x,player.z));
+  btn.toggleAttribute('data-car',active||near);
   const label=active?(zh?'下车':'Exit car'):near?(zh?'上车':'Get in'):(zh?'驾驶':'Drive');
   if(btn.textContent!==label){btn.textContent=label;btn.title=label+' (F)'}
   $('bRun').hidden=air||active;
@@ -2898,9 +2933,11 @@ function hud(){
     $('zone').textContent=directions(room,room.body,lang==='zh')||(lang==='zh'?'沿指针走回出口':'Follow the arrow to the exit');
     return;
   }
-  const key=[driving.active,player.x,player.z,player.h,Math.abs(look.y)<.02,lang,trailTarget?.id,door?.wing.storey(player),finds?.got.size,player.on?.r?.i].join();
+  // Passing cars change the action even with a stationary walker.
+  const nearCar=!driving.active&&!!driving.nearby(player);
+  const key=[driving.active,nearCar,player.x,player.z,player.h,Math.abs(look.y)<.02,lang,trailTarget?.id,door?.wing.storey(player),finds?.got.size,player.on?.r?.i].join();
   if(key===miniKey)return;
-  miniKey=key;syncDriveUI();
+  miniKey=key;syncDriveUI(nearCar);
   const school=door&&nearestStop(player.x,player.z,!graduationWalk);
   const street=door&&streetStop(player.x,player.z);
   const guide=trailTarget&&trailGuide(trailTarget,player,door.wing,lang);

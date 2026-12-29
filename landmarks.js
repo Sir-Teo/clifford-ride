@@ -28,6 +28,7 @@ import {kerbCut} from './breeze-kerb.js';
 import {clubCut} from './club-parking.js';
 import {yiyunCut} from './yiyun-parking.js';
 import {shadeApron,southRow} from './luyi-east-parking.js';
+import {occupiedVerge} from './parking-clearance.js';
 import {benchCut} from './xiaofeng-parking.js';
 import {releasePaint} from './static-paint.js';
 import {metroApproach} from './metro-b-approach.js';
@@ -1093,6 +1094,7 @@ function streets(compact=false){
       slab('crack',a[0]-a[3]*o,a[1]+a[2]*o,tx,tz,width,s,y+.008,[[u+.01,v+.01],[u+.49,v+.01],[u+.49,v+.49],[u+.01,v+.49]],[1,1,1])}
     if(!compact&&q.s&&q.len>60&&q.c<7)for(let d=22+r()*20;d<q.len-15;d+=48+r()*30){const a=W.at(q,d),s=r()<.5?-1:1,o=s*(q.w/2+1.85),x=a[0]-a[3]*o,z=a[1]+a[2]*o;if(inBld(x,z)||roadGap(x,z)<1.4)continue;const g=ground(x,z)+W.roadY(q.c)+.1,ry=Math.atan2(a[3]*s,-a[2]*s),L=(u,v)=>[x+Math.cos(ry)*u+Math.sin(ry)*v,z-Math.sin(ry)*u+Math.cos(ry)*v];
       const bench=r()<.55;
+      if(occupiedVerge(x,z))continue;
       // Keep the gate opposite 331 open, including the through pavement.
       if(q.i===5&&q.n==='环湖南路'&&x>379&&x<389&&z>863&&z<865)continue;
       if(W.D.hujing&&southBayCut(q.i,x,z))continue;

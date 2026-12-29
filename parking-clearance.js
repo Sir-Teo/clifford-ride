@@ -3,6 +3,26 @@
 // Use one exclusion for the body, bay paint, apron and dropped kerb.
 import {spatialHash} from './navigation.js';
 
+// Duplicate generated bays across five corners. Keep the continuous row
+// at each corner. Coordinates are survey decimetres.
+export function duplicateBay(x,z){
+  return x===-1622&&z===4753||x===4620&&z===-10407||x===-3022&&z===-8298||
+    x===-1984&&z===-6240||x===-1355&&z===4853;
+}
+
+// Occupied spaces on the two Haiqing rows, the avenue and Fuyi Road
+// that share a verge with generated street furniture in the full build.
+// Checking these centres avoids building a second copy of the parking
+// index before the local bay generators have populated the street.
+const sharedVerge=[
+  [-783.4,173.3],[-796.6,242.1],
+  [-137.2,-363.8],[-138.1,-311.6],[-144.9,280.5],[-144.9,338.5],
+  [-481.8,210.7],[-487.1,287.4],[-486.6,482.8],[-486.2,614.5]
+];
+export function occupiedVerge(x,z){
+  return sharedVerge.some(([a,b])=>(a-x)**2+(b-z)**2<2.8**2);
+}
+
 export function obstructedParking(rows){
   const spaces=spatialHash(6),excluded=new Set();
   for(const [x,z,k,a] of rows){

@@ -79,6 +79,9 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 }
 #tools button,#pause button,#places button{background:none;min-width:44px;min-height:44px;padding:0 12px;border-radius:22px;white-space:nowrap;font-size:15px;flex:none}
 #tools #bDrive,#pause #resume,#places button[aria-pressed=true]{background:#eef7ef;color:#143931;font-weight:600}
+@media (hover:hover) and (pointer:fine) and (min-width:740px){
+  #bDrive[data-car]::before{content:"F";display:inline-block;margin-right:7px;padding:1px 5px;border:1px solid #739489;border-bottom-width:2px;border-radius:5px;font:600 12px/16px system-ui;vertical-align:1px}
+}
 #tools #bRideHere{color:#fff1bf;font-weight:600}
 #tools button:hover,#pause button:hover,#places button:hover,#tools button[aria-pressed=true]{background:#34695c}
 #tools button:focus-visible,#places button:focus-visible,#pause button:focus-visible{outline-offset:-3px}

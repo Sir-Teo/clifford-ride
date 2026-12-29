@@ -157,3 +157,18 @@ Serve the unbundled checkout locally, set `RIDE_URL` and `CHROMIUM_PATH`, then r
 | Touch WebKit 540 × 960, compact | 18,548,803 | 18,020,189 | 2.85% | 8,742 → 8,713 |
 
 All 32 pairs matched byte for byte in RGBA with no WebGL errors. Individual views can vary in draw calls. These totals measure submitted geometry. Frame time and device memory were not measured.
+
+## Wall tests for large street views
+
+An opaque building may hide several parts of a [static batch](../static-range.js). For each side of its projected outline, [batchWalls](../wall-view.js) checks the corner of the batch farthest *inside* that side. If even this corner falls outside, the wall cannot hide anything in that batch. Remaining walls still get the full five-plane test for every candidate range. The temporary list is reused. This applies to full-profile batches with at least 24 ranges and over 4,000 triangles. Compact, close trim, terrain and shadow passes retain the direct check. The extra filtering showed no consistent benefit in portrait WebKit.
+
+The table measures CPU time for the range callbacks in desktop Chromium at 1032 × 632. Each comparison used the same loaded meshes and camera, alternating the two selectors in runs of 100 small yaw steps. Values are medians after warm-up in milliseconds per selection pass. They exclude GPU time and other frame work.
+
+| Looking along the street | Before | After |
+| --- | ---: | ---: |
+| [A区 west](../index.html#survey/928/-167.73/270/-6/66/2.37) | 1.313 | 1.065 |
+| [Tianhu west](../index.html#survey/1241.4/232/270/-5/66/2.37) | 1.224 | 0.805 |
+| [B区 east](../index.html#survey/692/-85/89/-5/66/2.37) | 0.462 | 0.388 |
+| [Mall approach](../index.html#survey/833/-749/263/-6/66/2.37) | 0.823 | 0.694 |
+
+The [wall tests](../tests/wall-view.test.mjs) compare direct and filtered decisions at the centres and corners of 897 boxes. For the four views above, paired renders with fresh shadows also matched every pixel, triangle count and draw count in Chromium and 390 × 844 touch WebKit. The mall comparison used night lighting.

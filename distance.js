@@ -170,7 +170,7 @@ export function selectBand(layer,x,z,near,far,orbit,eye){
     const end=Math.min(start+stride,A.length);
     for(let i=start;i<end;i++){
       const p=A[i],dx=p.x-x,dz=p.z-z,d=dx*dx+dz*dz;
-      if(d<lo||d>=hi)continue;
+      if(d<lo||d>=hi||p.taken)continue;
       if(orbit&&closeToOrbit(eye,p)!==(layer.near===0))continue;
       instances.add(i);
       if(++count===max)return;

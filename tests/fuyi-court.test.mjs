@@ -71,6 +71,24 @@ test('the mast, entrance, approach, plants and full parking footprint stay insid
     }
 });
 
+test('the last two bays north of the exit mast can reverse past the hedge',()=>{
+  const hedge=[],solids=[],batch=new W.Buf();
+  courtFurniture({...W,walls:[],buf:()=>batch,cyl(){},sign(){},
+    box:(m,x,y,z,w,h,d)=>{if(m==='hedge'&&w===4.73&&z>374&&z<377)hedge.push([x,z,w,d])},
+    solid:(...rect)=>solids.push(rect)});
+  assert.equal(hedge.length,1);
+  const [x,z,w,d]=hedge[0];
+  assert.ok(z-d/2>374.78&&Math.abs(z+d/2-376.34)<1e-6);
+  assert.ok(solids.some(rect=>rect.every((v,i)=>v===hedge[0][i])));
+  const pair=cars.filter(([X,Z])=>Z===3735&&Math.abs(X+4841)<30);
+  assert.deepEqual(pair.map(t=>[t[0],t[3],D.qiBays.paint.get(t).parkModel]),[[-4869,157,1],[-4814,-157,2]]);
+  for(const [X,Z,,angle] of pair)for(let i=-42;i<=13;i++){
+    const a=X/10+i*.2*Math.sin(angle/100),b=Z/10+i*.2*Math.cos(angle/100);
+    const gap=Math.hypot(Math.max(0,Math.abs(a-x)-w/2),Math.max(0,Math.abs(b-z)-d/2));
+    assert.ok(gap>1.07,[a,b,gap].join());
+  }
+});
+
 test('both rows and kerbside pockets clear the bus lane without parking avoidance',()=>{
   const blocked=obstructedParking(D.items),things=spatialHash(8);
   assert.equal(line.length,74);

@@ -40,10 +40,13 @@ function mast(W,[x,z]){
   solid(x,z,villa?5.85:5.79,6.46);
   // The green trace in the recent aerials broadens around the mast.
   for(const d of [-4.8,4.52]){
-    const h=ground(x,z+d);
-    box('hedge',x,h-.066,z+d,4.73,.682,2.28,[.62,.78,.35]);
-    for(const t of [-1,1])box('hedge',x+t*1.31,h+.49,z+d,.974,.703,.972,[.31,.51,.23]);
-    solid(x,z+d,4.73,2.28);
+    // The last pair of bays at the exit runs to z 374.78. Set the
+    // hedge back from that stripe while keeping its tower-side edge.
+    const cut=z===exitTower[1]&&d<0?.9:0;
+    const Z=z+d+cut/2,depth=2.28-cut,h=ground(x,Z);
+    box('hedge',x,h-.066,Z,4.73,.682,depth,[.62,.78,.35]);
+    for(const t of [-1,1])box('hedge',x+t*1.31,h+.49,Z,.974,.703,.972,[.31,.51,.23]);
+    solid(x,Z,4.73,depth);
   }
   if(villa){
     // A taller grey plate hangs between blue and green on the

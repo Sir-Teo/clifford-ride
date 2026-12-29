@@ -4,6 +4,8 @@ import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {fitsJunction,inJunction,junctionLevel,junctionController,officeAxis} from '../fuhua-junction.js';
 import {fuhuaSurface,fuhuaEdges,fuhuaPaving} from '../fuhua-paving.js';
+import {driveStep} from '../player-drive.js';
+import {segmentDistance} from '../navigation.js';
 import {crossingPaving,junctionEdges} from '../fuhua-crossing.js';
 import {junctionSignals,masts} from '../fuhua-signals.js';
 
@@ -115,17 +117,51 @@ test('the parking bays clear the islands, entrance lane, and white fence',()=>{
   assert.ok(walls.length>=30);
   for(const {x,z,s} of cars){
     assert.ok(inJunction(x,z));
-    assert.equal(s,Math.PI/2);
+    assert.ok(Math.sin(s)<-.9&&Math.cos(s)>.3);
     for(const [a,b,c,d] of walls){
       if(Math.max(b,d)<z-1||Math.min(b,d)>z+1)continue;
       assert.ok(Math.max(a,c)<x-2||Math.min(a,c)>x+2);
     }
     assert.ok(planting.every(p=>p.k===4||Math.abs(p.x-x)>2.1||Math.abs(p.z-z)>1));
   }
-  assert.ok(solids.some(([x,z,w,d])=>x>611&&x<612&&d>34&&w<.2));
+  const fence=solids.filter(([x,z,w,d])=>x>611&&x<614&&z< -925&&d>5&&w<.2);
+  assert.equal(fence.length,3);
+  assert.ok(fence.reduce((n,[,,,d])=>n+d,0)>33);
+  assert.ok(fence.every(([x,z,w,d,h])=>x+d*Math.abs(Math.sin(h))/2+w/2<614.5-1.05));
   for(let z=-960;z<=-919;z++){
     assert.ok(inJunction(614.5,z)&&inJunction(593,z));
     assert.ok(!inJunction(580,z));
+  }
+});
+
+test('all three bays reverse north between the parked cars and the white fence',()=>{
+  const cars=planting.filter(t=>t.k===4),edges=walls.slice(),out=[];
+  for(const [x,z,w,d,h] of solids)if(x>611&&z< -925&&d>5){
+    const u=d*Math.sin(h)/2,v=d*Math.cos(h)/2;
+    edges.push([x-u,z-v,x+u,z+v,w/2]);
+  }
+  // Probe both ends of the fleet wheelbase range. Keep the other two
+  // cars in their stalls and check the clearance at every physics step.
+  for(const t of cars)for(const rear of [1.269,1.454]){
+    const car={x:t.x,z:t.z,h:Math.PI-t.s,v:0,steer:0};
+    function clear(x,z,h){
+      for(const o of [-1.71,0,1.71]){
+        const X=x+o*Math.sin(h),Z=z-o*Math.cos(h);
+        for(const [a,b,c,d,r=0] of edges)
+          assert.ok(segmentDistance(X,Z,[a,b],[c,d],out)>1.05+r,[X,Z,a,b].join());
+        for(const q of cars)if(t!==q){
+          const u=X-q.x,v=Z-q.z;
+          assert.ok(Math.abs(u*Math.sin(q.s)+v*Math.cos(q.s))>3.45||
+            Math.abs(u*Math.cos(q.s)-v*Math.sin(q.s))>1.99,[t.z,X,Z,q.z].join());
+        }
+      }
+      return true;
+    }
+    for(let i=0;i<310&&car.x>598;i++){
+      const steer=car.h>Math.PI+.075||car.z< -960.55&&car.h>Math.PI/2+.08?1:0;
+      driveStep(car,.05,{gas:-.42,steer,brake:false,wet:0},clear,rear);
+    }
+    assert.ok(car.x<=598&&car.z< -962&&car.z> -970);
   }
 });
 

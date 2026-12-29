@@ -168,7 +168,7 @@ function garden(e){
   for(const [i,[x,z,k,s]] of [
     [-1101,421,1,1.17],[-1095.7,426.9,1,1.11],[-1090,425.9,1,.99],
     [-1120.16,432.13,1,.78],[-1120.22,437.94,1,.86],[-1122.2,427.65,1,1.28],
-    [-1096.9,443.5,0,.84],[-1098.56,446.99,0,.87]
+    [-1096.9,443.5,0,.84],[-1098.56,446.38,0,.87]
   ].entries())items.push({x,z,k,s,azimuth:i*.842,stretch:1.07,c:[.87,.96,.75]});
   // Palms behind the angled cars, opposite a low clipped border.
   for(const side of [-1,1])for(let i=0;i<5;i++){

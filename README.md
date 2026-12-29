@@ -2,7 +2,9 @@
 
 [Explore Qifu](https://teozeng.dev/clifford-ride/) opens in 3D over 学院路 and Clifford School in Panyu. Drag to pan, pinch or scroll to zoom, then choose **Drive** or **Walk** near the centre of the screen. **Places** opens the destination list.
 
-[Drive south on 学院路](https://teozeng.dev/clifford-ride/#drive). Use **W** to accelerate, **S** to brake and reverse, **A / D** to steer and **Space** to brake. The arrow keys also work. Drag to look around. On a phone steer with your left thumb and use the pedals on the right. Press **F** or tap **Exit car** to park and step out. Your car stays on the minimap while you explore. Come back and press **F** to get in again. Choosing **Drive** farther away moves the car to a nearby road.
+[Drive south on 学院路](https://teozeng.dev/clifford-ride/#drive). Use **W** to accelerate, **S** to brake and reverse, **A / D** to steer and **Space** to brake. The arrow keys also work. Drag to look around. On a phone steer with your left thumb and use the pedals on the right. Press **F** or tap **Exit car** to park and step out.
+
+Walk up to a parked or passing car, face it and press **F** or tap **Get in**. A moving car keeps its speed. When two cars are close, turn toward the one you want. You can [try switching cars in 海晴居](index.html#bike/-622.4/251.64/1.57). The last car you drove appears on the minimap. Others stay where you left them until you reload. **Drive** still starts you on a nearby road if no car is in reach. Buses, scooters and inaccessible roof displays stay outside the [drivable fleet](docs/car-entry.md).
 
 Pass the [school-zone warning](docs/west-warning.md) on 学院路. For the short trip to classroom 105, stop before the [zebra crossing at Gate 5](docs/gate-five-corner.md). Leave the car and cross toward the school. Turn left to find the pedestrian gate and walk east through it. Beyond the canopy, turn left, then right onto the tree-lined walk. At 小广场 turn left and head north under the white 国际楼 gable and through the [glazed doors](docs/school-vestibule.md). Turn left before the two round pillars and follow the gallery to Room 105 on your right. You can return to the car along the same path.
 

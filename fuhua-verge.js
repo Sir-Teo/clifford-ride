@@ -47,7 +47,7 @@ export function fuhuaVerge(site){
   }
   // Five generic parked cars used to sit in moving traffic. Follow the
   // small angled group visible south of the span on the service side.
-  for(const [x,z,s] of [[585.6,-858.6,3.17],[586.8,-822.7,.04],
+  for(const [x,z,s] of [[585.6,-858.6,3.17],[586.8,-823.47,.04],
     [613.36,-820.4,1.03],[613.39,-815.3,1.03],[613.42,-809.7,4.17]]){
     items.push({x,z,s,k:4});
   }

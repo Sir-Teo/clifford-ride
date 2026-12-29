@@ -2,9 +2,10 @@
 // visible spans independently, keeping the original order within a bin.
 import * as T from './lib/three.module.min.js';
 import {dropUploadedArray,workArray} from './static-storage.js';
-import {collectWalls,wallView,hidden} from './wall-view.js';
+import {collectWalls,wallView,batchWalls,hidden} from './wall-view.js';
 const identity=new T.Matrix4(),matrix=new T.Matrix4(),local=new T.Frustum();
 const world=new T.Frustum();
+const nearbyWalls=[];
 // Through an open door only world-space batches beyond its edges can
 // appear. Keep both tests for narrow phones and oblique views.
 const throughDoor={intersectsBox:box=>world.intersectsBox(box)&&lastCamera.userData.streetView.intersectsBox(box)};
@@ -96,6 +97,9 @@ export function staticRange(mesh,name,work,compact=false) {
     smallTrim.has(name)?(compact?390:610):
     markings.has(name)?780:
     groundFinish.has(name)?(compact?800:1050):0;
+  // A per-batch wall shortlist pays off on large split draws. Keep
+  // compact and close trim on the direct test for their shorter scans.
+  if(!compact&&parts&&count>gap&&parts.length>=24)parts.filterWalls=true;
   bindRange(mesh,bounds,parts,count,reach);
 }
 
@@ -194,6 +198,7 @@ function bindRange(mesh,bounds,parts,count,reach=0){
     }
     if(outside(bounds,frustum,view))return geometry.setDrawRange(0,0);
     if(!parts)return geometry.setDrawRange(0,count);
+    if(view&&parts.filterWalls)view=batchWalls(bounds,view,nearbyWalls);
     // First discard the invisible prefix and suffix at no draw cost.
     let a=0,b=parts.length-1;
     while(a<=b &&outside(parts[a].box,frustum,view))a++;

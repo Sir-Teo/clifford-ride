@@ -1,0 +1,110 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as T from '../lib/three.module.min.js';
+import {spatialHash,roadIndex} from '../navigation.js';
+import {carAccess,closestCar} from '../car-access.js';
+import {driver} from '../player-drive.js';
+import {selectBand,bandBounds} from '../distance.js';
+import {duplicateBay} from '../parking-clearance.js';
+
+const open=()=>true;
+const put=(h,t)=>h.put(t.x-1.5,t.z-1.5,t.x+1.5,t.z+1.5,t);
+test('a facing change chooses between adjacent bays, including across negative cells',()=>{
+  const h=spatialHash(8),p={x:-8,z:-16,h:Math.PI/2};
+  const left={x:-10,z:-16,k:4,s:0},right={x:-6,z:-16,k:4,s:0};
+  put(h,left);put(h,right);put(h,{...p,k:5});
+  const bus={x:-8,z:-16,bus:true,h:1},far={x:-8,z:-12,h:0};
+  const pick=can=>closestCar(p,h,[bus,far],null,can);
+  assert.equal(pick(open),right);
+  p.h=-Math.PI/2;
+  assert.equal(pick(open),left);
+  assert.equal(pick((_,x)=>x> -8),right);
+  assert.equal(pick(()=>false),undefined);
+  assert.equal(closestCar(p,h,[{x:null,z:null,h:0}],null,open),left);
+});
+
+function context(){
+  const S=new T.Scene(),things=spatialHash(8),g=new T.BoxGeometry(2,1,4);
+  const CARS={cars:Array(8).fill([g,g]),still:new T.MeshBasicMaterial()};
+  const item={x:-8,z:0,s:Math.PI/2,k:4,slot:0,parkModel:7};
+  put(things,item);
+  const parked={a:[item],m:new T.Matrix4().makeTranslation(-8,0,0).elements,c:[.07,.15,.36]};
+  const f={batch:0,i:0,x:0,z:8,h:.6,v:3.4};
+  const m=new T.InstancedMesh(g,CARS.still,1);
+  m.setColorAt(0,new T.Color(.625,.25,.375));
+  g.setAttribute('plate',new T.InstancedBufferAttribute(new Float32Array([39]),1));
+  const access=carAccess({S,CARS,compact:false,things,parked,traffic:[f],batches:[m],locals:[],
+    refresh(){},reachable:open});
+  return {S,access,things,item,m,f};
+}
+
+test('a takeover retires the traffic pose and retains the rendered batch, speed, colour and plate',()=>{
+  const {access,f,m}=context();
+  const spot=access.nearby({x:0,z:6,h:Math.PI});
+  assert.equal(spot.k,0);
+  assert.equal(spot.v,3.4);
+  assert.equal(spot.h,Math.PI-.6);
+  const spec=access.take(spot);
+  assert.equal(spec.plate,39);
+  assert.deepEqual(spec.color.toArray(),[.625,.25,.375]);
+  assert.equal(f.x,null);
+  assert.equal(f.r,null);
+  assert.equal(m.instanceMatrix.array[0],0);
+});
+
+test('vacate every cell and LOD, return cars in shared batches, reclaim the exact row',()=>{
+  const {S,access,things,item}=context(),p={x:-9,z:1,h:1};
+  assert.equal(S.children.length,0);
+  const spot=access.nearby(p),spec=access.take(spot);
+  assert.equal(spec.k,7);
+  assert.deepEqual(spec.plate,{x:-8,z:0});
+  assert.equal(access.nearby(p),undefined);
+  for(const x of [-9,-7])for(const z of [-1,1])assert(!things.get(x,z).includes(item));
+  const a=[item,{x:4,z:1,k:4}],picked=[];
+  selectBand({o:{a,bounds:bandBounds(a)},max:1,instances:{add:i=>picked.push(i)}},0,0,0,80,false);
+  assert.deepEqual(picked,[1]);
+  for(let i=0;i<17;i++)access.leave({x:4*i,y:0,z:0,h:1,pitch:.06,bank:.02},spec,2.34);
+  access.update(0,0,false);
+  assert.deepEqual(S.children.map(m=>m.count),[16,1]);
+  const target=access.nearby({x:64,z:-1,h:Math.PI});
+  assert.equal(target.x,64);assert.equal(target.h,1);
+  assert.equal(access.take(target),spec);
+  access.update(0,0,false);
+  assert.equal(S.children.length,2);
+  assert.equal(S.children[1].visible,false);
+  assert.deepEqual([...S.children[0].geometry.attributes.savedPlate.array.slice(0,3)],[-8,0,-1]);
+});
+
+test('the original overlapping generated corners leave the continuous row in place',()=>{
+  for(const pair of [[-1622,4753],[4620,-10407],[-3022,-8298],[-1984,-6240],[-1355,4853]])
+    assert(duplicateBay(...pair));
+  assert(!duplicateBay(-1349,4835));
+});
+
+test('road margins skip repeated segment scans while keeping the same steering and stops',()=>{
+  function run(variable){
+    let calls=0,samples=0;
+    const r={p:[[0,50],[0,-200]],L:[0,250],len:250,w:10,c:4};
+    const {nearRoad}=roadIndex([r]);
+    const model={root:{},lighting:{},halfWidth:.97,halfLength:2.39,update(){}};
+    const d=driver({model,clearFoot:open,veh:[],ground:()=>0,lift:()=>0,inWater:()=>false,
+      blocked:()=>false,surf(){samples++;return 0},trafficOffset:(r,z,w)=>w,
+      nearRoad(...args){
+        calls++;
+        const n=nearRoad(...args);
+        return n&&variable?{...n,r:{...n.r,widths:true}}:n;
+      }});
+    const player={x:0,z:0,h:0,dist:0};
+    assert(d.enter(player,player,0));
+    const start=calls;
+    for(let i=0;i<80;i++)d.move(player,.05,{gas:1,steer:i<25?0:.64,brake:false,wet:0},0);
+    assert.equal(player.v,0);
+    const count=samples;
+    for(let i=0;i<30;i++)d.move(player,.05,{gas:0,steer:0,brake:true,wet:0},0);
+    assert.equal(samples,count);
+    return {calls:calls-start,car:d.car};
+  }
+  const exact=run(true),cached=run(false);
+  assert.deepEqual(cached.car,exact.car);
+  assert.ok(cached.calls<exact.calls*.4,[cached.calls,exact.calls]);
+});

@@ -1,6 +1,7 @@
 import * as T from './lib/three.module.min.js';
 import {prepareRollingWheels} from './wheels.js';
 import {turnLenses} from './indicators.js';
+import {gardenCar} from './garden-cars.js';
 
 // The built-in low-data model has four cylindrical wheels with unpainted
 // dark tyres and silver rims. Only the wrapped car gets the missing tags.
@@ -13,17 +14,39 @@ function lowWheels({position:p,color:c}){
   return kind;
 }
 
+// Keep the parked GPU hash in GLSL. A CPU approximation changes the
+// atlas cell on some GPUs. The original position stays fixed while driving.
+const hash='sin(dot(floor(instanceMatrix[3].xz*4.),vec2(12.9898,78.233)))*437.585';
+const numberAt=point=>hash.replace('instanceMatrix[3].xz',point);
+export function parkedPaint(still){
+  const material=still.clone(),key=still.customProgramCacheKey();
+  material.customProgramCacheKey=()=>key+'-saved-plate';
+  material.onBeforeCompile=(shader,renderer)=>{
+    still.onBeforeCompile.call(material,shader,renderer);
+    if(shader.vertexShader.includes(hash))
+      shader.vertexShader='attribute vec3 savedPlate;\n'+shader.vertexShader.replace(hash,
+        `savedPlate.z<0.?${numberAt('savedPlate.xy')}:savedPlate.z/64.+.004`);
+  };
+  return material;
+}
+
 // Keep the fleet's tint, reflections, lamp masks and animated shadows.
 // The high stop strip is placed on the sedan's rear glass. Its inboard
 // tail lenses light white when reversing. Neither edit affects traffic.
-function driverLights(material,level,reverse,sedan){
+function driverLights(material,level,reverse,sedan,origin){
   const compile=material.onBeforeCompile,key=material.customProgramCacheKey();
-  material.customProgramCacheKey=()=>key+'-driver';
+  material.customProgramCacheKey=()=>key+(sedan?'-driver-sedan':'-driver');
   material.onBeforeCompile=(shader,renderer)=>{
     compile.call(material,shader,renderer);
     shader.uniforms.carL=level;
+    if(shader.vertexShader.includes('plate/64.+.004')){
+      shader.uniforms.plateOrigin=origin;
+      shader.vertexShader='uniform vec2 plateOrigin;\n'+shader.vertexShader.replace('plate/64.+.004',
+        `plate<0.?${numberAt('plateOrigin')}:plate/64.+.004`);
+    }
     if(!sedan)return;
     shader.uniforms.reversing=reverse;
+    if(!shader.fragmentShader.includes('lp='))return;
     shader.vertexShader='varying vec3 driverPosition;\n'+shader.vertexShader
       .replace('#include <begin_vertex>','#include <begin_vertex>\n driverPosition=position;');
     shader.fragmentShader='uniform float reversing; varying vec3 driverPosition;\n'+shader.fragmentShader
@@ -53,55 +76,141 @@ function driverLights(material,level,reverse,sedan){
   };
 }
 
-export function makePlayerCar({S,CARS}){
-  const [source]=CARS.cars[0],geometry=new T.BufferGeometry();
-  for(const [name,attribute] of Object.entries(source.attributes))geometry.setAttribute(name,attribute);
-  geometry.setIndex(source.index);
-  const sedan=!!source.attributes.kind;
-  if(!sedan)geometry.setAttribute('kind',lowWheels(source.attributes));
-  geometry.setAttribute('plate',new T.InstancedBufferAttribute(new Float32Array([18]),1));
-  const brakeLamp=new T.InstancedBufferAttribute(new Float32Array(1),1);
-  geometry.setAttribute('brake',brakeLamp.setUsage(T.DynamicDrawUsage));
-  geometry.computeBoundingBox();
-  const {min,max}=geometry.boundingBox;
-  const halfWidth=Math.max(-min.x,max.x),halfLength=Math.max(-min.z,max.z);
+const dimensions=({min,max})=>({
+  halfWidth:Math.max(-min.x,max.x),halfLength:Math.max(-min.z,max.z)
+});
 
-  const paint=CARS.moving.clone();
-  const root=new T.InstancedMesh(geometry,paint,1);
-  root.name='Player sedan';
-  root.setColorAt(0,new T.Color('#1ca5ad'));
-  root.castShadow=root.receiveShadow=true;
-  root.visible=false;
-  turnLenses(root);
-  // prepareRollingWheels also installs its shader on each material. The
-  // fleet may have installed it already, so preserve exactly one copy.
-  const shared=CARS.moving;
-  const copyPaint=()=>{
-    paint.onBeforeCompile=shared.onBeforeCompile;
-    paint.customProgramCacheKey=shared.customProgramCacheKey;
+// Custom bodies have one merged mesh per finish. Only the two light
+// finishes need local materials. Keep rear glass, reflectors and painted
+// stripes on the truck sides from lighting up with the headlamps.
+function lensMaterial(source,signals){
+  const m=source.clone(),rear=m.name==='red';
+  m.customProgramCacheKey=()=>rear?'driver-tail':'driver-lamp';
+  m.onBeforeCompile=s=>{
+    s.uniforms.driverSignals=signals;
+    s.vertexShader='varying vec3 lens;\n'+s.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\n lens=position;');
+    s.fragmentShader='uniform vec3 driverSignals; varying vec3 lens;\n'+s.fragmentShader
+      .replace('#include <lights_fragment_begin>',`
+        if(${rear?'lens.z< -1.2':'lens.z>1.2'}){
+          vec3 glow=${rear?'vec3(1.,.016,.006)*(.17*driverSignals.x+1.5*driverSignals.y)':
+            'vec3(1.,.94,.81)*driverSignals.x*2.'};
+          if(lens.x*driverSignals.z>.63)glow=vec3(2.4,.54,.014);
+          totalEmissiveRadiance+=glow;
+        }
+        #include <lights_fragment_begin>`);
   };
-  copyPaint();
-  const roll=prepareRollingWheels([root]);
-  if(shared.customProgramCacheKey().endsWith('-rolling-wheels'))copyPaint();
-  const level={value:0},reverse={value:0};
-  driverLights(paint,level,reverse,sedan);
-  S.add(root);
+  return m;
+}
 
-  const {axles}=root.userData,turn=geometry.attributes.turn;
-  // trafficLighting takes a separate pose with +Z forward. Keep the
-  // player's lamps out of the AI spawn and path-following arrays.
-  const lighting={x:null,z:null,h:0,r:true,k:0,braking:0,flash:0,axles};
-  let side=0,clock=0;
+// The lowest rubber vertices on one side span both tyre contacts.
+function customBody(vehicle,body){
+  const group=body?body.clone():gardenCar(vehicle);
+  group.matrixAutoUpdate=group.visible=true;
+  group.position.set(0,0,0);group.quaternion.identity();group.scale.setScalar(1);
+  const bounds=new T.Box3().setFromObject(group);
+  const p=group.children.find(m=>m.material?.name==='rubber')?.geometry.attributes.position;
+  const foot=new T.Box3(),v=new T.Vector3();
+  for(let i=0;i<p?.count;i++)if(p.getY(i)<.0001&&p.getX(i)>0)
+    foot.expandByPoint(v.fromBufferAttribute(p,i));
+  const axles=foot.isEmpty()?undefined:{
+    front:foot.max.z,rear:-foot.min.z,half:(foot.max.x+foot.min.x)/2
+  };
+  const signals={value:new T.Vector3()};
+  for(const mesh of group.children)if(['red','lamp'].includes(mesh.material.name))
+    mesh.material=lensMaterial(mesh.material,signals);
+  return {group,axles,signals,...dimensions(bounds)};
+}
+
+export function makePlayerCar({S,CARS}){
+  const level={value:0},reverse={value:0},origin={value:new T.Vector2()};
+  const lighting={x:null,z:null,h:0,r:true,k:0,braking:0,flash:0};
+  const fleet=new Map(),custom=new Map(),teal=new T.Color('#1ca5ad');
+  let root,current,side=0,clock=0;
+  function wrap(source){
+    const geometry=new T.BufferGeometry();
+    for(const [name,a] of Object.entries(source.attributes))geometry.setAttribute(name,a);
+    geometry.setIndex(source.index);
+    const tagged=!!source.attributes.kind;
+    if(!tagged)geometry.setAttribute('kind',lowWheels(source.attributes));
+    for(const key of ['plate','brake'])geometry.setAttribute(key,
+      new T.InstancedBufferAttribute(new Float32Array(1),1).setUsage(T.DynamicDrawUsage));
+    geometry.computeBoundingBox();
+    const shared=CARS.moving,paint=shared.clone();
+    if(!root){
+      root=new T.InstancedMesh(geometry,paint,1);
+      root.name='Player sedan';
+      root.castShadow=root.receiveShadow=true;
+      root.visible=false;
+      S.add(root);
+    }
+    root.geometry=geometry;root.material=paint;
+    root.userData.axles=root.customDepthMaterial=undefined;
+    turnLenses(root);
+    // Install rolling uniforms on our own wrapper, never the traffic mesh.
+    const copyPaint=()=>{
+      paint.onBeforeCompile=shared.onBeforeCompile;
+      paint.customProgramCacheKey=shared.customProgramCacheKey;
+    };
+    copyPaint();
+    const roll=prepareRollingWheels([root]);
+    const wheels=root.userData.axles;
+    if(shared.customProgramCacheKey().endsWith('-rolling-wheels'))copyPaint();
+    driverLights(paint,level,reverse,tagged&&source===CARS.cars[0][0],origin);
+    return {geometry,paint,roll,depth:root.customDepthMaterial,axles:wheels,...dimensions(geometry.boundingBox)};
+  }
+  function select({k=0,color=teal,plate=18,vehicle,body}={}){
+    if(!Number.isInteger(k)||k<0||k>7||!CARS.cars[k]?.[0])k=0;
+    if(current?.group)root.remove(current.group);
+    if(vehicle&&!custom.has(vehicle)){
+      try{custom.set(vehicle,customBody(vehicle,body))}
+      catch(e){if(!e.message.startsWith('Unknown car '))throw e}
+    }
+    current=custom.get(vehicle);
+    root.count=current?0:1;
+    if(current){
+      current.signals.value.setScalar(0);
+      root.add(current.group);
+    }else{
+      const source=CARS.cars[k][0];
+      if(!fleet.has(source))fleet.set(source,wrap(source));
+      current=fleet.get(source);
+      root.geometry=current.geometry;root.material=current.paint;
+      root.customDepthMaterial=current.depth;
+      root.setColorAt(0,color);
+      root.instanceColor.needsUpdate=true;
+      const attr=root.geometry.attributes.plate;
+      const parked=Number.isFinite(plate?.x)&&Number.isFinite(plate?.z);
+      if(parked)origin.value.set(plate.x,plate.z);
+      attr.setX(0,parked?-1:Number.isFinite(plate)?plate:18);
+      attr.needsUpdate=true;
+      current.roll(root,0,0,0);
+      for(const key of ['turn','brake']){
+        const a=root.geometry.attributes[key];
+        a.setX(0,0);a.needsUpdate=true;
+      }
+    }
+    root.boundingBox=root.boundingSphere=null;
+    root.userData.axles=lighting.axles=current.axles;
+    lighting.k=k;
+    lighting.flash=lighting.braking=reverse.value=side=clock=0;
+  }
+  // Bootstrap one mesh. All later selections reuse its scene node,
+  // transform, visibility and instance buffers.
+  const source=CARS.cars[0][0];
+  fleet.set(source,wrap(source));
+  select();
   function update({x,y,z,h,pitch=0,bank=0,travel=0,steer=0,brake=false,night=0,dt=0}){
     lighting.x=x;lighting.z=z;lighting.h=Math.PI-h;
     root.position.set(x,y,z);
     root.rotation.set(-pitch,lighting.h,bank,'YXZ');
     // Local +X is the driver's left. Player curvature is right-positive.
-    roll(root,0,travel,-steer);
+    current.roll?.(root,0,travel,-steer);
     level.value=night;
     reverse.value=travel<-.0001?1:0;
     lighting.braking=brake?1:0;
-    if(brakeLamp.getX(0)!==lighting.braking){
+    const {brake:brakeLamp,turn}=root.geometry.attributes;
+    if(!current.group&&brakeLamp.getX(0)!==lighting.braking){
       brakeLamp.setX(0,lighting.braking);
       brakeLamp.needsUpdate=true;
     }
@@ -111,10 +220,12 @@ export function makePlayerCar({S,CARS}){
     if(request!==side){side=request;clock=0}
     lighting.flash=clock<1/3?side:0;
     clock=(clock+dt)%(2/3);
-    if(turn.getX(0)!==lighting.flash){
+    if(current.group)current.signals.value.set(night,lighting.braking,lighting.flash);
+    else if(turn.getX(0)!==lighting.flash){
       turn.setX(0,lighting.flash);
       turn.needsUpdate=true;
     }
   }
-  return {root,update,halfWidth,halfLength,axles,lighting};
+  return {root,update,select,lighting,get halfWidth(){return current.halfWidth},
+    get halfLength(){return current.halfLength},get axles(){return current.axles}};
 }

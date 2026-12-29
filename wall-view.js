@@ -208,6 +208,20 @@ export function wallView(renderer,scene,camera,frame=renderer?.info?.render?.fra
   for(let i=0;i<candidates.length;i++)active.push(pyramid(candidates[i],eye,state.pool[i]));
   return active;
 }
+// The two side planes of a wall's shadow on the horizontal plane have
+// no Y term. Test the parent corner with the *largest* value against
+// each one. If even that corner misses, no child can hide behind it.
+export function batchWalls({min,max},view,out){
+  out.length=0;
+  for(let j=0;j<view.length;j++){
+    const p=view[j];
+    if(p[4]*(p[4]<0?min.x:max.x)+p[6]*(p[6]<0?min.z:max.z)+p[7]<=0||
+       p[8]*(p[8]<0?min.x:max.x)+p[10]*(p[10]<0?min.z:max.z)+p[11]<=0)continue;
+    out.push(p);
+  }
+  return out.length?out:null;
+}
+
 export function hidden(box,view){
   const {min,max}=box;
   wall:for(let j=0;j<view.length;j++){

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
 import {staticRange,terrainTiles} from '../static-range.js';
-import {hidden,wallView} from '../wall-view.js';
+import {batchWalls,hidden,wallView} from '../wall-view.js';
 
 function wall({type='plain',material={},reverse=false,tilt=0,x=4,z=-5,halfHeight=3}={}){
   const g=new T.BufferGeometry();
@@ -26,6 +26,31 @@ function wall({type='plain',material={},reverse=false,tilt=0,x=4,z=-5,halfHeight
 
 const volume=(x,y,z,size=1)=>new T.Box3().setFromCenterAndSize(
   new T.Vector3(x,y,z),new T.Vector3(size,size,size));
+
+test('a wall missing a batch cannot hide any of its ranges, including at the corners',()=>{
+  const {scene,camera,view}=wall(),scratch=[];
+  for(const z of [-18,-25,-36])scene.add(wall({z}).mesh);
+  let skipped=0,kept=0,screened=0,clear=0;
+  for(const x of [-11,0,11]){
+    camera.position.x=x;
+    const walls=view(),initial=walls.slice();
+    for(let u=-33;u<=33;u+=3)for(let v=-52;v<0;v+=4){
+      const batch=volume(u,0,v,10);
+      const selected=batchWalls(batch,walls,scratch)??[];
+      skipped+=walls.length-selected.length;
+      kept+=selected.length;
+      for(const dx of [-4.5,0,4.5])for(const dz of [-4.5,0,4.5]){
+        const part=volume(u+dx,0,v+dz);
+        const covered=hidden(part,walls);
+        assert.equal(hidden(part,selected),covered);
+        if(covered)screened++;else clear++;
+      }
+    }
+    assert.deepEqual(walls.slice(),initial);
+  }
+  assert.ok(skipped&&kept&&screened&&clear);
+});
+
 test('a real opaque rectangle screens only entirely concealed bounds',()=>{
   const {mesh,view,camera}=wall();
   const a=view();
