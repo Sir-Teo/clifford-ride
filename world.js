@@ -2126,7 +2126,7 @@ export function flush(scene){
   const work=[];
   const pack=lightStorage?(g,m)=>packBatch(g,m,work):null;
   const unshadowed=new Set(['gardenCoil','no2Acrylic','no2Canopy','schoolCord','clubMesh',
-    'clubSpray','yzSpray','clubGlass','flatpaint','road','lane','hupanRoad','pave',
+    'clubSpray','yzSpray','clubGlass','officeLED','flatpaint','road','lane','hupanRoad','pave',
     'paint','iron','laneIron','crack']);
   for(const b of cells.values()){
     if(!b.ni)continue;

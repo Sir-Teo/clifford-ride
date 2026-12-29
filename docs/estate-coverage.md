@@ -2,7 +2,17 @@
 
 This pass covers the 24 named housing and commercial polygons of Clifford Estates, the public spaces between them, and the routes crossing the game boundary. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
-## Four photographic comparisons
+## 迎风阁 and 祈福集团中心 · three street photos
+
+| Photo | In-game view | What the evidence supports |
+| --- | --- | --- |
+| 1 | [Gold grille on the south walk](../index.html#survey/-1105/372.4/89/0/39/1.57) | [Two garden entrances](breeze-fence.md) share the diamond motif. The individual panel is uncertain. |
+| 2 | [祈福迎风中街](../index.html#survey/-1106.68/354.7/113/31/47/1.21) | [The two 晋景路 arrows](breeze-plate.md) follow the photograph. The post sits among the palms based on the roofline behind them. |
+| 3 | [West elevation at night](../index.html?time=night#survey/590/-897/41/30/71/1.7) | The [tower](office.md) above the [bank and four signals](office-bank.md) matches two dated street views. The night colours come from the photograph. |
+
+Walk east across the zebra by the 迎风阁 shuttle shelter, then turn right. The sign and south gate are on the same pavement. At the other end of the estate, follow the bank canopy south and turn left to reach the crossing outside 祈福会展中心. These are two local walks in the connected world.
+
+## Wonderland, 绿怡居, 福怡路 and 迎风阁 · four earlier photos
 
 | Photo | In-game view | Evidence and remaining gaps |
 | --- | --- | --- |

@@ -6,7 +6,7 @@ export const masts=[
   // pole, facing yaw, controlled axis, distance along bracket
   [588.32,-914.24,Math.PI/2,0,[4.48,7.92]],
   [624.86,-892.66,-Math.PI/2,0,[4.14,7.31]],
-  [609.59,-916.24,0,1,[5.3,8.32,11.35]],
+  [609.59,-916.24,0,1,[-2.76,.48,8.32,11.35]],
   [588.47,-892.44,Math.PI,1,[3.1,6.21]]
 ];
 
@@ -31,6 +31,11 @@ export function junctionSignals(W,controller){
     b(-length/2,6.27,0,length,.185,.172,pole);
     b(-length/2,6.553,0,length,.083,.084,pole);
     for(let i=1;i<=length;i+=1.5)b(-i,6.31,0,.058,.29,.061,pole);
+    const arrows=axis===1&&yaw===0;
+    if(arrows){
+      b(1.74,6.27,0,3.48,.185,.172,pole);
+      b(1.74,6.553,0,3.48,.083,.084,pole);
+    }
     solid(x,z,.5,.5);
     for(const u of offsets){
       for(const dx of [-.137,.137])b(-u+dx,6.02,.114,.054,.58,.09,grey);
@@ -42,6 +47,20 @@ export function junctionSignals(W,controller){
         b(-u,h+.157,.529,.41,.042,.271);
         for(const side of [-1,1])b(-u+side*.184,h+.028,.519,.036,.143,.206);
         const lens=W.buf('fuhua'+axis+['red','amber','green'][i],x,z);
+        if(arrows){
+          // The northbound boom has a pair of through arrows with
+          // left and right arrows outside. Share all existing phases.
+          const dir=u>10?1:u<0?-1:0;
+          const P=(a,b)=>dir?at(-u-dir*b,h+dir*a,.425):at(-u+a,h+b,.425);
+          const rect=(l,r,q,t,a=0)=>{
+            lens.quad(P(l,q),P(r,q+a),P(r,t+a),P(l,t),[0,0,1],
+              [[0,0],[1,0],[1,1],[0,1]],[1,1,1]);
+          };
+          rect(-.036,.036,-.159,.135);
+          rect(-.147,0,-.053,.041,.13);
+          rect(0,.147,.077,.171,-.13);
+          continue;
+        }
         const point=a=>at(-u+.155*Math.cos(a),h+.155*Math.sin(a),.425);
         const n=[s,0,c],centre=lens.nv;
         lens.v(...at(-u,h,.425),...n,.5,.5,1,1,1);

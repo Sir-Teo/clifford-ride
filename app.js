@@ -52,7 +52,7 @@ import {springLift,springClear} from './spring-lane.js';
 import {funingMart} from './funing-mart.js';
 import {funingMartClear,funingMartLift,funingPave} from './funing-mart-plan.js';
 import {upperApron,upperClear} from './east-approach.js';
-import {cornerLift as loopLift,vergeClear} from './breeze-kerb.js';
+import {cornerLift as loopLift,vergeClear,atBreezeStreet} from './breeze-kerb.js';
 import {breezeStreet} from './breeze-street.js';
 import {lotGround} from './club-lot.js';
 import {clubLift,clubClear} from './club-parking.js';
@@ -262,6 +262,7 @@ import {atYuxiu,yuxiuLift} from './yuxiu.js';
 import {mingjiaBlocked,mingjiaLift} from './mingjia.js';
 import {yaofuBlocked} from './yaofu-tunnel.js';
 import {atWaterClub,waterClubLift} from './water-club.js';
+import {officeApronLift} from './office-landing.js';
 import {atKangyiInfill,kangyiInfillLift} from './kangyi-infill.js';
 import {stationItems,stationEdge,lakeviewItems,streetEdgeLift} from './lakeview-verges.js';
 import {atFireStation,fireStationLift} from './fire-station.js';
@@ -1243,6 +1244,7 @@ const surf=(x,z)=>{
     kangyiStreetLift(x,z,kangyiFront),
     D.kangyiInfill?kangyiInfillLift(x,z,W.ground):0,
     D.waterClub?waterClubLift(x,z):0,
+    D.office?officeApronLift(x,z):0,
     D.fireStation?fireStationLift(x,z,W.ground):0,
     D.serviceHall?serviceHallLift(x,z,W.ground):0,
     D.huoli2?eastGateLift(x,z,W.ground):0,
@@ -2820,6 +2822,10 @@ function hud(){
     [nm,t]=lang==='zh'?['康怡居','花园步道']:['Kangyi','Garden walk'];
   }else if(D.xiaofeng&&xiaofengLift(x,z,ground)>0){
     [nm,t]=lang==='zh'?['晓峰园','山坡车道']:['Xiaofeng','Hillside drive'];
+  }else if(D.breezeKerb&&atBreezeStreet(x,z)){
+    [nm,t]=lang==='zh'?['迎风阁','祈福迎风中街']:['The Breeze','Qifu Yingfeng Zhongjie'];
+  }else if(D.office&&x>626.8&&x<630.2&&z> -934.7&&z< -927.4){
+    [nm,t]=lang==='zh'?['祈福集团中心','中国银行']:['Group Centre','Bank of China'];
   }else if(qingyiStreet){
     const name=qingyiStreet;
     [nm,t]=lang==='zh'?['青怡居',name.slice(2)]:['Qingyi',streetName(name).slice('Qingyi '.length)];

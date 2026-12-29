@@ -1,0 +1,15 @@
+# 祈福集团中心 · West banking frontage
+
+[Look northeast from the junction](../index.html#survey/590/-897/43/28/76/1.7) or [stand under the canopy](../index.html#survey/627.2/-924/25/9/70/1.8). Select night with **T** to compare the contributed Photo 3. The southwest corner of the office tower is identifiable from the projecting podium, palms, four signal heads and bank roundel.
+
+The [26 January 2021 slip-road view](https://map.baidu.com/@12617200.82,2612346.07,19z#panoid=09004800122101261342256135A&panotype=street&heading=57) resolves the Chinese and English Bank of China sign, red sill and glass doors. Look at the [bank sign and ribs](https://mapsv0.bdimg.com/?qt=pdata&pos=3_13&z=5&sid=09004800122101261342256135A&from=PC), the [paving bands](https://mapsv0.bdimg.com/?qt=pdata&pos=4_13&z=5&sid=09004800122101261342256135A&from=PC) and the [return around the corner](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800122101261342256135A&from=PC). The adjoining blue sign is partly obscured. Its tenant remains unidentified.
+
+The [28 December 2022 view from the west](https://map.baidu.com/@12617182.66,2612336.42,19z#panoid=09004800122212280907262276P&panotype=street&heading=52) puts the two pairs of signal heads in front of that corner. Compare [the parking lane](https://map.baidu.com/@12617205.91,2612390.22,19z#panoid=09004800122101261342316465A&panotype=street&heading=180) and the Bilibili aerial at [00:21](https://www.bilibili.com/video/BV18R4y1A7tP/?t=21), [00:26](https://www.bilibili.com/video/BV18R4y1A7tP/?t=26) and [00:31](https://www.bilibili.com/video/BV18R4y1A7tP/?t=31). The storyboard frames show the silver pool between the roads, the dark glass tower next to the low block and a second tower across the plaza. The bank lettering and arrows are only clear at street level.
+
+The model fits the bank to the break between the existing planting beds. Canopy depth, frontage width, opening heights, lighting and paving curves are estimates. The four arrows follow the game's existing northbound phase. The photograph does not supply traffic timings or a current tenancy date.
+
+## Walk to the convention crossing
+
+Follow the bank canopy south, turn east around the podium and walk past both [convention entrances](../index.html#survey/656.85/-912.3/0/0/70/1.7). Return to the zebra west of door 7. The landing rises from the 8 cm granite apron to the 26 cm sidewalk through the gap in the planting. The 2 m run and flared sides are an interpolation between the game's existing surfaces. No survey establishes the actual slope.
+
+A continuous sprint from (628.36, −944) via the main doors at (671.95, −916.31) crossed both carriageways at x = 656.85 to the opposite pavement at z = −892.6 and returned to the bank. Desktop Chromium in both profiles and compact WebKit at 390 × 844 at night completed the route with the same walker. The largest height change in a 50 ms step fell from 22.7 cm at the north landing to 11.0 cm at the existing south kerb. The landing adds ten triangles to the existing paving batch.

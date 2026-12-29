@@ -1,0 +1,17 @@
+# The gold grille on 祈福迎风中街
+
+[South garden walk](../index.html#survey/-1105/372.4/89/0/39/1.57) · [North garden walk](../index.html#survey/-1105/280.6/89/0/40/1.57)
+
+Photo 1 from the three-image street sign set shows a gold diamond with a curled bird below three petals. Black diagonal bars leave the centre open, and short rectangular returns meet the uprights. The pink piers have pale horizontal bands and a cap that flares out above the top band. The clipped planting in front has a dark green back, a narrow grey-green middle and a low yellow-green edge.
+
+## Locating the photograph
+
+* Look east in the [3 May 2017 view from the south garden walk](https://map.baidu.com/@12615317.47,2610958.61,19z#panoid=09004800011705031025480489B&panotype=street&heading=90&pitch=-4). Both posts stand clear of the path with three bollards between them. [Looking back from farther south](https://map.baidu.com/@12615317.48,2610944.57,19z#panoid=09004800011705031025461689B&panotype=street&heading=90&pitch=-4) reveals the row of diamonds above the hedge, plus light and dark planting at the path corner.
+* [The other entrance](https://map.baidu.com/@12615314.88,2611057.4,19z#panoid=09004800011705031026047619B&panotype=street&heading=90&pitch=-3) gives a clearer view of the gold motif, the dark vertical edge bars, the bands on the piers and the repeating caps. The [pool crossing](https://map.baidu.com/@12615316.61,2610986.39,19z#panoid=09004800011705031025532849B&panotype=street&heading=90&pitch=-3) has a different treatment with an open view over the clipped bed.
+* [Esri overhead](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227770/427166) and the [tower comparison](breeze-photo.md) locate the gardens on the east side of the street. The camera track is offset several metres from the game. The implementation follows the existing gate and crossing positions. More than one panel fits the supplied view and the photograph has no verified capture date.
+
+## Fit and checks
+
+The new profile repeats on the fixed panels next to the two entrances. The folded gates, bollards, collision boundaries and openings retain their original layout. The panel dimensions, the number of bars, colours and changes in planting height are estimates. Each grille uses 72 metal strips with a quad on each side, plus two horizontal bars. Its metal and stone reuse existing materials. No photograph ships with the game.
+
+Both garden openings were walked in and out in full Chromium and compact WebKit at 390 × 844. The largest measured height change was under 1.7 cm and the same walker remained active. Looking across the southern grille from the footway, the WebKit frame took 249 draws and 799,676 triangles for the whole scene.

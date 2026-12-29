@@ -11,6 +11,12 @@ export function station(x,z){
   const a=x+1116.7,b=z-381.9;
   return [a*u+b*v,b*u-a*v];
 }
+// The photographed board identifies this frontage. Road 20 continues
+// around several other estates, so do not give its whole loop this name.
+export function atBreezeStreet(x,z){
+  const p=station(x,z);
+  return !!p&&p[0]>=4&&p[0]<=131&&p[1]>=-6&&p[1]<=13.12;
+}
 
 const white=[.87,.86,.83],silver=[.55,.54,.523],gold=[.96,.568,.01],grey=[.116,.121,.124],
   black=[.02,.023,.026],blue=[.016,.035,.118],orange=[.431,.079,.013],tan=[.512,.441,.32];
@@ -44,7 +50,8 @@ export function cornerLift(x,z){
   if(!p)return 0;
   const [d,t]=p;
   if(Math.abs(t)>=3.76&&Math.abs(t)<=9.56&&onApron(d,t)){
-    if(d>45.14&&d<49.49&&Math.abs(t)<5.98)return 0;
+    // Lap the zebra landing 1 cm under the 3.8 + 2.1 m footway.
+    if(d>45.14&&d<49.49&&Math.abs(t)<5.89)return 0;
     return .171;
   }
   if(t>=13.12&&t<25.72&&gardenGates.some(u=>Math.abs(d-u)<3.29))return .124;

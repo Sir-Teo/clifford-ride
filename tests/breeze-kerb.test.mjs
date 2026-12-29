@@ -11,7 +11,7 @@ import {blocksBreezeSign} from '../breeze-signs.js';
 import {zebraCrossings} from '../tactile.js';
 import {speedHumps} from '../speed-humps.js';
 import {obstructedParking} from '../parking-clearance.js';
-import {roadIndex,blocksTravelLane} from '../navigation.js';
+import {roadIndex,roadLift,blocksTravelLane} from '../navigation.js';
 
 W.setData(data);
 W.prepRoads();
@@ -109,7 +109,7 @@ test('keep-clear notices face traffic and the two zebra landings stay open',()=>
   const list=signs.map(s=>s[0]);
   assert.equal(list.filter(a=>a[0]==='消防通道').length,4);
   assert.equal(list.filter(a=>a[0]==='邨巴通道').length,1);
-  assert.equal(signs.filter(s=>s[7]?.draw).length,2);
+  assert.equal(signs.filter(s=>s[7]?.draw).length,3);
   for(const [label,x,,z,yaw] of signs)if(label){
     const [X,Z]=corner(station(x,z)[0],0);
     assert.ok((X-x)*Math.sin(yaw)+(Z-z)*Math.cos(yaw)>4.81);
@@ -124,6 +124,35 @@ test('keep-clear notices face traffic and the two zebra landings stay open',()=>
   const hump=speedHumps(roads,roadH,[]).find(t=>t.r===r&&t.d===910.5);
   assert.ok(hump?.table&&hump.half===3.54&&hump.count===12);
   for(const a of [-.94,.94])for(const b of [-3.54,3.54])open(...hump.point(a,b),.12);
+});
+
+test('the 迎风中街 plate faces the street with opposing 晋景路 arrows, clear of the walk',()=>{
+  const [,x,y,z,a,w,h,o]=signs.find(s=>s[5]===2.85&&s[7]?.streetPlate);
+  const letters=[],arrows=[];
+  o.draw({save(){},restore(){},translate(){},fillRect(){},arc(){},beginPath(){},lineTo(){},fill(){},closePath(){},
+    scale:(u,v)=>{if(v===1)arrows.push(u)},fillText:t=>letters.push(t.replace(/\s+/gu,' ').trim())},492,150);
+  assert.deepEqual(letters,['祈 福 迎 风 中 街','QIFU YINGFENG ZHONGJIE','晋 景 路','JINJING LU','晋 景 路','JINJING LU']);
+  assert.deepEqual(arrows,[-1,1]);
+  const [d,t]=station(x,z);
+  assert.ok(Math.sin(a)<-.999&&Math.abs(t-12.802)<.01&&Math.abs(d-25.63)<.01);
+  assert.ok(y-h/2-W.ground(x,z)>2.15);
+  const [X,Z]=corner(d,12.86);
+  assert.ok(solids.some(([px,pz])=>Math.hypot(px-X,pz-Z)<.01));
+  // Both sides of the walking line from the zebra to the southern garden.
+  for(let i=gardenGates[0]-2.42;i<=47.94;i+=.1)for(const offset of [10.95,11.85]){
+    const p=corner(i,offset);
+    open(...p,.48);
+    assert.equal(cornerLift(...p),.124);
+  }
+});
+
+test('both zebra landings meet the pavement without a step down to grass',()=>{
+  for(const side of [-1,1])for(const d of [45.7,47.4,48.8]){
+    for(let k=0;k<=40;k++){
+      const [x,z]=corner(d,side*(5.8+.005*k));
+      assert.ok(cornerLift(x,z)||roadLift(roadH,x,z,W.roadY));
+    }
+  }
 });
 
 test('Photo 4 looks over the two pale cars and dark SUV towards three tall palms',()=>{

@@ -64,7 +64,7 @@ test('the five simulated vehicle lines each coincide with white paint at road he
   }
   for(const axis of [0,1]){
     for(const c of ['green','amber','red']){
-      assert.equal(buffers['fuhua'+axis+c].nv,17*(axis?5:4));
+      assert.equal(buffers['fuhua'+axis+c].nv,axis?2*17+4*12:4*17);
     }
   }
 });

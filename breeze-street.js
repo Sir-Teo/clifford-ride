@@ -1,5 +1,7 @@
 // Two neighbouring entrances, the 迎风阁 shelter and fire accesses.
 // Road 22 runs west between the booths. See docs/breeze-street.md.
+import {breezePlate} from './breeze-plate.js';
+import {breezePanel,breezePier} from './breeze-fence.js';
 import {breezeMonuments} from './breeze-signs.js';
 import {straightAhead,speed20} from './aqu-corner.js';
 import {boxes,corner,gardenGates,landings,rows} from './breeze-kerb.js';
@@ -14,6 +16,7 @@ const fireways=[[14.99,8.79],[59.8,7.45]];
 // The open gates park flat against the sides of the entrance. The
 // closed fire gates have matching ironwork but span the driveway.
 function grille(W,d,t,w,open){
+  if(!open&&t>0)return breezePanel(W,apron(W,d,t),w);
   const {block,floor,solid,at}=apron(W,d,t);
   const y=floor(0,0),H=2.03;
   function bar(x,Y,X,h,width,tone=ink){
@@ -40,6 +43,7 @@ function grille(W,d,t,w,open){
 }
 
 function post(W,d,t,h=2.49){
+  if(t>0)return breezePier(W,apron(W,d,t));
   const {block,solid,floor}=apron(W,d,t),y=floor(0,0);
   block(0,0,y-.31,.63,h+.31,.63,'#deddd3','white');
   for(const [v,w,H] of [[-.16,.739,.47],[h-.51,.74,.094],[h-.208,.856,.161],[h-.052,.746,.091]]){
@@ -165,7 +169,9 @@ function gardens(W,kit){
       if(i||l!==18.4&&l!==110.4)post(W,d,verge);
       grille(W,d+w/2,verge,w-.56,false);
       const {floor,block,solid}=apron(W,d+w/2,verge-1.07);
-      block(0,0,floor(0,0)-.39,w+.02,1.265,1.043,'#94bd6d','hedge');
+      block(0,0,floor(0,0)-.39,w+.02,1.147,1.043,'#95af69','hedge');
+      block(0,-.678,floor(0,-.678)-.218,w+.018,.724,.39,'#7f9187','hedge');
+      block(0,-1.134,floor(0,-1.134)-.233,w+.018,.522,.616,'#cad66c','hedge');
       solid(0,0,w,1.043);
     }
     if(r!==11.2&&r!==103.2)post(W,r,verge);
@@ -214,6 +220,7 @@ export function breezePergolas({tops,box}){
   }
 }
 export function breezeStreet(W){
+  breezePlate(W);
   if(W.mats?.compactRoof)breezePergolas(W);
   const kit=paveRows(W,corner,rows,pitch);
   for(const args of boxes){
@@ -222,7 +229,7 @@ export function breezeStreet(W){
     kit.strip(a,b,Math.min(s*9.3,s*9.57),Math.max(s*9.3,s*9.57),.171,'pave',[.309,.25,.219]);
   }
   for(const [a,b,s] of landings){
-    const e=s*(a>45&&a<46?5.932:3.76);
+    const e=s*(a>45&&a<46?5.89:3.76);
     kit.strip(a,b,Math.min(e,9.6*s),Math.max(e,9.6*s),.171,'pave',[.433,.408,.367]);
   }
   for(const [a,b,t,h] of [[2,131,13.12,.124],[4,132,-12.01,.119]]){

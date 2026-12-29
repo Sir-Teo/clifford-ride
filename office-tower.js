@@ -1,6 +1,6 @@
 // 祈福集团中心. Window colours, mullions, fins, the planted parapet
 // and the double-height entrance are based on the photos in docs/office.md.
-import {MeshStandardMaterial,RepeatWrapping} from './lib/three.module.min.js';
+import {AdditiveBlending,MeshBasicMaterial,MeshStandardMaterial,RepeatWrapping} from './lib/three.module.min.js';
 import {conventionFront,lobbyRoom} from './office-convention.js';
 import {tower,podium} from './office-site.js';
 
@@ -31,8 +31,10 @@ function curtain({cv,tx,mats,rng,night}){
     }
     g.fillStyle='#1e2531';
     g.fillRect(x,y,1.85,128);g.fillRect(x,y,64,2);g.fillRect(x,y+32,64,1.75);
-    if(r()<.34){
-      h.fillStyle=r()<.66?'#f8d299':'#f3f6ff';h.fillRect(x+3,y+36,59,86);
+    // The west elevation in the night view is mostly dark behind the
+    // fins. Small, interrupted pools of light read as occupied desks.
+    if(r()<.072){
+      h.fillStyle=r()<.66?'#f8d299':'#f3f6ff';h.fillRect(x+3,y+53,59,56);
       h.fillStyle='rgba(12,21,36,.51)';h.fillRect(x+3,y+102,59,21);
       h.fillStyle='#111';h.fillRect(x+32,y+75,3,47);
     }
@@ -42,6 +44,12 @@ function curtain({cv,tx,mats,rng,night}){
   const mat=mats.officePane=new MeshStandardMaterial({map,emissiveMap,emissive:0xffffff,
     emissiveIntensity:0,roughness:.184,metalness:.47,envMapIntensity:1.31,vertexColors:true});
   night.push([mat,.57]);
+  // One additive batch for the west lights. Vertex intensities supply
+  // the falloff. No new light sources, textures or daytime draw calls.
+  const leds=mats.officeLED=new MeshBasicMaterial({vertexColors:true,transparent:true,
+    blending:AdditiveBlending,depthWrite:false,toneMapped:false});
+  leds.visible=false;
+  night.push([{set emissiveIntensity(n){leds.opacity=n;leds.visible=n>0}},1]);
 }
 
 // Traversing the rings clockwise, depth is positive outwards.
@@ -49,19 +57,27 @@ function frontage(W,base,[x,z],[X,Z]){
   const L=Math.hypot(X-x,Z-z),a=(X-x)/L,b=(Z-z)/L,yaw=Math.atan2(-b,a);
   const pt=(u,h,d)=>[x+u*a-d*b,base+h,z+u*b+d*a];
   const box=(u,h,d,w,H,D,c,m='metal')=>W.box(m,...pt(u,h,d),w,H,D,c,yaw);
-  function wall(u,v,h,H,d,c,cols,rows,m='officePane'){
+  function wall(u,v,h,H,d,c,cols,rows,m='officePane',shade){
     const l=cols/12,r=rows/8;
     const coords=m==='officePane'?[[0,0],[l,0],[l,r],[0,r]]:uv;
     // The first edge runs in the local +X direction, the second in +Y.
     W.buf(m,x,z).quad(pt(u,h,d),pt(v,h,d),pt(v,H,d),pt(u,H,d),[-b,0,a],
-      coords,typeof c==='string'?W.lin(c):c);
+      coords,typeof c==='string'?W.lin(c):c,undefined,shade);
   }
-  return {box,wall,pt,L,yaw};
+  function green(a,b,y,d,bays,cyan=false){
+    const step=(b-a)/bays;
+    for(let i=0;i<bays;i++){
+      const l=a+i*step+.04,r=a+(i+1)*step-.04;
+      wall(l,r,y-.12,y+.055,d,cyan?'#00ffcb':'#00ff70',1,1,'officeLED');
+      wall(l,r,y-1.44,y-.12,d,cyan?'#009687':'#009443',1,1,'officeLED',[0,0,.61,.61]);
+    }
+  }
+  return {box,wall,pt,L,yaw,green};
 }
 function crown(W,t){
   const base=t.lo;
   for(let i=0;i<4;i++){
-    const {L,box,wall,pt,yaw}=frontage(W,base,tower[i],tower[(i+1)%4]);
+    const {L,box,wall,pt,yaw,green}=frontage(W,base,tower[i],tower[(i+1)%4]);
     const n=i%2?27:39,w=L/n;
     // North and east rise straight from the entrance apron. The projecting
     // west and south podium galleries conceal the lower five levels.
@@ -70,7 +86,25 @@ function crown(W,t){
       wall(0,L,0,terrace,.01,[.65,.78,.94],n,5);
     }
     wall(0,L,terrace,roof,.015,[.63,.86,1],n,18);
+    // From 福华路 the last section of the west wall is flush glass.
+    // The lit screen ends here, before the south corner.
+    const ribs=28;
+    if(i===0){
+      for(let j=0;j<=ribs;j++){
+        const u=j*w,d=j<4?.84:.4;
+        // A soft edge keeps the narrow strips legible in a phone viewport.
+        for(const side of [-1,1]){
+          const a=side<0?u-.22:u;
+          wall(a,a+.22,terrace+.15,roof-1.97,d,'#004aff',1,1,'officeLED',
+            side<0?[0,1,1,0]:[1,0,0,1]);
+        }
+      }
+      for(let j=1;j<=18;j++)green(ribs*w,L,terrace+j*4.03-.38,.09,n-ribs);
+      W.sign('祈福集团 ◈ CLIFFORD GROUP',...pt(18.7*w,roof-1.03,.89),yaw,
+        25.82,1.77,{fg:'#fff1c9',glow:1.66,fill:.93});
+    }
     for(let j=0;j<=n;j++){
+      if(i===0&&j>ribs)continue;
       const end=j<4||j>n-4;
       const slab=i===1||i===0&&j>=12;
       const y=slab?terrace-.1:i===2?8.33:.06;
@@ -108,7 +142,7 @@ function shoppingWing(W,t){
   const y=t.lo;
   // Projecting lower wing. The tower itself closes the last, inner edge.
   for(let i=-1;i<podium.length-1;i++){
-    const {wall,box,L}=frontage(W,y,i===-1?[640.53,-971]:podium[i],podium[i+1]);
+    const {wall,box,L,green}=frontage(W,y,i===-1?[640.53,-971]:podium[i],podium[i+1]);
     const bays=Math.max(1,Math.round(L/1.37));
     wall(0,L,-4.8,-.1,.047,black,1,1,'plain');
     const pane=(u,v,d)=>wall(u,v,-.1,5.32,d,[.38,.45,.47],bays*(v-u)/L,1);
@@ -122,6 +156,7 @@ function shoppingWing(W,t){
     for(let j=0;j<5;j++){
       const h=5.32+j*(terrace-5.32)/4;
       box(L/2,h-.08,.1,L+.04,.12,.17,black);
+      if(i===0&&j>0&&j<4)green(0,L,h-.1,.24,bays,j===2);
     }
     for(let j=0;j<bays;j+=4){
       const u=(j+.5)*L/bays;
@@ -130,7 +165,7 @@ function shoppingWing(W,t){
         for(const d of [-.149,.149])box(u+d,-2.8,.262,.025,8.1,.031,steel);
       }
       if(i===1&&u+630.2>676&&u+630.2<683)continue;
-      if(i===1||i===0)for(const j of [0,1,2,3]){
+      if(i===1)for(const j of [0,1,2,3]){
         const h=6.21+4.49*j;
         box(u,h,.098,1.17,2.28,.1,steel);
         box(u,h+.061,.16,1.06,2.15,.06,'#576d7d');

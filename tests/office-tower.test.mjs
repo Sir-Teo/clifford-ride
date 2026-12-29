@@ -58,6 +58,29 @@ test('tower and podium curtains cover the entire combined perimeter with outward
   }
 });
 
+test('the west screen ends in horizontal lights and switches off in daylight',()=>{
+  const leds=walls.filter(q=>q.m==='officeLED');
+  const blue=leds.filter(({color:[,g,b]})=>b>g);
+  assert.equal(blue.length,29*2);
+  assert.ok(blue.every(q=>q.n[0]<-.99&&q.a[1]>lo+terrace&&q.d[1]<lo+roof));
+  const bands=leds.filter(q=>q.color[1]>q.color[2]&&q.d[1]-q.a[1]<.2);
+  const upper=bands.filter(q=>q.a[1]>lo+terrace);
+  const lower=bands.filter(q=>q.a[1]<lo+terrace);
+  assert.equal(new Set(upper.map(q=>q.a[1])).size,18);
+  assert.equal(new Set(lower.map(q=>q.a[1])).size,3);
+  assert.ok(upper.every(q=>q.a[2]>blue.at(-1).a[2]&&q.n[0]<-.99));
+  assert.ok(lower.every(q=>q.a[0]<podium[0][0]&&q.n[0]<-.99));
+  assert.ok(signs.some(([s,x,y,z,yaw])=>s.includes('CLIFFORD GROUP')&&
+    x<tower[0][0]&&Math.sin(yaw)<-.99&&y>blue[0].d[1]&&z<blue.at(-1).a[2]));
+  const light=mats.officeLED;
+  assert.equal(light.depthWrite,false);
+  for(const level of [0,.5,1,0]){
+    for(const [m,max,day=0] of night)m.emissiveIntensity=day+(max-day)*level;
+    assert.equal(light.visible,level>0);
+    assert.equal(light.opacity,level);
+  }
+});
+
 test('terrace slabs support all planters and the circular garden without crossing the east face',()=>{
   const deck=boxes.filter(b=>b.m==='plain'&&b.w>2&&b.d>2&&b.y<lo+terrace&&b.y+b.h>=lo+terrace);
   const paved=(x,z)=>deck.some(b=>covers(b,x,z,.002));
@@ -96,7 +119,7 @@ test('both lobby approaches have headroom and continuous door collision, with th
   assert.equal(angle,Math.PI/2);
   const hit=(u)=>boxes.some(b=>covers(b,u,z)&&y>=b.y&&y<b.y+b.h);
   assert.ok(hit(x-.025)&&!hit(x));
-  assert.equal(signs.filter(([s])=>s.includes('CLIFFORD GROUP')).length,2);
+  assert.equal(signs.filter(([s])=>s.includes('CLIFFORD GROUP')).length,3);
 });
 
 test('forecourt and rooftop elements have positive dimensions, finite coordinates and clear the roads',()=>{

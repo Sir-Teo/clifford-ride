@@ -2,6 +2,7 @@
 // the doorway and the zebra. Distances are measured along the front, east
 // positive. The rooms beyond the vestibules are deliberately shallow.
 import {MeshStandardMaterial} from './lib/three.module.min.js';
+import {officeLanding} from './office-landing.js';
 import {podium} from './office-site.js';
 
 const granite='#222329',bronze='#493d32',aluminium='#acaaa0',gold='#f5c765';
@@ -243,6 +244,7 @@ export function conventionFront(W,base){
 // come from the packed map. This one sits inside the short palm island.
 export const conventionPost={x:667.31,z:-914.32,s:-Math.PI/2};
 export function conventionKerb(W){
+  officeLanding(W);
   const {ground,box,solid,cyl}=W;
   const {x,z}=conventionPost,y=ground(x,z);
   const post='#2a2a2b';
