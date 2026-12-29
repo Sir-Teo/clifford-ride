@@ -23,8 +23,8 @@ The school’s [indoor Winter Fair diagram](https://cliffordschool.org/wp-conten
 
 The [CA film at 01:53.87–01:55](https://www.bilibili.com/video/BV1ft411Q7r5/?t=113) shows two bright doorways below a central dark scoreboard, short red notices, a cluster of orange objects consistent with cones, and a yellow basket beside the window wall. The model opens the two pairs, including the breaks in the wall finish, baseboard and panel joints. The exit wording, push bars, opening widths and exact cone count are inferred. The scoreboard and small notices use one texture.
 
-The [badminton hall](badminton.md) and [concert stage](school-stage.md) still load at their doors. The [Lower Elementary gym](lower-gym.md) is in a different building. The model does not establish a real route between floors.
+From the northern door, turn right into the [passage to the fourth-floor stairs](school-sports-stair.md). The [concert stage](school-stage.md) still loads at its door. The [Lower Elementary gym](lower-gym.md) is in a different building. The model does not establish a real route between floors.
 
 ## Verification
 
-Run `node --test tests/school-{arena,badminton,landings,tour}.test.mjs` for the clearances and resource checks. From the arrival point the arena test walks to all five viewpoints and back across the playing surface in both graphics modes. It checks all four backboards, the space underneath and the footprint of each base. The scene has nine mesh batches and 32,990 triangles. Compact mode uses a 512 × 576 wood texture and full mode uses 768 × 864.
+Run `node --test tests/school-{arena,badminton,landings,tour}.test.mjs` for the clearances and resource checks. From the arrival point the arena test walks to all five viewpoints and back across the playing surface in both graphics modes. It checks all four backboards, the space underneath and the footprint of each base. The scene has nine mesh batches and 33,490 triangles. Compact mode uses a 512 × 576 wood texture and full mode uses 768 × 864.

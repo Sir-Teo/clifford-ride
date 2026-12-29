@@ -23,12 +23,17 @@ function approach(d,b,normal,across){
 // Indoor body coordinates are local to the active lobby.
 export function directions(room,body,zh){
   if(!body||body.tunnel||body.upstairs||body.storey>0)return;
+  if(room?.storey){
+    const f=room.storey;
+    return zh?f+'楼 · 羽毛球馆在四楼 · 一楼出口':f+'F · Badminton on 4F · Exit on 1F';
+  }
   if(room?.stairs)return zh?'二楼教室 · 一楼出口':'Classrooms on 2F · Exit on 1F';
   if(room&&(!foyers[room.id]||!room.doors?.length))return;
   const {x,z,h}=body;
   if(!Number.isFinite(x+z+h))return;
   const s=Math.sin(h),c=Math.cos(h);
   if(room?.hallway){
+    if(s<-.56&&x<1.4)return zh?'前方 · 四楼羽毛球馆楼梯':'Ahead · Stairs to badminton on 4F';
     if(Math.abs(x)<1.85&&c>.46)return zh?'左右两侧 · 体艺中心球场':'Gym doors on both sides';
     if(c<-.44||x*s< -1.6)return zh?'沿指针返回大堂':'Follow the arrow to the lobby';
   }

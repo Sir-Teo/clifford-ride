@@ -15,6 +15,9 @@ const faces=[
   [[0,4,6,2],[-1,0,0]], [[5,1,3,7],[1,0,0]],
   [[2,6,7,3],[0,1,0]], [[0,1,5,4],[0,-1,0]]
 ];
+const sides=faces.slice(2); // Omit both local Z ends on beams joined to other solids.
+const corners=Uint8Array.from({length:48},(_,i)=>uv[i>>1&3][i&1]);
+const sideCorners=corners.subarray(0,32);
 export function makeSchoolRoom(draw,compact,levels=[0]){
   const light=roomLighting(),matrix=new T.Matrix4();
   const scene=new T.Scene(),batches=new Map(),textures=new Set();
@@ -46,55 +49,61 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     if(!batches.has(m))batches.set(m,new Buf(!!mats[m]?.map,compact));
     return batches.get(m);
   }
-  const colors=new Map(),edges={plain:[],metal:[]};
-  const corners=Uint8Array.from({length:48},(_,i)=>uv[i>>1&3][i&1]);
+  const colors=new Map(),edges={plain:[],metal:[]},openEdges={plain:[],metal:[]};
   function color(c){
     if(Array.isArray(c))return c;
     if(!colors.has(c))colors.set(c,lin(c));
     return colors.get(c);
   }
   // Local x is right, z runs into the room from its teaching wall.
-  function box(m,x,y,z,w,h,d,c,ry=0,rx=0,rz=0){
+  function box(m,x,y,z,w,h,d,c,ry=0,rx=0,rz=0,openEnds=false){
     const b=buf(m),col=color(c),p=[];
     const rotation=ry||rx||rz?new T.Euler(rx,ry,rz,'YXZ'):null;
     light.box(m,x,y,z,w,h,d,rotation&&matrix.makeRotationFromEuler(rotation));
-    edges[m]?.push(b.nv);
+    (openEnds?openEdges:edges)[m]?.push(b.nv);
     for(let i=0;i<8;i++){
       const a=V(i&1?w/2:-w/2,i&2?h/2:-h/2,i&4?d/2:-d/2);
       if(rotation)a.applyEuler(rotation);
       p.push([a.x+x,a.y+y+h/2,a.z+z]);
     }
-    for(const [[i,j,k,l],n] of faces){
+    for(const [[i,j,k,l],n] of openEnds?sides:faces){
       const normal=rotation?V(...n).applyEuler(rotation).toArray():n;
       const shade=m!=='glow'&&n[1]===0&&h>.24?[.8,.8,1,1]:undefined;
       b.quad(p[i],p[j],p[k],p[l],normal,uv,col,undefined,shade);
     }
   }
-  function beam(m,a,b,w,h,c){
+  function beam(m,a,b,w,h,c,openEnds=false){
     const dir=b.clone().sub(a),l=dir.length(),p=a.clone().lerp(b,.5);
-    box(m,p.x,p.y-h/2,p.z,w,h,l,c,Math.atan2(dir.x,dir.z),-Math.asin(dir.y/l));
+    box(m,p.x,p.y-h/2,p.z,w,h,l,c,Math.atan2(dir.x,dir.z),-Math.asin(dir.y/l),0,openEnds);
   }
-  function cyl(m,x,y,z,r,h,c,n=12,r1=r){
+  function cyl(m,x,y,z,r,h,c,n=12,r1=r,caps=3){
     light.box(m,x,y,z,r+r1,h,r+r1);
     const b=buf(m),col=color(c);
     // Index two rings and the two flat caps separately. Share the cap
     // centres and rim vertices instead of padding every wedge to a quad.
-    const start=b.nv;
     const v=(dx,dy,dz,nx,ny,nz)=>b.v(x+dx,y+dy,z+dz,nx,ny,nz,0,0,...col);
-    v(0,0,0,0,-1,0);
-    v(0,h,0,0,1,0);
+    // Bit 0 selects the lower cap and bit 1 the upper. Hidden caps
+    // consume neither vertices nor indices. Keep the same light volume.
+    const lower=caps&1,upper=(caps>>1)&1,stride=2+lower+upper;
+    const base=lower&&v(0,0,0,0,-1,0),top=upper&&v(0,h,0,0,1,0),start=b.nv;
     const slope=(r-r1)/h,scale=1/Math.hypot(1,slope);
     for(let i=0;i<n;i++){
       const a=2*i*Math.PI/n,X=Math.cos(a),Z=Math.sin(a);
       v(r*X,0,r*Z,X*scale,slope*scale,Z*scale);
       v(r1*X,h,r1*Z,X*scale,slope*scale,Z*scale);
-      v(r*X,0,r*Z,0,-1,0);
-      v(r1*X,h,r1*Z,0,1,0);
+      if(lower)v(r*X,0,r*Z,0,-1,0);
+      if(upper)v(r1*X,h,r1*Z,0,1,0);
     }
     for(let i=0;i<n;i++){
-      const a=start+2+i*4,c=start+2+(i+1)%n*4;
-      if(r>0)b.tri(a,a+1,c,start,a+2,c+2);
-      if(r1>0)b.tri(c,a+1,c+1,start+1,c+3,a+3);
+      const a=start+i*stride,c=start+(i+1)%n*stride;
+      if(r>0){
+        if(lower)b.tri(a,a+1,c,base,a+2,c+2);
+        else b.tri(a,a+1,c);
+      }
+      if(r1>0){
+        if(upper)b.tri(c,a+1,c+1,top,c+2+lower,a+2+lower);
+        else b.tri(c,a+1,c+1);
+      }
     }
   }
   function panel(m,x,y,z,w,h,yaw=0,tint='#ffffff',coords=uv){
@@ -136,9 +145,10 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     const mesh=new T.Mesh(b.geo(!!material.map),material);
     // A two-byte corner attribute gives casework its narrow edge highlight
     // without highlighting the triangulation of textiles or curved surfaces.
-    if(edges[m]?.length&&!material.map){
+    if((edges[m]?.length||openEdges[m]?.length)&&!material.map){
       const g=mesh.geometry,c=new Uint8Array(2*g.attributes.position.count);
       for(const i of edges[m])c.set(corners,2*i);
+      for(const i of openEdges[m])c.set(sideCorners,2*i);
       g.setAttribute('uv',new T.BufferAttribute(c,2));
     }
     meshes.push(mesh);

@@ -91,6 +91,17 @@ export function schoolInside(S,avatar,compact,teaching){
 function wayBack(id,{x,y,z}){
   // Leave the shelf rows or the reading tables along their own aisles
   // before pointing across the room at the door.
+  if(id==='hall'){
+    // The two rows of portable nets leave a clear north-south lane
+    // next to the west end. Stay in the aisle until past the posts.
+    if(z> -388.3&&x>278.1){
+      if(Math.abs(z+386.1)<.72)return [x,z< -386.1?-388.4:-384.6];
+      if(Math.abs(z+367.1)<.72)return [x,z< -367.1?-368.6:-365.6];
+      return [277.55,z];
+    }
+    if(Math.abs(z+391.77)>.54&&x<278.2)return [277.55,-391.77];
+    if(x>=278.2)return [277.55,-391.77];
+  }
   if(id==='fitness'&&x>4.25){
     // Pass the striped sofa on the nearer side and take the open arch.
     if(z<-.62&&x>7.09&&x<9.91)return [x<8.5?6.82:10.15,z];

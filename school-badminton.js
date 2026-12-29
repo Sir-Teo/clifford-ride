@@ -15,6 +15,7 @@ export const hallViews=[
 ];
 
 const X=299.8,Y=34.4,Z=-376.6;
+const doorZ=15.17,westGap=[-doorZ-1.1,-doorZ+1.1];
 const rows=[-9.5,9.5],courts=[-17,-8.5,0,8.5,17],windows=[-11.65,0,11.65];
 const point=(x,h,z)=>[X+x,Y+h,Z+z];
 const uv=[[0,0],[0,1],[1,1],[1,0]];
@@ -106,8 +107,8 @@ function finishes(W){
 
 function fabric(W){
   const box=(x,h,z,w,b,d,col,m='plain')=>W.box(m,...point(x,h,z),w,b,d,col);
-  const cyl=(x,h,z,r,b,col,n=8,R=r,m='metal')=>W.cyl(m,...point(x,h,z),r,b,col,n,R);
-  const bar=(a,b,w,col,h=w)=>W.beam('metal',new Vector3(...point(...a)),new Vector3(...point(...b)),w,h,col);
+  const cyl=(x,h,z,r,b,col,n=8,R=r,m='metal',caps=3)=>W.cyl(m,...point(x,h,z),r,b,col,n,R,caps);
+  const bar=(a,b,w,col,h=w,open=false)=>W.beam('metal',new Vector3(...point(...a)),new Vector3(...point(...b)),w,h,col,open);
   const rect=(m,q,n,colour,map=uv,shade)=>W.buf(m,X,Z).quad(...q.map(p=>point(...p)),n,map,W.lin(colour),undefined,shade);
   return {box,cyl,bar,rect};
 }
@@ -154,10 +155,14 @@ function wheel(rect,x,z,sign){
     const n=(i+.5)*Math.PI/5;
     rect('metal',[rim(i,.086,-.024),rim(i+1,.086,-.024),rim(i+1,.086,.032),rim(i,.086,.032)],
       [Math.cos(n),Math.sin(n),0],'#272b29');
-    for(const [r,R,f,col] of [[.086,.037,.032,'#232725'],[.037,0,.032,silver],[.086,0,-.024,coal]]){
-      rect('metal',[rim(i,r,f),rim(i+1,r,f),rim(i+1,R,f),rim(i,R,f)],
-        [0,0,sign*Math.sign(f)],col);
-    }
+    rect('metal',[rim(i,.086,.032),rim(i+1,.086,.032),rim(i+1,.037,.032),rim(i,.037,.032)],
+      [0,0,sign],'#232725');
+  }
+  // Each flat decagon needs eight triangles, with no collapsed quads
+  // at the axle. Reuse the perimeter of the hub and back of the tyre.
+  for(const [r,f,col] of [[.037,.032,silver],[.086,-.024,coal]]){
+    for(let i=1;i<8;i+=2)rect('metal',[0,i,i+1,i+2].map(k=>rim(k,r,f)),
+      [0,0,sign*Math.sign(f)],col);
   }
 }
 
@@ -180,7 +185,8 @@ function games({box,cyl,bar,rect}){
         box(u+.68*s,.08,t,.162,.087,.035,steel,'metal');
         wheel(rect,u+.68*s,t,o);
       }
-      cyl(u,.145,z,.035,1.43,'#e8aa2c');
+      // The shaft starts inside the base and ends inside its black collar.
+      cyl(u,.145,z,.035,1.43,'#e8aa2c',8,.035,'metal',0);
       cyl(u,.161,z,.049,.208,'#c18e27');
       for(const h of [.75,1.48,1.544])cyl(u,h,z,.044,.037,coal);
       // Cheek plates, cords and tensioning cleat at the head of the post.
@@ -200,16 +206,75 @@ function games({box,cyl,bar,rect}){
 // The narrow end walls catch separate pools from the last row of lamps.
 // Sample the tint only at panel junctions. No additional texture or lights.
 function panels(rect,s){
-  const levels=[0,2.2,5.6,8.4,10.5,11.2,12.6,14];
+  const levels=[0,2.33,5.6,8.4,10.5,11.2,12.6,14];
   function tint(z,h){
     const y=Math.exp(-(((h-10.02)/1.46)**2)),near=Math.cos(z*Math.PI/5.38)**4;
     return .75-.2*h/14+(.067+.43*near)*y+.106*Math.max(0,(-z-13)/7);
   }
   for(let i=0;i<40;i++)for(let j=1;j<levels.length;j++){
     const z=i-20,y=levels[j-1],h=levels[j];
-    const q=[[z,y],[z+1,y],[z+1,h],[z,h]];
+    // Cut the continuous tile backing too. It contributes to the
+    // walking mask even where the lower wall finish hides it.
+    let l=z,r=z+1;
+    if(j===1&&s<0&&l<westGap[1]&&r>westGap[0]){
+      if(l<westGap[0])r=westGap[0];else l=westGap[1];
+      if(l>=r)continue;
+    }
+    const q=[[l,y],[r,y],[r,h],[l,h]];
     rect('gymTile',q.map(([u,v])=>[s*25,v,u]),[-s,0,0],'#fcf6f3',
       q.map(([u,v])=>[u*.7,v/1.4]),q.map(([u,v])=>tint(u,v)));
+  }
+}
+
+function pushDoors(box,rect,s,x,u){
+  const open=s<0&&u<0;
+  const trim='#293d3d',stone='#b2aa9b';
+  if(open){
+    // Keep a strip of floor under the outer landing so the footprint
+    // remains supported when the walk hands over at x = 274.8.
+    rect('plain',[[-25.65,-.005,u-1.03],[-25.65,-.005,u+1.03],[-24.9,-.005,u+1.03],
+      [-24.9,-.005,u-1.03]],[0,1,0],'#d8d6c9');
+    box(-24.91,0,u,.34,.006,2.06,steel,'metal');
+    box(-24.8,2.33,u,.4,.24,2.31,stone);
+    box(x+.18,2.263,u,.11,.067,2.14,trim);
+    for(const i of [-1,1]){
+      box(-24.8,0,u+1.09*i,.4,2.33,.13,stone);
+      box(x+.18,0,u+1.05*i,.11,2.263,.04,trim);
+    }
+  }else{
+    box(x,0,u,.35,2.57,2.31,stone);
+    box(x-.18*s,0,u,.11,2.33,2.14,trim);
+  }
+  for(const side of [-1,1]){
+    // Rotate each assembled leaf a quarter turn into the gym. Both
+    // the push rail and glass trim turn away from the clear passage.
+    const part=(out,h,w,b,d,c,m='metal',along=0)=>{
+      if(open)box(x+.746-along,h,u+side*(1.03+out),d,b,w,c,m);
+      else box(x-(.25+out)*s,h,u+side*(.516+along),w,b,d,c,m);
+    };
+    part(0,0,.1,2.263,.992,'#225553');
+    part(.057,1.29,.026,.818,.544,steel);
+    part(.079,1.328,.025,.74,.48,'#e4f4ed','gymWindow');
+    part(.074,.086,.057,.164,.96,steel);
+    part(.1,.948,.111,.049,.917,silver);
+    part(.088,1.617,.042,.026,.498,silver);
+    for(const h of [.29,1.85])part(.073,h,.048,.133,open?.082:.034,silver,'metal',open?.529:.455);
+    if(open){
+      // The backs of the vision panels are now visible from the stairs.
+      for(const [m,a,b,h,d,c] of [['metal',.978,.272,1.29,.818,steel],
+        ['gymWindow',.975,.24,1.328,.74,'#e4f4ed']]){
+        const z=u+a*side,l=x+.746-b,r=x+.746+b;
+        rect(m,[[l,h,z],[l,h+d,z],[r,h+d,z],[r,h,z]],[0,0,-side],c);
+      }
+    }
+    if(s<0){
+      // 08:50.43, pale notices flanking the far west-wall door.
+      const z=u+side*1.57;
+      const slip=(x,y,r,h,c)=>rect('plain',[[x,y,z-r],[x,y,z+r],[x,y+h,z+r],[x,y+h,z-r]],[1,0,0],c);
+      slip(-24.893,1.322,.121,.351,white);
+      slip(-24.89,1.606,.097,.038,'#488b92');
+      for(let j=0;j<3;j++)slip(-24.89,1.44+j*.046,.082,.012,steel);
+    }
   }
 }
 
@@ -300,10 +365,12 @@ function shell({box,rect}){
       [0,0,-s],'#ece9e4',[[0,0],[36,0],[36,10],[0,10]],[.66,.66,.53,.53]);
     panels(rect,s);
     box(0,0,s*19.965,49.96,2.14,.07,'#d8cbb1');
-    box(s*24.96,0,0,.08,2.14,40,'#d8cbb1');
+    const lengths=s<0?[[-20,westGap[0]],[westGap[1],20]]:[[-20,20]];
+    // Keep the inner finish just proud of the landing's 90 mm wall.
+    for(const [a,b] of lengths)box(s*24.95,0,(a+b)/2,.1,2.14,b-a,'#d8cbb1');
     for(const [h,b,col] of [[0,.09,'#777067'],[2.14,.047,'#cac5ba']]){
       box(0,h,s*19.935,50,b,.12,col);
-      box(s*24.93,h,0,.12,b,40,col);
+      for(const [l,r] of lengths)box(s*24.93,h,(l+r)/2,.12,b,r-l,col);
     }
     if(s<0)for(const x of windows){
       for(const a of [-1,1]){
@@ -325,17 +392,8 @@ function shell({box,rect}){
     box(0,11.872,z-s*.32,50,.094,.5,steel,'metal');
     for(const b of [-1,1]){
       // Tall narrow side lights, green push doors and green exit boxes.
-      const x=s*24.79,u=b*15.17;
-      box(x,0,u,.35,2.57,2.31,'#b2aa9b');
-      box(x-.18*s,0,u,.11,2.33,2.14,'#293d3d');
-      for(const side of [-1,1]){
-        const leaf=u+side*.516;
-        box(x-.25*s,0,leaf,.1,2.263,.992,'#225553','metal');
-        box(x-.307*s,1.29,leaf,.026,.818,.544,steel,'metal');
-        box(x-.329*s,1.328,leaf,.025,.74,.48,'#e4f4ed','gymWindow');
-        box(x-.324*s,.086,leaf,.057,.164,.96,steel,'metal');
-        box(x-.35*s,.948,leaf,.111,.049,.917,silver,'metal');
-      }
+      const x=s*24.79,u=b*doorZ;
+      pushDoors(box,rect,s,x,u);
       box(x-.216*s,2.513,u,.173,.277,.623,'#296c55');
       box(x-.216*s,2.34,u,.078,.087,1.92,silver,'metal');
       box(x-.311*s,2.56,u-.067,.041,.18,.113,white,'gymWindow');
@@ -347,10 +405,6 @@ function shell({box,rect}){
       box(x+.018*s,2.44,u-1.61*b,.026,.097,.099,'#eb6f52');
       box(x+.013*s,.53,u-2.09*b,.144,.19,.421,'#207559','metal');
       box(x-.063*s,.587,u-2.09*b,.018,.042,.258,'#e5fafa','gymLamp');
-      for(const side of [-1,1]){
-        box(x-.338*s,1.617,u+side*.516,.042,.026,.498,silver,'metal');
-        for(const h of [.29,1.85])box(x-.323*s,h,u+.971*side,.048,.133,.034,silver,'metal');
-      }
       box(x,7.95,b*17.86,.452,3.17,.73,silver);
       box(x-.24*s,8.01,b*17.86,.062,3.05,.583,'#d7f4fe','gymWindow');
       for(let j=1;j<5;j++)box(x-.288*s,8+j*.617,b*17.86,.05,.038,.65,steel,'metal');
@@ -369,18 +423,20 @@ function shell({box,rect}){
 
 function trusses({box,cyl,bar,rect}){
   const iron='#393b3d',duct='#636a6f';
-  for(let j=-24;j<=24;j++)box(j,13.889,0,.135,.112,40,'#4b4e50','metal');
+  // Longitudinal members run right into the tiled end walls.
+  const rail=(x,y,w,h,c)=>bar([x,y+h/2,-20],[x,y+h/2,20],w,c,h,true);
+  for(let j=-24;j<=24;j++)rail(j,13.889,.135,.112,'#4b4e50');
   rect('plain',[[-25,14,-20],[25,14,-20],[25,14,20],[-25,14,20]],[0,-1,0],'#686b6d');
   // A double lattice hangs from each vaulted roof seam. Brace each
   // diamond in space as well as along the ceiling plane.
   for(let x=-25;x<=25;x+=5){
     const u=x*.98;
     for(const s of [-1,1]){
-      box(u+s*.26,13.65,0,.076,.091,40,steel,'metal');
+      rail(u+s*.26,13.65,.076,.091,steel);
       for(let j=-20;j<20;j+=4)for(const a of [-1,1])
-        bar([u,12.19,j+2],[u+s*.26,13.69,j+2+a*2],.061,iron);
+        bar([u,12.19,j+2],[u+s*.26,13.69,j+2+a*2],.061,iron,.061,true);
     }
-    box(u,12.13,0,.119,.135,40,iron,'metal');
+    rail(u,12.13,.119,.135,iron);
     for(let z=-18;z<19;z+=4)box(u,12.092,z,.2,.23,.212,duct,'metal');
   }
   for(let z=-20;z<=20;z+=2){
@@ -410,9 +466,11 @@ function trusses({box,cyl,bar,rect}){
   for(let x=-20;x<=20;x+=5)for(let j=-3;j<=3;j++){
     const z=j*5.38;
     box(x,11.433,z,.032,2.34,.032,iron,'metal');
-    cyl(x,11.223,z,.097,.243,duct,6);
-    cyl(x,11.078,z,.244,.177,'#b9afa4',10,.095);
-    cyl(x,11.03,z,.229,.05,'#fffde6',10,.237,'gymLamp');
+    // The socket sits inside the shade. Keep the visible lower lip
+    // and luminous disc. All upper faces point away from the courts.
+    cyl(x,11.223,z,.097,.243,duct,6,.097,'metal',0);
+    cyl(x,11.078,z,.244,.177,'#b9afa4',10,.095,'metal',1);
+    cyl(x,11.03,z,.229,.05,'#fffde6',10,.237,'gymLamp',1);
   }
 }
 

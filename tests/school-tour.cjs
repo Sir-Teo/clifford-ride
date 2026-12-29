@@ -63,7 +63,7 @@ const tag=apple?'webkit':quality;
       assert.equal(s.film,source?'https://www.bilibili.com/video/'+source[0]+'/?t='+source[1]:null,key);
       assert.equal(s.reachable,!!source,key);
       near(s.eye[0],lower?309.11-z:upper?307.65+x:ca?306.75-x:dance?268.7-z:gym?309.2-z:weights?269.92+x:x,key);
-      if(!lower)near(s.eye[1],upper?33.52+y:ca?36.645+y:dance||gym||weights?29.77650041644+y:y,key);
+      if(!lower)near(s.eye[1],upper?33.52+y:ca?36.645+y:id==='hall'?29.77650041644+10.2+y-34.4:dance||gym||weights?29.77650041644+y:y,key);
       near(s.eye[2],lower?-120.3+x:upper?-188.04+z:ca?-276-z:dance||gym?-373.95+x:weights?-381.77+z:z,key);
       const factor=Math.min(1,Math.max(0,(.94-s.aspect)/.36));
       const h=(bearing+(lower||dance||gym?90:ca?180:0)+(portrait?.turn??0)*factor)*Math.PI/180,t=pitch*Math.PI/180;

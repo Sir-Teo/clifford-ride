@@ -3,6 +3,7 @@
 import {at as roadAt,roadCell} from './road-surface.js';
 import {walkAxis} from './academy-drive-grade.js';
 import {schoolBorder,schoolPalms,topiary} from './xueyuan-planting.js';
+import {driveGates} from './academy-drive-gates.js';
 
 const x=251.5,z=-154.45,white='#f0efea',edge='#cccac3',trim='#e6e3d9',dark='#343435';
 const uv=[[0,0],[1,0],[1,1],[0,1]],up=[0,1,0];
@@ -341,6 +342,7 @@ export function academyEntrance(W,booths){
   portico(W);
   for(const Z of [booths.north,booths.south])lodge(W,booths.x,Z,booths.width,booths.depth);
   ironwork(W);
+  driveGates(W);
   beds(W);
   schoolPalms(W);
   furniture(W,booths);

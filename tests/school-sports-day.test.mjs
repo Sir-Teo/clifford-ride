@@ -49,3 +49,33 @@ test('frames, seats and cloth clear the painted court and stay on the deck',()=>
     assert.ok(h>y+2&&h<y+3.1&&x<edge&&!deck.clear(x,z));
   }
 });
+
+test('two placards and folded cloth fit existing planter and seat masks on the shared print sheet',()=>{
+  const handles=[],patches=[],cells=new Set();
+  const draw={mats:{white:true,sportsBoards:{}},lin,
+    buf:(m,x,z)=>({quad:(a,b,c,d,n,uv)=>{
+      if(m!=='sportsBoards')return;
+      cells.add([x,z].join());
+      patches.push({corners:[a,b,c,d],uv});
+    }}),
+    box(){},cyl(){},beam:(m,a,b)=>{if(a.x<358)handles.push([a,b])}};
+  sportsDay(draw,0);
+  assert.equal(cells.size,1);
+  assert.equal(handles.length,2);
+  assert.ok(handles[0][0].z< -483&&handles[1][0].z> -483);
+  for(const ends of handles)for(const {x,y,z} of ends){
+    assert.ok(x>=356.665&&x<=357.835&&y>.7&&y<1.2);
+    assert.ok(!deck.safe(x,z)&&!deck.clear(x,z));
+  }
+  let pleats=0,prints=0;
+  for(const {corners,uv} of patches){
+    for(const [u,v] of uv)assert.ok(u>0&&u<1&&v>0&&v<120/750);
+    const [x,h,z]=corners[0];
+    if(x<358)prints++;
+    else if(Math.abs(z+469.5)<1&&h>2)pleats++;
+    else continue;
+    for(const [X,,Z] of corners)assert.ok(!deck.safe(X,Z)&&!deck.clear(X,Z),[X,Z].join());
+  }
+  assert.ok(prints>=2&&pleats>=6);
+  assert.ok(patches.length<=36);
+});

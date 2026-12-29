@@ -1,6 +1,7 @@
 // At the south driveway from 学院路. The lawn and paper colours are
 // visible in the two 2017 views, but the small text cannot be read.
 import {schoolVerge} from './college-road.js';
+import {driveWalk} from './academy-drive-gates.js';
 
 const metal='#9aabae',dark='#404d53',cream='#dadbd2',up=[0,1,0];
 const X=248.16,Z=-123.189;
@@ -8,7 +9,7 @@ const west=246.992,east=248.032;
 const apron=[[-119.94,-115.39,west,east],[-114.46,-112.24,west,east],
   [-134.978,-131.56,246.973,251.322]];
 const curb=x=>-131.545-(x-246.973)*2.1/26.2;
-export const noticeApron=(x,z)=>x>=246.973&&x<=251.322&&
+export const noticeApron=(x,z)=>driveWalk(x,z)||x>=246.973&&x<=251.322&&
   apron.some(([a,b,l,r])=>z>=a&&z<=b&&x>=l&&x<=r&&(a>-130||z<=curb(x)));
 
 function panelArt(g,w,h,building){

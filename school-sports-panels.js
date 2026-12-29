@@ -47,10 +47,61 @@ export function standBins({box},y){
   box('metal',X,y+.06,Z,.536,.84,.048,metal);
 }
 
+// Reserve the last 120 px of the event sheet for the two classes.
+// The fitted signs and the tents share one small, opaque print mesh.
+const row=105,base=row*signs.length,height=base+120;
+export const eventPrint=W=>W.buf('sportsBoards',panels[0][0],panels[0][1]);
+export const classUV=(x,y)=>[x/520,(120-y)/height];
+
+function classPrint(g){
+  const cream='#fff6dc',ink='#382933',red='#cd594d';
+  const circle=(x,y,r,c)=>{
+    g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+  };
+  // Ink and ivory halves of the round B 贰 placard.
+  circle(210,60,60,cream);
+  g.fillStyle=ink;g.beginPath();g.arc(210,60,58,Math.PI/2,1.5*Math.PI);g.fill();
+  for(const s of [-1,1]){
+    circle(210,60+29*s,29,s<0?ink:cream);
+    circle(210,60+29*s,15,red);
+  }
+  g.textAlign='center';g.lineWidth=4;g.strokeStyle=ink;
+  g.font='italic bold 64px serif';g.fillStyle='#ffdf95';
+  g.fillText('B',186,68);
+  g.font='bold 52px serif';g.strokeText('贰',230,96);g.fillText('贰',230,96);
+  for(const [x,y,s,c] of [[271,0,1,'#f8f6ee'],[271,60,2,'#f8f6ee'],[395,0,2,'#eea765']]){
+    g.fillStyle=c;g.fillRect(x,y,124,60);
+    g.fillStyle=ink;g.font='bold 39px sans-serif';g.fillText('11B'+s,x+62,y+45);
+  }
+  g.fillStyle='#f5ce68';g.fillRect(395,60,125,60);
+  g.fillStyle=cream;g.fillRect(403,69,103,40);
+  circle(452,88,17,'#ffb924');
+  for(let i=0;i<3;i++){
+    g.fillStyle=i===1?'#4397aa':'#bedcd8';
+    g.fillRect(416-5*i,91+5*i,67+9*i,3);
+  }
+  // Interpret the wave-like lines, coral shapes and gold brush marks.
+  g.beginPath();g.rect(0,0,148,120);g.clip();
+  g.fillStyle='#94d6eb';g.fillRect(0,0,148,120);
+  for(const [x,y] of [[-10,70],[126,-9],[81,138]]){
+    for(let r=6;r<68;r+=5){
+      g.beginPath();g.arc(x,y,r,0,7);
+      g.lineWidth=3;g.strokeStyle='#edfafa';g.stroke();
+      g.lineWidth=1;g.strokeStyle='#406892';g.stroke();
+    }
+  }
+  g.fillStyle='#ef545a';g.beginPath();g.moveTo(-17,-6);
+  g.bezierCurveTo(125,53,-27,81,172,132);
+  g.bezierCurveTo(37,50,160,61,7,-10);g.fill();
+  g.strokeStyle='#ffe079';g.lineWidth=6;g.beginPath();
+  for(const p of [[66,62],[87,54],[84,62],[126,53],[81,73],[124,71]])g.lineTo(...p);
+  g.stroke();
+}
+
 function artwork({mats,cv,tx}){
   if(!mats.white||mats.sportsBoards)return;
-  const [c,g]=cv(520,125*signs.length);
-  g.scale(.625,.625);
+  const [c,g]=cv(520,height);
+  g.save();g.scale(.625,row/200);
   for(const [i,[zh,en,a,b,ink]] of signs.entries()){
     g.save();g.translate(0,200*i);
     const sky=g.createLinearGradient(0,0,625,174);
@@ -75,6 +126,8 @@ function artwork({mats,cv,tx}){
     g.font='bold 30px sans-serif';g.fillText(en,503,144);
     g.restore();
   }
+  g.restore();
+  g.translate(0,base);classPrint(g);
   const m=mats.sportsBoards=mats.white.clone();
   m.map=tx(c);m.map.anisotropy=4;
 }
@@ -87,9 +140,9 @@ function sign(W,x,y,z,i){
   const rim='#b28e6f',brace='#594938',r=1.41;
   const p=(dz,h,dx=0)=>[x+dx+.235*h,y+h,z+dz];
   if(W.mats.sportsBoards){
-    const t=1-i/signs.length,b=t-1/signs.length;
+    const t=1-i*row/height,b=t-row/height;
     const a=p(-r,.084),B=p(r,.084),c=p(r,.767),d=p(-r,.767);
-    W.buf('sportsBoards',x,z).quad(a,B,c,d,[-.973,.229,0],
+    eventPrint(W).quad(a,B,c,d,[-.973,.229,0],
       [[0,b+.003],[1,b+.003],[1,t-.003],[0,t-.003]],[.922,.934,.905]);
     W.buf('white',x,z).quad(p(r,.084,.014),p(-r,.084,.014),p(-r,.767,.014),p(r,.767,.014),
       [.973,-.229,0],[[0,0],[1,0],[1,1],[0,1]],[.696,.685,.584]);

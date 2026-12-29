@@ -61,6 +61,10 @@ The [deck tests](../tests/campus-deck.test.mjs) trace the route from the west st
 
 [Walk along the apron](https://teozeng.dev/clifford-ride/#campus/tents), turn right into the gap and [look south under the tents](https://teozeng.dev/clifford-ride/#survey/361.07/-475.8/179/-8/63/2.88). At [06:44–06:59](https://www.bilibili.com/video/BV1CJ41127ms/?t=404) the camera passes crossed braces, two rows of pale chairs, a hanging orange class banner and a blue bin beside the planted strip. The C-shaped chair frames, bags, boxes and water bottles are simplified. The class cards and original animal motifs suggest the graphics visible in the footage. The film does not establish the exact bay count, spacing, colours or class order.
 
+[Look down at the hedge](https://teozeng.dev/clifford-ride/#survey/358.61/-481.5/274/-29/39/3.1). The pan at [05:26–05:28](https://www.bilibili.com/video/BV1CJ41127ms/?t=326) shows two placards resting on either side of a staked tree opposite the tents. The darker shape appears to match the round B 贰 sign on a maroon board held up at [01:42–01:45](https://www.bilibili.com/video/BV1CJ41127ms/?t=102). The pale board’s artwork is unclear, so the game gives it a simple sun motif.
+
+[Look south from the planter aisle](https://teozeng.dev/clifford-ride/#survey/358.75/-472.79/153/-7/48/2.82) for the side hanging. [05:09–05:12](https://www.bilibili.com/video/BV1CJ41127ms/?t=309) shows curved blue lines, a coral band and gold strokes against the orange banner farther down the row. The designs, folds and precise mounting positions are interpretations.
+
 The [seven canopies](../school-sports-day.js) leave four metres between groups. Only the deck checks these footprints. Walk down the centre of either group or follow the outer path beside the planters. The orange banner closes the far end of the southern aisle. Run `node --test tests/school-sports-day.test.mjs tests/campus-deck.test.mjs tests/school-sports.test.mjs` to check the aisles, the separate camera clearance under the roofs and the court boundaries.
 
 ## Two aerial views

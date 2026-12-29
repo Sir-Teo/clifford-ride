@@ -81,7 +81,7 @@ function chairs({box,bar}){
 
 // Opposite corners in the paper-plane sequence. A rolling rack of
 // practice bibs and the folded red frames stand outside the playing area.
-function storage({box,bar}){
+function storage({box,bar,rect}){
   const pale='#d4d2c7',metal='#858683',red='#973737';
   for(const s of [-1,1]){
     for(const d of [3.41,8.24,15.06]){
@@ -104,8 +104,13 @@ function storage({box,bar}){
     box(x,1.37,19.05,.24,.256,.498,c);
     box(x-.08,.858,18.873,.033,.705,.026,i<3?'#bf8b29':'#828586');
   }
-  box(-23.3,.033,19.11,.544,.614,.552,'#2a476c');
-  box(-23.3,.647,19.11,.592,.058,.581,'#8397b0');
+  // The last frames before the cut resolve two dark lids and pale labels.
+  for(const x of [-23.59,-23.01]){
+    box(x,.033,19.11,.524,.614,.552,'#2a476c');
+    box(x,.647,19.11,.554,.058,.581,'#212f4c');
+    rect('plain',[[x-.076,.294,18.83],[x+.076,.294,18.83],[x+.076,.45,18.83],[x-.076,.45,18.83]],
+      [0,0,-1],'#ced2d4');
+  }
   box(16.73,.639,18.872,1.75,1.01,.048,metal,'metal');
   box(16.73,.678,18.839,1.67,.932,.032,'#e3e6d8');
   for(const s of [-1,1]){

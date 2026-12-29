@@ -1,6 +1,7 @@
 // The 2019 sports day film shows blue folding canopies between the planters
 // and a green court. Keep both the painted rectangle and the track clear.
 import {Vector3} from './lib/three.module.min.js';
+import {eventPrint,classUV} from './school-sports-panels.js';
 
 const x=361.07,rx=1.34,rz=1.485,legX=1.278,legZ=1.426,row=.844;
 const bays=[-488.5,-485.5,-482.5,-479.5,-472.5,-469.5,-466.5];
@@ -77,16 +78,46 @@ export function shelter(env,x,y,z,i){
   box('white',x,y+2.938,z,.135,.091,.144,blue);
 }
 
-const digits={
-  1:[[.13,.78,.4,1],[.4,1,.4,0],[.06,0,.72,0]],
-  B:[[0,0,0,1],[0,1,.52,1],[.52,1,.65,.75],[.65,.75,.52,.52],[.52,.52,0,.52],[.52,.52,.68,.26],[.68,.26,.52,0],[.52,0,0,0]],
-  2:[[0,.8,.16,1],[.16,1,.55,1],[.55,1,.68,.74],[.68,.74,0,0],[0,0,.68,0]]
-};
-function lettering(env,p,h,group){
-  [...'11B'+group].forEach((key,i)=>{
-    const q=(u,v)=>p((i*.99+u-1.83)*h,v*h);
-    for(const [a,b,c,d] of digits[key])strut(env,q(a,b),q(c,d),.122*h,iron);
-  });
+function classDecor(env,y){
+  const print=eventPrint(env),col=[.94,.94,.94];
+  const patch=(p,n,l,t,w,h,shade)=>print.quad(p(0,0),p(1,0),p(1,1),p(0,1),n,
+    [classUV(l,t),classUV(l+w,t),classUV(l+w,t+h),classUV(l,t+h)],col,undefined,shade);
+  // White labels at the eaves, with a reversed impression seen from inside.
+  for(const i of [0,3,4,6])
+    patch((u,v)=>[x-rx-.02,y+2.14-.23*v,bays[i]+(u-.5)*.425],[-1,0,0],274,i<4?3:63,118,54);
+  for(const s of ends)
+    patch((u,v)=>[x+.78+(u-.5)*.706,y+1.993-.307*v,banner+.01*s],[0,0,s],398,3,118,54);
+
+  // Side hanging one bay before the orange banner. Keep the folds
+  // inside the row of seats, clear of the north-south aisle.
+  const wave=u=>Math.sin(14*u);
+  for(let j=0;j<12;j++){
+    const p=(u,v)=>{
+      const t=(j+u)/12;
+      return [x-legX+.14*v+.034*wave(t)*(.5+v),y+2.244-v*(1.697+.034*wave(t)),bays[5]-.65+t*1.3];
+    };
+    const a=.86+.14*wave(j/12),b=.86+.14*wave((j+1)/12);
+    patch(p,[-1,0,0],2+j*12,2,12,116,[a*.7,b*.7,b,a]);
+  }
+
+  // Two class placards rest across the hedge, on opposite sides of a tree.
+  for(const s of ends){
+    const z=-483+1.39*s,X=357.14,H=y+1.135;
+    const tilt=.24,cs=Math.cos(tilt),sn=Math.sin(tilt);
+    const face=(u,v)=>[X+v*cs,H+.014-v*sn,z-u],normal=[sn,cs,0];
+    strut(env,[X,H-.031,z],[357.816,y+.806,z+.183*s],.04,s>0?'#9c6440':'#99cedb');
+    env.box('white',X,H-.011,z,.451,.022,.792,s>0?'#843639':'#e5be54',0,0,-tilt);
+    if(s<0){
+      patch((u,v)=>face((u-.5)*.781,(v-.5)*.445),normal,397,62,120,56);
+      continue;
+    }
+    for(let j=0;j<12;j++){
+      const point=i=>[Math.cos(i*Math.PI/12),Math.sin(i*Math.PI/12)];
+      const ring=[[0,0],point(2*j),point(2*j+1),point(2*j+2)];
+      print.quad(...ring.map(([u,v])=>face(.27*u,.27*v)),normal,
+        ring.map(([u,v])=>classUV(210+58*u,60+58*v)),col);
+    }
+  }
 }
 
 function seats(env,y,z,i){
@@ -130,14 +161,10 @@ export function sportsDay(env,y){
     shelter(env,x,y,z,i);
     seats(env,y,z,i);
     box('white',x-rx-.064,y+.008,z,.057,.005,3,paper);
-    if(i===0||i===3||i===4||i===6){
-      box('white',x-rx-.012,y+1.91,z,.012,.23,.425,paper);
-      lettering(env,(u,v)=>[x-rx-.023,y+1.976+v,z+u],.094,i<4?1:2);
-    }
   });
   // The reverse of the orange class banner is visible looking south.
   box('white',x,y+.923,banner,2*legX,1.096,.013,'#eea765');
-  for(const s of ends)lettering(env,(u,v)=>[x+.78+u,y+1.746+v,banner+.01*s],.18,2);
+  if(env.mats.sportsBoards)classDecor(env,y);
   for(let j=-3;j<=3;j++){
     const X=x+j*.341,h=1.216+.12*Math.sin(j*2.3);
     box('white',X,y+.942,banner,.345,h-.94,.019,paper);

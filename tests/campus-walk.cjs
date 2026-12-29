@@ -348,9 +348,6 @@ const walk=2.2,sprint=5.4;
       if(ride.interior!=='art')throw Error('Missing studio');
       move('s',2.2,'out');
       if(Math.abs(b.y-base)>.06)throw Error('Studio exit height '+[b.y,base]);
-      start('sports');move('w',18.06);b.h=0;
-      room('hall','sports');
-      b.h=Math.PI/2;move('d',.755);move('s',16,'out');
       // Cross 学院路 at the wicket, round the end of the fence, enter via
       // the landing, then pass the open studio door. Return by the ramp.
       start('recreation','xueyuan');
@@ -361,10 +358,10 @@ const walk=2.2,sprint=5.4;
           for(let j=0;j<450;j++){
             const distance=Math.hypot(x-b.x,z-b.z);
             if(distance<.008)break;
-            const px=b.x,pz=b.z;
+            const px=b.x,pz=b.z,py=b.y;
             b.h=Math.atan2(x-b.x,b.z-z);
             tick(Math.min(.05,distance/(fast?sprint:walk)));
-            if(Math.hypot(b.x-px,b.z-pz)>.28||walker.parent!==ride.S)throw Error('Recreation jump');
+            if(Math.hypot(b.x-px,b.z-pz)>.28||Math.abs(b.y-py)>.16||walker.parent!==ride.S)throw Error('Recreation jump');
           }
           if(Math.hypot(x-b.x,z-b.z)>.02||location.hash!==gymHash||ride.interior!==expect)
             throw Error('Recreation route '+[b.x,b.z,x,z,ride.interior]);
@@ -380,7 +377,23 @@ const walk=2.2,sprint=5.4;
       render();
       if(R.info.render.triangles>60000||R.getContext().getError())throw Error('Weight room render');
       recreation([[278.44,-378.6,'fitness'],[271.83,-378.6,'fitness'],[271.83,-373.95,'sports'],
-        [285.1,-373.95,'sports'],[285.1,-379.2,'sports'],[296.7,-379.2,'arena'],[309.2,-373.95,'arena']]);
+        [285.1,-373.95,'sports'],[285.1,-379.2,'sports']]);
+      // Take all six flights. The same x/z leads to different rooms
+      // on 1F and 4F, so the route must preserve each landing height.
+      const stairs=[[285.1,-379.2],[285.1,-391.77],[273.48,-391.77]];
+      for(let i=0;i<3;i++)stairs.push([273.48,-393.15],[267.62,-393.15],[267.62,-390.39],[273.48,-390.39]);
+      stairs.push([273.48,-391.77]);
+      const aisle=stairs.map(([x,z])=>[x,z,'sports']);
+      const ground=b.y;
+      recreation(aisle);
+      if(Math.abs(b.y-ground-10.2)>.04)throw Error('Fourth floor '+b.y);
+      recreation([[297,-391.77,'hall'],[315,-391.77,'hall']],true);
+      visited.push('hall');render();
+      if(R.info.render.triangles>58500||R.getContext().getError())throw Error('Upstairs court render '+[...ride.cam.position.toArray(),R.info.render.triangles,R.info.render.calls]);
+      if(roomNames.some(n=>ride.S.getObjectByName(n)))throw Error('First-floor rooms retained upstairs');
+      recreation([[276,-391.77,'hall'],...aisle.reverse()],true);
+      if(Math.abs(b.y-ground)>.04||ride.S.getObjectByName('Badminton · 四楼羽毛球馆'))throw Error('Court return '+b.y);
+      recreation([[296.7,-379.2,'arena'],[309.2,-373.95,'arena']]);
       visited.push('arena');render();
       if(R.info.render.triangles>54000||R.getContext().getError())throw Error('Court render');
       recreation([[302.7,-368.7,'arena'],[285.1,-368.7,'sports'],[285.1,-373.95,'sports'],
@@ -483,6 +496,6 @@ const walk=2.2,sprint=5.4;
     assert.ok(route.metres>650&&route.metres<670);
     assert.equal(route.error,0);
     assert.deepEqual(errors,[]);
-    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, both gates, 15 Open Day classrooms, International and Secondary stairs and return passed');
+    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, both gates, 15 Open Day classrooms, International, Secondary and Recreation Center stairs and return passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

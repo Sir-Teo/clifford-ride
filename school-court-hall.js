@@ -27,12 +27,19 @@ export function courtHall({box,art,panel}){
     b(s*.925,0,-10.116,.082,2.391,.277,teal);
     edge(s*2.06,-12.285,.12,4.21);
     edge(s*5.59,-14.378,7.2,.12);
-    edge(s*9.23,-16.403,.13,4.102);
+    if(s>0)edge(s*9.23,-16.403,.13,4.102);
+    else{
+      for(const d of [-1,1])edge(-9.23,-16.4+d*1.81,.132,.46);
+      b(-9.23,2.55,-16.4,.132,.83,3.16,white);
+      b(-9.23,2.494,-16.4,.171,.076,3.19,teal);
+      b(-9.2,0,-16.4,.26,.009,3.19,sash);
+    }
     b(s*1.631,.004,-12.674,.053,.003,4.932,blue);
     b(0,.004,-16.425+s*1.316,18.38,.003,.053,blue);
     // Daylight at either end of the hall, visible through the court doors.
     for(const x of [s*8.95,s*6.92,s*3.63]){
       const end=x===s*8.95;
+      if(end&&s<0)continue;
       if(end){
         box('glow',s*9.14,1.12,-16.4,.065,1.784,3.13,'#c6dce3');
         for(let j=-2;j<=2;j++)b(s*9.082,1.09,-16.4+j*.782,.116,1.853,.053,sash);
@@ -43,6 +50,7 @@ export function courtHall({box,art,panel}){
         for(const y of [1.081,2.286,2.811])b(x,y,-14.537,2.742,.062,.095,sash);
       }
     }
+    if(s<0)continue;
     // Low slatted benches sit under the windows, clear of both aisles.
     for(const d of [-1,1]){
       b(s*8.782,.021,-16.4+d*.915,.437,.392,.073,'#475967');
@@ -68,7 +76,10 @@ export function courtHall({box,art,panel}){
     for(const [i,c] of [blue,teal].entries()){
       g.fillStyle=c;g.fillRect(0,i*64,640,64);
       g.fillStyle='#fff9df';g.font='bold 37px sans-serif';
-      g.fillText(i?'出口    EXIT':'←    体艺中心球场    GYM    →',320,i*64+45,592);
+      if(i){
+        g.fillText('4F   羽毛球馆   ↑',160,109,297);
+        g.fillText('出口    EXIT',480,109,298);
+      }else g.fillText('← 4F  羽毛球馆      1F  GYM ↔',320,45,592);
     }
     for(const [i,c] of ['#267776','#bc8050'].entries()){
       g.fillStyle=c;g.fillRect(i*320,128,320,128);
@@ -91,6 +102,7 @@ export function courtHall({box,art,panel}){
   }
   board(0,1.917,-18.286,4.328,.433,0,0,.75);
   for(const s of [-1,1])board(s*1.084,1.008,-18.286,2.014,.804,0,s<0?0:.5,0,.5,.5);
-  board(0,2.502,-10.31,2.26,.23,Math.PI,0,.5);
-  for(const {x} of courtDoors)board(x,2.71,-18.268,2.47,.247,0,0,.75);
+  board(0,2.502,-10.31,1.61,.302,Math.PI,.5,.5,.5);
+  b(-9.102,2.55,-16.4,.086,.518,2.76,teal);
+  panel('sides',-9.055,2.59,-16.4,2.62,.432,Math.PI/2,white,[[0,.5],[.5,.5],[.5,.75],[0,.75]]);
 }

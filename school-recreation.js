@@ -5,6 +5,8 @@ import {makeSchoolRoom} from './school-room.js';
 import {makeStudio,danceViews} from './school-dance.js';
 import {makeFitness,fitnessViews} from './school-fitness.js';
 import {makeArena,arenaViews} from './school-arena.js';
+import {hallViews,makeBadminton} from './school-badminton.js';
+import {stairWell,stairY,stairPass,stairReturn,storey,topFloor,axis,entry,passage,northPassage,sportsStair} from './school-sports-stair.js';
 import {courtHall,courtDoors} from './school-court-hall.js';
 import {makeFoyer,doorFor,doorstep,foyerDoors,names} from './school-entries.js';
 import {landings} from './school-landings.js';
@@ -20,7 +22,9 @@ export function recreationWalk(S,ground,compact){
     shots[id]=views.map(([u,h,v,a,...rest])=>id==='fitness'?[weight+u,y+h,north+v,a,...rest]:
       [(id==='arena'?gym:X)-v,y+h,Z+u,a+90,...rest]);
   }
-  const doors=foyerDoors('sports'),body={y:0};
+  const modelY=landings.hall[3],upperY=y+topFloor;
+  shots.hall=hallViews.map(([x,h,...rest])=>[x,h-modelY+upperY,...rest]);
+  const doors=foyerDoors('sports').filter(d=>d.id!=='hall'),body={y:0};
   const place=(id,doors,exit)=>({id,labels:names(id),body,outer,doors,exit});
   const foyer=place('sports',doors,{x:0,z:3.99});
   const corridor=place('sports',courtDoors,{x:0,z:-9.63});
@@ -28,13 +32,21 @@ export function recreationWalk(S,ground,compact){
   const studio=place('dance',[],doors.find(d=>d.id==='dance'));
   const fitness=place('fitness',[],{x:1.91,z:5.55});
   const arena=place('arena',[],{x:0,z:22.51});
+  const hall4=place('hall',[],{x:entry-.36,z:axis});
+  const stair=place('sports',[],{x:0,z:0});
+  stair.stairs=true;
   function arrival(d,turn=0,id='dance'){
     const [u,v,a]=landings[id];
     const p=d?doorstep(d):doorstep({x:u,z:v,h:a*Math.PI/180},-1.16);
+    if(id==='hall')return {...p,y:upperY,dx:0,dz:0};
     if(id==='fitness')return {x:weight+p.x,y,z:north+p.z,h:p.h,dx:0,dz:0};
     return {x:(id==='arena'?gym:X)-p.z,y,z:Z+p.x,h:p.h+angle+turn,dx:0,dz:0};
   }
+  function upstairs(x,z){
+    return x>=entry&&x<=324.8&&z>=-396.6&&z<=-356.6;
+  }
   function inside(x,z){
+    if(stairWell(x,z)||passage(x,z)||upstairs(x,z))return true;
     const u=z-Z,v=X-x;
     if(v<=-18.42)return v>=-58.72&&Math.abs(u)<18.02;
     if(v<=-14.42)return Math.abs(u)<9.2;
@@ -44,7 +56,14 @@ export function recreationWalk(S,ground,compact){
   }
   function location(p){
     if(!inside(p.x,p.z))return;
-    const u=p.z-Z,v=X-p.x;
+    const h=p.y-y,u=p.z-Z,v=X-p.x;
+    if(stairWell(p.x,p.z)||h>topFloor-.5&&upstairs(p.x,p.z)||passage(p.x,p.z)){
+      body.x=p.x;body.z=p.z;body.h=p.h;body.dx=p.dx;body.dz=p.dz;
+      if(h>topFloor-.5&&upstairs(p.x,p.z))return hall4;
+      [stair.exit.x,stair.exit.z]=stairReturn(p.x,p.z,h);
+      stair.storey=1+Math.round(h/storey);
+      return stair;
+    }
     if(u< -2.5&&v> -14.42){
       body.x=p.x-weight;body.z=p.z-north;
       body.h=p.h;body.dx=p.dx;body.dz=p.dz;
@@ -67,23 +86,39 @@ export function recreationWalk(S,ground,compact){
     if(x>=front)return inside(x,z)?1:0;
     return Math.max(0,Math.min(1,(x-front+9)/7,(4-Math.abs(z-Z))*.5));
   }
-  function mount(draw,name,x=X,z=Z,turn=-angle){
-    const room=makeSchoolRoom(draw,compact),group=new Group();
-    group.position.set(x,y,z);group.rotation.y=turn;group.name=name;
+  function mount(draw,name,x=X,z=Z,turn=-angle,height=y,levels=[0]){
+    const room=makeSchoolRoom(draw,compact,levels),group=new Group();
+    group.position.set(x,height,z);group.rotation.y=turn;group.name=name;
     group.add(...room.scene.children.filter(m=>m.isMesh));
     group.traverse(o=>draw===lobby?o.layers.enable(layer):o.layers.set(layer));
     S.add(group);
     return {room,group};
   }
   function lobby(W){makeFoyer(W,'sports');courtHall(W)}
-  let hall,dance,weights,court,lights;
+  let hall,dance,weights,court,lights,link,steps,badminton;
+  // The fourth floor above the 10.06 m arena leaves 13.5 m to the
+  // parapet. Lower only the clerestory and lattice, never the nets,
+  // doors, baskets or players. The lighting and floor remain in metres.
+  function fourthFloor(){
+    const space=mount(makeBadminton,'Badminton · 四楼羽毛球馆',0,0,0,upperY-modelY,[modelY]);
+    for(const {geometry:g} of space.group.children){
+      const pos=g.attributes.position;
+      if(g.boundingBox.max.y<=modelY+4)continue;
+      for(let i=0;i<pos.count;i++){
+        const h=pos.getY(i);
+        if(h>modelY+4)pos.setY(i,h-(h-modelY-4)*.071);
+      }
+      g.computeBoundingBox();g.computeBoundingSphere();
+    }
+    return space;
+  }
   function release(p){
     if(p){S.remove(p.group);p.group.clear();p.room.dispose()}
   }
   function update(x,z,eye=y+1.6,time,rain){
     const d=front-x,r=d*d+(z-Z)**2,u=z-Z,v=X-x;
     if(!hall){
-      if(eye>y+8||!inside(x,z)&&(r>32**2||d<-.5))return;
+      if(eye>y+16||!inside(x,z)&&(eye>y+8||r>32**2||d<-.5))return;
       hall=mount(lobby,'Recreation Center · 体艺综合楼');
       lights=new Group();
       for(let i=0;i<2;i++){
@@ -93,20 +128,34 @@ export function recreationWalk(S,ground,compact){
       hall.group.add(lights);
     }else if(eye>y+16||r>43**2&&!inside(x,z)){
       release(hall);release(dance);release(weights);release(court);
-      dance=weights=court=hall=lights=null;
+      release(steps);release(link);release(badminton);
+      dance=weights=court=hall=lights=link=steps=badminton=null;
       return;
     }
+    const h=eye-y,upper=h>8.5,well=stairWell(x,z),route=passage(x,z);
+    if(!link&&h<6&&(well||route||u<.5&&v< -10.15&&v> -20.9))
+      link=mount(northPassage,'Court passage · 球场走廊',0,0,0,y,[]);
+    if(!steps&&(well||route||upper&&upstairs(x,z)))
+      steps=mount(sportsStair,'Sports stair · 体艺楼梯',0,0,0,y,[]);
+    if(!badminton&&upper&&(well||upstairs(x,z)))badminton=fourthFloor();
+    if(h<6.6){release(badminton);badminton=null}
+    if(link&&(h>7.5||!well&&!route&&(v> -4||v< -29))){release(link);link=null}
+    if(steps&&!upper&&!well&&!route&&(z> -377||x>289||x<264)){release(steps);steps=null}
+    const above=upper||well||route;
+    if(steps){steps.group.visible=well||route||upper;steps.room.setSky(time,rain)}
+    if(link){link.group.visible=!upper;link.room.setSky(time,rain)}
+    if(badminton){badminton.group.visible=upper;badminton.room.setSky(time,rain,true)}
     // No court, workout gear or mirror on a street drive. Unload the
     // side rooms when a player crosses to the far side of the courts.
-    if(!dance&&d<1.64&&v> -12&&u> -2.6&&(Math.abs(u)<2.6||inside(x,z)))
+    if(!above&&!dance&&d<1.64&&v> -12&&u> -2.6&&(Math.abs(u)<2.6||inside(x,z)))
       dance=mount(makeStudio,'Dance · 舞蹈室');
-    if(!weights&&d<.2&&v> -14.42&&u<2.6&&inside(x,z))
+    if(!above&&!weights&&d<.2&&v> -14.42&&u<2.6&&inside(x,z))
       weights=mount(makeFitness,'Weight room · 健身室',weight,north,0);
-    if(!court&&v< -7.2&&inside(x,z)&&(v< -14.42||Math.abs(u)<2.6))
+    if(!above&&!court&&v< -7.2&&inside(x,z)&&(v< -14.42||Math.abs(u)<2.6))
       court=mount(makeArena,'First floor gym · 一楼球场',gym);
-    if(d>9||v< -24){release(dance);release(weights);dance=weights=null}
-    if(court&&v>1.5){release(court);court=null}
-    hall.group.visible=eye<y+7&&(inside(x,z)||d>-.5&&Math.abs(u)<2.6+Math.max(d,0)*1.3);
+    if(d>9||v< -24||well||route&&z< -386||upper){release(dance);release(weights);dance=weights=null}
+    if(court&&(v>1.5||well||route&&z< -387||upper)){release(court);court=null}
+    hall.group.visible=inside(x,z)||d>-.5&&Math.abs(u)<2.6+Math.max(d,0)*1.3;
     hall.room.setSky(time,rain);
     for(const p of [dance,weights,court])if(p){
       p.group.visible=d<.35;
@@ -117,7 +166,16 @@ export function recreationWalk(S,ground,compact){
       const k=Math.max(0,Math.min(1,(Math.abs(u)-1.2)/3.8));
       const west=Math.min(1,Math.max(0,(-v-6)/10));
       const [a,b]=lights.children;
-      if(v< -17){
+      if(above){
+        const high=upper&&!well;
+        const t=high?1:well?Math.min(1,Math.max(0,(h-10.6)/1.1)):0;
+        const point=(l,px,py,pz,qx,qz)=>{
+          l.position.set(pz-Z+t*(qz-pz),py+t*(topFloor+7-py),X-px-t*(qx-px));
+          l.intensity=16+t*109;l.distance=14+t*13;
+        };
+        point(a,270,Math.min(h+1.3,topFloor+3),axis,289,-382);
+        point(b,route?285:274,h+.9,route?-387:axis,310,-370);
+      }else if(v< -17){
         const t=Math.min(1,(-v-17)/6);
         a.position.set(-7*t,3+4*t,-15-13*t);
         b.position.set(7*t,3+4*t,-19-30*t);
@@ -130,8 +188,28 @@ export function recreationWalk(S,ground,compact){
       }
     }
   }
-  function pass(x,z,eye){
+  function level(x,z,feet=y){
+    if(stairWell(x,z))return y+stairY(x,z,feet-y);
+    if(feet>upperY-.45&&upstairs(x,z))return upperY;
+    if(inside(x,z))return y;
+  }
+  function pass(x,z,eye,feet=y){
     const u=z-Z,v=X-x,camera=eye!=null;
+    const h=feet-y,look=camera?eye-y:null;
+    if(stairWell(x,z))return !!steps&&stairPass(x,z,h,look);
+    if(h>topFloor-.45&&upstairs(x,z)){
+      if(!badminton||camera&&(eye<upperY+.09||eye>upperY+11.12))return false;
+      if(x<entry+.42&&Math.abs(z-axis)<(camera?.85:.696))return !camera||eye<upperY+2.21;
+      return badminton.room.floors[0].safe(x,z,camera);
+    }
+    if(h>1.1&&x>=265&&x<334&&z>=-397.4&&z< -351.4)return false;
+    if(passage(x,z)||z< -382.73&&z> -383.15&&x>283.48&&x<286.72){
+      if(!link||camera&&(look<.11||look>(z> -383.42?2.42:3.1)))return false;
+      const d=camera?.195:.333;
+      if(x<entry+d&&!steps)return false;
+      return x<286.68-d&&z>axis-1.39+d&&
+        (x>283.52+d||z<axis+1.39-d);
+    }
     if(!hall||x<front-1.54||v< -59||u< -18.3||u>19.45)return;
     if(x<front+.37){
       if(Math.abs(u)>2.48&&x<front)return;
@@ -160,11 +238,22 @@ export function recreationWalk(S,ground,compact){
   const opening=box(front-.42,front+.2,-1,1);
   const side=box(X+6.11,X+7.71,2.15,2.75),training=box(X+2.17,X+4.09,-2.84,-2.13);
   const left=box(gym-22.3,gym-21.62,-6.56,-3.94),right=box(gym-22.3,gym-21.62,3.94,6.56);
+  const topDoor=new Box3(new Vector3(entry-.12,upperY,axis-1.13),new Vector3(entry+.48,upperY+2.43,axis+1.13));
+  const stairsIn=box(283.45,286.79,-9.32,-9.05);
   function enclosed(cam){
-    const {x,z}=cam.position,u=z-Z,v=X-x;
+    const {x,z,y:eye}=cam.position,u=z-Z,v=X-x;
     if(!hall||x<front+.18)return false;
     cam.updateMatrixWorld();
     view.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+    const upper=eye-y>8.5,well=stairWell(x,z),route=!upper&&passage(x,z);
+    if(steps)steps.group.visible=well||(upper?view.intersectsBox(topDoor):route&&z<axis+2.36);
+    if(link)link.group.visible=!upper&&(route||well&&eye-y<3.55&&x>268.46||v< -10.15&&v> -20.9&&view.intersectsBox(stairsIn));
+    if(badminton)badminton.group.visible=upper&&(!well||view.intersectsBox(topDoor));
+    if(well||upper||route){
+      for(const p of [weights,court,dance])if(p)p.group.visible=!!(p===court&&route&&z> -387&&view.intersectsBox(stairsIn));
+      for(const m of hall.group.children)if(m.isMesh)m.visible=route&&view.intersectsBox(stairsIn);
+      return true;
+    }
     const inCourt=v<=-18.42,inStudio=u>2.51&&v> -10.21,inWeights=u< -2.5&&v> -14.42;
     const gymDoors=view.intersectsBox(left)||view.intersectsBox(right);
     const atDance=view.intersectsBox(side),atWeights=view.intersectsBox(training);
@@ -195,5 +284,5 @@ export function recreationWalk(S,ground,compact){
       dance.room.scene.userData.reflect(renderer,S,cam,dance.group,layer);
   }
   return {layer,update,inside,location,cover,pass,arrival,shots,enclosed,reflect,street,restore,
-    depth:(_,x)=>x-front,level:(x,z)=>inside(x,z)?y:undefined};
+    depth:(_,x)=>x-front,level};
 }

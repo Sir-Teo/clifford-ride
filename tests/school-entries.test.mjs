@@ -94,7 +94,7 @@ for(const compact of [true,false])test('Recreation Center opens east, compact='+
   }
   // Side trips preserve the correct landing, heading and door sign.
   for(const d of foyerDoors('sports')){
-    if(['fitness','arena','dance'].includes(d.id))continue;
+    if(['fitness','arena','dance','hall'].includes(d.id))continue;
     const p=doorstep(d,.49);
     at(p.x,p.z,p.h);
     const b=walk.advance(player);

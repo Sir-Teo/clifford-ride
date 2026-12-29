@@ -76,7 +76,7 @@ export function schoolDoor(S,ground,compact,internationalBase){
     return x>299.36&&x<309.11&&z>=-125.1&&z< -115.5;
   }
   function level(x,z,feet){
-    if(z< -351.4)return sports.level(x,z);
+    if(z< -351.4)return sports.level(x,z,feet);
     if(z< -300)return wing.level(x,z,feet);
     if(z< -185)return teaching(z).level(x,z);
     if(inside(x,z))return floor;
@@ -95,7 +95,7 @@ export function schoolDoor(S,ground,compact,internationalBase){
   // jambs. The returned undefined always delegates to estate collisions.
   function pass(x,z,eye,feet){
     if(x>338.48&&x<=341.6&&Math.abs(z+153.28)<1.24)return Math.abs(z+153.28)<.91;
-    if(z< -351.4)return sports.pass(x,z,eye);
+    if(z< -351.4)return sports.pass(x,z,eye,feet);
     if(z< -300)return wing.pass(x,z,eye,feet);
     if(z< -185)return teaching(z).pass(x,z,eye);
     if(room&&z>=passageZ-.08&&z< -94.91&&Math.abs(x-X)<2.54){
