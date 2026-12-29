@@ -98,7 +98,7 @@ test('indoor timecodes select existing shots and clear between views',()=>{
     assert.equal(link.href,undefined);
     assert.equal(link.textContent,'');
   }
-  assert.equal(cuts.length,39);
+  assert.equal(cuts.length,41);
   setFilmSource(link,roomFilms.dance[1],true);
   assert.equal(link.textContent,'哔哩哔哩 · 8:10 ↗');
   assert.equal(link.href,'https://www.bilibili.com/video/BV1w4411K7jb/?t=490');

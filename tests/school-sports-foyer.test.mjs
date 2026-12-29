@@ -1,0 +1,46 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {makeSchoolRoom} from '../school-room.js';
+import {foyerDoors,doorstep,makeFoyer} from '../school-entries.js';
+
+function build(compact){
+  const prior=globalThis.document,words=[];
+  const g=new Proxy({fillText(text){words.push(text)}},{get:(obj,k)=>obj[k]??(()=>{})});
+  globalThis.document={createElement:()=>({getContext:()=>g})};
+  try{return {room:makeSchoolRoom(W=>makeFoyer(W,'sports'),compact),words}}
+  finally{if(prior)globalThis.document=prior;else delete globalThis.document}
+}
+
+for(const compact of [true,false])test('Recreation Center kit and five clear routes, compact='+compact,()=>{
+  const {room,words}=build(compact);
+  const meshes=room.scene.children.filter(o=>o.isMesh);
+  const sheets=meshes.map(o=>o.material.map?.image).filter(Boolean);
+  try{
+    assert.equal(meshes.length,6);
+    assert.equal(sheets.length,2);
+    assert.ok(sheets.some(image=>image.width===640&&image.height===608));
+    for(const word of ['COUGARS','26','08','BADMINTON'])assert.ok(words.includes(word),word);
+    const count=meshes.reduce((n,m)=>n+m.geometry.index.count/3,0);
+    assert.ok(count<5400,String(count));
+    const [floor]=room.floors;
+    assert.equal(floor.safe(-1.87,-5.03),false,'kit rail');
+    assert.equal(floor.safe(1.98,-5.03),false,'three-seat bench');
+    for(const x of [-1.25,0,1.25]){
+      for(let j=0;j<80;j++)assert.ok(floor.safe(x,-.91-.1*j),[x,j].join(','));
+    }
+    for(const d of foyerDoors('sports')){
+      const p={x:0,z:-1.77};
+      const walk=(x,z)=>{
+        const dx=(x-p.x)/80,dz=(z-p.z)/80;
+        for(let i=0;i<80;i++)floor.move(p,dx,dz);
+      };
+      // Walk along the central aisle, then approach the door across its mat.
+      const a=doorstep(d,.49);
+      walk(0,a.z);walk(a.x,a.z);
+      assert.ok(Math.hypot(p.x-a.x,p.z-a.z)<.001,d.id);
+      walk(0,a.z);walk(0,-.61);
+      assert.ok(Math.hypot(p.x,p.z+.61)<.001,d.id+' return');
+    }
+  }finally{room.dispose()}
+  for(const s of sheets)assert.equal(s.width*s.height,0);
+});

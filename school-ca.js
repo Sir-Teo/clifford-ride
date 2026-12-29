@@ -36,13 +36,6 @@ function room(W){
   const shell=roomShell(turn,9.6,depth,3.48,{doorway:{z:depth-1.44,width:1.13,height:2.36}});
   const shadow=(x,z,...args)=>shell.shadow(-x,depth-z,...args);
   const b=(...p)=>box('plain',...p);
-  const jamb='#77292a';
-  b(4.818,.009,1.44,.116,2.35,1.11,'#177b87');
-  for(const s of sides)b(4.789,0,1.44+s*.578,.216,2.419,.077,jamb);
-  b(4.79,2.34,1.44,.207,.081,1.19,jamb);
-  box('metal',4.744,.018,1.44,.042,.214,1.07,steel);
-  box('metal',4.716,.889,1.828,.046,.194,.083,rail);
-  box('metal',4.675,1.026,1.775,.093,.032,.149,steel);
   // Cabinet wall and tall cooling unit in the corner at 00:23.
   b(-4.45,.04,4.236,.547,.787,7.426,cream);
   shadow(-4.45,4.236,.63,7.61);
@@ -473,7 +466,7 @@ function desks(W,shadow){
     studySet(W,shadow,x,z,{chair:k!==11&&k!==3});
     const profile=[];
     surfaces.push(profile);
-    if([0,3,6,11,14].includes(k))bag(W,shadow,x,z,k);
+    if([0,3,6,9,11,14].includes(k))bag(W,shadow,x,z,k);
     if([0,3,4,7].includes(k)){
       stack(W,x-.092,.752,z,k,2+k%4);
       profile.push([-.092,0,.224,.295]);
@@ -508,8 +501,8 @@ function desks(W,shadow){
     const u=i/4,v=1-j/4;
     plane('ash',x,.7518,z,.695,.46,'#ffffff',[[u,v-.25],[u+.25,v-.25],[u+.25,v],[u,v]]);
   }
-  for(const [x,z] of [[.84,7.48],[-2.76,7.48],[3.443,7.814],[4.46,6.953]])stool(W,shadow,x,z,x>0);
-  files(W,shadow,.241,5.36);files(W,shadow,2.989,6.346);
+  for(const [x,z] of [[3.15,3.044],[.84,7.48],[-2.76,7.48],[3.443,7.814],[4.46,6.953]])stool(W,shadow,x,z,x>0);
+  files(W,shadow,1.922,2.711);files(W,shadow,.241,5.36);files(W,shadow,2.989,6.346);
   studySet(W,shadow,.655,9.25,{chair:false});
   box('plain',.655,.751,9.25,.682,.013,.453,'#74695f');
 }

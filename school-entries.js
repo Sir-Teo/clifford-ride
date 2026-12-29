@@ -3,6 +3,9 @@
 import {campusPose} from './international-axis.js';
 import {studioDoors} from './international-plan.js';
 import {passageRooms} from './school-passage.js';
+import {upperFoyer} from './school-upper-foyer.js';
+import {highFoyer} from './school-high-foyer.js';
+import {sportsFoyer} from './school-sports-foyer.js';
 import {schoolDirectory} from './school-directory.js';
 
 const east=Math.PI/2,west=-east;
@@ -50,7 +53,9 @@ const teal='#175f60',brass='#d9b778',cream='#f3ecdc',trim='#a9b4aa';
 export function roomDoors(W,doors,originX=0,originZ=0){
   const {box,panel,art}=W;
   const count=doors.length;
-  art('doorLabels',512,128*count,g=>{
+  const scale=W.compact&&doors.some(d=>d.id==='ca')?.75:1;
+  art('doorLabels',512*scale,128*count*scale,g=>{
+    if(scale!==1)g.scale(scale,scale);
     for(const [i,d] of doors.entries()){
       const [en,zh]=d.id==='exit'?['Exit','出口']:names(d.id);
       g.fillStyle=d.id==='exit'?'#176947':'#155652';g.fillRect(0,128*i,512,128);
@@ -64,6 +69,13 @@ export function roomDoors(W,doors,originX=0,originZ=0){
     const x=d.x-originX,z=d.z-originZ,a=-d.h,s=Math.sin(a),c=Math.cos(a);
     const b=(u,y,v,w,h,t,col,m='plain')=>box(m,x+u*c+v*s,y,z-u*s+v*c,w,h,t,col,a);
     const outside=d.id==='exit',lo=1-(i+1)/count,hi=1-i/count;
+    if(d.id==='ca'){
+      // The classroom and hall meet at a real aperture. Only the name
+      // board hangs in this bay, with the open door just left of it.
+      b(0,2.482,-.074,1.76,.49,.088,teal);
+      panel('doorLabels',x-s*.023,2.512,z-c*.023,1.72,.425,a,cream,[[0,lo],[1,lo],[1,hi],[0,hi]]);
+      continue;
+    }
     b(0,.01,-.06,1.71,2.49,.17,'#324f53');
     for(const side of [-1,1]){
       b(.406*side,.016,.031,.786,2.388,.058,outside?'#7a735d':'#28716e');
@@ -99,12 +111,19 @@ export function makeFoyer(W,id){
   for(const z of [.28,-10.12])b(0,-.1,z,4.82,3.46,.18,cream);
   for(const s of [-1,1]){
     const x=2.4*s;
-    b(x,0,-5,.12,3.33,10.43,'#f6f1e5');
-    b(2.322*s,0,-5,.045,1.04,10.4,'#e7decd');
-    b(2.308*s,1,-5,.075,.11,10.4,col);
-    b(2.31*s,0,-5,.097,.135,10.4,'#798987');
+    // On the far right of the secondary corridor the classroom's own
+    // wall spans the remaining bays. Split all trim at the open jambs.
+    const shared=id==='high'&&s===1;
+    if(shared)b(x,0,-2.63,.12,3.33,5.69,'#f6f1e5');
+    else b(x,0,-5,.12,3.33,10.43,'#f6f1e5');
+    for(const [a,bz] of shared?[[-10.2,-7.49],[-6.33,.2]]:[[-10.2,.2]]){
+      const z=(a+bz)/2,d=bz-a;
+      b(2.322*s,0,z,.045,1.04,d,'#e7decd');
+      b(2.308*s,1,z,.075,.11,d,col);
+      b(2.31*s,0,z,.097,.135,d,'#798987');
+    }
     b(1.947*s,.004,-5,.061,.004,10.36,col);
-    const panes=[-1.15,-5.04,-8.9];
+    const panes=id==='upper'?[-1.15,-8.9]:[-1.15,-5.04,-8.9];
     if(!doors.some(d=>d.z===-6.91&&Math.sign(d.x)===s))panes.push(-6.91);
     for(const z of panes){
       b(2.31*s,1.19,z,.09,1.74,1.48,trim);
@@ -122,11 +141,16 @@ export function makeFoyer(W,id){
     for(const s of [-1,1])box('glow',0,3.061,z+s*.056,1.69,.034,.058,'#fffff7');
   }
   // Subject notices flank the principal door.
-  art('bulletin',640,480,g=>displays(g,id,col));
+  const sheetH=id==='sports'?608:480,base=1-480/sheetH;
+  const k=W.compact&&id==='high'?.75:1;
+  art('bulletin',640*k,sheetH*k,g=>{
+    if(k!==1)g.scale(k,k);
+    displays(g,id,col);
+  });
   for(const s of [-1,1]){
     const x=1.602*s,u=s<0?0:.5;
     b(x,1,-10,.993,1.51,.098,'#ac7949');
-    panel('bulletin',x,1.05,-9.94,.931,1.4,0,cream,[[u,0],[u+.5,0],[u+.5,1],[u,1]]);
+    panel('bulletin',x,1.05,-9.94,.931,1.4,0,cream,[[u,base],[u+.5,base],[u+.5,1],[u,1]]);
     // Low lacquered shelves, with different collections in each wing.
     b(x,.03,-9.818,1.02,.572,.449,col);
     b(x,.592,-9.818,1.051,.067,.472,'#ac774d');
@@ -153,6 +177,9 @@ export function makeFoyer(W,id){
     }
   }
   roomDoors(W,[...doors,{id:'exit',x:0,z:.04,h:Math.PI}]);
+  if(id==='upper')upperFoyer(W);
+  if(id==='high')highFoyer(W);
+  if(id==='sports')sportsFoyer(W);
 }
 
 // Original subject illustrations, one pair per wing. They also make a
@@ -166,7 +193,7 @@ function displays(g,id,col){
     g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke();
   };
   const captions={
-    upper:['Book Week','编程  •  Coding'],high:['OPTICS','天文  •  Astronomy'],
+    upper:['Reading Month','编程  •  Coding'],high:['OPTICS','天文  •  Astronomy'],
     sports:['BADMINTON','田径  •  Athletics']
   };
   for(const j of [0,1]){

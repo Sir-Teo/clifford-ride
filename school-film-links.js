@@ -28,7 +28,7 @@ export const roomFilms={
   hall:{7:[grad,529],8:[grad,759]},
   shelves:{1:[grad,203],2:[grad,203],3:[grad,204],4:[grad,204],5:[grad,205],6:[grad,730]},
   well:{1:[grad,206],2:[grad,207],3:[grad,213],4:[grad,212],5:[grad,214],6:[grad,755]},
-  ca:{1:[ca,24],2:[ca,23],3:[ca,27],4:[ca,29],5:[ca,31],6:[ca,33],7:[ca,63]},
+  ca:{1:[ca,24],2:[ca,23],3:[ca,27],4:[ca,29],5:[ca,31],6:[ca,33],7:[ca,63],8:[ca,22],9:[ca,21]},
   dance:{1:[grad,490],2:[grad,461],3:[grad,474],4:[grad,454],6:[grad,490]},
   dining:{1:[sport,222],2:[sport,243],3:[sport,226],4:[sport,282]},
   art:{1:[grad,100],2:[grad,183],6:[grad,821],7:[grad,550]},

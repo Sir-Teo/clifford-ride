@@ -28,14 +28,14 @@ import {makeLab,labViews} from './school-optics.js';
 import {makeArt,makeMaker,artViews,makerViews} from './school-studios.js';
 import {makeShelves,shelfViews} from './school-shelves.js';
 import {makeWell,wellViews} from './school-well.js';
-import {makeCA,caViews} from './school-ca.js';
+import {secondaryWing,wingViews} from './school-ca-link.js';
 import {makeDining,diningViews} from './school-dining.js';
 import {makeDance,danceViews} from './school-dance.js';
 
 const spaces={
   shelves:[makeShelves,shelfViews],
   well:[makeWell,wellViews],
-  ca:[makeCA,caViews],
+  ca:[secondaryWing,wingViews],
   dance:[makeDance,danceViews],
   dining:[makeDining,diningViews],
   fitness:[makeFitness,fitnessViews],

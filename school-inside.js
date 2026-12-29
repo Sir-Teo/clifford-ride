@@ -4,10 +4,16 @@
 import {Mesh,MeshBasicMaterial,CanvasTexture,PlaneGeometry,SRGBColorSpace} from './lib/three.module.min.js';
 import {makeSchoolRoom} from './school-room.js';
 import {schoolRooms} from './school-tour.js';
+import {secondaryWing} from './school-ca-link.js';
 import {walkLevels,roomFloor} from './school-walk.js';
 import {landings} from './school-landings.js';
 import {foyers,makeFoyer,foyerDoors,doorstep,entering,entrances,names} from './school-entries.js';
 
+const lobbyExit=[0,-.61,0,0];
+function positionMat(mat,x,z,h,y){
+  mat.rotation.set(-Math.PI/2,Math.PI-h,0,'YXZ');
+  mat.position.set(x,y+.055,z);
+}
 function exitMat(x,z,h,y){
   const canvas=document.createElement('canvas');
   canvas.width=384;canvas.height=192;
@@ -20,8 +26,7 @@ function exitMat(x,z,h,y){
   const map=new CanvasTexture(canvas);map.colorSpace=SRGBColorSpace;
   const mat=new Mesh(new PlaneGeometry(1.29,.645),new MeshBasicMaterial({
     map,transparent:true,opacity:.96,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));
-  mat.rotation.set(-Math.PI/2,Math.PI-h,0,'YXZ');
-  mat.position.set(x,y+.055,z);
+  positionMat(mat,x,z,h,y);
   return {mat,dispose(){
     mat.geometry.dispose();mat.material.dispose();map.dispose();
     canvas.width=canvas.height=0;
@@ -40,9 +45,10 @@ export function schoolInside(S,avatar,compact){
   function enter(outer,via,returnFrom,angle=0){
     const id=via?.id||outer.id,lobby=!!foyers[id];
     release();
-    const draw=lobby?W=>makeFoyer(W,id):schoolRooms.find(r=>r[0]===id)[3];
+    const draw=id==='high'?secondaryWing:
+      lobby?W=>makeFoyer(W,id):schoolRooms.find(r=>r[0]===id)[3];
     const room=makeSchoolRoom(draw,compact,walkLevels(id));
-    const [x,z,deg,y]=lobby?[0,-.61,0,0]:landings[id];
+    const [x,z,deg,y]=lobby?lobbyExit:landings[id];
     const h=deg*Math.PI/180;
     const marker=exitMat(x,z,h,y);
     room.scene.add(avatar.root,marker.mat);
@@ -75,8 +81,23 @@ export function schoolInside(S,avatar,compact){
       Object.assign(b,{x:-5.75,y:b.y?0:14.4,z:-14.2,h:Math.PI,dx:0,dz:0});
       return b;
     }
+    // The open CA doorway has no scene cut. Crossing the sill changes
+    // only the room name, available viewpoints and exit direction.
+    if(state.id==='ca'||state.id==='high'){
+      const inClass=b.x>2.41;
+      if(inClass!==(state.id==='ca')){
+        const id=inClass?'ca':'high';
+        const [x,z,deg,y]=inClass?landings.ca:lobbyExit;
+        const h=deg*Math.PI/180,all=foyerDoors('high');
+        positionMat(state.marker.mat,x,z,h,y);
+        Object.assign(state,{id,labels:names(id),exit:{x,z,h,y},
+          via:inClass?all.find(d=>d.id==='ca'):null,doors:inClass?[]:all});
+        return;
+      }
+      if(inClass)return;
+    }
     const d=entering(doors,b);
-    if(d)return enter(outer,d);
+    if(d&&d.id!=='ca')return enter(outer,d);
     // Use the same return strip however the player approaches it. The
     // relative view angle keeps both S and turning round then W natural.
     const s=Math.sin(e.h),c=Math.cos(e.h),x=b.x-e.x,z=b.z-e.z;

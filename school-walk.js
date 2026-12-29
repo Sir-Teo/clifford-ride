@@ -58,15 +58,20 @@ export function walkFloor(meshes,y){
   }
   // Sample the clearance disc around the feet. Also keep a margin at
   // floor edges, so a visitor cannot leave a gallery or cross a void.
-  const offsets=[];
-  for(let i=-margin;i<=margin;i++)for(let j=-margin;j<=margin;j++)
+  const offsets=[],lens=[];
+  // The indoor near plane is 35 mm from the eye. Leave one complete
+  // 62.5 mm cell on each side of the lens. Using the full foot radius
+  // here snaps an over-the-shoulder camera forward at narrow jambs.
+  for(let i=-margin;i<=margin;i++)for(let j=-margin;j<=margin;j++){
     if(i*i+j*j<=13)offsets.push(j*w+i);
+    if(Math.abs(i)<=1&&Math.abs(j)<=1)lens.push(j*w+i);
+  }
   function safe(x,z,ignoreLow=false){
     const i=Math.floor((x-x0)/cell),j=Math.floor((z-z0)/cell);
     if(!(i>=margin&&j>=margin&&i<w-margin&&j<h-margin))return false;
     const k=j*w+i;
     const bits=ignoreLow?painted|tall:painted|blocked;
-    for(const d of offsets)if((cells[k+d]&bits)!==painted)return false;
+    for(const d of ignoreLow?lens:offsets)if((cells[k+d]&bits)!==painted)return false;
     return true;
   }
   // Some photographic viewpoints lean across a desk. Step back onto

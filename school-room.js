@@ -107,7 +107,16 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     const p=(u,v)=>[x+u*w/2,y,z+v*d/2];
     buf(m).quad(p(-1,1),p(1,1),p(1,-1),p(-1,-1),[0,1,0],coords,color(tint));
   }
-  draw({V,lin,cv,tx,buf,box,cyl,beam,art,mats,panel,plane,compact,scene});
+  // Rotate the first space into its neighbour's axes before batching.
+  // Both spaces use the same floor mask, light volume and GPU buffers.
+  function turn(x,z){
+    for(const b of batches.values())for(let i=0;i<b.nv;i++){
+      b.P[i*3]=x-b.P[i*3];b.P[i*3+2]=z-b.P[i*3+2];
+      b.N[i*4]*=-1;b.N[i*4+2]*=-1;
+    }
+    light.turn(x,z);
+  }
+  draw({V,lin,cv,tx,buf,box,cyl,beam,art,mats,panel,plane,compact,scene,turn});
   const sky=new T.HemisphereLight(0xfffbf4,0xd5d1d0,2.25);
   const sun=new T.DirectionalLight(0xfffbf6,1.38);
   sun.position.set(7,9,4);

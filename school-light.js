@@ -267,5 +267,12 @@ export function roomLighting(){
     }
     return texture;
   }
-  return {box,pane,apply,setSky};
+  // Match a half-turn of the built geometry before adjoining a gallery.
+  function turn(x,z){
+    for(const items of [boxes,lamps,windows])for(const p of items){
+      p[0]=x-p[0];p[2]=z-p[2];
+      if(items===windows){p[5]=-p[5];p[6]=-p[6]}
+    }
+  }
+  return {box,pane,apply,setSky,turn};
 }

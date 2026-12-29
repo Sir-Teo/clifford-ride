@@ -1,0 +1,133 @@
+// The gym sideline as a kit display in the short connecting lobby.
+// See docs/school-sports-foyer.md for the observations and placement.
+const blue='#1b5fba',navy='#15315b',yellow='#ffce46',silver='#aab2b7';
+const uv=(x,w)=>[[x/640,2/608],[(x+w)/640,2/608],[(x+w)/640,126/608],[x/640,126/608]];
+
+// The lower 128 px of the existing sports notice sheet hold one banner
+// and two numbered singlets. The designs and numbers are illustrative.
+function kit(g){
+  g.save();g.translate(0,480);
+  g.fillStyle=navy;g.fillRect(0,0,512,128);
+  g.fillStyle=yellow;g.fillRect(0,6,512,5);g.fillRect(0,117,512,5);
+  for(const s of [1,-1]){
+    g.save();g.translate(s===1?0:512,0);g.scale(s,1);
+    for(const [n,c] of [[0,blue],[15,yellow]]){
+      g.strokeStyle=c;g.lineWidth=9;g.beginPath();g.moveTo(n,14);
+      g.lineTo(n+27,64);g.lineTo(n,114);g.stroke();
+    }
+    g.restore();
+  }
+  g.fillStyle=yellow;g.textAlign='center';g.font='bold 25px sans-serif';
+  g.fillText('祈 福 英 校    •    C L I F F O R D',256,40,390);
+  g.fillStyle='#f7f9f9';g.font='italic 900 78px sans-serif';
+  g.fillText('COUGARS',256,106,388);
+  for(const [i,c,ink] of [[0,blue,'#f5f7ff'],[1,yellow,navy]]){
+    const x=512+64*i;
+    g.fillStyle=c;g.fillRect(x,0,64,128);
+    g.fillStyle=navy;
+    for(const u of [0,57])g.fillRect(x+u,0,7,128);
+    g.fillRect(x,117,64,5);
+    g.beginPath();g.moveTo(x+17,0);g.lineTo(x+32,19);g.lineTo(x+47,0);g.fill();
+    g.fillStyle=ink;g.font='bold 12px sans-serif';g.fillText('CLIFFORD',x+32,43,43);
+    g.font='900 45px sans-serif';g.fillText(i?'08':'26',x+32,88,41);
+  }
+  g.restore();
+}
+
+// Two folds meet at the V neck. Taper the side seams towards the
+// hangers and leave an opening between each strap and the rail.
+function singlet(W,i,z){
+  const cloth=W.buf('bulletin');
+  const point=([u,v])=>[-1.832-.055*Math.abs(u),.889+v*.686,z-u*.43];
+  const paint=([u,v])=>[(544+64*i+60*u)/640,(2+124*v)/608];
+  for(const s of [-1,1]){
+    const row=[[0,.51],[.67,.476],[.83,.341],[1,.374]];
+    for(let j=1;j<row.length;j++){
+      const [y,a]=row[j-1],[h,b]=row[j];
+      const q=[[0,y],[a*s,y],[b*s,h],[j===3?.142*s:0,h]];
+      cloth.quad(...q.map(point),[1,0,0],q.map(paint),[1,1,1],undefined,[1,.77,.77,1]);
+    }
+  }
+}
+
+// A blue and yellow volleyball tucked into one of the moulded seats.
+function volleyball(W,z){
+  const b=W.buf('plain'),r=.106,colors=[blue,yellow].map(W.lin);
+  // Share vertices within each stripe, splitting only at colour changes.
+  for(let stripe=0;stripe<6;stripe++){
+    const start=b.nv;
+    for(let k=0;k<=3;k++)for(let j=0;j<=8;j++){
+      const i=stripe*3+k;
+      const a=i*Math.PI/9+j*.18,t=j*Math.PI/8;
+      const u=Math.cos(a)*Math.sin(t),v=Math.cos(t),w=Math.sin(a)*Math.sin(t);
+      const y=.8*v-.6*w,d=.6*v+.8*w;
+      b.v(1.994+r*u,.588+r*y,z+r*d,u,y,d,0,0,...colors[stripe%2]);
+    }
+    for(let k=0;k<3;k++)for(let j=0;j<8;j++){
+      const i=start+9*k+j;
+      if(j>0)b.tri(i,i+9,i+10);
+      if(j<7)b.tri(i,i+10,i+1);
+    }
+  }
+}
+
+export function sportsFoyer(W){
+  const {box,panel,plane,mats}=W;
+  kit(mats.bulletin.map.image.getContext('2d'));
+  const metal=(...a)=>box('metal',...a),plain=(...a)=>box('plain',...a);
+
+  // Suspend the two-sided team banner from the third light crossbar.
+  for(const s of [-1,1]){
+    metal(.975*s,2.972,-6.21,.013,.194,.013,silver);
+    panel('bulletin',0,2.535,-6.21+s*.014,2.04,.505,s>0?0:Math.PI,'#ffffff',uv(2,508));
+  }
+  for(const y of [2.512,3.032])metal(0,y,-6.21,2.094,.032,.032,navy);
+
+  // Rail of team shirts and extra practice bibs at the fitness-room side.
+  const z=-5.03;
+  for(const s of [-1,1]){
+    const v=z+.75*s;
+    metal(-1.87,.028,v,.475,.043,.047,silver);
+    metal(-1.87,.066,v,.026,1.667,.026,silver);
+    for(const x of [-2.06,-1.68])plain(x,.006,v,.059,.04,.055,navy);
+  }
+  metal(-1.87,1.7,z,.031,.031,1.57,silver);
+  for(const i of [0,1]){
+    const v=z+.434-.49*i;
+    metal(-1.87,1.61,v,.02,.132,.019,silver);
+    for(const s of [-1,1])plain(-1.87,1.565,v+.105*s,.022,.025,.23,navy,0,s*.337);
+    singlet(W,i,v);
+  }
+  const bibs=['#d64831','#ffe436','#aecc2f','#3e9744','#246d42'];
+  for(const [i,c] of bibs.entries()){
+    const v=z-.356-.078*i,y=.96+i%2*.036;
+    metal(-1.87,y+.612,v,.018,.154,.018,silver);
+    metal(-1.87,y+.604,v,.308,.014,.013,navy);
+    plain(-1.87,y,v,.386,.508,.025,c,-.061);
+    for(const s of [-1,1])plain(-1.87+.11*s,y+.505,v,.071,.114,.027,c,-.061);
+  }
+
+  // Three connected lime seats with a gap between back and seat.
+  for(const s of [-1,1]){
+    metal(1.98,.016,z+.57*s,.451,.041,.052,'#596368');
+    metal(1.98,.054,z+.57*s,.058,.33,.058,silver);
+  }
+  metal(1.98,.357,z,.071,.067,1.43,'#596368');
+  for(const v of [z-.535,z,z+.535]){
+    plain(1.958,.42,v,.439,.062,.474,'#a9d535');
+    for(const s of [-1,1])metal(2.123,.456,v+.166*s,.027,.225,.025,silver);
+    plain(2.149,.548,v,.054,.355,.45,'#b9de44',0,0,-.119);
+  }
+  volleyball(W,z);
+  for(const x of [-1.875,1.963])plane('plain',x,.009,z,.38,1.52,'#c3bca8');
+
+  // The divided lights on both sides of the exit continue the rhythm
+  // of the white aluminium entrance seen from the steps on 学院路.
+  for(const s of [-1,1]){
+    const x=s*1.517;
+    panel('hallPanes',x,.157,.121,1.162,2.778,Math.PI,'#c3d9e4');
+    for(const u of [-.597,0,.597])plain(x+u,.104,.086,.046,2.87,.064,'#eff0e9');
+    for(const h of [.119,.721,1.316,1.913,2.458,2.921])
+      plain(x,h,.083,1.238,.047,.083,'#eff0e9');
+  }
+}

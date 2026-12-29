@@ -65,6 +65,31 @@ test('all foyer doors return to their own side and release room resources',()=>f
       assert.ok(floor.safe(body.x,body.z));
       floor.move(body,dx*.96,dz*.96);
       walk.advance(player);
+      if(d.id==='ca'){
+        // At the old trigger point we can now see through the jamb.
+        // Continue through the opening and back on the same floor.
+        const {room,marker}=walk.state,from=body.x,heading=body.h;
+        assert.equal(walk.state.id,'high');
+        for(const sign of [1,-1]){
+          for(let i=0;i<28;i++){
+            const x=body.x;
+            body.dx=.076*sign;
+            floor.move(body,body.dx,0);
+            assert.equal(walk.advance(player),undefined);
+            assert.ok(Math.abs(body.x-x-body.dx)<1e-5);
+            assert.equal(body.h,heading);
+            assert.equal(walk.state.body,body);
+            assert.equal(walk.state.room,room);
+            assert.equal(walk.state.floor,floor);
+            assert.equal(walk.state.marker,marker);
+            assert.equal(avatar.root.parent,room.scene);
+          }
+          assert.equal(walk.state.id,sign>0?'ca':'high');
+          assert.equal(walk.state.doors.length,sign>0?0:5);
+        }
+        assert.ok(Math.abs(body.x-from)<1e-5);
+        continue;
+      }
       const {id,body:b,exit,room,marker}=walk.state;
       assert.equal(id,d.id);
       assert.equal(avatar.root.parent,room.scene);
