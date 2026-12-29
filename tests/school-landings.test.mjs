@@ -19,6 +19,28 @@ function checkMat(room,id,x,y,z,a){
   }
 }
 
+// The instrument arc, project desks and computer bays narrow the aisles.
+// A clear patch at a camera position can still be cut off from the door.
+function checkExhibitAisles(id,floor,views,x,z){
+  const step=1/16, queue=[[0,0]],seen=new Set(['0,0']);
+  const targets=views.map(([a,,b])=>floor.start(a,b));
+  for(const [i,j] of queue){
+    const a=x+i*step,b=z+j*step;
+    for(let k=targets.length-1;k>=0;k--){
+      const p=targets[k];
+      if(Math.hypot(a-p.x,b-p.z)<step*1.5)targets.splice(k,1);
+    }
+    if(!targets.length)return;
+    for(const [u,v] of [[i-1,j],[i+1,j],[i,j-1],[i,j+1]]){
+      const key=u+','+v;
+      if(seen.has(key))continue;
+      seen.add(key);
+      if(floor.safe(x+u*step,z+v*step))queue.push([u,v]);
+    }
+  }
+  assert.deepEqual(targets,[],id+' views unreachable on foot');
+}
+
 test('each separate room has a clear arrival, forward path and return to the mat',()=>{
   assert.deepEqual(Object.keys(landings).sort(),schoolRooms.map(([id])=>id).filter(id=>id!=='lower').sort());
   const before=globalThis.document,gradient={addColorStop(){}};
@@ -26,7 +48,7 @@ test('each separate room has a clear arrival, forward path and return to the mat
     {get:(o,k)=>o[k]??(()=>{})});
   globalThis.document={createElement:()=>({getContext:()=>g})};
   try{
-    for(const [id,,,draw] of schoolRooms)if(id!=='lower'){
+    for(const [id,,,draw,views] of schoolRooms)if(id!=='lower'){
       const [x,z,degrees,y]=landings[id],angle=degrees*Math.PI/180;
       for(const compact of [true,false]){
         const room=makeSchoolRoom(draw,compact,walkLevels(id));
@@ -35,6 +57,7 @@ test('each separate room has a clear arrival, forward path and return to the mat
           assert.ok(floor?.safe(x,z),id);
           assert.ok(floor.clear(x-.31*Math.sin(angle),z+.31*Math.cos(angle)),id);
           checkMat(room,id,x,y,z,angle);
+          if(['maker','computers','music'].includes(id))checkExhibitAisles(id,floor,views,x,z);
           const body={x:x+1.16*Math.sin(angle),z:z-1.16*Math.cos(angle),h:angle,y};
           assert.ok(floor.safe(body.x,body.z),id);
           for(const aspect of [390/844,1.72]){

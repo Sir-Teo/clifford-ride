@@ -1,11 +1,13 @@
 // Clifford Elementary's Music Room. The camera looks across the rug
 // toward the blue cabinet and the teaching desk. See docs/school-music.md.
+import {ensemble,instruments} from './school-ensemble.js';
 import {roomShell,bookSpine,ink,steel,pearl,trim,paint,pi} from './school-fittings.js';
 
 export const musicViews=[
   [-3.53,1.28,4.41,96,-6,56],[1.19,1.54,5.967,218,-28,49],
   [1.01,1.17,2.13,111,-5,54],[3.38,1.4,6.796,292,-10,62],
-  [-2.81,1.52,6.75,26,-10,62],[-.621,1.49,2.904,4,-3,57]
+  [-2.81,1.52,6.75,26,-10,62],[-.621,1.49,2.904,4,-3,57],
+  [.851,1.39,4.13,331,-41,62],[-2.12,1.249,6.115,201,-14,53],[.845,1.233,5.774,170,-18,53]
 ];
 
 const black='#222631',chrome='#a7abad',blue='#338bb6',paper='#faf8ec';
@@ -34,6 +36,14 @@ function carpet({art,plane,compact,cv},b){
     const light=g.createLinearGradient(0,0,1024,230);
     light.addColorStop(0,'#3a3e4c61');light.addColorStop(.63,'#faf0d012');light.addColorStop(1,'#f0ede060');
     g.fillStyle=light;g.fillRect(0,0,1024,768);
+    // The floor atlas ends below the rug, so bind the instrument shadows
+    // to the weave in the same local coordinates used for the instruments.
+    for(const [X,Z,yaw,size] of instruments){
+      g.save();g.translate(512+(X-x)*1024/w,384+(Z-z)*768/d);
+      g.rotate(-yaw);g.scale(size,size);
+      g.shadowColor='#261510';g.shadowBlur=17;g.fillStyle='#36190f63';
+      g.fillRect(-67,-16,134,32);g.restore();
+    }
   });
   plane('weave',x,.017,z,w,d);
 }
@@ -408,4 +418,5 @@ export function makeMusic(W){
   workDesk(W,b,shadow);
   rhythmShelf(W,b,shadow);
   soundWall(W,b);
+  ensemble(W,b,shadow);
 }

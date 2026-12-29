@@ -5,7 +5,8 @@ import data from '../data/world.json' with {type:'json'};
 import {campusStops} from '../campus-grounds.js';
 import {createDeck} from '../campus-deck.js';
 import {makeSchoolSports,schoolSportsPlan} from '../school-sports.js';
-import {schoolDeckHeight,schoolGarage} from '../school-garage.js';
+import {deckPassage,schoolDeckHeight,schoolGarage,fieldGate} from '../school-garage.js';
+import {academyLift} from '../academy-site.js';
 import {followCamera} from '../third-person.js';
 
 W.setData(data);
@@ -40,16 +41,48 @@ test('only the six raised starts use the athletics deck and have full camera tra
 test('deck keeps the player and camera inside both railings, including the divider',()=>{
   for(const f of [deck.safe,deck.clear]){
     for(let z=-579;z<=-405;z+=.5){
-      for(const x of [251.57,355.57,396.18])assert.ok(!f(x,z),[x,z]);
+      for(const x of [251.57,396.18])assert.ok(!f(x,z),[x,z]);
+      if(z<=deckPassage.n||z>=deckPassage.s)assert.ok(!f(355.57,z));
     }
     for(let x=252;x<=396;x+=.5){
-      for(const z of x<355.9?[-579.6,-404.4]:[-579.8,-406.7])assert.ok(!f(x,z),[x,z]);
+      for(const z of x<355.9?[-579.6,-404.4]:[-579.8,-406.7])assert.equal(f(x,z),deck.gate(x,z),[x,z].join());
     }
     for(const [x,z] of [[250,-470],[397,-460],[360,-404],[305,-580.1],[305,-399]]){
       assert.ok(!f(x,z));
     }
     assert.ok(f(355,-450)&&f(356.14,-450));
     assert.ok(f(255.5,-491.5),'space between the two banks of seating');
+  }
+});
+
+test('south opening and approach share a level threshold and clear four metres of walking width',()=>{
+  const {l,r,z}=fieldGate;
+  assert.ok(!deck.gate(l,z)&&!deck.gate(r,z)&&!deck.gate(352.5,z+2));
+  for(let u=l+.5;u<=r-.5;u+=.125){
+    for(let v=z-1;v<=z;v+=.125){
+      assert.ok(deck.gate(u,v)&&deck.safe(u,v)&&deck.clear(u,v));
+      assert.equal(deck.height(u,v),level);
+    }
+    let prev=level;
+    for(let v=z;v<=-388;v+=.125){
+      const h=W.ground(u,v)+academyLift(u,v,W.ground);
+      assert.ok(Math.abs(h-prev)<.04,[u,v,h,prev]);
+      assert.ok(h>W.ground(u,v));
+      prev=h;
+    }
+    assert.equal(prev,W.ground(u,-388)+.085);
+  }
+});
+
+test('southeast crossover links the pitch and volleyball deck, avoiding the service blocks and backstops',()=>{
+  for(const f of [deck.safe,deck.clear]){
+    for(let z=-413.75;z<=-407.25;z+=.25)for(let x=346;x<=359.5;x+=.1){
+      assert.ok(f(x,z),[x,z]);
+      assert.equal(deck.height(x,z),level);
+    }
+    for(const {x,z} of schoolSportsPlan(W.D).serviceBlocks)assert.ok(!f(x,z));
+    for(const {x,z} of schoolSportsPlan(W.D).backstops)assert.ok(!f(x,z));
+    assert.ok(f(373,-408.63));
   }
 });
 

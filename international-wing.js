@@ -41,7 +41,8 @@ export function makeInternationalWing(W,t){
     // Basement visible on the downhill side. Leave a narrow collision
     // allowance for the sill and projecting window returns.
     block(0,-3.32,.032,width,3.38,.11,stone);
-    block(0,.04,.054,width,.23,.17,shade);
+    if(entry)for(const k of [-1,1])block(k*(half+1.04)/2,.04,.054,half-1.04,.23,.17,shade);
+    else block(0,.04,.054,width,.23,.17,shade);
     W.solid(x+s*.22,z+c*.22,width,.46,yaw);
     if(face==='north'){
       // The mapped corner by the court is nearly three metres below the
@@ -123,26 +124,34 @@ export function makeInternationalWing(W,t){
       light(u*.695,.65,1.77,2.13,2);
       block(side*8.2,-2,.79,.88,6.24,1.68,white);
       W.solid(x-.79,z+side*8.2,1.68,.88);
-      for(let j=0;j<3;j++){
-        const v=side*(10.37+j*3.05);
-        const [X,,Z]=P(v,0,1.11),y=W.ground(X,Z)+.035;
+      // Clipped potted crowns beneath the long white canopy, CIS 00:03.
+      for(const [j,u] of [5.72,7.06,9.48,10.92,12.37].entries()){
+        const v=side*u;
+        const [X,,Z]=P(v,0,1.53),y=W.ground(X,Z)+.035;
         W.cyl('plain',X,y,Z,.294,.57,'#9d5944',9,.396);
         W.cyl('plain',X,y+.50,Z,.42,.1,'#ae7158',9);
         W.cyl('plain',X,y+.585,Z,.338,.031,'#423b29',9);
-        W.ball('hedge',X,y+1.01,Z,.59,j===1?[.84,1.32,.64]:[.62,1.01,.64],1.04);
+        W.cyl('plain',X,y+.62,Z,.062,.42,'#644d39',7);
+        W.ball('hedge',X,y+1.29,Z,.586+j%2*.043,[.53,.94,.58],1.02);
         W.solid(X,Z,.8,.8);
       }
     }
-    light(0,.115,4.26,2.82,4,.29);
-    // Narrow gridded side lights and darker central leaves beneath the
-    // transom. The entrance photo shows three short panes in each side.
-    panel(0,.131,.331,2.04,2.213,'#374854');
-    block(0,.116,.341,.049,2.214,.052,silver,'metal');
-    for(const u of [-1.615,1.615]){
-      for(const h of [.642,1.208,1.762])block(u,h,.342,.986,.061,.072,white,'metal');
+    // Open leaves with metal rails. The centre sightline remains clear
+    // from both sides, even through the foundation and the weather strip.
+    light(0,2.393,4.26,.526,4,.29);
+    for(const k of [-1,1]){
+      const u=1.59*k;
+      light(u,.18,1.02,2.14,2,.29);
+      for(const h of [.642,1.208,1.762])block(u,h,.342,1,.061,.072,white,'metal');
+      block(1.054*k,.09,.207,.089,2.3,.372,silver,'metal');
+      block(1.032*k,.113,.83,.057,2.17,.982,'#536c72');
+      for(const d of [.36,1.31])block(1.03*k,.107,d,.078,2.2,.062,silver,'metal');
+      for(const h of [.104,.874,2.21])block(1.03*k,h,.84,.078,.087,.952,silver,'metal');
+      for(const h of [.821,1.297])block(.974*k,h,1.19,.103,.038,.049,white,'metal');
+      block(.931*k,.81,1.19,.037,.53,.035,white,'metal');
     }
-    block(0,2.316,.348,4.291,.081,.094,white,'metal');
-    for(const a of [-1,1])block(a*.11,.91,.39,.049,.59,.067,'#dad6c3','metal');
+    block(0,2.32,.228,4.291,.084,.39,white,'metal');
+    block(0,.088,.11,2.08,.009,.24,silver,'metal');
     block(0,3.03,1.06,37.32,.24,2.21,shade);
     for(const a of [-1,1]){
       block(1.4*a,2.984,1.6,.308,.054,.308,'#686765','metal');

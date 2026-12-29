@@ -88,6 +88,34 @@ for(const compact of [false,true])test('entrance signs, gatehouses, both yellow 
   assert.deepEqual(front.map(s=>s[0]),['祈福英语实验学校','CLIFFORD SCHOOL','']);
   assert.ok(front[0][3]<front[2][3]&&front[2][3]<front[1][3]);
   assert.equal(signs.filter(s=>s[0]==='2号门').length,1);
+  // The upper bar has openwork crosses on both sides of the footpath.
+  // Leave the opening free at every height, including the folded tips.
+  const crosses=mesh.metal;
+  assert.ok(crosses.ni/3>1300&&crosses.ni/3<2400);
+  for(let i=0;i<crosses.nv;i++){
+    const [x,y,z]=crosses.P.subarray(i*3,i*3+3);
+    assert.ok(Number.isFinite(y)&&Math.abs(z-walkAxis(x))>1.96);
+  }
+  for(const [mat,x,y,z,w,h,d] of objects){
+    if(mat!=='metal'||Math.abs(x-251.5)>.5||Math.abs(z+154.45)>4.1)continue;
+    assert.ok(Math.abs(z-walkAxis(x))-(d??0)/2>1.82);
+  }
+  // Two rows of palms, inside the existing oval of turf. A broad walk
+  // passes between them without crossing any of the new collision walls.
+  const trunks=posts.filter(([x,z,w,d])=>x>265&&w===.54&&d===.54);
+  assert.equal(trunks.length,6);
+  assert.equal(trunks.filter(([x,z])=>z<walkAxis(x)).length,3);
+  for(const [x,z] of trunks){
+    assert.ok(((x-268)/3.7)**2+((z+155)/12)**2<.95);
+    assert.ok(objects.some(([m,X,,Z,r,h])=>m==='plain'&&X===x&&Z===z&&r===.217&&h>4.7));
+  }
+  const grass=mesh.westPaver;
+  assert.equal(grass.ni/3,160);
+  for(let i=0;i<grass.nv;i++){
+    const [x,y,z]=grass.P.subarray(3*i,3*i+3);
+    assert.ok(x>246.79&&x<250.49&&Math.abs(z-walkAxis(x))<1.741);
+    assert.ok(Math.abs(y-ground(x,z)-.122)<.0001);
+  }
   const [X,Z]=at(r,9),[northX,northZ]=at(r,r.len-9.62);
   const paint=mesh.kerb;
   let yellow=0,other=0;
@@ -113,9 +141,9 @@ for(const compact of [false,true])test('entrance signs, gatehouses, both yellow 
       assert.ok(Math.hypot(Math.max(0,Math.abs(x-X)-w/2),Math.max(0,Math.abs(z-Z)-d/2))>r.w/2);
     }
   }
-  for(let x=246.8;x<264;x+=.1)for(const u of [-.69,.69]){
+  for(let x=246.8;x<274;x+=.1)for(const u of [-.69,.69]){
     const z=walkAxis(x)+u;
-    assert.ok(academyLift(x,z,ground)>=.116);
+    if(x<264)assert.ok(academyLift(x,z,ground)>=.116);
     for(const [a,b,w,d] of posts)assert.ok(Math.abs(a-x)>w/2+.55||Math.abs(b-z)>d/2+.55);
   }
 });

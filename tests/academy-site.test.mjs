@@ -232,6 +232,20 @@ test('four glazed banks and six open canopy bays face the south basketball court
   }
 });
 
+test('the paved route from the track keeps both walking and camera clearance',()=>{
+  const f=fixture();
+  makeAcademyHall(f.env);
+  const walk=f.planes.filter(([m,a])=>m==='pave'&&a[0]===350&&a[2]>=-404&&a[2]<-388);
+  assert.equal(walk.length,16);
+  for(const [,a,b,c,d] of walk)for(const [x,y,z] of [a,b,c,d]){
+    assert.ok(close(y,W.ground(x,z)+academyLift(x,z,W.ground)));
+  }
+  for(let z=-400;z<=-388;z+=.25)for(let x=350.5;x<=354.5;x+=.5){
+    assert.ok(academyBlocked({x,z,k:2}));
+    assert.ok(!f.solids.some(([X,Z,w,d])=>Math.abs(X-x)<w/2+.33&&Math.abs(Z-z)<d/2+.33));
+  }
+});
+
 test('the trees beside the hall stand inside the hedges and clear the track',()=>{
   const f=fixture();
   f.env.mats.hallSpray={};

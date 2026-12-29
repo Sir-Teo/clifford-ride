@@ -341,6 +341,8 @@ import {streetStop} from './campus-street.js';
 import {campusStart,nearestStop,campusGuide} from './campus-guide.js';
 import {schoolInside,compass as exitCompass} from './school-inside.js';
 import {doorFor,doorstep,entrances,foyerDoors,names} from './school-entries.js';
+import {teachingLayer} from './school-international.js';
+import {frontX,frontZ,classX} from './international-plan.js';
 import {schoolDoor,schoolStart} from './school-door.js';
 import {lampDimensions} from './traffic-lighting.js';
 import {fuhuaSurface} from './fuhua-paving.js';
@@ -1745,9 +1747,11 @@ let mode='air',look={x:0,y:0},placed=false,run=false,zoom=1;
 let readyToDress=false;
 const avatar=createWalker(W,()=>readyToDress);
 S.add(avatar.root);
+for(const root of [avatar.root,sun,hemi])root.traverse(o=>o.layers.enable(teachingLayer));
 const interiors=door&&schoolInside(S,avatar,compact);
 const follow=followCamera((x,z,eye)=>{
   if(interiors?.state)return interiors.state.floor.clear(x,z);
+  if(deck.gateView(x,z))return true;
   if(upstairs)return deck.clear(x,z);
   const pass=door?.pass(x,z,eye);
   if(pass!=null)return pass;
@@ -1774,6 +1778,12 @@ function clearFoot(x,z,r){
 // Resolve contact along the actual tangent. Axis-only movement leaves
 // players stuck against a diagonally parked car or a sloping kerb.
 function slide(x,z){
+  // At the southeast opening the graded pavement meets the running deck.
+  // Hand over at the edge itself in either direction, never through a rail.
+  if(deck.gate(x,z)){
+    upstairs=deck.contains(x,z);
+    return [x,z];
+  }
   if(upstairs){
     const a=deck.safe(x,player.z)?x:player.x;
     return [a,deck.safe(a,z)?z:player.z];
@@ -2550,6 +2560,7 @@ function hud(){
     const mark=(x,z)=>{
       mini.fillRect(x-5,z-5,10,10);mini.strokeRect(x-5,z-5,10,10);
     };
+    mark(frontX,frontZ);
     mark(schoolStart.x,-125.1);mark(schoolStart.x,-95.4);
     for(const d of entrances)if(!d.inside)mark(d.x,d.z);
   }
@@ -2610,6 +2621,14 @@ function hud(){
   if(entry){
     nm=names(entry.id)[lang==='zh'?1:0];
     t=lang==='zh'?'走到门前即可进入':'Walk up to the door to enter';
+  }else if(door?.wing.inside(x,z)){
+    const d=x>classX-.24&&door.wing.lessonAt(z);
+    nm=d?d.no+' · '+d[lang]:(lang==='zh'?'国际楼长廊':'International Building');
+    t=d?(lang==='zh'?'国际楼 · '+d.grade+' 年级':'Grade '+d.grade+' · International'):
+      (lang==='zh'?'104 光与色彩  ·  105 五感  ·  108 几何':'104 Light  ·  105 Senses  ·  108 Geometry');
+  }else if(door&&x>frontX-10&&x<frontX&&Math.abs(z-frontZ)<4){
+    nm=lang==='zh'?'国际楼':'International Building';
+    t=lang==='zh'?'沿台阶走进教学楼':'Walk up the steps to the classrooms';
   }else if(door?.inside(x,z)&&z>=-115.5){
     nm=lang==='zh'?'阅读月长廊':'Reading Month gallery';
     t=lang==='zh'?'穿过长廊前往中庭':'Through to the courtyard';
@@ -2704,10 +2723,25 @@ function frame(){
   tick(Math.min(.05,raw),raw);
   renderWorld();
 }
+const wingSkyBackup=new T.Color(),streetBounce=new T.Color(),plasterLight=new T.Color('#fff5e6');
 function renderWorld(){
   const room=interiors?.state;
-  if(room)PO.renderRoom(room.room.scene,cam);
-  else PO.render(S,sdir);
+  if(room)return PO.renderRoom(room.room.scene,cam);
+  const {x,z}=cam.position;
+  if(mode!=='ride'||fly||!door?.wing.inside(x,z))return PO.render(S,sdir);
+  // Light reflected off pale plaster and tiles replaces the lawn bounce
+  // gradually. Keep the bright view back through the entrance continuous.
+  const mask=cam.layers.mask,power=hemi.intensity,k=clamp((x-frontX)/2,0,1);
+  wingSkyBackup.copy(hemi.color);streetBounce.copy(hemi.groundColor);
+  hemi.groundColor.lerp(plasterLight,.89*k);
+  hemi.color.lerp(plasterLight,(time===2?.77:.37)*k);
+  hemi.intensity+=((time===2?1.41:2.09)-power)*k;
+  if(door.wing.enclosed(cam))cam.layers.set(teachingLayer);
+  try{PO.render(S,sdir)}
+  finally{
+    cam.layers.mask=mask;
+    hemi.groundColor.copy(streetBounce);hemi.color.copy(wingSkyBackup);hemi.intensity=power;
+  }
 }
 // ---------- things to find
 let finds=null;

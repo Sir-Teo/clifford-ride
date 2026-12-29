@@ -10,8 +10,16 @@ The [Bilingual Elementary facilities gallery](https://www.cliffordelementarybili
 
 The building identification is provisional. The gallery spans different years and several blocks share these colours. The school's published area of more than 21,000 m² exceeds what six repetitions of this mapped floor plate would give. The entrance photograph does not establish which direction the doors face. The [model](../international-wing.js) puts them on the west apron, facing the walk between the sports hall and primary classrooms. Window counts, roof heights, steps and the north and east elevations are estimates.
 
+## Through the International entrance
+
+The [Showcase opening](https://cliffordschool.org/wp-content/uploads/2025/03/clifford-international-school-showcase-banner.mp4#t=3) adds a view of open doors and closely spaced potted crowns. Walk east from the [forecourt](https://teozeng.dev/clifford-ride/#campus/international). The steps, open pair of doors, trophy hall and classrooms 104, 105 and 108 share the estate scene. The [classroom notes](school-film.md) list the timecodes for matching the signs, displays, curtains and furnishings.
+
+The [plan](../international-plan.js) fits these rooms in the west side of the existing footprint. The films cut between rooms and do not show their relative positions, floor level or orientation. The position of the studios at the sides and ends of the hall is also an estimate.
+
+The [walk controller](../school-international.js) loads the hall and classrooms near the entrance and releases the meshes and light volumes when leaving the area. It checks whether the camera can see outdoors through the entrance and, from a classroom, through the inner door as well. Only when a wall hides the estate does the renderer skip the outdoor meshes. The walker, sky lighting, weather and scene persist throughout the walk.
+
 ## Lower Elementary courtyard
 
 The gallery's [courtyard photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i55096f7262177493/version/1789630139/image.jpg) shows paired white piers, open corridors, two turquoise balcony bands, pale paving and a curved classroom wall. The [courtyard model](../lower-court.js) follows the rounded edge visible from above. Three levels are visible in the photograph. The fourth level follows the mapped school block and sits back from the columns. The repeated bays on the unseen sides, coloured noticeboards and faded play markings are illustrative.
 
-Run `node --test tests/international-wing.test.mjs tests/lower-court.test.mjs` to check the roof and yard clearances, glazing directions, entrance steps and column collisions.
+Run `node --test tests/international-wing.test.mjs tests/school-international.test.mjs tests/lower-court.test.mjs` to check the roof and yard clearances, glazing directions, entrance steps and column collisions.

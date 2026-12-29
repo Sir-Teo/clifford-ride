@@ -19,7 +19,8 @@ for(const compact of [true,false])test('学院路 planting fits the footways in 
   const site={...W,compact,mats:{white:new MeshStandardMaterial({vertexColors:true})},
     cv:(w,h)=>{sheets.push([w,h]);return [{},g]},tx:e=>e,
     box:noop,beam:noop,ball:noop,cyl:noop,put:noop,at:noop,fence:noop,sign:noop,
-    V:(...v)=>new Vector3(...v),solid:noop,buf:m=>batches[m]??=new W.Buf()};
+    V:(...v)=>new Vector3(...v),solid:noop,
+    buf:(m,x)=>batches[m==='vergeSprays'&&x>260?'island':m]??=new W.Buf()};
   academyEntrance(site,schoolGatehouses);
   collegeGates(site);academyFront(site);collegeVerges(site);cuihuGates(site);
   const b=batches.vergeSprays;
@@ -37,4 +38,18 @@ for(const compact of [true,false])test('学院路 planting fits the footways in 
   }
   assert.deepEqual(stretches,new Set(['school','north','south','other']));
   assert.ok(b.U.subarray(0,b.nv*2).every(v=>v>=0&&v<=1));
+  // The new crowns are on the lawn inside the school. Their leaf mesh
+  // shares the street texture, with separate height and triangle limits.
+  const palm=batches.island;
+  assert.ok(palm.ni/3>1620&&palm.ni/3<(compact?2600:3800));
+  const banks=new Set();
+  for(let i=0;i<palm.nv;i++){
+    const [x,y,z]=palm.P.subarray(3*i,3*i+3),h=y-W.ground(x,z);
+    assert.ok(x>263.7&&x<272&&z> -170&&z< -140&&W.inside(ring,x,z));
+    assert.ok(h>-.1&&h<10.8);
+    if(h>4)banks.add(Math.sign(z-walkAxis(x)));
+    else if(h<2.8)assert.ok(Math.abs(z-walkAxis(x))>2);
+  }
+  assert.equal(banks.size,2);
+  assert.ok(palm.U.subarray(0,palm.nv*2).every(v=>v>=0&&v<=1));
 });

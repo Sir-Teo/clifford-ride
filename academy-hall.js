@@ -3,6 +3,7 @@ import {approachWidth} from './academy-site.js';
 import {walkingJoints} from './academy-paving.js';
 import {topiary,vergeSprays} from './xueyuan-planting.js';
 import {crest} from './international-wing.js';
+import {fieldGate,fieldApproachY} from './school-garage.js';
 // Repeated teal spandrels, narrow grilles and overhanging pale roofs on
 // the recreation building. See the track and corner photos in docs/academy.md.
 const white='#f6f4eb',stone='#e2dfd0',plinth='#b6b5aa',sash='#aeb8b8',
@@ -311,8 +312,55 @@ function courtHall(W,t){
   }
 }
 
+// The route beyond the volleyball court in the school's 2022 drone
+// footage. Ease over the retaining wall, then follow the same sampled
+// grade as the path to the three southerly basketball courts.
+function trackApproach(W){
+  const {l,r,z}=fieldGate;
+  const y=v=>fieldApproachY(352.5,v,W.ground);
+  const slab=(m,a,b,n,s,col,lift=0)=>{
+    const g=W.buf(m,(a+b)/2,(n+s)/2);
+    for(let v=n;v<s;v++){
+      const next=Math.min(v+1,s),low=y(v)+lift,high=y(next)+lift;
+      const points=[[a,low,v],[a,high,next],[b,high,next],[b,low,v]];
+      const rise=(low-high)/(next-v),k=1/Math.hypot(1,rise);
+      g.quad(...points,[0,k,rise*k],points.map(([u,,w])=>[.35*u,.35*w]),W.lin(col));
+    }
+  };
+  slab('pave',l,r,z,-388,'#d3c4ae');
+  for(const x of [l,r]){
+    // Short returns against the deck edge. Keep the full width of
+    // the opening clear of the side walls and their coping.
+    const s=x===l?-1:1,X=x+.118*s;
+    const v=z+3,lo=y(z)-.92,h=y(-398)-y(z),slope=-Math.atan(h/6);
+    W.box('plain',X,lo,v,.236,1.143,6,stone);
+    W.box('white',X,y(v)+.213,v,.312,.118,Math.hypot(6,h),white,0,slope);
+    W.box('metal',X,y(v)+1.032,v,.072,.062,Math.hypot(6,h),grey,0,slope);
+    for(let i=0;i<=4;i++)W.box('metal',X,y(z+i*1.5)+.266,z+i*1.5,.066,.78,.066,grey);
+    W.solid(X,v,.312,6.056);
+  }
+  // The dark strip and repeated fine marks are visible from above.
+  // Parking use, layout and bay count are a visual interpretation.
+  slab('pave',r,361,-398,-388,'#d3c4ae');
+  slab('lane',361,394,-398,-388,'#333940');
+  slab('plain',360.65,361,-398,-388,stone,.014);
+  for(let i=0;i<13;i++){
+    const x=361.48+2.65*i;
+    slab('white',x,x+.086,-397.46,-393.32,'#d6d0c1',.016);
+    if(i<12)slab('white',x+.26,x+1.78,-390.71,-390.62,'#c79844',.016);
+  }
+  slab('white',361.48,393.36,-397.54,-397.46,'#d6d0c1',.016);
+  for(const [a,b] of [[357,375],[377.6,394]]){
+    const x=(a+b)/2,Y=W.ground(x,-398.12);
+    W.box('plain',x,Y-.37,-398.12,b-a,.93,.3,stone);
+    W.box('white',x,Y+.56,-398.12,b-a+.07,.098,.34,white);
+    W.solid(x,-398.12,b-a+.07,.34);
+  }
+}
+
 function hall(W,t){
   fieldTrees(W);
+  trackApproach(W);
   hallFace(W,t,299.8,-397.4,Math.PI,true);
   hallFace(W,t,265,-373.95,-Math.PI/2,false);
   courtHall(W,t);

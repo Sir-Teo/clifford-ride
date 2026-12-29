@@ -1,6 +1,7 @@
 // Clifford International School lists two art rooms and a maker space.
 // This pair of illustrative rooms borrows motifs from the school's Showcase,
 // not a surveyed layout. See docs/school-studios.md for the source limits.
+import {modelShow} from './school-showcase.js';
 import {roomShell,pi,ink,pearl,steel,trim,paint} from './school-fittings.js';
 
 export const artViews=[
@@ -15,13 +16,15 @@ export const makerViews=[
   [.13,1.58,10.81,0,-9,59],
   [-.29,1.29,7.02,296,-15,48],
   [.39,1.48,5.6,114,-24,48],
-  [.53,1.35,2.02,334,-11,58]
+  [.53,1.35,2.02,334,-11,58],
+  [1.835,1.446,10.282,-27,-8,53],[-1.64,1.427,7.864,205,-11,51]
 ];
 
 const maple='#cc955f',birch='#efc48d',teal='#146362',graphite='#4b5159',paper='#fffaf0';
 const red='#d65842',sun='#f5b835',blue='#3781ab',leaf='#62915b';
 const kit=[sun,teal,red,blue,leaf,'#72395d','#ee8c48','#60b0ab'];
 const positions=[[-1.95,3.4],[1.95,3.4],[-1.95,6.3],[1.95,6.3],[-1.95,9.2],[1.95,9.2]];
+const worktables=positions.slice(0,4);
 const page=i=>{
   const x=i%4/4,y=1-(i>>2)/2;
   return [[x+.002,y-.497],[x+.248,y-.497],[x+.248,y-.003],[x+.002,y-.003]];
@@ -134,11 +137,11 @@ function prints(W,maker){
 // Grain and ambient contact around each project's footprint are baked
 // into one opaque tabletop atlas. All work surfaces are level at 0.8 m.
 function surfaces(W,maker){
-  const size=W.compact?250:400;
-  W.art('surfaces',3*size,2*size*.54,g=>{
+  const size=W.compact?250:400,columns=maker?2:3;
+  W.art('surfaces',columns*size,2*size*.54,g=>{
     g.scale(size/2.092,.54*size/1.132);
-    for(let i=0;i<6;i++){
-      g.save();g.translate((i%3+.5)*2.092,(Math.floor(i/3)+.5)*1.132);
+    for(let i=0;i<columns*2;i++){
+      g.save();g.translate((i%columns+.5)*2.092,(Math.floor(i/columns)+.5)*1.132);
       g.beginPath();g.rect(-1.046,-.566,2.092,1.132);g.clip();
       g.fillStyle=maker?'#c68650':'#e7e5de';g.fillRect(-1.046,-.566,2.092,1.132);
       if(maker)for(let j=0;j<100;j++){
@@ -150,7 +153,7 @@ function surfaces(W,maker){
         g.fillRect(x-w/2,z-d/2,w,d);
       };
       if(maker){
-        const puzzle=i===0||i===3,bridge=i===1||i===4;
+        const puzzle=i===0||i===3,bridge=i===1;
         shade(0,0,puzzle?1.15:bridge?1.16:1.42,bridge?.36:.78);
         shade(.804,-.29,.333,.349);shade(-.821,-.16,.322,.412);
         for(let j=0;j<6;j++)shade(.776+.124*Math.sin(i+j*2.62),.052+j*.072,.101,.059);
@@ -163,10 +166,10 @@ function surfaces(W,maker){
       g.restore();
     }
   });
-  for(const [i,[x,z]] of positions.entries()){
-    const u=i%3/3,v=1-Math.floor(i/3)/2;
+  for(const [i,[x,z]] of (maker?worktables:positions).entries()){
+    const u=i%columns/columns,v=1-Math.floor(i/columns)/2;
     W.plane('surfaces',x,.801,z,2.092,1.132,'#ffffff',
-      [[u+.001,v-.497],[u+.332,v-.497],[u+.332,v-.003],[u+.001,v-.003]]);
+      [[u+.001,v-.497],[u+1/columns-.001,v-.497],[u+1/columns-.001,v-.003],[u+.001,v-.003]]);
   }
 }
 
@@ -235,7 +238,7 @@ function studio(W,maker){
     }
   }
   bench(0,.898,2.97,.866,maker?'#c68650':pearl);
-  for(const [x,z] of positions){
+  for(const [x,z] of maker?worktables:positions){
     bench(x,z,2.08,1.12,maker?'#c68650':pearl);
     for(const s of [-1,1])for(const t of [-1,1])stool(x+s*.52,z+t*(.698+.038*Math.sin(z*s+x)));
   }
@@ -458,8 +461,9 @@ export function makeMaker(W){
       }
     }
   }
-  for(const [i,[x,z]] of positions.entries()){
-    if(i===2||i===5)garden(x,.8,z);
+  modelShow(W,shadow);
+  for(const [i,[x,z]] of worktables.entries()){
+    if(i===2)garden(x,.8,z);
     else if(i===0||i===3)puzzle(x,.8,z,i);
     else bridge(x,.8,z,.69);
     bin(x+.804,.8,z-.29,.326,.148,'#b3c6cc',i);

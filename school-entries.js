@@ -1,5 +1,6 @@
 // Estate positions are fitted to the modelled glazing and stairs. Destination
 // assignments and lobby dimensions are gameplay estimates, not a floor plan.
+import {studioDoors} from './international-plan.js';
 import {passageRooms} from './school-passage.js';
 import {schoolDirectory} from './school-directory.js';
 
@@ -7,14 +8,13 @@ const east=Math.PI/2,west=-east;
 export const foyers={
   upper:['Upper Elementary','小学高年级部','classroom','stacks','robotics','calligraphy','computers'],
   high:['Secondary studies','中学部','secondary','science','lab'],
-  international:['International Building','国际楼','maker','art','drama'],
   sports:['Recreation Center','体艺综合楼','hall','fitness','stage']
 };
 export const entrances=[
   ...passageRooms,
   {id:'upper',x:307.65,z:-187.61,h:0},
   {id:'high',x:306.75,z:-284.38,h:Math.PI},
-  {id:'international',x:338.07,z:-307.75,h:east},
+  ...studioDoors,
   {id:'sports',x:304.3,z:-326.58,h:0},
   {id:'theatre',x:341.57,z:-153.28,h:east},
   {id:'boarding',x:305.46,z:42.5,h:west},
@@ -89,7 +89,7 @@ export function roomDoors(W,doors,originX=0,originZ=0){
 export function makeFoyer(W,id){
   const {box,panel,art}=W,b=(...args)=>box('plain',...args);
   W.mats.hallPanes=W.mats.glow.clone();
-  const col={sports:'#416388',high:'#35616e',upper:'#297967',international:'#9e5a40'}[id];
+  const col={sports:'#416388',high:'#35616e',upper:'#297967'}[id];
   b(0,-.15,-5,4.68,.15,10.42,'#d9d3bf');
   b(0,3.27,-5,4.88,.18,10.52,cream);
   for(let i=0;i<16;i++)b(0,.001,-.125-i*.65,4.68,.002,.009,'#aea48f');
@@ -152,7 +152,7 @@ export function makeFoyer(W,id){
 }
 
 // Original subject illustrations, one pair per wing. They also make a
-// useful landmark for distinguishing the four lobbies on the return walk.
+// useful landmark for distinguishing the three lobbies on the return walk.
 function displays(g,id,col){
   const paint=['#cd6743','#5c87a0','#d89d35',col,'#688342'];
   const circle=(x,y,r,c)=>{
@@ -163,7 +163,7 @@ function displays(g,id,col){
   };
   const captions={
     upper:['Book Week','编程  •  Coding'],high:['OPTICS','天文  •  Astronomy'],
-    sports:['BADMINTON','田径  •  Athletics'],international:['VISUAL ART','戏剧  •  Drama']
+    sports:['BADMINTON','田径  •  Athletics']
   };
   for(const j of [0,1]){
     g.save();g.translate(j*320,0);

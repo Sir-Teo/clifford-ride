@@ -20,7 +20,7 @@ export const campusStops=[
   // Secondary is a themed stop on the teaching forecourt. Its building
   // is documented but its outline has not been independently identified.
   {id:'high',en:'Secondary studies',zh:'中学部课程',x:306.8,z:-310.4,h:south,rooms:['secondary','lab','science','computers']},
-  {id:'international',en:'International Building',zh:'国际楼',x:325.1,z:-310.6,h:1.78,rooms:['drama','art','maker','lab','music']},
+  {id:'international',en:'International Building',zh:'国际楼',x:325.1,z:-307.75,h:east,rooms:['drama','art','maker','lab','music']},
   {id:'sports',en:'Recreation Center',zh:'体艺综合楼',x:290,z:-313.5,h:.83,rooms:['hall','fitness','stage','gym']},
   {id:'theatre',en:'Theatre forecourt',zh:'剧场前庭',x:355.8,z:-198.6,h:3.83,rooms:['theatre','stage','music']},
   {id:'pool',en:'Swimming pool',zh:'游泳池',x:347.65,z:-208.02,h:.91,rooms:['fitness','hall']},

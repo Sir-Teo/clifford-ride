@@ -41,7 +41,10 @@ export function followCamera(clear){
       }
     }
     reach=reach>=limit?limit:reach+(limit-reach)*(1-Math.exp(-dt*6));
-    const fade=clamp((reach-.49)/.61,0,1);
+    // In portrait a near shoulder can fill the whole doorway. Move to
+    // eye height sooner when backing up to an indoor wall or display.
+    const near=indoor?Math.min(.91,.49+.81*(1-scale)):.49;
+    const fade=clamp((reach-near)/(1.1-near),0,1);
     const eye=anchor+reach*dy+(1-fade)*(1.56-target);
     tilt+=(pitch-tilt)*(1-Math.exp(-dt*22));
     return {x:x+dx*reach,y:eye,z:z+dz*reach,yaw:h,pitch:tilt,heading,fade};

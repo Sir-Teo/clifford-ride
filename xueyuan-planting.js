@@ -185,9 +185,16 @@ export function schoolBorder(W,z,dir){
   const a=z+dir*2.36,b=z+dir*19.46;
   const lo=Math.min(a,b),hi=Math.max(a,b);
   for(const [x,h,w,c] of [[247.89,.733,.819,[.389,.543,.076]],[248.739,.996,.899,[.206,.046,.053]]]){
-    crown(W,x,lo,hi,h,w,c);
+    // The yellow-green front runs across the whole bed. Behind it
+    // separate red cushions leave a gap around each palm stem.
+    const ends=[2.36,8.43,12.46,17.89,19.46].map(v=>z+dir*v).sort((a,b)=>a-b);
+    const rows=x<248?[[lo,hi]]:ends.slice(1).map((v,i)=>
+      [ends[i]+(i===0?0:.23),v-(v===hi?0:.23)]);
+    for(const [a,b] of rows){
+      crown(W,x,a,b,h,w,c);
+      for(const side of [-1,1])vergeSprays(W,x,a+.32,b-.32,w,h,side,c);
+    }
     for(const side of [-1,1]){
-      vergeSprays(W,x,lo+.32,hi-.32,w,h,side,c);
       const end=side<0?lo:hi;
       const at=(u,d,h)=>[x+u*w,W.ground(x+u*w,end-side*d)+h,end-side*d];
       const B=W.buf('vergeSprays',x,end);
@@ -216,16 +223,108 @@ export function schoolBorder(W,z,dir){
   return true;
 }
 
+// In the school's film the inner grass island has two sets of tall
+// palms, framing the footpath. Use the same frond artwork as the small
+// palms outside. Vary the rise, reach and droop of the different tiers.
+export function schoolPalms(W){
+  const leafy=atlas(W);
+  const trees=[[268.21,-158.07,5.76],[267.91,-161.68,7.51],[268.18,-165.48,6.82],
+    [268.17,-149.51,6.36],[267.82,-146.81,7.63],[268.11,-144.31,6.02]];
+  for(const [x,z,h] of trees){
+    const y=W.ground(x,z)+.083;
+    W.solid(x,z,.54,.54);
+    W.cyl('plain',x,y,z,.297,.62,'#655641',10,.219);
+    W.cyl('plain',x,y+.61,z,.217,h-.96,'#716256',10,.158);
+    W.cyl('plain',x,y+h-.365,z,.171,.43,'#74694b',10,.288);
+    if(!leafy){
+      W.ball('hedge',x,y+h,z,1.44,[.34,.69,.29]);
+      continue;
+    }
+    const B=W.buf('vergeSprays',x,z),stem=W.buf('plain',x,z),r=W.rng(Math.round(-z*135));
+    // Stagger narrow scars around the tapered trunks.
+    const n=W.compact?9:16;
+    for(let j=0;j<n;j++){
+      const u=(j+.17+.37*r())/n,H=.61+u*(h-.96),R=.224-.059*u;
+      const p=(i,v)=>[x+R*Math.cos(i*tau/10),y+H+v+.038*Math.sin(i*tau/10+j),z+R*Math.sin(i*tau/10)];
+      for(let i=0;i<10;i++){
+        const a=(i+.5)*tau/10;
+        stem.quad(p(i,0),p(i+1,0),p(i+1,.044),p(i,.044),[Math.cos(a),0,Math.sin(a)],
+          [[0,0],[1,0],[1,1],[0,1]],[.172,.127,.096],undefined,[.41,.46,1,1]);
+      }
+    }
+    // The taller pair retain long brown fronds below their crowns.
+    const count=W.compact?16:22,skirt=h>7?10:4;
+    for(let i=-skirt;i<count;i++){
+      const a=i*2.4+z,c=Math.cos(a),s=Math.sin(a),f=Math.max(0,i/count);
+      const L=i<0?.49+.38*r():(2.97+.83*r())*(.52+.48*Math.sin(3.1*f));
+      const rise=i<0?-(.53+r())*(h>7?1.42:.64):-2.39+f*4.26+.3*r();
+      const bend=i<0?.17:.86+.49*r();
+      const p=(t,d)=>{
+        const w=d*(.18+.44*Math.sin(Math.PI*t));
+        return [x+c*L*t-s*w,y+h+t*(rise+4*bend*(1-t)),z+s*L*t+c*w];
+      };
+      const colour=i<0?[.249,.158,.071]:[.15+.118*f+.052*r(),.26+.21*f+.11*r(),.082+.052*r()];
+      const steps=i<0?2:W.compact?4:5;
+      for(let k=0;k<steps;k++){
+        const t=k/steps,T=(k+1)/steps,v=.005+t*.484,V=.005+T*.484;
+        const slope=(rise+4*bend*(1-t-T))/L,m=1/Math.hypot(1,slope);
+        const light=.31+.69*Math.min(1,t*2);
+        for(const side of [-1,1])B.quad(p(t,-1),p(t,1),p(T,1),p(T,-1),
+          [-slope*c*m*side,m*side,-slope*s*m*side],[[.005,v],[.495,v],[.495,V],[.005,V]],
+          colour,undefined,[light,light,Math.min(1,light+.3),Math.min(1,light+.3)]);
+      }
+    }
+  }
+  // Low, clipped foliage is set inside the painted ellipse on the
+  // entrance drive. Leave a clear strip on both sides of the path.
+  for(const [a,b] of [[-165.01,-156.38],[-150.46,-144.9]]){
+    W.solid(266.93,(a+b)/2,.9,b-a);
+    if(leafy){
+      crown(W,266.93,a,b,.785,.963,[.113,.262,.056]);
+      vergeSprays(W,266.93,a+.2,b-.2,.963,.776,-1);
+    }else W.box('hedge',266.93,W.ground(266.93,(a+b)/2)-.1,(a+b)/2,.963,.885,b-a,'#65823b');
+  }
+}
+
+function gateCrown(W,x,y,z,r){
+  // The two large pots beside the gate have level lower edges and
+  // rounded tops in the graduation photograph. Vary the rim slightly.
+  const B=W.buf('vergeSprays',x,z),rand=W.rng(Math.round(z*321));
+  const n=16,tint=[.143,.247,.052];
+  const levels=[[-.386,.16],[-.381,.892],[-.245,.949],[.26,.84],[.52,.69],[.64,.46],[.706,.01]];
+  const at=(i,d,v)=>[x+r*d*Math.cos(tau*i/n),y+v*r,z+r*d*Math.sin(tau*i/n)];
+  const point=(i,k)=>{
+    const [v,d]=levels[k],j=Math.sin((i%n)*23+k*9);
+    return at(i,d+.015*j,v+.032*j);
+  };
+  for(let i=0;i<n;i++){
+    const a=tau*(i+.5)/n,c=Math.cos(a),s=Math.sin(a);
+    for(let j=0;j<levels.length-1;j++){
+      const ny=[-.99,-.4,.21,.47,.81,.98][j],k=Math.sqrt(1-ny*ny);
+      const f=.56+j*.079;
+      B.quad(point(i,j),point(i+1,j),point(i+1,j+1),point(i,j+1),
+        [k*c,ny,k*s],cells[3],tint,undefined,[f,f,f+.109,f+.109]);
+    }
+    const v=-.49+.116*rand();
+    for(const [d,h,D,H] of [[.941,v,.923,.135],[.921,-.11,.804,.467],[.772,.395,.404,.758]]){
+      const ny=h<0?.33:.77,k=Math.sqrt(1-ny*ny);
+      B.quad(at(i-.14,d,h),at(i+1.12,d,h),at(i+1.1,D,H),at(i-.12,D,H),
+        [k*c,ny,k*s],cells[i%2],tint,undefined,[.47,.53,.89,.98]);
+    }
+  }
+}
+
 // Trimmed crowns behind the school beds and glimpses through the wire.
 // Cluster the shoots round the actual volume so their silhouette changes
 // as the walker looks back. Keep the lower portions open around the stems.
-export function topiary(W,x,y,z,r){
+export function topiary(W,x,y,z,r,potted=false){
   const tall=r<.7;
   if(tall)W.cyl('plain',x,W.ground(x,z),z,.053,.94,'#625342',6,.039);
   if(!atlas(W)){
     W.ball('hedge',x,y,z,r*.88,[.43,.612,.359]);
     return;
   }
+  if(potted)return gateCrown(W,x,y,z,r);
   const B=W.buf('vergeSprays',x,z),n=tall?7:12;
   const rand=W.rng(Math.round(z*313));
   const tint=[.129,.237,.054],H=[-.91,-.43,.19,.71,.891];

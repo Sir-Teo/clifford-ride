@@ -8,6 +8,16 @@ import {canopyEnds} from './canopy-ends.js';
 import {MeshStandardMaterial} from './lib/three.module.min.js';
 
 export const schoolDeckHeight=ground=>ground(240.3,-530)+.15+4.7;
+// Open end of the internal divider by the volleyball courts. The two
+// slabs meet at the same elevation. Keep the short return at the corner.
+export const deckPassage={n:-414.4,s:-406.7};
+// Short link to the paved approach from the south courts.
+export const fieldGate={l:350,r:355,z:-404};
+export function fieldApproachY(x,z,g){
+  if(z>=-398)return g(x,z)+.085;
+  const deck=schoolDeckHeight(g);
+  return deck+Math.max(0,(z-fieldGate.z)/6)*(g(x,-398)+.085-deck);
+}
 // Approximate centre spacing from the two public Baidu access markers.
 // North to south. The northern opening serves outbound traffic only.
 export const garageOpenings=[[-541,-529],[-442,-420]];
@@ -116,7 +126,8 @@ export function schoolGarage(env){
   block(251.05,356,-580.15,-403.85,ceiling,deck-.28,white,'white');
   block(251.2,355.9,-580,-404,deck-.28,deck-.035,'#a49d91','pave');
   wall(251.3,-580,355.8,-580);wall(355.8,-580,355.8,-404);
-  wall(355.8,-404,251.3,-404);
+  wall(355.8,-404,fieldGate.r,-404);
+  wall(fieldGate.l,-404,251.3,-404);
   for(const [a,b] of bays)wall(251.3,b,251.3,a);
   for(const [a,b] of garageOpenings){
     wall(251.3,b,254.3,b);
@@ -244,15 +255,20 @@ export function schoolGarage(env){
     }
   }
 
-  // Continuous safety rails at the perimeter of the raised field.
-  for(const x of [251.57,355.57]){
-    for(let j=0;j<=64;j++)box('metal',x,deck-.05,-579.6+j*2.7375,.064,1.31,.064,dark);
-    for(const y of [.24,.72,1.24])box('metal',x,deck+y,-492,.071,.067,175.2,slate);
+  // The east rail doubles as a divider except at the shared approach.
+  for(const [x,n,s] of [[251.57,-579.6,-404.4],[355.57,-579.6,deckPassage.n],[355.57,deckPassage.s,-404.4]]){
+    const count=Math.ceil((s-n)/2.74);
+    for(let j=0;j<=count;j++)box('metal',x,deck-.05,n+(s-n)*j/count,.064,1.31,.064,dark);
+    for(const y of [.24,.72,1.24])box('metal',x,deck+y,(n+s)/2,.071,.067,s-n,slate);
   }
-  for(const z of [-579.6,-404.4]){
-    for(let j=1;j<40;j++)box('metal',251.57+j*2.6,deck-.05,z,.064,1.31,.064,dark);
-    for(const y of [.24,.72,1.24])box('metal',303.57,deck+y,z,104,.067,.071,slate);
+  for(const [z,l,r] of [[-579.6,251.57,355.57],[-404.4,251.57,fieldGate.l],[-404.4,fieldGate.r,355.57]]){
+    const n=Math.ceil((r-l)/2.61);
+    for(let j=1;j<n;j++)box('metal',l+(r-l)*j/n,deck-.05,z,.064,1.31,.064,dark);
+    for(const y of [.24,.72,1.24])box('metal',(l+r)/2,deck+y,z,r-l,.067,.071,slate);
   }
+  block(fieldGate.l,fieldGate.r,-405,fieldGate.z,deck-.052,deck,'#c9bdab');
+  for(const x of [fieldGate.l,fieldGate.r])
+    box('metal',x,deck-.05,-404.4,.082,1.31,.082,dark);
 }
 
 // Pale, transverse canopy opposite 十八街, visible above 学院路 in the

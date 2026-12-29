@@ -73,3 +73,11 @@ test('one scene owns the open classroom only while approaching the school',()=>{
     assert.equal(S.children.length+room.children.length,0);
   }finally{globalThis.document=before}
 });
+
+test('in portrait the walker clears the view when reversing against a classroom wall',()=>{
+  const cam=followCamera((x,z)=>z<1.02);
+  cam.reset(0);
+  const pose=cam.follow({x:0,y:0,z:0,h:0},.05,0,true,{y:0},390/844,1);
+  assert.equal(pose.fade,0);
+  assert.ok(pose.y>1.55&&pose.z<1.02);
+});

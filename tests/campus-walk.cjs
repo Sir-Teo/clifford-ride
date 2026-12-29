@@ -125,9 +125,9 @@ const out=process.env.SHOTS;
         for(let i=0;i<3;i++)tick(.05);
         if($('schoolTour').open||ride.mode!=='ride'||R!==ride.R)throw Error('Unexpected scene change');
       }
-      function start(id){
+      function start(id,section='grounds'){
         if(!$('campus').open)$('campusButton').click();
-        $('grounds').click();
+        $(section).click();
         document.querySelector('[data-site="'+id+'"]').click();
         for(let i=0;i<12;i++)tick(.05);
       }
@@ -137,13 +137,54 @@ const out=process.env.SHOTS;
         visited.push(name);
         move('s',24,from);
       }
-      for(const [site,main] of [['upper','classroom'],['high','secondary'],['international','maker'],['sports','hall']]){
+      for(const [site,main] of [['upper','classroom'],['high','secondary'],['sports','hall']]){
         start(site);
         move('w',345,site);
         const hash=location.hash;
         room(main,site);
         move('s',145,'out');
         if(location.hash!==hash)throw Error('Lost '+hash);
+      }
+      // The complete street-to-class walk. Cross the main gate, pass
+      // between the blue lanes and Upper Elementary, then face the gable.
+      start('facade','xueyuan');
+      const streetHash=location.hash;
+      key.w=key.shift=1;
+      for(const [x,z] of [[275.4,-154.4],[275.4,-307.75],[347.95,-307.75]]){
+        for(let j=0;j<900;j++){
+          const distance=Math.hypot(x-b.x,z-b.z);
+          if(distance<.04)break;
+          b.h=Math.atan2(x-b.x,b.z-z);
+          tick(Math.min(.05,distance/4.2));
+        }
+        if(Math.hypot(x-b.x,z-b.z)>.06||ride.interior||location.hash!==streetHash||
+          document.querySelector('dialog[open]'))throw Error('Street to 105 '+[b.x,b.z,x,z]);
+      }
+      key.w=key.shift=0;
+      render();
+      if(R.getContext().getError())throw Error('Street to 105 render');
+      // Walk across the apron, turn into each lesson and return the
+      // same way. No loading a classroom scene, even at the centre door.
+      for(const [offset,no] of [[0,105],[-1,104],[1,108]]){
+        start('international');
+        const hash=location.hash;
+        move('w',174);
+        if(offset)move(offset<0?'a':'d',114);
+        move('w',80);
+        if(Math.abs(b.x-347.96)>.09||Math.abs(b.z+307.75-10.27*offset)>.05||
+          ride.interior||!$('street').innerText.includes(no))throw Error('Class '+no+' '+[b.x,b.z,$('street').innerText]);
+        move('d',66);render();
+        if(R.getContext().getError()||b.z< -302+10.27*offset)throw Error('Aisle '+no);
+        move('a',66);move('s',80);
+        if(offset)move(offset<0?'d':'a',114);
+        move('s',174);render();
+        if(location.hash!==hash||Math.abs(b.x-325.1)>.12||Math.abs(b.z+307.75)>.07||
+          ride.interior||R.getContext().getError())throw Error('Return '+no+' '+[b.x,b.z]);
+      }
+      for(const [id,h] of [['maker',0],['art',Math.PI],['drama',-Math.PI/2]]){
+        start('international');move('w',174);
+        if(id==='drama')move('d',63);
+        b.h=h;room(id,'out');
       }
       for(const [site,id] of [['admin','theatre'],['dorms','boarding'],['eastdorm','cafeteria']]){
         start(site);room(id,'out');
@@ -162,7 +203,7 @@ const out=process.env.SHOTS;
       if(Math.sin(b.h)>-.99)throw Error('Facing the wrong way on return');
       return visited;
     });
-    assert.equal(visits.length,13);
+    assert.equal(visits.length,15);
     await p.click('#campusButton');
     await p.click('#campusClose');
     await p.click('#bMap');await tick(4,true);

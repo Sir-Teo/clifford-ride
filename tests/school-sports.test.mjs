@@ -14,11 +14,11 @@ const env={ground:W.ground,lin:W.lin,mats,night,walls,
   box:(...a)=>boxes.push(a),cyl:(...a)=>poles.push(a),beam:(...a)=>beams.push(a),
   buf:m=>({quad:(...a)=>nets.push([m,...a])}),cv:()=>[{}, {fillRect(){}}],tx:c=>c,
   patch(x,z,X,Z,res,draw,lift){
-    const ovals=[],marks=[],yy=[];
-    const context=new Proxy({roundRect:(...a)=>ovals.push(a),strokeRect:(...a)=>marks.push(a)},
+    const ovals=[],paints=[],yy=[];
+    const context=new Proxy({roundRect:(...a)=>ovals.push(a),fillRect:(...a)=>{if(a[2]>7)paints.push(a)}},
       {get:(o,k)=>o[k]??(()=>{})});
     draw(context,X-x,Z-z);
-    patches.push({x,z,X,Z,ovals,marks,yy,lift,res});
+    patches.push({x,z,X,Z,ovals,paints,yy,lift,res});
     return {geometry:{attributes:{position:{count:4,setY:(i,y)=>yy[i]=y}},computeBoundingSphere(){}}};
   },speck(){}};
 const old=makeSchoolSports(env,W.D);
@@ -79,7 +79,10 @@ test('eight lanes on a 400 m oval surround six netted goal frames',()=>{
   assert.equal(lines.length,9);
   const lap=2*(pitch.Z-pitch.z-(pitch.X-pitch.x))+2*Math.PI*(lines[8]+.3);
   assert.ok(Math.abs(lap-400)<1e-6);
-  assert.ok(pitch.marks.some(([, ,w,d])=>w===64&&d===105));
+  // Two long sprint extensions and curved turf run-off beyond the goal.
+  assert.equal(pitch.paints.filter(([x,z,w,d])=>d>130&&w>8&&w<9).length,2);
+  assert.ok(pitch.paints.some(([x,z,w,d])=>w===76&&z+d===86.5));
+  assert.ok((pitch.X-pitch.x)*(pitch.Z-pitch.z)*pitch.res**2<580000);
   const posts=poles.filter(([m])=>m==='white');
   assert.equal(posts.filter(([, , , , ,h])=>h===2.44).length,4);
   assert.equal(posts.filter(([, , , , ,h])=>h===2).length,8);
@@ -200,6 +203,10 @@ test('western lane stencils use a single small atlas and compose with court ligh
   assert.equal(program.uniforms.trackDigits.value,texture);
   assert.notEqual(m.customProgramCacheKey(),base);
   assert.ok(program.fragmentShader.includes('stripe=trackInk'));
+  assert.ok(program.fragmentShader.includes('vec2(32.,52.5)-p'),'64 × 105 m football rectangle');
+  assert.ok(program.fragmentShader.includes('spotM-9.15'));
+  assert.ok(program.fragmentShader.includes('gap.y-16.5'));
+  assert.ok(program.fragmentShader.includes('endM=68.500'));
   assert.ok(program.fragmentShader.includes('totalEmissiveRadiance*=vCourtBeam'));
   m.dispose();
   assert.ok(freed);

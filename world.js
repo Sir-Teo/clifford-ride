@@ -182,6 +182,7 @@ import {edgeMesh} from './terrain-edge.js';
 import {plantShade,marginMask,turfMaterial} from './turf.js';
 import {hillsideBase} from './hillside-base.js';
 import {academyModel,academyWall} from './academy-site.js';
+import {internationalDoorWall} from './international-plan.js';
 import {lowerDoorWall} from './academy-plaza.js';
 import {roundDriveKerb} from './hospital-round.js';
 import {hospitalLane} from './hospital-link.js';
@@ -1787,6 +1788,10 @@ export function makeBuildings(){
       const k=portico?2:entry||retail?1:0,y0=hi+fh*k;
       // The foundation here reaches above the classroom floor. Cut its
       // stone band as well as the plaster, after recording the bike wall.
+      if(academy===5775&&internationalDoorWall(Q,a,b,n,hi,top+par,hi,lin('#efece2'))){
+        W(Q,lo,hi,0,L/3,0,(hi-lo)/3,stone);
+        continue;
+      }
       if(academy===767&&lowerDoorWall(Q,a,b,n,lo,hi,ground,stone)){
         lowerDoorWall(Q,a,b,n,hi,top+par,ground,lin('#efece2'));
         continue;

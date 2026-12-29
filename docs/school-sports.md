@@ -15,9 +15,17 @@ The western lights in the end-on field photograph rise about half the apparent d
 
 ## Integration and checks
 
-The builder returns the three existing sports records it replaces. The landmark loop skips only those records to avoid duplicate surfaces, goals and hoops. A change in the expected court coordinates, sports types or legacy patch bounds leaves the generic loop active. The raised extension retains the original east rail as a divider. Court netting and goals share one repeating cutout texture. The pole arrays and smaller court lights use one night material. No photographic material ships with the model.
+The builder returns the three existing sports records it replaces. The landmark loop skips only those records to avoid duplicate surfaces, goals and hoops. A change in the expected court coordinates, sports types or legacy patch bounds leaves the generic loop active. The east rail ends at the shared approach to the courts. Court netting and goals share one repeating cutout texture. The pole arrays and smaller court lights use one night material. No photographic material ships with the model.
 
 Run `node --test tests/school-sports.test.mjs tests/school-garage.test.mjs` for the map checks, surface levels, 400 m measuring line, fixture counts, pole spacing, support clearances and garage ramps.
+
+## The southeast crossing on film
+
+The [school’s Pink Shirt Day video](https://cliffordschool.org/wp-content/uploads/2023/05/2023-pink-shirt-day-clifford-international-school-panyu-guangzhou-china.mp4) identifies the event as 2022 on screen. The file was posted under 2023. The teal window panels, twin stair towers and three central window banks behind the goal at 00:26 and 01:09–01:14 identify the recreation hall. The camera looks south across the striped field. The [overhead view](https://teozeng.dev/clifford-ride/#survey/322/-419/124/-30/65/26) reproduces the relationship between the bend and the courts.
+
+- At 01:33–01:34 the camera passes a painted lane number and the red slotted edge beside the turf. The overhead sequence at 01:36–01:42 shows the straight continuing past the bend, dashed lane extensions, transverse marks, alternating strips of turf and solid green beyond the end line. The model repeats the southeast extension at the other corners. Lengths, dash spacing, the exact number placement and the slot pattern are estimates.
+- At 01:39–01:43 the two smaller net courts sit beside the basketball courts. There is a paved link from the track, a low white structure at each end and a path past the hall to the south basketball courts. The model opens the internal divider and the south rail there. The wall openings, fence lengths, doors, roof divisions, heights and slope are estimates. The purpose of the small buildings is unclear. The dark rectangle with repeated lines is interpreted as parking. The video does not identify the Secondary building.
+- The crossing continues across the same elevated surface. The path meets the deck at its southern edge and blends back to the mapped ground over six metres. Check the two openings and the grade with `node --test tests/campus-deck.test.mjs`. The field lines now resolve in the shader. The full-size base texture drops from 1,116 × 2,076 to 558 × 1,038 without an additional material or draw call.
 
 ## Jump runways beside lane eight
 

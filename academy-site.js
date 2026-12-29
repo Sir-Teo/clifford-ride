@@ -1,4 +1,5 @@
 import {rampLevel} from './school-apron.js';
+import {fieldGate,fieldApproachY} from './school-garage.js';
 // Clifford School, east of 学院路. Distances in game metres. The source
 // rings stay in the survey and are also used in the comparison viewer.
 import {walkAxis} from './academy-drive-grade.js';
@@ -103,6 +104,7 @@ export const academyMap={
 
 export function academyBlocked({x,z,k},west){
   if(k>2||x<253||x>400||z< -400||z>64)return false;
+  if(x>=fieldGate.l-.46&&x<=fieldGate.r+.46&&z<=-388)return true;
   const approach=approachWidth(z);
   if(approach&&Math.abs(x-306.75)<approach+.58)return true;
   if(x>=335.3&&x<=341.2&&z>=-390.15&&z<=-351.42)return true;
@@ -123,6 +125,8 @@ export function westWalkLift(x,z,g){
   return .059*(1-v)+(lowerWestY-g(x,z))*v;
 }
 export function academyLift(x,z,g,base,poolWingBase,west){
+  if(z>=fieldGate.z&&z<=-388&&x>=fieldGate.l&&x<=fieldGate.r)return fieldApproachY(x,z,g)-g(x,z);
+  if(z>=-398&&z<=-388&&x>fieldGate.r&&x<=394)return .085;
   if(z>=-309&&z<=-284&&Math.abs(x-306.75)<=approachWidth(z))return .045;
   if(z>=-390.15&&z<=-351.42&&x>=334.73&&x<=339.53)return .044;
   if(z>=-326&&z<=-289.5&&x>=331&&x<=338.5)return .045;

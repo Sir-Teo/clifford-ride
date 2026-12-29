@@ -1,27 +1,32 @@
 // The track is the roof over the garage. These tests apply only to
-// walkers already upstairs. A rider underneath still uses garage walls.
-import {schoolDeckHeight} from './school-garage.js';
+// walkers already upstairs. The road underneath still uses garage walls.
+import {schoolDeckHeight,deckPassage,fieldGate} from './school-garage.js';
 import {schoolSportsPlan,basketPost,netHalf,jumpSurface} from './school-sports.js';
 
 export function createDeck(W){
   const plan=schoolSportsPlan(W.D);
   if(!plan){
     const closed=()=>false;
-    return {contains:closed,safe:closed,clear:closed,height:W.ground};
+    return {contains:closed,safe:closed,clear:closed,gate:closed,gateView:closed,height:W.ground};
   }
   const level=schoolDeckHeight(W.ground);
   const [,x0,z0,x1,z1]=plan.old[0];
   const contains=(x,z)=>x>=251.2&&x<=396.4&&z>=-580&&z<=(x<355.9?-404:-406.5);
+  const gate=(x,z)=>x>=fieldGate.l+.5&&x<=fieldGate.r-.5&&Math.abs(z-fieldGate.z)<=1;
+  // The view still trails on the ramp when the walker steps onto the
+  // deck. Include the camera radius past the foot of the 6 m handrails.
+  const gateView=(x,z)=>x>fieldGate.l+.04&&x<fieldGate.r-.04&&z>fieldGate.z-1&&z<fieldGate.z+6.25;
   function height(x,z){
     if(!contains(x,z))return W.ground(x,z);
     // The uncovered border of the garage is 35 mm below the painted field.
     const [l,n,r,s]=jumpSurface;
     const runway=x>=l&&x<=r&&z>=n&&z<=s;
-    return x>=355.9||runway||x>=x0&&x<=x1&&z>=z0&&z<=z1?level:level-.035;
+    const apron=x>=x1&&z>=s&&z<=z1;
+    return x>=355.9||runway||apron||gate(x,z)||x>=x0&&x<=x1&&z>=z0&&z<=z1?level:level-.035;
   }
 
-  // Only axis-aligned footprints occur here. Split them at the continuous
-  // rail, keeping the court fittings out of the pitch movement checks.
+  // Only axis-aligned footprints occur here. Split them at the rail.
+  // All solid fittings are further than a walker radius from the split.
   const field=[],courts=[];
   function block(list,x,z,w,d,overhead=false){
     list.push({l:x-w/2,r:x+w/2,n:z-d/2,s:z+d/2,overhead});
@@ -33,6 +38,8 @@ export function createDeck(W){
   for(const z of [-494.6,-488.4])block(field,252.8,z,.33,.41);
   for(const x of [277.8,284.2,290.9,319.2,325.6,332.1])block(field,x,-578.81,1.25,1.18);
   for(const [x,z] of plan.masts)block(x<355.9?field:courts,x,z,.58,.58);
+  for(const {x,z,w,d} of plan.serviceBlocks)block(x<355.9?field:courts,x,z,w+.16,d);
+  for(const {x,z,w} of plan.backstops)block(courts,x,z,w+.072,.072);
 
   for(const {x,z,dx,dz,half,d,r} of plan.goals){
     // The side nets reach the posts. The rear net slopes inwards to
@@ -68,11 +75,14 @@ export function createDeck(W){
   }
   function open(x,z,r,camera){
     if(!contains(x,z))return false;
+    if(gate(x,z))return true;
     const east=x>=355.9;
-    // Inset the actual rails, including the divider at x=355.57.
+    // The paved passage crosses the two slabs. Stop short of both rail
+    // ends, including the short return guarding the south deck edge.
+    const passage=z>deckPassage.n+.036+r&&z<deckPassage.s-.081-r;
     if(east){
-      if(x<355.61+r||x>396.1-r||z< -579.72+r||z> -406.78-r)return false;
-    }else if(x<251.61+r||x>355.53-r||z< -579.56+r||z> -404.44-r)return false;
+      if(!passage&&x<355.61+r||x>396.1-r||z< -579.72+r||z> -406.78-r)return false;
+    }else if(x<251.61+r||!passage&&x>355.53-r||z< -579.56+r||z> -404.44-r)return false;
     const list=east?courts:field;
     for(let i=0;i<list.length;i++){
       const t=list[i];
@@ -82,5 +92,5 @@ export function createDeck(W){
     }
     return true;
   }
-  return {contains,height,safe:(x,z)=>open(x,z,.33,false),clear:(x,z)=>open(x,z,.16,true)};
+  return {contains,height,gate,gateView,safe:(x,z)=>open(x,z,.33,false),clear:(x,z)=>open(x,z,.16,true)};
 }

@@ -36,8 +36,17 @@ export function schoolSportsPlan(data){
     const stations=side<0?[-572.6,-510.5,-455.5]:[-560,-499,-420];
     for(const z of stations)masts.push([side<0?253.1:357.25,z,-side]);
   }
-  return {old,courts,goals,masts,eastLights,terraces,jumps};
+  return {old,courts,goals,masts,eastLights,terraces,jumps,serviceBlocks,backstops};
 }
+
+// The two low, white structures flanking the crossover in the drone
+// footage. Their roles aren't legible. Keep the footprints off the oval
+// and the second one clear of the ends of the volleyball nets.
+const serviceBlocks=[
+  {x:335.55,z:-406.77,w:4.36,d:3.95},
+  {x:391.58,z:-418.43,w:4.34,d:15.08}
+];
+const backstops=[[360.1,371.85],[374.45,386.2]].map(([l,r])=>({x:(l+r)/2,z:-408.63,w:r-l}));
 
 // Two distinct pale rectangles in the east strip. The northern one is
 // wider. Model one shared landing there and a separate one to its south.
@@ -54,11 +63,8 @@ export const basketPost=(z,side)=>z-side*.49;
 function line(g,x,z,X,Z){
   g.beginPath();g.moveTo(x,z);g.lineTo(X,Z);g.stroke();
 }
-function arc(g,x,z,r,a=0,b=2*PI,fill){
-  g.beginPath();g.arc(x,z,r,a,b);
-  if(fill){g.fillStyle=fill;g.fill()}
-  g.stroke();
-}
+// End of the long sprint extensions on the drone view.
+const sprintEnd=68.5;
 
 // The lane stripe is ~0.2 texels wide on the compact field. Evaluate the
 // paint at the fragment instead. Only the numbered stencil needs an image.
@@ -91,25 +97,72 @@ export function trackPaint(surface,env){
       #include <map_fragment>
       const float laneM=${laneWidth.toFixed(10)};
       float bandM=46.5-length(vec2(trackPoint.x,max(abs(trackPoint.y)-40.,0.)));
-      float sideM=trackPoint.x+46.5;
-      float stopM=trackPoint.y-40.;
-      vec2 dp=fwidth(trackPoint);
+      vec2 p=abs(trackPoint),dp=fwidth(trackPoint);
+      float sampleM=max(dp.x,dp.y);
+      float sideM=46.5-p.x,edgeM=bandM-8.*laneM;
+      const float endM=${sprintEnd.toFixed(3)};
       float stripe=trackInk(bandM-laneM*clamp(floor(.5+bandM/laneM),0.,8.),.032,fwidth(bandM));
-      // The view towards the sports hall shows lane 8 on the right.
-      // Each dash sits in the middle of one lane, short of the next stripe.
-      if(sideM>=0.&&sideM<8.*laneM&&abs(stopM)<4.){
-        float u=sideM/laneM,id=floor(u);
-        float dx=fract(u)-.5;
-        stripe=max(stripe,trackInk(stopM,.036,dp.y));
-        float d=clamp(floor(.5-stopM),1.,3.);
-        stripe=max(stripe,min(trackInk(stopM+d,.025,dp.y),trackInk(dx*laneM,.37,dp.x)));
-        vec2 cell=vec2(.5-dx*1.36,.5+(stopM+.50)/1.10);
-        if(min(cell.x,cell.y)>.09&&max(cell.x,cell.y)<.91){
-          vec2 uv=vec2((7.-id+cell.x)/8.,cell.y);
-          stripe=max(stripe,texture2D(trackDigits,uv).a);
+      if(sideM<8.*laneM+.16&&p.y<endM+.1){
+        // Extend the straights past the tangent. Short dashes where a
+        // sprint shares the surface of the curve, solid beyond the oval.
+        float u=sideM/laneM,id=clamp(floor(u),0.,7.);
+        float dx=u-id-.5;
+        if(p.y>40.&&p.y<endM){
+          float lineM=laneM*(u-clamp(floor(u+.5),0.,8.));
+          float mask=bandM<0.?1.:trackInk(fract(p.y)-.50,.25,dp.y);
+          stripe=max(stripe,min(mask,trackInk(lineM,.03,dp.x)));
+        }
+        if(u<=8.){
+          stripe=max(stripe,trackInk(p.y-endM,.035,dp.y));
+          float stopM=trackPoint.x>0.?endM-trackPoint.y:trackPoint.y-40.;
+          if(abs(stopM)<4.){
+            // West labels face south. The east start faces north.
+            float dir=trackPoint.x>0.?-1.:1.;
+            float d=clamp(floor(.5-dir*stopM),1.,3.);
+            stripe=max(stripe,trackInk(stopM,.036,dp.y));
+            stripe=max(stripe,min(trackInk(stopM+dir*d,.025,dp.y),trackInk(dx*laneM,.37,dp.x)));
+            vec2 cell=vec2(.5-dx*1.36,.5+(stopM+.50*dir)/1.10);
+            if(min(cell.x,cell.y)>.09&&max(cell.x,cell.y)<.91){
+              vec2 uv=vec2((7.-id+cell.x)/8.,cell.y);
+              stripe=max(stripe,texture2D(trackDigits,uv).a);
+            }
+          }
+          if(trackPoint.x>0.&&trackPoint.y>40.){
+            float transverse=min(abs(trackPoint.y-(endM-10.)),abs(trackPoint.y-(endM-20.)));
+            stripe=max(stripe,trackInk(transverse,.031,dp.y));
+          }
         }
       }
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.674,.59),stripe);
+      if(edgeM>0.&&edgeM<.32){
+        // Slotted red drain at the turf edge. Fade the perforations
+        // before their frequency exceeds a pixel.
+        float s=p.y>40.?40.+atan(p.y-40.,max(p.x,.001))*(46.5-8.*laneM):p.y;
+        float slot=(1.-smoothstep(.007,.051,sampleM))*step(.64,fract(s*13.));
+        float cover=step(.039,edgeM)*step(edgeM,.278);
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.222,.023,.017)*(1.-.64*slot),cover);
+      }
+      if(edgeM>.32&&p.x<32.18&&p.y<52.68){
+        // Mirror one quadrant so both posts, goal areas and corner arcs align.
+        vec2 gap=vec2(32.,52.5)-p;
+        stripe=max(stripe,max(trackInk(gap.x,.065,dp.x),trackInk(gap.y,.065,dp.y)));
+        if(min(gap.x,gap.y)>=0.){
+          float centreM=length(p),spotM=length(vec2(p.x,gap.y-11.));
+          float ringM=min(abs(centreM-9.15),abs(length(gap)-1.));
+          if(gap.y>=16.5)ringM=min(ringM,abs(spotM-9.15));
+          stripe=max(stripe,trackInk(ringM,.065,sampleM));
+          stripe=max(stripe,trackInk(min(centreM,spotM),.145,sampleM));
+          stripe=max(stripe,trackInk(p.y,.065,dp.y));
+          if(p.x<20.23)stripe=max(stripe,trackInk(gap.y-16.5,.065,dp.y));
+          if(p.x<9.23)stripe=max(stripe,trackInk(gap.y-5.5,.065,dp.y));
+          if(gap.y<16.5)stripe=max(stripe,trackInk(p.x-20.16,.065,dp.x));
+          if(gap.y<5.5)stripe=max(stripe,trackInk(p.x-9.16,.065,dp.x));
+        }
+      }
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.725,.638),stripe);
+      if(sampleM<.095){
+        float grain=fract(52.982*fract(dot(floor(trackPoint*91.),vec2(.06711,.00584))));
+        diffuseColor.rgb*=1.+.30*(grain-.5)*(1.-smoothstep(.008,.095,sampleM));
+      }
     `);
   };
   m.customProgramCacheKey=()=>key+'-track-paint';
@@ -124,8 +177,16 @@ function pitch(g,w,d){
   function oval(i){
     g.beginPath();g.roundRect(i,i,w-2*i,d-2*i,w/2-i);
   }
-  // Dark red run-off beyond the bend, inside the rectangular deck.
-  g.fillStyle='#622630';g.fillRect(0,0,w,d);
+  // Short grass beyond the north turn. The opposite two corners show
+  // pale paving in the drone's overhead approach to the gym.
+  g.fillStyle='#555b36';g.fillRect(0,0,w,d);
+  g.fillStyle='#c9bdab';g.fillRect(0,d/2,w,d/2);
+  g.fillStyle='#84756040';
+  for(let i=0;i<w;i+=2)g.fillRect(i,d-28,.065,28);
+  for(let i=d;i>d-28;i-=2)g.fillRect(0,i,w,.065);
+  for(const x of [0,w-8*lane-.16]){
+    g.fillStyle='#813330';g.fillRect(x,d/2-sprintEnd-.16,lane*8+.16,2*sprintEnd+.32);
+  }
   oval(0);g.fillStyle='#833432';g.fill();
   // A faint value change between adjacent rolled strips remains visible
   // beyond the distance at which individual paint lines resolve.
@@ -144,7 +205,7 @@ function pitch(g,w,d){
   g.translate(w/2,d/2);
   // The green run-off at the camera end reaches the track. Keep the
   // lighter strips inside the two goals, as in the school photograph.
-  g.fillStyle='#354921';g.fillRect(-36,-58,72,d/2+58);
+  g.fillStyle='#354921';g.fillRect(-38,-58,76,d/2+58);
   for(let i=0;i<20;i++){
     g.fillStyle=i%2?'#314e20':'#4c6023';
     g.fillRect(-36,-52.5+i*5.25,72,5.26);
@@ -163,17 +224,6 @@ function pitch(g,w,d){
   for(const z of [-50,50])for(let i=0;i<680;i++){
     const x=(rand()+rand()-1)*6,y=(rand()+rand()-1)*3.1;
     g.fillRect(x,z+y,.12+rand()*.21,.08+rand()*.06);
-  }
-  g.lineWidth=.135;g.strokeStyle=white;
-  g.strokeRect(-32,-52.5,64,105);line(g,-32,0,32,0);arc(g,0,0,9.15);
-  arc(g,0,0,.15,0,PI*2,white);
-  for(const s of [-1,1]){
-    g.save();g.scale(1,s);g.translate(0,-52.5);
-    g.strokeRect(-20.16,0,40.32,16.5);g.strokeRect(-9.16,0,18.32,5.5);
-    const a=Math.asin(5.5/9.15);
-    arc(g,0,11,9.15,a,PI-a);arc(g,0,11,.14,0,2*PI,white);
-    arc(g,-32,0,1,0,PI/2);arc(g,32,0,1,PI/2,PI);
-    g.restore();
   }
   g.restore();
 }
@@ -538,13 +588,51 @@ function courtEdge(env,y){
   }
 }
 
+function southeastApproach(env,y){
+  const {box}=env;
+  // Follow the same slab as the track, with no kerb on the link.
+  box('plain',353.95,y-.041,-414.5,3.9,.041,19,'#c9bdab');
+  for(const {x,z,w,d} of serviceBlocks){
+    const bays=d>8?4:1,step=d/bays;
+    box('plain',x,y-.072,z,w-.12,3.18,d-.12,'#e9e7da');
+    box('plain',x,y-.06,z,w,.29,d,'#aba89b');
+    box('plain',x,y+3.1,z,w,.14,d,'#9d9f94');
+    box('plain',x,y+3.24,z,w+.42,.14,d+.42,white);
+    box('plain',x,y+3.38,z,w-.18,.038,d-.18,'#7b8178');
+    // Short parapet and transverse roof dividers visible from above.
+    for(const s of [-1,1])
+      box('white',x+s*(w-.12)/2,y+3.38,z,.12,.27,d,white);
+    for(let i=0;i<=bays;i++)box('white',x,y+3.38,z+(d-.12)*(i/bays-.5),w-.24,.23,.12,white);
+    for(let i=0;i<bays;i++){
+      const t=z+(i+.5)*step-d/2;
+      const west=(a,h,b,H,L,col)=>box('metal',x-w/2+a,y+h,t+b,.047,H,L,col);
+      // A recessed panel, grilles and simple pressed-metal frame.
+      west(.039,.11,0,2.54,1.88,'#444d51');
+      for(const s of [-1,1]){
+        west(.001,.15,s*.448,2.46,.869,'#849492');
+        west(-.026,.98,s*.112,.34,.034,'#c6c5b8');
+      }
+      west(-.024,1.7,0,.76,1.53,'#344d50');
+      for(let k=1;k<7;k++)west(-.061,1.7+k*.107,0,.034,1.53,'#82928e');
+      west(-.061,1.7,0,.76,.043,'#abb3ac');
+      west(-.026,2.65,0,.083,2.026,'#b6b8ae');
+    }
+  }
+  for(const {x,z,w} of backstops){
+    const l=x-w/2,r=x+w/2;
+    for(let i=0;i<=5;i++)box('metal',l+w*i/5,y,z,.072,3.25,.072,green);
+    for(const h of [.12,3.18])box('metal',x,y+h,z,w,.057,.054,green);
+    net(env,[l,y+.12,z],[r,y+.12,z],[r,y+3.18,z],[l,y+3.18,z],green,.075);
+  }
+}
+
 const eastLights=[-552,-522,-492,-462,-432];
 function eastDeck(env,y){
   const {box,walls,cyl}=env;
   box('plain',376.15,y-4.45,-493.25,40.5,4.15,173.5,'#a9a9a2');
   box('white',376.15,y-.3,-493.25,40.5,.265,173.5,'#d6d5cb');
   walls.push([355.9,-580,396.4,-580],[396.4,-580,396.4,-406.5],[396.4,-406.5,355.9,-406.5]);
-  // The existing perimeter rail at x=355.57 remains as the track divider.
+  southeastApproach(env,y);
   for(const [x,z,w,d] of [[376.15,-579.8,40,0],[396.18,-493.25,0,173.1],[376.15,-406.7,40,0]]){
     const n=Math.ceil((w+d)/3);
     box('plain',x,y-.04,z,w||.16,.24,d||.16,'#dad7ca');
@@ -584,7 +672,7 @@ export function makeSchoolSports(env,data){
     }
     return surface;
   }
-  const field=surface(...p.old[0].slice(1),true,pitch,12);
+  const field=surface(...p.old[0].slice(1),true,pitch,6);
   westStand(env,y);
   approachLight(env);
   for(const frame of p.goals)goal(env,y,frame);
@@ -597,6 +685,11 @@ export function makeSchoolSports(env,data){
     const floor=surface(x,z,X,Z,east,(g,w,d)=>{
       g.fillStyle=east?'#5b6b60':'#ae5d49';g.fillRect(0,0,w,d);
       g.save();g.translate(-x,-z);
+      if(east){
+        g.fillStyle='#c9bdab';
+        g.fillRect(x,-408.63,w,2.13);
+        g.fillRect(x,-415.5,4.2,6.87);
+      }
       for(const {x,z,w,d,kind} of courts){
         g.fillStyle=kind==='volleyball'?'#52655d':'#47655b';
         g.fillRect(x-w/2,z-d/2,w,d);
