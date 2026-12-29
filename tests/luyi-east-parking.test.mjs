@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
-import {eastRows,eastParkingShift,luyiEastParking} from '../luyi-east-parking.js';
+import {eastRows,eastParkingShift,luyiEastParking,gardenParking,eastDividers} from '../luyi-east-parking.js';
+import {zebraCrossings} from '../tactile.js';
 import {paintLanes,laneMarks} from '../road-markings.js';
 import {laneTarget} from '../junction-path.js';
 import {spatialHash,parkedAvoidance,seg,roadIndex,blocksTravelLane} from '../navigation.js';
@@ -57,6 +58,31 @@ test('thirty-two marked spaces leave the western house fronts open',()=>{
   }
 });
 
+const pair=gardenParking({roads:W.roads});
+test('the covered saloon and hatch fit their painted bays south of the 577 path and crossing',()=>{
+  assert.deepEqual(pair.map(t=>[t.k,t.parkModel,!!t.silverCover]),[[4,0,true],[4,2,false]]);
+  assert.deepEqual(gardenParking({roads:W.roads.with(580,{...r,w:8})}),[]);
+  const {roadH}=roadIndex(W.roads),marks=[];
+  eastDividers((d,side)=>{if(side<0&&d>400)marks.push(d)});
+  assert.equal(marks.length,3);
+  assert.ok(zebraCrossings(W.roads).get(r).includes(502.14));
+  const path=W.roads[577].p;
+  for(const [i,{x,z,s}] of pair.entries()){
+    assert.ok(!blocksTravelLane(x,z,roadH,s)&&Math.cos(s)<-.99);
+    for(const [j,d] of marks.slice(i,i+2).entries()){
+      const [X,Z,u,v]=W.at(r,d);
+      assert.ok(Math.abs((x-X)*v-(z-Z)*u-3.413)<.001);
+      assert.ok(Math.abs((x-X)*u+(z-Z)*v-(j? -3.1:3.1))<.001);
+      assert.ok(502.14-d>10);
+    }
+    for(const w of [-1.04,1.04])for(const l of [-2.52,2.52]){
+      const X=x+w*Math.cos(s)+l*Math.sin(s),Z=z-w*Math.sin(s)+l*Math.cos(s);
+      assert.ok(seg(X,Z,r.p[15],r.p[16])[0]<4.5);
+      for(let k=1;k<path.length;k++)assert.ok(seg(X,Z,path[k-1],path[k])[0]>2.4);
+    }
+  }
+});
+
 // Signed gap on the best separating axis of the two oriented bodies.
 function clearance(a,b){
   const x=a.x-b.x,z=a.z-b.z,u=Math.abs(Math.cos(a.s-b.s)),v=Math.abs(Math.sin(a.s-b.s));
@@ -65,18 +91,23 @@ function clearance(a,b){
   return Math.max(gap(a,b),gap(b,a));
 }
 
-test('opposing buses pass without meeting parked cars, including the steering lag at both ends',()=>{
+const gardenRow=[...pair.map(c=>({...c,w:1.04,l:2.52})),...W.D.items
+  .filter(([x,z,k])=>k===4&&x>940&&x<980&&z>=-4200&&z<=-3828)
+  .map(([x,z,k,a])=>({x:x/10,z:z/10,k,s:a/100,w:1.01,l:2.52}))];
+for(const [area,row,start,end] of [['southern',cars,0,346],['577',gardenRow,456,529]])
+test('opposing buses clear the '+area+' kerb row, including the steering lag at both ends',()=>{
   const things=spatialHash(8);
-  for(const c of cars)things.put(c.x-1.5,c.z-1.5,c.x+1.5,c.z+1.5,c);
+  for(const c of row)things.put(c.x-1.5,c.z-1.5,c.x+1.5,c.z+1.5,c);
   const dodge=parkedAvoidance(things,x=>x);
   function drive(dir,bus,speed){
     const steps=[],dt=1/30,k=1-Math.exp(-5*dt);
     let x,z,s;
-    for(let d=dir>0?0:346;d>=0&&d<=346;d+=dir*dt*speed){
+    for(let d=dir>0?start:end;d>=start&&d<=end;d+=dir*dt*speed){
       const [lx,lz,u,v,cx,cz]=laneTarget({r,d,dir,plan:{}});
       const shift=eastParkingShift(cz,dir,bus);
-      if(cz< -263||cz>83)assert.equal(shift,0);
-      if(cz< -244)assert.ok(shift<=0&&shift>=-.21&&(!shift||bus&&dir<0));
+      if(cz< -434||cz> -368&&cz< -263||cz>83)assert.equal(shift,0);
+      if(cz< -368)assert.ok(dir<0||!shift);
+      else if(cz< -244)assert.ok(shift<=0&&shift>=-.21&&(!shift||bus&&dir<0));
       const [X,Z]=dodge(lx+v*shift,lz-u*shift,u,v,cx,cz,bus?2.4:2.05);
       x??=X;z??=Z;
       assert.ok(Math.abs(k*((X-x)*v-(Z-z)*u))<.08);
@@ -85,7 +116,7 @@ test('opposing buses pass without meeting parked cars, including the steering la
       s??=target;
       s+=k*Math.atan2(Math.sin(target-s),Math.cos(target-s));
       const body={x,z,s,w:bus?1.25:1.01,l:bus?5.3:2.5};
-      for(const c of cars)if(Math.abs(z-c.z)<10)assert.ok(clearance(body,c)>(bus?.14:.06));
+      for(const c of row)if(Math.abs(z-c.z)<10)assert.ok(clearance(body,c)>(bus?.14:.06));
       steps.push(body);
     }
     return steps;

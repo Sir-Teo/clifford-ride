@@ -1,8 +1,10 @@
 import {eastSurvey,eastItem} from './luyi-east-axis.js';
+import {at} from './road-surface.js';
 // Parallel spaces on the concrete itself, without a lowered pavement.
 // Keep the west edge clear where the residential walls reach the kerb.
 // The last two existing cars, south of First, are on the opposite side.
 const pitch=6.2;
+const gardenStation=481.5;
 const groups=[4.9,-27,-57.8,-99];
 const parkRows=[
   {z:-120.5,n:6,spaces:[1,2,3,5]},
@@ -37,6 +39,19 @@ export function luyiEastParking(D){
   return {...D,items:items.concat(cars),luyiEastCars:cars};
 }
 
+// The two cars just south of the walk between 十三街 and 十五街
+// face north on the west kerb. Follow the bend rather than world Z.
+export function gardenParking({roads}){
+  const r=roads[580];
+  if(!r||!eastRows(r))return [];
+  return [0,1].map(i=>{
+    const [x,z,u,v]=at(r,gardenStation+i*pitch);
+    const car={x:x+v*3.413,z:z-u*3.413,k:4,s:Math.atan2(u,v)};
+    return i?{...car,parkModel:2,c:[.47,.428,.34]}:
+      {...car,parkModel:0,c:[.385,.396,.41],silverCover:true};
+  });
+}
+
 export function eastDividers(draw){
   // On this straight z = 90.8 - station to within 3 mm. The two curved
   // sections use distances along the road. All marks end before the kerb.
@@ -47,6 +62,7 @@ export function eastDividers(draw){
   }
   for(const z of groups)pair(90.8-z,1);
   for(const {z,n} of parkRows)for(let i=0;i<=n;i++)draw(90.8-z+pitch*(i-.5),1);
+  pair(gardenStation,-1);
 }
 
 // Pull in before the usual short-range avoidance probe reaches a bumper.
@@ -59,7 +75,9 @@ export function eastParkingShift(z,dir,bus){
     return -.21*k*k*(3-2*k);
   }
   const last=parkRows.at(-1);
-  const gap=dir>0?Math.max(z-groups[0],last.z-last.spaces.at(-1)*pitch-z):Math.max(z-68.8,62.7-z);
+  // Southbound vehicles stay out past both existing cars flanking 577.
+  const gap=dir>0?Math.max(z-groups[0],last.z-last.spaces.at(-1)*pitch-z):
+    z< -300?Math.max(z+382.8,-420-z):Math.max(z-68.8,62.7-z);
   if(gap>=14)return 0;
   const t=Math.min(1,(14-gap)/5);
   return (bus?1.18:.84)*t*t*(3-2*t);

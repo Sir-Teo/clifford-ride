@@ -78,7 +78,14 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
     if(d>=175&&d<=293)recreation[side<0?0:1].push(d);
   });
   assert.deepEqual(recreation,[[175.5,292.5],[175.5,214.5,253.5,292.5]]);
-  assert.equal(count,1998);
+  // The south apron of 湖景一街 replaces four stretches of kerb.
+  // Keep both neighbours and every drain on the opposite side.
+  const shore=[[],[]];
+  W.streetDrains(W.roads[647],shut,(_,point,d,side)=>{
+    if(d<=214.5)shore[side<0?0:1].push(d);
+  });
+  assert.deepEqual(shore,[[19.5,214.5],[19.5,58.5,97.5,136.5,175.5,214.5]]);
+  assert.equal(count,1994);
   assert.equal(triangles,2*count);
   assert.equal(streets.size,119);
   for(const name of ['祈福大道','学院路','鸿福路'])assert.ok(streets.has(name));

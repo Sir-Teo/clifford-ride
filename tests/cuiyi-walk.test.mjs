@@ -66,7 +66,7 @@ function site(){
 }
 for(const compact of [true,false])test('pavilion, scooter and planting leave both directions open in '+(compact?'compact':'full'),()=>{
   const s=site(),items=cuiyiWalk(s,compact);
-  assert.equal(items.length,1);
+  assert.equal(items.length,3);
   const [bike]=items;
   assert.equal(bike.k,5);
   assert.ok(s.mesh.tile.nv>=128&&s.mesh.white.nv>=300);

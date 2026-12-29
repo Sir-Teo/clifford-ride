@@ -1,3 +1,4 @@
+import {southBays,southBayVerge,southBayLift} from './lakeview-south.js';
 import {circleLift,circleVerge,circleBays} from './avenue-circle-bays.js';
 import {shoreCourtLift,shoreVerge} from './lake-court-plan.js';
 import {avenueCircle,avenuePalms,insideBeds,circleWalk} from './avenue-circle.js';
@@ -153,6 +154,7 @@ import {avenueStreet,avenueLift} from './avenue-approach.js';
 import {sixthCorner} from './qingyi-sixth-corner.js';
 import {qingyiSixth} from './qingyi-sixth.js';
 import {atDiewuDoor,diewuCorners,diewuPalms} from './diewu-corners.js';
+import {kangyiPad,padLift,padVerge} from './kangyi-pad.js';
 import {kangyiCanopy} from './kangyi-canopy.js';
 import {outerDistricts} from './outer-districts.js';
 import {distantRidges,lowlandHaze,lowlandPlane,landCoverTexture} from './ridges.js';
@@ -424,7 +426,7 @@ import {loadCars,loadPeople} from './assets.js';
 import {fetchAsset,loadImage} from './loading.js';
 import {isCliffordHotel,hotelApproach} from './hotel.js';
 import {fittingModels} from './fittings.js';
-import {distantTrees,orbitCanopy,closeToOrbit} from './distance.js';
+import {distantTrees,orbitCanopy,bandBounds,selectBand} from './distance.js';
 import {instanceView,streetVisibility,trafficRange} from './instance-view.js';
 import {terrainTiles,enableStaticSpans} from './static-range.js';
 import {centreAir,gestureAir,moveAir,northYaw} from './air-map.js';
@@ -1001,12 +1003,14 @@ if(D.hujing){
   shopForecourt(site);
   hujingShop(site);
   hujingShelter(site);
+  walkItems.push(...southBays(site,compact));
 }
 // Full mode builds these with the apartment gardens in makeHujing.
 const courtGreens=compact&&D.hujing?hujingCourtDetails(compactSite(S),true):null;
 if(D.haiqingAnnex)walkItems.push(...haiqingAnnex(compactSite(S)));
 if(D.haiqingCorner)walkItems.push(...haiqingCorner(compactSite(S)));
 if(D.kangyiFirst)kangyiFirst(compactSite(S));
+if(D.kangyi)kangyiPad(compactSite(S));
 if(D.aqu)aquLawn(compactSite(S));
 if(D.ridgeCourt)ridgeCourt(compactSite(S));
 if(D.yue)yuemingAnnex(compactSite(S));
@@ -1105,7 +1109,8 @@ const fuhuaLift=fuhuaWalk(W);
 const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefined;
 const parkingBase=D.tianhuPark?parkingGround(ground):ground;
 const parkingBed=D.clubKerb?lotGround(parkingBase):parkingBase;
-const lakePath=(x,z)=>D.avenueApproach&&(insideBeds(x,z)||circleWalk(x,z)>0||circleLift(x,z)>0)||D.shoreCourt&&shoreCourtLift(x,z,W.ground)>0||D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.kornvilleEntry?.innerCars&&villaCourtLift(x,z)>0||D.avenuePalms&&(gardenPlayLift(x,z)>0||x< -166.9&&palmRowLift(x,z)>0)||D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.kornvilleEntry&&sideGateLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.qiTurn&&qiTurnLift(x,z)>0||D.qiTenth&&qiTenthLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||D.qiNorth&&(qingyiPassage(x,z)||lowPad(x,z))||D.qiNorth&&qiNorthLift(x,z)>0||D.qiRim&&rimLift(x,z)>0||D.qiWest&&(qiWestLift(x,z)>0||turnLift(x,z)>0||parallelLift(x,z)>0)||D.qiSecond&&secondLift(x,z)>0||D.qiCircle&&qiCircleBay(x,z)||D.qiVerge&&vergeBay(x,z)||D.qiJunction&&junctionLift(x,z)>0||D.qiEntry&&(entryApron(x,z)||entryBay(x,z))||D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
+const lakePath=(x,z)=>D.hujing&&southBayLift(x,z)>0||D.kangyi&&padLift(x,z,W.ground)>0||
+  D.avenueApproach&&(insideBeds(x,z)||circleWalk(x,z)>0||circleLift(x,z)>0)||D.shoreCourt&&shoreCourtLift(x,z,W.ground)>0||D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.kornvilleEntry?.innerCars&&villaCourtLift(x,z)>0||D.avenuePalms&&(gardenPlayLift(x,z)>0||x< -166.9&&palmRowLift(x,z)>0)||D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.kornvilleEntry&&sideGateLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.qiTurn&&qiTurnLift(x,z)>0||D.qiTenth&&qiTenthLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||D.qiNorth&&(qingyiPassage(x,z)||lowPad(x,z))||D.qiNorth&&qiNorthLift(x,z)>0||D.qiRim&&rimLift(x,z)>0||D.qiWest&&(qiWestLift(x,z)>0||turnLift(x,z)>0||parallelLift(x,z)>0)||D.qiSecond&&secondLift(x,z)>0||D.qiCircle&&qiCircleBay(x,z)||D.qiVerge&&vergeBay(x,z)||D.qiJunction&&junctionLift(x,z)>0||D.qiEntry&&(entryApron(x,z)||entryBay(x,z))||D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
   D.hujing&&(courtHeight(x,z)>0||shopPaving(x,z)>0)||D.aqu&&lawnLift(x,z)>0||
   D.ridgeCourt&&ridgeLift(x,z)>0||D.hospitalNorth&&aisleLift(x,z)>0||D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
@@ -1245,6 +1250,8 @@ const surf=(x,z)=>{
     if(h)return ground(x,z)+h;
   }
   if(D.ridgeCourt){const h=ridgeLift(x,z);if(h)return ground(x,z)+h}
+  if(D.hujing){const h=southBayLift(x,z);if(h)return ground(x,z)+h}
+  if(D.kangyi){const h=padLift(x,z,ground);if(h)return ground(x,z)+h}
   if(D.shoreCourt){const h=shoreCourtLift(x,z,ground);if(h)return ground(x,z)+h}
   if(bank&&lakePaving(x,z))return lakeFloor(x,z,ground,lakeLevel);
   if(bank&&x>250&&x<310&&z>=701&&z<800){
@@ -1464,6 +1471,7 @@ if(W.roads[474]?.widths)items.push(...laneTrees());
 clearBridgeApproaches(W.tops,items,W.ground);
 items.push(...qingluCanopy(W,items));
 items.push(...kangyiCanopy(W,items));
+if(D.kangyi)padVerge(items);
 if(D.hujing)items.push(...hujingNorthPlants());
 parkStreetTrees(items,westParkItems);
 items.push(...westParkItems);
@@ -1473,7 +1481,7 @@ if(D.cuiyiStop)items.push(...stopTrees());
 if(D.avenuePalms&&D.qingyiBays)items.push(...playTrees(),bedTree());
 if(courtGreens)items.push(...courtGreens);
 if(D.aqu)lawnVerge(items);
-if(D.hujing)shopVerge(items);
+if(D.hujing){shopVerge(items);southBayVerge(items)}
 if(D.avenueApproach){
   circleVerge(items);
   const palms=avenuePalms();
@@ -1553,7 +1561,9 @@ function gCell(i,j){const k=i+','+j;let c=gCells.get(k);if(c)return c;const r=rn
 let gx=1e9,gz=1e9;function doTurf(x,z){if(Math.hypot(x-gx,z-gz)<2)return;gx=x;gz=z;let a=0,b=0;const R0=Math.ceil(GR/4),ci=Math.floor(x/4),cj=Math.floor(z/4),L0=[];for(let i=-R0;i<=R0;i++)for(let j=-R0;j<=R0;j++){const d=Math.hypot((ci+i+.5)*4-x,(cj+j+.5)*4-z);if(d<GR)L0.push([d,ci+i,cj+j])}L0.sort((p,q)=>p[0]-q[0]);
   for(const[,i,j]of L0){const c=gCell(i,j),n=c.gc.length/3,m=c.lc.length/3;if(a+n<=GN){turf.instanceMatrix.array.set(c.g,a*16);turf.instanceColor.array.set(c.gc,a*3);a+=n}if(b+m<=LN){litter.instanceMatrix.array.set(c.l,b*16);litter.instanceColor.array.set(c.lc,b*3);b+=m}}
   turf.count=a;litter.count=b;for(const m of[turf,litter]){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}}
-const layer=(o,parts,near,far,cast,max)=>{const n=Math.min(o.n,max),ms=parts.map(([g,m])=>{const i=new T.InstancedMesh(g,m,n);i.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);i.frustumCulled=false;i.castShadow=!!cast;i.receiveShadow=true;i.count=0;S.add(i);return i});for(const i of ms.slice(1)){i.instanceMatrix=ms[0].instanceMatrix;i.instanceColor=ms[0].instanceColor}const l={o,ms,near,far,cast,max:n,instances:instanceView(o,ms,n,cast)};layers.push(l);return l};
+const layer=(o,parts,near,far,cast,max)=>{
+  o.bounds??=bandBounds(o.a);
+  const n=Math.min(o.n,max),ms=parts.map(([g,m])=>{const i=new T.InstancedMesh(g,m,n);i.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);i.frustumCulled=false;i.castShadow=!!cast;i.receiveShadow=true;i.count=0;S.add(i);return i});for(const i of ms.slice(1)){i.instanceMatrix=ms[0].instanceMatrix;i.instanceColor=ms[0].instanceColor}const l={o,ms,near,far,cast,max:n,instances:instanceView(o,ms,n,cast)};layers.push(l);return l};
 performance.mark('L-cells');const q=compact?.44:touch?.7:1,HI=compact?21:75*q,MI=compact?78:300*q;
 // split one list of things into several, keeping every place and colour
 const split=(o,of,n)=>{const L=Array.from({length:n},()=>[]);for(let i=0;i<o.n;i++)L[of(o.a[i],i)].push(i);return L.map(ix=>{const p=mk(ix.map(i=>o.a[i]));ix.forEach((i,j)=>{p.m.set(o.m.subarray(i*16,i*16+16),j*16);p.c.set(o.c.subarray(i*3,i*3+3),j*3)});return p})};
@@ -1713,19 +1723,10 @@ function bucket(x,z,mode,altitude){
     if(air&&!chg&&tree)continue;
     l.instances.reset();
     if(n1<=n0){l.instances.draw();continue}
-    n0*=n0;n1*=n1;let c=0;const A=l.o.a;
-    const order=air&&n1>0?overheadCars(A,x,z,l.max,n1):null;
-    const count=order?order.length:A.length;
-    for(let row=0;row<count&&c<l.max;row++){
-      const i=order?order[row]:row;
-      if(!order){
-        const dx=A[i].x-bx,dz=A[i].z-bz,d=dx*dx+dz*dz;
-        if(d<n0||d>=n1)continue;
-        if(orbitTree&&closeToOrbit(eye,A[i])!==(l.near===0))continue;
-      }
-      l.instances.add(i);
-      c++;
-    }
+    if(air){
+      const order=overheadCars(l.o.a,x,z,l.max,n1*n1);
+      for(let i=0;i<order.length&&i<l.max;i++)l.instances.add(order[i]);
+    }else selectBand(l,bx,bz,n0,n1,orbitTree,eye);
     if(mode!=='ride')l.instances.draw();
   }
 }

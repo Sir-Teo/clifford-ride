@@ -14,6 +14,16 @@ The [月明轩 roof](yueming-annex.md) recovered a missing building. Another pas
 
 The two recovered roof matches account for six original outlines. The remaining 60 are still listed as unmatched. Many fall on walks and green space or belong to dedicated station models.
 
+## Residential corners and the southern waterfront
+
+| Route | In the game | Evidence limit |
+| --- | --- | --- |
+| [湖景一街, road 647](lakeview-south.md) | Walk between the two planted strips, then return through either opening. The south apron replaces four sections of raised kerb and their drains. | The 2025 aerial resolves the front row. The route ends before the rear court. |
+| [康怡雅园, roads 1097 and 1104](kangyi-pad.md) | Approach the pale rim from the south, then walk around the east side towards row J. | Three aerials show the outline. The height is estimated and the use is unknown. |
+| [绿怡东路, roads 577 and 580](cuiyi-walk.md#west-kerb-of-绿怡东路-at-577) | Look south of the garden walk for the covered saloon, pale car and bay dividers. | The cars illustrate the May 2017 view. The rest of the kerb still needs a wider survey. |
+
+[Distance checks](compact-sightlines.md#selecting-nearby-objects-on-the-move) cover both the orbit view and the moving street camera after the additions.
+
 ## The roundabout and the west fire gate
 
 * Follow the [avenue approach](avenue-approach.md) to [roundabout 119](avenue-circle.md). A belt of 48 palms, signs and clipped beds now mark the island. The tree count and spacing are estimates.

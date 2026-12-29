@@ -2,6 +2,7 @@
 import {MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
 import {cuiyiStop,stopSite,stopLift} from './cuiyi-stop.js';
 import {luyiStops} from './luyi-stops.js';
+import {gardenParking} from './luyi-east-parking.js';
 import {cuiyiHydrant,west576,clippedRows} from './cuiyi-east.js';
 
 // Both junctions stay fixed. Between them, follow the visible pale tiles
@@ -409,5 +410,5 @@ export function cuiyiWalk(W,compact){
   bambooBed(W);
   luyiStops(W);
   if(W.D.cuiyiStop)cuiyiStop(W);
-  return [scooter(W)];
+  return [scooter(W),...gardenParking(W)];
 }

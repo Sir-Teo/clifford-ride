@@ -136,3 +136,44 @@ export function closeToOrbit(eye, tree) {
   const k = tree.x*.251 + tree.z*.137;
   return d < eye.radiusSq * (.72 + .28*(k - Math.floor(k)));
 }
+
+// Survey rows often run along the same street. Keep their original order
+// for capped draws and share one small index across a model's detail levels.
+const stride=16;
+export function bandBounds(rows){
+  const boxes=new Int16Array(4*Math.ceil(rows.length/stride));
+  for(let j=0,k=0;j<rows.length;j+=stride,k+=4){
+    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+    const end=Math.min(j+stride,rows.length);
+    for(let i=j;i<end;i++){
+      const p=rows[i];
+      left=Math.min(left,p.x);top=Math.min(top,p.z);
+      right=Math.max(right,p.x);bottom=Math.max(bottom,p.z);
+    }
+    // Round out to whole metres. All positions use estate-local coordinates.
+    boxes[k]=Math.floor(left);boxes[k+1]=Math.floor(top);
+    boxes[k+2]=Math.ceil(right);boxes[k+3]=Math.ceil(bottom);
+  }
+  return boxes;
+}
+
+// Called when a distance band moves. The precise circular test and the
+// independent orbit eye still decide which individual rows reach the GPU.
+export function selectBand(layer,x,z,near,far,orbit,eye){
+  if(!layer.max)return;
+  const {o,max,instances}=layer,A=o.a,b=o.bounds;
+  const left=x-far,right=x+far,top=z-far,bottom=z+far;
+  const lo=near*near,hi=far*far;
+  let count=0;
+  for(let start=0,k=0;start<A.length;start+=stride,k+=4){
+    if(b[k]>right||b[k+2]<left||b[k+1]>bottom||b[k+3]<top)continue;
+    const end=Math.min(start+stride,A.length);
+    for(let i=start;i<end;i++){
+      const p=A[i],dx=p.x-x,dz=p.z-z,d=dx*dx+dz*dz;
+      if(d<lo||d>=hi)continue;
+      if(orbit&&closeToOrbit(eye,p)!==(layer.near===0))continue;
+      instances.add(i);
+      if(++count===max)return;
+    }
+  }
+}

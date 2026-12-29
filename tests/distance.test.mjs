@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as T from '../lib/three.module.min.js';
-import { distantTrees, orbitCanopy, closeToOrbit } from '../distance.js';
+import { distantTrees, orbitCanopy, closeToOrbit, bandBounds, selectBand } from '../distance.js';
 import { parkedCarSilhouette } from '../models.js';
 
 test('distant car fits the original space and keeps the paint mask', () => {
@@ -101,4 +101,43 @@ test('distant car keeps red rear and cool front lenses independent of body paint
     pairs.add(Math.sign(position.getX(i))+','+Math.sign(z));
   }
   assert.equal(pairs.size,4);
+});
+
+test('street bands retain survey order, range boundaries and the orbit split',()=>{
+  const a=[];
+  for(let j=0;j<10;j++)for(let i=0;i<19;i++){
+    a.push({x:(j-5)*152.43+Math.cos(i)*16,z:(i-9)*8.71});
+  }
+  a.push({x:-8,z:0},{x:0,z:8},{x:9.999,z:0},{x:10,z:0});
+  const o={a,bounds:bandBounds(a)};
+  assert.equal(o.bounds.byteLength,8*Math.ceil(a.length/16));
+  for(const [x,z] of [[0,0],[-760.8,-30.2],[77.2,8.3],[330.23,51]]){
+    for(const [near,far] of [[0,8],[8,10],[16,38],[0,78],[78,300],[155,650]]){
+      for(const orbit of [false,true])for(const max of [0,1,7,200]){
+        const eye={x:x+7.5,z:z+3,radiusSq:1024};
+        const rows=[],instances={add:i=>rows.push(i)};
+        const expected=[];
+        for(const [i,p] of a.entries()){
+          const d=(p.x-x)**2+(p.z-z)**2;
+          if(d<near**2||d>=far**2)continue;
+          if(orbit&&closeToOrbit(eye,p)!==(near===0))continue;
+          expected.push(i);
+        }
+        selectBand({o,max,near,instances},x,z,near,far,orbit,eye);
+        assert.deepEqual(rows,expected.slice(0,max));
+      }
+    }
+  }
+});
+
+test('distant groups are skipped before touching their individual rows',()=>{
+  const a=Array.from({length:33},(_,i)=>({x:i===32?-21.45:-401,z:-3.7}));
+  const bounds=bandBounds(a);
+  const guarded=new Proxy(a,{get(target,key){
+    if(key!=='length'&&key!=='32')throw Error('Unnecessary distant row '+key);
+    return target[key];
+  }});
+  const rows=[];
+  selectBand({o:{a:guarded,bounds},instances:{add:i=>rows.push(i)},max:10},0,0,0,22);
+  assert.deepEqual(rows,[32]);
 });

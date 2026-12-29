@@ -89,3 +89,20 @@ With the same poses and scene inputs, the 19 compact Chromium frame comparisons 
 The later 湖景居 mobile pass restored two court surfaces and five planted seating areas. Across eight local views, the simplified version saved 26,888 submitted triangles in total compared with using the full planting layout. It still adds 3,566–19,858 triangles per view compared with empty grass.
 
 With the [hillside](ridge-court.md), [月明轩](yueming-annex.md), [A区](ac-unmatched.md), [E区](equ-unmatched.md) and [Lake View shop](hujing-shop.md) integrated, the packed app and its common JS chunk grew from 3,012,629 to 3,025,970 bytes gzip relative to eda9960. The compressed world stayed at 841,318 bytes. These totals exclude textures, later downloads and the optional planner. The bundled startup checks loaded the 3D view on desktop and mobile without requesting the planner.
+
+## Selecting nearby objects on the move
+
+The [distance filter](../distance.js) checks a group of 16 consecutive objects against the camera target's range before testing their individual distances. It keeps the original order, including the cutoff when a batch fills. Row order matters because a cap can otherwise change which parked car or tree appears. The aerial view still ranks its parked cars separately.
+
+Run `node tests/estate-bands.cjs` against the local source server with `RIDE_URL` set. The check uses the real scene data from Chromium, including the school, main roundabout, east shore and western villas. It compares both street and orbit selection with a linear scan. The timing columns cover the street selection alone. Each number is a median across nine rounds of 12 positions, with the order of the two implementations alternated.
+
+| Profile | Ordered row comparisons | Extra bounds storage | Linear scan | Grouped scan |
+| --- | ---: | ---: | ---: | ---: |
+| Compact | 624 | 103,384 bytes | 3.23 ms | 0.50 ms |
+| Full | 696 | 142,208 bytes | 5.22 ms | 0.93 ms |
+
+All ordered lists matched. A separate 360 × 780 WebKit check matched all 624 compact comparisons and measured 4.67 ms for the linear scan and 0.50 ms for the grouped scan. Absolute timings vary with machine load. The simulation normally refreshes these bands after 14 m in street mode, and the benchmark excludes the draw calls, GPU uploads and simulation. A physical phone frame rate remains unmeasured.
+
+In the local packed build the gzip total for the app module and its shared chunk rose from 3,025,970 bytes before the roundabout and lake changes to 3,033,280 bytes after them, then to 3,034,853 bytes with the three residential changes and distance filter. The separately downloaded world data stayed at 841,318 bytes compressed. The same vehicle, palm and wall textures serve both profiles.
+
+I also compared five compact Chromium views with the same seed, a forced shadow refresh and a 1032 × 632 canvas. The linear and grouped runs submitted the same number of draws and triangles in every view. The JPEGs matched byte for byte at 湖景一街, the 康怡雅园 apron, the 577 parking row and the school plaza. At the 119 reflecting pool, 305 pixels differed within the rightmost 25 columns, with a largest channel change of 10 out of 255. The cause of this small difference remains undetermined.
