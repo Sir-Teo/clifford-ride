@@ -14,7 +14,14 @@ const panels=[-529.55,-526.62,-523.69,-518.97,-516.04,-513.11].map((z,i)=>[268.3
 panels.push([352.035,-529.43,0],[352.035,-526.5,3]);
 const barriers=Array.from({length:9},(_,j)=>-522.62+2.28*j);
 
+const pole=[252.31,-488.74],cart=[269.28,-450.23];
+const cones=Array.from({length:9},(_,i)=>[268.89,-488.9+i*2.11]);
+cones.push([269.12,-451.73],[269.64,-451.57],[269.24,-449.02]);
+
 export function panelBlocks(block){
+  block(...pole,.52,.52);
+  block(...cart,.73,1.59);
+  for(const p of cones)block(...p,.31,.31);
   for(const [x,z] of panels)block(x+.193,z,.461,2.864);
   for(const z of barriers)block(352.249,z,.422,2.198);
 }
@@ -101,4 +108,82 @@ export function sportsPanels(W,y){
   artwork(W);
   for(const [x,z,i] of panels)sign(W,x,y,z,i);
   for(const z of barriers)rail(W,y,z);
+}
+
+// At 03:38 a taller flag lines up with the inside of the south booth.
+// Keep the cloth flat at the hoist, then let the free end fold and drop.
+function flag({box,cyl,buf,lin},y){
+  const [x,z]=pole,silver='#d8d7ca';
+  box('plain',x,y-.04,z,.52,.23,.52,'#c3b7a7');
+  cyl('metal',x,y+.19,z,.195,.074,silver,10);
+  cyl('metal',x,y+.264,z,.108,13.24,silver,10,.052);
+  // Cleat and halyard sit on the track-facing side of the pole.
+  box('metal',x+.122,y+1.24,z,.06,.229,.056,'#837c6c');
+  box('metal',x+.134,y+1.35,z,.016,12.1,.016,'#e7e2d7');
+  box('metal',x+.082,y+13.442,z,.127,.046,.049,silver);
+  for(const a of [-1,1])for(const b of [-1,1])
+    cyl('metal',x+.115*a,y+.257,z+.115*b,.017,.042,silver,6);
+  for(const h of [.28,1.12,11.61,13.32])cyl('metal',x,y+h,z,h<2?.123:.074,.065,silver,10);
+  cyl('metal',x,y+13.504,z,.102,.129,'#d6b66f',10,.058);
+  const cloth=buf('white',x,z),uv=[[0,0],[1,0],[1,1],[0,1]];
+  const p=(u,v,t=0)=>{
+    const f=Math.max(0,u-13)/17;
+    return [x+t+.21*f*Math.sin(8*f-v*.082),y+13.37-.086*v-.61*f*f,z+.063+.086*u-.21*f*f];
+  };
+  const draw=(a,b,c,d,n,col)=>cloth.quad(a,b,c,d,n,uv,lin(col));
+  const normal=[1,0,0];
+  draw(p(0,0),p(13,0),p(13,20),p(0,20),normal,'#dc2027');
+  for(let j=0;j<4;j++)for(let i=13;i<30;i+=2){
+    const u=Math.min(i+2,30),v=j*5,a=p(i,v),b=p(u,v),c=p(u,v+5);
+    const n=new Vector3(...b).sub(new Vector3(...a)).cross(new Vector3(...c).sub(new Vector3(...b))).normalize();
+    draw(a,b,c,p(i,v+5),n.toArray(),'#dc2027');
+  }
+  // Five points on each face, with the smaller stars aimed at the large one.
+  for(const [u,v,r] of [[5,5,3],[10,2,1],[12,4,1],[12,7,1],[10,9,1]]){
+    const turn=r===3?0:Math.atan2(5-u,v-5);
+    for(const t of [-.009,.009]){
+      const point=(i,d=r)=>{
+        const a=turn+i*Math.PI/5;
+        return p(u+d*Math.sin(a),v-d*Math.cos(a),t);
+      };
+      for(let i=0;i<10;i+=2)draw(p(u,v,t),point(i-1,.382*r),point(i),point(i+1,.382*r),normal,'#ffdf3f');
+    }
+  }
+}
+
+// Soft contact shadows in the existing pitch texture.
+export function shadeWestField(g){
+  g.save();
+  g.translate(-259,578);
+  g.fillStyle='rgba(13,18,28,.18)';
+  for(const [x,z] of cones)g.fillRect(x-.188,z-.188,.376,.376);
+  for(const r of [0,.143])g.fillRect(cart[0]-.35-r,cart[1]-.7-r,.7+2*r,1.4+2*r);
+  g.restore();
+}
+
+// The west touchline pan at 02:59 reveals cones and a low blue trolley.
+export function westField(W,y){
+  flag(W,y);
+  const {box,cyl}=W,steel='#a7aba8',rubber='#242632';
+  for(const [i,[x,z]] of cones.entries()){
+    const c=i%4===2?'#f9ecd1':'#f58a26';
+    box('plain',x,y+.004,z,.31,.03,.31,c);
+    cyl('plain',x,y+.034,z,.126,.383,c,9,.028);
+    cyl('plain',x,y+.228,z,.078,.068,'#f8f1dc',9,.061);
+    cyl('plain',x,y+.417,z,.019,.002,'#795038',8);
+  }
+  const [x,z]=cart;
+  box('metal',x,y+.203,z,.724,.116,1.48,'#255886');
+  box('plain',x,y+.319,z,.69,.023,1.386,'#3e7da7');
+  for(const s of [-1,1]){
+    const X=x+s*.262;
+    for(const t of [-1,1]){
+      const Z=z+.533*t;
+      box('metal',X,y+.078,Z,.113,.132,.091,steel);
+      for(const a of [0,.785])box('plain',X,y+.009,Z,.092-a*.008,.166,.166,rubber,0,a);
+      box('metal',X,y+.067,Z,.121,.052,.052,steel);
+    }
+    bar(W,[X,y+.238,z-.678],[X,y+1.061,z-.763],.04,steel);
+  }
+  box('metal',x,y+1.042,z-.763,.569,.044,.044,rubber);
 }

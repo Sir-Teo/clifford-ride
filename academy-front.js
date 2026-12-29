@@ -5,7 +5,7 @@ import {wireHedge,discs} from './college-gates.js';
 import {schoolParking,schoolVerge} from './college-road.js';
 import {parkingBorder,topiary} from './xueyuan-planting.js';
 import {noEntry} from './garden-traffic.js';
-import {westRail} from './school-west-rail.js';
+import {westRail,schoolRail} from './school-west-rail.js';
 import {schoolScooterBays} from './school-scooter-bays.js';
 
 const green='#355444',ivory='#e4e3d8',steel='#838a85',up=[0,1,0];
@@ -51,8 +51,9 @@ export function schoolPlant(t){
     t.crownPose={stretch:1.57};
     if(t.x===221.2)t.z=-606.23;
   }
-  // Seat the two trunks that fell on the west rail behind its plinth.
+  // Seat trunks on the west rail or the rear footway behind the plinth.
   if(t.k===0&&t.x===253.3&&(t.z===-217.3||t.z===-208.5))t.x=254.04;
+  if(t.k===0&&t.x>=251.64&&t.x<254&&t.z>-393&&t.z<-325)t.x=254.04;
   if(!schoolParking(t.x,t.z))return false;
   // The four poles on the front path already align with planted dividers.
   // Seat them inside the hedge so that the entire strip remains usable.
@@ -79,6 +80,7 @@ function court(W,{lo,hi,pairs},cars){
     B.quad(point(x,z),point(x,Z),point(X,Z),point(X,z),up,uv,c);
   }
   if(lo===-265)westRail(W,lo,hi);
+  else if(lo===-393)schoolRail(W,lo,hi,true);
   else fence([[250.5,hi],[253.25,hi],[253.25,lo],[250.5,lo]]);
   let prev=lo;
   for(const [z,a,A,b,B] of [...pairs,[hi+bedWidth]]){

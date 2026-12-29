@@ -1,6 +1,6 @@
-// The row beside Upper Elementary on 学院路. See docs/xueyuan-road.md
-// for the paired grilles, round pier fittings and the little blue bike.
-import {CylinderGeometry,SphereGeometry,TorusGeometry} from './lib/three.module.min.js';
+// The two rows either side of Gate 5 on 学院路. See docs/xueyuan-road.md
+// and docs/recreation-rail.md for the grilles, pier fittings and bicycle.
+import {CylinderGeometry,RingGeometry,SphereGeometry,TorusGeometry} from './lib/three.module.min.js';
 import {speed20} from './aqu-corner.js';
 import {kerbBin} from './cuihu-gates.js';
 import {clippedHedge} from './street-hedge.js';
@@ -10,33 +10,51 @@ const iron='#23272a',black='#171b1c',pearl='#eeeee6',trim='#d7d7cc',
   steel='#b3b9b8',edge='#90968e',bronze='#887752',pi=Math.PI;
 const X=253.25,returnX=250.5;
 
+// Open diamond petals as at Gate 5. Share each valley with the next
+// petal. The double-sided metal batch carries both street and yard faces.
+function rosette(W,x,y,z,colour){
+  const b=W.buf('metal',x,z),c=W.lin(colour);
+  const vertex=(a,d,t=0)=>b.v(x,y+d*Math.cos(a)-t*Math.sin(a),z+d*Math.sin(a)+t*Math.cos(a),
+    -1,0,0,0,0,...c);
+  const hub=vertex(0,0),first=vertex(-pi/8,.053);
+  let left=first;
+  for(let j=0;j<8;j++){
+    const a=j*pi/4,tip=vertex(a,.104),right=j===7?first:vertex(a+pi/8,.053);
+    const foot=vertex(a,.023),end=vertex(a,.08);
+    for(const [outer,s] of [[left,-1],[right,1]]){
+      const inner=vertex(a,.052,s*.011);
+      b.tri(hub,foot,outer,foot,inner,outer,inner,end,outer,end,tip,outer);
+    }
+    left=right;
+  }
+}
+
+const cast=new CylinderGeometry(.14,.14,.044,16);
+const bezel=new RingGeometry(.107,.124,16);
 function pier(W,x,z){
   const y=W.ground(x,z);
   const course=(h,w,H,col)=>W.box('white',x,y+h,z,w,H,w,col);
   course(-.125,.492,.47,trim);
   course(.345,.52,.057,pearl);
   course(.402,.445,1.837,pearl);
-  course(2.239,.472,.054,trim);
-  course(2.293,.548,.05,edge);
-  course(2.343,.641,.103,pearl);
+  // A shallow splay carries the oversailing square cap.
+  const B=W.buf('white',x,z);
+  for(const [u,v] of [[1,0],[0,1],[-1,0],[0,-1]]){
+    const p=(w,h,s)=>[x+w*(u-s*v),y+h,z+w*(v+s*u)];
+    B.quad(p(.2225,2.239,-1),p(.2225,2.239,1),p(.32,2.365,1),p(.32,2.365,-1),
+      [u*.791,-.612,v*.791],[[0,0],[1,0],[1,1],[0,1]],W.lin(trim));
+  }
+  course(2.365,.641,.081,pearl);
   course(2.446,.568,.036,trim);
   // A dark circle stands out high on each light pier. Its internal
   // design is unresolved in the panoramas. Use a simple cast rosette.
   const h=y+1.933;
-  const circle=(r,d,col)=>W.put('metal',new CylinderGeometry(r,r,.018,20),
-    W.at(x-d,h,z,-pi/2,pi/2),col);
-  circle(.14,.23,iron);
-  circle(.121,.242,bronze);
-  circle(.104,.252,black);
-  circle(.039,.265,bronze);
-  for(let j=0;j<8;j++){
-    const a=j*pi/4;
-    W.box('metal',x-.265,h+.068*Math.cos(a)-.024,z+.068*Math.sin(a),
-      .015,.048,.018,bronze,0,a);
-  }
+  W.put('metal',cast,W.at(x-.24,h,z,-pi/2,pi/2),black);
+  W.put('metal',bezel,W.at(x-.264,h,z,-pi/2),bronze);
+  rosette(W,x-.265,h,z,bronze);
 }
 
-function span(W,x,z,dx,dz){
+function span(W,x,z,dx,dz,flowers){
   const length=Math.hypot(dx,dz),a=W.ground(x,z),b=W.ground(x+dx,z+dz);
   const point=(v,h)=>W.V(x+dx*v/length,a+(b-a)*v/length+h,z+dz*v/length);
   const beam=(u,v,h,w,H,col,mat='metal')=>W.beam(mat,point(u,h),point(v,h),w,H,col);
@@ -49,13 +67,16 @@ function span(W,x,z,dx,dz){
   const gap=.046,mid=length/2;
   for(const h of [.458,2.116])beam(mid-.074,mid+.074,h,.049,.027,edge);
   for(const [start,end] of [[.235,mid-gap],[mid+gap,length-.235]]){
-    const count=Math.round((end-start)/.176);
+    const count=flowers?9:Math.round((end-start)/.176);
     for(const h of [.456,2.118])beam(start,end,h,.064,.061,black);
     for(const h of [.667,1.897])beam(start,end,h,.04,.033,iron);
     for(let j=0;j<=count;j++){
       const u=start+(end-start)*j/count,bar=j===0||j===count;
       picket(u,.425,1.724,bar?.058:.032,bar?black:iron);
-      if(j%2===1&&!bar){
+      if(flowers&&j%2===1&&!bar){
+        const p=point(u+(end-start)/(2*count),2.001);
+        rosette(W,p.x,p.y,p.z,iron);
+      }else if(j%2===1&&!bar){
         for(const h of [.657,1.887])picket(u,h-.031,.083,.067,iron);
       }
     }
@@ -63,12 +84,12 @@ function span(W,x,z,dx,dz){
   }
 }
 
-function rail(W,lo,hi){
+export function schoolRail(W,lo,hi,flowers=false){
   const count=16,d=(hi-lo)/count;
   for(let i=0;i<=count;i++){
     const z=lo+d*i;
     pier(W,X,z);
-    if(i<count)span(W,X,z,0,d);
+    if(i<count)span(W,X,z,0,d,flowers);
   }
   // Solid plinth follows the old collision line including both returns.
   W.solid(X,(lo+hi)/2,.344,hi-lo);
@@ -183,7 +204,7 @@ function twenty(W){
 }
 
 export function westRail(W,lo,hi){
-  rail(W,lo,hi);
+  schoolRail(W,lo,hi);
   bicycle(W);
   treeBeds(W);
   // The bin sits on the grass blocks at the south edge of the next bed.

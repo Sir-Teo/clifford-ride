@@ -65,29 +65,32 @@ test('all foyer doors return to their own side and release room resources',()=>f
       assert.ok(floor.safe(body.x,body.z));
       floor.move(body,dx*.96,dz*.96);
       walk.advance(player);
-      if(d.id==='ca'){
+      if({high:'ca',sports:'dance',upper:'classroom'}[outer.id]===d.id){
         // At the old trigger point we can now see through the jamb.
         // Continue through the opening and back on the same floor.
-        const {room,marker}=walk.state,from=body.x,heading=body.h;
-        assert.equal(walk.state.id,'high');
+        const {room,marker}=walk.state,from={...body},heading=body.h;
+        assert.equal(walk.state.id,outer.id);
         for(const sign of [1,-1]){
           for(let i=0;i<28;i++){
-            const x=body.x;
-            body.dx=.076*sign;
-            floor.move(body,body.dx,0);
+            const {x,z}=body;
+            body.dx=.076*dx*sign;
+            body.dz=.076*dz*sign;
+            floor.move(body,body.dx,body.dz);
             assert.equal(walk.advance(player),undefined);
-            assert.ok(Math.abs(body.x-x-body.dx)<1e-5);
+            assert.ok(Math.hypot(body.x-x-body.dx,body.z-z-body.dz)<1e-5,d.id);
             assert.equal(body.h,heading);
             assert.equal(walk.state.body,body);
             assert.equal(walk.state.room,room);
             assert.equal(walk.state.floor,floor);
             assert.equal(walk.state.marker,marker);
+            assert.deepEqual(marker.mat.position.toArray(),[0,.055,-.61]);
             assert.equal(avatar.root.parent,room.scene);
           }
-          assert.equal(walk.state.id,sign>0?'ca':'high');
+          assert.equal(walk.state.id,sign>0?d.id:outer.id);
           assert.equal(walk.state.doors.length,sign>0?0:5);
+          if(sign>0)assert.deepEqual(walk.state.exit,d);
         }
-        assert.ok(Math.abs(body.x-from)<1e-5);
+        assert.ok(Math.hypot(body.x-from.x,body.z-from.z)<1e-5);
         continue;
       }
       const {id,body:b,exit,room,marker}=walk.state;

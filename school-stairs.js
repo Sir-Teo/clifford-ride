@@ -1,11 +1,45 @@
-// A fitted straight flight inside the west gallery of 国际楼. This geometry
+// A fitted straight flight inside the south gallery of 国际楼. This geometry
 // and the collision profile share a run, landing heights and guard line.
 import {steps,stairRise,hallEnd,floors,lastFloor} from './international-plan.js';
 import {pearl,ink,steel,trim,pi} from './school-fittings.js';
 
 const {begin:a,end:b,rise,edge,count}=steps;
 const depth=(b-a)/count,mid=(a+b)*.5;
-const navy='#153c63',oak='#a5683d',gold='#f2c15d',tread='#d8ceba';
+const navy='#153c63',gold='#f2c15d',tread='#c1c1ba',steelRail='#aeb4b6';
+
+// The 15:05 landing catches a grid of light. Match both openings to
+// the end bay of the south front in international-wing.js. The final
+// pane continues past the partition at the end of the walk.
+function stairGlass(W){
+  for(const [z,w,h,y,n] of [[21.96,1.12,1.14,1.28,2],[26.38,3.69,1.94,.85,4]]){
+    const l=z-w/2,d=Math.min(w,hallEnd[1]-.09-l);
+    const bar=(t,u,H,L,c=steel)=>W.box('plain',.182,y+t,l+u,.054,H,L,c);
+    W.panel('hallPanes',.146,y,l+d/2,d,h,pi/2,'#cce1e6');
+    for(let j=0;j<n;j++)bar(0,j*w/n,h,.048);
+    bar(0,d,h,.048);
+    for(const v of [0,h*.68,h])bar(v-.023,d/2,.046,d,pearl);
+    W.box('plain',.195,y-.088,l+d/2,.118,.073,d+.06,trim);
+    // A pale, fixed reflection on the landing beneath the large bank.
+    // Leave gaps for the mullions and keep the grout visible above it.
+    if(n===4)for(let j=0;j<n;j++){
+      const z0=l+j*w/n+.035,z1=l+Math.min(d,(j+1)*w/n)-.035;
+      for(const [x,X,k,K] of [[.31,.98,1,1.15],[1.02,1.31,1.15,1.14],[1.31,2.14,1.14,1]]){
+        const at=(u,v)=>[u,.001,v+.14-.093*u];
+        W.buf('plain').quad(at(x,z0),at(x,z1),at(X,z1),at(X,z0),
+          [0,1,0],[[0,0],[0,1],[1,1],[1,0]],W.lin('#e4dccc'),undefined,[k,k,K,K]);
+      }
+    }
+  }
+}
+
+// Short pieces on the risers at 11:11, a longer strip across the
+// edge at 15:05. Share the plain batch and cut the diagonals directly.
+function tape(W,n,at,normal){
+  const b=W.buf('plain');
+  const p=(i,s)=>at((i+(i&&i<n?s*.22:0))/n,s*.026);
+  for(let i=0;i<n;i++)b.quad(p(i,-1),p(i,1),p(i+1,1),p(i+1,-1),normal,
+    [[0,0],[0,1],[1,1],[1,0]],W.lin(i%2?'#292927':gold));
+}
 
 export function gallerySlabs(W,side,storey){
   const upper=storey>0;
@@ -18,6 +52,7 @@ export function gallerySlabs(W,side,storey){
   }
   slab(upper,-.14,.14,'#e4dccc');
   slab(storey<lastFloor,3.28,.14,'#f8f6eb');
+  stairGlass(W);
   function line(l,r,start,end,accent=false){
     W.box('plain',(l+r)/2,accent?.005:.001,(start+end)/2,r-l,.003,end-start,accent?'#b19579':'#c3bbaa');
   }
@@ -39,23 +74,41 @@ export function stairwell(W,storey){
     // leaves a full storey below the same tread for the next walker.
     const foot=storey?y-rise/count-.132:-.02;
     p(x,foot,z,width,y-foot,depth+.001,tread);
-    p(x,y-.039,z-.009,width+.015,.041,depth+.019,pearl);
-    for(const dz of [.046,.071])
-      p(x,y+.002,z-depth/2+dz,width-.08,.004,.014,i===0||i===count-1?gold:'#847e73');
-    p(.182,y,z,.053,.119,depth+.001,steel);
+    const lip=z-depth/2;
+    p(x,y-.031,z-.009,width+.015,.033,depth+.019,'#dddcd5');
+    for(let j=1;j<5;j++){
+      const u=x+(j/5-.5)*width;
+      W.plane('plain',u,y+.004,z,.006,depth,'#96948e');
+      panel('plain',u,y-rise/count+.003,lip-.002,.006,rise/count-.035,pi,'#96948e');
+    }
+    for(let j=0;j<4;j++)
+      W.plane('plain',x,y+.006,lip+.017+j*.019,width-.08,.007,'#82817c');
+    tape(W,2,(t,s)=>[x-.41+s,y-rise/count+.007+.118*t,lip-.004],[0,0,-1]);
+    if(!i||i===count-1)tape(W,10,(t,s)=>[x+.824*(t-.5),y+.007,lip+.113+s],[0,1,0]);
+    p(.162,y,z,.093,.119,depth+.001,steel);
   }
   // Trim the cut edges between the floors, closing the ceiling cavity.
   p(edge+.017,3.267,mid,.049,.332,b-a,trim);
   for(const z of [a,b])p(x,3.267,z,width,.332,.042,trim);
   p(.061,3.21,mid,.134,.45,b-a+.28,pearl);
   const rail=(x,a,h,b,H,w,c)=>beam('metal',V(x,h,a),V(x,H,b),w,w,c);
-  for(const X of [.284,edge-.065]){
-    rail(X,a,.978,b,rise+.978,.067,oak);
-    rail(X,a,.777,b,rise+.777,.031,steel);
-    for(let i=0;i<=count;i++){
-      const z=a+i*depth,y=stairRise(z);
-      cyl('metal',X,y,z,.019,.97,steel,7);
-      if(i%3===0)cyl('metal',X,y,z,.041,.218,navy,7);
+  // 09:59–10:05. The wall side has short level returns and brackets.
+  const X=edge-.065;
+  rail(X,a,.978,b,rise+.978,.067,steelRail);
+  rail(X,a,.777,b,rise+.777,.031,steel);
+  rail(.284,a,.978,b,rise+.978,.059,steelRail);
+  for(const [z,h,s] of [[a,.978,-1],[b,rise+.978,1]]){
+    rail(.284,z,h,z+.26*s,h,.059,steelRail);
+    box('metal',.205,h-.029,z+.258*s,.215,.058,.055,steelRail);
+  }
+  for(let i=0;i<=count;i++){
+    const z=a+i*depth,y=stairRise(z);
+    cyl('metal',X,y,z,.019,.97,steel,7);
+    if(i%3===0)cyl('metal',X,y,z,.041,.218,navy,7);
+    if(i%4===1){
+      box('metal',.196,y+.857,z,.192,.031,.04,steel);
+      box('metal',.284,y+.857,z,.031,.109,.04,steel);
+      p(.136,y+.825,z,.031,.092,.079,ink);
     }
   }
   // The cross rail closes the opening on the last landing only.
@@ -66,7 +119,7 @@ export function stairwell(W,storey){
     p(edge+.014,rise,z,.029,1.05,.028,i%6?steel:navy);
   }
   if(top)for(let i=0;i<8;i++)p(.25+i*.196,rise,a,.029,1.05,.029,steel);
-  for(const [h,w,c] of [[.094,.048,steel],[1.048,.067,oak]]){
+  for(const [h,w,c] of [[.094,.048,steel],[1.048,.067,steelRail]]){
     p(edge+.014,rise+h,mid,w,.052,b-a+.049,c);
     if(top)p(x,rise+h,a,width,.052,w,c);
   }

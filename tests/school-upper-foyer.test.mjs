@@ -17,8 +17,8 @@ for(const compact of [true,false])test('upper elementary reading displays and fi
   assert.equal(meshes.length,6);
   assert.equal(art.length,2);
   assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<4400);
-  const board=art.find(m=>m.material.map.image.width===640);
-  for(const t of ['March Into Reading','英文读书月','book characters','Plot','Stars'])assert.ok(labels.includes(t));
+  const board=art.find(m=>m.material.map.image.width===(compact?440:640));
+  for(const t of ['March Into Reading','英文读书月','book characters','Plot','Stars','MARCH  2025','1,100,000'])assert.ok(labels.includes(t));
   const {position:p,normal:n,uv}=board.geometry.attributes;
   const projects=new Map();
   for(let i=0;i<p.count;i++){

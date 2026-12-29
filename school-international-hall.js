@@ -308,9 +308,10 @@ function upperGallery(W,storey){
   const [n,s]=hallEnd;
   const p=(...a)=>W.box('plain',...a);
   p(.062,0,(n+s)/2,.124,3.3,s-n,pearl);
-  p(.14,0,(n+s)/2,.049,.118,s-n,'#746e64');
-  // Window banks on the west side and the high flight window.
-  for(const z of [-11.07,-1.43,8.53,14.2,20.88]){
+  for(const [l,r] of [[n,steps.begin],[steps.end,s]])
+    p(.14,0,(l+r)/2,.049,.118,r-l,'#746e64');
+  // The narrower flight window and landing glass belong to the stairs.
+  for(const z of [-11.07,-1.43,8.53,14.2]){
     p(.151,.7,z,.087,2.14,3.978,steel);
     W.box('hallPanes',.205,.76,z,.034,2.026,3.86,'#c2e2ef');
     for(let i=-2;i<=2;i++)p(.235,.725,z+i*.974,.093,2.081,.053,trim);

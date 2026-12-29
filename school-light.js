@@ -267,11 +267,19 @@ export function roomLighting(){
     }
     return texture;
   }
-  // Match a half-turn of the built geometry before adjoining a gallery.
-  function turn(x,z){
+  // Turn the emitters, pane normals and occluder extents with the walls.
+  function turn(x,z,quarter){
     for(const items of [boxes,lamps,windows])for(const p of items){
-      p[0]=x-p[0];p[2]=z-p[2];
-      if(items===windows){p[5]=-p[5];p[6]=-p[6]}
+      const u=p[0];
+      p[0]=x+(quarter?p[2]:-u);
+      p[2]=z-(quarter?u:p[2]);
+      if(items===boxes&&quarter)[p[3],p[5]]=[p[5],p[3]];
+      if(items===windows){
+        const a=p[5];
+        p[5]=quarter?p[6]:-a;
+        p[6]=quarter?-a:-p[6];
+        if(quarter&&p.length>7)p[7]=!p[7];
+      }
     }
   }
   return {box,pane,apply,setSky,turn};

@@ -7,7 +7,7 @@ import {vergeSprays} from './xueyuan-planting.js';
 import {plantBend} from './school-bend.js';
 import {sportsDay,shadeShelters} from './school-sports-day.js';
 import {skippingStation,shadeStation} from './school-skipping.js';
-import {sportsPanels} from './school-sports-panels.js';
+import {sportsPanels,westField,shadeWestField} from './school-sports-panels.js';
 import {paintedCourt,sideline} from './school-court-walk.js';
 import {northBend,returnWalks} from './school-north-bend.js';
 
@@ -250,6 +250,7 @@ function pitch(g,w,d){
   }
   g.restore();
   shadeStation(g);
+  shadeWestField(g);
 }
 
 // A 75 mm stripe is only 0.3 texels wide on a compact court. Keep the
@@ -770,6 +771,7 @@ export function makeSchoolSports(env,data){
   }
   const field=surface(...p.old[0].slice(1),true,pitch,6);
   westStand(env,y);
+  westField(env,y);
   plantBend(env,y);
   northBend(env,y);
   sportsPanels(env,y);

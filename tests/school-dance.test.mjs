@@ -6,16 +6,19 @@ import {makeSchoolRoom} from '../school-room.js';
 
 test('the reflection stays registered to the glass across the floor and at the edge of the door',()=>{
   const eye=new PerspectiveCamera();
-  for(const viewer of [new Vector3(-4,1.8,3.5),new Vector3(1,1.46,12),new Vector3(4.35,1.4,.35)]){
+  // Express the camera and test objects in the shared foyer coordinates.
+  const point=(x,y,z)=>new Vector3(2.67+z,y,-2.53-x);
+  for(const viewer of [point(-4,1.8,3.5),point(1,1.46,12),point(4.35,1.4,.35)]){
     mirrorEye(eye,viewer);
-    assert.equal(eye.position.z,-viewer.z);
-    assert.ok(new Vector3(0,1,-.005).project(eye).z< -1);
-    for(const obj of [new Vector3(-2.1,1.4,2.8),new Vector3(3,1.7,13),new Vector3(-5,2.9,16.4)]){
+    assert.equal(eye.position.z,viewer.z);
+    assert.ok(Math.abs(eye.position.x+viewer.x-5.34)<1e-6);
+    assert.ok(point(0,1,-.005).project(eye).z< -1);
+    for(const obj of [point(-2.1,1.4,2.8),point(3,1.7,13),point(-5,2.9,16.4)]){
       // Intersect the ray to the reflected point with the glass. The
       // mirror panel uses right-to-left U and bottom-to-top V.
-      const hit=viewer.clone().lerp(obj,viewer.z/(viewer.z+obj.z));
+      const hit=viewer.clone().lerp(obj,(viewer.x-2.67)/(viewer.x+obj.x-5.34));
       const p=obj.clone().project(eye);
-      assert.ok(Math.abs((1-p.x)/2-(hit.x+5.64)/8.9)<1e-6);
+      assert.ok(Math.abs((1-p.x)/2-(3.11-hit.z)/8.9)<1e-6);
       assert.ok(Math.abs((1+p.y)/2-(hit.y-.124)/2.996)<1e-6);
       assert.ok(p.z> -1&&p.z<1);
       assert.ok(p.unproject(eye).distanceTo(obj)<1e-6);
@@ -44,7 +47,7 @@ for(const compact of [true,false])test('mirror draws only while visible, recover
       calls++;
       assert.ok(calls<=2);
       assert.equal(room,scene);
-      assert.equal(camera.position.z,-5);
+      assert.ok(Math.abs(camera.position.x+2.33)<1e-6);
       assert.equal(glass.visible,false);
       assert.equal(glass.map,current.texture);
       assert.equal(current.width,compact?768:1408);
@@ -58,11 +61,16 @@ for(const compact of [true,false])test('mirror draws only while visible, recover
     }
   };
   const render=()=>{main.updateMatrixWorld();scene.onBeforeRender(renderer,scene,main)};
-  main.position.set(0,1.5,5);
-  main.rotation.y=Math.PI;
+  // A camera in the foyer looking at the back of the mirror must
+  // never schedule a second render.
+  main.position.set(0,1.5,-2.53);
+  main.rotation.y=-Math.PI/2;
   render();
   assert.equal(calls,0);
-  main.rotation.y=0;
+  main.position.set(7.67,1.5,-2.53);
+  render();
+  assert.equal(calls,0);
+  main.rotation.y=Math.PI/2;
   assert.throws(render,/interrupted render/);
   assert.equal(current,saved);
   assert.ok(glass.visible);

@@ -3,7 +3,7 @@
 import {campusPose} from './international-axis.js';
 import {studioDoors} from './international-plan.js';
 import {passageRooms} from './school-passage.js';
-import {upperFoyer} from './school-upper-foyer.js';
+import {reading,upperFoyer} from './school-upper-foyer.js';
 import {highFoyer} from './school-high-foyer.js';
 import {sportsFoyer} from './school-sports-foyer.js';
 import {schoolDirectory} from './school-directory.js';
@@ -14,6 +14,9 @@ export const foyers={
   high:['Secondary studies','中学部','secondary','science','lab','dining','ca'],
   sports:['Recreation Center','体艺综合楼','hall','fitness','stage','arena','dance']
 };
+// Each of the three furnished halls shares a floor with one open room.
+// Keep these keys in hall coordinates for both walking and direct arrivals.
+export const openRooms={upper:'classroom',high:'ca',sports:'dance'};
 export const entrances=[
   ...passageRooms,
   {id:'upper',x:307.65,z:-187.61,h:0},
@@ -53,7 +56,10 @@ const teal='#175f60',brass='#d9b778',cream='#f3ecdc',trim='#a9b4aa';
 export function roomDoors(W,doors,originX=0,originZ=0){
   const {box,panel,art}=W;
   const count=doors.length;
-  const scale=W.compact&&doors.some(d=>d.id==='ca')?.75:1;
+  // Reduce notice lettering first so that the art on tablets, books
+  // and classroom walls retains its resolution across the whole wing.
+  const scale=doors.some(d=>d.id==='classroom')?(W.compact?.625:.8125):
+    W.compact&&doors.some(d=>d.id==='ca')?.75:1;
   art('doorLabels',512*scale,128*count*scale,g=>{
     if(scale!==1)g.scale(scale,scale);
     for(const [i,d] of doors.entries()){
@@ -69,11 +75,11 @@ export function roomDoors(W,doors,originX=0,originZ=0){
     const x=d.x-originX,z=d.z-originZ,a=-d.h,s=Math.sin(a),c=Math.cos(a);
     const b=(u,y,v,w,h,t,col,m='plain')=>box(m,x+u*c+v*s,y,z-u*s+v*c,w,h,t,col,a);
     const outside=d.id==='exit',lo=1-(i+1)/count,hi=1-i/count;
-    if(d.id==='ca'){
-      // The classroom and hall meet at a real aperture. Only the name
-      // board hangs in this bay, with the open door just left of it.
-      b(0,2.482,-.074,1.76,.49,.088,teal);
-      panel('doorLabels',x-s*.023,2.512,z-c*.023,1.72,.425,a,cream,[[0,lo],[1,lo],[1,hi],[0,hi]]);
+    if(Object.values(openRooms).includes(d.id)){
+      // Only the name board spans the opening. Attach it to the lintel.
+      const y=d.id==='dance'?2.667:2.482;
+      b(0,y,-.074,1.76,.49,.088,teal);
+      panel('doorLabels',x-s*.023,y+.03,z-c*.023,1.72,.425,a,cream,[[0,lo],[1,lo],[1,hi],[0,hi]]);
       continue;
     }
     b(0,.01,-.06,1.71,2.49,.17,'#324f53');
@@ -108,16 +114,22 @@ export function makeFoyer(W,id){
   b(0,3.27,-5,4.88,.18,10.52,cream);
   for(let i=0;i<16;i++)b(0,.001,-.125-i*.65,4.68,.002,.009,'#aea48f');
   for(let j=-3;j<=3;j++)b(j*.665,.002,-5,.009,.002,10.4,'#aea48f');
-  for(const z of [.28,-10.12])b(0,-.1,z,4.82,3.46,.18,cream);
+  b(0,-.1,.28,4.82,3.46,.18,cream);
+  if(id==='upper'){
+    for(const s of [-1,1])b(s*1.545,-.1,-10.12,1.73,3.46,.18,cream);
+    b(0,2.4,-10.12,1.36,.96,.18,cream);
+  }else b(0,-.1,-10.12,4.82,3.46,.18,cream);
   for(const s of [-1,1]){
     const x=2.4*s;
-    // On the far right of the secondary corridor the classroom's own
-    // wall spans the remaining bays. Split all trim at the open jambs.
-    const shared=id==='high'&&s===1;
+    // The CA classroom shares the last bays of the east wall. The
+    // studio mirror has its own backing behind the sports hall wall.
+    const shared=id==='high'&&s===1,dance=id==='sports'&&s===1;
+    const gap=shared?.58:dance?.742:0;
     if(shared)b(x,0,-2.63,.12,3.33,5.69,'#f6f1e5');
-    else b(x,0,-5,.12,3.33,10.43,'#f6f1e5');
-    for(const [a,bz] of shared?[[-10.2,-7.49],[-6.33,.2]]:[[-10.2,.2]]){
+    if(dance)b(x,2.59,-6.91,.12,.74,2*gap,'#f6f1e5');
+    for(const [a,bz] of gap?[[-10.2,-6.91-gap],[-6.91+gap,.2]]:[[-10.2,.2]]){
       const z=(a+bz)/2,d=bz-a;
+      if(!shared)b(x,0,z,.12,3.33,d,'#f6f1e5');
       b(2.322*s,0,z,.045,1.04,d,'#e7decd');
       b(2.308*s,1,z,.075,.11,d,col);
       b(2.31*s,0,z,.097,.135,d,'#798987');
@@ -142,10 +154,11 @@ export function makeFoyer(W,id){
   }
   // Subject notices flank the principal door.
   const sheetH=id==='sports'?608:480,base=1-480/sheetH;
-  const k=W.compact&&id==='high'?.75:1;
+  const k=W.compact?(id==='upper'?.6875:id==='high'?.75:1):1;
   art('bulletin',640*k,sheetH*k,g=>{
     if(k!==1)g.scale(k,k);
-    displays(g,id,col);
+    if(id==='upper')reading(g);
+    else displays(g,id,col);
   });
   for(const s of [-1,1]){
     const x=1.602*s,u=s<0?0:.5;
@@ -193,7 +206,7 @@ function displays(g,id,col){
     g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke();
   };
   const captions={
-    upper:['Reading Month','编程  •  Coding'],high:['OPTICS','天文  •  Astronomy'],
+    high:['OPTICS','天文  •  Astronomy'],
     sports:['BADMINTON','田径  •  Athletics']
   };
   for(const j of [0,1]){
@@ -218,7 +231,7 @@ function displays(g,id,col){
           line(112+24*i,123,112+24*i,148,16,paint[i%5]);
         }
       }
-    }else if(id==='high'){
+    }else{
       if(j){
         circle(160,236,40,'#e8a73d');
         for(let i=0;i<5;i++){
@@ -230,28 +243,6 @@ function displays(g,id,col){
         line(47,275,145,151,9,col);line(145,151,233,275,9,col);
         line(47,275,233,275,9,col);line(23,223,96,203,6,'#a7c4bb');line(96,203,187,212,6,'#a7c4bb');
         for(let i=0;i<6;i++)line(187,212,290,213+20*i,6,['#cf5632','#ed8f38','#e7b93c','#72a356','#4781a4','#966e90'][i]);
-      }
-    }else if(id==='upper'){
-      if(j){
-        g.fillStyle=col;g.fillRect(46,156,228,149);g.fillRect(132,303,56,26);g.fillRect(91,327,138,9);
-        for(let i=0;i<7;i++)line(60+i%3*19,178+i*17,246-i%4*23,178+i*17,8,['#ffde8c','#f29276','#afe4db'][i%3]);
-      }else for(let i=0;i<6;i++){
-        const h=94+Math.sin(i*5)*43+i*11;
-        line(63+i*39,332-h,63+i*39,332,35,paint[i%5]);
-        line(52+i*39,350-h,74+i*39,350-h,5,cream);circle(63+i*39,306,9,cream);
-      }
-    }else if(j){
-      for(let i=0;i<22;i++){
-        const x=i<11?29+i*8:291-(i-11)*8;
-        line(x,127,x+(i<11?-1:1)*18,353-(i%11)**1.4*6,9,i%2?'#843044':'#b44a48');
-      }
-      circle(160,209,35,'#edb553');circle(160,291,19,col);
-      line(121,338,199,338,5,col);
-    }else{
-      for(let i=0;i<5;i++){
-        const x=73+43*i;
-        circle(x,163+(i%2)*62,21,paint[i]);line(x,300,x-14,360,13,paint[i]);
-        line(x+5,276,x,300,16,'#ad936e');circle(x+8,265,10,paint[i]);
       }
     }
     g.restore();

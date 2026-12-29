@@ -4,7 +4,7 @@
 import {DodecahedronGeometry} from './lib/three.module.min.js';
 
 const paper='#fffbee',ink='#243b52',colours=['#e05542','#f8bd49','#6fb784','#418db1','#a470aa'];
-function reading(g){
+export function reading(g){
   const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
   const type=(s,x,y,n,c=ink,w=280)=>{
     g.fillStyle=c;g.font='bold '+n+'px sans-serif';g.fillText(s,x,y,w);
@@ -70,6 +70,23 @@ function reading(g){
       rect(x-14,y+2,28,13,'#afd9e5');rect(x-13,y+10,26,5,'#72a163');rect(x+4,y+4,5,5,c);
     }else for(let j=0;j<3;j++)rect(x-12,y+3+j*4,24-4*j,2,j===0?c:'#aeb8b2');
   }
+  // The bilingual programme set this reading target for March 2025.
+  // Put the announcement on the free half of the same sheet.
+  g.translate(320,0);
+  rect(0,0,320,480,'#183e51');
+  rect(8,8,304,464,paper);
+  rect(16,16,288,104,'#196556');
+  type('MARCH  2025',160,52,22,'#ffcf79');
+  type('英文读书月',160,96,36,paper);
+  type('Our reading goal',160,175,29);
+  type('1,100,000',160,239,58,'#b1403d');
+  type('M I N U T E S',160,273,21);
+  for(let i=0;i<11;i++){
+    const h=43+39*Math.abs(Math.sin(i*4)),x=30+24*i;
+    rect(x,392-h,21,h,colours[i%5]);rect(x+3,360,15,11,paper);
+  }
+  rect(16,392,288,6,ink);
+  type('Drop Everything and Read',160,443,21,'#196556');
   g.restore();
 }
 
@@ -97,7 +114,6 @@ function report(W,shape,s,z,k){
 }
 
 export function upperFoyer(W){
-  reading(W.mats.bulletin.map.image.getContext('2d'));
   const cream='#e8e5ce',rail='#8e968d',shape=new DodecahedronGeometry(1);
   shape.rotateX(-Math.atan(.618034));shape.computeBoundingBox();
   for(const s of [-1,1]){

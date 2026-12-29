@@ -3,7 +3,11 @@
 // The room size and entrance from the sports foyer are estimates.
 import {Box3,Frustum,Matrix4,MeshBasicMaterial,PerspectiveCamera,Vector3,WebGLRenderTarget} from './lib/three.module.min.js';
 import {ink,pearl,steel,trim,pi} from './school-fittings.js';
+import {makeFoyer} from './school-entries.js';
 
+// Place the door on the right of the gym foyer. The mirror's plane
+// becomes X=2.67, the bars run east and the piano sits to the north.
+const X=2.67,Z=-2.53;
 export const danceViews=[
   [1.21,1.49,12.96,-3.7,-3.3,38,{turn:4,widen:.12}],
   [-2.73,1.48,3.49,202,-4,56,{turn:6}],
@@ -11,7 +15,7 @@ export const danceViews=[
   [-1.88,1.46,4.95,-7,-4,51],
   [2.87,1.39,11.72,35,-14,55,{turn:3}],
   [1.82,1.47,5.07,32,-7,52]
-];
+].map(([x,y,z,h,...rest])=>[X+z,y,Z-x,h-90,...rest]);
 const width=11.6,depth=16.5,height=3.71,half=width/2;
 const plaster='#f5ecdb',ash='#c98d56',brass='#b9965b',teal='#147964',graphite='#303032';
 const left=-5.64,right=3.26,bottom=.124,top=3.12;
@@ -19,9 +23,10 @@ const left=-5.64,right=3.26,bottom=.124,top=3.12;
 // A virtual eye behind the mirror looks through its physical edges. Using
 // the plane itself as the near clip excludes the wall and everything behind
 // it. A full off-axis frustum keeps the reflection registered at any FOV.
-export function mirrorEye(camera,{x,y,z}){
-  camera.position.set(x,y,-z);
-  camera.rotation.y=pi;
+export function mirrorEye(camera,viewer){
+  const x=Z-viewer.z,z=viewer.x-X,y=viewer.y;
+  camera.position.set(X-z,y,viewer.z);
+  camera.rotation.y=-pi/2;
   camera.near=z;camera.far=z+depth+1;
   camera.projectionMatrix.makePerspective(x-right,x-left,top-y,bottom-y,z,camera.far);
   camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
@@ -32,12 +37,12 @@ function mirrorWall({scene,compact,mats,panel,box}){
   const target=new WebGLRenderTarget(compact?768:1408,compact?264:480);
   const mirror=mats.danceMirror=new MeshBasicMaterial({map:target.texture,color:0xe5e6df});
   const eye=new PerspectiveCamera(),clip=new Frustum(),proj=new Matrix4();
-  const glass=new Box3(new Vector3(left,bottom,0),new Vector3(right,top,0));
+  const glass=new Box3(new Vector3(X,bottom,Z-right),new Vector3(X,top,Z-left));
   eye.name='Dance mirror';
-  // The reflected camera faces +Z so its screen right corresponds to -X.
+  // The reflected camera faces +X so screen right corresponds to +Z.
   panel('danceMirror',(left+right)/2,bottom,0,right-left,top-bottom,0,pearl,[[1,0],[0,0],[0,1],[1,1]]);
   scene.onBeforeRender=(renderer,room,camera)=>{
-    if(camera===eye||camera.position.z<.05)return;
+    if(camera===eye||camera.position.x<X+.05)return;
     proj.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
     if(!clip.setFromProjectionMatrix(proj).intersectsBox(glass))return;
     mirrorEye(eye,camera.position);
@@ -207,18 +212,32 @@ function rails({box,cyl}){
 
 function entrance({box,cyl,art,panel}){
   const b=(...p)=>box('plain',...p);
-  b(4.38,.002,.036,1.484,2.604,.132,'#3a4239');
-  for(const s of [-1,1]){
-    const x=4.38+.339*s;
-    b(x,.033,.115,.669,2.505,.048,teal);
-    b(x,.033,.146,.638,.156,.025,'#546f65');
+  // The 08:08–08:10 frames show a narrow side leaf, a wider
+  // glazed one and a pink rectangle taped across the glass.
+  for(const s of [-1,1])b(4.38+s*.716,.004,-.143,.069,2.613,.444,'#34483e');
+  b(4.38,2.532,-.143,1.494,.081,.444,'#34483e');
+  b(4.38,-.08,-.186,1.414,.084,.401,'#c29e71');
+  box('metal',4.38,.004,-.273,1.422,.005,.035,steel);
+  // Fold the narrow leaf into the reveal. This also leaves enough
+  // room for the trailing camera when approaching from the court.
+  b(3.724,.015,-.118,.075,2.515,.311,teal);
+  b(3.724,.015,-.118,.082,.149,.312,'#546f65');
+  b(3.724,.015,-.266,.093,2.515,.028,'#124f43');
+  const a=pi/2+.16,c=Math.cos(a),s=Math.sin(a);
+  function leaf(u,y,v,w,h,d,col,m='plain'){
+    box(m,5.041-c*u+s*v,y,.069+s*u+c*v,w,h,d,col,a);
   }
-  b(4.633,1.129,.146,.409,1.237,.024,'#1c574b');
-  b(4.633,1.171,.168,.35,1.16,.025,'#86ada6');
-  b(4.633,1.533,.191,.343,.24,.01,'#f6c1ae');
-  b(4.302,.862,.164,.062,.294,.04,steel);
-  box('metal',4.239,1.031,.241,.172,.027,.046,steel);
-  b(4.317,1.006,.213,.037,.054,.076,steel);
+  leaf(.518,.017,0,1.034,2.51,.059,teal);
+  leaf(.518,.017,0,1.034,.147,.07,'#546f65');
+  leaf(.453,1.129,0,.401,1.237,.064,'#1c574b');
+  leaf(.453,1.171,0,.35,1.16,.068,'#86ada6','glow');
+  leaf(.453,1.533,0,.341,.24,.071,'#f6c1ae');
+  for(const side of [-1,1]){
+    leaf(.91,.862,.036*side,.062,.294,.04,steel,'metal');
+    leaf(.846,1.031,.106*side,.172,.027,.046,steel,'metal');
+    leaf(.91,1.006,.073*side,.037,.054,.076,steel,'metal');
+  }
+  for(const y of [.31,1.24,2.14])cyl('metal',5.05,y,.07,.021,.104,steel,9);
   b(4.38,2.729,.054,.511,.238,.154,ink);
   art('exit',256,108,(g,w,h)=>{
     g.fillStyle='#005839';g.fillRect(0,0,w,h);
@@ -235,12 +254,29 @@ function entrance({box,cyl,art,panel}){
   b(3.318,.437,.641,.496,.061,.493,'#253b3c');
   b(3.318,.514,.398,.48,.426,.064,'#344748',0,-.056);
   for(const x of [3.122,3.515])cyl('metal',x,.403,.419,.012,.412,steel,8);
+  // A dark cover hangs over the chair, between two shiny armrests.
+  for(const x of [3.105,3.535]){
+    box('metal',x,.682,.647,.032,.033,.411,steel);
+    box('metal',x,.484,.838,.027,.198,.029,steel);
+  }
+  b(3.318,.619,.436,.373,.345,.116,'#222a32',-.06);
+  b(3.316,.521,.536,.316,.197,.093,'#293039',.053,-.38);
+  for(const s of [-1,1])b(3.324+s*.139,.557,.56,.029,.289,.024,'#191e25',0,-.23,-s*.16);
+  b(3.324,.59,.59,.233,.011,.012,'#515356');
+  b(3.246,.571,.596,.008,.029,.007,steel);
+  // Small white control plates and a clipped sheet beside the door.
+  b(3.48,1.387,.038,.223,.364,.032,pearl);
+  b(3.48,1.72,.059,.125,.026,.019,steel);
+  for(let j=0;j<5;j++)b(3.473,1.61-.034*j,.055,.156-j%2*.038,.009,.004,'#737575');
   for(const x of [4.93,5.398])for(const z of [1.758,2.437]){
     cyl('plain',x,.011,z,.043,.066,graphite,8);
     cyl('metal',x,.063,z,.019,.782,steel,8);
   }
   for(const y of [.209,.807])b(5.16,y,2.091,.528,.042,.775,pearl);
   b(5.23,.264,2.06,.341,.263,.427,ink);
+  b(5.054,.456,2.06,.012,.034,.192,'#c9ab49');
+  for(const x of [4.952,5.373])b(x,.677,1.694,.027,.147,.026,steel,0,-.24);
+  box('metal',5.16,.811,1.674,.454,.027,.029,steel);
   for(let i=0;i<5;i++){
     const z=1.837+i*.125,x=5.086+.136*(i%2),h=.183+.028*(i%3);
     cyl('metal',x,.851,z,.045,h,[steel,'#597e9e',teal,'#dba25a',trim][i],12);
@@ -297,13 +333,18 @@ export function makeDance(W){
   const b=(...p)=>W.box('plain',...p);
   b(0,-.132,depth/2,width,.132,depth,'#bf985e');
   b(0,height,depth/2,width,.16,depth,plaster);
-  b(0,0,-.109,width,height,.184,plaster);
+  for(const [lo,hi] of [[-half,3.638],[5.122,half]]){
+    b((lo+hi)/2,0,-.109,hi-lo,height,.184,plaster);
+    b((lo+hi)/2,.006,.023,hi-lo,.113,.052,'#b4986f');
+  }
+  b(4.38,2.59,-.109,1.484,height-2.59,.184,plaster);
   b(0,0,depth+.094,width,height,.168,plaster);
   for(const s of [-1,1]){
     b((half+.081)*s,0,depth/2,.16,height,depth,plaster);
     b((half-.016)*s,.003,depth/2,.049,.155,depth,'#c0aa85');
   }
-  b(0,.006,.023,width,.113,.052,'#b4986f');
   woodFloor(W);windows(W);ceiling(W);
   mirrorWall(W);curtain(W);rails(W);entrance(W);studioSide(W);
+  W.turn(X,Z,true);
+  makeFoyer(W,'sports');
 }

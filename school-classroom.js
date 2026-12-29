@@ -1,4 +1,9 @@
 import {roomShell,rearBookcase,workBoard,pi,ink,trim,pearl,steel,wood,paint} from './school-fittings.js';
+import {makeFoyer} from './school-entries.js';
+
+// In room coordinates the teacher faces +Z. In the Reading Month hall
+// the classroom is straight ahead, with the board on the visitor's left.
+const X=-1.46,Z=-14.58;
 
 // Floor-relative viewpoints, then clockwise bearing, pitch and vertical FOV.
 export const classViews=[
@@ -6,7 +11,7 @@ export const classViews=[
   [2.93,1.23,7.59,237,-15,56],[3.31,1.47,1.69,209,-8,64],
   [-3.46,1.2,5.14,77,-8,61],[-.954,1.364,7.212,236,-17,56],
   [2.09,1.39,2.28,26,-17,61]
-];
+].map(([x,y,z,h,...rest])=>[X+z,y,Z-x,h-90,...rest]);
 
 function teachingStation(W,b,shadow){
   const {art,panel,plane,box,cyl}=W;
@@ -82,19 +87,42 @@ function hangingWork(W,b){
   art('pages',768,256,(g,w,h)=>{
     for(let i=0;i<6;i++){
       const x=i*128;
-      g.fillStyle=paint[i];g.fillRect(x,0,128,h);
-      for(let j=0;j<2;j++){
-        g.fillStyle=pearl;g.fillRect(x+10,14+119*j,108,106);
-        g.fillStyle=paint[(i+3*j+4)%8];g.beginPath();g.arc(x+63,47+119*j,21,0,pi*2);g.fill();
-        for(let k=0;k<4;k++)g.fillRect(x+22,78+119*j+8*k,68+(i+k)%3*8,3);
+      g.save();g.translate(x,0);
+      g.fillStyle=i===1?'#fbe7aa':i===4?'#efebdb':paint[i];g.fillRect(0,0,128,h);
+      // Alternating pairs of illustrated cards, narrow bookmarks
+      // and a two-column reading log along the classroom wires.
+      if(i%3===1){
+        for(let k=0;k<3;k++){
+          g.fillStyle=paint[k+i];g.fillRect(6+k*40,15,35,217);
+          g.fillStyle=pearl;g.fillRect(8+k*40,34,31,173);
+          for(let j=0;j<13;j++){
+            g.fillStyle=paint[(j+i+k)%8];g.fillRect(11+k*40,44+j*12,12+(j*5+k)%13,4);
+          }
+        }
+      }else{
+        const cols=i===2?2:1,d=108/cols;
+        for(let j=0;j<2;j++)for(let k=0;k<cols;k++){
+          g.save();g.translate(10+k*d,12+j*119);
+          g.fillStyle=pearl;g.fillRect(0,0,d-3,108);
+          g.fillStyle='#b8dde5';g.fillRect(5,6,d-13,50);
+          g.fillStyle='#ffba4d';g.beginPath();g.arc(16+(j+k)*(d-37)*.5,18,8,0,pi*2);g.fill();
+          for(let l=0;l<d-13;l+=2){
+            const t=14+8*Math.sin(l*.094+i+j)+4*Math.cos(l*.17);
+            g.fillStyle=i%2?'#519387':'#89a855';g.fillRect(l+5,56-t,2,t);
+          }
+          g.fillStyle=paint[(j+i+3)%8];
+          for(let l=0;l<5;l++)g.fillRect(6,64+l*8,d-17-(l*5+i*7)%19,3);
+          g.restore();
+        }
       }
+      g.restore();
     }
   });
   for(const side of [-1,1]){
     const x=side*2.354;
     b(x,2.859,4.64,.013,.014,8.5,ink);
     for(let j=0;j<17;j++){
-      const z=.82+.465*j,y=2.197+.045*Math.sin(j),n=(j+side+1)%6;
+      const z=.82+.465*j,y=2.197+.045*Math.sin(j),n=(j*5+Math.floor(j/6)+side+2)%6;
       const a=pi/2+.06*Math.cos(j*9);
       const uv=[[n/6,0],[(n+1)/6,0],[(n+1)/6,1],[n/6,1]];
       for(const s of [-1,1])panel('pages',x+s*.002,y,z,.408,2.86-y,a+(s<0?pi:0),pearl,uv);
@@ -191,7 +219,9 @@ function basket(b,x,z){
 
 export function makeClassroom(W){
   const {box,cyl,plane,art}=W;
-  const {block:b,shadow}=roomShell(W,8.36,9.36,3.52,{shades:true});
+  const {block:b,shadow}=roomShell(W,8.36,9.36,3.52,{
+    shades:true,doorway:{z:1.46,width:1.36,height:2.4}
+  });
   teachingStation(W,b,shadow);
   hangingWork(W,b);
   workBoard(W,-4.155,1.16,5.7,5.43,1.57,pi/2);
@@ -280,6 +310,53 @@ export function makeClassroom(W){
   cyl('metal',3.27,.865,.954,.019,.239,steel);
   box('metal',3.27,1.08,1.015,.031,.032,.158,steel);
   cyl('metal',3.27,1.045,1.099,.016,.068,steel);
-  cyl('metal',3.786,.868,1.181,.082,.189,steel,16);
-  cyl('plain',3.786,1.057,1.181,.088,.042,ink,16);
+  // The teaching-station close-up shows a small coffee maker and
+  // a steel flask with a finger loop next to the basin.
+  const pot=(m,y,r,h,c)=>cyl(m,3.753,y,1.096,r,h,c,16);
+  pot('plain',.864,.115,.033,ink);
+  pot('metal',.897,.085,.116,'#533930');
+  pot('plain',1.013,.089,.019,ink);
+  pot('plain',1.032,.103,.14,pearl);
+  pot('plain',1.172,.105,.016,trim);
+  b(3.849,.9,1.096,.056,.265,.159,trim);
+  b(3.764,.92,1.202,.034,.1,.021,ink);
+  cyl('metal',3.681,.865,1.36,.058,.146,steel,16);
+  cyl('plain',3.681,1.011,1.36,.052,.025,ink);
+  for(const s of [-1,1])b(3.681,1.034,1.36+s*.028,.012,.046,.012,ink);
+  b(3.681,1.08,1.36,.012,.012,.061,ink);
+
+  // The low stool has a brace partway down each splayed leg.
+  const stool=-1.62;
+  shadow(stool,.64,.353,.358);
+  cyl('plain',stool,.457,.64,.16,.047,'#aaa69a',16);
+  cyl('metal',stool,.439,.64,.134,.018,steel,16);
+  const foot=(i,h,r)=>W.V(stool+r*Math.cos(i*2*pi/3),h,.64+r*Math.sin(i*2*pi/3));
+  for(let i=0;i<3;i++){
+    W.beam('metal',foot(i,.018,.202),foot(i,.447,.097),.016,.016,steel);
+    W.beam('metal',foot(i,.18,.163),foot(i+1,.18,.163),.01,.01,steel);
+    const {x,z}=foot(i,0,.202);
+    cyl('plain',x,.002,z,.017,.033,ink,8);
+  }
+
+  W.turn(X,Z,true);
+  makeFoyer(W,'upper');
+  // Set the leaf against the left jamb so the threshold and the
+  // passage between the two low bookcases remain open.
+  for(const s of [-1,1]){
+    b(s*.657,0,-10.212,.088,2.44,.417,'#20514d');
+    b(s*.624,.014,-10.196,.025,2.349,.055,'#b4bdb5');
+  }
+  b(0,2.344,-10.209,1.37,.097,.417,'#20514d');
+  b(0,-.084,-10.303,1.292,.087,.246,'#cec4b0');
+  box('metal',0,.003,-10.244,1.247,.005,.039,steel);
+  b(-.637,.024,-9.453,.072,2.313,1.188,'#216f69');
+  b(-.637,.024,-9.453,.082,.158,1.186,steel);
+  b(-.637,1.116,-9.39,.085,.932,.613,'#16443d');
+  box('glow',-.637,1.141,-9.39,.09,.882,.565,'#bcd3ce');
+  for(const s of [-1,1]){
+    box('metal',-.637+s*.044,.87,-9.009,.022,.245,.051,steel);
+    box('metal',-.637+s*.082,1.002,-9.009,.069,.03,.026,steel);
+    box('metal',-.637+s*.111,1,-9.077,.03,.03,.162,steel);
+  }
+  for(const y of [.19,1.07,2.08])cyl('metal',-.617,y,-10.047,.024,.138,steel,9);
 }

@@ -41,9 +41,9 @@ test('the school shoulders and the closed garden door sit inside the estate and 
   const walls=[],rails=[],labels=[],estate=W.pts(D.estate[0]),other=new W.Buf(),noop=()=>{};
   const cars=academyFront({...W,box:noop,cyl:noop,ball:noop,beam:noop,V:(...p)=>new T.Vector3(...p),
     solid:(...p)=>walls.push(p),fence:p=>rails.push(p),buf:()=>other,put:noop,at:noop,sign:(...p)=>labels.push(p)});
-  assert.deepEqual(rails.map(p=>p.map(q=>q[0])),Array(3).fill([250.5,253.25,253.25,250.5]));
+  assert.deepEqual(rails.map(p=>p.map(q=>q[0])),Array(2).fill([250.5,253.25,253.25,250.5]));
   assert.ok(walls.some(([x,z,w,d])=>x===231.52&&z===-128.4&&d>1.3));
-  assert.ok(walls.some(([x,z,w,d])=>x===253.25&&z===-231&&d===68));
+  for(const mid of [-359,-231])assert.ok(walls.some(([x,z,w,d])=>x===253.25&&z===mid&&d===68));
   assert.equal(labels.length,11);
   for(const [x,z,w,d] of walls){
     assert.ok(W.inside(estate,x,z)&&Math.min(...estate.map((a,i)=>seg(x,z,a,estate[(i+1)%estate.length])[0]))>365);
