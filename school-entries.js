@@ -11,6 +11,7 @@ import {gymDoorZ} from './school-apron.js';
 import {sportsFoyer} from './school-sports-foyer.js';
 import {schoolDirectory} from './school-directory.js';
 import {highX,highZ} from './secondary-stair.js';
+import {entries as southDoors} from './school-south-plan.js';
 import {upperX,upperZ} from './upper-entry.js';
 
 const east=Math.PI/2,west=-east;
@@ -20,7 +21,7 @@ export const foyers={
   sports:['Recreation Center','体艺综合楼','arena','fitness','stage','hall','dance']
 };
 // Walking, directory shortcuts and labels all use the same open sills.
-export const openRooms={well:'wing',shelves:'wing',art:'wing',maker:'wing',drama:'wing',atrium:'lower',gym:'lower',garden:'lower',library:'lower',music:'lower',clinic:'lower',classroom:'upper',stacks:'upper',computers:'upper',robotics:'upper',calligraphy:'upper',ca:'high',secondary:'high',lab:'high',science:'high',dining:'high',dance:'sports',arena:'sports',fitness:'sports',stage:'sports',hall:'sports'};
+export const openRooms={theatre:'south',boarding:'south',cafeteria:'south',well:'wing',shelves:'wing',art:'wing',maker:'wing',drama:'wing',atrium:'lower',gym:'lower',garden:'lower',library:'lower',music:'lower',clinic:'lower',classroom:'upper',stacks:'upper',computers:'upper',robotics:'upper',calligraphy:'upper',ca:'high',secondary:'high',lab:'high',science:'high',dining:'high',dance:'sports',arena:'sports',fitness:'sports',stage:'sports',hall:'sports'};
 export const entrances=[
   ...passageRooms,
   {id:'atrium',x:307.65,z:-95.46,h:Math.PI,inside:true},
@@ -29,9 +30,9 @@ export const entrances=[
   {id:'high',x:highX,z:highZ,h:Math.PI},
   ...studioDoors.map(campusPose),
   {id:'sports',x:265,z:gymDoorZ,h:east},
-  {id:'theatre',x:341.57,z:-153.28,h:east},
-  {id:'boarding',x:305.46,z:42.5,h:west},
-  {id:'cafeteria',x:345.45,z:46,h:east}
+  ...['theatre','boarding','cafeteria'].map(id=>({
+    id,x:southDoors[id].x,z:southDoors[id].z,h:id==='boarding'?west:east
+  }))
 ];
 export function foyerDoors(id){
   if(id==='high')return [...studyDoors,{id:'ca',x:2.195,z:hallMouth,h:east}];

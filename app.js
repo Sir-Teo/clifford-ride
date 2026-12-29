@@ -346,8 +346,10 @@ import {fallingLeaves} from './campus-breeze.js';
 import {walkCamera} from './walk-camera.js';
 import {streetStop} from './campus-street.js';
 import {campusStart,nearestStop,campusGuide,campusFrame} from './campus-guide.js';
-import {schoolInside,compass as exitCompass} from './school-inside.js';
-import {doorFor,doorstep,entrances,foyerDoors,names,openRooms} from './school-entries.js';
+import {southLayer} from './school-south.js';
+import {southStart} from './school-south-plan.js';
+import {compass as exitCompass} from './school-inside.js';
+import {doorFor,entrances,names,openRooms} from './school-entries.js';
 import {drawTrail} from './school-trail-map.js';
 import {trailGuide} from './school-trail.js';
 import {galleryMap} from './school-gallery-map.js';
@@ -1769,15 +1771,13 @@ let mode='air',look={x:0,y:0},placed=false,run=false,zoom=1;
 let readyToDress=false;
 const avatar=createWalker(W,()=>readyToDress);
 S.add(avatar.root);
-for(const root of [avatar.root,sun,hemi])root.traverse(o=>{o.layers.enable(teachingLayer);o.layers.enable(secondaryLayer);o.layers.enable(recreationLayer);o.layers.enable(passageLayer)});
-const interiors=door&&schoolInside(S,avatar,compact,door.teaching);
-const currentRoom=()=>interiors?.state||(player.z< -300?door?.wing.location(player):null)||door?.teaching(player.z).location(player);
+for(const root of [avatar.root,sun,hemi])root.traverse(o=>{o.layers.enable(teachingLayer);o.layers.enable(secondaryLayer);o.layers.enable(recreationLayer);o.layers.enable(passageLayer);o.layers.enable(southLayer)});
+const currentRoom=()=>(player.z< -300?door?.wing.location(player):null)||door?.teaching(player.z,player.x).location(player);
 const driving=driver({model:makePlayerCar({S,CARS}),nearRoad,clearFoot,blocked,
   inWater:W.inWater,ground,lift,surf,veh,trafficOffset:laneOffset});
 const dash=dashboard();
 const headlights=()=>Math.max(TIMES[time].n,weather.rain.value*.65);
 const follow=followCamera((x,z,eye)=>{
-  if(interiors?.state)return interiors.state.floor.clear(x,z);
   if(deck.gateView(x,z))return true;
   if(upstairs)return deck.clear(x,z);
   const pass=door?.pass(x,z,eye,player.y);
@@ -1894,12 +1894,11 @@ function walkCam(P,Q,dt){
     mx.lookAt(P,v0,UP);Q.setFromRotationMatrix(mx);
     return;
   }
-  const room=interiors?.state,body=room?.body||player;
-  body.h=player.h;
+  const body=player;
   // A portrait viewport can otherwise frame only the walker's shoulders
   // when a desk or a wall shortens the camera arm inside a room.
   const inWing=door?.wing.inside(player.x,player.z);
-  const cover=room||inWing?1:door?.teaching(player.z).cover(player.x,player.z)||0;
+  const cover=inWing?1:door?.teaching(player.z,player.x).cover(player.x,player.z)||0;
   const fov=rideFov+cover*15*clamp((.93-cam.aspect)/.47,0,1);
   if(lens.active){
     if(lens.place(P,Q,cam.aspect))return;
@@ -1912,10 +1911,10 @@ function walkCam(P,Q,dt){
   const framing=door&&cover<1?(1-cover)*schoolWeight(player.x,player.z)*
     clamp((Math.abs(player.x-schoolStart.x)+Math.abs(player.z+120)-6)/7,0,1):0;
   const play=lawn&&!indoor?lawn.framing(player.x,player.z):0;
-  const slope=!room&&door&&cover===1?stairPitch(body.x,body.z,body.h):0;
+  const slope=door&&cover===1?stairPitch(body.x,body.z,body.h):0;
   // Centre the camera between the gallery window and the paired piers.
   // Blend back to the usual over-shoulder view across the open yard.
-  const shoulder=!room&&door?.lower.inYard(body.x,body.z)?
+  const shoulder=door?.lower.inYard(body.x,body.z)?
     clamp((9.47-Math.abs(body.x-305.2))/2.1,0,1):1;
   const view=follow.follow(body,dt,walkDistance,indoor,slope?{y:look.y+slope}:look,cam.aspect,zoom,framing,calm,play,shoulder);
   if(cam.fov!==fov+view.widen){cam.fov=fov+view.widen;cam.updateProjectionMatrix()}
@@ -2106,7 +2105,7 @@ const lens=walkCamera({$,cam,player,look,key,resetInput,language:()=>lang,bookma
   room:()=>currentRoom()||(door&&player.z>=-125.1&&player.z< -115.5&&door.inside(player.x,player.z)?{id:'lower'}:null),
   cameraShots:id=>id==='lower'?lowerCameras:openRooms[id]==='sports'?door.sports.shots[id]:
     openRooms[id]?door[openRooms[id]].branches[id]??door[openRooms[id]].shots:schoolRooms.find(r=>r[0]===id)?.[4],
-  frame:()=>door&&!interiors?.state?campusFrame(player,look):null,
+  frame:()=>door?campusFrame(player,look):null,
   draw:()=>{tick(.001);renderWorld()},
   time:()=>setTime((time+1)%3),rain:()=>setRain(!weather.enabled)});
 addEventListener('keydown',e=>{
@@ -2255,7 +2254,6 @@ function placePlayer(start){
   coachWalk=start.id==='coaches';
   graduationWalk=start.id==='plaza2019';
   trailTarget=start.target;
-  interiors?.release();
   start=safeStart(start);
   Object.assign(player,start,{v:0,tunnel:enterRamp(W.tunnel,start.x,start.z)});
   player.y=start.y??surf(player.x,player.z);
@@ -2311,11 +2309,6 @@ function toAir(view={x:player.x,z:player.z,d:1100,yaw:-player.h,p:.8}){
   if(fly)return;
   if(driving.active&&!leaveCar())return;
   browse3D=true;
-  if(interiors?.state){
-    player.h=interiors.state.outer.h;
-    interiors.release();
-    snap();walkCam(cam.position,cam.quaternion,.05);
-  }
   resetInput();
   player.v=0;
   Object.assign(goal,view);
@@ -2325,11 +2318,9 @@ function toAir(view={x:player.x,z:player.z,d:1100,yaw:-player.h,p:.8}){
 }
 function back(){if(!fly&&placed)down()}
 // Keep walking controls, including a held thumbstick, across a threshold.
-function settleDoor(body){
-  player.h=body.h;
+function settleDoor(){
   walkDistance=player.v=look.y=0;
-  if(body===player)snap();
-  else follow.reset(body.h);
+  snap();
   const hash=currentBookmark();
   if(hash.startsWith('#school/')&&!currentRoom()&&hash!=='#school/lower')
     bookmark(viewHash('bike',player.x,player.z,player.h));
@@ -2350,34 +2341,24 @@ function walk(dt){
   if(joy){forward=joy.b;side=joy.a}
   const running=run||key.shift||key[' '];
   const {dx,dz}=pace.move(player.h,side,forward,running,dt);
-  const inside=interiors?.state;
-  if(inside){
-    const {body,floor}=inside,{x,z}=body;
-    body.h=player.h;
-    floor.move(body,dx*dt,dz*dt);
-    body.dx=body.x-x;body.dz=body.z-z;
-    walkDistance=Math.hypot(body.dx,body.dz);
-  }else walkOutside(dx,dz,dt);
+  walkOutside(dx,dz,dt);
   player.v=walkDistance/(dt||1);
   player.dist+=walkDistance;
-  if(!inside&&walkDistance){
+  if(walkDistance){
     const hash=currentBookmark();
     if(hash==='#school/lower'&&(player.z< -125.1||player.z> -115.5))bookmark('#walkschool');
     // Side-room links also lead back to the plaza via their own wing.
-    if(hash.startsWith('#school/')&&hash!=='#school/lower'&&!door?.teaching(player.z).inside(player.x,player.z)){
+    if(hash.startsWith('#school/')&&hash!=='#school/lower'&&!door?.teaching(player.z,player.x).inside(player.x,player.z)){
       const site=doorFor(hash.slice(8))?.id;
       if(openRooms[site]==='wing'&&!door.wing.inside(player.x,player.z))bookmark('#campus/international');
+      if(southStart[site])bookmark('#campus/'+southStart[site]);
       if(openRooms[site]==='lower')bookmark('#walkschool');
       if(site==='upper'||site==='high'||site==='sports')bookmark('#campus/'+site);
     }
   }
-  if(!inside&&door?.inside(player.x,player.z)&&player.z> -123&&player.z< -115.5)finds?.enterClass();
+  if(door?.inside(player.x,player.z)&&player.z> -123&&player.z< -115.5)finds?.enterClass();
   if(forward<0&&walkDistance>0)finds?.backwards();
-  if(!inside&&walkDistance&&door&&player.z< -341&&door.wing.lift(player))return settleDoor(player);
-  if(interiors&&walkDistance&&!upstairs&&(inside||!door.wing.above(player))){
-    const next=interiors.advance(player);
-    if(next)settleDoor(next);
-  }
+  if(walkDistance&&door&&player.z< -341&&door.wing.lift(player))return settleDoor();
 }
 function walkOutside(dx,dz,dt){
   const X=player.x,Z=player.z;
@@ -2424,7 +2405,7 @@ function audio(){
 let stepPhase=0,stepNoise;
 function footfall(running){
   if(!AC||!snd||AC.state!=='running')return;
-  const inside=interiors?.state||door?.inside(player.x,player.z),now=AC.currentTime;
+  const inside=door?.inside(player.x,player.z),now=AC.currentTime;
   const source=AC.createBufferSource(),filter=AC.createBiquadFilter(),gain=AC.createGain();
   filter.type='lowpass';filter.frequency.value=inside?380:830;
   source.buffer=stepNoise;
@@ -2506,7 +2487,7 @@ function syncDriveUI(){
   const near=car&&!air&&Math.hypot(car.x-player.x,car.z-player.z)<8;
   const btn=$('bDrive');
   btn.hidden=!!fly||atGarden||air&&!!stopHash||!air&&!active&&
-    !!(interiors?.state||upstairs||player.tunnel||door?.inside(player.x,player.z));
+    !!(upstairs||player.tunnel||door?.inside(player.x,player.z));
   const label=active?(zh?'下车':'Exit car'):near?(zh?'上车':'Get in'):(zh?'驾驶':'Drive');
   if(btn.textContent!==label){btn.textContent=label;btn.title=label+' (F)'}
   $('bRun').hidden=air||active;
@@ -2580,23 +2561,11 @@ function visitRoom(id,shot=0){
   if(trailTarget)endTrail();
   // A directory shortcut puts the walker at the same door as a visit
   // on foot. Return through that doorway to continue around campus.
-  if(id==='lower'||openRooms[id]){
-    interiors.release();resetInput();
-    const start=id==='lower'?{...schoolStart,z:-123.94}:door[openRooms[id]].arrival(null,0,id,shot);
-    Object.assign(player,start,{tunnel:null,on:null});
-    settleDoor(player);
-    return;
-  }
-  const outer=doorFor(id);
-  if(!outer)return;
+  if(id!=='lower'&&!openRooms[id])return;
   resetInput();
-  const via=outer.id===id?null:foyerDoors(outer.id).find(d=>d.id===id);
-  Object.assign(player,doorstep(outer),{tunnel:null,on:null});
-  // Directory entrances are at ground level, including when the player
-  // opened the directory upstairs in the International Building.
-  player.y=surf(player.x,player.z);
-  snap();
-  settleDoor(interiors.enter(outer,via));
+  const start=id==='lower'?{...schoolStart,z:-123.94}:door[openRooms[id]].arrival(null,0,id,shot);
+  Object.assign(player,start,{tunnel:null,on:null});
+  settleDoor();
 }
 const showCampus=campusGuide({$,go:startCampus,endTrail,visit:visitRoom});
 $('walkSchool').onclick=()=>startCampus(campusStart('#walkschool'));
@@ -2604,7 +2573,7 @@ $('campusButton').onclick=nearby;
 function nearby(){
   if(mode==='ride'&&!fly&&!paused&&!$('campusButton').hidden){
     resetInput();
-    const atWing=!interiors?.state&&door.wing.inside(player.x,player.z);
+    const atWing=door.wing.inside(player.x,player.z);
     showCampus(lang,nearestStop(player.x,player.z,coachWalk),streetStop(player.x,player.z),
       atWing?door.wing.storey(player):null,trailTarget);
   }
@@ -2970,18 +2939,19 @@ function frame(){
 }
 const wingSkyBackup=new T.Color(),streetBounce=new T.Color(),plasterLight=new T.Color('#fff5e6');
 function renderWorld(){
-  const room=interiors?.state;
-  if(room)return PO.renderRoom(room.room.scene,cam);
   const {x,z}=cam.position;
-  const section=door?.teaching(z),teaching=section?.inside(x,z);
+  const section=door?.teaching(z,x),teaching=section?.inside(x,z);
   if(mode!=='ride'||fly||!teaching&&!door?.wing.inside(x,z))return PO.render(S,sdir);
   // Light reflected off pale plaster and tiles replaces the lawn bounce
   // gradually. Keep the bright view back through the entrance continuous.
   const mask=cam.layers.mask,power=hemi.intensity,k=clamp((teaching?section.depth(z,x):entranceZ-z)/2,0,1);
+  // Preserve the cooler garden at night without changing the light on
+  // the walker as the open doorway comes into and out of view.
+  const warm=section===door.south&&time===2?k*.58:k;
   wingSkyBackup.copy(hemi.color);streetBounce.copy(hemi.groundColor);
-  hemi.groundColor.lerp(plasterLight,.89*k);
-  hemi.color.lerp(plasterLight,(time===2?.77:.37)*k);
-  hemi.intensity+=((time===2?1.41:2.09)-power)*k;
+  hemi.groundColor.lerp(plasterLight,.89*warm);
+  hemi.color.lerp(plasterLight,(time===2?.77:.37)*warm);
+  hemi.intensity+=((time===2?1.41:2.09)-power)*warm;
   const enclosed=(teaching?section:door.wing).enclosed(cam);
   if(enclosed)cam.layers.set(teaching?section.layer:teachingLayer);
   else if(teaching){
@@ -3028,19 +2998,6 @@ function tick(dt,elapsed=dt){
   }
   if(fly){fly.t+=dt/fly.T;const t=Math.min(1,fly.t),e=t*t*t*(t*(6*t-15)+10);fly.to==='ride'?walkCam(P1,Q1,dt):airCam(P1,Q1);cam.position.lerpVectors(fly.P,P1,e);cam.position.y+=Math.sin(e*Math.PI)*(fly.to==='ride'?0:30);const g=ground(cam.position.x,cam.position.z)+1.2;if(t<1&&cam.position.y<g)cam.position.y=g;cam.quaternion.slerpQuaternions(fly.Q,Q1,e);if(t>=1){mode=fly.to;fly=null;ui();if(mode==='ride'){hud()}}}
   else{mode==='ride'?walkCam(cam.position,cam.quaternion,dt):airCam(cam.position,cam.quaternion)}
-  if(interiors?.state){
-    const {room,id}=interiors.state;
-    room.setSky(time,rain,id==='garden'||id==='atrium'||id==='well');
-    avatar.root.visible=!lens.active;
-    if(cam.near!==.035){cam.near=.035;cam.updateProjectionMatrix()}
-    if((mt+=dt)>.06){mt=0;hud()}
-    if(AC&&AC.state==='running'){
-      showerSound?.update(0,0);
-      passing?.(veh,null,look.x,wallH,AC.currentTime);
-      ambient?.(null,look.x,time,0);
-    }
-    return;
-  }
   door?.update(cam.position.x,cam.position.z,time,rain,cam.position.y,player);
   const c=cam.position,al=c.y-ground(c.x,c.z),low=mode==='ride'||(fly&&al<220);const n=low&&al<20?.1:clamp(al*.05,.1,30);if(Math.abs(n-cam.near)>n*.1){cam.near=n;cam.updateProjectionMatrix()}
   PO.out.sat.value=low?[1.008,1.015,1][time]:1.02;PO.out.con.value=low?[.285,.265,.2][time]:.18;PO.out.ex.value=TIMES[time].exp*(low?1:.82);PO.out.hz.value=low?[.0009,.0035,.0016][time]:.00012;S.fog.density=low?[.0006,.001,.0016][time]:.00011+.0001*clamp(1-al/900,0,1);

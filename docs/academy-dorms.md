@@ -17,6 +17,8 @@ The [Esri World Imagery tile](https://server.arcgisonline.com/ArcGIS/rest/servic
 
 The door locations facing the shared garden, the repetition of window and air conditioner arrangements on unseen wings, the precise depths of bays and the canopy supports are inferred. The model uses original geometry and procedural textures. The photographs and map tiles are reference material only.
 
+Walk through the [west portico](https://teozeng.dev/clifford-ride/#campus/dorms) to the [boarding room](boarding.md) or the [east portico](https://teozeng.dev/clifford-ride/#campus/eastdorm) to the [cafeteria](school-dining.md). The narrow sidelights and transom frame the two open leaves. Both destinations are inferred. To fit the 9.9 m deep east bay in the model, the cafeteria uses 80% of its original east–west extent. The nearby light well stays open.
+
 ## The garden between the dormitories
 
 The [2 April 2025 overhead](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227765/427187) and its [southern continuation](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227766/427187) show a long oval with a pale rim and two dark crowns. The same area was mostly hidden by trees in [April 2022](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227765/427187). These dates come from the local imagery metadata.

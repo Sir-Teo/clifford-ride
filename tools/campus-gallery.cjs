@@ -35,11 +35,7 @@ const assert=require('node:assert/strict');
         const {campusStops}=await import('./campus-grounds.js');
         const {streetStops}=await import('./campus-street.js');
         const {schoolDirectory}=await import('./school-directory.js');
-        const {schoolRooms}=await import('./school-tour.js');
-        const {makeSchoolRoom}=await import('./school-room.js');
-        const {PerspectiveCamera}=await import('./lib/three.module.min.js');
-        const {floors,showcaseStops}=await import('./international-plan.js');
-        const {classroomBuilder}=await import('./school-international.js');
+        const {showcaseStops}=await import('./international-plan.js');
         const ids=section==='showcase'?showcaseStops.map(s=>s.id):section==='indoors'?schoolDirectory.map(s=>s[0]):
           (section==='grounds'?campusStops:streetStops).map(s=>s.id);
         const w=288,h=162,canvas=document.createElement('canvas');
@@ -51,58 +47,46 @@ const assert=require('node:assert/strict');
         const sunset=new Set(['arcade','pitches','upper','dorms','courts','track','canopy','schoolwall','lakeside']);
         const night=new Set(['gate','northgate']);
         for(const [i,id] of ids.entries()){
-          let room;
-          if(section==='indoors'||section==='showcase'){
-            // Use the first reference view for the guide. Walking in starts
-            // closer to the threshold, with a player in front of the camera.
-            let draw,view;
-            if(section==='indoors'){
-              [,,,draw,[view]]=schoolRooms[i];
-              if(id==='arena'){
-                const {makeAlumni}=await import('./school-stage.js');
-                const {makeArena,apronOffset}=await import('./school-arena.js');
-                draw=W=>{
-                  makeAlumni(W);
-                  W.turn(0,0);W.turn(0,-apronOffset);
-                  makeArena(W);
-                };
-              }
-            }else{
-              const {storey}=showcaseStops[i];
-              draw=classroomBuilder(storey,floors[storey].find(d=>String(d.no)===id));
-              // Alternate sightlines down the central aisle and back
-              // towards the teaching display. Close in on smaller exhibits.
-              const angles={
-                104:[-.2,1.62,7.7,12,-6,61],105:[.04,1.59,7.7,0,-6,60],
-                108:[-.45,1.57,6.8,13,-9,64],201:[0,1.44,4.99,-48,-12,58],
-                204:[0,1.49,4.92,38,-9,59],302:[0,1.45,1.46,180,-7,58],
-                303:[-.36,1.37,4.86,-44,-12,55],
-                405:[-1.213,1.777,1.744,208,-21,43],407:[0,1.65,8.51,0,-6,62],
-                408:[-1.281,1.337,5.011,203,-14,47],
-                503:[0,1.54,8.1,0,-5,60]
-              };
-              view=angles[id]??[0,1.57,1.51,180,-7,66];
-            }
-            const [x,y,z,a,b,fov]=view;
-            room=makeSchoolRoom(draw,true,[]);
-            const camera=new PerspectiveCamera(fov,16/9,.035,91);
-            camera.position.set(x,y,z);
+          $('campusButton').click();$(section).click();
+          document.querySelector('[data-site="'+id+'"]').click();
+          ride.setTime(night.has(id)?2:sunset.has(id)?1:0);
+          for(let n=0;n<30;n++)ride.tick(.05);
+          // Use the same doorways, furniture, glazing and light as the
+          // playable campus. No second copy of any room is needed.
+          if(section==='indoors'){
+            $('openLens').click();ride.tick(.05);
+            $('shotNext').click();ride.tick(.05);
+            if($('roomShots').hidden||!$('shotNumber').textContent.startsWith('1'))
+              throw Error('Missing room view '+id);
+          }else if(section==='showcase'){
+            const group=ride.S.getObjectByName(id+' · '+showcaseStops[i].en);
+            if(!group)throw Error('Missing class '+id);
+            // Alternate sightlines down the central aisle and back
+            // towards the teaching display. Close in on smaller exhibits.
+            const angles={
+              104:[-.2,1.62,7.7,12,-6,61],105:[.04,1.59,7.7,0,-6,60],
+              108:[-.45,1.57,6.8,13,-9,64],201:[0,1.44,4.99,-48,-12,58],
+              204:[0,1.49,4.92,38,-9,59],302:[0,1.45,1.46,180,-7,58],
+              303:[-.36,1.37,4.86,-44,-12,55],
+              405:[-1.213,1.777,1.744,208,-21,43],407:[0,1.65,8.51,0,-6,62],
+              408:[-1.281,1.337,5.011,203,-14,47],
+              503:[0,1.54,8.1,0,-5,60]
+            };
+            const [x,y,z,a,b,fov]=angles[id]??[0,1.57,1.51,180,-7,66];
+            const camera=ride.cam;
+            group.localToWorld(camera.position.set(x,y,z));
             camera.rotation.set(b*Math.PI/180,-a*Math.PI/180,0,'YXZ');
-            ride.PO.renderRoom(room.scene,camera);
-          }else{
-            $('campusButton').click();$(section).click();
-            document.querySelector('[data-site="'+id+'"]').click();
-            ride.setTime(night.has(id)?2:sunset.has(id)?1:0);
-            for(let n=0;n<30;n++)ride.tick(.05);
-            avatar.visible=false;
-            ride.render();
+            camera.quaternion.premultiply(group.quaternion);
+            camera.fov=fov;camera.updateProjectionMatrix();
           }
+          avatar.visible=false;
+          ride.render();
           ctx.drawImage($('view'),i%5*w,Math.floor(i/5)*h,w,h);
           if(ride.R.getContext().getError())throw Error('WebGL error at '+id);
-          if(room)room.dispose();
-          else avatar.visible=true;
+          avatar.visible=true;
+          if(section==='indoors')$('lensClose').click();
         }
-        return canvas.toDataURL('image/webp',.82);
+        return canvas.toDataURL('image/webp',.76);
       },section);
       assert.deepEqual(errors,[]);
       assert.ok(sheet.startsWith('data:image/webp;base64,'));

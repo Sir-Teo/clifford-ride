@@ -417,7 +417,8 @@ const walk=2.2,sprint=5.4;
       // Keep the same estate walker from the lobby to the lift, then
       // back via the library and the west end of each studio gallery.
       start('international');
-      const internationalHash=location.hash,scene=ride.S;
+      const scene=ride.S;
+      let walkHash=location.hash;
       function across(x,z,id,lift=false){
         key.w=key.shift=1;
         let changed=false;
@@ -426,17 +427,17 @@ const walk=2.2,sprint=5.4;
           if(len<.002)break;
           const px=b.x,py=b.y,pz=b.z;
           b.h=Math.atan2(x-px,pz-z);
-          tick(Math.min(.04,len/sprint));
-          if(walker.parent!==scene||ride.S!==scene||ride.R!==R||location.hash!==internationalHash)
-            throw Error('International walk interrupted '+[b.x,b.y,b.z,location.hash]);
+          tick(Math.min(.035,len/sprint));
+          if(walker.parent!==scene||ride.S!==scene||ride.R!==R||location.hash!==walkHash)
+            throw Error('School walk interrupted '+[b.x,b.y,b.z,location.hash]);
           if(lift&&Math.abs(b.y-py)>13){changed=true;break}
           if(Math.hypot(b.x-px,b.z-pz)>.22||Math.abs(b.y-py)>.15)
-            throw Error('International jump '+[b.x,b.y,b.z]);
+            throw Error('School jump '+[px,py,pz,b.x,b.y,b.z]);
         }
         key.w=key.shift=0;
         for(let i=0;i<6;i++)tick(.05);
         if((lift?!changed:Math.hypot(x-b.x,z-b.z)>.02)||ride.interior!==id)
-          throw Error('International route '+[x,z,id,b.x,b.y,b.z,ride.interior]);
+          throw Error('School route '+[x,z,id,b.x,b.y,b.z,ride.interior]);
       }
       function internationalRoom(x,z,id,i){
         across(x,z,id);
@@ -483,8 +484,26 @@ const walk=2.2,sprint=5.4;
         throw Error('Kick '+[...ball.position.toArray(),b.x,b.z]);
       start('kick');
       if(ball.position.distanceTo(before)>.001)throw Error('Kickoff reset');
-      for(const [site,id] of [['admin','theatre'],['dorms','boarding'],['eastdorm','cafeteria']]){
-        start(site);room(id,'out');
+      // Follow the actual aisles and retrace them past the opened leaves.
+      // The campus bookmark and the estate walker must survive each trip.
+      for(const [site,id,route] of [
+        ['admin','theatre',[[348.205,-153.28],[348.205,-141.72]]],
+        ['dorms','boarding',[[301.134,42.5],[301.134,44.46]]],
+        ['eastdorm','cafeteria',[[347.88,46],[347.88,54.66]]]
+      ]){
+        // From the boarding room, walk across the oval to the opposite
+        // portico without opening the directory or changing the bookmark.
+        if(site==='eastdorm')across(331.5,46);
+        else {start(site);walkHash=location.hash}
+        const from=[b.x,b.z],y=b.y;
+        for(const pt of route)across(...pt,id);
+        render();
+        if(R.getContext().getError()||Math.abs(b.y-y-(id==='theatre'?2.41:.31))>.04)
+          throw Error('South floor '+[id,y,b.y]);
+        visited.push(id);
+        for(const pt of route.slice(0,-1).reverse())across(...pt,id);
+        across(...from);render();
+        if(Math.abs(y-b.y)>.028||R.getContext().getError())throw Error('South exit '+[site,y,b.y]);
       }
       // Keep the walker on one floor from the lower classroom through
       // three side rooms, back to the passage and out to the yard.
@@ -620,6 +639,6 @@ const walk=2.2,sprint=5.4;
     assert.ok(route.metres>650&&route.metres<670);
     assert.equal(route.error,0);
     assert.deepEqual(errors,[]);
-    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, both gates, 15 Open Day classrooms, Lower galleries, garden and gym, Upper Elementary wings, International, Secondary and Recreation Center stairs and return passed');
+    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, both gates, 15 Open Day classrooms, Administration stairs, dormitory garden crossing, Lower galleries, garden and gym, Upper Elementary wings, International, Secondary and Recreation Center stairs and return passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

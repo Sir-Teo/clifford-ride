@@ -1,5 +1,6 @@
 // South campus of Clifford School. The site overlay checks both source rings
 // before these walls replace the classroom windows. See docs/academy-dorms.md.
+import {westDorm as swDoor,eastDorm as seDoor} from './school-south-plan.js';
 import {dormWalk,dormWalkLift,dormWalkPlant} from './dorm-walk.js';
 import {makeTiledCourt,tileLift} from './school-tiled-court.js';
 const chalk='#f4f3ed',lintel='#d9d9d0',sill='#c8c7bb',shade='#5e635f',dark='#303a3e';
@@ -271,12 +272,6 @@ function gallery(F,n){
 // Entrance slabs remain outside the roof courts. Match the ground at
 // either end of the garden path with three full-width steps.
 const step=.31,rise=.343/3,half=3.87,treadHalf=1.93,nose=.012;
-// Local wall normals on survey edges 26–27 and 8–9. The longer wall
-// tapers slightly, so its steps are not parallel to the world axes.
-const len=Math.hypot(69,.4);
-const swDoor={x:305.2-.4*(57.4-42.5)/69,z:42.5,nx:69/len,nz:-.4/len,reach:4.18};
-const seDoor={x:345.8,z:46,nx:-1,nz:0,reach:3.84};
-
 export function dormLift(x,z,ground){
   if(x>=264&&x<=301&&z>=18.4&&z<=28.7)return tileLift;
   if(z< -11)return dormWalkLift(x,z,ground);
@@ -318,11 +313,22 @@ function entrance(F,{z,reach}){
       box(c+sign*u,y+h,reach-.32,.318,.016,.355,'#aea393');
     }
   }
-  panel(c,y,.102,3.39,2.89-y,'#3e4544');
-  window(c,y+.057,3.083,2.55,7,.14);
-  for(let i=-2;i<=2;i++)box(c+i*.743,y,.21,.064,2.61,.085,frame);
-  box(c,y+2.16,.22,3.14,.096,.097,frame);
-  for(const s of [-1,1])box(c+s*.08,y+.828,.271,.043,.57,.102,'#988d75','metal');
+  // Recessed sidelights and high transom in the facilities photographs.
+  // Fold the two leaves outwards, keeping their handles off the clear path.
+  for(const s of [-1,1]){
+    const u=c+s*1.195;
+    window(u,y+.065,.697,2.22,7,.114);
+    for(const v of [.796,1.594])box(c+s*v,y,.113,.082,2.765,.144,frame);
+    const x=c+s*.815;
+    box(x,y,.52,.056,2.303,.78,'#305859');
+    box(x-s*.032,y+.743,.52,.023,1.414,.616,'#91adb3');
+    box(x-s*.047,y+.045,.52,.034,.132,.725,sill);
+    box(x-s*.066,y+.889,.836,.061,.398,.035,'#dcbd80','metal');
+  }
+  panel(c,y+2.368,.12,3.151,.391,'#637877');
+  box(c,y+2.309,.14,3.27,.079,.153,frame);
+  box(c,y+2.731,.14,3.27,.069,.153,frame);
+  box(c,y-.078,-.055,1.65,.08,.513,sill);
 }
 
 function southwest(W,t,mat){

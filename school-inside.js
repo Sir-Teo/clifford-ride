@@ -1,10 +1,4 @@
-// One controller for outdoor and indoor walking. The world stays resident.
-// Keep just the occupied room's meshes and floor mask, including when a
-// player moves from a lobby to one of its side rooms.
-import {Mesh,MeshBasicMaterial,CanvasTexture,PlaneGeometry,SRGBColorSpace} from './lib/three.module.min.js';
-import {makeSchoolRoom} from './school-room.js';
-import {schoolRooms} from './school-tour.js';
-import {walkLevels,roomFloor} from './school-walk.js';
+// Point the on-foot compass along the connected campus aisles.
 import {secondaryExit} from './school-secondary.js';
 import {scienceExit} from './school-science.js';
 import {diningExit} from './school-dining.js';
@@ -15,94 +9,16 @@ import {computersWayBack} from './school-computers.js';
 import {studioExit} from './school-studios.js';
 import {shelvesExit} from './school-shelves.js';
 import {dramaExit} from './school-drama.js';
+import {cafeteriaExit} from './school-cafeteria.js';
+import {theatreExit} from './school-theatre-room.js';
 import {gardenExit} from './school-garden.js';
 import {gymExit} from './school-gym.js';
 import {musicExit} from './school-music.js';
 import {clinicExit} from './school-clinic.js';
 import {libraryExit} from './school-library.js';
-import {landings} from './school-landings.js';
-import {foyers,openRooms,doorstep,entering,entrances,names} from './school-entries.js';
-
-function exitMat({x,z,h,y}){
-  const canvas=document.createElement('canvas');
-  canvas.width=384;canvas.height=192;
-  const g=canvas.getContext('2d');
-  g.fillStyle='#16524f';g.fillRect(0,0,384,192);
-  g.strokeStyle='#eaca8c';g.lineWidth=6;g.strokeRect(7,7,370,178);
-  g.fillStyle='#fffcef';g.textAlign='center';g.font='bold 43px sans-serif';
-  g.fillText('出口   EXIT',192,151);
-  g.lineWidth=12;g.beginPath();g.moveTo(135,78);g.lineTo(192,38);g.lineTo(249,78);g.stroke();
-  const map=new CanvasTexture(canvas);map.colorSpace=SRGBColorSpace;
-  const mat=new Mesh(new PlaneGeometry(1.29,.645),new MeshBasicMaterial({
-    map,transparent:true,opacity:.96,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));
-  mat.rotation.set(-Math.PI/2,Math.PI-h,0,'YXZ');
-  mat.position.set(x,y+.055,z);
-  return {mat,dispose(){
-    mat.geometry.dispose();mat.material.dispose();map.dispose();
-    canvas.width=canvas.height=0;
-  }};
-}
-
-export function schoolInside(S,avatar,compact,teaching){
-  let state;
-  function release(){
-    if(!state)return;
-    S.add(avatar.root);
-    state.marker.dispose();
-    state.room.dispose();
-    state=null;
-  }
-  function enter(outer,via){
-    const id=via?.id||outer.id;
-    release();
-    const draw=schoolRooms.find(r=>r[0]===id)[3];
-    const room=makeSchoolRoom(draw,compact,walkLevels(id));
-    const [x,z,deg,y]=landings[id],h=deg*Math.PI/180;
-    const exit={x,z,h,y},marker=exitMat(exit);
-    room.scene.add(avatar.root,marker.mat);
-    const body={...doorstep(exit,-1.16),y,dx:0,dz:0};
-    const floor=roomFloor(id,room.floors,body);
-    state={id,outer,via,room,floor,marker,doors:[],body,exit,labels:names(id)};
-    return body;
-  }
-  function leave(player,angle){
-    const {via,outer}=state;
-    release();
-    const start=via?teaching(outer.z).arrival(via,angle):
-      {...doorstep(outer),h:outer.h+angle,dx:0,dz:0};
-    return Object.assign(player,start);
-  }
-  function advance(player){
-    if(!state){
-      const hall=teaching?.(player.z).location(player);
-      if(hall){
-        const d=entering(hall.doors,hall.body);
-        if(d&&!openRooms[d.id])return enter(hall.outer,d);
-        return;
-      }
-      const d=entering(entrances,player);
-      if(d&&!foyers[d.id]&&!openRooms[d.id])return enter(d);
-      return;
-    }
-    const {body:b,exit:e}=state;
-    // Both brushed-steel lifts at the end of the locker gallery stop at
-    // the two visited levels. Turn out of the car onto the same floor
-    // tiles at the new height. Keep the lobby exit on the ground floor.
-    if(state.id==='well'&&Math.abs(b.x+5.75)<1.826&&b.z< -15.13&&b.dz<0){
-      Object.assign(b,{x:-5.75,y:b.y?0:14.4,z:-14.2,h:Math.PI,dx:0,dz:0});
-      return b;
-    }
-    // Use the same return strip however the player approaches it. The
-    // relative view angle keeps both S and turning round then W natural.
-    const s=Math.sin(e.h),c=Math.cos(e.h),x=b.x-e.x,z=b.z-e.z;
-    if(Math.abs(b.y-e.y)<.12&&Math.abs(x*s-z*c)<.36&&Math.abs(x*c+z*s)<.72&&Math.hypot(b.dx,b.dz)>0)
-      return leave(player,b.h-e.h);
-  }
-  return {get state(){return state},enter,release,advance};
-}
 
 // When a straight line would point across a void or through the back of
-// a stage, aim for the next turn on the way back to the same exit mat.
+// a stage, aim for the next turn on the way back to the exit.
 function wayBack(id,{x,y,z,guide}){
   // Leave the shelf rows or the reading tables along their own aisles
   // before pointing across the room at the door.
@@ -166,7 +82,9 @@ function wayBack(id,{x,y,z,guide}){
     }
     return guide?.(x,y,z);
   }
-  if(id==='theatre'&&y>.01)return Math.abs(x)>.24?[0,13.67]:[0,8.11];
+  if(id==='theatre')return theatreExit(x,z,y);
+  if(id==='boarding'&&Math.abs(z)>.44)return [x,0];
+  if(id==='cafeteria')return cafeteriaExit(x,z);
   if(id==='library')return libraryExit(x,z);
   if(id==='clinic')return clinicExit(x,z);
   if(id==='music')return musicExit(x,z);
@@ -195,11 +113,11 @@ function wayBack(id,{x,y,z,guide}){
 export function compass(g,{id,body:b,exit,stairs:onStair},zh){
   const next=wayBack(id,b);
   const e=next?{x:next[0],z:next[1]}:exit;
-  const dx=e.x-b.x,dz=e.z-b.z,metres=Math.hypot(dx,dz)*(b.scale??1);
+  const dx=(e.x-b.x)*(b.scaleX??1),dz=e.z-b.z,metres=Math.hypot(dx,dz)*(b.scale??1);
   g.clearRect(0,0,264,264);g.save();g.translate(132,132);
   g.fillStyle='#163c37e8';g.beginPath();g.arc(0,0,131,0,Math.PI*2);g.fill();
   g.fillStyle='#fff6df';g.font='bold 32px sans-serif';g.textAlign='center';
-  const stairs=onStair||id==='atrium'&&(b.y>.29||b.z< -12.44)||id==='theatre'||b.y<0;
+  const stairs=onStair||id==='atrium'&&(b.y>.29||b.z< -12.44)||id==='theatre'&&b.y>.01||b.y<0;
   const label=id==='well'&&b.y>0?(zh?'电梯':'LIFT'):stairs?(zh?'楼梯':'STAIRS'):(zh?'通道':'PASSAGE');
   g.fillText(next||onStair&&b.x>1.41?label:zh?'出口':'EXIT',0,-4);g.font='25px sans-serif';
   g.fillText(metres.toFixed(1)+' m',0,29);

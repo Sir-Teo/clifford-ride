@@ -6,7 +6,17 @@ The first viewpoint looks past the stainless serving counter toward the corner w
 
 [The reconstruction](../school-cafeteria.js) uses an estimated 11.8 × 10.44 m footprint, four table rows and a tiled floor. Table lengths, seat count, service trays and covers, fixture spacing and unseen walls are estimates. The pale inserts and orange tray interpret indistinct shapes. The grid on the cabinet is a drawing with no menu or personal information. The image is a reference only.
 
-The six viewpoints include the serving counter and a close look at a table. The scene uses shared material batches and procedural textures. Daylight and contact shadows are painted into the floor and table surfaces.
+### From the garden path
+
+Walk east from the [east dormitory](https://teozeng.dev/clifford-ride/#campus/eastdorm), up the steps and through the open doors. The first aisle runs all the way to the windows. Turn right beside the counter to reach the [serving end](https://teozeng.dev/clifford-ride/#school/cafeteria/1). The return arrow follows one of three clear aisles around the fixed seats and low rails.
+
+The 1.55 × 2.35 m west doorway, its connection to the garden and the choice of building are estimates. The room keeps the six viewpoints and fits the space before the courtyard by scaling only its east–west span to 9.44 m. The wall trim ends at the jambs.
+
+* In the school's photograph, pairs of horizontal metal folds catch the light below the grid sheet. The steel worktop reflects the bright windows. The model approximates those reflections in the brushed finish.
+* The bright wall has pale awning panes with narrow gaps below the raised edges. Green comes through beneath the nearest opening. The model adds tilted panes, a suggestion of foliage, small switch plates and bands on the corner pipes. Their sizes and functions are estimates.
+* At [04:42 in the sports day film](https://www.bilibili.com/video/BV1CJ41127ms/?t=282), white material fans out above a similar steel holder. The [table view](https://teozeng.dev/clifford-ride/#school/cafeteria/5) interprets it as folded paper. The [上学天下 school profile](https://gz.xuetx.com.cn/schoolshow/school_id/87/xjh_type/0/tj_type/1.html) also labels a [photograph with backed chairs and numbered dividers](https://gz.xuetx.com.cn/uploads/images/20240424/544a6862ba5865de7fe354a7dde753b4.jpg) 食堂. Neither image places those chairs in the room with fixed seats.
+
+The [cafeteria tests](../tests/school-cafeteria.test.mjs) check the clear opening, window gap, three aisles and return directions from all six views in both graphics modes. Sharing the existing finishes and omitting concealed faces on the stools, table supports and recessed ceiling grilles brings the interior from 20,818 to 15,286 triangles in eight batches. The texture sizes stay the same.
 
 ## Sports day dining hall
 

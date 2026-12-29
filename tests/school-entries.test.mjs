@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Group,Scene,PerspectiveCamera,Raycaster,Vector3} from '../lib/three.module.min.js';
 import {doorFor,doorstep,entering,entrances,foyerDoors,foyers} from '../school-entries.js';
-import {schoolInside} from '../school-inside.js';
+import {compass} from '../school-inside.js';
 import {schoolDirectory} from '../school-directory.js';
 import {schoolDoor,schoolStart} from '../school-door.js';
 import {gymDoorWall,gymDoorZ as G} from '../school-apron.js';
@@ -58,7 +58,6 @@ for(const compact of [true,false])test('Recreation Center opens east, compact='+
   const scene=new Scene(),avatar={root:new Group()};
   scene.add(avatar.root);
   const site=schoolDoor(scene,()=>30,compact),hall=site.teaching(G);
-  const walk=schoolInside(scene,avatar,compact,site.teaching);
   const frame='Recreation Center · 体艺综合楼',room='Dance · 舞蹈室';
   site.update(249,G,0,0,31.7);
   assert.ok(scene.getObjectByName(frame));
@@ -84,11 +83,11 @@ for(const compact of [true,false])test('Recreation Center opens east, compact='+
       const t=.026*(sign===1?j:750-j);
       const u=Math.max(0,t-12.01),v=Math.max(-6.91,5.1-t);
       at(u,v,(u?Math.PI/2:0)+(sign<0?Math.PI:0));
+      hall.update(player.x,player.z,y+1.6,sign===1?2:0,0);
       const old={...player};
-      assert.equal(walk.advance(player),undefined);
-      assert.ok(!walk.state);
-      assert.deepEqual(player,old);
       assert.equal(hall.location(player)?.id,v>3.705?undefined:u>2.51?'dance':'sports');
+      assert.deepEqual(player,old);
+      assert.equal(group.parent,scene);
       assert.equal(avatar.root.parent,scene);
     }
   }
@@ -96,7 +95,7 @@ for(const compact of [true,false])test('Recreation Center opens east, compact='+
   const sign=foyerDoors('sports').find(d=>d.id==='stage');
   const foot=doorstep(sign,.49);
   at(foot.x,foot.z,foot.h);
-  assert.equal(walk.advance(player),undefined);
+  assert.equal(group.parent,scene);
   assert.equal(avatar.root.parent,scene);
   assert.equal(hall.location(player).id,'sports');
   const cam=new PerspectiveCamera(56,1.3,.1,800);
@@ -156,7 +155,6 @@ for(const compact of [true,false])test('Upper Elementary opens onto the lawn, co
   const scene=new Scene(),avatar={root:new Group()};
   scene.add(avatar.root);
   const hall=teachingWalk(scene,()=>33.3,compact,1);
-  const walk=schoolInside(scene,avatar,compact,()=>hall);
   hall.update(X,-165,35,0,0);
   const name='Upper Elementary · 高年级教学楼',group=scene.getObjectByName(name);
   assert.ok(group.visible);
@@ -169,11 +167,11 @@ for(const compact of [true,false])test('Upper Elementary opens onto the lawn, co
     assert.equal(hall.pass(X,z),true,String(z));
     assert.equal(hall.pass(X,z,35.12),true,String(z));
     const state={...p};
-    assert.equal(walk.advance(p),undefined);
-    assert.equal(walk.state,undefined);
+    hall.update(X,z,p.y+1.6,sign<0?2:0,0);
+    assert.equal(hall.location(p)?.id,z>Z?undefined:z<Z-10.2?'classroom':'upper');
     assert.deepEqual(p,state);
     assert.equal(avatar.root.parent,scene);
-    assert.equal(hall.location(p)?.id,z>Z?undefined:z<Z-10.2?'classroom':'upper');
+    assert.equal(group.parent,scene);
   }
   const cam=new PerspectiveCamera(66,16/9,.08,500);
   cam.position.set(X,35.14,Z-5);
@@ -194,11 +192,10 @@ for(const compact of [true,false])test('Upper Elementary opens onto the lawn, co
         hall.update(p.x,p.z,35.14,0,0);
         assert.equal(hall.pass(p.x,p.z),true,d.id+' walk '+at.z);
         assert.equal(hall.pass(p.x,p.z,35.14),true,d.id+' lens');
-        assert.equal(hall.location(p).id,at.z>d.z?'upper':d.id);
         const old={...p};
-        assert.equal(walk.advance(p),undefined);
+        assert.equal(hall.location(p).id,at.z>d.z?'upper':d.id);
+        assert.ok(Math.abs(hall.level(p.x,p.z)-p.y)<1e-6,[d.id,i,p.x,p.z].join());
         assert.deepEqual(p,old);
-        assert.ok(!walk.state);
         assert.equal(avatar.root.parent,scene);
       }
     }
@@ -226,8 +223,8 @@ test('the facade and both survey seams clear the upper entrance in either windin
   }
 });
 
-test('one lamp pair covers both sides of the elementary lawn at night',()=>fixtures(()=>{
-  const scene=new Scene(),d=schoolDoor(scene,()=>33,true);
+for(const compact of [true,false])test('one lamp pair covers both sides of the elementary lawn at night, compact='+compact,()=>fixtures(()=>{
+  const scene=new Scene(),d=schoolDoor(scene,()=>33,compact);
   for(const z of [-128,-142,-154,-160,-182,-191,-201,-185,-160,-141,-122,-108]){
     d.update(X,z,2,0,35);
     const lights=[];
@@ -244,11 +241,34 @@ test('one lamp pair covers both sides of the elementary lawn at night',()=>fixtu
   d.update(0,0,0);
 }));
 
+for(const compact of [true,false])test('the theatre compass leads from the stepped seats to the porch, compact='+compact,()=>fixtures(()=>{
+  const scene=new Scene(),site=schoolDoor(scene,()=>33,compact);
+  const b={x:353.145,y:33+1.93+.595,z:-141.72,h:0};
+  const prompts=new Set();
+  let angle;
+  const g=new Proxy({rotate:a=>angle=a,fillText:(s,x,y)=>{if(y<0)prompts.add(s)}},
+    {get:(o,k)=>o[k]??(()=>{})});
+  for(let i=0;i<410&&b.x>=342;i++){
+    site.update(b.x,b.z,0,0,b.y+1.62,b);
+    const place=site.teaching(b.z,b.x).location(b);
+    assert.equal(place.id,'theatre');
+    compass(g,place,compact);
+    b.h+=angle;
+    b.x+=.073*Math.sin(b.h);
+    b.z-=.073*Math.cos(b.h);
+    assert.ok(site.pass(b.x,b.z,null,b.y),'compass crossed a seat or wall');
+    b.y=site.level(b.x,b.z,b.y);
+  }
+  assert.ok(b.x<342&&Math.abs(b.z+153.28)<.16,'return through the open west door');
+  assert.deepEqual([...prompts],compact?['楼梯','通道','出口']:['STAIRS','PASSAGE','EXIT']);
+  site.update(0,0,0,0,35);
+  assert.equal(scene.children.length,0);
+}));
+
 for(const compact of [true,false])test('Secondary connects the two stair runs, corridor and CA without a scene change, compact='+compact,()=>fixtures(()=>{
   const scene=new Scene(),avatar={root:new Group()};
   scene.add(avatar.root);
   const hall=teachingWalk(scene,()=>33,compact,secondaryLayer);
-  const controller=schoolInside(scene,avatar,compact,()=>hall);
   const name='Secondary · 中学部',base=33.045;
   hall.update(highX,highZ-15,35,0,0);
   const stairs=scene.getObjectByName('Secondary stairs · 中学楼梯');
@@ -277,11 +297,10 @@ for(const compact of [true,false])test('Secondary connects the two stair runs, c
         assert.equal(hall.pass(x,z),true,[x,z].join());
         assert.equal(hall.pass(x,z,y+1.62),true);
         const p={x,y,z,h:Math.atan2(dx,-dz),dx,dz};
-        const state=hall.location(p);
+        const before={...p},state=hall.location(p);
         if(state?.id!==modes.at(-1))modes.push(state?.id);
-        const before={...p};
-        assert.equal(controller.advance(p),undefined);
-        assert.equal(controller.state,undefined);
+        assert.equal(group.parent,scene);
+        assert.equal(stairs.parent,scene);
         assert.equal(avatar.root.parent,scene);
         assert.deepEqual(p,before);
       }
@@ -325,11 +344,12 @@ for(const compact of [true,false])test('Secondary connects the two stair runs, c
       hall.update(p.x,p.z,p.y+1.6,0,0);
       assert.equal(hall.pass(p.x,p.z),true,d.id+' '+gap);
       assert.equal(hall.pass(p.x,p.z,p.y+1.6),true,d.id+' lens '+gap);
-      if(i!==41)assert.equal(hall.location(p)?.id,gap>0?'high':d.id,d.id+' '+gap);
       const copy={...p};
-      assert.equal(controller.advance(p),undefined);
+      // Sample 41 sits exactly on the seam. In particular, the science
+      // sill at (313.42, -271.04) must stay on 2F in both directions.
+      assert.equal(hall.location(p)?.id,gap>0?'high':d.id,d.id+' '+gap);
+      assert.ok(Math.abs(hall.level(p.x,p.z)-p.y)<1e-6,[d.id,i,p.x,p.z].join());
       assert.deepEqual(p,copy);
-      assert.ok(!controller.state);
       assert.equal(avatar.root.parent,scene);
     }
     assert.equal(hall.pass(highX-d.x,highZ+8-d.z,base+6.11),false);

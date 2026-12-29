@@ -38,7 +38,9 @@ export function secondaryWalk(X,y,Z,mount,release,place,body){
     const local=(i,j)=>[c*(i-u)-s*(j-v),s*(i-u)+c*(j-v)];
     const ox=world((right+left)/2,(front+back)/2);
     const width=(q%2?back-front:right-left)/2,depth=(q%2?right-left:back-front)/2;
-    const contains=(i,j)=>Math.abs(i-(X-ox[0]))<=width&&Math.abs(j-(Z-ox[1]))<=depth;
+    // Include the sill in the room even when rounding the campus
+    // coordinates places it just outside both floor rectangles.
+    const contains=(i,j)=>Math.abs(i-(X-ox[0]))<=width+1e-9&&Math.abs(j-(Z-ox[1]))<=depth+1e-9;
     shots[id]=views.map(([i,t,j,yaw,...rest])=>{
       const [wx,wz]=world(i,j);
       return [wx,y+t,wz,yaw+180-90*q,...rest];

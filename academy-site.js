@@ -168,6 +168,8 @@ export function academyLift(x,z,g,base,poolWingBase,west){
   }
   if(x>=296.9&&x<=317.3&&z>=-253.7&&z<=-227.3)return .08;
   if(x>=294.8&&x<=315.6&&z>=-95.4&&z<=-71.4)return .081;
+  // The plaza tiles continue under Administration all the way to the stair.
+  if(x>=334.65&&x<342&&Math.abs(z+153.28)<7.86)return .116;
   if(x>280.65&&x<334.65&&z> -186.45&&z< -128.45){
     const u=Math.abs(x-307.65),v=Math.abs(z+152.45),r=Math.hypot(u,v);
     if(z< -160){

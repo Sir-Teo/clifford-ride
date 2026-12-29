@@ -1,5 +1,6 @@
 // A playable connection, not a surveyed room assignment. The two risers
 // face the lawn. The classroom's local -X wall faces north in the estate.
+import {southRooms} from './school-south.js';
 import {Group,PointLight} from './lib/three.module.min.js';
 import {recreationWalk} from './school-recreation.js';
 import {teachingWalk,secondaryLayer} from './school-teaching-walk.js';
@@ -17,13 +18,16 @@ export function schoolDoor(S,ground,compact,internationalBase){
   let room,passage,group,light;
   const clamp=t=>Math.max(0,Math.min(1,t));
   const adminTop=ground(330.14,-153.28)+.13;
+  const stair=x=>adminTop+.17*clamp((x-338.91)/.38)+1.63*clamp((x-339.29)/2.28);
   const upper=teachingWalk(S,ground,compact,teachingLayer);
   const high=teachingWalk(S,ground,compact,secondaryLayer);
   const sports=recreationWalk(S,ground,compact);
   const lower=passageWalk(S,floor,compact,ground(X,-94.68)+.081);
-  const teaching=z=>z< -351.4?sports:z< -245?high:z< -155?upper:lower;
+  const south=southRooms(S,ground,compact);
+  const teaching=(z,x)=>x!=null&&(z>35||x>337&&z>=-156&&z< -140)?south:z< -351.4?sports:z< -245?high:z< -155?upper:lower;
   const wing=internationalWalk(S,ground,compact,internationalBase);
   function update(x,z,time,rain,eye,body){
+    south.update(x,z,time,rain);
     lower.update(x,z,time,rain,eye);
     sports.update(x,z,eye,time,rain);
     const highLit=high.update(x,z,eye,time,rain);
@@ -79,12 +83,13 @@ export function schoolDoor(S,ground,compact,internationalBase){
     }
   }
   function inside(x,z){
-    return wing.inside(x,z)||teaching(z).inside(x,z);
+    return wing.inside(x,z)||teaching(z,x).inside(x,z);
   }
   function level(x,z,feet){
     if(z< -351.4)return sports.level(x,z,feet);
     if(z< -300)return wing.level(x,z,feet);
     if(z< -185)return teaching(z).level(x,z);
+    if(south.inside(x,z))return south.level(x,z,feet);
     const h=lower.level(x,z,feet);
     if(h!=null)return h;
     if(z>=-95.4&&z< -94.68&&Math.abs(x-X)<.92){
@@ -93,7 +98,7 @@ export function schoolDoor(S,ground,compact,internationalBase){
     }
     if(inside(x,z))return floor;
     if(x>338.9&&x<342&&Math.abs(z+153.28)<1.12)
-      return adminTop+.17*clamp((x-338.91)/.38)+1.63*clamp((x-339.29)/2.28);
+      return stair(x);
     if(Math.abs(x-X)>1.86||z>=-125.1||z< -132.36)return;
     if(z< -126.24)return ground(x,z)+.116;
     const step=t=>Math.max(0,Math.min(1,t));
@@ -102,10 +107,15 @@ export function schoolDoor(S,ground,compact,internationalBase){
   // Across the stair strip we replace the old bike stop with real
   // jambs. The returned undefined always delegates to estate collisions.
   function pass(x,z,eye,feet){
-    if(x>338.48&&x<=341.6&&Math.abs(z+153.28)<1.24)return Math.abs(z+153.28)<.91;
+    if(x>338.48&&x<=341.66&&Math.abs(z+153.28)<1.24)
+      return Math.abs(z+153.28)<.91&&(eye==null||eye>stair(x)+.32&&eye<adminTop+3.99);
     if(z< -351.4)return sports.pass(x,z,eye,feet);
     if(z< -300)return wing.pass(x,z,eye,feet);
     if(z< -185)return teaching(z).pass(x,z,eye);
+    if(teaching(z,x)===south){
+      const hit=south.pass(x,z,eye,feet);
+      if(hit!=null)return hit;
+    }
     const side=lower.pass(x,z,eye,feet);
     if(side!=null)return side;
     if(room&&z>=passageZ-.08&&z< -94.91&&Math.abs(x-X)<2.54){
@@ -127,5 +137,5 @@ export function schoolDoor(S,ground,compact,internationalBase){
     if(z> -115.86)return dx<clear&&eye<floor+2.29;
     return x>299.56&&x<308.9;
   }
-  return {update,inside,level,pass,wing,upper,high,sports,lower,teaching};
+  return {update,inside,level,pass,wing,upper,high,sports,lower,south,teaching};
 }

@@ -185,6 +185,7 @@ import {academyModel,academyWall} from './academy-site.js';
 import {internationalDoorWall} from './international-plan.js';
 import {gymDoorWall} from './school-apron.js';
 import {upperDoorWall} from './upper-entry.js';
+import {doorsByBlock,southWall} from './school-south-plan.js';
 import {lowerDoorWall} from './academy-plaza.js';
 import {roundDriveKerb} from './hospital-round.js';
 import {hospitalLane} from './hospital-link.js';
@@ -1793,6 +1794,11 @@ export function makeBuildings(){
       // stone band as well as the plaster, after recording the bike wall.
       if(academy===5774&&internationalDoorWall(Q,a,b,n,hi,top+par,hi,lin('#efece2'))){
         W(Q,lo,hi,0,L/3,0,(hi-lo)/3,stone);
+        continue;
+      }
+      const door=academy&&doorsByBlock[academy];
+      if(door&&southWall(door,Q,a,b,n,lo,hi,ground,stone)){
+        southWall(door,Q,a,b,n,hi,top+par,ground,lin('#efece2'));
         continue;
       }
       const split=academy===767?lowerDoorWall:academy===5776?upperDoorWall:academy===5773?gymDoorWall:null;

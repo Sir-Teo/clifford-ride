@@ -110,31 +110,6 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
     mBl.uniforms.d.value.set(0,1/ao.height);
     pass(mBl,ao);
   };
-  // Indoor views reuse the existing colour, depth and occlusion buffers.
-  // No outdoor weather, bloom chain or further full-size render targets.
-  let roomFinish;
-  const roomShader=`
-    uniform sampler2D picture,shade;
-    uniform vec2 px;
-    uniform float strength;
-    float light(vec3 c){return dot(c,vec3(.299,.587,.114));}
-    void main(){
-      vec3 c=texture2D(picture,u).rgb;
-      float a=light(texture2D(picture,u+px*vec2(-1.,-1.)).rgb);
-      float b=light(texture2D(picture,u+px*vec2(1.,-1.)).rgb);
-      float d=light(texture2D(picture,u+px*vec2(-1.,1.)).rgb);
-      float e=light(texture2D(picture,u+px).rgb);
-      vec2 t=vec2((a+b)-(d+e),(b+e)-(a+d));
-      if(dot(t,t)>.026){
-        vec2 dir=normalize(t)*px*.66;
-        vec3 along=.5*(texture2D(picture,u+dir).rgb+texture2D(picture,u-dir).rgb);
-        c=mix(c,along,.52);
-      }
-      float dark=texture2D(shade,u).r;
-      c*=mix(1.,dark,strength);
-      gl_FragColor=vec4(c,1.);
-      #include <colorspace_fragment>
-    }`;
   return{main,out:mOut.uniforms,ao:!compact||hdr,
     setStreetSky({data,width,height}){
       const tex=new T.DataTexture(data,width,height,T.RGFormat);
@@ -143,22 +118,6 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
       mOut.uniforms.streetSky.value=tex;
     },
     size(){R.getDrawingBufferSize(v2);const{x,y}=v2;main.setSize(x,y);for(const t of[ao,ao2])t.setSize(Math.max(1,Math.floor(x/(compact?3:2))),Math.max(1,Math.floor(y/(compact?3:2))));let w=x,h=y;for(let i=0;i<N;i++){w=Math.max(2,w>>1);h=Math.max(2,h>>1);dn[i].setSize(w,h);up[i]?.setSize(w,h)}},
-    renderRoom(scene,camera){
-      roomFinish??=mat(roomShader,{picture:main.texture,shade:ao.texture,
-        px:new T.Vector2(),strength:this.ao?.64:0});
-      const auto=R.info.autoReset;
-      R.info.autoReset=false;R.info.reset();
-      R.setRenderTarget(main);R.render(scene,camera);
-      if(this.ao){
-        const projection=camera.projectionMatrix.elements;
-        U.nf.set(camera.near,camera.far);
-        U.tn.set(1/projection[0],1/projection[5]);
-        occlusion();
-      }
-      roomFinish.uniforms.px.value.set(1/main.width,1/main.height);
-      pass(roomFinish,null);
-      R.info.autoReset=auto;
-    },
     render(scene,sun,enclosed=false){const auto=R.info.autoReset;R.info.autoReset=false;R.info.reset();R.setRenderTarget(main);R.render(scene,cam);
       // All passes share these vectors. Use the actual projection, including
       // optical zoom, when reconstructing view-space depth and reflections.

@@ -331,7 +331,13 @@ function administration(W,t){
     for(const h of [H,H*floors])block(s*(extent+9.25)/2,h,.46,extent-9.25,.262,1.05);
   }
   const rear=face(W,342,-156.75,-1,0,t.lo);
-  if(W.compact)rear.block(0,-.85,.025,18.5,t.top-t.lo+.84,.075,white);
+  if(W.compact){
+    // The compact shell has a second facing over its window atlas.
+    const u=adminZ+156.75,y=W.ground(adminX,adminZ)+.13+1.8-t.lo;
+    for(const [a,b] of [[-9.25,u-.8],[u+.8,9.25]])
+      rear.block((a+b)/2,-.85,.025,b-a,t.top-t.lo+.84,.075,white);
+    rear.block(u,y+2.35,.025,1.6,t.top-t.lo-y-2.36,.075,white);
+  }
   for(let j=-1;j<=1;j++)for(let f=1;f<floors;f++)rear.pane(j*5.9,.82+f*H,.11,5.12,H-1.24);
   rear.block(0,H*floors,.68,18.4,.31,1.62);
 }
@@ -564,7 +570,7 @@ function lowerPorch(W,{block,point},clear){
 function portal(W,id,x,z,nx,nz,depth){
   const admin=id===5777,base=W.ground(x,z)+.13;
   const F=face(W,x,z,nx,nz,base),{block,pane,pier,shaft}=F;
-  const north=id===5776,lintel=admin?8.54:north?5.68:5.18,clear=admin?3.76:north?4.36:4.49;
+  const north=id===5776,lintel=admin?8.54:north?5.68:5.18,clear=admin?4.24:north?4.36:4.49;
   if(north){
     northPorch(W,F);
     block(0,clear,-.11,7.74,lintel-clear-.49,1.32,white);
@@ -576,7 +582,7 @@ function portal(W,id,x,z,nx,nz,depth){
     block(0,clear,-depth/2-.113,15.8,.29,depth-.906);
     for(const s of [-1,1])block(s*5.37,clear,-.148,5.02,.35,1.038);
   }else block(0,clear,-depth/2,15.8,.29,depth+.68,shade);
-  block(0,clear+.29,-depth/2,15.92,.12,depth+.76);
+  block(0,clear+.29,-depth/2,15.92,.12,admin?depth:depth+.76);
   soffit(W,F,depth,clear,admin);
   if(id===767)lowerPorch(W,F,clear);
   for(const side of [-1,1]){
@@ -587,7 +593,7 @@ function portal(W,id,x,z,nx,nz,depth){
     else if(!admin)shaft(lowerShaft*side,-lowerInset,-.22,clear+.31,.246);
     if(depth>8)shaft(2.83*side,-depth+.92,-.21,clear+.2,.243);
     // Shaded returns and slender side lights frame the entrance.
-    block(3.6*side,-.24,-depth+.45,.53,clear+.24,.98,stone);
+    block(3.6*side,-.24,-depth+.45,.53,clear+.24,admin?.90:.98,stone);
     pane(2.59*side,.083,-depth+.28,1.21,3.21);
     if(!admin){
       const low=north?3.61:clear-.798;
@@ -603,7 +609,7 @@ function portal(W,id,x,z,nx,nz,depth){
       if(id===767)schoolPrint(W,F,side,depth);
     }
   }
-  if(admin)block(0,-.12,-depth+.104,6.88,clear+.12,.16,'#2a3436','metal');
+
   if(north)upperPortal(face(W,x,z-depth,0,1,base));
   else {
     const stairs=admin?11:2;
@@ -612,9 +618,17 @@ function portal(W,id,x,z,nx,nz,depth){
       block(s*2.3,.05,-depth+3.27,.3,clear,.52,white);
       block(s*2.3,.03,-depth+3.27,.37,.21,.6,shade);
     }
-    block(0,3.19,-depth+2.92,4.86,.62,.36,white);
+    block(0,admin?3.6:3.19,-depth+2.92,4.86,.62,.36,white);
     if(admin){
-      block(0,0,-depth+.21,3.83,clear,.035,'#e5e4dd','white');
+      // The stair rises between the two dark recesses. Continue the
+      // top tread to the maroon reveal without sealing the doorway.
+      for(const s of [-1,1]){
+        block(s*2.122,0,-depth+.104,2.634,clear,.16,'#2a3436','metal');
+        block(s*1.359,0,-depth+.21,1.112,clear,.035,'#e5e4dd','white');
+        block(s*.803,1.795,-depth+.175,.066,2.36,.374,'#793c39');
+      }
+      block(0,4.125,-depth+.175,1.67,.115,.374,'#793c39');
+      block(0,-.066,-depth+.139,2.34,1.865,.423,stone);
       administrationStair(W,F,depth,stairs);
     }else lowerLanding(F,depth,clear);
     for(let j=0;j<stairs;j++){

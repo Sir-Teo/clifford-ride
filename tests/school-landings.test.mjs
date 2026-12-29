@@ -7,15 +7,15 @@ import {makeSchoolRoom} from '../school-room.js';
 import {schoolRooms} from '../school-tour.js';
 import {walkLevels,walkBy,walkingStart,roomFloor} from '../school-walk.js';
 
-// The exit mat sits 5.5 cm above the floor. Check that no desk or step
-// covers it, and that all four corners have solid flooring underneath.
-function checkMat(room,id,x,y,z,a){
+// Check the entire landing for obstructions, including the corners.
+// Allow for thresholds and tile relief up to 5.5 cm above the floor.
+function checkLanding(room,id,x,y,z,a){
   const meshes=room.scene.children.filter(o=>o.isMesh);
   for(const o of meshes)o.material.side=DoubleSide;
   for(const w of [-.619,0,.619])for(const d of [-.299,0,.299]){
     const from=new Vector3(x+w*Math.cos(a)+d*Math.sin(a),y+1.8,z+w*Math.sin(a)-d*Math.cos(a));
     const hit=new Raycaster(from,new Vector3(0,-1,0),0,1.84).intersectObjects(meshes,false)[0];
-    assert.ok(hit&&hit.point.y<y+.055,id+' mat '+[w,d,hit?.point.y]);
+    assert.ok(hit&&hit.point.y<y+.055,id+' landing '+[w,d,hit?.point.y]);
   }
 }
 
@@ -70,7 +70,7 @@ function checkStairs(id,floors,views){
   assert.equal(p.y,h,id+' return to entry floor');
 }
 
-test('each separate room has a clear arrival, forward path and return to the mat',()=>{
+test('each room has a clear arrival, forward path and return to the landing',()=>{
   assert.deepEqual(Object.keys(landings).sort(),schoolRooms.map(([id])=>id).filter(id=>id!=='lower').sort());
   const before=globalThis.document,gradient={addColorStop(){}};
   const g=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},
@@ -85,7 +85,7 @@ test('each separate room has a clear arrival, forward path and return to the mat
           const floor=room.floors.find(f=>f.y===y),p={x,z};
           assert.ok(floor?.safe(x,z),id);
           assert.ok(floor.clear(x-.31*Math.sin(angle),z+.31*Math.cos(angle)),id);
-          checkMat(room,id,x,y,z,angle);
+          checkLanding(room,id,x,y,z,angle);
           if(id==='well'){
             const [ground,gallery]=room.floors;
             const byLevel=f=>views.filter(v=>walkingStart(room.floors,v).floor===f);
