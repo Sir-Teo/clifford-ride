@@ -14,6 +14,9 @@ export function spatialHash(size) {
     put(x0,z0,x1,z1,value) {
       const x=Math.floor(Math.min(x0,x1)/size),X=Math.floor(Math.max(x0,x1)/size);
       const z=Math.floor(Math.min(z0,z1)/size),Z=Math.floor(Math.max(z0,z1)/size);
+      // Adjacent untouched cells often have the same chain. Share that
+      // immutable prefix until each cell materialises its own array.
+      let prior=-1,link;
       for(let i=x;i<=X;i++){
         const column=pages[Math.floor(i/16)+32]??=[];
         for(let j=z;j<=Z;j++){
@@ -23,9 +26,12 @@ export function spatialHash(size) {
           // A previously returned bucket must keep its identity.
           if(Array.isArray(head))head.push(value);
           else{
-            page[slot]=values.length;
-            values.push(value);
-            previous.push(head||0);
+            if(head!==prior){
+              prior=head;link=values.length;
+              values.push(value);
+              previous.push(head||0);
+            }
+            page[slot]=link;
           }
         }
       }

@@ -1,17 +1,32 @@
-// Passenger cars in the same 8 m spatial cells as foot contact. Four
-// lookups cover the complete search square even at negative coordinates.
 import * as T from './lib/three.module.min.js';
 import {parkedPaint} from './player-car.js';
 
 const empty=[];
-function cells(things,x,z,r,visit){
-  const a=x-r,b=x+r,c=z-r,d=z+r;
-  const left=things.get(a,c,empty),right=things.get(b,c,empty);
-  const bottom=things.get(a,d,empty),corner=things.get(b,d,empty);
-  visit(left);
-  if(right!==left)visit(right);
-  if(bottom!==left)visit(bottom);
-  if(corner!==bottom&&corner!==right)visit(corner);
+// One cell lookup per walk/tap. Also cover the largest driving probe
+// (1.112 m half-width plus .043 m) around longer parked vehicles.
+const reach=3.9;
+const extent=t=>t.halfLength==null?reach:Math.max(reach,Math.hypot(t.halfLength-.2,.94)+1.2);
+export function indexCar(things,t){
+  const {x,z}=t,r=extent(t);
+  things.put(x-r,z-r,x+r,z+r,t);
+}
+function unpark(things,t){
+  // A long pickup may span three 8 m cells, including the middle.
+  const {x,z}=t,r=extent(t);
+  for(let i=Math.floor((x-r)/8);i<=Math.floor((x+r)/8);i++)
+    for(let j=Math.floor((z-r)/8);j<=Math.floor((z+r)/8);j++){
+      const items=things.get(i*8,j*8,empty),k=items.indexOf(t);
+      if(k>=0)items.splice(k,1);
+    }
+}
+
+// Distance to the rotated body. A disc rounds each bumper corner.
+export function parkedContact(t,dx,dz,r){
+  if(t.halfLength==null&&dx*dx+dz*dz>reach*reach)return false;
+  const c=Math.cos(t.s),s=Math.sin(t.s);
+  const u=Math.max(0,Math.abs(dx*s+dz*c)-((t.halfLength??2.6)-.2));
+  const v=Math.max(0,Math.abs(dx*c-dz*s)-.94);
+  return u*u+v*v<r*r;
 }
 
 // Wall bounds are padded by one metre. A seat can be up to eight
@@ -40,7 +55,7 @@ export function closestCar(p,things,traffic,own,reachable,hit){
   const fx=Math.sin(p.h),fz=-Math.cos(p.h);
   function consider(source,x,z,yaw){
     const dx=x-p.x,dz=z-p.z,d2=dx*dx+dz*dz;
-    if(d2>15.21&&!(hit&&source===own&&d2<64))return;
+    if(d2>reach*reach&&!(hit&&source===own&&d2<64))return;
     if(hit){
       const d=hit(source);
       if(d<best&&reachable(p,x,z,source)){best=d;result=source}
@@ -55,9 +70,7 @@ export function closestCar(p,things,traffic,own,reachable,hit){
     if(score>=best||!reachable(p,x,z,source))return;
     best=score;result=source;
   }
-  cells(things,p.x,p.z,3.9,items=>{
-    for(const t of items)if(t.k===4)consider(t,t.x,t.z,t.s);
-  });
+  for(const t of things.get(p.x,p.z,empty))if(t.k===4)consider(t,t.x,t.z,t.s);
   for(const f of traffic)if(!f.bus&&f.x!=null)consider(f,f.x,f.z,f.h);
   if(own)consider(own,own.x,own.z,Math.PI-own.h);
   return result;
@@ -199,10 +212,7 @@ export function carAccess({S,CARS,compact,proxy,near,things,traffic,batches,park
     // triangles. Read a single instance only when the door is used.
     const m=t.matrix?.elements??parked.m,j=t.matrix?0:16*t.slot;
     spot.support={y:m[j+13],pitch:Math.asin(m[j+9]),bank:Math.atan2(m[j+1],m[j+5])};
-    cells(things,t.x,t.z,1.5,items=>{
-      const i=items.indexOf(t);
-      if(i>=0)items.splice(i,1);
-    });
+    unpark(things,t);
     t.taken=true;
     if(t.spec){
       saved.remove(t);
@@ -220,7 +230,7 @@ export function carAccess({S,CARS,compact,proxy,near,things,traffic,batches,park
     const {x,y,z,h,pitch,bank}=car,s=Math.PI-h;
     const matrix=new T.Matrix4().makeRotationFromEuler(new T.Euler(-pitch,s,bank,'YXZ')).setPosition(x,y,z);
     const t={x,y,z,s,k:4,spec,matrix,halfLength:length+.15};
-    things.put(x-1.5,z-1.5,x+1.5,z+1.5,t);
+    indexCar(things,t);
     if(spec.vehicle){
       const entry=locals.find(o=>o.body===spec.body);
       entry.car=t;

@@ -73,10 +73,10 @@ function eastDoors(W,items){
   palms(W,items,415.55,916.245,6.48,1.038,7);
   palms(W,items,469.75,914.427,10.14,1.605,8);
   palms(W,items,533.1,915.793,8.641,1.487,9);
-  for(const [x,z] of [[430.061,914.847],[455.722,915.438],[484.961,913.839],
+  for(const [x,z] of [[429.758,914.33],[455.722,915.438],[484.961,913.839],
     [511.28,909.56],[546.836,914.891]])globe(W,x,z);
   const u=481.6,v=915.16;
-  for(const [x,z] of [[430.047,915.768],[457.574,915.839],[u,v]])blooms(W,x,z);
+  for(const [x,z] of [[429.078,914.12],[457.574,915.839],[u,v]])blooms(W,x,z);
   // Two shadow lines and narrow vertical boards on the street face of
   // the flower tub by the red car. Its rim stands behind the kerb line.
   const foot=ground(u,v)+.108;
@@ -84,12 +84,31 @@ function eastDoors(W,items){
   box('plain',u,foot+.735,v,.74,.026,.734,'#50251d');
   for(let j=-2;j<=2;j++)
     box('plain',u+.116*j,foot+.021,v+.348,.013,.64,.01,'#6b3329');
-  // Narrow red hydrant peeking out of the bed east of 7.
-  const x=429.595,z=914.735,y=ground(x,z);
+  // The May 2017 frames put the hydrant among yellow-green leaves,
+  // beyond the globe, with a thin return chain to the first post.
+  const bed=ground(430.02,914.44);
+  box('plain',430.02,bed+.065,914.44,1.318,.139,.528,'#938679');
+  box('hedge',430.02,bed+.198,914.44,1.293,.226,.51,'#b1c54a');
+  // White hood and junction box on the short post beside the lamp.
+  box('metal',429.444,bed+.157,914.499,.046,2.215,.046,'#888373');
+  box('metal',429.521,bed+1.937,914.499,.146,.213,.112,'#c3bebb');
+  box('metal',429.409,bed+2.282,914.554,.124,.103,.212,'#d9d7c9',-.641,.19);
+  box('metal',429.338,bed+2.279,914.647,.074,.079,.04,'#3e4848',-.641,.19);
+  const x=430.291,z=914.578,y=ground(x,z);
   cyl('metal',x,y+.106,z,.082,.523,'#b92319',10);
   box('metal',x,y+.424,z,.364,.115,.121,'#b02923');
   cyl('metal',x,y+.612,z,.111,.081,'#d52e25',10,.039);
-  solid(x,z,.2,.2);
+  solid(430.02,914.44,1.318,.528);
+  const B=W.buf('metal',x,z);
+  const end=ground(431.38,916.534)+.697;
+  const point=(t,h)=>[x+t*(431.38-x),y+.58+(end-y-.58)*t-.39*t*(1-t)+h,z+t*(916.534-z)];
+  for(let i=0;i<8;i++){
+    const a=i/8,b=(i+1)/8,face=[point(a,0),point(b,0),point(b,.023),point(a,.023)];
+    const tint=i%4<2?[.83,.82,.78]:[.64,.05,.041];
+    B.quad(...face,[-.874,0,.487],uv,tint);
+    B.quad(...face.reverse(),[.874,0,-.487],uv,tint);
+  }
+  W.walls.push([x,z,431.38,916.534]);
   // Five scooters in alternating directions at 8 and two small groups
   // behind the dark wall openings to either side of 9.
   for(const [i,c] of [black,gold,black,gold,[.046,.067,.324]].entries())
@@ -105,7 +124,7 @@ function eastDoors(W,items){
   for(const [a,b,z,n] of [[431.38,455.549,916.534,9],[523.109,542.772,916.892,7]]){
     for(let i=0;i<n;i++)chain(W,a+(b-a)*i/n,a+(b-a)*(i+1)/n,z,true,true);
   }
-  for(const [x,z] of [[431.91,913.872],[456.056,913.724],[523.483,913.697],[542.01,913.014]])
+  for(const [x,z] of [[429.517,913.56],[456.056,913.724],[523.483,913.697],[542.01,913.014]])
     items.push({k:0,x,z,s:.562,crown:0,lift:.084});
 }
 

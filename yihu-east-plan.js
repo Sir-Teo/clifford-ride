@@ -33,8 +33,8 @@ export function eastTowerPlan(D){
   }
   // The first four parallel positions replace the original four. Keep
   // the line through the middle open for the rider and moving traffic.
-  car(4268,9158,157,2,grey);
-  car(4216,9159,-157,1,white);
+  car(4276,9159,157,1,grey);
+  car(4216,9159,157,2,white);
   car(4094,9160,157,2,white);
   car(3996,9159,157,4,white);
   car(4615,9160,-157,0,black);

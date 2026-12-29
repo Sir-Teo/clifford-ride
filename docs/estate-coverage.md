@@ -4,26 +4,30 @@ This pass covers the 24 named housing and commercial polygons of Clifford Estate
 
 ## From a parked car to the road
 
-The [bay test](../tests/car-bays.cjs) checks a selectable approach, initial movement and an exit. It also checks that the selected body retains its original height and angles. The [four route tests](car-entry.md#leaving-the-parking-space) go further. Full Chromium and compact WebKit used the same controls and steering model for these departures.
+The [bay test](../tests/car-bays.cjs) checks a selectable approach, initial movement and an exit. It also checks that the selected body retains its original height and angles. The [driving tests](car-entry.md#leaving-the-parking-space) go further. Full Chromium and compact WebKit used the same controls and steering model for these departures.
 
 | Start | Destination | What the drive revealed |
 | --- | --- | --- |
+| [学院路](xueyuan-road.md#pulling-out-opposite-the-recreation-center) | Both directions on 192 | The SUV pulled out opposite the Recreation Center. The northbound sedan passed the booth island. The camera now shortens its arm as it passes a tree. |
+| [绿怡南路](cqu-canopy.md#driving-out-onto-绿怡南路) | Road 4 | Repositioned trees, two lamps and a parking space. Drivers left 24 forecourt spaces and 14 parallel spaces. |
+| [倚湖路](yihu-east.md#pulling-out-at-7座-and-12座) | Road 19 | The white hatch and grey SUV face east. The white car can pull forward out of its space. The blue sedan at 12座 backs up first. |
 | [天湖居 south shoulder](horizon-shoulder.md#pulling-out-on-the-slope) | 祈福天湖一街 | The original hillside could tilt a car on entry. Eleven tight parallel spaces now have tested routes into the lane. |
 | [祈福医院 parking aisle](hospital-601.md#eastbound-departure-from-the-deep-row) | Road 67 via 601, 600, 603, 613 and 612 | Three cars obstructed the drive beside a hedge. The west row now holds them. The continuous test covers 492.68 m. |
 | [钟福广场 undercroft](zhongfu-deck.md#driving-out-along-the-west-wall) | Road 424 | The service lane extends the reachable drive past the car park. The test ends 156.39 m from the starting bay. |
 | [环湖北路 beside the lake](lake-garden-entry.md#from-the-lakeside-parking-bay-to-booth-55) | 烧烤园 on 717, then booth 55 on foot | The front step now meets the pavement and the shrubs leave the door clear. |
 
-To locate parking manoeuvres for further testing, run `BAY_REACH=1 node tests/car-bays.cjs`. Each line of JSON gives the profile and a `manoeuvres` list with coordinates, nearest road ID, reverse clearance and forward clearance. The check tries 1 cm and then 10 cm intervals up to 4 m on the original heading. With less than 4 m clear in both directions, a driver may need to turn or reverse. There were 689 such cars in full and 706 in compact, including 668 shared positions. The largest group by nearest road was 241 (59 cars in each profile).
+To locate parking manoeuvres for further testing, run `BAY_REACH=1 node tests/car-bays.cjs`. Each line of JSON gives the profile and a `manoeuvres` list with coordinates, nearest road ID, reverse clearance and forward clearance. The check tries 1 cm and then 10 cm intervals up to 4 m on the original heading. With less than 4 m clear in both directions, a driver may need to turn or reverse. There were 694 such cars in full and 712 in compact, including 672 shared positions. The largest group by nearest road was 241 (59 cars in each profile).
 
-| Further areas to drive | Full | Compact |
+| Short straight clearances by nearest road | Full | Compact |
 | --- | ---: | ---: |
 | 学院路 · 192 | 38 | 38 |
-| 绿怡南路 · 4 | 26 | 25 |
+| 绿怡南路 · 4 | 19 | 19 |
+| 福华十七街 · 258 | 19 | 21 |
 | 倚湖路 · 19 | 25 | 25 |
 | Western loop · 20 | 21 | 21 |
 | 福怡路 · 649 | 20 | 20 |
 
-Two starting points on 192 are (244.51, −464.8) and (235.53, −349.4). The first has 1.1 m behind and 1.5 m ahead. The second has 1.3 and 1.4 m. Compare the profiles at (−162.5, −288.4) on road 7 and (751.87, −538.39) near road 672, both flagged only in full. The independent browser runs pause or stage through traffic. They do not establish a complete route from every bay.
+The table includes cars already driven out. The [two tests on 192](../tests/xueyuan-departure.cjs) show why an early steering input matters. Candidates for further drives include (−811.8, 792.8) on road 20, (−490, −206.5) and (−487.3, 804) on 649. All three have only 1.3–1.4 m of straight clearance each way. Compare the profiles at (−162.5, −288.4) on road 7 and (751.87, −538.39) near road 672, both flagged only in full. The independent browser runs pause or stage through traffic. They do not establish a complete route from every bay.
 
 ## Driving between streets
 
@@ -36,9 +40,10 @@ The [turn survey](../tools/estate-turns.cjs) uses the same source server and est
 | Ground-level parked cars with door, exit and initial movement clearance | 8,491 | 8,491 |
 | Road stations with a clear sedan position | 87,869 | 87,869 |
 | Directed turns with a clear line | 1,243 | 1,243 |
-| Walking directions completed on the first attempt | 556 | 556 |
 
-The turns cover 346 shared points on 228 roads. Of these turns 209 needed another line and 33 used a left-of-centre offset at one or both ends. Moving traffic is paused for these independent manoeuvres. Tight bends on a single street, staggered intersections, short legs, continuous trips and other body sizes need separate checks. The [live car switch](../tests/car-entry.cjs) includes yielding traffic, a return to the first car and entry into a moving car.
+The [walking check](../tools/estate-rides.cjs) separately completed 556 directions on the first attempt in each of the full and compact graphics settings in Chromium.
+
+The turns cover 346 shared points on 228 roads. Of these turns 203 needed another line and 36 used a left-of-centre offset at one or both ends. Moving traffic is paused for these independent manoeuvres. Tight bends on a single street, staggered intersections, short legs, continuous trips and other body sizes need separate checks. The [live car switch](../tests/car-entry.cjs) includes yielding traffic, a return to the first car and entry into a moving car.
 
 ### Terrain and download cost
 

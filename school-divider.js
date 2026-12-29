@@ -36,7 +36,9 @@ export function dividerLaneX(x,z,h){
 // The southern side streets have staggered pairs of cast covers
 // between the centre joint and the west kerb. Offsets are estimates.
 export const collegeLids=[
-  [35.46,-1.98],[86.11,4.63],[182.86,3.72],[251.86,4.57],[294.58,4.67],
+  [35.46,-1.98],[86.11,4.63],[182.86,3.72],
+  // The paired discs below the two scooters in the recreation strip.
+  [244.32,-4.82],[244.63,-2.65],[251.86,4.57],[294.58,4.67],
   [373.84,4.75],[406.54,-4.73],[494.52,4.66],[495.31,-4.44],[496.9,-3.04],
   [501.45,4.55],[580.68,4.66],[674.94,-3.42],[681.56,2.03],
   [705.37,1.03],[707.42,3.66],[747.21,1.21],[745.29,3.53],

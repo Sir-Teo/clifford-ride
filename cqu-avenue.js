@@ -4,10 +4,11 @@
 const south=[425.9,433.08,438.58,446.54,451.03,458.36,463.16,470.88,
   480.27,488.69,493.18,501.64,505.83,513.08,518.65,525.37,
   535.19,543.32,548.67,555.67,560.33,568.04,573.01,581.15,585.56,592.63];
-const north=[433.82,460,479.6,488.91,515.85,580.42,585.23];
+const north=[447.62,460,474.99,489.4,515.62,578.71,583.09];
 const parking=[435.77,448.03,460.24,489.97,502.59,515.52,545.08,557.75,570.43];
 
-export function cquAvenue({roads,buf,ground,lin}){
+export function cquAvenue(site){
+  const {roads,buf,ground,lin}=site;
   const r=roads[4],out=[];
   if(r?.p[4]?.[0]!==415.8||r.p[5]?.[0]!==603.2||r.w!==10)return out;
   const axis=x=>89-.2*(x-415.8)/187.4;
@@ -34,5 +35,41 @@ export function cquAvenue({roads,buf,ground,lin}){
     out.push({x,z:axis(x)+3.78,k:4,s,parkModel:[0,6,1,3,2,1,5,0,4][i],
       c:[[.79,.8,.8],[.11,.125,.135],[.46,.49,.51],[.82,.85,.86]][i%4]});
   }
+  if(site.solid)corner(site);
   return out;
+}
+
+// Green plate, paired wheelie bins and a low cord on the west corner.
+// Keep the cord on the paved forecourt, clear of both through sidewalks.
+function corner({ground,box,solid,sign,walls}){
+  const green='#156250',black='#303338',gold='#d5a22d',silver='#eeeadd';
+  const X=595.01,Z=77.12,Y=ground(X,Z)+.07;
+  box('metal',X,Y-.08,Z,.066,3.02,.07,green);
+  box('metal',X-.63,Y+2.864,Z,1.32,.063,.08,green);
+  box('plain',X-.69,Y+2.362,Z,1.133,.462,.049,green);
+  for(const x of [X-.25,X-1.12])box('metal',x,Y+2.811,Z,.033,.064,.047,green);
+  sign?.('绿怡南路',X-.69,Y+2.59,Z+.027,0,1.077,.406,
+    {fg:'#e8ebde',bg:green,streetPlate:true,fill:.59});
+  solid(X,Z,.09,.09);
+  for(const [x,tint] of [[593.89,'#2554a0'],[594.61,black]]){
+    const z=77.75,y=ground(x,z)+.07;
+    box('plain',x,y+.048,z,.501,.814,.56,tint);
+    box('plain',x,y+.861,z,.561,.086,.638,tint);
+    box('metal',x,y+.807,z+.302,.246,.044,.063,black);
+    for(const s of [-1,1])box('metal',x+s*.254,y,z-.213,.078,.155,.147,black);
+    solid(x,z,.56,.62);
+  }
+  const a=593.94,b=81.07,c=595.04,d=79.28;
+  for(const [x,z] of [[a,b],[c,d]]){
+    const y=ground(x,z)+.07;
+    box('kerb',x,y-.027,z,.343,.137,.343,'#9d9280');
+    for(let i=0;i<5;i++)box('metal',x,y+.11+i*.134,z,.088,.135,.088,i%2?gold:black);
+  }
+  const P=t=>[a+(c-a)*t,b+(d-b)*t],L=Math.hypot(a-c,b-d),angle=Math.atan2(c-a,d-b);
+  for(let i=0;i<4;i++){
+    const H=t=>ground(...P(t))+.64+.493*(t-.5)**2;
+    const [x,z]=P((i+.5)/4),y=H(i/4),Y=H((i+1)/4);
+    box('white',x,(y+Y)/2-.018,z,.035,.036,Math.hypot(L/4,Y-y)+.008,silver,angle,-Math.atan2(Y-y,L/4));
+  }
+  walls.push([a,b,c,d]);
 }

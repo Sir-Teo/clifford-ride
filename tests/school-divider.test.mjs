@@ -30,7 +30,7 @@ test('学院路 clears all tables and the unmarked turn at Lakeside Point',()=>{
     assert.ok(crossings.every(d=>b<d-3.24||a>d+3.24));
     assert.ok(tables.every(d=>b<d-1||a>d+1));
   }
-  assert.equal(collegeLids.length,32);
+  assert.equal(collegeLids.length,34);
   assert.deepEqual(collegeLids[2],[182.86,3.72]);
   for(const [d,v] of collegeLids){
     assert.ok(Math.abs(v)<r.w/2-.46&&Math.abs(v)>.55);

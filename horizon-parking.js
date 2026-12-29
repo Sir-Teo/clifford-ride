@@ -28,7 +28,7 @@ const silver=[.484,.526,.557],white=[.822,.838,.854];
 // Station 301.11 uses the two-tone hatch paint in assets.js.
 const places=[
   [238.52,black,0],[244.63,wine,3],
-  [258.33,wine,0],[263.89,silver,3],[269.24,white,2],
+  [258.33,wine,0],[263.89,silver,2],[269.24,white,4],
   [278.15,[.195,.198,.231],0],[283.96,black,0],[289.82,slate,0],
   [295.57,silver,0],[301.11,[.92,.618,.012],4],[306.86,black,1],[313.96,black,1]
 ];

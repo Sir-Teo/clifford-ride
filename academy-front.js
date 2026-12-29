@@ -80,6 +80,8 @@ export function schoolPlant(t){
     if(t.z===-367.7){t.x=249.62;t.z=-355.05}
     if(t.z===-361.8){t.x=250.78;t.z=-352.65}
   }
+  // Keep the tree in the island rather than in the scooter recess.
+  if(t.k===0&&t.x===247.8&&t.z===-343.3){t.x=250.82;t.z=-348.87}
   if(!schoolParking(t.x,t.z))return false;
   // The four poles on the front path already align with planted dividers.
   // Seat them inside the hedge so that the entire strip remains usable.
@@ -122,15 +124,23 @@ function court(W,{lo,hi,pairs},cars){
   let prev=lo;
   for(const [z,a,A,b,B,gap=0] of [...pairs,[hi+bedWidth]]){
     const end=z-bedWidth;
-    if(end-prev>1){
+    // On the south edge of the recreation island, two scooters stand
+    // side by side on the same open blocks as the dark cars.
+    const stop=recreation&&z===-341.43?end-2.26:end;
+    if(stop-prev>1){
       const x=249.1;
-      parkingBorder(W,x,prev+.08,end-.08);
-      solid(x,(prev+end)/2,4.91,end-prev-.16);
+      parkingBorder(W,x,prev+.08,stop-.08);
+      solid(x,(prev+stop)/2,4.91,stop-prev-.16);
     }
+    if(stop<end)for(let j=0;j<4;j++)
+      pave(G,246.575+j*1.26625,246.575+(j+1)*1.26625,stop,end,stone,1.38);
     const last=Math.min(hi,z+bedWidth+gap);
     for(let v=prev;v<last;v+=1.24){
       const V=Math.min(last,v+1.24);
-      pave(apron,244.58,246.575,v,V,concrete,recreation?.175:.41);
+      // This shoulder follows the slight bend of 192. The default
+      // apron overlapped the carriageway and surfaced through the iron.
+      const lip=recreation?245.48-.2*(v+395.8)/90.3:244.58;
+      pave(apron,lip,246.575,v,V,concrete,recreation?.175:.41);
       pave(P,251.64,253.25,v,V,grey,.41);
     }
     if(last===hi)break;

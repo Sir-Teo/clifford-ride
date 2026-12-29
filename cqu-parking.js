@@ -171,12 +171,23 @@ for(const site of cquSites){
 }
 for(const site of cquSites)plant(site);
 
+// The one-metre street fixture at x547.60 sits directly behind a bay.
+// Keep both the planting sequence and the gates, shifting this one car
+// west along the frontage after the original trees have been placed.
+for(const car of cars)if(Math.abs(car.x-547.333)<.01&&Math.abs(car.z-78.69)<.01){
+  const dx=545.86-car.x;
+  car.x+=dx;
+  car.z+=dx*cquSites[456].slope;
+}
+
 export const cquTrees=()=>plants;
 export const cquCars=()=>cars;
 // Filter legacy props before adding the detailed frontages. Leave both
 // avenues and the far sides of the outer streets intact. A single pole
 // stands in the gate approach on the north side of 绿怡南路.
-export function cquBlocked({x,z,k}){
+export function cquBlocked(t0){
+  const {x,z,k}=t0;
+  if(k===3&&x===500.3&&z===83.3)t0.x=502.25;
   if(z< -583.3||z>293.6||x<418||x>598)return false;
   if(k===3)return Math.abs(x-564.3)<.1&&Math.abs(z-83.3)<.1;
   if(k>4)return false;

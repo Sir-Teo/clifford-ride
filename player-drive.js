@@ -301,9 +301,16 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
     const desired=(7.65+Math.abs(car.v)*.092+Math.max(0,1-aspect)*3.1)*zoom;
     if(car.x!==eyeX||car.y!==eyeY||car.z!==eyeZ||a!==eyeAngle||desired!==eyeRange){
       eyeX=car.x;eyeY=car.y;eyeZ=car.z;eyeAngle=a;eyeRange=limit=desired;
+      let treeAt=5.6;
       for(let d=1.8;d<desired;d+=.36){
         const x=car.x-s*d,z=car.z+c*d;
         if(blocked(x,z)||ground(x,z)>car.y+1.9+d*.23){limit=d-.5;break}
+        // Keep the eye clear of low branches while the view swings out
+        // of a bay. Ignore the trees by the doors to avoid a close zoom.
+        if(trunk&&d>=treeAt){
+          if(trunk(x,z)){limit=d-.8;break}
+          treeAt=d+1;
+        }
       }
     }
     arm=Math.min(limit,arm+(limit-arm)*(1-Math.exp(-dt*5)));

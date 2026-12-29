@@ -51,3 +51,21 @@ test('the southern kerb row avoids every arched entrance and painted table',()=>
   }
   assert.deepEqual(cquAvenue({roads:[]}),[]);
 });
+
+test('northern parking departures avoid the verge, bins and corner chain',()=>{
+  const walls=[],solids=[],boxes=[],signs=[];
+  cquAvenue({...W,buf:()=>new W.Buf(),walls,solid:(...a)=>solids.push(a),
+    box:(...a)=>boxes.push(a),sign:(...a)=>signs.push(a)});
+  assert.equal(signs[0][0],W.roads[4].n);
+  assert.equal(solids.length,3);
+  assert.equal(walls.length,1);
+  assert.equal(boxes.filter(b=>b[4]===.088).length,10);
+  assert.ok(boxes.length<=32);
+  for(const [x,z] of [...solids,walls[0],walls[0].slice(2)])assert.ok(nearRoad(x,z).e>2.38);
+  const cars=cquCars().filter(t=>t.x>420&&t.x<598&&t.z>76&&t.z<80);
+  assert.equal(cars.length,15);
+  for(const {x,z} of cars){
+    const blockers=[...poles,...items].filter(t=>t.k!==4&&t.z>=z&&t.z<85);
+    for(const t of blockers)assert.ok(Math.abs(x-t.x)>1.25,JSON.stringify({x,t}));
+  }
+});

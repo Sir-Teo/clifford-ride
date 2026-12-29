@@ -21,7 +21,7 @@ async function audit(touch){
     });
     await p.route('**/app.js',async route=>{
       const response=await route.fetch();
-      const body=(await response.text()).replace('window.ride={','window.ride={access,thingH,by,nearRoad,surf,blocked,clearFoot,');
+      const body=(await response.text()).replace('window.ride={','window.ride={indexCar,access,thingH,by,nearRoad,surf,blocked,clearFoot,');
       await route.fulfill({response,body});
     });
     await p.goto(url.href);
@@ -66,7 +66,7 @@ async function audit(touch){
         const distance=Math.hypot(c.x-x,c.z-z),p=parkStation(c.x,c.z);
         runs.push({x,road:player.on?.r.i,e:player.on?.e,step,tilt,stops,distance,v:c.v,offset:p?.[1]});
         if(x===1337.7||x===1325.7)record('lane-'+x);
-        driving.park();t.taken=false;thingH.put(x-1.5,z-1.5,x+1.5,z+1.5,t);
+        driving.park();t.taken=false;ride.indexCar(thingH,t);
       }
       return {runs,shots};
     },{quality,images:!!process.env.SHOTS});

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {trafficLighting} from '../traffic-lighting.js';
+import {indexCar} from '../car-access.js';
 import {spatialHash} from '../navigation.js';
 
 const car=(x,z,h=0)=>({x,z,h,r:{},k:0});
@@ -99,4 +100,31 @@ test('the parked player sedan casts a tyre shadow without shining headlights',()
   update([sedan],0,0,1,null,null,null,true);
   assert.equal(uniforms.beamShape.value[0].w,0);
   assert.ok(uniforms.beamWheels.value[0].w>0);
+});
+
+test('each lens clips against each unchanged cell once on the 倚湖路 parking strip',()=>{
+  // The two real bay centres, with an artificial wall beyond them. One
+  // beam hits a bumper. The other clears both cars and reaches the wall.
+  const things=spatialHash(8),walls=spatialHash(12);
+  let bodies=0,edges=0;
+  for(const x of [421.6,427.6])
+    indexCar(things,{k:4,x,z:915.9,get s(){bodies++;return Math.PI/2}});
+  const wall=[433,917,433,920];
+  Object.defineProperty(wall,0,{get(){edges++;return 433}});
+  walls.put(432,916,434,921,wall);
+  const {update,uniforms}=trafficLighting();
+  // Fresh arrays force the original exhaustive scan at every 2 m sample.
+  const copy=grid=>({get:(...p)=>grid.get(...p).slice()});
+  const source=car(400.2,917.4,Math.PI/2);
+  function sample(t,w){
+    bodies=edges=0;
+    update([source],400,917,1,null,t,w);
+    return {lengths:uniforms.beamReach.value[0].toArray().slice(0,2),bodies,edges};
+  }
+  const all=sample(copy(things),copy(walls)),once=sample(things,walls);
+  assert.deepEqual(once.lengths,all.lengths);
+  close(once.lengths[0],433-400.2-2.25);
+  close(once.lengths[1],421.6-2.2-400.2-2.25);
+  assert.ok(once.bodies<all.bodies/2);
+  assert.ok(once.edges<all.edges);
 });

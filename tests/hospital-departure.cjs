@@ -35,8 +35,10 @@ const {join}=require('node:path');
       if(!driving.nearby(player)?.parked||!driving.enter(player,player,0))throw Error('Missing parked car');
       const {car}=driving,shots={},roads=[];
       if(Math.hypot(car.x-x,car.z-z)>.002||car.v!==0||car.k!==2)throw Error('Wrong parking bay');
-      const path=[[-381.2,-811.8],[-357.2,-818.23],[-349,-821.85],[-251.25,-848.07],[-248.4,-832.9],[-249.1,-817.4],
-        [-280.6,-817.2],[-279.15,-769.45],[-303.15,-769.05],[-302.85,-693.6],
+      const path=[[-381.2,-811.8],[-357.2,-818.23],[-349,-821.85],[-251.25,-848.07],[-248.4,-832.9],
+        // Keep 95 cm right of centre heading west on 600. The angled
+        // bumpers project into the carriageway from the south side.
+        [-249.1,-818.35],[-280.6,-818.15],[-279.15,-769.45],[-303.15,-769.05],[-302.85,-693.6],
         [-302.45,-630.6],[-302.35,-614.1],[-302.25,-591.5],[-355,-591.6]];
       const line=[];
       for(let i=1;i<path.length;i++){
@@ -64,7 +66,9 @@ const {join}=require('node:path');
         if(!(car.v>0&&Math.hypot(player.x-car.x,player.z-car.z)<.001))throw Error('Stopped at '+[i,car.x,car.z]);
         const road=player.on?.r.i;
         if(i>=80&&roads.at(-1)!==road)roads.push(road);
-        if([30,116,810,1790,2470].includes(i)){
+        if(car.x< -258&&car.x> -272&&road===600&&Math.abs(car.z+818.25)>.25)
+          throw Error('Lost clearance beside the angled bays on 600');
+        if([30,116,810,970,1790,2470].includes(i)){
           render();
           const v=cam.position.clone().set(car.x,car.y+.82,car.z).project(cam);
           if(R.getContext().getError()||!(Math.hypot(v.x,v.y)<1&&Math.abs(v.z)<1))throw Error('Lost view at '+i);

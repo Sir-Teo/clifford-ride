@@ -314,6 +314,9 @@ export function collegeVerges(W){
   if(!collegeBlockFits(W))return [];
   const items=parallelRows(W.roads[192]);
   for(const [x,z,s,c] of laneScooters)items.push({x,z,s,c:W.lin(c),k:5});
+  // A red scooter by the hedge and a dark one slightly farther in.
+  items.push({x:247.72,z:-346.01,k:5,s:1.48,c:W.lin('#9d2937')},
+    {x:248.34,z:-345.05,k:5,s:1.65,c:W.lin('#242930')});
   // Lower foliage at the foot of the clipped runs beside the garage.
   // Stop short of the opening aligned with 十八街.
   for(const [a,b] of [[-578.9,-541.1],[-513.9,-404.4]]){

@@ -21,7 +21,7 @@ async function audit(touch){
     });
     await p.route('**/app.js',async route=>{
       const response=await route.fetch();
-      const body=(await response.text()).replace('window.ride={','window.ride={access,thingH,by,surf,blocked,clearFoot,');
+      const body=(await response.text()).replace('window.ride={','window.ride={indexCar,access,thingH,by,surf,blocked,clearFoot,');
       await route.fulfill({response,body});
     });
     await p.goto(url.href);
@@ -71,7 +71,7 @@ async function audit(touch){
         else if(best<.7)tight.push([...point,best]);
         if(!driving.exit(player)){noExit.push(point);driving.park()}
         t.taken=false;
-        thingH.put(x-1.5,z-1.5,x+1.5,z+1.5,t);
+        ride.indexCar(thingH,t);
       }
       return {quality:ride.quality,cars,roof,handoff,stuck,tight,noExit,noDoor,manoeuvres};
     },!!process.env.BAY_REACH);

@@ -76,7 +76,7 @@ export function risePlan(D){
   }
   // The two parked saloons at 12 sit along the side of the drop-off.
   add(181.07,4.53,dark,0,-Math.PI/2);
-  add(203.38,4.58,blue,0,Math.PI/2);
+  add(203.38,4.58,blue,0,-Math.PI/2);
   const move=new Map(old.map((row,i)=>[row,cars[i]]));
   // Remove the superseded generated trees *before* the parking clearance
   // test. Otherwise the game still treats the old trunks as obstructions.

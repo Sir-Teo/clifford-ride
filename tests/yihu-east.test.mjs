@@ -65,6 +65,10 @@ test('three south-facing tower entries and a separate single-storey roof in å€šæ
 
 test('the kerbs, the 33 parked vehicles and the eight modules on the approach to the brick turn',()=>{
   assert.equal(parked.length,33);
+  // Both cars face east, with the short white hatchback behind the SUV.
+  const pair=D.yihuEast.cars.filter(([x])=>x>4200&&x<4300).sort((a,b)=>a[0]-b[0]);
+  assert.deepEqual(pair.map(t=>D.yihuDrive.paint.get(t).parkModel),[2,1]);
+  assert.ok(pair[1][0]-pair[0][0]>=60&&pair.every(t=>t[3]===157));
   const kept=[...parked];clearLobbyApproaches(entries,kept);
   assert.deepEqual(kept,parked);
   const cut=W.kerbCuts(D.bays);
@@ -108,6 +112,8 @@ for(const compact of [true,false])test((compact?'compact':'full')+' keeps the pa
   assert.equal(items.filter(t=>t.k===1).length,6);
   assert.equal(items.filter(t=>t.k===5).length,11);
   assert.equal(visors.length,33);
+  assert.ok(boxes.some(b=>b.x===430.02&&b.c==='#b1c54a'));
+  assert.ok(walls.some(([x,z,X,Z])=>x===430.291&&z===914.578&&X===431.38&&Z===916.534));
   const tub=boxes.find(b=>b.c==='#934938'&&b.x>480&&b.x<483);
   const red=parked.find(t=>t.x===485.2);
   assert.ok(red.x-tub.x>3.45&&red.z-tub.z>.52&&red.s<0);

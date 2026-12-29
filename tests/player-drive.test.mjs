@@ -111,14 +111,14 @@ test('residential service streets and their short links admit drivers without ch
   }
 });
 
-function streetDriver(){
+function streetDriver(trunk){
   const road={p:[[0,50],[0,-200]],L:[0,250],len:250,w:10,c:4};
   const {nearRoad}=roadIndex([road]);
   const player={...car(),dist:0,y:0};
   const model={halfWidth:.97,halfLength:2.39,root:{},lighting:{},update(){},select(){}};
   const access={nearby(){},reachable:open,starter:()=>({quick:true,k:0}),take:t=>({k:t.k}),leave(){}};
   const checks={blocks:0,ground:0};
-  const d=driver({model,access,nearRoad,clearFoot:open,veh:[],blocked(){checks.blocks++;return false},
+  const d=driver({model,access,trunk,nearRoad,clearFoot:open,veh:[],blocked(){checks.blocks++;return false},
     inWater:()=>false,ground(){checks.ground++;return 0},lift:()=>0,surf:()=>0,trafficOffset:()=>0});
   return {d,player,access,checks};
 }
@@ -248,4 +248,21 @@ test('the measured support plane follows a parked car through a short reversal a
   assert.equal(d.car.y,0);
   assert.equal(d.car.pitch,0);
   assert.equal(d.car.bank,0);
+});
+
+test('the portrait chase camera clears a trunk behind the bay, then eases out again',()=>{
+  let probes=0;
+  const {d,player}=streetDriver((x,z)=>{probes++;return Math.abs(z-7)<.9});
+  assert(d.enter(player,player,0));
+  const pose=()=>d.camera(.05,.46,1);
+  const first=pose(),n=probes;
+  assert(first.z>4.5&&first.z<6.1);
+  assert(n>0&&n<=3);
+  for(let i=0;i<30;i++)pose();
+  assert.equal(probes,n);
+  d.car.z=-10;
+  const next=pose().z+10;
+  assert(next>first.z&&next<8);
+  for(let i=0;i<30;i++)pose();
+  assert(pose().z+10>9);
 });

@@ -53,6 +53,8 @@ test('all 26 cars survive post and lobby clearance and fit the court paving on t
   const parked=cars.slice(),blocked=obstructedParking(D.items);
   clearLobbyApproaches(entries,parked);
   assert.equal(cars.length,26);
+  const blue=cars.find(t=>t.x===718.7&&t.z===869.1);
+  assert.ok(Math.sin(blue.s)<-.59&&Math.cos(blue.s)>.75,'the blue sedan points downhill');
   assert.deepEqual(parked,cars);
   assert.ok(!D.bays.some(([x,z])=>x>=5642&&x<=7220&&z>8650&&z<9180));
   assert.equal(D.items.some(([x,z,k])=>k<2&&riseClear({x:x/10,z:z/10,k})),false);

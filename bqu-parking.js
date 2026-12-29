@@ -140,12 +140,22 @@ for(const {site:s,start,end,gates} of strips){
   }
 }
 
+// Keep the two corner bays usable from 绿怡南路. Shift only the trunks
+// after the row has been fitted, preserving the rest of the planting.
+for(const tree of plants){
+  if(tree.k!==0||tree.z<80||tree.z>81)continue;
+  if(Math.abs(tree.x-614.04)<.01)tree.x=612.95;
+  if(Math.abs(tree.x-620.86)<.01){tree.x=636.31;tree.z=80.25}
+}
+
 export const bquTrees=()=>plants;
 export const bquCars=()=>cars;
 
 // Only the old export. The northeastern corner follows the bend of
 // 福临路, preserving the neighbouring parking across the junction.
-export function bquBlocked({x,z,k}){
+export function bquBlocked(t){
+  const {x,z,k}=t;
+  if(k===3&&x===628.2&&z===82.6){t.x=631.47;t.z=82.52}
   if(k===3||k>4||x<608.7||x>851.7||z< -372.4||z>82)return false;
   if(z< -330&&x>Math.min(820+1.2*(z+372),837+.57*(z+357)))return false;
   return z<81.67-.02432*(x-603.2);

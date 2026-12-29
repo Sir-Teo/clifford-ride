@@ -379,7 +379,7 @@ import {prepareRollingWheels,movingPose} from './wheels.js';
 import {neighbourhoodSound} from './neighbourhood-sound.js';
 import {trafficSound,roadNoise,driveSound} from './traffic-sound.js';
 import {lawnPlay} from './school-lawn-play.js';
-import {carAccess,seatPath} from './car-access.js';
+import {carAccess,seatPath,indexCar,parkedContact} from './car-access.js';
 import {makePlayerCar} from './player-car.js';
 import {driver,drivingWater,schoolDrive} from './player-drive.js';
 import {dashboard} from './player-dashboard.js';
@@ -1597,7 +1597,8 @@ by.forEach((o,k)=>o.a.forEach((t,i)=>{
   if(k===2&&!t.c&&t.z>640&&t.z<655&&t.x> -450&&t.x< -162&&col.r>3)
     col.setRGB(1.48,.98,.89);
   col.toArray(o.c,i*3);
-  if(k!==2&&t.deckY==null)thingH.put(t.x-1.5,t.z-1.5,t.x+1.5,t.z+1.5,t)}));
+  if(k===4&&t.deckY==null)indexCar(thingH,t);
+  else if(k!==2&&t.deckY==null)thingH.put(t.x-1.5,t.z-1.5,t.x+1.5,t.z+1.5,t)}));
 performance.mark('L-items');const TM=treeModels(compact),layers=[];fuhua?.palms(TM.palm,TM.shrub);performance.mark('L-trees');
 // turf and fallen leaves in 4 m cells round the rider, made once and kept
 const LM=litterModels(),GN=compact?1600:touch?5000:16000,LN=compact?900:touch?3000:14000,GR=compact?10:touch?15:25,turf=new T.InstancedMesh(LM.grass,LM.gm,GN),litter=new T.InstancedMesh(LM.leaf,LM.lm,LN),gCells=new Map();for(const[m,n]of[[turf,GN],[litter,LN]]){m.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);m.frustumCulled=false;m.receiveShadow=true;m.count=0;S.add(m)}
@@ -2000,8 +2001,7 @@ function clearFoot(x,z,r){
   for(const item of thingH.get(x,z,emptyContacts)){
     const dx=x-item.x,dz=z-item.z;
     if(item.k===4){
-      const c=Math.cos(item.s),s=Math.sin(item.s);
-      if(Math.abs(dx*s+dz*c)<(item.halfLength??2.6)-.2+r&&Math.abs(dx*c-dz*s)<.94+r)return false;
+      if(parkedContact(item,dx,dz,r))return false;
     }else if(dx*dx+dz*dz<(r+(item.k===3?.106:.19))**2)return false;
   }
   return true;

@@ -3,7 +3,7 @@
 import {wallLimit} from './wall-ray.js';
 import * as T from './lib/three.module.min.js';
 
-const slots=4,range=34,visibility=90;
+const slots=4,range=34,visibility=90,empty=[];
 const car={nose:2.25,tail:2.25,offset:.66};
 const bus={nose:5.3,tail:5.3,offset:.87};
 
@@ -54,10 +54,20 @@ function beamLimit(x,z,dx,dz,source,fleet,things,walls){
     end=bodyLimit(x,z,dx,dz,other,end);
   }
   if(!things || !walls)return end;
+  // Each test clips the entire ray from this lens. Consecutive samples
+  // in the same bucket cannot shorten it again. The two grids differ.
+  let lastCars,lastWalls;
   for(let d=0;d<end+2;d+=2){
     const X=x+dx*d,Z=z+dz*d;
-    for(const p of things.get(X,Z))if(p.k===4)end=bodyLimit(x,z,dx,dz,p,end);
-    for(const w of walls.get(X,Z))end=wallLimit(x,z,dx,dz,w,end);
+    const cars=things.get(X,Z,empty),edges=walls.get(X,Z,empty);
+    if(cars!==lastCars){
+      for(const p of cars)if(p.k===4)end=bodyLimit(x,z,dx,dz,p,end);
+      lastCars=cars;
+    }
+    if(edges!==lastWalls){
+      for(const w of edges)end=wallLimit(x,z,dx,dz,w,end);
+      lastWalls=edges;
+    }
   }
   return end;
 }

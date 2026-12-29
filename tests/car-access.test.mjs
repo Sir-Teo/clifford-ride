@@ -2,13 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
 import {spatialHash,roadIndex} from '../navigation.js';
-import {carAccess,closestCar,seatPath} from '../car-access.js';
+import {carAccess,closestCar,seatPath,indexCar,parkedContact} from '../car-access.js';
 import {driver} from '../player-drive.js';
 import {selectBand,bandBounds} from '../distance.js';
 import {duplicateBay} from '../parking-clearance.js';
 
 const open=()=>true;
-const put=(h,t)=>h.put(t.x-1.5,t.z-1.5,t.x+1.5,t.z+1.5,t);
+const put=indexCar;
 test('a facing change chooses between adjacent bays, including across negative cells',()=>{
   const h=spatialHash(8),p={x:-8,z:-16,h:Math.PI/2};
   const left={x:-10,z:-16,k:4,s:0},right={x:-6,z:-16,k:4,s:0};
@@ -174,4 +174,33 @@ test('door checks include walls outside the midpoint cell at either end of the r
   assert.equal(seatPath({x:16,z:0},9,0,h,clear),false);
   assert.equal(seatPath({x:9,z:3},16,3,h,clear),true);
   assert.equal(seatPath({x:9,z:3},16,3,h,x=>x>14),false);
+});
+
+test('a bumper through the cell edge blocks walking and a single tap tests that car once',()=>{
+  const t={k:4,x:-2.1,z:1.8,s:Math.PI/2};
+  const grid=spatialHash(8);
+  indexCar(grid,t);
+  const p={x:.23,z:1.8,h:-Math.PI/2};
+  assert(grid.get(p.x,p.z).includes(t));
+  assert(parkedContact(t,p.x-t.x,p.z-t.z,.3));
+  assert(parkedContact(t,2.91,1.49,.91));
+  assert(!parkedContact(t,3.11,1.64,.91));
+  let reads=0,hits=0;
+  const things={get(...args){reads++;return grid.get(...args)}};
+  assert.equal(closestCar(p,things,[],null,open,()=>++hits),t);
+  assert.equal(reads,1);
+  assert.equal(hits,1);
+  assert(!closestCar({...p,x:1.81},grid,[],null,open));
+});
+
+test('the long returned pickup leaves no middle or bumper cell behind',()=>{
+  const {access,things,item}=context();
+  const spec=access.take({parked:item,k:item.parkModel});
+  access.leave({x:4,y:0,z:4,h:Math.PI/2,pitch:0,bank:0},spec,3.284);
+  const target=access.nearby({x:4,z:6,h:0});
+  assert(parkedContact(target.parked,4.21,0,1.1));
+  for(const x of [-.21,4,8.21])assert(things.get(x,4).includes(target.parked));
+  assert.equal(access.take(target),spec);
+  for(const x of [-.21,4,8.21])for(const z of [-.21,4,8.21])
+    assert(!things.get(x,z).includes(target.parked));
 });
