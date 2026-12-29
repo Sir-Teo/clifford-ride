@@ -61,8 +61,9 @@ test('all ordered rides follow continuous, legal segments and the offline shorte
   // The 青怡六街 bend adds 1.688 m to two garden routes and 30 others.
   // Recentring 绿怡东路 changes 59 distances, preserving every road sequence.
   // The new shared node north of 青怡路 shortens 17 trips.
+  // The western lane and the 康怡一街 junction shorten routes by a further 3.4 km in total.
   near(garden,50091.302,.001);
-  near(total-garden,552501.384,.001);
+  near(total-garden,549099.531,.001);
 });
 
 test('the trip projection can wait, reverse and reject a distant fix',()=>{

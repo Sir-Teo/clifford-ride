@@ -77,7 +77,7 @@ test('Full-width paving clears every recess, pier, plant and grate and meets the
     });
     for(const s of [-.94,0,.94]){
       const depth=e.ends[0]+(e.ends[1]-e.ends[0])*(s+.94)/1.88,last=at(s,depth);
-      const gap=seg(...last,...r.p)[0]-r.w/2;
+      const gap=seg(...last,r.p[0],r.p.at(-1))[0]-r.w/2;
       assert.ok(gap>.17&&gap<.19);
       assert.ok(cut(...last,r,.14)&&slotOpening(r.i,...last));
       assert.ok(!slotOpening(r.i,last[0],last[1]+r.w));

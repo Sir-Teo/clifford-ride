@@ -1,0 +1,80 @@
+// 湖畔豪庭. Keep the lot limits, slopes, pools and path openings of the
+// detailed scene. Bake the pale coping and wall caps into existing batches.
+import {hupanHeight} from './hupan-roofs.js';
+import {hupanYard} from './hupan-east.js';
+import {ShapeUtils,Vector2} from './lib/three.module.min.js';
+const up=[0,1,0],uv=[[0,0],[0,1],[1,1],[1,0]];
+
+const blue=['#42b0c5','#337fa0','#277792','#489899'];
+
+export function compactHupanCourt({buf,lin,walls},s){
+  const {outer,back,pitch,z,base,deck,foundation,index,group,start,end,pool}=s;
+  const h=base+deck,lo=z-pitch/2,hi=z+pitch/2;
+  const body=buf('plain',outer,z),pave=buf('pave',outer,z);
+  const finish=lin('#e4e1d7'),cap=lin('#faf8f0');
+  const slab=[[outer,h,lo],[outer,h,hi],[back,h,hi],[back,h,lo]];
+  if(outer>back)slab.reverse();
+  const [surface,tone]=hupanYard(s);
+  buf(surface,outer,z).quad(...slab,up,slab.map(([x,,z])=>[x*.38,z*.38]),lin(tone),undefined,[.77,.86,.83,.73]);
+
+  // The five cross passages already have their own walls. Add the rear
+  // and the shared garden partitions, closing each end of the two rows.
+  function wall(x,z,X,Z,y){
+    walls.push([x,z,X,Z]);
+    const l=Math.hypot(X-x,Z-z),nx=(Z-z)/l,nz=(x-X)/l;
+    const a=(t,v)=>[x+t*nx,v,z+t*nz],b=(t,v)=>[X+t*nx,v,Z+t*nz];
+    const top=y+.069,bottom=base+foundation;
+    for(const d of [-1,1]){
+      const q=.09*d;
+      const p=[a(q,bottom),a(q,top),b(q,top),b(q,bottom)];
+      if(d<0)p.reverse();
+      body.quad(...p,[nx*d,0,nz*d],[[0,0],[0,1],[l*.37,1],[l*.37,0]],finish,undefined,[.65,1,1,.65]);
+    }
+    body.quad(a(.09,top),a(-.09,top),b(-.09,top),b(.09,top),up,uv,cap);
+  }
+  wall(outer,lo,outer,hi,h+1.76);
+  const partition=base+Math.max(1.28,deck+1.91);
+  if(!start||index===0)wall(outer,lo,back,lo,partition);
+  if(end&&group===5)wall(outer,hi,back,hi,partition);
+  if(s.front<0)compactRooflight(body,s,base+hupanHeight(s),lin);
+  if(!pool)return;
+
+  // Preserve both the round and the L-shaped outlines. The same edges
+  // define the swimming basin, tile border and collision in either mode.
+  const {p,type}=pool,water=buf('white',outer,z),offset=water.nv;
+  const tint=lin(type==='o'?'#457f89':blue[index%4]);
+  for(const [x,z] of p)water.v(x,h+.033,z,0,1,0,x/5,z/5,...tint);
+  const contour=p.map(([x,z])=>new Vector2(x,z));
+  for(const tri of ShapeUtils.triangulateShape(contour,[]))
+    water.tri(...tri.map(i=>offset+i));
+  const stone=lin('#f0dfc3');
+  for(let i=0;i<p.length;i++){
+    const [x,z]=p[i],[X,Z]=p[(i+1)%p.length];
+    walls.push([x,z,X,Z]);
+    const len=Math.hypot(X-x,Z-z),u=(X-x)/len,v=(Z-z)/len;
+    const pt=(d,t)=>[x+d*u-t*v,h+.058,z+d*v+t*u];
+    pave.quad(pt(-.08,-.17),pt(-.08,.17),pt(len+.08,.17),pt(len+.08,-.17),up,
+      [[0,0],[0,.17],[len*.5,.17],[len*.5,0]],stone);
+  }
+}
+
+// The east row has a small rooflight near the street-facing end. In the
+// film at 01:21 the pale surrounds are visible across the darker decks.
+function compactRooflight(B,{x,z,width,depth},y,lin){
+  const trim=lin('#f0efe6'),glass=lin('#51747c'),flat=uv.map(()=>[.15,.15]);
+  const panel=(x,z,w,d,h,c)=>B.quad([x-w,h,z-d],[x-w,h,z+d],[x+w,h,z+d],[x+w,h,z-d],up,flat,c);
+  const a=depth/2,b=width/2;
+  for(const s of [-1,1]){
+    panel(x+s*(a-.1),z,.1,b,y+.04,trim);
+    panel(x,z+s*(b-.1),a-.2,.1,y+.04,trim);
+  }
+  const u=x-.256*depth,v=z+.189*width,h=y+.55;
+  const corners=[[-1.28,-1.56],[-1.28,1.56],[1.28,1.56],[1.28,-1.56]];
+  for(let i=0;i<4;i++){
+    const [r,t]=corners[i],[R,T]=corners[(i+1)%4];
+    B.quad([u+r,y,v+t],[u+R,y,v+T],[u+R,h,v+T],[u+r,h,v+t],
+      [Math.sign(t-T),0,Math.sign(R-r)],flat,trim,undefined,[.74,.74,1,1]);
+  }
+  panel(u,v,1.37,1.65,h,trim);
+  panel(u,v,1.05,1.34,h+.035,glass);
+}

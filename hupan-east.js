@@ -5,6 +5,10 @@
 // Andy's Bilibili aerial BV1bR4y1w7YC (01:30–03:05) runs in reverse.
 const decks=['dwrrrr','dwdg','rdrr','rrdwwr','wddwdd','ddddrr'].join('');
 const deckColour={r:'#b87363',d:'#625b57',w:'#dad7cb',g:'#7c8851'};
+const paving=['#dec9ac','#d2baa0','#d2bfac','#d3c9b9','#bcae98'];
+// The last broad garden beside 环湖南路 is grass in the 01:21 aerial.
+export const hupanYard=({front,index})=>front<0&&index===31?['hedge','#a0bc77']:['pave',paving[index%5]];
+export const hupanDeckTint=i=>deckColour[decks[i]]??deckColour.r;
 export const hupanEastDoor=site=>-.065*site.width;
 export const hupanEastGarage=site=>.244*site.width;
 export function hupanEast({block,windowBay,quad,lin,rng},site){
@@ -15,7 +19,7 @@ export function hupanEast({block,windowBay,quad,lin,rng},site){
   const frame=['#313c40','#515a53','#d7d4c9','#544238'][i%4],metal=lin(frame);
   const bronze=lin('#473932'),wood=lin(i%2?'#693d2c':'#48342d'),gold=lin('#b99657');
   const panes=lin(['#324e50','#45615e','#2e4242'][i%3]);
-  const roof=lin(deckColour[decks[i]]??deckColour.r).map(c=>c*(.87+rand()*.2));
+  const roof=lin(hupanDeckTint(i)).map(c=>c*(.87+rand()*.2));
   const garage=hupanEastGarage(site),entry=hupanEastDoor(site),span=.35*w;
   block(0,foundation,0,2*a,H-foundation,d,wall);
   block(0,foundation,0,2*a+.09,.12-foundation,d+.07,stone);

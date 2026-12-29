@@ -176,7 +176,8 @@ function sixthStreet(W){
 export function kangyiStreets(W,compact){
   if(!W.D.kangyi||!streets.every(([i,name,x,z])=>{
     const r=W.roads[i];
-    return r?.n===name&&r.p.length===2&&r.p[1][0]===x&&r.p[1][1]===z;
+    const end=r?.p.at(-1);
+    return r?.n===name&&r.p.length===(i===494?3:2)&&end[0]===x&&end[1]===z;
   }))return;
   boundary(W);
   gardenPath(W);

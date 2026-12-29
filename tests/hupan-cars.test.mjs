@@ -17,11 +17,11 @@ import {hupanWestDoor} from '../hupan-west.js';
 W.setData(data);
 W.prepRoads();
 const sites=hupanSites.map(s=>fitHupan(s,W.ground)),cars=hupanCars(sites);
-const tops=[],layers={},mats={pave:new T.MeshBasicMaterial()},scene=new T.Scene();
+const tops=[],fullWalls=[],layers={},mats={pave:new T.MeshBasicMaterial()},scene=new T.Scene();
 // Take the driveway triangles from the villa builder. Wheels must land
 // directly on these, without support from steps, kerbs or the carriageway.
 makeHupan({box(){},buf:m=>layers[m]??=new W.Buf(),ground:W.ground,rng:W.rng,lin:W.lin,
-  mats,waterMat:{normalMap:null},tops,walls:[],roads:[]},hupanSites);
+  mats,waterMat:{normalMap:null},tops,walls:fullWalls,roads:[]},hupanSites);
 scene.add(new T.Mesh(layers.pave.geo(),mats.pave));
 
 // Retain the tyre tags for parking-pose and the entire model, including
@@ -106,7 +106,12 @@ test('the compact street supports the same 176 tyre contacts and includes the te
   const mats={pave:new T.MeshBasicMaterial()},cells={},walls=[],scene=new T.Scene();
   compactStreets({D:{hupan:W.D.hupan},buf:k=>cells[k]??=new W.Buf(),roads:W.roads,
     ground:W.ground,lin:W.lin,box:()=>{},walls,mats,rng:W.rng});
-  assert.equal(walls.length,20);
+  // Compact shells own the house footprints. Paths, garden partitions,
+  // rear walls and water edges should match the detailed mode exactly.
+  const houseEdges=new Set(sites.flatMap(({p})=>p.map((a,i)=>[...a,...p[(i+1)%p.length]].join())));
+  const gardenWalls=fullWalls.filter(w=>!houseEdges.has(w.join()));
+  assert.deepEqual(walls.map(w=>w.join()).sort(),gardenWalls.map(w=>w.join()).sort());
+  assert.equal(walls.filter(([x,,X])=>Math.abs(X-x)>30).length,20);
   assert.ok(cells.rail.nv>0&&cells.hupanStone.nv>0);
   scene.add(new T.Mesh(cells.pave.geo(),mats.pave));
   const poses=m.slice(),points=[];

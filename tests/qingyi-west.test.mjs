@@ -62,11 +62,11 @@ test('the zebra fits both warning strips between the inlet and the driveway',()=
   for(const side of [-1,1])assert.ok(warningStrip(r,westZebra,side,cut,()=>false));
   const nearby=[];
   W.streetDrains(r,cut,(_,point,d,side)=>{
-    if(side>0||Math.abs(d-westZebra)>10)return;
+    if(side>0||Math.abs(d-westZebra)>13)return;
     nearby.push(d);
     assert.ok(Math.abs(d-westZebra)>1.6+.425);
   });
-  assert.deepEqual(nearby,[244.5,245.4,256.5,257.4]);
+  assert.deepEqual(nearby,[244.5,245.4,259.5,260.4]);
 });
 
 for(const compact of [false,true])test('four cars face the drive and clear the road and posts in '+(compact?'compact':'full'),()=>{

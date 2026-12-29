@@ -5,6 +5,7 @@ import * as W from '../world.js';
 import {westModel,makeWest,westBlocked,westLift,westMap} from '../west.js';
 import {mapFootprints} from '../ride-charts.js';
 import {siteBuildings} from '../hupan-site.js';
+import {westRowShell} from '../west-front-row.js';
 
 W.setData(raw); W.prepRoads();
 const {D,ground}=W;
@@ -14,7 +15,7 @@ const items=makeWest({...W,tops,walls,box:(...args)=>boxes.push(args),solid(){},
 
 test('The west overlay matches the two original records and all three roads',()=>{
   assert.equal(D.west.old.length,2);
-  assert.equal(D.west.plan.length,7);
+  assert.equal(D.west.plan.length,8);
   assert.equal(westModel(D),D);
   for(const input of [{},{...raw,roads:[]},
     ...[20,243,474].map(i=>({...raw,roads:raw.roads.with(i,null)})),
@@ -22,8 +23,8 @@ test('The west overlay matches the two original records and all three roads',()=
     assert.equal(westModel(input),input);
 });
 
-test('Seven west roofs agree in the renderer, terrain, map and planner',()=>{
-  assert.deepEqual(tops.map(t=>t.floors),[1,4,1,9,5,1,3]);
+test('Eight west roofs agree in the renderer, terrain, map and planner',()=>{
+  assert.deepEqual(tops.map(t=>t.floors),[1,4,1,9,5,1,3,2]);
   assert.ok(tops.every(t=>t.west&&t.top>t.lo));
   const terrain=siteBuildings(D);
   for(const old of D.west.old)assert.ok(!terrain.includes(old));
@@ -79,4 +80,28 @@ test('The paved apron meets the diagonal wall and the bike reaches the treads',(
   assert.ok(stairBoxes.length>=5);
   for(const [,x,y,z,,h] of stairBoxes)
     assert.ok(Math.abs(ground(x,z)+westLift(x,z,ground)-y-h)<.005,'step centre at '+[x,z]);
+});
+
+test('the building across from the yard keeps both door approaches and the long pavement free',()=>{
+  const {p}=tops.at(-1);
+  assert.equal(tops.filter(t=>westRowShell(t,D)).length,1);
+  assert.equal(westRowShell(tops.at(-1),{}),false);
+  assert.equal(westRowShell({...tops.at(-1),p:p.slice().reverse()},D),false);
+  assert.ok(boxes.some(([m,x,,z,w])=>m==='plain'&&w===147&&x===-1013.5&&z===-78.75));
+  for(const [x,z] of p)assert.ok(W.inside(W.pts(raw.estate[0]),x,z));
+  const planters=boxes.filter(([m,x,,z])=>m==='hedge'&&z===-65.37&&x< -940);
+  assert.ok(planters.length>10);
+  for(const x of [-1078.6,-1059,-951.64]){
+    for(let z=-73;z< -61.55;z+=.2){
+      assert.equal(westLift(x,z,ground),.115);
+      assert.ok(westBlocked({x,z}));
+      assert.ok(!planters.some(([,X,,Z,w,,d])=>Math.abs(x-X)<w/2+.46&&Math.abs(z-Z)<d/2+.46));
+    }
+    assert.equal(westLift(x,-55.78,ground),0);
+  }
+  for(let x=-1087;x<=-940;x+=.5){
+    assert.equal(westLift(x,-69.5,ground),.115);
+    assert.ok(westBlocked({x,z:-69.5}));
+  }
+  assert.equal(items.filter(p=>p.k===1&&p.z===-65.37).length,4);
 });

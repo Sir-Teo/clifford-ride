@@ -2,6 +2,8 @@
 
 The [local estate index](../dist/estate/index.html) links the source map, the game geometry and the standalone ride. The generated files stay on the local machine. Open a layer, enter a record number or name, then choose **Street view** or **Overhead**. For a street where only the opening stretch is one way, the road CSV gives that distance in metres in `inbound_only_m`. The road layer offers the two camera directions independently of whether riding that way is legal. The game itself still applies its usual ride rules.
 
+See the [district ledger and road checklist](estate-coverage.md) for the latest pass.
+
 ## Inside 祈福新邨
 
 The default **Inside 祈福新邨** view checks the complete prepared road line or building polygon against the estate boundary in the game data. Even when every vertex is inside, the line between two vertices can cross the boundary. The index excludes those records. This is a modelling boundary. It does not certify property ownership or public access. **Whole map** includes approach roads and the surrounding districts. The three CSV exports include an `inside_qifu` column.
@@ -9,7 +11,7 @@ The default **Inside 祈福新邨** view checks the complete prepared road line 
 | Within the estate | Total | Nearby reviewed camera | No nearby camera |
 | --- | ---: | ---: | ---: |
 | Roads and paths | 278 | 222 | 56 |
-| Scene roofs | 4,646 | 3,706 | 940 |
+| Scene roofs | 4,647 | 3,707 | 940 |
 | Source footprints | 5,090 | 3,661 | 1,429 |
 
 Start at the [steps on 湖景路](lakeview-east.md), compare [366 湖景居 sections](hujing-aprons.md), then visit [the gates at 蝶舞](diewu-corners.md) and the [five 康怡居 streets](kangyi-streets.md).
@@ -117,10 +119,10 @@ The review covered 19,493 distinct Baidu panorama previews from the survey area,
 | Game or source records | Total | At least one nearby reviewed camera | No nearby camera |
 | --- | ---: | ---: | ---: |
 | Roads and paths | 1,115 | 879 | 236 |
-| Scene roofs | 5,392 | 4,309 | 1,083 |
+| Scene roofs | 5,393 | 4,310 | 1,083 |
 | Source footprints | 5,785 | 4,219 | 1,566 |
 
-The road threshold is 14 m and the footprint threshold is 45 m. A nearby camera can look away or be behind a wall. The local index uses the game’s own street views for 5,174 roof groups and overhead views for the other 218. The two-dimensional map has a separate set of 5,533 selectable outlines, including individual units and shop fronts that can share a roof.
+The road threshold is 14 m and the footprint threshold is 45 m. A nearby camera can look away or be behind a wall. The local index uses the game’s own street views for 5,175 roof groups and overhead views for the other 218. The two-dimensional map has a separate set of 5,533 selectable outlines, including individual units and shop fronts that can share a roof.
 
 ## Checking the road and facade pass
 
@@ -140,7 +142,7 @@ The road threshold is 14 m and the footprint threshold is 45 m. A nearby camera 
 
 The [绿怡花园 aerial](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=60) shows narrow passages separating the pale buildings and much wider tree-lined streets at the edges. The supplied villa and park photographs also show the difference in brightness between sheltered walls and open ground. They inform the contrast. The amount of shade at any particular address is an estimate.
 
-[Street sky](../street-sky.js) integrates short lengths of wall along all 5,392 assembled roof outlines, using each group's own base and top heights. Closely spaced walls reduce ambient light more than a single isolated wall. The effect fades towards the roof and beyond 200 m from the camera. Existing direct sunlight, moving shadows and contact shading still operate. Trees and awnings are outside this calculation. Overlapping roof groups and covered passages can be too dark.
+[Street sky](../street-sky.js) integrates short lengths of wall along all 5,393 assembled roof outlines, using each group's own base and top heights. Closely spaced walls reduce ambient light more than a single isolated wall. The effect fades towards the roof and beyond 200 m from the camera. Existing direct sunlight, moving shadows and contact shading still operate. Trees and awnings are outside this calculation. Overlapping roof groups and covered passages can be too dark.
 
 The renderer builds one two-channel texture locally at ride startup. Compact samples a 5 m grid (1,558,656 bytes) and full a 3 m grid (4,329,600 bytes). The final camera pass reads it without drawing extra geometry. The 2D map needs no additional download. Run `node --test tests/street-sky.test.mjs tests/road-finish.test.mjs` to check the inventory and the texture limits.
 
@@ -191,14 +193,14 @@ python3 -B tools/estate_survey.py
 node tests/estate-index.cjs
 ```
 
-Each run renders 5,392 roof views and 2,230 road directions through the actual WebGL scene, including overhead angles when the street is too narrow to see the facade. The runner checks the camera position and WebGL state. It saves each JPEG with its own entry in the local frame log. A repeat run resumes missing frames and refreshes changed angles. Set `SELECT='.'` to redraw everything after a scenery change, or use a pattern such as `SELECT='^(r580|v580|b5355)$'` for individual records. The street views are game renders. The nearby Baidu links open the external panoramas separately.
+Each run renders 5,393 roof views and 2,230 road directions through the actual WebGL scene, including overhead angles when the street is too narrow to see the facade. The runner checks the camera position and WebGL state. It saves each JPEG with its own entry in the local frame log. A repeat run resumes missing frames and refreshes changed angles. Set `SELECT='.'` to redraw everything after a scenery change, or use a pattern such as `SELECT='^(r580|v580|b5355)$'` for individual records. The street views are game renders. The nearby Baidu links open the external panoramas separately.
 
 The browser check uses Playwright with Chrome. To include local street references, pass `--references DIRECTORY`. The directory contains a `locations.json` object keyed by Baidu panorama ID, with the provider coordinates `X` and `Y`, estimated game position `x` and `z`, and optional street name `n`. The second input, `reviewed.txt`, lists the IDs inspected. The index only includes links for IDs present in both files. No source photographs, street tiles or external requests are needed to build or open the index. Opening a Baidu link uses the internet.
 
 ## How to interpret the records
 
 * **Roads** follow the 1,115 centre lines after preparation in the game. They include paths, access roads and the surrounding streets. Each line is divided into equal intervals at most eight metres long. The reference count is the number of interval midpoints within 14 m of a reviewed camera. A nearby parallel road can contribute a hit.
-* **Scene roofs** follow the 5,359 assembled outlines in the [compact export](../tools/compact-map.mjs), the stores at [千色园](qianse-mart.md), [福荫路](fuyin-mart.md) and [福宁路](funing-mart.md), [14 western commercial roof groups](west-park.md), plus the eastern entrance halls, service buildings and shops. The camera search checks points along streets at intervals of ten metres or less. It rejects points less than 3.65 m from the selected outline or less than 1.4 m from an intervening wall and tests lines to each roof centre against surrounding footprints. The overhead angle remains available where no clear line was found. These are two-dimensional estimates. Trees, vehicles, heights, bridges and roof overhangs affect the actual picture.
+* **Scene roofs** follow the 5,360 assembled outlines in the [compact export](../tools/compact-map.mjs), the stores at [千色园](qianse-mart.md), [福荫路](fuyin-mart.md) and [福宁路](funing-mart.md), [14 western commercial roof groups](west-park.md), plus the eastern entrance halls, service buildings and shops. The camera search checks points along streets at intervals of ten metres or less. It rejects points less than 3.65 m from the selected outline or less than 1.4 m from an intervening wall and tests lines to each roof centre against surrounding footprints. The overhead angle remains available where no clear line was found. These are two-dimensional estimates. Trees, vehicles, heights, bridges and roof overhangs affect the actual picture.
 * **Source footprints** include all 5,785 [original records](footprint-sources.md). Intersections above 0.25 m² link them to the assembled roofs. Intersections are geometric, so a source ring can overlap several new roofs and one roof can span several original units. The 69 original rings without a surviving overlap correspond to four metro records, 35 湖景居, seven A区, four C区, twelve E区, one 月明轩 and six 康怡雅园 records in the district replacement sets.
 * **Street references** use approximate registration. A camera within 45 m of a footprint can face a different building or be on another street. The address and the number of floors are only as reliable as the evidence for that site. The camera links allow comparisons at street level.
 

@@ -4,7 +4,7 @@ import {dquPlants} from './dqu-plants.js';
 import {fitHupan,laneX} from './hupan-site.js';
 import {hupanEnv} from './hupan-kit.js';
 import {hupanWest,hupanWestDoor} from './hupan-west.js';
-import {hupanEast,hupanEastDoor,hupanEastGarage} from './hupan-east.js';
+import {hupanYard,hupanEast,hupanEastDoor,hupanEastGarage} from './hupan-east.js';
 import {hupanRoof,hupanHeight} from './hupan-roofs.js';
 import {hupanFurniture} from './hupan-furniture.js';
 import {hupanTerrace} from './hupan-terrace.js';
@@ -80,8 +80,8 @@ function garden(env,s){
   const {block,walls}=env;
   const {outer,back,pitch,x,z,depth,front:f,foundation,deck,index}=s;
   const L=Math.abs(back-outer),b=-depth/2,mid=b-L/2;
-  const paving=['#dec9ac','#d2baa0','#d2bfac','#d3c9b9','#bcae98'];
-  block(0,foundation,mid,pitch-.06,deck-foundation,L,paving[index%5],'pave');
+  const [surface,tone]=hupanYard(s);
+  block(0,foundation,mid,pitch-.06,deck-foundation,L,tone,surface);
   if(s.pool)pool(env,s);
   if(f>0)hupanTerrace(env,s);
   else{

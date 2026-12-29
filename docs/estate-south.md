@@ -1,0 +1,34 @@
+# 祈福新邨 · South and central streets
+
+## 湖畔豪庭 and the west shore
+
+Walk west from [环湖西路](../index.html#survey/237/442/270/-7/68/1.8) between the two posts and under the vines. Follow the walls to 豪景西路. Turn south and take the next path east to [the cream booth](../index.html#survey/239/521/252/-6/65/2.4). Both passages meet the same street. A desktop and phone playthrough followed this loop on foot.
+
+### What the camera resolves
+
+All eight Baidu views below are from 2 May 2017. The camera coordinates use Baidu Mercator metres. For this local comparison, map them approximately to game metres with x = (X − 12616534) / 1.087 and z = (2611355 − Y) / 1.081. Repeated portal and wall patterns make any single panorama ambiguous. The pair of open gates, the next stretch of closed fencing and the southern entrance [marked 湖景居](lakeview-passage.md) establish their order. The road centre in the panoramas lies about 2–4 m west of the game road. The model uses the road and garden ends for placement.
+
+| Connection | Adjacent angles | Decision |
+| --- | --- | --- |
+| Road 716, z ≈ 442 | [Approach](https://map.baidu.com/@12616789.36,2610879.79,19z#panoid=09004800121705021606440209B&panotype=street&heading=270&pitch=-8) and [crossing](https://map.baidu.com/@12616789.36,2610872.2,19z#panoid=09004800121705021606427699B&panotype=street&heading=270&pitch=-8) | Added capped piers, trailing vines, planters, paving and two steel posts. The photograph shows an additional middle post. The game leaves its centre clear. |
+| Next east garden opening, z ≈ 524 | [Booth](https://map.baidu.com/@12616789.39,2610784.39,19z#panoid=09004800121705021606272719B&panotype=street&heading=270&pitch=-8) and [flanking wall](https://map.baidu.com/@12616788.51,2610796.46,19z#panoid=09004800121705021606292079B&panotype=street&heading=270&pitch=-8) | Extended the path through the grass, cut the kerb, shifted a parked car and replanted the verge. The booth sits south of the walk. Its dimensions, roof finish, vine shape and exact alignment are estimates. |
+| z ≈ 609 and 779 | [Dark gate](https://map.baidu.com/@12616790.27,2610693.39,19z#panoid=09004800121705021606123959B&panotype=street&heading=270&pitch=-8), [stonework](https://map.baidu.com/@12616790.27,2610701.56,19z#panoid=09004800121705021606136739B&panotype=street&heading=270&pitch=-8), [southern planting](https://map.baidu.com/@12616790.29,2610517.0,19z#panoid=09004800121705021605457119B&panotype=street&heading=270&pitch=-8) and [return](https://map.baidu.com/@12616790.3,2610506.49,19z#panoid=09004800121705021605442409B&panotype=street&heading=270&pitch=-8) | No comparable paved continuation visible. Kept the existing in-game passages without adding a street entrance. Current access remains unknown. |
+
+### What the drone resolves
+
+Andy’s [24 May 2022 Bilibili flight](https://www.bilibili.com/video/BV1bR4y1w7YC/) looks south towards 倚湖湾 at [00:35](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=35). The later pass looks west while travelling north. At [01:21](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=81) the final broad garden next to the raised crossing is grass. Both modes now show that lawn. Compare [the southern row](../index.html#survey/254/827/264/-34/58/46) with the dark roof decks, pale rooflights and side walls.
+
+At [01:45](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=105), [02:01](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=121), [02:25](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=145) and [03:04](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=184), the pools, walls and gaps divide the two long villa rows. Compare the [central aerial](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/18/113886/213592). Compact mode previously showed continuous lawn. It now uses the [same estimated plots](hupan.md), 46 basin outlines and boundaries as the detailed model, including the transverse, round and L-shaped pools. The [rear courts](../compact-hupan-courts.js) use existing materials. The [gate extensions](../lakeview-north-gates.js) reuse the older vine arch. No film or panorama files ship with the game.
+
+## Other streets checked
+
+The road numbers below refer to the [estate survey](estate-survey.md). A nearby camera can show only the mouth of a street. The checked sources did not justify moving the following buildings or adding connections.
+
+| District | Evidence and limits |
+| --- | --- |
+| 湖景居 | The terraces west of the villas appear behind the rooflights in the same flight. The [May 2017 view along 湖景路](https://map.baidu.com/@12616658.96,2610662.78,19z#panoid=09004800011705030935097849B&panotype=street&heading=270&pitch=0) and [aerial tracing](hujing-evidence.md) support the repeating rows. Kept roads 16, 622, 647, 650, 652–671 and the 366 stair sections. Photographs at the street ends cannot settle individual yard alterations. |
+| E区 and 翠湖居 | Reviewed roads 651, 675–682, including the camera gap on 湖景径. The [parallel street](https://map.baidu.com/@12616655.38,2611122.39,19z#panoid=09004800011705030936192289B&panotype=street&heading=90&pitch=0) screens the courtyards. The [roof count and local photographs](equ-evidence.md) support the four building types. Retained the inner lane and estimated porches. |
+| 绿怡居 | Roads 585–599 span different housing types. Kept the [four-storey rows](luyi-site.md) on the southern streets and the [separate northern group](qinglu-evidence.md). The [street comparisons](luyi-streets.md) resolve building breaks better than individual gate widths. |
+| 绿怡花园 and 千色园 | Checked lanes 625 and 627–643, especially the seventh lane 638. [North](https://map.baidu.com/@12616789.11,2611436.9,19z#panoid=09004800011705030931134169B&panotype=street&heading=270&pitch=-8) and [south](https://map.baidu.com/@12616789.11,2611421.81,19z#panoid=09004800011705030931152589B&panotype=street&heading=270&pitch=-8) views from 学院路 cannot resolve all its entrances. Retained the short lane and the [aerial plaza centre](qianse.md) near (120, −257). The [play area](park-walk.md) has stronger photographic coverage. |
+| 倚湖湾 | The flight establishes the southern skyline. Road 19 and [the link at 16座](yihu-link.md) already follow two camera sequences. The [bend north of the towers](https://map.baidu.com/@12617125.16,2610772.79,19z#panoid=09004800121705021551232509B&panotype=street&heading=90&pitch=0) has heavy tree cover. Retained the [graded parking on 624](parking-pose.md) and the adjusted [tower bases](shore-evidence.md). The far end of 624 remains weakly photographed. |
+| 祈福湖 | Reviewed the 620–621 and 环湖南路 perimeter against the [western walk](lake-walk.md), [new southwest connection](lake-recreation.md) and [south shelters](lake-access.md). Kept the island and east landing. The use of the circular structure and modern extent of the western parking still need confirmation. |

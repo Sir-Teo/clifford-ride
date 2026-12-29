@@ -1,6 +1,7 @@
 // The east end of the 湖景居 pedestrian connection through 湖畔豪庭.
 // The existing Hupan path reaches x=222. Its 2.084 m tread sits 146 mm
 // above the planting. Keep the same station and fall across the join.
+import {northGates,northGateLift,northGateCut,clearNorthGate} from './lakeview-north-gates.js';
 const axis=x=>697+(237.8-x)*.9/51.2;
 const half=x=>1.042+.412*Math.max(0,Math.min(1,(x-226.5)/6));
 const curb=z=>238.3-.7*(z-369.9)/500.2-4.5;
@@ -24,15 +25,16 @@ export function lakeviewPassagePlan(data){
     if(x===1857&&k===0&&z===6898)return [2251,7064,k,a];
     if(x===1921&&k===0&&z===6918)return [2241,6936,k,a];
     if(x===1758&&k===0&&z===6951)return [2239,7007,k,a];
-    return t;
+    return clearNorthGate(t);
   });
   return {...data,items,lakeviewPassage:true};
 }
 
 export function passageCut(x,z,id){
-  return id===621&&x<237&&z>681&&z<714;
+  return id===621&&x<237&&(z>681&&z<714||northGateCut(z));
 }
 export function passageLift(x,z){
+  if(z<540)return northGateLift(x,z);
   if(x<222||x>233.4||z<681||z>714||x>curb(z))return 0;
   if(Math.abs(z-axis(x))<=half(x))return .146;
   return x>230.05?.018+.154*(x-curb(z)+3.3)/3.15:0;
@@ -107,8 +109,8 @@ function pot(W,x,z,compact){
   W.solid(x,z,.56,.56);
 }
 
-function arch(W,compact){
-  const {box,ground,solid}=W,mid=axis(224.8),y=ground(224.8,mid)+.146;
+function arch(W,compact,mid=axis(224.8)){
+  const {box,ground,solid}=W,y=ground(224.8,mid)+.146;
   for(const s of [-1,1]){
     const z=mid+s*1.67;
     for(const x of [223.72,225.8]){
@@ -264,4 +266,5 @@ export function lakeviewPassage(W,compact){
   gardens(W,compact);
   arch(W,compact);
   markers(W);
+  northGates(W,compact,arch);
 }

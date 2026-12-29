@@ -8,7 +8,13 @@ export function stationTrip(roads){
   if(!r||r.one||r.n!=='湖景一街')return null;
   const start=r.len-7,end=r.len-90;
   const [x,z]=at(r,start),[X,Z]=at(r,end);
-  if(Math.hypot(X+379.9,Z-849.7)>.1||r.L.at(-2)>=end)return null;
+  // The western lane meets this stretch 18 m from the end. Allow its
+  // through node while rejecting a route that no longer follows the kerb.
+  if(Math.hypot(X+379.9,Z-849.7)>.1||Math.hypot(x+462.9,z-849.8)>.1)return null;
+  for(let i=1;i<r.L.length-1;i++)if(r.L[i]>end&&r.L[i]<start){
+    const [u,v]=r.p[i];
+    if(Math.abs((v-z)*(X-x)-(u-x)*(Z-z))>.1*(start-end))return null;
+  }
   return itinerary([{r,start,end}],{x,z},{x:X,z:Z},
     {en:'Hujing 1st Street · Station and hall',zh:'湖景一街 · 消防站东侧'});
 }

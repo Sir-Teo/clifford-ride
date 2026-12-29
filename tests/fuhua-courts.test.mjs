@@ -57,7 +57,7 @@ for(const compact of [true,false])test((compact?'compact':'full')+' · C gable f
   const site={...W,details:null,walls,fits,buf:k=>bufs[k]??=new W.Buf(),
     box:(...p)=>boxes.push(p),sign:(...p)=>signs.push(p),cyl(){}};
   fuhuaFronts(compact?northernSite(site):site);
-  assert.equal(walls.length,123);
+  assert.equal(walls.length,130);
   for(const [x,z,X,Z] of walls)for(let j=0;j<=60;j++){
     const {e}=nearRoad(x+(X-x)*j/60,z+(Z-z)*j/60);
     assert.ok(e>.3);
@@ -73,7 +73,34 @@ for(const compact of [true,false])test((compact?'compact':'full')+' · C gable f
     assert.equal(angle,Math.PI/2);
     assert.ok(boxes.some(([,X,Y,Z,,h])=>Z===z&&Math.abs(X-x-.238)<.001&&Math.abs(Y+h-y+.35)<.001));
   }
-  assert.equal(signs.length,2);
-  assert.ok(signs.every(s=>s[4]===Math.PI&&s[7].streetPlate));
+  assert.equal(signs.length,4);
+  assert.equal(signs.filter(s=>s[4]===Math.PI&&s[7].streetPlate).length,3);
+  assert.ok(signs.some(s=>s[4]===Math.PI/2&&s[7].streetPlate&&s[3]===-376.35));
   if(compact)assert.ok(signs.every(s=>s[7].pixelsPerMetre>=150));
+});
+
+test('the Seventh Street booth keeps the pavement open between the two C rows',()=>{
+  const walls=[],signs=[],parts=[],items=[];
+  const save=(...q)=>parts.push(q);
+  const site={...W,walls,fits:[],buf:()=>new W.Buf(),box:save,cyl:save,sign:(...q)=>signs.push(q)};
+  fuhuaFronts(site);
+  fuhuaTrees(W,items);
+  const bikes=items.filter(t=>t.k===5);
+  assert.equal(bikes.length,2);
+  for(const t of bikes){
+    assert.ok(nearRoad(t.x,t.z).e>1.5);
+    assert.ok(cquTrees().every(p=>p.k!==0||Math.hypot(p.x-t.x,p.z-t.z)>1.08));
+  }
+  assert.ok(parts.filter(([,x,,z])=>x>590&&x<596&&z> -369&&z< -365).length<75);
+  const blade=signs.find(([,x,,z])=>x<593&&z> -366&&z< -365);
+  const words=[];
+  blade[7].draw({strokeRect(){},fillText:t=>words.push(t)},240,84);
+  assert.ok(words.includes('C  第七街'));
+  // Person with a 0.38 m radius following the pavement past the booth
+  // and the paired circular signs towards the next row.
+  for(let z=-384;z<=-361;z+=.1)for(const [x,a,X,b] of walls){
+    const u=X-x,v=b-a;
+    const t=Math.max(0,Math.min(1,((595.46-x)*u+(z-a)*v)/(u*u+v*v||1)));
+    assert.ok(Math.hypot(595.46-x-t*u,z-a-t*v)>.38);
+  }
 });

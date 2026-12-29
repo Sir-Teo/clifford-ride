@@ -7,10 +7,18 @@ const bends=[[608.5,0],[610,.17],[614.5,1.13],[616.6,1.29],
   [630.1,1.21],[633.5,1.12],[646,.085],[649.2,0],
   [730.6,0],[731.7,.154],[734.85,1.11],[736.1,1.265],
   [752.2,1.174],[755,1.08],[768,.093],[771.3,0]];
+// The western ends of 481–497 are T junctions. Four already coincide
+// with bend stations to the nearest decimetre. Preserve those tangents.
+// Project onto 绿怡南路. A bend even 10 cm off that axis separates
+// the existing brick radius from the north kerb at 福怡路.
+export const westernMouth=[-456.3,90.2-20.6*.73/141.9];
+const branches=[[-456,143.2],[-455.8,184.7],[-455.5,228.4],[-455.3,272.2],
+  [-455,315.9],[-454.7,359.6],[-454.5,402.6],[-454.3,442.3],
+  [-454,482.2],[-453.8,526],[-453.5,567.8],[-452.8,689.9],[-452.1,812]];
 export function westernLane(p){
   if(p.join()!=='-456.3,90.2,-451.9,849.8')return p;
   const [[a,b],[c,d]]=p;
-  return [p[0],...bends.map(([z,s])=>[a+(c-a)*(z-b)/(d-b)-s,z]),p[1]];
+  return [westernMouth.slice(),...branches.map(p=>p.slice()),...bends.map(([z,s])=>[a+(c-a)*(z-b)/(d-b)-s,z]),p[1]].sort((a,b)=>a[1]-b[1]);
 }
 
 // Open the narrow footways at both ends. The western hedge follows

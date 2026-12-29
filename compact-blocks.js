@@ -11,6 +11,7 @@ import {funingEnd} from './funing-verge.js';
 // The compact renderer uses the assembled footprints, including replacements,
 // but puts the glazing, sills, railings and lit rooms on two small sheets.
 import * as T from './lib/three.module.min.js';
+import {hupanDeckTint} from './hupan-east.js';
 import {southLobby} from './horizon-south.js';
 import {eastLobby} from './horizon-east.js';
 import {northLobby} from './horizon-bend.js';
@@ -21,6 +22,7 @@ import {compactHuoli} from './huoli-fronts.js';
 import {compactWonderland} from './compact-wonderland.js';
 import {porchLight} from './compact-lanterns.js';
 import {wallSeed} from './architecture.js';
+import {westRowShell} from './west-front-row.js';
 import {towerIndex,towerWall,towerPaint,compactRooms} from './compact-towers.js';
 import {casement,sill,condenserFace} from './facade-detail.js';
 import {towerWalk} from './compact-tower-walks.js';
@@ -291,7 +293,7 @@ export function compactBlocks(tops,env){
   mats.compactTower=windows(true,night);
   mats.compactRoof=roofMaterial();
   for(const t of tops){
-    if(t.fuyi||isOffice(t,D)||isTerminal(t,D)||wenxingShell(t,D)||showroomShell(t,D)||
+    if(t.fuyi||westRowShell(t,D)||isOffice(t,D)||isTerminal(t,D)||wenxingShell(t,D)||showroomShell(t,D)||
         warehouseShell(t,D)||loadingShell(t,D)||warehouseWestShell(t,D)||logisticsShell(t,D))continue;
     const {p,lo,st}=t;
     const academy=st===7&&academyBlock(t,D);
@@ -343,7 +345,7 @@ export function compactBlocks(tops,env){
     if(y===undefined){
       y=top;
       const stair=row?.kind==='cqu'&&!site.pitched?site:null;
-      const rc=lin(stair?terraceColour(stair):st===4?'#8796a4':seed%2?'#c6c1b4':'#b5b2a9'),start=R.nv;
+      const rc=lin(gallery&&site.front<0?hupanDeckTint(site.index):stair?terraceColour(stair):st===4?'#8796a4':seed%2?'#c6c1b4':'#b5b2a9'),start=R.nv;
       if(academy&&(t.academy===766||t.academy===767))rings=schoolRings(p,sign,t.academy);
       slabVertices(R,rings?rings.flat():p,y,rc,stair);
       const vectors=ring=>ring.map(q=>new T.Vector2(...q));

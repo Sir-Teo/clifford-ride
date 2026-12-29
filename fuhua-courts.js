@@ -3,6 +3,7 @@
 // See docs/fuhua-courts.md for the breaks in the two runs.
 import {clippedHedge} from './street-hedge.js';
 import {bquGate} from './bqu-gardens.js';
+import {seventhBooth,seventhBikes,seventhCorner} from './fuhua-seventh.js';
 import {cquGate} from './cqu-gardens.js';
 
 const white='#fafbf9',coping='#e3e4df',rim='#babcb7';
@@ -162,6 +163,10 @@ export function fuhuaFronts(W){
   for(const run of fuhuaCourts(W)){
     pavement(W,run);
     boundary(W,run);
+    if(seventhCorner(run)){
+      seventhBooth(W,run);
+      directions(W,run.axis(run.a)-6.92,-376.35,Math.PI/2);
+    }
     if(run.side<0&&run.n===14)sixteenth(W,run);
   }
 }
@@ -171,6 +176,7 @@ export function fuhuaFronts(W){
 export function fuhuaTrees(W,items){
   const rows=fuhuaCourts(W);
   if(!rows.length)return;
+  if(rows.some(seventhCorner))seventhBikes(items);
   const lamps=items.filter(t=>t.k===3&&t.x>594&&t.x<612);
   let keep=0;
   for(const t of items){
@@ -221,10 +227,22 @@ function sixteenth({ground,box,cyl,sign,walls},run){
     }});
   // The earlier panorama shows the small red hydrant at the foot
   // of the paired round plates, outside the clipped return.
-  const X=run.axis(run.a)-5.16,Z=run.a-.43,Y=ground(X,Z);
+  const X=run.axis(run.a)-5.16,Z=run.a-.43;
+  directions({ground,cyl,walls,sign},X,Z,Math.PI);
+  const u=X+.156,v=Z-.35,H=ground(u,v)+.26,red='#bc3728';
+  for(const [base,height,r,R] of [[-.07,.29,.131,.115],[.22,.046,.153,.153],
+    [.266,.33,.102,.102],[.596,.065,.128,.12],[.661,.084,.113,.062],[.745,.046,.041,.041]])
+    cyl('metal',u,H+base,v,r,height,red,10,R);
+  box('metal',u,H+.397,v,.363,.124,.126,red);
+  for(const d of [-1,1])box('metal',u+d*.182,H+.382,v,.05,.154,.15,'#963126');
+  walls.push([u-.178,v,u+.178,v]);
+}
+
+function directions({ground,cyl,walls,sign},X,Z,yaw){
+  const Y=ground(X,Z);
   cyl('metal',X,Y-.11,Z,.036,2.7,'#357a62',9);
   walls.push([X-.055,Z,X+.055,Z]);
-  sign('',X,Y+1.975,Z-.05,Math.PI,.562,1.186,{day:.03,glow:.11,streetPlate:true,
+  sign('',X+.05*Math.sin(yaw),Y+1.975,Z+.05*Math.cos(yaw),yaw,.562,1.186,{day:.03,glow:.11,streetPlate:true,
     draw(g,w,h){
       g.scale(w/56,h/118);
       const disk=(y,r,c)=>{
@@ -237,11 +255,4 @@ function sixteenth({ground,box,cyl,sign,walls},run){
       disk(90,28,'#b93125');disk(90,23,'#f4f3ec');
       g.fillStyle='#202425';g.font='bold 27px sans-serif';g.fillText('20',28,91);
     }});
-  const u=X+.156,v=Z-.35,H=ground(u,v)+.26,red='#bc3728';
-  for(const [base,height,r,R] of [[-.07,.29,.131,.115],[.22,.046,.153,.153],
-    [.266,.33,.102,.102],[.596,.065,.128,.12],[.661,.084,.113,.062],[.745,.046,.041,.041]])
-    cyl('metal',u,H+base,v,r,height,red,10,R);
-  box('metal',u,H+.397,v,.363,.124,.126,red);
-  for(const d of [-1,1])box('metal',u+d*.182,H+.382,v,.05,.154,.15,'#963126');
-  walls.push([u-.178,v,u+.178,v]);
 }

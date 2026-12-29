@@ -5,7 +5,7 @@ import data from '../data/world.json' with {type:'json'};
 import {isTerminal,terminalTop,terminalBuses,terminalForecourt,stationWalk} from '../transport-site.js';
 import {makeTransportSides,transportMedian,boardingPaint,metroBeds,terminalApproach} from '../transport-sides.js';
 import {terminalTrip,terminalSpeed,terminalView,terminalLook} from '../transport-ride.js';
-import {rideable} from '../navigation.js';
+import {rideable,roadIndex} from '../navigation.js';
 
 W.setData(data);W.prepRoads();
 const building=W.D.buildings[38],p=W.pts(building[4]);
@@ -133,4 +133,16 @@ test('the arrows, stripe ends and service covers follow the two road grades',()=
     close(y,W.ground(x,z)+.169,.0001);
     assert.ok(W.roadGap(x,z)<0,`road paint at ${x}, ${z}`);
   }
+});
+
+test('road 725 keeps the northbound lane clear at the estate boundary',()=>{
+  const {nearRoad}=roadIndex(W.roads);
+  const q=nearRoad(761.1,-997.7);
+  assert.equal(q.r.i,725);
+  assert.ok(q.e< -1.17);
+  assert.equal(W.D.bays.some(([x,z])=>Math.hypot(x/10-761.1,z/10+997.7)<5),false);
+  const removed=W.D.items.filter(([x,z,k])=>z< -9700&&terminalForecourt({x:x/10,z:z/10,k}));
+  assert.deepEqual(removed,[[7611,-9977,4,307]]);
+  assert.equal(terminalForecourt({x:762.6,z:-997.1,k:3}),false);
+  assert.equal(terminalForecourt({x:761.1,z:-997.7,k:0}),false);
 });

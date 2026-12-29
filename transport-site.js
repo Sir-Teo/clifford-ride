@@ -21,6 +21,9 @@ export function terminalBuses(p,ground){
 // October 2025 boarding photographs show hardstanding and a white rail
 // between the opposing bus lanes. Keep the trees on the retail side.
 export function terminalForecourt({x,z,k}){
+  // A generated saloon on the north approach forces drivers onto the
+  // centreline just before the junction. No parking bay at this point.
+  if(k===4&&x===761.1&&z===-997.7)return true;
   if(k===0){
     if((x===763.9&&(z===-957.5||z===-963.3))||(x===764&&z===-968.7))return true;
     if(x===798.2&&z===-966.4||x===803.5&&z===-964.4||x===810.3&&z===-953.8)return true;

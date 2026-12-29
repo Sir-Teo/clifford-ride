@@ -47,11 +47,11 @@ test('Both offsets leave every junction in place and clear the two western walls
   const changed=[raw[0],[-451,851]];
   assert.equal(westernLane(changed),changed);
   assert.equal(lane.w,4.6);
-  assert.ok(lane.len>759.97&&lane.len<759.99);
+  assert.ok(lane.len>760.07&&lane.len<760.10);
   for(let j=481;j<=497;j++){
     const [x,z]=W.roads[j].p[0];
     const orig=-456.3+4.4*(z-90.2)/759.6;
-    assert.ok(Math.abs(xAt(z)-orig)<1e-9&&Math.abs(xAt(z)-x)<.1);
+    assert.ok(Math.abs(xAt(z)-orig)<.055&&Math.round(xAt(z)*10)===Math.round(x*10));
   }
   for(const [a,b] of [[608.5,649.2],[730.6,771.3]]){
     for(let z=a;z<b;z+=.125){
@@ -140,5 +140,34 @@ for(const compact of [true,false])test('Piers, grilles, cornices and paving stay
   for(const [a,b,c,d] of walls.filter(([x])=>x===-459.22||x===-168.94)){
     for(const [X,Z,k] of W.D.items)if(Math.abs(X/10-a)<2&&Z/10>b-1&&Z/10<d+1)
       assert.ok(seg(X/10,Z/10,[a,b],[c,d])[0]>(k<2?1:.7));
+  }
+});
+
+test('the two mouths, 17 side streets and the 青怡路 connection allow turns in both maps',async()=>{
+  const {roadFollower}=await import('../follower.js');
+  const {key}=await import('../route-graph.js');
+  const {restoreMap}=await import('../map-snapshot.js');
+  const {default:map}=await import('../data/map.json',{with:{type:'json'}});
+  const {cruiseRoad}=await import('../navigation.js');
+  const turns=[[6,498,0],[647,498,-1],[494,85,0]];
+  for(let i=481;i<=497;i++)turns.push([498,i,0]);
+  for(const roads of [W.roads,restoreMap(structuredClone(map)).roads]){
+    const advance=roadFollower(roads);
+    for(const [j,i,tip] of turns){
+      const main=roads[j],arm=roads[i],k=key(arm.p.at(tip));
+      const n=main.p.findIndex(p=>key(p)===k);
+      assert.ok(n>0&&n<main.p.length-1,'missing turn '+i+' at '+j);
+      const d=main.L[n],end=tip===0?0:arm.len;
+      for(const dir of [-1,1]){
+        const rider={r:main,d:d-dir,dir};
+        assert.ok(advance(rider,1.1,r=>r.i===i&&cruiseRoad(r),()=>0));
+        assert.equal(rider.r.i,i);
+        assert.equal(rider.d,end);
+      }
+      const back={r:arm,d:end,dir:tip===0?-1:1};
+      assert.ok(advance(back,.1,r=>r.i===j&&cruiseRoad(r),()=>0));
+      assert.equal(back.r.i,j);
+      assert.equal(back.d,d);
+    }
   }
 });

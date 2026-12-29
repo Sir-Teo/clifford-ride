@@ -104,7 +104,7 @@ export function zebraCrossings(roads){
   const qi=roads[6],arm=crossings.get(qi);
   if(qiRoad(qi)&&arm?.length===2){
     arm[1]=qiZebra;
-    if(qi.p[5]?.join()==='-313.3,89.5')arm.splice(1,0,westZebra,jointZebra);
+    if(qi.p.some(([x,z])=>x===-313.3&&z===89.5))arm.splice(1,0,westZebra,jointZebra);
     if(schoolTurn(roads)){
       arm.splice(1,0,westStripe);
       const r=roads[649];

@@ -11,6 +11,7 @@ import {drawEquHedges} from './equ-hedges.js';
 import {compactEquStairs} from './equ-stairs.js';
 import {equCars} from './equ-parking.js';
 import {fitHupan,laneX} from './hupan-site.js';
+import {compactHupanCourt} from './compact-hupan-courts.js';
 import {hupanPaths} from './hupan-paths.js';
 import {hupanRoad} from './hupan-road.js';
 import {hupanTrees} from './hupan-trees.js';
@@ -139,7 +140,10 @@ function lakeVillas(env,sites){
   const lots=sites.map(s=>fitHupan(s,ground));
   hupanRoad(env);
   if(env.roads.length)hupanPaths(env,lots);
-  for(const s of lots)approach(env,s);
+  for(const s of lots){
+    approach(env,s);
+    compactHupanCourt(env,s);
+  }
   const plants=hupanTrees(lots).filter(t=>t.hupanPlanter||t.k!==2||t.x>154&&t.x<176);
   for(const t of plants){
     const {x,z,y}=t,lo=ground(x,z);
@@ -148,7 +152,7 @@ function lakeVillas(env,sites){
       box('plain',x,lo-.16,z,.96,h-lo+.16,.96,'#bbb3a6');
       box('white',x,h-.06,z,1.02,.08,1.02,'#f0ede6');
       t.y=h;
-    }else if(x<154||x>176)t.y=lo;
+    }
   }
   return plants;
 }

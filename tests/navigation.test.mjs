@@ -77,7 +77,10 @@ test('fifteen shared garden junctions and the avenue approach match the fitted n
     // The approach leaves the old chord at the start of the angled
     // parking and meets the adjacent node on the same roundabout.
     if(i===67)expected.splice(6,0,[-315.8,-591.5]);
-    if(i===6)expected.splice(4,0,[-335,89.47],[-313.3,89.5],[-300,89.29]);
+    if(i===647)expected.splice(3,0,[-451.9,849.8]);
+    if(i===85)expected[0]=[-309.9,812-142.2*2.3/301.5];
+    if(i===494)expected.splice(1,0,[-309.9,812-142.2*2.3/301.5]);
+    if(i===6)expected.splice(4,0,[-456.3,90.2-20.6*.73/141.9],[-335,89.47],[-313.3,89.5],[-300,89.29]);
     if(i===7){
       expected.pop();
       expected.push([-153.8+6.5*38.4/284.2,-205],[-153.1,-200],[-154.4,-187],
@@ -92,7 +95,7 @@ test('fifteen shared garden junctions and the avenue approach match the fitted n
     if(i===576)expected.splice(0,1,[99.4,-466.5],[93,-466.5],[91.2,-466.4],[89.4,-465.9],
       [87.8,-465.2],[86,-464.2],[84.2,-463.2],[82.3,-462.3],[80.3,-461.7],...west576.slice(1).reverse());
     // Preserve both junctions when following the walk between rear gardens.
-    if(i===498)expected.splice(1,0,...westernLane(raw).slice(1,-1));
+    if(i===498)expected.splice(0,expected.length,...westernLane(raw));
     if(i===480)expected.splice(1,0,...courtPath);
     if(i===78)expected.splice(1,0,...sixthBends);
     if(i===460)expected.splice(1,0,...sixthLine.slice(1,-1));

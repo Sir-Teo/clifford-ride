@@ -11,7 +11,7 @@ const {roadH,nearRoad}=roadIndex(W.roads);
 const bays=data.bays.filter(([x,z,s])=>!blocksTravelLane(x/10,z/10,roadH,s/100));
 const shut=W.kerbCuts(bays);
 const qingyiInlets={
-  [-1]:[244.5,245.4,256.5,257.4,292.5,316.5],
+  [-1]:[244.5,245.4,259.5,260.4,292.5,316.5],
   1:[292.5,331.5,369.6,370.5]
 };
 

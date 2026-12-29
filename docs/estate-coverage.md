@@ -1,0 +1,84 @@
+# 祈福新邨 district and route checklist
+
+This pass covers the 24 named housing and commercial polygons of Clifford Estates, the public spaces between them, and the routes crossing the game boundary. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
+
+## Places to check in the game
+
+| Area | Evidence, decisions and open questions |
+| --- | --- |
+| [West and northwest](estate-west.md) | The 2021 panoramas and two aerial editions place a missing row opposite the yard. Follow its pavement from 祈福教育 to 汇智职业培训. The review also covers the western checkpoint, 祈福名都, 海晴居, 山泉居 and 迎风阁. |
+| [青怡居 north gate](qingyi-north-gate.md) | Four years of imagery show changes beside the pedestrian gate. Walk from 十街 to the booth, shelter and crossing. Cars stay on 鸿福路. |
+| [North and east](estate-northeast.md) | The new booth, umbrella, two-wheel parking and street plates face the Culture Club at 福华七街. The review includes 活力花园, 缤纷汇, 名望天下, A–D, 天湖居 and 半山臻品. Retain the known street frontage at the mall until there is evidence for the interior alley level. |
+| [市广路站](shiguanglu.md) | Compare the ramp, railings, stair landings and approach to Exit C on foot from path 561. The ramp dimensions come from photographs. |
+| [Central and southern districts](estate-south.md) | Compare the two villa passages, the upper roof details and the line of pools with the 2022 flight. Includes 湖景居, E区, 绿怡居, 绿怡花园, 千色园, 倚湖湾 and the lake circuit. |
+| [Southwest lake walk](lake-recreation.md) | From 环湖西路, take the new level link to both branches and the pale circular court. Its use remains uncertain. |
+| [湖畔豪庭](hupan.md#southern-approach-from-环湖南路) | The twin strips, lamps and end façade mark the turn from 环湖南路. Roof and garden checks use several adjacent frames, including the weathered end roof and lawn at 01:12–01:24. |
+| [Estate boundary and transit](estate-edges.md) | Includes the 23 other lines touching or crossing the ring, from the divided 福怡路 to the footways and bus approaches. |
+| [祈福大道](qifu-crossing.md) | The crossing, planted median and gate at 青怡六街 explain why a geometric intersection with one carriageway is insufficient evidence of a motor turn. Retain the [avenue approach](avenue-approach.md) and the [palm row](qifu-palm-row.md). |
+
+## 蝶舞轩 and 康怡居
+
+Starting on [绿怡南路](../index.html#survey/-456/82/180/-8/62/3), follow lane 498 south to [湖景一街](../index.html#survey/-452/856/0/-4/69/2.2). The 17 side streets are open in the model. Only four of the junctions had routing nodes. The lane now meets all 17 and both through roads. 康怡一街 also connects to the end of 青怡路. At both north and south approaches the new nodes follow the existing kerbs. The paired drain by the north mouth moves one paving section east so it clears the turn. The 83 m approach to the fire station still follows 湖景一街.
+
+* Compare the tree belt and car rows in [the northern tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227767/427176), [the short middle streets](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227772/427176) and [the southern approach](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227776/427176). The check covered XYZ rows 227767–227777 at zoom 19. Project east and south metre offsets from the game's WGS84 origin into Web Mercator before choosing a tile.
+* The [May 2017 views of the southern entry](kangyi-first.md), [two western offsets](kangyi-ends.md), [street list](kangyi-map.md) and [northern garden fronts](diewu-west.md) constrain the lane. The new links follow existing street ends within 11 cm of the parent line. Foliage hides many paths. This is an inference about continuity in the game, not confirmation of public access today. Keep the [fenced eastern ends](kangyi-streets.md) in place.
+* Tests exercise both directions of each turn in the live and saved road graphs. The desktop and phone walk follows the entire lane, turns 9 m into each side street, comes back to the lane and continues onto 湖景一街. No vehicle permissions changed.
+
+## Southwest and less visible links
+
+* **康怡雅园** has the largest concentration of private lanes without nearby imagery. Compare the [gate sightline from 福怡路](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705031015217909B&from=PC), [turning court](kornville-court.md), [pool](kornville-pool.md) and [north boundary](kornville-north.md). The tree belt, parked vehicles and utility tower are useful alignment points. Keep the current garden divisions and closed boundaries. Interior lane finishes and gate positions behind the walls are uncertain.
+* **月明轩, 倚云居 and 半山会所** share road 20. The [月明轩 stop](yue-stop.md), [gate and fire access](yiyun-street.md) and [two club bays](club-street.md) fit the trees, vehicle gaps, white towers and splitter in the May 2017 run. The [gate approach](https://map.baidu.com/@12615401.2,2610669.81,19z#panoid=09004800011705031025048559B&panotype=street&heading=241&pitch=-6) and [next opening](https://map.baidu.com/@12615374.73,2610725.04,19z#panoid=09004800011705031025142109B&panotype=street&heading=250&pitch=-5) have different foregrounds. Keep the two openings distinct. The reported local camera offset of up to 7 m makes a further shift to the gate or ramps speculative.
+* The [public account archive](wechat-sources.md#祈福新邨-and-祈福新闻中心) helps identify local publishers. Public searches did not resolve conditions in the gated courts. Do not infer contemporary gate operation from old photos, property marketing or a nearby station listing.
+
+## Route inventory
+
+Each of the 278 lines wholly inside the ring is counted once, by midpoint. Each of the 4,647 assembled roofs wholly inside is grouped by centroid. Where game zones overlap, the first matching zone in map order wins. A zero can mean that the entrance road runs along the boundary. The northeast review also counts streets overlapping an area, so its figures need not equal the midpoint counts here.
+
+The two gap columns flag roofs without a reviewed Baidu camera within 45 m and roads without one within 14 m. The 19,493 archived camera records include different dates and adjacent angles. Proximity alone cannot establish visibility. The estate has 940 roof gaps and 56 road gaps. Start a later imagery pass with the numbered gaps below. The original map and street photographs stay out of the game bundle.
+
+| Area | Roofs | Roof gaps | Lines | Road and path IDs | Line gaps |
+| --- | ---: | ---: | ---: | --- | --- |
+| 康怡雅园 | 222 | 187 | 18 | 453, 475–477, 1093–1106 | 453, 1093–1106 |
+| 海晴居 | 77 | 16 | 22 | 454–474, 478 | — |
+| 山泉居 | 47 | 8 | 4 | 12–13, 15, 22 | — |
+| 活力花园 | 12 | 5 | 0 | — | — |
+| 青怡居 | 166 | 105 | 8 | 68, 77–78, 90, 92, 479, 573–574 | 68, 77, 90, 573–574 |
+| 康怡居 | 163 | 110 | 26 | 21, 85, 253, 447, 480–498, 617–619 | 253, 447, 482–484, 486–489, 491–493, 495–497, 617–618 |
+| 湖景居 | 375 | 153 | 22 | 16, 650, 652–671 | — |
+| 祈福缤纷汇 | 25 | 7 | 0 | — | — |
+| A区 | 1035 | 0 | 5 | 672, 689–692 | — |
+| C区 | 590 | 30 | 9 | 263, 684–686, 693–697 | — |
+| B区 | 738 | 0 | 9 | 251, 258–259, 261, 699–703 | — |
+| D区 | 266 | 0 | 5 | 704, 706–709 | — |
+| 天湖居 | 13 | 0 | 1 | 241 | — |
+| 湖畔豪庭 | 83 | 1 | 5 | 10, 715–716, 719–720 | — |
+| 倚湖湾 | 30 | 0 | 5 | 5, 19, 330–331, 623 | — |
+| 祈福·半山臻品 | 3 | 1 | 0 | — | — |
+| 祈福名都 | 11 | 2 | 0 | — | — |
+| 绿怡花园 | 136 | 54 | 19 | 626–644 | 638, 644 |
+| 倚云居 | 6 | 0 | 0 | — | — |
+| 迎风阁 | 8 | 6 | 1 | 14 | — |
+| 绿怡居 | 424 | 187 | 21 | 575–580, 585–599 | — |
+| 祈福·名望天下 | 5 | 2 | 1 | 616 | 616 |
+| E区 | 65 | 10 | 11 | 651, 673–682 | 674, 681–682 |
+| 活力花园二期 | 2 | 0 | 0 | — | — |
+| Other estate ground | 145 | 56 | 86 | 4, 6–9, 11, 17–18, 20, 48, 67, 119–120, 174, 192, 240, 243, 245–246, 267–268, 282, 332–333, 408–409, 435–437, 439–440, 538, 568–571, 581–584, 600–615, 620–622, 624–625, 645–648, 683, 698, 705, 713–714, 717–718, 721–724, 727, 1049, 1107–1114 | 408, 439, 581–584, 713–714, 1107–1108, 1110, 1112–1113 |
+
+The additional boundary lines are 191, 224, 230, 242, 280, 286, 318, 320–321, 327, 449–450, 536, 561, 567, 649, 687–688, 725–726, 801, 803 and 838. Only 688 has no nearby reviewed camera.
+
+Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Links lead to source material held by the respective publishers.
+
+## Repeating the route checks
+
+Generate a fresh [local survey](estate-survey.md) after a road or footprint edit. From the project root, with a local server in `RIDE_URL` and Playwright available, run the following checks.
+
+```sh
+node tools/compact-map.mjs --check
+node --test tests/kangyi-ends.test.mjs tests/qingyi-junction.test.mjs tests/routing.test.mjs
+QUALITY=compact node tools/estate-rides.cjs > /tmp/estate-compact.json
+QUALITY=full node tools/estate-rides.cjs > /tmp/estate-full.json
+node tests/estate-links.cjs
+WEBKIT=1 node tests/estate-links.cjs
+```
+
+Both profiles completed all 556 pedestrian directions without retries in the static obstacle check. The crossing windows and permitted vehicle directions are covered [separately](estate-edges.md#repeating-the-checks). The western turn test reached 湖景一街 in one scene in both browsers. The largest single height change on that route was 2.4 cm. Route lengths for all 380 ordered pairs of map destinations match the independent shortest-distance calculation. The aggregate length fell by about 6.04 km. This figure sums different trips, many on the same streets.

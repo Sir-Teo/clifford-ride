@@ -37,10 +37,10 @@ test('both maps route across the junction, motor traffic stays on 绿怡南路',
   const baked=restoreMap(structuredClone(map));
   assert.deepEqual(baked.roads[6],r);
   for(const network of [roads,baked.roads]){
-    const advance=roadFollower(network),main=network[6],d=main.L[5];
+    const advance=roadFollower(network),main=network[6],d=main.L[6];
     for(const dir of [-1,1])for(const i of [85,479]){
       const arm=network[i],exit=i===85?arm.len:0;
-      assert.deepEqual(main.p[5],i===85?arm.p.at(-1):arm.p[0]);
+      assert.deepEqual(main.p[6],i===85?arm.p.at(-1):arm.p[0]);
       const f={r:main,d:d-dir,dir};
       assert.ok(advance(f,1.1,q=>q.i===i&&cruiseRoad(q),()=>0));
       assert.equal(f.r.i,i);

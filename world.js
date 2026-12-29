@@ -147,7 +147,7 @@ import {rowOpening,rowVerge} from './kangyi-rows.js';
 import {slotVerge,slotOpening} from './kangyi-slots.js';
 import {northVerge,northOpening} from './kangyi-north.js';
 import {kangyiOpening} from './kangyi-third.js';
-import {endVerge,endOpening,westernLane} from './kangyi-ends.js';
+import {endVerge,endOpening,westernLane,westernMouth} from './kangyi-ends.js';
 import {endRoof,endPlanting} from './diewu-ends.js';
 import {planDiewuDoors} from './diewu-doors.js';
 import {walkupPlan,walkupTrim,balconyKey,walkupPanels,walkupIron,dryingRack} from './diewu-elevation.js';
@@ -980,6 +980,18 @@ export function prepRoads(overlay=junctions){
     // Join the two directions on 青怡路 without moving the ends of the through road.
     if(i===6&&D.qiJunction&&raw[3]?.join()==='-476.9,90.2'&&raw[4]?.join()==='-185.6,88.7')
       raw.splice(4,0,[-335,89.47],[-313.3,89.5],[-300,89.29]);
+    // Both mouths of the lane behind 蝶舞轩 and the end of 青怡路.
+    if(D.kangyiEnds){
+      if(i===6&&raw[3]?.join()==='-476.9,90.2'&&raw[4]?.join()==='-335,89.47')raw.splice(4,0,westernMouth.slice());
+      if(i===647&&raw[2]?.join()==='-150.5,849.5'&&raw[3]?.join()==='-469.9,849.8')raw.splice(3,0,[-451.9,849.8]);
+      // Project the side road onto the straight kerb so the north-side
+      // landings still meet the pavement at their surveyed elevations.
+      if((i===85||i===494)&&D.roads[85]?.[5][1]===8110&&D.roads[494]?.[5].join()==='-4521,8120,-1506,8097'){
+        const joint=[-309.9,812-142.2*2.3/301.5];
+        if(i===85)raw[0]=joint;
+        else raw.splice(1,0,joint);
+      }
+    }
     // The north gate meets the through road between its existing nodes.
     // Use the same decimetre key as the end of 青怡路 in both networks.
     if(i===67&&D.qiTenth&&raw[5]?.join()==='-301.1,-591.5'&&raw[6]?.join()==='-374.7,-591.6')
@@ -1268,7 +1280,7 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
       else if(D?.kangyiFirst&&r.i===494&&side>0&&d===28.5)yield d-3;
       // Two mouths immediately south of the second tree flare.
       else if(villa&&side>0&&d===1462.5)yield 1456.5;
-      else if(qingyi&&side<0&&d===253.5)yield* [244.5,256.5];
+      else if(qingyi&&side<0&&d===253.5)yield* [244.5,259.5];
       else if(qingyi&&side<0&&d===331.5)yield 316.5;
       else if(!hillside||d>=561.45&&d<=790)yield d;
     }
@@ -1316,7 +1328,7 @@ export function streetDrains(r,shut,emit=drawDrain,compact=false){
     // The paired grates are under a metre apart. Bias them
     // towards the wide end of the outer triangle to keep both on it.
     const batch=buf('kerb',x,z);
-    if(fork||villa&&side>0&&d===1456.5||qingyi&&(side<0?(d===244.5||d===256.5):d===370.5)){
+    if(fork||villa&&side>0&&d===1456.5||qingyi&&(side<0?(d===244.5||d===259.5):d===370.5)){
       for(const offset of [-.45,.45]){
         const u=offset-.45*side;
         emit(batch,(a,b)=>point(u+a,b),d+u,side);
