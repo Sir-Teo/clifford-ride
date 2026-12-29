@@ -8,14 +8,15 @@ import {makeSchoolSports,schoolSportsPlan} from '../school-sports.js';
 import {deckPassage,schoolDeckHeight,schoolGarage,fieldGate} from '../school-garage.js';
 import {academyLift} from '../academy-site.js';
 import {followCamera} from '../third-person.js';
+import {bendGardens} from '../school-bend.js';
 
 W.setData(data);
 W.prepRoads();
 const deck=createDeck(W),level=schoolDeckHeight(W.ground);
 const raised=campusStops.filter(t=>deck.contains(t.x,t.z));
 
-test('only the six raised starts use the athletics deck and have full camera travel',()=>{
-  assert.deepEqual(raised.map(t=>t.id).sort(),['courts','field','jump','tennis','track','volleyball']);
+test('only the seven raised starts use the athletics deck and have full camera travel',()=>{
+  assert.deepEqual(raised.map(t=>t.id).sort(),['bend','courts','field','jump','tennis','track','volleyball']);
   const camera=followCamera(deck.clear);
   for(const t of raised){
     const {x,z,h}=t;
@@ -36,6 +37,22 @@ test('only the six raised starts use the athletics deck and have full camera tra
   assert.equal(deck.height(305,-400),W.ground(305,-400));
   const stale=createDeck({...W,D:{...W.D,areas:[]}});
   assert.ok(!stale.contains(305,-460)&&!stale.safe(305,-460)&&!stale.clear(305,-460));
+});
+
+test('both pergolas have an open entry and aisle, with room for lane eight on the bend',()=>{
+  for(const {left,right,axes,posts,beds} of bendGardens){
+    for(const {x,z,w,d} of [...posts,...beds]){
+      assert.ok(!deck.safe(x,z)&&!deck.clear(x,z));
+      assert.ok(Math.hypot(Math.abs(x-305.5)-w/2,z-d/2+451.5)>46.83);
+    }
+    const x=(axes[2]+axes[3])/2;
+    for(let z=-418.3;z< -406;z+=.1)assert.ok(deck.safe(x,z)&&deck.clear(x,z));
+    for(let u=left;u<right;u+=.1)assert.ok(deck.safe(u,-406.23)&&deck.clear(u,-406.23));
+  }
+  for(let i=0;i<=360;i++){
+    const a=Math.PI*i/360;
+    assert.ok(deck.safe(305.5+46.5*Math.cos(a),-451.5+46.5*Math.sin(a)));
+  }
 });
 
 test('deck keeps the player and camera inside both railings, including the divider',()=>{

@@ -3,6 +3,7 @@
 import {gallerySlabs,stairwell} from './school-stairs.js';
 import {frontX,frontZ,classX,hallEnd,floors,studioDoors,lastFloor,steps} from './international-plan.js';
 import {roomDoors} from './school-entries.js';
+import {welcomeHall} from './school-welcome.js';
 import {pi,pearl,trim,steel,ink,paint} from './school-fittings.js';
 
 const jade='#087d78',red='#91352c',oak='#c89c68',blue='#163468',gold='#f6cf57';
@@ -271,12 +272,15 @@ export function makeInternationalHall(W,storey=0){
     b(side-.148,.842,z,.093,1.73,5.66,oak);
     b(side-.206,.895,z,.034,1.612,5.542,j===1?'#bd443a':floorInk[storey]);
     for(let i=0;i<8;i++){
+      // Four spaces next to the welcome poster hold the guidance chart.
+      if(!upper&&j===0&&i>=4)continue;
       const u=z+(i-3.5)*.672;
       if(j%2)panel('exhibit',side-.231,1.053,u,.552,1.3,-pi/2,pearl,crop(i*128,718,126,302));
       else for(const k of [0,1])panel('exhibit',side-.231,.964+k*.748,u,.555,.682,-pi/2,pearl,crop((j?7-i:i)*128,404+156*k,126,154));
     }
   }
   if(upper)return;
+  welcomeHall(W,crop,rooms);
   for(let i=0;i<8;i++){
     const z=-4.29,x=.42+i%4*.397,h=1.77-.529*Math.floor(i/4);
     b(x,h,z,.381,.489,.038,ink);

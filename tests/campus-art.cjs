@@ -103,7 +103,7 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact',shots=pr
       assert.equal(await p.getAttribute('#xueyuan','aria-pressed'),'true',s);
     }
     await p.click('#grounds');
-    for(const [id,k] of [['skylights',.78],['dormpath',.806],['lightwell',.812]]){
+    for(const [id,k] of [['skylights',.78],['dormpath',.806],['lightwell',.812],['wicket',.88],['bend',.9]]){
       await p.click('[data-site="'+id+'"]');
       const start=await tick(12);
       await p.click('#openLens');
@@ -146,6 +146,6 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact',shots=pr
     assert.ok(await p.isVisible('#hud'));
     await snap('after-rain');
     assert.deepEqual(failures,[]);
-    console.log(apple?'WebKit':quality,'15 street walks and 15 Open Day starts, all directory frames, three camera presets, photo export and return passed');
+    console.log(apple?'WebKit':quality,'15 street walks and 15 Open Day starts, all directory frames, five camera presets, photo export and return passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

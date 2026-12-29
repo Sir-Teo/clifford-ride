@@ -2,9 +2,11 @@
 
 [Explore Qifu](https://teozeng.dev/clifford-ride/) opens a 3D aerial view of Clifford Estates in Panyu. Drag to pan, pinch or scroll to zoom, then choose **Walk** to start near the centre. **Places** opens the destination list.
 
-[Walk into Clifford School](https://teozeng.dev/clifford-ride/#walkschool). Start on the circular lawn, head up the two steps and walk through the open teal door. Keep walking through the classroom and reading gallery to the courtyard. Step up to a labelled door to enter a room. Follow the compass back to the exit mat to leave. Tap the minimap or press **E** for [35 outdoor starts](docs/campus-grounds.md) and [25 rooms and courtyards](docs/school-tour.md). Try the [track](https://teozeng.dev/clifford-ride/#campus/track), [International Building](https://teozeng.dev/clifford-ride/#campus/international) or [pool](https://teozeng.dev/clifford-ride/#campus/pool).
+[Walk into Clifford School](https://teozeng.dev/clifford-ride/#walkschool). Start on the circular lawn, head up the two steps and walk through the open teal door. Keep walking through the classroom and reading gallery to the courtyard. Step up to a labelled door to enter a room. Follow the compass back to the exit mat to leave. Tap the minimap or press **E** for [37 outdoor starts](docs/campus-grounds.md) and [25 rooms and courtyards](docs/school-tour.md). Try the [track](https://teozeng.dev/clifford-ride/#campus/track), [International Building](https://teozeng.dev/clifford-ride/#campus/international) or [pool](https://teozeng.dev/clifford-ride/#campus/pool).
 
 [Four school photographs in 3D](docs/campus-grounds.md#four-photographs) · Visit the [skylights](https://teozeng.dev/clifford-ride/#campus/skylights), [pink tile path](https://teozeng.dev/clifford-ride/#campus/dormpath), [tiled courtyard](https://teozeng.dev/clifford-ride/#campus/lightwell) and [alumni assembly](https://teozeng.dev/clifford-ride/#school/stage/7). Tap the camera or press **P** before moving at the first three stops to frame the view.
+
+[The 公众号 source guide](docs/wechat-sources.md) compares public photos with the game. Open [Gate 5 from 学院路](https://teozeng.dev/clifford-ride/#gatefivefront) or [the south bend from above](https://teozeng.dev/clifford-ride/#southbend) and choose **Walk nearby**. For a closer look, start at the [pedestrian gate](https://teozeng.dev/clifford-ride/#campus/wicket) or [trackside pergolas](https://teozeng.dev/clifford-ride/#campus/bend). Press **P** to frame the view or walk straight ahead.
 
 [Follow the gold line from 学院路 to 510](https://teozeng.dev/clifford-ride/#walkto/510). To pick another classroom, press **E** or tap the minimap. Select **Open Day**, then **Walk from Xueyuan Rd** and choose a picture. The distance counts down to the next turn.
 
@@ -18,7 +20,7 @@ Choose **Map** for the [street map](https://teozeng.dev/clifford-ride/?quality=e
 
 Search **Photo views** or **实景视角** for the twelve modelled viewpoints, including the No. 2 gate, courtyard, balconies and the phone panorama. Tap the camera beside the location name. Tap the scene to hide or restore the controls. The hedge walk and laundry balconies have approximate locations. **Map** brings you back to the camera position.
 
-Zoom to street level for camera symbols, or search for a landmark in English or Chinese. The map also indexes 186 model viewpoints in 15 groups. Try **Twin sails** or **双帆亭** on the south shore of Clifford Lake. The camera looks back from the water. Either walk button starts you on the pavement by the entrance. Head north for 64 metres to reach the rail.
+Zoom to street level for camera symbols, or search for a landmark in English or Chinese. The map also indexes 188 model viewpoints in 15 groups. Try **Twin sails** or **双帆亭** on the south shore of Clifford Lake. The camera looks back from the water. Either walk button starts you on the pavement by the entrance. Head north for 64 metres to reach the rail.
 
 **Fly** opens the 3D aerial view. Use **Resume** to return to your position. **Map** opens the searchable street map. On a keyboard, use the arrow keys, + and − to explore the map, / to search and R to walk. The route icon opens the route planner.
 

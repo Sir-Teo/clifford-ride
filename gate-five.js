@@ -1,11 +1,11 @@
 // Along 学院路 at 5号门. Compare the street tiles in docs/gate-five.md.
 // The leaves are wheeled north for the modelled Open Day. The narrower
 // south entrance is also open, with its pickets folded against the fence.
-import {CylinderGeometry} from './lib/three.module.min.js';
+import {CylinderGeometry,SphereGeometry,RepeatWrapping} from './lib/three.module.min.js';
 import {topiary} from './xueyuan-planting.js';
 
 const ivory='#f1f0e6',sand='#d4cdbc',shade='#a8a596',ink='#283137';
-const steel='#a6aeb0',iron='#243238',gold='#b28e55';
+const steel='#a6aeb0',iron='#243238';
 const up=[0,1,0],uv=[[0,0],[1,0],[1,1],[0,1]];
 
 // Retain six of the old scatter trees cleared for the paving. Set their
@@ -47,72 +47,166 @@ export function diagonalCone(W,x,z,colour,base=.148){
   W.solid(x,z,.35,.35);
 }
 
-function pier(W,x,z){
+// The February 2024 photograph resolves the old dark circles as caged
+// lamps. Keep their opal lenses lit at dusk without adding point lights.
+function bulkhead(W,x,y,z){
+  const {mats,night,put,at,V,beam}=W;
+  if(mats?.white&&night&&!mats.gateOpal){
+    const m=mats.gateOpal=mats.white.clone();
+    m.emissive.setHex(0xffedbf);m.emissiveIntensity=0;
+    night.push([m,1.69]);
+  }
+  put('metal',new CylinderGeometry(.106,.106,.04,20),at(x-.017,y,z,Math.PI/2,Math.PI/2),iron);
+  put(mats?.gateOpal?'gateOpal':'white',new SphereGeometry(.094,14,10),
+    at(x-.034,y,z,0,0,0,[.761,1,1]),'#e1dfd3');
+  // Two hoops meet over the centre of the curved lens.
+  for(const cross of [false,true]){
+    const node=i=>{
+      const t=i*Math.PI/8,d=.097*Math.cos(t);
+      return V(x-.034-.078*Math.sin(t),y+(cross?0:d),z+(cross?d:0));
+    };
+    for(let i=0;i<8;i++)beam('metal',node(i),node(i+1),.009,.009,iron);
+  }
+}
+
+function blueFive(g,w,h){
+  g.scale(w/128,h/128);
+  g.beginPath();g.arc(64,64,58,0,Math.PI*2);
+  g.fillStyle='#fbfbf5';g.fill();
+  g.strokeStyle='#003fac';g.lineWidth=10;g.stroke();
+  g.fillStyle='#003fac';g.font='bold 105px Arial, sans-serif';
+  g.textAlign='center';g.textBaseline='middle';g.fillText('5',64,70);
+}
+
+function pier(W,x,z,numbered){
   const y=W.ground(x,z)+.148;
   const p=(h,w,d,c)=>W.box('plain',x,y+h,z,w,d,w,c);
-  p(-.264,.491,2.297,ivory);
-  p(-.062,.551,.217,shade);
-  p(.155,.533,.046,sand);
-  p(1.938,.54,.034,shade);
-  p(1.972,.596,.09,sand);
-  p(2.062,.691,.073,ivory);
-  p(2.135,.613,.053,sand);
-  // Dark plaques on the street side. Their detail cannot be read in
-  // the capture. A narrow brass surround frames a plain dark insert.
-  const disc=(offset,r,col)=>W.put('metal',new CylinderGeometry(r,r,.026,16),
-    W.at(x-offset,y+1.64,z,Math.PI/2,Math.PI/2),col);
-  disc(.255,.114,gold);disc(.271,.096,iron);
-  W.solid(x,z,.55,.55);
+  p(-.264,.434,2.599,ivory);
+  p(-.117,.45,.158,'#bcbab1');
+  p(2.182,.439,.146,'#dfc2b6');
+  p(2.328,.471,.047,sand);
+  p(2.375,.53,.039,shade);
+  p(2.414,.646,.041,sand);
+  p(2.455,.777,.091,ivory);
+  // The white rectangular courses are narrower than the square backing.
+  const B=W.buf('white',x,z);
+  for(let j=0;j<24;j++){
+    const lo=y+.04+j*.089,hi=lo+.086,tint=W.lin(j%3?'#f8f6ef':'#f1eee5');
+    const pt=(h,d)=>[x-.22,h,z+d];
+    B.quad(pt(lo,-.202),pt(lo,.202),pt(hi,.202),pt(hi,-.202),[-1,0,0],uv,tint,
+      undefined,j<2?[.57,.57,.83,.83]:undefined);
+  }
+  bulkhead(W,x-.22,y+2.046,z);
+  if(numbered)W.sign('',x-.225,y+1.773,z,-Math.PI/2,.348,.348,
+    {streetPlate:true,pixelsPerMetre:376,glow:.145,draw:blueFive});
+  W.solid(x,z,.45,.45);
 }
 
 function wicket(W,x,z){
-  const y=W.ground(x,z)+.148;
-  for(const h of [.21,1.54]){
-    W.box('metal',x+.215,y+h,z,.116,.106,.153,steel);
+  const {ground,box,beam,V}=W,y=ground(x,z)+.148;
+  for(const h of [.21,1.64]){
+    box('metal',x+.211,y+h,z,.116,.106,.153,steel);
     W.cyl('metal',x+.247,y+h-.023,z-.077,.039,.154,ink,8);
   }
-  for(const h of [.097,.342,1.451,1.654])
-    W.box('metal',x+.902,y+h,z-.079,1.354,.046,.063,iron);
-  for(let i=0;i<=10;i++){
-    const heavy=i===0||i===10;
-    W.box('metal',x+.264+i*.128,y+.089,z-.079,heavy?.061:.022,1.602,heavy?.066:.028,iron);
+  for(const h of [.089,.306,1.775,1.949])
+    box('metal',x+.902,y+h,z-.079,1.354,.046,.063,iron);
+  for(let i=0;i<=8;i++){
+    const heavy=i===0||i===8;
+    box('metal',x+.262+i*.16,y+.089,z-.079,heavy?.061:.022,1.897,heavy?.066:.028,iron);
   }
-  W.box('metal',x+1.44,y+.909,z-.079,.176,.258,.056,ink);
-  for(const s of [-1,1])W.box('metal',x+1.393,y+1.033,z-.079+.046*s,.136,.031,.049,steel);
+  box('metal',x+1.44,y+.909,z-.079,.176,.258,.056,ink);
+  for(const s of [-1,1])box('metal',x+1.393,y+1.033,z-.079+.046*s,.136,.031,.049,steel);
   W.solid(x+.908,z-.079,1.38,.097);
+
+  // Keep an eight-petal frieze between the two piers when the small
+  // gate is folded inward. Open squares alternate with the rosettes.
+  const Z=-303.24,Y=ground(x,Z)+.148;
+  for(const h of [2.02,2.229])box('metal',x,Y+h,Z,.071,.042,1.53,iron);
+  for(let i=-3;i<=4;i++){
+    const v=Z+i*.214;
+    box('metal',x,Y+2.055,v-.107,.039,.18,.023,iron);
+    if(i%2||i===4)continue;
+    for(let j=0;j<8;j++){
+      const a=j*Math.PI/4;
+      const p=(r,t)=>V(x,Y+2.145+r*Math.cos(a)-t*Math.sin(a),v+r*Math.sin(a)+t*Math.cos(a));
+      for(const s of [-1,1]){
+        beam('metal',p(.012,0),p(.057,s*.018),.014,.011,iron);
+        beam('metal',p(.057,s*.018),p(.104,0),.014,.011,iron);
+      }
+    }
+  }
 }
 
-// A light projecting roof is visible behind the two southern piers.
-// The supports and small table under it are interpretations.
-function shadeStand(W){
+// A white porter’s booth stands behind the southern opening. The service
+// window faces the pedestrian lane, which remains open on the right.
+function booth(W){
   const {ground,box,solid}=W;
-  const x=256.04,z=-304.59,y=ground(x,z)+.148;
-  for(const a of [-1,1])for(const b of [-1,1]){
-    const u=x+a*1.05,v=z+b*.908,g=ground(u,v)+.148;
-    box('metal',u,g-.04,v,.068,y+2.374-g,.068,steel);
-    box('metal',u,g-.041,v,.132,.142,.132,iron);
-    solid(u,v,.136,.136);
+  const x=256.21,z=-304.921,y=ground(x,z)+.148;
+  const block=(u,h,v,w,H,d,c,m='white')=>box(m,x+u,y+h,z+v,w,H,d,c);
+  block(0,-.362,0,1.854,3.036,1.978,ivory);
+  block(0,-.209,0,1.894,.332,2.008,'#b7b8b1');
+  block(0,2.671,0,2.023,.104,2.137,sand);
+  block(0,2.77,0,2.229,.115,2.298,ivory);
+  solid(x,z,1.894,2.008);
+  const glass=W.buf('foyer',x,z);
+  for(const [u,v] of [[-1,0],[0,1],[0,-1]]){
+    const point=(a,h,d)=>[x+v*a+u*(.93+d),y+h,z-u*a+v*(.992+d)];
+    const trim=(a,h,w,H,d,t,colour)=>box('metal',...point(a,h,d),v?w:t,H,v?t:w,colour);
+    trim(0,.876,1.433,1.29,.012,.031,iron);
+    for(const a of [-.689,0,.689])trim(a,.892,.045,1.261,.056,.055,iron);
+    for(const h of [.892,1.853,2.117])trim(0,h,1.417,.043,.056,.055,iron);
+    for(const a of [-.676,.006])for(const [h,H] of [[.918,1.87],[1.871,2.128]]){
+      const p=(A,b)=>point(A,b,.032);
+      glass.quad(p(a,h),p(a+.671,h),p(a+.671,H),p(a,H),[u,0,v],
+        [[.04,.09],[.65,.09],[.65,.99],[.04,.99]],[.139,.255,.275]);
+    }
+    trim(0,.815,1.541,.077,.085,.212,steel);
+    trim(0,.794,1.379,.028,.084,.196,iron);
   }
-  box('plain',x,y+2.328,z,2.771,.084,2.463,sand);
-  box('white',x,y+2.404,z,2.819,.05,2.501,ivory);
-  for(const side of [-1,1]){
-    box('metal',x,y+2.264,z+.905*side,2.48,.072,.049,steel);
-    box('metal',x+side,y+2.255,z,.054,.076,1.78,steel);
+  block(.936,.118,0,.029,2.115,.919,'#a9adab');
+  block(.953,.137,0,.032,2.039,.826,ivory);
+  block(.981,1.023,.315,.059,.16,.03,iron,'metal');
+  // Letter tray and an open book on the counter.
+  block(-1.038,.892,-.408,.152,.073,.378,'#405775');
+  block(-1.038,.968,-.408,.137,.018,.355,ivory);
+  for(const d of [.097,.281])block(-1.031,.893,d,.156,.022,.176,'#f8f4e8');
+  // Gridded steel awning below the upper cap. Extend it past the booth
+  // and over the gate, with the street edge just above the post caps.
+  const left=-3.41,width=2.64,mid=left+width/2;
+  for(let i=0;i<=4;i++){
+    block(left+i*width/4,2.596,.581,.061,.078,3.614,steel,'metal');
+    block(mid,2.591,-1.192+i*.887,width,.074,.059,steel,'metal');
   }
-  // Short feet of different lengths keep the tabletop level on the rise.
-  const X=x-.15;
-  for(const a of [-1,1])for(const b of [-1,1]){
-    const u=X+.206*a,v=z+.604*b,g=ground(u,v)+.148;
-    box('metal',u,g-.018,v,.041,y+.759-g,.041,iron);
+  block(mid,2.665,.581,width+.066,.038,3.607,'#727f82','metal');
+  block(mid,2.704,.581,width+.096,.065,3.652,ivory);
+  for(const v of [-.882,.876]){
+    block(-.955,2.416,v,.089,.248,.09,steel,'metal');
+    W.beam('metal',W.V(x-.96,y+2.42,z+v),W.V(x-1.731,y+2.599,z+v),.056,.044,steel);
   }
-  box('metal',X,y+.63,z,.428,.112,1.276,steel);
-  box('white',X,y+.736,z,.598,.063,1.43,'#8e6244');
-  for(const d of [-.41,.06]){
-    box('white',X,y+.798,z+d,.279,.024,.313,ivory);
-    box('white',X+.01,y+.824,z+d,.206,.003,.297,'#eff5ed',.17);
-    for(let i=-2;i<=2;i++)box('metal',X+.031*i,y+.828,z+d,.006,.001,.182,shade,.16);
+}
+
+// A common set of eight square tiles across each axis. Stretch the UVs
+// for the longer grey flags outside. A single surface keeps the grout
+// visible without coplanar strips shimmering in the distance.
+export function wicketPaving(W){
+  const {mats,cv,tx}=W;
+  if(!mats?.white||!cv||!tx)return 'pave';
+  if(mats.wicketPaving)return 'wicketPaving';
+  const [canvas,g]=cv(256,256),r=W.rng(20240220);
+  g.fillStyle='#757777';g.fillRect(0,0,256,256);
+  for(let i=0;i<8;i++)for(let j=0;j<8;j++){
+    const x=32*i,y=32*j,v=Math.round(232+22*r());
+    g.fillStyle='#d6d6d6';g.fillRect(x+1,y+1,31,31);
+    g.fillStyle='rgb('+[v,v,v]+')';g.fillRect(x+1,y+1,30,30);
+    for(let k=0;k<46;k++){
+      g.fillStyle=k%2?'#ffffff26':'#54463813';
+      g.fillRect(x+r()*32,y+r()*32,1.37,.93);
+    }
   }
-  solid(X,z,.6,1.43);
+  const m=mats.wicketPaving=mats.white.clone();
+  m.map=tx(canvas);m.map.wrapS=m.map.wrapT=RepeatWrapping;
+  m.map.anisotropy=4;m.roughness=.87;
+  return 'wicketPaving';
 }
 
 // The paving narrows beyond the apron. Hedges are broken into stretches
@@ -174,9 +268,9 @@ function bin(W){
 }
 
 export function gateFive(W,x){
-  for(const z of [-315,-304.21,-302.27])pier(W,x,z);
+  for(const z of [-315,-304.21,-302.27])pier(W,x,z,z===-304.21);
   wicket(W,x,-302.51);
-  shadeStand(W);
+  booth(W);
   border(W,255.15,261.28,-313.75,1.79,.148);
   border(W,262.89,266.73,-313.75,1.79,.148);
   border(W,259.24,266.73,-304.6,1.37,.148);

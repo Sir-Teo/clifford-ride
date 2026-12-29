@@ -5,6 +5,7 @@ import {gardenLook,gardenView,portraitBalcony} from '../garden-lane.js';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {schoolDeckHeight} from '../school-garage.js';
+import {landmarkLook} from '../photo-views.js';
 import {makeSchoolSports,roadMast,courtPaint,schoolSportsPlan,jumpSurface} from '../school-sports.js';
 
 W.setData(data);W.prepRoads();
@@ -22,6 +23,20 @@ const env={ground:W.ground,lin:W.lin,mats,night,walls,
     return {geometry:{attributes:{position:{count:4,setY:(i,y)=>yy[i]=y}},computeBoundingSphere(){}}};
   },speck(){}};
 const old=makeSchoolSports(env,W.D);
+
+test('southward field photograph aligns with the goal and the penalty area',()=>{
+  const {x,z,p,yaw,d,fov,focus}=landmarkLook('#southbend',W.ground);
+  const camera=new PerspectiveCamera(fov,1080/782,.05,1000);
+  const aim=new Vector3(x,W.ground(x,z)+focus,z);
+  camera.position.set(Math.sin(yaw)*Math.cos(p),Math.sin(p),Math.cos(yaw)*Math.cos(p)).multiplyScalar(d).add(aim);
+  camera.lookAt(aim);camera.updateMatrixWorld();
+  const goal=schoolSportsPlan(W.D).goals.find(g=>g.dz===1);
+  for(const [w,dz,u,v] of [[goal.half,0,485,425],[-goal.half,0,569,425],
+    [20.16,-16.5,221,505],[-20.16,-16.5,824,505],[0,-11,525,473]]){
+    const q=new Vector3(goal.x+w,deck,goal.z+dz).project(camera);
+    assert.ok(Math.hypot((q.x+1)*540-u,(1-q.y)*391-v)<5);
+  }
+});
 
 test('three takeoff boards face two landings between lane eight and the divider',()=>{
   const strip=patches[3],{jumps,masts}=schoolSportsPlan(W.D);

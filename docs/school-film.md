@@ -49,6 +49,8 @@ Visual samples of [Gala Night](https://cliffordschool.org/2024/11/gala-night-202
 
 [Start at Gate 5](https://teozeng.dev/clifford-ride/#campus/gatefive) on 学院路 and walk east. Pass between the Recreation Center on the left and 中学楼 on the right. Cross 小广场 toward the white 国际楼 gable. At the top of the steps, look right for the band equipment. Face the classroom doors again to find 104 on the left, 105 straight ahead and 106 and 108 to the right.
 
+See the [公众号 source guide](wechat-sources.md) for the school and estate account names, photo credits and [entrance hall](school-welcome.md) references.
+
 The [March 2025 bilingual event notice](https://www.sohu.com/a/866681099_121293471) and [March 2026 International programme](https://www.sohu.com/a/998368717_121293471) are public republications. Several photographs and the map carry the credit **公众号 · 祈福新邨**. The original WeChat articles could not be checked directly. The game combines different event dates. It does not describe current access arrangements.
 
 | Evidence | What it establishes | What the game estimates |

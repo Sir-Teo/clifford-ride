@@ -2,11 +2,10 @@
 // presented as a navigable real floor plan. See docs/campus-grounds.md.
 import {trailStart} from './school-trail.js';
 import {showcaseStops} from './international-plan.js';
-import {campusStops} from './campus-grounds.js';
+import {campusStops,groundStart} from './campus-grounds.js';
 import {streetStops} from './campus-street.js';
 import {schoolDirectory} from './school-directory.js';
-export const campusStart=hash=>hash==='#walkschool'?campusStops[0]:
-  campusStops.find(s=>hash==='#campus/'+s.id)||streetStops.find(s=>hash==='#xueyuan/'+s.id)||
+export const campusStart=hash=>groundStart(hash)||streetStops.find(s=>hash==='#xueyuan/'+s.id)||
   showcaseStops.find(s=>hash==='#showcase/'+s.id)||trailStart(hash);
 export function nearestStop(x,z){
   if(x<224||x>406||z< -584||z>76)return;

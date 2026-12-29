@@ -2,6 +2,7 @@
 // walkers already upstairs. The road underneath still uses garage walls.
 import {schoolDeckHeight,deckPassage,fieldGate} from './school-garage.js';
 import {schoolSportsPlan,basketPost,netHalf,jumpSurface} from './school-sports.js';
+import {bendGardens} from './school-bend.js';
 
 export function createDeck(W){
   const plan=schoolSportsPlan(W.D);
@@ -40,6 +41,8 @@ export function createDeck(W){
   for(const [x,z] of plan.masts)block(x<355.9?field:courts,x,z,.58,.58);
   for(const {x,z,w,d} of plan.serviceBlocks)block(x<355.9?field:courts,x,z,w+.16,d);
   for(const {x,z,w} of plan.backstops)block(courts,x,z,w+.072,.072);
+  for(const {posts,beds} of bendGardens)
+    for(const {x,z,w,d} of [...posts,...beds])block(field,x,z,w,d);
 
   for(const {x,z,dx,dz,half,d,r} of plan.goals){
     // The side nets reach the posts. The rear net slopes inwards to

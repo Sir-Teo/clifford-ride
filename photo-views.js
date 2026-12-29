@@ -152,6 +152,8 @@ export const xueyuanViews={
   '#xueyuanentry':['Xueyuan · Entrance','学院路 · 入口','#xueyuan'],
   '#ticketwindow':['Xueyuan · Parking booth','学院路 · 岗亭','#xueyuan'],
   '#garageexit':['Xueyuan · North garage exit','学院路 · 车库北出口','#xueyuan'],
+  '#southbend':['Clifford School · South bend','祈福英语实验学校 · 南弯道','#campus/field'],
+  '#gatefivefront':['Xueyuan · Gate 5','学院路 · 5号门','#campus/wicket'],
   '#administration':['Clifford School · Administration','祈福英语实验学校 · 行政楼','#schoolcourt'],
   '#upperschool':['Clifford School · Upper Elementary','祈福英语实验学校 · 小学高年级部','#schoolcourt'],
   '#lowerschool':['Clifford School · Lower Elementary','祈福英语实验学校 · 小学低年级部','#schoolcourt'],
@@ -439,6 +441,10 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     case '#xueyuanentry':return eye(238.01,-539.75,24.523,173,7,19,62);
     case '#ticketwindow':return eye(237.8,-524.6,24.537,116,2,7,68);
     case '#garageexit':return eye(238.55,-545.6,24.547,136,5,18,61);
+    // South goal and penalty area in the 祈福新邨 photograph, and the
+    // opposite pier on 学院路 in the February 2024 news centre report.
+    case '#southbend':return standing(304.4,-503.5,49.65,-Math.PI,16.5*Math.PI/180,67.95,53.3,69);
+    case '#gatefivefront':return standing(248.3,-306.5,ground(248.3,-306.5)+1.42,-91*Math.PI/180,0,6,58,76);
     case '#administration':return eye(294.5,-152.45,35.12,90,2.4,35.64,32);
     case '#upperschool':return eye(307.65,-155,35.12,0,16,30,51);
     case '#lowerschool':return eye(307.65,-163.3,35.11,180,3,32,33);

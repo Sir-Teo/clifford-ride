@@ -4,6 +4,7 @@ import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {roadIndex,rideable} from '../navigation.js';
 import {rideStart,districts} from '../ride-starts.js';
+import {groundStart} from '../campus-grounds.js';
 import {southViews,landmarkGroups,westViews,hongfuDetailViews,squareViews,villaViews,xueyuanViews,landmarkLook,landmarkViews,gardenNames,photoNames} from '../photo-views.js';
 import {inJunction} from '../fuhua-junction.js';
 
@@ -56,15 +57,16 @@ test('the Fuhua start tracks the southbound arrow past both pedestrian refuges',
   }
 });
 
-test('school, Lüyi Garden and villa street photographs have a nearby ride and a standing camera',()=>{
+test('school, Lüyi Garden and villa photographs have nearby starts and the right eye heights',()=>{
   for(const [hash,view] of Object.entries({...xueyuanViews,...villaViews})){
-    const [en,zh,start]=view,bike=rideStart(start);
+    const [en,zh,start]=view,bike=groundStart(start)||rideStart(start);
     assert.equal(landmarkViews[hash],view);
     assert.ok(en&&zh&&bike&&!gardenNames[hash]&&!photoNames[hash]&&!rideStart(hash));
     const {x,z,yaw,p,d,focus,minHorizontalFov}=landmarkLook(hash,W.ground);
     const a=x+Math.sin(yaw)*Math.cos(p)*d,b=z+Math.cos(yaw)*Math.cos(p)*d;
     const height=W.ground(x,z)+focus+Math.sin(p)*d-W.ground(a,b);
-    assert.ok(height>1.1&&height<2.8&&minHorizontalFov>46,hash+' height '+height);
+    if(hash==='#southbend')assert.ok(Math.abs(height-23.35)<.01&&minHorizontalFov===69);
+    else assert.ok(height>1.1&&height<2.8&&minHorizontalFov>46,hash+' height '+height);
     assert.ok(Math.hypot(a-bike.x,b-bike.z)<50,hash+' to '+start);
     assert.ok(!W.inWater(bike.x,bike.z));
   }

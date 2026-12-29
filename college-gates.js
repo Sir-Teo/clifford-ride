@@ -5,7 +5,7 @@ import {straightAhead,speed20} from './aqu-corner.js';
 import {clippedHedge} from './street-hedge.js';
 import {gardenBorder,vergeSprays} from './xueyuan-planting.js';
 import {gardenGates} from './college-road.js';
-import {avenueTree,diagonalCone,gateFive} from './gate-five.js';
+import {avenueTree,diagonalCone,gateFive,wicketPaving} from './gate-five.js';
 
 const ivory='#f4f1e5',yellow='#efb50d',red='#b73231',green='#2d5747',steel='#a6aeb0',ink='#263235';
 const up=[0,1,0],pi=Math.PI;
@@ -212,27 +212,47 @@ function gardenFence(W){
 // Draw the yellow grid clipped to the concrete, not the raised pavement.
 function schoolDrive(W){
   const {ground,buf,lin}=W,y=(x,z)=>ground(x,z)+.148;
-  const B=buf('pave',249,-308),C=buf('plain',249,-308);
-  const p=(x,z)=>[x,y(x,z),z],cream=lin('#dfdbcf'),ochre=lin('#e4b04b');
-  // Continue the terracotta edging from the small plaza up to the
-  // threshold, between the planted borders. Share vertices at the join.
+  const B=buf('pave',249,-308),C=buf('plain',249,-308),slab=buf('lane',249,-308);
+  const flags=buf(wicketPaving(W),253,-304);
+  const p=(x,z)=>[x,y(x,z),z],cream=lin('#dfdbcf'),ochre=lin('#ffb64b');
+  // The broad grey slab has a separate flagged strip beside the wicket.
+  // Continue the terracotta borders towards the plaza behind the booth.
   const rows=[-315,-313.75,-312.5,-311.25,-310.55,-310.28,-309,-307.81,-306.72,-306.45,
-    -305.3,-304,-302.5];
-  const brick=lin('#b98d7a'),stone=lin('#c7c8c5'),sill=lin('#9a9b99');
+    -305.3,-304.21,-303.29,-302.5];
+  const brick=lin('#b98d7a'),stone=lin('#c7c8c5');
+  const concrete=lin('#edf2ff'),slate=lin('#959aa3'),beige=lin('#c8b9a1');
   for(let i=0;i<22;i++)for(let j=0;j<rows.length-1;j++){
-    const a=i?245+i:245.16,b=246+i,c=rows[j],d=rows[j+1];
-    let tint=cream;
-    if(i===8)tint=sill;
-    else if(i>8){
-      if(d-c<.3)tint=brick;
-      else if(c< -310.55||d> -306.45)tint=stone;
+    const a=i===0?245.16:i===8?253.2:245+i,b=i===7?253.2:246+i,c=rows[j],d=rows[j+1];
+    if(i<12&&c>=-304.21){
+      const apron=i<8;
+      const tex=(x,z)=>[(x-253.2)/(apron?6.432:1.368),(z+304.21)/(apron?3.42:1.368)];
+      flags.quad(p(a,c),p(a,d),p(b,d),p(b,c),up,[tex(a,c),tex(a,d),tex(b,d),tex(b,c)],
+        apron?slate:beige);
+      continue;
     }
-    B.quad(p(a,c),p(a,d),p(b,d),p(b,c),up,[[a,c],[a,d],[b,d],[b,c]].map(([x,z])=>[x*.37,z*.37]),tint);
+    const grey=i<12&&c< -304.21;
+    let tint=grey?concrete:stone;
+    if(i>=12){
+      if(d-c<.3)tint=brick;
+      else if(c>=-310.55&&d<=-306.45)tint=cream;
+    }
+    const scale=grey?.175:.37;
+    (grey?slab:B).quad(p(a,c),p(a,d),p(b,d),p(b,c),up,
+      [[a,c],[a,d],[b,d],[b,c]].map(([x,z])=>[x*scale,z*scale]),tint);
   }
+  // Keep the hatch inside its golden perimeter. The strip of unpainted
+  // concrete separates it from the point where the gate travels.
+  const west=245.74,east=251.76,north=-314.72,south=-304.36;
+  const line=(a,c,b,d)=>C.quad(...[[a,c],[a,d],[b,d],[b,c]].map(([x,z])=>[x,y(x,z)+.019,z]),
+    up,[[0,0],[0,1],[1,1],[1,0]],ochre);
+  for(let x=west;x<east;x+=.8)for(const z of [north,south])
+    line(x,z-.05,Math.min(east,x+.8),z+.05);
+  for(let z=north;z<south;z+=.8)for(const x of [west,east])
+    line(x-.05,z,x+.05,Math.min(south,z+.8));
   for(const k of [-1,1])for(let j=-9;j<=9;j++){
     const Z=-308.75+j*1.3;
-    const lo=Math.max(245.74,249.3+k*(-308.75-Z)-5.93);
-    const hi=Math.min(252.86,249.3+k*(-308.75-Z)+5.93);
+    const lo=Math.max(west,249.3+k*((k>0?north:south)-Z));
+    const hi=Math.min(east,249.3+k*((k>0?south:north)-Z));
     const q=(x,t)=>{const z=Z+k*(x-249.3)+t;return [x,y(x,z)+.019,z]};
     for(let x=lo;x<hi;x+=.78){
       const b=Math.min(hi,x+.78);
@@ -273,8 +293,9 @@ function schoolGate(W){
     {fg:'#153d62',fill:.93,glow:.05,pixelsPerMetre:245});
   const span=count*pitch+.816;
   solid(x,Z+span/2,.438,span);
-  // Temporary event board alongside the wicket, outside the drive line.
-  const a5=x-.72,z5=-305.19,h5=ground(a5,z5)+.153;
+  // Park the Open Day sign with the folded leaves. This keeps the
+  // numbered entrance visible from the zebra on 学院路.
+  const a5=x-.72,z5=-312.21,h5=ground(a5,z5)+.153;
   box('metal',a5,h5,z5,.54,.072,1.16,ink);
   for(const k of [-1,1])box('metal',a5,h5+.07,z5+k*.43,.044,1.96,.043,steel);
   box('plain',a5,h5+.343,z5,.091,1.69,1.205,'#163766');

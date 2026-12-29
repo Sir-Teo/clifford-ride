@@ -2,6 +2,12 @@
 // from north (−z). Rooms are related tour choices, not assignments to wings.
 // See docs/campus-grounds.md for the evidence and placement limits.
 const north=0,east=Math.PI/2,south=Math.PI,west=3*Math.PI/2;
+// Also used by the lightweight street map. Keep the original bookmark
+// when starting a walk on the upper deck rather than the garage below.
+export function groundStart(hash){
+  if(hash==='#walkschool')return campusStops[0];
+  if(hash?.startsWith('#campus/'))return campusStops.find(s=>s.id===hash.slice(8));
+}
 export const campusStops=[
   {id:'lower',en:'Lower Elementary',zh:'低年级教学楼',x:307.65,z:-142.1,h:south,rooms:['lower','library','atrium','gym']},
   {id:'upper',en:'Upper Elementary',zh:'高年级教学楼',x:307.65,z:-163.6,h:north,rooms:['classroom','stacks','robotics','computers','calligraphy']},
@@ -9,6 +15,7 @@ export const campusStops=[
   {id:'admin',en:'Administration',zh:'行政楼',x:318.5,z:-153.28,h:east,rooms:['clinic','theatre','cafeteria']},
   {id:'gate',en:'Main gate · 1',zh:'正门 · 1号门',x:262,z:-153.63,h:west,rooms:['clinic','garden']},
   {id:'gatefive',en:'Gate 5',zh:'5号门',x:246.87,z:-307.75,h:east,rooms:['drama','art','maker']},
+  {id:'wicket',en:'Gate 5 on foot',zh:'5号门小门',x:248.46,z:-303.23,h:east,photo:{tilt:-.04,zoom:.88},rooms:['arena','stage','drama']},
   {id:'northgate',en:'North driveway',zh:'北侧车道',x:259.4,z:-179.65,h:west,rooms:['classroom','stacks']},
   {id:'southgate',en:'South driveway',zh:'南侧车道',x:259.4,z:-129.7,h:west,rooms:['lower','library']},
 
@@ -30,6 +37,7 @@ export const campusStops=[
   {id:'poolwing',en:'Poolside wing',zh:'泳池侧楼',x:374.3,z:-208.03,h:east,rooms:['fitness','gym']},
 
   {id:'track',en:'Running track',zh:'田径跑道',x:262.7,z:-460.6,h:2.72,rooms:['hall','fitness']},
+  {id:'bend',en:'Trackside pergolas',zh:'南弯道花架',x:284.9,z:-414.5,h:south+.625,photo:{tilt:.095,zoom:.9},rooms:['hall','arena','stage']},
   {id:'jump',en:'Jump runways',zh:'跳远助跑道',x:350.75,z:-467,h:.22,rooms:['fitness','hall']},
   {id:'field',en:'Football field',zh:'足球场',x:305.5,z:-515,h:south,rooms:['fitness','hall']},
   {id:'courts',en:'East basketball courts',zh:'东侧篮球场',x:370.2,z:-485,h:south,rooms:['hall','gym']},

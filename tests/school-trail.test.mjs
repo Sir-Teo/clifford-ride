@@ -10,8 +10,8 @@ const B=(x,z,level=0,h=0)=>({x,z,y:wing.height(level),h});
 const goal=campusStart('#walkto/510').target;
 const at=body=>trailGuide(goal,body,wing,'en');
 
-test('the three new lens presets respect a changed position, pan or tilt',()=>{
-  for(const id of ['skylights','dormpath','lightwell']){
+test('the lens presets respect a changed position, pan or tilt',()=>{
+  for(const id of ['skylights','dormpath','lightwell','wicket','bend']){
     const a=campusStart('#campus/'+id);
     assert.equal(campusFrame(a,{y:0}),a.photo);
     assert.ok(a.photo.zoom>=.76&&a.photo.zoom<1);

@@ -1,6 +1,6 @@
 # On foot at Clifford School · 祈福英语实验学校
 
-The [35 walking starts](../campus-grounds.js) cover the school on 学院路 inside 祈福新邨. The [school's address](https://cliffordschool.org/zh/contact-us/) and the [Bilingual Elementary facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) identify the shared campus. The separate 祈福新邨学校 does not supply any of these locations.
+The [37 walking starts](../campus-grounds.js) cover the school on 学院路 inside 祈福新邨. The [school's address](https://cliffordschool.org/zh/contact-us/) and the [Bilingual Elementary facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) identify the shared campus. The separate 祈福新邨学校 does not supply any of these locations.
 
 The starting points and directions are choices for the game. The accompanying room lists group related destinations. See the [walking routes](school-tour.md) for their connections in the game. They give no information about actual room assignments, entrances open to visitors or routes through the buildings. In particular, the walk from the lawn up two steps into a Lower Elementary classroom uses an estimated doorway and a classroom arrangement created for play.
 
@@ -16,6 +16,12 @@ Use **P** or the camera button at the first three starts for the photographed an
 | 4 | [Alumni assembly](https://teozeng.dev/clifford-ride/#school/stage/7) | Use **Walk** to see the table and plants up close. Change views to return to the [spring concert](school-stage.md). The building is uncertain. |
 
 These are modelled views based on four supplied photographs. The files contain no location tags. The game uses original geometry and drawings. The photographs, names and individual likenesses are omitted.
+
+## From public photographs to the walking route
+
+Choose **Walk nearby** from the [Gate 5 street photo view](https://teozeng.dev/clifford-ride/#gatefivefront) to enter the [small gate](https://teozeng.dev/clifford-ride/#campus/wicket). The blue ⑤ is on the left as you go through. Turn left after the booth and then right to reach 小广场. Inside [国际楼](school-welcome.md), turn left toward 104 to see the clock and guidance booth.
+
+The [view over the field](https://teozeng.dev/clifford-ride/#southbend) faces the three teal window banks of 体艺综合楼. Choose **Walk nearby** for the pitch, or start at the [west pergola](https://teozeng.dev/clifford-ride/#campus/bend) to cross the running lanes and walk between the planters. Both the small gate and pergola starts have a **P** camera angle. See the [公众号 guide](wechat-sources.md) for source credits and estimates.
 
 ## Matching the grounds
 

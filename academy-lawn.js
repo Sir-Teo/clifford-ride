@@ -218,7 +218,7 @@ export function jointLines(mesh){
 }
 
 export function vineSprig({cv,tx,mats,compact,rng}){
-  if(!cv||!mats?.white)return;
+  if(!cv||!mats?.white||mats.academyVine)return;
   const [canvas,g]=cv(compact?96:192,compact?96:192),r=rng(5776);
   if(!compact)g.scale(2,2);
   for(let i=0;i<17;i++){

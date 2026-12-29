@@ -2,7 +2,7 @@ import {cycleControls} from './map-cycle.js';
 import {catalogue,districtNames,streetName} from './explore-places.js';
 import {mapPainter} from './explore-paint.js';
 import {visitScene,parsePosition,ridePoint,transformView,viewHash} from './explore-position.js';
-import {campusStops} from './campus-grounds.js';
+import {groundStart} from './campus-grounds.js';
 import {rideStart} from './ride-starts.js';
 
 export function startExplorer($,world,pins,lang,toggle,plan,lookup){
@@ -130,8 +130,8 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     clearTimeout(settleTimer);settleTimer=0;
     if(cycle.rider){cycle.label();save();draw();return}
     const [x,z]=selected?.approach||[view.x,view.z];
-    start=selected?.start==='#walkschool'?campusStops[0]:
-      rideStart(selected?.start)||ridePoint(world.mapRoads||roads,x,z,selected?.entrance||selected?.r,selected?.turnAround);
+    start=groundStart(selected?.start)||rideStart(selected?.start)||
+      ridePoint(world.mapRoads||roads,x,z,selected?.entrance||selected?.r,selected?.turnAround);
     $('rideHere').disabled=!start;
     describe();save();draw();
   }
@@ -164,7 +164,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     let scale=Math.max(view.s,zoom);
     // Frame the dry walking entrance with its landmark, even for a camera
     // beyond the shore. Don't change zoom during manual exploration.
-    const bike=p.type==='view'&&rideStart(p.start);
+    const bike=p.type==='view'&&(groundStart(p.start)||rideStart(p.start));
     if(bike){
       const dx=Math.abs(p.x-bike.x),dz=Math.abs(p.z-bike.z);
       const fitX=(canvas.clientWidth/2-75)/Math.max(dx,1);
@@ -227,7 +227,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     if(ride){
       const bike=cycle.rider;
       const pos=bike?(bike.dist>.01?bike:beforeWalk.start):start;
-      if(!bike&&selected?.start==='#walkschool')return open3D('#walkschool');
+      if(!bike&&groundStart(selected?.start))return open3D(selected.start);
       if(pos)open3D(viewHash('bike',pos.x,pos.z,pos.h));
     }else open3D(viewHash('air',view.x,view.z,innerHeight*.73/view.s));
   }

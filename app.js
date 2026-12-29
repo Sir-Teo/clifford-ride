@@ -2013,7 +2013,7 @@ $('gardenRide').onclick=()=>{
     audio();
     const start=stopHash==='#lakeview'?'#lakewalk':
       stopHash==='#brickwalk'?'#brickride':stopHash==='#tortoise'?'#parkride':landmarkViews[stopHash]?.[2];
-    if(start)placePlayer(rideStart(start));
+    if(start)placePlayer(rideStart(start)||campusStart(start));
     else land(sitePreset.x,sitePreset.z,-sitePreset.yaw);
     if(fly){
       fly.T=.01;
@@ -2674,6 +2674,10 @@ function hud(){
   }else if(door&&x>246.2&&x<317&&Math.abs(z-frontZ)<(x<=267?5.7:2.5)){
     nm=x<267?(lang==='zh'?'5号门':'Gate 5'):(lang==='zh'?'小广场':'Secondary plaza');
     t=lang==='zh'?'向东步行至国际楼':'Walk east to the International Building';
+    if(school?.id==='wicket'&&x<258.8&&Math.abs(z-school.z)<1){
+      nm=school[lang];
+      t=lang==='zh'?'经过岗亭后左转，前往小广场':'Turn left past the booth for the plaza';
+    }
   }else if(door&&x>frontX-10&&x<frontX&&Math.abs(z-frontZ)<4){
     nm=lang==='zh'?'国际楼':'International Building';
     t=lang==='zh'?'沿台阶走进教学楼':'Walk up the steps to the classrooms';

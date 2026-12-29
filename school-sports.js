@@ -4,6 +4,7 @@ import {lightCourt} from './court-lighting.js';
 import {schoolDeckHeight} from './school-garage.js';
 import {creeper} from './academy-lawn.js';
 import {vergeSprays} from './xueyuan-planting.js';
+import {plantBend} from './school-bend.js';
 
 const PI=Math.PI, white='#f1f0e7', steel='#282f34', green='#187365';
 const legacy=[['track',259,-578,352,-405],['courts',358,-580,395,-412],['courts',341,-388,392,-339]];
@@ -674,6 +675,7 @@ export function makeSchoolSports(env,data){
   }
   const field=surface(...p.old[0].slice(1),true,pitch,6);
   westStand(env,y);
+  plantBend(env,y);
   approachLight(env);
   for(const frame of p.goals)goal(env,y,frame);
   for(const [x,z,face] of p.masts)flood(env,x,y,z,face);

@@ -19,6 +19,14 @@ The builder returns the three existing sports records it replaces. The landmark 
 
 Run `node --test tests/school-sports.test.mjs tests/school-garage.test.mjs` for the map checks, surface levels, 400 m measuring line, fixture counts, pole spacing, support clearances and garage ramps.
 
+## The south bend
+
+[Look south across the field](https://teozeng.dev/clifford-ride/#southbend) and compare the [1080 × 782 photograph marked 公众号 · 祈福新邨](https://q9.itc.cn/images01/20260319/1c71309a00e34157ba7ecd25b03ef050.jpeg) in the [March 2026 programme](https://www.sohu.com/a/998368717_121293471). The three tall teal window banks identify the hall. In this view 学院路 is on the right. On the left, the smaller white frame meets the low block by the east courts. A longer planted frame sits on the other side of the curve.
+
+The goal spans about 84 pixels and the front of the penalty area about 603. With the model’s 7.32 m goal and 40.32 m penalty area separated by 16.5 m, the change in scale suggests a camera around 22 m above the pitch. The fitted view looks down 16.5° with a 53.3° vertical field of view. The [projection test](../tests/school-sports.test.mjs) checks the two posts, penalty spot and corners of the box within five pixels at the source aspect ratio. Those markings helped fit the camera, so this measures alignment only. The source supplies no surveyed dimensions or camera coordinates.
+
+**Walk nearby** starts on the pitch. To approach the [west pergola](https://teozeng.dev/clifford-ride/#campus/bend), walk straight from the south bend start, then turn left between the posts. The [two frames](../school-bend.js) use estimated bays, open slats, shrubs and trailing vines. Their posts and planters block movement only on the athletics deck. The [clearance checks](../tests/campus-deck.test.mjs) cover the curve outside lane eight, both openings and both aisles. The [map and gallery test](../tests/campus-photos.cjs) checks the transfer onto the deck and the Gate 5 walk.
+
 ## The southeast crossing on film
 
 The [school’s Pink Shirt Day video](https://cliffordschool.org/wp-content/uploads/2023/05/2023-pink-shirt-day-clifford-international-school-panyu-guangzhou-china.mp4) identifies the event as 2022 on screen. The file was posted under 2023. The teal window panels, twin stair towers and three central window banks behind the goal at 00:26 and 01:09–01:14 identify the recreation hall. The camera looks south across the striped field. The [overhead view](https://teozeng.dev/clifford-ride/#survey/322/-419/124/-30/65/26) reproduces the relationship between the bend and the courts.

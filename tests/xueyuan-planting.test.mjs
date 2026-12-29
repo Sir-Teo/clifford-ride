@@ -24,7 +24,19 @@ for(const compact of [true,false])test('学院路 planting fits the footways in 
   academyEntrance(site,schoolGatehouses);
   collegeGates(site);academyFront(site);collegeVerges(site);cuihuGates(site);
   const b=batches.vergeSprays;
-  assert.deepEqual(sheets,[[512,512]]);
+  // One shared leaf atlas and the two sizes of flagstones at Gate 5.
+  assert.deepEqual(sheets,[[512,512],[256,256]]);
+  const flags=batches.wicketPaving;
+  let outside=0,inside=0;
+  for(let i=0;i<flags.nv;i++){
+    const [x,y,z]=flags.P.subarray(3*i,3*i+3),[u,v]=flags.U.subarray(2*i,2*i+2);
+    assert.ok(Math.abs(y-W.ground(x,z)-.148)<.001);
+    assert.ok(Math.abs(x-253.2-u*(u<0?6.432:1.368))<.001);
+    if(u<0)outside++;
+    if(u>0)inside++;
+    if(Math.abs(u)>.001)assert.ok(Math.abs(z+304.21-v*(u<0?3.42:1.368))<.001);
+  }
+  assert.ok(outside&&inside);
   assert.ok(b.ni>0&&b.ni/3<32768);
   const stretches=new Set();
   for(let i=0;i<b.nv;i++){

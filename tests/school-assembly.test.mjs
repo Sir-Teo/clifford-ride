@@ -25,6 +25,7 @@ for(const compact of [true,false])test('assembly sightlines and audience floor, 
   try{
     const [id]=schoolLink('#school/stage');
     assert.deepEqual(schoolLink('#school/stage/7'),[id,6]);
+    assert.deepEqual(schoolLink('#school/stage/8'),[id,7]);
     const view=stageViews[6],[x,y,z,yaw,pitch,lens]=view;
     const meshes=room.scene.children.filter(o=>o.isMesh);
     const labels=o=>o.material.map?.image.labels||[];
@@ -59,6 +60,28 @@ for(const compact of [true,false])test('assembly sightlines and audience floor, 
     assert.ok(visitor.z>17.1&&visitor.z<17.55,'Walking stops in front of the apron');
     start.floor.move(visitor,3,0);
     assert.ok(Math.abs(visitor.x-x-3)<.01);
+    // Reach the oblique view down the centre aisle, across the open
+    // front of the court and back up the outside of the blue chairs.
+    const side=walkingStart(room.floors,stageViews[7]);
+    assert.equal(side.floor,start.floor);
+    const [u,,v,a,b,fov]=stageViews[7];
+    const path={x,z};
+    function to(X,Z){
+      for(let i=0;i<4;i++)start.floor.move(path,(X-path.x)/(4-i),(Z-path.z)/(4-i));
+      assert.ok(Math.hypot(path.x-X,path.z-Z)<.01,'Blocked heading to '+[X,Z]);
+    }
+    to(x,19.37);to(u,19.37);to(u,v);
+    to(x,v);to(x,z);
+    for(const d of [-1,1]){
+      const cross={x,z:23.73};
+      start.floor.move(cross,5*d,0);
+      assert.ok(Math.abs(cross.x)<1.42,'Cannot walk through a chair');
+    }
+    camera.position.set(u,stageViews[7][1],v);
+    camera.rotation.set(b*Math.PI/180,-a*Math.PI/180,0,'YXZ');
+    camera.fov=fov;camera.updateProjectionMatrix();camera.updateMatrixWorld();
+    visibleAt(screen,.56,.546);
+    visibleAt(led,.5,.363);
     assert.ok(find('Spring Concert')&&stageViews.slice(0,6).every(v=>v[2]<12.5));
   }finally{room.dispose()}
 });

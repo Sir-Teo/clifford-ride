@@ -9,6 +9,7 @@ import {landmarkGroups,landmarkViews,photoNames,gardenNames,photoLook} from '../
 import {gardenView,gardenLook} from '../garden-lane.js';
 import {panOffset} from '../garden-pan.js';
 import {rideStart} from '../ride-starts.js';
+import {groundStart} from '../campus-grounds.js';
 import {ridePoint} from '../explore-position.js';
 import {roadIndex,rideable} from '../navigation.js';
 
@@ -98,7 +99,7 @@ test('the map indexes every gallery group, bilingual label, bookmark and ride st
     const view=places.cameras.get(hash);
     assert.equal(view.type,'view');
     assert.deepEqual([view.en,view.zh,view.start],[en,zh,start]);
-    assert.ok(rideStart(start),hash);
+    assert.ok(rideStart(start)||groundStart(start),hash);
     assert.equal(places.search(hash)[0],view);
     for(const name of [en,zh])assert.ok(places.search(name).includes(view),name);
   }
@@ -108,6 +109,14 @@ test('the map indexes every gallery group, bilingual label, bookmark and ride st
   }
   const {x,z}=places.cameras.get('#sails');
   assert.deepEqual([x,z],[370,790]);
+});
+
+test('the field and street photographs retain their campus entrances in map search',()=>{
+  for(const [name,photo,id] of [['南弯道','#southbend','field'],['Gate 5','#gatefivefront','wicket']]){
+    const p=places.search(name).find(p=>p.photo===photo);
+    assert.equal(p.start,'#campus/'+id);
+    assert.equal(groundStart(p.start).id,id);
+  }
 });
 
 test('school searches start on the lawn without redirecting the field cameras',()=>{

@@ -14,9 +14,11 @@ Tap the minimap or press **E** on 学院路 or inside the school. Pick a still t
 
 During an outdoor walk, tap the camera icon or press **P**. Drag or use the arrows to aim. Use **+** and **−** or the scroll wheel to change magnification. Tap the time and rain controls or press **T** and **R**. The shutter or **Enter** saves the rendered view as a PNG at the current drawing resolution. The picture stays on the device. **Esc**, **P** or **×** returns to the previous walking direction. Time and weather carry over.
 
+Five starts offer a preset angle if you open the camera before walking or turning. The [skylights, garden path and courtyard](campus-grounds.md#four-photographs) follow three supplied photos. [Gate 5 on foot](https://teozeng.dev/clifford-ride/#campus/wicket) and [the pergolas](https://teozeng.dev/clifford-ride/#campus/bend) show close details from [public sources](wechat-sources.md).
+
 ## Evidence and interpretation
 
-The [road notes](xueyuan-road.md) identify the imagery behind the 960 m corridor. The [campus guide](campus-grounds.md) and [exterior notes](academy-exteriors.md) distinguish photographed features from fitted shapes. The 15 street starts and 35 grounds starts are camera choices. The entrance through Lower Elementary is a gameplay connection. The 25 room scenes, 15 Open Day classroom starts and their links do not establish a complete floor plan.
+The [road notes](xueyuan-road.md) identify the imagery behind the 960 m corridor. The [campus guide](campus-grounds.md) and [exterior notes](academy-exteriors.md) distinguish photographed features from fitted shapes. The 15 street starts and 37 grounds starts are camera choices. The entrance through Lower Elementary is a gameplay connection. The 25 room scenes, 15 Open Day classroom starts and their links do not establish a complete floor plan.
 
 The afternoon light, window brightness, lamp colours, windfall and people are artistic choices. The game uses the modeled tree positions for leaf motion and shade. The covered walk and portico lights follow the modeled soffits. A small light map extends warm spill onto paving and cooler light across the athletics deck. No measurements of nighttime illumination were available. The walkers follow the centre paving, covered walk and lanes on the raised track. Their paths and appearance are fictional.
 

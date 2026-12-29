@@ -203,6 +203,16 @@ const walk=2.2,sprint=5.4;
           throw Error('Pedestrian gate '+[b.x,b.z,x,z]);
       }
       key.w=key.shift=0;
+      // The two new pictures are entrances on foot. Their initial
+      // bearings should take the walker through the opening in each.
+      start('bend');
+      move('w',10.2);
+      if(Math.hypot(b.x-278.93,b.z+406.23)>.08)throw Error('Pergola '+[b.x,b.z]);
+      b.h=Math.PI/2;
+      move('w',9.2);
+      start('wicket');
+      move('w',9.665);
+      if(Math.hypot(b.x-258.125,b.z+303.23)>.06)throw Error('Gate 5 on foot '+[b.x,b.z]);
       start('gatefive');
       move('w',101.08);
       if(Math.abs(b.x-347.95)>.08||Math.abs(b.z+307.75)>.05||ride.interior||
