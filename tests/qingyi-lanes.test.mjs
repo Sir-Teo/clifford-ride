@@ -1,3 +1,5 @@
+import {qingyiShade} from '../qingyi-shade.js';
+import {clearance} from '../qinglu-canopy.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -89,4 +91,28 @@ test('private lanes retain the original road graph and clear conflicting bays an
   const empty=qingyiPaths([],env);
   assert.equal(quads.length,count);
   assert.ok(!empty({x:0,z:0,k:4}));
+});
+
+test('二街 and 三街 keep every trunk clear of the tiled approaches and private lanes',()=>{
+  const trees=qingyiShade();
+  const fronts=chosen.filter(t=>/^青怡[二三]街$/.test(t.qingyi.street));
+  assert.equal(fronts.length,39);
+  assert.equal(trees.length,40);
+  assert.equal(trees.filter(t=>t.z< -60).length,23);
+  for(const [i,t] of trees.entries()){
+    const {x,z}=t;
+    assert.equal(t.k,0);
+    assert.ok([t.s,t.azimuth,t.stretch,...t.c].every(Number.isFinite));
+    assert.ok(trees.slice(0,i).every(p=>Math.hypot(p.x-x,p.z-z)>7.7));
+    assert.ok(W.roadGap(x,z)>3);
+    for(const {p,walkup:e} of fronts){
+      assert.ok(clearance(p,x,z)>4.5);
+      const u=x-e.x,v=z-e.z;
+      if(Math.hypot(u,v)<14)assert.ok(Math.abs(u*e.dx+v*e.dz)>2.4);
+    }
+    for(const {points} of quads){
+      if(Math.abs(points[0][0]-x)>5||Math.abs(points[0][2]-z)>5)continue;
+      assert.ok(clearance(points.map(([x,,z])=>[x,z]),x,z)>.89);
+    }
+  }
 });

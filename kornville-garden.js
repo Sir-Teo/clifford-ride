@@ -20,9 +20,10 @@ export function backGarden(env,sites){
 
 // The low outer border has a distinct yellow-green edge outside the red
 // planting. Fit short bollard lights to the turf, not to a level plane.
-export function shellGarden({buf,ground,lin,box},roads){
+export function shellGarden({buf,ground,lin},roads){
   if(roads[453]?.p[0]?.join()!=='-593.9,530.4')return;
   const x=-593.35,z=511,b=buf('hedge',x,z);
+  const lamp=buf('white',x,z),black=lin('#222a2e'),lens=lin('#c7c2ab');
   const green=lin('#b8c34b'),shadow=lin('#a5ac39');
   const uv=[[0,0],[.7,0],[.7,.36],[0,.36]];
   function point(t,r,h){
@@ -36,8 +37,35 @@ export function shellGarden({buf,ground,lin,box},roads){
     b.quad(p,q,point(c,14.03,.397),point(a,14.03,.397),[0,1,0],uv,green);
     if(i%8!==4)continue;
     const [X,Y,Z]=point(a,15.45,0);
-    box('metal',X,Y-.072,Z,.137,.46,.137,'#34443b');
-    box('white',X,Y+.388,Z,.119,.15,.119,'#e5dec7');
-    box('metal',X,Y+.538,Z,.152,.067,.152,'#34443b');
+    // Two narrow lens slots below the black cap in the Fang close-up.
+    const rim=(j,h)=>[X+.087*Math.sin(j*Math.PI/3),Y+h,Z+.087*Math.cos(j*Math.PI/3)];
+    for(let j=0;j<6;j++){
+      const t=(j+.5)*Math.PI/3,n=[Math.sin(t),0,Math.cos(t)];
+      let low=-.064;
+      for(const [h,c] of [[.34,black],[.376,lens],[.45,black],[.484,lens],[.55,black]]){
+        lamp.quad(rim(j,low),rim(j+1,low),rim(j+1,h),rim(j,h),n,uv,c);
+        low=h;
+      }
+    }
+    for(const j of [0,3])
+      lamp.quad(rim(j,.55),rim(j+1,.55),rim(j+2,.55),rim(j+3,.55),[0,1,0],uv,black);
+  }
+  // Two ochre bands cross the north-west arc. Use the local 453
+  // tangent halfway between its two bends and leave both kerbs clear.
+  // The street cameras only resolve the teeth by the eastern gate, so
+  // keep the banding flush here. See docs/kornville-ring.md.
+  const arc=roads[453].p.slice(16,18);
+  if(arc.join()!=='-598.3,492.3,-602.3,493.8'||roads[453].w!==5.5)return;
+  const [[u,v],[U,V]]=arc;
+  const len=Math.hypot(U-u,V-v),dx=(U-u)/len,dz=(V-v)/len;
+  const paint=buf('kerb',u,v),gold=lin('#e8b54e');
+  function mark(along,across){
+    const X=(u+U)/2+dx*along-dz*across,Z=(v+V)/2+dz*along+dx*across;
+    return [X,ground(X,Z)+.147,Z];
+  }
+  for(const start of [-.91,.29])for(let i=0;i<6;i++){
+    const a=(i-3)*.81,b=a+.804;
+    paint.quad(mark(start,a),mark(start,b),mark(start+.62,b),mark(start+.62,a),
+      [0,1,0],uv,gold);
   }
 }

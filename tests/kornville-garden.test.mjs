@@ -16,17 +16,32 @@ function scene(){
   return {...W,mesh,boxes,box:(...args)=>boxes.push(args),buf:()=>mesh};
 }
 
-test('the short lawn lights and clipped hedge stay within the circular drive',()=>{
+test('the ribbed lawn lights and clipped hedge stay inside the ring and the two bands stay on 453',()=>{
   const env=scene();
   shellGarden(env,[]);
   assert.equal(env.mesh.nv,0);
-  shellGarden(env,W.roads);
-  assert.equal(env.boxes.length,24);
-  for(const [,x,,z] of env.boxes){
-    assert.ok(nearRoad(x,z).e>.6);
-    assert.ok(Math.abs(Math.hypot(x+593.35,z-511)-15.45)<.001);
+  const batches={};
+  shellGarden({...env,buf:m=>batches[m]??=new W.Buf()},W.roads);
+  assert.equal(batches.hedge.ni/3,256);
+  assert.equal(batches.white.ni/3,8*64);
+  const lamps=new Set();
+  for(let i=0;i<batches.white.nv*3;i+=3){
+    const [X,y,Z]=batches.white.P.subarray(i,i+3),x=X+593.35,z=Z-511;
+    assert.ok(nearRoad(X,Z).e>.6);
+    assert.ok(Math.abs(Math.hypot(x,z)-15.45)<.09);
+    assert.ok(y-W.ground(X,Z)<.57);
+    lamps.add(Math.round(Math.atan2(x,z)*8/Math.PI));
   }
-  assert.equal(env.mesh.ni/3,256);
+  assert.equal(lamps.size,8);
+  const marks=batches.kerb;
+  assert.equal(marks.ni/3,24);
+  for(let i=0;i<marks.nv*3;i+=3){
+    const [x,y,z]=marks.P.subarray(i,i+3),q=nearRoad(x,z);
+    assert.equal(q.r.i,453);
+    assert.ok(q.e<-.29);
+    assert.ok(x< -598.3&&z<496);
+    assert.ok(Math.abs(y-W.ground(x,z)-W.roadY(q.r.c)-.017)<.001);
+  }
 });
 
 test('the blue surface and planting are behind the fourth house, clear of the road and door',()=>{

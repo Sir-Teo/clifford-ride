@@ -2,6 +2,13 @@
 
 This pass covers the 24 named housing and commercial polygons of Clifford Estates, the public spaces between them, and the routes crossing the game boundary. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## Two residential checkpoints and the shaded streets
+
+* Enter [海晴居](haiqing-checkpoint.md) on 454 and return on 456. The white booth, raised arms and curled gate leaves sit beside the split drive.
+* At the south end of 祈福天湖一街 follow 241 to [the crossing on 242](horizon-checkpoint.md). The booth sits on the verge so the existing road stays open.
+* From the north arm of [康怡雅园’s circle](kornville-ring.md), turn across the double yellow bands. The full width of the planted island remains uncertain.
+* Walk along [青怡二街 and 三街](qingyi-lanes.md#shade-on-二街-and-三街). The two shaded paths connect all 39 address walks with 青怡路.
+
 ## Four approaches away from the main roads
 
 * Walk from [绿怡东路 through 绿怡八街](luyi-eight.md). The shaded parking side and the narrow entrance at the bend have continuous approaches to all 40 gates.

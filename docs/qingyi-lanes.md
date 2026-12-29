@@ -33,3 +33,21 @@ The numbered rows follow the 166 addresses in the original map. Search uses the 
 Run `node --test tests/qingyi-site.test.mjs tests/qingyi-lanes.test.mjs tests/qingyi-low.test.mjs` to compare the site selection with the full ledger, trace the 163 walk-up approaches and three low doorways and check paving clearance, parking conflicts and road graph preservation.
 
 The [browser check](../tests/qingyi-addresses.cjs) launches all 166 addresses in each graphics mode using the generated map. With moving vehicles paused, it checks the correction applied on arrival and rides ahead for 1.5 seconds to catch blocked starts. Run `node tests/qingyi-addresses.cjs` with Playwright and `RIDE_URL` pointing at the local game. See also [the 十街 court](qingyi-tenth.md) for the crossing at the north end of 青怡路.
+
+## Shade on 二街 and 三街
+
+[Head east along 三街](../index.html#survey/-436/-96/90/2/65/1.75) · [Look down on the eastern half of 二街](../index.html#survey/-265/-23/0/-88/67/97) · [Walk toward the angled end](../index.html#survey/-241/-23.35/90/5/70/1.72)
+
+The [6 April 2022 imagery][shade22] gives a clear view of the [western canopy][second22] and a break near the [angled east end][east22]. There is another gap beside the path along [三街][third22]. In the [2 April 2025 imagery][shade25] the roofs on both sides are still separated by long strips of shade, including those [west of 青怡路][third25]. The [intermediate view][mid] shows individual crowns more clearly. The Esri metadata dates refer to acquisition. Its stated horizontal accuracy is 5 m and 8.47 m respectively. I registered the WGS84 tile centres against the in-game projection around 113.323° E, 22.9652° N and checked the two rows against the angled end roofs.
+
+The [二街 street photograph](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/25/7f5dc4a4-0dbd-419f-9fbb-54b2029aaba4/4000x3000.jpg?t=1) shows a broad crown above the fence and a trunk on the grass beside the path. The [view of 19栋](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/25/b961d413-f3f2-46f9-a73b-2f056949ac66/4000x3000.jpg?t=1) is useful for scale, though the street is ambiguous. The game retains the separately fitted [corner trees](qingyi-pier.md) and [western gardens](qingyi-west-homes.md). The [40 additional positions](../qingyi-shade.js), sizes and foliage colours are estimates. Seventeen fill gaps along 二街 and 23 stand along 三街.
+
+A single 1,256.6 m walk visited the 19 and 20 approaches in order via 青怡路 on desktop Chromium and touch WebKit. The largest one-tick change in height was 8.1 cm or less. [Clearance tests](../tests/qingyi-lanes.test.mjs) check the paths, door axes, walls and other new trees. Four matched desktop views across 二街 gained 112,165 submitted triangles in total (0.48%) and three draws. The trees reuse both distance models and the aerial impostors. Their transforms and colours leave the existing random sequence intact.
+
+[shade22]: https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2025_r12/MapServer/4/query?geometry=113.31855%2C22.96527%2C113.32125%2C22.96624&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=SRC_DATE,SRC_RES,SRC_ACC&returnGeometry=false&f=json
+[shade25]: https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r12/MapServer/4/query?geometry=113.31855%2C22.96527%2C113.32125%2C22.96624&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=SRC_DATE,SRC_RES,SRC_ACC&returnGeometry=false&f=json
+[second22]: https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227764/427176
+[east22]: https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227764/427179
+[third22]: https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227763/427179
+[third25]: https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227763/427176
+[mid]: https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227763/427177

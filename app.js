@@ -31,6 +31,7 @@ import {qiNorthLift} from './qingyi-north.js';
 import {rimLift} from './qingyi-rim.js';
 import {parallelLift,turnLift,turnFurniture} from './fuyi-turn.js';
 import {qiWestLift,westGate} from './qingyi-west.js';
+import {qingyiShade} from './qingyi-shade.js';
 import {secondLift} from './qingyi-second.js';
 import {qiCircleBay} from './qingyi-ring.js';
 import {vergeBay} from './qingyi-verge.js';
@@ -1528,6 +1529,7 @@ if(D.avenueApproach){
 // these sites after all earlier trees have settled on their final indices.
 if(D.equ)newTrees.push(...equBelts());
 if(atShade)newTrees.push(...southBelt());
+if(D.qiSecond&&D.qiNorth)newTrees.push(...qingyiShade());
 items.push(...newTrees);
 W.shadeRoots(terrain,items);
 items.push(...westDeck.cars);

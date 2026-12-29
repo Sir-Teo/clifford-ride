@@ -1,0 +1,87 @@
+// Entrance between the two shallow basins on 454 / 456. Both pairs of
+// leaves stand open parallel to traffic, as in the May 2017 panoramas.
+import {MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
+
+const ivory='#e9e8dd',stone='#ab8374',ink='#292a26',gold='#d1ac62';
+
+// One shared cutout for the undulating bars, half sun and ribbon. Keep
+// the ties broad enough to survive the quarter-sized phone canvas.
+function ironwork({mats,cv,tx}){
+  const [c,g]=cv(448,352);
+  const wave=(x,y)=>y+11*Math.sin(x*.029);
+  const stroke=(colour,width)=>{g.strokeStyle=colour;g.lineWidth=width;g.stroke()};
+  const trace=y=>{
+    g.beginPath();
+    for(let x=0;x<=448;x+=4)g.lineTo(x,wave(x,y));
+  };
+  for(let x=18;x<448;x+=24){
+    g.beginPath();
+    for(let y=0;y<=320;y+=4)g.lineTo(x+10*Math.sin(.035*y+x*.023),wave(x,18+y));
+    stroke(x<240?ink:gold,4);
+  }
+  for(const y of [15,332,173]){
+    trace(y);
+    stroke(gold,y===173?46:8);
+    stroke(ink,y===173?39:3);
+  }
+  for(let j=-6;j<=6;j++){
+    const a=j*.23;
+    g.beginPath();g.moveTo(448,177);g.lineTo(448-84*Math.cos(a),177+84*Math.sin(a));stroke(gold,4);
+  }
+  for(const r of [86,50]){
+    g.beginPath();g.arc(448,177,r,0,Math.PI*2);stroke(gold,5);
+    if(r===50){g.fillStyle=gold;g.fill()}
+  }
+  mats.haiqingScroll=new MeshStandardMaterial({map:tx(c),alphaTest:.36,side:DoubleSide,roughness:.49});
+}
+
+export function haiqingCheckpoint(kit){
+  const {ground,box,face,walls}=kit;
+  const X=-707.77,Z=109.6,H=ground(X,Z)+.13;
+  const block=(x,y,z,w,h,d,c,m='plain')=>box(m,X+x,H+y,Z+z,w,h,d,c);
+  ironwork(kit);
+  block(0,-.4,0,2.34,.44,2.92,'#988371');
+  block(0,.04,0,2.14,2.78,2.72,ivory);
+  block(0,2.68,0,2.32,.13,2.9,'#d7d6cc');
+  // Flared tile eaves over the window and return.
+  const ring=(u,v,y)=>[[-u,-v],[u,-v],[u,v],[-u,v]].map(([x,z])=>[X+x,H+y,Z+z]);
+  const low=ring(1.13,1.42,2.81),high=ring(1.56,1.85,3.19);
+  for(const [i,[x,,z]] of low.entries()){
+    const j=(i+1)%4;
+    const [u,,v]=low[j],d=Math.hypot(u-x,v-z);
+    face('plain',low[i],low[j],high[j],high[i],[(v-z)/d*.66,-.75,(x-u)/d*.66],ivory);
+    walls.push([x,z,u,v]);
+  }
+  block(0,3.19,0,3.19,.13,3.77,ivory);
+  for(const side of [-1,1]){
+    // Windows on the drives. The glass door faces the fountain.
+    const pane=(y,w,h,d,c)=>block(side*1.083,y,0,d,h,w,c,'white');
+    pane(.77,1.72,1.62,.06,'#b3b4a9');
+    pane(.85,1.59,1.46,.074,'#233b3a');
+    pane(.75,1.94,.105,.26,ivory);
+    pane(2.35,1.94,.12,.28,ivory);
+    pane(1.8,1.69,.062,.106,ivory);
+    pane(.83,.051,1,.104,ivory);
+    block(side*.29,.06,1.39,.54,2.15,.067,'#485953','metal');
+    block(side*.29,.44,1.43,.48,1.68,.025,'#243732','white');
+    block(side*.29,1.03,1.45,.54,.08,.037,ivory);
+    // A raised boom and yellow winch on each approach.
+    const p=X+side*2.51,b=ground(p,108);
+    box('metal',p,b-.08,108,.38,1.04,.42,'#d09636');
+    box('white',p,b+.92,108,.087,3.45,.082,ivory);
+    for(let j=0;j<5;j++)box('white',p,b+1.23+j*.68,108,.098,.21,.093,'#aa3529');
+    walls.push([p-.18,108,p+.18,108]);
+    for(const offset of [1.51,8.44]){
+      const x=X+side*offset,z=110.1,y=ground(x,z);
+      box('plain',x,y-.13,z,.43,2.91,.48,stone);
+      box('plain',x,y+2.63,z,.59,.17,.64,'#ceb394');
+      box('metal',x,y+2.8,z,.19,.21,.18,ink);
+      box('white',x,y+2.84,z-.095,.14,.13,.03,'#e9cd91');
+      for(const v of [z+.18,z+3.61])box('metal',x,y+.12,v,.046,2.51,.045,gold);
+      const pt=(v,h)=>[x,y+h,z+v];
+      face('haiqingScroll',pt(.18,.1),pt(3.61,.1),pt(3.61,2.72),pt(.18,2.72),
+        [1,0,0],'#ffffff',[[0,0],[1,0],[1,1],[0,1]]);
+      walls.push([x,z-.22,x,z+3.61]);
+    }
+  }
+}

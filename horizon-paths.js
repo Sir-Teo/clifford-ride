@@ -15,6 +15,7 @@ import {brickGarden} from './horizon-brick-garden.js';
 import {sideCourt} from './horizon-side-court.js';
 import {sevenGarden} from './horizon-seven-garden.js';
 import {southGarage} from './horizon-south-ramp.js';
+import {southCheckpoint} from './horizon-checkpoint.js';
 import {eightGarden} from './horizon-eight-garden.js';
 import {pergolaGarden} from './horizon-pergola.js';
 import {near,far} from './horizon-thirteen.js';
@@ -133,6 +134,7 @@ export function northPaths(W){
     pergolaGarden(W,plants);
     plants.push(...eightPath(W));
     southGarage(W,plants);
+    southCheckpoint(W);
     sevenGarden(W,plants);
     sideCourt(W,plants);
     brickGarden(W,plants);

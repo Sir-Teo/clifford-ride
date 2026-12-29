@@ -1,3 +1,4 @@
+import {checkpointTree,fitsCheckpoint} from './horizon-checkpoint.js';
 import {rampWalkLift} from './horizon-ramp-walk.js';
 import {flagClear,flagLift} from './horizon-flagstone-plan.js';
 // Inside Tianhu, each shoulder follows 祈福天湖一街 with positive
@@ -146,8 +147,11 @@ export function southParking(D){
   const cars=places.map(vehicle),westCars=westPlaces.map(vehicle),northCars=northPlaces.map(vehicle);
   const eastCars=eastPlaces.map(vehicle),items=[];
   const gardenCar=vehicle([404.823,silver,0,-3.788]);
+  const checkpoint=fitsCheckpoint(D);
   for(const row of D.items){
     const [x,z,k]=row;
+    const moved=checkpoint&&checkpointTree(row);
+    if(moved){items.push(moved);continue}
     const trunk=k===2&&threeTrunk(x,z)||k<=2&&(fernTree(row)||limeTree(x,z)||shadeTree(row))||k<=1&&(eastTree(x/10,z/10)||eightTree(x,z)||exitTree(x,z));
     if(trunk){items.push(trunk);continue}
     // Move this trunk to the grass beside the short walk at 11座.

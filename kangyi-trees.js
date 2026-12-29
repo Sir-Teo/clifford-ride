@@ -72,7 +72,7 @@ export function kangyiTrees(sites,lanes){
   for(const [radius,count] of [[12.79,98],[13.59,105]]){
     for(let i=0;i<count;i++){
       const t=(i+.5)*Math.PI*2/count,r=radius+random()*.065-.0325;
-      bush(X+Math.cos(t)*r,Z+Math.sin(t)*r,.82+random()*.09,pick(crimson,random));
+      bush(X+Math.cos(t)*r,Z+Math.sin(t)*r,.54+random()*.09,pick(crimson,random));
     }
   }
   for(const [radius,count] of [[28,19],[38,25],[48,32],[58,38]]){

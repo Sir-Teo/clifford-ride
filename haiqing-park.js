@@ -3,6 +3,7 @@
 // and cream coping are visible at ground level. Heights are estimates.
 import * as T from './lib/three.module.min.js';
 
+import {haiqingCheckpoint} from './haiqing-checkpoint.js';
 import {gardenWater,conchBank} from './haiqing-water.js';
 import {haiqingFountain} from './haiqing-fountain.js';
 
@@ -234,7 +235,9 @@ export function haiqingBanks(){
   line(-695.7,166.2,-689.3,175.8,14);
   line(-730.4,186.1,-722.1,186.2,10);
   // Narrow planted median between the two entrance lanes.
-  line(-707.91,98,-707.65,125.6,35);
+  line(-707.91,98,-707.82,107.1,12);
+  line(-707.74,112.5,-707.65,125.6,17);
+  for(const z of [115.9,120.7,124.6])plants.push({x:-707.69,z,k:1,s:1.07});
   return plants;
 }
 
@@ -310,6 +313,7 @@ export function makeHaiqingPark(env,sites){
   fountain(kit,plants);
   pools(kit,plants);
   gate(kit,plants);
+  haiqingCheckpoint(kit);
   waves(kit);
   return plants;
 }
