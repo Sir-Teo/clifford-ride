@@ -11,12 +11,22 @@ The default **Inside 祈福新邨** view checks the complete prepared road line 
 | Within the estate | Total | Nearby reviewed camera | No nearby camera |
 | --- | ---: | ---: | ---: |
 | Roads and paths | 278 | 222 | 56 |
-| Scene roofs | 4,652 | 3,709 | 943 |
+| Scene roofs | 4,659 | 3,715 | 944 |
 | Source footprints | 5,090 | 3,661 | 1,429 |
+
+Eight existing single-storey buildings now have [individual survey outlines](../estate-annexes.js). The game uses their walls for these measurements, excluding the projecting eaves.
+
+| Roof IDs | Location and evidence |
+| --- | --- |
+| 5398 | [Historical fever clinic](hospital-fever.md) west of 一号楼. The survey looks from 609. The 2019 clinic sign faces 613 on the opposite side. |
+| 5399–5401 | Three buildings by the [south gallery](lake-gallery.md) near path 713. |
+| 5402 | [South shelter beside 713](../index.html#survey/423.998/823.057/71.352/8.625/68/2.37). The in-game camera has a clear line to the roof. No reviewed Baidu camera lies within 45 m. |
+| 5403 | [Cabin near 620](../index.html#survey/545.328/485.305/88.176/-3.138/68/2.37). Its centre is inside the estate, but the outline crosses the boundary. Select **Whole map** to find it. |
+| 5404–5405 | [Two WC blocks](../index.html#survey/543.854/515.013/-78.325/-1.488/68/2.37) on the same approach. The two roofs are indexed separately. |
 
 Start at the [steps on 湖景路](lakeview-east.md), compare [366 湖景居 sections](hujing-aprons.md), then visit [the gates at 蝶舞](diewu-corners.md) and the [five 康怡居 streets](kangyi-streets.md).
 
-At [青怡六街](qifu-crossing.md) compare the [guardhouse](qingyi-sixth.md) and [apartment fronts](qingyi-fronts.md), then follow the [southbound carriageway](avenue-approach.md) to the roundabout.
+At [青怡六街](qifu-crossing.md) compare the [guardhouse](qingyi-sixth.md) and [apartment fronts](qingyi-fronts.md), then follow the [southbound carriageway](avenue-approach.md) to [roundabout 119](avenue-circle.md) and its belt of palms, clipped beds and signs. From the west side of the estate, compare the [closed fire gate opposite 迎风阁](breeze-fire.md) with the open garden gates farther north.
 
 [Guangzhou’s 2025 municipal gazette, issue 14, page 24](https://www.gz.gov.cn/attachment/7/7816/7816105/10265862.pdf#page=24) lists 海晴居, 翠怡居 and 湖景居 among the residential groups of 祈福新邨. The list corroborates the neighbourhood names. The game polygon supplies the geometric test.
 
@@ -119,10 +129,10 @@ The review covered 19,493 distinct Baidu panorama previews from the survey area,
 | Game or source records | Total | At least one nearby reviewed camera | No nearby camera |
 | --- | ---: | ---: | ---: |
 | Roads and paths | 1,115 | 879 | 236 |
-| Scene roofs | 5,398 | 4,312 | 1,086 |
+| Scene roofs | 5,406 | 4,319 | 1,087 |
 | Source footprints | 5,785 | 4,219 | 1,566 |
 
-The road threshold is 14 m and the footprint threshold is 45 m. A nearby camera can look away or be behind a wall. The local index uses the game’s own street views for 5,180 roof groups and overhead views for the other 218. The two-dimensional map has a separate set of 5,539 selectable outlines, including individual units and shop fronts that can share a roof.
+The road threshold is 14 m and the footprint threshold is 45 m. A nearby camera can look away or be behind a wall. The local index uses the game’s own street views for 5,188 roof groups and overhead views for the other 218. The two-dimensional map has a separate set of 5,547 selectable outlines, including individual units and shop fronts that can share a roof.
 
 ## Checking the road and facade pass
 
@@ -142,13 +152,13 @@ The road threshold is 14 m and the footprint threshold is 45 m. A nearby camera 
 
 The [绿怡花园 aerial](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=60) shows narrow passages separating the pale buildings and much wider tree-lined streets at the edges. The supplied villa and park photographs also show the difference in brightness between sheltered walls and open ground. They inform the contrast. The amount of shade at any particular address is an estimate.
 
-[Street sky](../street-sky.js) integrates short lengths of wall along all 5,398 assembled roof outlines, using each group's own base and top heights. Closely spaced walls reduce ambient light more than a single isolated wall. The effect fades towards the roof and beyond 200 m from the camera. Existing direct sunlight, moving shadows and contact shading still operate. Trees and awnings are outside this calculation. Overlapping roof groups and covered passages can be too dark.
+[Street sky](../street-sky.js) integrates short lengths of wall along all 5,406 assembled roof outlines, using each group's own base and top heights. Closely spaced walls reduce ambient light more than a single isolated wall. The effect fades towards the roof and beyond 200 m from the camera. Existing direct sunlight, moving shadows and contact shading still operate. Trees and awnings are outside this calculation. Overlapping roof groups and covered passages can be too dark.
 
 The renderer builds one two-channel texture locally at ride startup. Compact samples a 5 m grid (1,558,656 bytes) and full a 3 m grid (4,329,600 bytes). The final camera pass reads it without drawing extra geometry. The 2D map needs no additional download. Run `node --test tests/street-sky.test.mjs tests/road-finish.test.mjs` to check the inventory and the texture limits.
 
 ### Render audit
 
-During the original audit both running versions supplied the same 5,370 rings as the local index at centimetre precision. Each one received a street or overhead preview, alongside both directions on all 1,115 road lines. The local check decoded all 15,200 JPEGs and checked their frame logs, camera positions and WebGL status. The [Fuyin Road shop](fuyin-mart.md), [second numbered block](warehouse-fronts.md), [two west yard roofs](warehouse-west.md), [two 湖景路 buildings](lakeview-east.md), [海晴居会所](haiqing-hall.md), [the small louvred building by 倚湖湾](yihu-bend.md), [two more on 倚湖路](yihu-service.md), [the tiled building by 7座](yihu-east.md), [the 倚湖路 shops](yihu-shops.md), the 绿怡居 service building, [the three service buildings at the bend](yihu-utility.md) and [the service building opposite 13–16](yihu-north.md) brought the collection to 15,236. Four later additions, including [the building behind the 康怡一街 fence](kangyi-first.md), brought that earlier collection to 15,244 previews in total. A fresh render of all 5,398 roofs and both directions of all 1,115 roads would produce 15,256 previews across the two graphics modes. The index reuses earlier frames only when the camera matches. Selected paired views were inspected visually. The collection contains images from different builds. Tree cover still obscures parts of some facades.
+During the original audit both running versions supplied the same 5,370 rings as the local index at centimetre precision. Each one received a street or overhead preview, alongside both directions on all 1,115 road lines. The local check decoded all 15,200 JPEGs and checked their frame logs, camera positions and WebGL status. The [Fuyin Road shop](fuyin-mart.md), [second numbered block](warehouse-fronts.md), [two west yard roofs](warehouse-west.md), [two 湖景路 buildings](lakeview-east.md), [海晴居会所](haiqing-hall.md), [the small louvred building by 倚湖湾](yihu-bend.md), [two more on 倚湖路](yihu-service.md), [the tiled building by 7座](yihu-east.md), [the 倚湖路 shops](yihu-shops.md), the 绿怡居 service building, [the three service buildings at the bend](yihu-utility.md) and [the service building opposite 13–16](yihu-north.md) brought the collection to 15,236. Four later additions, including [the building behind the 康怡一街 fence](kangyi-first.md), brought that earlier collection to 15,244 previews in total. A fresh render of all 5,406 roofs and both directions of all 1,115 roads would produce 15,272 previews across the two graphics modes. The index reuses earlier frames only when the camera matches. Selected paired views were inspected visually. The collection contains images from different builds. Tree cover still obscures parts of some facades.
 
 Across the nine ride positions in `tests/render-submissions.cjs`, submitted triangles increased by 0.25% in compact and 0.03% in full relative to 298ec49. The test measures submitted work and does not measure frame rate. On a two-lap, eleven-stop compact tour in macOS Playwright WebKit, the renderer reported 1,703 geometries and 537 textures at the end of both laps. The previous build reported 1,700 and 534. This test cannot reproduce the memory limits of a physical iPhone.
 
@@ -193,14 +203,14 @@ python3 -B tools/estate_survey.py
 node tests/estate-index.cjs
 ```
 
-Each run renders 5,398 roof views and 2,230 road directions through the actual WebGL scene, including overhead angles when the street is too narrow to see the facade. The runner checks the camera position and WebGL state. It saves each JPEG with its own entry in the local frame log. A repeat run resumes missing frames and refreshes changed angles. Set `SELECT='.'` to redraw everything after a scenery change, or use a pattern such as `SELECT='^(r580|v580|b5355)$'` for individual records. The street views are game renders. The nearby Baidu links open the external panoramas separately.
+Each run renders 5,406 roof views and 2,230 road directions through the actual WebGL scene, including overhead angles when the street is too narrow to see the facade. The runner checks the camera position and WebGL state. It saves each JPEG with its own entry in the local frame log. A repeat run resumes missing frames and refreshes changed angles. Set `SELECT='.'` to redraw everything after a scenery change, or use a pattern such as `SELECT='^(r580|v580|b5355)$'` for individual records. The street views are game renders. The nearby Baidu links open the external panoramas separately.
 
 The browser check uses Playwright with Chrome. To include local street references, pass `--references DIRECTORY`. The directory contains a `locations.json` object keyed by Baidu panorama ID, with the provider coordinates `X` and `Y`, estimated game position `x` and `z`, and optional street name `n`. The second input, `reviewed.txt`, lists the IDs inspected. The index only includes links for IDs present in both files. No source photographs, street tiles or external requests are needed to build or open the index. Opening a Baidu link uses the internet.
 
 ## How to interpret the records
 
 * **Roads** follow the 1,115 centre lines after preparation in the game. They include paths, access roads and the surrounding streets. Each line is divided into equal intervals at most eight metres long. The reference count is the number of interval midpoints within 14 m of a reviewed camera. A nearby parallel road can contribute a hit.
-* **Scene roofs** follow the 5,360 assembled outlines in the [compact export](../tools/compact-map.mjs), the stores at [千色园](qianse-mart.md), [福荫路](fuyin-mart.md) and [福宁路](funing-mart.md), [14 western commercial roof groups](west-park.md), the eastern entrance halls, service buildings and shops, the [two wings north of road 688](../ridge-court-plan.js), the [low roof by 月明轩](yueming-annex.md), the [louvred block by 学院路](equ-unmatched.md) and the [shop by 湖景二十六街](hujing-shop.md). The camera search checks points along streets at intervals of ten metres or less. It rejects points less than 3.65 m from the selected outline or less than 1.4 m from an intervening wall and tests lines to each roof centre against surrounding footprints. The overhead angle remains available where no clear line was found. These are two-dimensional estimates. Trees, vehicles, heights, bridges and roof overhangs affect the actual picture.
+* **Scene roofs** follow the 5,360 assembled outlines in the [compact export](../tools/compact-map.mjs), the stores at [千色园](qianse-mart.md), [福荫路](fuyin-mart.md) and [福宁路](funing-mart.md), [14 western commercial roof groups](west-park.md), the eastern entrance halls, service buildings and shops, the [two wings north of road 688](../ridge-court-plan.js), the [low roof by 月明轩](yueming-annex.md), the [louvred block by 学院路](equ-unmatched.md), the [shop by 湖景二十六街](hujing-shop.md) and [eight clinic and lake roofs](../estate-annexes.js). The camera search checks points along streets at intervals of ten metres or less. It rejects points less than 3.65 m from the selected outline or less than 1.4 m from an intervening wall and tests lines to each roof centre against surrounding footprints. The overhead angle remains available where no clear line was found. These are two-dimensional estimates. Trees, vehicles, heights, bridges and roof overhangs affect the actual picture.
 * **Source footprints** include all 5,785 [original records](footprint-sources.md). Intersections above 0.25 m² link them to the assembled roofs. Intersections are geometric, so a source ring can overlap several new roofs and one roof can span several original units. The 62 original rings without a surviving overlap correspond to four metro records, 31 湖景居, seven A区, four C区, ten E区 and six 康怡雅园 records in the district replacement sets. At the western end of 湖景二十六街, shop roof 5397 overlaps sources 2074, 2075, 2117 and 2118. The two sources west of the entrance, 2031 and 2032, remain unmatched. Source 5480 at 月明轩 intersects roof 5395. That geometric match does not confirm the original seven-storey estimate.
 * **Street references** use approximate registration. A camera within 45 m of a footprint can face a different building or be on another street. The address and the number of floors are only as reliable as the evidence for that site. The camera links allow comparisons at street level.
 

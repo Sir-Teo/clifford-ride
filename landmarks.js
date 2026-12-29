@@ -1,3 +1,4 @@
+import {circleCut} from './avenue-circle-bays.js';
 import {rearGarden} from './qingyi-garden-bed.js';
 import {sixthFront} from './qingyi-sixth-corner.js';
 import {qiTenthLift} from './qingyi-tenth.js';
@@ -147,6 +148,7 @@ import {makeMingduCourt} from './mingdu-court.js';
 import {huoliGate} from './huoli-gate.js';
 import {makeHuoliLake} from './huoli-lake.js';
 import {makeBreezePools} from './breeze-pools.js';
+import {breezeFire,fireApron} from './breeze-fire.js';
 import {makeBreezeJunction} from './breeze-junction.js';
 import {breezeSigns} from './breeze-signs.js';
 import {makeShore} from './shore.js';
@@ -393,9 +395,12 @@ function gate(print=sign){
     const copy=banner.clone();
     copy.position.set(x,y,z);copy.rotation.y=angle;S.add(copy);
   }
-  for(let q=-500;q<=850;q+=45){const X=bannerPostX(q),Y=ground(X,q);if(roadGap(X,q)<.8)continue;cyl('metal',X,Y-.2,q,.13,10.2,'#8f9798',8,.08);for(const s of[-1,1]){beam('metal',V(X,Y+9.9,q),V(X+s*2.6,Y+10.4,q),.09,.09,'#8f9798');box('white',X+s*2.8,Y+10.3,q,.9,.14,.3,[.9,.9,.86])}if(q<200){for(const s of[-1,1])postBanner(X+.75,Y+6.6,q+s*.02,s>0?0:PI);box('metal',X+.6,Y+8.3,q,1.2,.05,.05,'#777777')}walls.push([X-.15,q,X+.15,q])}}
+  for(let q=-500;q<=850;q+=45){
+    if(q===85&&W.D.avenueApproach)continue; // centre of the roundabout pool
+    const X=bannerPostX(q),Y=ground(X,q);if(roadGap(X,q)<.8)continue;
+    cyl('metal',X,Y-.2,q,.13,10.2,'#8f9798',8,.08);for(const s of[-1,1]){beam('metal',V(X,Y+9.9,q),V(X+s*2.6,Y+10.4,q),.09,.09,'#8f9798');box('white',X+s*2.8,Y+10.3,q,.9,.14,.3,[.9,.9,.86])}if(q<200){for(const s of[-1,1])postBanner(X+.75,Y+6.6,q+s*.02,s>0?0:PI);box('metal',X+.6,Y+8.3,q,1.2,.05,.05,'#777777')}walls.push([X-.15,q,X+.15,q])}}
 // ---------- the big lawn roundabout and the fountains
-function rounds(){patch(-174.6,51,-102.6,123,10,(g,w)=>{const c=w/2,ring=(R,f)=>{g.fillStyle=f;g.beginPath();g.arc(c,c,R,0,7);g.fill()};ring(35.8,'#43592c');ring(23.5,'#c9bd72');ring(20,'#6a8a3c');ring(14.4,'#36501f');ring(13.4,'#5d8a35');g.save();g.beginPath();g.arc(c,c,13.4,0,7);g.clip();for(let i=0;i<14;i++){g.fillStyle=i%2?'rgba(255,255,200,.07)':'rgba(0,30,0,.08)';g.fillRect(c-14+i*2,0,2,w)}g.restore();g.globalCompositeOperation='source-atop';speck(g,w,w,16000,.06)},.05);hedge(-138.6,87,24.5,0,2*PI,.9,1);hedge(-138.6,87,33,0,2*PI,.7,.9,'#3d5a24');hedge(-138.6,87,13.9,0,2*PI,.45,.6,'#8a7a2c');
+function rounds(){
   if(!W.D.haiqing)fountain(-706,148.3,8.5);
   if(W.D.kangyi)pearlFountain({ground,put,at,ball,cyl,water,walls,rng});
   else fountain(-593.3,511,11);
@@ -937,7 +942,7 @@ function lake(wl=W.waters.find(w=>inside(w.o,300,600)),compact=false){
   const lv=wl.y;
   const site={ground,box,beam,V,buf,cyl,solid,mats,night,items:lakeItems};
   lakePromenade(site,lv);
-  lakeRecreation({...site,compact,sign,rng,lin,put,at,inBld,roadGap,water,pool,walls,pavilion,hip,speck,patch},lv);
+  lakeRecreation({...site,hoop,compact,sign,rng,lin,put,at,inBld,roadGap,water,pool,walls,pavilion,hip,speck,patch},lv);
   if(yihuCorner(W.roads))yihuJunction({...site,sign,rng,lin});
   // a low stone edge all round the water, with a rail on the promenade side
   const E=wl.o;
@@ -1084,7 +1089,8 @@ function streets(compact=false){
       slab('crack',a[0]-a[3]*o,a[1]+a[2]*o,tx,tz,width,s,y+.008,[[u+.01,v+.01],[u+.49,v+.01],[u+.49,v+.49],[u+.01,v+.49]],[1,1,1])}
     if(!compact&&q.s&&q.len>60&&q.c<7)for(let d=22+r()*20;d<q.len-15;d+=48+r()*30){const a=W.at(q,d),s=r()<.5?-1:1,o=s*(q.w/2+1.85),x=a[0]-a[3]*o,z=a[1]+a[2]*o;if(inBld(x,z)||roadGap(x,z)<1.4)continue;const g=ground(x,z)+W.roadY(q.c)+.1,ry=Math.atan2(a[3]*s,-a[2]*s),L=(u,v)=>[x+Math.cos(ry)*u+Math.sin(ry)*v,z-Math.sin(ry)*u+Math.cos(ry)*v];
       const bench=r()<.55;
-      if(W.D.avenueApproach&&avenueCut(x,z,q.i)||W.D.qifuTurn&&crossingCut(x,z,q.i))continue;
+      if(q.i===119&&W.D.avenueApproach&&Math.hypot(x+138.6,z-87)<38)continue;
+      if(W.D.avenueApproach&&(avenueCut(x,z,q.i)||circleCut(q.i,x,z))||W.D.qifuTurn&&crossingCut(x,z,q.i))continue;
       if(W.D.cuiyiEast&&cuiyiEastCut(x,z,q.i))continue;
       // The west bench on 457 crosses the walk from the south porch.
       if(q.i===457&&W.D.haiqingAnnex&&x< -793&&z>292&&z<298)continue;
@@ -1093,6 +1099,7 @@ function streets(compact=false){
       if(q.i===458&&W.D.eastGardenBays&&x> -620&&z>157&&z<218)continue;
       if(q.i===459&&W.D.haiqing&&southEntryApron(x,z,W.D.haiqing.sites))continue;
       if(W.D.springLane&&springCut(x,z,q.i))continue;
+      if(W.D.breeze&&fireApron(x,z,q.i))continue;
       if(W.D.breezeKerb&&kerbCut(x,z,q.i))continue;
       if(W.D.innerFuning&&innerCut(x,z,q.i))continue;
       if(W.D.funingGarden&&funingGardenCut(x,z,q.i))continue;
@@ -1326,6 +1333,7 @@ export function makeLandmarks(scene){
   breezeTrees=W.D.breeze?makeBreezePools({ground,box,buf,lin,mats,walls,cyl,waterMat:W.waterMat}):[];
   if(W.D.breeze){
     breezeSigns({ground,box,buf,lin,walls,sign});
+    breezeFire({ground,box,buf,lin,cyl,solid});
     breezeTrees.push(...makeBreezeJunction({ground,box,buf,lin,cyl,solid,sign,canopyLamps}));
   }
   if(W.D.yuxian)lakeItems.push(...makeYuxian({...site,canopyLamps,fits:W.fits},W.D.areas.slice(144,148)));

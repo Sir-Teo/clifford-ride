@@ -1,5 +1,6 @@
 // 4 November 2019. The short access beside No. 1 uses two curved
 // shades. The gate beside the low service building has just one shade.
+import {clinicSite} from './estate-annexes.js';
 import {facade} from './hospital-west.js';
 
 const white='#edeadf',stone='#d8ccb5',ink='#2f3638',iron='#535557';
@@ -44,6 +45,7 @@ function parking(W,items){
 }
 
 export function westAccessBlocked(x,z,k){
+  if(k<3&&x>=-474.7&&x<=-453&&z>=-705&&z<=-685)return true;
   if(k!==3&&inBays(x,z,1.22))return true;
   if(x< -473.6||x> -430||z< -750.4||z> -670.65||k===3)return false;
   if(z< -720.48)return x> -465.6&&(z> -748.88||k<3);
@@ -52,6 +54,11 @@ export function westAccessBlocked(x,z,k){
 }
 
 export function westAccessLift(x,z){
+  if(x>=-472.4&&x<=-453.46&&z>=-704&&z<=-683.13){
+    if(z>=-685.07&&x>=south.from)return cornerLift(x);
+    if(z>=-685.07&&z<=-684.75)return .213;
+    if(z<=-696.7||x>=-455.46)return .126;
+  }
   if(inBays(x,z))return .104;
   if(z>=north.from&&z<=north.to){
     const u=Math.abs(x-north.x);
@@ -110,38 +117,105 @@ function clearance(W){
   for(const s of [-1,1])W.box('metal',x-.089,y+s*.242,z,.017,.062,.161,ink);
 }
 
+// In the 2019 sweep the north side has two entrances. The white
+// return walls have two shallow arches each, not another set of doors.
+// See docs/hospital-fever.md.
+function clinicSides(W,x,z,w,d,top){
+  for(const s of [-1,1]){
+    const X=x+s*w/2;
+    const side=facade(W,[X,z+s*d/2],[X,z-s*d/2]);
+    const g=W.ground(X,z);
+    for(let i=0;i<2;i++){
+      const u=(i+.5)*d/2,r=d/4-.18;
+      const spring=top-1.73;
+      // Inset plaster with a narrow reveal over the dark green lights.
+      for(let j=0;j<10;j++){
+        const head=k=>[u+r*Math.cos(Math.PI*(1-k/10)),spring+1.34*Math.sin(Math.PI*k/10)];
+        const [a,h]=head(j),[b,H]=head(j+1);
+        side.strip([[a,h-.09],[b,H-.09],[b,H],[a,h]],.028,'#b9baae');
+        side.strip([[a,h],[b,H],[b,top-.11],[a,top-.11]],.04,'#efece4');
+      }
+      for(const v of [-1.62,0,1.62]){
+        const p=u+v;
+        side.panel(p-.51,p+.51,g+.21,spring-.04,.035,ink,'metal');
+        side.panel(p-.445,p+.445,g+.28,spring-.101,.046,'#628377','clinicLink');
+        side.panel(p-.49,p+.49,spring-.62,spring-.57,.061,iron,'metal');
+      }
+    }
+    for(const u of [.09,d/2,d-.09])side.block(u,g-.4,.056,.206,top-g+.3,.137,white);
+  }
+}
+
+const cornerLift=x=>.126+.087*Math.max(0,1-(x-south.from)/1.66);
+function clinicWalk(W){
+  const tile=W.buf('pave',-464,-700);
+  function path(x,z,X,Z,n,m,lift=()=>.126){
+    const point=(i,j)=>{
+      const u=x+(X-x)*i/n,v=z+(Z-z)*j/m;
+      return [u,W.ground(u,v)+lift(u),v];
+    };
+    for(let i=0;i<n;i++)for(let j=0;j<m;j++){
+      const p=[point(i,j),point(i,j+1),point(i+1,j+1),point(i+1,j)];
+      tile.quad(...p,[0,1,0],p.map(([a,,b])=>[a*.49,b*.49]),W.lin((i+j)%2?'#c4bdb1':'#ded8ca'));
+    }
+  }
+  path(-472.4,-704,-453.46,-696.7,16,6);
+  path(-455.46,-696.7,-453.46,-685.07,2,10);
+  // Bridge the half-metre offset between the side walk and the
+  // higher footway through the gate on 609.
+  path(-455.9,-685.07,-453.46,-683.13,3,2,cornerLift);
+  path(-472.4,-685.07,-455.9,-684.75,12,1,()=>.213);
+  // The dark planting is between the tiled approach and drive 613.
+  const x=-463.6,z=-703.46;
+  W.solid(x,z,12,.84);
+  for(let i=0;i<10;i++){
+    const u=x+1.2*(i-4.5),g=W.ground(u,z);
+    W.box('kerb',u,g-.06,z,1.2,.48,.84,white);
+    W.box('hedge',u,g+.39,z,1.215,.51+.04*(i%3),.813,[.78,.28,.38]);
+  }
+}
+
 function service(W){
-  const x=-463.7,z=-690.91,y=W.ground(x,z),w=16.5,d=11.68,top=y+5.15;
+  const [x,z,w,d]=clinicSite,y=W.ground(x,z),top=y+5.15;
   W.solid(x,z,w,d);
   W.box('plain',x,y-1.51,z,w,6.66,d,white);
   W.box('kerb',x,top-.134,z,w+.35,.257,d+.34,stone);
   W.box('plain',x,top+.112,z,w+.12,.392,d+.115,white);
   W.box('kerb',x,top+.501,z,w+.41,.119,d+.401,stone);
-  const west=facade(W,[x-w/2,z-d/2],[x-w/2,z+d/2]);
+  clinicSides(W,x,z,w,d,top);
   const front=facade(W,[x-w/2,z+d/2],[x+w/2,z+d/2]);
   const rear=facade(W,[x+w/2,z-d/2],[x-w/2,z-d/2]);
-  for(const f of [west,front,rear]){
+  for(const f of [front,rear]){
     const {L,block,panel}=f;
-    for(const u of [.17,L-.17,L*.316,L*.698])block(u,y-1.295,.058,.313,6.362,.235,'#dfdccc');
-    for(const u of [.153*L,.84*L]){
-      panel(u-.48,u+.48,y+2.19,y+3.23,.059,ink,'metal');
-      for(let i=0;i<4;i++)block(u-.37+i*.244,y+2.21,.109,.045,1.02,.065,iron,'metal');
-      for(let i=0;i<4;i++)block(u,y+3.832+i*.105,.063,1.226,.051,.067,iron,'metal');
+    for(const u of [.17,L-.17,L*.253,L*.747])block(u,y-1.295,.058,.313,6.362,.235,'#dfdccc');
+    for(const u of [.13*L,.87*L]){
+      panel(u-.38,u+.38,y+2.36,y+3.16,.059,ink,'metal');
+      for(const a of [-.16,.16])panel(u+a-.145,u+a+.145,y+2.41,y+3.1,.076,'#567463','clinicLink');
+      if(f===front)for(let i=0;i<4;i++)block(u+(u<L/2?1.36:-1.36),y+3.62+i*.083,.063,1.03,.041,.067,iron,'metal');
     }
-    const [X,,Z]=f.at(L/2,0,0),g=W.ground(X,Z);
-    block(L*.5,g-.22,.07,1.995,3.526,.22,white);
-    panel(L*.5-.889,L*.5+.889,g,g+3.178,.198,'#657273','clinicLink');
-    for(const u of [L*.5-.86,L*.5,L*.5+.86])block(u,g,.229,.058,3.172,.081,light);
-    for(const a of [.73,2.514])block(L*.5,g+a,.234,1.787,.092,.067,light);
-    block(L*.5,g+3.28,.592,2.57,.156,1.378,white);
+    for(const offset of f===front?[0]:[-2.83,2.83]){
+      const u=L/2+offset,[X,,Z]=f.at(u,0,0),g=W.ground(X,Z)+(f===front?.18:.126);
+      block(u,g-.22,.07,1.75,3.47,.22,white);
+      panel(u-.742,u+.742,g-.11,g+3.09,.198,'#4c7760','clinicLink');
+      for(const a of [-.716,0,.716])block(u+a,g-.08,.229,.058,a?3.2:2.59,.081,light);
+      for(const a of [2.51,3.09])block(u,g+a,.234,1.501,.076,.067,light);
+      for(const a of [-.091,.091])block(u+a,g+1.04,.288,.03,.434,.042,iron,'metal');
+      if(f===front)block(u,g+3.28,.592,2.57,.156,1.378,white);
+      else block(u,g+3.28,.058,.87,.202,.133,'#356964');
+    }
   }
-  for(const s of [-1,1]){
-    shrub(W,x+s*4.99,-685.059,5.88,.51);
-    shrub(W,x+s*4.99,-697.18,5.88,.68);
-  }
-  W.box('metal',x,top-.305,z-d/2-.256,4.62,.849,.207,'#1261a8');
-  // A blue plate is clear from the northern approach. Its wording is not legible.
-  for(const a of [-1.36,0,1.36])W.box('white',x+a,top+.027,z-d/2-.368,.727,.099,.035,'#afbccc');
+  for(const s of [-1,1])shrub(W,x+s*4.99,-685.059,5.88,.51);
+  // The upper sign and the canopy are centred between the doors.
+  const m=w/2;
+  rear.block(m,top+.508,.025,10.73,.61,.23,white);
+  rear.block(m,top+1.118,.045,10.87,.112,.30,stone);
+  rear.block(m,top+.04,.231,3.88,1.052,.202,'#205390','metal');
+  W.sign(['发 热 门 诊','FEVER CLINIC'],...rear.at(m,top+.571,.34),Math.PI,3.64,.955,
+    {fg:'#fffdf1',glow:.36,fill:.86});
+  rear.block(m,top-.853,1.38,10.45,.051,2.68,'#c2d9d4','clinicLink');
+  for(let i=-5;i<=5;i++)rear.block(m+i*1.02,top-1.004,1.40,.084,.15,2.81,light,'metal');
+  for(const a of [.29,2.65])rear.block(m,top-.96,a,10.41,.088,.072,iron,'metal');
+  clinicWalk(W);
 }
 
 function emergency(W,t){

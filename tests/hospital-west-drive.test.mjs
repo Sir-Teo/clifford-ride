@@ -6,6 +6,7 @@ import roofs from '../data/compact.json' with {type:'json'};
 import {hospitalEntries} from '../hospital-entries.js';
 import {courtLift,hospitalBlocked} from '../hospital-courts.js';
 import {westAccessBlocked,westAccessKerb,westDrives} from '../hospital-west-drive.js';
+import {clinicSite} from '../estate-annexes.js';
 
 W.setData(data);
 W.prepRoads();
@@ -27,6 +28,13 @@ test('the gate lanes and the bend lose only ten affected parking pads',()=>{
   assert.equal(courtLift(-450.29,-736),.213);
   assert.equal(courtLift(-445,-736),.188);
   assert.equal(courtLift(-463.3,-682.3),.114);
+  for(const x of [-466.53,-460.87])assert.equal(courtLift(x,-697.54),.126);
+  for(let z=-700;z<=-683.33;z+=.1)assert.ok(courtLift(-454.38,z)>=.126);
+  for(let x=-454.38;x>=-463.7;x-=.1)assert.ok(courtLift(x,-683.33)>=.126);
+  assert.equal(courtLift(-453.3,-690),0);
+  assert.equal(courtLift(-460,-704.1),0);
+  assert.ok(westAccessBlocked(-466,-701,1));
+  assert.ok(!westAccessBlocked(-466,-701,3));
   assert.deepEqual(westDrives(W,{p:[]},{}),[]);
 });
 
@@ -55,12 +63,22 @@ for(const compact of [true,false])test('three additional covers, four raised wes
     assert.ok(b.P.subarray(0,b.nv*3).every(Number.isFinite));
     tris+=b.ni/3;
   }
-  assert.ok(tris<15000, String(tris));
+  assert.ok(tris<11500, String(tris));
   const posts=boxes.filter(p=>p.w===.124&&p.h>3.8);
   assert.equal(posts.length,6);
   for(const {x,y,z} of posts)assert.ok(Math.abs(y-W.ground(x,z)-.076)<.001);
   assert.equal(boxes.filter(p=>p.r&&p.h===.365).length,28);
   assert.ok(text.includes('4 m')&&text.some(t=>t.includes('胸痛中心')));
+  assert.ok(text.some(t=>Array.isArray(t)&&t.join('')==='发 热 门 诊FEVER CLINIC'));
+  assert.ok(solids.some(q=>q.every((v,i)=>v===clinicSite[i])));
+  const [cx,cz]=clinicSite;
+  const frame=boxes.filter(p=>p.z< -696&&p.z> -700&&p.d===2.81&&p.w===.084);
+  assert.equal(frame.length,11);
+  assert.ok(frame.every(p=>p.y-W.ground(p.x,p.z)>3));
+  assert.ok(boxes.some(p=>p.x===cx&&Math.abs(p.y+p.h-W.ground(cx,cz)-6.38)<.001));
+  const doors=boxes.filter(p=>p.z< -696&&p.z> -698&&p.w===1.75&&p.h===3.47);
+  assert.equal(doors.length,2);
+  assert.ok(doors.every(p=>Math.abs(Math.abs(p.x-cx)-2.83)<.001));
   for(const [x,z,w,d] of solids)for(const X of [-w/2,w/2])for(const Z of [-d/2,d/2])
     assert.ok(W.roadGap(x+X,z+Z)>.12,`${x},${z}`);
   const cars=items.filter(p=>p.k===4);

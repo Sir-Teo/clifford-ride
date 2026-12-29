@@ -1,3 +1,4 @@
+import {amenityRoofs} from '../../estate-annexes.js';
 import {collegeBlockFits} from '../../college-verges.js';
 import {hujingCourts} from '../../hujing-courts.js';
 import {ridgeClear} from '../../ridge-court.js';
@@ -158,6 +159,7 @@ export function snapshot(){
   if(D.yue)floorsByRoof.push(1); // straight parapet east of the last curved apartment
   if(collegeBlockFits(world))floorsByRoof.push(2); // white louvred block west of 学院路
   if(D.hujing)floorsByRoof.push(1); // shop on 湖景二十六街
+  for(const t of amenityRoofs(world))floorsByRoof.push(t.floors);
   // A sparse survey of canopy positions keeps the vector map independent
   // of the 3D instance list. Retain one tree per occupied 12 m square.
   const trees=[],cells=new Set();

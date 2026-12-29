@@ -1,6 +1,6 @@
 # 祈福新邨 · Records outside camera range
 
-The survey covers 19,493 panorama records. 56 road lines lack a camera within 14 m and 943 roof sections lack one within 45 m. Use the [review notes](estate-gap-review.md) to check the alternative evidence and remaining uncertainties.
+The survey covers 19,493 panorama records. 56 road lines lack a camera within 14 m and 944 roof sections lack one within 45 m. Use the [review notes](estate-gap-review.md) to check the alternative evidence and remaining uncertainties.
 
 IDs refer to prepared roads and assembled roofs in the [estate index](estate-survey.md). Ranges include both ends. A single building can have several roof sections. “Other” includes unzoned streets, schools and courts.
 
@@ -23,4 +23,4 @@ IDs refer to prepared roads and assembled roofs in the [estate index](estate-sur
 | 绿怡居 | 0 | — | 187 | 52–55, 59–62, 66–69, 73–76, 455–470, 491, 495, 499–519, 523, 527, 529, 531–536, 543, 550–571, 574–575, 577–580, 583, 585–589, 591–592, 594, 596–601, 603–604, 606, 608–624, 627–636, 639–641, 643–644, 646, 648, 650–656, 658, 660–661, 664, 667, 670–679, 681, 683, 688–692, 694–695, 697–698, 702, 713, 715, 718, 802, 806–809 |
 | 祈福·名望天下 | 1 | 616 | 2 | 97–98 |
 | E区 | 3 | 674, 681–682 | 10 | 5188–5189, 5192–5193, 5206–5207, 5211–5212, 5216–5217 |
-| Other | 13 | 408, 439, 581–584, 713–714, 1107–1108, 1110, 1112–1113 | 59 | 2338–2347, 2349–2370, 5266–5267, 5269, 5273, 5277–5279, 5281, 5286–5290, 5301–5308, 5312–5314, 5393–5395 |
+| Other | 13 | 408, 439, 581–584, 713–714, 1107–1108, 1110, 1112–1113 | 60 | 2338–2347, 2349–2370, 5266–5267, 5269, 5273, 5277–5279, 5281, 5286–5290, 5301–5308, 5312–5314, 5393–5395, 5402 |

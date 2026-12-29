@@ -14,6 +14,13 @@ The [月明轩 roof](yueming-annex.md) recovered a missing building. Another pas
 
 The two recovered roof matches account for six original outlines. The remaining 60 are still listed as unmatched. Many fall on walks and green space or belong to dedicated station models.
 
+## The roundabout and the west fire gate
+
+* Follow the [avenue approach](avenue-approach.md) to [roundabout 119](avenue-circle.md). A belt of 48 palms, signs and clipped beds now mark the island. The tree count and spacing are estimates.
+* At road 20 opposite the 迎风阁 entrance on road 14, follow either track across the [yellow fire lane](breeze-fire.md). The bench has been removed. The 2017 views show the no-entry disc and two gold crests on the closed gate.
+
+The [survey](estate-survey.md#inside-祈福新邨) now includes the historical fever clinic and seven lake buildings already visible in the game. Seven of these eight roofs fit wholly within the boundary. The cabin near road 620 appears only in **Whole map**.
+
 ## From 福华路 to the wooded bend
 
 | Approach | What changed | Outstanding evidence |
@@ -100,9 +107,9 @@ Starting on [绿怡南路](../index.html#survey/-456/82/180/-8/62/3), follow lan
 
 ## Route inventory
 
-Each of the 278 lines wholly inside the ring is counted once, by midpoint. Each of the 4,652 assembled roofs wholly inside is grouped by centroid. Where game zones overlap, the first matching zone in map order wins. A zero can mean that the entrance road runs along the boundary. The northeast review also counts streets overlapping an area, so its figures need not equal the midpoint counts here.
+Each of the 278 lines wholly inside the ring is counted once, by midpoint. Each of the 4,659 assembled roofs wholly inside is grouped by centroid. Where game zones overlap, the first matching zone in map order wins. A zero can mean that the entrance road runs along the boundary. The northeast review also counts streets overlapping an area, so its figures need not equal the midpoint counts here.
 
-The two gap columns flag roofs without a reviewed Baidu camera within 45 m and roads without one within 14 m. The 19,493 archived camera records include different dates and adjacent angles. Proximity alone cannot establish visibility. The estate has 943 roof gaps and 56 road gaps. The [second pass](estate-gap-review.md) covers the earlier 940 roof gaps and all 56 road gaps. Of the three later additions, [two wings face road 688](ridge-court.md) and [one low roof stands by road 1112](yueming-annex.md). See the [complete ID list](estate-gap-ids.md). The original map and street photographs stay out of the game bundle.
+The two gap columns flag roofs without a reviewed Baidu camera within 45 m and roads without one within 14 m. The 19,493 archived camera records include different dates and adjacent angles. Proximity alone cannot establish visibility. The estate has 944 roof gaps and 56 road gaps. The [second pass](estate-gap-review.md) covers the earlier 940 roof gaps and all 56 road gaps. The four later gaps are [two wings facing road 688](ridge-court.md), [a low roof by road 1112](yueming-annex.md) and [a south-bank shelter beside path 713](../index.html#survey/423.998/823.057/71.352/8.625/68/2.37). See the [complete ID list](estate-gap-ids.md). The original map and street photographs stay out of the game bundle.
 
 | Area | Roofs | Roof gaps | Lines | Road and path IDs | Line gaps |
 | --- | ---: | ---: | ---: | --- | --- |
@@ -130,7 +137,7 @@ The two gap columns flag roofs without a reviewed Baidu camera within 45 m and r
 | 祈福·名望天下 | 5 | 2 | 1 | 616 | 616 |
 | E区 | 66 | 10 | 11 | 651, 673–682 | 674, 681–682 |
 | 活力花园二期 | 2 | 0 | 0 | — | — |
-| Other estate ground | 148 | 59 | 86 | 4, 6–9, 11, 17–18, 20, 48, 67, 119–120, 174, 192, 240, 243, 245–246, 267–268, 282, 332–333, 408–409, 435–437, 439–440, 538, 568–571, 581–584, 600–615, 620–622, 624–625, 645–648, 683, 698, 705, 713–714, 717–718, 721–724, 727, 1049, 1107–1114 | 408, 439, 581–584, 713–714, 1107–1108, 1110, 1112–1113 |
+| Other estate ground | 155 | 60 | 86 | 4, 6–9, 11, 17–18, 20, 48, 67, 119–120, 174, 192, 240, 243, 245–246, 267–268, 282, 332–333, 408–409, 435–437, 439–440, 538, 568–571, 581–584, 600–615, 620–622, 624–625, 645–648, 683, 698, 705, 713–714, 717–718, 721–724, 727, 1049, 1107–1114 | 408, 439, 581–584, 713–714, 1107–1108, 1110, 1112–1113 |
 
 The additional boundary lines are 191, 224, 230, 242, 280, 286, 318, 320–321, 327, 449–450, 536, 561, 567, 649, 687–688, 725–726, 801, 803 and 838. Only 688 has no nearby reviewed camera.
 
@@ -145,8 +152,10 @@ node tools/compact-map.mjs --check
 node --test tests/kangyi-ends.test.mjs tests/qingyi-junction.test.mjs tests/routing.test.mjs
 QUALITY=compact node tools/estate-rides.cjs > /tmp/estate-compact.json
 QUALITY=full node tools/estate-rides.cjs > /tmp/estate-full.json
-node tests/estate-links.cjs
-WEBKIT=1 node tests/estate-links.cjs
+for area in links circle shore; do
+  node tests/estate-"$area".cjs
+  WEBKIT=1 node tests/estate-"$area".cjs
+done
 ```
 
 Both profiles completed all 556 pedestrian directions without retries in the static obstacle check. The crossing windows and permitted vehicle directions are covered [separately](estate-edges.md#repeating-the-checks). The western turn test reached 湖景一街 in one scene in both browsers. The largest single height change on that route was 2.4 cm. Route lengths for all 380 ordered pairs of map destinations match the independent shortest-distance calculation. The aggregate length fell by about 6.04 km. This figure sums different trips, many on the same streets.

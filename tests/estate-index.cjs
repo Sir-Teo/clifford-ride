@@ -23,12 +23,12 @@ const {pathToFileURL}=require('node:url');
         site.b.every(t=>valid(t.above)&&(!t.pose||valid(t.pose))),
         site.r.every(t=>t.near.every(([j])=>site.cameras[j]))];
     });
-    assert.deepEqual(check,[1115,5785,5398,true,true,true,true]);
+    assert.deepEqual(check,[1115,5785,5406,true,true,true,true]);
     assert.equal(await page.inputValue('#scope'),'inside');
-    assert.match(await page.textContent('#stat'),/^4,652 scene roofs$/);
+    assert.match(await page.textContent('#stat'),/^4,659 scene roofs$/);
     assert(await page.evaluate(()=>current.inside&&eligible.includes(index)));
     const inside=await page.evaluate(()=>['r','s','b'].map(k=>site[k].map(t=>t.inside)));
-    assert.deepEqual(inside.map(list=>list.filter(Boolean).length),[278,5090,4652]);
+    assert.deepEqual(inside.map(list=>list.filter(Boolean).length),[278,5090,4659]);
     const gate=await page.evaluate(()=>{
       const g=site.b.find(t=>t.p[0][0]===-445.4&&t.p[0][1]===818.35);
       return [g.inside,g.matches.length,g.road,...g.pose];
@@ -63,6 +63,15 @@ const {pathToFileURL}=require('node:url');
       return [roof.inside,roof.road,roof.f,ids,ids.map(i=>site.s[i].matches),
         site.s[2031].matches,site.s[2032].matches];
     }),[true,652,1,[2074,2075,2117,2118],[[5397],[5397],[5397],[5397]],[],[]]);
+    // The lake cabin crosses the boundary, although its centre is inside.
+    // All eight amenities have a street sightline and no source overlap.
+    assert.deepEqual(await page.evaluate(()=>site.b.slice(5398).map(t=>
+      [t.inside,t.road,t.f,t.matches.length,!!t.pose])),[
+      [true,609,1,0,true],
+      ...Array(4).fill([true,713,1,0,true]),
+      [false,620,1,0,true],
+      [true,620,1,0,true],[true,620,1,0,true]
+    ]);
     // 祈福天湖路 leaves the estate between two in-bound vertices.
     assert.equal(inside[0][687],false);
     for(const [i,name] of ['roads','footprints','roofs'].entries()){

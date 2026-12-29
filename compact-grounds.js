@@ -67,6 +67,7 @@ import {eastGate} from './huoli2-gate.js';
 import {makeCrescent} from './crescent-club.js';
 import {makeBreezePools} from './breeze-pools.js';
 import {makeBreezeJunction} from './breeze-junction.js';
+import {breezeFire} from './breeze-fire.js';
 import {breezeSigns} from './breeze-signs.js';
 import {makeShanPark} from './shan-park.js';
 import {makeShanCourt} from './shan-court.js';
@@ -204,6 +205,7 @@ export function compactGrounds(site){
   if(D.breeze){
     items.push(...makeBreezePools(e),...makeBreezeJunction(e));
     breezeSigns(e);
+    breezeFire(e);
   }
   const blocks=remainingBlocks(site.tops,e.tops);
   if(north17?.size)for(const [i,t] of blocks.entries()){

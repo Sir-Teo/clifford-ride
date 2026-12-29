@@ -1,3 +1,4 @@
+import {circleCut} from './avenue-circle-bays.js';
 import {ridgePlan} from './ridge-court-plan.js';
 import {clubZebraRoad,clubZebraDrop,clubZebraStations} from './office-landing.js';
 import {joinKangyiApproach} from './kangyi-apron.js';
@@ -75,6 +76,7 @@ import {kangyiParapet} from './kangyi-parapet.js';
 import {kangyiVerge} from './kangyi-verge.js';
 import {castIron,streetConcrete} from './garden-corner.js';
 import {pierBed} from './lake-pier.js';
+import {shoreCourtGrade} from './lake-court-plan.js';
 import {lakeReflection} from './lake-reflection.js';
 import {eastWorksModel,worksGround} from './east-works.js';
 import {towerFace,towerWindows} from './mingwang-tower.js';
@@ -435,6 +437,7 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   reservoirShelf(D,terr,box);
   pierBed(D,terr,box);
   warehouseGrade(D,terr,box);
+  D.shoreCourt=shoreCourtGrade(D,terr,box);
   terr.qingyi=qingyiGrade(grid,D);
   terr.porches=porchGrid(grid,D);
   terr.sixth=sixthGrade(grid,D);
@@ -1213,7 +1216,7 @@ export function kerbCuts(bays){
     if(D?.lakeviewPassage&&passageCut(x,z,r.i))return true;
     if(D?.avenuePalms&&palmRowCut(r.i,x,z))return true;
     if(D?.qifuTurn&&crossingCut(x,z,r.i))return true;
-    if(D?.avenueApproach&&avenueCut(x,z,r.i))return true;
+    if(D?.avenueApproach&&(avenueCut(x,z,r.i)||circleCut(r.i,x,z)))return true;
     if(D?.qingyiBays&&r.i===78&&z< -245&&x> -193.5&&x<= -168)return true;
     if(D?.kangyi&&r.i===18&&kangyiParkingCut(x,z))return true;
     if(D?.warehouse&&r.i===1064&&(warehouseKerb(x,z)||freightKerb(x,z)))return true;

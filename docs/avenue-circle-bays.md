@@ -1,0 +1,9 @@
+# 祈福大道 · Northwest parking beside the lawn
+
+[Approach from road 7](../index.html#survey/-156/30/230/-2/69/2.55), then [face the hedge](../index.html#survey/-177/61/301/-3/63/2.45). The parking follows the outer curve of 119 towards road 6. The gate between white posts is visible from the apron.
+
+Three Baidu panoramas dated 3 May 2017 show the [first parked cars](https://map.baidu.com/@12616338.91,2611298.69,19z#panoid=09004800011705030947524219B&panotype=street&heading=293&pitch=0), [hedge and gate](https://map.baidu.com/@12616332.11,2611290.34,19z#panoid=09004800011705030947536929B&panotype=street&heading=305&pitch=0) and [last cluster before the crossing](https://map.baidu.com/@12616324.72,2611271.78,19z#panoid=09004800011705030947562119B&panotype=street&heading=302&pitch=0). A [second oblique view](https://map.baidu.com/@12616326.97,2611281.09,19z#panoid=09004800011705030947549809B&panotype=street&heading=331&pitch=0) places the iron gate among the taller trees. The passing blue three-wheeler has moved between views.
+
+Both [Esri World Imagery](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227766/427179) and [Wayback release 13192](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227766/427179) show cars along the outside arc. The camera traces and imagery differ by several metres. The model fits the row to the game’s surveyed circle centred at (−138.6, 87). Angles 26° to 83.2° west of north, the gate offset, tree spacing, 18 parked vehicles and four open spaces are estimates. The access rules behind the closed gate are unknown.
+
+The [tests](../tests/avenue-circle-bays.test.mjs) check clearance to the road, existing street furniture and adjacent approaches, and all 72 tyre contacts in both graphics modes.
