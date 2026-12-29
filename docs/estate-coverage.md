@@ -2,6 +2,13 @@
 
 This pass covers the 24 named housing and commercial polygons of Clifford Estates, the public spaces between them, and the routes crossing the game boundary. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## Garden entrances and side paths
+
+* From 七街 turn onto [绿怡花园六街](garden-sixth.md) via 644. Check the covered side yards, red veranda and the arch. Both graphics modes and the walking floor now agree at all 208 garden driveways.
+* Walk the [four C区 passages](cqu-links.md) from 福华一街 to 六街 past the bins and globe lamps. A continuation south remains unconfirmed.
+* Turn off 康怡径 opposite 康怡六街 onto the [short garden path](kangyi-oval-walk.md). The trail fades at the lawn between the blocks.
+* On [湖景径](equ-lake-ends.md) follow seven beds, ten trees and five parked cars past four terrace openings on 682. The review of 674 and 681 left the light patch at 681 unresolved.
+
 ## Two residential checkpoints and the shaded streets
 
 * Enter [海晴居](haiqing-checkpoint.md) on 454 and return on 456. The white booth, raised arms and curled gate leaves sit beside the split drive.

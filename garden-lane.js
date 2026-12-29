@@ -201,9 +201,13 @@ for(let i=9;i<16;i++){
   row(18+i-9,(a+b)/2,1,b,true);
 }
 export const rowGardens=villas.flatMap(v=>v.quarters??(v.rowPlan?[v]:[]));
-for(const {x,z,edge,front,seed,partition} of rowGardens){
+for(const {x,z,edge,front,seed,partition,row} of rowGardens){
   const side=partition??(seed%2?1:-1);
-  if(partition)gardenTrees.push({x:x+side*2.83,z:edge-front*1.42,k:0,s:.74+.05*(seed%6)});
+  if(partition){
+    // A low crown beside the red veranda leaves its top rail in view.
+    const short=row===20&&front===1&&x>175&&x<176;
+    gardenTrees.push({x:x+side*2.83,z:edge-front*(short?.76:1.42),k:0,s:short?.42:.74+.05*(seed%6)});
+  }
   // Keep the approaches and the fronts of short gardens free of foliage.
   for(const s of [-1,1]){
     const t=Math.sin(seed*4+s),off=partition?2.48:3;

@@ -1,3 +1,4 @@
+import {ovalWalk} from './kangyi-oval-walk.js';
 // 康怡居, inside the estate. The first and third streets reach the avenue.
 // The second and fifth stop behind the same line of fence and vegetation.
 import {fifthWalk,fifthWalkLift} from './kangyi-fifth-walk.js';
@@ -184,6 +185,7 @@ export function kangyiStreets(W,compact){
   boundary(W);
   gardenPath(W);
   fifthWalk(W);
+  ovalWalk(W);
   for(const z of [566.85,729.12])bench(W,z);
   for(const opening of gateRows)openGate(W,opening,compact);
   sixthStreet(W);

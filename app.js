@@ -430,7 +430,8 @@ import {panDuration,streetPan,panOffset} from './garden-pan.js';
 import {schoolRise,riseDuration,plazaTurn,turnDuration} from './school-rise.js';
 import {foodApronLift} from './wonderland-food-apron.js';
 import {gardenNorthLift} from './garden-north-screen.js';
-import {gardenBayBlocked,gardenBlocked,gardenCanopy,gardenScooters,gardenSpaces,gardenTrees,gardenTurf,gardenView,gardenLook,gardenFov,portraitBalcony,replacedGardenBuilding,villas} from './garden-lane.js';
+import {gardenApproaches} from './garden-row-frontage.js';
+import {rowGardens,gardenBayBlocked,gardenBlocked,gardenCanopy,gardenScooters,gardenSpaces,gardenTrees,gardenTurf,gardenView,gardenLook,gardenFov,portraitBalcony,replacedGardenBuilding,villas} from './garden-lane.js';
 import {schoolGarageLift,blocksSchoolGarage,blocksSchoolCanopy,schoolLaneX} from './school-garage.js';
 import {compactSite,compactLandmarks,makeLandmarks,canopyLamps,lakeItems,westItems,estatesPlants,clubPlants,mingjiaTrees,yuxiuTrees,hilltopTrees,banshanTrees,mingduTrees,huoliTrees,breezeTrees,shoreGround,equGround,hupanPlants,kangyiPlants,haiqingPlants,yuePlants,shanPlants,hujingPlants,cquPlants,bquPlants,aquPlants,blocksDquPath,blocksQingyiPath,clearSchoolRoofs,SHOPS,PLANTS,CROSS,inBld,roadGap,paved,GATES} from './landmarks.js';
 import {crossingSites} from './crossing-sites.js';
@@ -1150,7 +1151,10 @@ const lakePath=(x,z)=>D.waterClub&&atClubWalk(x,z)||mall&&(westCourtLift(x,z)>0|
   westBend&&bendLift(x,z)>0||D.haiqingAnnex&&annexLift(x,z)>0||D.channelBays&&channelGround(x,z,.19)||D.eastGardenBays&&gardenPaving(x,z)||D.haiqingWalk&&passageFloor(x,z)||villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z)||lookoutFloor(x,z)!=null;
 const exitAFloor=(x,z)=>x>970&&x<1020&&z> -1005&&z< -958
   ?metroAHeight(x,z,ground,W.metroSite?.portals?.[0]):undefined;
+const gardenRamp=gardenApproaches(rowGardens,W.roadGap);
 const surf=(x,z)=>{
+  const ramp=gardenRamp(x,z);
+  if(ramp)return ground(x,z)+ramp;
   if(D.mingwang){const y=mingwangFloor(x,z,ground);if(y!=null)return y}
   const exitA=exitAFloor(x,z);
   if(exitA!=null)return exitA;

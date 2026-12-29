@@ -103,6 +103,7 @@ import {fulinRoad} from './fulin-road.js';
 import {nineteenthGarden} from './nineteenth-garden.js';
 import {fuhuaPool} from './fuhua-pool.js';
 import {eastPortals} from './east-portals.js';
+import {cquLinks} from './cqu-links.js';
 import {cquAvenue} from './cqu-avenue.js';
 import {fuyinRoad} from './fuyin-road.js';
 import {fuhuaFronts} from './fuhua-courts.js';
@@ -797,7 +798,7 @@ function northernApproaches(site){
   if(W.D.aqu&&W.D.bqu)lakeItems.push(...nineteenthGarden({...site,water}));
   if(W.D.aqu&&W.D.bqu)lakeItems.push(...fuhuaPool({...site,water}));
   if(W.D.aqu&&W.D.bqu)eastPortals(site);
-  if(W.D.cqu)lakeItems.push(...cquAvenue(site));
+  if(W.D.cqu)lakeItems.push(...cquAvenue(site),...cquLinks({...site,put,at,canopyLamps}));
   if(W.D.cqu)lakeItems.push(...fuyinRoad(site));
   if(W.D.cqu&&W.D.bqu)fuhuaFronts(site);
   lakeItems.push(...wonderlandLetters({...site,put}));

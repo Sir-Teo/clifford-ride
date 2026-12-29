@@ -95,6 +95,9 @@ export function rowVerge(D){
 // The corresponding east recesses on Fifth and Seventh use the
 // same profile, starting from different corners of their footprints.
 export function rowReturn(bi,i){
+  // Recesses facing one another across the 496 garden path.
+  if(bi===1033&&i===3)return 2;
+  if(bi===1031&&i===16)return 4;
   if(bi===1042&&i>=6&&i<=10)return i-5;
   if(bi===975&&i>=1&&i<=5)return i;
   if(bi===1015&&i<=4||bi===1009&&i>=10&&i<=18)return i+1;

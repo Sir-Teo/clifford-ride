@@ -1,3 +1,4 @@
+import {ovalMouth} from './kangyi-oval-walk.js';
 // Fitted stair slots and frontages from the pinned survey. Metres.
 // Building, approach lane, wall endpoints, edge and bay, then distances
 // along the front normal to the centre and corners of the path mouth.
@@ -64,6 +65,7 @@ for(const [,i,x,z,u,v,,bay,depth] of fronts){
   if(!gates.has(i))gates.set(i,[]);
   gates.get(i).push([x+f*(u-x)-depth*(v-z)/L,z+f*(v-z)+depth*(u-x)/L]);
 }
+gates.get(253).push(ovalMouth);
 export const upperOpening=(i,x,z)=>gates.get(i)?.some(([a,b])=>(x-a)**2+(z-b)**2<1.88);
 
 // Trees and shrubs close to the new paths, in source decimetres.

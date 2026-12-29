@@ -13,5 +13,11 @@ export function equBelts(){
   row(322.9,[304,312,321],.83);
   row(331.08,[307,316,324],.81);
   row(404.18,[139,147,155,164,170,184,191,199,207,214],.94);
+  // The road-facing ends of W2 to W5. Keep the two tall trees in
+  // the deeper setback at W3, outside the parallel parking pockets.
+  row(145.64,[159.2,166.1],.51);
+  row(146.31,[183.6,208.9],.78);
+  row(145.6,[233.6,242.2],.52);
+  row(145.81,[266.5,274.1,282,289.4],.61);
   return out;
 }

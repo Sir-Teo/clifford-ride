@@ -70,6 +70,13 @@ export function equCars(sites,ground,roads,paths=equPaths(sites,ground,roads)){
     const bay=rect(375.25,z,Math.PI/2,5.2,2.4);
     if(!keep.some(p=>overlaps(bay,p)))cars.push({x:375.25,z,s:0,k:4,parkModel});
   }
+  // 湖景径. Keep the lane open by setting the five parallel cars back
+  // into the east verge, clear of the breaks between the paired rows.
+  for(const [z,parkModel] of [[146,1],[190,3],[203,0],[228.5,4],[247,1]]){
+    const x=145.92-(z-133.8)/418;
+    const c=parkModel===4?[.048,.055,.071]:parkModel===3?[.38,.42,.47]:[.77,.79,.74];
+    cars.push({x,z,s:Math.PI-.00239,k:4,parkModel,c});
+  }
   return cars;
 }
 

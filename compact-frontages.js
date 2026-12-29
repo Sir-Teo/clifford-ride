@@ -3,7 +3,7 @@
 import {wallSeed} from './architecture.js';
 import {gateLights,lampID,lampUV} from './compact-lanterns.js';
 import {villas} from './garden-lane.js';
-import {gardenRowGateX,gardenRowGateHalf} from './garden-row-frontage.js';
+import {gardenRowGateX,gardenRowGateHalf,gardenApronRun} from './garden-row-frontage.js';
 import {bquDoor} from './bqu-site.js';
 import {bquGate,fulinEntrance,terraceGarden} from './bqu-gardens.js';
 import {streetRelief} from './cqu-compact.js';
@@ -130,7 +130,7 @@ function sharePost(B){
   B.nv=next;
 }
 
-export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps}){
+export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps,roadGap}){
   const wall=lin(kind==='hujing'?'#e9f6ff':'#f7f6ed'),v=s.side,step=lin('#e3d9c5');
   const point=(u,d)=>[s.x+u,s.z+s.slope*u+v*d];
   const at=([x,z],h)=>[x,h,z];
@@ -255,9 +255,15 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps}){
         const X=sign===1?r:l;
         panel([X,z],[X,g.z+f*(g.depth/2-.24)],[sign,0,0],'blocks',1.21);
       }
-      const p=[[x-h,z+f*.5],[x+h,z+f*.5],[x+h,z-f*2],[x-h,z-f*2]]
-        .map(([X,Z])=>[X,ground(X,Z)+.075,Z]);
-      R.quad(...p,[0,1,0],[[0,0],[1,0],[1,1],[0,1]],step);
+      const run=gardenApronRun(x,z,roadGap);
+      const point=(side,d,span,H)=>{
+        const u=x+side*span,v=z+f*d;
+        return [u,ground(u,v)+H,v];
+      };
+      const a=point(-f,0,h,.078),b=point(f,0,h,.078);
+      const uv=[[0,0],[1,0],[1,1],[0,1]];
+      R.quad(point(-f,run,h+.16,.13),point(f,run,h+.16,.13),b,a,[0,1,0],uv,step);
+      R.quad(a,b,point(f,-2,h,.078),point(-f,-2,h,.078),[0,1,0],uv,step);
     }
     return;
   }

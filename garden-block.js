@@ -2,6 +2,7 @@
 // block. Each side has a pair of independently finished entrances.
 import {wallSeed} from './architecture.js';
 import {ninthPorch,onNinth} from './garden-ninth.js';
+import {sixthVerandas} from './garden-sixth.js';
 import {seventhCovers} from './garden-seventh-covers.js';
 import {dquPlants} from './dqu-plants.js';
 
@@ -85,6 +86,7 @@ function patchFace({cap,lin,x,y,z,side,front,w,d,r,patch,end}){
 export function broadHip(env,v,y,a,b,compact=false){
   const {x,z,rowPlan:plan}=v;
   if(v.row===19)seventhCovers(env,v,y,a,b);
+  if(v.row===20)sixthVerandas(env,v,y,a,b,compact);
   const {buf,box,lin}=env;
   const roof=buf('tile',x,z),cap=buf('white',x,z);
   const w=a+.43,d=b+.43,r=plan.rise,l=w-d;
@@ -202,7 +204,8 @@ export function gardenBlock(env,v,lo,base){
       ribbon(3.42,5.98,y+bot,H,3,true);
       if(j===0)continue;
       block(-.06,y-.103,b+.048,length,.103,.18,trim,'white');
-      if((style+j)%3===0){
+      const veranda=v.row===20&&rowPlan.column===1&&s===1&&front===1;
+      if((style+j)%3===0&&!veranda){
         const m=2.24;
         block(m,y+.046,b+.287,3.11,.148,.643,trim,'white');
         for(const h of [.25,.83])metal(m,y+h,b+.578,3.06,.054,.054);

@@ -1,3 +1,4 @@
+import {ovalLift} from './kangyi-oval-walk.js';
 import {approachLift,approachVerge} from './kangyi-approach.js';
 // 青怡路 at 617/618. Fit the paired arcs to the existing fountain
 // centre. Keep the entire circulation lane inside the parked cars.
@@ -13,6 +14,7 @@ export function kangyiArcBay(x,z){
 
 export function kangyiArcLift(x,z){
   const u=x-X,v=z-Z;
+  if(x< -340)return ovalLift(x,z);
   if(x< -269.3)return approachLift(x,z);
   if(Math.abs(u)>22||Math.abs(v)>29||Math.abs(u)>Math.abs(v)*Math.tan(end)+.001)return 0;
   const r=Math.hypot(u,v);

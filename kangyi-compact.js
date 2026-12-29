@@ -71,6 +71,7 @@ function draw(W,{p,lo,top:lip},bi,elevations){
     const foot=Math.min(ground(...a),ground(...b),ground((a[0]+b[0])/2,(a[1]+b[1])/2))-.3;
     quad(Q,0,L,foot,lo,0,stone,undefined,[.43,.43,.79,.79]);
     const width=L/plan.cells.length;
+    if(plan.endBay)walkupTrim(plan,{...detail,a,b});
     if(plan.kangyiCentre){
       walkupTrim(plan,{...detail,a,b});
       kangyiLoggias(plan,{...detail,a,b},i);

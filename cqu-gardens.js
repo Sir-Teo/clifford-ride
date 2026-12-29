@@ -3,6 +3,7 @@
 // Street names come from the map. Individual addresses, open gates,
 // planting and replacement privacy panels are illustrative.
 import {MeshStandardMaterial,DoubleSide,RepeatWrapping} from './lib/three.module.min.js';
+import {linkLift} from './cqu-links.js';
 import {cquPoint,cquRoads} from './cqu-site.js';
 import {compactLoggias,cquCompactEnds,photographedStreet,slotStair,streetRelief} from './cqu-compact.js';
 import {cquTreeWell} from './cqu-parking.js';
@@ -67,7 +68,7 @@ export function cquLift(x,z,sites,ground){
     if(Math.abs(u)<=half+1e-6)return Math.max(0,surface(u,v)-ground(x,z));
     if(v>=gate)return apron;
   }
-  return 0;
+  return linkLift(x,z);
 }
 
 function finishes({mats,cv,tx,roads}){

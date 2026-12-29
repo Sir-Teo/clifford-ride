@@ -8,6 +8,35 @@ function doorX(v){
 export const gardenRowGateX=v=>doorX(v)+.395*Math.sin(v.seed*5.24);
 export const gardenRowGateHalf=v=>1.19+(v.width>15?.167:0)+.116*Math.cos(2.8*v.seed);
 
+// Use the same splay and slope on the two meshes and the walking floor.
+// The last 14.5 cm of the gap sits on the top of the lowered kerb.
+export function gardenApronRun(x,z,roadGap){
+  return (roadGap?roadGap(x,z):.92)-.145;
+}
+export function gardenApproaches(rows,roadGap){
+  const bands=new Map();
+  for(const g of rows){
+    const x=gardenRowGateX(g),run=gardenApronRun(x,g.edge,roadGap);
+    const ramp={x,z:g.edge,f:g.front,half:gardenRowGateHalf(g),run};
+    for(let i=Math.floor((g.edge-2)/8);i<=Math.floor((g.edge+2)/8);i++){
+      if(!bands.has(i))bands.set(i,[]);
+      bands.get(i).push(ramp);
+    }
+  }
+  return (x,z)=>{
+    if(x<141||x>221||z< -582||z>72)return 0;
+    const band=bands.get(Math.floor(z/8));
+    if(!band)return 0;
+    for(const r of band){
+      const d=(z-r.z)*r.f;
+      if(d<0||d>r.run+.16||Math.abs(x-r.x)>r.half+.16)continue;
+      const t=Math.min(1,d/r.run);
+      if(Math.abs(x-r.x)<=r.half+.16*t)return .078+.052*t;
+    }
+    return 0;
+  };
+}
+
 const render=['#e1dbce','#eeeae0','#d4c8b7','#dadad3','#e4ded4'];
 const iron=['#25272a','#263334','#292b2c','#342e2c','#1e2429'];
 const paving=[[.84,.78,.68],[.85,.82,.74],[.73,.66,.57],[.84,.74,.62],[.72,.72,.68]];
@@ -182,9 +211,9 @@ export function gardenRowFrontage({ground,box,buf,walls,roadGap,lin},v,base){
 
   // Splay the paved apron at the lowered kerb, keeping both edge bands
   // on the plot side of the carriageway. Follow the slope across the path.
-  const gap=roadGap?roadGap(gate,edge):.92;
+  const apron=gardenApronRun(gate,edge,roadGap);
   const throat=Math.min(.78,foot*.57);
-  const sections=[[.145-gap,gate,half+.16],[0,gate,half],[throat,gate,half]];
+  const sections=[[-apron,gate,half+.16],[0,gate,half],[throat,gate,half]];
   const steps=Math.ceil((foot-throat)/1.38);
   for(let j=1;j<=steps;j++){
     const t=j/steps;

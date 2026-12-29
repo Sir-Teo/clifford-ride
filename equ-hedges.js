@@ -36,7 +36,44 @@ export function hedgeRuns(s,ground,paths,cars){
   return runs;
 }
 
+// Lower planting along 湖景径. Round back from each car and the gaps
+// between terraces. Leave the through route on the pavement side open.
+export function lakeEndBeds({buf,ground}){
+  for(const [x,a,b] of [[145.87,156.42,168.26],
+    [146.38,181.83,186.48],[146.38,206.45,211.61],
+    [145.57,231.95,236.46],[145.57,240.14,243.78],
+    [145.74,264.91,276.42],[145.74,279.97,291.42]]){
+    const B=buf('hedge',x,a);
+    const light=[.97,1.16,.66],dark=[.63,.88,.47];
+    let prev;
+    const n=Math.ceil((b-a-1)/2);
+    for(let i=-1;i<=n+1;i++){
+      const tip=i<0||i>n,z=tip?(i<0?a:b):a+.5+(b-a-1)*i/n;
+      const w=tip?.31:.72,h=tip?.39:.48;
+      const row=[[-w,-.12],[-w,h-.087],[.106-w,h],[w-.106,h],[w,h-.087],[w,-.12]]
+        .map(([u,v])=>[x+u,ground(x+u,z)+v,z]);
+      if(tip){
+        const cap=(p,c)=>B.quad(...p,[0,0,Math.sign(i)],p.map(([X,Y])=>[X,Y]),c);
+        cap([row[0],row[1],row[4],row[5]],dark);
+        cap([row[1],row[2],row[3],row[4]],light);
+      }
+      const start=B.nv;
+      for(let j=0;j<6;j++){
+        const t=[-1,-.77,-.22,.22,.77,1][j]*Math.PI/2;
+        B.v(...row[j],Math.sin(t),Math.cos(t),0,z,[0,.5,.64,.43+2*w,.57+2*w,1.07+2*w][j],
+          ...(j===2||j===3?light:dark));
+      }
+      if(i>=0)for(let j=0;j<5;j++){
+        B.tri(prev+j,start+j,start+j+1);
+        B.tri(prev+j,start+j+1,prev+j+1);
+      }
+      prev=start;
+    }
+  }
+}
+
 export function drawEquHedges({buf,ground},sites,paths,cars){
+  lakeEndBeds({buf,ground});
   drawEastCourt({buf,ground},lin);
   equGatePath({buf,ground},lin);
   for(const s of sites)if(s.side){
