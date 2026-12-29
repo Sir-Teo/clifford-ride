@@ -10,6 +10,9 @@ const gardens=[
 ];
 const lights=[265.94,274.2,286.9,296.8,314.3,323.6,336.23,345.06];
 const borderZ=-578.98;
+// The first and last of the sixteen bays have the garage's open rail.
+const bay=(355.9-251.25)/16;
+export const northWall={left:251.25+bay,right:355.9-bay};
 
 export function northBendBlocks(block){
   for(const x of northPalms)block(x,-578.81,1.25,1.18);
@@ -90,10 +93,10 @@ function lowLight({box},x,y){
 
 // Reuse the avenue foliage atlas for small clipped bushes and a line of
 // wine-coloured foliage between the palms. Sparse taller shoots break its edge.
-function border(W,x,y,z,w,h,ink){
+function border(W,x,y,z,w,h,ink,shoots=false){
   const n=Math.ceil(w/.265),r=W.rng(Math.round(x*991-z*17)),B=W.buf('vergeSprays',x,z);
   for(let j=0;j<n;j++){
-    const u=x+w*((j+.5)/n-.5),height=h*(.86+.24*r());
+    const u=x+w*((j+.5)/n-.5),height=h*(.86+.24*r())+(shoots&&j%5===2?.34:0);
     for(const side of [-1,1]){
       const a=r()-.5,d=.284+r()*.103;
       const p=(s,H,D)=>[u+side*s,y+H,z+side*(D+a*s)];
@@ -103,6 +106,25 @@ function border(W,x,y,z,w,h,ink){
       B.quad(p(-d,height*.58,.22),p(d,height*.62,.19),p(d,height+.09,-.06),p(-d,height+.13,-.08),
         [0,.94,.34*side],[[U,.506],[U+.49,.506],[U+.49,.994],[U,.994]],ink);
     }
+  }
+}
+
+// The 01:17 pass beneath the Food Street sign shows daylight through both
+// openings. Keep the entire case inside the planted strip's collision mask.
+function twinBin({box},x,y){
+  const z=borderZ+.28,frame='#28272d';
+  box('metal',x,y-.044,z,.86,.207,.36,frame);
+  box('metal',x,y+.155,z,1.112,.632,.394,frame);
+  box('metal',x,y+.78,z,.177,.252,.39,frame);
+  box('metal',x,y+1.025,z,1.16,.059,.452,frame);
+  box('white',x,y+.86,z+.197,.12,.114,.012,silver);
+  box('metal',x,y+.504,z+.207,.042,.04,.034,silver);
+  for(const s of [-1,1]){
+    const u=x+s*.302;
+    for(const d of [-1,1])box('metal',x+s*.538,y+.78,z+d*.176,.036,.25,.038,frame);
+    for(let i=-3;i<=3;i++)box('plain',u+i*.061,y+.19,z+.201,.059,.56,.022,i%2?'#c38452':'#ce9360');
+    box('white',u,y+.43,z+.22,.218,.228,.018,s<0?'#b6d9df':'#e1ddd1');
+    box('plain',u,y+.603,z+.231,.153,.024,.012,s<0?'#6f9aa8':'#544d45');
   }
 }
 
@@ -129,13 +151,18 @@ export function northBend(W,y){
   }
   for(const [i,x] of northPalms.entries())stake(W,x,y+.32,-578.81,i);
   for(const x of lights)lowLight(W,x,y);
-  const l=251.25,bay=(355.9-l)/16,z=-579.48;
+  const z=-579.48;
   for(let i=1;i<=14;i++){
-    const x=l+(i+.5)*bay;
-    box('plain',x,y-.05,z,bay,.61,.162,ivory);
-    for(const d of [-1,1])box('plain',x+d*(bay/2-.139),y+.56,z,.19,.835,.213,ivory);
-    for(const h of [.634,1.221])box('metal',x,y+h,z,bay-.25,.05,.054,silver);
-    for(let j=-10;j<=10;j++)box('metal',x+j*.28,y+.68,z,.029,.55,.032,silver);
-    if(leafy)border(W,x,y-.032,borderZ,bay,.575,[.254,.054,.053]);
+    const x=northWall.left+(i-.5)*bay;
+    box('plain',x,y-.05,z,bay,1.015,.162,ivory);
+    for(const d of [-1,1])box('plain',x+d*(bay/2-.139),y+.96,z,.19,.435,.213,ivory);
+    box('metal',x,y+1.221,z,bay-.25,.046,.054,silver);
+    for(let j=-2;j<=2;j++)for(const d of [-.036,.036])
+      box('metal',x+j*1.13+d,y+.96,z,.035,.263,.036,silver);
+    if(i===7)twinBin(W,x,y);
+    if(!leafy)continue;
+    const hedge=(u,w)=>border(W,u,y-.032,borderZ,w,.18,[.254,.054,.053],true);
+    if(i!==7)hedge(x,bay);
+    else for(const d of [-1,1])hedge(x+d*(bay/4+.375),bay/2-.75);
   }
 }

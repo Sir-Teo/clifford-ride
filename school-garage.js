@@ -1,6 +1,7 @@
 // Clifford School's northern athletics deck. See docs/school-garage.md.
 // Both the pitch decal and the street frontage share this absolute datum.
 import {schoolHongfu,schoolEntryPlant,schoolEntryLift} from './school-hongfu.js';
+import {northWall} from './school-north-bend.js';
 import {dividerLaneX} from './school-divider.js';
 import {approachLaneX} from './school-approach.js';
 import {boothPrint,boothTree,exitRailSigns} from './xueyuan-booth.js';
@@ -261,7 +262,9 @@ export function schoolGarage(env){
     for(let j=0;j<=count;j++)box('metal',x,deck-.05,n+(s-n)*j/count,.064,1.31,.064,dark);
     for(const y of [.24,.72,1.24])box('metal',x,deck+y,(n+s)/2,.071,.067,s-n,slate);
   }
-  for(const [z,l,r] of [[-579.6,251.57,355.57],[-404.4,251.57,fieldGate.l],[-404.4,fieldGate.r,355.57]]){
+  // The solid bays at the north bend already carry their own handrail.
+  for(const [z,l,r] of [[-579.6,251.57,northWall.left],[-579.6,northWall.right,355.57],
+    [-404.4,251.57,fieldGate.l],[-404.4,fieldGate.r,355.57]]){
     const n=Math.ceil((r-l)/2.61);
     for(let j=1;j<n;j++)box('metal',l+(r-l)*j/n,deck-.05,z,.064,1.31,.064,dark);
     for(const y of [.24,.72,1.24])box('metal',(l+r)/2,deck+y,z,r-l,.067,.071,slate);

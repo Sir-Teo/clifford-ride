@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {schoolDeckHeight} from '../school-garage.js';
+import {makeSchoolSports} from '../school-sports.js';
+
+W.setData(data);W.prepRoads();
+const deck=schoolDeckHeight(W.ground),near=(a,b)=>Math.abs(a-b)<1e-5;
+for(const compact of [false,true])test('west stand cover, screen and folded tails clear the centre crossing, compact='+compact,()=>{
+  const boxes=[],faces=[],noop=()=>{},centre=(x,z)=>x>252.5&&x<257.5&&Math.abs(z+491.5)<8.99;
+  makeSchoolSports({compact,ground:W.ground,lin:W.lin,walls:[],mats:{},night:[],beam:noop,cyl:noop,speck:noop,
+    cv:()=>[{}, {fillRect:noop,strokeRect:noop,fillText:noop}],tx:c=>c,
+    patch:()=>({geometry:{attributes:{position:{count:0}},computeBoundingSphere:noop}}),
+    buf:m=>({quad:(a,b,c,d,n)=>{if(centre(a[0],a[2]))faces.push({m,a,b,c,d,n})}}),
+    box:(m,x,y,z,w,h,d)=>{if(centre(x,z))boxes.push({x,y:y-deck,z,w,h,d})}},W.D);
+  const middle=boxes.filter(b=>near(b.z,-491.5));
+  const screen=middle.find(b=>b.d===9&&b.h===5),roof=middle.find(b=>b.w>4&&b.d>8);
+  assert.ok(roof&&screen&&screen.y>roof.y+roof.h&&screen.y-roof.y<1);
+  assert.ok(middle.every(b=>b.y>3.21));
+  assert.equal(boxes.filter(b=>near(b.x,257.225)&&b.h>1.4&&b.d>1).length,4);
+  const cloth=faces.filter(f=>f.a[0]>253.8&&f.a[0]<254&&f.a[1]<deck+3.3);
+  assert.equal(cloth.length,8);
+  for(const {a,b,c,d,n} of cloth){
+    assert.ok(Math.abs(n[0])>.8);
+    for(const [x,y,z] of [a,b,c,d]){
+      assert.ok(x>253.8&&x<254&&y>deck+2.62&&y<deck+3.31);
+      assert.ok(Math.abs(z+491.5)<3.3&&Math.abs(z+491.5)>.7);
+    }
+  }
+  assert.ok(boxes.length*12+faces.length*2<850);
+});

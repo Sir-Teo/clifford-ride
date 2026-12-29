@@ -42,6 +42,10 @@ const bedWidth=2.86;
 // The new clipped hedges replace only shrubs on the two paved shoulders.
 export function schoolPlant(t){
   if(t.k!==0&&t.k!==2&&t.k!==3)return false;
+  // The north curve looks over these young roadside trees to 祈福食街
+  // in the 01:17 race shot. Retain their positions and seeded variation.
+  if(t.k===0&&t.x>295&&t.x<306&&t.z< -582&&t.z> -611)
+    t.s=Math.min(t.s??1,t.z> -590?.47:.67);
   // The northern zebra path goes past two small public noticeboards.
   // Move the one generated shrub off that paving, into the hedge behind.
   if(t.k===2&&t.x===233.7&&t.z===-582.1)t.x=231.72;

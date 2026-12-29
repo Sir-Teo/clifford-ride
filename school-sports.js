@@ -1,3 +1,4 @@
+import {westBanks,display,lip,stairFront,depth as rowDepth,tiers,rise as rowRise,base as rowBase} from './school-track-stand.js';
 // Clifford School, 学院路. Source and placement constraints in docs/school-sports.md.
 import {DoubleSide, MeshStandardMaterial, RepeatWrapping, Vector3} from './lib/three.module.min.js';
 import {lightCourt} from './court-lighting.js';
@@ -44,14 +45,6 @@ export function schoolSportsPlan(data){
   }
   return {old,courts,goals,masts,eastLights,terraces,jumps,serviceBlocks,backstops,westBanks};
 }
-
-// The stepped stands and their end booths share a footprint. Leave a
-// nine metre opening under the fascia, centred on the scoreboard.
-const westBanks=[[-549,-496,-524],[-487,-433,-462]].map(([a,b,stairs],i)=>{
-  const side=i?1:-1,booth=-491.5+side*6.75;
-  return {x:255.35,z:(a+b)/2,w:3.75,d:b-a,stairs,side,booth,
-    start:i?booth+2.25:a,end:i?b:booth-2.25};
-});
 
 // The two low, white structures flanking the crossover in the drone
 // footage. Their roles aren't legible. Keep the footprints off the oval
@@ -111,11 +104,14 @@ export function trackPaint(surface,env){
       #include <map_fragment>
       const float laneM=${laneWidth.toFixed(10)};
       float bandM=46.5-length(vec2(trackPoint.x,max(abs(trackPoint.y)-40.,0.)));
-      vec2 p=abs(trackPoint),dp=fwidth(trackPoint);
+      // The stencil crosses lane boundaries. Keep its texture footprint
+      // independent of the stencil cutout and the lane index.
+      vec2 px=dFdx(trackPoint),py=dFdy(trackPoint);
+      vec2 p=abs(trackPoint),dp=abs(px)+abs(py);
       float sampleM=max(dp.x,dp.y);
       float sideM=46.5-p.x,edgeM=bandM-8.*laneM;
       const float endM=${sprintEnd.toFixed(3)};
-      float stripe=trackInk(bandM-laneM*clamp(floor(.5+bandM/laneM),0.,8.),.032,fwidth(bandM));
+      float stripe=trackInk(bandM-laneM*clamp(floor(.5+bandM/laneM),0.,8.),.026,fwidth(bandM));
       if(sideM<8.*laneM+.16&&p.y<endM+.1){
         // Extend the straights past the tangent. Short dashes where a
         // sprint shares the surface of the curve, solid beyond the oval.
@@ -124,16 +120,31 @@ export function trackPaint(surface,env){
         if(p.y>40.&&p.y<endM){
           float lineM=laneM*(u-clamp(floor(u+.5),0.,8.));
           float mask=bandM<0.?1.:trackInk(fract(p.y)-.50,.25,dp.y);
-          stripe=max(stripe,min(mask,trackInk(lineM,.03,dp.x)));
+          // The extension is barely visible through the continuous
+          // painted curves in the school's south-facing finish photo.
+          if(trackPoint.x<0.&&trackPoint.y>40.&&bandM>0.)mask*=.25;
+          stripe=max(stripe,mask*trackInk(lineM,.025,dp.x));
         }
         if(u<=8.){
           stripe=max(stripe,trackInk(p.y-endM,.035,dp.y));
           float stopM=trackPoint.x>0.?endM-trackPoint.y:trackPoint.y-40.;
-          if(trackPoint.x<0.&&abs(trackPoint.y+40.)<1.5){
-            float startM=trackPoint.y+40.;
-            stripe=max(stripe,trackInk(abs(startM)-.08,.026,dp.y));
-            float taper=clamp(.059-.19*abs(startM-.65),0.,.044);
-            stripe=max(stripe,trackInk(dx*laneM,taper,dp.x));
+          float startM=trackPoint.y+40.;
+          if(trackPoint.x<0.&&startM>-.35&&startM<11.){
+            // 01:08.70 and 01:22.42. The second, paler line bends
+            // towards the grass. Broken white strips cross the lanes.
+            float turn=max(0.,u-5.);
+            float curved=startM-.13-.094*turn*turn;
+            stripe=max(stripe,.74*trackInk(curved,.026,dp.y+.18*turn*dp.x));
+            if(u<6.)stripe=max(stripe,trackInk(startM+.045,.026,dp.y));
+            float guide=u-.615-.212*startM;
+            float row=floor(guide+.5);
+            if(row>=0.&&sampleM<.36){
+              float run=startM-.026*row+.33;
+              float nick=fract(row*.71+floor(run)*.37)-.5;
+              float strip=trackInk((guide-row)*laneM+.029*nick,.021,dp.x+.23*dp.y);
+              float piece=trackInk(fract(run)-.5,.214+.054*nick,dp.y);
+              stripe=max(stripe,.92*piece*strip*(1.-smoothstep(.13,.36,sampleM)));
+            }
           }
           if(abs(stopM)<4.){
             // West labels face south. The east start faces north.
@@ -144,7 +155,8 @@ export function trackPaint(surface,env){
             vec2 cell=vec2(.5-dx*1.36,.5+(stopM+.50*dir)/1.10);
             if(min(cell.x,cell.y)>.09&&max(cell.x,cell.y)<.91){
               vec2 uv=vec2((7.-id+cell.x)/8.,cell.y);
-              stripe=max(stripe,texture2D(trackDigits,uv).a);
+              const vec2 rate=vec2(-1.36/(8.*laneM),1./1.10);
+              stripe=max(stripe,textureGrad(trackDigits,uv,px*rate,py*rate).a);
             }
           }
           if(trackPoint.x>0.&&trackPoint.y>40.){
@@ -178,11 +190,17 @@ export function trackPaint(surface,env){
           if(gap.y<5.5)stripe=max(stripe,trackInk(p.x-9.16,.065,dp.x));
         }
       }
-      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.725,.638),stripe);
-      if(sampleM<.095){
-        float grain=fract(52.982*fract(dot(floor(trackPoint*91.),vec2(.06711,.00584))));
-        diffuseColor.rgb*=1.+.30*(grain-.5)*(1.-smoothstep(.008,.095,sampleM));
+      // The close view by the shoes at 00:27.87 shows red granules
+      // interrupting the paint. Fade before the flecks become subpixel.
+      if(sampleM<.078){
+        vec3 q=fract(floor(trackPoint.xyx*106.)*vec3(.1031,.103,.0973));
+        q+=dot(q,q.yzx+33.33);
+        float grain=fract((q.x+q.y)*q.z);
+        float fade=1.-smoothstep(.006,.078,sampleM);
+        if(edgeM<=.32)stripe*=1.-fade*(.23*(1.-grain)+.54*step(grain,.057));
+        diffuseColor.rgb*=1.+.47*(grain-.5)*fade;
       }
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.75,.704,.644),stripe);
     `);
   };
   m.customProgramCacheKey=()=>key+'-track-paint';
@@ -191,7 +209,7 @@ export function trackPaint(surface,env){
 // 400 m measured 30 cm out from the kerb on a 93 x 173 m oval.
 const laneWidth=(46.5+.30-(400-2*80)/(2*PI))/8;
 
-function pitch(g,w,d){
+export function pitch(g,w,d){
   // Fit a 400 m inner measuring line (30 cm from the kerb) to the existing oval.
   const lane=laneWidth;
   function oval(i){
@@ -205,14 +223,24 @@ function pitch(g,w,d){
   g.fillStyle='#84756040';
   for(let i=0;i<w;i+=2)g.fillRect(i,d-28,.065,28);
   for(let i=d;i>d-28;i-=2)g.fillRect(0,i,w,.065);
-  for(const x of [0,w-8*lane-.16]){
-    g.fillStyle='#813330';g.fillRect(x,d/2-sprintEnd-.16,lane*8+.16,2*sprintEnd+.32);
-  }
-  oval(0);g.fillStyle='#833432';g.fill();
+  g.fillStyle='#7e3735';
+  for(const x of [0,w-8*lane-.16])g.fillRect(x,d/2-sprintEnd-.16,lane*8+.16,2*sprintEnd+.32);
   // A faint value change between adjacent rolled strips remains visible
   // beyond the distance at which individual paint lines resolve.
   for(let i=0;i<=8;i++){
-    oval(i*lane);g.fillStyle=i%2?'#843632':'#813330';g.fill();
+    oval(i*lane);g.fillStyle=i%2?'#803a36':'#7e3735';g.fill();
+  }
+  // Slightly lighter patches on the west straight, concentrated near
+  // the start. Vary the length along each lane without tiling a decal.
+  let seed=578;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  for(let i=0;i<8;i++){
+    const x=(i+.5)*lane;
+    for(let j=0;j<56;j++){
+      const z=d/2-40+(j<18?rand()*6-3:rand()*80);
+      g.fillStyle=j%5?'#deac9410':'#3719221c';
+      g.fillRect(x+(rand()-.5)*.68-.093,z,.08+rand()*.17,.09+rand()*.51);
+    }
   }
   g.lineWidth=.076;g.strokeStyle='#f1dace';
   for(let i=0;i<8;i++){
@@ -222,7 +250,7 @@ function pitch(g,w,d){
     line(g,...tick(r-lane/2),...tick(r+lane/2));
   }
   g.save();oval(8*lane);g.clip();
-  g.fillStyle='#823330';g.fillRect(0,0,w,d);
+  g.fillStyle='#7e3735';g.fillRect(0,0,w,d);
   g.translate(w/2,d/2);
   // The green run-off at the camera end reaches the track. Keep the
   // lighter strips inside the two goals, as in the school photograph.
@@ -235,11 +263,9 @@ function pitch(g,w,d){
   }
   // Fine fibres, slight roll seams and wear concentrated in the goal
   // mouths. Bake the pattern once so it cannot crawl across the turf.
-  let seed=578;
-  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
-  for(const [ink,n] of [['#16281226',18500],['#c2d57824',19000]]){
+  for(const [ink,n] of [['#16281227',8500],['#c2d57826',9000]]){
     g.fillStyle=ink;
-    for(let i=0;i<n;i++)g.fillRect(-36+72*rand(),-runoff+rand()*(d/2+runoff),.07+rand()*.18,.058+rand()*.052);
+    for(let i=0;i<n;i++)g.fillRect(-36+72*rand(),-runoff+rand()*(d/2+runoff),.12+rand()*.21,.087+rand()*.076);
   }
   g.fillStyle='#14311714';
   for(let x=-32;x<=32;x+=4)g.fillRect(x,-runoff,.115,d/2+runoff);
@@ -468,18 +494,25 @@ function approachLight({ground,box,cyl,beam,walls}){
 // The school sports day film shows a thin rail above a solid white wall.
 // Hang a pair of folded faces from each pole, visible from 学院路 as well.
 function standRail({box,buf,lin},y,{start,end}){
-  const x=253.61,z=(start+end)/2,d=end-start,n=Math.round(d/2.25);
+  const x=253.61,z=(start+end)/2,d=end-start,n=Math.round(d/1.9);
   box('plain',x,y-.04,z,.22,3.05,d,'#eceae1');
   box('white',x,y+3.01,z,.265,.074,d,white);
   box('metal',x,y+3.36,z,.052,.052,d,white);
-  const colours=['#ea5c55','#edc554','#6da6c6','#e56386','#acd096'];
+  // Read south to north at 07:12 in the sports-day pan. The out-of-
+  // focus pennants and colours on the other side are approximations.
+  const palette=['#e55250','#58a9c4','#97c766','#f0867f','#e8c852','#d35a86'];
+  const colours='012302034203405014032104320';
   for(let i=0;i<=n;i++){
     const Z=start+.13+(d-.26)*i/n;
-    box('metal',x,y+3.084,Z,.038,2.417,.038,'#c2bbb0');
-    const cloth=buf('white',x,Z),c=lin(colours[i%colours.length]);
+    const cloth=buf('white',x,Z),c=lin(palette[colours[(n-i)%colours.length]]);
     const tail=.09*Math.sin(i*1.83),drop=.14*Math.cos(i*2.1),drift=.135*Math.cos(i*1.21);
     const point=(u,v,w)=>[x+u,y+v,Z+w];
-    const a=point(0,5.43,0),b=point(.064,5.39,.33),e=point(0,4.74,0),f=point(-.06,4.72,.29+.35*drift);
+    // At 38 mm across, a crossed pair of double-sided strips holds the
+    // pole silhouette from the pitch, the top row and the road below.
+    const head=5.49-.21*(i%3===0);
+    for(const [u,w] of [[0,.019],[-.019,0]])standFace({buf,lin},'metal','#c2bbb0',
+      point(u,3.084,w),point(-u,3.084,-w),point(-u,head,-w),point(u,head,w));
+    const a=point(0,head-.06,0),b=point(.064,head-.1,.33),e=point(0,4.74,0),f=point(-.06,4.72,.29+.35*drift);
     const g=point(tail,4.03+drop,.044+drift),h=point(tail+.086,3.92+drop,.31+drift);
     const uv=[[0,0],[1,0],[1,1],[0,1]];
     cloth.quad(a,b,f,e,[.96,0,.28],uv,c,undefined,[1,.95,.72,.85]);
@@ -499,6 +532,8 @@ function standFace({buf,lin},m,colour,a,b,c,d){
 function standBooth(env,y,{x,w,booth:z,side:s}){
   const {box}=env;
   const face=x+w/2,end=z-s*2.25;
+  const east=(X,Z,v,d,h,c)=>standFace(env,'white',c,[X,y+v,Z+d/2],[X,y+v,Z-d/2],
+    [X,y+v+h,Z-d/2],[X,y+v+h,Z+d/2]);
   box('plain',x,y-.05,z,w,3.29,4.5,'#efede3');
   box('plain',x,y-.043,z,w+.048,.24,4.542,'#aca99d');
   box('plain',x,y+3.07,z,w+.034,.17,4.54,'#cbc7ba');
@@ -507,21 +542,36 @@ function standBooth(env,y,{x,w,booth:z,side:s}){
   box('white',x,y+3.49,z,w+.25,.108,4.71,white);
   for(const t of [-1,1]){
     const Z=z+t*1.026;
-    box('metal',face,y+1.354,Z,.054,1.422,1.16,'#768287');
-    box('metal',face+.029,y+1.401,Z,.023,1.326,1.071,'#273940');
-    box('metal',face+.043,y+2.287,Z,.018,.435,1.071,'#44545a');
-    box('metal',face+.05,y+1.389,Z,.03,1.345,.041,'#707c81');
+    box('metal',face,y+1.354,Z,.059,1.466,1.18,'#879296');
+    east(face+.034,Z,1.399,1.094,1.377,'#202d35');
+    east(face+.039,Z,2.391,1.094,.381,'#3d4d52');
+    // Lighter strip inside the south booth in the 03:24.44 pan.
+    if(s===1&&t===-1){
+      const p=(u,v)=>[face+.044,y+v,Z+u];
+      standFace(env,'plain','#8c9999',p(-.22,1.401),p(-.533,1.401),p(-.533,2.765),p(-.334,2.765));
+    }
+    east(face+.051,Z,2.355,1.106,.042,'#768287');
+    east(face+.055,Z,1.385,.036,1.407,'#788288');
     box('white',face,y+1.296,Z,.21,.066,1.265,white);
   }
   box('metal',x-.93,y+.017,end,.985,2.469,.093,'#8e9798');
   box('plain',x-.93,y+.045,end-.05*s,.902,2.388,.032,'#d0d5d3');
   box('metal',x-1.24,y+1.056,end-.1*s,.14,.036,.086,steel);
   box('metal',x+.61,y+1.35,end,1.07,1.42,.063,'#6c797f');
-  box('metal',x+.61,y+1.41,end-.038*s,.965,1.31,.023,'#2a3e47');
+  const inset=(u,v,w,h,d,c)=>{
+    const p=(t,k)=>[x+u-t*s,y+k,end-d*s];
+    standFace(env,'white',c,p(-w/2,v),p(w/2,v),p(w/2,v+h),p(-w/2,v+h));
+  };
+  inset(.61,1.41,.965,1.31,.039,'#2a3e47');
+  inset(.61,2.355,.986,.042,.046,'#768287');
+  inset(.61,1.389,.041,1.35,.051,'#768287');
+  inset(-.93,.087,.823,.169,.073,'#abb4b1');
+  inset(-1.24,.967,.069,.185,.075,'#798183');
   box('white',x+.61,y+1.29,end,1.18,.08,.198,white);
   // Roof cabinets and brackets supporting the red strip between them.
   box('metal',x+.926,y+3.598,z,.62,1.04,.73,steel);
-  box('metal',x+1.25,y+3.642,z,.035,.942,.653,'#161d24');
+  east(x+1.242,z,3.642,.653,.942,'#12191f');
+  for(let i=0;i<7;i++)east(x+1.25,z,3.698+i*.132,.561,.027,'#354148');
   box('metal',x+1.12,y+3.598,end+s*.29,.15,.159,.15,steel);
   // Flared fittings in the sports day pan, facing along each straight.
   for(const t of [-1,1]){
@@ -535,13 +585,21 @@ function standBooth(env,y,{x,w,booth:z,side:s}){
   }
 }
 
-// Enclosed by the tiers or the end wall. Only treads and risers are exposed.
-function standStairs(env,y,z){
-  for(let j=0;j<10;j++){
-    const x=257.225-j*.375,h=y+.205+j*.185;
-    const a=[x,h,z-1],b=[x,h,z+1],l=j?h-.185:y-.05;
+// Halfway across each row the next stair rises above the seat. Only
+// the first step projects past the sloping wall on the outer flights.
+function standStairs(env,y,z,wall=0){
+  for(let j=0;j<2*tiers;j++){
+    const x=stairFront-j*rowDepth/2,h=y+rowBase+(j+1)*rowRise/2;
+    const back=x-(j===2*tiers-1?rowDepth:rowDepth/2);
+    const a=[x,h,z-1],b=[x,h,z+1],l=j?h-rowRise/2:y-.05;
     standFace(env,'plain','#c8c6bf',[x,l,z-1],a,b,[x,l,z+1]);
-    standFace(env,'plain','#e4e2db',a,[x-.375,h,z-1],[x-.375,h,z+1],b);
+    standFace(env,'plain','#e4e2db',a,[back,h,z-1],[back,h,z+1],b);
+    if(j%2===0){
+      if(!j||wall!==-1)standFace(env,'plain','#c8c6bf',[x,l,z-1],[back,l,z-1],[back,h,z-1],a);
+      if(!j||wall!==1)standFace(env,'plain','#c8c6bf',[back,l,z+1],[x,l,z+1],b,[back,h,z+1]);
+    }
+    standFace(env,'metal','#999b96',[x-.033,h+.004,z-1],[x-.069,h+.004,z-1],
+      [x-.069,h+.004,z+1],[x-.033,h+.004,z+1]);
   }
 }
 
@@ -559,34 +617,65 @@ function standEnd(env,y,z){
     env.box('metal',x+(X-x)*t,H,z-.1,.044,.36,.044,white);
   }
   rod(env,[253.61,top+.37,z-.1],[X,h+.37,z-.1],.052);
-  standBins(env,y);
+}
+
+// Both ends meet a booth or stairs at least as high as the seating.
+function seating(env,y,a,b){
+  for(let i=0;i<tiers;i++){
+    const x=lip-i*rowDepth,X=x-rowDepth,h=y+rowBase+(i+1)*rowRise;
+    const low=i?h-rowRise:y-.05;
+    const strip=(m,c,l,r,H,n=a,s=b)=>standFace(env,m,c,[r,H,n],[l,H,n],[l,H,s],[r,H,s]);
+    const face=(l,r,c)=>standFace(env,'plain',c,[x,l,a],[x,r,a],[x,r,b],[x,l,b]);
+    face(low,h-.045,i%2?'#bebfbd':'#c2c5c5');
+    face(h-.045,h,'#e1e2df');
+    strip('plain',i%2?'#dad9d4':'#d2d2cf',X,x,h);
+    strip('metal','#b3b2aa',x-.086,x-.062,h+.004);
+    strip('metal','#aaaead',X,X+.036,h+.004);
+    for(let z=a+3.8;z<b-.12;z+=3.8)
+      strip('metal','#adaea8',X+.036,x-.086,h+.004,z,z+.016);
+  }
 }
 
 function westStand(env,y){
   const {box}=env;
+  standBins(env,y);
   for(const bank of westBanks){
-    const {start,end,stairs,side}=bank;
-    const south=side>0;
-    for(const [a,b] of [[start,stairs-1],[stairs+1,south?end-2.2:end]])for(let i=0;i<5;i++){
-      const x=256.85-i*.75;
-      box('plain',x,y-.05,(a+b)/2,.75,.44+i*.37,b-a,i%2?'#dad9d4':'#cfceca');
-      box('white',x+.34,y+.39+i*.37,(a+b)/2,.08,.03,b-a,white);
-    }
-    standStairs(env,y,stairs);
-    if(south){
-      standStairs(env,y,end-1.2);
-      standEnd(env,y,end);
-    }
+    for(const [a,b] of bank.seats)seating(env,y,a,b);
+    standStairs(env,y,bank.stairs);
+    standStairs(env,y,bank.outer,bank.side);
+    standEnd(env,y,bank.edge+(bank.side<0?.2:0));
     standRail(env,y,bank);
     standBooth(env,y,bank);
   }
   // Keep the overhead band below the board and above the camera path.
-  box('metal',256.47,y+3.75,-491.5,.28,.58,9.87,'#b84134');
-  box('plain',256.62,y+3.79,-491.5,.034,.5,9.43,'#d76443');
-  for(const z of [-494.6,-488.4])box('metal',252.8,y-.05,z,.33,5.2,.41,steel);
-  box('metal',252.91,y+4.76,-491.5,.6,5.42,9.42,steel);
-  box('white',253.24,y+4.97,-491.5,.072,5,9,'#101417');
-  for(let j=0;j<7;j++)box('metal',252.56,y+4.83,-496+j*1.5,.12,5.28,.085,'#394147');
+  const {z,bottom,height}=display;
+  // The closing pan of Pink Shirt Day connects the pale booth fascias.
+  box('plain',255.29,y+3.31,z,4.16,.18,8.985,'#b4b2a6');
+  box('white',257.319,y+3.24,z,.211,.17,8.67,white);
+  box('white',257.282,y+3.49,z,.137,.108,8.792,white);
+  // The sports day band has deeper red ends. The lettering cannot
+  // be read. Keep the coloured tails high at the rear of the opening.
+  box('metal',256.47,y+3.75,z,.186,.684,9.87,'#ba3943');
+  const strip=(c,x,v,w,h)=>{
+    const a=z+w/2,b=z-w/2;
+    standFace(env,'plain',c,[x,y+v,a],[x,y+v,b],[x,y+v+h,b],[x,y+v+h,a]);
+  };
+  strip('#e06d53',256.572,3.809,8.82,.552);
+  for(const [t,c] of [[-3.04,'#e9c14f'],[-1.01,'#cc4c78'],[1.01,'#578bb4'],[3.04,'#cc5955']]){
+    box('metal',255.27,y+3.244,z+t,4.09,.071,.075,'#8c928d');
+    const p=(u,h,v)=>[253.86+v,y+h,z+t+u],k=.039*t;
+    const a=p(.113,3.289,0),b=p(-.113,3.289,0),d=p(.079+k,2.706,.05),e=p(-.116+k,2.652,-.02);
+    standFace(env,'plain',c,b,a,d,e);
+    standFace(env,'plain',c,a,b,e,d);
+  }
+  // Dark 9 by 5 m active area above a deeper boxed base. Its two posts
+  // still land on the original blocked points in campus-deck.js.
+  for(const Z of [-494.6,-488.4])box('metal',252.8,y-.05,Z,.33,bottom+.47,.41,steel);
+  box('metal',display.x,y+bottom,z,.6,height,9.42,steel);
+  box('white',253.24,y+bottom+.21,z,.072,5,9,'#101417');
+  strip('#677079',253.237,bottom+.06,9.39,.048);
+  box('metal',252.943,y+bottom+height,z,.721,.078,9.559,'#747b7c');
+  for(let j=0;j<7;j++)box('metal',252.56,y+bottom+.065,-496+j*1.5,.12,5.28,.085,'#394147');
 }
 
 function jumpPits(env,y,surface){

@@ -420,6 +420,31 @@ const walk=2.2,sprint=5.4;
       if(R.info.render.triangles>54000||R.getContext().getError())throw Error('Studio render');
       recreation([[275.61,-369,'dance'],[275.61,-373.95,'sports'],[262.61,-373.95],
         [262.61,-382.61],[261.49,-382.61],[261.49,-393.43],[259.12,-393.43],[259.12,-373.95]]);
+      // Continue the Gate 5 walk around the hall to the southeast
+      // ramp. All four stairs are above the garage, even at x < 258.5.
+      const fieldRoute=[[254.67,-373.95],[254.67,-400.5],[260.52,-399.03],
+        [337.55,-399.03],[337.55,-396.8],[352.5,-396.8],[352.5,-410],
+        [350.35,-410],[350.35,-426],[263,-426],[258.43,-426],[258.43,-491.5]];
+      recreation(fieldRoute,true);
+      for(let j=0;j<8;j++)tick(.05);
+      const trackY=b.y;
+      recreation([[254.6,-491.5],[258.43,-491.5]],true);
+      for(const [stair,end] of [[-462,-434.2],[-524,-547.8]]){
+        const mid=(stair+end)/2;
+        recreation([[258.43,stair],[254.112,stair],[254.112,mid]],true);
+        b.h=Math.PI/2;
+        for(let j=0;j<10;j++)tick(.05);
+        render();
+        if(Math.abs(b.y-trackY-1.905)>.015||ride.cam.position.x<253.82||
+          !/West stands|田径场西看台/.test($('street').textContent)||R.getContext().getError())
+          throw Error('West stand top row '+[b.x,b.y,b.z,...ride.cam.position.toArray()]);
+        recreation([[254.112,end],[255.475,end],[255.475,mid]],true);
+        if(Math.abs(b.y-trackY-1.165)>.02)throw Error('Third row '+b.y);
+        recreation([[255.475,end],[258.43,end],[258.43,-491.5]],true);
+      }
+      recreation([...fieldRoute.reverse(),[254.67,-307.75],[258.125,-307.75],
+        [258.125,-303.23],[247.1,-303.23],[247.1,-298.8],[233.51,-298.8]],true);
+      if(ride.R!==R||ride.interior||location.hash!==gymHash)throw Error('Return from west stands');
       // Keep the same estate walker from the lobby to the lift, then
       // back via the library and the west end of each studio gallery.
       start('international');
@@ -695,6 +720,6 @@ const walk=2.2,sprint=5.4;
     assert.ok(route.metres>650&&route.metres<670);
     assert.equal(route.error,0);
     assert.deepEqual(errors,[]);
-    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, both gates, 15 Open Day classrooms, Gate 1 to theatre and pool stand and back, photos 1–3 on foot, dormitory garden crossing, Lower galleries, garden and gym, Upper Elementary wings, International, Secondary and Recreation Center stairs and return passed');
+    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, both gates, 15 Open Day classrooms, Gate 1 to theatre and pool stand and back, photos 1–3 on foot, dormitory garden crossing, Lower galleries, garden and gym, Upper Elementary wings, International, Secondary, Recreation Center and athletics stands and return passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

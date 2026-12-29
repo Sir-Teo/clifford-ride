@@ -342,6 +342,7 @@ import {directions} from './school-directions.js';
 import {createWalker} from './foot-avatar.js';
 import {followCamera,locomotion,stickAxes} from './third-person.js';
 import {createDeck} from './campus-deck.js';
+import {standLook} from './school-track-stand.js';
 import {schoolWeight,campusLenses,bakeCampus,lightCampus} from './campus-light.js';
 import {fallingLeaves} from './campus-breeze.js';
 import {walkCamera} from './walk-camera.js';
@@ -1781,7 +1782,7 @@ const dash=dashboard();
 const headlights=()=>Math.max(TIMES[time].n,weather.rain.value*.65);
 const follow=followCamera((x,z,eye)=>{
   if(deck.gateView(x,z))return true;
-  if(upstairs)return deck.clear(x,z);
+  if(upstairs)return deck.clear(x,z,eye);
   if(poolStandBase&&x>374&&x<387){
     const clear=standCamera(x,z,eye,poolStandBase);
     if(clear!=null)return clear;
@@ -1921,11 +1922,13 @@ function walkCam(P,Q,dt){
   const framing=door&&cover<1?(1-cover)*schoolWeight(player.x,player.z)*
     clamp((Math.abs(player.x-schoolStart.x)+Math.abs(player.z+120)-6)/7,0,1):0;
   const play=lawn&&!indoor?lawn.framing(player.x,player.z):0;
-  const slope=door&&cover===1?stairPitch(body.x,body.z,body.h):
+  const slope=upstairs?standLook(body.x,body.z,body.h):
+    door&&cover===1?stairPitch(body.x,body.z,body.h):
     poolStandBase?standPitch(body.x,body.z,body.h):0;
   // Centre the camera between the gallery window and the paired piers.
   // Blend back to the usual over-shoulder view across the open yard.
-  const shoulder=door?.lower.inYard(body.x,body.z)?
+  const shoulder=upstairs&&body.x<256&&body.z>=-549&&body.z<=-433?clamp((body.x-254)/1.8,0,1):
+    door?.lower.inYard(body.x,body.z)?
     clamp((9.47-Math.abs(body.x-305.2))/2.1,0,1):1;
   const view=follow.follow(body,dt,walkDistance,indoor,slope?{y:look.y+slope}:look,cam.aspect,zoom,framing,calm,play,shoulder);
   if(cam.fov!==fov+view.widen){cam.fov=fov+view.widen;cam.updateProjectionMatrix()}
@@ -2859,7 +2862,10 @@ function hud(){
     nm=lang==='zh'?'学院路':'Xueyuan Road';
     if(Math.abs(z-street.z)<15)t=street[lang];
   }
-  else if(upstairs&&x>=297&&x<=314&&z>=-560&&z<=-546){
+  else if(upstairs&&x<259&&z>=-550&&z<=-432){
+    nm=lang==='zh'?'田径场西看台':'West stands';
+    t=lang==='zh'?'祈福英语实验学校':'Clifford School';
+  }else if(upstairs&&x>=297&&x<=314&&z>=-560&&z<=-546){
     nm=lang==='zh'?'跳绳区':'Skipping area';
     t=lang==='zh'?'运动场 · 北球门':'Athletics grounds · North goal';
   }else if(door&&z>linkFront-.3&&z<linkBack&&Math.abs(x-linkX)<linkHalf){

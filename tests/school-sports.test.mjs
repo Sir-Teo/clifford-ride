@@ -18,7 +18,7 @@ const stand=[];
 const env={ground:W.ground,lin:W.lin,mats,night,walls,
   box:(...a)=>boxes.push(a),cyl:(...a)=>poles.push(a),beam:(...a)=>beams.push(a),
   buf:(m,x)=>({quad:(...a)=>{
-    const faces=m==='white'&&x<254?pennants:m==='plain'||m==='white'?stand:nets;
+    const faces=m==='white'&&x<254?pennants:m==='plain'||m==='white'||m==='metal'?stand:nets;
     faces.push([m,...a]);
   }}),cv:()=>[{}, {fillRect(){}}],tx:c=>c,
   patch(x,z,X,Z,res,draw,lift){
@@ -102,6 +102,21 @@ test('the south return encloses ten steps and the booth fittings face along the 
   for(const {booth} of westBanks)for(const t of [-1,1]){
     const face=stand.find(([m,a,,,,n])=>m==='white'&&n[2]===t&&Math.abs(a[2]-booth)<1);
     assert.ok(face&&face[1][1]>deck+3.59);
+  }
+});
+
+test('each step above an adjoining seat has a closed end facing the row',()=>{
+  for(const {stairs,outer,side} of schoolSportsPlan(W.D).westBanks){
+    for(const z of [stairs,outer])for(const sign of [-1,1]){
+      const sides=stand.filter(([m,a,,,,n])=>m==='plain'&&n[2]===sign&&
+        Math.abs(a[2]-z-sign)<1e-6&&a[0]>253.72&&a[0]<257.6);
+      assert.equal(sides.length,z===outer&&sign===side?1:5);
+      for(const [i,[,a,,c]] of sides.entries()){
+        assert.ok(Math.abs(c[1]-deck-.205-.37*i)<1e-6);
+        assert.ok(Math.abs(Math.max(a[0],c[0])-257.575+.7*i)<1e-6);
+        assert.ok(Math.abs(Math.abs(c[0]-a[0])-.35)<1e-6);
+      }
+    }
   }
 });
 

@@ -9,6 +9,7 @@ import {deckPassage,schoolDeckHeight,schoolGarage,fieldGate} from '../school-gar
 import {academyLift} from '../academy-site.js';
 import {followCamera} from '../third-person.js';
 import {bendGardens} from '../school-bend.js';
+import {standLook} from '../school-track-stand.js';
 
 W.setData(data);
 W.prepRoads();
@@ -44,8 +45,8 @@ test('the west stand start faces a clear route through the two booths',()=>{
   const {westBanks}=schoolSportsPlan(W.D);
   assert.equal(westBanks.length,2);
   for(const f of [deck.safe,deck.clear]){
-    for(const {x,booth,stairs} of westBanks){
-      assert.ok(!f(x,booth)&&!f(x,stairs));
+    for(const {x,booth,stairs,outer} of westBanks){
+      assert.ok(!f(x,booth)&&f(x,stairs)&&f(x,outer));
     }
     for(let t=0;t<=19.6;t+=.1){
       const x=start.x+Math.sin(start.h)*t,z=start.z-Math.cos(start.h)*t;
@@ -53,6 +54,54 @@ test('the west stand start faces a clear route through the two booths',()=>{
     }
     // Continuous apron between the front of the stands and lane eight.
     for(let z=-550;z<=-432;z+=.125)assert.ok(f(258,z));
+  }
+});
+
+test('four flights reach all five rows without opening the booth or the guard behind them',()=>{
+  for(const {stairs,outer,booth,start,end} of schoolSportsPlan(W.D).westBanks){
+    for(const z of [stairs,outer]){
+      for(let j=0;j<10;j++){
+        const x=257.575-(j+.5)*.35;
+        assert.ok(deck.safe(x,z));
+        assert.ok(Math.abs(deck.height(x,z)-level-.02-(j+1)*.185)<.022);
+      }
+      // Check the edge of the aisle as well as the centre. A walker
+      // can just clear a row here. Crossing it must not add a seat rise.
+      for(let x=254.08;x<258;x+=.03)for(const side of (z===outer?[-.65,0,.65]:[-.75,0,.75])){
+        assert.ok(deck.safe(x,z+side),[x,z+side].join());
+        assert.ok(Math.abs(deck.height(x,z+side)-deck.height(x+.03,z+side))<.018);
+      }
+      assert.ok(!deck.safe(253.61,z)&&!deck.clear(253.61,z,level+4));
+      assert.ok(!deck.safe(255,booth));
+    }
+    for(let i=0;i<5;i++){
+      const x=256.875-i*.7;
+      for(let z=start+.6;z<end-.6;z+=.125){
+        assert.ok(deck.safe(x,z),[x,z].join());
+        if(Math.min(Math.abs(z-stairs),Math.abs(z-outer))>1.3){
+          assert.ok(!deck.safe(x+.35,z));
+          assert.ok(Math.abs(deck.height(x,z)-level-.39-i*.37)<.001);
+          assert.ok(deck.clear(x,z,level+i*.37+.92));
+          assert.ok(!deck.clear(x,z,level+i*.37+.27));
+        }
+      }
+    }
+  }
+  assert.equal(deck.height(252.55,-462),level-.035);
+  assert.ok(deck.clear(254.35,-491.5,level+2.63));
+  assert.ok(!deck.clear(254.35,-491.5,level+3.2));
+  assert.equal(standLook(263,-462,Math.PI/2),0);
+});
+
+test('from the last row the camera stays inside the pennants when turning to the track',()=>{
+  for(const z of [-547.8,-524,-462,-434.2])for(const aspect of [.46,1.7]){
+    const x=254.112,y=deck.height(x,z),camera=followCamera(deck.clear);
+    camera.reset(-Math.PI/2);
+    for(let j=0;j<=90;j++){
+      const h=-Math.PI/2+j*Math.PI/90;
+      const view=camera.follow({x,y,z,h},.05,0,false,{y:standLook(x,z,h)},aspect,1,1,false,0,.062);
+      assert.ok(view.x>253.82&&view.y>y+1,[aspect,x,z,h,view.x,view.y].join());
+    }
   }
 });
 

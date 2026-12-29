@@ -5,6 +5,7 @@ import {Vector3,PerspectiveCamera} from '../lib/three.module.min.js';
 import {gardenFenceX,gardenFov,gardenView,gardenLook,villas} from '../garden-lane.js';
 import {xueyuanGrade} from '../xueyuan-grade.js';
 import {schoolDeckHeight} from '../school-garage.js';
+import {display} from '../school-track-stand.js';
 import data from '../data/world.json' with {type:'json'};
 
 W.setData(data);
@@ -66,7 +67,7 @@ test('the southward school view keeps the track to the left and the first six ro
   };
   const deck=schoolDeckHeight(W.ground);
   const [u,v]=project(240,29,-525);
-  const [a,b]=project(252.91,deck+7.47,-491.5);
+  const [a,b]=project(display.x,deck+display.bottom+display.height/2,display.z);
   assert.ok(u<320&&v>880&&v<980,'canopy at the near left');
   assert.ok(Math.hypot(a-184,b-733)<12,'scoreboard above the canopy');
   const row=villas.filter(t=>t.row===2);
@@ -95,7 +96,7 @@ test('both photo angles hold the skyline and the field sightlines at 4:3',()=>{
     [305.5,deck+1.22,-544,321,779,24],
     [305.5,deck+1.22,-439,880,648,15],
     // Boxes use the bottom edge as their y datum. Compare centres.
-    [252.91,deck+4.76+5.42/2,-491.5,1028,711,36]
+    [display.x,deck+display.bottom+display.height/2,display.z,1028,711,36]
   ]){
     const q=new Vector3(x,y,z).project(field);
     assert.ok(Math.hypot((1+q.x)*640-u,(1-q.y)*480-v)<tolerance);

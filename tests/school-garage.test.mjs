@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {garageOpenings,blocksSchoolGarage,schoolGarage,schoolDeckHeight,schoolGarageLift} from '../school-garage.js';
+import {northWall} from '../school-north-bend.js';
 
 W.setData(data);
 W.prepRoads();
@@ -35,6 +36,14 @@ test('the Clifford School track is fully supported at a common height above å­¦é
   for(const [north,south] of garageOpenings){
     assert.ok(walls.some(([a,b,c,d])=>a===254.3&&c===254.3&&b===south&&d===north));
     assert.ok(!walls.some(([x,z,u,v])=>x===251.3&&u===x&&Math.min(z,v)<south&&Math.max(z,v)>north));
+  }
+});
+
+test('north corner rails finish at the end piers without crossing the field handrail',()=>{
+  const runs=boxes.filter(([m,,,z,w])=>m==='metal'&&z===-579.6&&w>1);
+  assert.equal(runs.length,6);
+  for(const [,x,,,w] of runs){
+    assert.ok(Math.min(Math.abs(x+w/2-northWall.left),Math.abs(x-w/2-northWall.right))<1e-6);
   }
 });
 

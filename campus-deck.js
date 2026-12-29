@@ -7,6 +7,7 @@ import {sportsDayBlocks} from './school-sports-day.js';
 import {skippingBlocks} from './school-skipping.js';
 import {panelBlocks} from './school-sports-panels.js';
 import {northBendBlocks} from './school-north-bend.js';
+import {bankAt,standHeight,lip,depth,tiers} from './school-track-stand.js';
 
 export function createDeck(W){
   const plan=schoolSportsPlan(W.D);
@@ -23,6 +24,8 @@ export function createDeck(W){
   const gateView=(x,z)=>x>fieldGate.l+.04&&x<fieldGate.r-.04&&z>fieldGate.z-1&&z<fieldGate.z+6.25;
   function height(x,z){
     if(!contains(x,z))return W.ground(x,z);
+    const bank=bankAt(x,z);
+    if(bank)return level+standHeight(x,z,bank);
     // The uncovered border of the garage is 35 mm below the painted field.
     const [l,n,r,s]=jumpSurface;
     const runway=x>=l&&x<=r&&z>=n&&z<=s;
@@ -36,9 +39,16 @@ export function createDeck(W){
   function block(list,x,z,w,d,overhead=false){
     list.push({l:x-w/2,r:x+w/2,n:z-d/2,s:z+d/2,overhead});
   }
-  // The end booths sit on the same line as the seating and stairs. The
-  // opening between them clears both the walker and the trailing camera.
-  for(const {x,z,w,d} of plan.westBanks)block(field,x,z,w,d);
+  // Keep the seating edges on this floor only. The lane beneath the
+  // stands leads into the garage. No world walls belong on these steps.
+  const risers=[];
+  for(const {x,booth,w,start,end,seats,edge,side} of plan.westBanks){
+    block(field,x,booth,w,4.5);
+    block(field,253.61,(start+end)/2,.22,end-start);
+    block(field,x,edge-side*.1,w,.2);
+    for(const [a,b] of seats)for(let i=0;i<tiers;i++)
+      risers.push([lip-i*depth,a,b]);
+  }
   for(const z of [-494.6,-488.4])block(field,252.8,z,.33,.41);
   northBendBlocks((...args)=>block(field,...args));
   panelBlocks((...args)=>block(field,...args));
@@ -82,7 +92,7 @@ export function createDeck(W){
       block(courts,x,z,kind==='tennis'?.092:span,kind==='tennis'?span:.092);
     }
   }
-  function open(x,z,r,camera){
+  function open(x,z,r,camera,eye){
     if(!contains(x,z))return false;
     if(gate(x,z))return true;
     const east=x>=355.9;
@@ -92,6 +102,23 @@ export function createDeck(W){
     if(east){
       if(!passage&&x<355.61+r||x>396.1-r||z< -579.72+r||z> -406.78-r)return false;
     }else if(x<251.61+r||!passage&&x>355.53-r||z< -579.56+r||z> -404.44-r)return false;
+    if(x<258&&z>=-550&&z<=-432){
+      if(camera&&eye!=null){
+        const h=eye-level;
+        if(x>=253.04&&x<=257.59&&z>=-496&&z<=-487&&h>3.08)return false;
+        if(Math.abs(x-253.86)<.18&&Math.abs(z+491.5)<4.5&&h>2.46)return false;
+        const bank=bankAt(x,z);
+        if(bank&&h<standHeight(x,z,bank)+.32)return false;
+      }else{
+        // A seated ledge constrains the feet. Allow a little more room
+        // than the shoulder clearance used at the surrounding walls.
+        const radius=camera?r:.245;
+        for(const [u,a,b] of risers){
+          if(Math.abs(x-u)>radius)continue;
+          if((x-u)**2+Math.max(0,a-z,z-b)**2<=radius**2)return false;
+        }
+      }
+    }
     const list=east?courts:field;
     for(let i=0;i<list.length;i++){
       const t=list[i];
@@ -101,5 +128,5 @@ export function createDeck(W){
     }
     return true;
   }
-  return {contains,height,gate,gateView,safe:(x,z)=>open(x,z,.33,false),clear:(x,z)=>open(x,z,.16,true)};
+  return {contains,height,gate,gateView,safe:(x,z)=>open(x,z,.33,false),clear:(x,z,eye)=>open(x,z,.16,true,eye)};
 }

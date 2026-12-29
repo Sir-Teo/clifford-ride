@@ -2,13 +2,15 @@
 // jump pit reveals the supporting frames and a run of portable barriers.
 import {Vector3} from './lib/three.module.min.js';
 
+// Grouped in the order of the second sprint, at 01:22–01:27.
+// Only use the legible portions. The green strip gets pictograms instead.
 const signs=[
-  ['团结拼搏　共创辉煌','Stronger together','#38397f','#893d87','#fffbeb'],
-  ['赛出友谊　团结协作','Friendship and teamwork','#762143','#6a3143','#fff1de'],
-  ['运动健康　团结向上','Move together, grow together','#5aa861','#9fc554','#a32a1e'],
-  ['团结协作　自信自强','Teamwork, confidence, strength','#81cfe9','#fffced','#b22329'],
-  ['我运动　我快乐','Have sports, have fun!','#4fa7d7','#f9db75','#20395c'],
-  ['运动健康　团结向上','Move together, grow together','#872249','#bf5340','#fff3ce']
+  ['同 心 协 力','','#0b3e91','#501355','#fffbeb'],
+  ['运动健康　团结向上','Move and be fit, Join in and make it!','#7e1949','#2c0c31','#fff5ee'],
+  ['','','#61ab49','#27874c'],
+  ['团结协作　自信自强','Teamwork, Confidence, Strength','#61b4df','#e6f7ed','#aa1022'],
+  ['挑战运动极限','','#4694d5','#fff8d0','#0d3655'],
+  ['我运动　　我快乐','I have sports, I have fun!','#185cc7','#f2c647','#112042']
 ];
 const panels=[-529.55,-526.62,-523.69,-518.97,-516.04,-513.11].map((z,i)=>[268.33,z,i]);
 panels.push([352.035,-529.43,0],[352.035,-526.5,3]);
@@ -104,26 +106,50 @@ function artwork({mats,cv,tx}){
   g.save();g.scale(.625,row/200);
   for(const [i,[zh,en,a,b,ink]] of signs.entries()){
     g.save();g.translate(0,200*i);
-    const sky=g.createLinearGradient(0,0,625,174);
+    g.beginPath();g.rect(0,0,832,200);g.clip();
+    const sky=g.createLinearGradient(0,0,i===0?832:0,190);
     sky.addColorStop(0,a);sky.addColorStop(1,b);
+    if(i===5)sky.addColorStop(.55,'#49a778');
     g.fillStyle=sky;g.fillRect(0,0,832,200);
-    for(const [y,col] of [[177,'#fff6bf65'],[182,'#257443a8'],[193,'#26456c65']]){
-      g.beginPath();g.moveTo(0,y-62);g.bezierCurveTo(170,y+26,522,y-36,832,y-6);
-      g.lineTo(832,200);g.lineTo(0,200);g.fillStyle=col;g.fill();
+    const wave=(col,y,l,r,end)=>{
+      g.fillStyle=col;g.beginPath();g.moveTo(0,y);
+      g.bezierCurveTo(268,l,612,r,832,end);
+      g.lineTo(832,200);g.lineTo(0,200);g.fill();
+    };
+    if(i===0){
+      g.fillStyle='#dfc987';g.fillRect(184,145,464,3);
+    }else if(i===1){
+      wave('#fff3ef',138,132,234,124);
+      wave('#852151',146,140,245,131);
+    }else if(i===2){
+      for(const x of [-44,872]){
+        g.beginPath();g.arc(x,88,87,0,7);
+        g.lineWidth=17;g.strokeStyle='#31769b';g.stroke();
+      }
+    }else if(i===3||i===4){
+      wave('#85ae4f',i===3?188:136,188,191,116);
+      wave(i===3?'#cfda69':'#edb13e',206,205,190,122);
     }
-    // Two stylised runners, drawn in a few thick, separate brush strokes.
-    for(const k of [0,1]){
-      g.save();g.translate(60+76*k,88-26*k);
-      g.strokeStyle=g.fillStyle=k?'#fdf6db':'#ff9850';
-      g.beginPath();g.arc(19,-13,11,0,Math.PI*2);g.fill();
-      g.lineWidth=10;g.lineCap=g.lineJoin='round';
+    // The pale board has a red and navy mascot on the right.
+    for(const cx of i===3?[740]:i===2?[145,326,507,688]:[]){
+      g.save();g.translate(cx,78);g.scale(1.3,1.3);
+      g.strokeStyle=g.fillStyle=i===3?'#bd2859':'#c54a1f';
+      g.beginPath();g.arc(19,-13,13,0,Math.PI*2);g.fill();
+      g.lineWidth=11;g.lineCap=g.lineJoin='round';
       for(const points of [[[-32,17],[-6,1],[23,12],[36,-2]],[[8,4],[-10,38],[15,38],[22,77]],[[-8,31],[-34,57],[-55,39]]]){
         g.beginPath();for(const [x,y] of points)g.lineTo(x,y);g.stroke();
+        if(i===3)g.strokeStyle='#313975';
       }
       g.restore();
     }
-    g.fillStyle=ink;g.textAlign='center';g.font='bold 61px sans-serif';g.fillText(zh,503,101);
-    g.font='bold 30px sans-serif';g.fillText(en,503,144);
+    if(zh){
+      const center=i===3?345:416,w=i===3?580:747;
+      g.fillStyle=ink;g.textAlign='center';
+      g.font='bold 68px '+(i===1||i===5?'serif':'sans-serif');
+      g.fillText(zh,center,en?90:119,w);
+      g.font=i===1?'41px serif':'bold 42px serif';
+      if(en)g.fillText(en,center,i===1?141:154,w);
+    }
     g.restore();
   }
   g.restore();
@@ -137,28 +163,26 @@ function bar({beam},a,b,w,col){
 }
 
 function sign(W,x,y,z,i){
-  const rim='#b28e6f',brace='#594938',r=1.41;
+  const rim='#96867c',brace='#504c47',r=1.41;
   const p=(dz,h,dx=0)=>[x+dx+.235*h,y+h,z+dz];
   if(W.mats.sportsBoards){
     const t=1-i*row/height,b=t-row/height;
     const a=p(-r,.084),B=p(r,.084),c=p(r,.767),d=p(-r,.767);
     eventPrint(W).quad(a,B,c,d,[-.973,.229,0],
-      [[0,b+.003],[1,b+.003],[1,t-.003],[0,t-.003]],[.922,.934,.905]);
+      [[0,b+.003],[1,b+.003],[1,t-.003],[0,t-.003]],[.78,.795,.79]);
     W.buf('white',x,z).quad(p(r,.084,.014),p(-r,.084,.014),p(-r,.767,.014),p(r,.767,.014),
       [.973,-.229,0],[[0,0],[1,0],[1,1],[0,1]],[.696,.685,.584]);
   }
   for(const h of [.081,.77])bar(W,p(-r,h),p(r,h),.034,rim);
-  // Set the centre brace behind both faces. Only the two side trims wrap
-  // around the printed front.
-  bar(W,p(0,.071,.036),p(0,.77,.036),.039,rim);
-  for(const k of [-1,1])bar(W,p(k*r,.071,.019),p(k*r,.77,.019),.043,rim);
+  // 05:39, looking across the pit. Three quarter-spaced rear ribs
+  // sit behind the backing. Each end folds out into a rectangular foot.
+  for(const u of [-r/2,0,r/2])bar(W,p(u,.081,.031),p(u,.77,.031),.033,rim);
   for(const s of [-1,1]){
-    const u=s*1.25,tail=p(u,.067,.383);
-    bar(W,p(u,.056,.038),tail,.041,brace);
-    bar(W,p(u,.062,.034),p(u,.579,.033),.038,rim);
-    bar(W,p(u,.53,.038),tail,.036,brace);
-    // The sandpit surround rises a few centimetres above the lane.
-    for(const t of [.035,.38])bar(W,p(u,.015,t),p(u,.085,t),.062,'#403932');
+    const u=s*r,base=[x+.395,y+.04,z+u],top=[x+.395,y+.38,z+u];
+    bar(W,p(u,.04,.004),p(u,.77,.004),.043,rim);
+    bar(W,p(u,.04,.012),base,.04,brace);
+    bar(W,base,top,.041,brace);
+    bar(W,top,p(u,.38,.019),.035,rim);
   }
 }
 
@@ -230,6 +254,7 @@ export function shadeWestField(g){
   g.save();
   g.translate(-259,578);
   g.fillStyle='rgba(13,18,28,.18)';
+  for(const [x,z] of panels)if(x<300)g.fillRect(x-.05,z-1.43,.46,2.86);
   for(const [x,z] of cones)g.fillRect(x-.188,z-.188,.376,.376);
   for(const r of [0,.143])g.fillRect(cart[0]-.35-r,cart[1]-.7-r,.7+2*r,1.4+2*r);
   g.restore();
@@ -240,11 +265,11 @@ export function westField(W,y){
   flag(W,y);
   const {box,cyl}=W,steel='#a7aba8',rubber='#242632';
   for(const [i,[x,z]] of cones.entries()){
-    const c=i%4===2?'#f9ecd1':'#f58a26';
+    const pale=i%3===2,c=pale?'#f9ecd1':'#f47416';
     box('plain',x,y+.004,z,.31,.03,.31,c);
-    cyl('plain',x,y+.034,z,.126,.383,c,9,.028);
-    cyl('plain',x,y+.228,z,.078,.068,'#f8f1dc',9,.061);
-    cyl('plain',x,y+.417,z,.019,.002,'#795038',8);
+    cyl('plain',x,y+.034,z,.119,.418,c,8,.024);
+    if(!pale)cyl('plain',x,y+.241,z,.073,.065,'#fff6d9',8,.058);
+    cyl('plain',x,y+.452,z,.016,.002,'#795038',6);
   }
   const [x,z]=cart;
   box('metal',x,y+.203,z,.724,.116,1.48,'#255886');
