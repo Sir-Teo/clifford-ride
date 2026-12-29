@@ -1,3 +1,4 @@
+import {avenueLanding,landingLift} from './avenue-landing.js';
 // Southbound 祈福大道. On the existing chord at z=-205, ease into
 // the aisle between the two surviving parking rows. The last point
 // is the next surveyed node west on the roundabout, road 119.
@@ -86,7 +87,8 @@ export function avenueCut(x,z,id){
   return z>=-206&&z<=22.5&&(id===7||id===8&&x< -130);
 }
 export function avenueLift(x,z){
-  if(z< -206||z>22.5||x<left(z)||x>right(z)||Math.abs(x-centre(z))<3.8)return 0;
+  if(z>22.5)return landingLift(x,z);
+  if(z< -206||x<left(z)||x>right(z)||Math.abs(x-centre(z))<3.8)return 0;
   return apron;
 }
 
@@ -176,6 +178,7 @@ function rearBox(W){
 
 export function avenueStreet(W){
   paving(W);
+  avenueLanding(W);
   rearBox(W);
   for(const [a,b] of islands)median(W,a,b);
 }

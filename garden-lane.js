@@ -4,7 +4,7 @@ import {scooterWheel,carrier} from './garden-scooter.js';
 import {trafficPole,streetFrame} from './garden-traffic.js';
 import {streetCorner,signBase,grating,scooterHat} from './garden-corner.js';
 import {laneTrees} from './luyi-laneway.js';
-import {luyiVergeCuts} from './luyi-verge.js';
+import {luyiVergeCuts,fenceAprons} from './luyi-verge.js';
 // 绿怡花园, from 鸿福路 to the southern junction. See docs/garden-lane.md.
 import {canopyMesh} from './canopy-ends.js';
 import {gateStone,gardenPaving} from './garden-paving.js';
@@ -110,8 +110,7 @@ export const gardenScooters=[
 ];
 export const gardenAprons=[
   [206.8,218.53,-517.93,-516.65],
-  [223.9,228,-526.1,-516.58],
-  [223.78,227.85,-538.73,-532.35],
+  ...fenceAprons,
   [215.43,218.53,-516.65,-510.94]
 ];
 // The export's parking list omits these raised slabs. Keep freestanding

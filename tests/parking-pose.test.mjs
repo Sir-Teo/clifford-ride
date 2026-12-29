@@ -202,7 +202,11 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   // Five occupied spaces at the bend beyond the 倚云居 booth.
   // The two saloons behind the K/L fence stay on the private side.
   if(fitted)for(const z of [663.4,688.3])assert.ok(carsHere.some(t=>t.x===-506.2&&t.z===z));
-  assert.equal(carsHere.length,fitted?7877:7499);
+  // The southern 环湖北路 crossing covers a generated stall. The fitted
+  // model keeps its occupant in an unoccupied space north of the turn.
+  assert.ok(!carsHere.some(t=>t.x===548.4&&t.z===547.2));
+  if(fitted)assert.ok(carsHere.some(t=>t.x===547.5&&t.z===510.6));
+  assert.equal(carsHere.length,fitted?7877:7498);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

@@ -18,10 +18,22 @@ export function aisleLift(x,z){
   const p=station(x,z,-8.46,8.46);
   return p&&(Math.abs(p[1])<=2.94||onBay(...p,0)) ? .146 : 0;
 }
+// These four inferred spaces block the photographed hospital junction
+// and the parking entrance beside the speed table. Keep each vehicle in
+// its original fleet slot and use vacant stalls in the two deep rows.
+export const wardBay=(x,z)=>x===-3119&&z===-6925||
+  x===-2985&&(z===-6834||z===-6779||z===-6723);
 export function aisleVerge(items){
   const displaced=[];
   let n=0;
+  const vacant=[[2,1],[2,3],[3,2],[3,4]];
   for(const t of items){
+    if(t.k===4&&wardBay(t.x*10,t.z*10)){
+      const [r,j]=vacant.pop(),d=rows[r][0]+(j+.5)*pitch,{u,v}=span(d);
+      [t.x,t.z]=point(d,5.69);
+      t.s=Math.atan2(-v,u);
+      t.parkModel=2;
+    }
     if(!outside(t.x,t.z)){
       if(t.k===4&&[[-430.7,-783.5],[-438.5,-781.4],[-425.5,-784.9]].some(([x,z])=>t.x===x&&t.z===z)){
         displaced.push(t);

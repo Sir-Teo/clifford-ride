@@ -46,10 +46,10 @@ test('the parking extension reaches road 603 from the actual cap of 601',()=>{
   for(let i=0;i<lane.nv;i++)assert.ok(W.inside(estate,lane.P[i*3],lane.P[i*3+2]));
   paved(points);
 });
-test('two marked rows and the return remain clear of trees and support all 64 wheels',()=>{
+test('two marked rows and the return remain clear of trees and support all 80 wheels',()=>{
   const {roadH}=roadIndex(W.roads);
-  assert.equal(cars.length,16);
-  assert.equal(cars.filter(car=>before.includes(car)).length,3);
+  assert.equal(cars.length,20);
+  assert.equal(cars.filter(car=>before.includes(car)).length,7);
   assert.equal(items.filter(t=>t.k<2).length,trees);
   for(const [t,x,z] of original)if(x!==t.x||z!==t.z){
     assert.ok(W.inside(estate,t.x,t.z));

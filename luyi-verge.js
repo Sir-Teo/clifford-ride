@@ -4,13 +4,15 @@
 // at the oblique entrance to 十八街.
 const pearl=[.89,.89,.87],silver=[.49,.53,.57],grey=[.15,.16,.18],
   ink=[.023,.026,.033],claret=[.27,.032,.021];
+// Both slabs share the level of the northern shoulder at the seam.
+export const fenceAprons=[[223.9,228,-526.1,-516.58],[223.78,227.85,-538.73,-532.35]];
 const runs=[
   // From the balcony the white saloon shows its rear screen and the
   // grey hatch beyond faces us. Continue the unmarked QX80 apron north
   // towards 十九街, following this segment of the fitted road.
-  {start:-550.69,end:-538.73,origin:-524,x:221.22,slope:.82/57.6,joinsApron:true,
+  {start:-550.69,end:-538.73,origin:-520.7,x:221.22,slope:.82/60.9,joinsApron:true,
     cars:[[-548.45,2,[.52,.56,.54],-.135,.013],[-543.03,0,[1.02,1.02,.995],-.123,Math.PI-.014]]},
-  {start:-499.4,end:-464.7,origin:-460.4,x:220.9,slope:-.32/63.6,
+  {start:-499.4,end:-464.7,origin:-460.4,x:220.9,slope:-.32/60.3,
     cars:[[-496.1,1,pearl,.04,.014],[-485.2,0,silver,-.045,-.012],
       [-478.35,2,ink,.025,Math.PI+.018],[-468.55,4,grey,-.06,.003]]},
   {start:-339.55,end:-312.8,origin:-350.6,x:221.2,slope:.2/45.2,
@@ -45,6 +47,23 @@ export function onLuyiVerge(x,z){
   return !!stripAt(x,z);
 }
 
+function rise(run,u,z){
+  const fall=run.joinsApron?Math.min(1,Math.max(0,run.end-z)):1;
+  return .124+.014*(u/width)*fall;
+}
+
+export function luyiVergeLift(x,z){
+  if(x<223||x>228||z< -550.69||z> -312.8)return 0;
+  if(z>=-538.73&&z<=-516.58)for(const [a,b,c,d] of fenceAprons)
+    if(x>=a&&x<=b&&z>=c&&z<=d)return .124;
+  for(const run of runs){
+    if(z<run.start||z>run.end)continue;
+    const u=x-edge(run,z);
+    if(u>=-.026&&u<=width)return rise(run,u,z);
+  }
+  return 0;
+}
+
 export function luyiCars(items=[]){
   // The southern hedge in the export crosses the paving. Carry its
   // shrubs to the planting strip alongside the cars, preserving order.
@@ -57,11 +76,11 @@ export function luyiCars(items=[]){
   return runs.flatMap(carsFor);
 }
 
-export function luyiVerge({ground,buf}){
+export function luyiVerge({ground,buf},compact=false){
   // A shallow fall from the garden to the gutter, with longitudinal
   // scuffing and thin slab joints. Bake the shade into the paving
   // vertices so there is no extra surface to shimmer under the cars.
-  const cross=[[-.026,.88],[.032,.76],[.086,.62],[.13,.74],[.18,.99],
+  const cross=compact?[[-.026,.78],[.18,.99],[1.27,.98],[width,.68]]:[[-.026,.88],[.032,.76],[.086,.62],[.13,.74],[.18,.99],
     [.46,1],[.82,.98],[1.27,.98],[1.72,.98],[2.11,1],[2.45,.91],[width,.68]];
   for(const run of runs){
     const cars=carsFor(run),batch=buf('lane',run.x+4,run.start);
@@ -69,8 +88,7 @@ export function luyiVerge({ground,buf}){
     const p=(u,z)=>{
       const x=edge(run,z)+u;
       // Flatten the last metre to the apron’s 124 mm offset at its seam.
-      const fall=run.joinsApron?Math.min(1,run.end-z):1;
-      return [x,ground(x,z)+.124+.014*(u/width)*fall,z];
+      return [x,ground(x,z)+rise(run,u,z),z];
     };
     const skirt=(a,b,n)=>{
       const u=[a[0],-.022,a[2]],v=[b[0],-.022,b[2]];
@@ -81,7 +99,7 @@ export function luyiVerge({ground,buf}){
       const shade=.58+.031*Math.sin(1.83*i);
       const a=run.start+(run.end-run.start)*i/count;
       const b=run.start+(run.end-run.start)*(i+1)/count;
-      const steps=[a,a+.026,a+.38,a+.92,a+1.52,b-.93,b-.4,b-.026,b];
+      const steps=compact?[a,(a+b)/2,b]:[a,a+.026,a+.38,a+.92,a+1.52,b-.93,b-.4,b-.026,b];
       for(const [j,z] of steps.entries()){
         for(const [k,[u,tint]] of cross.entries()){
           const [x,y]=p(u,z);

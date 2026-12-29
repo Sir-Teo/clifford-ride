@@ -24,7 +24,7 @@ test('transverse bars precede the zebras on the approach side, with no dashes in
       if(h-l<.15){dashes++;continue}
       bars++;
       const d=ds.find(v=>Math.abs(v-a)<4);
-      if(d>r.len/2||r.one)assert.ok(b<d&&h>0&&(r.one||l>0));
+      if(d>r.len/2||r.one||r.i===620&&d===169.4)assert.ok(b<d&&h>0&&(r.one||l>0));
       else assert.ok(!r.one&&a>d&&h<0);
     }
   }
@@ -38,7 +38,10 @@ test('transverse bars precede the zebras on the approach side, with no dashes in
   const west=W.roads[6],side=crossings.get(west);
   assert.deepEqual(side.slice(1),[189,247.95,388.15,504.25]);
   assert.ok(laneMarks(west,side).every(([,b])=>b<=342));
-  assert.equal(bars,161);
+  const ring=W.roads[620],paint=laneMarks(ring,crossings.get(ring));
+  assert.ok(paint.some(([a,b,l,h])=>a>166&&b<167&&l>0&&h>4));
+  assert.ok(paint.some(([a,b,l,h])=>a>189&&b<190&&l< -4&&h<0));
+  assert.equal(bars,163);
   for(const r of [W.roads[333],W.roads[724]]){
     const ds=crossings.get(r);
     assert.ok(laneMarks(r,ds).some(([a,b,l,h])=>a>ds[1]-3.2&&b<ds[1]-2.6&&l<0&&h>0));

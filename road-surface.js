@@ -4,7 +4,8 @@ import {reservoirGrade} from './reservoir-grade.js';
 import {crossingGrade} from './crossing-grade.js';
 import {lakeClimb} from './lake-climb.js';
 
-let terr,box,climb;
+let terr,box,climb,bands;
+const band=x=>Math.floor((x-box[0])/16);
 export let cause=[];
 export function setSurface(terrain,bounds,causeways,path){
   climb=lakeClimb(path);
@@ -18,10 +19,46 @@ export function setSurface(terrain,bounds,causeways,path){
     if(crossing)return {w,p,...crossing};
     return {w,p,x0:Math.min(...p.map(a=>a[0]))-w,x1:Math.max(...p.map(a=>a[0]))+w,z0:Math.min(...p.map(a=>a[1]))-w,z1:Math.max(...p.map(a=>a[1]))+w};
   });
+  // Keep the exported causeways intact. Each band narrows the plain
+  // segment loop. Shaped banks use their own height lookup.
+  bands=[];
+  for(const c of cause){
+    const stop=c.bank?2:c.p.length;
+    for(let i=1;i<stop;i++){
+      const lo=c.bank?c.x0:Math.min(c.p[i-1][0],c.p[i][0])-c.w;
+      const hi=c.bank?c.x1:Math.max(c.p[i-1][0],c.p[i][0])+c.w;
+      for(let j=band(lo);j<=band(hi);j++){
+        const row=bands[j]??=[],last=row.at(-1);
+        if(last?.c===c)last.end=i;
+        else row.push({c,start:i,end:i});
+      }
+    }
+  }
 }
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 export function ground(x,z){
   let y=grid(x,z);
+  // Combined extent of the local corrections in patched() below.
+  if(x> -1330&&x< -70&&z> -568&&z<596)y=patched(x,z,y);
+  if(climb&&x>=394&&x<585&&z>=605&&z<826)y=climb(x,z,y);
+  const row=bands[band(x)];
+  return row?raised(row,x,z,y):y;
+}
+function raised(row,x,z,y){
+  for(const {c,start,end} of row){
+    if(x<=c.x0||x>=c.x1||z<=c.z0||z>=c.z1)continue;
+    if(c.bank){y=Math.max(y,c.bank.height(x,z));continue}
+    for(let i=start;i<=end;i++){
+      const a=c.p[i-1],b=c.p[i],dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz;
+      const t=((x-a[0])*dx+(z-a[1])*dz)/L;
+      if(t<-.15||t>1.15)continue;
+      const k=clamp(t,0,1);
+      if(Math.hypot(x-a[0]-dx*k,z-a[1]-dz*k)<=c.w)y=Math.max(y,a[2]+(b[2]-a[2])*k);
+    }
+  }
+  return y;
+}
+function patched(x,z,y){
   if(terr.porches&&x> -106&&x< -70&&z> -568&&z< -484)
     y+=terr.porches[z< -532?2:x< -90?0:1].offset(x,z);
   if(terr.sixth&&x> -886&&x< -790&&z>296&&z<320)y+=terr.sixth.offset(x,z);
@@ -37,18 +74,6 @@ export function ground(x,z){
   if(terr.campus&&x> -1114&&x< -934&&z>128&&z<224)y+=terr.campus.offset(x,z);
   if(terr.breeze&&x> -1102&&x< -982&&z>284&&z<392)y+=terr.breeze.offset(x,z);
   if(terr.garden&&x> -1150&&x< -1078&&z>452&&z<596)y+=terr.garden.offset(x,z);
-  if(climb&&x>=394&&x<585&&z>=605&&z<826)y=climb(x,z,y);
-  for(const c of cause){
-    if(x<=c.x0||x>=c.x1||z<=c.z0||z>=c.z1)continue;
-    if(c.bank){y=Math.max(y,c.bank.height(x,z));continue}
-    for(let i=1;i<c.p.length;i++){
-      const a=c.p[i-1],b=c.p[i],dx=b[0]-a[0],dz=b[1]-a[1],L=dx*dx+dz*dz;
-      const t=((x-a[0])*dx+(z-a[1])*dz)/L;
-      if(t<-.15||t>1.15)continue;
-      const k=clamp(t,0,1);
-      if(Math.hypot(x-a[0]-dx*k,z-a[1]-dz*k)<=c.w)y=Math.max(y,a[2]+(b[2]-a[2])*k);
-    }
-  }
   return y;
 }
 export function grid(x,z){

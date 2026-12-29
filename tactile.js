@@ -1,3 +1,4 @@
+import {eastCrossings} from './east-approach.js';
 import {clubZebraRoad,clubZebraDrop} from './office-landing.js';
 import {westZebra} from './qingyi-west.js';
 import {jointZebra} from './qingyi-junction.js';
@@ -101,6 +102,7 @@ export function zebraCrossings(roads){
   bendCrossings(roads,crossings);
   fuyiCrossings(roads,crossings);
   luyiCrossings(roads,crossings);
+  eastCrossings(roads,crossings);
   // The west arm of the lawn circle passes between the hydrant and the sign.
   const qi=roads[6],arm=crossings.get(qi);
   if(qiRoad(qi)&&arm?.length===2){

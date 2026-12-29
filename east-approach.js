@@ -151,3 +151,12 @@ export function makeUpperApproach(W){
   guard(W);
   return upperCars.map(t=>({...t}));
 }
+
+// Two zebras bracket the lower turn off 环湖北路. Follow the street
+// stations rather than the uphill grade. See docs/east-court.md.
+export function eastCrossings(roads,crossings){
+  const ring=roads[620],climb=roads[624],marks=crossings.get(ring);
+  if(ring?.n!=='环湖北路'||ring.w!==9||ring.p.slice(7,10).join()!=='546,556,543.7,536.3,543.8,516.1'||
+    climb?.n!=='倚湖街'||climb.p?.[0]?.join()!==ring.p[8].join()||!marks)return;
+  crossings.set(ring,[...new Set([...marks,169.4,186.4])].sort((a,b)=>a-b));
+}

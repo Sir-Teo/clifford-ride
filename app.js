@@ -162,7 +162,7 @@ import {kangyiPad,padLift,padVerge} from './kangyi-pad.js';
 import {kangyiCanopy} from './kangyi-canopy.js';
 import {outerDistricts} from './outer-districts.js';
 import {distantRidges,lowlandHaze,lowlandPlane,landCoverTexture} from './ridges.js';
-import {luyiVerge,luyiCars,onLuyiVerge} from './luyi-verge.js';
+import {luyiVerge,luyiCars,onLuyiVerge,luyiVergeLift} from './luyi-verge.js';
 import {gateTrees,gateSurface,onGateApron,gateLane,clearGateLamps} from './gate-approach.js';
 import {luyiGate,gateVerge} from './luyi-gate.js';
 import {letterVerge} from './wonderland-letters.js';
@@ -246,7 +246,8 @@ import {southCourtBlocked,southCourtLift} from './hospital-court.js';
 import {fuyiBlocked,fuyiLift} from './fuyi.js';
 import {hospitalLook} from './hospital-ride.js';
 import {junctionBlocked} from './hospital-junction.js';
-import {hospitalAisle,aisleLift,aisleVerge} from './hospital-aisle.js';
+import {hospitalWalk,wardLift,wardTrees} from './hospital-walk.js';
+import {hospitalAisle,aisleLift,aisleVerge,wardBay} from './hospital-aisle.js';
 import {avenuePlants} from './hospital-avenue.js';
 import {hospitalBlocked,courtLift} from './hospital-courts.js';
 import {hospitalSteps} from './hospital-east.js';
@@ -877,7 +878,7 @@ const onPrivateGround=t=>
   (D.fireStation&&atFireStation(t))||(D.serviceHall&&atServiceHall(t));
 const occupiedByPost=obstructedParking(D.items);
 const bays=(D.bays||[]).filter(([x,z,s])=>
-  !duplicateBay(x,z)&&!occupiedByPost(x,z)&&!(D.kangyi&&kangyiArcBay(x/10,z/10))&&
+  !(D.hospitalNorth&&wardBay(x,z))&&!duplicateBay(x,z)&&!occupiedByPost(x,z)&&!(D.kangyi&&kangyiArcBay(x/10,z/10))&&
   !onPrivateGround({x:x/10,z:z/10,k:4,s:s/100})&&
   !(D.equ&&equBlocked({x:x/10,z:z/10,k:4}))&&
   !(D.aqu&&aquBlocked({x:x/10,z:z/10,k:4}))&&
@@ -948,7 +949,7 @@ parkCanopy(W,compact);
 const terminal=W.tops.find(t=>t.terminal);
 if(schoolRoad)clippedHedges(W);
 qiansePlaza(W);
-if(D.hospitalNorth)hospitalAisle(compactSite(S));
+if(D.hospitalNorth){hospitalAisle(compactSite(S));hospitalWalk(compactSite(S))}
 if(atYueStop)yueStop(compactSite(S));
 qianseMart({...compactSite(S),compact});
 luyiGate(compactSite(S));
@@ -1112,7 +1113,7 @@ gardenWall(compactSite(S));
 const playPlants=playTerrace(compactSite(S));
 playPlants.push(...sunGarden(compactSite(S)));
 if(atShade)playPlants.push(...cascadeGarden(compactSite(S)),...gardenCrossings(compactSite(S)));
-if(!compact)luyiVerge(W);
+luyiVerge(W,compact);
 const strips=speedHumps(W.roads,roadH,CROSS),lift=humpField(strips);
 for(const strip of strips)drawHump(strip,undefined,compact);
 const mall=W.tops.find(t=>t.mall);
@@ -1147,7 +1148,7 @@ const lakePath=(x,z)=>D.waterClub&&atClubWalk(x,z)||mall&&(westCourtLift(x,z)>0|
   D.avenueApproach&&(insideBeds(x,z)||circleWalk(x,z)>0||circleLift(x,z)>0)||D.shoreCourt&&shoreCourtLift(x,z,W.ground)>0||D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.kornvilleEntry?.innerCars&&villaCourtLift(x,z)>0||D.avenuePalms&&(gardenPlayLift(x,z)>0||x< -166.9&&palmRowLift(x,z)>0)||D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.kornvilleEntry&&sideGateLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.qiTurn&&qiTurnLift(x,z)>0||D.qiTenth&&qiTenthLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||D.qiNorth&&(qingyiPassage(x,z)||lowPad(x,z))||D.qiNorth&&qiNorthLift(x,z)>0||D.qiRim&&rimLift(x,z)>0||D.qiWest&&(qiWestLift(x,z)>0||turnLift(x,z)>0||parallelLift(x,z)>0)||D.qiSecond&&secondLift(x,z)>0||D.qiCircle&&qiCircleBay(x,z)||D.qiVerge&&vergeBay(x,z)||D.qiJunction&&junctionLift(x,z)>0||D.qiEntry&&(entryApron(x,z)||entryBay(x,z))||D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
   D.hujing&&(courtHeight(x,z)>0||shopPaving(x,z)>0)||D.aqu&&lawnLift(x,z)>0||
-  D.ridgeCourt&&ridgeLift(x,z)>0||D.hospitalNorth&&aisleLift(x,z)>0||D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
+  D.ridgeCourt&&ridgeLift(x,z)>0||D.hospitalNorth&&(aisleLift(x,z)>0||wardLift(x,z)>0)||D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
   secondPier&&pierWalk(x,z)>0||
   secondRow&&secondRow.lift(x,z)>0||
   D.palmWalk&&palmLift(x,z)>0||D.bridgeWalk&&channelApproachLift(x,z)>0||D.haiqingCorner&&haiqingCornerLift(x,z)>0||D.eastLane&&eastApronLift(x,z)>0||
@@ -1302,7 +1303,7 @@ const surf=(x,z)=>{
   const mart=martFloor(x,z,ground);
   if(mart!=null)return mart;
   if(parkPaving(x,z))return ground(x,z)+parkLift(x,z);if(inQiansePlaza(x,z))return ground(x,z)+.098;if(onGateApron(x,z))return ground(x,z)+gateSurface;
-  return ground(x,z)+Math.max(roadLift(roadH,x,z,W.roadY),gardenNorthLift(x,z),foodApronLift(x,z),fuhuaLift(x,z),yueLift(x,z),D.shan?shanLift(x,z,D.shan.sites,ground):0,
+  return ground(x,z)+Math.max(roadLift(roadH,x,z,W.roadY),luyiVergeLift(x,z),gardenNorthLift(x,z),foodApronLift(x,z),fuhuaLift(x,z),yueLift(x,z),D.shan?shanLift(x,z,D.shan.sites,ground):0,
     D.yuzheng?Math.max(yuzhengWalkLift(x,z,ground),yuzhengGateLift(x,z,ground,westCampus)):0,
     D.aqu&&D.bqu?nineteenthLift(x,z):0,
     wenxingLift(x,z,ground,wenxing),showroomLift(x,z,showCourts),yardLift(x,z),
@@ -1316,7 +1317,7 @@ const surf=(x,z)=>{
     formerApron(x,z)?.085:0,
     D.vehicleYard?vehicleYardLift(x,z,W.ground):0,
     D.lakeStreet?lakeStreetLift(x,z,W.ground):0,
-    hospitalDatum?Math.max(aisleLift(x,z),courtLift(x,z),southCourtLift(x,z,W.ground),hospitalSteps(x,z,W.ground,hospitalDatum),hospitalWestLift(x,z,W.ground)):0,
+    hospitalDatum?Math.max(wardLift(x,z),aisleLift(x,z),courtLift(x,z),southCourtLift(x,z,W.ground),hospitalSteps(x,z,W.ground,hospitalDatum),hospitalWestLift(x,z,W.ground)):0,
     D.xiaofeng?xiaofengLift(x,z,W.ground):0,
     D.west?westLift(x,z,W.ground):0,westParkLift(x,z),martGround(x,z,W.ground),
     D.estatesSchool?estatesLift(x,z,W.ground):0,
@@ -1480,7 +1481,7 @@ if(D.shan)items.push(...climbShade(W.roads[13]));
 if(tenthPlants.length)items.push(...tenthLane());
 clearSchoolRoofs(items);
 circlePlants(items);
-if(D.hospitalNorth){avenuePlants(items);aisleVerge(items)}
+if(D.hospitalNorth){avenuePlants(items);aisleVerge(items);wardTrees(items)}
 clearGateLamps(items);
 parkPlants(items);
 gateVerge(items,W.roads[580]);

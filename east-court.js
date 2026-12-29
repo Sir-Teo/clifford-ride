@@ -25,7 +25,12 @@ export function eastCourtModel(data){
     if(x<8560&&X>7750&&z<7160&&Z>6500)return data;
   }
   const record=[5,3,1,'',outline.flat().map(n=>Math.round(10*n)),2];
-  return {...data,eastCourt:{plan:[record]}};
+  // The original car stood on the new south crossing. Use the vacant
+  // stall next to the northern pair, preserving instance order and paint.
+  const items=hash(data.roads[620]?.[5])===-171658198&&data.items?
+    data.items.map(([x,z,k,a],i)=>x===5484&&z===5472&&k===4&&a===-302?
+      [5475,5106,4,309]:data.items[i]):data.items;
+  return {...data,items,eastCourt:{plan:[record]}};
 }
 const plots=[[778,643.4,787,650],[775,650,856,709],[775,709,807,716],[807,709,841,712]];
 const beds=[[775.3,652,777,693],[775.3,700,777,715],[779,713.8,788,715.6],

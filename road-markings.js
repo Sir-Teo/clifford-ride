@@ -140,7 +140,10 @@ export function laneMarks(r,crossings=[],school=false){
     // A mid-block zebra is approached along the direction of travel,
     // even when it falls on the first half of a one-way street.
     const interior=d>crossings[0]&&d<crossings.at(-1);
-    const dir=(r.one&&interior)||d>r.len/2?1:-1;
+    // Both crossings at 倚湖街 lie in the first half of the ring.
+    // Put the south bar before the turn for northbound traffic.
+    const northbound=r.i===620&&d===169.4&&crossings.includes(186.4);
+    const dir=northbound||(r.one&&interior)||d>r.len/2?1:-1;
     if(r.one&&dir<0)continue;
     const a=d-2.95*dir;
     if(r.L.some(l=>Math.abs(a-l)<1.8))continue;

@@ -2,6 +2,27 @@
 
 This pass covers the 24 named housing and commercial polygons of Clifford Estates, the public spaces between them, and the routes crossing the game boundary. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## Driving between streets
+
+After [taking a car](car-entry.md), drive through the [hospital junction](hospital-link.md#turning-south-of-the-link). Two 113° turns between roads 609 and 612 that failed with the original parking now pass. Other changes connect the [环湖北路 crossings](east-court.md#lower-turn-at-环湖北路), level the [祈福大道 landing](avenue-approach.md#northern-landing-at-the-palm-circle) and clear the [绿怡花园 ramp](luyi-verge.md#the-turn-from-十八街).
+
+The [turn survey](../tools/estate-turns.cjs) uses the same source server and estate index as the straight clearance test below. Run `node tools/estate-turns.cjs` and repeat with `WEBKIT=1`. The [path generator](../tools/turn-path.js) takes pairs of different streets with a shared mapped vertex, an allowed direction, at least 10 m on each leg, a chord of at least 8.8 m over the nearest 9 m, and a turn of 45° to 120°. It tests the actual sedan rear axle and steering response at 3 m/s on dry ground, including 3 m of approach and 4.5 m to straighten.
+
+| Check | Full Chromium | Compact touch WebKit |
+| --- | ---: | ---: |
+| Ground-level parked cars with door, exit and initial movement clearance | 8,491 | 8,491 |
+| Road stations with a clear sedan position | 87,869 | 87,869 |
+| Directed turns with a clear line | 1,243 | 1,243 |
+| Walking directions completed on the first attempt | 556 | 556 |
+
+The turns cover 346 shared points on 228 roads. Of these turns 209 needed another line and 33 used a left-of-centre offset at one or both ends. Moving traffic is paused for these independent manoeuvres. Tight bends on a single street, staggered intersections, short legs, continuous trips and other body sizes need separate checks. The [live car switch](../tests/car-entry.cjs) includes yielding traffic, a return to the first car and entry into a moving car.
+
+### Terrain and download cost
+
+[Ground queries](../road-surface.js) now check only candidate causeway segments in the current 16 m east-west band. The [surface tests](../tests/road-surface.test.mjs) compare the result to exhaustive projection. The [browser benchmark](../tools/estate-ground.cjs) compares the checked out code with commit `bb98f4b`. Run `node tools/estate-ground.cjs` with the same server and browser settings. It used seven sets of 32,768 points distributed across the map, roads, four crossings and their surroundings. Heights matched exactly. In alternating runs after two warmups, median time over nine runs of ten sweeps of the mixed road points fell from 13.2 to 10.2 ms in Chromium and 16 to 13 ms in WebKit. These timings measure the height lookup alone after the other tests finished. A separate run during the full suite showed much smaller gains on mixed roads, with virtually no change in WebKit.
+
+The app and shared module grew by 2,461 bytes to 3,112,986 bytes gzipped. The world stayed at 841,318 bytes gzipped. The path and sign use existing materials and a small locally drawn panel. The full 1,032 × 632 view from (−301.9, −680) looking towards the directory at 326° took 510 draw calls and 1,972,392 triangles including the surroundings and shadows.
+
 ## Driving clearances and the lake crossing
 
 The [sedan survey](../tools/estate-driving.cjs) found 23 blocked samples on four roads. After these changes both desktop Chromium and compact touch WebKit found a clear position at all 87,869 stations. At 3,199 stations the driver needs to steer away from the centre. Moving traffic is paused for this check.

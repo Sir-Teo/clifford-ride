@@ -150,3 +150,15 @@ for(const compact of [true,false]){
     }
   });
 }
+
+test('the car at the lower junction moves up the same row without closing the crossing or turn',()=>{
+  const road=W.roads[620],rows=W.D.items;
+  assert.equal(rows.filter(([x,z,k])=>x===5475&&z===5106&&k===4).length,1);
+  const row=rows.filter(([x,z,k])=>k===4&&x>=5380&&x<5550&&z>4900&&z<5700);
+  for(const d of [169.4,186.4]){
+    const [X,Z]=W.at(road,d);
+    for(const [x,z] of row)assert.ok(Math.hypot(x/10-X,z/10-Z)>road.w/2+4.6);
+  }
+  for(const [x,z] of row)if(x!==5475||z!==5106)
+    assert.ok(Math.hypot(x/10-547.5,z/10-510.6)>6);
+});

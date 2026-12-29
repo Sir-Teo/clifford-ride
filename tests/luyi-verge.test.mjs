@@ -5,7 +5,7 @@ import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import pack from '../models/cars.json' with {type:'json'};
 import {gardenBlocked,fenceCars,gardenTrees,gardenCuts,gardenFenceX,gardenSpaces,gardenAprons} from '../garden-lane.js';
-import {luyiVerge,luyiCars,onLuyiVerge} from '../luyi-verge.js';
+import {luyiVerge,luyiCars,onLuyiVerge,luyiVergeLift} from '../luyi-verge.js';
 import {footprint,poseParkedCars,parkingHeights} from '../parking-pose.js';
 import {blocksTravelLane,roadIndex} from '../navigation.js';
 
@@ -91,7 +91,10 @@ test('the unpainted strips meet an open east kerb with the west kerb intact',()=
   assert.ok(reach>100);
 });
 
-test('the packed tyre contacts follow the slope across all three shoulders',()=>{
+for(const compact of [false,true])test('the packed tyre contacts follow all three shoulders, compact='+compact,()=>{
+  const lane=new W.Buf();
+  luyiVerge({ground:W.ground,buf:()=>lane},compact);
+  if(compact)assert.ok(lane.ni/3<400);
   const scene=new T.Scene(),mats={lane:new T.MeshBasicMaterial()};
   scene.add(new T.Mesh(lane.geo(),mats.lane));
   const bytes=Buffer.from(pack.data,'base64');
@@ -118,5 +121,17 @@ test('the packed tyre contacts follow the slope across all three shoulders',()=>
   for(const [i,p] of points.entries()){
     assert.ok(heights[i]-W.ground(p.x,p.z)>.11);
     assert.ok(Math.abs(heights[i]-p.y)<.015,[i,heights[i]-p.y]);
+    assert.ok(Math.abs(heights[i]-W.ground(p.x,p.z)-luyiVergeLift(p.x,p.z))<.015);
+
   }
+});
+
+test('the driver and walker use the apron level across the east lane seam',()=>{
+  for(let x=224;x<=226.2;x+=.1){
+    assert.ok(Math.abs(luyiVergeLift(x,-538.731)-.124)<.00002);
+    assert.equal(luyiVergeLift(x,-538.729),.124);
+    assert.equal(luyiVergeLift(x,-523),.124);
+    assert.equal(luyiVergeLift(x,-530),0);
+  }
+  for(const [x,z] of [[221,-544],[227,-540],[224,-551],[223.89,-524],[228.1,-522]])assert.equal(luyiVergeLift(x,z),0);
 });
