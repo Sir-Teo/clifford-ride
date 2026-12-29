@@ -111,3 +111,31 @@ export function instanceView(source,meshes,limit,cast){
   }
   return {reset,add,draw};
 }
+
+// Moving vehicles keep a fixed instance slot for their wheels, lamps
+// and plates. Trim the invisible tail independently for each camera and
+// shadow pass. Earlier slots stay put even if the last car comes back.
+export function trafficRange(mesh){
+  const {geometry,instanceMatrix,count}=mesh;
+  if(!geometry.boundingSphere)geometry.computeBoundingSphere();
+  const {center,radius}=geometry.boundingSphere;
+  // Rotation happens around the model origin, including steering and
+  // suspension. Enclose the whole body at any heading and allow for trim.
+  const cut=-(center.length()+radius+.4);
+  const frustum=new T.Frustum(),projection=new T.Matrix4();
+  function select(camera){
+    const {planes}=frustum.setFromProjectionMatrix(
+      projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    const a=instanceMatrix.array;
+    let n=count;
+    while(n){
+      const i=16*n-4;
+      if(inView(planes,a[i],a[i+1],a[i+2],cut))break;
+      n--;
+    }
+    mesh.count=n;
+  }
+  mesh.onBeforeRender=(r,scene,camera)=>select(camera);
+  mesh.onBeforeShadow=(r,m,view,camera)=>select(camera);
+  mesh.onAfterRender=mesh.onAfterShadow=()=>{mesh.count=count};
+}

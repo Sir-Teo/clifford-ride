@@ -65,3 +65,17 @@ These counters include the whole scene. Walking along the pavement gives a diffe
 ### Download check for the three street photos
 
 Using the same Pages packaging and gzip settings as the previous photo pass (6e1f371), the two JavaScript files loaded on startup grew from 2,999,008 to 3,004,410 bytes combined. The packed world stayed at 841,318 bytes compressed. The increase is 5,402 bytes. The mobile WebKit and desktop Chromium checks both opened directly into the 3D world and neither requested the 2D bundle. The figures cover JavaScript and world data only.
+
+## Moving vehicles at the lake and hospital
+
+[Traffic rendering](../instance-view.js) now skips the last consecutive group of cars and buses outside the active view. The camera and sunlight each use their own six planes. The original positions in the instance buffer stay fixed, so the plates, paint and turning wheels still belong to the same vehicles. The test includes a turn back toward a previously hidden car and a vehicle crossing the edge of the frame.
+
+[Browser comparisons](../tests/traffic-range.cjs) switch the optimisation off and on with the simulation held still. Six views cover two points on the northern hospital aisle, the lake gallery, school, 迎风阁 and the office tower. Each frame includes a shadow refresh. All 18 before and after pairs had identical pixel values. The table totals six frames per profile, including the new scenery in both runs.
+
+| Profile | Triangles before | Triangles after | Draw calls saved |
+| --- | ---: | ---: | ---: |
+| Chromium compact, 1032 × 632 | 9,917,049 | 9,276,591 | 34 |
+| WebKit compact, 390 × 844 | 6,222,076 | 5,443,342 | 44 |
+| Chromium full, 1032 × 632 | 38,914,460 | 37,092,406 | 97 |
+
+These counts depend on traffic and camera heading. They measure submissions in a browser, with device frame rates still unknown. From the previous photo pass through the gallery, hospital and rendering changes, the gzipped game entry and shared JavaScript grew from 3,004,410 to 3,012,629 bytes. The gzipped world stayed at 841,318 bytes.

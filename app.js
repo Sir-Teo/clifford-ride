@@ -233,6 +233,7 @@ import {southCourtBlocked,southCourtLift} from './hospital-court.js';
 import {fuyiBlocked,fuyiLift} from './fuyi.js';
 import {hospitalLook} from './hospital-ride.js';
 import {junctionBlocked} from './hospital-junction.js';
+import {hospitalAisle,aisleLift,aisleVerge} from './hospital-aisle.js';
 import {avenuePlants} from './hospital-avenue.js';
 import {hospitalBlocked,courtLift} from './hospital-courts.js';
 import {hospitalSteps} from './hospital-east.js';
@@ -412,7 +413,7 @@ import {fetchAsset,loadImage} from './loading.js';
 import {isCliffordHotel,hotelApproach} from './hotel.js';
 import {fittingModels} from './fittings.js';
 import {distantTrees,orbitCanopy,closeToOrbit} from './distance.js';
-import {instanceView,streetVisibility} from './instance-view.js';
+import {instanceView,streetVisibility,trafficRange} from './instance-view.js';
 import {terrainTiles,enableStaticSpans} from './static-range.js';
 import {centreAir,gestureAir,moveAir,northYaw} from './air-map.js';
 import {photoStops,mapEye} from './explore-photos.js';
@@ -910,6 +911,7 @@ parkCanopy(W,compact);
 const terminal=W.tops.find(t=>t.terminal);
 if(schoolRoad)clippedHedges(W);
 qiansePlaza(W);
+if(D.hospitalNorth)hospitalAisle(compactSite(S));
 if(atYueStop)yueStop(compactSite(S));
 qianseMart({...compactSite(S),compact});
 luyiGate(compactSite(S));
@@ -1076,7 +1078,7 @@ const parkingBase=D.tianhuPark?parkingGround(ground):ground;
 const parkingBed=D.clubKerb?lotGround(parkingBase):parkingBase;
 const lakePath=(x,z)=>D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.kornvilleEntry?.innerCars&&villaCourtLift(x,z)>0||D.avenuePalms&&(gardenPlayLift(x,z)>0||x< -166.9&&palmRowLift(x,z)>0)||D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.kornvilleEntry&&sideGateLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.qiTurn&&qiTurnLift(x,z)>0||D.qiTenth&&qiTenthLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||D.qiNorth&&(qingyiPassage(x,z)||lowPad(x,z))||D.qiNorth&&qiNorthLift(x,z)>0||D.qiRim&&rimLift(x,z)>0||D.qiWest&&(qiWestLift(x,z)>0||turnLift(x,z)>0||parallelLift(x,z)>0)||D.qiSecond&&secondLift(x,z)>0||D.qiCircle&&qiCircleBay(x,z)||D.qiVerge&&vergeBay(x,z)||D.qiJunction&&junctionLift(x,z)>0||D.qiEntry&&(entryApron(x,z)||entryBay(x,z))||D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
-  D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
+  D.hospitalNorth&&aisleLift(x,z)>0||D.clubKerb&&clubLift(x,z)>0||D.yiyunCourt&&yiyunLift(x,z)>0||D.xiaofengCourt&&benchLift(x,z)>0||
   secondPier&&pierWalk(x,z)>0||
   secondRow&&secondRow.lift(x,z)>0||
   D.palmWalk&&palmLift(x,z)>0||D.bridgeWalk&&channelApproachLift(x,z)>0||D.haiqingCorner&&haiqingCornerLift(x,z)>0||D.eastLane&&eastApronLift(x,z)>0||
@@ -1233,7 +1235,7 @@ const surf=(x,z)=>{
     formerApron(x,z)?.085:0,
     D.vehicleYard?vehicleYardLift(x,z,W.ground):0,
     D.lakeStreet?lakeStreetLift(x,z,W.ground):0,
-    hospitalDatum?Math.max(courtLift(x,z),southCourtLift(x,z,W.ground),hospitalSteps(x,z,W.ground,hospitalDatum),hospitalWestLift(x,z,W.ground)):0,
+    hospitalDatum?Math.max(aisleLift(x,z),courtLift(x,z),southCourtLift(x,z,W.ground),hospitalSteps(x,z,W.ground,hospitalDatum),hospitalWestLift(x,z,W.ground)):0,
     D.xiaofeng?xiaofengLift(x,z,W.ground):0,
     D.west?westLift(x,z,W.ground):0,westParkLift(x,z),martGround(x,z,W.ground),
     D.estatesSchool?estatesLift(x,z,W.ground):0,
@@ -1391,7 +1393,7 @@ if(D.shan)items.push(...climbShade(W.roads[13]));
 if(tenthPlants.length)items.push(...tenthLane());
 clearSchoolRoofs(items);
 circlePlants(items);
-if(D.hospitalNorth)avenuePlants(items);
+if(D.hospitalNorth){avenuePlants(items);aisleVerge(items)}
 clearGateLamps(items);
 parkPlants(items);
 gateVerge(items,W.roads[580]);
@@ -1710,6 +1712,7 @@ vbus.forEach((mesh,i)=>{
 const VR=W.roads.filter(r=>motorRoad(r)&&r.len>60);
 vbw.forEach((m,i)=>m.instanceMatrix=vbus[i].instanceMatrix);
 for(const m of [...vcar,...vbus,...vbw]){
+  trafficRange(m);
   m.castShadow=m.receiveShadow=true;
   m.frustumCulled=false;
   S.add(m);

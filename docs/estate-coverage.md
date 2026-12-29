@@ -2,10 +2,11 @@
 
 This pass covers the 24 named housing and commercial polygons of Clifford Estates, the public spaces between them, and the routes crossing the game boundary. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
-## Four walks beyond the main entrances
+## Five walks beyond the main entrances
 
 | Walk | Changes and evidence limits |
 | --- | --- |
+| [祈福医院 north parking](hospital-601.md) | Walk from 601 to 603 around the planted strip. The hospital plan and 2019 cameras support the connection. Current access remains uncertain. |
 | [环湖南路 to 713](lake-gallery.md) | Pass between two groups of parked cars and under the ribbed cover beside 老朋茶餐厅. Two landward rail panels now open onto the promenade. The last few metres under the trees are inferred. |
 | [倚云居 behind booth 129](yiyun-street.md) | The sloping walk continues 64 m towards 6栋. The alignment across the gap between cameras is approximate. |
 | [康怡雅园 1093 and 1094](kangyi-villas-evidence.md) | Walk from the northern lanes through 1100. The raised canopy reuses 74 trees. Individual trunk positions are estimated. |

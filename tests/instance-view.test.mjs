@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
-import {instanceView} from '../instance-view.js';
+import {instanceView,trafficRange} from '../instance-view.js';
 import {distantTrees} from '../distance.js';
 
 function view(direction=0,x=0){
@@ -78,4 +78,39 @@ test('turning in place culls subcells and returning to orbit restores shadow cas
   select.cull(view());
   assert.deepEqual(ids(),[0,1,2,3]);
   assert(scene.children.every(m=>m.castShadow));
+});
+
+test('traffic trims only trailing invisible slots and restores the batch after each pass',()=>{
+  const m=new T.InstancedMesh(new T.BoxGeometry(2,2,5),new T.MeshBasicMaterial(),4);
+  const eye=new T.PerspectiveCamera(40,1,.1,150);
+  const sun=new T.OrthographicCamera(-9,9,9,-9,.1,90);
+  sun.position.x=40;
+  sun.updateMatrixWorld();
+  const move=(i,x,z)=>m.setMatrixAt(i,new T.Matrix4().makeRotationY(.72).setPosition(x,0,z));
+  move(0,0,-20);move(1,40,-30);move(2,0,-15);move(3,0,35);
+  const start=m.instanceMatrix.array.slice();
+  trafficRange(m);
+  m.onBeforeShadow(null,m,eye,sun);
+  assert.equal(m.count,2);
+  m.onAfterShadow();
+  assert.equal(m.count,4);
+  m.onBeforeRender(null,null,eye);
+  assert.equal(m.count,3);
+  m.onAfterRender();
+  assert.equal(m.count,4);
+  assert.deepEqual(m.instanceMatrix.array,start);
+  eye.rotation.y=Math.PI;
+  eye.updateMatrixWorld();
+  m.onBeforeRender(null,null,eye);
+  assert.equal(m.count,4);
+  m.onAfterRender();
+  move(3,1000,35);
+  m.onBeforeRender(null,null,eye);
+  assert.equal(m.count,0);
+  m.onAfterRender();
+  assert.equal(m.count,4);
+  // The centre is outside the lens but the rotated body crosses its edge.
+  move(3,8.4,20);
+  m.onBeforeRender(null,null,eye);
+  assert.equal(m.count,4);
 });

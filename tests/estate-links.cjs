@@ -38,7 +38,8 @@ async function run(){
         ride.render();
         return {turns,maxStep,gl:R.getContext().getError()};
       }
-      function walk(x,z){
+      function walk(x,z,straight=false){
+        const X=b.x,Z=b.z,length=Math.hypot(x-X,z-Z);
         key.w=key.shift=1;
         for(let j=0;j<900;j++){
           const d=Math.hypot(x-b.x,z-b.z);
@@ -50,6 +51,9 @@ async function run(){
           b.h=Math.atan2(x-b.x,b.z-z);
           const y=b.y;
           tick(Math.min(.05,d/5.4));
+          // A slide around a tree or a parked car can still reach the target.
+          if(straight&&Math.abs((x-X)*(b.z-Z)-(z-Z)*(b.x-X))>.12*length)
+            throw Error('Deflected at '+[b.x,b.z]+' heading for '+[x,z]);
           maxStep=Math.max(maxStep,Math.abs(b.y-y));
         }
         throw Error('Stopped at '+[b.x,b.z]+' heading for '+[x,z]);
@@ -84,7 +88,27 @@ async function run(){
         walk(u,v);
         if(++turns%3===1)ride.render();
       }
-      return {western,hydrants:finish()};
+      const hydrants=finish();
+
+      // North hospital car park, from 601 around the west end to 603.
+      // Use the same walker on the centre line and both sides of the aisle.
+      const aisle=[[-375,-813.48],[-381.2,-811.8],[-407.6,-805.3],[-427.3,-800.3],
+        [-437.8,-797.5],[-446.1,-794.6],[-447.7,-790.3],[-445.2,-786.5],
+        [-440.6,-784],[-427.8,-787.44]];
+      start(...aisle[0],.15);
+      for(const offset of [0,1.2,-1.2]){
+        const path=aisle.map(([x,z],i)=>{
+          const [u,v]=aisle[i-1]||aisle[i],[a,b]=aisle[i+1]||aisle[i];
+          const d=offset/Math.hypot(a-u,b-v);
+          return [x+(b-v)*d,z-(a-u)*d];
+        });
+        walk(...path[0],true);
+        for(const [u,v] of [...path.slice(1),...path.slice(0,-1).reverse()]){
+          walk(u,v,true);
+          if(++turns===6)ride.render();
+        }
+      }
+      return {western,hydrants,hospital:finish()};
     });
     assert.deepEqual(errors,[]);
     assert.equal(result.western.turns,17);
@@ -93,6 +117,9 @@ async function run(){
     assert.equal(result.hydrants.turns,22);
     assert.ok(result.hydrants.maxStep<.16);
     assert.equal(result.hydrants.gl,0);
+    assert.equal(result.hospital.turns,54);
+    assert.ok(result.hospital.maxStep<.08);
+    assert.equal(result.hospital.gl,0);
     console.log(phone?'WebKit':'Chromium',result);
   }finally{await browser.close()}
 }
