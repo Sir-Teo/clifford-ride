@@ -2,6 +2,13 @@
 
 This pass covers the 24 named housing and commercial polygons of Clifford Estates, the public spaces between them, and the routes crossing the game boundary. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## Details from the two sets of street photographs
+
+* At the [5,6 stop on 福怡路](fuyi-school.md), look along the red bands and flowering fence to the second boarding gap.
+* At [祈福迎风中街](breeze-plate.md), the post folds toward the viewer below the four dark grooves in its collar.
+* Below the [Wonderland terrace](club-canal-lights.md), the blue and gold fittings follow the curved bank under the globe lights.
+* From the [office tower](office-bank.md#the-glass-doors-below-the-sign), follow the canopy past the paired ring pulls on the glass doors to the convention crossing.
+
 ## From the west villas to the lake and the east shops
 
 * Follow 1093 and 1094 through [康怡雅园](kornville-wings.md). The upper rooms turn in groups on both sides of 1100. A pale roof breaks up the red line east of the junction.

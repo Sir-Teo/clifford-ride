@@ -8,6 +8,12 @@ The [28 December 2022 view from the west](https://map.baidu.com/@12617182.66,261
 
 The model fits the bank to the break between the existing planting beds. Canopy depth, frontage width, opening heights, lighting and paving curves are estimates. The four arrows follow the game's existing northbound phase. The photograph does not supply traffic timings or a current tenancy date.
 
+## The glass doors below the sign
+
+At the [bank doors](../index.html#survey/624.1/-929.31/72/14/65/1.66), look for two silver rings below the interrupted red safety band. In the 26 January 2021 panorama, follow the [upper tile](https://mapsv0.bdimg.com/?qt=pdata&pos=3_13&z=5&sid=09004800122101261342256135A&from=PC) down to the [door pulls and pavement](https://mapsv0.bdimg.com/?qt=pdata&pos=4_13&z=5&sid=09004800122101261342256135A&from=PC). The red panel with the large 24 is on the left facing the doors. A narrow white notice with a coloured band is on the right. The photograph at night establishes the larger illuminated sign and canopy. It does not date the notices. Their smaller lettering remains unreadable, so the model uses colour blocks. The ring diameter and heights are estimated from the frame.
+
+The door details share the existing hall material. At [the oblique view](../index.html#survey/625/-927/52/12/67/1.68), compact WebKit submitted 80 additional triangles including shadows. Calls stayed at 239 by day and 222 at night. Both desktop Chromium and touch WebKit completed the return walk below, with a maximum step of 6.9 cm at the zebra.
+
 ## Walk to the convention crossing
 
 Follow the bank canopy south, turn east around the podium and walk past both [convention entrances](../index.html#survey/656.85/-912.3/0/0/70/1.7). Return to the zebra west of door 7. The landing rises from the 8 cm granite apron to the 26 cm sidewalk through the gap in the planting. The 2 m run and flared sides are an interpolation between the game's existing surfaces. No survey establishes the actual slope.

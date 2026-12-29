@@ -18,6 +18,24 @@ export function canalName({box,sign}){
   sign(text,749.44,34.94,-796.88,Math.PI/2,12.54,1.28,{fill:.98,weight:900,fg,glow:1.27});
 }
 
+// Photo 1, just under the globe pair. Pin each tapered fitting to a
+// single section of the curved bank, between the water and the blue rim.
+function bankLights({buf,lin},face){
+  for(const [j,t,y,s,bend] of [[3,.26,34.22,.68,-1],[3,.82,33.99,.86,1],[4,.23,34.13,1,-1]]){
+    const [a,b]=face[j],[u,v]=face[j+1],L=Math.hypot(u-a,v-b);
+    const x=a+(u-a)*t,z=b+(v-b)*t,dx=(u-a)/L,dz=(v-b)/L;
+    const B=buf('canalLight',x,z);
+    const add=(l,h,d,c)=>B.v(x+s*(dx*l-dz*d),y+s*h,z+s*(dz*l+dx*d),-dz,0,dx,0,0,...lin(c));
+    const tip=add(-.13,0,0,'#ffda50'),low=add(-.08,-.075,0,gold),high=add(-.08,.075,0,gold);
+    const bottom=add(0,-.085,0,gold),top=add(0,.085,0,gold),cap=add(-.016,0,.077,'#fff5ad');
+    B.tri(cap,top,high,cap,high,tip,cap,tip,low,cap,low,bottom);
+    const p=add(0,.085,0,'#074060'),q=add(0,-.085,0,'#041728'),r=add(-.016,0,.077,'#09557c');
+    const fin=add(.16,.054,0,'#073352'),end=add(.33,bend*.072,0,'#09263b');
+    const keel=add(.16,-.049,0,'#02101c'),ridge=add(.143,.016,.057,'#226593');
+    B.tri(ridge,p,r,ridge,r,q,ridge,q,keel,ridge,keel,end,ridge,end,fin,ridge,fin,p);
+  }
+}
+
 export function canalBank(env,{canal,expanded,strip,surface}){
   const {mats,night,ball,beam,cyl}=env;
   const lamps=mats.canalLight=new MeshStandardMaterial({side:DoubleSide,vertexColors:true,emissive:0xffffff,emissiveIntensity:0});
@@ -56,6 +74,7 @@ export function canalBank(env,{canal,expanded,strip,surface}){
   surface(env,'canalStone',platform,34.68,'#9d8971');
   strip(env,'canalStone',platform,33.57,34.68,'#dfc9b4');
   strip(env,'canalLight',expanded(canal,-.04).slice(65,74),34.53,34.605,cyan,false);
+  bankLights(env,face);
   for(let j=0;j<3;j++){
     const path=expanded(canal,2.13+j*.27).slice(65,73);
     const end=expanded(canal,2.4+j*.27).slice(65,73);

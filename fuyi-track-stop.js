@@ -9,7 +9,38 @@ export function trackPlant(x,z,k,s){
   if(k===2&&x>=-4852&&x<=-4846&&z>=747&&z<=787)return [x,z<767?z-35:z+21,k,s];
 }
 
-export function trackStop({ground,box,solid,sign}){
+// The clipped top turns the corner above the track. Small flower sprays
+// trail across its lower edge, especially behind the 5,6 stop (Photo 3).
+function trackVine(buf,y){
+  const green=[.059,.128,.028],bloom=[.68,.092,.028],amber=[.91,.235,.043];
+  for(const side of [0,1]){
+    const B=buf('plain',side?-502:-499.75,66);
+    const uv=[[0,0],[1,0],[1,1],[0,1]];
+    const normal=side?[0,0,1]:[1,0,0];
+    const point=(u,h,d)=>side?[-500-u,y+h,68.55+d]:[-499.775+d,y+h,68-u];
+    const drop=(u,h,w,H,d,c)=>{
+      B.quad(point(u-.34*w,h-H,d+.028),point(u+w,h-H*.24,d+.014),
+        point(u+.13*w,h+H,d-.009),point(u-w,h+.34*H,d+.014),normal,uv,c);
+    };
+    const runs=side?[.5,1.1,1.8,2.71,3.27,4.25,5.6,6.1,7.4]:
+      [.44,1.21,1.86,2.59,3.27,4.84,5.51,7.68,9.9];
+    for(const u of runs){
+      const i=side?Math.floor(u/2.26):Math.floor(u/2);
+      const base=side?1.43-.043*i:1.53+.07*Math.sin(4*i);
+      const len=3+Math.floor(3.9*Math.abs(Math.cos(u*4)));
+      for(let j=0;j<len;j++){
+        const f=Math.sin(u*14+j*7),a=u+j*.029+.079*f,h=base+.29-j*.088;
+        drop(a,h,.103+.032*f,.123,.007,green);
+        if(j%3===2)continue;
+        drop(a+.054*f,h-.027,.041,.034,.049,bloom);
+        drop(a-.033*f,h+.02*f,.034,.032,.055,amber);
+        drop(a+.019,h+.059*f,.021,.029,.065,bloom);
+      }
+    }
+  }
+}
+
+export function trackStop({ground,box,solid,sign,buf}){
   const y=ground(-498.7,66)+.26;
   const metal=(x,h,z,w,H,d,c=steel)=>box('metal',x,y+h,z,w,H,d,c);
   // The signs hang on the south side of the mint posts, facing the road.
@@ -53,8 +84,12 @@ export function trackStop({ground,box,solid,sign}){
     box('hedge',x,y+1.43-i*.043,68.14,2.28,.69,.82,'#939565');
     box('hedge',x,y-.1,68.24,2.28,.57,.97,'#899a61');
   }
+  trackVine(buf,y);
   // The three-tube queue rails break at both boarding positions.
   const line=-497.84;
+  // Red bands on the leading upright beside the zebra. The exposed
+  // stretches between them are the same pale metal as the rest of the rail.
+  for(const h of [.212,.49,.775])metal(line,h,71.76,.065,.158,.065,'#ae2532');
   // Three grey plates are set behind the upper rails on the stop side.
   for(const z of [70.99,65.94,60.91]){
     metal(line-.049,.68,z,.033,.38,.44,'#8f9999');

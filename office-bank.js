@@ -29,13 +29,43 @@ export function officeBank({ground,box,sign,buf,lin},lo){
       box('metal',629.798,y+.03,Z-.55,.067,top-y-2.02,.045,slate);
       box('conventionGlass',629.757,y+.04,Z,.067,top-y-2.02,1.091,'#729099');
       box('metal',629.698,y+2.73,Z,.079,.076,1.14,steel);
-      if(!j){
-        box('conventionLamp',629.698,y+1.18,Z,.073,.092,1.12,'#fff9c7');
-        if(Math.abs(i)===1)box('metal',629.61,y+.92,Z-i*.452,.082,.76,.049,'#bec1bb');
-      }
     }
     if(j!==0)for(const d of [-1,1])box('conventionLamp',629.61,y+1.67,z+3.12*d,.164,1.07,.28,'#ffe1a2');
   }
+  // Paired glass leaves with round pulls and a red safety strip.
+  // The door frames and notices sit just clear of the glazing.
+  const y=ground(629.8,mid),trim=buf('conventionHall',629,mid);
+  const face=(x,z,h,w,t,c)=>{
+    const p=(u,v)=>[x,y+h+v,mid+z+u];
+    trim.quad(p(-w/2,0),p(w/2,0),p(w/2,t),p(-w/2,t),[-1,0,0],uv,lin(c));
+  };
+  for(const d of [-1,1]){
+    for(const u of [.59,.79])face(629.679,d*u,.098,.028,2.63,'#bac0bd');
+    face(629.673,d*1.66,1.36,2.03,.098,'#a91d31');
+    face(629.665,d*1.88,1.26,.27,.41,'#ede9d9');
+    face(629.665,d*1.47,1.41,.4,.67,'#9e4345');
+    face(629.657,d*1.47,1.59,.34,.048,'#edcfc2');
+    const p=(i,r)=>[629.602,y+1.167+r*Math.sin(i*Math.PI/8),mid+d*.69+r*Math.cos(i*Math.PI/8)];
+    for(let i=0;i<16;i++){
+      trim.quad(p(i,.177),p(i+1,.177),p(i+1,.15),p(i,.15),[-1,0,0],uv,
+        lin(i%8<3?'#f0ecdf':'#9a9d98'));
+    }
+  }
+  // Silver side panel under the red header, opposite a narrow notice.
+  face(629.676,-2.39,.09,.82,2.63,'#999a98');
+  face(629.668,-2.39,1.53,.81,1.18,'#9f1427');
+  face(629.661,-2.39,1.64,.72,.82,'#e7dfd6');
+  // The 24 on the north panel is the only legible part of this notice.
+  const ink='#30283a';
+  for(const h of [1.8,2.02,2.24])face(629.65,-2.535,h,.204,.057,ink);
+  face(629.65,-2.461,2.077,.056,.163,ink);
+  face(629.65,-2.609,1.857,.056,.163,ink);
+  face(629.65,-2.346,2.02,.056,.277,ink);
+  face(629.65,-2.19,1.8,.056,.497,ink);
+  face(629.65,-2.262,2.02,.112,.057,ink);
+  face(629.66,2.47,1.12,.31,1.53,'#dededb');
+  face(629.651,2.47,1.35,.31,.1,'#378491');
+  for(let i=0;i<5;i++)face(629.651,2.47,1.65+i*.115,.22,.029,'#767d83');
   // The fascia has a continuous red sill below the white panel.
   box('conventionLamp',629.67,top-1.99,mid,.18,1.73,6.11,'#ece6db');
   box('white',629.56,top-2,mid,.1,.128,6.11,'#ce152a');

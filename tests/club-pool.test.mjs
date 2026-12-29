@@ -175,6 +175,22 @@ test('both profiles keep the two scripts, rainbow and lit stairs on the western 
   }
 });
 
+test('three blue and gold fittings hug the curved fascia above water and below the cyan band',()=>{
+  // Compact and full canalLight vertices and indices are compared above.
+  const {P,C,nv}=panels.canalLight;
+  const fittings=[[],[],[]];
+  for(let i=0;i<nv;i++){
+    const [x,y,z]=P.subarray(3*i,3*i+3);
+    if(x<761.9||x>762.5||z< -782.8||z> -780.7||y>=34.53)continue;
+    assert.ok(y>33.6&&W.inside(canal,x,z));
+    const [a,b]=canal[z> -781.99?68:69],[u,v]=canal[z> -781.99?69:70];
+    const relief=((x-a)*(b-v)+(z-b)*(u-a))/Math.hypot(u-a,v-b);
+    assert.ok(relief>.01&&relief<.1);
+    fittings[z> -781.4?0:z> -782.1?1:2].push(C[4*i]>C[4*i+2]);
+  }
+  for(const points of fittings)assert.ok(points.includes(true)&&points.includes(false));
+});
+
 test('compact water court stays below 7,000 static triangles including the signs and railings',()=>{
   let count=0;
   const meshes={};

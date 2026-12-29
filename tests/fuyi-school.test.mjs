@@ -168,3 +168,29 @@ test('the red track walk joins the stop and both spurs without crossing the palm
   assert.equal(height(-498.79,70),.26);
   assert.equal(schoolLift(-505,68.6),0);
 });
+
+test('Photo 3 rail bands and the trailing flowers stay off both boarding gaps',()=>{
+  const bands=[],sides=[0,0];
+  let faces=0;
+  trackStop({...W,solid(){},sign(){},box:(...p)=>{if(p[7]==='#ae2532')bands.push(p)},
+    buf:key=>({quad(a,b,c,d,n){
+      assert.equal(key,'plain');
+      assert.ok(n[0]===1||n[2]===1);
+      sides[n[2]]++;
+      faces++;
+      for(const [x,y,z] of [a,b,c,d]){
+        assert.ok(y>W.ground(x,z)+1&&y<W.ground(x,z)+2.5);
+        if(n[2])assert.ok(z>68.54&&z<68.66&&x< -500);
+        else assert.ok(x< -499.67&&x>-499.79&&z<68);
+      }
+    }})});
+  assert.ok(sides.every(n=>n>50));
+  assert.equal(bands.length,3);
+  for(const [,x,y,z,w,h,d] of bands){
+    assert.equal(x,-497.84);
+    assert.equal(z,71.76);
+    assert.ok(y>W.ground(x,z)+.26&&h<.18&&W.roadGap(x,z)>w*.5);
+    assert.ok(z-d*.5>70.56&&z+d*.5<73);
+  }
+  assert.ok(faces*2+bands.length*12<600);
+});

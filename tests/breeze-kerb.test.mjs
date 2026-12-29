@@ -172,7 +172,7 @@ test('the 迎风中街 plate faces the street with opposing 晋景路 arrows, cl
 test('the west plate diffuses direct sun without dimming the night lettering',()=>{
   const material=new T.MeshStandardMaterial(),colours=[];
   let options;
-  breezePlate({ground:W.ground,box(){},solid(){},sign(...args){
+  breezePlate({ground:W.ground,lin:W.lin,buf:()=>new W.Buf(),box(){},solid(){},sign(...args){
     options=args.at(-1);return {material};
   }});
   const pen=new Proxy({fillRect(){colours.push(new T.Color(this.fillStyle))}},
@@ -225,4 +225,30 @@ test('the compact pool skyline retains four open trellises in order',()=>{
   centres.sort((a,b)=>a-b);
   assert.ok(centres[0]<-.7&&centres[1]<0&&centres[2]>0&&centres[3]>.7,centres.join());
   assert.ok(centres.every(x=>Math.abs(x)<1.4));
+});
+
+test('Photo 2 collar has four dark seams around the same fold as the post',()=>{
+  const faces=[],parts=[];
+  let foot;
+  breezePlate({ground:W.ground,lin:c=>c,box:(...b)=>parts.push(b),
+    solid:(...a)=>{foot=a},sign(){},buf:()=>({quad:(...a)=>faces.push(a)})});
+  const [x,z,width,depth,yaw]=foot;
+  const reach=([X,,Z])=>(X-x)*Math.sin(yaw)+(Z-z)*Math.cos(yaw);
+  const across=([X,,Z])=>(X-x)*Math.cos(yaw)-(Z-z)*Math.sin(yaw);
+  const seams=faces.filter(q=>q[6]==='#141416');
+  assert.equal(seams.length,8);
+  assert.equal(new Set(seams.map(q=>q[0][1])).size,4);
+  for(let i=0;i<faces.length;i+=2){
+    const [a,b]=faces.slice(i,i+2);
+    assert.deepEqual(a[1],b[0]);
+    assert.deepEqual(a[2],b[3]);
+    assert.ok(Math.abs(across(a[1]))<1e-6);
+    assert.ok(reach(a[1])-reach(a[0])>.018);
+    assert.ok(a[4][2]*b[4][2]<0);
+    for(const q of [a,b])for(const p of q.slice(0,4)){
+      assert.ok(Math.abs(across(p))<=width/2);
+      assert.ok(reach(p)<=depth/2+1e-6);
+    }
+  }
+  assert.ok(parts.length*12+faces.length*2<=120);
 });

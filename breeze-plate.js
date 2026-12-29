@@ -28,16 +28,38 @@ function lettering(g,w,h){
   }
   g.restore();
 }
-export function breezePlate({ground,box,solid,sign}){
+export function breezePlate({ground,box,solid,sign,buf,lin}){
   const y=ground(x,z)+.124;
   const metal=(h,w,H,d,c,offset=0)=>box('metal',x+Math.sin(yaw)*offset,y+h,z+Math.cos(yaw)*offset,w,H,d,c,yaw);
-  metal(-.16,.174,2.41,.155,'#4bafce');
+  // The post and the five silver courses have the same forward fold.
+  // Keep the dark seams continuous over the ridge. The backing boxes
+  // stop at the outer edges of the front panels.
+  const front=buf('metal',x,z),s=Math.sin(yaw),c=Math.cos(yaw);
+  const uv=[[0,0],[1,0],[1,1],[0,1]];
+  const P=(u,v,h)=>[x+c*u+s*v,y+h,z-s*u+c*v];
+  function fold(low,high,half,edge,col){
+    const slope=(.085-edge)/half,k=1/Math.hypot(1,slope);
+    for(const dir of [-1,1]){
+      const A=P(dir*half,edge,low),B=P(dir*half,edge,high);
+      const C=P(0,.085,low),D=P(0,.085,high);
+      const normal=[(s+dir*slope*c)*k,0,(c-dir*slope*s)*k];
+      front.quad(...(dir<0?[A,C,D,B]:[C,A,B,D]),normal,uv,lin(col));
+    }
+  }
+  metal(-.16,.174,2.305,.137,'#4bafce',-.009);
   metal(.04,.198,.18,.186,'#6d7981');
-  metal(1.642,.18,.065,.16,'#8f999f');
+  fold(.22,1.642,.087,.0595,'#3d99ba');
+  metal(1.642,.18,.065,.146,'#808791',-.008);
+  fold(1.642,1.707,.09,.065,'#808791');
+  fold(1.707,2.145,.087,.0595,'#3d99ba');
   metal(2.167,2.852,.875,.101,'#55a6be');
   metal(2.152,2.86,.024,.108,'#c3c3b6');
-  metal(2.145,.175,.296,.164,'#565c5d');
-  for(let i=0;i<5;i++)metal(2.153+i*.061,.184,.048,.17,'#afb5b5');
+  metal(2.145,.184,.296,.15,'#696768',-.01);
+  for(let i=0;i<5;i++){
+    const h=2.145+i*.062;
+    fold(h,h+.048,.092,.065,'#767477');
+    if(i<4)fold(h+.048,h+.062,.092,.065,'#141416');
+  }
   solid(x,z,.192,.17,yaw);
   const face=sign('',x+Math.sin(yaw)*.058,y+2.604,z+Math.cos(yaw)*.058,yaw,2.85,.869,
     {draw:lettering,streetPlate:true,pixelsPerMetre:238,glow:.16,day:0});
