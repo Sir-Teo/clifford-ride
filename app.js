@@ -371,7 +371,7 @@ import {rainField} from './rain-field.js';
 import {wetRoads} from './wet-road.js';
 import {rainSound} from './rain-sound.js';
 import {display} from './ride-display.js';
-import {bookmark} from './bookmark.js';
+import {bookmark,currentBookmark} from './bookmark.js';
 import {streetSky} from './street-sky.js';
 import {atFuyiBed} from './fuyi-median.js';
 import {gateCircle,circlePlants} from './gate-roundabout.js';
@@ -2335,7 +2335,8 @@ function settleDoor(body){
   walkDistance=player.v=look.y=0;
   if(body===player)snap();
   else follow.reset(body.h);
-  if(location.hash.startsWith('#school/')&&!interiors?.state&&location.hash!=='#school/lower')
+  const hash=currentBookmark();
+  if(hash.startsWith('#school/')&&!interiors?.state&&hash!=='#school/lower')
     bookmark(viewHash('bike',player.x,player.z,player.h));
   miniKey='';hud();
 }
@@ -2364,7 +2365,7 @@ function walk(dt){
   }else walkOutside(dx,dz,dt);
   player.v=walkDistance/(dt||1);
   player.dist+=walkDistance;
-  if(!inside&&location.hash==='#school/lower'&&walkDistance&&
+  if(!inside&&currentBookmark()==='#school/lower'&&walkDistance&&
     (player.z< -125.1||player.z> -115.5))bookmark('#walkschool');
   if(!inside&&door?.inside(player.x,player.z)&&player.z> -123&&player.z< -115.5)finds?.enterClass();
   if(forward<0&&walkDistance>0)finds?.backwards();

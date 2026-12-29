@@ -1,5 +1,6 @@
 // Photograph the live scene at eye height. The canvas excludes the HUD.
 // No retained drawing buffer, upload, or second full-size render target.
+import {currentBookmark} from './bookmark.js';
 import {Euler} from './lib/three.module.min.js';
 import {roomFilms,setFilmSource} from './school-film-links.js';
 
@@ -51,7 +52,7 @@ export function walkCamera({$,cam,player,look,key,resetInput,draw,language,time,
       const inside=room?.(),id=inside?.id,mat=inside?.marker?.mat;
       // A direct numbered link starts in the camera. Closing it should
       // reopen the walk on reload. Preserve other approach bookmarks.
-      const hash=location.hash.replace(/^(#school\/[a-z]+)\/\d+$/,'$1');
+      const hash=currentBookmark().replace(/^(#school\/[a-z]+)\/\d+$/,'$1');
       pose={h:player.h,tilt:look.y,zoom:cam.zoom,id,mat,visible:mat?.visible,
         views:id&&cameraShots(id),view:-1,hash};
       if(mat)mat.visible=false;

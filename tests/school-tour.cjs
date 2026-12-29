@@ -40,6 +40,13 @@ const tag=apple?'webkit':quality;
         reachable:document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)===link,
         view:$('roomShots').hidden?null:$('shotNumber').textContent,camera:!$('lens').hidden};
     },[count,draw]);
+    // With hundreds of changes WebKit may suspend even fragment writes.
+    // Check the camera immediately and give only the address bar time to catch up.
+    const settledHash=async(s,expected)=>{
+      if(s.hash===expected)return s;
+      await p.waitForFunction(hash=>location.hash===hash,expected,{timeout:14000,polling:50});
+      return {...s,hash:await p.evaluate(()=>location.hash)};
+    };
     const near=(a,b,id)=>assert.ok(Math.abs(a-b)<1e-5,id+' '+a+' expected '+b);
     const check=(id,n,s)=>{
       const views=schoolRooms.find(r=>r[0]===id)[4];
@@ -140,7 +147,7 @@ const tag=apple?'webkit':quality;
       for(let j=1;j<=views.length;j++){
         await p.click('#shotNext');
         const s=await info(1,j===1||!!output);
-        check(id,j,s);
+        check(id,j,await settledHash(s,'#school/'+id+'/'+j));
         if(j===1&&id!=='lower'){
           assert.ok(s.triangles>2500&&s.triangles<50100,[id,s.triangles].join());
           assert.ok(s.calls<=22,[id,s.calls].join());
@@ -148,7 +155,9 @@ const tag=apple?'webkit':quality;
         await snap(id+j);total++;
       }
       await p.keyboard.press('p');
-      assert.equal((await info(1,false)).hash,initial.hash,id);
+      const closed=await info(1,false);
+      assert.equal(closed.camera,false,id);
+      assert.equal((await settledHash(closed,initial.hash)).hash,initial.hash,id);
       assert.deepEqual(errors,[]);
     }
     assert.ok(await p.evaluate(()=>window.schoolRenderer===ride.R));
