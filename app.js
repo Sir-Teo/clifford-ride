@@ -332,7 +332,7 @@ import {prepareRollingWheels,movingPose} from './wheels.js';
 import {neighbourhoodSound} from './neighbourhood-sound.js';
 import {trafficSound,roadNoise} from './traffic-sound.js';
 import {createWalker} from './foot-avatar.js';
-import {followCamera,motion} from './third-person.js';
+import {followCamera,locomotion,stickAxes} from './third-person.js';
 import {createDeck} from './campus-deck.js';
 import {schoolWeight,campusLenses,bakeCampus,lightCampus} from './campus-light.js';
 import {fallingLeaves} from './campus-breeze.js';
@@ -1840,6 +1840,7 @@ function afternoonWalk(on){
   afternoon=on;
   setTime(time);
 }
+const pace=locomotion();
 let walkDistance=0;
 function snap(){
   upstairs=player.x>258.5&&deck.safe(player.x,player.z);
@@ -1854,8 +1855,8 @@ function walkCam(P,Q,dt){
   // A portrait viewport can otherwise frame only the walker's shoulders
   // when a desk or a wall shortens the camera arm inside a room.
   const fov=rideFov+(room?15*clamp((.93-cam.aspect)/.47,0,1):0);
-  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
   if(lens.active){
+    if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
     P.set(body.x,body.y+1.62,body.z);
     Q.setFromEuler(rideAngles.set(look.y,-player.h,0,'YXZ'));
     return;
@@ -1863,11 +1864,19 @@ function walkCam(P,Q,dt){
   const indoor=!!room||door?.inside(player.x,player.z);
   const framing=door&&!room?schoolWeight(player.x,player.z)*
     clamp((Math.abs(player.x-schoolStart.x)+Math.abs(player.z+120)-6)/7,0,1):0;
-  const view=follow.follow(body,dt,walkDistance,indoor,look,cam.aspect,zoom,framing);
+  const view=follow.follow(body,dt,walkDistance,indoor,look,cam.aspect,zoom,framing,calm);
+  if(cam.fov!==fov+view.widen){cam.fov=fov+view.widen;cam.updateProjectionMatrix()}
   P.set(view.x,view.y,view.z);
   const rise=framing*clamp((10-Math.hypot(player.x-318.5,player.z+153.28))/6,0,1);
   Q.setFromEuler(rideAngles.set(view.pitch+.062*rise,-view.yaw,0,'YXZ'));
   avatar.update(body.x,body.y,body.z,view.heading,walkDistance,dt,view.fade);
+  // Keep the sound on the animation's alternating foot plants while the
+  // stride grows from a careful analogue step into a full sprint.
+  stepPhase+=walkDistance/avatar.stepLength;
+  if(stepPhase>=1){
+    stepPhase%=1;
+    footfall(player.v>3);
+  }
 }
 const rideAngles=new T.Euler();
 let inPhotos=Object.hasOwn(photoNames,location.hash)||Object.hasOwn(landmarkViews,location.hash);
@@ -2042,6 +2051,7 @@ addEventListener('keydown',e=>{
   if(e.metaKey||e.ctrlKey||e.altKey||e.target.tagName==='SELECT'||e.target===panTime&&e.key!=='Escape')return;const k=e.key.toLowerCase();if(menu.handleKey(e))return;if(e.target.tagName==='BUTTON'&&(k===' '||k==='enter'))return;if(paused){if(k==='escape')pause(false);return}key[k]=1;if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();if(e.repeat)return;if(k==='e')nearby();if(k==='m')mode==='air'?back():toAir();if(k==='t')setTime((time+1)%3);if(k==='r')setRain(!weather.enabled);if(k==='escape')pause(true)});
 addEventListener('keyup',e=>key[e.key.toLowerCase()]=0);
 function resetInput(){
+  pace.reset();
   for(const k in key)key[k]=0;
   ptr.clear();joy=null;pinch=0;
   $('stick').hidden=true;
@@ -2050,10 +2060,10 @@ addEventListener('blur',resetInput);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)resetInput()});
 cvs.addEventListener('pointerdown',e=>{audio();cvs.focus({preventScroll:true});cvs.setPointerCapture(e.pointerId);ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=ptr.size>1?99:0;if(mode==='ride'&&!lens.active&&e.pointerType==='touch'&&!joy&&e.clientX<innerWidth*.5){joy={id:e.pointerId,x:e.clientX,y:e.clientY,a:0,b:0};$('stick').hidden=false;$('stick').style.left=e.clientX+'px';$('stick').style.top=e.clientY+'px';$('stick').firstChild.style.transform=''}});
 cvs.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];p[0]=e.clientX;p[1]=e.clientY;moved+=Math.abs(dx)+Math.abs(dy);
-  if(mode==='ride'){if(joy?.id===e.pointerId){joy.a=clamp((e.clientX-joy.x)/55,-1,1);joy.b=clamp((joy.y-e.clientY)/55,-1,1);$('stick').firstChild.style.transform=`translate(${joy.a*45}px,${-joy.b*45}px)`}else if(lens.active){
+  if(mode==='ride'){if(joy?.id===e.pointerId){Object.assign(joy,stickAxes((e.clientX-joy.x)/55,(joy.y-e.clientY)/55));$('stick').firstChild.style.transform=`translate(${joy.a*45}px,${-joy.b*45}px)`}else if(lens.active){
     player.h+=dx*.004/cam.zoom;
     look.y=clamp(look.y-dy*.004/cam.zoom,-.96,1.13);
-  }else{player.h+=dx*.0056;look.y=clamp(look.y-dy*.004,-.74,.84)}}
+  }else{player.h+=dx*.0062;look.y=clamp(look.y-dy*.004,-.74,.84)}}
   else if(mode==='air'&&!fly){
     if(ptr.size===1&&!atGarden&&(e.buttons===2||e.shiftKey)){
       goal.yaw-=dx*.005;
@@ -2219,15 +2229,12 @@ function settleDoor(body){
 }
 function walk(dt){
   const turn=(key.arrowright||0)-(key.arrowleft||0);
-  player.h+=turn*dt*1.88;
+  player.h+=turn*dt*2.24;
   look.y=clamp(look.y+((key.arrowup||0)-(key.arrowdown||0))*dt*1.28,-.74,.84);
   let forward=(key.w||0)-(key.s||0),side=(key.d||0)-(key.a||0);
-  if(joy){
-    forward=Math.abs(joy.b)>.1?joy.b:0;
-    side=Math.abs(joy.a)>.1?joy.a:0;
-  }
+  if(joy){forward=joy.b;side=joy.a}
   const running=run||key.shift||key[' '];
-  const {dx,dz}=motion(player.h,side,forward,running);
+  const {dx,dz}=pace.move(player.h,side,forward,running,dt);
   const inside=interiors?.state;
   if(inside){
     const {body,floor}=inside,{x,z}=body;
@@ -2240,10 +2247,6 @@ function walk(dt){
   player.dist+=walkDistance;
   if(!inside&&door?.inside(player.x,player.z)&&player.z> -123&&player.z< -115.5)finds?.enterClass();
   if(forward<0&&walkDistance>0)finds?.backwards();
-  if(walkDistance&&player.dist>=nextStep){
-    nextStep=player.dist+(running?.91:.69);
-    footfall(running);
-  }
   if(interiors&&walkDistance&&!upstairs){
     const next=interiors.advance(player);
     if(next)settleDoor(next);
@@ -2291,7 +2294,7 @@ function audio(){
 }
 // A short filtered noise burst follows distance travelled, with softer
 // contact on carpet. Traffic, rain and local ambience share this context.
-let nextStep=0,stepNoise;
+let stepPhase=0,stepNoise;
 function footfall(running){
   if(!AC||!snd||AC.state!=='running')return;
   const inside=interiors?.state||door?.inside(player.x,player.z),now=AC.currentTime;

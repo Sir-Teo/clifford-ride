@@ -5,6 +5,7 @@ const assert=require('node:assert/strict');
 const {mkdirSync}=require('node:fs');
 const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact';
 const out=process.env.SHOTS;
+const walk=2.2,sprint=5.4;
 (async()=>{
   const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8793/');
   url.searchParams.set('quality',quality);
@@ -31,17 +32,28 @@ const out=process.env.SHOTS;
       mkdirSync(out,{recursive:true});
       await p.screenshot({path:out+'/campus-'+(apple?'phone':quality)+'-'+name+'.jpg',quality:89});
     };
-    const tick=async (n,draw=false)=>{
-      const stats=await p.evaluate(({n,draw})=>{
+    const tick=async (n,draw=false,z,pace)=>{
+      const stats=await p.evaluate(({n,draw,z,pace})=>{
         const {player:b,cam,R}=ride;
-        for(let i=0;i<n;i++)ride.tick(.05);
+        for(let i=0;i<n;i++){
+          if(z===undefined)ride.tick(.05);
+          else{
+            const gap=Math.abs(z-b.z);
+            if(gap<.005)break;
+            ride.tick(Math.min(.05,gap/pace));
+          }
+        }
+        if(z!==undefined&&Math.abs(z-b.z)>.01)throw Error('Blocked at '+[b.x,b.z]+' heading to z='+z);
         if(draw)ride.render();
         return [b.x,b.y,b.z,b.h,b.v,...cam.position.toArray(),R.getContext().getError()];
-      },{n,draw});
+      },{n,draw,z,pace});
       assert.ok(stats.every(Number.isFinite));
       assert.equal(stats.pop(),0);
       return stats;
     };
+    // Stop at the same physical landmarks regardless of the acceleration
+    // curve. The tick cap is only a guard against a blocked route.
+    const toZ=(z,pace=walk)=>tick(400,true,z,pace);
     await p.click('#walkSchool');
     const start=await tick(14,true);
     assert.ok(Math.abs(start[2]+142.1)<.05);
@@ -50,31 +62,37 @@ const out=process.env.SHOTS;
     assert.equal(await p.locator('#rideSchool,#photoSchool,#placeSchool').count(),0);
     await snap('lawn');
     await p.keyboard.down('w');
-    const porch=await tick(167,true);
+    const launch=await tick(1);
+    assert.ok(launch[4]>0&&launch[4]<walk,'walking accelerates from rest');
+    const porch=await toZ(-127.07);
     assert.ok(porch[2]>-127.2&&porch[2]<-126.7);
+    assert.ok(Math.abs(porch[4]-walk)<.02);
     await snap('porch');
-    const room=await tick(64,true);
+    const room=await toZ(-121.31);
     assert.ok(room[2]>-121.5&&room[2]<-121.2);
     assert.ok(room[1]>start[1]+.3&&room[1]<start[1]+.41);
     assert.ok((await p.locator('#street').innerText()).includes('classroom'));
     assert.ok(!await p.isVisible('#schoolTour'));
     await snap('class');
-    const corridor=await tick(151,true);
+    const corridor=await toZ(-107.72);
     assert.ok(Math.abs(corridor[2]+107.72)<.05);
     await snap('reading');
-    const yard=await tick(196,true);
+    const yard=await toZ(-90.08);
     assert.ok(Math.abs(yard[2]+90.08)<.05);
     assert.equal(await p.evaluate(()=>ride.interior),undefined);
     await snap('yard');
     await p.keyboard.up('w');
-    await p.keyboard.down('s');await tick(347);
+    await p.keyboard.down('s');await toZ(-121.31);
     await p.keyboard.up('s');
-    assert.equal((await tick(2))[4],0);
+    assert.equal((await tick(1))[4],0);
     await p.keyboard.down('s');await p.keyboard.down('Shift');
-    const outside=await tick(99,true);
-    assert.ok(Math.abs(outside[2]-start[2])<.1&&outside[4]>4);
+    const burst=await tick(1);
+    assert.ok(burst[4]>0&&burst[4]<sprint,'sprint accelerates from rest');
+    const outside=await toZ(start[2],sprint);
+    assert.ok(Math.abs(outside[2]-start[2])<.1&&Math.abs(outside[4]-sprint)<.02);
     await p.keyboard.up('Shift');await p.keyboard.up('s');
-    await tick(3);
+    assert.equal((await tick(1))[4],0);
+    await tick(2);
     await p.keyboard.press('e');
     await snap('guide');
     const places=()=>p.locator('#campusList button').evaluateAll(l=>l.map(b=>b.dataset.site));
@@ -87,7 +105,7 @@ const out=process.env.SHOTS;
       assert.equal(new URL(p.url()).hash,id==='lower'?'#walkschool':'#campus/'+id);
       await snap('stop-'+id);
       await p.keyboard.down('w');
-      const [X,Y,Z]=await tick(5);
+      const [X,Y,Z]=await tick(6);
       await p.keyboard.up('w');
       assert.ok(Math.hypot(X-x,Z-z)>.35&&Math.abs(Y-y)<.65,[id,x,y,z,X,Y,Z].join());
       await p.click('#campusButton');
@@ -110,18 +128,24 @@ const out=process.env.SHOTS;
     }
     // Approach on foot from each outdoor bookmark. No room menu, new URL,
     // change of renderer or trigger key when crossing either threshold.
-    const visits=await p.evaluate(()=>{
+    const visits=await p.evaluate(({walk,sprint})=>{
       const {tick,key,player:b,R,render}=ride;
       const $=id=>document.getElementById(id);
       const visited=[];
-      function move(k,n,goal){
+      function move(k,metres,goal){
+        // Distance works in both world and room coordinates. On room
+        // transitions the first tick with the new room ID is the target.
+        const start=b.dist,limit=Math.ceil((metres/walk+1)/.05);
         key[k]=1;
-        for(let i=0;i<n;i++){
-          tick(.05);
+        for(let i=0;i<limit;i++){
+          const remaining=metres-(b.dist-start);
+          if(!goal&&remaining<.001)break;
+          tick(goal ? .05 : Math.min(.05,remaining/walk));
           if(goal&&(ride.interior||'out')===goal)break;
         }
         key[k]=0;
         if(goal&&(ride.interior||'out')!==goal)throw Error('Expected '+goal+' at '+[b.x,b.z,b.h,ride.interior]);
+        if(!goal&&Math.abs(b.dist-start-metres)>.01)throw Error('Blocked moving '+k+' at '+[b.x,b.z,ride.interior]);
         for(let i=0;i<3;i++)tick(.05);
         if($('schoolTour').open||ride.mode!=='ride'||R!==ride.R)throw Error('Unexpected scene change');
       }
@@ -132,17 +156,17 @@ const out=process.env.SHOTS;
         for(let i=0;i<12;i++)tick(.05);
       }
       function room(name,from){
-        move('w',350,name);render();
+        move('w',32,name);render();
         if(R.getContext().getError())throw Error(name);
         visited.push(name);
-        move('s',24,from);
+        move('s',2.2,from);
       }
       for(const [site,main] of [['upper','classroom'],['high','secondary'],['sports','hall']]){
         start(site);
-        move('w',345,site);
+        move('w',31,site);
         const hash=location.hash;
         room(main,site);
-        move('s',145,'out');
+        move('s',13,'out');
         if(location.hash!==hash)throw Error('Lost '+hash);
       }
       // The complete street-to-class walk. Cross the main gate, pass
@@ -155,7 +179,7 @@ const out=process.env.SHOTS;
           const distance=Math.hypot(x-b.x,z-b.z);
           if(distance<.04)break;
           b.h=Math.atan2(x-b.x,b.z-z);
-          tick(Math.min(.05,distance/4.2));
+          tick(Math.min(.05,distance/sprint));
         }
         if(Math.hypot(x-b.x,z-b.z)>.06||ride.interior||location.hash!==streetHash||
           document.querySelector('dialog[open]'))throw Error('Street to 105 '+[b.x,b.z,x,z]);
@@ -168,22 +192,22 @@ const out=process.env.SHOTS;
       for(const [offset,no] of [[0,105],[-1,104],[1,108]]){
         start('international');
         const hash=location.hash;
-        move('w',174);
-        if(offset)move(offset<0?'a':'d',114);
-        move('w',80);
+        move('w',15.66);
+        if(offset)move(offset<0?'a':'d',10.27);
+        move('w',7.2);
         if(Math.abs(b.x-347.96)>.09||Math.abs(b.z+307.75-10.27*offset)>.05||
           ride.interior||!$('street').innerText.includes(no))throw Error('Class '+no+' '+[b.x,b.z,$('street').innerText]);
-        move('d',66);render();
+        move('d',5.94);render();
         if(R.getContext().getError()||b.z< -302+10.27*offset)throw Error('Aisle '+no);
-        move('a',66);move('s',80);
-        if(offset)move(offset<0?'d':'a',114);
-        move('s',174);render();
+        move('a',5.94);move('s',7.2);
+        if(offset)move(offset<0?'d':'a',10.27);
+        move('s',15.66);render();
         if(location.hash!==hash||Math.abs(b.x-325.1)>.12||Math.abs(b.z+307.75)>.07||
           ride.interior||R.getContext().getError())throw Error('Return '+no+' '+[b.x,b.z]);
       }
       for(const [id,h] of [['maker',0],['art',Math.PI],['drama',-Math.PI/2]]){
-        start('international');move('w',174);
-        if(id==='drama')move('d',63);
+        start('international');move('w',15.66);
+        if(id==='drama')move('d',5.67);
         b.h=h;room(id,'out');
       }
       for(const [site,id] of [['admin','theatre'],['dorms','boarding'],['eastdorm','cafeteria']]){
@@ -191,18 +215,18 @@ const out=process.env.SHOTS;
       }
       for(const [i,id] of ['library','atrium','music','clinic','gym','garden'].entries()){
         start('lower');
-        move('w',Math.round((29.33+Math.floor(i/2)*6.6)/.09));
+        move('w',29.33+Math.floor(i/2)*6.6);
         b.h=(i%2?1:-1)*Math.PI/2;
         room(id,'out');
       }
       // Turn around in a side room and keep moving forward through its
       // exit. Reversing with S must not be necessary.
-      start('upper');move('w',340,'upper');move('w',15);
-      b.h=Math.PI/2;move('w',45,'robotics');
-      b.h+=Math.PI;move('w',23,'upper');
+      start('upper');move('w',31,'upper');move('w',1.35);
+      b.h=Math.PI/2;move('w',4.05,'robotics');
+      b.h+=Math.PI;move('w',2.07,'upper');
       if(Math.sin(b.h)>-.99)throw Error('Facing the wrong way on return');
       return visited;
-    });
+    },{walk,sprint});
     assert.equal(visits.length,15);
     await p.click('#campusButton');
     await p.click('#campusClose');
@@ -210,7 +234,7 @@ const out=process.env.SHOTS;
     assert.equal(await p.evaluate(()=>ride.mode),'air');
     // From the sports hall on 学院路, turn through the north arm of
     // the drive. Walk back the same way without changing scenes.
-    const route=await p.evaluate(()=>{
+    const route=await p.evaluate(sprint=>{
       const {player:b,tick,key,hop,render,R}=ride;
       // Fix the street geometry test independently of randomly arriving
       // cars. The route crosses both live traffic lanes in the game.
@@ -226,12 +250,12 @@ const out=process.env.SHOTS;
         while(Math.hypot(b.x-X,b.z-Z)>.12){
           if(++i>1480)throw Error('Blocked near '+[b.x,b.z]+' heading to '+[X,Z]);
           b.h=Math.atan2(X-b.x,b.z-Z);
-          tick(.05);
+          tick(Math.min(.05,Math.hypot(b.x-X,b.z-Z)/sprint));
         }
       }
       key.w=key.shift=0;tick(.05);render();
       return {metres:b.dist-start,error:R.getContext().getError()};
-    });
+    },sprint);
     assert.ok(route.metres>650&&route.metres<670);
     assert.equal(route.error,0);
     assert.deepEqual(errors,[]);

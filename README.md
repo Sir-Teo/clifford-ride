@@ -6,7 +6,7 @@
 
 [Walk 学院路](https://teozeng.dev/clifford-ride/#xueyuan/hongfu) from 鸿福路 to the lake. Tap the minimap or press **E** for 13 pavement starts. Try [the school gate](https://teozeng.dev/clifford-ride/#xueyuan/facade) or [the covered walk after dark](https://teozeng.dev/clifford-ride/?time=night#campus/arcade). Tap the [camera](docs/campus-art.md) or press **P** to take a picture. The shutter saves a PNG without the player or controls.
 
-Use **W A S D** to move and drag or use the arrow keys to look around. Hold **Shift** or **Space** to run. On a phone, drag on the left to move and on the right to look. Tap **Run** to toggle speed. The camera moves closer when an obstacle would block your view.
+Use **W A S D** to move and drag or use the arrow keys to look around. Walk at 2.2 m/s or hold **Shift** or **Space** to sprint at 5.4 m/s. On a phone, drag on the left to move and on the right to look. A short thumb movement gives you finer control at doorways. Tap **Run** to toggle sprinting. Release movement to stop immediately. The camera pulls back slightly during a sprint unless reduced motion is on. It moves closer when an obstacle would block your view.
 
 Choose **Map** for the [street map](https://teozeng.dev/clifford-ride/?quality=explore). Search in English or Chinese, tap a place, or drag the pin over any street. Pinch or use the scroll wheel to zoom. The green arrow marks your starting point when the pin is off the road. **3D walk** starts on the nearest suitable street or a mapped approach, such as the path through 千色园. **3D** opens a movable aerial view over the pin.
 

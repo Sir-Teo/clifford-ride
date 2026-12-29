@@ -2,7 +2,7 @@
 // day and camera stay exactly where the player left them on 学院路.
 import {PerspectiveCamera} from './lib/three.module.min.js';
 import {schoolDirectory} from './school-directory.js';
-import {walkBy,walkLevels,walkingStart} from './school-walk.js';
+import {walkLevels,walkingStart} from './school-walk.js';
 import {makeSchoolRoom} from './school-room.js';
 import {makeClassroom,classViews} from './school-classroom.js';
 import {makeLibrary,libraryViews} from './school-library.js';
@@ -29,7 +29,7 @@ import {makeBoarding,boardingViews} from './school-boarding.js';
 import {makeFitness,fitnessViews} from './school-fitness.js';
 import {makeLab,labViews} from './school-optics.js';
 import {makeArt,makeMaker,artViews,makerViews} from './school-studios.js';
-import {followCamera,roomStart} from './third-person.js';
+import {followCamera,roomStart,locomotion} from './third-person.js';
 
 const spaces={
   fitness:[makeFitness,fitnessViews],
@@ -72,13 +72,15 @@ export function schoolTour({$,PO,compact,avatar,bookmark,resetInput,language,sou
   const fingers=new Map();
   const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
   const rad=Math.PI/180;
+  const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
   let current,room,index=-1,view=0,yaw,pitch,lens,dirty=false,previous;
   const title=(en,zh)=>language()==='zh'?zh:en;
   const stick=$('roomStick'),walk=$('roomWalk'),keys=new Set();
   let entrance,floor,contact,forward=0,side=0,previousFrame=0;
   let outdoor,walker;
-  const follow=followCamera((x,z)=>floor.clear(x,z));
+  const follow=followCamera((x,z)=>floor.clear(x,z)),travel=locomotion();
   function stopMotion(){
+    travel.reset();
     keys.clear();
     forward=side=previousFrame=0;
     contact=null;
@@ -152,16 +154,17 @@ export function schoolTour({$,PO,compact,avatar,bookmark,resetInput,language,sou
     if(!floor)return;
     const dx=side+keys.has('d')-keys.has('a');
     const dz=forward+keys.has('w')-keys.has('s');
-    if(!walker&&!dx&&!dz){previousFrame=0;return}
+    if(!walker&&!dx&&!dz){travel.reset();previousFrame=0;return}
     const now=performance.now();
     const dt=previousFrame?Math.min(.08,(now-previousFrame)*.001):1/60;
     previousFrame=now;
     const pos=walker||camera.position,{x,z}=pos;
-    if(walkBy(floor,pos,heading*rad,dx,dz,dt,keys.has('shift')?3:1.8))dirty=true;
+    const velocity=travel.move(heading*rad,dx,dz,keys.has('shift'),dt);
+    if(floor.move(pos,velocity.dx*dt,velocity.dz*dt))dirty=true;
     if(walker){
       walker.h=heading*rad;walker.dx=pos.x-x;walker.dz=pos.z-z;
       const moved=Math.hypot(pos.x-x,pos.z-z);
-      const view=follow.follow(walker,dt,moved,true,{y:pitch*rad},camera.aspect,1);
+      const view=follow.follow(walker,dt,moved,true,{y:pitch*rad},camera.aspect,1,0,calm);
       avatar.update(pos.x,floor.y,pos.z,view.heading,moved,dt,view.fade);
       camera.position.set(view.x,view.y,view.z);
       camera.rotation.set(view.pitch,-view.yaw,0,'YXZ');

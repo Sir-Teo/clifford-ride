@@ -45,9 +45,11 @@ test('the packed adult loads on first visible step and both shoes clear the floo
   w.update(0,0,0,0,0,.016,1);
   await new Promise(resolve=>setImmediate(resolve));
   assert.ok(skin(w).material.normalMap);
-  for(const speed of [0,1.8,3.9]){
+  for(const speed of [0,1.8,2.2,3.9,5.4]){
     const step=()=>w.update(0,0,0,0,speed/60,1/60,1);
     for(let i=0;i<60;i++)step();
+    if(speed===2.2)assert.ok(Math.abs(w.stepLength-.76)<.001);
+    if(speed===5.4)assert.ok(Math.abs(w.stepLength-1.5)<.001);
     let low=1,high=-1;
     for(let i=0;i<22;i++){
       step();step();

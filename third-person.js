@@ -2,33 +2,84 @@
 // of the direction the character is facing while strafing or turning.
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const tau=Math.PI*2;
+export const walkSpeed=2.2,sprintSpeed=5.4;
 export function motion(h,side,forward,run){
-  const k=(run?4.2:1.8)/Math.max(1,Math.hypot(side,forward));
+  const k=(run?sprintSpeed:walkSpeed)/Math.max(1,Math.hypot(side,forward));
   const c=Math.cos(h),s=Math.sin(h);
   return {dx:(side*c+forward*s)*k,dz:(side*s-forward*c)*k};
 }
+// Accelerate along the requested direction, never carry the player
+// sideways through a doorway. Integrate the ramp exactly, including the
+// constant-speed portion of a frame that crosses the target speed.
+export function locomotion(){
+  let speed=0,lastSide=0,lastForward=0;
+  function reset(){speed=lastSide=lastForward=0}
+  function move(h,side,forward,run,dt){
+    const length=Math.hypot(side,forward);
+    if(!length){reset();return {dx:0,dz:0}}
+    const turn=(side*lastSide+forward*lastForward)/length;
+    lastSide=side/length;lastForward=forward/length;
+    const goal=(run?sprintSpeed:walkSpeed)*Math.min(length,1);
+    // A short first stride keeps taps useful. Reversing plants the foot
+    // immediately. Changing the camera angle doesn't restart the stride.
+    if(!speed||turn<-.75)speed=Math.min(.52,goal);
+    const rate=goal<speed?31:run?23:14;
+    const ramp=Math.min(dt,Math.abs(goal-speed)/rate);
+    const next=speed+Math.sign(goal-speed)*rate*ramp;
+    const average=dt>0?((speed+next)*.5*ramp+goal*(dt-ramp))/dt:0;
+    speed=next;
+    const v=motion(h,side,forward,run),k=average/goal;
+    return {dx:v.dx*k,dz:v.dz*k};
+  }
+  return {move,reset};
+}
+
+// Radial dead zone with a continuous response for lining up with a door.
+// Small deviations on a straight push stay on the intended axis.
+export function stickAxes(x,y){
+  const r=Math.hypot(x,y);
+  if(r<=.09)return {a:0,b:0};
+  const a=Math.abs(x)<r*.07?0:x,b=Math.abs(y)<r*.07?0:y;
+  const k=clamp((r-.09)/.91,0,1)/Math.hypot(a,b);
+  return {a:a*k,b:b*k};
+}
+
 export function followCamera(clear){
-  let reach=0,heading,tilt=0;
+  let reach=0,heading,tilt=0,sprint=0,enclosure;
   function reset(h){
     heading=h;
     reach=Infinity;
-    tilt=0;
+    tilt=sprint=0;
+    enclosure=undefined;
   }
-  function follow(body,dt,travel,indoor,look,aspect,zoom,framing=0){
+  function follow(body,dt,travel,indoor,look,aspect,zoom,framing=0,calm=false){
     const {x,y,z,h}=body;
+    // Actual travel prevents the view from pumping while pushing against
+    // a wall. A shorter extension keeps indoor sight lines clear.
+    const speed=dt>0?travel/dt:0;
+    const fast=calm?0:clamp((speed-walkSpeed)/(sprintSpeed-walkSpeed),0,1);
+    sprint=calm?0:sprint+(fast-sprint)*(1-Math.exp(-dt*8));
+    if(Math.abs(fast-sprint)<.001)sprint=fast;
     if(travel>.0001){
       const delta=Math.atan2(body.dx,-body.dz)-heading;
       const angle=delta-tau*Math.round(delta/tau);
-      heading+=angle*(1-Math.exp(-dt*18));
+      heading+=angle*(1-Math.exp(-dt*(20+fast*5)));
     }
     // Lift the gaze at the school. Keep the eye at walking height, with
     // the top of the gate and the portico emblems clear of the toolbar.
-    const target=indoor?1.34:1.23+.34*framing;
+    // Through a real door the walker stays in the same scene. Ease the
+    // whole camera rig between its two poses, then clip it to the walls.
+    // A reset starts directly at the right distance for a new scene.
+    const room=indoor?1:0;
+    enclosure=enclosure==null?room:enclosure+(room-enclosure)*(1-Math.exp(-dt*7));
+    if(Math.abs(room-enclosure)<.001)enclosure=room;
+    const outside=1-enclosure;
+    const target=1.34*enclosure+(1.23+.34*framing)*outside;
     const pitch=clamp(look.y-.206+.15*framing,-.89,.67);
-    const length=(indoor?2.35:3.65)*zoom;
+    const length=((2.35+.12*sprint)*enclosure+(3.65+.34*sprint)*outside)*zoom;
     const scale=Math.min(1,aspect);
     const s=Math.sin(h),c=Math.cos(h);
-    const shoulder=scale*(indoor?.36:.47);
+    const shoulder=scale*(.36+.11*outside);
     const dx=-s*Math.cos(pitch)+c*shoulder/length;
     const dz=c*Math.cos(pitch)+s*shoulder/length;
     const dy=-Math.sin(pitch),anchor=y+target;
@@ -47,7 +98,7 @@ export function followCamera(clear){
     const fade=clamp((reach-near)/(1.1-near),0,1);
     const eye=anchor+reach*dy+(1-fade)*(1.56-target);
     tilt+=(pitch-tilt)*(1-Math.exp(-dt*22));
-    return {x:x+dx*reach,y:eye,z:z+dz*reach,yaw:h,pitch:tilt,heading,fade};
+    return {x:x+dx*reach,y:eye,z:z+dz*reach,yaw:h,pitch:tilt,heading,fade,widen:sprint*(2+2*outside)};
   }
   return {reset,follow};
 }

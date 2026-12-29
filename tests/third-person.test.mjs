@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {motion,followCamera} from '../third-person.js';
+import {motion,followCamera,locomotion,stickAxes} from '../third-person.js';
 import {campusStart,nearestStop} from '../campus-guide.js';
 import {campusStops} from '../campus-grounds.js';
 import {schoolDirectory} from '../school-directory.js';
@@ -9,7 +9,7 @@ import * as T from '../lib/three.module.min.js';
 
 test('camera-relative walking and running preserve speed along every diagonal',()=>{
   for(let i=0;i<12;i++)for(const run of [true,false]){
-    const h=i*Math.PI/6,speed=run?4.2:1.8;
+    const h=i*Math.PI/6,speed=run?5.4:2.2;
     const {dx,dz}=motion(h,0,1,run);
     assert.ok(Math.abs(dx-speed*Math.sin(h))<1e-8);
     assert.ok(Math.abs(dz+speed*Math.cos(h))<1e-8);
@@ -80,4 +80,76 @@ test('in portrait the walker clears the view when reversing against a classroom 
   const pose=cam.follow({x:0,y:0,z:0,h:0},.05,0,true,{y:0},390/844,1);
   assert.equal(pose.fade,0);
   assert.ok(pose.y>1.55&&pose.z<1.02);
+});
+
+test('first stride and shift changes cover the same distance at 20, 60 and 144 Hz',()=>{
+  const run=hz=>{
+    const pace=locomotion();
+    let distance=0;
+    for(const sprint of [false,true,false]){
+      let speed;
+      for(let i=0;i<hz;i++){
+        speed=-pace.move(0,0,1,sprint,1/hz).dz;
+        distance+=speed/hz;
+      }
+      assert.ok(Math.abs(speed-(sprint?5.4:2.2))<1e-10);
+    }
+    return distance;
+  };
+  assert.ok(Math.abs(run(20)-run(144))<1e-10);
+  assert.ok(Math.abs(run(60)-run(144))<1e-10);
+});
+
+test('steering, braking and reversing keep doorways precise',()=>{
+  const control=locomotion(),move=(h,side,forward)=>control.move(h,side,forward,true,.05);
+  const first=move(0,0,1);
+  assert.ok(first.dz<0&&first.dz> -2);
+  for(let i=0;i<8;i++)move(0,0,1);
+  assert.ok(move(Math.PI/2,0,1).dx>5.39);
+  assert.ok(Math.abs(move(0,1,0).dz)<1e-9);
+  const reverse=move(0,-1,0);
+  assert.ok(reverse.dx<0&&Math.abs(reverse.dx-first.dz)<1e-8);
+  assert.deepEqual(move(0,0,0),{dx:0,dz:0});
+  assert.deepEqual(move(0,0,1),first);
+  control.reset();
+  assert.deepEqual(move(0,0,1),first);
+});
+
+test('the stick allows fine steps and caps diagonals at the straight-line pace',()=>{
+  assert.deepEqual(stickAxes(.04,.03),{a:0,b:0});
+  assert.deepEqual(stickAxes(.03,1),{a:0,b:1});
+  const half=stickAxes(0,.545);
+  assert.ok(Math.abs(half.b-.5)<1e-9);
+  const diag=stickAxes(2,2);
+  assert.ok(Math.abs(Math.hypot(diag.a,diag.b)-1)<1e-10);
+  const v=locomotion().move(0,0,.01,false,.05);
+  assert.ok(Math.abs(v.dz+.022)<1e-9);
+});
+
+test('sprint camera eases back in the open and respects walls and reduced motion',()=>{
+  let wall=10;
+  const follow=followCamera((x,z)=>z<wall);
+  follow.reset(0);
+  const frame=(speed,indoors=false,calm=false)=>follow.follow(
+    {x:0,y:0,z:0,h:0,dx:0,dz:-speed},.05,speed*.05,indoors,{y:0},1.5,1,0,calm);
+  const walk=frame(2.2);
+  assert.equal(walk.widen,0);
+  const launch=frame(5.4);
+  for(let i=0;i<24;i++)frame(5.4);
+  const run=frame(5.4);
+  assert.ok(launch.widen>0&&launch.widen<run.widen);
+  assert.ok(run.z>walk.z+.25&&run.widen===4);
+  const doorway=frame(5.4,true);
+  assert.ok(doorway.widen>2&&doorway.widen<4);
+  assert.ok(doorway.z<run.z&&doorway.z>run.z-.5);
+  for(let i=0;i<22;i++)frame(5.4,true);
+  assert.equal(frame(5.4,true).widen,2);
+  wall=.7;assert.ok(frame(5.4).z<wall);
+  wall=10;
+  for(let i=0;i<28;i++)frame(0);
+  assert.equal(frame(0).widen,0);
+  follow.reset(0);
+  const calm=frame(5.4,false,true);
+  assert.equal(calm.widen,0);
+  assert.equal(calm.z,walk.z);
 });

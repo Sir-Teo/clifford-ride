@@ -9,6 +9,7 @@ import {walkProfile,walkFrame} from './walk.js';
 
 const count=22,scale=.94,tau=2*Math.PI;
 const actor='male_adult_06',clamp=x=>Math.min(1,Math.max(0,x));
+const smooth=x=>x*x*(3-2*x);
 
 async function loadAdult(){
   const [h,bytes,photo,normal]=await Promise.all([
@@ -112,15 +113,27 @@ function proxy(){
   return new T.SkinnedMesh(g,new T.MeshStandardMaterial({vertexColors:true}));
 }
 
-// Each row gives swing phase, ankle travel, lift and toe roll. From heel
-// strike through mid-stance the planted foot retreats at running speed.
-// The recovery brings the heel high before the knee swings through.
+// Phase, fore/aft travel in fractions of one stride, sole lift and toe
+// roll. During stance the ground contact retreats at exactly road speed.
+// Keep the slope continuous through the airborne recovery and cycle seam.
 const swing=[
-  [0,0,0,0],[.09,-.225,0,.08],[.17,-.416,.007,.66],[.24,-.55,.072,1.1],
-  [.32,-.603,.213,1.38],[.41,-.496,.276,1.33],[.52,-.217,.225,1.02],
-  [.61,.084,.132,.63],[.71,.32,.053,.28],[.78,.418,.018,-.05],
-  [.84,.385,.003,-.16],[.92,.2,0,-.04],[1,0,0,0]
+  [0,0,0,0],[.08,-.08,0,.08],[.15,-.15,.005,.6],[.24,-.185,.178,1.16],
+  [.32,-.196,.31,1.4],[.41,-.161,.34,1.36],[.52,-.072,.24,1.06],
+  [.61,.027,.151,.65],[.71,.114,.095,.28],[.78,.143,.084,-.05],
+  [.84,.138,.038,-.16],[.89,.11,0,-.095],[1,0,0,0]
 ];
+// Harmonic tangents avoid overshooting the heel lift at its extrema.
+const slopes=swing.map((q,j)=>q.map((_,k)=>{
+  if(k===1&&(q[0]<=.15||q[0]>=.89))return -1;
+  if(!k||j===0||j===swing.length-1)return 0;
+  const p=swing[j-1],r=swing[j+1];
+  const t=(q[k]-p[k])/(q[0]-p[0]),u=(r[k]-q[k])/(r[0]-q[0]);
+  return t*u<=0?0:2*t*u/(t+u);
+}));
+function sample(i,k,f){
+  const a=swing[i-1],b=swing[i],dt=b[0]-a[0];
+  return a[k]+smooth(f)*(b[k]-a[k])+dt*f*(1-f)*((1-f)*slopes[i-1][k]-f*slopes[i][k]);
+}
 function motion(bones,bag){
   const P=Array.from({length:count},()=>new T.Matrix4());
   const e=new T.Euler(),tmp=new T.Vector3(),joint=new T.Vector3(),spin=new T.Matrix4();
@@ -129,9 +142,9 @@ function motion(bones,bag){
     tmp.set(-x,-y,-z).applyMatrix4(m);
     m.setPosition(tmp.x+X,tmp.y+Y,tmp.z+Z);
   }
-  function active(phase,t,moving,running){
+  function active(phase,t,moving,running,stride){
     const wave=Math.sin(tau*phase),bounce=Math.cos(2*tau*phase);
-    const lean=moving*(.043+.2*running),turn=.13*wave*moving;
+    const lean=moving*(.055+.185*running+.016*running*bounce),turn=.13*wave*moving;
     const dx=.019*Math.cos(tau*phase)*moving;
     const dy=-moving*(.028+.038*running+.051*running*bounce);
     const breath=.006*Math.sin(3*t)*(1-moving);
@@ -152,11 +165,13 @@ function motion(bones,bag){
       let i=1;
       while(swing[i][0]<u)i++;
       const A=swing[i-1],B=swing[i],f=(u-A[0])/(B[0]-A[0]);
-      const at=k=>A[k]+f*(B[k]-A[k]);
-      const tilt=at(3)*moving*(.4+.6*running);
-      const z=at(1)*moving*(.62+.38*running);
-      const height=.103+at(2)*moving*(.25+.75*running)+.194*Math.max(0,Math.sin(tilt))-
-        .102*(1-Math.cos(tilt))+.099*Math.max(0,-Math.sin(tilt));
+      const tilt=sample(i,3,f)*moving*(.4+.6*running);
+      // Roll around the planted toe or heel instead of the ankle. Fade
+      // the pivot correction as the heel rises clear of the surface.
+      const lift=sample(i,2,f),edge=tilt>0?.205:-.077;
+      const z=sample(i,1,f)*stride/scale+
+        (.102*Math.sin(tilt)+edge*(1-Math.cos(tilt)))*(1-smooth(clamp((lift-.012)/.1)));
+      const height=.103+lift*moving*(.25+.75*running)+edge*Math.sin(tilt)-.102*(1-Math.cos(tilt));
       // Equal-length thigh and shin. Solve from the ankle target rather
       // than accelerating a short walking animation at sprint speeds.
       const y=.902+dy-height,bend=Math.acos(clamp(Math.hypot(y,z)/.8));
@@ -168,11 +183,11 @@ function motion(bones,bag){
       P[l+3].copy(P[l+2]);
     }
   }
-  return (model,phase,t,moving,running)=>{
-    if(!model||running>0)active(phase,t,moving,running);
+  return (model,phase,t,moving,running,walk,run)=>{
+    if(!model||running>0)active(phase,t,moving,running,model?run:walk+(run-walk)*running);
     if(model&&running<1){
-      const {pose,gait,idle,walk,seconds}=model;
-      const [a,b,v,sole]=walkFrame(gait,phase,walk[0]);
+      const {pose,gait,idle,seconds}=model;
+      const [a,b,v,sole]=walkFrame(gait,phase,model.walk[0]);
       const u=(t/seconds%1)*idle[1],c=idle[0]+Math.floor(u),f=u%1;
       const stride=count*12;
       for(let j=0;j<count;j++){
@@ -184,6 +199,20 @@ function motion(bones,bag){
           m[h]=running*m[h]+(1-running)*(rest+(step-rest)*moving);
         }
       }
+      // Extend the measured contact track for a brisk walk. Return the
+      // foot during swing only, sharing the reach with the knee and hip.
+      const extra=(walk/scale-gait.stride*moving)*(1-running);
+      for(const j of [14,18]){
+        const u=(phase+(j===14?0:.5))%1;
+        const reach=extra*(smooth(clamp((u-.32)/.4))-u);
+        P[j].elements[14]+=reach*.24;
+        P[j+1].elements[14]+=reach*.68;
+        P[j+2].elements[14]+=reach;
+        P[j+3].elements[14]+=reach;
+      }
+      const pitch=.06*extra;
+      spin.makeRotationX(pitch).setPosition(0,.9*(1-Math.cos(pitch)),-.9*Math.sin(pitch));
+      for(let j=1;j<14;j++)P[j].premultiply(spin);
     }
     for(let j=0;j<count;j++){
       bones[j].matrix.copy(P[j]);bones[j].matrixWorldNeedsUpdate=true;
@@ -225,7 +254,7 @@ export function createWalker(W,ready=()=>true){
   rig.scale.setScalar(scale);
   rig.add(...bones,body,bag);
   root.add(rig,shade);
-  let model=null,started=false,closed=false,t=0,phase=0,moving=0,running=0;
+  let model=null,started=false,closed=false,t=0,phase=0,moving=0,running=0,brisk=0,stepLength=.57;
   function free(g,m){g.dispose();m.map?.dispose();m.normalMap?.dispose();m.dispose()}
   function update(x,y,z,heading,distance,dt,opacity=1){
     if(closed)return;
@@ -233,6 +262,19 @@ export function createWalker(W,ready=()=>true){
     root.rotation.y=Math.PI-heading;
     opacity=clamp(opacity);
     rig.visible=shade.visible=opacity>.005;
+    const speed=dt>0?Math.abs(distance)/dt:0;
+    t+=dt;
+    const blend=1-Math.exp(-dt*15);
+    moving+=(clamp(speed/.68)-moving)*blend;
+    brisk+=(smooth(clamp((speed-1)/1.2))-brisk)*blend;
+    running+=(smooth(clamp((speed-2.2)/1.45))-running)*(1-Math.exp(-dt*11));
+    if(running<.001)running=0;
+    if(running>.999)running=1;
+    const base=(model?.gait.stride??1.221)*scale;
+    const walk=(base+(1.52-base)*brisk)*moving;
+    const run=2.52+.48*clamp((speed-3.4)/2);
+    stepLength=Math.max(.12,(walk+(run-walk)*running)/2);
+    phase=(phase+Math.abs(distance)/(stepLength*2))%1;
     if(!rig.visible)return;
     if(!started&&ready()&&typeof Image!=='undefined'){
       started=true;
@@ -242,15 +284,7 @@ export function createWalker(W,ready=()=>true){
         model=next;body.geometry=next.mesh;body.material=next.mat;
       }).catch(e=>console.warn('Using the built-in walker',e));
     }
-    const speed=dt>0?Math.abs(distance)/dt:0;
-    t+=dt;
-    moving+=(clamp(speed/.68)-moving)*(1-Math.exp(-dt*15));
-    running+=(clamp((speed-2.05)/1.55)-running)*(1-Math.exp(-dt*11));
-    if(running<.001)running=0;
-    if(running>.999)running=1;
-    const walk=(model?.gait.stride??1.32)*scale;
-    phase=(phase+Math.abs(distance)/(walk+(2.38-walk)*running))%1;
-    pose(model,phase,t,moving,running);
+    pose(model,phase,t,moving,running,walk,run);
     for(const m of [body,bag]){
       const fade=opacity<.998;
       if(fade!==m.material.transparent){
@@ -270,12 +304,12 @@ export function createWalker(W,ready=()=>true){
       shade.rotation.x=-Math.atan(dx*Math.sin(a)+dz*Math.cos(a));
     }
   }
-  pose(null,0,0,0,0);
+  pose(null,0,0,0,0,0,0);
   function dispose(){
     if(closed)return;
     closed=true;root.removeFromParent();
     for(const m of [body,bag,shade])free(m.geometry,m.material);
     skeleton.dispose();model=null;
   }
-  return {root,update,dispose};
+  return {root,update,dispose,get stepLength(){return stepLength}};
 }
