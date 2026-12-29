@@ -61,6 +61,9 @@ const closeFoliage=new Set(['gardenLeaf','qianseLeaves','gardenSpray','vergeSpra
 // At street level the outer part of the frustum can include most of
 // Qifu. Keep fine ground finishes closer than the distant skyline.
 const groundFinish=new Set(['kerb','hedge','pave','lane']);
+// Parking stripes and drain covers are laid on continuous pavement.
+// Leave the support surfaces, crossings and overhead signage independent.
+const markings=new Set(['paint','laneIron','iron','flatpaint']);
 const smallTrim=new Set(['crack','flowerRail','walkupIron','cultureTrim','huoliCarving',
   'kyLight','martPearl']);
 
@@ -75,6 +78,7 @@ export function staticRange(mesh,name,work,compact=false) {
   const parts=material.transparent || count<6000?null:partition(geometry,work);
   const reach=closeFoliage.has(name)?(compact?255:510):
     smallTrim.has(name)?(compact?390:610):
+    markings.has(name)?780:
     groundFinish.has(name)?(compact?800:1050):0;
   bindRange(mesh,bounds,parts,count,reach);
 }

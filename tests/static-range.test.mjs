@@ -196,7 +196,8 @@ test('compact street detail returns on approach, zoom, shadow and overview passe
   enableStaticSpans(r);
   for(const [name,compact,far] of [
     ['qianseLeaves',true,false],['vergeSprays',true,false],['gardenLeaf',true,false],
-    ['flowerRail',true,false],['gardenLeaf',false,true],['plain',true,true],
+    ['paint',true,true],['flatpaint',true,true],['iron',true,true],['laneIron',true,true],
+    ['zebra',true,true],['paint',false,true],['flowerRail',true,false],['gardenLeaf',false,true],['plain',true,true],
     ['pave',true,true],['compactHome',true,true],['lakeTurf',true,true]
   ]){
     const g=new T.PlaneGeometry(8,4,50,30).translate(0,0,-480);
@@ -226,7 +227,7 @@ test('compact street detail returns on approach, zoom, shadow and overview passe
 test('compact ground finishes remain on approach, narrow lenses and elevated views',()=>{
   const lens=new T.PerspectiveCamera(70,1,.1,3000);
   const r={};
-  for(const name of ['kerb','pave','lane','hedge','road','plain','compactTower']){
+  for(const name of ['kerb','pave','lane','hedge','road','plain','compactTower','paint','iron','laneIron','flatpaint']){
     const g=new T.PlaneGeometry(8,4,50,30).translate(0,0,-920);
     g.computeBoundingBox();
     const mesh=new T.Mesh(g,new T.MeshStandardMaterial());
@@ -238,7 +239,9 @@ test('compact ground finishes remain on approach, narrow lenses and elevated vie
       return g.drawRange.count===g.index.count;
     };
     assert.equal(visible(0,70,.1),['road','plain','compactTower'].includes(name));
-    assert.ok(visible(-130,70,.1));
+    const marking=['paint','iron','laneIron','flatpaint'].includes(name);
+    assert.equal(visible(-130,70,.1),!marking);
+    assert.ok(visible(-145,70,.1));
     assert.ok(visible(0,26,.1));
     assert.ok(visible(0,70,3));
   }
@@ -249,6 +252,7 @@ test('full street detail extends beyond compact range and preserves distant roof
   const light=new T.OrthographicCamera(-8,8,8,-8,.1,3000);
   const renderer={};
   for(const [name,reach] of [['gardenLeaf',510],['walkupIron',610],['pave',1050],
+      ['paint',780],['flatpaint',780],['iron',780],['laneIron',780],['zebra',0],
       ['hedge',1050],['kerb',1050],['lane',1050],['road',0],['plain',0],['white',0]]){
     const g=new T.PlaneGeometry(8,4,50,30).translate(0,0,-(reach||1100)-10);
     g.computeBoundingBox();

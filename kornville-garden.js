@@ -1,8 +1,11 @@
+import {gardenInset} from './kornville-inset.js';
 // The four-house row behind the fountain, as seen in the May 2022
 // Bilibili sequence. The use of the blue area is uncertain.
 const blueX=-606.82,blueZ=449.4;
 export const inBlueGarden=(x,z)=>Math.abs(x-blueX)<4.41&&Math.abs(z-blueZ)<4.82;
-export function backGarden({box,ground},sites){
+export function backGarden(env,sites){
+  const {box,ground}=env;
+  if(sites[29]?.row==='B'&&sites[54]?.row==='C')gardenInset(env);
   if(!sites.some(s=>s.index===91&&Math.abs(s.x-blueX)<.1&&s.row==='D'))return;
   const x=blueX,z=blueZ,h=ground(x,z)+.089;
   // A flat finish and a low pale margin. No simulated water or new

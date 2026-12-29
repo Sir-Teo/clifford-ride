@@ -10,6 +10,50 @@ export const masts=[
   [588.47,-892.44,Math.PI,1,[3.1,6.21]]
 ];
 
+// The four south-facing heads above the island have pale edging. Keep
+// that metal separate from the three switchable lenses on each head.
+function reflectors(W,x,z,at,offsets){
+  // A light return on the matte border keeps it readable from the
+  // junction after dark without making it change with the signal phase.
+  const b=W.buf('white',x,z),tint=[1.67,1.68,1.56];
+  for(const u of offsets){
+    const corners=(w,h)=>[[-w,-h],[w,-h],[w,h],[-w,h]].map(([a,d])=>
+      b.v(...at(a-u,6.206+d,.427),0,0,1,0,0,...tint));
+    const out=corners(.265,.698),inside=corners(.23,.66);
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4;
+      b.tri(out[i],out[j],inside[j],inside[j],inside[i],out[i]);
+    }
+  }
+}
+
+// View past the P sign, Baidu 26 January 2021. The small post stands
+// entirely inside the raised island, which already has a closed wall.
+function restriction({ground,cyl,box,buf,lin,sign}){
+  const x=608.97,z=-916.14,y=ground(x,z)+.347;
+  cyl('metal',x,y-.08,z,.037,2.23,'#a4a99f',8);
+  box('metal',x,y+1.243,z+.053,.79,.397,.041,'#afb4ae');
+  const back=buf('metal',x,z),tint=lin('#a5a8a2');
+  const k=back.v(x,y+2.059,z+.064,0,0,-1,0,0,...tint);
+  for(let i=0;i<20;i++){
+    const a=i*Math.PI/10;
+    back.v(x+.397*Math.cos(a),y+2.059+.397*Math.sin(a),z+.064,0,0,-1,0,0,...tint);
+    back.tri(k,k+1+(i+1)%20,k+1+i);
+  }
+  sign('',x,y+1.849,z+.079,0,.8,1.22,{glow:.16,streetPlate:true,pixelsPerMetre:148,draw(g,w,h){
+    g.scale(w/80,h/122);
+    g.fillStyle='#c32732';g.beginPath();g.arc(40,40,40,0,Math.PI*2);g.fill();
+    g.fillStyle='#244a9a';g.beginPath();g.arc(40,40,32,0,Math.PI*2);g.fill();
+    g.save();g.translate(40,40);g.rotate(Math.PI/4);
+    g.fillStyle='#c32732';g.fillRect(-35,-4,70,8);g.fillRect(-4,-35,8,70);g.restore();
+    g.fillStyle='#f5f4e8';g.fillRect(0,82,80,40);
+    g.fillStyle='#244577';g.fillRect(2,84,76,36);
+    g.fillStyle='#faf7e8';g.font='bold 18px sans-serif';g.fillText('全路段',40,96);
+    // The lower line is partly hidden by the parking board.
+    for(let i=0;i<4;i++)g.fillRect(11+15*i,110,11,2.7);
+  }});
+}
+
 export function junctionSignals(W,controller){
   const {mats,box,ground,cyl,solid,sign}=W;
   const charcoal='#202526',grey='#646969',light='#b4b7ae';
@@ -33,6 +77,8 @@ export function junctionSignals(W,controller){
     for(let i=1;i<=length;i+=1.5)b(-i,6.31,0,.058,.29,.061,pole);
     const arrows=axis===1&&yaw===0;
     if(arrows){
+      reflectors(W,x,z,at,offsets);
+      restriction(W);
       b(1.74,6.27,0,3.48,.185,.172,pole);
       b(1.74,6.553,0,3.48,.083,.084,pole);
     }

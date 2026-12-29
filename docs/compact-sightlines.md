@@ -141,3 +141,17 @@ Run `RANGE=ground node tests/traffic-range.cjs` with Playwright and `RIDE_URL` p
 In Chromium at 1032 × 632 the 18 full-profile cameras submitted 121,785,934 triangles with the filter and 134,565,963 without it. That saved 9.5% of triangles and 778 draw calls in total. No framebuffer channels differed and all WebGL checks returned zero. The view from the lake entrance dropped from 15,623,085 to 12,996,628 triangles and the palm view at 迎风阁 dropped from 14,413,616 to 11,620,913. Frame time on physical devices was not measured.
 
 The tower lights, three boarding areas and full distance changes together added 1,274 compressed bytes to the two startup scripts, for a total of 3,057,915. The packed world remained 841,318 compressed bytes.
+
+## Checking the parking lines and covers
+
+The [street renderer](../static-range.js) keeps parking stripes and drain covers within 780 m on both profiles at ordinary street angles. A trial with a 610 m cutoff changed three colour channel values in the [zoomed western view](../index.html#survey/-478/77/273/0/49/1.69). Extending the range restored that view. The underlying street, crossing stripes, signals, buildings and overhead map keep their previous settings. A narrow field of view extends the range for close inspection.
+
+Run the [frame comparison](../tests/traffic-range.cjs) with `RANGE=markings` and the local game in `RIDE_URL`. In each of thirteen views, the harness holds the simulation and camera still, draws once with the previous ranges and once with the new ones, then checks every RGBA channel. The views include the school, the lake, both sides of 千色园, the new E区 gate, the junction outside the bank and an aerial view. These are sums across those frames with shadow refreshes. They do not measure frame rate on a physical phone.
+
+| Browser and quality | Triangles before | Triangles after | Draw calls saved | Changed channels |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium compact | 29,734,581 | 29,430,877 | 138 | 0 |
+| Chromium full | 97,817,914 | 97,446,276 | 155 | 0 |
+| WebKit compact, 390 × 844 | 17,902,963 | 17,790,031 | 62 | 0 |
+
+Use `QUALITY=full` for the second row, or `WEBKIT=1` for the third. The default is compact Chromium. After both batches of street and garden changes, the packed app and shared chunk total 3,063,843 bytes with gzip, up 5,928 bytes from the preceding local build. The world data still takes 841,318 bytes.

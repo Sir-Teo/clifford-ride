@@ -1,3 +1,4 @@
+import {insetLift} from './kornville-inset.js';
 // Unlabelled dark rectangle in the angle between 康怡雅园 1097 and 1104.
 // The footprint and south apron persist in three aerials. Height is inferred.
 const L=-668,R=-660.4,N=601.4,S=611.6,end=S+2.25;
@@ -5,6 +6,7 @@ const deck=(x,z,ground)=>ground(L,S)+.2-.056*(x-L)+.017*(z-S);
 const apron=.082;
 
 export function padLift(x,z,ground){
+  if(x< -800)return x>=-809?insetLift(x,z):0;
   if(x<L||x>R||z<N||z>end)return 0;
   if(z>S)return x>=L+.15&&x<=R-.15?apron:0;
   const rim=Math.min(x-L,R-x,z-N,S-z)<.24;

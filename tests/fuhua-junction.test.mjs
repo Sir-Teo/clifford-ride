@@ -5,7 +5,7 @@ import * as W from '../world.js';
 import {fitsJunction,inJunction,junctionLevel,junctionController,officeAxis} from '../fuhua-junction.js';
 import {fuhuaSurface,fuhuaEdges,fuhuaPaving} from '../fuhua-paving.js';
 import {crossingPaving,junctionEdges} from '../fuhua-crossing.js';
-import {junctionSignals} from '../fuhua-signals.js';
+import {junctionSignals,masts} from '../fuhua-signals.js';
 
 W.setData(data);
 W.prepRoads();
@@ -31,6 +31,46 @@ test('the junction only fits the paired through lines, north road and service en
       assert.equal(junctionController(roads),undefined);
     }
   }
+});
+
+test('the four arrow borders stay clear of the illuminated lenses through the full cycle',()=>{
+  const frame=buffers.white;
+  const [x,z,,,offsets]=masts.find(([,,yaw,axis])=>axis===1&&yaw===0);
+  const y=W.ground(x,z)+.194+6.206;
+  for(const u of offsets){
+    let corners=0;
+    for(let i=0;i<frame.nv;i++){
+      const [X,Y,Z]=frame.P.subarray(i*3,i*3+3);
+      const dx=Math.abs(X-x+u),dy=Math.abs(Y-y);
+      if(dx>.27||dy>.71||Math.abs(Z-z-.427)>.001)continue;
+      assert.ok(dx>.225&&dy>.65);
+      corners++;
+    }
+    assert.equal(corners,8);
+  }
+  assert.equal(signals.signals.length,6);
+  for(let i=0;i<60;i++){
+    signals.update(1);
+    const active=signals.signals.filter(s=>s.axis===1&&s.mat.emissiveIntensity>1);
+    assert.equal(active.length,1);
+    assert.equal(active[0].color,signals.light(1));
+  }
+});
+
+test('the crossed disc and two-line plate fit on the existing raised island without a new barrier',()=>{
+  const signs=[],posts=[];
+  junctionSignals({...site,buf:()=>new W.Buf(),sign:(...p)=>signs.push(p),
+    solid:(...p)=>posts.push(p)},junctionController(W.roads));
+  const [,x,y,z,,w,h,o]=signs.find(([label])=>label==='');
+  assert.ok(x-w/2>608.5&&x+w/2<609.45&&z> -916.6&&z< -915.37);
+  assert.ok(y-h/2>W.ground(x,z)+1.5);
+  assert.equal(posts.length,8);
+  const labels=[],arcs=[],noop=()=>{};
+  o.draw({scale:noop,beginPath:noop,fill:noop,save:noop,restore:noop,
+    rotate:noop,translate:noop,fillRect:noop,arc:(x,y,r)=>arcs.push(r),fillText:t=>labels.push(t)},120,180);
+  assert.equal(arcs.length,2);
+  assert.ok(arcs[0]>arcs[1]);
+  assert.deepEqual(labels,['全路段']);
 });
 
 test('kerbs, road panels, light faces, lenses and paint have consistent triangle winding',()=>{
