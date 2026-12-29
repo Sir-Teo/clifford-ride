@@ -141,6 +141,7 @@ import {makeCultureClub} from './culture-club.js';
 import {makeYuxiu} from './yuxiu.js';
 import {kangyiInfill} from './kangyi-infill.js';
 import {stationVerge,lakeviewVerge} from './lakeview-verges.js';
+import {fuyiIsland} from './fuyi-island.js';
 import {fireStation} from './fire-station.js';
 import {serviceHall} from './service-hall.js';
 import {eastGate} from './huoli2-gate.js';
@@ -217,6 +218,7 @@ import {gateFlowers,bannerPostX} from './gate-median.js';
 import {zebraCrossings,crossingTiles} from './tactile.js';
 import {zebraPaint} from './zebra-paint.js';
 import {diewuPools} from './diewu-pools.js';
+import {kangyiPool} from './kangyi-pool.js';
 const {ground,buf,lin,rng,mats,night,walls,tops,inside}=W,PI=Math.PI,C=c=>typeof c==='string'?lin(c):c;
 let S;const V=(x,y,z)=>new T.Vector3(x,y,z),mx=new T.Matrix4(),nm=new T.Matrix3();
 const WH=[.93,.93,.9],DK=lin('#23282a'),OR=lin('#c5673c');
@@ -330,8 +332,6 @@ function pool(x0,z0,x1,z1,lanes){const w=x1-x0,d=z1-z0,x=(x0+x1)/2,z=(z0+z1)/2,y
 // a pool of any outline: smooth closed line through P, level water, stone rim that reaches down on the low side
 function pond(P,o={}){const c=o.sharp?null:new T.CatmullRomCurve3(P.map(p=>V(p[0],0,p[1])),true),R=c?c.getPoints(o.n||40).slice(0,-1).map(p=>[p.x,p.z]):P,ys=R.map(p=>ground(...p)),y=o.y??Math.max(...ys)+.12,lo=Math.min(...ys)-.5,g=new T.ShapeGeometry(new T.Shape(R.map(p=>new T.Vector2(p[0],-p[1])))).rotateX(-PI/2),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)/7,u.getY(i)/7);water(g,0,y,0);
   R.forEach((a,i)=>{const b=R[(i+1)%R.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);box('plain',(a[0]+b[0])/2,lo,(a[1]+b[1])/2,l+.35,y+.2-lo,.7,o.c||'#d3bf9c',Math.atan2(-(b[1]-a[1]),b[0]-a[0]));walls.push([...a,...b])});return y}
-// white picket fence with rounded heads
-function picket(P){for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.round(L/.34),ry=Math.atan2(-(b[1]-a[1]),b[0]-a[0]);for(let i=0;i<n;i++){const t=(i+.5)/n,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;if(roadGap(x,z)<.5||inBld(x,z))continue;const y=ground(x,z);box('plain',x,y-.1,z,.15,1.02,.05,WH,ry);box('plain',x,y+.92,z,.09,.07,.05,WH,ry);for(const h of[.25,.7])box('plain',x,y+h,z,.36,.08,.04,WH,ry)}walls.push([...a,...b])}}
 const SPH=new T.SphereGeometry(1,14,9),blob=(x,y,z,s,c,ry=0,rz=0)=>put('plain',SPH,at(x,y,z,ry,0,rz,s),c);
 // pools, channel and ornaments of the garden zones: outlines from aerial pictures, looks from photographs
 function gardens(){
@@ -344,10 +344,7 @@ function gardens(){
     // the shell with the name of the zone
     {const x=-721.5,z=100,y=ground(x,z);for(const s of[-1,1])sign('',x,y+1.65,z+s*.05,s>0?0:PI,4.4,3.3,{glow:.35,draw:(g,w,h)=>{const cx=w*.5,cy=h*.93,n=8,P=[];for(let i=0;i<=n;i++){const a=PI*(1.04+.92*i/n);P.push([cx+Math.cos(a)*w*.46,cy+Math.sin(a)*h*.86])}g.beginPath();g.moveTo(cx-w*.08,cy);g.lineTo(...P[0]);for(let i=0;i<n;i++){const a=P[i],b=P[i+1],mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;g.quadraticCurveTo(cx+(mx-cx)*1.13,cy+(my-cy)*1.13,...b)}g.lineTo(cx+w*.08,cy);g.closePath();g.fillStyle='#a9c0b4';g.fill();g.strokeStyle='#f6f6f1';g.lineWidth=w*.022;g.stroke();for(const p of P.slice(1,-1)){g.beginPath();g.moveTo(cx,cy);g.lineTo(...p);g.stroke()}g.fillStyle='#1f78ad';g.font=`700 ${h*.15}px ${FONT}`;g.textAlign='center';[...'海晴居'].forEach((t,i)=>g.fillText(t,w*.3,h*(.36+i*.17)));g.font=`italic 700 ${h*.13}px Georgia,serif`;g.fillText('Watermark',w*.67,h*.72)}});box('pave',x,y-.3,z,3.2,.42,.7,'#d9c3a0');solid(x,z,3.6,.8)}
   }
-  // 康怡居: free-form pool with boulders behind a white picket fence
-  patch(-211,492,-175,517,10,(g,w,h)=>{g.beginPath();g.roundRect(.3,.3,w-.6,h-.6,5);g.fillStyle='#d2ab93';g.fill();g.clip();g.strokeStyle='rgba(120,80,60,.35)';g.lineWidth=.05;for(let i=0;i<w;i+=.8){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke()}for(let i=0;i<h;i+=.8){g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke()}speck(g,w,h,5000,.05)});
-  {const y=pond([[-206,497],[-198,498.5],[-190,497],[-181,497],[-180,503],[-187,508],[-192,513],[-199,511],[-204,504]],{c:'#ddc6ae'});for(let i=0;i<9;i++)blob(-196+i*1.1,y+.2,497.4+Math.sin(i*2)*.35,[.8,.5+.2*(i%3),.6],[.62,.47,.34],i);for(let i=0;i<4;i++){const x=-207.5,z=500+i*2.3,g=ground(x,z);box('white',x,g+.35,z,1.3,.07,.55,WH);box('white',x-.6,g+.4,z,.07,.6,.55,WH,0,0,.3)}}
-  picket([[-211.5,491.5],[-174.5,491.5],[-174.5,517.5],[-211.5,517.5],[-211.5,491.5]]);
+  kangyiPool({ground,patch,speck,pond,box,solid,blob,buf,lin,walls});
   diewuPools({ground,pond,box,cyl,put,at,solid});
 }
 // round fountain: rim, water, stacked bowls and spray
@@ -405,7 +402,7 @@ function rounds(){
   if(!W.D.haiqing)fountain(-706,148.3,8.5);
   if(W.D.kangyi)pearlFountain({ground,put,at,ball,cyl,water,walls,rng});
   else fountain(-593.3,511,11);
-  fountain(-247.4,483.8,8.5);fountain(-482.9,849.8,7)}
+  fountain(-247.4,483.8,8.5)}
 // ---------- sports grounds
 const RED='#a8432f';
 function track(x0,z0,x1,z1,worn){const w=x1-x0,d=z1-z0,k=w>110?1:0,raised=x0===259&&z0===-578;const field=patch(x0,z0,x1,z1,8,g=>{const lane=8.4,oval=(i,f)=>{g.beginPath();g.roundRect(i,i,w-2*i,d-2*i,(Math.min(w,d)-2*i)/2);f?(g.fillStyle=f,g.fill()):g.stroke()};oval(0,RED);g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=.07;for(let i=0;i<=7;i++)oval(.5+i*1.12);oval(lane+.4,worn?'#7d8648':'#8f3a2a');g.save();g.beginPath();g.roundRect(lane+.4,lane+.4,w-2*lane-.8,d-2*lane-.8,(Math.min(w,d)-2*lane)/2);g.clip();
@@ -1053,6 +1050,7 @@ function streets(compact=false){
     bendCabinet({...verges,walls});
   }
   if(W.D.fireStation)stationVerge(verges);
+  if(W.D.fireStation&&RD[648]?.p[0]?.join()==='-495.9,849.8')fuyiIsland({...verges,walls});
   if(W.D.hujing)lakeviewVerge(verges);
   if(xueyuanSite(RD[192])){
     const corner={ground,buf,lin,box,walls,mats,cv,tx,rng,sign,at:W.at};
@@ -1193,8 +1191,9 @@ export function compactSite(scene){
 
 // Share the gate, crossing locations, street furniture and the photographed
 // courtyard with the lighter renderer. Other roofs come from compact.json.
-export function compactLandmarks(scene){
+export function compactLandmarks(scene,entryFor){
   S=scene;
+  kangyiPool({ground,patch,speck,pond,box,solid,put,at,buf,lin,walls},true);
   diewuPools({ground,pond,box,cyl,put,at,solid},true);
   const smallSign=(text,x,y,z,ry,w,h,o)=>sign(text,x,y,z,ry,w,h,
     {...o,pixelsPerMetre:(o?.gateNotice||o?.streetPlate)?155:Math.min(44,800/w)});
@@ -1222,7 +1221,7 @@ export function compactLandmarks(scene){
     clubVeranda({...site,night,compact:true});
     lakeItems.push(...clubPool({...compactSite(scene),compact:true,sign:smallSign}));
   }
-  shoreGround=compactShore(compactSite(scene));
+  shoreGround=compactShore({...compactSite(scene),entryFor});
   blocksQingyiPath=qingyiCircle(compactSite(scene),lakeItems);
   const north=northernSite({...compactSite(scene),SHOPS,plants:PLANTS});
   mats.lobbyGlass??=mats.foyer;

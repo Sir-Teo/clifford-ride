@@ -71,6 +71,8 @@ export function cuiyiWalkSite(D){
     if(X===-1223&&Z===-2802)return [-1223,-2831,k,t[3]];
     if(X===-1219&&Z===-2726)return [-1222,-2707,k,t[3]];
     if(X===-1217&&Z===-2815)return [-1189,-2836,k,t[3]];
+    // Keep the existing shrub behind the south return at the landing.
+    if(X===-1074&&Z===-2784&&k===2)return [-1074,-2761,k,t[3]];
     if(X===865&&Z===-2802)return [847,-2827,k,t[3]];
     if(X===-977&&Z===-3413)return [-1001,-3434,k,t[3]];
     if(X===-929&&Z===-3342)return [-932,-3355,k,t[3]];
@@ -105,8 +107,16 @@ function level(u,t){
   const rise=Math.min(1,Math.max(0,(Math.abs(t)-1.15)/1.76));
   return (.157-.053*u/2.16)*(1-rise)+.274*rise;
 }
+const sideWalks=[[-112.28,-287,-272,.83],[88.26,-285.4,-281.2,1.12]];
+const landingX=-111.865,landingZ=-280.54,landingWidths=[1.08,1.51,1.51,1.51,1.51,1.51,1.22,.98];
 export function cuiyiWalkLift(x,z,stop=false){
   if(stop&&x< -121){const h=stopLift(x,z);if(h)return h}
+  if(z>=-287&&z<=-272){
+    const [u,a,b,w]=sideWalks[x<0?0:1];
+    if(z>=a&&z<=b&&Math.abs(x-u)<=w/2)return .098;
+    if(x>=landingX&&x<landingX+.605*landingWidths.length&&
+      Math.abs(z-landingZ)<=landingWidths[Math.floor((x-landingX)/.605)])return .101;
+  }
   if(z< -529||z> -275||x< -125||x>95.2||x> -121&&x<91)return 0;
   const j=z< -490?0:z< -435?1:(z< -370?2:z< -310?4:6)+(x>0?1:0);
   const [X,Z,dir]=ends[j],u=(x-X)*dir;
@@ -315,15 +325,56 @@ function eastVerge({ground,box,cyl}){
 
 // Small side paths beside the western lawn and the eastern end wall.
 // The little white plaques are visible but their text is illegible.
+// Three views from 祈福大道 show a pale landing between low teal panels.
+// Keep the dark transverse bands level with the garden walk. The photos
+// don't give a reliable rise for the two apparent steps.
+function twelfthLanding(W){
+  const {ground,buf,box,solid,lin}=W;
+  const mesh=buf('plain',-109,-280),stone=lin('#c2b299'),edge=lin('#87715e');
+  const p=(x,z)=>[x,ground(x,z)+.101,z];
+  for(const [i,width] of landingWidths.entries()){
+    const a=landingX+i*.605,b=a+.605,joint=i<2?.072:.014;
+    const l=landingZ-width,r=landingZ+width;
+    for(const [x,X,c] of [[a,a+joint,edge],[a+joint,b,stone]])
+      mesh.quad(p(x,l),p(x,r),p(X,r),p(X,l),up,uv,c);
+    for(const [z,dir] of [[l,-1],[r,1]]){
+      const v=(x,t)=>[x,ground(x,t)-.03,t];
+      mesh.quad(p(a,z),p(b,z),v(b,z),v(a,z),[0,0,dir],uv,edge);
+    }
+  }
+  for(const [x,z,w] of [[-109.8,-283.47,2.68],[-108.88,-278.08,1.74]]){
+    const y=ground(x,z),teal='#246a65',trim='#d6d9c9';
+    box('metal',x,y+.135,z,.078,.663,w,teal);
+    box('metal',x,y+.798,z,.113,.059,w,trim);
+    for(const side of [-1,1]){
+      const Z=z+side*w/2;
+      box('metal',x,ground(x,Z)-.04,Z,.184,y-ground(x,Z)+.97,.178,'#1c5857');
+      box('metal',x,y+.93,Z,.201,.049,.201,teal);
+      box('metal',x+side*.045,y+.233,z,.02,.559,.096,trim);
+    }
+    solid(x,z,.2,w+.2);
+  }
+  const bed=clippedRows(W,W.rng(579));
+  bed([[-110.4,-284.8],[-110.48,-283.44],[-110.5,-282.42]],'#889e62',.46,.41);
+  bed([[-108.08,-277.4],[-106.7,-277.52],[-105.7,-277.46]],'#98b675',.38,.33);
+  bed([[90.62,-285.12],[90.74,-284.35],[90.86,-283.1],[91.26,-282.46],[91.9,-282.1]],'#8ea963',.4,.41);
+  bed([[86.2,-276.48],[84.65,-276.53],[83.17,-276.94],[82.24,-276.94]],'#90324d',.57,.51);
+}
+
 function twelfthGarden(W){
   const {ground,lin,buf,box,solid}=W;
-  for(const [x,a,b,w] of [[-112.28,-287,-272,.83],[88.26,-286.8,-281.2,1.12]]){
+  twelfthLanding(W);
+  for(const [x,a,b,w] of sideWalks){
     const mesh=buf('plain',x,a),stone=lin('#bbac96'),seam=lin('#877963');
     const p=(u,z)=>[u,ground(u,z)+.098,z];
     for(let z=a;z<b;z+=.69){
       const e=Math.min(b,z+.69);
       for(const [l,r,c] of [[z,e-.013,stone],[e-.013,e,seam]])
         mesh.quad(p(x-w/2,l),p(x+w/2,l),p(x+w/2,r),p(x-w/2,r),up,uv,c);
+      for(const dir of [-1,1]){
+        const u=x+dir*w/2;
+        mesh.quad(p(u,z),p(u,e),[u,ground(u,e)-.03,e],[u,ground(u,z)-.03,z],[dir,0,0],uv,seam);
+      }
     }
   }
   for(const [x,z,face] of [[-113.47,-278.34,-1],[89.15,-282.94,1]]){
@@ -410,5 +461,9 @@ export function cuiyiWalk(W,compact){
   bambooBed(W);
   luyiStops(W);
   if(W.D.cuiyiStop)cuiyiStop(W);
-  return [scooter(W),...gardenParking(W)];
+  // Trunks on the lawn by the 580 end frame the winding path in the
+  // westward view. Explicit colour and pose preserve the estate seed.
+  return [scooter(W),...gardenParking(W),
+    {x:89.76,z:-275.93,k:0,s:.88,azimuth:1.88,stretch:1.13,c:[.89,.98,.76]},
+    {x:83.15,z:-276.92,k:0,s:.93,azimuth:5.31,stretch:1.01,c:[.81,.92,.75]}];
 }

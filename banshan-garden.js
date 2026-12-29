@@ -45,7 +45,7 @@ const basin=(x,z)=>dist([x,z],fountain)<=fountain[2];
 const stepY=i=>32.81-i*.15;
 const count=9;
 function deck(x,z){
-  if(x>1220&&x<=1222.8&&z>=240&&z<=246)return stepY(count)-.17*Math.ceil((x-1220)/.7);
+  if(x>1220&&x<=1222.8&&z>=240&&z<=246)return stepY(count)-.17*Math.min(4,Math.ceil((x-1220)/.7));
   if(z<230||z>247||x<1193||x>1220)return 0;
   if(x<=1206)return stepY(0);
   if(x>=1214)return stepY(count);
@@ -115,7 +115,38 @@ function paving({buf,ground,lin},{line,w,colour,lift}){
   }
 }
 
-function arrival({box,cyl,sign,walls,solid}){
+// One continuous brass surface for each figure instead of a stack of
+// capped cylinders. Sections run from the tail, up the neck to the bill.
+function swans({buf,lin,compact},x,y,z){
+  const metal=buf('metal',x,z),n=compact?7:11;
+  const sections=[
+    [.81,.68,.015,.012],[.53,.48,.27,.27],[.16,.36,.34,.45],
+    [-.15,.34,.38,.42],[-.39,.43,.26,.28],[-.46,.58,.165,.17],
+    [-.39,.75,.12,.12],[-.25,.95,.095,.1],[-.23,1.16,.088,.096],
+    [-.34,1.36,.108,.1],[-.49,1.425,.155,.145],[-.63,1.35,.117,.126],
+    [-.69,1.27,.065,.096],[-.792,1.19,.02,.044]
+  ];
+  for(const dir of [-1,1]){
+    const first=metal.nv;
+    for(const [i,[u,v,r,w]] of sections.entries()){
+      const a=sections[Math.max(0,i-1)],b=sections[Math.min(i+1,sections.length-1)];
+      const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy);
+      const colour=lin(i>=12?bronze:i<=2?'#e9c67d':'#c6984b');
+      for(let j=0;j<n;j++){
+        const c=Math.cos(tau*j/n),s=Math.sin(tau*j/n),nx=-dir*c*dy/d,ny=c*dx/d;
+        const k=metal.v(x+dir*(.87+u)+r*nx,y+v+r*ny,z+w*s,nx,ny,s,0,0,...colour);
+        if(i){
+          const l=first+i*n+(j+1)%n;
+          if(dir>0)metal.tri(k-n,l-n,k,l-n,l,k);
+          else metal.tri(k-n,k,l-n,l-n,k,l);
+        }
+      }
+    }
+  }
+}
+
+function arrival(env){
+  const {box,cyl,sign,walls,solid}=env;
   // Two stone terraces and nine shallow steps below the timber screens.
   const U=stepY(0),L=stepY(count);
   for(const [x,w,h] of [[1199.5,13,U],[1217,6,L]]){
@@ -134,7 +165,8 @@ function arrival({box,cyl,sign,walls,solid}){
     for(const z of [231.1,238.1])box('plain',x,h+3.64,z,w,.22,.35,bronze);
     // Guard the retaining faces, leaving both walk mouths and stairs open.
     for(const [a,b,c,d] of [[x-w/2,230,x+w/2,230],[x-w/2,247,x+w/2,247],
-      [x-w/2,230,x-w/2,240],[x+w/2,230,x+w/2,240]]){
+      [x-w/2,230,x-w/2,240],[x+w/2,230,x+w/2,240],
+      [x-w/2,246,x-w/2,247],[x+w/2,246,x+w/2,247]]){
       const n=Math.ceil(Math.hypot(c-a,d-b)/1.5);
       walls.push([a,b,c,d]);
       box('metal',(a+c)/2,h+.99,(b+d)/2,Math.abs(c-a)+.066,.07,Math.abs(d-b)+.066,bronze);
@@ -157,18 +189,7 @@ function arrival({box,cyl,sign,walls,solid}){
   cyl('metal',x,U+.392,z,r-.22,.01,'#40898f',40);
   const rim=circle(x,z,r);
   rim.forEach((p,i)=>walls.push([...p,...rim[(i+1)%rim.length]]));
-  // Small paired brass swans inferred from the launch illustration.
-  for(const dir of [-1,1]){
-    const brass='#c6984b',a=x+dir*.87;
-    cyl('metal',a,U+.4,z,.24,.46,brass,16,.56);
-    cyl('metal',a,U+.86,z,.56,.19,brass,16,.22);
-    for(let i=0;i<9;i++){
-      const t=i/8;
-      cyl('metal',a+dir*(.18*Math.sin(t*Math.PI)-.46),U+.82+t*.96,z,.117,.16,brass,10);
-    }
-    cyl('metal',a-dir*.48,U+1.74,z,.188,.25,brass);
-    box('metal',a-dir*.71,U+1.8,z,.22,.082,.11,bronze);
-  }
+  swans(env,x,U+.4,z);
   for(const v of [232.44,236.74])box('metal',1193.87,U+3.53,v,.074,.36,.074,bronze);
   box('metal',1193.87,U+2.57,234.6,.15,.96,5.31,bronze);
   sign('祈福·半山臻品',1193.78,U+3.05,234.6,-Math.PI/2,4.36,.66,{fg:'#f4db97',glow:.4});
@@ -177,10 +198,14 @@ function arrival({box,cyl,sign,walls,solid}){
 export function makeBanshanGarden(env){
   const {ground,cyl,walls}=env;
   // Plant lifts refer to the local unmodified ground at each stem.
-  const raised=plants.map((t,i)=>{
+  const raised=[];
+  for(const [i,t] of plants.entries()){
+    if(env.compact&&t.k===2&&i%14%2===0)continue;
     const [x,z,r]=pods[Math.floor(i/14)];
-    return {...t,lift:bedTop(x,z,r,ground)-ground(t.x,t.z)-.025};
-  });
+    // Use seven wider shrubs per planter on mobile.
+    const s=env.compact&&t.k===2?t.s*1.25:t.s;
+    raised.push({...t,s,lift:bedTop(x,z,r,ground)-ground(t.x,t.z)-.025});
+  }
   for(const link of links)paving(env,link);
   arrival(env);
   for(const [x,z,r] of pods){

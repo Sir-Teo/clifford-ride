@@ -12,7 +12,18 @@ export function mingwangModel(d){
   if(d.mingwang!==undefined||d.terrain?.step!==12||d.terrain.nx!==392||d.terrain.nz!==314||
     d.box?.join(',')!=='-2350,2350,-1900,1860'||!shells.every(([i,h])=>sum(d.buildings?.[i]?.[4])===h)
     ||!roads.every(([i,h])=>sum(d.roads?.[i]?.[5])===h))return d;
-  return {...d,mingwang:true};
+  // Move the generated tree row off the steps to the adjoining verge.
+  // Retain order, crown draws and colours elsewhere in the estate.
+  const edge=new Map([
+    ['7280,-7137',[7427,-7197]],['7415,-7093',[7498,-7167]],['7226,-7094',[7384,-7171]],
+    ['7334,-7142',[7419,-7153]],['7248,-7131',[7401,-7153]],['7229,-7131',[7383,-7153]]
+  ]);
+  const items=d.items.map(t=>{
+    if(t[2]>2||t[0]<7220||t[0]>7420||t[1]< -7150||t[1]> -7090)return t;
+    const spot=edge.get(t[0]+','+t[1]);
+    return spot?[...spot,t[2],t[3]]:t;
+  });
+  return {...d,items,mingwang:true};
 }
 export const crownHeights={103:178.3,104:177.45,105:177.45,106:177.45,924:177.93};
 export const plazaLevel=32.18;

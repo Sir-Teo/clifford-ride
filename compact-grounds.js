@@ -21,6 +21,8 @@ import {compactClubLobby} from './water-club.js';
 import {makeCultureClub} from './culture-club.js';
 import {makeEstatesSchool} from './estates-school.js';
 import {makeWest} from './west.js';
+import {makeMingjia} from './mingjia.js';
+import {makeBanshanGarden} from './banshan-garden.js';
 import {makeHilltop} from './hilltop.js';
 import {makeYuxiu} from './yuxiu.js';
 import {makeYuxian} from './yuxian.js';
@@ -140,6 +142,15 @@ export function compactGrounds(site){
   }
   if(D.estatesSchool)items.push(...makeEstatesSchool(e,D.estatesSchool));
   if(D.west)items.push(...makeWest(e));
+  // Keep the new stems out of the shared colour/rotation random stream.
+  const hillPlants=[];
+  function hillside(plants){
+    const rand=e.rng(5365);
+    for(const t of plants)hillPlants.push({...t,azimuth:rand()*6.28,stretch:t.k===2?1:.9+rand()*.25,
+      c:t.c??(t.k===2?[1.15,1.3,.95]:[.85,.96,.81])});
+  }
+  if(D.mingjia)hillside(makeMingjia(e,D.mingjia));
+  if(D.banshan)hillside(makeBanshanGarden({...e,compact:true}));
   if(D.hilltop)items.push(...makeHilltop(e,D.hilltop));
   if(D.yuxiu)items.push(...makeYuxiu(e,D.yuxiu));
   if(D.yuxian)items.push(...makeYuxian(e,D.areas.slice(144,148)));
@@ -221,5 +232,5 @@ export function compactGrounds(site){
       break;
     }
   }
-  return {items,blocks};
+  return {items,blocks,hillPlants};
 }

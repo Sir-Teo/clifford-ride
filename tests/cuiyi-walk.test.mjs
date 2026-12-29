@@ -66,7 +66,13 @@ function site(){
 }
 for(const compact of [true,false])test('pavilion, scooter and planting leave both directions open in '+(compact?'compact':'full'),()=>{
   const s=site(),items=cuiyiWalk(s,compact);
-  assert.equal(items.length,3);
+  assert.equal(items.length,5);
+  const crowns=items.filter(t=>t.k===0);
+  assert.equal(crowns.length,2);
+  for(const tree of crowns){
+    assert.ok(W.roadGap(tree.x,tree.z)>.8&&W.inside(estate,tree.x,tree.z));
+    assert.ok(tree.c&&Number.isFinite(tree.azimuth)&&tree.stretch>0);
+  }
   const [bike]=items;
   assert.equal(bike.k,5);
   assert.ok(s.mesh.tile.nv>=128&&s.mesh.white.nv>=300);
@@ -101,9 +107,41 @@ for(const compact of [true,false])test('pavilion, scooter and planting leave bot
       assert.ok(lift>.085&&Math.abs(lift-last)<.021,[d,x,z,last,lift].join());
       last=lift;
       for(const [X,Z] of plants)if(Math.abs(X/10-x)<1)assert.ok((X/10-x)**2+(Z/10-z)**2>1,[r.i,d,x,z,X,Z].join());
+      for(const tree of crowns)assert.ok(Math.hypot(tree.x-x,tree.z-z)>1);
       for(const [X,Z,w,h] of s.posts)assert.ok(Math.abs(X-x)>w/2+.54||Math.abs(Z-z)>h/2+.54);
       assert.ok(Math.abs(x-bike.x)>1.26||Math.abs(z-bike.z)>.85);
     }
+  }
+});
+
+test('579 paving heights reach both side paths and stop at the Twelfth Street fence',()=>{
+  const s=site();
+  cuiyiWalk(s,true);
+  const apron=s.mesh.plain,h=.098;
+  for(const [x,a,b,w] of [[-112.28,-287,-272,.83],[88.26,-285.4,-281.2,1.12]]){
+    let tiles=0;
+    for(let i=0;i<apron.nv;i++){
+      const [u,y,z]=apron.P.subarray(3*i,3*i+3);
+      // The east edge of the western spur also carries the landing.
+      if(Math.abs(u-x+w/2)>.0001||z<a-2||z>b+.005||y<W.ground(u,z))continue;
+      assert.ok(z>=a-.0001);
+      assert.ok(Math.abs(y-W.ground(u,z)-h)<.0001);
+      tiles++;
+    }
+    assert.ok(tiles>=24);
+    for(let z=a+.001;z<b;z+=.07){
+      for(const t of [-.41,0,.41]){
+        const u=x+w*t;
+        assert.equal(cuiyiWalkLift(u,z),h);
+        for(const [X,Z,d,l] of s.posts)assert.ok(Math.abs(u-X)>d/2+.29||Math.abs(z-Z)>l/2+.29);
+      }
+    }
+    assert.equal(cuiyiWalkLift(x,a-.01),0);
+  }
+  for(const [x,z,w] of [[-109.8,-283.47,2.68],[-108.88,-278.08,1.74]]){
+    assert.ok(s.posts.some(([u,v,a,b])=>u===x&&v===z&&a===.2&&b===w+.2));
+    assert.equal(cuiyiWalkLift(x,-280.54),.101);
+    assert.equal(cuiyiWalkLift(x,z),0);
   }
 });
 

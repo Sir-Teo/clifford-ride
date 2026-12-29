@@ -29,3 +29,19 @@ Two approaches lead from the eastern pavement and turning head of 福宁路. A p
 The paired brass swans, small ornamental basin and warm-coloured pergolas interpret the [project illustration](https://img.house730.com/2023/05/16/739ab2d46ad149369e1e0e1c590c954c.jpeg?x-oss-process=style/1080xauto_f2.webp) and the [launch description of a swan water garden](https://www.sohu.com/a/587341640_100116740). Neither source establishes the as-built basin position or status. Bed shapes, planting, lettering and step dimensions are design estimates. The shared ground surface remains unchanged.
 
 [The garden tests](../tests/banshan-garden.test.mjs) check paths at the three landings, school and roadway clearance, stair heights and planting positions against the game terrain.
+
+## From 福宁路 to the three entrance doors
+
+[Start at the garden](../index.html#survey/1180/243/88/-4/66/2.3), cross the timber-shaded court, then follow the pale paths to [1栋](../index.html#survey/1179/277/127/8/62/2.15), [2栋](../index.html#survey/1232/340/310/6/66/2.3) and [3栋](../index.html#survey/1112/365/136/9/65/2.2). The mobile build previously applied walking heights to bare turf. Both profiles now show the landings, garden, planting beds and three numbered entrances. The [door thresholds](../banshan-entry.js) use the dimensions of each visible tread and allow rising ground to cover the downhill ends.
+
+Compare the earlier [construction view][construction] with the [completed court][court] and [southern return][south]. The [local imagery record][local] gives 2 April 2025 for the later capture, with 0.5 m pixels and 8.47 m reported horizontal accuracy. The current World Imagery mosaic matched that release here. From the game origin a WGS84 projection of the upper basin gives about 113.33470° E, 22.96308° N. Use the school sports grounds west of the three towers to align the views. The nearby [Baidu panorama from 2017][old-road] predates construction.
+
+The imagery distinguishes the pale perimeter from the terracotta inner branches. The exact door positions, tread heights and east-facing end of the garden are estimates. The compact tower uses one strip per stack of balconies or windows. The fins, roof frames and centre grille follow the same side of the building as the full model. No additional facade image is loaded.
+
+[The browser check](../tests/estate-east.cjs) climbs to each door and returns to the same path. It also tests the separate [名家 kindergarten approach](mingjia-evidence.md). Combined walking distance is 705.69 m, including returns. [Geometry checks](../tests/banshan-entry.test.mjs) cover the footprints, landing heights, roof frames and reduced planting.
+
+[construction]: https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227768/427199
+[court]: https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227768/427199
+[south]: https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227770/427198
+[local]: https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r12/MapServer/4/query?geometry=113.3337%2C22.9614%2C113.3352%2C22.9633&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=SRC_DATE,SRC_RES,SRC_ACC&returnGeometry=false&f=json
+[old-road]: https://map.baidu.com/@12617876.14,2610899.71,19z#panoid=09004800121705021659238129B&panotype=street

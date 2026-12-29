@@ -22,3 +22,7 @@ The original 70 × 38 m rectangle covered the courtyard. Four outlines now follo
 The radial feature is interpreted as an open shade and the pale lobed area as decorative paving. The precise play equipment, track location, trees, boundary railings and entrance stairs are inferred. Terraces accommodate the hill without changing road or ground elevations. The approach meets the west pavement. The original record stays in the source array.
 
 Run `node --test tests/mingjia.test.mjs` to check the source guard, roof and road clearances, entry detail and ground contact.
+
+## Road to entrance on mobile
+
+Compare [the approach](../index.html#survey/954/-630/201/6/68/2.6) to the school photograph above. The projecting blue bay, white mullions, pair of dark name bands, lavender spandrels, clipped beds and the red track behind the main wing now appear in both graphics profiles. The compact renderer replaces the four plain shells while retaining their map outlines. [The browser walk](../tests/estate-east.cjs) crosses the apron from the west, climbs the 21 visible steps to the 47.2 m game landing and walks back down. The riser count, planting, exact glazing and route from the street are inferred. The profile photo establishes the entrance treatment. The Clifford School films cover another site.

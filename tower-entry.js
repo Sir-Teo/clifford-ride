@@ -157,7 +157,9 @@ export function lobbyPlates(names,g){
   return uv;
 }
 
-export function buildLobby(entry,box,buf,uv,ground){
+export const lobbyRisers=({y,low})=>Math.min(5,Math.max(1,Math.ceil((y-low)/.16)));
+
+export function buildLobby(entry,box,buf,uv,ground,sign){
   if(entry.horizon)return horizonDoors(entry,box,buf,uv);
   if(entry.yihuOne||entry.yihuDrive)return oneDoor(entry,box,buf,uv,ground);
   const {x,z,dx,dz,half,depth,length,y,name,low,base}=entry;
@@ -171,7 +173,7 @@ export function buildLobby(entry,box,buf,uv,ground){
     block(s,h+.08,.115,w,.12,.04,dark,'metal');
   };
   // Stone treads extend down through the sampled terrain on the downhill side.
-  const rise=y-low,count=Math.min(5,Math.max(1,Math.ceil(rise/.16)));
+  const rise=y-low,count=lobbyRisers(entry);
   for(let j=0;j<count;j++){
     const d=depth-.265*j;
     block(0,-rise-.25,d/2,half*2-.12,.25+rise*(j+1)/count,d,j===count-1?trim:'#9e978c');
@@ -212,7 +214,8 @@ export function buildLobby(entry,box,buf,uv,ground){
   block(0,2.53,1,half*2,.23,2,trim);
   block(0,2.76,.93,half*2-.12,.08,1.86,stone);
   block(0,2.29,2,1.25,.54,.09,bronze,'metal');
-  buf('blockNumber',x,z).quad(point(-.595,2.31,2.052),point(.595,2.31,2.052),
+  if(sign)sign(name,...point(0,2.56,2.052),angle,1.19,.5,{bg:'#163c3a',fg:'#ffe8b1',glow:.82,pixelsPerMetre:84});
+  else buf('blockNumber',x,z).quad(point(-.595,2.31,2.052),point(.595,2.31,2.052),
     point(.595,2.81,2.052),point(-.595,2.81,2.052),[-dz,0,dx],uv.get(name),[1,1,1]);
   if(base-y>1.1)pane(0,2.97,span*2,base-y-.36);
 }

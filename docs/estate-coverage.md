@@ -14,6 +14,17 @@ The [月明轩 roof](yueming-annex.md) recovered a missing building. Another pas
 
 The two recovered roof matches account for six original outlines. The remaining 60 are still listed as unmatched. Many fall on walks and green space or belong to dedicated station models.
 
+## From the hill gardens to the south side
+
+| Route | Walk or drive to check | Remaining uncertainty |
+| --- | --- | --- |
+| [半山臻品](banshan-evidence.md#from-福宁路-to-the-three-entrance-doors) | Leave 福宁路, pass the swans, cross both terraces and follow the paths to the three numbered doors. | Imagery confirms the branches. The door positions and sculpture design are estimates. |
+| [祈福名家幼儿园](mingjia-evidence.md#road-to-entrance-on-mobile) | Walk from the west apron up to the entrance bay. Both profiles retain two open courts. | The entrance elevation is photographed. Its compass direction remains uncertain. |
+| [名望天下](mingwang.md#walk-from-the-south-entrance-to-the-rear-lane) | Walk from 616 up the steps, through the retail level to 615 and back. Cars stay off both stairways. | The 2024 plan gives plaza and court outlines. Stair dimensions follow the game terrain. |
+| [Garden walk 579](cuiyi-walk.md#two-raised-surfaces) | Cross the screened landing, try both branches and continue to 绿怡东路. | The low screens appear in 2017 views. Their current condition is unclear. |
+| [康怡居 447](kangyi-arc.md) and [619](kangyi-pool.md) | Turn off 617, circle the fountain between the two parking arcs and pass the fenced pool to the east. | The southern walk, roof position and fence spacing are estimated. |
+| [福怡路 and 湖景一街](fuyi-island.md) | Follow the chevrons around 648 beside the fire station. | Dated views show planting. The paved margin remains wider in the game. |
+
 ## Residential corners and the southern waterfront
 
 | Route | In the game | Evidence limit |

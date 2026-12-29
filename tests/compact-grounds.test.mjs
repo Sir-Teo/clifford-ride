@@ -46,7 +46,7 @@ test('surveyed campuses register real apertures and reuse the compact roof table
     W.tops.push(...roofs);
     W.makeWater(scene);
     const site=compactSite(scene);
-    const {blocks,items}=compactGrounds(site);
+    const {blocks,items,hillPlants}=compactGrounds(site);
     assert.equal(W.tops.length,roofs.length);
     // Replace five inward faces on each of the three northern 599
     // projections. Keep all back walls and the compact floor exports.
@@ -69,7 +69,16 @@ test('surveyed campuses register real apertures and reuse the compact roof table
     // The uphill court now includes the entrance and the two school wings.
     // Both 祈福半山幼儿园 wings have real windows and an entrance.
     // Both low western buildings in 山泉居 also replace generic shells.
-    assert.equal(roofs.length-blocks.length,879);
+    // The four Mingjia outlines retain navigation and lose only the stock shell.
+    assert.equal(roofs.length-blocks.length,883);
+    assert.equal(W.D.mingjia.plan.length,4);
+    for(const b of W.D.mingjia.plan){
+      const ring=W.pts(b[4]);
+      assert.equal(roofs.filter(t=>t.p.join()===ring.join()).length,1);
+      assert.ok(!blocks.some(t=>t.p.join()===ring.join()));
+    }
+    assert.ok(W.walls.some(w=>w.join()==='1206,240.07,1214,240.07'));
+    assert.ok(hillPlants.some(t=>t.x===1178.5&&t.z===237&&t.k===0&&Number.isFinite(t.azimuth)));
     assert.ok(roofs.some(t=>t.academy===5779)&&!blocks.some(t=>t.academy===5779));
     assert.equal(W.mats.academyPane.map.image.width,96);
     assert.equal(W.mats.academyQuiet.map,W.mats.academyPane.map);

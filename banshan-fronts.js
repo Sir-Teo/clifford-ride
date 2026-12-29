@@ -191,3 +191,52 @@ export function banshanEnd(env,s,{p,hi,k,stacks}){
     }
   }
 }
+
+// Mobile uses a repeating sheet on each window/balcony stack. Model the
+// service shaft, open roof frames and end walls once for all 32 storeys.
+export function compactBanshan(t,B,R,lin){
+  if(t.st!==2||t.floors!==levels||Math.abs(t.top-t.lo-roof-1.4)>.001)return;
+  const index=1138+plans.findIndex(([n])=>t.name===n+'栋');
+  if(index<1138)return;
+  const ring=t.p.flat().map(v=>Math.round(v*10));
+  if(t.p.some(([x,z],j)=>x!==ring[j*2]/10||z!==ring[j*2+1]/10))return;
+  const ends=banshanProfile(index,[2,levels,1,t.name,ring],'祈福·半山臻品');
+  if(!ends)return;
+  const env={buf:m=>m==='pane'?B:R,lin:c=>c==='glass'?[1.4,1.42,1.46]:lin(c)};
+  return function edge(i,bottom){
+    const {school,forest,side,nb,stacks}=ends[i];
+    const {L,panel,slab,box,side:returnFace}=skin(env,t.p,i,t.lo),w=L/nb;
+    const door=t.lobby?.edge===i;
+    // A continuous masonry wall also screens the landscape behind it.
+    panel(0,L,bottom-t.lo,roof+1.4,0,white);
+    if(door||L>5)panel(0,L,bottom-t.lo,pitch,.012,door?'#cdc4b4':'#adb1af');
+    if(!door&&L>5)panel(.3,L-.3,.16,pitch-.27,.026,panes[i%5]);
+    if(!school&&!forest&&!side&&L<=5)return true;
+    for(let j=0;j<nb;j++){
+      const a=j*w,b=a+w,balcony=stacks.includes(j);
+      if(school&&j===3){
+        panel(a+.09*w,a+.19*w,pitch,roof,.04,steel);
+        panel(a+.36*w,a+.82*w,pitch,roof,.04,'#565959');
+        for(let k=0;k<3;k++)panel(a+(.39+.16*k)*w,a+(.42+.16*k)*w,pitch,roof,.06,shade);
+        box(a-1,b+1,roof+1.4,roof+3.87,-5.63,-.56,white);
+        panel(a-.5,b+.5,roof+1.45,roof+3.69,-.53,steel);
+      }else{
+        const u=balcony?1:0,id=(wallSeed(index,i,j)&65520)+(balcony?11:13);
+        panel(a,b,pitch,roof,.028,'glass','pane',[[u,1],[u+1,1],[u+1,32],[u,32]],id);
+        // A thin double-sided return plus a cap reads as a projecting fin.
+        if(balcony)for(const u of [a+.255,b-.255]){
+          const d=side?.9:1.43;
+          panel(u-.065,u+.065,pitch,roof,d,white);
+          returnFace(u,pitch,roof,0,d,u-a<w/2?-1:1,white);
+        }
+      }
+      if((school||forest)&&(j===0||j===nb-1||school&&j===3)){
+        const h=roof+(j===3?4.32:school?3.72:3.14),depth=j===3?5.8:2.36;
+        for(const u of [a+.16,b-.4])panel(u,u+.24,roof+1.4,h,-.38,white);
+        panel(a,b,h,h+.27,-.38,white);
+        slab(a,b,h+.27,-depth,-.38,1,chalk);
+      }
+    }
+    return true;
+  };
+}

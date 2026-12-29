@@ -31,10 +31,10 @@ export function onShoreWalk(x,z){
 // The common tower landing ends at 5.45 m. On these deeper lawns the
 // pedestrian pavement continues to the kerb. Stop at the nearer edge
 // where the wall and kerb diverge. Clip the short aprons on bends.
-export function shoreEntries({D,roads,ground,pts,inside,tops,towerTops,compact}){
+export function shoreEntries({D,roads,ground,pts,inside,tops,towerTops,compact,entryFor}){
   let entries;
   if(compact){
-    const entry=lobbyIndex(D,roads,{ground,pts,inside});
+    const entry=entryFor??lobbyIndex(D,roads,{ground,pts,inside});
     const byPoint=new Map(towerTops.filter(t=>t.st===2).map(t=>[t.p[0].join(','),t]));
     entries=[];
     for(let i=1124;i<=1153;i++){
