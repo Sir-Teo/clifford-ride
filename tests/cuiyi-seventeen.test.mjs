@@ -5,6 +5,7 @@ import roofs from '../data/compact.json' with {type:'json'};
 import * as W from '../world.js';
 import {hedgeWalk,hedgeBlocked} from '../hedge-walk.js';
 import {northDoors17,opening17,seventeenVerge,seventeenPole} from '../cuiyi-seventeen-east.js';
+import {gardenCar} from '../garden-cars.js';
 import {roadIndex,seg} from '../navigation.js';
 import {signSites} from '../street-signs.js';
 import {courtStair} from '../cuiyi-stairs.js';
@@ -69,8 +70,8 @@ test('Nine paired walkups share the tiled entrances, iron landings and original 
   for(const [x,z] of buildings.walls)if(x>=-71.45&&x< -30)assert.ok(z< -554||z> -550.3);
 });
 
-test('All sixteen cars clear both ride lines at a 69 cm offset through the bend and angled bays',()=>{
-  assert.equal(cars.length,16);
+test('All seventeen cars clear both ride lines at a 69 cm offset through the bend and angled bays',()=>{
+  assert.equal(cars.length,17);
   const poles=[...extra,...photo].filter(t=>t.k<2);
   for(const [X,Z,k] of W.D.items){
     const x=X/10,z=Z/10;
@@ -135,12 +136,17 @@ test('three east entrances in each direction leave the original street-side and 
 
 test('the photographed pickup, eight cars and scooters fit the angled bays and leave the garden gaps open',()=>{
   const east=extra.filter(t=>t.x>0);
-  assert.equal(east.filter(t=>t.k===4).length,8);
+  assert.equal(east.filter(t=>t.k===4).length,9);
   assert.equal(east.filter(t=>t.k===5).length,4);
-  const frames=east.map(({x,z,s,k})=>({x,z,c:Math.cos(s),s:Math.sin(s),w:k===4?1.2:.42,l:k===4?2.6:.88,k}));
-  const truck=court.solids.find(([, , , ,a])=>a===-.82);
+  const frames=east.filter(t=>!t.vehicle).map(({x,z,s,k})=>({x,z,c:Math.cos(s),s:Math.sin(s),w:k===4?1.2:.42,l:k===4?2.6:.88,k}));
+  const truck=east.find(t=>t.vehicle==='coveredPickup');
   assert.ok(truck);
-  const [x,z,w,d,a]=truck;
+  assert.ok(!court.solids.some(([x,z])=>x===truck.x&&z===truck.z));
+  const {x,z,s:a}=truck,w=1.86,d=4.05;
+  const mesh=gardenCar(truck.vehicle);
+  assert.ok(mesh.children.length<=10);
+  assert.ok(mesh.children.reduce((n,m)=>n+m.geometry.attributes.position.count/3,0)<=864);
+  assert.deepEqual(truck.axles,{front:1.231,rear:-1.26,half:.726});
   frames.push({x,z,w:w/2,l:d/2,s:Math.sin(a),c:Math.cos(a)});
   for(const t of frames){
     const {x,z,c,s,w,l,k}=t;

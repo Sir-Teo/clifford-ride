@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
 import {spatialHash,roadIndex} from '../navigation.js';
-import {carAccess,closestCar} from '../car-access.js';
+import {carAccess,closestCar,seatPath} from '../car-access.js';
 import {driver} from '../player-drive.js';
 import {selectBand,bandBounds} from '../distance.js';
 import {duplicateBay} from '../parking-clearance.js';
@@ -153,4 +153,25 @@ test('compact returned cars recover just the plate faces and share their indices
   assert.equal(a.geometry.attributes.position,low.attributes.position);
   assert.equal(low.index.count,24);
   assert.deepEqual([...a.geometry.index.array],[...low.index.array,...full.index.array.slice(0,12)]);
+});
+
+test('a direct tap can select the second car and never resolves to a different car on a miss',()=>{
+  const {access,item,things}=context();
+  const p={x:-8,z:2,h:0};
+  const next={x:-5.4,z:0,s:0,k:4,spec:{k:0},matrix:new T.Matrix4().makeTranslation(-5.4,0,0)};
+  put(things,next);
+  const aim=x=>new T.Raycaster(new T.Vector3(x,5,0),new T.Vector3(0,-1,0));
+  assert.equal(access.nearby(p).parked,item);
+  assert.equal(access.nearby(p,null,aim(-5.4)).parked,next);
+  assert.equal(access.nearby(p,null,aim(-8)).parked,item);
+  assert.equal(access.nearby(p,null,aim(-6.7)),undefined);
+});
+
+test('door checks include walls outside the midpoint cell at either end of the return shortcut',()=>{
+  const h=spatialHash(12),clear=()=>false;
+  h.put(9,-3,11,3,[10,-2,10,2]);
+  assert.equal(seatPath({x:9,z:0},16,0,h,clear),false);
+  assert.equal(seatPath({x:16,z:0},9,0,h,clear),false);
+  assert.equal(seatPath({x:9,z:3},16,3,h,clear),true);
+  assert.equal(seatPath({x:9,z:3},16,3,h,x=>x>14),false);
 });

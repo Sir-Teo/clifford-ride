@@ -46,6 +46,12 @@ export function silverTrim({buf,ground,mats,roadY,roads},car){
   const local=([u,y,v])=>[0,1,2].map(i=>[x,h,z][i]+right.getComponent(i)*u+
     up.getComponent(i)*y+f.getComponent(i)*v);
   mats.walkTrim=glazing();
+  // These photo details belong to this parked pose only. Skip the entire
+  // trim batch when its hatch leaves, including in the shadow pass.
+  let enabled=true;
+  Object.defineProperty(mats.walkTrim,'visible',{
+    get:()=>enabled&&!car.taken,set:v=>{enabled=v}
+  });
   const b=buf('walkTrim',x,z);
   const silver=[.45,.436,.422],glass=[.034,.038,.043],black=[.087,.079,.072];
   function pane(points,tint,n){

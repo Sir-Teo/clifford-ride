@@ -81,9 +81,12 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
   let car,active=false,orbit=0,tilt=0,hold=0,arm=7.65,yaw=0;
   let width=model.halfWidth,length=model.halfLength,offsets=[0,length-.78,.78-length];
   let spec,apron;
-  function nearby(p){
+  function nearby(p,ray){
     if(active)return;
-    return access?.nearby(p,car)??(car&&close(p,car)<8?car:undefined);
+    const target=access?.nearby(p,car,ray);
+    if(target||ray)return target;
+    // The longer return distance for the last car still stops at walls.
+    if(car&&close(p,car)<8&&(!access?.reachable||access.reachable(p,car.x,car.z,car)))return car;
   }
   // A disc centred on a sample, with radius equal to the unused lane
   // margin, is inside that same constant-width road capsule. Reuse only
@@ -119,9 +122,16 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
   }
   // A drive from the aerial map starts in the nearest unobstructed lane.
   // Look both ways along each candidate street before trying a wider ring.
-  function start(pos){
-    if(car&&close(pos,car)<8)return car;
-    if(close(pos,schoolDrive)<2&&clear(schoolDrive.x,schoolDrive.z,schoolDrive.h))return schoolDrive;
+  function start(pos,onFoot){
+    // A walker already tried the door. Only aerial Drive can resume
+    // the last car directly, without a pedestrian path to its seat.
+    const returning=car&&close(pos,car)<8;
+    if(!onFoot&&returning)return car;
+    // The previous body does not join the parking grid until a new
+    // seat is selected. Don't spawn a second car through it or its fence.
+    const available=p=>clear(p.x,p.z,p.h)&&(!returning||
+      ((spec?.quick||close(p,car)>length+2.8)&&(!access?.reachable||access.reachable(pos,p.x,p.z,p))));
+    if(close(pos,schoolDrive)<2&&available(schoolDrive))return schoolDrive;
     const seen=new Set();
     let best,distance=Infinity;
     for(const radius of [0,18,43,85,150,260,440]){
@@ -141,7 +151,7 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
               const p={x:x-dir*tz*o,z:z+dir*tx*o,h};
               const score=close(pos,p)+Math.abs(offset-o)*1.6+
                 (pos.h==null?0:1.8*(1-Math.cos(h-pos.h)));
-              if(score>=distance||!clear(p.x,p.z,h))continue;
+              if(score>=distance||!available(p))continue;
               best=p;distance=score;
             }
           }
@@ -173,11 +183,12 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
     model.lighting.parked=!active;
     model.update({...car,travel,night,dt});
   }
-  function enter(player,pos,night){
+  function enter(player,pos,night,ray){
     if(active)return false;
-    const target=pos===player&&nearby(pos);
+    const target=pos===player&&nearby(pos,ray);
+    if(ray&&!target)return false;
     const previous=apron;apron=null;
-    const spot=target||start(pos);
+    const spot=target||start(pos,pos===player);
     if(!spot){apron=previous;return false}
     if(spot===car)apron=previous;
     else if(access){
@@ -223,10 +234,14 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
     // Try beside the front doors first, then the back doors and bumpers.
     for(const [side,along] of [[door,.44],[-door,.44],[door+.11,-1],[-door-.11,-1],[0,-end],[0,end],[door,1.4],[-door,1.4],[door,-1.7],[-door,-1.7],[.85,end],[-.85,end],[.85,-end],[-.85,-end]]){
       const X=x+c*side+s*along,Z=z+s*side-c*along;
-      if(!clearFoot(X,Z,.36)||blocked(X,Z)||inWater(X,Z)||Math.abs(surf(X,Z)-car.y)>.62||
-        veh.some(v=>v.x!=null&&vehicleContact(X,Z,v)))continue;
+      if(!clearFoot(X,Z,.36)||blocked(X,Z)||inWater(X,Z))continue;
+      const y=surf(X,Z);
+      if(Math.abs(y-car.y)>.62||veh.some(v=>v.x!=null&&vehicleContact(X,Z,v)))continue;
+      // Check from the proposed standing point back to the seat.
+      // An empty patch behind a railing is not a working door.
+      if(access?.reachable&&!access.reachable({x:X,y,z:Z},x,z,car))continue;
       park();
-      Object.assign(player,{x:X,z:Z,h,y:surf(X,Z),dx:0,dz:0,v:0,tunnel:null,on:nearRoad(X,Z)});
+      Object.assign(player,{x:X,z:Z,h,y,dx:0,dz:0,v:0,tunnel:null,on:nearRoad(X,Z)});
       return true;
     }
     return false;
@@ -243,6 +258,9 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
   function orbitBy(dx,dy){
     orbit=turn(orbit+dx*.005);tilt=clamp(tilt+dy*.0035,-.18,.55);hold=.96;
   }
+  // While stopped, the camera arm may still be easing. Its obstruction
+  // distance only depends on the ray and static terrain/buildings.
+  let eyeX,eyeY,eyeZ,eyeAngle,eyeRange,limit;
   function camera(dt,aspect,zoom){
     hold=Math.max(0,hold-dt);
     if(!hold&&Math.abs(car.v)>.3){
@@ -251,12 +269,14 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
     yaw+=turn(car.h-yaw)*(1-Math.exp(-dt*8.8));
     const a=yaw+orbit,s=Math.sin(a),c=Math.cos(a);
     const desired=(7.65+Math.abs(car.v)*.092+Math.max(0,1-aspect)*3.1)*zoom;
-    let length=desired;
-    for(let d=1.8;d<desired;d+=.36){
-      const x=car.x-s*d,z=car.z+c*d;
-      if(blocked(x,z)||ground(x,z)>car.y+1.9+d*.23){length=d-.5;break}
+    if(car.x!==eyeX||car.y!==eyeY||car.z!==eyeZ||a!==eyeAngle||desired!==eyeRange){
+      eyeX=car.x;eyeY=car.y;eyeZ=car.z;eyeAngle=a;eyeRange=limit=desired;
+      for(let d=1.8;d<desired;d+=.36){
+        const x=car.x-s*d,z=car.z+c*d;
+        if(blocked(x,z)||ground(x,z)>car.y+1.9+d*.23){limit=d-.5;break}
+      }
     }
-    arm=Math.min(length,arm+(length-arm)*(1-Math.exp(-dt*5)));
+    arm=Math.min(limit,arm+(limit-arm)*(1-Math.exp(-dt*5)));
     const x=car.x-s*arm,z=car.z+c*arm;
     const y=Math.max(ground(x,z)+1.01,car.y+1.54+arm*(.246+tilt));
     return {x,y,z,tx:car.x+s*3.3,ty:car.y+1.1,tz:car.z-c*3.3};

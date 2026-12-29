@@ -35,7 +35,7 @@ async function check(touch){
         return pixels;
       }
       const rows=[];
-      for(const vehicle of ['lemonHatch','darkPickup','xueyuanVan','flatbed','roadster','saloon','green4x4','glc350','qx80']){
+      for(const vehicle of ['lemonHatch','darkPickup','xueyuanVan','flatbed','roadster','saloon','green4x4','glc350','qx80','coveredPickup']){
         model.select({vehicle,body:gardenCar(vehicle)});
         const {half,front,radius}=model.axles;
         camera.position.set(half+4*radius,radius+.08,front+.24);

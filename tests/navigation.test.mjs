@@ -22,7 +22,8 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {junctions} from '../data/junctions.js';
 import * as W from '../world.js';
-import {cruiseRoad,rideable,mapPlaces,roadIndex,withinRoadDistance} from '../navigation.js';
+import {laneWidth} from '../kornville-lane.js';
+import {cruiseRoad,rideable,mapPlaces,roadIndex,seg,withinRoadDistance} from '../navigation.js';
 
 const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url)));
 W.setData(data);
@@ -275,4 +276,37 @@ test('southbound traffic can enter the gate circle, without a reverse turn up th
   assert(advance(f,.1,cruiseRoad,()=>0,true));
   assert.equal(f.r,ring);
   assert.equal(f.dir,1);
+});
+
+test('nearest road preserves projected edge, station, tangent and first-hit ties',()=>{
+  const {roadH,nearRoad}=roadIndex(W.roads);
+  // Reference search deliberately computes every candidate, even at
+  // intersections where a wider road beats the closest centre line.
+  function check(x,z,ok){
+    let best=null;
+    for(const [a,b,r,k] of roadH.get(x,z)){
+      if(ok&&!ok(r))continue;
+      const [d,u,v,t]=seg(x,z,a,b),e=d-(r.widths?laneWidth(u):r.w)/2;
+      if(!best||e<best.e)best={e,d,x:u,z:v,r,at:r.L[k-1]+t*(r.L[k]-r.L[k-1]),
+        tx:b[0]-a[0],tz:b[1]-a[1]};
+    }
+    const found=nearRoad(x,z,ok);
+    assert.equal(found?.r,best?.r);
+    assert.deepEqual(found,best);
+  }
+  for(const r of W.roads){
+    const [x,z]=r.p[0];
+    check(x,z);
+    check(x+1.75,z-2.25,cruiseRoad);
+    if(r.widths)for(const [u,v] of r.p)check(u+.12,v+1.1);
+  }
+  check(5000,-5000);
+  const a={i:0,w:4,p:[[0,0],[0,0],[5,0]],L:[0,0,5]},b={...a,i:1};
+  const index=roadIndex([a,b]),calls=[];
+  const hit=index.nearRoad(0,0,r=>{calls.push(r);return true});
+  assert.equal(hit.r,a);
+  assert.equal(hit.tx,0);
+  assert.deepEqual(calls,[a,a,b,b]);
+  assert.equal(index.nearRoad(0,0,r=>r!==a).r,b);
+  assert.equal(index.nearRoad(0,0,()=>false),null);
 });

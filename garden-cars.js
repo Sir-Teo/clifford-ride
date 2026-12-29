@@ -1,3 +1,4 @@
+import {coveredPickup} from './cuiyi-pickup.js';
 import {lemonHatch,darkPickup} from './xueyuan-parking.js';
 import {xueyuanVan} from './xueyuan-van.js';
 import {rackTruck} from './qingyi-flatbed.js';
@@ -13,6 +14,7 @@ import {qx80} from './qx80.js';
 // The vehicle root is on the tyre contact plane. Keep the world matrix
 // shared with the collision pose and with the distant car silhouettes.
 const finishes={
+  canvas:[0x777035,.89,0],stripe:[0xc42423,.42,.06],
   rubber:[0x1d2024,.86,0],dark:[0x222429,.54,.18],black:[0x111416,.22,.31],
   alloy:[0xbec3c7,.3,.58],chrome:[0xededeb,.19,.69],brake:[0x737778,.65,.53],
   caliper:[0x45464a,.4,.5],glass:[0x18232e,.155,.39],red:[0xa51124,.24,.25],
@@ -94,6 +96,7 @@ function glazing(street,level){
   };
 }
 const models={
+  coveredPickup:{name:'十七街 covered pickup',build:coveredPickup,paint:0xb6b7b1,row:.5},
   lemonHatch:{name:'学院路 yellow hatchback',build:lemonHatch,paint:0xffea22,row:.5},
   darkPickup:{name:'十六街 double cab',build:darkPickup,paint:0x18272e,row:.5},
   xueyuanVan:{name:'学院路 silver van',build:xueyuanVan,paint:0x9da7b0,row:.5},

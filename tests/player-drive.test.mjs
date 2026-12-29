@@ -110,3 +110,80 @@ test('residential service streets and their short links admit drivers without ch
     assert(!drivingStreet({...service,...edge}));
   }
 });
+
+function streetDriver(){
+  const road={p:[[0,50],[0,-200]],L:[0,250],len:250,w:10,c:4};
+  const {nearRoad}=roadIndex([road]);
+  const player={...car(),dist:0,y:0};
+  const model={halfWidth:.97,halfLength:2.39,root:{},lighting:{},update(){},select(){}};
+  const access={nearby(){},reachable:open,starter:()=>({quick:true,k:0}),take:t=>({k:t.k}),leave(){}};
+  const checks={blocks:0,ground:0};
+  const d=driver({model,access,nearRoad,clearFoot:open,veh:[],blocked(){checks.blocks++;return false},
+    inWater:()=>false,ground(){checks.ground++;return 0},lift:()=>0,surf:()=>0,trafficOffset:()=>0});
+  return {d,player,access,checks};
+}
+
+test('a missed tap never starts a car, including a nearby car just left by the player',()=>{
+  const {d,player,access}=streetDriver();
+  const ray={};
+  let hit;
+  access.nearby=(p,own,r)=>{
+    assert.equal(p,player);
+    assert.equal(r,ray);
+    return hit;
+  };
+  assert.equal(d.enter(player,player,0,ray),false);
+  assert.equal(d.car,undefined);
+  hit={x:1.8,z:0,h:0,k:4};
+  assert.ok(d.enter(player,player,0,ray));
+  assert.equal(d.car.k,4);
+  assert.ok(d.exit(player));
+  const parked=d.car;
+  hit=undefined;
+  assert.equal(d.nearby(player,ray),undefined);
+  assert.equal(d.enter(player,player,0,ray),false);
+  assert.equal(d.car,parked);
+  assert.equal(d.active,false);
+});
+
+test('an empty patch beyond a railing cannot serve as a door or a shortcut back to the seat',()=>{
+  const {d,player,access}=streetDriver();
+  assert.ok(d.enter(player,player,0));
+  const parked=d.car;
+  access.reachable=(p,x,z,source)=>source===parked&&p.x<x;
+  assert.ok(d.exit(player));
+  assert.ok(player.x<parked.x);
+  assert.equal(d.nearby(player),parked);
+  player.x=parked.x+2;
+  assert.equal(d.nearby(player),undefined);
+  assert.equal(d.enter(player,player,0),false);
+  assert.equal(d.car,parked);
+  // With an unbroken line, ordinary Drive still resumes the same car.
+  player.x=parked.x-5;
+  assert.equal(d.nearby(player),parked);
+  assert.ok(d.enter(player,player,0));
+  assert.equal(player.x,parked.x);
+  access.reachable=()=>false;
+  assert.equal(d.exit(player),false);
+  assert.equal(d.active,true);
+});
+
+test('a stationary follow arm keeps easing without tracing the same obstruction ray',()=>{
+  const {d,player,checks}=streetDriver();
+  assert.ok(d.enter(player,player,0));
+  const camera=(aspect=.5,zoom=1)=>d.camera(.05,aspect,zoom);
+  const first=camera(),before={...checks};
+  for(let i=0;i<30;i++)camera();
+  assert.equal(checks.blocks,before.blocks);
+  assert.equal(checks.ground-before.ground,30); // still check height at the moving eye
+  assert.ok(camera().z>first.z);
+  const changed=f=>{
+    const n=checks.blocks;f();assert.ok(checks.blocks>n+5);
+  };
+  changed(()=>camera(1.5));
+  changed(()=>camera(1.5,1.1));
+  d.orbitBy(40,0);
+  changed(()=>camera(1.5,1.1));
+  d.move(player,.05,gas,0);
+  changed(()=>camera(1.5,1.1));
+});

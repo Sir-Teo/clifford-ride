@@ -56,11 +56,27 @@ const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
       b.h=Math.atan2(face.x-b.x,b.z-face.z);
     },{path,face});
     const toggle=()=>touch?p.locator('#bDrive').tap():p.keyboard.press('f');
+    const point=(x,y)=>touch?p.touchscreen.tap(x,y):p.mouse.click(x,y);
     const enter=async(spot,name)=>{
       const s=await state(0),c=s.car;
       assert.ok(!s.active&&c&&gap(c,spot)<.05&&gap(s,c)<3.91,JSON.stringify({s,spot}));
       assert.equal(s.label,'Get in');
-      await toggle();
+      if(name==='first'){
+        // A tap outside the car must not invoke the quick-start car.
+        await point(36,70);
+        assert.equal((await state(0)).active,false);
+        if(touch)await point(347,543);
+        else await point(795,383);
+      }else if(name==='traffic'){
+        // Project the passing car's front quarter. The phone and
+        // desktop use different traffic bodies and camera framing.
+        const [x,y]=await p.evaluate(({x,z,h})=>{
+          const {cam,player}=ride;
+          const q=cam.position.clone().set(x+Math.sin(h),player.y+.68,z-Math.cos(h)).project(cam);
+          return [innerWidth*(1+q.x)/2,innerHeight*(1-q.y)/2];
+        },c);
+        await point(x,y);
+      }else await toggle();
       const t=await state(0);
       assert.ok(t.active&&gap(t,c)<.01&&Math.cos(t.h-c.h)>.999,JSON.stringify({s,t}));
       assert.equal(t.car.k,c.k);

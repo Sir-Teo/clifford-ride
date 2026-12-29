@@ -1,12 +1,12 @@
 # Switching cars in Qifu
 
-Start in [海晴居](../index.html#bike/-622.4/251.64/1.57) and walk east to the grass parking grid. Face a car and press **F** or tap **Get in**. Pull out, stop, get out and walk north along the same row to try another. The first stays where you left it. Changes last until you reload the game.
+Start in [海晴居](../index.html#bike/-622.4/251.64/1.57) and walk east to the grass parking grid. Click or tap a car, or face it and press **F** or **Get in**. Pull out, stop, get out and walk north along the same row to try another. The first stays where you left it. Changes last until you reload the game.
 
 ## What changes hands
 
-* [Selection](../car-access.js) reads four corners of the existing 8 m collision grid and the small traffic pool. The interaction radius is 3.9 m from the car centre. Proximity to the body and the direction the walker faces help choose between neighbours. A wall or a different floor can rule out a car. The last car still has the older 8 m return shortcut when no closer car qualifies.
+* [Selection](../car-access.js) reads four corners of the existing 8 m collision grid and the small traffic pool. The interaction radius is 3.9 m from the car centre. Proximity to the body and the direction the walker faces help choose between neighbours. A wall or a different floor can rule out a car. A direct click or tap checks the shape of each candidate and picks the first reachable body along the camera ray. This only runs when the pointer is released without a drag. Empty space never triggers **Drive**. The last car has an 8 m return range. Entering and exiting check both ends of the route for barriers, including fences beyond the midpoint grid cell.
 * A parked car leaves the obstacle cells and every render distance band, including the overhead view. A moving car transfers its current position, heading and speed. The traffic slot respawns away from the player. The entry camera looks for a clear rear angle when a tree is behind the bay.
-* The [player model](../player-car.js) reuses the body geometry, paint and original plate calculation. All eight standard and nine locally modelled bodies roll their wheels and steer the front pair. On the local models, [the wheel shader](../wheels.js) reads two vertex offsets per moving finish. The brake calipers turn with the steering and stay fixed as the rims spin. The driver and parked body share geometry. The separate lamp finishes respond to the controls. Fitted covers are left off once the car is driven. Buses and scooters have separate controllers. The 63 display cars on the inaccessible warehouse roof are outside pedestrian reach.
+* The [player model](../player-car.js) reuses the body geometry, paint and original plate calculation. All eight standard and ten locally modelled bodies roll their wheels and steer the front pair. On the local models, [the wheel shader](../wheels.js) reads two vertex offsets per moving finish. The brake calipers turn with the steering and stay fixed as the rims spin. The driver and parked body share geometry. The separate lamp finishes respond to the controls. Fitted covers and the silver hatchback’s extra parked window trim disappear when the car leaves. The [covered pickup](cuiyi-seventeen.md#covered-pickup) keeps its cargo canopy. Buses and scooters have separate controllers. The 63 display cars on the inaccessible warehouse roof are outside pedestrian reach.
 * [Driving](../player-drive.js) allows a short manoeuvre around the starting bay before returning to the road limits. Buildings, vehicle collisions, water and walls still apply. On switching, the previous car becomes a parked obstacle and can be selected again. The starter car remains available via **Drive** away from other vehicles.
 
 ## Parking corrections
@@ -41,10 +41,26 @@ The departure check also creates one parked car of each standard model in a sepa
 
 On a constant-width road, the distance to the lane edge bounds how far each body probe can move before needing another road lookup. The [repeatable cornering test](../tests/car-access.test.mjs) compared 106 calls to 995 on the direct path with identical final car state. Variable-width segments keep direct checks. Stationary vehicles reuse their wheel support heights. See [street rendering measurements](render-submissions.md#wall-tests-for-large-street-views) for the separate visibility improvement.
 
+### Selecting specific cars and drawing traffic
+
+The [traffic renderer](../instance-view.js) packs the rows visible to either the camera or the shadow map before trimming the end of each draw. The original rows still record each moving vehicle’s paint, plate, steering and braking. Picking a car works even when its draw order changes. Body geometry and textures remain shared. This iteration added 1,302 bytes to the compressed app and shared module combined, from 3,109,223 to 3,110,525 bytes. Compressed world data stayed at 841,318 bytes.
+
+The [render comparison](../tests/traffic-range.cjs) holds traffic and the camera still for each of six street views. These are total submitted triangles across the six frames, including shadows. The baseline uses the previous end trimming.
+
+| Browser profile | Previous | Packed | Reduction |
+| --- | ---: | ---: | ---: |
+| Chromium full | 24,137,776 | 23,896,851 | 1.0% |
+| WebKit compact, touch | 5,027,739 | 4,828,211 | 4.0% |
+
+The [road lookup](../navigation.js) keeps projections in scalars and skips distance calculations for segments whose axis distance already rules them out. A browser check sampled 95,026 positions at 2.67 m intervals with seeded lateral offsets. Both walking and driving matched the previous road identity and all returned fields. Median times over five two-pass runs after two warmups were 253 to 174 ns walking and 227 to 175 ns driving in Chromium. WebKit measured 279 to 137 ns and 247 to 147 ns respectively. These are lookup timings on the development computer. They do not measure phone frame rates.
+
+### Repeating the checks
+
 With Playwright and a local source server, set `RIDE_URL` and `CHROMIUM_PATH`. Run these from the repository root.
 
-* `node tests/car-bays.cjs` checks both profiles. In each, 8,490 cars had a selectable approach, a safe exit and at least 0.7 m of sampled straight clearance in one direction with traffic paused. A complete route from each bay to the road network remains unverified.
+* `QUALITY=full node tests/traffic-range.cjs` and `WEBKIT=1 node tests/traffic-range.cjs` compare full traffic, end trimming and packed traffic.
+* `node tests/car-bays.cjs` checks both profiles. In each, 8,491 cars had a selectable approach, a safe exit and at least 0.7 m of sampled straight clearance in one direction with traffic paused. A complete route from each bay to the road network remains unverified.
 * `node tests/parking-exits.cjs` drives the five departures and compares near, far and overhead batches on both profiles.
-* `node tests/local-wheels.cjs` renders each of the nine front wheels at rest, moving, reversed back to its starting angle and steered. Both browser profiles recovered the original image after reversing.
-* `node tests/car-entry.cjs` and `WEBKIT=1 node tests/car-entry.cjs` exercise keyboard and touch. Each walked between two cars, pulled out 5 m, checked an approaching car stopped 6 m away, returned to the first car, then took over a moving car at 2.28 m/s. Traffic was staged on the same street.
+* `node tests/local-wheels.cjs` renders one front wheel on each of the ten local models at rest, moving, reversed back to its starting angle and steered. Both browser profiles recovered the original image after reversing.
+* `node tests/car-entry.cjs` and `WEBKIT=1 node tests/car-entry.cjs` exercise mouse, keyboard and touch, including direct selection of a parked car and a moving car. Each walked between two cars, pulled out 5 m, checked an approaching car stopped 6 m away, returned to the first car, then took over a moving car at 2.28 m/s. Traffic was staged on the same street.
 * `QUALITY=full node tests/driving.cjs` and `WEBKIT=1 node tests/driving.cjs` check driving, Gate 5, walking into 105 and returning to reverse out.

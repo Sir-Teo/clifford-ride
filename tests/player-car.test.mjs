@@ -190,7 +190,7 @@ test('custom finishes retain the original buffers, tyre contacts and independent
 test('each local body rolls four wheels and steers its front brakes in both colour and depth passes',()=>{
   const {g}=carLow(),moving=tintPaint(new T.MeshStandardMaterial({vertexColors:true}),true);
   const model=makePlayerCar({S:new T.Scene(),CARS:{cars:[[g]],moving}});
-  for(const vehicle of ['lemonHatch','darkPickup','xueyuanVan','flatbed','roadster','saloon','green4x4','glc350','qx80']){
+  for(const vehicle of ['lemonHatch','darkPickup','xueyuanVan','coveredPickup','flatbed','roadster','saloon','green4x4','glc350','qx80']){
     const body=gardenCar(vehicle);
     model.select({vehicle,body});
     const {radius,front,rear,half}=model.axles,[group]=model.root.children;

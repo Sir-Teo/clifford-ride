@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
-import {instanceView,trafficRange} from '../instance-view.js';
+import {instanceView,trafficRange,trafficBatch} from '../instance-view.js';
 import {distantTrees} from '../distance.js';
 
 function view(direction=0,x=0){
@@ -113,4 +113,38 @@ test('traffic trims only trailing invisible slots and restores the batch after e
   move(3,8.4,20);
   m.onBeforeRender(null,null,eye);
   assert.equal(m.count,4);
+});
+
+test('traffic packs interior holes without reassigning selectable simulation rows',()=>{
+  const g=new T.BoxGeometry(2,2,5),mat=new T.MeshBasicMaterial();
+  const cars=new T.InstancedMesh(g,mat,4);
+  const plate=new T.InstancedBufferAttribute(new Float32Array([11,22,33,44]),1);
+  g.setAttribute('plate',plate);
+  for(let i=0;i<4;i++){
+    cars.setMatrixAt(i,new T.Matrix4().makeTranslation([0,310,200,0][i],0,-25-i));
+    cars.setColorAt(i,new T.Color(i,0,0));
+  }
+  const {mesh,update}=trafficBatch(cars);
+  const visible=view(),sun=view(0,200);
+  const check=ids=>{
+    assert.equal(mesh.count,ids.length);
+    assert.equal(mesh.visible,!!ids.length);
+    for(const [j,i] of ids.entries()){
+      assert.equal(mesh.instanceMatrix.array[16*j+14],-25-i);
+      assert.equal(mesh.instanceColor.getX(j),i);
+      assert.equal(mesh.geometry.attributes.plate.getX(j),plate.getX(i));
+    }
+  };
+  assert.equal(mesh.geometry.attributes.position,g.attributes.position);
+  update(visible,sun);check([0,2,3]);
+  const version=mesh.geometry.attributes.plate.version;
+  update(visible,sun);check([0,2,3]);
+  assert.equal(mesh.geometry.attributes.plate.version,version);
+  update(view(Math.PI),view(Math.PI));check([]);
+  update(visible,visible);check([0,3]);
+  plate.setX(2,57);plate.needsUpdate=true;
+  update(visible,visible);check([0,3]);
+  update(visible,sun);check([0,2,3]);
+  update();check([0,1,2,3]);
+  assert.deepEqual([...plate.array],[11,22,57,44]);
 });

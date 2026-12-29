@@ -51,7 +51,8 @@ async function run(){
     else await page.route('**/instance-view.js',async r=>{
       const response=await r.fetch();
       const body=(await response.text()).replace('export function trafficRange(mesh){',
-        'export function trafficRange(mesh){(window.trafficMeshes??=[]).push(mesh);');
+        'export function trafficRange(mesh){(window.trafficMeshes??=[]).push(mesh);')
+        .replace('if(view&&!inView(view.planes,x,y,z,cut)', 'if(!window.unlimited&&view&&!inView(view.planes,x,y,z,cut)');
       await r.fulfill({response,body});
     });
     url.searchParams.set('quality',(ground||produce||screens)?'full':phone?'compact':process.env.QUALITY||'compact');
@@ -113,22 +114,28 @@ async function run(){
         const repack=()=>{if(crowd)ride.life.update(0,player.x,player.z,true,time===2?34:99,player,time===2)};
         const meshes=window.trafficMeshes||[];
         window.unlimited=true;
-        const hooks=meshes.map(({onBeforeRender,onBeforeShadow})=>({onBeforeRender,onBeforeShadow}));
+        // Disable restore hooks too. Without a matching selection they
+        // would restore the previous pose's count during the reference.
+        const hooks=meshes.map(({onBeforeRender,onBeforeShadow,onAfterRender,onAfterShadow})=>
+          ({onBeforeRender,onBeforeShadow,onAfterRender,onAfterShadow}));
         const noop=()=>{};
-        for(const m of meshes)m.onBeforeRender=m.onBeforeShadow=noop;
+        for(const m of meshes)m.onBeforeRender=m.onBeforeShadow=m.onAfterRender=m.onAfterShadow=noop;
         repack();frame();
         const a=frame();
         meshes.forEach((m,i)=>Object.assign(m,hooks[i]));
+        const tail=meshes.length?frame():a;
         window.unlimited=false;
         repack();
         const b=frame();
         let delta=0;
-        for(let i=0;i<a.pixels.length;i++)if(a.pixels[i]!==b.pixels[i])delta++;
-        return {before:a.triangles,after:b.triangles,calls:a.calls-b.calls,delta,gl:gl.getError()};
+        for(let i=0;i<a.pixels.length;i++)
+          if(a.pixels[i]!==b.pixels[i]||tail.pixels[i]!==b.pixels[i])delta++;
+        return {before:a.triangles,previous:tail.triangles,after:b.triangles,calls:a.calls-b.calls,delta,gl:gl.getError()};
       },{pose,crowd,screens});
       console.log(pose[0],stats);
       assert.equal(stats.gl,0);
       assert.equal(stats.delta,0);
+      assert.ok(stats.previous>=stats.after);
       assert.ok(stats.calls>=0&&stats.before>=stats.after);
       saved+=stats.before-stats.after;
     }

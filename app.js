@@ -377,7 +377,7 @@ import {prepareRollingWheels,movingPose} from './wheels.js';
 import {neighbourhoodSound} from './neighbourhood-sound.js';
 import {trafficSound,roadNoise,driveSound} from './traffic-sound.js';
 import {lawnPlay} from './school-lawn-play.js';
-import {carAccess} from './car-access.js';
+import {carAccess,seatPath} from './car-access.js';
 import {makePlayerCar} from './player-car.js';
 import {driver,drivingWater,schoolDrive} from './player-drive.js';
 import {dashboard} from './player-dashboard.js';
@@ -445,7 +445,7 @@ import {isCliffordHotel,hotelApproach} from './hotel.js';
 import {fittingModels} from './fittings.js';
 import {distantTrees,orbitCanopy,bandBounds,selectBand} from './distance.js';
 import {registerRidge,wallView} from './wall-view.js';
-import {instanceView,streetVisibility,trafficRange} from './instance-view.js';
+import {instanceView,streetVisibility,trafficRange,trafficBatch} from './instance-view.js';
 import {terrainTiles,enableStaticSpans} from './static-range.js';
 import {centreAir,gestureAir,moveAir,northYaw} from './air-map.js';
 import {photoStops,mapEye} from './explore-photos.js';
@@ -1551,6 +1551,9 @@ performance.mark('I-stand');
 D.items=[];
 const types=Array.from({length:6},()=>[]);
 for(const item of items)types[item.k].push(item);
+// The former scenery pickup must not change model assignments in later rows.
+const pickup=types[4].findIndex(t=>t.vehicle==='coveredPickup');
+if(pickup>=0)types[4].push(types[4].splice(pickup,1)[0]);
 // Keep the original paint sequence and make indices when removing a
 // redundant car where a generated row overlaps a perpendicular bay.
 let skipped=0;
@@ -1663,9 +1666,14 @@ const streetView=streetVisibility(layers,[...canopyTiles,distantPalms]);
 // The scene callback runs after the camera matrices update but before
 // Three uploads the instance buffers. Also runs on stationary free look.
 S.onBeforeRender=(_renderer,_scene,camera)=>{
-  if(bm!=='ride'||!camera.layers.isEnabled(0))return;
+  if(!camera.layers.isEnabled(0))return;
+  if(bm!=='ride'){
+    for(const batch of trafficBatches)batch.update();
+    return;
+  }
   treeView.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   sun.shadow.updateMatrices(sun);
+  for(const batch of trafficBatches)batch.update(treeView,sun.shadow.getFrustum());
   // In Three r170 the scene callback runs one frame counter increment
   // before mesh callbacks. Both passes can use the same opaque panels.
   const walls=compact?null:wallView(_renderer,_scene,camera,_renderer.info.render.frame+1);
@@ -1833,12 +1841,6 @@ vbus.forEach((mesh,i)=>{
 });
 const VR=W.roads.filter(r=>motorRoad(r)&&r.len>60);
 vbw.forEach((m,i)=>m.instanceMatrix=vbus[i].instanceMatrix);
-for(const m of [...vcar,...vbus,...vbw]){
-  trafficRange(m);
-  m.castShadow=m.receiveShadow=true;
-  m.frustumCulled=false;
-  S.add(m);
-}
 for(const mesh of [...vcar,...vbus]){
   turnLenses(mesh);
   mesh.geometry.setAttribute('brake',new T.InstancedBufferAttribute(new Float32Array(mesh.count),1));
@@ -1856,6 +1858,13 @@ for(let id=0;id<NV+4;id++){
 for(const f of veh)if(!f.bus){
   const g=vcar[f.batch].geometry;
   f.green=!!g.attributes.kind && g.attributes.plate.getX(f.i)%4===3;
+}
+const trafficBatches=vcar.map(trafficBatch);
+for(const m of [...vbus,...vbw])trafficRange(m);
+for(const m of [...trafficBatches.map(b=>b.mesh),...vbus,...vbw]){
+  m.castShadow=m.receiveShadow=true;
+  m.frustumCulled=false;
+  S.add(m);
 }
 const dodge=parkedAvoidance(thingH,gateLane),carAngles=new T.Euler();
 function spawn(f,x,z,any){resetTurns(f);f.braking=f.wait=0;for(let k=0;k<40;k++){const r=VR[trafficRandom()*VR.length|0];if(f.bus&&r.w<6.4)continue;const d=trafficRandom()*r.len,p=W.at(r,d),e=Math.hypot(p[0]-x,p[1]-z);if(e>(any?25:130)&&e<520){f.r=r;f.d=d;f.dir=!canReverse(r,d)||trafficRandom()<.5?1:-1;f.v=f.sp;f.x=null;return}}f.r=null;f.x=f.z=null}
@@ -1942,25 +1951,19 @@ for(const root of [avatar.root,sun,hemi])root.traverse(o=>{o.layers.enable(teach
 const currentRoom=()=>(player.z< -300?door?.wing.location(player):null)||door?.teaching(player.z,player.x).location(player);
 // The door action is local to the pedestrian. Keep aerial Drive as a
 // quick start and reject cars behind a fence or on a different floor.
-const access=carAccess({S,CARS,compact,proxy:carProxy,near:150*q,things:thingH,traffic:veh,batches:vcar,parked:by[4],locals:localCars,
+const playerModel=makePlayerCar({S,CARS});
+const access=carAccess({S,CARS,playerBody:playerModel.root,compact,proxy:carProxy,near:150*q,things:thingH,traffic:veh,batches:vcar,parked:by[4],locals:localCars,
   refresh(){bx=Infinity;shK=''},
   reachable(p,x,z,source){
     const y=source.y??(source.slot!=null?by[4].m[16*source.slot+13]:surf(x,z));
     if(Math.abs(y-p.y)>1.1)return false;
-    const dx=x-p.x,dz=z-p.z;
-    for(const [a,b,c,d] of wallH.get(p.x+dx*.5,p.z+dz*.5)){
-      const u=c-a,v=d-b,k=dx*v-dz*u;
-      if(!k)continue;
-      const t=((a-p.x)*v-(b-p.z)*u)/k,w=((a-p.x)*dz-(b-p.z)*dx)/k;
-      if(t>0&&t<1&&w>=0&&w<=1)return false;
-    }
-    return !blocked(p.x+dx*.5,p.z+dz*.5);
+    return seatPath(p,x,z,wallH,blocked);
   }});
 const driving=driver({access,
   trunk(x,z){
     for(const item of thingH.get(x,z))if(item.k<2&&(item.x-x)**2+(item.z-z)**2<.81)return true;
     return false;
-  },model:makePlayerCar({S,CARS}),nearRoad,clearFoot,
+  },model:playerModel,nearRoad,clearFoot,
   blocked:(x,z)=>D.mingwang&&mingwangStairs(x,z)||blocked(x,z),
   inWater:drivingWater(W,nearRoad),ground,lift,surf,veh,trafficOffset:laneOffset});
 const dash=dashboard();
@@ -2371,7 +2374,18 @@ cvs.addEventListener('pointermove',e=>{const p=ptr.get(e.pointerId);if(!p)return
 function airScreen(){
   return {w:innerWidth,h:innerHeight,k:2*Math.tan(cam.fov*Math.PI/360)/(innerHeight*cam.zoom)};
 }
-const up=e=>{const was=ptr.delete(e.pointerId);if(ptr.size<2)pinch=0;if(joy?.id===e.pointerId){joy=null;$('stick').hidden=true}if(was&&e.type==='pointerup'&&mode==='air'&&!fly&&moved<=5&&e.button===0)pick(e.clientX,e.clientY)};cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);cvs.addEventListener('lostpointercapture',up);cvs.addEventListener('contextmenu',e=>e.preventDefault());
+const up=e=>{
+  const was=ptr.delete(e.pointerId);
+  if(ptr.size<2)pinch=0;
+  if(joy?.id===e.pointerId){joy=null;$('stick').hidden=true}
+  if(!was||e.type!=='pointerup'||fly||moved>5||e.button!==0)return;
+  if(mode==='air')pick(e.clientX,e.clientY);
+  else if(mode==='ride'&&!driving.active&&!lens.active){
+    ray.setFromCamera(new T.Vector2(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2),cam);
+    toggleDrive(ray);
+  }
+};
+cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);cvs.addEventListener('lostpointercapture',up);cvs.addEventListener('contextmenu',e=>e.preventDefault());
 cvs.addEventListener('wheel',e=>{
   e.preventDefault();
   if(lens.active){lens.zoom(Math.exp(-e.deltaY*.0014));return}
@@ -2701,12 +2715,12 @@ function leaveCar(){
   bookmark(viewHash('bike',player.x,player.z,player.h));
   return true;
 }
-function toggleDrive(){
+function toggleDrive(pickRay){
   if(paused||fly||lens.active||$('bDrive').hidden)return;
   if(driving.active){
     if(!leaveCar())return;
   }else{
-    if(!driving.enter(player,mode==='air'?goal:player,headlights()))return;
+    if(!driving.enter(player,mode==='air'?goal:player,headlights(),pickRay))return;
     mode='ride';placed=true;
     upstairs=graduationWalk=false;
     look.x=look.y=walkDistance=0;

@@ -1,3 +1,4 @@
+import {coveredAxles} from './cuiyi-pickup.js';
 // Eastern end of 绿怡十七街. Both rows are on the residential side of
 // the 绿怡东路 barrier. See docs/cuiyi-seventeen.md for the street views.
 import {compactWalkupShell} from './qingyi-fronts.js';
@@ -153,7 +154,6 @@ export function east17(W){
   courtShoulder(W,{left,right,axis,edge,south:[...south,30.15,62.17],drains:[29.4,62.32]});
   approaches(W);
   details(W);
-  truck(W);
   const cars=[
     [19.57,0,white],[25.5,1,white],[34.88,2,[.47,.094,.025]],
     [40.83,0,[.43,.359,.29]],[51.64,1,ink],[57.58,0,[.085,.106,.144]],
@@ -161,61 +161,7 @@ export function east17(W){
   ].map(([x,parkModel,c])=>({x,z:x<60?-554.76:-554.33,s:x<60?-1.167:-1.31,k:4,parkModel,c}));
   for(const [x,z,s] of [[15.98,-553.62,.1],[43.93,-553.66,-.11],[48.14,-553.59,-.12],[80.53,-553.17,.1]])
     cars.push({x,z,s,k:5,c:[.025,.053,.113]});
+  cars.push({k:4,x:9.97,z:-554.81,s:-.82,vehicle:'coveredPickup',parkModel:2,
+    c:[.476,.477,.454],axles:coveredAxles,halfLength:2.12});
   return cars;
-}
-
-// A short silver pickup with an olive cover, as seen either side of the
-// first gate. The open rear, tied corners and reflective tailboard face out.
-function truck({ground,solid,buf,lin,box}){
-  const x=9.97,z=-554.81,a=-.82,c=Math.cos(a),s=Math.sin(a);
-  const y=ground(x,z)+.13,world=(u,v,h)=>[x+u*c+v*s,y+h,z-u*s+v*c];
-  const body=(u,v,h,w,d,t,col)=>box('metal',...world(u,v,h),w,t,d,col,a);
-  const alloy='#b6b7b1',glass='#323d41',rubber='#222526',trim='#626968';
-  const red='#c42423',ivory='#e6e5d2',olive='#777035';
-  const q=buf('metal',x,z),uv=[[0,0],[0,1],[1,1],[1,0]];
-  const quad=(list,n,tint)=>q.quad(...list,[c*n[0]+s*n[2],n[1],c*n[2]-s*n[0]],uv,lin(tint));
-  solid(x,z,1.68,3.88,a);
-  body(0,0,.335,1.358,3.66,.229,rubber);
-  body(0,-.706,.562,1.642,2.456,.437,alloy);
-  body(0,1.22,.555,1.59,1.416,.545,alloy);
-  body(0,1.126,1.093,1.573,1.22,.636,glass);
-  body(0,1.124,1.722,1.61,1.25,.094,alloy);
-  body(0,-.71,2.05,1.685,2.45,.091,olive);
-  body(0,.472,1.002,1.64,.081,1.1,olive);
-  body(0,-1.964,.488,1.69,.095,.132,trim);
-  body(0,-1.896,1.014,1.616,.034,.742,'#2d2d1d');
-  for(let j=-4;j<=4;j++){
-    body(j*.174,-1.929,1,.021,.036,1.058,trim);
-    body(j*.177,-1.942,.8,.175,.018,.064,j%2?red:ivory);
-  }
-  for(const u of [-.625,.625]){
-    body(u,-1.95,.605,.263,.031,.111,red);
-    body(u,1.93,.907,.25,.023,.121,ivory);
-  }
-  body(0,-2.012,.506,.284,.024,.094,'#20598a');
-  body(0,1.933,.77,.82,.024,.116,glass);
-  for(const side of [-1,1]){
-    const u=side*.788;
-    for(const v of [.56,1.695])body(u,v,1.069,.063,.071,.702,alloy);
-    body(side*.85,1.58,1.178,.156,.076,.217,trim);
-    body(side*.82,-.71,.994,.065,2.46,1.079,olive);
-    body(side*.83,-.71,.72,.033,2.46,.044,trim);
-    // Diagonal lacing turns around low hooks under the cover.
-    for(let j=0;j<8;j++){
-      const v=-1.92+j*.302,h=j%2?.916:1.292,H=2.208-h;
-      const p=(t,w)=>world(side*.858,v+t*.302,h+(H-h)*t+w);
-      quad([p(0,0),p(1,0),p(1,.021),p(0,.021)],[side,0,0],rubber);
-    }
-    for(const v of [-1.26,1.231]){
-      const [X,,Z]=world(side*.726,v,0),cy=ground(X,Z)+.13-y+.288;
-      const rim=(i,d,r=.288)=>world(side*d,v+r*Math.cos(i),cy+r*Math.sin(i));
-      for(let j=0;j<12;j++){
-        const m=j*Math.PI/6,n=m+Math.PI/6;
-        quad([rim(m,.601),rim(n,.601),rim(n,.829),rim(m,.829)],[0,Math.sin(m+.262),Math.cos(m+.262)],rubber);
-        quad([rim(m,.829),rim(n,.829),rim(n,.829,.157),rim(m,.829,.157)],[side,0,0],rubber);
-        quad([rim(m,.829,.157),rim(n,.829,.157),rim(n,.832,.042),rim(m,.832,.042)],[side,0,0],alloy);
-      }
-      body(side*.834,v,cy-.044,.031,.087,.088,trim);
-    }
-  }
 }

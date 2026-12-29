@@ -14,12 +14,38 @@ function cells(things,x,z,r,visit){
   if(corner!==bottom&&corner!==right)visit(corner);
 }
 
-export function closestCar(p,things,traffic,own,reachable){
+// Wall bounds are padded by one metre. A seat can be up to eight
+// metres away, so one lookup halfway can miss a fence across a cell edge.
+export function seatPath(p,x,z,walls,blocked){
+  const dx=x-p.x,dz=z-p.z,n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dz))/2));
+  let previous;
+  for(let i=0;i<n;i++){
+    const f=(i+.5)/n,X=p.x+dx*f,Z=p.z+dz*f;
+    if(blocked(X,Z))return false;
+    const cell=walls.get(X,Z,empty);
+    if(cell===previous)continue;
+    previous=cell;
+    for(const [a,b,c,d] of cell){
+      const u=c-a,v=d-b,k=dx*v-dz*u;
+      if(!k)continue;
+      const t=((a-p.x)*v-(b-p.z)*u)/k,w=((a-p.x)*dz-(b-p.z)*dx)/k;
+      if(t>0&&t<1&&w>=0&&w<=1)return false;
+    }
+  }
+  return true;
+}
+
+export function closestCar(p,things,traffic,own,reachable,hit){
   let result,best=Infinity;
   const fx=Math.sin(p.h),fz=-Math.cos(p.h);
   function consider(source,x,z,yaw){
     const dx=x-p.x,dz=z-p.z,d2=dx*dx+dz*dz;
-    if(d2>15.21)return;
+    if(d2>15.21&&!(hit&&source===own&&d2<64))return;
+    if(hit){
+      const d=hit(source);
+      if(d<best&&reachable(p,x,z,source)){best=d;result=source}
+      return;
+    }
     // Facing breaks ties between two adjacent bays. Measure to the
     // body as well as its centre so a bumper is easy to approach.
     const s=Math.sin(yaw),c=Math.cos(yaw);
@@ -125,11 +151,30 @@ function returnedCars(S,CARS,compact,proxy,near){
   return {add,remove:t=>groups.get(t.spec.k)?.rows.delete(t),update};
 }
 
-export function carAccess({S,CARS,compact,proxy,near,things,traffic,batches,parked,locals,refresh,reachable}){
+export function carAccess({S,CARS,compact,proxy,near,things,traffic,batches,parked,locals,refresh,reachable,playerBody}){
   const saved=returnedCars(S,CARS,compact,proxy,near);
   const starter=()=>({quick:true,k:0,plate:18,color:new T.Color('#1ca5ad')});
-  function nearby(p,own){
-    const source=closestCar(p,things,traffic,own,reachable);
+  // Pick against the real body triangles only on a deliberate tap.
+  // Instance rows can shift as the camera turns, so use the simulation
+  // pose, never a draw-list index or a ray through the whole estate.
+  let probe;
+  function pick(ray,t,own){
+    if(t===own)return ray.intersectObject(playerBody)[0]?.distance??Infinity;
+    const body=t.spec?.body??(t.vehicle&&locals.find(o=>o.car===t)?.body);
+    if(body)return ray.intersectObject(body)[0]?.distance??Infinity;
+    probe??=new T.Mesh(CARS.cars[0][0],CARS.still);
+    if(t.s==null){
+      batches[t.batch].getMatrixAt(t.i,probe.matrixWorld);
+      probe.geometry=CARS.cars[t.batch][0];
+    }else{
+      if(t.matrix)probe.matrixWorld.copy(t.matrix);
+      else probe.matrixWorld.fromArray(parked.m,16*t.slot);
+      probe.geometry=CARS.cars[t.spec?.k??t.parkModel][0];
+    }
+    return ray.intersectObject(probe,false)[0]?.distance??Infinity;
+  }
+  function nearby(p,own,ray){
+    const source=closestCar(p,things,traffic,own,reachable,ray&&((t)=>pick(ray,t,own)));
     if(!source||source===own)return source;
     const {x,z}=source;
     if(source.s==null)return {x,z,h:Math.PI-source.h,k:source.batch,v:source.v,traffic:source};
@@ -180,5 +225,5 @@ export function carAccess({S,CARS,compact,proxy,near,things,traffic,batches,park
     saved.add(t);
     refresh();
   }
-  return {nearby,take,leave,starter,update:saved.update};
+  return {nearby,take,leave,starter,reachable,update:saved.update};
 }

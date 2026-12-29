@@ -140,7 +140,8 @@ export function instanceView(source,meshes,limit,cast){
 // and plates. Trim the invisible tail independently for each camera and
 // shadow pass. Earlier slots stay put even if the last car comes back.
 export function trafficRange(mesh){
-  const {geometry,instanceMatrix,count}=mesh;
+  const {geometry,instanceMatrix}=mesh;
+  let count=mesh.count;
   if(!geometry.boundingSphere)geometry.computeBoundingSphere();
   const {center,radius}=geometry.boundingSphere;
   // Rotation happens around the model origin, including steering and
@@ -151,6 +152,7 @@ export function trafficRange(mesh){
     const {planes}=frustum.setFromProjectionMatrix(
       projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     const a=instanceMatrix.array;
+    count=mesh.count;
     let n=count;
     while(n){
       const i=16*n-4;
@@ -162,4 +164,51 @@ export function trafficRange(mesh){
   mesh.onBeforeRender=(r,scene,camera)=>select(camera);
   mesh.onBeforeShadow=(r,m,view,camera)=>select(camera);
   mesh.onAfterRender=mesh.onAfterShadow=()=>{mesh.count=count};
+}
+
+// Preserve the simulation slot used by car entry, wheel phase and plate
+// lookup. Only the small per-instance streams need a second, dense order.
+// Keep the original order within each pass so depth ties stay unchanged.
+export function trafficBatch(source){
+  const {geometry:g,count}=source,geometry=new T.BufferGeometry();
+  geometry.setIndex(g.index);
+  const mesh=new T.InstancedMesh(geometry,source.material,count);
+  mesh.customDepthMaterial=source.customDepthMaterial;
+  mesh.instanceColor=source.instanceColor.clone();
+  const streams=[[source.instanceMatrix,mesh.instanceMatrix],[source.instanceColor,mesh.instanceColor]];
+  for(const [name,a] of Object.entries(g.attributes)){
+    if(!a.isInstancedBufferAttribute)geometry.setAttribute(name,a);
+    else{
+      const copy=a.clone();
+      geometry.setAttribute(name,copy);
+      streams.push([a,copy]);
+    }
+  }
+  trafficRange(mesh);
+  const {center,radius}=geometry.boundingSphere,cut=-(center.length()+radius+.4);
+  const matrices=source.instanceMatrix.array;
+  const rows=new Int32Array(count).fill(-1);
+  const versions=new Int32Array(streams.length).fill(-1);
+  function update(view,shadow){
+    let n=0,changed=false;
+    for(let i=0;i<count;i++){
+      const j=16*i+12,x=matrices[j],y=matrices[j+1],z=matrices[j+2];
+      if(view&&!inView(view.planes,x,y,z,cut)&&!inView(shadow.planes,x,y,z,cut))continue;
+      if(rows[n]!==i){rows[n]=i;changed=true}
+      n++;
+    }
+    if(n>mesh.count)changed=true;
+    mesh.visible=n>0;
+    mesh.count=n;
+    if(!n)return;
+    for(let j=0;j<streams.length;j++){
+      const [src,dst]=streams[j];
+      if(!changed&&versions[j]===src.version)continue;
+      versions[j]=src.version;
+      const {itemSize:w,array}=src;
+      for(let i=0;i<n;i++)for(let k=0;k<w;k++)dst.array[i*w+k]=array[rows[i]*w+k];
+      dst.needsUpdate=true;
+    }
+  }
+  return {mesh,update};
 }

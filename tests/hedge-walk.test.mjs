@@ -189,11 +189,16 @@ test('the near trunk joins its crown above the flags and the hatch trim stays at
     return Array.from({length:b.nv},(_,i)=>Array.from(b.P.subarray(i*3,i*3+3)));
   };
   const bark=vertices('walkBark');
+  const hatch=row.find(t=>t.k===4);
+  assert.equal(mats.walkTrim.visible,true);
+  hatch.taken=true;
+  assert.equal(mats.walkTrim.visible,false);
+  hatch.taken=false;
+  assert.equal(mats.walkTrim.visible,true);
   assert.ok(bark.some(([x,y,z])=>y<W.ground(x,z)));
   assert.ok(bark.some(([x,y,z])=>Math.hypot(x-trunk.x,y-centre,z-trunk.z)<.27));
   assert.ok(bark.every(([x,,z])=>offset(x,z)>4.72));
   for(const [x,y,z] of vertices('walkCrown'))assert.ok(y-W.ground(x,z)>1.86);
-  const hatch=row.find(t=>t.k===4);
   for(const [x,y,z] of vertices('walkTrim')){
     assert.ok(Math.hypot(x-hatch.x,z-hatch.z)<1.27&&offset(x,z)<2.33);
     const height=y-W.ground(x,z)-W.roadY(7);

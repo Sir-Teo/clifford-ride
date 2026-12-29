@@ -202,14 +202,27 @@ export function roadIndex(roads) {
     roadH.put(Math.min(a[0],b[0])-22,Math.min(a[1],b[1])-22,
               Math.max(a[0],b[0])+22,Math.max(a[1],b[1])+22,[a,b,r,k]);
   }
-  function nearRoad(x,z,ok=()=>true) {
+  const all=()=>true;
+  function nearRoad(x,z,ok=all) {
     let best=null;
-    for(const [a,b,r,k] of roadH.get(x,z)) {
-      if(!ok(r)) continue;
-      const [d,X,Z,t]=seg(x,z,a,b);
-      const e=d-(r.widths?laneWidth(X):r.w)/2;
-      if(!best || e<best.e) best={e,d,x:X,z:Z,r,at:r.L[k-1]+t*(r.L[k]-r.L[k-1]),
-                                 tx:b[0]-a[0],tz:b[1]-a[1]};
+    const cell=roadH.get(x,z,none);
+    for(let i=0;i<cell.length;i++){
+      const q=cell[i],r=q[2];
+      if(!ok(r))continue;
+      // Keep the seg() projection in scalars to avoid allocating a
+      // temporary result for every candidate.
+      const a=q[0],b=q[1],dx=b[0]-a[0],dz=b[1]-a[1];
+      const t=clamp(((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1),0,1);
+      const u=a[0]+dx*t,v=a[1]+dz*t,half=(r.widths?laneWidth(u):r.w)/2;
+      // The larger axis distance is a lower bound on the Euclidean
+      // distance. Compare edges, including any taper at the projection.
+      // Ties stay with the first segment in survey order.
+      if(best&&Math.max(Math.abs(x-u),Math.abs(z-v))-half>=best.e)continue;
+      const d=Math.hypot(x-u,z-v),e=d-half;
+      if(!best||e<best.e){
+        const k=q[3];
+        best={e,d,x:u,z:v,r,at:r.L[k-1]+t*(r.L[k]-r.L[k-1]),tx:dx,tz:dz};
+      }
     }
     return best;
   }
