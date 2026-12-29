@@ -94,7 +94,30 @@ function lodge({box,ground,solid,cyl},X,Z,width,depth){
 
 // Keep the leaves retracted beside both driveways. The middle opening
 // continues across the drop-off lawn to the administration entrance.
-function ironwork({ground,box,solid}){
+function ironwork({ground,box,solid,buf,lin}){
+  // Eight pale ovals stand out against the black iron in the 2026
+  // newspaper photograph. The subjects are too small to read. Use a
+  // simple open book, built into the same metal batch as the pickets.
+  const plate=buf('metal',x,z);
+  const colors=['#7b776a','#e6e5d5','#fcf9ec','#39606d','#759e93'].map(c=>lin(c));
+  function oval(Z){
+    const Y=ground(x,Z)+1.083;
+    for(const s of both){
+      const p=(u,v,d)=>[x+s*d,Y+v,Z-s*u];
+      const q=(a,b,c,d,i)=>plate.quad(a,b,c,d,[s,0,0],uv,colors[i]);
+      const pt=(i,r)=>p(.603*r*Math.cos(i*Math.PI/8),.395*r*Math.sin(i*Math.PI/8),.059);
+      for(let i=0;i<16;i++){
+        q(pt(i,.925),pt(i,1),pt(i+1,1),pt(i+1,.925),0);
+        if(!(i%2))q(p(0,0,.059),pt(i,.925),pt(i+1,.925),pt(i+2,.925),1);
+      }
+      q(p(-.179,-.229,.068),p(.179,-.229,.068),p(.179,.232,.068),p(-.179,.232,.068),3);
+      for(const sign of both){
+        const a=.018*sign,b=.137*sign;
+        q(p(a,-.145,.076),p(b,-.08,.076),p(b,.091,.076),p(a,.044,.076),2);
+        q(p(a,.111,.076),p(b,.146,.076),p(b,.184,.076),p(a,.149,.076),4);
+      }
+    }
+  }
   function rail(X,a,b){
     const n=Math.ceil((b-a)/.241),g=ground(X,(a+b)/2);
     for(let j=0;j<=n;j++){
@@ -107,6 +130,7 @@ function ironwork({ground,box,solid}){
   for(const dir of both){
     const span=(X,a,b)=>rail(X,Math.min(z+dir*a,z+dir*b),Math.max(z+dir*a,z+dir*b));
     span(x,2.013,10.3);span(x,10.33,19.86);
+    for(const d of [4.08,8.23,13.51,17.76])oval(z+dir*d);
     for(const h of [.24,1.74]){
       box('metal',x+.054,ground(x,z+dir*2.15)+h,z+dir*2.16,.067,.113,.374,'#55524c');
       box('metal',x+.054,ground(x,z+dir*10.3)+h,z+dir*10.293,.079,.131,.38,'#615c54');
@@ -194,32 +218,38 @@ function pavement(W){
       paving.quad(P(a,d,-.037),P(b,d,-.037),P(b,d),P(a,d),[0,0,dir],uv,rim);
     }
   }
-  // Yellow box outside the south vehicle gate. The longitudinal limits
-  // fall inside the first straight on road 409, away from the 192 junction.
-  const paint=buf('kerb',247,-129),yellow=lin('#dab35c'),r=W.roads[409];
-  const P=(d,v)=>{
-    const mid=Math.floor(d/3)*3+1.5;
-    const at=(u,v)=>{
-      const [X,Z,a,b]=roadAt(r,mid+u);
-      return [X-b*v,Z+a*v];
+  // The northern box is much fainter. Both sit on the straight ends of
+  // road 409, between the gate track and the main road.
+  const r=W.roads[409];
+  boxGrid(9,2.2,'#dab35c');
+  boxGrid(r.len-9.62,2.14,'#cda963');
+  function boxGrid(midpoint,radius,tint){
+    const paint=buf('kerb',247,-129),yellow=lin(tint);
+    const P=(d,v)=>{
+      const mid=Math.floor(d/3)*3+1.5;
+      const at=(u,v)=>{
+        const [X,Z,a,b]=roadAt(r,mid+u);
+        return [X-b*v,Z+a*v];
+      };
+      return roadCell(at,r.w,(X,Z)=>ground(X,Z)+.13,compact)(d-mid,v,.015);
     };
-    return roadCell(at,r.w,(X,Z)=>ground(X,Z)+.13,compact)(d-mid,v,.015);
-  };
-  const line=(a,b,c,d)=>{
-    const h=Math.hypot(a-c,b-d),U=.048*(d-b)/h,V=.048*(a-c)/h;
-    const n=Math.ceil(h/.64);
-    for(let j=0;j<n;j++){
-      const q=(i,s)=>P(a+(c-a)*i/n+s*U,b+(d-b)*i/n+s*V);
-      paint.quad(q(j,-1),q(j,1),q(j+1,1),q(j+1,-1),up,uv,yellow);
-    }
-  };
-  for(const sign of both){
-    line(9+2.2*sign,-2.2,9+2.2*sign,2.2);
-    line(6.8,2.2*sign,11.2,2.2*sign);
-    for(let i=-3;i<=3;i++){
-      const k=i*1.1;
-      line(6.8+Math.max(k,0),sign*(-2.2+Math.max(-k,0)),
-        11.2+Math.min(k,0),sign*(2.2-Math.max(k,0)));
+    const line=(a,b,c,d)=>{
+      const h=Math.hypot(a-c,b-d),U=.048*(d-b)/h,V=.048*(a-c)/h;
+      const n=Math.ceil(h/.64);
+      for(let j=0;j<n;j++){
+        const q=(i,s)=>P(a+(c-a)*i/n+s*U,b+(d-b)*i/n+s*V);
+        paint.quad(q(j,-1),q(j,1),q(j+1,1),q(j+1,-1),up,uv,yellow);
+      }
+    };
+    const start=midpoint-radius,end=midpoint+radius;
+    for(const sign of both){
+      line(midpoint+radius*sign,-radius,midpoint+radius*sign,radius);
+      line(start,radius*sign,end,radius*sign);
+      for(let i=-3;i<=3;i++){
+        const k=i*radius/2;
+        line(start+Math.max(k,0),sign*(-radius+Math.max(-k,0)),
+          end+Math.min(k,0),sign*(radius-Math.max(k,0)));
+      }
     }
   }
 }

@@ -63,7 +63,7 @@ for(const compact of [true,false])test('divider and road heights agree in '+(com
       (a>b?(a-b)*ground(start+3,-half):(b-a)*ground(start,half));
     assert.ok(Math.abs(H-level-y-.008)<.0001);
   };
-  let gold=0,feet=0;
+  let gold=0,feet=0,caps=0,blue=0;
   for(let i=0;i<batch.nv;i++){
     const [x,H,z]=batch.P.subarray(i*3,i*3+3);
     const d=(x-x0)*tx+(z-z0)*tz,v=(z-z0)*tx-(x-x0)*tz;
@@ -71,7 +71,10 @@ for(const compact of [true,false])test('divider and road heights agree in '+(com
     if(batch.C[i*4]>batch.C[i*4+2]*3){
       checkPaint([x,H,z]);
       gold++;
-    }else if(batch.N[i*4+1]===127)feet++;
+    }else if(batch.N[i*4+1]===127){
+      if(H-W.ground(x,z)-y>.4)caps++;
+      else feet++;
+    }else if(batch.C[i*4+2]>batch.C[i*4]*3)blue++;
   }
   assert.equal(gold,22*8);
   for(let i=0;i<batch.ni;i+=3){
@@ -80,4 +83,6 @@ for(const compact of [true,false])test('divider and road heights agree in '+(com
       checkPaint([0,1,2].map(k=>ids.reduce((sum,n)=>sum+batch.P[3*n+k],0)/3));
   }
   assert.equal(feet,(walls.length+1)*4);
+  assert.equal(caps,feet);
+  assert.ok(blue>300);
 });

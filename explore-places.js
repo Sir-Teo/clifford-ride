@@ -52,9 +52,9 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
     p.en||=p.zh;
     // Keep the existing ride and exterior camera bookmarks independent.
     // A classroom reconstruction has no surveyed eye or map coordinates.
-    if(!p.photo&&(p.zh==='祈福英语实验学校'||p.start==='#schoolcourt')){
-      p.tour='#school/classroom';
-      p.alias=(p.alias||'')+' school tour Clifford School tour 参观英校 祈福英校 校园参观';
+    if(!p.photo&&p.zh==='祈福英语实验学校'){
+      p.start='#walkschool';
+      p.alias=(p.alias||'')+' 祈福英校 英校 Clifford School';
     }
     p.key=normalize(p.en+' '+p.zh+' '+(p.alias||''));
     p.start||=pinStarts[p.zh];
@@ -167,7 +167,7 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
   const cameras=new Map(all.filter(p=>p.type==='photo'||p.type==='view').map(p=>[p.photo,p]));
   // Search-only destinations share the existing campus pin. They must not
   // add room coordinates, street labels or ride starts to the survey.
-  const school=all.find(p=>p.tour&&p.zh==='祈福英语实验学校');
+  const school=all.find(p=>p.start==='#walkschool'&&p.zh==='祈福英语实验学校');
   if(school)for(const [id,en,zh,aliases] of schoolDirectory){
     const alias=aliases.split(' ').map(word=>(/[a-z]/.test(word)?'Clifford School ':'祈福英校')+word).join(' ');
     add({type:'room',x:school.x,z:school.z,en:'Clifford School · '+en,zh:'祈福英校 · '+zh,

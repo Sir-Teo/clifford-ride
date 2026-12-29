@@ -75,7 +75,7 @@ test('both bends flatten without moving 学院路, the classroom footings or the
   }finally{terr.H=current}
 });
 
-for(const compact of [false,true])test('entrance signs, gatehouses, yellow box and unobstructed drives in '+(compact?'compact':'full'),()=>{
+for(const compact of [false,true])test('entrance signs, gatehouses, both yellow boxes and unobstructed drives in '+(compact?'compact':'full'),()=>{
   const mesh={},signs=[],posts=[],objects=[];
   const site={...W,compact,sign:(...v)=>signs.push(v),solid:(...v)=>posts.push(v),
     box:(...v)=>objects.push(v),ball:(...v)=>objects.push(v),cyl:(...v)=>objects.push(v),
@@ -88,17 +88,22 @@ for(const compact of [false,true])test('entrance signs, gatehouses, yellow box a
   assert.deepEqual(front.map(s=>s[0]),['祈福英语实验学校','CLIFFORD SCHOOL','']);
   assert.ok(front[0][3]<front[2][3]&&front[2][3]<front[1][3]);
   assert.equal(signs.filter(s=>s[0]==='2号门').length,1);
-  const [X,Z]=at(r,9);
+  const [X,Z]=at(r,9),[northX,northZ]=at(r,r.len-9.62);
   const paint=mesh.kerb;
-  let yellow=0;
+  let yellow=0,other=0;
   for(let i=0;i<paint.nv;i++){
     const [x,y,z]=paint.P.subarray(3*i,3*i+3);
     assert.ok(Number.isFinite(y)&&W.inside(ring,x,z));
     if(paint.C[i*4+1]<paint.C[i*4+2]*2)continue;
+    if(z< -155){
+      assert.ok(Math.hypot(x-northX,z-northZ)<3.1&&Math.abs(y-ground(x,z)-.145)<.031);
+      other++;
+      continue;
+    }
     assert.ok(Math.hypot(x-X,z-Z)<3.2);
     yellow++;
   }
-  assert.ok(yellow>350);
+  assert.ok(yellow>350&&other>350);
   const plants=D.items.map(([x,z,k])=>({x:x/10,z:z/10,k})).filter(t=>t.k<=2);
   clearSchoolRoofs(plants);
   for(const [x,z,w,d] of posts){

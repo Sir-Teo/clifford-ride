@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {schoolStreet} from '../college-road.js';
+import {squareCover,xueyuanSlabs} from '../xueyuan-slabs.js';
+import {roadSample} from '../road-brush.js';
 import {schoolDivider,collegeLids} from '../school-divider.js';
 import {schoolLaneX} from '../school-garage.js';
 import {carriageOffset} from '../xueyuan-ride.js';
@@ -48,9 +50,9 @@ function build(compact){
       batch.v(X,W.ground(X,Z)+W.roadY(r.c),Z,0,1,0,t,d,1,1,1);
     }
   }
-  schoolDivider({...W,walls,mats:{hedge:true},buf:m=>mesh[m]??=new W.Buf()},
-    r,{batch,first:0,cols,stations},compact);
-  return {walls,mesh};
+  const surface={batch,first:0,cols,stations};
+  schoolDivider({...W,walls,mats:{hedge:true},buf:m=>mesh[m]??=new W.Buf()},r,surface,compact);
+  return {walls,mesh,surface};
 }
 
 for(const compact of [true,false])test('the school divider, both drive turns and the zebra, compact='+compact,()=>{
@@ -99,4 +101,40 @@ test('the tapered bed clears the bus tail as its nose turns in beside the parked
     }
   }
   assert.ok(clearance>.05&&Number.isFinite(clearance),clearance);
+});
+
+
+for(const compact of [true,false])test('north hatch marks, divider fittings and southern repairs follow both road meshes, compact='+compact,()=>{
+  xueyuanSlabs({}, {...r,one:true});
+  const {walls,mesh,surface}=build(compact),point=roadSample(surface);
+  const {lane,plain}=mesh;
+  assert.ok(lane.ni/3<5000&&plain.ni/3<810);
+  const [d,v]=squareCover;
+  let hatches=0,studs=0,plate=0;
+  for(let i=0;i<lane.nv;i++){
+    const [x,y,z]=lane.P.subarray(3*i,3*i+3);
+    const s=z+590.3,[a,b,u,w]=W.at(r,s),p=(z-b)*u-(x-a)*w;
+    const distance=s+(x-a)*u+(z-b)*w;
+    const delta=y-point(distance,p,0)[1];
+    assert.ok(Number.isFinite(delta)&&delta>.002&&delta<.18);
+    assert.ok(W.inside(estate,x,z)&&Math.abs(p)<5.464);
+    assert.ok(tables.every(t=>Math.abs(t-distance)>1.02));
+    assert.ok(crossings.every(t=>Math.abs(t-distance)>2.75));
+    if(distance<28&&p<-4.4){
+      assert.ok(distance>20.8);
+      hatches++;
+    }
+    if(distance>340&&distance<510&&Math.abs(p)<.1&&delta>.026)studs++;
+    if(Math.abs(distance-d)<.4&&Math.abs(p-v)<.4&&lane.C[4*i]>24000)plate++;
+  }
+  assert.ok(hatches>100&&studs>250&&plate>5);
+  const cords=walls.filter(([x,z,X,Z])=>z>-250&&Math.hypot(x-X,z-Z)>1);
+  assert.ok(cords.length>30);
+  for(const [x,z,X,Z] of cords){
+    assert.ok(Math.abs(x-X)<.04);
+    for(const t of [r.L[3],r.L[4],468.5]){
+      const p=W.at(r,t)[1];
+      assert.ok(Z<p-2.9||z>p+2.9);
+    }
+  }
 });

@@ -5,7 +5,7 @@ import {gardenLook,gardenView,portraitBalcony} from '../garden-lane.js';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {schoolDeckHeight} from '../school-garage.js';
-import {makeSchoolSports,roadMast} from '../school-sports.js';
+import {makeSchoolSports,roadMast,courtPaint,schoolSportsPlan,jumpSurface} from '../school-sports.js';
 
 W.setData(data);W.prepRoads();
 const deck=schoolDeckHeight(W.ground);
@@ -18,10 +18,49 @@ const env={ground:W.ground,lin:W.lin,mats,night,walls,
     const context=new Proxy({roundRect:(...a)=>ovals.push(a),strokeRect:(...a)=>marks.push(a)},
       {get:(o,k)=>o[k]??(()=>{})});
     draw(context,X-x,Z-z);
-    patches.push({x,z,X,Z,ovals,marks,yy,lift});
+    patches.push({x,z,X,Z,ovals,marks,yy,lift,res});
     return {geometry:{attributes:{position:{count:4,setY:(i,y)=>yy[i]=y}},computeBoundingSphere(){}}};
   },speck(){}};
 const old=makeSchoolSports(env,W.D);
+
+test('three takeoff boards face two landings between lane eight and the divider',()=>{
+  const strip=patches[3],{jumps,masts}=schoolSportsPlan(W.D);
+  assert.deepEqual([strip.x,strip.z,strip.X,strip.Z],jumpSurface);
+  assert.deepEqual(strip.yy,Array(4).fill(deck));
+  assert.ok(strip.x>=patches[0].X&&strip.X<355.53);
+  const boards=boxes.filter(([,x,,,w,h,d])=>x>strip.x&&x<strip.X&&d===.206&&w===1.17);
+  assert.equal(boards.length,3);
+  assert.equal(jumps.length,2);
+  assert.ok(jumps[0].finish<jumps[1].z-jumps[1].d/2);
+  for(const {x,z,w,d,lanes,finish} of jumps){
+    assert.ok(x-w/2>strip.x&&x+w/2<strip.X&&z-d/2>strip.z&&finish<=strip.Z);
+    assert.equal(boards.filter(([,X,,Z])=>Math.abs(X-x)<w/2&&Z>z+d/2&&Z<finish).length,lanes);
+  }
+  assert.ok(masts.every(([x])=>x+.29<strip.x||x-.29>strip.X));
+});
+
+test('court paint follows the surveyed rectangles at reduced texture density',async()=>{
+  const {MeshStandardMaterial}=await import('../lib/three.module.min.js');
+  const keys=new Set();
+  for(const east of [true,false]){
+    const courts=schoolSportsPlan(W.D).courts.filter(q=>q.east===east);
+    const material=new MeshStandardMaterial();
+    const shader={vertexShader:'#include <begin_vertex>',fragmentShader:'#include <map_fragment>'};
+    courtPaint({material},courts);
+    material.onBeforeCompile(shader);
+    keys.add(material.customProgramCacheKey());
+    for(const {x,z,w,d} of courts){
+      assert.ok(shader.fragmentShader.includes([x,z,w/2,d/2].map(n=>n.toFixed(3)).join(',')));
+    }
+    assert.ok(shader.fragmentShader.includes('fwidth(playPoint)'));
+    assert.ok(shader.fragmentShader.includes('#include <map_fragment>'));
+    assert.ok(shader.vertexShader.includes('playPoint=position.xz'));
+    material.dispose();
+  }
+  assert.equal(keys.size,2);
+  const pixels=patches.slice(1).reduce((s,{res,x,z,X,Z})=>s+Math.round((X-x)*res)*Math.round((Z-z)*res),0);
+  assert.ok(pixels<220000);
+});
 
 test('only matched school sports tuples are replaced, stale plans are inert',()=>{
   assert.deepEqual([...old],[['track',259,-578,352,-405],['courts',358,-580,395,-412],['courts',341,-388,392,-339]]);

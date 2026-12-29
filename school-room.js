@@ -129,7 +129,19 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
   }
   const volume=light.apply(meshes,compact,mats);
   const floors=levels.map(y=>walkFloor(meshes,y));
-  return {scene,floors,dispose(){
+  let lastTime=0,lastRain=0;
+  function setSky(time=0,rain=0,court=false){
+    if(time===lastTime&&rain===lastRain)return;
+    lastTime=time;lastRain=rain;
+    light.setSky(time,rain);
+    const day=[1,.7,.09][time]*(1-rain*.32);
+    scene.background.setHex([0xe2edf2,0xe8b896,0x1b304b][time]);
+    sun.intensity=1.38*day;
+    sky.intensity=court?2.25*(.16+.84*day):2.25;
+    fill.intensity=court?.72*day:.72+.44*(1-day);
+    sky.color.setHex([0xfffbf4,0xffefdf,court?0x8eb3f7:0xffefdc][time]);
+  }
+  return {scene,floors,setSky,dispose(){
     floors.length=0;volume?.dispose();
     for(const {geometry} of meshes)geometry.dispose();
     for(const m of new Set(Object.values(mats))){if(m.map)textures.add(m.map);m.dispose()}

@@ -1208,7 +1208,7 @@ export function compactLandmarks(scene){
     wonderlandWest(centre,north);
   }
   // Preserve the layered view from the balcony through to the track.
-  const school={ground,box,buf,lin,walls,cv,tx,mats,night,speck,cyl,beam,ball,
+  const school={ground,box,buf,lin,walls,cv,tx,mats,night,speck,cyl,beam,ball,rng,
     patch:(a,b,c,d,px,...rest)=>patch(a,b,c,d,Math.min(px,4),...rest)};
   schoolGarage({...school,items:lakeItems});
   schoolCanopy(school);

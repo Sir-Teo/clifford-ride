@@ -37,6 +37,9 @@ const bedWidth=2.86;
 // The new clipped hedges replace only shrubs on the two paved shoulders.
 export function schoolPlant(t){
   if(t.k!==0&&t.k!==2&&t.k!==3)return false;
+  // The northern zebra path goes past two small public noticeboards.
+  // Move the one generated shrub off that paving, into the hedge behind.
+  if(t.k===2&&t.x===233.7&&t.z===-582.1)t.x=231.72;
   if(!schoolParking(t.x,t.z))return false;
   // The four poles on the front path already align with planted dividers.
   // Seat them inside the hedge so that the entire strip remains usable.

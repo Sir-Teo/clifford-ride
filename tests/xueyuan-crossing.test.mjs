@@ -39,8 +39,9 @@ for(const compact of [true,false])test('lane arrows, stop bar and solid to broke
   assert.ok(points.some(([d,e])=>d>19.5&&d<20&&e<.94));
   assert.ok(points.some(([d,e])=>d>18&&d<18.4&&Math.abs(e-1.81)<.03));
   assert.ok(points.some(([d,e])=>d>44&&e>3));
-  assert.ok(points.some(([d,e])=>d>18&&d<18.4&&Math.abs(e-4.13)<.03));
-  assert.ok(points.some(([d,e])=>d>19.5&&d<20&&e>5));
+  assert.ok(points.some(([d,e])=>d>18&&d<18.4&&Math.abs(e-3.944)<.03));
+  assert.ok(points.some(([d,e])=>d>19.5&&d<20&&e>4.8));
+  assert.ok(points.every(([d,e])=>Math.abs(d-19.5)>.425||e<4.91));
   const divider=points.filter(([d,e])=>d>17.8&&e>=3&&e<3.2);
   for(let i=18;i<33;i++)assert.ok(divider.some(([d])=>Math.abs(d-i)<.5));
   const south=points.filter(([d,e])=>e<0);
@@ -64,6 +65,14 @@ test('portable sign ends at the first cone and the west billboard leaves the cro
     assert.ok(gap>2&&gap<3);
   }
   const [,a,,b,angle,w,h]=signs[0];
+  const [,u,,v,yaw,,,art]=signs[1],calls=[];
+  assert.ok(yaw===Math.PI&&Math.abs(u-x)<.04&&v<z-.23&&v>z-.5);
+  art.draw(new Proxy({},{get:(o,k)=>(...a)=>calls.push([k,...a])}),96,86);
+  assert.ok(calls.some(([k,x])=>k==='arc'&&x<48));
+  assert.ok(calls.some(([k,x])=>k==='lineTo'&&x>48));
+  const [x1,z1,x2,z2]=walls[2];
+  assert.ok(W.roadGap(x1,z1)>2.1&&W.roadGap(x2,z2)>2.1);
+  assert.ok(z1<z2&&z2<board[1]);
   assert.equal(angle,Math.PI/2);
   assert.ok(w>4&&h>2&&board[1]<b-w/2&&board[3]>b+w/2);
   assert.ok(b-w/2<W.at(r,crossing)[1]&&b+w/2>W.at(r,crossing)[1]);

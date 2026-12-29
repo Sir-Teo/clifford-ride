@@ -144,7 +144,7 @@ const varying='varying vec3 schoolP,schoolN,schoolEye; varying vec2 schoolUV;';
 const light=`
 uniform highp sampler3D roomVolume;
 uniform vec3 roomMin,roomInv,roomSun,windowN,windowCentre,windowSpan;
-uniform float roomStep,polish;
+uniform float roomStep,polish,roomDay;
 float square(float x){return x*x;}
 // Grain is anchored to the material. Fade before it becomes subpixel.
 float tooth(vec3 p){
@@ -177,14 +177,14 @@ vec3 bounceLight(vec3 base){
   float fine=tooth(schoolP*324.)*(1.-smoothstep(.001,.006,scale));
   vec3 light=mix(vec3(.69,.732,.816),vec3(1.485,1.428,1.372),broad.a);
   light*=1.+coarse*.067+fine*.094;
-  float direct=local.b*(.26+.74*max(0.,dot(n,roomSun)));
+  float direct=roomDay*local.b*(.26+.74*max(0.,dot(n,roomSun)));
   light+=vec3(1.1,.923,.7)*direct;
   // The floor and the lacquer on horizontal furniture catch a soft
   // reflection of the window bank. This is computed in local metres.
   float shine=0.;
   if(n.y>.86&&polish>0.){
     vec3 r=reflect(-eye,n);
-    shine=polish*transom(schoolP,r)*(.31+square(1.-abs(dot(eye,n))));
+    shine=roomDay*polish*transom(schoolP,r)*(.31+square(1.-abs(dot(eye,n))));
   }
   // A thin catchlight on exposed casework edges. Keep it under a pixel
   // on distant desks and do not bevel the small triangles in cylinders.
@@ -200,7 +200,20 @@ vec3 bounceLight(vec3 base){
 }
 `;
 export function roomLighting(){
-  const boxes=[],lamps=[],windows=[];
+  const boxes=[],lamps=[],windows=[],daylight={value:1};
+  // Tint the exterior view separately from printed artwork, room lamps
+  // and screens. The shared light field keeps its baked contact shadows.
+  const panes=[];
+  function setSky(time,rain){
+    const wet=1-rain*.33;
+    daylight.value=[1,.64,.04][time]*wet;
+    for(const m of panes){
+      if(time===2)m.color.setRGB(.044,.09,.166);
+      else if(time===1)m.color.setRGB(1,.68,.41);
+      else m.color.setRGB(1,1,1);
+      m.color.multiplyScalar(wet);
+    }
+  }
   function box(m,x,y,z,w,h,d,rotation){
     if(m==='glow'||m==='gymWindow'||m==='gymLamp'){
       if(h>1.5&&Math.max(w,d)>4)windows.push([x,y,z,Math.max(w,d),h,0,0,d>w]);
@@ -221,6 +234,8 @@ export function roomLighting(){
     windows.push([x,y,z,w,h,Math.round(Math.sin(yaw)),Math.round(Math.cos(yaw))]);
   }
   function apply(meshes,compact,mats){
+    for(const name of [...glass,'gymWindow','gardenGlass','sash','cloth','hallPanes'])
+      if(mats[name]?.color)panes.push(mats[name]);
     if(!boxes.length)return;
     const {texture,low,dir,normal,centre,span,extent,size}=volume(meshes,compact,boxes,lamps,windows);
     boxes.length=lamps.length=windows.length=0;
@@ -231,6 +246,7 @@ export function roomLighting(){
         polished.some(k=>mats[k]===m) ? .42 : 0;
       m.customProgramCacheKey=()=>'room-volume';
       m.onBeforeCompile=s=>{
+        s.uniforms.roomDay=daylight;
         s.uniforms.windowN={value:normal};
         s.uniforms.windowCentre={value:centre};
         s.uniforms.windowSpan={value:span};
@@ -251,5 +267,5 @@ export function roomLighting(){
     }
     return texture;
   }
-  return {box,pane,apply};
+  return {box,pane,apply,setSky};
 }

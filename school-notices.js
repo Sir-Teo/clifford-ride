@@ -4,9 +4,12 @@ import {schoolVerge} from './college-road.js';
 
 const metal='#9aabae',dark='#404d53',cream='#dadbd2',up=[0,1,0];
 const X=248.16,Z=-123.189;
-const apron=[[-119.94,-115.39],[-114.46,-112.24]];
 const west=246.992,east=248.032;
-export const noticeApron=(x,z)=>x>=west&&x<=east&&apron.some(([a,b])=>z>=a&&z<=b);
+const apron=[[-119.94,-115.39,west,east],[-114.46,-112.24,west,east],
+  [-134.978,-131.56,246.973,251.322]];
+const curb=x=>-131.545-(x-246.973)*2.1/26.2;
+export const noticeApron=(x,z)=>x>=246.973&&x<=251.322&&
+  apron.some(([a,b,l,r])=>z>=a&&z<=b&&x>=l&&x<=r&&(a>-130||z<=curb(x)));
 
 function panelArt(g,w,h,building){
   g.scale(w/144,h/94);
@@ -90,34 +93,83 @@ function display({ground,box,cyl,sign,solid,buf,lin}){
   cyl('metal',x-.11,y+.038,Z,.104,1.334,'#525c5c',9);
 }
 
-function stands({ground,box,cyl,buf,solid,lin,roadY,roads}){
+// A blue umbrella shades a small red two-wheeler by the yellow box.
+// Lift the hem slightly over the handlebar and the umbrella's hub.
+function canopy({buf,cyl,ground,lin,box,solid,sign},lift){
+  const x=248.694,z=-133.42,y=ground(x,z)+lift;
+  const cloth=buf('white',x,z),n=10,mast=x+.216;
+  // The clamp reaches the handlebar on either scooter model.
+  cyl('metal',mast,y+.828,z,.016,1.078,dark,7);
+  box('metal',mast+.109,y+.843,z,.24,.033,.036,dark);
+  cyl('metal',mast+.214,y+.806,z,.026,.116,dark,7);
+  cyl('metal',mast,y+1.879,z,.034,.061,metal,7,.022);
+  const p=(a,t,h=0)=>{
+    const u=t*Math.cos(a),v=t*Math.sin(a);
+    return [mast+u*.754,y+1.912-.224*t*t-.086*u+h,z+v*.551];
+  };
+  const uv=[[0,0],[1,0],[1,1],[0,1]],sky=lin('#65beed'),rib=lin('#247dab');
+  for(let i=0;i<n;i++){
+    const a=i*2*Math.PI/n,b=(i+1)*2*Math.PI/n,m=(a+b)/2;
+    const normal=[.166+.369*Math.cos(m),.898,.39*Math.sin(m)];
+    for(let j=0;j<3;j++){
+      const r=j/3,t=(j+1)/3;
+      cloth.quad(p(a,r),p(m,r),p(m,t),p(a,t),normal,uv,sky,undefined,[.81,.959,1,.886]);
+      cloth.quad(p(m,r),p(b,r),p(b,t),p(m,t),normal,uv,sky,undefined,[.959,.836,.886,1]);
+      cloth.quad(p(a,r,.004),p(a+.024,r,.004),p(a+.024,t,.004),p(a,t,.004),normal,uv,rib);
+    }
+    for(const t of [a,m]){
+      const T=t+(b-a)/2;
+      const hem=u=>p(u,1,u===m?-.053:-.016);
+      cloth.quad(p(t,1),p(T,1),hem(T),hem(t),[Math.cos(m),0,Math.sin(m)],uv,rib);
+    }
+  }
+  // The original wording cannot be read. Set two short lines drawn
+  // from the school name and street address in the same pale type.
+  const X=247.454,Z=-134.302,Y=ground(X,Z)+lift,yaw=-.906;
+  const foot=buf('metal',X,Z);
+  const ring=(i,r)=>[X+r*Math.cos(i*Math.PI/10),Y+.018,Z+r*Math.sin(i*Math.PI/10)];
+  const iron=lin(dark);
+  for(let i=0;i<20;i++)foot.quad(ring(i,.222),ring(i+1,.222),ring(i+1,.258),ring(i,.258),up,uv,iron);
+  box('metal',X,Y+.009,Z,.037,.026,.49,dark,yaw);
+  cyl('metal',X,Y+.01,Z,.017,1.185,dark,8);
+  box('metal',X,Y+.596,Z,.546,.634,.048,metal,yaw);
+  sign(['祈福英校','学院路1号'],X+.026*Math.sin(yaw),Y+.914,Z+.026*Math.cos(yaw),
+    yaw,.507,.596,{bg:'#473874',fg:'#eceadf',fill:.512,pixelsPerMetre:189,glow:.074});
+  solid(X,Z,.478,.487);
+}
+
+function stands(W){
+  const {ground,box,cyl,buf,solid,lin,roadY,roads}=W;
   const lift=roadY(roads[192].c)+.11;
-  const B=buf('pave',west,-118),stone=lin('#a8a89f'),border=lin('#858379');
-  // Three parked scooters behind the through pavement. The broad
+  const B=buf('pave',west,-118),stone=lin('#bccbd6'),border=lin('#929899');
+  // Three scooters south of the crossing, one beside the gate. The broad
   // break in the paving keeps the existing tree at (247.3,-115).
   const rows=[
     [247.423,-118.572,-3.017,'#e5e9df'],
     [247.504,-116.512,-2.962,'#e6ad29'],
-    [247.453,-113.35,-2.986,'#353842']
+    [247.453,-113.35,-2.986,'#353842'],
+    [248.694,-133.42,1.521,'#a3282a']
   ];
   const p=(x,z,h=lift)=>[x,ground(x,z)+h,z];
   const add=(q,n,c)=>B.quad(...q,n,q.map(([x,y,z])=>[.46*x,.46*(z-y)]),c);
-  for(const [a,b] of apron){
+  for(const [a,b,west,east] of apron){
     const count=Math.ceil((b-a)/.72);
+    const edge=(x,z,h)=>p(x,a< -130&&z===b?curb(x):z,h);
     for(let k=0;k<count;k++){
-      const z=a+k*(b-a)/count,Z=a+(k+1)*(b-a)/count;
-      add([p(west,z),p(west,Z),p(east,Z),p(east,z)],up,stone);
+      const z=a+k*(b-a)/count,Z=k+1===count?b:a+(k+1)*(b-a)/count;
+      add([edge(west,z),edge(west,Z),edge(east,Z),edge(east,z)],up,stone);
       for(const x of [west,east])
-        add([p(x,z),p(x,Z),p(x,Z,-.035),p(x,z,-.035)],[x===west?-1:1,0,0],border);
+        add([edge(x,z),edge(x,Z),edge(x,Z,-.035),edge(x,z,-.035)],[x===west?-1:1,0,0],border);
     }
     for(const z of [a,b])
-      add([p(west,z),p(east,z),p(east,z,-.035),p(west,z,-.035)],[0,0,z===a?-1:1],border);
+      add([edge(west,z),edge(east,z),edge(east,z,-.035),edge(west,z,-.035)],[0,0,z===a?-1:1],border);
   }
   const x=247.254,z=-119.673,y=ground(x,z)+lift;
   box('plain',x,y-.017,z,.327,.094,.327,'#232628');
   solid(x,z,.322,.322);
   for(let i=0;i<6;i++)cyl('plain',x,y+.077+i*.084,z,.139-i*.016,.084,
     i===5?'#212527':i%2?cream:'#a33d37',8,.123-i*.016);
+  canopy(W,lift);
   return rows.map(([x,z,s,c])=>({x,z,s,k:5,c:lin(c),y:ground(x,z)+lift}));
 }
 

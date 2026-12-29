@@ -1,0 +1,228 @@
+// Estate positions are fitted to the modelled glazing and stairs. Destination
+// assignments and lobby dimensions are gameplay estimates, not a floor plan.
+import {passageRooms} from './school-passage.js';
+import {schoolDirectory} from './school-directory.js';
+
+const east=Math.PI/2,west=-east;
+export const foyers={
+  upper:['Upper Elementary','小学高年级部','classroom','stacks','robotics','calligraphy','computers'],
+  high:['Secondary studies','中学部','secondary','science','lab'],
+  international:['International Building','国际楼','maker','art','drama'],
+  sports:['Recreation Center','体艺综合楼','hall','fitness','stage']
+};
+export const entrances=[
+  ...passageRooms,
+  {id:'upper',x:307.65,z:-187.61,h:0},
+  {id:'high',x:306.75,z:-284.38,h:Math.PI},
+  {id:'international',x:338.07,z:-307.75,h:east},
+  {id:'sports',x:304.3,z:-326.58,h:0},
+  {id:'theatre',x:341.57,z:-153.28,h:east},
+  {id:'boarding',x:305.46,z:42.5,h:west},
+  {id:'cafeteria',x:345.45,z:46,h:east}
+];
+export function foyerDoors(id){
+  return foyers[id].slice(2).map((id,i)=>i?
+    {id,x:(i%2?-1:1)*2.195,z:i<=2?-3.13:-6.91,h:i%2?west:east}:
+    {id,x:0,z:-9.89,h:0});
+}
+export const doorFor=id=>entrances.find(d=>d.id===id||foyers[d.id]?.slice(2).includes(id));
+export const names=id=>foyers[id]||schoolDirectory.find(r=>r[0]===id).slice(1);
+
+export function doorstep(door,back=1.44){
+  const {x,z,h}=door;
+  return {x:x-Math.sin(h)*back,z:z+Math.cos(h)*back,h};
+}
+// Walk towards the leaf. Passing across the mouth of a corridor or
+// standing near an entrance while turning should never open it.
+export function entering(doors,b){
+  for(const d of doors){
+    const x=d.x-b.x,z=d.z-b.z;
+    if(x*x+z*z>1.65)continue;
+    const s=Math.sin(d.h),c=Math.cos(d.h),a=x*s-z*c;
+    if(a>=-.15&&a<.55&&Math.abs(x*c+z*s)<.74&&
+      b.dx*s-b.dz*c>.35*Math.hypot(b.dx,b.dz))return d;
+  }
+}
+
+const teal='#175f60',brass='#d9b778',cream='#f3ecdc',trim='#a9b4aa';
+// Batch lettering into a single atlas for all doors in a given hall.
+export function roomDoors(W,doors,originX=0,originZ=0){
+  const {box,panel,art}=W;
+  const count=doors.length;
+  art('doorLabels',512,128*count,g=>{
+    for(const [i,d] of doors.entries()){
+      const [en,zh]=d.id==='exit'?['Exit','出口']:names(d.id);
+      g.fillStyle=d.id==='exit'?'#176947':'#155652';g.fillRect(0,128*i,512,128);
+      g.fillStyle='#ffe2a9';g.fillRect(0,i*128+122,512,6);
+      g.textAlign='center';g.fillStyle=cream;
+      g.font='bold 50px sans-serif';g.fillText(zh,256,128*i+56,480);
+      g.font='bold 34px sans-serif';g.fillText(en,256,128*i+103,474);
+    }
+  },true);
+  for(const [i,d] of doors.entries()){
+    const x=d.x-originX,z=d.z-originZ,a=-d.h,s=Math.sin(a),c=Math.cos(a);
+    const b=(u,y,v,w,h,t,col,m='plain')=>box(m,x+u*c+v*s,y,z-u*s+v*c,w,h,t,col,a);
+    const outside=d.id==='exit',lo=1-(i+1)/count,hi=1-i/count;
+    b(0,.01,-.06,1.71,2.49,.17,'#324f53');
+    for(const side of [-1,1]){
+      b(.406*side,.016,.031,.786,2.388,.058,outside?'#7a735d':'#28716e');
+      b(.406*side,1.071,.065,.534,1.158,.03,teal);
+      b(.406*side,1.11,.082,.46,1.08,.015,outside?'#d2e7f2':'#a8ccce','glow');
+      b(.406*side,1.82,.091,.46,.033,.016,cream);
+      b(.406*side,.015,.069,.776,.152,.022,trim,'metal');
+      b(.091*side,.697,.103,.071,.39,.083,teal);
+      b(.091*side,.737,.167,.034,.316,.065,brass,'metal');
+      b(.857*side,.001,.01,.087,2.5,.21,trim);
+    }
+    b(0,2.405,.018,1.8,.087,.22,trim);
+    b(0,2.517,.018,1.77,.473,.18,teal);
+    panel('doorLabels',x+s*.115,2.54,z+c*.115,1.722,.423,a,cream,[[0,lo],[1,lo],[1,hi],[0,hi]]);
+    b(0,.006,.538,1.59,.016,.836,teal);
+    b(0,.023,.908,1.54,.004,.033,brass);
+    for(const sign of [-1,1])
+      box('plain',x+.55*s+.123*c*sign,.024,z+.55*c-.123*s*sign,.309,.006,.069,brass,a-sign*.5);
+  }
+}
+
+// Short internal lobbies behind the existing glazed entrances. A central
+// route leads to the main room and side aisles to the other subjects.
+export function makeFoyer(W,id){
+  const {box,panel,art}=W,b=(...args)=>box('plain',...args);
+  W.mats.hallPanes=W.mats.glow.clone();
+  const col={sports:'#416388',high:'#35616e',upper:'#297967',international:'#9e5a40'}[id];
+  b(0,-.15,-5,4.68,.15,10.42,'#d9d3bf');
+  b(0,3.27,-5,4.88,.18,10.52,cream);
+  for(let i=0;i<16;i++)b(0,.001,-.125-i*.65,4.68,.002,.009,'#aea48f');
+  for(let j=-3;j<=3;j++)b(j*.665,.002,-5,.009,.002,10.4,'#aea48f');
+  for(const z of [.28,-10.12])b(0,-.1,z,4.82,3.46,.18,cream);
+  for(const s of [-1,1]){
+    const x=2.4*s;
+    b(x,0,-5,.12,3.33,10.43,'#f6f1e5');
+    b(2.322*s,0,-5,.045,1.04,10.4,'#e7decd');
+    b(2.308*s,1,-5,.075,.11,10.4,col);
+    b(2.31*s,0,-5,.097,.135,10.4,'#798987');
+    b(1.947*s,.004,-5,.061,.004,10.36,col);
+    for(const z of [-1.15,-5.04,-8.9,...(id==='upper'?[]:[-6.91])]){
+      b(2.31*s,1.19,z,.09,1.74,1.48,trim);
+      box('hallPanes',2.251*s,1.23,z,.035,1.64,1.4,'#d7e9e9');
+      for(const h of [1.23,2.39,2.86])b(2.208*s,h,z,.084,.049,1.43,cream);
+      b(2.212*s,1.233,z,.081,1.61,.042,cream);
+      b(2.199*s,1.165,z,.32,.078,1.59,'#d9c6ad');
+      b(2.299*s,2.966,z,.12,.087,1.624,col);
+    }
+  }
+  for(let k=0;k<4;k++){
+    const z=-1.13-2.54*k;
+    b(0,3.16,z,4.71,.11,.18,'#e9e7de');
+    b(0,3.095,z,1.82,.071,.217,trim);
+    for(const s of [-1,1])box('glow',0,3.061,z+s*.056,1.69,.034,.058,'#fffff7');
+  }
+  // Subject notices flank the principal door.
+  art('bulletin',640,480,g=>displays(g,id,col));
+  for(const s of [-1,1]){
+    const x=1.602*s,u=s<0?0:.5;
+    b(x,1,-10,.993,1.51,.098,'#ac7949');
+    panel('bulletin',x,1.05,-9.94,.931,1.4,0,cream,[[u,0],[u+.5,0],[u+.5,1],[u,1]]);
+    // Low lacquered shelves, with different collections in each wing.
+    b(x,.03,-9.818,1.02,.572,.449,col);
+    b(x,.592,-9.818,1.051,.067,.472,'#ac774d');
+    b(x,.094,-9.586,.932,.426,.033,'#413831');
+    for(let i=0;i<8;i++){
+      const c=['#eaab54','#799fab','#c56849','#568c79','#dfd5be'][(i*7+(s>0?0:2))%5];
+      const a=x+(i-3.5)*.104;
+      b(a,.116,-9.56,.091,.306+.055*Math.cos(i*7),.109,c);
+      b(a,.147,-9.503,.074,.058,.008,cream);
+    }
+    if(id==='sports'){
+      for(let i=-1;i<=1;i++){
+        const a=x+.31*i,h=i?.155:.202;
+        b(a,.66,-9.819,.173,.058,.157,'#48382c');
+        W.cyl('metal',a,.718,-9.819,.025,.094,brass,8);
+        W.cyl('metal',a,.81,-9.819,.049,h,i===s?'#bbbdbd':brass,12,.122);
+      }
+    }else{
+      W.cyl('plain',x,.66,-9.81,.107,.159,'#b97149',12,.14);
+      for(let i=0;i<13;i++){
+        const a=i*2.4,h=.23+.09*Math.sin(i*17);
+        box('plain',x+.068*Math.sin(a),.799,-9.81+.068*Math.cos(a),.057,h,.032,i%2?'#76a466':'#4e854e',a,.68);
+      }
+    }
+  }
+  roomDoors(W,[...foyerDoors(id),{id:'exit',x:0,z:.04,h:Math.PI}]);
+}
+
+// Original subject illustrations, one pair per wing. They also make a
+// useful landmark for distinguishing the four lobbies on the return walk.
+function displays(g,id,col){
+  const paint=['#cd6743','#5c87a0','#d89d35',col,'#688342'];
+  const circle=(x,y,r,c)=>{
+    g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.fill();
+  };
+  const line=(x,y,u,v,w,c)=>{
+    g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke();
+  };
+  const captions={
+    upper:['Book Week','编程  •  Coding'],high:['OPTICS','天文  •  Astronomy'],
+    sports:['BADMINTON','田径  •  Athletics'],international:['VISUAL ART','戏剧  •  Drama']
+  };
+  for(const j of [0,1]){
+    g.save();g.translate(j*320,0);
+    g.fillStyle=col;g.fillRect(0,0,320,480);
+    g.fillStyle='#faf0dc';g.fillRect(9,10,302,460);
+    g.fillStyle=col;g.textAlign='center';g.font='bold 36px sans-serif';g.fillText(foyers[id][1],160,76,270);
+    g.font='bold 26px sans-serif';g.fillText(captions[id][j],160,424,267);
+    line(37,104,283,104,3,col);line(37,380,283,380,3,col);
+    if(id==='sports'){
+      if(!j){
+        g.translate(162,231);g.rotate(-.55);line(0,0,0,159,11,col);
+        line(0,94,0,155,18,'#be7148');
+        g.beginPath();g.ellipse(0,-40,63,81,0,0,Math.PI*2);
+        g.fillStyle=cream;g.fill();g.lineWidth=12;g.strokeStyle='#377080';g.stroke();g.clip();
+        for(let i=-5;i<=5;i++){
+          line(i*12,-122,i*12,46,2,col);line(-68,i*13-40,68,i*13-40,2,col);
+        }
+      }else{
+        for(let i=0;i<6;i++){
+          g.beginPath();g.arc(29,123,83+24*i,0,Math.PI/2);g.lineWidth=20;g.strokeStyle=paint[i%5];g.stroke();
+          line(112+24*i,123,112+24*i,148,16,paint[i%5]);
+        }
+      }
+    }else if(id==='high'){
+      if(j){
+        circle(160,236,40,'#e8a73d');
+        for(let i=0;i<5;i++){
+          const r=57+15*i,a=i*3.8;
+          g.beginPath();g.arc(160,236,r,0,Math.PI*2);g.strokeStyle='#7d95a4';g.lineWidth=2;g.stroke();
+          circle(160+r*Math.sin(a),236+r*Math.cos(a),10,paint[i]);
+        }
+      }else{
+        line(47,275,145,151,9,col);line(145,151,233,275,9,col);
+        line(47,275,233,275,9,col);line(23,223,96,203,6,'#a7c4bb');line(96,203,187,212,6,'#a7c4bb');
+        for(let i=0;i<6;i++)line(187,212,290,213+20*i,6,['#cf5632','#ed8f38','#e7b93c','#72a356','#4781a4','#966e90'][i]);
+      }
+    }else if(id==='upper'){
+      if(j){
+        g.fillStyle=col;g.fillRect(46,156,228,149);g.fillRect(132,303,56,26);g.fillRect(91,327,138,9);
+        for(let i=0;i<7;i++)line(60+i%3*19,178+i*17,246-i%4*23,178+i*17,8,['#ffde8c','#f29276','#afe4db'][i%3]);
+      }else for(let i=0;i<6;i++){
+        const h=94+Math.sin(i*5)*43+i*11;
+        line(63+i*39,332-h,63+i*39,332,35,paint[i%5]);
+        line(52+i*39,350-h,74+i*39,350-h,5,cream);circle(63+i*39,306,9,cream);
+      }
+    }else if(j){
+      for(let i=0;i<22;i++){
+        const x=i<11?29+i*8:291-(i-11)*8;
+        line(x,127,x+(i<11?-1:1)*18,353-(i%11)**1.4*6,9,i%2?'#843044':'#b44a48');
+      }
+      circle(160,209,35,'#edb553');circle(160,291,19,col);
+      line(121,338,199,338,5,col);
+    }else{
+      for(let i=0;i<5;i++){
+        const x=73+43*i;
+        circle(x,163+(i%2)*62,21,paint[i]);line(x,300,x-14,360,13,paint[i]);
+        line(x+5,276,x,300,16,'#ad936e');circle(x+8,265,10,paint[i]);
+      }
+    }
+    g.restore();
+  }
+}

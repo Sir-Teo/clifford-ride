@@ -58,6 +58,7 @@ export function makeLowerCourt(W,t){
           ['#446482','#b26b52','#7c948d'][j]);
       }
     }
+    const passage=z===-95.4&&Z===z;
     const depth=curve?1.02:1.64;
     box(0,-.51,depth/2,width,.33,depth,shade);
     box(0,-.19,depth/2,width,.09,depth+.04,'#d6c9b4');
@@ -65,7 +66,7 @@ export function makeLowerCourt(W,t){
     // The walk above the second gallery lines up with the roof fascia.
     // Cover the compact window atlas behind the actual courtyard bays.
     box(0,t.top-t.lo-.24,.15,width,.21,.31);
-    if(W.compact)box(0,-.56,.009,width+.006,t.top-t.lo+.55,.077);
+    if(W.compact&&!passage)box(0,-.56,.009,width+.006,t.top-t.lo+.55,.077);
     if(curve){
       // Each facet is a window bay, enclosed above the shaded ground floor.
       const w=width-.59;
@@ -90,12 +91,13 @@ export function makeLowerCourt(W,t){
       for(let j=0;j<t.floors;j++){
         const y=j*fh;
         pane(u,y+.91,.082,pitch*.57,1.99,6);
+        if(passage&&i===1&&!j)continue;
         const off=u-pitch*.38;
         panel(off,y,.062,1.06,2.65,'#354547');
         pane(off,y+.17,.075,.84,2.29,2);
       }
       for(const sign of [-1,1]){
-        const col=u+sign*pitch*.344;
+        const col=passage&&i===0&&sign>0?1.28:u+sign*pitch*.344;
         pier(col,depth-.11,.83,sign===-1);
         box(col,fh*2+.81,depth+.29,.14,fh-.5,.34);
       }

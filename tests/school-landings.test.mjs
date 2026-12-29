@@ -1,0 +1,63 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Raycaster,Vector3,DoubleSide} from '../lib/three.module.min.js';
+import {followCamera} from '../third-person.js';
+import {landings} from '../school-landings.js';
+import {makeSchoolRoom} from '../school-room.js';
+import {schoolRooms} from '../school-tour.js';
+import {walkLevels,walkBy} from '../school-walk.js';
+
+// The exit mat sits 5.5 cm above the floor. Check that no desk or step
+// covers it, and that all four corners have solid flooring underneath.
+function checkMat(room,id,x,y,z,a){
+  const meshes=room.scene.children.filter(o=>o.isMesh);
+  for(const o of meshes)o.material.side=DoubleSide;
+  for(const w of [-.619,0,.619])for(const d of [-.299,0,.299]){
+    const from=new Vector3(x+w*Math.cos(a)+d*Math.sin(a),y+1.8,z+w*Math.sin(a)-d*Math.cos(a));
+    const hit=new Raycaster(from,new Vector3(0,-1,0),0,1.84).intersectObjects(meshes,false)[0];
+    assert.ok(hit&&hit.point.y<y+.055,id+' mat '+[w,d,hit?.point.y]);
+  }
+}
+
+test('each separate room has a clear arrival, forward path and return to the mat',()=>{
+  assert.deepEqual(Object.keys(landings).sort(),schoolRooms.map(([id])=>id).filter(id=>id!=='lower').sort());
+  const before=globalThis.document,gradient={addColorStop(){}};
+  const g=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},
+    {get:(o,k)=>o[k]??(()=>{})});
+  globalThis.document={createElement:()=>({getContext:()=>g})};
+  try{
+    for(const [id,,,draw] of schoolRooms)if(id!=='lower'){
+      const [x,z,degrees,y]=landings[id],angle=degrees*Math.PI/180;
+      for(const compact of [true,false]){
+        const room=makeSchoolRoom(draw,compact,walkLevels(id));
+        try{
+          const floor=room.floors.find(f=>f.y===y),p={x,z};
+          assert.ok(floor?.safe(x,z),id);
+          assert.ok(floor.clear(x-.31*Math.sin(angle),z+.31*Math.cos(angle)),id);
+          checkMat(room,id,x,y,z,angle);
+          const body={x:x+1.16*Math.sin(angle),z:z-1.16*Math.cos(angle),h:angle,y};
+          assert.ok(floor.safe(body.x,body.z),id);
+          for(const aspect of [390/844,1.72]){
+            const cam=followCamera(floor.clear);
+            cam.reset(angle);
+            assert.equal(cam.follow(body,.03,0,true,{y:0},aspect,1).fade,1,id+' camera');
+          }
+          for(const dir of [1,-1]){
+            for(let j=0;j<18;j++)walkBy(floor,p,angle,0,dir,.05);
+            assert.ok(floor.safe(p.x,p.z),id);
+            const distance=dir>0?1.62:0;
+            assert.ok(Math.abs(Math.hypot(p.x-x,p.z-z)-distance)<1e-6,id);
+          }
+        }finally{room.dispose()}
+      }
+    }
+  }finally{if(before)globalThis.document=before;else delete globalThis.document}
+});
+
+test('reading, robotics and drama spaces offer separate routes and detail views',()=>{
+  for(const id of ['secondary','robotics','drama']){
+    const room=schoolRooms.find(r=>r[0]===id);
+    assert.ok(room&&room[1]&&room[2],id);
+    assert.ok(new Set(room[4].map(([x,,z])=>[x,z].join())).size>=6,id);
+  }
+});

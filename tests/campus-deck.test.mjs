@@ -4,7 +4,7 @@ import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {campusStops} from '../campus-grounds.js';
 import {createDeck} from '../campus-deck.js';
-import {makeSchoolSports} from '../school-sports.js';
+import {makeSchoolSports,schoolSportsPlan} from '../school-sports.js';
 import {schoolDeckHeight,schoolGarage} from '../school-garage.js';
 import {followCamera} from '../third-person.js';
 
@@ -13,13 +13,14 @@ W.prepRoads();
 const deck=createDeck(W),level=schoolDeckHeight(W.ground);
 const raised=campusStops.filter(t=>deck.contains(t.x,t.z));
 
-test('only the five raised starts use the athletics deck and have full camera travel',()=>{
-  assert.deepEqual(raised.map(t=>t.id).sort(),['courts','field','tennis','track','volleyball']);
+test('only the six raised starts use the athletics deck and have full camera travel',()=>{
+  assert.deepEqual(raised.map(t=>t.id).sort(),['courts','field','jump','tennis','track','volleyball']);
   const camera=followCamera(deck.clear);
   for(const t of raised){
     const {x,z,h}=t;
     assert.equal(deck.height(x,z),level);
     assert.ok(level>W.ground(x,z));
+    assert.ok(deck.safe(x+.45*Math.sin(h),z-.45*Math.cos(h)),t.id);
     for(let i=-1;i<=1;i+=.25){
       assert.ok(deck.safe(x+i,z)&&deck.safe(x,z+i),t.id);
     }
@@ -95,4 +96,17 @@ test('a person can stand under the crossbar while the camera stays out of the to
     assert.ok(!deck.clear(x,-463));
     assert.ok(!deck.safe(x,-465.4));
   }
+});
+
+test('all jump strips remain level with the track and clear of the east seating',()=>{
+  const {jumps,terraces}=schoolSportsPlan(W.D);
+  for(const {x,z,d,lanes,finish} of jumps)for(let i=0;i<lanes;i++){
+    const u=x+1.22*(i+.5-lanes/2);
+    for(let v=z-d/2;v<finish;v+=.125){
+      assert.equal(deck.height(u,v),level);
+      assert.ok(deck.safe(u,v)&&deck.clear(u,v));
+    }
+  }
+  assert.ok(terraces.length>1);
+  for(const z of terraces)assert.ok(!deck.clear(357.25,z)&&!deck.safe(357.25,z));
 });

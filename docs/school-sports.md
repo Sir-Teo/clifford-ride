@@ -19,6 +19,16 @@ The builder returns the three existing sports records it replaces. The landmark 
 
 Run `node --test tests/school-sports.test.mjs tests/school-garage.test.mjs` for the map checks, surface levels, 400 m measuring line, fixture counts, pole spacing, support clearances and garage ramps.
 
+## Jump runways beside lane eight
+
+The [30 September 2019 新快报 report](https://epaper.xkb.com.cn/view/1148122) and [24 March 2020 account from 迅途](https://www.sohu.com/a/382721668_120197020) both describe three jumping facilities on the rebuilt athletics deck. They disagree on how many were for triple jump. Both list eight basketball courts, two volleyball courts and one tennis court on that deck, which agrees with the markings east of the track. The court group [south of the deck](academy-exteriors.md#the-court-between-the-hall-and-the-international-wing) is separate.
+
+The [newspaper aerial](https://epaper.xkb.com.cn/storage/data/xkbimg/2019/20190930/A07_8702070_kmggcd_1569759790842_s.jpg) and Esri Wayback editions [13192 north](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227757/427187), [13192 centre](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227758/427187) and [45134 centre](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227758/427187) show two pale rectangles on the east straight. The north rectangle appears wider. The model fits three runways into this strip with a pair sharing the northern landing. A third separate pit could not be identified. The boards, raked sand, spacing and shared landing are estimates.
+
+The [school field photo](https://cliffordschool.org/wp-content/uploads/2023/05/campus-soccer-field-clifford-international-school-guangzhou-panyu-china-scaled.jpg) shows staked trees, lower shrubs and floodlight bases in a strip of pale planters. The eastern masts stand on that line to keep the approach clear. The 2020 account describes steps for spectators on both sides. The short eastern sections between the beds are an interpretation.
+
+Both profiles compute court markings from the mapped rectangles and resolve the lines at screen resolution. At full quality, the two court images and new runway image use about 210,000 pixels combined, down from about 1.39 million for the earlier two courts. Run `node --test tests/school-sports.test.mjs tests/campus-deck.test.mjs tests/academy-site.test.mjs` for the paint, clearances, takeoff boards, six elevated starts and the sheltered walk.
+
 ## Two aerial views
 
 [Look across the running track](https://teozeng.dev/clifford-ride/#schoolfield) or [turn south along 学院路](https://teozeng.dev/clifford-ride/#schoolside). These two angles match the supplied photographs most closely in a 4∶3 window. The [higher view](https://teozeng.dev/clifford-ride/#track) shows the track and the court markings in plan.

@@ -12,18 +12,22 @@ const lowerFront=-132.36,landing=.334,doorHeight=2.4,opening=.75;
 // world x, so the classroom jambs align on both sides of the masonry.
 // The original wall segment remains in the bicycle collision list.
 export function lowerDoorWall(batch,a,b,n,bottom,top,ground,paint,coords=uv,shade){
-  if(Math.max(a[1],b[1])>=-124||Math.min(a[0],b[0])>=X-opening||
+  // Below the light well, cut both partitions of the narrow return
+  // between the courts as well as the wall behind the classroom.
+  const court=a[1]===b[1]&&[-109.4,-95.8,-95.4].includes(a[1]);
+  if(!court&&Math.max(a[1],b[1])>=-124||Math.min(a[0],b[0])>=X-opening||
     Math.max(a[0],b[0])<=X+opening)return false;
+  const gap=court&&a[1]===-109.4?2.34:opening;
   const floor=ground(X,lowerFront)+.13+landing;
   const at=x=>[x,a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])];
-  const direction=Math.sign(b[0]-a[0]),l=at(X-direction*opening),r=at(X+direction*opening);
+  const direction=Math.sign(b[0]-a[0]),l=at(X-direction*gap),r=at(X+direction*gap);
   const panel=([x,z],[u,v],lo,hi)=>{
     if(hi>lo)batch.quad([x,lo,z],[u,lo,v],[u,hi,v],[x,hi,z],n,coords,paint,undefined,shade);
   };
   panel(a,l,bottom,top);
   panel(r,b,bottom,top);
   panel(l,r,bottom,Math.min(top,floor));
-  panel(l,r,Math.max(bottom,floor+doorHeight),top);
+  panel(l,r,Math.max(bottom,floor+(court?3.23:doorHeight)),top);
   return true;
 }
 
@@ -425,7 +429,12 @@ function portal(W,id,x,z,nx,nz,depth){
   const lintel=admin?8.54:5.18,clear=admin?3.76:4.02;
   // Lower Elementary opens through to the classroom. The two other
   // approaches still terminate at the stair or glazed doors.
-  block(0,clear,-depth/2,15.8,.29,depth+.68,admin?white:shade);
+  if(admin){
+    // Leave the two round columns visible all the way up. The lintel
+    // returns behind them and meets the narrower side bays.
+    block(0,clear,-depth/2-.113,15.8,.29,depth-.906);
+    for(const s of [-1,1])block(s*5.37,clear,-.148,5.02,.35,1.038);
+  }else block(0,clear,-depth/2,15.8,.29,depth+.68,shade);
   block(0,clear+.29,-depth/2,15.92,.12,depth+.76);
   soffit(W,F,depth,clear,admin);
   for(const side of [-1,1]){
@@ -469,11 +478,30 @@ function portal(W,id,x,z,nx,nz,depth){
     for(const s of [-1,1]){
       // The two projecting side bays contain frosted gridded lights.
       block(5.94*s,4.14,-.31,3.21,4.49,.68);
-      pane(5.94*s,5.11,.13,2.57,2.67);
+      pane(5.94*s,5.11,.13,2.27,2.27);
+      for(const h of [5.66,6.24])block(5.94*s,h,.194,2.3,.047,.066,alloy,'metal');
       block(5.94*s,4.35,.19,.91,.66,.22,white);
+      block(5.94*s,4.29,.19,.946,.061,.242,'#d6d5c9');
+      block(5.94*s,7.972,.114,4.02,.15,.65,'#dadad2');
+      block(5.94*s,8.112,.121,4.06,.089,.691,white);
+      // Short transoms flank the taller central pair. The newspaper
+      // photograph resolves separate projecting sills under these.
+      pane(3.127*s,5.044,-1.471,1.033,2.817);
+      block(3.127*s,6.864,-1.266,1.22,.426,.644,white);
+      block(3.127*s,4.155,-1.344,1.21,.802,.576,white);
+      pane(1.144*s,5.045,-1.471,2.16,2.763);
+      for(const h of [5.556,6.122])
+        block(1.144*s,h,-1.404,2.181,.05,.073,alloy,'metal');
     }
+    // A projecting light on the left catches the sun below its hinge.
+    const u=-5.563;
+    W.box('metal',...F.point(u,5.715,.296),.704,.512,.043,'#627785',F.yaw,-.36);
+    block(u,5.668,.38,.733,.056,.092,white,'metal');
+    block(u,6.204,.198,.741,.064,.086,alloy,'metal');
     block(0,4.11,-1.85,8.56,4.54,.68);
-    for(const u of [-2.55,0,2.55])pane(u,5.01,-1.49,2.39,2.87);
+    block(0,4.04,-1.296,4.55,.936,.496);
+    block(0,4.93,-1.332,.164,2.91,.255);
+    block(0,7.912,-.841,8.541,.136,1.884,shade);
     block(0,8.01,-.74,15.9,.43,2.57);
     // Paired tall supports in front of the central glazed bay.
     for(const s of [-1,1])shaft(2.39*s,-.014,-.21,8.24,.246);

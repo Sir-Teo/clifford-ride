@@ -1,0 +1,27 @@
+# Reading, robotics and the Fringe Festival at Clifford
+
+These [three school scenes](school-tour.md) add six viewpoints each. The bilingual secondary programme, the International programme and the bilingual elementary programme use different spaces. The models draw from their respective photographs. No photographs, names or likenesses of the students are included in the game.
+
+## Secondary classroom · 中学教室
+
+[Look from the front desk toward the back wall](https://teozeng.dev/clifford-ride/#school/secondary). Compare the [wide view](https://image.jimcdn.com/app/cms/image/transf/dimension=1920x400:format=png/path/s183badb850e02163/image/i3042a95b144c1851/version/1733972536/image.png) in the bilingual secondary programme’s [2024–25 independent reading gallery](https://www.cliffordsecondary.com/class-room-activities/2024-2025-independent-reading/). It shows individual desks, blue folders, window displays, hanging light troughs, a ceiling projector, a red binder rack, three rear display boards and a navy curtain above the side cupboards. The [reading desk](https://teozeng.dev/clifford-ride/#school/secondary/3) has a report folder, pencil case and open reader. The [reverse classroom view](https://image.jimcdn.com/app/cms/image/transf/dimension=1920x400:format=png/path/s183badb850e02163/image/i7397774c8d27919f/version/1733974397/image.png) shows similar furniture in another lesson.
+
+The [2020 classroom gallery](https://www.125school.com/xuexiao259/tuji/1386.html) provides a clearer sightline to the free-standing T-shaped feet, dark rubber caps and a pale teacher’s desk. The game combines these details with the later reading scene. The rows, front wall, seating count and individual pieces of work are estimates. The reading questions, drawings and book pages are original.
+
+## Fringe Festival · 校园戏剧节
+
+[Walk onto the foam mats](https://teozeng.dev/clifford-ride/#school/drama). The International programme’s [school events page](https://cliffordschool.org/student-life/school-events/) describes a week of short performances. Its photographs show several temporary sets. The game arranges them inside a single classroom for comparison.
+
+- The [performance area](https://cliffordschool.org/wp-content/uploads/2023/05/clifford-international-school-panyu-guangzhou-fringe-festival-event-7-scaled.jpg) has woven folding screens, a Canada display, an individual desk and chair and interlocking blue and dark mats. The [next production](https://cliffordschool.org/wp-content/uploads/2023/05/clifford-international-school-panyu-guangzhou-fringe-festival-event-3-scaled.jpg) shows a broom and a blue window curtain.
+- Compare the [zither](https://teozeng.dev/clifford-ride/#school/drama/3) and covered prop table with the [instrument and folding stands](https://cliffordschool.org/wp-content/uploads/2023/05/clifford-international-school-panyu-guangzhou-fringe-festival-event-5-scaled.jpg). The bridge positions and string count are illustrative.
+- The [fabric backdrop and three desks](https://cliffordschool.org/wp-content/uploads/2023/05/clifford-international-school-panyu-guangzhou-fringe-festival-event-8-scaled.jpg) appear opposite the main set. The side counter, shallow drawers, stacked trays and sink follow a [separate classroom view](https://cliffordschool.org/wp-content/uploads/2023/05/clifford-international-school-panyu-guangzhou-fringe-festival-event-1-scaled.jpg). Their placement, the seating arrangement and storage of costumes between performances are inferred.
+
+## Elementary robotics · 机器人教室
+
+[Inspect the line-following exercise](https://teozeng.dev/clifford-ride/#school/robotics/3). A [14 December 2023 report in 新快报](https://www.xkb.com.cn/articleDetail/274387) describes AI, robotics and programming activities for Grades 3–6. Its [lesson photograph](https://cdn.xkb.com.cn/webpic/W0202312/W020231214626448198132.png) shows pale green segmented worktops with cut-outs for the chairs, chrome sled frames, black seat pads, drawer pedestals, a practice board with a dark looping line, tablets with white stands and low blue tracked robots.
+
+The [equipment trolley](https://teozeng.dev/clifford-ride/#school/robotics/2) follows the [closer photograph](https://cdn.xkb.com.cn/webpic/W0202312/W020231214/W020231214626449159155.png). Look for light tracks, upright sensor heads, paired circular openings, cables, steel shelves and rows of upright storage boxes. The front rows show four robots across. The depth of the lower shelf, total robot count, table spacing, rear storage and board designs are estimates. The practice route and tablet interface are drawn for the scene. The source does not distinguish the exact room used for this activity from the school's other maker facilities.
+
+## Walking checks
+
+[Arrival positions](../school-landings.js) pair each separate indoor destination with an open aisle. They are gameplay coordinates. The [landing test](../tests/school-landings.test.mjs) checks the floor mask in compact and full modes, advances a walker from the exit mat, then walks back to the same point. It also checks nine points on each mat for obstructions and tests the starting camera at phone and landscape aspect ratios. The [tour tests](../tests/school-tour.test.mjs) also check camera clearance, material and geometry budgets, and disposal for each view.

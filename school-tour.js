@@ -21,6 +21,9 @@ import {makeStacks,stackViews} from './school-stacks.js';
 import {makeLowerRoom,lowerViews} from './school-lower-room.js';
 import {makeClinic,clinicViews} from './school-clinic.js';
 import {makeTheatreRoom,theatreViews} from './school-theatre-room.js';
+import {makeSecondary,secondaryViews} from './school-secondary.js';
+import {makeDrama,dramaViews} from './school-drama.js';
+import {makeRobotics,roboticsViews} from './school-robotics.js';
 import {makeBoarding,boardingViews} from './school-boarding.js';
 
 import {makeFitness,fitnessViews} from './school-fitness.js';
@@ -47,6 +50,9 @@ const spaces={
   cafeteria:[makeCafeteria,cafeViews],
   clinic:[makeClinic,clinicViews],
   boarding:[makeBoarding,boardingViews],
+  secondary:[makeSecondary,secondaryViews],
+  drama:[makeDrama,dramaViews],
+  robotics:[makeRobotics,roboticsViews],
   garden:[makeSchoolGarden,gardenViews],
   gym:[makeGym,gymViews],
   hall:[makeBadminton,hallViews]
@@ -57,27 +63,6 @@ export function schoolLink(hash){
   if(!parts)return;
   const i=schoolRooms.findIndex(r=>r[0]===parts[1]),j=Number(parts[2]||1)-1;
   if(i>=0&&j<schoolRooms[i][4].length)return [i,j];
-}
-
-// Suggest a first view by frontage, not an exact room or door location.
-// The arrival point and the street bookmark stay independent of this choice.
-export function schoolArrival(hash,bike){
-  if(bike){
-    const {x,z}=bike;
-    if(z>=-401&&z<=-338)return 'hall';
-    if(z>=-12&&z<=61)return 'boarding';
-    if(z>=-125&&z<=-17){
-      if(x>=294.8&&x<=315.6&&z>=-95.4&&z<=-71.4)return 'atrium';
-      return 'lower';
-    }
-    return 'classroom';
-  }
-  switch(hash){
-    case '#lowerschool':return 'lower';
-    case '#schoolyard':case '#arcadeyard':return 'atrium';
-    case '#dorms':case '#dormcourt':return 'boarding';
-    default:return 'classroom';
-  }
 }
 
 export function schoolTour({$,PO,compact,avatar,bookmark,resetInput,language,sound,wake,onLeave}){

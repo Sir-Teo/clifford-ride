@@ -1,6 +1,7 @@
 import {recreationApron} from './school-apron.js';
 import {approachWidth} from './academy-site.js';
 import {walkingJoints} from './academy-paving.js';
+import {topiary,vergeSprays} from './xueyuan-planting.js';
 import {crest} from './international-wing.js';
 // Repeated teal spandrels, narrow grilles and overhanging pale roofs on
 // the recreation building. See the track and corner photos in docs/academy.md.
@@ -212,11 +213,109 @@ function plantRow(W,axis,trees){
   }
 }
 
+// The Chinese campus gallery looks across the southern basketball courts.
+// Unlike the three frames on the track wall, four broad teal bays flank
+// three narrower vertical strips. Stacks appear over both stair towers.
+function courtHall(W,t){
+  const {lo,top}=t,H=top-lo;
+  const x=334.6,z=-373.95;
+  const {block,window}=facade(W,x,lo,z,Math.PI/2,(u,v)=>{
+    const a=.189+.005*u,b=.055+.008*v;
+    const k=.615+.163*Math.cos(u*4.62+v*.6);
+    return [[[a,b],[a+.623,b],[a+.623,b+.738],[a,b+.738]],[k,k*1.19,k*1.26]];
+  });
+  const pitch=7.998,w=5.88,base=-3.13;
+  block(0,base,.078,46.86,3.44,.206,plinth);
+  block(0,H-.724,.716,45.96,.43,1.467,'#bebfb5');
+  block(0,H-.321,.833,46.36,.386,1.812,white);
+  block(0,H+.063,.851,46.53,.098,1.93,stone);
+  for(const k of [-1.5,-.5,.5,1.5]){
+    const u=pitch*k;
+    for(const s of [-1,1]){
+      block(u+s*(w/2+.369),base,.422,.742,H+.36,.777,white);
+      block(u+s*(w/2+.051),.18,.373,.102,H-2.968,.368,stone);
+    }
+    for(let i=0;i<5;i++){
+      const h=.542+3.38*i;
+      window(u,h,w,1.647,7,.203);
+      if(i<4){
+        block(u,h+1.647,.212,w,1.718,.202,'#2c8383');
+        block(u,h+1.656,.327,w,.038,.084,'#5caaa5','metal');
+      }
+      block(u,h-.088,.253,w+.03,.085,.315,stone);
+    }
+    block(u,15.723,.425,w,.702,.781,white);
+    block(u,15.613,.386,w,.11,.581,plinth);
+    window(u,16.718,w-.33,1.116,6,.226);
+  }
+  for(let i=-1;i<=1;i++){
+    const u=i*pitch;
+    block(u,3.127,.124,.629,10.648,.189,'#617477');
+    for(let j=0;j<30;j++)block(u,3.392+.35*j,.247,.622,.088,.093,sash,'metal');
+    block(u,13.847,.541,.306,H-14.15,.817,white);
+    block(u,13.37,.603,.744,.653,.929,white);
+  }
+  for(const s of [-1,1]){
+    const u=s*19.67;
+    block(u,-2.92,.317,7.56,H+4.93,.685,white);
+    for(const du of [-3.54,3.54])block(u+du,-2.91,.721,.395,H+5.02,.626,stone);
+    for(const du of [-1.91,1.91])for(let k=0;k<5;k++){
+      const h=1.04+3.22*k;
+      window(u+du,h,.982,.951,2,.716);
+      block(u+du,h-.125,.814,1.135,.118,.332,plinth);
+    }
+    block(u,H-1.255,.731,5.88,.225,.283,stone);
+  }
+  W.solid(335.15,z,1.1,46.85);
+
+  // Set the narrow canopy back from the painted sideline. Each support
+  // has a solid footing. Leave an open path between them and the glazing.
+  const path=W.patch(334.73,-390.15,339.53,-351.42,7,(g,w,d)=>{
+    g.fillStyle='#bcb39f';g.fillRect(0,0,w,d);
+    g.fillStyle='#958977';g.fillRect(0,0,.297,d);g.fillRect(w-.228,0,.228,d);
+    for(let i=0;i<7;i++){
+      g.fillStyle='#2f27251c';g.fillRect(0,0,w-.188*i,d);
+    }
+    for(let k=0;k<7;k++){
+      g.fillStyle='#3531284f';g.fillRect(2.739,1.243+k*5.91,1.121,1.095);
+    }
+  },.044);
+  walkingJoints(path,4.8,38.73,.469,.316);
+  const cap=lo+3.373,middle=-370.58;
+  W.box('plain',337.036,cap,middle,3.877,.237,38.15,'#cccbba');
+  W.box('white',337.126,cap+.237,middle,4.119,.146,38.38,white);
+  for(let k=0;k<7;k++){
+    const X=338.02,Z=-388.31+5.91*k,y=W.ground(X,Z);
+    W.box('white',X,y-.134,Z,.404,cap-y+.134,.409,white);
+    W.box('plain',X,y+.042,Z,.542,.215,.542,plinth);
+    W.box('white',X,cap-.13,Z,.569,.13,.569,stone);
+    W.box('plain',337.018,cap-.182,Z,3.218,.192,.248,plinth);
+    W.solid(X,Z,.551,.551);
+    if(k===6)continue;
+    const lens=Z+2.955;
+    W.box('metal',336.95,cap-.045,lens,.31,.053,1.17,sash);
+    W.box('white',336.95,cap-.066,lens,.236,.025,1.094,'#ffefc9');
+    W.canopyLamps?.push({x:336.95,z:lens,h:cap-.066-W.ground(336.95,lens)});
+    // Low beds against the canopy edge. Leave a break beside each
+    // support so the covered walk still opens onto the sideline.
+    const u=339.99,v=Z+2.955,Y=W.ground(u,v);
+    W.box('plain',u,Y-.58,v,1.056,.784,4.116,stone);
+    W.box('plain',u,Y+.204,v,1.11,.091,4.184,white);
+    W.box('hedge',u,Y+.295,v,.888,.192,3.958,[.713,.912,.419]);
+    W.cyl('plain',u,Y+.461,v,.087,1.541,'#5d5037',7,.057);
+    if(W.mats?.white){
+      topiary(W,u,Y+2.365+.267*Math.cos(k*2),v,.872+.119*Math.sin(k));
+      for(const s of [-1,1])vergeSprays(W,u,v-1.973,v+1.973,.899,.542,s);
+    }
+    W.solid(u,v,1.11,4.184);
+  }
+}
+
 function hall(W,t){
   fieldTrees(W);
   hallFace(W,t,299.8,-397.4,Math.PI,true);
   hallFace(W,t,265,-373.95,-Math.PI/2,false);
-  hallFace(W,t,334.6,-373.95,Math.PI/2,false);
+  courtHall(W,t);
   vault(W,t.top);
   // Low service roofs flank the barrel. The north caps sit above the
   // lower eave, with slimmer paired stacks and recessed weathering decks.

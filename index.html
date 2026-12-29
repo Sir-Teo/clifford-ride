@@ -209,8 +209,6 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #mapNotice:not([hidden]){color:#a04320}
 .mapText:has(#mapNotice:not([hidden])) #locDetail{display:none}
 #explorer #mapPhoto{padding:0;color:var(--accent);background:var(--light)}
-#explorer #mapPhoto.tour{font-size:13px;padding:0 8px;max-width:66px;white-space:normal;line-height:1.08}
-#explorer #mapPhoto.tour svg{display:none}
 #explorer #mapCycle{color:var(--accent);font-size:14px}
 #explorer #rideHere{background:var(--accent);color:#fff;padding:0 17px}
 #explorer #rideHere svg{width:23px;height:21px}
@@ -283,7 +281,6 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
 #roomStick i{display:block;position:absolute;left:36px;top:36px;width:44px;height:44px;border-radius:50%;background:#eff9f0e6;box-shadow:0 2px 7px #14352955;pointer-events:none}
 #roomStick svg{position:absolute;width:100%;height:100%;stroke:#fff;stroke-width:3}
 #schoolNote{border-radius:15px;font-size:12px;padding:3px 11px}
-#rideSchool{pointer-events:auto;border-radius:20px;min-height:38px;padding:0 16px;margin-top:5px;font-size:14px;background:#174838}
 @media(max-width:420px){
   #roomName{font-size:14px}
   #schoolNote{font-size:11px}
@@ -334,11 +331,15 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
   #campus h2{font-size:19px}
   #campus nav button{min-height:36px}
 }
-#campusButton{background:#174838;min-height:42px;border-radius:22px;padding:0 14px;pointer-events:auto;margin:5px 5px 0 0;font-size:14px}
+#radar{position:relative;flex:none;line-height:0}
+#campusButton{position:absolute;inset:0;width:100%;height:100%;padding:0;background:transparent;border-radius:50%;pointer-events:auto}
+#campusButton svg{position:absolute;bottom:-2px;right:-2px;background:#123b33;border:1px solid #ffffff99;border-radius:50%;padding:6px;width:30px;height:30px;fill:none;stroke:#ffefca;stroke-width:1.8;stroke-linejoin:round}
+#campusButton:hover svg,#campusButton:focus-visible svg{background:#237859}
+#hud{max-width:calc(100% - var(--ride-left) - var(--ride-right) - 58px);text-shadow:0 1px 2px #19251e,0 0 10px #11271d,0 0 20px #11271d99}
 @media(max-width:540px){
   #campus{padding:14px}
   #campusList button{font-size:14px;padding-bottom:9px}
-  #campusButton,#rideSchool{padding:0 10px;font-size:13px;min-height:42px}
+  #campusButton svg{width:26px;height:26px;padding:5px}
 }
 #openLens,#lens button{display:grid;place-items:center;border-radius:50%;height:44px;min-width:44px;pointer-events:auto;color:#fff;background:#102e28e6;padding:0}
 #openLens{position:fixed;right:var(--ride-right);bottom:max(18px,env(safe-area-inset-bottom));border:1px solid #ffffff59;box-shadow:0 3px 12px #1113}
@@ -412,7 +413,6 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
       <option value="#garden"></option>
     </select></label></div>
   <div class="actions">
-    <button type="button" id="photoSchool" aria-haspopup="dialog" hidden></button>
     <button type="button" id="gardenRide"></button>
     <button type="button" id="gardenMap"></button>
   </div>
@@ -447,8 +447,14 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
   </div>
   <div class="mapCredit"><span id="mapScale"></span><a href="https://www.openstreetmap.org/copyright" rel="license">© OpenStreetMap</a></div>
 </section>
-<div id="hud" hidden><canvas id="mini" width="264" height="264"></canvas><div><div id="street"></div><div id="zone"></div><button type="button" id="campusButton" aria-haspopup="dialog" aria-keyshortcuts="E" hidden></button><button type="button" id="rideSchool" aria-haspopup="dialog" hidden></button>
-</div>
+<div id="hud" hidden>
+  <div id="radar">
+    <canvas id="mini" width="264" height="264"></canvas>
+    <button type="button" id="campusButton" aria-haspopup="dialog" aria-keyshortcuts="E" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5l7-3 6 3 7-3v17l-7 3-6-3-7 3Z M9 2v17 M15 5v17"/></svg>
+    </button>
+  </div>
+  <div><div id="street"></div><div id="zone"></div></div>
 <button type="button" id="openLens" aria-keyshortcuts="P"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3q2 0 2 2v9q0 2-2 2H4q-2 0-2-2V9q0-2 2-2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
 </div>
 <div id="lens" hidden>
@@ -515,7 +521,6 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
       <button id="areaMode" aria-controls="placeList" aria-pressed="true"></button>
       <button id="streetMode" aria-controls="streetList" aria-pressed="false"></button>
       <button type="button" id="photoViews"></button>
-      <button type="button" id="placeSchool" aria-haspopup="dialog"></button>
     </div>
     <div class="startList" id="placeList"></div>
     <div class="startList" id="streetList" hidden></div>

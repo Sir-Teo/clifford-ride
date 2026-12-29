@@ -47,6 +47,7 @@ const out=process.env.SHOTS;
     assert.ok(Math.abs(start[2]+142.1)<.05);
     assert.equal(new URL(p.url()).hash,'#walkschool');
     assert.ok(await p.isVisible('#campusButton'));
+    assert.equal(await p.locator('#rideSchool,#photoSchool,#placeSchool').count(),0);
     await snap('lawn');
     await p.keyboard.down('w');
     const porch=await tick(167,true);
@@ -58,7 +59,16 @@ const out=process.env.SHOTS;
     assert.ok((await p.locator('#street').innerText()).includes('classroom'));
     assert.ok(!await p.isVisible('#schoolTour'));
     await snap('class');
+    const corridor=await tick(151,true);
+    assert.ok(Math.abs(corridor[2]+107.72)<.05);
+    await snap('reading');
+    const yard=await tick(196,true);
+    assert.ok(Math.abs(yard[2]+90.08)<.05);
+    assert.equal(await p.evaluate(()=>ride.interior),undefined);
+    await snap('yard');
     await p.keyboard.up('w');
+    await p.keyboard.down('s');await tick(347);
+    await p.keyboard.up('s');
     assert.equal((await tick(2))[4],0);
     await p.keyboard.down('s');await p.keyboard.down('Shift');
     const outside=await tick(99,true);
@@ -84,21 +94,76 @@ const out=process.env.SHOTS;
     }
     await p.click('#indoors');
     const rooms=await places();
-    assert.ok(rooms.includes('lab')&&rooms.includes('maker')&&rooms.length>=21);
-    const home=await tick(24);
+    for(const id of ['lab','maker','secondary','robotics','drama'])assert.ok(rooms.includes(id));
     for(const id of rooms){
       await p.click('[data-site="'+id+'"]');
-      await p.waitForSelector('#schoolTour[open]');
-      assert.equal(await p.locator('#roomWalk').getAttribute('aria-pressed'),'true');
-      await p.keyboard.down('w');
-      await p.evaluate(()=>{window.renderGame();window.renderGame()});
-      await p.keyboard.up('w');
+      await tick(9,true);
+      assert.equal(await p.evaluate(()=>ride.interior),id==='lower'?undefined:id);
+      assert.equal(await p.isVisible('#schoolTour'),false);
       await snap('room-'+id);
-      await p.keyboard.press('Escape');
-      assert.deepEqual((await tick(1)).slice(0,4),home.slice(0,4));
+      await p.keyboard.down('w');const stats=await tick(4);await p.keyboard.up('w');
+      assert.ok(stats[4]>1.6,id);
+      await p.keyboard.down('s');await tick(35);await p.keyboard.up('s');
+      assert.notEqual(await p.evaluate(()=>ride.interior),id);
       assert.deepEqual(errors,[]);
       await p.click('#campusButton');await p.click('#indoors');
     }
+    // Approach on foot from each outdoor bookmark. No room menu, new URL,
+    // change of renderer or trigger key when crossing either threshold.
+    const visits=await p.evaluate(()=>{
+      const {tick,key,player:b,R,render}=ride;
+      const $=id=>document.getElementById(id);
+      const visited=[];
+      function move(k,n,goal){
+        key[k]=1;
+        for(let i=0;i<n;i++){
+          tick(.05);
+          if(goal&&(ride.interior||'out')===goal)break;
+        }
+        key[k]=0;
+        if(goal&&(ride.interior||'out')!==goal)throw Error('Expected '+goal+' at '+[b.x,b.z,b.h,ride.interior]);
+        for(let i=0;i<3;i++)tick(.05);
+        if($('schoolTour').open||ride.mode!=='ride'||R!==ride.R)throw Error('Unexpected scene change');
+      }
+      function start(id){
+        if(!$('campus').open)$('campusButton').click();
+        $('grounds').click();
+        document.querySelector('[data-site="'+id+'"]').click();
+        for(let i=0;i<12;i++)tick(.05);
+      }
+      function room(name,from){
+        move('w',350,name);render();
+        if(R.getContext().getError())throw Error(name);
+        visited.push(name);
+        move('s',24,from);
+      }
+      for(const [site,main] of [['upper','classroom'],['high','secondary'],['international','maker'],['sports','hall']]){
+        start(site);
+        move('w',345,site);
+        const hash=location.hash;
+        room(main,site);
+        move('s',145,'out');
+        if(location.hash!==hash)throw Error('Lost '+hash);
+      }
+      for(const [site,id] of [['admin','theatre'],['dorms','boarding'],['eastdorm','cafeteria']]){
+        start(site);room(id,'out');
+      }
+      for(const [i,id] of ['library','atrium','music','clinic','gym','garden'].entries()){
+        start('lower');
+        move('w',Math.round((29.33+Math.floor(i/2)*6.6)/.09));
+        b.h=(i%2?1:-1)*Math.PI/2;
+        room(id,'out');
+      }
+      // Turn around in a side room and keep moving forward through its
+      // exit. Reversing with S must not be necessary.
+      start('upper');move('w',340,'upper');move('w',15);
+      b.h=Math.PI/2;move('w',45,'robotics');
+      b.h+=Math.PI;move('w',23,'upper');
+      if(Math.sin(b.h)>-.99)throw Error('Facing the wrong way on return');
+      return visited;
+    });
+    assert.equal(visits.length,13);
+    await p.click('#campusButton');
     await p.click('#campusClose');
     await p.click('#bMap');await tick(4,true);
     assert.equal(await p.evaluate(()=>ride.mode),'air');

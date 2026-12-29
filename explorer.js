@@ -2,6 +2,7 @@ import {cycleControls} from './map-cycle.js';
 import {catalogue,districtNames,streetName} from './explore-places.js';
 import {mapPainter} from './explore-paint.js';
 import {visitScene,parsePosition,ridePoint,transformView,viewHash} from './explore-position.js';
+import {campusStops} from './campus-grounds.js';
 import {rideStart} from './ride-starts.js';
 
 export function startExplorer($,world,pins,lang,toggle,plan,lookup){
@@ -112,9 +113,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     const detail=distance>8?t('Walk starts '+distance+' m away','步行起点距此 '+distance+' 米'):
       t('Panyu, Guangzhou','广州 · 番禺');
     photo.hidden=!(selected?.photo||selected?.tour);
-    photo.classList.toggle('tour',!!selected?.tour);
-    photo.querySelector('span').classList.toggle('screenReader',!selected?.tour);
-    photo.querySelector('span').textContent=selected?.tour?t('School tour','参观英校'):selected?.photo==='#pan18'?t('Panorama','全景转拍'):t('View scene','查看实景');
+    photo.querySelector('span').textContent=selected?.photo==='#pan18'?t('Panorama','全景转拍'):t('View scene','查看实景');
     photo.title=photo.textContent;
     $('locName').textContent=selected?.caption?.[lang()]||title;
     $('locName').title=title;
@@ -131,7 +130,8 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     clearTimeout(settleTimer);settleTimer=0;
     if(cycle.rider){cycle.label();save();draw();return}
     const [x,z]=selected?.approach||[view.x,view.z];
-    start=rideStart(selected?.start)||ridePoint(world.mapRoads||roads,x,z,selected?.entrance||selected?.r,selected?.turnAround);
+    start=selected?.start==='#walkschool'?campusStops[0]:
+      rideStart(selected?.start)||ridePoint(world.mapRoads||roads,x,z,selected?.entrance||selected?.r,selected?.turnAround);
     $('rideHere').disabled=!start;
     describe();save();draw();
   }
@@ -227,6 +227,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     if(ride){
       const bike=cycle.rider;
       const pos=bike?(bike.dist>.01?bike:beforeWalk.start):start;
+      if(!bike&&selected?.start==='#walkschool')return open3D('#walkschool');
       if(pos)open3D(viewHash('bike',pos.x,pos.z,pos.h));
     }else open3D(viewHash('air',view.x,view.z,innerHeight*.73/view.s));
   }

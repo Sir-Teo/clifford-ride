@@ -88,13 +88,33 @@ function post(W,x,z,side,enter){
   W.solid(x,z,.118,.118);
 }
 
-function bin(W,x,z,blue){
-  const h=W.ground(x,z)+.096,c=blue?'#2256aa':'#373e46';
-  W.box('plain',x,h,z,.49,.842,.524,c);
-  W.box('plain',x,h+.842,z,.55,.061,.56,c);
-  W.box('plain',x,h+.903,z,.21,.026,.312,c);
-  W.box('metal',x,h+.784,z-.283,.515,.05,.044,iron);
-  for(const k of [-1,1])W.cyl('metal',x+k*.246,h-.1,z-.201,.054,.188,iron,6);
+// Dark and blue wheeled bins at the villa and apartment entries. The
+// source resolves a pale circular disposal mark on the road-facing side.
+export function kerbBin(W,x,z,blue){
+  const h=W.ground(x,z)+.096,c=blue?'#205ca9':'#393f48',side=x<240?1:-1;
+  const lip=blue?'#467ec6':'#545965',base=blue?'#103d7e':'#262b33';
+  const panel=(u,y,v,w,H,d,col)=>W.box('plain',x+side*u,h+y,z+v,w,H,d,col);
+  panel(0,.02,0,.457,.792,.478,c);
+  panel(0,.79,0,.49,.045,.509,base);
+  panel(0,.835,0,.53,.042,.54,lip);
+  panel(0,.877,0,.49,.032,.506,c);
+  panel(.214,.85,0,.115,.043,.22,lip);
+  panel(-.264,.802,0,.043,.035,.508,iron);
+  for(const s of [-1,1]){
+    panel(-.251,.783,.181*s,.069,.082,.073,base);
+    panel(-.018,.903,.168*s,.41,.02,.024,lip);
+    panel(.169,-.072,.184*s,.062,.099,.053,base);
+    W.put('metal',new CylinderGeometry(.09,.09,.057,10),W.at(x-.153*side,h-.003,z+.232*s,0,Math.PI/2),iron);
+  }
+  const B=W.buf('white',x,z),n=[side,0,0],uv=[[0,0],[1,0],[1,1],[0,1]];
+  const P=(u,v)=>[x+side*.232,h+.518+v,z-side*u];
+  const rim=(i,r)=>P(r*Math.cos(i*Math.PI/10),r*Math.sin(i*Math.PI/10));
+  for(let i=0;i<20;i++)B.quad(rim(i,.092),rim(i+1,.092),rim(i+1,.099),rim(i,.099),n,uv,white);
+  const stroke=(a,b,w,d)=>B.quad(P(a,b),P(a+w,b),P(a+w,b+d),P(a,b+d),n,uv,white);
+  stroke(-.047,.045,.025,.023);stroke(-.05,-.018,.031,.055);
+  stroke(-.05,-.053,.01,.036);stroke(-.03,-.053,.01,.036);
+  stroke(-.021,.019,.044,.012);stroke(.02,.003,.011,.012);
+  B.quad(P(.017,-.05),P(.049,-.05),P(.056,-.009),P(.009,-.009),n,uv,white);
   W.solid(x,z,.574,.58);
 }
 
@@ -135,7 +155,7 @@ function verges(W,items){
   W.solid(x,z,.15,.15);
   for(const [u,v,n] of [[230.89,129.05,2],[230.83,180.2,1],[230.82,221.95,3],[230.76,263.67,2],
     [246.068,171.305,1],[247.61,212.955,2]])
-    for(let i=0;i<n;i++)bin(W,u,v+(v===129.05?.682:.665)*i,i>0||v===213.59);
+    for(let i=0;i<n;i++)kerbBin(W,u,v+(v===129.05?.682:.665)*i,i>0||v===213.59);
 }
 
 // Box van beside 22. Follow each of the four actual wheel contact

@@ -210,6 +210,28 @@ test('the three banks facing the track have clerestories and paired stair lights
   for(const q of [...bays,...stair])assert.ok(q[3][1]<soffit);
 });
 
+test('four glazed banks and six open canopy bays face the south basketball courts',()=>{
+  const f=fixture();
+  f.env.canopyLamps=[];
+  makeAcademyHall(f.env);
+  const east=f.planes.filter(([m,a,b,c,d,n])=>m==='foyer'&&n[0]>.99&&a[0]>334.6&&
+    a[0]<335.6&&a[2]<-350.5&&Math.abs(b[2]-a[2])>5);
+  assert.equal(east.length,24);
+  assert.equal(new Set(east.map(([,a,b])=>Math.round((a[2]+b[2])*50))).size,4);
+  const supports=f.solids.filter(([x,z])=>x===338.02&&z<-350);
+  assert.equal(supports.length,7);
+  const lamps=f.env.canopyLamps.filter(p=>p.x===336.95);
+  assert.equal(lamps.length,6);
+  for(const {h,z} of lamps){
+    assert.ok(h>3.4&&h<4.9);
+    assert.ok(f.solids.every(([x,v,w,d])=>Math.abs(z-v)>d/2+.36||Math.abs(336.96-x)>w/2+.36));
+  }
+  for(let z=-389;z<-352;z+=.15){
+    assert.equal(academyLift(336.96,z,W.ground),.044);
+    assert.ok(academyBlocked({x:336.96,z,k:0}));
+  }
+});
+
 test('the trees beside the hall stand inside the hedges and clear the track',()=>{
   const f=fixture();
   f.env.mats.hallSpray={};

@@ -105,6 +105,7 @@ export function academyBlocked({x,z,k},west){
   if(k>2||x<253||x>400||z< -400||z>64)return false;
   const approach=approachWidth(z);
   if(approach&&Math.abs(x-306.75)<approach+.58)return true;
+  if(x>=335.3&&x<=341.2&&z>=-390.15&&z<=-351.42)return true;
   if(x>=331&&x<=338.5&&z>=-326&&z<=-289.5)return true;
   if(west&&x>=255.4&&x<280&&z>=-120.5&&z<=-48.7)return true;
   return (x>345&&x<379&&z> -199.3&&z< -183.9)||
@@ -123,6 +124,7 @@ export function westWalkLift(x,z,g){
 }
 export function academyLift(x,z,g,base,poolWingBase,west){
   if(z>=-309&&z<=-284&&Math.abs(x-306.75)<=approachWidth(z))return .045;
+  if(z>=-390.15&&z<=-351.42&&x>=334.73&&x<=339.53)return .044;
   if(z>=-326&&z<=-289.5&&x>=331&&x<=338.5)return .045;
   if(x>=345.4&&x<=379&&z> -200.5&&z<=-194)return .071;
   if(x>=246.8&&x<=264&&Math.abs(z-walkAxis(x))<=1.74)return x<254.16?.122:.116;

@@ -2,6 +2,8 @@
 import {DoubleSide, MeshStandardMaterial, RepeatWrapping, Vector3} from './lib/three.module.min.js';
 import {lightCourt} from './court-lighting.js';
 import {schoolDeckHeight} from './school-garage.js';
+import {creeper} from './academy-lawn.js';
+import {vergeSprays} from './xueyuan-planting.js';
 
 const PI=Math.PI, white='#f1f0e7', steel='#282f34', green='#187365';
 const legacy=[['track',259,-578,352,-405],['courts',358,-580,395,-412],['courts',341,-388,392,-339]];
@@ -30,12 +32,22 @@ export function schoolSportsPlan(data){
   for(const side of [-1,1]){
     goals.push({x:305.5,z:-491.5+side*52.5,dx:0,dz:side,half:3.66,h:2.44,d:2.18,r:.058});
     for(const z of [-520,-463])goals.push({x:305.5+side*32,z,dx:side,dz:0,half:2.4,h:2,d:1.56,r:.045});
+    // East masts sit in the planting strip, clear of the jump runways.
     const stations=side<0?[-572.6,-510.5,-455.5]:[-560,-499,-420];
-    for(const z of stations)masts.push([side<0?253.1:354.5,z,-side]);
+    for(const z of stations)masts.push([side<0?253.1:357.25,z,-side]);
   }
-  return {old,courts,goals,masts,eastLights};
+  return {old,courts,goals,masts,eastLights,terraces,jumps};
 }
 
+// Two distinct pale rectangles in the east strip. The northern one is
+// wider. Model one shared landing there and a separate one to its south.
+const jumps=[
+  {x:353.74,z:-528.7,w:3.38,d:9.6,lanes:2,finish:-485.55},
+  {x:353.74,z:-477,w:2.86,d:9.2,lanes:1,finish:-424.5}
+];
+export const jumpSurface=[352,-534,355.5,-424];
+// Short, low stepped banks between the east planters, facing the track.
+const terraces=[-529.75,-469.75,-439.75];
 export const netHalf=q=>q.kind==='tennis'?q.d/2+.5:q.w/2+.6;
 export const basketPost=(z,side)=>z-side*.49;
 
@@ -166,36 +178,75 @@ function pitch(g,w,d){
   g.restore();
 }
 
-function courtPaint(g,{kind,x,z,w,d,half}){
-  g.save();g.translate(x,z);
-  const a=w/2,b=d/2;
-  g.lineWidth=.086;g.strokeStyle='#efeada';
-  g.fillStyle=kind==='volleyball'?'#52655d':'#4a5f55';
-  g.fillRect(-a,-b,w,d);g.strokeRect(-a,-b,w,d);
-  if(kind==='tennis'){
-    line(g,0,-b,0,b);
-    for(const side of [-1,1]){
-      line(g,-a,side*4.12,a,side*4.12);
-      line(g,side*6.4,-4.12,side*6.4,4.12);
-    }
-    line(g,-6.4,0,6.4,0);
-  }else if(kind==='volleyball'){
-    for(const v of [-3,0,3])line(g,-a,v,a,v);
-  }else{
-    if(!half){
-      line(g,-a,0,a,0);arc(g,0,0,1.8,0,PI*2,'#914b42');
-    }
-    for(const s of half?[1]:[1,-1]){
-      g.save();g.scale(1,s);g.translate(0,-b);
-      g.fillStyle='#8b4d42';g.fillRect(-2.45,0,4.9,5.8);g.strokeRect(-2.45,0,4.9,5.8);
-      arc(g,0,5.8,1.8);arc(g,0,1.575,1.25,0,PI);
-      const a=Math.acos(6.6/6.75);
-      arc(g,0,1.575,6.75,a,PI-a);
-      for(const u of [-6.6,6.6])line(g,u,0,u,1.575+6.75*Math.sin(a));
-      g.restore();
-    }
-  }
-  g.restore();
+// A 75 mm stripe is only 0.3 texels wide on a compact court. Keep the
+// colours in the small image, resolve the paint from the actual bounds.
+// Only the court under this fragment needs a distance calculation.
+export function courtPaint(surface,courts){
+  const m=surface?.material;
+  if(!m)return;
+  const base=m.onBeforeCompile,key=m.customProgramCacheKey();
+  const centres=courts.map(({x,z,w,d,kind,half})=>{
+    const game=kind==='tennis'?3:kind==='volleyball'?2:half?1:0;
+    const q=[x,z,w/2,d/2].map(n=>n.toFixed(3)).join(',');
+    return `{vec4 q=vec4(${q});
+      if(all(lessThan(abs(playPoint-q.xy),q.zw+.09))){bounds=q;game=${game};}}`;
+  }).join('\n');
+  m.onBeforeCompile=(s,renderer)=>{
+    base.call(m,s,renderer);
+    s.vertexShader='varying vec2 playPoint;\n'+s.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nplayPoint=position.xz;');
+    s.fragmentShader=`
+      varying vec2 playPoint;
+      float ballLine(float dist,float pixel){
+        return clamp((.0375+.5*pixel-abs(dist))/pixel,0.,min(1.,.075/pixel));
+      }
+    `+s.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      vec4 bounds=vec4(0.);
+      int game=-1;
+      ${centres}
+      vec2 spread=clamp(fwidth(playPoint),vec2(.0001),vec2(.65));
+      if(game>=0){
+        vec2 uv=playPoint-bounds.xy,p=abs(uv),gap=bounds.zw-p;
+        float ink=max(ballLine(gap.x,spread.x),ballLine(gap.y,spread.y));
+        if(min(gap.x,gap.y)>=0.){
+          if(game==3){
+            ink=max(ink,max(ballLine(p.x,spread.x),ballLine(p.y-4.12,spread.y)));
+            if(p.y<4.12)ink=max(ink,ballLine(p.x-6.4,spread.x));
+            if(p.x<6.4)ink=max(ink,ballLine(p.y,spread.y));
+          }else if(game==2){
+            ink=max(ink,max(ballLine(p.y,spread.y),ballLine(p.y-3.,spread.y)));
+          }else{
+            float y=game==1?bounds.w+uv.y:gap.y;
+            float pitch=.5*(spread.x+spread.y);
+            float ring=length(vec2(p.x,y-5.8));
+            float tint=0.;
+            if(game==0){
+              float r=length(p);
+              ink=max(ink,max(ballLine(p.y,spread.y),ballLine(r-1.8,pitch)));
+              tint=1.-smoothstep(1.8-pitch*.5,1.8+pitch*.5,r);
+            }
+            if(y<5.8){
+              ink=max(ink,ballLine(p.x-2.45,spread.x));
+              if(p.x<2.45)tint=1.;
+            }
+            if(p.x<2.45)ink=max(ink,ballLine(y-5.8,spread.y));
+            if(y>5.8||fract(atan(y-5.8,max(.0001,p.x))*3.8197)<.56)
+              ink=max(ink,ballLine(ring-1.8,pitch));
+            float dist=length(vec2(p.x,y-1.575));
+            if(y>1.575)ink=max(ink,ballLine(dist-1.25,pitch));
+            else if(y>1.2)ink=max(ink,ballLine(p.x-1.25,spread.x));
+            ink=max(ink,y<2.99?ballLine(p.x-6.6,spread.x):ballLine(dist-6.75,pitch));
+            if(abs(p.x-2.5)<.075&&y<5.1)
+              ink=max(ink,ballLine(y-clamp(floor(y+.07),1.,4.)-.43,spread.y));
+            diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.277,.079,.058),tint);
+          }
+        }
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.866,.825,.705),ink);
+      }
+    `);
+  };
+  m.customProgramCacheKey=()=>key+'-court-lines-'+(courts[0].east?'east':'south');
 }
 
 function materials({mats,night,cv,tx}){
@@ -356,6 +407,137 @@ function westStand({box},y){
   for(let j=0;j<7;j++)box('metal',252.56,y+4.83,-496+j*1.5,.12,5.28,.085,'#394147');
 }
 
+function jumpPits(env,y,surface){
+  const {box}=env;
+  // Re-use the track lighting. The surface is level with the oval and
+  // takes up only the space between lane eight and the divider.
+  const [left,north]=jumpSurface;
+  const strip=surface(...jumpSurface,true,(g,w,d)=>{
+    g.fillStyle='#7b7e49';g.fillRect(0,0,w,d);
+    g.translate(-left,-north);
+    let seed=310;
+    const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+    for(const {x,z,w,d,lanes,finish} of jumps){
+      const L=lanes*1.22,start=z+d/2;
+      g.fillStyle='#94423a';g.fillRect(x-L/2-.18,start,L+.36,finish-start);
+      g.fillStyle='#d4bb8f';g.fillRect(x-w/2,z-d/2,w,d);
+      for(let i=0;i<1350;i++){
+        g.fillStyle=i%2?'#89633833':'#fbebc94f';
+        g.fillRect(x-w/2+rand()*(w-.106),z-d/2+rand()*(d-.224),.106,.224);
+      }
+      for(let i=0;i<5;i++){
+        g.fillStyle='#53372315';
+        g.fillRect(x-w/2,z-d/2,.037*(i+1),d);
+        g.fillRect(x-w/2,z-d/2,w,.036*(i+1));
+      }
+    }
+  },12);
+  // Render the skinny lane edges and rake marks directly on this
+  // material. Thin overlaid meshes can disappear at shallow angles.
+  if(strip?.material){
+    const m=strip.material,base=m.onBeforeCompile,key=m.customProgramCacheKey();
+    const code=jumps.map(({x,z,w,d,lanes,finish})=>{
+      const L=lanes*1.22;
+      return `{
+      vec2 p=jumpPoint-vec2(${x.toFixed(3)},${z.toFixed(3)});
+      if(p.y>${(d/2).toFixed(3)} && jumpPoint.y<${finish.toFixed(3)}){
+        float dist=abs(p.x)-${(L/2).toFixed(3)};
+        float surface=1.-smoothstep(.046-stepM*.5,.046+stepM*.5,dist);
+        diffuseColor.rgb=mix(vec3(.177,.186,.064),vec3(.295,.055,.042),surface);
+        ${lanes===2?'dist=min(abs(dist),abs(p.x));':''}
+        float line=clamp((.026+.5*stepM-abs(dist))/stepM,0.,min(1.,.052/stepM));
+        diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.771,.67),line);
+      }else if(abs(p.y)<${(d/2).toFixed(3)}&&abs(p.x)<${(w/2).toFixed(3)}){
+        float sand=fract(52.982*fract(dot(floor(p*58.),vec2(.06711,.00584))));
+        float tooth=sin(88.*(p.x+.008*cos(3.8*p.y)+.048*sin(p.y)));
+        diffuseColor.rgb*=.918+(.28*(sand-.5)+.047*tooth)*(1.-smoothstep(.01,.07,stepM));
+      }
+    }`;
+    }).join('\n');
+    m.onBeforeCompile=(s,r)=>{
+      base.call(m,s,r);
+      s.vertexShader='varying vec2 jumpPoint;\n'+s.vertexShader.replace('#include <begin_vertex>',
+        '#include <begin_vertex>\njumpPoint=position.xz;');
+      s.fragmentShader='varying vec2 jumpPoint;\n'+s.fragmentShader.replace('#include <map_fragment>',
+        '#include <map_fragment>\nfloat stepM=max(.0001,fwidth(jumpPoint.x));\n'+code);
+    };
+    m.customProgramCacheKey=()=>key+'-jump-paint';
+  }
+  for(const {x,z,w,d,lanes} of jumps){
+    const L=lanes*1.22;
+    const tile=(u,v,b,D,color,h)=>box('plain',x+u,y-.016,z+v,b,h+.016,D,color);
+    for(const s of [-1,1]){
+      tile(s*(w-.084)/2,0,.084,d,'#d8d2bd',.032);
+      tile(0,s*(d-.084)/2,w-.168,.084,'#d8d2bd',.032);
+    }
+    for(let i=0;i<lanes;i++){
+      const u=1.22*(i+.5)-L/2;
+      const v=d/2+(i?11:2);
+      tile(u,v,1.17,.35,'#493d34',.013);
+      tile(u,v+.052,1.17,.206,white,.018);
+      tile(u,v-.094,1.17,.07,'#db762e',.018);
+      for(const a of [-.54,.54])tile(u+a,v+.052,.021,.019,'#696860',.021);
+    }
+  }
+  return strip;
+}
+
+// Rose-coloured runways flank a strip of shallow planters. The campus
+// photo shows individual staked trees with smaller shrubs between them.
+function courtEdge(env,y){
+  const {box,cyl}=env,x=357.25,pale='#ddd1b9';
+  let seed=37;
+  const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  // Reuse the avenue atlas, preserving its seed in both graphics modes.
+  // Stake the young trees on the raised deck instead of the ground below.
+  const site={...env,ground:()=>y};
+  for(const v of eastLights){
+    const z=v+9;
+    box('plain',x,y-.06,z,1.17,.42,15,'#b2a18a');
+    box('plain',x,y+.36,z,1.18,.063,15,pale);
+    box('plain',x,y+.423,z,.97,.022,14.81,'#4b452f');
+    for(const s of [-1,1])box('plain',x+.581*s,y+.061,z,.021,.066,15,'#7e715a');
+    const leafy=env.mats.hedge&&env.mats.white&&env.rng;
+    if(leafy)for(const s of [-1,1])vergeSprays(site,x,z-7.31,z+7.31,.81,.601,s,[.158,.296,.051]);
+    for(const dz of [-5,0,5]){
+      if(Math.abs(z+dz+420)<1.6)continue;
+      const u=z+dz+.092*(rnd()-.5),h=2.93+.88*rnd();
+      cyl('plain',x,y+.429,u,.073,h,'#675237',7,.038);
+      for(let i=0;i<3;i++){
+        const a=.31+2*PI*i/3,r=.402;
+        rod(env,[x+r*Math.cos(a),y+.419,u+r*Math.sin(a)],[x,y+1.98,u],.041,'#79684b');
+      }
+      cyl('metal',x,y+1.915,u,.098,.077,steel,8);
+      if(!leafy)continue;
+      const b=env.buf('vergeSprays',x,u);
+      for(let i=0;i<17;i++){
+        const a=i*2.4+.15,c=Math.cos(a),s=Math.sin(a),w=.55+.279*rnd(),high=i>10;
+        const r=high?.52+.174*rnd():.82+.311*rnd(),height=high?1.24+.44*rnd():.41+.56*rnd();
+        const base=y+h-(high?.28:.62),U=i%2?.505:.005;
+        const point=(d,k,e)=>[x+c*d+s*e,base+k,u+s*d-c*e];
+        const light=.88+rnd()*.31;
+        if(i%3===1)rod(env,point(0,-.14,0),point(.62*r,.53*height,0),.037,'#625c3f');
+        b.quad(point(.012,-.125,-w),point(.07,-.087,w),point(r,height,w),point(r,height+.17,-w),
+          [.8*c,.6,.8*s],[[U,.506],[U+.49,.506],[U+.49,.994],[U,.994]],
+          [.192*light,.38*light,.077*light],undefined,[.22,.38,.98,1]);
+      }
+      for(const k of [-1,1]){
+        const Z=u+1.24*k;
+        creeper(env,x,y+.399,Z,.338,.442,.591,rnd);
+        for(const s of [-1,1])vergeSprays(site,x,Z-.601,Z+.601,.676,.922,s,[.187,.377,.061]);
+      }
+    }
+  }
+  for(const z of terraces){
+    for(let i=0;i<2;i++){
+      const X=x+(i-.5)*.566,Y=y+(i+1)*.321;
+      box('plain',X,y-.04,z,.565,Y-y+.04,10.28,'#c1bdae');
+      box('white',X-.237,Y,z,.087,.032,10.28,pale);
+      for(let j=-2;j<=2;j++)box('plain',X+.034,Y,z+j*2.055,.492,.021,2.031,'#d4d0c4');
+    }
+  }
+}
+
 const eastLights=[-552,-522,-492,-462,-432];
 function eastDeck(env,y){
   const {box,walls,cyl}=env;
@@ -371,9 +553,8 @@ function eastDeck(env,y){
     const p=(s,h)=>[x+w*s,y+h,z+d*s];
     net(env,p(-.5,.18),p(.5,.18),p(.5,1.15),p(-.5,1.15),steel,.097);
   }
+  courtEdge(env,y);
   for(const z of eastLights){
-    box('plain',357.25,y,z+9,1.17,.35,15,'#c4bfaa');
-    box('plain',357.25,y+.35,z+9,1.1,.59,14.8,'#45632e');
     for(const x of [359,395.5]){
       const s=x<380?1:-1;
       cyl('metal',x,y,z,.094,7.35,steel,8,.068);
@@ -388,8 +569,8 @@ export function makeSchoolSports(env,data){
   if(!p)return new Set();
   const y=schoolDeckHeight(env.ground);
   materials(env);
-  function surface(x,z,X,Z,raised,draw){
-    const surface=env.patch(x,z,X,Z,12,(g,w,d)=>{
+  function surface(x,z,X,Z,raised,draw,density=4){
+    const surface=env.patch(x,z,X,Z,density,(g,w,d)=>{
       draw(g,w,d);
       if(draw!==pitch){
         g.save();g.globalCompositeOperation='source-atop';
@@ -403,7 +584,7 @@ export function makeSchoolSports(env,data){
     }
     return surface;
   }
-  const field=surface(...p.old[0].slice(1),true,pitch);
+  const field=surface(...p.old[0].slice(1),true,pitch,12);
   westStand(env,y);
   approachLight(env);
   for(const frame of p.goals)goal(env,y,frame);
@@ -416,11 +597,22 @@ export function makeSchoolSports(env,data){
     const floor=surface(x,z,X,Z,east,(g,w,d)=>{
       g.fillStyle=east?'#5b6b60':'#ae5d49';g.fillRect(0,0,w,d);
       g.save();g.translate(-x,-z);
-      for(const q of courts)courtPaint(g,q);
+      for(const {x,z,w,d,kind} of courts){
+        g.fillStyle=kind==='volleyball'?'#52655d':'#47655b';
+        g.fillRect(x-w/2,z-d/2,w,d);
+      }
       g.restore();
     });
+    courtPaint(floor,courts);
     if(east)lightCourt(floor,env.night,eastLights.flatMap(z=>[[359,z],[395.5,z]]),7.2,.84);
+    else{
+      // Only soft reflected light from the hall and the classroom wall.
+      const spill=[...Array.from({length:6},(_,i)=>[336.95,-385.355+5.91*i]),
+        [353.7,-336],[362.9,-336],[372.1,-336],[381.3,-336]];
+      lightCourt(floor,env.night,spill,6.3,.314);
+    }
     for(const q of courts)courtKit(env,q,east?y:env.ground(q.x,q.z)+.085);
   }
+  lightCourt(jumpPits(env,y,surface),env.night,p.masts,24.5,.92);
   return new Set(p.old);
 }

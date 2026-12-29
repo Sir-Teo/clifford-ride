@@ -30,7 +30,7 @@ export function schoolApproach({at,ground,lin,buf,walls},r,y,compact){
   const [x,z,tx,tz]=at(r,0);
   const axis=(d,v=0)=>[x+tx*d-tz*v,z+tz*d+tx*v];
   const batch=buf('kerb',x,z),rubber=lin('#24262a'),silver=lin('#efeee3');
-  const yellow=lin('#ffc031'),up=[0,1,0];
+  const yellow=lin('#ffc031'),blue=lin('#255181'),up=[0,1,0];
   const road=approachSurface({at,ground},r,y,compact);
   // Both line strips lie in the central mesh column. Split each along
   // the pavement diagonal. At the north bend a single quad would sink
@@ -71,9 +71,12 @@ export function schoolApproach({at,ground,lin,buf,walls},r,y,compact){
       for(let k=1;k<levels.length;k++){
         const l=levels[k-1],h=levels[k];
         batch.quad(edge(l,i),edge(h,i),edge(h,i+1),edge(l,i+1),
-          [.985*Math.cos(a),.17,.985*Math.sin(a)],uv,k%2?rubber:silver);
+          [.985*Math.cos(a),.17,.985*Math.sin(a)],uv,k%2?(k===7?rubber:blue):silver);
       }
     }
+    // Blunt rubber top above the last diagonal. Close the open ends
+    // visible to a pedestrian looking down from close to the cord.
+    batch.quad(...[3,2,1,0].map(i=>ring(p,.207-.244*.62,.62,i)),up,uv,rubber);
     if(d===last)break;
     // The kerb material is double-sided, so one ribbon shows the cord from both lanes.
     // A slack cord joins each pair. The collision line ends with the last
@@ -86,7 +89,7 @@ export function schoolApproach({at,ground,lin,buf,walls},r,y,compact){
     };
     for(let i=0;i<steps;i++){
       const a=cord(i,0),b=cord(i+1,0),c=cord(i+1,.021),e=cord(i,.021);
-      batch.quad(a,e,c,b,[tz,0,-tx],uv,i%2?rubber:silver);
+      batch.quad(a,e,c,b,[tz,0,-tx],uv,i%2?blue:silver);
     }
   }
 }

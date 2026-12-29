@@ -61,7 +61,13 @@ test('the two pairs of leaves, kiosk and Lakeside Point sign stay inside Qifu an
 });
 
 test('the restored rows clear garage mouths, crossings, tables and traffic in both directions',()=>{
-  assert.equal(cars.length,35);
+  assert.equal(cars.length,36);
+  const covers=cars.filter(c=>c.silverCover);
+  assert.equal(covers.length,1);
+  const [car]=covers;
+  assert.equal(car.parkModel,2);
+  assert.equal(car.silverCover,'lime');
+  assert.ok(Math.cos(car.s)>.99&&car.z>318&&car.z<320);
   const {roadH}=roadIndex(roads),marks=zebraCrossings(roads),cross=[];
   for(const [R,ds] of marks)for(const d of ds)cross.push([...W.at(R,d).slice(0,2),R.w/2]);
   const humps=speedHumps(roads,roadH,cross).filter(t=>t.r===r);

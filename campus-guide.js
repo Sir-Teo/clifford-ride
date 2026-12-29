@@ -56,8 +56,8 @@ export function campusGuide({$,go,visit}){
     list.scrollTop=0;
     if(index===2&&road)list.querySelector('.related')?.scrollIntoView({block:'nearest'});
     $('campusCaption').textContent=[
-      title('The teal classroom door is open at Lower Elementary.','低年级教学楼的青绿色教室门开着。'),
-      title('Room layouts and their links to buildings are estimates.','室内布局和房间所属楼栋为估计。'),
+      title('Walk through the teal classroom door to reach the courtyard.','穿过低年级教室的青绿色大门，沿长廊走到中庭。'),
+      title('Follow the exit arrow to leave. Room layouts and connections are estimated.','沿箭头走回出口。室内布局和楼栋连接为估计。'),
       title('960 m from Hongfu Road to the lake, north to south.','从鸿福路向南到湖边，全长约 960 米。')
     ][index];
   }

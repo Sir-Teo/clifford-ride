@@ -14,8 +14,8 @@ export const crest=(g,w,h)=>{
 
 export function makeInternationalWing(W,t){
   const roof=t.top-t.lo,fh=(roof-1)/6;
-  // The pool side is a run of glazed classroom frames. The track side
-  // has the quieter stair windows seen in the older field photograph.
+  // The aerial from the north and the view over the older basketball
+  // courts show broad dark banks beneath the eaves on both long faces.
   for(const [face,x,z,width,yaw] of [
     ['south',367.5,-279.5,58,0],['west',338.5,-307.75,56.5,-Math.PI/2],
     ['north',367.5,-336,58,Math.PI],['east',396.5,-307.75,56.5,Math.PI/2]
@@ -35,7 +35,7 @@ export function makeInternationalWing(W,t){
       for(const a of [0,.68,1])panel(u,y+a*h-.032,d+.023,w+.06,.064,silver);
       block(u,y-.085,d+.032,w+.18,.087,.18,shade);
     };
-    const entry=face==='west',end=face==='north'||face==='east';
+    const entry=face==='west',end=face==='east';
     const count=end?3:4,spacing=end?8.8:9.2,w=spacing-3.68;
     const floor=6*fh;
     // Basement visible on the downhill side. Leave a narrow collision
@@ -43,6 +43,22 @@ export function makeInternationalWing(W,t){
     block(0,-3.32,.032,width,3.38,.11,stone);
     block(0,.04,.054,width,.23,.17,shade);
     W.solid(x+s*.22,z+c*.22,width,.46,yaw);
+    if(face==='north'){
+      // The mapped corner by the court is nearly three metres below the
+      // upper apron. Continue the white uprights down to the pavement.
+      // Details of the shaded plinth are inferred from the adjoining bays.
+      block(0,-2.922,.078,width,.194,.149,'#918f88');
+      block(0,-.166,.164,width,.136,.298,'#dadbd4');
+      for(const u of [-13.8,-4.6,4.6,13.8]){
+        for(const side of [-1,1]){
+          block(u+side*3.196,-2.986,.192,.79,3.189,.383,white);
+          const l=u+side*1.218;
+          panel(l,-1.991,.105,2.197,1.248,'#405758');
+          for(let i=0;i<9;i++)panel(l,-1.959+i*.143,.128,2.196,.042,'#839393','metal');
+          block(l,-2.073,.197,2.34,.088,.22,shade);
+        }
+      }
+    }
     for(let i=0;i<count;i++){
       const u=(i-(count-1)/2)*spacing;
       for(const side of [-1,1]){

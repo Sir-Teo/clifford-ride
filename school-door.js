@@ -2,18 +2,23 @@
 // face the lawn. The classroom's local -X wall faces north in the estate.
 import {Group,PointLight} from './lib/three.module.min.js';
 import {makeOpenLowerRoom} from './school-lower-room.js';
+import {passageX,passageZ,makePassage,passageRooms} from './school-passage.js';
+import {roomDoors} from './school-entries.js';
 import {makeSchoolRoom} from './school-room.js';
 
 export const schoolStart={x:307.65,z:-142.1,h:Math.PI};
 const X=schoolStart.x;
-export function schoolDoor(S,ground,compact){
+export function schoolDoor(S,ground,compact,internationalBase){
   const floor=ground(X,-132.36)+.464;
-  let room,group,light;
-  function update(x,z,time){
+  let room,passage,group,light;
+  const clamp=t=>Math.max(0,Math.min(1,t));
+  const adminTop=ground(330.14,-153.28)+.13;
+  const intlTop=(internationalBase??ground(338.5,-279.5)+.25)+.09;
+  function update(x,z,time,rain){
     const d=(x-304)**2+(z+121)**2;
     if(room&&d>110**2){
       S.remove(group);
-      group.clear();room.dispose();
+      group.clear();room.dispose();passage.dispose();passage=null;
       room=group=light=null;
     }else if(!room&&d<72**2){
       room=makeSchoolRoom(makeOpenLowerRoom,compact);
@@ -31,16 +36,45 @@ export function schoolDoor(S,ground,compact){
         const lamp=new PointLight(0xfff3df,intensity,9,1.6);
         lamp.position.set(x,y,z);light.add(lamp);
       }
-      group.add(light);
+      passage=makeSchoolRoom(W=>{
+        makePassage(W);
+        roomDoors(W,passageRooms,passageX,passageZ);
+      },compact,[]);
+      const hall=new Group();
+      hall.name='Reading Month · 阅读月';
+      hall.rotation.y=Math.PI/2;
+      hall.position.set(4.8,0,1.46);
+      hall.add(...passage.scene.children.filter(m=>m.isMesh));
+      group.add(light,hall);
+      // Retain the two-light budget when moving between the rooms.
+      for(let j=0;j<2;j++){
+        const lamp=new PointLight(0xfff3df,39,12,1.45);
+        lamp.position.set(9.4+j*10.6,2.9,1.46);light.add(lamp);
+      }
       S.add(group);
     }
-    if(light)light.visible=time===2;
+    if(light){
+      room.setSky(time,rain);passage.setSky(time,rain);
+      light.visible=time===2;
+      light.children.forEach((lamp,i)=>lamp.visible=(i<2)===(z<passageZ));
+    }
   }
   function inside(x,z){
+    if(z>=passageZ)return z< -95.4&&Math.abs(x-X)<2.34;
     return x>299.36&&x<309.11&&z>=-125.1&&z< -115.5;
   }
   function level(x,z){
     if(inside(x,z))return floor;
+    if(z>=-95.4&&z< -94.68&&Math.abs(x-X)<.92){
+      const drop=floor-ground(x,z)-.081;
+      return floor-.137*clamp((z+95.28)/.28)-(drop-.137)*clamp((z+95)/.32);
+    }
+    if(x>338.9&&x<342&&Math.abs(z+153.28)<1.12)
+      return adminTop+.17*clamp((x-338.91)/.38)+1.63*clamp((x-339.29)/2.28);
+    if(x>335.13&&x<338.5&&Math.abs(z+307.75)<4.8){
+      const y=ground(335.13,z)+.045;
+      return y+(intlTop-y)*clamp((x-335.13)/2.29);
+    }
     if(Math.abs(x-X)>1.86||z>=-125.1||z< -132.36)return;
     if(z< -126.24)return ground(x,z)+.116;
     const step=t=>Math.max(0,Math.min(1,t));
@@ -49,6 +83,14 @@ export function schoolDoor(S,ground,compact){
   // Across the stair strip we replace the old bike stop with real
   // jambs. The returned undefined always delegates to estate collisions.
   function pass(x,z,eye){
+    if(x>338.48&&x<=341.6&&Math.abs(z+153.28)<1.24)return Math.abs(z+153.28)<.91;
+    if(x>334.83&&x<=338.09&&Math.abs(z+307.75)<4.91)return Math.abs(z+307.75)<4.02;
+    if(room&&z>=passageZ-.08&&z< -94.91&&Math.abs(x-X)<2.54){
+      const dx=Math.abs(x-X),camera=eye!=null;
+      if(camera&&(eye>floor+3.07||eye<floor+.16))return false;
+      if(z<passageZ+.54||z> -96.15)return dx<(camera?.55:.395)&&(!camera||eye<floor+2.36);
+      return dx<(camera?2.04:1.81);
+    }
     if(!room||x<299||x>309.5||z< -126.5||z> -115.3)return;
     const camera=eye!=null,clear=camera?.52:.394,dx=Math.abs(x-X);
     if(z< -125.29){
@@ -59,7 +101,8 @@ export function schoolDoor(S,ground,compact){
     if(!camera)return room.floors[0].safe(z+120.3,309.11-x);
     if(eye>floor+3.16||eye<floor+.22)return false;
     if(z< -124.94)return dx<clear&&eye<floor+2.25;
-    return x>299.56&&x<308.9&&z< -115.72;
+    if(z> -115.86)return dx<clear&&eye<floor+2.29;
+    return x>299.56&&x<308.9;
   }
   return {update,inside,level,pass};
 }

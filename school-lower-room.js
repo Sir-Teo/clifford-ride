@@ -379,7 +379,7 @@ function workDisplays(W,b,shadow,open){
   }
 }
 
-function windows(W,b,shadow){
+function windows(W,b,shadow,open){
   // Soft bands seen through the curtains, on shallow accordion folds.
   W.art('cloth',128,256,(g,w,h)=>{
     const t=g.createLinearGradient(0,0,0,h);
@@ -393,7 +393,7 @@ function windows(W,b,shadow){
   },true);
   const cloth=W.buf('cloth'),x=half-.341;
   const tint=['#fffaf7','#f2f7ff','#fbfff5','#fffaf6'];
-  for(let j=0;j<4;j++){
+  for(let j=open?1:0;j<4;j++){
     const z=.43+(j+.5)*(depth-.86)/4;
     const w=2.163,n=48;
     const p=(i,top)=>{
@@ -422,9 +422,9 @@ function windows(W,b,shadow){
   for(let j=0;j<4;j++)A.b(-.145,.841+j*.049,.241,.096,.029,.007,paint[1+j]);
 }
 
-function desks(W,b,shadow){
+function desks(W,b,shadow,open){
   // Two workstations, one beside the screen and one at the back wall.
-  for(const [i,[x,z]] of [[3.567,1.013],[-2.361,8.99]].entries()){
+  for(const [i,[x,z]] of [open?[3.565,.546]:[3.567,1.013],[-2.361,8.99]].entries()){
     const a=i?pi:0;
     const {b,rod,post,xy,paper}=corner(W,x,z,a);
     shadow(x,z,1.613,.764,.392);
@@ -456,6 +456,7 @@ function desks(W,b,shadow){
     for(let j=0;j<9;j++)b(.638,.759+j*.013,.12,.257,.012,.312,j%3?pearl:paint[(j+2)%8],.03*Math.sin(j));
     post(.667,.76,-.211,.077,.161,paint[2]);
     for(let j=0;j<6;j++)rod(.651,.874,-.203,.604+.024*j,1+.031*Math.cos(j),-.217,.012,paint[j]);
+    if(open&&!i)continue;
     const [cx,cz]=xy(.12,.742);
     shadow(cx,cz,.52,.528,.272);
     post(.12,.055,.742,.043,.373,shale);
@@ -556,18 +557,29 @@ function openEntrance(W,b){
 }
 
 function lowerRoom(W,open){
-  const {block:b,shadow}=roomShell(W,half*2,depth,ceil,open?{doorway:entrance}:undefined);
-  if(open)openEntrance(W,b);
+  const {block:b,shadow}=roomShell(W,half*2,depth,ceil,open?{doorway:entrance,through:true}:undefined);
+  if(open){
+    openEntrance(W,b);
+    // Leave the aisle aligned with the porch. Both jambs and the sill
+    // contribute to the same floor mask as the desks.
+    const {z,width,height}=entrance;
+    W.plane('plain',half+.28,-.008,z,.56,1.54,'#aaa99c');
+    for(const s of [-1,1]){
+      b(half,.002,z+s*(width+.08)/2,.24,height,.08,turquoise);
+      b(half-.08,.003,z+s*(width+.08)/2,.1,.16,.09,steel);
+    }
+    b(half,height,z,.24,.1,width+.16,turquoise);
+  }
   drawings(W);
   rug(W,shadow);
   const contact=footShadow(W);
   teachingWall(W,b,contact,open);
   workDisplays(W,b,contact,open);
-  windows(W,b,contact);
+  windows(W,b,contact,open);
   for(const [i,[x,z,a]] of [[-3.319,5.819,pi/2],[3.37,4.748,pi/2],[-1.331,7.281,0],[1.331,7.281,0]].entries()){
     table(W,contact,x,z,a,i);
   }
-  desks(W,b,contact);
+  desks(W,b,contact,open);
   finish(W,b);
 }
 export function makeLowerRoom(W){lowerRoom(W,false)}

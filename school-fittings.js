@@ -4,7 +4,7 @@ export const ink='#353c45',trim='#dedbd2',pearl='#f6f4ee',steel='#a2a6a5',wood='
 export const paint=['#ae4051','#e2a543','#1b817f','#5377a8','#8c9b57','#754160','#ca6d46','#78adce'];
 export const pi=Math.PI;
 
-export function roomShell(W,width,depth,height,{planks=false,shades=false,doorway}={}){
+export function roomShell(W,width,depth,height,{planks=false,shades=false,doorway,through=false}={}){
   const {box,art,plane,panel,compact}=W;
   const h=width/2;
   const block=(...p)=>box('plain',...p);
@@ -12,20 +12,19 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false,doorwa
   block(0,0,depth+.08,width,height,.16,pearl);
   // A connected room needs the wall and skirting cut through, including
   // the surfaces used by the walk mask. The tour keeps its closed door.
-  const leftSide=(x,y,w,tall,col)=>{
-    if(!doorway)return block(x,y,depth/2,w,tall,depth,col);
+  const sideWall=(x,y,w,tall,col)=>{
+    if(!doorway||x>0&&!through)return block(x,y,depth/2,w,tall,depth,col);
     const {z,width:span,height:head}=doorway;
     const a=z-span/2,b=z+span/2;
     block(x,y,a/2,w,tall,a,col);
     block(x,y,(b+depth)/2,w,tall,depth-b,col);
     if(y+tall>head)block(x,head,z,w,y+tall-head,span,col);
   };
-  leftSide(-h-.08,0,.16,height,pearl);
-  block(h+.08,0,depth/2,.16,height,depth,pearl);
+  sideWall(-h-.08,0,.16,height,pearl);
+  sideWall(h+.08,0,.16,height,pearl);
   block(0,height,depth/2,width,.12,depth,'#edece3');
   for(const s of [-1,1]){
-    if(s<0)leftSide(-h+.018,.002,.037,.126,steel);
-    else block(h-.018,.002,depth/2,.037,.126,depth,steel);
+    sideWall(s*(h-.018),.002,.037,.126,steel);
     block(0,.002,s<0?.018:depth-.018,width,.126,.037,steel);
   }
   // The floor carries the narrow contact patches below the stacks,
@@ -118,7 +117,7 @@ export function roomShell(W,width,depth,height,{planks=false,shades=false,doorwa
       g.fillStyle='#baaa9544';g.fillRect(0,1,1024,10);g.fillRect(0,243,1024,6);
     }
   },true);
-  for(let j=0;j<count;j++){
+  for(let j=through?1:0;j<count;j++){
     const z=.43+(j+.5)*bay;
     panel('daylight',h-.052,.95,z,bay-.15,win,-pi/2,pearl,[
       [j/count,0],[(j+1)/count,0],[(j+1)/count,1],[j/count,1]

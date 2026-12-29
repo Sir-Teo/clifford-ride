@@ -1,0 +1,205 @@
+// A temporary classroom venue assembled from the International programme's
+// Fringe Festival gallery. The screens, mats and props move between plays.
+import {roomShell,bookcase,pi,ink,trim,pearl,steel,paint} from './school-fittings.js';
+import {studySet,blueCurtain,readingBoard} from './school-secondary.js';
+
+const navy='#264e74';
+
+export const dramaViews=[
+  [-2.36,1.48,5.81,31,-8,55],[1.87,1.32,4.06,-42,-19,52],
+  [-1.42,1.32,4.22,-51,-19,51],[1.963,1.321,3.283,34,-16,48],
+  [-1.165,1.584,5.517,178,-6,58],[-2.4,1.38,3.72,-116,-9,59]
+];
+
+function screen(W,shadow,x,z,n,w,rattan=false){
+  const {box,panel,art}=W;
+  const name=rattan?'rush':'cane';
+  if(!W.mats[name])art(name,192,384,(g,a,b)=>{
+    g.fillStyle=rattan?'#ba8750':'#dfb578';g.fillRect(0,0,a,b);
+    const step=rattan?5:3;
+    for(let j=0;j<b;j+=step)for(let i=0;i<a;i+=step){
+      const up=(i+j)%(2*step)===0;
+      g.fillStyle=up?'#fff3bc4d':'#774b332b';g.fillRect(i,j,step-1,step-1);
+      g.fillStyle=up?'#76542d59':'#f5dfab8f';g.fillRect(i,j,up?step:1,up?1:step);
+    }
+  });
+  const edge=rattan?'#8a6339':'#302626',tilt=.41,dx=w*Math.cos(tilt),dz=w*Math.sin(tilt);
+  for(let i=0;i<n;i++){
+    const u=x+i*dx,ang=i%2?tilt:-tilt;
+    const X=u+dx/2,Z=z+dz/2;
+    shadow(X,Z,w,.16,.33);
+    for(const s of [-1,1]){
+      const a=s<0?ang:ang+pi;
+      panel(name,X+.011*Math.sin(a),.063,Z+.011*Math.cos(a),w,1.793,a);
+      box('plain',X,.941+s*.898,Z,w,.024,.029,edge,ang);
+      box('plain',X+s*dx/2,0,Z-s*w*Math.sin(ang)/2,.026,1.866,.029,edge,ang);
+    }
+    if(i)for(const y of [.28,1.54])box('metal',u,y,z+(i%2)*dz,.041,.067,.031,'#bf9555');
+  }
+}
+
+function mats(W){
+  W.art('foam',560,280,(g,w,h)=>{
+    for(let i=0;i<4;i++)for(let j=0;j<2;j++){
+      const X=i*140,Y=j*140;
+      g.fillStyle=i===1&&j===0?'#317ec3':['#343541','#272936'][(i+j)%2];
+      g.fillRect(X,Y,140,140);
+      for(let k=0;k<7;k++){
+        if(j===0)g.fillRect(X+k*20,Y+139,10,6);
+        if(i>0)g.fillRect(X-5,Y+k*20,8,10);
+      }
+    }
+    g.fillStyle='#d4e5f31c';
+    for(let y=2;y<h;y+=6)for(let x=2;x<w;x+=6)g.fillRect(x+y%4,y,2,2);
+    for(let x=0;x<w;x+=18)for(const y of [0,276]){
+      g.fillStyle='#ddaa32';g.fillRect(x,y,8,4);
+    }
+  });
+  W.plane('foam',0,.015,2.27,3.96,1.98);
+  for(const s of [-1,1]){
+    for(let i=0;i<22;i++)W.box('plain',-1.942+i*.18,.001,2.27+s, .084,.014,.044,ink);
+    for(let j=0;j<11;j++)W.box('plain',2*s,.001,1.37+j*.18,.042,.014,.086,ink);
+  }
+}
+
+// The zither and the red table are packed next to the screen between acts.
+function zither(W,shadow,x,z){
+  const p=(...a)=>W.box('plain',...a),walnut='#583632';
+  shadow(x,z,1.51,.35,.26);
+  for(const s of [-1,1]){
+    for(const a of [-1,1]){
+      W.beam('plain',W.V(x+.56*s,.015,z+.272*a),W.V(x+.56*s,.632,z-.148*a),.041,.042,ink);
+      shadow(x+.56*s,z+.272*a,.069,.078);
+    }
+    p(x+.56*s,.574,z,.053,.045,.372,walnut);
+  }
+  p(x,.619,z,1.58,.074,.341,walnut);
+  p(x,.679,z,1.534,.021,.308,'#965e3f');
+  for(const s of [-1,1]){
+    p(x+.685*s,.695,z,.179,.047,.341,walnut);
+    p(x+.634*s,.734,z,.006,.014,.338,'#e8bc6e');
+  }
+  for(let i=0;i<21;i++){
+    const u=x-.285+i*.029+.022*Math.sin(i),v=z+(i-10)*.014;
+    p(u,.697,v,.043,.044,.011,walnut);
+    p(u,.734,v,.013,.013,.011,trim);
+    p(x,.746,v,1.253,.002,.002,i%5?'#ead8b7':'#5c9169');
+  }
+}
+
+function drop(W,shadow){
+  const {box,beam,V,art}=W;
+  const x=-1,z=8.71;
+  for(const s of [-1,1]){
+    const X=x+1.68*s;
+    box('metal',X,.136,z,.027,2.648,.027,ink);
+    for(let i=0;i<3;i++){
+      const a=2*pi*i/3;
+      beam('metal',V(X,.5,z),V(X+.361*Math.sin(a),.01,z+.361*Math.cos(a)),.025,.024,ink);
+    }
+    shadow(X,z,.357,.33,.26);
+  }
+  box('metal',x,2.687,z,3.486,.033,.023,ink);
+  art('sheet',384,288,(g,w,h)=>{
+    g.fillStyle='#e6ded0';g.fillRect(0,0,w,h);
+    for(const edge of [0,w])for(let i=0;i<8;i++){
+      const dx=(edge===0?1:-1)*w*(.127+i*.131);
+      g.lineWidth=3+i%3;g.strokeStyle=i%2?'#65504412':'#fff5e351';
+      g.beginPath();g.moveTo(edge,0);
+      g.quadraticCurveTo(edge+dx*.53,48+i*19,edge+dx,h);g.stroke();
+    }
+  });
+  for(let i=0;i<22;i++){
+    const a=(i/22),b=(i+1)/22;
+    const p=(t,y)=>[x+3.21*(.5-t),y?2.69:.016,z+.041*Math.sin(t*63)-(y?0:.14*Math.cos(t*17)**2)];
+    const front=W.buf('sheet');
+    front.quad(p(a,0),p(b,0),p(b,1),p(a,1),[0,0,-1],[[a,0],[b,0],[b,1],[a,1]],W.lin(pearl));
+    front.quad(p(b,0),p(a,0),p(a,1),p(b,1),[0,0,1],[[b,0],[a,0],[a,1],[b,1]],W.lin(trim));
+  }
+  for(let j=0;j<3;j++){
+    const X=x+(j-1)*.718;
+    studySet(W,shadow,X,7.49,{chair:false});
+    box('plain',X,.752,7.49,.272,.008,.207,j===1?'#de859b':pearl,.19*j);
+  }
+
+}
+
+export function makeDrama(W){
+  const {box,cyl,art,panel}=W;
+  const {block:p,shadow}=roomShell(W,9.6,9.6,3.72);
+  blueCurtain(W,4.37,2.42,3.9);blueCurtain(W,4.37,7.85,2.38);
+  // The Canada display continues above the folding stage flats.
+  p(0,.704,.046,6.03,2.174,.086,'#be905c');
+  art('canada',768,256,(g,w,h)=>{
+    g.fillStyle='#b88e5c';g.fillRect(0,0,w,h);
+    g.textAlign='center';
+    [...'C A N A D A'].forEach((c,i)=>{
+      const x=62+64*i;
+      g.fillStyle='#fffdf1';g.fillRect(x-24,19,48,47);
+      g.fillStyle=ink;g.font='bold 38px serif';g.fillText(c,x,55);
+      g.fillStyle=paint[i%8];g.beginPath();g.arc(x,18,13,0,2*pi);g.fill();
+    });
+    for(let j=0;j<13;j++){
+      const x=7+j*58;
+      g.fillStyle=pearl;g.fillRect(x,72,54,71);
+      g.fillStyle=paint[(j+4)%8];g.fillRect(x+4,78,45,9);
+      g.fillStyle=ink;
+      for(let i=0;i<5;i++)g.fillRect(x+6,93+i*7,33+(j+i)%8,2);
+    }
+  });
+  panel('canada',0,.77,.096,5.97,2.068);
+  bookcase(W,3.817,.308,1.122,2.08,5,2);
+  screen(W,shadow,-2.13,.65,8,.575,true);
+  screen(W,shadow,-3.43,1.92,3,.486);
+  mats(W);studySet(W,shadow,0,2.122,{seat:.716});
+  // Broom, pointed hat and a covered prop table.
+  cyl('plain',-2.295,.02,1.347,.124,.196,'#926738',16,.048);
+  cyl('plain',-2.295,.214,1.347,.038,.06,'#923443');
+  cyl('plain',-2.295,.268,1.347,.017,1.246,'#9b6a3d');
+  studySet(W,shadow,2.807,1.78,{chair:false});
+  p(2.807,.752,1.78,.736,.014,.508,'#9f233e');
+  for(const s of [-1,1])p(2.807+s*.354,.072,1.78,.024,.686,.505,'#8d2433');
+  cyl('plain',2.809,.771,1.793,.215,.015,ink,24);
+  cyl('plain',2.809,.786,1.793,.14,.318,'#29293a',24,.003);
+  cyl('plain',2.809,.802,1.793,.145,.047,'#704690',24,.122);
+  zither(W,shadow,-2.825,3.18);
+  for(let j=0;j<3;j++)for(let i=0;i<4;i++)studySet(W,shadow,-1.55+1.044*i,4.62+j*.777,{desk:false,seat:0});
+  // Side cupboards, sink and nested trays visible beyond the screens.
+  p(-4.479,.047,5.88,.542,.796,4.786,trim);
+  p(-4.477,.842,5.88,.62,.048,4.806,pearl);
+  for(let i=0;i<9;i++){
+    const z=3.772+.527*i;
+    p(-4.203,.107,z,.051,.719,.52,pearl);
+    p(-4.173,.69,z,.014,.041,.192,steel);
+  }
+  p(-4.426,.892,6.84,.426,.015,.605,steel);
+  p(-4.426,.908,6.84,.363,.005,.535,'#63727a');
+  box('metal',-4.652,.897,6.84,.032,.293,.032,steel);
+  box('metal',-4.568,1.165,6.84,.204,.025,.028,steel);
+  box('metal',-4.482,1.093,6.84,.026,.088,.026,steel);
+  for(let i=0;i<6;i++){
+    p(-4.489,.891+i*.029,5.85,.327,.035,.487,paint[(i+1)%8]);
+    cyl('plain',-4.46,.891,4.376+i*.172,.055,.159+i*.019,paint[(i+2)%8]);
+    cyl('plain',-4.46,1.05+i*.019,4.376+i*.172,.032,.033,pearl);
+  }
+  readingBoard(W,-4.774,5.44,2.56,'History',navy,4,pi/2);
+  readingBoard(W,-4.774,7.695,1.84,'Law','#ba8e41',5,pi/2);
+  // Loose costume pieces are staged next to the spare screen.
+  p(-3.289,.005,9.217,.841,1.926,.518,'#c5c5be');
+  for(const s of [-1,1]){
+    p(-3.289+s*.207,.083,8.941,.403,1.817,.048,trim);
+    p(-3.289+s*.053,1.092,8.91,.016,.097,.024,steel);
+  }
+  p(-3.154,1.933,9.209,.813,.042,.443,navy,.054);
+  p(-3.169,1.977,9.214,.769,.028,.406,pearl,-.043);
+  p(2.711,.769,1.588,.228,.012,.112,pearl);
+  p(2.53,.769,1.781,.078,.019,.148,'#e1a949',.18);
+  p(2.55,.786,1.801,.075,.013,.124,'#c85959',-.14);
+  drop(W,shadow);
+  screen(W,shadow,1.424,8,4,.6);
+  for(let i=0;i<4;i++){
+    const x=3.765,z=2.4+i*.945;
+    studySet(W,shadow,x,z,{seat:.412});
+    p(x,.755,z,.377,.027,.291,paint[i+1]);
+  }
+}

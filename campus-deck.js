@@ -1,7 +1,7 @@
 // The track is the roof over the garage. These tests apply only to
 // walkers already upstairs. A rider underneath still uses garage walls.
 import {schoolDeckHeight} from './school-garage.js';
-import {schoolSportsPlan,basketPost,netHalf} from './school-sports.js';
+import {schoolSportsPlan,basketPost,netHalf,jumpSurface} from './school-sports.js';
 
 export function createDeck(W){
   const plan=schoolSportsPlan(W.D);
@@ -15,7 +15,9 @@ export function createDeck(W){
   function height(x,z){
     if(!contains(x,z))return W.ground(x,z);
     // The uncovered border of the garage is 35 mm below the painted field.
-    return x>=355.9||x>=x0&&x<=x1&&z>=z0&&z<=z1?level:level-.035;
+    const [l,n,r,s]=jumpSurface;
+    const runway=x>=l&&x<=r&&z>=n&&z<=s;
+    return x>=355.9||runway||x>=x0&&x<=x1&&z>=z0&&z<=z1?level:level-.035;
   }
 
   // Only axis-aligned footprints occur here. Split them at the continuous
@@ -30,7 +32,7 @@ export function createDeck(W){
   block(field,255.35,-458.5,3.76,51);
   for(const z of [-494.6,-488.4])block(field,252.8,z,.33,.41);
   for(const x of [277.8,284.2,290.9,319.2,325.6,332.1])block(field,x,-578.81,1.25,1.18);
-  for(const [x,z] of plan.masts)block(field,x,z,.58,.58);
+  for(const [x,z] of plan.masts)block(x<355.9?field:courts,x,z,.58,.58);
 
   for(const {x,z,dx,dz,half,d,r} of plan.goals){
     // The side nets reach the posts. The rear net slopes inwards to
@@ -45,6 +47,7 @@ export function createDeck(W){
     block(courts,357.25,z+9,1.17,15);
     for(const x of [359,395.5])block(courts,x,z,.188,.188);
   }
+  for(const z of plan.terraces)block(courts,357.25,z,1.14,10.28);
   for(const q of plan.courts){
     if(!q.east)continue;
     const {kind,x,z,d}=q;

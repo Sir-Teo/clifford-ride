@@ -17,9 +17,10 @@ const bikes=schoolNotices({...W,buf:m=>buffers[m]??=new W.Buf(),
 test('only the mapped school gets two separate display cases facing 学院路',()=>{
   assert.deepEqual(schoolNotices({roads,D:{}}),[]);
   assert.deepEqual(schoolNotices({roads:roads.with(409,roads[408]),D}),[]);
-  assert.equal(labels.length,2);
+  assert.equal(labels.length,3);
+  assert.deepEqual(labels[2][0],['祈福英校','学院路1号']);
   const art=[];
-  for(const [text,x,y,z,yaw,w,h,opt] of labels){
+  for(const [text,x,y,z,yaw,w,h,opt] of labels.slice(0,2)){
     assert.equal(text,'');
     assert.equal(yaw,-Math.PI/2);
     assert.ok(x>247&&x<248&&z>-125&&z<-121.4&&y-ground(x,z)>1.4);
@@ -36,7 +37,8 @@ test('only the mapped school gets two separate display cases facing 学院路',(
   const estate=W.pts(D.estate[0]);
   for(const [,x,y,z] of [...boxes,...poles]){
     assert.ok(Number.isFinite(y)&&W.inside(estate,x,z));
-    assert.ok(x>247&&x<249&&z>-125&&z<-112);
+    if(z< -130)assert.ok(x>247&&x<249.15&&noticeApron(x,z));
+    else assert.ok(x>247&&x<249&&z>-125&&z<-112);
   }
   for(const [x,z,w,d] of walls){
     assert.ok(x-w/2>246.55);
@@ -48,11 +50,11 @@ test('only the mapped school gets two separate display cases facing 学院路',(
 
 test('both wheelbases stay on the paving and the existing tree keeps its gap',()=>{
   const pave={},scene={children:[{isMesh:true,material:pave,geometry:buffers.pave.geo()}]};
-  assert.equal(bikes.length,3);
+  assert.equal(bikes.length,4);
   assert.ok(!noticeApron(247.3,-115));
   const X=[],Z=[];
   for(const t of bikes){
-    assert.ok(t.k===5&&t.x>247&&t.z>-119&&t.z<-112);
+    assert.ok(t.k===5&&t.x>247&&(t.z>-119&&t.z<-112||t.z>-134.7&&t.z<-132.65));
     assert.ok(Math.abs(t.z+115)>1.24);
     assert.ok(bikes.every(b=>b===t||Math.abs(t.z-b.z)>1.9));
     for(const d of [.662,-.57,.62,-.56]){
@@ -76,5 +78,17 @@ test('the crossing and the through walk stay open beside the new bed and scooter
     const X=x+(r.w/2+1.55)*v,Z=z-(r.w/2+1.55)*u;
     assert.ok(!blocked(X,Z)&&!noticeApron(X,Z));
     for(const t of bikes)assert.ok(X<t.x-.75);
+  }
+});
+
+test('the shaded scooter and board sit north of the open vehicle arm, off the through walk',()=>{
+  const shade=buffers.white;
+  const scooter=bikes.find(t=>t.z<-130);
+  assert.ok(scooter&&shade.ni>0);
+  for(let i=0;i<shade.nv;i++){
+    const [x,y,z]=shade.P.subarray(3*i,3*i+3);
+    assert.ok(noticeApron(x,z)&&y-ground(x,z)>1.73&&y-ground(x,z)<2.29);
+    assert.ok(seg(x,z,drive.p[0],drive.p[1])[0]>drive.w/2+1);
+    assert.ok(Math.hypot(x-scooter.x,z-scooter.z)<1);
   }
 });

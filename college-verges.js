@@ -5,7 +5,7 @@ import {CylinderGeometry} from './lib/three.module.min.js';
 import {speed20} from './aqu-corner.js';
 import {discs} from './college-gates.js';
 import {schoolVerge} from './college-road.js';
-import {cuihuFit} from './cuihu-gates.js';
+import {cuihuFit,kerbBin} from './cuihu-gates.js';
 import {clippedHedge} from './street-hedge.js';
 import {vergeSprays} from './xueyuan-planting.js';
 
@@ -20,16 +20,19 @@ const west=[
   [-152,0,gold],[-145.5,1,grey],[-58,0,blue],[-30.5,1,white],
   [280.8,0,dark],[287.1,1,white],[293.5,0,dark],[300.1,0,grey]
 ];
-const east=[[282.1,0,dark],[288.4,0,grey],[313.2,3,grey],[338.9,0,white],[345.3,1,dark]];
+const east=[[282.1,0,dark],[288.4,0,grey],[313.2,3,grey],[319.42,2,grey,'lime'],[338.9,0,white],[345.3,1,dark]];
 export const vergeFit=roads=>schoolVerge(roads)&&cuihuFit(roads)&&
   [677,651,678,10,620].every((i,j)=>roads[i]?.i===i&&roads[i].p?.some(p=>p.join()===roads[192].p[j+10]?.join()));
 
 export function parallelRows(r){
   const cars=[];
-  for(const [i,row] of [west,east].entries())for(const [z,parkModel,c] of row){
+  for(const [i,row] of [west,east].entries())for(const [z,parkModel,c,cover] of row){
     const j=r.p.findIndex(p=>p[1]>z);
     const [x,a]=r.p[j-1],[X,b]=r.p[j],s=(X-x)/(b-a);
-    cars.push({x:x+(z-a)*s+(i?4.37:-4.37),z,k:4,parkModel,s:Math.atan(s)+i*pi,c});
+    const car={x:x+(z-a)*s+(i?4.37:-4.37),z,k:4,parkModel,s:Math.atan(s)+i*pi,c};
+    // A silver sheet with green mirror tape beside the final hump.
+    if(cover){car.silverCover=cover;car.s-=pi}
+    cars.push(car);
   }
   return cars;
 }
@@ -244,13 +247,7 @@ function southernVerge(W,items){
   piers(W,228.37,309.474,true);
   piers(W,247.591,329.921,false);
   discs(W,230.20,305.12,1);
-  for(let i=0;i<2;i++){
-    const x=230.82,z=304.13+i*.583,y=W.ground(x,z),col=i?'#2059ad':'#384246';
-    W.box('plain',x,y+.079,z,.472,.792,.516,col);
-    W.box('metal',x,y+.871,z,.512,.067,.548,col);
-    W.box('metal',x,y+.929,z,.152,.034,.231,col);
-    W.solid(x,z,.525,.548);
-  }
+  for(let i=0;i<2;i++)kerbBin(W,230.82,304.13+i*.583,i===1);
   for(const z of [306.38,312.62,321.63,333.04,345.35]){
     const x=231.46,y=W.ground(x,z)+.074;
     W.cyl('metal',x,y-.074,z,.128,.134,black,6);

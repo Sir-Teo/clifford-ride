@@ -110,10 +110,10 @@ test('the map indexes every gallery group, bilingual label, bookmark and ride st
   assert.deepEqual([x,z],[370,790]);
 });
 
-test('school searches expose the room tour without redirecting the field cameras',()=>{
-  for(const q of ['祈福英语实验学校','Clifford School','参观英校','school tour','祈福英校']){
+test('school searches start on the lawn without redirecting the field cameras',()=>{
+  for(const q of ['祈福英语实验学校','Clifford School','祈福英校']){
     const p=places.search(q)[0];
-    assert.equal(p.tour,'#school/classroom',q);
+    assert.equal(p.start,'#walkschool',q);assert.equal(p.tour,undefined);
     assert.ok(!p.photo);
   }
   for(const id of ['#upperschool','#lowerschool','#schoolgate','#administration']){

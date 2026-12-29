@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {Raycaster,Vector3,DoubleSide} from '../lib/three.module.min.js';
 import {walkBy,walkLevels,walkingStart} from '../school-walk.js';
 import {makeSchoolRoom} from '../school-room.js';
-import {schoolArrival,schoolRooms,schoolLink} from '../school-tour.js';
+import {schoolRooms,schoolLink} from '../school-tour.js';
 import {upperCourt} from '../academy-court.js';
 import {academyWall,academyLift} from '../academy-site.js';
 import * as W from '../world.js';
@@ -151,18 +151,6 @@ test('room cylinders share ring vertices with separate flat caps and no degenera
   }
 });
 
-test('frontage shortcuts suggest a related room without assigning surveyed coordinates',()=>{
-  for(const [hash,bike,id] of [
-    ['#lowerschool',null,'lower'],['#dormcourt',null,'boarding'],['#schoolyard',null,'atrium'],
-    ['#academy',{x:237.8,z:-393.3},'hall'],['#yardride',{x:305,z:-91.2},'atrium'],
-    ['#academy',{x:238,z:-88},'lower'],['#schoolcourt',{x:290,z:-152.45},'classroom'],
-    ['#academy',{x:238,z:36},'boarding']
-  ]){
-    assert.equal(schoolArrival(hash,bike),id);
-    assert.ok(schoolLink('#school/'+id));
-  }
-});
-
 test('walking slides along walls and cannot cross a thin upright, a net or an open edge',()=>{
   const room=build(W=>{
     W.plane('plain',0,0,0,10,8);
@@ -204,4 +192,20 @@ test('the window casts light across open space and an opaque partition stops it'
   }
   assert.ok(sample(false)>100);
   assert.ok(sample(true)<5);
+});
+
+test('indoor windows follow the outdoor sky without reloading the light volume',()=>{
+  const room=build(schoolRooms.find(r=>r[0]==='library')[3],true,'library');
+  try{
+    const m=room.scene.children.find(o=>o.isMesh&&!o.material.isMeshBasicMaterial).material;
+    const {roomVolume,roomDay}=lightUniforms(m),texture=roomVolume.value;
+    assert.equal(roomDay.value,1);
+    room.setSky(2);
+    assert.ok(roomDay.value<.1);
+    room.setSky(0,1);
+    assert.ok(roomDay.value>.5&&roomDay.value<1);
+    room.setSky(0);
+    assert.equal(roomDay.value,1);
+    assert.equal(lightUniforms(m).roomVolume.value,texture);
+  }finally{room.dispose()}
 });

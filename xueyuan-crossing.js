@@ -33,7 +33,8 @@ function approachPaint(batch,road){
     part(20.92,21.16,.11,.32,.11,.13);
   }
   doubleArrow(1.81,-1);
-  doubleArrow(4.13,1);
+  // Pull the short arm in just enough to leave the corner drain exposed.
+  doubleArrow(3.944,1);
   // A separate straight arrow points into the southbound channel in
   // the gap after the last divider cone and just before the island.
   strip(58.36,60.93,-2.52,-2.26);
@@ -71,8 +72,8 @@ export function xueyuanCrossing(env,r,y,compact){
   const {ground,buf,box,walls,sign}=env,road=approachSurface(env,r,y,compact);
   approachPaint(buf('paint',...r.p[0]),road);
 
-  // The portable frame straddles the yellow lines immediately in front
-  // of the first cone. Its blank back faces approaching riders.
+  // At the northern end, the portable frame faces the crossing. A dark
+  // ballast block sits just inside its two short turned feet.
   const [x,base,z]=road(16.19,0,0),ivory='#e4e0d3';
   for(const side of [-1,1]){
     const a=x+.256*side;
@@ -80,8 +81,8 @@ export function xueyuanCrossing(env,r,y,compact){
     box('metal',a,base+.05,z,.036,1.001,.038,ivory);
   }
   box('metal',x,base+.565,z,.513,.48,.034,ivory);
-  box('white',x,base+.61,z-.019,.447,.39,.011,'#963c33');
-  box('white',x,base+.774,z-.027,.219,.052,.009,ivory);
+  box('metal',x,base+.037,z-.078,.467,.114,.239,'#433d34');
+  box('plain',x,base+.122,z-.095,.386,.068,.173,'#5a5447');
   walls.push([x-.256,z,x+.256,z]);
 
   // Between the last tree and the west end of the zebra. Leave the
@@ -93,4 +94,29 @@ export function xueyuanCrossing(env,r,y,compact){
   sign('',a+.08,Y+1.61,b,Math.PI/2,4.26,2.19,
     {bg:'#0b402d',draw:skyline,glow:0,pixelsPerMetre:compact?76:132});
   walls.push([a,b-2.25,a,b+2.25]);
+  sign('',x,base+.804,z-.041,Math.PI,.478,.431,
+    {bg:'#1e3052',draw:directionBoard,streetPlate:true,pixelsPerMetre:198,glow:.08});
+  // Two smaller pale blue boards between the skyline sign and the turn.
+  // The tiny notice text cannot be read. Draw only the layout.
+  for(const Z of [b-2.946,b-4.247]){
+    const y=ground(a,Z);
+    box('metal',a,y-.057,Z,.109,2.607,.069,frame);
+    box('metal',a+.041,y+.612,Z,.103,2.026,1.211,'#497978');
+    box('white',a+.096,y+.648,Z,.026,1.95,1.137,'#98c9c1');
+    for(let j=0;j<14;j++){
+      const w=j%4===0?.622:.908;
+      box('white',a+.111,y+2.416-j*.12,Z,.013,j%4===0?.053:.019,w,'#d5e4da');
+    }
+  }
+  walls.push([a,b-4.85,a,b-2.33]);
+}
+
+
+// Left and right are as seen approaching from 鸿福路.
+function directionBoard(g,w,h){
+  g.save();g.scale(w/96,h/86);
+  g.fillStyle='#ca4337';g.beginPath();g.arc(23,43,20,0,2*Math.PI);g.fill();
+  g.fillStyle='#f4f0d9';g.fillRect(7,40,32,6);g.fillRect(47,0,2,86);
+  g.fillRect(67,31,11,41);g.beginPath();g.moveTo(55,38);
+  g.lineTo(72.5,11);g.lineTo(90,38);g.fill();g.restore();
 }

@@ -1,5 +1,6 @@
 // The centre of 学院路 beside Clifford School, 3 May 2017. Measurements
 // below use distances south from 鸿福路. See docs/xueyuan-road.md.
+import {xueyuanSlabs} from './xueyuan-slabs.js';
 import {streetCastings} from './street-castings.js';
 import {roadSample} from './road-brush.js';
 import {reflector} from './road-wear.js';
@@ -51,6 +52,7 @@ export function schoolDivider({buf,lin,walls,mats},r,surface,compact){
   boothBed({buf,lin,walls,mats},point);
   boothNose({buf,lin,walls,mats},point);
   streetCastings(r,surface,buf,[],collegeLids);
+  xueyuanSlabs({buf},r,surface,posts);
   for(const [k,row] of posts.entries()){
     let prev;
     for(const [j,[d,type]] of row.entries()){
@@ -84,20 +86,26 @@ export function schoolDivider({buf,lin,walls,mats},r,surface,compact){
       close(w,black,g);
       band(ring(g,cone?.18:.044,tone,false,true),ring(h,cone?.052:.044,tone,false,true));
       close(cone?.052:.044,cone?black:white,h);
-      // The red and white tape occurs at the start of the line and on
-      // the lead-in to the north table. Other posts stand on their own.
-      const linked=k===0&&j<5||k===1&&j>3||k===2&&j>5;
-      if(linked&&prev){
+      // Red/white chain on the cones. Thin cord continues between the
+      // posts. Leave the entrance walk, side drives and both zebras clear.
+      const stripe=k===0&&j<5||k===1||k===2&&j>5;
+      const joined=k===0||k===1||k===2&&j>1||k===3||k===4;
+      const height=cone?.546:.579;
+      if(joined&&prev){
         const [X,Y,Z]=prev;
+        const M=buf('plain',x,z),segments=compact?6:10;
         const tie=(i,h)=>{
-          const t=i/8;
-          return [X+(x-X)*t,Y+(y-Y)*t-.49*t*(1-t)+h,Z+(z-Z)*t];
+          const t=i/segments;
+          return [X+(x-X)*t,Y+(y+height-Y)*t-(stripe?.53:.347)*t*(1-t)+h,Z+(z-Z)*t];
         };
-        for(let i=0;i<8;i++)Q.quad(tie(i,0),tie(i,.022),tie(i+1,.022),tie(i+1,0),
-          [1,0,0],[[0,0],[0,1],[1,1],[1,0]],i%2?white:red);
+        for(let i=0;i<segments;i++){
+          const w=stripe?.023:.011;
+          M.quad(tie(i,0),tie(i,w),tie(i+1,w),tie(i+1,0),
+            [1,0,0],[[0,0],[0,.1],[.17,.1],[.17,0]],stripe?(i%2?white:red):foot);
+        }
         walls.push([X,Z,x,z]);
       }
-      prev=[x,y+(cone?.512:.647),z];
+      prev=[x,y+height,z];
       // The 60 cm bike clearance accounts for the narrow rubber foot.
       const [X,Z]=at(r,d-.078),[A,B]=at(r,d+.078);
       walls.push([X,Z,A,B]);
