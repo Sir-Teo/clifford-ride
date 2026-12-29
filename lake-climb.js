@@ -43,12 +43,16 @@ export function lakeClimb(points){
     while(along?points[k][0]<x:points[k][1]>z)k++;
     const [a,b]=points[k-1],[u,v]=points[k];
     const offset=((z-b)*(u-a)-(x-a)*(v-b))/Math.hypot(u-a,v-b);
-    if(Math.abs(offset)>1.86)return y;
+    // Carry the upper lip down the brick ramp between the two roofs.
+    // The other bank and both edges of 713 keep the original profile.
+    const ramp=offset>0&&x>541&&x<551?Math.min(1,(x-541)/2,(551-x)/2):0;
+    const blend=.61+3.8*ramp;
+    if(Math.abs(offset)>1.25+blend)return y;
     let i=1;
     while(levels[i][0]<t)i++;
     const [start,H]=levels[i-1],[end,h]=levels[i];
     const surface=H+(h-H)*(t-start)/(end-start)+.012*offset;
-    return y+Math.max(0,surface-y)*Math.min(1,(1.86-Math.abs(offset))/.61);
+    return y+Math.max(0,surface-y)*Math.min(1,(1.25+blend-Math.abs(offset))/blend);
   };
 }
 
@@ -80,7 +84,9 @@ export function lakeWall({buf,grid,lin,walls},{batch,first,stations,cols}){
       stone.quad(p(.24,0),q(.24,0),b.toe,a.toe,n,tex,face,undefined,[.96,.96,.33,.33]);
       stone.quad(p(-.012,.004),p(.24,0),q(.24,0),q(-.012,.004),up,uv,rim);
       // A slim guard on the exposed stretches. Stop at the landings.
-      const guard=i<rows.length-1&&Math.max(a.drop,b.drop)>.41;
+      // Two three-metre panels on the landward edge meet the gallery.
+      const opening=n[2]>0&&p(0,0)[0]>542&&p(0,0)[0]<546&&p(0,0)[2]>814;
+      const guard=!opening&&i<rows.length-1&&Math.max(a.drop,b.drop)>.41;
       if(guard||raised){
         const reverse=[-n[0],0,-n[2]],end=[n[2],0,-n[0]];
         const post=(u,v,h)=>{

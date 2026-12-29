@@ -4,6 +4,7 @@ import {fountainCourt} from './lake-fountain.js';
 import {lakeLookout} from './lake-lookout.js';
 import {ringFurniture} from './lake-ring-entry.js';
 import {gardenEntry} from './lake-garden-entry.js';
+import {galleryFront,lakeGallery} from './lake-gallery.js';
 import {lakeForecourt} from './lake-forecourt.js';
 import {lakeAccess} from './lake-access.js';
 import {southShore} from './lake-south.js';
@@ -17,7 +18,7 @@ import {segmentDistance} from './navigation.js';
 const ivory='#f5ecd8',stone='#ad9778',wood='#885532';
 // Hip-roofed buildings around the existing clearings. Keep the windows
 // narrower than their bays on the two small buildings by the promenade.
-function buildings({inBld,roadGap,ground,box,solid,hip}){
+function buildings({inBld,roadGap,ground,box,solid,hip,sign}){
   for(const [x,z,w,d,yaw] of [[534,833,23,16,.18],[588,790,12,11,-.25],[555,824,9.5,13,.1],
     [437.5,819.5,6,6,0],[525,477,10,7,0]]){
     if(inBld(x,z)||roadGap(x,z)<Math.max(w,d)*.5)continue;
@@ -28,7 +29,9 @@ function buildings({inBld,roadGap,ground,box,solid,hip}){
     part(0,0,3.66,w+1.12,d+1.12,.19,ivory);
     solid(x,z,w,d,yaw);
     const n=Math.max(3,2*Math.floor(w/6)+1),bay=w/n;
-    for(const side of [-1,1])for(let i=0;i<n;i++){
+    const gallery=x===534||x===555;
+    if(gallery)galleryFront(part,x===534,d,sign,x,y,z,yaw);
+    for(const side of gallery?[-1]:[-1,1])for(let i=0;i<n;i++){
       const u=(i-(n-1)/2)*bay,door=Math.abs(u)<.01;
       const span=Math.min(2.46,bay*.76),low=door?.02:.91;
       part(u,side*(d/2+.046),low,span+.21,.145,2.94-low,wood);
@@ -64,6 +67,7 @@ export function lakeRecreation(site,level){
   southShore(site,slab);
   lakeAccess(site);
   lakeForecourt(site);
+  lakeGallery(site);
   ringFurniture(site);
   lakeLookout(site);
 }

@@ -1563,7 +1563,7 @@ function overheadCars(cars,x,z,limit,radiusSq){
 // Fit parked cars once, before splitting the same matrices across all LODs.
 {
   const o=by[4];
-  poseParkedCars(o,CARS.cars,S,W.mats,D.yiyunCourt?yiyunBed(parkingBed):parkingBed,CARS.trim?by[5]:null);
+  poseParkedCars(o,CARS.cars,S,W.mats,D.yiyunCourt?yiyunBed(parkingBed):parkingBed,by[5],!CARS.trim);
   // The fitted covers follow two different body profiles. Leave the
   // fallback proxies bare when the detailed vehicle pack is unavailable.
   if(D.shan&&CARS.cars[2][0].attributes.kind)for(const [i,car] of o.a.entries()){

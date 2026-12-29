@@ -67,15 +67,20 @@ export function parkingHeights(X,Z,scene,mats,ground,maxRise=.5){
   return Y;
 }
 
-export function poseParkedCars({a,m},cars,scene,mats,ground,scooters=null){
+export function poseParkedCars({a,m},cars,scene,mats,ground,scooters=null,simple=false){
   const models=cars.map(([body])=>footprint(body));
-  const offset=4*a.length,count=scooters?.a.length??0;
+  // Only tagged simple models need a fit. Sample their contacts in
+  // the existing triangle pass without scanning the streets twice.
+  const slots=[];
+  if(simple&&scooters)for(let i=0;i<scooters.a.length;i++)if(scooters.a[i].fitTyres)slots.push(i);
+  const offset=4*a.length,count=simple?slots.length:scooters?.a.length??0;
   const X=new Float64Array(offset+2*count),Z=new Float64Array(X.length);
   // The near scan has a flat front contact and a rear tyre that stops
   // 27 mm above it. Include both samples in the car surface pass.
-  const frontZ=.662,rearZ=-.570,rearY=.0271;
+  const frontZ=simple?.62:.662,rearZ=simple?-.56:-.570,rearY=simple?0:.0271;
+  const tyreBase=simple?.005892:0;
   for(let i=0;i<count;i++){
-    const j=i*16,k=offset+2*i,t=scooters.m;
+    const j=(simple?slots[i]:i)*16,k=offset+2*i,t=scooters.m;
     X[k]=t[j+12]+frontZ*t[j+8];
     X[k+1]=t[j+12]+rearZ*t[j+8];
     Z[k]=t[j+14]+frontZ*t[j+10];
@@ -91,10 +96,10 @@ export function poseParkedCars({a,m},cars,scene,mats,ground,scooters=null){
   }
   const Y=parkingHeights(X,Z,scene,mats,ground);
   for(let i=0;i<count;i++){
-    const j=i*16,k=offset+2*i,t=scooters.m,span=frontZ-rearZ;
+    const j=(simple?slots[i]:i)*16,k=offset+2*i,t=scooters.m,span=frontZ-rearZ;
     // A sheltered scooter can stand on a raised slab, beyond the
     // street surface scan. Still compensate for the rear tyre offset.
-    const deck=scooters.a[i]?.deckY;
+    const deck=scooters.a[j/16]?.deckY;
     if(deck!=null)Y[k]=Y[k+1]=deck;
     const slope=(Y[k]-Y[k+1])/span;
     const pitch=Math.atan(slope)+Math.atan(rearY/span);
@@ -105,7 +110,7 @@ export function poseParkedCars({a,m},cars,scene,mats,ground,scooters=null){
     t[j+8]*=c;
     t[j+9]=s;
     t[j+10]*=c;
-    t[j+13]=Y[k]-frontZ*(s+slope*(1-c));
+    t[j+13]=Y[k]-tyreBase/c-frontZ*(s+slope*(1-c));
   }
   for(let i=0;i<a.length;i++){
     const {front,rear,half}=a[i].axles??models[parkedModel(a[i],i)],j=i*16,k=i*4;

@@ -1,0 +1,182 @@
+// 环湖南路 → 713. The two roof lines fix the passage direction. The
+// paving fans out between the hedge islands on the outside of the walk.
+import {kerbFrame} from './kerb-frame.js';
+import {shoreLamp} from './lake-access.js';
+
+const a=.153,c=Math.cos(a),s=Math.sin(a);
+const point=(u,v)=>[548.38+c*u+s*v,831+c*v-s*u];
+const kerb=kerbFrame([[515.1,869.7],[528.8,867.6],[542.2,864],[555,858.8],
+  [567.2,852.2],[578.5,844.2],[588.7,834.9],[597.9,824.6]]);
+const bays=[[6,36],[49,72]],bed=.218;
+const rise=v=>.121+.158*Math.max(0,Math.min(1,(v-12)/8));
+const spread=v=>Math.min(1,Math.max(0,(v-6)/10));
+function inside(u,v,pad){
+  const t=spread(v);
+  return v>=-16.45-.27*u-pad&&v<=22.78-.28*u+pad&&
+    u>=-2.68-1.64*t-pad&&u<=2.68+2.1*t+pad;
+}
+export function galleryLift(x,z){
+  if(x<515||x>580||z<812||z>864)return 0;
+  const u=(x-548.38)*c-(z-831)*s,v=(x-548.38)*s+(z-831)*c;
+  if(inside(u,v,0))return rise(v);
+  const p=kerb.station(x,z,6.55,12.42);
+  return p&&bays.some(([l,r])=>p[0]>=l&&p[0]<=r)?bed:0;
+}
+
+// Relocate the generated road-edge cars before the parked wheel fit.
+// Empty stalls split the west row at the palms. The two eastern groups
+// are separated by a short, clipped hedge.
+const stalls=[8,11,14,20,23,26,31.5,34.5,50.5,53.5,56.5,61.5,64.5,67.5,70.5];
+const paint=[[.51,.53,.51],[.045,.049,.055],[.057,.069,.084],[.54,.57,.59]];
+export function galleryVerge(items){
+  // Keep the map trees. Place the displaced row in the gaps between
+  // groups of cars and in the planting behind the west row.
+  const palms=[[4,9],[7,14],[11,15],[17,10],[22,14],[27,15],[28.7,10],
+    [33,14],[37.2,8],[47.85,8],[59,10],[69,14],[74.5,10]];
+  const beds=[[541.6,820.34],[541,843.1],[544.3,845.5],[553.9,836.1],
+    [557.7,841.4],[564.2,837.1],[534.2,844.3],[542.8,818.6],[557.3,832.6],
+    [529.2,846.7],[524,849.1],[531.2,850.4],[523.3,845.1]];
+  // Identify each source by easting instead of relying on array order.
+  const palmX=[5157,5232,5297,5350,5399,5469,5523,5588,5636,5700,5745,5799,5844];
+  const treeX=[5454,5471,5533,5536,5601,5650,5505,5455,5526,5497,5300,5353,5473];
+  let n=0;
+  for(const t of items){
+    const {x,z,k}=t;
+    if(x>514&&x<586&&z>811&&z<869){
+      if(k===4&&[5207,5384,5496,5604,5705,5756,5846].includes(Math.round(x*10)))continue;
+      if(k<3){
+        const u=(x-548.38)*c-(z-831)*s,v=(x-548.38)*s+(z-831)*c;
+        if(inside(u,v,1.25)||kerb.station(x,z,5.7,13.19)){
+          if(k===2)continue;
+          const i=(k===1?palmX:treeX).indexOf(Math.round(x*10));
+          if(i>=0)[t.x,t.z]=k===1?kerb.point(...palms[i]):beds[i];
+        }
+      }
+    }
+    items[n++]=t;
+  }
+  items.length=n;
+  for(const [i,d] of stalls.entries()){
+    const [x,z]=kerb.point(d,9.5),r=kerb.span(d);
+    const c=d===50.5?[.39,.021,.014]:d===61.5||d===64.5||d===34.5?paint[0]:paint[i%4];
+    items.push({x,z,k:4,s:Math.atan2(-r.v,r.u)+(d===61.5||d===64.5?Math.PI:0),c,parkModel:d===50.5?1:[11,20,23,31.5,53.5,70.5].includes(d)?7:0});
+  }
+  for(const side of [-1,1])for(let j=0;j<4;j++){
+    const [x,z]=point(side*1.97,-6.1+j*2.28);
+    items.push({x,z,k:5,s:a+side*.39,fitTyres:true});
+  }
+}
+
+const cream='#f5e9c7',metal='#514939';
+export function galleryFront(part,west,d,sign,x,y,z,a){
+  const v=d/2;
+  if(west){
+    for(let j=-2;j<=1;j++){
+      const u=j*4.22-.42;
+      part(u,v+.08,-.17,3.78,.13,3.31,'#415355','foyer');
+      for(let k=-3;k<=3;k++)part(u+k*.533,v+.18,-.16,.058,.069,3.31,metal,'metal');
+      for(const h of [.71,2.55])part(u,v+.187,h,3.81,.08,.067,metal,'metal');
+      part(u+2.11,v+.136,-.95,.35,.32,4.44,cream);
+    }
+    // The blue roundel is set back from the corner. Retail glazing
+    // turns into the passage behind the square pier.
+    const u=8.93;
+    sign?.('',x+u*Math.cos(a)+(v+.04)*Math.sin(a),y+1.38,
+      z-u*Math.sin(a)+(v+.04)*Math.cos(a),a,1.78,1.78,{draw(g,w,h){
+        g.fillStyle='#195586';
+        g.beginPath();g.arc(w/2,h/2,.49*w,0,2*Math.PI);g.fill();
+        g.font='bold '+.29*w+'px sans-serif';
+        ['#76c859','#ee7383','#ffd653'].forEach((color,i)=>{
+          g.fillStyle=color;g.fillText('你我他'[i],w*(.22+.28*i),h*.43);
+        });
+        g.fillStyle='#fff4cf';g.fillText('24',w*.5,h*.74);
+      }});
+    for(let j=0;j<4;j++){
+      part(11.53,5.18-j*2.68,-.77,.084,2.56,3.51,'#45575a','foyer');
+      part(11.59,5.18-j*2.68,2.33,.12,2.61,.24,'#d7a232');
+      part(11.59,5.18-j*2.68,.28,.12,2.61,.16,'#c04235');
+      part(11.59,6.5-j*2.68,-.77,.12,.12,3.51,metal);
+    }
+    return;
+  }
+  part(-2.83,v+.07,-.82,1.77,.14,3.64,'#393c39','foyer');
+  part(-2.83,v+.16,-.82,.068,.06,3.64,cream);
+  for(const [h,t] of [[3.33,'#1e675d'],[3.04,'#355a56'],[2.87,'#857961']])
+    part(0,v+.61,h,10.53,1.42,.175,t);
+  for(let i=-4;i<=4;i++)part(i*1.22,v+1.32,2.92,.044,.04,.59,'#a39578','metal');
+}
+
+export function lakeGallery(site){
+  const {ground,buf,lin,box,beam,V,solid}=site;
+  const pave=buf('pave',548,831),brick=lin('#ebc5b9'),edge=lin('#c7968b');
+  const at=(x,z,h)=>[x,ground(x,z)+h,z];
+  function strip(back,front,color){
+    for(let j=1;j<back.length;j++){
+      const p=[back[j-1],front[j-1],front[j],back[j]];
+      pave.quad(...p,[0,1,0],p.map(([x,,z])=>[(x+z)*.57,(z-x)*.57]),color||((j===1||j===back.length-1)?edge:brick));
+    }
+  }
+  let last;
+  for(const v of [-16.45,-15.2,-14,-11,-8,-5,-2,1,4,6,8,10,12,14,16,18,20,22.78]){
+    const t=spread(v),l=-2.68-1.64*t,r=2.68+2.1*t;
+    const row=[l,l+.21,(l+r)/2,r-.21,r].map(u=>{
+      const h=v< -16?v-.27*u:v>22?v-.28*u:v;
+      return at(...point(u,h),rise(h)+.009);
+    });
+    if(last)strip(last,row);
+    last=row;
+  }
+  const grass=lin('#999c84');
+  for(const [l,r] of bays){
+    let prev;
+    for(let i=l;i<=r;i++){
+      const row=[12.42,9.5,6.55].map(d=>at(...kerb.point(i,d),bed));
+      if(prev)strip(row,prev,grass);
+      prev=row;
+    }
+  }
+
+  // The two globe lights bracket the court. The vertical banner
+  // hangs on a taller standard on the west side.
+  const lamp=shoreLamp(site,[]);
+  const [X,Z]=kerb.point(37.2,11.24),Y=ground(X,Z);
+  lamp(X,Z,true);
+  box('metal',X+.36,Y+3.94,Z-.14,.84,.04,.05,metal,.387);
+  site.sign?.([...'老朋茶餐厅'],X+.42,Y+2.86,Z-.15,.387,.59,2.13,
+    {bg:'#943f65',fg:'#fff1ce',fill:.84,glow:.13});
+  for(const d of [17,28.7,37.2,47.85,59]){
+    const r=kerb.span(d),yaw=Math.atan2(-r.v,r.u);
+    for(let j=0;j<5;j++){
+      const [x,z]=kerb.point(d,7.34+j*1.09);
+      box('hedge',x,ground(x,z)-.06,z,1.62,.91,1.23,'#7f9f4b',yaw);
+    }
+    const [x,z]=kerb.point(d,9.48);
+    solid(x,z,1.6,5.54,yaw);
+    if(d===37.2||d===47.85)lamp(...kerb.point(d,15.18));
+  }
+
+  // A double-sided shallow gable, open from the pavement to the lake.
+  const roof=buf('plain',548,831),y=ground(548,831)+3.65,ochre='#b4883c';
+  const pt=(u,v,h)=>{const [x,z]=point(u,v);return [x,y+h,z]};
+  const bar=(p,q,w)=>beam('metal',V(...p),V(...q),w,w,ochre);
+  const b=-10,f=5,w=2.94;
+  bar(pt(0,b,1.2),pt(0,f,1.2),.12);
+  for(const side of [-1,1]){
+    const u=side*w,p=[pt(0,b,1.2),pt(0,f,1.2),pt(u,f,0),pt(u,b,0)];
+    if(side<0)p.reverse();
+    for(const dir of [1,-1]){
+      roof.quad(...p,[dir*side*c*.378,dir*.926,-dir*side*s*.378],[[0,0],[1,0],[1,1],[0,1]],lin(dir>0?'#ecd38c':'#f3d995'));
+      p.reverse();
+    }
+    bar(pt(u,b,0),pt(u,f,0),.13);
+    for(let i=0;i<=10;i++){
+      const v=b+i*1.5;
+      bar(pt(0,v,1.18),pt(u,v,-.02),i===10?.134:.072);
+    }
+    for(const v of [b,-2.5,f]){
+      const [x,z]=point(side*2.58,v),g=ground(x,z);
+      box('metal',x,g,z,.142,y+.17-g,.142,ochre,a);
+      solid(x,z,.16,.16,a);
+    }
+  }
+}
