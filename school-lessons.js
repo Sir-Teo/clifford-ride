@@ -123,13 +123,8 @@ function printLesson(g,id){
   }
 }
 
-export function makeLesson(W,d){
-  const {art,box,plane,panel,cyl,beam,V}=W,depth=d.depth??defaultDepth;
-  const {block:b,shadow}=roomShell(W,width,depth,3.29,{doorway:{z:doorZ,width:1.3,height:2.4}});
-  const boats=d.id==='boats',young=boats||d.id==='senses',math=d.id==='geometry',light=d.id==='light';
-  const uv=(x,y,w,h)=>[[x,y+h],[x+w,y+h],[x+w,y],[x,y]].map(([u,v])=>[u/1024,1-v/1024]);
-  const worksheet=uv(0,824,410,200);
-  art('lesson',1024,1024,g=>printLesson(g,d.id),true);
+export function lessonDoor(W){
+  const {box,plane}=W,b=(...a)=>box('plain',...a);
   // Open, teal-painted door. Separate stiles, a narrow inset pane and a
   // red stop allow a clear view of the class right from the corridor.
   const x=-width/2;
@@ -143,6 +138,17 @@ export function makeLesson(W,d){
   b(x+.595,1.076,z,.234,.926,.056,'#9fbac0');
   box('metal',x+1.092,.875,z,.049,.15,.163,steel);
   box('metal',x+1.04,.957,z-.087,.166,.033,.038,trim);
+}
+
+export function makeLesson(W,d){
+  const {art,box,plane,panel,cyl,beam,V}=W,depth=d.depth??defaultDepth;
+  const {block:b,shadow}=roomShell(W,width,depth,3.29,{doorway:{z:doorZ,width:1.3,height:2.4}});
+  const boats=d.id==='boats',young=boats||d.id==='senses',math=d.id==='geometry',light=d.id==='light';
+  const uv=(x,y,w,h)=>[[x,y+h],[x+w,y+h],[x+w,y],[x,y]].map(([u,v])=>[u/1024,1-v/1024]);
+  const worksheet=uv(0,824,410,200);
+  art('lesson',1024,1024,g=>printLesson(g,d.id),true);
+  const x=-width/2;
+  lessonDoor(W);
 
   // Recessed screen in a long marker board, chalk rail, two sliding
   // boards, speakers and projecting scrolls of classroom work.

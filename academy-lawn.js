@@ -76,7 +76,7 @@ export function clippedLawns({buf,ground,lin}){
 // Pleated curtains with narrow horizontal vent lights. One shared repeat
 // covers the broad pale windows, leaving the door glass much darker.
 export function classroomGlass({cv,tx,mats,night,compact}){
-  if(!cv||!mats?.foyer)return;
+  if(!cv||!mats?.foyer||mats.academyPane)return;
   const [c,g]=cv(compact?96:192,compact?96:192);
   if(!compact)g.scale(2,2);
   g.fillStyle='#97a4a8';g.fillRect(0,0,96,96);

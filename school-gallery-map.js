@@ -1,0 +1,46 @@
+// Same coordinates as the collision plan, including the step opening and
+// all room-specific depths. Keep the door numbers upright while turning.
+import {frontX,frontZ,classX,width,depth,doorZ,hallEnd,lessons,upperLessons,steps,studioDoors} from './international-plan.js';
+
+const floor='#eadfbd',wall='#344843',entry='#68ebc9',gold='#f9bc57';
+const scale=8.25;
+export function galleryMap(g,player,high){
+  const {x,z,h}=player,rooms=high?upperLessons:lessons;
+  g.save();
+  g.clearRect(0,0,264,264);
+  g.beginPath();g.arc(132,132,132,0,Math.PI*2);g.clip();
+  g.fillStyle='#233a35';g.fillRect(0,0,264,264);
+  g.translate(132,150);g.rotate(-h);g.scale(scale,scale);g.translate(-x,-z);
+  const rect=(x,z,w,d,c)=>{g.fillStyle=c;g.fillRect(x,z,w,d)};
+  const [a,b]=hallEnd;
+  rect(frontX,frontZ+a,classX-frontX,b-a,floor);
+  if(!high){
+    rect(frontX-4,frontZ-1.01,4,2.02,entry);
+    for(const {x,z} of studioDoors)rect(x-.63,z-.63,1.26,1.26,entry);
+  }
+  const bottom=frontZ+steps.begin,run=steps.end-steps.begin;
+  rect(frontX,bottom,steps.edge,run,gold);
+  for(let i=0;i<9;i++)rect(frontX,bottom+i*run/9,steps.edge,.19,wall);
+  for(const r of rooms){
+    const left=r.z-doorZ;
+    rect(classX+.16,left,width-.16,r.depth??depth,'#9bcbb9');
+    rect(classX-.19,left,.53,r.depth??depth,wall);
+    rect(classX-.56,r.z-.77,1.28,1.54,entry);
+    // Door threshold and a short path into the room.
+    rect(classX+.337,r.z-.75,width*.52,1.5,floor);
+    g.save();g.translate(classX+width*.51,left+4.86);g.rotate(h);g.scale(1/scale,1/scale);
+    g.fillStyle='#132e2a';g.font='bold 27px sans-serif';g.textAlign='center';g.textBaseline='middle';
+    g.fillText(r.no,0,0);g.restore();
+  }
+  // A gold pointer shows which end of the flight to approach, even
+  // beyond the edge of the radar. It disappears on the flight itself.
+  const dx=frontX+.98-x,dz=bottom+(high?run+1:-1)-z;
+  if(Math.hypot(dx,dz)>2.2&&!(z>=bottom&&z<=bottom+run&&x<frontX+steps.edge)){
+    g.save();g.translate(x,z);g.rotate(Math.atan2(dx,-dz));
+    g.translate(0,-Math.min(10.8,Math.hypot(dx,dz)));
+    g.fillStyle=gold;g.strokeStyle=wall;g.lineWidth=.29;
+    g.beginPath();g.moveTo(0,-1.56);g.lineTo(1.46,.94);g.lineTo(0,.45);g.lineTo(-1.46,.94);g.closePath();
+    g.fill();g.stroke();g.restore();
+  }
+  g.restore();
+}

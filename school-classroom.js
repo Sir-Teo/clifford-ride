@@ -1,4 +1,4 @@
-import {roomShell,bookcase,bookSpine,workBoard,pi,ink,trim,pearl,steel,wood,paint} from './school-fittings.js';
+import {roomShell,rearBookcase,workBoard,pi,ink,trim,pearl,steel,wood,paint} from './school-fittings.js';
 
 // Floor-relative viewpoints, then clockwise bearing, pitch and vertical FOV.
 export const classViews=[
@@ -198,10 +198,8 @@ export function makeClassroom(W){
   for(const x of [-2.21,2.21])workBoard(W,x,1.49,9.334,3.59,1.421,pi);
   // The blue and white shelves share a short striped rug. Turn them to
   // face the classroom, with the shelf backs against the rear wall.
-  const shelves={...W,box:(m,x,y,z,...a)=>box(m,-x,y,9.152-z,...a),
-    spine:(x,y,z,...a)=>bookSpine(W,-x,y,9.152-z,...a,pi)};
-  bookcase(shelves,-1.63,0,1.69,1.26,3,3,true);
-  bookcase(shelves,.027,0,1.62,1.26,3,3);
+  rearBookcase(W,1.63,9.152,1.69,1.26,3,3,true);
+  rearBookcase(W,-.027,9.152,1.62,1.26,3,3);
   shadow(.81,9.11,3.48,.36);
   for(let j=0;j<6;j++)b(-.632+j*.56,.003,8.343,.561,.019,1.217,
     ['#922d32','#7b2a3b','#aa7784','#498ca5','#344865','#6b3948'][j]);

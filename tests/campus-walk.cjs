@@ -209,6 +209,34 @@ const walk=2.2,sprint=5.4;
         if(location.hash!==hash||Math.abs(b.x-325.1)>.12||Math.abs(b.z+307.75)>.07||
           ride.interior||R.getContext().getError())throw Error('Return '+no+' '+[b.x,b.z]);
       }
+      // Use the same staircase and both landings, even while passing
+      // directly over the triggers for the ground floor studios.
+      start('international');move('w',15.66);
+      const base=b.y;
+      move('d',16.4);move('s',1.28);move('d',9.2);
+      if(Math.abs(b.y-base-3.6)>.06)throw Error('Top landing '+[b.x,b.z,b.y,base]);
+      move('w',1.28);
+      let v=25.6;
+      for(const [z,no] of [[10.27,210],[0,204],[-10.27,201]]){
+        move('a',v-z);v=z;
+        move('w',7.2);move('d',5.73);render();
+        if(!$('street').innerText.includes(no)||Math.abs(b.y-base-3.6)>.06||ride.interior||
+           R.getContext().getError())throw Error('Upstairs '+[no,b.x,b.y,b.z,$('street').innerText]);
+        move('a',5.73);move('s',7.2);
+      }
+      move('d',25.6-v);move('s',1.28);move('a',9.2);move('w',1.28);move('a',16.4);
+      if(Math.abs(b.y-base)>.06||ride.interior)throw Error('Ground floor return');
+      move('s',15.66);
+      // A ground-floor studio selected from upstairs must let us out
+      // through its actual door, never into the gallery one storey up.
+      start('international');move('w',15.66);
+      move('d',16.4);move('s',1.28);move('d',9.2);
+      start('art','indoors');
+      if(ride.interior!=='art')throw Error('Missing studio');
+      move('s',2.2,'out');
+      if(Math.abs(b.y-base)>.06)throw Error('Studio exit height '+[b.y,base]);
+      start('sports');move('w',31,'sports');move('w',5.14);b.h=-Math.PI/2;
+      room('arena','sports');
       for(const [id,h] of [['maker',0],['art',Math.PI],['drama',-Math.PI/2]]){
         start('international');move('w',15.66);
         if(id==='drama')move('d',5.67);
@@ -231,7 +259,7 @@ const walk=2.2,sprint=5.4;
       if(Math.sin(b.h)>-.99)throw Error('Facing the wrong way on return');
       return visited;
     },{walk,sprint});
-    assert.equal(visits.length,15);
+    assert.equal(visits.length,16);
     await p.click('#campusButton');
     await p.click('#campusClose');
     await p.click('#bMap');await tick(4,true);

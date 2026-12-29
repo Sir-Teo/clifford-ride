@@ -341,6 +341,7 @@ import {streetStop} from './campus-street.js';
 import {campusStart,nearestStop,campusGuide} from './campus-guide.js';
 import {schoolInside,compass as exitCompass} from './school-inside.js';
 import {doorFor,doorstep,entrances,foyerDoors,names} from './school-entries.js';
+import {galleryMap} from './school-gallery-map.js';
 import {teachingLayer} from './school-international.js';
 import {frontX,frontZ,classX} from './international-plan.js';
 import {schoolDoor,schoolStart} from './school-door.js';
@@ -1753,7 +1754,7 @@ const follow=followCamera((x,z,eye)=>{
   if(interiors?.state)return interiors.state.floor.clear(x,z);
   if(deck.gateView(x,z))return true;
   if(upstairs)return deck.clear(x,z);
-  const pass=door?.pass(x,z,eye);
+  const pass=door?.pass(x,z,eye,player.y);
   if(pass!=null)return pass;
   if(player.tunnel){
     const q=W.tunnel.nearest(x,z);
@@ -1790,11 +1791,11 @@ function slide(x,z){
   }
   // The western approach ramps continue below the stands.
   if(x>258.5&&deck.contains(x,z))return [player.x,player.z];
-  const pass=door?.pass(x,z);
+  const pass=door?.pass(x,z,null,player.y);
   if(pass!=null){
     if(pass)return [x,z];
-    const a=door.pass(x,player.z)?x:player.x;
-    return [a,door.pass(a,z)?z:player.z];
+    const a=door.pass(x,player.z,null,player.y)?x:player.x;
+    return [a,door.pass(a,z,null,player.y)?z:player.z];
   }
   for(const [a,b,c,d] of wallH.get(x,z)){
     const u=c-a,v=d-b,t=clamp(((x-a)*u+(z-b)*v)/(u*u+v*v||1),0,1);
@@ -1832,7 +1833,7 @@ function slide(x,z){
   }
   return [x,z];
 }
-const feet=(x,z)=>upstairs?deck.height(x,z):player.tunnel?.y??door?.level(x,z)??surf(x,z);
+const feet=(x,z)=>upstairs?deck.height(x,z):player.tunnel?.y??door?.level(x,z,player.y)??surf(x,z);
 // Choose a coherent sun direction at the start of a walk. Leave the
 // shadows stable even if the walker crosses into a neighbouring street.
 function afternoonWalk(on){
@@ -2247,7 +2248,7 @@ function walk(dt){
   player.dist+=walkDistance;
   if(!inside&&door?.inside(player.x,player.z)&&player.z> -123&&player.z< -115.5)finds?.enterClass();
   if(forward<0&&walkDistance>0)finds?.backwards();
-  if(interiors&&walkDistance&&!upstairs){
+  if(interiors&&walkDistance&&!upstairs&&(inside||!door.wing.above(player))){
     const next=interiors.advance(player);
     if(next)settleDoor(next);
   }
@@ -2408,6 +2409,9 @@ const showCampus=campusGuide({$,go:startCampus,visit:id=>{
   resetInput();
   const via=outer.id===id?null:foyerDoors(outer.id).find(d=>d.id===id);
   Object.assign(player,doorstep(outer),{tunnel:null,on:null});
+  // Directory entrances are at ground level, including when the player
+  // opened the directory upstairs in the International Building.
+  player.y=surf(player.x,player.z);
   snap();
   settleDoor(interiors.enter(outer,via));
 }});
@@ -2487,24 +2491,7 @@ function localStreetName(r,x){
 // set of nearby segments. Rotating within it only changes the transform.
 const miniRoads=new Set();
 let miniX,miniZ,miniKey='';
-function hud(){
-  const room=interiors?.state;
-  if(room){
-    const indoorKey=[room.id,room.body.x,room.body.z,player.h,lang].join();
-    if(miniKey===indoorKey)return;
-    miniKey=indoorKey;hudK='';
-    exitCompass(mini,room,lang==='zh');
-    $('campusButton').hidden=false;
-    $('street').textContent=room.labels[lang==='zh'?1:0];
-    $('zone').textContent=lang==='zh'?'沿指针走回出口':'Follow the arrow to the exit';
-    return;
-  }
-  const key=[player.x,player.z,player.h,lang,finds?.got.size,player.on?.r?.i].join();
-  if(key===miniKey)return;
-  miniKey=key;
-  const school=door&&nearestStop(player.x,player.z);
-  const street=door&&streetStop(player.x,player.z);
-  $('campusButton').hidden=!school&&!street;
+function streetMini(school){
   const i=Math.floor(player.x/24),j=Math.floor(player.z/24);
   if(i!==miniX||j!==miniZ){
     miniX=i;miniZ=j;
@@ -2568,6 +2555,27 @@ function hud(){
     for(const d of entrances)if(!d.inside)mark(d.x,d.z);
   }
   if(!player.tunnel&&finds)for(const l of finds.list)if(l.t<2&&!l.o&&!finds.got.has(l.id)&&Math.hypot(l.x-player.x,l.z-player.z)<165){mini.fillStyle=l.t?'#8fd0e6':'#ffc14d';mini.beginPath();mini.arc(l.x,l.z,6.5,0,7);mini.fill()}mini.restore();
+}
+function hud(){
+  const room=interiors?.state;
+  if(room){
+    const indoorKey=[room.id,room.body.x,room.body.z,player.h,lang].join();
+    if(miniKey===indoorKey)return;
+    miniKey=indoorKey;hudK='';
+    exitCompass(mini,room,lang==='zh');
+    $('campusButton').hidden=false;
+    $('street').textContent=room.labels[lang==='zh'?1:0];
+    $('zone').textContent=lang==='zh'?'沿指针走回出口':'Follow the arrow to the exit';
+    return;
+  }
+  const key=[player.x,player.z,player.h,lang,door?.wing.above(player),finds?.got.size,player.on?.r?.i].join();
+  if(key===miniKey)return;
+  miniKey=key;
+  const school=door&&nearestStop(player.x,player.z);
+  const street=door&&streetStop(player.x,player.z);
+  $('campusButton').hidden=!school&&!street;
+  if(door?.wing.inside(player.x,player.z))galleryMap(mini,player,door.wing.above(player));
+  else streetMini(school);
   mini.fillStyle='#ff6a3d';mini.strokeStyle='#fff';mini.lineWidth=3;mini.beginPath();mini.moveTo(132,134);mini.lineTo(144,164);mini.lineTo(132,157);mini.lineTo(120,164);mini.closePath();mini.fill();mini.stroke();
   const a=-player.h-Math.PI/2;mini.fillStyle='#fff';mini.font='600 22px Outfit,sans-serif';mini.textAlign='center';mini.textBaseline='middle';mini.fillText(lang==='zh'?'北':'N',132+Math.cos(a)*112,132+Math.sin(a)*112);
   const {x,z,on:n}=player;
@@ -2619,16 +2627,21 @@ function hud(){
       if(nearest)t=L('near')+(lang==='en'&&nearest[1][1]||nearest[1][0]);
     }
   }
-  const entry=school&&entrances.find(d=>Math.hypot(d.x-x,d.z-z)<(d.inside?2.23:6)&&
+  const entry=school&&!door?.wing.above(player)&&entrances.find(d=>Math.hypot(d.x-x,d.z-z)<(d.inside?2.23:6)&&
     ((d.x-x)*Math.sin(d.h)-(d.z-z)*Math.cos(d.h))>0);
   if(entry){
     nm=names(entry.id)[lang==='zh'?1:0];
     t=lang==='zh'?'走到门前即可进入':'Walk up to the door to enter';
   }else if(door?.wing.inside(x,z)){
-    const d=x>classX-.24&&door.wing.lessonAt(z);
-    nm=d?d.no+' · '+d[lang]:(lang==='zh'?'国际楼长廊':'International Building');
-    t=d?(lang==='zh'?'国际楼 · '+d.grade+' 年级':'Grade '+d.grade+' · International'):
-      (lang==='zh'?'104 光与色彩  ·  105 五感  ·  106 造船  ·  108 模型车':'104 Light  ·  105 Senses  ·  106 Boats  ·  108 Cars');
+    const high=door.wing.above(player),zh=lang==='zh',d=x>classX-.24&&door.wing.lessonAt(z,high);
+    const title=zh?'国际楼':'International';
+    nm=d?d.no+' · '+d[lang]:high?(zh?'国际楼二楼':'International · 2F'):(zh?'国际楼长廊':'International Building');
+    if(door.wing.onSteps(x,z)){
+      nm=zh?'国际楼楼梯':'International stairs';
+      t=zh?'一楼大厅  ↔  二楼长廊':'1F Lobby  ↔  2F Gallery';
+    }else if(d)t=d.grade?(zh?title+' · '+d.grade+' 年级':'Grade '+d.grade+' · '+title):title+' · 2F';
+    else if(high)t=zh?'201 食谱  ·  204 桥梁  ·  210 新闻':'201 Recipes  ·  204 Bridges  ·  210 News';
+    else t=zh?'104–108  ·  沿金色箭头上二楼':'104–108  ·  Gold arrow to 2F stairs';
   }else if(door&&x>246.2&&x<317&&Math.abs(z-frontZ)<(x<=267?5.7:2.5)){
     nm=x<267?(lang==='zh'?'5号门':'Gate 5'):(lang==='zh'?'小广场':'Secondary plaza');
     t=lang==='zh'?'向东步行至国际楼':'Walk east to the International Building';
@@ -2791,7 +2804,7 @@ function tick(dt,elapsed=dt){
     }
     return;
   }
-  door?.update(cam.position.x,cam.position.z,time,rain);
+  door?.update(cam.position.x,cam.position.z,time,rain,cam.position.y);
   const c=cam.position,al=c.y-ground(c.x,c.z),low=mode==='ride'||(fly&&al<220);const n=low&&al<20?.1:clamp(al*.05,.1,30);if(Math.abs(n-cam.near)>n*.1){cam.near=n;cam.updateProjectionMatrix()}
   PO.out.sat.value=low?[1.008,1.015,1][time]:1.02;PO.out.con.value=low?[.285,.265,.2][time]:.18;PO.out.ex.value=TIMES[time].exp*(low?1:.82);PO.out.hz.value=low?[.0009,.0035,.0016][time]:.00012;S.fog.density=low?[.0006,.001,.0016][time]:.00011+.0001*clamp(1-al/900,0,1);
   // Diffuse sky fill on narrow streets where the opposing façades

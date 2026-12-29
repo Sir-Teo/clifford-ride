@@ -1,0 +1,20 @@
+# Recreation Center gym · 体艺中心球场
+
+[Stand on the timber floor facing the stage](https://teozeng.dev/clifford-ride/#school/arena) or [look back from the apron](https://teozeng.dev/clifford-ride/#school/arena/2). The [elementary facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) captions the [first angle](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i586a14460bc5a7ee/version/1789630139/image.jpg) **Recreation Center Gymnasium**. It shows a wide stage with six dark openings along the front, a school entrance on the backdrop, black side panels, a suspended lighting bar, chest-high blue padding on the yellow basket support, wall speakers and stacks of blue and white chairs. Red, white and blue court markings overlap on the boards.
+
+## Matching the opposite walls
+
+* The [November 2023 sister-school report](https://www.sohu.com/a/737206919_100116740) places the welcome at the school's 体艺中心. In the [group photograph](https://p4.itc.cn/q_70/images03/20231117/581d8f40724b4c029200b7d15969e1ed.jpeg), two yellow baskets frame a dark scoreboard above a pair of glazed exits. A [view from the court](https://p2.itc.cn/q_70/images03/20231117/ce79f4d8c9054ff0aec31fbf994e9fc9.jpeg) shows the shallow square ceiling bays, saucer lights, circular openings along the duct and tall window grids across the court from the chairs.
+* [Nanfang's 4 April 2026 basketball report](https://static.nfnews.com/content/202604/04/c12308782.html?enterColumnId=25475) identifies the host as 祈福英语实验学校. The [window corner](https://media.nfnews.com/media-nfh/image/202604/04/1ce10ee45e9d48a0a3e399b262be721c.jpg) shows seven vertical panes across one upper window, a rail over the lower glazing, a roller shutter, a door with a green exit marker and the dark recess by the stage. The [tournament view](https://media.nfnews.com/media-nfh/image/202604/04/24419e93db294f1894e7222300a93a33.jpg) has a red event screen and drapery. The model uses the quieter gallery setup.
+
+These photographs support the main features and relative sides of the room. Its 36 m width, 40 m playable length, two parallel basketball courts, six badminton markings, stage depth, basket and seating positions, window and vent counts, scoreboard text, small fittings and angles are estimates. The stage illustration, scoreboard, glazing and wood are drawn locally. No reference photo, audio, event graphic or people are bundled.
+
+## Which gym is on the fourth floor?
+
+The [March 2026 International showcase schedule](https://www.sohu.com/a/998368717_121293471) lists a pep rally, badminton and pickleball in 4楼体育馆. It separately lists the first-floor lobby and performance theatre. The [International school](https://cliffordschool.org/about-us/our-campus/) describes a 2,000 m² gym with space for two basketball courts. The [green badminton view](https://cliffordschool.org/wp-content/uploads/2023/05/clifford-international-school-panyu-guangzhou-china-campus-2.jpg) shows roof trusses, whereas the timber court has deep beams over the stage. The event schedule gives no signed photograph connecting either view to the floor number. The [2025 Showcase film](https://cliffordschool.org/wp-content/uploads/2025/03/clifford-international-school-showcase-banner.mp4) does not resolve that location.
+
+The [badminton hall](badminton.md), the timber court and the [Lower Elementary gym](lower-gym.md) remain separate scenes. The sports entrance in the game groups tour stops for navigation. Their links do not establish a real route between floors. The [concert stage](school-stage.md) has separate references.
+
+## Verification
+
+Run `node --test tests/school-{arena,badminton,landings,tour}.test.mjs` for the clearances and resource checks. From the return mat the arena test walks to all five viewpoints and back across the playing surface in both graphics modes. It checks all four backboards, the space underneath and the footprint of each base. The scene has nine mesh batches and 32,990 triangles. Compact mode uses a 512 × 576 wood texture and full mode uses 768 × 864.

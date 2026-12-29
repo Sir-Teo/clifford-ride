@@ -214,6 +214,15 @@ export function bookcase(W,x,z,w,height,rows,bays,blue=false){
   }
 }
 
+// Turn both the frame and the book spines toward the classroom.
+export function rearBookcase(W,x,z,...size){
+  const shelves={
+    box:(m,u,y,v,...a)=>W.box(m,x-u,y,z-v,...a),
+    spine:(u,y,v,...a)=>bookSpine(W,x-u,y,z-v,...a,pi)
+  };
+  bookcase(shelves,0,0,...size);
+}
+
 export function workBoard(W,x,y,z,w,h,yaw=0){
   const {art,panel}=W;
   if(!W.mats.projects)art('projects',768,384,(g,W,H)=>{

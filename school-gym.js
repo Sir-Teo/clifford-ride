@@ -171,6 +171,17 @@ function poster(W,x,y,z,w,h,tile,rot=0){
 function court(W){
   W.art('surface',384,256,floor);
   W.plane('surface',0,0,0,2*half,2*depth);
+  courtKit(W);
+  courtLines(W);
+}
+
+// The two timber sports rooms share a backboard, rim, painted lines and
+// net construction. Their portable standards and floor finishes differ.
+export function courtKit(W){
+  W.mats.glass=new MeshPhongMaterial({
+    vertexColors:true,side:DoubleSide,transparent:true,depthWrite:false,
+    forceSinglePass:true,opacity:.45,specular:0x334343,shininess:42
+  });
   // Retain subpixel lines in the distance. A narrow white
   // strip with transparent shoulders filters at grazing angles without
   // a full-size high-resolution texture for the entire court.
@@ -182,9 +193,13 @@ function court(W){
   alphaMap.colorSpace=NoColorSpace;
   alphaMap.anisotropy=1;
   Object.assign(W.mats.stripe,{transparent:true,depthWrite:false,alphaMap});
+}
+
+export function courtLines(W,centre=0){
   const Q=W.buf('stripe');
   function line(x,z,X,Z,w,c,h){
     const f=4*w/Math.hypot(X-x,Z-z),a=(Z-z)*f,b=(x-X)*f;
+    z+=centre;Z+=centre;
     Q.quad([x-a,h,z-b],[X-a,h,Z-b],[X+a,h,Z+b],[x+a,h,z+b],[0,1,0],
       [[0,0],[1,0],[1,1],[0,1]],W.lin(c));
   }
@@ -399,34 +414,55 @@ function stageEquipment(W){
 }
 
 // Mobile basket, hydraulic arm, glass backboard and tapered knotted net.
-function goal(W,s){
+export function goal(W,s,centre=0,standard='green'){
   const {box,beam,cyl,V}=W;
-  const part=(x,y,z,w,h,d,c,m='metal')=>box(m,x*s,y,z,w,h,d,c);
-  const tube=(x,y,z,X,Y,Z,t,c)=>beam('metal',V(x*s,y,z),V(X*s,Y,Z),t,t,c);
-  const green='#355e43',greenPad='#467253',edge='#eae8db',rim='#c94d20';
-  part(15.39,.14,0,1.65,.646,1.2,green);
-  part(15.39,.765,0,1.69,.078,1.21,greenPad);
-  part(14.536,.164,0,.094,.68,1.213,greenPad,'plain');
-  part(14.481,.353,0,.023,.34,.436,'#a0bc67','plain');
-  tube(14.768,.67,0,15.328,2.91,0,.416,greenPad);
-  tube(15.327,2.87,0,12.89,3.18,0,.184,green);
+  const part=(x,y,z,w,h,d,c,m='metal')=>box(m,x*s,y,z+centre,w,h,d,c);
+  const tube=(x,y,z,X,Y,Z,t,c)=>beam('metal',V(x*s,y,z+centre),V(X*s,Y,Z+centre),t,t,c);
+  const edge='#eae8db',rim='#c94d20';
+  if(standard==='yellow'){
+    const gold='#efb327',blue='#1b4286';
+    part(15.67,.106,0,1.93,.44,1.23,gold);
+    part(15.67,.536,0,1.96,.066,1.24,'#e1a221');
+    part(14.81,.593,0,.15,2.53,.19,gold);
+    part(14.8,.05,0,.32,1.94,.379,blue,'plain');
+    part(14.62,.073,0,.04,1.89,.29,'#2d5093','plain');
+    tube(14.82,3.09,0,14.16,3.37,0,.154,gold);
+    tube(14.21,3.37,0,12.9,3.37,0,.155,gold);
+    for(const d of [-1,1]){
+      for(const x of [14.91,16.39])cyl('plain',x*s,.008,centre+.51*d,.083,.11,'#30343d',8);
+      tube(16.45,.57,.44*d,14.83,2.94,.075*d,.045,gold);
+      tube(14.59,3.136,.053*d,12.86,3.799,.688*d,.039,gold);
+      tube(14.16,3.4,.069*d,12.86,3.057,.624*d,.039,gold);
+      part(12.892,3,.67*d,.056,.83,.047,gold);
+    }
+  }else{
+    const green='#355e43',greenPad='#467253';
+    part(15.39,.14,0,1.65,.646,1.2,green);
+    part(15.39,.765,0,1.69,.078,1.21,greenPad);
+    part(14.536,.164,0,.094,.68,1.213,greenPad,'plain');
+    part(14.481,.353,0,.023,.34,.436,'#a0bc67','plain');
+    tube(14.768,.67,0,15.328,2.91,0,.416,greenPad);
+    tube(15.327,2.87,0,12.89,3.18,0,.184,green);
+    for(const d of [-1,1]){
+      for(const x of [14.76,16.02])cyl('plain',x*s,.024,centre+.49*d,.084,.118,'#222d30',8);
+      tube(16.098,.795,.514*d,15.267,2.564,.125*d,.05,green);
+      tube(15.28,2.741,.129*d,13.25,3.078,.136*d,.053,green);
+      tube(14.46,3.011,.091*d,12.865,3.58,.667*d,.046,green);
+      tube(13.76,3.097,.101*d,12.85,3.02,.688*d,.042,green);
+      part(12.87,3,.666*d,.056,.702,.046,green);
+    }
+  }
   for(const d of [-1,1]){
-    for(const x of [14.76,16.02])cyl('plain',x*s,.024,.49*d,.084,.118,'#222d30',8);
-    tube(16.098,.795,.514*d,15.267,2.564,.125*d,.05,green);
-    tube(15.28,2.741,.129*d,13.25,3.078,.136*d,.053,green);
-    tube(14.46,3.011,.091*d,12.865,3.58,.667*d,.046,green);
-    tube(13.76,3.097,.101*d,12.85,3.02,.688*d,.042,green);
-    part(12.87,3,.666*d,.056,.702,.046,green);
     part(12.812,2.898,.9*d,.077,1.071,.039,edge);
     part(12.765,3.04,.296*d,.015,.469,.039,edge);
   }
-  W.panel('glass',12.81*s,2.906,0,1.8,1.05,-s*Math.PI/2,'#b2d2cc');
+  W.panel('glass',12.81*s,2.906,centre,1.8,1.05,-s*Math.PI/2,'#b2d2cc');
   for(const y of [2.889,3.94])part(12.812,y,0,.077,.041,1.838,edge);
   part(12.794,2.844,0,.151,.088,1.84,teal,'plain');
   for(const y of [3.048,3.479])part(12.765,y,0,.016,.036,.59,edge);
   part(12.733,3.019,0,.14,.044,.149,rim);
   part(12.74,2.955,0,.04,.141,.168,rim);
-  const point=(a,r,y)=>V((12.42+r*Math.cos(a))*s,y,r*Math.sin(a));
+  const point=(a,r,y)=>V((12.42+r*Math.cos(a))*s,y,centre+r*Math.sin(a));
   for(let i=0;i<24;i++){
     const a=i*Math.PI/12;
     beam('metal',point(a,.234,3.05),point(a+Math.PI/12,.234,3.05),.019,.019,rim);
@@ -497,10 +533,6 @@ function roof(W){
 }
 
 export function makeGym(W){
-  W.mats.glass=new MeshPhongMaterial({
-    vertexColors:true,side:DoubleSide,transparent:true,depthWrite:false,
-    forceSinglePass:true,opacity:.45,specular:0x334343,shininess:42
-  });
   W.art('banner',512,512,banners);
   court(W);
   envelope(W);

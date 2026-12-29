@@ -8,7 +8,7 @@ const east=Math.PI/2,west=-east;
 export const foyers={
   upper:['Upper Elementary','小学高年级部','classroom','stacks','robotics','calligraphy','computers'],
   high:['Secondary studies','中学部','secondary','science','lab'],
-  sports:['Recreation Center','体艺综合楼','hall','fitness','stage']
+  sports:['Recreation Center','体艺综合楼','hall','fitness','stage','arena']
 };
 export const entrances=[
   ...passageRooms,
@@ -102,7 +102,7 @@ export function makeFoyer(W,id){
     b(2.308*s,1,-5,.075,.11,10.4,col);
     b(2.31*s,0,-5,.097,.135,10.4,'#798987');
     b(1.947*s,.004,-5,.061,.004,10.36,col);
-    for(const z of [-1.15,-5.04,-8.9,...(id==='upper'?[]:[-6.91])]){
+    for(const z of [-1.15,-5.04,-8.9,...(id==='high'||id==='sports'&&s>0?[-6.91]:[])]){
       b(2.31*s,1.19,z,.09,1.74,1.48,trim);
       box('hallPanes',2.251*s,1.23,z,.035,1.64,1.4,'#d7e9e9');
       for(const h of [1.23,2.39,2.86])b(2.208*s,h,z,.084,.049,1.43,cream);

@@ -26,7 +26,7 @@ function finish(W,w,h,draw){
 }
 function floor(g,w,h){
   g.scale(w/50,h/40);g.translate(25,20);
-  g.fillStyle='#679185';g.fillRect(-25,-20,50,40);
+  g.fillStyle='#819787';g.fillRect(-25,-20,50,40);
   for(let i=0;i<20;i++){
     g.fillStyle=i%2?'#f5fffa07':'#151c3005';
     g.fillRect(-25,-20+i*2,50,2);
@@ -56,8 +56,20 @@ function floor(g,w,h){
       light(x+s*3.5,z,.58,.17,'#050607b8');
     }
   }
+  for(const [x,z,w,d] of [[-23.85,-10.99,1.63,2.39],[-19.84,-19.5,2.42,1.05]]){
+    light(x,z,w,d,'#120e117a');
+    light(x,z,w*.55,d*.64,'#140b19a8');
+  }
   let n=5773;
   const rand=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296);
+  // Irregular drag marks where the rolling standards have been moved.
+  for(const x of courts)for(const z of rows)for(const s of [-1,1]){
+    for(let i=0;i<8;i++){
+      g.save();g.translate(x+3.51*s+.42*rand(),z+3*rand()-1.5);
+      g.rotate(rand()-.5);g.fillStyle=i%3?'#292d332a':'#ecefdc39';
+      g.fillRect(0,0,.051,.45*rand()+.14);g.restore();
+    }
+  }
   for(let i=0;i<15000;i++){
     g.fillStyle=i&1?'#13161d10':'#f8fff615';
     g.fillRect(49*rand()-24.5,39*rand()-19.5,.12,.084);
@@ -71,13 +83,13 @@ function finishes(W){
   add('gymWindow',{emissive:0xdff6ff,emissiveIntensity:.81});
   add('gymLamp',{emissive:0xfff5e4,emissiveIntensity:1.75});
   const net=finish(W,32,32,g=>{
-    g.fillStyle='#fff';g.fillRect(0,0,32,2);g.fillRect(0,0,2,32);
+    g.fillStyle='#fff';g.fillRect(0,0,32,2.6);g.fillRect(0,0,2.6,32);
   });
   net.wrapS=net.wrapT=RepeatWrapping;
   add('gymThread',{map:net,side:DoubleSide,transparent:true,depthWrite:false});
   const tile=finish(W,128,128,(g,w,h)=>{
     g.fillStyle='#fff';g.fillRect(0,0,w,h);
-    g.fillStyle='#e8e8e4';g.fillRect(0,0,w,1);g.fillRect(0,0,1,h);
+    g.fillStyle='#d9d9d6';g.fillRect(0,0,w,1);g.fillRect(0,0,1,h);
     g.fillRect(0,64,w,1);
     g.fillStyle='#aeadab';
     for(let i=0;i<128;i+=4)for(let j=0;j<128;j+=4)g.fillRect(i+2,j+2,1,1);
@@ -153,7 +165,8 @@ function games({box,cyl,bar,rect}){
     }
     for(const s of [-1,1]){
       const u=x+3.05*s;
-      box(u+.37*s,.044,z,.84,.104,.32,coal,'metal');
+      box(u+.37*s,.024,z,.84,.124,.32,'#30313f','metal');
+      box(u+.49*s,.15,z,.402,.081,.277,'#454664','metal');
       box(u+.34*s,.151,z,.65,.026,.28,steel,'metal');
       box(u+.33*s,.093,z,.27,.058,.332,'#485e95');
       for(const o of [-1,1]){
@@ -164,9 +177,65 @@ function games({box,cyl,bar,rect}){
       cyl(u,.145,z,.035,1.43,'#e8aa2c');
       cyl(u,.161,z,.049,.208,'#c18e27');
       for(const h of [.75,1.48,1.544])cyl(u,h,z,.044,.037,coal);
-      bar([u,.67,z],[u+.61*s,.184,z],.031,'#d39329');
+      // Cheek plates, cords and tensioning cleat at the head of the post.
+      for(const t of [-1,1]){
+        box(u+.073*s,.184,z+.106*t,.117,.067,.024,silver,'metal');
+        box(u+.09*s,1.264,z+.022*t,.036,.248,.016,coal,'metal');
+      }
+      bar([u+.01*s,1.538,z],[u+.09*s,1.436,z],.012,white);
+      box(u+.073*s,1.425,z,.144,.032,.052,coal,'metal');
+      box(u+.073*s,1.19,z,.081,.036,.076,silver,'metal');
+      bar([u,.67,z],[u+.61*s,.206,z],.031,'#d39329');
       bar([u+.746*s,.125,z-.12],[u+.746*s,.125,z+.12],.046,steel);
     }
+  }
+}
+
+// The narrow end walls catch separate pools from the last row of lamps.
+// Sample the tint only at panel junctions. No additional texture or lights.
+function panels(rect,s){
+  const levels=[0,2.2,5.6,8.4,10.5,11.2,12.6,14];
+  function tint(z,h){
+    const y=Math.exp(-(((h-10.02)/1.46)**2)),near=Math.cos(z*Math.PI/5.38)**4;
+    return .75-.2*h/14+(.067+.43*near)*y+.106*Math.max(0,(-z-13)/7);
+  }
+  for(let i=0;i<40;i++)for(let j=1;j<levels.length;j++){
+    const z=i-20,y=levels[j-1],h=levels[j];
+    const q=[[z,y],[z+1,y],[z+1,h],[z,h]];
+    rect('gymTile',q.map(([u,v])=>[s*25,v,u]),[-s,0,0],'#fcf6f3',
+      q.map(([u,v])=>[u*.7,v/1.4]),q.map(([u,v])=>tint(u,v)));
+  }
+}
+
+function equipment({box,cyl,bar}){
+  // A bench and equipment bags stay beyond the sidelines by the far exit.
+  const indigo='#384468',canvas='#d9dbd3';
+  box(-24.06,.424,-10.9,.587,.073,3.017,'#ba9461');
+  for(const s of [-1,1]){
+    box(-24.06,.374,-10.9+s*1.26,.482,.064,.059,steel,'metal');
+    for(const r of [-1,1])box(-24.06+r*.193,.002,-10.9+s*1.26,.036,.384,.034,coal,'metal');
+  }
+  for(const [z,w,tint] of [[-11.8,.648,indigo],[-10.18,.421,'#383130']]){
+    box(-24.06,.497,z,.351,.258,w,tint);
+    box(-24.06,.746,z,.289,.044,w-.064,tint);
+    box(-23.887,.522,z,.091,.192,w*.7,tint);
+    box(-23.837,.668,z,.011,.02,w*.686,canvas);
+    for(const s of [-1,1]){
+      box(-23.861,.5,z+s*w*.29,.046,.236,.037,'#22242a');
+      bar([-23.88,.733,z+s*w*.29],[-24.057,.905,z+s*.081],.022,coal);
+    }
+    box(-24.057,.888,z,.032,.034,.17,coal);
+  }
+  for(let i=0;i<4;i++){
+    const x=-23.53+i*.125;
+    cyl(x,.001,-11.95,.047,.374,i%2?indigo:canvas,7);
+    cyl(x,.374,-11.95,.049,.022,coal,7);
+    cyl(x,.066,-11.95,.049,.021,'#b69b57',7);
+  }
+  for(const z of [10.15,-7.18])for(const x of [-13.47,5.12]){
+    cyl(x,0,z,.014,.021,'#dfc392',6);
+    cyl(x,.02,z,.013,.059,white,9,.033);
+    cyl(x,.066,z,.031,.009,'#d5d3c5',9,.033);
   }
 }
 
@@ -176,8 +245,7 @@ function shell({box,rect}){
     const z=s*20;
     rect('gymTile',[[-25,0,z],[25,0,z],[25,14,z],[-25,14,z]],
       [0,0,-s],'#ece9e4',[[0,0],[36,0],[36,10],[0,10]],[.66,.66,.53,.53]);
-    rect('gymTile',[[s*25,0,-20],[s*25,0,20],[s*25,14,20],[s*25,14,-20]],
-      [-s,0,0],'#fcf6f3',[[0,0],[28,0],[28,10],[0,10]],[.7,.7,.49,.49]);
+    panels(rect,s);
     box(0,0,s*19.965,49.96,2.14,.07,'#d8cbb1');
     box(s*24.96,0,0,.08,2.14,40,'#d8cbb1');
     for(const [h,b,col] of [[0,.09,'#777067'],[2.14,.047,'#cac5ba']]){
@@ -220,6 +288,17 @@ function shell({box,rect}){
       box(x-.216*s,2.34,u,.078,.087,1.92,silver,'metal');
       box(x-.311*s,2.56,u-.067,.041,.18,.113,white,'gymWindow');
       box(x-.311*s,2.631,u+.075,.041,.043,.14,white,'gymWindow');
+      // Dark kick mat, emergency push button, lower guiding light.
+      box(x-.88*s,.002,u,1.09,.011,2.13,'#465659');
+      box(x-.88*s,.014,u,1.02,.009,2.03,'#39464a');
+      box(x+.056*s,2.394,u-1.61*b,.068,.192,.184,'#9c3728');
+      box(x+.018*s,2.44,u-1.61*b,.026,.097,.099,'#eb6f52');
+      box(x+.013*s,.53,u-2.09*b,.144,.19,.421,'#207559','metal');
+      box(x-.063*s,.587,u-2.09*b,.018,.042,.258,'#e5fafa','gymLamp');
+      for(const side of [-1,1]){
+        box(x-.338*s,1.617,u+side*.516,.042,.026,.498,silver,'metal');
+        for(const h of [.29,1.85])box(x-.323*s,h,u+.971*side,.048,.133,.034,silver,'metal');
+      }
       box(x,7.95,b*17.86,.452,3.17,.73,silver);
       box(x-.24*s,8.01,b*17.86,.062,3.05,.583,'#d7f4fe','gymWindow');
       for(let j=1;j<5;j++)box(x-.288*s,8+j*.617,b*17.86,.05,.038,.65,steel,'metal');
@@ -282,6 +361,7 @@ export function makeBadminton(W){
   const room=fabric(W);
   courtPaint(room);
   shell(room);
+  equipment(room);
   trusses(room);
   games(room);
 }

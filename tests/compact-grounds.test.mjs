@@ -71,6 +71,8 @@ test('surveyed campuses register real apertures and reuse the compact roof table
     // Both low western buildings in 山泉居 also replace generic shells.
     assert.equal(roofs.length-blocks.length,878);
     assert.ok(roofs.some(t=>t.academy===5779)&&!blocks.some(t=>t.academy===5779));
+    assert.equal(W.mats.academyPane.map.image.width,96);
+    assert.equal(W.mats.academyQuiet.map,W.mats.academyPane.map);
     assert.ok(W.mats.lapWater&&W.mats.swimNumber);
     assert.equal(W.mats.lapWater.map.image.width,128);
     assert.equal(W.mats.lapWater.normalMap,W.waterMat.normalMap);

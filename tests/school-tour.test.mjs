@@ -115,9 +115,14 @@ test('upper school paving, two service areas and all six levels share the survey
   for(const p of walls)assert.ok(academyWall(5776,p,ring[(ring.indexOf(p)+1)%ring.length]));
   assert.equal(walls.length,7);
   for(const compact of [true,false]){
-    const lights=[],paint=[];
-    upperCourt({compact,box(){},cyl(){},lin:W.lin,
-      buf:m=>({quad:(...q)=>{if(m==='foyer')lights.push(q)}}),
+    const lights=[],paint=[],posts=[],solids=[],labels=[];
+    upperCourt({compact,ball(){},cyl(){},lin:W.lin,ground:W.ground,
+      solid:(...s)=>solids.push(s),sign:(...s)=>labels.push(s),
+      box(m,x,y,z,w,h,d){
+        assert.ok([x,y,z,w,h,d].every(Number.isFinite)&&w>0&&h>0&&d>0);
+        if(h>20&&w>.4&&w<1)posts.push([x,z]);
+      },
+      buf:m=>({quad:(...q)=>{if(['foyer','academyPane','academyQuiet'].includes(m))lights.push(q)}}),
       patch(x,z,X,Z,px,draw,h){
         for(let i=x;i<=X;i+=.74)for(let j=z;j<=Z;j+=.89){
           assert.ok(W.inside(estate,i,j)&&!W.inside(ring,i,j));
@@ -126,11 +131,34 @@ test('upper school paving, two service areas and all six levels share the survey
         draw({fillRect(...a){if(this.fillStyle==='#ebece4')paint.push(a)},createLinearGradient:()=>({addColorStop(){}})},X-x,Z-z);
       }
     },{lo:33.2,top:55.8});
-    assert.equal(lights.length,(3+3+4+4)*6);
+    // Eight classroom windows and sixteen door lights on the galleries,
+    // plus eight windows on the short ends and one opening per landing.
+    // Upper floors have four stair windows and a bank above the south doors.
+    assert.equal(lights.length,32*6+5*5+2);
     assert.equal(paint.length,24);
+    const stair=[];
     for(const [a,b,c,d,n] of lights)for(const [x,,z] of [a,b,c,d]){
-      assert.ok(!W.inside(ring,x,z)&&W.inside(ring,x-.12*n[0],z-.12*n[2]),[x,z].join());
+      assert.ok(!W.inside(ring,x,z),[x,z].join());
+      if(W.inside(ring,x-.12*n[0],z-.12*n[2]))continue;
+      assert.ok(Math.abs(x-307.1)<3.3&&z> -253.1&&z< -251.4);
+      stair.push(a);
     }
+    assert.equal(stair.length,4*4*5);
+    assert.equal(labels.map(([t])=>t[0].replaceAll(' ','')).join(''),'双语教育学贯中西');
+    assert.equal(posts.length,16);
+    for(const [x,z] of posts)assert.ok(solids.some(([a,b])=>x===a&&z===b));
+    // The 28.5 cm walk radius fits all along both outer doubles lines.
+    const edges=[];
+    for(const [x,z,w,d,yaw=0] of solids){
+      const cross=Math.abs(Math.sin(yaw))>.5;
+      const dx=(cross?d:w)/2+.285,dz=(cross?w:d)/2+.285;
+      assert.ok(Math.abs(x-308.4)>dx||Math.abs(z+232.6)>dz);
+      for(const a of [297.936,305.375])
+        assert.ok(x+dx<a||x-dx>a+6.1||z+dz< -249.578||z-dz> -236.178);
+      if(w>20)edges.push([x+dx*Math.sin(yaw),z+dz*Math.cos(yaw)]);
+    }
+    assert.equal(edges.length,4);
+    for(const [x,z] of edges)assert.equal(academyLift(x,z,W.ground),.08);
   }
 });
 

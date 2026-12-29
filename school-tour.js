@@ -11,6 +11,7 @@ import {makeComputers,computerViews} from './school-computers.js';
 import {makeCafeteria,cafeViews} from './school-cafeteria.js';
 import {makeGym,gymViews} from './school-gym.js';
 import {makeSchoolGarden,gardenViews} from './school-garden.js';
+import {makeArena,arenaViews} from './school-arena.js';
 import {makeBadminton,hallViews} from './school-badminton.js';
 
 import {makeCalligraphy,calligraphyViews} from './school-calligraphy.js';
@@ -55,6 +56,7 @@ const spaces={
   robotics:[makeRobotics,roboticsViews],
   garden:[makeSchoolGarden,gardenViews],
   gym:[makeGym,gymViews],
+  arena:[makeArena,arenaViews],
   hall:[makeBadminton,hallViews]
 };
 export const schoolRooms=schoolDirectory.map(([id,en,zh])=>[id,en,zh,...spaces[id]]);

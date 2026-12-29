@@ -1,0 +1,358 @@
+// Recreation Center Gymnasium. The school gallery faces the performance
+// platform. Sister-school event photos show the opposite end. See
+// docs/school-arena.md for the different gymnasia and estimated dimensions.
+import {courtKit,courtLines,goal} from './school-gym.js';
+
+export const arenaViews=[
+  [6.62,1.42,10.16,355,4,43],
+  [0,2.35,-17.53,180,1,42],
+  [10.48,1.61,6.12,158,14,54],
+  [9.34,1.56,1.76,288,7,60],
+  [-13.75,1.79,8.64,34,6,57]
+];
+const courts=[-8.5,10.5],bays=[-13,-3.5,6,15.5];
+const plaster='#e1e0db',cream='#e1d1b9',iron='#39393e',silver='#9ea4a6';
+const stacks=[-16.1,-15.38,-14.66,-12.04,-11.38,-10.72,-6.04,-5.34,-4.64,
+  -3.95,-3.25,2.5,3.22,3.94,4.66,5.38,13.4,14.12,14.84];
+
+function boards(g,w,h){
+  g.scale(w/36,h/40);g.translate(18,18);
+  let seed=5773;
+  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+  g.fillStyle='#c9a578';g.fillRect(-18,-18,36,40);
+  for(let j=0;j<240;j++){
+    const z=-18+j/6;
+    for(let x=-20;x<18;){
+      const length=1.1+rand()*2.7;
+      g.fillStyle=rand()>.45?'#fff6da27':'#53281112';
+      g.fillRect(x,z,length,1/6);
+      g.fillStyle='#36180655';
+      g.fillRect(x,z,length,.009);g.fillRect(x,z,.01,1/6);
+      for(let k=0;k<6;k++){
+        g.fillStyle=k%2?'#683c2419':'#ffecbe44';
+        g.fillRect(x+rand()*length*.4,z+rand()*.15,length*rand()*.6,.014);
+      }
+      x+=length;
+    }
+  }
+  const light=(x,z,a,b,tone)=>{
+    g.save();g.translate(x,z);g.scale(a,b);
+    const c=g.createRadialGradient(0,0,0,0,0,1);
+    c.addColorStop(0,tone);c.addColorStop(1,'#0000');
+    g.fillStyle=c;g.fillRect(-1,-1,2,2);g.restore();
+  };
+  for(const z of bays){
+    light(-16,z,15,4.5,'#e0f3ff91');
+    light(-16,z,9,2.6,'#f5fdff99');
+  }
+  // The stage apron and its recesses reflect faintly in the lacquer.
+  light(0,-17.84,21,7.43,'#46426492');
+  for(const s of [-1,1]){
+    for(const x of [2.96,8.44,11.83])light(s*x,-17.91,.65,1.79,'#271e2862');
+    for(const x of [3.5,10.5])light(s*x,-16.95,4,4,'#eee4ff2e');
+  }
+  for(const x of [-18,18])light(x,2,2,32,'#1d1a17b5');
+  for(const z of [-18,22])light(0,z,27,2,'#231708b2');
+  for(const z of courts)for(const s of [-1,1]){
+    light(s*15.56,z,2.4,1.1,'#130f099e');
+    light(s*15.56,z,1.58,.82,'#21160df0');
+  }
+  for(const z of stacks)light(17.1,z,.78,.57,'#1f1622a8');
+  for(const s of [-1,1])light(s*5.25,21.6,1.25,6.6,'#fffceeaa');
+  for(let j=0;j<8;j++)for(let k=-3;k<=3;k++)
+    light(k*4.6,j*5-15.5,3.66,4,'#fff6df43');
+}
+
+// Original illustration of the school's white pediment, paired wings
+// and garden. Drawn on a single canvas set back behind the stage legs.
+function backdrop(g,w,h){
+  g.scale(w/768,h/192);
+  const sky=g.createLinearGradient(0,0,0,170);
+  sky.addColorStop(0,'#5593ca');sky.addColorStop(.82,'#dedde0');
+  g.fillStyle=sky;g.fillRect(0,0,768,192);
+  const block=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)};
+  const pediment=(x,y,w,h,c)=>{
+    g.fillStyle=c;g.beginPath();g.moveTo(x-w,y);g.lineTo(x,y-h);
+    g.lineTo(x+w,y);g.fill();
+  };
+  for(const s of [-1,1]){
+    const x=s===1?530:0;
+    block(x,43,238,120,'#dadee4');
+    block(x,40,238,5,'#fbfbfd');
+    for(let j=0;j<9;j++){
+      for(let k=0;k<6;k++){
+        block(x+4+j*26,49+k*19,22,13,'#52718a');
+        block(x+14+j*26,49+k*19,2,13,'#d1dced');
+      }
+    }
+  }
+  block(157,69,454,94,'#c4cad1');
+  for(let j=0;j<15;j++){
+    const x=166+j*29.6;
+    block(x,93,21,68,'#335169');block(x+9.5,94,1.5,65,'#688e9e');
+    block(x,118,22,4,'#d9e3ea');
+  }
+  for(let j=0;j<8;j++){
+    const x=168+j*60.8;
+    block(x,89,18,74,'#77899a');block(x-3,89,14,74,'#f7f2ed');
+    block(x-6,89,20,5,'#bac2ca');block(x-5,155,21,7,'#efede8');
+  }
+  block(135,64,498,25,'#f9f9f7');
+  block(130,61,508,5,'#b6beca');block(135,85,498,3,'#a8adc0');
+  pediment(384,63,230,62,'#eef3fa');pediment(384,62,194,53,'#829bb5');
+  pediment(384,63,175,46,'#fffaf6');
+  g.fillStyle='#374e63';g.textAlign='center';g.font='bold 17px sans-serif';
+  g.fillText('CLIFFORD SCHOOL',384,82);
+  block(0,162,768,30,'#b0b5be');
+  for(let i=0;i<4;i++)block(258-i*4,162+i*4,252+i*8,2,'#e5e3df');
+  for(let j=0;j<30;j++){
+    const x=j*27;
+    if(x>232&&x<530)continue;
+    for(let k=0;k<8;k++){
+      g.fillStyle=k%2?'#578868':'#38685b';g.beginPath();
+      g.arc(x+8*Math.sin(k*5),154+Math.sin(j*3+k)*5,8+j%4,0,Math.PI*2);g.fill();
+    }
+  }
+}
+
+function score(g,w,h){
+  g.scale(w/384,h/144);
+  g.fillStyle='#161a30';g.fillRect(0,0,384,144);
+  g.textAlign='center';g.fillStyle='#c2cbde';
+  g.font='bold 15px sans-serif';
+  for(const [x,t] of [[67,'主 队'],[192,'时 间'],[317,'客 队']])g.fillText(t,x,24);
+  g.fillStyle='#df5347';g.font='bold 49px monospace';
+  for(const x of [67,317])g.fillText('00',x,84);
+  g.fillStyle='#e4b565';g.font='bold 31px monospace';g.fillText('00:00',192,68);
+  g.fillStyle='#638da3';g.font='bold 11px sans-serif';g.fillText('第  1  节',192,102);
+  for(const x of [38,284])for(let i=0;i<5;i++)g.fillRect(x+14*i,111,9,5);
+}
+
+function platform(W){
+  const {box,cyl}=W;
+  const frame='#e9d9bf',black='#191822';
+  box('plain',0,0,-21.04,26.5,1.22,6,cream);
+  box('plain',0,1.22,-21.04,26.43,.056,6,'#795441');
+  box('plain',0,1.275,-23.92,36,9,.16,black);
+  box('plain',0,7.63,-19.93,36,2.65,3.4,frame);
+  box('plain',0,7.57,-20.22,1.72,.065,2.6,black);
+  box('plain',0,6.61,-21.74,26,1.7,.46,black);
+  box('plain',0,1.24,-22.06,21.7,5.55,.36,'#100e18');
+  W.art('entrance',768,192,backdrop);
+  W.panel('entrance',0,1.36,-21.863,21.42,5.22);
+  for(const s of [-1,1]){
+    box('plain',15.57*s,0,-21.14,4.86,9.1,5.85,frame);
+    box('plain',13.17*s,1.24,-20.74,.17,6.4,4.39,'#c8b79d');
+    for(let j=0;j<15;j++){
+      const c=['#14121a','#221e28','#2c222d'][j%3];
+      box('plain',s*(10.83+j*.153),1.275,-21.46+.04*Math.cos(j*2),.16,6.1,.29,c);
+    }
+    box('plain',s*15.13,4.01,-18.185,1.51,2.74,.098,'#9d8e80');
+    box('metal',s*15.13,4.09,-18.128,1.39,2.58,.063,black);
+    box('plain',s*15.13,0,-18.14,1.61,2.84,.20,'#ab9986');
+    box('plain',s*15.13,0,-18.026,1.44,2.73,.053,'#abaeae');
+    box('metal',s*15.56,1.17,-17.969,.23,.043,.084,iron);
+    for(const x of [2.96,8.44,11.83]){
+      const w=x>10?1.25:.64;
+      box('metal',s*x,.094,-18.016,w,.751,.066,'#7c756b');
+      box('plain',s*x,.12,-17.977,w-.063,.7,.026,black);
+      for(let k=0;k<6;k++)box('metal',s*x,.18+k*.107,-17.964,w-.078,.017,.024,iron);
+    }
+  }
+  // Recessed vents and a shallow sill on the two end doors.
+  for(const s of [-1,1]){
+    box('metal',s*15.13,.031,-18.068,1.62,.055,.229,silver);
+    for(const k of [-1,1])box('metal',s*15.13+k*.52,4.16,-18.091,.023,2.41,.027,iron);
+    for(let i=0;i<6;i++)box('metal',s*15.13,4.297+i*.432,-18.09,1.054,.023,.03,iron);
+  }
+  // Traverse, pelmet and a line of individually aimed stage lamps.
+  box('plain',0,8.51,-16.28,35.78,.92,.52,'#ddd9cb');
+  box('metal',0,8.46,-16.28,35.91,.063,.65,silver);
+  box('metal',0,8.19,-15.34,26,.067,.079,iron);
+  for(let j=-8;j<=8;j++){
+    const x=j*1.55;
+    if(j%4===0)box('metal',x,8.19,-15.34,.036,1.74,.046,iron);
+    box('metal',x,7.82,-15.34,.054,.39,.072,iron);
+    box('metal',x,7.59,-15.45,.197,.39,.455,'#211f25',.025*j,-.64);
+    cyl('metal',x,7.455,-15.55,.099,.18,'#171920',8);
+  }
+}
+
+function rearWall(W){
+  const {box}=W;
+  box('plain',0,0,22.06,36,10,.12,plaster);
+  box('plain',0,0,21.952,36,2.19,.096,cream);
+  box('plain',0,0,21.88,36,.094,.071,'#9f9281');
+  box('plain',0,7.63,21.35,36,.52,1.45,'#d8d7cc');
+  box('metal',0,4.54,21.857,4.87,1.91,.259,'#292833');
+  W.art('score',384,144,score,true);
+  W.panel('score',0,4.603,21.714,4.73,1.78,Math.PI);
+  for(const s of [-1,1]){
+    const x=s*5.25;
+    box('plain',x,0,21.845,2.62,2.69,.26,iron);
+    box('gymWindow',x,.087,21.698,2.49,2.53,.044,'#f7f4e4');
+    for(const a of [-1,1]){
+      box('metal',x+a*.616,0,21.652,.048,2.62,.054,iron);
+      box('metal',x+a*.52,1.04,21.621,.981,.048,.097,silver);
+    }
+    box('metal',x,0,21.66,.074,2.66,.066,iron);
+    box('glow',x,2.76,21.765,.524,.189,.065,'#209567');
+    box('glow',x,2.822,21.716,.269,.05,.048,'#c5ffe1');
+    for(let j=0;j<3;j++)box('glow',s*(2.92+5.71*j),7.578,20.88,.75,.07,.222,'#fffbf5');
+  }
+}
+
+// The stage-right side of the court has high window grids over a rail,
+// a shutter in the solid panel and a low glazed exit next to the stage.
+function leftWall(W){
+  const {box}=W;
+  const mullion='#808b8c';
+  for(const z of bays){
+    for(const [y,h,rows] of [[.39,2.27,3],[4.63,2.34,3],[8.5,.79,1]]){
+      box('metal',-17.849,y-.08,z,.201,h+.16,5.34,mullion);
+      box('gymWindow',-17.711,y,z,.086,h,5.2,'#ebf4f7');
+      box('plain',-17.635,y-.088,z,.35,.087,5.42,plaster);
+      // The upper sash in the 2026 window view has seven lights of
+      // alternating width. The lower side window uses the same rhythm.
+      for(const d of [-1.74,-1.16,-.3,.3,1.16,1.74])
+        box('metal',-17.637,y,z+d,.057,h,.051,mullion);
+      for(let j=1;j<rows;j++)box('metal',-17.61,y+j*h/rows,z,.083,.049,5.21,mullion);
+    }
+    if(z===bays[0]){
+      box('metal',-17.575,0,z,.161,2.67,2.04,'#766e64');
+      box('gymWindow',-17.484,.05,z,.042,2.54,1.92,'#fbf5e9');
+      box('metal',-17.433,.026,z,.071,2.54,.056,iron);
+      for(let j=1;j<=3;j++)box('metal',-17.435,j*.659,z,.055,.054,1.95,iron);
+      box('glow',-17.654,2.79,z,.099,.156,.51,'#279969');
+    }else{
+      for(let j=-6;j<=6;j++)box('metal',-17.386,.29,z+j*.403,.031,.95,.031,iron);
+      box('metal',-17.386,1.23,z,.072,.06,5.16,iron);
+      for(const s of [-1,1])for(const y of [.29,1.22])box('metal',-17.636,y,z+2.41*s,.54,.04,.04,iron);
+      box('metal',-17.386,.292,z,.06,.04,5.16,iron);
+    }
+  }
+  box('plain',-17.77,0,-8.25,.219,2.99,2.84,'#b89473');
+  box('metal',-17.628,0,-8.25,.067,2.88,2.68,'#82898a');
+  for(let i=0;i<28;i++)box('metal',-17.558,.07+i*.1,-8.25,.098,.033,2.672,silver);
+}
+
+function seat(W,z,i){
+  const {box}=W,x=17.1;
+  const n=i%6===4?1:3+i%4,blue=n>1;
+  const colour=blue?'#3252b5':'#f0e9da',lip=blue?'#284190':'#c0c1bf';
+  for(const s of [-1,1])for(const t of [-1,1])
+    box('plain',x+s*.198,.004,z+.185*t,.045,.431,.046,colour,0,t*.038,-s*.07);
+  for(let j=0;j<n;j++){
+    const h=.428+j*.074;
+    box('plain',x-.005,h,z,.494,.051,.447,colour);
+    box('plain',x-.234,h-.019,z,.041,.024,.432,lip);
+    // The seats nest with the back of each shell just behind the next.
+    box('plain',x+.198+j*.018,h+.018,z,.015,.346,.403,colour,0,0,-.089);
+    box('plain',x+.217+j*.018,h+.35,z,.024,.068,.366,colour,0,0,-.089);
+  }
+  for(const s of [-1,1]){
+    box('plain',x+.2+n*.018,.46+(n-1)*.074,z+s*.211,.049,.393,.038,lip,0,0,-.09);
+    box('plain',x+.12,.455,z+s*.205,.221,.063+n*.074,.039,colour);
+  }
+}
+
+function walls(W){
+  const {box}=W;
+  W.art('gymWindow',128,128,(g,w,h)=>{
+    const c=g.createLinearGradient(0,0,0,h);
+    c.addColorStop(0,'#e0f2ff');c.addColorStop(.64,'#f4fafa');c.addColorStop(1,'#dce5de');
+    g.fillStyle=c;g.fillRect(0,0,w,h);
+    for(let i=0;i<155;i++){
+      g.fillStyle=i%2?'#95b38e26':'#ffffff46';
+      g.beginPath();g.arc(64+68*Math.sin(i*3.42),98+31*Math.sin(i),2+i%6,0,Math.PI*2);g.fill();
+    }
+  },true);
+  for(const s of [-1,1]){
+    box('plain',18.09*s,0,1.85,.18,10,41.02,plaster);
+    box('plain',17.95*s,0,1.85,.1,2.27,41.02,cream);
+    box('plain',17.886*s,0,1.85,.065,.086,41.02,'#a49483');
+    for(const z of bays)for(const a of [-1,1]){
+      box('plain',17.817*s,0,z+a*2.98,.53,9.2,.582,'#e9e8e4');
+      box('plain',17.796*s,0,z+a*2.98,.594,2.254,.59,'#dfceb6');
+    }
+    const z=s<0?20.01:-17.02;
+    box('plain',17.793*s,0,z,.238,2.57,1.85,'#8e877f');
+    for(const t of [-1,1]){
+      box('metal',17.641*s,0,z+t*.44,.104,2.504,.85,'#266963');
+      box('metal',17.548*s,1.09,z+t*.07,.103,.342,.037,silver);
+      box('gymWindow',17.56*s,1.32,z+t*.43,.064,.97,.167,'#fffff9');
+    }
+    box('glow',17.644*s,2.61,z,.073,.168,.56,'#2a815a');
+  }
+  // Wide pale acoustic panels are faintly jointed above the crash strip.
+  for(let j=0;j<6;j++){
+    const y=2.29+j*.969;
+    box('plain',0,y,21.994,35.96,.016,.011,'#cdccc7');
+    for(const s of [-1,1])box('plain',s*17.993,y,1.95,.014,.016,39.96,'#d0cfc9');
+  }
+  for(let j=-9;j<=9;j++){
+    box('plain',j*1.88,2.24,21.996,.021,5.38,.013,'#d4d3cf');
+    for(const s of [-1,1])box('plain',s*17.993,2.3,j*1.91+1.91,.012,5.87,.023,'#d6d5cf');
+  }
+  leftWall(W);
+  for(const z of bays){
+    box('metal',17.81,3.51,z,.386,.082,.168,iron);
+    box('metal',17.39,3.23,z,.415,.715,.579,'#202126',0,0,-.23);
+    box('plain',17.177,3.257,z,.019,.667,.508,'#323338',0,0,-.23);
+  }
+  stacks.forEach((z,i)=>seat(W,z,i));
+}
+
+// Shallow square coffers, suspended high bays and paired ducts with
+// round outlets distinguish this ceiling from the badminton lattice.
+function ceiling(W){
+  const {box,cyl}=W;
+  box('plain',0,9.93,0,36,.128,45,'#565258');
+  for(let i=-4;i<=4;i++)box('plain',i*4.32,9.14,0,.345,.799,44.12,'#777174');
+  for(let i=-5;i<=5;i++){
+    box('plain',0,9.23,i*4.27,36,.682,.256,'#726e70');
+    box('metal',0,8.984,i*4.27,34.78,.049,.086,silver);
+  }
+  for(const s of [-1,1]){
+    box('metal',s*16.43,7.85,1.7,1.38,.817,40.62,'#534f52');
+    box('metal',s*15.741,7.817,1.7,.096,.077,40.52,iron);
+    const face=(x,y,z,r,f,k)=>{
+      const a=Math.PI*k/6;
+      return [x-s*f,y+r*Math.cos(a),z+r*Math.sin(a)];
+    };
+    for(let i=0;i<20;i++){
+      const z=i*1.94-16.78;
+      box('metal',s*16.431,7.818,z+.88,1.45,.894,.034,'#716f71');
+      box('metal',s*16.431,8.69,z+.88,.042,.56,.057,iron);
+      for(let k=0;k<12;k++){
+        const p=(r,f,j)=>face(s*15.741,8.255,z,r,f,k+j);
+        const band=(r,R,a,b,c)=>W.buf('metal').quad(p(r,a,0),p(r,a,1),p(R,b,1),p(R,b,0),[-s,0,0],
+          [[0,0],[0,1],[1,1],[1,0]],W.lin(c));
+        band(.237,.192,.004,.116,'#cacbcc');
+        band(.192,.136,.116,.132,'#e7e5db');
+        band(.136,0,.132,.095,'#151b21');
+      }
+    }
+  }
+  for(let j=0;j<8;j++)for(let k=-3;k<=3;k++){
+    const x=k*4.6,z=j*5-15.5;
+    cyl('metal',x,8.667,z,.017,1.27,iron,5);
+    cyl('metal',x,8.481,z,.09,.212,iron,6);
+    cyl('metal',x,8.318,z,.221,.185,silver,9,.072);
+    cyl('glow',x,8.287,z,.211,.036,'#fff9e5',9);
+  }
+}
+
+export function makeArena(W){
+  courtKit(W);
+  W.art('surface',W.compact?512:768,W.compact?576:864,boards);
+  W.plane('surface',0,0,1.85,36,40.38);
+  for(const z of courts){
+    courtLines(W,z);
+    for(const s of [-1,1])goal(W,s,z,'yellow');
+  }
+  platform(W);
+  rearWall(W);
+  walls(W);
+  ceiling(W);
+}

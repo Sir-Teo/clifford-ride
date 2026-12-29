@@ -126,7 +126,7 @@ export function compactGrounds(site){
     const international=site.tops.find(t=>t.academy===5775&&academyBlock(t,D));
     const upper=site.tops.find(t=>t.academy===5776&&academyBlock(t,D));
     if(international)makeInternationalWing(sports,international);
-    if(upper)upperCourt({...sports,patch:site.patch},upper);
+    if(upper)upperCourt({...sports,cv:site.cv,patch:site.patch},upper);
     const stand=site.tops.find(t=>t.academy===5779&&academyBlock(t,D));
     if(stand){
       items.push(...makeSchoolPool(sports));
