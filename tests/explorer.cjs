@@ -17,7 +17,7 @@ const root=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     const pos=()=>new URL(p.url()).hash.slice(1).split('/');
     const ready=()=>p.waitForSelector('#load',{state:'detached'});
     const moved=()=>p.waitForTimeout(320);
-    await p.goto(root);
+    await p.goto(root+'?quality=explore');
     await ready();
     const home=pos();
     assert.equal(home[0],'explore');

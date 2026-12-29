@@ -510,8 +510,11 @@ try {
   throw Object.assign(new Error('Could not load the map',{cause:error}),{rideStage:'map'});
 }
 const mapTarget=parsePosition(location.hash,D.box);
-const browse3D=mapTarget?.d!=null||mapTarget?.h!=null;
-const entry=mapTarget||rideStart(location.hash);
+// Begin over the same part of Qifu as the street map. This is a free
+// aerial camera, so show the place pins and enable pan, tilt and zoom.
+const homeAir=!location.hash?{x:185,z:91,d:1320,yaw:0,p:.91}:null;
+const browse3D=!!homeAir||mapTarget?.d!=null||mapTarget?.h!=null;
+const entry=homeAir||mapTarget||rideStart(location.hash);
 if(entry)checkpoint(entry.x,entry.z);
 const step=async p=>{
   checkGraphics();
@@ -1740,7 +1743,7 @@ const viewMin=()=>{
   if(!sitePreset)return 36;
   return sitePreset.minD??(sitePreset.d<=35||location.hash==='#frog'?6:35);
 };
-const lk={...(sitePreset||(atGarden?gardenView:overview))},goal={...lk};let fly=null;
+const lk={...(homeAir||sitePreset||(atGarden?gardenView:overview))},goal={...lk};let fly=null;
 // Explicit play keeps bookmarks still, including on reduced-motion devices.
 const panTime=$('panTime'),panPlay=$('panPlay');
 panTime.max=panDuration;

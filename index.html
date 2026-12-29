@@ -514,7 +514,7 @@ async function start(){
     last=sessionStorage.getItem('clifford-ride-active');
     sessionStorage.removeItem('clifford-ride-active');
   }catch{}
-  const explore=preference==='explore'||(!preference&&(!location.hash||location.hash.startsWith('#explore/')));
+  const explore=preference==='explore'||(!preference&&location.hash.startsWith('#explore/'));
   // A map-launched photo has a named hash, unlike an aerial or bike link.
   // Its origin alone never triggers recovery on a normal first visit.
   const cameraKey='clifford-camera-origin';
@@ -546,7 +546,7 @@ async function start(){
   }
   if(!explore&&preference!=='map'&&(last||interrupted&&mapEntry))
     recover(last||mapEntry,'interrupted');
-  if(explore||last||preference==='map'||interrupted||(!preference&&navigator.deviceMemory<=2)){
+  if(explore||last||preference==='map'||interrupted||(!preference&&location.hash&&navigator.deviceMemory<=2)){
     if(explore||last)screen.querySelector('[data-mode="explore"]').hidden=true;
     screen.querySelector('[data-mode="map"]').hidden=true;
     return loadMap();
@@ -558,6 +558,9 @@ async function start(){
       recover(mapEntry,'no-webgl');
       return loadMap();
     }
+    // A first visit has no bookmark to recover. Keep the accessible street
+    // map usable on devices with no WebGL context.
+    if(!preference&&!location.hash)return loadMap();
     throw Object.assign(new Error('WebGL 2 unavailable'),{rideStage:'webgl'});
   }
   if(cameraOrigin)addEventListener('pagehide',clearCamera,{once:true});

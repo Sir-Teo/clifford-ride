@@ -1,6 +1,8 @@
 # Ride 祈福新村
 
-[Explore Qifu](https://teozeng.dev/clifford-ride/) opens a north-up street map of Clifford Estates in Panyu. Search in English or Chinese, tap a place, or drag the pin over any street. Pinch or use the scroll wheel to zoom. The green arrow marks the bike start when the pin is off the road. **3D ride** starts on the nearest suitable street or a mapped approach, such as the path through 千色园. **3D** opens a movable aerial view over the pin.
+[Explore Qifu](https://teozeng.dev/clifford-ride/) opens a 3D aerial view of Clifford Estates in Panyu. Drag to pan, pinch or scroll to zoom, and select **Ride** to start near the centre of the view. **Places** opens the destination list.
+
+Choose **Map** for the [street map](https://teozeng.dev/clifford-ride/?quality=explore). Search in English or Chinese, tap a place, or drag the pin over any street. Pinch or use the scroll wheel to zoom. The green arrow marks the bike start when the pin is off the road. **3D ride** starts on the nearest suitable street or a mapped approach, such as the path through 千色园. **3D** opens a movable aerial view over the pin.
 
 Search **Photo views** or **实景视角** for the twelve modelled viewpoints, including the No. 2 gate, courtyard, balconies and the phone panorama. Tap the camera beside the location name. Tap the scene to hide or restore the controls. The hedge walk and laundry balconies have approximate locations. **Map** brings you back to the camera position.
 
