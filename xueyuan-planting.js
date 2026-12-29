@@ -157,19 +157,21 @@ function crown(W,x,a,b,h,w,c){
   }
 }
 
-export function vergeFan(W,x,z){
+export function vergeFan(W,x,z,bank=false){
   if(!atlas(W))return;
   const y=W.ground(x,z),B=W.buf('vergeSprays',x,z);
-  W.cyl('plain',x,y-.059,z,.097,1.369,'#726144',8,.079);
+  const stem=bank?1.5+.19*Math.cos(z*2.536):1.21;
+  W.cyl('plain',x,y-.059,z,.097,stem+.159,bank?'#494133':'#726144',bank?6:8,.079);
   // Three curved sections per frond across a low skirt and a taller fan.
   // Show both sides when seen from the side of the gateway.
   for(let i=0;i<14;i++){
-    const t=i*2.4,c=Math.cos(t),s=Math.sin(t),r=.92+.14*Math.cos(11*t);
-    const rise=.54+.41*Math.sin(i*.39);
-    const p=(d,u,v)=>[x+c*d-s*u,y+1.21+v,z+s*d+c*u];
-    const A=[.092+.058*Math.abs(s),.247+.095*c*c,.049];
-    const path=[[0,.058,0,.006],[.371*r,.192,rise*.87,.186],
-      [.676*r,.206,rise,.324],[r,.107,rise-.34,.489]];
+    const t=i*2.4+(bank?z:0),c=Math.cos(t),s=Math.sin(t);
+    const r=(bank?1.28:.92)+.14*Math.cos(11*t);
+    const rise=bank?.69+.63*Math.sin(i*.39):.54+.41*Math.sin(i*.39);
+    const p=(d,u,v)=>[x+c*d-s*u,y+stem+v,z+s*d+c*u];
+    const A=bank?[.072+.037*rise,.179+.107*c*c,.052]:[.092+.058*Math.abs(s),.247+.095*c*c,.049];
+    const path=[[0,.058,0,.006],[.371*r,bank?.28:.192,rise*.87,.186],
+      [.676*r,bank?.33:.206,rise,.324],[r,.107,rise-(bank?.71:.34),.489]];
     for(let j=0;j<3;j++){
       const [a,w,h,v]=path[j],[b,W,H,V]=path[j+1];
       const k=1/Math.hypot(a-b,h-H),q=(h-H)*k,u=(b-a)*k;

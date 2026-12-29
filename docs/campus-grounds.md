@@ -10,7 +10,9 @@ The starting points and directions are choices for the game. The accompanying ro
 
 ## Four photographs
 
-Use **P** or the camera button at the first three starts for the photographed angle. Close the camera to walk. Moving or turning first keeps your own framing. The fourth link opens the live stage camera.
+Start on the pink path in Photo 2. Facing the iron gate, take the first left between two saplings. Follow the green doors into the open court and turn left for the stair in Photo 3. Come back the same way, turn left toward the iron gate and then take the right fork to the covered walk in Photo 1. The connecting [passage](academy-dorms.md#through-the-west-wing) and [bend](dorm-walk.md) are estimates.
+
+Use **P** or the camera button at the first three linked starts for the photographed angle. Narrow phones retain the width of each portrait. Close the camera to walk. Moving or turning first keeps your own framing. The fourth link opens the live stage camera.
 
 | Photo | In the game | How we placed it |
 | --- | --- | --- |

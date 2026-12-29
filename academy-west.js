@@ -4,7 +4,7 @@ import {westArcade} from './academy-arcade.js';
 import {upperClassrooms} from './academy-hall.js';
 import {lowerWestY,upperWestY,westWalkLift} from './academy-site.js';
 
-const ivory='#edece7',pale='#ddddda',teal='#428a89',shadow='#a6aaa7';
+const ivory='#edece7',pale='#ddddda',teal='#6abeb5',shadow='#a6aaa7';
 const metal='#a7b0ad',dark='#465655',stone='#b7aa9a',chalk='#f8f8ef';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 
@@ -15,9 +15,24 @@ function opening(W,F,z,y,w,h,div,lit,door=false){
   const part=(X,Y,Z,d,H,L,c)=>W.box('metal',x-X,y+Y,z+Z,d,H,L,c);
   const l=z-w*.5,r=z+w*.5;
   const pane=door?'foyer':lit?'academyPane':'academyQuiet';
-  const p=(s,v)=>[x-.161,y+v,s];
+  const p=(s,v,d=.161)=>[x-d,y+v,s];
+  const lower=F===westX&&!door;
   W.buf(pane,x,z).quad(p(l,0),p(r,0),p(r,h),p(l,h),[-1,0,0],uv,
-    door?[.44,.6,.62]:[.83,.92,.91],undefined,[.87,.87,.63,.63]);
+    door?[.44,.6,.62]:lower?[.58,.86,1.04]:[.83,.92,.91],undefined,[.87,.87,.63,.63]);
+  if(lower){
+    // A three-light sash behind each projecting white surround. The
+    // horizontal rails and jambs have depth, the glazing bars lie flush.
+    const face=W.buf('plain',x,z),silver=W.lin('#bbc3bf');
+    for(let i=1;i<div;i++){
+      const u=l+w*i/div;
+      const at=(a,b)=>p(u+a,b,.183);
+      face.quad(at(-.024,0),at(.024,0),at(.024,h),at(-.024,h),[-1,0,0],uv,silver);
+    }
+    for(const s of [-1,1])part(.18,0,s*w/2,.074,h,.078,metal);
+    for(const t of [0,.325,.68,1])part(.195,h*t-.023,0,.071,.051,w,metal);
+    part(.194,-.078,0,.283,.081,w+.044,pale);
+    return;
+  }
   for(let i=0;i<=div;i++)part(.181,0,w*(i/div-.5),.05,h,
     i===0||i===div?.082:.039,metal);
   for(const q of [0,door?.81:.71,1])part(.19,h*q-.021,0,.052,.053,w+.046,metal);
@@ -79,15 +94,16 @@ function lower(W,t){
           box('white',x-run-.112,lo-.279+k*.154,z,.106,.046,2.934,ivory);
         }
         W.solid(x-1.1,z,.12,2.87);
-      }else opening(W,westX,z,lo+y+(j===2?1.06:.796),width,j===2?1.84:2.31,
-        stair?4:6,(i+j*3)%5===0);
+      }else opening(W,westX,z,lo+y+[.796,.942,1.06][j],width,[2.119,2.152,1.84][j],
+        stair?4:7,(i+j*3)%5===0);
     }
-    wall(z,3.105,.146,width,.967,.172,teal,'metal');
-    for(const side of [-1,1])wall(z+side*(width/2+.389),3.03,.182,.76,4.49,.267,ivory);
-    wall(z,6.697,.183,width+.083,.814,.259,ivory);
-    wall(z-pitch/2+.12,-.44,.179,.22,11.52,.31,ivory);
-    wall(z-pitch/2+.12,4.227,.377,.85,.875,.136,chalk);
-    wall(z-pitch/2+.12,4.115,.392,.92,.108,.178,shadow);
+    // The mint panels are continuous across the general 42 cm floor lip.
+    wall(z,stair?2.78:2.914,.287,width+.041,stair?1.722:1.588,.498,teal);
+    for(const side of [-1,1])wall(z+side*(width/2+.389),-.516,.299,.76,8.036,.593,ivory);
+    wall(z,6.697,.292,width+.083,.814,.555,ivory);
+    wall(z-pitch/2,-.516,.237,.942,11.596,.484,'#dadada');
+    wall(z-pitch/2,5.02,.39,.927,1.677,.379,chalk);
+    wall(z-pitch/2,4.941,.484,.928,.082,.299,pale);
     wall(z,10.546,.562,pitch+.019,.46,1.53,ivory);
     wall(z,10.993,.731,pitch+.019,.144,1.269,shadow);
     wall(z,11.108,.782,pitch+.019,.11,1.308,chalk);
@@ -142,14 +158,16 @@ function lanes(g,w,d){
 // Reflect the two distinct mini-pitches and the broad unmarked gap
 // between their end lines. The aerial does not resolve goal frames.
 function football(g,w,d){
-  g.fillStyle='#286048';g.fillRect(0,0,w,d);
-  for(let i=0;i<22;i++){
-    g.fillStyle=i%2?'#286448':'#2b684d';
-    g.fillRect(.22,i*d/22,w-.44,d/22);
-  }
+  // The supplied photo shows red paving under the low hoops. The apron
+  // outside the 2025 pitch markings is an estimated join between uses.
+  g.fillStyle='#ad5744';g.fillRect(0,0,w,d);
   g.strokeStyle='#d4ded4';g.lineWidth=.098;
   const mid=w/2,h=13.12;
   for(const z of [14.96,52.75]){
+    for(let i=0;i<10;i++){
+      g.fillStyle=i%2?'#286448':'#2b684d';
+      g.fillRect(.62,z-14+i*2.8,w-1.24,2.91);
+    }
     g.strokeRect(.8,z-h,w-1.6,h*2);
     g.beginPath();g.moveTo(.8,z);g.lineTo(w-.8,z);g.stroke();
     g.beginPath();g.arc(mid,z,2.12,0,Math.PI*2);g.stroke();
@@ -187,9 +205,19 @@ function grounds(W){
     for(let i=0;i<=16;i++){
       const v=z+D*i/16,h=ground(x,v);
       box('plain',x-.086,h-.276,v,.238,y-h+.224,.38,pale);
-      box('metal',x,y+.151,v,.056,.841,.054,dark);
+      if(north)box('metal',x,y+.151,v,.056,.841,.054,dark);
+      else box('plain',x,y+.151,v,.153,1.169,.157,ivory);
     }
-    for(const h of [.51,.946])box('metal',x,y+h,mid,.051,.058,D,dark);
+    if(north)for(const h of [.51,.946])box('metal',x,y+h,mid,.051,.058,D,dark);
+    else{
+      // Pale coping over the dark roadside fence, behind the first basket.
+      box('plain',x,y+1.313,mid,.194,.098,D,ivory);
+      const rail=W.buf('plain',x,mid),colour=W.lin('#39433f');
+      for(let i=1;i<16*18;i++)if(i%18){
+        const v=z+D*i/(16*18),bar=(u,h)=>[x+.023,y+h,v+u];
+        rail.quad(bar(.017,.184),bar(-.017,.184),bar(-.017,1.315),bar(.017,1.315),[1,0,0],uv,colour);
+      }
+    }
   }
   const y=lowerWestY;
   box('pave',274.5,y-.959,-86.5,7,.959,67,'#c7c0b4');

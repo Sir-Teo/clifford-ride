@@ -347,7 +347,7 @@ import {walkCamera} from './walk-camera.js';
 import {streetStop} from './campus-street.js';
 import {campusStart,nearestStop,campusGuide,campusFrame} from './campus-guide.js';
 import {southLayer} from './school-south.js';
-import {southStart} from './school-south-plan.js';
+import {southStart,linkX,linkFront,linkBack,linkHalf} from './school-south-plan.js';
 import {compass as exitCompass} from './school-inside.js';
 import {doorFor,entrances,names,openRooms} from './school-entries.js';
 import {drawTrail} from './school-trail-map.js';
@@ -1902,7 +1902,11 @@ function walkCam(P,Q,dt){
   const fov=rideFov+cover*15*clamp((.93-cam.aspect)/.47,0,1);
   if(lens.active){
     if(lens.place(P,Q,cam.aspect))return;
-    if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
+    // Retain the side columns and window bays of the portrait references
+    // on phones narrower than the photographs. Free walking is unchanged.
+    const angle=cam.aspect<lens.aspect?
+      Math.min(99,Math.atan(Math.tan(fov*Math.PI/360)*lens.aspect/cam.aspect)*360/Math.PI):fov;
+    if(cam.fov!==angle){cam.fov=angle;cam.updateProjectionMatrix()}
     P.set(body.x,body.y+1.62,body.z);
     Q.setFromEuler(rideAngles.set(look.y,-player.h,0,'YXZ'));
     return;
@@ -2851,6 +2855,12 @@ function hud(){
   else if(upstairs&&x>=297&&x<=314&&z>=-560&&z<=-546){
     nm=lang==='zh'?'跳绳区':'Skipping area';
     t=lang==='zh'?'运动场 · 北球门':'Athletics grounds · North goal';
+  }else if(door&&z>linkFront-.3&&z<linkBack&&Math.abs(x-linkX)<linkHalf){
+    nm=lang==='zh'?'西宿舍楼通廊':'West dorm passage';
+    t=lang==='zh'?'北侧小径 · 南侧中庭':'Pink path north · Courtyard south';
+  }else if(door&&z>=-124.22&&z<=-26.72&&Math.abs(x-274.17)<(z< -50?1.95:1)){
+    nm=z< -50?(lang==='zh'?'西侧长廊':'Covered walk'):(lang==='zh'?'宿舍楼外小径':'Pink tile path');
+    t=lang==='zh'?'祈福英语实验学校':'Clifford School';
   }else if(school&&Math.hypot(x-school.x,z-school.z)<18){
     nm=school[lang];t=lang==='zh'?'祈福英语实验学校':'Clifford School';
   }else if(upstairs&&deck.contains(x,z)){

@@ -1,6 +1,7 @@
 // A playable connection, not a surveyed room assignment. The two risers
 // face the lawn. The classroom's local -X wall faces north in the estate.
 import {southRooms} from './school-south.js';
+import {linkPass} from './school-south-plan.js';
 import {Group,PointLight} from './lib/three.module.min.js';
 import {recreationWalk} from './school-recreation.js';
 import {teachingWalk,secondaryLayer} from './school-teaching-walk.js';
@@ -107,6 +108,10 @@ export function schoolDoor(S,ground,compact,internationalBase){
   // Across the stair strip we replace the old bike stop with real
   // jambs. The returned undefined always delegates to estate collisions.
   function pass(x,z,eye,feet){
+    if(z> -12&&z<19){
+      const open=linkPass(x,z,eye,ground);
+      if(open!=null)return open;
+    }
     if(x>338.48&&x<=341.66&&Math.abs(z+153.28)<1.24)
       return Math.abs(z+153.28)<.91&&(eye==null||eye>stair(x)+.32&&eye<adminTop+3.99);
     if(z< -351.4)return sports.pass(x,z,eye,feet);

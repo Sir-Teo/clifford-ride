@@ -505,6 +505,24 @@ const walk=2.2,sprint=5.4;
         across(...from);render();
         if(Math.abs(y-b.y)>.028||R.getContext().getError())throw Error('South exit '+[site,y,b.y]);
       }
+      // Visit Photos 3 and 1 from Photo 2 without reopening the directory.
+      // Cross the pair of internal survey seams in the dorm in both directions.
+      start('dormpath');walkHash=location.hash;
+      const pink=[b.x,b.z],pinkY=b.y;
+      const passage=[[272.7,-14.56],[272.7,6.4],[272.7,21.53],[281.15,21.53],[291.89,21.53]];
+      const arcade=[[268.56,-14.56],[268.56,-15.52],[269.44,-18.32],
+        [271.365,-21.12],[273.29,-23.92],[274.17,-26.72],[274.17,-53],
+        [273.92,-57.3],[274.17,-90],[274.17,-122.21]];
+      for(const route of [passage,arcade]){
+        for(const pt of [...route,...route.slice(0,-1).reverse(),pink]){
+          across(...pt);
+          if(pt[1]===6.4||pt[1]===-57.3||pt===route.at(-1)){
+            render();
+            if(R.getContext().getError())throw Error('West campus '+pt);
+          }
+        }
+        if(Math.abs(pinkY-b.y)>.01)throw Error('Pink path return');
+      }
       // Follow the CA opening at walking height. Pass the mast on one
       // side on the way into the theatre and on the other on the way out.
       start('facade','xueyuan');walkHash=location.hash;
@@ -653,6 +671,6 @@ const walk=2.2,sprint=5.4;
     assert.ok(route.metres>650&&route.metres<670);
     assert.equal(route.error,0);
     assert.deepEqual(errors,[]);
-    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, both gates, 15 Open Day classrooms, Gate 1 to theatre and back, dormitory garden crossing, Lower galleries, garden and gym, Upper Elementary wings, International, Secondary and Recreation Center stairs and return passed');
+    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, both gates, 15 Open Day classrooms, Gate 1 to theatre and back, photos 1–3 on foot, dormitory garden crossing, Lower galleries, garden and gym, Upper Elementary wings, International, Secondary and Recreation Center stairs and return passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

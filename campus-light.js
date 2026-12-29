@@ -4,6 +4,7 @@
 import * as T from './lib/three.module.min.js';
 import {walkX,firstBay,pitch,bays,lampY} from './academy-arcade.js';
 import {schoolDeckHeight} from './school-garage.js';
+import {linkX,linkLift,linkLights} from './school-south-plan.js';
 
 const x0=176,z0=-612,width=480,height=2048;
 const smooth=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
@@ -17,7 +18,8 @@ export function campusLenses(ground){
   const lamps=[];
   const add=(x,z,y)=>lamps.push({x,z,h:y-ground(x,z)});
   // One dome hangs at the centre of each crossbeam.
-  for(let i=0;i<=bays;i++)add(walkX,firstBay+i*pitch,lampY);
+  for(let i=0;i<=bays;i++)add(walkX,firstBay+i*pitch+.145,lampY);
+  for(const z of linkLights)add(linkX,z,ground(linkX,z)+linkLift(z)+2.86);
   const gate=ground(251.5,-154.45)+.39;
   for(const sign of [-1,1])for(const d of [3.4,10,16.92]){
     add(249.91,-154.45+sign*d,gate+5);

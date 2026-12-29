@@ -27,10 +27,10 @@ function fixture(compact){
   const solids=[],boxes=[],panes=[],poles=[],patches=[];
   const tops=compact?compactTops:full;
   const env={...W,tops,compact,
-    box:(m,x,y,z,w,h,d)=>{
+    box:(m,x,y,z,w,h,d,color)=>{
       assert.ok([x,y,z,w,h,d].every(Number.isFinite)&&Math.min(w,h,d)>0);
       for(const u of [x-w/2,x+w/2])for(const v of [z-d/2,z+d/2])inside(u,v);
-      boxes.push({m,x,y,z,w,h,d});
+      boxes.push({m,x,y,z,w,h,d,color});
     },
     buf:m=>({quad:(...q)=>{
       assert.ok(q.flat(2).every(t=>t===undefined||Number.isFinite(t)));
@@ -78,7 +78,7 @@ test('six levels of Upper Elementary, three levels of Lower Elementary and the c
     assert.equal(shafts.length,42);
     for(const p of shafts){
       assert.ok(p.y<=lowerWestY&&p.r===.218);
-      assert.ok(Math.abs(p.y+p.h-lowerWestY-3.288)<.001);
+      assert.ok(Math.abs(p.y+p.h-lowerWestY-4.02)<.001);
       assert.ok(a.solids.some(q=>q.x===p.x&&q.z===p.z));
     }
     const classrooms=panes.filter(p=>p.m==='academyPane'||p.m==='academyQuiet');
@@ -99,6 +99,48 @@ test('six levels of Upper Elementary, three levels of Lower Elementary and the c
     }
     assert.equal(boxes.filter(p=>p.m==='metal'&&p.h===.512).length,6);
     assert.equal(boxes.filter(p=>p.h===.588).length,16);
+  }
+});
+
+test('low fan boards, bare rims and their collisions stay beyond the two touchlines',()=>{
+  for(const {panes,boxes,solids,patches} of modes){
+    const {x,z,ops}=patches[1];
+    const lines=ops.filter(([op,,,,d])=>op==='strokeRect'&&d>20);
+    assert.equal(lines.length,2);
+    const faces=panes.filter(({m,q:[A,,,,N]})=>m==='plain'&&N[0]===-1&&A[0]>270.6&&A[0]<270.8);
+    const guards=solids.filter(t=>t.x>270&&t.x<271.2&&t.d>1&&t.d<2);
+    assert.equal(guards.length,4);
+    for(const t of guards){
+      const [,u,,w]=lines.find(([,,lo,,d])=>z+lo<t.z&&z+lo+d>t.z);
+      assert.ok(t.x-t.w/2>x+u+w&&t.x+t.w/2<272);
+      const q=faces.filter(({q:[A]})=>Math.abs(A[2]-t.z)<.601);
+      const crown=q.flatMap(({q:[,,c,d]})=>[c[1],d[1]]);
+      assert.ok(Math.max(...crown)-Math.min(...crown)>.17&&Math.max(...crown)<lowerWestY+2.2);
+      const rim=boxes.filter(b=>b.color==='#d85839'&&b.x<270.62&&b.d>.08&&Math.abs(t.z-b.z)<.25);
+      assert.ok(rim.length>=12);
+      for(const b of rim){
+        assert.ok(b.x>t.x-t.w/2&&b.y>lowerWestY+1.25&&b.y<lowerWestY+1.55);
+        assert.ok(Math.abs(Math.hypot(b.z-t.z,b.x-270.415)-.195)<.001);
+      }
+    }
+    for(const t of solids)if(t.x<274&&t.x>266)
+      assert.ok(Math.abs(t.z+88.3)-t.d/2>.8,'west access gap');
+  }
+});
+
+test('the Lower Elementary coloured panels bridge two rows of glazing inside the projecting wall strips',()=>{
+  for(const {boxes,panes} of modes){
+    const panels=boxes.filter(b=>b.color==='#6abeb5');
+    assert.equal(panels.length,14);
+    for(const panel of panels){
+      const glazing=panes.filter(({m,q:[a,b]})=>m.startsWith('academy')&&Math.abs((a[2]+b[2])/2-panel.z)<.001);
+      assert.ok(glazing.length>=2);
+      const upper=glazing.find(({q:[a]})=>Math.abs(a[1]-panel.y-panel.h)<.08);
+      assert.ok(upper&&panel.h>1.5&&panel.x-panel.w/2<upper.q[0][0]);
+      const rails=boxes.filter(b=>b.m==='metal'&&b.z===panel.z&&b.d>3&&
+        b.y>upper.q[0][1]&&b.y+b.h<upper.q[2][1]);
+      assert.equal(rails.length,2);
+    }
   }
 });
 
@@ -150,12 +192,12 @@ test('all support edges and planted borders clear the gate loop and the access t
   }
 });
 
-test('the west arcade has seven open skylights, lit beams and continuous jointed tiles',()=>{
+test('the west arcade has ten open skylights, lit beams and continuous jointed tiles',()=>{
   for(const [i,{panes,poles,solids}] of modes.entries()){
     const beams=poles.filter(p=>p.x===274.17&&p.r===.106);
     assert.equal(beams.length,21);
-    const rings=panes.filter(({m,q:[A]})=>m==='white'&&Math.abs(A[1]-lowerWestY-3.848)<.0001);
-    assert.equal(rings.length,7*(i?24:32));
+    const rings=panes.filter(({m,q:[A]})=>m==='white'&&Math.abs(A[1]-lowerWestY-4.58)<.0001);
+    assert.equal(rings.length,10*(i?24:32));
     for(const {q:[a,b,c,d,n]} of rings){
       const cross=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]);
       assert.ok(cross>0&&n[1]===1);

@@ -269,6 +269,17 @@ function sharedWalls(tops){
   return hidden;
 }
 
+// The dorm survey traces its inner courts by doubling back along
+// three narrow cuts. Draw the four actual perimeters instead. This
+// closes the slits above the passage without putting walls across it.
+function westDormRings(p,sign){
+  const points=sign>0?p:p.slice().reverse();
+  const rings=[[0,1,8,9,16,17,24,25,26,27].map(i=>points[i]),
+    ...[3,11,19].map(i=>points.slice(i,i+4))];
+  if(sign<0)for(const ring of rings)ring.reverse();
+  return rings;
+}
+
 export function compactBlocks(tops,env){
   const {buf,mats,ground,lin,night,D}=env,match=frontageIndex(D,tops),tower=towerIndex(D);
   const hidden=sharedWalls(tops);
@@ -311,7 +322,7 @@ export function compactBlocks(tops,env){
     const gallery=row?.kind==='hupan';
     const facade=gallery||lake?buf('compactTower',cx,cz):B;
     const threshold=stack&&towerWalk(stack,R,env);
-    let y;
+    let y,rings;
     const pitched=t.terrace||row?.kind==='cqu'&&site.pitched;
     const setback=t.terrace&&(row?.kind==='aqu'||row?.kind==='bqu');
     if(setback){
@@ -330,11 +341,13 @@ export function compactBlocks(tops,env){
       y=top;
       const stair=row?.kind==='cqu'&&!site.pitched?site:null;
       const rc=lin(stair?terraceColour(stair):st===4?'#8796a4':seed%2?'#c6c1b4':'#b5b2a9'),start=R.nv;
-      slabVertices(R,p,y,rc,stair);
-      for(const [a,b,c] of T.ShapeUtils.triangulateShape(p.map(q=>new T.Vector2(...q)),[]))
+      if(academy&&t.academy===766)rings=westDormRings(p,sign);
+      slabVertices(R,rings?rings.flat():p,y,rc,stair);
+      const vectors=ring=>ring.map(q=>new T.Vector2(...q));
+      for(const [a,b,c] of T.ShapeUtils.triangulateShape(vectors(rings?rings[0]:p),rings?rings.slice(1).map(vectors):[]))
         R.tri(start+a,start+b,start+c);
     }
-    for(let i=0;i<p.length;i++){
+    for(const p of rings??[t.p])for(let i=0;i<p.length;i++){
       if(setback&&i!==0)continue;
       if(hidden.get(t)?.has(i)||t.north17?.has(i))continue;
       if(st===3&&zhongfuWall(D,p,i))continue;

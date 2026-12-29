@@ -1,6 +1,7 @@
 // South campus of Clifford School. The site overlay checks both source rings
 // before these walls replace the classroom windows. See docs/academy-dorms.md.
-import {westDorm as swDoor,eastDorm as seDoor} from './school-south-plan.js';
+import {westDorm as swDoor,eastDorm as seDoor,linkX,linkHalf,linkBack,linkLift} from './school-south-plan.js';
+import {courtPassage} from './dorm-passage.js';
 import {dormWalk,dormWalkLift,dormWalkPlant} from './dorm-walk.js';
 import {makeTiledCourt,tileLift} from './school-tiled-court.js';
 const chalk='#f4f3ed',lintel='#d9d9d0',sill='#c8c7bb',shade='#5e635f',dark='#303a3e';
@@ -255,7 +256,7 @@ function roomFront(F,limit=Infinity){
     if(x>limit)break;
     const u=alongX(x);
     for(const sign of [-1,1])rooms(y=>window(u+sign*1.08,y+.9,1.8,1.68));
-    window(u,1.32,1.98,1.02,6);
+    if(x!==linkX||F.plan(0)[1]>linkBack)window(u,1.32,1.98,1.02,6);
   }
   box(F.length/2,H-.23,.13,F.length,.21,.37,lintel);
 }
@@ -274,6 +275,7 @@ function gallery(F,n){
 const step=.31,rise=.343/3,half=3.87,treadHalf=1.93,nose=.012;
 export function dormLift(x,z,ground){
   if(x>=264&&x<=301&&z>=18.4&&z<=28.7)return tileLift;
+  if(z>=-13.6&&z<linkBack&&Math.abs(x-linkX)<=linkHalf)return linkLift(z);
   if(z< -11)return dormWalkLift(x,z,ground);
   if(x<304||x>346||z<38||z>50)return 0;
   const {x:X,z:Z,nx,nz,reach}=x<325?swDoor:seDoor;
@@ -454,7 +456,10 @@ function southeast(W,t,mat){
 export function makeDormFacades(W,t){
   if(t?.academy===766){
     southwest(W,t,glazing(W));
-    if(W.D?.academy)dormWalk(W);
+    if(W.D?.academy){
+      dormWalk(W);
+      courtPassage(W);
+    }
   }
   else if(t?.academy===765)southeast(W,t,glazing(W));
 }

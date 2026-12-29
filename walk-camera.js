@@ -57,6 +57,7 @@ export function walkCamera({$,cam,player,look,key,resetInput,draw,language,time,
         views:id&&cameraShots(id),view:-1,hash};
       if(mat)mat.visible=false;
       const reference=inside?null:frame?.();
+      pose.aspect=reference?.aspect;
       look.y=reference?.tilt??Math.min(.88,look.y+.073);
       player.v=player.dx=player.dz=0;
       labels();
@@ -138,5 +139,5 @@ export function walkCamera({$,cam,player,look,key,resetInput,draw,language,time,
   $('lensOut').onclick=()=>zoom(.8);
   $('lensTime').onclick=()=>{time();labels()};
   $('lensRain').onclick=()=>{rain();labels()};
-  return {get active(){return !!pose},zoom,labels,handle,aim,openShot,place};
+  return {get active(){return !!pose},get aspect(){return pose?.aspect},zoom,labels,handle,aim,openShot,place};
 }

@@ -1,13 +1,14 @@
 // Photo 3. The folds, stacked grilles and six occupied levels suggest the
 // southwest block. Its middle roof opening is 37 × 10.3 m. See docs/academy-dorms.md.
 import {RepeatWrapping} from './lib/three.module.min.js';
+import {walkingJoints} from './academy-paving.js';
 
 export const tileLift=.077;
-const chalk='#fafaf6',alloy='#c1c9c9',black='#333939',door='#365953';
+const chalk='#fbf6ee',alloy='#d5d0c9',black='#333939',door='#1c5042';
 const east=299.04,tip=296.39,mid=23.55;
 const fold=[[east,20.79],[tip,23.31],[tip,23.79],[east,26.31]];
 const post=[296.85,21.59];
-const grateStart=281.25,grateEnd=293.85,grateZ=20.56,grateWidth=.45;
+const grateStart=281.25,grateEnd=293.85,grateZ=20.64,grateWidth=.45;
 
 function finishes(W){
   const {cv,tx,mats,compact}=W;
@@ -23,7 +24,7 @@ function finishes(W){
   }
   // A three-metre repeat, matching the UV scale of the site box builder.
   function ceramic(g,w,h){
-    g.fillStyle='#9fa8a7';g.fillRect(0,0,w,h);
+    g.fillStyle='#a6a5a0';g.fillRect(0,0,w,h);
     const colours=['#f8f9f6','#f2f4f2','#f4f6f5','#efefed','#f6f6f3'];
     for(let i=0;i<w;i+=8)for(let j=0;j<h;j+=8){
       g.fillStyle=colours[(i*7+j*13+(i*j>>5))%5];
@@ -34,40 +35,40 @@ function finishes(W){
   sheet('dormFoot',576,160,(g,w,h)=>{
     ceramic(g,w,h);
     const band=g.createLinearGradient(0,0,0,h);
-    band.addColorStop(0,'#34404b00');band.addColorStop(.74,'#494b4956');band.addColorStop(1,'#232a2ce6');
+    band.addColorStop(0,'#54453900');band.addColorStop(.72,'#84736655');band.addColorStop(1,'#4e433b72');
     g.fillStyle=band;g.fillRect(0,0,w,h);
     // Clusters of missing or stained tesserae on the folded plinth.
     const random=W.rng(937);
     for(let i=0;i<w;i+=8){
-      const depth=28+17*Math.sin(i*.091)+12*Math.cos(i*.03)+40*(Math.abs(i-275)>190);
-      for(let j=0;j<depth+22;j+=8)if(random()>.07+j/(depth+22)){
-        g.fillStyle=random()>.7?'#596164':'#383f43';
-        g.fillRect(i,h-8-j,7.7,7.7);
-        g.fillStyle='#8b8e8c';g.fillRect(i,h-8-j,7,.84);
+      const depth=15+9*Math.sin(i*.091)+41*(Math.abs(i-275)>198);
+      for(let j=0;j<depth+19;j+=8)if(random()>.26+j/(depth+19)){
+        g.fillStyle=random()>.5?'#958b80':'#514841';
+        g.fillRect(i,h-21-j,7.7,7.7);
+        g.fillStyle='#8b8e8c';g.fillRect(i,h-21-j,7,.84);
       }
     }
   });
   const grille=sheet('dormGrille',192,256,(g,w,h)=>{
     g.fillStyle='#303638';
     for(let x=0;x<w;x+=24){
-      g.fillRect(x,0,3.2,h);
-      for(let i=0;i<6;i++)if((x/24+i)%2)g.fillRect(x,19+i*42,26,3);
+      g.fillRect(x,0,3,h);
+      for(let i=0;i<4;i++)g.fillRect(x,9+i*67+(x%48?24:0),26,3);
     }
-    for(const y of [3,124,248])g.fillRect(0,y,w,4.5);
+    for(const y of [2,246])g.fillRect(0,y,w,5);
   });
   grille.alphaTest=.27;
 }
 
 function pavement(g,w,d,random){
   g.fillStyle='#625d54';g.fillRect(0,0,w,d);
-  const tones=['#c0b3a3','#d0bfa9','#bcb19e','#c3b39c','#c9bba9'];
+  const tones=['#d0b49a','#ddbea5','#d3b79e','#d1b39c','#dabcab'];
   for(let i=0;i<247;i++)for(let j=0;j<69;j++){
-    const stripe=[19,21,50,52].includes(j)||i%42===2||i%42===4;
-    g.fillStyle=stripe?'#878888':tones[(i*113+37*j+157*i*j)%5];
-    g.fillRect(i*.15,j*.15,.139,.139);
+    const stripe=[21,22,25,26,50,51,54,55].includes(j)||i%42<2;
+    g.fillStyle=stripe?'#988c82':tones[(i*113+37*j+157*i*j)%5];
+    g.fillRect(i*.15,j*.15,.149,.149);
   }
-  g.fillStyle='#28878291';
-  const lines=[2.64,3.1,8.28,8.74];
+  g.fillStyle='#228478a0';
+  const lines=[3.54,4,8.32,8.78];
   for(const z of lines)g.fillRect(18.7,z,13.4,.05);
   for(const x of [18.7,19.46,23.42,27.38,31.34,32.1])g.fillRect(x,lines[0],.05,lines[3]-lines[0]);
   for(const x of [18.7,27.38])g.fillRect(x,(lines[0]+lines[3])/2,4.72,.045);
@@ -139,13 +140,18 @@ function plane(W,Y,[x,z],[X,Z]){
     const [a,,b]=at(u,0,d);
     W.solid(a,b,w,D,angle);
   };
-  return {L,at,panel,box,solid,angle};
+  const underside=(u,y,d,w,h,col)=>{
+    const p=(i,j)=>at(u+i*w/2,y,d+j*h/2);
+    W.buf('white',x,z).quad(p(-1,-1),p(1,-1),p(1,1),p(-1,1),
+      [0,-1,0],[[0,0],[1,0],[1,1],[0,1]],W.lin(col));
+  };
+  return {L,at,panel,box,solid,underside};
 }
 
 function stair(W,Y,H){
   for(let i=0;i<3;i++){
-    const {L,panel,box,solid}=plane(W,Y,fold[i],fold[i+1]),u=L/2;
-    const tile=i===2?'#d8dede':chalk;
+    const {L,panel,box,solid,underside}=plane(W,Y,fold[i],fold[i+1]),u=L/2;
+    const tile=i===2?'#dad6ce':chalk;
     panel(u,-.29,0,L,H+.29,tile,'dormTile',L/3,(H+.29)/3);
     panel(u,-.063,.012,L,1,tile,'dormFoot',L/3.6);
     box(u,H-.078,0,L+.04,.12,.105,alloy);
@@ -158,30 +164,33 @@ function stair(W,Y,H){
       continue;
     }
     for(let f=1;f<=5;f++){
-      const y=f*(H-.72)/6-.29,w=2.16,h=2.23;
-      panel(u,y-.106,.026,w+.21,h+.21,'#626b6c');
-      // Behind the aluminium frame one flight climbs across the glazing.
+      const y=f*(H-.72)/6-.62,w=2.12,h=2.13;
+      panel(u,y-.043,.026,w+.11,h+.115,'#6b6761');
+      // The highest panes reflect daylight. The lower two flights are
+      // visible through much darker glass below the open gallery.
       for(let j=0;j<3;j++)for(let k=0;k<3;k++){
-        const dark=(j+2*k+f+i)%5===1;
+        const light=k+f*.65+(j===1?.26:0);
         panel(u+(j-1)*w/3,y+k*h/3,.046,w/3,h/3,
-          dark?'#323f46':k===2?'#748b96':'#4a5f68');
+          light>4.4?i?'#cfaca0':'#d9ccbc':light>3.3?'#a5a19b':light>2.5?'#686968':'#393a3b');
       }
       const dir=i===0?1:-1;
-      for(let j=-5;j<=5;j++){
+      if(f<4)for(let j=-5;j<=5;j++){
         const v=u+j*.18,a=y+.58+j*.089*dir;
-        panel(v,a,.056,.182,.098,'#242e33');
-        panel(v,a+.09,.059,.018,.58,'#293538');
+        panel(v,a,.056,.182,.098,'#232322');
+        panel(v,a+.09,.059,.018,.58,'#292825');
       }
-      box(u,y-.133,.085,w+.27,.101,.248,'#c4c9c8');
+      // Flush mullions can share the glass batch. Only the shallow
+      // upper reveal, sill and hinged light project from the opening.
+      box(u,y-.065,.043,w+.14,.062,.138,'#c4c1b9');
+      underside(u,y+h-.023,.071,w,.122,'#93877d');
       for(let j=0;j<=3;j++){
-        box(u+(j/3-.5)*w,y-.036,.088,j===0||j===3?.078:.041,h+.072,.068,alloy,'metal');
-        box(u,y+h*j/3-.025,.091,w+.046,.05,.069,alloy,'metal');
+        panel(u+(j/3-.5)*w,y-.02,.068,j===0||j===3?.058:.042,h+.04,alloy);
+        panel(u,y+h*j/3-.024,.071,w+.048,.048,alloy);
       }
-      if((i+f)%3!==1){
-        const shift=u+(f%2?0:.72);
-        panel(shift,y+.78,.099,.668,.679,'#172425');
-        box(shift,y+.78,.215,.666,.668,.053,alloy,'metal',-.335);
-        box(shift,y+.817,.243,.59,.603,.049,'#526975','metal',-.335);
+      if(i===2&&f<4||i===0&&f===3){
+        panel(u,y+.73,.073,.664,.656,'#1d2020');
+        box(u,y+.738,.148,.657,.646,.033,alloy,'metal',-.233);
+        box(u,y+.773,.164,.595,.576,.028,'#4d5050','metal',-.233);
       }
     }
   }
@@ -193,16 +202,17 @@ function stair(W,Y,H){
 export function makeTiledCourt(W,t){
   const Y=W.ground(tip,mid)+tileLift,H=t.top-Y;
   finishes(W);
-  const paving=W.patch(264,18.4,301,28.7,W.compact?27:48,(g,w,d)=>pavement(g,w,d,W.rng(503)),tileLift,.84,false);
+  const paving=W.patch(264,18.4,301,28.7,W.compact?22:36,(g,w,d)=>pavement(g,w,d,W.rng(503)),tileLift,.84,false);
+  walkingJoints(paving,37,10.3,.15,.15);
   // This pad already sits above the terrain. A slope bias would occlude
   // the far ribs of the grate when looking along it from eye level.
   if(paving?.material)paving.material.polygonOffsetFactor=0;
   grate(W);
   gallery(W,Y,H,[301,18.4],[301,28.7],301-east,[9.16],true);
-  gallery(W,Y,H,[281,18.4],[east,18.4],1.52,[.28,4.5,9.28,13.99,17.78]);
+  gallery(W,Y,H,[281,18.4],[east,18.4],1.06,[.28,4.5,9.28,13.99,17.78]);
   gallery(W,Y,H,[east,28.7],[264,28.7],1.52,[.27,4.48,8.86,13.24,17.56,21.86,26.18,30.48,34.77]);
   // The near right pier carries the short return above the yellow rack.
-  W.box('dormTile',286.74,Y-.3,24.22,.55,H+.3,.58,'#e1dfd5');
+  W.box('dormTile',286.74,Y-.3,24.22,.55,H+.3,.58,'#b0aaa0');
   W.solid(286.74,24.22,.55,.58);
   for(let i=1;i<=6;i++){
     W.box('dormTile',286.74,Y+(H-.72)*i/6-.376,25.78,.47,.374,3.17,chalk);
@@ -212,7 +222,8 @@ export function makeTiledCourt(W,t){
 }
 
 function gallery(W,Y,H,a,b,depth,pillars,rear=false){
-  const {L,at,box,panel,solid}=plane(W,Y,a,b),pitch=(H-.72)/6;
+  const {L,at,box,panel,solid,underside}=plane(W,Y,a,b),pitch=(H-.72)/6;
+  const left=!rear&&a[1]===18.4;
   const wall=depth-.15,edge=L/2;
   // Shaded wall at the back of the walk. The end gallery runs behind the
   // folded stair. Its two ground-floor doors face out on either side.
@@ -227,12 +238,16 @@ function gallery(W,Y,H,a,b,depth,pillars,rear=false){
     box(edge,y-.31,depth/2,L,.31,depth,'#d0d2cd');
     box(edge,y-.464,wall,L,.325,.279,'#e0e1da');
     for(const u of doorways){
+      // The upper strip lights are visible only through the screens.
+      if(i>1){
+        underside(u,y-.326,depth*.45,1.15,.129,'#8c918e');
+        underside(u,y-.35,depth*.45,1.07,.072,'#fff5e0');
+        continue;
+      }
       box(u,y-.37,depth*.45,1.15,.065,.129,'#8c918e','metal');
       box(u,y-.414,depth*.45,1.07,.044,.072,'#f8f4df','white');
-      if(i===1){
-        const [x,h,z]=at(u,y-.417,depth*.45);
-        W.canopyLamps?.push({x,z,h:h-W.ground(x,z)});
-      }
+      const [x,h,z]=at(u,y-.417,depth*.45);
+      W.canopyLamps?.push({x,z,h:h-W.ground(x,z)});
     }
     if(i===6)continue;
     box(edge,y-.38,wall,L,1.488,.196,chalk);
@@ -245,7 +260,7 @@ function gallery(W,Y,H,a,b,depth,pillars,rear=false){
         panel(l+width/2,y+1.115,wall,width,h,'#ffffff','dormGrille',Math.max(1,Math.round(width/1.24)));
       }
       // Daylight behind the grilles of the landings.
-      panel((l+r)/2,y+.77,.053,w*.86,1.72,rear&&l<1&&i<4?'#c1d7da':'#627577');
+      panel((l+r)/2,y+.77,.053,w*.86,1.72,rear&&l<1&&i>1&&i<4?'#f7ffff':'#565653');
       for(const k of [-1,0,1])panel((l+r)/2+k*w*.271,y+.77,.061,.041,1.72,'#969f9b');
     }
   }
@@ -254,18 +269,19 @@ function gallery(W,Y,H,a,b,depth,pillars,rear=false){
     // final pair of columns towards the covered walk.
     const corner=!rear&&at(u,0,0)[0]>298;
     // The broad face in the left foreground projects past the rail.
-    const extra=a[1]===18.4&&!rear&&u===4.5 ? .32 : 0;
-    const d=corner?wall-.235:wall+extra/2;
-    box(u,-.344,d,.49,H+.344,.478+extra,extra?'#c7c4bc':chalk);
+    const extra=left&&u===4.5?.31:0;
+    const d=extra?1.425:corner?wall-.235:wall;
+    box(u,-.344,d,.49,H+.344,.478+extra,extra?'#b2aca2':chalk);
     solid(u,d,.49,.478+extra);
   }
   for(const u of doorways){
+    if(left&&u<4)continue;
     const w=rear?1.37:1.57;
     panel(u,-.275,.072,w+.18,3.04,'#273a3b');
     for(const sign of [-1,1]){
       const p=u+sign*w*.25;
-      panel(p,-.26,.091,w*.5-.012,2.46,door);
-      panel(p,2.27,.093,w*.5-.036,.421,rear&&u<2&&sign<0?'#e5d4c7':'#56676c');
+      panel(p,-.26,.091,w*.5-.012,2.46,rear&&u>2?'#146061':door);
+      panel(p,2.27,.093,w*.5-.036,.421,rear&&u<2&&sign<0?'#ffe4df':'#3e4845');
       box(u+sign*.071,1.014,.124,.031,.14,.046,alloy,'metal');
     }
     box(u,2.204,.104,.19,.043,.055,alloy,'metal');
@@ -291,9 +307,9 @@ function gallery(W,Y,H,a,b,depth,pillars,rear=false){
     solid(9.816,.259,.53,.432);
     return;
   }
-  if(a[1]===18.4&&!rear){
+  if(left){
     // Low exit pictogram with surface conduit beside the nearest pier.
-    const u=3.716,light='#a3ffbb';
+    const u=3.91,light='#a3ffbb';
     box(u,.382,.072,.38,.151,.056,'#363839','metal');
     panel(u,.395,.104,.35,.127,'#17553e');
     panel(u+.044,.452,.109,.157,.012,light);
@@ -303,14 +319,16 @@ function gallery(W,Y,H,a,b,depth,pillars,rear=false){
     box(u,.534,.061,.018,2.276,.025,'#b8b8b2','metal');
     box(u,2.524,.097,.167,.179,.131,'#aeafa8','metal');
   }
-  // Leave a full-width break in the guard rail for every second bay.
+  // The foreground rail stops short of the exit marker. Leave an open
+  // bay beyond the deep pier and alternate the remaining runs.
   for(const [j,[l,r]] of spans.entries()){
-    if(j%2===0||at(r,0,0)[0]>298)continue;
-    const u=(l+r)/2,w=r-l;
-    box(u,-.27,wall,w,.369,.27,'#d5d2c7');
-    for(const v of [l+.06,u,r-.06])box(v,.088,wall,.047,.812,.053,black,'metal');
-    for(let k=0;k<4;k++)box(u,.218+k*.208,wall,w,.039,.049,black,'metal');
-    solid(u,wall,w,.27);
+    const near=left&&!j;
+    if(!near&&(j%2===0||at(r,0,0)[0]>298))continue;
+    const a=near?r-1.54:l,u=(a+r)/2,w=r-a,d=near?1.71:wall;
+    box(u,-.27,d,w,.369,.27,'#d5d2c7');
+    for(const v of [a+.06,u,r-.06])box(v,.088,d,.047,.812,.053,black,'metal');
+    for(let k=0;k<4;k++)box(u,.218+k*.208,d,w,.039,.049,black,'metal');
+    solid(u,d,w,.27);
   }
 }
 
@@ -334,16 +352,16 @@ function equipment(W){
 
   // Only the yellow edges and the two tiers of this portable rack are in
   // frame. The reverse and the depth of the steel frame are estimates.
-  const X=287.73,Z=24.68,Y=W.ground(X,Z)+tileLift;
+  const X=287.73,Z=24.48,Y=W.ground(X,Z)+tileLift;
   for(const k of [-1,1]){
-    const x=X+k*.521;
-    W.box('metal',x,Y,Z,.056,.038,.825,'#454a47');
-    for(const s of [-1,1])W.box('metal',x+.04*s,Y,Z,.028,1.34,.03,'#646e6c');
-    for(const h of [.59,1.29])W.box('metal',x,Y+h,Z,.035,.035,.694,'#7f8582');
+    const z=Z+k*.521;
+    W.box('metal',X,Y,z,.825,.038,.056,'#454a47');
+    for(const s of [-1,1])W.box('metal',X,Y,z+.04*s,.03,1.47,.028,'#646e6c');
+    for(const h of [.46,1.42])W.box('metal',X,Y+h,z,.694,.035,.035,'#7f8582');
   }
-  for(const h of [.637,1.34]){
-    for(const s of [-1,1])W.box('white',X,Y+h,Z+s*.177,1.246,.055,.363,'#dda855',0,s*.128);
-    W.box('metal',X,Y+h-.03,Z,1.072,.04,.045,black);
+  for(const h of [.51,1.47]){
+    for(const s of [-1,1])W.box('white',X+s*.177,Y+h,Z,.363,.055,1.246,'#dda855',0,0,s*.128);
+    W.box('metal',X,Y+h-.03,Z,.045,.04,1.072,black);
   }
-  W.solid(X,Z,1.17,.822);
+  W.solid(X,Z,.822,1.246);
 }

@@ -7,7 +7,7 @@ import {dormLift,makeDormFacades} from '../academy-dorms.js';
 import {dormCourtLift} from '../dorm-court.js';
 import {schoolDoor} from '../school-door.js';
 import {doorFor,names,openRooms} from '../school-entries.js';
-import {doorsByBlock,entries,southWall,threshold} from '../school-south-plan.js';
+import {doorsByBlock,entries,southWall,threshold,linkX,linkLift,linkPass} from '../school-south-plan.js';
 
 W.setData(data);
 W.prepRoads();
@@ -35,13 +35,31 @@ test('The school survey has one south-room opening per wall in both ring orders'
     }
     for(const p of [outline,outline.slice().reverse()]){
       for(const bands of [[[lo,top]],[[lo,base],[base,top]]]){
-        const edges=[];
+        const edges=[],crossings=[];
         for(const [i,a] of p.entries()){
           const b=p[(i+1)%p.length],dx=b[0]-a[0],dz=b[1]-a[1],len=Math.hypot(dx,dz);
           const n=[-dz/len,0,dx/len],faces=[],batch={quad:(...q)=>faces.push(q)};
           for(const [bottom,upper] of bands)
             southWall(entry,batch,a,b,n,bottom,upper,W.ground,'plaster');
           if(!faces.length)continue;
+          if(block===766&&Math.abs(dx)>Math.abs(dz)){
+            const v=a[1]+dz*(linkX-a[0])/dx,h=W.ground(linkX,v)+linkLift(v);
+            crossings.push(+v.toFixed(3));
+            let area=0;
+            for(const [l,r,t,u,normal] of faces){
+              assert.equal(normal,n);
+              assert.ok((r[0]-l[0])*dx>0&&t[1]>l[1]);
+              for(const q of [l,r,t,u])near(q[2],a[1]+dz*(q[0]-a[0])/dx);
+              area+=Math.abs(l[0]-r[0])*(t[1]-l[1]);
+              if(Math.min(l[0],r[0])<273.9-1e-6&&Math.max(l[0],r[0])>271.5+1e-6){
+                near((l[0]+r[0])/2,linkX);
+                near(Math.abs(r[0]-l[0]),2.4);
+                assert.ok(t[1]<=h+1e-6||l[1]>=h+3-1e-6,'no blocked passage or seam');
+              }
+            }
+            near(area,Math.abs(dx)*(top-lo)-2.4*3);
+            continue;
+          }
           edges.push(i);
           let area=0;
           for(const [l,r,t,u,normal] of faces){
@@ -60,9 +78,30 @@ test('The school survey has one south-room opening per wall in both ring orders'
           near(area,Math.abs(dz)*(top-lo)-1.6*2.35);
         }
         assert.equal(edges.length,1,id);
+        assert.deepEqual(crossings.sort((x,y)=>x-y),block===766?[-11.386,5.5,5.7,18.4]:[]);
       }
     }
   }
+});
+
+test('the through passage has two open thresholds, solid jambs and a continuous tiled surface',()=>{
+  let last;
+  for(let j=0;j<=320;j++){
+    const z=-13.6+j*.1,y=W.ground(linkX,z)+dormLift(linkX,z,W.ground);
+    if(j)assert.ok(Math.abs(last-y)<.001);
+    last=y;
+    if(z< -11.38)continue;
+    for(const s of [-1,1]){
+      assert.equal(linkPass(linkX+s*.8,z,null,W.ground),true);
+      assert.equal(linkPass(linkX+s*.91,z,null,W.ground),false);
+      assert.equal(linkPass(linkX+s*.95,z,y+1.62,W.ground),true);
+      assert.equal(linkPass(linkX+s*1.08,z,y+1.62,W.ground),false);
+    }
+    assert.equal(linkPass(linkX,z,y+2.92,W.ground),false);
+    assert.equal(linkPass(linkX,z,y+.05,W.ground),false);
+    assert.equal(linkPass(275,z,null,W.ground),undefined);
+  }
+  for(const z of [-12,19])assert.equal(linkPass(linkX,z,null,W.ground),undefined);
 });
 
 for(const compact of [true,false])test('One walker crosses the dormitory porticos and Administration stairs, compact='+compact,t=>{

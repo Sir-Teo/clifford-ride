@@ -28,7 +28,7 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact',shots=pr
       for(let i=0;i<n;i++)ride.tick(.05);
       ride.render();
       const {player:b,cam,R}=ride;
-      return {x:b.x,z:b.z,h:b.h,y:cam.position.y-b.y,zoom:cam.zoom,err:R.getContext().getError()};
+      return {x:b.x,z:b.z,h:b.h,y:cam.position.y-b.y,zoom:cam.zoom,fov:cam.fov,aspect:cam.aspect,err:R.getContext().getError()};
     },n);
     const snap=async name=>{
       if(!shots)return;
@@ -103,13 +103,17 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact',shots=pr
       assert.equal(await p.getAttribute('#xueyuan','aria-pressed'),'true',s);
     }
     await p.click('#grounds');
-    for(const [id,k] of [['skylights',.78],['dormpath',.806],['lightwell',.812],['wicket',.88],['bend',.9]]){
+    for(const [id,k] of [['skylights',.962],['dormpath',.806],['lightwell',.812],['wicket',.88],['bend',.9]]){
       await p.click('[data-site="'+id+'"]');
       const start=await tick(12);
       await p.click('#openLens');
       const view=await tick(4);
       assert.equal(view.err,0);
       assert.ok(Math.abs(view.y-1.62)<.001&&Math.abs(view.zoom-k)<.001,id);
+      if(['skylights','dormpath','lightwell'].includes(id)){
+        const width=Math.tan(view.fov*Math.PI/360)*view.aspect;
+        assert.ok(Math.abs(width-Math.tan(31*Math.PI/180)*Math.max(.75,view.aspect))<.001,id);
+      }
       await snap(id);
       await p.click('#lensClose');
       const back=await tick(8);

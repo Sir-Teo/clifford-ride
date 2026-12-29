@@ -113,6 +113,36 @@ test('all Lake View aprons remain inside the estate with upward tiles and closed
   assert.equal(streets.size,23);
 });
 
+test('the compact dorm roof covers the survey cuts and leaves all three courts open',()=>{
+  const t=roofs.find(t=>t.academy===766);
+  for(const p of [t.p,t.p.slice().reverse()]){
+    const {P,I,ni,nv}=build([{...t,p}]).cells.compactRoof;
+    const delta=(l,r,x,z)=>(P[3*r]-P[3*l])*(z-P[3*l+2])-(P[3*r+2]-P[3*l+2])*(x-P[3*l]);
+    const roof=(x,z)=>{
+      for(let i=0;i<ni;i+=3){
+        const [a,b,c]=I.subarray(i,i+3);
+        if([a,b,c].some(k=>Math.abs(P[3*k+1]-t.top)>.001))continue;
+        const d=[delta(a,b,x,z),delta(b,c,x,z),delta(c,a,x,z)];
+        if(Math.min(...d)>=0||Math.max(...d)<=0)return true;
+      }
+      return false;
+    };
+    for(const z of [5.6,23.1,41.5]){
+      assert.equal(roof(262,z),true);
+      assert.equal(roof(282,z),false);
+    }
+    for(const z of [-10,5.6,18])assert.ok(roof(272.7,z));
+    for(let i=0;i<ni;i+=3){
+      const [a,b,c]=I.subarray(i,i+3);
+      const along=[a,b,c].map(k=>P[k*3+2]),height=[a,b,c].map(k=>P[k*3+1]);
+      if(Math.max(...height)-Math.min(...height)<.1)continue;
+      for(const seam of [5.5,5.7,23,23.2,41.4,41.6])
+        assert.ok(along.some(z=>Math.abs(z-seam)>.001),'interior wall at '+seam);
+    }
+    assert.ok(nv<=146,'compact shell used '+nv+' vertices');
+  }
+});
+
 test('the entire compact export including gate panels and garage bays stays within budget',()=>{
   const {mats,cells,walls,night,canopyLamps}=build();
   assert.ok(canopyLamps.length>800&&canopyLamps.length<1350,canopyLamps.length);

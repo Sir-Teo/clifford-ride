@@ -6,6 +6,7 @@ import data from '../data/world.json' with {type:'json'};
 import {dormLift,dormBlocked} from '../academy-dorms.js';
 import {lowerWestY} from '../academy-site.js';
 import {dormWalk} from '../dorm-walk.js';
+import {linkX,linkHalf,linkFront} from '../school-south-plan.js';
 
 W.setData(data);W.prepRoads();
 for(const compact of [true,false])test('Photo 2 path meets the closed gate and arcade in '+(compact?'compact':'full'),()=>{
@@ -23,7 +24,36 @@ for(const compact of [true,false])test('Photo 2 path meets the closed gate and a
   assert.ok(mesh.ni/3>1000&&mesh.ni/3<1800);
   assert.ok(leaves.ni/3>3500&&leaves.ni/3<7000);
   const count=(boxes.length+beams)*12+cylinders+Object.values(batches).reduce((n,b)=>n+b.ni/3,0);
-  assert.ok(count<(compact?11200:12900));
+  assert.ok(count<(compact?10700:12100));
+  // Three separate narrow trunks lie between the tiles and the dorm
+  // wall. The two mature trees flank the view through the shut gate.
+  const saplings=walls.filter(([x,z,w])=>x>266&&x<279&&z> -13.6&&z< -11.7&&w<.2);
+  assert.equal(saplings.length,3);
+  for(let i=1;i<3;i++)assert.ok(saplings[i][0]-saplings[i-1][0]>3);
+  const trunks=walls.filter(([x,z,w,d])=>x>256&&x<259&&w>.36&&w===d);
+  assert.equal(trunks.length,2);
+  assert.ok(trunks.some(([,z])=>z< -16.4)&&trunks.some(([,z])=>z> -12.4));
+  let canopy=0,skirt=0;
+  for(let i=0;i<leaves.nv;i++){
+    const [x,y,z]=leaves.P.subarray(3*i,3*i+3);
+    const h=y-W.ground(x,z);
+    if(Math.abs(x-linkX)<linkHalf-.001&&z> -13.6)assert.ok(h>2.5);
+    if(x<260&&Math.abs(z+14.56)<1.6){
+      assert.ok(h>2.35,'Keep the gap below the trees open');
+      canopy++;
+    }
+    if(x>274&&x<280&&z> -16.5&&z< -15.52&&h<.52)skirt++;
+  }
+  assert.ok(canopy>80&&skirt>100);
+  // The slab extends behind the whole closed gate. Its high edge lies
+  // just below the last tile, even where the lawn slopes sideways.
+  const sill=new Set(),wall=batches.white;
+  for(let i=0;i<wall.nv;i++){
+    const [x,y,z]=wall.P.subarray(i*3,i*3+3);
+    if(Math.abs(x-260.59)<.001&&Math.abs(y-W.ground(x,z)-.046)<.001)sill.add(z);
+  }
+  assert.equal(sill.size,4);
+  assert.ok(Math.max(...sill)-Math.min(...sill)>3.1);
   // The elbow pipe sits against the wall beside the hydrant. The pulls
   // are fixed to the first full-height bars either side of the joint.
   assert.ok(boxes.some(([m,x,y,z,w,h,d,c])=>c==='#914c42'&&d>.8&&x>261.3&&z> -12));
@@ -60,6 +90,8 @@ for(const compact of [true,false])test('Photo 2 path meets the closed gate and a
   const clear=(x,z)=>walls.every(([u,v,w,d])=>
     Math.hypot(Math.max(0,Math.abs(u-x)-w/2),Math.max(0,Math.abs(v-z)-d/2))>.41);
   assert.ok(!clear(261.12,-14.56));
+  for(const x of [linkX-linkHalf,linkX,linkX+linkHalf])for(let z=-14.56;z<linkFront;z+=.1)
+    assert.ok(clear(x,z),'The dorm passage must clear the saplings');
   for(let x=262;x<305;x+=.13){
     assert.equal(dormLift(x,-14.56,W.ground),.057);
     assert.ok(clear(x,-14.56));
