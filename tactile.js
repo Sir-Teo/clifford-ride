@@ -1,7 +1,7 @@
 import {westZebra} from './qingyi-west.js';
 import {jointZebra} from './qingyi-junction.js';
 import {qiRoad,qiZebra} from './qingyi-south.js';
-import {schoolVerge,gardenGates,southRoad,collegeRoad,collegeStripe} from './college-road.js';
+import {schoolVerge,gardenGates,southRoad,collegeRoad,collegeStripe,schoolStreet} from './college-road.js';
 import {springRoad} from './spring-lane.js';
 import {breezeRoad} from './breeze-kerb.js';
 import {yiyunRoad} from './yiyun-parking.js';
@@ -31,6 +31,9 @@ export function zebraCrossings(roads){
     if(road.len<400&&key(road.p[0])===key(road.p.at(-1)))continue;
     const marks=[];
     for(const end of [false,true]){
+      // At the Lakeside Point turn both May 2017 views show a bare
+      // concrete arm. Keep the zebra at the opposite end by 鸿福路.
+      if(end&&schoolStreet(road))continue;
       const node=nodes.get(key(road.p[end?road.p.length-1:0]));
       if(node.arms<3)continue;
       const d=(node.width||8)/2+5;

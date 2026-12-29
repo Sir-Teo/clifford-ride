@@ -5,6 +5,10 @@ export const southRoad=r=>r?.i===4&&r.n==='绿怡南路'&&r.w===10&&r.s&&
   r.p[2]?.join()==='222.8,89.1'&&r.p[3]?.join()==='238.9,89.1'&&r.p[4]?.join()==='415.8,89';
 export const collegeRoad=r=>r?.i===192&&r.n==='学院路'&&r.w===11&&r.s&&
   r.p[5]?.join()==='238.9,89.1'&&r.p[6]?.join()==='238.8,134';
+export const schoolStreet=r=>collegeRoad(r)&&!r.one&&
+  r.p[0]?.join()==='240.4,-590.3'&&r.p[3]?.join()==='239.5,-180.4'&&
+  r.p[4]?.join()==='239.4,-128.1'&&r.p.at(-1)?.join()==='238.3,369.9';
+
 export function collegeGap(r,d,length){
   // The open intersection spans the side drive, too. Stop both lines
   // before the painted triangles and resume after the far teeth.
@@ -25,7 +29,8 @@ export const collegeApron=(x,z)=>x>=245.16&&x<=267&&z>=-315&&z<=-302.5;
 export const schoolVerge=roads=>gardenGates(roads)&&roads[409]?.p[0]?.join()==='239.4,-128.1'&&
   roads[409].p.at(-1).join()==='239.5,-180.4'&&roads[635].p[8]?.join()==='222.1,-124.7'&&
   [629,637,639,638,641,640,643,642].every((i,j)=>roads[i]?.p?.some(p=>p.join()===roads[635].p[9-j]?.join()));
-export const schoolParking=(x,z)=>x>=244.58&&x<=253.25&&(z>=-265&&z<=-197||z>=-107&&z<=-50);
+export const schoolParking=(x,z)=>x>=244.58&&x<=253.25&&(
+  z>=-393&&z<=-325||z>=-265&&z<=-197||z>=-107&&z<=-50||z>=-43&&z<=56);
 
 // South dormitory gate. Retain the footway clear of the angled stalls.
 export const dormFront=roads=>southRoad(roads[4])&&roads[9]?.n==='福荫路'&&roads[9].w===8.5&&

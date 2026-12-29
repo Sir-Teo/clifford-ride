@@ -1,0 +1,10 @@
+# Lower Elementary gymnasium
+
+The bilingual elementary [facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) labels two photographs **Lower Elementary Gymnasium**. These show a separate setting from the badminton hall.
+
+* The [court-level view](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i682fd0b4b9c0ade7/version/1789630139/image.jpg) anchors the amber surface with overlapping white, dark and red lines, green portable basket, vertical teal wall pads, athletic posters, high windows, open roof trusses, dark ducts, pendant lights, recessed viewing window and black display.
+* The [elevated view toward the stage](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i6aa15e07e0a9b81b/version/1789630139/image.jpg) locates three parallel badminton layouts relative to the centre circle and raised platform. The stage has a painted school entrance under a blue sky with a Chinese flag above it. The wall banners, cart and mats at left, and mobile standards at right are based on this photo.
+
+Both images inform an original model. All lettering, sports graphics, flag, and the illustrated school entrance are drawn locally. The photographs and people in them are absent from the game. Room and fixture dimensions are estimates based on image proportions and court geometry. The unseen end wall and second basket are inferred by symmetry. The number, placement and finish of the doors, fixtures, stage supports, signs, and stored equipment, small wording and translations, and the viewing heights are illustrative. The room uses independent local coordinates and does not fix a building footprint or floor number in the estate.
+
+The five viewpoints share eight draw calls and 26,438 triangles. Five local canvas textures total 364,801 pixels before mipmaps. A small filtered mask antialiases painted court lines at shallow angles without needing a large court bitmap. Full and compact Chrome renders, position and index checks, and scene disposal checks covered all five viewpoints and the extra alpha mask.

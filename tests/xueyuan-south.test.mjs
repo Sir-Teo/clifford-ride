@@ -93,7 +93,7 @@ test('upper Yihu excludes each unsupported generated car together with its bay',
 
 for(const compact of [true,false])test('road triangles cover lake and school approaches in '+(compact?'compact':'full'),()=>{
   const batch=[192,635,620,624,717].map(i=>roads[i]);
-  for(const key of ['road','lane','kerb','pave','plain','paint'])W.mats[key]=new T.MeshBasicMaterial();
+  for(const key of ['road','lane','kerb','pave','plain','paint','laneIron'])W.mats[key]=new T.MeshBasicMaterial();
   W.roads.splice(0,W.roads.length,...batch);
   W.makeRoads([],compact);
   const scene=new T.Scene();

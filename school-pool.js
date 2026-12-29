@@ -5,20 +5,25 @@ import {poolWalls,poolTrees} from './academy-site.js';
 import {MeshStandardMaterial,Vector2} from './lib/three.module.min.js';
 
 const X=345.8,Z=-261,w=25,d=50,left=375,back=386,north=-257,south=-216;
-const cream='#e8e1d2',steel='#487f82',silk='#9ca8a8',grey='#b4a891';
+const cream='#e8e1d2',steel='#438787',silk='#9ca8a8';
 const poolY=g=>g(359,-236)+.125;
 
 function poolTiles(g){
   const h=1024;
   // The lane lines lie below the highlights of the water normal map.
-  g.fillStyle='#75c2d7';g.fillRect(0,0,512,h);
+  g.fillStyle='#379fbe';g.fillRect(0,0,512,h);
   for(let i=0;i<32;i++){
-    g.fillStyle=i%2?'#70bed3':'#79c5d8';
+    g.fillStyle=i%2?'#3298bc':'#389ec0';
     g.fillRect(i*16,0,16,h);
   }
-  g.fillStyle='rgba(28,113,144,.32)';
+  g.fillStyle='rgba(28,113,144,.19)';
   for(let i=0;i<512;i+=5.12)g.fillRect(i,0,.64,h);
   for(let i=0;i<1024;i+=5.12)g.fillRect(0,i,512,.64);
+  for(let i=0;i<26;i++){
+    g.fillStyle='rgba(0,53,91,.028)';
+    g.fillRect(i,0,1,h);g.fillRect(511-i,0,1,h);
+    g.fillRect(0,i,512,1);g.fillRect(0,h-1-i,512,1);
+  }
   for(let i=0;i<10;i++){
     const u=(i+.5)*51.2;
     g.fillStyle='#134971';g.fillRect(u-2.3,40,4.6,h-80);
@@ -26,33 +31,94 @@ function poolTiles(g){
   }
 }
 
+function start(W,y,x,z,s,j){
+  const u=z+s*.288;
+  W.cyl('metal',x,y+.086,u,.164,.047,'#556068',10);
+  W.cyl('metal',x,y+.122,u,.102,.361,'#707c81',10);
+  W.box('metal',x,y+.43,u,.41,.046,.37,'#80898b');
+  W.box('white',x,y+.471,u,.604,.114,.683,'#eae4d4',0,-.077*s);
+  W.box('plain',x,y+.584,u,.565,.014,.634,'#d9d5c8',0,-.077*s);
+  W.box('metal',x,y+.199,z-s*.125,.468,.038,.041,silk);
+  for(const a of [-1,1]){
+    // Backstroke grip on the water side. Leave the short return below
+    // the tilted slab, with room to hold the bar beside the pedestal.
+    W.box('metal',x+.212*a,y+.23,z-s*.124,.036,.109,.039,silk);
+    W.box('metal',x+.212*a,y+.317,z+s*.01,.038,.036,.289,silk);
+    W.box('metal',x+.13*a,y+.317,z+s*.224,.197,.036,.198,silk);
+    const p=(v,h)=>[x+.303*a,y+h,u-a*v];
+    W.buf('swimNumber',x,z).quad(p(-.051,.486),p(.051,.486),p(.051,.569),p(-.051,.569),
+      [a,0,0],[[j/10,0],[(j+1)/10,0],[(j+1)/10,1],[j/10,1]],[1,1,1]);
+  }
+}
+
+// Reflect the two facing school wings and the steps into the specular
+// part of the existing water material. Rays terminate on four local planes.
+// No additional camera, scene draw or framebuffer is needed.
+export function poolReflection(m){
+  m.onBeforeCompile=s=>{
+    s.vertexShader='varying vec2 swimPoint;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      swimPoint=position.xz;
+    `);
+    s.fragmentShader='varying vec2 swimPoint;\n'+s.fragmentShader.replace('#include <lights_fragment_maps>',`
+      #include <lights_fragment_maps>
+      #if defined(USE_ENVMAP) && defined(RE_IndirectSpecular)
+        vec3 ray=inverseTransformDirection(reflect(-geometryViewDir,geometryNormal),viewMatrix);
+        vec3 eye=inverseTransformDirection(-geometryViewDir,viewMatrix);
+        vec3 dir=mix(eye*vec3(1.,-1.,1.),ray,.54);
+        // Nearest side of the courtyard. The steps face west, classrooms
+        // east, International Building south and the low wing north.
+        vec2 limit=mix(vec2(335.4,-279.5),vec2(380.5,-193.),step(vec2(0.),dir.xz));
+        vec2 hit=abs(limit-swimPoint)/max(abs(dir.xz),vec2(.0001));
+        bool across=hit.x<hit.y;
+        float dist=min(hit.x,hit.y);
+        vec2 xy=swimPoint+dist*dir.xz;
+        float h=dist*dir.y;
+        bool stands=across&&dir.x>0.;
+        bool low=!across&&dir.z>0.;
+        float reach=across?abs(xy.y+236.)-20.5:abs(xy.x-367.5)-29.;
+        float height=stands?6.35:low?9.8:21.9;
+        float wall=(1.-smoothstep(height-.15,height+.16,h))*(1.-smoothstep(0.,.28,reach));
+        float u=across?(xy.y+269.)*.1:(xy.x-367.5)/9.2+.5;
+        float window=1.-smoothstep(.255,.29,abs(fract(u+.5)-.5));
+        float pane=1.-smoothstep(1.08,1.2,abs(mod(h,3.6)-1.91));
+        vec3 finish=mix(vec3(.59,.65,.68),mix(vec3(.124,.36,.34),vec3(.058,.147,.192),pane),window);
+        if(stands)finish=mix(vec3(.42,.39,.33),vec3(.64,.65,.55),smoothstep(.48,.66,fract(h/.308)));
+        float grazing=1.-smoothstep(.04,.91,-eye.y);
+        radiance*=mix(vec3(.56,.75,.88),finish,wall*grazing);
+      #endif
+    `);
+  };
+  return m;
+}
+
 function competitionPool(W,y){
   if(W.mats&&!W.mats.lapWater){
     const [c,g]=W.cv(512,1024);
     poolTiles(g);
-    W.mats.lapWater=new MeshStandardMaterial({map:W.tx(c),normalMap:W.waterMat.normalMap,
-      normalScale:new Vector2(.18,.17),roughness:.11,metalness:.13,envMapIntensity:1.19});
+    const [strip,q]=W.cv(480,40);
+    q.fillStyle='#eae4d4';q.fillRect(0,0,480,40);
+    q.fillStyle='#1b3447';q.font='bold 36px sans-serif';q.textAlign='center';
+    for(let j=0;j<10;j++)q.fillText(j+1,24+48*j,33);
+    W.mats.swimNumber=new MeshStandardMaterial({map:W.tx(strip),roughness:.75});
+    W.mats.lapWater=poolReflection(new MeshStandardMaterial({map:W.tx(c),normalMap:W.waterMat.normalMap,
+      normalScale:new Vector2(.18,.17),roughness:.11,metalness:.13,envMapIntensity:1.45}));
   }
   const plane=W.buf('lapWater',X,Z);
   plane.quad([X,y,Z],[X,y,Z+d],[X+w,y,Z+d],[X+w,y,Z],
     [0,1,0],[[0,0],[0,1],[1,1],[1,0]],[1,1,1]);
   const box=(x,h,z,a,b,c,t,m='plain',ry=0,rx=0)=>W.box(m,x,y+h,z,a,b,c,t,ry,rx);
   W.solid(X+w/2,Z+d/2,w+1.5,d+1.55);
-  // Lane floats, starting platforms and metal steps at the ends of the pool.
+  // The published pool photographs show unobstructed water above
+  // dark floor lines. The lane ropes have been taken in.
   for(const s of [-1,1]){
     const x=X+w*(1+s)/2,z=Z+d*(1+s)/2;
     box(x+s*.185,-.19,Z+25,.37,.283,50.6,'#c3d6d4');
     box(x+s*.45,.07,Z+25,.19,.02,50.72,silk,'metal');
     box(X+12.5,-.19,z+s*.172,25,.283,.344,'#c3d6d4');
     box(X+12.5,.065,z+s*.49,25,.025,.265,silk,'metal');
-    for(let j=0;j<10;j++){
-      const u=X+1.25+2.5*j;
-      box(u,.084,z+s*.37,.31,.351,.32,'#637f89','metal');
-      box(u,.42,z+s*.295,.64,.085,.77,'#d6e4e7','white',0,-.085*s);
-      box(u,.492,z+s*.296,.57,.02,.69,'#80b7cb','plain',0,-.085*s);
-    }
-    for(let j=1;j<10;j++)box(X+j*2.5,.007,z-s*2.45,.05,.03,4.9,'#ce6441');
-    for(const v of [-255,-217])for(const a of [-.265,.265]){
+    for(let j=0;j<10;j++)start(W,y,X+1.25+2.5*j,z,s,j);
+    for(const v of [-259.7,-236,-212.3])for(const a of [-.265,.265]){
       const u=x+s*.235;
       for(const side of [-1,1])W.cyl('metal',u+side*.32,y+.058,v+a,.031,.56,silk,8);
       for(let i=0;i<8;i++){
@@ -62,8 +128,6 @@ function competitionPool(W,y){
       }
     }
   }
-  for(let i=1;i<10;i++)
-    box(X+2.5*i,.007,Z+25,.05,.027,40.2,i===4||i===6?'#dcc477':'#3e86ac');
 }
 
 function bleachers(W,y){
@@ -103,13 +167,69 @@ function bleachers(W,y){
   }
 }
 
+function poolEquipment(W,y){
+  for(const [x,z] of [[374.46,-257.63],[374.46,-215.43]]){
+    W.solid(x,z,.48,.48);
+    W.box('plain',x,y-.08,z,.46,.324,.46,'#b1aba0');
+    W.cyl('metal',x,y+.227,z,.126,14.42,silk,9,.078);
+    for(let j=0;j<20;j++){
+      const a=j%2?1:-1;
+      W.box('metal',x,y+3.44+j*.403,z+.142*a,.034,.032,.31,'#7c8283');
+    }
+    for(const h of [11.92,13.64]){
+      W.box('metal',x,y+h,z,.128,.126,3.12,steel);
+      for(const s of [-1,1]){
+        W.box('metal',x-.11,y+h+.116,z+s*1.4,.41,.215,.34,'#707878',0,0,.67);
+        W.box('metal',x-.282,y+h-.018,z+s*1.4,.029,.188,.315,'#e8e7da',0,0,.67);
+      }
+    }
+  }
+  for(const z of [-255.42,-244.35,-217.89]){
+    // Furled blue fabric tied over the raised observation chair.
+    const x=372.08;
+    W.solid(x,z,.966,.827);
+    for(const s of [-1,1])for(const a of [-1,1]){
+      W.cyl('metal',x+s*.305,y-.043,z+a*.303,.024,1.34,silk,6);
+      W.box('metal',x+s*.305,y-.042,z+a*.303,.114,.031,.11,steel);
+    }
+    for(const h of [.27,.53,.79,1.05])W.box('metal',x+.305,y+h,z,.078,.047,.629,silk);
+    W.box('plain',x,y+1.238,z,.653,.077,.682,'#84bcc0');
+    W.cyl('metal',x+.303,y+1.24,z,.028,2.16,silk,7);
+    W.cyl('plain',x+.303,y+2.458,z,.363,.857,'#363748',9,.04);
+    W.cyl('metal',x+.303,y+2.843,z,.23,.059,'#5e6477',9,.195);
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4;
+      W.cyl('plain',x+.303+.251*Math.cos(a),y+2.386,z+.251*Math.sin(a),.091,.32,
+        i%2?'#43445b':'#282f43',5,.012);
+    }
+  }
+  // The arched covers project into the service walk at the rear of the
+  // stand. Keep the strip beside the return building open.
+  for(const z of [-250.26,-222.71]){
+    for(let i=-2;i<=2;i++){
+      const a=.28*i;
+      W.box('metal',386.69+.85*Math.sin(a),y+1.56+.85*Math.cos(a),z,.255,.062,4.98,'#558b86',0,0,-a);
+    }
+    for(const s of [-1,1])W.box('metal',386.68,y+2.09,z+s*2.33,.96,.085,.077,steel);
+  }
+}
+
 export function makeSchoolPool(W){
   const y=poolY(W.ground);
   W.patch(341.5,-268.5,389,-200.5,16,(g,w,d)=>{
-    g.fillStyle='#dfcfb8';g.fillRect(0,0,w,d);
-    g.fillStyle='rgba(123,87,64,.35)';
-    for(let x=0;x<w;x+=.55)g.fillRect(x,0,.027,d);
-    for(let z=0;z<d;z+=.55)g.fillRect(0,z,w,.027);
+    g.fillStyle='#bcb3a7';g.fillRect(0,0,w,d);
+    for(const x of [0,4.55,29.1]){
+      const breadth=x===0?4.55:x===4.55?24.55:5.05;
+      for(let j=0;j<25;j++){
+        g.fillStyle=j%2?'#c9bbb4':'#b2ad9f';
+        g.fillRect(x,j*2.75,breadth,1.36);
+      }
+    }
+    g.fillStyle='rgba(87,74,69,.55)';
+    for(let x=0;x<w;x+=.275)g.fillRect(x,0,.023,d);
+    for(let z=0;z<d;z+=.275)g.fillRect(0,z,w,.023);
+    g.fillStyle='#7ca3b1';
+    g.fillRect(X-341.5-.66,Z+268.5-.634,26.32,51.268);
     for(const x of [3,30.45])for(let z=5.8;z<59;z+=.13){
       g.fillStyle='#776e60';g.fillRect(x,z,.32,.042);
     }
@@ -117,7 +237,7 @@ export function makeSchoolPool(W){
     // centimetres under the coping to avoid paving over distant lanes.
     g.clearRect(X-341.5-.1,Z+268.5-.1,25.2,50.2);
   },.079);
-  competitionPool(W,y);bleachers(W,y);
+  competitionPool(W,y);bleachers(W,y);poolEquipment(W,y);
   for(const [x,z,dx,dz,n]of poolWalls){
     for(let i=0;i<=n;i++){
       const a=x+i*dx,b=z+i*dz;

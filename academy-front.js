@@ -13,20 +13,34 @@ const paint={
 // Pairs of stalls interleaved with the beds in the 2017 views. Positive
 // indices face into the school, negative ones face the road. Zero is vacant.
 const courts=[
+  // The trees divide short groups of cars in front of the recreation
+  // wing. Leave a longer planted interval between the two groups.
+  {lo:-393,hi:-325,pairs:[
+    [-387,3,'ink',1,'silver'],[-377.8,-1,'pearl',-1,'ash'],[-368.8,1,'ink',1,'silver'],
+    [-351.1,-3,'ruby',1,'ink'],[-341.43,1,'pearl',-1,'silver'],[-332.6,3,'ash',1,'ink']]},
   {lo:-265,hi:-197,pairs:[
     [-260.1,-1,'silver',0],[-249.6,3,'pearl',1,'ruby'],[-240.6,-2,'silver',0],
     [-230.1,1,'ash',4,'pearl'],[-219.5,0,null,-1,'ink'],[-210.3,1,'pearl',-2,'silver'],
     [-201.5,3,'silver',0]]},
   {lo:-107,hi:-50,pairs:[
     [-102.1,0,null,-2,'ash'],[-93.2,0,null,1,'ink'],[-84.1,1,'silver',-1,'ink'],
-    [-75.1,3,'silver',1,'rose'],[-66.5,-3,'pearl',0],[-56.5,5,'silver',1,'pearl']]}
+    [-75.1,3,'silver',1,'rose'],[-66.5,-3,'pearl',0],[-56.5,5,'silver',1,'pearl']]},
+  // East side opposite the last villa gardens. Leave islands of shade
+  // between groups, with empty slots opening to the path behind them.
+  {lo:-43,hi:56,pairs:[
+    [-37.5,0,null,-1,'pearl'],[-25.1,-1,'ash',1,'silver'],[-14.3,1,'ink',-1,'pearl'],
+    [-3.5,1,'ruby',1,'ink'],[6.3,-1,'silver',0],[17.9,0,null,-1,'ash'],
+    [28.6,1,'ash',1,'silver'],[39.1,-1,'pearl',1,'pearl'],[49.3,-1,'ink',0]]}
 ];
 const bedWidth=2.86;
 // Relocate the surveyed trees from the wheel tracks into the dividers.
 // The new clipped hedges replace only shrubs on the two paved shoulders.
 export function schoolPlant(t){
-  if(t.k!==0&&t.k!==2)return false;
+  if(t.k!==0&&t.k!==2&&t.k!==3)return false;
   if(!schoolParking(t.x,t.z))return false;
+  // The four poles on the front path already align with planted dividers.
+  // Seat them inside the hedge so that the entire strip remains usable.
+  if(t.k===3){t.x=246.87;return false}
   if(t.k===2)return true;
   const {pairs,lo,hi}=courts.find(r=>t.z>=r.lo&&t.z<=r.hi);
   const slot=pairs.find(([z])=>Math.abs(z-t.z)<bedWidth+.51);

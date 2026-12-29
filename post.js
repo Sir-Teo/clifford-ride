@@ -97,6 +97,41 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
     {...U,dayAir:0,shaftWeight:0,shafts:null,filterGlints:false,showers:false,reflections:null,t:main.texture,aot:ao.texture,bl:up[0]?.texture??null,ex:1,aerial:0,aoK:.95,hz:.0016,sat:.96,con:.18,asp:1,sv:new T.Vector3(),glow:new T.Color(),lift:new T.Vector3(.005,.005,.006),lakeUp:new T.Vector3(),toW:new T.Matrix3(),streetSky:null,streetEye:new T.Vector3()});
   if(compact)mOut.defines.COMPACT=1;
   const pass=(m,t)=>{q.material=m;R.setRenderTarget(t);R.render(S,C)},v2=new T.Vector2();
+  const occlusion=()=>{
+    mAO.uniforms.px.value.set(1/main.width,1/main.height);
+    pass(mAO,ao);
+    mBl.uniforms.t.value=ao.texture;
+    mBl.uniforms.d.value.set(1/ao.width,0);
+    pass(mBl,ao2);
+    mBl.uniforms.t.value=ao2.texture;
+    mBl.uniforms.d.value.set(0,1/ao.height);
+    pass(mBl,ao);
+  };
+  // Indoor views reuse the existing colour, depth and occlusion buffers.
+  // No outdoor weather, bloom chain or further full-size render targets.
+  let roomFinish;
+  const roomShader=`
+    uniform sampler2D picture,shade;
+    uniform vec2 px;
+    uniform float strength;
+    float light(vec3 c){return dot(c,vec3(.299,.587,.114));}
+    void main(){
+      vec3 c=texture2D(picture,u).rgb;
+      float a=light(texture2D(picture,u+px*vec2(-1.,-1.)).rgb);
+      float b=light(texture2D(picture,u+px*vec2(1.,-1.)).rgb);
+      float d=light(texture2D(picture,u+px*vec2(-1.,1.)).rgb);
+      float e=light(texture2D(picture,u+px).rgb);
+      vec2 t=vec2((a+b)-(d+e),(b+e)-(a+d));
+      if(dot(t,t)>.026){
+        vec2 dir=normalize(t)*px*.66;
+        vec3 along=.5*(texture2D(picture,u+dir).rgb+texture2D(picture,u-dir).rgb);
+        c=mix(c,along,.52);
+      }
+      float dark=texture2D(shade,u).r;
+      c*=mix(1.,dark,strength);
+      gl_FragColor=vec4(c,1.);
+      #include <colorspace_fragment>
+    }`;
   return{main,out:mOut.uniforms,ao:!compact||hdr,
     setStreetSky({data,width,height}){
       const tex=new T.DataTexture(data,width,height,T.RGFormat);
@@ -105,6 +140,22 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
       mOut.uniforms.streetSky.value=tex;
     },
     size(){R.getDrawingBufferSize(v2);const{x,y}=v2;main.setSize(x,y);for(const t of[ao,ao2])t.setSize(Math.max(1,Math.floor(x/(compact?3:2))),Math.max(1,Math.floor(y/(compact?3:2))));let w=x,h=y;for(let i=0;i<N;i++){w=Math.max(2,w>>1);h=Math.max(2,h>>1);dn[i].setSize(w,h);up[i]?.setSize(w,h)}},
+    renderRoom(scene,camera){
+      roomFinish??=mat(roomShader,{picture:main.texture,shade:ao.texture,
+        px:new T.Vector2(),strength:this.ao?.64:0});
+      const auto=R.info.autoReset;
+      R.info.autoReset=false;R.info.reset();
+      R.setRenderTarget(main);R.render(scene,camera);
+      if(this.ao){
+        const projection=camera.projectionMatrix.elements;
+        U.nf.set(camera.near,camera.far);
+        U.tn.set(1/projection[0],1/projection[5]);
+        occlusion();
+      }
+      roomFinish.uniforms.px.value.set(1/main.width,1/main.height);
+      pass(roomFinish,null);
+      R.info.autoReset=auto;
+    },
     render(scene,sun){const auto=R.info.autoReset;R.info.autoReset=false;R.info.reset();R.setRenderTarget(main);R.render(scene,cam);
       // All passes share these vectors. Use the actual projection, including
       // optical zoom, when reconstructing view-space depth and reflections.
@@ -118,7 +169,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
         pass(reflection,sheen);
         mOut.uniforms.reflections.value=sheen.texture;
       }
-      if(this.ao){mAO.uniforms.px.value.set(1/main.width,1/main.height);pass(mAO,ao);mBl.uniforms.t.value=ao.texture;mBl.uniforms.d.value.set(1/ao.width,0);pass(mBl,ao2);mBl.uniforms.t.value=ao2.texture;mBl.uniforms.d.value.set(0,1/ao.height);pass(mBl,ao)}
+      if(this.ao)occlusion();
       let src=main;for(let i=0;i<N;i++){mDn.uniforms.t.value=src.texture;mDn.uniforms.d.value.set(.5/src.width,.5/src.height);mDn.uniforms.th.value=i?0:1.6;pass(mDn,dn[i]);src=dn[i]}
       let u=dn[N-1];for(let i=N-2;i>=0;i--){mUp.uniforms.t.value=u.texture;mUp.uniforms.b.value=dn[i].texture;mUp.uniforms.d.value.set(1/u.width,1/u.height);pass(mUp,up[i]);u=up[i]}
       const o=mOut.uniforms;

@@ -35,6 +35,7 @@ import {starCars} from './shan-star-parking.js';
 import {qiCorner,qiBay} from './qingyi-south.js';
 import {climbCars,climbShade} from './shan-climb-parking.js';
 import {canReverse} from './road-direction.js';
+import {collegeVerges,vergeTraffic} from './college-verges.js';
 import {collegeGates,gatePlant} from './college-gates.js';
 import {academyFront,schoolPlant} from './academy-front.js';
 import {shadeLift,southRow} from './luyi-east-parking.js';
@@ -183,6 +184,7 @@ import {academyBlocked,academyLift} from './academy-site.js';
 import {dormCourtBlocked,dormCourtLift} from './dorm-court.js';
 import {dormBlocked,dormLift} from './academy-dorms.js';
 import {academyPlazaBlocked} from './academy-plaza.js';
+import {schoolLink,schoolTour} from './school-tour.js';
 import {academyLook} from './academy-ride.js';
 import {enterRamp,tunnelStep} from './hongfu-route.js';
 import {jinshanVerge,jinshanVergeAt} from './jinshan-verge.js';
@@ -946,6 +948,8 @@ if(atDormGate)eastGarden.push(...dormGate(compactSite(S)));
 const atShade=D.equ&&southRow(W.roads);
 if(D.qiBays)qiCorner(compactSite(S));
 if(atShade)eastGarden.push(...shadeGarden(compactSite(S)));
+const collegeItems=collegeVerges(compactSite(S));
+eastGarden.push(...collegeItems);
 const atCuihu=D.equ&&cuihuFit(W.roads);
 if(atCuihu)eastGarden.push(...cuihuGates(compactSite(S)));
 if(D.springLane)springStreet(compactSite(S));
@@ -1641,7 +1645,11 @@ for(const f of veh)if(!f.bus){
 }
 const dodge=parkedAvoidance(thingH,gateLane),carAngles=new T.Euler();
 function spawn(f,x,z,any){resetTurns(f);f.braking=f.wait=0;for(let k=0;k<40;k++){const r=VR[trafficRandom()*VR.length|0];if(f.bus&&r.w<6.4)continue;const d=trafficRandom()*r.len,p=W.at(r,d),e=Math.hypot(p[0]-x,p[1]-z);if(e>(any?25:130)&&e<520){f.r=r;f.d=d;f.dir=!canReverse(r,d)||trafficRandom()<.5?1:-1;f.v=f.sp;f.x=null;return}}f.r=null;f.x=f.z=null}
-const laneOffset=(r,z,o)=>r===schoolRoad?(atCuihu&&z>0?cuihuTraffic(z,o):carriageOffset(z,o)):W.tunnel?W.tunnel.jinshanOffset(r,z,o):o;
+const laneOffset=(r,z,o)=>{
+  if(r!==schoolRoad)return W.tunnel?W.tunnel.jinshanOffset(r,z,o):o;
+  const offset=atCuihu&&z>0?cuihuTraffic(z,o):carriageOffset(z,o);
+  return collegeItems.length?vergeTraffic(z,offset):offset;
+};
 function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batch];if(!f.r||Math.hypot((f.x??x)-x,(f.z??z)-z)>600)spawn(f,x,z);if(!f.r){m.setMatrixAt(f.i,mx.makeScale(0,0,0));continue}
     const water=weather.wet.value;
     let lim=Math.min(f.sp*(1-.16*water),turnSpeed(f,advance,trafficRandom)),waitingForWalker=false;
@@ -1724,7 +1732,8 @@ const rideFov=cam.fov;
 if(gardenHash==='#garden'){cam.fov=gardenFov;cam.updateProjectionMatrix()}
 const overview={x:0,z:0,d:2350,yaw:.32,p:.62};
 const siteLook=hash=>surveyLook(hash,ground,D.box)||photoLook(hash,ground)||landmarkLook(hash,ground,W.metroSite,W.tunnel)||(D.yuzheng&&yuzhengLook(hash,ground))||(D.kangyi&&kangyiLook(hash))||(D.hujing&&hujingLook(hash))||((hash==='#northwing'?annex:D.huoli)&&huoliLook(hash))||(D.academy&&gardenLook(hash))||(D.fuyi&&fuyiLook(hash))||(mall&&wonderlandLook(hash))||(terminal&&terminalLook(hash))||(D.waterClub&&clubLook(hash))||(D.mingwang&&mingwangLook(hash))||(D.oldYard&&yardLook(hash))||(D.hospitalNorth&&hospitalLook(hash))||(D.academy&&academyLook(hash))||(D.office&&officeLook(hash));
-let sitePreset=mapTarget?.d?mapTarget:siteLook(location.hash);
+const roomStart=D.academy&&schoolLink(location.hash);
+let sitePreset=mapTarget?.d?mapTarget:siteLook(roomStart?'#courtyard':location.hash);
 if(sitePreset?.fov){cam.fov=sitePreset.fov;cam.updateProjectionMatrix()}
 const viewMin=()=>{
   if(atGarden)return sitePreset?.minD??6;
@@ -1863,6 +1872,7 @@ $('gardenMap').onclick=()=>{
 // ---------- input
 const key={};let joy=null;const cvs=$('view'),ptr=new Map();let moved=0,pinch=0;
 addEventListener('keydown',e=>{
+  if(tour.active)return;
   if(document.body.classList.contains('clearPhoto')){
     document.body.classList.remove('clearPhoto');
     if(e.key==='Escape')return;
@@ -2189,6 +2199,9 @@ function ui(){
   if(!$('airTools').hidden)tiltLabel();
   $('gardenStop').hidden=!garden;
   panUI();
+  for(const id of ['placeSchool','photoSchool','rideSchool'])$(id).textContent=lang==='zh'?'参观英校':'School tour';
+  $('placeSchool').hidden=!D.academy;
+  $('photoSchool').hidden=!D.academy||!['#administration','#upperschool','#lowerschool','#schoolgate'].includes(stopHash);
   $('photoViews').textContent=lang==='zh'?'实景视角':'Photo views';
   if(inPhotos)$('gardenStop').querySelector('b').textContent=lang==='zh'?'祈福新邨 · 实景视角':'Clifford Estates';
   $('gardenRide').textContent=stopHash&&inPhotos?(lang==='zh'?'附近骑行':'Ride nearby'):stopHash&&schoolStop?(lang==='zh'?'沿校外骑行':'Ride past school'):stopHash?(lang==='zh'?'骑行康怡三街':'Ride 3rd Street'):lang==='zh'?'骑行十八街':'Ride 18th Street';
@@ -2256,6 +2269,13 @@ function words(){
   $('credits').querySelector('summary').textContent=lang==='zh'?'制作与来源':'Credits';
   ui();
 }
+const tour=schoolTour({$,PO,compact,bookmark,resetInput,language:()=>lang,
+  sound:on=>{if(AC&&snd)(on?AC.resume():AC.suspend())}});
+for(const id of ['placeSchool','photoSchool','rideSchool'])$(id).onclick=()=>{
+  if(fly||paused||!D.academy)return;
+  menu.closePlaces();
+  tour.open(stopHash==='#lowerschool'?1:0);
+};
 let paused=false;
 function pause(v) {
   paused=v;
@@ -2287,6 +2307,7 @@ function hud(){
   const key=[bike.x,bike.z,bike.h,lang,finds?.got.size,bike.on?.r?.i].join();
   if(key===miniKey)return;
   miniKey=key;
+  $('rideSchool').hidden=!D.academy||bike.x<226||bike.x>399||bike.z< -401||bike.z>61;
   const i=Math.floor(bike.x/24),j=Math.floor(bike.z/24);
   if(i!==miniX||j!==miniZ){
     miniX=i;miniZ=j;
@@ -2399,6 +2420,7 @@ function gardenFraming(){
 let bufferWidth=0,bufferHeight=0,bufferRatio=0,resizeTimer;
 function size(){
   clearTimeout(resizeTimer);
+  tour.resize();
   if(graphicsLost||innerWidth<1||innerHeight<1)return;
   const ratio=drawingRatio(innerWidth,innerHeight,devicePixelRatio,compact,maxSize)*resolution.scale;
   // A change of viewpoint can alter the lens without changing the canvas.
@@ -2442,6 +2464,11 @@ function frame(){
   if(graphicsLost)return;
   requestAnimationFrame(frame);
   const raw=clock.getDelta();
+  if(tour.active){
+    resolution.reset();
+    if(!document.hidden)tour.render();
+    return;
+  }
   if(paused||document.hidden){
     resolution.reset();
     return;
@@ -2636,6 +2663,7 @@ performance.mark('L-life');finds=makeFinds({S,W,LM:{inBld,roadGap},items,nearRoa
   }
   performance.mark('compiled');PO.render(S,sdir);performance.mark('first');
   checkGraphics();
+  if(roomStart){tour.open(...roomStart);tour.render()}
   requestAnimationFrame(frame);
   setTimeout(()=>{
     if(graphicsLost)return;

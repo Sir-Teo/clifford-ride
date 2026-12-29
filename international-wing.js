@@ -2,7 +2,7 @@
 // The original shell, courtyard cut and ground datum remain.
 const white='#f1f2ee',shade='#d4dada',teal='#428990',silver='#b8c4c6',stone='#bdc0b9';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
-const crest=(g,w,h)=>{
+export const crest=(g,w,h)=>{
   g.translate(w/2,h/2);
   for(const [r,c] of [[.46,'#365891'],[.404,'#efefdf'],[.34,'#5075a3']]){
     g.fillStyle=c;g.beginPath();g.arc(0,0,w*r,0,Math.PI*2);g.fill();

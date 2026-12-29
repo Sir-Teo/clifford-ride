@@ -49,6 +49,12 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
     if(seen.has(id))return;
     seen.add(id);
     p.en||=p.zh;
+    // Keep the existing ride and exterior camera bookmarks independent.
+    // A classroom reconstruction has no surveyed eye or map coordinates.
+    if(!p.photo&&(p.zh==='祈福英语实验学校'||p.start==='#schoolcourt')){
+      p.tour='#school/classroom';
+      p.alias=(p.alias||'')+' school tour Clifford School tour 参观英校 祈福英校 校园参观';
+    }
     p.key=normalize(p.en+' '+p.zh+' '+(p.alias||''));
     p.start||=pinStarts[p.zh];
     p.photo||=nearbyPhoto[p.start];

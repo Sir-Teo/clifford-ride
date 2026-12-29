@@ -130,3 +130,38 @@ test('the separate ring light on 学院路 sits above the garage in the balcony 
   const u=360*(1+q.x),v=640*(1-q.y);
   assert.ok(q.z<1&&Math.hypot(u-539,v-361)<10,[u,v].join(','));
 });
+
+test('western lane stencils use a single small atlas and compose with court lighting',async()=>{
+  const {trackPaint}=await import('../school-sports.js');
+  const {MeshStandardMaterial,Texture}=await import('../lib/three.module.min.js');
+  const m=new MeshStandardMaterial(),digits=[],texture=new Texture();
+  let freed=false;
+  texture.addEventListener('dispose',()=>freed=true);
+  const base=m.customProgramCacheKey();
+  trackPaint({material:m},{
+    cv(w,h){
+      assert.ok(w*h<=24576);
+      return [{},{fillText:(...args)=>digits.push(args),clearRect(){}}];
+    },
+    tx:()=>texture
+  });
+  assert.equal(digits.length,8);
+  for(const [i,[n,x,y]] of digits.entries()){
+    assert.equal(n,i+1);
+    assert.equal(x,24+i*48);
+    assert.ok(y>0&&y<64);
+  }
+  const {lightCourt}=await import('../court-lighting.js');
+  const {PlaneGeometry}=await import('../lib/three.module.min.js');
+  const lamps=[];
+  lightCourt({material:m,geometry:new PlaneGeometry(1,1)},lamps,[[253.1,-510.5]],24.5,.92);
+  assert.equal(lamps[0][0],m);
+  const program={uniforms:{},vertexShader:'#include <begin_vertex>',fragmentShader:'#include <map_fragment>\n#include <emissivemap_fragment>'};
+  m.onBeforeCompile(program);
+  assert.equal(program.uniforms.trackDigits.value,texture);
+  assert.notEqual(m.customProgramCacheKey(),base);
+  assert.ok(program.fragmentShader.includes('stripe=trackInk'));
+  assert.ok(program.fragmentShader.includes('totalEmissiveRadiance*=vCourtBeam'));
+  m.dispose();
+  assert.ok(freed);
+});

@@ -206,6 +206,8 @@ button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
 #mapNotice:not([hidden]){color:#a04320}
 .mapText:has(#mapNotice:not([hidden])) #locDetail{display:none}
 #explorer #mapPhoto{padding:0;color:var(--accent);background:var(--light)}
+#explorer #mapPhoto.tour{font-size:13px;padding:0 8px;max-width:66px;white-space:normal;line-height:1.08}
+#explorer #mapPhoto.tour svg{display:none}
 #explorer #mapCycle{color:var(--accent);font-size:14px}
 #explorer #rideHere{background:var(--accent);color:#fff;padding:0 17px}
 #explorer #rideHere svg{width:23px;height:21px}
@@ -247,11 +249,63 @@ body[data-map-recovery="no-webgl"] #explorer:not(.cycling) #mapCycle{background:
   .mapCredit{bottom:calc(var(--bottom) + 65px)}
 }
 
+/* Keep the school tour on the same WebGL canvas. */
+body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
+#schoolTour,#schoolTour::backdrop{background:transparent}
+#schoolTour{position:fixed;inset:0;border:none;margin:0;padding:0;height:100%;width:100%;max-width:none;max-height:none;color:white;user-select:none}
+#roomDrag{position:absolute;inset:0;outline:none;cursor:grab;touch-action:none}
+#roomDrag:active{cursor:grabbing}
+#schoolTour header{position:absolute;top:max(14px,env(safe-area-inset-top));left:var(--ride-left);right:var(--ride-right);display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
+#schoolTour footer{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));left:0;right:0;display:grid;justify-items:center;gap:7px;pointer-events:none}
+#schoolTour button,.roomTitle,.roomBar{pointer-events:auto}
+#schoolTour button{width:44px;height:44px;background:transparent;display:grid;place-items:center;padding:0;flex:none;border-radius:50%}
+.roomBar,.roomTitle,#schoolTour #leaveRoom,#schoolNote{background:#113d35f2;box-shadow:0 2px 12px #12271f29;border:1px solid #fff3}
+#schoolTour button:hover,#schoolTour #leaveRoom:hover{background:#2a6b5a}
+#schoolTour svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none}
+.roomTitle{border-radius:17px;padding:8px 12px 5px;position:relative}
+.roomTitle::after{content:"";position:absolute;right:16px;bottom:19px;width:6px;height:6px;border:solid #cfecdc;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+#roomSchool{display:block;font-weight:600;font-size:12px;letter-spacing:.035em;color:#b4e6cd;margin-left:4px}
+#roomName{appearance:none;padding:0 20px 0 4px;font:600 17px/1.4 Outfit,"PingFang SC",sans-serif;max-width:100%;min-height:32px;background:transparent;border:none;color:white;cursor:pointer}
+#roomName option{background:#123b31}
+.roomBar{display:flex;align-items:center;gap:4px;border-radius:27px;padding:3px}
+.roomBar div{display:grid;text-align:center;min-width:103px;font-weight:600;font-variant-numeric:tabular-nums}
+#roomHelp{font-size:12px;font-weight:400;color:#d6e9e0}
+#schoolNote{border-radius:15px;font-size:12px;padding:3px 11px}
+#rideSchool{pointer-events:auto;border-radius:20px;min-height:38px;padding:0 16px;margin-top:5px;font-size:14px;background:#174838}
+@media(max-width:420px){
+  #roomName{font-size:14px}
+  #schoolNote{font-size:11px}
+}
+@media(max-height:440px){
+  #schoolTour footer{display:flex;justify-content:center;bottom:max(6px,env(safe-area-inset-bottom))}
+  #schoolNote{display:none}
+}
 </style>
 </head>
 <body>
 <canvas id="view" tabindex="0" aria-label="3D view of the estate"></canvas>
 <div id="pins"></div>
+<template id="roomTemplate">
+<dialog id="schoolTour" aria-labelledby="roomSchool">
+  <div id="roomDrag" tabindex="0" role="application"></div>
+  <header>
+    <div class="roomTitle">
+      <small id="roomSchool"></small>
+      <select id="roomName"></select>
+    </div>
+    <button id="leaveRoom" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
+  </header>
+  <footer>
+    <div class="roomBar">
+      <button id="prevRoomView" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></svg></button>
+      <div><output id="viewNumber" aria-live="polite"></output><small id="roomHelp"></small></div>
+      <button id="nextRoomView" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></svg></button>
+      <button id="resetRoom" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button>
+    </div>
+    <small id="schoolNote"></small>
+  </footer>
+</dialog>
+</template>
 <aside id="gardenStop" hidden>
   <div><b>绿怡花园18街2号</b>
     <div id="panControls" hidden>
@@ -269,6 +323,7 @@ body[data-map-recovery="no-webgl"] #explorer:not(.cycling) #mapCycle{background:
       <option value="#garden"></option>
     </select></label></div>
   <div class="actions">
+    <button type="button" id="photoSchool" aria-haspopup="dialog" hidden></button>
     <button type="button" id="gardenRide"></button>
     <button type="button" id="gardenMap"></button>
   </div>
@@ -303,7 +358,7 @@ body[data-map-recovery="no-webgl"] #explorer:not(.cycling) #mapCycle{background:
   </div>
   <div class="mapCredit"><span id="mapScale"></span><a href="https://www.openstreetmap.org/copyright" rel="license">© OpenStreetMap</a></div>
 </section>
-<div id="hud" hidden><canvas id="mini" width="264" height="264"></canvas><div><div id="street"></div><div id="zone"></div>
+<div id="hud" hidden><canvas id="mini" width="264" height="264"></canvas><div><div id="street"></div><div id="zone"></div><button type="button" id="rideSchool" aria-haspopup="dialog" hidden></button>
 </div></div>
 <div id="airAim" aria-hidden="true" hidden></div>
 <div id="airTools" hidden>
@@ -364,6 +419,7 @@ body[data-map-recovery="no-webgl"] #explorer:not(.cycling) #mapCycle{background:
       <button id="areaMode" aria-controls="placeList" aria-pressed="true"></button>
       <button id="streetMode" aria-controls="streetList" aria-pressed="false"></button>
       <button type="button" id="photoViews"></button>
+      <button type="button" id="placeSchool" aria-haspopup="dialog"></button>
     </div>
     <div class="startList" id="placeList"></div>
     <div class="startList" id="streetList" hidden></div>

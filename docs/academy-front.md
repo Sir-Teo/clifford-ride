@@ -1,6 +1,6 @@
 # 学院路 by the school and 绿怡花园
 
-From [the school gate](../index.html#survey/238/-162/104/2/88/2.2), ride south across the yellow triangles to the [white garden gate](../index.html#survey/235/-127/302/-7/78/2.2) and the crossing. Farther south [look towards the sports fields](../index.html#survey/240/-84/99/-6/77/2.26). The new fence, posts and planting sit more than 365 m inside the mapped boundary. These are interior garden and school entrances. The [northern booth](school-garage.md) and its island are unchanged.
+From [the school gate](../index.html#survey/238/-162/104/2/88/2.2), ride south across the yellow triangles to the [white garden gate](../index.html#survey/235/-127/302/-7/78/2.2) and the crossing. Farther south [look towards the sports fields](../index.html#survey/240/-84/99/-6/77/2.26). The new fence, posts and planting sit more than 365 m inside the mapped boundary. These are interior garden and school entrances. The [northern booth](school-garage.md) now has [planted ends](xueyuan-road.md).
 
 ## Observed on 3 May 2017
 
@@ -11,7 +11,7 @@ From [the school gate](../index.html#survey/238/-162/104/2/88/2.2), ride south a
 
 ## Fit, estimates and checks
 
-The two tables use stations 433.5 and 481.5 on road 192. Station 468.5 keeps both raised warning strips clear of the turn into 409. The crossing uses the existing lane width. Temporary centre cones and posts are omitted to keep the ride line open. One generated car moves 12.4 m along the same western kerb. The fence follows the east edge of the gardens, joining the [section at 十三街](college-gates.md).
+The two tables use stations 433.5 and 481.5 on road 192. Station 468.5 keeps both raised warning strips clear of the turn into 409. The crossing uses the existing lane width. The [学院路 centre divider](xueyuan-road.md) leaves breaks at the crossing and both driveways. One generated car moves 12.4 m along the same western kerb. The fence follows the east edge of the gardens, joining the [section at 十三街](college-gates.md).
 
 The exact bay limits, car mix, plant spacing, barrier dimensions and the assignment of discs to the nearest side streets are estimates. The signs are visual. Routing, starts and road geometry are unchanged. Thirteen paired spaces include 19 cars. A concrete strip at the front clears walkers and a second one runs behind the vehicles. The compact and full renderers reuse the same pavers and surface height. Tests compare the actual tyre contact points on both detailed vehicle meshes to the generated triangles.
 

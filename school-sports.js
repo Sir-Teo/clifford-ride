@@ -35,27 +35,85 @@ function arc(g,x,z,r,a=0,b=2*PI,fill){
   g.stroke();
 }
 
+// The lane stripe is ~0.2 texels wide on the compact field. Evaluate the
+// paint at the fragment instead. Only the numbered stencil needs an image.
+export function trackPaint(surface,env){
+  if(!surface?.material)return;
+  const [c,g]=env.cv(384,64);
+  g.fillStyle='#fff';g.font='900 55px sans-serif';g.textAlign='center';
+  for(let j=0;j<8;j++){
+    g.fillText(j+1,24+48*j,52);
+    if(j>0)g.clearRect(23+48*j,0,1.75,64);
+  }
+  const numbers=env.tx(c),m=surface.material;
+  const base=m.onBeforeCompile,key=m.customProgramCacheKey();
+  m.addEventListener('dispose',()=>numbers.dispose());
+  m.onBeforeCompile=(s,renderer)=>{
+    base.call(m,s,renderer);
+    s.uniforms.trackDigits={value:numbers};
+    s.vertexShader='varying vec2 trackPoint;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+      #include <begin_vertex>
+      trackPoint=position.xz-vec2(305.5,-491.5);
+    `);
+    s.fragmentShader=`
+      varying vec2 trackPoint;
+      uniform sampler2D trackDigits;
+      float trackInk(float dist,float halfWidth,float pixel){
+        float k=clamp(pixel,.0001,1.);
+        return clamp((halfWidth+.5*k-abs(dist))/k,0.,min(1.,2.*halfWidth/k));
+      }
+    `+s.fragmentShader.replace('#include <map_fragment>',`
+      #include <map_fragment>
+      const float laneM=${laneWidth.toFixed(10)};
+      float bandM=46.5-length(vec2(trackPoint.x,max(abs(trackPoint.y)-40.,0.)));
+      float sideM=trackPoint.x+46.5;
+      float stopM=trackPoint.y-40.;
+      vec2 dp=fwidth(trackPoint);
+      float stripe=trackInk(bandM-laneM*clamp(floor(.5+bandM/laneM),0.,8.),.032,fwidth(bandM));
+      // The view towards the sports hall shows lane 8 on the right.
+      // Each dash sits in the middle of one lane, short of the next stripe.
+      if(sideM>=0.&&sideM<8.*laneM&&abs(stopM)<4.){
+        float u=sideM/laneM,id=floor(u);
+        float dx=fract(u)-.5;
+        stripe=max(stripe,trackInk(stopM,.036,dp.y));
+        float d=clamp(floor(.5-stopM),1.,3.);
+        stripe=max(stripe,min(trackInk(stopM+d,.025,dp.y),trackInk(dx*laneM,.37,dp.x)));
+        vec2 cell=vec2(.5-dx*1.36,.5+(stopM+.50)/1.10);
+        if(min(cell.x,cell.y)>.09&&max(cell.x,cell.y)<.91){
+          vec2 uv=vec2((7.-id+cell.x)/8.,cell.y);
+          stripe=max(stripe,texture2D(trackDigits,uv).a);
+        }
+      }
+      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.78,.674,.59),stripe);
+    `);
+  };
+  m.customProgramCacheKey=()=>key+'-track-paint';
+}
+
+// 400 m measured 30 cm out from the kerb on a 93 x 173 m oval.
+const laneWidth=(46.5+.30-(400-2*80)/(2*PI))/8;
+
 function pitch(g,w,d){
   // Fit a 400 m inner measuring line (30 cm from the kerb) to the existing oval.
-  const lane=(w/2+.30-(400-2*(d-w))/(2*PI))/8;
+  const lane=laneWidth;
   function oval(i){
     g.beginPath();g.roundRect(i,i,w-2*i,d-2*i,w/2-i);
   }
   // Dark red run-off beyond the bend, inside the rectangular deck.
   g.fillStyle='#622630';g.fillRect(0,0,w,d);
   oval(0);g.fillStyle='#833432';g.fill();
-  g.lineWidth=.084;g.strokeStyle='#f1dace';
-  for(let i=0;i<=8;i++){oval(i*lane);g.stroke()}
+  // A faint value change between adjacent rolled strips remains visible
+  // beyond the distance at which individual paint lines resolve.
+  for(let i=0;i<=8;i++){
+    oval(i*lane);g.fillStyle=i%2?'#843632':'#813330';g.fill();
+  }
+  g.lineWidth=.076;g.strokeStyle='#f1dace';
   for(let i=0;i<8;i++){
-    // Staggered sprint starts and the common finish.
+    // Staggered starts on the other side of the southern bend.
     const r=w/2-(i+.5)*lane,a=(7-i)*lane*2*PI/r;
     const tick=R=>[w/2+R*Math.cos(a),d-w/2+R*Math.sin(a)];
     line(g,...tick(r-lane/2),...tick(r+lane/2));
-    const u=(i+.5)*lane;
-    g.fillStyle=white;g.textAlign='center';g.font='bold .78px sans-serif';
-    g.fillText(String(8-i),u,w/2+1.5);
   }
-  line(g,0,w/2,8*lane,w/2);
   g.save();oval(8*lane);g.clip();
   g.fillStyle='#823330';g.fillRect(0,0,w,d);
   g.translate(w/2,d/2);
@@ -347,6 +405,7 @@ export function makeSchoolSports(env,data){
       flood(env,x,y,z,-side);
     }
   }
+  trackPaint(field,env);
   lightCourt(field,env.night,masts,24.5,.92);
   eastDeck(env,y);
   for(const [x,z,X,Z,east] of [[355.9,-580,396.4,-406.5,true],[341,-388,392,-336.9,false]]){

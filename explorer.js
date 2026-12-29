@@ -44,17 +44,18 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
   }
   const photo=$('mapPhoto');
   photo.onclick=()=>{
-    if(!selected?.photo||cycle.rider)return;
+    const target=selected?.tour||selected?.photo;
+    if(!target||cycle.rider)return;
     // A street or park pin can open a scene some distance from its label.
     // Keep the camera eye available even if 3D never reaches its first frame.
-    const eye=places.cameras.get(selected.photo);
+    const eye=selected.tour?selected:places.cameras.get(target);
     try{
       sessionStorage.setItem('clifford-map-zoom',String(view.s));
       if(eye)sessionStorage.setItem('clifford-camera-origin',JSON.stringify({
-        photo:eye.photo,position:viewHash('explore',eye.x,eye.z,view.s)
+        photo:target,position:viewHash('explore',eye.x,eye.z,view.s)
       }));
     }catch{}
-    open3D(selected.photo);
+    open3D(target);
   };
   const pointers=new Map();
   let beforeRide,rolling=false;
@@ -111,8 +112,10 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     const distance=start?Math.round(Math.hypot(start.x-x,start.z-z)):0;
     const detail=distance>8?t('Ride starts '+distance+' m away','骑行起点距此 '+distance+' 米'):
       t('Panyu, Guangzhou','广州 · 番禺');
-    photo.hidden=!selected?.photo;
-    photo.querySelector('span').textContent=selected?.photo==='#pan18'?t('Panorama','全景转拍'):t('View scene','查看实景');
+    photo.hidden=!(selected?.photo||selected?.tour);
+    photo.classList.toggle('tour',!!selected?.tour);
+    photo.querySelector('span').classList.toggle('screenReader',!selected?.tour);
+    photo.querySelector('span').textContent=selected?.tour?t('School tour','参观英校'):selected?.photo==='#pan18'?t('Panorama','全景转拍'):t('View scene','查看实景');
     photo.title=photo.textContent;
     $('locName').textContent=selected?.caption?.[lang()]||title;
     $('locName').title=title;

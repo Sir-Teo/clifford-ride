@@ -1,6 +1,7 @@
 // Clifford School's northern athletics deck. See docs/school-garage.md.
 // Both the pitch decal and the street frontage share this absolute datum.
 import {schoolHongfu,schoolEntryPlant,schoolEntryLift} from './school-hongfu.js';
+import {dividerLaneX} from './school-divider.js';
 import {approachLaneX} from './school-approach.js';
 import {boothPrint,boothTree,exitRailSigns} from './xueyuan-booth.js';
 import {canopyEnds} from './canopy-ends.js';
@@ -267,8 +268,9 @@ const readers=[{x:centre+.49,z:-525.63,side:-1},{x:centre-.49,z:-521.27,side:1}]
 // put the bicycle on the centreline, inside the new traffic island.
 // Snapshot the travel direction on entry, with traffic keeping right.
 export function schoolLaneX(x,z,heading){
-  if(z<north-3.5)return approachLaneX(x,z,heading);
-  if(z>south+3.5||Math.abs(x-centre)>1.65)return x;
+  if(z<north-3.5&&(z<north-10.5||Math.cos(heading)>-.84))return approachLaneX(x,z,heading);
+  if(z>south+7.4)return dividerLaneX(x,z,heading);
+  if(Math.abs(x-centre)>1.65)return x;
   return centre+(Math.cos(heading)<0?-2.2:2.2);
 }
 

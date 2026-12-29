@@ -4,7 +4,7 @@ import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {campusLayout} from '../campus-layout.js';
 import {academyModel,academyWall,academyMap,academyBlocked,academyLift,poolTrees,poolWalls} from '../academy-site.js';
-import {makeAcademyHall} from '../academy-hall.js';
+import {makeAcademyHall,academyBlock} from '../academy-hall.js';
 import {makeSchoolPool} from '../school-pool.js';
 import {ShapeUtils,Vector2} from '../lib/three.module.min.js';
 
@@ -125,7 +125,7 @@ function top(academy){
 function fixture(){
   const boxes=[],planes=[],signs=[],solids=[],patches=[],cylinders=[];
   const cutouts=[];
-  const ctx={clearRect:(...a)=>cutouts.push(a),fillRect(...rect){assert.ok(rect.every(Number.isFinite))}};
+  const ctx={fillText(){},clearRect:(...a)=>cutouts.push(a),fillRect(...rect){assert.ok(rect.every(Number.isFinite))}};
   const env={lin:W.lin,ground:W.ground,mats:{},waterMat:{normalMap:{}},
     cv:(w,h)=>[{width:w,height:h},ctx],tx:c=>c,tops:ids.map(top),
     box:(...args)=>boxes.push(args),cyl:(...args)=>cylinders.push(args),
@@ -221,7 +221,12 @@ test('the trees beside the hall stand inside the hedges and clear the track',()=
     assert.ok(y<W.ground(x,z)&&h>8);
     assert.ok(f.solids.some(([a,b,w,d])=>Math.abs(x-a)+r<w/2&&Math.abs(z-b)+r<d/2));
   }
-  const leaves=f.planes.filter(([m])=>m==='hallSpray');
+  const leaves=f.planes.filter(([m,a])=>m==='hallSpray'&&a[2]<-350);
+  const east=f.planes.filter(([m,a])=>m==='hallSpray'&&a[2]>=-350);
+  assert.ok(east.length>170);
+  for(const [,a,b,c,d] of east)for(const [x,y,z] of [a,b,c,d]){
+    assert.ok(x>312&&x<332&&y>33&&z>-326.72&&z<-320.55,[x,y,z].join());
+  }
   assert.ok(leaves.length>500);
   for(const [,a,b,c,d] of leaves){
     for(const [,y,z] of [a,b,c,d])assert.ok(z>-404.5&&z<-397.4&&y>28);
@@ -365,4 +370,65 @@ test('riding from the pool deck to the wing follows the nosing and landing smoot
   }
   assert.equal(academyLift(381.125,-208.03,W.ground,null,null),0);
   assert.equal(academyLift(381.125,-205,W.ground,null,lo),.079);
+});
+
+test('each starting block has a mounted grip and a lane number on both sides',()=>{
+  const f=fixture();
+  makeSchoolPool(f.env);
+  const labels=f.planes.filter(([m])=>m==='swimNumber');
+  const pedestals=f.cylinders.filter(([, , , ,r,h])=>r===.102&&h===.361);
+  const grips=f.boxes.filter(([, , , ,w,h,d])=>w===.468&&h===.038&&d===.041);
+  assert.equal(labels.length,40);
+  assert.equal(pedestals.length,20);
+  assert.equal(grips.length,20);
+  for(const [,x,,z] of pedestals){
+    const i=Math.round((x-347.05)/2.5);
+    const sides=labels.filter(([,a,b])=>Math.abs(a[0]-x)<.32&&close((a[2]+b[2])/2,z));
+    assert.deepEqual(sides.map(q=>q[5][0]),[-1,1]);
+    for(const q of sides)assert.deepEqual(q[6].map(p=>p[0]),[i/10,(i+1)/10,(i+1)/10,i/10]);
+    assert.ok(grips.some(([,u,,v])=>u===x&&Math.abs(v-z)<.42&&Math.abs(v+236)<25));
+  }
+  // Both ends retain open routes to the poolside wing and the west aisle.
+  for(const [x,z] of [[373.45,-216],[373.45,-249],[378,-209],[344,-232],[387.5,-247]]){
+    assert.ok(f.solids.every(([u,v,w,d])=>Math.abs(x-u)>w/2+.39||Math.abs(z-v)>d/2+.39));
+  }
+  const masts=f.cylinders.filter(([, , , ,r,h])=>r===.126&&h>14);
+  assert.equal(masts.length,2);
+  for(const [,x,,z] of masts)assert.ok(f.solids.some(([u,v])=>x===u&&z===v));
+});
+
+test('the school accepts either surveyed winding, retaining altered shells',()=>{
+  for(const i of [5773,5774,5775,5776,5778,5779]){
+    const t=top(i);
+    assert.ok(academyBlock(t,current));
+    assert.ok(academyBlock({...t,p:t.p.slice().reverse()},current));
+    assert.ok(!academyBlock({...t,p:t.p.with(0,[t.p[0][0]+.01,t.p[0][1]])},current));
+    assert.ok(!academyBlock({...t,floors:t.floors+1},current));
+    assert.ok(!academyBlock(t,before));
+  }
+});
+
+test('the western ramp rises to the adjacent door and clears two handrails',()=>{
+  const f=fixture(),base=top(5774).lo;
+  makeAcademyHall(f.env);
+  const decks=f.planes.filter(([m,a,b,c,d,n])=>m==='plain'&&close(a[2],-326.21)&&close(b[2],-324.45)&&n[1]>.95);
+  assert.equal(decks.length,2);
+  const [,a,b,c,d]=decks[0];
+  assert.ok(c[1]>b[1]+1.16&&close(c[1],base+1.13)&&close(c[1],d[1]));
+  assert.ok(close(a[1],b[1])&&close(decks[1][1][1],c[1])&&close(decks[1][3][1],c[1]));
+  const clear=(x,z)=>f.solids.every(([u,v,w,h])=>Math.abs(x-u)>w/2+.35||Math.abs(z-v)>h/2+.35);
+  for(const [,l,,,r] of decks)for(let j=0;j<=100;j++){
+    const t=j/100,x=l[0]+(r[0]-l[0])*t;
+    for(const z of [-325.63,-325.27,-324.96]){
+      const y=W.ground(x,z)+academyLift(x,z,W.ground,base);
+      assert.ok(close(y,l[1]+(r[1]-l[1])*t));
+      if(x<297.27)assert.ok(clear(x,z),[x,z].join());
+    }
+  }
+  for(const z of [-325.32,-325.74,-326.07]){
+    assert.ok(clear(295.62,z));
+    assert.ok(close(W.ground(295.62,z)+academyLift(295.62,z,W.ground,base),base+1.13));
+  }
+  assert.ok(f.signs.some(([t,x,y,z,r,w,h,o])=>!t&&x===304.3&&y>base+5.42&&typeof o.draw==='function'));
+  for(const x of [283,295,303,317,324,330])for(const z of [-318.4,-320.2])assert.ok(clear(x,z));
 });

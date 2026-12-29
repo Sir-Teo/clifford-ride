@@ -1,0 +1,287 @@
+// Clifford School gym, inside the vault on 5773. Survey fit, gallery links
+// and limits of the reconstruction are in docs/badminton.md.
+import {DoubleSide,MeshLambertMaterial,RepeatWrapping,Vector3} from './lib/three.module.min.js';
+
+export const hallViews=[
+  [322.8,36.21,-361,302,7,67],
+  [310.8,36.06,-380,331,5,70],
+  [299.8,36.2,-392.24,178,4,64],
+  [282.45,36.13,-376.6,58,7,66],
+  [276.25,36.28,-359.3,49,3,66],
+  [319.4,36.02,-376.7,269,18,73]
+];
+
+const X=299.8,Y=34.4,Z=-376.6;
+const rows=[-9.5,9.5],courts=[-17,-8.5,0,8.5,17],windows=[-11.65,0,11.65];
+const point=(x,h,z)=>[X+x,Y+h,Z+z];
+const uv=[[0,0],[0,1],[1,1],[1,0]];
+const steel='#6f7577',coal='#353938',silver='#b0b5af',white='#efece3';
+
+// The ground reflections, hanging-light pools, perimeter shadow and floor
+// seams stay below 1 MiB, even in the full profile. Court lines are geometry.
+function finish(W,w,h,draw){
+  const canvas=W.cv(w,h),g=canvas.getContext('2d');
+  draw(g,w,h);
+  return W.tx(canvas);
+}
+function floor(g,w,h){
+  g.scale(w/50,h/40);g.translate(25,20);
+  g.fillStyle='#679185';g.fillRect(-25,-20,50,40);
+  for(let i=0;i<20;i++){
+    g.fillStyle=i%2?'#f5fffa07':'#151c3005';
+    g.fillRect(-25,-20+i*2,50,2);
+    g.fillStyle='#21292222';g.fillRect(-25,-20+i*2,50,.045);
+  }
+  const light=(x,z,a,b,tone)=>{
+    g.save();g.translate(x,z);g.scale(a,b);
+    const c=g.createRadialGradient(0,0,0,0,0,1);
+    c.addColorStop(0,tone);c.addColorStop(1,'#0000');
+    g.fillStyle=c;g.fillRect(-1,-1,2,2);g.restore();
+  };
+  for(const x of windows){
+    light(x,-17,6.9,16,'#e7f8ffac');
+    light(x,-17,3.9,8,'#faffff81');
+  }
+  for(let i=-20;i<24;i+=5)for(let j=-16;j<=16;j+=5.4)light(i,j,4.8,5.4,'#ffffda2b');
+  for(const s of [-1,1]){
+    const edge=(x,z)=>{
+      const c=g.createLinearGradient(x,z,x*.85,z*.85);
+      c.addColorStop(0,'#15221897');c.addColorStop(.19,'#15221837');c.addColorStop(1,'#15221800');
+      g.fillStyle=c;g.fillRect(-25,-20,50,40);
+    };
+    edge(s*25,0);edge(0,s*20);
+    for(const x of windows)for(const t of [-1,1])light(x+t*3.42,s*19.8,1.1,.98,'#192527bb');
+    for(const x of courts)for(const z of rows){
+      light(x+s*3.5,z,.95,.39,'#040f1485');
+      light(x+s*3.5,z,.58,.17,'#050607b8');
+    }
+  }
+  let n=5773;
+  const rand=()=>((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296);
+  for(let i=0;i<15000;i++){
+    g.fillStyle=i&1?'#13161d10':'#f8fff615';
+    g.fillRect(49*rand()-24.5,39*rand()-19.5,.12,.084);
+  }
+}
+
+function finishes(W){
+  const add=(name,options)=>W.mats[name]=new MeshLambertMaterial({vertexColors:true,...options});
+  add('gymFloor',{map:finish(W,512,410,floor)});
+  add('gymPaint',{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+  add('gymWindow',{emissive:0xdff6ff,emissiveIntensity:.81});
+  add('gymLamp',{emissive:0xfff5e4,emissiveIntensity:1.75});
+  const net=finish(W,32,32,g=>{
+    g.fillStyle='#fff';g.fillRect(0,0,32,2);g.fillRect(0,0,2,32);
+  });
+  net.wrapS=net.wrapT=RepeatWrapping;
+  add('gymThread',{map:net,side:DoubleSide,transparent:true,depthWrite:false});
+  const tile=finish(W,128,128,(g,w,h)=>{
+    g.fillStyle='#fff';g.fillRect(0,0,w,h);
+    g.fillStyle='#e8e8e4';g.fillRect(0,0,w,1);g.fillRect(0,0,1,h);
+    g.fillRect(0,64,w,1);
+    g.fillStyle='#aeadab';
+    for(let i=0;i<128;i+=4)for(let j=0;j<128;j+=4)g.fillRect(i+2,j+2,1,1);
+  });
+  tile.wrapS=tile.wrapT=RepeatWrapping;
+  add('gymTile',{map:tile});
+}
+
+function fabric(W){
+  const box=(x,h,z,w,b,d,col,m='plain')=>W.box(m,...point(x,h,z),w,b,d,col);
+  const cyl=(x,h,z,r,b,col,n=8,R=r,m='metal')=>W.cyl(m,...point(x,h,z),r,b,col,n,R);
+  const bar=(a,b,w,col,h=w)=>W.beam('metal',new Vector3(...point(...a)),new Vector3(...point(...b)),w,h,col);
+  const rect=(m,q,n,colour,map=uv,shade)=>W.buf(m,X,Z).quad(...q.map(p=>point(...p)),n,map,W.lin(colour),undefined,shade);
+  return {box,cyl,bar,rect};
+}
+
+function courtPaint({rect}){
+  const pad=(x,z)=>[x,.0015,z];
+  rect('gymFloor',[[-25,0,-20],[-25,0,20],[25,0,20],[25,0,-20]],[0,1,0],'#ffffff',[[0,1],[0,0],[1,0],[1,1]]);
+  const line=(a,b,c,d,w=.046,col='#fffbdd')=>{
+    const k=w/(2*Math.hypot(a-c,b-d)),u=(b-d)*k,v=(c-a)*k;
+    rect('gymPaint',[pad(a+u,b+v),pad(c+u,d+v),pad(c-u,d-v),pad(a-u,b-v)],[0,1,0],col);
+  };
+  const ink='#434968',mark=(...p)=>line(...p,.053,ink);
+  const curve=(x,z,r,a=0,b=2*Math.PI)=>{
+    const n=Math.ceil((b-a)*r*3.5),pt=t=>[x+r*Math.cos(t),z+r*Math.sin(t)];
+    for(let i=0;i<n;i++)mark(...pt(a+(b-a)*i/n),...pt(a+(b-a)*(i+1)/n));
+  };
+  for(const x of [-11.65,11.65]){
+    mark(x-7.5,0,x+7.5,0);curve(x,0,1.8);
+    for(const s of [-1,1]){
+      mark(x+s*7.5,-14,x+s*7.5,14);
+      mark(x-7.5,s*14,x+7.5,s*14);
+      mark(x-2.45,s*8.2,x+2.45,s*8.2);
+      curve(x,s*8.2,1.8);
+      const a=Math.acos(6.6/6.75),b=s>0?Math.PI:0;
+      curve(x,s*12.425,6.75,b+a,b+Math.PI-a);
+      for(const r of [-1,1]){
+        mark(x+2.45*r,s*8.2,x+2.45*r,s*14);
+        mark(x+6.6*r,s*(12.425-6.75*Math.sin(a)),x+6.6*r,s*14);
+      }
+    }
+  }
+  for(const x of courts)for(const z of rows)for(const s of [-1,1]){
+    for(const d of [3.05,2.59])line(x+d*s,z-6.72,x+d*s,z+6.72);
+    for(const d of [1.98,5.94,6.7])line(x-3.07,z+d*s,x+3.07,z+d*s);
+    line(x,z+1.98*s,x,z+6.7*s);
+  }
+}
+
+// Portable weighted bases sit outside the doubles lines. The centre of the
+// head tape is 26 mm lower than it is at either post.
+function wheel(rect,x,z,sign){
+  const rim=(i,r,f)=>[x+r*Math.cos(i*Math.PI/5),.087+r*Math.sin(i*Math.PI/5),z+sign*f];
+  for(let i=0;i<10;i++){
+    const n=(i+.5)*Math.PI/5;
+    rect('metal',[rim(i,.086,-.024),rim(i+1,.086,-.024),rim(i+1,.086,.032),rim(i,.086,.032)],
+      [Math.cos(n),Math.sin(n),0],'#272b29');
+    for(const [r,R,f,col] of [[.086,.037,.032,'#232725'],[.037,0,.032,silver],[.086,0,-.024,coal]]){
+      rect('metal',[rim(i,r,f),rim(i+1,r,f),rim(i+1,R,f),rim(i,R,f)],
+        [0,0,sign*Math.sign(f)],col);
+    }
+  }
+}
+
+function games({box,cyl,bar,rect}){
+  for(const x of courts)for(const z of rows){
+    const edge=(i,h=0)=>[x+(i-4)*3.05/4,1.524+.026*((i-4)/4)**2+h,z];
+    for(let i=0;i<8;i++){
+      rect('gymThread',[edge(i,-.76),edge(i+1,-.76),edge(i+1,-.035),edge(i,-.035)],
+        [0,0,1],'#172325',[[0,0],[42,0],[42,40],[0,40]]);
+      box(x+(i-3.5)*3.05/4,edge(i+.5,-.036)[1],z,.765,.038,.014,'#fffde7');
+    }
+    for(const s of [-1,1]){
+      const u=x+3.05*s;
+      box(u+.37*s,.044,z,.84,.104,.32,coal,'metal');
+      box(u+.34*s,.151,z,.65,.026,.28,steel,'metal');
+      box(u+.33*s,.093,z,.27,.058,.332,'#485e95');
+      for(const o of [-1,1]){
+        const t=z+o*.171;
+        box(u+.68*s,.08,t,.162,.087,.035,steel,'metal');
+        wheel(rect,u+.68*s,t,o);
+      }
+      cyl(u,.145,z,.035,1.43,'#e8aa2c');
+      cyl(u,.161,z,.049,.208,'#c18e27');
+      for(const h of [.75,1.48,1.544])cyl(u,h,z,.044,.037,coal);
+      bar([u,.67,z],[u+.61*s,.184,z],.031,'#d39329');
+      bar([u+.746*s,.125,z-.12],[u+.746*s,.125,z+.12],.046,steel);
+    }
+  }
+}
+
+function shell({box,rect}){
+  // Keep the slim upper windows in line with the three outer window bays.
+  for(const s of [-1,1]){
+    const z=s*20;
+    rect('gymTile',[[-25,0,z],[25,0,z],[25,14,z],[-25,14,z]],
+      [0,0,-s],'#ece9e4',[[0,0],[36,0],[36,10],[0,10]],[.66,.66,.53,.53]);
+    rect('gymTile',[[s*25,0,-20],[s*25,0,20],[s*25,14,20],[s*25,14,-20]],
+      [-s,0,0],'#fcf6f3',[[0,0],[28,0],[28,10],[0,10]],[.7,.7,.49,.49]);
+    box(0,0,s*19.965,49.96,2.14,.07,'#d8cbb1');
+    box(s*24.96,0,0,.08,2.14,40,'#d8cbb1');
+    for(const [h,b,col] of [[0,.09,'#777067'],[2.14,.047,'#cac5ba']]){
+      box(0,h,s*19.935,50,b,.12,col);
+      box(s*24.93,h,0,.12,b,40,col);
+    }
+    for(const x of windows){
+      for(const a of [-1,1]){
+        box(x+a*3.41,0,z-s*.29,.78,13.8,.62,'#e4e0d9');
+        box(x+a*3.41,0,z-s*.31,.82,2.13,.624,'#c6b99d');
+        box(x+a*3.41,0,z-s*.314,.828,.091,.633,'#716b60');
+      }
+      if(s>0)continue;
+      for(const [h,H] of [[.92,2.32],[4.81,2.32],[8.7,2.32],[12.05,1.31]]){
+        box(x,h-.095,z+.106,6.14,H+.186,.17,silver,'metal');
+        box(x,h,z+.192,5.97,H,.039,'#d3f4fe','gymWindow');
+        box(x,h-.12,z+.32,6.13,.113,.49,'#c1bab0');
+        for(let j=-3;j<=3;j++)box(x+j*.746,h,z+.236,.04,H,.05,'#849999','metal');
+        for(const a of H>2?[.31,.69]:[.5])box(x,h+a*H,z+.241,6,.041,.062,'#83989b','metal');
+      }
+    }
+    // Flush return around each upper light and the fascia hiding
+    // the terminal ends of the lattice over the clerestory.
+    box(0,11.34,z-s*.219,50,.62,.38,'#544f50','metal');
+    box(0,11.872,z-s*.32,50,.094,.5,steel,'metal');
+    for(const b of [-1,1]){
+      // Tall narrow side lights, green push doors and green exit boxes.
+      const x=s*24.79,u=b*15.17;
+      box(x,0,u,.35,2.57,2.31,'#b2aa9b');
+      box(x-.18*s,0,u,.11,2.33,2.14,'#293d3d');
+      for(const side of [-1,1]){
+        const leaf=u+side*.516;
+        box(x-.25*s,0,leaf,.1,2.263,.992,'#225553','metal');
+        box(x-.307*s,1.29,leaf,.026,.818,.544,steel,'metal');
+        box(x-.329*s,1.328,leaf,.025,.74,.48,'#e4f4ed','gymWindow');
+        box(x-.324*s,.086,leaf,.057,.164,.96,steel,'metal');
+        box(x-.35*s,.948,leaf,.111,.049,.917,silver,'metal');
+      }
+      box(x-.216*s,2.513,u,.173,.277,.623,'#296c55');
+      box(x-.216*s,2.34,u,.078,.087,1.92,silver,'metal');
+      box(x-.311*s,2.56,u-.067,.041,.18,.113,white,'gymWindow');
+      box(x-.311*s,2.631,u+.075,.041,.043,.14,white,'gymWindow');
+      box(x,7.95,b*17.86,.452,3.17,.73,silver);
+      box(x-.24*s,8.01,b*17.86,.062,3.05,.583,'#d7f4fe','gymWindow');
+      for(let j=1;j<5;j++)box(x-.288*s,8+j*.617,b*17.86,.05,.038,.65,steel,'metal');
+    }
+    // Paired conduit running up to the end of the high utility rail.
+    for(const a of [-.074,.074])box(s*24.77,0,-8+a,.082,12.39,.067,steel,'metal');
+    for(let j=0;j<5;j++)box(s*24.767,.8+j*2.62,-8,.1,.043,.29,coal,'metal');
+  }
+  // Folded tan mats and low equipment bench against the window side.
+  for(let i=0;i<3;i++){
+    box(-19.9,.046+i*.121,-19.39,3.24,.123,.92,i===1?'#bd9d68':'#d0ae74');
+    box(-19.9,.056+i*.121,-18.921,3.24,.021,.026,'#9b7d57');
+  }
+  for(const s of [-1,1])box(-19.9+s*1.21,0,-19.43,.067,.079,.96,coal,'metal');
+}
+
+function trusses({box,cyl,bar,rect}){
+  const iron='#393b3d',duct='#636a6f';
+  for(let j=-24;j<=24;j++)box(j,13.889,0,.135,.112,40,'#4b4e50','metal');
+  rect('plain',[[-25,14,-20],[25,14,-20],[25,14,20],[-25,14,20]],[0,-1,0],'#686b6d');
+  // A double lattice hangs from each vaulted roof seam. Brace each
+  // diamond in space as well as along the ceiling plane.
+  for(let x=-25;x<=25;x+=5){
+    const u=x*.98;
+    for(const s of [-1,1]){
+      box(u+s*.26,13.65,0,.076,.091,40,steel,'metal');
+      for(let j=-20;j<20;j+=4)for(const a of [-1,1])
+        bar([u,12.19,j+2],[u+s*.26,13.69,j+2+a*2],.061,iron);
+    }
+    box(u,12.13,0,.119,.135,40,iron,'metal');
+    for(let z=-18;z<19;z+=4)box(u,12.092,z,.2,.23,.212,duct,'metal');
+  }
+  for(let z=-20;z<=20;z+=2){
+    box(0,13.71,z,50,.07,.075,steel,'metal');
+    if(z%4){
+      box(0,12.154,z,50,.083,.081,iron,'metal');
+      for(let x=-24.5;x<24.4;x+=4.9)bar([x,12.2,z],[x+2.45,13.69,z-2],.059,steel);
+    }
+  }
+  for(const x of [-16.9,15.6]){
+    box(x,11.359,0,.33,.39,39.89,duct,'metal');
+    for(let z=-19;z<=20;z+=3){
+      box(x,11.338,z,.369,.421,.064,iron,'metal');
+      box(x,11.68,z,.04,2.01,.043,steel,'metal');
+      for(let j=0;j<5;j++)box(x,11.346,z-.16+j*.067,.264,.022,.031,coal,'metal');
+    }
+    for(let j=0;j<4;j++)box(x+.343+j*.086,11.692,0,.053,.102,39.81,steel,'metal');
+  }
+  for(let x=-20;x<=20;x+=5)for(let j=-3;j<=3;j++){
+    const z=j*5.38;
+    cyl(x,11.433,z,.018,2.34,iron,5);
+    cyl(x,11.223,z,.097,.243,duct);
+    cyl(x,11.078,z,.244,.177,'#b9afa4',10,.095);
+    cyl(x,11.03,z,.229,.05,'#fffde6',10,.237,'gymLamp');
+  }
+}
+
+export function makeBadminton(W){
+  finishes(W);
+  const room=fabric(W);
+  courtPaint(room);
+  shell(room);
+  trusses(room);
+  games(room);
+}

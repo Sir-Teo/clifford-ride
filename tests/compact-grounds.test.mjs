@@ -69,7 +69,11 @@ test('surveyed campuses register real apertures and reuse the compact roof table
     // The uphill court now includes the entrance and the two school wings.
     // Both 祈福半山幼儿园 wings have real windows and an entrance.
     // Both low western buildings in 山泉居 also replace generic shells.
-    assert.equal(roofs.length-blocks.length,877);
+    assert.equal(roofs.length-blocks.length,878);
+    assert.ok(roofs.some(t=>t.academy===5779)&&!blocks.some(t=>t.academy===5779));
+    assert.ok(W.mats.lapWater&&W.mats.swimNumber);
+    assert.equal(W.mats.lapWater.map.image.width,128);
+    assert.equal(W.mats.lapWater.normalMap,W.waterMat.normalMap);
     for(const b of W.D.hilltop.plan){
       const ring=W.pts(b[4]);
       assert.equal(roofs.filter(t=>t.p.join()===ring.join()).length,1);

@@ -18,7 +18,7 @@ function build(compact){
   return {paint,walls,signs,boxes};
 }
 
-for(const compact of [true,false])test('lane arrows, stop bar and broken edge follow their road surfaces in '+(compact?'compact':'full'),()=>{
+for(const compact of [true,false])test('lane arrows, stop bar and solid to broken divider follow their road surfaces in '+(compact?'compact':'full'),()=>{
   const {paint}=build(compact),surface=approachSurface(W,r,y,compact);
   const points=Array.from({length:paint.nv},(_,i)=>local(paint.P.slice(3*i,3*i+3)));
   assert.ok(paint.ni/3<190);
@@ -39,6 +39,10 @@ for(const compact of [true,false])test('lane arrows, stop bar and broken edge fo
   assert.ok(points.some(([d,e])=>d>19.5&&d<20&&e<.94));
   assert.ok(points.some(([d,e])=>d>18&&d<18.4&&Math.abs(e-1.81)<.03));
   assert.ok(points.some(([d,e])=>d>44&&e>3));
+  assert.ok(points.some(([d,e])=>d>18&&d<18.4&&Math.abs(e-4.13)<.03));
+  assert.ok(points.some(([d,e])=>d>19.5&&d<20&&e>5));
+  const divider=points.filter(([d,e])=>d>17.8&&e>=3&&e<3.2);
+  for(let i=18;i<33;i++)assert.ok(divider.some(([d])=>Math.abs(d-i)<.5));
   const south=points.filter(([d,e])=>e<0);
   assert.ok(south.some(([d,e])=>d>62.35&&Math.abs(e+2.39)<.02));
   assert.ok(south.some(([d,e])=>d<58.37&&Math.abs(e+2.39)<.14));

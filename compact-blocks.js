@@ -1,5 +1,7 @@
 import {balconyArch,balconyService} from './terrace-balcony.js';
 import {zhongfuWall} from './zhongfu-market.js';
+import {academyWall} from './academy-site.js';
+import {academyBlock} from './academy-hall.js';
 import {funingEnd} from './funing-verge.js';
 // The compact renderer uses the assembled footprints, including replacements,
 // but puts the glazing, sills, railings and lit rooms on two small sheets.
@@ -273,6 +275,7 @@ export function compactBlocks(tops,env){
     if(t.fuyi||isOffice(t,D)||isTerminal(t,D)||wenxingShell(t,D)||showroomShell(t,D)||
         warehouseShell(t,D)||loadingShell(t,D)||warehouseWestShell(t,D)||logisticsShell(t,D))continue;
     const {p,lo,st}=t;
+    const academy=st===7&&academyBlock(t,D);
     // The survey maximum is the north hall. The simplified shell at
     // the clock must end at the parapet supporting the west guard.
     const club=D?.waterClub&&st===5&&clubFootprint(p);
@@ -342,6 +345,10 @@ export function compactBlocks(tops,env){
       const portico=st===2&&floors===17&&D?.shore&&
         (i===9&&horizonWest(t.name,p)||D.shore.north&&(i===northLobby(t.name,p)||i===eastLobby(t.name,p)?.edge));
       const bottom=portico?lo+6.2:Math.min(lo,ground(x,z),ground(X,Z),ground((x+X)/2,(z+Z)/2))-.18;
+      if(academy&&academyWall(t.academy,p[i],p[(i+1)%p.length])){
+        R.quad([x,bottom,z],[X,bottom,Z],[X,y,Z],[x,y,z],n,plaster,lin('#efece2'),undefined,[.73,.73,1,1]);
+        continue;
+      }
       if(house){
         const face=rowWall(house,i,seed);
         (face?B:R).quad([x,bottom,z],[X,bottom,Z],[X,y,Z],[x,y,z],n,face?.uv??plaster,

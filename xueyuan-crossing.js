@@ -7,7 +7,7 @@ function approachPaint(batch,road){
   const point=(d,e)=>road(d,-e,.012);
   // Small patches follow both the ramp and the crossfall at the junction.
   function strip(d,D,l,r,L=l,R=r){
-    const rows=Math.ceil((D-d)/.38),cols=Math.ceil(Math.max(r-l,R-L)/.48);
+    const rows=Math.ceil((D-d)/(l===L&&r===R?.78:.38)),cols=Math.ceil(Math.max(r-l,R-L)/.48);
     const p=(i,j)=>{
       const u=i/rows,v=j/cols;
       return point(d+(D-d)*u,(l+(r-l)*v)*(1-u)+(L+(R-L)*v)*u);
@@ -15,18 +15,25 @@ function approachPaint(batch,road){
     for(let i=0;i<rows;i++)for(let j=0;j<cols;j++)
       batch.quad(p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1),up,uv,white);
   }
-  // Stop bar behind the yellow table, broken outside lane and the combined
-  // straight / left arrow between the first pair of cones.
+  // The outer and inner lanes both have combination arrows. The
+  // solid white line between them breaks farther back by the garage.
   strip(17.58,17.82,.33,5.23);
-  for(let i=0;i<7;i++)strip(17.9+4*i,20.05+4*i,3.24,3.355);
-  strip(18.28,19.68,1.795,1.825,1.475,2.145);
-  strip(19.68,21.96,1.7,1.92);
-  // The turn arrow shares the shaft. Its short bevel terminates
-  // flush against the shaft edge without painting over it.
-  strip(19.67,19.99,.872,.9,.94,1.56);
-  strip(19.99,20.32,.94,1.56,1.01,1.22);
-  strip(20.32,20.92,1.01,1.22,1.49,1.7);
-  strip(20.92,21.16,1.49,1.7,1.68,1.7);
+  strip(17.82,33.24,3.01,3.137);
+  for(let i=0;i<3;i++)strip(34.1+4*i,36.25+4*i,3.01,3.137);
+  function doubleArrow(x,side){
+    const part=(a,b,l,r,L=l,R=r)=>{
+      if(side<0)strip(a,b,x-r,x-l,x-R,x-L);
+      else strip(a,b,x+l,x+r,x+L,x+R);
+    };
+    part(18.28,19.68,-.015,.015,-.335,.335);
+    part(19.68,21.96,-.11,.11);
+    part(19.67,19.99,.91,.938,.25,.87);
+    part(19.99,20.32,.25,.87,.59,.8);
+    part(20.32,20.92,.59,.8,.11,.32);
+    part(20.92,21.16,.11,.32,.11,.13);
+  }
+  doubleArrow(1.81,-1);
+  doubleArrow(4.13,1);
   // A separate straight arrow points into the southbound channel in
   // the gap after the last divider cone and just before the island.
   strip(58.36,60.93,-2.52,-2.26);

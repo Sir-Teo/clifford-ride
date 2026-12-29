@@ -193,7 +193,7 @@ export function wornPaint(material,aggregate){
 
 // Kerb batches also carry bollards, speed humps and bridge edges. Only the
 // marked vertices below use metre-space UVs for joints and drain castings.
-export const kerbstone=1,inlet=2;
+export const kerbstone=1,inlet=2,reflector=3;
 export function kerbWear(material){
   const prepare=material.onBeforeCompile;
   material.onBeforeCompile=shader=>{
@@ -215,7 +215,16 @@ export function kerbWear(material){
       #include <metalnessmap_fragment>
       if(vKerb.z>.5){
         vec2 pixel=max(fwidth(vKerb.xy),vec2(.0001));
-        if(vKerb.z<1.5){
+        if(vKerb.z>2.5){
+          // Reflective tape on the school divider. The shaft shares
+          // the kerb batch and its UVs measure turns of the tape.
+          float edge=abs(fract(vKerb.x+.5)-.5);
+          float stripe=clamp(.5+(.25-edge)/pixel.x,0.,1.);
+          stripe=mix(stripe,.5,smoothstep(.45,1.,pixel.x));
+          stripe*=smoothstep(-.37,-.23,vKerb.x)*(1.-smoothstep(2.23,2.37,vKerb.x));
+          diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,.82,.75),stripe);
+          roughnessFactor=mix(.8,.45,stripe);
+        }else if(vKerb.z<1.5){
           // Short precast lengths with discoloured joints and a worn arris.
           float distance=abs(fract(vKerb.x+.5)-.5);
           float joint=clamp((.009+.5*pixel.x-distance)/pixel.x,0.,min(1.,.018/pixel.x));

@@ -1,3 +1,5 @@
+import {recreationApron} from './school-apron.js';
+import {crest} from './international-wing.js';
 // Repeated teal spandrels, narrow grilles and overhanging pale roofs on
 // the recreation building. See the track and corner photos in docs/academy.md.
 const white='#f6f4eb',stone='#e2dfd0',plinth='#b6b5aa',sash='#aeb8b8',
@@ -169,14 +171,18 @@ function fieldTrees(W){
     }
     W.solid((a+b)/2,-401.06,b-a,1.14);
   }
-  for(const [x,height,spread] of [[271,8.7,2.23],[276.5,11.9,2.49],[282.6,9.6,2.46],
+  plantRow(W,-400.98,[[271,8.7,2.23],[276.5,11.9,2.49],[282.6,9.6,2.46],
     [288.2,11.2,2.53],[296.4,9.5,2.23],[302.1,10.7,2.49],[309.7,12.4,2.52],
-    [315.9,10.2,2.45],[323.1,8.4,2.16],[329.4,9.6,2.23]]){
-    const z=-400.98+.25*Math.sin(x),y=W.ground(x,z);
+    [315.9,10.2,2.45],[323.1,8.4,2.16],[329.4,9.6,2.23]]);
+}
+
+function plantRow(W,axis,trees){
+  for(const [x,height,spread] of trees){
+    const z=axis+.25*Math.sin(x),y=W.ground(x,z);
     W.cyl('plain',x,y-.26,z,.134,height+.26,'#554736',8,.037);
     if(!W.mats?.hallSpray)continue;
     const b=W.buf('hallSpray',x,z),rand=W.rng(Math.round(x*10));
-    const levels=Math.round(height*.58)+2,tip=.22+rand()*.48,bare=.27+.17*rand();
+    const levels=Math.round(height*.58)+2,tip=.22+rand()*.48,bare=axis> -350?.49+.055*rand():.27+.17*rand();
     const leaf=W.rng(Math.round(x*40));
     for(let i=0;i<levels;i++){
       const t=i/(levels-1),Y=y+height*(bare+(.965-bare)*t),phase=rand()*6.28;
@@ -257,20 +263,54 @@ function recreation(W,t){
     block(s*7,-.85,.51,1.51,6.32,1.12,white);
     block(s*7,4,1.1,.76,.55,.19,stone);
     block(s*3.47,.02,.86,.74,5.44,.93,white);
-    block(s*6.56,-1.1,2.46,.48,1.74,4.29,stone);
-    W.solid(304.3+s*6.56,-324.54,.48,4.29);
+    // Slope the cheeks with the treads. Leave the west return open
+    // where the ramp and landing meet the upper end of the stairs.
+    const width=s<0?1.98:4.29,d=4.605-width/2,x=304.3+s*6.56;
+    const rise=width*.14/.472,angle=Math.atan(.14/.472),length=Math.hypot(width,rise);
+    for(let i=0;i<14;i++){
+      const q=(i+.5)/14;
+      W.box('plain',x,t.lo-.44,-327+d+(q-.5)*width,.42,1.264+rise*(1-q),width/14+.001,stone);
+    }
+    W.box('plain',x,t.lo+.768+rise/2,-327+d,.46,.126,length+.04,white,0,angle);
+    W.solid(x,-327+d,.44,width);
+    W.solid(304.3+s*3.47,-326.14,.74,.93);
+    block(s*5.25,4.04,1.654,.81,.93,.184,stone);
+    for(const a of [2.95,3.94])block(s*6.93,a,1.682,.088,.229,.057,'#bc4331','metal');
     W.box('white',304.3+24.32*s,t.top-.56,-333.5,11.11,2.16,11.26,stone);
     W.box('white',304.3+24.32*s,t.top+1.56,-333.5,11.89,.26,12.13,white);
   }
   block(0,h-.12,.31,61.8,.29,.96,white);
-  block(0,3.46,.79,15.58,2.7,1.54,white);
+  block(0,3.46,.79,15.58,2.02,1.54,white);
+  block(0,3.46,1.32,7.84,2.56,.82,white);
+  block(0,3.38,1.29,7.89,.106,.89,stone);
+  const front=W.buf('plain',304.3,-325.28);
+  for(const a of [-1,1]){
+    const x=304.3+a*3.91;
+    const p=(x,y)=>[x,t.lo+y,-325.27];
+    front.quad(p(304.3,6),p(x,6),p(x,6.17),p(304.3,7.06),[0,0,1],uv,W.lin(white));
+    W.box('plain',304.3+a*1.955,t.lo+6.607,-325.33,4.087,.113,.322,white,0,0,-a*.224);
+    block(a*5.83,5.47,1.45,3.87,.105,.44,stone);
+  }
   for(let i=-3;i<=3;i++)window(i*2.11,7.34,1.98,2.47,3,.17);
   pane(0,1.13,11.8,2.54,.12,true);
+  for(const h of [1.18,1.9,2.51,3.23])block(0,h,.197,11.8,.053,.109,sash,'metal');
+  for(const side of [-1,1])for(const i of [0,1])
+    block(side*(.126+i*2.637),1.96,.293,.047,.395,.161,stone,'metal');
   for(let i=-4;i<=4;i++)block(i*1.44,1.13,.18,.072,2.42,.13,grey,'metal');
   for(let i=0;i<9;i++)block(0,-1.2,.52+i*.472,12.65,2.33-i*.14,.49,'#d1cabe');
   W.solid(304.3,-326.9,12,.26);
-  W.sign(['体 艺 综 合 楼','RECREATION CENTER'],304.3,t.lo+4.79,-325.4,0,9.16,2.06,
-    {fg:'#303745',fill:.8,glow:.52});
+  W.sign(['体 艺 综 合 楼','RECREATION CENTER'],304.3,t.lo+4.31,-325.24,0,6.74,1.36,
+    {fg:'#303745',fill:.88,weight:650,serif:true,glow:.34});
+  W.sign('',304.3,t.lo+5.68,-325.24,0,1.07,1.07,{draw:crest,glow:.23});
+  // A framed door in the first window bay serves the top landing.
+  block(-8.68,1.13,.334,1.861,2.361,.12,white);
+  pane(-8.68,1.22,1.727,2.164,.402,true);
+  block(-8.68,1.16,.451,.059,2.253,.095,sash,'metal');
+  block(-8.68,2.874,.454,1.769,.066,.095,sash,'metal');
+  for(const a of [-1,1])block(-8.68+.119*a,1.94,.568,.046,.42,.167,stone,'metal');
+  W.solid(295.62,-326.608,1.87,.135);
+  plantRow(W,-323.79,[[315.83,9.32,2.11],[320.27,7.21,2.17],[324.46,8.33,1.99],[328.62,6.91,1.92]]);
+  recreationApron(W,t.lo);
 }
 
 export function upperClassrooms(W,t,westOnly=false){
@@ -365,12 +405,25 @@ function poolWing(W,t){
   }
 }
 
+// A compact export can reverse a surveyed ring. Require matching points
+// and floor count before covering the generic window atlas on that side.
+export function academyBlock(t,D){
+  if(!D?.academy||![5773,5774,5775,5776,5778,5779].includes(t.academy))return false;
+  const b=D.buildings[t.academy],n=t.p.length;
+  if(!b||b[1]!==t.floors||b[4].length!==2*n)return false;
+  const matches=(j,x,z)=>b[4][j*2]===Math.round(x*100)/10&&b[4][j*2+1]===Math.round(z*100)/10;
+  return [false,true].some(turn=>t.p.every(([x,z],i)=>matches(turn?n-1-i:i,x,z)));
+}
+
 export function makeAcademyHall(W){
-  const top=i=>W.tops.find(t=>t.academy===i);
-  hall(W,top(5773));recreation(W,top(5774));upperClassrooms(W,top(5776));
+  const top=i=>W.tops.find(t=>t.academy===i&&(!W.compact||academyBlock(t,W.D)));
+  const gym=top(5773),entry=top(5774),wing=top(5778);
+  if(gym)hall(W,gym);
+  if(entry)recreation(W,entry);
+  if(!W.compact)upperClassrooms(W,top(5776));
   // Pale rectangular cap on the small wing beside the spectator stand.
-  poolWing(W,top(5778));
-  const h=top(5778)?.top;
+  poolWing(W,wing);
+  const h=wing?.top;
   if(h!==undefined){
     // h is the parapet crest. The flat roof sits 95 cm below it.
     W.box('white',388.8,h-.98,-198.9,3.16,2.36,9.21,stone);

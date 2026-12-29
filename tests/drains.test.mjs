@@ -71,7 +71,14 @@ test('street inlets clear intersecting roads and marked bays on both kerbs',()=>
     if(d>210&&side===-1)east.push(d);
   });
   assert.deepEqual(east,[214.5]);
-  assert.equal(count,2000);
+  // Two east inlets would now open into the recreation wing parking
+  // strip. Retain both opposite inlets and the next intact kerbs.
+  const recreation=[[],[]];
+  W.streetDrains(W.roads[192],shut,(_,point,d,side)=>{
+    if(d>=175&&d<=293)recreation[side<0?0:1].push(d);
+  });
+  assert.deepEqual(recreation,[[175.5,292.5],[175.5,214.5,253.5,292.5]]);
+  assert.equal(count,1998);
   assert.equal(triangles,2*count);
   assert.equal(streets.size,119);
   for(const name of ['祈福大道','学院路','鸿福路'])assert.ok(streets.has(name));

@@ -41,7 +41,7 @@ test('the school shoulders and the closed garden door sit inside the estate and 
   const walls=[],rails=[],labels=[],estate=W.pts(D.estate[0]),other=new W.Buf(),noop=()=>{};
   const cars=academyFront({...W,box:noop,cyl:noop,ball:noop,beam:noop,V:(...p)=>new T.Vector3(...p),
     solid:(...p)=>walls.push(p),fence:p=>rails.push(p),buf:()=>other,put:noop,at:noop,sign:(...p)=>labels.push(p)});
-  assert.deepEqual(rails.map(p=>p.map(q=>q[0])),[[250.5,253.25,253.25,250.5],[250.5,253.25,253.25,250.5]]);
+  assert.deepEqual(rails.map(p=>p.map(q=>q[0])),Array(4).fill([250.5,253.25,253.25,250.5]));
   assert.ok(walls.some(([x,z,w,d])=>x===231.52&&z===-128.4&&d>1.3));
   assert.equal(labels.length,10);
   for(const [x,z,w,d] of walls){
@@ -50,7 +50,7 @@ test('the school shoulders and the closed garden door sit inside the estate and 
     else assert.ok(x+w/2<232.5||x-w/2>246.55);
   }
   const kept=D.items.map(([x,z,k])=>({x:x/10,z:z/10,k})).filter(t=>!schoolPlant(t));
-  assert.equal(cars.length,19);
+  assert.equal(cars.length,45);
   for(const t of cars){
     assert.ok(schoolParking(t.x,t.z)&&cut(245.2,t.z,r)&&!cut(233.93,t.z,r));
     assert.ok(cars.every(q=>q===t||Math.abs(q.z-t.z)>2.85));

@@ -69,6 +69,10 @@ import {breezeSigns} from './breeze-signs.js';
 import {makeShanPark} from './shan-park.js';
 import {makeShanCourt} from './shan-court.js';
 import {makeHaiqingPark} from './haiqing-park.js';
+import {makeAcademyHall,academyBlock} from './academy-hall.js';
+import {upperCourt} from './academy-court.js';
+import {makeInternationalWing} from './international-wing.js';
+import {makeSchoolPool} from './school-pool.js';
 import {makeYuePark} from './yue-park.js';
 
 function reducedSite(e){
@@ -114,6 +118,21 @@ export function compactGrounds(site){
   if(D.hospitalNorth)e.tops.push(...compactHospitalShells(site));
   if(D.shore)e.tops.push(...shoreRings(site));
   if(D.cultureClub)items.push(...makeCultureClub(e,D.cultureClub));
+  if(D.academy){
+    // The exported stand remains a roof for map selection. Its tiered
+    // seating replaces the closed shell, including its own solid edges.
+    const sports={...e,tops:site.tops,compact:true};
+    makeAcademyHall(sports);
+    const international=site.tops.find(t=>t.academy===5775&&academyBlock(t,D));
+    const upper=site.tops.find(t=>t.academy===5776&&academyBlock(t,D));
+    if(international)makeInternationalWing(sports,international);
+    if(upper)upperCourt({...sports,patch:site.patch},upper);
+    const stand=site.tops.find(t=>t.academy===5779&&academyBlock(t,D));
+    if(stand){
+      items.push(...makeSchoolPool(sports));
+      e.tops.push(stand);
+    }
+  }
   if(D.estatesSchool)items.push(...makeEstatesSchool(e,D.estatesSchool));
   if(D.west)items.push(...makeWest(e));
   if(D.hilltop)items.push(...makeHilltop(e,D.hilltop));

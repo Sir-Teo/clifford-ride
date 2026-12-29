@@ -1,5 +1,7 @@
 # Clifford School · 祈福英语实验学校
 
+[Enter the classroom](https://teozeng.dev/clifford-ride/#school/classroom) or [choose an interior and compare the school photographs](school-tour.md).
+
 [Ride the last 270 metres to the main lawn](https://teozeng.dev/clifford-ride/#academy). Start on 学院路 beside the sports hall, pass the classroom windows on your left and turn into the north side of the drop-off loop. The bike stops facing the Administration building across the lawn. The route takes about 2 minutes 24 seconds. [Compare the campus plans](https://teozeng.dev/clifford-ride/layout.html#academy) with the surrounding villa rows held in place.
 
 | View | What to look for |

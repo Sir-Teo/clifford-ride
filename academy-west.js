@@ -31,7 +31,7 @@ function opening(W,F,z,y,w,h,div,lit,door=false){
 function upper(W,t){
   // The compact renderer only had the residential atlas on this side.
   // Reuse the eight 6 m classroom bays and fill the narrow recessed returns.
-  if(W.compact)upperClassrooms(W,t,true);
+  if(W.compact)upperClassrooms(W,t);
   const dh=(t.top-t.lo-1)/6;
   for(let i=0;i<8;i++){
     const z=-264+10*i,x=279;

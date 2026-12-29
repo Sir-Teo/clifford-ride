@@ -168,6 +168,7 @@ import {hospitalCourtPart} from './hospital-court.js';
 import {zhongfuSite} from './zhongfu-site.js';
 import {zhongfuWall} from './zhongfu-market.js';
 import {fuyiPart} from './fuyi.js';
+import {schoolDivider} from './school-divider.js';
 import {schoolApproach,xueyuanSite} from './school-approach.js';
 import {xueyuanSouth} from './xueyuan-south.js';
 import {xueyuanGrade} from './xueyuan-grade.js';
@@ -1635,7 +1636,10 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(D.warehouse&&freightRoad(r))freightMarks({buf,lin},surface);
     if(surface&&!r.ramp&&r.c<7&&r.len>26&&r.w<16){
       const school=r.i===192&&xueyuanSite(r);
-      if(school)schoolApproach({at,ground,lin,buf,walls},r,y,compact);
+      if(school){
+        schoolApproach({at,ground,lin,buf,walls},r,y,compact);
+        schoolDivider({buf,lin,walls,mats},r,surface,compact);
+      }
       paintLanes(buf,r,surface,crossings.get(r),school);
     }
   }

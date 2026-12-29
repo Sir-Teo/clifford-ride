@@ -4,7 +4,7 @@ import {westZebra} from './qingyi-west.js';
 import {jointZebra} from './qingyi-junction.js';
 import {westStripe,courtStripes,middleStripe} from './fuyi-crossings.js';
 import {qiRoad,qiZebra} from './qingyi-south.js';
-import {southRoad,collegeGap,collegeStripe} from './college-road.js';
+import {southRoad,collegeGap,collegeStripe,schoolStreet} from './college-road.js';
 import {springRoad} from './spring-lane.js';
 import {breezeRoad} from './breeze-kerb.js';
 import {yiyunRoad} from './yiyun-parking.js';
@@ -115,7 +115,17 @@ export function laneMarks(r,crossings=[],school=false){
   // The two parking aisles south of the roundabout have no lane
   // dividers in either direction. Keep the end crossings independent.
   const aisle=(r.i===17||r.i===18)&&r.n==='祈福大道'&&r.one===1&&r.w===10.6;
-  if(!r.one&&r.w>6)dash(0,school?75.5:8,r.len-8,3,4.5);
+  // At the school the painted strokes are about two metres long.
+  // They narrow along the centre joint of the darker southern slabs.
+  // Nothing crosses the tables. Beyond the last pair of side streets
+  // the concrete carries only joints, covers and old utility repairs.
+  if(schoolStreet(r)){
+    for(const [a,b,len,period] of [
+      [81.25,183.33,2.02,4.54],[185.69,290.34,2.02,4.54],
+      [293.9,432.31,2.02,4.54],[434.74,480.32,2.02,4.54],[482.73,657.19,2.02,4.54],
+      [697.43,753.39,1.95,4.63],[755.68,837.31,1.95,4.63],[839.72,897.46,1.95,4.63]
+    ])dash(0,a,b,len,period-len);
+  }else if(!r.one&&r.w>6)dash(0,school?75.5:8,r.len-8,3,4.5);
   else if(!aisle&&r.w>9)for(let o=-half+3.3;o<half-2;o+=3.3)dash(o,6,r.len-6,4,6);
 
   if(r.i===20&&springRoad(r))for(const offset of [-.51,.51])

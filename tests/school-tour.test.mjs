@@ -1,0 +1,100 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {Raycaster,Vector3,DoubleSide} from '../lib/three.module.min.js';
+import {makeSchoolRoom} from '../school-room.js';
+import {schoolRooms,schoolLink} from '../school-tour.js';
+import {upperCourt} from '../academy-court.js';
+import {academyWall,academyLift} from '../academy-site.js';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+
+test('school links address individual viewpoints and reject unknown rooms and positions',()=>{
+  assert.equal(new Set(schoolRooms.map(t=>t[0])).size,schoolRooms.length);
+  for(const [i,[id,en,zh,,list]] of schoolRooms.entries()){
+    assert.ok(en&&zh&&list.length>=3);
+    assert.deepEqual(schoolLink('#school/'+id),[i,0]);
+    list.forEach((_,j)=>assert.deepEqual(schoolLink('#school/'+id+'/'+(j+1)),[i,j]));
+    assert.equal(schoolLink('#school/'+id+'/'+(list.length+1)),undefined);
+  }
+  for(const hash of ['#academy','#schoolyard','#school/hall/0','#school/toString','#school/hall/2/3','#school/../school','#school/library/1.5'])
+    assert.equal(schoolLink(hash),undefined);
+});
+
+function build(draw,compact){
+  const before=globalThis.document,gradient={addColorStop(){}};
+  const g=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},
+    {get:(o,k)=>o[k]??(()=>{})});
+  globalThis.document={createElement:()=>({getContext:()=>g})};
+  try{return makeSchoolRoom(draw,compact)}
+  finally{if(before)globalThis.document=before;else delete globalThis.document}
+}
+for(const [name,,,draw,views] of schoolRooms)for(const compact of [true,false]){
+  test(name+' has clear viewpoints, bounded batches and no retained textures, compact='+compact,()=>{
+    const {scene,dispose}=build(draw,compact);
+    const meshes=scene.children.filter(m=>m.isMesh);
+    const resources=new Set();
+    let triangles=0,pixels=0;
+    for(const {geometry:g,material:m} of meshes){
+      resources.add(g);resources.add(m);
+      if(m.map){
+        resources.add(m.map);
+        pixels+=m.map.image.width*m.map.image.height;
+      }
+      m.side=DoubleSide;
+      triangles+=g.index.count/3;
+      const p=g.attributes.position;
+      assert.ok(p.array.every(Number.isFinite));
+      assert.ok(g.index.array.every(i=>i<p.count));
+      assert.ok(g.attributes.color.count===p.count);
+    }
+    assert.ok(meshes.length<=18,meshes.length);
+    assert.ok(triangles>2500&&triangles<50000,triangles);
+    assert.ok(pixels<(compact?2200000:4200000),pixels);
+    for(const [x,y,z,a,b,fov] of views){
+      const yaw=a*Math.PI/180,pitch=b*Math.PI/180;
+      const pos=new Vector3(x,y,z);
+      const look=new Vector3(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),-Math.cos(yaw)*Math.cos(pitch));
+      assert.ok(Number.isFinite(look.length())&&fov>25&&fov<100);
+      const aim=new Raycaster(pos,look,0,.54).intersectObjects(meshes,false);
+      assert.equal(aim.length,0,[name,x,y,z,aim[0]?.distance].join());
+      for(let i=0;i<6;i++){
+        const v=new Vector3();
+        v.setComponent(i%3,i<3?1:-1);
+        assert.equal(new Raycaster(pos,v,0,.095).intersectObjects(meshes,false).length,0,[name,x,y,z,i].join());
+      }
+    }
+    for(const obj of resources)obj.addEventListener('dispose',()=>resources.delete(obj));
+    dispose();
+    assert.equal(resources.size,0);
+    assert.equal(scene.children.length,0);
+  });
+}
+
+test('upper school paving, two service areas and all six levels share the surveyed opening',()=>{
+  W.setData(data);
+  const ring=W.pts(W.D.buildings[5776][4]),estate=W.pts(W.D.estate[0]);
+  const walls=ring.filter(([x,z],i)=>{
+    const p=ring[(i+1)%ring.length];
+    return x>=296.6&&x<=317.6&&z>=-254&&z<=-227&&p[1]>=-254&&p[1]<=-227;
+  });
+  for(const p of walls)assert.ok(academyWall(5776,p,ring[(ring.indexOf(p)+1)%ring.length]));
+  assert.equal(walls.length,7);
+  for(const compact of [true,false]){
+    const lights=[],paint=[];
+    upperCourt({compact,box(){},cyl(){},lin:W.lin,
+      buf:m=>({quad:(...q)=>{if(m==='foyer')lights.push(q)}}),
+      patch(x,z,X,Z,px,draw,h){
+        for(let i=x;i<=X;i+=.74)for(let j=z;j<=Z;j+=.89){
+          assert.ok(W.inside(estate,i,j)&&!W.inside(ring,i,j));
+          assert.equal(academyLift(i,j,W.ground),h);
+        }
+        draw({fillRect(...a){if(this.fillStyle==='#ebece4')paint.push(a)},createLinearGradient:()=>({addColorStop(){}})},X-x,Z-z);
+      }
+    },{lo:33.2,top:55.8});
+    assert.equal(lights.length,(3+3+4+4)*6);
+    assert.equal(paint.length,24);
+    for(const [a,b,c,d,n] of lights)for(const [x,,z] of [a,b,c,d]){
+      assert.ok(!W.inside(ring,x,z)&&W.inside(ring,x-.12*n[0],z-.12*n[2]),[x,z].join());
+    }
+  }
+});
