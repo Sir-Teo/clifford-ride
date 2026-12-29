@@ -4,6 +4,7 @@ import {Vector3} from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {southClearing,sandCourt,southShore} from '../lake-south.js';
+import {ringWalk} from '../lake-ring-walk.js';
 import {rideStart} from '../ride-starts.js';
 import {photoNames,gardenNames,northViews,lakeViews,landmarkLook} from '../photo-views.js';
 
@@ -20,8 +21,8 @@ function draw(compact){
   return site;
 }
 
-test('the diagonal planting beds fit inside an unbroken rim on the slope',()=>{
-  const {walls,items}=draw(true);
+test('the level ring has seven diagonal strips, an unbroken rim and an outer hedge',()=>{
+  const {walls,items,beams,posts}=draw(true);
   assert.equal(walls.length,49);
   for(let i=0;i<48;i++){
     const [x,z,X,Z]=walls[i];
@@ -31,14 +32,28 @@ test('the diagonal planting beds fit inside an unbroken rim on the slope',()=>{
     assert.ok(!sandCourt(x,z));
   }
   const bands=new Set();
-  for(const {x,y,z} of items){
-    assert.ok(Math.hypot(x-261.28,z-837.42)<8.2);
-    assert.ok(y>W.ground(x,z));
-    const lane=(x-261.28+z-837.42)*Math.SQRT1_2/1.86;
-    assert.ok(Math.abs(lane-Math.round(lane))<.08);
-    bands.add(Math.round(lane));
+  const top=beams[1].a.y;
+  for(let i=0;i<48;i++){
+    assert.equal(beams[2*i+1].a.y,top);
+    assert.ok(top>W.ground(walls[i][0],walls[i][1]));
+  }
+  for(const {a,b} of beams.slice(96,103)){
+    for(const {x,y,z} of [a,b]){
+      assert.ok(Math.hypot(x-261.28,z-837.42)<8.74);
+      assert.ok(y>top);
+      const lane=(x-261.28+z-837.42)*Math.SQRT1_2/1.86;
+      assert.ok(Math.abs(lane-Math.round(lane))<.001);
+      bands.add(Math.round(lane));
+    }
   }
   assert.equal(bands.size,7);
+  assert.ok(items.length>60);
+  for(const {x,z} of items){
+    assert.ok(Math.hypot(x-261.28,z-837.42)>9);
+    assert.ok(!ringWalk(x,z,.65));
+  }
+  assert.equal(posts.length,5);
+  for(const [x,z] of posts.slice(0,3))assert.ok(!ringWalk(x,z,.65));
   assert.deepEqual(items,draw(false).items);
 });
 
@@ -46,7 +61,7 @@ test('the sand-court ride meets a sagging net between two padded posts',()=>{
   const {walls,posts,beams}=draw(false);
   const {x,z,h}=rideStart('#southcourt');
   const [a,b,c,d]=walls.at(-1);
-  assert.deepEqual(posts,[[a,b],[c,d]]);
+  assert.deepEqual(posts.slice(3),[[a,b],[c,d]]);
   assert.equal(a,c);
   assert.equal(d-b,10);
   assert.ok(Math.abs(z-(b+d)/2)<.001&&h===Math.PI/2&&a-x>25);

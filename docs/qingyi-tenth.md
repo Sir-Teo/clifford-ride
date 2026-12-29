@@ -1,6 +1,6 @@
 # 青怡居 · the parking court at 十街
 
-[Look back towards the turning circle](../index.html#survey/-314.65/-574/181/0/69/2.23) or [cross 十街](../index.html#survey/-310/-552.28/271/1/72/2.2). The change fits between x −328…−303 and z −577.8…−545 m. The whole rectangle falls inside 青怡居 and more than 179 m inside the mapped 祈福新邨 outline. The gate, street outside it and the last car near the gate retain their earlier geometry.
+[Look back towards the turning circle](../index.html#survey/-314.65/-574/181/0/69/2.23) or [cross 十街](../index.html#survey/-310/-552.28/271/1/72/2.2). The change fits between x −328…−303 and z −577.8…−545 m. The whole rectangle falls inside 青怡居 and more than 179 m inside the mapped 祈福新邨 outline. The [north gate and the crossing on 鸿福路](qingyi-north-gate.md) continue this route beyond the last stall.
 
 ## Position and evidence
 

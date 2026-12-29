@@ -6,4 +6,4 @@ For future builds and polish passes, use the available agents in parallel wherev
 
 Prioritize accurate, walkable school details and keep the game lightweight. Reuse existing assets and check download and rendering costs. Keep driving simple and in third person. Avoid unrelated modes and controls.
 
-After each development iteration, run the relevant tests, commit the iteration's changes, and push to `origin/main`. Verify the remote commit and check the GitHub Pages deployment, which publishes the game on each push to `main`.
+Test and commit each development iteration locally. Batch related iterations into releases. When publishing a release, push to `origin/main`, verify the remote commit and check the GitHub Pages deployment.

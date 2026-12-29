@@ -1,0 +1,68 @@
+// Southwest lake entrance from 环湖西路. The two edges first follow the
+// ring, then splay to meet the west walk. See docs/lake-recreation.md.
+// Easting, north edge, south edge, in game metres.
+const edges=[
+  [242.17,823,829],[244.52,822.91,828.63],[247,822.3,827.77],
+  [247.32,822.22,827.7],[251,821.35,826.85],[256,819.85,825.52],
+  [261,819.6,825.24],[266,820,825.98],[270,819.32,828.02],
+  [274,817.24,830.12],[277,815.2,829.3],[280,814.29,824.3],
+  [282.8,814.58,820.86]
+];
+function cross(i,t){
+  const a=edges[i-1],b=edges[i];
+  return a.map((v,k)=>v+(b[k]-v)*t);
+}
+export function ringWalk(x,z,pad=0){
+  if(z<814-pad||z>831+pad||x<edges[0][0]-pad||x>edges.at(-1)[0]+pad)return false;
+  let i=1;
+  while(i<edges.length-1&&edges[i][0]<x)i++;
+  const a=edges[i-1][0],b=edges[i][0];
+  const [,l,r]=cross(i,Math.max(0,Math.min(1,(x-a)/(b-a))));
+  return z>=l-pad&&z<=r+pad;
+}
+
+// The ramp starts at the .15 m roadway and meets the existing .26 m
+// sidewalk crest before following the normal western path profile.
+export function ringRamp(x,z){
+  if(x<=244.52&&ringWalk(x,z,.001))return .15+.11*(x-242.17)/2.35;
+}
+
+export function paveRingWalk({buf,lin,ground},floor){
+  const brick=lin('#dda58f'),stone=lin('#999488');
+  // Keep the facing just above the surveyed through paths at both forks.
+  const row=([x,n,s])=>[n,n+.16,(n+s)/2,s-.16,s].map(z=>[x,floor(x,z)+.016,z]);
+  let a=row(edges[0]);
+  for(let i=1;i<edges.length;i++){
+    const count=Math.ceil((edges[i][0]-edges[i-1][0])/1.25);
+    for(let k=1;k<=count;k++){
+      const b=row(cross(i,k/count));
+      const [x,,z]=a[0];
+      for(let j=0;j<4;j++){
+        const points=[a[j],a[j+1],b[j+1],b[j]],trim=j===0||j===3||i===3;
+        buf(trim?'kerb':'pave',x,z).quad(...points,[0,1,0],
+          points.map(([u,,v])=>[u*.79,v*.64]),trim?stone:brick);
+      }
+      for(const j of [0,4]){
+        const p=j?b[j]:a[j],q=j?a[j]:b[j];
+        const low=([u,,v])=>[u,ground(u,v)-.04,v];
+        const dx=q[0]-p[0],dz=q[2]-p[2],d=Math.hypot(dx,dz);
+        buf('kerb',x,z).quad(p,low(p),low(q),q,[-dz/d,0,dx/d],
+          [[0,0],[0,.2],[d,.2],[d,0]],stone);
+      }
+      a=b;
+    }
+  }
+}
+
+// Keep both palms framing the entrance. Transplant the bushes and the
+// trees formerly in the path into the two verges, clear of the junctions.
+export function ringPlants(items){
+  for(const t of items){
+    if(t.k>2||!ringWalk(t.x,t.z,1))continue;
+    if(t.k===1){t.x=244.4;t.z=t.z<826?821.2:829.57}
+    else if(t.k===2){t.x=250+(t.z-822.4)*.48;t.z=829.4}
+    else if(t.x<250){t.x=247.85;t.z=819.17}
+    else if(t.x>270){t.x-=2.4;t.z=813.85-(t.z-815)*.67}
+    else t.z=817.2-(t.z-818)*.73;
+  }
+}

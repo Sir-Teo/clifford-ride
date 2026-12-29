@@ -10,6 +10,7 @@ import {sailApproach,sailFloor,clearSailWalk} from './lake-sails.js';
 import {seg,spatialHash} from './navigation.js';
 import {clearLakePaths} from './lake-path-trees.js';
 import {shoreShrubs} from './lake-shrubs.js';
+import {ringWalk,ringRamp,ringPlants,paveRingWalk} from './lake-ring-walk.js';
 
 const smooth=T.MathUtils.smoothstep;
 const line=new T.CatmullRomCurve3([
@@ -35,7 +36,7 @@ function near(x,z,pad){
   }
   return false;
 }
-export const lakePaving=(x,z)=>near(x,z,0)||sailApproach(x,z);
+export const lakePaving=(x,z)=>near(x,z,0)||sailApproach(x,z)||ringWalk(x,z);
 
 // The original straight footpath is read from the survey, including the
 // bend near the crossing. Leave a flush connection to its eastern edge.
@@ -79,6 +80,8 @@ const grade=(x,z,g,level)=>{
   return g+lawnRise(x,z)+Math.max(0,(level+.42-g)*shore,(crest-g)*Math.max(apron,hill));
 };
 export function lakeFloor(x,z,ground,level){
+  const ramp=ringRamp(x,z);
+  if(ramp!=null)return ground(x,z)+ramp;
   if(sailApproach(x,z))return sailFloor(x,z,ground,level);
   const crest=.034*smooth(z,739,743)*(1-smooth(z,754,761))*smooth(x,275.5,277.5);
   const joins=.159*(1-smooth(x,244.45,247.4))-.018*smooth(z,831.2,834.1);
@@ -200,6 +203,7 @@ export function lakePlants(items,ground,level,bounds,roads,lake){
       if(!near(x,z-d,1.03)){t.z=z-d;break}
     }
   }
+  ringPlants(items);
   if(roads)clearLakePaths(items,roads,ground);
   for(const t of items)if(t.k<3&&t.y==null&&t.x>250&&t.x<310&&t.z>701&&t.z<800){
     const [a,b]=bounds.get(Math.floor(t.z));
@@ -250,6 +254,7 @@ export function lakeWalk(W,level,bounds){
   }
   const floor=(x,z)=>lakeFloor(x,z,ground,level);
   paveApproach({buf,lin,ground},floor,sources);
+  paveRingWalk({buf,lin,ground},floor);
   const up=[0,1,0],tau=Math.PI*2;
   const stripe=lin('#a29b8e'),band=lin('#6e726d'),pale=lin('#d1c9c2');
   const part=(m,points,c,u,v,w,h,n=up)=>{

@@ -196,7 +196,9 @@ for(const fitted of [false,true])test((fitted?'fitted':'original')+' parked flee
   // Eleven templates around the next opening now occupy thirty bays.
   // Five cars in the first row inside the club side drive.
   // One hatchback at the stepping stones on 467.
-  assert.equal(carsHere.length,fitted?7872:7499);
+  // Clear the overlapping cars at the north gate and the villa tracks.
+  if(fitted)for(const [x,z] of [[-312.7,-581],[161.6,860.4]])assert.ok(!carsHere.some(t=>t.x===x&&t.z===z));
+  assert.equal(carsHere.length,fitted?7870:7499);
   for(let i=0;i<3;i++){
     assert(after[i].mean<before[i].mean*.1);
     assert(after[i].over5cm<before[i].over5cm*.1);

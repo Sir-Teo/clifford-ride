@@ -15,6 +15,7 @@ import {northGarden} from './kornville-north.js';
 import {kornvillePool} from './kornville-pool.js';
 import {kornvilleGarden,kornvillePalms} from './kangyi-stone.js';
 import {courtFurniture} from './fuyi-mast.js';
+import {northGate} from './qingyi-north-gate.js';
 import {qiTenthLift,qiTenthPalms} from './qingyi-tenth.js';
 import {schoolFurniture,schoolLift} from './fuyi-school.js';
 import {qiTurnLift} from './qingyi-turn.js';
@@ -328,7 +329,9 @@ import {haiqingHall,hallItems,hallLift} from './haiqing-hall.js';
 import {gardenEntryLift} from './haiqing-south-entry.js';
 import {haiqingGardens} from './haiqing-gardens.js';
 import {haiqingBlocked,haiqingCars} from './haiqing-site.js';
+import {metroCHeight} from './metro-c-approach.js';
 import {hupanPathFloor} from './hupan-paths.js';
+import {hupanSouth} from './hupan-south.js';
 import {hupanCars} from './hupan-cars.js';
 import {hupanStreet,oldHupanPlant,sceneBuildings} from './hupan-site.js';
 import {gardenCar} from './garden-cars.js';
@@ -957,6 +960,8 @@ if(D.fuyiSchool)schoolFurniture(compactSite(S));
 if(D.qiWest){westGate(compactSite(S));turnFurniture(compactSite(S))}
 if(D.qiJunction)junctionGate(compactSite(S));
 if(D.qiEntry)entryBooth(compactSite(S));
+if(D.qiTenth)northGate(compactSite(S));
+if(D.hupan)walkItems.push(...hupanSouth(compactSite(S)));
 qifuCrossing(compactSite(S));
 palmRow(compactSite(S));
 qingyiPlay(compactSite(S));
@@ -1063,6 +1068,10 @@ const lakePath=(x,z)=>D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.kornvil
   D.palmWalk&&palmLift(x,z)>0||D.bridgeWalk&&channelApproachLift(x,z)>0||D.haiqingCorner&&haiqingCornerLift(x,z)>0||D.eastLane&&eastApronLift(x,z)>0||
   westBend&&bendLift(x,z)>0||D.haiqingAnnex&&annexLift(x,z)>0||D.channelBays&&channelGround(x,z,.19)||D.eastGardenBays&&gardenPaving(x,z)||D.haiqingWalk&&passageFloor(x,z)||villaPath(x,z)!=null||lakePaving(x,z)||northPaving(x,z)||fountainPaving(x,z)||onPier(x,z)||onLakePlaza(x,z)||lookoutFloor(x,z)!=null;
 const surf=(x,z)=>{
+  if(x>944&&x<1003&&z> -926&&z< -882){
+    const h=metroCHeight(x,z,ground,W.metroSite?.portals?.[2]);
+    if(h!=null)return h;
+  }
   if(D.funingMart){const h=funingMartLift(x,z,ground);if(h)return ground(x,z)+h}
   if(secondPier){const h=pierWalk(x,z);if(h)return ground(x,z)+h}
   if(secondRow){const h=secondRow.lift(x,z);if(h)return ground(x,z)+h}
@@ -2794,6 +2803,10 @@ function hud(){
     const number=springWalk.n.slice(3);
     [nm,t]=lang==='zh'?['山泉居',number||'花园步道']:
       ['Spring Garden',number?streetName(springWalk.n).slice('Spring Garden '.length):'Garden walk'];
+  }else if(x>944&&x<1003&&z> -926&&z< -882&&metroCHeight(x,z,ground,W.metroSite?.portals?.[2])!=null){
+    [nm,t]=lang==='zh'?['市广路站','22号线 · C口']:['Shiguanglu','Line 22 · Exit C'];
+  }else if(D.hupan&&n?.r.i===10&&z>855&&z<865.6){
+    [nm,t]=lang==='zh'?['豪景西路','湖畔豪庭']:['Haojing West Road','Lakeside Villas'];
   }else if(frontage){
     [nm,t]=frontage;
     if(n.r.n)nm=localStreetName(n.r,x);

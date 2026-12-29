@@ -4,7 +4,7 @@ const cx=261.28,cz=837.42,radius=8.74;
 export function sandCourt(x,z){
   return x>333.95&&x<371.1&&z>825.9&&z<845.1&&southClearing(x,z);
 }
-const pale='#e3d9c1',timber='#796047',cord='#444644';
+const pale='#e3d9c1',cord='#444644';
 
 export function southClearing(x,z,pad=0){
   if(z<825-pad||z>847+pad)return false;
@@ -13,50 +13,46 @@ export function southClearing(x,z,pad=0){
     (x>333.95-pad&&x<=340&&z>830-pad&&z<841+pad);
 }
 
-function garden({beam,ground,walls,V,items,rng},slab){
-  const rand=rng(9383);
-  const e=radius+1.15;
-  slab(cx-e,cz-e,cx+e,cz+e,(g,w,d)=>{
-    for(const [r,col] of [[e,'#b29875'],[radius,'#695840']]){
-      g.fillStyle=col;g.beginPath();g.arc(w/2,d/2,r,0,Math.PI*2);g.fill();
-    }
-  });
-  // The east side is 65 cm above the west side. Follow the slope of
-  // the path with short lengths of inset stone and a lighter cap.
-  const P=(x,z,h)=>V(x,ground(x,z)+h,z);
-  const circle=(i,h)=>{
+function garden({beam,ground,walls,V,items,cyl,solid,rng}){
+  const rand=rng(9383),top=ground(cx,cz)+.75;
+  // A dark, level fascia. The ground falls on the west side, exposing
+  // more of the vertical face there. Preserve the original footprint.
+  const circle=(i,y)=>{
     const a=i*Math.PI/24;
-    return P(cx+radius*Math.cos(a),cz+radius*Math.sin(a),h);
+    return V(cx+radius*Math.cos(a),y,cz+radius*Math.sin(a));
   };
   for(let i=0;i<48;i++){
-    const A=circle(i,.12),B=circle(i+1,.12);
-    beam('plain',A,B,.35,.37,i%3?'#8e826d':'#9b8d74');
-    beam('plain',circle(i,.333),circle(i+1,.333),.409,.091,pale);
+    const A=circle(i,top),B=circle(i+1,top);
+    const h=top-Math.min(ground(A.x,A.z),ground(B.x,B.z))+.09;
+    beam('plain',circle(i,top-h/2),circle(i+1,top-h/2),.29,h,i%3?'#3c3939':'#45403f');
+    beam('plain',A,B,.34,.079,'#84746c');
     walls.push([A.x,A.z,B.x,B.z]);
   }
-  // Diagonal planting beds terminate inside the ring, shortened on
-  // both sides. The long edges run southwest to northeast.
-  const q=Math.SQRT1_2;
+  cyl('plain',cx,top-.24,cz,radius,.219,'#b9a18f',48);
+  // The diagonal lines are visible from above. Their profile is an estimate.
   for(let j=-3;j<=3;j++){
-    const u=j*1.86,len=Math.sqrt((radius-.58)**2-(Math.abs(u)+.56)**2);
-    const row=(t,b,h)=>P(cx+(u+b+t)*q,cz+(u+b-t)*q,h);
-    for(const side of [-1,1]){
-      beam('plain',row(-len,side*.51,.193),row(len,side*.51,.193),.08,.226,timber);
-      beam('plain',row(side*len,-.54,.193),row(side*len,.54,.193),.075,.226,timber);
-    }
-    // Stagger little shrubs above the continuous, low hedge. Keep the
-    // tips below the sightline from the path at the upper side.
-    if(items)for(let t=-len+.27;t<len-.18;t+=.54+rand()*.18){
-      const {x,y,z}=row(t,rand()*.26-.13,.235);
-      const a=.68+.58*rand();
-      items.push({x,z,y,k:2,azimuth:rand()*6.28,s:.64+.32*rand(),c:[.96*a,a,.64*a]});
-    }
-    const count=Math.ceil(2*len/1.6);
-    for(let i=0;i<count;i++){
-      const t=len*(2*i/count-1),h=.27+.041*Math.sin(4*j+8*i);
-      beam('hedge',row(t,0,h),row(t+2*len/count,0,h),.93,.295,
-        ['#c2d795','#d3d683','#baae6a','#dacf92'][(i+2*j+8)%4]);
-    }
+    const u=j*1.86,len=Math.sqrt((radius-.26)**2-u*u);
+    const row=t=>V(cx+(u+t)*Math.SQRT1_2,top+.034,cz+(u-t)*Math.SQRT1_2);
+    beam('plain',row(-len),row(len),.17,.11,'#d3c3af');
+  }
+  const shrub=(x,z)=>items?.push({x,z,k:2,azimuth:rand()*6.28,s:.85+.18*rand(),stretch:.86,c:[.76,.91,.5]});
+  for(let i=0;i<84;i++){
+    const a=i*Math.PI/42,r=radius+.78;
+    shrub(cx+r*Math.cos(a),cz+r*Math.sin(a));
+  }
+  // Clipped planting spreads out on the side facing the street.
+  for(let i=0;i<29;i++){
+    const a=2.54+i*.07,r=radius+1.52;
+    shrub(cx+r*Math.cos(a),cz+r*Math.sin(a));
+  }
+  for(const [x,z] of [[246.6,821.45],[256.3,818.73],[271,817.42]]){
+    const y=ground(x,z),dark='#373c3b';
+    cyl('metal',x,y,z,.138,.19,dark,8,.102);
+    cyl('metal',x,y+.19,z,.064,1.08,dark,8);
+    cyl('metal',x,y+1.27,z,.077,.11,dark,8,.149);
+    cyl('white',x,y+1.38,z,.108,.13,'#f7edd5',8,.173);
+    cyl('white',x,y+1.51,z,.173,.16,'#f7edd5',8,.055);
+    solid(x,z,.24,.24);
   }
 }
 
@@ -110,6 +106,6 @@ function volleyball({ground,cyl,beam,V,solid,walls,rng},slab){
 }
 
 export function southShore(site,slab){
-  garden(site,slab);
+  garden(site);
   volleyball(site,slab);
 }

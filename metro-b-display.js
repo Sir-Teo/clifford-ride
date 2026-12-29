@@ -1,4 +1,4 @@
-// Opening-day view of Exit B. All graphics are drawn in the two existing
+// Exit B and C have matching sign layouts. All graphics are drawn in the two existing
 // sign sheets, including the small train pictogram and split code capsule.
 const ivory='#fff5e8',red='#a02c30',black='#1d2121';
 function symbols(g,w,h,font){
@@ -28,7 +28,7 @@ function symbols(g,w,h,font){
   return {rect,text,shape,fork,code};
 }
 
-export function bHeader(font){
+export function bHeader(font,ref='B'){
   return {bg:'#28262c',glow:1.03,day:.23,draw(g,w,h){
     const {rect,text,fork,code,shape}=symbols(g,w,h,font);
     rect(.009,.054,.982,.89,red);
@@ -49,13 +49,13 @@ export function bHeader(font){
     rect(.827,.264,.04,.507,'#086340');
     rect(.831,.302,.023,.425,ivory);rect(.833,.344,.021,.342,'#086340');
     shape([[.835,.51],[.847,.41],[.847,.48],[.861,.48],[.861,.54],[.847,.54],[.847,.61]],ivory);
-    text('B',.895,.53,.608,.048);
+    text(ref,.895,.53,.608,.048);
     text('入口',.955,.386,.254,.061);
     text('Entrance',.955,.702,.148,.063);
   }};
 }
 
-export function bMarker(font,direction){
+export function bMarker(font,direction,ref='B'){
   return {glow:.94,day:.26,draw(g,w,h){
     const {rect,text,shape,fork,code}=symbols(g,w,h,font),x=direction>0?.25:.75;
     rect(x-.171,0,.342,1,red);
@@ -64,7 +64,7 @@ export function bMarker(font,direction){
     shape([[edge,.211],[x+direction*.515,.284],[edge,.353]],'#733a17');
     shape([[edge,.205],[x+direction*.515,.278],[edge,.345]],'#f4b204');
     fork(x,.242,.124,.046,black);
-    text('B',x,.41,.059,.235);
+    text(ref,x,.41,.059,.235);
     text('入口',x,.452,.024,.234);
     // White rail pictogram on a blue tile, above the station code.
     rect(x-.116,.512,.232,.052,ivory);

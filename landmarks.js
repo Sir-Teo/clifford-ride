@@ -123,6 +123,7 @@ import {makeEastCourt} from './east-court.js';
 import {makeCrescent} from './crescent-club.js';
 import {terminalForecourt} from './transport-site.js';
 import {ensureClubGlass} from './club-walk.js';
+import {metroCApproach} from './metro-c-approach.js';
 import {metroEntrance} from './metro-entrance.js';
 import {makeTransportNorth,stationGlass} from './transport-north.js';
 import {makeTransportSides,transportMedian,boardingPaint,metroBeds,terminalApproach} from './transport-sides.js';
@@ -921,6 +922,7 @@ function metro(compact=false){
       metroApproach({...env,lin,buf,terminal:tops.find(t=>t.terminal)},portal,lakeItems);
     }
     metroEntrance(env,portal);
+    if(portal.ref==='C')metroCApproach({...env,lin,buf},portal);
   }
 }
 // ---------- the lake

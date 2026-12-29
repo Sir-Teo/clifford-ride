@@ -12,9 +12,21 @@ A [circular basin](lake-fountain.md) and a curved path replace the tall tiered f
 
 ## South bank
 
-The [southwest tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227777/427186), [sand clearing](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227777/427187) and [eastern edge](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227777/427188) show a pale circular rim with repeated diagonal lines, a rectangular ochre clearing with a reddish apron, and a rounded end on the east. The [model](../lake-south.js) follows the slope around a ring 17.5 m across centred at (261.28, 837.42). Its seven angled rows represent low planting beds. The sand reaches from around x = 340 to 371. A narrower strip connects it to the path on the west. The entrance faces east from the path.
+### 环湖西路 and the circular garden
 
-These forms retain the previous interpretations as a garden and a volleyball court. The planting, lines, post pads and net are estimates. The image does not establish the function of either space. The sagging net and raised ring both stop the bicycle. The promenade rail on the southeast shore moves 4.6 m lakeward beside two projecting terrain ridges and returns to the bank by the red landing.
+From [the west kerb](../index.html#survey/238/825/92/-5/60/1.65), follow the brick walk between the palms, cross the older path at (251, 824.9) and curve left for the western promenade. The right fork follows the garden down to the south path. The [walk](../lake-ring-walk.js) fills the gap from the road to this junction and carries the same paving through the trees.
+
+Three Baidu panoramas from 2 May 2017 show [the grass-grid parking and palms farther north](https://map.baidu.com/@12616790.31,2610475.0,19z#panoid=09004800121705021605392329B&panotype=street&heading=57&pitch=-8), [globe lamps and low planting](https://map.baidu.com/@12616790.31,2610464.69,19z#panoid=09004800121705021605372109B&panotype=street&heading=90&pitch=-8) and [warm paving with a transverse grey strip](https://map.baidu.com/@12616791.16,2610453.76,19z#panoid=09004800121705021605347539B&panotype=street&heading=90&pitch=-8). [Looking southeast](https://map.baidu.com/@12616791.16,2610453.76,19z#panoid=09004800121705021605347539B&panotype=street&heading=135&pitch=-8) reveals a clipped hedge outside a dark vertical face and a pale level top. This corrects an earlier guess that the diagonal lines inside the circle were planting beds.
+
+The [approach](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227776/427186) and [southern half](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227777/427186) in Esri World Imagery locate the curved path and ring. I compared the [12718](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227776/427186), [13192](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227776/427186) and [29260](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227776/427186) Wayback releases. Capture dates remain uncertain.
+
+Projecting the aerial around 113.323° E, 22.9652° N gives a centre near (261, 838), within a metre of the game's existing centre (261.28, 837.42). The Baidu camera positions in local map coordinates appear several metres south of the matching aerial features. The [model](../lake-south.js) anchors the walk to the mapped kerb, path forks and 17.5 m circle. Path widths, lamp positions, the profile of the seven diagonal strips and the 75 cm rise above the centre ground are estimates. The circle's function, current condition and exact extent of the northern parking are unresolved.
+
+### Sand court
+
+The [sand clearing](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227777/427187) and [eastern edge](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227777/427188) show a rectangular ochre clearing with a reddish apron and a rounded end on the east. The sand reaches from around x = 340 to 371. A narrower strip connects it to the path on the west. The entrance faces east from the path.
+
+The volleyball lines, post pads and net are estimates. The aerial alone does not establish the use of the clearing. The sagging net and raised ring both stop the bicycle. The promenade rail on the southeast shore moves 4.6 m lakeward beside two projecting terrain ridges and returns to the bank by the red landing.
 
 ## The boat landing
 

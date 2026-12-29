@@ -6,6 +6,8 @@ import {fitKornvilleLane,laneWidth} from './kornville-lane.js';
 import {terracePlan} from './kornville-terrace.js';
 import {kornvillePlan} from './kangyi-stone.js';
 import {courtPlan,courtCut,courtStep,courtPaving,stopKerbs} from './fuyi-court.js';
+import {southApronPlan} from './hupan-south.js';
+import {northGatePlan} from './qingyi-north-gate.js';
 import {qiTenthPlan,qiTenthCut,qiTenthPaving} from './qingyi-tenth.js';
 import {schoolCut,schoolPaving,schoolPlan} from './fuyi-school.js';
 import {qingyiPassage} from './qingyi-lanes.js';
@@ -365,7 +367,8 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
   D=luyiEastParking(D);
   D=secondPlan(qiCirclePlan(vergePlan(junctionPlan(entryPlan(qiParking(D))))));
   D=qiNorthPlan(rimPlan(turnParking(westPlan(D))));
-  D=qiTenthPlan(qiTurnPlan(D));
+  D=southApronPlan(D);
+  D=northGatePlan(qiTenthPlan(qiTurnPlan(D)));
   D=eastArmPlan(D,gradedBays);
   D=courtPlan(schoolPlan(D));
   D=kornvillePlan(D,gradedBays);
@@ -977,6 +980,10 @@ export function prepRoads(overlay=junctions){
     // Join the two directions on 青怡路 without moving the ends of the through road.
     if(i===6&&D.qiJunction&&raw[3]?.join()==='-476.9,90.2'&&raw[4]?.join()==='-185.6,88.7')
       raw.splice(4,0,[-335,89.47],[-313.3,89.5],[-300,89.29]);
+    // The north gate meets the through road between its existing nodes.
+    // Use the same decimetre key as the end of 青怡路 in both networks.
+    if(i===67&&D.qiTenth&&raw[5]?.join()==='-301.1,-591.5'&&raw[6]?.join()==='-374.7,-591.6')
+      raw.splice(6,0,[-315.8,-591.5]);
     const p = i===479&&D.qiEntry?entryLine():
       i===464&&D.bridgeWalk?bridgeWalk:i===462&&D.eastLane?eastLane:
       promenade?raw:bend?bendLine:twin?twinLine:orchard?orchardLine:i===473&&D.haiqingUpper?upperLine:sixth?sixthLine:channel?channelWalk:round?circleWalk:court||(walk?gardenWalk:r[0]===7 ? gardenRoad(raw) : i===713 ? landingWalk(raw) : raw);
@@ -1465,7 +1472,7 @@ function kerbs(bays,compact){
   return shut;
 }
 export function makeRoads(bays=D.bays||[],compact=false){
-  const shut=kerbs(bays.concat(gardenCuts,[[2424,7626],[4136,3748],[3257,8656],[3293,8656],[3329,8656]],D.academy?[[3995,-5908],[4037,-5909]]:[],isWonderland(D.buildings[925])?wonderlandWestCuts:[],D.crescent?crescentCuts:[],D.xiaofeng?[[-6280,8520]]:[],
+  const shut=kerbs(bays.concat(gardenCuts,[[2424,7626],[2422,8260],[4136,3748],[3257,8656],[3293,8656],[3329,8656]],D.academy?[[3995,-5908],[4037,-5909]]:[],isWonderland(D.buildings[925])?wonderlandWestCuts:[],D.crescent?crescentCuts:[],D.xiaofeng?[[-6280,8520]]:[],
     D.vehicleYard?[[2211,-8916]]:[],D.hospitalNorth?[[-2470,-7675],[-2470,-7424],[-2423,-7361],[-3771,-7668],[-1840,-6781],[-1841,-6953]]:[]),compact);
   if(compact){
     const site={buf,ground,mats,rng,lin,roads};

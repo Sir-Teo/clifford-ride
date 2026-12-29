@@ -22,13 +22,21 @@ The [27 August 2024 night photograph of A](https://commons.wikimedia.org/wiki/Fi
 
 [Start beside the boarding bays](https://teozeng.dev/clifford-ride/#metrob) on the lane heading east. Exit B comes into view on the left. Both detail settings draw the same three portals, using smaller sign textures in compact mode.
 
-The [street model](../metro-entrance.js) uses those proportions by eye. The static safety message and the illustrated 骑游祈福 poster are original game lettering. The frame spacing, [glass markings](street-detail.md), exact stair heights and lighting are estimates. The game shows only the tops of the escalators and the short rail returns at B and C. The longer ramps and underground passages are outside the model. These scenes give no information about current lift service or accessible routes. All three openings use the same exported footprints as before. No photograph ships in the game.
+The [street model](../metro-entrance.js) uses those proportions by eye. The static safety message and the illustrated 骑游祈福 poster are original game lettering. The frame spacing, [glass markings](street-detail.md), exact stair heights and lighting are estimates. The game shows the tops of the escalators, the short rail return at B and the outdoor ramp at C. The underground passages remain outside the model. These scenes give no information about current lift service or accessible routes. All three openings use the same exported footprints as before. No photograph ships in the game.
 
 ## Exit B from the pavement
 
 The [opening-day photograph by Chinen Sieru](https://commons.wikimedia.org/wiki/File:Exit_B,_Shiguanglu_Station,_Guangzhou_Metro.jpg) looks up from the side of the steps nearest the red marker. The roof lifts towards the pavement. The dark blue underside has panel seams, a narrow folded edge and a hanging camera. The glazed walls allow a view past the stair machinery. The [Exit B display](../metro-b-display.js) follows the arrangement of the fork emblem, white train pictogram, split 22 and 02 badge and the green arrow on the header. The safety text is illustrative. All graphics use the existing sign sheets.
 
 The [sloped granite strip](../metro-b-approach.js) now has exposed ribs. Small grey pavers continue to the yellow guide at the steps. The canopy, steel and stone surfaces pick up some light from the ceiling at night. Marker height, panel spacing, rear glazing, lighting and the details hidden by the opening-day crowd are estimates. The interior remains outside the rideable area.
+
+## Exit C from the footway
+
+[Look towards the steps](https://teozeng.dev/clifford-ride/#survey/982.967/-899.654/270.57/1/52/1.56). From the yellow strip parallel to 市广路, follow the branch towards the entrance. Take the ramp on the right, cross the landing and come down the three steps.
+
+The [31 March 2022 opening view](https://commons.wikimedia.org/wiki/File:Exit_C,_Shiguanglu_Station,_Guangzhou_Metro.jpg) and the [4 April 2022 side view](https://commons.wikimedia.org/wiki/File:Exit_C,_Shiguanglu_Station,_Guangzhou_Metro_20220404.jpg) place the red marker beside the ramp, with a pale street lamp farther along the red and grey paving. The [9 November 2025 front view](https://commons.wikimedia.org/wiki/File:Exit_C,_Shiguanglu_Station,_Panyu_District,_Guangzhou-0.jpg) shows the green 市广路 267 plate on the right post and a black lamp by the hedge on the left. The [second angle that day](https://commons.wikimedia.org/wiki/File:Exit_C,_Shiguanglu_Station,_Panyu_District,_Guangzhou.jpg) shows the rail returns, dark green screen and striped base.
+
+The [approach](../metro-c-approach.js) uses the local axes of entrance way 1052362731. The paving meets footway 561 in the game's road array. The ramp dimensions, grade, tactile junction and screen length are estimated from the photographs and the existing terrain. The screen depicts a temporary condition visible in those views. Its current extent is unknown.
 
 ## Bus 312
 

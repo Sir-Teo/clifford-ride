@@ -88,12 +88,12 @@ function landing(B,rail){
 export function metroEntrance({box,beam,V,cyl,solid,sign,font,ground,mats,glassBands,night,compact=false},portal){
   const {ref,side,point:P,angle:ry,length:L}=portal;
   const y=ground(...P(0,0)),rear=Math.max(0,ground(...P(0,-L))-y);
-  const exitB=ref==='B';
-  if(exitB)metroBFinish(mats,night);
-  const trim=exitB&&mats.metroSteel?'metroSteel':'metal';
+  const exitB=ref==='B',updated=exitB||ref==='C';
+  if(updated)metroBFinish(mats,night);
+  const trim=updated&&mats.metroSteel?'metroSteel':'metal';
   const B=(mat,u,h,v,w,t,d,col)=>{
     const [x,z]=P(u,v);
-    box(exitB&&mat==='pave'?'metroGranite':mat==='metal'?trim:mat,x,y+h,z,w,t,d,col,ry);
+    box(updated&&mat==='pave'?'metroGranite':mat==='metal'?trim:mat,x,y+h,z,w,t,d,col,ry);
   };
   const p=(u,h,v)=>{const [x,z]=P(u,v);return V(x,y+h,z)};
   const rail=(a,b,w,t,col,m=trim)=>beam(m,p(...a),p(...b),w,t,col);
@@ -105,9 +105,8 @@ export function metroEntrance({box,beam,V,cyl,solid,sign,font,ground,mats,glassB
   B('metal',0,.17,-L/2,6.75,.046,L,'#273544');
   landing(B,rail);
 
-  // Upper handrail by the steps. The longer street ramps are outside
-  // the verified shell, so only the landing return is shown.
-  if(ref!=='A'){
+  // The C rail continues down to the street in metro-c-approach.js.
+  if(exitB){
     const x=side*3.396;
     for(let i=0;i<10;i++)B('metal',x,.46,.21+i*.16,.033,.98,.033,steel);
     for(const h of [.56,1.42])B('metal',x,h,.928,.062,.062,1.59,steel);
@@ -117,7 +116,7 @@ export function metroEntrance({box,beam,V,cyl,solid,sign,font,ground,mats,glassB
 
   // Sweep up over the apron. The underlights sit between adjacent ribs.
   const span=L+3.1,H=t=>4.15+rear*.55*(1-t)+(exitB?1.92:1.39)*t*t*t;
-  const shell=exitB&&mats.metroBlue?'metroBlue':'metal';
+  const shell=updated&&mats.metroBlue?'metroBlue':'metal';
   const D=t=>-L-.6+span*t;
   for(let i=0;i<12;i++){
     const a=i/12,b=(i+1)/12,h=H(a),k=H(b),v=D(a),w=D(b);
@@ -184,19 +183,19 @@ export function metroEntrance({box,beam,V,cyl,solid,sign,font,ground,mats,glassB
   for(const u of [-3.24,3.24])B('metal',u,.42,.076,.167,4.31,.211,plum);
   B('metal',0,3.573,.042,6.52,1.186,.26,plum);
   for(let i=0;i<3;i++)B('metal',0,3.61+i*.072,.18,6.31,.053,.05,steel);
-  text(0,4.28,.19,0,6.28,.744,exitB?bHeader(font):header(ref,font));
+  text(0,4.28,.19,0,6.28,.744,updated?bHeader(font,ref):header(ref,font));
 
   const u=side*3.953;
   // The dome hangs under the canopy on the marker side.
   const [x,z]=P(side*2.61,1.96);
-  cyl(trim,x,y+4.575,z,.035,exitB?1.34:.78,steel,8);
+  cyl(trim,x,y+4.575,z,.035,exitB?1.34:ref==='C'?H((L+2.56)/span)-4.6:.78,steel,8);
   cyl(exitB?trim:'white',x,y+4.38,z,.189,.223,granite,10,.109);
   cyl('metal',x,y+4.2,z,.076,.196,dark,10,.173);
-  const shaft=exitB?.382:.558,height=exitB?5.02:5.93;
+  const shaft=updated?.382:.558,height=updated?5.02:5.93;
   B('metal',u,-.26,2.68,shaft,height+.26,.218,red);
   for(const face of [-1,1])
     text(u-side*.28,(height+.26)/2,2.68+face*.121,face>0?0:Math.PI,
-      1.12,height-.26,exitB?bMarker(font,face):marker(ref,-side*face,font));
+      1.12,height-.26,updated?bMarker(font,-side*face,ref):marker(ref,-side*face,font));
   solid(...P(u,2.68),shaft,.218,ry);
   solid(...P(0,-L/2),7.8,L,ry);
 }

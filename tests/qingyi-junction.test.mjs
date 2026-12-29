@@ -107,3 +107,23 @@ for(const compact of [false,true])test('drive, footway and tyres have continuous
     assert.ok(Math.abs(y-W.ground(X[i],Z[i])-h)<.018,[i,X[i],Z[i],y].join());
   }
 });
+
+test('the north gate connects 青怡路 to both directions of 鸿福路 in both maps',()=>{
+  for(const network of [roads,restoreMap(structuredClone(map)).roads]){
+    const advance=roadFollower(network),main=network[67],arm=network[92];
+    const j=main.p.findIndex(([x,z])=>x===arm.p.at(-1)[0]&&z===arm.p.at(-1)[1]);
+    assert.ok(j>0&&j<main.p.length-1);
+    const d=main.L[j];
+    for(const dir of [-1,1]){
+      const f={r:main,d:d-dir,dir};
+      assert.ok(advance(f,1.1,q=>q.i===92&&cruiseRoad(q),()=>0));
+      assert.equal(f.r.i,92);
+      assert.equal(f.d,arm.len);
+      assert.equal(f.dir,-1);
+    }
+    const g={r:arm,d:arm.len,dir:1};
+    assert.ok(advance(g,.1,q=>q.i===67&&cruiseRoad(q),()=>0));
+    assert.equal(g.r.i,67);
+    assert.equal(g.d,d);
+  }
+});
