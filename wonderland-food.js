@@ -1,4 +1,4 @@
-// 祈福食街 and vehicle entrance 5 on 鸿福路. Recess the two entrances
+// 祈福食街 and vehicle entrance on 鸿福路. Recess the two entrances
 // separately, keeping the back of both against the original street wall.
 // The foreground paving and pots follow the same grade as the shop doors.
 const ivory='#eaddcf',dark='#251f21',stone='#dcaa83',red='#9e3424',steel='#424749',warm='#ffe7b3';
@@ -70,7 +70,7 @@ function parking({base,block,panel,word,at,normal},{buf,lin,solid},top){
   block(L,R,y,.055,2.4,.14,dark,'metal');
   block(L,R,lintel-.72,.74,1.3,2.59,dark);
   block(L,R,lintel,.12,2.54,.49,red,'metal');
-  word('入口   ENTRY     ↓       5',312.5,lintel-.345,2.616,5.96,.61,{fg:ivory,glow:.67});
+  word('入口   ENTRY     ↓       ⑤',312.5,lintel-.345,2.616,5.96,.61,{fg:ivory,glow:.67});
   panel(L,R,g-.23,lintel-g-.46,.07,'#121313','white');
   for(const x of [L,R-.09]){
     block(x,x+.09,g-.22,3.58,1.14,2.24,'#292624');

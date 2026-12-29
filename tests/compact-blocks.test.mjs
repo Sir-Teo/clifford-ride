@@ -151,9 +151,9 @@ test('compact shops replace only the two exact 福怡路 rings and shade the sou
   assert.ok(!shifted.some(t=>t.fuyi));
   const centre=roofs.find(t=>t.mall);
   const fittedMall=build([centre]),generic=build([{...centre,mall:false}]);
-  assert.equal(fittedMall.compactTower.nv,generic.compactTower.nv-8);
-  // One opaque backing on the bevel. Edge 4 opens into the south arcade.
-  assert.equal(fittedMall.compactRoof.nv,generic.compactRoof.nv+4);
+  assert.equal(fittedMall.compactTower.nv,generic.compactTower.nv-12);
+  // Four extra slab corners over the west arcade and one opaque bevel.
+  assert.equal(fittedMall.compactRoof.nv,generic.compactRoof.nv+8);
 });
 
 test('coincident party walls keep the deeper face and preserve differing parapet heights',()=>{

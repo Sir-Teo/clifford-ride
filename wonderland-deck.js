@@ -1,3 +1,4 @@
+import {westRing} from './wonderland-west-plan.js';
 // Approximate roof masses between the mapped tower pairs. Positions follow
 // the aerial rectangles in figures 2–3. Their construction is inferred.
 import {roofSupport,shoppingCentre} from './architecture.js';
@@ -7,7 +8,7 @@ const banks=[
   [332,-796,42,17],[408,-798,61,17],[526,-798,44,17],
   [330,-678,42,15],[412,-709,47,23],[525,-702,45,20],
 ];
-const equipment=[[404,-836],[527,-821],[422,-681],[334,-758],[509,-675]];
+const equipment=[[404,-836],[527,-821],[422,-681],[509,-675]];
 
 export function deckPlan(mall,towers){
   const onRoof=roofSupport(mall.p,{ux:1,uz:0});
@@ -31,6 +32,9 @@ export function deckPlan(mall,towers){
     bounds.push([a,b,c,e]);
   }
   for(const bank of banks)add('rooflight',...bank);
+  // A seventh pale grid just south of the northwest ridge. The aerials
+  // do not resolve beds along this one, so keep it out of the bed loop.
+  add('rooflight',333,-758,42,17);
   for(const [x,z] of equipment)add('plant',x,z,20,6);
   for(const [x,z,w,d] of banks)for(const side of [-1,1]){
     for(let s=-w*.34;s<=w*.35;s+=13)add('bed',x+s,z+side*(d/2+6),8,2.3);
@@ -73,12 +77,13 @@ export function buildDeck(mall,towers,{box,buf,cyl,patchCanvas,texture,mats,plan
   deckPaving(g,towers,plan,rng);
   mats.deck=new T.MeshStandardMaterial({map:texture(canvas),roughness:.93});
   const B=buf('deck',410,-741),k=B.nv;
-  const v=mall.p.map(([x,z])=>new T.Vector2(x,z));
-  for(const [x,z] of mall.p)B.v(x,y,z,0,1,0,(x-250)/330,1-(z+890)/280,1,1,1);
+  const outline=westRing(mall.p,true);
+  const v=outline.map(([x,z])=>new T.Vector2(x,z));
+  for(const [x,z] of outline)B.v(x,y,z,0,1,0,(x-250)/330,1-(z+890)/280,1,1,1);
   for(const f of T.ShapeUtils.triangulateShape(v,[]))B.tri(k+f[0],k+f[1],k+f[2]);
   // Metal caps and inner faces close the single-sided parapet above the slab.
-  for(let i=0;i<mall.p.length;i++){
-    const [x,z]=mall.p[i],[u,v]=mall.p[(i+1)%mall.p.length];
+  for(let i=0;i<outline.length;i++){
+    const [x,z]=outline[i],[u,v]=outline[(i+1)%outline.length];
     const a=Math.atan2(z-v,u-x),L=Math.hypot(u-x,v-z);
     box('plain',(x+u)/2,y-.03,(z+v)/2,L+.16,.98,.28,'#ddd4c8',a);
     box('metal',(x+u)/2,mall.top,(z+v)/2,L+.29,.085,.41,'#8f9795',a);
@@ -117,7 +122,7 @@ export function buildDeck(mall,towers,{box,buf,cyl,patchCanvas,texture,mats,plan
       }
     }else{
       box('hedge',x,y+.58,z,w-.25,.5,d-.28,'#81a64d');
-      for(let j=-3;j<=3;j++)plants.push([x+j,y+.94,z+(r()-.5),.54+r()*.3,
+      for(let j=-3;j<=3;j++)plants.push([x+j,z+(r()-.5),y+.94,.54+r()*.3,
         r()<.12?[2.65,.36,.68]:[.91,1.34,.75]]);
     }
   }

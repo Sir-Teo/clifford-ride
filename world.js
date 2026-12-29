@@ -1848,7 +1848,7 @@ export function makeBuildings(){
       }
       // The recessed arcade supplies its own backing, including the
       // opening into the inner court. Keep the shop atlas order below.
-      const courtWall=mall&&i===4;
+      const courtWall=mall&&(i===2||i===4);
       if(!portico&&!courtWall)W(Q,lo,hi,0,L/3,0,(hi-lo)/3,stone);
       if(academy&&academyWall(academy,a,b)){
         W(Q,hi,top+par,0,L/3,0,(top+par-hi)/3,lin('#efece2'));

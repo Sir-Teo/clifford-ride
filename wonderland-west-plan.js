@@ -1,0 +1,32 @@
+// Edge 2 of OSM 1427830805. Baidu's 4 November 2019 car passes beneath
+// bridge 3. The south turn into the car park stays under the deck.
+const north=[259.2,-828.4],south=[261.4,-628.7];
+const edge=z=>[259.2+(z+828.4)*2.2/199.7,z];
+const slot=[edge(-754),[300,-754],[300,-740],edge(-740)];
+const turn=[[291,-740],[291,-736],[281,-736],[281,-740]];
+const court=[...slot.slice(0,3),...turn,slot[3]];
+export const westLine=[north,...court,south];
+const match=([x,z,u,v])=>x===north[0]&&z===north[1]&&u===south[0]&&v===south[1];
+
+export function westRing(p,roof=false){
+  return p.length>=4&&match([...p[2],...p[3]])?
+    [...p.slice(0,3),...(roof?slot:court),...p.slice(3)]:p;
+}
+
+export function openWest(walls){
+  const i=walls.findIndex(match);
+  if(i>=0)walls.splice(i,1,...westLine.slice(1).map((b,j)=>[...westLine[j],...b]));
+}
+
+export function westCourtLift(x,z){
+  if(x<240.97||x>300||z< -755.8||z> -736)return 0;
+  if(x<260.15){
+    const d=Math.abs(z+747);
+    if(d>8.8)return 0;
+    const kerb=8.2-Math.sqrt(4.7**2-Math.max(0,245.67-x)**2);
+    if(d<=kerb)return .155;
+    return d<kerb+.18 ? .255 : .082;
+  }
+  const inCourt=z>=-754&&z<=-740||x>=281&&x<=291&&z> -740;
+  return inCourt ? .155 : 0;
+}

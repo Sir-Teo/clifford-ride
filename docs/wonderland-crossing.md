@@ -11,7 +11,7 @@
 
 The [2017 T100 opening report](https://www.sohu.com/a/164551294_397306) names 名家五街. [OpenRice](https://www.openrice.com/zh/guangzhou/r-%E8%89%AF%E5%93%81%E8%88%96%E5%AD%90-%E5%BB%A3%E5%B7%9E%E5%8D%97%E7%AB%99-r7881017) lists 良品铺子 at 36. [CCB’s Starbucks directory](https://www.ccb.com/cn/html1/branch/js/subject/17/0824lzf/list_xbk.html) pairs 1, 3 and 7 with 福华路62号 on the east edge. That numbering suggests a roughly northward walk from MZ to the junction, with the canopy extending south of 名家五街.
 
-The [public map listing](https://www.amap.com/place/B0FFGYWTUF) identifies the complex. The street names above 21 and 24 remain unreadable. Neither the MZ and 晨光 unit numbers nor the passage’s level and coordinates are fixed. Keep [outline 925](wonderland-model.md) intact. The [家兴二街11号 parking court](../wonderland-parking.js) and exterior Burger King signs do not establish a continuous link to this interior walk.
+The [public map listing](https://www.amap.com/place/B0FFGYWTUF) identifies the complex. The street names above 21 and 24 remain unreadable. Neither the MZ and 晨光 unit numbers nor the passage’s level and coordinates are fixed. At the west end of the street, [Gate 3](wonderland-west.md) and the 65 and 86 plates locate the first court inside outline 925. The shop sequence between this court and the screen is still unclear. The [家兴二街11号 parking court](../wonderland-parking.js) and exterior Burger King signs do not establish a continuous link to this interior walk.
 
 ## Registration limits
 

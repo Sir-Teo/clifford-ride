@@ -1,3 +1,6 @@
+import {westRing,westCourtLift,openWest} from '../wonderland-west-plan.js';
+import {westArcade} from '../wonderland-west-court.js';
+import {wonderCourtRing,openWonderCourt} from '../wonderland-court.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -67,12 +70,7 @@ test('the flared branch meets road 282, then runs seven metres wide to the west 
   const [,,,[x,,r],[u,,l]]=lane.at(-1);
   near(r-l,7);
   assert.ok(W.inside(p,x,r) && W.inside(p,u,l));
-  const marks=quads.filter(([m])=>m==='paint');
-  assert.equal(marks.length,4);
-  for(const [,A,B,C,D] of marks){
-    for(const [x,y,z] of [A,B,C,D])near(y,W.ground(x,z)+.174);
-    near((A[2]+B[2])/2,-747);
-  }
+  assert.ok(!quads.some(([m])=>m==='paint')); // black and yellow lane dividers
   for(const [,x,y,z,w] of boxes){
     if(x>257.7 && x<259.5 && Math.abs(z+747)<w/2+3.4)
       assert.ok(y-W.ground(x,z)>4.3);
@@ -107,4 +105,54 @@ test('two runs of paving meet the apron without overlapping it',()=>{
     const rect=(x,z,w,d)=>assert.ok(Number.isFinite(x+z) && w>0 && d>0);
     draw({fillRect:rect,strokeRect:rect,save(){},restore(){},transform(){}},w,d);
   }
+});
+
+test('both arcade recesses coexist with the original tower outline and separate ceilings',()=>{
+  const footprint=westRing(wonderCourtRing(p)),roof=westRing(p,true);
+  const walls=p.map((a,i)=>[...a,...p[(i+1)%p.length]]);
+  openWonderCourt(walls);
+  openWest(walls);
+  openWest(walls);
+  assert.deepEqual(walls,footprint.map((a,i)=>[...a,...footprint[(i+1)%footprint.length]]));
+  assert.ok(!W.inside(footprint,478,-635));
+  for(const x of [261,270,275,280,290,299]){
+    assert.ok(W.inside(p,x,-747));
+    for(const z of [-752,-748,-745,-741]){
+      assert.ok(!W.inside(footprint,x,z)&&!W.inside(roof,x,z));
+      near(westCourtLift(x,z),.155);
+    }
+  }
+  assert.ok(W.inside(roof,284,-737)&&!W.inside(footprint,284,-737));
+  for(const [x,z] of [[284,-735.5],[302,-747],[269,-755],[279,-738]]){
+    assert.ok(W.inside(footprint,x,z)&&W.inside(roof,x,z));
+    near(westCourtLift(x,z),0);
+  }
+  const other=p.slice(1);assert.strictEqual(westRing(other),other); // unrelated polygons
+});
+
+test('bridge, signs, treeline and bollards leave two continuous lanes to the sphere line',()=>{
+  const pieces=[],faces=[],blocks=[],words=[],posts=[];
+  const trees=westArcade({ground:W.ground,lin:W.lin,buf:m=>({quad:(...q)=>faces.push([m,...q])}),
+    box:(...v)=>pieces.push(v),sign:(...v)=>words.push(v),cyl:(...v)=>posts.push(v),
+    solid:(...v)=>blocks.push(v)},top);
+  for(const [m,a,b,c,d,n,coords,tint] of faces){
+    assert.ok([a,b,c,d,n,coords,tint].flat(2).every(Number.isFinite));
+    const [x,y,z]=b.map((v,i)=>v-a[i]),[u,v,w]=d.map((v,i)=>v-a[i]);
+    assert.ok(n[0]*(y*w-z*v)+n[1]*(z*u-x*w)+n[2]*(x*v-y*u)>0,'winding '+m+' '+a);
+  }
+  for(const [,x,y,z,w,h,d] of pieces){
+    assert.ok([x,y,z,w,h,d].every(Number.isFinite)&&w>0&&d>0&&h>0&&y+h<=top);
+  }
+  for(const z of [-748.6,-745.35])for(const [x,Z,w,d] of blocks)
+    assert.ok(x-w/2>=290||Math.abs(z-Z)>d/2+.32,'lane clear at '+[x,z]);
+  assert.equal(blocks.filter(([x,z])=>x===292).length,5);
+  assert.equal(trees.length,5);
+  assert.ok(words.some(([s])=>s==='名家五街')&&words.some(([s])=>s==='Ⓟ  学院路'));
+  const letters=[];
+  const g=new Proxy({fillText:t=>letters.push(t)},{get:(o,k)=>o[k]??(()=>{})});
+  for(const [s,,,,,,,{draw}] of words)if(!s)draw(g,620,490);
+  assert.match(letters.join(''),/祈祈福福食食街街/);
+  assert.ok(letters.includes('5')&&letters.includes('2.2m')&&letters.includes('3'));
+  const triangles=pieces.length*12+faces.length*2+posts.reduce((n,c)=>n+4*c[7],0)+words.length*2;
+  assert.ok(triangles<7800,String(triangles));
 });

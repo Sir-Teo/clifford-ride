@@ -2,9 +2,7 @@ import {wallSeed} from './architecture.js';
 import {retailMaterials} from './wonderland-window.js';
 import {stationGlass} from './transport-north.js';
 
-// West wall of OSM 1427830805. The aerial shows a two-lane apron in the
-// gap between 10座 and 19座. The service portal and shop divisions are
-// interpretations. The actual building boundary remains closed to riders.
+// The drive continues through the food street bridge in wonderland-west-court.js.
 const axis=-747, halfLane=3.5, radius=4.7;
 const north=-828.4, south=-628.7, slope=2.2/(south-north);
 const wallX=z=>259.2+(z-north)*slope;
@@ -24,7 +22,6 @@ export function blocksWonderlandWest({x,z,k}){
 function approach({ground,patch,buf,lin}){
   const start=240.97, end=wallX(axis)+.09;
   const lanes=buf('lane',start,axis),stone=buf('kerb',start,axis);
-  const marks=buf('paint',start,axis);
   // The kerb at road 282 on the west and the façade to the east
   // have slightly different bearings. Blend between their tangents.
   const at=(x,z,dy=0)=>{
@@ -58,10 +55,6 @@ function approach({ground,patch,buf,lin}){
       stone.quad(...order([a2,b2,back(b,r,bb,-.15),back(a,l,aa,-.15)]),
         normal.map(v=>-v),uv(0,1),edge);
     }
-  }
-  for(let x=start+2.3;x<end-2.6;x+=4.25){
-    const q=(s,d)=>at(x+s,axis+d,.019);
-    top(marks,[q(0,-.067),q(0,.067),q(2.35,.067),q(2.35,-.067)],white);
   }
   // The low paving under the approach also suppresses procedural grass.
   patch(start,axis-8.8,end,axis+8.8,24,(g,w,d)=>{
@@ -136,6 +129,7 @@ export function wonderlandWest({top},site){
     const y=base(z)+.106,head=corner?base(b)+.092+5.88:y+5.28,cap=top-.18;
     const outer=dark?.98:wall===red?.76:.61;
     const opening=a<axis&&b>axis,restaurant=a< -673&&b> -673;
+    if(opening)continue;
     // Slightly recessed upper storey. The shared glass material provides
     // per-cell light, interior perspective and reflections after dark.
     const h=cap-head;
@@ -165,7 +159,7 @@ export function wonderlandWest({top},site){
       block(mid,sill+rise,recess+.061,width+.32,.136,.35,bronze);
       for(const side of [-1,1])
         block(mid+side*(width/2+.056),sill,recess+.04,.12,rise,.32,bronze);
-      const spans=opening?3:pair?1:2;
+      const spans=pair?1:2;
       if(dark)
         facade('foyer',mid,sill,recess,width,rise,uv(0,4),[.42,.56,.55]);
       else facade('glass',mid,sill,recess,width,rise,uv(0,spans/4,.006,.249),
@@ -179,7 +173,6 @@ export function wonderlandWest({top},site){
         block(mid,sill+rise*.69,recess+.049,width,.086,.13,frame);
       }
     }
-    if(opening)continue;
 
     // Carry the view into each dining room across the recessed doors.
     // Blue-tinted glass and vertical timber screens separate the groups.
@@ -256,36 +249,4 @@ export function wonderlandWest({top},site){
       }
     }
   }
-
-  // Service bay. Keep a clear two-way drive between the striped corners.
-  // A closed sectional shutter marks the limit of the exterior scene.
-  const y=base(axis)+.155, ceiling=y+4.45;
-  const dark='#222528';
-  block(axis,y-.58,.137,18.56,5.83,.25,dark);
-  panel(axis,y-.14,.296,7.03,4.602,'#0c1013');
-  for(let k=0;k<9;k++){
-    const h=y+k*.493;
-    block(axis,h+.018,.351,6.83,.467,.094,'#41494a','metal');
-    panel(axis,h+.041,.41,6.77,.018,'#58605d');
-    if(k!==3)continue;
-    for(let j=-2;j<=2;j++){
-      const z=axis+j*1.31;
-      panel(z,h+.08,.417,1.13,.336,'#171d1c');
-      facade('foyer',z,h+.113,.434,1.06,.27,uv(.06,.94,.43,.72),[.42,.46,.49]);
-    }
-  }
-  for(const side of [-1,1]){
-    block(axis+side*3.46,y-.23,.47,.128,4.66,.39,ink,'metal');
-    const centre=axis+side*6.39;
-    block(centre,y-.54,.85,5.72,4.99,1.7,'#bfa886');
-    panel(centre,y+.68,1.72,4.17,2.88,dark);
-    for(let n=0;n<17;n++)block(centre,y+.79+n*.16,1.749,4.09,.061,.087,'#4f5451','metal');
-    const guard=axis+side*3.7;
-    block(guard,y-.41,1.86,.34,4.86,.74,'#433c32');
-    for(let k=0;k<6;k++)block(guard,y-.1+k*.251,2.257,.337,.25,.074,k%2?'#e7b343':ink);
-    light(axis+side*1.57,ceiling-.138,1.743,1.42);
-  }
-  block(axis,ceiling,1.17,18.56,.748,2.34,bronze);
-  block(axis,ceiling+.459,2.34,18.56,.13,.093,'#d2b783','metal');
-  for(let k=0;k<9;k++)block(axis,ceiling-.074,.42+.196*k,7.036,.086,.077,'#47423d','metal');
 }

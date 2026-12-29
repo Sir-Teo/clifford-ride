@@ -79,7 +79,15 @@ export function facade(env,x,z,angle,origin){
       const q=c+leaf*side,u=c+.105*side;
       rail(q-.028,q+.028,g+.08,2.66,.269,.077,steel);
       block(u-.021,u+.021,g+.88,.84,.41,.044,ivory,'metal');
-      for(const h of [.99,1.6])block(u-.018,u+.018,g+h,.04,.32,.19,'#c8c3b9','metal');
+      // Meet the glass at .15 and the pull at .41. Both end caps are buried.
+      for(const h of [.99,1.6]){
+        const y=g+h,[X,,Z]=at(u,y,.28),B=buf('metal',X,Z),rgb=lin('#c8c3b9');
+        for(const k of [-1,1]){
+          const s=u+.018*k,v=y+.02*k;
+          B.quad(at(s,y-.02,.15),at(s,y-.02,.41),at(s,y+.02,.41),at(s,y+.02,.15),[k*dx,0,k*dz],uv,rgb);
+          B.quad(at(u-.018,v,.15),at(u+.018,v,.15),at(u+.018,v,.41),at(u-.018,v,.41),[0,k,0],uv,rgb);
+        }
+      }
     }
     // Narrow double safety stripe across both leaves.
     for(const y of [1.14,1.205])panel(c-leaf,c+leaf,g+y,.022,.31,'#e6e2cd','white');

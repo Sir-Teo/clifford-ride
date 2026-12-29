@@ -135,26 +135,31 @@ export function yueWalk(local,s){
   }
 }
 
-function gardens({ground,block,quad,walls},s){
+export function gardenSpans(s,visit){
   // Break the short railings at the changes in level, keeping both
   // sides of the central stair and all of its landings clear.
   for(const sign of [-1,1])for(const side of [-1,1]){
     const v=sign*(s.depth/2+2.12),a=s.bow+.05,w=s.width/2-.06-a;
     const n=Math.ceil(w/2.15);
     for(let i=0;i<n;i++){
-      const l=side*(a+w*i/n),r=side*(a+w*(i+1)/n),m=(l+r)/2;
-      const A=yuePoint(s,l,v),B=yuePoint(s,r,v);
-      const lo=ground(...A)-s.base,hi=ground(...B)-s.base;
-      const y=Math.max(lo,hi)+.21,b=Math.min(lo,hi)-.18;
-      block(m,b,v,w/n,y-b,.21,stone,'pave');
-      block(m,y-.04,v,w/n,.075,.241,ivory);
-      quad('walkupIron',[[l,y,v],[r,y,v],[r,y+.86,v],[l,y+.86,v]],iron,uv(w/n,1));
-      block(m,y+.85,v,w/n,.046,.072,iron,'metal');
-      block(l,y,v,.076,.92,.076,iron,'metal');
-      if(i===n-1)block(r,y,v,.076,.92,.076,iron,'metal');
-      walls.push([...A,...B]);
+      const l=side*(a+w*i/n),r=side*(a+w*(i+1)/n);
+      visit(l,r,v,w/n,i===n-1,yuePoint(s,l,v),yuePoint(s,r,v));
     }
   }
+}
+
+function gardens({ground,block,quad,walls},s){
+  gardenSpans(s,(l,r,v,w,last,A,B)=>{
+    const lo=ground(...A)-s.base,hi=ground(...B)-s.base,m=(l+r)/2;
+    const y=Math.max(lo,hi)+.21,b=Math.min(lo,hi)-.18;
+    block(m,b,v,w,y-b,.21,stone,'pave');
+    block(m,y-.04,v,w,.075,.241,ivory);
+    quad('walkupIron',[[l,y,v],[r,y,v],[r,y+.86,v],[l,y+.86,v]],iron,uv(w,1));
+    block(m,y+.85,v,w,.046,.072,iron,'metal');
+    block(l,y,v,.076,.92,.076,iron,'metal');
+    if(last)block(r,y,v,.076,.92,.076,iron,'metal');
+    walls.push([...A,...B]);
+  });
 }
 
 // Both estates share a recessed stair, paired loggias and bowed end

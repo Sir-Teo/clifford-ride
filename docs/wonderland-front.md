@@ -8,6 +8,14 @@ On 4 November 2019 the [closer approach](https://map.baidu.com/@12616988.28,2612
 
 The [north elevation](../wonderland-north.js) centres the opening at x = 420.25 m, about 70 m west of the earlier fit. For comparison, face 175° from (417.78, −907.48) at 23.475 m elevation, with a 12° upward tilt and a 56° vertical field of view. The model retains the commercial deck and its mapped outer wall. Two recessed views into a hall suggest the passages. They end at the wall for navigation. The moulding profiles, glass band below the upper deck, paving, vehicle positions, lighting and interiors are estimates. The renderers share the southern street's [retail material](../wonderland-window.js). No panorama pixels appear in the model.
 
+### Coach drop-off on 迎福路
+
+The [eastern view in November 2019](https://map.baidu.com/@12617011.8,2612325.96,19z#panoid=09004800121911041006494868V&panotype=street&heading=199&pitch=0&l=19&tn=B_NORMAL_MAP) resolves the purple 旅游大巴落客点 / COACH STOP board. The [view towards KFC](https://map.baidu.com/@12616955.39,2612325.79,19z#panoid=09004800121911041006375738V&panotype=street&heading=127&pitch=0&l=19&tn=B_NORMAL_MAP) shows the matching shelter on the other side. Compare the [west shelter](https://map.baidu.com/@12616969.34,2612335.96,19z#panoid=09004800122212280907589676P&panotype=street&heading=192&pitch=0&l=19&tn=B_NORMAL_MAP) and [east shelter](https://map.baidu.com/@12617013.24,2612336.13,19z#panoid=09004800122212280907515906P&panotype=street&heading=182&pitch=0&l=19&tn=B_NORMAL_MAP) on 28 December 2022. Both have broad grey roofs, red piers, paired fans and a board beside a pier. The model places their centres near (397.3, −886.2) and (438.8, −886.2). Dimensions and spacing are estimates. The timetable and blue notice on the central pier omit unreadable details.
+
+The [2022 frontal view](https://map.baidu.com/@12616988.13,2612335.99,19z#panoid=09004800122212280907557776P&panotype=street&heading=175&pitch=0&l=19&tn=B_NORMAL_MAP) shows six stone balls and white stripes parallel to the row of black posts. The crossing spans the drop-off lane only. The game spaces the posts to let a walker approach either doorway near X 415.95 or 424.45. Walk behind the shelters at Z −882.5 to try both approaches.
+
+The [Bilibili aerial at 00:05](https://www.bilibili.com/video/BV18R4y1A7tP/?t=5) looks south across the plaza. The [walk at 01:10](https://www.bilibili.com/video/BV18R4y1A7tP/?t=70) starts among the shops after a cut. It leaves the turn from these shelters to the [interior crossing](wonderland-crossing.md) unconfirmed.
+
 ## Across the field from Clifford School
 
 The [school photograph](https://cliffordschool.org/wp-content/uploads/2023/05/campus-soccer-field-clifford-international-school-guangzhou-panyu-china-scaled.jpg) on the [campus page](https://cliffordschool.org/about-us/our-campus/) looks north from above the near goal. The long faces of 21座 and 23座 provide a horizontal scale. The [school view](https://teozeng.dev/clifford-ride/#schoolpitch) uses the centres of the two goals to check the camera against that photograph at its original aspect ratio. The bridge meets the building at about X 353 m. The end nearer the camera shifts to the right in perspective.
@@ -24,13 +32,13 @@ The model treats 22 faces on ten towers individually, including four [above the 
 
 ## Towards 学院路
 
-[Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) shows a short branch from 学院路 between towers 10 and 19. At approximately Z −747 m the opening is about seven metres wide before the kerbs flare towards the avenue. The [west wall](../wonderland-west.js) follows this break in the roof shadows. The shutter, entrance hardware and glazing are inferred. The approach ends at the existing outline.
+[Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) shows a short branch from 学院路 between towers 10 and 19. At approximately Z −747 m the opening is about seven metres wide before the kerbs flare towards the avenue. The [west wall](../wonderland-west.js) follows this break in the roof shadows. The [2019 panorama sequence](wonderland-west.md) follows this branch through 祈福食街 Gate 3 into the parking court.
 
 On [鸿福路](../hongfu-road.js) the stripe pairs between carriageways lead to the [Hongfu tunnel descent](hongfu-tunnel.md). Street panoramas resolve the ambiguity of the overhead view. The short zebra near 学院路 stays on the upper road. The white edge lines, skewed slowing marks and 客车专用 lettering follow the sloping deck.
 
 ## Checking the model
 
-Start the [guided ride](https://teozeng.dev/clifford-ride/#wonderland) or choose the [shopfront](https://teozeng.dev/clifford-ride/#shopfront), [school crossing](https://teozeng.dev/clifford-ride/#southbridge), [service entrance](https://teozeng.dev/clifford-ride/#westdrive) or [night view](https://teozeng.dev/clifford-ride/#eastbridge). The two [bridges](wonderland-bridges.md) have different structures and signs.
+Start the [guided ride](https://teozeng.dev/clifford-ride/#wonderland) or choose the [shopfront](https://teozeng.dev/clifford-ride/#shopfront), [school crossing](https://teozeng.dev/clifford-ride/#southbridge), [Gate 3](https://teozeng.dev/clifford-ride/#westdrive) or [night view](https://teozeng.dev/clifford-ride/#eastbridge). The two [bridges](wonderland-bridges.md) have different structures and signs.
 
 Run `node --test tests/wonderland*.test.mjs tests/hongfu-road.test.mjs tests/school-sports.test.mjs` for geometry, shop and camera checks. With the [local server](../README.md) running, `CHROMIUM_PATH=/usr/bin/chromium node tests/garden-ride.cjs '#wonderland'` checks the guided ride through arrival.
 

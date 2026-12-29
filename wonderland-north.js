@@ -99,6 +99,19 @@ function portal(F,W,g){
   block(-1.25,1.25,g-.55,6.95,.965,2.08,stone);
   const [x,,z]=at(0,g,1);
   W.solid(x,z,2.5,2.08,-Math.PI+.01108);
+  // Stone joints, twin sconces and the blue notice on the common pier.
+  for(let i=1;i<9;i++)panel(-1.25,1.25,g+.687*i,.014,2.014,'#906d57','white');
+  for(const s of [-1,1]){
+    const u=.64*s;
+    panel(s*.085-.009,s*.085+.009,g,6.11,2.015,'#906d57','white');
+    block(u-.077,u+.077,g+2.94,.38,2.06,.12,ink,'metal');
+    panel(u-.055,u+.055,g+2.98,.3,2.13,'#fff5d7','goldScreen');
+  }
+  panel(.7,1.22,g+1.62,.75,2.02,'#24366b','metal');
+  for(let i=0;i<5;i++){
+    const w=i===0?.12:.192;
+    panel(.96-w,.96+w,g+2.24-i*.107,.036,2.031,'#c4ccda','metal');
+  }
   block(-20.47,20.47,g+6.29,8.72,.51,1.19,stone);
   block(-20.53,20.53,g+6.17,.18,1.12,2.31,'#713d38','metal');
   block(-19.46,19.46,g+7.41,6.79,1.12,.148,'#a47536','metal');
@@ -164,6 +177,60 @@ function shops(F,W,top){
   }
 }
 
+// The two coach bays sit out on the apron, clear of both blue shops.
+// 2019 resolves the hanging sign. The 2022 views still show both shelters.
+function coachStop({ground,box,buf,lin,sign,solid},x){
+  const z=-886.2,g=ground(x,z)+.11,steel='#343941',plum='#523860';
+  const b=(u,y,v,w,h,d,c)=>box('metal',x+u,g+y,z+v,w,h,d,c);
+  const face=(u,y,v,w,h,c)=>{
+    const p=(a,t)=>[x+u+a*w,g+y+t*h,z+v];
+    buf('metal',x,z).quad(p(.5,0),p(-.5,0),p(-.5,1),p(.5,1),[0,0,-1],uv,lin(c));
+  };
+  b(0,3.49,0,8.32,.29,3.17,steel);
+  b(0,3.78,0,8.14,.05,3.02,'#838589');
+  for(const s of [-1,1]){
+    const u=2.54*s;
+    b(u,.4,0,.84,3.09,.85,'#883735');
+    b(u,-.17,0,.89,.59,.92,'#555861');
+    solid(x+u,z,.89,.92);
+    b(s*.77,2.97,-.33,.043,.52,.046,ink);
+    // Paired drum fans on the inner sides of the brick-red piers.
+    const fan=1.72*s;
+    b(1.9*s,2.49,0,.55,.11,.12,'#ddd3be');
+    b(fan,2.51,0,.125,.31,.12,'#ddd3be');
+    const rim=(j,v)=>{
+      const a=j*Math.PI/4;
+      return [x+fan+.284*Math.cos(a),g+2.96+.284*Math.sin(a),z+v];
+    };
+    const mesh=buf('metal',x,z);
+    for(let j=0;j<8;j++){
+      const a=(j+.5)*Math.PI/4;
+      mesh.quad(rim(j,-.24),rim(j+1,-.24),rim(j+1,.24),rim(j,.24),
+        [Math.cos(a),Math.sin(a),0],uv,lin('#e1d7bf'));
+    }
+    for(const k of [-1,1])for(let j=0;j<3;j++){
+      const p=i=>rim(k*i,.24*k);
+      mesh.quad(p(0),p(1+2*j),p(2+2*j),p(3+2*j),[0,0,k],uv,lin(ink));
+    }
+    for(let j=-2;j<=2;j++){
+      const y=j*.088;
+      face(fan,2.95+y,-.248,2*Math.sqrt(.245**2-y*y),.018,'#596168');
+    }
+    face(fan,2.91,-.255,.1,.1,steel);
+  }
+  b(0,2.58,-.33,2.16,.49,.084,plum);
+  sign(['旅游大巴落客点','COACH STOP'],x,g+2.825,z-.38,Math.PI,2.13,.48,
+    {bg:plum,fg:'#fff9ec',glow:.68,fill:.87});
+  // Represent the timetable columns without inventing operating times.
+  b(-3.43,-.16,0,.91,2.52,.24,steel);
+  solid(x-3.43,z,.91,.24);
+  face(-3.43,2.02,-.13,.82,.28,'#263755');
+  for(const u of [-3.62,-3.24]){
+    face(u,.27,-.13,.35,1.72,'#e2dfd5');
+    for(let j=0;j<12;j++)face(u,.36+j*.137,-.144,.29,.026,'#7490a3');
+  }
+}
+
 function court(W){
   const {ground,box,solid,lin,buf}=W;
   const lane=buf('lane',centre,-891),walk=buf('pave',centre,-885),paint=buf('paint',centre,-892);
@@ -195,19 +262,25 @@ function court(W){
         up,[[0,0],[0,.873],[.833,.873],[.833,0]],lin('#bcb5aa'));
     }
   }
-  for(let i=0;i<9;i++){
-    const x=412.68+i*1.83,d=rail(x)+.61;
-    paint.quad(pt(x,d,.14),pt(x,curb-.31,.14),pt(x+.81,curb-.31,.14),
-      pt(x+.81,d,.14),up,uv,lin('#efe7da'));
+  // Transverse paint spans the shorter drop-off lane. Stop at the
+  // black posts rather than continuing onto the running carriageway.
+  for(let i=0;i<5;i++){
+    const d=curb-.83-1.03*i;
+    for(const x of [413.6,420.2])
+      paint.quad(pt(x,d,.14),pt(x,d+.47,.14),pt(x+6.6,d+.47,.14),
+        pt(x+6.6,d,.14),up,uv,lin('#efe7da'));
   }
   hoopRails(W,rail,[[382.5,390.7,3],[390.7,411.8,7],[428.4,478.4,17]]);
-  for(let i=0;i<22;i++){
-    const x=412.2+i*.75,z=rail(x),y=ground(x,z)+.256;
+  // Keep the row continuous but centre a wider interval on each door.
+  for(let i=-10;i<=10;i++){
+    const x=420.2+i*.75+(Math.abs(i)>5?Math.sign(i)*.25:0),z=rail(x),y=ground(x,z)+.256;
     for(let j=0;j<5;j++)
       box('metal',x,y+j*.177,z,.116,.177,.119,j%2?'#c99a39':'#272525');
     solid(x,z,.119,.119);
   }
-  for(let i=-4;i<=4;i++)bollard(W,centre+i*1.87,-888.2);
+  for(const u of [-5.43,-3.14,-1.05,1.05,3.14,5.43])bollard(W,centre+u,-888.2);
+  coachStop(W,397.3);
+  coachStop(W,438.8);
   return [385.6,392.5,399.1,406.4,434.24,441.8,456.6,466.25,473.4].map((x,i)=>({
     x,z:rail(x)+2.41,k:4,s:x<390?1.76:x<416?1.66:1.56,parkModel:[1,2,0,3,4][i%5],
     c:lin(['#34373c','#f3f1ea','#c0c3c4','#272831','#963737'][i%5])

@@ -26,6 +26,12 @@ The two recovered roof matches account for six original outlines. The remaining 
 | [福怡路 and 湖景一街](fuyi-island.md) | Follow the chevrons around 648 beside the fire station. | Dated views show planting. The paved margin remains wider in the game. |
 | [湖畔豪庭, path 716](hupan.md#three-gardens-south-of-path-716) | Look over the three gardens south of the crossing from 环湖西路. A slatted pergola and twin shade panels distinguish the two blue pools. | The 2022 flight shows the layout. The exact steps and heights are estimates. |
 
+### 祈福缤纷世界 and 月明轩
+
+* At [Gate 3 on 学院路](wonderland-west.md), follow the two walking lines through the bridge, turn toward the parking entrance and return past the arches. Above the bridge, check the [paired northwest panels](wonderland-model.md) in both profiles.
+* At the [north entrance](wonderland-front.md), cross to both coach bays. At the [鸿福路 court](estate-north-gaps.md), follow the restaurant return to the parking turn. Both runs use the same street scene.
+* Follow [the four central 月明轩 buildings](yueming-evidence.md) around the pond. At street level the garden rails and slatted shades now appear on mobile.
+
 [The covered passage in 祈福缤纷世界](wonderland-crossing.md) remains an open item. Footage and dated addresses put 美心西饼 on the canopy corner. A gap in the filmed walk leaves the floor and connection to the street unresolved.
 
 [The mobile geometry check](compact-sightlines.md#garden-posts-and-the-eastern-paths) compares shared rail ends, download size and street selection.

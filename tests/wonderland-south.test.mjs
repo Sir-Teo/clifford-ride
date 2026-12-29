@@ -41,7 +41,7 @@ test('signs and the square entrance fall in the photographed sequence',()=>{
     ['麦当劳 McDonald’s','渔町鲜生','72街','吴系包饺掂   WUU’S','霓裳茶舞','BURGER KING 汉堡王','客家班','江渔儿   酸菜鱼专门店']);
   assert.ok(Math.abs(find('麦当劳 McDonald’s')-272)<1);
   assert.ok(Math.abs(find('祈福食街')-300.5)<.1);
-  assert.ok(Math.abs(find('入口   ENTRY     ↓       5')-312.5)<.1);
+  assert.ok(Math.abs(find('入口   ENTRY     ↓       ⑤')-312.5)<.1);
   assert.ok(Math.abs(find('72街')-299.5)<.1);
   assert.ok(Math.abs(find('霓裳茶舞')-381)<3);
 });
@@ -118,7 +118,7 @@ test('fan housings sit on both red caps and outside the apartments',()=>{
   assert.ok(faces.length>100&&faces.every(([,A,B,C,D,N])=>N[2]>.99));
 });
 
-test('food street, entry 5 and Wonder Park have distinct shaded openings',()=>{
+test('food street gate 5, parking and Wonder Park have distinct shaded openings',()=>{
   const sign=name=>signs.find(([s])=>s===name);
   const street=sign('祈福食街'),rear=sign('72街'),park=sign('动感乐园');
   assert.ok(street[3]-rear[3]>1.3&&street[2]-rear[2]>7);
@@ -172,6 +172,8 @@ test('the second arcade, route shelter and parking equipment face the westbound 
   const hump=boxes.filter(([m,x,y,z,w,h,d])=>x>473&&x<482&&h===.068&&d===.35);
   assert.equal(hump.length,16);
   assert.ok(hump.every(([,x,y,z])=>Math.abs(y-W.ground(x,z)-.106)<1e-5));
+  for(const [,x,y,z,,h] of hump)
+    assert.ok(Math.abs(W.ground(x,z)+wonderCourtLift(x,z)-y-h)<.001);
 });
 
 test('the restaurants stand behind white delivery bays, with a clear approach from each end',()=>{
@@ -245,7 +247,7 @@ test('the Wonder Park passage clears the same recess in both wall indices',()=>{
   openWonderCourt(walls);
   assert.deepEqual(walls,loop(inside));
   const panes=quads.filter(([m,A])=>m==='streetWindow'&&W.inside(p,A[0],A[2]));
-  assert.equal(panes.length,18);
+  assert.equal(panes.length,19);
   for(let z=-618;z>=-652;z-=.25){
     assert.ok(!W.inside(inside,477.65,z));
     assert.ok(wonderCourtLift(477.65,z)>0);
@@ -257,6 +259,24 @@ test('the Wonder Park passage clears the same recess in both wall indices',()=>{
   }
   for(const x of [285,450,472,483,529])assert.ok(quads.some(([m,A,B,C])=>
     m==='plain'&&A[0]<x&&B[0]>x&&A[1]<20&&C[1]===top));
+});
+
+test('numbered dining bays turn under the bridge and stay clear of the footway',()=>{
+  const numbers=['15','17','19'].map(n=>signs.find(([s,x])=>x>485&&s===n));
+  assert.deepEqual(numbers.map(a=>a[3]),[-650,-646.26,-642]);
+  for(const [,x,y,z,r,w] of numbers){
+    assert.equal(r,-Math.PI/2);
+    assert.ok(boxes.some(([,X,Y,Z,W,H,D])=>Z===z&&X-W/2>x&&X-W/2-x<.03&&D>w&&Y<y&&y<Y+H));
+  }
+  const dining=quads.filter(([m,A,B])=>m==='streetWindow'&&A[0]>485&&A[0]<485.6&&A[2]>-650&&B[2]<-638);
+  assert.equal(dining.length,4);
+  assert.ok(dining.every(([,,,,,,uv])=>uv[0][0]<4));
+  assert.ok(dining.some(([,A,B])=>A[0]>B[0]&&B[0]<483));
+  const fans=cylinders.filter(([,x])=>x===484.66);
+  assert.equal(fans.length,2);
+  for(const [,x,y,z] of fans)assert.ok(y-W.ground(x,z)>6);
+  for(const [x,z,w,d] of solids)if(z+d/2>-652&&z-d/2<-639)
+    assert.ok(x+w/2<481||x-w/2>484.6);
 });
 
 test('west turn to 鸿福路B stays open until the surveyed ramp limit',()=>{

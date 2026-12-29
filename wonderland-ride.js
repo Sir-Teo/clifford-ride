@@ -49,6 +49,8 @@ export function wonderlandLook(hash){
     // Look over both goals from just north of the sports hall.
     case '#schoolpitch':return {x:300.1,z:-522.3,d:120,yaw:.0104,p:.081,focus:3.37};
     case '#eastbridge':return {x:600.4,z:-832,d:43.3,yaw:Math.PI,p:.207,focus:5.06};
-    case '#westdrive':return {x:260.1,z:-747,d:20.7,yaw:-1.483,p:-.19,focus:4.55};
+    // The lens faces the hanging sign. Land beside the painted divider.
+    case '#westdrive':return {x:272.8,z:-747,d:13.8,yaw:-Math.PI/2,p:-.18,focus:4.12,
+      fov:68,minHorizontalFov:59,walk:[259.2,-748.6,Math.PI/2]};
   }
 }

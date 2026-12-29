@@ -30,7 +30,7 @@ test('the north entrance fits between 5座 and 6座 above the light blue storefr
   assert.ok(y>sign('CLIFFORD')[2]&&sign('CLIFFORD')[2]>sign('WONDERLAND')[2]);
   assert.ok(sign('汉堡王   BURGER KING')[1]>sign('Watsons')[1]&&sign('Watsons')[1]>x);
   assert.ok(sign('KFC')[1]<sign('EIFFEL YU')[1]&&sign('EIFFEL YU')[1]<x);
-  const panels=quads.filter(([m])=>m==='goldScreen');
+  const panels=quads.filter(([m,a])=>m==='goldScreen'&&a[1]>lo-1);
   assert.equal(panels.length,8*88);
   const heights=panels.slice(0,9).map(([,a])=>a[1]);
   assert.ok(Math.max(...heights)-Math.min(...heights)>.22);
@@ -58,9 +58,36 @@ test('the queue, crossing and hoop rails stay clear of through traffic',()=>{
   }
   for(const [x,z,w,d,angle=0] of solids)for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])
     assert.ok(roadGap(x+u*Math.cos(angle)+v*Math.sin(angle),z-u*Math.sin(angle)+v*Math.cos(angle))>1.46);
-  assert.equal(quads.filter(([m])=>m==='paint').length,9);
+  const stripes=quads.filter(([m])=>m==='paint');
+  assert.equal(stripes.length,10);
+  for(const [,a,b,c] of stripes){
+    assert.ok(c[0]-b[0]>6&&b[2]-a[2]<.5&&a[2]>-894&&b[2]<-889);
+  }
   for(const [m,...q] of quads)if(m==='lane'||m==='pave'){
     for(const [x,y,z] of q.slice(0,4))assert.ok(Math.abs(y-W.ground(x,z)-.11)<1e-4);
+  }
+});
+
+test('coach shelters straddle the zebra with clear paths to both portals',()=>{
+  const {signs,solids,boxes}=render();
+  const coaches=signs.filter(([s])=>s[1]==='COACH STOP');
+  assert.equal(coaches.length,2);
+  for(const [i,[name,x,y,z,yaw,,h]] of coaches.entries()){
+    assert.equal(name[0],'旅游大巴落客点');
+    assert.ok(Math.abs(x-[397.3,438.8][i])<.1&&Math.cos(yaw)<-.99);
+    assert.ok(y-h/2-W.ground(x,z)>2.5);
+    const piers=solids.filter(([u,v,w])=>Math.abs(u-x)<3&&Math.abs(v-z)<.4&&w===.89);
+    assert.equal(piers.length,2);
+    assert.ok(piers[0][0]<x-2&&piers[1][0]>x+2);
+    const roof=boxes.find(([,u,,,w])=>u===x&&w>8);
+    assert.ok(roof[2]>y+h/2&&roof[3]-roof[6]/2>-888.9);
+  }
+  assert.equal(solids.filter(([,,,d])=>d===.4).length,6);
+  // Check a 28.5 cm player radius plus a little steering room through
+  // the narrowest pair of posts and on either side of the stone balls.
+  for(const x of [415.95,424.45])for(const [u,z,w,d,a=0] of solids){
+    const r=(Math.abs(w*Math.cos(a))+Math.abs(d*Math.sin(a)))/2;
+    if(z>=-897&&z<=-879)assert.ok(Math.abs(u-x)-r>.42);
   }
 });
 
@@ -95,6 +122,6 @@ test('the second storey remains below the roof and clears both bridge landings',
   assert.equal(seeds.length,54);
   assert.ok(seeds.every(n=>Number.isInteger(n) && n>=0 && n<65536));
   assert.equal(new Set(seeds).size,seeds.length);
-  // Include the waved relief, all 27 hoop panels and the nine stone balls.
+  // Include the waved relief, all 27 hoop panels, the coach bays and six stone balls.
   assert.ok(boxes.length*12+quads.length*2<19000);
 });

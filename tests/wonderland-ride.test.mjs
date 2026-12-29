@@ -85,11 +85,11 @@ function camera(hash){
   c.updateMatrixWorld();
   return c;
 }
-test('three street views sit outside the walls at the portal, crossing and service drive',()=>{
+test('three street views sit outside the walls at the portal, crossing and food street',()=>{
   assert.equal(wonderlandLook('#wonderland'),undefined);
   assert.equal(wonderlandLook('#wonderland2'),undefined);
   const p=W.pts(data.buildings[925][4]);
-  for(const [hash,point] of [['#shopfront',[313,33,-621]],['#southbridge',[353,33,-607]],['#westdrive',[260,32,-747]]]){
+  for(const [hash,point] of [['#shopfront',[313,33,-621]],['#southbridge',[353,33,-607]],['#westdrive',[272.8,35.9,-747]]]){
     const c=camera(hash),{x,y,z}=c.position;
     assert.ok(!W.inside(p,x,z));
     assert.ok(y-W.ground(x,z)>1.5&&y-W.ground(x,z)<5.5);

@@ -34,6 +34,7 @@ import {rowWall} from './luyi-compact.js';
 import {compactTerrace} from './bqu-compact.js';
 import {broadHip} from './garden-block.js';
 import {compactGardenVilla} from './garden-compact.js';
+import {westRing} from './wonderland-west-plan.js';
 import {roofMaterial,slabVertices} from './compact-roof.js';
 import {tileRepair,terraceColour} from './cqu-roofs.js';
 import {hujingCompactRoof} from './hujing-apron.js';
@@ -368,9 +369,10 @@ export function compactBlocks(tops,env){
       const stair=row?.kind==='cqu'&&!site.pitched?site:null;
       const rc=lin(gallery&&site.front<0?hupanDeckTint(site.index):stair?terraceColour(stair):st===4?'#8796a4':seed%2?'#c6c1b4':'#b5b2a9'),start=R.nv;
       if(academy&&(t.academy===766||t.academy===767))rings=schoolRings(p,sign,t.academy);
-      slabVertices(R,rings?rings.flat():p,y,rc,stair);
+      const outline=t.mall?westRing(p,true):p;
+      slabVertices(R,rings?rings.flat():outline,y,rc,stair);
       const vectors=ring=>ring.map(q=>new T.Vector2(...q));
-      for(const [a,b,c] of T.ShapeUtils.triangulateShape(vectors(rings?rings[0]:p),rings?rings.slice(1).map(vectors):[]))
+      for(const [a,b,c] of T.ShapeUtils.triangulateShape(vectors(rings?rings[0]:outline),rings?rings.slice(1).map(vectors):[]))
         R.tri(start+a,start+b,start+c);
     }
     for(const p of rings??[t.p])for(let i=0;i<p.length;i++){
@@ -408,8 +410,8 @@ export function compactBlocks(tops,env){
       }
       if(D?.yuxian&&home&&funingEnd(t,i,R,n,bottom,lin))continue;
       if(skyline?.(i,bottom))continue;
-      // The bevel and south arcade have their own glazing and doors.
-      if(t.mall&&(i===3||i===4)){
+      // The bevel and both arcades have their own glazing and doors.
+      if(t.mall&&(i===2||i===3||i===4)){
         if(i===3)R.quad([x,bottom,z],[X,bottom,Z],[X,y,Z],[x,y,z],n,plaster,lin('#332e2b'));
         continue;
       }

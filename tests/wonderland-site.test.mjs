@@ -8,7 +8,7 @@ import {blocksWonderlandDoors} from '../wonderland-front.js';
 import {buildingProfile,shoppingCentre} from '../architecture.js';
 import {towerStackIndex} from '../tower-stacks.js';
 import {lobbyIndex} from '../tower-entry.js';
-import {deckPlan} from '../wonderland-deck.js';
+import {buildDeck,deckPlan} from '../wonderland-deck.js';
 
 W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url))));
 W.prepRoads();
@@ -41,8 +41,8 @@ test('the commercial roof supports level 3 of all 24 towers at one shared height
 
 test('the fitted rooftop details stay inside the podium, clear of walls and lobby approaches',()=>{
   const plan=deckPlan(mall,towers);
-  assert.equal(plan.filter(p=>p.kind==='rooflight').length,6);
-  assert.equal(plan.filter(p=>p.kind==='plant').length,5);
+  assert.equal(plan.filter(p=>p.kind==='rooflight').length,7);
+  assert.equal(plan.filter(p=>p.kind==='plant').length,4);
   assert.equal(plan.filter(p=>p.kind==='bed').length,38);
   for(const {x,z,w,d} of plan){
     for(const u of [-w/2,0,w/2])for(const v of [-d/2,0,d/2]){
@@ -53,6 +53,20 @@ test('the fitted rooftop details stay inside the podium, clear of walls and lobb
       const u=e.x-j*e.dz,v=e.z+j*e.dx;
       assert.ok(Math.abs(u-x)>w/2+2||Math.abs(v-z)>d/2+2);
     }
+  }
+});
+
+test('the northwest grid replaces equipment and all plant roots lie in rooftop beds',()=>{
+  const plan=deckPlan(mall,towers),plants=[],top=42.08;
+  assert.deepEqual(plan.find(a=>a.z===-758),{kind:'rooflight',x:333,z:-758,w:42,d:17});
+  const g=new Proxy({},{get:(o,k)=>o[k]??(()=>{})});
+  buildDeck({...mall,top},towers,{box(){},cyl(){},buf:()=>new W.Buf(),plants,rng:W.rng,
+    patchCanvas:()=>[{},g],texture:()=>null,mats:{}});
+  const beds=plan.filter(a=>a.kind==='bed');
+  assert.equal(plants.length,beds.length*7);
+  for(const [x,z,y] of plants){
+    assert.ok(beds.some(a=>Math.abs(x-a.x)<a.w/2&&Math.abs(z-a.z)<a.d/2));
+    assert.ok(Math.abs(y-(top-shoppingCentre.parapet+shoppingCentre.finish+.94))<.001);
   }
 });
 
