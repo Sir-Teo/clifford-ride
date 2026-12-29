@@ -2,6 +2,8 @@
 // See docs/cuiyi-flanks.md for photographs and fitting limits.
 const ends=[
   // X, outer south edge, two returns, outer north edge, inset X
+  [91.8,-533.6,-539.1,-543.2,-548.7,86.5],
+  [91.9,-503.3,-508.8,-512.9,-518.4,86.5],
   [91.5,-473.7,-479.2,-483.3,-488.8,86.2],
   [91.1,-440.4,-445.8,-450,-455.4,85.8],
   [90.8,-410.8,-416.3,-420.4,-425.9,85.5],
@@ -27,12 +29,15 @@ const uv=[[0,0],[1,0],[1,1],[0,1]];
 // Two round risers carried by cuiyiEast use the same coordinates as the
 // half pipes. Align the brackets to the pocket openings on both faces.
 export function serviceRun(z,L,dir){
+  // Both ends of 575 have the drains on the very edge of the reveal.
+  if(z< -500)return {u:dir>0?L-2.56:2.56,r:dir>0?L-.137:.137};
   const u=dir>0?L-2.19:2.19;
   return {u,r:u+(z>-370?.64:.895)*dir,round:z===-473.7||z===-450};
 }
 
 export function servicePanels(edge,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,metal,fits}){
   const dir=edge<2?1:-1,n=[-dz,0,dx],t=[dx,0,dz];
+  const by575=a[1]< -500;
   const fit=(type,u,y,w,h,col)=>fits.push([type,...P(u,y,.01),Math.atan2(-dz,dx),w,h,col]);
 
   // Open half of each pipe, with its hidden back against the wall.
@@ -72,6 +77,22 @@ export function servicePanels(edge,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,meta
         panel(metal,r-.072,r+.072,y+.043,y+.081,.197,iron);
         panel(metal,r-.074,r+.074,y-.872,y-.82,.198,cap);
       }
+      // The first two ledges carry narrow dark runoff marks.
+      if(by575&&f<2)for(const k of [-1,1]){
+        const v=u+.451*k,h=y-.62-.17*(k+1);
+        Q.quad(P(v-.018,h,.012),P(v+.018,h,.012),P(v+.046,y-.122,.012),P(v-.046,y-.122,.012),
+          n,uv,pipe,undefined,[.91,.94,.48,.53]);
+      }
+      // At Seventeenth an extra unit sits on the first hood. A pale
+      // loop reaches toward the vacant second shelf. Across the walk
+      // another empty slot is one floor higher and on the other side.
+      if(a[1]===-543.2&&f===0){
+        fit(3,u,m+.436,1,1,[.89,.85,.74]);
+        hose(y,[[.38,.88],[.69,1.24],[.69,1.61],[.54,1.79],[.35,1.81],[.12,1.53]]);
+      }
+      if(a[1]===-543.2&&f===1||a[1]===-503.3&&f===2)continue;
+      if(a[1]===-503.3&&f===0)
+        hose(y,[[.4,.28],[.581,-.08],[.622,-.39],[.585,-.7],[.513,-.824]]);
       // At Sixteenth an empty niche below a dark grille and a second
       // unit slung beneath its shelf, riding on two metal brackets.
       if(a[1]===-483.3&&f===0){
@@ -94,7 +115,7 @@ export function servicePanels(edge,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,meta
         hose(y,Array.from({length:13},(_,i)=>[c*(.4+.264*Math.sin(i*Math.PI/12)),.329+.195*Math.cos(i*Math.PI/12)]));
       }
       if(above&&!cross)hose(y,[[.29,.065],[.34,.386],[.485,.578],[.5,.836],[.395,.929]]);
-      // Three north wings have dark box units on the second floor.
+      // Several north wings have dark box units on the second floor.
       // On the opposite wing at Thirteenth the compressor sits on
       // the hood instead and two exposed lines cross the empty niche.
       if(edge===4&&!south&&a[1]!==-450&&f===1||a[1]===-317.6&&f===0){
@@ -114,6 +135,13 @@ export function servicePanels(edge,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,meta
   if(edge===2){
     // The recessed rear windows have deep vertical guards.
     const u=L/2;
+    if(by575)Q.quad(P(.01,hi,.011),P(L-.01,hi,.011),P(L-.01,top,.011),P(.01,top,.011),
+      n,uv,cap,undefined,[.44,.44,.88,.88]);
+    if(a[1]===-508.8){
+      stack(u,.048,.344);
+      panel(Q,u-1.25,u-.075,hi,hi+.808,.037,[.176,.066,.029]);
+      panel(metal,u-.68,u-.648,hi,hi+.808,.046,stone);
+    }
     if(a[1]===-445.8)stack(u,.049,.357);
     for(let f=0;f<5;f++){
       const y=hi+floor*(f+.267);
@@ -129,8 +157,8 @@ export function servicePanels(edge,{a,L,hi,top,floor,dx,dz,P,panel,course,Q,meta
   // outwards on some floors. Measure from the open end on both sides.
   const s=u=>dir>0?u:L-u;
   for(const p of [.48,1.81,2.08,4.52])stack(s(p),p===.48?.031:.057,.087);
-  // Meter branches and elbows in the notch opposite Twelfth's walk.
-  if([-359,-327.2,-266.4].includes(a[1])){
+  // Grouped meter branches near the mouth of the recess.
+  if([-359,-327.2,-266.4,-543.2,-508.8].includes(a[1])){
     for(const h of [.122,.33,.538]){
       const u=s(.421);
       course(u-.192,u+.073,hi+h,hi+h+.092,.131,grime,true);

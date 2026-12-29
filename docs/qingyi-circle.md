@@ -12,11 +12,19 @@ A [2013 neighbourhood guide](https://www.gzmama.com/thread-3687017-1-1.html) des
 
 The [northern loop](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227757/427178) at road 90 also has cars parked nose-in around a much smaller group of trees. The [southern loop](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227765/427178) has more canopy. The [later parking pass](qingyi-ring.md) identifies both the inner stalls and the short northwest row there.
 
+## Looking west from the track
+
+The [large Fang image](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/25/17b3a2cc-628a-4a9e-9e0a-7d47deeae17d/4000x3000.jpg?t=1) resolves a diamond lattice up the neck, a zigzag around the belly, a stepped finial and crossed ribs on all five cups. Compare the [metalwork](../index.html#survey/-299/-239/281/5/28/2.4) and [green sign](../index.html#survey/-295.5/-235.74/289/-10/51/1.55). In the 3072 × 2304 image, the board at approximately (2250, 1645) pixels reads 警示 and Warning. The smaller lines remain indistinct. The game uses short strokes for them. The opening lies just to the right of the post. That order places the sign on the southern side of the eastern opening, near (−297.6, −236.4) m, assuming the west-facing view above. The precise location and repetition of the metal patterns around the far side are estimates.
+
+The [2025 walk at 01:12](https://www.youtube.com/watch?v=KLUIBBCgL94&t=72s) through [01:48](https://www.youtube.com/watch?v=KLUIBBCgL94&t=108s) shows the radial parking and turn north. The previews do not resolve the notice. The [adjacent Baidu views](qingyi-north-gate.md) on 鸿福路 show the opening into 青怡居 but cannot verify the fountain from there.
+
+The model reuses vertices on the cup ribs and turns their faces outward. The metal batch gains 34 vertices and 296 triangles. Replacing four box strokes with one 155 × 108 pixel sign brings the net change to 250 triangles and one extra draw when visible. Desktop Chromium and phone WebKit both walked 90 → 77 → 68 → 573 → 574, including a full circuit of the track and each gap in the hedge. The same walker remained active, with no blockage or WebGL error. The largest change in foot height was 11.2 cm.
+
 ## Apartment ends and limits
 
 The towers behind the low buildings and the side lane suggest a view west towards 福怡路. The likely flanking apartments are [六街7栋](https://www.openstreetmap.org/way/1427689950) and [六街10栋](https://www.openstreetmap.org/way/1427689989). The two cream wings on the ends facing the pool have stepped cornices around [two broad and two narrow casements with vertical pipes](qingyi-fifth.md). [Another view of a similar end](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/25/e393c506-a2ee-493e-961a-9c102edae629/1400x1050.jpg?t=1) shows the offsets and narrow air conditioner shelves. Both game profiles keep the mapped five floors, outlines and approach roads.
 
-The precise camera location, apartment assignment, palm positions, window spacing, bronze colour, sculpture dimensions, number of hidden cups, bay count and occupancy are estimates. The notice lettering is indistinct. The model uses a still fountain as the photograph shows no running jets. It makes no changes to navigation or access rules. No photographs or street imagery are bundled.
+The precise camera location, apartment assignment, palm positions, window spacing, bronze colour, sculpture dimensions, number of hidden cups, bay count and occupancy are estimates. The model uses a still fountain as the photograph shows no running jets. It makes no changes to navigation or access rules. No photographs or street imagery are bundled.
 
 Run `node --test tests/qing*.test.mjs` to check the two apartment ends, pool height, hedge collision perimeter, parking and road clearance. In both 3D modes the [Places approach](map-approaches.md) at stop 13 traversed 67.7 m using the ride controls without a collision. The approach check covers the northeast part of road 68. Both approaches to road 90 were checked visually.
 

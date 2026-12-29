@@ -1,3 +1,5 @@
+import {onRestPad} from './qianse-rest.js';
+import {southPaving,southLift} from './qianse-south.js';
 import {underFrame} from './qianse-frames.js';
 import {onOutlet,onShadePad,outlet} from './qianse-playcourt.js';
 import {parkBoughs} from './qianse-boughs.js';
@@ -84,9 +86,13 @@ function onLink(x,z,pad){
   return false;
 }
 export const parkPaving=(x,z)=>within(x,z,.24)||onLink(x,z,.05)||underFrame(x,z)||brickPaving(x,z)||
-  (z< -493&&z> -497&&onOutlet(x,z));
-export const parkLift=(x,z)=>.097+(z< -560?.163*(1-T.MathUtils.smoothstep(x,106.58,109.8)):0)+
-  .009*T.MathUtils.smoothstep(z,-274.5,-273.5);
+  (z< -493&&z> -497&&onOutlet(x,z))||southPaving(x,z)||onRestPad(x,z);
+export function parkLift(x,z){
+  if(southPaving(x,z))return southLift(x);
+  if(onRestPad(x,z))return .097;
+  return .097+(z< -560?.163*(1-T.MathUtils.smoothstep(x,106.58,109.8)):0)+
+    .009*T.MathUtils.smoothstep(z,-274.5,-273.5);
+}
 export function parkLook(hash,ground){
   const pose=(d,u,dist,p,fov,minHorizontalFov,minD,angle=0)=>{
     const x=X-u,z=Z+d;

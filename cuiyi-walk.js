@@ -310,6 +310,10 @@ function serviceBeds(W){
     const [x,z]=bed[i-1],[X,Z]=bed[i];
     W.solid((x+X)/2,(z+Z)/2,Math.hypot(X-x,Z-z),.65,Math.atan2(z-Z,X-x));
   }
+  // Low beds against the two hoods flanking 575. Both recesses have
+  // breaks for the riser valves. Keep the strip beside the cars open.
+  for(const [x,z] of [[92.53,-503.68],[92.52,-513.04],[92.45,-533.76],[92.46,-543.41]])
+    row([[x,z],[x,z-1.7],[x,z-3.4],[x,z-5]],'#97a86c',.57,.333);
 }
 
 function eastVerge({ground,box,cyl}){

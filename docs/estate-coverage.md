@@ -150,6 +150,12 @@ Starting on [绿怡南路](../index.html#survey/-456/82/180/-8/62/3), follow lan
 * **月明轩, 倚云居 and 半山会所** share road 20. The [月明轩 stop](yue-stop.md), [gate and fire access](yiyun-street.md) and [two club bays](club-street.md) fit the trees, vehicle gaps, white towers and splitter in the May 2017 run. The [gate approach](https://map.baidu.com/@12615401.2,2610669.81,19z#panoid=09004800011705031025048559B&panotype=street&heading=241&pitch=-6) and [next opening](https://map.baidu.com/@12615374.73,2610725.04,19z#panoid=09004800011705031025142109B&panotype=street&heading=250&pitch=-5) have different foregrounds. Keep the two openings distinct. The reported local camera offset of up to 7 m makes a further shift to the gate or ramps speculative.
 * The [public account archive](wechat-sources.md#祈福新邨-and-祈福新闻中心) helps identify local publishers. Public searches did not resolve conditions in the gated courts. Do not infer contemporary gate operation from old photos, property marketing or a nearby station listing.
 
+## Paths behind the garden walls
+
+* Cross from [绿怡五街 to 千色园](estate-green-gaps.md#the-side-entrance-opposite-fifth-street) at the pedestrian plate, then follow the tiles north to the [shelter](qianse-rest.md) or south to the cascade. Look back at the [planted corners on Fifth and Sixth](luyi-six.md). The alignment under the trees is estimated.
+* Follow [path 575](cuiyi-flanks.md) between the two apartment courts to 绿怡东路. The [青怡居 fountain](qingyi-circle.md) has a warning board and raised bronze details visible from the track. The date of the warning board remains uncertain.
+* In [E区](equ-belts.md), walk from 翠湖二十二路 through the pair of pale gateposts to 福荫路. Trees on 674 and 682 follow the aerial canopies. The 2017 gate views do not establish present vehicle access.
+
 ## Route inventory
 
 Each of the 278 lines wholly inside the ring is counted once, by midpoint. Each of the 4,659 assembled roofs wholly inside is grouped by centroid. Where game zones overlap, the first matching zone in map order wins. A zero can mean that the entrance road runs along the boundary. The northeast review also counts streets overlapping an area, so its figures need not equal the midpoint counts here.

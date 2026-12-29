@@ -66,7 +66,8 @@ for(const mode of ['compact','full']){
     const seats=solids.filter(([,,w])=>w===1.31);
     assert.equal(seats.length,5);
     assert.equal(buffers.tile.nv,5*4*4);
-    assert.equal(solids.length,11);
+    assert.equal(solids.filter(([,z])=>z>227).length,11);
+    assert.equal(solids.filter(([,z])=>z<227).length,6);
     for(const [x,z,w,d] of solids){
       assert.ok(nearRoad(x+w/2,z).e>1.48);
       assert.ok(paths.clear(x,z,Math.max(w,d)/2));

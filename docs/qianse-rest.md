@@ -1,0 +1,15 @@
+# 千色园 · The seat beneath the little roof
+
+[Look over the wall](../index.html#survey/100.18/-78.25/98/-2/62/2.48) or [walk north through the garden](../index.html#survey/111.69/-72.4/341/-3/68/1.78). Enter on 绿怡东路 at z −38.51 and follow the path north. The white tiled wall opposite the shelter is continuous.
+
+## Locating the post
+
+Baidu's [3 May 2017 view past the white SUV](https://map.baidu.com/@12616642.45,2611439.59,19z#panoid=09004800011705030938008079B&panotype=street&heading=98&pitch=0) resolves a pale round post, a reddish seat around its base, a shallow roof and a pale fascia. The [angle past a palm](https://map.baidu.com/@12616642.44,2611448.02,19z#panoid=09004800011705030938021089B&panotype=street&heading=138&pitch=0) separates the post from the tree. [Two yellow panels](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030938021089B&from=PC) share a dark frame north of the seat. Their function and any lettering are unresolved.
+
+The BD-09 Mercator camera points convert to (99.77, −78.25) and (99.76, −86.05) in local metres. Sight lines near 98.5° and 137.7° meet around (108.1, −77). The [model](../qianse-rest.js) registers these views to the mapped road and wall with an approximate 1.5 m eastward shift. Its post is at (109.72, −76.98), the board at (110.26, −82.79). The [reverse angle](https://map.baidu.com/@12616642.46,2611420.75,19z#panoid=09004800011705030937578359B&panotype=street&heading=40&pitch=0) places the globe cluster south of the seat. The oblique views suggest z near −66. The model moves the existing light from −80.98 to −66.8.
+
+The [Esri Wayback tile](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227763/427184) and the [May 2022 Bilibili flight](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=16) at 00:16, 00:18 and 00:24 show the tree belt. Neither establishes whether these objects remain today. The roof's eight facets, post height, circular pad, path alignment and colours are estimates.
+
+## Walk and cost
+
+The [clearance checks](../tests/qianse-rest.test.mjs) cover the shared paving edge, seat collision, bearings and 605 triangles in the existing material batches. No photographs or extra textures are bundled. Desktop Chromium and phone WebKit followed the same 106 m return walk from the opening, circling the seat and continuing to the board. Neither run hit an obstacle or WebGL error. The largest foot-height change was just under 1 cm.

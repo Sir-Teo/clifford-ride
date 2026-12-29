@@ -1,0 +1,77 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import {gardenRest,onRestPad} from '../qianse-rest.js';
+import {eastKerb,sections} from '../qianse-edge.js';
+import {parkPaving,parkLift} from '../park-walk.js';
+import {seg} from '../navigation.js';
+
+W.setData(data);W.prepRoads();
+const garden=W.pts(data.areas[135][1]),estate=W.pts(data.estate[0]);
+const pad=new W.Buf(),boxes=[],edges=[],ribs=[],poles=[],solids=[];
+gardenRest({...W,walls:edges,V:(...p)=>p,beam:(...a)=>ribs.push(a),box:(...a)=>boxes.push(a),
+  cyl:(...a)=>poles.push(a),solid:(...a)=>solids.push(a),buf:m=>{
+    assert.equal(m,'pave');return pad;
+  }});
+
+test('both bearings place one column and its rim inside the uninterrupted garden wall',()=>{
+  const [,x,y,z]=poles.find(a=>a[5]>2);
+  assert.ok(sections.some(([a,b])=>a<z-2&&b>z+2));
+  assert.ok(x-eastKerb(z)>2.6&&W.roadGap(x,z)>4);
+  // Apply the same eastward alignment as the rendered garden wall.
+  const sight=(u,v,offset)=>Math.atan2(u-101.25,offset-v)*180/Math.PI;
+  for(const [v,a] of [[-78.25,98.5],[-86.05,137.7]])assert.ok(Math.abs(sight(x,z,v)-a)<2);
+  const [[X,Z,w,d]]=solids;
+  assert.ok(X+w/2<110.66&&Z+d/2<z-4.5);
+  for(const [v,a] of [[-78.25,63],[-86.05,109]])assert.ok(Math.abs(sight(X,Z,v)-a)<2);
+  const panels=boxes.filter(([m])=>m==='white');
+  const rails=boxes.filter(([m,,,,w])=>m==='metal'&&w===.065);
+  assert.equal(panels.length,2);
+  for(const [i,[,,y,,,h]] of panels.entries()){
+    assert.ok(Math.abs(y-rails[i][2]-rails[i][5])<.004);
+    assert.ok(Math.abs(y+h-rails[i+1][2])<.004);
+  }
+  assert.equal(ribs.length,8);
+  for(const [,,[u,h,v]] of ribs){
+    assert.ok(h-y>2.6&&Math.abs(Math.hypot(u-x,v-z)-1.431)<.001);
+    assert.ok(W.inside(garden,u,v)&&W.inside(estate,u,v));
+  }
+  assert.equal(edges.length,8);
+  for(const [i,[u,v,U,V]] of edges.entries()){
+    assert.ok(Math.abs(Math.hypot(x-u,z-v)-.628)<1e-5);
+    const [a,b]=edges[(i+1)%edges.length];
+    assert.ok(Math.hypot(a-U,b-V)<1e-5);
+  }
+  const triangles=pad.ni/3+12*(ribs.length+boxes.length)+poles.reduce((n,p)=>n+4*p[7],0);
+  assert.ok(triangles<=610);
+});
+
+test('the flush pad meets the path at the chord and a walker can circle the seat',()=>{
+  const at=i=>Array.from(pad.P.slice(3*i,3*i+3));
+  let area=0;
+  for(let i=0;i<pad.ni;i+=3){
+    const [a,b,c]=Array.from(pad.I.slice(i,i+3),at);
+    const twice=(b[2]-a[2])*(c[0]-a[0])-(c[2]-a[2])*(b[0]-a[0]);
+    assert.ok(twice>0);area+=twice/2;
+    for(const [x,y,z] of [a,b,c]){
+      assert.ok(Math.abs(y-W.ground(x,z)-.097)<.00001);
+      assert.ok(x<=110.66001&&W.inside(garden,x,z));
+    }
+    assert.ok(onRestPad((a[0]+b[0]+c[0])/3,(a[2]+b[2]+c[2])/3));
+  }
+  const radius=1.54,d=.94;
+  const exact=(Math.PI-Math.acos(d/radius))*radius**2+d*Math.sqrt(radius**2-d*d);
+  assert.ok(Math.abs(area-exact)<.08);
+  for(let z=-78.17;z<=-75.79;z+=.05){
+    assert.ok(onRestPad(110.66,z));
+    assert.ok(!onRestPad(110.661,z));
+  }
+  for(let i=0;i<64;i++){
+    const a=i*Math.PI/32,x=109.72+Math.cos(a)*1.25,z=-76.98+Math.sin(a)*1.25;
+    assert.ok(onRestPad(x,z)||x>110.66);
+    assert.ok(parkPaving(x,z));
+    assert.equal(parkLift(x,z),.097);
+    assert.ok(edges.every(([u,v,U,V])=>seg(x,z,[u,v],[U,V])[0]>.59));
+  }
+});

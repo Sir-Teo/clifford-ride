@@ -1,6 +1,7 @@
 // 福荫路. The C区 terraces end in pairs on the east side of the road.
 // Opposite 二十三街 the path behind the bus stop belongs to 翠湖居.
 // See docs/fuyin-road.md for the street views and fitting assumptions.
+import {equGate} from './equ-twenty-two.js';
 import {clippedHedge} from './street-hedge.js';
 
 const stone='#d0cbc0',ivory='#efede6',iron='#35413d';
@@ -149,6 +150,6 @@ export function fuyinRoad(W){
   if(r?.n!=='福荫路'||r.w!==8.5||r.p[3]?.[1]!==256.3||
      r.p[22]?.[0]!==413.7||!W.D?.cqu)return items;
   endWalls(W,items);
-  if(W.D.equ)curbside(W,items);
+  if(W.D.equ){curbside(W,items);equGate(W)}
   return items;
 }

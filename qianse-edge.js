@@ -1,3 +1,5 @@
+import {southOpening,southWalk,southPlants} from './qianse-south.js';
+import {gardenRest} from './qianse-rest.js';
 import {gardenFrames,framePlants} from './qianse-frames.js';
 import {playCourt,playCourtPlants} from './qianse-playcourt.js';
 import {mushroomGarden,mushroomPlants} from './qianse-mushrooms.js';
@@ -11,10 +13,10 @@ export const sections=[
   [-573.92,-565.53],[-563,northBay[0]],northBay,[northBay[1],-417.8],
   [-417.8,-410.06,1.68],[-410.06,-372.3],
   [-372.3,-365.5,1.62],[-365.5,-295.17],
-  [-280.64,-277.44],[-234.69,-168.55],[-157.28,-15.1],
+  [-280.64,-277.44],[-234.69,-168.55],[-157.28,southOpening[0]],[southOpening[1],-15.1],
   [-8.81,20.2],[20.2,39.03]
 ];
-const clusters=[-492.4,-418.56,-399.2,-376.8,-332.5,-171.4,-156.31,-80.98,-8.34,28.63];
+const clusters=[-492.4,-418.56,-399.2,-376.8,-332.5,-171.4,-156.31,-66.8,-8.34,28.63];
 const bins=[-409.17,-363.52,-169.73,-152.87,-8.25];
 
 export function eastKerb(z){
@@ -33,6 +35,7 @@ export function edgeVerge(items){
   // Missing sections in the hedge at the bike bays and pedestrian gates.
   // Retain each plant's slot in the seeded tree and shrub lists.
   for(const t of items){
+    southPlants(t);
     const {x,z,k}=t;
     if(k>2||z< -541||z>40)continue;
     if(x===111.5&&z===42.5){t.x=112.15;t.z=46.91;continue}
@@ -167,6 +170,7 @@ export function gardenWall(W){
   for(const z of clusters)gardenLantern(W,z);
   for(const z of bins)refuse(W,z);
   latticeEntrance(W);
+  southWalk(W);gardenRest(W);
   shelter(W);mushroomGarden(W);playCourt(W);gardenFrames(W);
 }
 

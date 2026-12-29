@@ -79,6 +79,7 @@ function latticeNotices({box,cyl,solid}){
 export function gardenCrossings(W){
   stair(W);balanceBike(W);latticeNotices(W);
   familySign(W,-226.95,-1.34);
+  familySign(W,-41.73,-1.42);
   gardenLantern(W,-231.41);northRecess(W);
   return [{x:118.5,z:-162.9,k:0,s:1.26},{x:108.01,z:-165.83,k:1,s:.74},
     {x:107.95,z:-159.72,k:1,s:.71}];

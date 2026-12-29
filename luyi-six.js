@@ -2,6 +2,7 @@
 import {courtServices} from './cuiyi-south-details.js';
 import {endGarden,southWing} from './luyi-seven.js';
 import {canopy} from './luyi-courts.js';
+import {westDetail} from './luyi-west-detail.js';
 
 const white=[.84,.85,.829],silver=[.448,.478,.525],ink=[.018,.019,.024],
   red=[.32,.016,.021],grey=[.111,.129,.147],blue=[.023,.046,.125],yellow=[.967,.688,.015];
@@ -43,7 +44,8 @@ export function sixDetails(W,s,arches){
   for(const g of arches){
     if(g.right<92)continue;
     const wall=fifth?(g.north?-58:-43.4):g.north?-91.3:-76.3;
-    endGarden(W,g,wall,g.north||fifth);
+    const cap=endGarden(W,g,wall,false,!fifth&&g.north?1.32:undefined);
+    if(g.north||fifth)westDetail(W,cap,fifth);
     if(!g.north){
       southWing(W,g,wall,!fifth);
       laundry(W,g,wall,fifth);

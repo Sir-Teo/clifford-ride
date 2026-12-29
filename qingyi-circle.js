@@ -43,9 +43,31 @@ function tube(b,origin,line,colour){
   }
 }
 
+// Raised lines follow each tapered surface. The two sides of each strip
+// share vertices along the bends. Wind the faces outwards, including on
+// the cups where the old ribbons only showed from inside the metal.
+function relief(b,[x,y,z],tilt,col){
+  const s=Math.sin(tilt),c=Math.cos(tilt);
+  return (line,width,vertical=false)=>{
+    const base=b.nv;
+    for(const [angle,r,h] of line){
+      for(const side of [-1,1]){
+        const a=angle+(vertical?0:side*width/r),u=Math.cos(a),v=Math.sin(a);
+        const H=h+(vertical?side*width:0);
+        b.v(x+r*u,y+c*H-s*r*v,z+s*H+c*r*v,u,-s*v,c*v,0,0,...col);
+      }
+      const i=b.nv-4;
+      if(i>=base){
+        if(vertical)b.tri(i,i+1,i+3,i,i+3,i+2);
+        else b.tri(i,i+2,i+3,i,i+3,i+1);
+      }
+    }
+  };
+}
+
 function kettle({buf,lin,cyl},y){
   const {x,z}=plaza,b=buf('metal',x,z);
-  const bronze=lin('#5a3c2f'),gold=lin('#946b42'),black=lin('#281f18'),rim=lin('#674531');
+  const bronze=lin('#694937'),gold=lin('#aa8158'),black=lin('#342722'),rim=lin('#73503c');
   cyl('plain',x,y-.11,z,.91,1.2,'#efe8d7',36);
   cyl('white',x,y+1.09,z,.93,.067,'#fffae5',36);
   cyl('metal',x,y+1.15,z,.49,.111,'#755635',20,.29);
@@ -55,9 +77,16 @@ function kettle({buf,lin,cyl},y){
     [.78,.508,gold],[.74,.537,black],[.563,.614,rim],[.429,.82,bronze],
     [.373,1.18,rim],[.338,1.86,bronze],[.364,2.012,black],[.396,2.057,gold],
     [.374,2.093,black],[.414,2.124,black],[.427,2.223,bronze],[.375,2.284,gold],
-    [.23,2.412,bronze],[.144,2.691,bronze],[.082,2.788,black],[.097,2.818,gold],
-    [.034,2.88,bronze],[.045,2.98,black],[.004,3.016,gold]
+    [.23,2.412,bronze],[.144,2.691,bronze],[.082,2.788,black],[.113,2.818,gold],
+    [.067,2.854,bronze],[.087,2.914,gold],[.044,2.948,black],[.064,3.029,bronze],[.004,3.076,gold]
   ],28,p,.334);
+  const band=relief(b,p,.334,gold);
+  band(Array.from({length:29},(_,i)=>[i*tau/28,i%2?.761:.739,i%2?.381:.277]),.018,true);
+  for(let i=0;i<8;i++)for(const side of [-1,1]){
+    const a=i*tau/8,d=side*tau/16;
+    band([[a,.45,.819],[a+d,.392,1.18],[a+2*d,.37,1.52],
+      [a+3*d,.353,1.86],[a+3.39*d,.377,1.99]],.014);
+  }
   tube(b,p,[[.725,1.52,.259],[.92,1.673,.226],[1.123,1.799,.179],
     [1.327,1.86,.137],[1.528,1.873,.108],[1.704,1.831,.079],[1.782,1.78,.047]],bronze);
   tube(b,p,[[.409,1.982,.042],[.204,2.15,.039],[.09,2.17,.034],
@@ -74,17 +103,10 @@ function kettle({buf,lin,cyl},y){
       [.459,.88,black],[.451,.918,gold],[.397,.918,rim],[.341,.7,black],[.01,.647,black]],
       16,[X,y,Z]);
     // Crossed ribs over the flared part of the cups.
+    const rib=relief(b,[X,y,Z],0,gold);
     for(let i=0;i<12;i++)for(const side of [-1,1]){
       const a=i*tau/12;
-      const point=(a,r,h)=>[X+r*Math.cos(a),y+h,Z+r*Math.sin(a)];
-      const rib=(k,d)=>{
-        const h=k/2;
-        return point(a+.67*h*side+d,.348+.087*h,.272+.535*h);
-      };
-      for(const k of [0,1]){
-        const q=[rib(k,0),rib(k,.057),rib(k+1,.057),rib(k+1,0)];
-        b.quad(...q,[Math.cos(a),-.15,Math.sin(a)],q.map(()=>[0,0]),gold);
-      }
+      rib([[a,.362,.382],[a+.335*side,.403,.593],[a+.67*side,.437,.801]],.012);
     }
   }
 }
@@ -167,15 +189,28 @@ function fountain(site,items){
     }
     if(i%2===0)walls.push([...polar(plaza,18.05,a),...polar(plaza,18.05,a+2*tau/n)]);
   }
-  // The green notice in the lower right of the Fang view is too small
-  // to read. Keep just its post and pale horizontal strokes.
-  const [X,Z]=polar(plaza,18.18,.042),h=ground(X,Z);
-  box('white',X-.046,h-.05,Z,.055,1.18,.055,'#ececd8');
-  box('metal',X,h+.776,Z,.042,.38,.666,'#208865');
-  for(const [dy,w] of [[1.08,.35],[.998,.58],[.945,.53],[.861,.54]])
-    box('white',X+.022,h+dy,Z,.006,.016,w,'#cbddd6');
+  // The photographed notice is to the left of the opening when
+  // looking west. Keep it on the planted side of the collision ring.
+  const a=.342,[X,Z]=polar(plaza,17.89,a),h=edge(a,17.58,.772),yaw=Math.PI/2-a;
+  box('white',X,h-.6,Z,.073,.963,.075,'#ececd8',yaw);
+  const [u,v]=polar(plaza,17.94,a),[U,V]=polar(plaza,17.959,a);
+  box('metal',u,h,v,.707,.491,.031,'#277c5c',yaw);
+  site.sign?.(['警示','','','Warning','',''],U,h+.245,V,yaw,.704,.49,
+    {bg:'#217657',fg:'#f7f4db',pixelsPerMetre:220,glow:.075,fill:.89,draw:warningLines});
   kettle(site,level);
   plazaSeats(site);
+}
+
+// Only the two headings are legible enough to transcribe reliably.
+function warningLines(g,w,h){
+  g.strokeStyle=g.fillStyle='#eff3cf';
+  g.lineWidth=.016*h;
+  g.strokeRect(0,0,w,h);
+  for(const y of [.246,.38,.725,.838,.933]){
+    const start=y>.9?.45:.05;
+    for(let i=start;i<.93;i+=.034)
+      g.fillRect(i*w,h*y,.027*w,(y<.4?.037:.022)*h);
+  }
 }
 
 // Residential listings place tables and seats on the main square. The

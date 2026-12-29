@@ -176,6 +176,7 @@ import {sunFloor,sunGarden,sunPlants} from './qianse-sun.js';
 import {playFloor,playTerrace} from './qianse-play.js';
 import {gardenWall,edgeVerge} from './qianse-edge.js';
 import {courtEntrance,courtVerge} from './qianse-court.js';
+import {southBelt} from './qianse-south.js';
 import {qianseGrove} from './qianse-grove.js';
 import {qiansePlaza,inQiansePlaza} from './qianse.js';
 import {companionTree} from './street-trees.js';
@@ -296,6 +297,8 @@ import {inSignView,blocksBreezeSign} from './breeze-signs.js';
 import {lowBlocked} from './shore-gardens.js';
 import {lakeBlocked} from './lake-courts.js';
 import {equBlocked} from './equ-parking.js';
+import {equGateLift} from './equ-twenty-two.js';
+import {equBelts} from './equ-belts.js';
 import {aquCars,aquTrees,aquBlocked} from './aqu-parking.js';
 import {fuxiangName} from './aqu-ride.js';
 import {aquLawn,lawnLift,lawnVerge} from './aqu-lawn.js';
@@ -1392,6 +1395,7 @@ for(let i=0;i<D.items.length;i++){
   if(k===4&&D.orchard)Object.assign(t,D.orchard.paint.get(row));
   if(k===4&&D.haiqingUpper)Object.assign(t,D.haiqingUpper.paint.get(row));
   if(k===4&&D.eastLane)Object.assign(t,D.eastLane.paint.get(row));
+  if(D.equ&&k===4&&x===4130&&z===2245)t.z=229.8;
   if(k===4&&D.yihuDrive)Object.assign(t,D.yihuDrive.paint.get(row));
   if(bank)southLakeEntry(t);
   if(D.academy&&k===3&&x===4039&&z===-5904){t.x=406.95;t.z=-590.49}
@@ -1518,6 +1522,8 @@ if(D.avenueApproach){
 }
 // Tree variants depend on the position in the instance array. Append
 // these sites after all earlier trees have settled on their final indices.
+if(D.equ)newTrees.push(...equBelts());
+if(atShade)newTrees.push(...southBelt());
 items.push(...newTrees);
 W.shadeRoots(terrain,items);
 items.push(...westDeck.cars);
@@ -1578,7 +1584,7 @@ for(const {p} of villas)indexFootprint(p);
 const lakeTurfWet=(x,z)=>x>263&&x<581&&z>391&&z<826&&W.inWater(x,z);
 const noLitter=(x,z)=>D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||lakeTurfWet(x,z);
 function gCell(i,j){const k=i+','+j;let c=gCells.get(k);if(c)return c;const r=rng(i*7349+j*911),g=[],gc=[],l=[],lc=[],e=new T.Euler(),e0=e;for(let n=0;n<(reduced?46:88);n++){const x=(i+r())*4,z=(j+r())*4,y=ground(x,z);let d=99,road=false;for(const[a,b,R0]of roadH.get(x,z)){const s=segmentDistance(x,z,a,b)-R0.w/2,v=R0.i===649&&x< -496&&villaMargins(R0,z),o=s-(v?v[1]+.05:R0.s?2.15:.25);if(o<0)road=true;d=Math.min(d,Math.abs(s))}
-    if(lakeTurfWet(x,z)||D.aqu&&D.bqu&&nineteenthLift(x,z))continue;
+    if(lakeTurfWet(x,z)||D.equ&&equGateLift(x,z)>0||D.aqu&&D.bqu&&nineteenthLift(x,z))continue;
     const u=r(),wet=bldH.get(x,z).some(p=>W.inside(p,x,z));if(wet||W.fuhuaJunction&&inJunction(x,z)||lakePath(x,z)||parkPaving(x,z)||onMartLink(x,z)||gateCircle(x,z)||onGateApron(x,z)||blocksWonderlandSouth({x,z,k:2})||inQiansePlaza(x,z)||onLuyiVerge(x,z)||gardenTurf(x,z)||onPrivateGround({x,z,k:2})||(D.huoli&&(blocksHuoliGate({x,z,k:2})||huoliBlocked({x,z,k:2})))||(D.yuxian&&(schoolGround({x,z,k:2})||funingCut(x,z)))||(D.breeze&&(breezeBlocked({x,z,k:2})||blocksBreezeSign(x,z,1.35)))||(D.shore&&(lakeBlocked({x,z,k:2})||lowBlocked({x,z,k:2})))||(D.equ&&equBlocked({x,z,k:2}))||(D.aqu&&aquBlocked({x,z,k:2}))||(D.bqu&&bquBlocked({x,z,k:2}))||(D.cqu&&cquBlocked({x,z,k:2}))||(D.hujing&&hujingBlocked({x,z,k:2}))||(D.shan&&shanBlocked({x,z,k:2,s:.1},D.shan.sites))||(D.yue&&yueBlocked({x,z,k:2,s:.1},D.yue.sites))||(D.haiqing&&haiqingBlocked({x,z,k:2,s:.1}))||(D.hupan&&hupanStreet(x,z)))continue;if(!road&&W.grassy(x,z)&&!paved(x,z)){const s=.8+r()*.9+(d<1.2?.35:0);mx.compose(v0.set(x,y-.01,z),q0.setFromAxisAngle(UP,r()*6.28),v1.set(s*1.2,s,s*1.2)).toArray(g,g.length);const t=r();gc.push(.135+t*.09,.19+t*.075,.045+t*.03)}
     if(u<(d<1?.5:road?.05:.16)){mx.compose(v0.set(x,(road?surf(x,z):y)+.008,z),q0.setFromEuler(e.set((r()-.5)*.5,r()*6.28,(r()-.5)*.5)),v1.setScalar(.75+r()*.8)).toArray(l,l.length);const t=r();lc.push(...(t<.45?[.23,.13,.045]:t<.75?[.36,.23,.06]:t<.9?[.13,.075,.035]:[.13,.17,.04]))}}
   // leaves gather along the kerb
@@ -2365,7 +2371,7 @@ function land(x,z,h){
       h=Math.atan2(A-a,b-B)+(x>(a+A)/2?Math.PI:0);
     }
   }
-  const paved=parkPaving(x,z)||onMartLink(x,z)||lakePath(x,z)||D.academy&&yardLanding(x,z);
+  const paved=D.equ&&equGateLift(x,z)>0||parkPaving(x,z)||onMartLink(x,z)||lakePath(x,z)||D.academy&&yardLanding(x,z);
   const start=paved?{x,z,h:h??Math.PI}:springGuide?.start(x,z,h)??landing(x,z,h);
   if(start)placePlayer(start);
 }
@@ -2381,7 +2387,7 @@ function safeStart(start){
   if(start.storey!=null&&door)return {x,z,h,y:door.wing.height(start.storey)};
   const n=nearRoad(x,z,rideable);
   const width=n?.r.widths?laneWidth(n.x):n?.r.w;
-  if(!lakePath(x,z)&&!parkPaving(x,z)&&!onMartLink(x,z)&&n&&n.e<1&&width<=9){
+  if(!(D.equ&&equGateLift(x,z))&&!lakePath(x,z)&&!parkPaving(x,z)&&!onMartLink(x,z)&&n&&n.e<1&&width<=9){
     const tx=Math.sin(h),tz=-Math.cos(h),o=(z-n.z)*tx-(x-n.x)*tz;
     const [cx,cz]=narrowLaneTarget(n.x,n.z,tx,tz,o,width,thingH,.96);
     const shift=facadeOffset(n.x,n.z,tx,tz,(cz-n.z)*tx-(cx-n.x)*tz,wallH)-o;

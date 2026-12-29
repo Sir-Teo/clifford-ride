@@ -1,5 +1,6 @@
 // On a sloping site, entrances either open straight onto a street or
 // into one of the shared paths running between the four-flat blocks.
+import {equGateLift} from './equ-twenty-two.js';
 import {eastCourtLift} from './equ-east-court.js';
 import {cuihuDoors} from './equ-wings.js';
 import {rowDoors} from './equ-row.js';
@@ -92,7 +93,7 @@ export function equPaths(sites,ground,roads){
     }
   }
   function lift(x,z){
-    let h=eastCourtLift(x,z);
+    let h=eastCourtLift(x,z)||equGateLift(x,z);
     for(const {a,tx,tz,length,half,height} of index.get(x,z)){
       const X=x-a[0],Z=z-a[1],u=X*tx+Z*tz,v=Z*tx-X*tz;
       if(u>=-.001&&u<=length+.001&&Math.abs(v)<=half+.001)

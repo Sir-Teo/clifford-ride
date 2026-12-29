@@ -9,13 +9,14 @@ import {seg} from '../navigation.js';
 W.setData(data);
 W.prepRoads();
 const before=JSON.stringify(W.roads);
-function build(tops){
-  const batches={},walls=[],items=[],boxes=[],plinths=[],pads=[];
+function build(tops,withSigns=false){
+  const batches={},walls=[],items=[],boxes=[],plinths=[],pads=[],signs=[];
   const env={...W,tops,walls,buf:m=>batches[m]??=new W.Buf(),
     box:(...args)=>boxes.push(args),cyl:(...args)=>plinths.push(args),
     patch:(...args)=>pads.push(args)};
+  if(withSigns)Object.assign(env,{sign:(...a)=>signs.push(a),solid:()=>{}});
   const blocks=qingyiCircle(env,items,t=>t.x===-415);
-  return {batches,walls,items,boxes,plinths,pads,blocks};
+  return {batches,walls,items,boxes,plinths,pads,blocks,signs};
 }
 const site=build(compact);
 const vertices=b=>Array.from({length:b.nv},(_,i)=>Array.from(b.P.slice(3*i,3*i+3)));
@@ -41,6 +42,39 @@ test('the central circle has a level pool, five cups and a tilted spout within t
   for(const b of Object.values(batches)){
     assert.ok(vertices(b).flat().every(Number.isFinite));
     assert.ok(b.I.subarray(0,b.ni).every(i=>i<b.nv));
+  }
+});
+
+test('the bilingual plaque faces the east track, clear of the hedge and on the left of the opening',()=>{
+  const {signs,batches}=build(compact,true);
+  const [text,x,y,z,a,w,h]=signs.find(([text])=>text[0]==='警示');
+  assert.deepEqual(text.filter(Boolean),['警示','Warning']);
+  const r=radius(x,z);
+  assert.ok(Math.abs(Math.sin(a)*(x+314.5)+Math.cos(a)*(z+242.45)-r)<.001);
+  for(const side of [-1,1]){
+    const X=x+side*w/2*Math.cos(a),Z=z-side*w/2*Math.sin(a);
+    assert.ok(radius(X,Z)<18.05&&Math.atan2(Z+242.45,X+314.5)>4*Math.PI/48);
+  }
+  const nearby=vertices(batches.hedge).filter(([X,,Z])=>Math.hypot(x-X,z-Z)<.67);
+  assert.ok(nearby.length&&nearby.every(([,Y])=>y-h/2>Y));
+});
+
+test('all five cups expose their crossed bronze ribs to the outside',()=>{
+  const {batches,plinths}=site,metal=batches.metal,p=vertices(metal);
+  const level=batches.yueWater.P[1];
+  for(const [mat,x,,z] of plinths){
+    if(mat!=='plain'||radius(x,z)<1)continue;
+    const onRib=([X,Y,Z])=>Math.hypot(X-x,Z-z)<.46&&
+      [.382,.593,.801].some(h=>Math.abs(Y-level-h)<.001);
+    let faces=0;
+    for(let i=0;i<metal.ni;i+=3){
+      const a=p[metal.I[i]],b=p[metal.I[i+1]],c=p[metal.I[i+2]];
+      if(!onRib(a)||!onRib(b)||!onRib(c))continue;
+      const [u,v,w]=b.map((t,j)=>t-a[j]),[U,V,W]=c.map((t,j)=>t-a[j]);
+      assert.ok((v*W-w*V)*(a[0]-x)+(u*V-v*U)*(a[2]-z)>0);
+      faces++;
+    }
+    assert.equal(faces,96);
   }
 });
 

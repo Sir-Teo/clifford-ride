@@ -46,15 +46,16 @@ export function sevenDetails(W,s,arches){
 }
 // White terminal piers and low hedges turn through the side gardens
 // at 绿怡东路. Set each return against its own stepped wall.
-export function endGarden({ground,box,cyl,solid},g,wallZ,pots){
+export function endGarden({ground,box,cyl,solid},g,wallZ,pots,returnLength){
   const side=g.north?1:-1,right=g.right,f=g.z+side*.064;
   const d=Math.abs(wallZ-f),mid=right-1.272,y=ground(mid,f);
   box('plain',mid,y-.186,f,2.51,1.787,.304,'#eeeade');
-  box('plain',right-.174,y-.19,f-side*d*.5,.313,1.787,d,'#e8e6dc');
+  const length=returnLength??d;
+  box('plain',right-.174,y-.19,f-side*length*.5,.313,1.787,length,'#e8e6dc');
   solid(right-.174,f-side*d*.5,.313,d);
   for(const [a,h,w,c] of [[1.587,.074,.349,'#b9b6a7'],[1.661,.08,.43,'#f5f3e7']]){
     box('plain',mid,y+a,f,2.605,h,w,c);
-    box('plain',right-.174,y+a,f-side*(d+.143)*.5,w,h,d-.143,c);
+    box('plain',right-.174,y+a,f-side*(length+.143)*.5,w,h,length-.143,c);
   }
   for(let j=0;j<8;j++){
     const a=Math.min(1,j/3)*Math.PI*.5,x=right-.398+.674*Math.sin(a)-Math.max(0,j-3)*.508;
@@ -62,7 +63,7 @@ export function endGarden({ground,box,cyl,solid},g,wallZ,pots){
     box('hedge',x,ground(x,z)-.061,z,.56,.681,.501,[.43,.594,.296],a);
   }
   box('hedge',right+.252,y-.112,f-side*d*.5,.433,.652,d,[.39,.57,.25]);
-  if(!pots)return;
+  if(!pots)return {x:right-.174,y:y+1.741,z:f,side,length,d};
   for(let j=0;j<4;j++){
     const u=mid-.811+.536*j,v=f-.36*side;
     cyl('plain',u,y+1.002,v,.172,.312,'#44392a',8);
