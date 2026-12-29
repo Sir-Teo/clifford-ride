@@ -6,12 +6,12 @@ const ebony='#211f28',frame='#353743',wood='#c17b48',dark='#572f2b';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 
 // Section through a turned part, with the axis running toward the player.
-function turned(W,x,y,z,sections,material='metal'){
+function turned(W,x,y,z,sections,material='metal',n=sections[0][0]<.018?10:18){
   const b=W.buf(material);
   for(let k=1;k<sections.length;k++){
     const [r,a]=sections[k-1],[R,d,c]=sections[k],len=Math.hypot(r-R,d-a);
-    for(let j=0;j<18;j++){
-      const u=j*pi/9,v=u+pi/9,t=(u+v)/2;
+    for(let j=0;j<n;j++){
+      const u=j*2*pi/n,v=u+2*pi/n,t=(u+v)/2;
       const p=(a,r,d)=>[x+r*Math.sin(a),y+r*Math.cos(a),z-d];
       b.quad(p(u,r,a),p(v,r,a),p(v,R,d),p(u,R,d),
         [Math.sin(t)*(d-a)/len,Math.cos(t)*(d-a)/len,(R-r)/len],uv,W.lin(c));
@@ -20,7 +20,7 @@ function turned(W,x,y,z,sections,material='metal'){
 }
 
 export const instruments=[[-.11,2.27,-.11,.97],[.776,2.406,-.335,.75],
-  [1.238,2.928,-1.09,.73],[.223,3.682,-.091,.993],[-.688,2.993,1.39,.86]];
+  [1.13,3.01,-1.09,.73],[.223,3.682,-.091,.993],[-.688,2.993,1.39,.86]];
 
 function practice(W){
   const {box,V,cyl,beam}=W;
@@ -35,22 +35,32 @@ function practice(W){
       p(t*.414,0,0,.051,.15,.27,'#ce854b');
       p(t*.398,.137,0,.124,.017,.285,'#e7a765');
       p(0,.134,t*.09,.706,.012,.009,ebony);
+      // Two dark peg holes on each projecting end, seen at 01:29.
+      for(const a of [-1,1]){
+        const q=local(t*.405,.154,a*.041);
+        cyl('plain',q.x,q.y,q.z,.006,.001,dark,6,.006,2);
+      }
     }
     for(let j=0;j<13;j++){
       const u=(j-6)*.053;
       p(u,.145,0,.048,.021,.327-.009*j,j%3?dark:'#653733');
       for(const t of [-1,1]){
         const pos=local(u,.166,t*.086);
-        cyl('metal',pos.x,pos.y,pos.z,.0054,.006,ink,6);
+        cyl('metal',pos.x,pos.y,pos.z,.0054,.006,ink,6,.0054,2);
       }
     }
     for(const t of [-1,1]){
       const tip=local(.14*t,.201,.066*t);
-      beam('plain',local(-.138*t,.174,.086*t),tip,.007,.007,'#e2bd8b');
-      for(let i=0;i<5;i++){
-        const r=.022*Math.sqrt(1-((i-2)*.42)**2);
-        cyl('plain',tip.x,tip.y+(i-2.5)*.008,tip.z,r,.009,scale>.8?'#a72841':'#cd9854',8);
-      }
+      const start=local(-.138*t,.174,.086*t);
+      if(scale>.8){
+        const grip=start.clone().lerp(tip,.34);
+        beam('plain',start,grip,.009,.009,'#ad303a');
+        beam('plain',grip,tip,.007,.007,'#e2bd8b',true);
+      }else beam('plain',start,tip,.007,.007,'#e2bd8b');
+      // Four joined bands for the rounded felt mallet.
+      const r=[0,.0156,.022,.0156,0];
+      for(let i=0;i<4;i++)cyl('plain',tip.x,tip.y+(i-2)*.01,tip.z,r[i],.01,
+        scale>.8?'#a72841':'#cd9854',8,r[i+1],0);
     }
   }
   for(const instrument of instruments)bars(...instrument);
@@ -65,7 +75,7 @@ function practice(W){
     [.033,.034,frame],[.033,.142,'#292632'],[.028,.154,frame],[.001,.161,ebony]]);
   const lead=[[x,.241,z+.099],[.362,.089,3.23],[.43,.022,3.303],[.547,.023,3.3],[.68,.023,3.287],
     [.869,.023,3.429],[.98,.023,3.634],[1.14,.023,3.746],[1.335,.023,3.777]];
-  for(let i=1;i<lead.length;i++)beam('plain',V(...lead[i-1]),V(...lead[i]),.008,.008,ink);
+  for(let i=1;i<lead.length;i++)beam('plain',V(...lead[i-1]),V(...lead[i]),.008,.008,ink,true);
 }
 
 // Keyboard accompaniment corner. Four strings follow the neck across
@@ -96,12 +106,12 @@ function bass(W,b,shadow){
     const L=Math.hypot(c-a,d-h);
     geo.quad([x+a,h,z-.027],[x+a,h,z+.027],[x+c,d,z+.027],[x+c,d,z-.027],
       [(h-d)/L,(c-a)/L,0],uv,lin('#3a3544'));
-    beam('metal',V(x+a,h,z-.027),V(x+c,d,z-.027),.002,.003,'#837784');
+    beam('metal',V(x+a,h,z-.027),V(x+c,d,z-.027),.002,.003,'#837784',true);
   }
   b(x,.44,z,.058,.766,.038,wood);
   b(x,.427,z-.024,.056,.757,.018,'#654839');
   box('plain',x-.018,1.159,z,.068,.175,.026,'#b38453',0,0,.155);
-  for(let j=0;j<19;j++)b(x,1.151-.019*j-.00099*j*j,z-.034,.056,.003,.003,steel);
+  for(let j=0;j<19;j++)W.panel('plain',x,1.151-.019*j-.00099*j*j,z-.036,.056,.003,pi,steel);
   for(const h of [.294,.383])b(x,h,z-.033,.104,.041,.013,ebony);
   b(x,.223,z-.035,.085,.042,.02,steel);
   b(x,1.148,z-.037,.058,.008,.014,trim);
@@ -125,16 +135,41 @@ function desk(W,b,shadow){
   for(const s of [-1,1]){
     b(x+.9*s,.006,z,.071,.737,.672,trim);
     const u=x+.599*s;
-    b(u,.805,z+.196,.224,.354,.234,'#2a2b35');
-    for(const [h,r] of [[.924,.084],[1.078,.041]]){
-      turned(W,u,h,z+.083,[[r,0],[r,.007,ebony],[r*.86,.013,steel],[r*.72,.013,trim],
-        [r*.36,.004,'#9a8265'],[r*.28,.012,ebony],[.002,.021,frame]]);
+    // Green-bordered monitors on grey risers, 00:31 and 00:38.
+    b(u,.805,z+.196,.212,.151,.226,'#74747c');
+    b(u,.838,z+.08,.053,.015,.013,ink);
+    b(u,.956,z+.196,.211,.306,.226,'#5a6436');
+    b(u,.962,z+.084,.202,.293,.013,'#252931');
+    for(const [h,r] of [[1.053,.076],[1.192,.039]]){
+      turned(W,u,h,z+.077,[[r,0],[r,.007,ebony],[r*.86,.013,frame],[r*.72,.013,ink],
+        [r*.36,.004,'#463e3e'],[r*.28,.012,ebony],[.002,.021,frame]]);
     }
   }
-  b(x,.81,z+.256,.39,.026,.149,frame);
-  b(x,.824,z+.278,.051,.206,.04,steel);
+  b(x,.805,z+.219,.838,.152,.195,ebony);
+  for(const s of [-1,1])turned(W,x+s*.322,.883,z+.117,[[.069,0],[.065,.005,frame],
+    [.06,.006,pearl],[.029,.002,trim],[.022,.011,ebony],[0,.016,ink]]);
   b(x,.957,z+.27,.82,.489,.052,ebony);
-  art('mixDisplay',384,216,(g,w,h)=>{
+  // Share one image between the desktop timeline and laptop meters.
+  art('mixDisplay',320,252,g=>{
+    g.fillStyle='#192137';g.fillRect(0,0,320,252);
+    g.fillStyle=steel;g.fillRect(0,0,320,8);
+    for(let k=0;k<4;k++){
+      const y=14+k*18;
+      g.fillStyle='#334253';g.fillRect(2,y,316,16);
+      g.fillStyle='#84959d';g.fillRect(10,y+5,39-k*4,2);
+      g.fillRect(12,y+10,21+k*5,1);
+      g.fillStyle=k===3?'#ae4151':'#26769c';
+      g.fillRect(67+43*(k%3),y+1,67+k*9,14);
+    }
+    g.fillStyle='#dbd4b3';g.fillRect(132,9,1,80);
+    g.fillStyle='#274b65';g.fillRect(67,90,248,65);
+    for(let j=0;j<2;j++)for(let k=0;k<5;k++){
+      const X=92+k*49,Y=108+j*29;
+      g.beginPath();g.arc(X,Y,9,0,2*pi);g.fillStyle=ink;g.fill();
+      g.fillStyle=steel;g.fillRect(X-4+(k*7+j*3)%8,Y-8,2,4);
+    }
+    g.translate(0,161);g.scale(320/384,91/216);
+    const w=384,h=216;
     g.fillStyle='#192137';g.fillRect(0,0,w,h);
     g.fillStyle='#405e70';g.fillRect(0,0,w,18);
     g.fillStyle=pearl;g.font='bold 10px sans-serif';g.fillText('Input levels',12,13);
@@ -148,13 +183,13 @@ function desk(W,b,shadow){
       }
     }
   },true);
-  panel('mixDisplay',x,.985,z+.242,.774,.437,pi);
+  panel('mixDisplay',x,.985,z+.242,.774,.437,pi,pearl,[[0,.37],[1,.37],[1,1],[0,1]]);
   b(x,.805,z-.144,.385,.019,.26,'#abb0b9');
   b(x,.826,z-.216,.149,.003,.084,'#969da4');
-  for(let j=0;j<5;j++)for(let i=0;i<12;i++)b(x+(i-5.5)*.027,.824,z-.062-j*.023,.024,.004,.019,frame);
+  for(let j=0;j<5;j++)for(let i=0;i<12;i++)W.plane('plain',x+(i-5.5)*.027,.826,z-.062-j*.023,.024,.019,frame);
   box('plain',x,.825,z-.012,.381,.236,.013,ebony,0,.214);
   const p=(u,v)=>[x-u,.946+v*Math.cos(.214),z-.023+v*Math.sin(.214)];
-  W.buf('mixDisplay').quad(p(-.178,-.102),p(.178,-.102),p(.178,.102),p(-.178,.102),[0,.212,-.977],uv,W.lin(pearl));
+  W.buf('mixDisplay').quad(p(-.178,-.102),p(.178,-.102),p(.178,.102),p(-.178,.102),[0,.212,-.977],[[0,0],[1,0],[1,.36],[0,.36]],W.lin(pearl));
   // Red interface and cabled headphones, matching the window-side rig.
   b(x+.467,.806,z-.133,.233,.056,.144,'#a43448');
   for(let j=0;j<4;j++)turned(W,x+.402+j*.04,.831,z-.205,[[.014,0],[.014,.018,ink],[.001,.018,steel]]);
@@ -162,12 +197,45 @@ function desk(W,b,shadow){
   let prev=V(x+.675,.833,z-.157);
   for(let i=1;i<=15;i++){
     const a=pi*i/15,next=V(x+.75-.085*Math.cos(a),.836,z-.163-.153*Math.sin(a));
-    beam('metal',prev,next,.018,.018,ink);prev=next;
+    beam('metal',prev,next,.018,.018,ink,true);prev=next;
   }
   const pts=[[.425,-.211],[.489,-.304],[.325,-.331],[.262,-.212],[.192,-.148]];
   for(let i=1;i<pts.length;i++)beam('plain',V(x+pts[i-1][0],.824,z+pts[i-1][1]),
     V(x+pts[i][0],.824,z+pts[i][1]),.006,.006,ink);
-  b(x-.315,.806,z-.141,.054,.032,.093,ink);
+  b(x-.455,.806,z-.135,.054,.032,.093,ink);
+  // A vocal mic on a separate support. The cord leaves its metal
+  // barrel, droops behind the stand and returns to the desk.
+  const u=x-.227;
+  W.cyl('metal',u-.041,.805,z-.3,.064,.023,ink,14,.055,2);
+  beam('metal',V(u-.041,.824,z-.3),V(u,1.034,z-.184),.024,.024,ebony,true);
+  turned(W,u,1.039,z-.105,[[.002,0],[.018,.001,ink],[.022,.094,steel],
+    [.025,.104,ebony],[.037,.109,ink],[.041,.122,frame],[.041,.18,frame],
+    [.037,.192,frame],[.027,.198,ink],[0,.2,ink]],'plain',14);
+  const lead=[[0,1.039,-.11],[0,1.039,-.042],[-.026,.974,.005],[-.055,.825,-.024],
+    [-.083,.81,-.159],[-.021,.808,-.18],[.036,.817,-.131]];
+  const point=([d,h,a])=>V(u+d,h,z+a);
+  for(let i=1;i<lead.length;i++){
+    beam('plain',point(lead[i-1]),point(lead[i]),.005,.005,ink,true);
+  }
+}
+
+// A single goblet drum fits between the backdrop and bookcase.
+// The adjacent 00:28 and 00:36 views show the waist, hoop and lacing.
+function drum({cyl,V,beam},shadow){
+  const x=2.225,z=7.351;
+  shadow(x,z,.305,.307,.53);
+  const ring=(y,r,h,c,R=r,caps=0)=>cyl('plain',x,y,z,r,h,c,16,R,caps);
+  ring(.005,.142,.032,ebony);
+  ring(.037,.142,.301,'#8a462b',.082);
+  ring(.338,.082,.054,dark,.144);
+  ring(.392,.144,.244,'#60312a',.177);
+  ring(.625,.182,.032,ebony,.182,2);
+  ring(.656,.169,.008,'#efc688',.159,2);
+  for(let j=0;j<16;j++){
+    const a=j*pi/8;
+    const p=(r,h,t=a)=>V(x+r*Math.sin(t),h,z+r*Math.cos(t));
+    beam('plain',p(.146,.392),p(.181,.634,a+.05),.007,.006,'#c8a071',true);
+  }
 }
 
 export function ensemble(W,b,shadow){
@@ -182,6 +250,7 @@ export function ensemble(W,b,shadow){
   for(let i=0;i<5;i++)b(-1.27+i*.053,.078,7.493,.038,2.435,.046,i%2?'#66963c':'#679f45');
   desk(W,b,shadow);
   bass(W,b,shadow);
+  drum(W,shadow);
   // Dark chairs line the perimeter away from the photographed corner.
   for(const z of [2.818,3.439,5.17,5.808]){
     const x=-3.735;

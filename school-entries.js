@@ -20,7 +20,7 @@ export const foyers={
   sports:['Recreation Center','体艺综合楼','arena','fitness','stage','hall','dance']
 };
 // Walking, directory shortcuts and labels all use the same open sills.
-export const openRooms={classroom:'upper',stacks:'upper',computers:'upper',robotics:'upper',calligraphy:'upper',ca:'high',secondary:'high',lab:'high',science:'high',dining:'high',dance:'sports',arena:'sports',fitness:'sports',stage:'sports',hall:'sports'};
+export const openRooms={library:'lower',music:'lower',clinic:'lower',classroom:'upper',stacks:'upper',computers:'upper',robotics:'upper',calligraphy:'upper',ca:'high',secondary:'high',lab:'high',science:'high',dining:'high',dance:'sports',arena:'sports',fitness:'sports',stage:'sports',hall:'sports'};
 export const entrances=[
   ...passageRooms,
   {id:'upper',x:upperX,z:upperZ,h:0},

@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DoubleSide,Raycaster,Vector3} from '../lib/three.module.min.js';
+import {makeMusic,musicViews,musicExit} from '../school-music.js';
+import {makeSchoolRoom} from '../school-room.js';
+
+for(const compact of [true,false])test('Lower Elementary music room, compact='+compact,()=>{
+  const old=globalThis.document,grad={addColorStop(){}};
+  const g=new Proxy({createLinearGradient:()=>grad},{get:(o,k)=>o[k]??(()=>{})});
+  globalThis.document={createElement:()=>({getContext:()=>g})};
+  let room;
+  try{
+    room=makeSchoolRoom(W=>{
+      makeMusic(W);
+      // A flush hall entrance. Keep the room mask on the same 1/16 m grid.
+      W.plane('plain',-4.705,0,1.46,1.16,1.66);
+    },compact);
+    const floor=room.floors[0],meshes=room.scene.children.filter(m=>m.isMesh);
+    assert.equal(musicViews.length,9);
+    assert.ok(meshes.length<=11&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<21200);
+    for(const m of meshes)m.material.side=DoubleSide;
+    const hit=(p,d,l)=>new Raycaster(new Vector3(...p),new Vector3(...d),0,l).intersectObjects(meshes,false)[0];
+    const opening=(y,z)=>hit([-4.55,y,z],[1,0,0],.8);
+    for(const y of [.06,.91,1.57,2.45]){
+      for(const z of [.64,1.46,2.28])assert.ok(!opening(y,z),'opening '+[y,z]);
+      for(const z of [.62,2.3])assert.ok(opening(y,z),'jamb '+[y,z]);
+    }
+    assert.ok(opening(2.47,1.46));
+    assert.ok(hit([-2.671,1.039,6.64],[0,0,1],.19),'desktop microphone');
+    assert.ok(hit([2.225,.8,7.351],[0,-1,0],.16),'drum head');
+    const p={x:-4.52,z:1.46};
+    floor.move(p,5.52,0);
+    assert.ok(Math.abs(p.x-1)<.001,'straight across the rug from the corridor');
+    // Shots can be composed from above an instrument. Start the visitor
+    // on nearby clear floor and verify a return without sliding off props.
+    for(const [x,,z] of musicViews){
+      const q=floor.start(x,z);
+      assert.ok(q,'walkable position near '+[x,z]);
+      for(let j=0;j<400&&q.x> -4.25;j++){
+        const [X,Z]=musicExit(q.x,q.z)??[-4.465,1.46],d=.056/Math.hypot(X-q.x,Z-q.z);
+        q.x+=(X-q.x)*d;q.z+=(Z-q.z)*d;
+        assert.ok(floor.safe(q.x,q.z),'route from '+[x,z]+' past '+[q.x,q.z]);
+      }
+      assert.ok(q.x<=-4.25&&Math.abs(q.z-1.46)<.5,'clear return from '+[x,z]);
+    }
+  }finally{room?.dispose();globalThis.document=old}
+});

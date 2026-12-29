@@ -4,64 +4,168 @@ export const libraryViews=[
   [-1.06,1.38,4.97,334,-6,64],[3.44,1.19,6.63,206,-13,62]
 ];
 
-// The reading rug uses the numbered railway motif and soft blue field.
-// Wall art is an original school display with no names or portraits.
-function displays({art,plane,panel}){
-  art('carpet',768,512,(g,w,h)=>{
-    g.fillStyle='#a3c6c8';g.fillRect(0,0,w,h);
-    g.strokeStyle='#e1ebe0';g.lineWidth=3;
-    for(let x=6;x<w;x+=19)g.strokeRect(x,0,10,h);
-    for(let z=5;z<h;z+=20)g.strokeRect(0,z,w,12);
-    g.strokeStyle='#99575c';g.lineWidth=7;g.strokeRect(6,6,w-12,h-12);
-    g.textAlign='center';g.font='bold 49px sans-serif';
-    for(let i=0;i<4;i++){
-      const y=32+116*i;
-      g.fillStyle='#b48168';g.fillRect(0,y+80,w,7);
-      for(let k=0;k<36;k++)g.fillRect(3+k*22,y+78,6,21);
-      for(let j=0;j<6;j++){
-        const x=21+j*122,n=i*6+j;
-        g.fillStyle=n%3===1?'#f0cf73':n%3?'#e39862':'#d77e6c';g.fillRect(x,y,107,69);
-        g.strokeStyle='#a65852';g.lineWidth=3;g.strokeRect(x,y,107,69);
-        g.fillStyle=ink;g.fillText(n+1,x+53,y+52);
-        for(const dx of [17,87]){
-          g.fillStyle='#825259';g.beginPath();g.arc(x+dx,y+72,12,0,2*pi);g.fill();
-          g.fillStyle='#f7cc71';g.beginPath();g.arc(x+dx,y+72,6,0,2*pi);g.fill();
-        }
-      }
+export function libraryExit(x,z){
+  // Shelf aisles narrow around two pillars before the cross aisle.
+  if(z<4.58){
+    const lane=x< -4.4?-5.1:x< -2.86?-3.65:x< -.31?-1.34:x<1.36?.53:x<3.61?2.84:4.66;
+    if(Math.abs(x-lane)>.094)return [lane,z];
+  }
+  if(z<4.73)return [x,4.87];
+  if(z<6.88){
+    // Step back out of a space between two chair backs before turning.
+    if(z>5&&(Math.abs(x+3.31)<.48||Math.abs(x-.68)<.48))return [x,4.87];
+    if(x< -4.97||x>5.15||x> -4.39&&x< -2.23||x> -.4&&x<1.77)
+      return [x< -3.3?-4.62:x<.68?-1.34:2.78,z];
+  }
+  if(z<7.32)return [x,7.51];
+  if(z>8.06){
+    if(x< -4.52)return [-3.64,z];
+    // Far wall cabinets and table leave a narrow gap around the column.
+    if(z>11.12&&Math.abs(x)>1.68){
+      if(z>13.2)return [x,12.8];
+      if(x>3&&z>12.9&&z<13.05)return [x,13.11];
+      if(z>12.04&&x> -2.71||Math.abs(x)<2.22)return [0,z];
+      if(x<0&&x> -2.71)return [-3.64,z];
+      if(x>0&&x<3.95&&(x<2.71||x>2.94))return [2.83,z];
     }
+    return [x,7.67];
+  }
+}
+
+// Three hopscotch lanes share a woven blue field in the wide view.
+// Number 10 has a rounded end. See docs/school-library.md for both angles.
+function displays({art,plane,panel,compact}){
+  art('carpet',768,512,g=>{
+    g.fillStyle='#a3bac6';g.fillRect(0,0,768,512);
+    const edge='#a65c68';
+    g.strokeStyle=edge;g.lineWidth=4;g.strokeRect(5,5,758,502);
+    g.textAlign='center';g.textBaseline='middle';g.font='bold 52px serif';
+    for(let i=0;i<3;i++){
+      g.save();g.translate(702,96+160*i);g.rotate(-pi/2);
+      const tile=(x,y,w,h,c)=>{
+        g.fillStyle=c;g.strokeStyle=edge;g.lineWidth=4;
+        g.fillRect(x,y,w,h);g.strokeRect(x,y,w,h);
+      };
+      for(const [x,y,w,h,c] of [[-77,-606,154,54,'#d9c856'],[-79,-472,158,52,'#85bad6'],
+        [-79,-280,158,110,'#e7d59f'],[-79,-130,158,107,'#efa14e']]){
+        tile(x,y,w,h,c);
+        g.fillStyle='#33364970';
+        for(let j=1;j<13;j++)g.fillRect(x+j*w/13,y,4,h);
+        for(let j=1;j<6;j++)g.fillRect(x,y+j*h/6,w,2);
+      }
+      for(const [j,y] of [0,1,2,2,3,4,5,5,6,7].entries()){
+        const x=j===2||j===6?-34:j===3||j===7?34:0,v=-68*y;
+        if(j===9){
+          g.beginPath();g.arc(x,v,66,pi,2*pi);g.closePath();
+          g.fillStyle='#e58865';g.fill();g.stroke();
+        }else tile(x-34,v-68,68,68,['#83b9a5','#91bede','#ebd6bd','#dd746a','#e7c257',
+          '#aab6d8','#e89652','#e78085','#eed592'][j]);
+        g.lineWidth=2;g.strokeStyle='#7e4658';g.fillStyle=paint[(j+3)%8];
+        g.fillText(j+1,x,v-31);g.strokeText(j+1,x,v-31);
+      }
+      g.restore();
+    }
+    g.fillStyle='#f9f2e652';
+    for(let j=0;j<768;j+=5)g.fillRect(j,0,1,512);
+    for(let i=0;i<512;i+=5)g.fillRect(0,i,768,1);
+    // Across the rug the sun patch breaks at the window mullions.
+    const glow=g.createRadialGradient(713,308,12,713,308,162);
+    glow.addColorStop(0,'#fff8c38a');glow.addColorStop(1,'#fff8c300');g.fillStyle=glow;
+    for(let i=0;i<3;i++)g.fillRect(546,194+i*82,222,68);
   });
   plane('carpet',.43,.011,9.29,5.7,3.94);
-  art('banner',768,320,(g,w,h)=>{
-    g.fillStyle='#448d92';g.fillRect(0,0,w,h);
-    for(let i=0;i<8;i++){
-      g.save();g.translate((i+.5)*96,232+23*Math.sin(i));g.rotate(Math.sin(i*14)*.22);
+  art('banner',compact?576:768,compact?240:320,(g,w,h)=>{
+    g.scale(w/768,h/320);
+    const sky=g.createLinearGradient(0,0,768,319);
+    sky.addColorStop(0,'#28695e');sky.addColorStop(.66,'#69b3c9');sky.addColorStop(1,'#a3c6a2');
+    g.fillStyle=sky;g.fillRect(0,0,768,320);
+    for(let i=0;i<12;i++){
+      g.save();g.translate(113,216);g.rotate(i*pi/6);
+      g.fillStyle=i%2?'#ea94ad':'#df6089';g.beginPath();g.ellipse(0,-43,21,49,0,0,2*pi);g.fill();g.restore();
+    }
+    g.fillStyle='#e3b245';g.beginPath();g.arc(113,216,24,0,2*pi);g.fill();
+    for(let i=0;i<7;i++){
+      g.save();g.translate(253+i*75,242+13*Math.sin(i));g.rotate(Math.sin(i*14)*.22);
       g.fillStyle=paint[i];g.fillRect(-32,-62,64,128);
       g.fillStyle=pearl;g.fillRect(-25,-41,50,7);g.fillRect(-25,-23,35,4);
       g.restore();
     }
-    g.fillStyle='#fff7dc';g.font='bold 55px sans-serif';g.textAlign='center';g.fillText('知识就是力量',384,68);
-    g.font='32px sans-serif';g.fillText('Knowledge is power.',384,117);
+    g.fillStyle='#903947';g.strokeStyle=pearl;g.lineWidth=5;
+    for(const [t,x,y,n] of [['知识就是力量。',55,64,53],['培根',525,62,40],['Knowledge is power.',56,124,49],['Francis Bacon',561,120,27]]){
+      g.font='bold '+n+'px sans-serif';g.strokeText(t,x,y);g.fillText(t,x,y);
+    }
   });
-  panel('banner',-5.902,2.07,8.52,3.53,1.46,pi/2);
+  panel('banner',-5.963,1.818,9.968,3.035,1.345,pi/2);
   art('bookClub',768,128,(g,w,h)=>{
     g.fillStyle='#87b876';g.fillRect(0,0,w,h);
     g.strokeStyle='#b9ddab';g.lineWidth=13;
     for(let i=-1;i<23;i++){g.beginPath();g.moveTo(i*43,0);g.lineTo(i*43-67,h);g.stroke()}
     for(let i=0;i<9;i++){
       const x=i*85+41;
-      g.fillStyle='#f4d472';g.beginPath();g.arc(x,57,19,0,pi*2);g.fill();
-      g.fillStyle=paint[i%8];g.fillRect(x-26,71,52,31);
-      g.fillStyle=pearl;g.fillRect(x-1,71,2,30);
+      g.fillStyle='#f4d472';g.beginPath();g.arc(x,68,19,0,pi*2);g.fill();
+      g.fillStyle=paint[i%8];g.fillRect(x-26,77,52,31);
+      g.fillStyle=pearl;g.fillRect(x-1,77,2,30);
     }
+    g.fillStyle='#a13342';g.font='bold 31px sans-serif';g.textAlign='center';
+    g.fillText('WE GO BANANAS FOR BOOKS',384,43);
     for(let i=0;i<32;i++){g.fillStyle=paint[i%8];g.fillRect(i*24,0,24,9);g.fillRect(i*24,h-10,24,10)}
   });
-  panel('bookClub',-5.829,1.024,8.52,5.96,1,pi/2);
+  panel('bookClub',-5.829,1.04,9.968,3.035,.75,pi/2);
+}
+
+// Two yellow seats and a soft toy in a striped top, under the book display.
+function storyCorner({box,beam,V,lin,buf},shadow){
+  const mesh=buf('plain'),fur='#b76436',navy='#304877';
+  function oval(x,y,z,w,h,d,c,n=6){
+    const vertex=(u,v,t)=>mesh.v(x+u*w,y+v*h,z+t*d,u,v,t,0,0,...lin(c));
+    const lo=vertex(0,-1,0),hi=vertex(0,1,0),base=mesh.nv;
+    for(let j=0;j<n;j++){
+      const a=2*pi*j/n;
+      for(const v of [-.707,0,.707]){
+        const r=Math.sqrt(1-v*v);
+        vertex(r*Math.cos(a),v,r*Math.sin(a));
+      }
+      const k=base+3*j,q=base+3*((j+1)%n);
+      mesh.tri(lo,k,q,k,k+1,q,k+1,q+1,q,k+1,k+2,q+1,k+2,q+2,q+1,hi,q+2,k+2);
+    }
+  }
+  const x=-5.068,z=10.251;
+  for(const s of [-1,1]){
+    const v=z+.628*s;
+    shadow(x,v,.44,.44);
+    oval(x,.166,v,.252,.211,.252,'#f2bd24',10);
+    for(const t of [-1,1]){
+      beam('metal',V(x+t*.239,0,z+s*.175),V(x+t*.133,.402,z+s*.171),.024,.024,steel,true);
+    }
+    beam('metal',V(x-.153,.403,z+s*.171),V(x-.201,.709,z+s*.171),.022,.022,steel,true);
+  }
+  shadow(x,z,.461,.423);
+  box('plain',x,.378,z,.444,.069,.406,navy);
+  box('plain',x-.202,.527,z,.059,.247,.392,navy,0,0,.12);
+  const v=8.868;
+  shadow(x,v,.426,.45);
+  oval(x,.164,v,.147,.15,.165,'#2d3449',8);
+  oval(x,.329,v,.128,.159,.163,'#f0c537',8);
+  for(const t of [-1,1]){
+    oval(x+.113,.101,v+t*.109,.151,.104,.099,fur);
+    oval(x+.04,.311,v+t*.163,.095,.089,.083,fur);
+    oval(x,.666,v+t*.148,.064,.075,.069,fur);
+    oval(x+.146,.57,v+t*.067,.016,.021,.017,ink,5);
+  }
+  oval(x,.553,v,.164,.179,.197,fur,9);
+  oval(x+.129,.521,v,.088,.08,.104,'#f4dec0',8);
+  oval(x+.211,.549,v,.022,.02,.026,ink,5);
+  for(const y of [.271,.309])oval(x,y,v,.131,.014,.165,'#343243',8);
 }
 
 export function makeLibrary(W){
   const {box,cyl,beam,V}=W;
-  const {block:b,shadow}=roomShell(W,12,14,5.36,{planks:true});
+  const {block:b,shadow}=roomShell(W,12,14,5.36,{planks:true,doorway:{z:7.51,width:1.76,height:2.46}});
+  // Continue the passage's burgundy frame around the room-side reveal.
+  for(const s of [-1,1])b(-6.04,0,7.51+s*.915,.192,2.46,.078,'#743337');
+  b(-6.04,2.456,7.51,.192,.078,1.908,'#743337');
   displays(W);
+  storyCorner(W,shadow);
   for(const x of [-3.54,0,3.54]){
     workBoard(W,x,1.27,13.962,3.1,1.56,pi);
     b(x,.088,13.699,3.116,.531,.46,trim);
@@ -75,8 +179,8 @@ export function makeLibrary(W){
   }
   for(const x of [2.22,-2.22]){
     for(const z of [4.2,11.61]){
-      cyl('plain',x,0,z,.202,5.36,pearl,20);
-      cyl('plain',x,0,z,.221,.19,steel,20);
+      cyl('plain',x,0,z,.202,5.36,pearl,20,.202,0);
+      cyl('plain',x,0,z,.221,.19,steel,20,.221,2);
       shadow(x,z,.46,.47);
     }
   }
@@ -96,35 +200,41 @@ export function makeLibrary(W){
     b(x,1.09,4.493,.291,.278,.034,paint[Math.round(x+4.41)%8]);
     for(const v of [1.142,1.226,1.301])b(x,v,4.516,.168,.022,.018,pearl);
   }
-  for(let i=0;i<7;i++){
-    const z=5.953+i*.856;
-    b(-5.72,0,z,.52,.65,.849,trim);
-    b(-5.72,.647,z,.57,.048,.854,pearl);
-    b(-5.72,.985,z,.53,.047,.855,trim);
-    b(-5.72,.69,z-.421,.53,.295,.031,trim);
+  for(let i=0;i<4;i++){
+    const z=8.831+i*.758;
+    b(-5.72,0,z,.52,.65,.75,trim);
+    b(-5.72,.647,z,.57,.048,.758,pearl);
+    b(-5.72,.985,z,.53,.047,.758,trim);
+    b(-5.72,.69,z-.372,.53,.295,.031,trim);
     b(-5.441,.524,z,.037,.046,.146,steel);
     if(i%2)for(let j=0;j<4;j++)b(-5.745,.704+.045*j,z,.272,.04,.341,paint[(i+j)%8]);
   }
-  shadow(-5.72,8.51,.67,6.08);
-  b(-5.21,0,5.83,.813,2.14,.575,'#bcbdb1');
+  b(-5.72,.69,11.465,.53,.295,.031,trim);
+  shadow(-5.72,9.968,.67,3.03);
+  shadow(-5.631,6.007,.7,.946);
+  b(-5.631,0,6.007,.65,2.14,.944,'#bcbdb1');
   for(const h of [0,1.07]){
-    b(-5.21,h+.026,6.132,.767,1.017,.04,trim);
-    b(-4.932,h+.417,6.165,.039,.182,.036,steel);
-    for(let i=0;i<4;i++)b(-5.324,h+.79+i*.04,6.158,.28,.014,.017,steel);
+    b(-5.296,h+.026,6.007,.04,1.017,.9,trim);
+    b(-5.257,h+.417,6.384,.036,.182,.039,steel);
+    for(let i=0;i<4;i++)for(const s of [-1,1])
+      b(-5.266,h+.79+i*.04,6.007+s*.31,.017,.014,.22,steel);
   }
+  W.panel('plain',-5.271,1.322,6.021,.249,.338,pi/2,pearl);
+  for(let j=0;j<7;j++)W.panel('plain',-5.268,1.37+j*.037,6.021,.141+.023*(j%3),.009,pi/2,steel);
   for(const [x,z] of [[-3.312,6.14],[.684,6.11],[3.934,12.21]]){
+    const radius=z<8?.609:.72,reach=radius+.145;
     shadow(x,z,1.55,1.31);
-    cyl('metal',x,.024,z,.29,.057,ink,16);
-    cyl('metal',x,.065,z,.078,.57,ink);
-    cyl('plain',x,.628,z,.72,.065,'#baa583',32);
-    cyl('plain',x,.684,z,.722,.014,pearl,32);
+    cyl('metal',x,0,z,.29,.081,ink,16,.29,2);
+    cyl('metal',x,.065,z,.078,.57,ink,10,.078,0);
+    cyl('plain',x,.628,z,radius,.065,'#baa583',28,radius,1);
+    cyl('plain',x,.684,z,radius+.002,.014,pearl,28,radius+.002,2);
     for(let i=0;i<4;i++){
-      const a=i*pi/2+.361,c=Math.cos(a),s=Math.sin(a);
-      const u=x+.921*s,v=z+.921*c;
+      const a=i*pi/2+(z<8?pi/4:.361),c=Math.cos(a),s=Math.sin(a);
+      const u=x+reach*s,v=z+reach*c;
       const p=(t,h,d)=>V(u+c*t+s*d,h,v-s*t+c*d);
       shadow(u,v,.41,.421);
       for(const t of [-.15,.15]){
-        for(const d of [-1,1])beam('metal',p(t,.021,d*.202),p(t,.37,d*.148),.023,.023,steel);
+        for(const d of [-1,1])beam('metal',p(t,-.003,d*.202),p(t,.37,d*.148),.023,.023,steel,true);
         beam('metal',p(t,.37,.141),p(t,.737,.21),.023,.024,steel);
       }
       const tone=i%2?'#c9b99f':'#415781';

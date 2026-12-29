@@ -88,7 +88,7 @@ function piano({box,cyl,beam,V},b,shadow){
       [.173,.083],[.117,.025],[-.167,.025],[-.227,.056],[-.252,.162],[-.176,.455]];
     for(let j=1;j<pts.length;j++){
       const p=([v,h])=>V(u,h,z+v);
-      beam('metal',p(pts[j-1]),p(pts[j]),.021,.021,chrome);
+      beam('metal',p(pts[j-1]),p(pts[j]),.021,.021,chrome,true);
     }
     b(u,.002,z-.112,.036,.022,.081,ink);
     b(u,.002,z+.084,.036,.022,.081,ink);
@@ -145,7 +145,7 @@ function display({art,panel,cyl},b,shadow){
     b(x-.052,.998,Z,.265,.004,.357,['#803b32','#c0993f','#a87189'][j]);
     for(let k=0;k<5;k++){
       const Y=1.051+.031*Math.sin(k+j);
-      cyl('metal',x-.092+.02*(k%2),.971,Z+.052*(k-2),.007,Y-.971,steel,6);
+      cyl('metal',x-.092+.02*(k%2),.971,Z+.052*(k-2),.007,Y-.971,steel,6,.007,0);
       cyl('plain',x-.092+.02*(k%2),Y,Z+.052*(k-2),.019,.049,paint[k+j],8,.031);
     }
   }
@@ -159,7 +159,7 @@ function plant({cyl,beam,V,buf,lin},x,y,z,r){
   for(let i=0;i<13;i++){
     const a=i*2.39,h=.53+.039*i,reach=.32-.011*i,c=Math.cos(a),s=Math.sin(a);
     const p=(v,k,u=0)=>V(x+(v*c-u*s)*r,y+k*r,z+(v*s+u*c)*r);
-    beam('plain',p(0,.256),p(reach*.656,h),.011*r,.011*r,'#496333');
+    beam('plain',p(0,.256),p(reach*.656,h),.011*r,.011*r,'#496333',true);
     const leaf=[[-.064,-.185,.008],[0,-.05,.061],[.101,.057,.073],[.193,.063,.048],[.27,-.01,.004]];
     const base=reach*.555,col=lin(['#36764a','#49764b','#759146'][i%3]);
     const point=(j,side)=>{
@@ -298,14 +298,14 @@ function rhythmShelf(W,b,shadow){
   // A pair of laced drums, with a raised hoop and a skin inset at the rim.
   for(const [X,r,h] of [[-1.957,.211,.474],[-1.47,.174,.37]]){
     const n=14,y=.966;
-    cyl('plain',X,y,z,r*.82,h,dark,n,r);
+    cyl('plain',X,y,z,r*.82,h,dark,n,r,0);
     for(const v of [0,h])cyl('metal',X,y+v,z,r*(v?1.053:.884),.035,ink,n);
-    cyl('plain',X,y+h+.031,z,r*.928,.009,'#e6d6b8',n);
+    cyl('plain',X,y+h+.031,z,r*.928,.009,'#e6d6b8',n,r*.928,2);
     const p=(a,d,Y)=>V(X+Math.sin(a)*d,y+Y,z+Math.cos(a)*d);
     for(let j=0;j<n;j++){
       const a=2*pi*j/n;
-      beam('plain',p(a,r*.871,.019),p(a+pi/n,r*1.041,h+.012),.009,.009,trim);
-      beam('plain',p(a,r*.871,.019),p(a-pi/n,r*1.041,h+.012),.009,.009,trim);
+      beam('plain',p(a,r*.871,.019),p(a+pi/n,r*1.041,h+.012),.009,.009,trim,true);
+      beam('plain',p(a,r*.871,.019),p(a-pi/n,r*1.041,h+.012),.009,.009,trim,true);
     }
   }
   // Rainbow bars sit on two tapered ranks. A pair of dowels rests beside them.
@@ -314,7 +314,7 @@ function rhythmShelf(W,b,shadow){
   for(let j=0;j<13;j++){
     const X=-1.042+j*.09;
     box('metal',X,1.113,z,.084,.019,.481-j*.019,paint[(j+1)%8]);
-    for(const s of [-1,1])cyl('metal',X,1.132,z+s*.091,.009,.009,steel,6);
+    for(const s of [-1,1])cyl('metal',X,1.132,z+s*.091,.009,.009,steel,6,.009,2);
   }
   for(const v of [.417,.484]){
     b(.396,.965,v,.455,.019,.019,dark);
@@ -409,7 +409,7 @@ function soundWall({art,panel,box},b){
 }
 
 export function makeMusic(W){
-  const {block:b,shadow}=roomShell(W,8.25,7.61,3.34);
+  const {block:b,shadow}=roomShell(W,8.25,7.61,3.34,{doorway:{z:1.46,width:1.66,height:2.46}});
   carpet(W,b);
   curtains(W,b);
   piano(W,b,shadow);
@@ -419,4 +419,28 @@ export function makeMusic(W){
   rhythmShelf(W,b,shadow);
   soundWall(W,b);
   ensemble(W,b,shadow);
+}
+
+export function musicExit(x,z){
+  // Beside the piano and keyboard chair, come through the gap
+  // between the window desk and the drum before crossing the rug.
+  if(x>2.96&&z>4.7||x>1.81&&z>6.36){
+    if(z<6.51||z>6.76)return [x,6.64];
+    return [1.43,z];
+  }
+  if(z>5.75&&x>0)return [x,5.43];
+  if(z>6.4&&x< -3.58)return [x,6.3];
+  if(z>6.31&&x> -1.3)return [x,5.64];
+  // The strip on the door side of the five low instruments connects
+  // the sound desk, the row of chairs and the entrance.
+  if(z>4.11||z>2.51&&x<-.41||z>4&&x<.53){
+    return x> -1.35||x< -3?[-2.03,z]:[x,1.43];
+  }
+  if(z>3.4&&z<3.65&&x<1.1)return [x,3.78];
+  if(z>2.52)return x>2.19||x<1.82?[2,z]:[x,1.43];
+  if(z<1||z>1.79){
+    if(x< -3.62)return [-3.4,z];
+    if(x>2.16)return [2,z];
+    return [x,1.32];
+  }
 }

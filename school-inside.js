@@ -12,6 +12,9 @@ import {labExit} from './school-optics.js';
 import {calligraphyExit} from './school-calligraphy.js';
 import {roboticsWayBack} from './school-robotics.js';
 import {computersWayBack} from './school-computers.js';
+import {musicExit} from './school-music.js';
+import {clinicExit} from './school-clinic.js';
+import {libraryExit} from './school-library.js';
 import {landings} from './school-landings.js';
 import {foyers,openRooms,doorstep,entering,entrances,names} from './school-entries.js';
 
@@ -73,7 +76,7 @@ export function schoolInside(S,avatar,compact,teaching){
         return;
       }
       const d=entering(entrances,player);
-      if(d&&!foyers[d.id])return enter(d);
+      if(d&&!foyers[d.id]&&!openRooms[d.id])return enter(d);
       return;
     }
     const {body:b,exit:e}=state;
@@ -157,6 +160,9 @@ function wayBack(id,{x,y,z}){
     }
   }
   if(id==='theatre'&&y>.01)return Math.abs(x)>.24?[0,13.67]:[0,8.11];
+  if(id==='library')return libraryExit(x,z);
+  if(id==='clinic')return clinicExit(x,z);
+  if(id==='music')return musicExit(x,z);
   if(id==='secondary')return secondaryExit(x,z);
   if(id==='science')return scienceExit(x,z);
   if(id==='lab')return labExit(x,z);

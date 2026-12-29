@@ -1,5 +1,7 @@
 # Music room · 音乐教室
 
+Enter the [music room](../index.html#school/music) from the Lower Elementary passage. Walk straight onto the rug or turn right past the chairs for the recording desk. The doorway position and its 1.66 × 2.46 m opening are estimates. The [walking checks](../tests/school-music.test.mjs) cover the threshold and a route back from clear floor near all nine views.
+
 The [Clifford Elementary facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) identifies this [class photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i5a7fe5b06525a5c5/version/1789630139/image.jpg) as “Music Room”. The first view looks from the edge of the rug toward the window, as in the photograph.
 
 The photograph shows a wide grey rug with a darker border, pale square tiles, a white table and child-sized chair, a plant beside a blue cupboard, coloured trays, open shelving and a grey teaching desk with a red caddy. Pale blue curtains flank the high window. A black tubular-frame chair and part of a dark keyboard appear at the right edge.
@@ -9,3 +11,11 @@ The photograph gives no scale or plan. The 8.25 × 7.61 m room, fittings, spacin
 The first six views cover the [rug](../index.html#school/music/1), [piano](../index.html#school/music/2), [blue cupboard](../index.html#school/music/3), [view from the desk](../index.html#school/music/4), [activity area](../index.html#school/music/5) and [percussion shelf](../index.html#school/music/6).
 
 The [classroom film notes](school-film.md) compare the other three views with the International programme’s Grade 3 session. The musical equipment, recording desk, green backdrop and chairs form a staged activity in the bilingual room. The grey rug and window furniture still follow the bilingual photograph.
+
+## Equipment in the Grade 3 film
+
+- [00:28 and 00:36](https://cliffordschool.org/wp-content/uploads/2024/11/clifford-international-school-guangzhou-china-grade-3-music-2024.mp4#t=28) show rope-laced goblet drums beside the green backdrop. One fits between the shelving and the [bass](../index.html#school/music/9).
+- [00:31–00:38](https://cliffordschool.org/wp-content/uploads/2024/11/clifford-international-school-guangzhou-china-grade-3-music-2024.mp4#t=31) show green-edged speakers on grey risers, two white cones below the main screen and a foam-covered microphone at the [recording desk](../index.html#school/music/8). The stand angle, cable path and screen graphics are estimates.
+- [01:29](https://cliffordschool.org/wp-content/uploads/2024/11/clifford-international-school-guangzhou-china-grade-3-music-2024.mp4#t=89) shows the peg holes, rounded mallet heads and red grips on the [barred instruments](../index.html#school/music/7).
+
+The [2019 graduation film at 08:54–08:56](https://www.bilibili.com/video/BV1w4411K7jb/?t=534) also shows a black speaker and trailing cables in a different classroom. It gives no evidence for the location or layout of this room.

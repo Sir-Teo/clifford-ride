@@ -467,12 +467,33 @@ const walk=2.2,sprint=5.4;
       for(const [site,id] of [['admin','theatre'],['dorms','boarding'],['eastdorm','cafeteria']]){
         start(site);room(id,'out');
       }
-      for(const [i,id] of ['library','atrium','music','clinic','gym','garden'].entries()){
+      for(const [z,sign,id] of [[-113.97,1,'atrium'],[-107.14,-1,'gym'],[-97.3,1,'garden']]){
         start('lower');
-        move('w',29.33+Math.floor(i/2)*6.6);
-        b.h=(i%2?1:-1)*Math.PI/2;
+        move('w',142.1+z);
+        b.h=sign*Math.PI/2;
         room(id,'out');
       }
+      // Keep the walker on one floor from the lower classroom through
+      // three side rooms, back to the passage and out to the yard.
+      start('lower');
+      const lowerHash=location.hash;
+      move('w',29.33);
+      for(const [z,u,id] of [[-112.77,-4.57,'clinic'],[-105.1,9,'library'],[-99.57,-4.31,'music']]){
+        b.h=Math.PI;
+        move('w',z-b.z);
+        b.h=Math.sign(u)*Math.PI/2;
+        const y=b.y;
+        move('w',Math.abs(u));render();
+        if(ride.interior!==id||R.getContext().getError()||R.info.render.triangles>60000||
+          Math.hypot(b.x-307.65-u,b.z-z,b.y-y)>.01||walker.parent!==ride.S)
+          throw Error('Lower room '+[id,ride.interior,b.x,b.y,b.z,R.info.render.triangles]);
+        visited.push(id);
+        move('s',Math.abs(u));
+        if(ride.interior||Math.hypot(b.x-307.65,b.z-z,b.y-y)>.01||location.hash!==lowerHash)
+          throw Error('Lower hall '+[id,b.x,b.y,b.z,location.hash]);
+      }
+      b.h=Math.PI;move('w',7.5);
+      if(b.z< -92.1||ride.interior)throw Error('Lower courtyard');
       // Upper Elementary is one walk. Use the outdoor controls for all
       // four doors, the calligraphy exhibition passages and the return.
       start('upper');

@@ -1,8 +1,8 @@
 # Inside Clifford School · 祈福英语实验学校
 
-[Start on the lawn](https://teozeng.dev/clifford-ride/#walkschool) facing 小学. Walk straight up the two steps and through the open teal door. Keep going past the carpet, through the door opposite and along the reading gallery to the lower courtyard. You can turn around and walk the same route back. The [classroom](lower-classroom.md), passage and [portico](academy-plaza.md) share the outdoor scene.
+[Start on the lawn](https://teozeng.dev/clifford-ride/#walkschool) facing 小学. Walk straight up the two steps and through the open teal door. Keep going past the carpet, through the door opposite and along the reading gallery to the lower courtyard. You can turn around and walk the same route back. The [portico](academy-plaza.md), [classroom](lower-classroom.md), [reading passage](school-passage.md), library, music room and clinic share the outdoor scene.
 
-Use **WASD** or the touch stick to move. Drag or use the arrow keys to look around. Near a school entrance or lobby door, the label gives the room name, direction and distance. Aim at the opening and walk forward. Follow the compass back through any open doorway to the **出口 EXIT** mat. Each mat leads back to the place you came from. In Upper Elementary, follow the arrow through the open doors to the lawn. Lower Elementary has an open doorway at each end.
+Use **WASD** or the touch stick to move. Drag or use the arrow keys to look around. Near a school entrance or lobby door, the label gives the room name, direction and distance. Aim at the opening and walk forward. Follow the compass to the door. In rooms with an **出口 EXIT** mat, step on the mat to return to the entrance. In Upper Elementary, follow the arrow through the open doors to the lawn. Lower Elementary has an open doorway at each end.
 
 Tap the minimap or press **E** to choose from [41 campus starts](campus-grounds.md), 30 rooms and courtyards, [15 Open Day classrooms](school-open-day.md) and [17 stops on 学院路](campus-art.md).
 
@@ -10,7 +10,7 @@ Tap the minimap or press **E** to choose from [41 campus starts](campus-grounds.
 
 | Start | Where to walk |
 | --- | --- |
-| [Lower Elementary](https://teozeng.dev/clifford-ride/#walkschool) | Through the classroom, look for the library, music room and gym on the west wall. The east side leads to the gallery levels, clinic and garden. The far doorway leads out into the lower yard. |
+| [Lower Elementary](https://teozeng.dev/clifford-ride/#walkschool) | Head through the classroom toward the play yard. The [clinic](school-clinic.md), gym and [music room](school-music.md) are on the right. The galleries, [library](school-library.md) and garden are on the left. Go straight to reach the courtyard. |
 | [Upper Elementary](https://teozeng.dev/clifford-ride/#campus/upper) | Walk north through the silver-framed entrance. Look for the [Reading Month boards and folded book reports](school-upper-foyer.md). Continue between the low bookshelves and through the open classroom door. The board is on your left. Turn around at the desk to see across the lawn. The [left hall](school-reading.md) leads to the library and computer room. Walk right for robotics, then turn at the last window for the calligraphy studio. |
 | [Secondary plaza](https://teozeng.dev/clifford-ride/#campus/high) | Turn right inside and [climb both flights](school-high-foyer.md). Turn right at the landing. The [CA classroom](school-ca.md) is on the right. The [science gallery](secondary-gallery.md) opens opposite. The classroom and science exhibits are nearest the stairs. Pass the ship and bridge to reach the optics benches and dining hall. |
 | [Gate 5](https://teozeng.dev/clifford-ride/#campus/gatefive) | Walk east from 学院路 past the folded gate. At 小广场 turn left and head north through the glazed doors beneath the white 国际楼 gable. |
@@ -22,7 +22,7 @@ Tap the minimap or press **E** to choose from [41 campus starts](campus-grounds.
 
 These are **estimated game connections**. The photographs show the buildings and room details separately. They do not establish the intervening floor plans, actual room assignments or access to the real campus. The lobbies, connecting halls and exit mats were designed for play. The [Showcase film](school-film.md) identifies 104, 105 and 108. The March 2026 Open Day programme confirms those rooms and gives 106 for Grade 2. The 2026 programme also lists recipes in 201 and 303, bridges in 204 and student news in 210. The [Open Day tab](school-open-day.md) offers a direct start in each of the fifteen classrooms or a guided walk from Booth 28 through Gate 5.
 
-The [April 2026 reading event report](https://static.nfnews.com/content/202604/12/c12329001.html?enterColumnId=8991) records 1,350,687 minutes read against a target of 1,100,000. Its photographs show the total on a row of number boards and students reading together. The six original posters in the passage draw on those numbers, paired reading, DEAR time, the English book fair and character dress-up day. The event report does not place those posters in a corridor.
+The [April 2026 reading event report](https://static.nfnews.com/content/202604/12/c12329001.html?enterColumnId=8991) records 1,350,687 minutes read against a target of 1,100,000. Its photographs show the total on seven blue cards and a book table under framed awards. Look for both in the [Lower Elementary passage](school-passage.md). The six original posters in the passage draw on those numbers, paired reading, DEAR time, the English book fair and character dress-up day. The event report does not place those posters in a corridor.
 
 ## Reference viewpoints
 

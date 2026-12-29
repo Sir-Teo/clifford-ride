@@ -356,6 +356,7 @@ import {entranceX,entranceZ,toGallery} from './international-axis.js';
 import {classX,floors,lastFloor} from './international-plan.js';
 import {stairPitch} from './secondary-stair.js';
 import {recreationLayer} from './school-recreation.js';
+import {passageLayer} from './school-passage-walk.js';
 import {secondaryLayer} from './school-teaching-walk.js';
 import {schoolDoor,schoolStart} from './school-door.js';
 import {lampDimensions} from './traffic-lighting.js';
@@ -1768,7 +1769,7 @@ let mode='air',look={x:0,y:0},placed=false,run=false,zoom=1;
 let readyToDress=false;
 const avatar=createWalker(W,()=>readyToDress);
 S.add(avatar.root);
-for(const root of [avatar.root,sun,hemi])root.traverse(o=>{o.layers.enable(teachingLayer);o.layers.enable(secondaryLayer);o.layers.enable(recreationLayer)});
+for(const root of [avatar.root,sun,hemi])root.traverse(o=>{o.layers.enable(teachingLayer);o.layers.enable(secondaryLayer);o.layers.enable(recreationLayer);o.layers.enable(passageLayer)});
 const interiors=door&&schoolInside(S,avatar,compact,door.teaching);
 const currentRoom=()=>interiors?.state||door?.teaching(player.z).location(player);
 const driving=driver({model:makePlayerCar({S,CARS}),nearRoad,clearFoot,blocked,
@@ -2361,6 +2362,7 @@ function walk(dt){
     // Side-room links also lead back to the plaza via their own wing.
     if(hash.startsWith('#school/')&&hash!=='#school/lower'&&!door?.teaching(player.z).inside(player.x,player.z)){
       const site=doorFor(hash.slice(8))?.id;
+      if(openRooms[site]==='lower')bookmark('#walkschool');
       if(site==='upper'||site==='high'||site==='sports')bookmark('#campus/'+site);
     }
   }
@@ -2961,7 +2963,10 @@ function renderWorld(){
   hemi.intensity+=((time===2?1.41:2.09)-power)*k;
   const enclosed=(teaching?section:door.wing).enclosed(cam);
   if(enclosed)cam.layers.set(teaching?section.layer:teachingLayer);
-  else if(teaching)cam.userData.streetView=section.street?.(cam.position);
+  else if(teaching){
+    if(section===door.lower)cam.layers.enable(passageLayer);
+    cam.userData.streetView=section.street?.(cam.position);
+  }
   try{
     if(teaching)section.reflect?.(R,cam);
     PO.render(S,sdir,enclosed);
