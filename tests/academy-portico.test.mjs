@@ -6,14 +6,37 @@ import {academyEntrance} from '../academy-entrance.js';
 import {academyLift} from '../academy-site.js';
 import {schoolGatehouses} from '../landmarks.js';
 import {parkingHeights} from '../parking-pose.js';
+import {Mesh,Raycaster,Vector3} from '../lib/three.module.min.js';
 
 W.setData(data);
 W.prepRoads();
 const {ground}=W;
 const x=251.5,z=-154.45;
-const mesh={},boxes=[],columns=[],posts=[];
+const mesh={},boxes=[],columns=[],posts=[],signs=[];
 academyEntrance({...W,box:(...v)=>boxes.push(v),cyl:(...v)=>columns.push(v),
-  solid:(...v)=>posts.push(v),buf:m=>mesh[m]??=new W.Buf(),sign(){},ball(){}},schoolGatehouses);
+  solid:(...v)=>posts.push(v),buf:m=>mesh[m]??=new W.Buf(),sign:(...v)=>signs.push(v),ball(){}},schoolGatehouses);
+
+test('the crest rises above the lettering and both slopes meet over the open triangle',()=>{
+  const h=ground(x,z)+.39;
+  const gable=new Mesh(mesh.white.geo());
+  const hit=(a,b,d)=>new Raycaster(new Vector3(a,b,d),new Vector3(a<x?1:-1,0,0),0,5)
+    .intersectObject(gable)[0]?.point.x;
+  for(const s of [-1,1]){
+    const [cn,en,crest]=signs.filter(q=>q[4]===s*Math.PI/2&&q[5]>1);
+    assert.ok(cn[3]*s>crest[3]*s&&en[3]*s<crest[3]*s);
+    assert.equal(crest[3],z);
+    assert.ok(crest[2]+crest[6]/2>cn[2]+cn[6]/2+.65);
+    for(const u of [-.01,0,.01]){
+      assert.equal(hit(x+4*s,h+10.99,z+u),undefined);
+      for(const [y,w] of [[11.08,3.21],[11.91,3.59],[12.12,3.94]])
+        assert.ok(Math.abs(hit(x+4*s,h+y,z+u)-x-s*w/2)<.001);
+    }
+  }
+  // The centre downlight fits immediately below the street-side ledge.
+  const lamp=new Raycaster(new Vector3(x-1.811,h+4.6,z),new Vector3(0,1,0),0,.6);
+  assert.ok(Math.abs(lamp.intersectObject(gable)[0].point.y-h-4.964)<.001);
+  gable.geometry.dispose();gable.material.dispose();
+});
 
 test('paired shafts carry the school name across the central bays',()=>{
   // New Express photo at its published width of 550 pixels. Approximate

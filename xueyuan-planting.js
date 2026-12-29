@@ -1,6 +1,7 @@
 // 学院路. See docs/xueyuan-road.md for the photographs and the limits
 // of the planting fit. One atlas for the whole avenue, no moving sprites.
 import {FrontSide} from './lib/three.module.min.js';
+import {flagBeds,mast} from './academy-forecourt.js';
 import {clippedHedge} from './street-hedge.js';
 
 const tau=2*Math.PI,green=[.204,.388,.089],dark=[.123,.236,.069];
@@ -34,12 +35,12 @@ function atlas(W){
       }
     }
   }
-  for(let i=0;i<32;i++){
-    const t=i/32;
+  for(let i=0;i<25;i++){
+    const t=i/25;
     for(const s of [-1,1]){
-      const x=128+s*2,y=493-212*t;
+      const x=128+s*2,y=493-212*t+Math.sin(i*3.51+s);
       const span=(48+43*Math.sin(t*3.1))*(1-t**6)*(.86+.21*r()),a=-s*(.17+.88*t);
-      ellipse(x+s*span*.5*Math.cos(a),y+s*span*.5*Math.sin(a),span*.53,2.22,a,139+70*r());
+      ellipse(x+s*span*.5*Math.cos(a),y+s*span*.5*Math.sin(a),span*.53,1.84,a,148+88*r());
     }
   }
   ellipse(128,384,115,2.7,Math.PI/2,167);
@@ -229,8 +230,8 @@ export function schoolBorder(W,z,dir){
 // palms outside. Vary the rise, reach and droop of the different tiers.
 export function schoolPalms(W){
   const leafy=atlas(W);
-  const trees=[[268.21,-158.07,5.76],[267.91,-161.68,7.51],[268.18,-165.48,6.82],
-    [268.17,-149.51,6.36],[267.82,-146.81,7.63],[268.11,-144.31,6.02]];
+  const trees=[[268.21,-157.72,3.72],[267.91,-161.66,4.39],[268.18,-165.78,4.31],
+    [268.17,-149.51,3.88],[267.82,-146.02,4.35],[268.11,-143.46,4.12]];
   for(const [x,z,h] of trees){
     const y=W.ground(x,z)+.083;
     W.solid(x,z,.54,.54);
@@ -242,30 +243,33 @@ export function schoolPalms(W){
       continue;
     }
     const B=W.buf('vergeSprays',x,z),stem=W.buf('plain',x,z),r=W.rng(Math.round(-z*135));
-    // Stagger narrow scars around the tapered trunks.
-    const n=W.compact?9:16;
+    // The retained leaf bases form short diagonal courses around the trunks.
+    const n=W.compact?8:13;
     for(let j=0;j<n;j++){
-      const u=(j+.17+.37*r())/n,H=.61+u*(h-.96),R=.224-.059*u;
-      const p=(i,v)=>[x+R*Math.cos(i*tau/10),y+H+v+.038*Math.sin(i*tau/10+j),z+R*Math.sin(i*tau/10)];
+      const u=(j+.5)/n,H=.61+u*(h-.96),R=.227-.059*u;
+      const p=(i,v)=>{
+        const a=(i+.5*(j%2))*tau/10;
+        return [x+(R+v*.16)*Math.cos(a),y+H+v+(i%2?.067:-.021),z+(R+v*.16)*Math.sin(a)];
+      };
       for(let i=0;i<10;i++){
-        const a=(i+.5)*tau/10;
-        stem.quad(p(i,0),p(i+1,0),p(i+1,.044),p(i,.044),[Math.cos(a),0,Math.sin(a)],
+        const a=(i+.5+.5*(j%2))*tau/10;
+        stem.quad(p(i,-.066),p(i+1,-.066),p(i+1,.055),p(i,.055),[Math.cos(a),0,Math.sin(a)],
           [[0,0],[1,0],[1,1],[0,1]],[.172,.127,.096],undefined,[.41,.46,1,1]);
       }
     }
     // The taller pair retain long brown fronds below their crowns.
-    const count=W.compact?24:31,skirt=h>7?10:4;
+    const count=W.compact?25:30,skirt=h>4.3?5:3;
     for(let i=-skirt;i<count;i++){
       const a=i*2.4+z,c=Math.cos(a),s=Math.sin(a),f=Math.max(0,i/count);
-      const L=i<0?.49+.38*r():(2.97+.83*r())*(.52+.48*Math.sin(3.1*f));
-      const rise=i<0?-(.53+r())*(h>7?1.42:.64):-2.39+f*4.26+.3*r();
-      const bend=i<0?.17:.86+.49*r();
+      const L=i<0?.49+.38*r():(2.35+.69*r())*(.52+.48*Math.sin(3.1*f));
+      const rise=i<0?-(.53+r())*(h>4.3?.72:.53):-1.34+f*2.81+.216*r();
+      const bend=i<0?.17:.45+.39*r();
       const p=(t,d)=>{
-        const w=d*(.21+.499*Math.sin(Math.PI*t));
-        return [x+c*L*t-s*w,y+h+t*(rise+4*bend*(1-t)),z+s*L*t+c*w];
+        const w=d*(.116+.312*Math.sin(Math.PI*t));
+        return [x+c*L*t-s*w,y+h+t*(rise+4*bend*(1-t))+.121*d*Math.sin(a+2*t),z+s*L*t+c*w];
       };
-      const colour=i<0?[.249,.158,.071]:[.15+.118*f+.052*r(),.26+.21*f+.11*r(),.082+.052*r()];
-      const steps=i<0?2:W.compact?4:5;
+      const colour=i<0?[.249,.158,.071]:[.186+.152*f+.052*r(),.294+.24*f+.1*r(),.084+.075*r()];
+      const steps=i<0?1:W.compact?3:4;
       for(let k=0;k<steps;k++){
         const t=k/steps,T=(k+1)/steps,v=.005+t*.484,V=.005+T*.484;
         const slope=(rise+4*bend*(1-t-T))/L,m=1/Math.hypot(1,slope);
@@ -276,6 +280,14 @@ export function schoolPalms(W){
       }
     }
   }
+  // At 00:03 the four clipped crowns interrupt the straight hedge,
+  // one between each pair of palm trunks. Keep the centre walk clear.
+  for(const [z,r] of [[-163.76,.649],[-159.54,.611],[-147.78,.635],[-144.86,.604]]){
+    topiary(W,266.97,W.ground(266.97,z)+.952,z,r);
+  }
+  // Short sprays in the pink strip behind the flag, seen edge-on.
+  if(leafy)for(const z of flagBeds)
+    crown(W,mast.x+1.25,z-.46,z+.46,.465,.585,[.225,.348,.075]);
   // Low, clipped foliage is set inside the painted ellipse on the
   // entrance drive. Leave a clear strip on both sides of the path.
   for(const [a,b] of [[-165.01,-156.38],[-150.46,-144.9]]){

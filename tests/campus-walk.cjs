@@ -505,6 +505,20 @@ const walk=2.2,sprint=5.4;
         across(...from);render();
         if(Math.abs(y-b.y)>.028||R.getContext().getError())throw Error('South exit '+[site,y,b.y]);
       }
+      // Follow the CA opening at walking height. Pass the mast on one
+      // side on the way into the theatre and on the other on the way out.
+      start('facade','xueyuan');walkHash=location.hash;
+      const streetY=b.y;
+      const gatePath=[[246.7,-154.43],[252.06,-154.39],[259.35,-153.9]];
+      for(const pt of gatePath)across(...pt);
+      for(const pt of [[264.36,-154.46],[268.08,-154.48],[277.75,-152.45],
+        [307.65,-152.45],[322.65,-153.28],[340.65,-153.28]])across(...pt);
+      across(348.205,-153.28,'theatre');across(348.205,-141.72,'theatre');
+      across(348.205,-153.28,'theatre');across(338.5,-153.28);
+      for(const pt of [[318.5,-153.28],[304.4,-152.45],[277.75,-152.45],[267.96,-152.46]])across(...pt);
+      for(const pt of gatePath.reverse())across(...pt);
+      across(232.9,-155.4);
+      if(Math.abs(b.y-streetY)>.02)throw Error('Gate 1 return '+[streetY,b.y]);
       // Keep the walker on one floor from the lower classroom through
       // three side rooms, back to the passage and out to the yard.
       start('lower');
@@ -639,6 +653,6 @@ const walk=2.2,sprint=5.4;
     assert.ok(route.metres>650&&route.metres<670);
     assert.equal(route.error,0);
     assert.deepEqual(errors,[]);
-    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, both gates, 15 Open Day classrooms, Administration stairs, dormitory garden crossing, Lower galleries, garden and gym, Upper Elementary wings, International, Secondary and Recreation Center stairs and return passed');
+    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, both gates, 15 Open Day classrooms, Gate 1 to theatre and back, dormitory garden crossing, Lower galleries, garden and gym, Upper Elementary wings, International, Secondary and Recreation Center stairs and return passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

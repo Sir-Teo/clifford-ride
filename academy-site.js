@@ -157,7 +157,7 @@ export function academyLift(x,z,g,base,poolWingBase,west){
   if(x>266&&x<270&&z> -157&&z< -150){
     const h=platformLift(x,z,g);if(h)return h;
   }
-  if(x>=246.8&&x<=264){
+  if(x>=246.8&&x<=277.91){
     if(x>=gateLanding.x&&x<=gateLanding.end&&Math.abs(z-gateLanding.z)<=gateLanding.half)return .122;
     if(Math.abs(z-walkAxis(x))<=1.74)return x<gateLanding.end?.122:.116;
   }
@@ -172,8 +172,8 @@ export function academyLift(x,z,g,base,poolWingBase,west){
   if(x>=334.65&&x<342&&Math.abs(z+153.28)<7.86)return .116;
   if(x>280.65&&x<334.65&&z> -186.45&&z< -128.45){
     const u=Math.abs(x-307.65),v=Math.abs(z+152.45),r=Math.hypot(u,v);
-    if(z< -160){
-      const step=galleryLift(x-307.65,v);
+    if(v>=8){
+      const step=galleryLift(x-307.65,v,z> -152.45);
       if(step!=null)return step;
     }
     // Ease over the low coping at the round lawn and the four quarters.

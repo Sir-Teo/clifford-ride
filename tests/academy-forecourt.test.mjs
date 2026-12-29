@@ -16,13 +16,22 @@ const surface=(x,z)=>W.ground(x,z)+academyLift(x,z,W.ground);
 const close=(a,b,epsilon=.001)=>assert.ok(Math.abs(a-b)<epsilon,[a,b].join());
 
 test('the flag hoist stays on the taper and the stone plinth carries the walker',()=>{
-  const {x,z}=mast,ground=W.ground,base=ground(x,z)+.263;
+  const {x,z}=mast,ground=W.ground,base=ground(x,z)+.304;
   const solids=[],poles=[];
   forecourt({ground,box(){},cyl:(...v)=>poles.push(v),solid:(...v)=>solids.push(v)});
   assert.deepEqual(solids.map(([x,z])=>[x,z]),[[x,z],[seat.x,seat.z]]);
   close(Math.max(...poles.map(([,x,y,z,r,h])=>y+h)),ground(x,z)+mast.top,.07);
   for(const dx of [-1,0,1])for(const dz of [-2,0,2])close(surface(x+dx,z+dz),base);
   assert.equal(platformLift(x+1.61,z,ground),0);
+  // Centre of the extra tread on the downhill face, between two risers.
+  for(const side of [-1,1]){
+    const lane=z+side*.96;
+    close(surface(x-1.598,lane),base-.169,.029);
+    for(const stride of [.046,.11,.227,.27])for(let i=-2.3;i<2.14;i+=.013){
+      const change=surface(x+i+stride,lane)-surface(x+i,lane);
+      assert.ok(Math.abs(change)<.173,'approach '+[i,stride,change]);
+    }
+  }
   close(surface(seat.x,seat.z),ground(seat.x,seat.z)+.116);
   for(let t=0;t<17;t+=.3){
     for(const v of [0,.5,1])assert.deepEqual(clothPoint(0,v,t),clothPoint(0,v,0));
@@ -45,11 +54,16 @@ test('CA flyover and low shot retain the film landmarks in the uncropped 852 × 
     };
   };
   const fly=project('#flag2018');
-  fly(mast.x,mast.z,mast.top,449,103,20);
-  fly(307.65,-152.45,.287,449,264,21);
-  fly(329.52,-153.28,10.95,448,133,31);
-  fly(307.65,-173.53,7.58,163,182,45);
-  fly(307.65,-132.98,7.08,766,172,46);
+  // Frame at 3.000 s, when the underside of the gate still frames
+  // the lawn and all six palm trunks are visible along the bottom.
+  fly(253.105,-154.45,W.ground(251.5,-154.45)+.39+11.047-W.ground(253.105,-154.45),416,67,10);
+  fly(mast.x,mast.z,mast.top,450,125,15);
+  fly(307.65,-152.45,.287,460,270,7);
+  fly(329.52,-153.28,10.95,462,145,13);
+  fly(307.65,-173.53,7.58,163,182,13);
+  fly(307.65,-132.98,7.08,766,172,28);
+  fly(268.21,-157.72,3.803,312,331,7);
+  fly(268.17,-149.51,3.963,598,331,10);
   project('#play2018')(kickoff.x,kickoff.z,.344,492,353,36);
   project('#stool2018')(seat.x,seat.z,.33,445,231,29);
 });

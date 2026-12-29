@@ -1,35 +1,51 @@
-// North pergolas, CA film at 00:05–00:12. The first and last pairs
-// of supports set the two limits of the raised paths under the vines.
-const X=307.65,Z=-152.45,lo=s=>s<0?.4:.422,hi=1.205;
-const angle=(s,i)=>lo(s)+(hi-lo(s))*i/6;
-const position=(s,a,d)=>[X+s*(23.81+d)*Math.cos(a),Z-(23.42+d)*Math.sin(a)];
-export const northPair=(s,i)=>[0,2.7].map(d=>position(s,angle(s,i),d));
+// The Lower Elementary front is closer to the lawn. Its two walks
+// return into the side bays, leaving the middle approach at grade.
+const X=307.65,Z=-152.45,hi=1.205;
+const lo=(s,south)=>south?.44:s<0?.4:.422;
+const endX=south=>south?7.26:7.92;
+const start=south=>south?19.55:21.14;
+const angle=(s,i,south)=>lo(s,south)+(hi-lo(s,south))*i/6;
+const position=(s,i,d,south)=>{
+  const a=angle(s,i,south);
+  return [X+s*(23.81+d)*Math.cos(a),Z+(south?20.96+d:-23.42-d)*Math.sin(a)];
+};
+export const galleryPair=(s,i,south)=>[0,2.7].map(d=>position(s,i,d,south));
 
 // Smooth the step over a single stride. On the last metre, join the
 // elliptical run to the same 36 tile courses that cross the porch.
-export function galleryLift(dx,v){
+export function galleryLift(dx,v,south){
   const u=Math.abs(dx);
-  if(v<8||v>26||u>26)return;
-  const a=Math.min(hi,Math.atan2(v*25.16,u*24.77)),c=Math.cos(a),s=Math.sin(a);
-  const d=(u-23.81*c)*c+(v-23.42*s)*s;
+  if(v<8||v>26||u>26||south&&u<endX(south)-.2)return;
+  const R=south?20.96:23.42;
+  const a=Math.min(hi,Math.atan2(v*25.16,u*(R+1.35))),c=Math.cos(a),s=Math.sin(a);
+  const d=(u-23.81*c)*c+(v-R*s)*s;
   // Each edge meets the rectangular entrance at a different angle.
-  const join=(r,lip,arc)=>{
-    const end=r*Math.cos(hi);
-    return arc+(lip-arc)*Math.max(0,Math.min(1,(end-u)/(end-7.92)));
+  const join=(offset,lip,sign)=>{
+    const end=(23.81+offset)*Math.cos(hi);
+    if(u>=end)return sign*(d-offset);
+    const t=Math.min(1,(end-u)/(end-endX(south)));
+    return sign*(v-((R+offset)*Math.sin(hi)*(1-t)+lip*t));
   };
-  const gap=Math.min(join(23.4,v-21.14,d+.41),join(26.92,25.1-v,3.11-d),(a-lo(dx))*25+.41);
+  const front=angle(dx,-.125,south),p=Math.cos(front),q=Math.sin(front);
+  const gap=Math.min(join(-.41,start(south),1),join(3.11,start(south)+3.96,-1),
+    v*p-u*q+(23.81-R)*p*q,south?u-endX(south):Infinity);
   if(gap>-.2)return .116+.108*Math.min(1,.5+gap/.4);
 }
 
-export function galleryTiles(W,s){
+export function galleryTiles(W,s,south){
   const B=W.buf(W.mats?.northTile?'northTile':'plain',X,Z);
   const tint=W.lin('#f8efe3'),up=[0,1,0];
   const widths=[-.41,0,.49,1.35,2.21,2.7,3.11];
   const sections=[-.125];
-  for(let i=0;i<6;i++)sections.push(i,i+.158,i+.5,i+.842);
+  for(let i=0;i<6;i++){
+    sections.push(i,i+.158);
+    if(!south)sections.push(i+.5);
+    sections.push(i+.842);
+  }
   sections.push(6,7);
   const point=(i,d)=>{
-    const [x,z]=i===7?[X+s*7.92,-173.59-(d+.41)*1.125]:position(s,angle(s,i),d);
+    const [x,z]=i===7?[X+s*endX(south),Z+(south?1:-1)*(start(south)+(d+.41)*1.125)]
+      :position(s,i,d,south);
     return [x,W.ground(x,z)+.224,z];
   };
   const light=(i,j)=>{
@@ -50,17 +66,21 @@ export function galleryTiles(W,s){
       const p=point(a,widths[j-1]),q=point(b,widths[j-1]),r=point(b,widths[j]),t=point(a,widths[j]);
       const uv=[p,q,r,t].map(([x,,z])=>[(x-X)/.66,(z+173.59)/.66]);
       B.quad(p,q,r,t,up,uv,tint,undefined,[light(a,j-1),light(b,j-1),light(b,j),light(a,j)]);
-      if(i===1)lip(t,p,-s);
-      if(j===1)lip(p,q,-s);
-      if(j===widths.length-1)lip(r,t,-s);
+      const side=south?s:-s;
+      if(i===1)lip(t,p,side);
+      if(j===1)lip(p,q,side);
+      if(j===widths.length-1)lip(r,t,side);
+      if(south&&b===7)lip(q,r,side);
     }
   }
 }
 
 // The pass along the west arc shows a stepped end beam, a dark fitting
 // on top and a pale hanging unit farther along the row (00:08.97–10.54).
-export function galleryFittings({box},top){
-  const [a,b]=northPair(-1,0),x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;
+export function galleryFittings(W,top){
+  southFittings(W,top);
+  const {box}=W;
+  const [a,b]=galleryPair(-1,0),x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;
   const cream='#f2ede0',iron='#34343a';
   const end=(u,h,v,w,H,d,c,tilt=0,turn=0)=>
     box('white',x+u*Math.cos(.4)-v*Math.sin(.4),top+h,z+u*Math.sin(.4)+v*Math.cos(.4),
@@ -76,7 +96,7 @@ export function galleryFittings({box},top){
   end(1.367,.584,.078,.279,.246,.018,'#b3b7af',.53,-.29);
   for(let i=0;i<4;i++)end(1.254+i*.048,.568,.217+i*.014,.026,.229,.035,'#16181f',.53,-.29);
 
-  const [[X,Z]]=northPair(-1,4),r=Math.PI/2-angle(-1,4);
+  const [[X,Z]]=galleryPair(-1,4),r=Math.PI/2-angle(-1,4);
   const fixture=(u,h,v,w,H,d,c,roll=0)=>
     box('white',X+u*Math.cos(r)+v*Math.sin(r),top+h,Z-u*Math.sin(r)+v*Math.cos(r),
       w,H,d,c,r,0,roll);
@@ -87,4 +107,30 @@ export function galleryFittings({box},top){
   fixture(.061,-.407,.258,.018,.411,.017,'#786e65');
   for(const s of [-1,1])fixture(s*.053,-1.153,.305,.015,.14,.014,iron,-.28*s);
   fixture(0,-1.158,.305,.079,.016,.014,iron);
+}
+
+function southFittings({box,ground},top){
+  // A narrow return beneath the Elementary roof picks up each outer
+  // rail. The inner rails already meet the square piers at the front.
+  const cap=ground(X,-132.36)+.13+4.49;
+  for(const s of [-1,1]){
+    const [,[,z]]=galleryPair(s,6,true);
+    box('white',X+s*7.79,top+.016,z,.43,cap-top,.47,'#ded8c9');
+  }
+  // CA 01:44.60. A projecting upper course and a small fitting sit on
+  // the exposed end beam in front of the first palm.
+  const [[x,z],[u,v]]=galleryPair(-1,0,true);
+  const front=(h,d,w,H,D,c)=>box('white',(x+u)/2-d*Math.sin(.44),top+h,
+    (z+v)/2-d*Math.cos(.44),w,H,D,c,.44);
+  front(.022,.089,3.23,.288,.258,'#efe9dd');
+  front(.31,.081,3.26,.045,.271,'#98917f');
+  front(.355,.068,3.33,.105,.384,'#eee7d7');
+  front(.061,.265,.25,.164,.102,'#898578');
+  front(.085,.327,.21,.109,.033,'#f5e6cc');
+  // The low reverse view also shows dark points under the west beam.
+  for(let i=1;i<6;i++){
+    const [[x,z]]=galleryPair(-1,i+.53,true);
+    box('white',x,top-.064,z,.125,.082,.125,'#544e42');
+    box('white',x,top-.089,z,.086,.027,.086,'#f8eccf');
+  }
 }

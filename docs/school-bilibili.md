@@ -10,7 +10,7 @@ Dates in the view names identify the uploads. The scenes combine details from se
 
 | In the game | Compare with the film | What to look for |
 | --- | --- | --- |
-| [Gate 1 flyover](https://teozeng.dev/clifford-ride/#flag2018) | [CA 高中项目宣传片 · 00:03](https://www.bilibili.com/video/BV1ft411Q7r5/?t=3) | [Compare the pole, palms and three gables](forecourt-film.md) as the camera clears the [paired gate columns](academy-portico.md). |
+| [Gate 1 flyover](https://teozeng.dev/clifford-ride/#flag2018) | [CA 高中项目宣传片 · 00:03](https://www.bilibili.com/video/BV1ft411Q7r5/?t=3) | Look through the [gate opening](academy-portico.md) for the [flag, six palms and four low shrubs](forecourt-film.md#through-the-gable). |
 | [North plaza](https://teozeng.dev/clifford-ride/#plaza2018) | [CA 高中项目宣传片 · 01:37](https://www.bilibili.com/video/BV1ft411Q7r5/?t=97) | 中学 and SECONDARY on the north gable. Switch to [Upper Elementary](https://teozeng.dev/clifford-ride/#upperschool) to see the different lettering in the [school gallery](https://www.cliffordelementarybilingual.com/facilities/). |
 | [Above the pool](https://teozeng.dev/clifford-ride/#roof2018) | [CA 高中项目宣传片 · 01:39](https://www.bilibili.com/video/BV1ft411Q7r5/?t=99) | Two rows of five square roof covers, a circular canopy and the blue pool. Compare the [roof measurements](academy-court-roof.md) at 01:39.57. Walk nearby to start at the pool. |
 | [Twin palms](https://teozeng.dev/clifford-ride/#palms2018) | [CA · 01:42](https://www.bilibili.com/video/BV1ft411Q7r5/?t=102) | Looking back at the southwest pergola and guardhouse. |

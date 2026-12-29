@@ -14,7 +14,7 @@ import {mapEye} from '../explore-photos.js';
 
 test('each film cut has an elapsed source time, fixed eye and nearby walking start',()=>{
   const shots=[
-    ['#flag2018',3,245.75,-153.38,'courtyard'],
+    ['#flag2018',3,243.05,-154.07,'courtyard'],
     ['#plaza2018',97,302.85,-158.5,'upper'],
     ['#roof2018',99,300.7,-168.66,'pool'],
     ['#palms2018',102,314,-160,'courtyard'],

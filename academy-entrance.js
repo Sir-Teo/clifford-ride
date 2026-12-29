@@ -10,27 +10,55 @@ const uv=[[0,0],[1,0],[1,1],[0,1]],up=[0,1,0];
 const both=[-1,1];
 const piers=[4.08,8.14,12.19,15.31,16.31,18.73];
 
-// Only the name around the rim is clear in the school film. Keep the
-// book, initials and gold ribbon an original school-themed design.
+// Original book and ribbon drawing. The film resolves the blue loops,
+// fanned leaves and scalloped rim, but not the small print on the ribbon.
 function roundel(g,w,h){
   g.scale(w/120,h/120);
-  for(const [r,c] of [[54,'#af9155'],[52,'#343e78'],[37,'#dbbe78'],[35,'#f5edce']]){
-    g.fillStyle=c;g.beginPath();g.arc(60,56,r,0,2*Math.PI);g.fill();
+  const blue='#1e407b',gold='#ecc265';
+  const disc=(x,y,r,c)=>{
+    g.fillStyle=c;g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fill();
+  };
+  for(let i=0;i<8;i++){
+    const a=i*Math.PI/4;
+    for(const [r,c] of [[17,blue],[15.5,gold]])disc(60+39*Math.cos(a),58+39*Math.sin(a),r,c);
   }
-  g.fillStyle='#fcf3d7';g.font='bold 10px Georgia,serif';
+  for(const [r,c] of [[54,blue],[52,gold],[51,blue],[39,gold],[37,blue],[35,'#f9e9b9']])
+    disc(60,58,r,c);
+  g.fillStyle=gold;g.font='bold 10px Georgia,serif';
   const title='CLIFFORD SCHOOL';
   for(let i=0;i<title.length;i++){
-    g.save();g.translate(60,56);g.rotate((i-7)*.262);g.fillText(title[i],0,-44,10);g.restore();
+    g.save();g.translate(60,58);g.rotate((i-7)*.282);g.fillText(title[i],0,-45,10);g.restore();
   }
-  g.fillStyle='#243874';g.font='bold 34px Georgia,serif';g.fillText('CS',60,47,57);
-  for(const side of both){
-    for(const v of [0,5]){
-      g.beginPath();g.moveTo(60,68+v);g.lineTo(60+side*22,60+v);
-      g.lineTo(60+side*22,64+v);g.lineTo(60,72+v);g.fill();
+  g.lineWidth=4;
+  for(const s of both){
+    g.save();g.translate(60,58);g.scale(s,1);
+    g.strokeStyle=blue;g.beginPath();g.moveTo(5,-6);g.lineTo(5,-18);
+    g.bezierCurveTo(5,-28,18,-28,16,-16);g.stroke();
+    for(let i=0;i<4;i++){
+      g.lineWidth=2.8;g.beginPath();g.moveTo(0,10);
+      g.quadraticCurveTo(11,-6+i*4,19+i*4,-14+i*7);g.stroke();
     }
+    g.lineWidth=4;g.beginPath();g.moveTo(4,11);g.lineTo(4,19);
+    g.bezierCurveTo(4,29,18,27,16,16);g.stroke();g.restore();
   }
-  g.beginPath();g.moveTo(5,94);g.quadraticCurveTo(60,77,115,94);g.lineTo(115,108);
-  g.quadraticCurveTo(60,93,5,108);g.fillStyle='#d8af54';g.fill();
+  g.lineWidth=1.5;g.beginPath();g.moveTo(3,94);g.quadraticCurveTo(60,77,117,94);
+  g.lineTo(113,100);g.lineTo(117,107);g.quadraticCurveTo(60,91,3,107);
+  g.lineTo(7,100);g.closePath();g.fillStyle=gold;g.fill();g.stroke();
+}
+
+// The names are raised, narrow serif letters. Fit the actual ink bounds
+// so different desktop and phone fonts occupy the same strip of stone.
+function lettering(text){
+  return (g,w,h)=>{
+    g.clearRect(0,0,w,h);
+    g.font='500 100px "Times New Roman","Songti SC",serif';
+    g.textBaseline='alphabetic';
+    const m=g.measureText(text),top=m.actualBoundingBoxAscent||77,bottom=m.actualBoundingBoxDescent||3;
+    g.translate(w/2,h/2);g.scale(w*.957/(m.width||830),h*.79/(top+bottom));
+    for(const [d,c] of [[4,'#453d385e'],[1.7,'#756d66'],[0,'#151925']]){
+      g.fillStyle=c;g.fillText(text,d,(top-bottom)/2+d);
+    }
+  };
 }
 
 function portico({box,cyl,solid,ground,sign,buf,lin}){
@@ -68,24 +96,52 @@ function portico({box,cyl,solid,ground,sign,buf,lin}){
       for(const t of both)box('white',x+1.299*t,h+4.287,z+s*u,.713,.79,u<16?.489:.653,white);
     }
   }
-  for(let j=-2;j<=2;j++)box('white',x,h+4.435,z+4.277*j,1.794,.04,4.246,'#fffefa');
-  const ridge=(u,v,y,Y,w,H,c)=>{
-    const a=-Math.atan2(Y-y,v-u),L=Math.hypot(Y-y,v-u);
-    box('white',x,h+(y+Y-H)/2,z+(u+v)/2,w,H,L+.036,c,0,a);
+  const wall=buf('white',x,z),side=lin(white);
+  // Shallow panel joints along the underside of each lintel, visible
+  // from both sides of the gate. Cool tints soften reflected turf light.
+  const soffit=(X,Y,Z,w,d,col)=>{
+    const p=(u,v)=>[X+u*w/2,h+Y,Z+v*d/2];
+    wall.quad(p(-1,-1),p(-1,1),p(1,1),p(1,-1),[0,-1,0],uv,col);
+  };
+  for(const s of both)for(let j=-16;j<16;j++)
+    soffit(x+s*1.132,4.288,z+(j+.5)*1.0175,.488,1.004,[1.44,1.33,1.85]);
+  for(let j=-2;j<=2;j++)soffit(x,4.435,z+4.277*j,1.794,4.246,[1.64,1.49,1.98]);
+  const ridge=(dir,w,H,a,c)=>{
+    // Mitre both slopes exactly at the axis. Overlapping box ends
+    // used to leave a dark upright in the centre of the gable.
+    const p=(u,s,t)=>[x+s*w/2,h+11.442+a-4.368*u+t*H/2,z+dir*u*16.21];
+    const col=lin(c);
+    for(const s of both){
+      wall.quad(p(0,s,-1),p(1,s,-1),p(1,s,1),p(0,s,1),[s,0,0],uv,col);
+      wall.quad(p(0,-1,s),p(1,-1,s),p(1,1,s),p(0,1,s),[0,s*.966,s*dir*.26],uv,
+        s<0?[1.42,1.31,1.82]:col);
+    }
+    wall.quad(p(1,-1,-1),p(1,1,-1),p(1,1,1),p(1,-1,1),[0,0,dir],uv,col);
+  };
+  const lamp=(X,Z,high)=>{
+    const y=h+high;
+    // Pale mounting rim, dark gasket and rounded lens under the eave.
+    const p=(i,r,d)=>[X+r*Math.cos(i*Math.PI/4),y-d,Z+r*Math.sin(i*Math.PI/4)];
+    for(let i=0;i<8;i++){
+      const a=(i+.5)*Math.PI/4,c=Math.cos(a),s=Math.sin(a);
+      wall.quad(p(i,.144,0),p(i+1,.144,0),p(i+1,.14,.04),p(i,.14,.04),[c,0,s],uv,lin('#d8d2c9'));
+      wall.quad(p(i,.14,.04),p(i+1,.14,.04),p(i+1,.111,.063),p(i,.111,.063),[c*.6,-.8,s*.6],uv,lin(dark));
+      wall.quad(p(i,.111,.063),p(i+1,.111,.063),p(i+1,.052,.116),p(i,.052,.116),
+        [c*.67,-.74,s*.67],uv,lin('#c6bb9f'));
+      if(!(i%2))wall.quad([X,y-.116,Z],p(i,.052,.116),p(i+1,.052,.116),p(i+2,.052,.116),[0,-1,0],uv,lin('#fff4ca'));
+    }
   };
   for(const dir of both){
     box('white',x,h+6.36,z+dir*15.24,3.23,1.01,9.12,trim);
     box('white',x,h+7.34,z+dir*18.15,3.58,.217,3.964,edge);
     box('white',x,h+7.544,z+dir*18.34,3.966,.194,4.446,white);
     // Open triangle above the names, with three projecting courses.
-    for(const [H,w,a,c] of [[.76,3.21,0,white],[.183,3.59,.426,edge],[.184,3.94,.587,white]]){
-      ridge(Math.min(0,dir*16.21),Math.max(0,dir*16.21),
-        (dir<0?7.074:11.442)+a,(dir<0?11.442:7.074)+a,w,H,c);
-    }
+    ridge(dir,3.21,.79,0,white);
+    ridge(dir,3.59,.19,.49,edge);
+    ridge(dir,3.94,.19,.68,white);
     // The white cheeks reach the soffit of the sloping beam. A fitted
     // wedge closes the former daylight seam over both projecting ends.
-    const wall=buf('white',x,z),side=lin(white);
-    const point=(u,d,high)=>[x+d,h+(high?10.87-4.368*u/16.21:6.35),z+dir*u];
+    const point=(u,d,high)=>[x+d,h+(high?11.15-4.368*u/16.21:6.35),z+dir*u];
     for(const s of both)wall.quad(point(10.69,s*1.604,0),point(16.13,s*1.604,0),
       point(16.13,s*1.604,1),point(10.69,s*1.604,1),[s,0,0],uv,side);
     wall.quad(point(10.69,-1.604,0),point(10.69,1.604,0),point(10.69,1.604,1),
@@ -100,15 +156,14 @@ function portico({box,cyl,solid,ground,sign,buf,lin}){
     }
     for(const u of (dir<0?[0,...piers]:piers)){
       const X=x-(u<16?1.811:1.874),Z=z+dir*u;
-      cyl('metal',X,h+4.982,Z,.118,.102,'#777269',10,.134);
-      cyl('white',X,h+4.952,Z,.083,.034,'#fff1c5',10,.096);
+      lamp(X,Z,u<16?5.08:5.05);
     }
     const yaw=dir*Math.PI/2,X=x+dir*1.778;
-    const opts={fg:'#151a20',serif:true,weight:700,glow:.29,fill:.88,pixelsPerMetre:94};
+    const opts=t=>({draw:lettering(t),glow:.29,pixelsPerMetre:94});
     box('white',x+dir*1.71,h+5.47,z,.085,1.118,22.47,white);
-    sign('祈福英语实验学校',X,h+6.026,z+dir*6.05,yaw,9.64,1.093,opts);
-    sign('CLIFFORD SCHOOL',X,h+6.026,z-dir*6.05,yaw,9.68,1.087,opts);
-    sign('',X,h+6.18,z,yaw,2.015,2.015,{draw:roundel,pixelsPerMetre:97,glow:.19});
+    for(const [text,k,w,H] of [['祈福英语实验学校',1,9.64,1.093],['CLIFFORD SCHOOL',-1,9.68,1.087]])
+      sign(text,X,h+6.026,z+k*dir*6.05,yaw,w,H,opts(text));
+    sign('',X,h+6.356,z,yaw,2.015,2.015,{draw:roundel,pixelsPerMetre:97,glow:.19});
   }
 }
 

@@ -1,5 +1,7 @@
 # From Gate 1 to the lawn · 正门广场
 
+[Start on 学院路](https://teozeng.dev/clifford-ride/#xueyuan/facade) across from [Gate 1](academy-portico.md). Follow the tiled strip between the open gates. Pass either side of the flag and cross the short drive to the four lawns. The white [Administration entrance](academy-plaza.md#administration-passage) faces you across the central circle. Climb the steps into the [theatre](school-theatre.md) and return by the other side of the pole. This is a route in the game. The film establishes the sightline as far as the steps.
+
 [Start by the ball](https://teozeng.dev/clifford-ride/#campus/kick) and walk forward to kick it toward 小学. Hold **Shift** or the run control for a longer kick. The ball rolls faster over the tiles, slows on the grass and bounces at the outer edge of the play area. Choosing **Football on the lawn** again puts it back.
 
 ## Reading the background in the CA film
@@ -8,12 +10,18 @@ The [CA high school film](https://www.bilibili.com/video/BV1ft411Q7r5/) cuts fro
 
 | Film time | Compare in 3D | Details used |
 | --- | --- | --- |
-| [00:02–00:05](https://www.bilibili.com/video/BV1ft411Q7r5/?t=2) | [Gate 1 flyover](https://teozeng.dev/clifford-ride/#flag2018) | The white peak passes below the camera. A low pink rectangle supports the pole in the gap between two groups of palms. The pole overlaps the peak of Administration. The canopy behind the left pergola is higher and darker than the one on the right. |
+| [00:02–00:05](https://www.bilibili.com/video/BV1ft411Q7r5/?t=2) | [Gate 1 flyover](https://teozeng.dev/clifford-ride/#flag2018) | The underside of the peaked roof frames the pole. A pink base separates two groups of three palms. Between the trunks are four smaller clipped crowns. The pole overlaps the peak of Administration. The canopy behind the left pergola is higher and darker than the one on the right. |
 | [00:10–00:13](https://www.bilibili.com/video/BV1ft411Q7r5/?t=10) and [01:35–01:39](https://www.bilibili.com/video/BV1ft411Q7r5/?t=95) | [North gable](https://teozeng.dev/clifford-ride/#plaza2018) | The left turn reveals the tiled columns, a step and a framed panel. The later pass resolves the earlier 中学 and SECONDARY lettering. The [regular walk](https://teozeng.dev/clifford-ride/#campus/upper) retains the elementary gallery lettering. |
 | [01:27–01:29](https://www.bilibili.com/video/BV1ft411Q7r5/?t=87) | [Plaza path](https://teozeng.dev/clifford-ride/#campus/courtyard) | A slotted channel follows the curved coping, separated by one pale tile. |
 | [01:42–01:43](https://www.bilibili.com/video/BV1ft411Q7r5/?t=102) | [Twin palms](https://teozeng.dev/clifford-ride/#palms2018) | Two trunks rise behind the vine-covered southwest return. A low guardhouse shows beyond the path. |
 | [01:46](https://www.bilibili.com/video/BV1ft411Q7r5/?t=106) | [Blue stool](https://teozeng.dev/clifford-ride/#stool2018) | The low camera faces SECONDARY across the tiled walk. An open-sided blue stool stands at the edge of the grass. |
 | [01:49–01:51](https://www.bilibili.com/video/BV1ft411Q7r5/?t=109) | [Ground-level football](https://teozeng.dev/clifford-ride/#play2018) | The opposite gable reads ELEMENTARY. The white ball has dark panels and small red patches. The grass is shorter and warmer than the hedge leaves. |
+
+## Through the gable
+
+Pause the [CA film at 00:02.87, 00:03 and 00:03.52](https://www.bilibili.com/video/BV1ft411Q7r5/?t=2). The sloping beam moves up across the sky. The palms overlap the lower ends of both galleries. A short, lighter strip follows the pole base. At [00:05](https://www.bilibili.com/video/BV1ft411Q7r5/?t=5) the pole slides to the right of Administration and reveals the stair. The [school’s showcase film at 01:59](https://cliffordschool.org/wp-content/uploads/2025/03/clifford-international-school-showcase-banner.mp4#t=119,120) confirms two groups of three palms on the island. The [2020 profile](https://sz.linstitute.net/archives/1466) credits the school’s public WeChat account for its [view from 学院路](https://oss.linstitute.net/wechatimg/2020/11/qifu.png). The visible lamps and trim are useful for the outer gate. The street picture does not show the height of the flagpole.
+
+The [3D camera](https://teozeng.dev/clifford-ride/#flag2018) looks through the opening from above 学院路. The model estimates a pole 9.73 m above the grass, palm crowns beginning about 3.7–4.4 m up the trunks and a camera pitch of 4.08° down. The four rounded shrubs, diagonal leaf scars and feathery fronds share the [avenue planting texture](../xueyuan-planting.js). The small planting beds flank the plinth so they leave the centre path open. The sloped walk meets a low extra tread on the street side. The number of treads, bed edges and metal fittings are inferred.
 
 ## Checking the fit
 
@@ -21,15 +29,17 @@ The [projection checks](../tests/academy-forecourt.test.mjs) compare approximate
 
 | Time | Landmark | Film (x, y) | Model (x, y) |
 | --- | --- | --- | --- |
-| 00:03.90 | Tip of flagpole | 449, 103 | 441, 91 |
-| 00:03.90 | Centre of circular lawn | 449, 264 | 458, 272 |
-| 00:03.90 | Administration peak | 448, 133 | 446, 112 |
-| 00:03.90 | Secondary peak | 163, 182 | 155, 168 |
-| 00:03.90 | Elementary peak | 766, 172 | 743, 175 |
+| 00:03.00 | Inside peak of Gate 1 | 416, 67 | 408, 71 |
+| 00:03.00 | Tip of flagpole | 450, 125 | 464, 123 |
+| 00:03.00 | Two nearest palm crowns at trunks | 312, 331 and 598, 331 | 313, 335 and 606, 330 |
+| 00:03.00 | Centre of circular lawn | 460, 270 | 465, 273 |
+| 00:03.00 | Administration peak | 462, 145 | 451, 137 |
+| 00:03.00 | Secondary peak | 163, 182 | 171, 172 |
+| 00:03.00 | Elementary peak | 766, 172 | 740, 177 |
 | 01:46 | Blue stool | 445, 231 | 434, 253 |
 | 01:49 | Centre of ball | 492, 353 | 493, 351 |
 
-The camera sits just over the gate so the roof clears the lawn. An exact fit would require better height measurements, a calibrated lens and a record of the earlier buildings. Wider and taller screens also show different margins.
+The largest remaining horizontal difference in this comparison is 26 pixels at the Elementary peak. We kept the classroom and walk in the same position. The exact lens, building heights and planting dates are unknown. Wider and taller screens show different margins.
 
 The [plinth, pole and stool dimensions](../academy-forecourt.js), individual trees, flag movement and starting position of the football are estimates. The [ball model](../school-lawn-play.js) uses stitched pentagons and hexagons. A circular boundary keeps it within reach on the four lawns and crossing paths. The stool and ball represent a moment in the 2018 film. They are movable props in the footage, and there is no evidence they were permanent fixtures.
 

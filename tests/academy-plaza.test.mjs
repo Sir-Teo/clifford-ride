@@ -17,14 +17,14 @@ const finite=(...v)=>assert.ok(v.every(Number.isFinite),v.join(','));
 const env={...W,tops,buf:m=>cells[m]??=new W.Buf(),
   box(m,x,y,z,w,h,d,c,ry=0,rx=0,rz=0){
     finite(x,y,z,w,h,d,ry,rx,rz);assert.ok(w>0&&h>0&&d>0);
-    parts.push({m,x,y,z,w,h,d,ry});
+    parts.push({m,x,y,z,w,h,d,ry,rx});
   },
   cyl(m,x,y,z,r,h,c,n){
     finite(x,y,z,r,h,n);assert.ok(r>0&&h>0);
     parts.push({m,x,y,z,w:r*2,h,d:r*2,ry:0});
   },
   solid(x,z,w,d,ry=0){finite(x,z,w,d,ry);solids.push({x,z,w,d,ry});},
-  sign(s,x,y,z,ry,w,h,o){finite(x,y,z,w,h,ry);signs.push({s,x,y,z,ry});},
+  sign(s,x,y,z,ry,w,h,o){finite(x,y,z,w,h,ry);signs.push({s,x,y,z,ry,w,h});},
   patch(x,z,X,Z,k,draw,h){
     patches.push([x,z,X,Z,k,h]);
     const ctx=new Proxy({},{get:()=> (...args)=>finite(...args.filter(a=>typeof a==='number'))});
@@ -55,6 +55,44 @@ test('the two school signs and the administration sign face the circular lawn',(
   }
 });
 
+test('Administration arch, projecting side lights and full-height tiled pillars',()=>{
+  const sign=signs.find(t=>t.s==='ADMINISTRATION'),z=sign.z,base=W.ground(330.14,z)+.13;
+  const bays=parts.filter(t=>t.x>330&&t.x<330.1&&t.w>4&&t.h>5);
+  assert.equal(bays.length,2);
+  const span=Math.abs(bays[0].z-bays[1].z)+bays[0].w;
+  // The printed area is roughly one quarter of the portico at 00:07.
+  assert.ok(sign.w*.95/span>.23&&sign.w*.95/span<.28);
+  const crest=signs.find(t=>!t.s&&Math.abs(t.z-z)<.001&&t.y>sign.y);
+  assert.ok(crest&&crest.y>sign.y+.6&&crest.w<span*.05);
+  const sash=parts.find(t=>t.rx<-.4&&t.z<z-6&&t.x>328&&t.x<330&&t.w>.6);
+  assert.ok(sash&&sash.x<bays[0].x-bays[0].d/2);
+  for(const bay of bays){
+    assert.ok(bay.x-bay.d/2<sign.x,'cornice projects past the crown');
+    assert.ok(bay.y>base+3.5&&bay.y<base+3.7);
+    const u=z+Math.sign(bay.z-z)*2.39;
+    assert.ok(solids.some(p=>Math.abs(p.z-u)<.001&&p.w===.492));
+    const {P,nv}=cells.white,ys=[];
+    for(let i=0;i<3*nv;i+=3)
+      if(Math.abs(Math.hypot(P[i]-330.154,P[i+2]-u)-.246)<.001)ys.push(P[i+1]);
+    assert.ok(Math.min(...ys)<base&&Math.max(...ys)>base+8);
+  }
+});
+
+test('Administration roof steps up on both sides of the arch, clear of the sightline',()=>{
+  const {top,p}=tops.find(t=>t.academy===5777);
+  const {z}=signs.find(t=>t.s==='ADMINISTRATION');
+  const shoulders=parts.filter(b=>b.x>339&&b.w>6&&b.d>5&&b.y+b.h>top+1.5);
+  assert.equal(shoulders.length,2);
+  for(const side of [-1,1]){
+    const box=shoulders.find(b=>(b.z-z)*side>0);
+    assert.ok(box&&W.inside(p,box.x,box.z));
+    const gap=Math.abs(box.z-z)-box.d/2;
+    assert.ok(gap>9&&gap<10&&box.y<=top&&box.y+box.h<top+2.1);
+  }
+  const canopy=parts.find(b=>Math.abs(b.z-z)<.01&&b.x>336&&b.w>18&&b.y>top-.5);
+  assert.ok(canopy&&canopy.y+canopy.h<=top&&canopy.d>4);
+});
+
 test('glazing follows the curved wall and the two square fronts',()=>{
   const panes=cells.foyer;assert.ok(panes.nv>500);
   const panels=new Set();
@@ -65,11 +103,10 @@ test('glazing follows the curved wall and the two square fronts',()=>{
       finite(u,v,h);x+=u/4;z+=v/4;y+=h/4;
     }
     const nx=panes.N[i*4]/127,nz=panes.N[i*4+2]/127;
-    // The projecting two-storey administration portico has five lights
-    // well in front of the school shell, in its own framed masonry bays.
+    // Measure the offset from the front face of the actual masonry.
     if(nx<-.99&&x>329&&x<333){
-      assert.ok(parts.some(p=>p.m==='plain'&&p.x>x&&p.x-x<.54&&
-        y>p.y&&y<p.y+p.h&&Math.abs(z-p.z)<p.w/2),[x,z]);
+      assert.ok(parts.some(p=>p.m==='plain'&&p.x-p.d/2>x&&p.x-p.d/2-x<.06&&
+        y>p.y&&y<p.y+p.h&&Math.abs(z-p.z)<p.w/2),[x,z].join());
       continue;
     }
     const t=tops.find(t=>W.inside(t.p,x-.63*nx,z-.63*nz));
@@ -229,8 +266,9 @@ test('both profiles keep the same three portals and the raised beds clear of the
     assert.deepEqual(walls,solids);
     assert.equal(size.length,4);
     assert.equal(batches.academyGrate.ni/3,816);
-    // Shared porch tile, 58 capped shafts and the two raised runs.
-    assert.equal(batches.northTile.ni/3,384+58*18*9+2*428);
+    // Shared porch tile, 58 capped shafts, four raised runs and the
+    // taller pair running into the Administration lintel.
+    assert.equal(batches.northTile.ni/3,384+58*18*9+2*428+2*344+2*18*6);
     if(compact)assert.ok(size.every(n=>n<=96*96));
     for(const m of ['academyPane','academyQuiet','academyVine','academyTurf','hedge']){
       const B=batches[m];
@@ -262,7 +300,9 @@ test('the rider follows the circular lawn, raised quarters and lower stone paths
     for(let x=0;x<21;x+=.05)
       for(const z of [0,9])assert.ok(Math.abs(rise(d*x,z)-rise(d*(x+.05),z))<.02);
   }
-  assert.equal(rise(-37,0),0);
+  // The pale approach tiles continue uphill past the mast to road 409.
+  assert.equal(rise(-37,0),.116);
+  for(const side of [-1,1])assert.equal(rise(-37,side*2.5),0);
 });
 
 test('both tiled north arcs meet the porch and climb smoothly between the posts',()=>{

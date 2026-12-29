@@ -1,6 +1,6 @@
 # Photographs and street evidence
 
-The [Bilibili comparison guide](school-bilibili.md) pairs 20 exterior views and 39 indoor cameras with timestamps. Start [above Gate 1](https://teozeng.dev/clifford-ride/#flag2018) or [over the International atrium](https://teozeng.dev/clifford-ride/#school/well/1).
+The [Bilibili comparison guide](school-bilibili.md) pairs 20 exterior views and 43 indoor cameras with timestamps. Start [looking through the Gate 1 gable](https://teozeng.dev/clifford-ride/#flag2018) or [over the International atrium](https://teozeng.dev/clifford-ride/#school/well/1).
 
 On the 3D map, open **Places → Photo views**. The gallery has 12 photo views and 208 landmark views in 16 groups. Select a view, switch between morning, dusk and night with **T**, or try rain with **R**. **Walk nearby** starts you on foot on the [west shore walk](../index.html#lakewalk), in 千色园 or on the nearest suitable street. **Aerial view** returns to the overview. Compact and full modes use the same coordinates. The 2D map has no photo cameras.
 

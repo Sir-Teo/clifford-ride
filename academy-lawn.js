@@ -154,21 +154,27 @@ export function galleryGarden(W,x,z,sx,sz){
     const X=x+u*.707-sx*sz*v*.707,Z=z+v*.707+sx*sz*u*.707;
     return [X,W.ground(X,Z)+h,Z];
   };
-  const w=2.15,d=3.04,level=.13;
+  // The west palm stands on a change of grade. The paving rises across
+  // the middle of this pocket, so split its turf at metre intervals.
+  const w=2.15,d=3.04,level=sz>0?.144:.13;
   // Park the low shrubs on the gallery edge of each pocket. Keep a
   // generous setback from the outer line of columns.
   const a=-sx*1.55,[X,,Z]=pos(a,0,0);
   W.solid(X,Z,1.13,5.34,-sx*sz*Math.PI/4);
   for(let k=0;k<5;k++){
-    const [X,h,Z]=pos(a,-2.12+1.06*k,level);
+    const [X,h,Z]=pos(a,-2.12+1.06*k,.13);
     creeper(W,X,h,Z,.672,.746+.063*Math.sin(k),.662,W.rng(Math.round(z*139+k)));
   }
   const corner=(i,t,y)=>pos(w*i,d*t,y);
+  const n=sz>0&&sx<0?4:2;
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){
+    const a=2*i/n-1,b=2*j/n-1;
+    const uv=[[a,b],[a+2/n,b],[a+2/n,b+2/n],[a,b+2/n]];
+    const p=uv.map(([u,v])=>corner(u,v,level));
+    grass.quad(...p,[0,1,0],p.map(([x,,z])=>[x*.69,z*.69]),[.46,.74,.37],undefined,
+      uv.map(([u,v])=>.54+.13*(u*u+v*v)));
+  }
   for(const t of [-1,1]){
-    for(const i of [-1,1]){
-      const p=[corner(0,0,level),corner(i,0,level),corner(i,t,level),corner(0,t,level)];
-      grass.quad(...p,[0,1,0],p.map(([x,,z])=>[x*.69,z*.69]),[.46,.74,.37],undefined,[.54,.69,.8,.73]);
-    }
     const n=[t*.707,t*sx*sz*.707];
     for(const [u,v,U,V,nx,nz] of [[t,-1,t,1,...n],[-1,t,1,t,-n[1],n[0]]]){
       edge.quad(corner(u,v,-.023),corner(U,V,-.023),corner(U,V,level),corner(u,v,level),

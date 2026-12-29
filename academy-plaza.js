@@ -2,7 +2,7 @@
 // Dimensions in metres. See docs/academy-plaza.md for the photo match.
 import {classroomGlass,clippedLawns,creeper,galleryGarden,jointLines,lawnDrains,tiledColumn,vineSprig} from './academy-lawn.js';
 import {RepeatWrapping} from './lib/three.module.min.js';
-import {northPair,galleryTiles,galleryFittings} from './academy-gallery.js';
+import {galleryPair,galleryTiles,galleryFittings} from './academy-gallery.js';
 import {upperPortal} from './upper-entry.js';
 import {forecourt} from './academy-forecourt.js';
 import {walkAxis} from './academy-drive-grade.js';
@@ -319,14 +319,14 @@ function lowerCrown(W,{block,pane,point,x,z},H){
 
 function administration(W,t){
   const {block,pane}=face(W,339,-156.75,-1,0,t.lo);
-  const {floors}=t,H=(t.top-t.lo-.95)/floors;
+  const {floors}=t,roof=t.top-t.lo,H=(roof-.95)/floors;
   for(const s of [-1,1]){
     const extent=s===1?27.75:27.25,w=(extent-9.25)/4;
     if(W.compact)block(s*(extent+9.25)/2,-.85,.022,extent-9.25,t.top-t.lo+.84,.078,white);
     for(let j=0;j<4;j++){
       const u=s*(9.25+w*(j+.5));
-      for(let f=0;f<floors;f++)pane(u,.83+f*H,.14,w-1.06,H-1.38);
-      block(u-w/2+.24,.03,.18,.29,H*floors,.37);
+      for(let f=0;f<floors-1;f++)pane(u,.83+f*H,.14,w-1.06,H-1.38);
+      block(u-w/2+.24,.03,.18,.29,H*(floors-1),.37);
     }
     for(const h of [H,H*floors])block(s*(extent+9.25)/2,h,.46,extent-9.25,.262,1.05);
   }
@@ -338,8 +338,29 @@ function administration(W,t){
       rear.block((a+b)/2,-.85,.025,b-a,t.top-t.lo+.84,.075,white);
     rear.block(u,y+2.35,.025,1.6,t.top-t.lo-y-2.36,.075,white);
   }
-  for(let j=-1;j<=1;j++)for(let f=1;f<floors;f++)rear.pane(j*5.9,.82+f*H,.11,5.12,H-1.24);
-  rear.block(0,H*floors,.68,18.4,.31,1.62);
+  for(let j=-1;j<=1;j++)rear.pane(j*5.9,.82+H,.11,5.12,H-1.24);
+
+  // The two stepped shoulders in the CA approach bracket the arch, offset
+  // south of the irregular survey recess. A thin eave spans the gap.
+  const front=face(W,339,adminZ,-1,0,t.lo);
+  front.block(0,roof-.42,1.08,18.95,.29,4.11);
+  rear.block(0,roof-.43,1.53,18.55,.27,3.17);
+  for(const s of [-1,1]){
+    const z=adminZ+12.5*s;
+    W.box('plain',343.81,t.top-.98,z,7.54,2.84,6.14,white);
+    W.box('plain',343.15,t.top-1.01,z+s*1.61,7.48,2.9,.38,white);
+    front.block(13.61*s,2*H-.02,-1.82,8.8,roof-2*H+.081,5.13);
+    front.block(11.05*s,2*H-.19,1.35,4.09,.27,2.61);
+    front.block(9.26*s,2*H-.04,.71,.37,roof-2*H,3.1);
+    front.block(5.79*s,2*H,.03,.31,roof-2*H-.4,5.95);
+    front.block(5.79*s,roof-.62,1.21,.22,.29,4.41,shade);
+    rear.pane(3.47+s*3.04,2*H+.66,.11,3.67,1.53);
+    W.box('metal',346.15,t.top-1,adminZ+s*1.7,1.24,1.83,.73,s<0?'#41494e':'#777c77');
+  }
+  for(const z of [-23.94,-17.79,24.71])pane(z,2*H+.83,.14,4.28,H-1.38);
+  rear.pane(-3.81,2*H+.66,.11,2.19,1.53);
+  pane(10.51,2*H+.66,.14,1.93,1.53);
+  W.box('metal',346.15,t.top-.89,adminZ-2.71,1.19,1.31,2.04,'#44494b');
 }
 
 function emblem(W,front,h,depth,size,blue=false){
@@ -360,8 +381,8 @@ function emblem(W,front,h,depth,size,blue=false){
 // at both Elementary entrances. A simplified medallion separates the
 // Chinese characters above the English lettering.
 function pediment(W,F,admin,h,r){
-  const {point,nx,nz,block,yaw}=F,n=admin?24:2,rise=admin?1.57:1.06;
-  const q=W.buf('plain',F.x,F.z),p=u=>h+.71+rise*(admin?1-(u/r)**2:1-Math.abs(u/r));
+  const {point,nx,nz,block,yaw}=F,n=admin?20:2,rise=admin?1.9:1.06;
+  const q=W.buf('plain',F.x,F.z),p=u=>h+(admin?.03:.71)+rise*(admin?1-(u/r)**2:1-Math.abs(u/r));
   for(let i=0;i<n;i++){
     const l=-r+i*2*r/n,b=l+2*r/n,A=p(l),B=p(b);
     for(const v of [-.42,.62]){
@@ -370,9 +391,9 @@ function pediment(W,F,admin,h,r){
     }
     block((l+b)/2,(A+B)/2-.045,.1,Math.hypot(b-l,B-A)+.018,.12,1.18,shade,'plain',Math.atan2(B-A,b-l));
   }
-  for(const s of [-1,1])block(s*r,h,.1,.066,.75,1.047);
-  emblem(W,F,h+.77,.693,1);
-  const opts={serif:true,fg:'#33302e',fill:.8,glow:.12};
+  if(!admin)for(const s of [-1,1])block(s*r,h,.1,.066,.75,1.047);
+  emblem(W,F,h+(admin?.749:.77),.693,admin?.746:1);
+  const opts={serif:true,fg:admin?'#242428':'#33302e',fill:.8,glow:.12};
   const north=nz===1;
   if(north)northSigns=[];
   const label=(text,alt,...position)=>{
@@ -380,13 +401,30 @@ function pediment(W,F,admin,h,r){
     if(north&&alt&&primary?.isMesh)northSigns.push([primary,W.sign(alt,...position)]);
   };
   for(const s of [-1,1])label(admin?(s<0?'行 政':'大 楼'):(s<0?'小':'学'),s<0?'中':null,
-    ...point((admin?1.36:.96)*s,h+.76,.676),yaw,admin?1.58:.81,.67,opts);
-  label(admin?'ADMINISTRATION':'ELEMENTARY','SECONDARY',...point(0,h-.09,.692),yaw,admin?6.5:5.76,.675,opts);
+    ...point((admin?1.1:.96)*s,h+.76,.676),yaw,admin?1.31:.81,admin?.574:.67,opts);
+  label(admin?'ADMINISTRATION':'ELEMENTARY','SECONDARY',...point(0,h+(admin?.115:-.09),.692),yaw,admin?4.4:5.76,admin?.531:.675,opts);
   if(north)setPlaza2018(film2018);
 }
 
+// The round pillars on either side of the entrance extend two storeys.
+// Keep one tile per facet, with the joints continuing past the beam.
+function adminColumns(W,x,z,base){
+  const n=18,b=W.buf(W.mats?.northTile?'northTile':'white',x,z),c=W.lin('#fff9f0');
+  for(const s of [-1,1]){
+    const u=z+s*2.39;
+    W.solid(x,u,.492,.492);
+    const at=(i,y)=>[x+.246*Math.cos(2*PI*i/n),base+y,u+.246*Math.sin(2*PI*i/n)];
+    for(let i=0;i<n;i++){
+      const a=2*PI*(i+.5)/n,v=i/6,w=(i+1)/6;
+      for(const [y,Y,l,h] of [[-.08,.28,.46,.89],[.28,7.71,.89,1],[7.71,8.04,1,.62]])
+        b.quad(at(i,y),at(i,Y),at(i+1,Y),at(i+1,y),[Math.cos(a),0,Math.sin(a)],
+          [[v,y],[v,Y],[w,Y],[w,y]],c,undefined,[l,h,h,l]);
+    }
+  }
+}
+
 // Sloped stair walls frame a bright landing between two shaded openings.
-// The ride stops at the existing bottom step.
+// The bike stops at the foot. Walk up to the theatre between the returns.
 function administrationStair(W,F,depth,count){
   const {block,point}=F;
   const foot=-depth+.32+count*.228,top=-depth+.226;
@@ -642,41 +680,48 @@ function portal(W,id,x,z,nx,nz,depth){
     W.solid(sx,sz,admin?2.32:3.72,.16,F.yaw);
   }
   if(admin){
+    // 00:05–00:08 in the CA flyover. The two square bays project past
+    // the arch. Set the grilles outside the piers so the outer lights
+    // and the open lower sash remain visible from across the lawn.
     for(const s of [-1,1]){
-      // The two projecting side bays contain frosted gridded lights.
-      block(5.94*s,4.14,-.31,3.21,4.49,.68);
-      pane(5.94*s,5.11,.13,2.27,2.27);
-      for(const h of [5.66,6.24])block(5.94*s,h,.194,2.3,.047,.066,alloy,'metal');
-      block(5.94*s,4.35,.19,.91,.66,.22,white);
-      block(5.94*s,4.29,.19,.946,.061,.242,'#d6d5c9');
-      block(5.94*s,7.972,.114,4.02,.15,.65,'#dadad2');
-      block(5.94*s,8.112,.121,4.06,.089,.691,white);
+      const u=5.94*s;
+      block(u,3.578,.067,4.325,5.012,1.66);
+      pane(u,4.883,.913,2.021,2.044);
+      for(const h of [5.382,5.883])block(u,h,.961,2.047,.047,.066,alloy,'metal');
+      block(u,4.049,.934,.857,.726,.174,white);
+      block(u,4.007,.934,.878,.047,.188,'#d6d5c9');
+      block(u,8.296,.089,4.465,.12,1.834,'#d0ccc1');
+      block(u,8.416,.089,4.501,.193,1.891,white);
       // Short transoms flank the taller central pair. The newspaper
       // photograph resolves separate projecting sills under these.
       pane(3.127*s,5.044,-1.471,1.033,2.817);
       block(3.127*s,6.864,-1.266,1.22,.426,.644,white);
-      block(3.127*s,4.155,-1.344,1.21,.802,.576,white);
+      block(3.127*s,3.578,-1.344,1.21,1.379,.576,white);
       pane(1.144*s,5.045,-1.471,2.16,2.763);
       for(const h of [5.556,6.122])
         block(1.144*s,h,-1.404,2.181,.05,.073,alloy,'metal');
     }
     // A projecting light on the left catches the sun below its hinge.
-    const u=-5.563;
-    W.box('metal',...F.point(u,5.715,.296),.704,.512,.043,'#627785',F.yaw,-.36);
-    block(u,5.668,.38,.733,.056,.092,white,'metal');
-    block(u,6.204,.198,.741,.064,.086,alloy,'metal');
+    const u=-6.614;
+    W.box('metal',...F.point(u,4.924,1.119),.638,.508,.043,'#738798',F.yaw,-.465);
+    for(const s of [-1,1])W.box('metal',...F.point(u+s*.316,4.91,1.138),.039,.529,.044,alloy,F.yaw,-.465);
+    block(u,4.915,1.242,.675,.046,.063,white,'metal');
+    block(u,5.383,1.012,.674,.046,.063,alloy,'metal');
     block(0,4.11,-1.85,8.56,4.54,.68);
-    block(0,4.04,-1.296,4.55,.936,.496);
+    block(0,3.578,-1.296,4.55,1.398,.496);
+    block(0,3.566,-1.216,7.844,.058,.634,'#d7d3c8');
     block(0,4.93,-1.332,.164,2.91,.255);
     block(0,7.912,-.841,8.541,.136,1.884,shade);
     block(0,8.01,-.74,15.9,.43,2.57);
-    // Paired tall supports in front of the central glazed bay.
-    for(const s of [-1,1])shaft(2.39*s,-.014,-.21,8.24,.246);
+    // The cream shafts run uninterrupted past the first floor beam.
+    adminColumns(W,x+.014,z,base);
+    block(0,8.045,.65,7.76,.074,.183,'#c1bdb3');
+    block(0,8.119,.652,7.767,.083,.223);
   }
   block(0,lintel-.54,.034,16.02,.68,1.12);
-  for(const s of [-1,1])block(s*6.31,lintel+.124,.02,3.78,.18,1.27);
+  if(!admin)for(const s of [-1,1])block(s*6.31,lintel+.124,.02,3.78,.18,1.27);
   block(0,lintel-.49,.586,9.48,.53,.077);
-  pediment(W,F,admin,lintel,admin?6.22:4.91);
+  pediment(W,F,admin,lintel,admin?5.64:4.91);
 }
 
 // Open bays between concentric beams are visible looking down on the
@@ -690,16 +735,12 @@ function galleries(W){
     W.box(m,(x+u)/2,top+h,(z+v)/2,len+.12,H,d,c,yaw);
   };
   for(const sx of [-1,1])for(const sz of [-1,1]){
-    const R=sz<0?23.42:20.96,lo=arcStart(sx,sz),hi=1.205;
     const n=6,points=[];
-    if(sz<0)galleryTiles(W,sx);
-    for(let i=0;i<=n;i++){
-      const a=lo+(hi-lo)*i/n;
-      points.push(sz<0?northPair(sx,i):[0,2.7].map(d=>[X+sx*(23.81+d)*Math.cos(a),Z+sz*(R+d)*Math.sin(a)]));
-    }
+    galleryTiles(W,sx,sz>0);
+    for(let i=0;i<=n;i++)points.push(galleryPair(sx,i,sz>0));
     for(let i=0;i<=n;i++){
       const [inner,outer]=points[i];
-      for(const [x,z] of [inner,outer])tiledColumn(W,x,z,top,sz<0?.224:.116);
+      for(const [x,z] of [inner,outer])tiledColumn(W,x,z,top);
       beam(inner,outer,.033,.307,.291,white);
       if(i===n||i===0&&sx===1){
         for(const [x,z] of [inner,outer]){
@@ -724,7 +765,8 @@ function galleries(W){
       for(let k=0;k<count;k++){
         const p=(k+.5)/count,r=sx<0?.168+rnd()*.41:.3+rnd()*.56;
         const [x,z]=between(inner,next[0],p);
-        creeper(W,x,top+.37-r,z,.671,r+.215,.649,rnd);
+        if(sx<0&&sz>0)creeper(W,x,top+.336-.13*r,z,.48,.11+.13*r,.33,rnd);
+        else creeper(W,x,top+.37-r,z,.671,r+.215,.649,rnd);
       }
     }
     const x=X+sx*treeX,z=Z+(sz<0?-treeNorth:treeSouth);

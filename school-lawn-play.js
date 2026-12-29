@@ -3,18 +3,20 @@ import {mast,seat} from './academy-forecourt.js';
 
 // The flag is attached all along the hoist. Most of the motion is at
 // the trailing edge. Keep the bows of successive seams in phase.
-export function clothPoint(u,v,t){
-  if(!u)return [0,-1.64*v,-.06];
+export function clothPoint(u,v,t,out=[]){
+  if(!u){out[0]=0;out[1]=-1.64*v;out[2]=-.07;return out}
   const wave=t*2.71-u*6.4+v*.67;
   const swing=.36+.38*Math.cos(.84*t);
   const breeze=.5-.5*Math.cos(t*1.4);
   const w=u*(1.73+.84*breeze-.27*Math.sin(3.11*u-t*.94));
-  return [-w*Math.sin(swing)+u*(.36*Math.cos(wave)+.132*Math.sin(wave*2.08)),
-    -1.64*v-u*(1.82-1.19*breeze)+.17*u*Math.sin(wave*1.9),
-    -.06-w*Math.cos(swing)+u*(.24*Math.cos(wave)-v*.41)];
+  out[0]=-w*Math.sin(swing)+u*(.36*Math.cos(wave)+.132*Math.sin(wave*2.08))
+    +Math.sin(u*22-v*3-t*2.27)*.061*u;
+  out[1]=-1.64*v-u*(1.82-1.19*breeze)+.17*u*Math.sin(wave*1.9);
+  out[2]=-.07-w*Math.cos(swing)+u*(.24*Math.cos(wave)-v*.41);
+  return out;
 }
 function fabric(){
-  const c=document.createElement('canvas');c.width=768;c.height=512;
+  const c=document.createElement('canvas');c.width=384;c.height=256;
   const g=c.getContext('2d');
   g.scale(c.width/30,c.height/20);
   g.fillStyle='#df1424';g.fillRect(0,0,30,20);
@@ -27,6 +29,8 @@ function fabric(){
     }
     g.fill();
   }
+  g.fillStyle='#f2ddd0';g.fillRect(0,0,.49,20);
+  g.fillStyle='#950c213d';g.fillRect(.49,0,.093,20);g.fillRect(29.58,0,.089,20);
   const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;
   return tex;
 }
@@ -36,12 +40,17 @@ function flagMesh(S,ground){
   p.setUsage(T.DynamicDrawUsage);
   const flag=new T.Mesh(geom,new T.MeshStandardMaterial({map:fabric(),side:T.DoubleSide,roughness:.79}));
   const {x,z,top}=mast;
-  flag.position.set(x,ground(x,z)+top-.23,z);
+  flag.position.set(x,ground(x,z)+top-.301,z);
+  flag.scale.setScalar(.711);
   flag.name='Gate 1 · flag';flag.castShadow=flag.receiveShadow=true;
   S.add(flag);
   geom.boundingSphere=new T.Sphere(new T.Vector3(0,-1.58,-1.5),3.32);
+  const pt=[];
   return t=>{
-    for(let i=0;i<p.count;i++)p.setXYZ(i,...clothPoint((i%21)/20,Math.floor(i/21)/10,t));
+    for(let i=0;i<p.count;i++){
+      clothPoint((i%21)/20,Math.floor(i/21)/10,t,pt);
+      p.setXYZ(i,pt[0],pt[1],pt[2]);
+    }
     p.needsUpdate=true;geom.computeVertexNormals();
   };
 }

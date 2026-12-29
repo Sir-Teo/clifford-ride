@@ -105,9 +105,14 @@ for(const compact of [false,true])test('entrance signs, gatehouses, both yellow 
   const trunks=posts.filter(([x,z,w,d])=>x>265&&w===.54&&d===.54);
   assert.equal(trunks.length,6);
   assert.equal(trunks.filter(([x,z])=>z<walkAxis(x)).length,3);
-  for(const [x,z] of trunks){
+  const crowns=[[-165.78,4.31],[-161.66,4.39],[-157.72,3.72],[-149.51,3.88],[-146.02,4.35],[-143.46,4.12]];
+  for(const [x,z] of trunks.sort((a,b)=>a[1]-b[1])){
     assert.ok(((x-268)/3.7)**2+((z+155)/12)**2<.95);
-    assert.ok(objects.some(([m,X,,Z,r,h])=>m==='plain'&&X===x&&Z===z&&r===.217&&h>4.7));
+    // Match the six crown bases in the CA flyover after accounting for
+    // the flared foot and taper above the cylindrical part of the trunk.
+    const [Z,H]=crowns.shift();
+    assert.ok(Math.abs(Z-z)<.01);
+    assert.ok(objects.some(([m,X,,v,r,h])=>m==='plain'&&X===x&&v===z&&r===.217&&Math.abs(h+.96-H)<.01));
   }
   const grass=mesh.westPaver;
   assert.equal(grass.ni/3,160);
