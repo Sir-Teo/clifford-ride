@@ -23,6 +23,10 @@ function paving(g,w,d){
   }
 }
 
+// Inside the arcade columns, with enough room to turn before the curved
+// wall. The general road finder would snap a tap here across the school.
+export const yardLanding=(x,z)=>x>=298&&x<=312&&z>=-92&&z<=-77;
+
 export function makeLowerCourt(W,t){
   const fh=(t.top-1-t.lo)/t.floors;
   const arc=t.p.filter(([x,z])=>x>=294.8&&x<=315.6&&z>=-74.5&&z<=-71.4);

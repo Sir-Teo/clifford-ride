@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {Raycaster,Vector3,DoubleSide} from '../lib/three.module.min.js';
 import {makeSchoolRoom} from '../school-room.js';
-import {schoolRooms,schoolLink} from '../school-tour.js';
+import {schoolArrival,schoolRooms,schoolLink} from '../school-tour.js';
 import {upperCourt} from '../academy-court.js';
 import {academyWall,academyLift} from '../academy-site.js';
 import * as W from '../world.js';
@@ -32,13 +32,14 @@ for(const [name,,,draw,views] of schoolRooms)for(const compact of [true,false]){
   test(name+' has clear viewpoints, bounded batches and no retained textures, compact='+compact,()=>{
     const {scene,dispose}=build(draw,compact);
     const meshes=scene.children.filter(m=>m.isMesh);
-    const resources=new Set();
+    const resources=new Set(),canvases=new Set();
     let triangles=0,pixels=0;
     for(const {geometry:g,material:m} of meshes){
       resources.add(g);resources.add(m);
-      if(m.map){
-        resources.add(m.map);
-        pixels+=m.map.image.width*m.map.image.height;
+      for(const map of [m.map,m.alphaMap])if(map&&!resources.has(map)){
+        resources.add(map);
+        if(map.isCanvasTexture)canvases.add(map.image);
+        pixels+=map.image.width*map.image.height;
       }
       m.side=DoubleSide;
       triangles+=g.index.count/3;
@@ -66,6 +67,7 @@ for(const [name,,,draw,views] of schoolRooms)for(const compact of [true,false]){
     for(const obj of resources)obj.addEventListener('dispose',()=>resources.delete(obj));
     dispose();
     assert.equal(resources.size,0);
+    for(const c of canvases)assert.deepEqual([c.width,c.height],[0,0]);
     assert.equal(scene.children.length,0);
   });
 }
@@ -96,5 +98,34 @@ test('upper school paving, two service areas and all six levels share the survey
     for(const [a,b,c,d,n] of lights)for(const [x,,z] of [a,b,c,d]){
       assert.ok(!W.inside(ring,x,z)&&W.inside(ring,x-.12*n[0],z-.12*n[2]),[x,z].join());
     }
+  }
+});
+
+test('room cylinders share ring vertices with separate flat caps and no degenerate faces',()=>{
+  for(const r1 of [0,.5,1]){
+    const {scene,dispose}=build(W=>W.cyl('metal',0,0,0,1,2,'#ffffff',16,r1),true);
+    const g=scene.children.find(m=>m.isMesh).geometry;
+    const p=g.attributes.position;
+    assert.equal(p.count,66);
+    assert.equal(g.index.count/3,16*(r1?4:2));
+    for(let j=0;j<g.index.count;j+=3){
+      const [a,b,c]=[0,1,2].map(i=>new Vector3().fromBufferAttribute(p,g.index.getX(j+i)));
+      const cross=b.sub(a).cross(c.sub(a));
+      assert.ok(cross.lengthSq()>1e-8);
+      assert.ok(cross.dot(new Vector3().fromBufferAttribute(g.attributes.normal,g.index.getX(j)))>0);
+    }
+    dispose();
+  }
+});
+
+test('frontage shortcuts suggest a related room without assigning surveyed coordinates',()=>{
+  for(const [hash,bike,id] of [
+    ['#lowerschool',null,'lower'],['#dormcourt',null,'boarding'],['#schoolyard',null,'atrium'],
+    ['#academy',{x:237.8,z:-393.3},'hall'],['#yardride',{x:305,z:-91.2},'atrium'],
+    ['#academy',{x:238,z:-88},'lower'],['#schoolcourt',{x:290,z:-152.45},'classroom'],
+    ['#academy',{x:238,z:36},'boarding']
+  ]){
+    assert.equal(schoolArrival(hash,bike),id);
+    assert.ok(schoolLink('#school/'+id));
   }
 });

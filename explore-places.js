@@ -1,3 +1,4 @@
+import {schoolDirectory} from './school-directory.js';
 import {at,pts} from './road-surface.js';
 import {districts,rideStart} from './ride-starts.js';
 import {photoStops} from './explore-photos.js';
@@ -164,7 +165,15 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
       add({en,zh,x,z,start,photo,type:'view',pr:5,alias:photo+' '+area+' '+areaZh});
   }
   const cameras=new Map(all.filter(p=>p.type==='photo'||p.type==='view').map(p=>[p.photo,p]));
-  const rank=p=>p.type==='view'?2:p.type==='photo'?1:0;
+  // Search-only destinations share the existing campus pin. They must not
+  // add room coordinates, street labels or ride starts to the survey.
+  const school=all.find(p=>p.tour&&p.zh==='祈福英语实验学校');
+  if(school)for(const [id,en,zh,aliases] of schoolDirectory){
+    const alias=aliases.split(' ').map(word=>(/[a-z]/.test(word)?'Clifford School ':'祈福英校')+word).join(' ');
+    add({type:'room',x:school.x,z:school.z,en:'Clifford School · '+en,zh:'祈福英校 · '+zh,
+      tour:'#school/'+id,alias:'#school/'+id+' 祈福英语实验学校'+zh+' '+aliases+' '+alias});
+  }
+  const rank=p=>p.type==='room'?3:p.type==='view'?2:p.type==='photo'?1:0;
   const labels=all.filter(p=>p.pr!=null).sort((a,b)=>a.pr-b.pr);
   function search(query){
     const key=normalize(query);

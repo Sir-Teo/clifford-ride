@@ -4,7 +4,8 @@ import {roomShell,bookcase,bookSpine,workBoard,pi,ink,trim,pearl,steel,wood,pain
 export const classViews=[
   [-.73,1.47,8.47,4,-4,56],[2.11,1.424,2.38,314,-21,56],
   [2.93,1.23,7.59,237,-15,56],[3.31,1.47,1.69,209,-8,64],
-  [-3.46,1.2,5.14,77,-8,61]
+  [-3.46,1.2,5.14,77,-8,61],[-.954,1.364,7.212,236,-17,56],
+  [2.09,1.39,2.28,26,-17,61]
 ];
 
 function teachingStation(W,b,shadow){
@@ -116,6 +117,78 @@ function hangingWork(W,b){
   }
 }
 
+// A round reading table for the upper grades, beside the two low bookcases.
+// The group's position in the room isn't given by the gallery.
+function readingGroup({box,cyl,beam,V,plane},b,shadow){
+  const x=-2.42,z=8.22;
+  shadow(x,z,.945,.93);
+  cyl('metal',x,.013,z,.321,.034,ink,24);
+  cyl('metal',x,.036,z,.054,.681,steel);
+  cyl('plain',x,.69,z,.557,.029,ink,36);
+  cyl('plain',x,.719,z,.559,.034,'#f2ebdc',36);
+  for(let j=0;j<4;j++){
+    const a=j*pi/2;
+    const X=x+.778*Math.cos(a),Z=z+.778*Math.sin(a);
+    shadow(X,Z,.395,.368);
+    b(X,.405,Z,.395,.041,.37,ink,a);
+    b(X+.18*Math.cos(a),.43,Z+.18*Math.sin(a),.042,.319,.373,ink,a);
+    for(const s of [-1,1])for(const d of [-1,1])
+      box('metal',X+.151*s,.011,Z+d*.152,.031,.394,.032,steel);
+  }
+  for(let i=0;i<3;i++){
+    b(x-.26,.754+i*.036,z+.071,.219,.035,.31,paint[i+3],.12*i);
+    b(x-.26,.76+i*.036,z+.071,.224,.023,.28,'#e4e2d5',.12*i);
+  }
+  plane('workbook',x+.196,.755,z-.084,.215,.28);
+  b(x+.063,.755,z-.097,.012,.012,.187,wood,-.16);
+
+  // Three outlet plates, switches and a pedestal fan like the left edge
+  // of the library photo. Keep the guard and blades in the shared batches.
+  for(let i=0;i<3;i++){
+    const X=-1.189+i*.099;
+    b(X,.165,9.346,.095,.093,.02,trim);
+    for(const s of [-1,1]){
+      b(X+s*.013,.217,9.331,.005,.014,.011,ink);
+      box('plain',X+s*.013,.185,9.331,.005,.014,.011,ink,0,0,-.49*s);
+    }
+  }
+  const X=2.923,Z=8.88;
+  shadow(X,Z,.356,.33);
+  cyl('plain',X,.004,Z,.218,.04,trim,24,.19);
+  cyl('plain',X,.041,Z,.029,.874,steel);
+  b(X,.603,Z,.078,.373,.083,pearl);
+  for(let k=0;k<4;k++)b(X,.677+.047*k,Z-.048,.037,.027,.014,paint[k]);
+  b(X,.891,Z,.111,.124,.208,steel);
+  const point=(a,r,d)=>V(X+Math.sin(a)*r,.981+Math.cos(a)*r,Z+d);
+  for(let k=0;k<3;k++){
+    const a=k*pi*2/3;
+    const v=point(a,.112,-.127);
+    box('plain',v.x,v.y-.078,v.z,.093,.161,.022,'#a6bdc0',.27,0,-a);
+  }
+  for(let k=0;k<24;k++){
+    const a=k*pi/12;
+    for(const r of [.219,.17,.085])
+      beam('metal',point(a,r,-.171),point(a+pi/12,r,-.171),.005,.005,trim);
+    beam('metal',point(a,.028,-.188),point(a,.219,-.171),.004,.005,trim);
+  }
+  b(X,.945,Z-.188,.076,.074,.022,pearl);
+}
+
+function basket(b,x,z){
+  const rim='#dfac7b';
+  b(x,.75,z,.192,.017,.321,rim);
+  for(const s of [-1,1]){
+    b(x+s*.099,.842,z,.016,.012,.341,rim);
+    b(x,.842,z+s*.162,.201,.012,.015,rim);
+    for(let j=-7;j<=7;j++)b(x+s*.097,.762,z+j*.022,.006,.082,.008,'#edc793');
+    for(let j=-4;j<=4;j++)b(x+j*.022,.762,z+s*.161,.007,.082,.007,'#edc793');
+  }
+  for(let i=0;i<5;i++){
+    b(x,.767+i*.014,z,.136,.014,.236,paint[(i+2)%8],.07*i);
+    b(x,.77+i*.014,z+.001,.139,.008,.215,pearl,.07*i);
+  }
+}
+
 export function makeClassroom(W){
   const {box,cyl,plane,art}=W;
   const {block:b,shadow}=roomShell(W,8.36,9.36,3.52,{shades:true});
@@ -141,14 +214,18 @@ export function makeClassroom(W){
     }
     g.fillStyle='#cd7060';g.fillRect(24,37,2,208);
   });
-  for(const x of [-2.45,0,2.45])for(const z of [3.05,4.86,6.67]){
-    shadow(x,z,1.22,1.19);
+  readingGroup(W,b,shadow);
+  // Bilingual Elementary specifies six or seven seats per group. Pair the
+  // table halves and give each long side three places facing the other row.
+  for(const x of [-2.38,0,2.38])for(const z of [3.45,6.089]){
+    shadow(x,z,1.22,1.79);
     for(const s of [-1,1]){
       const X=x+s*.308;
-      b(X,.704,z,.611,.043,1.325,'#e9e5d9');
-      for(const a of [-1,1])for(const c of [-1,1])box('metal',X+a*.252,.013,z+c*.592,.046,.695,.046,ink);
-      for(const a of [-1,1]){
-        const Z=z+a*.323,c=paint[(Math.round(z*13+x*6+s+a)+24)%8];
+      b(X,.69,z,.611,.025,1.939,ink);
+      b(X,.715,z,.611,.032,1.933,'#e9e5d9');
+      for(const a of [-1,1])for(const c of [-1,1])box('metal',X+a*.252,.013,z+c*.899,.046,.695,.046,ink);
+      for(const a of [-1,0,1]){
+        const Z=z+a*.634,c=paint[(Math.round(z*13+x*6+s+a)+24)%8];
         b(X,.75,Z,.36,.024,.283,c);
         if(a*x>0){
           b(X,.75,Z-.218,.19,.047,.061,paint[(Math.round(3*z+s*2)+5)%8]);
@@ -175,8 +252,9 @@ export function makeClassroom(W){
         }
       }
     }
-    cyl('plain',x,.752,z,.081,.118,trim,8,.104);
-    for(let k=-2;k<=2;k++)cyl('plain',x+k*.028,.849,z,.006,.123+.019*Math.sin(k),paint[3+k],6);
+    basket(b,x,z);
+    cyl('plain',x,.752,z+.51,.081,.118,trim,8,.104);
+    for(let k=-2;k<=2;k++)cyl('plain',x+k*.028,.849,z+.51,.006,.123+.019*Math.sin(k),paint[3+k],6);
   }
   // Ceiling cassette and supply louvres.
   for(const z of [2.1,7.53]){
@@ -186,4 +264,23 @@ export function makeClassroom(W){
   // Tall supply cabinet and wire baskets by the board.
   b(-3.59,0,.348,.86,1.613,.586,trim);
   for(let i=0;i<6;i++)b(-3.48,1.62+.04*i,.31,.25,.037,.36,paint[i]);
+  b(-3.82,1.617,.327,.223,.34,.319,'#bd9967');
+  for(const s of [-1,1])box('plain',-3.82+s*.146,1.933,.327,.13,.009,.319,'#d1b181',0,0,s*.35);
+  // Sink, tap and short worktop at the front. The side is inferred.
+  shadow(3.435,1.201,1.001,.568);
+  b(3.435,0,1.201,1.021,.812,.589,trim);
+  b(3.435,.812,1.201,1.081,.051,.62,pearl);
+  box('metal',3.27,.862,1.213,.529,.009,.428,steel);
+  box('metal',3.27,.871,1.213,.478,.005,.364,'#5a6060');
+  for(const s of [-1,1]){
+    box('metal',3.27+s*.255,.873,1.213,.031,.008,.424,'#caced1');
+    box('metal',3.27,.873,1.213+s*.198,.51,.008,.029,'#caced1');
+    b(3.435+s*.245,.103,1.501,.479,.639,.025,'#d8d5cc');
+    box('metal',3.435+s*.064,.638,1.524,.026,.081,.027,steel);
+  }
+  cyl('metal',3.27,.865,.954,.019,.239,steel);
+  box('metal',3.27,1.08,1.015,.031,.032,.158,steel);
+  cyl('metal',3.27,1.045,1.099,.016,.068,steel);
+  cyl('metal',3.786,.868,1.181,.082,.189,steel,16);
+  cyl('plain',3.786,1.057,1.181,.088,.042,ink,16);
 }

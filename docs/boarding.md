@@ -1,0 +1,7 @@
+# Clifford School boarding room
+
+The [August 2020 dormitory gallery for 祈福英语实验学校](https://www.125school.com/xuexiao259/tuji/1392.html) is from a third-party admissions site. Its [empty room photograph](https://www.125school.com/Uploads/Images/Content/catid9/2020-08/5f2a7fbd8d164.jpg) is the guide for the first viewpoint. It shows three low cream beds, numbered footboards, pale cabinets with paired handles, patterned sheets, folded quilts at the head and pillows near the foot. The white lower wall has vertical joints. A portrait-format blue streetscape and a wider seascape hang above the beds. The other two pictures show the same bed frames and bedding.
+
+A [separate school profile](https://www.cnpp100.com/shop/16848.html) describes a six-place dormitory with air conditioning. The [school facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) shows dormitory exteriors with gridded windows and air conditioner units. Neither source identifies the room in the 2020 photograph.
+
+The model is a standalone illustration. It places a second row opposite the three photographed beds. The room dimensions, continuation of the furniture, door, light fixtures, air conditioner placement and window position are estimates. The scene makes no claim about present-day furnishings or a specific building, floor or room. The print and paintings are original procedural drawings inspired by the visible shapes and colours. No photographs, people or personal information are included in the model.

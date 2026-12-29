@@ -1,7 +1,7 @@
 // A single room owns these batches. Nothing here enters the estate's cells,
 // shadow map, collision grid, parked fleet or permanent texture cache.
 import * as T from './lib/three.module.min.js';
-import {Buf,lin} from './world.js';
+import {Buf,lin} from './mesh-buffer.js';
 
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 const V=(...p)=>new T.Vector3(...p);
@@ -35,7 +35,7 @@ export function makeSchoolRoom(draw,compact){
     return name;
   }
   function buf(m){
-    if(!batches.has(m))batches.set(m,new Buf(!!mats[m]?.map));
+    if(!batches.has(m))batches.set(m,new Buf(!!mats[m]?.map,compact));
     return batches.get(m);
   }
   const colors=new Map();
@@ -65,13 +65,24 @@ export function makeSchoolRoom(draw,compact){
   }
   function cyl(m,x,y,z,r,h,c,n=12,r1=r){
     const b=buf(m),col=color(c);
-    const p=(a,h,r)=>[x+Math.cos(a)*r,y+h,z+Math.sin(a)*r];
+    // Index two rings and the two flat caps separately. Share the cap
+    // centres and rim vertices instead of padding every wedge to a quad.
+    const start=b.nv;
+    const v=(dx,dy,dz,nx,ny,nz)=>b.v(x+dx,y+dy,z+dz,nx,ny,nz,0,0,...col);
+    v(0,0,0,0,-1,0);
+    v(0,h,0,0,1,0);
+    const slope=(r-r1)/h,scale=1/Math.hypot(1,slope);
     for(let i=0;i<n;i++){
-      const a=2*i*Math.PI/n,t=2*(i+1)*Math.PI/n;
-      const A=p(a,0,r),B=p(t,0,r),C=p(t,h,r1),D=p(a,h,r1);
-      b.quad(A,B,C,D,V(Math.cos((a+t)/2),(r-r1)/h,Math.sin((a+t)/2)).normalize().toArray(),uv,col);
-      b.quad(A,B,[x,y,z],[x,y,z],[0,-1,0],uv,col);
-      b.quad(D,C,[x,y+h,z],[x,y+h,z],[0,1,0],uv,col);
+      const a=2*i*Math.PI/n,X=Math.cos(a),Z=Math.sin(a);
+      v(r*X,0,r*Z,X*scale,slope*scale,Z*scale);
+      v(r1*X,h,r1*Z,X*scale,slope*scale,Z*scale);
+      v(r*X,0,r*Z,0,-1,0);
+      v(r1*X,h,r1*Z,0,1,0);
+    }
+    for(let i=0;i<n;i++){
+      const a=start+2+i*4,c=start+2+(i+1)%n*4;
+      if(r>0)b.tri(a,a+1,c,start,a+2,c+2);
+      if(r1>0)b.tri(c,a+1,c+1,start+1,c+3,a+3);
     }
   }
   function panel(m,x,y,z,w,h,yaw=0,tint='#ffffff',coords=uv){
@@ -104,7 +115,12 @@ export function makeSchoolRoom(draw,compact){
   return {scene,dispose(){
     for(const {geometry} of meshes)geometry.dispose();
     for(const m of new Set(Object.values(mats))){if(m.map)textures.add(m.map);m.dispose()}
-    for(const t of textures)t.dispose();
+    // WebKit can retain the backing store of a detached canvas long after
+    // a texture is gone. All these canvases are private to this room.
+    for(const t of textures){
+      t.dispose();
+      if(t.isCanvasTexture)t.image.width=t.image.height=0;
+    }
     scene.clear();
   }};
 }

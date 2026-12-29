@@ -42,12 +42,13 @@ export function graphicsProfile(renderer,coarse){
       sessionStorage.removeItem(compactKey);
     }catch{}
   }
-  try{sessionStorage.setItem(compact?compactKey:key,'1')}catch{}
+  function arm(){try{sessionStorage.setItem(compact?compactKey:key,'1')}catch{}}
+  arm();
   addEventListener('pagehide',clear);
   const samples=compact?0:[4,2].find(n=>[gl.RGBA16F,gl.DEPTH_COMPONENT24].every(format=>
     gl.getInternalformatParameter(gl.RENDERBUFFER,format,gl.SAMPLES)?.includes(n)))||0;
   const mobileSafari=appleTouch(navigator.userAgent,navigator.maxTouchPoints);
-  return {compact,hdr,maxSize,samples,clear,interrupted,mobileSafari};
+  return {compact,hdr,maxSize,samples,arm,clear,interrupted,mobileSafari};
 }
 
 export function qualityURL(mode){

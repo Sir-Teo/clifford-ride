@@ -1,3 +1,4 @@
+import {schoolDirectory} from '../school-directory.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {catalogue} from '../explore-places.js';
@@ -118,5 +119,18 @@ test('school searches expose the room tour without redirecting the field cameras
   for(const id of ['#upperschool','#lowerschool','#schoolgate','#administration']){
     const p=places.cameras.get(id);
     assert.equal(p.photo,id);assert.equal(p.tour,undefined);
+  }
+});
+
+test('indoor destinations share the school pin and leave ride starts and photo stops alone',()=>{
+  const school=places.search('祈福英语实验学校')[0];
+  for(const [id,en,zh] of schoolDirectory){
+    const hash='#school/'+id;
+    for(const query of ['Clifford School '+en,'祈福英校'+zh,'祈福英语实验学校'+zh,hash]){
+      const room=places.search(query)[0];
+      assert.equal(room?.tour,hash,query);
+      assert.deepEqual([room.x,room.z],[school.x,school.z]);
+      assert.ok(!room.photo&&!room.start&&!places.labels.includes(room));
+    }
   }
 });

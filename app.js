@@ -105,7 +105,7 @@ import {hedgeLift,hedgeWalk,hedgeBlocked} from './hedge-walk.js';
 import {parkWalk,parkCanopy,parkPlants,parkPaving,parkRoute,parkBranch,parkLift,parkCentre} from './park-walk.js';
 import {photoNames,photoLook,landmarkViews,landmarkLook,photoDaylight,cloudCover,gardenNames} from './photo-views.js';
 import {ensureRoundRect} from './canvas-compat.js';
-import {graphicsProfile,drawingRatio,qualityURL,resolutionController} from './graphics.js';
+import {drawingRatio,qualityURL,resolutionController} from './graphics.js';
 import {blocksMetroBParking} from './metro-b-approach.js';
 import {isVehicleShed} from './north-landmarks.js';
 import {compactGrounds} from './compact-grounds.js';
@@ -184,7 +184,8 @@ import {academyBlocked,academyLift} from './academy-site.js';
 import {dormCourtBlocked,dormCourtLift} from './dorm-court.js';
 import {dormBlocked,dormLift} from './academy-dorms.js';
 import {academyPlazaBlocked} from './academy-plaza.js';
-import {schoolLink,schoolTour} from './school-tour.js';
+import {schoolArrival,schoolLink,schoolTour} from './school-tour.js';
+import {yardLanding} from './lower-court.js';
 import {academyLook} from './academy-ride.js';
 import {enterRamp,tunnelStep} from './hongfu-route.js';
 import {jinshanVerge,jinshanVergeAt} from './jinshan-verge.js';
@@ -343,7 +344,8 @@ import {shower,showerLight,rainClouds} from './showers.js';
 import {rainField} from './rain-field.js';
 import {wetRoads} from './wet-road.js';
 import {rainSound} from './rain-sound.js';
-import {makePost} from './post.js';
+import {display} from './ride-display.js';
+import {bookmark} from './bookmark.js';
 import {streetSky} from './street-sky.js';
 import {atFuyiBed} from './fuyi-median.js';
 import {gateCircle,circlePlants} from './gate-roundabout.js';
@@ -418,7 +420,7 @@ async function readMap(response) {
 }
 // Check WebGL before downloading the whole map.
 ensureRoundRect();
-let R, D;
+let D;
 let graphicsLost=false;
 const graphicsError=()=>Object.assign(new Error('WebGL context lost'),{rideStage:'context'});
 const checkGraphics=()=>{if(graphicsLost||R.getContext().isContextLost())throw graphicsError()};
@@ -429,12 +431,7 @@ $('view').addEventListener('webglcontextlost',event=>{
   graphicsLost=true;
   window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:graphicsError()}));
 });
-try {
-  R=new T.WebGLRenderer({canvas:$('view'),antialias:false,powerPreference:'high-performance'});
-} catch (error) {
-  throw Object.assign(new Error('WebGL 2 unavailable',{cause:error}),{rideStage:'webgl'});
-}
-const graphics=graphicsProfile(R,touch),{compact,hdr,maxSize}=graphics;
+const {R,PO,cam,graphics}=display($('view'),touch),{compact,hdr,maxSize}=graphics;
 enableStaticSpans(R);
 const activeKey='clifford-ride-active';
 let mapZoom=1.2;
@@ -527,7 +524,7 @@ const step=async p=>{
 // ---------- renderer
 const resolution=resolutionController();
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NoToneMapping;W.setAniso(Math.min(compact?2:8,R.capabilities.getMaxAnisotropy()));
-const S=new T.Scene(),cam=new T.PerspectiveCamera(62,1,.12,9000),PO=makePost(R,cam,reduced,graphics);S.matrixAutoUpdate=false;S.fog=new T.FogExp2(0xc8d6dc,.0005);
+const S=new T.Scene();S.matrixAutoUpdate=false;S.fog=new T.FogExp2(0xc8d6dc,.0005);
 const sun=new T.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapSize.setScalar(compact?1024:touch?2048:4096);sun.shadow.bias=-.0004;S.add(sun,sun.target);const hemi=new T.HemisphereLight(0xffffff,0x6f7350,.6);S.add(hemi);
 // Draw the sky at far depth after solid geometry. The depth test skips
 // cloud and haze shading behind buildings, roads and tree silhouettes.
@@ -1969,7 +1966,8 @@ function land(x,z,h){
       h=Math.atan2(A-a,b-B)+(x>(a+A)/2?Math.PI:0);
     }
   }
-  const start=parkPaving(x,z)||lakePath(x,z)?{x,z,h:h??Math.PI}:springGuide?.start(x,z,h)??landing(x,z,h);
+  const paved=parkPaving(x,z)||lakePath(x,z)||D.academy&&yardLanding(x,z);
+  const start=paved?{x,z,h:h??Math.PI}:springGuide?.start(x,z,h)??landing(x,z,h);
   if(start)placeBike(start);
 }
 function safeStart(start){
@@ -2160,15 +2158,6 @@ document.fonts?.addEventListener('loadingdone',()=>{
 // A few POIs land on the far side of the landmark when snapped to
 // the closest street. Face the entrance, preserving the actual map pin.
 const pinStarts={'祈福湖':'#lakewalk','千色园':'#parkride','祈福大道正门':'#maingate','市广路站':'#metrob','祈福水上世界':'#club','祈福名都':'#mingduentry'};
-function bookmark(hash){
-  if(location.hash===hash)return;
-  if(/^https?:$/.test(location.protocol))
-    history.replaceState(history.state,'',hash||location.pathname+location.search);
-  // A file tab can change its fragment without loading a new document.
-  // Replace the current entry so Back returns to the comparison page.
-  else if(location.protocol==='file:')location.replace(hash||'#');
-  else location.hash=hash;
-}
 const menu=mapControls($,pins,({x,z,zh,hash},source)=>{
   if(fly || mode!=='air')return;
   audio();
@@ -2204,7 +2193,7 @@ function ui(){
   panUI();
   for(const id of ['placeSchool','photoSchool','rideSchool'])$(id).textContent=lang==='zh'?'参观英校':'School tour';
   $('placeSchool').hidden=!D.academy;
-  $('photoSchool').hidden=!D.academy||!['#administration','#upperschool','#lowerschool','#schoolgate'].includes(stopHash);
+  $('photoSchool').hidden=!D.academy||!['#administration','#upperschool','#lowerschool','#arcadeyard','#schoolgate'].includes(stopHash);
   $('photoViews').textContent=lang==='zh'?'实景视角':'Photo views';
   if(inPhotos)$('gardenStop').querySelector('b').textContent=lang==='zh'?'祈福新邨 · 实景视角':'Clifford Estates';
   $('gardenRide').textContent=stopHash&&inPhotos?(lang==='zh'?'附近骑行':'Ride nearby'):stopHash&&schoolStop?(lang==='zh'?'沿校外骑行':'Ride past school'):stopHash?(lang==='zh'?'骑行康怡三街':'Ride 3rd Street'):lang==='zh'?'骑行十八街':'Ride 18th Street';
@@ -2277,7 +2266,8 @@ const tour=schoolTour({$,PO,compact,bookmark,resetInput,language:()=>lang,
 for(const id of ['placeSchool','photoSchool','rideSchool'])$(id).onclick=()=>{
   if(fly||paused||!D.academy)return;
   menu.closePlaces();
-  tour.open(stopHash==='#lowerschool'?1:0);
+  const first=schoolArrival(stopHash||location.hash,id==='rideSchool'?bike:null);
+  tour.open(...schoolLink('#school/'+first));
 };
 let paused=false;
 function pause(v) {

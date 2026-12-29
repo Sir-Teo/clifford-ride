@@ -262,8 +262,11 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
 .roomBar,.roomTitle,#schoolTour #leaveRoom,#schoolNote{background:#113d35f2;box-shadow:0 2px 12px #12271f29;border:1px solid #fff3}
 #schoolTour button:hover,#schoolTour #leaveRoom:hover{background:#2a6b5a}
 #schoolTour svg{width:24px;height:24px;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;fill:none}
-.roomTitle{border-radius:17px;padding:8px 12px 5px;position:relative}
-.roomTitle::after{content:"";position:absolute;right:16px;bottom:19px;width:6px;height:6px;border:solid #cfecdc;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+.roomTitle{border-radius:17px;padding:8px 6px 5px 10px;display:flex;align-items:center;min-width:0}
+.roomTitle label{position:relative;min-width:0}
+#roomCount{margin-inline-start:10px;font-weight:400;color:#c7ddce;font-variant-numeric:tabular-nums}
+#schoolTour #nextRoom{margin-left:4px;border-left:1px solid #ffffff36;border-radius:0 11px 11px 0}
+.roomTitle label::after{content:"";position:absolute;right:6px;bottom:15px;width:6px;height:6px;border:solid #cfecdc;border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
 #roomSchool{display:block;font-weight:600;font-size:12px;letter-spacing:.035em;color:#b4e6cd;margin-left:4px}
 #roomName{appearance:none;padding:0 20px 0 4px;font:600 17px/1.4 Outfit,"PingFang SC",sans-serif;max-width:100%;min-height:32px;background:transparent;border:none;color:white;cursor:pointer}
 #roomName option{background:#123b31}
@@ -275,6 +278,10 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
 @media(max-width:420px){
   #roomName{font-size:14px}
   #schoolNote{font-size:11px}
+}
+@media(max-width:365px){
+  #schoolTour #nextRoom{display:none}
+  #roomName{font-size:13px}
 }
 @media(max-height:440px){
   #schoolTour footer{display:flex;justify-content:center;bottom:max(6px,env(safe-area-inset-bottom))}
@@ -290,8 +297,10 @@ body:has(#schoolTour[open])>:not(#schoolTour,#view,#load){visibility:hidden}
   <div id="roomDrag" tabindex="0" role="application"></div>
   <header>
     <div class="roomTitle">
-      <small id="roomSchool"></small>
-      <select id="roomName"></select>
+      <label><small id="roomSchool"><span id="schoolName"></span><span id="roomCount"></span></small>
+        <select id="roomName"></select>
+      </label>
+      <button id="nextRoom" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m8 6 6 6-6 6M18 6v12"/></svg></button>
     </div>
     <button id="leaveRoom" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
   </header>
@@ -564,6 +573,11 @@ async function start(){
     throw Object.assign(new Error('WebGL 2 unavailable'),{rideStage:'webgl'});
   }
   if(cameraOrigin)addEventListener('pagehide',clearCamera,{once:true});
+  if(location.hash.startsWith('#school/')&&!window.claude?.hot){
+    const {visitSchool}=await import('./school-entry.js');
+    await visitSchool(screen);
+    refreshLinks();
+  }
   return import('./app.js');
 }
 start().catch(showFailure);

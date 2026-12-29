@@ -36,10 +36,32 @@ const tag=apple?'webkit':quality;
     await open('#school/classroom/2');
     const dialog=p.locator('#schoolTour');
     assert.ok(await dialog.isVisible());
-    assert.equal((await info()).view,'2 / 5');
-    assert.equal(await p.locator('#roomSchool').innerText(),apple?'祈福英语实验学校':'Clifford School');
+    assert.equal((await info()).view,'2 / 7');
+    assert.equal(await p.locator('#schoolName').innerText(),apple?'祈福英语实验学校':'Clifford School');
     const rooms=await p.locator('#roomName option').evaluateAll(list=>list.map(t=>t.value));
     assert.ok(rooms.includes('library')&&rooms.includes('classroom')&&rooms.includes('hall'));
+    const isolated=await p.evaluate(()=>{
+      window.schoolRenderer=ride.R;
+      return [ride.mode,performance.getEntriesByType('resource').filter(e=>/\/(world\.(json|js)|app\.js|models\/|tex\/)/.test(e.name)).map(e=>e.name)];
+    });
+    assert.deepEqual(isolated,['school',[]]);
+    assert.ok(['stacks','lower','theatre','clinic','boarding','science','atrium','calligraphy'].every(name=>rooms.includes(name)));
+    // A rapid tour can exhaust WebKit's history write allowance.
+    await p.evaluate(()=>{
+      const original=history.replaceState;
+      history.replaceState=function(){
+        history.replaceState=original;
+        throw new DOMException('Rate limited','SecurityError');
+      };
+    });
+    await p.locator('#nextRoom').click();
+    assert.equal((await info()).hash,'#school/lower');
+    await p.keyboard.press('[');
+    assert.equal((await info()).hash,'#school/classroom');
+    await p.keyboard.press('[');
+    assert.equal((await info()).hash,'#school/'+rooms.at(-1));
+    await p.keyboard.press(']');
+    assert.equal((await info()).hash,'#school/classroom');
     const first={};let views=0;
     for(let n=0;n<2;n++)for(const id of rooms){
       await p.selectOption('#roomName',id);
@@ -79,8 +101,20 @@ const tag=apple?'webkit':quality;
       await p.setViewportSize({width:844,height:390});
       await p.waitForTimeout(320);await snap('landscape');
     }
+    await p.evaluate(()=>{
+      const observer=new MutationObserver(()=>{
+        const back=document.querySelector('#load');
+        if(!back)return;
+        window.backScreen=back;
+        observer.disconnect();
+      });
+      observer.observe(document.body,{childList:true});
+    });
     await p.keyboard.press('Escape');
     await p.waitForFunction(()=>!document.querySelector('#schoolTour').open&&location.hash==='#courtyard');
+    await p.waitForFunction(()=>window.ride&&ride.mode!=='school'&&!document.querySelector('#load'));
+    assert.ok(await p.evaluate(()=>ride.R===window.schoolRenderer));
+    assert.deepEqual(await p.evaluate(()=>Array.from(window.backScreen.querySelectorAll('[data-mode="map"],[data-mode="compact"]'),l=>l.hash)),['#courtyard','#courtyard']);
     await frame();await snap('return');
     assert.ok((await info()).calls>45);
     await p.click('#bPlaces');
@@ -100,21 +134,26 @@ const tag=apple?'webkit':quality;
     assert.deepEqual(await bike(),position);
     await p.click('#leaveRoom');await frame();
     assert.equal((await info()).hash,'#schoolcourt');
+    await p.evaluate(()=>ride.hop(305,-91.2,Math.PI));
+    await p.click('#rideSchool');
+    assert.equal((await info()).hash,'#school/atrium');
+    await p.click('#leaveRoom');await frame();
     assert.equal((await info()).error,0);
     assert.deepEqual(errors,[]);
     url.searchParams.set('quality','explore');
     url.hash='#explore/255/-156/3';
     await p.goto(url.href,{waitUntil:'domcontentloaded'});
     await p.waitForSelector('#load',{state:'detached'});
-    await p.fill('#mapSearch',apple?'参观英校':'Clifford School');
+    await p.fill('#mapSearch',apple?'祈福英校校医室':'Clifford School Upper Elementary library');
     await p.keyboard.press('Enter');
     await p.waitForSelector('#mapPhoto');
     assert.ok((await p.locator('#mapPhoto').textContent()).includes(apple?'参观英校':'School tour'));
     await snap('map');
     await p.click('#mapPhoto');
-    await p.waitForURL(u=>u.hash==='#school/classroom');
+    const target=apple?'#school/clinic':'#school/stacks';
+    await p.waitForURL(u=>u.hash===target);
     await p.waitForFunction(()=>window.ride&&document.querySelector('#schoolTour')?.open&&!document.querySelector('#load'));
-    assert.equal((await info()).hash,'#school/classroom');
+    assert.equal((await info()).hash,target);
     assert.deepEqual(errors,[]);
     console.log(tag,views,'views, two room cycles and ride return passed');
   }finally{await browser.close()}

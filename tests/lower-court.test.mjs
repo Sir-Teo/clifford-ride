@@ -4,7 +4,7 @@ import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {rideStart} from '../ride-starts.js';
 import {academyLift,academyWall} from '../academy-site.js';
-import {makeLowerCourt} from '../lower-court.js';
+import {makeLowerCourt,yardLanding} from '../lower-court.js';
 
 W.setData(data);
 W.prepRoads();
@@ -69,4 +69,16 @@ test('the ride stays on the paved strip between the two inner arcades',()=>{
     assert.ok(!W.inside(p,a,b));
     for(const c of collisions)assert.ok(Math.hypot(a-c.x,b-c.z)>Math.hypot(c.w,c.d)/2+.6);
   }
+});
+
+test('the aerial Ride button can place a bike on the play yard clear of the arcade piers',()=>{
+  const start=rideStart('#yardride');
+  assert.ok(yardLanding(start.x,start.z));
+  for(let x=294;x<=316;x+=.5)for(let z=-96;z<=-71;z+=.5){
+    if(!yardLanding(x,z))continue;
+    assert.equal(academyLift(x,z,W.ground),.081);
+    assert.ok(!W.inside(p,x,z));
+    for(const c of collisions)assert.ok(Math.hypot(x-c.x,z-c.z)>Math.hypot(c.w,c.d)/2+.6);
+  }
+  assert.ok(!yardLanding(295,-77)&&!yardLanding(312,-74.1));
 });

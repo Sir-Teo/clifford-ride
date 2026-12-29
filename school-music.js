@@ -179,7 +179,16 @@ function workDesk(W,b,shadow){
   b(x-.402,.736,z,.022,.042,1.391,steel);
   b(x,.106,z-.497,.606,.603,.279,trim);
   b(x-.362,.108,z-.486,.043,.614,.328,'#bdc0b9');
-  for(const y of [.193,.631])cyl('plain',x-.391,y,z-.487,.027,.058,ink,9);
+  // The two round fittings on the drawer face look out across the rug.
+  const front=W.buf('plain');
+  for(const y of [.221,.659]){
+    const first=front.nv;
+    for(let i=0;i<12;i++){
+      const a=i*pi/6;
+      front.v(x-.385,y+.03*Math.cos(a),z-.487+.03*Math.sin(a),-1,0,0,0,0,...W.lin(ink));
+    }
+    for(let i=1;i<11;i++)front.tri(first,first+i,first+i+1);
+  }
   // Red paper tray with a handle, binder clips and a small potted cutting.
   b(x-.082,.804,z-.46,.323,.114,.32,'#bc3938');
   b(x-.082,.919,z-.46,.302,.004,.301,'#922f2b');
@@ -206,13 +215,14 @@ function workDesk(W,b,shadow){
   b(2.493,.526,v,.032,.192,.362,pearl);
   b(3.259,.674,.663,.311,.123,.445,'#a97947');
   for(let i=0;i<7;i++)cyl('plain',3.26,.789,.5+i*.052,.024,.056+.044*Math.cos(i),'#dca554',7);
+  shadow(2.969,1.983,.296,.296,.37);
   plant(W,2.969,.001,1.983,.974);
 }
 
 function shelving(W,b,shadow){
   // Two open bookcases flank the window. Alternate ring binders, cases,
   // empty shelf space and stacked boxes with recessed label holders.
-  for(const [i,x,z,yaw] of [[0,3.41,4.201,-pi/2],[1,3.038,7.357,pi]]){
+  for(const [i,x,z,yaw] of [[0,3.41,4.27,-pi/2],[1,3.038,7.357,pi]]){
     const c=Math.cos(yaw),s=Math.sin(yaw),wide=1.039;
     const p=(u,v)=>[x+u*c+v*s,z-u*s+v*c];
     const board=(u,y,v,w,h,d,col=trim)=>{

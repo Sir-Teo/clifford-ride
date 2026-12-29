@@ -30,13 +30,13 @@ jobs:
           cp -R index.html dqu.html tour.html layout.html *.js lib data models tex site/
           mkdir site/media
           cp media/ride-*.mp3 site/media/
-      # Collapse the transitive module graph into one request per entry.
+      # Share the renderer between direct school links and the full ride.
       # Keep the source modules for standalone builds and the other pages.
-      - name: Bundle the interactive ride and WebGL-free map
+      - name: Bundle the ride, indoor tour and WebGL-free map
         run: |
-          npx --yes esbuild@0.25.12 app.js tools/pages/map-ride.js --bundle --define:PACKED_SURVEY=true --charset=utf8 --minify --keep-names --format=esm --entry-names='[name]' --outdir=site/bundles
+          npx --yes esbuild@0.25.12 app.js school-entry.js tools/pages/map-ride.js --bundle --splitting --define:PACKED_SURVEY=true --charset=utf8 --minify --keep-names --format=esm --entry-names='[name]' --outdir=site/bundles
           node tools/pages/pack.mjs site/bundles
-          sed -i "s|import('./app.js')|import('./bundles/app.js?v=${GITHUB_SHA}')|;s|import('./map-ride.js')|import('./bundles/map-ride.js?v=${GITHUB_SHA}')|" site/index.html
+          sed -i "s|import('./app.js')|import('./bundles/app.js?v=${GITHUB_SHA}')|;s|import('./school-entry.js')|import('./bundles/school-entry.js?v=${GITHUB_SHA}')|;s|import('./map-ride.js')|import('./bundles/map-ride.js?v=${GITHUB_SHA}')|" site/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
