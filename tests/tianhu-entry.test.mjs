@@ -4,6 +4,7 @@ import * as W from '../world.js';
 import {Texture} from '../lib/three.module.min.js';
 import data from '../data/world.json' with {type:'json'};
 import {horizonCourt,horizonPlants,horizonBed} from '../tianhu-entry.js';
+import {parkClears} from '../horizon-parking.js';
 import {horizonPalm} from '../street-trees.js';
 
 W.setData(data);
@@ -51,7 +52,7 @@ for(const compact of [true,false])test('the Horizon sign on 687 and basin on 240
   assert.ok(night.some(([m,l])=>m===mats.horizonName&&l>0&&l<.5));
 });
 
-test('only planted palms receive the new fan crowns on the approach, island and 湖畔路',()=>{
+test('only planted palms receive fan crowns on the approach, frontage and 湖畔路',()=>{
   const plants=[];
   horizonPlants(plants);
   const palms=plants.filter(t=>t.k===1);
@@ -60,6 +61,7 @@ test('only planted palms receive the new fan crowns on the approach, island and 
   assert.equal(strip.length,4);
   assert.ok(strip.every(t=>t.z>98&&horizonBed(t.x,t.z)&&W.roadGap(t.x,t.z)>3.6));
   for(const t of palms){
+    assert.ok(Math.hypot(t.x-1307.48,t.z-189.54)>10);
     assert.ok(horizonPalm(t));
     assert.ok(!horizonPalm({x:t.x,z:t.z}));
     assert.ok(W.roadGap(t.x,t.z)>.6);
@@ -68,4 +70,19 @@ test('only planted palms receive the new fan crowns on the approach, island and 
   assert.ok(!horizonPalm(sample));
   assert.ok(horizonPalm({...sample,hupanPlanter:true}));
   assert.ok(!horizonPalm({...sample,hupanPlanter:true,x:170.1}));
+});
+
+test('the three blue roundabout faces stay on the hedge and leave the inner walk open',()=>{
+  assert.ok(parkClears({x:1308.9,z:180.6,k:3}));
+  assert.ok(!parkClears({x:1317.3,z:204.2,k:3}));
+  for(const compact of [false,true]){
+    const b=court(compact).batches.plain,arms=new Set();
+    for(let i=0;i<b.nv;i++){
+      if(b.C[i*4+2]<.25*32768||b.C[i*4]>.02*32768)continue;
+      const x=b.P[i*3]-1307.48,z=b.P[i*3+2]-189.54;
+      assert.ok(Math.hypot(x,z)<6.65&&x*b.N[i*4]+z*b.N[i*4+2]>820);
+      arms.add(z<0?'north':x<0?'west':'east');
+    }
+    assert.equal(arms.size,3);
+  }
 });

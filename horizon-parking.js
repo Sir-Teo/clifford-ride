@@ -118,6 +118,9 @@ export function parkCut(x,z,i){
   return t>1.96&&t<2.75&&rows.some(([a,b])=>s>=a&&s<=b);
 }
 export function parkClears({x,z,k}){
+  // The northern island has a white sign on the hedge. A generated
+  // lamp at the kerb would bisect the narrow inner walk on the 687 side.
+  if(k===3&&x===1308.9&&z===180.6)return true;
   if(k>2)return false;
   if(rampWalkLift(x,z)||flagClear(x,z)||fernLift(x,z)||threeLift(x,z)||limeClear(x,z)||shadeClear(x,z)||
     westCourtClear(x,z)||eightClear(x,z)||exitClear(x,z))return true;

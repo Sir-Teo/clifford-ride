@@ -379,7 +379,7 @@ import {trafficSound,roadNoise,driveSound} from './traffic-sound.js';
 import {lawnPlay} from './school-lawn-play.js';
 import {carAccess} from './car-access.js';
 import {makePlayerCar} from './player-car.js';
-import {driver,schoolDrive} from './player-drive.js';
+import {driver,drivingWater,schoolDrive} from './player-drive.js';
 import {dashboard} from './player-dashboard.js';
 import {directions} from './school-directions.js';
 import {createWalker} from './foot-avatar.js';
@@ -1962,7 +1962,7 @@ const driving=driver({access,
     return false;
   },model:makePlayerCar({S,CARS}),nearRoad,clearFoot,
   blocked:(x,z)=>D.mingwang&&mingwangStairs(x,z)||blocked(x,z),
-  inWater:W.inWater,ground,lift,surf,veh,trafficOffset:laneOffset});
+  inWater:drivingWater(W,nearRoad),ground,lift,surf,veh,trafficOffset:laneOffset});
 const dash=dashboard();
 const headlights=()=>Math.max(TIMES[time].n,weather.rain.value*.65);
 const follow=followCamera((x,z,eye)=>{
@@ -2962,6 +2962,10 @@ function hud(){
     const reverse=Math.cos(player.h-player.tunnel.h)<0;
     const metres=Math.round(reverse?player.tunnel.s:W.tunnel.length-player.tunnel.s);
     t=(lang==='zh'?(reverse?'鸿福路':'金山大道方向'):(reverse?'Hongfu Rd':'Towards Jinshan Ave'))+' · '+metres+(lang==='zh'?' 米':' m');
+  }else if(n?.r.i===717&&n.e<.5){
+    [nm,t]=lang==='zh'?['烧烤园入口桥','祈福湖']:['BBQ Garden bridge','Clifford Lake'];
+  }else if(n?.r.i===713&&n.e<.5&&z>601&&z<675){
+    [nm,t]=lang==='zh'?['东岸步道','祈福湖']:['East shore walk','Clifford Lake'];
   }else if(D.shore&&x>1296&&x<1319&&z>181&&z<213.6){
     // The glass atrium sits outside the tower polygon and closer
     // to the Elite Kindergarten pin than to the centre of Tianhu.

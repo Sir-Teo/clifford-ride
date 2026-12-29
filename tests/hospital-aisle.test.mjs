@@ -70,3 +70,22 @@ test('two marked rows and the return remain clear of trees and support all 64 wh
   }
   paved(points);
 });
+
+test('the 603 return has a continuous car-width line past the backs of the bays',()=>{
+  const r=W.roads[603];
+  // The centreline passes close to parked bumpers. Probe a 2.1 m
+  // wide sedan on the same 85 cm offset used in the driving check.
+  for(let d=152;d<184;d+=.1){
+    const [X,Z,u,v]=W.at(r,d);
+    const x=X-.85*v,z=Z+.85*u;
+    for(const q of items){
+      const a=q.x-x,b=q.z-z;
+      if(a*a+b*b>36||q.k===2)continue;
+      if(q.k===4){
+        const c=Math.cos(q.s),s=Math.sin(q.s);
+        const side=Math.max(0,Math.abs(a*c-b*s)-.94),end=Math.max(0,Math.abs(a*s+b*c)-2.4);
+        assert.ok(Math.hypot(side,end)>1.05,[d,q.x,q.z].join());
+      }else assert.ok(Math.hypot(a,b)>1.25,[d,q.x,q.z].join());
+    }
+  }
+});

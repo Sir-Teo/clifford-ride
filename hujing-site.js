@@ -120,7 +120,28 @@ export function hujingModel(data,ground){
   const buildings=sceneBuildings(data).filter(b=>!removed.has(b));
   for(const s of sites)buildings.push([0,4,1,'',s.p.flat().map(v=>10*v),0]);
   for(const s of hujingNorth)buildings.push([0,3,1,'',s.p.flat().map(v=>10*v),2]);
-  return {...data,hujing:{sites,removed,buildings}};
+  return {...data,...medianOpening(data),hujing:{sites,removed,buildings}};
+}
+// On 祈福大道 the angled rows stop either side of the drive. Retain the
+// original cars in spare stalls on the same 2.9 m pitch, including the
+// single diagonal car whose painted bay extended onto the outbound lane.
+function medianOpening({items,bays,roads}){
+  if(!items||!bays||roads[21]?.[5].join()!=='-1230,4782,-2335,4786'||
+    roads[619]?.[5].join()!=='-2335,4888,-1230,4883')return;
+  const moved=new Map(),row=new Map();
+  for(const t of items)if(t[2]===4&&t[0]>=-1449&&t[0]<=-1349&&t[1]>=4284&&t[1]<=5299)
+    row.set(t[0]*10000+t[1],t);
+  for(const [x,z,X,Z] of [
+    [-1349,4748,-1349,4284],[-1349,4806,-1349,4690],
+    [-1349,4835,-1349,5212],[-1349,4864,-1349,5299],
+    [-1449,4748,-1449,5009],[-1449,4806,-1449,5038],[-1449,4922,-1449,5154],
+    [-1410,4854,-1449,4313]
+  ]){
+    const car=row.get(x*10000+z);
+    if(!car||row.has(X*10000+Z))return;
+    moved.set(car,[X,Z,4,X===-1449?116:-115]);
+  }
+  return {items:items.map(t=>moved.get(t)??t),bays:bays.filter(([x,z])=>x!==-1410||z!==4854)};
 }
 function hujingStreetsChanged(data){
   return hujingRoads.some(i=>data.roads?.[i]?.[1]!== (i===647?8.5:5.5))||

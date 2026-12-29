@@ -13,12 +13,12 @@ export const ends=[
 ];
 
 export function climbCars(r){
-  // The service drive narrows between the dark blue and black cars.
-  // Each is kept on the concrete with a rideable gap down the middle.
+  // Leave one marked space between the opposing rows. A sedan needs
+  // this distance to swing across from the black car to the blue one.
   return [
     [320.11,1.88,0,[.51,.439,.347]],
     [326.11,1.88,0,[.022,.019,.022]],
-    [331.53,-1.88,1,[.015,.026,.075]],
+    [337.84,-1.88,1,[.015,.026,.075]],
     [344.25,-1.87,0,[.502,.524,.554]]
   ].map(([d,t,parkModel,c])=>{
     const [x,z,s]=point(r,d,t);

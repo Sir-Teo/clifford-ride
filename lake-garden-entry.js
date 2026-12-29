@@ -48,3 +48,44 @@ export function gardenEntry({ground,box,cyl,sign,solid}){
   box('plain',X-.108,h+1.731,Z+.144,.354,.354,.096,'#2f7884',angle,0,Math.PI/4);
   solid(X,Z,.755,.09,angle);
 }
+
+// Looking west past booth 55, the rail rises behind the truck.
+// Leave the central part of the line of control posts open for play.
+export function gardenBridge({ground,box,cyl,beam,V,walls}){
+  const yaw=Math.atan2(63.5,-9.4),u=Math.sin(yaw),v=Math.cos(yaw);
+  const rail='#555550',dark='#333c39';
+  function point(d,o){
+    const x=495+d*u-o*v,z=607.2+d*v+o*u;
+    return [x,z,ground(x,z)];
+  }
+  for(const side of [-1,1]){
+    const lateral=side*3.08;
+    const [x,z]=point(8,lateral),[X,Z]=point(38,lateral);
+    walls.push([x,z,X,Z]);
+    // Straight run along the uniform grade. Keep the opening at path 713.
+    for(let i=0;i<=15;i++){
+      const [a,b,y]=point(8+i*2,lateral);
+      box('metal',a,y+.135,b,.068,1.084,.068,dark,yaw);
+      box('metal',a,y+.176,b,.141,.078,.141,rail,yaw);
+    }
+    for(const h of [.57,1.221]){
+      const end=d=>{
+        const [a,b,y]=point(d,lateral);
+        return V(a,y+h,b);
+      };
+      beam('metal',end(8),end(38),.064,.064,h>1?'#969183':rail);
+    }
+    const [a,b,y]=point(38.35,side*2.39);
+    cyl('metal',a,y+.074,b,.052,.878,rail,8);
+    cyl('metal',a,y+.952,b,.057,.037,'#c2bda8',8);
+    const [c,d]=point(38.35,lateral);
+    walls.push([a,b,c,d]);
+    if(side<0){
+      // A short notice board beside the inner corner, illegible in 2017.
+      box('metal',c,y+.106,d,.063,1.42,.063,dark,yaw);
+      box('metal',c,y+1.291,d,.733,.363,.045,dark,yaw);
+      box('plain',c+u*.026,y+1.32,d+v*.026,.68,.301,.018,'#d7d1b6',yaw);
+      box('plain',c+u*.038,y+1.539,d+v*.038,.584,.026,.009,'#8f4f3f',yaw);
+    }
+  }
+}

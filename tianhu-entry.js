@@ -156,6 +156,38 @@ function basin({ground,buf,walls,cyl,lin}){
   }
 }
 
+// The approach and both ends of 241 have an outward-facing roundel
+// planted in the hedge. Keep the white backs visible across the water.
+function islandSigns({buf,ground,cyl,lin}){
+  const b=buf('plain',X,Z),white=lin('#ebece7'),blue=lin('#174999'),back=lin('#bcc2be');
+  for(const [dx,dz] of [[.14,-1],[1,.65],[-1,.62]]){
+    const length=Math.hypot(dx,dz),s=dx/length,c=dz/length,x=X+6.49*s,z=Z+6.49*c;
+    const y=ground(x,z)+2.31;
+    cyl('metal',x,y-2.39,z,.042,2.821,'#eef1ec',7);
+    const vertex=(u,h,d,tint,side=1)=>b.v(x+c*u+s*d,y+h,z-s*u+c*d,s*side,0,c*side,u,h,...tint);
+    // A pale rim and a blue centre with three circular arrows. Use
+    // indexed triangles rather than a separate texture and draw call.
+    for(const [r,d,tint,side] of [[.382,.049,back,-1],[.382,.067,white,1],[.351,.073,blue,1]]){
+      const centre=vertex(0,0,d,tint,side),first=centre+1;
+      for(let j=0;j<20;j++){
+        const angle=tau*j*side/20;
+        vertex(r*Math.cos(angle),r*Math.sin(angle),d,tint,side);
+      }
+      for(let j=0;j<20;j++)b.tri(centre,first+j,first+(j+1)%20);
+    }
+    const mark=(a,r)=>vertex(Math.cos(a)*r,Math.sin(a)*r,.081,white);
+    for(let j=0;j<3;j++){
+      const a=j*tau/3+.15;
+      let p=mark(a,.19),q=mark(a,.246);
+      for(let k=1;k<=4;k++){
+        const u=mark(a+k*.328,.19),v=mark(a+k*.328,.246);
+        b.tri(p,q,v);b.tri(p,v,u);p=u;q=v;
+      }
+      b.tri(mark(a+1.28,.129),mark(a+1.28,.306),mark(a+1.84,.216));
+    }
+  }
+}
+
 // A clipped hedge on the rise beside the vestibule. Follow the slope
 // at the front and rear separately so the downhill roots remain buried.
 function border({buf,ground,lin},x,X,z,w){
@@ -185,12 +217,13 @@ export function horizonCourt(env){
   palmStrip(env);
   marker(env);
   basin(env);
+  islandSigns(env);
   border(env,1286.44,1304.14,212.29,.44);
   border(env,1310.21,1327.58,212.56,.44);
 }
 
 export function horizonPlants(plants){
-  for(const [x,z,s] of [[1303.33,184.95,.93],[1313.30,187.36,1.01],
+  for(const [x,z,s] of [[1297.12,210.53,.93],[1317.48,210.67,1.01],
     [1301.10,210.36,.82],[1313.85,210.32,.87]]){
     plants.push({x,z,k:1,s,horizonEntry:true});
   }

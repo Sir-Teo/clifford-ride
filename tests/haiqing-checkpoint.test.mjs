@@ -15,7 +15,15 @@ test('the four open Watermark leaves and raised barriers clear both entrance dri
     walls,mats,tx:()=>null,cv:()=>[{},new Proxy({},{get:()=>()=>{}})]});
   assert.equal(faces.filter(([m])=>m==='haiqingScroll').length,4);
   assert.equal(Object.keys(mats).length,1);
-  assert.equal(walls.length,10);
+  assert.equal(walls.length,13);
+  assert.equal(boxes.filter(([,x,,,w])=>x===-710.21&&w===.408).length,3);
+  assert.equal(faces.filter(([m])=>m==='hedge').length,14);
+  const tracks=faces.filter(([m,,,,,,c])=>m==='plain'&&c==='#4d4842');
+  assert.equal(tracks.length,40);
+  for(const [,p,q,r] of tracks){
+    const u=q.map((v,i)=>v-p[i]),v=r.map((v,i)=>v-p[i]);
+    assert.ok(u[2]*v[0]>u[0]*v[2]);
+  }
   assert.ok(boxes.length*12+faces.length*2<=1200);
   const zones=[W.pts(data.estate[0]),W.pts(data.zones[3][3])];
   for(const [,x,y,z,w,h,d] of boxes){

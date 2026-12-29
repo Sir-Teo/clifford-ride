@@ -18,3 +18,9 @@ The earlier estimated straight rail moves 53 cm north to z 526.49 and its four p
 ## Checks
 
 After regenerating the map, run `node --test tests/kornville-pool.test.mjs tests/kangyi-stone.test.mjs tests/fuyi-court.test.mjs tests/map-snapshot.test.mjs`. The checks compare the water mesh with the saved map, test the hole in the paving and terrain clearance, and sample solid edges against the travel lanes. The local ride trial covered both directions at 0 and ±0.69 m on 476, 477 and 1102, plus the adjacent sections of 224 and 649, in both graphics modes.
+
+## Orange cabinet beside the outbound drive
+
+[Look south from road 477](../index.html#survey/-509/522/154/-1/63/1.71). The [oblique view on 3 May 2017](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705031015098039B&from=PC), [lower panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705031015098039B&from=PC) and [side view by the pool](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705031015116449B&from=PC) show an orange cabinet against the outside of the railing, close to the yellow teeth. The game fits it between two piers at (−511.14, 526.20). Its shallow depth, panel seams, vents and small plates are estimates. The inscriptions and function remain unresolved. Ten boxes share existing materials and add 120 triangles.
+
+The [pool test](../tests/kornville-pool.test.mjs) keeps the full cabinet footprint outside the road edge. In both Chromium and touch WebKit, the 265 m walk from the exit to the fountain, around 453 and back cleared the new cabinet. The largest step was 15.5 mm. A sedan also followed the bend from the inner drive past the teeth, and separately covered 116 m of the circle. The gate cameras stop at the boulevard. The [fountain views](kornville-ring.md) remain the evidence for the inner bend.

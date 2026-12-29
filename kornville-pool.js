@@ -69,10 +69,27 @@ function screen({box,solid,ground}){
   solid(x,z,1.024,2.274);
 }
 
+// Orange enclosure against the south rail, by the yellow strip on
+// the return from the fountain. The labels are unreadable in both views.
+function cabinet({box,solid,ground}){
+  const x=-511.14,z=southRail-.29,y=ground(x,z)+.148;
+  const face=(u,h,w,t,c)=>box('metal',x+u,y+h,z-.117,w,t,.013,c);
+  box('plain',x,y-.22,z,1.22,.262,.248,'#a59983');
+  box('metal',x,y+.042,z,1.15,1.74,.215,'#f08028');
+  box('metal',x,y+1.782,z,1.21,.046,.245,'#b9541c');
+  face(.064,.082,.017,1.659,'#83371a');
+  face(.222,1.013,.204,.324,'#683d2a');
+  face(-.391,1.292,.144,.316,'#e5dfc6');
+  face(.281,.836,.11,.088,'#ead598');
+  for(const h of [.203,.269,.335])face(-.225,h,.381,.022,'#82371e');
+  solid(x,z,1.22,.248);
+}
+
 export function kornvillePool(W){
   basin(W);
   for(let i=1;i<=5;i++)kornvillePanel(W,-500.91,southRail+4.081*i,0,4.081);
   screen(W);
+  cabinet(W);
   hydrant(W,-500.41,531.38,.021);
   const {box,cyl,ground,solid}=W;
   for(const [a,z,c] of [[-501.644,535.62,'#27608e'],[-501.644,536.23,'#335850']]){

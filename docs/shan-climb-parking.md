@@ -16,3 +16,9 @@
 Positions are fitted to the two bends, the [existing pavers](shan-third.md) and the end of the road. Sixteen transverse marks include estimates behind cars. The four parallel vehicles represent the 2017 parking arrangement. Vehicle models, plant species, the density of the canopy and the alignment of the bins are estimates. Eleven new trees and a low strip of planting stand between the drive and the buildings. No part of the schoolyard changed.
 
 [Wheel tests](../tests/parking-pose.test.mjs) use the actual tyre contact points in both parking models and both road renderers. [Drive checks](../tests/shan-climb-parking.test.mjs) cover the two bends, all four car positions, planting, school fence and drainage. The grass-block parking inventory excludes the four parallel vehicles.
+
+## Passing the opposing row on road 13
+
+The blue vehicle previously stood at 331.53 m along the mapped road. At 326.75 m (−1314.08, 67.03) a sedan could clear the black car with its nose only by swinging its tail into the opposite row. The original gap was wide enough for a walker. Compare the 三街, blue car and silver saloon views above. They establish parking on both sides and the order of the vehicles, but the camera track runs about 9 m west of the model. The exact white line locations are estimates.
+
+The [blue vehicle](../index.html#survey/-1314/64/174/-9/67/2.55) now uses the next marked space uphill on the same side at 337.84 m. This deliberately leaves one more empty space than in the photograph. Both graphics profiles keep the same four vehicles, tyre support and school boundary. With traffic paused, a sedan steered between the opposing rows in both directions from 313 to 350.5 m in desktop Chromium and touch WebKit. A second clearance check sampled road 13 every 10 cm, trying lateral offsets every 15 cm where the centre was occupied. All 3,606 stations offered a passable position.

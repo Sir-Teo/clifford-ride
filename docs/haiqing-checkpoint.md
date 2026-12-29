@@ -20,3 +20,11 @@ Using the [fountain and drive alignment](haiqing-evidence.md) puts the booth nea
 The [checkpoint test](../tests/haiqing-checkpoint.test.mjs) checks both boundaries, four open leaves, their collision lines, clearance from both centre lines and room for palms. A continuous 168.24 m walk looped through both drives in each direction on desktop Chromium and touch WebKit. Maximum step was 9 cm at the existing kerb near z 129.87. Both retained the same walker with negligible drift and zero WebGL errors.
 
 At the first linked view, compact Chromium at 1032 × 632 rose from 631 calls and 2,522,368 triangles to 633 and 2,526,760 including shadows. The [module](../haiqing-checkpoint.js) adds about 1.8 KiB gzipped and draws a single shared grille texture at runtime.
+
+## Barrier approaches
+
+The west camera from 3 May 2017 [looking north past the winch](https://map.baidu.com/#panoid=09004800011705030959182399B&panotype=street&heading=351&pitch=-12) shows three white-banded dark cones. The eastern [reverse view](https://map.baidu.com/#panoid=09004800011705031002273089B&panotype=street&heading=328&pitch=-14) shows curved dark tracks across the gate opening. They also appear under the scooter in the [west lane](https://map.baidu.com/#panoid=09004800011705030959207359B&panotype=street&heading=348&pitch=-11). Both approaches show red leaves above the bright clipped border of the divider.
+
+The markers sit beside the raised west boom. Their spacing is compressed into the estate zone. The tracks follow the inferred swing radius of each leaf. The exact dimensions, counts of plants and persistence of these movable cones after 2017 are uncertain. I left out the faded pavement colours because the surface varies across the two approaches.
+
+The new fixtures and hedge use the existing materials, with an upper bound of 300 extra triangles per profile. The centre lines of 454 and 456 clear the cone and gate collision segments by over two metres. In desktop Chromium and touch WebKit the sedan crossed 38.26 m of the entrance, 37.08 m of the exit and 45.03 m of the straight approach on 458 with moving traffic paused. On the bend of 457 parked cars still require steering. Sampling every 75 cm with lateral alternatives found no impassable section on 454–458.

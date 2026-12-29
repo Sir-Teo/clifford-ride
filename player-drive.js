@@ -1,10 +1,10 @@
 // Positions are metres east/south, heading clockwise from north, speeds
 // in m/s. A parked car stays in the same world as the pedestrian.
-import {at,clamp} from './road-surface.js';
+import {at,cause,clamp} from './road-surface.js';
 import {motorRoad} from './traffic-turns.js';
 import {canReverse} from './road-direction.js';
 import {movingPose} from './wheels.js';
-import {vehicleContact} from './navigation.js';
+import {vehicleContact,segmentDistance} from './navigation.js';
 
 export const schoolDrive={x:238.11,z:-307.5,h:Math.PI+.0023};
 const toward=(x,y,d)=>x+clamp(y-x,-d,d);
@@ -12,6 +12,23 @@ const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // Survey class 7 covers service streets and short links between them.
 // Residents can drive here without admitting through traffic or buses.
 export const drivingStreet=r=>r.w>=3.45&&(motorRoad(r)||r.c===7&&!r.ramp&&r.len>0);
+// Water still exists under a raised road. Only the surveyed deck over
+// that water is usable, including when getting out of a stopped car.
+export function drivingWater({waterAt,ground},nearRoad){
+  return (x,z)=>{
+    const w=waterAt(x,z);
+    if(!w)return false;
+    if(ground(x,z)<=w.y)return true;
+    for(const c of cause){
+      if(x<c.x0||x>c.x1||z<c.z0||z>c.z1)continue;
+      for(let j=1;j<c.p.length;j++){
+        if(segmentDistance(x,z,c.p[j-1],c.p[j])>c.w)continue;
+        return !(nearRoad(x,z,drivingStreet)?.e<=0);
+      }
+    }
+    return true;
+  };
+}
 const street=drivingStreet;
 const startRoad=r=>street(r)&&r.len>19;
 const close=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);

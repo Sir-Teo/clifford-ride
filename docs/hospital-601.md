@@ -29,3 +29,11 @@ The evidence supports a historical through route. Exact kerbs, turn radius, park
 [Face west from 601](../index.html#survey/-380/-812/256/-6/66/1.72) and pass [the second group of bays](../index.html#survey/-414/-803.68/256/-6/66/1.72). Follow the chain around the end of the hedge, then [look across the return](../index.html#survey/-445/-786/36/-6/72/2.1) towards 603. The public road graph is unchanged. The game models this 81.5 m connection as local paving.
 
 The two sides have 23 marked spaces and 16 parked cars. Three cars moved clear of the return lane. The north side uses smaller cars to keep their wheels within the game boundary. The marking, two streetlights and striped posts follow the 2019 views. The [geometry test](../tests/hospital-aisle.test.mjs) checks pavement limits, car clearance, tree spacing and support at 64 tyre positions. The [walk test](../tests/estate-links.cjs) goes both ways along the centre and 1.2 m to either side. Before the change, the southern line caught a tree by (−396, −809). All 54 legs now pass on desktop and mobile WebKit.
+
+## Clearance on the return along 603
+
+The [view north across the parking row](https://map.baidu.com/@12616110.5,2612200.46,19z#panoid=09004800121911041631385468V&panotype=street&heading=340) and [adjacent angle](https://map.baidu.com/@12616101.01,2612200.56,19z#panoid=09004800121911041631373908V&panotype=street&heading=27) are from the same 4 November 2019 survey. Compare the two views above at X −387.2 and −396.7. They show the rows and the planted separation between the aisles. The exact tree positions are estimates.
+
+At (−391.58, −797.16), a parked bumper and a tree on the opposite side prevented a sedan from passing on any tested line. The tree had ended up 1.91 m from the road centre. Three existing trunks now sit 20 cm behind the ends of the southern stalls, 1.21 m farther from the return road. The nearest is 3.13 m from its centre. All parking positions stay in place.
+
+Full Chromium and touch WebKit drove the 32 m section from station 152 to 184 on 603, aiming 85 cm right of centre when heading west. Walking both ways covered 67.12 m with a maximum step of 8.6 mm. The [aisle test](../tests/hospital-aisle.test.mjs) checks a 2.1 m swept width past the parked corners and trunks.

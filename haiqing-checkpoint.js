@@ -40,6 +40,7 @@ export function haiqingCheckpoint(kit){
   const X=-707.77,Z=109.6,H=ground(X,Z)+.13;
   const block=(x,y,z,w,h,d,c,m='plain')=>box(m,X+x,H+y,Z+z,w,h,d,c);
   ironwork(kit);
+  threshold(kit);
   block(0,-.4,0,2.34,.44,2.92,'#988371');
   block(0,.04,0,2.14,2.78,2.72,ivory);
   block(0,2.68,0,2.32,.13,2.9,'#d7d6cc');
@@ -82,6 +83,52 @@ export function haiqingCheckpoint(kit){
       face('haiqingScroll',pt(.18,.1),pt(3.61,.1),pt(3.61,2.72),pt(.18,2.72),
         [1,0,0],'#ffffff',[[0,0],[1,0],[1,1],[0,1]]);
       walls.push([x,z-.22,x,z+3.61]);
+    }
+  }
+}
+
+// White-banded markers along the inside approach and thin curved tracks
+// in the concrete where the outer rollers travel when the gates swing.
+function threshold({face,box,ground,walls}){
+  for(const z of [104,105.39,106.77]){
+    const x=-710.21,y=ground(x,z)+.142;
+    box('plain',x,y-.06,z,.408,.132,.408,ink);
+    box('plain',x,y+.631,z,.089,.021,.089,'#232939');
+    walls.push([x-.142,z,x+.142,z]);
+    for(let i=0;i<4;i++){
+      const a=Math.PI*.5*i,c=Math.cos(a),s=Math.sin(a);
+      const pt=(j,k)=>{
+        const r=.148-.021*j;
+        return [x+r*(c+k*s),y+.07+.113*j,z+r*(s-k*c)];
+      };
+      for(let j=0;j<5;j++)
+        face('plain',pt(j,-1),pt(j,1),pt(j+1,1),pt(j+1,-1),[c,.18,s],j%2?ivory:'#232939');
+    }
+  }
+  const up=[0,1,0];
+  // The low chartreuse border follows the slope beneath the red foliage.
+  const bed=z=>{
+    const y=ground(-707.84,z);
+    return [[-708.56,y+.12,z],[-708.56,y+.49,z],[-707.12,y+.49,z],[-707.12,y+.12,z]];
+  };
+  for(let i=0;i<4;i++){
+    const a=bed(97.7+i*2.48),b=bed(97.7+(i+1)*2.48);
+    for(const [j,n] of [[0,[-1,0,0]],[1,up],[2,[1,0,0]]])
+      face('hedge',a[j],b[j],b[j+1],a[j+1],n,'#ffffb7',[[0,0],[1.8,0],[1.8,.57],[0,.57]]);
+    if(i===0)face('hedge',...a,[0,0,-1],'#ffffb7');
+    if(i===3)face('hedge',...b.reverse(),[0,0,1],'#ffffb7');
+  }
+  for(const side of [-1,1]){
+    // The two slabs fall in opposite directions on either side of the booth.
+    const x=-707.77+side*4.975;
+    const point=(u,z)=>[u,ground(u,z)+.186,z];
+    for(const sign of [-1,1]){
+      const arc=(i,d)=>point(x+sign*(3.465-d*Math.sin(i*Math.PI/20)),110.1+d*Math.cos(i*Math.PI/20));
+      for(let i=0;i<10;i++){
+        const p=[arc(i,3.24),arc(i,3.307),arc(i+1,3.307),arc(i+1,3.24)];
+        if(sign>0)p.reverse();
+        face('plain',...p,up,'#4d4842');
+      }
     }
   }
 }

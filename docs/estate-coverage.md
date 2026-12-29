@@ -2,6 +2,23 @@
 
 This pass covers the 24 named housing and commercial polygons of Clifford Estates, the public spaces between them, and the routes crossing the game boundary. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## Driving clearances and the lake crossing
+
+The [sedan survey](../tools/estate-driving.cjs) found 23 blocked samples on four roads. After these changes both desktop Chromium and compact touch WebKit found a clear position at all 87,869 stations. At 3,199 stations the driver needs to steer away from the centre. Moving traffic is paused for this check.
+
+| Street | Initially blocked samples | What changed |
+| --- | ---: | --- |
+| [13, 山泉居](shan-climb-parking.md#passing-the-opposing-row-on-road-13) | 6 | The blue SUV moved uphill one stall to open the bend. |
+| [21, 祈福大道 crossover](hujing-evidence.md#祈福大道-through-the-median) | 1 | Eight parked vehicles moved along the same rows, clearing the entrances to 21 and 619. |
+| [603, hospital return](hospital-601.md#clearance-on-the-return-along-603) | 2 | Three trees moved behind the bay ends. |
+| [717, 烧烤园 bridge](lake-garden-entry.md#driving-across-the-island-bridge) | 14 | Collision checks distinguish the raised deck from the water below it. |
+
+The [海晴居 checkpoint](haiqing-checkpoint.md#barrier-approaches), [天湖居 fountain](tianhu.md#roundabout-signs-and-the-island-walk) and [康怡雅园 exit](kornville-pool.md#orange-cabinet-beside-the-outbound-drive) also have new details and local driving checks. Relative positions use historical photos. Exact dimensions and current gate operation remain uncertain.
+
+With the local index installed, set `RIDE_URL` to the source server and `CHROMIUM_PATH` to the browser. Run `node tools/estate-driving.cjs` and repeat with `WEBKIT=1`. The check covers all 241 eligible streets wholly inside Qifu, sampling every 75 cm except the first and last two metres. It tries the mapped tangent at the centre, then 30 cm lateral increments. It does not prove that consecutive positions join with a feasible steering angle, that every junction is passable or that a longer vehicle fits. The [bridge drive](../tests/lake-drive.cjs) uses actual controls for the complete return journey.
+
+The [water benchmark](../tools/estate-water.mjs) checks the same 87,869 centre points against all 90 water polygons. It alternates the linear lookup and the 96 m spatial grid. After four warmups the medians over 15 runs were 15.15 and 1.25 ms respectively for the full set. This measures only polygon containment in Node. The [shoreline tests](../tests/water-roads.test.mjs) include polygon holes, vertices, nearby offsets and grid boundaries. The app and shared chunk grew by 2,384 bytes gzipped to 3,109,223. World data stayed at 841,318 bytes gzipped.
+
 ## From parking bays to service streets
 
 * [Switch cars in 海晴居](car-entry.md). Check that passing traffic yields, that an earlier car is still there when you return, and that taking over a moving car preserves its speed.

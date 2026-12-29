@@ -3,7 +3,7 @@
 import {fountainCourt} from './lake-fountain.js';
 import {lakeLookout} from './lake-lookout.js';
 import {ringFurniture} from './lake-ring-entry.js';
-import {gardenEntry} from './lake-garden-entry.js';
+import {gardenEntry,gardenBridge} from './lake-garden-entry.js';
 import {galleryFront,lakeGallery} from './lake-gallery.js';
 import {lakeForecourt} from './lake-forecourt.js';
 import {lakeAccess} from './lake-access.js';
@@ -169,7 +169,7 @@ export function lakeRecreation(site,level){
     }
   },.06);
   lakeMarina(site,level);
-  gardenEntry(site);
+  gardenEntry(site);gardenBridge(site);
   beach(site,level);
   lakePlaza(site,level);
   buildings(site);

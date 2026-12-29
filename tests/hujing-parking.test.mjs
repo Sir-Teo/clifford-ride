@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
-import {roadIndex} from '../navigation.js';
+import {roadIndex,blocksTravelLane} from '../navigation.js';
 import {hujingRoads,hujingSites} from '../hujing-site.js';
 import {hujingCars,hujingTrees,hujingBays,hujingBlocked,hujingMedian} from '../hujing-parking.js';
 
@@ -164,4 +164,25 @@ test('the two avenue palm rows and low understorey stay between the angled stall
   assert.deepEqual(again,items);
   hujingMedian(items);
   assert.deepEqual(again,items);
+});
+
+test('the 21 / 619 crossover leaves both drives clear and retains every displaced car',()=>{
+  const rows=W.D.items.filter(([x,,k])=>k===4&&(x===-1349||x===-1449));
+  assert.equal(rows.filter(([,z])=>z>=4284&&z<=5299).length,
+    data.items.filter(([x,z,k])=>k===4&&z>=4284&&z<=5299&&(x===-1349||x===-1449||x===-1410&&z===4854)).length);
+  assert.ok(!W.D.bays.some(([x,z])=>x===-1410&&z===4854));
+  for(const [x,z] of [[-1349,4284],[-1349,4690],[-1349,5212],[-1349,5299],[-1449,5009],[-1449,5038],[-1449,4313],[-1449,5154]]){
+    const stall=rows.filter(t=>t[0]===x&&t[1]===z);
+    assert.equal(stall.length,1);
+    for(const t of rows)if(t[0]===x&&t!==stall[0])assert.ok(Math.abs(t[1]-z)>=29);
+  }
+  const {roadH}=roadIndex(W.roads);
+  for(const [x,z,,a] of rows){
+    if(z<4600||z>5100||blocksTravelLane(x/10,z/10,roadH,a/100))continue;
+    const dz=2.6*Math.abs(Math.cos(a/100))+1.2*Math.abs(Math.sin(a/100));
+    for(const id of [21,619]){
+      const r=W.roads[id],Z=W.at(r,Math.abs(x/10-r.p[0][0]))[1];
+      assert.ok(Math.abs(z/10-Z)>dz+r.w/2);
+    }
+  }
 });

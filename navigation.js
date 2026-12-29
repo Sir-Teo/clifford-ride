@@ -48,6 +48,23 @@ export function spatialHash(size) {
   };
 }
 
+// One candidate cell per collision probe. Keep polygon holes (including
+// the lake island) and the original order of overlapping water surfaces.
+export function waterIndex(waters,inside){
+  const grid=spatialHash(96);
+  for(const w of waters){
+    const [x,X,z,Z]=w.b;
+    grid.put(x,z,X,Z,w);
+  }
+  return (x,z)=>{
+    for(const w of grid.get(x,z,none)){
+      const b=w.b;
+      if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]&&inside(w.o,x,z)&&!w.h.some(h=>inside(h,x,z)))return w;
+    }
+    return null;
+  };
+}
+
 export function segmentDistance(x,z,a,b,out) {
   const dx=b[0]-a[0], dz=b[1]-a[1], lengthSq=dx*dx+dz*dz || 1;
   const t=clamp(((x-a[0])*dx+(z-a[1])*dz)/lengthSq,0,1);

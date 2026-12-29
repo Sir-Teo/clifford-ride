@@ -293,6 +293,7 @@ import {sealedRepair,asphaltPatch,streetFinish,streetTints,walkU,walkWear,roadPr
 import {lakeWall,isLakeClimb,landingWalk} from './lake-climb.js';
 import {pathBends} from './path-bends.js';
 import {clearCrests} from './road-relief.js';
+import {waterIndex} from './navigation.js';
 import {causewayBanks} from './causeway-banks.js';
 import {setSurface,cause,clamp,ground,grid,pts,at} from './road-surface.js';
 export {clamp,ground,pts,at};
@@ -2209,5 +2210,7 @@ export function makeWater(scene,trees=D.items){
   for(const[lv,ring,holes,name]of D.water){const o=pts(ring),h=holes.map(pts),V=a=>a.map(q=>new T.Vector2(q[0],q[1])),f=T.ShapeUtils.triangulateShape(V(o),h.map(V)),all=[...o,...h.flat()],b=new Buf();for(const q of all)b.v(q[0],lv/100,q[1],0,1,0,q[0]/14,q[1]/14,1,1,1);for(const t of f)b.tri(...t);const mat=name==='祈福湖'?lakeReflection(waterMat,trees,ground,lv/100,tops,night):waterMat;
     const m=new T.Mesh(b.geo(),mat);m.receiveShadow=true;scene.add(m);
     waters.push({o,h,y:lv/100,b:[Math.min(...o.map(q=>q[0])),Math.max(...o.map(q=>q[0])),Math.min(...o.map(q=>q[1])),Math.max(...o.map(q=>q[1]))]})}
+  waterAt=waterIndex(waters,inside);
 }
-export const inWater=(x,z)=>waters.some(w=>x>w.b[0]&&x<w.b[1]&&z>w.b[2]&&z<w.b[3]&&inside(w.o,x,z)&&!w.h.some(h=>inside(h,x,z)));
+export let waterAt=()=>null;
+export const inWater=(x,z)=>!!waterAt(x,z);

@@ -58,3 +58,11 @@ Two flats per landing across four levels would give 2,928 homes. [One listing](h
 | [Fang](https://www.fang.com/xiaoqu/gz-2811513462/) | 716 | 2,892 |
 
 The 366 entrances describe the reconstruction. Individual addresses and stair assignments remain uncertain.
+
+## 祈福大道 through the median
+
+[Look west on road 21](../index.html#survey/-127/479/266/-8/84/1.8). The [northbound panorama](https://map.baidu.com/@12616395.39,2610840.64,19z#panoid=09004800011705030951432199B&panotype=street&heading=270&pitch=-8) and the [preceding camera](https://map.baidu.com/@12616396.25,2610830.77,19z#panoid=09004800011705030951417679B&panotype=street&heading=270&pitch=-8) on 3 May 2017 show the angled parked cars ending before a wide paved crossover. [Opposite](https://map.baidu.com/@12616365.52,2610844.04,19z#panoid=09004800011705030949442239B&panotype=street&heading=270&pitch=-6) and [farther south](https://map.baidu.com/@12616365.53,2610829.75,19z#panoid=09004800011705030949467359B&panotype=street&heading=265&pitch=-6) the western driveway and its parking rows explain the two accesses. Baidu projected coordinates use the same local origin at 12616534, 2611355 and scales of 1.087 east and 1.081 south as the other surveys. The western drive stands beyond the median and the two entrances must remain distinct.
+
+The exported cars overhung both 21 and 619. At x −135.5 z 478.25 the default sedan had no clear line at any sampled offset. Eight parked vehicles now occupy spare positions in the same rows on the existing 2.9 m pitch. This also removes the stray painted diagonal bay at x −141 z 485.4. Parking positions are estimates. The median's existing planted separator remains between the lanes, so the total paved width is still approximate. No vehicle models, textures or additional instances were needed.
+
+Desktop Chromium and touch WebKit both drove 27.07 m west on 21 and 26.19 m east on 619 across the median with traffic paused. All eight cars had a clear reverse path out of their stalls for the full 5.96 m sampled. The [parking tests](../tests/hujing-parking.test.mjs) check the active rows against both road edges after applying the same travel-lane filter used by the game.

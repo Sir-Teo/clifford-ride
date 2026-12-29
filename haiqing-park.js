@@ -235,7 +235,9 @@ export function haiqingBanks(){
   line(-695.7,166.2,-689.3,175.8,14);
   line(-730.4,186.1,-722.1,186.2,10);
   // Narrow planted median between the two entrance lanes.
+  const start=plants.length;
   line(-707.91,98,-707.82,107.1,12);
+  for(let i=start;i<plants.length;i++)Object.assign(plants[i],{c:[1.89,.18,.74],lift:.51});
   line(-707.74,112.5,-707.65,125.6,17);
   for(const z of [115.9,120.7,124.6])plants.push({x:-707.69,z,k:1,s:1.07});
   return plants;

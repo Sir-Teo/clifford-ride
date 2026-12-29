@@ -67,3 +67,22 @@ test('The bin pair, transverse marks, covers and gully pairs stay inside the res
     for(const [D,side] of ends)assert.ok(Math.sign(t)!==side||Math.abs(d-D)>.51||Math.abs(t)<.55);
   }
 });
+
+test('road 13 allows a sedan to change sides between the opposing parking rows',()=>{
+  // Probe both bumpers as well as the centre. Point clearance alone
+  // used to pass even with no room to steer away from the black car.
+  for(let d=314;d<351;d+=.1){
+    const [x,z,a,b]=W.at(r,d);
+    function clear(t){
+      for(const offset of [-1.54,0,1.54]){
+        const X=x-b*t+a*offset,Z=z+a*t+b*offset;
+        for(const car of cars){
+          const dx=X-car.x,dz=Z-car.z,c=Math.cos(car.s),s=Math.sin(car.s);
+          if(Math.abs(dx*s+dz*c)<3.47&&Math.abs(dx*c-dz*s)<2.01)return false;
+        }
+      }
+      return true;
+    }
+    assert.ok([0,.25,-.25,.5,-.5,.75,-.75].some(clear),d);
+  }
+});

@@ -22,3 +22,11 @@ Both quality levels use the same island layout and building footprint. The low b
 The sign view opens just north of the stone. Choose **Walk nearby** to face south on 687, with the marker on the right. Follow the road downhill and turn west around the fountain onto [祈福天湖一街](../index.html#tianhu). The entrance and curved glass views still start near the circle.
 
 The [approach test](../tests/tianhu-approach.cjs) uses the gallery action, walks through the junction and joins the existing start on 241. Desktop Chromium and touch WebKit both covered 133.62 m with the same walker. The largest height change per tick was 2.91 cm. The [gallery launch test](../tests/gallery-launch.cjs) also checks the camera eye and destination offline.
+
+## Roundabout signs and the island walk
+
+From [road 687](../index.html#survey/1310/172/188/-8/68/2.55), a blue roundabout disc now faces arriving traffic. Two more face the ends of 241. Compare the [north approach](https://map.baidu.com/@12617947.4,2611167.6,19z#panoid=09004800121705021657187939B&panotype=street&heading=142), [west side](https://map.baidu.com/@12617941.57,2611148.77,19z#panoid=09004800121705021657228089B&panotype=street&heading=109) and [east side](https://map.baidu.com/@12617970.5,2611142.45,19z#panoid=09004800121705021703353719B&panotype=street&heading=298) from 2 May 2017. The reverse views above show white backs on short white posts in the clipped hedge. The tall fan palms stand against the building beyond the basin. The two game palms previously on the island now flank that frontage.
+
+The three signs follow the mapped circle and approach axes. Their 76 cm diameters, heights, angles and the palm positions are estimates. The signs use the existing plaster and metal batches. The game retains a wider paved ring than the photographed kerb for walking. A generated lamp at (1308.9, 180.6) stood in that ring directly in front of the north sign. Removing it keeps the whole walking line open.
+
+In Chromium full and touch WebKit compact, the same walker completed the 8.18 m radius loop in both directions. The largest height change in one step was 7.2 cm. With traffic paused the sedan completed both directions of the 13.5 m radius circuit and the approach bend on 687. Reverse runs check clearance only. The roundabout and approach retain their existing traffic direction.

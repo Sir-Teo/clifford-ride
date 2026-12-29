@@ -77,13 +77,17 @@ test('entry palms, the return rail, vent enclosure, bins, hydrant and deck leave
   }
   for(const p of corners)inside(...p);
   for(const b of Object.values(batches))for(const p of verts(b))inside(...p);
-  assert.equal(solids.length,9);
+  assert.equal(solids.length,10);
+  const cabinet=solids.find(([x,z])=>x===-511.14&&z<southRail);
+  assert.ok(cabinet&&cabinet[1]+cabinet[3]/2<southRail-.14);
   assert.equal(walls.length,6);
   for(const [x,z,w,l,t=0] of solids){
     for(let i=-.5;i<=.5;i+=.02)for(const j of [-.5,.5]){
       const u=x+w*i*Math.cos(t)+l*j*Math.sin(t),v=z-w*i*Math.sin(t)+l*j*Math.cos(t);
       inside(u,v);
-      assert.ok(nearRoad(u,v).e>.49);
+      const road=nearRoad(u,v);
+      if(x===cabinet[0])assert.ok(road.r.i===477&&road.e>.015);
+      else assert.ok(road.e>.49);
     }
   }
   for(const [x,z,X,Z] of walls){

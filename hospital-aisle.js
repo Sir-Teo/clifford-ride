@@ -33,7 +33,8 @@ export function aisleVerge(items){
           if(t.k===2)continue;
           const [d,v]=p;
           if(v<0)[t.x,t.z]=point(d>40?d:d<12?23.62:26.07,-4.66);
-          else [t.x,t.z]=point(d,d>54?5.25:9.86);
+          // Keep trunks behind the south stalls, clear of the 603 return.
+          else [t.x,t.z]=point(d,d>54?5.25:8.65);
         }
       }
     }
