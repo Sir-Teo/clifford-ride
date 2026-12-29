@@ -48,18 +48,20 @@ export function qifuCrossingPlan(data,graded){
       if(z<=-2560){
         // Recessed west wall, short stretch of railing and the two
         // shaded edges of the parking shoulder beside the crossing.
-        const X=z< -2690?-1665:-1587;
-        moves.set(t,[X,z< -2690?-2743:z< -2600?-2633:-2569,...t.slice(2)]);
+        const X=z< -2690?-1665:-1666;
+        moves.set(t,[X,z< -2690?-2743:z< -2600?-2633:-2547,...t.slice(2)]);
         continue;
       }
-      const X=z< -2430?-1591:-1588;
+      // Keep the paved space behind the cars free for reversing.
+      const X=z< -2430?-1591:z< -2270?-1686:-1667;
       moves.set(t,z===-2519?[-1665,-2639,...t.slice(2)]:[X,z,...t.slice(2)]);
     }
     if(k===0&&x===-1665&&z===-2348)moves.set(t,[-1668,-2409,...t.slice(2)]);
     if(k===2&&x< -1570){
       if(z>=-2550&&z<=-2260)tips.push(t);
-      else moves.set(t,[z< -2550?-1667:-1589,z,...t.slice(2)]);
+      else moves.set(t,[z< -2550?-1667:-1675,z,...t.slice(2)]);
     }
+    if(k===3&&x===-1573&&z===-2076)moves.set(t,[-1664,z,3,t[3]]);
     if(k===3&&x===-1582&&z===-2716)moves.set(t,[-1585,-2769,3,t[3]]);
     if(k===3&&x===-1494&&z===-2398)moves.set(t,[-1487,-2355,3,t[3]]);
     if(k===3&&x===-1351&&z===-2305)moves.set(t,[-1358,-2337,3,t[3]]);
@@ -267,8 +269,10 @@ function barriers({ground,cyl,box,beam,V,solid},upper=false){
     return [x,h+.764,z];
   }
   const points=upper?[post(-165.46,-258.14),post(-161.85,-258.14),post(-159.18,-259.69),
-    post(-159.18,-263.31),post(-159.18,-267.41)]:[post(-167.5,-239.98),post(-167.5,-235.71),post(-167.5,-231.27),post(-162.48,-231.27),post(-159.01,-231.27)];
+    post(-159.18,-260.88),post(-159.18,-267.41)]:[post(-167.5,-239.98),post(-167.5,-235.71),post(-167.5,-231.27),post(-162.48,-231.03),post(-159.01,-231.03)];
   for(let i=1;i<points.length;i++){
+    // Leave an opening between the portable posts for the covered bay.
+    if(upper&&i===points.length-1)continue;
     const [x,y,z]=points[i-1],[X,Y,Z]=points[i];
     const q=t=>V(x+(X-x)*t,y+(Y-y)*t-.73*t*(1-t),z+(Z-z)*t);
     for(let j=0;j<18;j++)beam('plain',q(j/18),q((j+1)/18),.022,.022,j%2?white:'#b64536');

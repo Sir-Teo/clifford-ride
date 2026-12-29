@@ -184,3 +184,26 @@ test('The two patios face ten re-sited shrubs clear of the new foundations',()=>
     }
   }
 });
+
+test('二街 has a brick fan under the bins and a longer open grid under the two scooters',()=>{
+  const w=walks[0];
+  for(const {plants,mesh,parts} of [full,compact]){
+    const bikes=plants.filter(t=>t.k===5&&t.z<20);
+    assert.equal(bikes.length,2);
+    assert.equal(parts.filter(([,x,,z,d])=>z===10.67&&d===.464).length,2);
+    for(const {x,z} of bikes){
+      assert.ok(w.z-z>2.6);
+      for(const d of [-.88,.88])assert.equal(shanLift(x,z+d),.16);
+      assert.equal(shanLift(x,2*w.z-z),0);
+    }
+    const grid=mesh.shanPaver;
+    assert.ok(grid.nv>44&&grid.nv<100);
+    for(let i=0;i<grid.nv;i++){
+      const [x,y,z]=grid.P.subarray(3*i,3*i+3);
+      assert.ok(Number.isFinite(y)&&Math.abs(y-W.ground(x,z)-.16)<.001);
+      assert.ok(z<=w.z-1.599&&z>=w.z-4.061);
+    }
+    for(const [,x,,z,width] of parts)if(x===-1198.58&&z<20&&width===.506)
+      for(const d of [-.25,.25])assert.equal(shanLift(x,z+d),.16);
+  }
+});

@@ -1,4 +1,5 @@
 import {ninthVerge} from './shan-ninth-verge.js';
+import {grassBlock} from './shan-pavers.js';
 import {square} from './shan-eighth-plan.js';
 // West of Spring Garden's two internal spines. See docs/shan-west.md.
 import {shanWalks} from './shan-site.js';
@@ -24,7 +25,7 @@ function walkShade(){
       k:2,c,s:.81+.07*(j%3),azimuth:2.43*j});
   };
   shrubs(-1199.98,19,9,-.109,[1,1.15,.71]);
-  shrubs(-1199.99,8.45,4,-.149,[1.85,.51,.82]);
+  shrubs(-1199.99,8.45,4,-.149,[.86,1.13,.67]);
   shrubs(-1200.22,268.73,9,-.073,[2.21,.47,.87]);
   shrubs(-1201.21,270.23,7,.208,[1.47,.64,.63]);
   shrubs(-1201.18,258.9,8,.078,[1.08,1.19,.66]);
@@ -32,8 +33,29 @@ function walkShade(){
   return plants;
 }
 
+// The concrete lamp stands outside the dark bin. The blue rain tops
+// sit farther inside the garden, above two parked scooters on the grid.
+function secondStreet({box,ground,walls}){
+  const x=-1199.6,z=18.12,y=ground(x,z),metal='#8f9796';
+  box('plain',x,y-.13,z,.24,2.15,.24,'#b5b3a5');
+  box('metal',x,y+2,z,.094,3.86,.094,metal);
+  box('metal',x+.44,y+5.77,z,.96,.068,.068,metal,0,0,.13);
+  box('metal',x+1.13,y+5.89,z,.65,.116,.32,'#656f71');
+  box('white',x+1.13,y+5.86,z,.57,.04,.27,'#f7f0d9');
+  walls.push([x-.115,z,x+.115,z]);
+  const scooters=[{x:-1203.73,z:10.67,s:.03,k:5,c:[.032,.051,.14]},
+    {x:-1205.66,z:10.69,s:.13,k:5,c:[.44,.45,.48]}];
+  for(const t of scooters){
+    const {x,z,s}=t,y=ground(x,z)+.16;
+    box('metal',x,y+.91,z,.037,.83,.037,'#39454b');
+    for(const d of [-1,1])box('plain',x+d*.224,y+1.71,z,.464,.025,1.83,'#2b61b0',s,0,-d*.22);
+  }
+  return scooters;
+}
+
 export function makeShanWest(env,sites,compact=false){
   if(!sites?.length)return [];
+  env.mats.shanPaver??=grassBlock();
   ovals(env,westWalks,'shanWest');
   for(const w of shanWalks){
     const section=westWalks[w.up];
@@ -49,5 +71,5 @@ export function makeShanWest(env,sites,compact=false){
   }
   lantern(env,-1201.95,21.24);
   lantern(env,-1199.19,345.15);
-  return [...walkShade(),...ninthVerge(env)];
+  return [...walkShade(),...ninthVerge(env),...secondStreet(env)];
 }

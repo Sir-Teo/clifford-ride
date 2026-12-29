@@ -112,6 +112,7 @@ import {street599,seventeenCut,isSeventeenStreet} from './cuiyi-seventeen.js';
 import {cuiyiEastSite,cuiyiEastCut,path576} from './cuiyi-east.js';
 import {lakeviewPassagePlan,passageCut} from './lakeview-passage.js';
 import {lakeviewParking} from './lakeview-parking.js';
+import {eightCut} from './avenue-eight.js';
 import {avenuePalms,palmRowCut} from './qifu-palm-row.js';
 import {qifuCrossingPlan,crossingCut,crossingMarks} from './qifu-crossing.js';
 import {avenueApproach,avenueCut} from './avenue-approach.js';
@@ -1252,7 +1253,7 @@ export function kerbCuts(bays){
     if(fifteenCut(x,z,r.i)||sixteenCut(x,z,r.i)||seventeenCut(x,z,r.i)||tenthCut(x,z,r.i))return true;
     if(D.dquCourts&&dquApron(x,z,r.i))return true;
     if(D?.lakeviewPassage&&passageCut(x,z,r.i))return true;
-    if(D?.avenuePalms&&palmRowCut(r.i,x,z))return true;
+    if(D?.avenuePalms&&(palmRowCut(r.i,x,z)||r.i===7&&eightCut(x,z)))return true;
     if(D?.qifuTurn&&crossingCut(x,z,r.i))return true;
     if(D?.hujing&&southBayCut(r.i,x,z))return true;
     if(r.i===621&&westBayCut(r,x,z))return true;
@@ -1260,6 +1261,8 @@ export function kerbCuts(bays){
     if(D?.kangyi&&r.i===447&&kangyiArcLift(x,z))return true;
     if(D?.avenueApproach&&(avenueCut(x,z,r.i)||circleCut(r.i,x,z)))return true;
     if(D?.qingyiBays&&r.i===78&&z< -245&&x> -193.5&&x<= -168)return true;
+    if(D?.avenueApproach&&r.i===17&&x< -126&&z>=150&&z<=837)return true;
+    if(D?.avenueApproach&&r.i===18&&x< -150&&z>=150&&z<=240)return true;
     if(D?.kangyi&&r.i===18&&kangyiParkingCut(x,z))return true;
     if(D?.warehouse&&r.i===1064&&(warehouseKerb(x,z)||freightKerb(x,z)))return true;
     // The two gated footways cross the eastern kerb of 湖景路.

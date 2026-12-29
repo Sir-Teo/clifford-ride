@@ -1,4 +1,4 @@
-// Local diagnostic. Drive parallel bays out into an adjoining motor
+// Local diagnostic. Drive cars from parallel or angled bays out into an adjoining motor
 // lane. A failed attempt means the template needs inspection, not that
 // the car is stuck. JSON contains the actual pedal and steering schedule.
 const {chromium,webkit}=require('playwright');
@@ -27,11 +27,12 @@ async function audit(touch){
     });
     await p.goto(url.href);
     await p.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:150000});
-    const report=await p.evaluate(async({select,limit})=>{
+    const report=await p.evaluate(async({select,limit,bays,range})=>{
       const W=await import('./world.js'),estate=W.pts(W.D.estate[0]);
       const {canReverse}=await import('./road-direction.js');
       const {drivingStreet}=await import('./player-drive.js');
       const {access,thingH,by,surf,blocked,clearFoot,driving,veh,nearRoad,playerModel}=ride;
+      const {bayTurns,bayShuffles}=bays?await import('./tools/bay-steering.js'):{};
       const filter=new RegExp(select),rows=[],missed=[];
       const doors=[[1.6,0],[-1.6,0],[0,3.1],[0,-3.1],[1.48,1],[-1.48,1],
         [1.48,-1],[-1.48,-1],[.85,3.1],[-.85,3.1],[.85,-3.1],[-.85,-3.1]];
@@ -65,9 +66,11 @@ async function audit(touch){
         if(t.deckY!=null)continue;
         const {x,z,s}=t,sn=Math.sin(s),cs=Math.cos(s);
         const lane=nearRoad(x,z,drivingStreet);
-        if(!lane||!filter.test(String(lane.r.i))||lane.e>3)continue;
+        if(!lane||!filter.test(String(lane.r.i))||lane.e>range)continue;
+        if(bays&&!W.inside(estate,x,z))continue;
         const delta=Math.atan2(lane.tx,lane.tz)-s;
-        if(Math.abs(Math.sin(delta))>Math.sin(Math.PI/15))continue;
+        const parallel=lane.e<=3&&Math.abs(Math.sin(delta))<=Math.sin(Math.PI/15);
+        if(bays===parallel)continue;
         const side=-Math.sign((lane.x-x)*cs-(lane.z-z)*sn)||1;
         const a=Math.atan(Math.tan(delta));
         const target=Math.min(6,lane.d-Math.max(0,Math.min(1.6,(lane.r.w-5)*.28))-side*a*9);
@@ -90,13 +93,21 @@ async function audit(touch){
         // The outside car at 山泉居 must take the left fork onto 12.
         // Continuing along 15 would enter the inbound section backwards.
         const fork=lane.r.i===15&&Math.hypot(x+1171.769,z-145.707)<.05;
-        const plans=fork?[[]]:attempts;
-        for(const [rev,back,offset,inset,startTurn,counter] of plans){
+        // A shallow bay or a rank farther back can require the same
+        // two opposed turns as a kerbside car.
+        const plans=fork?[[]]:bays?function*(){
+          yield* bayTurns(t,lane,canReverse(lane.r,lane.at),1.35);
+          if(Math.abs(Math.sin(delta))<.75)yield* attempts;
+          yield* bayShuffles(t,lane,canReverse(lane.r,lane.at));
+        }():attempts;
+        for(const plan of plans){
+          const arc=Array.isArray(plan[0]);
+          const [rev,back,offset,inset,startTurn,counter]=arc?[]:plan;
           if(++tries>limit)break;
           Object.assign(player,start);
           if(!driving.enter(player,player,0)||driving.car.x!==x||driving.car.z!==z)throw Error('Entry '+[x,z]);
           const c=driving.car;
-          const stages=fork?
+          const stages=arc?plan:fork?
             [[9,-1,0],[12,0,1],[20,.2,1],[44,.2,-1],[20,.2,0],[10,0,0]]:
             startTurn<0?
             [[10,0,back*side],[-startTurn,-.6,side],[counter,-.6,-side],[20,-.6,0],[12,0,0]]:
@@ -128,9 +139,9 @@ async function audit(touch){
           best=Math.max(best,dist);
           if(!hit&&!c.v&&dist>=8&&end?.e< -1.15&&Math.abs(Math.sin(c.h+Math.atan2(end.tx,end.tz)))<.25){
             const h=playerModel.halfLength-.91;
-            if([-h,h].every(l=>nearRoad(c.x+l*Math.sin(c.h),c.z-l*Math.cos(c.h),drivingStreet)?.e<-.5)
+            const aligned=canReverse(end.r,end.at)||Math.cos(c.h+Math.atan2(end.tx,end.tz))<0;
+            if((aligned||!bays)&&[-h,h].every(l=>nearRoad(c.x+l*Math.sin(c.h),c.z-l*Math.cos(c.h),drivingStreet)?.e<-.5)
               &&driving.exit(player)){
-              const aligned=canReverse(end.r,end.at)||Math.cos(c.h+Math.atan2(end.tx,end.tz))<0;
               Object.assign(row,{aligned,to:end.r.i,dist:+dist.toFixed(2),tries,stages});
               ok=true;
             }
@@ -142,15 +153,15 @@ async function audit(touch){
         if(ok)rows.push(row);else missed.push({...row,best:+best.toFixed(2)});
       }
       return {quality:ride.quality,inspected,rows,missed};
-    },{select:process.env.SELECT||'.',limit:Number(process.env.ATTEMPTS||Infinity)});
+    },{select:process.env.SELECT||'.',limit:Number(process.env.ATTEMPTS||Infinity),bays:!!process.env.BAY_TURNS,range:Number(process.env.BAY_RANGE||3)});
     console.log(JSON.stringify(report));
-    console.error(quality,report.inspected,'parallel spaces',report.rows.length,'departures',report.missed.length,'to review');
+    console.error(quality,report.inspected,process.env.BAY_TURNS?'other spaces':'parallel spaces',report.rows.length,'departures',report.missed.length,'to review');
     assert.equal(report.quality,quality);
     const estate=report.rows.filter(r=>r.inside);
     console.error(quality,estate.length,'inside',estate.filter(r=>r.aligned).length,'aligned',
       report.rows.filter(r=>!r.aligned).length,'opposing departures across the map');
     assert(report.inspected>0);
-    if(!process.env.ATTEMPTS){
+    if(!process.env.ATTEMPTS&&!process.env.BAY_TURNS){
       assert.deepEqual(report.missed.filter(r=>r.inside),[]);
       assert.deepEqual(estate.filter(r=>!r.aligned),[]);
     }

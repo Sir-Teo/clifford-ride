@@ -152,13 +152,24 @@ const gap=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
     assert.ok(Math.cos(again.h-saved.h)>.999);
     assert.equal(await parked(saved),0);
     await exit();
-    await walk([[-626.15,251.64],[-626.15,232.5]],{x:-624.7,z:230});
+    await walk([[-626.15,251.64],[-626.15,232.5],[-625.4,232.5]],{x:-624.7,z:230});
     const from=await traffic(83.5,-1,1.8);
     const approach=await state(4,'passing'),passing=await actor();
     assert.ok(gap(from,passing)>.01&&passing.v>0&&approach.car?.traffic,JSON.stringify({approach,passing}));
-    const live=await enter(passing,'traffic');
-    assert.equal(live.k,passing.k);
-    assert.equal(live.v,passing.v);
+    // Advance the passing car beyond reach before the next HUD update.
+    // A stale Get in tap must leave the walker in place.
+    await p.evaluate(()=>{window.actor.z-=10});
+    await toggle();
+    const missed=await state(0);
+    assert.ok(!missed.active&&missed.label==='Drive'&&gap(missed,approach)<.01,JSON.stringify({missed,approach}));
+    // Reset the scheduled car to the same mark and catch it in motion.
+    await p.evaluate(()=>{window.actor.x=window.actor.z=window.actor.r=null;window.actor=null});
+    await traffic(83.5,-1,1.8);
+    const next=await state(4),now=await actor();
+    assert.ok(next.car?.traffic&&now.v>0);
+    const live=await enter(now,'traffic');
+    assert.equal(live.k,now.k);
+    assert.equal(live.v,now.v);
     await state(8);
     assert.equal(navigations.length,1);
     assert.deepEqual(errors,[]);

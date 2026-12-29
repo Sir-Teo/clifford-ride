@@ -1,3 +1,7 @@
+import {eightVerge,eightLift} from '../avenue-eight.js';
+import {avenueLift} from '../avenue-approach.js';
+import {crossingLift} from '../qifu-crossing.js';
+import {southAvenueLift,southAvenueVerge} from '../south-avenue.js';
 import {vergeBay} from '../qingyi-verge.js';
 import {courtLift} from '../fuyi-court.js';
 import {schoolLift} from '../fuyi-school.js';
@@ -10,7 +14,7 @@ import {clearMedianLamps} from '../gate-median.js';
 import {lampModel} from '../models.js';
 import {lensPosition,bakeStreetLights,localLights} from '../street-lighting.js';
 
-test('every bracket points over the road, including both sides of Clifford Avenue',()=>{
+test('every bracket points over the road or its parking apron, including both sides of Clifford Avenue',()=>{
   const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url)));
   W.setData(data);
   W.prepRoads();
@@ -27,6 +31,9 @@ test('every bracket points over the road, including both sides of Clifford Avenu
   // Mapped roads and lamp bases both use the prepared street layout.
   const items=W.D.items.map(([X,Z,k,S])=>({x:X/10,z:Z/10,k,s:S/100}));
   clearMedianLamps(items);
+  eightVerge(items);southAvenueVerge(items);
+  const apron=(x,z)=>eightLift(x,z)||avenueLift(x,z)||crossingLift(x,z)||southAvenueLift(x,z);
+  let parking=0;
   for(const {x,z,k:kind,s} of items){
     if(kind!==3)continue;
     const lens=lensPosition({x,z,s});
@@ -41,7 +48,10 @@ test('every bracket points over the road, including both sides of Clifford Avenu
       assert.equal(reversed.r.n,'绿怡花园十九街');
       assert(reversed.e<0 && pavement(x,z).e>0);
     }
-    assert(over.e<pavement(x,z).e-.2);
+    // The median heads now light the northbound parking row even
+    // where the southbound carriageway is nearer the base.
+    const lane=x===-138.12?(x,z)=>nearRoad(x,z,r=>r.i===17):pavement;
+    assert(lane(lens.x,lens.z).e<lane(x,z).e-.2);
     const X=x+offset*Math.cos(s),Z=z-offset*Math.sin(s);
     if(over.r.n==='福怡路'&&courtLift(x,z)===.26){
       assert.equal(courtLift(lens.x,lens.z),.148);
@@ -55,6 +65,13 @@ test('every bracket points over the road, including both sides of Clifford Avenu
       // Both the baked light and model lens must overhang the parking.
       assert(!vergeBay(x,z)&&vergeBay(X,Z));
       shoulder.push(x);
+    }else if((over.r.i===7||over.r.i===17||over.r.i===18)&&over.e>=0){
+      // Two short stretches still use the original generated bay surfaces.
+      const bay=(u,v)=>apron(u,v)>0||
+        x===-144.94&&v>=-517&&v< -342.25&&Math.abs(u+147.6)<1.4||
+        x===-162.89&&(z===245||z===821.1)&&Math.abs(u+159.4)<2.1;
+      assert.ok(bay(X,Z)&&bay(lens.x,lens.z));
+      parking++;
     }else{
       assert(over.e<0);
       assert(pavement(X,Z).e<0);
@@ -66,6 +83,7 @@ test('every bracket points over the road, including both sides of Clifford Avenu
   assert.equal(lenses.length,3656);
   assert.equal(before,45);
   assert.equal(avenue,61);
+  assert.equal(parking,22);
   const {width,rows,data:field}=bakeStreetLights(lenses,data.box);
   assert.equal(width,2048);
   assert.equal(rows,1639);

@@ -19,6 +19,9 @@ export function westPlan(D){
     D.roads[224]?.[5]?.slice(0,4).join()!=='-4749,8396,-4792,-7612')return D;
   const items=D.items.map(t=>{
     const [x,z,k,a]=t;
+    // A short crown hid the yellow car from its chase camera.
+    // Keep the trunk in the same planting strip, clear of the gate pier.
+    if(k===0&&x===-4697&&z===757&&a===78)return [x,763,k,115];
     if(x< -4690||x> -4560||z<420||z>833)return t;
     if(k===0&&x===-4674&&z===826)return [x,802,k,a];
     if((k===0||k===1)&&moves.has(x))return [...moves.get(x),k,a];
@@ -37,6 +40,12 @@ export function westPlan(D){
     cars.push(t);
   }
   return {...D,items,qiWest:{cars},qiBays:{...D.qiBays,paint}};
+}
+
+// The western fingers face the internal drive. Only the opening
+// between the two piers continues to road 6 beyond the gate.
+export function qiWestDrive(x,z){
+  return x>=bay&&x<=right&&z>=north&&z<=south&&qiWestLift(x,z)>0;
 }
 
 export function qiWestLift(x,z){

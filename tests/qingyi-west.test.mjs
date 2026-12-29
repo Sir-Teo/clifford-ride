@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
-import {westPlan,qiWestLift,westPole,westZebra,westGate} from '../qingyi-west.js';
+import {westPlan,qiWestDrive,qiWestLift,westPole,westZebra,westGate} from '../qingyi-west.js';
 import {roadIndex,seg,blocksTravelLane} from '../navigation.js';
 import {zebraCrossings,warningStrip} from '../tactile.js';
 import {qingyiLanes} from '../qingyi-site.js';
@@ -86,4 +86,18 @@ for(const compact of [false,true])test('four cars face the drive and clear the r
   W.makeRoads([],compact);W.flush(scene);
   const Y=parkingHeights(X,Z,scene,W.mats,W.ground);
   for(const [i,y] of Y.entries())assert.ok(Math.abs(y-W.ground(X[i],Z[i])-.146)<.012);
+});
+
+test('only the paved bay fingers and drive connect the cars to road 6',()=>{
+  for(const [X,Z] of cars){
+    for(let x=X/10;x<-460;x+=.1)assert.ok(qiWestDrive(x,Z/10));
+    assert.ok(!qiWestDrive(-469.15,Z/10));
+  }
+  for(let z=65.5;z<=85.14;z+=.1){
+    assert.ok(qiWestDrive(-460,z));
+    assert.ok(!qiWestDrive(-456,z));
+  }
+  for(const z of [77.6,80,81,84])assert.ok(!qiWestDrive(-466.3,z));
+  assert.ok(!qiWestDrive(-462.9,84));
+  assert.ok(!qiWestDrive(-460,85.2));
 });

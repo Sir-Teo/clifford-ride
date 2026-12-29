@@ -1,3 +1,4 @@
+import {southAvenueVerge} from './south-avenue.js';
 // Outer arc of the main 祈福大道 roundabout. Measure angles west of
 // north. The parked row stops short of the approaches from 7 and 6.
 const x0=-138.6,z0=87,rad=Math.PI/180;
@@ -22,6 +23,7 @@ export function circleLift(x,z){
 // Retain the existing line of crowns, with the trunks and bushes
 // behind the vehicles. Leave the pair of pale gateposts exposed.
 export function circleVerge(items){
+  southAvenueVerge(items);
   const trunks=[];
   for(const t of items){
     if(t.k>2||!circleLift(t.x,t.z))continue;

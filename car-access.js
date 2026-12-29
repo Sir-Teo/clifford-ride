@@ -23,13 +23,16 @@ function unpark(things,t){
 // Distance to the rotated body. A disc rounds each bumper corner.
 export function parkedContact(t,dx,dz,r){
   if(t.halfLength==null&&dx*dx+dz*dz>reach*reach)return false;
+  return parkedGapSq(t,dx,dz)<r*r;
+}
+export function parkedGapSq(t,dx,dz){
   const c=Math.cos(t.s),s=Math.sin(t.s);
   const u=Math.max(0,Math.abs(dx*s+dz*c)-((t.halfLength??2.6)-.2));
   const v=Math.max(0,Math.abs(dx*c-dz*s)-.94);
-  return u*u+v*v<r*r;
+  return u*u+v*v;
 }
 
-// Wall bounds are padded by one metre. A seat can be up to eight
+// Wall bounds extend at least a metre. A seat can be up to eight
 // metres away, so one lookup halfway can miss a fence across a cell edge.
 export function seatPath(p,x,z,walls,blocked){
   const dx=x-p.x,dz=z-p.z,n=Math.max(1,Math.ceil(Math.max(Math.abs(dx),Math.abs(dz))/2));

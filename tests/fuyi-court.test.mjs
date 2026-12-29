@@ -165,3 +165,16 @@ for(const compact of [true,false])test('all wheel samples land on paved triangle
     assert.ok(Math.abs(y-W.ground(X[i],Z[i])-h)<.022,[i,X[i],Z[i],h,y-W.ground(X[i],Z[i])].join());
   }
 });
+
+test('the school-side mast has two coloured pairs, the south notice and west leg plates',()=>{
+  const [x,z]=courtTower, boxes=[], b=new W.Buf(), solids=[];
+  courtFurniture({...W,walls:[],buf:()=>b,sign(){},cyl(){},
+    box:(...a)=>{if(Math.abs(a[3]-z)<4)boxes.push(a)},
+    solid:(...a)=>{if(Math.abs(a[1]-z)<4)solids.push(a)}});
+  const signs=boxes.filter(a=>a[6]===.012);
+  assert.deepEqual(signs.map(a=>[Math.sign(a[1]-x),Math.sign(a[3]-z),a[7]]),
+    [[-1,-1,'#b6922f'],[1,-1,'#982e32'],[-1,1,'#34538c'],[1,1,'#2e6759']]);
+  assert.ok(boxes.some(a=>a[7]==='#bab8aa'&&a[1]===x&&a[3]>z));
+  assert.equal(boxes.filter(a=>a[7]==='#e4e4d6'&&a[1]<x).length,2);
+  assert.deepEqual(solids,[[x,z,5.79,6.46]]);
+});

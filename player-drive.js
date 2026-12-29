@@ -116,7 +116,7 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
       }
       // The circular probes should end at the bumper, not beyond it.
       const radius=apron&&o!==0?Math.min(width,.91):width+.043;
-      if(blocked(X,Z)||inWater(X,Z)||!clearFoot(X,Z,radius))return false;
+      if(blocked(X,Z)||inWater(X,Z)||!clearFoot(X,Z,radius,i))return false;
     }
     for(const f of traffic)if(f.x!=null&&overlaps(x,z,s,c,width+.065,length+.075,f))return false;
     if(inLane&&advance&&apron&&(x-apron.x)**2+(z-apron.z)**2>9)apron=null;
@@ -199,10 +199,12 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
     model.lighting.parked=!active;
     model.update({...car,travel,night,dt});
   }
-  function enter(player,pos,night,ray){
+  function enter(player,pos,night,ray,requireCar=false){
     if(active)return false;
     const target=pos===player&&nearby(pos,ray);
-    if(ray&&!target)return false;
+    // A passing car can leave reach between the HUD update and the tap.
+    // Never substitute a quick start for an explicit Get in action.
+    if((ray||requireCar)&&!target)return false;
     const previous=apron;apron=null;
     const spot=target||start(pos,pos===player);
     if(!spot){apron=previous;return false}

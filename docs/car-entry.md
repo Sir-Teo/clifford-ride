@@ -105,3 +105,21 @@ The [refresh test](../tests/parked-refresh.cjs) compares the selected instance i
 Each 4 m grass patch fits inside one 24 m road lookup cell. [Ground cover](../ground-cover.js) filters the cell once, allowing for the patch diagonal, the widest 福怡路 planting strip and leaf piles. The game submits only the occupied part of the colour and transform buffers on subsequent updates.
 
 [The comparison](../tools/estate-cover.cjs) runs the old generator from revision `8ae1c91` on the same terrain as the new one. It matched all four arrays in 1,347 patches per profile. For eight views the requested update ranges totalled 3,707,584 bytes in full quality and 244,112 bytes in compact quality. Whole buffers would have totalled 18,240,000 and 1,520,000 bytes respectively. These are calculated upload sizes after initial allocation. GPU driver behaviour and frame rate will vary by device.
+
+## Driving collision cost and passing cars
+
+If **Get in** is still on screen just after the passing car leaves reach and there is no other reachable vehicle, the player stays on foot. The [switch test](../tests/car-entry.cjs) checks that timing window and then takes a moving car with its speed intact. **Drive** remains available as a quick start.
+
+Each car checks its centre and both ends. The [clearance code](../drive-clearance.js) remembers the nearest static obstacle distance for each probe. A short move can reuse that distance if the remaining gap exceeds the probe radius and both spatial cells are unchanged. Switching vehicles invalidates all three results. Buses and moving cars still get live checks. A 1.16 m margin keeps walls in range across cell boundaries for the widest body.
+
+[Replaying the same 211,920 probes](../tools/estate-clearance.cjs) gave the same 16,511 contacts with direct and cached checks in each profile. Median batch time over seven alternating warm trials fell from 9.1 to 4.6 ms in Chromium and from 9 to 6 ms in compact WebKit. This measures static collision work with the bus check included. It does not measure frame rate.
+
+Across the [west row](avenue-eight.md), [southern arm](south-avenue.md), [northbound median](northbound-bays.md), [山泉居](shan-west.md) and [福怡路](fuyi-court.md) changes, app plus shared JavaScript grew from 3,118,497 to 3,122,657 bytes gzipped versus `2c65777`. World data stayed at 841,318 bytes gzipped. No new model or image downloads.
+
+| Daytime camera | Full draws before → after | Full triangles before → after | Compact draws before → after | Compact triangles before → after |
+| --- | ---: | ---: | ---: | ---: |
+| [二街](../index.html#survey/-1189.8/13.5/270/-5/80/2.37) | 466 → 467 | 2,519,218 → 2,504,834 | 182 → 183 | 388,928 → 383,836 |
+| [Northbound bays](../index.html#survey/-125/403.5/287/-9/65/1.8) | 939 → 939 | 5,388,963 → 5,294,382 | 354 → 354 | 1,006,297 → 989,627 |
+| [Southern mast](../index.html#survey/-152/188/164/12/66/1.73) | 746 → 746 | 5,793,937 → 5,643,653 | 204 → 208 | 398,210 → 400,061 |
+
+The comparison uses the same seed, 1440 × 880 desktop and 390 × 844 compact views. During a compact shadow refresh at the mast the count rose from 811,703 to 820,742 triangles. These views include the ground cover cutouts on the new paving.

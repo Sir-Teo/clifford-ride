@@ -38,7 +38,7 @@ export function avenueApproach(data){
     if((k===0||k===2)&&x< -1450)
       moved.set(item,[Math.round(10*left(z/10))-(k===2?9:23),z,k,a]);
     else if(k===3&&x< -1400){
-      const X=centre(z/10)+(x< -1500?-4.2:4.2);
+      const X=z===-1436?-166.74:z===-1758?-144.1:centre(z/10)+(x< -1500?-4.2:4.2);
       moved.set(item,[Math.round(X*10),z,k,a]);
     }
     // Centre the lamp on the vacant stall axis at the road edge.

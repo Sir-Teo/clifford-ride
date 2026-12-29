@@ -24,7 +24,8 @@ const spring={
   wooded:true,
   lines:[...shanWalks,{p:thirdPath,width:2.74}]
 };
-export const shanBlocked=(t,sites)=>yueBlocked(t,sites,spring);
+export const shanBlocked=(t,sites)=>t.k===2&&t.x>=-1207&&t.x<=-1192.4&&t.z>9.4&&t.z<17.6||
+  yueBlocked(t,sites,spring);
 export function shanGardens(sites,roads,items){
   const beds=yueGardens(sites,roads,northPalm(items,true),spring);
   // Two of the automatic shrubs sat on the new white corner walls.
@@ -75,7 +76,7 @@ export function shanLift(x,z,sites,ground){
   if(spring.outside(x,z))return 0;
   for(const w of shanWalks){
     if(Math.abs(z-w.z)>4.1)continue;
-    const width=westWalks[w.up]?westWidth(w,x):eastWidth(w,x);
+    const width=westWalks[w.up]?westWidth(w,x,z):eastWidth(w,x);
     if(Math.abs(z-w.z)>width+1e-7)continue;
     if((x-w.kerb(z))*(x-w.x)<=0)return .16;
   }

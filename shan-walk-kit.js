@@ -129,31 +129,38 @@ export function paving({ground,lin,buf,mats},w,width,style={}){
   };
   const widths=d=>{
     const a=width(w,start+dir*d);
+    if(w.up==='w1')return [-width(w,start+dir*d,w.z-1),-w.width/2,-w.width/2+.216,a-.216,a];
     return [-a,-a+.216,a-.216,a];
   };
   function rect(a,b,j,cross){
-    const L=widths(a),R=widths(b),A=at(a,L[j]),B=at(b,R[j]),C=at(b,R[j+1]),D=at(a,L[j+1]);
+    const L=widths(a),R=widths(b),k=j+(L.length===5?1:0);
+    const A=at(a,L[k]),B=at(b,R[k]),C=at(b,R[k+1]),D=at(a,L[k+1]);
     const sy=(B[1]-A[1])/(B[0]-A[0]),sz=(D[1]-A[1])/(D[2]-A[2]);
     const n=Math.hypot(1,sy,sz),p=dir>0?[D,C,B,A]:[A,B,C,D],inside=j===1&&!cross;
     const sheet=style.check?'shanSquares':'shanWeave';
     const mat=inside&&mats[sheet]?sheet:'plain';
     const c=inside?(style.tint??'#c5bab0'):(style.edge??'#bbb8ac');
-    buf(mat,A[0],A[2]).quad(...p,[-sy/n,1/n,-sz/n],p.map(([x,,z])=>[x*.46,z*.46]),lin(c));
+    if(j<0){
+      const y0=Math.floor((a+b)*runs/(2*run));
+      const uv=(d,t)=>[.08-(t+w.width/2)*.28,d*runs/run-y0];
+      buf('shanPaver',A[0],A[2]).quad(...p,[-sy/n,1/n,-sz/n],
+        [uv(a,L[0]),uv(b,R[0]),uv(b,R[1]),uv(a,L[1])],[.82,.88,.76]);
+    }else buf(mat,A[0],A[2]).quad(...p,[-sy/n,1/n,-sz/n],p.map(([x,,z])=>[x*.46,z*.46]),lin(c));
     const close=(p,q,n)=>{
       if(dir>0)[p,q]=[q,p];
       const foot=([x,y,z])=>[x,y-.37,z];
       buf('plain',A[0],A[2]).quad(p,q,foot(q),foot(p),n,
         [[0,0],[1,0],[1,1],[0,1]],lin('#a59e91'));
     };
-    if(!j)close(B,A,[0,0,-1]);
+    if(!k||j===0&&L[0]===L[1])close(B,A,[0,0,-1]);
     if(j===2)close(D,C,[0,0,1]);
     if(a===0)close(A,D,[-dir,0,0]);
     if(b===run)close(C,B,[dir,0,0]);
   }
-  const n=Math.round(run/6);
-  for(let i=0;i<n;i++){
-    const d=run*i/n,end=run*(i+1)/n,N=i<2?6:3;
-    for(let j=0;j<3;j++){
+  const runs=Math.round(run/6);
+  for(let i=0;i<runs;i++){
+    const d=run*i/runs,end=run*(i+1)/runs,N=i<2?6:3;
+    for(let j=w.up==='w1'&&i<3?-1:0;j<3;j++){
       rect(d,d+.247,j,true);
       const step=(end-d-.247)/N;
       for(let k=0;k<N;k++)rect(d+.247+k*step,k===N-1?end:d+.247+(k+1)*step,j,false);

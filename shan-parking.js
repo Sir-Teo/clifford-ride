@@ -38,6 +38,8 @@ function row(x,z,X,Z,side,start,pattern,turf=false){
 // Road 13. Groups beside the short west-facing ends of the apartments.
 const north=(d,p)=>row(-1190.2,-37.7,-1188.9,106.7,1,d,p,true);
 north(27.7,'420-1');
+// The red crossover faces the road immediately north of the 二街 posts.
+Object.assign(stalls.at(-1),{model:4,colour:[.39,.012,.009],samplePaint:true});
 north(73.2,'513-0-0');
 stalls.at(-1).colour=[.56,.57,.6];
 north(105.67,'2');
