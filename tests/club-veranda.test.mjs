@@ -49,7 +49,9 @@ test('the flower sprays, iron rings and curved ledges have finite geometry and f
   for(const [,x,y,z,w,h,d,,yaw=0] of boxes){
     assert.ok([x,y,z,w,h,d,yaw].every(Number.isFinite));
     assert.ok(w>0&&h>0&&d>0&&y+h<52);
-    assert.ok(x+(w*Math.abs(Math.cos(yaw))+d*Math.abs(Math.sin(yaw)))/2<685.4);
+    const east=x+(w*Math.abs(Math.cos(yaw))+d*Math.abs(Math.sin(yaw)))/2;
+    if(x>690)assert.ok(y>41.6&&z>=-766.5&&east<714.4);
+    else assert.ok(east<685.4);
   }
   for(const b of Object.values(panels)){
     b.orient();
@@ -62,4 +64,24 @@ test('the flower sprays, iron rings and curved ledges have finite geometry and f
     }
   }
   assert.ok(triangles<9000,triangles+' triangles');
+});
+
+test('both profiles light the iron screens, piers and last three clerestories together',()=>{
+  for(const compact of [false,true]){
+    const mats={},night=[],cells={};
+    let count=0;
+    clubVeranda({compact,mats,night,buf:k=>cells[k]??=new W.Buf(),lin:W.lin,box:()=>count++});
+    assert.equal(night.length,1);
+    assert.equal(night[0][0],mats.clubWash);
+    assert.equal(mats.clubWash.emissiveIntensity,0);
+    assert.equal(cells.clubWash.nv,(18+2+2+3)*4);
+    const {data,width,height}=mats.clubWash.emissiveMap.image;
+    assert.equal(width*height,1024);
+    assert.ok(data[64]>data[0]&&data[64]>data.at(-4));
+    assert.ok(cells.clubWash.P.slice(0,cells.clubWash.nv*3).every(Number.isFinite));
+    if(compact){
+      assert.equal(cells.dquFoliage,undefined);
+      assert.ok(count*12+Object.values(cells).reduce((s,b)=>s+b.ni/3,0)<6000);
+    }
+  }
 });

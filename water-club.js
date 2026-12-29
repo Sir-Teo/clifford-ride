@@ -163,6 +163,8 @@ function frontage(env,i,a,b,south=false){
   if(i===18)return;
   if(i===17){panel(0,L,26,cap,0,wall);return}
   const round=i>=7&&i<=10||i<4;
+  // The two high hall faces share their clerestory with the veranda.
+  const highHall=!south&&(i===13||i===14);
   const service=i===14||i===15||i===16||i===21;
   const west=i===5;
   panel(0,L,26,cap,0,south?'#c5af98':wall);
@@ -226,8 +228,8 @@ function frontage(env,i,a,b,south=false){
         }
       }
       const column=j%3===0;
-      block(u-w/2,foot-.46,.135,column?.47:.25,cap-foot-.24,.29,south?'#9a715a':trim);
-      for(let f=1;f<4;f++){
+      block(u-w/2,foot-.46,.135,column?.47:.25,(highHall?41.64:cap)-foot-.24,.29,south?'#9a715a':trim);
+      for(let f=1;f<(highHall?2:4);f++){
         const Y=levels[f],y=levels[f-1],scope=service||(!south&&j%5===4&&!west);
         if(scope&&f===2){
           panel(u-w*.34,u+w*.34,y+.4,Y-.32,.037,dark);
@@ -239,6 +241,7 @@ function frontage(env,i,a,b,south=false){
       }
     }
     for(const y of levels.slice(0,-1)){
+      if(highHall&&y>42)continue;
       block((l+r)/2,y-.4,.12,r-l,.31,.26,south?'#846e5e':'#d3c6b1');
       block((l+r)/2,y-.09,.13,r-l,.11,.34,trim);
     }
@@ -448,7 +451,7 @@ function clockRail(env,p){
   }
 }
 
-// Leave the room, court and water-park geometry to full detail. Reuse
+// Leave the room and court geometry to full detail. Reuse
 // the compact shell behind the entrance and its shared small sign helper.
 export function compactClubClock(env,p){
   if(!clubFootprint(p))return;

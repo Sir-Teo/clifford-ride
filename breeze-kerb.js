@@ -20,7 +20,8 @@ export const rows=[
   [68.31,-1,[[silver],[white],[white],[white,2],[silver,1]]],
   [86.68,-1,[null,null,[black],null,null,[gold,4],[orange,2]]],
   [111.03,-1,[[silver],null,null,[grey],[silver],[black],[white]]],
-  [17.36,1,[null,null,[white,3],[white],null,[silver,2],null]],
+  // Photo 4. Two pale cars and a dark one face out from the garden.
+  [17.36,1,[null,null,null,[black,1,1],[white,1,1],[white,0,1],null]],
   [60.48,1,[[white,2],null,null,null,[tan]]],
   [79.13,1,[[white],null,[white],[black,2],[white],[white,2],null]],
   [112.26,1,[[white],null,[black],[silver],[silver,2],null]]
@@ -83,6 +84,10 @@ export function breezeKerb(D){
     const [x,z]=corner(...posts.get(q[1]));
     replace.set(q,[Math.round(10*x),Math.round(10*z),3,q[3]]);
   }
+  // The two canopy placeholders in this bed hid the poolside fans.
+  // Retain their slots and replace only the crowns with lower palms.
+  for(const q of D.items)if(q[2]===0&&(q[0]===-11002&&q[1]===3516||q[0]===-10970&&q[1]===3501))
+    replace.set(q,[q[0],q[1],1,84]);
   const items=D.items.filter(([x,z,k])=>k>1||!vergeClear({x:x/10,z:z/10,k})).map(q=>replace.get(q)??q);
   items.push(...cars.slice(template.length));
   return {...D,items,breezeKerb:{cars,paint}};

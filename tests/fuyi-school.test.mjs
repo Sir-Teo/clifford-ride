@@ -3,13 +3,14 @@ import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
-import {seg,roadIndex,blocksTravelLane} from '../navigation.js';
+import {seg,roadIndex,roadLift,blocksTravelLane} from '../navigation.js';
 import {speedHumps,humpField} from '../speed-humps.js';
 import {zebraCrossings,warningStrip} from '../tactile.js';
 import {laneMarks} from '../road-markings.js';
 import {parkingHeights} from '../parking-pose.js';
 import {schoolStripe,westStripe} from '../fuyi-crossings.js';
 import {schoolFurniture,schoolPlan,schoolLift} from '../fuyi-school.js';
+import {trackStop} from '../fuyi-track-stop.js';
 
 W.setData(data);
 W.prepRoads();
@@ -57,12 +58,12 @@ test('parked cars, green signposts, camera mast and lamp stay outside the moving
   const signs=[],posts=[],texts=[];
   schoolFurniture({...W,buf:()=>new W.Buf(),sign:(...p)=>signs.push(p),solid:(...p)=>posts.push(p),
     box(){},cyl(){},V:(...p)=>p,beam(){}});
-  assert.equal(signs.length,3);
-  assert.equal(posts.length,3);
-  for(const [x,z] of posts)assert.equal(schoolLift(x,z),.26);
-  signs[2].at(-1).draw({fillRect(){},fillText:t=>texts.push(t)},160,138);
+  assert.equal(signs.length,5);
+  assert.equal(posts.length,11);
+  for(const [x,z] of posts)assert.equal(Math.max(schoolLift(x,z),roadLift(roadH,x,z,W.roadY)),.26);
+  signs.at(-1).at(-1).draw({fillRect(){},fillText:t=>texts.push(t)},160,138);
   assert.deepEqual(texts,['学校路段','车辆慢行']);
-  assert.ok(signs[0][2]<signs[1][2]);
+  assert.ok(signs[2][2]<signs[3][2]);
   const cars=D.fuyiSchool.cars;
   for(const t of cars){
     const [X,Z,,angle]=t,x=X/10,z=Z/10;
@@ -73,6 +74,35 @@ test('parked cars, green signposts, camera mast and lamp stay outside the moving
     for(const p of cars)if(p!==t)assert.ok(Math.hypot(p[0]-X,p[1]-Z)>=29);
   }
   for(const [x,z,k] of D.items)if(k<4)assert.notEqual(schoolLift(x/10,z/10),.147);
+});
+
+test('the track stop has two inward walks through the rails and a clear walk under the canopy',()=>{
+  const signs=[],posts=[],parts=[],texts=[];
+  trackStop({...W,sign:(...p)=>signs.push(p),solid:(...p)=>posts.push(p),box:(...p)=>parts.push(p)});
+  for(const [,,y,z,yaw,,,o] of signs){
+    o.draw({fillRect(){},fillText:t=>texts.push(t)},110,70);
+    assert.equal(yaw,Math.PI/2);
+    assert.ok(y>W.ground(-498,z)+2.6);
+  }
+  assert.deepEqual(texts,['5,6','8']);
+  assert.ok(signs[0][3]>signs[1][3]);
+  assert.ok(parts.length<80);
+  for(const [x,z,w,d] of posts){
+    assert.ok(W.roadGap(x,z)>w/2);
+    assert.ok(Math.abs(x+498.79)-w/2>.56);
+    if(x> -498.79)for(const v of [62.2,67])assert.ok(Math.abs(z-v)-d/2>.56);
+  }
+  for(const [,x,y,z,w,,d] of parts)if(Math.abs(x+498.79)-w/2<.41)
+    assert.ok(y-W.ground(x,z)>2.4);
+});
+
+test('both halves of the 福怡路 zebra now join across the island without planted obstructions',()=>{
+  for(const z of [75.6,76.7,77.8])for(let i=0;i<=62;i++){
+    const x=-488+i/10;
+    assert.equal(Math.max(roadLift(roadH,x,z,W.roadY),schoolLift(x,z)),.26);
+  }
+  for(const [x,z,k] of D.items)if(k<3&&x> -4880&&x< -4820)assert.ok(Math.abs(z-767)>17);
+  for(const z of [74.8,78.6])assert.equal(schoolLift(-485,z),0);
 });
 
 for(const compact of [true,false])test('all tyres, six lid decals and full grate conform to the road in '+(compact?'compact':'full'),()=>{

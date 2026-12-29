@@ -1,6 +1,6 @@
 // South side of 绿怡南路 at the 青怡路 crossing. See docs/qingyi-junction.md.
 import {entryParking} from './qingyi-entry.js';
-import {hydrant} from './lakeview-verges.js';
+import {hydrant,hydrantCoupling} from './lakeview-verges.js';
 import {bicycle} from './cuiyi-south-details.js';
 
 export const jointZebra=388.15;
@@ -9,6 +9,7 @@ const west=-363.4,east=-308.72,gate=104.82;
 const street=x=>88.7-(x+185.6)*1.5/291.3;
 
 export function junctionLift(x,z){
+  if(Math.abs(x+307.08)<1.455&&Math.abs(z-100.91)<.585)return .252;
   if(x<west||x> -299.6||z<94||z>105.92)return 0;
   if(x>=-320.64&&x<east&&z>=94.39)return .151;
   const offset=z-street(x);
@@ -27,9 +28,12 @@ export function junctionPlan(D){
     if(X===-3250&&Z===819)return [-3275,765,k,a];
     if(X===-3250&&Z===808)return [-3268,788,k,a];
     if(X===-3247&&Z===969)return [-3221,982,k,a];
-    if(X===-3089&&Z>=1010&&Z<=1050)return [-3068,Z+9,k,a];
+    // In the view from the west the hydrant is directly in front of
+    // the first mature tree. Keep the low planting behind its trunk.
+    if(X===-3047&&k===0&&z>96&&z<99)return [-3070,1021,k,104];
+    if(X===-3089&&Z>=1010&&Z<=1050)return [-3068,Z<1020?1030:Z+9,k,a];
     if(z>96&&z<99&&(x>=west&&x<=-329.3||x>=east&&x< -299.6))
-      return [X===-3047?-3055:X,Math.round(10*(street(x)+(k===0?11.92:12.74))),k,a];
+      return [X,Math.round(10*(street(x)+(k===0?11.92:12.74))),k,a];
     return t;
   });
   const white=[.75,.724,.69],silver=[.422,.422,.41],red=[.431,.021,.013];
@@ -100,6 +104,39 @@ function gateLeaf({ground,box,solid},x,sign){
   solid(X,gate+L/2,.105,L);
 }
 
+function verge(W){
+  const {ground,box,cyl,buf,lin}=W;
+  // A short concrete landing meets the high parking kerb. Keep the
+  // hydrant flange and inspection outlet above it, clear of the bay.
+  const x=-307.08,z=100.91,h=ground(x,z)+.252;
+  box('kerb',x,h-.34,z,2.91,.34,1.17,'#a59f8c');
+  hydrant(W,x,z,.252);
+  hydrantCoupling(W,x,h,z);
+  cyl('metal',x,h+.016,z,.199,.041,'#85241f',12);
+  // Short buttress roots taper into the grass. The burgundy row and
+  // the green blades use the existing double-sided foliage batch.
+  const p=(x,z,y)=>[x,ground(x,z)+y,z];
+  const uv=[[0,0],[1,0],[1,1],[0,1]];
+  const roots=buf('plain',x,z);
+  for(let i=0;i<7;i++){
+    const a=i*2*Math.PI/7,c=Math.cos(a),s=Math.sin(a);
+    const tip=(v,l,y)=>p(-307+c*v-s*l,102.1+s*v+c*l,y);
+    for(const side of [-1,1])
+      roots.quad(tip(.08,0,.54),tip(.93,0,.042),tip(.93,.038*side,-.01),
+        tip(.14,.175*side,.005),[-s*.8*side,.6,c*.8*side],uv,lin(side>0?'#685541':'#51402f'));
+  }
+  const leaves=buf('dquFoliage',x,z);
+  for(let j=0;j<46;j++){
+    const u=-308.63+j*.109,v=103.96+.113*Math.sin(j*5);
+    for(const s of [-1,1]){
+      const red=s===1,b=red?v:v-1.09,t=.44+.19*Math.cos(j*3);
+      const tint=red?[1.65,.11,.63]:[.82,.93,.71],l=red?.504:.754;
+      leaves.quad(p(u-.18,b,.012),p(u+.18,b,.012),p(u+.27,b-.18,t),p(u-.09,b-.18,t),
+        [0,.316,-.949],[[l,.005],[l+.242,.005],[l+.242,.495],[l,.495]],tint);
+    }
+  }
+}
+
 export function junctionGate(W){
   if(!W.D?.qiJunction)return;
   const {ground,solid,box,cyl}=W;
@@ -124,7 +161,7 @@ export function junctionGate(W){
   }
   bicycle(W,-317.21,97.24,1.138,true);
   bicycle(W,-309.51,98.59,1.07,true);
-  hydrant(W,-307.08,100.91,.018);
+  verge(W);
   for(const [x,z] of [[-315.4,99.28],[-312.39,97.83],[-315.87,95.96]]){
     const y=ground(x,z)+.154;
     cyl('metal',x,y,z,.333,.012,'#5b554c',24);

@@ -1,5 +1,6 @@
 // Water and pool-edge masonry for the lower courtyard. Positions inferred
 // from the 2022 and 2025 Wayback frames, see docs/water-club.md.
+import {canalBank} from './club-canal.js';
 import * as T from './lib/three.module.min.js';
 
 const tau=2*Math.PI;
@@ -80,7 +81,7 @@ export function poolField(){
 
 export function poolMaterial(){
   const map=poolField();
-  const m=new T.MeshStandardMaterial({map,vertexColors:true,roughness:.22,metalness:.035,envMapIntensity:1.12});
+  const m=new T.MeshStandardMaterial({map,vertexColors:true,emissive:0xffffff,emissiveIntensity:0,roughness:.22,metalness:.035,envMapIntensity:1.12});
   m.onBeforeCompile=s=>{
     s.uniforms.poolTime=waterTime;
     s.fragmentShader='uniform float poolTime;\n'+s.fragmentShader
@@ -120,6 +121,21 @@ export function poolMaterial(){
         diffuseColor.rgb*=1.-.31*activity*smoothstep(.15,.6,swell.r+.3*slope.x);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.84,1.,.99),foam);
         slope+=hit*activity*cos(phase)*1.51;
+      `).replace('#include <emissivemap_fragment>',`
+        #include <emissivemap_fragment>
+        // q is in metres relative to (700,-800). Tint only the canal.
+        // A soft, distorted image of the lit edge without a second pass.
+        vec3 light=vec3(0.);
+        if(q.x>48.){
+          float bank=55.15+.24*(q.y-8.)+5.9*smoothstep(8.,14.,q.y);
+          float dx=max(0.,q.x-bank+.48*slope.x);
+          float blue=smoothstep(12.8,14.,q.y);
+          float bulbs=pow(.5+.5*cos(2.4*q.y+2.1*slope.y),3.);
+          float shimmer=(.045+.39*wave.r+.69*swell.r)*exp(-1.25*dx);
+          light=vec3(.002,.01,.032)*bright+
+            mix(vec3(1.,.65,.22),vec3(.012,.16,1.)*(.13+bulbs),blue)*shimmer;
+        }
+        totalEmissiveRadiance*=light;
       `).replace('#include <normal_fragment_begin>',`
         #include <normal_fragment_begin>
         normal=normalize(normal+mat3(viewMatrix)*vec3(slope.x,0.,slope.y)*.19);
@@ -130,11 +146,13 @@ export function poolMaterial(){
 export function waterCourt(env){
   const {mats,walls}=env;
   mats.clubWater??=poolMaterial();
+  env.night?.push([mats.clubWater,1]);
+  canalBank(env,{canal,expanded,surface,strip});
   // Two separate water levels. The second canal adjoins Tower 1 on
   // higher ground. Continue the low deck underneath its raised plinth.
   for(const [i,[outer,inner,y]] of [[gardenDeck,lagoon,33.26],[channelDeck,canal,33.64]].entries()){
     const lip=expanded(inner,.36);
-    surface(env,'plain',outer,y,i?'#dccfbc':'#eddcc1',[inner],2.6);
+    surface(env,i?'canalStone':'plain',outer,y,i?'#dccfbc':'#eddcc1',[inner],2.6);
     strip(env,'plain',outer,i?32.03:31.7,y,'#c6baa2');
     surface(env,'clubWater',inner,y-(i?.04:.09),i?'#1689a3':'#22c5e5',[],4);
     surface(env,'white',lip,y+.036,i?'#494f54':'#f1efdf',[inner]);
@@ -142,7 +160,7 @@ export function waterCourt(env){
     strip(env,'plain',lip,y-.012,y+.036,'#958b79');
     if(i)for(let j=1;j<4;j++){
       const a=expanded(inner,.33+j*.29),b=expanded(inner,.33+(j-1)*.29);
-      surface(env,'plain',a,y+.035+j*.135,'#505557',[b]);
+      surface(env,'canalStone',a,y+.035+j*.135,'#505557',[b]);
       strip(env,'plain',b,y+.025+(j-1)*.135,y+.035+j*.135,'#30373b');
       if(j===3)strip(env,'plain',a,y,y+.035+j*.135,'#424b4d');
     }

@@ -1,7 +1,8 @@
 // The sunken garden between the resort and the first residential towers.
 // Dimensions of the planting islands and fabric shade are photographic fits.
 import {Vector3,MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
-import {waterCourt,waterTime,surface,strip,laps} from './club-water.js';
+import {waterCourt,waterTime,surface,strip,laps,upperWalk,lowerWalk,walkTop} from './club-water.js';
+import {canalName,canalWalk} from './club-canal.js';
 import {clubCoping} from './club-coping.js';
 import {clubWalk} from './club-walk.js';
 import {clubFlume} from './club-flume.js';
@@ -11,7 +12,7 @@ const tau=2*Math.PI,V=(...p)=>new Vector3(...p);
 const cream='#f6f2dd',green='#526c42';
 function shade(env){
   const {cyl,buf,beam,lin}=env,x=737.7,z=-792.5;
-  const plinth=laps(x,z,7.58,64);
+  const plinth=laps(x,z,7.58,env.compact?24:64);
   surface(env,'plain',plinth,33.39,'#7bbfcc');
   strip(env,'plain',plinth,33.2,33.39,cream);
   // Radial seams in a stretched, double-pitched mint canopy, with a
@@ -27,9 +28,9 @@ function shade(env){
       b.quad(p(i,r,h),p(i+1,r,h),p(i+1,R,H),p(i,R,H),
         [Math.sin(a)*Math.cos(t),Math.cos(a),Math.sin(a)*Math.sin(t)],
         [[0,0],[0,1],[1,1],[1,0]],lin(j===3?'#9ed2df':i%2?'#69c9ac':'#8ddbc4'));
-      if(i%2===0&&j<3)brace(p(i,r,h),p(i,R,H),.058,'#e6efcc');
+      if(!env.compact&&i%2===0&&j<3)brace(p(i,r,h),p(i,R,H),.058,'#e6efcc');
     }
-    brace(p(i,7.52,38.51),p(i+1,7.52,38.51),.082);
+    if(!env.compact)brace(p(i,7.52,38.51),p(i+1,7.52,38.51),.082);
     if(i%4===0){
       brace(p(i,5.44,33.35),p(i,5.44,39.1),.16);
       for(const k of [i-2,i+2])brace(p(i,5.44,36.23),p(k,7.52,38.63),.095);
@@ -38,6 +39,7 @@ function shade(env){
   }
   cyl('white',x,33.35,z,.32,7.31,'#efd17b',24);
   cyl('white',x,40.6,z,.39,.22,cream,24);
+  if(env.compact)return;
   // Suspended rippled lengths of fabric under the outer membrane.
   for(let i=0;i<16;i++){
     const a=i*tau/16;
@@ -50,7 +52,7 @@ function shade(env){
   }
 }
 export function garden(env){
-  const {cyl,box,sign}=env,plants=[];
+  const {cyl,box}=env,plants=[];
   // Keep the variation local so successive loads and both LODs agree.
   let state=2807;
   const random=()=>((state=Math.imul(state,1664525)+1013904223>>>0)/4294967296);
@@ -62,10 +64,17 @@ export function garden(env){
     plant(x,z,2,s*(.6+random()*.43),y,c);
   }
   function island(x,z,r,s,y=33.26){
-    const h=y+.37,n=32;
-    cyl('plain',x,y-.16,z,r,.47,'#ebdebe',n);
-    cyl('white',x,h-.083,z,r+.032,.083,cream,n);
-    cyl('plain',x,h-.01,z,r-.16,.022,green,n);
+    const h=y+.37,n=env.compact?9:32;
+    if(env.compact){
+      // A single open skirt and top replace three nested cylinders.
+      const edge=laps(x,z,r,n);
+      strip(env,'plain',edge,y-.16,h,cream);
+      surface(env,'plain',edge,h,green);
+    }else{
+      cyl('plain',x,y-.16,z,r,.47,'#ebdebe',n);
+      cyl('white',x,h-.083,z,r+.032,.083,cream,n);
+      cyl('plain',x,h-.01,z,r-.16,.022,green,n);
+    }
     const ring=Math.ceil(r*7);
     for(let j=0;j<ring;j++){
       const a=j*tau/ring,d=(r-.32)*(.6+random()*.39);
@@ -108,13 +117,9 @@ export function garden(env){
   bed(752.36,-797,753.14,-789.7,33.64,0,1.25);
   bed(757.9,-781.12,762.3,-776.9,33.64,0,1.18);
   // The letter line faces the elevated walk across the narrow canal.
-  bed(748.46,-801.74,748.83,-783.67,33.64,0,1.41);
-  box('plain',749.04,34.03,-792.72,.72,1.31,18.06,'#365537');
-  const fg=[...'CLIFFORD WONDERLAND'].map((_,i)=>({5:'#f64036',10:'#36adcd',11:'#efb728',14:'#77af47',17:'#fd9d28'}[i]||'#fffbee'));
-  const logo=['#fb5746','#f79c37','#fbdf49','#69bd43','#2aa4cc','#7889de'];
-  for(let i=0;i<6;i++)
-    box('white',749.5,34.23+i*.177,-784.58,.15,.162,1.1*Math.sqrt(1-((i-2.5)/3)**2),logo[i]);
-  sign('CLIFFORD WONDERLAND',749.44,34.74,-793.33,Math.PI/2,16.55,1.37,{fill:.96,weight:900,fg,glow:.47});
+  bed(748.46,-802.58,748.83,-783.67,33.64,0,1.41);
+  canalName(env);
+  island(748.53,-781.47,1.17,.56,33.64);
   return plants;
 }
 
@@ -202,6 +207,15 @@ function jets({mats,buf,lin}){
 
 export function clubPool(env){
   waterCourt(env);
+  canalWalk(env,{upperWalk,lowerWalk,walkTop,strip,surface});
+  if(env.compact){
+    shade(env);
+    return garden(env).filter((t,i)=>{
+      if(t.k===1)return true;
+      if(t.x>747.5&&t.x<750&&t.z< -783&&t.z> -803)return false; // hidden by signage
+      return i%(t.x>740?3:6)===0;
+    });
+  }
   clubCoping(env);
   clubFlume(env);
   clubSplash(env);

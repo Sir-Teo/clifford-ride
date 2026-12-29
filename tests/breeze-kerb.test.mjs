@@ -4,7 +4,8 @@ import * as T from '../lib/three.module.min.js';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {breezeKerb,breezeRoad,station,corner,cornerLift,kerbCut,bays,boxes,landings,gardenGates} from '../breeze-kerb.js';
-import {breezeStreet} from '../breeze-street.js';
+import compact from '../data/compact.json' with {type:'json'};
+import {breezePergolas,breezeStreet} from '../breeze-street.js';
 import {breezePools} from '../breeze-pools.js';
 import {blocksBreezeSign} from '../breeze-signs.js';
 import {zebraCrossings} from '../tactile.js';
@@ -123,4 +124,36 @@ test('keep-clear notices face traffic and the two zebra landings stay open',()=>
   const hump=speedHumps(roads,roadH,[]).find(t=>t.r===r&&t.d===910.5);
   assert.ok(hump?.table&&hump.half===3.54&&hump.count===12);
   for(const a of [-.94,.94])for(const b of [-3.54,3.54])open(...hump.point(a,b),.12);
+});
+
+test('Photo 4 looks over the two pale cars and dark SUV towards three tall palms',()=>{
+  const row=cars.filter(([x,z])=>x> -11170&&z>=3480&&z<=3550).sort((a,b)=>a[1]-b[1]);
+  assert.deepEqual(row.map(q=>D.breezeKerb.paint.get(q).parkModel),[0,1,1]);
+  assert.deepEqual(row.map(q=>D.breezeKerb.paint.get(q).c[0]>.8),[true,true,false]);
+  assert.ok(row.every(q=>Math.sin(q[3]/100)<-.99));
+  const group=plants.filter(p=>p.x> -1103&&p.k===1&&p.z>346&&p.z<358);
+  const tall=group.filter(p=>!p.fanBed&&p.s*p.stretch>1.6).sort((a,b)=>a.z-b.z);
+  assert.equal(tall.length,3);
+  assert.equal(group.filter(p=>p.fanBed).length,4);
+  assert.ok(tall.every((p,i)=>i===1||p.s*p.stretch<tall[1].s*tall[1].stretch));
+});
+
+test('the compact pool skyline retains four open trellises in order',()=>{
+  const boxes=[],camera=new T.PerspectiveCamera(66,719/1280,.1,500);
+  camera.position.set(-1116.3,W.ground(-1116.3,351.4)+1.58,351.4);
+  camera.rotation.set(22*Math.PI/180,-89*Math.PI/180,0,'YXZ');
+  camera.updateMatrixWorld();
+  breezePergolas({tops:compact,box:(...a)=>boxes.push(a)});
+  assert.equal(boxes.length,60);
+  const centres=[];
+  for(let i=0;i<60;i+=15){
+    assert.equal(boxes.slice(i,i+15).filter(b=>b[6]===5.05).length,9);
+    const [,x,y,z]=boxes[i+10];
+    const v=new T.Vector3(x,y,z).project(camera);
+    assert.ok(v.y>0&&v.y<.64);
+    centres.push(v.x);
+  }
+  centres.sort((a,b)=>a-b);
+  assert.ok(centres[0]<-.7&&centres[1]<0&&centres[2]>0&&centres[3]>.7,centres.join());
+  assert.ok(centres.every(x=>Math.abs(x)<1.4));
 });

@@ -193,7 +193,28 @@ function furniture(W){
   board.solid(0,0,1.624,.098);
 }
 
+// Pool-facing roof edges of towers 3, 5, 6 and 7, in compact ring order.
+// The full elevations already carry their own trellises in breeze-fronts.
+const poolEdges=[[-998.5,291.7,10],[-969.6,319.2,17],[-966.1,355.9,10],[-984.7,387.7,10]];
+export function breezePergolas({tops,box}){
+  for(const {p,st,floors,top} of tops){
+    if(st!==2||floors!==31||p.length!==28)continue;
+    for(const [x,z,i] of poolEdges){
+      if(p[i][0]!==x||p[i][1]!==z)continue;
+      const [X,Z]=p[i+1],l=Math.hypot(X-x,Z-z);
+      const u=(X-x)/l,v=(Z-z)/l;
+      const place=(a,d,y,w,h,b,c)=>box('plain',(x+X)/2+a*u+d*v,top+y,
+        (z+Z)/2+a*v-d*u,w,h,b,c,Math.atan2(-v,u));
+      for(const side of [-1,1]){
+        for(const d of [.17,3.26])place(side*l/4,d,-.21,.42,5.26,.42,'#eee9db');
+        place(0,1.7+1.57*side,5.05,11.52,.4,.45,'#c6a48d');
+      }
+      for(let j=-4;j<=4;j++)place(j*1.4,1.4,5.45,.26,.33,5.05,'#d5b396');
+    }
+  }
+}
 export function breezeStreet(W){
+  if(W.mats?.compactRoof)breezePergolas(W);
   const kit=paveRows(W,corner,rows,pitch);
   for(const args of boxes){
     stopBay(W,kit,...args,corner);
@@ -236,5 +257,15 @@ export function breezeStreet(W){
       items.push({x,z,k:2,c:[.63,1.2,.414],s:1.356,azimuth:d,stretch:1.206});
     }
   }
+  // Photo 4 and the views either side of the 迎风阁 garden crossing.
+  // The longer leaves stand well above the fans behind the parked cars.
+  for(const [x,z,s,stretch] of [
+    [-1101.74,346.59,.63,2.76],[-1101.64,351.44,.56,3.4],
+    [-1100.88,357.36,.63,2.67],[-1097.92,353.54,1.07,1.22]
+  ])items.push({x,z,k:1,s,stretch,azimuth:z});
+  for(const [x,z,s,stretch] of [
+    [-1102.17,346.04,.89,1.3],[-1101.4,348.78,.81,1.52],
+    [-1098.04,349.29,.93,1.36],[-1097.14,356.13,.88,1.16]
+  ])items.push({x,z,k:1,s,stretch,azimuth:z,fanBed:true});
   return items;
 }

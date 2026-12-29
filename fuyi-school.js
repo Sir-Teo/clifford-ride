@@ -2,6 +2,7 @@
 // 2017 street views, not surveyed parking stalls. See docs/fuyi-school.md.
 import {schoolDiscs} from './school-discs.js';
 import {streetCastings} from './street-castings.js';
+import {trackPlant,trackStop} from './fuyi-track-stop.js';
 
 const ivory=[.71,.69,.625];
 const row=[
@@ -25,12 +26,14 @@ export function schoolPlan(D){
   // templates facing along the road, preserving the five paint draws.
   const items=D.items.map(t=>{
     const [x,z,k,a]=t;
+    if(x>=-4852&&x<=-4841&&z>=747&&z<=787)return trackPlant(x,z,k,a)||t;
+    if(x===-4981&&z===709&&k===3)return [x,741,k,a];
     if(x< -5237||x> -4893||z<662||z>852)return t;
     if(k===4&&((x===-5237&&z===852)||(z===851&&(x===-5113||x===-5051))||
       x===-4893&&(z===662||z===786)))return car(row[cars.length],true);
     if(k===3&&x===-5048&&z===835)return [-5100,768,k,a];
     if(k===0&&trees.has(x)&&z>780)return [...trees.get(x),k,a];
-    if(k===2&&x===-5012&&z>=775)return [x+17,z-91,k,a];
+    if(k===2&&x===-5012&&z>=775)return [x-8,z-91,k,a];
     if(k===2&&x< -5000&&z>=804&&z<=806)return [x,746,k,a];
     return t;
   });
@@ -44,6 +47,7 @@ export function schoolPlan(D){
 const left=-521.42,right=-497.5,top=77.42;
 const edge=x=>83.98-(x+492.9)*2.3/210.2;
 export function schoolLift(x,z){
+  if(x>=-486.23&&x<=-483.63&&Math.abs(z-76.7)<=1.61)return .26;
   if(x<left||x>right||z<top-1.45||z>edge(x))return 0;
   return z<top?.26:.147;
 }
@@ -65,6 +69,10 @@ export function schoolPaving({buf,ground,lin,mats},r,surface){
     const pts=[a,b,c,d];
     buf(key,a[0],a[2]).quad(...pts,n,pts.map(([x,,z])=>[x*.44,z*.44]),col);
   }
+  // Bridge the grass gap between the two existing island pavements.
+  const landing=(x,z)=>p(x,z,.263);
+  quad('pave',landing(-486.23,78.31),landing(-483.63,78.31),
+    landing(-483.63,75.09),landing(-486.23,75.09),slab);
   for(let i=0;i<14;i++){
     const x=left+(right-left)*i/14,X=left+(right-left)*(i+1)/14;
     const a=(x,t)=>p(x,top+(edge(x)-top)*t,.147);
@@ -92,6 +100,7 @@ function warning(g,w,h){
 }
 
 export function schoolFurniture(W){
+  trackStop(W);
   schoolDiscs(W,-514.95,76.98,1.12);
   // Square-cornered overhead hanger above the blue warning panel.
   const {sign,ground,cyl,box,solid,V,beam}=W,x=-507.27,z=76.86,y=ground(x,z);

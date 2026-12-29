@@ -89,6 +89,7 @@ import {makeYuxian} from './yuxian.js';
 import {luyi25} from './luyi-25.js';
 import {hongfuSite} from './hongfu-site.js';
 import {makeBanshanGarden} from './banshan-garden.js';
+import {clubVeranda} from './club-veranda.js';
 import {clubPool} from './club-pool.js';
 import {clubNorth,clubNorthPlanting} from './club-hall.js';
 import {waterClub,compactClubClock} from './water-club.js';
@@ -1206,6 +1207,8 @@ export function compactLandmarks(scene){
   if(W.D.waterClub){
     compactClubClock(site,W.pts(W.D.waterClub[4]));
     clubNorth(site);
+    clubVeranda({...site,night,compact:true});
+    lakeItems.push(...clubPool({...compactSite(scene),compact:true,sign:smallSign}));
   }
   shoreGround=compactShore(compactSite(scene));
   blocksQingyiPath=qingyiCircle(compactSite(scene),lakeItems);
@@ -1286,7 +1289,7 @@ export function makeLandmarks(scene){
     if(!b)continue;
     const p=W.pts(b[4]);
     for(let i=0;i<p.length;i++)walls.push([...p[i],...p[(i+1)%p.length]]);
-    const levels=draw({ground,box,buf,lin,cyl,sign,solid,walls,ball,mats},p,b);
+    const levels=draw({ground,box,buf,lin,cyl,sign,solid,walls,ball,mats,night},p,b);
     tops.push({p,...meta,...levels});
   }
   const campus={ground,box,buf,lin,cyl,sign,solid,walls,tops,ball,mats,night,patch,schoolGoal,speck,hoop,beam,fence};

@@ -1,0 +1,66 @@
+// West side of 福怡路 beside 祈福新邨学校. See docs/fuyi-school.md.
+const steel='#c1c5bf',mint='#77b6a3',pole=-498.04;
+const stops=[[69.38,'5,6'],[61.54,'8']];
+
+// Keep the planted island, clearing only the gap between the two zebras.
+// Coordinates here are the same decimetres as the source items.
+export function trackPlant(x,z,k,s){
+  if(k===0&&x===-4841&&z===762)return [-4854,811,k,s];
+  if(k===2&&x>=-4852&&x<=-4846&&z>=747&&z<=787)return [x,z<767?z-35:z+21,k,s];
+}
+
+export function trackStop({ground,box,solid,sign}){
+  const y=ground(-498.7,66)+.26;
+  const metal=(x,h,z,w,H,d,c=steel)=>box('metal',x,y+h,z,w,H,d,c);
+  // The signs hang on the south side of the mint posts, facing the road.
+  for(const [z,number] of stops){
+    metal(pole,-.03,z,.081,3.18,.081,mint);
+    metal(pole,3.084,z+.404,.073,.065,.94,mint);
+    metal(pole,2.91,z+.737,.029,.19,.029,mint);
+    metal(pole,2.431,z+.426,.048,.516,.742,'#286b60');
+    solid(pole,z,.105,.105);
+    sign('',pole+.03,y+2.69,z+.426,Math.PI/2,.74,.51,{streetPlate:true,glow:.038,draw(g,w,h){
+      g.fillStyle='#187563';g.fillRect(0,0,w,h);
+      g.fillStyle='#eff2dc';g.textAlign='center';g.textBaseline='middle';
+      g.font='bold '+h*.62+'px sans-serif';g.fillText(number,w/2,h*.428,w*.92);
+      g.fillStyle='#99c8ae';g.fillRect(.08*w,.834*h,.84*w,.033*h);
+    }});
+  }
+  // The shallow cap has a raised lip on both sides. Support it at the
+  // fence, keeping the walk underneath clear all the way to the zebra.
+  const centre=66.58;
+  metal(-498.75,2.316,centre,1.68,.084,2.82,'#657972');
+  metal(-497.916,2.242,centre,.081,.118,2.87);
+  for(const s of [-1,1]){
+    const z=centre+s*1.317;
+    metal(-499.476,-.044,z,.104,2.365,.101);
+    metal(-498.75,2.224,z,1.54,.104,.077);
+    metal(-498.75,2.335,centre+s*1.398,1.75,.127,.043);
+    solid(-499.476,z,.12,.12);
+  }
+
+  // The clipped band turns along the track fence. Keep the lower part
+  // open where the running surface shows through the bars.
+  for(let i=0;i<6;i++){
+    const z=67-i*2;
+    box('hedge',-500.11,y+1.53+.07*Math.sin(i*4),z,.67,.64,2.03,'#8d9b68');
+    if(i!==0)box('hedge',-500.21,y+.13,z,.81,.37,2.06,'#869a5e');
+  }
+  for(let i=0;i<4;i++){
+    const x=-501.14-i*2.26;
+    box('hedge',x,y+1.43-i*.043,68.14,2.28,.69,.82,'#939565');
+    box('hedge',x,y-.1,68.24,2.28,.57,.97,'#899a61');
+  }
+  // The three-tube queue rails break at both boarding positions.
+  const line=-497.84;
+  for(const [a,b] of [[59.96,61.18],[62.88,66.18],[67.69,69.02],[70.56,71.76]]){
+    const n=Math.ceil((b-a)/1.38);
+    for(let i=0;i<=n;i++){
+      const z=a+(b-a)*i/n;
+      metal(line,-.047,z,.043,1.15,.043);
+      metal(line,.007,z,.112,.046,.103,'#6f7976');
+    }
+    for(const h of [.355,.71,1.057])metal(line,h,(a+b)/2,.036,.037,b-a);
+    solid(line,(a+b)/2,.06,b-a);
+  }
+}

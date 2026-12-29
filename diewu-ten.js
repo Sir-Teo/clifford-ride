@@ -1,5 +1,25 @@
 import {pairedSouth,wideSouth} from './diewu-south.js';
 import {westGallery} from './diewu-west.js';
+import {hydrant,hydrantCoupling} from './lakeview-verges.js';
+import {yueFringe} from './yue-banks.js';
+
+// South edge of road 6, on the first bay divider east of the compact
+// in the 2017 photograph. Use the existing bay pitch and slight road skew.
+export function tenthHydrant(W){
+  const x=-298.03+18.5*3.048;
+  const kerb=88.7-(x+185.6)*1.5/291.3+10.72;
+  const z=kerb+.362,y=W.ground(x,z)+.256;
+  W.box('plain',x,y-.283,z,.686,.283,.522,'#b4a894');
+  hydrant(W,x,z,.256);
+  hydrantCoupling(W,x,y,z);
+  // Burgundy planting behind lower green leaves. Leave the tree and the
+  // pedestrian strip at the front of the bed uncovered.
+  for(let i=0;i<10;i++){
+    const u=x+(i-4.5)*.593;
+    yueFringe(W,u,102.1+.049*Math.cos(i),2.73*i,.54,.664,true);
+    if(i!==1)yueFringe(W,u,101.47+.051*Math.sin(i),1.21*i,.469,.423);
+  }
+}
 
 // Four north-facing gardens of the twin plans beside 蝶舞十街.
 // The order here runs from west to east in docs/diewu-ten.md.

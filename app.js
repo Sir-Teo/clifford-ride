@@ -33,6 +33,7 @@ import {junctionLift,junctionGate,blueMoped} from './qingyi-junction.js';
 import {entryApron,entryBay} from './qingyi-entry.js';
 import {entryBooth} from './qingyi-booth.js';
 import {starCars} from './shan-star-parking.js';
+import {tenthHydrant} from './diewu-ten.js';
 import {qiCorner,qiBay} from './qingyi-south.js';
 import {climbCars,climbShade} from './shan-climb-parking.js';
 import {canReverse} from './road-direction.js';
@@ -1002,7 +1003,11 @@ if(atSchoolVerge){
 const atDormGate=D.academy&&dormFront(W.roads);
 if(atDormGate)eastGarden.push(...dormGate(compactSite(S)));
 const atShade=D.equ&&southRow(W.roads);
-if(D.qiBays)qiCorner(compactSite(S));
+if(D.qiBays){
+  const site=compactSite(S);
+  qiCorner(site);
+  tenthHydrant(site);
+}
 if(atShade)eastGarden.push(...shadeGarden(compactSite(S)));
 const collegeItems=collegeVerges(compactSite(S));
 eastGarden.push(...collegeItems);

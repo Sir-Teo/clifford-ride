@@ -395,7 +395,7 @@ export function compactBlocks(tops,env){
       const split=t.academy===767?lowerDoorWall:t.academy===5776?upperDoorWall:t.academy===5773?gymDoorWall:null;
       if(st===7&&D?.academy&&split&&split(R,p[i],p[(i+1)%p.length],n,
         bottom,y,ground,lin('#efece2'),plaster,[.73,.73,1,1]))continue;
-      if(academy&&academyWall(t.academy,p[i],p[(i+1)%p.length])){
+      if((club&&t.clubLobby&&i===17)||(academy&&academyWall(t.academy,p[i],p[(i+1)%p.length]))){
         R.quad([x,bottom,z],[X,bottom,Z],[X,y,Z],[x,y,z],n,plaster,lin('#efece2'),undefined,[.73,.73,1,1]);
         continue;
       }

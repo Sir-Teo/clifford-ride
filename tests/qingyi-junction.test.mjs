@@ -127,3 +127,15 @@ test('the north gate connects 青怡路 to both directions of 鸿福路 in both 
     assert.equal(g.d,d);
   }
 });
+
+test('the hydrant sits on the high kerb in front of the roadside tree',()=>{
+  const boxes=[],poles=[],solids=[],b=new W.Buf();
+  junctionGate({...W,buf:()=>b,box:(...a)=>boxes.push(a),cyl:(...a)=>poles.push(a),solid:(...a)=>solids.push(a)});
+  const [x,z]=solids.find(([, ,w,d])=>w===.42&&d===.29);
+  const pad=boxes.find(([k,u,,v])=>k==='kerb'&&u===x&&v===z);
+  const top=pad[2]+pad[5];
+  assert.ok(Math.abs(top-W.ground(x,z)-junctionLift(x,z))<1e-6);
+  assert.ok(poles.some(([,u,y,v,r])=>u===x&&v===z&&r===.199&&y>top));
+  assert.ok(D.items.some(([X,Z,k])=>!k&&Math.abs(X/10-x)<.15&&Z/10-z>1&&Z/10-z<1.4));
+  assert.ok(cars.every(([X,Z])=>Math.abs(X/10-x)>1.45||Math.abs(Z/10-z)>2.9));
+});

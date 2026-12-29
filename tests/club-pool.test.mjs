@@ -108,3 +108,45 @@ test('the four splash plumes recycle below the surface and share the pool clock'
   }
   assert.ok(count.every(n=>n>100));
 });
+
+test('both profiles keep the two scripts, rainbow and lit stairs on the western canal edge',()=>{
+  for(const compact of [false,true]){
+    const meshes={},lights=[],night=[],labels=[],walls=[],mats={};
+    clubPool({compact,buf:m=>meshes[m]??=new W.Buf(),lin:W.lin,mats,walls,night,
+      box:(...q)=>{if(q[0]==='canalLight'&&q[1]===749.5)lights.push(q)},
+      cyl(){},beam(){},ball(){},sign:(...q)=>labels.push(q)});
+    const [cn,en]=['祈福缤纷世界','CLIFFORD WONDERLAND'].map(text=>labels.find(([t])=>t===text));
+    assert.ok(cn[3]>lights[0][3]&&lights[0][3]>en[3]);
+    assert.equal(lights.length,7);
+    assert.ok(lights[0][2]>lights[6][2]&&lights[0][7]==='#f21c25');
+    assert.deepEqual([5,7,10,12].map(i=>en[7].fg[i]),['#ed181c','#ffbd19','#6adb12','#0587ff']);
+    for(const key of ['canalLight','canalStone','clubWater']){
+      const b=meshes[key];
+      assert.ok(b.ni>0&&b.P.subarray(0,3*b.nv).every(Number.isFinite));
+      assert.ok(night.some(([m,k])=>m===mats[key]&&k>0));
+    }
+    const edge=meshes.canalLight;
+    for(let j=0;j<3;j++){
+      const y=33.794+j*.135;
+      assert.ok(edge.P.subarray(0,edge.nv*3).some((v,i)=>i%3===1&&Math.abs(v-y)<.001));
+    }
+    assert.ok(!compact||!meshes.clubSpray);
+    for(const ring of [upperWalk,lowerWalk,canal])for(const [x,z] of ring)
+      assert.ok(walls.some(([u,v])=>u===x&&v===z));
+  }
+});
+
+test('compact water court stays below 7,000 static triangles including the signs and railings',()=>{
+  let count=0;
+  const meshes={};
+  const plants=clubPool({compact:true,buf:m=>meshes[m]??=new W.Buf(),lin:W.lin,mats:{},walls:[],night:[],
+    box(){count+=12},cyl(m,x,y,z,r,h,c,sides=14){count+=4*sides},
+    put(m,g){count+=(g.index?.count??g.attributes.position.count)/3},
+    beam(){count+=12},sign(){count+=2}});
+  for(const mesh of Object.values(meshes)){
+    count+=mesh.ni/3;
+    assert.ok(mesh.P.subarray(0,mesh.nv*3).every(Number.isFinite));
+  }
+  assert.ok(count<7000,count);
+  assert.ok(plants.length<110);
+});

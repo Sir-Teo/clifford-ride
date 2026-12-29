@@ -30,6 +30,20 @@ export function hydrant(e,x,z,y){
   e.solid(x,z,.42,.29);
 }
 
+export function hydrantCoupling(W,x,y,z){
+  const uv=[[0,0],[1,0],[1,1],[0,1]];
+  // Capped road-facing coupling and square operating nut.
+  const pipe=W.buf('metal',x,z),red=W.lin('#992928'),face=[0,0,-1];
+  const rim=(a,r,d)=>[x+r*Math.cos(a),y+.467+r*Math.sin(a),z-d];
+  for(let i=0;i<10;i++){
+    const a=i*Math.PI/5,b=a+Math.PI/5;
+    pipe.quad(rim(a,.109,.185),rim(b,.109,.185),rim(b,.109,.05),rim(a,.109,.05),
+      [Math.cos((a+b)/2),Math.sin((a+b)/2),0],uv,red);
+    pipe.quad(rim(a,.109,.185),rim(a,.019,.185),rim(b,.019,.185),rim(b,.109,.185),face,uv,red);
+  }
+  W.box('metal',x,y+.438,z-.196,.058,.058,.038,'#692525');
+}
+
 export function stationVerge(e){
   const {ground,box,cyl,buf,lin,sign,solid}=e;
   const surface=(x,z,h)=>[x,ground(x,z)+h,z];

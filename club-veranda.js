@@ -1,6 +1,7 @@
 // East face of #923. The 2024 plan shows the shallow bow. From the pool
 // the glazed ribbon stands over an open gallery, with another setback
 // behind the flower boxes. The heights between those bands are estimates.
+import {MeshStandardMaterial,DataTexture,LinearFilter} from './lib/three.module.min.js';
 import {wallSeed} from './architecture.js';
 
 const north=[676.7,-844.5],south=[677,-773.3];
@@ -29,7 +30,7 @@ function face({buf,lin,box},[x,z],[X,Z]){
   const p=(u,y,v)=>[x+dx*u-dz*v,y,z+dz*u+dx*v];
   function panel(u,width,y,h,v,c,m='plain',seed){
     const l=u-width/2,r=u+width/2;
-    const uv=seed!==undefined?room:m==='lobbyGlass'?rect(1,1):rect(width/3,h/3);
+    const uv=seed!==undefined?room:m==='lobbyGlass'||m==='clubWash'?rect(1,1):rect(width/3,h/3);
     buf(m,x,z).quad(p(l,y,v),p(r,y,v),p(r,y+h,v),p(l,y+h,v),normal,uv,lin(c),seed);
   }
   function block(u,width,y,h,v,d,c,m='plain'){
@@ -134,7 +135,7 @@ function ribbon(env){
       panel(u,w,38.92-drop,drop,-.014,i===2?'#167f78':'#1e7776');
       course(env,a,b,38.88-drop,.045,.001,.051,'#585650','metal');
     }
-    if(i%3!==1)flowers(env,e,i);
+    if(!env.compact&&i%3!==1)flowers(env,e,i);
   }
 
   // The square pilasters continue past the cross beam to four projecting
@@ -148,6 +149,7 @@ function ribbon(env){
     for(let j=0;j<4;j++)env.box('plain',X,37.39+j*.345,z,1.04,.126,1.17,cap);
   }
 
+  if(env.compact)return;
   // A sheltered walkway behind the columns. The centre opens through
   // double glass doors. Two secondary doors serve the straight returns.
   for(const [i,z] of [-835.05,-810.65,-782.8].entries()){
@@ -181,8 +183,9 @@ function grille(env,e,u){
   strip(-r,0,r,0,.065,.123);
   strip(0,-r,0,r,.065,.125);
   e.block(u,2.12,y-r-.14,.101,.094,.25,cap);
-  for(let j=0;j<16;j++){
-    const a=j*Math.PI/8,b=a+Math.PI/8;
+  const n=env.compact?8:16;
+  for(let j=0;j<n;j++){
+    const a=j*2*Math.PI/n,b=a+2*Math.PI/n;
     strip(.426*Math.cos(a),.426*Math.sin(a),.426*Math.cos(b),.426*Math.sin(b),.077,.147);
   }
   panel(u,.166,y-.083,.166,.169,iron,'metal');
@@ -190,6 +193,24 @@ function grille(env,e,u){
 
 function hall(env){
   const e=face(env,south,north),{panel,block,w}=e;
+  // The east-bank night photo shows gold fans on the plaster, behind
+  // the black ironwork. One shared falloff, no local lights or shadows.
+  if(env.mats&&env.night){
+    const data=new Uint8Array(32*32*4);
+    for(let i=0;i<1024;i++){
+      const x=(i%32-15.5)/16,y=(i>>5)/31;
+      const glow=(.46+.54*Math.exp(-x*x/(.08+y*.58)))*(1-y**3);
+      data.set([255*glow,210*glow,62*glow,255],4*i);
+    }
+    const map=new DataTexture(data,32,32);
+    map.minFilter=map.magFilter=LinearFilter;
+    map.needsUpdate=true;
+    const m=env.mats.clubWash=new MeshStandardMaterial({vertexColors:true,
+      emissive:0xffffff,emissiveMap:map,emissiveIntensity:0});
+    env.night.push([m,.84]);
+    for(let j=0;j<18;j++)panel((j+.5)*w/18,w/18,44.48,4.49,.018,plaster,'clubWash');
+    for(const j of [6,12])panel(j*w/18,2.22,44.48,5.72,.431,plaster,'clubWash');
+  }
   // The original club wall supplies the plaster behind these reveals.
   // Each group of six tall openings ends at a stepped masonry pier.
   const step=w/18;
@@ -228,6 +249,7 @@ function hall(env){
       env.box('metal',...e.p(u,46.32-size/2,v),size,size,.043,c,e.yaw,0,Math.PI/4);
     }
   }
+  if(env.compact)return;
   // The pool-side guard has a small square joined to each corner of
   // the outer frame. The taller tennis mesh is inset behind this rail.
   const green='#203d35';
@@ -256,7 +278,37 @@ function hall(env){
   }
 }
 
+// The south wing returns towards the camera. Only the last three
+// clerestories glow in the east-bank photo. Its parapet and the light
+// positions are fitted to the existing seam and surveyed outside corner.
+function clerestory(env){
+  const corner=[714,-766.2],southFace=face(env,[714.124,-738],corner);
+  const end=face(env,corner,[696,-766.1]);
+  for(const e of [southFace,end]){
+    const {panel,block,w}=e;
+    panel(w/2,w,41.64,6.69,.023,plaster);
+    block(w/2,w,45.64,.18,.108,.24,cap);
+    block(w/2,w,45.53,.11,.084,.2,stone);
+    if(env.compact)block(w/2,w,48.38,.16,.092,.21,cap);
+    const n=e===end?4:8;
+    for(let j=0;j<n;j++){
+      const u=w*(j+.5)/n;
+      if(j>0)panel(j*w/n,.105,41.65,3.87,.045,stone);
+      const lit=e===southFace&&j>=5&&env.mats?.clubWash;
+      panel(u,2.46,46.05,1.16,.052,iron,'metal');
+      panel(u,2.32,46.12,1.02,.067,lit?cap:'#355761',lit?'clubWash':'plain');
+      for(const s of [-1,0,1])panel(u+s*.58,.057,46.12,1.02,.09,iron,'metal');
+      panel(u,2.32,46.61,.054,.096,iron,'metal');
+    }
+    const x=e===end?1.46:w-1.46;
+    if(env.mats?.clubWash)panel(x,2.47,41.74,3.72,.072,plaster,'clubWash');
+    for(const [d,col] of [[.99,bronze],[.65,cap]])
+      env.box('metal',...e.p(x,43.61-d/2,.21-d*.063),d,d,.03,col,e.yaw,0,Math.PI/4);
+  }
+}
+
 export function clubVeranda(env){
   ribbon(env);
   hall(env);
+  clerestory(env);
 }
