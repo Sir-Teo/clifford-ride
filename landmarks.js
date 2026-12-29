@@ -72,6 +72,8 @@ import {academyEntrance} from './academy-entrance.js';
 import {makeAcademyPlaza} from './academy-plaza.js';
 import {makeDormFacades} from './academy-dorms.js';
 import {makeDormCourt} from './dorm-court.js';
+import {makeRearWalk} from './school-rear-walk.js';
+import {makeKindergarten} from './school-kindergarten.js';
 import {makeDormRoofs} from './dorm-roofs.js';
 import {upperCourt} from './academy-court.js';
 import {makeInternationalWing,makeTeachingWing} from './international-wing.js';
@@ -572,6 +574,8 @@ function cliffordSchool(site,sports){
     makeTeachingWing(site,block(5775));
     upperCourt(site,block(5776));
     makeLowerCourt(site,block(767));
+    lakeItems.push(...makeRearWalk(site,block(767)));
+    makeKindergarten(site);
     schoolGarden(site);
     lakeItems.push(...makeAcademyPlaza(site),...makeSchoolPool(site),...makeDormCourt(site));
     academyWest(site);
@@ -612,7 +616,7 @@ function cliffordSchool(site,sports){
   }
   {const y=ground(256.6,-157),z=-157.5;for(const o of[-16,-8,0,8,16]){if(Math.abs(z+o+157)<8.5)continue;cyl('white',258.4,y-.2,z+o,.14,2.95,WH,10);solid(258.4,z+o,.3,.3)}for(const s of[-1,1])box('white',257.6,y+2.7,z+s*13.2,4.6,.16,9.4,[.95,.95,.92])}
   {const h=top(285,-45);pyr('white',307.5,h+1.2,-43,31,6.5,[.97,.97,.97],0,27);for(const a of[-1,1])for(const b of[-1,1])cyl('white',307.5+a*14,h-.4,-43+b*12,.2,2,WH,8)}
-  {const h=top(352,-60);box('white',352.5,h-.6,-44.5,21,.7,25,'#243f9a');for(let i=0;i<7;i++)box('white',345+i*2.4,h+.1,-47+(i%3)*2.6,1.4,.5+i%3*.5,1.4,['#e07a24','#e9c02f','#d8432b'][i%3])}
+  if(!academy){const h=top(352,-60);box('white',352.5,h-.6,-44.5,21,.7,25,'#243f9a');for(let i=0;i<7;i++)box('white',345+i*2.4,h+.1,-47+(i%3)*2.6,1.4,.5+i%3*.5,1.4,['#e07a24','#e9c02f','#d8432b'][i%3])}
   if(!academy){
   pool(346,-262,370.5,-210,8);for(const[x,z]of[[374,-264],[343.4,-205],[373.4,-205]]){const y=ground(x,z);cyl('white',x,y,z,.07,2.4,WH,8);put('white',new T.ConeGeometry(1.7,.7,8,1,true),at(x,y+2.6,z),'#2f6fb0')}
   gymFront();
@@ -1225,7 +1229,11 @@ export function compactLandmarks(scene){
   if(W.D.academy){
     const campus={...compactSite(scene),compact:true,sign:smallSign};
     const lower=tops.find(t=>t.academy===767);
-    if(lower)makeLowerCourt(campus,lower);
+    if(lower){
+      makeLowerCourt(campus,lower);
+      lakeItems.push(...makeRearWalk(campus,lower));
+      makeKindergarten(campus);
+    }
     academyEntrance(campus,schoolGatehouses);
     schoolGarden(campus);
     lakeItems.push(...makeAcademyPlaza(campus),...makeDormCourt({...campus,patch:school.patch}));

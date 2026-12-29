@@ -52,6 +52,7 @@ export const campusStops=[
 
   {id:'dormpath',en:'Pink tile path',zh:'宿舍楼外小径',x:281.6,z:-14.56,h:267*Math.PI/180,photo:{aspect:.75,tilt:.023,zoom:.806},rooms:['boarding','garden']},
   {id:'lightwell',en:'West dorm courtyard',zh:'西宿舍楼中庭',x:281.15,z:21.53,h:east+.006,photo:{aspect:.75,tilt:.179,zoom:.812},rooms:['boarding','cafeteria']},
+  {id:'kindergarten',en:'Kindergarten courtyard',zh:'幼儿园中庭',x:362.45,z:-34.75,h:305*Math.PI/180,rooms:['lower','garden']},
   {id:'dorms',en:'West dormitory',zh:'西宿舍楼',x:319.2,z:42.5,h:west,rooms:['boarding','cafeteria','clinic']},
   {id:'eastdorm',en:'East dormitory',zh:'东宿舍楼',x:331.5,z:46,h:east,rooms:['boarding','cafeteria']},
   {id:'garden',en:'Dormitory garden',zh:'宿舍庭院',x:318.4,z:55.3,h:.42,rooms:['garden','boarding']},

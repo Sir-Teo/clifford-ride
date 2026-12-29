@@ -29,7 +29,11 @@ const lower=[
   [279.4,-87],[294.8,-87],[294.8,-95.4],[315.6,-95.4],[315.6,-71.4],
   [312.5,-73],[309.4,-74],[305,-74.5],[300.8,-74],[297.8,-73],[294.8,-71.4],
   [294.8,-86.8],[279.4,-86.8],[279.8,-16.4],[314.3,-16.6],[314.3,-23.2],
-  [327.6,-23.2],[327.6,-16.6],[364.4,-16.8],[364.4,-8.8],[393.6,-9],
+  // The third well opens into a ground-floor passage to the south.
+  // Leave the full passage clear in the walk mesh. Its upper two
+  // storeys bridge the gap in school-rear-walk.js.
+  [327.6,-23.2],[327.6,-16.6],[360.5,-16.8],[360.5,-32],
+  [343,-32],[343,-55],[364.4,-55],[364.4,-8.8],[393.6,-9],
   [393.5,-26.4],[386.1,-26.3],[385.9,-79],[338,-78.7],[337.7,-125.5]
 ];
 const dm=p=>p.flat().map(q=>Math.round(q*10));
@@ -93,7 +97,8 @@ export function academyWall(id,a,b){
       Math.min(z,Z)>=-254&&Math.max(z,Z)<=-227||Math.min(z,Z)>=-196||
       Math.min(x,X)>333||Math.max(x,X)<=280;
     case 5777:return Math.max(x,X)<=342;
-    case 767:return Math.max(z,Z)<-124||Math.min(x,X)>=294.8&&Math.max(x,X)<=316&&
+    case 767:return Math.max(z,Z)<-124||Math.min(x,X)>=343&&Math.max(x,X)<=364.4&&
+      Math.min(z,Z)>=-55||Math.min(x,X)>=294.8&&Math.max(x,X)<=316&&
       Math.max(z,Z)<-70&&Math.min(z,Z)>-96;
     default:return false;
   }

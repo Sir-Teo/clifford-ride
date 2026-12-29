@@ -2,6 +2,8 @@
 
 [Start on the path](https://teozeng.dev/clifford-ride/#campus/dormpath) or [compare the view in portrait](../index.html#survey/281.6/-14.56/267/1/74/1.9). Walk towards the dark gate and turn right just before it to reach the [covered walk](https://teozeng.dev/clifford-ride/#campus/arcade). The double gate stays closed.
 
+Turn around at the photo start for the [rear walk to the kindergarten](rear-walk.md). Follow the pink tiles past the corner to reach the oval between the dormitories.
+
 ## Evidence and placement
 
 The player's second photograph shows a narrow path of pale squares with two pink tiles along each edge. Pairs of pink rows also run across the path. A second walk branches right near the far end. The white building on the left has folded bays, shallow projecting slabs, divided windows and outdoor air conditioners. Three young trees grow between the building and the path. Arching palm fronds fill the right side. A low red hydrant stands left of the two dark gate leaves, with trees and parked cars beyond. The image is a reference only. All tiles, plants and fittings in the game are drawn procedurally.

@@ -4,6 +4,7 @@ import {westDorm as swDoor,eastDorm as seDoor,linkX,linkHalf,linkBack,linkLift} 
 import {courtPassage} from './dorm-passage.js';
 import {dormWalk,dormWalkLift,dormWalkPlant} from './dorm-walk.js';
 import {makeTiledCourt,tileLift} from './school-tiled-court.js';
+import {dormReturn} from './dorm-returns.js';
 const chalk='#f4f3ed',lintel='#d9d9d0',sill='#c8c7bb',shade='#5e635f',dark='#303a3e';
 const warm='#e1dac8',frame='#ebeae2';
 const tones=['#e9eeef','#f1ece3','#d0dadb','#e3e9e9','#fbfcfa'];
@@ -49,10 +50,7 @@ function glazing({cv,tx,mats,night,compact}){
       const light=g.createLinearGradient(0,0,30,256);
       light.addColorStop(0,'#778890');light.addColorStop(.55,'#54636a');light.addColorStop(1,'#384949');
       rect(0,0,256,256,light);
-      if(i===2||i===3){
-        const end=i===2?111:196;
-        for(let j=4;j<end;j+=7)rect(j,7,7,244,j%2?'#a5a6a1':'#969b96');
-      }
+      if(i===2)for(let j=4;j<111;j+=7)rect(j,7,7,244,j%2?'#a5a6a1':'#969b96');
       const offset=18*(i%4)-34;
       g.fillStyle='rgba(224,243,248,'+(.04+.012*(i%4))+')';
       g.beginPath();g.moveTo(177+offset,0);g.lineTo(226+offset,0);
@@ -63,7 +61,22 @@ function glazing({cv,tx,mats,night,compact}){
       for(const x of [0,246])rect(x,0,10,256,'#909997');
       rect(125,2,6,252,frame);
       for(const y of [2,74,248])rect(0,y,256,6,frame);
-      if(i<4){
+      // Photo 2 resolves square guards and three panes up the outer
+      // face of each fold. Retain the separate plain door glazing.
+      if(i===3){
+        rect(0,163,256,6,frame);
+        const bar='#9cabad';
+        g.strokeStyle=bar;g.lineWidth=2;
+        for(const u of [29,148])for(const v of [95,185]){
+          for(const y of [v,v+43])rect(u,y,76,2,bar);
+          for(const x of [u,u+73])rect(x,v,2,45,bar);
+          for(const x of [u,u+74])for(const y of [v,v+44]){
+            g.beginPath();g.moveTo(x,y);
+            g.lineTo(x+(x===u?-21:21),y+(y===v?-16:16));g.stroke();
+          }
+        }
+      }
+      if(i<3){
         for(let j=0;j<11;j++)rect(13+j*23,3,3.4,250,'rgba(207,210,200,.63)');
         for(const y of [118,188,224])rect(0,y,256,3,'#c0c3bf');
       }
@@ -105,7 +118,14 @@ function facade(W,t,mat,[x,z],[X,Z]){
     panel(u,y-.045,d,w+.1,h+.09,shade);
     const k=Math.abs(Math.round(u*29+y*41+z*7));
     cell(u,y,d+.023,w,h,i??k%4,tones[k%5]);
-    if(hood)box(u,y+h+.054,d+.117,w+.32,.115,.44,lintel);
+    if(hood){
+      // A thin double-sided plate with a folded front lip. The rear
+      // edge disappears into the wall, including on a skewed frontage.
+      const a=u-w/2-.16,b=u+w/2+.16,v=y+h+.064;
+      W.buf('white',x,z).quad(point(a,v,d-.103),point(a,v,d+.337),
+        point(b,v,d+.337),point(b,v,d-.103),[0,1,0],uv,W.lin(lintel));
+      panel(u,v-.027,d+.335,w+.32,.086,lintel);
+    }
   }
   const level=(u,d)=>W.ground(...plan(u,d))-t.lo;
   const H=t.top-t.lo,groundFloor=3.58;
@@ -155,7 +175,7 @@ function projectingBay(F,c,r,d,kind){
         face.cell(m+(i?-.067:.067),y+.903,-.04,m*2-.149,roomH-.956,4,'#696f74');
         face.panel(m,y-.145,0,m*2,1.126,chalk);
         face.box(m,y+.947,0,m*2,.097,.18,lintel);
-        face.box(m,y+1.052,.015,m*2,.055,.067,shade,'metal');
+        face.panel(m,y+1.052,.049,m*2,.055,shade);
       });
       face.panel(m,H-2.4,0,m*2,2.47,chalk);
       face.window(m,H-1.97,m*1.15,1.39,6,.027);
@@ -165,7 +185,7 @@ function projectingBay(F,c,r,d,kind){
       rooms((y,j)=>{
         const w=(broad?1.53:1.26)*m;
         if(broad||i===(kind==='left'?0:1))
-          face.window(m,y+.84,w,1.74,large?(i+j)%4:7,.036);
+          face.window(m,y+.84,w,1.74,large?(i+j)%4:3,.036);
         else face.window(m,y+1.43,m*.7,1.04,6,.037);
         if(kind==='left'&&i===0&&a[1]<0&&a[0]<289&&j===0){
           face.box(m,y-.052,.218,1.188,.091,.544,lintel);
@@ -187,7 +207,7 @@ function acBank(F,c,y){
     const u=c+side*.556;
     box(u,y+.15,.314,.984,.654,.43,'#dadbd2');
     cell(u,y+.172,.55,.95,.61,5,'#fffdf7');
-    box(u,y-.145,.223,.071,.175,.43,shade,'metal');
+    F.panel(u,y-.145,.451,.093,.156,shade);
   }
 }
 
@@ -202,7 +222,7 @@ function endWall(F,east){
     projectingBay(F,Math.max(u,v),2.47,1.86,'stair');
     rooms((y,f)=>{
       for(const s of [-1,1]){
-        window(c+s*2.48,y+.866,2.64,1.727);
+        for(const k of [-1,1])window(c+s*2.48+k*.708,y+.866,1.236,1.727);
         box(c+s*2.48,y+.792,.15,2.94,.071,.28,sill);
       }
       acBank(F,c,y+2.226);
@@ -241,10 +261,10 @@ function roomFront(F,limit=Infinity){
     box(u,2.95,.128,3.94,.115,.35,lintel);
     // Thin white sunshades project past the points. The condensers
     // occupy the V-shaped recesses above the saplings in Photo 2.
-    if(north&&x<289){
+    if(north||F.plan(0)[1]>50){
       rooms((y,j)=>{
         for(const s of [-1,1])slab(F,u+1.28*s,1.405,1.657,y+2.694,.102,chalk);
-        if(j!==0&&j!==2)return;
+        if(!north||x>=289||j!==0&&j!==2)return;
         box(u,y+.053,.588,.95,.622,.374,lintel);
         F.cell(u,y+.083,.788,.927,.558,5,'#e9ecea');
         box(u,y+.009,.412,1.208,.053,.979,sill);
@@ -414,6 +434,7 @@ function southeast(W,t,mat){
     const points=centres.map(alongX);
     for(const u of points){
       projectingBay(A,u,1.92,1.64,'east');
+      rooms(y=>slab(A,u,2.054,1.864,y+2.695,.106,chalk));
       window(u,.92,2.74,1.66,7,.085,true);
     }
     const gaps=[-2,...points,length+2];
@@ -425,21 +446,9 @@ function southeast(W,t,mat){
     }
     box(length/2,H-.171,.09,length,.193,.35,chalk);
   }
-  // Broad blank utility walls with small individual hoods and a glazed slit.
-  for(const [A,west] of [[F(0,9),true],[F(14,15),false]]){
-    const {alongZ,rooms,box,window,H}=A;
-    const core=alongZ(west?41.25:43.32);
-    box(core,-.32,.23,3.46,H+1.02,.51,chalk);
-    box(core,H+.617,.225,3.81,.168,.73,frame);
-    for(let f=0;f<t.floors;f++)window(core,.46+f*3.6,.55,3.28,7,.505);
-    const bays=west?[34.92,37.68,46.36,50.31,54.39]:[33.56,38.45,48.09,52.66];
-    for(const z of bays){
-      const u=alongZ(z);
-      rooms((y,j)=>window(u,y+1.43,1.41,1.04,j%3===1?6:7,.119,true));
-      if(!west||z<40||z>50)window(u,1.17,1.58,1.24,6,.12,true);
-    }
-    if(west)entrance(F(8,9),seDoor);
-  }
+  dormReturn(F(0,9),true);
+  dormReturn(F(14,15),false);
+  entrance(F(8,9),seDoor);
   const corner=F(9,10);
   for(const u of [1.97,5.29]){
     corner.rooms(y=>corner.window(u,y+1.17,1.81,1.4));

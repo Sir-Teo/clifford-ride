@@ -29,7 +29,7 @@ export function dormWalkPlant(x,z){
 
 // Mipmapped individual flags. Offset the bevel from the grout line and
 // allow a slight variation in stone colour. The borders use the same grid.
-function stone(W){
+export function dormStone(W){
   if(!W.mats?.white||!W.cv||!W.tx)return 'pave';
   if(W.mats.dormFlags)return 'dormFlags';
   const [c,g]=W.cv(512,512),r=W.rng(766);
@@ -51,7 +51,7 @@ function stone(W){
 }
 
 function paving(W){
-  const B=W.buf(stone(W),274,-23),edge=W.buf('white',274,-23);
+  const B=W.buf(dormStone(W),274,-23),edge=W.buf('white',274,-23);
   const margin=W.buf('vergeSprays',274,-23);
   const pink=W.lin('#be99a6'),white=W.lin('#b5c1c8'),rim=W.lin('#978982');
   // Fourteen tiles across. Keep the double pink line unbroken where

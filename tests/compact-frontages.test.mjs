@@ -113,8 +113,8 @@ test('all Lake View aprons remain inside the estate with upward tiles and closed
   assert.equal(streets.size,23);
 });
 
-test('the compact dorm roof covers the survey cuts and leaves all three courts open',()=>{
-  const t=roofs.find(t=>t.academy===766);
+for(const id of [766,767])test('the compact roof of '+id+' covers only the narrow survey cuts and leaves three courts open',()=>{
+  const t=roofs.find(t=>t.academy===id);
   for(const p of [t.p,t.p.slice().reverse()]){
     const {P,I,ni,nv}=build([{...t,p}]).cells.compactRoof;
     const delta=(l,r,x,z)=>(P[3*r]-P[3*l])*(z-P[3*l+2])-(P[3*r+2]-P[3*l+2])*(x-P[3*l]);
@@ -127,6 +127,16 @@ test('the compact dorm roof covers the survey cuts and leaves all three courts o
       }
       return false;
     };
+    if(id===767){
+      for(const z of [-105.4,-86.9]){
+        assert.ok(roof(287,z));
+        assert.ok(!roof(305,z));
+      }
+      assert.ok(!roof(352,-42));
+      assert.ok(!roof(362.45,-25)); // separate bridge and soffit
+      assert.ok(roof(359,-25)&&roof(366,-25));
+      continue;
+    }
     for(const z of [5.6,23.1,41.5]){
       assert.equal(roof(262,z),true);
       assert.equal(roof(282,z),false);

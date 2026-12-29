@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {kindergartenLift,makeKindergarten} from '../school-kindergarten.js';
+import {rearWalkLift} from '../school-rear-walk.js';
+
+W.setData(data);
+W.prepRoads();
+const shell=W.pts(W.D.buildings[767][4]);
+function model(compact){
+  const solids=[],boxes=[],posts=[],planes=[],pads=[],rings=[],signs=[];
+  makeKindergarten({compact,lin:W.lin,ground:W.ground,
+    solid:(...a)=>solids.push(a),box:(...a)=>boxes.push(a),cyl:(...a)=>posts.push(a),
+    sign:(...a)=>signs.push(a),buf:m=>({quad:(...q)=>planes.push([m,...q])}),
+    patch(x,z,X,Z,px,draw,lift){
+      pads.push([x,z,X,Z,px,lift]);
+      draw({fillRect(){},fill(){},beginPath(){},ellipse(){},
+        arc:(u,v,r)=>rings.push([x+u,z+v,r])},X-x,Z-z);
+    }});
+  return {solids,boxes,posts,planes,pads,rings,signs};
+}
+function clear(x,z,solids){
+  return solids.every(([X,Z,w,d,yaw=0])=>{
+    const u=x-X,v=z-Z,c=Math.cos(yaw),s=Math.sin(yaw);
+    return Math.abs(u*c-v*s)>w/2+.35||Math.abs(u*s+v*c)>d/2+.35;
+  });
+}
+for(const compact of [false,true]){
+  const {solids,boxes,posts,planes,pads,rings,signs}=model(compact);
+  const mode=compact?'compact':'full';
+  test(mode+' court opens into the real rear walk with two occupied storeys above',()=>{
+    assert.equal(kindergartenLift(362.45,-31.99),0);
+    assert.equal(kindergartenLift(343,-55),.081);
+    assert.equal(kindergartenLift(364.41,-41),0);
+    for(const x of [361.55,362.45,363.35]){
+      assert.equal(kindergartenLift(x,-32),rearWalkLift(x,-32));
+      for(let z=-35;z< -12;z+=.1){
+        assert.ok(!W.inside(shell,x,z)&&clear(x,z,solids),String([x,z]));
+        assert.equal(Math.max(kindergartenLift(x,z),rearWalkLift(x,z)),.081);
+      }
+    }
+    const bridge=planes.filter(([,a,b,,,n])=>n[2]===-1&&a[0]>360.5&&b[0]>360.5);
+    assert.equal(bridge.filter(([m])=>m==='foyer').length,2);
+    for(const [,a] of bridge)assert.ok(a[1]>37,'no low panel across passage');
+    for(const [,x,y,z,w,,d] of boxes)
+      if(Math.abs(x-362.45)<w/2+.75&&Math.abs(z+32)<d/2+1.7)assert.ok(y>37);
+    const corners=[[362.45,-35.1],[362.45,-51.35],[346.5,-51.35],[346.5,-35.1]];
+    corners.forEach(([x,z],i)=>{
+      const [X,Z]=corners[(i+1)%4];
+      for(let j=0;j<=160;j++){
+        const u=x+(X-x)*j/160,v=z+(Z-z)*j/160;
+        assert.ok(clear(u,v,solids)&&!W.inside(shell,u,v),String([u,v]));
+      }
+    });
+    for(const [x,z] of [[352.97,-43.83],[351.42,-40.3],[357.7,-43.83],[351.42,-46.1]])
+      assert.ok(!clear(x,z,solids),'bridge, slides and stairs block the walker');
+  });
+  test(mode+' blue court stays within one patch, with two distinct chutes on the circular pad',()=>{
+    assert.deepEqual(pads,[[343,-55,364.4,-32,20,.081]]);
+    assert.deepEqual(rings[0],[352.94,-42.83,5.41]);
+    assert.equal(signs.length,1);
+    const y=W.ground(353,-40);
+    const chutes=[[],[]];
+    for(const [m,a,b,c,d,n] of planes){
+      assert.ok([...a,...b,...c,...d].every(Number.isFinite));
+      assert.ok(Math.abs(1-Math.hypot(...n))<1e-6);
+      if(m!=='plain'||n[1]<.55)continue;
+      for(const [x,h,z] of [a,b,c,d]){
+        if(Math.abs(x-351.42)<.01&&z> -43.08)chutes[0].push(h-y);
+        if(Math.abs(z+43.83)<.01&&x>355.27)chutes[1].push(h-y);
+      }
+    }
+    for(const heights of chutes){
+      assert.ok(Math.min(...heights)<.36&&Math.max(...heights)>1.37);
+      assert.ok(new Set(heights).size>=12,'swept profile');
+    }
+    const tris=boxes.length*12+posts.reduce((s,c)=>s+4*c[7],0)+planes.length*2;
+    assert.ok(tris>0&&tris<7500,'geometry excluding ground patch and sign '+tris);
+  });
+}

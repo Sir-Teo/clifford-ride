@@ -1,0 +1,215 @@
+// Between the south face of Lower Elementary and the dormitory oval.
+// The two open yards and T-shaped paving are visible in the aerials.
+// Tree cover hides the turn from Photo 2. See docs/rear-walk.md.
+import {dormStone} from './dorm-walk.js';
+
+const up=[0,1,0],shell='#e8e6da',jade='#70b7b1',grey='#797e7b';
+// Render and walk the same contiguous rectangles. The last section
+// overlaps the curved garden path by half a metre, clear of its trees.
+const paving=[
+  [305.28,-15.52,321.92,-13.6,'pink'],
+  [320,-13.6,321.92,21.94,'turn'],
+  [321.92,-2.8,350.4,-.4,'link'],
+  [350.4,-11.4,353.6,3.2,'link'],
+  [353.6,-11.4,360.5,-7.8,'link'],
+  [360.5,-32,364.4,-7.8,'hall'],
+  [353.6,-7.8,364.4,3.2,'clay'],
+  [350.4,3.2,367.6,13.8,'sand']
+];
+export function rearWalkLift(x,z){
+  if(x<305.28||x>367.6||z< -32||z>21.94)return 0;
+  for(const [a,b,c,d,type] of paving)if(x>=a&&x<=c&&z>=b&&z<=d)
+    return type==='hall'?.081:.057;
+  return 0;
+}
+export function rearWalkBlocked({x,z,k,s=1}){
+  if(k>2||x<303||x>371||z< -58||z>24)return false;
+  const r=s*(k===2?.8:1.55);
+  if(x>343-r&&x<364.4+r&&z< -16.8)return true;
+  if(x>331&&x<369&&z>=-16.8&&z<15)return true;
+  return paving.some(([a,b,c,d])=>x>a-r&&x<c+r&&z>b-r&&z<d+r);
+}
+
+function floors(W){
+  const tiles=dormStone(W),pink=W.lin('#be99a6'),blue=W.lin('#b5c1c8'),bone=W.lin('#d6cabb');
+  for(const [a,b,c,d,type] of paving){
+    const turn=type==='turn',long=type==='pink'||turn;
+    const yard=type==='clay'||type==='sand';
+    const Q=W.buf(yard?'pave':tiles,(a+c)/2,(b+d)/2);
+    const h=type==='hall'?.081:.057;
+    const paint=type==='clay'?'#c36f5e':'#e3c18d';
+    const point=(x,z)=>[x,W.ground(x,z)+h,z];
+    const uv=(x,z)=>[(x-261.12)/1.92,(z+15.52)/1.92];
+    const panel=(x,z,X,Z,col)=>Q.quad(point(x,z),point(x,Z),point(X,Z),point(X,z),up,
+      [uv(x,z),uv(x,Z),uv(X,Z),uv(X,z)],col);
+    if(long){
+      const end=turn?d:c,band=.96*2/7;
+      const draw=(l,r,L,R,col)=>turn?panel(a+l,L,a+r,R,col):panel(L,b+l,R,b+r,col);
+      for(let u=turn?b:a;u<end;u+=2.88){
+        const v=Math.min(u+2.88-band,end);
+        draw(0,band,u,v,pink);draw(band,1.92-band,u,v,blue);draw(1.92-band,1.92,u,v,pink);
+        if(v<end)draw(0,1.92,v,Math.min(end,u+2.88),pink);
+      }
+    }else{
+      // Follow the site grade, including the slope near the south doorway.
+      const tint=yard?W.lin(paint):bone;
+      for(let z=b;z<d;z+=2.4)panel(a,z,c,Math.min(z+2.4,d),tint);
+    }
+  }
+}
+
+// This end of the courtyard is reached under two storeys of classrooms.
+// Keep the walk mesh open through the bridge, right up to the yard.
+function passage(W,top){
+  const {ground,box,cyl}=W,axis=362.45,roof=top.top,soffit=37.05;
+  const lintel=(z,y,w,h,d,col=shell)=>box('plain',axis,y,z,w,h,d,col);
+  lintel(-24.4,soffit,3.91,roof-soffit,15.2);
+  box('white',axis,soffit-.016,-24.4,3.85,.03,15.18,'#f4f0e8');
+  lintel(-16.8,roof-.21,4.05,.24,.6);
+  for(const y of [soffit+.96,soffit+4.18]){
+    lintel(-16.731,y-.59,3.86,.71,.16,jade);
+    lintel(-16.71,y,2.91,1.92,.093,'#475f63');
+    for(let i=-2;i<=2;i++)box('metal',axis+i*.721,y,-16.64,.053,1.94,.07,shell);
+    for(const h of [0,1.27,1.91])lintel(-16.639,y+h,2.95,.052,.076);
+  }
+  // A shallow return, with the small paired openings and downpipe
+  // visible beyond the crosswalk at 03:30 in the graduation film.
+  box('plain',364.34,33.7,-12.8,.16,.33,7.97,'#b5aea1');
+  box('plain',364.32,roof-.23,-12.8,.43,.23,8.05,shell);
+  cyl('white',364.26,33.74,-10.09,.079,roof-33.84,'#cccbc1',8);
+  for(const y of [35.59,39.21,42.83]){
+    cyl('metal',364.26,y,-10.09,.092,.051,grey,8);
+    for(const z of [-12.57,-14.71]){
+      box('white',364.31,y,z,.2,1.17,1.25,shell);
+      box('metal',364.2,y+.09,z,.046,1,1.09,'#546b72');
+      box('white',364.15,y+.097,z,.05,1,.046,shell);
+      box('white',364.15,y+.719,z,.05,.052,1.1,shell);
+      box('plain',364.14,y,z,.38,.072,1.29,'#cbcbc0');
+    }
+  }
+  lintel(-16.42,soffit-.07,3.95,.18,1.1);
+  for(const s of [-1,1]){
+    const x=axis+s*1.917;
+    // Tiled skirting, glazed top lights and narrow jambs on the inset doors.
+    box('plain',x,33.7,-24.4,.094,.21,15.2,grey);
+    box('plain',x,34.82,-24.4,.096,.087,15.2,jade);
+    for(const z of [-20.8,-27.95]){
+      box('plain',x-s*.045,ground(x,z)+.06,z,.087,2.54,1.78,shell);
+      box('plain',x-s*.105,ground(x,z)+.078,z,.048,2.39,1.62,'#215b52');
+      for(const dz of [-.39,.39]){
+        box('metal',x-s*.14,35.25,z+dz,.033,.82,.68,'#567878');
+        box('metal',x-s*.18,34.56,z+dz*.26,.068,.29,.04,'#c3c4bb');
+      }
+      box('plain',x-s*.141,33.85,z,.035,2.28,.024,grey);
+    }
+  }
+  for(const z of [-31.82,-26.87,-21.92,-16.98]){
+    lintel(z,soffit-.24,3.87,.25,.34);
+    if(z< -17){
+      cyl('metal',axis,soffit-.081,z+2.54,.168,.084,grey,8);
+      cyl('white',axis,soffit-.102,z+2.54,.143,.026,'#fff6de',8);
+    }
+  }
+}
+
+// The April 2025 open-day photo shows a pair of low easels, clipped
+// sheets and a violet stacking chair on grass. Compose the drawings in
+// the same opaque batch as the boards, without a new image or material.
+function outdoorArt(W){
+  const y=W.ground(343,-4.7),wood='#c28650',paper='#fffdf6';
+  for(const [x,z,r] of [[342.43,-4.87,-.35],[343.97,-4.47,-.57]]){
+    const a=Math.cos(r),b=Math.sin(r);
+    const P=(u,h,d)=>[x+u*a+d*b,y+h,z-u*b+d*a];
+    const bar=(u,h,d,w,H,D,c,p=0)=>W.box('white',...P(u,h,d),w,H,D,c,r,p);
+    for(const s of [-1,1]){
+      bar(s*.566,-.03,-.21,.056,1.43,.06,wood,.27);
+      bar(s*.566,-.03,.006,.06,1.46,.057,wood);
+    }
+    bar(0,.183,.046,1.14,1.182,.043,'#e5e6dd');
+    bar(0,.165,.09,1.16,.042,.1,wood);
+    bar(0,.523,.078,.62,.832,.015,paper);
+    bar(0,1.325,.097,.124,.064,.037,grey);
+    bar(0,1.379,.091,.055,.047,.022,grey);
+    W.solid(x,z-.1,1.19,.59,r);
+    const q=W.buf('white',x,z);
+    function mark(u,h,w,H,angle,c,d=.092){
+      const pt=(l,k)=>P(u+w*l*Math.cos(angle)-H*k*Math.sin(angle),h+w*l*Math.sin(angle)+H*k*Math.cos(angle),d);
+      q.quad(pt(-1,-1),pt(1,-1),pt(1,1),pt(-1,1),[b,0,a],[[0,0],[1,0],[1,1],[0,1]],W.lin(c));
+    }
+    const flower=(u,h,c)=>{
+      mark(u-.037,h-.157,.012,.145,-.22,'#4d934e');
+      mark(u+.012,h-.161,.078,.026,.63,'#79b948');
+      for(let j=0;j<6;j++)mark(u+.068*Math.cos(j),h+.068*Math.sin(j),.06,.038,j,c,.093+j*.001);
+      mark(u,h,.044,.042,.23,'#ffc42d',.1);
+    };
+    if(x<343){flower(-.098,1.126,'#258ed9');flower(.135,.965,'#e7597b')}
+    else{
+      for(let j=0;j<5;j++)mark(-.143,1.193,.115,.011,.627*j,'#f1a324',.093+j*.001);
+      mark(-.143,1.193,.074,.068,.34,'#ffda13',.1);
+      flower(.116,1.053,'#cb365a');
+    }
+  }
+  const x=342.51,z=-3.99,violet='#8444a9';
+  const chair=(u,h,d,w,H,D,t=0)=>W.box('white',x+u,y+h,z+d,w,H,D,violet,0,t);
+  chair(0,.31,0,.425,.055,.36);
+  chair(0,.464,.19,.421,.229,.044,.15);
+  for(const i of [-1,1]){
+    chair(i*.177,.346,.168,.048,.17,.043);
+    for(const s of [-1,1])chair(i*.168,-.015,.166*s,.046,.34,.048,-s*.25);
+  }
+  W.solid(x,z,.436,.48);
+  for(const [i,c] of ['#d84837','#e5ae32','#68ad83'].entries()){
+    W.cyl('plain',343.32+i*.14,y,-3.94,.048,.097,c,8,.062);
+  }
+}
+
+// Fit the white crosswalk on the T behind the trees. In the films the
+// flat beams overhang round supports, with clipped shrubs on both sides.
+function shade(W){
+  const {box,cyl,solid,ground}=W,X=340.4,Y=ground(X,-1.6);
+  for(const side of [-1,1]){
+    const z=-1.6+side*1.36;
+    box('plain',X,Y+2.94,z,19.84,.277,.294,shell);
+    for(let i=-2;i<=2;i++){
+      const x=X+4.71*i;
+      cyl('plain',x,Y-.1,z,.147,3.07,'#dfd2c1',9);
+      cyl('plain',x,Y+.017,z,.164,.14,'#bcb4a9',8);
+      solid(x,z,.291,.291);
+      if(side<0)box('plain',x,Y+2.95,-1.6,.24,.246,3.69,shell);
+    }
+  }
+  // Shallow paired battens cast alternating shadows on the crosswalk.
+  for(let j=-16;j<=16;j++)box('plain',X+j*.59,Y+3.188,-1.6,.119,.181,3.76,shell);
+}
+
+function yard(W){
+  const plants=[];
+  // Two dark centres persist across the archives. Treat them as planted
+  // seating islands. Their exact use cannot be read from overhead.
+  for(const [x,z,r] of [[356.64,9.27,.78],[359.91,7.38,1.07]]){
+    const y=W.ground(x,z)+.057;
+    W.cyl('plain',x,y-.06,z,r,.406,'#b5997c',12);
+    W.cyl('plain',x,y+.346,z,r+.083,.077,'#906345',12);
+    W.cyl('plain',x,y+.423,z,r-.235,.01,'#654531',12);
+    W.solid(x,z,r*1.68,r*1.68);
+    plants.push({x,z,k:0,s:r*.788,crown:r<1?1:0,lift:.472});
+  }
+  // Preserve the break in the canopy seen in the older overheads.
+  for(const [x,z,s] of [[336.7,-8.3,1.18],[345.5,-7.5,1],[334.92,5.29,.94],
+    [349.2,9.72,.85],[367.7,-2.8,1.2],[368,5.24,1.24],[364,14.72,.86]]){
+    plants.push({x,z,s,k:0,crown:x>360?0:1});
+  }
+  for(const [x,z,n] of [[330.52,-3.67,10],[331.4,.46,12],[340.6,-5.99,8],[343.25,.49,7],[363.8,14.34,5]]){
+    for(let j=0;j<n;j++)plants.push({x:x+j*.848,z,k:2,s:.83+.105*Math.cos(j+.4*x)});
+  }
+  return plants;
+}
+
+export function makeRearWalk(W,top){
+  if(!top)return [];
+  floors(W);
+  passage(W,top);
+  shade(W);
+  outdoorArt(W);
+  return yard(W);
+}

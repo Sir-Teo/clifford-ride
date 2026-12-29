@@ -584,6 +584,21 @@ const walk=2.2,sprint=5.4;
         }
         if(Math.abs(pinkY-b.y)>.01)throw Error('Pink path return');
       }
+      // Continue east from Photo 2. Go under the south classroom bridge,
+      // circle the slides and return to the oval past the easels.
+      for(const pt of [[320.96,-14.56],[320.96,-1.6],[352,-1.6],[352,6],[352,-9.4],
+        [362.45,-9.4],[362.45,-25],[362.45,-34.75],[362.45,-51.35],[346.5,-51.35],
+        [346.5,-35.1],[362.45,-35.1],[362.45,1],[352,1],[352,-1.6],[320.96,-1.6],
+        [320.96,21.97],[323.28,21.98],[325,24.89],[325,29.8],[318.25,33.99],
+        [318.25,42.5],[301.134,42.5,'boarding'],[301.134,44.46,'boarding'],
+        [301.134,42.5,'boarding'],[319.2,42.5],[331.5,46],[347.88,46,'cafeteria'],
+        [347.88,54.66,'cafeteria'],[347.88,46,'cafeteria'],[331.5,46]]){
+        across(...pt);
+        if([-25,-34.75,1,24.89,44.46,54.66].includes(pt[1])){
+          render();
+          if(R.getContext().getError())throw Error('Rear campus '+pt);
+        }
+      }
       // Follow the CA opening at walking height. Pass the mast on one
       // side on the way into the theatre and on the other on the way out.
       start('facade','xueyuan');walkHash=location.hash;

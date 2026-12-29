@@ -39,7 +39,42 @@ test('dorm windows sit outside the source walls and each fold faces outward',()=
       }
     }
   }
-  assert.ok(triangles<14500);
+  assert.ok(triangles<13180,'keep below the two old facades');
+});
+
+test('paired opening fanlights, stepped returns and a clear cafeteria landing',()=>{
+  const {P,N,nv}=se.cells.white;
+  const tilted=[0,0];
+  for(let i=0;i<nv;i++){
+    if(N[i*4+1]<35||N[i*4+1]>45)continue;
+    const [x,y,z]=P.subarray(i*3,i*3+3);
+    assert.ok(y>se.lo+4.66&&y<se.lo+5.37);
+    assert.ok(z>36.65&&z<39.48);
+    if(x<345.3)tilted[0]++;
+    if(x>391.6)tilted[1]++;
+  }
+  assert.deepEqual(tilted,[8,8]);
+  const returns=se.boxes.filter(b=>b.d===2.22&&b.x<346);
+  assert.equal(returns.length,2);
+  assert.ok(returns[0].z<42&&returns[1].z>50);
+  for(const b of returns)assert.ok(b.y>se.lo+3.05);
+  for(const b of se.boxes){
+    if(b.x>=345.8||b.y>se.lo+2.31||b.y+b.h<se.lo+.16)continue;
+    assert.ok(Math.abs(b.z-46)-b.w/2>.71,'central path past the open door');
+  }
+});
+
+test('south-facing sunshades follow the projecting tips on all four and five room levels',()=>{
+  for(const [building,tip,minZ] of [[se,358,60.91],[sw,267.77+1.28,59.19]]){
+    const {P,nv}=building.cells.plain;
+    const levels=new Set();
+    for(let i=0;i<nv;i++){
+      const [x,y,z]=P.subarray(i*3,i*3+3);
+      if(Math.abs(x-tip)>.033||z<minZ||y>building.top||y<building.lo+5)continue;
+      levels.add(Math.floor((y-building.lo-3.58)/3.6));
+    }
+    assert.equal(levels.size,building.floors-1);
+  }
 });
 
 test('campus porticos have three step nosings, solid posts and room to enter',()=>{

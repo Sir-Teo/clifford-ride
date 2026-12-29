@@ -185,6 +185,8 @@ import {officeLinkBlocked} from './office-link.js';
 import {academyBlocked,academyLift,upperWestY} from './academy-site.js';
 import {poolStop,standCamera,standPitch} from './school-pool-stand.js';
 import {dormCourtBlocked,dormCourtLift} from './dorm-court.js';
+import {rearWalkBlocked,rearWalkLift} from './school-rear-walk.js';
+import {kindergartenLift} from './school-kindergarten.js';
 import {dormBlocked,dormLift} from './academy-dorms.js';
 import {academyPlazaBlocked,setPlaza2018} from './academy-plaza.js';
 import {busContact} from './school-buses.js';
@@ -814,7 +816,7 @@ const onPrivateGround=t=>
   (D.oldYard&&(yardApronBlocked(t)||yardLinkBlocked(t)))||
   (D.office&&(officeBlocked(t)||officeGardensBlocked(t)||officeLinkBlocked(t)))||
   (D.fuyi&&fuyiBlocked(t))||
-  (D.academy&&(academyBlocked(t,D.academy.west)||academyPlazaBlocked(t)||dormCourtBlocked(t)||dormBlocked(t)))||
+  (D.academy&&(academyBlocked(t,D.academy.west)||academyPlazaBlocked(t)||dormCourtBlocked(t)||dormBlocked(t)||rearWalkBlocked(t)))||
   (D.mingdu&&(mingduGateBlocked(t)||mingduBlocked(t)))||
   (D.banshan&&banshanBlocked(t))||(D.huoli2&&eastBlocked(t))||
   (D.crescent&&crescentBlocked(t))||(D.lakeside&&lakesideBlocked(t))||(D.yihuBend&&offYihuVerge(t))||
@@ -1192,7 +1194,8 @@ const surf=(x,z)=>{
     D.aqu&&D.bqu?nineteenthLift(x,z):0,
     wenxingLift(x,z,ground,wenxing),showroomLift(x,z,showCourts),yardLift(x,z),
     hedgeLift(x,z),D.fuyi?fuyiLift(x,z):0,
-    D.academy?Math.max(schoolGarageLift(x,z,ground),academyLift(x,z,ground,recreationBase,poolWingBase,D.academy.west),dormLift(x,z,ground),dormCourtLift(x,z)):0,
+    D.academy?Math.max(schoolGarageLift(x,z,ground),academyLift(x,z,ground,recreationBase,poolWingBase,D.academy.west),
+      dormLift(x,z,ground),dormCourtLift(x,z),rearWalkLift(x,z),kindergartenLift(x,z)):0,
     D.banshan?banshanLift(x,z,W.ground):0,
     D.lakeside?lakesideLift(x,z):0,
     D.eastCourt?(upperApron(x,z)?.116:eastCourtLift(x,z,W.ground)):0,
@@ -2882,6 +2885,15 @@ function hud(){
   }else if(upstairs&&x>=297&&x<=314&&z>=-560&&z<=-546){
     nm=lang==='zh'?'跳绳区':'Skipping area';
     t=lang==='zh'?'运动场 · 北球门':'Athletics grounds · North goal';
+  }else if(door&&kindergartenLift(x,z)){
+    nm=lang==='zh'?'幼儿园中庭':'Kindergarten courtyard';
+    t=lang==='zh'?'祈福英语实验学校':'Clifford School';
+  }else if(door&&dormCourtLift(x,z)&&z<31){
+    nm=lang==='zh'?'宿舍庭院':'Dormitory garden';
+    t=lang==='zh'?'西侧宿舍 · 东侧餐厅':'Dorms west · Cafeteria east';
+  }else if(door&&rearWalkLift(x,z)){
+    nm=lang==='zh'?(z< -16?'幼儿园连廊':'校后小径'):(z< -16?'Kindergarten passage':'Rear garden walk');
+    t=lang==='zh'?'北至教学楼 · 南至宿舍':'Classrooms north · Dorms south';
   }else if(door&&z>linkFront-.3&&z<linkBack&&Math.abs(x-linkX)<linkHalf){
     nm=lang==='zh'?'西宿舍楼通廊':'West dorm passage';
     t=lang==='zh'?'北侧小径 · 南侧中庭':'Pink path north · Courtyard south';
@@ -2979,6 +2991,16 @@ function renderWorld(){
   const {x,z}=cam.position;
   if(fleet)fleet(cam.position,stopHash,graduationWalk);
   if(mode!=='ride'||fly||!door)return PO.render(S,sdir);
+  if(cam.position.y<38&&kindergartenLift(x,z)){
+    // At walking height the only long sight line out of the court
+    // passes through both ends of the 3.9 x 15.2 m passage. Keep the
+    // dorms in range there. The usual projection is needed on exit.
+    const far=cam.far;
+    cam.far=Math.abs(x-362.45)<2.14+(-32-z)*.26?126:46;
+    cam.updateProjectionMatrix();
+    try{return PO.render(S,sdir)}
+    finally{cam.far=far;cam.updateProjectionMatrix()}
+  }
   const section=door.teaching(z,x),teaching=section.inside(x,z)||section.approach?.(cam);
   if(!teaching&&!door.wing.inside(x,z))return PO.render(S,sdir);
   // Light reflected off pale plaster and tiles replaces the lawn bounce

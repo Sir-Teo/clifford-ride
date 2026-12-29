@@ -491,7 +491,7 @@ test('S-shaped pool rails terminate in paired deck sockets and the lane paint re
 });
 
 test('the school accepts either surveyed winding, retaining altered shells',()=>{
-  for(const i of [765,766,5773,5774,5775,5776,5778,5779]){
+  for(const i of [765,766,767,5773,5774,5775,5776,5778,5779]){
     const t=top(i);
     assert.ok(academyBlock(t,current));
     assert.ok(academyBlock({...t,p:t.p.slice().reverse()},current));

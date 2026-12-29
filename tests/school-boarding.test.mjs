@@ -24,11 +24,11 @@ for(const compact of [true,false])test('Six beds, east sill and west dormitory s
     const sheet=material.map?.image;
     if(sheet)pixels+=sheet.width*sheet.height;
   }
-  assert.ok(meshes.length<=7&&triangles<10000&&vertices<10000);
-  assert.ok(pixels<=(compact?1020000:1150000));
+  assert.ok(meshes.length<=7&&triangles<8600&&vertices<9000);
+  assert.ok(pixels<=(compact?1001000:1132000));
   const print=meshes.find(m=>m.material.map?.image.labels.length);
   assert.deepEqual(print.material.map.image.labels,['1','2','3','4','5','6']);
-  assert.equal(print.geometry.index.count/6,6+12+2,'footboards, paired cupboards and two pictures');
+  assert.equal(print.geometry.index.count/6,6+12+2+1,'footboards, paired cupboards, two pictures and wall decal');
   const ray=(x,y,z,dir,distance)=>new Raycaster(new Vector3(x,y,z),new Vector3(dir,0,0),0,distance)
     .intersectObjects(meshes,false).length;
   for(const s of [-1,1]){
@@ -58,6 +58,27 @@ for(const compact of [true,false])test('Six beds, east sill and west dormitory s
   }
   assert.ok(ray(2.12,.458,2.25,-1,.438),'raised half-rail on reverse row');
   assert.equal(ray(2.12,.458,-2.25,-1,.438),0,'low rail in first photo');
+  assert.ok(ray(2.12,.482,2.154,-1,.438));
+  assert.equal(ray(2.12,.482,2.101,-1,.438),0,'curved shoulder of the half-rail');
+
+  // The standing unit stops a visitor before the centre wall. Both windows
+  // have a metal divider and a narrower waist in each half of the grille.
+  const walker={x:1.93,z:0};
+  floor.move(walker,-4.51,0);
+  assert.ok(walker.x< -2.12&&walker.x> -2.37);
+  assert.ok(ray(-2,1.68,0,-1,.39));
+  assert.equal(ray(-2,2.1,0,-1,.52),0);
+  const glass=meshes.find(m=>m.material.map&&m.material.isMeshBasicMaterial);
+  assert.equal(glass.geometry.index.count/6,2);
+  for(const s of [-1,1]){
+    const z=1.52*s;
+    assert.ok(ray(-2.34,1.81,z,-1,.24));
+    for(const d of [-1,1])assert.ok(ray(-2.34,1.65,z+.43*d+.096,-1,.295));
+  }
+  // Low then high cupboards under the right window only.
+  assert.ok(ray(-2.34,.48,-.66,-1,.15));
+  assert.equal(ray(-2.34,.75,-.66,-1,.15),0);
+  assert.ok(ray(-2.34,.75,-1.55,-1,.15));
 
   // Four bearings from the uncropped 1080 x 810 image. The posters
   // should stay above the two bed heads as the camera is adjusted.
@@ -69,5 +90,15 @@ for(const compact of [true,false])test('Six beds, east sill and west dormitory s
     [.78,1.932,-3.041,643,156],[-1.31,1.932,-3.041,173,167]]){
     const pt=new Vector3(u,v,w).project(cam);
     assert.ok(Math.hypot((1+pt.x)*540-s,(1-pt.y)*405-t)<28,'reference '+[s,t]);
+  }
+  // Window mullions and standing unit in the 641 x 427 view, 2021.
+  const [cx,cy,cz,heading,pitch,fov]=boardingViews[5],win=new PerspectiveCamera(fov,641/427,.035,30);
+  win.position.set(cx,cy,cz);
+  win.rotation.set(pitch*Math.PI/180,-heading*Math.PI/180,0,'YXZ');
+  win.updateMatrixWorld();
+  for(const [u,v,w,s,t] of [[-2.587,2.85,1.52,191,20],[-2.587,1.01,-1.52,449,190],
+    [-2.38,1.937,0,317,105],[-2.38,0,0,317,293]]){
+    const pt=new Vector3(u,v,w).project(win);
+    assert.ok(Math.hypot((1+pt.x)*320.5-s,(1-pt.y)*213.5-t)<24,'window '+[s,t]);
   }
 });

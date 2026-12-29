@@ -8,6 +8,14 @@ The [entrance photo](https://image.jimcdn.com/app/cms/image/transf/none/path/se9
 
 The [other dormitory photo](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i5efda91744ac5d9e/version/1789630139/image.jpg) shows high punched openings with individual hoods, narrow stair glazing and a sheltered walk on square columns. These details inform the short utility walls of the southeast dormitory (765), which retains the five storeys in the source.
 
+## The garden entrances and rear bays
+
+From the [east dormitory](https://teozeng.dev/clifford-ride/#campus/eastdorm), step to the right of the entrance and look up. In the school photo the narrow stair window runs between two shallow projecting walls. On one side a pair of small windows tilts out. On the other, a louvre fills the end of a short strip of glazing. In the [model](../dorm-returns.js) both strips sit above the branches of the canopy. The stepped fascia, short hoods over green panes and lights under the shelter follow the photo. Positions and sizes are estimated. The opposite end repeats the stair window and fanlights by analogy. The four existing columns and open approach to the cafeteria stay in place.
+
+Turn towards the [west entrance](https://teozeng.dev/clifford-ride/#campus/dorms) for the two pairs of narrow sashes either side of the condensers. In Photo 2, the windows in the folded bays have three horizontal divisions, square guards and projecting white hoods. The [facades](../academy-dorms.js) repeat that detail around the south side of both blocks. The arrangement on those rear walls is inferred. The [WeChat-marked boarding photo](boarding.md) establishes interior fittings only.
+
+The [checks](../tests/academy-dorms.test.mjs) cover the opening panes, the path under the canopies and every level of the projecting shades. Using thin plates for hoods and rail trim brings the two facade fixtures from 13,180 to 12,760 triangles at the same texture size. The [walking tests](../tests/school-south.test.mjs) cross both thresholds in both graphics modes.
+
 ## Overhead checks
 
 The [Esri World Imagery tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227765/427187) and [Wayback](https://livingatlas.arcgis.com/wayback/) imagery from 2017, 2019, 2021, 2022 and 2025 help separate projecting walls from shadows. The model uses the following approximate positions.

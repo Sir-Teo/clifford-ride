@@ -269,12 +269,15 @@ function sharedWalls(tops){
   return hidden;
 }
 
-// The dorm survey traces its inner courts by doubling back along
-// three narrow cuts. Draw the four actual perimeters instead. This
-// closes the slits above the passage without putting walls across it.
-function westDormRings(p,sign){
+// Strip the survey joins between the perimeter and enclosed courts.
+// Keep the wide, walkable notch for the kindergarten in the perimeter.
+// academyBlock checks that every vertex still matches in either winding.
+function schoolRings(p,sign,id){
   const points=sign>0?p:p.slice().reverse();
-  const rings=[[0,1,8,9,16,17,24,25,26,27].map(i=>points[i]),
+  const rings=id===767?[
+    [points[0],points[1],points[9],...points.slice(22)],
+    points.slice(3,7),points.slice(11,20)
+  ]:[[0,1,8,9,16,17,24,25,26,27].map(i=>points[i]),
     ...[3,11,19].map(i=>points.slice(i,i+4))];
   if(sign<0)for(const ring of rings)ring.reverse();
   return rings;
@@ -341,7 +344,7 @@ export function compactBlocks(tops,env){
       y=top;
       const stair=row?.kind==='cqu'&&!site.pitched?site:null;
       const rc=lin(stair?terraceColour(stair):st===4?'#8796a4':seed%2?'#c6c1b4':'#b5b2a9'),start=R.nv;
-      if(academy&&t.academy===766)rings=westDormRings(p,sign);
+      if(academy&&(t.academy===766||t.academy===767))rings=schoolRings(p,sign,t.academy);
       slabVertices(R,rings?rings.flat():p,y,rc,stair);
       const vectors=ring=>ring.map(q=>new T.Vector2(...q));
       for(const [a,b,c] of T.ShapeUtils.triangulateShape(vectors(rings?rings[0]:p),rings?rings.slice(1).map(vectors):[]))

@@ -20,6 +20,7 @@ export function campusLenses(ground){
   // One dome hangs at the centre of each crossbeam.
   for(let i=0;i<=bays;i++)add(walkX,firstBay+i*pitch+.145,lampY);
   for(const z of linkLights)add(linkX,z,ground(linkX,z)+linkLift(z)+2.86);
+  for(const z of [-29.28,-24.33,-19.38])add(362.45,z,36.95);
   const gate=ground(251.5,-154.45)+.39;
   for(const sign of [-1,1])for(const d of [3.4,10,16.92]){
     add(249.91,-154.45+sign*d,gate+5);
