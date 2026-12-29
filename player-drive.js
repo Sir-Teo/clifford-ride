@@ -9,7 +9,10 @@ import {vehicleContact} from './navigation.js';
 export const schoolDrive={x:238.11,z:-307.5,h:Math.PI+.0023};
 const toward=(x,y,d)=>x+clamp(y-x,-d,d);
 const turn=a=>Math.atan2(Math.sin(a),Math.cos(a));
-const street=r=>motorRoad(r)&&r.w>=3.45;
+// Survey class 7 covers service streets and short links between them.
+// Residents can drive here without admitting through traffic or buses.
+export const drivingStreet=r=>r.w>=3.45&&(motorRoad(r)||r.c===7&&!r.ramp&&r.len>0);
+const street=drivingStreet;
 const startRoad=r=>street(r)&&r.len>19;
 const close=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 

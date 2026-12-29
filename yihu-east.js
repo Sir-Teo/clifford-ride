@@ -75,7 +75,15 @@ function eastDoors(W,items){
   palms(W,items,533.1,915.793,8.641,1.487,9);
   for(const [x,z] of [[430.061,914.847],[455.722,915.438],[484.961,913.839],
     [511.28,909.56],[546.836,914.891]])globe(W,x,z);
-  for(const [x,z] of [[430.047,915.768],[457.574,915.839],[482.167,916.051]])blooms(W,x,z);
+  const u=481.6,v=915.16;
+  for(const [x,z] of [[430.047,915.768],[457.574,915.839],[u,v]])blooms(W,x,z);
+  // Two shadow lines and narrow vertical boards on the street face of
+  // the flower tub by the red car. Its rim stands behind the kerb line.
+  const foot=ground(u,v)+.108;
+  box('plain',u,foot+.667,v,.761,.045,.748,'#69362e');
+  box('plain',u,foot+.735,v,.74,.026,.734,'#50251d');
+  for(let j=-2;j<=2;j++)
+    box('plain',u+.116*j,foot+.021,v+.348,.013,.64,.01,'#6b3329');
   // Narrow red hydrant peeking out of the bed east of 7.
   const x=429.595,z=914.735,y=ground(x,z);
   cyl('metal',x,y+.106,z,.082,.523,'#b92319',10);

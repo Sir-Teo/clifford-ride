@@ -19,10 +19,12 @@ export function shopPlan(D){
     D.buildings[1137][3]!=='9座'||D.buildings[1134][3]!=='10座')return D;
   const silver=[.508,.512,.526],white=[.836,.847,.836],bronze=[.604,.237,.104];
   const cars=[],paint=new Map(D.yihuDrive.paint);
-  for(const [x,c,model,dir] of [[546.6,silver,0,1],[551.7,white,0,1],[559.7,silver,2,-1],
-    [565.85,bronze,0,-1],[571.6,silver,0,-1],[585.4,silver,1,-1]]){
+  // The two cars by the wine shop show their fronts from the west.
+  // Keep a pulling-out gap between them before the striped cone.
+  for(const [x,c,model] of [[546.6,silver,0],[553.4,white,0],[559.7,silver,2],
+    [565.85,bronze,0],[571.6,silver,0],[585.4,silver,1]]){
     const t=[Math.round(x*10),Math.round((axis(x)+3.97)*10),4,
-      Math.round((dir*Math.PI/2+(x<564.6?.0284:.06))*100)];
+      Math.round((-Math.PI/2+(x<564.6?.0284:.06))*100)];
     cars.push(t);paint.set(t,{c,parkModel:model});
   }
   // Exclude the old trees before obstructedParking checks for trunks.

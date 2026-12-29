@@ -186,3 +186,43 @@ test('custom finishes retain the original buffers, tyre contacts and independent
   assert.equal(root.count,1);
   assert.equal(S.children.length,1);
 });
+
+test('each local body rolls four wheels and steers its front brakes in both colour and depth passes',()=>{
+  const {g}=carLow(),moving=tintPaint(new T.MeshStandardMaterial({vertexColors:true}),true);
+  const model=makePlayerCar({S:new T.Scene(),CARS:{cars:[[g]],moving}});
+  for(const vehicle of ['lemonHatch','darkPickup','xueyuanVan','flatbed','roadster','saloon','green4x4','glc350','qx80']){
+    const body=gardenCar(vehicle);
+    model.select({vehicle,body});
+    const {radius,front,rear,half}=model.axles,[group]=model.root.children;
+    assert.equal(group.children.length,body.children.length);
+    const corners=new Set();
+    let roll;
+    for(const [i,m] of group.children.entries()){
+      const {geometry:j}=m,range=j.userData.wheelRange;
+      assert.equal(j,body.children[i].geometry);
+      if(!range)continue;
+      assert.equal(j.index,null);
+      assert.equal(j.attributes.wheelHub,undefined);
+      const shader=compile(m.material),depth=compile(m.customDepthMaterial);
+      roll??=shader.uniforms.wheelRoll;
+      assert.equal(shader.uniforms.wheelRoll,roll);
+      assert.equal(depth.uniforms.wheelRoll,roll);
+      assert.deepEqual(shader.uniforms.wheelRange.value.toArray(),range);
+      const [start,end]=range,p=j.attributes.position;
+      if(m.material.name==='caliper')assert.equal(start,end);
+      for(let k=start;k<p.count;k++){
+        const x=p.getX(k),y=p.getY(k),z=p.getZ(k);
+        assert(Math.abs(Math.abs(x)-half)<.25,vehicle);
+        assert(Math.hypot(y-radius,z-(z>0?front:-rear))<radius+.02,vehicle);
+        if(k<end&&m.material.name==='rubber')corners.add(Math.sign(x)+2*Math.sign(z));
+      }
+    }
+    assert.equal(corners.size,4,vehicle);
+    const travel=radius*Math.PI/2;
+    model.update({...start,travel,steer:.12});
+    assert.equal(roll.value.y,1);
+    assert(roll.value.w<roll.value.z&&roll.value.z<0);
+    model.update({...start,travel:-travel,steer:0});
+    assert(roll.value.equals(new T.Vector4(1,0,0,0)));
+  }
+});

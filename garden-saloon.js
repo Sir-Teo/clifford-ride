@@ -108,6 +108,7 @@ export function gardenSaloon(add){
         [s*w,.675,z-.012],[s*(w-.021),i?.31:.679,z-.085]],.003);
     }
     for(const z of axles){
+      add.wheels?.(true);
       const x=.79*s;
       const profile=[[.229,-.11],[.316,-.11],[.338,-.091],[.338,.091],[.316,.11],[.229,.11],[.229,-.11]];
       add(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),40)
@@ -121,6 +122,7 @@ export function gardenSaloon(add){
         add(new T.BoxGeometry(.022,.187,.029).translate(0,.13,0)
           .rotateX(i*pi/5).translate(s*.898,.338,z),'alloy');
       }
+      add.wheels?.(false);
     }
   }
   box('black',0,.255,0,1.48,.111,4.68);

@@ -20,4 +20,8 @@ The [model](../yihu-east-plan.js) retains the three tower footprints, 30 floors 
 
 The [parking courts](../yihu-east.js) contain 33 vehicles. Positions, colours, exact models, planting, numbers of chain supports and construction dimensions are estimates. The van near 7 and the blue car at 623 sit clear of the turn. The rubber strip snaps to the road cell centred at 43.5 m. The arrows and white centre marks follow the surface. [Checks](../tests/yihu-east.test.mjs) cover both profiles, parked vehicle envelopes, posts, door orientations, the two brick junctions, canopy clearance and the full roof outlines.
 
+## Pulling out east of 8座
+
+The [street-facing boards and double rim](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800121705021554017469B&from=PC) and [red car pointing west](https://mapsv0.bdimg.com/?qt=pdata&pos=4_2&z=5&sid=09004800121705021554017469B&from=PC) appear side by side in Baidu’s panorama of 2 May 2017. I used the tower entrance and globe lamp to place the flower tub on the forecourt. Its exact setback and board spacing are estimates. From [the road](../index.html#survey/485/920/0/-8/68/1.7), the tub sits about 0.6 m farther into the forecourt than the centre of the car. The driver can turn left onto 倚湖路 while the white car stays in its perpendicular bay.
+
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. All source photographs remain with their publishers.

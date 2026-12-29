@@ -109,6 +109,28 @@ function patio({box,ground,walls,solid,cyl},items){
   cyl('plain',u,Y+2.52,v,.157,.397,'#31503d',9,.029);
 }
 
+// The marker by the white saloon is square. Its three diagonal red
+// bands meet at the corners, below a black cap.
+function marker({buf,ground,box,cyl,solid},x,z){
+  const base=ground(x,z)+.12,B=buf('plain',x,z);
+  box('plain',x,base,z,.358,.087,.358,ink);
+  const corners=[[-1,-1],[-1,1],[1,1],[1,-1]];
+  const point=(i,j)=>{
+    const h=j===0?.08:j===7?.63:.118+j*.068+(i%2?.034:-.034);
+    const [a,b]=corners[i],r=.142-.108*h;
+    return [x+a*r,base+h,z+b*r];
+  };
+  for(let i=0;i<4;i++){
+    const k=(i+1)%4,[a,b]=corners[i],[c,d]=corners[k];
+    for(let j=0;j<7;j++)
+      B.quad(point(i,j),point(k,j),point(k,j+1),point(i,j+1),
+        [(a+c)/2,.108,(b+d)/2],uv,j%2?[.465,.018,.018]:[.82,.794,.731]);
+  }
+  box('plain',x,base+.625,z,.168,.06,.168,ink);
+  cyl('plain',x,base+.685,z,.042,.068,ink,7,.024);
+  solid(x,z,.328,.328);
+}
+
 export function shopCourt(W){
   const {ground,box,cyl,solid}=W,items=[];
   paving(W);patio(W,items);
@@ -118,10 +140,10 @@ export function shopCourt(W){
     box('hedge',x,y+.251,z,1.03,.086,1.041,'#4f5f2d');
     items.push({x,z,k:0,s:i===0||i===3?.857:.587,crown:i%2,stretch:.935,lift:.239});
   }
-  for(const [first,n] of [[542.439,3],[579.604,3]]){
-    for(let j=0;j<n;j++){
-      const x=first+.634*j,z=axis(x)+3.029,y=ground(x,z)+.12;
-      const col=j===1?'#2d3334':'#175394';
+  for(const [first,offset,grey] of [[542.439,4.699,2],[579.604,3.029,1]]){
+    for(let j=0;j<3;j++){
+      const x=first+.634*j,z=axis(x)+offset,y=ground(x,z)+.12;
+      const col=j===grey?'#2d3334':'#175394';
       for(const [h,w,d,H] of [[.07,.489,.531,.803],[.782,.542,.576,.136],[.923,.572,.616,.061]])
         box('plain',x,y+h,z,w,H,d,col,.06);
       box('plain',x,y+.665,z-.28,.122,.104,.024,'#b3c6d3');
@@ -129,11 +151,10 @@ export function shopCourt(W){
       solid(x,z,.461,.492);
     }
   }
-  const coneZ=axis(554.78)+3.81,base=ground(554.78,coneZ)+.12;
-  box('plain',554.78,base,coneZ,.358,.059,.358,ink);
-  for(let i=0;i<6;i++)cyl('plain',554.78,base+.059+i*.109,coneZ,.168-.021*i,.112,
-    i%2?'#e6e5d9':'#a61d1b',10,.147-.021*i);
-  solid(554.78,coneZ,.328,.328);
+  marker(W,556.34,axis(556.34)+3.81);
+  // Looking west past the white saloon, a dark scooter stands against
+  // the kerb between the two cars, separate from the delivery pair.
+  items.push({k:5,x:550.02,z:axis(550.02)+4.64,s:-1.39,c:[.032,.036,.045]});
   // Two delivery bikes, the menu board and the two dark strips leading
   // in from the dropped pavement. Keep the lettering out of the poster.
   for(const [i,x] of [575.14,578.24].entries()){

@@ -108,6 +108,9 @@ for(const compact of [true,false])test((compact?'compact':'full')+' keeps the pa
   assert.equal(items.filter(t=>t.k===1).length,6);
   assert.equal(items.filter(t=>t.k===5).length,11);
   assert.equal(visors.length,33);
+  const tub=boxes.find(b=>b.c==='#934938'&&b.x>480&&b.x<483);
+  const red=parked.find(t=>t.x===485.2);
+  assert.ok(red.x-tub.x>3.45&&red.z-tub.z>.52&&red.s<0);
   for(const {k,x,z} of items){
     check(x,z);
     assert.ok(W.roadGap(x,z)>.34);

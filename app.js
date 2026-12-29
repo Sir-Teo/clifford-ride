@@ -152,7 +152,7 @@ import {atQingyiDoor,qingyiDoorDetail} from './qingyi-fronts.js';
 import {qingyiPlay,gardenPlayLift,playTrees} from './qingyi-play.js';
 import {palmRow,palmRowLift} from './qifu-palm-row.js';
 import {qifuCrossing,crossingLift} from './qifu-crossing.js';
-import {avenueStreet,avenueLift} from './avenue-approach.js';
+import {avenueStreet,avenueLift,avenueMoped} from './avenue-approach.js';
 import {sixthCorner} from './qingyi-sixth-corner.js';
 import {qingyiSixth} from './qingyi-sixth.js';
 import {atDiewuDoor,diewuCorners,diewuPalms} from './diewu-corners.js';
@@ -1544,6 +1544,7 @@ items.push(...westDeck.cars);
 if(D.shan)items.push(...climbCars(W.roads[13]),...starCars());
 items.push(...sixteenItems);
 if(D.kangyi)items.push(...approachCars());
+if(D.avenueApproach)items.push(avenueMoped());
 performance.mark('I-stand');
 // The site builders have finished using the original packed survey rows.
 // Release them before allocating instance transforms and procedural models.
@@ -1677,6 +1678,7 @@ const CARS=(performance.mark('L-plants'),await vehicles);performance.mark('L-car
 // The air view can see more cars than the silhouette batch holds. Rank
 // only its draw indices, preserving model assignments and street poses.
 const gardenCars=new Set(gardenSpaces),localCars=[];
+const plain=carLow(),carProxy=[parkedCarSilhouette(),plain.m];
 const carOrder=new Uint32Array(by[4].n),carRange=new Float64Array(by[4].n);
 function overheadCars(cars,x,z,limit,radiusSq){
   let count=0;
@@ -1711,7 +1713,6 @@ function overheadCars(cars,x,z,limit,radiusSq){
     body.matrixAutoUpdate=false;body.matrix.fromArray(o.m,16*i);
     body.matrixWorldNeedsUpdate=true;S.add(body);localCars.push({car,body});
   }
-  const plain=carLow();
   if(compact){
     // The entire fleet shares one distant silhouette. Limit the eight
     // textured models to the near street, including a 14 m bucket margin.
@@ -1729,7 +1730,7 @@ function overheadCars(cars,x,z,limit,radiusSq){
     layer(p,[[g[0],CARS.still]],0,34*q,1,120);
     layer(p,[[g[1],CARS.still]],34*q,150*q,1,500);
   });
-  const silhouettes=[[parkedCarSilhouette(),plain.m]];
+  const silhouettes=[carProxy];
   if(compact)layer(o,silhouettes,150*q,155,1,2600);
   layer(o,silhouettes,compact?155:150*q,420,!compact,2600);
 }
@@ -1941,7 +1942,7 @@ for(const root of [avatar.root,sun,hemi])root.traverse(o=>{o.layers.enable(teach
 const currentRoom=()=>(player.z< -300?door?.wing.location(player):null)||door?.teaching(player.z,player.x).location(player);
 // The door action is local to the pedestrian. Keep aerial Drive as a
 // quick start and reject cars behind a fence or on a different floor.
-const access=carAccess({S,CARS,compact,things:thingH,traffic:veh,batches:vcar,parked:by[4],locals:localCars,
+const access=carAccess({S,CARS,compact,proxy:carProxy,near:150*q,things:thingH,traffic:veh,batches:vcar,parked:by[4],locals:localCars,
   refresh(){bx=Infinity;shK=''},
   reachable(p,x,z,source){
     const y=source.y??(source.slot!=null?by[4].m[16*source.slot+13]:surf(x,z));

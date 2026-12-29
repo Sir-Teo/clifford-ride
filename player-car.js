@@ -1,5 +1,5 @@
 import * as T from './lib/three.module.min.js';
-import {prepareRollingWheels} from './wheels.js';
+import {prepareRollingWheels,localWheels} from './wheels.js';
 import {turnLenses} from './indicators.js';
 import {gardenCar} from './garden-cars.js';
 
@@ -109,17 +109,21 @@ function customBody(vehicle,body){
   group.matrixAutoUpdate=group.visible=true;
   group.position.set(0,0,0);group.quaternion.identity();group.scale.setScalar(1);
   const bounds=new T.Box3().setFromObject(group);
-  const p=group.children.find(m=>m.material?.name==='rubber')?.geometry.attributes.position;
+  const rubber=group.children.find(m=>m.material.name==='rubber').geometry;
+  const p=rubber.attributes.position,[start,end]=rubber.userData.wheelRange;
   const foot=new T.Box3(),v=new T.Vector3();
-  for(let i=0;i<p?.count;i++)if(p.getY(i)<.0001&&p.getX(i)>0)
-    foot.expandByPoint(v.fromBufferAttribute(p,i));
+  let top=0;
+  for(let i=start;i<end;i++){
+    top=Math.max(top,p.getY(i));
+    if(p.getY(i)<.0001&&p.getX(i)>0)foot.expandByPoint(v.fromBufferAttribute(p,i));
+  }
   const axles=foot.isEmpty()?undefined:{
-    front:foot.max.z,rear:-foot.min.z,half:(foot.max.x+foot.min.x)/2
+    front:foot.max.z,rear:-foot.min.z,radius:top/2,half:(foot.max.x+foot.min.x)/2
   };
   const signals={value:new T.Vector3()};
   for(const mesh of group.children)if(['red','lamp'].includes(mesh.material.name))
     mesh.material=lensMaterial(mesh.material,signals);
-  return {group,axles,signals,...dimensions(bounds)};
+  return {group,axles,signals,wheels:localWheels(group,axles),...dimensions(bounds)};
 }
 
 export function makePlayerCar({S,CARS}){
@@ -205,7 +209,8 @@ export function makePlayerCar({S,CARS}){
     root.position.set(x,y,z);
     root.rotation.set(-pitch,lighting.h,bank,'YXZ');
     // Local +X is the driver's left. Player curvature is right-positive.
-    current.roll?.(root,0,travel,-steer);
+    if(current.group)current.wheels(travel,-steer);
+    else current.roll(root,0,travel,-steer);
     level.value=night;
     reverse.value=travel<-.0001?1:0;
     lighting.braking=brake?1:0;

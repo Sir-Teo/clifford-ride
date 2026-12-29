@@ -76,6 +76,7 @@ export function qx80(add){
         const g=new T.LatheGeometry(p.map(([r,d])=>new T.Vector2(r,d)),48);
         add(g.rotateZ(-s*pi/2).translate(s*.868,.405,a),k);
       }
+      add.wheels?.(true);
       lathe('rubber',[[.267,-.118],[.35,-.139],[.389,-.119],[.405,-.098],[.405,-.053],
         [.397,-.051],[.397,-.043],[.405,-.041],[.405,.041],[.397,.043],[.397,.051],
         [.405,.053],[.405,.098],[.389,.119],[.35,.139],[.311,.14],[.277,.125],[.267,-.118]]);
@@ -91,7 +92,7 @@ export function qx80(add){
         for(const t of sides){
           const p=(r,q,d)=>[s*(.868+d),.405+r*Math.cos(A+q),a+r*Math.sin(A+q)];
           const Q=[p(.05,t*.02,.128),p(.264,t*.132,.125),p(.264,t*.254,.125),p(.05,t*.376,.128)];
-          quad('alloy',...Q,[s,0,0]);
+          quad('rim',...Q,[s,0,0]);
           rod('chrome',Q[0],Q[1],.005,5);
           rod('dark',Q[2],Q[3],.009,5);
         }
@@ -100,6 +101,7 @@ export function qx80(add){
       disc('black',.136,.035,.008);
       for(let i=0;i<6;i++)add(new T.CylinderGeometry(.009,.01,.01,6).rotateZ(pi/2)
         .translate(s*1.006,.405+.052*Math.cos(i*pi/3),a+.052*Math.sin(i*pi/3)),'chrome');
+      add.wheels?.(false);
     }
   }
 
@@ -255,6 +257,6 @@ export function qx80(add){
     const g=new T.BufferGeometry();
     g.setAttribute('position',new T.Float32BufferAttribute(P,3));
     g.computeVertexNormals();
-    add(g,key);
+    if(key==='rim')add(g,'alloy',1);else add(g,key);
   }
 }

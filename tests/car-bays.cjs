@@ -70,6 +70,7 @@ async function audit(touch){
     assert.equal(report.quality,quality);
     assert(report.cars>8000);
     assert.deepEqual(report.stuck,[]);
+    assert.deepEqual(report.tight,[]);
     assert.deepEqual(report.noExit,[]);
     assert.deepEqual(report.noDoor,[]);
     assert.deepEqual(errors,[]);

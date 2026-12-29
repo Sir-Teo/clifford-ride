@@ -54,16 +54,17 @@ export function westStation(x,z){
 const charcoal=[.071,.077,.088],blue=[.036,.063,.112],gold=[.896,.624,.018];
 export const westRows=[
   [76.05,81.89,[76.05,81.89]],
-  [83.56,156.88,[83.56,89.12,94.66,100.31,105.92,111.78,117.37,123,128.72,134.41,140.02,145.71,151.38,156.88]],
-  [158.12,174.36,[158.12,163.48,168.98,174.36]],
-  [175.99,217.47,[175.99,181.27,186.67,191.95,196.74,201.03,206.65,212.11,217.47]]
+  [83.56,157.03,[83.56,89.12,94.66,100.31,105.92,111.78,117.37,123,128.72,134.41,140.02,145.71,151.38,157.03]],
+  [157.03,175.53,[163.05,169.45]],
+  [175.53,217.47,[175.53,181.27,186.67,191.95,196.74,201.03,206.65,212.11,217.47]]
 ];
-// Allow two cars 7 cm more room across the inside of a bend.
+// Leave both ends of the silver saloon free to swing out. The two
+// blue bin pairs sit beside the lamps beyond the continuous apron.
 const westPlaces=[
   [79.01,silver,0],[86.34,black,1],[91.88,silver,0],[97.46,white,0],
   [103.12,charcoal,0],[108.85,gold,4],[114.56,black,1,3.79],[120.17,blue,0],
   [125.85,white,1],[131.56,silver,0],[137.18,[.225,.237,.241],0],[142.87,white,2],
-  [154.16,black,0],[160.82,black,1,3.79],[166.22,silver,0],[171.67,charcoal,0],
+  [154.16,black,0],[159.69,black,1,3.79],[166.22,silver,0],[172.92,charcoal,0,3.79],
   [178.65,silver,1],[183.98,silver,2],[189.28,black,3],
   [203.84,blue,0],[209.37,white,0],[214.77,[.461,.428,.354],0]
 ];
@@ -230,6 +231,14 @@ function strips({ground,buf},{frame,rows,gaps,walkStart,walkEnd,inner=-3.586}){
     ribbon(a,b,-2.474,-2.256,.211,.211,'plain',rim);
     edge(a,b,-2.256,.211);
     edge(a,b,inner,.191);
+  }
+  // Short transverse joints in the concrete beside the blue bins and
+  // between the SUV and saloon. Only the exposed stretches are drawn.
+  if(frame===westFrame){
+    for(const centre of [157.03,163.05,175.53])for(const off of [-.82,-.41,.41,.82]){
+      const d=centre+off;
+      ribbon(d-.014,d+.014,3.99,5.075,.148,.148,'plain',[.141,.128,.115]);
+    }
   }
   if(!gaps)return;
   let s=walkStart;

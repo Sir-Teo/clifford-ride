@@ -129,10 +129,10 @@ export function glcWheels(add){
     const t=front?-1.48:1.53;
     const housing=[[.76,-.49],[1.02,-.33],[1.1,-.17],[1.1,.17],[1.02,.33],[.76,.49]]
       .map(([d,a])=>ring(.052,d*r,t+a));
-    solid('caliper','dark',housing,.059);
+    solid('caliper','clampTrim',housing,.059);
     for(let i=0;i<2;i++){
       const a=t+(i?1:-1)*.147;
-      revolve('dark',[[.052,.013],[.056,.011],[.056,0]],8,false,r*.88*Math.cos(a),r*.88*Math.sin(a));
+      revolve('clampTrim',[[.052,.013],[.056,.011],[.056,0]],8,false,r*.88*Math.cos(a),r*.88*Math.sin(a));
     }
   }
   for(side of [-1,1])for(axle of [-1.4365,1.4365]){
@@ -144,6 +144,7 @@ export function glcWheels(add){
     const geometry=new THREE.BufferGeometry();
     geometry.setAttribute('position',new THREE.Float32BufferAttribute(p,3));
     geometry.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));
-    add(geometry,key);
+    if(key==='clampTrim')add(geometry,'dark',2);
+    else add(geometry,key,key==='caliper'?2:1);
   }
 }

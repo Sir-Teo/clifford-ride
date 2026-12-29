@@ -61,6 +61,7 @@ export function xueyuanVan(add){
     box('paint',s*.789,.492,-1.899,.097,.239,.331);
     box('brake',s*.802,.425,-1.903,.092,.146,.352);
     for(const z of [vanAxles.front,vanAxles.rear]){
+      add.wheels?.(true);
       disc('rubber',s*vanAxles.half,.315,z,.315,.192,28);
       disc('brake',s*.827,.315,z,.206,.021);
       disc('alloy',s*.841,.315,z,.185,.013);
@@ -70,6 +71,7 @@ export function xueyuanVan(add){
         disc('dark',s*.851,.315+.137*Math.cos(a),z+.137*Math.sin(a),.023,.009,7);
         if(j%2===0)disc('brake',s*.863,.315+.05*Math.cos(a),z+.05*Math.sin(a),.01,.012,6);
       }
+      add.wheels?.(false);
       for(let i=0;i<12;i++){
         const at=j=>[.345+.376*Math.sin(j*pi/12),z+.376*Math.cos(j*pi/12)];
         rod('paint',s*.837,...at(i),...at(i+1),.029);

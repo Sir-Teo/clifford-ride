@@ -16,9 +16,17 @@ These Baidu views follow the inside of the western bend. The repeated yellow hat
 
 ## Placement and limits
 
-The photos show a day’s parking pattern. The camera track is offset by up to 4 m across the west bend. Road 241 keeps its mapped 4.6 m width, profile and turn. Its existing strip at station 118.5 m lines up with the photographed strip. The park-side shoulder spans stations 76.05 to 217.47 m with four paved stretches and interruptions for the lamps and bins. The wire spacing, angled posts, hedge, grades, paint, fleet colours and lengths of the spaces are estimates. Twenty-two standard car models approximate the parked vehicles. Both modes also have custom shuttle bodies, wheels and matching collision boundaries.
+The photos show a day’s parking pattern. The camera track is offset by up to 4 m across the west bend. Road 241 keeps its mapped 4.6 m width, profile and turn. Its existing strip at station 118.5 m lines up with the photographed strip. The park-side shoulder spans stations 76.05 to 217.47 m with a gap around the first lamp at 82.71 m and continuous paving past both bin pairs. The wire spacing, angled posts, hedge, grades, paint, fleet colours and lengths of the spaces are estimates. Twenty-two standard car models approximate the parked vehicles. Both modes also have custom shuttle bodies, wheels and matching collision boundaries.
 
 On the apartment side the walk drops at [the two entrances to 1座](https://map.baidu.com/@12617896.51,2611050.64,19z#panoid=09004800121705021658323239B&panotype=street&heading=76), [the apron at 2座](https://map.baidu.com/@12617900.78,2611025.27,19z#panoid=09004800121705021658382579B&panotype=street&heading=98) and [the steps of 3座](https://map.baidu.com/@12617898.23,2610980.81,19z#panoid=09004800121705021658467979B&panotype=street&heading=87). The dog and the drying trays are game discoveries. Their positions move slightly to keep them on the lawn and preserve their saved IDs. The office behind the shuttles and the land beyond the wire fence are outside this pass. The photographs alone do not establish an office footprint within the mapped district.
+
+## Driving out between 2座 and 3座
+
+The three consecutive views ending in 58407999B, 58427829B and 58448149B above show the [silver saloon](../index.html#survey/1258/327/268/-13/77/2.7) facing south, a black SUV behind and a dark saloon ahead. The bins stand on the raised edge, with a garden light at the northern pair and a slender post between the southern pair. The white bay lines continue across the concrete beside them. The visible slab joints are modelled near the two pairs and behind the silver car. The southern post uses the same lamp fitting as its neighbour, an estimate because the canopy obscures its top.
+
+Both posts now stand beyond the kerb at 5.48 m from the axis. The neighbouring cars move about 1.1 and 1.2 m along the row, leaving the silver car at (1253.8, 327.5) with room to reverse. These are clearance estimates for the game’s vehicles. The changes add 74 triangles per profile and reuse the existing materials.
+
+In full Chromium and compact touch WebKit, approach the driver’s door from (1255.48, 327.5). With a dry road and traffic paused, reverse 1.09 m, turn out left, countersteer right and stop on road 241 at (1256.50, 334.56). Continuing south and braking stops the car at (1254.97, 350.34) by 3座. The parking tests check the two adjacent cars throughout the first manoeuvre.
 
 ## Verification
 

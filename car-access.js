@@ -37,43 +37,85 @@ export function closestCar(p,things,traffic,own,reachable){
   return result;
 }
 
+// The compact fleet drops the four plate triangles from its second
+// index buffer. The vertices still exist and use the same atlas.
+function compactIndex(full,low){
+  const kind=full.attributes.kind;
+  if(!kind||full===low)return low.index;
+  const src=full.index.array,plates=[];
+  for(let i=0;i<src.length;i+=3){
+    if(kind.getX(src[i])===4)plates.push(src[i],src[i+1],src[i+2]);
+  }
+  const base=low.index.array,indices=new base.constructor(base.length+plates.length);
+  indices.set(base);indices.set(plates,base.length);
+  return new T.BufferAttribute(indices,1);
+}
+
 // Only cars left behind after a switch need extra rows. Share body
 // attributes and paint across pages. Allocate no GPU objects on a walk.
-function returnedCars(S,CARS,compact){
-  const groups=new Map(),pageSize=16;
+function returnedCars(S,CARS,compact,proxy,near){
+  const groups=new Map(),pageSize=16,far={pages:[],count:0};
   let paint;
   function page(k){
-    const g=new T.BufferGeometry(),src=CARS.cars[k][compact?1:0];
-    for(const name in src.attributes)g.setAttribute(name,src.attributes[name]);
-    g.setIndex(src.index);
-    g.setAttribute('savedPlate',new T.InstancedBufferAttribute(new Float32Array(3*pageSize),3));
-    paint??=parkedPaint(CARS.still);
-    const m=new T.InstancedMesh(g,paint,pageSize);
-    m.castShadow=m.receiveShadow=true;
+    let m;
+    if(k==null)m=new T.InstancedMesh(...proxy,pageSize);
+    else{
+      const g=new T.BufferGeometry(),src=CARS.cars[k][compact?1:0];
+      for(const name in src.attributes)g.setAttribute(name,src.attributes[name]);
+      g.setIndex(compact?(groups.get(k).index??=compactIndex(CARS.cars[k][0],src)):src.index);
+      g.setAttribute('savedPlate',new T.InstancedBufferAttribute(new Float32Array(3*pageSize),3));
+      paint??=parkedPaint(CARS.still);
+      m=new T.InstancedMesh(g,paint,pageSize);
+      m.castShadow=true;
+    }
+    m.receiveShadow=true;
     m.name='Returned cars';
     S.add(m);
-    return m;
+    return {m,slots:[],dirty:false};
+  }
+  function insert(batch,t,k){
+    const i=batch.count++,slot=i%pageSize;
+    const row=batch.pages[Math.floor(i/pageSize)]??=page(k);
+    // A parked pose is immutable. Crossing a distance bucket usually
+    // changes no visible rows, so skip the writes and GPU uploads.
+    if(row.slots[slot]===t)return;
+    row.slots[slot]=t;row.dirty=true;
+    const {m}=row,p=t.spec.plate;
+    m.setMatrixAt(slot,t.matrix);
+    m.setColorAt(slot,t.spec.color);
+    if(k!=null)m.geometry.attributes.savedPlate.setXYZ(slot,p.x??0,p.z??0,typeof p==='number'?p:-1);
+  }
+  function finish({pages,count}){
+    for(const row of pages){
+      const {m,slots,dirty}=row;
+      const n=Math.min(pageSize,count);count-=n;
+      if(!dirty&&n===slots.length)continue;
+      slots.length=m.count=n;
+      m.visible=n>0;
+      if(dirty){
+        m.instanceColor.needsUpdate=m.instanceMatrix.needsUpdate=true;
+        const plate=m.geometry.attributes.savedPlate;
+        if(plate)plate.needsUpdate=true;
+        row.dirty=false;
+      }
+      if(n)m.computeBoundingSphere();
+    }
   }
   function update(x,z,air){
-    for(const [k,{rows,pages}] of groups){
-      let count=0;
-      for(const t of rows){
-        if((t.x-x)**2+(t.z-z)**2>(air?1500:compact?155:420)**2)continue;
-        const n=Math.floor(count/pageSize),i=count++%pageSize;
-        const m=pages[n]??=page(k),p=t.spec.plate;
-        m.setMatrixAt(i,t.matrix);
-        m.setColorAt(i,t.spec.color);
-        m.geometry.attributes.savedPlate.setXYZ(i,p.x??0,p.z??0,typeof p==='number'?p:-1);
+    const limit=(air?1500:compact?155:420)**2;
+    far.count=0;
+    for(const [k,batch] of groups){
+      batch.count=0;
+      for(const t of batch.rows){
+        const d=(t.x-x)**2+(t.z-z)**2;
+        if(d>limit)continue;
+        // Close custom models already have a dedicated scene body.
+        if(proxy&&(air||d>=near*near))insert(far,t);
+        else if(!t.spec.vehicle)insert(batch,t,k);
       }
-      for(const m of pages){
-        m.visible=count>0;
-        m.count=Math.max(0,Math.min(count,pageSize));count-=pageSize;
-        if(!m.visible)continue;
-        m.instanceColor.needsUpdate=m.instanceMatrix.needsUpdate=true;
-        m.geometry.attributes.savedPlate.needsUpdate=true;
-        m.computeBoundingSphere();
-      }
+      finish(batch);
     }
+    finish(far);
   }
   function add(t){
     const k=t.spec.k;
@@ -83,8 +125,8 @@ function returnedCars(S,CARS,compact){
   return {add,remove:t=>groups.get(t.spec.k)?.rows.delete(t),update};
 }
 
-export function carAccess({S,CARS,compact,things,traffic,batches,parked,locals,refresh,reachable}){
-  const saved=returnedCars(S,CARS,compact);
+export function carAccess({S,CARS,compact,proxy,near,things,traffic,batches,parked,locals,refresh,reachable}){
+  const saved=returnedCars(S,CARS,compact,proxy,near);
   const starter=()=>({quick:true,k:0,plate:18,color:new T.Color('#1ca5ad')});
   function nearby(p,own){
     const source=closestCar(p,things,traffic,own,reachable);
@@ -114,7 +156,7 @@ export function carAccess({S,CARS,compact,things,traffic,batches,parked,locals,r
     });
     t.taken=true;
     if(t.spec){
-      if(!t.spec.vehicle)saved.remove(t);
+      saved.remove(t);
       refresh();
       return t.spec;
     }
@@ -134,7 +176,8 @@ export function carAccess({S,CARS,compact,things,traffic,batches,parked,locals,r
       const entry=locals.find(o=>o.body===spec.body);
       entry.car=t;
       entry.body.matrix.copy(matrix);entry.body.matrixWorldNeedsUpdate=true;
-    }else saved.add(t);
+    }
+    saved.add(t);
     refresh();
   }
   return {nearby,take,leave,starter,update:saved.update};

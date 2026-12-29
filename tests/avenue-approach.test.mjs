@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
+import {compactSite} from '../landmarks.js';
 import {carLow} from '../models.js';
-import {avenueApproach,avenueStreet,avenueCut,avenueLift} from '../avenue-approach.js';
+import {avenueApproach,avenueStreet,avenueMoped,avenueCut,avenueLift} from '../avenue-approach.js';
 import {roadIndex,blocksTravelLane,seg} from '../navigation.js';
 import {zebraCrossings} from '../tactile.js';
 import {speedHumps} from '../speed-humps.js';
@@ -74,13 +75,29 @@ test('all retained angled cars clear the lanes, crossings and street furniture',
   }
 });
 
+test('the northbound access clears the light standard and parked scooter in the adjoining bay',()=>{
+  const lamp=W.D.items.find(([x,z,k])=>k===3&&x===-1348&&z>-1750&&z< -1600);
+  assert.deepEqual(lamp,[-1348,-1707,3,0]);
+  const bike=avenueMoped();
+  assert.equal(bike.k,5);
+  assert.ok(bike.fitTyres&&W.roadGap(bike.x,bike.z)>3);
+  const {x,z,s}=cars.find(t=>t.x===-137.5&&t.z===-166.6);
+  // The entire swept rectangle of the straight reverse, including the
+  // bumpers, must clear both fixtures before turning into the street.
+  for(const [X,Z,r] of [[lamp[0]/10,lamp[1]/10,.11],[bike.x,bike.z,.97]]){
+    const along=(X-x)*Math.sin(s)+(Z-z)*Math.cos(s);
+    const side=(X-x)*Math.cos(s)-(Z-z)*Math.sin(s);
+    assert.ok(Math.abs(side)>1.15+r||along>2.6+r||along< -6.2-r);
+  }
+});
+
 for(const compact of [true,false])test('the median, apron and all tyre contacts in '+(compact?'compact':'full'),()=>{
   for(const key of ['road','lane','pave','kerb','paint','plain','hedge'])W.mats[key]=new T.MeshBasicMaterial();
   const scene=new T.Scene(),walls=[];
   try{
     W.roads.splice(0,W.roads.length,...[7,8,119].map(i=>roads[i]));
     W.makeRoads([],compact);
-    avenueStreet({...W,walls});
+    avenueStreet({...compactSite(scene),walls});
     W.flush(scene);
   }finally{W.roads.splice(0,W.roads.length,...roads)}
   for(const [x,z,X,Z] of walls){
@@ -90,7 +107,12 @@ for(const compact of [true,false])test('the median, apron and all tyre contacts 
   }
   const m=new Float32Array(cars.length*16),tyres=[];
   cars.forEach(({x,z,s},i)=>new T.Matrix4().makeRotationY(s).setPosition(x,0,z).toArray(m,i*16));
-  poseParkedCars({a:cars,m},Array(8).fill([carLow().g]),scene,W.mats,W.ground);
+  const bike=avenueMoped(),pose=new T.Matrix4().makeRotationY(bike.s).setPosition(bike.x,0,bike.z);
+  const scooters={a:[bike],m:pose.toArray()};
+  poseParkedCars({a:cars,m},Array(8).fill([carLow().g]),scene,W.mats,W.ground,scooters,compact);
+  pose.fromArray(scooters.m);
+  tyres.push(new T.Vector3(0,compact?.005892:0,compact?.62:.662).applyMatrix4(pose),
+    new T.Vector3(0,compact?.005892:.0271,compact?-.56:-.57).applyMatrix4(pose));
   for(let i=0;i<cars.length;i++){
     const mat=new T.Matrix4().fromArray(m,i*16);
     for(const u of [-.82,.82])for(const v of [-1.35,1.35])

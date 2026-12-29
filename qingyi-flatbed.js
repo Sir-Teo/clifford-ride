@@ -14,10 +14,12 @@ export function rackTruck(add){
   for(const s of [-1,1]){
     box('dark',s*.555,.506,-.08,.126,.207,4.59);
     for(const z of [rackAxles.front,rackAxles.rear]){
+      add.wheels?.(true);
       wheel('rubber',s*rackAxles.half,z,.319,.211,24);
       wheel('dark',s*.831,z,.202,.033);
       wheel('alloy',s*.846,z,.168,.017);
       wheel('brake',s*.862,z,.069,.031,12);
+      add.wheels?.(false);
       box('rubber',s*.723,.387,z-.35,.254,.448,.034);
     }
     box('brake',s*.651,.402,.023,.327,.34,.773);

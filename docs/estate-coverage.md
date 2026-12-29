@@ -2,6 +2,14 @@
 
 This pass covers the 24 named housing and commercial polygons of Clifford Estates, the public spaces between them, and the routes crossing the game boundary. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## From parking bays to service streets
+
+* [Switch cars in 海晴居](car-entry.md). Check that passing traffic yields, that an earlier car is still there when you return, and that taking over a moving car preserves its speed.
+* Reverse out at the [祈福大道 palm island](avenue-approach.md#reversing-out-of-the-eastern-bays), then check the [祈福天湖一街 service road](horizon-fence.md#driving-out-between-2座-and-3座) past 3座.
+* Leave the [8座 forecourt](yihu-east.md#pulling-out-east-of-8座) and the [two shop bays](yihu-shops.md#parking-at-the-west-end) on 倚湖路. The car, lamp, scooter and bin offsets are estimates based on May 2017 street photos.
+
+The [driving checks and rendering measurements](car-entry.md#cost-and-verification) cover 8,490 ground-level parking spaces and complete departures from the five tightest bays. Separately, both profiles completed all 556 on-foot road directions without retries.
+
 ## From the villa gardens to the lake
 
 * Walk from 豪景西路 through the [garden gate on 环湖西路](lakeview-verge.md). The game holds the gate open for the crossing. The 2017 street view shows it apparently shut.

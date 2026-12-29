@@ -48,6 +48,8 @@ test('the May 2017 shop terrace fits entirely within 倚湖湾 and is selectable
 test('six cars sit off the lane after trunk clearance, on either side of the paved strip',()=>{
   const invalid=obstructedParking(D.items),cut=W.kerbCuts(D.bays);
   assert.equal(cars.length,6);
+  assert.ok(cars.slice(0,2).every(t=>Math.sin(t[3]/100)<-.99));
+  assert.ok(cars[1][0]-cars[0][0]>=67);
   for(const t of cars){
     assert.ok(!invalid(...t)&&D.yihuDrive.paint.has(t));
     const [u,v,,a]=t,x=u/10,z=v/10,c=Math.cos(a/100),s=Math.sin(a/100);
@@ -68,12 +70,13 @@ test('six cars sit off the lane after trunk clearance, on either side of the pav
 });
 
 for(const compact of [true,false])test((compact?'compact':'full')+' shows eight separate openings and keeps all street furniture clear',()=>{
-  const tops=[],walls=[],signs=[],cells={};
+  const tops=[],walls=[],signs=[],cells={},bins=[];
   let panes=0;
   const part=(m,x,y,z)=>{
     check(x,z);
     assert.ok(Number.isFinite(y));
     if(m==='dquPane')panes++;
+    if(x>542&&x<544&&z>922&&z<925&&m==='plain')bins.push([x,z]);
   };
   const items=yihuShops({...W,tops,walls,box:part,cyl:part,
     buf:key=>cells[key]??=new W.Buf(),
@@ -83,7 +86,13 @@ for(const compact of [true,false])test((compact?'compact':'full')+' shows eight 
   assert.equal(panes,32);
   assert.deepEqual(signs.filter(t=>/^\d+$/.test(t)),['35','38','39','40']);
   assert.ok(signs.includes('Knowing Café'));
-  assert.equal(items.filter(t=>t.k===5).length,2);
+  const scooters=items.filter(t=>t.k===5);
+  assert.equal(scooters.filter(t=>t.x>=575).length,2);
+  assert.equal(scooters.length,3);
+  const bike=scooters.find(t=>t.x<555);
+  assert.ok(bike.x>cars[0][0]/10+3.3&&bike.x<cars[1][0]/10-3.3);
+  assert.ok(bike.z-axis(bike.x)>4.5&&shopLift(bike.x,bike.z)===.12);
+  assert.ok(bins.length>=9&&bins.every(([x,z])=>z-axis(x)>4.3));
   for(const {x,z,k} of items){check(x,z);clear(x,z,k===5?.72:.25)}
   for(const [x,z,X,Z] of walls)for(let j=0;j<=24;j++){
     const u=x+(X-x)*j/24,v=z+(Z-z)*j/24;

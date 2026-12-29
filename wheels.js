@@ -40,14 +40,25 @@ function measure(geometry){
   return {front,rear,half,radius};
 }
 
-export function rotateWheels(material){
+export function rotateWheels(material,local){
   const prepare=material.onBeforeCompile,key=material.customProgramCacheKey();
   material.onBeforeCompile=(shader,renderer)=>{
     prepare.call(material,shader,renderer);
-    shader.vertexShader=`
-      attribute vec3 wheelHub;
-      attribute vec4 wheelRoll;
+    if(local)Object.assign(shader.uniforms,local);
+    const layout=local?`
+      uniform vec4 wheelRoll, wheelSize;
+      uniform vec2 wheelRange;
+      // Merged local cars have no indices. One vertex range per
+      // finish turns with the steering but stays fixed to the hub.
+      vec3 localHub(){
+        if(float(gl_VertexID)<wheelRange.x)return vec3(0.);
+        return vec3(wheelSize.x,position.z>0.?wheelSize.y:-wheelSize.z,sign(position.x)*wheelSize.w);
+      }
+      #define wheelHub localHub()
+      `:'attribute vec3 wheelHub; attribute vec4 wheelRoll;';
+    shader.vertexShader=layout+`
       vec3 wheelRotation(vec3 v){
+        ${local?'if(float(gl_VertexID)<wheelRange.y)':''}
         v.yz=mat2(wheelRoll.x,wheelRoll.y,-wheelRoll.y,wheelRoll.x)*v.yz;
         if(wheelHub.y>0.){
           float t=wheelHub.z>0.?wheelRoll.z:wheelRoll.w;
@@ -61,7 +72,40 @@ export function rotateWheels(material){
       .replace('#include <begin_vertex>',`#include <begin_vertex>
         if(wheelHub.x>0.)transformed=wheelHub.zxy+wheelRotation(transformed-wheelHub.zxy);`);
   };
-  material.customProgramCacheKey=()=>key+'-rolling-wheels';
+  material.customProgramCacheKey=()=>key+(local?'-local-wheels':'-rolling-wheels');
+}
+
+// Steering is limited by the tyre clearance inside the model's arch.
+function steeringLimit(base,half){
+  const tangent=base>5?.28:.42;
+  return tangent/(base+tangent*half);
+}
+
+// The original parked car keeps its materials. Its drivable copy shares
+// every geometry buffer, including brake faces and tyre tread details.
+export function localWheels(group,{front,rear,half,radius}){
+  const base=front+rear,limit=steeringLimit(base,half);
+  const wheelRoll={value:new T.Vector4(1,0,0,0)};
+  const wheelSize={value:new T.Vector4(radius,front,rear,half)};
+  let angle=0;
+  for(const mesh of group.children){
+    const range=mesh.geometry.userData.wheelRange;
+    if(!range)continue;
+    const uniforms={wheelRoll,wheelSize,wheelRange:{value:new T.Vector2(...range)}};
+    const original=mesh.material;
+    mesh.material=original.clone();
+    mesh.material.onBeforeCompile=original.onBeforeCompile;
+    mesh.material.customProgramCacheKey=original.customProgramCacheKey;
+    rotateWheels(mesh.material,uniforms);
+    mesh.customDepthMaterial=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking});
+    rotateWheels(mesh.customDepthMaterial,uniforms);
+  }
+  return (metres,curvature)=>{
+    const k=Math.min(limit,Math.max(-limit,curvature));
+    if(!metres&&!k&&!wheelRoll.value.z)return;
+    angle=(angle+metres/radius)%(2*Math.PI);
+    wheelRoll.value.set(Math.cos(angle),Math.sin(angle),base*k/(1-half*k),base*k/(1+half*k));
+  };
 }
 
 // Only the moving cars have their own geometry wrappers and shared paint.
@@ -84,9 +128,7 @@ export function prepareRollingWheels(cars){
     for(let i=0;i<mesh.count;i++)roll.setXYZW(i,1,0,0,0);
     mesh.geometry.setAttribute('wheelRoll',roll);
     const base=axles.front+axles.rear;
-    // Bound the inner wheel angle by clearance inside the model's arch.
-    const tangent=base>5?.28:.42;
-    const limit=tangent/(base+tangent*axles.half);
+    const limit=steeringLimit(base,axles.half);
     states.set(mesh,{angle:new Float64Array(mesh.count),roll,base,limit,...axles});
   }
   for(const material of materials)rotateWheels(material);

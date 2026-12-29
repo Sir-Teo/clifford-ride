@@ -43,6 +43,7 @@ function coachwork(add,axles,r){
       const a=axles.half,d=r*.608;
       const disc=(m,x,R,w,N=20)=>add(new T.CylinderGeometry(R,R,w,N)
         .rotateZ(Math.PI/2).translate(s*x,r,z),m);
+      add.wheels?.(true);
       disc('rubber',a,r,.19,24);
       disc('rubber',a+.088,r*.966,.033,24);
       disc('alloy',a+.104,d,.021);
@@ -54,6 +55,7 @@ function coachwork(add,axles,r){
       }
       disc('alloy',a+.14,.057,.021,12);
       disc('brake',a+.153,.031,.013,10);
+      add.wheels?.(false);
     }
   }
   return {box,rod,strip,across,oval,flank,wheels,slots};

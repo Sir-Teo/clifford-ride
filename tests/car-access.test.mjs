@@ -23,7 +23,7 @@ test('a facing change chooses between adjacent bays, including across negative c
   assert.equal(closestCar(p,h,[{x:null,z:null,h:0}],null,open),left);
 });
 
-function context(){
+function context(options={}){
   const S=new T.Scene(),things=spatialHash(8),g=new T.BoxGeometry(2,1,4);
   const CARS={cars:Array(8).fill([g,g]),still:new T.MeshBasicMaterial()};
   const item={x:-8,z:0,s:Math.PI/2,k:4,slot:0,parkModel:7};
@@ -33,7 +33,7 @@ function context(){
   const m=new T.InstancedMesh(g,CARS.still,1);
   m.setColorAt(0,new T.Color(.625,.25,.375));
   g.setAttribute('plate',new T.InstancedBufferAttribute(new Float32Array([39]),1));
-  const access=carAccess({S,CARS,compact:false,things,parked,traffic:[f],batches:[m],locals:[],
+  const access=carAccess({S,CARS,compact:false,...options,things,parked,traffic:[f],batches:[m],locals:[],
     refresh(){},reachable:open});
   return {S,access,things,item,m,f};
 }
@@ -107,4 +107,50 @@ test('road margins skip repeated segment scans while keeping the same steering a
   const exact=run(true),cached=run(false);
   assert.deepEqual(cached.car,exact.car);
   assert.ok(cached.calls<exact.calls*.4,[cached.calls,exact.calls]);
+});
+
+test('parked switches reuse unmodified buffers and batch distant bodies across makes',()=>{
+  const proxy=[new T.BoxGeometry(),new T.MeshBasicMaterial()];
+  const {S,access}=context({proxy,near:150});
+  for(const k of [1,2])access.leave({x:k*8,y:0,z:0,h:0,pitch:0,bank:0},
+    {k,plate:k,color:new T.Color(k,0,0)},2);
+  access.update(0,0,false);
+  const versions=m=>[m.instanceColor.version,m.instanceMatrix.version,m.geometry.attributes.savedPlate?.version];
+  const near=S.children.map(versions);
+  assert.equal(near.length,2);
+  access.update(15,0,false);
+  assert.deepEqual(S.children.map(versions),near);
+  for(const air of [false,true]){
+    access.update(air?0:200,0,air);
+    assert.deepEqual(S.children.map(m=>m.count),[0,0,2]);
+    const m=S.children[2],version=versions(m);
+    assert.equal(m.geometry,proxy[0]);
+    assert.equal(m.material,proxy[1]);
+    access.update(air?10:220,0,air);
+    assert.deepEqual(versions(m),version);
+  }
+  access.take(access.nearby({x:8,z:1,h:0}));
+  access.update(200,0,false);
+  assert.equal(S.children[2].count,1);
+  assert.equal(S.children[2].instanceMatrix.array[12],16);
+  access.update(0,0,false);
+  assert.deepEqual(S.children.map(m=>m.count),[0,1,0]);
+});
+
+test('compact returned cars recover just the plate faces and share their indices across pages',()=>{
+  const full=new T.BoxGeometry(),low=full.clone();
+  const kind=new T.BufferAttribute(new Float32Array(24),1);
+  for(let i=0;i<8;i++)kind.setX(i,4);
+  full.setAttribute('kind',kind);
+  low.setIndex(new T.BufferAttribute(full.index.array.slice(12),1));
+  const CARS={cars:[[full,low]],still:new T.MeshBasicMaterial()};
+  const {S,access}=context({CARS,compact:true});
+  for(let i=0;i<17;i++)access.leave({x:i*5,y:0,z:0,h:0,pitch:0,bank:0},
+    {k:0,plate:i,color:new T.Color()},2);
+  access.update(0,0,false);
+  const [a,b]=S.children;
+  assert.equal(a.geometry.index,b.geometry.index);
+  assert.equal(a.geometry.attributes.position,low.attributes.position);
+  assert.equal(low.index.count,24);
+  assert.deepEqual([...a.geometry.index.array],[...low.index.array,...full.index.array.slice(0,12)]);
 });

@@ -6,6 +6,7 @@ import raw from '../data/world.json' with {type:'json'};
 import compact from '../data/compact.json' with {type:'json'};
 import {shoreEntries} from '../shore-towers.js';
 import {roadIndex,blocksTravelLane} from '../navigation.js';
+import {driveStep} from '../player-drive.js';
 import {speedHumps} from '../speed-humps.js';
 import {obstructedParking} from '../parking-clearance.js';
 import {westPoint,westStation,westGaps,parkPoint,parkStation,parkCut,parkLift,parkClears,parkSurface,parkGaps,southParking} from '../horizon-parking.js';
@@ -106,6 +107,32 @@ test('all 71 parallel cars, including their mirrors, fit the shoulder with the k
       }
     });
   }
+});
+
+test('the silver saloon between 2座 and 3座 can reverse and turn out onto 241',()=>{
+  const rows=D.tianhuPark.westCars,slot=rows.findIndex(([x,z])=>x===12538&&z===3275);
+  assert.ok(slot>0);
+  const [x,z,,a]=rows[slot],car={x:x/10,z:z/10,h:Math.PI-a/100,v:0,steer:0};
+  for(let d=156;d<177;d+=.1)assert.equal(parkLift(...westPoint(d,3.8)),.139);
+  // Use the sedan rear axle and test the bumper probes against both
+  // parked neighbours throughout the actual turn, including braking.
+  function clear(x,z,h){
+    for(const o of [-1.54,0,1.54]){
+      const X=x+Math.sin(h)*o,Z=z-Math.cos(h)*o;
+      for(const i of [slot-1,slot+1]){
+        const [u,v,,a]=rows[i],dx=X-u/10,dz=Z-v/10,c=Math.cos(a/100),s=Math.sin(a/100);
+        const radius=o?.91:1.07;
+        assert.ok(Math.abs(dx*s+dz*c)>=2.4+radius||Math.abs(dx*c-dz*s)>=.94+radius,[i,X,Z].join());
+      }
+    }
+    return true;
+  }
+  for(const [n,gas,steer,brake] of [[4,0,0,1],[11,-1,0,0],[7,0,-1,1],[23,1,-1,0],[21,0,1,0],[10,0,0,1]]){
+    for(let i=0;i<n;i++)driveStep(car,.05,{gas,steer,brake,wet:0},clear,1.41075638);
+  }
+  const [station,t]=westStation(car.x,car.z);
+  assert.equal(car.v,0);
+  assert.ok(Math.abs(station-173.05)<.02&&t>.3&&t<.5);
 });
 
 test('the four west kerb openings stay aligned with towers 1 to 3, including the side stair',()=>{

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {driver,driveStep,overlaps,schoolDrive} from '../player-drive.js';
+import {drivingStreet,driver,driveStep,overlaps,schoolDrive} from '../player-drive.js';
+import {motorRoad} from '../traffic-turns.js';
 import {driveMix} from '../traffic-sound.js';
 import {roadIndex} from '../navigation.js';
 
@@ -98,4 +99,14 @@ test('upshifting drops engine pitch and rain increases rolling noise',()=>{
   assert.ok(low.motor>high.motor&&high.tread>low.tread);
   assert.ok(driveMix({v:6.05,throttle:0},1).hiss>high.hiss);
   assert.ok(driveMix({v:6.05,brake:true,throttle:1},0).drive<high.drive);
+});
+
+test('residential service streets and their short links admit drivers without changing traffic routing',()=>{
+  const service={w:4.6,c:7,len:90};
+  assert(!motorRoad(service));
+  assert(drivingStreet(service));
+  assert(drivingStreet({...service,len:2}));
+  for(const edge of [{len:0},{ramp:true},{w:3.44},{c:8},{c:9}]){
+    assert(!drivingStreet({...service,...edge}));
+  }
 });

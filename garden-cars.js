@@ -125,11 +125,16 @@ export function gardenCar(model,street=null){
   const {name,build,paint,row}=models[model];
   const groups=new Map(),root=new T.Group();
   root.name=name;
-  build((geo,key)=>{
-    if(!groups.has(key))groups.set(key,[]);
-    groups.get(key).push(geo);
-  });
-  for(const [key,parts] of groups){
+  // Keep each finish in one non-indexed draw. Only two offsets per
+  // finish are needed to distinguish body, rolling wheel and caliper.
+  let wheels=false;
+  function add(geo,key,kind=wheels?(key==='caliper'?2:1):0){
+    if(!groups.has(key))groups.set(key,[[],[],[]]);
+    groups.get(key)[kind].push(geo);
+  }
+  add.wheels=on=>{wheels=on};
+  build(add);
+  for(const [key,[fixed,rolling,steering]] of groups){
     const [color,roughness,metalness]=key==='paint'?[paint,.235,.225]:finishes[key];
     const material=new T.MeshStandardMaterial({color,roughness,metalness,side:T.DoubleSide});
     if(key==='glass'||model==='green4x4'&&['paint','black','chrome','alloy'].includes(key)){
@@ -152,10 +157,11 @@ export function gardenCar(model,street=null){
       if(key==='alloy')material.color.setHex(0xb4b4b2);
     }
     material.name=key;
-    const size=parts.reduce((n,g)=>n+(g.index?.count??g.attributes.position.count),0);
+    const count=parts=>parts.reduce((n,g)=>n+(g.index?.count??g.attributes.position.count),0);
+    const rollAt=count(fixed),steerAt=rollAt+count(rolling),size=steerAt+count(steering);
     const position=new Float32Array(3*size),normal=new Float32Array(3*size);
     let j=0;
-    for(const part of parts){
+    for(const parts of [fixed,rolling,steering])for(const part of parts){
       const {position:p,normal:n}=part.attributes;
       const index=part.index?.array;
       for(let i=0;i<(index?.length??p.count);i++){
@@ -167,6 +173,7 @@ export function gardenCar(model,street=null){
       part.dispose();
     }
     const geo=new T.BufferGeometry();
+    if(rollAt<size)geo.userData.wheelRange=[rollAt,steerAt];
     geo.setAttribute('position',new T.BufferAttribute(position,3));
     geo.setAttribute('normal',new T.BufferAttribute(normal,3));
     const bluePlate=key==='plate'&&['saloon','roadster','flatbed','darkPickup','lemonHatch'].includes(model);

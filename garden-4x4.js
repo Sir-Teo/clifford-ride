@@ -169,7 +169,9 @@ export function garden4x4(add){
       patch('black',[arch(.469,-.022),arch(.48,.002),arch(.494,.004)],s>0);
       patch('paint',[arch(.494,.004),arch(.523,.002),arch(.557,-.008)],s>0);
       box('dark',s*.866,.307,axle-.455,.247,.226,.042,-.13);
+      add.wheels?.(true);
       roadWheel({add,patch,box},s,axle);
+      add.wheels?.(false);
     }
     // Brushed-metal cladding below the doors, divided at the B pillar.
     box('black',s*.885,.332,.162,.146,.176,2.19);

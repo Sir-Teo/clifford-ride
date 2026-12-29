@@ -40,7 +40,8 @@ export function avenueApproach(data){
       const X=centre(z/10)+(x< -1500?-4.2:4.2);
       moved.set(item,[Math.round(X*10),z,k,a]);
     }
-    else if(k===3&&z===-1665)moved.set(item,[x,-1675,k,a]);
+    // Centre the lamp on the vacant stall axis at the road edge.
+    else if(k===3&&z===-1665)moved.set(item,[x,-1707,k,a]);
     else if(k===1&&x< -1500)moved.set(item,[-1695,z,k,a]);
     else if(k===1&&z> -1050&&z< -880)moved.set(item,[x,z< -960?-1066:-842,k,a]);
     else if(k===1&&z>130)moved.set(item,[z<200?-1441:-1425,120,k,a]);
@@ -135,21 +136,46 @@ function median(W,a,b){
     const [z,l]=course[i-1],[Z,L]=course[i];
     const stone=[.42,.4,.368],green=[.73,.94,.61],red=[1.38,.125,.31];
     const p=(u,v,y)=>[u,W.ground(u,v)+y,v];
+    // Low green border in front of the taller burgundy bed on the
+    // north island. Ease the shoulder back to zero at both curved ends.
+    const inset=(u,v)=>a===islands[0][0]?(u-x)*Math.min(1,(v-a)/2,(b-v)/2)*.19:0;
+    const crown=v=>a===islands[0][0]?.81+.06*Math.sin(v*5):.81;
     const face=(u,v,U,V)=>{
       const dx=U-u,dz=V-v,d=Math.hypot(dx,dz);
       W.walls.push([u,v,U,V]);
-      for(const [mat,y,Y,c] of [['plain',.036,.31,stone],['hedge',.31,.56,green],['hedge',.56,.81,red]])
-        W.buf(mat,u,v).quad(p(u,v,y),p(U,V,y),p(U,V,Y),p(u,v,Y),[-dz/d,0,dx/d],
+      const r=u-inset(u,v),R=U-inset(U,V);
+      if(r!==u||R!==U)panel(W,'hedge',[u,v],[U,V],[R,V],[r,v],.56,green);
+      for(const [mat,y,Y,c,L,H] of [['plain',.036,.31,stone,u,U],['hedge',.31,.56,green,u,U],
+        ['hedge',.56,0,red,r,R]])
+        W.buf(mat,u,v).quad(p(L,v,y),p(H,V,y),p(H,V,Y||crown(V)),p(L,v,Y||crown(v)),[-dz/d,0,dx/d],
           [[0,0],[d,0],[d,.32],[0,.32]],c);
     };
     face(x-l,z,x-L,Z);face(x+L,Z,x+l,z);
     if(i===1)face(x+l,z,x-l,z);
     if(i===course.length-1)face(x-L,Z,x+L,Z);
-    panel(W,'hedge',[x-l,z],[x-L,Z],[x+L,Z],[x+l,z],.81,red);
+    const top=[[x-l,z],[x-L,Z],[x+L,Z],[x+l,z]].map(([u,v])=>[u-inset(u,v),v]);
+    W.buf('hedge',x-l,z).quad(...top.map(([u,v])=>p(u,v,crown(v))),up,top.map(([u,v])=>[u*.21,v*.21]),red);
   }
+}
+
+// The delivery scooter occupies the open stall behind the shifted
+// lamp. Use the same model and wheel fit as the other parked scooters.
+export function avenueMoped(){
+  return {x:-138.4,z:-169.1,s:-1.15,k:5,fitTyres:true,c:[.024,.031,.039]};
+}
+
+function rearBox(W){
+  const {x,z,s}=avenueMoped(),c=Math.cos(s),d=Math.sin(s),y=W.ground(x,z)+apron;
+  const block=(u,h,w,t,l,col)=>W.box('plain',x+c*u-d*.61,y+h,z-d*u-c*.61,w,t,l,col,s);
+  for(const side of [-.12,.12])block(side,.56,.028,.23,.03,'#474849');
+  block(0,.766,.49,.043,.41,'#353939');
+  block(0,.809,.46,.27,.39,'#e2c559');
+  block(0,1.025,.471,.075,.405,'#4c9071');
+  block(0,1.1,.49,.04,.423,'#3a5350');
 }
 
 export function avenueStreet(W){
   paving(W);
+  rearBox(W);
   for(const [a,b] of islands)median(W,a,b);
 }

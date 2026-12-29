@@ -85,6 +85,7 @@ export function roadster(add){
       .rotateX(pi/2).translate(s*.541,.23,z),m);
     tip('chrome',.053,-2.078);tip('black',.041,-2.081);
     for(const z of [-1.24,1.24]){
+      add.wheels?.(true);
       const x=s*.755;
       const profile=[[.209,-.1],[.301,-.1],[.314,-.076],[.314,.076],[.301,.1],[.209,.1],[.209,-.1]];
       add(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),28)
@@ -96,6 +97,7 @@ export function roadster(add){
       for(let i=0;i<5;i++)for(const d of [-.073,.073])
         add(new T.BoxGeometry(.021,.171,.022).translate(0,.114,0)
           .rotateX(i*2*pi/5+d).translate(x+s*.099,.314,z),'alloy');
+      add.wheels?.(false);
     }
   }
   box('black',0,.24,0,1.415,.11,4.022);
