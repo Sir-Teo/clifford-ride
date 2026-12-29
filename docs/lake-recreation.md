@@ -8,7 +8,7 @@
 
 Both graphics settings draw [the same recreation areas](../lake-recreation.js). The [island beach](lake-island.md) follows the water cutout and the elevation grid. A line of damp sand runs below the two new parasols. Two roof shapes mark separate shelters among the trees.
 
-A [circular basin](lake-fountain.md) and a curved path replace the tall tiered fountain and coloured domes previously shown on the northwest bank. From [the northern entrance](../index.html#northbank), turn right in the first clearing towards [the circular pavilion](lake-north.md). Its narrow terrace follows the shore with a retaining wall under the lower end of the slope.
+A [circular basin](lake-fountain.md) and a curved path replace the tall tiered fountain and coloured domes previously shown on the northwest bank. From [the northern entrance](../index.html#northbank), turn right in the first clearing towards [the three circular canopies](lake-north.md). The narrow terrace follows the shore with a retaining wall under the lower end of the slope.
 
 ## South bank
 
@@ -46,7 +46,7 @@ The aerial shows open berths where the old model placed 24 boats. The three low 
 
 ## Compare the banks
 
-Start [at the west fan](../index.html#westfan), [look across the lake](../index.html#lakelookout) and compare [the island beach](../index.html#islandbeach) and [the twin sails](../index.html#sails). Opposite the [west approach](lake-walk.md), inspect [the plaza](../index.html#lakepool), [the three-arch entrance](../index.html#landingarches), [the return along the pier](../index.html#pierwalk) and [the moorings from above](../index.html#marina). Continue to the [round garden](../index.html#ringgarden), [sand court](../index.html#sandcourt), [northwest basin](../index.html#northbasin) and [north pavilion](../index.html#northlanding). These twelve views show the reconstruction. [The original lake view](../index.html#lakeview) follows Photo 1.
+Start [at the west fan](../index.html#westfan), [look across the lake](../index.html#lakelookout) and compare [the island beach](../index.html#islandbeach) and [the twin sails](../index.html#sails). Opposite the [west approach](lake-walk.md), inspect [the plaza](../index.html#lakepool), [the three-arch entrance](../index.html#landingarches), [the return along the pier](../index.html#pierwalk) and [the moorings from above](../index.html#marina). Continue to the [round garden](../index.html#ringgarden), [sand court](../index.html#sandcourt), [northwest basin](../index.html#northbasin) and [north canopies](../index.html#northlanding). These twelve views show the reconstruction. [The original lake view](../index.html#lakeview) follows Photo 1.
 
 From [the plaza](../index.html#lakeplaza), steer along either side of the [pool](lake-plaza.md) and line up with the centre arch. Starting [on the ramp](../index.html#lakepier) puts the bike on that line. Hold W until the rail stops the bike, then S to reverse.
 

@@ -1,0 +1,121 @@
+// The paired tracks and stone steps face the smaller forecourt on the
+// north. Use the existing hill levels at both ends of the flight.
+const stone='#d1cabf',iron='#2a2c32',trim='#baa986',glaze='#394744';
+const base=31.705,run=3.5;
+const plaza=[1175.5,220,1220,230],spur=[1182.5,230,1187.5,240.72],flight=[1206,230,1214,240];
+export const approachDecks=[plaza,spur,flight].map(([a,b,c,d])=>[[a,b],[c,b],[c,d],[a,d]]);
+const has=([a,b,c,d],x,z,r=0)=>x>=a-r&&x<=c+r&&z>=b-r&&z<=d+r;
+export function approachClear(x,z,r){
+  return has(plaza,x,z,r)||has(spur,x,z,r)||has(flight,x,z,r);
+}
+const height=(x,z,ground)=>Math.max(ground(x,z)+.086,base-(230-z)*.14-Math.max(0,x-1215)*.16);
+export function approachY(x,z,ground,upper){
+  if(has(plaza,x,z))return height(x,z,ground);
+  if(has(spur,x,z))return ground(x,z)+.086;
+  if(has(flight,x,z))return base+Math.min(7,Math.ceil((z-230)*7/run))*(upper-base)/7;
+  return 0;
+}
+
+function plazaPaving({ground,lin,buf}){
+  const c=lin('#d3ccbe'),edge=lin('#b3a48f');
+  for(const [a,b,u,v] of [plaza,spur]){
+    const M=buf('pave',a,b),nx=Math.ceil((u-a)/1.6),nz=7;
+    const skirt=(p,q,n)=>{
+      const low=([x,y,z])=>[x,y-.19,z];
+      M.quad(p,q,low(q),low(p),n,[[0,0],[.86,0],[.86,.1],[0,.1]],edge);
+    };
+    const p=(i,j)=>{
+      const x=a+(u-a)*i/nx,z=b+(v-b)*j/nz;
+      return [x,b===220?height(x,z,ground):ground(x,z)+.086,z];
+    };
+    for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){
+      const q=[p(i,j),p(i,j+1),p(i+1,j+1),p(i+1,j)];
+      M.quad(...q,[0,1,0],q.map(([x,,z])=>[x*.6,z*.6]),i===0||i===nx-1||j===0?edge:c);
+      if(!i)skirt(q[0],q[1],[-1,0,0]);
+      if(i===nx-1)skirt(q[2],q[3],[1,0,0]);
+      if(!j&&b===220)skirt(q[0],q[3],[0,0,-1]);
+      if(j===nz-1&&b===220)skirt(q[1],q[2],[0,0,1]);
+    }
+  }
+}
+
+function cascade({solid,cyl,box,buf,lin}){
+  // Two water shelves and a narrow intermediate spill, each level
+  // despite the grade. Vertical jets stand in for moving water.
+  const X=1201,foam=buf('white',X,224),uv=[[0,0],[1,0],[1,1],[0,1]];
+  const tints=['#b8d4d9','#dfebed','#95bdcb'].map(lin);
+  for(const [z,w,d,y,n] of [[223.45,9.4,2.1,32.53,4],[224.74,7.84,.48,32.72,0],[225.54,6.73,1.12,32.91,5]]){
+    solid(X,z,w,d);
+    box('plain',X,31,z,w,y-31,d,iron);
+    box('plain',X,y,z,w-.23,.024,d-.01,'#243942');
+    for(const side of [-1,1])box('plain',X+side*(w/2-.06),y,z,.12,.083,d,'#bcb6a6');
+    if(n===4)box('plain',X,y,222.46,w-.24,.083,.12,'#bcb6a6');
+    for(let i=0;i<n;i++){
+      const x=X+(i-(n-1)/2)*w/n;
+      const h=.23+.18*Math.sin(i*3.7+z)**2;
+      cyl('white',x,y+.026,z,.173,.012,'#8eafb5',7,.136);
+      const section=j=>{
+        const a=j*Math.PI/4,r=.19+.064*Math.cos(2*j+z);
+        const p=(w,H)=>[x+w*Math.cos(a),y+H,z+w*Math.sin(a)];
+        return [p(r,.029),p(.046,h*.33),p(.029,h+.056*Math.sin(4*j+x)),p(0,h)];
+      };
+      let a=section(0);
+      for(let j=1;j<=8;j++){
+        const b=section(j%8),t=(j-.5)*Math.PI/4;
+        for(let k=0;k<3;k++)foam.quad(a[k],b[k],b[k+1],a[k+1],
+          [Math.cos(t)*.8,.6,Math.sin(t)*.8],uv,tints[(j+k)%3]);
+        a=b;
+      }
+    }
+  }
+}
+
+export function northApproach(env,upper){
+  const {box,walls,solid,sign}=env;
+  plazaPaving(env);
+  cascade(env);
+  const rise=upper-base,dy=rise/7;
+  box('pave',1210,31,236.75,8,upper-31,6.5,stone);
+  for(let j=0;j<7;j++){
+    const h=base+(j+1)*dy,z=230.25+j*.5;
+    box('pave',1208.25,31,z,4.5,h-31,.5,stone);
+    box('metal',1208.25,h,z-.217,4.48,.009,.045,'#756b5c');
+    box('metal',1212.25,31,z,3.5,h-31,.5,iron);
+    box('metal',1212.25,h,z-.22,3.48,.012,.046,'#afaaa0');
+  }
+  // Stationary, with the same navigable treads in both channels.
+  const len=Math.hypot(rise,run),angle=-Math.atan2(rise,run);
+  for(const x of [1210.55,1212.25,1213.95]){
+    walls.push([x,229.65,x,233.92]);
+    for(const [y,w,h,c] of [[.05,.17,.68,glaze],[.73,.16,.096,'#b3b1a9'],[.826,.129,.069,iron]])
+      box('metal',x,base+rise/2+y,231.75,w,h,len+.33,c,0,angle);
+    for(const k of [0,1]){
+      const y=base+k*rise,z=229.95+k*3.66;
+      box('metal',x,y,z,.18,.69,.52,glaze);
+      box('metal',x,y+.69,z,.16,.14,.45,iron);
+    }
+  }
+  // Protect the turns on the raised landing. The west side is open.
+  walls.push([1206,230,1206,233.5],[1214,230,1214,240],[1206,240,1214,240]);
+  for(let i=0;i<=4;i++)box('metal',1206.09,base+rise*i/4,230+i*run/4,.05,1.03,.05,iron);
+  box('metal',1206.09,base+rise/2+.98,231.75,.079,.075,len+.16,iron,0,angle);
+  for(let j=0;j<=5;j++){
+    box('metal',1213.94,upper,234+j*1.18,.05,1.03,.05,iron);
+    box('metal',1206.06+j*1.56,upper,239.94,.05,1.03,.05,iron);
+  }
+  box('metal',1213.94,upper+.99,236.9,.073,.07,6.2,iron);
+  box('metal',1210,upper+.99,239.94,8,.07,.073,iron);
+  const top=upper+3.86;
+  for(const z of [231.1,238.1]){
+    box('plain',1210.4,top-.24,z,8.8,.24,.33,trim);
+    box('plain',1214.65,top-1.35,z,.35,1.11,.35,trim);
+  }
+  for(let j=0;j<14;j++)box('plain',1206.31+j*.564,top,234.56,.151,.18,8.67,trim);
+  // The level fascia and ribbed side wall are seen behind the stairs.
+  box('plain',1217.03,30.57,230.32,5.9,4.28,.64,'#ae885f');
+  box('metal',1217.03,31.19,229.98,5.45,2.65,.11,'#263f52');
+  for(let i=0;i<=4;i++)box('metal',1214.36+i*1.337,31.19,229.92,.052,2.65,.052,'#546265');
+  box('metal',1217.03,33.84,229.85,5.72,.74,.37,iron);
+  sign('祈福·半山臻品  CLIFFORD GRANDEUR',1217.03,34.21,229.64,Math.PI,5.44,.46,{fg:'#eed493',glow:.37});
+  solid(1217.03,230.32,5.9,.8);
+}

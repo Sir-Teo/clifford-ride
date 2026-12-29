@@ -84,6 +84,73 @@ function pyramid(wall,eye,out){
   return out;
 }
 
+// The Tianhu approach looks across an unbroken hillside. A sightline
+// starting above the surface and passing below one of these cross sections
+// must intersect opaque ground before it could reach the far side.
+// See docs/terrain-ridge-view.md. Coordinates refer to the 12 m DEM.
+const ridges=[[1106,176,380,35],[986,176,464,35],[926,284,412,55],
+  [866,284,636,48],[806,344,620,58]];
+const terrainScreens=new WeakMap();
+export function registerRidge(scene,group,geometry){
+  terrainScreens.delete(scene);
+  // Validate the final triangles after garage cuts and binning. Require
+  // both original, upward-facing halves of every cell in the corridor.
+  const p=geometry.attributes.position.array,idx=geometry.index.array;
+  const stride=393,first=172*stride+263,seen=new Uint8Array(38*40);
+  for(let i=0;i<idx.length;i+=3){
+    const a=idx[i];
+    if(a<first||a>first+40*stride+38)continue;
+    const b=idx[i+1],c=idx[i+2],k=a-first,u=k%stride,v=k/stride|0;
+    if(u>=38)continue;
+    if(b===a+stride&&c===a+1&&v<40)seen[v*38+u]|=1;
+    if(b===a+1&&c===a-stride+1&&v>0)seen[(v-1)*38+u]|=2;
+  }
+  if(seen.some(bits=>bits!==3))return;
+  // Preserve only the eye strip. Bound its gradient by one metre per
+  // horizontal metre along either axis for the near-plane test below.
+  const heights=new Float32Array(13*29);
+  for(let j=0;j<=40;j++)for(let i=0;i<=38;i++){
+    const k=(first+j*stride+i)*3,y=p[k+1];
+    if(p[k]!==806+i*12||p[k+2]!==164+j*12||!Number.isFinite(y))return;
+    if(i<26||j>28)continue;
+    if(i>26&&Math.abs(y-p[k-2])>12||j&&Math.abs(y-p[k-stride*3+1])>12)return;
+    heights[j*13+i-26]=y;
+  }
+  const panels=[];
+  for(const [x,z,end,top] of ridges){
+    for(let v=z;v<=end;v+=12){
+      const k=first+(x-806)/12+stride*((v-164)/12);
+      if(!(p[k*3+1]>top+.5))return;
+    }
+    panels.push({x,z,c:0,s:1,w:end-z,h:top+40,y:-40});
+  }
+  const tiles=group.children.slice();
+  if(!tiles.length||tiles.some(t=>t.geometry.index!==geometry.index||
+    t.geometry.attributes.position!==geometry.attributes.position))return;
+  terrainScreens.set(scene,{group,tiles,panels,heights});
+}
+
+function addRidge(scene,camera,near,candidates){
+  const {x,y,z}=camera.position;
+  if(x<=1130||x>=1256||z<=175||z>=485||near>1||camera.userData.streetView||
+     camera.matrixWorldInverse.elements[2]<.35)return;
+  const ridge=terrainScreens.get(scene);
+  if(!ridge)return;
+  const {group,tiles,panels,heights}=ridge;
+  if(group.parent!==scene||!group.visible||!group.matrixWorld.equals(identity))return;
+  const u=(x-1118)/12,v=(z-164)/12,i=Math.floor(u),j=Math.floor(v),k=j*13+i;
+  const a=u-i,b=v-j,h=a+b<=1?
+    heights[k]*(1-a-b)+heights[k+1]*a+heights[k+13]*b:
+    heights[k+14]*(a+b-1)+heights[k+13]*(1-a)+heights[k+1]*(1-b);
+  // The entire near plane must be above grade, even on a diagonal.
+  if(!(y>h+.24+1.74*near&&y<h+7))return;
+  for(const t of tiles)if(t.parent!==group||!t.visible||!t.material.visible||
+    !t.layers.test(camera.layers)||!t.matrixWorld.equals(identity)||!fixed(t))return;
+  // Stable panel identities also invalidate the stationary instance
+  // cache if the terrain disappears or a doorway restricts the view.
+  candidates.push(...panels);
+}
+
 export function wallView(renderer,scene,camera,frame=renderer?.info?.render?.frame){
   const state=scenes.get(scene);
   if(!state||!camera.isPerspectiveCamera||scene.overrideMaterial||!renderer?.info)return;
@@ -136,7 +203,8 @@ export function wallView(renderer,scene,camera,frame=renderer?.info?.render?.fra
       candidates[k]=p;
     }
   }
-  state.pool??=Array.from({length:limit},()=>new Float64Array(20));
+  addRidge(scene,camera,near,candidates);
+  state.pool??=Array.from({length:limit+ridges.length},()=>new Float64Array(20));
   for(let i=0;i<candidates.length;i++)active.push(pyramid(candidates[i],eye,state.pool[i]));
   return active;
 }

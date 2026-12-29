@@ -28,9 +28,9 @@ test('the one-storey 湖景二十六街 shop casts its own low wall shadow',()=>
   assert.ok(Math.abs(top-lo-5.14)<.001);
 });
 
-test('the clinic, lake galleries, shelter, cabin and two WCs keep their surveyed centres',()=>{
+test('the clinic, lake galleries, shelter, cabin, two WCs and road 14 building keep their surveyed centres',()=>{
   const expected=[[-463.7,-690.91,7.89],[534,833,8.87],[588,790,8.87],[555,824,8.87],
-    [437.5,818.5,10.07],[554.9,485,4.1],[530,512.15,4.45],[530,521.75,4.45]];
+    [437.5,818.5,10.07],[554.9,485,4.1],[530,512.15,4.45],[530,521.75,4.45],[-953.8,234.6,11.48]];
   for(const [i,[x,z,h]] of expected.entries()){
     const {p,lo,top,floors}=roofs[5398+i];
     assert.equal(floors,1);
@@ -41,11 +41,11 @@ test('the clinic, lake galleries, shelter, cabin and two WCs keep their surveyed
 
 for(const compact of [true,false]){
   const profile=compact?'compact':'full';
-  test(profile+' covers every assembled wall including the last 46 site roofs',()=>{
-    assert.equal(roofs.length,5406);
+  test(profile+' covers every assembled wall including the last 47 site roofs',()=>{
+    assert.equal(roofs.length,5407);
     const field=streetSky(compact);
-    field.add(roofs.slice(0,roofs.length-46));
-    field.add(roofs,roofs.length-46);
+    field.add(roofs.slice(0,roofs.length-47));
+    field.add(roofs,roofs.length-47);
     const image=field.finish();
     assert.ok(image.data.byteLength<=(compact?1.5:4.2)*1024**2);
     for(const {p,top,lo} of roofs){

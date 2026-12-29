@@ -12,9 +12,9 @@ W.setData(data);W.prepRoads();
 const [height,ring]=data.water.find(w=>w[3]==='祈福湖');
 const level=height/100,water=W.pts(ring);
 const floor=(x,z)=>northFloor(x,z,W.ground,level);
-function render(compact,Stone=W.Buf){
+function render(compact,Metal=W.Buf){
   const batches={},walls=[],items=[],pillars=[];
-  northShore({...W,compact,walls,items,buf:m=>batches[m]??=(m==='plain'?new Stone():new W.Buf()),
+  northShore({...W,compact,walls,items,buf:m=>batches[m]??=(m==='metal'?new Metal():new W.Buf()),
     V:(...a)=>new Vector3(...a),solid:(x,z)=>pillars.push([x,z]),
     box:()=>{},cyl:(m,x,y,z,r,h)=>assert.ok(r>0&&h>0),
     beam:(m,a,b,w,h)=>assert.ok(a.distanceTo(b)>0&&w>0&&h>0)},level);
@@ -24,7 +24,7 @@ test('the north entrance reaches the western ring and waterside rail through a c
   const start=rideStart('#northbank'),{pillars,walls,items}=render(true);
   const route=[[413.55,374.8],[start.x,start.z],[414.56,391],[409,392.7],[397,395],
     [385.65,395.5],[387.8,402.7],[389.1,407],[393.9,412.7]];
-  assert.equal(pillars.length,8);
+  assert.equal(pillars.length,3);
   assert.ok(items.length>30&&items.every(p=>!northPaving(p.x,p.z)));
   for(let i=1;i<route.length;i++){
     const [a,b]=route[i-1],[c,d]=route[i],len=Math.hypot(c-a,d-b);
@@ -41,7 +41,7 @@ test('the north entrance reaches the western ring and waterside rail through a c
   assert.ok(walls.some(([a,b,c,d])=>b>414&&d>414&&Math.abs(a-c)>10));
   assert.ok(!northPaving(394,416));
 });
-test('both modes retain the same graded deck, columns, roof and edges above the lake',()=>{
+test('both modes retain the same graded deck, columns, shades and edges above the lake',()=>{
   const a=render(true),b=render(false);
   for(const key of ['walls','items','pillars'])assert.deepEqual(a[key],b[key]);
   for(const {batches} of [a,b])for(const [key,q] of Object.entries(batches)){
@@ -55,18 +55,34 @@ test('both modes retain the same graded deck, columns, roof and edges above the 
     }
   }
 });
-test('the roof still spans the eave and finial when the gallery hides nearby trim',()=>{
-  class DistantStone extends W.Buf{
+test('the three independent silver roofs survive distance trimming with clear pads below',()=>{
+  class DistantMetal extends W.Buf{
     quad(...args){if(!trimPanel(...args))super.quad(...args)}
   }
-  const {P,nv}=render(false,DistantStone).batches.plain;
-  const y=floor(387.8,402.7)+3.53;
-  const inside=new Set(),outside=new Set();
-  for(let i=0;i<nv*3;i+=3){
-    const x=P[i]-387.8,z=P[i+2]-402.7,r=Math.hypot(x,z),h=P[i+1]-y;
-    const sector=Math.round(Math.atan2(z,x)*24/Math.PI);
-    if(r<.32&&h>=2)inside.add(sector);
-    if(r>=5.2&&h>.15)outside.add(sector);
+  const {batches,pillars}=render(false,DistantMetal);
+  const {P,nv}=batches.metal;
+  assert.equal(nv,3*48*4);
+  for(const [u,v] of pillars){
+    const y=floor(u,v)+2.93,inside=new Set(),outside=new Set();
+    for(let i=0;i<nv*3;i+=3){
+      const x=P[i]-u,z=P[i+2]-v,r=Math.hypot(x,z),h=P[i+1]-y;
+      const sector=Math.round(Math.atan2(z,x)*16/Math.PI);
+      if(r<.38&&h>.6)inside.add(sector);
+      if(r>2.98&&r<3&&h>.018)outside.add(sector);
+    }
+    assert.ok(inside.size>=32&&outside.size>=32);
+    for(const [a,b] of pillars)if(a!==u)assert.ok(Math.hypot(a-u,b-v)>6.02);
+    for(let i=0;i<32;i++)assert.ok(northPaving(u+2.87*Math.cos(i*Math.PI/16),v+2.87*Math.sin(i*Math.PI/16)));
   }
-  assert.ok(inside.size>=48&&outside.size>=48);
+});
+
+test('the park plan faces the road and keeps off the walk',()=>{
+  const {batches,walls}=render(true);
+  const {P,nv}=batches.white;
+  assert.ok(nv>0&&nv<128);
+  for(let i=0;i<3*nv;i+=3){
+    assert.ok(P[i]>409.88&&P[i]<411.1&&P[i+2]<380.12);
+    assert.ok(!northPaving(P[i],P[i+2],.56));
+  }
+  assert.ok(walls.some(([x,z,X,Z])=>z===380.18&&Z===z&&x<410&&X>411));
 });

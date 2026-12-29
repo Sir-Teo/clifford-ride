@@ -127,7 +127,7 @@ export const lakeViews={
   '#westfan':['West bank · Footpath','西岸 · 扇形小径','#westbank'],
   '#lakelookout':['West bank · Across the lake','西岸 · 远望倚湖湾','#lakewalk'],
   '#northbasin':['Northwest bank · Basin','西北岸 · 圆池','#northbank'],
-  '#northlanding':['North bank · Pavilion','北岸 · 圆亭','#northbank'],
+  '#northlanding':['North bank · Three canopies','北岸 · 三座凉亭','#northbank'],
   '#islandbeach':['Island · Beach','湖心岛 · 沙滩','#lakewalk'],
   '#ringgarden':['Southwest bank · Round garden','西南岸 · 圆形花园','#lakewalk'],
   '#sandcourt':['South bank · Sand court','南岸 · 沙地球场','#southcourt'],

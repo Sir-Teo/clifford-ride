@@ -1,3 +1,4 @@
+import {annexClears} from './breeze-annex.js';
 // 迎风阁 and 倚云居 garden courts. First contour is the existing mapped
 // water area (world.areas[143]). Other shores, steps and relative levels
 // are estimates from overhead imagery and photographs of the gardens.
@@ -179,6 +180,7 @@ function besidePath(x,z,r){
   });
 }
 export function breezeBlocked({x,z,k,s}){
+  if(k<3&&z<260&&annexClears(x,z))return true;
   if(k>=3||!inCourt(x,z))return false;
   const r=k===2?1.25:Math.min(4.2,2.8*(s||1));
   return besidePath(x,z,r)||decks.some((_,i)=>paved(i,x,z,r+1.6));

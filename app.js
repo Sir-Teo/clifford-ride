@@ -442,7 +442,7 @@ import {fetchAsset,loadImage} from './loading.js';
 import {isCliffordHotel,hotelApproach} from './hotel.js';
 import {fittingModels} from './fittings.js';
 import {distantTrees,orbitCanopy,bandBounds,selectBand} from './distance.js';
-import {wallView} from './wall-view.js';
+import {registerRidge,wallView} from './wall-view.js';
 import {instanceView,streetVisibility,trafficRange} from './instance-view.js';
 import {terrainTiles,enableStaticSpans} from './static-range.js';
 import {centreAir,gestureAir,moveAir,northYaw} from './air-map.js';
@@ -831,7 +831,8 @@ function setRain(on){
 // Start optional downloads while the procedural world is being built.
 // Retain the no-download fleet for data saver and graphics recovery.
 const vehicles=loadCars(compact,!navigator.connection?.saveData&&hdr&&!graphics.interrupted,streetGlass);
-await step(62);W.makeMaterials({compact,tight:graphics.mobileSafari});await step(68);const terrain=W.makeTerrain(compact);W.mats.terrain=terrain.material;S.add(terrainTiles(terrain));
+await step(62);W.makeMaterials({compact,tight:graphics.mobileSafari});await step(68);const terrain=W.makeTerrain(compact);W.mats.terrain=terrain.material;const terrainGroup=terrainTiles(terrain);
+S.add(terrainGroup);registerRidge(S,terrainGroup,terrain.geometry);
 lowlandPlane(S,SU);
 const districts=outerDistricts(S,SU);
 await step(74);W.prepRoads();

@@ -134,3 +134,11 @@ This comparison used the same game files and changed only the traversal from the
 Compact dropped 2.55% in submitted triangles and went from 7,160 to 7,158 calls. Full dropped 0.27% and went from 16,368 to 16,331 calls. Results vary with direction. The full 六街 view added 140,136 triangles and saved 19 calls. A smaller gap threshold increased draw calls in both profiles and was discarded. These counters cannot establish frame rate on a phone.
 
 The [grid test](../tests/static-range.test.mjs) checks continuity across all 256 bins, tile boundaries and independent shadows. The [synthetic WebGL comparison](../tests/static-range.cjs) matched the reference pixels on all six headings. That scene cannot rule out changes to coplanar surfaces elsewhere.
+
+## Gate lights on the western streets
+
+The small luminous pieces on the 康怡居 entrances, 祈福大道 gate and 青怡六街 use the shared `kyGlobe` material. These include the porch light faces and gate bulbs. The standard street camera now keeps those batches out to 390 m in compact and 610 m in full, the same as the existing small ironwork. A narrow lens extends the range. The sky view, shadow pass, gates, structures and larger street lights retain their previous treatment.
+
+[Look west on 241](../index.html#survey/1241.4/232/270/0/67/1.9). With the same lens and a refreshed shadow pass, the lamp batches in desktop Chromium at 1376 × 820 fell from 125,772 to 792 triangles. In touch WebKit at 540 × 960 they fell from 25,126 to 792. The day and night counts agreed. These figures isolate the bulb material before enabling [ridge occlusion](terrain-ridge-view.md). They measure submissions at this camera. The other four comparison views included the Banshan sign, lake canopies and road 14, where no bulb batches were removed, and the water club, where full fell from 8,458 to 792.
+
+Run `node --test tests/static-range.test.mjs` to check return on approach, zoom, overhead and shadow passes.

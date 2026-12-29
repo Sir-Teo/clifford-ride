@@ -54,7 +54,7 @@ test('the guard booth and fire gate preserve both through lanes and the yellow b
 test('north cabin, arm and iron return leave both pavements of 14 open',()=>{
   const parts=[];
   makeBreezeJunction({ground:W.ground,lin:W.lin,box(){},cyl(){},solid:(x,z,w,d)=>{
-    if(z<250)parts.push([x,z,w,d]);
+    if(z<250&&x< -1100)parts.push([x,z,w,d]);
   },sign(){},buf:()=>({quad(){}})});
   assert.equal(parts.length,5);
   for(const [x,z,w,d] of parts){

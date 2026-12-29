@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import {banshanLift,banshanBlocked,makeBanshanGarden} from '../banshan-garden.js';
+import {northApproach,approachDecks} from '../banshan-forecourt.js';
+import {eastReturn,returnDecks} from '../banshan-return.js';
+import {seg} from '../navigation.js';
+
+W.setData(data);
+W.prepRoads();
+const {ground,lin}=W,estate=W.pts(data.estate[0]),zone=W.pts(data.zones.find(r=>r[0]==='祈福·半山臻品')[3]);
+const floor=(x,z)=>ground(x,z)+banshanLift(x,z,ground);
+const buffer=new W.Buf(),boxes=[],jets=[],solids=[],walls=[],signs=[];
+northApproach({ground,lin,buf:()=>buffer,box:(...b)=>boxes.push(b),cyl:(...b)=>jets.push(b),
+  solid:(...b)=>solids.push(b),walls,sign:(...b)=>signs.push(b)},32.81);
+
+test('The forecourt fits behind 福宁路. Three solid fountain levels exclude the water.',()=>{
+  for(const p of approachDecks.flat()){
+    assert.ok(W.inside(zone,...p)&&W.inside(estate,...p)&&W.roadGap(...p)>0);
+  }
+  const tanks=solids.filter(s=>s[1]<227);
+  assert.equal(tanks.length,3);
+  assert.equal(signs.length,1);
+  assert.match(signs[0][0],/CLIFFORD GRANDEUR/);
+  for(const [,x,,z,r] of jets){
+    assert.ok(tanks.some(([X,Z,w,d])=>Math.abs(X-x)+r<w/2&&Math.abs(Z-z)+r<d/2));
+  }
+  const triangles=buffer.ni/3+boxes.length*12+jets.reduce((n,c)=>n+c[7]*4,0);
+  assert.ok(triangles>0&&triangles<2650,triangles);
+  assert.ok(buffer.I.subarray(0,buffer.ni).every(i=>i<buffer.nv));
+});
+
+test('All seven steps on each run meet the upper deck and leave a turn through the old rail',()=>{
+  for(const compact of [false,true]){
+    const edges=[];
+    makeBanshanGarden({compact,ground,lin,box(){},solid(){},cyl(){},sign(){},walls:edges,buf:()=>new W.Buf()});
+    function clear(x,z){
+      assert.ok(banshanBlocked({x,z,k:1,s:.9}));
+      for(const [a,b,c,d] of edges)assert.ok(seg(x,z,[a,b],[c,d])[0]>.54,[x,z,a,b,c,d].join());
+    }
+    for(const x of [1208,1211.4,1213.1]){
+      const treads=boxes.filter(([,X,Y,Z,w,h,d])=>Math.abs(x-X)<w/2&&d===.5&&Z>230&&Z<234);
+      assert.equal(treads.length,7);
+      for(const [,X,Y,Z,w,h] of treads)assert.ok(Math.abs(floor(x,Z)-Y-h)<.001);
+      let y=floor(x,227);
+      for(let j=0;j<=180;j++){
+        const z=227+j*.05,next=floor(x,z);
+        clear(x,z);
+        assert.ok(Math.abs(y-next)<.162);
+        y=next;
+      }
+      assert.ok(Math.abs(y-32.81)<.001);
+    }
+    for(let i=0;i<90;i++){
+      const x=1204+i*.1;
+      clear(x,236);
+      assert.ok(Math.abs(floor(x,236)-32.81)<.001);
+    }
+  }
+});
+
+test('The pale return joins the street kerb, shelter and miter without paving over 241',()=>{
+  const path=new W.Buf();
+  eastReturn({ground,lin,buf:name=>{assert.equal(name,'pave');return path}});
+  assert.ok(path.ni>0&&path.ni/3<380);
+  // Test the actual surface triangles so a truncated corner or a cut
+  // through the bend cannot silently become walkable grass.
+  for(let i=0;i<path.ni;i+=3){
+    const [a,b,c]=path.I.subarray(i,i+3);
+    if(path.N[4*a+1]!==127)continue;
+    const avg=k=>(path.P[3*a+k]+path.P[3*b+k]+path.P[3*c+k])/3;
+    const x=avg(0),z=avg(2);
+    assert.ok(W.inside(estate,x,z)&&W.roadGap(x,z)>0);
+    assert.ok(Math.abs(avg(1)-floor(x,z))<.018,[x,z]);
+    assert.ok(banshanBlocked({x,z,k:2}));
+  }
+  for(const p of returnDecks[1].slice(2))assert.ok(W.roadGap(...p)>0&&W.roadGap(...p)<.08);
+  for(const [[a,b],[c,d]] of [[[1217,226.7],[1232,226.7]],[[1232,226.7],[1241.63,223.66]],
+    [[1227.9,226.7],[1227.9,256.55]],[[1224,233],[1224,260.5]],[[1224,256.5],[1227.9,256.5]]]){
+    for(let j=0;j<=100;j++){
+      const x=a+(c-a)*j/100,z=b+(d-b)*j/100;
+      assert.ok(banshanLift(x,z,ground)>.08&&banshanBlocked({x,z,k:0,s:.85}));
+    }
+  }
+  assert.equal(banshanLift(1235.5,236.3,ground),0);
+  assert.equal(banshanBlocked({x:1235.5,z:236.3,k:0,s:.86}),false);
+});

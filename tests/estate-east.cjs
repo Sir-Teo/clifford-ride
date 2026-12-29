@@ -64,6 +64,24 @@ async function run(){
         walk(x,z);
         ride.render();
       }
+      // Pass the stepped basin, take the stone stairs to the swans,
+      // and walk back to the forecourt. Check both static channels too.
+      circuit(1176.5,224,Math.PI/2,[
+        [1185,224],[1194,224],[1194,221.4],[1208,221.4],[1208,228,'gate'],
+        [1208,236,32.81],[1204,236,32.81],[1204,243],[1185,243],[1185,228],[1185,224]
+      ]);
+      for(const x of [1211.4,1213.1])circuit(x,227,Math.PI,[[x,235,32.81]]);
+      const approachDistance=distance;
+      // Leave 天湖一街 on the diagonal bands and turn at the entrance sign
+      // for the shelter. Test both sides of the earlier path join.
+      const paved=(x,z,h=.086)=>[x,z,ground(x,z)+h];
+      circuit(1244.2,223,Math.PI*1.4,[
+        paved(1241,223.9),paved(1232,226.7),paved(1217,226.7),
+        paved(1227.9,226.7),paved(1227.9,243,.11),paved(1227.9,256.5,.11),
+        paved(1224,256.5,.11),paved(1224,260.5,.11),paved(1224,243,.11),paved(1224,237,.10),
+        paved(1227.9,226.7),paved(1232,226.7),paved(1241,223.9)
+      ]);
+      const returnDistance=distance-approachDistance;
       // Go up to each pair of doors, then retrace to the same path.
       const door=(x,z,u,v,label)=>[[x,z],[u,v,label],[x,z]];
       circuit(1174.7,243,Math.PI/2,[
@@ -82,11 +100,14 @@ async function run(){
         at(-23.4,-46.7,'approach'),at(-23.4,-37.5,47.2),at(-23.4,-33.8,47.2),
         at(-23.4,-37.5),at(-23.4,-46.7,'return')
       ]);
-      return {distance,steps,maxStep,drift,same:!!walker&&walker===S.getObjectByName('Walker'),
+      return {distance,approachDistance,returnDistance,steps,maxStep,drift,same:!!walker&&walker===S.getObjectByName('Walker'),
         gl:R.getContext().getError()};
     });
     assert.deepEqual(errors,[]);
-    assert.ok(result.same&&result.distance>705&&result.distance<707,JSON.stringify(result));
+    assert.ok(Math.abs(result.approachDistance-138.2)<.02,'North approach '+result.approachDistance);
+    assert.ok(Math.abs(result.returnDistance-127.713)<.02,'East return '+result.returnDistance);
+    const original=result.distance-result.approachDistance-result.returnDistance;
+    assert.ok(result.same&&original>705&&original<707,JSON.stringify(result));
     assert.equal(result.gl,0);
     console.log(phone?'WebKit':'Chromium',result);
   }finally{await browser.close()}

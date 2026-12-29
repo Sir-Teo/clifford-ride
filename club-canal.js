@@ -1,6 +1,6 @@
 // East-facing letter bed and the bank viewed from across the canal.
 // See docs/water-club.md for the night photograph and alignment.
-import {MeshStandardMaterial,Vector3,DoubleSide,IcosahedronGeometry,Matrix4} from './lib/three.module.min.js';
+import {MeshStandardMaterial,Vector3,DoubleSide,SphereGeometry,Matrix4} from './lib/three.module.min.js';
 
 const tau=2*Math.PI,brass='#986144',gold='#ffcf68',cyan='#0675dc';
 export function canalName({box,sign}){
@@ -33,6 +33,32 @@ function bankLights({buf,lin},face){
     const fin=add(.16,.054,0,'#073352'),end=add(.33,bend*.072,0,'#09263b');
     const keel=add(.16,-.049,0,'#02101c'),ridge=add(.143,.016,.057,'#226593');
     B.tri(ridge,p,r,ridge,r,q,ridge,q,keel,ridge,keel,end,ridge,end,fin,ridge,fin,p);
+  }
+}
+
+// Opposite views show two narrow ribs with pendants. Anchor both
+// ends on the dry side of the steps. See docs/club-canal-lights.md.
+function rainbowBow({buf,lin,compact}){
+  const b=buf('canalStone',750,-802),n=compact?14:32;
+  const colors=['#ff633d','#dd528d','#966fdd','#4b9bee','#31cfc7','#8bd05e','#ffce55'];
+  // The orange end sits in the high bed. The yellow end meets the
+  // lower pool apron. Offset along the ellipse normal at each spring.
+  const point=(t,d,h,drop=0)=>{
+    const a=Math.PI*t,f=(1-Math.cos(a))/2,k=h*Math.cos(a);
+    return [752.35-3.75*f+d+.31*k,34.26-.64*f+(4.48+h)*Math.sin(a)-drop,
+      -797.28-11.49*f-.326*d+.95*k];
+  };
+  const uv=[[0,0],[0,1],[1,1],[1,0]],normal=[.95,0,-.31];
+  for(let i=0;i<n;i++){
+    const t=i/n,u=(i+1)/n,c=lin(colors[Math.floor(t*colors.length)]);
+    for(const d of [-.12,.12]){
+      b.quad(point(t,d,-.075),point(t,d,.075),point(u,d,.075),point(u,d,-.075),normal,uv,c);
+    }
+    b.quad(point(t,-.12,0),point(t,.12,0),point(u,.12,0),point(u,-.12,0),[0,1,0],uv,c);
+    if(t>.12&&t<.88){
+      const l=.33+.39*Math.sin(i*1.57)**2;
+      b.quad(point(t,0,0),point(t,0,0,l),point(t+.004,0,0,l),point(t+.004,0,0),normal,uv,lin('#eafcff'));
+    }
   }
 }
 
@@ -94,39 +120,70 @@ export function canalBank(env,{canal,expanded,strip,surface}){
     }
   }
   // Two pairs of wire globes on curling bronze stems.
-  const globe=env.compact&&env.put&&new IcosahedronGeometry(.245,1);
+  const globe=env.compact&&env.put&&new SphereGeometry(.245,7,5);
+  const turns=env.compact?11:19;
   for(const j of [4,7]){
     const [x,z]=face[j];
     for(const d of [-1,1]){
-      let p=[x-.45,34.68,z];
-      for(let i=1;i<=14;i++){
-        const a=i*tau/14;
-        const q=[x-.45,35.04-.34*Math.cos(a)+.055*i,z+d*(.37*Math.sin(a)+.43)];
+      const stem=x-.45;
+      let p=[stem,34.68,z];
+      for(let i=1;i<=turns;i++){
+        const t=i/turns,a=t*tau*1.12;
+        const q=[stem+.09*Math.sin(a),34.69+.36*(1-Math.cos(a))+.25*t*t,
+          z+d*(.43*Math.sin(a)+.31-.19*t)];
         line(p,q,.052);
         p=q;
       }
-      const q=[x-.45,d>0?36.07:36.4,z+d*.56];
+      const q=[stem,d>0?36.07:36.4,z+d*(d>0?.75:.31)];
       line(p,q,.048);
       if(globe)env.put('canalLight',globe,new Matrix4().makeTranslation(...q),gold);
       else ball('canalLight',...q,.245,gold);
     }
   }
+  // Two raised beds return around the lookout. Their east sides
+  // follow the landward edge of the illuminated steps.
+  for(const ring of [
+    [[752.84,-790.43],[753.33,-790.98],[753.73,-790.79],[754.72,-789.23],
+      [755.4,-788.62],[755.26,-788.09],[754.01,-787.94],[752.88,-788.68]],
+    [[751.44,-797.36],[752.34,-797.68],[753.06,-796.17],[753.58,-793.52],
+      [753.72,-792.36],[752.95,-791.71],[752.06,-792.14],[751.94,-794.88]]
+  ]){
+    strip(env,'canalStone',ring,33.62,34.29,'#e8c6a4');
+    surface(env,'canalStone',ring,34.29,'#617144');
+    strip(env,'canalLight',ring.slice(1,6),34.14,34.181,'#e4a456',false);
+  }
+  rainbowBow(env);
   // The low reflective crescent projects over the edge of the water.
-  const arc=Array.from({length:25},(_,i)=>{
+  const arc=Array.from({length:24},(_,i)=>{
     const a=tau*i/24;
     return [756.71+1.74*Math.cos(a),-790.84+2.31*Math.sin(a)];
   });
   surface(env,'canalStone',arc,34.119,'#847e76');
   strip(env,'canalStone',arc,33.76,34.119,'#7e776f');
-  strip(env,'canalLight',arc.slice(17,23),34.119,34.15,gold,false);
-  for(let j=-7;j<=6;j++){
-    const p=(i,k)=>{
-      const [x,z]=arc[(i+24)%24];
-      return [x+.18*k,34.118+k*(.35+.57*(i/7)**2),z];
-    };
-    for(const k of [0,.43,1])line(p(j,k),p(j+1,k),.036,'#e0d8c3');
-    if(j%2===0)line(p(j,0),p(j,1),.024);
+  // The curved metal guard rises at both ends and flares out over
+  // the water. Leave real gaps between bands for the deck to show.
+  const guard=env.buf('canalStone',756.71,-790.84);
+  const point=(j,t)=>{
+    const a=j*tau/24,r=.32*t*t;
+    return [756.71+(1.74+r)*Math.cos(a),34.12+t*(.46+.76*(j/7)**2),
+      -790.84+(2.31+r)*Math.sin(a)];
+  };
+  const panel=(j,k,lo,hi,c)=>{
+    const a=(j+k)*tau/48;
+    guard.quad(point(j,lo),point(j,hi),point(k,hi),point(k,lo),
+      [Math.cos(a),0,Math.sin(a)],[[0,0],[0,1],[1,1],[1,0]],env.lin(c));
+  };
+  const bands=env.compact?4:10,step=env.compact?1:.5;
+  for(let j=-7;j<7;j+=step){
+    for(let i=0;i<bands;i++){
+      const t=i/(bands-1),w=i===bands-1?.066:.52/bands;
+      panel(j,j+step,t*(1-w),t*(1-w)+w,
+        i===bands-1?'#fff0c9':(i+j/step)%2?'#a4a09a':'#c9baa2');
+    }
+    if(j%2===0||!env.compact)panel(j-.027,j+.027,0,1,'#9b8568');
   }
+  const edge=[...arc.slice(17),...arc.slice(0,8)].map(([x,z])=>[x+.011*(x-756.71),z+.009*(z+790.84)]);
+  strip(env,'canalLight',edge,34.037,34.078,'#f1ad62',false);
 }
 
 export function canalWalk(env,{upperWalk,lowerWalk,walkTop,strip,surface}){

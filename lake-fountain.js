@@ -106,13 +106,13 @@ function court({buf,ground,lin,items}){
     }
   }
   if(!items)return;
-  // Keep a break facing the path, with a low shaded understorey
-  // around the northeast and southeast sides of the basin.
+  // Keep breaks for the east walk to the red shade and the older
+  // southwest spur. Retain the clipped shrubs between them.
   const shrub=(u,v,k)=>items.push({x:u,z:v,k:2,s:.68+.24*Math.sin(k*2.13),
     stretch:.88,c:k%4?[.38,.53,.32]:[.48,.58,.32],crown:0,azimuth:k*.27});
   for(let j=0;j<56;j++){
     const a=tau*j/56;
-    if(a>1.97&&a<2.86||j%11===3)continue;
+    if(j<=1||j>=54||a>1.97&&a<2.86||j%11===3)continue;
     shrub(...at(a,12.32+.38*Math.cos(j*4.23)),j);
   }
   for(let i=2;i<trail.length;i++){

@@ -5,6 +5,8 @@ export const lakeSites=[[534,833,23,16,.18],[588,790,12,11,-.25],[555,824,9.5,13
   [437.5,818.5,6,5.5,0],[554.9,485,2.6,4.2,.045],
   [530,512.15,5.5,7.56,0],[530,521.75,5.5,7.56,0]];
 
+export const breezeAnnexSite=[-953.8,234.6,17.8,12.4,0];
+
 function ring([x,z,w,d,a]){
   const c=Math.cos(a),s=Math.sin(a);
   const point=(u,v)=>[x+u*c+v*s,z-u*s+v*c];
@@ -12,7 +14,7 @@ function ring([x,z,w,d,a]){
 }
 // The route planner may run before the terrain sampler exists.
 export function amenityRings({D}){
-  return [...(D.hospitalNorth?[clinicSite]:[]),...(D.lakeside?lakeSites:[])].map(ring);
+  return [...(D.hospitalNorth?[clinicSite]:[]),...(D.lakeside?lakeSites:[]),...(D.breeze?[breezeAnnexSite]:[])].map(ring);
 }
 
 function roof(site,y,bottom,height){
@@ -27,6 +29,10 @@ export function amenityRoofs({D,ground}){
     if(x===530)roofs.push(roof(site,y,-.65,3.8));
     else if(x===554.9)roofs.push(roof(site,y,-.65,3.45));
     else roofs.push(roof(site,y,x===437.5?-2.85:-1.65,7.22));
+  }
+  if(D.breeze){
+    const [x,z]=breezeAnnexSite;
+    roofs.push(roof(breezeAnnexSite,ground(x,z),-4.1,7.38));
   }
   return roofs;
 }

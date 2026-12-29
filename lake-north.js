@@ -1,3 +1,4 @@
+import {northTrail,northLink,trailShade} from './lake-north-trail.js';
 // Northern shore of 祈福湖. Measure across the two clearings at each z
 // station, and along x for the narrower footpath between them.
 const east=[
@@ -8,12 +9,12 @@ const east=[
 ];
 const west=[
   [389.04,383.5,386.2],[390,381.24,388.91],[392,379.41,390.57],
-  [394.9,378.84,391.46],[397.68,379.82,392.61],[399.56,381.58,393.94],
-  [403,381.43,394.32],[405.85,382.36,394.13],[408,384.4,395.47],
+  [394.9,378.84,391.46],[397.68,379.82,393.91],[399.56,380.63,394.56],
+  [403,380.71,394.32],[405.85,382.36,394.13],[408,382.94,395.47],[409.71,384.15,397.2],
   [411.22,388.28,398.73],[414.93,388.95,399.65]
 ];
 const path=[
-  [359.7,393.39,396.72],[364,393.98,397.27],[372.45,394.05,397.34],
+  northTrail.at(-1),[364,393.98,397.27],[372.45,394.05,397.34],
   [377.34,393.32,396.65],[381,393.05,396.31],[389.8,394.1,397.82],
   [397.24,393.23,396.71],[403.45,391.88,395.24],[409.03,390.91,394.38]
 ];
@@ -29,20 +30,21 @@ function inside(rows,d,u,p){
   return false;
 }
 export function northPaving(x,z,pad=0){
-  if(x<359.7-pad||x>425.54+pad||z<374.77-pad||z>414.93+pad)return false;
+  if(x<278.86-pad||x>425.54+pad||z<374.77-pad||z>414.93+pad)return false;
+  if(x<359.7+pad&&inside(northTrail,x,z,pad))return true;
   return inside(east,z,x,pad)||inside(west,z,x,pad)||inside(path,x,z,pad);
 }
 export function northFloor(x,z,ground,level){
   const g=ground(x,z);
+  if(x<296)return g+.06+.069*clamp((x-280)/16);
   if(z<380)return g+.129+.142*clamp((380-z)/3.2);
   // Carry the lower terrace on a retaining wall to the mapped shore.
   return Math.max(g+.129,level+1.06-.018*clamp((z-405)/8));
 }
 const tau=2*Math.PI,ivory='#efe5ce',sand='#ad967e',wood='#765039',bronze='#5b5445';
-const circle=(a,r)=>[387.8+r*Math.cos(a),402.7+r*Math.sin(a)];
 function terrace({buf,ground,lin,items},floor){
   const pave=buf('pave',388,402),stone=buf('plain',388,402),up=[0,1,0];
-  const colour=['#c7b496','#ccb998','#cdb89a','#d2bc9f','#bc9a73','#e3d0ad','#8d7156','#d8c9ac'].map(lin);
+  const colour=['#c7b496','#ccb998','#cdb89a','#d2bc9f','#bc9a73','#e3d0ad','#8d7156','#d8c9ac','#449c97','#fff8de','#f4eccc'].map(lin);
   const tile=(q,k,f=1)=>pave.quad(...q,up,q.map(([x,,z])=>[x*.57,z*.57]),colour[k],undefined,
     q.map(([x,,z])=>f*(.68+.32*clamp((Math.hypot(x-387.8,z-402.7)-2)/3))));
   for(const rows of [path,east,west]){
@@ -92,61 +94,96 @@ function terrace({buf,ground,lin,items},floor){
     stone.quad(a,b,low(b),low(a),normal,[[0,1],[r-l,1],[r-l,0],[0,0]],
       colour[0],undefined,[.86,.86,.38,.38]);
   }
-  // A pale segmented stone ring under the roof, set into the paving.
-  for(let i=0;i<48;i++){
+  // Flush blue-green inlay at the outer edge of each pale circular pad.
+  // Leave breaks where the through walk passes the three columns.
+  for(const [x,z] of shades)for(let i=0;i<32;i++){
     const point=(j,r)=>{
-      const [x,z]=circle((i+j)*tau/48,r);
-      return [x,floor(x,z)+.018,z];
+      const u=x+r*Math.cos((i+j)*tau/32),v=z+r*Math.sin((i+j)*tau/32);
+      return [u,floor(u,v)+.018,v];
     };
-    for(const [a,b,k] of [[0,1.08,5],[1.08,1.2,6],[1.2,3.8,i%3],[3.8,4.06,7],[4.06,4.21,6],[4.21,4.54,5]])
+    const [u,,v]=point(.5,2.74);
+    const approach=v<402.7?387.8+.30*(v-402.7):387.8+.36*(v-402.7);
+    for(const [a,b,k] of [[0,1.06,9],[1.06,2.25,9+i%2],[2.25,2.36,7],
+      [2.36,2.79,Math.abs(u-approach)<1.25?5:8],[2.79,2.87,7]])
       tile([point(0,a),point(1,a),point(1,b),point(0,b)],k);
   }
 }
 
-function pavilion({cyl,beam,solid,buf,lin,V},floor){
-  const x=387.8,z=402.7,y=floor(x,z),eave=y+3.53,roof=buf('plain',x,z);
-  const pos=(a,r,h)=>{
-    const [u,v]=circle(a,r);return V(u,eave+h,v);
-  };
-  for(let i=0;i<8;i++){
-    // Rotate the bays to put an opening on the diagonal to the water.
-    const a=(i+.5)*tau/8-.29,[X,Z]=circle(a,3.89),b=floor(X,Z);
-    solid(X,Z,.55,.55);
-    cyl('plain',X,b,Z,.39,.17,sand,12);
-    cyl('white',X,b+.16,Z,.32,.24,ivory,12,.247);
-    cyl('white',X,b+.4,Z,.236,eave-b-.83,ivory,12,.185);
-    cyl('plain',X,eave-.46,Z,.214,.23,sand,12,.326);
-    cyl('white',X,eave-.23,Z,.371,.16,ivory,12);
-    for(const s of [-1,1])beam('plain',pos(a,3.89,-.81),pos(a+s*.232,3.89,-.06),.105,.145,wood);
-  }
-  cyl('plain',x,eave-.09,z,4.88,.16,wood,48);
-  cyl('white',x,eave+.07,z,5.04,.13,ivory,48);
-  // Shallow circular roof with an exposed eave, radial rafters and a
-  // darker lip on each course. Its colour and section are inferred.
-  const skin=['#796153','#856b58','#796658','#8a715f','#705c50'].map(lin);
-  const height=r=>.21+1.95*(1-r/5.24)**1.35;
-  // Each course is thin enough to look like optional trim to the building
-  // batcher. Keep its triangles with the permanent eave, even if the
-  // observer is on the opposite shore and a gallery camera is here.
-  const sheet=(q,normal,k)=>{
-    const i=roof.nv;
-    for(const [x,y,z] of q)roof.v(x,y,z,...normal,x,z,...skin[k]);
-    roof.tri(i,i+1,i+2,i,i+2,i+3);
-  };
-  for(let i=0;i<48;i++){
-    const a=tau*i/48,b=tau*(i+1)/48,m=(a+b)/2;
-    const point=(a,r,h=0)=>pos(a,r,height(r)+h).toArray();
-    if(i%2===0)beam('plain',pos(a,.32,-.115),pos(a,5.11,-.115),.094,.131,wood);
-    for(let j=0;j<10;j++){
-      const r=.24+.5*j,R=r+.5,s=(height(r)-height(R))*2,n=1/Math.hypot(1,s);
-      sheet([point(a,r),point(b,r),point(b,R),point(a,R)],
-        [s*n*Math.cos(m),n,s*n*Math.sin(m)],(i+3*j)%4);
-      sheet([point(a,R),point(b,R),point(b,R,-.058),point(a,R,-.058)],
-        [Math.cos(m),0,Math.sin(m)],4);
+const shades=[[384.15,400.69],[390.8,399.9],[386.2,406.48]];
+function pavilion({cyl,solid,buf,lin},floor){
+  // May 2017. Three separate shallow metal discs, each carried by
+  // one cream tiled drum flaring into a collar below a silver cone.
+  for(const [x,z] of shades){
+    const y=floor(x,z),eave=y+2.93;
+    solid(x,z,1.1,1.1);
+    cyl('plain',x,y-.09,z,.63,.22,sand,16);
+    cyl('white',x,y+.11,z,.565,2.36,ivory,16);
+    cyl('plain',x,y+2.46,z,.56,.43,'#e5dac0',16,.84);
+    cyl('metal',x,eave-.13,z,3.01,.155,'#a0765f',32);
+    cyl('metal',x,eave+.57,z,.43,.14,'#ad8465',16,.26);
+    const stone=buf('plain',x,z),metal=buf('metal',x,z);
+    const joint=lin('#b7aa91'),rib=lin('#edf2ee');
+    const skin=['#bacacb','#ced7d5','#bccacc','#d1d7d5'].map(lin);
+    const point=(a,r,h)=>[x+r*Math.cos(a),eave+h,z+r*Math.sin(a)];
+    // Keep the roof surfaces with the permanent geometry when trim fades.
+    function panel(B,a,b,r,h,R,H,col){
+      const i=B.nv,m=(a+b)/2,s=(h-H)/(R-r),n=1/Math.hypot(1,s);
+      for(const p of [point(a,r,h),point(b,r,h),point(b,R,H),point(a,R,H)])
+        B.v(...p,s*n*Math.cos(m),n,s*n*Math.sin(m),p[0],p[2],...col);
+      B.tri(i,i+1,i+2,i,i+2,i+3);
+    }
+    for(let i=0;i<32;i++){
+      const a=i*tau/32,b=(i+1)*tau/32;
+      panel(metal,a,b,.32,.62,2.99,.021,skin[(i>>1)%4]);
+      if(i%2)continue;
+      panel(metal,a-.006,a+.006,.39,.628,2.99,.036,rib);
+      const quad=(A,B,l,h)=>{
+        const t=(A+B)/2;
+        stone.quad(point(A,.575,l),point(A,.575,h),point(B,.575,h),point(B,.575,l),
+          [Math.cos(t),0,Math.sin(t)],[[0,0],[0,1],[1,1],[1,0]],joint);
+      };
+      quad(a-.01,a+.01,-2.8,-.47);
+      for(let k=1;k<10;k++)quad(a,a+tau/16,-2.80+k*.234,-2.788+k*.234);
     }
   }
-  cyl('metal',x,eave+2,z,.32,.28,bronze,16,.145);
-  cyl('metal',x,eave+2.28,z,.12,.42,bronze,12,.024);
+}
+
+// West of the walk. The 2017 frame has a pale legend and a blue and
+// green plan. Draw a small diagram from the lake outline in local metres.
+function parkPlan({ground,box,walls,lin,buf}){
+  const x=410.46,z=380.18,y=ground(x,z),B=buf('white',x,z);
+  const block=(u,h,w,H,d,c)=>box('plain',x+u,y+h,z,w,H,d,c);
+  for(const u of [-.65,.65]){
+    block(u,-.2,.134,2.26,.154,wood);
+    block(u,2.038,.146,.043,.166,bronze);
+  }
+  block(0,.681,1.24,1.22,.108,'#845536');
+  block(0,.795,1.151,.914,.125,ivory);
+  walls.push([x-.715,z,x+.715,z]);
+  const mark=(l,r,L,R,b,t,d,c)=>{
+    const P=(u,h)=>[x-u,y+h,z-d];
+    B.quad(P(l,b),P(r,b),P(R,t),P(L,t),[0,0,-1],[[0,0],[1,0],[1,1],[0,1]],lin(c));
+  };
+  const swatch=(a,h,w,H,d,c)=>mark(a,a+w,a,a+w,h,h+H,d,c);
+  swatch(-.285,.832,.82,.831,.067,'#8cae6b');
+  const edge=[[409,324,488],[454,283,499],[539,285,501],[556,283,522],
+    [690,287,534],[744,285,572],[787,295,568],[810,329,534]];
+  const X=v=>.128+(v-430)*.00178,Y=v=>1.24-(v-610)*.00176;
+  for(let i=1;i<edge.length;i++){
+    const [t,L,R]=edge[i-1],[b,l,r]=edge[i];
+    mark(X(l),X(r),X(L),X(R),Y(b),Y(t),.073,'#468eb2');
+  }
+  const island=[[456,411,459],[498,386,477],[547,331,458],[565,334,505],[610,338,504],
+    [640,327,453],[685,333,440],[714,373,406]];
+  for(let i=1;i<island.length;i++){
+    const [t,L,R]=island[i-1],[b,l,r]=island[i];
+    mark(X(l),X(r),X(L),X(R),Y(b),Y(t),.078,'#80a157');
+  }
+  swatch(X(401),Y(400),.044,.044,.078,'#b43825');
+  for(let i=0;i<6;i++){
+    swatch(-.526,.926+i*.106,.048,.048,.071,['#336c50','#468eb2','#c8844f'][i%3]);
+    swatch(-.443,.937+i*.106,.105,.023,.071,'#716b56');
+  }
 }
 
 function fittings({V,beam,box,walls,cyl},floor){
@@ -167,7 +204,7 @@ function fittings({V,beam,box,walls,cyl},floor){
       for(let j=1;j<5;j++)beam('metal',point(i+j/5,.42),point(i+j/5,.92),.037,.037,bronze);
     }
   };
-  const edge=[[383.15,406.65],[384.58,407.91],[388.43,411.17],[389.07,414.77],
+  const edge=[[382.68,406.65],[383.07,408.01],[384.26,409.67],[388.43,411.17],[389.07,414.77],
     [399.48,414.77],[398.55,411.26],[395.34,408.11],[394.11,406.24]];
   edge.slice(1).forEach((b,i)=>rail(edge[i],b));
   const [X,Z]=edge.at(-1);
@@ -194,4 +231,7 @@ export function northShore(site,level){
   terrace(site,floor);
   pavilion(site,floor);
   fittings(site,floor);
+  parkPlan(site);
+  northLink(site,floor);
+  trailShade(site,floor);
 }

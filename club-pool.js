@@ -112,13 +112,23 @@ export function garden(env){
   bed(697.41,-784.72,705,-784.72,33.26,2);
   bed(716,-784.72,725.2,-784.72,33.26,3);
   bed(746.86,-817.92,747.99,-807.55,33.64,2);
-  bed(752.36,-797,753.14,-789.7,33.64,0,1.25);
   bed(757.9,-781.12,762.3,-776.9,33.64,0,1.18);
   // The letter line faces the elevated walk across the narrow canal.
   bed(748.46,-802.58,748.83,-783.67,33.64,0,1.41);
   canalName(env);
   island(748.53,-781.47,1.17,.56,33.64);
-  return plants;
+  // Keep each planted pocket on the canal, even on phones.
+  const margin=plants.length;
+  for(const [x,z,s] of [[753.51,-789.73,1.22],[754.04,-789,1.43],[754.74,-788.57,1.12],
+    [752.79,-792.56,1.23],[752.8,-793.6,1.49],[752.66,-794.62,1.18],
+    [752.48,-795.64,1.42],[752.07,-796.81,1.23]]){
+    plant(x,z,2,s*.59,34.29,s>1.4?[3.8,.65,1.05]:[1.4,1.75,1]);
+  }
+  return env.compact?plants.filter((t,i)=>{
+    if(i>=margin||t.k===1)return true;
+    if(t.x>747.5&&t.x<750&&t.z< -783&&t.z> -803)return false; // hidden by signage
+    return i%(t.x>740?3:6)===0;
+  }):plants;
 }
 
 // Water from the two parrot beaks. Parameterise the mesh by flight time
@@ -209,11 +219,7 @@ export function clubPool(env){
   if(env.compact){
     clubFlume(env);
     shade(env);
-    return garden(env).filter((t,i)=>{
-      if(t.k===1)return true;
-      if(t.x>747.5&&t.x<750&&t.z< -783&&t.z> -803)return false; // hidden by signage
-      return i%(t.x>740?3:6)===0;
-    });
+    return garden(env);
   }
   clubCoping(env);
   clubFlume(env);

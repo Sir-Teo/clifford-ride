@@ -1,3 +1,4 @@
+import {breezeAnnex,annexLift} from './breeze-annex.js';
 import {breezeNorthGate} from './breeze-north-gate.js';
 // 3 May 2017, looking north from 09004800011705031025377789B and
 // south from 09004800011705031025411559B. Fit the parking to road 20.
@@ -34,6 +35,7 @@ export function atBreezeCorner({x,z,k}){
 export const breezeCut=(x,z)=>z>=392&&z<=465&&x< -1097&&x> -1125&&
   (x<axis(z)||z<426||z>445);
 export function cornerLift(x,z){
+  if(z<260)return annexLift(x,z);
   if(z<392||z>465||x< -1125||x> -1094)return 0;
   const dx=x-axis(z);
   return dx< -3.68&&dx>=-9.82||dx>3.68&&dx<=9.82&&(z<=426||z>=445)?pad:0;
@@ -207,6 +209,7 @@ function garden(e){
 }
 export function makeBreezeJunction(e){
   breezeNorthGate(e);
+  breezeAnnex(e);
   parking(e);
   lodge(e);
   return [...breezeParking(),...garden(e)];

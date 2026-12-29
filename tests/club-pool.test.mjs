@@ -205,3 +205,28 @@ test('compact water court stays below 7,000 static triangles including the signs
   assert.ok(count<7000,count);
   assert.ok(plants.length<110);
 });
+
+test('the crescent flares over water, with low planting and a bow anchored on dry land',()=>{
+  for(const compact of [false,true]){
+    const meshes={};
+    const plants=clubPool({compact,buf:m=>meshes[m]??=new W.Buf(),lin:W.lin,mats:{},walls:[],
+      box(){},beam(){},ball(){},cyl(){},sign(){}});
+    const beds=plants.filter(p=>p.k===2&&Math.abs(p.y-34.26)<.001);
+    assert.equal(beds.length,8);
+    for(const p of beds)assert.ok(p.s<.9&&!W.inside(canal,p.x,p.z));
+    const {P,N,nv}=meshes.canalStone;
+    const points=Array.from({length:nv},(_,i)=>P.subarray(3*i,3*i+3));
+    assert.ok(N.subarray(0,nv*3).every(Number.isFinite));
+    const has=(x,y,z)=>points.some(([a,b,c])=>Math.hypot(x-a,y-b,z-c)<.001);
+    assert.ok(has(758.77,34.58,-790.84));
+    for(const side of [-1,1]){
+      const a=side*7*Math.PI/12;
+      assert.ok(has(756.71+2.06*Math.cos(a),35.34,-790.84+2.63*Math.sin(a)));
+      for(const [x,y,z] of [[752.35,34.26,-797.28],[748.6,33.62,-808.77]]){
+        const X=x+side*.12,Z=z-side*.12*.326;
+        assert.ok(has(X,y,Z)&&!W.inside(canal,X,Z));
+      }
+    }
+    assert.ok(has(750.355,38.495,-802.98588));
+  }
+});

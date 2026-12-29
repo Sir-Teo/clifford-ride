@@ -80,7 +80,7 @@ const groundFinish=new Set(['kerb','hedge','pave','lane']);
 // Leave the support surfaces, crossings and overhead signage independent.
 const markings=new Set(['paint','laneIron','iron','flatpaint']);
 const smallTrim=new Set(['crack','flowerRail','walkupIron','cultureTrim','huoliCarving',
-  'kyLight','martPearl']);
+  'kyLight','kyGlobe','martPearl']);
 
 export function staticRange(mesh,name,work,compact=false) {
   collectWalls(mesh,name);

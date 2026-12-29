@@ -51,6 +51,8 @@ From the [club lane](../index.html#club), pass the clock entrance and continue s
 
 ## Clifford Wonderland at night
 
+[Compare the lookout rail, planting pockets and double arch](club-canal-lights.md) from the two sides of the water.
+
 [Look west from above the east bank](../index.html?time=night#survey/775/-789/267/-5/64/7.2). Use **T** to cycle through daylight, dusk and night. The camera is an approximate match for the contributed portrait photograph, Photo 1. The green shade sits directly behind the letters, the flume appears higher and the apartment towers rise behind the club. This is a different sign from the freestanding letters on 钟屏岔道.
 
 The photograph resolves the white 祈福缤纷世界 name, a striped rainbow disc, four contrasting letters in the visible part of CLIFFORD WONDERLAND and a dark planted backdrop. Gold strips trace the stepped bank and a low, rounded lookout interrupts them. Two pairs of globes stand on curling bronze stems above a blue edge strip. The light on the water follows the existing ripples. The game approximates reflected colour locally to avoid rendering the scene twice.

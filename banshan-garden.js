@@ -1,5 +1,7 @@
 // 祈福·半山臻品. Light perimeter walks and red paved returns read from
 // overhead imagery. The connecting paths beneath the towers are inferred.
+import {returnDecks,onReturn,returnHeight,eastReturn} from './banshan-return.js';
+import {approachY,approachClear,approachDecks,northApproach} from './banshan-forecourt.js';
 const tau=2*Math.PI,paths=[],links=[];
 const dist=([x,z],[u,v])=>Math.hypot(x-u,z-v);
 const circle=(x,z,r)=>Array.from({length:20},(_,i)=>[x+r*Math.cos(tau*i/20),z+r*Math.sin(tau*i/20)]);
@@ -36,7 +38,7 @@ const pods=[
 const fountain=[1199.5,235.4,2.77];
 const shadeCourt=rect(1217.7,256.55,1230.3,264.45);
 const inCourt=(x,z,r=0)=>Math.abs(x-1224)<=6.3+r&&Math.abs(z-260.5)<=3.95+r;
-export const banshanMap={colours:links.flatMap(({line,colour})=>line.slice(1).map(()=>colour)),paths:paths.map(([a,b,w])=>[a,b,w]),decks:[upper,stairs,lower,exit,shadeCourt],beds:pods.map(p=>circle(...p))};
+export const banshanMap={colours:links.flatMap(({line,colour})=>line.slice(1).map(()=>colour)),paths:paths.map(([a,b,w])=>[a,b,w]),decks:[upper,stairs,lower,exit,shadeCourt,...approachDecks,...returnDecks],beds:pods.map(p=>circle(...p))};
 function near(x,z,[a,b],[c,d],r){
   const u=c-a,v=d-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)));
   return (x-a-u*t)**2+(z-b-v*t)**2<=r*r;
@@ -56,9 +58,13 @@ function deck(x,z){
 }
 export function banshanLift(x,z,ground){
   if(!region(x,z))return 0;
+  if(z<=240){
+    const north=approachY(x,z,ground,stepY(0));
+    if(north)return north-ground(x,z);
+  }
   const level=deck(x,z);
   if(level)return level-ground(x,z)+(basin(x,z)?.39:0);
-  let y=inCourt(x,z)?.11:0;
+  let y=inCourt(x,z)?.11:onReturn(x,z)?returnHeight(z):0;
   for(const [a,b,w,h] of paths)if(near(x,z,a,b,w))y=Math.max(y,h);
   for(const [a,b,r] of pods)if((x-a)**2+(z-b)**2<r*r)return bedTop(a,b,r,ground)-ground(x,z);
   return y;
@@ -67,7 +73,7 @@ export function banshanBlocked({x,z,k,s}){
   if(k>2||!region(x,z))return false;
   const r=k===2?1.08:Math.max(1.7,3.25*(s||1));
   return x>1192-r&&x<1221+r&&z>229-r&&z<248+r||
-    inCourt(x,z,r)||paved(x,z,r)||pods.some(([a,b,w])=>(x-a)**2+(z-b)**2<(w+r)**2);
+    approachClear(x,z,r)||onReturn(x,z,r)||inCourt(x,z,r)||paved(x,z,r)||pods.some(([a,b,w])=>(x-a)**2+(z-b)**2<(w+r)**2);
 }
 function bedTop(x,z,r,ground){return ground(x,z)+.38+.22*r}
 const plants=[];
@@ -169,6 +175,7 @@ function arrival(env){
     for(const [a,b,c,d] of [[x-w/2,230,x+w/2,230],[x-w/2,247,x+w/2,247],
       [x-w/2,230,x-w/2,240],[x+w/2,230,x+w/2,240],
       [x-w/2,246,x-w/2,247],[x+w/2,246,x+w/2,247]]){
+      if(a===c&&b===230&&(a===1206||a===1214))continue;
       const n=Math.ceil(Math.hypot(c-a,d-b)/1.5);
       walls.push([a,b,c,d]);
       box('metal',(a+c)/2,h+.99,(b+d)/2,Math.abs(c-a)+.066,.07,Math.abs(d-b)+.066,bronze);
@@ -249,6 +256,8 @@ export function makeBanshanGarden(env){
   }
   for(const link of links)paving(env,link);
   arrival(env);
+  northApproach(env,stepY(0));
+  eastReturn(env);
   eastShade(env);
   for(const [x,z,r] of pods){
     const h=bedTop(x,z,r,ground);
