@@ -1,3 +1,4 @@
+import {inBlueGarden} from './kornville-garden.js';
 // 康怡雅园. The aerial shows a low red ring around the fountain, mature
 // canopy outside the drive and narrow strips of planting inside the gates.
 import {gardenPoint,oldKangyiPlant} from './kangyi-site.js';
@@ -192,5 +193,5 @@ export function kangyiTrees(sites,lanes){
       t.s=Math.min(t.s,.94,room(t.x,t.z).crown/6.25);
     }
   }
-  return plants;
+  return plants.filter(t=>!inBlueGarden(t.x,t.z));
 }

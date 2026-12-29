@@ -5,6 +5,7 @@ import data from '../data/world.json' with {type:'json'};
 import {shoppingCentre} from '../architecture.js';
 import {streetElevation} from '../wonderland-front.js';
 import {wonderlandSouth,blocksWonderlandSouth} from '../wonderland-south.js';
+import {wonderCourtRing,openWonderCourt,wonderCourtLift} from '../wonderland-court.js';
 W.setData(data);W.prepRoads();
 const p=W.pts(data.buildings[925][4]),top=30.079+shoppingCentre.height;
 const boxes=[],quads=[],signs=[],SHOPS=[],cylinders=[],solids=[],plants=[];
@@ -16,8 +17,8 @@ const items=wonderlandSouth({p,top},{
 
 test('south wall takes over the bevel and the whole run opposite the field',()=>{
   assert.deepEqual(p.map((_,i)=>i).filter(streetElevation),[2,3,4,8]);
-  const doors=quads.filter(([m])=>m==='streetWindow');
-  assert.equal(doors.length,39);
+  const doors=quads.filter(([m,A])=>m==='streetWindow'&&!W.inside(p,A[0],A[2]));
+  assert.equal(doors.length,38);
   const rooms=new Set();
   for(const [,A,B,C,D,N,uv] of doors){
     assert.ok(!W.inside(p,A[0],A[2]));
@@ -235,4 +236,25 @@ test('the four square palm beds sit on grey paving outside the asphalt queue',()
       assert.ok(z+bed[3]/2<end&&Math.abs(end-Math.min(...road.map(([,A])=>A[2])))<1e-5);
     }
   }
+});
+
+
+test('the Wonder Park passage clears the same recess in both wall indices',()=>{
+  const loop=ring=>ring.map((a,i)=>[...a,...ring[(i+1)%ring.length]]);
+  const walls=loop(p),inside=wonderCourtRing(p);
+  openWonderCourt(walls);
+  assert.deepEqual(walls,loop(inside));
+  const panes=quads.filter(([m,A])=>m==='streetWindow'&&W.inside(p,A[0],A[2]));
+  assert.equal(panes.length,16);
+  for(let z=-618;z>=-652;z-=.25){
+    assert.ok(!W.inside(inside,477.65,z));
+    assert.ok(wonderCourtLift(477.65,z)>0);
+    assert.ok(!solids.some(([x,Z,w,d])=>Math.abs(x-477.65)<w/2+.4&&Math.abs(z-Z)<d/2+.4));
+  }
+  for(const pt of [[473,-627],[482,-627],[469,-644],[486,-644],[477,-655]]){
+    assert.ok(W.inside(inside,...pt));
+    assert.equal(wonderCourtLift(...pt),0);
+  }
+  for(const x of [285,450,472,483,529])assert.ok(quads.some(([m,A,B,C])=>
+    m==='plain'&&A[0]<x&&B[0]>x&&A[1]<20&&C[1]===top));
 });

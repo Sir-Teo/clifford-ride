@@ -1825,13 +1825,16 @@ export function makeBuildings(){
         split(Q,a,b,n,hi,top+par,ground,lin('#efece2'));
         continue;
       }
-      if(!portico)W(Q,lo,hi,0,L/3,0,(hi-lo)/3,stone);
+      // The recessed arcade supplies its own backing, including the
+      // opening into the inner court. Keep the shop atlas order below.
+      const courtWall=mall&&i===4;
+      if(!portico&&!courtWall)W(Q,lo,hi,0,L/3,0,(hi-lo)/3,stone);
       if(academy&&academyWall(academy,a,b)){
         W(Q,hi,top+par,0,L/3,0,(top+par-hi)/3,lin('#efece2'));
         continue;
       }
       if((diewu||qingyi||cuiyi)&&hi-lo>1.85)hillsideBase({buf,lin,ground},{a,b,hi,elevation,stone});
-      if(entry&&!portico)W(Q,hi,y0,0,L/3,0,(y0-hi)/3,lin('#d6c6af'));
+      if(entry&&!portico&&!courtWall)W(Q,hi,y0,0,L/3,0,(y0-hi)/3,lin('#d6c6af'));
       if(yihu&&(yihu.edges[i].front||yihu.edges[i].end)){
         if(!entry)W(Q,hi,hi+fh,0,L/3,0,fh/3,stone);
         if(yihu.edges[i].end)W(Q,hi+fh,top,0,L/3,0,(top-hi-fh)/3,tint.map(k=>k*.51));
@@ -1853,7 +1856,7 @@ export function makeBuildings(){
       if(mall&&streetElevation(i)||st===3&&zhongfuWall(D,p,i)){
         // Back the recessed openings with shade. Advance the old atlas
         // cursor so the other elevations retain their original shop order.
-        W(Q,hi,top+par,0,L/3,0,(top+par-hi)/3,lin('#332e2b'));
+        if(!courtWall)W(Q,hi,top+par,0,L/3,0,(top+par-hi)/3,lin('#332e2b'));
         shopAt=(shopAt+N*Math.max(1,Math.round(sb)))%16;
         continue;
       }

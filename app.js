@@ -245,6 +245,9 @@ import {offYihuVerge,lakesideVerge,sideLot} from './lakeside-verge.js';
 import {lakesideBlocked,lakesideLift} from './lakeside-site.js';
 import {terminalLook,frontageName} from './transport-ride.js';
 import {terminalBuses,terminalForecourt} from './transport-site.js';
+import {seventhParking} from './garden-seventh.js';
+import {wonderCourtRing,openWonderCourt,wonderCourtLift} from './wonderland-court.js';
+import {northGapParking} from './north-gap-parking.js';
 import {transportBlocked} from './transport-roof.js';
 import {westBlocked,westLift} from './west.js';
 import {onWestGate,westGateHeight,clearWestGate} from './west-checkpoint-apron.js';
@@ -874,7 +877,7 @@ if(grounds){
   // the gallery roofs must not create an invisible wall across the path.
   for(const {p} of grounds.blocks)
     for(let i=0;i<p.length;i++)W.walls.push([...p[i],...p[(i+1)%p.length]]);
-  compactBlocks(grounds.blocks,{...W,canopyLamps,luyi});
+  compactBlocks(grounds.blocks,{...compactSite(S),luyi});
   luyiDoors(Array.from(luyi.houses.values(),plan=>({luyi:plan})),compactSite(S));
 }
 const lake=W.waters.find(w=>W.inside(w.o,300,600)),lakeLevel=lake?.y;
@@ -1039,6 +1042,8 @@ const strips=speedHumps(W.roads,roadH,CROSS),lift=humpField(strips);
 for(const strip of strips)drawHump(strip,undefined,compact);
 performance.mark('L-marks');W.flush(S);await step(90);
 // ---------- hashes for collision and lookup
+const mall=W.tops.some(t=>t.mall);
+if(mall)openWonderCourt(W.walls);
 const wallH=spatialHash(12),thingH=spatialHash(8);for(const w of W.walls)wallH.put(Math.min(w[0],w[2])-1,Math.min(w[1],w[3])-1,Math.max(w[0],w[2])+1,Math.max(w[1],w[3])+1,w);
 const hospitalDatum=D.hospitalNorth&&W.tops.find(t=>t.name==='二号楼'&&t.podium===6)?.lo;
 const poolWingBase=D.academy&&W.tops.find(t=>t.academy===5778)?.lo;
@@ -1183,6 +1188,7 @@ const surf=(x,z)=>{
   if(lake&&onLakePlaza(x,z))return ground(x,z)+lakePlazaLift(x,z,ground,lakeLevel);
   const circle=gateCircle(x,z);
   if(circle)return ground(x,z)+circle;
+  if(mall){const h=wonderCourtLift(x,z);if(h)return ground(x,z)+h}
   if(medianPaving(x,z))return ground(x,z)+.165;
   if(W.fuhuaJunction){
     if(inJunction(x,z))return ground(x,z)+junctionLevel(z,x);
@@ -1242,7 +1248,7 @@ performance.mark('I-graph');
 // ---------- plants, lamps, cars
 const hotel=D.buildings.some(isCliffordHotel);
 const annex=W.tops.some(t=>t.huoliAnnex);
-const plaza=W.tops.some(t=>t.suites),mall=W.tops.some(t=>t.mall);
+const plaza=W.tops.some(t=>t.suites);
 const infill=D.buildings.filter(b=>b[6]?.base===919).map(b=>W.pts(b[4]));
 function inInfill(t){
   for(let i=0;i<infill.length;i++)if(W.inside(infill[i],t.x,t.z))return true;
@@ -1267,7 +1273,7 @@ function keepItem(t){
   if(t.k<2&&Math.abs(t.x-281.4)<2&&Math.abs(t.z-740)<2)return false;
   return !(annex&&blocksHuoliAnnex(t)) &&
   !(D.luyi25&&atLuyi25(t)) &&
-  !onPrivateGround(t) && !transportBlocked(t) && !(terminal&&terminalForecourt(t)) &&
+  !onPrivateGround(t) && !northGapParking(t,W.roads) && !transportBlocked(t) && !(terminal&&terminalForecourt(t)) &&
   !(D.huoli&&(blocksHuoliGate(t)||huoliBlocked(t))) &&
   !(D.yuxian&&(schoolGround(t)||t.k<=2&&funingCut(t.x,t.z)||t.k===2&&t.x>1177&&t.x<1182.5&&t.z>202.6&&t.z<205.8)) &&
   !(D.breeze&&(atBreezeCorner(t)||inSignView(t)||breezeBlocked(t)||blocksBreezeSign(t.x,t.z,1.35))) &&
@@ -1334,6 +1340,7 @@ items.push(...gateTrees(),...jinshanPlants);
 if(grounds)items.push(...grounds.items);
 const vergeCars=luyiCars(items);
 items.push(...gardenSpaces,...gardenScooters,...gardenTrees);
+if(D.academy)items.push(...seventhParking(W.roads));
 if(schoolRoad)items.push(...xueyuanCars());
 items.push(...hupanPlants,...kangyiPlants,...haiqingPlants,...yuePlants,...shanPlants,...hujingPlants,...cquPlants,...bquPlants,...aquPlants);
 if(D.mingwang)items.push(...forecourtTrees);
@@ -1456,7 +1463,10 @@ function indexFootprint(p){
   const x=p.map(q=>q[0]),z=p.map(q=>q[1]);
   bldH.put(Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z),p);
 }
-for(const b of sceneBuildings(D))if(b!==W.metroSite.underground&&!replacedGardenBuilding(b))indexFootprint(W.pts(b[4]));
+for(const b of sceneBuildings(D))if(b!==W.metroSite.underground&&!replacedGardenBuilding(b)){
+  const p=W.pts(b[4]);
+  indexFootprint(mall&&b===D.buildings[925]?wonderCourtRing(p):p);
+}
 for(const b of D.yuzheng?.plan??[])indexFootprint(W.pts(b[4]));
 for(const b of D.jinfu?.plan??[])indexFootprint(W.pts(b[4]));
 for(const {p} of villas)indexFootprint(p);

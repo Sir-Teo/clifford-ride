@@ -1,5 +1,6 @@
 // 鸿福路. A white pedestrian rail between the westbound road and the
 // short vehicle queue, ending before the colourful Wonder Park entrance.
+import {wonderCourt} from './wonderland-court.js';
 import {bollard} from './wonderland-food.js';
 
 export function dropoff({ground,buf,lin,box,solid},kerb){
@@ -94,16 +95,14 @@ function parkSign(g,w,h){
   g.restore();
 }
 
-export function wonderPark({base,at,block,panel,word},env){
+export function wonderPark({base,at,block,panel,word},env,top){
+  wonderCourt(env,top);
   const g=base(477.5)+.09;
   block(470,485,31.53,.91,1.14,2.29,'#5c2824','metal');
   block(470,485,32.37,.56,1.89,3.78,'#8e332a','metal');
-  panel(470,485,g-.32,4.96,.093,'#281d1c','white');
-  panel(474.21,481.19,g,3.03,.119,'#656987','streetWindow',
-    [[4.003,0],[4.997,0],[4.997,1],[4.003,1]]);
+  for(const [a,b] of [[470,473.5],[481.8,485]])panel(a,b,g-.32,4.96,.093,'#281d1c','white');
   for(let i=0;i<7;i++){
     const x=474.21+i*1.16;
-    block(x-.044,x+.044,g,3.14,.174,.1,'#332d30','metal');
     block(x-.17,x+.17,32.28,.09,3.55,.136,'#ffe7c4','goldScreen');
   }
   for(const x of [470.61,473,482.35,484.36]){

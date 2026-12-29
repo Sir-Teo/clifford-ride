@@ -99,7 +99,7 @@ function hood({Q,buf,cx,cz},a,b,y,side){
 
 // On an L-shaped plan the sheet ends just short of the return.
 // Fold down the exposed edges. The support rails follow the pitch.
-function shade(Q,p,y,south,c,hatchSide){
+function shade(Q,p,y,south,c,hatchSide,compact){
   const xs=p.map(a=>a[0]),zs=p.map(a=>a[1]);
   let l=Math.min(...xs),r=Math.max(...xs);
   const corner=p.length===6&&r-l>10&&r-l<12;
@@ -114,6 +114,13 @@ function shade(Q,p,y,south,c,hatchSide){
   const slope=.062,h=z=>y+.94+(b-z)*slope;
   const n=[0,1/Math.hypot(1,slope),slope/Math.hypot(1,slope)];
   const P=(x,z,o=0)=>[x,h(z)+o,z];
+  if(compact){
+    Q.quad(P(l,b),P(r,b),P(r,a),P(l,a),n,uv(r-l,b-a),c);
+    for(const x of [l,r])for(const z of [a,b]){
+      Q.quad([x-.072,y,z],[x+.072,y,z],P(x+.072,z),P(x-.072,z),[0,0,1],uv(.14,1),iron);
+    }
+    return;
+  }
   const count=Math.ceil((r-l)/1.28),w=(r-l)/count;
   for(let i=0;i<count;i++){
     const x=l+w*i;
@@ -137,7 +144,7 @@ function shade(Q,p,y,south,c,hatchSide){
 }
 
 export function lvyiRoof(detail){
-  const {p,site,Q,bi,top,par,lin}=detail;
+  const {p,site,Q,bi,top,par,lin,compact}=detail;
   if(!site?.roof)return false;
   const {band,side,mate}=site.roof,y=top+par,south=band%2===1;
   const seamX=site.cx+side*site.span/2;
@@ -146,7 +153,7 @@ export function lvyiRoof(detail){
   const colour=lin(base),tone=.55+(bi*59%23)*.012;
   const v=p.map(([x,z],i)=>{
     const factor=.76+((bi+i*13)%17)*.029;
-    Q.v(x,y,z,...up,x/3,z/3,...tint(colour,tone*factor));
+    Q.v(x,y,z,...up,compact?256:x/3,compact?0:z/3,...tint(colour,tone*factor));
     return new Vector2(x,z);
   });
   for(const [a,b,c] of ShapeUtils.triangulateShape(v,[]))Q.tri(k+a,k+c,k+b);
@@ -168,9 +175,19 @@ export function lvyiRoof(detail){
     if(i===seam){
       if(caps.has(bi)){
         const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2+(south?-.18:.18);
+        if(compact){
+          slab(Q,x-.62,z-.62,1.24,1.24,y,y+.31,pale);
+          continue;
+        }
         slab(Q,x-.55,z-.56,1.1,1.12,y,y+.24,edge);
         slab(Q,x-.65,z-.65,1.3,1.3,y+.24,y+.34,pale);
       }
+      continue;
+    }
+    if(compact){
+      // One pale strip follows the recessed outline. The low inner
+      // and outer verticals are below a pixel at typical street range.
+      Q.quad(at(a,y+.018),at(b,y+.018),at(B,y+.018),at(A,y+.018),up,uv(.15,.15),pale);
       continue;
     }
     Q.quad(at(a,y),at(b,y),at(b,Y),at(a,Y),[-w,0,u],uv(L/3,.05),edge);
@@ -179,6 +196,6 @@ export function lvyiRoof(detail){
     if(p.length===6&&site.span<12&&L>6&&u*(south?1:-1)>.95)
       hood(detail,a,b,y,side);
   }
-  if(shades.has(bi))shade(Q,p,y,south,lin(shades.get(bi)),caps.has(mate)?side:0);
+  if(shades.has(bi))shade(Q,p,y,south,lin(shades.get(bi)),caps.has(mate)?side:0,compact);
   return true;
 }

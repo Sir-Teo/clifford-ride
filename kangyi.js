@@ -5,6 +5,7 @@ import {kangyiHouse} from './kangyi-house.js';
 import {kangyiRoof,kangyiHeight} from './kangyi-roof.js';
 import {compactKornvilleGlass,porchTiles,terraceShade,gardenBorder} from './kangyi-villas.js';
 import {kangyiGate} from './kangyi-gate.js';
+import {backGarden,shellGarden} from './kornville-garden.js';
 import {kangyiTrees} from './kangyi-trees.js';
 
 function court(local,s){
@@ -106,6 +107,8 @@ export function makeKangyi(env,records,compact=false){
     kangyiRoof(local,s);
     court(local,s);
   }
+  backGarden(env,sites);
+  shellGarden(env,roads);
   return kangyiTrees(sites,roads);
 }
 

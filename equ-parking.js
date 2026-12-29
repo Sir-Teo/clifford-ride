@@ -64,6 +64,12 @@ export function equCars(sites,ground,roads,paths=equPaths(sites,ground,roads)){
       along+=pitch-.37;
     }
   }
+  // Two cars in the bay between the wing and the brick return. Keep
+  // the right side clear for the walk from the shared corridor.
+  for(const [z,parkModel] of [[156.4,1],[163.27,3]]){
+    const bay=rect(375.25,z,Math.PI/2,5.2,2.4);
+    if(!keep.some(p=>overlaps(bay,p)))cars.push({x:375.25,z,s:0,k:4,parkModel});
+  }
   return cars;
 }
 

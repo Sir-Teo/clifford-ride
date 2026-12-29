@@ -1,3 +1,4 @@
+import {levelLvyiRoofs} from './lvyi-roofs.js';
 import {westWall} from './luyi-west-plan.js';
 import {southWall} from './luyi-south-plan.js';
 // Four-storey 绿怡居 rows. Match entire floor plates in their original
@@ -8,7 +9,12 @@ import {wallSeed} from './architecture.js';
 
 export function compactLuyi(tops,W){
   const houses=new Map(),rows=luyiSiteIndex(W.D,W);
-  const match=new Map();
+  const match=new Map(),terraces=new Map();
+  const decks=levelLvyiRoofs(new Map(Array.from(rows,([ring,plan])=>[ring,{...plan}])),W.D.buildings);
+  W.D.buildings.forEach((ring,i)=>{
+    const deck=decks.get(ring);
+    if(deck)terraces.set(rows.get(ring),{...deck,bi:i});
+  });
   for(const [ring,plan] of rows){
     const p=W.pts(ring[4]);
     const area=p.reduce((a,[x,z],i)=>a+x*p[(i+1)%p.length][1]-z*p[(i+1)%p.length][0],0);
@@ -20,7 +26,7 @@ export function compactLuyi(tops,W){
     const luyi=match.get(t.p.flat().join());
     if(luyi)houses.set(t,luyi);
   }
-  return {houses,blocksItem:rows.blocksItem};
+  return {houses,terraces,blocksItem:rows.blocksItem};
 }
 
 // On the compact home sheet the doorway is in the second column of

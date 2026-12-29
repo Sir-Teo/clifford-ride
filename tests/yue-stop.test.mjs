@@ -27,7 +27,8 @@ test('the bus bay leaves both ends of the 月明轩 crossing open',()=>{
   assert.ok(crossingSites(W.roads,()=>false,things,roadH).get(r).includes(yueCrossing));
   assert.equal(W.D.items.filter(([x,z,k])=>k===4&&yueStopClear({x:x/10,z:z/10,k})).length,6);
   assert.ok(!yueParking(x,z));
-  assert.equal(cars.length,20);
+  assert.equal(cars.filter(t=>t.x< -950).length,20);
+  assert.equal(cars.filter(t=>t.x> -850).length,13);
   for(let d=-2;d<=2;d+=.125){
     const [a,b,u,v]=W.at(r,yueCrossing+d);
     for(const t of [-5.05,5.05])assert.ok(!yueParking(a-v*t,b+u*t,.3));

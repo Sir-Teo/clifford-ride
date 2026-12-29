@@ -1,3 +1,4 @@
+import {lvyiRoof} from './lvyi-roofs.js';
 import {balconyArch,balconyService} from './terrace-balcony.js';
 import {zhongfuWall} from './zhongfu-market.js';
 import {academyWall} from './academy-site.js';
@@ -29,6 +30,7 @@ import {towerWalk} from './compact-tower-walks.js';
 import {compactBayGlass} from './cqu-compact.js';
 import {rowWall} from './luyi-compact.js';
 import {compactTerrace} from './bqu-compact.js';
+import {broadHip} from './garden-block.js';
 import {compactGardenVilla} from './garden-compact.js';
 import {roofMaterial,slabVertices} from './compact-roof.js';
 import {tileRepair,terraceColour} from './cqu-roofs.js';
@@ -330,12 +332,21 @@ export function compactBlocks(tops,env){
     let y,rings;
     const pitched=t.terrace||row?.kind==='cqu'&&site.pitched;
     const setback=t.terrace&&(row?.kind==='aqu'||row?.kind==='bqu');
-    if(setback){
+    const deck=house&&env.luyi.terraces?.get(house);
+    if(deck?.roof){
+      y=deck.base+4*3.1+deck.par;
+      lvyiRoof({p,site:deck,Q:R,top:y,par:0,bi:deck.bi,lin,compact:true});
+    }else if(setback){
       compactTerrace(row,t,B,R,ground,lin,cover);
       y=top-1.45;
     }else if(pitched&&p.length===4&&top-lo>2){
       terrace(R,p,top,t.terrace||'rd',wall,lin,row);
       y=top-1.45;
+    }else if(row?.kind==='garden'&&site.quarters&&typeof env.box==='function'){
+      // Use the same four roof sectors as the full villa. Each quarter
+      // opens on its own side of the street, beneath one common ridge.
+      y=top-site.rowPlan.rise;
+      broadHip(env,site,y,site.width/2-.12,site.depth/2-.12,true);
     }else if(home&&!t.flat&&row?.kind!=='hupan'&&row?.kind!=='equ'&&Math.abs(area)<1200&&top-lo>4){
       const tile=t.gardenVilla?'#be6248':['#ba7157','#ab6652','#b88065','#94533e'][seed%4];
       y=hip(R,p,top,Math.abs(area)*.5,edge,lin(tile));
@@ -389,7 +400,7 @@ export function compactBlocks(tops,env){
       if(skyline?.(i,bottom))continue;
       // The bevel and south arcade have their own glazing and doors.
       if(t.mall&&(i===3||i===4)){
-        R.quad([x,bottom,z],[X,bottom,Z],[X,y,Z],[x,y,z],n,plaster,lin('#332e2b'));
+        if(i===3)R.quad([x,bottom,z],[X,bottom,Z],[X,y,Z],[x,y,z],n,plaster,lin('#332e2b'));
         continue;
       }
       // The matching wall of the higher neighbour closes the party line.

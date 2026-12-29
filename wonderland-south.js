@@ -299,13 +299,12 @@ function promenade({ground,buf,lin,cyl,solid,plants,box}){
     buf('kerb',x,lip(x)).quad(...q,up,q.map(([a,,b])=>[a*.36,b*.36]),ash);
   }
   const stops=[255.5,261.4,268.3,307.9,317,327.6,465.2,470,485,563.8];
-  const stoneFlags=[[0,.21,ash],[.21,.237,inlay],[.237,.4,stone],[.4,.58,stone],
-    [.58,.75,stone],[.75,.78,inlay],[.78,1,ash]];
+  const stoneFlags=[[0,.21,ash],[.21,.237,inlay],[.237,.75,stone],[.75,.78,inlay],[.78,1,ash]];
   // The pavement continues underneath the palm beds. Carry its grey
   // inlay along the vehicle edge, then a separate band of asphalt.
   const grey=lin('#bcc5cd'),slate=lin('#6a7783'),lane=lin('#585656');
   const dropoffFlags=[[0,.21,grey],[.21,.237,slate],[.237,.55,grey],[.55,.58,slate],
-    [.58,.75,lane],[.75,.9,lane],[.9,1,lane]];
+    [.58,1,lane]];
   for(let k=1;k<stops.length;k++)for(let x=stops[k-1];x<stops[k];x+=1.5){
     const end=Math.min(x+1.5,stops[k]),pave=buf('pave',x,edge(x));
     for(const [a,b,c] of stops[k]===465.2?dropoffFlags:stoneFlags){
@@ -387,7 +386,7 @@ export function wonderlandSouth({top},env){
   for(const args of groups)elevation(F,args[0],args[1],top,args[2],args[3]);
   // Raised entrance, enclosed crossing and the relief beyond the truss.
   foodStreet(F,env,top);
-  wonderPark(F,env);
+  wonderPark(F,env,top);
   F.panel(350,356,31.1,top-31.1,.055,'#334a50');
   gateSix(F,env,top);
   stopShelter(env,kerb);

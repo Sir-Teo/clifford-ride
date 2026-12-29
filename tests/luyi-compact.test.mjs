@@ -1,3 +1,4 @@
+import {lvyiRoof} from '../lvyi-roofs.js';
 import {southWall} from '../luyi-south-plan.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +10,7 @@ import base from '../data/world.json' with {type:'json'};
 import roofs from '../data/compact.json' with {type:'json'};
 
 W.setData(base);W.prepRoads();
-const {houses,blocksItem}=compactLuyi(roofs,W);
+const {houses,terraces,blocksItem}=compactLuyi(roofs,W);
 
 test('the compact 绿怡居 match requires the ordered footprint and floor count',()=>{
   assert.equal(houses.size,348);
@@ -53,4 +54,19 @@ test('one door per plan, aligned with the pitched entry, with no glazing on part
     assert.equal(doors,1);
   }
   assert.equal(count,582);
+});
+
+test('the compact terraces share the paired height, recesses, coloured sheets and cap positions',()=>{
+  const Q=new W.Buf(),count=new Map();
+  for(const [t,plan] of houses){
+    const site=terraces.get(plan);
+    const y=site.base+12.4+site.par;
+    assert.ok(Math.abs(y-t.top)<.43,[t.top,y]);
+    const k=Q.nv;
+    lvyiRoof({p:t.p,bi:site.bi,site,Q,top:y,par:0,lin:W.lin,compact:true});
+    const extra=Q.nv-k-t.p.length-4*(t.p.length-1);
+    count.set(extra,(count.get(extra)||0)+1);
+  }
+  assert.ok(Q.nv<13700);
+  assert.equal((count.get(20)||0)+2*(count.get(40)||0),71+25);
 });

@@ -1,5 +1,7 @@
 // E区 walk-ups and villas have a narrow band of trimmed shrubs at the
 // base of the wall. Keep the curved corners clear of the sloping steps.
+import {drawEastCourt} from './equ-east-court.js';
+import {lin} from './world.js';
 import {equPoint} from './equ-site.js';
 import {rowDoors} from './equ-row.js';
 import {terraceFences} from './equ-gardens.js';
@@ -34,6 +36,7 @@ export function hedgeRuns(s,ground,paths,cars){
 }
 
 export function drawEquHedges({buf,ground},sites,paths,cars){
+  drawEastCourt({buf,ground},lin);
   for(const s of sites)if(s.side){
     const cos=Math.cos(s.a),sin=Math.sin(s.a);
     for(const {l,r,v} of hedgeRuns(s,ground,paths,cars)){

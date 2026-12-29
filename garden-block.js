@@ -81,7 +81,7 @@ function patchFace({cap,lin,x,y,z,side,front,w,d,r,patch,end}){
   }
 }
 
-function broadHip(env,{x,z,rowPlan:plan},y,a,b){
+export function broadHip(env,{x,z,rowPlan:plan},y,a,b,compact=false){
   const {buf,box,lin}=env;
   const roof=buf('tile',x,z),cap=buf('white',x,z);
   const w=a+.43,d=b+.43,r=plan.rise,l=w-d;
@@ -111,6 +111,21 @@ function broadHip(env,{x,z,rowPlan:plan},y,a,b){
     }
   }
   box('white',x,y+r-.041,z,2*l+.091,.15,.185,tile);
+  if(compact){
+    // At street distance the glazing, cylinder and shadow below the ridge
+    // read as separate silhouettes. Omit the thin frame and rack legs.
+    for(const [u,v] of plan.collectors){
+      const h=y+r-r/d*Math.max(Math.abs(v+.94),Math.abs(u)-l)+.16;
+      box('metal',x+u,h+.47,z+v,2.14,.09,2.2,'#455e83',0,Math.atan(.56));
+      box('metal',x+u,h+1,z+v-.88,2.22,.29,.31,'#c7c8bf');
+    }
+    if(plan.light){
+      box('white',x,y+r-.26,z,3.19,.39,1.38,'#dddaca');
+      box('metal',x,y+r+.13,z,3.14,.22,1.34,'#46575c');
+      box('white',x,y+r+.34,z,3.32,.07,1.48,'#9ba9a1');
+    }
+    return;
+  }
   for(const [u,v] of plan.collectors)gardenCollector(env,x,y+r,z,u,v,r/d,l);
   if(!plan.light)return;
   // A short raised clerestory spans most of the horizontal ridge.

@@ -1,5 +1,6 @@
 // Clipped verges along the E terraces and palm-lined courts near the lake.
 import {MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
+import {eastCourtTrees} from './equ-east-court.js';
 import {equPoint} from './equ-site.js';
 import {seg,spatialHash} from './navigation.js';
 import {rng} from './world.js';
@@ -61,6 +62,7 @@ export function equGardens(sites,ground,roads,cars,paths){
       }
     }
   }
+  eastCourtTrees(place);
   return plants;
 }
 

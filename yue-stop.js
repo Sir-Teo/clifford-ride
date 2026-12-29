@@ -1,3 +1,4 @@
+import {innerApron,innerParked,innerPaving} from './yue-inner-parking.js';
 import {boardingGarden,boardingFence} from './yue-boarding.js';
 import {roadBrush} from './road-brush.js';
 // 月明轩 shuttle stop on the estate loop. Distances run northwest from
@@ -39,7 +40,7 @@ function frameFor(s){
 const local=(f,x,z)=>[(x-f.x)*f.u+(z-f.z)*f.v+f.d,(z-f.z)*f.u-(x-f.x)*f.v];
 const near=(x,z)=>x> -1037&&x< -950&&z>642&&z<736;
 export function yueParking(x,z,pad=0){
-  if(!near(x,z))return false;
+  if(!near(x,z))return innerApron(x,z,pad);
   for(const f of rows){
     const [s,t]=local(f,x,z);
     if(s>=f.a-pad&&s<=f.b+pad&&t*f.side>=3.62-pad&&t*f.side<=9.06+pad)return true;
@@ -47,7 +48,7 @@ export function yueParking(x,z,pad=0){
   return false;
 }
 export function yueStopClear({x,z,k}){
-  if(!near(x,z))return false;
+  if(!near(x,z))return k<=3&&innerApron(x,z,k===2?.85:.62);
   // Keep the split drive and the shuttle box clear of through-lane cars.
   if(k===4)return [[-975.6,709.7],[-979.9,705.6],[-971,713.8],[-966.4,717.9],
     [-999.8,682.2],[-1003.5,677.2]].some(([a,b])=>x===a&&z===b);
@@ -66,7 +67,7 @@ export function yueStopCars(){
     cars.push({x,z,k:4,s:Math.atan2(f.v*f.side,-f.u*f.side),
       parkModel:k===6?1:k===0&&f.side===1?4:[0,2,1,4][j%4],c:colours[k]});
   }
-  return cars;
+  return cars.concat(innerParked());
 }
 export function yueAprons({ground,buf,lin}){
   for(const f of rows){
@@ -237,6 +238,7 @@ export function yueStop(env){
   boardingGarden(env);
   boardingFence(env);
   yueAprons(env);
+  innerPaving(env);
   shelter(env);
   priority(env);
 }
