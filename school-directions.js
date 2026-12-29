@@ -23,6 +23,7 @@ function approach(d,b,normal,across){
 // Indoor body coordinates are local to the active lobby.
 export function directions(room,body,zh){
   if(!body||body.tunnel||body.upstairs||body.storey>0)return;
+  if(room?.stairs)return zh?'二楼教室 · 一楼出口':'Classrooms on 2F · Exit on 1F';
   if(room&&(!foyers[room.id]||!room.doors?.length))return;
   const {x,z,h}=body;
   if(!Number.isFinite(x+z+h))return;

@@ -21,7 +21,7 @@ for(const compact of [true,false])test('CA study views and routes from the teal 
   const {scene,floors,dispose}=build(compact);
   try{
     const meshes=scene.children.filter(m=>m.isMesh);
-    assert.ok(meshes.length<=11&&meshes.reduce((s,o)=>s+o.geometry.index.count/3,0)<23000);
+    assert.ok(meshes.length<=10&&meshes.reduce((s,o)=>s+o.geometry.index.count/3,0)<18000);
     const has=t=>meshes.find(m=>m.material.map?.image.text.includes(t));
     const cards=has('Berkeley'),lesson=has('Rates of change');
     assert.ok(cards&&lesson&&cards!==lesson&&has('IELTS')===cards);
@@ -40,6 +40,17 @@ for(const compact of [true,false])test('CA study views and routes from the teal 
     assert.equal(at(2,445,182).object,cards);
     for(const sample of [[3,410,160],[4,313,239],[5,501,251],[6,422,246]])
       assert.equal(at(...sample).object,lesson,sample.join());
+    // At 00:29 the page bends down past the left edge of the laptop
+    // desk, leaving the plug visible on the step beyond.
+    const curl=at(3,93,407),plug=at(3,70,348).point;
+    assert.equal(curl.object,lesson);
+    assert.ok(curl.point.x<.49&&curl.point.y<.741&&curl.face.normal.x<-.6);
+    assert.ok(Math.abs(plug.z-.838)<.01&&plug.y<.09);
+    // Shoot over the curved workbook to the next desk at 00:31.
+    const bottle=at(4,309,62).point,keys=at(4,390,81);
+    assert.ok(bottle.y>.8&&Math.abs(bottle.x+1.195)<.035);
+    assert.equal(keys.object,lesson);
+    assert.ok(Math.abs(keys.point.z-2.5)<.05&&keys.point.y>.77);
     // Some close-ups lean over the tabletop. Walk mode needs a free spot
     // in the same aisle and a continuous route to the single entry.
     const f=floors[0],todo=caViews.map(v=>walkingStart(floors,v));

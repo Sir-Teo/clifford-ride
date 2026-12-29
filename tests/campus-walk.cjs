@@ -161,7 +161,7 @@ const walk=2.2,sprint=5.4;
         visited.push(name);
         move('s',2.2,from);
       }
-      for(const [site,main] of [['upper','classroom'],['high','secondary'],['sports','hall']]){
+      for(const [site,main] of [['upper','classroom'],['sports','hall']]){
         start(site);
         move('w',31,site);
         const hash=location.hash;
@@ -228,6 +228,46 @@ const walk=2.2,sprint=5.4;
           throw Error('Pedestrian gate '+[b.x,b.z,x,z]);
       }
       key.w=key.shift=0;
+      // From 小广场 turn right inside the Secondary entrance. The
+      // return flight and the CA classroom are both on the same scene.
+      function walkHigh(path){
+        const hash=location.hash;
+        key.w=1;
+        for(const [u,d,rise] of path){
+          const x=306.75-u,z=-284+d;
+          for(let j=0;j<370;j++){
+            const len=Math.hypot(b.x-x,b.z-z);
+            if(len<.01)break;
+            b.h=Math.atan2(x-b.x,b.z-z);
+            const px=b.x,py=b.y,pz=b.z;
+            tick(Math.min(.05,len/walk));
+            if(Math.hypot(px-b.x,pz-b.z)>.115||Math.abs(b.y-py)>.109||walker.parent!==ride.S)
+              throw Error('Jump on Secondary stair '+[b.x,b.y,b.z]);
+          }
+          if(Math.hypot(b.x-x,b.z-z)>.02||Math.abs(b.y-33.045-rise)>.04||location.hash!==hash)
+            throw Error('Blocked on Secondary stair '+[u,d,b.x,b.y,b.z]);
+        }
+        key.w=0;
+        for(let j=0;j<3;j++)tick(.05);
+      }
+      // Look back out from 105 and cross to the opposite entrance,
+      // still on the walk that began on 学院路 by the parking booth.
+      b.h=Math.PI;move('w',28.7);
+      b.h=Math.PI/2;move('w',2.25);
+      const steps=[[0,-3,0],[0,3.77,0],[6.73,3.77,1.8],[6.73,6.23,1.8],[0,6.23,3.6],[0,9.04,3.6]];
+      walkHigh(steps);
+      b.h=Math.PI;
+      room('secondary','high');
+      walkHigh([[0,14.91,3.6]]);
+      b.h=Math.PI/2;
+      room('dining','high');
+      walkHigh([[0,14.91,3.6],[4.23,14.91,3.6]]);
+      if(ride.interior!=='ca')throw Error('CA door');
+      visited.push('ca');
+      render();
+      if(R.info.render.triangles>65000||R.getContext().getError())throw Error('CA room render');
+      walkHigh([[0,14.91,3.6],...steps.slice().reverse()]);
+      if(ride.interior||location.hash!=='#xueyuan/booth28')throw Error('Secondary exit');
       // The two new pictures are entrances on foot. Their initial
       // bearings should take the walker through the opening in each.
       start('bend');
@@ -316,10 +356,6 @@ const walk=2.2,sprint=5.4;
       room('arena','sports');
       start('sports');move('w',31,'sports');move('w',5.14);b.h=Math.PI/2;
       room('dance','sports');
-      start('high');move('w',31,'high');move('w',5.14);b.h=-Math.PI/2;
-      room('dining','high');
-      start('high');move('w',31,'high');move('w',5.14);b.h=Math.PI/2;
-      room('ca','high');
       start('international');move('w',15.66);move('d',8.15);
       move('w',5,'well');
       visited.push('well');
@@ -411,6 +447,6 @@ const walk=2.2,sprint=5.4;
     assert.ok(route.metres>650&&route.metres<670);
     assert.equal(route.error,0);
     assert.deepEqual(errors,[]);
-    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, both gates, 15 Open Day classrooms, four flights and return passed');
+    console.log(apple?'WebKit':quality,stops.length,'outdoor starts and',rooms.length,'rooms, both gates, 15 Open Day classrooms, International and Secondary stairs and return passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

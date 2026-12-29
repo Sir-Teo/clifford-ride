@@ -72,7 +72,7 @@ export function internationalWalk(S,ground,compact,base){
   function release(p){
     S.remove(p.group);p.group.clear();p.room.dispose();p.group=p.room=null;
   }
-  function update(x,z,time,rain,eye,body){
+  function update(x,z,time,rain,eye,body,otherLamps){
     const dist=Math.hypot(x-frontX,z-frontZ);
     if(dist>88){
       if(hall.room)for(const p of spaces)if(p.room)release(p);
@@ -100,7 +100,7 @@ export function internationalWalk(S,ground,compact,base){
     const local=lessonAt(z,current),inClass=x>classX&&local;
     const lift=onSteps(x,z)?stepHeight(z,body?.y??(eye!=null?eye-1.6:y))-y:current*rise;
     for(const [i,lamp] of lamps.entries()){
-      lamp.visible=time===2;
+      lamp.visible=time===2&&!otherLamps;
       const centre=inClass?local.z+3.04:z;
       lamp.position.set(inClass?9.2+(i?1.48:-1.48):2.34,2.76+lift,Math.min(hallEnd[1]-1.8,Math.max(-12.7,centre-frontZ+(i?2.65:-2.65))));
     }
@@ -205,7 +205,7 @@ export function internationalWalk(S,ground,compact,base){
   const into=z=>frontX+(entranceZ-z);
   return {
     inside:(x,z)=>inside(into(z),along(x)),
-    update:(x,z,time,rain,eye,body)=>update(into(z),along(x),time,rain,eye,body),
+    update:(x,z,time,rain,eye,body,otherLamps)=>update(into(z),along(x),time,rain,eye,body,otherLamps),
     pass:(x,z,eye,feet)=>pass(into(z),along(x),eye,feet),
     level:(x,z,feet)=>level(into(z),along(x),feet),
     onSteps:(x,z)=>onSteps(into(z),along(x)),

@@ -5,15 +5,20 @@ import {gardenLook,gardenView,portraitBalcony} from '../garden-lane.js';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {schoolDeckHeight} from '../school-garage.js';
+import {createDeck} from '../campus-deck.js';
 import {landmarkLook} from '../photo-views.js';
 import {makeSchoolSports,roadMast,courtPaint,schoolSportsPlan,jumpSurface} from '../school-sports.js';
 
 W.setData(data);W.prepRoads();
 const deck=schoolDeckHeight(W.ground);
 const mats={},night=[],walls=[],boxes=[],poles=[],nets=[],pennants=[],beams=[],patches=[];
+const stand=[];
 const env={ground:W.ground,lin:W.lin,mats,night,walls,
   box:(...a)=>boxes.push(a),cyl:(...a)=>poles.push(a),beam:(...a)=>beams.push(a),
-  buf:m=>({quad:(...a)=>(m==='white'?pennants:nets).push([m,...a])}),cv:()=>[{}, {fillRect(){}}],tx:c=>c,
+  buf:(m,x)=>({quad:(...a)=>{
+    const faces=m==='white'&&x<254?pennants:m==='plain'||m==='white'?stand:nets;
+    faces.push([m,...a]);
+  }}),cv:()=>[{}, {fillRect(){}}],tx:c=>c,
   patch(x,z,X,Z,res,draw,lift){
     const ovals=[],paints=[],yy=[];
     const context=new Proxy({roundRect:(...a)=>ovals.push(a),fillRect:(...a)=>{if(a[2]>7)paints.push(a)}},
@@ -74,6 +79,42 @@ test('white stand booths flank the display and the pennants stay behind the top 
       colours.add(rgb.join());
     }
     assert.ok(colours.size>=4);
+  }
+});
+
+test('the south return encloses ten steps and the booth fittings face along the stand',()=>{
+  const {westBanks}=schoolSportsPlan(W.D);
+  const end=westBanks[1].end;
+  for(const [,a,b,c,d,n] of stand){
+    assert.ok([a,b,c,d,n].flat().every(Number.isFinite));
+    const A=new Vector3(...a),B=new Vector3(...b),D=new Vector3(...d);
+    assert.ok(B.sub(A).cross(D.sub(A)).normalize().dot(new Vector3(...n))>.9999);
+  }
+  const tops=stand.filter(([m,a,,,,n])=>m==='plain'&&n[1]===1&&a[2]>end-2.3);
+  assert.equal(tops.length,10);
+  for(const [,a,,c] of tops){
+    assert.ok(Math.abs(c[2]-(end-.2))<1e-6);
+    const wallHeight=deck+1.16+(257.225-c[0])*1.85/3.505;
+    assert.ok(a[1]<wallHeight-.65);
+  }
+  for(const {booth} of westBanks)for(const t of [-1,1]){
+    const face=stand.find(([m,a,,,,n])=>m==='white'&&n[2]===t&&Math.abs(a[2]-booth)<1);
+    assert.ok(face&&face[1][1]>deck+3.59);
+  }
+});
+
+test('both sides of the low wall remain walkable and the bins have deck collisions',()=>{
+  const deckWalk=createDeck(W);
+  const bins=boxes.filter(([m,x,,z,w])=>m==='metal'&&x===254.06&&z>-433&&w===.51);
+  assert.equal(bins.length,2);
+  for(const clear of [deckWalk.clear,deckWalk.safe]){
+    for(const [,x,,z] of bins)assert.ok(!clear(x,z));
+    for(let z=-435;z<-419;z+=.1)for(const x of [252.5,258])assert.ok(clear(x,z));
+    for(let z=-432.6;z<-421;z+=.1){
+      assert.ok(!clear(253.61,z));
+      assert.ok(clear(254.8,z));
+    }
+    for(let x=252.5;x<=258;x+=.1)assert.ok(clear(x,-420));
   }
 });
 

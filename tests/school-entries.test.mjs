@@ -1,12 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Group,Scene,PerspectiveCamera} from '../lib/three.module.min.js';
+import {Group,Scene,PerspectiveCamera,Raycaster,Vector3} from '../lib/three.module.min.js';
 import {doorFor,doorstep,entering,entrances,foyerDoors,foyers} from '../school-entries.js';
 import {schoolInside} from '../school-inside.js';
 import {schoolDirectory} from '../school-directory.js';
 import {schoolDoor,schoolStart} from '../school-door.js';
-import {upperWalk} from '../school-upper-walk.js';
+import {teachingWalk,secondaryLayer} from '../school-teaching-walk.js';
 import {upperX as X,upperZ as Z,upperDoorWall} from '../upper-entry.js';
+import {highX,highZ,secondaryStair,stairY} from '../secondary-stair.js';
+import {makeSchoolRoom} from '../school-room.js';
 
 function fixtures(run){
   const previous=globalThis.document,gradient={addColorStop(){}};
@@ -51,11 +53,11 @@ test('the lawn and lower court share a continuous route and two separate flights
   d.update(100,100,0);assert.equal(scene.children.length,0);
 }));
 
-test('secondary and recreation foyer doors return to their own side and release room resources',()=>fixtures(()=>{
+test('recreation foyer doors return to their own side and release room resources',()=>fixtures(()=>{
   const scene=new Scene(),avatar={root:new Group()};
   scene.add(avatar.root);
   const walk=schoolInside(scene,avatar,true);
-  for(const outer of entrances.filter(d=>foyers[d.id]&&d.id!=='upper')){
+  for(const outer of entrances.filter(d=>d.id==='sports')){
     const player=doorstep(outer,.49);
     player.dx=Math.sin(player.h);player.dz=-Math.cos(player.h);
     walk.advance(player);
@@ -67,7 +69,7 @@ test('secondary and recreation foyer doors return to their own side and release 
       assert.ok(floor.safe(body.x,body.z));
       floor.move(body,dx*.96,dz*.96);
       walk.advance(player);
-      if({high:'ca',sports:'dance'}[outer.id]===d.id){
+      if(d.id==='dance'){
         // At the old trigger point we can now see through the jamb.
         // Continue through the opening and back on the same floor.
         const {room,marker}=walk.state,from={...body},heading=body.h;
@@ -123,8 +125,8 @@ test('secondary and recreation foyer doors return to their own side and release 
 for(const compact of [true,false])test('Upper Elementary opens onto the lawn, compact='+compact,()=>fixtures(()=>{
   const scene=new Scene(),avatar={root:new Group()};
   scene.add(avatar.root);
-  const hall=upperWalk(scene,()=>33.3,compact,1);
-  const walk=schoolInside(scene,avatar,compact,hall);
+  const hall=teachingWalk(scene,()=>33.3,compact,1);
+  const walk=schoolInside(scene,avatar,compact,()=>hall);
   hall.update(X,-165,35,0,0);
   const name='Upper Elementary · 高年级教学楼',group=scene.getObjectByName(name);
   assert.ok(group.visible);
@@ -206,3 +208,129 @@ test('one lamp pair covers both sides of the elementary lawn at night',()=>fixtu
   scene.traverseVisible(o=>assert.ok(!o.isPointLight));
   d.update(0,0,0);
 }));
+
+for(const compact of [true,false])test('Secondary connects the two stair runs, corridor and CA without a scene change, compact='+compact,()=>fixtures(()=>{
+  const scene=new Scene(),avatar={root:new Group()};
+  scene.add(avatar.root);
+  const hall=teachingWalk(scene,()=>33,compact,secondaryLayer);
+  const controller=schoolInside(scene,avatar,compact,()=>hall);
+  const name='Secondary · 中学部',base=33.045;
+  hall.update(highX,highZ-15,35,0,0);
+  const stairs=scene.getObjectByName('Secondary stairs · 中学楼梯');
+  assert.ok(stairs.visible);
+  assert.equal(scene.getObjectByName(name),undefined,'desks deferred behind divider');
+  assert.equal(hall.pass(highX-1.04,highZ),false);
+  assert.equal(hall.pass(highX-4,highZ+5),false,'centre wall');
+  assert.equal(hall.pass(highX-4,highZ+5,36),false);
+  assert.equal(hall.pass(highX-6.72,highZ+5),true,'turn at window');
+  assert.equal(hall.pass(highX-2,highZ+8),false,'sidelight');
+  const path=[[0,-.6],[0,3.77],[6.73,3.77],[6.73,6.23],[0,6.23],[0,14.91],[5.35,14.91]];
+  const modes=[];
+  let group;
+  for(const points of [path,path.slice().reverse()]){
+    let last;
+    for(let i=1;i<points.length;i++){
+      const [l,a]=points[i-1],[r,b]=points[i];
+      const n=Math.ceil(Math.hypot(r-l,b-a)/.024),dx=(l-r)/n,dz=(b-a)/n;
+      for(let j=0;j<=n;j++){
+        const x=highX-l+j*dx,z=highZ+a+j*dz,y=hall.level(x,z)??base;
+        hall.update(x,z,y+1.62,0,0);
+        if(!group)group=scene.getObjectByName(name);
+        assert.ok(group);
+        if(last!=null)assert.ok(Math.abs(y-last)<.017,[y,last,x,z].join());
+        last=y;
+        assert.equal(hall.pass(x,z),true,[x,z].join());
+        assert.equal(hall.pass(x,z,y+1.62),true);
+        const p={x,y,z,h:Math.atan2(dx,-dz),dx,dz};
+        const state=hall.location(p);
+        if(state?.id!==modes.at(-1))modes.push(state?.id);
+        const before={...p};
+        assert.equal(controller.advance(p),undefined);
+        assert.equal(controller.state,undefined);
+        assert.equal(avatar.root.parent,scene);
+        assert.deepEqual(p,before);
+      }
+    }
+  }
+  assert.deepEqual(modes,['high','ca','high',undefined]);
+  const camera=new PerspectiveCamera(60,16/9,.08,500);
+  camera.position.set(highX,base+1.6,highZ+2.5);
+  assert.equal(hall.enclosed(camera),false,'look out at the plaza');
+  camera.rotation.y=Math.PI;
+  assert.equal(hall.enclosed(camera),true,'face the divider');
+  camera.rotation.y=0;
+  camera.position.set(highX,base+5.2,highZ+6.7);
+  assert.equal(hall.enclosed(camera),true,'no exterior beyond divider');
+  camera.position.set(304.25,base+5.22,-268.65);
+  camera.lookAt(307.66,base+5.22,-276.5);
+  assert.equal(hall.enclosed(camera),true);
+  const ray=new Raycaster(camera.position,camera.getWorldDirection(new Vector3()),0,13);
+  group.updateMatrixWorld();stairs.updateMatrixWorld();
+  assert.equal(ray.intersectObject(group,true).length,0,'clear diagonal through the CA jamb');
+  const hit=ray.intersectObject(stairs,true)[0];
+  assert.ok(hit&&hit.object.visible,'landing wall visible from the classroom');
+  camera.rotation.set(0,Math.PI,0);
+  hall.enclosed(camera);
+  assert.ok(!hit.object.visible,'stair hidden behind the camera');
+  hall.restore();
+  assert.equal(stairs.children.filter(o=>o.isMesh).every(o=>o.visible),true);
+  const arrival=hall.arrival();
+  assert.equal(hall.location(arrival).id,'ca');
+  assert.equal(hall.pass(arrival.x,arrival.z),true);
+  // Four other subjects return to the landing outside their own door.
+  for(const d of foyerDoors('high').filter(d=>d.id!=='ca')){
+    const at=doorstep(d,.49),p={x:highX-at.x,z:highZ+8-at.z,y:base+3.6,
+      h:d.h+Math.PI,dx:-Math.sin(d.h),dz:Math.cos(d.h)};
+    assert.equal(hall.pass(p.x,p.z),true,d.id);
+    controller.advance(p);
+    const {id,room,marker,exit,body}=controller.state;
+    assert.equal(id,d.id);
+    Object.assign(body,doorstep(exit,-.27),{h:exit.h+Math.PI,dx:-Math.sin(exit.h),dz:Math.cos(exit.h)});
+    assert.equal(controller.advance(p),p);
+    assert.equal(controller.state,null);
+    const back=doorstep(d);
+    assert.equal(p.x,highX-back.x);
+    assert.equal(p.z,highZ+8-back.z);
+    assert.equal(p.y,base+3.6);
+    assert.ok(Math.cos(p.h-d.h)>.999);
+    assert.equal(avatar.root.parent,scene);
+    assert.equal(marker.mat.material.map.image.width,0);
+    assert.equal(room.floors.length,0);
+    assert.equal(scene.getObjectByName(name),group);
+  }
+  hall.update(0,0,35,0,0);
+  assert.deepEqual(scene.children,[avatar.root]);
+  assert.equal(group.children.length+stairs.children.length,0);
+}));
+
+test('the two flights have 22 tiled treads at the same heights as the walker',()=>fixtures(()=>{
+  const room=makeSchoolRoom(secondaryStair,true,[]);
+  try{
+    const meshes=room.scene.children.filter(o=>o.isMesh);
+    assert.ok(meshes.length<=5);
+    const glass=meshes.find(m=>m.geometry.index.count===6).material;
+    room.setSky(2,0);
+    assert.ok(glass.color.b<.2&&glass.color.r<.1);
+    room.setSky(0,0);
+    assert.equal(glass.color.r,1);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<3500);
+    for(const side of [-1,1])for(let i=0;i<11;i++){
+      const x=side<0?2.49+i*.3:5.49-i*.3,d=side<0?3.77:6.23;
+      const y=stairY(x,d);
+      assert.ok(Math.abs(y-((side>0?11:0)+i+1)*1.8/11)<1e-6);
+      const ray=new Raycaster(new Vector3(x,y+.15,-d+.225),new Vector3(0,-1,0),0,.2);
+      const hit=ray.intersectObjects(meshes,false)[0];
+      assert.ok(hit&&Math.abs(y-hit.point.y)<.006,'tread '+[x,y,d]);
+    }
+  }finally{room.dispose()}
+}));
+
+test('the Secondary facade preserves the panels and clears the central pair',()=>{
+  for(const [x,u] of [[310.5,303],[303,310.5]]){
+    const walls=[];
+    assert.ok(upperDoorWall({quad:(a,b,c)=>walls.push([a,b,c])},[x,-284],[u,-284],null,32,55,()=>33,null));
+    assert.equal(walls.length,4);
+    assert.equal(walls.filter(([a,b,c])=>a[1]<34&&c[1]>34&&Math.abs((a[0]+b[0])/2-highX)<.99).length,0);
+    assert.ok(walls.some(([a,b,c])=>a[1]>35.4&&c[1]===55));
+  }
+});

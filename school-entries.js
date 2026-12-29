@@ -7,6 +7,7 @@ import {reading,upperFoyer} from './school-upper-foyer.js';
 import {highFoyer} from './school-high-foyer.js';
 import {sportsFoyer} from './school-sports-foyer.js';
 import {schoolDirectory} from './school-directory.js';
+import {highX,highZ} from './secondary-stair.js';
 import {upperX,upperZ} from './upper-entry.js';
 
 const east=Math.PI/2,west=-east;
@@ -21,7 +22,7 @@ export const openRooms={upper:'classroom',high:'ca',sports:'dance'};
 export const entrances=[
   ...passageRooms,
   {id:'upper',x:upperX,z:upperZ,h:0},
-  {id:'high',x:306.75,z:-284.38,h:Math.PI},
+  {id:'high',x:highX,z:highZ,h:Math.PI},
   ...studioDoors.map(campusPose),
   {id:'sports',x:264.45,z:-373.95,h:east},
   {id:'theatre',x:341.57,z:-153.28,h:east},
@@ -115,7 +116,7 @@ export function makeFoyer(W,id){
   b(0,3.27,-5,4.88,.18,10.52,cream);
   for(let i=0;i<16;i++)b(0,.001,-.125-i*.65,4.68,.002,.009,'#aea48f');
   for(let j=-3;j<=3;j++)b(j*.665,.002,-5,.009,.002,10.4,'#aea48f');
-  if(id==='upper'){
+  if(id!=='sports'){
     b(0,2.5,.28,4.82,.86,.18,cream);
     for(const s of [-1,1]){
       b(s*1.67,-.1,.28,1.48,2.6,.18,cream);
@@ -199,7 +200,7 @@ export function makeFoyer(W,id){
       }
     }
   }
-  roomDoors(W,[...doors,{id:'exit',x:0,z:.04,h:Math.PI}],0,0,id==='upper');
+  roomDoors(W,[...doors,{id:'exit',x:0,z:.04,h:Math.PI}],0,0,id!=='sports');
   if(id==='upper')upperFoyer(W);
   if(id==='high')highFoyer(W);
   if(id==='sports')sportsFoyer(W);

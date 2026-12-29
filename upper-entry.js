@@ -1,3 +1,5 @@
+import {highX,highZ,highY} from './secondary-stair.js';
+
 // The school facilities photo faces the silver-framed entrance from
 // the circular lawn. Anchor the passage on that same north-south line.
 export const upperX=307.65,upperZ=-188.04;
@@ -9,8 +11,9 @@ export const upperY=ground=>ground(upperX,-174.15)+.22;
 export function upperDoorWall(batch,a,b,n,bottom,top,ground,paint,
   coords=[[0,0],[1,0],[1,1],[0,1]],shade){
   const [x,z]=a,[u,v]=b;
+  const north=z===highZ&&v===highZ&&Math.min(x,u)<highX&&Math.max(x,u)>highX;
   const seam=x===u&&(x===307||x===307.2)&&Math.max(z,v)===-188;
-  if(!seam&&(Math.min(z,v)< -188.31||Math.min(x,u)>upperX+1.01||
+  if(!north&&!seam&&(Math.min(z,v)< -188.31||Math.min(x,u)>upperX+1.01||
     Math.max(x,u)<upperX-1.01||u===x))return false;
   const quad=([x,z],[u,v],lo,hi)=>{
     if(hi>lo&&(x!==u||z!==v))
@@ -22,15 +25,15 @@ export function upperDoorWall(batch,a,b,n,bottom,top,ground,paint,
     else to=[x,-207.76];
   }else{
     const at=t=>[x+t*(u-x),z+t*(v-z)];
-    const centre=(upperX-x)/(u-x),radius=1.01/Math.abs(u-x);
+    const centre=((north?highX:upperX)-x)/(u-x),radius=1.01/Math.abs(u-x);
     if(centre>radius)from=at(centre-radius);
     if(centre+radius<1)to=at(centre+radius);
   }
-  const floor=upperY(ground);
+  const floor=north?highY(ground):upperY(ground);
   quad(a,from,bottom,top);
   quad(to,b,bottom,top);
   quad(from,to,bottom,Math.min(top,floor-.012));
-  quad(from,to,Math.max(bottom,floor+(seam?3.62:2.53)),top);
+  quad(from,to,Math.max(bottom,floor+(north?2.41:seam?3.62:2.53)),top);
   return true;
 }
 

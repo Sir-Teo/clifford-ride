@@ -1,7 +1,7 @@
 // A playable connection, not a surveyed room assignment. The two risers
 // face the lawn. The classroom's local -X wall faces north in the estate.
 import {Group,PointLight} from './lib/three.module.min.js';
-import {upperWalk} from './school-upper-walk.js';
+import {teachingWalk,secondaryLayer} from './school-teaching-walk.js';
 import {teachingLayer,internationalWalk} from './school-international.js';
 import {makeOpenLowerRoom} from './school-lower-room.js';
 import {passageX,passageZ,makePassage,passageRooms} from './school-passage.js';
@@ -15,10 +15,13 @@ export function schoolDoor(S,ground,compact,internationalBase){
   let room,passage,group,light;
   const clamp=t=>Math.max(0,Math.min(1,t));
   const adminTop=ground(330.14,-153.28)+.13;
-  const upper=upperWalk(S,ground,compact,teachingLayer);
+  const upper=teachingWalk(S,ground,compact,teachingLayer);
+  const high=teachingWalk(S,ground,compact,secondaryLayer);
+  const teaching=z=>z< -245?high:upper;
   const wing=internationalWalk(S,ground,compact,internationalBase);
   function update(x,z,time,rain,eye,body){
-    wing.update(x,z,time,rain,eye,body);
+    const highLit=high.update(x,z,eye,time,rain);
+    wing.update(x,z,time,rain,eye,body,highLit);
     const upperLit=upper.update(x,z,eye,time,rain);
     const d=(x-304)**2+(z+121)**2;
     if(room&&d>110**2){
@@ -65,13 +68,13 @@ export function schoolDoor(S,ground,compact,internationalBase){
     }
   }
   function inside(x,z){
-    if(wing.inside(x,z)||upper.inside(x,z))return true;
+    if(wing.inside(x,z)||teaching(z).inside(x,z))return true;
     if(z>=passageZ)return z< -95.4&&Math.abs(x-X)<2.34;
     return x>299.36&&x<309.11&&z>=-125.1&&z< -115.5;
   }
   function level(x,z,feet){
-    if(z< -270)return wing.level(x,z,feet);
-    if(z< -185)return upper.level(x,z);
+    if(z< -300)return wing.level(x,z,feet);
+    if(z< -185)return teaching(z).level(x,z);
     if(inside(x,z))return floor;
     if(z>=-95.4&&z< -94.68&&Math.abs(x-X)<.92){
       const drop=floor-ground(x,z)-.081;
@@ -88,8 +91,8 @@ export function schoolDoor(S,ground,compact,internationalBase){
   // jambs. The returned undefined always delegates to estate collisions.
   function pass(x,z,eye,feet){
     if(x>338.48&&x<=341.6&&Math.abs(z+153.28)<1.24)return Math.abs(z+153.28)<.91;
-    if(z< -270)return wing.pass(x,z,eye,feet);
-    if(z< -185)return upper.pass(x,z,eye);
+    if(z< -300)return wing.pass(x,z,eye,feet);
+    if(z< -185)return teaching(z).pass(x,z,eye);
     if(room&&z>=passageZ-.08&&z< -94.91&&Math.abs(x-X)<2.54){
       const dx=Math.abs(x-X),camera=eye!=null;
       if(camera&&(eye>floor+3.07||eye<floor+.16))return false;
@@ -109,5 +112,5 @@ export function schoolDoor(S,ground,compact,internationalBase){
     if(z> -115.86)return dx<clear&&eye<floor+2.29;
     return x>299.56&&x<308.9;
   }
-  return {update,inside,level,pass,wing,upper};
+  return {update,inside,level,pass,wing,upper,high,teaching};
 }

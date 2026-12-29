@@ -33,7 +33,20 @@ for(const compact of [true,false])test('CA jamb, pupil stool and clear camera cr
     assert.ok(Math.abs(hit(.425,.49).z+7.45)<.1);
     const seat=hit(.605,.48);
     assert.ok(Math.abs(seat.x-4.15)<.21&&Math.abs(seat.y-.442)<.04,seat.toArray().join());
+    // The outlet is visible to the right in view 9. From the aisle a
+    // look down behind the open door reaches the small rubber stop.
+    const [u,h,v,a,b,lens]=wingViews[8];
+    camera.position.set(u,h,v);camera.fov=lens;camera.updateProjectionMatrix();
+    camera.rotation.set(b*Math.PI/180,-a*Math.PI/180,0,'YXZ');
+    camera.updateMatrixWorld();
+    const outlet=hit(.703,.8);
+    assert.ok(Math.abs(outlet.x-2.282)<.004&&Math.abs(outlet.y-.32)<.02);
+    camera.position.set(-.22,1.62,-7.788);
+    camera.lookAt(1.322,.05,-7.778);camera.updateMatrixWorld();
+    const stop=hit(.5,.5);
+    assert.ok(Math.abs(stop.y-.052)<.004&&Math.abs(stop.x-1.322)<.012);
     const [floor]=room.floors;
+    for(let i=0;i<=20;i++)assert.ok(floor.safe(.92,-7.26-i*.05));
     assert.ok(floor.safe(2.41,-6.91));
     assert.ok(!floor.safe(2.41,-7.35));
     assert.ok(!floor.clear(2.41,-7.45));

@@ -10,12 +10,30 @@ import {avenueTree,diagonalCone,gateFive,wicketPaving} from './gate-five.js';
 const ivory='#f4f1e5',yellow='#efb50d',red='#b73231',green='#2d5747',steel='#a6aeb0',ink='#263235';
 const up=[0,1,0],pi=Math.PI;
 const row=[.64,.93,.58];
+// Surveyed shrubs on the villa side, followed by their fitted position
+// on the wire. Keep the opening towards 十三街 between the two groups.
+const westShrubs=[
+  [-321.4,-319.29],[-317.1,-317.35],[-315.1,-315.48],[-312.7,-313.78],
+  [-310.9,-311.03],[-309.6,-309.14],[-301.1,-303.74],[-300.1,-300.39],
+  [-298,-298.36],[-296.1,-295.07],[-293.8,-293.57],[-291.6,-291.39]
+];
 
 // Clear the surveyed driveway and booth. Set nearby plants back from
 // the entrances, the lowered arm and the two walking routes.
 export function gatePlant(t){
   if(t.k!==0&&t.k!==2)return false;
   if(avenueTree(t))return false;
+  if(t.k===2&&t.x>=230.6&&t.x<=231&&t.z>=-321.4&&t.z<-289.2){
+    // Bring the existing broadleaf crowns out to the wire. Use the
+    // shaded shrub tint without changing the estate's random sequence.
+    const spot=westShrubs.find(([z])=>z===t.z);
+    if(!spot)return false;
+    t.x=231.79;t.z=spot[1];t.bendShrub=true;
+    t.s=.928+.037*Math.sin(t.z*8);
+    t.lift=.927+.061*Math.sin(t.z);
+    t.stretch=1.31+.076*Math.cos(t.z);
+    return false;
+  }
   if(t.x===247.8&&t.z===-315.6){t.z=-319.81;return false}
   if(t.x===247.7&&t.z===-301.6){t.z=-299.4;t.x=249.46;return false}
   if(t.x===232&&t.z===-401.2){t.z=-403.66;return false}
@@ -197,7 +215,6 @@ export function wireHedge(W,x,Z,end,border=gardenBorder){
   solid(Math.round((x+.27)*100)/100,(Z+end)/2,1.397,end-Z);
 }
 function gardenFence(W){
-  const {ground,sign,box,cyl}=W;
   // Continue the diamond fence south from 十六街. The taller planting
   // behind the mesh is intermittent, leaving views through to the villas.
   wireHedge(W,231.52,-390.6,-321.29,(W,x,a,b)=>{
@@ -212,13 +229,54 @@ function gardenFence(W){
   }
   wireHedge(W,231.52,-321.2,-289.2);
   discs(W,217.88,-308.51);
-  const X=232.18,z=-318.69,y=ground(X,z);
-  cyl('metal',X,y-.03,z,.059,3.15,green,9);
-  box('metal',X+.761,y+2.998,z,1.582,.069,.072,green);
-  for(const d of [.273,1.292])cyl('metal',X+d,y+2.809,z,.019,.21,green,7);
-  box('metal',X+.78,y+1.85,z,1.31,.98,.057,green);
-  sign(['学校路段','车辆慢行'],X+.78,y+2.341,z+.032,0,1.27,.939,
-    {bg:'#293a5b',fg:ivory,fill:.64,pixelsPerMetre:126,glow:.09});
+  for(const [,z] of westShrubs)clippedCrown(W,z);
+  slowBoard(W);
+}
+
+// Taller, separately clipped crowns rise above the continuous low bed.
+// The surveyed leaf instances soften the shoulders of the clipped forms.
+function clippedCrown({V,beam,ground,buf},z){
+  const x=231.79,y=ground(x,z),b=buf('hedge',x,z);
+  const stem=V(x,y+.683,z);
+  for(const side of [-1,1])beam('white',stem,V(x+.047,y+1.19,z+.31*side),.039,.053,'#6a5943');
+  beam('white',V(x-.04,y+.247,z+.046),stem,.071,.065,'#554c3a');
+  const H=1.671+.09*Math.sin(z),r=.473+.079*Math.cos(2*z);
+  const point=(i,j)=>{
+    const a=(i+.5)*Math.PI/4,u=Math.sin(a),v=Math.cos(a);
+    const w=[.56,1,.91,.54][j]+.053*Math.sin(5*a+z);
+    return [x+.292*u*w,y+[.944,1.145,H-.187,H][j]+.038*Math.sin(z+3*a),z+r*v*w];
+  };
+  const c=[.536,.769,.313],shade=[.27,.77,.96,1],uv=[[0,0],[.64,0],[.64,.58],[0,.58]];
+  for(let i=0;i<8;i++)for(let j=0;j<3;j++){
+    const a=(i+1)*Math.PI/4,v=[-.49,.09,.64][j],d=Math.sqrt(1-v*v);
+    b.quad(point(i,j),point(i+1,j),point(i+1,j+1),point(i,j+1),
+      [d*Math.sin(a),v,d*Math.cos(a)],uv,c,undefined,[shade[j],shade[j],shade[j+1],shade[j+1]]);
+  }
+  for(let i=1;i<=5;i+=2)for(const j of [0,3])
+    b.quad(point(0,j),point(i,j),point(i+1,j),point(i+2,j),j?up:[0,-1,0],uv,c);
+}
+
+// The green cantilever is visible from each direction. Both sides
+// carry the warning in the May 2017 views beside 十三街.
+function slowBoard({ground,sign,box,cyl,put,at}){
+  const x=232.18,z=-316.44,y=ground(x,z),blue='#18294e',paint='#23634e';
+  const arm=(u,r,w,c)=>put('metal',new CylinderGeometry(r,r,w,12),
+    at(x+u,y+3.435,z,0,0,pi/2),c);
+  cyl('metal',x,y-.03,z,.059,3.47,paint,12);
+  arm(.745,.059,1.572,paint);
+  arm(1.527,.062,.026,'#478b75');
+  arm(0,.072,.157,paint);
+  for(const d of [.259,1.301]){
+    cyl('metal',x+d,y+3.197,z,.012,.19,steel,8);
+    arm(d,.064,.045,green);
+    box('metal',x+d,y+3.172,z,.068,.054,.059,steel);
+  }
+  box('metal',x+.78,y+2.201,z,1.341,1.016,.052,blue);
+  for(const side of [-1,1]){
+    box('metal',x+.78,y+2.218,z+side*.027,1.307,.982,.006,ivory);
+    sign(['学校路段','车辆慢行'],x+.78,y+2.709,z+side*.033,side<0?pi:0,1.278,.953,
+      {bg:blue,fg:ivory,weight:500,fill:.52,glow:.09,pixelsPerMetre:134});
+  }
 }
 
 // Draw the yellow grid clipped to the concrete, not the raised pavement.

@@ -354,7 +354,8 @@ import {galleryMap} from './school-gallery-map.js';
 import {teachingLayer} from './school-international.js';
 import {entranceX,entranceZ,toGallery} from './international-axis.js';
 import {classX,floors,lastFloor} from './international-plan.js';
-import {upperZ} from './upper-entry.js';
+import {stairPitch} from './secondary-stair.js';
+import {secondaryLayer} from './school-teaching-walk.js';
 import {schoolDoor,schoolStart} from './school-door.js';
 import {lampDimensions} from './traffic-lighting.js';
 import {fuhuaSurface} from './fuhua-paving.js';
@@ -1488,7 +1489,7 @@ const streetView=streetVisibility(layers,[...canopyTiles,distantPalms]);
 // The scene callback runs after the camera matrices update but before
 // Three uploads the instance buffers. Also runs on stationary free look.
 S.onBeforeRender=(_renderer,_scene,camera)=>{
-  if(bm!=='ride'||camera.layers.mask===(1<<teachingLayer))return;
+  if(bm!=='ride'||camera.layers.mask===(1<<teachingLayer)||camera.layers.mask===(1<<secondaryLayer))return;
   treeView.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   sun.shadow.updateMatrices(sun);
   streetView.update(treeView,sun.shadow.getFrustum());
@@ -1766,9 +1767,9 @@ let mode='air',look={x:0,y:0},placed=false,run=false,zoom=1;
 let readyToDress=false;
 const avatar=createWalker(W,()=>readyToDress);
 S.add(avatar.root);
-for(const root of [avatar.root,sun,hemi])root.traverse(o=>o.layers.enable(teachingLayer));
-const interiors=door&&schoolInside(S,avatar,compact,door.upper);
-const currentRoom=()=>interiors?.state||door?.upper.location(player);
+for(const root of [avatar.root,sun,hemi])root.traverse(o=>{o.layers.enable(teachingLayer);o.layers.enable(secondaryLayer)});
+const interiors=door&&schoolInside(S,avatar,compact,door.teaching);
+const currentRoom=()=>interiors?.state||door?.teaching(player.z).location(player);
 const driving=driver({model:makePlayerCar({S,CARS}),nearRoad,clearFoot,blocked,
   inWater:W.inWater,ground,lift,surf,veh,trafficOffset:laneOffset});
 const dash=dashboard();
@@ -1896,7 +1897,7 @@ function walkCam(P,Q,dt){
   // A portrait viewport can otherwise frame only the walker's shoulders
   // when a desk or a wall shortens the camera arm inside a room.
   const inWing=door?.wing.inside(player.x,player.z);
-  const cover=room||inWing?1:door?.upper.cover(player.x,player.z)||0;
+  const cover=room||inWing?1:door?.teaching(player.z).cover(player.x,player.z)||0;
   const fov=rideFov+cover*15*clamp((.93-cam.aspect)/.47,0,1);
   if(lens.active){
     if(lens.place(P,Q,cam.aspect))return;
@@ -1909,7 +1910,8 @@ function walkCam(P,Q,dt){
   const framing=door&&cover<1?(1-cover)*schoolWeight(player.x,player.z)*
     clamp((Math.abs(player.x-schoolStart.x)+Math.abs(player.z+120)-6)/7,0,1):0;
   const play=lawn&&!indoor?lawn.framing(player.x,player.z):0;
-  const view=follow.follow(body,dt,walkDistance,indoor,look,cam.aspect,zoom,framing,calm,play);
+  const slope=!room&&door&&cover===1?stairPitch(body.x,body.z,body.h):0;
+  const view=follow.follow(body,dt,walkDistance,indoor,slope?{y:look.y+slope}:look,cam.aspect,zoom,framing,calm,play);
   if(cam.fov!==fov+view.widen){cam.fov=fov+view.widen;cam.updateProjectionMatrix()}
   P.set(view.x,view.y,view.z);
   const rise=framing*clamp((10-Math.hypot(player.x-318.5,player.z+153.28))/6,0,1);
@@ -2096,7 +2098,7 @@ const lowerCameras=schoolRooms.find(r=>r[0]==='lower')[4].map(([x,y,z,a,...rest]
   [309.11-z,ground(307.65,-132.36)+.464+y,-120.3+x,a+90,...rest]);
 const lens=walkCamera({$,cam,player,look,key,resetInput,language:()=>lang,bookmark,
   room:()=>currentRoom()||(door&&player.z>=-125.1&&player.z< -115.5&&door.inside(player.x,player.z)?{id:'lower'}:null),
-  cameraShots:id=>id==='lower'?lowerCameras:id==='classroom'?door.upper.shots:schoolRooms.find(r=>r[0]===id)?.[4],
+  cameraShots:id=>id==='lower'?lowerCameras:id==='classroom'?door.upper.shots:id==='ca'?door.high.shots:schoolRooms.find(r=>r[0]===id)?.[4],
   frame:()=>door&&!interiors?.state?campusFrame(player,look):null,
   draw:()=>{tick(.001);renderWorld()},
   time:()=>setTime((time+1)%3),rain:()=>setRain(!weather.enabled)});
@@ -2354,10 +2356,11 @@ function walk(dt){
   if(!inside&&walkDistance){
     const hash=currentBookmark();
     if(hash==='#school/lower'&&(player.z< -125.1||player.z> -115.5))bookmark('#walkschool');
-    // A direct link to any of the four side rooms returns through this
-    // foyer too. Retire the link when the walker reaches the lawn.
-    if(hash.startsWith('#school/')&&!door?.upper.inside(player.x,player.z)&&
-      doorFor(hash.slice(8))?.id==='upper')bookmark('#campus/upper');
+    // Side-room links also lead back to the plaza via their own wing.
+    if(hash.startsWith('#school/')&&hash!=='#school/lower'&&!door?.teaching(player.z).inside(player.x,player.z)){
+      const site=doorFor(hash.slice(8))?.id;
+      if(site==='upper'||site==='high')bookmark('#campus/'+site);
+    }
   }
   if(!inside&&door?.inside(player.x,player.z)&&player.z> -123&&player.z< -115.5)finds?.enterClass();
   if(forward<0&&walkDistance>0)finds?.backwards();
@@ -2567,9 +2570,9 @@ function visitRoom(id){
   if(trailTarget)endTrail();
   // A directory shortcut puts the walker at the same door as a visit
   // on foot. Return through that doorway to continue around campus.
-  if(id==='lower'||id==='classroom'){
+  if(id==='lower'||id==='classroom'||id==='ca'){
     interiors.release();resetInput();
-    const start=id==='lower'?{...schoolStart,z:-123.94}:door.upper.arrival();
+    const start=id==='lower'?{...schoolStart,z:-123.94}:(id==='ca'?door.high:door.upper).arrival();
     Object.assign(player,start,{tunnel:null,on:null});
     settleDoor(player);
     return;
@@ -2945,19 +2948,20 @@ function renderWorld(){
   const room=interiors?.state;
   if(room)return PO.renderRoom(room.room.scene,cam);
   const {x,z}=cam.position;
-  const upper=door?.upper.inside(x,z);
-  if(mode!=='ride'||fly||!upper&&!door?.wing.inside(x,z))return PO.render(S,sdir);
+  const section=door?.teaching(z),teaching=section?.inside(x,z);
+  if(mode!=='ride'||fly||!teaching&&!door?.wing.inside(x,z))return PO.render(S,sdir);
   // Light reflected off pale plaster and tiles replaces the lawn bounce
   // gradually. Keep the bright view back through the entrance continuous.
-  const mask=cam.layers.mask,power=hemi.intensity,k=clamp(((upper?upperZ:entranceZ)-z)/2,0,1);
+  const mask=cam.layers.mask,power=hemi.intensity,k=clamp((teaching?section.depth(z):entranceZ-z)/2,0,1);
   wingSkyBackup.copy(hemi.color);streetBounce.copy(hemi.groundColor);
   hemi.groundColor.lerp(plasterLight,.89*k);
   hemi.color.lerp(plasterLight,(time===2?.77:.37)*k);
   hemi.intensity+=((time===2?1.41:2.09)-power)*k;
-  if((upper?door.upper:door.wing).enclosed(cam))cam.layers.set(teachingLayer);
+  if((teaching?section:door.wing).enclosed(cam))cam.layers.set(teaching?section.layer:teachingLayer);
   try{PO.render(S,sdir)}
   finally{
-    door.wing.showRooms();
+    if(teaching)section.restore();
+    else door.wing.showRooms();
     cam.layers.mask=mask;
     hemi.groundColor.copy(streetBounce);hemi.color.copy(wingSkyBackup);hemi.intensity=power;
   }

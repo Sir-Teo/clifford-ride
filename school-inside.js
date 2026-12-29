@@ -29,7 +29,7 @@ function exitMat({x,z,h,y}){
   }};
 }
 
-export function schoolInside(S,avatar,compact,upper){
+export function schoolInside(S,avatar,compact,teaching){
   let state;
   function release(){
     if(!state)return;
@@ -61,9 +61,9 @@ export function schoolInside(S,avatar,compact,upper){
   }
   function leave(player,angle=Math.PI){
     const {via,outer}=state;
-    if(via&&outer.id==='upper'){
+    if(via&&teaching&&(outer.id==='upper'||outer.id==='high')){
       release();
-      return Object.assign(player,upper.arrival(via,angle));
+      return Object.assign(player,teaching(outer.z).arrival(via,angle));
     }
     if(via)return enter(outer,null,via.id,angle);
     release();
@@ -72,14 +72,14 @@ export function schoolInside(S,avatar,compact,upper){
   }
   function advance(player){
     if(!state){
-      const hall=upper?.location(player);
+      const hall=teaching?.(player.z).location(player);
       if(hall){
         const d=entering(hall.doors,hall.body);
-        if(d&&d.id!=='classroom')return enter(hall.outer,d);
+        if(d&&d.id!==openRooms[hall.id])return enter(hall.outer,d);
         return;
       }
       const d=entering(entrances,player);
-      if(d&&d.id!=='upper')return enter(d);
+      if(d&&d.id!=='upper'&&d.id!=='high')return enter(d);
       return;
     }
     const {outer,body:b,exit:e,doors}=state;
@@ -161,16 +161,16 @@ function wayBack(id,{x,y,z}){
     if(x>8.42)return z>6.89?[9.87,6.42]:[7.48,6.42];
   }
 }
-export function compass(g,{id,body:b,exit},zh){
+export function compass(g,{id,body:b,exit,stairs:onStair},zh){
   const next=wayBack(id,b);
   const e=next?{x:next[0],z:next[1]}:exit;
   const dx=e.x-b.x,dz=e.z-b.z,metres=Math.hypot(dx,dz);
   g.clearRect(0,0,264,264);g.save();g.translate(132,132);
   g.fillStyle='#163c37e8';g.beginPath();g.arc(0,0,131,0,Math.PI*2);g.fill();
   g.fillStyle='#fff6df';g.font='bold 32px sans-serif';g.textAlign='center';
-  const stairs=id==='atrium'||id==='theatre'||b.y<0;
+  const stairs=onStair||id==='atrium'||id==='theatre'||b.y<0;
   const label=id==='well'&&b.y>0?(zh?'电梯':'LIFT'):stairs?(zh?'楼梯':'STAIRS'):(zh?'通道':'PASSAGE');
-  g.fillText(next?label:zh?'出口':'EXIT',0,-4);g.font='25px sans-serif';
+  g.fillText(next||onStair&&b.x>1.41?label:zh?'出口':'EXIT',0,-4);g.font='25px sans-serif';
   g.fillText(metres.toFixed(1)+' m',0,29);
   g.rotate(Math.atan2(dx,-dz)-b.h);
   g.lineWidth=4;g.strokeStyle='#f2dfaa78';g.beginPath();g.arc(0,0,96,0,Math.PI*2);g.stroke();

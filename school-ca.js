@@ -299,7 +299,7 @@ function lesson({art,compact}){
   });
 }
 
-function teachingWall({box,panel}){
+function teachingWall({box,panel,beam,V,buf,lin}){
   const m=(...p)=>box('metal',...p);
   m(0,.923,.093,5.693,1.779,.182,rail);
   panel('study',0,1.068,.221,2.008,1.413,0,'#ffffff',crop(0,444,560,420,1152,864));
@@ -316,10 +316,22 @@ function teachingWall({box,panel}){
   // Low tiled lip with sockets at the base of the teaching wall.
   box('plain',0,0,.396,6.672,.179,.776,'#dacbb8');
   for(let i=-5;i<=5;i++)box('plain',i*.606,.179,.396,.601,.01,.759,'#e2d7c7');
-  for(const x of [.167,.29,.413]){
-    box('plain',x,.041,.79,.107,.106,.02,'#ddd1ac');
-    for(const s of sides)box('plain',x+s*.018,.081,.803,.008,.021,.009,ink);
+  // The chipped lip and two short leads at the left of the laptop, 00:29.
+  for(const x of [.25,.362,.474,.586]){
+    box('plain',x,.031,.79,.107,.106,.02,'#ddd1ac');
+    if(x>.4){
+      for(const s of sides)panel('plain',x+s*.018,.078,.802,.008,.021,0,ink);
+      continue;
+    }
+    const red=x>.3,tint=red?'#ba3723':'#47453d',z=red?.894:.856;
+    box('plain',x,.055,.819,.037,.034,.038,red?tint:rail);
+    const lead=[V(x,.071,.837),V(x,.045,z-.008),V(x-.026,.008,z),V(x-.267,.006,z+.018),V(-.49,.006,.781)];
+    for(let i=1;i<lead.length;i++)beam('plain',lead[i-1],lead[i],.009,.009,tint);
   }
+  const chip=lin('#92857a'),lip=buf('plain');
+  lip.quad([.251,.179,.786],[.439,.179,.786],[.347,.143,.786],[.273,.157,.786],[0,0,1],uv,chip);
+  lip.quad([.305,.171,.787],[.372,.164,.787],[.349,.127,.787],[.335,.142,.787],[0,0,1],uv,chip);
+  lip.quad([.251,.19,.776],[.438,.19,.776],[.302,.19,.743],[.287,.19,.754],[0,1,0],uv,chip);
   box('plain',-.547,.189,.366,1.046,.629,.581,cream);
   box('plain',-.547,.813,.366,1.11,.057,.613,'#a1846a');
 }
@@ -379,9 +391,18 @@ function pencilCase({buf,lin,box},x,z){
 
 function stationery(W){
   const {box,plane,cyl}=W;
-  for(const [x,z] of [[.643,2.36],[1.036,2.356],[2.48,5.371],[2.531,2.32],[-.969,6.874]]){
+  for(const [x,z] of [[2.48,5.371],[2.531,2.32],[-.969,6.874]]){
     box('plain',x,.752,z,.183,.006,.26,pearl);
     plane('study',x,.759,z,.181,.259,pearl,page());
+  }
+  // A loose sheet trapped under the computer rolls over the desk edge.
+  const fold=[[.444,.687,0],[.446,.725,.14],[.453,.741,.21],[.465,.75,.26],[.489,.754,.34],[.674,.754,1]];
+  for(let i=1;i<fold.length;i++){
+    const [x,y,u]=fold[i-1],[X,Y,U]=fold[i],d=Math.hypot(X-x,Y-y);
+    const map=page().map(([,v],j)=>[(937+210*(j===1||j===2?U:u))/1152,v]);
+    const q=(u,h,s)=>[u,h,2.277+.26*(u-.49)+s*.127];
+    for(const s of sides)W.buf('study').quad(q(x,y,1),q(X,Y,1),q(X,Y,-1),q(x,y,-1),
+      [s*(y-Y)/d,s*(X-x)/d,0],map,[1,1,1]);
   }
   laptop(W,.83,2.344);
   laptop(W,-2.825,3.866);
@@ -399,12 +420,22 @@ function stationery(W){
     box('plain',x,y,z,.201,.012,.263,pearl);
     plane('study',x,y+.014,z,.198,.261,pearl,page());
   }
-  for(const [x,z,c] of [[1.111,5.223,'#565a54'],[2.133,5.43,'#ac2545'],[-.661,5.438,'#bc5d19'],[-2.57,6.91,'#299b9b']]){
-    cyl('metal',x,.753,z,.039,.168,c,16);
-    cyl('metal',x,.921,z,.04,.038,cream,16,.035);
-    cyl('metal',x,.959,z,.031,.006,cream,16);
+  for(const [x,z,c,n] of [[1.111,5.223,'#565a54',16],[2.133,5.43,'#ac2545',10],[-.661,5.438,'#bc5d19',10],[-2.57,6.91,'#299b9b',10]]){
+    cyl('metal',x,.753,z,.039,.168,c,n);
+    cyl('metal',x,.921,z,.04,.038,cream,n,.035);
+    cyl('metal',x,.959,z,.031,.006,cream,n);
     box('metal',x,.912,z-.036,.015,.032,.013,rail);
   }
+  // The next desk beyond the workbook, 00:30–32.
+  cyl('metal',-1.195,.752,2.492,.034,.165,'#e55d11',10);
+  cyl('plain',-1.195,.917,2.492,.029,.026,'#952710',10);
+  box('plain',-.981,.752,2.287,.318,.017,.214,'#393738');
+  box('plain',-.993,.752,2.504,.181,.024,.089,ink);
+  plane('study',-.974,.777,2.504,.126,.085,pearl,crop(0,280,214,164,1152,864));
+  plane('plain',-1.059,.777,2.504,.035,.063,'#899184');
+  box('plain',-.695,.752,2.381,.227,.057,.298,'#4d584b');
+  box('plain',-.691,.758,2.388,.224,.045,.292,pearl);
+  box('plain',-.638,.763,2.546,.081,.004,.048,'#c5e030',-.33);
 }
 
 function stool({box,beam,V},shadow,x,z,books){
@@ -467,10 +498,11 @@ function desks(W,shadow){
     const profile=[];
     surfaces.push(profile);
     if([0,3,6,9,11,14].includes(k))bag(W,shadow,x,z,k);
-    if([0,3,4,7].includes(k)){
+    if([0,3,7].includes(k)){
       stack(W,x-.092,.752,z,k,2+k%4);
       profile.push([-.092,0,.224,.295]);
     }
+    if(k===4)profile.push([-.061,-.073,.33,.218],[.225,.021,.23,.314],[-.075,.144,.181,.089],[-.275,.132,.074,.074]);
     if([1,8,11,15].includes(k))profile.push([0,0,.37,.245]);
     if(k===5||k===13)profile.push([0,0,.45,.288]);
     if(k===10)profile.push([.01,-.139,.23,.136],[.274,-.157,.102,.108]);
@@ -481,7 +513,7 @@ function desks(W,shadow){
     }
     if(k%3===0||k===8){
       box('plain',x,.614,z+.211,.389,.049,.078,pearl);
-      box('plain',x,.664,z+.215,.407,.023,.077,paint[k%8]);
+      box('plain',x,.664,z+.215,.407,.023,.077,k===8?'#203d87':paint[k%8]);
     }
   }
   art('ash',640,432,(g,w,h)=>{

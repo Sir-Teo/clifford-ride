@@ -15,15 +15,36 @@ panels.push([352.035,-529.43,0],[352.035,-526.5,3]);
 const barriers=Array.from({length:9},(_,j)=>-522.62+2.28*j);
 
 const pole=[252.31,-488.74],cart=[269.28,-450.23];
+// South of the stepped stand, the low parapet carries on past a pair of bins.
+const parapet=[253.61,-427,.26,12],bins=[254.06,-430.91,.59,1.22];
 const cones=Array.from({length:9},(_,i)=>[268.89,-488.9+i*2.11]);
 cones.push([269.12,-451.73],[269.64,-451.57],[269.24,-449.02]);
 
 export function panelBlocks(block){
+  block(...parapet);
+  block(...bins);
   block(...pole,.52,.52);
   block(...cart,.73,1.59);
   for(const p of cones)block(...p,.31,.31);
   for(const [x,z] of panels)block(x+.193,z,.461,2.864);
   for(const z of barriers)block(352.249,z,.422,2.198);
+}
+
+export function standBins({box},y){
+  const [x,z,w,d]=parapet,[X,Z,W,D]=bins,metal='#3c4143';
+  box('plain',x,y-.05,z,w,1.21,d,'#edece3');
+  box('white',x,y+1.16,z,w+.05,.07,d,'#fffdf0');
+  for(let j=-6;j<=6;j+=2)box('metal',x,y+1.23,z+j,.041,.265,.041,'#c4c5c0');
+  box('metal',x,y+1.49,z,.049,.052,d,'#e4e3de');
+  box('metal',X,y-.04,Z,W,.1,D,metal);
+  box('metal',X,y+.9,Z,W,.088,D,metal);
+  for(const s of [-1,1]){
+    const u=Z+s*.29;
+    box('metal',X,y+.06,u,.51,.688,.54,s<0?'#903433':'#ae4242');
+    box('metal',X,y+.748,u,.507,.152,.53,'#22292d');
+    box('white',X+.258,y+.337,u,.013,.174,.167,'#eeeada');
+  }
+  box('metal',X,y+.06,Z,.536,.84,.048,metal);
 }
 
 function artwork({mats,cv,tx}){

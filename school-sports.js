@@ -7,7 +7,7 @@ import {vergeSprays} from './xueyuan-planting.js';
 import {plantBend} from './school-bend.js';
 import {sportsDay,shadeShelters} from './school-sports-day.js';
 import {skippingStation,shadeStation} from './school-skipping.js';
-import {sportsPanels,westField,shadeWestField} from './school-sports-panels.js';
+import {sportsPanels,westField,shadeWestField,standBins} from './school-sports-panels.js';
 import {paintedCourt,sideline} from './school-court-walk.js';
 import {northBend,returnWalks} from './school-north-bend.js';
 
@@ -475,8 +475,7 @@ function standRail({box,buf,lin},y,{start,end}){
   const colours=['#ea5c55','#edc554','#6da6c6','#e56386','#acd096'];
   for(let i=0;i<=n;i++){
     const Z=start+.13+(d-.26)*i/n;
-    box('metal',x,y+3.084,Z,.048,.276,.048,white);
-    box('metal',x,y+3.411,Z,.028,2.09,.028,'#b0a598');
+    box('metal',x,y+3.084,Z,.038,2.417,.038,'#c2bbb0');
     const cloth=buf('white',x,Z),c=lin(colours[i%colours.length]);
     const tail=.09*Math.sin(i*1.83),drop=.14*Math.cos(i*2.1),drift=.135*Math.cos(i*1.21);
     const point=(u,v,w)=>[x+u,y+v,Z+w];
@@ -488,8 +487,17 @@ function standRail({box,buf,lin},y,{start,end}){
   }
 }
 
+function standFace({buf,lin},m,colour,a,b,c,d){
+  const p=new Vector3(...a),u=new Vector3(...b).sub(p),v=new Vector3(...d).sub(p);
+  const n=u.cross(v).normalize().toArray();
+  // Keep the tile pitch constant even on the tapering end wall.
+  const uv=[a,b,c,d].map(([x,y,z])=>[(n[0]?z:x)/3,(n[1]?z:y)/3]);
+  buf(m,a[0],a[2]).quad(a,b,c,d,n,uv,lin(colour));
+}
+
 // Two dark windows face the lanes. The doors and returns face the opening.
-function standBooth({box},y,{x,w,booth:z,side:s}){
+function standBooth(env,y,{x,w,booth:z,side:s}){
+  const {box}=env;
   const face=x+w/2,end=z-s*2.25;
   box('plain',x,y-.05,z,w,3.29,4.5,'#efede3');
   box('plain',x,y-.043,z,w+.048,.24,4.542,'#aca99d');
@@ -515,19 +523,60 @@ function standBooth({box},y,{x,w,booth:z,side:s}){
   box('metal',x+.926,y+3.598,z,.62,1.04,.73,steel);
   box('metal',x+1.25,y+3.642,z,.035,.942,.653,'#161d24');
   box('metal',x+1.12,y+3.598,end+s*.29,.15,.159,.15,steel);
+  // Flared fittings in the sports day pan, facing along each straight.
+  for(const t of [-1,1]){
+    const point=(u,v,r)=>[x+.926+u*r*t,y+4.045+v*r,z+t*(.18+r*4)];
+    const rim=[[1,1],[-1,1],[-1,-1],[1,-1]];
+    for(let j=0;j<4;j++){
+      const a=rim[j],b=rim[(j+1)%4];
+      standFace(env,'white','#34393b',point(...a,.045),point(...b,.045),point(...b,.18),point(...a,.18));
+    }
+    standFace(env,'white','#101517',...rim.map(p=>point(...p,.18)));
+  }
+}
+
+// Enclosed by the tiers or the end wall. Only treads and risers are exposed.
+function standStairs(env,y,z){
+  for(let j=0;j<10;j++){
+    const x=257.225-j*.375,h=y+.205+j*.185;
+    const a=[x,h,z-1],b=[x,h,z+1],l=j?h-.185:y-.05;
+    standFace(env,'plain','#c8c6bf',[x,l,z-1],a,b,[x,l,z+1]);
+    standFace(env,'plain','#e4e2db',a,[x-.375,h,z-1],[x-.375,h,z+1],b);
+  }
+}
+
+function standEnd(env,y,z){
+  const x=253.72,X=257.225,top=y+3.01,h=y+1.16;
+  const edge=Z=>[[x,y-.05,Z],[X,y-.05,Z],[X,h,Z],[x,top,Z]];
+  const front=edge(z),back=edge(z-.2);
+  standFace(env,'plain','#eeece3',...front);
+  standFace(env,'plain','#eeece3',back[1],back[0],back[3],back[2]);
+  standFace(env,'plain','#eeece3',back[1],back[2],front[2],front[1]);
+  const a=[x,top,z-.1],b=[X,h,z-.1];
+  rod(env,a,b,.22);
+  for(const t of [.02,.5,.98]){
+    const H=top-(top-h)*t;
+    env.box('metal',x+(X-x)*t,H,z-.1,.044,.36,.044,white);
+  }
+  rod(env,[253.61,top+.37,z-.1],[X,h+.37,z-.1],.052);
+  standBins(env,y);
 }
 
 function westStand(env,y){
   const {box}=env;
   for(const bank of westBanks){
-    const {start,end,stairs}=bank;
-    for(const [a,b] of [[start,stairs-1],[stairs+1,end]])for(let i=0;i<5;i++){
+    const {start,end,stairs,side}=bank;
+    const south=side>0;
+    for(const [a,b] of [[start,stairs-1],[stairs+1,south?end-2.2:end]])for(let i=0;i<5;i++){
       const x=256.85-i*.75;
       box('plain',x,y-.05,(a+b)/2,.75,.44+i*.37,b-a,i%2?'#dad9d4':'#cfceca');
       box('white',x+.34,y+.39+i*.37,(a+b)/2,.08,.03,b-a,white);
     }
-    for(let j=0;j<10;j++)
-      box('plain',257.0325-j*.375,y-.05,stairs,.375,.255+j*.185,1.98,'#c7c5c0');
+    standStairs(env,y,stairs);
+    if(south){
+      standStairs(env,y,end-1.2);
+      standEnd(env,y,end);
+    }
     standRail(env,y,bank);
     standBooth(env,y,bank);
   }

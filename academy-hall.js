@@ -1,3 +1,4 @@
+import {highX,highZ,highY} from './secondary-stair.js';
 import {courtWalk} from './school-court-walk.js';
 import {recreationApron,gateWalk,gymDoorZ} from './school-apron.js';
 import {southPaving} from './international-plaza.js';
@@ -503,7 +504,7 @@ function westPortico(W){
 // entrance glazing use the language of the south and west facades.
 function teachingForecourt(W,t){
   gateWalk(W);
-  const X=306.75;
+  const X=highX;
   southPaving(W);
   const height=t.top-t.lo;
   for(const [x,z,u,v,count] of [[333.4,-289,323,-288,2],[323,-288,310.5,-291.5,3],
@@ -526,15 +527,21 @@ function teachingForecourt(W,t){
     block(0,-.72,.038,length,.81,.114,plinth);
     block(0,height-.79,.316,length+.22,.212,.794,white);
   }
-  const y=W.ground(X,-284.1)+.045;
-  const {block,pane}=facade(W,X,y,-284,Math.PI);
+  const y=highY(W.ground);
+  const {block,pane}=facade(W,X,y,highZ,Math.PI);
   const H=t.top-y;
-  pane(0,0,6.28,3.46,.152,true);
-  block(0,.113,.167,2.05,2.211,.025,'#425257','metal');
-  for(let j=-3;j<=3;j++)block(1.04*j,0,.19,.079,3.48,.094,grey,'metal');
-  for(const h of [.079,.87,2.38,3.35])block(0,h,.196,6.32,.074,.098,sash,'metal');
+  // Keep the top lights and fixed side panels. The central opening
+  // looks straight into the stair lobby from 小广场.
+  pane(0,2.41,6.28,1.05,.152,true);
+  block(0,2.38,.196,6.32,.074,.098,sash,'metal');
+  block(0,3.35,.196,6.32,.074,.098,sash,'metal');
+  block(0,2.39,.19,.079,1.09,.094,grey,'metal');
+  block(0,.002,.129,2.04,.018,.35,stone);
   for(const s of [-1,1]){
-    block(.121*s,.985,.283,.045,.416,.099,ink,'metal');
+    pane(s*2.079,0,2.107,2.414,.152,true);
+    for(let j=1;j<=3;j++)block(1.04*j*s,0,.19,.079,3.48,.094,grey,'metal');
+    for(const h of [.079,.87])block(2.084*s,h,.196,2.12,.074,.098,sash,'metal');
+    block(1.014*s,0,.03,.107,2.412,.434,sash,'metal');
     block(2.598*s,.193,.249,.915,1.84,.044,'#6c8588','metal');
     for(const h of [.162,1.19,2.16])block(2.598*s,h,.29,1.01,.041,.051,sash,'metal');
     block(3.58*s,-.2,7.399,.42,H+.23,.396,white);
