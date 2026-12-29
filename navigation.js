@@ -1,3 +1,4 @@
+import {clubZebraRoad,clubZebraDrop} from './office-landing.js';
 import {villaMargins,villaPaved} from './fuyi-verge.js';
 import {laneWidth} from './kornville-lane.js';
 import {canReverse} from './road-direction.js';
@@ -76,7 +77,7 @@ export function roadLift(roadH,x,z,height){
     const d=segmentDistance(x,z,a,b,r.widths?projection:null);
     const half=(r.widths?laneWidth(projection[1]):r.w)/2;
     if(d<half)deck=Math.max(deck,height(r.c));
-    else if(r.s&&(villa?villaPaved(villa,d-half):d<half+2.1))walk=Math.max(walk,height(r.c)+.11);
+    else if(r.s&&(villa?villaPaved(villa,d-half):d<half+2.1))walk=Math.max(walk,height(r.c)+.11-(clubZebraRoad(r)?clubZebraDrop(x,z):0));
   }
   return deck||walk;
 }

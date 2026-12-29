@@ -1,3 +1,4 @@
+import {clubZebraRoad,clubZebraDrop,clubZebraStations} from './office-landing.js';
 import {joinKangyiApproach} from './kangyi-apron.js';
 import {Buf as MeshBuffer,lin} from './mesh-buffer.js';
 import {villaVergePlan,villaMargins,villaOffset} from './fuyi-verge.js';
@@ -1069,7 +1070,8 @@ function outerStep(i,d){
   return (i===224&&D?.qiWest?.parallel?parkingStep(d):0)||(D?.fuyiCourt?courtStep(i,d):0);
 }
 function ribbon(m,r,cols,yo,uv,shut){
-  const base=ribbonStations(r,0,r.len),stations=shut&&D.qiWest?turnStations(r,base):base,surface=m==='road'||m==='lane';
+  const ramp=m==='pave'&&cols[0][0]>0&&clubZebraRoad(r);
+  const all=ribbonStations(r,0,r.len),base=ramp?clubZebraStations(r,all):all,stations=shut&&D.qiWest?turnStations(r,base):base,surface=m==='road'||m==='lane';
   const batch=buf(m,...r.p[0]),first=batch.nv,start=batch.ni;
   const path=!surface&&r.c>=8;
   const bends=path&&pathBends(r,stations);
@@ -1099,7 +1101,7 @@ function ribbon(m,r,cols,yo,uv,shut){
       const x=bend?bend[0][0]+fraction*(bend[1][0]-bend[0][0]):q[0]-tz*offset*mi;
       const z=bend?bend[0][1]+fraction*(bend[1][1]-bend[0][1]):q[1]+tx*offset*mi;
       const u=walk?walk+(path?o:Math.abs(o)-r.w/2-(r.c===7?.08:1.135)):surface?offset:x*uv;
-      const i=batch.v(x,ground(x,z)+(y===yo?y-(verge&&drop===.15?.33:drop):y),z,0,1,0,east?u+east[1]:u,surface||walk?d:z*uv,c[0],c[1],c[2]);
+      const i=batch.v(x,ground(x,z)-(ramp?clubZebraDrop(x,z):0)+(y===yo?y-(verge&&drop===.15?.33:drop):y),z,0,1,0,east?u+east[1]:u,surface||walk?d:z*uv,c[0],c[1],c[2]);
       if(surface)batch.C[i*4+3]=profile;
     }
     // Both carriageways and the flat crossover already provide
@@ -1436,14 +1438,15 @@ function kerbs(bays,compact){
     const base=compact&&!garden?ribbonStations(r,0,r.len):null;
     const stations=base&&D.qiWest?turnStations(r,base):base;
     for(const s of[-1,1]){
-      const cuts=garden?gardenKerbSamples(r,s,compact):stations??
+      const ramp=s>0&&clubZebraRoad(r);
+      const cuts=ramp?clubZebraStations(r,Array.from({length:n+1},(_,i)=>r.len*i/n)):garden?gardenKerbSamples(r,s,compact):stations??
         (s>0&&D.fuyiCourt?stopKerbs(r,n):null);
       let p0=null,w0=null,previous=0;
       for(let i=0;i<=(cuts?cuts.length-1:n);i++){
         const d=cuts?cuts[i]:r.len*i/n,q=at(r,d),e=at(r,Math.max(0,d-.4)),f=at(r,Math.min(r.len,d+.4));let tx=e[2]+f[2],tz=e[3]+f[3];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
         const mitre=compact?Math.min(1.6,1/Math.max(.5,tx*f[2]+tz*f[3])):1;
         const h=(r.widths?laneWidth(q[0]):r.w)/2,extra=s>0?outerStep(r.i,d):0;
-        const P=(o,yy)=>{const x=q[0]-tz*(o+extra)*s*mitre,z=q[1]+tx*(o+extra)*s*mitre;return[x,ground(x,z)+yy,z]},k=P(h+.08,0);
+        const P=(o,yy)=>{const x=q[0]-tz*(o+extra)*s*mitre,z=q[1]+tx*(o+extra)*s*mitre;return[x,ground(x,z)+yy-(ramp&&yy>y?clubZebraDrop(x,z):0),z]},k=P(h+.08,0);
         // The bus apron crosses the pavement at the boarding bays.
         const driveway=(terminal&&r.i===722&&s===1&&d>11.8&&d<58.9)||(D.equ&&!r.s&&(r.i===651||r.i>=673&&r.i<=682))||
           (D.aqu&&!r.s&&aquStreet(r.i,k[0]))||

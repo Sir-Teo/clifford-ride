@@ -1,6 +1,6 @@
 # 祈福集团中心 · West banking frontage
 
-[Look northeast from the junction](../index.html#survey/590/-897/43/28/76/1.7) or [stand under the canopy](../index.html#survey/627.2/-924/25/9/70/1.8). Select night with **T** to compare the contributed Photo 3. The southwest corner of the office tower is identifiable from the projecting podium, palms, four signal heads and bank roundel.
+[Look northeast from the junction at night](../index.html?time=night#survey/590/-897/41/30/71/1.7) or [stand under the canopy](../index.html#survey/627.2/-924/25/9/70/1.8). The projecting podium, palms, four signal heads and bank roundel identify the southwest corner of the office tower in the contributed Photo 3.
 
 The [26 January 2021 slip-road view](https://map.baidu.com/@12617200.82,2612346.07,19z#panoid=09004800122101261342256135A&panotype=street&heading=57) resolves the Chinese and English Bank of China sign, red sill and glass doors. Look at the [bank sign and ribs](https://mapsv0.bdimg.com/?qt=pdata&pos=3_13&z=5&sid=09004800122101261342256135A&from=PC), the [paving bands](https://mapsv0.bdimg.com/?qt=pdata&pos=4_13&z=5&sid=09004800122101261342256135A&from=PC) and the [return around the corner](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800122101261342256135A&from=PC). The adjoining blue sign is partly obscured. Its tenant remains unidentified.
 
@@ -13,3 +13,11 @@ The model fits the bank to the break between the existing planting beds. Canopy 
 Follow the bank canopy south, turn east around the podium and walk past both [convention entrances](../index.html#survey/656.85/-912.3/0/0/70/1.7). Return to the zebra west of door 7. The landing rises from the 8 cm granite apron to the 26 cm sidewalk through the gap in the planting. The 2 m run and flared sides are an interpolation between the game's existing surfaces. No survey establishes the actual slope.
 
 A continuous sprint from (628.36, −944) via the main doors at (671.95, −916.31) crossed both carriageways at x = 656.85 to the opposite pavement at z = −892.6 and returned to the bank. Desktop Chromium in both profiles and compact WebKit at 390 × 844 at night completed the route with the same walker. The largest height change in a 50 ms step fell from 22.7 cm at the north landing to 11.0 cm at the existing south kerb. The landing adds ten triangles to the existing paving batch.
+
+### Club-side landing
+
+The [26 January 2021 view across the stripes](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800122101261333429425A&from=PC) shows the kerb falling away beside a green cone. The [reverse angle](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800122101261333411545A&from=PC) confirms the slope. The [raised return](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800122101261333429425A&from=PC) separates it from the driveway. The old 11 cm step was the standard street profile carried across this opening.
+
+Road 724 now drops only at that south landing. The 3.36 m low section, 84 cm flares and 10.5 cm drop are estimates. The existing warning tiles follow the slope in full detail. Four extra sections in the sidewalk add 24 triangles in compact and 40 in full. Neither the carriageways nor the median changed.
+
+Repeating the bank and convention round trip across both roads in all three configurations brought the maximum height change per 50 ms step to 6.9 cm, now at the north road edge. The return to the club pavement remained clear.

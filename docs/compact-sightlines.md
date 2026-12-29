@@ -44,3 +44,24 @@ The comparison used a fixed seed, Chromium at 1032 × 632, a refreshed shadow ma
 | [1488.7, 461.8](../index.html#survey/1488.7/461.8/270/0/68/1.8) | 1,759 → 1,645 | 5,078,620 → 3,528,837 |
 
 Seventeen of 18 PNG comparisons matched exactly, including all four above. The [western hill](../index.html#survey/-1131.6/814.2/64/-6/67/1.85) differed at two pixels out of 652,224. The lake entrance fell from 4,442,587 to 3,488,458 triangles. The school plaza fell from 2,450,925 to 2,259,953. Distant streets seen across the estate still cost several million triangles. These counters do not predict frames per second on a phone.
+
+## The view through the garden gates
+
+The 迎风阁 grille has open ironwork. The camera can see through the garden towards the next row of towers. The renderer now fills spare slots in the existing 14-wall list with narrower or more distant opaque walls from the same grid search, up to 270 m away. The original near walls keep priority. A group is skipped only when a single opaque panel hides its entire bounding box. The [wall tests](../tests/wall-view.test.mjs) cover an exposed edge, a group in front of the wall, a camera turn and a full list of nearer walls.
+
+With a fixed camera, seed and shadow refresh, all 24 compact Chromium frame pairs at 1032 × 632 had identical RGB pixels. Seven views submitted fewer triangles. The other 17 were unchanged. A split draw can add a few calls. Here are the counts from a separate compact WebKit run at 624 × 832 on the same scenery, changing only the wall selection.
+
+| View | Draw calls before → after | Triangles before → after |
+| --- | ---: | ---: |
+| [East through the gold grille](../index.html#survey/-1105/372.4/89/0/39/1.57) | 648 → 648 | 2,155,114 → 2,141,669 |
+| [Turn towards the pool](../index.html#survey/-1105/372.4/74/0/39/1.57) | 935 → 936 | 2,542,187 → 2,478,550 |
+| [Across the zebra](../index.html#survey/-1117/334.6/90/-2/65/1.82) | 1,041 → 1,045 | 3,057,287 → 2,936,906 |
+| [Palms and roofs](../index.html#survey/-1116.3/351.4/89/22/66/1.58) | 996 → 992 | 2,928,402 → 2,902,176 |
+| [Lake entrance](../index.html#survey/277/872/2/-7/72/2.5) | 1,312 → 1,307 | 3,011,375 → 2,964,153 |
+| [School plaza](../index.html#survey/307.65/-135/0/2/67/1.68) | 648 → 647 | 1,628,437 → 1,616,473 |
+
+These counters include the whole scene. Walking along the pavement gives a different view from looking east through the grille. The crossings still cost millions of triangles on the longer sight lines. Device frame rates remain unmeasured.
+
+### Download check for the three street photos
+
+Using the same Pages packaging and gzip settings as the previous photo pass (6e1f371), the two JavaScript files loaded on startup grew from 2,999,008 to 3,004,410 bytes combined. The packed world stayed at 841,318 bytes compressed. The increase is 5,402 bytes. The mobile WebKit and desktop Chromium checks both opened directly into the 3D world and neither requested the 2D bundle. The figures cover JavaScript and world data only.

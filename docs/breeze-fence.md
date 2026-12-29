@@ -1,6 +1,6 @@
 # The gold grille on 祈福迎风中街
 
-[South garden walk](../index.html#survey/-1105/372.4/89/0/39/1.57) · [North garden walk](../index.html#survey/-1105/280.6/89/0/40/1.57)
+[South garden walk](../index.html#survey/-1105/372.97/89/0/39/1.57) · [North garden walk](../index.html#survey/-1105/280.6/89/0/40/1.57)
 
 Photo 1 from the three-image street sign set shows a gold diamond with a curled bird below three petals. Black diagonal bars leave the centre open, and short rectangular returns meet the uprights. The pink piers have pale horizontal bands and a cap that flares out above the top band. The clipped planting in front has a dark green back, a narrow grey-green middle and a low yellow-green edge.
 
@@ -14,4 +14,6 @@ Photo 1 from the three-image street sign set shows a gold diamond with a curled 
 
 The new profile repeats on the fixed panels next to the two entrances. The folded gates, bollards, collision boundaries and openings retain their original layout. The panel dimensions, the number of bars, colours and changes in planting height are estimates. Each grille uses 72 metal strips with a quad on each side, plus two horizontal bars. Its metal and stone reuse existing materials. No photograph ships with the game.
 
-Both garden openings were walked in and out in full Chromium and compact WebKit at 390 × 844. The largest measured height change was under 1.7 cm and the same walker remained active. Looking across the southern grille from the footway, the WebKit frame took 249 draws and 799,676 triangles for the whole scene.
+The planting along the street has a rounded yellow-green border curling down beside the paths, a sage shoulder and a taller green back. Four runs share one hedge material. Each run follows the grade at the piers and shares a cross section between adjacent bays. The planting uses 858 triangles, down from 900 with three box-shaped rows.
+
+Both garden openings were walked in and out in full Chromium and compact WebKit at 390 × 844. The largest measured height change was under 1.7 cm and the same walker remained active. Facing south along the footway, the WebKit frame took 249 draws and 799,634 triangles. The [east-facing view through the grille](compact-sightlines.md#the-view-through-the-garden-gates) includes the towers and a much longer stretch of the estate.

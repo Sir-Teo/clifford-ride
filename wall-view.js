@@ -94,10 +94,10 @@ export function wallView(renderer,scene,camera){
     for(const p of walls){
       const {mesh,x,z,c,s,w,h,y,face}=p;
       const dx=eye.x-x,dz=eye.z-z,d=-s*dx+c*dz;
-      if(Math.abs(d)<near+.17||Math.abs(d)>190||d*face<0&&mesh.material.side!==T.DoubleSide)continue;
+      if(Math.abs(d)<near+.17||Math.abs(d)>270||d*face<0&&mesh.material.side!==T.DoubleSide)continue;
       const u=c*dx+s*dz,ax=Math.max(0,-u,u-w),ay=Math.max(0,y-eye.y,eye.y-y-h);
       const score=Math.min(w,h*2)/(Math.abs(d)+2*ax+2*ay);
-      if(score<.085||ax>157||ay>20)continue;
+      if(score<.045||ax>157||ay>20)continue;
       // Drop walls wholly behind the camera.
       const rear=m[2]*x+m[6]*y+m[10]*z+m[14]+Math.min(0,m[6]*h)+Math.min(0,(c*m[2]+s*m[10])*w);
       if(rear> -camera.near-.02)continue;
@@ -108,7 +108,11 @@ export function wallView(renderer,scene,camera){
       const width=Math.abs(m[0]*c+m[8]*s)*w;
       const off=Math.max(0,Math.abs(screenX)-width*.5);
       if(off>(depth+w*.5+h*.5)/projection[0])continue;
-      p.score=score/(1+off/Math.max(1,depth));
+      // Looking east through the Breeze gardens, part of the second
+      // row fits inside the same grid search. Use spare slots for those
+      // walls. Their score stays below 1 (width <= 132, distance > 190
+      // or score < .085), so they cannot displace the nearer shortlist.
+      p.score=(score>=.085&&Math.abs(d)<=190?1:0)+score/(1+off/Math.max(1,depth));
       let k=candidates.length;
       if(k===limit&&p.score<=candidates[k-1].score)continue;
       if(!mesh.visible||mesh.parent!==scene||!mesh.layers.test(camera.layers)||

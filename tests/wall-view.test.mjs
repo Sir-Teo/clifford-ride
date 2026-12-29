@@ -56,6 +56,23 @@ test('a distant facade hides only complete bounds and releases them on a turn',(
   assert.ok(hidden(covered,view()));
 });
 
+test('a second row can use spare slots without displacing a nearer facade',()=>{
+  const {scene,view}=wall({x:6,z:-212,halfHeight:15});
+  const target=volume(0,0,-268);
+  assert.ok(hidden(target,view()));
+  assert.ok(!hidden(volume(8,0,-268),view()));
+  assert.ok(!hidden(volume(0,0,-208),view()));
+  // This wall would win on projected width alone.
+  scene.add(wall({x:58,z:-210,halfHeight:70}).mesh);
+  for(let i=0;i<14;i++){
+    const {mesh}=wall({x:5,z:-40-i});
+    scene.add(mesh);
+  }
+  const selected=view();
+  assert.equal(selected.length,14);
+  assert.ok(selected.every(p=>hidden(volume(0,0,-64),[p])));
+});
+
 test('cutouts, sloping corners, backfaces and clipped panels cannot hide the view',()=>{
   for(const options of [{tilt:.1},{reverse:true},{type:'cloth'},{material:{alphaTest:.4}},
     {material:{depthWrite:false}},{material:{transparent:true}}])assert.equal(wall(options).view().length,0);

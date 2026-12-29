@@ -1,7 +1,7 @@
 // Two neighbouring entrances, the 迎风阁 shelter and fire accesses.
 // Road 22 runs west between the booths. See docs/breeze-street.md.
 import {breezePlate} from './breeze-plate.js';
-import {breezePanel,breezePier} from './breeze-fence.js';
+import {breezePanel,breezePier,breezeHedge} from './breeze-fence.js';
 import {breezeMonuments} from './breeze-signs.js';
 import {straightAhead,speed20} from './aqu-corner.js';
 import {boxes,corner,gardenGates,landings,rows} from './breeze-kerb.js';
@@ -164,14 +164,12 @@ function gardens(W,kit){
   // follow the slope so that no iron panel floats above the bank.
   for(const [l,r] of [[.46,11.2],[18.4,42.42],[51.28,103.2],[110.4,130.8]]){
     const n=Math.round((r-l)/4.3),w=(r-l)/n;
+    breezeHedge(W,apron(W,l,verge-1.07),n,w);
     for(let i=0;i<n;i++){
       const d=l+w*i;
       if(i||l!==18.4&&l!==110.4)post(W,d,verge);
       grille(W,d+w/2,verge,w-.56,false);
-      const {floor,block,solid}=apron(W,d+w/2,verge-1.07);
-      block(0,0,floor(0,0)-.39,w+.02,1.147,1.043,'#95af69','hedge');
-      block(0,-.678,floor(0,-.678)-.218,w+.018,.724,.39,'#7f9187','hedge');
-      block(0,-1.134,floor(0,-1.134)-.233,w+.018,.522,.616,'#cad66c','hedge');
+      const {solid}=apron(W,d+w/2,verge-1.07);
       solid(0,0,w,1.043);
     }
     if(r!==11.2&&r!==103.2)post(W,r,verge);

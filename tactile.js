@@ -1,3 +1,4 @@
+import {clubZebraRoad,clubZebraDrop} from './office-landing.js';
 import {westZebra} from './qingyi-west.js';
 import {jointZebra} from './qingyi-junction.js';
 import {qiRoad,qiZebra} from './qingyi-south.js';
@@ -143,7 +144,7 @@ export function warningStrip(road,d,side,cut,blocked){
   for(const u of [-1.5,1.5])for(const v of [.3,.6])if(blocked(...point(u,v)))return;
   const vertex=(u,v)=>{
     const [X,Z]=point(u,v);
-    return [X,plane(u,v)+roadY(road.c)+.12,Z];
+    return [X,plane(u,v)+roadY(road.c)+.12-(clubZebraRoad(road)?clubZebraDrop(X,Z):0),Z];
   };
   return [vertex(-1.5,.3),vertex(-1.5,.6),vertex(1.5,.6),vertex(1.5,.3)];
 }

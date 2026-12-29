@@ -23,9 +23,11 @@ export function breezePanel({buf,lin},{a,at,floor,block,solid},w){
       line(e,side*(.91-.27*i),side*m,.91*side);
       line(e,-side*(.91-.27*i),side*m,-.91*side);
     }
-    // Tie all four tips to the side lattice. Leave the centre open.
+    // On the wider bays the diagonal reaches the top/bottom rail
+    // before it reaches the side lattice.
+    const reach=Math.min(.91,Math.abs(e)-.626);
     for(const h of [-1,1]){
-      line(.626*side,0,e,h*(Math.abs(e)-.626));
+      line(.626*side,0,side*(.626+reach),h*reach);
       line(0,.626*h,side*.284,.91*h);
       line(.626*side,0,0,.626*h,.048,bright,-.03);
     }
@@ -56,4 +58,44 @@ export function breezePier({buf,lin},{at,floor,block,solid}){
   }
   block(0,0,y+2.55,1.04,.035,1.04,cream,'plain');
   solid(0,0,.73,.73);
+}
+
+// From the pavement inwards, Photo 1 shows a light rolled edge, a
+// blue-green shoulder and the taller clipped hedge below the ironwork.
+// The vertex colour modulates the dark leaves of the shared hedge map.
+const lime=[1.99,1.68,1.07],sage=[1.32,.91,1.98],green=[1.28,1.23,1.49];
+const profile=[[-1.44,-.28],[-1.413,.081],[-1.344,.17],[-1.241,.234],[-1.093,.256],
+  [-.997,.245],[-.871,.392],[-.761,.483],[-.582,.535],[-.46,.688],
+  [-.344,.763],[.346,.779],[.486,.72],[.521,-.31]];
+export function breezeHedge({buf},{at,floor,a},n,w){
+  const [x,,z]=at(0,0,0),mesh=buf('hedge',x,z),s=Math.sin(a),c=Math.cos(a);
+  // The pale border rolls down into the darker bed beside each path.
+  const section=u=>profile.map(([t,h])=>{
+    const turn=u===0||u===n*w?Math.max(0,-t-.56):0;
+    const b=t+.44*turn;
+    return at(u,b,floor(u,b)+h-.198*turn);
+  });
+  let A=section(0);
+  for(let i=0;i<n;i++){
+    const B=section((i+1)*w);
+    let v=0;
+    for(let j=1;j<A.length;j++){
+      const [t,h]=profile[j-1],[T,H]=profile[j],dt=T-t,dh=H-h,l=Math.hypot(dt,dh);
+      const tone=j<=5?lime:j<=8?sage:green;
+      const normal=[-s*dh/l,dt/l,-c*dh/l];
+      const u=i*w*1.48,U=(i+1)*w*1.48,V=v+l*1.48;
+      mesh.quad(A[j-1],A[j],B[j],B[j-1],normal,[[u,v],[u,V],[U,V],[U,v]],tone);
+      v=V;
+      // Close only the exposed ends. The joints between bays share a ring.
+      for(const side of [-1,1]){
+        if(side<0?i!==0:i!==n-1)continue;
+        const row=side<0?A:B;
+        const low=p=>[p[0],p[1]-1.18,p[2]];
+        const q=[row[j-1],row[j],low(row[j]),low(row[j-1])];
+        if(side<0)q.reverse();
+        mesh.quad(...q,[side*c,0,-side*s],q.map(([x,y,z])=>[1.48*(s*x+c*z),1.48*y]),tone);
+      }
+    }
+    A=B;
+  }
 }

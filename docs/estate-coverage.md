@@ -6,7 +6,7 @@ This pass covers the 24 named housing and commercial polygons of Clifford Estate
 
 | Photo | In-game view | What the evidence supports |
 | --- | --- | --- |
-| 1 | [Gold grille on the south walk](../index.html#survey/-1105/372.4/89/0/39/1.57) | [Two garden entrances](breeze-fence.md) share the diamond motif. The individual panel is uncertain. |
+| 1 | [Gold grille on the south walk](../index.html#survey/-1105/372.97/89/0/39/1.57) | [Two garden entrances](breeze-fence.md) share the diamond motif. The individual panel is uncertain. |
 | 2 | [祈福迎风中街](../index.html#survey/-1106.68/354.7/113/31/47/1.21) | [The two 晋景路 arrows](breeze-plate.md) follow the photograph. The post sits among the palms based on the roofline behind them. |
 | 3 | [West elevation at night](../index.html?time=night#survey/590/-897/41/30/71/1.7) | The [tower](office.md) above the [bank and four signals](office-bank.md) matches two dated street views. The night colours come from the photograph. |
 
