@@ -45,6 +45,8 @@ import {mingjiaBlocked,mingjiaMap} from '../mingjia.js';
 import {hilltopBlocked,hilltopMap} from '../hilltop.js';
 import {atYuxiu,yuxiuMap} from '../yuxiu.js';
 import {banshanMap,banshanBlocked,banshanPlants} from '../banshan-garden.js';
+import {huoliVerge} from '../huoli2-bank.js';
+import {gardenCourt} from '../huoli2-court.js';
 import {eastMap,eastBlocked,eastPlants} from '../huoli2-gate.js';
 import {atFireStation,fireStationMap} from '../fire-station.js';
 import {atServiceHall} from '../service-hall.js';
@@ -364,7 +366,25 @@ const privatePools=[],walks=[],parking=[];
 // Phase II is already in both maps. The new overlay adds the garden
 // surfaces, footbridge and entrance between the two southern towers.
 if(D.banshan)for(const t of banshanPlants())if(t.k<2)trees.push([t.x,t.z,t.s,t.k]);
-if(D.huoli2)for(const t of eastPlants())trees.push([t.x,t.z,t.s,t.k]);
+let huoli2;
+if(D.huoli2){
+  for(const t of eastPlants())trees.push([t.x,t.z,t.s,t.k]);
+  // Match the street's tree order, including the two court wells. Keep
+  // scooter placements from the same helper out of the tree overlay.
+  const local=trees.filter(([x,z])=>x>=173&&x<=225&&z>=-768&&z<=-675);
+  const plants=local.map(([x,z,s,k])=>({x,z,s,k}));
+  huoliVerge(plants);
+  local.forEach((row,i)=>{
+    const {x,z,s}=plants[i];
+    row[0]=x;row[1]=z;row[2]=s;
+  });
+  const panels=[];
+  const deck={quad(a,b,c,d,n,uv,col){
+    panels.push([[a,b,c,d].map(([x,,z])=>[x,z]),col]);
+  }};
+  gardenCourt({ground:W.ground,lin:x=>x,buf:()=>deck,cyl(){},solid(){}});
+  huoli2={...eastMap,panels};
+}
 let huoli;
 if(D.huoli){
   huoli={...huoliMap,pools:D.huoli.pools,gate:huoliGateMap};
@@ -636,7 +656,7 @@ process.stdout.write(JSON.stringify({origin,box,attribution,sport,pools:D.pools,
   yuxian:D.yuxian?{straight,radius,lane,courts:yuxianCourts,canopies:gallery.map(s=>s.p),
     basketball:D.areas.slice(144,148).map(a=>pts(a[1]))}:undefined,
   fireStation:D.fireStation?fireStationMap:null,
-  banshan:D.banshan?banshanMap:null,huoli2:D.huoli2?eastMap:null,
+  banshan:D.banshan?banshanMap:null,huoli2:huoli2??null,
   mingdu,huoli,breeze,lakePools:D.shore?lakePools:[],parking,cars,pitched,cuihuBlocks,terraceRoofs,courts:D.hujing?hujingCourts:[],shan:!!D.shan,kangyi:!!D.kangyi,
   roads:W.roads.map(({c,w,p})=>[c,w,p]).concat(walks),estate:D.estate.map(pts),
   water:D.water.map(([,ring,holes])=>[pts(ring),holes.map(pts)]),

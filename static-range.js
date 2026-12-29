@@ -9,9 +9,24 @@ const world=new T.Frustum();
 // appear. Keep both tests for narrow phones and oblique views.
 const throughDoor={intersectsBox:box=>world.intersectsBox(box)&&lastCamera.userData.streetView.intersectsBox(box)};
 let lastFrame,lastCamera,lastView;
-// Spreading the four bits of each axis produces a 16 × 16 Morton grid.
-// Neighbouring cells usually stay close in the index buffer.
-const split = [0,1,4,5,16,17,20,21,64,65,68,69,80,81,84,85];
+// A 16 × 16 Hilbert traversal keeps every consecutive pair of bins
+// edge-adjacent, including the boundaries of the 4 × 4 terrain tiles.
+// Compute it once. Each triangle needs just one lookup during upload.
+const curve=new Uint8Array(256);
+for(let z=0;z<16;z++)for(let x=0;x<16;x++){
+  let a=z,b=x,order=0;
+  for(let step=8;step;step>>=1){
+    const u=a&step?1:0,v=b&step?1:0;
+    order+=step*step*((3*u)^v);
+    // Enter and leave the two outer quadrants along the other axis.
+    if(!v){
+      const t=a;
+      a=u?15-b:b;
+      b=u?15-t:t;
+    }
+  }
+  curve[x+16*z]=order;
+}
 
 function partition(geometry,work) {
   const index = geometry.index.array, points = geometry.attributes.position.array;
@@ -22,7 +37,7 @@ function partition(geometry,work) {
   for (let i=0; i<index.length; i+=3) {
     const a=index[i]*3;
     const x=(points[a]-min.x)*sx|0, z=(points[a+2]-min.z)*sz|0;
-    const bin=split[x]+2*split[z];
+    const bin=curve[x+16*z];
     ids[i/3]=bin;
     counts[bin]+=3;
     // The first corner chooses a bin. All three corners determine its bounds.

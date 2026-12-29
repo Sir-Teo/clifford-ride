@@ -13,7 +13,7 @@ const {nearRoad}=roadIndex(W.roads);
 
 const streets=`maingate metrob ride18 turn18 fuyi fuhuaride jinshan hongfutunnel wonderland terminal club mingwang busyard office academy
     xueyuan xueyuannorth hospitalcrossing hospital hujing1 yard xiaofeng lakeside crescent estates culture yuxiu
-    station mingdu huoli yuxian yuxiuclimb gymroad moonentry moonwalk breezeentry rainbowdrive tileclimb upperclimb fanentry hujing12 hu18 hujingrise elite serenity yuxiangate breeze yihu tianhu equ aqu fuxiang10 bqu fulin11 cqu fuhua22 hujing shanquan
+    station mingdu huoli yuxian yuxiuclimb gymroad moonentry moonwalk breezeentry rainbowdrive tileclimb upperclimb fanentry hujing12 hu18 hujingrise elite serenity yuxiangate breeze yihu tianhuroad tianhu equ aqu fuxiang10 bqu fulin11 cqu fuhua22 hujing shanquan
     yueming haiqing yuzhengride kangyi kornville haojing haojingsouth yihugardens ride9`.split(/\s+/);
 
 test('street bookmarks start on the road without a route, speed or camera override',()=>{

@@ -149,7 +149,7 @@ export const shoreViews={
   '#lowgardens':['Yihu · Tiled entrance','倚湖路 · 瓷砖门柱','#yihugardens'],
   '#lowcorner':['Yihu · Corner balconies','倚湖路 · 转角阳台','#yihugardens'],
   '#lowstreet':['Yihu · Garden fronts','倚湖路 · 沿街庭院','#yihugardens'],
-  '#horizon':['Tianhu · Horizon sign','天湖居 · 题名石','#tianhu'],
+  '#horizon':['Tianhu · Horizon sign','天湖居 · 题名石','#tianhuroad'],
   '#tianhuentry':['Tianhu · Entrance drive','天湖居 · 门前车道','#tianhu'],
   '#tianhubow':['Tianhu · Curved glazing','天湖居 · 弧形玻璃幕墙','#tianhu']
 };
@@ -530,7 +530,7 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     case '#lowgardens':return eye(177.5,920,19.22,192,5,11,47);
     case '#lowcorner':return eye(188,917.7,18.833,234,17,17,53);
     case '#lowstreet':return eye(164,918.8,19.024,117,11,23,59);
-    case '#horizon':return eye(1314.8,177,33.54,207,0,14,48);
+    case '#horizon':return eye(1317,87.1,36.06,195,-4,8,43);
     case '#tianhuentry':return eye(1297,203,30.36,130,10,21,59);
     case '#tianhubow':return eye(1308,268,25.8,0,9,32,59);
     case '#shoplanding':return street(832,-866,2.42,253,10,30,53);

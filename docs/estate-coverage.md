@@ -2,6 +2,13 @@
 
 This pass covers the 24 named housing and commercial polygons of Clifford Estates, the public spaces between them, and the routes crossing the game boundary. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## From the Tianhu approach to the hillside and northern gardens
+
+* Walk south on [祈福天湖路](tianhu.md#from-the-marker-to-the-circle) from the cream name stone on 687, pass the four palms and continue around the fountain on 240 to 天湖一街. The single road approximates a divided approach.
+* Take the garden path around 半山臻品 1栋 through the [east shelter](banshan-evidence.md#east-shelter-on-the-walk-around-1栋). The launch photograph helps identify the column and beam finishes. The lower flights and fountain still need a closer survey.
+* Enter [活力花园二期](huoli2-court.md) from the west drive and follow either of the paths between the two towers. The blue surface stays flush pending a ground-level view.
+* The [rendering comparison](render-submissions.md#continuous-grid-traversal) includes the school, housing, lake edge and east approach in both profiles.
+
 ## Garden entrances and side paths
 
 * From 七街 turn onto [绿怡花园六街](garden-sixth.md) via 644. Check the covered side yards, red veranda and the arch. Both graphics modes and the walking floor now agree at all 208 garden driveways.
@@ -157,7 +164,7 @@ The table follows routes through the game. The linked notes record source dates,
 | [绿怡花园十九街](garden-north-screen.md) to [祈福食街](wonderland-food.md) | The hedge breaks at the crossings. Walk the shop side of the palm bed to Gate 6 and look behind the bus shelter. Continue to the [garage turn](estate-north-gaps.md#the-turn-beneath-鸿福路b). | Kerb transitions are fitted for walking. Store tenants and parking controls may have changed. The garage descent remains unverified. |
 | [千色园](qianse-mart.md) | At the lockers, step onto the shop mat or walk past the windows to the park. | Trees conceal the last few metres of the real path. |
 | [市广路站](shiguanglu.md) | Approach Exit A from the tactile strip. Compare the raised beds and landing with Exit C. | The stairs stop at the entrance. There is no surveyed underground connection. |
-| [天湖居](tianhu.md) | Approach from 687 and circle the fountain on 240. | The older sign is on the island to leave the street open. Water operation today is unknown. |
+| [天湖居](tianhu.md) | Approach from 687 and circle the fountain on 240. | The marker is on the approach, about 2 m west of the estimated divider. Fountain operation today is unknown. |
 | [迎风阁](breeze-evidence.md) and [the west checkpoint](west-checkpoint.md) | Check the north return from 20 into 14 and the directory by the club. | Six courtyard roofs, iron gate lettering and the smaller directory panels remain uncertain. |
 | [湖畔豪庭](lakeview-crosswalks.md) to [环湖南路](lake-forecourt.md) | Cross to 环湖西路 and back through both gates. Follow the ring to 623 and the brick forecourt. Compare the [four broad gardens](hupan.md#four-gardens-north-of-the-east-crossing) from above. | The opening to 713 is unpaved in the game. Neither imagery nor the [northern garden sign](lake-garden-entry.md) establishes current public access. |
 

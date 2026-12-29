@@ -2,7 +2,7 @@
 
 The renderer submitted **40.38% fewer triangles** across nine touch-sized street views and **23.49% fewer** across the nine desktop views. Three.js reported the same number of draw calls in all 20 comparisons, including the two map views. These measurements isolate the static mesh change against `b260c4f`, before other work from the same development pass.
 
-## Why this works
+## Original measurement method
 
 Buildings and roads share 500 m cells grouped by material. A cell’s bounding sphere can intersect a narrow street view even when almost all its triangles are outside the camera. The directional light’s close shadow camera covers a smaller region still. On Clifford Avenue, the static batches accounted for about 8 million of 10.48 million submitted triangles in the touch view.
 
@@ -108,3 +108,29 @@ Comparison with the previously published build at `52c32f6`. The same nine stree
 The terrain tiles share vertex and index buffers. Each tile selects visible triangle ranges independently. The skyline uses instanced blocks in 2.5 km cells, with bounds that include the shader displacement. Compact traffic shares a car body across paint variants. The simulation continues for people outside the view, while drawing skips distant figures outside the camera and its shadow margin.
 
 In the default compact view the twelve texture files total 482,355 bytes, down from 2,522,366 bytes. The nine downsampled JPEGs account for 101,379 bytes. The three garden images are unchanged. These totals exclude JavaScript, map data and fonts.
+
+## Continuous grid traversal
+
+On the current estate the [range selector](../static-range.js) sorts opaque batches of 2,000 triangles or more along a Hilbert curve. Every step between bins now crosses a shared edge, including the steps between terrain tiles. The 256-byte lookup is built once. Triangle winding, transparent order, range limits and camera and sun tests are unchanged. A gap of at least 4,000 invisible triangles still permits a separate draw.
+
+This comparison used the same game files and changed only the traversal from the Morton order at 36c8763. Chromium used compact at 390 × 844 and full at 1200 × 720, seed 66, five 50 ms ticks per stop, one refreshed shadow pass and suppressed low-level draws. The camera columns give east, south, heading, pitch, vertical field, eye height and optional time preset 2 for night. Counts include shadows.
+
+| Camera | Compact before | Compact after | Full before | Full after |
+| --- | ---: | ---: | ---: | ---: |
+| 141.5,245,5,-4,67,1.75 | 1,830,617 | 1,786,379 | 7,457,479 | 7,347,325 |
+| 174,-40.2,359,19,64,1.89 | 1,361,322 | 1,312,693 | 7,113,746 | 7,253,882 |
+| 519,-493,0,-8,52,2.1 | 595,107 | 585,704 | 2,527,208 | 2,536,577 |
+| -382,474,101,-9,70,2.24 | 1,197,526 | 1,159,363 | 6,346,187 | 6,282,760 |
+| 307.65,-135,0,2,67,1.68 | 1,151,800 | 1,093,097 | 5,863,120 | 5,868,317 |
+| 590,-897,41,30,71,1.7,2 | 380,828 | 384,869 | 1,801,316 | 1,799,945 |
+| 409,383,0,-2,70,2 | 1,538,924 | 1,471,684 | 7,863,144 | 7,839,054 |
+| -398,-808,255,-6,73,2.15 | 629,720 | 610,524 | 3,278,451 | 3,237,594 |
+| -1106.68,354.7,113,31,47,1.21 | 610,438 | 611,575 | 2,035,392 | 2,025,787 |
+| 550,846,345,-2,71,1.7 | 2,384,621 | 2,312,689 | 9,895,143 | 9,842,086 |
+| 277,872,2,-7,72,2.5 | 2,476,907 | 2,423,196 | 9,966,879 | 9,922,631 |
+| 1475.7,-35.7,270,0,68,1.8 | 2,435,084 | 2,418,237 | 10,503,064 | 10,492,759 |
+| Total | 16,592,894 | 16,170,010 | 74,651,129 | 74,448,717 |
+
+Compact dropped 2.55% in submitted triangles and went from 7,160 to 7,158 calls. Full dropped 0.27% and went from 16,368 to 16,331 calls. Results vary with direction. The full 六街 view added 140,136 triangles and saved 19 calls. A smaller gap threshold increased draw calls in both profiles and was discarded. These counters cannot establish frame rate on a phone.
+
+The [grid test](../tests/static-range.test.mjs) checks continuity across all 256 bins, tile boundaries and independent shadows. The [synthetic WebGL comparison](../tests/static-range.cjs) matched the reference pixels on all six headings. That scene cannot rule out changes to coplanar surfaces elsewhere.

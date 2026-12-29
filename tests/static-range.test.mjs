@@ -40,6 +40,29 @@ test('range clustering preserves each original triangle and its winding exactly 
   }
 });
 
+test('opaque bins follow one continuous walk across all 16 terrain tiles',()=>{
+  const g=new T.BufferGeometry(),positions=[],indices=[];
+  for(let z=0;z<16;z++)for(let x=0;x<16;x++){
+    const k=positions.length/3;
+    positions.push(x,0,z,x+.1,0,z,x,0,z+.1);
+    for(let j=0;j<8;j++)indices.push(k,k+1,k+2);
+  }
+  g.setAttribute('position',new T.Float32BufferAttribute(positions,3));
+  g.setIndex(indices);
+  g.computeBoundingBox();
+  staticRange(new T.Mesh(g,new T.MeshBasicMaterial()));
+  const seen=new Set();
+  let px,pz;
+  for(let i=0;i<256;i++){
+    const k=g.index.getX(i*24),x=positions[k*3],z=positions[k*3+2];
+    if(i)assert.equal(Math.abs(px-x)+Math.abs(pz-z),1);
+    if(i%16)assert.ok((px>>2)===(x>>2)&&(pz>>2)===(z>>2));
+    seen.add(k);
+    px=x;pz=z;
+  }
+  assert.equal(seen.size,256);
+});
+
 test('a rotated view and an independent shadow camera retain every intersecting triangle',()=>{
   const {geo,mesh,positions}=city();
   mesh.position.set(2,0,-3);
@@ -135,7 +158,7 @@ test('ground tiles reuse buffers and cover each visible triangle exactly once',(
 });
 
 test('a large hidden middle span is skipped while a light can still see all three groups',()=>{
-  // Morton order visits the lower-left, lower-right and upper-left cells.
+  // Hilbert order visits the lower-left, lower-right and upper-left cells.
   // A narrow orthographic view captures just the two on the left.
   const g=new T.BufferGeometry();
   const xyz=[],ix=[];

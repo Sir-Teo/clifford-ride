@@ -1,3 +1,4 @@
+import {gardenTrees} from './huoli2-court.js';
 // 活力花园二期 across from Food Street 3, see docs/huoli-layout.md.
 // The 2019 survey car turned east here. Use the 2022 post office fascia.
 const north=-766,south=-722,landing=24.88;
@@ -13,6 +14,7 @@ export function bankLift(x,z,ground){
 }
 
 export function huoliVerge(items){
+  gardenTrees(items);
   let bush=0,tree=0;
   for(const t of items){
     const {x,z,k}=t;

@@ -67,7 +67,7 @@ async function launch(browser,view,quality,night){
       convention:[665.57,null,-906.44,'#office',739.52,-903.97],
       suvturn:[218.28,24.67,-519.07,'#turn18',218.28,-519.07],
       administration:[294.5,35.12,-152.45,'#schoolcourt',290,-152.45],
-      horizon:[1314.8,33.54,177,'#tianhu',1283.78,201.06]
+      horizon:[1317,36.06,87.1,'#tianhuroad',1321.06,86.7]
     }[view];
     assert.equal(result.mode,'air');
     assert.ok(Math.hypot(result.eye[0]-x,result.eye[2]-z)<(view==='convention'?.2:.05));

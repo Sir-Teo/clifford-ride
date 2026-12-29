@@ -84,6 +84,7 @@ const starts={
   '#yuxian':[949.203052,130.68,1.567599],
   '#breeze':[-996.86978,688.381314,-0.632984],
   '#yihu':[731.257409,796.46155,2.735851],
+  '#tianhuroad':[1321.06,86.7,Math.PI+.01134],
   '#tianhu':[1283.782827,201.058362,-1.97431],
   '#equ':[149.597715,218.416492,1.572858],
   '#aqu':[863.103908,-329.52371,1.567205],
@@ -226,6 +227,7 @@ export const districts=[
     ['playride','Lakeside · Play court','倚湖湾 · 幼儿园操场'],
     ['yihu','Yihu Road','倚湖路'],
     ['yihugardens','Yihu · Low-rise gardens','倚湖路 · 花园洋房'],
+    ['tianhuroad','Tianhu Road','祈福天湖路'],
     ['tianhu','Tianhu 1st Street','祈福天湖一街']
   ]]
 ];

@@ -1,3 +1,4 @@
+import {gardenCourt,gardenDecks,onGarden} from './huoli2-court.js';
 import {bankFront,bankLift} from './huoli2-bank.js';
 
 // East gate, 活力花园二期. The portal and court occupy the strip between
@@ -11,8 +12,9 @@ const decks=[[144,-622,170,-604],[150,-759,160.6,-622],[160.6,-722,164.9,-648.4]
   ...entrances.map(([x,z,a])=>[a,z-2.74,x-.02,z+2.74])];
 const rect=([a,b,x,z])=>[[a,b],[x,b],[x,z],[a,z]];
 const pad=[145,-619.6,150,-615],roof=[149.65,-621.1,164,-615.3];
-export const eastMap={decks:decks.map(rect),canopies:[rect(roof)],booths:[rect(pad)]};
+export const eastMap={decks:decks.map(rect).concat(gardenDecks),canopies:[rect(roof)],booths:[rect(pad)]};
 export function eastGateLift(x,z,ground){
+  if(x>=164.9&&x<=206&&z>=-715&&z<=-675&&onGarden(x,z))return .119;
   if(x>=197)return bankLift(x,z,ground);
   if(x<144||x>172||z< -759||z> -604)return 0;
   for(const [u,v] of entrances)if(Math.abs(z-v)<2.08&&x>u-3.02&&x<=u)
@@ -26,7 +28,7 @@ export function eastBlocked({x,z,k}){
 }
 const plants=[[144,-607],[147.5,-612],[166,-614],[169,-610],
   ...Array.from({length:12},(_,i)=>[148,-629-i*11]),
-  [166.5,-654],[167,-664],[170,-686],[166,-700],[164,-713]];
+  [166.5,-654],[167,-664],[170,-686],[166,-700],[166,-717]];
 export const eastPlants=()=>plants.map(([x,z],i)=>({x,z,k:1,s:.77+.065*(i%4)}));
 
 export function eastGate(site){
@@ -136,5 +138,6 @@ export function eastGate(site){
     cyl('plain',x,y+.85,-616.5,.41,.41,'#648031',9,.31);
     solid(x,-616.5,.72,.72);
   }
+  gardenCourt(site);
   bankFront(site);
 }

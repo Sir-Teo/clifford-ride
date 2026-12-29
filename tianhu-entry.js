@@ -1,23 +1,24 @@
 // Fang, November 2011. The green backing has a low wave above a
 // rectangular cream stone and two lines of dark bronze lettering.
+import {palmStrip,approachX,markerZ,onPalmStrip} from './tianhu-verge.js';
 import {MeshStandardMaterial} from './lib/three.module.min.js';
 
 const X=1307.48,Z=189.54,radius=5.24;
 const edge=a=>[X+radius*Math.cos(a),Z+radius*Math.sin(a)];
 const tau=2*Math.PI;
 export function horizonBed(x,z){
-  return (x>1301&&x<1311&&z>249&&z<265)||
+  return onPalmStrip(x,z)||(x>1301&&x<1311&&z>249&&z<265)||
     (x>1299&&x<1316&&z>181&&z<198&&Math.hypot(x-X,z-Z)<7.38)||
     (x>1297&&x<1318&&z>206&&z<213.6);
 }
 
 function marker({ground,cv,tx,buf,mats,box,lin,walls,night,compact}){
-  const x=1310.79,z=184.24,y=ground(x,z)+.46,angle=Math.PI-.39,c=Math.cos(angle),s=Math.sin(angle);
+  const x=approachX(markerZ),z=markerZ,y=ground(x,z)+.48,angle=Math.PI+.0113,c=Math.cos(angle),s=Math.sin(angle);
   const P=(u,h,d)=>[x+c*u+s*d,y+h,z-s*u+c*d];
   const block=(u,h,d,w,H,D,col,m='plain')=>box(m,...P(u,h,d),w,H,D,col,angle);
   const stone='#eee9d8';
   block(0,-.27,.02,2.62,1.84,.36,stone);
-  block(0,-.31,.01,2.72,.42,.426,'#b8ac92');
+  block(0,-.64,.01,2.72,.75,.426,'#b8ac92');
   block(0,1.57,.023,2.63,.046,.37,'#faf4e4','white');
   for(const d of [-1,1])block(d*1.206,.091,.205,.133,1.419,.048,'#e4decd');
   block(0,1.451,.203,2.33,.059,.055,'#d5cfbd');
@@ -181,6 +182,7 @@ function border({buf,ground,lin},x,X,z,w){
 }
 
 export function horizonCourt(env){
+  palmStrip(env);
   marker(env);
   basin(env);
   border(env,1286.44,1304.14,212.29,.44);
@@ -192,6 +194,10 @@ export function horizonPlants(plants){
     [1301.10,210.36,.82],[1313.85,210.32,.87]]){
     plants.push({x,z,k:1,s,horizonEntry:true});
   }
+  // The old trunk at z91.7 would screen the title. Centre the next
+  // four palms on the clipped bed at their existing stations.
+  for(const [z,s] of [[98.9,.80],[107.1,.97],[113.6,.93],[118.9,1.11]])
+    plants.push({x:approachX(z),z,k:1,s,horizonEntry:true});
   // Low greenery against the garden-facing plinth.
   for(let i=-16;i<=16;i++){
     const u=i*.86;

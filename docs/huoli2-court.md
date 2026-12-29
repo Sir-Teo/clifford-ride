@@ -1,0 +1,11 @@
+# 活力花园二期 · Garden between the two towers
+
+[Look south across the blue court](https://teozeng.dev/clifford-ride/#survey/189/-697/180/-8/67/1.9) or [see the paths from above](https://teozeng.dev/clifford-ride/#survey/185/-690/0/-87/65/55). Enter through the [east gate](huoli-layout.md) and walk north along the west drive. Just beyond the first tower, the garden opens on the right. The short route crosses the court and returns beside the planted bed. The longer circuit passes the east edge and turns west just before the second tower.
+
+## What can be located
+
+The [2017 west tile](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/239/19/227755/427184) and [adjoining east tile](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/239/19/227755/427185) show the pale paths, a narrow dark border around a blue patch and the pronounced inward curve of its east edge. [2022](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227755/427185) shows the two tree crowns over the blue area and the return to the east perimeter. In [2025](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227755/427185) the same shape remains visible through heavier tree cover. Years follow the [nearby image metadata](huoli-annex.md).
+
+Web Mercator tile positions were projected to the game's local metre grid. The two tower bases and long straight paths provide checks on placement. Canopy and perspective complicate alignment by roughly 1–3 m. The blue part spans about 13 × 18 m near (191, −692). The court continues south as pale paving. The western links are partly hidden, especially the south one. The model straightens both and uses the same grade and finish as the adjoining drive.
+
+The [estate gallery](https://news.lianjia.com/gz/xiaoqu/2113332878994994.html) shows gardens and other entrances. I could not identify this enclosed court there. The overhead views alone do not resolve its use, surface material, tree bases or changes in level. The model keeps the blue surface flush, estimates two low circular tree surrounds and leaves the west planting notch open. It adds no pool depth, furniture or sports markings.

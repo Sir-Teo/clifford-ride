@@ -34,7 +34,9 @@ const pods=[
   [1148.7,378,2.1],[1110,365,2.15],[1101,397,1.95],[1139,405,1.98]
 ];
 const fountain=[1199.5,235.4,2.77];
-export const banshanMap={colours:links.flatMap(({line,colour})=>line.slice(1).map(()=>colour)),paths:paths.map(([a,b,w])=>[a,b,w]),decks:[upper,stairs,lower,exit],beds:pods.map(p=>circle(...p))};
+const shadeCourt=rect(1217.7,256.55,1230.3,264.45);
+const inCourt=(x,z,r=0)=>Math.abs(x-1224)<=6.3+r&&Math.abs(z-260.5)<=3.95+r;
+export const banshanMap={colours:links.flatMap(({line,colour})=>line.slice(1).map(()=>colour)),paths:paths.map(([a,b,w])=>[a,b,w]),decks:[upper,stairs,lower,exit,shadeCourt],beds:pods.map(p=>circle(...p))};
 function near(x,z,[a,b],[c,d],r){
   const u=c-a,v=d-b,t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)));
   return (x-a-u*t)**2+(z-b-v*t)**2<=r*r;
@@ -56,7 +58,7 @@ export function banshanLift(x,z,ground){
   if(!region(x,z))return 0;
   const level=deck(x,z);
   if(level)return level-ground(x,z)+(basin(x,z)?.39:0);
-  let y=0;
+  let y=inCourt(x,z)?.11:0;
   for(const [a,b,w,h] of paths)if(near(x,z,a,b,w))y=Math.max(y,h);
   for(const [a,b,r] of pods)if((x-a)**2+(z-b)**2<r*r)return bedTop(a,b,r,ground)-ground(x,z);
   return y;
@@ -65,7 +67,7 @@ export function banshanBlocked({x,z,k,s}){
   if(k>2||!region(x,z))return false;
   const r=k===2?1.08:Math.max(1.7,3.25*(s||1));
   return x>1192-r&&x<1221+r&&z>229-r&&z<248+r||
-    paved(x,z,r)||pods.some(([a,b,w])=>(x-a)**2+(z-b)**2<(w+r)**2);
+    inCourt(x,z,r)||paved(x,z,r)||pods.some(([a,b,w])=>(x-a)**2+(z-b)**2<(w+r)**2);
 }
 function bedTop(x,z,r,ground){return ground(x,z)+.38+.22*r}
 const plants=[];
@@ -195,6 +197,45 @@ function arrival(env){
   sign('祈福·半山臻品',1193.78,U+3.05,234.6,-Math.PI/2,4.36,.66,{fg:'#f4db97',glow:.4});
 }
 
+// Pale outer bands on the approach to 1栋. The ground falls about a
+// metre across the shelter, so only the overhead beams are level.
+export function eastShade({box,cyl,buf,ground,solid,lin}){
+  const X=1224,Z=260.5,h=ground(X,Z)+3.86;
+  const floor=(x,z)=>ground(x,z)+.11;
+  const b=buf('pave',X,Z),rim=lin('#b79677'),sand='#b59870',ivory='#f2f1e9';
+  const across=[1.95,3.3,4.7,6.05,6.3],along=[-3.95,-3.7,-2.5,-1.25,0,1.25,2.5,3.7,3.95];
+  const panel=(p,n,col)=>b.quad(...p,n,p.map(([x,y,z])=>[(x+y)*.54,(z+y)*.54]),col);
+  for(const s of [-1,1]){
+    // Keep the 3.90 m wide footpath and meet its brown edging flush.
+    const p=(i,j)=>{
+      const x=X+s*across[i],z=Z+along[j];
+      return [x,floor(x,z),z];
+    };
+    const skirt=(a,b,n)=>panel([a,b,[b[0],b[1]-.24,b[2]],[a[0],a[1]-.24,a[2]]],n,rim);
+    for(let i=0;i<4;i++)for(let j=0;j<8;j++){
+      const a=p(i,j),b=p(i,j+1),c=p(i+1,j+1),d=p(i+1,j);
+      const col=i===3||j===0||j===7?rim:lin((i+j)%2?'#c98970':'#cb9079');
+      panel([a,b,c,d],[0,1,0],col);
+      if(!j)skirt(a,d,[0,0,-1]);
+      if(j===7)skirt(b,c,[0,0,1]);
+      if(i===3)skirt(c,d,[s,0,0]);
+    }
+    for(const d of [2.66,5.78]){
+      const x=X+s*d;
+      for(const z of [Z-3.42,Z+3.42]){
+        const y=floor(x,z);
+        cyl('plain',x,y-.16,z,.23,h-y+.16,ivory,8);
+        solid(x,z,.46,.46);
+      }
+      box('plain',x,h+.27,Z,.23,.19,7.98,sand);
+    }
+    const z=Z+3.42*s;
+    box('plain',X,h,z,12.72,.27,.51,sand);
+    box('plain',X,h+.46,z,12.72,.22,.94,sand);
+  }
+  for(let j=-6;j<=6;j++)box('plain',X,h+.46,Z+j*.45,12.55,.149,.177,'#c7aa83');
+}
+
 export function makeBanshanGarden(env){
   const {ground,cyl,walls}=env;
   // Plant lifts refer to the local unmodified ground at each stem.
@@ -208,6 +249,7 @@ export function makeBanshanGarden(env){
   }
   for(const link of links)paving(env,link);
   arrival(env);
+  eastShade(env);
   for(const [x,z,r] of pods){
     const h=bedTop(x,z,r,ground);
     cyl('plain',x,h-r-1,z,r,r+.89,'#af926f',24);

@@ -539,6 +539,8 @@ def render(data, tiles, scale=1, zones=True, trees=True):
     if eastern := data.get('huoli2'):
         for i, deck in enumerate(eastern['decks']):
             draw.polygon(path(deck), '#ba8169' if i == 0 else '#c7b4a0')
+        for deck, colour in eastern['panels']:
+            draw.polygon(path(deck), colour)
         for booth in eastern['booths']:
             draw.polygon(path(booth), '#c6beb0', '#847f73')
         for roof in eastern['canopies']:
