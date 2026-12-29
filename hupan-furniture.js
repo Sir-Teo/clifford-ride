@@ -38,7 +38,7 @@ function spaceForSet(site,plants){
 }
 
 export function hupanFurniture({block,quad,rng},site,plants){
-  if(site.front!==-1||!site.pool)return;
+  if(site.front!==-1||!site.pool||site.index===7)return;
   const random=rng(site.seed+7307);
   if(random()>(site.pitch>17?.8:.65))return;
   const where=spaceForSet(site,plants);

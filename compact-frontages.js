@@ -94,6 +94,42 @@ const tile=[[.15,.15],[.15,.15],[.15,.15],[.15,.15]];
 const spans={gate:[1,95],blocks:[97,223],rail:[225,319],glass:[321,415],garage:[417,511]};
 const coverColours={pale:'#e6e2d8',blue:'#97a6ab',dark:'#6d615a'};
 
+// Mirrored garden walls often end on exactly the same post. The two
+// outside corners are the second and third vertices of the last quad.
+// Check each separately because adjacent rail heights can differ. Compare
+// packed values including the ambient shading and night-light selector.
+function sharePost(B){
+  const {P,N,U,C,I,ni}=B,k=B.nv-4;
+  if(k<1||!U)return;
+  function match(j){
+    outer:for(let i=k-1;i>=0&&i>=k-32;i--){
+      if(P[3*i]!==P[3*j]||P[3*i+2]!==P[3*j+2]||P[3*i+1]!==P[3*j+1]||
+         U[2*i]!==U[2*j]||U[2*i+1]!==U[2*j+1])continue;
+      for(let m=0;m<4;m++)
+        if(N[i*4+m]!==N[j*4+m]||C[i*4+m]!==C[j*4+m])continue outer;
+      return i;
+    }
+    return -1;
+  }
+  const low=match(k+1),high=match(k+2);
+  if(low<0&&high<0)return;
+  let next=k+1;
+  function keep(i){
+    const j=next++;
+    if(i!==j){
+      P.copyWithin(3*j,3*i,3*i+3);
+      N.copyWithin(4*j,4*i,4*i+4);
+      U.copyWithin(2*j,2*i,2*i+2);
+      C.copyWithin(4*j,4*i,4*i+4);
+    }
+    return j;
+  }
+  I[ni-5]=low<0?keep(k+1):low;
+  I[ni-4]=I[ni-2]=high<0?keep(k+2):high;
+  I[ni-1]=keep(k+3);
+  B.nv=next;
+}
+
 export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps}){
   const wall=lin(kind==='hujing'?'#e9f6ff':'#f7f6ed'),v=s.side,step=lin('#e3d9c5');
   const point=(u,d)=>[s.x+u,s.z+s.slope*u+v*d];
@@ -112,6 +148,7 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps}){
     }
     B.quad(at(a,y),at(b,Y),at(b,Y+height),at(a,y+height),n,
       [[u,.756],[U,.756],[U,.995],[u,.995]],finish,id,[.56,.57,.99,.98]);
+    if(base==null&&style!=='gate'&&style!=='garage'&&kind!=='equ')sharePost(B);
     if(style!=='garage')walls?.push([...a,...b]);
   }
   function deck(u,d,width,depth,c){

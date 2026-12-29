@@ -14,7 +14,20 @@ const waterE=['xx-x-x','-xoz','zozz','xx-xzx','x-ol-x','-xx-x-'];
 function poolAt({front,x,z,depth,pitch,group,j}){
   const w=front>0,type=(w?waterW:waterE)[group][j];
   if(type==='-')return null;
-  // Unlike the northern oval this basin narrows between two lobes.
+  // South of path 716 the blue basin leaves room for a roof on its
+  // north bank. The next basin sweeps north towards the outer wall.
+  if(!w&&group===1&&j===1){
+    const a=201.1,c=z-.35,b=218.65,d=z+6.35;
+    return {type,p:[[a,c],[b,c],[b,d],[a,d]],bounds:[a,c,b,d]};
+  }
+  if(!w&&group===1&&j===2){
+    const p=[[201.2,-1.54],[204.25,-1.62],[204.25,-3.37],[206.6,-3.47],
+      [209,-4.15],[212.1,-5.38],[214.2,-5.97],[216.5,-6.26],[218.6,-6.3],
+      [218.6,-1],[216,-.83],[213.5,-.38],[210.5,.64],[207.8,1.69],
+      [205.8,2.21],[203.4,2.44],[201.2,2.46]].map(([x,v])=>[x,z+v]);
+    return {type,p,bounds:[201.2,z-6.3,218.6,z+2.46]};
+  }
+  // The next curved basin narrows between two lobes.
   // The path north of it and the tree belt east of it constrain the fit.
   if(!w&&group===2&&j===1){
     const half=[[203.8,0],[204.05,1.49],[204.86,2.76],[206.28,3.54],

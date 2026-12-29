@@ -1,5 +1,6 @@
 // 湖畔豪庭. These are instanced plantings on finished paving. Keep their
 // roots on the two different levels, even where the terrain drops sharply.
+import {shadeBounds} from './hupan-poolside.js';
 const colours=[
   [1.05,1.18,.91],[1.53,1.56,.74],[.88,1.13,1.04],[1.27,1.43,.91],
   [1.81,1.76,.88],[1.04,1.23,.81]
@@ -33,8 +34,13 @@ export function hupanTrees(sites){
 
     // Rear coordinates run from the outer boundary back towards the
     // villa. Allow extra room along the water's edge for the coping.
+    const shade=shadeBounds(site);
     const margin=(t,u)=>{
-      const edge=Math.min(t-.16,length-t+.46,half-Math.abs(u)-.17);
+      let edge=Math.min(t-.16,length-t+.46,half-Math.abs(u)-.17);
+      if(shade){
+        const [a,c,b,d]=shade,X=outer+f*t,Z=z+u;
+        edge=Math.min(edge,Math.hypot(Math.max(0,a-X,X-b),Math.max(0,c-Z,Z-d))-.15);
+      }
       if(!pool)return edge;
       const [a,c,b,d]=pool.bounds,X=outer+f*t,Z=z+u;
       return Math.min(edge,Math.hypot(Math.max(0,a-X,X-b),Math.max(0,c-Z,Z-d))-.22);
@@ -48,13 +54,15 @@ export function hupanTrees(sites){
     // Sample several positions and favour the bigger clear pockets for
     // broadleaf crowns. The narrow strip beside a pool often fits just
     // a slender palm. The small beds may overlap below their canopies.
+    // Here the crowns flank the pergola at the far end of the patio.
+    const reach=shade&&!pool?12:length;
     const trees=west?(pool?1:2):(pool?2:3)+(rand()<.43?1:0);
     for(let j=0;j<trees;j++){
       const palm=(west&&pool)||rand()<(j?.73:.41),spread=palm?3.05:4.35;
       const max=spread*((west?.70:.88)+rand()*.23);
       let best=.37*spread,spot;
       for(let n=0;n<40;n++){
-        const t=.72+(length-.92)*rand(),u=(2*rand()-1)*(half-.74);
+        const t=.72+(reach-.92)*rand(),u=(2*rand()-1)*(half-.74);
         let r=Math.min(margin(t,u),max);
         for(const p of trunks)r=Math.min(r,Math.hypot(t-p.t,u-p.u)-p.r);
         if(r>best){best=r;spot={t,u,r}}

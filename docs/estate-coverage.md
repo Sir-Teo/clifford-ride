@@ -24,6 +24,11 @@ The two recovered roof matches account for six original outlines. The remaining 
 | [Garden walk 579](cuiyi-walk.md#two-raised-surfaces) | Cross the screened landing, try both branches and continue to 绿怡东路. | The low screens appear in 2017 views. Their current condition is unclear. |
 | [康怡居 447](kangyi-arc.md) and [619](kangyi-pool.md) | Turn off 617, circle the fountain between the two parking arcs and pass the fenced pool to the east. | The southern walk, roof position and fence spacing are estimated. |
 | [福怡路 and 湖景一街](fuyi-island.md) | Follow the chevrons around 648 beside the fire station. | Dated views show planting. The paved margin remains wider in the game. |
+| [湖畔豪庭, path 716](hupan.md#three-gardens-south-of-path-716) | Look over the three gardens south of the crossing from 环湖西路. A slatted pergola and twin shade panels distinguish the two blue pools. | The 2022 flight shows the layout. The exact steps and heights are estimates. |
+
+[The covered passage in 祈福缤纷世界](wonderland-crossing.md) remains an open item. Footage and dated addresses put 美心西饼 on the canopy corner. A gap in the filmed walk leaves the floor and connection to the street unresolved.
+
+[The mobile geometry check](compact-sightlines.md#garden-posts-and-the-eastern-paths) compares shared rail ends, download size and street selection.
 
 ## Residential corners and the southern waterfront
 

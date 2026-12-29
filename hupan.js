@@ -1,4 +1,5 @@
 import {poolTone,basinRing} from './hupan-basins.js';
+import {poolside} from './hupan-poolside.js';
 // Shared street, private gardens and entrances on 豪景西路.
 import {MeshStandardMaterial,ShapeUtils,Vector2} from './lib/three.module.min.js';
 import {dquPlants} from './dqu-plants.js';
@@ -84,6 +85,7 @@ function garden(env,s){
   const L=Math.abs(back-outer),b=-depth/2,mid=b-L/2;
   const [surface,tone]=hupanYard(s);
   block(0,foundation,mid,pitch-.06,deck-foundation,L,tone,surface);
+  poolside(env,s);
   if(s.pool)pool(env,s);
   if(f>0)hupanTerrace(env,s);
   else{

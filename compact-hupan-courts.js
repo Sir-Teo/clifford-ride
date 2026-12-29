@@ -1,4 +1,5 @@
 import {poolTone,basinRing} from './hupan-basins.js';
+import {poolside} from './hupan-poolside.js';
 // 湖畔豪庭. Keep the lot limits, slopes, pools and path openings of the
 // detailed scene. Bake the pale coping and wall caps into existing batches.
 import {hupanHeight} from './hupan-roofs.js';
@@ -37,6 +38,7 @@ export function compactHupanCourt({buf,lin,walls},s){
   if(!start||index===0)wall(outer,lo,back,lo,partition);
   if(end&&group===5)wall(outer,hi,back,hi,partition);
   if(s.front<0)compactRooflight(body,s,base+hupanHeight(s),lin);
+  poolside({buf,lin,walls},s);
   if(!pool)return;
 
   // Preserve both the round and the L-shaped outlines. The same edges

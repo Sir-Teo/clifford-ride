@@ -14,9 +14,16 @@ W.setData(data);
 W.prepRoads();
 const {D}=W;
 
-function build(tops=roofs){
+function build(tops=roofs,reference){
   const cells={},walls=[],mats={},night=[],canopyLamps=[];
   const buf=m=>cells[m]??=new W.Buf();
+  if(reference){
+    const home=cells.compactHome=new W.Buf();
+    home.quad=function(...args){
+      reference.quad(...args);
+      W.Buf.prototype.quad.call(this,...args);
+    };
+  }
   const noop=()=>{};
   const ctx=new Proxy({createLinearGradient:()=>({addColorStop:noop})},{get:(o,k)=>o[k]??noop});
   const previous=globalThis.document;
@@ -174,10 +181,12 @@ test('the entire compact export including gate panels and garage bays stays with
   }
   assert.ok(vertices<350000,vertices+' vertices');
   assert.ok(bytes<=3*1024*1024,bytes);
-  const {U,C,nv}=cells.compactHome;
+  const {U,C,I,ni}=cells.compactHome;
   const switches=[0,0,0,0];
   let gates=0,garages=0;
-  for(let i=0;i<nv;i+=4){
+  // Read the start of each indexed quad. Wall ends may share a post.
+  for(let j=0;j<ni;j+=6){
+    const i=I[j];
     if(U[2*i+1]<.75)continue;
     if(U[2*i]===1/512){gates++;switches[C[i*4+3]&3]++}
     if(U[2*i]===417/512)garages++;
@@ -259,4 +268,19 @@ test('compact roof sheet separates pitched clay, rough slabs and all 498 C区 st
   assert.equal(n,498);
   assert.equal(counts.get(8.26),4*4);
   assert.equal([...counts.values()].reduce((a,b)=>a+b),n*4);
+});
+
+
+test('shared garden posts preserve every packed triangle corner in the compact home batch',()=>{
+  const raw=new W.Buf(),actual=build(roofs,raw).cells.compactHome;
+  assert.equal(raw.ni,actual.ni);
+  assert.ok(raw.nv-actual.nv>1600);
+  for(const [name,width] of [['P',3],['N',4],['U',2],['C',4]]){
+    const a=raw[name],b=actual[name];
+    for(let j=0;j<raw.ni;j++){
+      const src=raw.I[j]*width,dst=actual.I[j]*width;
+      for(let c=0;c<width;c++)if(a[src+c]!==b[dst+c])
+        assert.fail(name+' changed at index '+j+' channel '+c);
+    }
+  }
 });

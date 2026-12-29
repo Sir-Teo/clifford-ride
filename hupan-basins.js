@@ -2,7 +2,8 @@
 // 2022 west-facing flight the dark curved pool is second from right.
 const blue=['#42b0c5','#337fa0','#277792','#489899'];
 const broad=['#6bc4d0','#23598d','#50b6ca','#387e99'];
-export const poolTone=s=>s.front===-1&&s.group===2?broad[s.j]:
+export const poolTone=s=>s.front===-1&&s.index===7?'#18599c':
+  s.front===-1&&s.index===8?'#53c4b1':s.front===-1&&s.group===2?broad[s.j]:
   s.pool.type==='o'?'#457f89':blue[s.index%4];
 
 // Same horizontal inlay for both renderers, inside the existing water
