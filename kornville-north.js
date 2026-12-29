@@ -1,3 +1,4 @@
+import {eLaneCorner} from './kornville-e-lane.js';
 // The trees on the boulevard obscure most of the ironwork. The low
 // bank, dark red clumps and larger folded leaves face the pavement.
 import {northRail,kornvillePanel} from './kangyi-stone.js';
@@ -31,5 +32,6 @@ export function northGarden(W){
     kornvillePanel(W,-500.91-.922*Math.min(2,i),northRail-i*4.157,-s,-4.157);
   }
   border(W,[[-501.503,488.76],[-501.362,475.08],[-501.65,459.12],[-501.52,436.87]],.824,.399);
+  eLaneCorner(W);
   for(let i=0;i<17;i++)broadLeaves(W,-501.834,488.93-i*3.198+.44*Math.cos(i*21),i);
 }

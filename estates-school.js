@@ -1,6 +1,7 @@
 // 晋福路35号. Keep these hand-traced roofs outside of the pinned export.
 // See docs/estates-school.md for the evidence for the entrance axis.
 import {porchLights,estatesPorches,blueAwnings,porchSpill} from './estates-porches.js';
+import {trackEdge,fieldGrass,trackCorners,apronLift,onApron,serviceApron} from './estates-track.js';
 import {estatesGarden,gardenTrees} from './estates-garden.js';
 import {estatesWingPlan,makeEstatesWings,wingLift,wingMap} from './estates-wings.js';
 import {estatesCourtPlan,makeEstatesCourts,courtLift,courtMap} from './estates-courts.js';
@@ -35,7 +36,8 @@ const lanes=[
   [-710,-23,-666,-13.5],[-706,-31.8,-670,-23],[-700,-21,-676,-13.5],[-763,-15.5,-707,-10],
   [-669,-15.5,-607,-10],[-762,-11,-758,62],[-763,29.8,-728,34.2],
   [-732,-11,-728,62],[-732,18,-649,23],[-691.2,13.9,-685.8,27],
-  [-736,62,-656,65],[-610,-66,-606,0],[-655,-11,-650,24],[-655,-7,-611,-2]
+  [-736,62,-646.5,65],[-651.7,65,-646.5,68],[-649,18,-646.5,62],
+  [-610,-66,-606,0],[-655,-11,-650,24],[-655,-7,-611,-2]
 ];
 const gardens=[
   [-706,-110,-701,-77],[-674,-110,-669,-77],[-710,-8,-706,-2],
@@ -63,8 +65,12 @@ line(-752.6,-4,-752.6,22,4,.96);line(-740,-5,-740,22,4,.99);
 line(-749,39,-749,56,3,.87);
 line(-715,-18,-701,-18,3,.85);line(-675,-18,-660,-18,3,.72);
 line(-620,-58,-620,-23,5,.69);line(-613,-55,-613,-23,5,.7);
-line(-590,-118,-522,-118,9,.74);line(-503.3,-98,-503.3,53,19,.73);
-line(-778,65,-738,65,6,.75);line(-593,64,-517,64,10,.71);
+line(-590,-118,-532,-118,8,.74);line(-503.3,-98,-503.3,53,19,.73);
+line(-778,65,-738,65,6,.75);line(-572,64,-512,64,9,.82);
+// Shade just inside the south rail, with an opening onto the gate apron.
+line(-696,66.5,-654.7,66.5,6,.98);
+line(-644,67.28,-602,67.28,6,.84);
+line(-593.4,66.94,-578.2,66.94,3,.85);
 export const estatesMap={
   decks:[...lanes.map(r=>rect(...r)),circle(19),...wingMap.decks,...courtMap.decks,mainFeatures.canopy],
   beds:[...gardens.map(r=>rect(...r)),...quadrants,...wingMap.beds,...courtMap.beds],
@@ -74,12 +80,13 @@ export const estatesMap={
 
 export function estatesBlocked({x,z,k}){
   if(x< -795||x> -499||z< -128||z>69)return false;
-  if(z< -121)return x> -694&&x< -682;
+  if(z< -121)return x> -694&&x< -682||k===2&&x>=-528.5&&x<=-507.1&&z> -123.5;
   return k!==3||x> -794;
 }
 const inRect=(x,z,[l,t,r,b])=>x>=l&&x<=r&&z>=t&&z<=b;
 export function estatesLift(x,z,ground){
   if(x< -795||x> -499||z< -124||z>69)return 0;
+  if(onApron(x,z))return apronLift(z);
   if(x>=-597&&x<=-505&&z>=-110&&z<=60)return .089;
   if(x>=-646.5&&x<=-599&&z>=2&&z<=67.1)return .082;
   if(lanes.some(r=>inRect(x,z,r))||Math.hypot(x+688,z+40)<=19)return .099;
@@ -134,23 +141,20 @@ function sports({ground,patch,speck,schoolGoal,hoop,box,cyl,solid}){
       g.beginPath();g.roundRect(w/2-r,46-r,2*r,d-92+2*r,r);
       g.fillStyle=c;g.fill();
     }
-    g.fillStyle='#a65540';g.fillRect(0,0,w,d);
+    trackCorners(g);
     g.lineWidth=.1;g.strokeStyle='#f0cdb4';
     for(let i=0;i<=6;i++){
-      lane(45.8-i*1.18,i===6?'#70824d':'#b4644e');g.stroke();
+      lane(45.3-i*1.21,i===6?'#597742':i%2?'#b46550':'#af604c');g.stroke();
       if(i<6){
         g.fillStyle='#fff2de';g.font='bold 0.78px sans-serif';
         const v=122-i*3.33;
-        g.fillText(String(6-i),.43+i*1.18,v-.51);
-        g.fillRect(.2+i*1.18,v,1.18,.12);
+        g.fillText(String(6-i),1.02+i*1.21,v-.51);
+        g.fillRect(.7+i*1.21,v,1.21,.12);
       }
     }
-    g.lineWidth=.124;g.strokeStyle='#f4f0dc';
+    fieldGrass(g);
+    g.lineWidth=.113;g.strokeStyle='#f4f0dba3';
     const l=13.25,r=78.75,t=35.2,b=144;
-    for(let i=0;i<16;i++){
-      g.fillStyle=i%2?'#72864a':'#6c8143';
-      g.fillRect(l,t+6.8*i,r-l,6.8);
-    }
     g.strokeRect(l,t,r-l,b-t);
     g.beginPath();g.arc(46,89.6,9.15,0,Math.PI*2);g.stroke();
     g.beginPath();g.moveTo(l,89.6);g.lineTo(r,89.6);g.stroke();
@@ -162,35 +166,22 @@ function sports({ground,patch,speck,schoolGoal,hoop,box,cyl,solid}){
       const a=Math.asin(5.5/9.15);
       g.beginPath();g.arc(46,y+s*11,9.15,s*a,s*(Math.PI-a),s<0);g.stroke();
     }
-    speck(g,w,d,37100,.057);
+    speck(g,w,d,22600,.06);
   },.089,.94,false);
   for(const [z,s]of [[-74.8,-1],[34,1]])schoolGoal(-551,ground(-551,z)+.095,z,0,s,7.32,2.44);
-  for(const x of [-599,-503.8])for(const z of [-91,-25,44]){
-    const y=ground(x,z),side=x===-599?1:-1;
-    cyl('metal',x,y-.14,z,.21,14.6,'#4f5556',12,.112);
-    solid(x,z,.31,.31);
-    for(let j=0;j<2;j++){
-      box('metal',x,y+13+j*.68,z,.21,.18,3.15,metal);
-      for(let k=0;k<4;k++){
-        const a=z+(k-1.5)*.79;
-        box('metal',x,y+13.08+j*.68,a,.31,.56,.72,metal,0,0,-side*.32);
-        box('white',x+side*.164,y+13.11+j*.68,a,.058,.43,.62,white,0,0,-side*.32);
-      }
-    }
-  }
 }
 
 function paths(e){
   const {patch,speck,ground,box,solid}=e;
-  const drive=patch(-763,-123.4,-599,67,8,(g,w,d)=>{
+  const drive=patch(-763,-123.4,-599,68,8,(g,w,d)=>{
     g.translate(763,123.4);
     g.fillStyle='#cbbfae';
     for(const [x,z,X,Z]of lanes)g.fillRect(x,z,X-x,Z-z);
     g.beginPath();g.arc(-688,-40,19,0,2*Math.PI);g.fill();
     g.save();g.globalCompositeOperation='source-atop';
     g.strokeStyle='#9c8d7c';g.lineWidth=.045;g.beginPath();
-    for(let i=-763;i< -598;i+=1.42){g.moveTo(i,-124);g.lineTo(i,67)}
-    for(let j=-124;j<67;j+=1.42){g.moveTo(-763,j);g.lineTo(-598,j)}
+    for(let i=-763;i< -598;i+=1.42){g.moveTo(i,-124);g.lineTo(i,68)}
+    for(let j=-124;j<68;j+=1.42){g.moveTo(-763,j);g.lineTo(-598,j)}
     g.stroke();
     g.fillStyle='#b1836f';
     for(const x of [-692.59,-683.81])g.fillRect(x,-123.4,.4,63.3);
@@ -250,8 +241,8 @@ function links({box,ground,solid}){
 }
 
 function entrance(e){
-  const {ground,box,solid,sign,fence}=e;
-  fence([[-693.6,-121],[-794,-121],[-794,68],[-500,68],[-500,-121],[-682.4,-121]],2.05,4.79);
+  const {ground,box,solid,sign}=e;
+  trackEdge(e);serviceApron(e);
   for(const x of [-693.61,-682.39]){
     const y=ground(x,-121);
     box('plain',x,y-.38,-121,1.21,3.28,1.34,stone);solid(x,-121,1.21,1.34);

@@ -131,7 +131,7 @@ test('planted beds clear the central passage and facade',()=>{
 
 test('Eleventh Street retains the full iron gate, both canopies and passage clearances in compact mode',()=>{
   const walls=[],lamps=[],panels={},night=[],mats={};
-  compactFulinGardens({...env,night,mats,walls,canopyLamps:lamps,buf(m){
+  compactFulinGardens({...env,night,mats,walls,box(){},canopyLamps:lamps,buf(m){
     return {quad(a,b,c,d,n,uv){
       (panels[m]??=[]).push([a,b,c,d]);
       if(m==='bquPlate')assert.ok(uv.flat().every(u=>u>0&&u<1));

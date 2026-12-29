@@ -172,7 +172,7 @@ Look for [the Sixteenth Street sign](index.html#survey/599/-48/216/4/48/1.7) on 
 
 [Walk the western 海晴居 drive](https://teozeng.dev/clifford-ride/#survey/-786.7/155.5/177/0/68/1.72), [inspect the 绿怡十七街 entrances](docs/cuiyi-seventeen.md) or [check the route around the boat landing](docs/lake-plaza.md#passing-the-corner-column).
 
-The local [street and building index](docs/estate-survey.md) opens on the 278 roads and paths and 4,660 roof groups wholly inside 祈福新邨. The whole map includes 1,115 roads and paths and 5,407 roof groups.
+The local [street and building index](docs/estate-survey.md) opens on the 278 roads and paths and 4,662 roof groups wholly inside 祈福新邨. The whole map includes 1,115 roads and paths and 5,409 roof groups.
 
 For a place-by-place visit, compare [the photo angles and video](docs/photo-views.md), browse [322 offline views and starts](docs/street-review.md#offline-comparison-gallery) or follow the [walking routes from 20 map stops](docs/map-approaches.md). Try [晓峰园 uphill](index.html#peakdrive), [康怡居’s scooter walk](index.html#kywalk) or [湖景十二街](index.html#hujing). At 湖景路, turn left and walk north to 湖景十八街. The [video turn on 绿怡花园十八街](index.html#pan18) is in a different neighbourhood.
 

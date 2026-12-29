@@ -23,7 +23,11 @@ test('the northern rail meets the existing corner and clears the two drives, foo
   }
   const solids=[],blocks=[],batches={};
   northGarden({...W,buf:k=>batches[k]??=new W.Buf(),
-    solid:(...p)=>solids.push(p),box:(...p)=>blocks.push(p)});
+    solid:(...p)=>solids.push(p),box:(...p)=>blocks.push(p),
+    cyl:(m,x,y,z,r,h)=>blocks.push([m,x,y,z,r*2,h,r*2])});
+  const feet=solids.splice(14);
+  assert.deepEqual(feet,[[-513.73,475.39,.11,.11],[-500.56,493.71,.29,.29]]);
+  for(const [x,z] of feet)assert.ok(nearRoad(x,z).e>.55);
   assert.equal(solids.length,14);
   for(const [,x,y,z,w,h,d,c,t=0] of blocks)
     for(const a of [-w/2,w/2])for(const b of [-d/2,d/2])inside(x+a*Math.cos(t)+b*Math.sin(t),z+b*Math.cos(t)-a*Math.sin(t));

@@ -1,3 +1,4 @@
+import {fulinPath,fulinPathLift} from './bqu-walk.js';
 // 福临 · B区. Roof widths, street alignments and the entrance side come
 // from the site plan. Individual ironwork, glazing and plants are inferred
 // from examples, including the photographed pair of recessed doors.
@@ -65,6 +66,10 @@ function approaches(sites,ground){
 
 export function bquLift(x,z,sites,ground){
   if(!sites?.length)return 0;
+  if(x>690&&x<694&&sites[0].district!=='A'){
+    const lift=fulinPathLift(x,z);
+    if(lift)return lift;
+  }
   for(const {s,surface,gate,centre,gap} of approaches(sites,ground).grid.get(x,z)){
     const u=x-s.x,v=(z-s.z-u*s.slope)*s.side;
     if(u< -s.width/2-1e-6||u>s.width/2+gap+1e-6||v<door-1e-6||v>limit(s,u)+1e-6)continue;
@@ -431,7 +436,8 @@ export function bquAprons(env,sites){
 // leaves, open pedestrian entrances and canopy. Their aprons already
 // came from bquAprons, so draw the vertical structures only.
 export function compactFulinGardens(env,sites){
-  return gardens(env,sites.filter(s=>fulinEntrance(s)||fulinPatio(s)),[261],null,false);
+  const plants=gardens(env,sites.filter(s=>fulinEntrance(s)||fulinPatio(s)),[261],null,false);
+  return plants.concat(fulinPath(env));
 }
 
 export function makeBquGardens(env,sites,ids=bquRoads,details=null){

@@ -312,6 +312,7 @@ import {fulinName} from './bqu-ride.js';
 import {nineteenthLift,nineteenthVerge} from './nineteenth-garden.js';
 import {eastPortalBlocked} from './east-portals.js';
 import {bquLift} from './bqu-gardens.js';
+import {fulinPathLift} from './bqu-walk.js';
 import {cquCars,cquTrees,cquBlocked} from './cqu-parking.js';
 import {cquLift} from './cqu-gardens.js';
 import {setLuyiReflection} from './luyi-mirror.js';
@@ -2933,6 +2934,8 @@ function hud(){
     [nm,t]=lang==='zh'?['湖景一街','花园步道']:['Lake View · 1st St','Garden walk'];
   }else if(D.kangyiInfill&&kangyiInfillLift(x,z,ground)>0){
     [nm,t]=lang==='zh'?['康怡居','花园步道']:['Kangyi','Garden walk'];
+  }else if(D.bqu&&fulinPathLift(x,z)>0){
+    [nm,t]=lang==='zh'?['B区','花园步道']:['Zone B','Garden walk'];
   }else if(D.xiaofeng&&xiaofengLift(x,z,ground)>0){
     [nm,t]=lang==='zh'?['晓峰园','山坡车道']:['Xiaofeng','Hillside drive'];
   }else if(D.breezeKerb&&atBreezeStreet(x,z)){

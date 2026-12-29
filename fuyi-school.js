@@ -1,5 +1,6 @@
 // North-west apron at the track. Positions are local fits to the three
 // 2017 street views, not surveyed parking stalls. See docs/fuyi-school.md.
+import {bicycle} from './cuiyi-south-details.js';
 import {schoolDiscs} from './school-discs.js';
 import {streetCastings} from './street-castings.js';
 import {trackPlant,trackStop} from './fuyi-track-stop.js';
@@ -10,8 +11,17 @@ const row=[
   [-5079,808,309,5,[.446,.36,.235]],[-5049,806,291,0,ivory],
   [-5019,803,275,0,ivory]
 ];
-const trees=new Map([[-5193,[-5228,722]],[-5112,[-5298,728]],[-5040,[-5334,736]],[-5001,[-5001,748]]]);
+const trees=new Map([[-5193,[-5231,741]],[-5112,[-5298,748]],[-5040,[-5334,745]],[-5001,[-5001,748]]]);
 
+// Keep trees in their original draw order. Those at or inside Z 69 are
+// already screened out by estatesBlocked along the ironwork.
+const verge=new Map([
+  [-6503,[-6567,827]],[-6441,[-6423,825]],[-6970,[-6938,828]],
+  [-5332,[-5349,778]],[-5617,[-5617,753]],[-5684,[-5684,753]],
+  [-5853,[-5853,748]],[-5903,[-5903,753]],[-6015,[-6004,752]],[-6047,[-6049,758]],
+  [-6376,[-6376,785]],[-6448,[-6412,784]],[-6452,[-6581,790]],[-6481,[-6617,778]],
+  [-6709,[-6698,782]],[-6740,[-6741,779]],[-6919,[-6886,784]]
+]);
 export function schoolPlan(D){
   if(!D.qiWest||D.fuyiSchool||D.sport?.[1]?.join()!=='track,-597,-110,-505,60'||
     D.roads[649]?.[5]?.slice(-4).join()!=='-4952,-7524,-4909,8397')return D;
@@ -26,6 +36,14 @@ export function schoolPlan(D){
   // templates facing along the road, preserving the five paint draws.
   const items=D.items.map(t=>{
     const [x,z,k,a]=t;
+    if(x>=-7000&&x< -5240&&z>690&&z<840){
+      if(k===0&&verge.has(x))return [...verge.get(x),k,a];
+      // Open two breaks in the hedge onto the road sidewalk.
+      if(k===2&&z>810){
+        if(x>=-6555&&x<=-6435)return [x+117,z-15,k,a];
+        if(x< -6950)return [x+127,z-25,k,a];
+      }
+    }
     if(x>=-4852&&x<=-4841&&z>=747&&z<=787)return trackPlant(x,z,k,a)||t;
     if(x===-4981&&z===709&&k===3)return [x,741,k,a];
     if(x< -5237||x> -4893||z<662||z>852)return t;
@@ -54,7 +72,14 @@ const edge=x=>83.98-(x+492.9)*2.3/210.2;
 // from the higher beige walk behind the parking apron.
 const ends=[[-521.42,-519.6],[-505.9,-503.8]];
 const trackLift=(x,z)=>.104+.156*Math.max(0,Math.min(1,Math.max(z-73.97,x+501.69)/2));
+const gateL=-655.5,gateR=-643.5;
+const gateHeight=z=>.104+.156*Math.max(0,Math.min(1,(z-80)/3.4));
 export function schoolLift(x,z){
+  if(x<left&&x>=-700){
+    if(x<=-696&&z>=75&&z<=84.13)return gateHeight(z);
+    if(x>=gateL&&x<=gateR&&z>=68&&z<=83.7)return gateHeight(z);
+    return z>=69&&z<=(x<=-622?75:73.2) ? .104:0;
+  }
   if(x>=left&&x<=-499.69&&z>=69&&z<75.97&&
       (z<=71||ends.some(([a,b])=>x>=a&&x<=b)))return trackLift(x,z);
   if(x>=-486.23&&x<=-483.63&&Math.abs(z-76.7)<=1.61)return .26;
@@ -80,21 +105,58 @@ export function schoolPaving({buf,ground,lin,mats},r,surface){
     buf(key,a[0],a[2]).quad(...pts,n,pts.map(([x,,z])=>[x*.44,z*.44]),col);
   }
   const brick=lin('#ba7969');
-  const track=(a,b,l,r,sides)=>{
-    const at=(x,z)=>p(x,z,trackLift(x,z));
+  const track=(a,b,l,r,sides,c=brick)=>{
+    const at=(x,z)=>p(x,z,x<left ? .104:trackLift(x,z));
     const q=[at(a,r),at(b,r),at(b,l),at(a,l)];
-    quad('pave',...q,brick);
+    quad('pave',...q,c);
     const down=([x,,z])=>p(x,z,-.026);
     for(const i of sides){
       const j=(i+1)%4,n=[[0,0,1],[1,0,0],[0,0,-1],[-1,0,0]][i];
       quad('kerb',q[i],down(q[i]),down(q[j]),q[j],stone,n);
     }
   };
+  // The ochre strip runs parallel to the red walk up to the bike court.
+  const sand=lin('#d3b798');
+  for(const [l,r] of [[-700,-696],[-696,gateL],[gateR,-622],[-622,left]]){
+    const count=Math.ceil((r-l)/3);
+    for(let i=0;i<count;i++){
+      const a=l+(r-l)*i/count,b=l+(r-l)*(i+1)/count;
+      if(r===left){
+        track(a,b,69,71,[2]);
+        track(a,b,71,73.2,[0],sand);
+      }else{
+        track(a,b,69,75,r===-696?(a===-700?[2,3]:[2]):[0,2],sand);
+        if(b===-622)quad('kerb',p(b,75,.104),p(b,75,-.026),p(b,73.2,-.026),p(b,73.2,.104),stone,[1,0,0]);
+      }
+    }
+  }
+  // Closed gate. The long slope by the road meets its existing pavement
+  // at +26 cm. Subdivide the yellow diagonals to follow the change in grade.
+  const gate=(x,z,d=0)=>p(x,z,gateHeight(z)+d+(z>83.4?.004:0));
+  for(const [l,r,end] of [[gateL,gateR,83.7],[-700,-696,84.13]])for(let x=l;x<r;x+=2){
+    for(const [z,t] of [[68,69],[69,72],[72,75],[75,78],[78,80],[80,81.7],[81.7,83.4],[83.4,end]]){
+      if(l===-700&&z<75)continue;
+      quad('pave',gate(x,t),gate(x+2,t),gate(x+2,z),gate(x,z),sand);
+      if(z<69||z>=75)for(const a of [l,r])if(a===x||a===x+2){
+        const L=a===x?z:t,H=a===x?t:z;
+        quad('kerb',gate(a,L),p(a,L,-.026),p(a,H,-.026),gate(a,H),stone,[a===x?-1:1,0,0]);
+      }
+    }
+  }
+  const yellow=lin('#ffcb2e');
+  for(const dir of [-1,1])for(let j=-5;j<=5;j++){
+    const pt=(k,w)=>gate(-649.5+dir*((k+j*2-6)*.99+w),70+k,.012);
+    const end=Math.min(12,12-j*2);
+    for(let k=Math.max(0,-j*2);k<end;k++){
+      const u=.059*dir;
+      quad('plain',pt(k,-u),pt(k+1,-u),pt(k+1,u),pt(k,u),yellow);
+    }
+  }
   const stops=[left,-519.6,-516,-512,-509,-505.9,-503.8,-501.69,-499.69];
   for(let i=1;i<stops.length;i++){
     const a=stops[i-1],b=stops[i];
-    // Both openings share the north kerb. The first has a west end-cap.
-    track(a,b,69,71,a===left?[2,3]:a===ends[1][0]?[2]:[0,2]);
+    // Both openings share the north kerb and meet the same east-west walk.
+    track(a,b,69,71,a===left||a===ends[1][0]?[2]:[0,2]);
   }
   for(const [a,b] of ends){
     track(a,b,71,73.97,[1,3]);
@@ -132,6 +194,13 @@ function warning(g,w,h){
 
 export function schoolFurniture(W){
   trackStop(W);
+  // The handlebars face the walk. Project the two tyre contacts onto
+  // the slope along each bicycle's own axis rather than the world X axis.
+  for(const [x,z,angle] of [[-665.8,70,-1.08],[-664.69,69.97,-1.31],[-663.6,70,-1.14],
+    [-639.83,73.94,1.36],[-638.74,73.93,1.23],[-637.61,73.94,1.17],[-636.51,73.97,1.31]]){
+    const floor=u=>W.ground(x+(u-x)*Math.cos(angle),z-(u-x)*Math.sin(angle))+.104;
+    bicycle({...W,ground:floor},x,z,angle);
+  }
   schoolDiscs(W,-514.95,76.98,1.12);
   // Square-cornered overhead hanger above the blue warning panel.
   const {sign,ground,cyl,box,solid,V,beam}=W,x=-507.27,z=76.86,y=ground(x,z);

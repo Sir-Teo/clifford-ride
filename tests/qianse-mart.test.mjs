@@ -56,7 +56,13 @@ test('parked scooter row leaves the travel lane open and the tile roof clear of 
   for(const t of items.slice(n)){
     const {r,d}=nearRoad(t.x,t.z);
     assert.equal(t.k,5);assert.equal(r.i,580);
-    assert.ok(d>3.2&&d+.97<r.w/2);
+    // Check the whole oriented body, including the rear carrier.
+    assert.ok(d>3.2);
+    for(const u of [-.39,.39])for(const v of [-.97,.97]){
+      const a=t.x+u*Math.cos(t.s)+v*Math.sin(t.s),b=t.z-u*Math.sin(t.s)+v*Math.cos(t.s);
+      const edge=nearRoad(a,b);
+      assert.ok(edge.r===r&&edge.d<r.w/2&&edge.d>3.46);
+    }
   }
   for(const t of items)if(t.k<3)assert.ok(!W.inside(tops[0].p,t.x,t.z));
 });

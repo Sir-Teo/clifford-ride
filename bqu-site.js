@@ -21,6 +21,8 @@ const axes=survey.map(([i,x,z,X,Z])=>{
   return {i,slope,z:u=>z+slope*(u-x),offset:width*.5*Math.hypot(1,slope)};
 });
 
+export const fulinWalkAxes=axes.slice(6,10);
+
 // Successive faces from north to south. Each face has three groups
 // of [western edge, eastern edge, estimated doors under this roof].
 const spans=[

@@ -2,7 +2,7 @@
 import {MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
 import {cuiyiStop,stopSite,stopLift} from './cuiyi-stop.js';
 import {luyiStops} from './luyi-stops.js';
-import {gardenParking} from './luyi-east-parking.js';
+import {gardenParking,lowerParking} from './luyi-east-parking.js';
 import {cuiyiHydrant,west576,clippedRows} from './cuiyi-east.js';
 
 // Both junctions stay fixed. Between them, follow the visible pale tiles
@@ -467,7 +467,7 @@ export function cuiyiWalk(W,compact){
   if(W.D.cuiyiStop)cuiyiStop(W);
   // Trunks on the lawn by the 580 end frame the winding path in the
   // westward view. Explicit colour and pose preserve the estate seed.
-  return [scooter(W),...gardenParking(W),
+  return [scooter(W),...gardenParking(W),...lowerParking(W),
     {x:89.76,z:-275.93,k:0,s:.88,azimuth:1.88,stretch:1.13,c:[.89,.98,.76]},
     {x:83.15,z:-276.92,k:0,s:.93,azimuth:5.31,stretch:1.01,c:[.81,.92,.75]}];
 }

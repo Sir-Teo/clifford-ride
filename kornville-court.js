@@ -1,3 +1,4 @@
+import {eLaneFloor,eLaneLift} from './kornville-e-lane.js';
 // The lane between I and J stops at a second, closed gate. The cars
 // behind it are on an unmarked return inside the villa fence.
 import {southRail,kornvillePanel,kornvillePier} from './kangyi-stone.js';
@@ -47,6 +48,7 @@ export function villaCourtPlan(D){
 
 const west=-511.13,east=-503.58,north=550.93,padStart=Z-1.91;
 export function villaCourtLift(x,z){
+  if(z<500)return z>476?eLaneLift(x,z):0;
   if(z>=kl-1.91&&z<=end&&x<=edge&&x>=(z<=kl+1.91?-514.22:west))
     return .115+.015*Math.max(0,(-512-x)/2.22);
   if(z>=padStart&&z<=Z+1.91&&x>=-514.22&&x<=X)return .115+.015*Math.max(0,(-512-x)/2.22);
@@ -55,6 +57,7 @@ export function villaCourtLift(x,z){
 }
 
 export function villaCourtFloor({buf,ground}){
+  eLaneFloor({buf,ground});
   let b=buf('lane',X,Z);
   const p=(x,z,h=0)=>[x,ground(x,z)+villaCourtLift(x,z)-h,z];
   const face=(q,n,col)=>b.quad(...q,n,q.map(([u,,v])=>[u*.21,v*.21]),col);

@@ -58,9 +58,13 @@ module.exports=async function checkWalk({start,path,min,max,limit=.16}){
         }
         throw Error('Stopped at '+[b.x,b.z]+' toward '+[x,z]);
       }
-      for(const [x,z,view] of path){
+      for(const [x,z,view,labels] of path){
         walk(x,z);
         if(view)ride.render();
+        if(labels){
+          const hud=['street','zone'].map(id=>document.getElementById(id).textContent);
+          if(labels.some((s,i)=>hud[i]!==s))throw Error('Unexpected HUD at '+[x,z]+': '+hud+' expected '+labels);
+        }
       }
       ride.render();
       return {distance,steps,maxStep,drift,same:!!walker&&walker===S.getObjectByName('Walker'),

@@ -1,0 +1,56 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import * as W from '../world.js';
+import data from '../data/world.json' with {type:'json'};
+import {seg} from '../navigation.js';
+import {bquCars} from '../bqu-parking.js';
+import {bquLift} from '../bqu-gardens.js';
+import {fulinWalkAxes} from '../bqu-site.js';
+import {fulinPath,fulinPathLift} from '../bqu-walk.js';
+
+W.setData(data);W.prepRoads();
+const walls=[],boxes=[],panels=[];
+const trees=fulinPath({ground:W.ground,lin:W.lin,walls,box:(...args)=>boxes.push(args),
+  buf:m=>({quad:(...args)=>panels.push([m,args.slice(0,4)])})});
+const lift=(x,z)=>bquLift(x,z,W.D.bqu.sites,W.ground);
+
+test('six ends meet the numbered streets and keep A and B house entrances independent',()=>{
+  assert.deepEqual(fulinWalkAxes.map(a=>a.i),[701,700,699,258]);
+  const paving=panels.filter(([m,p])=>m==='plain'&&p[0][0]>690);
+  assert.equal(paving.length,180);
+  let edge=0;
+  for(const [,p] of paving)for(const [x,y,z] of p){
+    const gap=W.roadGap(x,z);
+    assert.ok(gap>=-1e-5);
+    if(gap<1e-5)edge++;
+    assert.ok(Math.abs(W.ground(x,z)+lift(x,z)-y)<1e-6);
+    assert.equal(bquLift(x,z,W.D.aqu.sites,W.ground),0);
+  }
+  assert.equal(edge,24);
+  for(const axis of fulinWalkAxes){
+    assert.equal(fulinPathLift(692,axis.z(692)),0);
+    assert.equal(W.roadY(W.roads[axis.i].c),.13);
+  }
+  assert.equal(fulinPathLift(692,-135),0);
+  assert.equal(fulinPathLift(692,8),0);
+});
+
+test('three lines traverse the clipped beds and both bins without touching a car or a wall',()=>{
+  assert.ok(panels.length*2+boxes.length*12<1350);
+  assert.equal(trees.length,18);
+  const cars=bquCars().filter(t=>Math.abs(t.x-692)<8);
+  for(const s of [-.47,0,.47]){
+    let prev;
+    for(let z=-126.1;z<=-3.9;z+=.11){
+      const x=692.05+(z+85)*.0034+s;
+      const d=W.roadGap(x,z),rise=lift(x,z);
+      if(d>0)assert.equal(rise,.13);
+      const h=W.ground(x,z)+(d>0?rise:.13);
+      if(prev!==undefined)assert.ok(Math.abs(h-prev)<.018);
+      prev=h;
+      for(const [a,b,c,e] of walls)assert.ok(seg(x,z,[a,b],[c,e])[0]>.53);
+      for(const t of trees)assert.ok(Math.hypot(x-t.x,z-t.z)>1.7);
+      for(const t of cars)assert.ok(Math.hypot(x-t.x,z-t.z)>3);
+    }
+  }
+});

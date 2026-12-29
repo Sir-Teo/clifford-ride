@@ -170,6 +170,15 @@ export function kangyiTrees(sites,lanes){
       t.s=Math.min(t.s,.63);
     }
   }
+  // A tall palm row follows the E lane south verge. Preserve the old
+  // broadleaf's position in the draw list, moving its roots off the apron.
+  if(lanes[1101]?.p.at(-1)?.join()==='-514.2,478.2'){
+    for(const t of plants)if(t.k===0&&t.x> -513&&t.x< -504&&Math.abs(t.z-478.2)<2.45){
+      t.x=-507.19;t.z=473.26;t.s=Math.min(t.s,1.06,room(t.x,t.z).crown/6.25);
+    }
+    for(const [x,z,s] of [[-515.11,482.36,1.06],[-510.57,482.16,1.18],[-506.04,482.26,.98]])
+      plants.push({x,z,k:1,s});
+  }
   // Keep the two outermost trunks between the shifted kerb and rail.
   if(lanes[474]?.widths)for(const t of plants){
     if(t.k!==0||t.x<=-550||t.x>=-526||t.z<355||t.z>=356.5)continue;

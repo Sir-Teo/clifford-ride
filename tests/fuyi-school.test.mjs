@@ -60,7 +60,16 @@ test('parked cars, green signposts, camera mast and lamp stay outside the moving
   schoolFurniture({...W,buf:()=>new W.Buf(),sign:(...p)=>signs.push(p),solid:(...p)=>posts.push(p),
     box(){},cyl(){},V:(...p)=>p,beam(){}});
   assert.equal(signs.length,5);
+  const bicycles=posts.splice(posts.findIndex(([x])=>x < -620),7);
   assert.equal(posts.length,11);
+  for(const [x,z,w,d,angle] of bicycles){
+    assert.equal(w,1.75);
+    for(const u of [-.9,0,.9])for(const v of [-.24,.24]){
+      const X=x+u*Math.cos(angle)+v*Math.sin(angle),Z=z-u*Math.sin(angle)+v*Math.cos(angle);
+      assert.equal(schoolLift(X,Z),.104);
+      assert.ok(Math.abs(Z-72)>.67);
+    }
+  }
   for(const [x,z] of posts)assert.equal(Math.max(schoolLift(x,z),roadLift(roadH,x,z,W.roadY)),.26);
   signs.at(-1).at(-1).draw({fillRect(){},fillText:t=>texts.push(t)},160,138);
   assert.deepEqual(texts,['学校路段','车辆慢行']);
@@ -120,6 +129,26 @@ for(const compact of [true,false])test('all tyres, six lid decals and full grate
     assert.ok(Math.abs(y-W.ground(X[i],Z[i])-.147)<.016);
   }
   const [a,b,tx,tz]=W.at(west,194.995);
+  let walkway=0,hatch=0;
+  for(const {geometry:g,material:m} of scene.children){
+    if(m!==W.mats.pave&&m!==W.mats.plain)continue;
+    const p=g.attributes.position;
+    for(let i=0;i<g.index.count;i+=3){
+      const j=g.index.getX(i),x=p.getX(j),z=p.getZ(j);
+      if(x< -700||x> -521.421||z<68||z>83.37)continue;
+      const h=schoolLift(x,z);
+      if(!h)continue;
+      const u=g.index.getX(i+1),v=g.index.getX(i+2);
+      const area=((p.getZ(u)-z)*(p.getX(v)-x)-(p.getX(u)-x)*(p.getZ(v)-z))/2;
+      if(m===W.mats.plain){
+        if(x< -655.56||x> -643.44||z<70||z>82)continue;
+        hatch+=area;
+      }else walkway+=area;
+      assert.ok(Math.abs(p.getY(j)-W.ground(x,z)-h-(m===W.mats.plain?.012:0))<.005,[x,z].join());
+    }
+  }
+  assert.ok(walkway>970&&walkway<1090,String(walkway));
+  assert.ok(Math.abs(hatch-16.992)<.01,String(hatch));
   let lids=0,grate=0;
   for(const {geometry:g,material:m} of scene.children){
     if(m!==W.mats.kerb&&m!==W.mats.laneIron)continue;
@@ -140,7 +169,7 @@ for(const compact of [true,false])test('all tyres, six lid decals and full grate
 });
 
 test('the red track walk joins the stop and both spurs without crossing the palm lawn',()=>{
-  const palms=schoolFurniture({...W,sign(){},solid(){},box(){},cyl(){},V:(...p)=>p,beam(){}});
+  const palms=schoolFurniture({...W,buf:()=>new W.Buf(),sign(){},solid(){},box(){},cyl(){},V:(...p)=>p,beam(){}});
   assert.equal(palms.length,3);
   for(const {x,z,k,c,azimuth,stretch} of palms){
     assert.ok(k===1&&c.length===3&&Number.isFinite(azimuth+stretch));
@@ -193,4 +222,25 @@ test('Photo 3 rail bands and the trailing flowers stay off both boarding gaps',(
     assert.ok(z-d*.5>70.56&&z+d*.5<73);
   }
   assert.ok(faces*2+bands.length*12<600);
+});
+
+test('the full trackside walk clears all visible planting and meets both 绿怡南路 landings',()=>{
+  const field=items=>items.filter(([x,z,k])=>k<3&&x>=-7000&&x< -5214&&z>=690&&z<=840&&
+    !estatesBlocked({x:x/10,z:z/10,k}));
+  const plants=field(D.items);
+  for(const [x,z] of plants)assert.equal(schoolLift(x/10,z/10),0,[x,z].join());
+  for(const k of [0,2])assert.equal(plants.filter(t=>t[2]===k).length,
+    field(data.items).filter(t=>t[2]===k).length+(k===0?3:0)); // parking row transplants
+  for(let i=0;i<1786;i++)for(const z of [69.3,70,71,72,73])
+    assert.equal(schoolLift(-700+i/10,z),.104);
+  for(const x of [-699.6,-698,-696.4,-655,-649.5,-644]){
+    let prev=.104;
+    for(let i=0;i<125;i++){
+      const z=73+i/10,h=schoolLift(x,z)||roadLift(roadH,x,z,W.roadY);
+      assert.ok(Math.abs(prev-h)<.005,[x,z,h].join());
+      prev=h;
+    }
+    assert.equal(prev,.26);
+  }
+  assert.equal(schoolLift(-649.5,67.99),0);
 });

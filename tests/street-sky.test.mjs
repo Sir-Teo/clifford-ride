@@ -41,11 +41,11 @@ test('the clinic, lake galleries, shelter, cabin, two WCs and road 14 building k
 
 for(const compact of [true,false]){
   const profile=compact?'compact':'full';
-  test(profile+' covers every assembled wall including the last 47 site roofs',()=>{
-    assert.equal(roofs.length,5407);
+  test(profile+' covers every assembled wall including the last 49 site roofs',()=>{
+    assert.equal(roofs.length,5409);
     const field=streetSky(compact);
-    field.add(roofs.slice(0,roofs.length-47));
-    field.add(roofs,roofs.length-47);
+    field.add(roofs.slice(0,roofs.length-49));
+    field.add(roofs,roofs.length-49);
     const image=field.finish();
     assert.ok(image.data.byteLength<=(compact?1.5:4.2)*1024**2);
     for(const {p,top,lo} of roofs){

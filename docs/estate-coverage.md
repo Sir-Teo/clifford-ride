@@ -2,6 +2,15 @@
 
 This pass covers the 24 named housing and commercial polygons of Clifford Estates, the public spaces between them, and the routes crossing the game boundary. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## From the school perimeter into the gardens
+
+* At [祈福新邨学校](estates-track.md), enter from 晋福路, run a lap and reach the closed gate beside the courts. On [绿怡南路](fuyi-school.md), the public walk follows the fence west to the bike parking and the pavement beside the shops. These two walks cover 1,109.13 m and 498.11 m.
+* Continue past the [shop at 千色园](cuiyi-walk.md#between-walk-579-and-the-千色园-shop). The five scooters stand clear of the route past the new parking lines on 绿怡十一街.
+* At [康怡雅园](kornville-e-lane.md), follow the eastern end of lane 1101 to the fence facing 福怡路. Check the corner lamp and return between the palms.
+* Walk through [B区 from 十三街 to 十七街](bqu-walk.md). The three short garden walks have a bilingual place label. Look for the alternating openings in the hedges at the road crossings.
+
+The full and compact builds completed all 556 road directions each. The app and shared module together grew from 3,089,518 to 3,094,050 bytes gzipped. World data held at 841,318 bytes gzipped. In the [view from the courts](../index.html#survey/-654/22/93/-27/60/39), full rendering rose from 1,739 calls and 8,380,364 triangles to 1,744 calls and 8,424,882 triangles. The narrow touch view used 649 calls and 1,539,882 triangles. These are per-frame submissions, including shadows. Open views across multiple districts remain expensive.
+
 ## Four stops from road 14 to the east side
 
 * [At the bend of road 14](breeze-annex.md), follow the pavement to the west side of building 5406. Its occupant and street elevation remain open questions.
@@ -217,7 +226,7 @@ Starting on [绿怡南路](../index.html#survey/-456/82/180/-8/62/3), follow lan
 
 ## Route inventory
 
-Each of the 278 lines wholly inside the ring is counted once, by midpoint. Each of the 4,660 assembled roofs wholly inside is grouped by centroid. Where game zones overlap, the first matching zone in map order wins. A zero can mean that the entrance road runs along the boundary. The northeast review also counts streets overlapping an area, so its figures need not equal the midpoint counts here.
+Each of the 278 lines wholly inside the ring is counted once, by midpoint. Each of the 4,662 assembled roofs wholly inside is grouped by centroid. Where game zones overlap, the first matching zone in map order wins. A zero can mean that the entrance road runs along the boundary. The northeast review also counts streets overlapping an area, so its figures need not equal the midpoint counts here.
 
 The two gap columns flag roofs without a reviewed Baidu camera within 45 m and roads without one within 14 m. The 19,493 archived camera records include different dates and adjacent angles. Proximity alone cannot establish visibility. The estate has 945 roof gaps and 56 road gaps. The [second pass](estate-gap-review.md) covers the earlier 940 roof gaps and all 56 road gaps. The five later gaps are [two wings facing road 688](ridge-court.md), [a low roof by road 1112](yueming-annex.md), [a building outside the bend of road 14](breeze-annex.md) and [a south-bank shelter beside path 713](../index.html#survey/423.998/823.057/71.352/8.625/68/2.37). See the [complete ID list](estate-gap-ids.md). The original map and street photographs stay out of the game bundle.
 
@@ -247,7 +256,7 @@ The two gap columns flag roofs without a reviewed Baidu camera within 45 m and r
 | 祈福·名望天下 | 5 | 2 | 1 | 616 | 616 |
 | E区 | 66 | 10 | 11 | 651, 673–682 | 674, 681–682 |
 | 活力花园二期 | 2 | 0 | 0 | — | — |
-| Other estate ground | 156 | 61 | 86 | 4, 6–9, 11, 17–18, 20, 48, 67, 119–120, 174, 192, 240, 243, 245–246, 267–268, 282, 332–333, 408–409, 435–437, 439–440, 538, 568–571, 581–584, 600–615, 620–622, 624–625, 645–648, 683, 698, 705, 713–714, 717–718, 721–724, 727, 1049, 1107–1114 | 408, 439, 581–584, 713–714, 1107–1108, 1110, 1112–1113 |
+| Other estate ground | 158 | 61 | 86 | 4, 6–9, 11, 17–18, 20, 48, 67, 119–120, 174, 192, 240, 243, 245–246, 267–268, 282, 332–333, 408–409, 435–437, 439–440, 538, 568–571, 581–584, 600–615, 620–622, 624–625, 645–648, 683, 698, 705, 713–714, 717–718, 721–724, 727, 1049, 1107–1114 | 408, 439, 581–584, 713–714, 1107–1108, 1110, 1112–1113 |
 
 The additional boundary lines are 191, 224, 230, 242, 280, 286, 318, 320–321, 327, 449–450, 536, 561, 567, 649, 687–688, 725–726, 801, 803 and 838. Only 688 has no nearby reviewed camera.
 

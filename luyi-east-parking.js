@@ -4,7 +4,8 @@ import {at} from './road-surface.js';
 // Keep the west edge clear where the residential walls reach the kerb.
 // The last two existing cars, south of First, are on the opposite side.
 const pitch=6.2;
-const gardenStation=481.5;
+const gardenStation=481.5,lowerStation=351;
+
 const groups=[4.9,-27,-57.8,-99];
 const parkRows=[
   {z:-120.5,n:6,spaces:[1,2,3,5]},
@@ -31,6 +32,9 @@ export function luyiEastParking(D){
   const items=D.items.map(row=>{
     const [x,z,k,a]=row;
     if(k===4&&a===23&&(x===1057&&z===627||x===1071&&z===688))return [x+1,z,k,a];
+    // Reuse the car opposite the scooter row in the last bay south
+    // of 579, leaving the bay opposite the shop marked but empty.
+    if(k===4&&x===952&&z===-2960&&a===628)return [953,-2725,k,314];
     // The lantern north of South Road stands close to the corner
     // hydrant. Keep its head over 580, outside the two parallel cars.
     if(k===3&&a===23&&x===1069&&z===747)return [1076,793,k,a];
@@ -52,6 +56,15 @@ export function gardenParking({roads}){
   });
 }
 
+// The 2017 saloon stood across walk 579. Stop a space short of
+// the footway. Leave the bay nearest the Eleventh Street bend vacant.
+export function lowerParking({roads}){
+  const r=roads[580];
+  if(!r||!eastRows(r))return [];
+  const [x,z,u,v]=at(r,lowerStation+pitch);
+  return [{x:x+v*3.413,z:z-u*3.413,k:4,s:Math.atan2(u,v),parkModel:5,c:[.45,.48,.51]}];
+}
+
 export function eastDividers(draw){
   // On this straight z = 90.8 - station to within 3 mm. The two curved
   // sections use distances along the road. All marks end before the kerb.
@@ -63,6 +76,8 @@ export function eastDividers(draw){
   for(const z of groups)pair(90.8-z,1);
   for(const {z,n} of parkRows)for(let i=0;i<=n;i++)draw(90.8-z+pitch*(i-.5),1);
   pair(gardenStation,-1);
+  for(let j=0;j<=3;j++)draw(lowerStation+pitch*(j-.5),-1);
+  for(const d of [383.8,390])draw(d,-1);
 }
 
 // Pull in before the usual short-range avoidance probe reaches a bumper.
@@ -70,8 +85,15 @@ export function eastDividers(draw){
 export function eastParkingShift(z,dir,bus){
   // Allow the rear corner of a 10.6 m bus to swing across the short
   // bend at the colonnade without meeting an opposing nose.
-  if(dir<0&&bus&&z< -195&&z> -263){
-    const k=Math.min(1,(-195-z)/12,(z+263)/14);
+  // Buses pass the last east-side car, then reverse the bias
+  // before the west pair. Clear the scooter row before the shop.
+  if(dir>0&&bus&&z< -244&&z> -274)return -.37*Math.min(1,(-244-z)/6,(z+274)/7);
+  if(dir<0&&z< -248&&z> -286){
+    const t=Math.min(1,(-248-z)/7,(z+286)/5);
+    return (bus?1.18:.84)*t*t*(3-2*t);
+  }
+  if(dir<0&&bus&&z< -195&&z> -248){
+    const k=Math.min(1,(-195-z)/12,(z+248)/4);
     return -.21*k*k*(3-2*k);
   }
   const last=parkRows.at(-1);

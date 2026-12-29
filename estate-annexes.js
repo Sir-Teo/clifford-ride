@@ -7,6 +7,13 @@ export const lakeSites=[[534,833,23,16,.18],[588,790,12,11,-.25],[555,824,9.5,13
 
 export const breezeAnnexSite=[-953.8,234.6,17.8,12.4,0];
 
+// The south track building steps back on the playing-field side.
+// Both outlines follow the walls, not the sheet roof overhangs.
+export const trackRooms=[
+  [[-595.4,54.35],[-584.7,54.35],[-584.7,56.25],[-576.2,56.25],[-576.2,65.6],[-595.4,65.6]],
+  [[-526.9,-120.4],[-508.7,-120.4],[-508.7,-114.2],[-526.9,-114.2]]
+];
+
 function ring([x,z,w,d,a]){
   const c=Math.cos(a),s=Math.sin(a);
   const point=(u,v)=>[x+u*c+v*s,z-u*s+v*c];
@@ -14,7 +21,8 @@ function ring([x,z,w,d,a]){
 }
 // The route planner may run before the terrain sampler exists.
 export function amenityRings({D}){
-  return [...(D.hospitalNorth?[clinicSite]:[]),...(D.lakeside?lakeSites:[]),...(D.breeze?[breezeAnnexSite]:[])].map(ring);
+  return [...(D.hospitalNorth?[clinicSite]:[]),...(D.lakeside?lakeSites:[]),...(D.breeze?[breezeAnnexSite]:[])].map(ring)
+    .concat(D.estatesSchool?trackRooms:[]);
 }
 
 function roof(site,y,bottom,height){
@@ -33,6 +41,10 @@ export function amenityRoofs({D,ground}){
   if(D.breeze){
     const [x,z]=breezeAnnexSite;
     roofs.push(roof(breezeAnnexSite,ground(x,z),-4.1,7.38));
+  }
+  if(D.estatesSchool)for(const [i,p] of trackRooms.entries()){
+    const y=ground(...p[0]);
+    roofs.push({p,lo:y-.4,top:y+(i?3.08:3.93),floors:1,st:0,name:''});
   }
   return roofs;
 }

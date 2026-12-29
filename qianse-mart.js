@@ -50,9 +50,11 @@ function martPassage({buf,lin,ground,box,solid}){
     box('plain',x,y+2.64,z+.261*i,2.98,.116,.104,'#674d3f');
 }
 
+// Preserve the five bikes at the kerb. The photographed angle put
+// the rear boxes in passing buses, so keep them almost parallel.
 const scooters=[[.025,.031,.046],[.04,.21,.33],[.025,.156,.32],
   [.87,.64,.047],[.42,.036,.034]].map((c,i)=>({
-    x:102.17+.093*Math.sin(i),z:Z+.48+i*.85,k:5,s:1.256+.271*Math.cos(i*2.53),c
+    x:102.766+.009*Math.sin(i),z:Z+.43+i*1.99,k:5,s:.034+.025*Math.cos(i*2.53),c
   }));
 
 export function martVerge(items){

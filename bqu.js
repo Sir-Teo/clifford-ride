@@ -1,3 +1,4 @@
+import {fulinPath} from './bqu-walk.js';
 // 福临街 · B区. Homes may share the roof and side wall. Keep a
 // separate addressable outline and a private garden for each door.
 import {bquBlock} from './bqu-block.js';
@@ -12,5 +13,5 @@ export function makeBqu(env,sites){
     env.tops.push({bqu:s,p,st:0,name:'',lo,top:lo+11,floors});
   }
   fulinCorner(env);
-  return makeBquGardens(env,sites);
+  return makeBquGardens(env,sites).concat(fulinPath(env));
 }
