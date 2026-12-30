@@ -216,9 +216,23 @@ function furniture(W){
   for(const d of [-.771,.771])board.block(d,0,y-.31,.058,2.072,.074,'#4a3b27');
   board.block(0,0,y+.856,1.612,.965,.087,'#624b30');
   board.block(0,0,y+1.828,1.774,.085,.31,'#342c22');
-  for(let j=-1;j<=1;j++){
-    board.block(j*.446,-.054,y+1.129,.404,.564,.024,j===1?'#d9c9ae':'#e4e2d6');
-    for(let i=0;i<6;i++)board.block(j*.446,-.07,y+1.587-.064*i,.283,.017,.012,i===0&&j===1?red:'#aaa79c');
+  // West-facing cork board. The large coloured sheet reaches the
+  // lower rail. Two shorter sheets leave cork showing below them.
+  const paper=W.buf('metal',...corner(58.14,12.348));
+  const normal=[-Math.sin(board.a),0,-Math.cos(board.a)];
+  function print(u,h,w,H,c,t=-.052){
+    const at=(x,v)=>board.at(u+x,t,y+h+v);
+    paper.quad(at(w/2,0),at(-w/2,0),at(-w/2,H),at(w/2,H),
+      normal,[[0,0],[1,0],[1,1],[0,1]],W.lin(c));
+  }
+  print(0,.897,1.514,.883,'#a18565',-.046);
+  print(.476,.901,.517,.862,'#e1ca92');
+  print(.476,.903,.517,.387,'#a9c79d',-.058);
+  for(const [h,w,c] of [[1.635,.373,ink],[1.541,.308,red],[1.477,.375,red],[1.187,.317,'#536f50'],[1.066,.257,ink]])
+    print(.476,h,w,.027,c,-.064);
+  for(const u of [.021,-.375]){
+    print(u,1.146,.384,.609,'#cfdae0');
+    for(let j=0;j<7;j++)print(u,1.664-j*.069,j===6?.18:.295,j?.014:.026,'#84909e',-.058);
   }
   board.solid(0,0,1.624,.098);
 }

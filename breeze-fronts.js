@@ -171,10 +171,17 @@ function trellis({box,panel},w,roof,{compact,rainbow}){
     box(left,right,level,level+.27,d-.168,d+.168,amber);
     box(left-.06,right+.06,level+.27,level+.366,d-.19,d+.19,ivory);
   }
-  const count=Math.round(2*reach/.91);
+  // The two upper pilasters flank a narrower white mullion. On the
+  // tall Breeze towers it continues through the open centre of the grille.
+  const tall=!rainbow&&!compact;
+  if(tall)box(centre-.112,centre+.112,roof+.1,level,-.14,.13,chalk);
+  const count=tall?8:Math.round(2*reach/.91);
   for(let j=0;j<=count;j++){
-    const u=left+.098+(2*reach-.196)*j/count;
-    box(u-.094,u+.094,level+.366,level+.664,rear-.73,1.21,j===0||j===count?ivory:amber);
+    const middle=tall&&j===4;
+    const h=tall?(middle?.217:.137):.094;
+    const u=centre+(2*j/count-1)*(reach-(tall?.14:.098));
+    box(u-h,u+h,level+.366,level+(middle?.85:.664),rear-.73,middle?1.69:1.21,
+      middle?chalk:j===0||j===count?ivory:amber);
   }
   const end=roof+(compact?2.5:3.26);
   box(centre-2.31,centre+2.31,roof+.05,end,-6.72,-4.09,ivory);

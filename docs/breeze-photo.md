@@ -13,3 +13,9 @@ The simulation follows the supplied view for the pale saloon, pale SUV and dark 
 ## Checks
 
 The camera projection test checks the order and spread of the four roof frames. The street tests check the cars and planting against the walkways, gates, lamps and original estate boundary. The full Chromium and compact mobile WebKit walks run north from road 22 past the three cars, across the zebra to the circular garden landing and back along the footway behind the row. The 31-car total stays unchanged. The frames add 60 boxes in compact only. The game downloads no photo or new texture.
+
+## Roof frames seen from the parking row
+
+The [2011 view up the balconies](https://imgs.soufunimg.com/viewimage/house/2011_10/26/gz/1319615888768_000/1400x1050.jpg?t=1) shows a narrow white centre line continuing up to a proud roof rib. The [2012 pool view](https://imgs.soufunimg.com/viewimage/house/2012_09/10/gz/1347249510178_000/1400x1050.jpg?t=1) and [oblique view](https://imgs.soufunimg.com/viewimage/house/2012_09/10/gz/1347249168121_000/1400x1050.jpg?t=1) show the gaps either side. Photo 4 gives a second view of the warm frame against the sky. The image dates come from gallery paths.
+
+The full model repeats this detail on both ends of the five tall towers. Nine thicker ribs match the spacing of the compact silhouettes. The centre rib projects 48 cm farther and stands 18.6 cm taller than the others. Those dimensions, the exact count and the treatment on the hidden sides are estimates. The new centre post and wider gaps together save 480 triangles across the ten frames. The original parking-row camera in full Chromium used the same 2,124 draw calls before and after the change.

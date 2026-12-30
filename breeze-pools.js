@@ -427,10 +427,14 @@ function treeCourt(e,i){
     chain(a,r[(j+2)%40],h,h,4,false);
   }
   const motif=(u,v,rad,start,end,n=24)=>{
-    const at=t=>[x+u+rad*Math.cos(t),z+v+rad*Math.sin(t)];
+    // Adjacent arcs share their radial edges. These are coloured paving
+    // inlays, so only the upper face is exposed.
+    const at=(t,r)=>[x+u+r*Math.cos(t),z+v+r*Math.sin(t)];
+    const inner=rad-.0875,outer=rad+.0875;
     for(let j=0;j<n;j++){
       const a=start+(end-start)*j/n,b=start+(end-start)*(j+1)/n;
-      bar(at(a),at(b),h+.012,.175,.015,west?red:'#8498a8');
+      e.face([at(a,inner),at(b,inner),at(b,outer),at(a,outer)],h+.008,
+        west?red:'#8498a8',[0,1,0],'white');
     }
   };
   motif(0,0,R-.49,0,tau,48);

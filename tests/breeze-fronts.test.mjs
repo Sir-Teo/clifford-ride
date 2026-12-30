@@ -131,3 +131,24 @@ test('the peach ceramic plinth shares a repeat texture across towers',()=>{
   assert.deepEqual(mats.breezeTile.map,{w:256,h:256,srgb:true});
   assert.equal(mats.plain.map,undefined);
 });
+
+test('the five tall Breeze towers have a raised central rib and nine exposed beam ends',()=>{
+  const tall=study.filter(({end})=>!end.compact&&!end.rainbow);
+  assert.equal(tall.length,10);
+  for(const {batches:{plain},u,d,w,hi,end} of tall){
+    const level=hi+end.floors*3.1+5.05;
+    const tips=[];
+    for(let j=0;j<plain.nv;j+=4){
+      const p=[0,1,2,3].map(k=>vertex(plain,j+k));
+      if(!p.every(v=>d(v)>1.2&&v[1]>level+.36))continue;
+      const centre=p.reduce((s,v)=>s+u(v),0)/4;
+      tips.push(centre);
+      const middle=Math.abs(centre-2*w)<.01;
+      assert.ok(Math.abs(d(p[0])-(middle?1.69:1.21))<.001);
+      assert.ok(Math.abs(Math.max(...p.map(v=>v[1]))-level-(middle?.85:.664))<.001);
+    }
+    assert.equal(tips.length,9);
+    assert.ok(Math.abs(tips[4]-2*w)<.001);
+    assert.ok(tips.slice(1).every((x,k)=>x-tips[k]>1.3));
+  }
+});

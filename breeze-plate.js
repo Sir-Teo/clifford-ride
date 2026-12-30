@@ -11,7 +11,10 @@ function lettering(g,w,h){
   g.fillStyle=white;g.fillRect(0,205,984,95);
   // The glazed edge is visible at left and under the cream band.
   g.fillStyle='#24596d';g.fillRect(0,203,984,2);
-  g.fillStyle='#b9c8c8';g.fillRect(0,0,2,300);g.fillRect(0,297,984,3);
+  g.fillStyle='#b9c8c8';g.fillRect(0,0,4,300);g.fillRect(0,297,984,3);
+  // Narrow nick inside the left edge of the enamel in Photo 2.
+  g.fillStyle='#316e88';g.fillRect(39,29,3,34);g.fillRect(35,62,9,3);
+  g.fillStyle='#b7d1d7';g.fillRect(37,30,2,30);
   g.fillStyle=white;
   g.textBaseline='middle';g.textAlign='center';
   const text=(s,u,v,size,stretch,face='sans-serif')=>{
@@ -58,10 +61,7 @@ export function breezePlate({ground,box,solid,sign,buf,lin}){
   }
   metal(-.16,.174,2.305,.137,'#4bafce',-.009);
   metal(.04,.198,.18,.186,'#6d7981');
-  fold(.22,1.642,.087,.0595,'#3d99ba');
-  metal(1.642,.18,.065,.146,'#808791',-.008);
-  fold(1.642,1.707,.09,.065,'#808791');
-  fold(1.707,2.145,.087,.0595,'#3d99ba');
+  fold(.22,2.145,.087,.0595,'#4aafcd');
   metal(2.167,2.852,.875,.101,'#55a6be');
   metal(2.152,2.86,.024,.108,'#c3c3b6');
   metal(2.145,.184,.296,.15,'#696768',-.01);

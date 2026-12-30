@@ -81,3 +81,26 @@ test('the new landing meets the crosswalk, flanked by ten planters and ten green
   }
   assert.ok(Math.abs(height(-1095.3,334.6)-height(-1103.9,334.6))<.28);
 });
+
+test('each petal and rim has continuous 175 mm wide joints on the tree landing',()=>{
+  const {P,nv}=batches.white;
+  const at=i=>[P[3*i],P[3*i+1],P[3*i+2]];
+  const bands=[];
+  for(let i=0;i<nv;i+=4){
+    const [x,y,z]=at(i);
+    if(Math.abs(y-breezeLevel-.413)<.0001&&Math.hypot(x+1070.3,z-335)<9)
+      bands.push([at(i),at(i+1),at(i+2),at(i+3)]);
+  }
+  assert.equal(bands.length,48+4*26);
+  for(const n of [48,26,26,26,26]){
+    const run=bands.splice(0,n);
+    for(const [i,[a,b,c,d]] of run.entries()){
+      assert.ok(Math.abs(Math.hypot(a[0]-d[0],a[2]-d[2])-.175)<.0002);
+      if(i+1<n||n===48){
+        const next=run[(i+1)%n];
+        assert.deepEqual(b,next[0]);
+        assert.deepEqual(c,next[3]);
+      }
+    }
+  }
+});

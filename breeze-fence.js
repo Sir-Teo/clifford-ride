@@ -39,8 +39,24 @@ export function breezePanel({buf,lin},{a,at,floor,block,solid},w){
     [.017,-.159],[.101,-.143],[.181,-.018],[.25,.036],[.351,.079],[.495,.118]];
   const petals=[[-.383,-.066],[-.399,.074],[-.38,.184],[-.283,.164],[-.153,.064],
     [-.092,.222],[-.008,.306],[.07,.21],[.117,.063],[.231,.16],[.363,.201],[.399,.102]];
-  for(const path of [bird,wing,petals])for(let i=1;i<path.length;i++)
-    line(...path[i-1],...path[i],.041,bright,-.035);
+  // Share the mitre at each bend. The gaps were most visible at the
+  // three petal tips against a bright sky or the walls across the walk.
+  for(const path of [bird,wing,petals]){
+    let last;
+    for(const [i,[u,v]] of path.entries()){
+      const direction=([x,y],[X,Y])=>Math.atan2(Y-y,X-x);
+      const a=i?direction(path[i-1],path[i]):direction(path[0],path[1]);
+      const b=i+1<path.length?direction(path[i],path[i+1]):a;
+      const r=.0205/Math.cos((b-a)/2),l=r*Math.sin((a+b)/2),k=-r*Math.cos((a+b)/2);
+      const edge=[point(u+l,v+k,-.035),point(u-l,v-k,-.035)];
+      if(last){
+        const q=[last[0],edge[0],edge[1],last[1]];
+        metal.quad(...q,normal,uv,bright);
+        metal.quad(...q.reverse(),back,uv,bright);
+      }
+      last=edge;
+    }
+  }
   solid(0,0,w,.132);
 }
 
@@ -48,12 +64,18 @@ export function breezePier({buf,lin},{at,floor,block,solid}){
   const y=floor(0,0);
   block(0,0,y-.31,.63,2.657,.63,stone,'plain');
   for(const h of [.029,1.84,2.29])block(0,0,y+h,.706,.061,.706,cream,'plain');
-  for(const h of [.498,.943,1.39])block(0,0,y+h,.635,.009,.635,'#ad9284','plain');
   const [x,,z]=at(0,0,y),mat=buf('plain',x,z);
   for(const s of [-1,1])for(const t of [-1,1]){
     const point=(r,h)=>at(r*s,r*t,y+h),other=(r,h)=>at(r*t,-r*s,y+h);
     const n=other(.318,2.35),m=point(.318,2.35);
     const dx=(n[0]+m[0]-2*x)*1.135,dz=(n[2]+m[2]-2*z)*1.135;
+    // Three fine stone joints and the dark reveal beneath the white collar.
+    // Only the vertical faces of those inset lines can be seen.
+    for(const h of [.498,.943,1.39,1.82]){
+      const top=h===1.82?1.84:h+.009;
+      mat.quad(point(.318,h),other(.318,h),other(.318,top),point(.318,top),
+        [dx/.722,0,dz/.722],uv,lin(h===1.82?'#866f61':'#ad9284'));
+    }
     mat.quad(m,n,other(.514,2.557),point(.514,2.557),[dx,-.69,dz],uv,lin(cream));
   }
   block(0,0,y+2.55,1.04,.035,1.04,cream,'plain');

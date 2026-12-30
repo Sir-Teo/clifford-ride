@@ -80,7 +80,15 @@ export function landing({bar,cyl,box,walls,face,skirt},x,z,h,R){
   // Slim vertical rails rise from the circular planter's pale lip.
   for(let i=0;i<36;i++){
     const p=point(i*40/36,2.502),q=point((i+1)*40/36,2.502);
-    cyl('metal',p[0],h+.553,p[1],.027,.61,dark,5);
+    // A closer pitch gives the dark band around the tree in the overhead.
+    // Stop the square pickets inside the lip and cap, leaving both ends open.
+    for(const [X,Z] of [p,[(p[0]+q[0])/2,(p[1]+q[1])/2]]){
+      const corners=Array.from({length:4},(_,k)=>polar(X,Z,tau*(i/36+k/4+.125),.033));
+      for(const [j,a] of corners.entries()){
+        const b=corners[(j+1)%4],d=Math.hypot(b[0]-a[0],b[1]-a[1]);
+        face([a,a,b,b],[h+.56,h+1.13,h+1.13,h+.56],dark,[(b[1]-a[1])/d,0,(a[0]-b[0])/d],'metal');
+      }
+    }
     bar(p,q,h+1.135,.042,.049,dark,'metal');
   }
 }

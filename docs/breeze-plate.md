@@ -40,3 +40,7 @@ Both profiles passed a continuous walk down the pavement past the plate, through
 On Photo 2, follow the ridge on the cyan shaft up into the cream strip. Each of the four dark lines between the five silver bands bends over that ridge. The previous flat bands almost disappeared in bright sun. The [folded post](../breeze-plate.js) continues the same ridge up the centre of the collar, inside the existing collision footprint. The depth of the fold and the black finish in the seams are estimates. Compare [the other side of the approach](../index.html#survey/-1106.5/358/55/23/38/1.2). Neither the photo nor the adjacent 2017 views resolve a different roof framing pattern beyond the [existing open trellises](breeze-photo.md).
 
 Full Chromium and compact touch WebKit showed the four seams and both direction arrows by day and at night. All 39 Breeze tests passed. At 720 × 444 in compact Chromium, the fixed daylight comparison went from 620,496 to 620,472 triangles with 216 calls in both cases. The 12-triangle reduction appears in both the daylight colour and shadow passes.
+
+## Paint and post
+
+The supplied close-up of 祈福迎风中街 shows uninterrupted cyan between the ribbed collar and the lower sleeve, with a narrow mark near the upper left of the plate. The mark is painted into the existing sign texture. A single folded surface replaces the extra mid-post joint, saving 20 triangles. The height of the lower sleeve remains estimated.

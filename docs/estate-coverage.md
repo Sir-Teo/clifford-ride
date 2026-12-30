@@ -2,6 +2,12 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## 迎风阁 gardens and parking
+
+The [street sign](breeze-plate.md), [shelter](breeze-street.md), [fence](breeze-fence.md), [roof frames](breeze-photo.md) and [tree landing](breeze-landing.md) share one walk. Desktop and compact profiles completed 288.38 m through both garden gates with a maximum height change of 1.91 cm per step. From each of the three bays the player entered a different car, drove 11.52–11.65 m onto road 20, stopped and stepped out.
+
+Compared with 4b5a759, compressed app and shared files grew by 796 bytes. World data stayed at 841,318 compressed bytes. At 960 × 540 in full Chromium with shadows refreshed, the overhead landing view fell from 1,218,120 to 1,214,760 triangles (182 to 185 calls). The broad tower view fell from 9,723,681 to 9,718,953 (2,125 to 2,127 calls). The close sign view rose from 1,319,031 to 1,383,511 (332 to 321 calls). These are individual frames. The close view needs further profiling before drawing conclusions about frame rate.
+
 ## From a parked car to the road
 
 The [bay test](../tests/car-bays.cjs) checks a selectable approach, initial movement and an exit. It also checks that the selected body retains its original height and angles. The [driving tests](car-entry.md#leaving-the-parking-space) go further. Full Chromium and compact WebKit used the same controls and steering model for these departures.

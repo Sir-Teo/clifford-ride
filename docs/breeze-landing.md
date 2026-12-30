@@ -15,3 +15,9 @@ The [Fang photograph filed in July 2015](https://img7.soufunimg.com/viewimage/ag
 The [model](../breeze-landing.js) uses ten columns, ten planters and two steps. Their number, dimensions, finishes and hidden edges are estimates. The narrow dark strip beside the apron is modelled as paving. The photographs alone cannot establish the material, exact elevations or present condition.
 
 The [checks](../tests/breeze-landing.test.mjs) compare all the fine triangles with the riding surface, preserve the heights under the eight towers and both bordering roads, and test three clear lines to the tree. In both graphics modes the bike completed the trip from the crossing and back without a retry.
+
+## Walking through the gardens
+
+The July 2015 photograph above shows a dense dark guard around the tree. The 72 square pickets are an estimate of its spacing and profile. Open ends sit against the rails. Across both landings the 200 short paving sections now use flat strips, saving 2,000 triangles. The dark arcs still follow the circular rims and four petals.
+
+The [walk and drive test](../tests/breeze-landing-walk.cjs) follows the pavement past the sign, uses both garden openings, visits the tree and returns to the parked cars. It checks clearance at each step and tests all three departures with moving traffic paused.

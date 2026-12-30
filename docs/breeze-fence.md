@@ -17,3 +17,9 @@ The new profile repeats on the fixed panels next to the two entrances. The folde
 The planting along the street has a rounded yellow-green border curling down beside the paths, a sage shoulder and a taller green back. Four runs share one hedge material. Each run follows the grade at the piers and shares a cross section between adjacent bays. The planting uses 858 triangles, down from 900 with three box-shaped rows.
 
 Both garden openings were walked in and out in full Chromium and compact WebKit at 390 × 844. The largest measured height change was under 1.7 cm and the same walker remained active. Facing south along the footway, the WebKit frame took 249 draws and 799,634 triangles. The [east-facing view through the grille](compact-sightlines.md#the-view-through-the-garden-gates) includes the towers and a much longer stretch of the estate.
+
+## Panel joints
+
+In Photo 1 the wing turns up towards the right edge of the diamond. The three petals have sharp tips and the ribbon continues around each bend. Matching the ends of neighbouring strips now closes the small wedges of sky that appeared at those turns. The emblem retains its existing 32 strips including the diamond.
+
+The [north opening](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705031026047619B&from=PC) and [south opening](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705031025480489B&from=PC) show the pale collar with a dark line below. The 20 mm shadow line is estimated. Drawing the three stone joints only on the visible sides leaves each pier at 100 triangles including its new shadow line, down from 104. The path openings and collision widths are unchanged.

@@ -22,6 +22,14 @@ test('the fixed grille leaves the gilt profile open and visible from either side
   assert.equal(lines.length,144);
   const gold=lines.filter(q=>q[6]==='#ffcd57');
   assert.equal(gold.length,64);
+  let first=8;
+  for(const count of [7,10,11]){
+    for(let i=first+2;i<first+2*count;i+=2){
+      assert.deepEqual(gold[i][0],gold[i-2][1]);
+      assert.deepEqual(gold[i][3],gold[i-2][2]);
+    }
+    first+=2*count;
+  }
   for(let i=0;i<lines.length;i+=2){
     const q=lines[i],r=lines[i+1];
     assert.deepEqual(q.slice(0,4),r.slice(0,4).reverse());
@@ -35,8 +43,12 @@ test('the fixed grille leaves the gilt profile open and visible from either side
 
 test('the pale cap flares beyond both bands but adds no projecting collision box',()=>{
   const {caps,boxes}=sample();
-  assert.equal(caps.length,4);
-  for(const [a,b,c,d,n] of caps){
+  const sloped=caps.filter(q=>q[4][1]<0);
+  assert.equal(sloped.length,4);
+  assert.equal(caps.filter(q=>q[6]==='#ad9284').length,12);
+  assert.equal(caps.filter(q=>q[6]==='#866f61').length,4);
+  assert.equal(caps.length*2+boxes.filter(q=>q[7]==='plain').length*12,100);
+  for(const [a,b,c,d,n] of sloped){
     assert.ok(Math.abs(a[0])<Math.abs(d[0])&&a[1]<d[1]&&n[1]<0);
     assert.ok((b[2]-a[2])*(c[0]-b[0])-(b[0]-a[0])*(c[2]-b[2])<0);
   }
