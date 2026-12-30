@@ -4,14 +4,18 @@ const banks=[[-82,-14,25],[-3.4,30.2,12],[35.6,75.4,14]];
 const axis=x=>849.3+(117.3-x)*.2/238.9;
 const height=d=>.093+.068*Math.max(0,Math.min(1,(6.6-d)/2.4));
 
+// The rear paving follows the diagonal bank, then narrows to a return
+// behind the second break in the hedge. Stop inside the estate polygon.
+const rear=x=>x< -78||x>39?0:Math.max(19.15,Math.min(33.6,33.6-(x+43)*14.45/55));
+
 export function southBayCut(i,x,z){
   return i===647&&x>=-82&&x<=75.4&&z>853&&z<856;
 }
 
 export function southBayLift(x,z){
-  if(x< -82.001||x>75.401||z<853||z>864)return 0;
+  if(x< -82.001||x>75.401||z<853||z>884)return 0;
   const d=z-axis(x);
-  return d>=4.169&&d<=13.851?height(d):0;
+  return d>=4.169&&d<=Math.max(13.85,rear(x))+.001?height(d):0;
 }
 
 export function southBays(W,compact){
@@ -21,8 +25,8 @@ export function southBays(W,compact){
     const z=axis(x)+d;
     return [x,ground(x,z)+height(d)+h,z];
   };
-  function flat(m,l,r,a,b,c,h=0){
-    const p=[at(l,a,h),at(l,b,h),at(r,b,h),at(r,a,h)];
+  function flat(m,l,r,a,b,c,h=0,A=a,B=b){
+    const p=[at(l,a,h),at(l,b,h),at(r,B,h),at(r,A,h)];
     m.quad(...p,[0,1,0],p.map(([x,,z])=>[x*.29,z*.29]),c);
   }
   // Fit the southward crossfall through all four bands so the wheels
@@ -71,6 +75,29 @@ export function southBays(W,compact){
       }
     }
   }
+  // Tessellate the falling surface in bands. No kerb cuts through the
+  // two openings or between the rear bays and their manoeuvring aisle.
+  for(const [l,r] of [[-78,-43],[-43,12],[12,39]]){
+    const cols=Math.ceil((r-l)/(compact?6:4)),rows=Math.ceil((rear(l)-13.85)/(compact?6:4));
+    for(let i=0;i<cols;i++){
+      const a=l+i*(r-l)/cols,b=l+(i+1)*(r-l)/cols;
+      const floor=buf('kerb',a,867);
+      const da=(rear(a)-13.85)/rows,db=(rear(b)-13.85)/rows;
+      for(let j=0;j<rows;j++)flat(floor,a,b,13.85+j*da,13.85+(j+1)*da,grey,0,13.85+j*db,13.85+(j+1)*db);
+    }
+  }
+  // Parallel lines in the aerial resolve the west bank of bays.
+  for(const [l,count,d] of [[-77,22,14.05],[-70,9,27.55]]){
+    const paint=buf('paint',l,axis(l)+d);
+    for(let i=0;i<=count;i++){
+      const x=l+2.75*i;
+      flat(paint,x-.039,x+.039,d,d+5.15,white,.019);
+    }
+  }
+  for(const [x,d,k] of [[-70.125,16.65,0],[-42.625,16.65,3],[-31.625,16.65,1],
+    [-65.875,30.15,2],[-60.375,30.15,0],[-52.125,30.15,3]]){
+    cars.push({x,z:axis(x)+d,k:4,s:d<20?0:Math.PI,c:colours[k],parkModel:k});
+  }
   return cars;
 }
 
@@ -85,4 +112,28 @@ export function southBayVerge(items){
     t.z=axis(t.x)+10.49;
     if(t.k===2){t.s=Math.min(.59,t.s);t.lift=.25}
   }
+  // Follow the bank with the displaced trees. Keep the original order
+  // but spread the clustered trunks so they do not overlap one another.
+  const row=[];
+  for(const t of items){
+    if(t.k>2||t.x< -78||t.x>39||t.z<863)continue;
+    const edge=axis(t.x)+rear(t.x);
+    if(t.z>edge+1.2)continue;
+    if(t.k===2)t.z=edge+.62;
+    else row.push(t);
+  }
+  row.sort((a,b)=>a.x-b.x);
+  for(let i=0;i<row.length;i++){
+    const t=row[i];
+    t.x=.4*t.x+.6*(-76+114*(i+.5)/row.length);
+    t.z=axis(t.x)+rear(t.x)+.62;
+  }
+}
+
+export function southBayDrive(x,z){
+  if(x< -82||x>75.4||z<852||z>884)return false;
+  const d=z-axis(x);
+  if(d<10)return d>3;
+  if(d>=13.85)return d<=rear(x);
+  return x> -14&&x< -3.4||x>30.2&&x<35.6;
 }

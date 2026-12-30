@@ -9,6 +9,7 @@ require('../tests/drive-fixture.cjs')('bike/859/36/0',[async(p,quality)=>{
   const rows=await p.evaluate(async pairs=>{
     const {at,roads,inside,pts,D}=await import('./world.js');
     const {streetRuns,sharedRows}=await import('./court-walk.js');
+    const {onAvenueArm}=await import('./hujing-walk.js');
     const {onFireWalk}=await import('./fire-corners.js');
     const {onFuyiArm}=await import('./fuyi-corners.js');
     const {onShanLoop}=await import('./shan-loop-walk.js');
@@ -26,11 +27,12 @@ require('../tests/drive-fixture.cjs')('bike/859/36/0',[async(p,quality)=>{
         if(!onFireWalk(r.i,d))continue;
         if((r.i===649||r.i===224)&&!onFuyiWalk(r.i,d))continue;
         if(runs&&!runs.some(([a,b])=>d>=a&&d<=b))continue;
-        if(pairs&&(r.i===647&&d<5.01||r.i===78&&d>115||r.i===188&&d<415))continue;
+        if(pairs&&(r.i===78&&d>115||r.i===188&&d<415))continue;
         if(range&&(d<range.start||d>range.end))continue;
         const [x,z,u,v]=at(r,d);
         if(!inside(estate,x,z)||pairs&&blocked(x,z))continue;
         for(const side of [-1,1])for(const dir of [-1,1]){
+          if(!onAvenueArm(r.i,d,side))continue;
           if(!onFuyiArm(r.i,d,side))continue;
           if((r.i===12||r.i===13)&&!onShanLoop(r.i,d,side))continue;
           if(outerRoad(r.i)&&!onOuterWalk(r.i,d,side))continue;

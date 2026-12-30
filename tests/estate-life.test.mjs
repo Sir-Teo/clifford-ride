@@ -175,3 +175,28 @@ test('a nearby street outside the estate cannot supply local walkers or riders',
   assert.ok(life.people.some(o=>o.rider)&&life.people.some(o=>o.chat));
   assert.ok(life.people.every(o=>o.r==null));
 });
+
+for(const compact of [false,true])test('each resident and road user reserves one fallback rig slot, compact='+compact,()=>{
+  const {estate,meshes}=localCrowd(compact);
+  const counts=meshes.map(m=>m.instanceMatrix.count);
+  assert.equal(counts.reduce((a,b)=>a+b,0),estate.length+(compact?32:84));
+  for(const m of meshes)for(const name of ['iA','iTop','iBot','iHair'])
+    assert.equal(m.geometry.attributes[name].count,m.instanceMatrix.count);
+});
+
+for(const compact of [false,true])test('Hujing visitors follow daylight and camera changes, compact='+compact,()=>{
+  const life=makeLife({S:new T.Scene(),compact,touch:compact,veh:[],surf:W.ground,
+    W:{roads:[],at:W.at,ground:W.ground,D:{hujing:true}},
+    scoot:{scoot:[new T.BufferGeometry()],scootM:new T.MeshBasicMaterial()}});
+  life.people.length=0;
+  const areas=(x,z,night=false)=>{
+    life.update(.05,x,z,true,99,null,night);
+    return life.estate.filter(o=>o.visible).map(o=>o.path.area).sort();
+  };
+  const shop=['hujingNotice','hujingShop','hujingTerminal'];
+  assert.deepEqual(areas(-76,128),shop);
+  assert.deepEqual(areas(-76,128,true),[]);
+  assert.deepEqual(areas(3,864),Array(3).fill('southBayWalk'));
+  assert.deepEqual(areas(3,864,true),[]);
+  assert.deepEqual(areas(-76,128),shop);
+});

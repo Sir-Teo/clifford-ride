@@ -116,11 +116,17 @@ export function advanceBend(o,step,roads,random){
         if((next-d)*dir<0)break;
         if((d-o.d)*dir<=0)continue;
         const [,arm,target,out,edge=1]=link;
-        if(random()>=(roads[arm].w<6 ? .12 : .2))continue;
+        if(i!==647&&random()>=(roads[arm].w<6 ? .12 : .2))continue;
         o.r=roads[arm];o.d=target;o.side=edge;o.dir=out;
         return true;
       }
     }
+  }
+  // Stay on the south pavement past both avenue entrances. Sending
+  // this step to the motor router can turn a walker across both lanes.
+  if(!o.plan&&i===647&&o.side<0&&next>230&&next<277){
+    o.d=next;
+    return true;
   }
   // Follow the outer pavement past side streets. The vehicle nodes
   // lead across the median or outside the surveyed estate.

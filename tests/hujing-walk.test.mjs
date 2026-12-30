@@ -26,3 +26,31 @@ for(const side of [-1,1])test('湖景一街 visitors clear the crossing corner, 
     }
   }
 });
+
+test('north pavement turns at the two carriageways, south pavement continues',async()=>{
+  const {onAvenueArm}=await import('../hujing-walk.js');
+  const {advanceBend}=await import('../bend-walk.js');
+  for(const [dir,start,exit,station] of [[1,231,17,5.53],[-1,276,18,710.733]]){
+    for(const roll of [0,.99]){
+      const o={r:road,d:start,side:1,dir};
+      for(let j=0;j<100&&o.r===road;j++){
+        if(!advanceBend(o,.05,W.roads,()=>roll))o.d+=dir*.05;
+      }
+      assert.equal(o.r.i,exit);
+      assert.equal(o.d,station);
+      assert.ok(onAvenueArm(exit,o.d,o.side));
+      assert.ok(!onAvenueArm(exit,o.d-o.dir*.01,o.side));
+      const south={r:road,d:start,side:-1,dir};
+      for(let j=0;j<900;j++){
+        assert.ok(advanceBend(south,.05,W.roads,()=>roll));
+        assert.equal(south.r,road);
+        assert.equal(south.dir,dir);
+      }
+      assert.ok(Math.abs(south.d-start-45*dir)<1e-8);
+    }
+  }
+  for(let d=234;d<272.8;d+=.1){
+    assert.ok(onAvenueArm(647,d,-1));
+    assert.ok(!onAvenueArm(647,d,1));
+  }
+});

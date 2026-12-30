@@ -1,3 +1,5 @@
+import {hujingPeople} from './hujing-people.js';
+import {lakeviewSouthPeople} from './lakeview-south-people.js';
 import {lakePavilionPeople} from './lake-pavilion-people.js';
 import {breezeLevel} from './breeze-pools.js';
 import {shanPeople} from './shan-people.js';
@@ -97,5 +99,7 @@ export function estateWalkers(D,colour){
   }
   terminalPeople(D,add);
   lakePavilionPeople(D,add);
+  lakeviewSouthPeople(D,add);
+  hujingPeople(D,add);
   return residents;
 }

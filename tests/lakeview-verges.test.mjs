@@ -37,7 +37,9 @@ test('the west promenade follows the incline past the shelter with a clear ride 
   for(const mesh of Object.values(meshes)){
     for(let i=0;i<mesh.nv;i++){
       const [x,y,z]=mesh.P.subarray(i*3,i*3+3),h=y-W.ground(x,z);
-      if(x>=-468&&x< -459&&z<865){
+      if(x>=-408&&x<=-404&&z>856&&z<858.24){
+        assert.ok(Math.abs(h-streetEdgeLift(x,857))<.001);
+      }else if(x>=-468&&x< -459&&z<865){
         assert.ok(h>.093&&h<.261);
         assert.ok(nearRoad(x,z).e>0,"raised pavement must remain outside traffic");
         assert.ok(Math.abs(h-streetEdgeLift(x,Math.max(856.11,z)))<.001);

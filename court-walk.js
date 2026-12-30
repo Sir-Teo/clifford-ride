@@ -1,3 +1,4 @@
+import {avenueCorners} from './hujing-walk.js';
 import {fuyiCorners} from './fuyi-corners.js';
 import {cuiyiBypass} from './cuiyi-bypass.js';
 import {lakeLane,lakeRuns} from './lake-lanes.js';
@@ -13,7 +14,7 @@ export const courtTurns=[
   [455,26.827,454,43.104,-1,1],[455,10.79,456,2.202,1,1],
   [6,14.725,456,37.441,-1,1],
   // The north walk on 湖景一街 links the two long approaches at the south end.
-  [622,24.23,647,5.01,1,1,-1],[647,233.93,17,5.53,1,1],
+  [622,24.23,647,5.01,1,1,-1],...avenueCorners,
   [68,216.683,573,211.307,-1,-1],[68,2.41,573,211.287,-1,1],
   [68,111.982,77,1.91,1,-1],[68,107.152,77,1.935,1,1],
   [68,57.672,78,1.905,1,-1],[68,53.627,78,2.07,1,1],

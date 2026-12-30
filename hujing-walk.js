@@ -16,3 +16,12 @@ const south=pavementProfile([
   [520,5.55],[525,7.35],[576,7.35],[582,5.17]
 ],.035);
 export const hujingWalk=(d,side)=>side>0?north(d):south(d);
+
+// At the divided avenue the north walk turns away from the junction
+// on both sides. Only the south pavement continues past both mouths.
+export const avenueCorners=[[647,233.93,17,5.53,1,1],[647,272.808,18,710.733,-1,1]];
+export function onAvenueArm(i,d,side){
+  if(i===18)return d<=avenueCorners[1][3];
+  if(i===17)return d>=avenueCorners[0][3];
+  return i!==647||d>=5.01&&(side<0||d<=avenueCorners[0][1]||d>=avenueCorners[1][1]);
+}

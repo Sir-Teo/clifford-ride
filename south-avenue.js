@@ -1,3 +1,4 @@
+import {medianNose} from './hujing-median.js';
 import {northboundBays,northboundLift,northboundVerge} from './northbound-bays.js';
 // 祈福大道 southbound below the palm circle. The west bays stay on
 // x −159.4 while the first segment of 18 gradually bends away from them.
@@ -15,6 +16,7 @@ export function southAvenueVerge(items){
   northboundVerge(items);
   for(const t of items){
     const {x,z,k}=t;
+    if(k===4&&x===-134.9&&z===840.2)t.z=828.6;
     // May 2017, the west row beyond the circle and beside the painted table.
     if(k===4&&x===-159.4&&(z===164.5||z===245.7)){
       t.parkModel=2;
@@ -66,6 +68,7 @@ function apron({buf,ground}){
 export function southAvenue(W){
   apron(W);
   northboundBays(W);
+  if(W.D?.avenueApproach&&W.roads?.[647]?.p[1]?.[0]===-121.6)medianNose(W);
   // The two adjacent views resolve an open ring cage above a tapered
   // shaft and a cabinet on the south side. No service or operator assumed.
   const {cyl,box,solid,ground}=W,x=-140.12,z=241.55,y=ground(x,z);

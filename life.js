@@ -8,7 +8,7 @@ import {courtWalk,fixedSide,fittedLanes,sharedRows,streetRuns} from './court-wal
 import {lane498Walk,rowWalk,rowSide} from './lane498-walk.js';
 import {bendWalk,advanceBend,gardenLane} from './bend-walk.js';
 import {lakeWestApproach} from './lake-west-approach.js';
-import {hujingWalk} from './hujing-walk.js';
+import {hujingWalk,onAvenueArm} from './hujing-walk.js';
 import {westApproachWalk} from './west-approach-walk.js';
 import {eastApproachWalk} from './east-approach-walk.js';
 import {westWallWalk} from './west-wall-walk.js';
@@ -127,7 +127,19 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   const r=rng(77),NP=touch?26:70,NS=touch?6:14,TOT=NP+NS,mx=new T.Matrix4(),q0=new T.Quaternion(),p0=new T.Vector3(),s0=new T.Vector3(),UP=new T.Vector3(0,1,0),kc=h=>{const k=new T.Color(h);return[k.r,k.g,k.b]};
   const campus=W.D?.academy?campusWalkers(W.ground,kc):[];
   const estate=estateWalkers(W.D,kc),locals=campus.concat(estate);
-  const[mat,dep]=posed(),kinds=[0,1].map(w=>{const g=figure(w,compact),n=TOT+locals.length,A=(k,z)=>{const a=new T.InstancedBufferAttribute(new Float32Array(n*z),z);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a);return a},o={iA:A('iA',4),iTop:A('iTop',3),iBot:A('iBot',3),iHair:A('iHair',3)};const m=o.m=new T.InstancedMesh(g,mat,n);m.customDepthMaterial=dep;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;S.add(m);return o});
+  const all=[];for(let i=0;i<TOT;i++){const rider=i>=NP,w=r()<.5?1:0,kid=!rider&&r()<.12;all.push({i,rider,w,s:kid?.66+r()*.12:w?.93+r()*.05:.98+r()*.07,chat:!rider&&i%7<2,top:kc(TOP[r()*TOP.length|0]),bot:kc((w?SK:BOT)[r()*(w?SK:BOT).length|0]),hair:kc(rider&&r()<.8?PAINT[r()*8|0]:HR[r()*HR.length|0]),sp:rider?4.6+r()*2.2:.95+r()*.5,side:r()<.5?1:-1,ph:r()*50,el:r()<.3?1.5:0,road:null});if(rider){
+      const o=all[i];
+      o.paint=new T.Color(PAINT[r()*8|0]);
+      o.shell=new T.Color().fromArray(o.hair);
+      o.hair=kc(HR[i%HR.length]);
+    }
+  }
+  // Each person keeps the same rig through respawns. Size the fallback
+  // buffers once per rig, including the fixed campus and estate groups.
+  const capacity=[0,0];
+  for(const o of all)capacity[o.w]++;
+  for(const o of locals)capacity[o.w]++;
+  const[mat,dep]=posed(),kinds=[0,1].map(w=>{const g=figure(w,compact),n=capacity[w],A=(k,z)=>{const a=new T.InstancedBufferAttribute(new Float32Array(n*z),z);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a);return a},o={iA:A('iA',4),iTop:A('iTop',3),iBot:A('iBot',3),iHair:A('iHair',3)};const m=o.m=new T.InstancedMesh(g,mat,n);m.customDepthMaterial=dep;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;S.add(m);return o});
   // The initial selection includes long shadows. Trim each camera's
   // trailing off-screen instances independently, retaining the same slots.
   for(const k of kinds)movingRange(k.m,3);
@@ -167,13 +179,6 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     const [x,z]=W.at(q,d);
     if(!blocked(x,z)&&(!perimeter||W.inside(perimeter,x,z)))PT.push([x,z,q,d]);
   }
-  const all=[];for(let i=0;i<TOT;i++){const rider=i>=NP,w=r()<.5?1:0,kid=!rider&&r()<.12;all.push({i,rider,w,s:kid?.66+r()*.12:w?.93+r()*.05:.98+r()*.07,chat:!rider&&i%7<2,top:kc(TOP[r()*TOP.length|0]),bot:kc((w?SK:BOT)[r()*(w?SK:BOT).length|0]),hair:kc(rider&&r()<.8?PAINT[r()*8|0]:HR[r()*HR.length|0]),sp:rider?4.6+r()*2.2:.95+r()*.5,side:r()<.5?1:-1,ph:r()*50,el:r()<.3?1.5:0,road:null});if(rider){
-      const o=all[i];
-      o.paint=new T.Color(PAINT[r()*8|0]);
-      o.shell=new T.Color().fromArray(o.hair);
-      o.hair=kc(HR[i%HR.length]);
-    }
-  }
   // Gate residents animate but their feet stay on the same static paving.
   // Cache only the nearby transforms, renewing them with the local set.
   const gateMatrices=[];
@@ -203,7 +208,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const runs=streetRuns[road.i];
       if(!o.rider&&runs&&!runs.some(([a,b])=>d>=a&&d<=b))continue;
       if(!o.rider&&row&&(d<row.start||d>row.end))continue;
-      if(!o.rider&&(road.i===17&&d<5.53||road.i===647&&d<5.01))continue;
+      if(!o.rider&&!onAvenueArm(road.i,d,o.side))continue;
       if(!o.rider&&road.i===78&&d>115)continue;
       if(!o.rider&&W.tunnel&&road.i===188&&d<415)continue;
       if(Math.hypot(X-x,Z-z)<min)continue;

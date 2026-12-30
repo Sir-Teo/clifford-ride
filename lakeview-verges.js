@@ -61,7 +61,10 @@ export function stationVerge(e){
   };
   // Lower the return from the ring pavement to the tree walk.
   strip(-466.5,-459,856.11,857.9,null,'pave','#bdb099');
-  strip(-459,-406,856.11,858.23,.097,'pave','#bdb099');
+  strip(-459,-408,856.11,858.23,.097,'pave','#bdb099');
+  // Bring the low tree walk up to the street pavement at its east end.
+  strip(-408,-405,856.11,858.23,null,'pave','#bdb099');
+  strip(-405,-404,856.11,858.23,.26,'pave','#bdb099');
   strip(-468,-459,857.9,884.26,null,'lane','#c3bbb0');
   strip(-468,-459,884.26,899.88,.103,'lane','#c1b8ae');
   for(let j=0;j<53;j++){
@@ -104,13 +107,15 @@ export function stationVerge(e){
 }
 
 function stationReturn(x,z){
+  if(x>=-408)return .097+.163*Math.min(1,(x+408)/3);
   const west=Math.max(0,(-466.5-x)/1.5)*Math.min(1,Math.max(0,(865-z)/3));
   const north=Math.max(0,(857.9-z)/1.79)*Math.min(1,(-459-x)/1.5);
   return .094+.166*Math.max(west,north);
 }
 export function streetEdgeLift(x,z){
   if(z>=856.11&&z<=899.88&&x>=(z<857.9?-466.5:-468)&&x< -459)return z>=884.26?.103:stationReturn(x,z);
-  return z>=856.11&&z<858.23&&x>=-459&&x<=-406?.097:0;
+  if(z>=856.11&&z<858.23&&x>=-459&&x<=-404)return x< -408?.097:stationReturn(x,z);
+  return 0;
 }
 
 // Mature climbing plants above a clipped border. Leave the existing

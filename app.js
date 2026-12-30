@@ -1,4 +1,4 @@
-import {southBays,southBayVerge,southBayLift} from './lakeview-south.js';
+import {southBays,southBayVerge,southBayLift,southBayDrive} from './lakeview-south.js';
 import {circleLift,circleVerge,circleBays} from './avenue-circle-bays.js';
 import {shoreCourtLift,shoreVerge} from './lake-court-plan.js';
 import {southAvenue,southAvenueLift} from './south-avenue.js';
@@ -1949,7 +1949,9 @@ for(const m of [...trafficBatches.map(b=>b.mesh),...vbus,...vbw]){
 }
 const dodge=parkedAvoidance(thingH,gateLane),carAngles=new T.Euler();
 function spawn(f,x,z,any){resetTurns(f);f.braking=f.wait=0;for(let k=0;k<40;k++){const r=VR[trafficRandom()*VR.length|0];if(f.bus&&r.w<6.4)continue;const d=trafficRandom()*r.len,p=W.at(r,d),e=Math.hypot(p[0]-x,p[1]-z);if(e>(any?25:130)&&e<520){f.r=r;f.d=d;f.dir=!canReverse(r,d)||trafficRandom()<.5?1:-1;f.v=f.sp;f.x=null;return}}f.r=null;f.x=f.z=null}
-const laneOffset=(r,z,o)=>{
+const laneOffset=(r,z,o,x,dir,bus)=>{
+  // Fit both tangent points before interpolating a turn onto 湖景一街.
+  if(D.fireStation&&r.i===647)return o-firstStreetShift(x,dir,bus);
   if(r!==schoolRoad)return W.tunnel?W.tunnel.jinshanOffset(r,z,o):o;
   const offset=atCuihu&&z>0?cuihuTraffic(z,o):carriageOffset(z,o);
   return collegeItems.length?vergeTraffic(z,offset):offset;
@@ -1983,8 +1985,7 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batc
     if(turn.getX(f.i)!==flash){turn.setX(f.i,flash);turn.needsUpdate=true}
     const previousX=f.x,previousZ=f.z;
     const [lx,lz,tx,tz,cx,cz]=laneTarget(f,laneOffset);
-    const shift=D.luyiEastCars&&f.r.i===580?eastParkingShift(cz,f.dir,f.bus):
-      D.fireStation&&f.r.i===647?firstStreetShift(cx,f.dir,f.bus):0;
+    const shift=D.luyiEastCars&&f.r.i===580?eastParkingShift(cz,f.dir,f.bus):0;
     const [X,Z]=dodge(lx+tz*shift,lz-tx*shift,tx,tz,cx,cz,f.bus?2.4:2.05);
     const k=f.x==null?1:1-Math.exp(-dt*5);
     f.x=k===1?X:f.x+(X-f.x)*k;
@@ -2045,7 +2046,7 @@ const access=carAccess({S,CARS,playerBody:playerModel.root,compact,proxy:carProx
     if(Math.abs(y-p.y)>1.1)return false;
     return seatPath(p,x,z,wallH,blocked);
   }});
-const driving=driver({access,apronSurface:(x,z)=>D.zhongfu&&(zhongfuApron(x,z)||squareDrive(x,z))||
+const driving=driver({access,apronSurface:(x,z)=>D.hujing&&southBayDrive(x,z)||D.zhongfu&&(zhongfuApron(x,z)||squareDrive(x,z))||
   x>1099&&x<1297&&z< -520&&z> -835&&
     (showroomLift(x,z,showCourts)>0||loadingLift(x,z,loadingYard)>0||D.warehouse&&freightLift(x,z)>0)||
   D.hospitalNorth&&aisleLift(x,z)>0||mall&&(coachLane(x,z)||readerDrive(x,z)||foodLane(x,z))||
@@ -2066,7 +2067,7 @@ const driving=driver({access,apronSurface:(x,z)=>D.zhongfu&&(zhongfuApron(x,z)||
   inWater:drivingWater(W,nearRoad),ground:tyreBed,lift,surf,veh,
   // Start clear of the whole row. A manual driver has no automatic
   // parked-car avoidance, so reserve the same margin as the coach.
-  trafficOffset:(r,z,o,x,dir)=>D.fireStation&&r.i===647?o-firstStreetShift(x,dir,true):laneOffset(r,z,o)});
+  trafficOffset:(r,z,o,x,dir)=>laneOffset(r,z,o,x,dir,true)});
 const dash=dashboard();
 const headlights=()=>Math.max(TIMES[time].n,weather.rain.value*.65);
 const follow=followCamera((x,z,eye)=>{

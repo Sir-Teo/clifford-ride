@@ -2,6 +2,12 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## 湖景一街 and 二十六街
+
+* Follow the [planted median](hujing-median.md) past the crossing and walk to the [rear parking court](lakeview-south.md). Six cars can leave via the west opening. The bay count and exact markings are estimated from the aerial.
+* Three daytime visitors follow the paths between the parking banks. At the [二十六街 shop](hujing-shop.md), two people face the notice case and recessed terminal while a third walks the forecourt. The activity is inferred from the layout. The [shop](../tests/hujing-people.cjs) and [court](../tests/lakeview-south-people.cjs) checks cover the sidesteps as well as the centre of each path.
+* The basic crowd allocates one instance slot per person across the two rigs, halving its reserved transform and colour storage. Detailed character models are unchanged. The long view down 祈福大道 still submits over a million triangles in compact mode.
+
 ## Lake road and gallery views
 
 * The [pool entry notice](lake-fountain.md) now clears its post. Its print remains schematic.

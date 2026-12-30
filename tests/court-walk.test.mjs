@@ -39,7 +39,7 @@ function position(i,d,side){
   const line=i===649||i===224?fuyiWalk(i,d):i===20?loopWalk(d,side):
     i===5||i===461?lakeFootway(r,d,side,z):i===705?eastApproachWalk(i,d,side):i===6?luyiWestWalk(d,side):i===85?rowWalk(i):
     i===67?westApproachWalk(i,d,side):i===7||i===8?northAvenueWalk(i,d):
-    i===647?hujingWalk(d,side):i===17?southAvenueWalk(i,d):i===622?lakeWestApproach(d,side):
+    i===647?hujingWalk(d,side):i===17||i===18?southAvenueWalk(i,d):i===622?lakeWestApproach(d,side):
     i===192?academyWalk(d,side):
     i===9||i===230||i>=694&&i<=697?cquWalk(i,d,side):i===698?fulinWalk(d,side):
     i===48?gardenWalk(z,side)||northernWalk(d,side):i===690||i===691?fuxiangWalk(i,d,side):
@@ -60,9 +60,9 @@ for(const i of [68,90,447,574])test('road '+i+' wraps only along its own edge',(
   }
 });
 
-test('all 368 approaches match the actual walking line and preserve crossing plans',()=>{
-  assert.equal(courtTurns.length,368);
-  assert.equal(new Set(courtTurns.map(([i,d,,,,,side=1])=>[i,d,side].join())).size,368);
+test('all 369 approaches match the actual walking line and preserve crossing plans',()=>{
+  assert.equal(courtTurns.length,369);
+  assert.equal(new Set(courtTurns.map(([i,d,,,,,side=1])=>[i,d,side].join())).size,369);
   for(const [i,d,j,t,out,edge,side=1] of courtTurns){
     const [x,z]=position(i,d,side),[X,Z]=position(j,t,edge);
     assert.ok(Math.hypot(x-X,z-Z)<.02,[i,j,edge,x-X,z-Z].join());
