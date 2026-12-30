@@ -1017,6 +1017,13 @@ At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obs
 * [All fourteen residential streets](bend-walk.md#绿怡东路-and-the-fourteen-side-streets) now share walking turns with 绿怡东路. Thirteen reach the avenue. The 25 new turns and two existing turns passed in both directions. The continuous 3,817.28 m walk uncovered two [pavement gaps](luyi-stops.md#footways-behind-the-benches), now repaired. Desktop Chromium and compact WebKit each checked 6,849,726 walker positions across 119 roads. The 七街 and 十五街 driving checks passed in both profiles.
 * Compare the [clothesline on 六街](luyi-six.md#the-low-clothesline-on-sixth), [corner glazing on 九街](luyi-nine.md#ninth-street-corner-glazing) and [lanterns on 十街](luyi-ten-east.md). The three reference views saved 72, 78 and 60 triangles respectively at unchanged draw counts. The packed app grew 1,311 bytes under gzip level 9 from 5394e7a.
 
-## Next checks at 湖景居
+## 湖景居 streets and courts
 
-The north side of all 19 streets on roads 650 and 654–671 cleared a 2.60 m offset on both browser profiles. The probe used 10 cm intervals and checked a radius of 39 cm at the station and 45 cm before and after it. The survey for 二街 (658) runs west, so its positive offset faces north. The preliminary 38 junction fits meet roads 17 and 622 within 7 mm in the model. Check moving pedestrians and the player before adopting them. Keep the [shaded openings](hujing-openings.md) and the parked rows in the checks.
+* [Forty-two walking turns](bend-walk.md#湖景居-from-一街-to-二十三街) connect twenty terrace streets and the two southern corners of 一街. The player covered 5,510.30 m in one continuous walk per browser. The [five groves and two courts](hujing-openings.md#the-two-pale-rims) also passed the 3,917.18 m round trip. The seven [parking departures](../tests/avenue-aisle-drive.cjs) along the avenue and at the fountain passed in both profiles.
+* The court surfaces saved 744 triangles in the full view and 48 in compact. The [十五街 hedge and awning](hujing-fifteen.md#hedge-at-the-return) and [二十六街 shelter](hujing-shop.md#shelter-end-frame-and-central-notice) each saved 16 triangles of geometry. The packed app grew by 1,063 bytes under gzip level 9 from 9716050. The 139-road sweep checked 7,636,350 positions per browser.
+
+## Next checks at 湖景径 and 翠湖
+
+Both sides of 651, 675, 676, 678, 679 and 680 cleared a 2.15 m offset. Both sides of 677, 681 and 682 cleared 2.60 m. The two browser profiles agreed using the same 39 cm probe and 10 cm intervals as at 湖景居. The positive side of 豪景西路 (10) cleared 2.60 m. The negative side still has an obstruction from 17.4 to 23.9 m at a 1.70 m offset.
+
+The first model fit suggests 14 possible turns at the [terrace ends on 681 and 682](equ-lake-ends.md) and 22 on [学院路](cuihu-gates.md). Four streets continue through 学院路. An approach on either side needs its own turn before reaching the carriageway. Check the walk through each gate and the existing crossings before adding routes. The two arms of 翠湖二十五路 (651 and 677) meet 学院路 at different stations.

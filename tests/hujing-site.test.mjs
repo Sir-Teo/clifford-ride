@@ -151,3 +151,25 @@ test('compact Lake View keeps the same two paved courts and ten seats within a s
     assert.ok(found);
   }
 });
+
+test('each court has one continuous pale rim and a darker unmarked field at walking height',async()=>{
+  const {hujingCourtDetails}=await import('../hujing-courts.js');
+  for(const compact of [true,false]){
+    const tones=[new Set(),new Set()],rims=[0,0];
+    const mesh={quad(a,b,c,d,n,uv,color){
+      if(!n[1])return;
+      const index=a[2]<600?0:1,{x,z,w,d:depth}=hujingCourts[index];
+      const corners=[a,b,c,d];
+      for(const [X,Y,Z] of corners)close(Y,W.ground(X,Z)+.14);
+      const rim=corners.some(([X,,Z])=>Math.abs(X-x)>w/2-.001||Math.abs(Z-z)>depth/2-.001);
+      if(rim){
+        assert.deepEqual(color,W.lin('#e2decc'));
+        rims[index]++;
+      }else tones[index].add(color[0]);
+    }};
+    hujingCourtDetails({...W,walls:[],box(){},buf:()=>mesh},compact);
+    assert.ok(tones.every(t=>t.size>=3));
+    assert.ok(Math.min(...tones[0])>Math.max(...tones[1]));
+    assert.deepEqual(rims,compact?[28,28]:[52,52]);
+  }
+});

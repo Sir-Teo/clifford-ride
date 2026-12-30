@@ -51,47 +51,35 @@ export function courtHeight(x,z){
 }
 
 export function hujingCourtDetails({ground,buf,lin,box,walls},compact=false){
-  const edge=lin('#dbcdb7'),joint=lin('#a89b87');
+  const edge=lin('#e2decc');
   function patch(x,z,X,Z,tone,y){
     const point=(a,b)=>[a,ground(a,b)+y,b];
     const p=[point(x,z),point(x,Z),point(X,Z),point(X,z)];
-    buf('pave',x,z).quad(...p,[0,1,0],p.map(([a,,b])=>[a*.46,b*.46]),tone);
+    buf('lane',x,z).quad(...p,[0,1,0],p.map(([a,,b])=>[a*.46,b*.46]),tone);
   }
   for(const {x,z,w,d,dark} of hujingCourts){
-    const field=dark?['#57575a','#575758']:['#c5b298','#c8b69f'];
-    // Two light bands, with a thin inset line and darker paved panels.
+    const field=(dark?['#515551','#595956','#5a5957','#625c59']:
+      ['#898278','#8e877b','#938c82','#978f84']).map(c=>lin(c));
+    // Continuous light rim. Both aerials show uneven tone without a clear grid.
     const steps=(c,length,n)=>[c-length/2,...Array.from({length:n+1},(_,i)=>
       c+(i/n-.5)*(length-.64)),c+length/2];
     const X=steps(x,w,compact?7:14),Z=steps(z,d,compact?5:10);
     for(let j=1;j<Z.length;j++)for(let i=1;i<X.length;i++){
       const p=i===1||i===X.length-1||j===1||j===Z.length-1;
       const left=X[i-1],right=X[i],near=Z[j-1],far=Z[j];
-      const c=p?edge:lin(field[(i+j)%2]);
-      patch(left,near,right,far,c,.14);
-      if(!p&&i%3===0)patch(left,near,left+.028,far,joint,.153);
-      if(!p&&j%3===0)patch(left,near,right,near+.03,joint,.153);
+      const tone=Math.floor(2+Math.sin(left*.6+near*.42)+.93*Math.cos(near*.85-right*.5));
+      patch(left,near,right,far,p?edge:field[tone],.14);
     }
-    // A single sloping face per span closes the raised rim on mobile.
+    // Follow the rim vertices at the same grade on both profiles.
     function skirt(x,z,u,v,nx,nz){
       const p=[x,ground(x,z)+.14,z],q=[u,ground(u,v)+.14,v];
-      buf('pave',x,z).quad(p,q,[u,q[1]-.38,v],[x,p[1]-.38,z],
+      buf('lane',x,z).quad(p,q,[u,q[1]-.38,v],[x,p[1]-.38,z],
         [nx,0,nz],[[0,0],[1,0],[1,.2],[0,.2]],edge);
     }
     for(const side of [-1,1]){
-      if(compact){
-        const a=x+side*w/2,b=z+side*d/2;
-        for(let i=1;i<X.length;i++)skirt(X[i-1],b,X[i],b,0,side);
-        for(let i=1;i<Z.length;i++)skirt(a,Z[i-1],a,Z[i],side,0);
-        continue;
-      }
-      for(let i=1;i<X.length;i++){
-        const a=(X[i]+X[i-1])/2,b=z+side*d/2;
-        box('pave',a,ground(a,b)-.26,b,X[i]-X[i-1],.37,.083,edge);
-      }
-      for(let j=1;j<Z.length;j++){
-        const a=x+side*w/2,b=(Z[j]+Z[j-1])/2;
-        box('pave',a,ground(a,b)-.26,b,.083,.37,Z[j]-Z[j-1],edge);
-      }
+      const a=x+side*w/2,b=z+side*d/2;
+      for(let i=1;i<X.length;i++)skirt(X[i-1],b,X[i],b,0,side);
+      for(let i=1;i<Z.length;i++)skirt(a,Z[i-1],a,Z[i],side,0);
     }
   }
   for(const [x,z] of hujingGreens){

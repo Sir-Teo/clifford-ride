@@ -1,4 +1,4 @@
-import {courtTurns,luyiRows} from './court-walk.js';
+import {courtTurns,sharedRows} from './court-walk.js';
 import {rowTurns,avenueTurns,ovalTurns,qingyiTurns} from './lane498-walk.js';
 import {pavementProfile} from './pavement-profile.js';
 
@@ -67,14 +67,29 @@ connect(622,-1,[[758.58,652,207.12,-1,-1],[753.50,652,208.80,-1],
 
 for(const [i,d,arm,t,out,edge,side=1] of courtTurns)connect(i,side,[[d,arm,t,out,edge]]);
 
+// The two long avenues have many side streets. Skip turns already
+// passed and stop at the first one beyond this step.
+for(const table of [exits,opposite])for(const junction of table)if(junction){
+  junction.forward.sort((a,b)=>a[0]-b[0]);
+  junction.back.sort((a,b)=>b[0]-a[0]);
+}
+
 export function advanceBend(o,step,roads,random){
   const i=o.r.i,dir=o.dir,next=o.d+dir*step;
   const junction=(o.side>0?exits:opposite)[i];
   if(junction){
     if(!o.plan){
-      for(const link of dir>0?junction.forward:junction.back){
-        const d=link[0];
-        if((d-o.d)*dir<=0||(next-d)*dir<0)continue;
+      const list=dir>0?junction.forward:junction.back;
+      let lo=0,hi=list.length;
+      while(hi-lo>4){
+        const mid=(lo+hi)>>1;
+        if((list[mid][0]-o.d)*dir<=0)lo=mid+1;
+        else hi=mid;
+      }
+      for(let k=lo;k<list.length;k++){
+        const link=list[k],d=link[0];
+        if((next-d)*dir<0)break;
+        if((d-o.d)*dir<=0)continue;
         const [,arm,target,out,edge=1]=link;
         if(random()>=(roads[arm].w<6 ? .12 : .2))continue;
         o.r=roads[arm];o.d=target;o.side=edge;o.dir=out;
@@ -86,7 +101,7 @@ export function advanceBend(o,step,roads,random){
     o.d=next<0?next+o.r.len:next>=o.r.len?next-o.r.len:next;
     return true;
   }
-  if(i===599&&dir<0&&next<=luyiRows[i-586][1]){
+  if(i===599&&dir<0&&next<=sharedRows[i].start){
     o.dir=1;
     return true;
   }

@@ -51,7 +51,7 @@ test('two pairs of posts leave a clear path between cars and shop',()=>{
     if(Math.abs(x+79)<1&&Math.abs(z-127)<2&&Math.abs(z-127)>1.7)canopy.push(y-top);
   }
   assert.ok(Math.min(...canopy)>2.18&&Math.max(...canopy)>2.63);
-  assert.ok((metal.ni+lane.ni+paper.ni)/3+12*boxes.length+signs.length*2<=474);
+  assert.ok((metal.ni+lane.ni+paper.ni)/3+12*boxes.length+signs.length*2<=458);
 });
 
 test('the rolled cover has separated skins, two silver seams and a clear walk beneath',()=>{
@@ -80,5 +80,20 @@ test('the west notice sheets stay within the freestanding frame and clear its me
     assert.ok(x< -79.77&&x> -79.8&&Math.abs(z-125)<.6&&y-base>.68&&y-base<1.5);
     depths.add(Math.round(x*1000));
   }
-  assert.equal(depths.size,4);
+  assert.equal(depths.size,5);
+});
+
+test('both end ties meet the posts and the centre sheet overlaps the blue backing',()=>{
+  const base=W.ground(-79,127)+.14;
+  const has=(b,u,h,v)=>{
+    for(let i=0;i<b.nv;i++){
+      const [x,y,z]=b.P.subarray(i*3,i*3+3);
+      if(Math.hypot(x+79-u,y-base-h,z-127-v)<.00002)return true;
+    }
+    return false;
+  };
+  for(const end of [-1,1])for(const side of [-1,1]){
+    assert.ok(has(metal,side*.4,1.94,end*1.53)&&has(metal,side*.4,2.01,end*1.53));
+  }
+  assert.ok(has(paper,-.786,.919,-2.161)&&has(paper,-.786,1.445,-1.696));
 });

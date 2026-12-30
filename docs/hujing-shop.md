@@ -43,3 +43,11 @@ The [shop loop](../tests/estate-shop.cjs) covered 157.27 m on desktop Chromium a
 The [shop test](../tests/hujing-shop.test.mjs) checks the side panels against the cap and the shelf. Three roof grilles use single top faces, bringing the shop down from 1,250 to 1,236 triangles. The source module grew by 304 bytes under gzip and reuses the existing materials.
 
 At the linked view the desktop scene recorded 712 draw calls both times and the compact scene went from 635 to 637. Desktop Chromium and touch WebKit both completed the 157.27 m return walk, with a maximum step of 10.38 cm and no WebGL errors.
+
+## Shelter end frame and central notice
+
+[Look east from the gap between the cars](../index.html#survey/-83.6/126.9/74/4/60/1.55). The top of the [3 May 2017 lower tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705030952398119B&from=PC) shows a light crossbar between two uprights. The [tile above](https://mapsv0.bdimg.com/?qt=pdata&pos=3_1&z=5&sid=09004800011705030952398119B&from=PC) places this frame under the curved end. The larger pale centre notice descends below the dark blue band and the green sheet covers its left edge. The text is illegible. The bar height, matching bar at the far end, colours and obscured lower edges are estimates.
+
+Folding the eaves down from the existing roof skins saves 16 triangles including the two new bars. The shelter, strip and signs now total 458 triangles. The [walk from the parking gap](../tests/hujing-shelter.cjs) passed in Chromium and mobile WebKit, covering 26.40 m out and back with a maximum height change of 6.27 cm.
+
+At the linked view the desktop frame went from 5,117,066 to 5,117,050 triangles at 1,263 calls. The repeated compact comparison went from 2,337,240 triangles and 1,248 calls to 2,337,128 and 1,247. These measure the whole scene. Only the 16-triangle geometry reduction is attributable to the shelter with certainty. The module grew by 95 bytes under gzip level 9.

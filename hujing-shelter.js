@@ -92,18 +92,25 @@ export function hujingShelter(W){
     paper.quad(p(0,0),p(w,0),p(w,h),p(0,h),[-1,0,0],uv,lin(c));
   }
   sheet(0,-.59,.69,1.18,.805,'#957a61');
-  sheet(.005,-.55,1.193,1.08,.277,'#86a3c2');
-  sheet(.005,.304,.941,.226,.252,'#86a3c2');
-  sheet(.011,-.499,.767,.414,.542,'#c3d3ba');
-  sheet(.016,-.421,1.101,.261,.102,'#65876c');
-  for(let i=0;i<4;i++)sheet(.016,-.45,.836+i*.053,i?.315:.205,.014,'#476452');
-  for(let i=0;i<3;i++)sheet(.011,-.136,1.254+i*.051,.38,.016,'#5f768b');
+  sheet(.005,-.55,1.187,1.08,.283,'#51678d');
+  sheet(.005,.304,.941,.226,.246,'#52688d');
+  sheet(.011,-.161,.919,.465,.526,'#bcc6da');
+  sheet(.016,-.499,.767,.375,.542,'#c3d3ba');
+  sheet(.021,-.421,1.101,.261,.102,'#65876c');
+  for(let i=0;i<4;i++)sheet(.021,-.45,.836+i*.053,i?.288:.205,.014,'#476452');
+  for(let i=0;i<2;i++)sheet(.016,-.085,1.26+i*.068,.296,.016,'#5f768b');
 
   // The eaves follow the roof edge. Offset the underside so that the
   // two double-sided sheets never compete for the same depth.
   const arc=i=>[x+.97*i/3,y+2.65-.35*(i/3)**2];
   const p=(i,v,h=0)=>{const [u,t]=arc(i);return [u,t+h,z+v]};
-  for(const s of [-1,1])box('metal',x+s*.97,y+2.216,z,.063,.094,3.47,frame);
+  for(const s of [-1,1]){
+    // Fold the roof edge down and tie the two uprights at each end.
+    const i=s*3,v=s*1.53;
+    roof.quad(p(i,-1.72),p(i,1.72),p(i,1.72,-.1),p(i,-1.72,-.1),[s,0,0],uv,rim);
+    const bar=(u,h)=>[x+u,y+h,z+v];
+    roof.quad(bar(-.4,1.94),bar(.4,1.94),bar(.4,2.01),bar(-.4,2.01),[0,0,s],uv,rim);
+  }
   for(let i=-3;i<3;i++){
     const q=[p(i,-1.72),p(i,1.72),p(i+1,1.72),p(i+1,-1.72)];
     const a=Math.atan((arc(i)[1]-arc(i+1)[1])/(.97/3));

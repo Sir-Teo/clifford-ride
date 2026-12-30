@@ -91,3 +91,28 @@ test('the inlet sits outside the footway and both tapered bins show their labels
     assert.equal(faces,4);
   }
 });
+
+test('the return hedge steps up beside the corner beneath the sloped canopy',()=>{
+  for(const {mesh,triangles} of [normal,phone]){
+    const {metal,hedge}=mesh;
+    let low=0,high=0,rails=0;
+    for(let i=0;i<hedge.nv;i++){
+      const [x,y,z]=hedge.P.subarray(i*3,i*3+3);
+      if(x>109)continue;
+      assert.ok(x>=105.48&&x<=108.25&&z>440&&z<440.5);
+      assert.ok(seg(x,z,...r.p)[0]>r.w/2+2.1);
+      const h=y-W.ground(x,z);
+      if(x<107.5)low=Math.max(h,low);
+      if(x>107.52)high=Math.max(h,high);
+    }
+    assert.ok(low>.57&&low<.65&&high>1.41&&high<1.49);
+    for(let i=0;i<metal.nv;i++){
+      const [x,y,z]=metal.P.subarray(i*3,i*3+3);
+      if(x>108.59||z<438.33||z>440.09)continue;
+      const gap=y-W.ground(108.48,439.94)-3.41-.052*(439.21-z);
+      if(Math.abs(gap+.018)<.001)rails++;
+    }
+    assert.equal(rails,8);
+    assert.ok(triangles<=1564);
+  }
+});

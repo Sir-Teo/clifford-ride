@@ -10,6 +10,9 @@ import {northAvenueWalk} from '../north-avenue-walk.js';
 import {westApproachWalk} from '../west-approach-walk.js';
 import {eastArmLane} from '../qingyi-east.js';
 import {eastWalk} from '../luyi-east-parking.js';
+import {southAvenueWalk} from '../south-avenue-walk.js';
+import {lakeWestApproach} from '../lake-west-approach.js';
+import {hujingWalk} from '../hujing-walk.js';
 import {rowWalk} from '../lane498-walk.js';
 
 W.setData(data);
@@ -23,6 +26,7 @@ function position(i,d,side){
   const [x,z,u,v]=W.at(r,d);
   const w=side*(i===6?luyiWestWalk(d,side):i===85?rowWalk(i):
     i===67?westApproachWalk(i,d,side):i===7||i===8?northAvenueWalk(i,d):
+    i===647?hujingWalk(d,side):i===17?southAvenueWalk(i,d):i===622?lakeWestApproach(d,side):
     i===580?eastWalk(r,z,side):courtWalk(i,d,side)).offset;
   return [x-v*w,z+u*w];
 }
@@ -38,9 +42,9 @@ for(const i of [68,90,447,574])test('road '+i+' wraps only along its own edge',(
   }
 });
 
-test('all fifty-seven approaches match the actual walking line and preserve crossing plans',()=>{
-  assert.equal(courtTurns.length,57);
-  assert.equal(new Set(courtTurns.map(([i,d])=>i+':'+d)).size,57);
+test('all ninety-nine approaches match the actual walking line and preserve crossing plans',()=>{
+  assert.equal(courtTurns.length,99);
+  assert.equal(new Set(courtTurns.map(([i,d])=>i+':'+d)).size,99);
   for(const [i,d,j,t,out,edge,side=1] of courtTurns){
     const [x,z]=position(i,d,side),[X,Z]=position(j,t,edge);
     assert.ok(Math.hypot(x-X,z-Z)<.02,[i,j,edge,x-X,z-Z].join());
@@ -73,4 +77,21 @@ test('十七街 turns back short of the western end and rejoins 绿怡东路',()
   o.d=180.23;
   assert.ok(advanceBend(o,.05,W.roads,()=>0));
   assert.deepEqual([o.r.i,o.d,o.side],[580,647.47,-1]);
+});
+
+test('the long avenue lists check only turns crossed during this step, in travel order',()=>{
+  for(const [i,side,dir] of [[17,1,-1],[622,-1,-1],[580,-1,-1],[8,1,-1]]){
+    const links=courtTurns.filter(([r,,,t,out,edge,walk=1])=>r===i&&walk===side&&out*edge*side===dir)
+      .sort((a,b)=>dir*(a[1]-b[1]));
+    assert.ok(links.length>=10);
+    for(let k=1;k<links.length;k++){
+      const [,d]=links[k-1],[,next,j,t]=links[k];
+      const o={r:W.roads[i],side,dir,d};
+      let attempts=0;
+      assert.equal(advanceBend(o,Math.abs(next-d)-.01,W.roads,()=>{attempts++;return 0}),false);
+      assert.equal(attempts,0);
+      assert.ok(advanceBend(o,Math.abs(next-d)+.01,W.roads,()=>{attempts++;return 0}));
+      assert.deepEqual([o.r.i,o.d,attempts],[j,t,1]);
+    }
+  }
 });

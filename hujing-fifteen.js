@@ -38,13 +38,30 @@ export function fifteenCorner(W,compact){
     }
     face([[108.5,foot,439.96],[108.721,foot,439.96],[108.721,low,439.96],[108.5,low,439.96]],[0,0,1]);
   }
-  box('metal',105.12,Y,439.21,6.92,.042,1.74,'#82928d',0,.052);
+  // Dark sheet with exposed ribs above and two cross rails below.
+  // Only the street and rear rims need a box section.
+  const roof=W.buf('metal',105.12,439.21);
+  const sheet=(a,b,c,d,h,tint)=>{
+    const p=(x,z)=>[x,Y+.052*(439.21-z)+h,z];
+    roof.quad(p(a,c),p(a,d),p(b,d),p(b,c),[0,.999,.052],
+      [[0,0],[0,1],[1,1],[1,0]],W.lin(tint));
+  };
+  sheet(101.66,108.58,438.34,440.08,0,'#687873');
   for(const v of [438.39,440.03])
-    box('metal',105.12,Y+.052*(439.21-v)-.07,v,6.94,.096,.056,iron);
-  for(let j=0;j<=6;j++)
-    box('metal',101.71+1.136*j,Y+.04,439.21,.052,.036,1.771,'#636865',0,.052);
+    box('metal',105.12,Y+.052*(439.21-v)-.068,v,6.94,.096,.078,iron);
+  for(let j=0;j<=6;j++){
+    const u=101.71+1.136*j;
+    sheet(u-.031,u+.031,438.34,440.08,.016,iron);
+    sheet(u-.031,u+.031,438.34,440.08,-.016,iron);
+  }
+  for(const v of [438.92,439.5])sheet(101.66,108.58,v-.028,v+.028,-.018,iron);
   for(const u of [101.74,105.18,108.47])
     box('metal',u,Y-2.34,439.97,.057,2.28,.058,iron);
+
+  // A low hedge rises to a square end beside the sloping pier.
+  const green=[.414,.593,.285];
+  clippedHedge(W,()=>440.26,105.49,107.51,.4,.61,green,-.14,true);
+  clippedHedge(W,()=>440.26,107.51,108.24,.4,1.45,green,-.14,true);
 
   // Bike leans west against the wall. Rotate the ground sampler too
   // so both tyres sit on the verge at their own elevation.
