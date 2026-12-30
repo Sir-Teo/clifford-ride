@@ -28,3 +28,9 @@ The [checks](../tests/kangyi-arc.test.mjs) cover the district and estate boundar
 [f]: https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227771/427179
 [g]: https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227772/427178
 [h]: https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227772/427179
+
+## Reversing towards the fountain
+
+The ten cars stand on a 23.78 m radius. The centre of 447 runs about 9 m in from the cars. The [departure check](../tools/estate-departures.cjs) now tries reversing straight, applying right lock, then straightening before the inner edge. The steering follows the changing tangent of the one-way road. The bay and the other nine cars stay fixed for each departure.
+
+Run `SELECT='^(447|619)$' BAY_TURNS=1 BAY_RANGE=7 node tools/estate-departures.cjs` on the local source server, then repeat with `WEBKIT=1`. All ten cars stopped facing the permitted direction on 447 and let the driver out. Straight-line displacement ranged from 11.42 to 12.39 m on both profiles. The same run checks the [pool row](kangyi-pool.md#leaving-the-pool-row).

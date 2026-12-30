@@ -99,6 +99,11 @@ async function audit(touch){
           yield* bayTurns(t,lane,canReverse(lane.r,lane.at),1.35);
           if(Math.abs(Math.sin(delta))<.75)yield* attempts;
           yield* bayShuffles(t,lane,canReverse(lane.r,lane.at));
+          // 康怡居 fountain. Reverse onto a changing tangent, then
+          // straighten before reaching the inner edge of the circle.
+          if(lane.r.i===447)for(const lead of [34,32])
+            for(const [lock,roll] of [[37,5],[34,9],[35,9],[36,9]])
+              yield [[lead,-.59375,0],[lock,-.59375,1],[roll,-.59375,0],[12,0,0]];
         }():attempts;
         for(const plan of plans){
           const arc=Array.isArray(plan[0]);

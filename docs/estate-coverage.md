@@ -37,7 +37,7 @@ The table includes cars already driven out. The [two tests on 192](../tests/xuey
 
 Run `node tools/estate-departures.cjs` and `WEBKIT=1 node tools/estate-departures.cjs` on the local source server. The [diagnostic](../tools/estate-departures.cjs) selects ground-level cars within 3 m of a motor lane edge or on the road, with headings within 12 degrees of the road axis. It uses the existing estate polygon to classify starts. Each trial begins at a reachable door, enters that specific car, drives at least 8 m, stops within the lane, checks the heading and steps out. Other parked cars keep their collisions. Moving traffic is paused. Each output row includes its control sequence in 50 ms steps.
 
-In both profiles all 1,972 parallel spaces inside the estate passed and finished facing a permitted direction. Of those, 41 used a longer manoeuvre or followed a bend, including five that reversed into the lane. The car at the [山泉居 fork](shan-gates.md) turns onto 12 before the inbound section of 15. Heading corrections cover 43 cars along [福怡路](fuyi-span.md), 39 more [one-way spaces](../one-way-parking.js) and two at the lodge. These are driving choices based on street direction. The historical images cannot determine how each car parks today.
+In both profiles all 1,972 parallel spaces inside the estate passed and finished facing a permitted direction. Of those, 41 used a longer manoeuvre or followed a bend, including five that reversed into the lane. The car at the [山泉居 fork](shan-gates.md) turns onto 12 before the inbound section of 15. Heading corrections cover 43 cars along [福怡路](fuyi-span.md), 39 more [parallel one-way spaces](../one-way-parking.js) and two at the lodge. These are driving choices based on street direction. The historical images cannot determine how each car parks today.
 
 The wider map includes additional roads outside Qifu. Across all 3,910 parallel spaces, 3,909 reached a lane. The remaining trial on road 112 at (1971.2, 1380.1) moved 10.23 m without meeting all the exit checks. Thirty departures outside the estate finished facing against traffic on roads 93, 113, 118, 375, 649, 743, 777 and 847. These are follow-up items. The 63 vehicles on the inaccessible [warehouse roof](warehouse-west.md) are scenery and excluded throughout. Ten previously parallel cars now use open diagonal bays on the [west side of 祈福大道](avenue-eight.md).
 
@@ -48,13 +48,14 @@ Run `BAY_TURNS=1 BAY_RANGE=7 node tools/estate-departures.cjs` on the local sour
 | Independent checks with passing traffic paused | Full | Compact |
 | --- | ---: | ---: |
 | Other spaces sampled | 3,560 | 3,560 |
-| Reached a lane and got out | 3,400 | 3,404 |
-| Require another approach or a closer look | 160 | 156 |
+| Reached a lane and got out | 3,416 | 3,420 |
+| Require another approach or a closer look | 144 | 140 |
 
-Run [the six district checks](../tests/district-drives.cjs) with `DRIVE_LOG=/tmp node tests/district-drives.cjs` against the local source server. The checks share a single scene per profile. Each car must enter and exit. The fixture saves the 131 distinct starting positions in `full-checked.json` and `compact-checked.json`. Matching exact x and z to the missed trials accounts for 108 of them on each profile. That leaves **52 full and 48 compact** outside this combined check. Start with 447 and 619 (eight each), then 68 and 610 (four each). Larger yards beyond the 7 m search still need individual routes. The other tests below also overlap the survey.
+Run [the six district checks](../tests/district-drives.cjs) with `DRIVE_LOG=/tmp node tests/district-drives.cjs` against the local source server. The checks share a single scene per profile. Each car must enter and exit. The fixture saves the 131 distinct starting positions in `full-checked.json` and `compact-checked.json`. Matching exact x and z to the missed trials accounts for 108 of them on each profile. That leaves **36 full and 32 compact** outside this combined check. Start with 68 and 610 (four each), then 19, 21 and 22 (three each). Larger yards beyond the 7 m search still need individual routes. The other tests below also overlap the survey.
 
 | District | Coverage on both profiles |
 | --- | --- |
+| [康怡居 fountain](kangyi-arc.md#reversing-towards-the-fountain) and [pool](kangyi-pool.md#leaving-the-pool-row) | Ten outer bays on 447 and 12 angled bays on 619, all included in the survey above. |
 | [祈福缤纷世界](wonderland-front.md#leaving-the-two-drop-off-lanes) and [祈福广场](oldyard.md) | 18 drop-off cars to 724 and 568, plus ten around the curve on 538. Three previously parallel cars park perpendicular to the eastern exit. |
 | [青怡路](qingyi-turn.md) | 44 radial spaces at the two ends of the street, on 90 and 574. |
 | [海晴居](haiqing-departures.md) | 32 drives on 455, 457 and 458. |

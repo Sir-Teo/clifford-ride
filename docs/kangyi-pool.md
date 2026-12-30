@@ -13,3 +13,9 @@ Three westward views on 祈福大道 dated 3 May 2017 show the [pale building wi
 The deck ends at x −178 m where the terrain starts rising east. The new north fence at z 492.6 m leaves at least 1.14 m beyond road 619. Each visible run has a matching barrier. The [tests](../tests/kangyi-pool.test.mjs) check the level water site, seat and shelter clearances, estate boundaries and fence spacing in both profiles.
 
 Desktop Chromium and mobile WebKit each completed a 143.46 m perimeter walk from road 619 and back. Four additional walks into the fence stopped 28.5 cm from its line on each side. The largest sampled foot-height change was 10.4 cm at the existing road kerb. Both renderers reported no WebGL errors. The compact version uses simpler stones and pickets and a smaller paving texture drawn locally.
+
+## Leaving the pool row
+
+The primary road data in the game runs east from (−233.5, 488.8) to (−123, 488.3) on 619. Eight of the twelve cars had their noses pointing west. The [heading corrections](../one-way-parking.js) turn them 180° in the same spaces, keeping their wheelbase, diagonal, colours and collision footprint. The direction is inferred from the one-way route. The aerial and street photos cannot establish the heading of each vehicle.
+
+The [two-profile driving check](kangyi-arc.md#reversing-towards-the-fountain) drove all twelve onto 619, stopped and got out with both ends of the car inside the lane. Displacement ranged from 9.15 to 10.62 m. Traffic was paused during the manoeuvres. Only the headings changed in the game, adding 67 compressed bytes to the app and no geometry.
