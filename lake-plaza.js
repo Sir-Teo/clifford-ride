@@ -40,12 +40,12 @@ export function onLakePlaza(x,z,margin=0){
   return inside(sections,d,u,margin)||inside(east,u,d,margin)||inside(west,u,d,margin);
 }
 
-export function lakePlazaLift(x,z,ground,level){
+export function lakePlazaLift(x,z,ground,level,y=ground(x,z)){
   const [d,u]=local(x,z);
   const outer=u<0?-left:right;
   const ramp=clamp((11.63-d)/(11.63-sill))*clamp((11.1-Math.abs(u))/(11.1-outer));
   const approach=.13+.125*clamp((d-37.6)/2.71);
-  return approach+ramp*(level+pierTop-ground(x,z)-approach);
+  return approach+ramp*(level+pierTop-y-approach);
 }
 
 // Keep only the low shoreline planting outside the entrances. Surveyed
@@ -63,8 +63,8 @@ export function clearLandingTrees(items,first){
 function paving({buf,ground,lin},level){
   const mesh=buf('pave',574,805),kerb=buf('plain',574,805);
   const P=(d,u)=>{
-    const [x,z]=plazaPoint(d,u);
-    return [x,ground(x,z)+lakePlazaLift(x,z,ground,level),z];
+    const [x,z]=plazaPoint(d,u),y=ground(x,z);
+    return [x,y+lakePlazaLift(x,z,ground,level,y),z];
   };
   const sand=lin('#cbd3ed'),apron=lin('#c4cbe0'),band=lin('#adb3c3'),rim=lin('#b9bfc8');
   // Follow the 12 m terrain mesh with small panels. Use the same
@@ -72,13 +72,17 @@ function paving({buf,ground,lin},level){
   function strip(a,b,flip){
     const [d,l,r]=a,[D,L,R]=b;
     const n=Math.ceil(Math.max(r-l,R-L)/1.38),m=Math.ceil((D-d)/1.11);
+    const tint=j=>j===1||j===n+4?rim:j===2||j===n+3?band:flip?apron:sand;
     const row=(i)=>{
       const f=i/m,t=d+f*(D-d),x=l+f*(L-l),X=r+f*(R-r);
       const w=Math.min(.33,.36*(X-x));
       return [x,x+w*.4,x+w,...Array.from({length:n-1},(_,j)=>x+w+(X-x-2*w)*(j+1)/n),
-        X-w,X-w*.4,X].map(u=>{
+        X-w,X-w*.4,X].map((u,j)=>{
         const [A,B]=flip?[u,t]:[t,u];
-        return [P(A,B),[A*.82,B*.82]];
+        // Share both rows and columns, splitting only at colour seams.
+        const p=P(A,B),vertex=c=>mesh.v(...p,0,1,0,A*.82,B*.82,...c);
+        const before=tint(j||1),after=tint(Math.min(n+4,j+1)),id=vertex(before);
+        return [p,id,before===after?id:vertex(after)];
       });
     };
     const endFace=(points,normal)=>{
@@ -93,10 +97,8 @@ function paving({buf,ground,lin},level){
     for(let i=1;i<=m;i++){
       const next=row(i);
       for(let j=1;j<next.length;j++){
-        const col=Math.min(j,next.length-j);
-        const q=[prev[j-1],prev[j],next[j],next[j-1]];
-        const cells=q.map(t=>t[0]),uv=q.map(t=>t[1]);
-        mesh.quad(...cells,[0,1,0],uv,col===1?rim:col===2?band:flip?apron:sand);
+        const a=prev[j-1][2],b=prev[j][1],c=next[j][1],d=next[j-1][2];
+        mesh.tri(a,b,c,a,c,d);
       }
       for(const j of [0,next.length-1]){
         const A=prev[j][0],B=next[j][0],low=([x,y,z])=>[x,ground(x,z)-.08,z];

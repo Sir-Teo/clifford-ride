@@ -39,7 +39,7 @@ test('the pale fan reaches the ring road pavement and the entire square landing 
   }
   const lake=W.pts(edge);
   for(const {batches:{pave}} of models){
-    assert.ok(pave.nv>0&&pave.nv<7000);
+    assert.ok(pave.nv>0&&pave.nv<1800);
     let nearest=Infinity;
     for(let i=0;i<pave.nv;i++){
       const [x,y,z]=pave.P.subarray(i*3,i*3+3);
@@ -143,5 +143,25 @@ test('the three walkers and their sidesteps clear the coping and stay on the pla
   assert.ok(clearance>.38,'minimum distance from stone rim '+clearance);
   function nearHeading(x,z,h){
     assert.ok(Math.abs(x-.00113*Math.sin(h))<1e-6&&Math.abs(z-.00113*Math.cos(h))<1e-6);
+  }
+});
+
+test('shared paving rows keep the panel diagonals and sharp edge bands',()=>{
+  for(const {batches:{pave}} of models){
+    assert.equal(pave.ni,864*6);
+    const colours=new Set(),used=new Set();
+    for(let i=0;i<pave.ni;i+=6){
+      const [a,b,c,A,C,d]=pave.I.subarray(i,i+6);
+      assert.equal(a,A);
+      assert.equal(c,C);
+      const tint=j=>pave.C.subarray(j*4,j*4+3).join();
+      colours.add(tint(a));
+      for(const j of [a,b,c,d]){
+        assert.equal(tint(j),tint(a));
+        used.add(j);
+      }
+    }
+    assert.equal(colours.size,4);
+    assert.equal(used.size,pave.nv);
   }
 });

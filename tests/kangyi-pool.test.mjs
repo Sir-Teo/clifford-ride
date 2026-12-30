@@ -10,10 +10,10 @@ W.prepRoads();
 const estate=W.pts(data.estate[0]),garden=W.pts(data.zones[7][3]);
 const within=(x,z)=>W.inside(estate,x,z)&&W.inside(garden,x,z);
 function build(compact){
-  const walls=[],solids=[],boxes=[],rocks=[],mesh=new W.Buf();
+  const walls=[],solids=[],boxes=[],rocks=[],mesh=new W.Buf(),hedge=new W.Buf();
   let water,apron;
   kangyiPool({
-    walls,ground:W.ground,lin:W.lin,buf:()=>mesh,box:(...a)=>boxes.push(a),
+    walls,ground:W.ground,lin:W.lin,buf:m=>m==='hedge'?hedge:mesh,box:(...a)=>boxes.push(a),
     solid:(...a)=>solids.push(a),at:(x,y,z)=>[x,y,z],put:(m,g,p)=>rocks.push(p),
     blob:(x,y,z)=>rocks.push([x,y,z]),speck(){},
     patch(x,z,X,Z,pixels,draw){
@@ -26,7 +26,7 @@ function build(compact){
       return Math.max(...water.map(([x,z])=>W.ground(x,z)))+.12;
     }
   },compact);
-  return {walls,solids,boxes,rocks,mesh,water,apron};
+  return {walls,solids,boxes,rocks,mesh,hedge,water,apron};
 }
 
 const full=build(false),compact=build(true);
@@ -34,7 +34,7 @@ test('the pool, chairs and closed perimeter coincide across both graphics profil
   for(const key of ['walls','solids','boxes','rocks','water'])assert.deepEqual(compact[key],full[key]);
   assert.equal(compact.rocks.length,9);
   assert.equal(compact.solids.filter(([x])=>x===-207.5).length,4);
-  assert.ok(compact.mesh.ni<full.mesh.ni&&compact.mesh.ni/3<1400);
+  assert.ok(compact.mesh.ni<full.mesh.ni&&(compact.mesh.ni+compact.hedge.ni)/3<1400);
   assert.ok(compact.apron[4]<full.apron[4]);
 });
 
@@ -73,3 +73,24 @@ for(const [name,{walls,mesh}] of [['compact',compact],['full',full]]){
     }
   });
 }
+
+test('level rail sections meet the east rise and the two planting rows stay behind the fence',()=>{
+  const {boxes,mesh,solids,hedge}=compact;
+  assert.equal(boxes.filter(([m,x,,z,w])=>m==='plain'&&x===-174.5&&w===.46).length,6);
+  const chairs=solids.filter(([x])=>x===-207.5);
+  assert.ok(chairs.every(([,z,w,d],i)=>z>504&&w<.7&&(!i||z-chairs[i-1][1]>d)));
+  let joins=0,east=0,west=0;
+  for(let i=0;i<mesh.nv;i++){
+    const [x,y,z]=mesh.P.subarray(3*i,3*i+3);
+    if(x===-178&&Math.abs(y-W.ground(x,z)-.25)<.001)joins++;
+  }
+  for(let i=0;i<hedge.nv;i++){
+    const [x,,z]=hedge.P.subarray(3*i,3*i+3);
+    assert.ok(z>492.6&&z<517.5);
+    if(x>-176&&x<-174.85)east++;
+    if(x>-209.6&&x<-208.4)west++;
+  }
+  assert.equal(joins,4);
+  assert.equal(east+west,hedge.nv);
+  assert.ok(east>200&&west>200);
+});

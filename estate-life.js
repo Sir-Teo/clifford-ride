@@ -1,3 +1,4 @@
+import {breezeLevel} from './breeze-pools.js';
 import {shanPeople} from './shan-people.js';
 import {yiyunPeople} from './yiyun-people.js';
 import {cuiyiPeople} from './cuiyi-people.js';
@@ -84,5 +85,7 @@ export function estateWalkers(D,colour){
   }
   // North shore. Follow the 9.58–10.91 m paving band, including sidesteps.
   if(lake)add('northPool',{...circuit(268.5,398.3,0,10.26,1.04,46),day:true,lift:.065,dodge:.29},'#be6542',.97);
+  // 迎风阁. Circle the raised tree bed on the paved landing.
+  if(D?.breeze)add('breezeTree',{...circuit(-1070.3,335,0,5.8,.98,2),height:breezeLevel+.405,day:true,dodge:.5},'#dc788d',.96);
   return residents;
 }

@@ -1,3 +1,4 @@
+import {corner} from './breeze-kerb.js';
 // Shelters from the May 2017 views in docs/yue-stop.md, club-street.md
 // and luyi-first-stop.md. Daytime passengers and their poses are inferred.
 import {yiyunPoint} from './yiyun-parking.js';
@@ -19,4 +20,8 @@ export function stopPeople(D,add){
   }
   // 绿怡一街. Face the roundabout beside the walk to Second Street.
   if(D?.luyiNine)add('firstStop',wait(-111.66,28.52,.18),'#466d57',.98);
+  if(D?.breeze){
+    add('breezeStop',wait(...corner(53.8,7.52),-1.15),'#f2ac42',.94);
+    add('breezeStop',wait(...corner(56.04,7.55),2.76),'#d96329',.99);
+  }
 }

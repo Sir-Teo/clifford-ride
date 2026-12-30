@@ -1,3 +1,4 @@
+import {loopWalk} from './west-loop-walk.js';
 import {fulinWalk} from './fulin-walk.js';
 import {gardenWalk,hillWalk,northernWalk,fuxiangWalk,upperFuning,cquWalk,terraceWalk} from './funing-walk.js';
 import {insideWalk,insidePoint} from './tianhu-footway.js';
@@ -333,6 +334,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const lane=hillside?hillWalk(o.d,o.dir):inner?insidePoint(tianhu,o.d,o.dir):split?.(o.r,o.d,o.dir,o.rider?o.dir:o.side,!o.rider);
       const tx=lane?lane[2]:a[2]*o.dir,tz=lane?lane[3]:a[3]*o.dir,sd=o.rider?1:o.side*o.dir;
       const footway=!o.rider&&!o.cross&&!o.plan&&(
+        o.r.i===20&&W.D?.breeze&&loopWalk(o.d,o.side)||
         o.r.i===698&&W.D?.aqu&&W.D.bqu&&fulinWalk(o.d,o.side)||
         o.r.w===5.5&&W.D?.cqu&&terraceWalk(o.r.i,o.d,o.side)||
         (o.r.i===9||o.r.i===230||o.r.i>=694&&o.r.i<=697)&&W.D?.cqu&&cquWalk(o.r.i,o.d,o.side)||

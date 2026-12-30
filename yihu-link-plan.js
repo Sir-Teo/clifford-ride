@@ -10,6 +10,11 @@ export const driveAxis=[[621.6,733.7],[630.5,734],[638.48,735.36],[647.12,737.86
   [681.43,736.61],[686.22,735.87],[690.85,735.57],[694.03,735.91],[699.64,736.66]];
 export const drive=kerbFrame(driveAxis);
 const {point,station}=drive;
+// Concrete walk behind the silver posts beside the white van.
+// The far bend fades into the garden where the street views end.
+export const gardenWalk=kerbFrame([[664.87,747.67],[669.4,747.25],[671.6,747.64],[673.2,748.86],[674,750.9],[674,753.6]]);
+const gardenEnd=gardenWalk.spans.at(-1);
+export const gardenLength=gardenEnd.s+gardenEnd.l;
 export const lower=kerbFrame([[622.9,747.4],[621.6,733.7],[619.6,725.6]],Math.hypot(1.3,13.7));
 export {upper};
 export const driveLots=[
@@ -45,6 +50,7 @@ export function linkClear({x,z,k}){
 }
 export function linkLift(x,z){
   if(!nearby(x,z))return 0;
+  if(x>664&&x<676&&z>745&&gardenWalk.station(x,z,-1.29,1.29))return .128;
   const west=x<629&&lower.station(x,z,-4.56,4.56);
   if(west&&west[0]>=-8.67&&west[0]<=5.92)return .191;
   if(x>=685&&z>=730&&z<=741&&inQuad(x,z,fork))return .144;

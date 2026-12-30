@@ -7,8 +7,8 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
     const {roads,at}=await import('./world.js');
     const {life,blocked,clearFoot,R,render}=ride;
     const {positionOnPath}=await import('./campus-life.js');
-    const visitors=life.estate.filter(o=>['martLink','qianse','palmWalk','funingArcade','northPool'].includes(o.path.area));
-    if(visitors.length!==6)throw Error('Missing garden visitors');
+    const visitors=life.estate.filter(o=>['martLink','qianse','palmWalk','funingArcade','northPool','breezeTree'].includes(o.path.area));
+    if(visitors.length!==7)throw Error('Missing garden visitors');
     for(const {path} of visitors)for(let t=0;t<2*path.half/path.speed;t+=.05){
       const {x,z,h}=positionOnPath(path,t,{});
       for(const d of [-path.dodge,0,path.dodge]){
@@ -16,6 +16,8 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
         if(blocked(X,Z)||!clearFoot(X,Z,.32))throw Error('Garden clearance '+[X,Z]);
       }
     }
+    const boarding=life.estate.filter(o=>o.path.area==='breezeStop');
+    if(boarding.length!==2||boarding.some(({path:{x,z}})=>blocked(x,z)||!clearFoot(x,z,.32)))throw Error('Breeze stop');
     const pair=life.estate.filter(o=>o.path.area==='palmTalk');
     if(pair.length!==2||pair.some(({path:{x,z}})=>blocked(x,z)||!clearFoot(x,z,.32)))throw Error('Palm garden pair');
     const play=life.estate.filter(o=>o.path.area==="sandPlay");
@@ -27,7 +29,8 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
       return [r,Math.floor((end-5)/.07),end];
     });
     for(const [r,steps,end] of [...terraces,
-      [roads[580],9640,681],[roads[4],20000,1406],[roads[687],6400,453],[roads[48],9600,694],
+      // West loop, past 月明轩, 迎风阁 and the hilltop checkpoint.
+      [roads[20],27880,1957],[roads[580],9640,681],[roads[4],20000,1406],[roads[687],6400,453],[roads[48],9600,694],
       [roads[692],3090,222],[roads[689],3370,241],[roads[693],4740,337],[roads[672],2480,179],
       [roads[694],2520,182],[roads[695],2520,189],[roads[696],2520,182],[roads[697],2520,182],
       [roads[9],13340,949],[roads[230],12280,949],

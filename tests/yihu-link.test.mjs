@@ -7,7 +7,7 @@ import {lakesideMap,teachingWing,lakesideBlocked,gatePoint} from '../lakeside-si
 import {speedHumps,humpField} from '../speed-humps.js';
 import {laneMarks} from '../road-markings.js';
 import {obstructedParking} from '../parking-clearance.js';
-import {linkLift,linkPlan,linkGrade,linkCut,drive,lower,upper,kiosk} from '../yihu-link-plan.js';
+import {gardenWalk,gardenLength,linkLift,linkPlan,linkGrade,linkCut,drive,lower,upper,kiosk} from '../yihu-link-plan.js';
 import {yihuLink} from '../yihu-link.js';
 
 W.setData(raw);W.prepRoads();
@@ -165,5 +165,13 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
       for(const [a,b,w,d] of solids)assert.ok(Math.hypot(a-x,b-z)>Math.max(w,d)/2+1.2);
       for(const [a,b,A,B] of walls)assert.ok(segmentDistance(x,z,[a,b],[A,B])>1.2);
     }
+  }
+});
+
+test('the garden walk meets the van apron and stays inside 倚湖湾 on both sides of the bend',()=>{
+  for(let s=.04;s<gardenLength;s+=.1)for(const d of [-1.27,0,1.27]){
+    const [x,z]=gardenWalk.point(s,d);
+    clear(x,z);
+    assert.equal(linkLift(x,z),.128);
   }
 });

@@ -1,4 +1,5 @@
 // 康怡居, south of 619. See docs/kangyi-pool.md.
+import {clippedHedge} from './street-hedge.js';
 import {IcosahedronGeometry} from './lib/three.module.min.js';
 
 const basin=[[-206,497],[-198,498.5],[-190,497],[-181,497],[-180,503],
@@ -25,9 +26,11 @@ function rails({ground,box,walls,buf,lin},compact){
       if(!iron&&!compact)strip(u-.046,u+.046,.93,1);
     }
     // Split long rails on the east rise so they follow the post bases.
-    const num=iron?5:Math.ceil(len/1.5);
+    // The level deck ends at -178. Only the final 3.5 m climbs.
+    const num=iron?5:dx?2:1;
+    const joint=j=>!iron&&j===1&&dx?Math.abs(-178-x):j*len/num;
     for(let j=0;j<num;j++){
-      const a=j*len/num,b=(j+1)*len/num;
+      const a=joint(j),b=joint(j+1);
       for(const h of iron?[.33,1.19]:[.25,.7])strip(a,b,h,h+(iron?.046:.078),-.019);
       if(iron){
         const [u,y,v]=p((a+b)/2,0);
@@ -37,7 +40,8 @@ function rails({ground,box,walls,buf,lin},compact){
     if(iron)for(let j=0;j<=num;j++){
       const [u,y,v]=p(j*len/num,0);
       box('plain',u,y-.13,v,.29,1.54,.31,ivory);
-      box('plain',u,y+1.41,v,.39,.105,.41,'#c4bba9');
+      box('plain',u,y+1.41,v,.39,.064,.41,'#c4bba9');
+      box('plain',u,y+1.474,v,.46,.075,.48,ivory);
     }
     walls.push([x,z,X,Z]);
   }
@@ -81,12 +85,20 @@ export function kangyiPool(W,compact=false){
     if(compact)put('plain',stone,at(x,y+.2,z,i,0,0,scale),c);
     else blob(x,y+.2,z,scale,c,i);
   }
-  for(let i=0;i<4;i++){
-    const x=-207.5,z=500+i*2.3,g=ground(x,z);
-    box('white',x,g+.35,z,1.3,.07,.55,ivory);
-    box('white',x-.6,g+.4,z,.07,.6,.55,ivory,0,0,.3);
-    for(const t of [-.46,.46])box('white',x+t,g+.04,z,.059,.31,.5,ivory);
-    solid(x,z,1.36,.57);
+  // The avenue views show low foliage inside the iron and another
+  // planting strip behind the white chairs at the far end.
+  clippedHedge(W,()=>-175.32,493,517,.87,.49,W.lin('#3e602f'));
+  clippedHedge(W,()=>-209,498.3,515,.98,.71,W.lin('#52733a'));
+  for(const z of [504.5,506.9,507.73,508.56]){
+    const x=-207.5,g=ground(x,z);
+    box('white',x,g+.385,z,.51,.051,.56,ivory);
+    box('white',x-.242,g+.436,z,.049,.436,.56,ivory,0,0,.14);
+    for(const t of [-.253,.253]){
+      box('white',x,g+.608,z+t,.48,.047,.058,ivory);
+      box('white',x+.187,g+.038,z+t,.047,.57,.048,ivory);
+      box('white',x-.21,g+.038,z+t,.047,.347,.048,ivory);
+    }
+    solid(x,z,.6,.57);
   }
   shelter(W);
   rails(W,compact);

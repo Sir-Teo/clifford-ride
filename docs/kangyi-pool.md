@@ -21,3 +21,9 @@ Before the [shared gate](kangyi-island.md) was added, twelve cars were nearest t
 At that stage the [two-profile driving check](kangyi-arc.md#reversing-towards-the-fountain) drove all twelve onto 619, stopped and got out with both ends of the car inside the lane. Displacement ranged from 9.15 to 10.62 m. Traffic was paused during the manoeuvres. Only the headings changed in the game, adding 67 compressed bytes to the app and no geometry.
 
 With the gate in place eleven angled or set-back starts are nearest 619. All eleven passed on both profiles. Five cars now use the perpendicular row on the south side, between the end of the pool and the avenue.
+
+## Deck seating and planted edges
+
+The 3 May 2017 avenue views show [upright chairs with white arms](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705030949492789B&from=PC) against the far planting and [a closer group beside a separate chair](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030949514219B&from=PC). Compare [the stepped cap and greenery behind the iron](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030949492789B&from=PC) with [the north end](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705030949480149B&from=PC). The model groups three armchairs and a fourth seat on the southwest deck. Seat count, spacing, hedge extents and trim dimensions are estimates. The white picket rails now split where the slope begins at x −178.
+
+The 86.59 m [return walk](../tests/kangyi-foot.cjs) outside the north fence passed in Chromium and touch WebKit. The east rail survey retained 680 calls on full and 306 on compact. Render totals rose by 1,882 and 3,678 triangles respectively, including shadow passes. The standalone module grew by 278 gzip bytes.

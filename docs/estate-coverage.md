@@ -875,3 +875,28 @@ The [倚湖湾 fire passage](lake-ring-bays.md), [dormitory frontage](dorm-walk.
 A daytime walker follows the [north pool](lake-fountain.md) paving at a radius of 10.26 m. The person, pace and schedule are inferred. The garden sweep checks both sidesteps and the centre line for a full lap. Other changes cover the [九街 walk](shan-east.md), [school lawn](academy-plaza.md) and [十八街 gate and parking](dqu-courts.md). The compressed main script grew by 727 bytes from befbcce.
 
 The b499034 release added 11 daytime residents across the palm garden, arcade, play area, south forecourt and north pool. The two 千色园 walkers and one shop visitor were already present in ad4d8c4. The next local pass places the first pool encounter near the entrance and adds the small board east of the path. Gate and street crowd filters now compare squared distances, preserving the walking and yielding calculations. Together these changes cost 353 compressed script bytes over b499034.
+
+## Western loop from the south parking rows to the north bend
+
+The [road 20 walking profile](../west-loop-walk.js) follows the mapped bends. Distances increase west from the southern end. It uses the kerbside strip in front of the continuous parking rows, passes behind the [月明轩 shelter](yue-stop.md) and follows both paved walks behind the [迎风阁 bays](breeze-street.md#waiting-under-the-canopy). The eastern walk passes the information case and tree line. Farther north the route narrows at the [hilltop checkpoint](west-checkpoint.md) and passes the [west yard](west-yard-drive.md). Exact walking lines are estimates. Where bays occupy the full footway, pedestrians share the edge of the road.
+
+Before this change the mobile sweep recorded 7,616 obstructed positions out of 21,612 over the 126 m frontage at 迎风阁. The [extended check](../tests/luyi-east-people.cjs) now samples from 5.4 to 1,957 m on road 20 at 7 cm intervals. It checks both directions and both sides with individual walkers and pairs. The clearance count excludes turns, interactions with moving vehicles and the last few metres at the junctions. A [second test](../tests/west-loop-walk.test.mjs) checks both walks against the estate outline and verifies the visitor's foot height around the tree.
+
+The [倚湖湾 path behind 16座](yihu-link.md), [康怡居 pool furniture](kangyi-pool.md) and [south landing paving](lake-plaza.md) have separate checks. The combined packed script grew by 1,214 gzip bytes from 43f3f4f.
+
+The combined run cleared all 3,152,046 samples per profile across 34 roads. On road 20 the 288.38 m player walk and all three photo-row departures also passed.
+
+### Remaining pedestrian checks
+
+A separate compact diagnostic advanced the same walker and conversation pair every 10 cm, stopping five metres short of each end. It counted positions that failed either the blocked check or the 32 cm clearance check. These are samples of simulated routes. They do not measure pedestrian numbers or determine where the real pavement is.
+
+| Road | Blocked samples | Total samples |
+| --- | ---: | ---: |
+| 祈福大道 18 | 37,308 | 84,756 |
+| 学院路 192 | 35,574 | 114,036 |
+| 祈福大道 8 | 21,176 | 73,188 |
+| 7 | 19,643 | 73,128 |
+| 祈福大道 17 | 8,535 | 84,852 |
+| 鸿福路 568 | 7,944 | 73,572 |
+
+These six sections remain open for review against the divided carriageways, crossings and gate approaches. They are separate from the 34 passing roads.

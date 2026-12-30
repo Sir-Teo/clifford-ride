@@ -1,7 +1,7 @@
 // Private two-way drive between the low brick crossing and booth 56.
 // See docs/yihu-link.md for the two Baidu camera passes.
 import {yihuGarage} from './yihu-garage.js';
-import {drive,lower,upper,driveLots,upperLots,driveEdge,kiosk,fork,apron,mouth} from './yihu-link-plan.js';
+import {drive,gardenWalk,gardenLength,lower,upper,driveLots,upperLots,driveEdge,kiosk,fork,apron,mouth} from './yihu-link-plan.js';
 import {digit} from './yihu-one-garden.js';
 import {globe,schoolSign} from './lakeside-verge.js';
 
@@ -50,6 +50,11 @@ function pavement({ground,buf},compact){
     const l=d<0?d:2.944,r=d<0?-2.944:d;
     strip(drive,a,b,l,r,.128);
   }
+  // Keep the mouth flush with the parking apron, clear of the palm.
+  const concrete=[.556,.533,.491];
+  const edge=(d,v)=>t=>lerp(drive.point(43.92,d),gardenWalk.point(1.5,v),t);
+  lines(edge(-7.593,-1.29),edge(-5.008,1.29),2,'lane',.128,concrete);
+  strip(gardenWalk,1.5,gardenLength,-1.29,1.29,.128,'lane',concrete);
   for(const [a,b,d] of upperLots)strip(upper,a,b,d<0?d:2.656,d<0?-2.656:d,.12);
   // Preserve the painted break at the rubber hump. The two arrows at
   // the bottom indicate opposing directions on the private lane.
@@ -294,12 +299,16 @@ function borders(W,items){
   for(const [a,b,d] of [[10.13,29.56,5.78],[29.56,43.11,3.017],[43.11,50.79,5.973],
     [50.79,55.24,3.017],[55.24,64.63,5.75],[64.63,66,3.017],
     [12.93,mouth[0],-3.017],[mouth[1],34.85,-3.017],[43.92,52.77,-3.017]])border(drive,a,b,d);
+  for(const d of [-1,1])for(let s=2.1;s<gardenLength;s+=1.06){
+    const [x,z]=gardenWalk.point(s,d*1.78);
+    items.push({x,z,k:2,s:1.01+.12*Math.sin(s),azimuth:s,c:[.68,1.026,.54]});
+  }
   border(upper,140.04,166.664,5.636);
   border(upper,134.425,147.021,-3.018);
   border(upper,129.332,132.211,-6.99,false);
   for(const [frame,s,d,k,size] of [
     [drive,14.39,-6.808,1,1.12],[drive,16.47,-6.957,1,1.09],[drive,32.43,-5.56,0,.871],
-    [drive,38.174,-10.625,1,1.136],[drive,44.146,-7.724,1,.977],
+    [drive,38.174,-10.625,1,1.136],[drive,44.146,-8.317,1,.977],
     [drive,16.324,8.199,0,1.154],[drive,25.712,8.481,1,1.14],[drive,30.584,6.412,1,1.06],
     [drive,37.481,6.552,0,.915],[drive,47.271,8.293,0,.95],[drive,53.47,6.666,0,.874],
     [drive,64.124,8.248,1,.972],[drive,69.356,6.114,0,.97],
