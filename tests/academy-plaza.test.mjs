@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
+import {clippedLawns} from '../academy-lawn.js';
 import {academyWall,academyLift} from '../academy-site.js';
 import {makeAcademyPlaza,academyPlazaBlocked,setPlaza2018} from '../academy-plaza.js';
 
@@ -32,6 +33,18 @@ const env={...W,tops,buf:m=>cells[m]??=new W.Buf(),
   }
 };
 const trees=makeAcademyPlaza(env);
+
+test('the four lawn grids and the round bed share vertices and close the last ring',()=>{
+  const turf=new W.Buf(),rim=new W.Buf();
+  clippedLawns({ground:W.ground,lin:W.lin,buf:m=>m==='academyTurf'?turf:rim});
+  assert.equal(turf.nv,4*25*11+1+3*80);
+  assert.equal(turf.ni,2320*3);
+  const indices=turf.I.subarray(0,turf.ni);
+  assert.ok(indices.every(i=>i<turf.nv));
+  assert.equal(new Set(indices).size,turf.nv);
+  assert.deepEqual([...indices.slice(0,6)],[0,11,12,0,12,1]);
+  assert.deepEqual([...indices.slice(-6)],[1260,1340,1261,1260,1261,1181]);
+});
 
 test('three academy tags are required before changing the school approach',()=>{
   for(const t of tops)assert.deepEqual(makeAcademyPlaza({tops:tops.filter(u=>u!==t)}),[]);
@@ -245,7 +258,7 @@ test('the recessed north beam carries a lawn-facing lamp clear of the aisle',()=
 test('2018 film and school gallery each show one name on the north gable',()=>{
   const signs=[],noop=()=>{};
   const make=()=>makeAcademyPlaza({...env,box:noop,solid:noop,patch:noop,cyl:noop,
-    buf:()=>({quad:noop}),sign:(s,x,y,z)=>{
+    buf:m=>m==='academyTurf'?new W.Buf():{quad:noop},sign:(s,x,y,z)=>{
       const mesh={s,isMesh:true,visible:true};
       if(s&&z< -173&&z> -174)signs.push(mesh);
       return mesh;

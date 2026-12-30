@@ -7,3 +7,11 @@ The [model](../lake-fountain.js) puts the centre at (268.5, 398.3) in the game g
 A level water plane sits above the highest ground on the rim. More of the retaining wall shows on the downhill side. Stone coping follows the collision boundary. A ring of paving follows the local slope and joins a narrow path that curves south between existing trunks. The same outline sets wheel height and keeps grass off the paving. The visible route fades into the canopy near (260, 443). Both graphics settings reuse the lake's moving normal map to ripple the surface and distort the tile joints.
 
 Run `node --test tests/lake-fountain.test.mjs tests/lake-recreation.test.mjs` for ground clearance, the closed boundary, fitting size, paving alignment and compact geometry budget. The southwest approach at (258.4, 410.5), heading 42° with an 8° downward tilt and a 62° vertical field of view, shows the wall and path together. See also [lake recreation](lake-recreation.md).
+
+## North approach from 环湖北路
+
+Two adjacent Baidu panoramas dated 2 May 2017 show the clearing from the road. The [eastern view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800121705021607032359B&from=PC) shows a paved junction beside trimmed planting with the pool behind it. The [western view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800121705021607012199B&from=PC) shows paving through a break in the shrubs. A small board in the [next panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021607032359B&from=PC) is too blurred to transcribe.
+
+The cameras fall near (279, 373) and (271, 373) after local alignment of Baidu projected coordinates. The model fits a short connection between the street edge and the pool ring through the existing trunks. The bend, approximately 1.8 m width, hedge lengths and paving colour are estimates. Branches beyond the opening are partly hidden. No imagery is shipped.
+
+Use `#survey/272.7/376/180/-9/73/1.76` to look south. Run `node tests/lake-pool-entry.cjs` with the local server and again with `WEBKIT=1` to walk in, circle the pool and return.

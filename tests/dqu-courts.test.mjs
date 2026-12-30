@@ -74,6 +74,8 @@ test('fifteen angled and eighteen parallel cars clear trunks, approaches and the
     }})});
   for(const [,x,,z] of props)bounds(x,z);
   for(const [x,z] of walls)assert.ok(W.roadGap(x,z)>.06);
+  const bike=walls.find(([x,z,X,Z])=>Math.abs((x+X)/2-887.42)<.01&&Math.abs((z+Z)/2-39.87)<.01);
+  assert.ok(bike&&Math.min(bike[0],bike[2])>887&&Math.min(bike[1],bike[3])>39);
   assert.equal(cars.length,15);
   assert.equal(parallel.length,18);
   const hit=obstructedParking(W.D.items);

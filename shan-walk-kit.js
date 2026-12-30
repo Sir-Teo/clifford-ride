@@ -133,6 +133,14 @@ export function paving({ground,lin,buf,mats},w,width,style={}){
     return [-a,-a+.216,a-.216,a];
   };
   function rect(a,b,j,cross,lo,hi){
+    // Ninth has a grey spine through the first two paved panels.
+    // Divide the surface itself so the seams meet on the same slope.
+    if(w.up==='e7'&&j===1&&!cross&&lo==null&&hi==null&&a<run*2/runs){
+      rect(a,b,j,false,null,-.18);
+      rect(a,b,j,true,-.18,.18);
+      rect(a,b,j,false,.18,null);
+      return;
+    }
     const L=widths(a),R=widths(b),k=j+(L.length===5?1:0);
     // Both fine grids have a 1.5 m pitch. Where the walk meets the
     // steeper hillside, span each terrain row separately across the brick.
@@ -142,10 +150,8 @@ export function paving({ground,lin,buf,mats},w,width,style={}){
       rect(a,b,j,cross,.5,L[k+1]);
       return;
     }
-    if(lo!=null){
-      L[k]=R[k]=lo;
-      L[k+1]=R[k+1]=hi;
-    }
+    if(lo!=null)L[k]=R[k]=lo;
+    if(hi!=null)L[k+1]=R[k+1]=hi;
     const A=at(a,L[k]),B=at(b,R[k]),C=at(b,R[k+1]),D=at(a,L[k+1]);
     const sy=(B[1]-A[1])/(B[0]-A[0]),sz=(D[1]-A[1])/(D[2]-A[2]);
     const n=Math.hypot(1,sy,sz),p=dir>0?[D,C,B,A]:[A,B,C,D],inside=j===1&&!cross;

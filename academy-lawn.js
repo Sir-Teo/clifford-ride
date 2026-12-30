@@ -8,13 +8,18 @@ export function clippedLawns({buf,ground,lin}){
   const edges=['#b1a896','#bdb7a7','#b6afa1','#c2bbad','#b2ada0'].map(c=>lin(c));
   // Subtle bands of warmer and cooler green, darker along the raised
   // coping and at the canopy. Use vertex tint, not a second ground map.
-  const green=([x,,z])=>.907+.074*Math.sin(1.32*x+.071*z)+.055*Math.cos(z*1.73+x*.21)
+  const green=(x,z)=>.907+.074*Math.sin(1.32*x+.071*z)+.055*Math.cos(z*1.73+x*.21)
     +.034*Math.sin(3.88*z+1.776*x);
   // Mix fine blades with the broader dry patches visible at ball height.
-  function fill(p,shade){
-    turf.quad(...p,up,p.map(([x,,z])=>[x*.67-z*.23,z*.67+x*.23]),cover,undefined,
-      p.map((v,i)=>green(v)*shade[i]));
+  // Shade each shared point once, after the same colour packing as a
+  // MeshBuffer quad. Keep the original diagonals on the sloping beds.
+  function vertex([x,y,z],shade){
+    const k=turf.v(x,y,z,0,1,0,x*.67-z*.23,z*.67+x*.23,...cover);
+    const f=green(x,z)*shade;
+    for(let j=k*4;j<k*4+3;j++)turf.C[j]*=f;
+    return k;
   }
+  const fill=(a,b,c,d)=>turf.tri(a,b,c,a,c,d);
   function coping(u,v){
     const dx=v[0]-u[0],dz=v[1]-u[1],L=Math.hypot(dx,dz),n=[-dz/L,0,dx/L];
     const pieces=Math.max(1,Math.round(L/.93));
@@ -28,30 +33,33 @@ export function clippedLawns({buf,ground,lin}){
       }
     }
   }
+  const radii=[0,.022,.13,.25,.375,.5,.625,.75,.87,.978,1];
   for(const a of [-1,1])for(const b of [-1,1]){
+    const bed=(i,t)=>{
+      const r=7.51+12.85*t,edge=Math.asin(3.27/r);
+      const k=edge+i*(Math.PI/2-2*edge)/24;
+      return [X+a*Math.cos(k)*r,Z+b*Math.sin(k)*r];
+    };
+    const row=i=>radii.map(t=>vertex(at(bed(i,t),.231),
+      (i===0||i===24?.62:1)*(t===0||t===1?.67:1.04-.29*t*t)));
+    let prev=row(0);
     for(let j=0;j<24;j++){
-      const p=(i,r,w)=>{
-        const t=Math.asin(w/r),k=t+i*(Math.PI/2-2*t)/24;
-        return [X+a*Math.cos(k)*r,Z+b*Math.sin(k)*r];
-      };
-      const bed=(i,t)=>p(i,7.51+12.85*t,3.27);
-      const divisions=[0,.022,.13,.25,.375,.5,.625,.75,.87,.978,1];
-      const shade=(i,r)=>(i===0||i===24?.62:1)*(r===0||r===1?.67:1.04-.29*r*r);
-      for(let k=1;k<divisions.length;k++){
-        const l=divisions[k-1],r=divisions[k];
-        const ix=[[j,l],[j+1,l],[j+1,r],[j,r]];
-        fill(ix.map(q=>at(bed(...q),.231)),ix.map(q=>shade(...q)));
-      }
+      const next=row(j+1);
+      for(let k=1;k<radii.length;k++)fill(prev[k-1],next[k-1],next[k],prev[k]);
+      prev=next;
       for(const t of [0,1])coping(bed(j,t),bed(j+1,t));
       if(!j||j===23){const i=j?24:0;coping(bed(i,0),bed(i,1))}
     }
   }
-  const y=ground(X,Z)+.287;
-  const pt=(i,r)=>[X+r*Math.cos(TAU*i/80),y,Z+r*Math.sin(TAU*i/80)];
+  const y=ground(X,Z)+.287,centre=vertex([X,y,Z],1);
+  const ring=(r,f)=>Array.from({length:80},(_,i)=>
+    vertex([X+r*Math.cos(TAU*i/80),y,Z+r*Math.sin(TAU*i/80)],f));
+  const inner=ring(.8,1),mid=ring(2.85,1),outer=ring(3.05,.65);
   for(let i=0;i<80;i++){
-    fill([pt(i,.8),pt(i,2.85),pt(i+1,2.85),pt(i+1,.8)],[1,1,1,1]);
-    fill([pt(i,2.85),pt(i,3.05),pt(i+1,3.05),pt(i+1,2.85)],[1,.65,.65,1]);
-    if(!(i%2))fill([[X,y,Z],pt(i,.8),pt(i+1,.8),pt(i+2,.8)],[1,1,1,1]);
+    const j=(i+1)%80;
+    fill(inner[i],mid[i],mid[j],inner[j]);
+    fill(mid[i],outer[i],outer[j],mid[j]);
+    if(!(i%2))fill(centre,inner[i],inner[j],inner[(i+2)%80]);
   }
 }
 

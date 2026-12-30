@@ -25,3 +25,9 @@ The [parking layout](../shan-parking.js) adds 43 perpendicular bays with 32 cars
 The real paths curve in places. The game uses straight 3.2 m corridors between the buildings, with edges flared to meet the kerbs. Four steel posts per walk leave two riding lines through each mouth. Their counts and spacing are approximate. Both profiles use the same slope, fan, entrance levels and collision segments. The present terrain reaches about 13% along 八街. The photographs do not verify that grade. Test rides followed the five walks and six apartment links both ways at 0.65 m right of centre in each graphics mode.
 
 See the [east-facing walks and apartment fronts](shan-east-bays.md) for the extra service frontage south of 五街, the glazed corners in the wider recesses and the private shade behind 三街.
+
+## The 九街 garden crossing
+
+The May 2017 Baidu views from [beside the posts](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800011705031034428219B&from=PC) and [farther north](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800011705031034408389B&from=PC) show a grey strip running up the pale paving through the cross bands. [The adjoining panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705031034408389B&from=PC) shows dark planting below the tree on the north side, opposite the red bed. The game estimates the strip at 36 cm across and limits it to the first two panels. Plant spacing and the point where the strip ends are uncertain. The distant path stays unchanged.
+
+Use `#survey/-1191.4/329.5/86/-9/71/2.12` to compare the entrance and [walk through the posts](../tests/shan-east-ninth-walk.cjs) in both directions. The strip splits existing faces and the shrubs reuse the garden instances.

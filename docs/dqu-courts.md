@@ -33,3 +33,9 @@ SELECT='^(258|709)$' QUALITY=full node tools/estate-rides.cjs
 ```
 
 Map geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
+## 十八街 entrance and parking checks
+
+The 2 May 2017 Baidu view shows a [covered bicycle](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800121705021706357559B&from=PC), [steps and pipework](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021706357559B&from=PC) and [a blue two-wheeler](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800121705021706357559B&from=PC). The camera projects near (885,38). One reused blue bicycle represents the cluster by the south gate. Its yaw, colour and parking spot are estimates. The cloth, motor fittings and plumbing are omitted. At #survey/885/35/182/-9/75/1.8 it costs 668 triangles and no extra calls on either profile.
+
+[The parking check](../tests/dqu-departures.cjs) tries 100 cars on the two streets with moving traffic disabled. Each trial starts at a reachable interaction point, enters, travels at least ten metres along the street and stops on the road. The test restores the original bay between attempts. Both profiles passed. 85 took the first turn, seven needed a different angle and eight needed a short preliminary move. This tests pulling out, separately from walking to a car or exiting at the destination.

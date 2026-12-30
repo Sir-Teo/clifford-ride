@@ -869,3 +869,7 @@ Other changes cover [月明轩 boarding](yue-stop.md), the [湖景十二街 verg
 Before the change the compact test counted 111,360 blocked positions on these additional streets. The combined run cleared all 2,817,474 positions across 33 roads per browser. The sweep advances the walking and conversation rigs along each road in both directions. Random turning and encounters with live traffic are outside the clearance count.
 
 The [倚湖湾 fire passage](lake-ring-bays.md), [dormitory frontage](dorm-walk.md) and [plaza flower sculptures](wonderland-model.md) have separate checks. The main script grew by 2,193 gzip bytes from 668ee49.
+
+## North pool and 十八街
+
+A daytime walker follows the [north pool](lake-fountain.md) paving at a radius of 10.26 m. The person, pace and schedule are inferred. The garden sweep checks both sidesteps and the centre line for a full lap. Other changes cover the [九街 walk](shan-east.md), [school lawn](academy-plaza.md) and [十八街 gate and parking](dqu-courts.md). The compressed main script grew by 727 bytes from befbcce.

@@ -15,7 +15,7 @@ for(const compact of [true,false])test('lower school openings match the front ph
   makeAcademyPlaza({...W,tops,compact,mats:{academyQuiet:{}},patch:noop,cyl:noop,sign:noop,
     box:(m,x,y,z,w,h,d)=>boxes.push({m,x,y,z,w,h,d}),
     solid:(x,z,w,d)=>walls.push({x,z,w,d}),
-    buf:m=>({quad(a,b,c,d){
+    buf:m=>m==='academyTurf'?new W.Buf():({quad(a,b,c,d){
       if(m==='academyQuiet'&&a[2]<-125.6&&a[2]>-125.7&&a[1]>lo+.67*(top-lo)&&
         Math.abs(a[0]-b[0])<2.9)panes.push([a,b,c,d]);
     }})});

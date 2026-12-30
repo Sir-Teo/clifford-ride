@@ -65,3 +65,7 @@ The [view from the court](../index.html#arcadeyard) looks along the open galleri
 Run `node --test tests/academy-plaza.test.mjs tests/academy-site.test.mjs tests/lower-court.test.mjs` to verify the building tags, sign orientations, glazing placement and clearances along roads 408, 409 and 581–584. The path data comes from the project map, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
 
 The plaza tests also check the 2018 sign change, closed drainage loops and the walker's height over the north step. A 237 m Chromium walk in each graphics mode crossed the lawn from the west, entered between the two tiled columns, turned back from the glazed doors, passed both poster recesses and continued to the south and east approaches before returning to the west.
+
+The four lawn sectors now share vertices along adjacent rows. The centre bed reuses three rings and a single centre point. This cuts turf vertices from 4,640 to 1,341 and terrain samples including the coping from 7,489 to 4,749. All 2,320 turf triangles retain their original positions, normals, colours and texture coordinates when read in index order.
+
+Before and after screenshots of the [central lawn](../index.html#survey/307.65/-123/0/-38/81/28) matched byte for byte within each profile. Chromium full held at 1,249 draws and 5,794,657 triangles, and touch WebKit compact held at 458 draws and 1,312,604 triangles. Both profiles completed the 186.66 m lower gym walk with a maximum step of 14.53 cm.

@@ -1,5 +1,6 @@
 // North-bank clearing. The aerial resolves a pale blue circle and a
 // small dark centre, but gives little detail below the tree canopy.
+import {clippedHedge} from './street-hedge.js';
 import {tiledPool} from './tiled-pool.js';
 
 const x=268.5,z=398.3,tau=2*Math.PI,n=80;
@@ -64,16 +65,24 @@ const trail=[[261.64,405.10,1.20],[258.5,409.9,1.24],[257.45,413,1.29],
   [259.91,430.2,1.27],[259.94,433.2,1.25],[260.61,437.1,1.16],
   [260.89,439.85,1.03],[260.71,442.04,.58],[260.23,443.07,.15]];
 
+// The entrance between the hedges is visible from 环湖北路. Fit the
+// hidden part through the gap between the two mapped rows of trees.
+const entry=[[272.92,376.66,.93],[272.43,380.6,.91],[272.21,384.1,.91],
+  [272.06,387.2,.96],[271.94,388.65,1.01]];
+
 // Use the same curved outline for turf removal and the ride surface.
 export function fountainPaving(u,v,margin=0){
-  if(u<255-margin||u>280+margin||v<387-margin||v>444+margin)return false;
+  if(u<255-margin||u>280+margin||v<376.66-margin||v>444+margin)return false;
   const r=Math.hypot(u-x,v-z);
   if(r>=9.12-margin&&r<=11.23+margin)return true;
-  if(v<trail[0][1]-margin||v>trail.at(-1)[1]+margin)return false;
-  for(let i=1;i<trail.length;i++){
-    const [X,Z,W]=trail[i];
-    if(v>Z&&i<trail.length-1)continue;
-    const [a,b,w]=trail[i-1],t=Math.max(0,Math.min(1,(v-b)/(Z-b)));
+  return onPath(entry,u,v,margin)||onPath(trail,u,v,margin);
+}
+function onPath(stations,u,v,margin){
+  if(v<stations[0][1]-margin||v>stations.at(-1)[1]+margin)return false;
+  for(let i=1;i<stations.length;i++){
+    const [X,Z,W]=stations[i];
+    if(v>Z&&i<stations.length-1)continue;
+    const [a,b,w]=stations[i-1],t=Math.max(0,Math.min(1,(v-b)/(Z-b)));
     return Math.abs(u-(a+t*(X-a)))<=w+t*(W-w)+margin+1e-6;
   }
   return false;
@@ -98,12 +107,15 @@ function court({buf,ground,lin,items}){
     const u=a[0]+(b[0]-a[0])*t,v=a[1]+(b[1]-a[1])*t,w=a[2]+(b[2]-a[2])*t;
     return [-w,-w+.105,w-.105,w].map(d=>P([u+d,v],.048));
   }
-  for(let j=1;j<trail.length;j++){
-    const a=trail[j-1],b=trail[j],count=Math.ceil(b[1]-a[1]);
+  for(const stations of [entry,trail])for(let j=1;j<stations.length;j++){
+    const a=stations[j-1],b=stations[j],count=Math.ceil(b[1]-a[1]);
     for(let i=0;i<count;i++){
       const q=section(a,b,i/count),p=section(a,b,(i+1)/count);
-      for(let k=0;k<3;k++)panel([q[k],p[k],p[k+1],q[k+1]],k===1?3:4,1-(i%3)*.023);
+      for(let k=0;k<3;k++)panel([q[k],p[k],p[k+1],q[k+1]],stations===entry?(k===1?5:2):(k===1?3:4),1-(i%3)*.023);
     }
+  }
+  for(const d of [-1,1]){
+    clippedHedge({ground,buf},v=>272.75-.084*(v-378)+d*1.57,378,385.9,.76,.63,lin('#58833c'));
   }
   if(!items)return;
   // Keep breaks for the east walk to the red shade and the older
@@ -113,7 +125,8 @@ function court({buf,ground,lin,items}){
   for(let j=0;j<56;j++){
     const a=tau*j/56;
     if(j<=1||j>=54||a>1.97&&a<2.86||j%11===3)continue;
-    shrub(...at(a,12.32+.38*Math.cos(j*4.23)),j);
+    const [u,v]=at(a,12.32+.38*Math.cos(j*4.23));
+    if(!onPath(entry,u,v,1.1))shrub(u,v,j);
   }
   for(let i=2;i<trail.length;i++){
     const [u,v,w]=trail[i];

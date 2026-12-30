@@ -56,3 +56,17 @@ test('the ochre path and radial paving avoid the mapped trunks and follow the lo
   assert.ok(fountainPaving(258.4,410.5));
   assert.deepEqual(paving,draw(true).paving);
 });
+
+test('the hedge opening from 环湖北路 continues onto the outer pool band',()=>{
+  const {batches,items}=draw(true);
+  const axis=z=>272.9-.087*(z-376.7);
+  for(let z=376.7;z<=388.57;z+=.1){
+    for(const offset of [-.73,0,.73])assert.ok(fountainPaving(axis(z)+offset,z));
+  }
+  assert.ok(!fountainPaving(270.8,381));
+  const hedge=batches.hedge;
+  for(let i=0;i<hedge.nv*3;i+=3){
+    assert.ok(Math.abs(hedge.P[i]-axis(hedge.P[i+2]))>1.1);
+  }
+  assert.ok(items.every(({x,z})=>!fountainPaving(x,z,.45)));
+});

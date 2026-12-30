@@ -5,7 +5,7 @@ import {dquBuilding} from './dqu-elevation.js';
 import {dquWalks} from './dqu-walks.js';
 import {dquDoors} from './dqu-doors.js';
 import {apartmentGlass} from './kangyi-walk.js';
-import {carCover} from './cuiyi-south-details.js';
+import {bicycle,carCover} from './cuiyi-south-details.js';
 import {funingWalls} from './dqu-funing.js';
 import {threeStoreyD,courtLine,eastLine} from './dqu-courts.js';
 
@@ -128,6 +128,11 @@ export function dquStreet(W){
       parking(W,a,b,u=>courtLine(i,u),side,5.734);
     }
   }
+  // 十八街, south verge. Keep the gate and its tiled approach open.
+  bicycle({...W,solid(x,z,w,depth,a){
+    const dx=w*.5*Math.cos(a),dz=w*.5*Math.sin(a);
+    W.walls.push([x-dx,z+dz,x+dx,z-dz]);
+  }},887.42,39.87,1.23);
   if(W.D.dquCourts.park)parkFurniture(W);
   if(W.D.dquCourts.park)for(const i of [258,709]){
     const sign=i===258?-1:1;

@@ -7,8 +7,8 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
     const {roads,at}=await import('./world.js');
     const {life,blocked,clearFoot,R,render}=ride;
     const {positionOnPath}=await import('./campus-life.js');
-    const visitors=life.estate.filter(o=>['martLink','qianse','palmWalk','funingArcade'].includes(o.path.area));
-    if(visitors.length!==5)throw Error('Missing garden visitors');
+    const visitors=life.estate.filter(o=>['martLink','qianse','palmWalk','funingArcade','northPool'].includes(o.path.area));
+    if(visitors.length!==6)throw Error('Missing garden visitors');
     for(const {path} of visitors)for(let t=0;t<2*path.half/path.speed;t+=.05){
       const {x,z,h}=positionOnPath(path,t,{});
       for(const d of [-path.dodge,0,path.dodge]){
