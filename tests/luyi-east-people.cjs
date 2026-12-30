@@ -28,7 +28,11 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
       const r=roads[i],end=i===683?144:r.len-5;
       return [r,Math.floor((end-5)/.07),end];
     });
-    for(const [r,steps,end] of [...terraces,
+    const avenues=[7,8,17,18,568,192].map(i=>{
+      const r=roads[i],end=r.len-5;
+      return [r,Math.floor((end-5)/.1),end,.1];
+    });
+    for(const [r,steps,end,step=.07] of [...avenues,...terraces,
       // West loop, past 月明轩, 迎风阁 and the hilltop checkpoint.
       [roads[20],27880,1957],[roads[580],9640,681],[roads[4],20000,1406],[roads[687],6400,453],[roads[48],9600,694],
       [roads[692],3090,222],[roads[689],3370,241],[roads[693],4740,337],[roads[672],2480,179],
@@ -36,24 +40,28 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
       [roads[9],13340,949],[roads[230],12280,949],
       [roads[698],12600,895],[roads[690],2770,199],[roads[691],3270,234]])
     for(const side of r.i===687?[-1]:[-1,1])for(const dir of [1,-1])for(const chat of [false,true]){
+      // On the divided roads test both incoming sides. Both must join
+      // the outer pavement. Keep the rider across from that pavement.
+      const outer=[7,8,17,18,568].includes(r.i);
+      const observer=outer?1:side;
       const group=chat?people.slice(0,2):[people[3]];
       life.people.splice(0,life.people.length,...group);
-      const start=end-(dir===1?steps*.07:0);
+      const start=end-(dir===1?steps*step:0);
       for(const o of group)Object.assign(o,{r,d:start,dir,side,x:null,sp:0,v:0,plan:null,cross:null});
       let samples=0,misses=[];
       for(let i=0;i<=steps;i++){
-        const d=start+dir*i*.07;
+        const d=start+dir*i*step;
         // Advance the station directly so random turns cannot leave this road.
         for(const o of group){o.d=d;if(chat)o.x=null}
         const [x,z,u,v]=at(r,d);
-        life.update(.05,x+v*side*4,z-u*side*4,true,99,null);
+        life.update(.05,x+v*observer*4,z-u*observer*4,true,99,null);
         for(const o of group){
-          if(o.r!==r||!Number.isFinite(o.x+o.z))throw Error('Route '+d);
+          if(o.r!==r||outer&&o.side!==1||!Number.isFinite(o.x+o.z))throw Error('Route '+d);
           if(blocked(o.x,o.z)||!clearFoot(o.x,o.z,.32))misses.push([o.x,o.z]);
           samples++;
         }
       }
-      if(Math.abs(group[0].d-start-dir*steps*.07)>.1)throw Error('Incomplete walk '+[dir,chat,group[0].d,group[0].x,group[0].z,group[0].cross,group[0].dir]);
+      if(Math.abs(group[0].d-start-dir*steps*step)>.1)throw Error('Incomplete walk '+[dir,chat,group[0].d,group[0].x,group[0].z,group[0].cross,group[0].dir]);
       results.push({road:r.i,side,dir,chat,samples,misses:misses.length,first:misses[0],last:misses.at(-1)});
     }
     render();

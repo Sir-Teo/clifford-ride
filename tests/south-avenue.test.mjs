@@ -14,6 +14,9 @@ test('the southbound lamp and palm line moves behind the noses without reshuffli
   assert.ok(moved.length>=9);
   southAvenueVerge(items);
   assert.deepEqual(items,order);
+  const covers=items.filter(t=>t.silverCover);
+  assert.deepEqual(covers.map(t=>t.z),[164.5,245.7]);
+  assert.ok(covers.every(t=>t.k===4&&t.parkModel===2&&t.x===-159.4));
   assert.ok(moved.every(t=>t.x< -163));
   const lights=items.filter(t=>t.k===3&&t.x===-162.89);
   assert.deepEqual(lights.map(t=>t.z).sort((a,b)=>a-b),[181,245,821.1]);
@@ -56,5 +59,25 @@ for(const compact of [false,true])test((compact?'compact':'full')+' · the west 
     assert.equal(edge(5.32),.138);
     assert.equal(edge(5.28),0);
     assert.equal(edge(-5.32),0);
+  }
+});
+
+test('both outer walks remain inside Clifford and outside the through traffic line',async()=>{
+  const {southAvenueWalk}=await import('../south-avenue-walk.js');
+  const estate=W.pts(W.D.estate[0]);
+  for(const i of [17,18]){
+    const r=W.roads[i];
+    let prev;
+    for(let k=0;k<=r.len*10;k++){
+      const d=k/10,[x,z,u,v]=W.at(r,d);
+      const {offset,turn}=southAvenueWalk(i,d);
+      if(prev)assert.ok(Math.abs(offset-prev)<.004);
+      prev=offset;
+      for(const side of [-1,1]){
+        const t=offset+side*turn;
+        assert.ok(t>r.w*.16+1.25+.32);
+        assert.ok(W.inside(estate,x-v*t+side*.42*u,z+u*t+side*.42*v));
+      }
+    }
   }
 });

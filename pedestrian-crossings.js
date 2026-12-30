@@ -72,6 +72,29 @@ function officeZebra(paths){
   }
 }
 
+// Only join stripes with a clear landing on each outer pavement. The
+// centre of the reservation lies between the two outside kerbs. This
+// also handles unequal road widths and the slight skew at the circle.
+function avenueZebras(paths){
+  const roads=new Map();
+  for(const [road,list] of paths)roads.set(road.i,list);
+  for(const [i,j] of [[7,8],[17,18],[11,568]]){
+    const a=roads.get(i)||[],b=roads.get(j)||[];
+    for(const p of a){
+      const q=b.find(q=>!q.far&&Math.abs(i===11?q.x-p.x:q.z-p.z)<3);
+      if(!q)continue;
+      const x=p.x-p.tz*p.half,z=p.z+p.tx*p.half;
+      const X=q.x-q.tz*q.half,Z=q.z+q.tx*q.half;
+      const span=Math.hypot(X-x,Z-z),tx=(z-Z)/span,tz=(X-x)/span;
+      const centre={x:(x+X)/2,z:(z+Z)/2,half:span/2};
+      Object.assign(p,centre,{tx,tz,far:q});
+      Object.assign(q,centre,{tx:-tx,tz:-tz,far:p});
+    }
+    for(const list of [a,b])for(let k=list.length-1;k>=0;k--)
+      if(!list[k].far)list.splice(k,1);
+  }
+}
+
 export function pedestrianCrossings(sites,at,junction){
   const active=[],paths=new Map();
   for(const [r,marks] of sites){
@@ -82,6 +105,7 @@ export function pedestrianCrossings(sites,at,junction){
   }
 
   if(junction)officeZebra(paths);
+  avenueZebras(paths);
 
   // Seed some of the existing walkers on clear approaches. Nobody appears
   // in the carriageway. A walker can also reach a zebra in ordinary travel.
@@ -118,6 +142,7 @@ export function pedestrianCrossings(sites,at,junction){
       if(o.plan && o.plan.r!==o.r)o.plan=null;
       if(!marks || o.x==null)return false;
       for(const p of marks){
+        if(p.far&&o.side!==1)continue;
         const ahead=(p.d-o.d)*o.dir;
         if(ahead<=0 || ahead>step || (o.plan!==p && o.i%3===0))continue;
         if(active.some(c=>c.path===p||c.far===p) || Math.hypot(o.x-p.x,o.z-p.z)>p.half+2.5){

@@ -1,3 +1,7 @@
+import {academyWalk} from './academy-footway.js';
+import {northAvenueWalk} from './north-avenue-walk.js';
+import {southAvenueWalk} from './south-avenue-walk.js';
+import {hongfuWalk} from './hongfu-walk.js';
 import {loopWalk} from './west-loop-walk.js';
 import {fulinWalk} from './fulin-walk.js';
 import {gardenWalk,hillWalk,northernWalk,fuxiangWalk,upperFuning,cquWalk,terraceWalk} from './funing-walk.js';
@@ -320,7 +324,12 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
           o.r=null;o.x=null;continue;
         }
       }
-      if(!o.rider&&o.r.i===120)o.side=1;
+      // The paired one-way survey lines have separate outer footways.
+      // The median parking rows cannot carry through pedestrians.
+      if(!o.rider&&!o.cross&&!o.plan){
+        const id=o.r.i;
+        if(id===120||id===7||id===8||id===17||id===18||id===568)o.side=1;
+      }
       const inner=tianhu&&!o.rider&&o.r.i===687&&!o.cross&&!o.plan;
       if(inner)o.side=-1;
       const a=W.at(o.r,o.d);
@@ -334,6 +343,10 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const lane=hillside?hillWalk(o.d,o.dir):inner?insidePoint(tianhu,o.d,o.dir):split?.(o.r,o.d,o.dir,o.rider?o.dir:o.side,!o.rider);
       const tx=lane?lane[2]:a[2]*o.dir,tz=lane?lane[3]:a[3]*o.dir,sd=o.rider?1:o.side*o.dir;
       const footway=!o.rider&&!o.cross&&!o.plan&&(
+        o.r.i===192&&academyWalk(o.d,o.side)||
+        (o.r.i===7||o.r.i===8)&&northAvenueWalk(o.r.i,o.d)||
+        (o.r.i===17||o.r.i===18)&&southAvenueWalk(o.r.i,o.d)||
+        o.r.i===568&&hongfuWalk(o.d)||
         o.r.i===20&&W.D?.breeze&&loopWalk(o.d,o.side)||
         o.r.i===698&&W.D?.aqu&&W.D.bqu&&fulinWalk(o.d,o.side)||
         o.r.w===5.5&&W.D?.cqu&&terraceWalk(o.r.i,o.d,o.side)||
@@ -358,7 +371,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       let X=a[0]-tz*O,Z=a[1]+tx*O;
       if(lane){X=lane[0];Z=lane[1]}
       else if(o.cross?.far){
-        X=o.cross.x;Z=o.cross.z+o.cross.tx*o.cross.offset;
+        X=o.cross.x-o.cross.tz*o.cross.offset;Z=o.cross.z+o.cross.tx*o.cross.offset;
       }else if(junction&&!o.rider&&o.r.i===245&&Z>=-891&&Z<=-790){
         // Follow the widened approach outside the raised palm beds.
         const edge=fuhuaEdges(Z,true);

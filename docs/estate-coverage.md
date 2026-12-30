@@ -276,7 +276,7 @@ The northeast pass also refines the [gate booth](freight-gate.md), [convenience 
 | [海晴居](haiqing-departures.md) | 32 drives on 455, 457 and 458. |
 | [West checkpoint](west-checkpoint.md) and [hospital](hospital-601.md#deep-bays-behind-603) | 15 departures to 20, plus 12 via the hospital aisle onto 601. |
 | [祈福大道 north of the circle](avenue-eight.md) | 245 departures in the second survey on 7. The red car also drove south, with a separate walk behind the row. |
-| [Southern arm](south-avenue.md) and [northbound median](northbound-bays.md) | [431 drives](../tests/south-avenue.cjs) on 17 and 18 including the bays beside the cross lanes. |
+| [Southern arm](south-avenue.md) and [northbound median](northbound-bays.md) | [433 drives](../tests/south-avenue.cjs) on 17 and 18 including the bays beside the cross lanes. |
 | [福怡路](fuyi-court.md) and [青怡居](qingyi-west.md) | 91 cars on 224 and four via the garden entrance to 6. [Longer check](../tests/fuyi-court-drive.cjs) for ten cars. |
 | [山泉居](shan-west.md) | 88 departures on the western rows, with a [separate drive through 二街](../tests/shan-second-drive.cjs). |
 | [学院路](xueyuan-road.md#pulling-out-opposite-the-recreation-center) | 45 departures in the second survey on 192. |
@@ -886,7 +886,7 @@ The [倚湖湾 path behind 16座](yihu-link.md), [康怡居 pool furniture](kang
 
 The combined run cleared all 3,152,046 samples per profile across 34 roads. On road 20 the 288.38 m player walk and all three photo-row departures also passed.
 
-### Remaining pedestrian checks
+### Six-road pedestrian baseline
 
 A separate compact diagnostic advanced the same walker and conversation pair every 10 cm, stopping five metres short of each end. It counted positions that failed either the blocked check or the 32 cm clearance check. These are samples of simulated routes. They do not measure pedestrian numbers or determine where the real pavement is.
 
@@ -899,4 +899,10 @@ A separate compact diagnostic advanced the same walker and conversation pair eve
 | 祈福大道 17 | 8,535 | 84,852 |
 | 鸿福路 568 | 7,944 | 73,572 |
 
-These six sections remain open for review against the divided carriageways, crossings and gate approaches. They are separate from the 34 passing roads.
+### Divided avenues and 学院路
+
+After the changes the [integrated sweep](../tests/luyi-east-people.cjs) passed 3,655,578 positions on 40 roads per browser. The six additions account for 503,532 positions. On [学院路](xueyuan-road.md) the two sides follow different paths. On the four [north](avenue-eight.md) and [south](south-avenue.md) carriageways of 祈福大道 and on [westbound 鸿福路](wonderland-food.md), both incoming sides join the same outer walk. The test checks both arrivals. It keeps the rider across the road from the actual walk. The counts include repeated positions and exclude movement through junctions and interactions with passing traffic.
+
+[Crossing checks](../tests/avenue-crossings.cjs) cover travel in both directions between 7 and 8, 17 and 18, and 11 and 568. A vehicle on the far carriageway holds the walker at the near kerb. When it leaves, the walker crosses both sets of stripes and continues on the opposite survey line. A stripe without a confirmed partner at these divided crossings remains visible but does not start an automated crossing. Only the three paired crossings have been tested here. The path between stripes and pedestrian behaviour are estimates.
+
+The combined script grew by 1,252 bytes gzipped from d34901f. The road profiles share interpolation code and reuse constant offsets. The two silver covers reuse the existing parked vehicle meshes. No additional image or model downloads are needed.

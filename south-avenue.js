@@ -15,6 +15,11 @@ export function southAvenueVerge(items){
   northboundVerge(items);
   for(const t of items){
     const {x,z,k}=t;
+    // May 2017, the west row beyond the circle and beside the painted table.
+    if(k===4&&x===-159.4&&(z===164.5||z===245.7)){
+      t.parkModel=2;
+      t.silverCover='orange';
+    }
     if(k===3&&(x===-154.1&&z===181||x===-156.1&&z===245||x===-156.4&&z===821.1))t.x=-162.89;
     if(k===1&&x> -158&&x< -154&&z>=148&&z<209){
       t.x=-163.33;

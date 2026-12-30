@@ -21,6 +21,12 @@ const westShrubs=[
 // Clear the surveyed driveway and booth. Set nearby plants back from
 // the entrances, the lowered arm and the two walking routes.
 export function gatePlant(t){
+  // Six evenly spaced lamps stood between the parked cars and the
+  // wire hedge. Align the posts with the planted strip beside the walk.
+  if(t.k===3&&t.x>=232.8&&t.x<=233.6&&t.z>=-222.3&&t.z<=97.6){
+    t.x-=1.14;
+    return false;
+  }
   if(t.k!==0&&t.k!==2)return false;
   if(avenueTree(t))return false;
   if(t.k===2&&t.x>=230.6&&t.x<=231&&t.z>=-321.4&&t.z<-289.2){

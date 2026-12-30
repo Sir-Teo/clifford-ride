@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
 import {makeLife} from '../life.js';
 import {queueSpeed} from '../navigation.js';
-import {zebraLimit} from '../pedestrian-crossings.js';
+import {zebraLimit,pedestrianCrossings} from '../pedestrian-crossings.js';
 
 const road={c:5,w:11,s:true,len:200};
 const world={roads:[road],at:(_,d)=>[0,d-100,0,1]};
@@ -144,4 +144,10 @@ test('cars and buses keep bumper space behind a stopped bus or car',()=>{
     assert.equal(queueSpeed(f,{...ahead,x:3},0,1),Infinity);
     assert.equal(queueSpeed(f,{...ahead,h:Math.PI},0,1),Infinity);
   }
+});
+
+test('an isolated stripe on a divided avenue never seeds a walker into median parking',()=>{
+  const r={i:18,w:10.6,len:716};
+  const crossing=pedestrianCrossings(new Map([[r,[14.5,705.99]]]),world.at);
+  assert.equal(crossing.place({i:2},0,-60,5,[]),false);
 });

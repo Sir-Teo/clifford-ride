@@ -66,8 +66,12 @@ async function audit(touch){
           driving.move(player,.05,{gas,steer,brake:!gas,wet:0},0);
           if(gas?c.brake:v>.551&&!c.v)throw Error('Blocked from '+[x,z]+' at '+[c.x,c.z]);
         };
-        // Back straight, reverse under lock, brake, then turn the wheel at rest.
-        const plan=north?[[28,-.6,0],[45,-.6,-1],[11,0,-1],[10,0,0]]:
+        // The end stall on the 康怡居 gate apron is perpendicular to the
+        // gate drive. Back out gently before turning south onto 18.
+        // The reoriented median stall at 619 can leave nose first onto 17.
+        const plan=x===-159.35&&z===494.07?[[10,-.55,0],[15,-.55,-.4],[12,0,-.4],[9,0,-1]]:
+          north&&z===495.1?[]:
+          north?[[28,-.6,0],[45,-.6,-1],[11,0,-1],[10,0,0]]:
           [[23,-.6,0],[22,-.6,-side],[11,0,-side],[10,0,side]];
         for(const [n,g,u] of plan)
           for(let i=0;i<n;i++)step(g,u);
@@ -96,7 +100,7 @@ async function audit(touch){
     });
     console.log(report);
     assert.equal(report.quality,quality);
-    assert.equal(report.inspected,431);
+    assert.equal(report.inspected,433);
     assert.equal(report.northbound,180);
     assert.equal(report.gl,0);
     assert.deepEqual(errors,[]);
