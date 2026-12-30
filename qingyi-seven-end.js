@@ -17,20 +17,29 @@ const uv=[[0,0],[.25,0],[.25,.25],[0,.25]];
 const panes=[[.086,.132,.129],[.123,.174,.177],[.085,.115,.12],[.135,.155,.131]];
 const chalk=[.86,.844,.79],grey=[.46,.463,.437],reveal=[.188,.194,.182],frame=[.209,.25,.241];
 export function sevenRecess(i,{L,P,n,dx,dz,hi,roof,floor,bi,buf,cx,cz,Q,fits,course,panel,env}){
-  const angle=Math.atan2(-dz,dx);
+  const angle=Math.atan2(-dz,dx),sill=.794,height=1.59;
   course(0,L,roof-.169,roof-.028,.148,chalk);
   course(0,L,hi+.033,hi+.265,.053,grey);
-  for(let f=1;f<5;f++){
-    const y=hi+f*floor;
-    panel(Q,0,L,y-.032,y,.016,grey);
+  // In both avenue angles the fine horizontal joint continues from
+  // the window hood across the adjacent blind wall.
+  for(let f=0;f<5;f++){
+    const y=hi+f*floor+sill+height+.126;
+    panel(Q,0,L,y-.028,y,.016,[.347,.351,.328]);
   }
   if(i===11||i===19)return; // broad, uninterrupted tiled panels
   const riser=(u,w)=>{
     course(u-w/2,u+w/2,hi+.047,roof-.081,w+.028,chalk,true);
     for(let f=0;f<5;f++){
       const y=hi+f*floor+.334;
-      course(u-w*.64,u+w*.64,y,y+.084,w+.052,grey,true);
-      panel(Q,u-w*.64,u+w*.64,y+.032,y+.084,w+.057,chalk);
+      // Carry the dark band around the corners. The continuous shaft
+      // fills the centre without a second hidden face under the cuff.
+      const l=u-w*.64,r=u+w*.64;
+      panel(Q,l,r,y,y+.032,w+.052,reveal);
+      panel(Q,l,r,y+.032,y+.084,w+.052,chalk);
+      for(const d of [-1,1]){
+        const s=d<0?l:r,a=d<0?0:w+.052,b=d<0?w+.052:0;
+        Q.quad(P(s,y,a),P(s,y,b),P(s,y+.084,b),P(s,y+.084,a),[dx*d,0,dz*d],uv,grey);
+      }
     }
   };
   const unit=(u,f)=>{
@@ -54,10 +63,15 @@ export function sevenRecess(i,{L,P,n,dx,dz,hi,roof,floor,bi,buf,cx,cz,Q,fits,cou
   }
 
   const pane=(s,w,f,id,inner)=>{
-    const seed=wallSeed(bi,i,id+f*64),y=hi+f*floor+.794,l=s-w/2,r=s+w/2,h=1.59;
+    const seed=wallSeed(bi,i,id+f*64),y=hi+f*floor+sill,l=s-w/2,r=s+w/2,h=height;
     panel(Q,l-.064,r+.064,y-.062,y+h+.067,.023,reveal);
     buf(apartmentGlass(env,seed),cx,cz).quad(P(l,y,.044),P(r,y,.044),P(r,y+h,.044),
       P(l,y+h,.044),n,uv,panes[seed%4],seed);
+    // A dark teal blind behind the northern ground-floor grille.
+    if(i===17&&!f)for(let j=0;j<11;j++){
+      const v=y+.072+j*.132;
+      panel(Q,l+.02,r-.02,v,v+.096,.054,[.042,.123,.113]);
+    }
     if(!inner)panel(Q,s-.028,s+.028,y,y+h,.063,frame);
     panel(Q,l,r,y+1.19,y+1.229,.068,frame);
     course(l-.085,r+.085,y+h+.065,y+h+.171,.194,chalk,true);

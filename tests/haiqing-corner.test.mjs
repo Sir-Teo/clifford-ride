@@ -104,6 +104,11 @@ test('both west doors and the private east lane have continuous paving clear of 
       }
     }
   }
+  // The wider strips below the bin row still carry the bay paint.
+  for(let x=-632.45;x< -624.6;x+=.22)for(let z=315.17;z<319.83;z+=.13){
+    const h=contact(x,z);
+    assert.ok(Math.abs(h-ground(x,z)-.155)<.017,[x,z,h]);
+  }
   function clear(x,z){
     inside(x,z);
     const lift=cornerLift(x,z);
@@ -155,4 +160,19 @@ test('the stepped wall, bowl and three bicycles stay out of the painted spaces a
     paint++;
   }
   assert.equal(paint,36);
+});
+
+test('seven labels face lane 462 and the three visible blue bins have dark openings',()=>{
+  const {P,nv}=cells.white;
+  const labels=[],lips=[];
+  for(let j=0;j<3*nv;j+=12){
+    const [x,y,z,X,Y,Z]=P.subarray(j,j+6);
+    if(x< -625||x> -620)continue;
+    if(Math.abs(z-315.52)<.001&&Math.abs(Y-y-.338)<.001)labels.push(x+.169);
+    if(Math.abs(z-315.552)<.001&&Math.abs(Z-z-.476)<.001)lips.push(x+.222);
+  }
+  assert.equal(labels.length,7);
+  assert.equal(lips.length,3);
+  for(const [i,x] of labels.entries())assert.ok(Math.abs(x+621.19+i*.557)<.001);
+  for(const [i,k] of [0,2,3].entries())assert.ok(Math.abs(lips[i]-labels[k])<.001);
 });

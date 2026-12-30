@@ -1,5 +1,6 @@
 import {innerApron,innerParked,innerPaving} from './yue-inner-parking.js';
 import {boardingGarden,boardingFence} from './yue-boarding.js';
+import {streetCastings,inspectionHatch} from './street-castings.js';
 import {roadBrush} from './road-brush.js';
 // 月明轩 shuttle stop on the estate loop. Distances run northwest from
 // the centre of the split drive. See docs/yue-stop.md for registration.
@@ -93,8 +94,13 @@ export function yueAprons({ground,buf,lin}){
   }
 }
 
-export function yueHatch({buf,lin},r,surface){
-  const line=roadBrush(surface,buf('plain',-982,704),lin('#e9af32'),r.L[15]);
+export function yueHatch({buf,lin,mats},r,surface){
+  // Two round covers flank the teeth. The square access hatch is
+  // one lane closer to the centre line, opposite the front of the bay.
+  const trim=buf('plain',-982,704);
+  if(mats?.laneIron)streetCastings(r,surface,buf,[],[[507.26,1.57],[514.39,-2.37]]);
+  inspectionHatch(trim,surface,lin,516.06,-.99);
+  const line=roadBrush(surface,trim,lin('#e9af32'),r.L[15]);
   const s=-25.11,l=1.57,h=3.64;
   for(const v of [l,h])line(s,v,s+14,v);
   for(let j=0;j<6;j++){

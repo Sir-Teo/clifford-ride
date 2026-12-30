@@ -115,11 +115,15 @@ function paving({buf,ground,lin}){
         const t=k/n,u=j/m,a=l+(L-l)*t,b=r+(R-r)*t,x=a+(b-a)*u,d=z+(Z-z)*t;
         return [x,ground(x,d)+landingHeight(x,d),d];
       };
-      for(let k=0;k<n;k++)for(let j=0;j<m;j++){
-        const q=[p(j,k),p(j,k+1),p(j+1,k+1),p(j+1,k)];
+      // Keep the fine grid on the short zebra ramp. Beyond its toe,
+      // join three strips where the parking surface has constant lift.
+      for(let k=0;k<n;k++)for(let j=0,next;j<m;j=next){
+        const stride=id===2&&Math.min(l+(r-l)*j/m,L+(R-L)*j/m)>=-632.48?3:1;
+        next=Math.min(m,j+stride);
+        const q=[p(j,k),p(j,k+1),p(next,k+1),p(next,k)];
         surface.quad(...q,[0,1,0],q.map(([x,,z])=>[x*.622,z*.622]),col);
         for(const h of [0,1,2,3]){
-          if([j!==0,i!==path.length-1||k!==n-1,j!==m-1,i!==1||k!==0][h])continue;
+          if([j!==0,i!==path.length-1||k!==n-1,next!==m,i!==1||k!==0][h])continue;
           const a=q[h],b=q[(h+1)%4],dx=b[0]-a[0],dz=b[2]-a[2],d=Math.hypot(dx,dz);
           const foot=([x,y,z])=>[x,y-.423,z];
           surface.quad(a,foot(a),foot(b),b,[-dz/d,0,dx/d],[[0,1],[0,0],[d,0],[d,1]],lin('#a99a87'));
@@ -153,7 +157,7 @@ function planting({ground,box,rng}){
 // Empty white bay marks at the bowl, and the low lip and triangular
 // pale cap visible immediately behind the row of wheelie bins.
 function court(env){
-  const {ground,buf,box,walls,cyl}=env;
+  const {ground,buf,walls,cyl}=env;
   const paint=buf('white',cx,north),stone=buf('kerb',cx,north);
   const p=(x,z,h)=>[x,ground(x,z)+h,z];
   for(const x of [-629.02,-626.88,-624.73]){
@@ -180,17 +184,28 @@ function court(env){
   cyl('plain',-621.68,y+.475,317.02,.175,.245,cream,12,.211);
   cyl('plain',-621.68,y+.709,317.02,.216,.049,pale,12);
   cyl('white',-621.68,y+.753,317.02,.144,.006,'#534737',12);
-  // Small paper labels with an arrow and a colour stripe. Leave the
-  // indistinct writing off both the bins and the warning plates.
+  // The pale cards sit proud of the small moulded badge. Keep the
+  // four red blocks separate without guessing the lettering.
   for(let i=0;i<7;i++){
     const x=-621.19-i*.557,z=315.79,h=ground(x,z)+.155;
     const blue=[0,2,3,6].includes(i);
-    box('white',x,h+.423,z-.258,.311,.319,.016,cream);
-    box('white',x,h+.669,z-.271,.321,.072,.012,blue?'#264568':'#558259');
-    box('white',x,h+.442,z-.271,.266,.044,.012,'#b04a3a');
+    const panel=(u,y,w,H,c,d=.278,shift=0)=>{
+      const v=(a,b)=>[x+u+a,h+y+b,z-d];
+      paint.quad(v(0,0),v(shift,H),v(shift+w,H),v(w,0),[0,0,-1],uv,env.lin(c));
+    };
+    panel(-.169,.411,.338,.338,cream,.27);
+    panel(-.163,.677,.326,.065,blue?'#203650':'#427355');
+    for(let j=0;j<4;j++)panel(-.152+j*.078,.434,.064,.056,'#b34c40');
     if(blue){
-      box('white',x,h+.491,z-.278,.016,.132,.014,iron);
-      for(const k of [-1,1])box('white',x+k*.027,h+.551,z-.278,.016,.076,.014,iron,0,0,k*.82);
+      panel(-.009,.495,.018,.061,iron);
+      for(const k of [-1,1])panel(k*.068-.009,.551,.018,.108,iron,.278,-k*.068);
+    }
+    // Three uncovered mouths show beside the pale stone corner.
+    if(i===0||i===2||i===3){
+      const lip=(u,v)=>[x+u,h+1.002,z+v];
+      paint.quad(lip(-.222,-.238),lip(-.222,.238),lip(.222,.238),lip(.222,-.238),
+        [0,1,0],uv,env.lin('#10254a'));
+      panel(-.267,.47,.534,.51,'#17458c',-.315);
     }
   }
 }

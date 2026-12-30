@@ -2,7 +2,7 @@ import {movingRange} from './instance-view.js';
 import {westBayWalk} from './lake-grid.js';
 import {estateWalkers} from './estate-life.js';
 import {campusWalkers,positionOnPath} from './campus-life.js';
-import {eastWalk} from './luyi-east-parking.js';
+import {eastWalk,shadeWalk,southRow} from './luyi-east-parking.js';
 import {eastArmLane} from './qingyi-east.js';
 import {onEntry,entryLane} from './qingyi-entry.js';
 import {canReverse} from './road-direction.js';
@@ -146,6 +146,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   // only scooters can travel between the two reservoir barriers.
   const footRoute=q=>walk(q)&&!q.bankBarrier;
   let gs=[],near=[],nx=1e9,nz=1e9,first=true,tick=0;
+  const shade=W.D?.equ&&southRow(W.roads);
   const terminal=isTerminal(W.D?.buildings?.[38]);
   const off=(q,o)=>o.rider?q.w*.3:q.s?q.w/2+1.25:q.c>7?Math.min(.5,q.w*.2):q.w/2-.5;
   const place=(o,x,z,min)=>{
@@ -313,17 +314,18 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const split=!o.cross&&W.D?.eastArm&&o.r.i===78?eastArmLane:onEntry(o.r)?entryLane:null;
       const lane=split?.(o.r,o.d,o.dir,o.rider?o.dir:o.side,!o.rider);
       const tx=lane?lane[2]:a[2]*o.dir,tz=lane?lane[3]:a[3]*o.dir,sd=o.rider?1:o.side*o.dir;
+      const footway=!o.rider&&!o.cross&&!o.plan&&(
+        o.r.i===4&&shade&&shadeWalk(a[0],o.side)||
+        o.r.i===580&&W.D?.luyiEastCars&&eastWalk(o.r,a[1],o.side)||
+        o.r.i===621&&o.side===-1&&westBayWalk(o.r,a[1]));
       // where a wall comes right up to the pavement, walk on the road side of it
-      if(!o.rider&&!o.cross&&!o.plan&&(o.x==null||(tick+o.i)%12===0)){const w=off(o.r,o)+.35;o.wall=0;for(const e of[0,1.6,3.2])for(const f of[w,w+.4])if(blocked(a[0]+tx*e-tz*f*sd,a[1]+tz*e+tx*f*sd))o.wall=1;if(o.wall&&!o.chat&&blocked(a[0]+tx*2.2,a[1]+tz*2.2)){o.dir*=-1;continue}}
+      if(!o.rider&&!o.cross&&!o.plan&&footway?.mix!==1&&(o.x==null||(tick+o.i)%12===0)){const w=off(o.r,o)+.35;o.wall=0;for(const e of[0,1.6,3.2])for(const f of[w,w+.4])if(blocked(a[0]+tx*e-tz*f*sd,a[1]+tz*e+tx*f*sd))o.wall=1;if(o.wall&&!o.chat&&blocked(a[0]+tx*2.2,a[1]+tz*2.2)){o.dir*=-1;continue}}
       // Perpendicular parking across the east pavement on 458. Follow
       // the ends of the bays and ease back onto the footway at the bends.
       const row=!o.rider&&!o.cross&&!o.plan&&o.r.i===458&&o.side===1&&W.D?.channelBays;
       const end=W.D?.palmWalk?(189-o.d)/4:(a[1]-154)/3;
       const narrow=row?Math.max(0,Math.min(1,end,((W.D.eastLane?308:305)-a[1])/4)):0;
       const nominal=o.cross?o.cross.offset*o.dir:(o.wall?Math.max(0,o.r.w/2-.6):off(o.r,o)+(o.chat?.35:0))*sd+(o.out||0)*Math.sign(sd);
-      const footway=!o.rider&&!o.cross&&!o.plan&&(
-        o.r.i===580&&W.D?.luyiEastCars&&eastWalk(o.r,a[1],o.side)||
-        o.r.i===621&&o.side===-1&&westBayWalk(o.r,a[1]));
       const O=o.rider&&W.tunnel?W.tunnel.jinshanOffset(o.r,a[1],nominal):
         footway?nominal+(footway.offset*sd-nominal)*footway.mix:
         narrow?nominal+(3.43*sd-nominal)*narrow:nominal;

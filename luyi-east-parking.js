@@ -184,3 +184,12 @@ export function eastWalk(r,z,side=-1){
   const bend=Math.max(0,Math.min(1,(4-light)/2.6));
   return {mix:1,offset:5+.51*bend,turn:.14*(1-bend)};
 }
+
+// The north parking strip has a continuous gap along the hedge. Pass
+// the last mirror before coming back to the pavement at the side lane.
+export function shadeWalk(x,side){
+  if(x<103||x>240)return;
+  const mix=Math.min(1,(x-103)/3,(240-x)/3);
+  const behind=side<0?Math.max(0,Math.min(1,(x-121)/12,(225-x)/4.25)):0;
+  return {mix,offset:6.2+2.02*behind,turn:.035};
+}

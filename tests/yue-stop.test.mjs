@@ -84,11 +84,24 @@ test('the shelter, poster cases, edging, bumpers and priority signs stay inside 
 
 for(const compact of [true,false])test((compact?'compact':'full')+' paved bays support four tyre positions and stay clear of the travel lane',()=>{
   const scene=new T.Scene(),materials={};
-  for(const m of ['road','lane','kerb','pave','paint','plain'])materials[m]=W.mats[m]=new T.MeshBasicMaterial();
+  for(const m of ['road','lane','kerb','pave','paint','plain','laneIron'])materials[m]=W.mats[m]=new T.MeshBasicMaterial();
   const others=W.roads.slice();
   try{
     W.roads.splice(0,W.roads.length,r);
     W.makeRoads([],compact);
+    for(const [s,t] of [[507.26,1.57],[514.39,-2.37]]){
+      const [a,b,u,v]=W.at(r,s),x=a-v*t,z=b+u*t;
+      const {P,nv}=W.buf('laneIron',x,z);
+      let corners=0;
+      for(let i=0;i<nv;i++){
+        const X=P[i*3]-x,Z=P[i*3+2]-z;
+        if(Math.hypot(X,Z)>.72)continue;
+        inside(X+x,Z+z);
+        assert.ok(Math.abs(X*u+Z*v)<.55&&Math.abs(Z*u-X*v)<.47);
+        corners++;
+      }
+      assert.ok(corners>=4&&corners<=48);
+    }
     yueStop({...W,roads:others,cyl(){},solid(){},sign(){},box(){}});
     W.flush(scene);
   }finally{W.roads.splice(0,W.roads.length,...others)}

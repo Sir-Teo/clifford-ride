@@ -1654,7 +1654,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(D.yihuRise&&r.i===19)riseMarks(surface,{buf,lin});
     if(D.yihuEast&&r.i===19)eastYihuMarks(surface,{buf,lin});
     if(D.yihuService&&r.i===19)yihuMarks(surface,{buf,lin});
-    if(D.yue&&yueLoop(r))yueHatch({buf,lin},r,surface);
+    if(D.yue&&yueLoop(r))yueHatch({buf,lin,mats},r,surface);
     if(D.hospitalNorth&&r.i===612)hospitalLane({buf,lin,ground},r,surface,y);
     if(D.qiBays&&qiRoad(r))qiPaving({ground,buf,lin});
     if(D.fuyiCourt&&(r.i===224||r.i===649))courtPaving({ground,buf,lin,mats},r,surface);

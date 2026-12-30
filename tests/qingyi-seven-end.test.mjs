@@ -45,6 +45,20 @@ test('paired service windows, projecting shelves and racks fit inside the recess
   }
   assert.deepEqual(lights,[0,0,5,0,10,0,5,0,0]);
   assert.deepEqual(units,[0,3,0,4,0,3,0,3,0]);
+  const Q=parts.plain;
+  const count=colour=>{
+    const rgb=colour.map(c=>Math.floor(32768*c)),points=[];
+    for(let k=0;k<Q.nv;k+=4)if(rgb.every((v,j)=>Q.C[4*k+j]===v))
+      points.push(Q.P.subarray(k*3,k*3+3));
+    return points;
+  };
+  const slats=count([.042,.123,.113]),joints=count([.347,.351,.328]);
+  assert.equal(slats.length,11);
+  assert.equal(joints.length,5*9);
+  for(const [j,[x,y,z]] of slats.entries()){
+    assert.ok(x> -173.32&&z< -309&&z> -311.2);
+    assert.ok(Math.abs(y-t.lo-.866-j*.132)<.001);
+  }
   assert.equal(parts.dquPane.nv,80);
   assert.equal(parts.metal.nv,8*7*4);
   for(const B of Object.values(parts))for(let i=0;i<B.nv;i++){

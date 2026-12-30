@@ -107,6 +107,13 @@ function corner(W){
 export function shadeGarden(W){
   if(!W.D?.equ||!southRow(W.roads))return [];
   shoulder(W);
+  // One casting just ahead of the sedan and the other on the lane
+  // side of its rear wheel. Each follows its own surface.
+  for(const [x,z,lift] of [[138.58,82.92,.143],[144.43,86.75,W.roadY(W.roads[4].c)]]){
+    const point=(i,j)=>[x+i,W.ground(x+i,z+j)+lift+.012,z+j];
+    W.buf('laneIron',x,z).quad(point(-.43,-.43),point(-.43,.43),point(.43,.43),point(.43,-.43),
+      [0,1,0],[[0,0],[1,0],[1,1],[0,1]],[.83,.83,.8]);
+  }
   for(const [a,b] of [[[119.9,78.48],[120.55,79.37]],[[120.55,79.37],[122.49,79.6]],
     [[124.71,79.6],[216.3,79.6]],[[216.3,79.6],[217.48,79.19]],[[217.48,79.19],[218.24,78.21]]])bed(W,a,b);
   corner(W);

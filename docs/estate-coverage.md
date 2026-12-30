@@ -781,3 +781,9 @@ The packed app grew by 707 gzip bytes from d04d802. The pedestrian update compar
 The [pavement walk](../tests/luyi-park-walk.cjs) now runs from station 6 to 681 on road 580, leaving the junctions at each end to the road network. The east route rounds the lamp by the [southern arches](qianse-slide.md#the-steps-from-绿怡东路) and the west route connects the end gardens through the bend opposite the plaza. Offsets are fitted to the existing game kerbs, plants and poles. Chromium and mobile WebKit followed 677.28 m north on the east side and 677.15 m south on the west side. The largest vertical changes were 2.14 cm and 11.05 cm respectively. Each browser also checked 115,692 individual and paired pedestrian positions in both directions with no blocked placements.
 
 [晓峰园](xiaofeng-street.md) gains its entrance tablet, [青怡路](qingyi-entry.md) its booth fittings and [海晴居](haiqing-hall.md) its revised clubhouse windows. The packed app grew by 542 gzip bytes from c20906e. No new external texture downloads are needed.
+
+## The turn from 绿怡东路 to 绿怡南路
+
+The [249 m walk](luyi-shade.md#walking-from-the-mirror-to-the-side-lane) passes eight parked cars. Walkers use the hedge side for clearance, an inferred route where the panorama shows someone passing on the traffic side. The combined sweep found no blocked positions in 137,904 placements per browser across the two roads. Desktop Chromium and compact WebKit also passed the walk and offline car switching.
+
+[月明轩](yue-stop.md) gains the stop’s pavement covers. [青怡七街](qingyi-seven-end.md) gains service court joints and an inferred blind, and [海晴居](haiqing-corner.md) has lighter bin geometry. The packed app grew by 460 gzip bytes from 752eb68. Pedestrians skip six redundant wall probes on fully fitted stretches.

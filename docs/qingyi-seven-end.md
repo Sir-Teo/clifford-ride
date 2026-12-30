@@ -17,3 +17,9 @@ Three consecutive angles tie the end wall to its position on the inside of the a
 The [model](../qingyi-seven-end.js) follows the original 20-point footprint, including its deep central return. The opening widths, upper-floor layout behind the trees, exact condensers, pipes and rack positions are estimates. The opposite end retains the court layout. A guard checks the complete ring, street, number and stair orientation before applying the east detail.
 
 The [tests](../tests/qingyi-seven-end.test.mjs) check the twenty openings in four vertical banks, the condenser corners against the original building, the two residential outlines, the clear stair and the compact fittings. Day and night views were checked in both graphics modes.
+
+## Horizontal joints by the window hoods
+
+[The west footpath view](../index.html#survey/-168/-307.8/270/22/74/2.2) looks into the service court. The [southern camera](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030946590599B&from=PC) and [next camera north](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705030946577389B&from=PC) show fine joints crossing the blank tiled end close to the tops of the windows. The [adjacent tile](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030946577389B&from=PC) shows teal horizontal bands in the ground-floor opening north of the recess. The model treats them as a blind behind the grille. That interpretation, the eleven slats and the repetition of the joints on the upper levels are estimates.
+
+The riser collars now use four faces apiece, keeping the projecting sides and dark front stripe. With the joints and blind included, the same camera submitted 84 fewer triangles in full Chromium and 80 fewer in compact WebKit. Draw counts held at 784 and 297 respectively. Both profiles completed a 36 m walk past the court and back on the avenue side of the fence.

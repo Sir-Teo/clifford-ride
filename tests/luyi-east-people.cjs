@@ -1,4 +1,4 @@
-// Sweep both pavements with the game's walking and conversation rigs.
+// Sweep both sides of 绿怡东路 and the adjoining 绿怡南路 parking strip with the game's walking and conversation rigs.
 // Walker 3 follows the pavement past zebras without joining a crossing.
 // The rider stays across the road so the only motion is the walker’s own.
 const assert=require('node:assert/strict');
@@ -16,19 +16,20 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
         if(blocked(X,Z)||!clearFoot(X,Z,.32))throw Error('Garden clearance '+[X,Z]);
       }
     }
-    const r=roads[580],people=life.people.splice(0),results=[];
+    const people=life.people.splice(0),results=[];
+    for(const [r,steps,end] of [[roads[580],9640,681],[roads[4],1850,328]])
     for(const side of [-1,1])for(const dir of [1,-1])for(const chat of [false,true]){
       const group=chat?people.slice(0,2):[people[3]];
       life.people.splice(0,life.people.length,...group);
-      const steps=9640,start=681-(dir===1?steps*.07:0);
+      const start=end-(dir===1?steps*.07:0);
       for(const o of group)Object.assign(o,{r,d:start,dir,side,x:null,sp:0,v:0,plan:null,cross:null});
       let samples=0,misses=[];
       for(let i=0;i<=steps;i++){
         const d=start+dir*i*.07;
         // Advance the station directly so random turns cannot leave this road.
         for(const o of group){o.d=d;if(chat)o.x=null}
-        const [x,z]=at(r,d);
-        life.update(.05,x-side*4,z,true,99,null);
+        const [x,z,u,v]=at(r,d);
+        life.update(.05,x+v*side*4,z-u*side*4,true,99,null);
         for(const o of group){
           if(o.r!==r||!Number.isFinite(o.x+o.z))throw Error('Route '+d);
           if(blocked(o.x,o.z)||!clearFoot(o.x,o.z,.32))misses.push([o.x,o.z]);
@@ -36,7 +37,7 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
         }
       }
       if(Math.abs(group[0].d-start-dir*steps*.07)>.1)throw Error('Incomplete walk '+[dir,chat,group[0].d,group[0].x,group[0].z,group[0].cross,group[0].dir]);
-      results.push({side,dir,chat,samples,misses:misses.length,first:misses[0],last:misses.at(-1)});
+      results.push({road:r.i,side,dir,chat,samples,misses:misses.length,first:misses[0],last:misses.at(-1)});
     }
     render();
     if(R.getContext().getError())throw Error('WebGL');
