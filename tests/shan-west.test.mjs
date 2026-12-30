@@ -207,3 +207,20 @@ test('二街 has a brick fan under the bins and a longer open grid under the two
       for(const d of [-.25,.25])assert.equal(shanLift(x,z+d),.16);
   }
 });
+
+test('the three sacks and hose remain on the open grid beside 二街',()=>{
+  for(const {mesh,walls} of [compact,full]){
+    const B=mesh.white;
+    let count=0;
+    for(let i=0;i<B.nv;i++){
+      const [x,y,z]=B.P.subarray(i*3,i*3+3);
+      if(x< -1202.7||x> -1197.55||z<9.44||z>11.7)continue;
+      const h=y-W.ground(x,z);
+      assert.equal(shanLift(x,z),.16);
+      assert.ok(h>.11&&h<(x< -1199.5?.22:.9),String([x,z,h]));
+      count++;
+    }
+    assert.equal(count,23*3+3*8*5);
+    assert.equal(walls.filter(([x,z])=>x> -1199&&x< -1198&&z<11&&z>9.44).length,3);
+  }
+});

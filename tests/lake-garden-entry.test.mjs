@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {segmentDistance} from '../navigation.js';
-import {boothStep,boothVerge,gardenEntry} from '../lake-garden-entry.js';
+import {boothStep,boothVerge,gardenEntry,gardenApron} from '../lake-garden-entry.js';
 
 W.setData(data);
 W.prepRoads();
@@ -91,4 +91,18 @@ test('55 faces the avenue next to the two window panes below the sloping beacon 
   assert.ok(sheet[0][1]>.905&&sheet[1][1]>sheet[0][1]);
   assert.ok(fold[0][0]>.859&&fold[1][1]<.905);
   assert.ok(boxes.length*12+surface.ni/3<=180);
+});
+
+test('two covers are flush with the sloping apron and clear of the bridge lane',()=>{
+  const plain=new W.Buf(),iron=new W.Buf(),ring=W.pts(data.estate[0]);
+  gardenApron({ground:W.ground,buf:k=>({plain,iron})[k],lin:W.lin});
+  assert.equal(iron.nv,8);
+  assert.equal((plain.ni+iron.ni)/3,50);
+  for(let i=0;i<iron.nv;i++){
+    const [x,y,z]=iron.P.subarray(i*3,i*3+3);
+    assert.ok(W.inside(ring,x,z)&&boothStep(x,z));
+    assert.ok(Math.abs(y-W.ground(x,z)-.159)<.001);
+    assert.ok(segmentDistance(x,z,[495,607.2],[558.5,597.8])>3.2);
+  }
+  for(let x=544;x<550;x+=.08)assert.ok(boothStep(x,607.2-(x-495)*9.4/63.5-3.7));
 });

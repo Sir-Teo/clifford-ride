@@ -14,6 +14,9 @@ export function innerFuningPlan(D){
   const items=D.items.map(row=>{
     const [X,Z,k,a]=row;
     // Keep the last shrub in the Fifth Street bed off the footway.
+    // Leave the red Sixth Street hydrant visible below the hedge.
+    if(k===2&&X===9669&&Z===-4175)return [9654,-4186,k,a];
+    if(k===2&&X===9690&&Z===-4175)return [9652,-4196,k,a];
     if(k===2&&X===9535&&Z===-4580)return [9511,-4596,k,a];
     if(X<9570||X>9900||Z< -4660||Z> -4070)return row;
     const d=innerStation(X/10,Z/10),t=innerOffset(X/10,Z/10);

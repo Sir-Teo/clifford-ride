@@ -831,3 +831,9 @@ Six daytime visitors now use the playground and the [环湖南路 forecourt](lak
 The [north walk](funing-inner.md#from-the-playground-bend-to-the-inner-fork) adds 1,145.18 m from the end of the playground walk, with a 12.80 cm maximum step in Chromium and mobile WebKit. Both sides of 48 between stations 22 and 694 now contribute 115,212 positions per browser to the four-road sweep. The total is 509,322 per browser. The gate approach outside this interval remains unchanged.
 
 At (958, −459) looking towards the parked cars, the measured view retained 426 calls in full and 159 in compact. The change added 250 and 858 triangles respectively before the final bicycle and hedge adjustments. The [海晴六街 stone dishes](haiqing-sixth.md), [青怡六街 gate camera](qingyi-sixth.md) and [倚湖湾幼儿园 play equipment](lakeside-kindergarten.md) have separate measurements. The main script grew by 1,214 gzip bytes from 82080cb.
+
+## 福祥五街 and 六街
+
+The [two circuits](../tests/fuxiang-loop.cjs) run from 福宁路 to 福临路 along Fifth Street and back on Sixth Street, taking opposite sides of both lanes. The same walker covered 1,037.48 m in each browser with a maximum step of 10.46 cm. The route uses the street opening on 福临路. The direct diagonal across the raised corner has a roughly 20 cm drop. The [crowd test](../tests/luyi-east-people.cjs) adds 72,504 positions per browser across the two lanes. The sections within about five metres of the endpoints and random turns are outside this sweep.
+
+At [the hydrant](funing-inner.md#福祥五街-and-福祥六街), the two castings replace one and add two triangles. Draw counts stayed at 966 on desktop and 378 on mobile. The [D区 elevations](dqu-model.md) save 40,184 source triangles. The [山泉居 hose](shan-west.md) and [booth 55 paving](lake-garden-entry.md) use existing materials. The main script grew by 1,397 gzip bytes from 848891f.

@@ -21,7 +21,7 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
     const play=life.estate.filter(o=>o.path.area==="sandPlay");
     if(play.length!==3||play.some(({path:{x,z}})=>blocked(x,z)||!clearFoot(x,z,.32)))throw Error("Playground group "+JSON.stringify(play.map(({path:{x,z}})=>[x,z,blocked(x,z),clearFoot(x,z,.32)])));
     const people=life.people.splice(0),results=[];
-    for(const [r,steps,end] of [[roads[580],9640,681],[roads[4],20000,1406],[roads[687],6400,453],[roads[48],9600,694]])
+    for(const [r,steps,end] of [[roads[580],9640,681],[roads[4],20000,1406],[roads[687],6400,453],[roads[48],9600,694],[roads[690],2770,199],[roads[691],3270,234]])
     for(const side of r.i===687?[-1]:[-1,1])for(const dir of [1,-1])for(const chat of [false,true]){
       const group=chat?people.slice(0,2):[people[3]];
       life.people.splice(0,life.people.length,...group);

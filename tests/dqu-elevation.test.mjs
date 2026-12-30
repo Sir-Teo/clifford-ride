@@ -71,3 +71,20 @@ test('D meshes have finite, bounded geometry and supported stair heads on every 
   assert.ok(southern>0&&southern<52000,'southern D elevation triangle budget');
   assert.ok(triangles<750000,'static D elevation triangle budget');
 });
+
+test('continuous D plaster strips preserve the original upright panel area',()=>{
+  let area=0,tall=0,triangles=0;
+  for(const t of plans){
+    const {P,nv,ni}=model(t).bins.get('plain');
+    triangles+=ni/3;
+    for(let i=0;i<nv*3;i+=12){
+      const w=Math.hypot(P[i+3]-P[i],P[i+5]-P[i+2]),h=P[i+10]-P[i+1];
+      if(w>0&&h>0)area+=w*h;
+      if(Math.abs(P[i+1]-t.base)<.001&&h>9.29)tall++;
+    }
+  }
+  // Same metric measured on the floor-by-floor mesh before joining.
+  assert.ok(Math.abs(area-162967.3724)<.02);
+  assert.equal(tall,5084);
+  assert.ok(triangles<297000);
+});

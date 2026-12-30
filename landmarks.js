@@ -1090,7 +1090,12 @@ function streets(compact=false){
   const RYY=c=>W.roadY(c),slab=(mat,x,z,tx,tz,l,w,dy,uv,c)=>{const P=(i,j)=>{const X=x+tx*l*i-tz*w*j,Z=z+tz*l*i+tx*w*j;return[X,ground(X,Z)+dy,Z]};buf(mat,x,z).quad(P(-.5,-.5),P(-.5,.5),P(.5,.5),P(.5,-.5),[0,1,0],uv,c)},UV=[[0,0],[1,0],[1,1],[0,1]];
   for(const q of RD){const r=rng(q.i*31+7),near=Math.hypot(q.p[0][0],q.p[0][1])<1700;if(!near||q.c>7||q.ramp)continue;const y=RYY(q.c);
     for(const d of crossings.get(q)||[]){const a=W.at(q,d);CROSS.push([a[0],a[1],q.w/2])}
-    // Two castings alongside the vacant bay and the white crossover.
+    // Covers on either side of the Sixth Street mouth.
+    const fork=W.D.innerFuning&&q.i===48;
+    if(fork)for(const [d,t] of [[84.6,3.53],[93.1,1.76]]){
+      const [x,z,u,v]=W.at(q,d);
+      slab('iron',x-v*t,z+u*t,u,v,.88,.88,y+.012,UV,[.93,.93,.91]);
+    }
     const bend=!!W.D.cuiyiEast&&eastRows(q);
     if(bend)for(const [d,o] of [[536.2,1.16],[543.38,1.92],
       // Three utility covers between the yellow table and gate islands.
@@ -1107,6 +1112,7 @@ function streets(compact=false){
       if(W.D.shan&&(q.i===12&&d<30||q.i===13&&d>97&&d<98||q.i===22&&(d>240||d>61&&d<126)))continue;
       // The northbound walk places the first 青怡路 lid on the right.
       if(W.D.qiNorth&&q.i===77&&d<45)continue;
+      if(fork&&d>80&&d<100)continue;
       if(bend&&(d>525&&d<550||d>655&&d<670))continue;
       slab('iron',a[0]-a[3]*o,a[1]+a[2]*o,a[2],a[3],.78,.78,y+.012,UV,[.8,.8,.8]);
     }

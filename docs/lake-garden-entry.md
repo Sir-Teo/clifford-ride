@@ -45,3 +45,11 @@ The new faces and boxes take 180 triangles in place of 216, excluding the unchan
 On the [2 May 2017 approach](https://mapsv0.bdimg.com/?qt=pdata&pos=4_2&z=5&sid=09004800121705021551351829B&from=PC), a narrow pale strip separates the two panes. A light sheet extends past the sill. The [southern camera](https://mapsv0.bdimg.com/?qt=pdata&pos=4_3&z=5&sid=09004800121705021551372439B&from=PC) resolves the seam above the step, a dark mark under the knob and the vertical trim beside the door. The shape of the overhang, its colour and the trim widths are estimates. Neither view identifies the mark under the knob.
 
 Six faces share the cabin material in place of a closed box for the sheet. This keeps the cabin at 180 triangles before the beacon and signs. Full Chromium reported the same 1,613 calls and 6,989,375 triangles before and after at the [corner](../index.html#survey/553/596/310/-6/58/1.85). The [booth tests](../tests/lake-garden-entry.test.mjs) check the divider position and that the two faces meet over the lip.
+
+### The two covers beside the blue marker
+
+[Face the booth from the bridge turn](../index.html#survey/553/597/302/-6/68/2.1). In the 2 May 2017 Baidu sequence the [western cover](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021551351829B&from=PC) lies under the shrubs on the bridge side. The [next panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800121705021551351829B&from=PC) puts a second cover between the blue marker and the door. The [view from farther south](https://mapsv0.bdimg.com/?qt=pdata&pos=4_3&z=5&sid=09004800121705021551372439B&from=PC) shows the paved edge meeting the doorstep.
+
+The walk follows the slope behind the kerb of road 717. Its width, the two 72 cm covers and their precise spacing are estimates. The ironwork uses the existing street texture because its pattern is indistinct in the images. The extra faces total 50 triangles and the two source modules grew by 526 bytes when compressed separately with gzip.
+
+In the linked view full Chromium kept 1,608 draw calls and compact WebKit kept 636. Both measured frames gained 330 triangles including concurrent changes. The [bay test](../tests/lake-garden-bay.cjs) drives the SUV from the avenue over the bridge and returns on foot past the marker.

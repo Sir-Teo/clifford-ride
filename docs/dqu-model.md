@@ -29,3 +29,9 @@ CHROMIUM_PATH=/usr/bin/chromium node tests/dqu-viewer.cjs /tmp/dqu.html
 The offline browser test builds each of the 265 models, checks the record count, visits the five cameras, switches lighting and uses the map at phone width. With the local server on port 8791, `CHROMIUM_PATH=/usr/bin/chromium node tests/buildings.cjs` checks all building batches in the ride.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
+## Continuous plaster around the windows
+
+The 265 sections use the same opening widths at successive levels. Across each bay, two plaster strips now run from the base to the roof and a single panel fills each gap between windows. The plaster grain continues across the old floor seams, so small texture differences are visible. The window reveals, separate rooms and ground-level doors stay in place.
+
+The [elevation tests](../tests/dqu-elevation.test.mjs) count 5,084 full-height strips and check the upright panel area against the earlier mesh. The full set of elevations drops from 704,691 to 664,507 triangles. The unbundled module grew by 98 gzip bytes. In [the view from 福华十七街](../index.html#survey/1185.35/-6.9/180/18/67/2.35), full Chromium changed from 1,450,143 triangles at 499 calls to 1,443,135 at 497 calls. Compact WebKit changed from 515,592 to 512,198 at 210 calls. These are whole-scene measurements during concurrent district work. Both browsers passed the [walk across the entrance steps](../tests/dqu-entry-walk.cjs).

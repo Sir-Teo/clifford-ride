@@ -37,3 +37,11 @@ The 3 May 2017 [north approach](https://map.baidu.com/@12615230.19,2611364.05,19
 The hillside changes gradient at the [tiled circle](shan-eighth.md) and [west end of 九街](shan-ninth.md). The visible paving used to deviate from walking height by up to 4.9 cm near x −1283.6 on 八街. Narrower strips now follow the two rows of the 1.5 m terrain grid through the brick centres there and on western 九街. At [eastern 九街](shan-east.md), a joint crosses the walk at x −1174. These are corrections to the model surface. The photographed cross bands and inferred path alignments stay in place.
 
 The [height check](../tests/shan-walk-height.test.mjs) samples 153 points on each top triangle across all eight walks. The largest sampled difference is under 1.6 cm. The paving uses 3,730 triangles, down from 3,856. In desktop Chromium and touch WebKit, a 626.26 m return walk from the western end of 八街 crossed the circle, followed the spine to both 九街 walks and returned with no WebGL errors. Maximum height change in a 50 ms tick was 5.31 cm.
+
+## The garden hose beside 二街
+
+[Look past the entrance posts](../index.html#survey/-1196.35/13.3/312/-15/72/1.58). Baidu’s 3 May 2017 [view along the grid](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705031029172939B&from=PC) shows dark sacks by the post and a pale line looping across the grass blocks towards the parked scooters. From the next camera [the bins frame the same loops](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800011705031029152819B&from=PC). The [adjacent panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_10&z=5&sid=09004800011705031029152819B&from=PC) shows three sacks between the posts and planting. These are temporary details of the 2017 scene. The line is modelled as a garden hose. Its material, route, height at the crossing and the dimensions of the sacks are estimates.
+
+The [clearance test](../tests/shan-west.test.mjs) checks the grass blocks and three short obstacles outside the brick path. The return walk at Z 13.5 from X −1194 to −1231 covered 74 m with a maximum step of 2.03 cm in desktop Chromium and touch WebKit.
+
+The linked view gained 280 triangles in both modes. Full Chromium retained 357 calls and compact WebKit changed from 187 to 188. Both use the existing white material and vertex colours.

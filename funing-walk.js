@@ -45,3 +45,14 @@ export function northernWalk(d,side){
   const gap=Math.abs(d-(side<0?437.5:387.2));
   return gap>=3?through:gap<=1?lamp:lane(5.04+.18*(gap-1));
 }
+
+// 福祥五街 and 六街 have no separate pavement. Keep pairs parallel to
+// the kerb and step in before reaching the ends of the angled bays.
+const verge=lane(2.38,.075),bays=lane(1.92,.055);
+export function fuxiangWalk(road,d,side){
+  const start=road===690?48:side<0?66:47;
+  const end=road===690?183:side<0?101:54;
+  if(road===690&&side<0||d<start-3||d>end+3)return verge;
+  const gap=Math.max(start-d,d-end);
+  return gap<=0?bays:lane(bays.offset+gap*(verge.offset-bays.offset)/3,.055);
+}

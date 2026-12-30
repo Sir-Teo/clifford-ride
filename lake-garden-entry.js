@@ -34,6 +34,10 @@ function lettering(g,w,h){
 // Use the existing, higher sidewalk beyond the 6.6 m edge of road 620.
 const boothX=549.92,boothZ=593.41,angle55=.315,c=Math.cos(angle55),s=Math.sin(angle55);
 export function boothStep(x,z){
+  if(x>=544&&x<=550.97&&z>=594.7&&z<=597){
+    const d=kerbZ(x)-z;
+    if(d>=.12&&d<=(x<=550?1.32:.93))return (550.9-x)*87.1+(z-575.4)*29.3>=6.6*Math.hypot(87.1,29.3);
+  }
   if(x<549||x>552||z<593||z>596)return false;
   const dx=x-boothX,dz=z-boothZ,u=dx*c-dz*s,v=dx*s+dz*c;
   return u>-.83&&u<.83&&v>.81&&v<1.91&&
@@ -170,5 +174,30 @@ export function gardenBridge({ground,box,cyl,beam,V,walls}){
       box('plain',c+u*.026,y+1.32,d+v*.026,.68,.301,.018,'#d7d1b6',yaw);
       box('plain',c+u*.038,y+1.539,d+v*.038,.584,.026,.009,'#8f4f3f',yaw);
     }
+  }
+}
+
+// Short paved strip behind the north kerb of 717. The flat iron covers
+// use the same material as the street drains, following the local fall.
+const kerbZ=x=>607.2-(x-495)*9.4/63.5-3*Math.hypot(1,9.4/63.5);
+export function gardenApron({ground,buf,lin}){
+  const slab=buf('plain',548,596),iron=buf('iron',548,596);
+  const uv=[[0,0],[0,1],[1,1],[1,0]],up=[0,1,0],stone=lin('#b7aa94');
+  const p=(x,d,b=.15)=>[x,ground(x,kerbZ(x)-d)+b,kerbZ(x)-d];
+  for(let i=0;i<10;i++){
+    const x=544+i*.6,X=x+.6;
+    slab.quad(p(x,1.32),p(x,.12),p(X,.12),p(X,1.32),up,uv,stone);
+    slab.quad(p(x,1.32,0),p(x,1.32),p(X,1.32),p(X,1.32,0),[-.146,0,-.989],uv,stone);
+  }
+  // Fill the last corner against the higher avenue pavement.
+  slab.quad(p(550,.93),p(550,.12),p(550.97,.12),p(550.97,.93),up,uv,stone);
+  for(const x of [544,550]){
+    const [a,b]=x===544?[.12,1.32]:[1.32,.12];
+    slab.quad(p(x,a,0),p(x,a),p(x,b),p(x,b,0),[x===544?-1:1,0,0],uv,stone);
+  }
+  for(const x of [545.22,548.82]){
+    const z=kerbZ(x)-.71;
+    const at=(u,v)=>[x+u,ground(x+u,z+v)+.159,z+v];
+    iron.quad(at(-.36,-.36),at(-.36,.36),at(.36,.36),at(.36,-.36),up,uv,lin('#ffd5c0'));
   }
 }

@@ -138,3 +138,23 @@ test('the interior turn passes behind all twelve cars with a continuous walking 
     last=[x,z];
   }
 });
+
+import {fuxiangWalk} from '../funing-walk.js';
+
+test('Fifth and Sixth Street pairs stay inside the kerb and ease past the angled parking',()=>{
+  for(const i of [690,691])for(const side of [-1,1]){
+    const r=roads[i];
+    let last;
+    for(let d=5;d<r.len-5;d+=.1){
+      const {offset,turn}=fuxiangWalk(i,d,side);
+      assert.ok(offset+turn+.29<=r.w/2);
+      if(last)assert.ok(Math.abs(offset-last)<.016);
+      last=offset;
+      const [x,z,u,v]=W.at(r,d);
+      assert.ok(inside(x-v*side*offset,z+u*side*offset));
+    }
+  }
+  assert.ok(!D.items.some(([x,z,k])=>x===9669&&z===-4175&&k===2));
+  assert.ok(D.items.some(([x,z,k])=>x===9654&&z===-4186&&k===2));
+  assert.ok(D.items.some(([x,z,k])=>x===9652&&z===-4196&&k===2));
+});

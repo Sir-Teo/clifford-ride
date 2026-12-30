@@ -33,6 +33,38 @@ function walkShade(){
   return plants;
 }
 
+// 二街, along the grass blocks. Keep the hose on the ground, with
+// the second pass lifted over the first at the crossing.
+function gardenEdge({ground,buf,lin,walls}){
+  const B=buf('white',-1200,11),hose=lin('#d0ac69'),fold=[lin('#212434'),lin('#41424c')];
+  const line=[[.5,9.52],[.21,10.16],[.09,10.92],[.19,11.26],[.44,11.42],
+    [.74,11.3],[.85,10.96],[.53,10.17],[.55,9.96],[.85,9.87],[1.26,10.27],
+    [1.67,11.23],[2,11.54],[2.48,11.48],[2.64,11.27],[2.57,11.04],[2.23,10.98],
+    [1.8,11.47],[1.44,11.54],[1.17,11.23],[1.24,10.69],[1.48,10.36],[1.53,10]];
+  for(const [i,[d,z]] of line.entries()){
+    const x=-1199.96-d,[a,b]=line[i-1]||line[i],[u,v]=line[i+1]||line[i];
+    const f=.017/Math.hypot(u-a,v-b),h=ground(x,z)+.171+(i===17||i===20?.027:0);
+    for(const j of [-1,0,1]){
+      const k=B.v(x+j*f*(v-b),h+(j?0:.019),z+j*f*(u-a),0,1,0,0,0,...hose);
+      if(i&&j>-1)B.tri(k-4,k-3,k,k-4,k,k-1);
+    }
+  }
+  for(const [x,z,h] of [[-1198.17,10.68,.62],[-1198.58,10.25,.68],[-1197.95,10.1,.59]]){
+    const y=ground(x,z)+.15;
+    walls.push([x-.21,z,x+.21,z]);
+    for(const [j,[r,t]] of [[.22,0],[.3,.18],[.274,.7],[.037,.93],[.074,1]].entries()){
+      for(let i=0;i<8;i++){
+        const a=i*Math.PI/4+.15*j,c=Math.cos(a),s=Math.sin(a),crease=Math.sin(i*3+j+13*x),w=r*(1+.154*crease);
+        const k=B.v(x+w*c,y+h*t+(j?.045*crease:0),z+w*s,c,j===2?.58:.19,s,0,0,...fold[(i+j)%2]);
+        if(j){
+          const n=i===7?k-7:k+1;
+          B.tri(k-8,n-8,n,k-8,n,k);
+        }
+      }
+    }
+  }
+}
+
 // The concrete lamp stands outside the dark bin. The blue rain tops
 // sit farther inside the garden, above two parked scooters on the grid.
 function secondStreet({box,ground,walls}){
@@ -69,6 +101,7 @@ export function makeShanWest(env,sites,compact=false){
     for(const i of section.walls)endHome(env,sites[i],compact);
     mouth(env,w,westWalks,'shanWest');
   }
+  gardenEdge(env);
   lantern(env,-1201.95,21.24);
   lantern(env,-1199.19,345.15);
   return [...walkShade(),...ninthVerge(env),...secondStreet(env)];

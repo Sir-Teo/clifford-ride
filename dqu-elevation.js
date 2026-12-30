@@ -77,13 +77,11 @@ function face(e,{buf,compact}){
 }
 
 const stain=(r,w)=>uv(w/7,.227,r(),(r()*4|0)*.25+.013);
-function opening(f,{a,b,y,Y,l,h,head,sill,c,r,seed,wide=false,stair=false}){
+function opening(f,{l,h,head,sill,r,seed,wide=false,stair=false}){
   const {side,pane,flat,point,emit,n}=f;
   const inset=wide?-.215:-.143;
   // The masonry actually stops at the reveals. Recessed glass catches
   // shadows from the soffit, the jambs and projecting frame.
-  pane(a,l,y,Y,0,c);pane(h,b,y,Y,0,c);
-  pane(l,h,y,sill,0,c);pane(l,h,head,Y,0,c);
   side(l,sill,head,inset,0,soffit,true);
   side(h,sill,head,inset,0,soffit,false);
   flat(l,h,head,inset,0,soffit,false);
@@ -220,15 +218,24 @@ function elevation(e,site,env,edge){
     const s=(a+b)*.5+(narrow?.463*Math.sign(j-mid):0);
     const funing=site.funing&&front,d=e.projectDepth[j];
     const stack=front&&!door&&(funing?outer:!outer)&&d>=1.25;
-    for(let k=0;k<floors;k++){
-      const y=base+3.1*k,Y=y+3.1,seed=wallSeed(bi,edge,j*4+k);
-      if(!e.exposed[j]||door&&!k){pane(a,b,y,Y,0,c);continue}
-      const top=k===floors-1,wide=stack||!front&&j===mid;
-      const socket=narrow?.506:door?(site.park?.565:site.nursery?.233:.38):wide?Math.min(1.45,w*.406):funing?w*.45:w*.30;
-      const tall=door&&site.continuous&&!site.park;
+    // The window width repeats up each bay. Keep a single strip of
+    // plaster on each side and one spandrel between successive openings.
+    const wide=stack||!front&&j===mid;
+    const socket=narrow?.506:door?(site.park?.565:site.nursery?.233:.38):wide?Math.min(1.45,w*.406):funing?w*.45:w*.30;
+    const tall=door&&site.continuous&&!site.park;
+    const l=s-socket,h=s+socket;
+    let lower=base;
+    if(e.exposed[j]){
+      pane(a,l,base,cap,0,c);pane(h,b,base,cap,0,c);
+    }else pane(a,b,base,cap,0,c);
+    for(let k=door?1:0;e.exposed[j]&&k<floors;k++){
+      const y=base+3.1*k,Y=y+3.1,seed=wallSeed(bi,edge,j*4+k),top=k===floors-1;
       const sill=y+(door?(site.park?.957:tall?.045:.58):wide?.17:funing?.68:.81);
       const head=y+(door?(site.park?2.121:tall?3.055:2.46):wide?2.61:funing?2.11:2.49);
-      opening(f,{a,b,y,Y,l:s-socket,h:s+socket,head,sill,c,r,seed,wide,stair:door});
+      pane(l,h,lower,sill,0,c);
+      lower=head;
+      if(top)pane(l,h,head,cap,0,c);
+      opening(f,{l,h,head,sill,r,seed,wide,stair:door});
       if(door){
         for(const sign of [-1,1]){
           const pos=s+sign*(socket+.26);
