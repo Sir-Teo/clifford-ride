@@ -16,7 +16,7 @@ for(const compact of [false,true])test('First Street parking stays inside the sh
   assert.equal(cars.length,17);
   assert.equal(walls.length,6);
   assert.equal(buffers.paint.ni,54*12+33*6);
-  assert.ok(Object.values(buffers).reduce((n,b)=>n+b.ni/3,0)<=(compact?1080:1310));
+  assert.ok(Object.values(buffers).reduce((n,b)=>n+b.ni/3,0)<=(compact?1052:1280));
   for(const {P,nv} of Object.values(buffers))for(let i=0;i<nv;i++){
     const x=P[i*3],z=P[i*3+2];
     assert.ok(W.inside(estate,x,z)&&!ponds.some(p=>W.inside(p,x,z)));
@@ -25,6 +25,23 @@ for(const compact of [false,true])test('First Street parking stays inside the sh
       if(d>4.18)assert.ok(Math.abs(P[i*3+1]-W.ground(x,z)-southBayLift(x,z))<.001);
     }
   }
+  // Sample along the longer edging faces. They must stay buried at
+  // their foot, sit above the path at their rim and close both ends.
+  const {P,nv}=buffers.pave;
+  let returns=0;
+  for(let i=0;i<nv*3;i+=12){
+    const [x,y,z,X,Y,Z]=P.subarray(i,i+6);
+    if(Math.abs(y-W.ground(x,z)-southBayLift(x,z))<.001)continue;
+    if(x===X)returns++;
+    for(let j=0;j<=16;j++){
+      const t=j/16,u=x+(X-x)*t,v=z+(Z-z)*t;
+      const foot=y+(Y-y)*t-W.ground(u,v)-southBayLift(u,v);
+      const rim=foot+P[i+10]-y;
+      assert.ok(foot<0&&rim>.11&&rim<.17);
+      assert.ok(Math.abs(v-axis(u)-11.94)>1);
+    }
+  }
+  assert.equal(returns,walls.length*2);
   for(const {x,z} of cars){
     const d=z-axis(x);
     assert.ok(d-2.6>4.25&&d+2.6<10||d-2.6>13.85);

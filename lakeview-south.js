@@ -58,21 +58,25 @@ export function southBays(W,compact){
       const l=a+.22,r=b-.22;
       walls.push([l,axis(l)+d,r,axis(r)+d]);
       const m=buf('hedge',mid,861),c=lin(d<11?'#809151':'#768646');
-      const steps=Math.ceil((r-l)/4);
+      // The pale edge around the beds is visible from above. Estimate
+      // a low stone border, sinking its foot below the local crossfall.
+      const edge=buf('pave',mid,861);
+      function side(x,z,X,Z,normal,len){
+        const base=at(x,z,.14),end=at(X,Z,.14);
+        edge.quad(at(x,z,-.04),at(X,Z,-.04),end,base,normal,
+          [[0,0],[len*.29,0],[len*.29,.052],[0,.052]],cream);
+        m.quad(base,end,at(X,Z,.414),at(x,z,.414),normal,
+          [[0,0],[len,0],[len,.274],[0,.274]],c);
+      }
+      const steps=Math.ceil((r-l)/8);
       for(let i=0;i<steps;i++){
         const u=l+(r-l)*i/steps,v=l+(r-l)*(i+1)/steps;
         flat(m,u,v,d-.39,d+.39,c,.414);
-        for(const s of [-1,1]){
-          const z=d+s*.39,x=s===1?u:v,y=s===1?v:u;
-          m.quad(at(x,z,0),at(y,z,0),at(y,z,.414),at(x,z,.414),
-            [0,0,s],[[0,0],[v-u,0],[v-u,.414],[0,.414]],c);
-        }
+        side(u,d+.39,v,d+.39,[0,0,1],v-u);
+        side(v,d-.39,u,d-.39,[0,0,-1],v-u);
       }
-      for(const x of [l,r]){
-        const s=x===l?-1:1,p=d-.39*s,q=d+.39*s;
-        m.quad(at(x,p,0),at(x,p,.414),at(x,q,.414),at(x,q,0),
-          [s,0,0],[[0,0],[0,.414],[.78,.414],[.78,0]],c);
-      }
+      side(l,d-.39,l,d+.39,[-1,0,0],.78);
+      side(r,d+.39,r,d-.39,[1,0,0],.78);
     }
   }
   // Tessellate the falling surface in bands. No kerb cuts through the

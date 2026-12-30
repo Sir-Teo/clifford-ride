@@ -27,3 +27,18 @@ Run CANOPY_ONLY=1 node tests/orbit-instances.cjs with and without WEBKIT=1 to co
 | Full | Reused | 8,304,437 → 8,172,053 | 2,095 → 2,081 |
 | Compact | Refreshed | 2,407,929 → 2,162,309 | 1,052 → 1,037 |
 | Compact | Reused | 1,949,507 → 1,771,603 | 926 → 917 |
+
+## Dense street geometry
+
+The compact renderer now uses a 32 × 32 grid for opaque static batches above 90,000 indices. The terrain, trim, transparent surfaces and full renderer keep their previous partitions. Extra bounding boxes trade memory and visibility checks for less geometry submitted to the GPU. The two-byte bin IDs borrow the byte workspace, keeping them separate from 16-bit mesh indices during sorting.
+
+Starting at [the avenue](../index.html#survey/-136/854/0/-7/64/2.18), compact WebKit at 390 × 844 took five 50 ms ticks with the animation loop stopped, then rendered four frames turning the camera by 0.4 radians each time. The comparison substituted only static-range.js from 98d9333.
+
+| Turn in radians | Previous triangles | New triangles | Previous calls | New calls |
+| --- | ---: | ---: | ---: | ---: |
+| 0 | 1,144,108 | 1,103,189 | 660 | 662 |
+| 0.4 | 855,176 | 784,455 | 470 | 474 |
+| 0.8 | 840,533 | 782,401 | 452 | 449 |
+| 1.2 | 817,775 | 803,695 | 373 | 372 |
+
+The first three frame checksums matched. The last differed at one pixel (54, 372 from the top left). The [WebGL fixture](../tests/static-range.cjs) matched every pixel including shadows at six angles in both partition modes. Physical device frame times remain unmeasured.

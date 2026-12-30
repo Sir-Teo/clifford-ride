@@ -306,3 +306,31 @@ test('full street detail extends beyond compact range and preserves distant roof
     assert.equal(visible(0),!reach);
   }
 });
+
+test('dense compact batches retain winding and all 1024 bins while reusing index scratch',()=>{
+  const work={};
+  for(const Type of [Uint16Array,Uint32Array,Uint16Array]){
+    const g=new T.BufferGeometry(),points=[],indices=[];
+    for(let i=0;i<1024;i++){
+      const x=i%32,z=i>>5,k=i*3;
+      points.push(x,0,z,x+.1,0,z,x,0,z+.1);
+      for(let j=0;j<32;j++)indices.push(k,k+1,k+2);
+    }
+    g.setAttribute('position',new T.Float32BufferAttribute(points,3));
+    g.setIndex(new T.BufferAttribute(new Type(indices),1));
+    g.computeBoundingBox();
+    staticRange(new T.Mesh(g,new T.MeshBasicMaterial()),'plain',work,true);
+    const seen=new Set(),out=g.index.array;
+    for(let i=0;i<out.length;i+=96){
+      const k=out[i];
+      assert.equal(k%3,0);
+      for(let j=0;j<96;j++)assert.equal(out[i+j],k+j%3);
+      if(i){
+        const last=out[i-96]*3;
+        assert.equal(Math.abs(points[k*3]-points[last])+Math.abs(points[k*3+2]-points[last+2]),1);
+      }
+      seen.add(k);
+    }
+    assert.equal(seen.size,1024);
+  }
+});

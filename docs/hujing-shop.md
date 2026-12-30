@@ -51,3 +51,9 @@ At the linked view the desktop scene recorded 712 draw calls both times and the 
 Folding the eaves down from the existing roof skins saves 16 triangles including the two new bars. The shelter, strip and signs now total 458 triangles. The [walk from the parking gap](../tests/hujing-shelter.cjs) passed in Chromium and mobile WebKit, covering 26.40 m out and back with a maximum height change of 6.27 cm.
 
 At the linked view the desktop frame went from 5,117,066 to 5,117,050 triangles at 1,263 calls. The repeated compact comparison went from 2,337,240 triangles and 1,248 calls to 2,337,128 and 1,247. These measure the whole scene. Only the 16-triangle geometry reduction is attributable to the shelter with certainty. The module grew by 95 bytes under gzip level 9.
+
+### Notice case at eye level
+
+[Stand beside the reader](../index.html#survey/-81.91/126.73/53/0/56/1.52). Above the parked car in the [2017 bend view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705030952398119B&from=PC), a pale cap extends beyond the dark inset around the notices. The [west view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705030948132659B&from=PC) confirms its position relative to the shelter. The trim widths and abstract print lines are estimated. No wording was legible.
+
+The case adds 36 triangles in the existing batch and 256 compressed bytes. The desktop view held at 1,371 calls. Compact varied from 606 to 607 calls across the scene. The 26.40 m shelter walk still passes both profiles with a maximum step of 6.27 cm. The daytime visitor positions and the walk between the planting and the steps are inferred. [The visitor check](../tests/hujing-people.cjs) samples the walk and both sidesteps.

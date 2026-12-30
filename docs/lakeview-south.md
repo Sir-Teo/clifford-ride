@@ -20,8 +20,11 @@ The [first row](../lakeview-south.js) stays inside the estate polygon, outside b
 
 The court has 22 estimated bays against the hedge and nine at the back. Six cars represent the two groups. The model follows the existing street axis and ends at x −78 and 39, fitting the southern edge inside the estate polygon and clear of the mapped pond. The two openings connect to each other in the ride. Their precise widths, driving permissions, paint, slope, planting, car colours and occupancy are unverified. The game reuses the existing trees and shifts displaced trunks to the planted edge.
 
-The [drive](../tests/lakeview-south-drive.cjs) covers 116.70 m from 湖景一街 through the wider gap to the rear aisle, returning through the east gap and back onto the street. It keeps the parked cars solid and disables moving traffic. The [walk](../tests/lakeview-south-walk.cjs) covers 484.72 m between the three front banks, the rear rows and the street. Both runs passed in desktop Chromium and compact WebKit. The combined aprons use 1,308 triangles on desktop and 1,080 on mobile before car instances. The new court uses existing materials.
+The [drive](../tests/lakeview-south-drive.cjs) covers 116.70 m from 湖景一街 through the wider gap to the rear aisle, returning through the east gap and back onto the street. It keeps the parked cars solid and disables moving traffic. The [walk](../tests/lakeview-south-walk.cjs) covers 484.72 m between the three front banks, the rear rows and the street. Both runs passed in desktop Chromium and compact WebKit. The combined aprons use 1,280 triangles on desktop and 1,052 on mobile before car instances. The new court uses existing materials.
 
 The [six-car test](../tests/lakeview-south-cars.cjs) walks 509 m and drives 604 m in one session. In both browsers the player boarded each car from the aisle, drove through the west opening and got out on 湖景一街. Previously driven cars stayed in place. Moving traffic was disabled.
 
 Three daytime walkers use separate stretches of the paved strip between the beds. These are simulated visitors. The position of the beds constrains their routes and leaves both driving gaps open.
+
+
+The pale outline beside the dark strips on the middle and east aerial tiles is modelled as a low stone edge along six planted beds. The 14 cm height and material are inferred. Longer straight faces save 28 triangles overall, including the new edging. The [grade test](../tests/lakeview-south.test.mjs) checks the join with the pavement and both returns.

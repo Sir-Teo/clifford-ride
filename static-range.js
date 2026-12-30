@@ -29,32 +29,41 @@ function updateView(camera,view){
 // A 16 × 16 Hilbert traversal keeps every consecutive pair of bins
 // edge-adjacent, including the boundaries of the 4 × 4 terrain tiles.
 // Compute it once. Each triangle needs just one lookup during upload.
-const curve=new Uint8Array(256);
-for(let z=0;z<16;z++)for(let x=0;x<16;x++){
-  let a=z,b=x,order=0;
-  for(let step=8;step;step>>=1){
-    const u=a&step?1:0,v=b&step?1:0;
-    order+=step*step*((3*u)^v);
-    // Enter and leave the two outer quadrants along the other axis.
-    if(!v){
-      const t=a;
-      a=u?15-b:b;
-      b=u?15-t:t;
+function hilbert(size){
+  const curve=new Uint16Array(size*size);
+  for(let z=0;z<size;z++)for(let x=0;x<size;x++){
+    let a=z,b=x,order=0;
+    for(let step=size/2;step;step>>=1){
+      const u=a&step?1:0,v=b&step?1:0;
+      order+=step*step*((3*u)^v);
+      // Enter and leave the two outer quadrants along the other axis.
+      if(!v){
+        const t=a;
+        a=u?size-1-b:b;
+        b=u?size-1-t:t;
+      }
     }
+    curve[x+size*z]=order;
   }
-  curve[x+16*z]=order;
+  return curve;
 }
+const normalBins=hilbert(16),fineBins=hilbert(32);
 
-function partition(geometry,work,shift=0) {
+function partition(geometry,work,shift=0,fine=false) {
+  const size=fine?32:16,curve=fine?fineBins:normalBins;
   const index = geometry.index.array, points = geometry.attributes.position.array;
   const {min,max} = geometry.boundingBox;
-  const sx = 15.999 / (max.x - min.x || 1), sz = 15.999 / (max.z - min.z || 1);
-  const ids = workArray(work,Uint8Array,index.length/3), counts = new Uint32Array(256);
+  const sx = (size-.001) / (max.x - min.x || 1), sz = (size-.001) / (max.z - min.z || 1);
+  // Keep bin IDs in the byte workspace. The sorted index below can
+  // simultaneously occupy either the 16-bit or 32-bit workspace.
+  const bytes=workArray(work,Uint8Array,index.length/3*(fine?2:1));
+  const ids=fine?new Uint16Array(bytes.buffer,bytes.byteOffset,index.length/3):bytes;
+  const counts=new Uint32Array(curve.length>>shift);
   const bounds = [];
   for (let i=0; i<index.length; i+=3) {
     const a=index[i]*3;
     const x=(points[a]-min.x)*sx|0, z=(points[a+2]-min.z)*sz|0;
-    const bin=curve[x+16*z]>>shift;
+    const bin=curve[x+size*z]>>shift;
     ids[i/3]=bin;
     counts[bin]+=3;
     // The first corner chooses a bin. All three corners determine its bounds.
@@ -110,7 +119,7 @@ export function staticRange(mesh,name,work,compact=false) {
   // below 2k triangles, or where blending depends on primitive order.
   if(count<3000)return;
   const bounds=geometry.boundingBox.clone().expandByScalar(.01);
-  const parts=material.transparent || count<6000?null:partition(geometry,work);
+  const parts=material.transparent || count<6000?null:partition(geometry,work,0,compact&&count>90000);
   const reach=fineLeaves.has(name)?(compact?170:212):
     closeFoliage.has(name)?(compact?255:510):
     name==='shopProduce'?445:

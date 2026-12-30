@@ -91,14 +91,25 @@ export function hujingShelter(W){
     const p=(s,t)=>[x-.775-d,y+v+t,z-2+u+s];
     paper.quad(p(0,0),p(w,0),p(w,h),p(0,h),[-1,0,0],uv,lin(c));
   }
-  sheet(0,-.59,.69,1.18,.805,'#957a61');
-  sheet(.005,-.55,1.187,1.08,.283,'#51678d');
-  sheet(.005,.304,.941,.226,.246,'#52688d');
-  sheet(.011,-.161,.919,.465,.526,'#bcc6da');
-  sheet(.016,-.499,.767,.375,.542,'#c3d3ba');
-  sheet(.021,-.421,1.101,.261,.102,'#65876c');
-  for(let i=0;i<4;i++)sheet(.021,-.45,.836+i*.053,i?.288:.205,.014,'#476452');
-  for(let i=0;i<2;i++)sheet(.016,-.085,1.26+i*.068,.296,.016,'#5f768b');
+  // The pale overhanging cap and dark reveal are clearest in 4_1 from
+  // 09004800011705030952398119B. Suggest print without inventing text.
+  sheet(0,-.633,.646,1.266,.89,'#253639');
+  sheet(.005,-.59,.69,1.18,.805,'#957a61');
+  for(const u of [-.65,.615])sheet(.005,u,.634,.035,.91,frame);
+  sheet(.011,-.67,1.51,1.34,.057,frame);
+  sheet(.011,-.643,.635,1.286,.03,iron);
+  sheet(.011,-.55,1.187,1.08,.283,'#51678d');
+  sheet(.011,.304,.941,.226,.246,'#52688d');
+  for(const u of [-.51,.342]){
+    sheet(.016,u,1.401,u<0?.288:.155,.034,'#bdcbd7');
+    for(let i=0;i<3;i++)sheet(.016,u,1.253+i*.04,u<0?.243:.134,.01,'#889ebc');
+  }
+  sheet(.016,-.161,.919,.465,.526,'#bcc6da');
+  sheet(.021,-.499,.767,.375,.542,'#c3d3ba');
+  sheet(.027,-.421,1.101,.261,.102,'#65876c');
+  for(let i=0;i<4;i++)sheet(.027,-.45,.836+i*.053,i?.288:.205,.014,'#476452');
+  for(let i=0;i<2;i++)sheet(.021,-.085,1.26+i*.068,.296,.016,'#5f768b');
+  for(let i=0;i<5;i++)sheet(.021,-.085,.98+i*.048,i?.345:.224,.011,'#8395ac');
 
   // The eaves follow the roof edge. Offset the underside so that the
   // two double-sided sheets never compete for the same depth.

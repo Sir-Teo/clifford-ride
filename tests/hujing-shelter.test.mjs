@@ -51,7 +51,7 @@ test('two pairs of posts leave a clear path between cars and shop',()=>{
     if(Math.abs(x+79)<1&&Math.abs(z-127)<2&&Math.abs(z-127)>1.7)canopy.push(y-top);
   }
   assert.ok(Math.min(...canopy)>2.18&&Math.max(...canopy)>2.63);
-  assert.ok((metal.ni+lane.ni+paper.ni)/3+12*boxes.length+signs.length*2<=458);
+  assert.ok((metal.ni+lane.ni+paper.ni)/3+12*boxes.length+signs.length*2<=494);
 });
 
 test('the rolled cover has separated skins, two silver seams and a clear walk beneath',()=>{
@@ -71,16 +71,17 @@ test('the rolled cover has separated skins, two silver seams and a clear walk be
   }
 });
 
-test('the west notice sheets stay within the freestanding frame and clear its metal backing',()=>{
+test('the capped west notice case clears the reader and the metal backing',()=>{
   const base=W.ground(-79,127)+.14;
-  assert.equal(paper.ni/3,24);
+  assert.equal(paper.ni/3,60);
   const depths=new Set();
   for(let i=0;i<paper.nv;i++){
     const [x,y,z]=paper.P.slice(3*i,3*i+3);
-    assert.ok(x< -79.77&&x> -79.8&&Math.abs(z-125)<.6&&y-base>.68&&y-base<1.5);
+    assert.ok(x< -79.77&&x> -79.805&&Math.abs(z-125)<.671&&y-base>.62&&y-base<1.57);
+    if(y-base<1.5)assert.ok(Math.abs(z-125)<.655);
     depths.add(Math.round(x*1000));
   }
-  assert.equal(depths.size,5);
+  assert.equal(depths.size,6);
 });
 
 test('both end ties meet the posts and the centre sheet overlaps the blue backing',()=>{
@@ -95,5 +96,6 @@ test('both end ties meet the posts and the centre sheet overlaps the blue backin
   for(const end of [-1,1])for(const side of [-1,1]){
     assert.ok(has(metal,side*.4,1.94,end*1.53)&&has(metal,side*.4,2.01,end*1.53));
   }
-  assert.ok(has(paper,-.786,.919,-2.161)&&has(paper,-.786,1.445,-1.696));
+  assert.ok(has(paper,-.791,.919,-2.161)&&has(paper,-.791,1.445,-1.696));
+  for(const s of [-1,1])assert.ok(has(paper,-.786,1.567,-2+s*.67));
 });
