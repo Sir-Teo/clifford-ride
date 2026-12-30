@@ -33,7 +33,39 @@ export function fanPlants(items){
   }
 }
 
+// 2 May 2017, two cameras on 环湖南路. A diamond sits above the
+// bilingual panel at the parking end of the bed. Its small print is lost.
+function washroomMarker({ground,box,solid,sign}){
+  const x=518.47,z=861.53,y=ground(x,z),blue='#253c68';
+  box('metal',x,y-.12,z,.084,2.71,.084,blue);
+  box('metal',x,y+1.55,z,.84,.72,.077,blue);
+  solid(x,z,.122,.122);
+  sign?.('',x,y+2.105,z+.052,0,.84,1.11,{glow:0,pixelsPerMetre:175,draw(g,w,h){
+    g.save();g.scale(w/84,h/111);
+    g.fillStyle=blue;
+    g.beginPath();g.moveTo(42,0);g.lineTo(63,21);g.lineTo(42,42);g.lineTo(21,21);g.fill();
+    g.fillRect(0,39,84,72);
+    g.fillStyle='#267b85';
+    g.fillRect(2,48,80,48);
+    g.save();g.translate(42,21);g.rotate(Math.PI/4);g.fillRect(-12,-12,24,24);g.restore();
+    g.fillStyle='#e7efe7';g.textAlign='left';g.textBaseline='middle';
+    g.font='bold 13px sans-serif';g.fillText('洗手间',7,61);
+    g.font='8px sans-serif';g.fillText('Restrooms',7,74);
+    g.fillRect(34,20,16,2);g.fillRect(39,25,6,2);
+    for(const u of [59,70]){
+      g.beginPath();g.arc(u,57,2.6,0,Math.PI*2);g.fill();
+      g.fillRect(u-3,61,6,9);g.fillRect(u-3,70,2.3,7);g.fillRect(u+.7,70,2.3,7);
+      if(u===70){g.beginPath();g.moveTo(u,60);g.lineTo(u-5,72);g.lineTo(u+5,72);g.fill()}
+    }
+    g.fillStyle=blue;g.beginPath();g.arc(42,95,11,0,Math.PI*2);g.fill();
+    g.strokeStyle='#e7efe7';g.lineWidth=2;
+    g.beginPath();g.moveTo(42,102);g.lineTo(42,89);g.moveTo(36,95);g.lineTo(42,89);g.lineTo(48,95);g.stroke();
+    g.restore();
+  }});
+}
+
 export function lakeForecourt(site){
+  washroomMarker(site);
   const {ground,buf,lin,mats,box,solid,items}=site;
   const lights=[],lamp=shoreLamp(site,lights);
   lamp(493,857.1);

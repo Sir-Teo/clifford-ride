@@ -153,5 +153,26 @@ test('the two pedals face the road and the hydrant and hedge stay behind the bin
   // plus the hydrant, tablet, bins and hedge, before distance culling.
   const fixtures=boxes.filter(b=>b[4]!==1.056); // exclude the unchanged parking stops
   const previous=8*216+11*12+9*4; // posts, boxes and the nine-sided sign pole
-  assert.ok(fixtures.length*12+rods.reduce((s,r)=>s+4*r[7],0)<=previous-208);
+  assert.ok(8*6*6*2+fixtures.length*12+rods.reduce((s,r)=>s+4*r[7],0)<=previous-208);
+});
+
+test('hood on the west lawn stands clear of the driveway and all four plinth corners meet the slope',()=>{
+  const boxes=[],rods=[],walls=[];
+  xiaofengStreet({...W,buf:()=>new W.Buf(),sign:()=>{},box:(...p)=>boxes.push(p),
+    cyl:(...p)=>rods.push(p),solid:(...p)=>walls.push(p)});
+  const [,x,y,z,w,h,d]=boxes.find(b=>b[7]==='#786d5f');
+  for(const X of [x-w/2,x+w/2])for(const Z of [z-d/2,z+d/2]){
+    assert.equal(benchLift(X,Z),.171);
+    assert.ok(ground(X,Z)+.171<y+h&&ground(X,Z)+.171>y);
+    clear(X,Z,.4);
+  }
+  const stack=rods.filter(p=>p[1]===x&&p[3]===z);
+  assert.equal(stack.length,4);
+  let top=y+h;
+  for(const part of stack){
+    assert.ok(Math.abs(part[2]-top)<1e-6);
+    top+=part[5];
+  }
+  assert.ok(stack[2][4]>stack[0][4]&&stack[2][8]<stack[1][4]);
+  assert.ok(walls.some(b=>b[0]===x&&b[1]===z&&b[2]>stack[0][4]*2));
 });

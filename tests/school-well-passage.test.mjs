@@ -53,6 +53,12 @@ for(const compact of [false,true])test('Open south gallery, fifth-floor doorway 
   for(const x of [-3.12,3.12])
     walk(lobby.floors[0],0,12.47,[x,12.47],[x,9.96],[x,12.47],[0,12.47]);
   assert.ok(!lobby.floors[0].safe(0,10.46));
+  // Both seat arms show paired rails before the recessed upholstery.
+  const seats=lobby.scene.children.filter(m=>m.isMesh);
+  for(const x of [-3.772,3.772])for(const y of [.295,.588]){
+    const ray=new Raycaster(new Vector3(x,y,13.68),new Vector3(0,0,-1),0,.047);
+    assert.ok(ray.intersectObjects(seats,false).length);
+  }
   const batches=[...meshes,...lobby.scene.children.filter(m=>m.isMesh)];
   assert.ok(batches.length<=15);
   assert.ok(batches.reduce((n,m)=>n+m.geometry.index.count/3,0)<26000);

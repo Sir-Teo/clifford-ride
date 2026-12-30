@@ -1,6 +1,7 @@
 const assert=require('node:assert/strict');
 require('./drive-fixture.cjs')('bike/-645/362/0',[async(p,q)=>{
-  const summary=await p.evaluate(async()=>{
+  const triples=process.argv.includes('--three');
+  const summary=await p.evaluate(async triples=>{
     const {roads,at}=await import('./world.js');
     const {roadFollower}=await import('./follower.js');
     const {resetTurns,turnSpeed}=await import('./traffic-turns.js');
@@ -24,14 +25,20 @@ require('./drive-fixture.cjs')('bike/-645/362/0',[async(p,q)=>{
     const routes={A:[side,1,main,1],B:[side,1,main,-1],C:[main,1,side,-1],D:[main,-1,side,-1],
       E:[main,1,main,1],F:[main,-1,main,-1]};
     const mark=r=>r===main?junction:r.len;
-    for(const pair of ['AD','AF','BC','BD','BE','BF','CD','CF','ED','EF'])
-    for(const wet of [0,1])for(const swap of [0,1])for(let mask=0;mask<4;mask++)for(const offset of [-10,-5,0,5,10]){
+    const paths=triples?['ACD','ACF','AED','AEF','BCD','BCF','BED','BEF']:
+      ['AD','AF','BC','BD','BE','BF','CD','CF','ED','EF'];
+    // The compact fleet can supply two coaches. Offset each approach
+    // independently so the turning tail encounters a stopped queue.
+    const starts=triples?[[0,0,0],[9,-8,0],[-8,0,9],[0,9,-8],[-9,-9,9],[-9,9,-9]]:
+      [-10,-5,0,5,10].map(n=>[0,n]);
+    for(const pair of paths)for(const wet of [0,1])for(const swap of [0,1])
+    for(let mask=0;mask<(triples?7:4);mask++)for(const offset of starts){
       veh.length=0;
       ride.setRain(!!wet);ride.weather.wet.value=wet;
-      const order=[];
-      for(let k=0;k<2;k++){
+      const order=[],used=[0,0];
+      for(let k=0;k<pair.length;k++){
         const key=pair[k],[r,dir,out,heading]=routes[key];
-        const f=pools[mask>>k&1][k],d=mark(r)-dir*(29+offset*k),[,,u,v]=at(r,d),sp=f.bus?7:9;
+        const type=mask>>k&1,f=pools[type][used[type]++],d=mark(r)-dir*(29+offset[k]),[,,u,v]=at(r,d),sp=f.bus?7:9;
         Object.assign(f,{r,d,dir,h:Math.atan2(dir*u,dir*v),sp,v:sp,x:null,z:null,braking:0,wait:0});
         resetTurns(f);
         // The follower scans shared vertices in survey order even
@@ -47,7 +54,7 @@ require('./drive-fixture.cjs')('bike/-645/362/0',[async(p,q)=>{
       for(;j<1200;j++){
         tick(.05);
         const bodies=order.map(f=>({x:f.x,z:f.z,h:f.h,l:f.bus?5.3:2.5,w:f.bus?1.25:1.01}));
-        const g=gap(...bodies);
+        const [a,b,c]=bodies,g=c?Math.min(gap(a,b),gap(b,c),gap(a,c)):gap(a,b);
         if(g<meeting){meeting=g;closest=order.map(state)}
         for(const f of bodies)for(const t of row)if(Math.abs(f.x-t.x)<11&&Math.abs(f.z-t.z)<11)parked=Math.min(parked,gap(f,t));
         if(order.every((f,k)=>{const [,,r,dir]=routes[pair[k]];return f.r===r&&f.dir===dir&&(f.d-mark(r))*dir>20}))break;
@@ -57,8 +64,8 @@ require('./drive-fixture.cjs')('bike/-645/362/0',[async(p,q)=>{
     ride.render();
     if(ride.R.getContext().getError())throw Error('WebGL');
     return results;
-  });
-  assert.equal(summary.length,800);
+  },triples);
+  assert.equal(summary.length,triples?1344:800);
   const bad=summary.filter(r=>r.j===1200||r.meeting<=.05||r.parked!=null&&r.parked<=.05);
   assert.equal(bad.length,0,JSON.stringify(bad.slice(0,2)));
   console.log(q,summary.length,Math.max(...summary.map(r=>r.j)),Math.min(...summary.map(r=>r.meeting)),Math.min(...summary.map(r=>r.parked??Infinity)));

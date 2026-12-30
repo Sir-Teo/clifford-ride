@@ -238,3 +238,40 @@ test('traffic packs interior holes without reassigning selectable simulation row
   update();check([0,1,2,3]);
   assert.deepEqual([...plate.array],[11,22,57,44]);
 });
+
+test('moving batches share one projection until the lens, pose or shadow pass changes',()=>{
+  const cam=new T.PerspectiveCamera(30,1,.1,200);
+  const sun=new T.OrthographicCamera(-2,2,2,-2,1,60);
+  const batch=Array.from({length:12},()=>{
+    const m=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),1);
+    m.setMatrixAt(0,new T.Matrix4().makeTranslation(12,0,-20));
+    trafficRange(m);
+    return m;
+  });
+  const original=T.Frustum.prototype.setFromProjectionMatrix;
+  let builds=0;
+  T.Frustum.prototype.setFromProjectionMatrix=function(...args){
+    builds++;
+    return original.apply(this,args);
+  };
+  function pass(expected,shadow=false){
+    for(const m of batch){
+      if(shadow)m.onBeforeShadow(null,m,cam,sun);
+      else m.onBeforeRender(null,null,cam);
+      assert.equal(m.count,expected);
+      if(shadow)m.onAfterShadow();
+      else m.onAfterRender();
+      assert.equal(m.count,1);
+    }
+  }
+  try{
+    pass(0);
+    cam.fov=90;cam.updateProjectionMatrix();
+    pass(1);
+    pass(0,true);
+    pass(1);
+    cam.position.x=-40;cam.updateMatrixWorld();
+    pass(0);
+    assert.equal(builds,5);
+  }finally{T.Frustum.prototype.setFromProjectionMatrix=original}
+});

@@ -49,8 +49,9 @@ function lobby(W){
   const b=(...args)=>W.box('plain',...args);
   b(0,-.126,8.41,8.61,.13,11.66,'#e4ded1');
   b(0,3.279,7.591,8.66,.137,10.12,'#edece8');
-  for(let i=0;i<19;i++)b(0,.004,2.77+i*.625,8.6,.002,.009,'#b9ae9e');
-  for(let i=-6;i<=6;i++)b(i*.626,.004,8.41,.009,.002,11.65,'#b9ae9e');
+  // Only the top of each two-millimetre grout strip is visible.
+  for(let i=0;i<19;i++)W.plane('plain',0,.006,2.77+i*.625,8.6,.009,'#b9ae9e');
+  for(let i=-6;i<=6;i++)W.plane('plain',i*.626,.006,8.41,.009,11.65,'#b9ae9e');
   for(const s of [-1,1]){
     b(4.362*s,0,7.651,.129,3.32,10.1,'#ecece6');
     b(4.282*s,0,7.614,.044,1.046,10.04,'#bca189');

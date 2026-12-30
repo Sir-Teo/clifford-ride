@@ -13,7 +13,8 @@ test('west checkpoint includes both exits and excludes distant traffic',()=>{
   const away=vehicle(side,main,12);
   away.plan.next.dir=-1;
   assert.ok(westApproach(away));
-  assert.ok(westYield(vehicle(main,side,17),away)<3);
+  assert.equal(westYield(vehicle(main,side,22),away),0);
+  assert.equal(westYield(vehicle(main,side,17),away),Infinity);
 });
 
 test('the incoming driver waits only if the departing driver cannot stop',()=>{
@@ -30,7 +31,7 @@ test('the incoming driver waits only if the departing driver cannot stop',()=>{
 });
 
 test('the tail still occupies the turn after changing roads',()=>{
-  for(const [r,target,left] of [[main,side,14],[side,main,18]]){
+  for(const [r,target,left] of [[main,side,22],[side,main,18]]){
     const f=vehicle(r,target,left);
     const other={r,bend:{r:target}};
     assert.equal(westYield(f,other),0);
@@ -80,4 +81,17 @@ test('opposite through lanes stay open while crossing turns wait',()=>{
   b.d=118;
   assert.ok(westYield(a,b)<13);
   assert.equal(westYield(b,a),Infinity);
+});
+
+test('braking beyond the waiting line does not commit both turns',()=>{
+  const a=vehicle(main,side,23),b=vehicle(main,side,-19);
+  b.dir=-1;
+  assert.equal(westYield(a,b),.88);
+  assert.equal(westYield(b,a),Infinity);
+  a.d=79;
+  assert.equal(westYield(a,b),Infinity);
+  assert.equal(westYield(b,a),0);
+  b.d=123;
+  assert.equal(westYield(a,b),Infinity);
+  assert.equal(westYield(b,a),3*.88);
 });

@@ -1,0 +1,5 @@
+# Comparing dishes on 鸿福路
+
+Walk [towards 吴系包饺掂](../index.html#bike/323/-618.5/0) in dry daylight. Two diners pause to talk beside the western display. The [January 2021 Baidu street view](https://map.baidu.com/@12616892.39,2612013.12,19z#panoid=09004800122101261222575725A&panotype=street&heading=6&pitch=4&l=19&tn=B_NORMAL_MAP) places the two red cabinets either side of the entrance, east of the [parking portal](wonderland-food.md). The people, gestures and visiting times are imagined. The tenant reflects the period of the source.
+
+Both use existing crowd rigs on the tiled apron. The [clearance checks](../tests/wonderland-south.test.mjs) follow each sightline to the display, check the paving height and test visibility in both quality modes. The [19.84 m walk](../tests/wuu-case-walk.cjs) approaches from the west, steps between the cabinets and continues past the terrace. Desktop Chromium and compact WebKit kept the same walker, with a maximum height change of 1.02 cm and no WebGL errors.

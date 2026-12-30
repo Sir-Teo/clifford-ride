@@ -30,3 +30,11 @@ Five parapet bands appear above the planting when the camera tilts up. The model
 The ground-floor opening spans 8.6 m. The [fifth-floor passage](../school-cis.js) joins the court through a 1.72 m opening beside the lifts. These widths, the exact hedge plan and the route to the library are reconstruction choices. The cuts between shots leave the locations of the lifts and the [locker gallery](school-lockers.md) uncertain. Visitors can walk on the first and fifth floors. The planted court and other storeys are visible from the galleries.
 
 The [passage checks](../tests/school-well-passage.test.mjs) trace both sides of the display, test each opening from both directions and check access to both lift pads. The [room](../school-well.js) uses original geometry and artwork. No frames, voices or soundtrack are included.
+
+### Looking past the class display
+
+The [2019 film at 03:34](https://www.bilibili.com/video/BV1w4411K7jb/?t=214) shows a bright patch and two fine vertical lines over the middle of the portraits at 03:34.10–.15. The [lobby](../index.html#school/well/5) treats these as reflections and pane edges. Their spacing is estimated. At 03:34.45–.72 paired bright bars cross the dark seat arms below the cupboards. A small pink and yellow card appears on the right column at 03:34.72–.87. Its lettering is indistinct, so the model uses a dark stroke.
+
+The [programme repost](https://www.sohu.com/a/998368717_121293471) credited to 祈福新闻中心 links the Gate 5 approach to the International programme. Its photos carry the 祈福新邨 watermark. The [division and event notes](wechat-sources.md#division-and-event-searches) explain the date difference. The 2019 view omits temporary open-day furnishings.
+
+The glass tint shares the existing portrait texture. Flat grout strips replace boxes in the entry floor. The desktop and compact display views each took 26 draws and 60,422 triangles locally, a saving of 192 triangles with the added trim.

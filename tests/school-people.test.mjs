@@ -15,7 +15,7 @@ test('plaza visitors and sports groups keep both passing sides on their own floo
   const deck=createDeck(W);
   const groups=campusWalkers(W.ground,x=>x).filter(o=>o.path.day);
   assert.equal(groups.filter(o=>o.chat).length,4);
-  assert.equal(groups.filter(o=>o.path.speed).length,3);
+  assert.equal(groups.filter(o=>o.path.speed).length,5);
   for(const {path:p,deck:y} of groups){
     for(let t=0;t<(p.speed?2*p.half/p.speed:1);t+=.08){
       const {x,z,h}=p.speed?positionOnPath(p,t,{}):p;
@@ -54,5 +54,20 @@ test('low survey retains the shelter group through a transition to walking',()=>
     camera.position.set(0,10,0);
     preview();
     assert.equal(count(),0);
+  }
+});
+
+test('opposing International visitors leave the doors and drain clear, even when passing',()=>{
+  const visitors=campusWalkers(W.ground,x=>x).filter(o=>o.path.eastWest);
+  assert.equal(visitors.length,2);
+  const [a,b]=visitors.map(o=>o.path);
+  assert.ok(a.day&&b.day);
+  for(let t=0;t<2*a.half/a.speed;t+=.05){
+    const u=positionOnPath(a,t,{}),v=positionOnPath(b,t,{});
+    assert.ok(Math.hypot(u.x-v.x,u.z-v.z)>a.dodge+b.dodge+.8);
+    for(const {x,z} of [u,v]){
+      assert.ok(x+a.dodge<302.5&&x-a.dodge>281);
+      assert.ok(z-a.dodge> -320&&z+a.dodge< -309);
+    }
   }
 });

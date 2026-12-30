@@ -159,7 +159,17 @@ function paint(W,r,onlyLobby=false){
       rect(g,'#8d8176',x-9,y+49,18,2);
     }
     rect(g,'#ffffff24',210,0,176,296);rect(g,'#ffffff30',408,0,9,296);
-    if(onlyLobby)return;
+    if(onlyLobby){
+      // 03:34.15. The bright bank of windows reflects in the middle
+      // of the glass. Keep the reflections in the existing case atlas.
+      for(let j=0;j<3;j++)for(let i=0;i<4;i++)
+        rect(g,'#edfaff30',307+i*54,71+j*52,49,46);
+      for(const x of [247,510]){
+        rect(g,'#1f344760',x,0,3,298);
+        rect(g,'#ffffff83',x+3,0,2,298);
+      }
+      return;
+    }
     for(let j=0;j<5;j++){
       const x=153.6*j;
       rect(g,colors[j],x,304,154,259);
@@ -289,6 +299,11 @@ function lobby(W,r,onlyLobby=false){
   b(0,.821,10.721,3.91,1.546,.119,'#685043');
   b(0,.893,10.786,3.775,1.404,.042,silver);
   W.panel('boards',0,.924,10.812,3.708,1.351,0,cream,uv(0,0,onlyLobby?.876:1,onlyLobby?1:.389));
+  // The joint between panes runs behind the continuous metal lip.
+  for(const h of [.868,2.313]){
+    b(0,h,10.797,3.842,.024,.054,'#9d9186');
+    W.panel('plain',0,h+.014,10.826,3.81,.006,0,'#eee4d2');
+  }
   for(let k=-2;k<=2;k++)shrub(W,.68*k,0,11.194,r,.574);
   for(const d of [-1,1]){
     shrub(W,d*1.878,0,11.164,r,1.054,true);
@@ -300,14 +315,20 @@ function lobby(W,r,onlyLobby=false){
     for(const u of [-.986,.986]){
       b(x,.13,12.602+u,.624,.513,.079,'#32343d');
       for(const s of [-1,1])b(x+.273*s,.015,12.602+u,.029,.568,.034,silver);
+      // Two bright horizontal rails on the outer face of each arm.
+      for(const h of [.284,.577])b(x,h,12.602+u*1.045,.573,.021,.023,silver);
     }
     // Tall glazed cupboards flank the black seats at 03:34.67.
     b(d*4.166,0,12.602,.128,2.584,2.262,'#b8a68d');
     for(let j=-1;j<=1;j++)W.panel('plain',d*4.099,1.079,12.602+j*.713,.67,1.414,-d*pi/2,'#495456');
     b(d*4.141,0,13.714,.199,2.596,.137,'#c6b79e');
   }
-  W.panel('plain',2.249,1.698,13.581,.246,.141,0,'#bd7636');
-  W.panel('plain',2.249,1.714,13.586,.209,.055,0,'#ffcd67');
+  // 03:34.72–87. A two-tone card on the right column, offset towards
+  // the aisle. The line of small print is indistinct in both frames.
+  W.panel('plain',2.143,1.646,13.567,.244,.148,-.31,'#b27374');
+  W.panel('plain',2.141,1.658,13.572,.238,.072,-.31,'#f6cb72');
+  W.panel('plain',2.137,1.67,13.576,.185,.012,-.31,'#633f3b');
+  W.panel('plain',-2.334,2.997,13.573,.037,.03,-.25,'#4e4d48');
 }
 export function makeCisLobby(W){
   const r=random();

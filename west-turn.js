@@ -11,11 +11,14 @@ export function westApproach(f){
   return left<38&&left> -22;
 }
 
+// The long coach coming out of 1049 sweeps across the inside of the
+// bend. A driver waiting 14 m back still projects into that sweep.
+const holdLine=f=>f.dir<0?20:22;
 const turning=f=>f.plan.next?.r.i===1049;
 export function westYield(f,o){
   const out=f.r.i===1049,left=remaining(f);
   if(left<0||!o.r)return Infinity;
-  const stop=out?18:f.dir<0?20:14;
+  const stop=out?18:holdLine(f);
   if(o.bend?.r.i===(out?20:1049)&&o.r===f.r)
     return Math.max(0,(left-stop)*.88);
   if(!out&&o.bend?.r.i===20&&o.r.i===1049)
@@ -35,10 +38,13 @@ export function westYield(f,o){
     // Opposing traffic goes first when turning across its lane.
     // Keep the turning pair ordered even with simultaneous arrivals.
     const priority=turning(f)===turning(o)?f.dir>0:!turning(f);
-    if(left<stop||remaining(o)>=(o.dir<0?20:14)&&priority)return Infinity;
+    // Use the same boundaries as side traffic to avoid circular waits.
+    // Break ties even when both drivers roll past their stop lines.
+    const entered=left<holdLine(f),otherEntered=remaining(o)<holdLine(o);
+    if(entered===otherEntered?priority:entered)return Infinity;
   }else{
     const side=out?f:o,main=out?o:f;
-    const committed=remaining(side)<17+side.v*side.v/14&&remaining(main)>=(main.dir<0?20:14);
+    const committed=remaining(side)<17+side.v*side.v/14&&remaining(main)>=holdLine(main);
     if(out===committed)return Infinity;
   }
   return Math.max(0,(left-stop)*.88);

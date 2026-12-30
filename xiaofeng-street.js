@@ -7,7 +7,11 @@ const iron='#292b2b';
 function parking(W){
   const {strip,covers}=paveRows(W,benchPoint,courtRows,spacing);
   // Red-brown forecourt linking the existing glazed booth to the road.
-  strip(118.45,140.08,-9.38,-3.761,.171,'lane',[.301,.192,.151]);
+  const brick=[.301,.192,.151];
+  strip(118.45,134.82,-9.38,-3.761,.171,'lane',brick);
+  // A strip of planted ground backs the footpath west of the sign.
+  strip(134.82,140.08,-5.73,-3.761,.171,'lane',brick);
+  strip(134.82,140.08,-9.38,-5.73,.171,'lane',[.147,.245,.066]);
   // Drains and round inspection lids at the crossing and opposite row.
   covers([[119.2,2.72],[123.39,-3.13],[130.21,3.34],[153.72,2.76],[194.67,-3.099],
     [226.07,1.52],[230.42,-1.29],[235.68,1.147],[247.29,2.951]],
@@ -39,13 +43,34 @@ function entrance(W,items){
     }
     for(let x=a;x<=b;x+=.61)plant(x,z,.98);
   }
+  // Dark hood on a square plinth, west of the driveway. Its purpose
+  // cannot be resolved in the 2017 views. The wide skirt overhangs the neck.
+  {
+    const x=-633,z=854.7,y=ground(x,z)+.314;
+    box('plain',x,y-.35,z,1.07,.35,.92,'#786d5f');
+    cyl('metal',x,y,z,.279,.581,'#393d46',10);
+    cyl('metal',x,y+.581,z,.207,.105,'#202229',8);
+    cyl('metal',x,y+.686,z,.369,.233,'#555960',10,.114);
+    cyl('metal',x,y+.919,z,.114,.021,'#696a70',10,.038);
+    solid(x,z,.615,.615);
+  }
   // Round planting accents, a drop-off post and yellow corner guards.
   for(const [d,t] of [[117.914,-4.13],[140.12,-4.3],[158.94,-4.15],[159.48,-4.46],
     [229.03,4.13],[230.39,4.36],[244.92,4.29],[245.51,4.13]]){
     const [x,z]=benchPoint(d,t),y=ground(x,z)+.188;
     cyl('metal',x,y-.154,z,.133,.247,iron,7);
-    cyl('metal',x,y+.094,z,.061,.686,iron,6);
-    for(let j=0;j<3;j++)cyl('metal',x,y+.094+.226*j,z,.064,.114,'#e3ab29',6);
+    // Six bands share the outside surface. The foot and cap close
+    // both ends, so the rings need no internal faces.
+    const body=W.buf('metal',x,z);
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3,b=a+Math.PI/3;
+      const p=(t,h)=>[x+.064*Math.cos(t),y+.094+h,z+.064*Math.sin(t)];
+      const normal=[Math.cos(a+Math.PI/6),0,Math.sin(a+Math.PI/6)];
+      for(let j=0;j<6;j++){
+        const l=j*.114,h=j===5?.686:l+.114;
+        body.quad(p(a,l),p(a,h),p(b,h),p(b,l),normal,uv,W.lin(j%2?iron:'#e3ab29'));
+      }
+    }
     cyl('metal',x,y+.779,z,.071,.048,iron,6);
     solid(x,z,.149,.149);
   }

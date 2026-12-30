@@ -170,17 +170,31 @@ export function trafficRange(mesh){
   movingRange(mesh,center.length()+radius+.4);
 }
 
+// The pedestrian rigs and vehicles see the same camera in each pass.
+// Snapshot both matrices because the renderer updates them in place.
+// The planes are consumed synchronously, including on a switch to shadows.
+const movingFrustum=new T.Frustum(),combined=new T.Matrix4();
+const lens=new T.Matrix4(),eye=new T.Matrix4();
+let ready=false;
+function movingPlanes(camera){
+  if(!ready||!lens.equals(camera.projectionMatrix)||!eye.equals(camera.matrixWorldInverse)){
+    lens.copy(camera.projectionMatrix);
+    eye.copy(camera.matrixWorldInverse);
+    movingFrustum.setFromProjectionMatrix(combined.multiplyMatrices(lens,eye));
+    ready=true;
+  }
+  return movingFrustum.planes;
+}
+
 // Animated pedestrians need a radius that includes every pose. Their
 // geometry bounds only describe the neutral pose before skinning.
 export function movingRange(mesh,radius){
   const {instanceMatrix}=mesh,cut=-radius;
   let count=mesh.count;
-  const frustum=new T.Frustum(),projection=new T.Matrix4();
   function select(camera){
     count=mesh.count;
     if(!count)return;
-    const {planes}=frustum.setFromProjectionMatrix(
-      projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
+    const planes=movingPlanes(camera);
     const a=instanceMatrix.array;
     let n=count;
     while(n){

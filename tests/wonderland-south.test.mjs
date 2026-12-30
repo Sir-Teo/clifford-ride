@@ -1,3 +1,4 @@
+import {foodApronLift} from '../wonderland-food-apron.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
@@ -354,7 +355,17 @@ test('shoppers clear the gate pots, vehicle apron, shelter and flower bases even
   const routes=[];
   mallPeople({},()=>assert.fail('unmapped mall'));
   mallPeople(W.D,(area,path)=>routes.push({area,path}));
-  assert.equal(routes.length,6);
+  assert.equal(routes.length,8);
+  const pair=routes.filter(r=>r.area==='wuuCase').map(r=>r.path);
+  assert.equal(pair.length,2);
+  assert.ok(Math.hypot(pair[0].x-pair[1].x,pair[0].z-pair[1].z)>.8);
+  const [cx,cz]=solids.find(([x,z,w])=>Math.abs(x-326.85)<.05&&w===1.27);
+  for(const p of pair){
+    assert.ok(p.dry&&p.day&&p.lift===foodApronLift(p.x,p.z));
+    const d=(cz+.635-p.z)/Math.cos(p.h);
+    assert.ok(d>0&&Math.abs(p.x+d*Math.sin(p.h)-cx)<.54);
+    assert.ok(p.x+.34<cx+.635);
+  }
   for(const {area,path} of routes){
     for(let j=0;j<120;j++){
       const {x,z}=path.speed?positionOnPath(path,j*2*path.half/(120*path.speed),{}):path;
@@ -370,8 +381,26 @@ test('shoppers clear the gate pots, vehicle apron, shelter and flower bases even
             JSON.stringify({area,x,z,a,b,w,d}));
         }
         if(area==='foodStreet')assert.ok(x<305&&z< -612);
-        else assert.ok(z> -620&&z< -619&&x>380&&x<384);
+        else if(area==='mallStop')assert.ok(z> -620&&z< -619&&x>380&&x<384);
       }
+    }
+  }
+});
+
+for(const compact of [false,true])test('diners compare dishes on dry days and leave at night, compact='+compact,async()=>{
+  const T=await import('../lib/three.module.min.js');
+  const {makeLife}=await import('../life.js');
+  const life=makeLife({S:new T.Scene(),compact,touch:compact,veh:[],surf:W.ground,
+    W:{roads:[],at:W.at,ground:W.ground,D:{suitesSite:true}},
+    scoot:{scoot:[new T.BufferGeometry()],scootM:new T.MeshBasicMaterial()}});
+  life.people.length=0;
+  const diners=life.estate.filter(o=>o.path.area==='wuuCase');
+  assert.equal(diners.length,2);
+  for(const [night,rain] of [[false,0],[true,0],[false,1],[false,0]]){
+    life.update(.05,328.4,-618.5,true,99,null,night,rain);
+    for(const o of diners){
+      assert.equal(o.visible,!night&&!rain);
+      assert.ok(o.chat&&o.ground===W.ground(o.path.x,o.path.z)+.098);
     }
   }
 });

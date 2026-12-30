@@ -49,11 +49,14 @@ const {join}=require('node:path');
         ['yiyunGate',-1050,644,-1054.95,644.87],
         ['qingyiPlay',-173.65,-288.85,-182.5,-289.92],
         ['shanGate',-1187.55,-38.64,-1183.25,-40.52],
+        ['wuuCase',326.5,-614.7,326.5,-619.5],
+        ['lakeSand',339,851,356,836],
+        ['westApron',294,-300,294,-317.8],
       ];
       const rows=[];
       for(const [area,x,z,X,Z] of poses){
-        const school=area==='plaza'||area==='tents';
-        const crowd=school?life.campus.filter(o=>o.chat&&o.path.day):life.estate;
+        const school=area==='westApron'||area==='plaza'||area==='tents';
+        const crowd=school?life.campus.filter(o=>area==='westApron'?o.path.eastWest&&o.path.z===-317.8:o.chat&&o.path.day):life.estate;
         const floor=area==='tents'?crowd.find(o=>o.path.deck).deck:area==='canal'?38.48:ground(x,z);
         Object.assign(player,{x,z,y:floor,h:Math.atan2(X-x,z-Z),v:0});
         tick(.05);
@@ -123,7 +126,7 @@ const {join}=require('node:path');
       console.log(quality,r);
       if(shot)writeFileSync(join(process.env.SHOTS,quality+'-'+r.area+'.jpg'),Buffer.from(shot,'base64'));
     }
-    const stationary={shanGate:1,banshan:2,fifteenGate:2,yiyunRow:2,yiyunGate:1,plaza:2,tents:2,stop:3,northStop:1,seventh:2,twelfth:1,
+    const stationary={wuuCase:2,shanGate:1,banshan:2,fifteenGate:2,yiyunRow:2,yiyunGate:1,plaza:2,tents:2,stop:3,northStop:1,seventh:2,twelfth:1,
       yueStop:3,clubStop:2,firstStop:1};
     for(const {area,motion,cost,calls} of results){
       // Main camera only. Allow a little headroom over 3,492 and 25,576 triangles.
@@ -140,8 +143,8 @@ const {join}=require('node:path');
         if(motion.length>1&&!(phone&&area==='clubStop'))
           assert.ok(motion.filter(m=>m.animated).length>=2,area);
       }else{
-        assert.equal(motion.length,area==='canal'||area==='lake'?3:2);
-        assert.ok(motion.every(m=>m.animated&&m.distance>.6&&m.distance<1),area);
+        assert.equal(motion.length,area==='canal'||area==='lake'?3:2,area);
+        assert.ok(motion.every(m=>m.animated&&m.distance>(area==='lakeSand' ? .54 : .6)&&m.distance<1),area);
       }
     }
     assert.deepEqual(errors,[]);

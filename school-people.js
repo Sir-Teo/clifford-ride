@@ -13,6 +13,10 @@ export function schoolPeople(circuit){
     // of class shelters. Walk the court apron outside their legs.
     talk(361.43,-476.63,.38,true),
     talk(361.86,-475.52,-2.77,true),
-    circuit(364.21,-477.64,19,.72,1.14,4,true)
+    circuit(364.21,-477.64,19,.72,1.14,4,true),
+    // International west apron, BV1w4411K7jb 03:35. Turn back
+    // before the doorway and stay south of the drainage channel.
+    {...circuit(294,-317.8,14,.91,1.17,7),eastWest:true},
+    {...circuit(294,-317.8,14,.91,1.17,24),eastWest:true}
   ].map(path=>({...path,day:true,dodge:.39}));
 }
