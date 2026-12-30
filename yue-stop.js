@@ -302,10 +302,37 @@ function approach({ground,buf,lin,solid}){
 
 export function yueStop(env){
   approach(env);
+  vergeChain(env);
   boardingGarden(env);
   boardingFence(env);
   yueAprons(env);
   innerPaving(env);
   shelter(env);
   priority(env);
+}
+
+// Black and yellow movable posts at the uphill end of the drive.
+// Their chain hangs clear of the existing continuous pavement.
+function vergeChain({roads,ground,box,solid}){
+  const s=9.58,t=6.34,f=frame(roads[20],s);
+  const foot=(u,v)=>ground(...f.point(s+u,t+v));
+  const dark='#302e29',amber='#eab72e';
+  for(const v of [-.91,.91]){
+    const [x,z]=f.point(s,t+v),y=foot(0,v);
+    // Roadside foot sits on the paving. Its partner is on the bank.
+    const h=y+(v<0?.39:.22);
+    box('plain',x,y-.04,z,.334,h-y+.04,.334,dark,f.angle);
+    box('metal',x,h-.168,z,.349,.166,.115,amber,f.angle);
+    for(let j=0;j<5;j++)
+      box('metal',x,h+j*.157,z,.086,.157,.086,j%2?dark:amber,f.angle);
+  }
+  const [x,z]=f.point(s,t);
+  solid(x,z,.335,2.154,f.angle);
+  const sag=v=>foot(0,v)+.76-.085*v+.262*v*v;
+  for(let j=0;j<8;j++){
+    const a=.2275*(j-4),b=a+.2275,dy=sag(b)-sag(a);
+    const [X,Z]=f.point(s,t+(a+b)/2);
+    box('metal',X,(sag(a)+sag(b))*.5-.017,Z,.033,.034,Math.hypot(.2275,dy)+.006,
+      j%2?'#e1d9b0':'#998963',f.angle,-Math.atan2(dy,.2275));
+  }
 }

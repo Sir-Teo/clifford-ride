@@ -200,6 +200,10 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       if(!a)break;
       const [X,Z,road,d]=a;
       if(o.rider?!roll(road):road.bankBarrier||o.chat&&!road.s)continue;
+      // Keep both stationary neighbours clear of the zebra landing.
+      // Their centres straddle d by 42 cm and other walkers sidestep
+      // within 70 cm. A pair here can pin the final step indefinitely.
+      if(o.chat&&sites.get(road)?.some(mark=>Math.abs(mark-d)<1.5))continue;
       if(!o.rider&&(!onFuyiArm(road.i,d,o.side)||!onFireWalk(road.i,d)))continue;
       if(!o.rider&&(road.i===12||road.i===13)&&!onShanLoop(road.i,d,o.side))continue;
       if(!o.rider&&outerRoad(road.i)&&!onOuterWalk(road.i,d,o.side))continue;

@@ -1,3 +1,4 @@
+import {hongfuColumns} from './hongfu-columns.js';
 // East of the last residential wing on the south side of 鸿福路.
 // See docs/hongfu-kiosk.md for the dated crossing views and alignment.
 const enabled=D=>D?.qiNorthGate&&D.roads[67]?.[5]?.[4]===-1902;
@@ -13,8 +14,10 @@ export function hongfuLift(x,z){
 export function hongfuVisitor(D,add){
   if(enabled(D))add('hongfuKiosk',{x:-193.15,z:-583.65,h:3.56,speed:0,day:true,dry:true},'#94504a',.96);
 }
-export function hongfuKiosk({D,ground,box,solid,buf,lin}){
+export function hongfuKiosk(site){
+  const {D,ground,box,solid,buf,lin}=site;
   if(!enabled(D))return;
+  hongfuColumns(site);
   // Tuck the existing shrub against the hedge before the planting pass.
   // Keep its slot so nearby tree and car variations stay unchanged.
   const i=D.items.findIndex(t=>t[0]===-1926&&t[1]===-5850&&t[2]===2);

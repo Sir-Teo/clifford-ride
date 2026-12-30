@@ -216,3 +216,26 @@ test('the four continuous hoops have only end caps and the planted pocket stays 
     assert.ok((Z-b)*u-(X-a)*v<5.86);
   }
 });
+
+test('the uphill verge chain joins both striped posts and leaves the footway clear',()=>{
+  const links=[],posts=[],walls=[];
+  yueStop({...W,box:(m,x,y,z,w,h,d,c,angle,rx)=>{
+    if(w===.086&&h===.157)posts.push([x,z]);
+    if(w!==.033||h!==.034)return;
+    links.push([-1,1].map(i=>[x+i*d/2*Math.sin(angle)*Math.cos(rx),
+      y+h/2-i*d/2*Math.sin(rx),z+i*d/2*Math.cos(angle)*Math.cos(rx)]));
+  },buf:()=>new W.Buf(),solid:(...v)=>walls.push(v),cyl(){},sign(){}});
+  assert.equal(posts.length,10);
+  assert.equal(links.length,8);
+  for(let i=0;i<7;i++){
+    const a=links[i][1],b=links[i+1][0];
+    assert.ok(Math.hypot(...a.map((v,k)=>v-b[k]))<.007);
+  }
+  for(const [[x,,z],[X,Z]] of [[links[0][0],posts[0]],[links[7][1],posts[9]]])
+    assert.ok(Math.hypot(x-X,z-Z)<.005);
+  assert.ok(links[3][1][1]<links[7][1][1]-.12);
+  const [x,z,w,d,yaw]=walls.find(v=>v[2]===.335);
+  const [a,b,u,v]=W.at(r,r.L[15]+9.58);
+  assert.ok(Math.abs(u-Math.cos(yaw))<1e-6);
+  assert.ok((z-b)*u-(x-a)*v-d/2-r.w/2>1.45);
+});

@@ -33,7 +33,7 @@ test('the twin sails walk starts on the north sidewalk, clears the columns and s
   assert.equal(piers.length,4);
   assert.equal(posts.filter(([,x,y,z,r,h])=>z>858&&h>3).length,0);
   const gate=solids.filter(([x,z])=>z>858);
-  assert.equal(gate.length,4);
+  assert.equal(gate.length,5);
   for(const [,x,y,z,w,h,d] of piers)
     assert.ok(gate.some(([u,v,a,b])=>Math.abs(u-x)+w/2<=a/2&&Math.abs(z-v)+d/2<=b/2));
   const bins=gate.filter(([x,z])=>x>388);
@@ -179,4 +179,29 @@ test('the three caged lights have open internal seams and the slotted grate stay
     posts.reduce((n,row)=>n+4*row[7],0);
   assert.equal(meshes.kerb.ni,6);
   assert.equal(cost,1150);
+});
+
+test('number 2 and its palm stand in the hedge west of the promenade',()=>{
+  const palm={k:1,x:378.8,z:863.1};
+  clearSailWalk(palm);
+  for(const compact of [true,false]){
+    const {solids,boxes,meshes}=build(compact);
+    const [x,z,w,d]=solids.find(([x,z])=>x<379&&z>858);
+    assert.ok(x-w/2>palm.x+.4&&z-d/2>palm.z+.4);
+    assert.ok(x+w/2<378.96&&z+d/2<863.26);
+    assert.ok(!sailApproach(x,z)&&!sailApproach(palm.x,palm.z));
+    const [pole,board]=boxes.filter(([,u,,v])=>u===x&&Math.abs(z-v)<.04);
+    assert.ok(pole[2]<=W.ground(x,z)&&pole[2]+pole[5]>board[2]);
+    assert.equal(board[4],w);
+    const metal=meshes.metal;
+    let count=0;
+    for(let i=0;i<metal.nv;i++){
+      const [u,y,v]=metal.P.subarray(3*i,3*i+3);
+      if(Math.abs(u-x)>.4||Math.abs(v-z)>.1)continue;
+      assert.ok(Math.abs(u-x)<w/2&&y>board[2]&&y<board[2]+board[5]);
+      assert.ok(v>z+board[6]/2&&v<z+d/2);
+      count++;
+    }
+    assert.equal(count,25*4);
+  }
 });

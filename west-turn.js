@@ -18,6 +18,12 @@ export function westYield(f,o){
   const left=remaining(f);
   if(!out&&left<0)return Infinity;
   if(o.r===f.r){
+    // On the curved approach a turning coach leaves the follower’s
+    // sight line before its rear clears the lane. Follow by station.
+    if(!out&&o.dir===1&&o.d>f.d&&o.plan?.next?.r.i===1049){
+      const space=(f.bus?5.3:2.5)+(o.bus?5.3:2.5)+3;
+      return Math.max(0,(o.d-f.d-space)*.8);
+    }
     // During the second half of the curve the other vehicle has
     // switched road already. Its tail still crosses our lane.
     if(o.bend?.r.i!==(out?20:1049))return Infinity;

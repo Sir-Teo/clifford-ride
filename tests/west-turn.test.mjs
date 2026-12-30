@@ -51,3 +51,16 @@ test('a through driver occupies the junction until its rear clears',()=>{
   through.d=115;
   assert.equal(westYield(departing,through),Infinity);
 });
+
+test('a following sedan keeps a bumper gap until the turning coach clears the lane',()=>{
+  const follower=vehicle(main,main,14),coach=vehicle(main,side,5);
+  coach.bus=true;
+  assert.equal(westYield(follower,coach),0);
+  coach.d=99;
+  assert.ok(westYield(follower,coach)>0&&westYield(follower,coach)<2);
+  coach.d=82;
+  assert.equal(westYield(follower,coach),Infinity);
+  coach.d=95;
+  coach.plan.next.r=main;
+  assert.equal(westYield(follower,coach),Infinity);
+});

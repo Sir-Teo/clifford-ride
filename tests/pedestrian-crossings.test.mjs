@@ -151,3 +151,20 @@ test('an isolated stripe on a divided avenue never seeds a walker into median pa
   const crossing=pedestrianCrossings(new Map([[r,[14.5,705.99]]]),world.at);
   assert.equal(crossing.place({i:2},0,-60,5,[]),false);
 });
+
+test('stationary pairs leave the far landing free on either pavement',()=>{
+  // The west checkpoint zebra is 12 cm from a possible pair midpoint.
+  // Offer a single place on a short pavement to exercise both decisions.
+  for(const mark of [6.12,5.88,9]){
+    const r={...road,len:16};
+    const life=makeLife({sites:new Map([[r,[mark]]]),S:new T.Scene(),touch:true,
+      W:{...world,roads:[r]},advance:()=>true,surf:()=>0,blocked:()=>false,veh:[],
+      dodge:(x,z)=>[x,z],scoot:{scoot:[new T.BufferGeometry()],scootM:new T.MeshBasicMaterial()}});
+    const pair=life.people.slice(0,2);
+    life.people.splice(0,life.people.length,...pair);
+    life.update(.05,0,-60,true,26,null);
+    assert.ok(pair.every(o=>o.chat));
+    if(mark===9)assert.ok(pair.every(o=>o.r===r&&o.d===6));
+    else assert.ok(pair.every(o=>!o.r));
+  }
+});

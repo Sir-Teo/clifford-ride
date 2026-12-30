@@ -16,6 +16,8 @@ require('./drive-fixture.cjs')('survey/-194.25/-587.65/153/-5/72/2.05',[async(p,
     }
     line(-193.89,-587.25,0,12.15);
     line(-198.85,-587.02,9,-.995);
+    // Continue east past the four columns, parallel to segment 67.
+    line(-189.85,-588.015,11.5,-1.83);
     for(const {path:{x,z}} of group){
       count++;
       if(blocked(x,z)||!clearFoot(x,z,.36))faults.push([x,z]);
@@ -28,7 +30,7 @@ require('./drive-fixture.cjs')('survey/-194.25/-587.65/153/-5/72/2.05',[async(p,
   });
   console.log(q,result);
   if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/hongfu-'+q+'.png'});
-  assert.equal(result.count,243);
+  assert.equal(result.count,364);
   assert.equal(result.faults,0);
   assert.equal(result.shown,1);
   assert.ok(result.jump<.09);

@@ -37,6 +37,8 @@ export function clearSailWalk(t){
   const {x,z}=t;
   if(t.k>2||t.y!=null||x<370||x>397||z<798||z>864)return;
   if(t.k===0&&x===388.1&&z===836.9){t.x=392.4;return}
+  // West lawn. The palm stands behind the notice and to its left.
+  if(t.k===1&&x===378.8&&z===863.1){t.x=376.05;t.z=861.37;return}
   if(t.k===1&&z>862&&x>385&&x<389){t.x=389.85;return}
   if(z>=839&&z<=844&&x>370.8&&x<396.5){
     t.z=z<841.5?838.17:844.85;
@@ -111,8 +113,34 @@ function paving({buf,ground,mats},level){
   }
 }
 
+// 环湖南路, 2 May 2017. Only the large 2 is legible on the west
+// lawn. Keep the smaller lines schematic, in the existing metal batch.
+function sailNotice({ground,box,solid,buf}){
+  const x=377,z=862.52,y=ground(x,z);
+  box('metal',x,y-.04,z-.02,.031,1.75,.031,'#796f52');
+  box('metal',x,y+1.442,z,.534,.414,.034,'#c1c7b9');
+  solid(x,z,.534,.071);
+  const panel=buf('metal',x,z);
+  function ink(a,b,w,h,shift=0,back=false){
+    const p=(u,v)=>[x+u,y+1.442+v,z+(back?.02:.023)];
+    panel.quad(p(a,b),p(a+w,b),p(a+w+shift,b+h),p(a+shift,b+h),[0,0,1],
+      [[0,0],[1,0],[1,1],[0,1]],back?[.006,.093,.109]:[.65,.74,.7]);
+  }
+  ink(-.254,.012,.508,.39,0,true);
+  ink(-.12,.224,.084,.019);
+  ink(-.12,.243,.023,.071,.061);
+  ink(-.059,.314,.023,.041);
+  ink(-.116,.355,.08,.019);
+  ink(-.116,.333,.018,.022);
+
+  for(const u of [-.005,.072])for(const h of [.236,.264,.296])ink(u,h,.052,.02);
+  for(const [h,n,w] of [[.134,8,.045],[.06,5,.078]])
+    for(let i=0;i<n;i++)ink(-.211+i*.427/n,h,w,.023);
+}
+
 function entrance(site,level){
   const {ground,beam,V,items}=site;
+  sailNotice(site);
   sailGate(site,(x,z)=>sailFloor(x,z,ground,level));
   for(const sign of [-1,1]){
     const mid=384+sign*8.32;

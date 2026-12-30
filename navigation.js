@@ -312,7 +312,7 @@ export function queueSpeed(f,other,hx,hz,water=0){
   if(Math.abs(dx)>range+1 || Math.abs(dz)>range+1)return Infinity;
   // The lead vehicle can leave the forward cone while its rear still
   // blocks the bend. Measure along the shared route through the exit.
-  if(f.plan?.next && (f.r.i===457&&f.plan.next.r.i===459 ||
+  if(f.plan?.next && (f.r.i===457&&f.plan.next.r.i===459 || f.r.i===20&&f.plan.next.r.i===1049 ||
       f.r.i===1049&&f.plan.next.r.i===20 || f.r.i===458&&f.dir<0&&f.plan.next.r===f.r)){
     const p=f.plan,n=p.next,left=(p.exit-f.d)*f.dir;
     if(left<36){
