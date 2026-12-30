@@ -1057,3 +1057,8 @@ At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obs
 ## Next checks
 
 * The remaining 270 obstruction flags include 118 on loop 455. Check that loop, Wonderland frontage 191 and hospital road 320 against the estate polygon. There are 86 exterior placements across 14 roads. Check the [ten candidate side-street turns](estate-pavements.md#side-streets-to-verify) independently of the through walks.
+
+## 海晴居 fountain and boundary walks
+
+* The [three fitted roads](estate-pavements.md#qifu-114-at-the-fountain-and-entry-roads) passed 1,932 moving trips across the suite per browser. The packed app gained 255 gzip bytes, with no new meshes or textures.
+* Next inspect 12 and 13 west of 迎风阁, then 726 along x = 236 m. These three account for 68 of 148 remaining obstruction flags. Check the 46 exterior placements separately, including the ends of paths 242 and 286.

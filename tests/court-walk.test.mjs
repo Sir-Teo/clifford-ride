@@ -40,7 +40,7 @@ function position(i,d,side){
     i===48?gardenWalk(z,side)||northernWalk(d,side):i===690||i===691?fuxiangWalk(i,d,side):
     [689,693,692,672].includes(i)?upperFuning(i,d,side):
     i===580?eastWalk(r,z,side):terraceWalk(i,d,side)||courtWalk(i,d,side);
-  const w=side*line.offset,t=[48,689,698].includes(i)?kerbShift(r,d,w):line.along||0;
+  const w=side*line.offset,t=[48,320,689,698].includes(i)?kerbShift(r,d,w):line.along||0;
   return [x-v*w+u*t,z+u*w+v*t];
 }
 
@@ -133,7 +133,7 @@ test('each split street approach reaches its own pavement or turns back without 
       runs++;
     }
   }
-  assert.equal(runs,280);
+  assert.equal(runs,284);
 });
 test('terrace walking runs and paired visitors keep both feet inside Clifford',()=>{
   for(const [id,parts] of Object.entries(streetRuns)){
@@ -150,11 +150,12 @@ test('terrace walking runs and paired visitors keep both feet inside Clifford',(
   }
 });
 
-test('both pavements stay continuous at every vertex on the three curved approaches',()=>{
+test('both pavements stay continuous at every in-range vertex on the four curved approaches',()=>{
   let count=0;
-  for(const i of [48,689,698]){
+  for(const i of [48,320,689,698]){
     const road=W.roads[i];
     for(const d of road.L.slice(1,-1))for(const side of [-1,1]){
+      if(i===320&&d>streetRuns[i][0][1])continue;
       if(i===48&&side<0&&d>=35&&d<=99)continue; // Separate hillside walk
       const [x,z]=position(i,d-.001,side),[X,Z]=position(i,d+.001,side);
       assert.ok(Math.hypot(x-X,z-Z)<.01,[i,d,side,x-X,z-Z].join());

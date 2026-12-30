@@ -1,4 +1,4 @@
-import {outerWalk,onOuterWalk} from './outer-walk.js';
+import {outerRoad,outerWalk,onOuterWalk,fountainLane} from './outer-walk.js';
 import {fuyiWalk,onFuyiWalk} from './fuyi-walk.js';
 import {courtLink,linkPoint} from './court-link.js';
 import {courtWalk,sharedRows,streetRuns} from './court-walk.js';
@@ -170,7 +170,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   // Scooter candidates share the placement pool with pedestrians, but
   // only scooters can travel between the two reservoir barriers.
   // Split streets are entered at fitted kerbs, never at a vehicle node.
-  const footRoute=q=>walk(q)&&!q.bankBarrier&&!streetRuns[q.i]&&q.i!==474&&q.i!==567&&q.i!==649&&q.i!==224;
+  const footRoute=q=>walk(q)&&!q.bankBarrier&&!streetRuns[q.i]&&!outerRoad(q.i)&&q.i!==455&&q.i!==649&&q.i!==224;
   let gs=[],near=[],nx=1e9,nz=1e9,first=true,tick=0;
   const tianhu=insideWalk(W.roads?.[687]);
   const shade=W.D?.equ&&southRow(W.roads);
@@ -185,7 +185,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       if(!a)break;
       const [X,Z,road,d]=a;
       if(o.rider?!roll(road):road.bankBarrier||o.chat&&!road.s)continue;
-      if(!o.rider&&(road.i===474||road.i===567)&&!onOuterWalk(road.i,d))continue;
+      if(!o.rider&&outerRoad(road.i)&&!onOuterWalk(road.i,d,o.side))continue;
       if(!o.rider&&(road.i===649||road.i===224)&&!onFuyiWalk(road.i,d))continue;
       const row=sharedRows[road.i];
       const runs=streetRuns[road.i];
@@ -364,7 +364,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         if(sharedRows[id])o.side=sharedRows[id].side;
         if(id===619)o.side=1;
         if(id>=482&&id<=497)o.side=rowSide(id)||o.side;
-        if(id===474||id===649||id===224||id===120||id===7||id===8||id===17||id===18||id===11||id===282||id===568||id===722||id===333||id===724)o.side=1;
+        if(id===455||id===474||id===649||id===224||id===120||id===7||id===8||id===17||id===18||id===11||id===282||id===568||id===722||id===333||id===724)o.side=1;
         // The eastern walk of 332 ends where the opposing carriageway
         // begins. Turn back to the north zebra without crossing traffic.
         if(id===332&&o.side<0&&o.d>=72){
@@ -383,7 +383,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         (inJunction(a[0],a[1],1.35)||o.side*walkSide(o.r,a[0])<0))o.dir*=-1;
       const split=!o.cross&&W.D?.eastArm&&o.r.i===78?eastArmLane:onEntry(o.r)?entryLane:null;
       const hillside=!o.rider&&o.r.i===48&&o.side<0&&o.d>=35&&o.d<=99&&W.D?.innerFuning&&!o.cross&&!o.plan;
-      const lane=hillside?hillWalk(o.d,o.dir):inner?insidePoint(tianhu,o.d,o.dir):split?.(o.r,o.d,o.dir,o.rider?o.dir:o.side,!o.rider);
+      const lane=o.r.i===455&&!o.rider&&!o.cross&&!o.plan?fountainLane(a,o.dir):hillside?hillWalk(o.d,o.dir):inner?insidePoint(tianhu,o.d,o.dir):split?.(o.r,o.d,o.dir,o.rider?o.dir:o.side,!o.rider);
       const tx=lane?lane[2]:a[2]*o.dir,tz=lane?lane[3]:a[3]*o.dir,sd=o.rider?1:o.side*o.dir;
       const walking=!o.rider&&!o.cross&&!o.plan;
       const link=walking&&courtLink(o.r.i,o.d,o.side);
@@ -406,7 +406,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         o.r.i===569&&hongfuApproach(o.d,o.side)||
         o.r.i===568&&hongfuWalk(o.d)||
         o.r.i===20&&W.D?.breeze&&loopWalk(o.d,o.side)||
-        (o.r.i===474||o.r.i===567)&&outerWalk(o.r.i,o.d,o.side)||
+        outerRoad(o.r.i)&&outerWalk(o.r.i,o.d,o.side)||
         (o.r.i===649||o.r.i===224)&&fuyiWalk(o.r.i,o.d)||
         o.r.i===698&&W.D?.aqu&&W.D.bqu&&fulinWalk(o.d,o.side)||
         o.r.w===5.5&&W.D?.cqu&&terraceWalk(o.r.i,o.d,o.side)||
@@ -429,7 +429,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         nominal;
       let X=a[0]-tz*O,Z=a[1]+tx*O;
       if(footway?.along){X+=a[2]*footway.along;Z+=a[3]*footway.along}
-      if(footway&&!lane&&(o.r.i===474||o.r.i===567||o.r.i===649||o.r.i===224||o.r.i===689||o.r.i===48||o.r.i===698)){
+      if(footway&&!lane&&(o.r.i===320||outerRoad(o.r.i)||o.r.i===649||o.r.i===224||o.r.i===689||o.r.i===48||o.r.i===698)){
         const along=kerbShift(o.r,o.d,o.side*footway.offset);
         X+=a[2]*along;Z+=a[3]*along;
       }

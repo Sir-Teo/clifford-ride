@@ -118,12 +118,14 @@ export const cuihuRuns={
   681:[[2.15,123.25]],682:[[2.15,173.151]]
 };
 courtTurns.push(...terraceTurns);
-export const streetRuns={...cuihuRuns,...terraceRuns};
+export const streetRuns={320:[[5,48.2]],...cuihuRuns,...terraceRuns};
+const hospital={offset:2.5,turn:.025,mix:1};
 const narrow={offset:2,turn:.025,mix:1};
 const eastEnd=pavementProfile([[213,2.15],[216,2],[219,2],[222,2.15]],.025);
 const edge={offset:2.6,turn:.025,mix:1},inset={...edge,offset:2.15};
 const shelter=pavementProfile([[35,2.6],[40,2.15]],.025);
 export function courtWalk(i,d,side){
+  if(i===320)return hospital;
   if(i===92)return side>0?shelter(d):edge;
   if(i>=586&&i<=599){
     if(i===595||i===596)return eastEnd(d);
