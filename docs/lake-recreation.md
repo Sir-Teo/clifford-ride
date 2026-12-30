@@ -38,6 +38,12 @@ The [approach](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imager
 
 Projecting the aerial around 113.323° E, 22.9652° N gives a centre near (261, 838), within a metre of the game's existing centre (261.28, 837.42). The Baidu camera positions in local map coordinates appear several metres south of the matching aerial features. The [model](../lake-south.js) anchors the walk to the mapped kerb, path forks and 17.5 m circle. Path widths, lamp positions, the profile of the seven diagonal strips and the 75 cm rise above the centre ground are estimates. The circle's function, current condition and exact extent of the northern parking are unresolved.
 
+#### Crossing the western kerb
+
+On the [90.43 m return walk](../tests/lake-ring-walk.cjs), the east edge of road 621 runs from x 242.166 to 242.158 across the entrance. The paving used to start at x 242.17. A footfall in that narrow gap sampled the high pavement despite the visible kerb cut. Both browsers recorded a 5.81 cm jump on arrival. Moving the western lip to x 242.15 keeps the whole entrance connected to the road. The precise contact height and overlap are model choices.
+
+The [brick surface](../lake-ring-walk.js) now uses shorter panels just after the crest and longer ones on the flatter fork, keeping the transverse strip seen in the 2017 panorama. The approach dropped from 444 to 252 triangles. Sampled deviation from the intended facing above the walk fell from 13.6 mm to under 5.1 mm. Desktop Chromium and touch WebKit completed all 364 steps with a maximum height change of 2.02 cm and no visible lateral drift.
+
 ### Sand court
 
 The [sand clearing](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227777/427187) and [eastern edge](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227777/427188) show a rectangular ochre clearing with a reddish apron and a rounded end on the east. The sand reaches from around x = 340 to 371. A narrower strip connects it to the path on the west. The entrance faces east from the path.

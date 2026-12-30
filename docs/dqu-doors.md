@@ -17,3 +17,9 @@ A single shared entrance material uses a 1024 × 1024 colour atlas and 512 × 51
 Run `node --test tests/dqu-doors.test.mjs` from the repository root. The tests check all 271 assemblies against one another and check box corners against the road margins. They test the remaining scenery with oriented 2.4 × 5.2 m parked-car bounds, 1.2 m square shrub bounds and 0.78 m square trunk and post bounds. These checks cover the solid boxes. Tree crowns, decorative surfaces and contacts within a single assembly are outside the overlap test. Separate checks cover collision openings, mesh indices, texture coordinates, triangle budget and material sharing.
 
 Map geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
+## Walking up to the sill
+
+[Start across from building record 1428](../index.html#bike/1102.2/-5.18/3.14) and walk south. The [desktop and mobile check](../tests/dqu-entry-walk.cjs) samples the path before the gate, the tiled pad inside, both projecting courses and the return to road 258. The avatar used to follow the terrain underneath the paving. It now rises 5.5 cm above that terrain on the approach, then follows each horizontal tread to the sill. The asphalt remains 13 cm above the terrain. The door remains closed.
+
+The [geometry check](../tests/dqu-walks.test.mjs) covers all 271 planned pads, the 238 strips built between doors and streets, and three positions across every step. The game indexes only the entrances drawn for the current profile. If parked cars prevent the approach from being built, the shorter existing pad still supports the walker. Dimensions follow the model's estimates above.

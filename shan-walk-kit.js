@@ -132,8 +132,20 @@ export function paving({ground,lin,buf,mats},w,width,style={}){
     if(w.up==='w1')return [-width(w,start+dir*d,w.z-1),-w.width/2,-w.width/2+.216,a-.216,a];
     return [-a,-a+.216,a-.216,a];
   };
-  function rect(a,b,j,cross){
+  function rect(a,b,j,cross,lo,hi){
     const L=widths(a),R=widths(b),k=j+(L.length===5?1:0);
+    // Both fine grids have a 1.5 m pitch. Where the walk meets the
+    // steeper hillside, span each terrain row separately across the brick.
+    if(j===1&&lo==null&&((w.up==='w6'&&start-a< -1281)||(w.up==='w8'&&start-a< -1239))){
+      rect(a,b,j,cross,L[k],-1);
+      rect(a,b,j,cross,-1,.5);
+      rect(a,b,j,cross,.5,L[k+1]);
+      return;
+    }
+    if(lo!=null){
+      L[k]=R[k]=lo;
+      L[k+1]=R[k+1]=hi;
+    }
     const A=at(a,L[k]),B=at(b,R[k]),C=at(b,R[k+1]),D=at(a,L[k+1]);
     const sy=(B[1]-A[1])/(B[0]-A[0]),sz=(D[1]-A[1])/(D[2]-A[2]);
     const n=Math.hypot(1,sy,sz),p=dir>0?[D,C,B,A]:[A,B,C,D],inside=j===1&&!cross;
@@ -157,13 +169,27 @@ export function paving({ground,lin,buf,mats},w,width,style={}){
     if(a===0)close(A,D,[-dir,0,0]);
     if(b===run)close(C,B,[dir,0,0]);
   }
+  // Keep the existing transverse bands, trading regular subdivisions
+  // for the grid breaks nearest the landings on Eighth and Ninth.
+  const cuts=w.up==='w6'?[-1210,-1222,-1283.5,-1285,-1286.5,-1303]:
+    w.up==='w8'?[-1240,-1243]:w.up==='e7'?[-1174]:[];
   const runs=Math.round(run/6);
   for(let i=0;i<runs;i++){
-    const d=run*i/runs,end=run*(i+1)/runs,N=i<2?6:3;
+    const d=run*i/runs,end=run*(i+1)/runs;
+    const straight=w.up==='w8'&&i>2&&i<runs-2;
+    const N=i<2?6:straight?1:cuts.length?2:3;
     for(let j=w.up==='w1'&&i<3?-1:0;j<3;j++){
       rect(d,d+.247,j,true);
       const step=(end-d-.247)/N;
-      for(let k=0;k<N;k++)rect(d+.247+k*step,k===N-1?end:d+.247+(k+1)*step,j,false);
+      let a=d+.247;
+      for(let k=1;k<=N;k++){
+        const b=k===N?end:d+.247+k*step;
+        for(const x of cuts){
+          const t=dir*(x-start);
+          if(t>a+.01&&t<b-.01){rect(a,t,j,false);a=t}
+        }
+        rect(a,b,j,false);a=b;
+      }
     }
   }
 }

@@ -114,3 +114,32 @@ test('actual paving triangles follow grade and clear walls, parked bays, vehicle
     }
   }
 });
+
+test('all rendered entrance pads and approach strips lift feet, including angled paths',()=>{
+  let count=0;
+  for(const {dqu:{door:e}} of tops){
+    const d=(e.run+e.depth)/2;
+    assert.equal(blocked.lift(e.x+e.nx*d,e.z+e.nz*d,W.inside),.055);
+    count++;
+  }
+  assert.equal(count,271);
+  for(const {p} of quads){
+    const centre=i=>p.reduce((sum,v)=>sum+v[i],0)/4;
+    assert.equal(blocked.lift(centre(0),centre(2),W.inside),.055);
+  }
+  assert.equal(blocked.lift(1102.2,-5.18,W.inside),0);
+  assert.equal(blocked.lift(1103.4,.8,W.inside),0);
+});
+
+test('each step stays level across the jamb and rises to its own sill',()=>{
+  for(const {dqu:{door:e}} of tops){
+    for(let j=0;j<e.steps;j++){
+      const d=e.run-.26*j-.13;
+      for(const u of [-.38,0,.38]){
+        const x=e.x+d*e.nx+u*e.dx,z=e.z+d*e.nz+u*e.dz;
+        const y=W.ground(x,z)+blocked.lift(x,z,W.inside);
+        assert.ok(Math.abs(y-(e.grade+(e.y-e.grade)*(j+1)/e.steps))<.00001);
+      }
+    }
+  }
+});

@@ -24,6 +24,12 @@ export function kangyiArcLift(x,z){
 export function kangyiArc({ground,buf,lin},compact){
   const apron=lin('#b9b2a2'),stone=lin('#cdbb9f'),chalk=lin('#e1ded1');
   const cells=['#89945f','#788459','#859061','#8e9569'].map(c=>lin(c));
+  // Choose the split that tracks the ground and radial grade at the
+  // shared edge. The paint ribbons keep their original winding.
+  const miss=([x,y,z],[u,h,v])=>{
+    const a=(x+u)/2,b=(z+v)/2;
+    return Math.abs((y+h)/2-ground(a,b)-level(Math.hypot(a-X,b-Z)));
+  };
   for(const side of [-1,1]){
     const pavement=buf('pave',X,Z+side*23),drive=buf('kerb',X,Z+side*20);
     const paint=buf('paint',X,Z+side*23);
@@ -36,6 +42,7 @@ export function kangyiArc({ground,buf,lin},compact){
     function arc(B,a,b,r,t,c,h=0){
       const q=[p(r,a,h),p(t,a,h),p(t,b,h),p(r,b,h)];
       if(side<0)q.reverse();
+      if(B!==paint&&miss(q[1],q[3])<miss(q[0],q[2]))q.push(q.shift());
       B.quad(...q,[0,1,0],q.map(([x,,z])=>[(x+z)*.48,(z-x)*.48]),c);
     }
     const n=compact?1:2;

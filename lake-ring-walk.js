@@ -1,8 +1,11 @@
 // Southwest lake entrance from 环湖西路. The two edges first follow the
 // ring, then splay to meet the west walk. See docs/lake-recreation.md.
 // Easting, north edge, south edge, in game metres.
+// Road 621's east edge runs from x242.166 to 242.158 across
+// the entrance. Overlap it slightly to avoid one tick on the high kerb.
+const lip=242.15;
 const edges=[
-  [242.17,823,829],[244.52,822.91,828.63],[247,822.3,827.77],
+  [lip,823,829],[244.52,822.91,828.63],[247,822.3,827.77],
   [247.32,822.22,827.7],[251,821.35,826.85],[256,819.85,825.52],
   [261,819.6,825.24],[266,820,825.98],[270,819.32,828.02],
   [274,817.24,830.12],[277,815.2,829.3],[280,814.29,824.3],
@@ -24,16 +27,18 @@ export function ringWalk(x,z,pad=0){
 // The ramp starts at the .15 m roadway and meets the existing .26 m
 // sidewalk crest before following the normal western path profile.
 export function ringRamp(x,z){
-  if(x<=244.52&&ringWalk(x,z,.001))return .15+.11*(x-242.17)/2.35;
+  if(x<=244.52&&ringWalk(x,z,.001))return .15+.11*(x-lip)/(244.52-lip);
 }
 
 export function paveRingWalk({buf,lin,ground},floor){
   const brick=lin('#dda58f'),stone=lin('#999488');
   // Keep the facing just above the surveyed through paths at both forks.
-  const row=([x,n,s])=>[n,n+.16,(n+s)/2,s-.16,s].map(z=>[x,floor(x,z)+.016,z]);
+  const row=([x,n,s])=>[n,n+.16,(n+s)/2,s-.16,s].map(z=>[x,floor(x,z)+.009,z]);
   let a=row(edges[0]);
   for(let i=1;i<edges.length;i++){
-    const count=Math.ceil((edges[i][0]-edges[i-1][0])/1.25);
+    // The short descent after the pavement crest curves much faster
+    // than the broad eastern fork. Keep both edges of the cross strip.
+    const count=i===2?6:i>=8?1:Math.ceil((edges[i][0]-edges[i-1][0])/2.5);
     for(let k=1;k<=count;k++){
       const b=row(cross(i,k/count));
       const [x,,z]=a[0];

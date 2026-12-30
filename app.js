@@ -147,7 +147,7 @@ import {qingluCanopy} from './qinglu-canopy.js';
 import {kangyiStreets,kangyiStreetLift,kangyiParkingCut} from './kangyi-streets.js';
 import {atKangyiDoor} from './kangyi-compact.js';
 import {firstPlant,tenthLift} from './luyi-streets.js';
-import {dquStreet,atDquCourt} from './dqu-street.js';
+import {dquStreet,atDquCourt,compactDquLift} from './dqu-street.js';
 import {stopTrees} from './cuiyi-stop.js';
 import {cuiyiWalk,cuiyiWalkLift} from './cuiyi-walk.js';
 import {luyiNine,atNineDoor,nineLift} from './luyi-nine.js';
@@ -1183,6 +1183,7 @@ const lakePath=(x,z)=>D.avenuePalms&&eightLift(x,z)>0||D.zhongfu&&zhongfuApron(x
 const exitAFloor=(x,z)=>x>970&&x<1020&&z> -1005&&z< -958
   ?metroAHeight(x,z,ground,W.metroSite?.portals?.[0]):undefined;
 const gardenRamp=gardenApproaches(rowGardens,W.roadGap);
+const dquLift=compact?compactDquLift:blocksDquPath.lift;
 const surf=(x,z)=>{
   const ramp=gardenRamp(x,z);
   if(ramp)return ground(x,z)+ramp;
@@ -1373,6 +1374,7 @@ const surf=(x,z)=>{
     D.breeze?breezeLift(x,z,W.ground):0,
     shoreGround&&((x>115&&x<710&&z>760&&z<946)||(x>1244&&x<1486&&z>195&&z<450))?shoreGround.lift(x,z):0,
     equGround&&x>120&&x<550&&z>90&&z<369?equGround.lift(x,z):0,
+    dquLift&&x>850&&x<1380&&z> -85&&z<230?dquLift(x,z,W.inside):0,
     D.aqu?lawnLift(x,z)||aquPassageLift(x,z):0,
     D.aqu&&x>619&&x<1164&&z> -580&&z< -43?aquLift(x,z,D.aqu.sites,ground):0,
     D.bqu&&x>607&&x<852&&z> -373&&z<85?bquLift(x,z,D.bqu.sites,ground):0,

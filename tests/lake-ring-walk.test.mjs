@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {lakeFloor,lakePaving,lakePlants,bankLimits} from '../lake-walk.js';
-import {ringWalk} from '../lake-ring-walk.js';
+import {ringWalk,paveRingWalk} from '../lake-ring-walk.js';
 import {southClearing} from '../lake-south.js';
 
 W.setData(data);
@@ -33,6 +33,28 @@ test('southwest entrance joins 环湖西路, the old path junction and the weste
       assert.ok(Math.abs(floor(x,z)-y)<d*.14);
       y=floor(x,z);
       for(const t of trunks)assert.ok(Math.hypot(t.x-x,t.z-z)>1.6);
+    }
+  }
+});
+
+test('the west ramp overlaps the sloping road edge and follows the curved crest',()=>{
+  const road=W.roads[621],[[a,b],[c,d]]=road.p;
+  for(const z of [823.1,824.5,826,828.9]){
+    const x=a+(z-b)*(c-a)/(d-b)+road.w*.5*Math.hypot(1,(c-a)/(d-b));
+    for(const u of [x-.001,x+.001,242.17-1e-12]){
+      assert.ok(lakePaving(u,z));
+      assert.ok(Math.abs(floor(u,z)-W.ground(u,z)-W.roadY(road.c))<.001);
+    }
+  }
+  const mesh=new W.Buf();
+  paveRingWalk({ground:W.ground,lin:W.lin,buf:()=>mesh},floor);
+  assert.ok(mesh.ni/3<=252);
+  for(let i=0;i<mesh.ni;i+=3){
+    if(!mesh.N[4*mesh.I[i]+1])continue;
+    const [A,B,C]=Array.from(mesh.I.subarray(i,i+3),k=>mesh.P.subarray(3*k,3*k+3));
+    for(let j=0;j<=20;j++)for(let k=0;k<=20-j;k++){
+      const [x,y,z]=Array.from(A,(v,n)=>v+(B[n]-v)*j/20+(C[n]-v)*k/20);
+      assert.ok(Math.abs(y-floor(x,z)-.009)<.0051,[x,y,z].join());
     }
   }
 });

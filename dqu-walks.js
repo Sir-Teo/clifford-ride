@@ -1,3 +1,4 @@
+import {spatialHash} from './navigation.js';
 import {dquEntrances} from './dqu-site.js';
 // Ride-only extensions of dqu-doors.js paving. Work in the doorway's
 // local frame, with the outer edge of the existing pad at v=0.
@@ -106,16 +107,44 @@ function pave([a,b,c,d],ground,buf){
 }
 
 export function dquWalks(tops,{ground,roadGap,roads,buf,items=[],bays=[]}){
-  const blocks=tops.map(t=>t.dqu).filter(t=>t?.door&&t.roadIndex!=null).flatMap(dquEntrances);
+  const blocks=tops.map(t=>t.dqu).filter(t=>t?.door).flatMap(dquEntrances);
   if(!blocks.length)return ()=>false;
   const objects=obstacles(items,bays,blocks),clear=new Set();
+  // Record the pads even when parking prevents a path to the street.
+  // Index only geometry generated for the current graphics profile.
+  const pads=spatialHash(10),empty=[];
+  const add=(q,item=q)=>{
+    const X=q.map(p=>p[0]),Z=q.map(p=>p[1]);
+    pads.put(Math.min(...X),Math.min(...Z),Math.max(...X),Math.max(...Z),item);
+  };
   for(const plan of blocks){
-    const {x,z}=plan.door;
+    const {x,z,dx,dz,nx,nz,width,depth}=plan.door;
+    const w=Math.min(2.88,width-.06)/2-.54;
+    const at=(u,v)=>[x+dx*u+nx*v,z+dz*u+nz*v];
+    add([at(w,0),at(-w,0),at(-w,depth),at(w,depth)],plan.door);
+    if(plan.roadIndex==null)continue;
     const near=objects.filter(o=>Math.abs(o.x-x)<16&&Math.abs(o.z-z)<21);
     const walk=approach(plan,roads[plan.roadIndex],near,roadGap);
     if(!walk)continue;
+    add(walk.points);
     pave(walk.points,ground,buf);
     for(const id of walk.hits)clear.add(id);
   }
-  return ({x,z,k})=>clear.has(key(x,z,k));
+  const blocked=({x,z,k})=>clear.has(key(x,z,k));
+  blocked.lift=(x,z,inside)=>{
+    for(const e of pads.get(x,z,empty)){
+      if(Array.isArray(e)){
+        if(inside(e,x,z))return .055;
+        continue;
+      }
+      const u=x-e.x,v=z-e.z,d=u*e.nx+v*e.nz;
+      if(d<0||d>e.depth||Math.abs(u*e.dx+v*e.dz)>Math.min(2.88,e.width-.06)/2-.54)continue;
+      if(d>e.run)return .055;
+      // Same nested 26 cm treads as dqu-doors.js, level across the jamb.
+      const step=Math.min(e.steps,1+Math.floor((e.run-d)/.26));
+      return e.grade+(e.y-e.grade)*step/e.steps-ground(x,z);
+    }
+    return 0;
+  };
+  return blocked;
 }

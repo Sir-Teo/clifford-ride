@@ -1,3 +1,4 @@
+import {paveCourt} from './court-paving.js';
 import {SphereGeometry} from './lib/three.module.min.js';
 
 // 13S, west of the first long row on the east side. See ac-unmatched.md.
@@ -18,7 +19,8 @@ export function passageVerge(items){
   }
 }
 
-export function aquPassage({ground,buf,lin,put,at,cyl,solid,canopyLamps}){
+export function aquPassage(W){
+  const {ground,buf,lin,put,at,cyl,solid,canopyLamps}=W;
   const u=1064.75,z=-58.54,y=ground(u,z);
   cyl('plain',u,y-.05,z,.049,2.49,'#364037',7);
   cyl('plain',u,y+2.39,z,.054,.11,'#465147',8,.137);
@@ -26,19 +28,24 @@ export function aquPassage({ground,buf,lin,put,at,cyl,solid,canopyLamps}){
   canopyLamps.push({x:u,z,h:2.64});
   solid(u,z,.12,.12);
   const p=buf('pave',x,-66),stone=lin('#bdb7a9'),edge=lin('#ded2b8');
-  const pt=(u,z,h=.209)=>[x+u,ground(x+u,z)+h,z];
-  const face=(q,n,c)=>p.quad(...q,n,q.map(([X,Y,Z])=>[X*.61,(Z+Y)*.61]),c);
-  for(let i=0;i<12;i++){
-    const l=a+(b-a)*i/12,r=a+(b-a)*(i+1)/12;
-    face([pt(-.76,l),pt(-.76,r),pt(.76,r),pt(.76,l)],[0,1,0],stone);
-    for(const s of [-1,1]){
-      const u=s*.86,v=s*.76,L=s>0?l:r,R=s>0?r:l;
-      face([pt(v,L),pt(v,R),pt(u,R),pt(u,L)],[0,1,0],edge);
-      face([pt(u,L),pt(u,R),pt(u,R,-.04),pt(u,L,-.04)],[s,0,0],stone);
-    }
+  // Close each outer edge at the actual cuts in the sloping surface.
+  for(const [l,r,c] of [[-.86,-.76,edge],[-.76,.76,stone],[.76,.86,edge]])
+    paveCourt(W,[[x+l,a],[x+l,b],[x+r,b],[x+r,a]],.209,c,.61,p);
+  const atEdge=(u,z)=>[x+u,ground(x+u,z)+.209,z];
+  const down=([X,Y,Z])=>[X,Y-.25,Z];
+  function skirt(A,B,n){
+    const q=[A,B,down(B),down(A)];
+    p.quad(...q,n,q.map(([X,Y,Z])=>[(X+Z)*.61,Y*.61]),stone);
   }
   for(const s of [-1,1]){
     const z=s<0?a:b,u=.86*s;
-    face([pt(-u,z),pt(-u,z,-.04),pt(u,z,-.04),pt(u,z)],[0,0,s],edge);
+    skirt(atEdge(u,z),atEdge(-u,z),[0,0,s]);
+    // Grid lines at z=-76,-64,-52 and diagonals x+z=982+12k.
+    let v=a;
+    for(const end of [982-x-u,-76,994-x-u,-64,1006-x-u,-52,1018-x-u,b]){
+      if(end<=v||end>b)continue;
+      skirt(atEdge(u,v),atEdge(u,end),[s,0,0]);
+      v=end;
+    }
   }
 }

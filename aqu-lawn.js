@@ -1,3 +1,4 @@
+import {paveCourt} from './court-paving.js';
 // 福祥二街, south of the short 1N row. The 2017 globe and bench give
 // the near edge of the walk, the end house fixes the eastern return.
 import {SphereGeometry} from './lib/three.module.min.js';
@@ -48,17 +49,9 @@ function bed({ground,buf,lin,walls},x,z,w,d,h,c){
 export function aquLawn(W){
   const {ground,buf,box,solid,cyl,lin,put,at,canopyLamps}=W;
   const p=buf('pave',658,-548),t=lin('#d5c3a6');
-  for(const [a,b,l,r] of paving){
-    const n=Math.ceil((b-a)/2),m=Math.ceil((r-l)/2);
-    const point=(i,j)=>{
-      const x=a+(b-a)*i/n,z=l+(r-l)*j/m;
-      return [x,ground(x,z)+.067,z];
-    };
-    for(let i=0;i<n;i++)for(let j=0;j<m;j++){
-      const q=[point(i,j),point(i,j+1),point(i+1,j+1),point(i+1,j)];
-      p.quad(...q,[0,1,0],q.map(([x,,z])=>[x*.56,z*.56]),t);
-    }
-  }
+  // Use the same terrain triangles as the walker across the lawn.
+  for(const [a,b,l,r] of paving)
+    paveCourt(W,[[a,l],[a,r],[b,r],[b,l]],.067,t,.56,p);
   bed(W,649.3,-547.4,2,1.86,.9,'#608344');
   bed(W,658.25,-548.1,2.96,2.28,.49,'#ff5177');
   bed(W,664.73,-548.1,3.49,2.72,.56,'#bfdb54');

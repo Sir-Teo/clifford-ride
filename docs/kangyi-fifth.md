@@ -13,3 +13,11 @@ Look [west from 979](../index.html#survey/-234/558/269/-8/61/1.8), [east from 97
 The [mesh tests](../tests/kangyi-fifth-walk.test.mjs) check contact with both approaches, grade, tree and parking clearances and the triangle budget. A continuous 28-leg walk from (−287.9, 566.8) through the widening to x −195 on 488 and back passed in desktop Chromium and compact 390 × 844 WebKit. The largest step was 11.3 cm including the old street edges. Both reported WebGL error 0. Chromium also traversed 488 and 498 in both directions in each quality profile with moving traffic disabled.
 
 The [module](../kangyi-fifth-walk.js) adds 905 bytes gzip and 496 triangles in the shared paving buffer. At the west-facing pose from 979 in a 1032 × 632 Chromium benchmark including shadows, draw counts held at 591 compact and 813 full with and without the path. Generated planting changes with the paving, so whole-scene triangle totals vary.
+
+## Surface contact on the two walks
+
+The fitted route and its colour references above are unchanged. On Fifth Street a flat cross section now shares one centre panel with the next flat one. A bend across either section retains both panels. The mesh uses 424 triangles instead of 496. Each panel on this walk and the [fountain curves](kangyi-arc.md) takes the diagonal whose midpoint more closely follows the terrain and the intended rise.
+
+Sampling the interiors of the top triangles at 1/30 barycentric increments reduced the largest sampled error on Fifth from 2.75 mm to 1.44 mm. At the fountain the mean absolute error on the paving fell from 1.50 mm to 0.97 mm on compact and from 0.61 mm to 0.35 mm on full. Those are model contact measurements. The underlying positions and heights remain estimates. The [arc checks](../tests/kangyi-arc.test.mjs) also cover the radial slope between the parking bays and the drive.
+
+A 62.35 m walk from x −263 through the widening and back passed in desktop Chromium and touch WebKit. Its largest step was 6.67 cm, including both approach joins.

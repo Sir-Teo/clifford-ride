@@ -28,13 +28,21 @@ export function fifthWalk({buf,ground}){
   }
   const section=([x,n,s])=>[n,n+.115,(n+s)*.5,s-.115,s]
     .map(z=>[x,ground(x,z)+height,z]);
+  // Collapse the centre seam only where neither cross section bends.
+  // The terrain diagonal can cross the path in either direction.
+  const flat=p=>Math.abs(p[1][1]+p[3][1]-2*p[2][1])<1e-5;
+  const miss=([x,y,z],[u,h,v])=>Math.abs((y+h)*.5-ground((x+u)*.5,(z+v)*.5)-height);
   let a=section(rows[0]);
   for(let i=1;i<=steps;i++){
     const b=section(rows[i]),c=i>10&&i<=20?sand:pale;
-    for(let j=0;j<4;j++){
-      q([a[j],a[j+1],b[j+1],b[j]],up,j===0||j===3?edge:c);
-      if(i===1)skirt(a[j+1],a[j]);
-      if(i===steps)skirt(b[j],b[j+1]);
+    const join=flat(a)&&flat(b);
+    for(let j=0,k;j<4;j=k){
+      k=join&&j===1?3:j+1;
+      const p=[a[j],a[k],b[k],b[j]];
+      if(miss(p[1],p[3])<miss(p[0],p[2]))p.push(p.shift());
+      q(p,up,j===0||j===3?edge:c);
+      if(i===1)skirt(a[k],a[j]);
+      if(i===steps)skirt(b[j],b[k]);
     }
     skirt(a[0],b[0]);
     skirt(b[4],a[4]);

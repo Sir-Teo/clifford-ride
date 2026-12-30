@@ -39,7 +39,7 @@ test('the pale walk reaches both existing Fifth Street approaches and the north 
 });
 
 test('the grade follows the mesh, clearing parked cars, tree trunks and lane 488',()=>{
-  assert.ok(B.ni/3<=500);
+  assert.ok(B.ni/3<=424);
   let top=0;
   for(let i=0;i<B.ni;i+=3){
     const [a,b,c]=[0,1,2].map(j=>point(B.I[i+j]));
@@ -49,12 +49,12 @@ test('the grade follows the mesh, clearing parked cars, tree trunks and lane 488
     const x=(a[0]+b[0]+c[0])/3,z=(a[2]+b[2]+c[2])/3;
     const h=kangyiStreetLift(x,z,true);
     assert.equal(h,.082);
-    assert.ok(Math.abs((a[1]+b[1]+c[1])/3-ground(x,z)-h)<.011);
+    assert.ok(Math.abs((a[1]+b[1]+c[1])/3-ground(x,z)-h)<.0016);
     assert.ok(W.roadGap(x,z)>4.9);
     for(const [u,v,k] of near){
       assert.ok(Math.hypot(u/10-x,v/10-z)>(k===4?3.4:.8));
     }
     top++;
   }
-  assert.equal(top,320);
+  assert.equal(top,252);
 });

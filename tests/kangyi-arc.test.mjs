@@ -41,6 +41,18 @@ for(const compact of [false,true])test('curved walks and crossfall, '+(compact?'
     assert.ok(W.inside(district,x,z)&&W.inside(estate,x,z));
     if(key!=='paint')assert.ok(Math.abs(kangyiArcLift(x,z)+W.ground(x,z)-y)<.001);
   }
+  // Check interpolated contact inside each triangle. The corners can
+  // match exactly even when the diagonal spans two distinct slopes.
+  for(const {P,I,ni} of [buffers.pave,buffers.kerb]){
+    let sum=0;
+    for(let i=0;i<ni;i+=3){
+      const [x,y,z]=[0,1,2].map(j=>(P[3*I[i]+j]+P[3*I[i+1]+j]+P[3*I[i+2]+j])/3);
+      const err=Math.abs(y-W.ground(x,z)-kangyiArcLift(x,z));
+      assert.ok(err<(compact?.018:.009));
+      sum+=err;
+    }
+    assert.ok(sum*3/ni<(compact?.00136:.00062));
+  }
   const cuts=W.kerbCuts([]);
   for(const side of [-1,1])for(let i=-8;i<=8;i++){
     const p=r=>[-247.4+r*Math.sin(i*.1),483.8+side*r*Math.cos(i*.1)];

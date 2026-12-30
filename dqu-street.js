@@ -10,9 +10,11 @@ import {funingWalls} from './dqu-funing.js';
 import {threeStoreyD,courtLine,eastLine} from './dqu-courts.js';
 
 let blocked=()=>false;
+export let compactDquLift;
 export const atDquCourt=t=>blocked(t);
 export function compactDquCourts(W,tops){
   blocked=()=>false;
+  compactDquLift=undefined;
   const {D,inside,pts,ground,buf}=W;
   if(!D?.dquCourts||!D.estate?.[0])return;
   const estate=pts(D.estate[0]),plans=dquSiteIndex(D,W);
@@ -36,6 +38,7 @@ export function compactDquCourts(W,tops){
   W.tops.push(...chosen);
   dquDoors(chosen,W);
   const path=dquWalks(chosen,{...W,items:D.items,bays:D.bays});
+  compactDquLift=path.lift;
   blocked=t=>(t.x>860&&t.x<934&&t.z> -26&&t.z<58||
     t.x>1068&&t.x<1135&&t.z> -25&&t.z<78||
     t.x>1175&&t.x<1208&&t.z> -7&&t.z<78||

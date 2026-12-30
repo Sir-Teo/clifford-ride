@@ -2,6 +2,16 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## Walking heights and slopes
+
+* [D区](dqu-doors.md#walking-up-to-the-sill) now supports the walker on the paved strip, landing and steps. Both profiles reached the sill at record 1428 and returned to the street.
+* [A区](ac-unmatched.md#matching-the-path-surface-to-the-terrain) paths match the ground grid. The 138.40 m lawn circuit and 81.70 m passage walk passed on desktop Chromium and touch WebKit.
+* At the [环湖西路 ramp](lake-recreation.md) the missing strip at the crest is closed. Both profiles walked 90.43 m with a peak change of about 2 cm per tick.
+* [山泉居](shan-west.md) has smoother paving on the Eighth and Ninth Street slopes. The 626.26 m loop covered both ends of Ninth.
+* [康怡居](kangyi-fifth.md) has closer agreement between the paving and foot height along Fifth and by the fountain. The local tests covered a 62.35 m walk and a 317.88 m drive.
+
+The four paving revisions together remove 559 source triangles. The D区 height index adds no rendered geometry. The packed application grew by 708 bytes gzipped from c39a909.
+
 ## Four pedestrian connections
 
 * [A区 passage](ac-unmatched.md#3444-and-the-path-between-福祥十六街-and-福祥十五街) connects 699 to 700 across the gap beside 3444. The through alignment under the trees remains an estimate.

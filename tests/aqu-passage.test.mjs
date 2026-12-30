@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {aquPassage,aquPassageLift,passageVerge} from '../aqu-passage.js';
+import {aquLawn} from '../aqu-lawn.js';
 import {aquSites} from '../aqu-site.js';
 import {aquBlocked,aquTrees,aquCars} from '../aqu-parking.js';
 
@@ -25,19 +26,25 @@ test('13S walk connects the two lane edges inside the tree and terrace clearance
   }
 });
 
-test('paving and foot height match through the rise on the garden passage',()=>{
-  const p=new W.Buf();
-  const lamps=[];
-  aquPassage({...W,buf:()=>p,put(){},at(){},cyl(){},solid(){},canopyLamps:lamps});
+for(const [name,build,lift,expected,limit] of [
+  ['lawn',aquLawn,.067,305.752,77],['13S',aquPassage,.209,1.72*35.366,70]
+])test(name+' paving matches walking height across every triangle',()=>{
+  const p=new W.Buf(),lamps=[],noop=()=>{};
+  build({...W,buf:m=>m==='pave'?p:new W.Buf(),walls:[],box:noop,put:noop,at:noop,
+    solid:noop,cyl:noop,canopyLamps:lamps});
   assert.equal(lamps.length,1);
   assert.ok(lamps[0].x<1065.6);
-  assert.equal(p.ni/3,124);
-  for(let i=0;i<12;i++){
-    const a=i*60;
-    const [x,y,z]=p.P.subarray(a,a+3),[X,Y,Z]=p.P.subarray(a+6,a+9);
-    for(let j=1;j<=10;j++){
-      const t=j/10;
-      assert.ok(Math.abs(W.ground(x+(X-x)*t,z+(Z-z)*t)+.209-y-(Y-y)*t)<.02);
+  assert.ok(p.ni/3<=limit);
+  let area=0;
+  for(let i=0;i<p.ni;i+=3){
+    const [a,b,c]=Array.from(p.I.subarray(i,i+3),v=>p.P.subarray(3*v,3*v+3));
+    const cross=(b[0]-a[0])*(c[2]-a[2])-(c[0]-a[0])*(b[2]-a[2]);
+    if(!cross)continue; // vertical edging
+    area+=Math.abs(cross)/2;
+    for(let u=0;u<=12;u++)for(let v=0;v<=12-u;v++){
+      const [x,y,z]=Array.from(a,(n,k)=>n+((b[k]-n)*u+(c[k]-n)*v)/12);
+      assert.ok(Math.abs(W.ground(x,z)+lift-y)<.00001);
     }
   }
+  assert.ok(Math.abs(area-expected)<.003);
 });
