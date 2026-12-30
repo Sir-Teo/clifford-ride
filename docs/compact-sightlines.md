@@ -155,3 +155,17 @@ Run the [frame comparison](../tests/traffic-range.cjs) with `RANGE=markings` and
 | WebKit compact, 390 × 844 | 17,902,963 | 17,790,031 | 62 | 0 |
 
 Use `QUALITY=full` for the second row, or `WEBKIT=1` for the third. The default is compact Chromium. After both batches of street and garden changes, the packed app and shared chunk total 3,063,843 bytes with gzip, up 5,928 bytes from the preceding local build. The world data still takes 841,318 bytes.
+
+## Fine leaves from the drop-off lanes
+
+The [鸿福路 bridge view](../index.html#survey/380/-616.8/266/-9/68/2.5) faces the garden across the estate. A trial at 155 m changed 37 pixels from the full view, five of which changed by more than ten levels in a colour channel. The chosen cutoff is 212 m in full and 170 m in compact for the individual leaves in the garden beds, fine sprays and 千色园 ground litter. The hedge, canopy, buildings and other plant groups keep their ranges. A narrow lens still increases the range. Shadow and overview passes retain all distances.
+
+Run `RANGE=leaves node tests/traffic-range.cjs` on a local source build. Set `QUALITY=full` or `WEBKIT=1` for the other profiles. The check compares 12 matching poses with each profile's original setting, including a zoom and an overview. Each pair uses the same simulation step and refreshes the shadows.
+
+| Profile | Triangles across 12 frames before | After | Draw calls saved | Changed RGBA channels |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium compact, 1032 × 632 | 31,858,665 | 31,357,576 | 14 | 0 |
+| Chromium full, 1032 × 632 | 74,231,125 | 73,580,760 | 16 | 0 |
+| Touch WebKit compact, 390 × 844 | 18,572,896 | 18,317,619 | 13 | 0 |
+
+The bridge frame in compact Chromium went from 2,979,832 to 2,792,218 triangles. The narrower phone frame went from 1,133,586 to 1,132,226. The counts measure the geometry submitted in these views. Frame times depend on the device. With the [six district parking changes](estate-coverage.md#angled-and-set-back-spaces) and leaf adjustment together, the app and shared module total 3,125,114 bytes gzipped, up 2,457 bytes. The world remains 841,318 bytes gzipped.

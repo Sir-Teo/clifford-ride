@@ -72,7 +72,10 @@ function partition(geometry,work,shift=0) {
 // Small surface details use a shorter range on mobile. Structural
 // walls, paths, the tree canopy and the ground keep their existing reach.
 // A narrow inspection lens can resolve the same feature farther away.
-const closeFoliage=new Set(['gardenLeaf','kettleLeaves','qianseLeaves','gardenSpray','vergeSprays',
+// Individual blades, palm leaflets and fallen leaves. Garden walls,
+// hedge volumes and tree silhouettes belong to separate batches.
+const fineLeaves=new Set(['gardenLeaf','gardenSpray','qianseLeaves']);
+const closeFoliage=new Set(['kettleLeaves','vergeSprays',
   'dquFoliage','lakeLeaves','walkBlade']);
 // At street level the outer part of the frustum can include most of
 // Qifu. Keep fine ground finishes closer than the distant skyline.
@@ -92,7 +95,8 @@ export function staticRange(mesh,name,work,compact=false) {
   if(count<3000)return;
   const bounds=geometry.boundingBox.clone().expandByScalar(.01);
   const parts=material.transparent || count<6000?null:partition(geometry,work);
-  const reach=closeFoliage.has(name)?(compact?255:510):
+  const reach=fineLeaves.has(name)?(compact?170:212):
+    closeFoliage.has(name)?(compact?255:510):
     name==='shopProduce'?445:
     smallTrim.has(name)?(compact?390:610):
     markings.has(name)?780:

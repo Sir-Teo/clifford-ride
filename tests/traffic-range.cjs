@@ -8,7 +8,7 @@ async function run(){
   assert(['127.0.0.1','localhost','[::1]'].includes(url.hostname));
   const phone=!!process.env.WEBKIT,ground=process.env.RANGE==='ground',markings=process.env.RANGE==='markings';
   const crowd=process.env.RANGE==='crowd',produce=process.env.RANGE==='produce';
-  const screens=process.env.RANGE==='screens';
+  const screens=process.env.RANGE==='screens',leaves=process.env.RANGE==='leaves';
   const browser=await (phone?webkit:chromium).launch(phone?{}:{
     executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
   });
@@ -36,6 +36,15 @@ async function run(){
       assert.notEqual(body,source);
       await r.fulfill({response,body});
     });
+    else if(leaves)await page.route('**/static-range.js',async r=>{
+      const response=await r.fetch(),source=await response.text();
+      const body=source.replace('bindRange(mesh,bounds,parts,count,reach);',
+        'bindRange(mesh,bounds,parts,count,reach,fineLeaves.has(name)?(compact?255:510):0);')
+        .replace('count,reach=0){','count,reach=0,prior){')
+        .replace('limit=reach*','limit=(window.unlimited&&prior||reach)*');
+      assert.notEqual(body,source);
+      await r.fulfill({response,body});
+    });
     else if(ground||markings||produce)await page.route('**/static-range.js',async r=>{
       const response=await r.fetch();
       const source=await response.text();
@@ -60,7 +69,12 @@ async function run(){
     await page.goto(url.href);
     await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:90000});
     let saved=0;
-    const poses=screens?[
+    const poses=leaves?[
+      [380,-616.8,266,-9,68,2.5],[407,-893,102,-10,72,2.5],[345,-532,270,-5,66,1.9],
+      [335,-516,270,-4,66,2.2],[340,-475,256,-4,68,2.5],[195,-674,180,-5,64,1.8],
+      [185,-378,0,-5,70,2.8],[18,-550,87,-5,66,2],[315,-603,242,-6,66,3.6],
+      [192,-395,105,-6,68,1.7],[380,-616.8,266,-9,24,2.5],[0,0,0,-63,65,440]
+    ]:screens?[
       [-436,-96,90,2,65,1.75],[-302,-23,90,-3,66,1.7],[-703,116,327,-5,70,1.8],
       [1391,466,5,-5,72,1.75],[-603,495,128,-9,65,1.8],[259.2,-748.6,90,0,68,1.7],
       [-510,-687,261,-4,64,1.86],[-480,-670,267,0,24,2.1],[100,300,270,-21,66,203],
