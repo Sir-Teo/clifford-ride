@@ -4,7 +4,7 @@ import {Vector3,MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js
 import {waterCourt,waterTime,surface,strip,laps,upperWalk,lowerWalk,walkTop} from './club-water.js';
 import {canalName,canalWalk} from './club-canal.js';
 import {clubCoping} from './club-coping.js';
-import {clubWalk} from './club-walk.js';
+import {clubWalk,opening,compactEntrance} from './club-walk.js';
 import {clubFlume} from './club-flume.js';
 import {clubSplash} from './club-splash.js';
 
@@ -215,8 +215,9 @@ function jets({mats,buf,lin}){
 export function clubPool(env){
   waterCourt(env);
   canalName(env);
-  canalWalk(env,{upperWalk,lowerWalk,walkTop,strip,surface});
+  canalWalk(env,{upperWalk,lowerWalk,walkTop,strip,surface,opening});
   if(env.compact){
+    compactEntrance(env);
     clubFlume(env);
     shade(env);
     return garden(env);

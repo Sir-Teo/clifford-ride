@@ -9,7 +9,7 @@ import {trackPaths} from '../track-life.js';
 import {trackRooms} from '../estate-annexes.js';
 
 W.setData(raw);W.prepRoads();
-const paths=trackPaths(),swerve=.68;
+const paths=trackPaths();
 const radius=(x,z)=>Math.hypot(x+551,Math.max(0,Math.abs(z+25)-39));
 
 test('track walkers keep to the painted lanes and stay grounded when dodging',()=>{
@@ -17,7 +17,8 @@ test('track walkers keep to the painted lanes and stay grounded when dodging',()
   const trees=estatesMap.trees.filter(t=>t.x>-602);
   for(const path of paths){
     assert.ok(!path.deck);
-    const end=2*path.half/path.speed;
+    const end=2*path.half/path.speed,swerve=path.dodge;
+    assert.ok(swerve>=.52);
     for(let t=0;t<=end;t+=.25){
       const {x,z,h}=positionOnPath(path,t,{}),b=positionOnPath(path,t+.01,{});
       const y=W.ground(x,z);
@@ -25,6 +26,9 @@ test('track walkers keep to the painted lanes and stay grounded when dodging',()
       assert.ok(Math.abs(radius(x,z)-path.r)<1e-6);
       for(const d of [-swerve,0,swerve]){
         const X=x+d*Math.cos(h),Z=z-d*Math.sin(h);
+        // A 29 cm grate sits on the infield edge. Allow another 14 cm
+        // for the shoe and lateral separation from the body centre.
+        assert.ok(radius(X,Z)>38.04+.145+.14);
         assert.equal(estatesLift(X,Z,W.ground),path.lift);
         assert.ok(Math.abs(W.ground(X,Z)-y)<.006);
         assert.ok(!trackRooms.some(p=>W.inside(p,X,Z)));
@@ -42,12 +46,12 @@ test('laps preserve spacing even on a pass, leaving lane four for the player',()
   assert.deepEqual([...new Set(paths.map(p=>Math.round((p.r-38.04)/1.21+.5)))],[1,3,5]);
   for(const [i,a] of paths.entries())for(const b of paths.slice(i+1)){
     if(a.r===b.r)assert.equal(a.speed,b.speed);
-    else assert.ok(Math.abs(a.r-b.r)>2*swerve+1);
+    else assert.ok(Math.abs(a.r-b.r)>a.dodge+b.dodge+1);
   }
   for(let t=0;t<720;t+=.5){
-    const poses=paths.map(p=>positionOnPath(p,t,{}));
+    const poses=paths.map(p=>positionOnPath(p,t,{dodge:p.dodge}));
     for(const [i,a] of poses.entries())for(const b of poses.slice(i+1)){
-      assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>2*swerve+1);
+      assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>a.dodge+b.dodge+1);
     }
   }
 });

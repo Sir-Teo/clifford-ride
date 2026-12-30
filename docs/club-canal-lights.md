@@ -34,15 +34,23 @@ The [three fittings](../club-canal.js) share the bank's light material and add 3
 
 [Look north along the upper promenade](../index.html#survey/757.2/-821.3/0/-9/66/7.6) or [turn south toward the canal](../index.html#survey/757.2/-837.8/180/-11/66/7.6). In the [Huacheng photograph published on 29 April 2023](https://huacheng.gz-cmc.com/upload/news/image/2023/04/29/1682740625532035653.jpg), the triangular paving continues between the glazed metro entrance and the waterside rail. The [Bilibili view at 00:50](https://www.bilibili.com/video/BV18R4y1A7tP/?t=50) places the canal beside the mint canopy beyond the shopping roof. The elevated walk is separate from the public lane below.
 
-[Three walkers](../canal-life.js) use that paved stretch. Follow the pair along the planter side and the third person coming back past the escalators. Compact mode keeps the same floor and guardrail with simpler paving and omits the canopy and café furniture. The photograph shows the space empty. The routes, pace of 1.12 m/s and number of visitors are illustrative. The existing podium height of 38.48 m is a model estimate.
+[Three walkers](../canal-life.js) use that paved stretch. Follow the pair along the planter side and the third person coming back past the escalators. Compact mode keeps the same floor height, guardrail and metro canopy with simpler paving and no café furniture. The photograph shows the space empty. The routes, pace of 1.12 m/s and number of visitors are illustrative. The existing podium height of 38.48 m is a model estimate.
 
 The [clearance checks](../tests/canal-life.test.mjs) sample each circuit at 512 intervals in both graphics modes, including a 32 cm sidestep in either direction. They check the actual paving triangles, avoid the escalator opening, tree bed, furniture and railings, and test that the walkers stay apart. The [browser check](../tests/estate-life.cjs) follows the existing animated figures through the camera view.
+
+## Metro canopy on the compact terrace
+
+[Look across the promenade on mobile](../index.html?quality=compact#survey/755/-813/15/-16/76/11.6) or [face the two flights](../index.html?quality=compact#survey/764/-815/0/-21/60/11.2). In the [Huacheng view](https://huacheng.gz-cmc.com/upload/news/image/2023/04/29/1682740625532035653.jpg) the glass leans out to meet a green roof with a cream rim. A red and gold metro symbol sits on the end pane above a pair of handrails. The stepped pool edge and rainbow arch help orient this view from the other side of the canopy.
+
+Both graphics modes now share the same 4.94 × 10.56 m opening and sign drawings. The [compact entrance](../club-walk.js) has two sloping surfaces with dark rails in place of the individual steps. The top landing, direction board and inlaid border are estimates from the detailed scene. The compact roof omits the frog. This is a view of the escalators from the terrace. There is no entry to the station here.
+
+The [diagonal shopfront](../club-canal.js) on the opposite bank uses single outward faces on the solid compact podium. That saves 130 triangles. The canopy and opening add 116, taking the compact water court from 6,943 to 6,929 static triangles. It reuses the club glass and adds four small signs drawn in the browser. The [canopy tests](../tests/club-canal.test.mjs) compare the opening and labels across both modes and check the slope and rail endpoints. Chromium and touch WebKit showed all three walkers in daylight and one after dark without WebGL errors.
 
 ## What remains approximate
 
 The [two aerial tiles and original alignment](water-club.md#clifford-wonderland-at-night) constrain the canal outline. Two oblique photos leave several metres of uncertainty along the bank. The orange foot sits in the high planter in this model and the yellow end descends to the pool apron. The evidence leaves the width of the promenade and the extent of the recess behind the arch unresolved. The two water boundaries and the streets around them remain continuous. The arch is decorative. Neither photograph establishes a public crossing.
 
-The metal bands reproduce the changing height of the guard. The mesh pitch, pendants, planting species and warm highlights are estimates. The compact version uses four open bands and a 14-segment bow. Both versions use the same lit bank, step positions and planting pockets. The compact pool, including signs and railings, uses 6,943 static triangles and 106 plants. The new elements reuse existing batches and require no new image downloads.
+The metal bands reproduce the changing height of the guard. The mesh pitch, pendants, planting species and warm highlights are estimates. The compact version uses four open bands and a 14-segment bow. Both versions use the same lit bank, step positions and planting pockets. The compact pool, including signs, railings and the metro canopy, uses 6,929 static triangles and 106 plants. The new elements reuse existing batches and require no new image downloads.
 
 Run `node --test tests/club-pool.test.mjs` to check the four lamp shells against their stems, the guard profile, both supports, plant positions, water boundaries and geometry budget.
 

@@ -221,7 +221,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     if(folk)for(const w of folk.who)for(const l of w.lod){l.m.visible=show;l.m.count=0}
     for(const mesh of fleet)mesh.visible=!!on;
     if(!on){
-      for(const o of estate)o.visible=false;
+      // A paused route has no previous passing side on re-entry.
+      for(const o of locals){o.visible=false;o.side=0}
       if(!first)for(const o of all)if(o.cross||o.plan){
         zebras.release(o);
         o.r=null;
@@ -369,29 +370,39 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const path=o.path;
       o.visible=false;
       // Reject distant circuits before sampling turns or ground height.
-      if(!nearby(path,x,z))continue;
-      if(path.area==='track'&&(night||water>.5))continue;
-      if(night&&(path.area==='stop'?o.chat:o.i%3)||water>.5&&path.deck)continue;
+      const wetTrack=water>.5&&(path.deck||path.area==='track');
+      const indoors=night&&(path.area==='track'||(path.area==='stop'?o.chat:o.i%3));
+      if(wetTrack||indoors||!nearby(path,x,z)){
+        o.side=0;
+        continue;
+      }
       if(path.speed)positionOnPath(path,time.value,o);
       else{
         o.x=path.x;o.z=path.z;o.h=path.h;
         o.el=o.chat?.46+.38*Math.sin(time.value*2.3+o.i*3):.15;
       }
       const D=Math.hypot(x-o.x,z-o.z);
-      if(D>range||!path.speed&&D<.48)continue;
-      const y=path.height??(path.lift!=null?ground(o.x,o.z)+path.lift:path.deck?o.deck:surf(o.x,o.z));
+      if(D>range||on&&!path.speed&&D<.48){
+        o.side=0;
+        continue;
+      }
+      // Keep a passing side through the encounter. Sample the actual
+      // foot position on slopes instead of the centre of the lane.
+      let px=o.x,pz=o.z;
+      if(on&&path.speed&&D<2){
+        const c=Math.cos(o.h),s=Math.sin(o.h);
+        if(!o.side)o.side=(x-px)*c-(z-pz)*s>0?-1:1;
+        const offset=Math.min(1,(2-D)/1.15)*o.side*(path.dodge??(path.r<1?.4:.68));
+        px+=offset*c;
+        pz-=offset*s;
+      }else o.side=0;
+      const y=path.height??(path.lift!=null?ground(px,pz)+path.lift:path.deck?o.deck:surf(px,pz));
       o.ground=y;
-      // Ease towards the inside of the lane when passing the player.
-      const side=(x-o.x)*Math.cos(o.h)-(z-o.z)*Math.sin(o.h);
-      const avoid=on?Math.max(0,Math.min(1,(2-D)/1.15)):0;
-      if(!avoid)o.side=0;
-      else if(!o.side)o.side=side>0?-1:1;
       if(view){
-        bounds.center.set(o.x,y+1,o.z);
+        bounds.center.set(px,y+1,pz);
         if(!view.intersectsSphere(bounds))continue;
       }
-      const offset=path.speed?avoid*(o.side||0)*(path.dodge??(path.r<1?.4:.68)):0;
-      p0.set(o.x+offset*Math.cos(o.h),y,o.z-offset*Math.sin(o.h));
+      p0.set(px,y,pz);
       q0.setFromAxisAngle(UP,o.h);
       const travel=time.value*path.speed;
       o.ph=travel/o.s*4.6+o.i;

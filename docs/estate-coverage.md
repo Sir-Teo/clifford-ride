@@ -8,6 +8,8 @@ Current work covers Clifford Estates only. The older map inventory includes surr
 
 [Browser checks](../tests/estate-life.cjs) inspect the submitted instance rows and motion over 0.6 seconds. The three views peak at 25,576 pedestrian triangles on desktop and 3,492 on touch WebKit. These are measurements of the main camera in those views. The packed app and shared JS total 3,162,585 bytes gzip, up 785 bytes. World data remains 841,318 bytes gzip.
 
+The next pass keeps the inside pair clear of the drain even when stepping around the player. Walkers choose a fresh side after a break and sample the pavement under their new position. The [track check](../tests/track-life.cjs) follows the pair from a low survey into Walk. The compact canal terrace now shows the glazed metro entrance behind the walkers. Replacing solid trim with visible faces brings the compact model from 6,943 to 6,929 static triangles. This pass adds 828 bytes of compressed JavaScript and leaves the world data unchanged.
+
 ## 福怡路 from the school crossing to 康怡雅园
 
 * The [west finish and sprint lanes](estates-track.md) belong to 祈福新邨学校 on 晋福路. The [public walk](fuyi-school.md#beside-the-red-rail-end) follows the fence from the 5,6 and 8 stops. The two tests cover 1,109.13 m inside the campus and 570.54 m outside. The south gate stays closed. Enter from 晋福路.

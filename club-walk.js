@@ -8,7 +8,7 @@ const cream='#f5f1e7',steel='#c6c7bf',slate='#444a4a';
 const v=(...p)=>new T.Vector3(...p);
 const tileUV=[[0,0],[1,0],[1,1],[0,1]];
 const rect=(x,z,X,Z)=>[[x,z],[X,z],[X,Z],[x,Z]];
-const opening=[[761.53,-835.8],[766.47,-835.8],[766.47,-825.24],[761.53,-825.24]];
+export const opening=[[761.53,-835.8],[766.47,-835.8],[766.47,-825.24],[761.53,-825.24]];
 
 // The pale, charcoal and speckled grey triangular pavers share diagonal
 // seams. Bake a repeating sheet with mipmaps so the small cuts disappear
@@ -111,7 +111,7 @@ function lawn(env,x,z,w,d,base,y){
 // Green roof, outward leaning glazing, descending paired flights and
 // directional metro sign. The floor is cut away inside the balustrades.
 function entrance(env){
-  const {buf,lin,box,beam,sign}=env;
+  const {buf,lin,box,beam}=env;
   const brace=(a,b,r,c=cream,m='white')=>beam(m,v(...a),v(...b),r,r,c);
   const glass=(a,b,c,d,n)=>buf('clubGlass',764,-830).quad(a,b,c,d,n,tileUV,lin('#9ed8ce'));
   strip(env,'metal',opening,33.6,top,'#515e5c');
@@ -162,6 +162,11 @@ function entrance(env){
       glass(a,A,t,[X,top,-824.32],[d,0,0]);
     }
   }
+  metroSigns(env);
+  clubFrog(env);
+}
+
+function metroSigns({sign,box}){
   // Painted Guangzhou metro mark seen through the glazing.
   const logo=(g,w,h)=>{
     g.fillStyle='#b51f29';g.beginPath();g.roundRect(0,0,w,h,w*.13);g.fill();
@@ -177,7 +182,59 @@ function entrance(env){
   box('metal',764,41.6,-823.51,4.46,.8,.135,'#2c3738');
   sign('',762.28,42,-823.406,0,.62,.62,{draw:logo,glow:.4});
   sign('通往地铁站  ↓',764.36,42,-823.402,0,3.12,.526,{fg:'#f6f2e4',fill:.92});
-  clubFrog(env);
+}
+
+// The compact terrace keeps the actual opening, leaning sides and green
+// roof. Two inclined ribbons replace the individual treads under glass.
+export function compactEntrance(env){
+  const {buf,mats,lin}=env;
+  ensureClubGlass(mats);
+  const panel=(m,a,b,c,d,n,tint)=>buf(m,764,-830).quad(a,b,c,d,n,tileUV,lin(tint));
+  const roof=rect(760.68,-836.205,767.32,-822.795);
+  const apron=rect(760.5,-836.2,767.5,-822.84);
+  surface(env,'metal',rect(759.86,-836.84,768.14,-822.2),top+.016,slate,[apron]);
+  surface(env,'white',roof,42.32,cream);
+  strip(env,'white',roof,42.32,42.8,cream);
+  surface(env,'white',roof,42.8,cream);
+  surface(env,'white',rect(760.905,-835.97,767.095,-823.03),42.81,'#659441');
+  strip(env,'metal',opening,33.6,top,slate);
+  surface(env,'metal',opening,33.605,slate);
+  surface(env,'metal',rect(761.72,-835.78,766.28,-834.3),33.76,steel);
+  for(const side of [-1,1]){
+    const x=764+2.67*side,X=764+3.04*side;
+    const foot=z=>[x,top+.48,z],head=z=>[X,42.32,z],normal=[side*.994,-.112,0];
+    panel('clubGlass',foot(-823.43),foot(-835.67),head(-835.67),head(-823.43),normal,'#9ed8ce');
+    strip(env,'white',[[x,-823.43],[x,-835.67]],top,top+.49,cream,false);
+    for(let i=0;i<=6;i++){
+      const z=-823.43-i*2.04;
+      const post=(p,d)=>[p[0]+side*.032,p[1],p[2]+d];
+      panel('white',post(foot(z),-.063),post(foot(z),.063),post(head(z),.063),post(head(z),-.063),normal,cream);
+    }
+    for(const z of [-826.55,-831.59]){
+      const p=foot(z),q=head(z-1.01);
+      panel('white',p,foot(z+.134),head(z-.876),q,normal,cream);
+    }
+    const lane=764+1.18*side;
+    surface(env,'metal',rect(lane-.98,-825.24,lane+.98,-823.88),top+.02,steel);
+    panel('metal',[lane-1.04,top,-825.24],[lane+1.04,top,-825.24],
+      [lane+1.04,33.76,-834.31],[lane-1.04,33.76,-834.31],[0,.888,-.462],'#727872');
+    for(const d of [-1,1]){
+      const a=lane+d*1.04;
+      // Flat landing, then a single continuous dark handrail down the flight.
+      const edge=(z,y,w=0)=>[a+w,y,z];
+      const rail=(z,y,t,h)=>panel('metal',edge(z,y,-.053),edge(z,y,.053),
+        edge(t,h,.053),edge(t,h,-.053),[0,1,0],'#202723');
+      panel('clubGlass',edge(-825.24,top),edge(-825.24,top+.96),edge(-834.31,34.72),
+        edge(-834.31,33.76),[d,0,0],'#9ed8ce');
+      rail(-825.24,top+.96,-834.31,34.72);
+      rail(-824.07,top+.96,-825.24,top+.96);
+      panel('metal',edge(-824.07,top,-.053),edge(-824.07,top,.053),
+        edge(-824.07,top+.96,.053),edge(-824.07,top+.96,-.053),[0,0,1],'#202723');
+    }
+  }
+  panel('clubGlass',[761.33,top,-835.67],[766.67,top,-835.67],[767.04,42.32,-835.67],
+    [760.96,42.32,-835.67],[0,0,-1],'#9ed8ce');
+  metroSigns(env);
 }
 
 // Two small groups of cream octagons on the north-east apron appear in

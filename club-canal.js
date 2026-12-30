@@ -233,9 +233,9 @@ export function canalBank(env,{canal,expanded,strip,surface}){
   strip(env,'canalLight',edge,34.037,34.078,'#f1ad62',false);
 }
 
-export function canalWalk(env,{upperWalk,lowerWalk,walkTop,strip,surface}){
+export function canalWalk(env,{upperWalk,lowerWalk,walkTop,strip,surface,opening}){
   if(env.compact)for(const ring of [upperWalk,lowerWalk]){
-    surface(env,'plain',ring,walkTop,'#ded5c2');
+    surface(env,'plain',ring,walkTop,'#ded5c2',ring===upperWalk?[opening]:[]);
     strip(env,'plain',ring,31.46,walkTop,'#e7e4dc');
     strip(env,'metal',ring,walkTop+1.17,walkTop+1.23,'#aab6bc');
     for(let i=0;i<ring.length;i++){
@@ -251,7 +251,14 @@ export function canalWalk(env,{upperWalk,lowerWalk,walkTop,strip,surface}){
   // The terrace turns into a glazed bay on the short diagonal.
   const [x,z]=lowerWalk[1],[u,v]=lowerWalk[2],yaw=Math.atan2(z-v,u-x);
   const c=Math.cos(yaw),s=Math.sin(yaw);
-  const bay=(mat,l,y,w,h,tint,d=.052)=>env.box(mat,x+c*l-s*d,y,z-s*l-c*d,w,h,.08,tint,yaw);
+  const bay=(mat,l,y,w,h,tint,d=.052)=>{
+    if(!env.compact||mat==='canalLight')return env.box(mat,x+c*l-s*d,y,z-s*l-c*d,w,h,.08,tint,yaw);
+    // Flush inserts on the solid compact podium need only their outer
+    // faces. Retain the original 48 mm stand-off of the transoms.
+    const face=(a,b)=>[x+c*a-s*(d+.04),b,z-s*a-c*(d+.04)];
+    env.buf(mat,x,z).quad(face(l-w/2,y),face(l+w/2,y),face(l+w/2,y+h),face(l-w/2,y+h),
+      [-s,0,-c],[[0,0],[1,0],[1,1],[0,1]],env.lin(tint));
+  };
   bay('canalStone',6.97,37.51,14,.93,'#dfc5a2',.11);
   bay('canalLight',6.97,37.43,14,.068,'#ffdd95',.12);
   for(let i=0;i<3;i++){

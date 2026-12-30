@@ -3,7 +3,12 @@
 import {circuit} from './campus-life.js';
 
 export function trackPaths(){
-  const lane=(n,speed,start)=>({...circuit(-551,-25,78,45.3-(6.5-n)*1.21,speed,start),lift:.089});
+  const lane=(n,speed,start)=>{
+    // An inward dodge from lane one used to cross the drain. Keep both
+    // shoes on the rubber while stepping around someone on the centreline.
+    const r=45.3-(6.5-n)*1.21+(n===1?.21:0);
+    return {...circuit(-551,-25,78,r,speed,start),lift:.089,dodge:n===1?.52:.68};
+  };
   // Same-lane walkers share a pace so they never catch one another.
   return [
     lane(1,1.47,19),lane(1,1.47,261),
