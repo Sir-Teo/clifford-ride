@@ -15,9 +15,9 @@ const kept=data.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}))
   .filter(t=>t.x>608&&t.x<853&&t.z>80&&t.z<155&&!nineteenthVerge(t));
 const distance=(x,z,walls)=>Math.min(...walls.map(([a,b,c,d])=>seg(x,z,[a,b],[c,d])[0]));
 for(const compact of [true,false]){
-  const mode=compact?'compact':'full',walls=[],basin=[],buffers={};
+  const mode=compact?'compact':'full',walls=[],basin=[],buffers={},boxes=[];
   const items=nineteenthGarden({roads:W.roads,ground:W.ground,lin:W.lin,compact,
-    walls,box(){},cyl(){},water:(...p)=>basin.push(p),buf:m=>buffers[m]??=new W.Buf()});
+    walls,box:(...p)=>boxes.push(p),cyl(){},water:(...p)=>basin.push(p),buf:m=>buffers[m]??=new W.Buf()});
   test(mode+' · two unobstructed bends join the walk from the street',()=>{
     const path=[[7,4.1],[7,8.25],[6.5,10.37],[5.4,12],[3.92,13.16],[1.53,15.78],[.05,18],[.05,44.32]];
     for(const side of [-1,1])for(let i=1;i<path.length;i++){
@@ -30,7 +30,22 @@ for(const compact of [true,false]){
         assert.ok([...kept,...items].every(p=>Math.hypot(p.x-x,p.z-z)>(p.k===4?3:.78)));
       }
     }
-    for(const [x,z] of walls)assert.ok(z-point(x-734.9,0)[1]>4.8);
+    // The two bin edges and weighted posts stay in the outermost
+    // strip of roadway, leaving the continuous footway behind them.
+    for(const [x,z] of walls)assert.ok(z-point(x-734.9,0)[1]>4.4);
+  });
+  test(mode+' · pedal bins face the lane, the notice sits inside the middle bed',()=>{
+    const bins=boxes.filter(b=>b[5]===.857);
+    assert.equal(bins.length,2);
+    for(const [,x,y,z,w,h,d] of bins){
+      const offset=z-point(x-734.9,0)[1];
+      assert.ok(offset+d/2<5&&offset-d/2>4.4);
+      assert.ok(Math.abs(y-W.ground(x,z)-.19)<.001);
+      assert.ok(boxes.some(b=>b[1]===x&&b[3]<z&&b[4]===.126));
+    }
+    for(let x=722;x<748;x+=.1)assert.ok(distance(x,point(x-734.9,6.25)[1],walls)>.65);
+    const sign=boxes.find(b=>b[4]===.554);
+    assert.ok(sign[1]<734.9&&sign[1]>731&&distance(sign[1],sign[3],walls)<1.28);
   });
   test(mode+' · level water and rim stay above the sloping plaza',()=>{
     assert.equal(basin.length,1);

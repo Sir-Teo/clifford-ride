@@ -801,3 +801,9 @@ The [continuous route](../tests/luyi-south-walk.cjs) now passes the [shop corner
 The [康怡居 cabinet](kangyi-first.md#cabinet-beside-the-western-post) and [lake bridge booth](lake-garden-entry.md#door-threshold-and-sliding-window) follow adjacent views. The [青怡六街 dividers](qingyi-east.md#divider-geometry) save 1,056 triangles per view at the same draw count. At the shop corner the full view dropped from 2,893,477 to 2,893,330 triangles and gained one draw call. The compact view used 512 calls and 639,943 triangles. The main script grew by 432 gzip bytes from b6eb80a.
 
 The [lighting regression](../tests/street-sky.test.mjs) now locates each surveyed roof by its centre. The compact file has 5,361 base buildings, followed by 49 additional sites. The former fixed indices pointed one roof early. Both lighting resolutions still check every wall corner and compare single and two-stage lighting builds.
+
+## From 福华路 through the palm garden to 福临路
+
+The [return walk](../tests/luyi-south-walk.cjs) reaches the 福临路 crossing and turns into the [palm garden](nineteenth-garden.md#walking-through-the-crescent) on the way back. The same player covered 1,966.67 m in Chromium and 1,966.62 m in mobile WebKit. The maximum step stayed at 11.95 cm. Both profiles checked 277,704 positions on roads 4 and 580 plus the garden circuits, standing pair and offline car switching. Coverage on road 4 ends at station 951. The remaining eastward pavement is untested by this sweep.
+
+[福临十六街](bqu-walk.md) gains hinged lids and [祈福湖](lake-plaza.md) gains the blue course under both wings. The [康怡居 piers](kangyi-streets.md) lose 348 source triangles. The garden view at x733 z83 facing 175° went from 546 calls and 1,879,861 triangles to 548 calls and 1,886,075 triangles including the new daytime visitors. The main script grew by 626 gzip bytes from d2e0011.

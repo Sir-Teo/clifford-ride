@@ -79,23 +79,60 @@ function apron({ground,cyl,box,buf,lin,walls}){
   const a=11.68,n=26,w=2*a/n;
   for(let i=0;i<n;i++){
     const p=i*w-a,q=p+w;
-    mark(p,3.97,q,3.97);mark(p,4.88,q,4.88);mark(p,3.97,q,4.88);
+    mark(p,3.97,q,4.88);mark(q,3.97,p,4.88);
+    if(i%2===0)for(const t of [3.97,4.88])mark(p,t,q+w,t);
   }
   for(const u of [-9.64,-4.21,4.21,9.64]){
     const x=centre+u,z=axis(x)+4.84,y=ground(x,z)+.15;
-    cyl('plain',x,y,z,.115,.05,'#322d25',10);
-    for(let i=0;i<5;i++)
-      cyl('plain',x,y+.05+i*.115,z,.051,.115,i%2?'#282522':'#edbf4c',8);
+    box('plain',x,y,z,.244,.089,.231,'#928a71');
+    cyl('plain',x,y+.089,z,.044,.69,'#282522',6);
+    for(let i=0;i<2;i++)
+      cyl('plain',x,y+.089+i*.276,z,.048,.138,'#edbf4c',6);
     walls.push([x-.06,z,x+.06,z]);
   }
   for(const dir of [-1,1]){
-    const x=centre+11.35+dir*.27,z=axis(x)+6.4,y=ground(x,z)+.257;
+    const x=centre+11.35+dir*.27,z=axis(x)+4.65,y=ground(x,z)+.15;
     const col=dir===1?'#303632':'#3764a6';
     box('plain',x,y+.04,z,.482,.857,.442,col);
     box('plain',x,y+.89,z,.51,.075,.48,col);
-    for(const s of [-1,1])cyl('plain',x+s*.175,y,z+.16,.058,.114,'#151719',7);
+    box('plain',x,y+.074,z-.216,.126,.107,.052,'#151719');
+    for(const s of [-1,1])cyl('plain',x+s*.175,y,z+.16,.058,.114,'#151719',6);
   }
-  walls.push([centre+10.86,axis(centre)+6.12,centre+11.84,axis(centre)+6.12]);
+  // Bins sit on the carriageway against the kerb, clear of the walk.
+  for(const d of [4.45,4.85])walls.push([centre+10.86,axis(centre+10.86)+d,centre+11.84,axis(centre+11.84)+d]);
+}
+
+// The circular dog restriction and green panel stand together inside
+// the crescent. Use the existing plain batch for both silhouettes.
+function gardenNotice({ground,box,buf,lin}){
+  const x=centre-1.92,z=axis(x)+9.94,y=ground(x,z)+rise(9.94)+1.36;
+  const b=buf('plain',x,z),up=[0,0,-1],uv=[[0,0],[1,0],[1,1],[0,1]];
+  const red=lin('#a52129'),ink=lin('#27292b'),white=lin('#faf7ed');
+  box('plain',x,y-.73,z+.03,.035,.76,.034,'#848681');
+  box('plain',x,y-.516,z,.554,.328,.043,'#3b6255');
+  const quad=(a,c,d,e,col)=>b.quad(e,d,c,a,up,uv,col);
+  const point=(u,v,h)=>[x-u,y+v,z-h];
+  const stroke=(a,c,d,e,r,h,col)=>{
+    const k=r/Math.hypot(d-a,e-c),u=(c-e)*k,v=(d-a)*k;
+    quad(point(a+u,c+v,h),point(d+u,e+v,h),point(d-u,e-v,h),point(a-u,c-v,h),col);
+  };
+  // Horizontal slices give the two discs an opaque rim and centre.
+  for(const [r,h,col] of [[.278,0,red],[.222,.006,white]]){
+    const p=(i,s)=>point(s*r*Math.sin(i*Math.PI/12),r*Math.cos(i*Math.PI/12),h);
+    for(let i=0;i<12;i++)quad(p(i,-1),p(i,1),p(i+1,1),p(i+1,-1),col);
+  }
+  stroke(-.11,0,.072,0,.049,.01,ink);
+  stroke(.063,0,.108,.102,.033,.011,ink);
+  stroke(.086,.103,.166,.089,.033,.012,ink);
+  stroke(-.092,0,-.167,.073,.017,.011,ink);
+  for(const u of [-.082,.053])stroke(u,0,u-.014,-.104,.019,.012,ink);
+  stroke(-.218,.136,.218,-.136,.026,.019,red);
+  const ring=i=>[.116*Math.cos(i*Math.PI/6),-.383+.116*Math.sin(i*Math.PI/6)];
+  for(let i=0;i<12;i++){
+    const a=ring(i),c=ring(i+1);
+    stroke(...a,...c,.009,.026,white);
+  }
+  stroke(-.096,-.319,.096,-.447,.012,.028,white);
 }
 
 // A pale fan with an inset crescent and two curling side beds, then a
@@ -105,6 +142,7 @@ export function nineteenthGarden(W){
   if(r?.w!==10||r.p[5]?.[0]!==603.2||r.p[6]?.[1]!==82.6)return plants;
   avenue(W,plants);
   apron(W);
+  gardenNotice(W);
   const P=(u,d,h=0)=>{
     const x=centre+u,z=axis(x)+d;
     return [x,ground(x,z)+rise(d)+h,z];

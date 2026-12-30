@@ -60,5 +60,11 @@ export function estateWalkers(D,colour){
     // Keep a lane clear between the shop wall and garden screen.
     add('martLink',{...circuit(112.35,-292.83,11.4,.235,1.01,5.7),eastWest:true,day:true,dodge:.065},'#e1b758',.98);
   }
+  if(D?.aqu&&D.bqu){
+    // Day visitors between the palm garden's crescent and oval basin.
+    add('palmWalk',{...circuit(734.9,116,25,.68,1.06,2),day:true,dodge:.39},'#a13c42',.97);
+    for(const [z,h,top] of [[101.1,0,'#ebe9e3'],[102.19,Math.PI,'#818c94']])
+      add('palmTalk',{x:738.12,z,h,speed:0,day:true},top,.98,true);
+  }
   return residents;
 }

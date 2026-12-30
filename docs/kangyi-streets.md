@@ -29,3 +29,9 @@ On [Fifth Street](../index.html#survey/-448/568/90/-4/63/2) the generated parkin
 The two rows retain their car headings and move 91 generated trees and shrubs into gaps on their own verges. Road centrelines, building footprints and roofs stay unchanged.
 
 Run `node --test tests/kangyi-*.test.mjs tests/parking-*.test.mjs tests/road-wear.test.mjs`. The [street tests](../tests/kangyi-streets.test.mjs) check the estate boundary, gates, fences, benches and 256 tyre contacts on rendered surfaces in each mode. The [parking tests](../tests/kangyi-parking.test.mjs) check that the padded cars clear the carriageways and that trees and paving agree. In Chrome, the bike travelled from 1 m inside each street to within 1.5 m of the far end, keeping 0.69 m right of centre. All 20 runs finished in both directions across both modes with moving traffic disabled and less than 1 cm of deviation.
+
+## Fence pier geometry
+
+The 58 piers keep the original coping and raised grey shoulder. Removing both buried undersides and the face under each coping saves 348 triangles across the boundary. The [pier test](../tests/kangyi-streets.test.mjs) checks all four outward sides of each shaft and plinth, the shoulder height and the upward normal.
+
+[Looking south near 康怡二街](../index.html#survey/-165/713/177/-1/65/2), Chromium rendered 1,121,883 triangles at 272 draw calls and compact WebKit rendered 256,058 at 104 calls. Both views lost 156 triangles with unchanged draw counts and byte-identical before and after JPEG captures. Both browsers followed the pavement bends from z = 555 m to 820 m in a single 265.71 m walk. The largest step at the gate crossings was 11.12 cm.

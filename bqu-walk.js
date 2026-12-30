@@ -94,13 +94,15 @@ export function fulinPath({ground,buf,lin,walls,box}){
   panel('plain',[687.52,roof,-99],[687.52,roof,-97],[688.54,roof-.23,-97],
     [688.54,roof-.23,-99],[.22,.9755,0],'#b48471');
   box('metal',688.54,roof-.31,-98,.057,.094,2.03,'#ada394');
-  // Blue and charcoal wheeled bins against the hedge, on the south side
-  // of Sixteenth. Keep the pedestrian line and the traffic lane clear.
+  // Blue and charcoal wheeled bins against the hedge, on the north side
+  // of Sixteenth. The raised lids hinge back towards the hedge.
   for(const [x,c] of [[693.65,'#1762ac'],[694.32,'#434646']]){
     const z=-48.14,y=ground(x,z);
     box('plain',x,y+.06,z,.52,.87,.56,c);
-    box('plain',x,y+.93,z,.59,.074,.63,c);
-    box('metal',x,y+1.004,z-.11,.28,.04,.08,'#393f41');
+    const rim=(u,v)=>[x+u,y+.934,z+v];
+    panel('metal',rim(-.22,-.24),rim(-.22,.24),rim(.22,.24),rim(.22,-.24),[0,1,0],'#171e22');
+    box('plain',x,y+.917,z-.356,.59,.61,.057,c,0,-.27);
+    box('metal',x,y+1.386,z-.366,.28,.062,.071,c,0,-.27);
     for(const u of [-.21,.21])box('metal',x+u,y-.026,z-.19,.082,.16,.137,'#2c2d29');
     walls.push([x-.29,z,x+.29,z]);
   }

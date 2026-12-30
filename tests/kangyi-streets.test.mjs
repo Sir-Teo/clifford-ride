@@ -113,3 +113,31 @@ for(const compact of [true,false])test('fenced ends, open leaves, bench position
     assert.ok(street?lift>.06&&lift<.17:Math.abs(lift-.138)<.006);
   }
 });
+
+test('58 fence piers share their trim tile with the coping and retain all exposed faces',()=>{
+  const panels=new W.Buf(),centres=[],other={};
+  const details={batch(m,x,z){
+    assert.equal(m,'plain');
+    assert.equal(x,-167.19);
+    centres.push([x,z]);
+    return panels;
+  }};
+  kangyiStreets({...W,roads,details,walls:[],box(){},cyl(){},solid(){},
+    buf:m=>other[m]??=new W.Buf()},true);
+  assert.equal(centres.length,58);
+  assert.equal(panels.ni/3,58*18);
+  assert.equal(panels.nv,58*36);
+  for(const [i,[x,z]] of centres.entries()){
+    const y=W.ground(x,z);
+    for(let f=0;f<9;f++){
+      const k=i*36+4*f;
+      const points=Array.from({length:4},(_,j)=>new T.Vector3().fromArray(panels.P,(k+j)*3));
+      const n=T.Triangle.getNormal(...points.slice(0,3),new T.Vector3());
+      const mid=points[0].lerp(points[2],.5);
+      if(f===8){
+        assert.ok(Math.abs(mid.y-y-.29)<.0001);
+        assert.equal(n.y,1);
+      }else assert.ok(n.x*(mid.x-x)+n.z*(mid.z-z)>.14);
+    }
+  }
+});

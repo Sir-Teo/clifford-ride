@@ -77,8 +77,22 @@ function gardenPath(W){
 function pier(W,x,z,entry){
   const y=W.ground(x,z),w=entry?.43:.29,h=entry?1.95:1.58;
   const box=(d,H,b,c)=>W.box('plain',x,y+d,z,b,H,b,c);
-  box(-.18,h+.18,w,chalk);
-  box(-.1,.39,w+.08,grey);
+  // Keep all faces of a pier in the same detail tile. The coping
+  // closes the shaft. Keep the exposed shoulder of the wider plinth.
+  const B=W.details?.batch('plain',x,z,W.Buf)??W.buf('plain',x,z);
+  for(const [r,a,b,c] of [[w/2,-.18,h,chalk],[w/2+.04,-.1,.29,grey]]){
+    const tint=W.lin(c),u=2*r/3,v=(b-a)/3;
+    const uv=[[0,0],[u,0],[u,v],[0,v]];
+    for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      const p=(s,d)=>[x+r*i+j*s,y+d,z+r*j-i*s];
+      B.quad(p(-r,a),p(r,a),p(r,b),p(-r,b),[i,0,j],uv,tint);
+    }
+    if(c===grey){
+      const Y=y+b;
+      B.quad([x-r,Y,z+r],[x+r,Y,z+r],[x+r,Y,z-r],[x-r,Y,z-r],up,
+        [[0,0],[u,0],[u,u],[0,u]],tint);
+    }
+  }
   box(h-.1,.067,w+.06,grey);
   box(h,.106,w+.17,chalk);
   box(h+.106,.045,w+.073,grey);

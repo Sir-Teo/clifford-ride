@@ -95,7 +95,24 @@ test('a half-round pool projects between two square shoulders and ends at a rais
   }
   assert.ok(Math.abs(area-(3.72*(27.1-10.95)+6*1.33**2*Math.sin(Math.PI/12)))<.002);
   walls.forEach((w,i)=>assert.deepEqual(w.slice(2),walls[(i+1)%walls.length].slice(0,2)));
-  assert.equal(slabs.length,9);
+  assert.equal(slabs.length,7);
+  // Each wing has one flat panel, one tile support and six diamonds.
+  const stone=batches.plain,k=Math.SQRT1_2;
+  const local=i=>{
+    const [x,y,z]=stone.P.subarray(i*3,i*3+3);
+    return [(x+z-1357)*k,(x-z+233)*k,y-level-.46];
+  };
+  for(let side=0;side<2;side++){
+    const start=stone.nv-64+side*32;
+    for(let j=0;j<32;j++){
+      const [d,u,y]=local(start+j);
+      assert.ok(Math.abs(d-(j<4?12.167:j<8?11.837:11.841))<.0001);
+      assert.equal(Math.sign(u),side?1:-1);
+      if(j<4)assert.ok(Math.abs(u)<.7&&y>.91&&y<1.33);
+      else if(j<8)assert.ok(Math.abs(y+.06)<.001||Math.abs(y-.21)<.001);
+      else assert.ok(Math.abs(u)>.73&&Math.abs(u)<1.695&&y>.028&&y<.178);
+    }
+  }
   assert.deepEqual([slabs[0][1],slabs[0][3]],plazaPoint(11.5,0));
   assert.ok(slabs[0][2]+slabs[0][5]>level+1.7);
   assert.equal(metal.length,2);

@@ -70,3 +70,19 @@ test('three bins flank the walk opposite the pitched cover on Seventeenth',()=>{
   assert.ok(roof[0][10]>.4&&roof[0][10]===-roof[1][10]);
   assert.ok(roof[0][1]>694);
 });
+
+test('both Sixteenth lids tilt back from the rim, clear of the garden walk',()=>{
+  const bins=boxes.filter(([,x,,z])=>x>693&&x<695&&z> -49&&z< -47);
+  const lids=bins.filter(b=>b[4]===.59);
+  assert.deepEqual(lids.map(b=>b[7]),['#1762ac','#434646']);
+  for(const [,x,y,z,w,h,,c,,angle] of lids){
+    const body=bins.find(b=>b[1]===x&&b[4]===.52);
+    assert.equal(body[7],c);
+    const hingeZ=z-h/2*Math.sin(angle),hingeY=y+h/2*(1-Math.cos(angle));
+    assert.ok(Math.abs(hingeZ-(body[3]-body[6]/2))<.01);
+    assert.ok(Math.abs(hingeY-(body[2]+body[5]))<.01);
+    assert.ok(angle<0&&x-w/2>693.25&&W.roadGap(x,body[3]+body[6]/2)>0);
+    const opening=panels.find(([m,p])=>m==='metal'&&Math.abs(p[0][0]+.22-x)<1e-5);
+    assert.ok(opening&&opening[1].every(([,H])=>H>body[2]+body[5]));
+  }
+});

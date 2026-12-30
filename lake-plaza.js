@@ -188,10 +188,28 @@ function reflectingPool({buf,mats,walls,lin,box,cyl},level){
   };
   slab(11.5,0,-.1,1.46,1.48,1.32,'#ad927c');
   slab(11.5,0,1.38,1.64,.099,1.49,'#eadbca');
+  // In the road view a patterned blue course supports each wing.
+  // Return its ends into the centre block and the inside of the rim.
+  const face=(d,u,y)=>{
+    const [x,z]=plazaPoint(d,u);
+    return [x,h+y,z];
+  };
+  const facing=(a,b,c,d,col)=>stone.quad(a,b,c,d,[k,0,k],[[0,0],[1,0],[1,1],[0,1]],col);
+  const tile=lin('#44779a'),diamond=lin('#c3dfde'),panel=lin('#457974');
   for(const side of [-1,1]){
     slab(11.42,side*1.29,.21,1.09,.425,.835,'#ad927c');
     slab(11.42,side*1.29,.635,1.14,.08,.95,'#e2d0ba');
-    slab(12.167,side*.44,.919,.51,.41,.021,'#457974');
+    const u=side*.44;
+    facing(face(12.167,u-.255,.919),face(12.167,u+.255,.919),
+      face(12.167,u+.255,1.329),face(12.167,u-.255,1.329),panel);
+    const x=side*1.215;
+    facing(face(11.837,x-.49,-.06),face(11.837,x+.49,-.06),
+      face(11.837,x+.49,.21),face(11.837,x-.49,.21),tile);
+    for(let j=0;j<6;j++){
+      const a=x+(j-2.5)*.16;
+      facing(face(11.841,a-.074,.103),face(11.841,a,.029),
+        face(11.841,a+.074,.103),face(11.841,a,.177),diamond);
+    }
   }
   slab(12.27,0,.866,.412,.085,.281,'#bda992');
   const [x,z]=plazaPoint(20.3,0);
