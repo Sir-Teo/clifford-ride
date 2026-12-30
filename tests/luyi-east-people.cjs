@@ -28,7 +28,7 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
       const r=roads[i],end=i===683?144:r.len-5;
       return [r,Math.floor((end-5)/.07),end];
     });
-    const avenues=[7,8,17,18,568,192,6,457,458,722,723,724,333,332,437,439].map(i=>{
+    const avenues=[7,8,17,18,568,192,6,457,458,722,723,724,333,332,437,439,243,245,1049].map(i=>{
       const r=roads[i],end=r.len-5;
       return [r,Math.floor((end-5)/.1),end,.1];
     });

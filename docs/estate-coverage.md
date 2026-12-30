@@ -915,3 +915,11 @@ The combined script grew by 1,252 bytes gzipped from d34901f. The road profiles 
 * Follow up on 243 by the west wall, the widened signal approach on 245 and the full-detail obstructions on 1049. The static checks exclude spontaneous turns, moving traffic and reactions to an approaching player.
 
 The [walking check](../tests/luyi-east-people.cjs) passed 4,016,322 positions on 50 roads per browser in desktop Chromium and mobile WebKit. The convention visitor also cleared a full circuit with both lateral offsets. The packed app script increased by 887 bytes gzipped from 5af3867. Both offline builds ran the two-car switch and return check.
+
+## West approaches and 福华路
+
+* [The west drive to 绿怡南路](west-wall-walk.md) on 243 and [the north side of 毓正小学](edge-walk.md) on 1049 now clear the wall and poles in both profiles. The 2019 camera offset on 243 leaves the booth position uncertain.
+* [福华路 under the bridge](fuhua-junction.md#walking-beneath-the-bridge) on 245 now fits a footway beside both palm rows. The route ends before the eastern signal refuge. The [convention canopy](office-canopy.md) has two downlights fitted to the 2021 views and saves 64 desktop and 96 mobile triangles in its entrance view.
+* [The pedestrian sweep](../tests/luyi-east-people.cjs) passed 4,131,282 static positions on 53 roads per browser. The packed script grew 291 bytes gzipped from 4024a24. Remaining leads include 67, 268, 282, 459 and 705. Recheck roads that redirect walkers separately, since redirected stations do not establish a collision.
+
+The [Wonder Park route](../tests/estate-park.cjs) completed 851 m on foot and 51.8 m by car on 福华路 on desktop and mobile. For the next pass, check road 282 against the parallel part of 332. Their centrelines are about 10 m apart from the 鸿福路 bend to the north junction. Clearance on 332 alone does not establish a walkable median.

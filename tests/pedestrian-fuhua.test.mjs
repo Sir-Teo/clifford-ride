@@ -81,3 +81,20 @@ test('walkers and chatting pairs stay out of the cleared road except on the offi
     assert.ok(seen>10);
   }
 });
+
+test('the east pavement turns back before the signal refuge in both profiles',()=>{
+  for(const compact of [false,true]){
+    const life=make([],compact),walker=life.people[3],r=W.roads[245];
+    life.people.splice(0,life.people.length,walker);
+    Object.assign(walker,{r,d:107,dir:-1,side:-1,sp:1.25,x:null,out:0});
+    let minimum=107;
+    for(let n=0;n<120;n++){
+      life.update(.05,590,-875,true,99,null);
+      assert.equal(walker.r,r);
+      minimum=Math.min(minimum,walker.d);
+    }
+    assert.ok(minimum>104.85&&minimum<105,minimum);
+    assert.ok(walker.d>108);
+    assert.equal(walker.dir,1);
+  }
+});

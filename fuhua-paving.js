@@ -20,6 +20,8 @@ export function fuhuaEdges(z,join=false){
 }
 
 const slope=z=>Math.min(1,Math.max(0,Math.abs(z+854)-1.68)/1.44);
+// Ease around the east pier of the enclosed span.
+const eastWidth=z=>2.09+.7*Math.max(0,Math.min(1,(5-Math.abs(z+832))/3));
 const pavement=z=>.047+.074*slope(z);
 
 // The through road in the source is narrower than the fitted pavement.
@@ -27,7 +29,7 @@ const pavement=z=>.047+.074*slope(z);
 export function fuhuaSurface(x,z,level,roadOnly=false){
   if(z<north||z>south||x<585||x>612)return;
   const [l,r]=fuhuaEdges(z,true);
-  if(x<l-2.09||x>r+2.09)return;
+  if(x<l-2.09||x>r+eastWidth(z))return;
   if(x>=l&&x<=r)return level+.025;
   if(!roadOnly)return level+pavement(z);
 }
@@ -50,10 +52,10 @@ export function fuhuaPaving({roads,ground,roadY,buf,mats,rng},join=false){
   const point=(x,z,h)=>[x,ground(x,z)+level+h,z];
   const edge=(z,side)=>{
     const sign=side?1:-1,x=fuhuaEdges(z,join)[side];
-    const curb=pavement(z)+.007;
+    const curb=pavement(z)+.007,width=side?eastWidth(z):2.09;
     return [point(x,z,-.025),point(x,z,curb),point(x+sign*.19,z,curb),
-      point(x+sign*.19,z,curb-.007),point(x+sign*2.09,z,curb-.007),
-      point(x+sign*2.09,z,-.16)];
+      point(x+sign*.19,z,curb-.007),point(x+sign*width,z,curb-.007),
+      point(x+sign*width,z,-.16)];
   };
   const uv=[[0,0],[.42,0],[.42,.12],[0,.12]];
   const strip=(sheet,q,c,k)=>sheet.quad(...q,up,q.map(([x,,z])=>[x*k,z*k]),c);

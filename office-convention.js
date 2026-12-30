@@ -226,11 +226,14 @@ export function conventionFront(W,base){
     const u=x+width*(i/18-.5);
     box('metal',u,top-.405,z+1.826,.079,.21,2.84,bronze);
     box('metal',u,top-.27,z+1.846,.033,.071,2.81,aluminium);
-    if(i<18){
-      box('conventionGlass',u+width/36,top-.177,z+2.327,width/18-.041,.051,1.727,'#728b92');
-      box('conventionLamp',u+width/36,top-.246,z+3.045,width/18-.19,.025,.071,'#d1cebe');
+    if(i<18)box('conventionGlass',u+width/36,top-.177,z+2.327,width/18-.041,.051,1.727,'#728b92');
+    // The short white pendants hang beside two arms over the gold sign.
+    if(i===13||i===15){
+      W.cyl('conventionHall',u-.091,top-.501,z+2.715,.057,.223,'#dfded7',8);
+      W.cyl('conventionLamp',u-.091,top-.515,z+2.715,.048,.018,'#fff2ce',8);
     }
   }
+  for(const d of [1.66,2.715])box('metal',x,top-.288,z+d,width,.072,.052,aluminium);
   box('metal',x,top-.324,z+3.19,width,.137,.079,'#666567');
   const Y=W.ground(653,z+.7)+.11;
   box('metal',653,Y-.6,z+.285,7.36,top-Y+.6,.491,granite);

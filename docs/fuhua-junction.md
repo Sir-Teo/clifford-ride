@@ -23,3 +23,11 @@ The two existing one-way routes and road 245 retain their original routing point
 The widths, setbacks, road seams, signs, number of poles and planting positions are estimates. Crossing spacing is compressed to meet the existing club forecourt and road geometry. The signals use a simulated minute with 21 seconds green, three seconds amber and six seconds for traffic to clear before the opposite axis goes green. Cars, buses and scooters brake at their respective lines. The player controls the bicycle through the lights.
 
 Run `node --test tests/fuhua*.test.mjs tests/pedestrian-fuhua.test.mjs`. The [street review](street-review.md) includes a ride start and six views for checking the junction and the hotel.
+
+## Walking beneath the bridge
+
+[Face the east pier](../index.html#survey/608.65/-841/174/-9/75/1.67). The palm bed now leaves a strip of paving between the planting and kerb. The pavement widens around the support, then returns to the original edge beside the club parking. The through traffic lines, bridge supports, crossing, palm count and parked car positions are unchanged.
+
+The [bridge notes](wonderland-bridges.md#looking-south-down-福华路) compare the aerial, the lane photo and Baidu views from 2019 and 2021. Those views locate the crossing and bridge but do not resolve the continuous width of either footway. The 90 cm beds, 70 cm local extension and setbacks in [fuhua-walk.js](../fuhua-walk.js) are inferred in game metres. The path on the east side turns back short of the signal island. We have no evidence for an accessible through passage there.
+
+[The moving test](../tests/fuhua-walk.cjs) follows a pedestrian through the bridge opening on both sides in both directions at 50 ms intervals. Desktop Chromium and compact WebKit each completed the four runs in 5,459 updates including a turn back at the island. The test checks the position after smoothing, the 32 cm clearance circle and the distance moved. [The planter test](../tests/fuhua-verge.test.mjs) checks the space for two people talking, including where the support interrupts the path.

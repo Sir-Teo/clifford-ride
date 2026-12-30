@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
-import {fuhuaVerge,inFuhuaVerge} from '../fuhua-verge.js';
+import {bedCentre,bedWidth,fuhuaVerge,inFuhuaVerge} from '../fuhua-verge.js';
 import {lensPosition} from '../street-lighting.js';
 import {fuhuaEdges} from '../fuhua-paving.js';
 
@@ -19,7 +19,7 @@ test('two palm rows stay in the raised strips, clear of the crossing and through
     const row=palms.filter(t=>(t.x-600)*dir>0);
     assert.equal(row.length,8);
     for(const {x,z,s} of row){
-      assert.ok(Math.abs((x-fuhuaEdges(z)[side])*dir-1.04)<1e-6);
+      assert.ok(Math.abs((x-fuhuaEdges(z)[side])*dir-bedCentre)<1e-6);
       assert.ok(Math.abs(z+832)>6&&Math.abs(z+854)>4);
       assert.ok(s>.65&&s<.96);
     }
@@ -57,5 +57,20 @@ test('lamp brackets reach over the kerbs towards the road',()=>{
     const [l,r]=fuhuaEdges(lamp.z),lens=lensPosition(lamp);
     assert.ok(lens.x>l&&lens.x<r);
     assert.ok(lamp.x<l||lamp.x>r);
+  }
+});
+
+test('the palms leave a continuous walking strip between the kerb and planter',async()=>{
+  const {fuhuaWalk}=await import('../fuhua-walk.js');
+  assert.ok(bedCentre+bedWidth/2<=2.09);
+  for(const side of [-1,1])for(let k=1050;k<=1750;k++){
+    const d=k/10,[x,z,u,v]=W.at(road,d),{offset,turn}=fuhuaWalk(d,side);
+    for(const s of [-1,1]){
+      const X=x-v*(side*offset+s*turn)+s*.42*u,Z=z+u*(side*offset+s*turn)+s*.42*v;
+      const dist=side*(fuhuaEdges(Z,true)[side>0?0:1]-X);
+      assert.ok(dist>.19+.32,[X,Z,dist].join());
+      if(Z< -837||Z> -826.7)assert.ok(dist+.32<bedCentre-bedWidth/2,[X,Z,dist].join());
+      for(const pier of [589,609])assert.ok(Math.abs(Z+832)>1.03||Math.abs(X-pier)>.91,[X,Z].join());
+    }
   }
 });

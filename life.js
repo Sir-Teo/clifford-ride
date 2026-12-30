@@ -1,3 +1,5 @@
+import {westWallWalk} from './west-wall-walk.js';
+import {edgeWalk} from './edge-walk.js';
 import {officeWalk} from './office-walk.js';
 import {channelWalk} from './channel-walk.js';
 import {luyiWestWalk} from './luyi-west-walk.js';
@@ -23,7 +25,7 @@ import {stationWalk,isTerminal} from './transport-site.js';
 import {rng} from './world.js';
 import {zebraLimit,pedestrianCrossings} from './pedestrian-crossings.js';
 import {inJunction} from './fuhua-junction.js';
-import {fuhuaEdges} from './fuhua-paving.js';
+import {atRefuge,fuhuaWalk} from './fuhua-walk.js';
 import {walkProfile,walkFrame} from './walk.js';
 import {alignScooter,riderHelmets} from './scooter-rider.js';
 import {scooterLamps} from './scooter-lamps.js';
@@ -175,7 +177,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       if(!o.rider&&W.tunnel&&road.i===188&&d<415)continue;
       if(Math.hypot(X-x,Z-z)<min)continue;
       if(junction&&!o.rider){
-        if(inJunction(X,Z,1.35))continue;
+        if(inJunction(X,Z,1.35)||atRefuge(road.i,d,o.side))continue;
         o.side=walkSide(road,X)||o.side;
       }
       o.r=road;o.d=d;o.dir=o.rider&&!canReverse(road,d)?1:r()<.5?1:-1;o.x=null;o.out=0;
@@ -339,7 +341,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       // Stop at the last intact pavement. A pedestrian arriving on the
       // old median from the east turns back instead of cutting across.
       if(!o.rider&&W.tunnel&&o.r.i===188&&o.d<414&&o.dir<0)o.dir=1;
-      if(junction&&!o.rider&&!o.chat&&!o.cross&&
+      if(junction&&!o.rider&&!o.chat&&!o.cross&&atRefuge(o.r.i,o.d,o.side))o.dir=1;
+      else if(junction&&!o.rider&&!o.chat&&!o.cross&&
         (inJunction(a[0],a[1],1.35)||o.side*walkSide(o.r,a[0])<0))o.dir*=-1;
       const split=!o.cross&&W.D?.eastArm&&o.r.i===78?eastArmLane:onEntry(o.r)?entryLane:null;
       const hillside=!o.rider&&o.r.i===48&&o.side<0&&o.d>=35&&o.d<=99&&W.D?.innerFuning&&!o.cross&&!o.plan;
@@ -347,6 +350,9 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const tx=lane?lane[2]:a[2]*o.dir,tz=lane?lane[3]:a[3]*o.dir,sd=o.rider?1:o.side*o.dir;
       const footway=!o.rider&&!o.cross&&!o.plan&&(
         (o.r.i===457||o.r.i===458)&&channelWalk(o.r.i,o.d,o.side)||
+        o.r.i===243&&westWallWalk(o.d,o.side)||
+        o.r.i===1049&&edgeWalk(o.d,o.side)||
+        junction&&o.r.i===245&&fuhuaWalk(o.d,o.side)||
         officeWalk(o.r.i,o.d,o.side)||
         o.r.i===6&&luyiWestWalk(o.d,o.side)||
         o.r.i===192&&academyWalk(o.d,o.side)||
@@ -373,10 +379,6 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       if(lane){X=lane[0];Z=lane[1]}
       else if(o.cross?.far){
         X=o.cross.x-o.cross.tz*o.cross.offset;Z=o.cross.z+o.cross.tx*o.cross.offset;
-      }else if(junction&&!o.rider&&o.r.i===245&&Z>=-891&&Z<=-790){
-        // Follow the widened approach outside the raised palm beds.
-        const edge=fuhuaEdges(Z,true);
-        X=edge[o.side>0?0:1]-o.side*1.95;
       }
       if(o.chat){
         // Turn a pair slightly across the pavement so they face one

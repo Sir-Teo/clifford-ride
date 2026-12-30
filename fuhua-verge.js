@@ -3,7 +3,9 @@
 import {fuhuaGate,atFuhuaGate} from './fuhua-gate.js';
 import {fuhuaEdges,fuhuaKerb} from './fuhua-paving.js';
 
-const starts=[[-877,-857.8],[-850.6,-836],[-827.6,-804]];
+// The 2.09 m verge includes the kerb and a continuous walking strip.
+export const bedCentre=1.63,bedWidth=.9;
+const starts=[[-877,-857.8],[-850.6,-837.3],[-826.4,-804]];
 const stand=[-874.2,-866.9,-860.1,-847.7,-839.6,-824.7,-816.4,-807.7];
 
 export function inFuhuaVerge({x,z,k},road){
@@ -23,25 +25,25 @@ export function fuhuaVerge(site){
     for(const [a,b] of starts){
       const count=Math.ceil((b-a)/1.12);
       for(let i=0;i<count;i++){
-        const d=(b-a)/count,z=a+(i+.5)*d,x=fuhuaEdges(z)[side]+dir*1.04;
+        const d=(b-a)/count,z=a+(i+.5)*d,x=fuhuaEdges(z)[side]+dir*bedCentre;
         const y=ground(x,z);
-        box('plain',x,y+.174,z,1.53,.29,d+.014,'#b6ad9b',.0305);
-        box('plain',x,y+.455,z,1.36,.039,d+.014,'#4d462f',.0305);
+        box('plain',x,y+.174,z,bedWidth,.29,d+.014,'#b6ad9b',.0305);
+        box('plain',x,y+.455,z,bedWidth-.12,.039,d+.014,'#4d462f',.0305);
         for(const s of [-1,1]){
-          const u=x+s*.367;
+          const u=x+s*.19;
           const c=r()<.093?[3.4,.65,1.18]:r()<.52?[.82,1.02,.66]:[1.18,1.34,.97];
-          items.push({x:u,z:z+s*.21,k:2,y:y+.48,s:.66+r()*.17,c,azimuth:6.28*r()});
+          items.push({x:u,z:z+s*.21,k:2,y:y+.48,s:.45+r()*.1,c,azimuth:6.28*r()});
         }
       }
     }
     for(const z0 of stand){
-      const z=z0+r()-.5,x=fuhuaEdges(z)[side]+dir*1.04;
+      const z=z0+r()-.5,x=fuhuaEdges(z)[side]+dir*bedCentre;
       const short=Math.abs(z+832)<12;
       items.push({x,z,k:1,y:ground(x,z)+.44,s:(short?.68:.8)+r()*.13,
         c:[.94+r()*.2,1.11+r()*.18,.88+r()*.12],azimuth:r()*6.28});
     }
     for(const z of [-869.8,-844.3,-813.1]){
-      const x=fuhuaEdges(z)[side]+dir*1.05;
+      const x=fuhuaEdges(z)[side]+dir*1.4;
       items.push({x,z,k:3,y:ground(x,z)+.38,s:dir<0?0:Math.PI});
     }
   }
