@@ -1,3 +1,4 @@
+import {menuReaders} from './menu-readers.js';
 import {northTrailPeople} from './north-trail-people.js';
 import {gateThreePeople} from './gate-three-people.js';
 import {hongfuVisitor} from './hongfu-kiosk.js';
@@ -125,5 +126,6 @@ export function estateWalkers(D,colour){
   hongfuVisitor(D,add);
   gateThreePeople(D,add,circuit);
   if(lake)northTrailPeople(add,circuit);
+  menuReaders(D,add);
   return residents;
 }

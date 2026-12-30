@@ -13,7 +13,7 @@ W.setData(data);
 W.prepRoads();
 const offset=(r,z,o,x,dir,bus,d)=>parkingLane(r,d,dir,bus,o);
 const k=1-Math.exp(-.25);
-for(const [id,station] of [[67,26],[245,360],[437,156],[458,182],[48,212],[437,261],[687,97]]){
+for(const [id,station] of [[67,26],[245,360],[437,156],[458,182],[48,212],[437,261],[687,97],[20,1275]]){
   test('coach wheel tracks through '+id+' at '+station,()=>{
     const r=W.roads[id];
     for(const dir of [-1,1])for(const speed of [3.78,4,4.5,5,5.88,6,7]){
@@ -39,7 +39,7 @@ for(const [id,station] of [[67,26],[245,360],[437,156],[458,182],[48,212],[437,2
           let distance=Infinity;
           for(let j=1;j<r.p.length;j++)
             distance=Math.min(distance,segmentDistance(X,Z,r.p[j-1],r.p[j]));
-          assert.ok(distance<=r.w/2,[dir,speed,f.d,a,b,distance]);
+          assert.ok(distance<=r.w/2,[dir,speed,f.d,a,b,distance].join(","));
         }
       }
       assert.ok(samples>=90);

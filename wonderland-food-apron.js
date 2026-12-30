@@ -11,6 +11,11 @@ const fade=x=>Math.min(1,x-275,335-x);
 const slope=1.9/262.8,parkBack=x=>-609.6-(x-335.6)*slope-shoulder(slope)+.042;
 const parkFade=x=>Math.max(0,Math.min(1,x-488.3,498.3-x));
 export function foodApronLift(x,z){
+  // The straight stretch of promenade behind the parking queue has
+  // the same top as the lane, right up to the restaurant glazing.
+  if(x>=336&&x<=465.2&&z>=-624&&z<=-620){
+    if(z>=-622-(x-268.3)*2.9/295.5&&z<=-614.1-(x-335.6)*slope-6.18)return .098;
+  }
   if(x>=485.6&&x<=563.8&&z>=-624.9&&z<=-617){
     const d=parkBack(x)-z;
     if(d<0||z< -622-(x-268.3)*2.9/295.5)return 0;

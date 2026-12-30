@@ -71,3 +71,19 @@ test('three open paint pots and two brushes remain on the grass, clear of the ch
     assert.ok(x>342.51+.436/2);
   }
 });
+
+test('the lawn easels carry overlapping sheets and an open spring clip on each board',()=>{
+  const base=W.ground(343,-4.7);
+  for(const [x,z,r] of [[342.43,-4.87,-.35],[343.97,-4.47,-.57]]){
+    const faces=quads.filter(([m])=>m==='white').map(q=>q.slice(1,5).map(([X,Y,Z])=>
+      [(X-x)*Math.cos(r)-(Z-z)*Math.sin(r),Y-base,(X-x)*Math.sin(r)+(Z-z)*Math.cos(r)]));
+    const plane=d=>faces.filter(f=>f.every(([u,h,t])=>Math.abs(t-d)<1e-5&&Math.abs(u)<.62));
+    const lower=plane(.074),upper=plane(.081);
+    assert.equal(lower.length,1);
+    assert.equal(upper.length,1);
+    assert.ok(lower[0][2][1]>upper[0][1][1]);
+    const rim=plane(.1).filter(f=>f.every(([,h])=>h>1.36));
+    assert.equal(rim.length,6);
+    for(const [u,h] of rim.flat())assert.ok(Math.hypot(u,h-1.404)>.016);
+  }
+});

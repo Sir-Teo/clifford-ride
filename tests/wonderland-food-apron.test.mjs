@@ -76,3 +76,14 @@ test('the turn past the Wonder Park balls descends to the restaurant flags',()=>
   assert.equal(foodApronLift(490,-625),0);
   assert.equal(foodApronLift(525,-622),.098);
 });
+
+test('the straight dining walk meets the glass and the inner queue edge',()=>{
+  for(let x=336;x<=465;x++){
+    const glass=-622-(x-268.3)*2.9/295.5;
+    const queue=-614.1-(x-335.6)*1.9/262.8-6.18;
+    assert.equal(foodApronLift(x,glass-.02),0);
+    assert.equal(foodApronLift(x,glass+.02),.098);
+    assert.equal(foodApronLift(x,queue-.02),.098);
+    assert.equal(foodApronLift(x,queue+.02),0);
+  }
+});

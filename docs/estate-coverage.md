@@ -1192,3 +1192,11 @@ At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obs
 * The compact four-vehicle test came closest to a parked car at (−1116, −9.4). A separate probe moved the starting points by −6 to +6 m in one-metre increments. The tightest pass was 4.81 cm at station 1274.9 on road 20. Review this coach line together with opposing traffic and the opposite approach to the junction.
 * The standalone file is 33,822,247 bytes (+5,406 bytes). The gzip app and shared chunk grew by 1,279 and 7 bytes respectively.
 * Desktop Chromium and compact WebKit each cleared 336 west checkpoint queues, 84 海晴居 queues, 304 pair encounters and 22 divided-road crossing trips. The slowest group took 52.3 seconds to travel 20 m beyond the merge. The smallest moving gap was 14.6 cm. The junction planner also permits 20 in the reverse direction to turn onto 1049 and 1049 to leave in that direction. These two movements still need their own queue replays.
+
+## Qifu 133 · West checkpoint, kindergarten, 福临路 and 祈福食街
+
+* At the [kindergarten easels](rear-walk.md), open spring clips and stacked sheets follow the April 2025 open-day photo. The location remains estimated. The graduation film shows a different walkway. Both profiles covered the 216.94 m dormitory route and the easels use ten fewer triangles.
+* A [red step-through bicycle](fulin-road.md) leans beside the eastern bench. Two May 2017 panels support its position. Both profiles covered the 1,207 m return walk. The bicycle shares the existing material batch.
+* Two people stop at the [three menu boards](wonderland-dining.md). The boards appear in December 2022 imagery. Their visitors are inferred. Matching the walking height to the raised promenade removed a 9.8 cm discrepancy. Both profiles cleared 281 aisle samples and a 33.46 m walk.
+* The [west checkpoint](western-lane-bays.md) now accounts for both directions on road 20. Both browsers cleared 800 pair scenarios and the 420 four-vehicle queue scenarios. The queues still need a combined test with simultaneous traffic arriving from all three arms.
+* The standalone file is 33,825,839 bytes (+3,592). The compressed app grew by 665 bytes. The shared chunk is unchanged.

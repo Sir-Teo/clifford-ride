@@ -65,6 +65,14 @@ function bend(W,plants){
       const [X,Z]=point(k,5.74);
       box('plain',X,y-.24,Z,.22,.63,.37,'#827867',ry);
     }
+    // The red step-through faces south beside the east slab.
+    // Follow the grade along the wheels, keeping the footway clear.
+    if(side===1){
+      const [X,Z]=point(-1.99,5.89);
+      const floor=t=>ground(X-u*(t-X),Z-v*(t-X))+.26;
+      bicycle({...W,ground:floor,solid:(x,z,w)=>walls.push(
+        [x-u*w/2,z-v*w/2,x+u*w/2,z+v*w/2])},X,Z,ry+Math.PI,false,lin('#ad1e31'));
+    }
     for(let i=-9;i<=9;i++){
       const [x,z,u,v]=at(r,d+i*.72),off=side*(7.26+.13*Math.sin(i*3));
       plants.push({x:x-v*off,z:z+u*off,k:2,s:1.08+.09*Math.cos(i),

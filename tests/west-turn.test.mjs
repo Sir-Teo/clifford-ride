@@ -7,13 +7,13 @@ const vehicle=(r,next,left,v=6)=>({
   r,dir:1,d:100-left,v,plan:{exit:100,next:{r:next,dir:r===side?1:-1}}
 });
 
-test('west checkpoint excludes distant traffic and the reverse main-road exit',()=>{
+test('west checkpoint includes both exits and excludes distant traffic',()=>{
   assert.ok(!westApproach(vehicle(main,main,41)));
   assert.ok(!westApproach(vehicle(side,main,40)));
   const away=vehicle(side,main,12);
   away.plan.next.dir=-1;
-  assert.ok(!westApproach(away));
-  assert.equal(westYield(vehicle(main,side,17),away),Infinity);
+  assert.ok(westApproach(away));
+  assert.ok(westYield(vehicle(main,side,17),away)<3);
 });
 
 test('the incoming driver waits only if the departing driver cannot stop',()=>{
@@ -43,12 +43,12 @@ test('a through driver occupies the junction until its rear clears',()=>{
   const through=vehicle(main,main,8);
   through.plan.exit=270;
   const departing=vehicle(side,main,18);
-  for(const d of [92,100,109]){
+  for(const d of [92,100,109,115,121]){
     through.d=d;
     assert.ok(westApproach(through));
     assert.equal(westYield(departing,through),0);
   }
-  through.d=115;
+  through.d=123;
   assert.equal(westYield(departing,through),Infinity);
 });
 
@@ -63,4 +63,21 @@ test('a following sedan keeps a bumper gap until the turning coach clears the la
   coach.d=95;
   coach.plan.next.r=main;
   assert.equal(westYield(follower,coach),Infinity);
+});
+
+test('opposite through lanes stay open while crossing turns wait',()=>{
+  const a=vehicle(main,main,28),b=vehicle(main,main,-27);
+  b.dir=-1;
+  b.plan.exit=0;
+  assert.equal(westYield(a,b),Infinity);
+  assert.equal(westYield(b,a),Infinity);
+  b.plan.next.r=side;b.plan.exit=100;
+  assert.ok(westYield(b,a)<7);
+  assert.equal(westYield(a,b),Infinity);
+  a.plan.next.r=side;
+  assert.ok(westYield(b,a)<7);
+  assert.equal(westYield(a,b),Infinity);
+  b.d=118;
+  assert.ok(westYield(a,b)<13);
+  assert.equal(westYield(b,a),Infinity);
 });

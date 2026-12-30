@@ -127,14 +127,25 @@ function outdoorArt(W){
     }
     bar(0,.183,.046,1.14,1.182,.043,'#e5e6dd');
     bar(0,.165,.09,1.16,.042,.1,wood);
-    bar(0,.523,.078,.62,.832,.015,paper);
-    bar(0,1.325,.097,.124,.064,.037,grey);
-    bar(0,1.379,.091,.055,.047,.022,grey);
     W.solid(x,z-.1,1.19,.59,r);
     const q=W.buf('white',x,z);
     function mark(u,h,w,H,angle,c,d=.092){
       const pt=(l,k)=>P(u+w*l*Math.cos(angle)-H*k*Math.sin(angle),h+w*l*Math.sin(angle)+H*k*Math.cos(angle),d);
       q.quad(pt(-1,-1),pt(1,-1),pt(1,1),pt(-1,1),[b,0,a],[[0,0],[1,0],[1,1],[0,1]],W.lin(c));
+    }
+    // Two landscape sheets, a shadow where they overlap and the open
+    // eye of the spring clip visible in the April kindergarten photo.
+    mark(0,.744,.31,.212,-.012,paper,.074);
+    mark(0,.951,.31,.008,-.012,'#c6c7bd',.078);
+    mark(0,1.158,.31,.211,-.012,paper,.081);
+    mark(0,1.344,.084,.011,0,'#586360',.105);
+    for(const s of [-1,1]){
+      mark(s*.034,1.367,.044,.009,-s*.46,'#879391',.102);
+      if(x<343)for(let j=0;j<4;j++)mark(s*.563,.308+.323*j,.006,.006,0,grey,.072);
+    }
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3;
+      mark(.024*Math.sin(a),1.404+.024*Math.cos(a),.017,.006,-a,'#778381',.1);
     }
     const flower=(u,h,c)=>{
       mark(u-.037,h-.157,.012,.145,-.22,'#4d934e');
@@ -146,7 +157,15 @@ function outdoorArt(W){
     else{
       for(let j=0;j<5;j++)mark(-.143,1.193,.115,.011,.627*j,'#f1a324',.093+j*.001);
       mark(-.143,1.193,.074,.068,.34,'#ffda13',.1);
-      flower(.116,1.053,'#cb365a');
+      // Small red figure beside the sun. Preserve the loose loops.
+      for(const s of [-1,1]){
+        mark(.18+s*.046,1.13,.036,.016,s*.17,'#efac41');
+        mark(.18+s*.015,1.049,.01,.044,-s*.04,'#edb645');
+      }
+      for(const h of [1.196,1.123]){
+        mark(.18,h,.037,.04,.16,'#c32240',.096);
+        mark(.18,h,.018,.022,.16,paper,.099);
+      }
     }
   }
   const x=342.51,z=-3.99,violet='#8444a9';

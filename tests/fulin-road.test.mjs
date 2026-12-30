@@ -108,3 +108,21 @@ for(const compact of [true,false])test((compact?'compact':'full')+' · Seventh S
   }
   assert.equal(diamonds,36);
 });
+
+for(const compact of [true,false])test((compact?'compact':'full')+' · east bench cycle follows the slope outside the walking line',()=>{
+  const {walls,boxes,bufs:{metal}}=build(compact);
+  const [x,z,X,Z]=walls.find(([x,z,X,Z])=>x>855&&z< -348&&Math.abs(Math.hypot(X-x,Z-z)-1.75)<.001);
+  const dx=(X-x)/1.75,dz=(Z-z)/1.75;
+  const bench=boxes.find(([,x,,,w])=>w===1.91&&x>850);
+  assert(Math.hypot(X-bench[1],Z-bench[3])>1.05);
+  assert(boxes.some(([,x,,z,w])=>w===.616&&x>855&&z< -348));
+  for(const d of [-.563,.563]){
+    const a=(x+X)/2+dx*d,b=(z+Z)/2+dz*d;
+    let gap=Infinity;
+    for(let j=0;j<metal.nv*3;j+=3){
+      const [u,y,v]=metal.P.subarray(j,j+3);
+      gap=Math.min(gap,Math.hypot(a-u,b-v,y-W.ground(a,b)-.26));
+    }
+    assert(gap<.011,'tyre misses the raised pavement by '+gap);
+  }
+});

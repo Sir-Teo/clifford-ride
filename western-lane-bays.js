@@ -1,10 +1,13 @@
 // Match only the original generated spaces on road 20. Keep the fleet
-// order and colours. Seven move to straighter sections of the same kerb,
+// order and colours. Eight move to straighter sections of the same kerb,
 // two by the lamp and corner move less than nine centimetres.
 // See docs/western-lane-bays.md for the limits of the imagery.
 export function westernLaneBay(t){
   if(t.k!==4)return;
-  if(t.x===-1114.3&&t.z===-26.7&&t.s===2.76){
+  if(t.x===-1116&&t.z===-9.4&&t.s===-3.14){
+    // Fill the gap between 52.5 and 64.9, clear of the turning coach.
+    t.x=-1115.6;t.z=58.7;
+  }else if(t.x===-1114.3&&t.z===-26.7&&t.s===2.76){
     t.x=-1115.4;
     t.z=73;
     t.s=Math.atan2(-.8,-147.2);
@@ -46,13 +49,14 @@ function band(d,start,end){
 
 export function westernCornerOffset(r,d,dir,bus,o){
   if(!bus||r.i!==20)return o;
+  // Leave room for the outer rear wheel around vertices 32 and 33.
   // The opposing coach can move back towards the normal lane centre
   // where parking is perpendicular on both sides below the clubhouse.
-  if(dir<0)return o+.095*band(d,1260,1304)+.06*band(d,1466,1556)+(1.8-o)*band(d,488,554);
+  if(dir<0)return o+.05*band(d,1258,1283)-.18*band(d,1262,1305)+.06*band(d,1466,1556)+(1.8-o)*band(d,488,554);
   if(d<600)return o+.1*band(d,420,583)+1.2*band(d,467,567);
   // Open up the coach line on the empty bends past the checkpoint
   // and before road 243. Use smaller adjustments beside the short row.
-  if(d<1400)return o+1.04*band(d,1270.3,1341);
+  if(d<1400)return o+1.04*band(d,1266.5,1341);
   if(d<1560)return o+.1*band(d,1485,1558)+.15*band(d,1521,1556);
   return o+.95*band(d,1596,1627);
 }

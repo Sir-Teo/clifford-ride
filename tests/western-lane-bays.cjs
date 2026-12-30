@@ -33,12 +33,12 @@ require('./drive-fixture.cjs')('bike/-1117/40/0',[async(p,q)=>{
     }
     veh.length=0;
     for(const [x,z] of [
-      [-1115.4,73],[-1061,-53],[-1031,-52.9],[-1014,-52.9],[-1003,-52.9],
+      [-1115.6,58.7],[-1115.4,73],[-1061,-53],[-1031,-52.9],[-1014,-52.9],[-1003,-52.9],
       [-943.2,-52.75],[-894.16,-64.13],[-872.8,-81.2],[-808.4,-125.5]
     ]){
       const t=by[4].a.find(a=>a.x===x&&a.z===z);
       if(!t)throw Error('Missing car '+[x,z]);
-      const side=x===-894.16?2.15:1.65; // Pass outside the lamp at the bend.
+      const side=x===-894.16||z===58.7?2.15:1.65; // Pass outside the lamp at the bend.
       const u=Math.sin(t.s),v=Math.cos(t.s),X=x-side*v,Z=z+side*u;
       for(let a=-3;a<=3;a+=.2){
         if(!clearFoot(X+a*u,Z+a*v,.3)||blocked(X+a*u,Z+a*v))throw Error('Footway '+[X,Z,a]);
@@ -57,4 +57,4 @@ require('./drive-fixture.cjs')('bike/-1117/40/0',[async(p,q)=>{
   });
   console.log(q,runs);
   for(const [d,dir,gap,travel] of runs)assert.ok(gap>0&&travel>15,'Meeting '+[d,dir,gap,travel]);
-}],false,9);
+}],false,10);

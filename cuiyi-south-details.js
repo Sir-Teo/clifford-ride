@@ -55,10 +55,10 @@ export function carCover({buf,ground},{x,z,s}){
   }
 }
 
-export function bicycle({ground,buf,box,solid},x=88.62,z=-305.59,yaw=0,shared=false){
+export function bicycle({ground,buf,box,solid},x=88.62,z=-305.59,yaw=0,shared=false,stepThrough=null){
   const co=Math.cos(yaw),si=Math.sin(yaw),y=ground(x,z)+(shared ? .151:0);
   const Q=buf('metal',x,z),dark=[.023,.028,.026],iron=[.447,.465,.454];
-  const tint=shared?[1,.66,.019]:[.026,.232,.384];
+  const tint=stepThrough??(shared?[1,.66,.019]:[.026,.232,.384]);
   const p=(u,v,d)=>{
     const w=d+.124*v;
     return [x+u*co+w*si,(shared?y:ground(x+u,z))+v,z-u*si+w*co];
@@ -79,16 +79,17 @@ export function bicycle({ground,buf,box,solid},x=88.62,z=-305.59,yaw=0,shared=fa
   for(const [u,v] of [[-.563,.329],[.563,.329]]){
     // Joined tyre sections keep the tread closed. The silver rim is
     // one continuous strip seated inside the tyre, clear of the spokes.
+    const n=stepThrough?16:24;
     const section=j=>{
-      const t=j*Math.PI/12,c=Math.cos(t),s=Math.sin(t);
+      const t=j*2*Math.PI/n,c=Math.cos(t),s=Math.sin(t);
       const at=(r,d)=>p(u+r*c,v+r*s,d);
       return [at(.329,-.009),at(.329,.029),at(.292,.029),at(.292,-.009),
         at(.292,.01),at(.278,.01)];
     };
     const first=section(0);
     let a=first;
-    for(let j=1;j<=24;j++){
-      const b=j===24?first:section(j),t=(j-.5)*Math.PI/12,c=Math.cos(t),s=Math.sin(t);
+    for(let j=1;j<=n;j++){
+      const b=j===n?first:section(j),t=(j-.5)*2*Math.PI/n,c=Math.cos(t),s=Math.sin(t);
       Q.quad(a[0],b[0],b[1],a[1],normal(c,s,0),uv,dark);
       Q.quad(a[1],b[1],b[2],a[2],normal(0,0,1),uv,dark);
       Q.quad(a[2],b[2],b[3],a[3],normal(-c,-s,0),uv,dark);
@@ -99,12 +100,17 @@ export function bicycle({ground,buf,box,solid},x=88.62,z=-305.59,yaw=0,shared=fa
     }
   }
   const back=[-.563,.329],seat=[-.224,.772],crank=[-.079,.296],head=[.348,.744];
-  for(const [u,v] of [[back,seat],[back,crank],[seat,crank],shared?[[-.145,.487],[.33,.626]]:[seat,head],[crank,head],[head,[.563,.329]]])
+  for(const [u,v] of [[back,seat],[back,crank],[seat,crank],shared||stepThrough?[[-.145,.487],[.33,.626]]:[seat,head],[crank,head],[head,[.563,.329]]])
     line(u,v,.023,tint,-.028);
   line([-.212,.703],[-.258,.882],.018,iron);
   line([.339,.677],[.305,.978],.017,iron);
   line(crank,[.019,.164],.012,iron,-.057);
   line([-.563,.329],crank,.011,iron,-.062);
+  if(stepThrough){
+    frame(-.326,.246,-.064,.616,.143,.046,tint);
+    frame(-.595,.676,.069,.423,.031,.153,'#bbbcb9');
+    line([-.739,.676],back,.012,iron);
+  }
   frame(.019,.154,-.136,.081,.026,.18,'#232824');
   frame(-.249,.872,.099,.257,.065,.145,'#222525');
   frame(.299,.969,.124,.035,.031,.513,'#a9aaa9');
