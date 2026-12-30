@@ -86,7 +86,7 @@ function materials({mats,cv,tx,rng,night}){
   night.push([mats.dockStrip,.92]);
 }
 
-const dark='#292933',seam='#767b7c',skirt='#b2b5b1',chalk='#e7e3de';
+const dark='#292933',seam='#767b7c',skirt='#b2b5b1';
 function wall(W,t,i){
   const [x,z]=t.p[i],[X,Z]=t.p[(i+1)%4],w=Math.hypot(X-x,Z-z);
   const a=(X-x)/w,b=(Z-z)/w,yaw=Math.atan2(-b,a);

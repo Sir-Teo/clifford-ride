@@ -141,7 +141,7 @@ export function lessonDoor(W){
 }
 
 export function makeLesson(W,d){
-  const {art,box,plane,panel,cyl,beam,V}=W,depth=d.depth??defaultDepth;
+  const {art,plane,panel,cyl,beam,V}=W,depth=d.depth??defaultDepth;
   const {block:b,shadow}=roomShell(W,width,depth,3.29,{doorway:{z:doorZ,width:1.3,height:2.4}});
   const boats=d.id==='boats',young=boats||d.id==='senses',math=d.id==='geometry',light=d.id==='light';
   const uv=(x,y,w,h)=>[[x,y+h],[x+w,y+h],[x+w,y],[x,y]].map(([u,v])=>[u/1024,1-v/1024]);

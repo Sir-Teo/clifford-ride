@@ -1,7 +1,7 @@
 // Bake the street and courtyard reflected in the cars and windows. Leave sky transparent
 // so the ride can still reflect the live sky at dusk and in the rain.
 // Serve the repo locally, then run with Node and Playwright installed.
-// node tools/garden-reflections.cjs http://127.0.0.1:8000/
+// node tools/garden-reflections.cjs http://127.0.0.1:8791/
 // Append --window to refresh just the courtyard at higher angular resolution.
 // Append --office to capture 迎福路 from the convention centre.
 // Append --junction to bake the convex mirror at 绿怡南路 instead.
@@ -28,7 +28,7 @@ async function bake(){
       window.requestAnimationFrame=fn=>fn.name==='frame'?0:request(fn);
     });
     page.setDefaultTimeout(900000);
-    await page.goto(new URL(office?'#convention':junction?'#hujing26':'#garden',process.argv[2]||'http://localhost:8000/').href);
+    await page.goto(new URL(office?'#convention':junction?'#hujing26':'#garden',require('./ride-url.cjs')(process.argv.slice(2))).href);
     await page.waitForFunction(()=>window.ride&&!document.getElementById('load')||document.querySelector('#load.failed'));
     assert.deepEqual(errors,[]);
     console.log("Capturing static street");

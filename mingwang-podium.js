@@ -6,7 +6,7 @@ import {makeMingwangShops} from './mingwang-shops.js';
 // Shared commercial bases, using the November 2024 approved plan.
 // The estate photographs establish finishes, not the identity of tenants.
 import {MeshStandardMaterial,DoubleSide,ShapeUtils,Vector2} from './lib/three.module.min.js';
-import {arcade,first,second,third,fourth,eastPad,westPad,podiumRings,plazaLevel as y} from './mingwang-site.js';
+import {arcade,first,second,fourth,eastPad,westPad,podiumRings,plazaLevel as y} from './mingwang-site.js';
 import {makeMingwangCourt} from './mingwang-court.js';
 import {makeEastCourtMingwang} from './mingwang-east.js';
 import {makeMingwangTerrace} from './mingwang-terrace.js';

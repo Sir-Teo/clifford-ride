@@ -16,7 +16,7 @@ Among the 1,772 matched outlines, 1,100 ways lack `building:levels`, 489 agree w
 | 倚湖湾 | 14 | 30 | 33 | 1124 · [1427849581](https://www.openstreetmap.org/way/1427849581/history) |
 | 天湖居 | 12 | 17 | 18 | 1142 · [1427855994](https://www.openstreetmap.org/way/1427855994/history) |
 
-Start with 康怡居. A single district rule accounts for 157 discrepancies. [The generator](../tools/prep.py) applies district overrides, and [the project notes](../README.md) cite sales records. This comparison does not independently verify those records or the OSM tags. None of the 1,939 complete closed building ways in these extracts carries a `height` tag. Matching numbers alone cannot establish measured height.
+Start with 康怡居. A single district rule accounts for 157 discrepancies. [The generator](../tools/prep.py) applies district overrides, and [the project notes](model-notes.md#what-is-real) cite sales records. This comparison does not independently verify those records or the OSM tags. None of the 1,939 complete closed building ways in these extracts carries a `height` tag. Matching numbers alone cannot establish measured height.
 
 Before changing a district rule, check multiple identifiable blocks against dated, permitted street-level photographs or published plans. Record the source, date, reuse terms, building identifier, visible storeys and unresolved podium, roof or basement questions. Follow the [OSM level-count convention](https://wiki.openstreetmap.org/wiki/Key:building:levels) when comparing. Keep ambiguous counts unresolved and review exceptions individually. Do not copy the game’s estimates into OSM.
 

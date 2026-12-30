@@ -229,7 +229,7 @@ function returnWall(f,inner,reverse,compact){
 }
 
 function office(W,t,id,compact){
-  const front=face(W,t,0),depth=face(W,t,1).w;
+  const front=face(W,t,0);
   const {w,top,box}=front;
   const low=Math.min(...t.p.map(a=>W.ground(...a)))-1.3;
   // Use the four exact edges instead of extruding a rectangle from

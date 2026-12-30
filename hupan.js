@@ -81,7 +81,7 @@ function pool({buf,lin,box,walls},s){
 
 function garden(env,s){
   const {block,walls}=env;
-  const {outer,back,pitch,x,z,depth,front:f,foundation,deck,index}=s;
+  const {outer,back,pitch,z,depth,front:f,foundation,deck}=s;
   const L=Math.abs(back-outer),b=-depth/2,mid=b-L/2;
   const [surface,tone]=hupanYard(s);
   block(0,foundation,mid,pitch-.06,deck-foundation,L,tone,surface);

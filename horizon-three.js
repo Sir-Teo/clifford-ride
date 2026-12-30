@@ -10,7 +10,7 @@ const pier=7.877,base=22.95,first=15.5;
 // The sills and screens on the three lowest residential tiers are
 // separate meshes. Only the repeated upper flats differ by profile.
 export function threeWall(W,p,i,Y,top,compact){
-  const {x,z,L,n,pt,panel,flat,window,plain,normal}=wingElevation(W,p,i,Y);
+  const {x,z,L,pt,panel,flat,window,plain,normal}=wingElevation(W,p,i,Y);
   const end=p[(i+1)%p.length],sill=Math.min(W.ground(x,z),W.ground(...end))-Y-.66;
   const high=top-Y,crown=high-7.6;
   panel(0,L,i===10?5.49:sill,high,0,pale);

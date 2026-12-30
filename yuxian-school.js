@@ -99,7 +99,7 @@ export function yuxianSchool({buf,ground,lin,sign,fits},base){
     parapet();
     if(!track)panel(0,len,lo,.43,.018,shadow);
     for(let j=0;j<n;j++){
-      const l=stair+j*count,r=l+count,m=(l+r)/2;
+      const l=stair+j*count,r=l+count;
       if(!track){
         if(entry&&j===n-1-Math.floor(20.8/count))door(len-20.8,4);
         else panel(l+.76,r-.76,1.12,3.63,.031,[.42,.47,.5],'solarium',uv(3));

@@ -225,7 +225,7 @@ function greenWall({env,p,point,across,box,flat}){
 }
 
 function portal(e){
-  const {pane,box,flat,label,light}=e;
+  const {pane,box,label,light}=e;
   // The open upper coach level has a low mirrored parapet and the
   // projecting sign visible in the 2022 and October 2025 street views.
   box(35.5,34.37,-3.8,21,1.16,7.85,steel);

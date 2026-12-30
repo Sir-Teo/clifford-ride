@@ -6,7 +6,7 @@ import {tower,podium} from './office-site.js';
 
 export const terrace=23.35;
 export const roof=terrace+18*4.03;
-const black='#16212c',silver='#93a7b0',steel='#323e49',dark='#202939';
+const black='#16212c',silver='#93a7b0',steel='#323e49';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 
 // Separate textures for reflected light and occupied rooms. The outer fins

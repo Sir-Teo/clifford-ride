@@ -152,7 +152,7 @@ export function makeYuzhengWalk({ground,buf,rng,walls},site){
     strip(0,len,h-.176,h-.124,.035,slate,'metal');
     const Y=(a,b)=>Math.max(10.11,ground(a,b));
     for(let i=0;i<n;i++){
-      const k=len*i/n,l=len*(i+1)/n;
+      const k=len*i/n;
       const [u,,v]=p(k,0,.01);
       const y=Y(u,v);
       if(y<h-.258)strip(k+.05,k+.079,y,h-.19,.015,slate,'metal');

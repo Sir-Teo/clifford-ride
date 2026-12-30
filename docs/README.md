@@ -1,0 +1,24 @@
+# Clifford Ride documentation
+
+[Play the game](https://teozeng.dev/clifford-ride/) · [Quick start](../README.md#start-riding) · [Local setup](../README.md#run-locally)
+
+## Explore
+
+| I want to… | Start here |
+| --- | --- |
+| Walk, drive or adjust graphics | [Player guide](player-guide.md) and [entering cars](car-entry.md) |
+| Find a classroom or revisit the anniversary | [Clifford School](school-guide.md) |
+| Visit the lake, main gate or residential streets | [Estate walks and drives](estate-guide.md) |
+| Compare routes or revisit a viewpoint | [Route planner](route-planner.md) and [street review](street-review.md) |
+
+## Check a reconstruction
+
+Start with [mapping, sources and credits](model-notes.md) for the distinction between mapped features, visual references and estimates.
+
+- [Estate coverage](estate-coverage.md) tracks the places reviewed and remaining gaps.
+- [School film guide](school-bilibili.md) links Bilibili timestamps to locations. [公众号 sources](wechat-sources.md) provide additional context.
+- [Building footprints](footprint-sources.md) explains how to trace a building back to the map export and reproduce the comparison.
+
+## Develop
+
+See the [development guide](contributing.md) for the code layout, tests, offline build and publishing process. Use the [performance notes](ride-performance.md) to compare rendering costs. Check [asset credits](model-notes.md#models-by-other-people) before redistributing a build.

@@ -9,7 +9,7 @@ async function audit(){
   const {r}=JSON.parse(html.split('const site=')[1].split(';\nconst $=')[0]);
   const ids=r.flatMap((road,id)=>road.inside?[id]:[]);
   const touch=!!process.env.WEBKIT,quality=touch?'compact':'full';
-  const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8793/');
+  const url=require('./ride-url.cjs')();
   assert(['127.0.0.1','localhost','[::1]'].includes(url.hostname));
   url.searchParams.set('quality',quality);
   url.hash='drive';

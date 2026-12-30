@@ -54,7 +54,7 @@ export function glc350(add){
       return at(z,lerp(arch(z),h,v));
     },'paint');
     skin(144,12,(u,v)=>{
-      const z=lerp(-2.36,2.36,u),[w,h,H]=sample(stations,z);
+      const z=lerp(-2.36,2.36,u),[,h,H]=sample(stations,z);
       const a=v*pi/2;
       return [side*sideAt(z,h)*Math.cos(a),h+(H-h)*Math.sin(a),z];
     },'paint');

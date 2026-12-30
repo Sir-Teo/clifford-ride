@@ -38,9 +38,9 @@ On [鸿福路](../hongfu-road.js) the stripe pairs between carriageways lead to 
 
 ## Checking the model
 
-Start the [guided ride](https://teozeng.dev/clifford-ride/#wonderland) or choose the [shopfront](https://teozeng.dev/clifford-ride/#shopfront), [school crossing](https://teozeng.dev/clifford-ride/#southbridge), [Gate 3](https://teozeng.dev/clifford-ride/#westdrive) or [night view](https://teozeng.dev/clifford-ride/#eastbridge). The two [bridges](wonderland-bridges.md) have different structures and signs.
+Start the [Wonderland walk](https://teozeng.dev/clifford-ride/#wonderland) or choose the [shopfront](https://teozeng.dev/clifford-ride/#shopfront), [school crossing](https://teozeng.dev/clifford-ride/#southbridge), [Gate 3](https://teozeng.dev/clifford-ride/#westdrive) or [night view](https://teozeng.dev/clifford-ride/#eastbridge). The two [bridges](wonderland-bridges.md) have different structures and signs.
 
-Run `node --test tests/wonderland*.test.mjs tests/hongfu-road.test.mjs tests/school-sports.test.mjs` for geometry, shop and camera checks. With the [local server](../README.md) running, `CHROMIUM_PATH=/usr/bin/chromium node tests/garden-ride.cjs '#wonderland'` checks the guided ride through arrival.
+Run `node --test tests/wonderland*.test.mjs tests/hongfu-road.test.mjs tests/school-sports.test.mjs` for geometry, shop and camera checks. With the [local server](../README.md#run-locally) running, `CHROMIUM_PATH=/usr/bin/chromium node tests/garden-ride.cjs '#wonderland'` checks that the player stays still until input and can walk and run along the 119 m approach.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
 

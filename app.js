@@ -321,7 +321,7 @@ import {eastBlocked,eastGateLift,eastPlants} from './huoli2-gate.js';
 import {mingduBlocked,mingduLift,mingduCars,mingduCourtDrive} from './mingdu-court.js';
 import {mingduDrive,mingduGateLift,mingduGateBlocked,mingduGatePlants,mingduGateCars} from './mingdu-gate.js';
 import {huoliLook} from './huoli-ride.js';
-import {huoliMap,huoliLift,huoliBlocked} from './huoli-lake.js';
+import {huoliLift,huoliBlocked} from './huoli-lake.js';
 import {blocksHuoliGate,gatePlants,gateLift} from './huoli-gate.js';
 import {atBreezeCorner,cornerLift} from './breeze-junction.js';
 import {breezeLift,breezeBlocked} from './breeze-pools.js';
@@ -490,7 +490,7 @@ import {moveTo,parsePosition,viewHash} from './explore-position.js';
 import {rideStart} from './ride-starts.js';
 import {roadFollower} from './follower.js';
 import {mapControls} from './controls.js';
-import {spatialHash,seg,segmentDistance,roadLift,parkedAvoidance,rideable,roadIndex,mapPlaces,blocksTravelLane,queueSpeed,vehicleContact,crossingAhead,besideVehicle,narrowLaneTarget,facadeOffset,constrainBike} from './navigation.js';
+import {spatialHash,segmentDistance,roadLift,parkedAvoidance,rideable,roadIndex,mapPlaces,blocksTravelLane,queueSpeed,vehicleContact,crossingAhead,besideVehicle,narrowLaneTarget,facadeOffset,constrainBike} from './navigation.js';
 // everything melts into haze at the edge of the mapped area
 T.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying float vFogDepth;varying vec2 vFW;\n#endif';
 T.ShaderChunk.fog_vertex='#ifdef USE_FOG\nvFogDepth=-mvPosition.z;vFW=(cameraPosition+transpose(mat3(viewMatrix))*mvPosition.xyz).xz;\n#endif';
@@ -1182,12 +1182,6 @@ const recreationBase=D.academy&&W.tops.find(t=>t.academy===5774)?.lo;
 const formerApron=(x,z)=>D.oldYard&&x>=239&&x<=396&&z>=-997&&z<=-891&&yardApronBlocked({x,z,k:0});
 const yardLift=(x,z)=>D.warehouse?Math.max(warehouseLift(x,z,warehouseCourt),
   warehouseWestLift(x,z,westDeck),freightLift(x,z),loadingLift(x,z,loadingYard)):0;
-const courtPaving=(x,z)=>formerApron(x,z)||yardLift(x,z)>0||
-  (atYueStop&&(yueParking(x,z)||yueThroat(x,z)||boardingLift(x,z)>0))||
-  (D.fireStation&&(streetEdgeLift(x,z)>0||fireStationLift(x,z,ground)>0))||yueLift(x,z)>0||(D.shan&&shanLift(x,z,D.shan.sites,ground)>0)||(D.yuxiu&&yuxiuLift(x,z)>0)||
-  (D.estatesSchool&&estatesLift(x,z,ground)>0)||(D.mingdu&&(mingduGateLift(x,z)>0||mingduLift(x,z,ground)>0))||
-  (D.yuxian&&funingLift(x,z)>0)||(D.vehicleYard&&vehicleYardLift(x,z)>0)||
-  (D.huoli&&(gateLift(x,z)>0||(x>=25&&x<=45&&z>=-738&&z<=-666&&huoliMap.spans.some(p=>W.inside(p,x,z)))));
 const medianPaving=(x,z)=>W.tunnel&&x>=477.5&&x<=580&&z> -607&&z< -599.25;
 const fuhuaLift=fuhuaWalk(W);
 const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefined;

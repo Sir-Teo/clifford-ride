@@ -8,7 +8,7 @@ export const computerViews=[
   [2.384,1.102,2.469,19,-17,42],[-.09,1.638,7.681,-29,-8,59]
 ];
 export function makeComputers(W){
-  const {box,art,beam,V,cyl,panel,plane}=W;
+  const {art,beam,V,cyl,panel,plane}=W;
   const {block:b,shadow}=roomShell(W,9.6,8.7,3.48,{shades:true,doorway:{z:1.38,width:1.76,height:2.46}});
   computerLesson(W,b);
   const pc='#272e33',desk='#dde2dc',edge='#a4b3ab';

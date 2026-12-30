@@ -1,8 +1,12 @@
-/dist/clifford-offline.html
-/dist/views/
-/dist/sound-originals/
-/dist/qianse.mp4
-/dist/qianse-frames/
-/dist/18th-street/
-/dist/map-approaches/
-/dist/estate/
+# Local builds, captures and generated reports
+/dist/
+/site/
+/clifford-offline.html
+/playwright-report/
+/test-results/
+
+# Local dependencies and caches
+/node_modules/
+__pycache__/
+*.py[cod]
+.DS_Store

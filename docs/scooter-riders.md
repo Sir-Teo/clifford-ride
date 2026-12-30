@@ -6,7 +6,7 @@ Articles 25 and 26 of the [Guangzhou electric bicycle regulations](https://scjgj
 
 The open-face helmets have Y-shaped straps, a dark peak and pale patches on the sides and rear. See [helmet fitting advice](https://scjgj.panjin.gov.cn/2023_11/27_17/content-437487.html) and [the summary of GB 811-2022](https://www.szpsq.gov.cn/gzcy/ywzsk/xfaq/content/post_12411937.html). The patches suggest reflective material. The model does not simulate retroreflection or claim certification.
 
-The [credited Derbi scan](../README.md) stands in for scooter-shaped electric bikes. The precise equipment, rider mix, registration numbers and street encounters are fictional. See the separate notes on [mirrors and plates](scooter-trim.md), [lights](scooter-lamps.md) and [wheels](scooter-wheels.md).
+The [credited Derbi scan](../README.md#credits) stands in for scooter-shaped electric bikes. The precise equipment, rider mix, registration numbers and street encounters are fictional. See the separate notes on [mirrors and plates](scooter-trim.md), [lights](scooter-lamps.md) and [wheels](scooter-wheels.md).
 
 ## Contact and motion
 

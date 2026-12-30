@@ -22,7 +22,7 @@ The opening report describes nine planted metal sculptures. The [plaza](../wonde
 
 ## Reproduce the checks
 
-Run `node --test tests/wonderland*.test.mjs tests/tower*.test.mjs` for the clearance checks. With the [local server](../README.md) running, `CHROMIUM_PATH=/usr/bin/chromium node tests/buildings.cjs /tmp/wonderland` checks the actual podium mesh, the base and roof of all 24 towers and their balcony batches. It also renders the entrance, roof, bridge and Suites building in isolation. The offline planner test covers the ride from the main gate to the metro.
+Run `node --test tests/wonderland*.test.mjs tests/tower*.test.mjs` for the clearance checks. With the [local server](../README.md#run-locally) running, `CHROMIUM_PATH=/usr/bin/chromium node tests/buildings.cjs /tmp/wonderland` checks the actual podium mesh, the base and roof of all 24 towers and their balcony batches. It also renders the entrance, roof, bridge and Suites building in isolation. The offline planner test covers the ride from the main gate to the metro.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The linked pictures and plans remain with their publishers.
 

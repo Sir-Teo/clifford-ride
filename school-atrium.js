@@ -17,7 +17,7 @@ export const atriumViews=[
 ];
 
 const pi=Math.PI,fh=3.6,roof=3*fh,white='#f4f3ee',rail='#c5cfd2';
-const pearl='#fffaf2',turquoise='#42aabc',shade='#c0c5bf',ink='#294245';
+const pearl='#fffaf2',turquoise='#42aabc',shade='#c0c5bf';
 const arc=[ [10.4,12],[7.3,10.4],[4.2,9.4],[-.2,8.9],[-4.4,9.4],[-7.4,10.4],[-10.4,12] ];
 // The rectangular tile mesh also reaches underneath the curved bays.
 function bowDepth(x){

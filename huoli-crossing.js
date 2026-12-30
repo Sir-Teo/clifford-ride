@@ -135,7 +135,7 @@ export function poolBank(e,figures,y){
   for(const [i,[x,z,h]] of [[-18.2,-721.2,5.8],[-12.82,-723.46,5.22],
     [-1.5,-725.4,5.11],[1.14,-725.43,4.42],[6.59,-727,6.02],[15.86,-726,5.13]].entries())
     fanPalm(e,x,e.ground(x,z),z,y+h-e.ground(x,z),i);
-  for(const [x,z,a,s] of figures){
+  for(const [x,z,,s] of figures){
     // Hide a small warm uplight between the figure and the shelf rim.
     const X=x-s*.618,Z=z+s*1.059;
     e.cyl('metal',X,y+.366,Z,.085,.094,'#4e4940',9,.107);

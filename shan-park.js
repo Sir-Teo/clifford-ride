@@ -134,7 +134,7 @@ function paving({ground,surface,box,buf,lin,wall},y){
     return [x,deck(x,z,r),z];
   }
   function skirt(p,q){
-    const [x,b,z]=p,[u,h,v]=q,dx=u-x,dz=v-z,L=Math.hypot(dx,dz);
+    const [x,,z]=p,[u,,v]=q,dx=u-x,dz=v-z,L=Math.hypot(dx,dz);
     buf('plain',x,z).quad([x,ground(x,z)-.15,z],[u,ground(u,v)-.15,v],q,p,
       [-dz/L,0,dx/L],[[0,0],[L/2,0],[L/2,.25],[0,.25]],lin(buff));
   }

@@ -232,8 +232,8 @@ import {zebraPaint} from './zebra-paint.js';
 import {diewuPools} from './diewu-pools.js';
 import {kangyiPool} from './kangyi-pool.js';
 const {ground,buf,lin,rng,mats,night,walls,tops,inside}=W,PI=Math.PI,C=c=>typeof c==='string'?lin(c):c;
-let S;const V=(x,y,z)=>new T.Vector3(x,y,z),mx=new T.Matrix4(),nm=new T.Matrix3();
-const WH=[.93,.93,.9],DK=lin('#23282a'),OR=lin('#c5673c');
+let S;const V=(x,y,z)=>new T.Vector3(x,y,z),nm=new T.Matrix3();
+const WH=[.93,.93,.9];
 // ---------- building blocks, all merged into the world's chunks
 // Transform each distinct vertex once, keeping the source UV and normal seams.
 function put(mat,g,m,c,small=false){
@@ -276,7 +276,6 @@ const pyr=(mat,x,y,z,w,h,c,ry=0,d=w)=>put(mat,new T.ConeGeometry(Math.SQRT1_2,1,
 const ball=(mat,x,y,z,r,c,sy=1)=>put(mat,new T.SphereGeometry(r,18,12),at(x,y,z,0,0,0,[1,sy,1]),c,2*r*Math.max(1,Math.abs(sy))<.45);
 const beam=(mat,a,b,w,h,c)=>{const d=b.clone().sub(a),l=d.length(),ry=Math.atan2(d.x,d.z),rx=-Math.asin(d.y/l),m=a.clone().add(b).multiplyScalar(.5);put(mat,new T.BoxGeometry(w,h,l),at(m.x,m.y,m.z,ry,rx),c,trimRod(Math.max(w,h),l))};
 const solid=(x,z,w,d,ry=0)=>{const c=Math.cos(ry),s=Math.sin(ry),q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[x+i*w/2*c+j*d/2*s,z-i*w/2*s+j*d/2*c]);q.forEach((a,i)=>walls.push([...a,...q[(i+1)%4]]))};
-const post=(mat,x,y,z,w,h,c)=>{box(mat,x,y-.4,z,w,h+.4,w,c);solid(x,z,w,w)};
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:true})]};
 const tx=c=>{const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
 const FONT='"Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif';
@@ -973,7 +972,8 @@ const stamp=(mat,o,x,y,z,s,c)=>{c=C(c);const b=W.details&&mat==='plain'?W.detail
 // black railings on top, a gate with a small tiled roof, and a clipped hedge along the kerb
 const HN=new Map();// house numbers run along each row
 /* where neighbours stand and chat: x, z, way to face, kind, seed */export const GATES=[];
-function yards(){W.D.yards.forEach(([a,b,f,s],i)=>{if(W.D.equ&&i>=2936&&i<3254||W.D.aqu&&i>=948&&i<1533||W.D.bqu&&i>=2313&&i<2887||W.D.cqu&&i>=1533&&i<2313||W.D.hujing&&i<948||replacedGardenYard(a,f))return;const r=rng(i*13+5),r2=rng(i*29+3),hk=Math.round(f/50)+','+s+','+(a>1400?1:0),no=(HN.get(hk)||0)+1;HN.set(hk,no);const ft=r2(),x0=a/10,x1=b/10,z0=f/10,z=z0+s*2.15,g=(x,q)=>ground(x,q),w=x1-x0,gw=1.5,gx=terraceGateX(x0,x1,r())-gw/2,old=x0>140,c=lin(['#efede6','#e6e3da','#f3f1ec','#dfdcd2'][r()*4|0]),cap=c.map(v=>v*.92),k=r();
+function yards(){W.D.yards.forEach(([a,b,f,s],i)=>{if(W.D.equ&&i>=2936&&i<3254||W.D.aqu&&i>=948&&i<1533||W.D.bqu&&i>=2313&&i<2887||W.D.cqu&&i>=1533&&i<2313||W.D.hujing&&i<948||replacedGardenYard(a,f))return;const r=rng(i*13+5),r2=rng(i*29+3),hk=Math.round(f/50)+','+s+','+(a>1400?1:0),no=(HN.get(hk)||0)+1;HN.set(hk,no);const ft=r2(),x0=a/10,x1=b/10,z0=f/10,z=z0+s*2.15,g=(x,q)=>ground(x,q),w=x1-x0,gw=1.5,gx=terraceGateX(x0,x1,r())-gw/2,old=x0>140,c=lin(['#efede6','#e6e3da','#f3f1ec','#dfdcd2'][r()*4|0]),cap=c.map(v=>v*.92);
+  r(); // Preserve the seeded sequence for the remaining yard details.
   const B=buf('pave',x0,z0),V4=(X,Z)=>[X,g(X,Z)+.07,Z];for(const[p,q]of[[x0,(x0+x1)/2],[(x0+x1)/2,x1]])B.quad(V4(p,z0),V4(q,z0),V4(q,z),V4(p,z),[0,1,0],[[p*.4,z0*.4],[q*.4,z0*.4],[q*.4,z*.4],[p*.4,z*.4]],[.9,.9,.88]);
   const R=buf('rail',x0,z0),bk=[.018,.024,.026],rail=(xa,xb,y,h)=>{const u=(xb-xa)/1.04;R.quad([xa,y,z],[xb,y,z],[xb,y+h,z],[xa,y+h,z],[0,0,s],[[0,0],[u,0],[u,1],[0,1]],bk)};
   const pier=(X,h)=>{const y=g(X,z);box('plain',X,y-.3,z,.36,h+.3,.36,c);box('plain',X,y+h,z,.46,.09,.46,cap);return y+h+.09};

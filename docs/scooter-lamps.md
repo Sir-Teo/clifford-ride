@@ -4,7 +4,7 @@ The white headlight and dim red tail lamp respond to the same time control as th
 
 ## Model fit
 
-The game rotates its [scanned scooter](../README.md) to face local +Z when loading. All 9,264 vertices in the original pack have the same material tag. Projecting the existing texture onto the front and rear surfaces gives these approximate lens centres in metres.
+The game rotates its [scanned scooter](../README.md#credits) to face local +Z when loading. All 9,264 vertices in the original pack have the same material tag. Projecting the existing texture onto the front and rear surfaces gives these approximate lens centres in metres.
 
 | Lens | X | Y | Z at centre |
 | --- | ---: | ---: | ---: |

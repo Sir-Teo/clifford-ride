@@ -492,7 +492,7 @@ function basket(env,x,y,z,s,east,half){
 }
 
 function courtKit(env,q,y){
-  const {x,z,w,d,east,kind,half}=q;
+  const {x,z,d,east,kind,half}=q;
   if(kind==='basketball'){
     for(const s of half?[1]:[1,-1])basket(env,x,y,z-s*d/2,s,east,half);
     return;

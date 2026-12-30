@@ -422,7 +422,7 @@ function basketball(env,x,z,ry,short=false){
 }
 
 function courts(site){
-  const {ground,solid,sign,mats,night}=site;
+  const {ground,sign,mats,night}=site;
   meshMaterial(mats);
   // Luminous strips alone left the net tape, padded posts and backboards
   // black against the field. Match their spill to the court paint.

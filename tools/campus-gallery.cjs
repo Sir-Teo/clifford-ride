@@ -20,7 +20,7 @@ const assert=require('node:assert/strict');
         return 0;
       };
     });
-    const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8793/');
+    const url=require('./ride-url.cjs')();
     url.searchParams.set('quality','compact');
     url.hash='walkschool';
     await p.goto(url.href,{waitUntil:'domcontentloaded'});

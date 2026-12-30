@@ -214,7 +214,7 @@ export function makeYuzhengGate(env,site){
     [x,z+4.31,x,z1],[x+1.09,z-7.5,x+1.09,z-16.4]);
   const grid=buf(schoolPaving(env),x,z),side=buf('plain',x,z);
   function cheek(a,b){
-    const [X,y,Z]=a,[U,h,V]=b,len=Math.hypot(X-U,Z-V);
+    const [X,,Z]=a,[U,,V]=b,len=Math.hypot(X-U,Z-V);
     side.quad([X,9.9,Z],[U,9.9,V],b,a,[(Z-V)/len,0,(U-X)/len],
       uv(len/3,.92),lin('#b9b5ac'));
   }

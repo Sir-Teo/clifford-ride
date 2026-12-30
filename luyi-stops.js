@@ -79,7 +79,7 @@ function shelter(W,x,z,north){
 // Cream prefabricated booth beside Sixth Street. A corner faces the
 // camera. Each face has two sliding panes and recessed panels below.
 function booth({box,ground,solid}){
-  const x=-121.2,z=-87.52,y=ground(x,z)+.08,a=.53,c=Math.cos(a),s=Math.sin(a);
+  const x=-121.2,z=-87.52,y=ground(x,z)+.08,a=.53;
   const shell='#dfddc6',frame='#e9e9dc';
   box('plain',x,y-.23,z,1.36,.258,1.36,'#989383',a);
   box('plain',x,y,z,1.27,2.42,1.27,shell,a);

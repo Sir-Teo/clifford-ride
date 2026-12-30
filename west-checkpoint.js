@@ -119,7 +119,7 @@ function hut({box,ground,solid},x,s){
 // Just inside the two outlying huts. Both the January 2021 and December
 // 2022 frames show the club direction. The small tenant panels changed.
 function approach({box,buf,solid,cyl,ground,sign,lin}){
-  const up=[0,1,0],uv=[[0,0],[1,0],[1,1],[0,1]];
+  const uv=[[0,0],[1,0],[1,1],[0,1]];
   const base=(x,z)=>ground(x,z)+westGateHeight;
   for(const side of sides){
     const x=side<0?-1131.25:-1110.59,z=11.27;

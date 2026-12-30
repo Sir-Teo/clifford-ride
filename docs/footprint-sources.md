@@ -41,6 +41,8 @@ Each `generated` row follows `generated_columns`. Both ranges are inclusive and 
 
 ## Reproduce the geometry replay
 
+The `tools/prep.py` checksum was refreshed after commit `539e9ed` changed the lake and island planting offsets. The footprint logic, exported world and source rows were unchanged. This checksum refresh did not rerun the XML replay.
+
 Use the two original XML snapshots identified by their SHA-256 hashes in [the first table](building-evidence.json). Keep the extracts outside Git because they can include contributor metadata. The developer tool rejects unexpected hashes or ambiguous rings. Refresh and review the earlier evidence first when changing inputs.
 
 The checked run used Linux x86-64, CPython 3.12, NumPy 2.3.5 and the Shapely 2.0.7 wheel with GEOS 3.11.4. Geometry engine versions matter. A comparison with Shapely 2.1.2 left seven road-trimmed rings unmatched. Do not widen spatial tolerances to force a match.

@@ -85,7 +85,7 @@ export function mingjiaLift(x,z,ground){
 }
 
 const white='#f7f5eb',plinth='#bdbbb2',iron='#354450',violet='#757aba',ash='#909594',
-  blue='#64abe1',navy='#294377',deck='#d5ceb9',coral='#c2614d';
+  blue='#64abe1',deck='#d5ceb9',coral='#c2614d';
 const room=[[.002,.002],[.248,.002],[.248,.248],[.002,.248]];
 const uv=(u,v)=>[[0,0],[u,0],[u,v],[0,v]];
 function localTools(env){
@@ -123,7 +123,7 @@ function elevation(e,a,b){
 // Tall white mullions and groups of lower outward-opening panes. The
 // oblique awnings on the entrance elevation are actual sloping surfaces.
 function glazing(e,f,u,y,w,h,id,front=false){
-  const {panel,slab,pos,ry}=f;
+  const {panel,pos,ry}=f;
   panel(u,y,.034,w,h,iron);
   panel(u,y+.047,.058,w-.1,h-.09,['#435c6a','#586974','#637576'][id%3],'dquPane',id);
   const n=front?Math.round(w/.62):Math.round(w/.92),step=w/n;

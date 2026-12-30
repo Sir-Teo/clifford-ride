@@ -305,7 +305,7 @@ function hedge({s,gate,at,quad},side){
   }
 }
 function garden(entry,side,plants){
-  const {s,gate,at,tile,post,quad,face,collision,random}=entry;
+  const {s,gate,at,tile,post,quad,collision,random}=entry;
   const a=s.width/2,end=side<0?s.first:s.last;
   const u=side*1.56,U=side*a,v=gate-.12;
   const colour=random()<.48?cream:stained;

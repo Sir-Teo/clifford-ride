@@ -5,7 +5,7 @@ import {vergeSprays} from './xueyuan-planting.js';
 import {linkX,linkHalf} from './school-south-plan.js';
 
 const gate=261.12,axis=-14.56,half=.96,join=axis-half,arcade=274.17;
-const up=[0,1,0],tau=2*Math.PI,cream='#ecece4',iron='#252d2c';
+const up=[0,1,0],cream='#ecece4',iron='#252d2c';
 const clamp=t=>Math.max(0,Math.min(1,t));
 const centre=z=>{
   const t=clamp((join-z)/11.2);

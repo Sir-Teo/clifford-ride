@@ -9,7 +9,7 @@ export function hospitalCourtPart(index,part){
 }
 
 const cream='#f7f1e4',white='#fffbef',stone='#dacdb8',led='#fce8c0',
-  shadow='#30444a',teal='#125753',titanium='#a49d8f',bronze='#796c5c';
+  shadow='#30444a',titanium='#a49d8f',bronze='#796c5c';
 const portal=[[-267.2,-640.8],[-216.7,-641.1]];
 const dining=[[-437.5,-616],[-391.6,-615.8]];
 function axis([a,b]){

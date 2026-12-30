@@ -350,7 +350,6 @@ export function carModel(){
     g.setAttribute('position',new T.Float32BufferAttribute(V.flat(2),3));g.setIndex(I);g.computeVertexNormals();const h=g.toNonIndexed(),C=[];for(let a=0;a<V.length-1;a++)for(let b=0;b<m-1;b++){const c=new T.Color(col((V[a][0][2]+V[a+1][0][2])/2,b,m));for(let k=0;k<6;k++)C.push(c.r,c.g,c.b)}h.setAttribute('color',new T.Float32BufferAttribute(C,3));return h};
   const L=2.28,Z=[];for(let i=0;i<=34;i++)Z.push(-L+i/34*2*L);
   const belt=z=>.93-.2*ss(1,2.25,z)-.05*ss(1.7,2.28,-z)+.02*Math.cos(z),wid=z=>.905*(1-.2*Math.pow(Math.abs(z)/L,5)-.08*Math.pow(Math.abs(z)/L,2)),end=z=>ss(L,L-.16,Math.abs(z));
-  const arch=(z,y)=>{for(const w of[-1.36,1.38]){const d=Math.hypot(z-w,y-.34);if(d<.4)return true}return false};
   const body=loft(Z,z=>{const W=wid(z),B=belt(z),e=end(z),lo=.24+.03*(1-e),o=[];const pr=[[.9,0],[.97,.12],[1,.32],[1,.5],[.985,.66],[.965,.74],[.955,.8],[.9,.93],[.74,.985],[.4,1.01],[0,1.02]];const right=pr.map(([a,b])=>[a*W,lo+(B-lo)*(b*(.86+.14*e)+(1-e)*.05)]);for(const p of right)o.push([p[0],p[1]]);for(const p of right.slice(0,-1).reverse())o.push([-p[0],p[1]]);return o},(z,k,m)=>k<1||k>m-3?'#1a1b1c':'#ffffff',true);
   const G=[];for(let i=0;i<=22;i++)G.push(-1.98+i/22*3.05);const roof=z=>belt(z)-.03+.55*Math.min(ss(-2.05,-1.05,z),ss(1.1,.12,z));
   const pil=z=>(z>-.42&&z<-.3)||z<-1.62;
@@ -501,7 +500,6 @@ export function busModel(city,compact=false){
   return {g:G,m:brakeLamps(paint,'stopLamp+highStop',
     'flank ? 0. : max(stopLamp*smoothstep(183.,187.,tail.x),headLamp*smoothstep(194.,198.,abs(atlas.x-256.)))'),w};
 }
-const PI2=Math.PI/2;
 // ---------- smooth organic shapes: a distance field turned into a mesh (surface nets)
 function netMesh(f,lo,hi,h){const n=lo.map((v,i)=>Math.ceil((hi[i]-v)/h)+1),[X,Y,Z]=n,F=new Float32Array(X*Y*Z),id=new Int32Array(X*Y*Z).fill(-1),ix=(x,y,z)=>x+X*(y+Y*z),P=[],I=[];
   // measure coarsely first and look closely only near the surface

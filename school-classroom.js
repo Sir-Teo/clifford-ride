@@ -14,7 +14,7 @@ export const classViews=[
 ].map(([x,y,z,h,...rest])=>[X+z,y,Z-x,h-90,...rest]);
 
 function teachingStation(W,b,shadow){
-  const {art,panel,plane,box,cyl}=W;
+  const {art,panel,box,cyl}=W;
   b(0,.9,.07,5.96,1.49,.13,'#a5b2b1');
   art('writing',1024,256,(g,w,h)=>{
     g.fillStyle='#e3eceb';g.fillRect(0,0,w,h);

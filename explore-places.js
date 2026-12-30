@@ -64,7 +64,7 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
   }
   for(const p of pins)add({...p,type:'poi',pr:p.zh==='千色园'?-1:p.pr});
   for(const [zh,en,x,z] of D.pois)add({zh,en,x,z,type:'poi',pr:3});
-  for(const [name,x,z,ring] of D.zones){
+  for(const [name,x,z] of D.zones){
     const zh=name.replace(/^祈福新[村邨]/,'');
     add({zh,x,z,alias:name,type:'zone',pr:4});
   }

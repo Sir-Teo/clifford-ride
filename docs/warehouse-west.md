@@ -1,6 +1,6 @@
 # Road 1064 · the white wall and the inspection yard
 
-Compare [the wall at rider height](../index.html#survey/1229.17/-644.52/324/12/70/1.72), [the inspection canopy](../index.html#survey/1207.5/-649/207/-5/93/2.32) and [the roof parking](../index.html#survey/1223/-672/298/-69/68/72). These sit across the lane from the [numbered blocks of 中创汇](warehouse-fronts.md). The label on the wall identifies the creative park in the street view. The ownership and present use of the opposite property are unverified.
+Compare [the wall at rider height](../index.html#survey/1229.17/-644.52/324/12/70/1.72), [the inspection canopy](../index.html#survey/1207.5/-649/207/-5/92/2.32) and [the roof parking](../index.html#survey/1223/-672/298/-69/68/72). These sit across the lane from the [numbered blocks of 中创汇](warehouse-fronts.md). The label on the wall identifies the creative park in the street view. The ownership and present use of the opposite property are unverified.
 
 ## Matching the views
 

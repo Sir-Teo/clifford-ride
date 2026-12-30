@@ -7,7 +7,7 @@ const assert=require('node:assert/strict');
 
 async function capture(folder){
   if(!folder)throw Error('Supply an output directory for 253 frames and nine stills');
-  const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
+  const url=require('./ride-url.cjs')();
   // Starting in Photo views gives access to the entire sequence, including the turn.
   url.hash='lakeview';
   url.searchParams.set('quality',process.env.RIDE_QUALITY||'full');

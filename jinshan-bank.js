@@ -41,7 +41,7 @@ function fishbones(paint,{batch,first,stations,cols,field}){
             poly=clip(poly,(u,o)=>1.084-along(u,o));
             if(poly.length<3)continue;
             const k=paint.nv;
-            for(const [u,o,x,y,z] of poly)paint.v(x,y+.009,z,0,1,0,x,z,1,1,1);
+            for(const [,,x,y,z] of poly)paint.v(x,y+.009,z,0,1,0,x,z,1,1,1);
             for(let t=2;t<poly.length;t++)paint.tri(k,k+t-1,k+t);
           }
         }

@@ -4,7 +4,7 @@ import {teachingRoof} from './academy-court-roof.js';
 import {classroomGlass} from './academy-lawn.js';
 import {topiary} from './xueyuan-planting.js';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
-const tile='#eeeae1',frame='#bbc2c0';
+const frame='#bbc2c0';
 function paint(g,w,d){
   g.fillStyle='#b4a68f';g.fillRect(0,0,w,d);
   g.fillStyle='#d1c3b1';

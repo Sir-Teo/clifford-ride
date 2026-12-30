@@ -72,7 +72,7 @@ function terrace(W,bay,{point,yaw,panel,rail},depth){
 export function southRooms(W,t){
   const bay=t.south;
   if(!bay)return;
-  const {id,x,e,wing,side}=bay,west=x===-51.4,east=x>40;
+  const {id,x,e,wing}=bay,west=x===-51.4,east=x>40;
   const {box,buf}=W,frame=tenthFrame(W,bay);
   const {point,yaw,panel,wall,pane,light,rail}=frame;
   const screen=buf('courtScreen',x,e.z);

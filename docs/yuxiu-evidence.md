@@ -1,8 +1,8 @@
 # 毓秀小学 · Yuxiu Primary School
 
-[Ride the public approach](https://teozeng.dev/clifford-ride/#yuxiu) · [Compare the two plans](https://teozeng.dev/clifford-ride/layout.html#yuxiu)
+[Walk the public approach](https://teozeng.dev/clifford-ride/#yuxiu) · [Compare the two plans](https://teozeng.dev/clifford-ride/layout.html#yuxiu)
 
-The guided ride takes the bend above 迎风阁 and turns right at the western end of the sports ground. It stops opposite the uphill drive. In the game you can take control here, climb east between the courts and [Hilltop Kindergarten](hilltop.md), then turn right at the school gate. Follow the path around the southwest corner of the teaching block. The southern passage gives a view into the courtyard.
+Follow the bend above 迎风阁 and turn right at the western end of the sports ground. At the uphill drive, climb east between the courts and [Hilltop Kindergarten](hilltop.md), then turn right at the school gate. Follow the path around the southwest corner of the teaching block. The southern passage gives a view into the courtyard.
 
 ## Matching the school
 

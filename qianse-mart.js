@@ -103,7 +103,7 @@ export function qianseMart(env){
       print(u+a,h,v+.003,l,0,b,[603,526,l*239,Math.min(481,b*180)],c);
     }
   };
-  const dark='#242724',cream='#dedbd1';
+  const dark='#242724';
   // The pavement falls to the south. The two risers and the shop floor
   // remain level. A narrow slot stays open down the north side.
   block(L/2,-1,-D/2+.75,L,.954,D+1.5,'#b0a18a','plain');

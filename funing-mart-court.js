@@ -64,7 +64,7 @@ function platform(e,y){
 // Rounded clipped island. The 2017 views show both short pruned stems
 // and fuller curved fronds above a continuous dark hedge.
 function median(e){
-  const {box,cyl,ground,buf,walls,compact}=e;
+  const {cyl,ground,buf,walls,compact}=e;
   const hedge=buf('hedge',1164,55),cap=buf('plain',1164,55);
   const x=1163.86,z=46.73,Z=65.62;
   const uv=[[0,0],[0,1],[1,1],[1,0]];

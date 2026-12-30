@@ -341,7 +341,7 @@ function flagLanding({box,cyl,beam,solid,buf,lin,walls}){
 
 function field(env){
   const {at,c,s}=athletics;
-  const {post,light,block,bar}=kit(env,athletics);
+  const {light,block,bar}=kit(env,athletics);
   for(const k of [-1,1]){
     const [x,z]=at(0,k*32.7);
     env.schoolGoal(x,base,z,-s*k,c*k,5,2);

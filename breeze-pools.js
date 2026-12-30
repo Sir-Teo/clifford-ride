@@ -373,7 +373,7 @@ function timber(e){
   }
 }
 function paths(e){
-  const {face,skirt,ground,bar,chain,box}=e;
+  const {face,skirt,ground,bar,box}=e;
   for(const [i,line] of tracks.entries()){
     const [a,b,w,target,stairs,stones]=line,d=distance(a,b),n=stairs||Math.ceil(d/(stones?.64:1.42));
     const p=paving[i]?(u,v)=>paving[i](u/d,v):frame(...a,Math.atan2(b[1]-a[1],b[0]-a[0]));

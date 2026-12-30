@@ -22,6 +22,6 @@ The [southern blocks](kangyi-evidence.md) have individually cut roof decks and i
 
 ## Repeat the checks
 
-Run `node --test tests/diewu-*.test.mjs tests/kangyi-*.test.mjs` to check the pinned records, lane selection, stairs, approach clearance, vertical window alignment and balcony projections. With the [local server](../README.md) running, `CHROMIUM_PATH=/usr/bin/chromium node tests/buildings.cjs /tmp/buildings` checks the final collision walls against all 156 walk-up approach paths and renders both neighbourhoods with the game's materials.
+Run `node --test tests/diewu-*.test.mjs tests/kangyi-*.test.mjs` to check the pinned records, lane selection, stairs, approach clearance, vertical window alignment and balcony projections. With the [local server](../README.md#run-locally) running, `CHROMIUM_PATH=/usr/bin/chromium node tests/buildings.cjs /tmp/buildings` checks the final collision walls against all 156 walk-up approach paths and renders both neighbourhoods with the game's materials.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.

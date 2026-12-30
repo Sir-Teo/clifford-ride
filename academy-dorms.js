@@ -5,7 +5,7 @@ import {courtPassage} from './dorm-passage.js';
 import {dormWalk,dormWalkLift,dormWalkPlant} from './dorm-walk.js';
 import {makeTiledCourt,tileLift} from './school-tiled-court.js';
 import {dormReturn} from './dorm-returns.js';
-const chalk='#f4f3ed',lintel='#d9d9d0',sill='#c8c7bb',shade='#5e635f',dark='#303a3e';
+const chalk='#f4f3ed',lintel='#d9d9d0',sill='#c8c7bb',shade='#5e635f';
 const warm='#e1dac8',frame='#ebeae2';
 const tones=['#e9eeef','#f1ece3','#d0dadb','#e3e9e9','#fbfcfa'];
 const uv=[[0,0],[1,0],[1,1],[0,1]];

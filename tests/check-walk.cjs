@@ -2,7 +2,7 @@ const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
 
 module.exports=async function checkWalk({start,path,min,max,limit=.16,campus,bookmark}){
-  const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8793/');
+  const url=require('../tools/ride-url.cjs')();
   assert(['127.0.0.1','localhost','[::1]'].includes(url.hostname));
   const phone=!!process.env.WEBKIT;
   const browser=await (phone?webkit:chromium).launch(phone?{}:{

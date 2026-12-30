@@ -274,7 +274,7 @@ gardenTrees.push({x:205.66,z:-525.88,k:0,s:.92,stretch:.91,crown:0,c:[1.42,1.55,
   {x:216.42,z:-510.14,k:0,s:.61});
 // A low, irregular understorey runs inside each of the eleven frontages.
 // Shrubs share the existing near-field instance layer and have no colliders.
-for(const {x,z,row,feature,front,edge,seed} of villas){
+for(const {x,row,feature,front,edge,seed} of villas){
   if(feature||row<1||row>2)continue;
   for(const side of [-1,1])for(const [off,d] of [[2.95,1.3],[4.33,1.62],[5.04,2.3],[4.51,3.45]]){
     const t=Math.sin(seed*4+off*3+side);

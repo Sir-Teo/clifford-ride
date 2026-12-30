@@ -1,5 +1,5 @@
 // Run from a local server with Playwright and Noto CJK Sans / Serif installed.
-// CHROMIUM_PATH=/usr/bin/chromium node tools/garden-lettering.cjs http://localhost:8000/
+// CHROMIUM_PATH=/usr/bin/chromium node tools/garden-lettering.cjs http://127.0.0.1:8791/
 const {chromium}=require('playwright');
 const {resolve}=require('node:path');
 const {writeFileSync}=require('node:fs');
@@ -9,7 +9,7 @@ async function bake(){
   try{
     const page=await browser.newPage();
     await page.route('**/lettering.html',r=>r.fulfill({contentType:'text/html',body:'<canvas width="1024" height="1024"></canvas>'}));
-    await page.goto(new URL('lettering.html',process.argv[2]||'http://localhost:8000/').href);
+    await page.goto(new URL('lettering.html',require('./ride-url.cjs')(process.argv.slice(2))).href);
     const sheets=await page.evaluate(async()=>{
       const {gardenPlateImage,paintPapers}=await import('./garden-no2-finish.js');
       const canvas=document.querySelector('canvas'),g=canvas.getContext('2d',{willReadFrequently:true});

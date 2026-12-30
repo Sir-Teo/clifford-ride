@@ -2,7 +2,7 @@
 const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
 const touch=!!process.env.WEBKIT;
-const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8793/');
+const url=require('./ride-url.cjs')();
 assert(['127.0.0.1','localhost','[::1]'].includes(url.hostname));
 url.searchParams.set('quality',touch?'compact':'full');
 url.hash='campus/gardengate';

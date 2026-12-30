@@ -1,6 +1,5 @@
 // The close pool photographs show clipped, stepped banks with upright
 // silver fans above them. Keep a ragged shoulder on the darker lower tier.
-const tau=2*Math.PI;
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 const tint=(c,t)=>c.map(v=>v*t);
 export function shoots({buf},x,y,z,size,seed,count=10,bloom=false,shade=[.64,.75,.52]){

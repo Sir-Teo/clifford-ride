@@ -43,7 +43,7 @@ import {walkProfile,walkFrame} from './walk.js';
 import {alignScooter,riderHelmets} from './scooter-rider.js';
 import {scooterLamps} from './scooter-lamps.js';
 import {scooterWheels} from './scooter-wheels.js';
-import {merge,tintPaint} from './models.js';
+import {merge} from './models.js';
 const PI=Math.PI,M=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(sx,sy,sz));
 // zones: 0 skin, 1 top, 2 trousers or skirt, 3 hair or helmet, 4 shoes, 5 long hair.  parts: 0 body, 1/2 legs, 3/4 arms
 function figure(woman,compact){

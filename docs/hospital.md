@@ -48,7 +48,7 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 ## At the fountain
 
-At the end of [the north drive](../index.html#hospital), compare the view at dusk with the [hospital’s photograph of the No. 2 entrance](https://www.clifford-hospital.org/vancheerfile/images/2022/6/20220629230512112.jpg). The photograph looks obliquely past the fountain. The guided ride stops near its axis. The two stone dishes are visible through the falling water, with warm highlights in the pool. A clipped hedge follows a curved stone wall to one side of the path.
+At the end of [the north drive](../index.html#hospital), compare the view at dusk with the [hospital’s photograph of the No. 2 entrance](https://www.clifford-hospital.org/vancheerfile/images/2022/6/20220629230512112.jpg). The photograph looks obliquely past the fountain. Stop in line with the centre of the fountain. The two stone dishes are visible through the falling water, with warm highlights in the pool. A clipped hedge follows a curved stone wall to one side of the path.
 
 The [forecourt model](../hospital-courts.js) varies the spread of each sheet of water around the lip and traces the splash where it lands. The bevelled stone rim follows the four lobes. Light across the water, stone and approach fades with the game clock. The positions of the lamps, water flow, shape of the rim and matching planted wall on the far side are visual estimates. The drive, crossing and basin collision outline retain their existing positions.
 

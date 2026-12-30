@@ -4,7 +4,7 @@ import {west,east,north,south,frontLevel,funingRoof} from './funing-mart-plan.js
 import {funingCourt} from './funing-mart-court.js';
 import {martFinish} from './qianse-shopfront.js';
 
-const white='#f2f0e9',trim='#c9c8c1',edge='#a8a99e',iron='#302d2b',green='#1c4e43';
+const white='#f2f0e9',trim='#c9c8c1',iron='#302d2b',green='#1c4e43';
 const cx=(west+east)/2,cz=(north+south)/2,W=east-west,D=south-north;
 export function primeBoard(g,w,h,ribbon=false){
   g.save();g.scale(w/344,h/130);

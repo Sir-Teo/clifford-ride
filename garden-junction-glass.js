@@ -54,7 +54,7 @@ export function junctionWindow({style,point,inset,lin,buf,x,z,N,l,q,sill,head,sp
     return;
   }
   for(let j=0;j<split;j++){
-    const p=l+j*w,r=p+w;
+    const p=l+j*w;
     const open=style===4?[.77,.88,.16,.64]:[.12,.67,.86,.8];
     const tint=style===4?'#b9c2b6':'#777371';
     curtain({sheet,at,N,lin},p+.051,p+.051+(w-.108)*open[j],

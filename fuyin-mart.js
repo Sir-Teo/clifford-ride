@@ -135,7 +135,7 @@ function sandwich(W,y){
 }
 
 export function fuyinMart(W){
-  const {ground,box,solid,sign,tops,mats,buf,lin,cyl,ball}=W;
+  const {ground,box,solid,sign,tops,mats,buf,cyl,ball}=W;
   const y=level(ground),roof=fuyinRoof(ground);
   tops.push(roof);
   solid((back+X)/2,(north+south)/2,X-back,south-north);

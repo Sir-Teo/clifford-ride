@@ -277,7 +277,7 @@ function loggia(k,s,l,r,c,id,rnd){
 // Only the exposed wedge above a lower roof and the staggered plinth
 // need closing at a shared party wall.
 function exterior(k,s,env,d,c,rnd){
-  const {angle,point,light,front,face,flat,block}=k;
+  const {angle,point,light,face,flat,block}=k;
   const a=s.width/2,foot=s.foundation-s.base,top=s.floors*fh;
   const next=d<0?s.westBase:s.eastBase,free=d<0?s.first:s.last;
   const id=d+7,wide=a>5.53;

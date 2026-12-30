@@ -74,7 +74,7 @@ function chute({ground,walls,buf,lin}){
 }
 
 function shelter(W,[x,z,r],bench){
-  const {buf,cyl,ground,solid,lin,box}=W;
+  const {buf,cyl,ground,solid,box}=W;
   const y=ground(x,z)+shadeDeck,h=y+2.07,pave=buf('pave',x,z);
   const tile=(i,d,dy=0)=>{
     const t=i*tau/32,X=x+d*Math.cos(t),Z=z+d*Math.sin(t);

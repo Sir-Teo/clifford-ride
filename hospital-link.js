@@ -190,7 +190,7 @@ export function hospitalLane({buf,lin,ground},r,{batch,first,cols,stations},heig
 }
 
 function undercroft(W,y){
-  const {box,ground,buf,solid,lin}=W;
+  const {box,ground,buf,solid}=W;
   const pave=buf('pave',west,north);
   for(const [x,X,z,Z,h] of [[-307.03,-304.59,-717.53,-706.63,.18],[-298.96,-296.51,-717.49,-695.4,.154]]){
     const N=Math.ceil((Z-z)/1.4);

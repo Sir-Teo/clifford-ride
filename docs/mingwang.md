@@ -86,7 +86,7 @@ The [work site](../east-works.js) follows the later image. It lies north of the 
 
 ## Inside the model
 
-The [ride](../mingwang-ride.js) heads south along the eastern access road, then turns west onto 鸿福路. The bicycle follows 262 m of mapped roads at up to 2.04 m/s and stops facing 5座. The guided ride stays on the streets. On foot, the raised shopping level now connects the front and back lanes. The lower courts can be viewed from their rails.
+Head south along the eastern access road, turn west onto 鸿福路 and stop facing 5座. This follows the [original 262 m route](../mingwang-ride.js). On foot, the raised shopping level now connects the front and back lanes. The lower courts can be viewed from their rails.
 
 The [terrace](../mingwang-terrace.js) covers 30 full cells removed from the terrain mesh. The original elevation samples remain in place for the garage road, rear drive and tower bases. The two courts descend an estimated 4.8 m from the pedestrian level. The blue tile channels, recessed shops, step counts, planting, pergolas, lettering and shop signs are interpretations. The original five apartment footprints share the low podiums and remain five records on the route planner. For 3座 the model approximates the skirt from the visible part of the plan.
 

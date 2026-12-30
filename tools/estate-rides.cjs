@@ -15,7 +15,7 @@ async function run(){
   const ids=r.flatMap((q,i)=>q.inside&&select.test(String(i))?[i]:[]);
   const quality=process.env.QUALITY||'compact';
   assert.ok(ids.length&&['compact','full'].includes(quality));
-  const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8792/');
+  const url=require('./ride-url.cjs')();
   assert(['127.0.0.1','localhost','[::1]'].includes(url.hostname));
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,
     args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});

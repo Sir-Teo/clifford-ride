@@ -11,7 +11,7 @@ const site=JSON.parse(html.split('const site=')[1].split(';\nconst $=')[0]);
 const quality=process.env.QUALITY||'compact';
 assert(['compact','full'].includes(quality));
 const dir=path.join(directory,'frames',quality);
-const url=process.env.RIDE_URL||'http://127.0.0.1:8792/';
+const url=require('./ride-url.cjs')();
 const start=Date.now();
 const jobs=[];
 for(const group of ['r','b'])site[group].forEach(({pose,above},i)=>{
@@ -78,7 +78,9 @@ window.previewSite=pose=>{
 };`;
       await route.fulfill({response,body});
     });
-    await page.goto(url+'?quality='+quality+'#survey/98.7/-292/112/-3/57/2.42');
+    url.searchParams.set('quality',quality);
+    url.hash='survey/98.7/-292/112/-3/57/2.42';
+    await page.goto(url.href);
     await page.waitForFunction(()=>window.ride&&window.previewSite&&!document.querySelector('#load'),null,{timeout:90000});
     assert.equal(await page.evaluate(()=>ride.quality),quality);
     let count=0;

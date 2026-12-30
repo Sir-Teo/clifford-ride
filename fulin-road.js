@@ -136,7 +136,7 @@ function bend(W,plants){
 }
 
 export function fulinRoad(W){
-  const {roads,ground,mats,box,lin,buf,walls}=W,r=roads[698],plants=[];
+  const {roads,ground,mats,box,buf,walls}=W,r=roads[698],plants=[];
   if(r?.n!=='福临路'||r.w!==8.5||r.p[13]?.[1]!==-330.6)return plants;
   railTexture(W);
   // The first slabs tuck into the higher diagonal walk.

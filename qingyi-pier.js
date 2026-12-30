@@ -214,7 +214,7 @@ export function pierRoots({buf,ground,lin},tree,compact=false){
       last=row;
     }
     if(cap){
-      const [X,H,Z,r]=path.at(-1);
+      const [X,H,Z]=path.at(-1);
       const k=mesh.v(x+X,y+H,z+Z,0,1,0,0,0,...bark[4]);
       for(let i=0;i<sides;i++)mesh.tri(k,last+(i+1)%sides,last+i);
     }
