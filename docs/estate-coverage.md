@@ -493,7 +493,15 @@ The four separate walks covered 68.74, 18.38, 106.78 and 52.22 m respectively in
 ## The road 14 pavement, kindergarten verge and pearl fountain
 
 * [Road 14](breeze-annex.md#the-west-pavement) now reaches the west paving without a grass gap. On the 61.14 m route the maximum step fell from 18.6 cm to 7 cm. The annex tenant remains unknown.
-* [Mingjia Kindergarten](mingjia-evidence.md#street-windows-and-entrance-uncertainty) has a walkable south viewpoint and a separate walk on the north steps. The November 2019 view conflicts with the estimated entrance location. Its location remains open.
+* [Mingjia Kindergarten](mingjia-evidence.md#locating-the-entrance-on-the-west-return) initially had separate checks for the north steps and south viewpoint. The next pass follows the connecting pavement.
 * [Kornville](kornville-ring.md#looking-across-the-basins-from-the-yellow-bands) has a lighter fountain mesh and small fixed water arcs. The test route followed 453 on foot for 243.74 m. The drive through eight checkpoints covered 117.05 m.
 
 Both profiles passed 329 distinct departures and 1,242 placement checks. Of these placements 1,132 were exact, 99 offset, six on the bank and five on the public side. [Shadow comparisons](car-entry.md#shadow-draws-at-street-level) cover ten poses in each profile. The compressed application and shared chunk grew by 779 bytes relative to 86984c0. World data stayed at 841,318 bytes gzipped. The standalone file is 33,318,686 bytes.
+
+## Mingjia to Yaofu and the station approach
+
+* The [west entrance and fish wall](mingjia-evidence.md#the-fish-wall-above-the-bend) are now part of a continuous 512.37 m test on foot. From the north steps, visit the west doors, descend to road 268, cross the grass for a view of the mural, turn along 567 and visit the south verge before returning. The maximum height change per tick was 20.91 cm at the edge of the southern pavement.
+* At the [Yaofu checkpoint](yaofu.md#beneath-the-福宁路-checkpoint), both lanes and the crossing clear the new kerbs. A separate 33 m drive through the gate ended with an exit on foot.
+* At [Shiguanglu Exit A](shiguanglu.md), three lamps follow the hotel approach. The lamps clear a 114 m walk on both profiles. Joining adjacent panels removed 83 paving quads.
+
+Desktop Chromium and touch WebKit each checked 1,244 viewpoint placements. Of these, 1,134 were exact, 99 offset, six on a bank and five on the public side. The packed game and shared JavaScript grew by 1,488 bytes gzipped. Compressed world data stayed at 841,318 bytes. Both offline profiles passed the two-car switch.

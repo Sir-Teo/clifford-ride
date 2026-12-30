@@ -27,10 +27,23 @@ export function metroAApproach(W,portal){
   // clear all the way out to the north-side footway.
   function strip(left,right,a,b,col){
     const n=Math.ceil((b-a)/1.2);
-    for(let j=0;j<n;j++){
-      const v=a+(b-a)*j/n,V=a+(b-a)*(j+1)/n;
-      const q=[[left??south(v),v],[left??south(V),V],[right,V],[right,v]];
-      batch.quad(...q.map(([u,v])=>Q(u,grade(u,v)+lift,v)),up,q.map(([u,v])=>[u*.62,v*.62]),lin(col));
+    const rows=Array.from({length:n+1},(_,i)=>{
+      const v=a+(b-a)*i/n;
+      return [left??south(v),right].map(u=>({p:Q(u,grade(u,v)+lift,v),uv:[u*.62,v*.62]}));
+    });
+    // Join only coplanar panels. Preserve every change in the slope
+    // of the tiled walk and the edge of every red band.
+    const tint=lin(col);
+    let start=0;
+    for(let i=1;i<=n;i++){
+      if(i<n&&left!=null){
+        const [l,r]=rows[i],dy=l.p[1]-rows[i-1][0].p[1];
+        if(Math.abs(r.p[1]-rows[i-1][1].p[1]-dy)<1e-7&&
+          rows[i+1].every(({p},k)=>Math.abs(p[1]-rows[i][k].p[1]-dy)<1e-7))continue;
+      }
+      const q=[rows[start][0],...rows[i],rows[start][1]];
+      batch.quad(...q.map(t=>t.p),up,q.map(t=>t.uv),tint);
+      start=i;
     }
   }
   const lines=[-L,-13.5,-12.78,-8.5,-7.78,-3.5,-2.78,1.5,2.22,2.8,6.5,7.22,end];
@@ -61,4 +74,19 @@ export function metroAApproach(W,portal){
   for(const dir of [-1,1])
     sign('',...Q(3.58+dir*.054,y+2.16,-2.36),angle+dir*Math.PI/2,1.93,.84,
       {draw:noticeStrip,pixelsPerMetre:96});
+  // The March 2022 view shows a row of shallow lamps on bent arms.
+  // Their diffusers light up in the August 2024 view.
+  const u=-5.32,steel='#c4c2b8';
+  for(const v of [-1.2,-8.25,-15.3]){
+    const h=grade(u,v)+lift;
+    block(u,h-.09,v,.103,3.68,.103,steel,'metal');
+    solid(...P(u,v),.12,.12,angle);
+    // A short vertical return at the lens and a bevel at the post.
+    block(u-.506,h+2.986,v,.757,.054,.054,steel,'metal');
+    box('metal',...Q(u-.079,h+3.05,v),.212,.054,.054,steel,angle,0,.7854);
+    block(u-.86,h+3.01,v,.054,.328,.054,steel,'metal');
+    const [X,Z]=P(u-.86,v);
+    W.cyl(mats.yardLamp?'yardLamp':'white',X,h+3.314,Z,.11,.118,'#faffed',8,.337);
+    W.cyl('metal',X,h+3.432,Z,.354,.136,'#434c57',8,.093);
+  }
 }

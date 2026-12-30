@@ -18,7 +18,7 @@ export function yaofuGate({ground,lin,box,buf,roads,solid}){
   }
   const paper='#ece9df',trim='#bcbeba',black='#2f3134',ochre='#d6aa3f';
   const UV=[[0,0],[0,1],[1,1],[1,0]],normal=[0,1,0],south=[u,0,v],north=[-u,0,-v];
-  const deck=buf('plain',x,z);
+  const deck=buf('plain',x,z),light=buf('yaofuLamp',x,z);
   function face(a,b,c,d,n,tint){deck.quad(a,b,c,d,n,UV,lin(tint))}
   // Lay the paved shoulders outside the two live traffic lanes and
   // follow the grade under the triangular space beside the western fork.
@@ -58,25 +58,73 @@ export function yaofuGate({ground,lin,box,buf,roads,solid}){
     }
     for(const t of [t0,t1])block((a+b)/2,t,y-.075,.095,.36,b-a+.06,paper);
     for(let t=t0+2.38;t<t1;t+=4.77)for(const s of [a+1.4,b-1.4]){
-      block(s,t,height(t)-.101,.65,.135,.51,black);
-      for(const j of [-1,0,1])block(s+j*.186,t,height(t)-.112,.15,.034,.45,'#edeae1','yaofuLamp');
+      const y=height(t)-.106;
+      block(s,t,y,.65,.135,.58,black);
+      // Three transverse banks divided by the narrow ceiling louvres.
+      const pane=(a,b)=>P(s+a,t+b,y-.008);
+      for(const j of [-1,0,1])for(let i=-2;i<=2;i++){
+        const a=j*.174-.052,b=i*.116-.054;
+        light.quad(pane(a,b),pane(a,b+.108),pane(a+.104,b+.108),pane(a+.104,b),[0,-1,0],UV,lin('#edeae1'));
+      }
     }
+  }
+  // Brick aprons at the existing pier lines. Fit the stripes to the
+  // rounded nose without narrowing either lane. See docs/yaofu.md.
+  const brick=buf('pave',x,z);
+  function plinth(t,front,rear){
+    const h=Math.abs(t)<6?.4:.25,r=.45;
+    const top=(s,d,a=0)=>P(s,t+d,level(s,t+d)+h+a);
+    function tile(...p){
+      brick.quad(...p,normal,p.map(([X,,Z])=>[X*.78,Z*.78]),lin('#bc8976'));
+    }
+    const end=rear+.32;
+    for(let a=front;a<end;a+=1.2){
+      const b=Math.min(end,a+1.2);
+      tile(top(a,-r),top(b,-r),top(b,r),top(a,r));
+      for(const k of [-1,1]){
+        const d=k*r,A=k>0?a:b,B=k>0?b:a;
+        face(top(A,d),top(B,d),top(B,d,-.22),top(A,d,-.22),[v*k,0,-u*k],trim);
+      }
+    }
+    face(top(end,r),top(end,-r),top(end,-r,-.22),top(end,r,-.22),south,trim);
+    const tip=(i,R,a=0)=>top(front-R*Math.sin(i*Math.PI/7),-R*Math.cos(i*Math.PI/7),a);
+    for(let i=0;i<7;i++){
+      const c=i%2?ochre:black,q=tip(i,r),p=tip(i+1,r),m=(i+.5)*Math.PI/7;
+      face(q,p,tip(i+1,r,-.22),tip(i,r,-.22),
+        [-u*Math.sin(m)-v*Math.cos(m),0,-v*Math.sin(m)+u*Math.cos(m)],c);
+      face(tip(i,.36),tip(i+1,.36),p,q,normal,c);
+    }
+    for(let i=1;i<7;i+=2)tile(tip(0,.36),tip(Math.min(i+2,7),.36),tip(i+1,.36),tip(i,.36));
   }
   // The central island in the photographs would interrupt the mapped
   // lane and zebra. Span it overhead and put the readers beside the kerbs.
   for(const [t,front,rear] of [[-9.21,7.25,10.55],[-4.98,7.52,14.14],[4.98,9.36,15.88],[9.93,9.74,16.45]]){
+    plinth(t,front,rear);
+    // Short striped markers at the leading corners beside the two lanes.
+    if(Math.abs(t)<6){
+      const a=front-.4,y=level(a,t)+.36;
+      block(a,t,y,.073,.78,.073,black);
+      for(const h of [.17,.48])block(a,t,y+h,.079,.16,.079,ochre);
+    }
     for(const s of [front,rear]){
       const y=level(s,t),cap=roof+(t>4?.81:.49);
       block(s,t,y-.22,.29,cap-y+.22,.32,paper);
       block(s,t,y+.11,.49,.35,.53,black);
       block(s,t,y+.21,.5,.12,.54,ochre);
       block(s,t,y+.52,.305,.06,.33,trim);
-      const [x,,z]=P(s,t);solid(x,z,.5,.54,ry);
+      const shift=s===front&&Math.abs(t)<6?.095:0;
+      const [x,,z]=P(s-shift,t);solid(x,z,.5,.54+shift*2,ry);
     }
     const s=t< -8?8.86:11.79,y=level(s,t)+(Math.abs(t)<6?.32:.18);
     block(s,t,y-.08,.32,1.03,.44,'#676d6b','metal');
     block(s,t,y+.9,.36,.21,.5,black);
-    block(s-.26,t,y+.98,.26,.055,.035,'#73d88d','yaofuLamp');
+    // Short green LED rows under the camera, no readable plate data.
+    block(s-.26,t,y+.93,.46,.29,.073,'#141922');
+    const pixel=(a,b)=>P(s-.299,t+a,y+b);
+    for(const [j,n] of [5,3].entries())for(let k=0;k<n;k++){
+      const a=(k-n*.5)*.066,b=a+.049,d=1.11-.079*j;
+      light.quad(pixel(a,d),pixel(a,d+.032),pixel(b,d+.032),pixel(b,d),north,UV,lin('#71efa1'));
+    }
     block(s,t,y+1.11,.087,2.61,.083,paper);
     for(let j=0;j<4;j++)block(s,t,y+1.28+j*.62,.091,.19,.088,'#c34335');
     block(s+.59,t,y-.07,.096,1.55,.086,black);

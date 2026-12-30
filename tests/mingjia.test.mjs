@@ -62,17 +62,17 @@ test('four independent roof plans clear the roads and leave the play courts open
   }
 });
 
-test('the powder blue entrance faces the apron, with two name bands and gridded teaching windows',()=>{
+test('the powder blue entrance faces west, with two name bands and gridded teaching windows',()=>{
   assert.equal(signs.length,2);
   assert.equal(solid.length,3);
   const [binX,binZ]=solid[2];
   assert.ok(Math.hypot(binX-solid[1][0],binZ-solid[1][1])>.63);
-  assert.ok(Math.hypot(binX-p(-23.4,-34.08)[0],binZ-p(-23.4,-34.08)[1])>3.7);
+  assert.ok(Math.hypot(binX-p(-37.08,-17.5)[0],binZ-p(-37.08,-17.5)[1])>3.7);
   for(const [name,x,y,z,a] of signs){
     assert.equal(name,'祈福名家幼儿园');
-    near((x-960)*cos+(z+572)*sin,-23.4,.1);
-    near(Math.sin(a),sin,.004);
-    near(Math.cos(a),-cos,.004);
+    near((z+572)*cos-(x-960)*sin,-17.5,.1);
+    near(Math.sin(a),-cos,.004);
+    near(Math.cos(a),-sin,.004);
     assert.ok(y<tops[0].top);
   }
   assert.ok(Math.hypot(solid[0][0]-solid[1][0],solid[0][1]-solid[1][1])>6);
@@ -91,7 +91,7 @@ test('the powder blue entrance faces the apron, with two name bands and gridded 
     assert.ok(b.I.subarray(0,b.ni).every(i=>i<b.nv));
     tris+=b.ni/3;
   }
-  assert.ok(tris<19000);
+  assert.ok(tris<19000,String(tris));
 });
 
 test('three window rows face the lower street without adding an upper storey',()=>{
@@ -130,4 +130,35 @@ test('all terraces clear the slope and the entrance route follows each tread',()
     assert.ok(tops.every(s=>!W.inside(s.p,t.x,t.z)));
     if(t.k===2)near(mingjiaLift(t.x,t.z,W.ground)+.31,t.lift);
   }
+});
+
+test('the north stair landing turns west with a level path to the doors',()=>{
+  const route=[[-23.4,-35.3],[-40,-35.3],[-40,-17.5],[-36.9,-17.5]];
+  for(let j=1;j<route.length;j++){
+    const [a,b]=route[j-1],[A,B]=route[j];
+    for(let i=0;i<=100;i++){
+      const [x,z]=p(a+(A-a)*i/100,b+(B-b)*i/100);
+      near(W.ground(x,z)+mingjiaLift(x,z,W.ground),47.2);
+      for(const [u,v,U,V] of walls){
+        const dx=U-u,dz=V-v;
+        const t=Math.min(1,Math.max(0,((x-u)*dx+(z-v)*dz)/(dx*dx+dz*dz)));
+        assert.ok(Math.hypot(x-u-dx*t,z-v-dz*t)>.45);
+      }
+    }
+  }
+});
+
+test('the mural stays on the southwest bevel with no glazing through it',()=>{
+  const [[x,z],[X,Z]]=tops[3].p.slice(1,3);
+  const len=Math.hypot(X-x,Z-z),dx=(X-x)/len,dz=(Z-z)/len;
+  function onFace(b){
+    let count=0;
+    for(let i=0;i<3*b.nv;i+=3){
+      const a=b.P[i]-x,c=b.P[i+2]-z,u=a*dx+c*dz,t=c*dx-a*dz;
+      if(u>.05&&u<len-.05&&t>.02&&t<.2&&b.P[i+1]>47.3&&b.P[i+1]<57.8)count++;
+    }
+    return count;
+  }
+  assert.ok(onFace(mesh.plain)>=50);
+  assert.equal(onFace(mesh.dquPane),0);
 });

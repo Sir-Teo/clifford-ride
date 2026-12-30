@@ -24,3 +24,16 @@ The separate checkpoint follows road 48. Its two guard bays span the existing la
 Run `node --test tests/yaofu.test.mjs tests/funing-grade.test.mjs tests/mingjia.test.mjs`. The tests check the valid footprint, coverage, grade, portal normals, mural atlas dimensions, clearances and nearby school. In Chrome in both modes, a W-key ride with steering feedback followed road 567 from station 425 to 298.9 and back from 299 to 423.3, with at most 0.44 m deviation from an offset of 2.2 m. Separate rides on road 48 followed the first 37 m through the checkpoint in both directions. These are local traversals, not end-to-end tests of the surrounding routes.
 
 For visual comparisons, use (951, −495) at 67° bearing, (993, −525) at 45°, (1039, −579) at 215° and (941, −497) at 153° for the gate. Day and night samples were checked in both modes. Night brightness is an estimate from the daytime fixtures.
+
+## Beneath the 福宁路 checkpoint
+
+[Face the checkpoint from 耀福街](../index.html#survey/943.2/-497/159/-4/72/1.77). Watch the striped kerb ends below the white posts, then look up at the lights as you pass the zebra crossing.
+
+* On 3 May 2017 the [inside camera](https://mapsv0.bdimg.com/?qt=pdata&pos=4_11&z=5&sid=09004800011705030907457209B&from=PC) shows red block paving, grey edges, a black reader face with short green rows and the camera above it. The [ceiling view](https://mapsv0.bdimg.com/?qt=pdata&pos=2_12&z=5&sid=09004800011705030907457209B&from=PC) shows three separate louvred rows in each light fitting. The model previously drew three overlapping lamps that looked like a single narrow bar.
+* The 26 January 2021 [left](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800122101261351045435A&from=PC) and [right](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800122101261351045435A&from=PC) ends show rounded black and yellow kerbs and striped posts. Compare the [December 2022 view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800122212280924220136P&from=PC). The temporary plate changed, so this pass keeps the fixed kerb markings.
+
+The [gate model](../yaofu-gate.js) fits the four strips to the existing piers on road 48. The 90 cm width, 78 cm marker heights, light spacing and number of stripes are estimates. The green segments suggest the lit rows without assigning any text. The two low posts extend the existing front pier collision bounds by 19 cm towards the approach. The paving edges stay at least 28 cm outside the mapped carriageway. The centre of the crossing remains open.
+
+The [checks](../tests/yaofu.test.mjs) cover the four strips, separated lamps, crossing and both lanes. Chromium desktop and touch WebKit each completed 162.21 m on foot along both sides of the road, with a maximum step of 3.65 cm. In a separate drive with moving traffic disabled, the starter car entered at 3.6 m along road 48, travelled 33.17 m past the readers, stopped and let the player out. Both profiles reported no WebGL errors.
+
+The gate alone grew from 2,210 to 2,574 triangles before batching. Its source grew by 881 bytes compressed. The linked view kept 634 draw calls on desktop and 311 on mobile. All additions reuse existing materials.

@@ -60,6 +60,27 @@ for(const compact of [true,false]){
     assert.equal(yaofuBlocked({x:1090,z:-646},road),false);
   });
 
+  test(name+' · four brick strips stay off the crossing and eight lamp banks face down',()=>{
+    const {pave,yaofuLamp}=scene.buffers;
+    const [x,z,u,v]=W.at(W.roads[48],0);
+    const rows=new Set(),centres=new Set();
+    for(let i=0;i<pave.nv*3;i+=3){
+      const [a,y,b]=pave.P.subarray(i,i+3),t=v*(a-x)-u*(b-z);
+      assert.ok(Math.abs(t)>4.52);
+      assert.ok(y-W.ground(a,b)>.23&&y-W.ground(a,b)<.41);
+      rows.add(Math.round(t/5));
+    }
+    assert.deepEqual([...rows].sort((a,b)=>a-b),[-2,-1,1,2]);
+    assert.equal(yaofuLamp.ni/3,2*(8*15+4*8));
+    for(let j=0;j<yaofuLamp.nv;j+=4){
+      const [a,y,b]=yaofuLamp.P.subarray(j*3,j*3+3);
+      if(y-W.ground(a,b)<3)continue;
+      assert.ok(yaofuLamp.N[j*4+1]<0);
+      centres.add([a,b].join());
+    }
+    assert.equal(centres.size,8*15);
+  });
+
   test(name+' · checkpoint hardware clears all three arms and preserves the zebra',()=>{
     const {solids}=scene;
     assert.equal(solids.length,13);

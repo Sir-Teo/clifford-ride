@@ -32,6 +32,12 @@ Baidu's [May 2017 view](https://map.baidu.com/@12617617,2612419,19z#panoid=09004
 
 A walk from path 566 to the landing, back along the tactile strip and to the starting point kept the same walker in full Chromium and compact touch WebKit. The largest simulated height change per tick was 10.1 cm. Neither test reported WebGL errors. At the first linked camera, the integrated compact scene added 2,747 triangles and 10 draw calls compared with the old entrance. Full added 2,878 triangles and 11 calls. Reusing the other exits’ sign artwork and materials limited the net increase in the two entrance modules to about 0.76 kB gzip.
 
+### Lamps along the hotel side
+
+Look just left of the red marker in [the opening photograph](https://commons.wikimedia.org/wiki/File:Exit_A,_Shiguanglu_Station,_Guangzhou_Metro.jpg). A pale bent arm supports a shallow dark cap and a light underside. Other posts recede along the red paving bands. [The August 2024 night photograph](https://commons.wikimedia.org/wiki/File:SHIGUANGLU_ZHAN_A_KOU.jpg) shows the diffuser lit from below the dark cap. The [three lamps](../index.html#survey/1000/-972/329/-5/73/1.62) use the existing lighting material. The 3.6 m height, spacing and exact number within the station frontage are estimates.
+
+Joining flat panels reduced the approach paving from 250 to 167 quads. With the lamps included, this view gained 174 triangles with unchanged draw count on desktop and 210 triangles with one extra draw on compact. The [geometry checks](../tests/metro-a-approach.test.mjs) cover both walking lines and the full yellow strip. After dusk, desktop Chromium and touch WebKit each completed a 113.89 m walk past the posts, up to the landing and back along the strip. The largest change in height was 10.4 cm per tick.
+
 ## Exit B from the pavement
 
 The [opening-day photograph by Chinen Sieru](https://commons.wikimedia.org/wiki/File:Exit_B,_Shiguanglu_Station,_Guangzhou_Metro.jpg) looks up from the side of the steps nearest the red marker. The roof lifts towards the pavement. The dark blue underside has panel seams, a narrow folded edge and a hanging camera. The glazed walls allow a view past the stair machinery. The [Exit B display](../metro-b-display.js) follows the arrangement of the fork emblem, white train pictogram, split 22 and 02 badge and the green arrow on the header. The safety text is illustrative. All graphics use the existing sign sheets.

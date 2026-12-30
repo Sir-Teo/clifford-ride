@@ -42,9 +42,23 @@ async function check(page,quality){
     }else{
       go(...at(-23.4,-46.7));inspect(...at(-23.4,-33));
       go(...at(-23.4,-37.5));inspect(...at(-23.4,-33));
-      go(...at(-23.4,-33.8));
+      go(...at(-23.4,-33.8));go(...at(-23.4,-35.3));
+      go(...at(-40,-35.3));go(...at(-40,-24));inspect(...at(-36,-17.5));
+      go(...at(-40,-17.5));inspect(...at(-36,-17.5));
+      go(...at(-36.9,-17.5));
       if(Math.abs(b.y-47.2)>.04)throw Error('Missed landing');
+      go(...at(-40,-17.5));go(...at(-40,-35.3));go(...at(-23.4,-35.3));
       go(...at(-23.4,-46.7));go(...at(-46,-46.7));
+      // Follow 268 to the turn onto 567, then return via the same pavement.
+      const view=[901,-537],turn=[894.45,-537];
+      const path=[[932.57,-632.62],turn,view,turn,[887.84,-520.25],[889,-520],
+        [924.3,-504.9],[925.71,-513.64],[931.65,-511.1]];
+      for(const waypoint of path){
+        go(...waypoint);
+        if(waypoint===view)inspect(...at(-42,37.5));
+      }
+      inspect(...at(-9,42));
+      for(const p of path.slice(0,-1).reverse())if(p!==view)go(...p);
     }
     return {distance,step,frames};
   },{south:!!process.env.SOUTH,capture:!!process.env.SHOTS});
@@ -53,6 +67,6 @@ async function check(page,quality){
     delete r.photo;
   }
   console.log(quality,result);
-  assert.ok(result.distance>(process.env.SOUTH?12:70)&&result.step<.22);
+  assert.ok(result.distance>(process.env.SOUTH?12:470)&&result.step<.22);
 }
 require('./drive-fixture.cjs')(process.env.SOUTH?'survey/925.71/-513.64/21/22/65/1.7':'bike/934.106/-632.219/0',[check]);

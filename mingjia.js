@@ -41,7 +41,7 @@ const fore=rect(-46.6,foot-4.4,-19.3,foot);
 const platforms=[
   [-36,-38,4,-33,47.2],[-25.5,-18.86,11.56,3.85,50.86],
   [25.6,-23,41.5,-8.1,49.18],[22.8,-4.3,39,3.75,50.22],
-  [-14.85,10.3,27,23.85,50.88],[-14.85,23.85,18.9,27.7,50.88]
+  [-14.85,10.3,27,23.85,50.88],[-14.85,23.85,18.9,27.7,50.88],[-42,-38,-36,-12,47.2]
 ];
 const court=rect(-12,13,26.2,23.8);
 const beds=[[-35,-37.84,-27.22,-36.9],[-19.6,-37.84,3.5,-36.9],
@@ -49,7 +49,7 @@ const beds=[[-35,-37.84,-27.22,-36.9],[-19.6,-37.84,3.5,-36.9],
 export const mingjiaMap={
   decks:[fore,rect(entry-3,foot,entry+3,landing),...platforms.map(t=>rect(...t)),disc(40,-29,5.75)].map(map),
   courts:[map(court)],beds:beds.map(t=>map(rect(...t))),
-  trees:[[-41,-39],[-39,-29],[-42,-21],[-42,-12],[-39,-4],[-13,-41],
+  trees:[[-41,-39],[-42.72,-29],[-42.72,-21],[-42.72,-12],[-39,-4],[-13,-41],
     [-5,-41],[6,-41],[17,-40],[25,-39],[37,-40],[44,-21],[43,-11],
     [40,1],[36,18],[34,23],[31,31],[29,38],[-32,45],[-22,46],[-10,47],[13,47]].map(([u,v],i)=>{
     const [x,z]=point(u,v);
@@ -142,8 +142,9 @@ function schoolName(e,f,q,y,t,w,h){
 }
 function entrance(e,f,base){
   const {slab,panel,pos,ry}=f;
-  // Seen from the north, the east side is on the left in the photograph.
-  const q=7.4;
+  // The paired November 2019 views put the photographed bay on the
+  // west return, with the longer classroom group on its north side.
+  const q=2.5;
   slab(q,base,.14,8.15,12.84,.34,blue);
   for(const side of [-1,1]){
     slab(q+side*3.83,base,.39,.32,12.91,.28,side>0?'#409bd3':white);
@@ -198,7 +199,7 @@ function ribbon(e,f,q,w,base,count,seed){
 }
 // The lower road sees a third row below the playground datum. The
 // long indigo surrounds stop at pairs of narrow blue-spandrel windows.
-function southStreet(e,f,base,j){
+function streetFace(e,f,base,j){
   const {L,panel,slab}=f,ink='#354c92';
   const groups=j===2?1:2,n=j===6?5:3;
   const w=groups===1?L-1.8:(L-6.8)/2;
@@ -224,6 +225,29 @@ function southStreet(e,f,base,j){
     for(let l=0;l<5;l++)panel(x,y+3+l*.089,.095,1.25,.052,ash);
   }
 }
+// Blue fish on the clipped corner, drawn in the same batch as the wall.
+// Coordinates run from the left edge in wall widths, up in metres.
+function fishWall(e,f,base){
+  const {L,pos,panel}=f,y=base-3.3;
+  panel(0,y,.014,L,10.38,'#719fb9');
+  const [x,,z]=pos(0,y,0),b=e.buf('plain',x,z),n=[Math.sin(f.ry),0,Math.cos(f.ry)];
+  function paint(color,t,points){
+    const first=b.nv,rgb=e.lin(color);
+    for(const [u,v] of points)b.v(...pos((u-.5)*L,y+v,t),...n,0,0,...rgb);
+    for(const tri of T.ShapeUtils.triangulateShape(points.map(a=>new T.Vector2(...a)),[]))
+      b.tri(...tri.map(i=>first+i));
+  }
+  paint('#5883a3',.026,[[0,8.3],[0,10.38],[.26,10.38],[.54,8],[.73,5],[.8,0],[.52,0],[.48,4],[.31,6.4]]);
+  paint('#43658d',.026,[[.73,10.38],[1,10.38],[1,5.9],[.89,8.3]]);
+  const ink='#343960';
+  paint(ink,.041,[[.1,2.2],[.14,4],[.27,5.42],[.36,6.08],[.53,6.7],[.68,6.9],[.8,6.84],[.97,6.1],[.8,5.59],[.67,5.47],[.42,5.43],[.28,5.32],[.23,4.68],[.35,2.9],[.23,3.32]]);
+  paint('#f9e9d2',.058,[[.73,5.62],[.7,6.04],[.75,6.52],[.81,6.73],[.95,6.1],[.8,5.7]]);
+  for(const [u,v,r] of [[.84,6.13,.13],[.48,9.14,.21],[.94,5.23,.16],[.55,7.17,.105]])
+    paint(u===.84?ink:'#d3e3e3',.074,Array.from({length:8},(_,i)=>{
+      const a=i*Math.PI/4;return [u+r*Math.cos(a)/L,v+r*Math.sin(a)];
+    }));
+}
+
 function school(e,record,i){
   const {floors,base,pitch}=buildings[i],ring=record[4],p=[];
   for(let j=0;j<ring.length;j+=2)p.push([ring[j]/10,ring[j+1]/10]);
@@ -244,12 +268,13 @@ function school(e,record,i){
     slab(0,roof-.19,.091,L+.09,.19,.265,spine?'#a77b64':white);
     slab(0,roof,-.095,L,cap-.08,.192,spine?coral:plinth);
     slab(0,roof+cap-.08,-.095,L+.058,.08,.255,spine?'#d68b6c':white);
-    if(i===3&&(j===2||j===4||j===6)){southStreet(e,f,base,j);continue}
-    if(!i&&j===5){
-      ribbon(e,f,-10.15,17.53,base,4,34);
-      ribbon(e,f,15.12,6.57,base,2,35);
+    if(i===3&&j===1){fishWall(e,f,base);continue}
+    if(i===3&&(j===2||j===4||j===6)){streetFace(e,f,base,j);continue}
+    if(!i&&j===5){streetFace(e,f,base+3.64,6);continue}
+    if(!i&&j===0){
+      ribbon(e,f,-7.4,9.94,base,3,34);
+      ribbon(e,f,9.74,5.24,base,2,35);
       entrance(e,f,base);
-      for(let k=0;k<3;k++)glazing(e,f,1.09,base+.83+k*3.45,1.5,2.33,wallSeed(5365,36,k));
       continue;
     }
     const gaps=(i===0&&j===4)||(i===1&&j===0);
@@ -287,7 +312,13 @@ function railing(e,a,b,y){
   const rot=Math.atan2(z-Z,X-x);
   for(let j=0;j<=count;j++){
     const t=j/count;
-    e.block(x+t*(X-x),y,z+t*(Z-z),.082,1.08,.082,ash,'metal');
+    // Tops and bottoms meet the continuous handrail and terrace.
+    const u=x+t*(X-x),v=z+t*(Z-z),B=e.buf('metal',...point(u,v));
+    const corners=map(rect(u-.041,v-.041,u+.041,v+.041));
+    for(const [k,[a,b]] of corners.entries()){
+      const [c,d]=corners[(k+1)%4];
+      B.quad([a,y,b],[c,y,d],[c,y+1.08,d],[a,y+1.08,b],[(b-d)/.082,0,(c-a)/.082],uv(1,1),e.lin(ash));
+    }
   }
   e.block((x+X)/2,y+1.08,(z+Z)/2,L,.065,.08,ash,'metal',rot);
   e.buf('rail',...point(x,z)).quad(e.vec(x,y,z),e.vec(X,y,Z),e.vec(X,y+1.08,Z),e.vec(x,y+1.08,z),
@@ -311,7 +342,11 @@ function entrancePath(e){
   for(let k=1;k<=steps;k++){
     const v=landing-(k-.5)*run,y=47.2-rise*k;
     block(entry,42,v,6,y-42,run,deck,'pave');
-    block(entry,y-.026,v-run/2,6.02,.026,.061,white);
+    // The stair nose has only an exposed top and front.
+    const l=entry-3.01,r=entry+3.01,f=v-run/2-.03,t=f+.061;
+    const B=e.buf('white',...point(entry,v));
+    B.quad(vec(l,y+.002,f),vec(l,y+.002,t),vec(r,y+.002,t),vec(r,y+.002,f),[0,1,0],uv(1,.1),e.lin(white));
+    B.quad(vec(r,y-.026,f),vec(l,y-.026,f),vec(l,y+.002,f),vec(r,y+.002,f),[S,0,-C],uv(1,.1),e.lin(white));
   }
   for(const side of [-1,1]){
     const u=entry+side*2.93;
@@ -319,10 +354,10 @@ function entrancePath(e){
     e.box('metal',...vec(u,47.2+.909-steps*rise/2,(foot+landing)/2),
       .075,.075,steps*Math.hypot(run,rise),iron,-theta,-Math.atan2(rise,run));
     e.walls.push([...point(u,foot),...point(u,landing)]);
-    const l=entry+side*4.25;
-    e.post(l,47.2,-35.38,.061,3.52,iron);
-    e.post(l,50.67,-35.38,.192,.24,white);
-    e.post(l,50.91,-35.38,.254,.12,iron);
+    const l=-17.5+side*4.25;
+    e.post(-38.4,47.2,l,.061,3.52,iron);
+    e.post(-38.4,50.67,l,.192,.24,white);
+    e.post(-38.4,50.91,l,.254,.12,iron);
   }
 }
 function terraces(e){
@@ -330,14 +365,18 @@ function terraces(e){
   for(const [i,[x,z,X,Z,y]] of platforms.entries()){
     const low=Math.min(...rect(x,z,X,Z).map(p=>e.at(...p)))-.74;
     block((x+X)/2,low,(z+Z)/2,X-x,y-low-.126,Z-z,'#b4ac9f');
-    block((x+X)/2,y-.126,(z+Z)/2,X-x,.126,Z-z,[deck,'#b3aea8','#559264','#f0d9b3',deck,deck][i],'pave');
+    block((x+X)/2,y-.126,(z+Z)/2,X-x,.126,Z-z,[deck,'#b3aea8','#559264','#f0d9b3',deck,deck,deck][i],'pave');
     // Both lower-court slabs meet along v=23.85, leaving the passage
     // between the separate roofs open.
     if(i===0){
       railing(e,[x,z],[entry-3,z],y);
       railing(e,[entry+3,z],[X,z],y);
-      railing(e,[x,z],[x,Z],y);
       railing(e,[X,z],[X,Z],y);
+    }else if(i===6){
+      // Join the open west end of the stair landing around the corner.
+      railing(e,[x,z],[X,z],y);
+      railing(e,[x,z],[x,Z],y);
+      railing(e,[x,Z],[X,Z],y);
     }else{
       for(const [a,b] of [[[x,z],[x,Z]],[[X,z],[X,Z]]])railing(e,a,b,y);
       if(i===4) {
