@@ -108,3 +108,19 @@ test('The pale return joins the street kerb, shelter and miter without paving ov
   assert.equal(banshanLift(1235.5,236.3,ground),0);
   assert.equal(banshanBlocked({x:1235.5,z:236.3,k:0,s:.86}),false);
 });
+
+test('the launch mural fits the fascia and its four panel bays in a single sign',()=>{
+  const [[text,x,y,z,a,w,h,o]]=signs;
+  assert.equal(a,Math.PI);
+  assert.equal(x,1217.03);
+  assert.ok(Math.abs(y+h/2-34.58)<.001&&Math.abs(y-h/2-31.19)<.001);
+  assert.ok(z>228.77+.6&&z<229.66);
+  assert.ok(Math.round(w*o.pixelsPerMetre)*Math.round(h*o.pixelsPerMetre)<81000);
+  const labels=[],bars=[];
+  o.draw({scale(){},createLinearGradient:()=>({addColorStop(){}}),beginPath(){},arc(){},fill(){},
+    fillText:t=>labels.push(t),fillRect:(u,v,w,h)=>{if(h===195)bars.push([u,v,w])}},400,250);
+  assert.equal(labels[0],text);
+  assert.deepEqual(labels.slice(1),['天湖','推窗见林']);
+  assert.equal(bars.length,5);
+  assert.ok(bars.every(([u,v,w],i)=>u===i*99&&v===55&&w===4));
+});

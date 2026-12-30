@@ -182,7 +182,21 @@ function lodge(W){
   boom.box(0,.962,0,.413,.16,.414,'#cc896f','metal');
   boom.box(0,.094,-.199,.276,.793,.017,'#ab6b30','metal');
   for(let j=0;j<3;j++)boom.box(0,.601+j*.043,-.214,.147,.018,.016,iron,'metal');
-  for(let j=0;j<10;j++)boom.box(0,.96+.365*j,0,.103,.371,.099,j%2?ivory:'#af3424','metal');
+  // The road view shows the pivot below the pink lid. The reverse
+  // view shows the white arm beyond the lid with inset diagonal strips.
+  boom.box(0,.764,.237,.093,3.851,.059,ivory,'metal');
+  boom.box(0,.754,.247,.108,.227,.111,'#554333','metal');
+  boom.box(.118,.635,.218,.072,.057,.058,iron,'metal');
+  const tape=W.buf('metal',...pos(610.415,-24.64)),red=W.lin('#af3424');
+  for(const side of [-1,1]){
+    const n=[side*Math.sin(boom.a),0,side*Math.cos(boom.a)];
+    for(let j=0;j<5;j++){
+      const y=1.288+j*.706;
+      const at=(s,h)=>boom.point(s*.032,y+h-s*.018,.237+side*.032);
+      tape.quad(at(-side,0),at(side,0),at(side,.196),at(-side,.196),n,
+        [[0,0],[1,0],[1,1],[0,1]],red);
+    }
+  }
   boom.solid(.41,.42);
 }
 

@@ -288,3 +288,30 @@ test('booth 129 scooter rail seats both feet and leaves the driveway open',()=>{
     assert.ok(Math.abs(d-mid)+w/2<width/2+.01&&y>base&&y+h<base+height&&t>thickness);
   }
 });
+
+test('booth 129 pivot sits below its lid and both faces carry five inset strips',()=>{
+  const B={},blocks=[];
+  yiyunStreet({...W,buf:key=>B[key]??=new W.Buf(),
+    box:(...args)=>blocks.push(args),solid(){},V:(...p)=>new T.Vector3(...p),beam(){},cyl(){},sign(){}});
+  const arm=blocks.find(b=>b[5]===3.851),pivot=blocks.find(b=>b[7]==='#554333');
+  const cap=blocks.find(b=>b[7]==='#cc896f');
+  assert.ok(pivot[2]<cap[2]&&pivot[2]+pivot[5]>arm[2]);
+  const [,x,y,z,w,h,d,,a]=arm;
+  const ink=W.lin('#af3424').map(v=>Math.floor(v*32768)),m=B.metal;
+  const faces=[0,0];
+  for(let i=0;i<m.nv;i+=4){
+    if(!ink.every((v,k)=>m.C[4*i+k]===v))continue;
+    const positions=[];
+    for(let j=i;j<i+4;j++){
+      const [X,Y,Z]=m.P.subarray(j*3,j*3+3);
+      const u=(X-x)*Math.cos(a)-(Z-z)*Math.sin(a);
+      const v=(X-x)*Math.sin(a)+(Z-z)*Math.cos(a);
+      assert.ok(Math.abs(u)<w/2&&Y>cap[2]+cap[5]&&Y<y+h);
+      assert.ok(Math.abs(v)>d/2&&Math.abs(v)<d/2+.004);
+      positions.push([Y,v]);
+    }
+    assert.ok(Math.abs(positions[0][0]-positions[1][0])>.03);
+    faces[+(positions[0][1]>0)]++;
+  }
+  assert.deepEqual(faces,[5,5]);
+});

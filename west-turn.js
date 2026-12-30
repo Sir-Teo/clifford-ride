@@ -15,7 +15,19 @@ export function westApproach(f){
 // bend. A driver waiting 14 m back still projects into that sweep.
 const holdLine=f=>f.dir<0?20:22;
 const turning=f=>f.plan.next?.r.i===1049;
-export function westYield(f,o){
+// Find the front opposing turn once for this driver. A through driver
+// behind it cannot enter first, and waiting for it can lock both lanes.
+export function westOpposingTurn(f,fleet){
+  if(f.r.i!==20||!turning(f))return Infinity;
+  let nearest=Infinity;
+  for(const o of fleet){
+    if(o.r===f.r&&o.dir!==f.dir&&o.plan&&turning(o)&&westApproach(o))
+      nearest=Math.min(nearest,remaining(o));
+  }
+  return nearest;
+}
+
+export function westYield(f,o,opposingTurn=Infinity){
   const out=f.r.i===1049,left=remaining(f);
   if(left<0||!o.r)return Infinity;
   const stop=out?18:holdLine(f);
@@ -35,6 +47,7 @@ export function westYield(f,o){
       return Math.max(0,(gap-space)*.8);
     }
     if(!turning(f)&&!turning(o))return Infinity;
+    if(!turning(o)&&remaining(o)>opposingTurn)return Infinity;
     // Opposing traffic goes first when turning across its lane.
     // Keep the turning pair ordered even with simultaneous arrivals.
     const priority=turning(f)===turning(o)?f.dir>0:!turning(f);

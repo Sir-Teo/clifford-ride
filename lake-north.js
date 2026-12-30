@@ -262,6 +262,7 @@ export function northShore(site,level){
 export function lakeDirections(site){
   const {box,ground,buf,lin,walls}=site;
   const x=408.15,z=378.45,y=ground(x,z);
+  pathNotices(site);
   lakeMirror(site,406.43,z);
   walls.push([406.31,z+.17,406.46,z+.17],[x-.06,z,x+.06,z]);
   box('metal',x,y-.18,z,.077,2.13,.077,'#3d4044');
@@ -276,4 +277,31 @@ export function lakeDirections(site){
   for(const b of [1.678,1.816,1.954])for(const a of [-.392,-.126,.14])strip(a,b,.219,.047,ivory);
   strip(-.21,1.385,.49,.056,'#edb163');
   for(const s of [-1,1])strip(-.27,1.386,.146,.052,'#edb163',s*.115);
+}
+
+// Two notices on the park side of the north walk, past the red mirror.
+// The symbol inside the ring and the lettering are indistinct.
+function pathNotices({box,ground,walls,buf,lin}){
+  const z=380.94,green='#21493f',uv=[[0,0],[1,0],[1,1],[0,1]];
+  for(const tall of [false,true]){
+    const x=tall?406.35:405.12,y=ground(x,z),w=tall?.94:.46,h=tall?.89:.289;
+    const low=tall?.93:1.095,stone=buf('plain',x,z);
+    const P=(u,v,d)=>[x-u,y+low+v,z-d];
+    const front=(a,b,w,h,c,d=.03)=>stone.quad(P(a,b,d),P(a+w,b,d),P(a+w,b+h,d),P(a,b+h,d),[0,0,-1],uv,lin(c));
+    box('plain',x,y-.07,z,tall?.072:.048,low+.08,.048,green);
+    box('plain',x,y+low,z,w,h,.052,green);
+    walls.push([x-.05,z,x+.05,z]);
+    front(-w/2+.023,.023,w-.046,h-(tall?.146:.046),'#eeeadd');
+    if(tall){
+      for(let i=0;i<7;i++)front(-.376,.09+i*.084,i%3?.74:.61,.018,'#75807a',.035);
+      front(-.224,.795,.448,.031,ivory,.035);
+    }else{
+      for(const b of [.089,.178])front(-.016,b,.187,.023,'#505858',.035);
+      const point=(i,r)=>P(-.114+r*Math.cos(i*tau/12),.144+r*Math.sin(i*tau/12),.035);
+      const red=lin('#a2383d');
+      for(let i=0;i<12;i++)
+        stone.quad(point(i,.086),point(i+1,.086),point(i+1,.066),point(i,.066),[0,0,-1],uv,red);
+      stone.quad(P(-.178,.191,.036),P(-.063,.078,.036),P(-.051,.093,.036),P(-.166,.206,.036),[0,0,-1],uv,red);
+    }
+  }
 }

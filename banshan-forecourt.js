@@ -101,6 +101,35 @@ function balconyPalms({buf,lin,cyl,box}){
   }
 }
 
+// The launch photograph shows the towers between a blue sky and a
+// wooded ridge. Use one painted surface for the sign and the four panes.
+function display(g,w,h){
+  g.scale(w/400,h/250);
+  g.fillStyle=iron;g.fillRect(0,0,400,56);
+  g.fillStyle='#eed493';g.font='bold 18px sans-serif';
+  g.fillText(grandeur,200,28,382);
+  const sky=g.createLinearGradient(0,56,0,187);
+  sky.addColorStop(0,'#112b5c');sky.addColorStop(1,'#80bdec');
+  g.fillStyle=sky;g.fillRect(0,56,400,194);
+  g.fillStyle='#fff8df';g.font='bold 23px serif';
+  g.fillText('天湖',151,94);g.fillText('推窗见林',250,94,88);
+  for(let i=0;i<33;i++){
+    const x=i*13,y=158+12*Math.sin(i*3.6);
+    g.fillStyle='#dce2db';g.fillRect(x,y,12,103);
+    g.fillStyle='#547693';g.fillRect(x,y,5,103);
+    for(let j=1;j<13;j++)g.fillRect(x,y+5*j,11,3);
+  }
+  for(let i=0;i<=60;i++){
+    const x=i*7,y=205+13*Math.sin(i*.15)+6*Math.cos(5*i);
+    g.fillStyle=i%2?'#285745':'#33654a';
+    g.beginPath();g.arc(x,y,13,0,2*Math.PI);g.fill();
+    g.fillRect(x-4,y,9,64);
+  }
+  g.fillStyle='#233845';
+  for(let i=0;i<=4;i++)g.fillRect(i*99,55,4,195);
+}
+const grandeur='祈福·半山臻品  CLIFFORD GRANDEUR';
+
 export function northApproach(env,upper){
   const {box,walls,solid,sign}=env;
   plazaPaving(env);
@@ -152,9 +181,8 @@ export function northApproach(env,upper){
   // The level fascia and ribbed side wall are seen behind the stairs.
   box('plain',1217.03,30.57,230.32,5.9,4.28,.64,'#ae885f');
   box('metal',1217.03,31.19,229.98,5.45,2.65,.11,'#263f52');
-  for(let i=0;i<=4;i++)box('metal',1214.36+i*1.337,31.19,229.92,.052,2.65,.052,'#546265');
   box('metal',1217.03,33.84,229.85,5.72,.74,.37,iron);
-  sign('祈福·半山臻品  CLIFFORD GRANDEUR',1217.03,34.21,229.64,Math.PI,5.44,.46,{fg:'#eed493',glow:.37});
+  sign(grandeur,1217.03,32.885,229.64,Math.PI,5.44,3.39,{bg:iron,pixelsPerMetre:66,glow:.26,draw:display});
   // The upper rail and white columns sit on the ledge above the lettering.
   box('plain',1217.03,34.85,230.06,6.06,.24,1.02,trim);
   box('metal',1217.03,35.79,229.63,5.78,.05,.05,iron);

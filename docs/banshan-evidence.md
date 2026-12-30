@@ -91,3 +91,9 @@ The nine fountain jets now use flat ripples and single tip triangles in place of
 ## Visitors below the sign
 
 [Look towards the blue panels](../index.html#survey/1217.5/224/180/-7/66/1.82) during the day. The September 2022 entrance photograph above shows visitors gathered here. The [two figures](../banshan-people.js) interpret that moment with a conversation beside the escalator. Their placement, spacing and gestures are estimates. Both stand on the sloped paving and leave the flight and east return clear. They share the existing crowd models. The compact version uses pale and rose tops inspired by the photograph, while desktop uses the available textured outfits.
+
+## The launch mural beside the escalators
+
+[Look past the visitors](../index.html#survey/1217.5/224/180/7/66/1.82). The [September 2022 photograph](https://n.sinaimg.cn/sinakd20220922s/586/w1706h1280/20220922/f706-3df0d2625706ab2f6033dfd28a556741.jpg) shows a blue panorama of towers and a wooded ridge behind the visitors, broken by dark vertical joints. The left text is partly hidden by parasols. Only 天湖 and 推窗见林 are retained. The painted skyline and panel dimensions are estimates. Neither the [2025 court tile][court] nor its [eastern neighbour](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227768/427200) resolves the wall, and the local Baidu panorama predates the development. The scene therefore depicts the launch period.
+
+The mural shares one generated sign with the lettering above. It uses 359 × 224 pixels at close range, with five painted seams replacing 60 triangles. No photograph is downloaded by the game.

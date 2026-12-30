@@ -1228,3 +1228,11 @@ At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obs
 * The [reception plant](reception-136.md) sits by the left bank of plaques, with a bottle on the opposite desk. The [arcade hedge](lawn-136.md) curves around the tree roots and leaves the hydrant in view. The [dining hall](dining-136.md) has a stack of six spare chairs. The exact count is estimated.
 * Across the [courtyard](school-atrium.md), the 204 flags follow the cable slopes. Their shadows and those of the teacher displays are painted onto the tiles and carpet during construction. The 80.27 m return walk passed in both browsers with 21,294 triangles and 19 draws on desktop, 20,914 and 15 on mobile. The 12 cable supports add 96 triangles without adding draw calls.
 * The compressed app is 3,192,638 bytes (+499). The standalone file is 33,853,229 bytes (+3,536). The shared chunk is unchanged.
+
+## Qifu 138 · 西区, 倚云居, 半山臻品 and 环湖北路
+
+* A dark pivot and inset markings match the [倚云居 barrier](yiyun-street.md#the-raised-boom-at-booth-129) in May 2017. Both profiles cleared ten hillside departures. The single boom saves 64 triangles.
+* The [半山臻品 entrance](banshan-evidence.md) uses a skyline and forest based on the 2022 launch image. Later aerials confirm the setting, but the current mural is unverified. Both browsers completed the 971.60 m east walk.
+* Two [north shore notices](lake-north.md) stand behind the mirror. Their markings are schematic. Both browsers completed the 418.69 m path with a maximum step under 4 cm.
+* The [western loop replay](western-lane-bays.md#two-vehicles-on-each-of-the-three-arms) now tests simultaneous queues on three approaches. The original six-vehicle test exposed a circular wait and a braking gap on the bend. The revised rules account for the first opposing turn and the queue hidden by the bend.
+* The offline build is 33,858,221 bytes (+4,992). The gzip app is 3,193,683 bytes (+1,045), and the gzip shared chunk is 34,580 bytes (+7).

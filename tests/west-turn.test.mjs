@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {westApproach,westYield} from '../west-turn.js';
+import {westApproach,westOpposingTurn,westYield} from '../west-turn.js';
 
 const side={i:1049},main={i:20,L:{37:100}};
 const vehicle=(r,next,left,v=6)=>({
@@ -94,4 +94,33 @@ test('braking beyond the waiting line does not commit both turns',()=>{
   b.d=123;
   assert.equal(westYield(a,b),Infinity);
   assert.equal(westYield(b,a),3*.88);
+});
+
+test('a through car waiting behind a left turn cannot hold up both opposing queues',()=>{
+  const a=vehicle(main,side,22),b=vehicle(main,side,-20),behind=vehicle(main,main,-32);
+  b.dir=behind.dir=-1;
+  behind.plan.exit=0;
+  const fleet=[behind,a,b];
+  const first=westOpposingTurn(a,fleet);
+  assert.equal(first,20);
+  assert.equal(westYield(a,b,first),Infinity);
+  assert.equal(westYield(a,behind,first),Infinity);
+  assert.equal(westYield(b,a,westOpposingTurn(b,fleet)),0);
+  // The same through car farther ahead retains normal priority.
+  behind.d=119;
+  assert.equal(westYield(a,behind,first),0);
+  assert.equal(westOpposingTurn(behind,fleet),Infinity);
+  b.r=side;
+  assert.equal(westOpposingTurn(a,fleet),Infinity);
+});
+
+test('a following turn slows before the west bend hides the waiting coach',async()=>{
+  const {queueSpeed}=await import('../navigation.js');
+  const follower=vehicle(main,side,39),coach=vehicle(main,main,23);
+  Object.assign(follower,{x:0,z:0});
+  Object.assign(coach,{x:3,z:15,bus:true,h:0});
+  assert.ok(queueSpeed(follower,coach,0,1)<5);
+  assert.ok(queueSpeed(follower,coach,0,1,1)<queueSpeed(follower,coach,0,1));
+  coach.d=51;
+  assert.equal(queueSpeed(follower,coach,0,1),Infinity);
 });

@@ -28,12 +28,27 @@ for(const i of [5,620,621,461])test('Both walks on '+i+' stay inside Clifford',(
   }
 });
 
-test('North entrance mirror and arrow stay west of the park plan and off the paving',()=>{
+test('North entrance mirror, direction board and two path notices stay west of the plan and off the paving',()=>{
   const buffers={},walls=[],mats={};
   lakeDirections({...W,walls,mats,box(){},buf:key=>buffers[key]??=new W.Buf()});
-  assert.equal(walls.length,2);
+  assert.equal(walls.length,4);
   for(const [x,z] of walls)assert.ok(x<410&&!northPaving(x,z,.75)&&W.inside(estate,x,z));
   assert.equal(buffers.shadeMirror.ni/3,80);
   assert.ok(mats.shadeMirror.metalness>.9);
-  assert.equal(buffers.plain.ni/3,28);
+  const B=buffers.plain;
+  assert.equal(B.ni/3,28+2*(10+2+13));
+  const notices=walls.filter(([x,z])=>z>380);
+  assert.equal(notices.length,2);
+  for(const [u,z,U] of notices){
+    const x=(u+U)*.5,tall=x>406;
+    const marks=[];
+    for(let i=0;i<B.nv;i++){
+      const X=B.P[i*3],Z=B.P[i*3+2];
+      if(Math.abs(X-x)>.51||Math.abs(Z-z)>.05)continue;
+      assert.ok(Z<z&&W.inside(estate,X,Z)&&!northPaving(X,Z,1));
+      marks.push(B.P[i*3+1]-W.ground(x,z));
+    }
+    assert.equal(marks.length,tall?36:64);
+    assert.ok(Math.min(...marks)>.9&&Math.max(...marks)<(tall?1.83:1.4));
+  }
 });

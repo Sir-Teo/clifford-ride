@@ -21,3 +21,13 @@ The [wheel test](../tests/coach-tyres.test.mjs) follows both axles in both direc
 ### Turns onto the western loop
 
 The [junction replay](../tests/west-meet.cjs) follows ten pairs of movements until both vehicles clear the turn by 20 m. The scenarios include the reverse exit onto 20, both approaches to 1049 and straight traffic. The first dry compact pass had 88 contacts in 200 deliberately timed encounters. The [updated priority rule](../west-turn.js) holds crossing turns for opposing traffic and keeps room for coach tails beyond the vertex. The driving rule is inferred. Posted priority remains unverified. The test observes each pair for up to 60 seconds, like the four-car test. The slowest pair cleared in 40.9 seconds. All 800 dry and wet trials per profile passed with at least 17 cm between vehicles.
+
+### Two vehicles on each of the three arms
+
+Run `node tests/west-meet.cjs --queues` and repeat with `WEBKIT=1`. This exercises two vehicles on 1049 and two from each direction of road 20. The trailing vehicles take the complementary movements. There are eight lead combinations, three arrival schedules, five coach patterns, both update orders and dry and wet roads. Time steps vary between 30, 40 and 50 ms. The check measures all 15 body pairs and the nearby parked row until every vehicle is at least 20 m beyond the junction.
+
+In the initial 120 dry forward-order mobile cases, 20 stalled and nine recorded contact, including one case in both groups. When a through car is behind a turning vehicle it cannot claim priority over the opposite turn. The controller now finds the nearest opposing turn before comparing through traffic. Drivers turning from road 20 also start measuring queue spacing along the bend 45 m before the junction, giving followers space to slow down behind a coach. The 45 m lookahead and 19 m starting separation are simulation choices.
+
+Use the whole game tick for this replay. Calling the traffic function alone leaves crossing and signal state frozen. The replay uses staged arrivals and does not establish behaviour for arbitrarily long queues.
+
+The full simulations passed in Chromium and compact WebKit. Each ran 800 pairs, 1,344 triples and 480 six-vehicle schedules. The smallest measured gap in the six-vehicle runs was 16.2 cm between moving vehicles and 11.8 cm to the parked row, rounded down to millimetres.

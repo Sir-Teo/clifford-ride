@@ -315,7 +315,8 @@ export function queueSpeed(f,other,hx,hz,water=0){
   if(f.plan?.next && (f.r.i===457&&f.plan.next.r.i===459 || f.r.i===20&&f.plan.next.r.i===1049 ||
       f.r.i===1049&&f.plan.next.r.i===20 || f.r.i===458&&f.dir<0&&f.plan.next.r===f.r)){
     const p=f.plan,n=p.next,left=(p.exit-f.d)*f.dir;
-    if(left<36){
+    // Start braking before the bend hides the queue at the 22 m line.
+    if(left<(f.r.i===20?45:36)){
       const same=f.r===other.r&&f.dir===other.dir;
       const ahead=same?(other.d-f.d)*f.dir:
         n.r===other.r&&n.dir===other.dir&&(other.d-n.d)*n.dir>=0?left+(other.d-n.d)*n.dir:Infinity;
