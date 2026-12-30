@@ -48,8 +48,8 @@ function paving(W){
 
 // Build in a level frame on the sloping bank. x follows the drive
 // opening and the positive z axis faces the road.
-function mount(W,d,t){
-  const a=angle(d,t),[x,z]=pos(d,t),y=W.ground(x,z)+.171,c=Math.cos(a),s=Math.sin(a);
+function mount(W,d,t,lift=0){
+  const a=angle(d,t),[x,z]=pos(d,t),y=W.ground(x,z)+.171+lift,c=Math.cos(a),s=Math.sin(a);
   const world=(u,v)=>[x+c*u+s*v,z-s*u+c*v];
   const point=(u,h,v)=>{
     const [X,Z]=world(u,v);
@@ -60,8 +60,9 @@ function mount(W,d,t){
   return {a,point,box,solid};
 }
 
-function leaf(W,d,t,w){
-  const {a,point,box,solid}=mount(W,d,t);
+function leaf(W,d,t,w,lift=0){
+  const {a,point,box,solid}=mount(W,d,t,lift);
+  if(lift)box(0,-1.31,0,w,1.464,.22,sand);
   // On the road side the curled wing points left. Reuse the garden
   // grille with its normal reversed so this side faces the drive.
   breezePanel(W,{a:a+Math.PI,at:(u,v,h)=>point(-u,h,-v),floor:()=>0,
@@ -79,11 +80,11 @@ function leaf(W,d,t,w){
     m.quad(...q.reverse(),back,uv,c);
   }
 }
-function pier(W,d,t){
+function pier(W,d,t,rise=0){
   const {box,solid}=mount(W,d,t);
-  box(0,-.45,0,.55,2.92,.58,sand);
-  for(const h of [.21,1.92,2.27])box(0,h,0,.607,.075,.626,ivory);
-  box(0,2.46,0,.741,.17,.734,ivory);
+  box(0,-.45,0,.55,2.92+rise,.58,sand);
+  for(const h of [.21,1.92+rise,2.27+rise])box(0,h,0,.607,.075,.626,ivory);
+  box(0,2.46+rise,0,.741,.17,.734,ivory);
   solid(.55,.58);
 }
 
@@ -121,8 +122,12 @@ function fire(W){
 function lodge(W){
   // The sliding leaves are parked beside the piers. The boom stands up
   // on the south side of the passage in the May 2017 view.
-  for(const d of [607.73,618.35])leaf(W,d,-25.63,3.45);
-  for(const d of [609.49,616.654])pier(W,d,-25.76);
+  // Keep the drive-side ends fixed. Seat the outer ends on a level
+  // sill above the two different slopes without changing the drive.
+  leaf(W,608.14,-25.63,2.63,.33);
+  leaf(W,617.94,-25.63,2.63,.71);
+  pier(W,609.49,-25.76,.58);
+  pier(W,616.654,-25.76,.88);
   const {box,solid,a,point}=mount(W,607.636,-27.31);
   box(0,-1.19,0,3.186,1.886,3.094,sand);
   box(0,.69,0,3.04,1.744,2.943,'#304846');

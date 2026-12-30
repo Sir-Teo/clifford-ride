@@ -41,9 +41,9 @@ Looking west from (−1111.6, 654.6) at 305°, the revised row and simpler lane 
 
 ## Metalwork by booth 129
 
-[Look across the entrance](../index.html#survey/-1053.8/646.27/239/0/73/1.83). The May 2017 Baidu views show [a gold bird and petals inside a diamond above a low ladder rail](https://mapsv0.bdimg.com/?qt=pdata&pos=2_3&z=4&sid=09004800011705031104464039B&from=PC) and [the same crest at the fire entrance](https://mapsv0.bdimg.com/?qt=pdata&pos=2_3&z=4&sid=09004800011705031025142109B&from=PC). The four leaves reuse the [bird profile](../breeze-fence.js) traced from the supplied estate fence photo. The [reverse angle](https://mapsv0.bdimg.com/?qt=pdata&pos=2_5&z=4&sid=09004800011705031104435809B&from=PC) shows the salmon cap and vents on the barrier housing. Gate dimensions, placement and rung spacing are estimates. The grass slope conceals the lowest outer corners at the lodge.
+[Look across the entrance](../index.html#survey/-1053.8/646.27/239/0/73/1.83). The May 2017 Baidu views show [a gold bird and petals inside a diamond above a low ladder rail](https://mapsv0.bdimg.com/?qt=pdata&pos=2_3&z=4&sid=09004800011705031104464039B&from=PC) and [the same crest at the fire entrance](https://mapsv0.bdimg.com/?qt=pdata&pos=2_3&z=4&sid=09004800011705031025142109B&from=PC). The four leaves reuse the [bird profile](../breeze-fence.js) traced from the supplied estate fence photo. The [reverse angle](https://mapsv0.bdimg.com/?qt=pdata&pos=2_5&z=4&sid=09004800011705031104435809B&from=PC) shows the salmon cap and vents on the barrier housing. Gate dimensions, placement and rung spacing are estimates. The lodge panels each span 2.63 m. Their drive-side ends stay at the same stations. Level stone sills and raised pier caps are inferred to fit the modelled slope. They keep both lower rails clear of the grass, including the [steeper bank by the scooters](../index.html#survey/-1058.48/637.1/239/0/73/2.24).
 
-At this angle the full view stayed at 211 draw calls and the compact view rose from 108 to 110. Both profiles passed all ten hillside departures.
+The first metalwork pass held the full view at 211 draw calls and increased the compact view from 108 to 110. The two sills reuse the pier material and add two boxes. Both profiles passed all ten hillside departures.
 
 ## Daytime residents
 

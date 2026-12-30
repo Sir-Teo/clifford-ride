@@ -132,3 +132,20 @@ test('Nineteenth Street compact entrances require the four matching roof records
   assert.deepEqual(new Set(build(records)),new Set(ids));
   assert.deepEqual(build(records.map(t=>({...t,top:t.top+.1}))),[]);
 });
+
+test('compact rail simplification keeps glazing, wall surfaces and fittings unchanged',()=>{
+  function count(compact){
+    const cells={},fits=[],buf=m=>cells[m]??=new W.Buf();
+    for(const plan of dquSiteIndex(W.D,W).values()){
+      if(![1210,1223,1216,1218].includes(plan.members[0]))continue;
+      const {base,members:[bi]}=plan;
+      dquBuilding(plan,{...W,bi,base,lo:base-1.8,buf,fits,compact});
+    }
+    const {metal,...rest}=cells;
+    return {metal:metal.nv,other:Object.fromEntries(Object.entries(rest).map(([m,v])=>[m,v.nv])),fits};
+  }
+  const a=count(false),b=count(true);
+  assert.deepEqual(b.other,a.other);
+  assert.deepEqual(b.fits,a.fits);
+  assert.ok(b.metal>0&&b.metal<a.metal);
+});

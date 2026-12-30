@@ -202,8 +202,8 @@ test('booth and fire gates share a two-sided gold crest and the raised boom has 
       if(m==='metal'&&w===.147&&h===.018)vents.push([x,y,z]);
     },solid(){},V:(...p)=>new T.Vector3(...p),beam(){},cyl(){},sign(){}});
   const metal=B.metal,bright=W.lin('#ffcd57').map(x=>Math.floor(x*32768));
-  for(const [d,t] of [[607.73,-25.63],[618.35,-25.63],[664.006,-14.16],[667.494,-14.16]]){
-    const [x,z]=pos(d,t),[X,Z]=pos(d,t+1),y=ground(x,z)+.171;
+  for(const [d,t,lift=0] of [[608.14,-25.63,.33],[617.94,-25.63,.71],[664.006,-14.16],[667.494,-14.16]]){
+    const [x,z]=pos(d,t),[X,Z]=pos(d,t+1),y=ground(x,z)+.171+lift;
     const faces=[0,0];
     for(let k=0;k<metal.nv;k+=4){
       if(!bright.every((v,j)=>metal.C[k*4+j]===v))continue;
@@ -217,4 +217,24 @@ test('booth and fire gates share a two-sided gold crest and the raised boom has 
   assert.equal(caps.length,1);
   assert.equal(vents.length,3);
   for(const [x,y,z] of vents)assert.ok(Math.hypot(x-caps[0][0],z-caps[0][2])<.22&&y<caps[0][1]);
+});
+
+test('the two parked grilles clear the bank and meet the lodge piers below their caps',()=>{
+  const rails=[],caps=[],B={};
+  yiyunStreet({...W,buf:key=>B[key]??=new W.Buf(),
+    box(m,x,y,z,w,h,t){
+      const p=station(x,z);
+      if(!p||Math.abs(p[1]+25.7)>.15)return;
+      if(m==='metal'&&h===.071)rails.push([p[0],p[1],y,w,t]);
+      if(w===.741)caps.push([p[0],y]);
+    },solid(){},V:(...p)=>new T.Vector3(...p),beam(){},cyl(){},sign(){}});
+  assert.equal(rails.length,2);
+  assert.equal(caps.length,2);
+  for(const [i,[d,t,y,w,b]] of rails.entries()){
+    const [j,cap]=caps[i];
+    assert.ok(Math.abs(d-j)<w/2+.1&&cap>y+2.1);
+    for(const s of [-1,1])for(const r of [-1,1])
+      assert.ok(y>ground(...pos(d+s*w/2,t+r*b/2))+.03);
+    assert.ok(Math.abs(d+(i?-1:1)*w/2-(i?616.625:609.455))<.001);
+  }
 });

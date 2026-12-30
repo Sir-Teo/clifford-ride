@@ -32,7 +32,7 @@ export function compactDquCourts(W,tops){
     }};
     const local=(m,x,z)=>m==='dquPane'?glass:buf(m==='dquTrim'?'plain':m,x,z);
     const lo=Math.min(...p.map(q=>ground(...q)))-.6;
-    dquBuilding(dqu,{bi,lo,base,buf:local,fits:W.fits,rng:W.rng,lin:W.lin});
+    dquBuilding(dqu,{bi,lo,base,compact:true,buf:local,fits:W.fits,rng:W.rng,lin:W.lin});
     for(let i=0;i<4;i++)W.walls.push([...p[i],...p[(i+1)%4]]);
     chosen.push({p,dqu});
   }

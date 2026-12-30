@@ -721,3 +721,7 @@ Before rendering, I compared the 156 ground-level scene centres in each profile 
 * [The Yihu garage road](yihu-link.md) has paired speed and direction signs. The 99.15 m return walk passed on both profiles.
 
 In addition to the [parallel departures](#pulling-out-of-parallel-spaces), the [fleet check](../tests/car-bays.cjs) tested door access, pickup, initial clearance and exit for 8,491 ground cars per profile with moving traffic paused. The 63 inaccessible roof vehicles remain scenery. Each browser accepted 1,247 viewpoint placements and passed the offline car switch. Packed JavaScript grew by 1,368 bytes gzipped. Compressed world data stayed at 841,318 bytes.
+
+## Residential follow-up
+
+[倚云居](yiyun-street.md#metalwork-by-booth-129) has raised stone sills where the hillside hid the lower rails. [D区](dqu-evidence.md#thin-railings-on-compact-devices) has lighter compact railings. At the [绿怡十五街 bend](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030939028679B&from=PC) a light blue hatchback appears beyond the modelled row. Verify the extent of the parking slab, the hump at X 85.7 and car door clearance before adding a bay. The position along the street is uncertain.

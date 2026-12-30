@@ -44,7 +44,7 @@ export function drawDquTrim(g,r){
 
 // A work plane follows each footprint edge. Positive depth is outdoors.
 // Values for s, y and d are metres along, above datum and out from the wall.
-function face(e,{buf}){
+function face(e,{buf,compact}){
   const {x,z,dx,dz}=e;
   const n=[-dz,0,dx],right=[dx,0,dz],left=[-dx,0,-dz];
   const point=(s,y,d=0)=>[x+dx*s-dz*d,y,z+dz*s+dx*d];
@@ -60,6 +60,13 @@ function face(e,{buf}){
   }
   function beam(a,b,y,Y,d,D,c,m='plain',tex){
     pane(a,b,y,Y,D,c,m,tex);
+    // The compact metal material is double-sided. Keep a front and a
+    // perpendicular face for the silhouette of slender rails at any yaw.
+    if(compact&&m==='metal'&&D-d<=.08&&(b-a<=.08||Y-y<=.08)){
+      if(b-a<=.08)side(a,y,Y,d,D,c,false,m);
+      else flat(a,b,Y,d,D,c,true,m);
+      return;
+    }
     if(m==='dquTrim')m='plain';
     flat(a,b,Y,d,D,c,true,m);
     flat(a,b,y,d,D,m==='plain'?soffit:c,false,m);

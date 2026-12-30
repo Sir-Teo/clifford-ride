@@ -42,3 +42,7 @@ Photographs and drawings remain with their publishers. Map data © [OpenStreetMa
 The [Jiwu frame](https://img13.jiwu.com/xqablum/20/201910/039/394878_m.jpg) and the Fang image above show the same green 第十九街 plate and 20 disc. July and October 2019 are gallery path dates. The capture date is unknown. The gap after the first paired house suggests a fit to the south frontage at records 1210/1211, 1223/1225, 1216/1217 and 1218/1222. The match and post positions are estimates. The map retains 绿怡南路. The asphalt and parking edge in the photograph still need a second angle before replacing the verge.
 
 Compact now uses the same four shared entrances and walks as desktop when footprint, floor count and heights agree. The [approach test](../tests/dqu-nineteenth-walk.cjs) starts in the road, checks two points on the paved link, climbs three 16 cm steps and returns. Chromium and touch WebKit passed. At survey/891.4/81.9/180/14/74/1.73 the close touch view went from 201 calls and 377,336 submitted triangles to 215 and 395,918. Desktop went from 548 and 1,828,148 to 550 and 1,828,256.
+
+## Thin railings on compact devices
+
+On compact D区 balconies and roof frames, metal bars at most 8 cm deep and at most 8 cm across one other axis use two perpendicular double-sided faces. This approximates their thickness at close range. Desktop keeps the solid beams. At the same south frontage camera the compact submission fell from 395,918 to 395,498 triangles at 215 draws. The desktop view stayed at 1,828,256 triangles and 550 draws. Both profiles passed the return walk.
