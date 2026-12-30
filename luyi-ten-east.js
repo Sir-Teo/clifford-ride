@@ -7,14 +7,20 @@ const uv=[[0,0],[1,0],[1,1],[0,1]];
 
 // The pair of red lanterns hangs below the west balcony. The long
 // canopy and the clipped planting on the opposite side stay in place.
-function lanterns({cyl},{point}){
+function lanterns({cyl},{point,rail}){
   for(const u of [3.338,6.407]){
     const [x,y,z]=point(u,0,1.074);
-    cyl('metal',x,y+2.674,z,.012,.228,iron,6);
-    for(const [h,r,H,c] of [[2.597,.096,.08,'#cda44a'],[2.291,.168,.31,'#98261a'],
-      [2.227,.084,.071,'#cda44a'],[2.086,.025,.143,'#a12a24']])
-      cyl('plain',x,y+h,z,r,H,c,9);
+    // Short hanging wire, shaded shoulders and a broad gold fringe.
+    cyl('metal',x,y+2.78,z,.012,.123,iron,4);
+    for(const [h,r,H,R,c,n] of [[2.74,.075,.04,.075,'#ad6928',5],
+      [2.64,.219,.10,.075,'#a12616',7],[2.52,.219,.12,.219,'#98261a',7],
+      [2.42,.075,.1,.219,'#bc3322',7],[2.2,.086,.22,.075,'#eda73b',4]])
+      cyl('plain',x,y+h,z,r,H,c,n,R);
   }
+  // Small hanging decoration on the wall behind the western lantern.
+  const red=[.306,.017,.008];
+  rail(6.604,6.685,1.48,2.09,.073,red);
+  rail(6.526,6.762,2.09,2.324,.073,red);
 }
 
 // The expanded guard on one of the north casements has little arches

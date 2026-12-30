@@ -1,7 +1,7 @@
 // Garden walks in 祈福新邨. See docs/cuiyi-walk.md.
 import {MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
 import {cuiyiStop,stopSite,stopLift} from './cuiyi-stop.js';
-import {luyiStops} from './luyi-stops.js';
+import {luyiStops,shelterLift} from './luyi-stops.js';
 import {coveredScooter,gardenParking,lowerParking} from './luyi-east-parking.js';
 import {cuiyiHydrant,west576,clippedRows} from './cuiyi-east.js';
 
@@ -105,13 +105,16 @@ export function cuiyiWalkCut(x,z,i){
 }
 // The paving at 576 continues under the bench and the notice case.
 const lastSlab=Z=>Z===-463.2?14:7;
+// Widen the last part of the ramp at 576 behind the shelter posts.
+const slabWidth=(Z,t)=>Z===-463.2&&t>=1.2?2.55:2.16;
 function level(u,t){
   const rise=Math.min(1,Math.max(0,(Math.abs(t)-1.15)/1.76));
-  return (.157-.053*u/2.16)*(1-rise)+.274*rise;
+  return (.157-.053*Math.min(1,u/2.16))*(1-rise)+.274*rise;
 }
 const sideWalks=[[-112.28,-287,-272,.83],[88.26,-285.4,-281.2,1.12]];
 const landingX=-111.865,landingZ=-280.54,landingWidths=[1.08,1.51,1.51,1.51,1.51,1.51,1.22,.98];
 export function cuiyiWalkLift(x,z,stop=false){
+  if(z> -104&&z< -97){const h=shelterLift(x,z);if(h)return h}
   if(stop&&x< -121){const h=stopLift(x,z);if(h)return h}
   if(z>=-287&&z<=-272){
     const [u,a,b,w]=sideWalks[x<0?0:1];
@@ -122,7 +125,7 @@ export function cuiyiWalkLift(x,z,stop=false){
   if(z< -529||z> -275||x< -125||x>95.2||x> -121&&x<91)return 0;
   const j=z< -490?0:z< -435?1:(z< -370?2:z< -310?4:6)+(x>0?1:0);
   const [X,Z,dir]=ends[j],u=(x-X)*dir;
-  if(u>=-.035&&u<=2.16&&z-Z>=-4.2&&z-Z<=lastSlab(Z)*.6)return level(u,z-Z);
+  if(u>=-.035&&u<=slabWidth(Z,z-Z)&&z-Z>=-4.2&&z-Z<=lastSlab(Z)*.6)return level(u,z-Z);
   return 0;
 }
 const uv=[[0,0],[1,0],[1,1],[0,1]],up=[0,1,0];
@@ -132,10 +135,10 @@ function thresholds({ground,lin,buf}){
     const b=buf('plain',X,Z);
     const p=(u,t,h=level(u,t))=>[X+dir*u,ground(X+dir*u,Z+t)+h,Z+t];
     for(let j=-7;j<lastSlab(Z);j++){
-      const a=j*.6,c=a+.6;
+      const a=j*.6,c=a+.6,w=slabWidth(Z,a);
       for(const [l,r,col] of [[a,a+.018,joint],[a+.018,c,stone]])
-        b.quad(p(-.035,l),p(2.16,l),p(2.16,r),p(-.035,r),up,uv,col);
-      for(const u of [-.035,2.16])
+        b.quad(p(-.035,l),p(w,l),p(w,r),p(-.035,r),up,uv,col);
+      for(const u of [-.035,w])
         b.quad(p(u,a),p(u,c),p(u,c,-.014),p(u,a,-.014),[Math.sign(u)*dir,0,0],uv,joint);
     }
   }

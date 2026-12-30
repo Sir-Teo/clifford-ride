@@ -48,7 +48,13 @@ test('the paired walk-ups and the eastern corner rooms match in both modes',()=>
   }
   for(const {boxes,mesh,fits,mats} of [compact,full]){
     assert.ok(mats.courtScreen.transparent&&mesh.courtScreen.nv>900);
-    assert.equal(fits.filter(([model,x,,z])=>model===3&&x>89&&z>-242&&z< -170).length,6);
+    const units=fits.filter(([model,x,,z])=>model===3&&x>89&&z>-242&&z< -170);
+    assert.equal(units.filter(t=>t[3]< -240).length,3);
+    const ninth=units.filter(t=>t[3]> -180);
+    assert.deepEqual(ninth.map(t=>+t[1].toFixed(2)),[89.65,92.89,89.65,92.89,89.65,92.89]);
+    for(const [,x,y,z] of ninth)for(const dy of [-.383,.4])
+      assert.ok(boxes.some(([m,u,v,t,w])=>m==='plain'&&u===x&&Math.abs(v-y-dy)<1e-6&&
+        Math.abs(z-t)<.12&&w>.97));
     for(const [,x,y,z,w,h] of boxes)assert.ok(w>0&&h>0&&Number.isFinite(y)&&W.inside(estate,x,z));
     for(const b of Object.values(mesh))for(let i=0;i<3*b.nv;i+=3)
       assert.ok(Number.isFinite(b.P[i+1])&&W.inside(estate,b.P[i],b.P[i+2]));

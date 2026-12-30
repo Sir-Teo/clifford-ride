@@ -24,3 +24,9 @@ The [avenue survey](luyi-ends.md) confirms the two outer rooms nearest 绿怡东
 [The tests](../tests/luyi-ten-east.test.mjs) check both rendering modes, the estate and 绿怡居 boundaries, the retained corner treatments, doors and vehicle clearances. Both modes completed the entire lane and the four gate approaches in both directions with the parked vehicles in place.
 
 Imagery remains with its publishers. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
+## Lanterns under the south balcony
+
+[Stand beside the scooter](../index.html#survey/76.8/-214.45/195/8/42/1.83). The two adjacent Baidu tiles from 3 May 2017 show [a low round body and wide golden fringe](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800011705030944422959B&from=PC) and [the second lantern with a red ornament on the wall behind it](https://mapsv0.bdimg.com/?qt=pdata&pos=3_9&z=5&sid=09004800011705030944422959B&from=PC). The 44 cm diameter, 32 cm red body and 22 cm tassel are estimates. The small wall hanging is represented by its silhouette. The photograph does not establish its pattern or whether either decoration remains today.
+
+The two tapered lanterns and wall detail saved 60 triangles in this view in both renderers. Draw calls held at 708 on Chromium and 640 on touch WebKit. The [67.14 m walk from the ninth court to the arch and back](../tests/luyi-ten-lanterns.cjs) passed in both browsers with a maximum height change of 10.03 cm and no GL errors.

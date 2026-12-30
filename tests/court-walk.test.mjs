@@ -38,9 +38,9 @@ for(const i of [68,90,447,574])test('road '+i+' wraps only along its own edge',(
   }
 });
 
-test('all thirty-two approaches match the actual walking line and preserve crossing plans',()=>{
-  assert.equal(courtTurns.length,32);
-  assert.equal(new Set(courtTurns.map(([i,d])=>i+':'+d)).size,32);
+test('all fifty-seven approaches match the actual walking line and preserve crossing plans',()=>{
+  assert.equal(courtTurns.length,57);
+  assert.equal(new Set(courtTurns.map(([i,d])=>i+':'+d)).size,57);
   for(const [i,d,j,t,out,edge,side=1] of courtTurns){
     const [x,z]=position(i,d,side),[X,Z]=position(j,t,edge);
     assert.ok(Math.hypot(x-X,z-Z)<.02,[i,j,edge,x-X,z-Z].join());
@@ -64,4 +64,13 @@ test('a walker beyond the Sixth Street gate cannot snap back from the median',()
   assert.equal(advanceBend(o,.05,W.roads,()=>0),false);
   assert.equal(o.r.i,78);
   assert.equal(o.d,134);
+});
+
+test('十七街 turns back short of the western end and rejoins 绿怡东路',()=>{
+  const o={r:W.roads[599],d:5.02,dir:-1,side:-1};
+  assert.ok(advanceBend(o,.05,W.roads,()=>0));
+  assert.deepEqual([o.r.i,o.d,o.dir,o.side],[599,5.02,1,-1]);
+  o.d=180.23;
+  assert.ok(advanceBend(o,.05,W.roads,()=>0));
+  assert.deepEqual([o.r.i,o.d,o.side],[580,647.47,-1]);
 });

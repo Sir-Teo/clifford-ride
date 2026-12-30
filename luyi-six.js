@@ -77,24 +77,35 @@ function laundry({box,fits},g,z,fifth){
       fits.push([3,a,base+2.294,z-.17,Math.PI,1,1,[.79,.77,.726]]);
     }
   }
+  if(!fifth){
+    // The green screen turns behind the taller clipped corner shrub.
+    box('plain',g.right+.54,g.base-.14,z-.313,1.11,1.42,.057,g.screen);
+    box('hedge',g.right+.094,g.base+.178,g.z-.481,.824,.592,.695,[.49,.647,.314],.67);
+  }
   const colors=fifth?['#eff0e9','#d6d0c0','#545d6d','#3a3741']:
-    ['#293345','#ebbb30','#f2c127','#dddcd8','#352e45','#525265'];
-  rail(box,x,h,z,-.928,colors);
+    ['#352e45','#8990a0','#dddcd8','#f2c127','#ebbb30','#ffc835','#293345'];
+  rail(box,x,h,z,-.928,colors,!fifth);
 }
 
-function rail(box,x,h,wall,offset,colors){
+function rail(box,x,h,wall,offset,colors,low=false){
   const z=wall+offset;
   for(const d of [-1,1])
     box('metal',x+d*1.746,h+2.37,z-.5*offset,.027,.04,Math.abs(offset),'#303734');
-  box('metal',x,h+2.395,z,3.57,.017,.019,'#aeafaa');
+  // South-facing view on Sixth. Three small gold tops hang together
+  // toward the east. The loaded line dips below the two brackets.
+  for(const side of [-1,1])
+    box('metal',x+.893*side,h+(low?2.32:2.395),z,1.79,.017,.019,'#aeafaa',0,0,low?.084*side:0);
   for(const [j,color] of colors.entries()){
-    const u=x+(j-(colors.length-1)*.5)*.513;
+    const d=(j-(colors.length-1)*.5)*(low?.44:.513);
+    const u=x+d,y=h+(low?.084*Math.abs(d)-.15:0);
+    const small=low&&j>=3&&j<=5;
     for(const side of [-1,1]){
-      box('metal',u+.089*side,h+2.31,z,.189,.013,.016,'#a3a295',0,0,.28*side);
-      box('white',u+.192*side,h+2.074,z+.001,.127,.239,.077,color,0,.064*side,.19*side);
+      box('metal',u+.089*side,y+2.328,z,.216,.013,.016,'#a3a295',0,0,-.59*side);
+      box('white',u+(small?.142:.192)*side,y+2.074,z+.001,.114,small?.182:.239,.077,color,0,.064*side,.19*side);
     }
-    for(let k=0;k<4;k++)
-      box('white',u+.086*(k-1.5),h+1.608+.061*(j%3),z,.102,.678-.061*(j%3),.041,
+    const n=small?2:3,H=small?.47:.678-.061*(j%3);
+    for(let k=0;k<n;k++)
+      box('white',u+.114*(k-(n-1)*.5),y+2.286-H,z,.129,H,.041,
         color,k%2?.147:-.147,.027*(j-2));
   }
 }

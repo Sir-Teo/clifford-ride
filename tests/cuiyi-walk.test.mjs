@@ -378,3 +378,27 @@ test('avenue passengers remain on shelter paving clear of benches, panels and ga
   }
   for(let z=-460;z<=-455;z+=.1)assert.equal(cuiyiWalkLift(-124,z),.274);
 });
+
+test('both rear shelter passages stay on paving at the outer edge of 祈福大道',async()=>{
+  const {northAvenueWalk}=await import('../north-avenue-walk.js');
+  const s=site();
+  luyiStops(s);
+  const r=W.roads[8],mesh=s.mesh.pave;
+  for(const station of [141,500]){
+    let last;
+    for(let d=station-5;d<=station+5;d+=.025){
+      const [x,z,u,v]=W.at(r,d),w=northAvenueWalk(8,d).offset;
+      const X=x-v*w,Z=z+u*w;
+      const h=cuiyiWalkLift(X,Z)||roadLift(roadH,X,Z,W.roadY);
+      assert.ok(h>=.104&&h<=.274,[X,Z,h].join());
+      if(last)assert.ok(Math.abs(h-last)<.015,[X,Z,h,last].join());
+      last=h;
+    }
+  }
+  for(let j=0;j<mesh.nv;j++){
+    const [x,y,z]=mesh.P.subarray(3*j,3*j+3);
+    const h=y-W.ground(x,z);
+    assert.ok(Math.abs(h-.265)<.001||Math.abs(h+.02)<.001);
+    assert.ok(W.inside(estate,x,z)&&W.roadGap(x,z)>1);
+  }
+});

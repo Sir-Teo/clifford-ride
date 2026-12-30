@@ -53,8 +53,8 @@ All four use shared road edges. Pedestrians move inward beside parked vehicles a
 ## Verification
 
 * The [player walk](../tests/luyi-ring-walk.cjs) follows the outside of each ring and crosses both side roads on their zebra markings. Both browsers completed 396.08 m at the palm ring and 257.13 m at the gate and 1,471.46 m from 绿怡一街 via both lake streets to 蝶舞十街 without changing scenes or reporting WebGL errors.
-* The [moving check](../tests/bend-walk.cjs) completed 316 through trips at 0.96 and 1.45 m/s, plus all 109 turns, including the [western rows](lane498-walk.md#sixteen-streets-south-of-蝶舞十街), in both directions at 1.3 m/s. Each browser completed 1,124,844 updates on the successful trips. A walker choosing a different branch triggers a retry. Every step checks collision, 32 cm clearance and the 10 cm movement cap with 1 mm tolerance.
-* The [station sweep](../tests/luyi-east-people.cjs) checks both directions, solo walkers and pairs. Its 106 roads include six rings and the west bend. Desktop Chromium and mobile WebKit each passed 6,365,610 sampled positions.
+* The [moving check](../tests/bend-walk.cjs) completed 368 through trips at 0.96 and 1.45 m/s, plus all 134 turns, including the [western rows](lane498-walk.md#sixteen-streets-south-of-蝶舞十街), in both directions at 1.3 m/s. Each browser completed 1,331,416 updates on the successful trips. A walker choosing a different branch triggers a retry. Every step checks collision, 32 cm clearance and the 10 cm movement cap with 1 mm tolerance.
+* The [station sweep](../tests/luyi-east-people.cjs) checks both directions, solo walkers and pairs. Its 119 roads include six rings and the west bend. Desktop Chromium and mobile WebKit each passed 6,849,726 sampled positions.
 * Both profiles walked 63.8 m to the [palm belt and back](../tests/estate-circle.cjs), completed a driving lap and drove away from [five bays](../tests/avenue-circle-drive.cjs). These paths reuse existing surfaces and pedestrian rigs.
 
 ## Opposite ends of the four residential lanes
@@ -115,3 +115,11 @@ Sixteen more pedestrian turns connect the two northern circles, the [六街 gate
 * At 594 the north side carries both walking directions. The opposite line crossed 19 obstructions in the parking row. Pedestrians turn onto the outer footways of 祈福大道. The player can use the existing [yellow walk](qifu-crossing.md) north of the junction.
 
 The [player walk](../tests/qingyi-rings.cjs) follows both loops, crosses the north yellow stripes in both directions, reaches 绿怡东路 and returns to the starting street via the 鸿福路 shelter. Desktop Chromium and touch WebKit each completed 2,195.85 m in 13,802 steps with the original player, a maximum height change of 10.26 cm and no GL errors. The [parking check](../tests/qingyi-rings-drive.cjs) cleared all 44 occupied radial bays per browser on loops 90 and 574.
+
+## 绿怡东路 and the fourteen side streets
+
+The [street table](../court-walk.js) uses the local survey in metres. The 27 turns include the two existing 十一街 turns. At the west end they connect to the outside of 祈福大道. At the east end they use the west walk along [绿怡东路](luyi-east-axis.md). The [十七街 entrance](luyi-gate.md) is on 绿怡东路. Its mapped west end stops about 46 m short of the avenue centreline. Walkers return at station 5 there. We have no evidence of a through path across that gap.
+
+* Both directions share the north side except on 五街 and 十五街, where the south side cleared the parked cars. The gap from the road centre is 2.15 m on most streets. The line eases to 2 m from stations 216 to 219 on 十二街 and 十三街. Use 2 m throughout 十六街 and 十七街 to avoid repeated intrusions by the parked row.
+* These offsets come from the game collision model. We checked 39 cm of clearance at 10 cm intervals and 45 cm ahead and behind each sample. They are estimates of usable space, independent of the direction of motor traffic. Pedestrians start between their turning stations to avoid placing them in the avenue. The gate signs, eaves and parking provide visual references for the [west](luyi-stops.md) and [east](luyi-nine.md) ends.
+* The [continuous player test](../tests/luyi-rows-walk.cjs) alternates east and west from 二街 through 十六街, follows 十七街 to the turnback, then returns to 绿怡东路. Both browsers covered 3,817.28 m in 24,559 steps. Maximum height change was 10.77 cm. The same player stayed in the scene throughout.

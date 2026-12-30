@@ -56,3 +56,11 @@ The two stops reuse the existing materials and reduce the sides on the narrow st
 The period controls are visual evidence only. Mapped traffic directions remain unchanged. Both graphics modes share the physical geometry. Run `node --test tests/cuiyi-walk.test.mjs tests/cuiyi-grade.test.mjs tests/speed-humps.test.mjs tests/zebra-paint.test.mjs` to check approach slopes, kerb openings, signs, clearance, paint and tyre contact. The browser survey rode roads 8, 575, 576, 580, 589, 590 and 591 in both directions in each mode.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Source images remain with the publishers.
+
+## Footways behind the benches
+
+[Look along the back of the Seventh Street shelter](../index.html#survey/-119.8/-95.3/334/-16/71/2.4). The two waiting areas above anchor the walking line, which needs to clear the posts, passengers and bench. The original road mesh ended under the line of travel. Just beyond the kerb at the southern stop the player stepped down 17.6 cm in one tick. At the northern stop the walking line also left the existing tiles beside path 576.
+
+A 64 cm strip now follows the rear of the southern stop. At 576 the projected width of the last paving slabs increases from 2.16 m to 2.55 m beyond the opening, continuing the slope of the garden entrance. These dimensions are estimated from clearance in the game. The street views do not establish exact kerb heights or the rear edge of the paving.
+
+The [surface check](../tests/cuiyi-walk.test.mjs) samples the walking line every 2.5 cm across both stops. The largest permitted change there is 1.5 cm, including the old 1.4 cm joint at the garden. The existing 24.78 m garden walk to the bench passed in both browsers. The Seventh Street view adds 36 triangles and holds at 722 calls on full Chromium and 669 on compact WebKit.

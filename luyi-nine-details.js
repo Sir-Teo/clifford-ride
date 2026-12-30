@@ -13,17 +13,35 @@ function eastRoom(W,g,eleven){
     // Folds show through a single pane. Alternate the gather in each room.
     ledge(m,y+.21,3.52,2.53,.134,pale);
     ledge(m,y+.28,3.29,2.37,.16,'#254744');
-    const n=floor===2?6:7;
-    for(const side of [-1,1])for(let i=0;i<n;i++){
-      const x=m+side*(1.508-i*.179);
-      box('white',x,y+.324,z-.185,.198,2.267,.028,i%2?'#6d998e':'#58897f',side*(i%2?.29:-.29));
+    if(eleven){
+      const n=floor===2?6:7;
+      for(const side of [-1,1])for(let i=0;i<n;i++){
+        const x=m+side*(1.508-i*.179);
+        box('white',x,y+.324,z-.185,.198,2.267,.028,i%2?'#6d998e':'#58897f',side*(i%2?.29:-.29));
+      }
+      box('courtScreen',m,y+.295,z-.245,3.273,2.337,.022,'#668c8a');
+    }else{
+      // Single faces behind the frame leave the pleats visible through
+      // one layer of glass. Ninth's top sash has pale curtains.
+      const top=floor===3;
+      const pane=(material,x,w,t,c)=>W.buf(material,m,z).quad(
+        [x-w,y+.31,t],[x-w,y+2.61,t],[x+w,y+2.61,t],[x+w,y+.31,t],
+        [0,0,-1],[[0,0],[0,1],[1,1],[1,0]],W.lin(c));
+      for(const side of [-1,1])for(let i=0;i<8;i++)
+        pane('white',m+side*(.168+i*.104),.052,z-.193,
+          top?(i%2?'#e8e5df':'#b4afaf'):i%2?'#8ac1a5':'#466f62');
+      pane('courtScreen',m,1.635,z-.243,'#669088');
+      ledge(m,y+.27,.234,2.438,.302,pale);
+      box('metal',m,y+(top?2.52:1.014),z-.265,3.21,.061,.032,top?pale:iron);
     }
-    box('courtScreen',m,y+.295,z-.245,3.273,2.337,.022,'#668c8a');
     for(const d of [-1.62,-.91,.91,1.62])pole(m+d,y+.289,z-.27,2.348,.04,.042);
     for(const a of [.292,2.596])box('metal',m,y+a,z-.27,3.29,.041,.04,iron);
     ledge(m,y+.135,3.54,.132,.323,stone);
-    ledge(edge,y+1.91,.973,.111,.582,stone);
-    fits.push([3,edge,y+2.293,z-.178,Math.PI,1,1,[.82,.81,.76]]);
+    for(const a of eleven?[edge]:[edge,right-.41]){
+      ledge(a,y+1.91,.973,.111,.582,stone);
+      if(!eleven)ledge(a,y+2.693,.973,.096,.582,stone);
+      fits.push([3,a,y+2.293,z-.178,Math.PI,1,1,[.82,.81,.76]]);
+    }
     if(!eleven)continue;
     // Open side of the corner, set back from the straight glass rail.
     const x=edge-1.779;

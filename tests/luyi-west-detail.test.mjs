@@ -23,7 +23,8 @@ function build(rows,i){
   const caps=boxes.filter(q=>q[7]==='#f5f3e7');
   const panel=boxes.find(q=>q[7]==='#d3cfc1');
   const {nv,P}=mesh.white;
-  return {caps,pots,solids,panel,leaves:P.slice(0,3*nv)};
+  const line=boxes.filter(q=>Math.abs(q[3]+77.228)<.002);
+  return {caps,pots,solids,panel,line,leaves:P.slice(0,3*nv)};
 }
 
 for(const i of [587,591])test('绿怡东路 '+i+' planters sit on the north coping in both profiles',()=>{
@@ -42,4 +43,16 @@ for(const i of [587,591])test('绿怡东路 '+i+' planters sit on the north copi
     assert.ok(y>pots[0].y-.25&&Math.abs(z-d/2+91.3)<1e-6);
     assert.ok(solids.some(([x,v,w,h])=>Math.abs(x-pots[0].x)<.01&&w>.3&&Math.abs(v-h/2+91.3)<1e-6));
   }
+});
+
+test('the low 六街 line sags between the two shelves with gold tops toward East Road',()=>{
+  const {line}=build(full,591);
+  const wire=line.filter(q=>q[7]==='#aeafaa');
+  assert.equal(wire.length,2);
+  assert.ok(wire[0][10]<0&&wire[1][10]>0);
+  const tops=line.filter(q=>q[5]===.47);
+  assert.equal(tops.length,6);
+  assert.equal(new Set(tops.map(q=>q[7])).size,3);
+  assert.ok(tops.every(q=>q[1]>=91.67&&q[1]<92.7&&q[2]+q[5]<wire[0][2]));
+  assert.ok(line.length<=51);
 });

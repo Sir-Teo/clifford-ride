@@ -1,4 +1,4 @@
-import {courtTurns} from './court-walk.js';
+import {courtTurns,luyiRows} from './court-walk.js';
 import {rowTurns,avenueTurns,ovalTurns,qingyiTurns} from './lane498-walk.js';
 import {pavementProfile} from './pavement-profile.js';
 
@@ -84,6 +84,10 @@ export function advanceBend(o,step,roads,random){
   }
   if(i===68||i===90||i===119||i===120||i===447||i===574){
     o.d=next<0?next+o.r.len:next>=o.r.len?next-o.r.len:next;
+    return true;
+  }
+  if(i===599&&dir<0&&next<=luyiRows[i-586][1]){
+    o.dir=1;
     return true;
   }
   // A through street may also turn into another road at either end.

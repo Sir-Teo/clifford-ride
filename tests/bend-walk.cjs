@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
   const trips=await p.evaluate(async()=>{
-    const {courtTurns}=await import('./court-walk.js');
+    const {courtTurns,luyiRows}=await import('./court-walk.js');
     const {rowTurns,avenueTurns,ovalTurns,qingyiTurns}=await import('./lane498-walk.js');
     const {roads,at}=await import('./world.js');
     const {life,blocked,clearFoot,render,R}=ride;
@@ -12,7 +12,8 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
     // other roads exercise both sides, including the two island seams.
     for(const [i,a,b,sides=[-1,1]] of [
       ...rowTurns.map(([,i,,,side])=>[i,4,roads[i].len-(i===494?5.2:5),[side]]),
-      [68,5,230],[90,5,131],[77,2,223],[78,3,115],[92,3,45],[594,8,224,[-1]],
+      [68,5,230],[90,5,131],[77,2,223],[78,3,115],[92,3,45],
+      ...luyiRows.map(([,a,,b,s],k)=>[586+k,a+.2,b-.2,[s]]),
       [447,5,106],[574,5,119],[573,3,208],[479,5,49],[617,3,35],[618,4,36],
       [21,4,107,[-1]],[619,2,106,[1]],
       [253,3,229],[85,5,236,[1]],[85,236.1,475],[85,475,718],
@@ -39,7 +40,7 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
         break;
       }
     }
-    // Approach the same 109 corners on foot from both directions.
+    // Approach the same 134 corners on foot from both directions.
     // On the way out, retry when the walker continues round the island.
     for(const [ring,d,arm,t,out,side=1,walk=1] of [
       [6,397,85,718.75,-1,-1],[6,402.12,85,718.77,-1,1],
@@ -98,6 +99,6 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
     if(R.getContext().getError())throw Error('WebGL');
     return runs;
   });
-  assert.equal(trips.length,534);
+  assert.equal(trips.length,636);
   console.log(q,trips.length,trips.reduce((a,b)=>a+b,0));
 }],false);

@@ -156,7 +156,28 @@ function hedge(W){
   }
 }
 
+// The walk passes behind the Seventh Street bench, just beyond the
+// standard pavement. The northern shelter uses the ramp at path 576.
+const a=-121.52,b=-120.88,c=-100.25;
+export function shelterLift(x,z){
+  return x>=a&&x<=b&&Math.abs(z-c)<=3.2?.265:0;
+}
+function shelterPaving({ground,buf,lin}){
+  const mesh=buf('pave',a,c),top=lin('#c2baad'),edge=lin('#90897e');
+  const p=(x,z,h=.265)=>[x,ground(x,z)+h,z];
+  for(let i=-4;i<4;i++){
+    const z=c+.8*i,Z=z+.8;
+    mesh.quad(p(a,z),p(a,Z),p(b,Z),p(b,z),[0,1,0],uv,top);
+    mesh.quad(p(b,z),p(b,Z),p(b,Z,-.02),p(b,z,-.02),[1,0,0],uv,edge);
+  }
+  for(const s of [-1,1]){
+    const z=c+s*3.2,x=s>0?a:b,X=s>0?b:a;
+    mesh.quad(p(x,z),p(x,z,-.02),p(X,z,-.02),p(X,z),[0,0,s],uv,edge);
+  }
+}
+
 export function luyiStops(W){
+  shelterPaving(W);
   shelter(W,-123.69,-458.62,true);
   bin(W,-124.11,-460.85,.216);
   hedge(W);

@@ -1012,6 +1012,11 @@ At [the gallery looking across the water](../index.html#survey/551/854/336/5/71/
 
 At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obstacle intervals remain on the south side. Proximity to the ends of 21 and 619 does not demonstrate a pedestrian crossing of 祈福大道.
 
-## Next walking checks east of 祈福大道
+## Side streets between 祈福大道 and 绿怡东路
 
-At 10 cm intervals in both browser profiles, a 39 cm clearance probe at the current point and 45 cm ahead and behind cleared the north side of 绿怡六街, 九街 and 十街 (591–593) and the south side of 十五街 (597) at a 2.15 m offset. Fit the ends and check moving walkers before using those lines. Both sides of 595, 596, 598 and 599 had obstructions at both 2.15 and 2.60 m. Inspect the parking and planting before routing around them.
+* [All fourteen residential streets](bend-walk.md#绿怡东路-and-the-fourteen-side-streets) now share walking turns with 绿怡东路. Thirteen reach the avenue. The 25 new turns and two existing turns passed in both directions. The continuous 3,817.28 m walk uncovered two [pavement gaps](luyi-stops.md#footways-behind-the-benches), now repaired. Desktop Chromium and compact WebKit each checked 6,849,726 walker positions across 119 roads. The 七街 and 十五街 driving checks passed in both profiles.
+* Compare the [clothesline on 六街](luyi-six.md#the-low-clothesline-on-sixth), [corner glazing on 九街](luyi-nine.md#ninth-street-corner-glazing) and [lanterns on 十街](luyi-ten-east.md). The three reference views saved 72, 78 and 60 triangles respectively at unchanged draw counts. The packed app grew 1,311 bytes under gzip level 9 from 5394e7a.
+
+## Next checks at 湖景居
+
+The north side of all 19 streets on roads 650 and 654–671 cleared a 2.60 m offset on both browser profiles. The probe used 10 cm intervals and checked a radius of 39 cm at the station and 45 cm before and after it. The survey for 二街 (658) runs west, so its positive offset faces north. The preliminary 38 junction fits meet roads 17 and 622 within 7 mm in the model. Check moving pedestrians and the player before adopting them. Keep the [shaded openings](hujing-openings.md) and the parked rows in the checks.

@@ -52,7 +52,7 @@ test('eight matching entrances with eight projecting outer rooms clear of the re
 });
 
 test('both loggia returns, canopy, cage, relief numbers and lanterns stay clear of doors and road 580',()=>{
-  const ids=new Set(),labels=[],reds=[];
+  const ids=new Set(),labels=[],reds=[],pendants=new Map();
   let boxes=0,faces=0,guards=0,fans=0,clothes=0;
   for(const [,l] of homes){
     const g=tenthCourt(l,ground),bay=eastBay(l),{door:e,base}=l,fits=[];
@@ -68,7 +68,10 @@ test('both loggia returns, canopy, cage, relief numbers and lanterns stay clear 
         check([x+u*Math.cos(a)+dz*Math.sin(a),y+h/2+H*Math.cos(pitch)-v*Math.sin(pitch),
           z+dz*Math.cos(a)-u*Math.sin(a)]);
       }
-    },cyl(m,x,y,z,r,h,c){
+    },cyl(m,x,y,z,r,h,c,n,R=r){
+      if(!pendants.has(x))pendants.set(x,[]);
+      pendants.get(x).push({y:y-base,r,h,c,n,R});
+      for(const u of [-R,R])for(const v of [-R,R])check([x+u,y+h,z+v]);
       for(const u of [-r,r])for(const v of [-r,r])check([x+u,y,z+v]);
       if(c==='#98261a')reds.push([x,z]);
     },buf:m=>({quad(a,b,c,d,n,uv,tint,id){
@@ -99,6 +102,15 @@ test('both loggia returns, canopy, cage, relief numbers and lanterns stay clear 
   }
   assert.deepEqual([...new Set(labels)],[79.4]);
   assert.equal(reds.length,2);
+  assert.equal(pendants.size,2);
+  for(const parts of pendants.values()){
+    const [fringe,lower,body,upper,cap,wire]=parts.sort((a,b)=>a.y-b.y);
+    assert.equal(fringe.c,'#eda73b');
+    assert.ok(fringe.y>2.1&&fringe.h>.18&&wire.y+wire.h>=2.899);
+    assert.ok(lower.r<lower.R&&lower.R===body.r&&upper.r===body.R&&upper.R===cap.r);
+    for(let i=1;i<parts.length;i++)assert.ok(Math.abs(parts[i-1].y+parts[i-1].h-parts[i].y)<1e-6);
+    assert.ok(parts.reduce((sum,p)=>sum+p.n,0)<=34);
+  }
   assert.ok(reds.every(([x,z])=>x>73&&x<77&&z< -207&&z> -208));
   assert.deepEqual([ids.size,fans,guards,clothes],[192,72,32,49]);
   assert.ok(boxes*24+faces*4<15000,[boxes,faces,boxes*24+faces*4].join());

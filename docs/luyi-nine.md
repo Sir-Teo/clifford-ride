@@ -27,3 +27,9 @@ The south parking shoulder measures about 4.17 m wide in the west and 3.64 m in 
 The [focused tests](../tests/luyi-nine.test.mjs) cover the roof matches, fitted lines, gate openings, planting, condensed and full geometry, car envelopes and tyre support. Browser checks covered both directions of roads 8, 579, 580, 592, 593 and 594 in both graphics modes.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Imagery remains with the publishers.
+
+## Ninth Street corner glazing
+
+[Look west from 绿怡东路](../index.html#survey/98.9/-183.3/245/9/49/2.32). In the May 2017 panorama, follow the [green 9 plate and clipped hedge](https://mapsv0.bdimg.com/?qt=pdata&pos=4_6&z=5&sid=09004800011705030938197689B&from=PC) up to the [paired windows](https://mapsv0.bdimg.com/?qt=pdata&pos=3_6&z=5&sid=09004800011705030938197689B&from=PC) and [upper storey](https://mapsv0.bdimg.com/?qt=pdata&pos=2_6&z=5&sid=09004800011705030938197689B&from=PC). A white pier divides the dark frames, the green curtains gather towards the middle and projecting slabs shelter condensers at both ends. The upper window reads much lighter. The model uses pale fabric there. The material, number of folds and exact bracket dimensions are estimates. The 2017 view does not establish today's equipment.
+
+The pane and fabric strips each use one visible face. With the surrounding streets held constant, both comparison views saved 78 triangles. Draw calls stayed at 852 on desktop Chromium and 825 on compact WebKit. Both completed the [51.18 m corner walk](../tests/luyi-nine-corner.cjs) past the entrance and back with the same player, a maximum step of 10.53 cm and no WebGL errors.
