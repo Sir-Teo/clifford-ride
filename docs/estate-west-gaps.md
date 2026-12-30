@@ -25,3 +25,9 @@ The [index](estate-survey.md) counts roofs with no reviewed camera within range.
 Bilibili storyboard checks of [Line 1](https://www.bilibili.com/video/BV19h4y1D7Ha/), [the Higer fleet](https://www.bilibili.com/video/BV13g4y1A715/) and [the bus compilation](https://www.bilibili.com/video/BV1iv411u7y4/) did not establish a view inside the fountain circle. No shop lettering, stop or residential detail was transferred from those frames.
 
 The walking check followed 90 → 77 → 68, made a full circuit on the track with a visit to each opening, then returned south along 573 → 574. Desktop and touch-size runs kept the same walker throughout. The [geometry test](../tests/qingyi-circle.test.mjs) checks clearance past both seating groups and the continuous water barrier.
+
+## Metalwork on the centre island
+
+[Look across the cups from the east gap](../index.html#survey/-299/-239/281/5/28/2.4). In the [3072 × 2304 photograph](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/25/17b3a2cc-628a-4a9e-9e0a-7d47deeae17d/4000x3000.jpg?t=1), compare the lower edges of the two cups on the right around (1790, 1530) and (1870, 1540) pixels. A short zigzag runs beneath the crossed ribs. The lid also has a patterned edge. The spout has a row of lighter spots around (1520, 1290). The game represents these as small brass studs. Their number, the treatment of the far side and the repetition of the trim are estimates. The photo does not establish an active water jet.
+
+The raised trim and studs reuse the existing metal batch. Reducing the radial segments on the supports and main pot saves 72 triangles after the additions. A desktop render with a shadow refresh fell by 144 triangles at the linked view and kept 537 draws. The [walk from 六街](../tests/estate-kettle.cjs) covered 200.82 m through all three openings on Chromium desktop and touch WebKit. Neither run had a WebGL error or a height change above 10 cm.

@@ -505,3 +505,11 @@ Both profiles passed 329 distinct departures and 1,242 placement checks. Of thes
 * At [Shiguanglu Exit A](shiguanglu.md), three lamps follow the hotel approach. The lamps clear a 114 m walk on both profiles. Joining adjacent panels removed 83 paving quads.
 
 Desktop Chromium and touch WebKit each checked 1,244 viewpoint placements. Of these, 1,134 were exact, 99 offset, six on a bank and five on the public side. The packed game and shared JavaScript grew by 1,488 bytes gzipped. Compressed world data stayed at 841,318 bytes. Both offline profiles passed the two-car switch.
+
+## Green Garden, Qingyi and the south lake
+
+* [Green Garden Seventh Street](estate-green-gaps.md) has six top-floor shades inferred from adjacent frames of the May 2022 flight. The 277.5 m loop included the approaches from Sixth Street.
+* [The Qingyi fountain](estate-west-gaps.md#metalwork-on-the-centre-island) has raised cup trim and spout studs. Its revised mesh saves 72 triangles.
+* [Road 714](estate-southern-gaps.md) has a revised western marker and parking symbol. The game had placed a fishing stool on this paved entrance at (277.41, 860.35). The fictional discovery now sits at (381.05, 800.82) on the twin sails terrace, with its original identifier and radius. Starting at [the promenade](../index.html#bike/384/855/0), a continuous walk to (384, 800.17) unlocked it in both browsers.
+
+[Walking contacts](car-entry.md#walking-up-to-a-car) matched the previous implementation in both profiles. Each completed 329 distinct departures and 1,245 viewpoint placements, including 1,135 exact, 99 offset, six bank and five public-side positions. Both offline builds passed the two-car check. Packed JavaScript grew by 572 bytes gzipped, including the shared module. The world download was unchanged.

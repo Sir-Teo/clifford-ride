@@ -86,8 +86,8 @@ function relief(b,[x,y,z],tilt,col){
 function kettle({buf,lin,cyl},y){
   const {x,z}=plaza,b=buf('metal',x,z);
   const bronze=lin('#694937'),gold=lin('#aa8158'),black=lin('#342722'),rim=lin('#73503c');
-  cyl('plain',x,y-.11,z,.91,1.2,'#efe8d7',36);
-  cyl('white',x,y+1.09,z,.93,.067,'#fffae5',36);
+  cyl('plain',x,y-.11,z,.91,1.2,'#efe8d7',24);
+  cyl('white',x,y+1.09,z,.93,.067,'#fffae5',24);
   cyl('metal',x,y+1.15,z,.49,.111,'#755635',20,.29);
   const p=[x,y+1.223,z];
   lathe(b,[
@@ -97,9 +97,14 @@ function kettle({buf,lin,cyl},y){
     [.374,2.093,black],[.414,2.124,black],[.427,2.223,bronze],[.375,2.284,gold],
     [.23,2.412,bronze],[.144,2.691,bronze],[.082,2.788,black],[.113,2.818,gold],
     [.067,2.854,bronze],[.087,2.914,gold],[.044,2.948,black],[.064,3.029,bronze],[.004,3.076,gold]
-  ],28,p,.334);
+  ],24,p,.334);
   const band=relief(b,p,.334,gold);
-  band(Array.from({length:29},(_,i)=>[i*tau/28,i%2?.761:.739,i%2?.381:.277]),.018,true);
+  // The lip and lower cup borders repeat the small chevrons visible
+  // around the belly. Keep their high and low points on the taper.
+  const trim=(draw,r,h,R,H,w)=>draw(Array.from({length:25},(_,i)=>
+    [i*tau/24,i%2?R:r,i%2?H:h]),w,true);
+  trim(band,.739,.277,.761,.381,.018);
+  trim(band,.429,2.161,.435,2.223,.011);
   for(let i=0;i<8;i++)for(const side of [-1,1]){
     const a=i*tau/8,d=side*tau/16;
     band([[a,.45,.819],[a+d,.392,1.18],[a+2*d,.37,1.52],
@@ -107,6 +112,15 @@ function kettle({buf,lin,cyl},y){
   }
   tube(b,p,[[.725,1.52,.259],[.92,1.673,.226],[1.123,1.799,.179],
     [1.327,1.86,.137],[1.528,1.873,.108],[1.704,1.831,.079],[1.782,1.78,.047]],bronze);
+  // Small studs on both sides of the curved spout. Use the same metal
+  // batch and follow the diminishing radius towards the mouth.
+  for(const side of [-1,1])for(const [z,h,r] of [[1.123,1.799,.179],
+    [1.327,1.86,.137],[1.528,1.873,.108],[1.704,1.831,.079]]){
+    const k=b.nv,d=r*.19;
+    for(const [u,v] of [[0,-d],[d,0],[0,d],[-d,0]])
+      b.v(x+side*(r+.004),p[1]+h+u,p[2]+z+v*side,side,0,0,0,0,...gold);
+    b.tri(k,k+1,k+2,k,k+2,k+3);
+  }
   tube(b,p,[[.409,1.982,.042],[.204,2.15,.039],[.09,2.17,.034],
     [-.055,2.097,.035],[-.171,2.009,.032],[-.259,2.058,.041],[-.312,1.88,.036],
     [-.33,1.61,.036],[-.266,1.38,.043],[-.126,1.175,.044],[-.08,1.03,.054],
@@ -116,12 +130,13 @@ function kettle({buf,lin,cyl},y){
   // Keep the far centre open instead of assuming another behind the pot.
   for(const [dx,dz] of [[.9,4.49],[1.64,3.17],[-.99,2.67],[1.08,-2.08],[-1.37,-3.26]]){
     const X=x+dx,Z=z+dz;
-    cyl('plain',X,y-.066,Z,.358,.295,'#ede7d3',16);
+    cyl('plain',X,y-.066,Z,.358,.295,'#ede7d3',12);
     lathe(b,[[.252,.217,black],[.329,.262,bronze],[.424,.82,rim],
       [.459,.88,black],[.451,.918,gold],[.397,.918,rim],[.341,.7,black],[.01,.647,black]],
       16,[X,y,Z]);
     // Crossed ribs over the flared part of the cups.
     const rib=relief(b,[X,y,Z],0,gold);
+    trim(rib,.341,.276,.349,.333,.009);
     for(let i=0;i<12;i++)for(const side of [-1,1]){
       const a=i*tau/12;
       rib([[a,.362,.382],[a+.335*side,.403,.593],[a+.67*side,.437,.801]],.012);

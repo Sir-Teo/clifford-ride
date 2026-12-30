@@ -196,3 +196,21 @@ test('all six walk starts connect to the worn track without opening the pool or 
   for(const [x,z,X,Z] of site.walls)for(let i=0;i<=12;i++)
     assert.ok(!qingyiFoot(x+(X-x)*i/12,z+(Z-z)*i/12));
 });
+
+test('kettle studs face outwards and each cup has a narrow chevron border below the lattice',()=>{
+  const {batches,plinths}=site,metal=batches.metal,p=vertices(metal),level=batches.yueWater.P[1];
+  const studs=[0,0];
+  for(let i=0;i<metal.ni;i+=3){
+    const [a,b,c]=Array.from(metal.I.subarray(i,i+3),j=>p[j]);
+    if(a[0]!==b[0]||b[0]!==c[0]||a[2]< -241.39||a[1]<level+2.94)continue;
+    const facing=(b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1]);
+    assert.ok(facing*(a[0]+314.5)>0);
+    studs[Number(a[0]>-314.5)]++;
+  }
+  assert.deepEqual(studs,[8,8]);
+  for(const [mat,x,,z] of plinths){
+    if(mat!=='plain'||radius(x,z)<1)continue;
+    const trim=p.filter(([X,Y,Z])=>Y>level+.265&&Y<level+.344&&Math.hypot(X-x,Z-z)<.36);
+    assert.equal(trim.length,50);
+  }
+});

@@ -8,7 +8,15 @@ The [coverage inventory](estate-coverage.md) flags roads without a reviewed Baid
 
 Baidu photographed the [apron](https://map.baidu.com/@12616834.63,2610408.89,19z#panoid=09004800121705021557192029B&panotype=street&heading=0&pitch=-8) and [parking sign](https://map.baidu.com/@12616842.32,2610408.82,19z#panoid=09004800121705021557206769B&panotype=street&heading=0&pitch=-8) on 2 May 2017. The dark rim left of the fork ties these views to [the circular garden](lake-recreation.md). The [current aerial](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227777/427186) and [Wayback 13192](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227777/427186) show the garden and the break in the roadside parking. The tree canopy hides part of the path.
 
-In local coordinates the two camera positions are about (276.6, 875.2) and (283.6, 875.3), roughly 5 m south of the road axis. The [apron](../lake-ring-entry.js) uses the game kerb and mapped fork for alignment. Widths, planting, colours and the cone spacing are estimates. The small green signs remain unlettered. The photograph shows a temporary chain between cones. The game keeps the route open.
+In local coordinates the two camera positions are about (276.6, 875.2) and (283.6, 875.3), roughly 5 m south of the road axis. The [apron](../lake-ring-entry.js) uses the game kerb and mapped fork for alignment. Widths, planting, colours and the cone spacing are estimates. Only the large numeral on the western marker is legible. The photograph shows a temporary chain between cones. The game keeps the route open.
+
+### Reading the signs at the fork
+
+The [west marker](https://mapsv0.bdimg.com/?qt=pdata&pos=4_6&z=5&sid=09004800121705021557192029B&from=PC) shows a large 2 above two small rows. Compare the [more distant marker](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800121705021557192029B&from=PC) at the fork. The game uses narrower proportions for the west board and simple strokes for the fine print. Neither the wording nor the meaning of the number is confirmed.
+
+From the second camera, look at the [upper plate](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800121705021557206769B&from=PC) and the [tile directly below](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021557206769B&from=PC). The car slopes up to the right, with one clear wheel opening and a nose extending past the border. Compare the [first camera](https://mapsv0.bdimg.com/?qt=pdata&pos=3_10&z=5&sid=09004800121705021557192029B&from=PC). The model estimates the overhang at 4.7 cm. Replacing the two raised bars with flat graphics saves four triangles overall, including the new car details. No new textures are required.
+
+The desktop and touch walk starts at (279.2, 864.55), passes both signs, heads north to the junction at (279.2, 849.7) and returns. The 50.1 m route kept a single walker and changed height by at most 1.09 cm per tick.
 
 ## 翠湖居 and E区
 

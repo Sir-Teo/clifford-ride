@@ -128,3 +128,16 @@ test('the game table moves outside both walks and remains reachable from the sam
   assert.ok(Math.hypot(table.x-384,table.z-862)<table.R);
   assert.deepEqual(table.m.position.toArray(),table.home.slice(0,3));
 });
+
+test('the 714 fishing stool leaves the fork and its rod clears the west rail posts',()=>{
+  const gear={k:'fish',x:277.407,z:860.351,id:'sfishQuiet business',R:11,m:new Object3D()};
+  const other={...gear,x:385.4,m:new Object3D()};
+  placeTerraceTackle([gear,other],level);
+  const [x,y,z,a]=gear.home;
+  assert.ok(onPier(x,z)&&x<382&&other.x-x>6);
+  assert.deepEqual(gear.m.position.toArray(),[x,y,z]);
+  assert.equal(a,Math.PI);
+  assert.ok(Math.hypot(384-x,802-z)<gear.R);
+  const rod=x-.26-.02*(2.3-(z-799.065))/.8;
+  for(let j=0;j<=9;j++)assert.ok(Math.abs(376.7+j*14.6/9-rod)>.4);
+});

@@ -56,6 +56,13 @@ export function paveRingEntry({buf,lin,ground}){
   }
 }
 
+function plate(buf,x,y,z,m='white'){
+  const panel=buf(m,x,z),p=(u,v,h)=>[x+u,y+v,z+h];
+  return (l,r,b,t,c,left=0,right=0,h=.032)=>
+    panel.quad(p(l,b,h),p(r,b,h),p(r-right,t,h),p(l+left,t,h),[0,0,1],
+      [[0,0],[1,0],[1,1],[0,1]],c);
+}
+
 // White car silhouette below the letter. Both photographs show the
 // pale border and a dark diamond above it. See docs/lake-ring-bays.md.
 function parking({box,cyl,buf,solid,ground,lin}){
@@ -63,20 +70,18 @@ function parking({box,cyl,buf,solid,ground,lin}){
   cyl('metal',x,y-.11,z-.055,.043,2.68,navy,7);
   box('metal',x,y+1.64,z,.77,.84,.05,navy);
   box('metal',x,y+2.55,z-.011,.337,.337,.04,'#225458',0,0,Math.PI/4);
-  const panel=buf('white',x,z),white=lin('#eeeee6');
-  const bar=(l,r,b,t,c=white,indent=0,h=.032)=>{
-    const p=(u,v)=>[x+u,y+v,z+h];
-    panel.quad(p(l,b),p(r,b),p(r-indent,t),p(l+indent,t),[0,0,1],
-      [[0,0],[1,0],[1,1],[0,1]],c);
-  };
-  for(const u of [-.38,.364])bar(u,u+.016,1.65,2.47);
-  for(const v of [1.65,2.456])bar(-.363,.363,v,v+.014);
-  bar(-.147,-.061,1.957,2.398);
-  bar(.078,.152,2.116,2.398);
-  for(const v of [2.116,2.324])bar(-.061,.078,v,v+.074);
-  bar(-.329,.329,1.704,1.812);
-  bar(-.22,.222,1.812,1.909,white,.109);
-  for(const u of [-.23,.136])bar(u,u+.09,1.701,1.785,lin(navy),.022,.039);
+  const bar=plate(buf,x,y,z),white=lin('#eeeee6'),blue=lin(navy);
+  for(const u of [-.38,.364])bar(u,u+.016,1.65,2.47,white);
+  for(const v of [1.65,2.456])bar(-.363,.363,v,v+.014,white);
+  bar(-.147,-.061,1.922,2.398,white);
+  bar(.078,.152,2.116,2.398,white);
+  for(const v of [2.116,2.324])bar(-.061,.078,v,v+.074,white);
+  // One visible wheel. The nose projects beyond the edge of the plate.
+  bar(-.34,.432,1.674,1.755,white);
+  bar(-.34,.414,1.755,1.911,white,.361,.222);
+  bar(.414,.432,1.755,1.867,white,-.15938,.01);
+  bar(.018,.128,1.672,1.797,blue,.022,.02,.041);
+  for(const u of [.29,.366])bar(u,u+.045,1.744,1.792,blue,0,0,.041);
   solid(x,z,.12,.12);
 }
 
@@ -121,10 +126,18 @@ export function ringFurniture(site){
   // the opening. Keep the centre clear between the two cones.
   for(const [x,z] of [[274.32,862.17],[282.5,855.75]]){
     const y=ground(x,z)+.12;
-    cyl('metal',x,y-.16,z,.031,1.126,'#345242',7);
-    box('plain',x,y+.73,z,.864,.42,.044,'#235546');
-    box('white',x,y+.808,z+.023,.717,.017,.012,'#d9e4d3');
-    solid(x,z,.86,.09);
+    cyl('metal',x,y-.16,z-.025,.031,1.126,'#345242',7);
+    const west=x<280,w=west ? .566 : .864;
+    box('plain',x,y+.73,z,w,.42,.044,west?'#16443f':'#235566');
+    const bar=plate(site.buf,x,y,z,'plain'),ink=site.lin('#d9e4d3');
+    // The western marker has a legible 2. Leave the smaller writing abstract.
+    if(west){
+      for(const v of [.933,1.057])bar(-.131,-.05,v,v+.023,ink);
+      bar(-.071,-.05,1.019,1.057,ink);
+      bar(-.131,-.102,.956,1.019,ink,.06,-.052);
+    }
+    for(const v of [.796,.851])bar(-w*.395,w*.395,v,v+.014,ink);
+    solid(x,z,w,.114);
   }
   parking(site);
   cones(site);

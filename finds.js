@@ -216,17 +216,20 @@ export function trayHome(x,z){
   return x>=-116&&x<=-111&&z>10.6&&z<14.3?[-117.26,12.51]:[x,z];
 }
 
-// The twin sails walk now connects the street to the terrace. Move only
-// the fishing set that used to sit among the entrance columns. Its rod
-// faces north through the gap between posts, clear of the riding line.
+// Two seeded fishing spots fell on paved entrances. Set the rods over
+// separate gaps in the twin sails rail, outside the centre walk.
 export function placeTerraceTackle(props,level){
-  const set=props.find(p=>p.k==='fish'&&Math.abs(p.x-385.4)<.5&&Math.abs(p.z-860.32)<.5);
-  if(!set||!Number.isFinite(level))return;
-  const x=387.54,y=level+pierTop+.003,z=800.82;
-  set.x=x;set.z=z;
-  set.home=[x,y,z,PI];
-  set.m.position.set(x,y,z);
-  set.m.rotation.y=PI;
+  if(!Number.isFinite(level))return;
+  for(const set of props){
+    if(set.k!=='fish'||Math.abs(set.z-860.34)>.5)continue;
+    const x=Math.abs(set.x-385.4)<.5?387.54:Math.abs(set.x-277.41)<.5?381.05:null;
+    if(x==null)continue;
+    const y=level+pierTop+.003,z=800.82;
+    set.x=x;set.z=z;
+    set.home=[x,y,z,PI];
+    set.m.position.set(x,y,z);
+    set.m.rotation.y=PI;
+  }
 }
 
 // Keep the mahjong set in reach of the same street on the lawn west

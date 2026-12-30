@@ -39,3 +39,13 @@ Compare the canopy in the [outbound flight](https://www.bilibili.com/video/BV1nP
 [The walk test](../tests/estate-woods.cjs) covers 195.39 m from Fifth to the seat and apron and back to 绿怡东路. Full Chromium and compact touch WebKit both kept the same walker over 753 steps with a maximum vertical change of 7.32 cm. [The surface checks](../tests/qianse-south.test.mjs) check the paving vertices, planting and diagonal clearance.
 
 In the same 1032 × 632 compact view across the opening the scene went from 879 to 880 draw calls and from 2,207,127 to 2,215,135 submitted triangles, including a shadow refresh. Looking west along 七街 from above, counts went from 943 to 944 calls and from 2,886,637 to 2,897,282 triangles. These figures include the other changes on 绿怡东路 and in E区.
+
+## Upper windows on the north side of 七街
+
+[Look up between the two entrances](../index.html#survey/171/-66/0/29/58/1.7) on the second broad villa from the west. A pale shade projects farther over its middle windows than over either end.
+
+In [Andy’s May 2022 flight](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=14), follow the four red roofs above the orange parked car. Compare 00:12.6, 00:14, 00:14.4 and 00:15 before the caption covers the row at 00:16–00:17. The dark band on the first house, staggered pale bands on the second and shorter run on the third sit below the eaves. The [side covers](garden-seventh-covers.md) between the houses provide a separate reference for height. The fourth house has a white roof patch, but the images do not resolve a comparable projecting shade there.
+
+The [model](../garden-seventh-covers.js) interprets these bands as six sloping awnings. Their split points, projection of 0.55–1.24 m, folds and colours are estimates. The upper edge of each meets the wall. Both profiles reuse the double-sided white material with 42 additional triangles in total. The desktop street view held at 1,040 draw calls with a shadow refresh.
+
+[Geometry checks](../tests/garden-seventh-covers.test.mjs) verify the slope and limits of the awnings. In [the walking test](../tests/estate-sixth.cjs), desktop Chromium and touch WebKit completed a 277.50 m continuous loop through the west lane and 六街, then checked 208 individual approaches. Both profiles reported a maximum step of 3.04 cm and no WebGL errors.

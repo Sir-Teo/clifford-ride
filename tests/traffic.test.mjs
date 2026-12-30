@@ -125,3 +125,18 @@ test('a rider waits outside a nearly flush bumper while the driver clears the cr
     }
   }
 });
+
+test('distant vehicles skip heading reads while rotated bumper corners still push out',()=>{
+  for(const bus of [false,true]){
+    const length=bus?5.7:2.6,width=bus?1.6:1.3;
+    const radius=Math.hypot(length,width);
+    let reads=0;
+    const car={x:0,z:0,bus,get h(){reads++;return Math.atan2(length,width)}};
+    assert.equal(vehicleContact(radius+.00001,0,car),null);
+    assert.equal(reads,0);
+    // Rotate the long diagonal onto the x axis. An axis-aligned test
+    // using the half-length alone would lose this corner.
+    const contact=vehicleContact(radius-.00001,0,car);
+    assert.ok(contact&&Math.hypot(...contact)>radius-.00001);
+  }
+});

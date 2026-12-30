@@ -197,3 +197,16 @@ On the same route, the [comparison](../tests/canopy-drive.cjs) forced the refere
 The [instance renderer](../instance-view.js) shares one buffer between the camera and the sun. Rows that only cast a shadow come last, so any such row keeps the entire shadow draw. Otherwise the shadow pass stops at the last sphere intersecting the light's view. On phones the scan waits until the shadow map actually refreshes. This preserves the order of visible vehicles and their picking data.
 
 Run `QUALITY=full RANGE=casters node tests/traffic-range.cjs` and `WEBKIT=1 RANGE=casters node tests/traffic-range.cjs`. The reference draws the same shared rows without shortening the shadow pass. All pixels matched in ten views per browser. Across the ten views the full profile saved 80,917 of about 50.6 million submitted triangles and 16 draws. The compact profile saved 1,656 of about 10.7 million triangles, all in the high view. The nine lower phone views showed no triangle savings. [The frustum check](../tests/street-frame.test.mjs) separately compares both passes to Three.js while turning through 48 headings.
+
+### Walking up to a car
+
+The walker first compares squared distances with the radius through the bumper corners. Only nearby vehicles need a rotation into local coordinates. Walls, trees and lamps use the same early rejection before calculating the distance needed to slide along them. The [corner test](../tests/traffic.test.mjs) turns a bus and a car so the corner reaches beyond the vehicle's half-length.
+
+For the comparison with 6bd39a8, each browser ran the two slide functions in the same scene with the same traffic poses. The sample covered ten positions per ground bay, including the centre, doors, a bumper and points outside the body. All 84,910 returned coordinate pairs matched exactly on each profile.
+
+| Profile | Active traffic | Sine and cosine calls before | After | Distance calls using Math.hypot before | After |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Chromium desktop | 30 | 5,549,936 | 131,030 | 813,885 | 66,423 |
+| Touch WebKit | 14 | 2,832,816 | 130,760 | 761,342 | 66,446 |
+
+These are operation counts for contact resolution. Frame rate also depends on rendering, traffic and device speed.

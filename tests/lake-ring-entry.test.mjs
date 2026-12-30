@@ -49,3 +49,25 @@ test('the apron has two distinct lids, diagonal cone bands and a clear walk behi
   }
   for(const [x,z,w,d] of solids)assert.ok(Math.abs(z-864.55)>d/2+.42);
 });
+
+test('the western marker is narrower with a high numeral and the car nose clears the plate',()=>{
+  const panels={},obstacles=[],plates=[];
+  ringFurniture({ground:W.ground,lin:W.lin,buf:m=>panels[m]??=new W.Buf(),
+    box:(...a)=>plates.push(a),solid:(...a)=>obstacles.push(a),cyl(){}});
+  const [west,east]=plates.filter(a=>a[5]===.42);
+  assert.ok(west[4]<east[4]);
+  for(const [,x,,z,w] of [west,east])assert.equal(obstacles.find(q=>q[0]===x&&q[1]===z)[2],w);
+  const {plain,white}=panels;
+  assert.ok(plain.ni/3<=16);
+  let numeral=0,nose=false;
+  for(let i=0;i<plain.nv*3;i+=3){
+    const [x,y,z]=plain.P.subarray(i,i+3);
+    if(x<275&&y>west[2]+.2){
+      assert.ok(Math.abs(x-west[1])<west[4]/2&&z>west[3]+west[6]/2);
+      numeral++;
+    }
+  }
+  assert.ok(numeral>=12);
+  for(let i=0;i<white.nv*3;i+=3)if(white.P[i]>285.23+.385)nose=true;
+  assert.ok(nose);
+});

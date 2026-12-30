@@ -11,6 +11,25 @@ export function seventhCovers({buf,lin},{x,z,rowPlan:{column}},eave,a,b){
   const spec=covers[column];
   if(!spec)return;
   const [drop,left,right,rim]=spec;
+  // Top-floor sunshades facing 七街, separate from the covers between
+  // villas. The second house has the deepest projecting centre panel.
+  const shades=buf('white',x,z),wall=z+b-.02;
+  const panels=[
+    [[-4.5,0,5,.75]],
+    [[-7.85,-4.8,1,.55],[-4.75,.06,4,1.24],[.12,4.7,1,.82]],
+    [[-7.73,-4.43,1,.59],[-4.38,.04,3,.83]]
+  ][column];
+  for(const [start,end,count,d] of panels){
+    const h=eave-.64,front=wall+d,y=h-.2*d;
+    const panel=(a,b,c,e,n,col)=>shades.quad(a,b,c,e,n,uv,lin(col));
+    for(let i=0;i<count;i++){
+      const a=x+start+(end-start)*i/count,r=x+start+(end-start)*(i+1)/count;
+      panel([a,h,wall],[a,y,front],[r,y,front],[r,h,wall],[0,.981,.196],
+        !column?(i%2?'#75887c':'#9eaea5'):i%2?'#d4d9cc':'#f0eee3');
+    }
+    const l=x+start,r=x+end;
+    panel([l,y-.12,front],[r,y-.12,front],[r,y,front],[l,y,front],[0,0,1],'#edeade');
+  }
   const mid=x+19.05/2,l=x+a-.028,r=2*mid-l;
   const top=eave-drop,low=top-.146,south=z+b-.03;
   const metal=buf('metal',mid,z+3),frame=lin(rim);

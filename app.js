@@ -2097,8 +2097,10 @@ function slide(x,z){
   }
   for(const [a,b,c,d] of wallH.get(x,z,emptyContacts)){
     const u=c-a,v=d-b,t=clamp(((x-a)*u+(z-b)*v)/(u*u+v*v||1),0,1);
-    const dx=x-a-t*u,dz=z-b-t*v,r=Math.hypot(dx,dz);
-    if(r<.285&&r>0){
+    const dx=x-a-t*u,dz=z-b-t*v;
+    if(dx*dx+dz*dz>=.285**2)continue;
+    const r=Math.hypot(dx,dz);
+    if(r>0){
       x+=dx*(.285/r-1);
       z+=dz*(.285/r-1);
     }
@@ -2106,10 +2108,11 @@ function slide(x,z){
   for(const p of thingH.get(x,z,emptyContacts)){
     const dx=x-p.x,dz=z-p.z;
     if(p.k===4){
+      const width=1.14,length=p.halfLength??2.49;
+      if(dx*dx+dz*dz>length*length+width*width)continue;
       const c=Math.cos(p.s),s=Math.sin(p.s),u=dx*c-dz*s,v=dx*s+dz*c;
       // Round the clearance around bumpers so a diagonal approach can
       // slide along the end of the car instead of catching its corner.
-      const width=1.14,length=p.halfLength??2.49;
       const du=u-clamp(u,.31-width,width-.31),dv=v-clamp(v,.31-length,length-.31);
       const r=Math.hypot(du,dv);
       if(r>0&&r<.31){
@@ -2120,8 +2123,10 @@ function slide(x,z){
         else{x+=b*s;z+=b*c}
       }
     }else{
-      const r=Math.hypot(dx,dz),min=p.k===3?.4:.5;
-      if(r<min&&r>0){x+=dx*(min/r-1);z+=dz*(min/r-1)}
+      const min=p.k===3?.4:.5;
+      if(dx*dx+dz*dz>=min*min)continue;
+      const r=Math.hypot(dx,dz);
+      if(r>0){x+=dx*(min/r-1);z+=dz*(min/r-1)}
     }
   }
   if(W.inWater(x,z)&&!onPier(x,z)&&!(player.on?.e<.5))return [player.x,player.z];

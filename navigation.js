@@ -308,9 +308,13 @@ export function queueSpeed(f,other,hx,hz,water=0){
 // Resolve the shortest penetration of a bike point into a vehicle's padded
 // rectangle. A nose or tail contact should not throw the rider sideways.
 export function vehicleContact(x,z,car) {
-  const s=Math.sin(car.h), c=Math.cos(car.h), dx=x-car.x, dz=z-car.z;
-  const along=dx*s+dz*c, across=dx*c-dz*s;
+  const dx=x-car.x,dz=z-car.z;
   const halfLength=car.bus?5.7:2.6, halfWidth=car.bus?1.6:1.3;
+  // The whole fleet participates in each walking step. Only rotate
+  // points inside the circle through the padded bumper corners.
+  if(dx*dx+dz*dz>halfLength*halfLength+halfWidth*halfWidth)return null;
+  const s=Math.sin(car.h),c=Math.cos(car.h);
+  const along=dx*s+dz*c, across=dx*c-dz*s;
   if(Math.abs(along)>=halfLength || Math.abs(across)>=halfWidth)return null;
   const side=Math.sign(across||1)*halfWidth-across;
   const end=Math.sign(along||1)*halfLength-along;
