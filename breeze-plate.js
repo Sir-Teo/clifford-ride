@@ -3,27 +3,37 @@ import {corner} from './breeze-kerb.js';
 
 const [x,z]=corner(25.63,12.86);
 const yaw=-Math.PI/2+Math.atan2(.8,148.9);
-const blue='#3187c6',white='#e3edf6';
+const blue='#58a4c4',white='#e7e5e2';
 function lettering(g,w,h){
   g.save();
   g.scale(w/984,h/300);
   g.fillStyle=blue;g.fillRect(0,0,984,300);
   g.fillStyle=white;g.fillRect(0,205,984,95);
+  // The glazed edge is visible at left and under the cream band.
+  g.fillStyle='#24596d';g.fillRect(0,203,984,2);
+  g.fillStyle='#b9c8c8';g.fillRect(0,0,2,300);g.fillRect(0,297,984,3);
+  g.fillStyle=white;
   g.textBaseline='middle';g.textAlign='center';
   const text=(s,u,v,size,stretch,face='sans-serif')=>{
     g.font='500 '+size+'px '+face;
     g.fillText(s,u,v,stretch);
   };
+  g.shadowColor='rgba(0,28,42,.37)';
+  g.shadowOffsetX=w/740;g.shadowOffsetY=h/175;
   text('祈 福 迎 风 中 街',492,83,107,788);
   text('QIFU   YINGFENG   ZHONGJIE',492,170,53,784,'Arial,sans-serif');
+  g.shadowColor='transparent';
+  // In the photograph each lower Chinese line spans roughly a quarter
+  // of the board, with a much narrower romanisation centred below.
   for(const s of [-1,1]){
-    g.fillStyle='#104766';
-    text('晋　景　路',492+s*217,234,41,274);
-    text('JINJING  LU',492+s*217,278,25,202,'monospace');
+    g.fillStyle='#205673';
+    text('晋　　景　　路',492+s*228,236,39,258);
+    text('JINJING  LU',492+s*228,276,25,158,'monospace');
     g.save();g.translate(492+s*433,252);g.scale(s,1);
-    g.fillStyle=blue;g.beginPath();g.arc(0,0,35,0,Math.PI*2);g.fill();
+    g.beginPath();g.arc(0,0,36,0,Math.PI*2);g.fill();
+    g.fillStyle=blue;g.beginPath();g.arc(0,0,33.8,0,Math.PI*2);g.fill();
     g.fillStyle=white;g.beginPath();
-    for(const [u,v] of [[-27,-8],[5,-8],[5,-18],[27,0],[5,18],[5,8],[-27,8]])g.lineTo(u,v);
+    for(const [u,v] of [[-29,-8],[2,-8],[2,-17],[29,0],[2,17],[2,8],[-29,8]])g.lineTo(u,v);
     g.closePath();g.fill();g.restore();
   }
   g.restore();
@@ -62,11 +72,11 @@ export function breezePlate({ground,box,solid,sign,buf,lin}){
   }
   solid(x,z,.192,.17,yaw);
   const face=sign('',x+Math.sin(yaw)*.058,y+2.604,z+Math.cos(yaw)*.058,yaw,2.85,.869,
-    {draw:lettering,streetPlate:true,pixelsPerMetre:238,glow:.16,day:0});
-  // The west-facing enamel receives full sun. Attenuate only its reflected
-  // light, keeping the lettering and arrows readable in the night pass.
+    {draw:lettering,streetPlate:true,pixelsPerMetre:238,glow:.16,day:.31});
+  // Sunlight can hit this enamel directly or through the palm canopy.
+  // Use the same face for diffuse daylight fill and night reflection.
   if(face?.material){
     face.material.roughness=1;
-    face.material.color.setScalar(.32);
+    face.material.color.setScalar(.275);
   }
 }

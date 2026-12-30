@@ -115,7 +115,7 @@ test('both halves of the 福怡路 zebra now join across the island without plan
   for(const z of [74.8,78.6])assert.equal(schoolLift(-485,z),0);
 });
 
-for(const compact of [true,false])test('all tyres, six lid decals and full grate conform to the road in '+(compact?'compact':'full'),()=>{
+for(const compact of [true,false])test('tyres, ironwork and Photo 3 crossing panels fit their surfaces in '+(compact?'compact':'full'),()=>{
   const X=[],Z=[],scene=new T.Scene();
   for(const [x,z,,s] of D.fuyiSchool.cars)for(const u of [-.93,.93])for(const v of [-1.65,1.65]){
     X.push(.1*x+u*Math.cos(s/100)+v*Math.sin(s/100));
@@ -128,6 +128,19 @@ for(const compact of [true,false])test('all tyres, six lid decals and full grate
     assert.equal(schoolLift(X[i],Z[i]),.147);
     assert.ok(Math.abs(y-W.ground(X[i],Z[i])-.147)<.016);
   }
+  // The two red groups must stay on the pavement, clear of the
+  // automatic tactile tiles and the unpainted gap facing the zebra.
+  const paving=scene.children.filter(t=>t.material===W.mats.pave||t.material===W.mats.lane);
+  const sample=z=>new T.Raycaster(new T.Vector3(-482.85,30,z),new T.Vector3(0,-1,0))
+    .intersectObjects(paving,false);
+  for(const start of [73.73,77.77])for(let j=0;j<3;j++){
+    const z=start+j*.48+.251,hits=sample(z);
+    const lid=hits[0],walk=hits.find(t=>t.object.material===W.mats.pave);
+    assert.equal(lid.object.material,W.mats.lane);
+    assert.ok(walk&&lid.point.y-walk.point.y>.002&&lid.point.y-walk.point.y<.017);
+    assert.equal(roadLift(roadH,-482.85,z,W.roadY),.26);
+  }
+  for(const z of [75.26,76.7,77.72])assert.equal(sample(z)[0].object.material,W.mats.pave);
   const [a,b,tx,tz]=W.at(west,194.995);
   let walkway=0,hatch=0;
   for(const {geometry:g,material:m} of scene.children){

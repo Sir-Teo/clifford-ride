@@ -387,7 +387,7 @@ import {prepareRollingWheels,movingPose} from './wheels.js';
 import {neighbourhoodSound} from './neighbourhood-sound.js';
 import {trafficSound,roadNoise,driveSound} from './traffic-sound.js';
 import {lawnPlay} from './school-lawn-play.js';
-import {coverRoads,coverCount} from './ground-cover.js';
+import {coverRoads,coverLayer,leafMargin,grassMargin} from './ground-cover.js';
 import {driveClearance,indexWall} from './drive-clearance.js';
 import {carAccess,seatPath,indexCar,parkedContact} from './car-access.js';
 import {makePlayerCar} from './player-car.js';
@@ -1656,9 +1656,22 @@ function gCell(i,j){const k=i+','+j;let c=gCells.get(k);if(c)return c;
   for(const[a,b,R0]of near){if(Math.abs(segmentDistance(i*4+2,j*4+2,a,b)-R0.w/2)>3.5)continue;const dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz)||1,m=((i*4+2-a[0])*dx+(j*4+2-a[1])*dz)/L;for(const e of[-1,1])for(let n=0;n<(reduced?36:130);n++){const t=m+(r()-.5)*6,o=R0.w/2-.03-r()*r()*.55,x=a[0]+dx/L*t-dz/L*o*e,z=a[1]+dz/L*t+dx/L*o*e;if(noLitter(x,z)||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||W.tunnel?.clear(x,z)||onGateApron(x,z)||W.fuhuaJunction&&inJunction(x,z)||t<0||t>L||x<i*4||x>=i*4+4||z<j*4||z>=j*4+4||Math.sin(x*.21+z*.37)+Math.sin(z*.13-x*.29)<r()*1.1-.55)continue;let ok=true;for(const[p,q,R1]of near)if(R1!==R0&&segmentDistance(x,z,p,q)<R1.w/2+.1){ok=false;break}if(!ok)continue;
     mx.compose(v0.set(x,surf(x,z)+.012+r()*.02,z),q0.setFromEuler(e0.set((r()-.5)*.8,r()*6.28,(r()-.5)*.8)),v1.setScalar(1+r()*1.1)).toArray(l,l.length);const k=r();lc.push(...(k<.4?[.3,.17,.045]:k<.75?[.5,.33,.06]:k<.9?[.16,.09,.035]:[.2,.24,.05]))}}
   c={g:Float32Array.from(g),gc:Float32Array.from(gc),l:Float32Array.from(l),lc:Float32Array.from(lc)};gCells.set(k,c);if(gCells.size>(compact?220:900))gCells.delete(gCells.keys().next().value);return c}
-let gx=1e9,gz=1e9;function doTurf(x,z){if(Math.hypot(x-gx,z-gz)<2)return;gx=x;gz=z;let a=0,b=0;const R0=Math.ceil(GR/4),ci=Math.floor(x/4),cj=Math.floor(z/4),L0=[];for(let i=-R0;i<=R0;i++)for(let j=-R0;j<=R0;j++){const d=Math.hypot((ci+i+.5)*4-x,(cj+j+.5)*4-z);if(d<GR)L0.push([d,ci+i,cj+j])}L0.sort((p,q)=>p[0]-q[0]);
-  for(const[,i,j]of L0){const c=gCell(i,j),n=c.gc.length/3,m=c.lc.length/3;if(a+n<=GN){turf.instanceMatrix.array.set(c.g,a*16);turf.instanceColor.array.set(c.gc,a*3);a+=n}if(b+m<=LN){litter.instanceMatrix.array.set(c.l,b*16);litter.instanceColor.array.set(c.lc,b*3);b+=m}}
-  coverCount(turf,a);coverCount(litter,b);
+const blades=coverLayer(turf,grassMargin),fallen=coverLayer(litter,leafMargin);
+let gx=1e9,gz=1e9;
+function doTurf(x,z){
+  if(Math.hypot(x-gx,z-gz)<2)return;
+  gx=x;gz=z;
+  const R0=Math.ceil(GR/4),ci=Math.floor(x/4),cj=Math.floor(z/4),cells=[];
+  for(let i=-R0;i<=R0;i++)for(let j=-R0;j<=R0;j++){
+    const d=Math.hypot((ci+i+.5)*4-x,(cj+j+.5)*4-z);
+    if(d<GR)cells.push([d,ci+i,cj+j]);
+  }
+  cells.sort((p,q)=>p[0]-q[0]);
+  blades.reset();fallen.reset();
+  for(const [,i,j] of cells){
+    const c=gCell(i,j);
+    blades.add(c.g,c.gc);fallen.add(c.l,c.lc);
+  }
 }
 const layer=(o,parts,near,far,cast,max)=>{
   o.bounds??=bandBounds(o.a);
@@ -1703,6 +1716,7 @@ S.onBeforeRender=(_renderer,_scene,camera)=>{
   }
   treeView.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   sun.shadow.updateMatrices(sun);
+  if(turf.visible){blades.draw(treeView);fallen.draw(treeView)}
   for(const batch of trafficBatches)batch.update(treeView,sun.shadow.getFrustum());
   // In Three r170 the scene callback runs one frame counter increment
   // before mesh callbacks. Both passes can use the same opaque panels.

@@ -1,6 +1,6 @@
 // East-facing letter bed and the bank viewed from across the canal.
 // See docs/water-club.md for the night photograph and alignment.
-import {MeshStandardMaterial,Vector3,DoubleSide,SphereGeometry,Matrix4} from './lib/three.module.min.js';
+import {MeshStandardMaterial,Vector3,DoubleSide,SphereGeometry} from './lib/three.module.min.js';
 
 const tau=2*Math.PI,brass='#986144',gold='#ffcf68',cyan='#0675dc';
 export function canalName({box,sign}){
@@ -62,16 +62,39 @@ function rainbowBow({buf,lin,compact}){
   }
 }
 
+// Photo 1 shows a golden web around each lamp. Negative U identifies
+// the four shells inside the existing light batch. Fade the weave before
+// individual strands get too small to sample in the view across the pool.
+function lanterns(s){
+  const varying='varying vec2 canalUV;\n';
+  s.vertexShader=varying+s.vertexShader.replace('#include <begin_vertex>',
+    '#include <begin_vertex>\n canalUV=uv;');
+  s.fragmentShader=varying+s.fragmentShader.replace('#include <emissivemap_fragment>',`
+    #include <emissivemap_fragment>
+    if(canalUV.x<-.5){
+      vec2 p=canalUV*vec2(13.,8.);
+      vec2 mesh=vec2(p.x+p.y,p.x-p.y);
+      mesh+=.18*sin(mesh.yx*6.2831853);
+      vec2 d=abs(fract(mesh)-.5);
+      float wire=1.-smoothstep(.07,.17,min(d.x,d.y));
+      float knot=1.-smoothstep(.07,.23,length(d));
+      float detail=1.-smoothstep(.3,1.,length(fwidth(p)));
+      diffuseColor.rgb*=mix(.68,.12+.54*wire+1.7*knot,detail);
+    }
+    totalEmissiveRadiance*=diffuseColor.rgb;
+  `);
+}
+
 export function canalBank(env,{canal,expanded,strip,surface}){
-  const {mats,night,ball,beam,cyl}=env;
+  const {mats,night,beam,cyl}=env;
   const lamps=mats.canalLight=new MeshStandardMaterial({side:DoubleSide,vertexColors:true,emissive:0xffffff,emissiveIntensity:0});
-  lamps.onBeforeCompile=s=>{
+  lamps.onBeforeCompile=lanterns;
+  const stone=mats.canalStone=new MeshStandardMaterial({side:DoubleSide,vertexColors:true,
+    roughness:.52,emissive:0xffd296,emissiveIntensity:0});
+  stone.onBeforeCompile=s=>{
     s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',
       '#include <emissivemap_fragment>\n totalEmissiveRadiance*=diffuseColor.rgb;');
   };
-  const stone=mats.canalStone=new MeshStandardMaterial({side:DoubleSide,vertexColors:true,
-    roughness:.52,emissive:0xffd296,emissiveIntensity:0});
-  stone.onBeforeCompile=lamps.onBeforeCompile;
   night?.push([stone,.225],[lamps,1.82]);
   // Follow each existing riser and stop at the high parapet.
   for(let j=0;j<3;j++){
@@ -120,7 +143,8 @@ export function canalBank(env,{canal,expanded,strip,surface}){
     }
   }
   // Two pairs of wire globes on curling bronze stems.
-  const globe=env.compact&&env.put&&new SphereGeometry(.245,7,5);
+  const globe=new SphereGeometry(.245,9,5);
+  const {position,normal,uv}=globe.attributes,tint=env.lin('#ffcb54');
   const turns=env.compact?11:19;
   for(const j of [4,7]){
     const [x,z]=face[j];
@@ -136,8 +160,13 @@ export function canalBank(env,{canal,expanded,strip,surface}){
       }
       const q=[stem,d>0?36.07:36.4,z+d*(d>0?.75:.31)];
       line(p,q,.048);
-      if(globe)env.put('canalLight',globe,new Matrix4().makeTranslation(...q),gold);
-      else ball('canalLight',...q,.245,gold);
+      const b=env.buf('canalLight',stem,q[2]),base=b.nv;
+      for(let i=0;i<position.count;i++){
+        b.v(stem+position.getX(i),q[1]+position.getY(i),q[2]+position.getZ(i),
+          normal.getX(i),normal.getY(i),normal.getZ(i),uv.getX(i)-2,uv.getY(i),...tint);
+      }
+      for(let i=0;i<globe.index.count;i+=3)b.tri(base+globe.index.getX(i),
+        base+globe.index.getX(i+1),base+globe.index.getX(i+2));
     }
   }
   // Two raised beds return around the lookout. Their east sides

@@ -139,3 +139,18 @@ The street HUD needs a yes or no answer. It now stops at the first reachable car
 | Touch WebKit, cycling through positions | 31 | 20 |
 
 These local timings cover only the lookup. Each case uses seven samples after two warm-ups with alternating order, fixed traffic and a paused animation loop. Timing varies with machine load.
+
+### Grass and leaves along a drive
+
+The [ground cover renderer](../ground-cover.js) checks each group of plants against the camera using its actual positions. Leaves piled along a kerb can extend beyond the four-metre cell that generated them. The bounds include the largest tilted leaf and the wind displacement of the grass tips. The same distance order and capacity limits still decide which plants belong to a street. These plants receive shadows and never cast them.
+
+Turning or opening the lens appends newly revealed groups. Until the next two-metre refresh the game retains the groups already drawn. This costs a few extra triangles during a turn and avoids repeatedly uploading a long row of plants as one edge of the view changes. A first version that repacked every frame increased full-profile upload requests on the west drive from 173,646 rows to 248,266. Appending brought that figure down to 119,644.
+
+Run `node tests/cover-motion.cjs` with the local server to compare 700 camera positions per profile, including a west drive, turn, tilt, pause and park approach. The [trace](../tests/cover-motion.cjs) counts requested matrix and colour rows and the corresponding grass and leaf triangles. It assumes each frame consumes its pending ranges. It does not measure frame rate.
+
+| Profile | Original rows | New rows | Original triangles | New triangles |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium full | 622,817 | 429,550 | 225,958,456 | 144,449,504 |
+| WebKit compact | 27,780 | 13,384 | 11,114,056 | 4,583,760 |
+
+For the pixel comparison, run `RANGE=cover QUALITY=full node tests/traffic-range.cjs` and `WEBKIT=1 RANGE=cover node tests/traffic-range.cjs`. Each camera starts with a narrow lens and widens without moving the player. All 13 views per profile matched the uncropped planting pass pixel for pixel, including the [福怡路 crossing](fuyi-school.md), [迎风中街](breeze-plate.md) and [倚云居](yiyun-street.md). Across the 13 frames the full renderer submitted 785,764 fewer triangles and compact submitted 49,168 fewer. The [canal lamps](club-canal-lights.md), crossing, sign and rendering changes together added 1,341 bytes to the gzip-compressed app and shared chunk. Compressed world data remained at 841,318 bytes.

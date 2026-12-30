@@ -169,7 +169,7 @@ test('the 迎风中街 plate faces the street with opposing 晋景路 arrows, cl
   }
 });
 
-test('the west plate diffuses direct sun without dimming the night lettering',()=>{
+test('the shaded west plate keeps its turquoise face and softer night reflection',()=>{
   const material=new T.MeshStandardMaterial(),colours=[];
   let options;
   breezePlate({ground:W.ground,lin:W.lin,buf:()=>new W.Buf(),box(){},solid(){},sign(...args){
@@ -180,10 +180,32 @@ test('the west plate diffuses direct sun without dimming the night lettering',()
   options.draw(pen,678,207);
   const [blue,letter]=colours;
   assert.ok(blue.b>blue.g&&blue.g>blue.r);
-  assert.ok(letter.g>blue.g*3);
+  const luminance=c=>.2126*c.r+.7152*c.g+.0722*c.b;
+  assert.ok(luminance(letter)>2.4*luminance(blue));
+  assert.ok(blue.g>blue.b*.6&&blue.r<blue.g*.35);
   assert.ok(material.roughness>=.95&&material.color.g>=.25&&material.color.g<.4);
-  assert.ok(options.day===0&&options.glow>=.12&&options.glow<.2);
+  assert.ok(options.day>=.26&&options.day<=.36);
+  assert.equal(options.glow,.16);
   material.dispose();
+});
+
+test('the two 晋景路 captions spread across the cream band outside the folded collar',()=>{
+  const o=signs.find(s=>s[5]===2.85&&s[7]?.streetPlate)[7];
+  const captions=[],rings=[];
+  o.draw({save(){},restore(){},translate(){},fillRect(){},beginPath(){},lineTo(){},fill(){},closePath(){},scale(){},
+    fillText:(word,x,y,w)=>{if(y>205)captions.push([word,x,y,w])},
+    arc:(x,y,r)=>rings.push(r)},984,300);
+  assert.equal(captions.length,4);
+  for(let i=0;i<2;i++){
+    const [zh,x,y,w]=captions[2*i],side=i?1:-1;
+    const [,u,v,width]=captions[2*i+1];
+    assert.ok(Math.abs(x-(i?721:263))<4);
+    assert.ok(Math.abs(y-236)<4&&w>=245&&w<=270);
+    assert.equal(zh.split('　　').join(''),'晋景路');
+    assert.ok(side*(x-492)-w/2>45);
+    assert.ok(u===x&&v>y&&width<.7*w);
+  }
+  assert.deepEqual(rings,[36,33.8,36,33.8]);
 });
 
 test('both zebra landings meet the pavement without a step down to grass',()=>{

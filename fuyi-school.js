@@ -166,6 +166,19 @@ export function schoolPaving({buf,ground,lin,mats},r,surface){
   const landing=(x,z)=>p(x,z,.263);
   quad('pave',landing(-486.23,78.31),landing(-483.63,78.31),
     landing(-483.63,75.09),landing(-486.23,75.09),slab);
+  // Photo 3. The darker red groups flank a pale strip between the
+  // zebras. Fit them to the eastern footway, behind the yellow tiles.
+  // The north end needs 8 mm extra clearance over the compact mesh.
+  const frame=lin('#776159'),reds=['#ba7970','#c5857e','#b68279'].map(c=>lin(c));
+  for(const [z,h] of [[73.73,.271],[77.77,.264]]){
+    const panel=(x,X,a,b,H,c)=>quad('lane',p(x,b,H),p(X,b,H),p(X,a,H),p(x,a,H),c);
+    panel(-483.37,-482.38,z,z+1.47,h,frame);
+    for(let j=0;j<3;j++){
+      const a=z+j*.48+.024;
+      panel(-483.347,-482.403,a,a+.456,h+.004,reds[j]);
+      panel(-482.52,-482.478,a+.177,a+.277,h+.008,frame);
+    }
+  }
   for(let i=0;i<14;i++){
     const x=left+(right-left)*i/14,X=left+(right-left)*(i+1)/14;
     const a=(x,t)=>p(x,top+(edge(x)-top)*t,.147);

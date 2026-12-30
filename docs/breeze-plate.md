@@ -17,11 +17,23 @@ At the zebra, an 8 cm gap between the pavement and the walking surface caused a 
 
 Four continuous round trips passed on compact WebKit (360 × 780) and four on full Chromium (1060 × 642). Each started on the western pavement, crossed the zebra, passed the post and entered the southern garden through a different gap between the bollards before returning on foot. The largest step was 9.67 cm at the eastern road edge and WebGL reported no errors. Looking south from the eastern landing, the complete scene used 975,622 triangles and 293 calls on compact and 4,679,400 triangles and 632 calls on full. The plate uses six boxes, 24 folded panels and one generated sign face, about 1.6 kB gzipped. No photo or separate texture downloads are required.
 
-## Daylight and night
+## Letter spacing and shade
 
-In direct sunlight the original pale face almost disappeared behind the white lettering. The [plate](../breeze-plate.js) now has a matte finish and a deeper blue, with slightly larger secondary text. Only this face changes. It retains a faint [night reflection](../index.html?time=night#survey/-1106.68/354.7/113/31/47/1.21) for legibility. The supplied picture shows daylight, so the night brightness is an estimate.
+Photo 2 gives a more reliable reference for the lettering than the distant street views. Mapping the four visible corners to the existing 984 × 300 drawing places the two arrow centres near (58, 251) and (922, 255). The centres of 晋, 景 and 路 fall near x 150, 263 and 374 on the left, and 611, 721 and 826 on the right. The two captions now have wide Chinese spacing and a shorter Latin line underneath. Each arrow sits inside a fine dark rim. Small shadows beneath the upper lettering and a pale edge under the strip approximate the photographed relief.
 
-At the first camera above, a representative background pixel in the 720 × 444 compact daylight render changed from RGB (193, 228, 230) to (55, 126, 161). The equivalent sample in the supplied image is about (54, 135, 156). These are samples from the lower third of the brightness distribution within the blue area. Full Chromium and compact touch WebKit showed the lettering and arrows by day and at night. The daylight and night treatments of the lettering are unchanged in the subsequent post revision.
+I rechecked the three May 2017 Baidu views linked above. The parked row, crossing, palms and roof frames agree with the setting. None establishes the exact post position or date. The [aerial near the bays](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227770/427166) and [tower photograph](https://imgs.soufunimg.com/viewimage/house/2011_10/26/gz/1319615888768_000/1400x1050.jpg?t=1) support the surrounding layout. The pole, cars, palms and towers retain their existing positions.
+
+At the [street camera](../index.html#survey/-1106.68/354.7/113/31/47/1.21), the plate fell into deep shade. The face now uses the existing daylight and night material settings separately. A small daylight contribution keeps the turquoise and white visible under the palms. The [night view](../index.html?time=night#survey/-1106.68/354.7/113/31/47/1.21) retains its previous reflection strength. The photograph shows daylight only.
+
+For a repeatable comparison, I sampled the plain blue area to the left of the first character, x 38–108 and y 55–181 on the drawing. The table gives median RGB values from the reference JPEG and daylight screenshots. The readings depend on camera exposure and tone mapping.
+
+| Image | Before | After |
+| --- | --- | --- |
+| Photo 2 | 42, 120, 151 | same reference |
+| Full Chromium, 1100 × 670 | 15, 40, 70 | 48, 123, 152 |
+| Compact touch WebKit, 844 × 390 | 15, 40, 70 | 49, 124, 153 |
+
+Both profiles passed a continuous walk down the pavement past the plate, through the south garden bollards and back. I checked daylight, dusk and night views with no WebGL errors. At the fixed daylight camera, triangle counts and draw calls were unchanged at 1,960,071 and 307 on full, 860,645 and 275 on compact. The change adds about 220 bytes to the separately gzipped module and reuses the existing canvas dimensions and meshes. All 42 Breeze tests passed, including [the caption, collar, clearances and 31 nearby parking positions](../tests/breeze-kerb.test.mjs).
 
 ## Post and collar
 

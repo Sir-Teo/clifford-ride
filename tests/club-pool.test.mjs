@@ -51,6 +51,7 @@ test('compact trims dry coping while keeping both water areas, barriers and lit 
   for(const name of ['clubWater','canalLight']){
     const a=meshes[name],b=panels[name];
     assert.deepEqual(a.P.subarray(0,3*a.nv),b.P.subarray(0,3*b.nv));
+    assert.deepEqual(a.U.subarray(0,2*a.nv),b.U.subarray(0,2*b.nv));
     assert.deepEqual(a.I.subarray(0,a.ni),b.I.subarray(0,b.ni));
   }
   const areas=[0,0];
@@ -173,6 +174,31 @@ test('both profiles keep the two scripts, rainbow and lit stairs on the western 
     for(const ring of [upperWalk,lowerWalk,canal])for(const [x,z] of ring)
       assert.ok(walls.some(([u,v])=>u===x&&v===z));
   }
+});
+
+test('four woven globes share the canal light batch and sit on the bronze stems',()=>{
+  const {P,U,I,ni}=panels.canalLight;
+  const stems=spans.filter(([m,a,b,w])=>m==='metal'&&w===.048&&b.y>36).map(([,a,b])=>b);
+  assert.equal(stems.length,4);
+  const faces=stems.map(()=>0);
+  for(let i=0;i<ni;i+=3){
+    const ids=I.subarray(i,i+3);
+    if(U[2*ids[0]]>=0){
+      assert.ok(ids.every(j=>U[2*j]>=0));
+      continue;
+    }
+    const lamp=stems.findIndex(p=>Math.abs(P[3*ids[0]+2]-p.z)<.25);
+    assert.notEqual(lamp,-1);
+    const p=stems[lamp];
+    for(const j of ids){
+      assert.ok(U[2*j]<-.5&&U[2*j+1]>=0&&U[2*j+1]<=1);
+      const r=Math.hypot(P[3*j]-p.x,P[3*j+1]-p.y,P[3*j+2]-p.z);
+      assert.ok(Math.abs(r-.245)<.0001);
+    }
+    faces[lamp]++;
+  }
+  assert.ok(faces.every(n=>n>0&&n<=72));
+  assert.equal(mats.canalLight.map,null);
 });
 
 test('three blue and gold fittings hug the curved fascia above water and below the cyan band',()=>{

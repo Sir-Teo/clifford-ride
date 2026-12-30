@@ -6,9 +6,15 @@
 
 The contributed night photograph looks over the dark water toward the mint canopy. From left to right it shows two pairs of globes on bronze curls, a stair cut into the bank, the oval lookout and a lit return with low planting. The rail rises at its ends and bows out at the top. The broad lower curve has a thin warm highlight. The date of the photograph is unknown.
 
-The [flight at 00:47](https://www.bilibili.com/video/BV18R4y1A7tP/?t=47), the [intermediate angle at 00:50](https://www.bilibili.com/video/BV18R4y1A7tP/?t=50) and [00:53](https://www.bilibili.com/video/BV18R4y1A7tP/?t=53) put the two water areas behind the shopping roof. The changing angle separates the round shade, flumes and canal. The flight was published on 9 May 2022. The background is too small to resolve the railing or date the lighting.
+The [Bilibili aerial at 00:50](https://www.bilibili.com/video/BV18R4y1A7tP/?t=50) centres on the mall façade and the buses. Look at the **top edge above the shopping roof**, just left of the white hotel. In the 852 × 480 video, enlarge columns 265–564 and rows 0–94. From left to right, the dark blue bend of the canal, the round mint canopy and the lighter blue pool with coloured slides are visible behind the striped roof. Compare [00:47](https://www.bilibili.com/video/BV18R4y1A7tP/?t=47) and [00:53](https://www.bilibili.com/video/BV18R4y1A7tP/?t=53) as the foreground roof shifts. The flight was published on 9 May 2022. These background views establish the layout but cannot resolve the lamps or railing.
 
 In the [daytime view](https://huacheng.gz-cmc.com/upload/news/image/2023/04/29/1682740625532035653.jpg) from the [29 April 2023 report](https://huacheng.gz-cmc.com/pages/2023/04/29/be07b3ea6210497f82627fdc0530141e.html), follow the dark stepped edge from the silver lookout to a projecting planter. The orange end of an arch rises above it. White pendants hang below the blue crown. The [reverse photograph](https://dimg04.a-ctrip.com/images/1mc6112000te8x82i9314.jpg) shows the whole curve in the background behind the pink birds. Its capture date is unknown.
+
+## Four gold globes
+
+[Look down at the two pairs](../index.html?time=night#survey/770/-788/260/-14/41/4.8) above the blue rim. In the contributed night photograph each lamp has bright gold strands, darker amber gaps and small points of light. Compare the nearer pair against the dark rail with the second pair above the steps. The diagonal weave, spacing and 49 cm diameter are estimates. The date and exact construction of the lamps remain unknown.
+
+The [lamp surfaces](../club-canal.js) carry a pattern in the same batch as the bank lights. It fades to an even colour as the strands become too small to distinguish. Each globe uses 72 triangles in both profiles, down from 396 in full and up from 56 in compact. No texture or additional lighting pass is needed.
 
 ## Three blue and gold fittings
 
@@ -22,6 +28,6 @@ The [three fittings](../club-canal.js) share the bank's light material and add 3
 
 The [two aerial tiles and original alignment](water-club.md#clifford-wonderland-at-night) constrain the canal outline. Two oblique photos leave several metres of uncertainty along the bank. The orange foot sits in the high planter in this model and the yellow end descends to the pool apron. The evidence leaves the width of the promenade and the extent of the recess behind the arch unresolved. The two water boundaries and the streets around them remain continuous. The arch is decorative. Neither photograph establishes a public crossing.
 
-The metal bands reproduce the changing height of the guard. The mesh pitch, pendants, planting species and warm highlights are estimates. The compact version uses four open bands and a 14-segment bow. Both versions use the same lit bank, step positions and planting pockets. The compact pool, including signs and railings, uses 6,933 static triangles and 106 plants. The earlier version used 6,989 triangles and 102 plants. The new elements reuse existing batches and require no new image downloads.
+The metal bands reproduce the changing height of the guard. The mesh pitch, pendants, planting species and warm highlights are estimates. The compact version uses four open bands and a 14-segment bow. Both versions use the same lit bank, step positions and planting pockets. The compact pool, including signs and railings, uses 6,997 static triangles and 106 plants. The new elements reuse existing batches and require no new image downloads.
 
-Run `node --test tests/club-pool.test.mjs` to check the guard profile, both supports, plant positions, water boundaries and geometry budget.
+Run `node --test tests/club-pool.test.mjs` to check the four lamp shells against their stems, the guard profile, both supports, plant positions, water boundaries and geometry budget.

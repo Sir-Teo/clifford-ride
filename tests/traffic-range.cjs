@@ -7,7 +7,7 @@ async function run(){
   const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8793/');
   assert(['127.0.0.1','localhost','[::1]'].includes(url.hostname));
   const phone=!!process.env.WEBKIT,ground=process.env.RANGE==='ground',markings=process.env.RANGE==='markings';
-  const rest=process.env.RANGE==='rest';
+  const rest=process.env.RANGE==='rest',cover=process.env.RANGE==='cover';
   const crowd=process.env.RANGE==='crowd',produce=process.env.RANGE==='produce';
   const screens=process.env.RANGE==='screens',leaves=process.env.RANGE==='leaves';
   const browser=await (phone?webkit:chromium).launch(phone?{}:{
@@ -24,7 +24,13 @@ async function run(){
       let seed=66;
       Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
     });
-    if(rest)await page.route('**/static-range.js',async r=>{
+    if(cover)await page.route('**/ground-cover.js',async r=>{
+      const response=await r.fetch(),source=await response.text();
+      const body=source.replace('function draw(view){','function draw(view){if(window.unlimited)view=null;');
+      assert.notEqual(body,source);
+      await r.fulfill({response,body});
+    });
+    else if(rest)await page.route('**/static-range.js',async r=>{
       const response=await r.fetch(),source=await response.text();
       const body=source.replace('if(selected===revision&&previousLimit===distance)return;',
         'if(!window.unlimited&&selected===revision&&previousLimit===distance){window.reused++;return}');
@@ -59,8 +65,8 @@ async function run(){
       const target=produce?"name==='shopProduce'":"markings.has(name)";
       const body=produce||markings?source.replace('bindRange(mesh,bounds,parts,count,reach);',
         `bindRange(mesh,bounds,parts,count,reach,${target});`)
-        .replace('count,reach=0){','count,reach=0,selected){')
-        .replace('eye=reach&&','eye=!(selected&&window.unlimited)&&reach&&'):
+        .replace('count,reach=0){','count,reach=0,limited){')
+        .replace('eye=reach&&','eye=!(limited&&window.unlimited)&&reach&&'):
         source.replace('eye=reach&&','eye=!window.unlimited&&reach&&');
       assert.notEqual(body,source);
       await r.fulfill({response,body});
@@ -77,7 +83,13 @@ async function run(){
     await page.goto(url.href);
     await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:90000});
     let saved=0;
-    const poses=rest?[
+    const poses=cover?[
+      [-1115,654.1,65,-7,68,1.83],[-1115,654.1,245,-7,68,1.83],
+      [-628,910,0,-4,68,2],[-478,77,273,0,49,1.69],[-1116.3,351.4,89,22,66,1.58],
+      [380,-616.8,266,-9,68,2.5],[380,-616.8,266,-9,24,2.5],
+      [277,872,2,-7,72,2.5],[277,872,180,0,72,2.5],[237,-405,285,-4,65,1.8],
+      [-549,380.8,270,-3,65,1.75],[409,383,0,-2,70,2],[307.65,-135,0,2,67,1.68]
+    ]:rest?[
       [-1115,654.1,65,-7,68,1.83],[-628,910,0,-4,68,2],[-1111,654,305,-9,77,1.9],
       [-640,-326,155,-4,66,2],[-1058,116,88,-5,67,2],[1140,265,90,-4,68,2],
       [380,-616.8,266,-9,68,2.5],[380,-616.8,266,-9,24,2.5],[0,0,0,-63,65,440]
@@ -117,7 +129,7 @@ async function run(){
     ]:[[-398,-808,255,-6,73,2.15],[-445,-786,36,-6,72,2.1],[554,859,344,-4,64,2.06],
       [307.65,-135,0,2,67,1.68],[-1106.68,354.7,113,31,47,1.21],[590,-897,41,30,71,1.7]];
     for(const pose of poses){
-      const stats=await page.evaluate(async({pose:[x,z,hdg,v,fov,h,time=0],crowd,screens,rest})=>{
+      const stats=await page.evaluate(async({pose:[x,z,hdg,v,fov,h,time=0],crowd,screens,rest,cover})=>{
         const W=await import('./world.js');
         const {cam,R,player}=ride,gl=R.getContext();
         if(crowd||screens)ride.setTime(time);
@@ -153,12 +165,18 @@ async function run(){
         const tail=meshes.length?frame():a;
         window.unlimited=false;
         repack();
+        if(cover){
+          // Look through a narrower lens first. Reveal both sides of
+          // the street without rebuilding the distance band in between.
+          cam.fov=fov*.4;cam.updateProjectionMatrix();frame();
+          cam.fov=fov;cam.updateProjectionMatrix();
+        }
         const b=frame();
         let delta=0;
         for(let i=0;i<a.pixels.length;i++)
           if(a.pixels[i]!==b.pixels[i]||tail.pixels[i]!==b.pixels[i])delta++;
         return {reused:window.reused,before:a.triangles,previous:tail.triangles,after:b.triangles,calls:a.calls-b.calls,delta,gl:gl.getError()};
-      },{pose,crowd,screens,rest});
+      },{pose,crowd,screens,rest,cover});
       console.log(pose[0],stats);
       assert.equal(stats.gl,0);
       assert.equal(stats.delta,0);
