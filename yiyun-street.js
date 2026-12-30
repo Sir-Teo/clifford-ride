@@ -1,3 +1,4 @@
+import {scooterRail} from './yiyun-rail.js';
 import {breezePanel} from './breeze-fence.js';
 import {upperDrive} from './yiyun-upper.js';
 // The upper gate, the fire gate and the planted arc leading down to
@@ -220,6 +221,7 @@ export function yiyunStreet(W){
   paving(W);
   upperDrive(W);
   lodge(W);
+  scooterRail(W,mount);
   fire(W);
   return planting(W);
 }

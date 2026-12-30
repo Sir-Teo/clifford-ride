@@ -244,9 +244,24 @@ export function westArcade(env,top){
     solid(x,z,1.38,x===281.6?.98:1.38);
     trees.push({x,z,s:scale,k:0,crown:1,azimuth:x*.37,c:[.9,1.06,.84]});
   }
+  const yellow=lin('#f5bd35'),black=lin(ink);
+  const normals=[[-.991,.132,0],[0,.102,.995],[.991,.132,0],[0,.102,-.995]];
   for(let i=0;i<19;i++){
     const x=i<16?246+i*2.46:285+(i-16)*.5,z=i<16?-747:-746+(i-16)*2.27,y=level(x,z);
-    for(let j=0;j<4;j++)box('plain',x,y-.022+j*.124,z,.4-j*.044,.126,.36-j*.034,j%2?'#f5bd35':ink);
+    // A single tapered divider, with no hidden faces between its bands.
+    const b=env.details?.batch('plain',x,z,env.Buf)??buf('plain',x,z);
+    const ring=j=>[[-1,-1],[-1,1],[1,1],[1,-1]].map(([u,v])=>
+      [x+u*(.2-j*.0165),y-.022+j*.124,z+v*(.18-j*.01275)]);
+    let a=ring(0);
+    for(let j=1;j<=4;j++){
+      const c=ring(j);
+      for(let k=0;k<4;k++){
+        const t=(k+1)%4;
+        b.quad(a[k],a[t],c[t],c[k],normals[k],uv,j%2?black:yellow);
+      }
+      a=c;
+    }
+    b.quad(...a,[0,1,0],uv,yellow);
     solid(x,z,.34,.32);
   }
   for(const z of [-752.6,-749.9,-747.2,-744.5,-741.8])bollard(env,292,z);

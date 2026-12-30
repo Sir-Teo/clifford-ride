@@ -310,6 +310,23 @@ export function queueSpeed(f,other,hx,hz,water=0){
   const dx=other.x-f.x,dz=other.z-f.z;
   const bus=f.bus||other.bus,range=bus?26:16;
   if(Math.abs(dx)>range+1 || Math.abs(dz)>range+1)return Infinity;
+  // The lead vehicle can leave the forward cone while its rear still
+  // blocks the bend. Measure along the shared route through the exit.
+  if(f.plan?.next && (f.r.i===457&&f.plan.next.r.i===459 ||
+      f.r.i===1049&&f.plan.next.r.i===20 || f.r.i===458&&f.dir<0&&f.plan.next.r===f.r)){
+    const p=f.plan,n=p.next,left=(p.exit-f.d)*f.dir;
+    if(left<36){
+      const same=f.r===other.r&&f.dir===other.dir;
+      const ahead=same?(other.d-f.d)*f.dir:
+        n.r===other.r&&n.dir===other.dir&&(other.d-n.d)*n.dir>=0?left+(other.d-n.d)*n.dir:Infinity;
+      if(ahead>0&&ahead<32){
+        // Hold outside the U-turn until the returning tail has cleared.
+        const hold=n.r===f.r&&ahead-left<13?(left-18)*.88:Infinity;
+        const spacing=(f.bus?5.3:2.5)+(other.bus?5.3:2.5)+3.5;
+        return Math.max(0,Math.min(hold,(ahead-spacing-water*1.2)*.8));
+      }
+    }
+  }
   const along=dx*hx+dz*hz;
   if(along<=0 || along>=range || Math.abs(dx*hz-dz*hx)>=1.9 ||
      Math.cos(other.h-f.h)<=.3)return Infinity;

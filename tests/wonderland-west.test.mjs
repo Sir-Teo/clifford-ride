@@ -214,5 +214,7 @@ test('bridge, signs, treeline and bollards leave two continuous lanes to the sph
   assert.match(letters.join(''),/祈祈福福食食街街/);
   assert.ok(letters.includes('5')&&letters.includes('2.2m')&&letters.includes('3'));
   const triangles=pieces.length*12+faces.length*2+posts.reduce((n,c)=>n+4*c[7],0)+words.length*2;
-  assert.ok(triangles<7800,String(triangles));
+  const caps=faces.filter(([m,a,b,c,d,n])=>m==='plain'&&n[1]===1&&Math.abs(d[0]-a[0]-.268)<1e-6);
+  assert.equal(caps.length,19);
+  assert.ok(triangles<7744,String(triangles));
 });

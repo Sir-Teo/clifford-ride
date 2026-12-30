@@ -1,4 +1,5 @@
 import {tianhuCurveBay} from './tianhu-curve.js';
+import {westApproach as atWestTurn,westYield} from './west-turn.js';
 import {haiqingYield} from './haiqing-merge.js';
 import {curveBay,fittedParking} from './curve458.js';
 import {breezeBay} from './breeze-bays.js';
@@ -2000,9 +2001,11 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batc
         if(along>0 && along<18 && (crossingAhead(f,player,fx,fz) || Math.abs(dx*fz-dz*fx)<1.9))
           lim=Math.min(lim,Math.max(0,(along-(f.bus?8:6))*.8));
       }
+      const west=atWestTurn(f);
       const merge=f.r.i===459?f.r.len-f.d<40:f.r.i===458&&f.dir<0&&f.d<40;
       for(const o of veh)if(o!==f&&o.x!=null){
         lim=Math.min(lim,queueSpeed(f,o,fx,fz,water));
+        if(west)lim=Math.min(lim,westYield(f,o));
         if(merge)lim=Math.min(lim,haiqingYield(f,o));
       }
       if(driving.actor)lim=Math.min(lim,driving.speedLimit(f,fx,fz,water));

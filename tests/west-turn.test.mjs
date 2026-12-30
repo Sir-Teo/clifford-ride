@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {westApproach,westYield} from '../west-turn.js';
+
+const side={i:1049},main={i:20,L:{37:100}};
+const vehicle=(r,next,left,v=6)=>({
+  r,dir:1,d:100-left,v,plan:{exit:100,next:{r:next,dir:r===side?1:-1}}
+});
+
+test('west checkpoint excludes distant traffic and the reverse main-road exit',()=>{
+  assert.ok(!westApproach(vehicle(main,main,41)));
+  assert.ok(!westApproach(vehicle(side,main,40)));
+  const away=vehicle(side,main,12);
+  away.plan.next.dir=-1;
+  assert.ok(!westApproach(away));
+  assert.equal(westYield(vehicle(main,side,17),away),Infinity);
+});
+
+test('the incoming driver waits only if the departing driver cannot stop',()=>{
+  const a=vehicle(side,main,24),b=vehicle(main,side,23);
+  assert.ok(westApproach(a)&&westApproach(b));
+  assert.ok(westYield(a,b)<6);
+  assert.equal(westYield(b,a),Infinity);
+  a.d=81;
+  assert.equal(westYield(a,b),Infinity);
+  assert.ok(westYield(b,a)<9);
+  b.d=87;
+  assert.equal(westYield(b,a),Infinity);
+  assert.ok(westYield(a,b)<1);
+});
+
+test('the tail still occupies the turn after changing roads',()=>{
+  for(const [r,target,left] of [[main,side,14],[side,main,18]]){
+    const f=vehicle(r,target,left);
+    const other={r,bend:{r:target}};
+    assert.equal(westYield(f,other),0);
+    other.bend=null;
+    assert.equal(westYield(f,other),Infinity);
+  }
+});
+
+test('a through driver occupies the junction until its rear clears',()=>{
+  const through=vehicle(main,main,8);
+  through.plan.exit=270;
+  const departing=vehicle(side,main,18);
+  for(const d of [92,100,109]){
+    through.d=d;
+    assert.ok(westApproach(through));
+    assert.equal(westYield(departing,through),0);
+  }
+  through.d=115;
+  assert.equal(westYield(departing,through),Infinity);
+});

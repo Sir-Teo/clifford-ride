@@ -1,3 +1,4 @@
+import {northTrailPeople} from './north-trail-people.js';
 import {gateThreePeople} from './gate-three-people.js';
 import {hongfuVisitor} from './hongfu-kiosk.js';
 import {mingwangPeople} from './mingwang-people.js';
@@ -123,5 +124,6 @@ export function estateWalkers(D,colour){
   mingwangPeople(D,add,circuit);
   hongfuVisitor(D,add);
   gateThreePeople(D,add,circuit);
+  if(lake)northTrailPeople(add,circuit);
   return residents;
 }

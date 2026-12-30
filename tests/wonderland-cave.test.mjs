@@ -19,10 +19,16 @@ test('three canopies face the approach above the uninterrupted Gate 3 walk',()=>
   }
   const [plate,x,y,z]=signs[3];
   assert.ok(plate==='90'&&x>266.5&&x<270.7&&z> -753.537&&y<32.2);
-  assert.equal(posts.filter(p=>p[5]>2).length,2);
+  const [,a,h,b]=signs[4];
+  assert.equal(signs[4][0],'88');
+  const [,X,Y,Z,w,H,d]=boxes.find(p=>p[4]===1.4);
+  assert.ok(a>X-w/2&&a<X&&b>Z+d/2&&h>Y&&h<Y+H);
+  const rods=posts.filter(p=>p[5]>2);
+  assert.deepEqual(rods.map(p=>p[1]),[264.4,268.6,X]);
+  assert.ok(boxes.some(p=>p[1]===X&&p[3]>b&&p[2]+p[5]<h&&p[4]>.6));
   for(const [,x,y,z,r] of posts){
     assert.ok(y>W.ground(x,z)+westCourtLift(x,z)+2.1);
     assert.ok(z+r< -752.5);
   }
-  assert.ok(boxes.length*12+posts.reduce((n,p)=>n+p[7]*4,0)+signs.length*2<520);
+  assert.ok(boxes.length*12+posts.reduce((n,p)=>n+p[7]*4,0)+signs.length*2<620);
 });

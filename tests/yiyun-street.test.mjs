@@ -260,3 +260,31 @@ test('the fire gate closes on the slope and its striped rail dips in front of th
   }
   assert.ok(bars[3][0].y<(bars[0][0].y+bars[6][1].y)/2-.09);
 });
+
+test('booth 129 scooter rail seats both feet and leaves the driveway open',()=>{
+  const B={},feet=[],bars=[],marks=[],walls=[];
+  yiyunStreet({...W,buf:key=>B[key]??=new W.Buf(),
+    box(m,x,y,z,w,h,d,c){
+      const p=station(x,z);
+      if(!p||Math.abs(p[1]+26.15)>.01||m!=='metal')return;
+      if(c==='#c78639')feet.push([x,y,z,h]);
+      if(c==='#e0ddd0')bars.push([p[0],y,w,h,d]);
+      if(c==='#9c302a')marks.push([p[0],y,w,h,d]);
+    },solid(x,z,w,d){
+      const p=station(x,z);
+      if(p&&Math.abs(p[1]+26.15)<.01)walls.push([p[0],w,d]);
+    },V:(...p)=>new T.Vector3(...p),beam(){},cyl(){},sign(){}});
+  assert.equal(feet.length,2);
+  assert.equal(bars.length,1);
+  assert.equal(marks.length,3);
+  const [[mid,base,width,height,thickness]]=bars;
+  assert.deepEqual(walls,[[mid,width,.113]]);
+  assert.ok(mid-width/2>driveCentre(-26.15)+1.5);
+  for(const [x,y,z,h] of feet){
+    assert.ok(Math.abs(y-ground(x,z)-yiyunLift(x,z))<.005);
+    assert.ok(y+h>base&&y+h<base+height);
+  }
+  for(const [d,y,w,h,t] of marks){
+    assert.ok(Math.abs(d-mid)+w/2<width/2+.01&&y>base&&y+h<base+height&&t>thickness);
+  }
+});
