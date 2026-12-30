@@ -313,7 +313,10 @@ for(const compact of [true,false])test('Secondary connects the two stair runs, c
   assert.equal(hall.pass(highX-4,highZ+5,36),false);
   assert.equal(hall.pass(highX-6.72,highZ+5),true,'turn at window');
   assert.equal(hall.pass(highX-2,highZ+8),false,'sidelight');
-  const path=[[0,-.6],[0,3.77],[6.73,3.77],[6.73,6.23],[0,6.23],[0,14.91],[5.35,14.91]];
+  const path=[[0,-.6],[0,3.77],[6.73,3.77],[6.73,6.23],[0,6.23],
+    // Pass both discussion tables and circle back through the glass door.
+    [0,11.13],[7.53,11.13],[7.53,11.95],[3.12,11.95],[3.12,11.13],[0,11.13],
+    [0,14.91],[5.35,14.91]];
   const modes=[];
   let group;
   for(const points of [path,path.slice().reverse()]){
@@ -341,6 +344,11 @@ for(const compact of [true,false])test('Secondary connects the two stair runs, c
     }
   }
   assert.deepEqual(modes,['high','ca','high',undefined]);
+  for(const [u,d] of [[2.4,9.78],[4.28,9.82],[6.82,9.82],[4,13.34]])
+    assert.equal(hall.pass(highX-u,highZ+d),false,'partition, tables and rear wall');
+  const wing=group.children.filter(m=>m.isMesh);
+  assert.equal(wing.length,13);
+  assert.ok(wing.reduce((n,m)=>n+m.geometry.index.count/3,0)<22500);
   const camera=new PerspectiveCamera(60,16/9,.08,500);
   camera.position.set(highX,base+1.6,highZ+2.5);
   assert.equal(hall.enclosed(camera),false,'look out at the plaza');

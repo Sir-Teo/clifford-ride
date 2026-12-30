@@ -28,18 +28,21 @@ function pad(g,w,d){
     g.fillRect(0,0,e,d);g.fillRect(w-e,0,e,d);
     g.fillRect(e,0,w-e*2,e);g.fillRect(e,d-e,w-e*2,e);
   }
+  // The yellow line returns around the projecting frame, February 2024.
+  g.fillStyle='#edbf61';g.fillRect(7.37,1.12,6.66,.568);
+  g.fillStyle='#82bbcf';g.fillRect(7.62,.61,6.16,.89);
   // The small wheels and balls sit just outside the north gallery.
   for(const [x,z,r,h] of [[9.58,1.77,.2,.33],[10.45,1.77,.35,.4],
-    [11.29,1.7,.26,.16],[11.87,1.69,.19,.09],[12.97,1.67,.31,.15]]){
+    [11.29,1.7,.26,.16],[11.87,1.69,.19,.09],[12.57,1.67,.31,.15]]){
     for(let i=1;i<=4;i++){
       g.beginPath();g.ellipse(x,z,r*i/4,h*i/4,0,0,Math.PI*2);
       g.fillStyle='#1124442f';g.fill();
     }
   }
   // The awards gallery stands on the tan strip behind the border.
-  g.fillStyle='#3522204f';g.fillRect(2.59,.452,2.82,.852);
-  for(const x of [2.14,6.024]){
-    g.beginPath();g.ellipse(x,.87,.336,.31,0,0,Math.PI*2);g.fill();
+  g.fillStyle='#3522204f';g.fillRect(9.29,.452,2.82,.852);
+  for(const x of [7.044,14.356]){
+    g.beginPath();g.ellipse(x,1.26,.336,.31,0,0,Math.PI*2);g.fill();
   }
   g.fillStyle='#deb64d';
   for(let i=0;i<8;i++){
@@ -59,6 +62,7 @@ function pad(g,w,d){
 function galleries(W,Y){
   const step=3.68;
   function row(x,z,X,Z,count,bow=false,above=false){
+    const front=z===north&&Z===north;
     const L=Math.hypot(X-x,Z-z),dx=(X-x)/L,dz=(Z-z)/L,yaw=Math.atan2(-dz,dx);
     const pitch=L/count,out=bow?.51:1.17;
     const P=(u,y,d)=>[x+dx*u-dz*d,Y+y,z+dz*u+dx*d];
@@ -106,8 +110,21 @@ function galleries(W,Y){
       for(let j=above?1:0;j<3;j++){
         const y=step*j,d=bow?.198:.115,w=b?pitch*.713:pitch*.552;
         if(bow&&j===1)box(u,y-.15,.08,pitch-.05,3.75,.153,teal);
-        const awards=z===north&&Z===north&&i===1&&!j;
-        glass(u+(b?0:.43),y+.846,d,w,1.912,b?3:awards?5:6);
+        const awards=front&&i===1&&!j;
+        if(awards){
+          // In both the 2021 awards portrait and 2024 dragon dance,
+          // doors flank the same centred five-part window.
+          glass(u,y+.846,d,3.586,1.912,5);
+          for(const s of [-1,1]){
+            const v=u+2.57*s;
+            panel(v,y,.07,1.014,2.41,'#b99555');
+            panel(v,y+.025,.092,.935,2.341,'#223541');
+            panel(v,y+.041,.116,.714,2.295,s<0?'#996d38':'#254b5b');
+            panel(v,y+.998,.126,.226,1.106,'#202e36');
+          }
+          continue;
+        }
+        glass(u+(b?0:.43),y+.846,d,w,1.912,b?3:6);
         if(!b){
           const v=u-pitch*.371;
           panel(v,y,.07,1.126,2.65,ink);
@@ -115,7 +132,7 @@ function galleries(W,Y){
           panel(v,y+.997,.121,.465,1.295,'#324f54');
           panel(v+.427,y+.844,.127,.055,.326,steel);
         }
-        if(!j&&!b&&!awards&&!(z===north&&Z===north&&i===0)){
+        if(!j&&!b){
           const colours=['#e6ae42','#bc6255','#63a69e','#91af69'];
           for(let k=0;k<6;k++){
             const v=u+.43+(k-2.5)*w/6;
@@ -126,6 +143,18 @@ function galleries(W,Y){
       }
     }
     for(let i=0;i<=count;i++){
+      if(front&&(i===1||i===2)){
+        const side=i===1?-1:1;
+        const a=L/2+side*2.69;
+        box(a,-.145,1.158,.846,7.515,.712);
+        box(a,-.112,1.158,.87,.244,.735,stone);
+        box(a,7.37,out,.526,3.732,.42);
+        W.solid(x+a,z+1.158,.87,.735);
+        const X=x+L/2+side*5.542;
+        W.cyl('plain',X,Y-.067,z+out,.146,7.367,white,8);
+        W.solid(X,z+out,.292,.292);
+        continue;
+      }
       const u=i===0?.284:i===count?L-.284:i*pitch;
       const w=bow?.336:.526;
       if(!above){
@@ -137,6 +166,11 @@ function galleries(W,Y){
         W.solid(a,b,w+.059,.477,yaw);
       }
       if(!bow)box(u,11.146,.67,.207,.274,1.88,stone);
+    }
+    if(front){
+      box(L/2,6.874,1.151,6.226,.49,.704);
+      box(L/2,3.286,1.04,8.542,.394,.799);
+      box(L/2,3.68,1.04,8.542,.89,.797,teal);
     }
     for(const y of [step,2*step]){
       box(L/2,y-.28,out/2,L,.28,out+.345,stone);
@@ -166,7 +200,7 @@ function galleries(W,Y){
   const x=k=>west+1.32*(1-(k/3-1)**2),z=k=>south-23*k/6;
   for(let i=0;i<6;i++)row(x(i),z(i),x(i+1),z(i+1),1,true);
   // Clear the slab nose so it cannot cover the English line from below.
-  W.sign(['祈福英语实验幼儿园','CLIFFORD KINDERGARTEN'],353.7,Y+3.968,-53.624,0,5.48,.866,
+  W.sign(['祈福英语实验幼儿园','CLIFFORD KINDERGARTEN'],353.7,Y+4.123,-53.55,0,4.297,.739,
     {fg:'#fffbea',bg:'#21818b',pixelsPerMetre:71,fill:.83,glow:.32});
 }
 
@@ -188,7 +222,7 @@ function play(W,y){
     for(const i of [-1,1])for(const j of [-1,1]){
       const x=X+.759*i,v=z+.763*j;
       cyl(x,-.022,v,.078,2.987,post);
-      for(const h of [.02,deck-.138,deck+.926])cyl(x,h,v,.102,.128,amber);
+      for(const h of [.02,deck-.138,deck+.926])cyl(x,h,v,.102,.128,amber,6);
     }
     // Faceted projecting eaves, alternating shallow and steep pitches.
     const p=(j,r,h)=>[X+r*Math.cos(j*Math.PI/2+Math.PI/4),y+h,z+r*Math.sin(j*Math.PI/2+Math.PI/4)];

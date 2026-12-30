@@ -2,6 +2,12 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## 学院路 school walks and entrance rendering
+
+* From 小广场 follow the [CA route](secondary-events.md) up both stair flights to the glass discussion area and classroom. The 111.30 m test returns to the entrance. The film establishes the furniture and the partition. Placement beside the foyer remains a reconstruction.
+* The [祈福英语实验幼儿园 courtyard](experimental-court.md) has a 110.38 m circuit by the presentation window and play equipment. The turquoise band and window divisions follow 2021 and 2024 photographs. This is a separate campus from 倚湖湾.
+* [Upper Elementary](school-reading.md#looking-back-through-the-doors) renders the view through the entrance at lower cost. App and shared JS total 3,160,549 bytes gzip, up 1,868 bytes across the three changes. World data remains 841,318 bytes gzip.
+
 ## 倚湖湾 track and 康怡雅园 inner lanes
 
 * [倚湖湾幼儿园](lakeside-kindergarten.md) now has a continuous 184.63 m round trip through the gate to the far end of the lanes. The 2025 imagery supports a ground track. The north side is an estimate. The [primary gallery](primary-events.md) also distinguishes three school venues and documents the Upper Elementary display wires.

@@ -23,6 +23,7 @@ export function teachingWalk(S,ground,compact,layer){
   const place=(id,doors,exit)=>({id,labels:names(id),outer,body,doors,exit});
   const branch=(high?secondaryWalk:readingWalk)(X,y,Z,mount,release,place,body);
   const foyer=place(id,high?[doors.at(-1)]:[doors[0]],{x:0,z:.34});
+  const discussion=high&&place(id,[],{x:1.88,z:-3.13});
   const classroom=place(lesson,[],doors.find(d=>d.id===lesson));
   const stair=high&&place(id,[],{x:0,z:hallDepth+.28});
   const [startX,startZ,bearing]=landings[lesson],a=bearing*Math.PI/180;
@@ -106,7 +107,7 @@ export function teachingWalk(S,ground,compact,layer){
     if(!high)return v<=.005&&v>=-18.95&&(v> -10.22?Math.abs(u)<2.41:u> -1.49&&u<7.93);
     if(v>hallDepth+.005||v< -15.25)return false;
     if(v>0)return Math.abs(u)<2.41||u>2.3&&u<7.89&&v>.52&&v<5.48;
-    return Math.abs(u)<2.41&&v> -10.22||u>=2.4&&u<12.13&&v< -5.42;
+    return Math.abs(u)<2.41&&v> -10.22||u>=2.4&&(u<12.13&&v< -5.42||u<8.2&&v<-.52);
   }
   // Use local axes for the compass and door labels only. The player,
   // camera and collision tests stay in the outdoor coordinate system.
@@ -120,6 +121,11 @@ export function teachingWalk(S,ground,compact,layer){
       stair.exit.x=x;stair.exit.z=z;
       stair.stairs=true;
       return stair;
+    }
+    if(high&&body.x>2.35&&body.z> -5.42){
+      // Lead back to the clear aisle before pointing through the side door.
+      discussion.exit.x=body.z> -2.79||body.z< -3.57?body.x:1.88;
+      return discussion;
     }
     return (high?body.x>2.41:body.z< -10.2)?classroom:foyer;
   }
@@ -177,9 +183,27 @@ export function teachingWalk(S,ground,compact,layer){
     if(branch.visible(view,x-X,z-Z,space.group)||!view.intersectsBox(opening))return true;
     return depth>10.68&&Math.abs(x-X)*10.2>.77*depth+1.08*(depth-10.2);
   }
+  // Look south through the silver doors. The classroom and reading hall
+  // live on their own layer. Only the street needs this narrower frustum.
+  const outside=new Frustum(),axes=new Matrix4(),hidden=[];
+  function street({x,y:h,z}){
+    const distance=front-z;
+    if(high||distance<1)return;
+    axes.set(-1,0,0,x, 0,1,0,-h, 0,0,-1,z, 0,0,0,1);
+    const u=x-X;
+    matrix.makePerspective(u-1.03,u+1.03,base+2.61-h,base-.06-h,distance,2300);
+    outside.setFromProjectionMatrix(matrix.multiply(axes));
+    for(const m of S.children){
+      if(!m.visible||!m.isMesh||m.isInstancedMesh||!m.frustumCulled||m.layers.isEnabled(layer))continue;
+      if(!outside.intersectsObject(m)){hidden.push(m);m.visible=false}
+    }
+    return outside;
+  }
   function restore(){
+    for(const mesh of hidden)mesh.visible=true;
+    hidden.length=0;
     if(landing||space)for(const o of (landing||space).group.children)if(o.isMesh)o.visible=true;
   }
-  return {update,location,arrival,inside,cover,level,pass,shots,branches:branch.shots,enclosed,restore,layer,
+  return {update,location,arrival,inside,cover,level,pass,shots,branches:branch.shots,enclosed,street,restore,layer,
     depth:z=>(front-z)*sign};
 }

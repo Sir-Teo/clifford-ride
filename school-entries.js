@@ -6,7 +6,7 @@ import {passageRooms} from './school-passage.js';
 import {readingDoors,hallMouth} from './school-reading-hall.js';
 import {reading,upperFoyer} from './school-upper-foyer.js';
 import {studyDoors} from './school-secondary-hall.js';
-import {highFoyer} from './school-high-foyer.js';
+import {highFoyer,discussionBay} from './school-high-foyer.js';
 import {gymDoorZ} from './school-apron.js';
 import {sportsFoyer} from './school-sports-foyer.js';
 import {schoolDirectory} from './school-directory.js';
@@ -173,10 +173,10 @@ export function makeFoyer(W,id){
       b(x,2.416,at,.219,.102,gap*2+.08,teal);
       b(x,.001,at,.234,.008,gap*2,trim);
     }
-    if(shared)b(x,0,-2.63,.12,3.33,5.69,'#f6f1e5');
+    if(shared)discussionBay(W);
     if(dance)b(x,2.59,-6.91,.12,.74,2*gap,'#f6f1e5');
     if(extra&&!dance)b(x,2.4,at,.12,.93,2*gap,'#f6f1e5');
-    for(const [a,bz] of gap?[[-10.2,at-gap],[at+gap,.2+extra]]:[[-10.2,.2+extra]]){
+    for(const [a,bz] of gap?[[-10.2,at-gap],[at+gap,shared?-5.4:.2+extra]]:[[-10.2,.2+extra]]){
       const z=(a+bz)/2,d=bz-a;
       if(!shared)b(x,0,z,.12,3.33,d,'#f6f1e5');
       b(2.322*s,0,z,.045,1.04,d,'#e7decd');
@@ -184,7 +184,7 @@ export function makeFoyer(W,id){
       b(2.31*s,0,z,.097,.135,d,'#798987');
     }
     b(1.947*s,.004,mid,.061,.004,10.36+extra,col);
-    const panes=id==='upper'?[-1.15,-8.9]:[-1.15,-5.04,-8.9];
+    const panes=shared?[-8.9]:id==='upper'?[-1.15,-8.9]:[-1.15,-5.04,-8.9];
     if(!upper&&!doors.some(d=>d.z===-6.91&&Math.sign(d.x)===s))panes.push(-6.91);
     for(const z of panes){
       b(2.31*s,1.19,z,.09,1.74,1.48,trim);

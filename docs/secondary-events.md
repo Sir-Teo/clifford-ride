@@ -6,7 +6,13 @@ This pass follows backgrounds across cuts in three public Bilibili films. Dates 
 
 In the [wide shot at 00:37.95](https://www.bilibili.com/video/BV1ft411Q7r5/?t=37), a pink safety stripe crosses a glass door with a long vertical pull. Beyond it are a wall diagram and a grey frosted door with a tiny dark number plate. The last two digits look like 04. The first is too soft to resolve reliably. The plate belongs to the far door, so it gives no room number for the glass enclosure.
 
-A broad-leaf plant stands against the white pier between the glass panels. To the right are pale rounded tables and grey chairs on dark legs. The pier, rear window grid and suspended fluorescent lights recur during the [discussion at 00:53.6–00:54.5](https://www.bilibili.com/video/BV1ft411Q7r5/?t=53). These cues could distinguish a shared discussion area from the rows of desks in the [CA classroom](school-ca.md). Its position relative to the [high-school foyer](school-high-foyer.md) remains open.
+A broad-leaf plant stands against the white pier between the glass panels. To the right are pale rounded tables and grey chairs on dark legs. The pier, rear window grid and suspended fluorescent lights recur during the [discussion at 00:53.6–00:54.5](https://www.bilibili.com/video/BV1ft411Q7r5/?t=53). The visible props help distinguish a shared discussion area from the rows of desks in the [CA classroom](school-ca.md).
+
+[Walk from 小广场](https://teozeng.dev/clifford-ride/#campus/high) up the two flights in the [high-school foyer](school-high-foyer.md). Turn right into the corridor and enter the gap in the pink bands on the right, between the two bags. Inside, walk past the worksheets to the plant at the far window. Take the same door back, turn right and continue to the turquoise classroom door.
+
+The [model](../school-high-foyer.js) fits two tables and six chairs into an unused bay beside the landing. The second-floor location, door swing, furniture count and layout are estimates. The coloured blocks on the plan are illustrative. The partition uses thin bands and a metal pull to mark the glass. It shares the foyer’s materials and needs no transparent pass. Both graphics modes add 1,020 triangles to the combined corridor and classroom, keeping 13 batches and the same texture sizes.
+
+The [route test](../tests/school-discussion-walk.cjs) sprints from the square through both rooms and back to the entrance. The [entry checks](../tests/school-entries.test.mjs) also verify the partition, tables and wall block movement.
 
 Two other backgrounds recur in the interviews.
 

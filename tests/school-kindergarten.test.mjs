@@ -113,14 +113,25 @@ test('the red awards stand fits under the gallery with the doorway, toy display 
     assert.equal(steps.length,3);
     const [second,first,third]=steps;
     assert.ok(first[5]>second[5]&&second[5]>third[5]);
-    assert.ok(Math.abs(first[1]-347)<.001);
+    assert.ok(Math.abs(first[1]-353.7)<.001);
     for(const [,x,y,z,w,h,d] of steps){
       assert.ok(y<W.ground(x,z)+kindergartenLift(x,z));
-      assert.ok(z+d/2< -53.7&&x-w/2>344.8&&x+w/2<349.3);
+      assert.ok(z+d/2< -53.7&&x-w/2>351.44&&x+w/2<355.96);
       assert.ok(!clear(x,z,solids));
     }
-    const pots=posts.filter(([,x,,z,r])=>z===-54.13&&r===.252);
+    const pots=posts.filter(([,x,,z,r])=>z===-53.74&&r===.252);
     assert.equal(pots.length,2);
+    const frame=boxes.filter(([,x,y,z,w])=>z===-55+1.158&&w===.846);
+    assert.equal(frame.length,2);
+    const pane=planes.find(([m,a,b])=>m==='foyer'&&a[2]===-55+.115&&Math.abs(b[0]-a[0]-3.586)<.001);
+    assert.ok(pane&&Math.abs((pane[1][0]+pane[2][0])/2-first[1])<.001);
+    assert.ok(posts.filter(([,x,,z,r])=>z===-55+1.17&&r===.146).length===2);
+    for(const [,x,y,z,w,h,d] of frame){
+      assert.ok(h>7.3&&Math.abs(x-first[1])>2.6);
+      assert.ok(pots.some(([,a])=>Math.abs(a-x)<1&&Math.abs(a-x)>w/2+.252));
+      for(const [u,v,W,D] of solids.filter(([u,v])=>v> -53.7&&v< -52.8))
+        assert.ok(Math.abs(x-u)>(w+W)/2||Math.abs(z-v)>(d+D)/2);
+    }
     for(const [,x,,z] of pots)assert.ok(!clear(x,z,solids));
     const numerals=planes.filter(([m,a])=>m==='metal'&&Math.abs(a[2]+53.764)<.0001);
     assert.equal(numerals.length,12);

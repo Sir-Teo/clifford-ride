@@ -79,15 +79,15 @@ export function sportsToys(W,lift){
   // A pair of green step cups sits between the ball and the hopper.
   for(const u of [1.344,1.492])W.cyl('plain',X+u,Y,z-.083,.059,.093,'#63d889',6,.04);
   W.solid(X+1.418,z-.083,.271,.127);
-  for(const [u,v] of [[2.396,-.12],[2.637,-.072]])ball(u,v,.117,'#aa5235');
-  W.solid(X+2.52,z-.101,.49,.24);
+  for(const [u,v] of [[1.996,-.12],[2.237,-.072]])ball(u,v,.117,'#aa5235');
+  W.solid(X+2.12,z-.101,.49,.24);
 }
 
 // In the wider awards photograph the red rostrum sits in a sheltered
-// bay, off the blue tiles. Use the clear bay west of the sports toys.
+// bay between square piers. The 2024 view aligns this bay with the window.
 // The photo does not establish the compass direction.
 export function awardsBay(W,lift){
-  const x=347,z=-54.13,y=W.ground(x,z)+lift;
+  const x=353.7,z=-54.13,y=W.ground(x,z)+lift;
   const trim=W.buf('metal',x,z),leaves=W.buf('plain',x,z);
   const uv=[[0,0],[1,0],[1,1],[0,1]],cream=W.lin('#fff4d9');
   for(const [i,height,digit] of [[-1,.245,'abged'],[0,.345,'bc'],[1,.17,'abgcd']]){
@@ -105,9 +105,9 @@ export function awardsBay(W,lift){
   W.solid(x,z,2.736,.734);
   // Broad upright crowns in low red pots at the gallery piers.
   for(const side of [-1,1]){
-    const X=x+(side<0?-1.86:2.024);
-    W.cyl('plain',X,y-.011,z,.166,.365,'#a64c30',8,.24);
-    W.cyl('plain',X,y+.333,z,.252,.058,'#8b3929',8);
+    const X=x+side*3.656,z=-53.74;
+    W.cyl('plain',X,y-.011,z,.166,.365,'#b86653',8,.24);
+    W.cyl('plain',X,y+.333,z,.252,.058,'#a95749',8);
     W.solid(X,z,.505,.505);
     for(let j=0;j<13;j++){
       const a=j*2.4+side,c=Math.cos(a),s=Math.sin(a),r=.27+.15*Math.sin(j*1.7);

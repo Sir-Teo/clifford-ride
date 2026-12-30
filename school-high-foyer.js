@@ -70,3 +70,80 @@ export function broadleaf({box,cyl,buf,lin},x=1.746,z=-5.159){
     }
   }
 }
+
+// CA 00:37.95 and 00:53.6. Estimated fit in the empty bay between the
+// stairwell and classroom. Reuse the first railing, planter and light map.
+export function discussionBay(W){
+  const {box,cyl,panel,plane}=W;
+  const b=(...args)=>box('plain',...args),chalk='#eeeade',iron='#36393c',silver='#a4a9a4';
+  plane('plain',5.27,0,-2.93,5.86,4.94,'#d5cbbb');
+  b(5.28,3.27,-2.93,5.94,.12,4.94,chalk);
+  b(8.2,0,-2.93,.12,3.27,4.94,chalk);
+  for(const z of [-.52,-5.34]){
+    b(5.28,0,z,5.93,3.27,.12,chalk);
+    b(5.28,.002,z,5.93,.134,.16,'#bca48c');
+    for(const x of [4.09,6.95]){
+      const v=z< -3?-3.98:-1.68;
+      b(x,3.16,v,1.21,.11,.22,silver);
+      box('glow',x,3.14,v,1.186,.023,.188,'#fffced');
+    }
+  }
+  // Keep the 1.35 m entry open. The narrow safety bands and pull give
+  // clear glass a physical edge without a transparent rendering pass.
+  b(2.4,0,-.16,.12,3.33,.74,chalk);
+  b(2.4,0,-4.96,.2,3.33,.99,chalk);
+  b(2.4,2.59,-2.49,.12,.681,4.07,chalk);
+  for(const z of [-4.46,-3.81,-2.46,-1.51,-.56])
+    b(2.4,0,z,.062,2.59,.043,silver);
+  for(const [z,d] of [[-4.135,.65],[-1.51,1.9]]){
+    b(2.4,.006,z,.063,.073,d,silver);
+    b(2.4,1.321,z,.015,.049,d,'#ea829e');
+  }
+  // Door open inwards against the fixed side panel.
+  b(2.5,.005,-1.86,.042,.09,1.21,silver);
+  b(2.5,1.329,-1.86,.016,.049,1.21,'#ed94ac');
+  b(2.5,.09,-1.25,.018,2.5,.017,silver);
+  cyl('metal',2.588,.72,-1.356,.019,.473,silver,8);
+  for(const y of [.78,1.1])box('metal',2.543,y,-1.356,.097,.022,.022,iron);
+  // Frosted cross lights on a dark frame. No guessed room numbers.
+  for(const [x,z,a] of [[8.13,-2.9,-Math.PI/2],[5.32,-.59,Math.PI]]){
+    const pane=(u,y,w,h,d,col,m='plain')=>panel(m,x+Math.cos(a)*u+Math.sin(a)*d,y,
+      z-Math.sin(a)*u+Math.cos(a)*d,w,h,a,col);
+    pane(0,.98,3.97,1.824,0,iron);
+    for(let i=-2;i<=2;i++){
+      pane(i*.78,1.03,.742,1.13,.005,i%2?'#9facae':'#b8c2c6','hallPanes');
+      pane(i*.78,2.21,.742,.55,.005,'#d0dadd','hallPanes');
+    }
+  }
+  // Low fan of foliage visible beside the rear glazing. Keep the
+  // centre aisle clear and echo the pale wall plan at the entrance.
+  const X=7.59,Z=-4.77;
+  cyl('plain',X,.003,Z,.158,.369,'#874536',9,.223,2);
+  cyl('plain',X,.373,Z,.211,.006,'#4d4234',9,.211,2);
+  for(let i=0;i<9;i++){
+    const a=i*2.4,t=.26+.093*i;
+    W.beam('plain',W.V(X,.37,Z),W.V(X+.413*Math.sin(a),.91-.195*t,Z+.413*Math.cos(a)),
+      .115,.027,i%2?'#427044':'#6c8941',true);
+  }
+  panel('plain',3.59,1.16,-5.276,.594,.82,0,'#faf2d7');
+  panel('plain',3.59,1.932,-5.272,.568,.029,0,'#b87d58');
+  for(const d of [-1,1])for(let i=0;i<5;i++)
+    panel('plain',3.59+d*.144,1.204+i*.142,-5.27,.201,.116,0,i===2?'#e5c286':'#82ae94');
+  for(const x of [4.28,6.82]){
+    const z=-1.82;
+    cyl('plain',x,.705,z,.674,.051,'#e0bc8b',16);
+    cyl('plain',x,.648,z,.625,.057,iron,12,.625,1);
+    for(const s of [-1,1])for(const t of [-1,1])
+      b(x+s*.328,0,z+t*.328,.055,.65,.055,iron,0,Math.PI/2,0,true);
+    for(const a of [Math.PI/2,-Math.PI/2,0]){
+      const S=Math.sin(a),C=Math.cos(a);
+      const part=(u,y,v,w,h,d,c,tilt=0,open=false)=>b(x+u*C+v*S,y,z-u*S+v*C,w,h,d,c,a,tilt,0,open);
+      part(0,.418,.854,.432,.047,.43,'#a9a5a0');
+      part(0,.443,1.067,.416,.38,.041,'#b9b7ae',.14);
+      for(const s of [-1,1])for(const t of [-1,1])
+        part(.175*s,.002,.85+.178*t,.027,.42,.027,iron,Math.PI/2-.083*t,true);
+    }
+    plane('plain',x+.055,.758,z-.35,.31,.235,'#fffdf8');
+    for(let i=0;i<5;i++)plane('plain',x+.055,.76,z-.414+i*.028,.242,.006,'#85918c');
+  }
+}

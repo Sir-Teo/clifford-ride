@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PerspectiveCamera,Raycaster,Scene,Vector3} from '../lib/three.module.min.js';
+import {BoxGeometry,Mesh,PerspectiveCamera,Raycaster,Scene,Vector3} from '../lib/three.module.min.js';
 import {teachingWalk} from '../school-teaching-walk.js';
 import {readingDoors,hallMouth} from '../school-reading-hall.js';
 import {upperX as X,upperZ as Z} from '../upper-entry.js';
@@ -114,5 +114,35 @@ for(const compact of [true,false])test('The compass steers around the trolley an
       }
       assert.ok(p.z>Z&&Math.abs(p.x-X)<.62,id+' '+(i+1)+' reached the lawn');
     }
+  }
+}));
+
+test('Upper Elementary keeps the plaza beyond both jambs and releases the street on exit',()=>run(false,(scene,hall)=>{
+  // The outer opening, including the edge of the lintel, must stay in
+  // the exterior frustum even when the viewer is off the central axis.
+  const eye=point(.92,-16.69),base=eye.y-1.6;
+  hall.update(eye.x,eye.z,eye.y,0,0);
+  const exterior=new Mesh(new BoxGeometry(.5,.5,.5));
+  exterior.position.copy(point(20,5));
+  exterior.updateMatrixWorld();
+  scene.add(exterior);
+  try{
+    for(const u of [-.92,0,.92]){
+      eye.x=X+u;
+      const view=hall.street(eye);
+      for(const dx of [-.93,.93])for(const h of [.01,2.49]){
+        const edge=new Vector3(X+dx,base+h,Z+.28);
+        const beyond=edge.clone().sub(eye).multiplyScalar(3).add(eye);
+        assert.ok(view.containsPoint(edge)&&view.containsPoint(beyond));
+      }
+      assert.equal(exterior.visible,false);
+      hall.restore();
+      assert.equal(exterior.visible,true);
+    }
+    assert.equal(hall.street(point(0,-.32)),undefined);
+  }finally{
+    scene.remove(exterior);
+    exterior.geometry.dispose();
+    exterior.material.dispose();
   }
 }));
