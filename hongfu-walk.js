@@ -11,3 +11,18 @@ const profile=[
   [531,8.73],[624,8.73]
 ];
 export const hongfuWalk=pavementProfile(profile,.04);
+
+// Eastbound, between the avenue and the outer tunnel pavement.
+export const eastboundWalk=pavementProfile([
+  [0,5.75],[77,5.75],[82,3.85],[88,3.85],[92,5.38],[98,5.75],
+  [185,5.75],[190,5.34],[197,5.34],[202,5.75],[307,5.75],[311,5.34],
+  [315,5.34],[320,5.75],[414,5.75],[419,5.34],[421,5.34],[426,5.75],
+  [470,5.75],[474,5.34],[477,5.34],[481,5.75],[518,5.75],[522,5.34],
+  [525,5.34],[530,5.75],[575,5.75],[579,4.95],[582,4.95],[587,5.75]
+],.035);
+
+const approachNorth=pavementProfile([[0,5.75],[32,5.75],[37,5.42],[40,5.42],[45,5.75],
+  [172,5.75],[177,5.42],[180,5.42],[185,5.75]],.035);
+const approachSouth=pavementProfile([[0,5.75],[105,5.75],[111,4.48],[114,4.48],[120,5.75],
+  [232,5.75],[236,5.39],[238,5.39],[239.8,5.75]],.035);
+export const hongfuApproach=(d,side)=>side>0?approachSouth(d):approachNorth(d);

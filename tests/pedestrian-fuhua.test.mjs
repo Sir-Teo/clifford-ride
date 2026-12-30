@@ -98,3 +98,23 @@ test('the east pavement turns back before the signal refuge in both profiles',()
     assert.equal(walker.dir,1);
   }
 });
+
+test('学院路 walkers return to the north before the pavement becomes a median',()=>{
+  for(const compact of [false,true]){
+    const life=make([],compact),walker=life.people[3],r=W.roads[332];
+    life.people.splice(0,life.people.length,walker);
+    Object.assign(walker,{r,d:69,dir:1,side:-1,sp:1.25,x:null,out:0});
+    let peak=69;
+    for(let n=0;n<140;n++){
+      const {x,z}=walker;
+      life.update(.05,218,-873,true,99,null);
+      assert.equal(walker.r,r);
+      assert.equal(walker.side,-1);
+      if(x!=null)assert.ok(Math.hypot(walker.x-x,walker.z-z)<.101);
+      peak=Math.max(peak,walker.d);
+    }
+    assert.ok(peak>=72&&peak<72.1);
+    assert.ok(walker.d<68);
+    assert.equal(walker.dir,-1);
+  }
+});

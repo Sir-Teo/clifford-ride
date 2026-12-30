@@ -923,3 +923,12 @@ The [walking check](../tests/luyi-east-people.cjs) passed 4,016,322 positions on
 * [The pedestrian sweep](../tests/luyi-east-people.cjs) passed 4,131,282 static positions on 53 roads per browser. The packed script grew 291 bytes gzipped from 4024a24. Remaining leads include 67, 268, 282, 459 and 705. Recheck roads that redirect walkers separately, since redirected stations do not establish a collision.
 
 The [Wonder Park route](../tests/estate-park.cjs) completed 851 m on foot and 51.8 m by car on 福华路 on desktop and mobile. For the next pass, check road 282 against the parallel part of 332. Their centrelines are about 10 m apart from the 鸿福路 bend to the north junction. Clearance on 332 alone does not establish a walkable median.
+
+## 学院路, 鸿福路 and the food street
+
+* The [paired frontage](huoli-layout.md#the-two-names-on-the-green-fascia) on 282 and 332 now keeps through walkers away from the median. The west post office and bank share one texture with separate bilingual labels. Along the [south side of Wonderland](wonderland-lifestyle.md) the red 生活坊 arch replaces generic fins. The arch view saved 32 triangles at a cost of one extra draw call in each profile.
+* Eastbound road 11 and the approach on 569 join the existing westbound route on 568. Compare the [2023 bus views](road-backgrounds.md) and the [kiosk and speed sign](xueyuan-road.md). Outside the booth and stool the walk briefly follows the road edge, 3.85 m from the centre. The walking offsets are estimates fitted to the model. The split crossing by the booth is distinct from the paired zebra farther east.
+* [青怡居 and 海晴居](west-approach-walk.md) on 67 and 459 and [耀福街 and 福宁路](east-approach-walk.md) on 268 and 705 now follow the sheltered and parked edges.
+* Desktop Chromium and mobile WebKit each checked 4,359,198 positions on 60 roads. The offline app script grew 1,241 bytes gzipped from ef9254c. Road 461, the lake loop and 湖景一街 still need clearance work. The route audit excludes surrounding non-estate streets.
+
+The [moving pedestrian test](../tests/hongfu-walk.cjs) passed seven trips per browser, covering both directions past the kiosk, the two outer walks and the turn back before the median. The follower can choose a side road. In that case the test checks the first step onto the branch and retries the through route. It does not validate the entire branch.

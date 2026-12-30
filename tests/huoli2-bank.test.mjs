@@ -42,3 +42,15 @@ test('Clear passage from the west kerb to the landing by the south steps',()=>{
     }
   }
 });
+
+test('the post office and bank names each have their own aligned translation on the shared sign',()=>{
+  const labels=[];
+  bankFront({ground:W.ground,lin:W.lin,buf:()=>({quad(){}}),box(){},solid(){},
+    sign(...args){args.at(-1).draw({save(){},restore(){},scale(){},fillRect(){},
+      fillText(...text){labels.push(text)}},1178,124)}});
+  assert.deepEqual(labels.map(([t])=>t),['中国邮政','CHINA POST','中国邮政储蓄银行','POSTAL SAVINGS BANK OF CHINA']);
+  for(const i of [0,2]){
+    assert.equal(labels[i][1],labels[i+1][1]);
+    assert.ok(labels[i][2]<labels[i+1][2]);
+  }
+});

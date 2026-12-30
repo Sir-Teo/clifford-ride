@@ -221,6 +221,28 @@ function inserts({block,word}){
   }
 }
 
+// The small red arch between the striped awning and the dim sum counter.
+export function lifestyleArch({at,normal,panel,word},{buf,lin}){
+  const x=323.73,[u,,v]=at(x,0,2),B=buf('white',u,v);
+  const rib=i=>{
+    const t=i/4-1,h=32.61-.46*t*t;
+    return (y,d)=>at(x+.94*t,h+y,d);
+  };
+  for(let i=0;i<8;i++){
+    const a=rib(i),b=rib(i+1),s=.92*(i-3.5)/4/.94,l=Math.hypot(1,s);
+    const n=[normal[2]*s/l,1/l,-normal[0]*s/l];
+    B.quad(a(0,2.56),b(0,2.56),b(.15,2.56),a(.15,2.56),normal,uv,lin('#a53628'));
+    B.quad(a(.15,2.56),b(.15,2.56),b(.2,2.56),a(.2,2.56),normal,uv,lin('#dc7650'));
+    B.quad(a(.2,1),a(.2,2.56),b(.2,2.56),b(.2,1),n,uv,lin(copper));
+    B.quad(a(0,1),b(0,1),b(0,2.56),a(0,2.56),n.map(k=>-k),uv,lin('#702723'));
+  }
+  for(const [j,c] of ['#694e88','#28649c','#63953a','#b98e3b','#a5382c'].entries()){
+    const l=x-.41+j*.166;
+    panel(l,l+.095,30.2,1.68,1.414,c,'white');
+  }
+  word(['生活坊','Lifestyle'],x,31.01,1.44,1.05,.78,{fg:ivory,fill:.95,glow:.92});
+}
+
 // Paired rows of fan outlets project above the red parapets in the
 // field photo. Keep the equipment on the cap outside the tower walls.
 function condensers({at,block,panel,normal},{buf,lin},top){
@@ -477,9 +499,9 @@ export function wonderlandSouth({top},env){
     }
     if(a===317){
       block(322.93,324.53,g-.122,9.42,1.05,.48,cream);
-      block(323.2,324.26,g+.19,5.2,1.26,.2,steel,'metal');
-      block(323.27,324.19,g+.29,4.98,1.366,.074,'#47342c','metal');
-      for(let i=0;i<9;i++)block(323.3,324.16,g+.9+.14*i,.069,1.41,.042,bronze,'metal');
+      block(323.2,324.26,g+.19,5.96,1.26,.2,steel,'metal');
+      block(323.27,324.19,g+.29,5.8,1.366,.074,'#47342c','metal');
+      lifestyleArch(F,env);
     }
     if(dining)continue;
     if(banners[a]){

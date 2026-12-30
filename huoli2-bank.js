@@ -69,7 +69,7 @@ export function bankFront({box,lin,buf,ground,solid,sign}){
   block(208.39,-742.3,1.17,11.78,y+2.87,.15,ink);
   sign(['中国邮政     中国邮政储蓄银行','CHINA POST     POSTAL SAVINGS BANK OF CHINA'],
     209.006,y+3.41,-742.3,Math.PI/2,11.78,1.24,
-    {bg:'#07604c',fg:'#f4f2db',fill:.78,glow:.52});
+    {bg:'#075745',draw:postalPanel,glow:.52});
   block(209.012,-742.3,.04,11.78,y+2.8,.085,lime);
   // Stone landing, stepped access and the dark crossed railing.
   block(208.34,-737,1.02,22,22.91,y-22.91,'#c9b597','pave');
@@ -127,4 +127,32 @@ export function bankFront({box,lin,buf,ground,solid,sign}){
     panel(216.27,z+4.35,216.27,z,ground(216.27,z)+.2,.66,'rail','#373938',3);
   }
   solid(216.27,-744.3,.1,17.4);
+}
+
+// Both lockups share the existing lit panel. The English lines have
+// different widths, and each starts under its own Chinese name.
+function postalPanel(g,w,h){
+  g.save();
+  g.scale(w/1178,h/124);
+  g.fillStyle='#075745';
+  g.fillRect(0,0,1178,124);
+  for(const [x,name,en,width] of [[98,'中国邮政','CHINA POST',215],
+    [482,'中国邮政储蓄银行','POSTAL SAVINGS BANK OF CHINA',506]]){
+    g.fillStyle='#b7cc48';
+    for(let i=0;i<4;i++){
+      const u=x+30-10*i,v=28+16*i;
+      g.fillRect(u,v,42,6);
+      g.fillRect(u,v,6,16);
+    }
+    g.fillRect(x,91,42,6);
+    g.fillRect(x+36,65,6,30);
+    g.fillRect(x+36,65,28,6);
+    g.fillStyle='#faf7e9';
+    g.textAlign='left';
+    g.font='bold 51px "PingFang SC", sans-serif';
+    g.fillText(name,x+88,47,width);
+    g.font='bold 28px sans-serif';
+    g.fillText(en,x+88,86,width);
+  }
+  g.restore();
 }

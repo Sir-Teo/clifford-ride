@@ -1,3 +1,5 @@
+import {westApproachWalk} from './west-approach-walk.js';
+import {eastApproachWalk} from './east-approach-walk.js';
 import {westWallWalk} from './west-wall-walk.js';
 import {edgeWalk} from './edge-walk.js';
 import {officeWalk} from './office-walk.js';
@@ -6,7 +8,7 @@ import {luyiWestWalk} from './luyi-west-walk.js';
 import {academyWalk} from './academy-footway.js';
 import {northAvenueWalk} from './north-avenue-walk.js';
 import {southAvenueWalk} from './south-avenue-walk.js';
-import {hongfuWalk} from './hongfu-walk.js';
+import {hongfuWalk,eastboundWalk,hongfuApproach} from './hongfu-walk.js';
 import {loopWalk} from './west-loop-walk.js';
 import {fulinWalk} from './fulin-walk.js';
 import {gardenWalk,hillWalk,northernWalk,fuxiangWalk,upperFuning,cquWalk,terraceWalk} from './funing-walk.js';
@@ -333,7 +335,13 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       // The median parking rows cannot carry through pedestrians.
       if(!o.rider&&!o.cross&&!o.plan){
         const id=o.r.i;
-        if(id===120||id===7||id===8||id===17||id===18||id===568||id===722||id===333||id===724)o.side=1;
+        if(id===120||id===7||id===8||id===17||id===18||id===11||id===282||id===568||id===722||id===333||id===724)o.side=1;
+        // The eastern walk of 332 ends where the opposing carriageway
+        // begins. Turn back to the north zebra without crossing traffic.
+        if(id===332&&o.side<0&&o.d>=72){
+          if(o.x==null||o.chat||o.d>73)o.side=1;
+          else o.dir=-1;
+        }
       }
       const inner=tianhu&&!o.rider&&o.r.i===687&&!o.cross&&!o.plan;
       if(inner)o.side=-1;
@@ -350,6 +358,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const tx=lane?lane[2]:a[2]*o.dir,tz=lane?lane[3]:a[3]*o.dir,sd=o.rider?1:o.side*o.dir;
       const footway=!o.rider&&!o.cross&&!o.plan&&(
         (o.r.i===457||o.r.i===458)&&channelWalk(o.r.i,o.d,o.side)||
+        (o.r.i===268||o.r.i===705)&&eastApproachWalk(o.r.i,o.d,o.side)||
+        (o.r.i===67||o.r.i===459)&&westApproachWalk(o.r.i,o.d,o.side)||
         o.r.i===243&&westWallWalk(o.d,o.side)||
         o.r.i===1049&&edgeWalk(o.d,o.side)||
         junction&&o.r.i===245&&fuhuaWalk(o.d,o.side)||
@@ -358,6 +368,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         o.r.i===192&&academyWalk(o.d,o.side)||
         (o.r.i===7||o.r.i===8)&&northAvenueWalk(o.r.i,o.d)||
         (o.r.i===17||o.r.i===18)&&southAvenueWalk(o.r.i,o.d)||
+        o.r.i===11&&eastboundWalk(o.d)||
+        o.r.i===569&&hongfuApproach(o.d,o.side)||
         o.r.i===568&&hongfuWalk(o.d)||
         o.r.i===20&&W.D?.breeze&&loopWalk(o.d,o.side)||
         o.r.i===698&&W.D?.aqu&&W.D.bqu&&fulinWalk(o.d,o.side)||

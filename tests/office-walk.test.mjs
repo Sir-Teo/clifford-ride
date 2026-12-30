@@ -8,12 +8,13 @@ W.setData(data);
 W.prepRoads();
 const estate=W.pts(W.D.estate[0]);
 
-for(const i of [332,333,437,439,722,723,724])test('Convention and hotel approaches stay inside Clifford '+i,()=>{
+for(const i of [282,332,333,437,439,722,723,724])test('Convention and hotel approaches stay inside Clifford '+i,()=>{
   const road=W.roads[i];
-  for(const side of [333,722,724].includes(i)?[1]:[-1,1]){
+  for(const side of [282,333,722,724].includes(i)?[1]:[-1,1]){
     let last;
     for(let n=50;n<=(road.len-5)*10;n++){
       const d=n/10,[x,z,u,v]=W.at(road,d);
+      if(i===332&&side<0&&d>=72)break;
       const {offset,turn,mix}=officeWalk(i,d,side);
       assert.equal(mix,1);
       assert.ok(offset-turn>=(i===722||i===724?3.35:road.w/2));
