@@ -73,7 +73,7 @@ for(const compact of [true,false]){
   }));
 }
 
-test('The return arrow clears pots, paired piers and both gallery stair returns',()=>run(true,(door,scene,g)=>{
+for(const compact of [true,false])test('Return route clears cables, piers and gallery stairs, compact='+compact,()=>run(compact,(door,scene,g)=>{
   door.update(305,-85,0,0,base+1.62);
   const walk=(x,z,h)=>{
     const p={x:305.2+x,z:-83.4+z,y:base+h,h:0,dx:0,dz:0};

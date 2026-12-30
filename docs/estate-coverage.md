@@ -1222,3 +1222,9 @@ At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obs
 * The [anniversary courtyard](school-atrium.md#thirtieth-anniversary-courtyard) adds a crosswise carpet and rows of flags and teacher displays. The room still uses 11 batches and the same texture sizes. Omitting hidden window bar ends brings the room from 18,828 to 18,618 triangles including the event setup.
 * The four photo locations are inferred from the existing campus model, school galleries and films. The photographs establish the appearance of the displays and finishes. Their dates, orientation and exact dimensions remain uncertain.
 * The standalone build is 33,849,693 bytes (+14,478). The compressed app is 3,192,139 bytes (+3,205). The shared chunk is unchanged. The original photos are excluded from the download.
+
+## Qifu 137 · School anniversary details
+
+* The [reception plant](reception-136.md) sits by the left bank of plaques, with a bottle on the opposite desk. The [arcade hedge](lawn-136.md) curves around the tree roots and leaves the hydrant in view. The [dining hall](dining-136.md) has a stack of six spare chairs. The exact count is estimated.
+* Across the [courtyard](school-atrium.md), the 204 flags follow the cable slopes. Their shadows and those of the teacher displays are painted onto the tiles and carpet during construction. The 80.27 m return walk passed in both browsers with 21,294 triangles and 19 draws on desktop, 20,914 and 15 on mobile. The 12 cable supports add 96 triangles without adding draw calls.
+* The compressed app is 3,192,638 bytes (+499). The standalone file is 33,853,229 bytes (+3,536). The shared chunk is unchanged.

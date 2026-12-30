@@ -1,3 +1,4 @@
+import {creeper} from './academy-lawn.js';
 import {highX,highZ,highY} from './secondary-stair.js';
 
 // The school facilities photo faces the silver-framed entrance from
@@ -129,6 +130,18 @@ export function upperReception(W,{point,block,x,z}){
       }
     });
   }
+  // The clipped shrub sits in front of the left plaque board, beyond
+  // the table. Reuse the lawn foliage without the long hanging sprays.
+  const pot=(r,h,H,c,R)=>W.cyl('plain',...point(-2.31,h,1.996),r,H,c,8,R);
+  pot(.179,-.047,.346,'#91472e',.237);
+  pot(.249,.277,.058,'#aa5135',.249);
+  const foliage={buf:W.buf},rand=W.rng(136);
+  creeper(foliage,...point(-2.31,.295,1.996),.376,.684,.372,rand);
+  creeper(foliage,...point(-2.31,.617,1.996),.305,.493,.312,rand);
+  solid(-2.31,1.996,.688,.688);
+  // A water bottle beside the papers at the consultation desk.
+  for(const [h,r,H,c] of [[.8,.044,.156,'#adcad3'],[.956,.023,.031,'#526a99']])
+    W.cyl('plain',...point(2.336,h,4.56),r,H,c,6);
   // Stand and paper insert. The photographed QR code is omitted.
   block(2.85,-.03,6.952,.042,1.189,.041,'#908f86','metal');
   block(2.85,.941,6.952,.437,.558,.047,'#878989','metal');

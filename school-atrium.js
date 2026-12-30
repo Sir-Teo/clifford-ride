@@ -20,13 +20,15 @@ const pi=Math.PI,fh=3.6,roof=3*fh,white='#f4f3ee',rail='#c5cfd2';
 const pearl='#fffaf2',turquoise='#42aabc',shade='#c0c5bf',ink='#294245';
 const arc=[ [10.4,12],[7.3,10.4],[4.2,9.4],[-.2,8.9],[-4.4,9.4],[-7.4,10.4],[-10.4,12] ];
 // The rectangular tile mesh also reaches underneath the curved bays.
-export function behindBow(x,z){
-  if(z<8.63)return false;
+function bowDepth(x){
   for(let i=1;i<arc.length;i++){
     const [u,v]=arc[i-1],[a,b]=arc[i];
-    if(x>=a)return z>v-.23+(x-u)*(b-v)/(a-u);
+    if(x>=a)return v+(x-u)*(b-v)/(a-u);
   }
-  return true;
+  return -Infinity;
+}
+export function behindBow(x,z){
+  return z>=8.63&&z>bowDepth(x)-.23;
 }
 const rnd=seed=>()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
 const coords=[[0,0],[1,0],[1,1],[0,1]];
@@ -476,5 +478,5 @@ export function makeAtrium(W){
   walkway(W,edge(W,0,-12,0),20.8,true);
   bow(W);
   flowers(W);
-  anniversary(W);
+  anniversary(W,bowDepth);
 }

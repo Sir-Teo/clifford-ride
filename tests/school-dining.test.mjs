@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PerspectiveCamera,Raycaster,Vector3} from '../lib/three.module.min.js';
+import {DoubleSide,PerspectiveCamera,Raycaster,Vector3} from '../lib/three.module.min.js';
 import {makeSchoolRoom} from '../school-room.js';
 import {makeDining,diningViews,diningExit} from '../school-dining.js';
 import {walkingStart} from '../school-walk.js';
@@ -38,6 +38,14 @@ for(const compact of [true,false])test('sports day dining room, compact='+compac
         assert.ok(Math.abs(up(u,v)-y)<.001);
       assert.ok(f.safe(x,z));
     }
+    // Photo 3, left of the tiled pier. Six nested shells sit outside
+    // the serving aisle. A vertical line crosses each seat exactly once.
+    const stack=new Raycaster(new Vector3(-7.33,1.49,7.117),new Vector3(0,-1,0))
+      .intersectObjects(meshes,false).filter(h=>h.object.material.side===DoubleSide);
+    assert.equal(stack.length,6);
+    for(const [i,h] of stack.entries())assert.ok(Math.abs(h.point.y-.432-(5-i)*.083)<.022);
+    assert.ok(!f.safe(-7.33,7.1));
+    for(let i=0;i<=20;i++)assert.ok(f.safe(-6.29,6.98+.1*i));
     // Scan across the actual opening, including the strip where the
     // skirting used to block the walk. The hall owns the door frame.
     const ray=(x,y)=>new Raycaster(new Vector3(x,y,18.91),new Vector3(0,0,-1),0,.9)

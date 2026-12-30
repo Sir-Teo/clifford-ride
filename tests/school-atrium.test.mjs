@@ -76,3 +76,33 @@ for(const compact of [true,false])test('lower courtyard, passage, stair return a
     go(2.45,-11.72,0);
   }finally{room.dispose()}
 });
+
+test('anniversary flag hems, cables and projected shadows share the same corners',async()=>{
+  const {anniversary,anniversaryFloor}=await import('../school-anniversary.js');
+  const cloth=[],cables=[],shadows=[];
+  const depth=x=>9+x*x*.02;
+  anniversary({
+    mats:{prints:{}},V:(...p)=>p,lin:c=>c,box(){},panel(){},
+    beam:(_,a,b)=>{if(a[2]!==b[2])cables.push([a,b])},buf:()=>({quad:(...args)=>cloth.push(args.slice(0,4))})
+  },depth);
+  let shape;
+  anniversaryFloor(new Proxy({
+    beginPath(){shape=[]},lineTo(x,z){shape.push([x,z])},
+    fill(){if(shape.length)shadows.push(shape)}
+  },{get:(o,k)=>o[k]??(()=>{})}));
+  assert.equal(cloth.length,204);
+  assert.equal(cables.length,24);
+  assert.equal(shadows.length,cloth.length+16);
+  for(const [i,quad] of cloth.entries()){
+    for(const [k,[x,y,z]] of quad.entries()){
+      assert.deepEqual(shadows[i][k],[x+.44*y,z-.28*y]);
+      if(k<2)continue;
+      const [[u,h],[X,H,Z]]=cables[Math.floor(i/17)*2+(z>0?1:0)];
+      assert.equal(x,u);assert.equal(X,x);
+      assert.equal(Z,z>0?depth(x):-10.393);
+      assert.ok(Math.abs(y-h-(H-h)*z/Z)<1e-6);
+      const [a,b]=quad[3-k];
+      assert.ok(Math.abs(Math.hypot(x-a,y-b)-.66)<1e-6);
+    }
+  }
+});

@@ -72,6 +72,7 @@ function finishes({art,compact,plane}){
       }
     }
     for(const z of [3.11,6.48,11.422,15.378])pool(g,-7.35,z,.888,2.345,'#28343a91');
+    pool(g,-7.337,7.10,.504,.43,'#2c2d399c');
     pool(g,standX,standZ-.26,.59,1.11,'#30262277');
     for(const s of sides)for(const t of sides)pool(g,standX+s*.267,standZ+t*.41,.101,.096,'#21191693');
   });
@@ -120,10 +121,13 @@ function chairs({mats,buf,beam,V,lin}){
     [.154,.44,.193],[.186,.505,.171],[.189,.582,.169],[.184,.687,.202],[.209,.793,.208],
     [.214,.821,.182],[.228,.824,.172]];
   const across=[-1,-.82,0,.82,1],colours=['#425b70','#542d2b','#483033','#506c7b','#4a5053'].map(lin);
-  function seat(X,Z,s,angle,col){
+  function seat(X,Z,s,angle,col,rise=0){
     const c=Math.cos(angle),d=Math.sin(angle);
-    const point=(u,y,v)=>V(X+s*c*u+d*v,y,Z+c*v-s*d*u);
+    const point=(u,y,v)=>V(X+s*c*u+d*v,y+rise,Z+c*v-s*d*u);
     for(let j=0;j<path.length;j++){
+      // The straight lower back needs no intermediate ring. Keep its
+      // profile sample for the normals on the two adjoining curves.
+      if(j===6)continue;
       const [u,y,w]=path[j],a=path[Math.max(j-1,0)],b=path[Math.min(j+1,path.length-1)];
       const len=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=(a[1]-b[1])/len,ny=(b[0]-a[0])/len;
       for(const [k,t] of across.entries()){
@@ -136,10 +140,11 @@ function chairs({mats,buf,beam,V,lin}){
         if(k&&j)shell.tri(h-6,h-5,h,h-6,h,h-1);
       }
     }
-    // Each leg runs into the floor and the underside of the seat.
+    // Stacking legs straddle the shell beneath and have exposed feet.
+    const wide=rise>0,foot=wide ? .254 : .169,knee=wide ? .22 : .145,half=wide ? .231 : .171;
     for(const a of sides)for(const b of sides)
-      beam('metal',point(.19*a,-.003,.169*b),point(.128*a,.392,.145*b),.021,.022,dark,true);
-    beam('metal',point(0,.39,-.171),point(0,.39,.171),.285,.038,dark);
+      beam('metal',point(.19*a,-.003,foot*b),point(.128*a,.392,knee*b),.021,.022,dark,!wide);
+    beam('metal',point(0,.39,-half),point(0,.39,half),.285,.038,dark);
   }
   // Photo 3 shows navy shells. Keep the mixed window tables in the film.
   const navy=lin('#1c3765');
@@ -150,6 +155,9 @@ function chairs({mats,buf,beam,V,lin}){
       .065*Math.sin(11*n),Math.abs(x)<3?navy:colours[(n*7+(i%3))%colours.length]);
   }
   seat(standX,standZ-.689,1,1.485,colours[4]);
+  // Photo 3, left edge. Nest the spare chairs beside the tiled pier,
+  // each back just ahead of the one underneath.
+  for(let i=0;i<6;i++)seat(-7.422+i*.036,7.10,-1,0,navy,i*.083);
 }
 
 // Uneven highlights wrap around a tapered steel tumbler. A pair of

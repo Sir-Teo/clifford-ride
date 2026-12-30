@@ -1,3 +1,4 @@
+import {clippedHedge} from './street-hedge.js';
 import {hydrant} from './lakeview-verges.js';
 
 // The Lower Elementary front is closer to the lawn. Its two walks
@@ -163,5 +164,12 @@ export function lawnArcade(W,top,creeper){
         [Math.sin(r),0,Math.cos(r)],[[0,0],[1,0],[1,1],[0,1]],[.76,.93,.68]);
     }
   }
-  hydrant(W,325.94,-133.19,.116);
+  hydrant(W,325.72,-133.39,.116);
+  // Low return round the exposed roots, inside the rotated turf bed.
+  const rim=x=>-130.53-.33*(x-328.45)**2;
+  clippedHedge(W,rim,326.6,329.96,.57,.565,[.88,1.12,.53],.13,true);
+  for(let i=0;i<3;i++){
+    const x=326.6+i*1.12,dz=rim(x+1.12)-rim(x);
+    W.solid(x+.56,rim(x)+dz*.5,Math.hypot(1.12,dz),.51,Math.atan2(-dz,1.12));
+  }
 }

@@ -306,6 +306,7 @@ test('both profiles keep the same three portals and the raised beds clear of the
     }
     assert.equal(mats.academyPane.map,mats.academyQuiet.map);
     assert.equal(mats.academyQuiet.emissiveIntensity,0);
+    let crown=0;
     for(const B of [batches.hedge,batches.academyTurf])for(let i=0;i<B.nv;i++){
       const [x,y,z]=B.P.subarray(i*3,i*3+3);
       const dx=Math.abs(x-307.65),dz=Math.abs(z+152.45);
@@ -314,8 +315,13 @@ test('both profiles keep the same three portals and the raised beds clear of the
         const lift=academyLift(x,z,W.ground);
         assert.ok(lift===.116&&Math.abs(y-W.ground(x,z)-lift)<.029);
       }else assert.ok(y>W.ground(x,z)+.2);
-      if(Math.hypot(dx,dz)>3.1)assert.ok(Math.min(dx,dz)>3.24);
+      // Photo 1 places one clipped shrub inside the north entrance.
+      if(B===batches.hedge&&Math.hypot(x-305.34,z+186.004)<.46){
+        assert.ok(dx>1.89&&y>33.71&&y<34.55);
+        crown++;
+      }else if(Math.hypot(dx,dz)>3.1)assert.ok(Math.min(dx,dz)>3.24);
     }
+    assert.equal(crown,120);
   }
 });
 

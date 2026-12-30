@@ -9,3 +9,5 @@ The [CA film at 00:12](https://www.bilibili.com/video/BV1ft411Q7r5/?t=12) shows 
 The Rednote frame does not show an exterior name. Placement here, the dimensions, opaque returns ahead of the side glazing, ceiling recesses and text on the right board are interpretations. The anniversary setup records an event. It does not establish a permanent reception desk. The [walk test](../tests/upper-reception-walk.cjs) covers both desk approaches and returns from the hall over 32.07 m.
 
 Two pairs of people share the original walking models. Each visitor faces a volunteer across a table. Their positions, clothing and daytime schedule are estimates. The larger tile joints stop at the edge of the reception area.
+
+The return pass adds the clipped shrub in the red-brown pot in front of the left plaque array and a blue-capped bottle among the consultation papers. The desk hides the bottom of the shrub from some angles. The rounded crown, bottle dimensions and stand positions are approximate. Two clusters use 60 foliage triangles from the existing hedge material. Both desk approaches stay open, with all leaves more than 1.89 m off the centreline.

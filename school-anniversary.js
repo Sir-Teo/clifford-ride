@@ -54,36 +54,60 @@ export function anniversaryFloor(g){
     const d=Math.sqrt(4.21**2-(i*.16)**2);
     g.fillRect(i*.16,-d,.012,d*2);g.fillRect(-d,i*.16,d*2,.012);
   }
-  // Sunlight falls diagonally across both the tile and the carpet.
   g.fillStyle='#2852ae';g.fillRect(-7.8,-1.17,15.4,2.34);
-  rows((x,z,h,red)=>{
-    g.fillStyle='#15204366';g.fillRect(x+.44*h,z-.28*h,.29,.48);
+  // Photo 4. Project the same corners onto the painted floor once.
+  // The sun angle is approximate. Keep the runner clear of the posts.
+  function shadow(corners){
+    g.beginPath();
+    for(const [x,y,z] of corners)g.lineTo(x+.44*y,z-.28*y);
+    g.closePath();g.fill();
+  }
+  g.fillStyle='#14204473';
+  rows(shadow);
+  displays((x,z,yaw)=>{
+    const u=.37*Math.cos(yaw),v=-.37*Math.sin(yaw);
+    shadow([[x-u,0,z-v],[x+u,0,z+v],[x+u,1.565,z+v],[x-u,1.565,z-v]]);
+    g.save();g.translate(x,z);g.rotate(-yaw);g.fillRect(-.4,-.19,.8,.38);g.restore();
   });
 }
 
+const wire=z=>4.92+.058*Math.abs(z);
 function rows(flag){
   for(let i=0;i<12;i++)for(let j=-8;j<=8;j++){
-    const z=j*1.04;
-    flag(-6.6+1.2*i,z,4.92+.058*Math.abs(z),i%3===1,j);
+    const x=-6.6+1.2*i,z=j*1.04;
+    // Both top corners follow the cable. A small breeze lifts the hem.
+    const a=z-.24,b=z+.24,h=wire(a),H=wire(b);
+    const tilt=.09+.065*Math.sin(x+z),drop=Math.sqrt(.66**2-tilt**2);
+    flag([[x+tilt,h-drop,a],[x+tilt,H-drop,b],[x,H,b],[x,h,a]],
+      i%3===1?2:Math.abs(j%2),j);
   }
 }
 
-export function anniversary(W){
+function displays(place){
+  for(const s of [-1,1])for(const [i,x] of [-5.8,-4.3,-2.8,-1.3,.32,3.7,5.12,6.54].entries())
+    place(x,s*2.64,-pi/2+s*.64,i);
+}
+
+export function anniversary(W,bowDepth){
   const {panel,box,mats}=W;
   mats.prints.side=DoubleSide; // double-sided cloth and freestanding cards
   const region=(x,w)=>[[x/768+.002,.004],[(x+w)/768-.002,.004],[(x+w)/768-.002,.246],[x/768+.002,.246]];
   const prints=[0,96,192].map(x=>region(x,96));
-  rows((x,z,h,red,j)=>{
-    panel('prints',x,h-.66,z,.48,.66,-pi/2+.065*Math.sin(x+z),white,prints[red?2:Math.abs(j%2)]);
-    if(j===0)for(const s of [-1,1]){
-      const finish=s<0?-10.25:8.96;
-      W.beam('metal',W.V(x,h,0),W.V(x,h+.058*Math.abs(finish),finish),.014,.014,'#777574',true);
+  const cloth=W.buf('prints'),tint=W.lin(white);
+  rows(([a,b,c,d],id,j)=>{
+    const x=d[0],tilt=a[0]-x;
+    cloth.quad(a,b,c,d,[-Math.sqrt(1-(tilt/.66)**2),-tilt/.66,0],prints[id],tint);
+    if(j===0){
+      // Keep each wire on the court side of the second-floor gallery.
+      const rail=-10.393;
+      W.beam('metal',W.V(x,4.82,rail),W.V(x,wire(rail),rail),.026,.026,'#777574',true);
+      for(const end of [rail,bowDepth(x)])
+        W.beam('metal',W.V(x,wire(0),0),W.V(x,wire(end),end),.014,.014,'#777574',true);
     }
   });
-  for(const s of [-1,1])for(const [i,x] of [-5.8,-4.3,-2.8,-1.3,.32,3.7,5.12,6.54].entries()){
-    const z=s*2.64;
-    panel('prints',x,.045,z,.74,1.52,-pi/2+s*.64,white,region(288+72*(i%3),72));
-    box('metal',x,.009,z,.76,.047,.35,navy,-pi/2+s*.64);
-  }
+  displays((x,z,yaw,i)=>{
+    panel('prints',x,.045,z,.74,1.52,yaw,white,region(288+72*(i%3),72));
+    box('metal',x,.009,z,.76,.047,.35,navy,yaw);
+  });
   panel('prints',7.52,0,0,4.6,2.26,-pi/2,white,region(504,264));
 }
