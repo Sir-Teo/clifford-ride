@@ -47,7 +47,10 @@ export function bendPaving({ground,buf,mats}){
   for(const {A,B,C,u,v,U,V,det,j,k} of faces){
     const h=ground(...A),m=ground(...B)-h,n=ground(...C)-h;
     const nx=(n*v-m*V)/det,nz=(m*U-n*u)/det,len=Math.hypot(1,nx,nz);
-    const uv=[[.04,0],[.04,1],[.96,1],[.96,0]];
+    // The inner sweep east of the dark car has dotted dividers.
+    // Use the half-rows of pale plugs already on the tile margins.
+    const e=A[0]> -1185?0:.04;
+    const uv=[[e,0],[e,1],[1-e,1],[1-e,0]];
     const put=([x,z],i)=>paver.v(x,ground(x,z)+.084,z,nx/len,1/len,nz/len,...uv[i],.86,.86,.86);
     const a=put(A,0),b=put(B,j),c=put(C,k);
     if(det<0)paver.tri(a,b,c);
@@ -59,6 +62,20 @@ export function bendPaving({ground,buf,mats}){
     const p=(u,v)=>[x+u,ground(x+u,z+v)+bendLift(x+u,z+v,ground)+.012,z+v];
     buf('laneIron',x,z).quad(p(-.41,-.41),p(-.41,.41),p(.41,.41),p(.41,-.41),
       [0,1,0],[[0,0],[0,1],[1,1],[1,0]],[1.24,1.11,.92]);
+  }
+  // A dark square cover turns across the grid in the next empty bay.
+  // The four collar strips and centre share edges on the sloping pad.
+  const hatch=buf('plain',-1181,375);
+  const at=(u,v)=>{
+    const x=-1181.22+u+.18*v,z=374.65+v-.18*u;
+    return [x,ground(x,z)+bendLift(x,z,ground)+.012,z];
+  };
+  const plate=(a,b,l,r,c)=>hatch.quad(at(a,l),at(a,r),at(b,r),at(b,l),
+    [0,1,0],[[0,0],[0,1],[1,1],[1,0]],[c,c*.96,c*.91]);
+  plate(-.29,.29,-.29,.29,.064);
+  for(const f of [-.37,.29]){
+    plate(f,f+.08,-.37,.37,.244);
+    plate(-.29,.29,f,f+.08,.244);
   }
   for(const row of fans)for(let j=1;j<row.length;j++){
     const [,,x,z]=row[j-1],[,,X,Z]=row[j],r=Math.hypot(z-Z,x-X);

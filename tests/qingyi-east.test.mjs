@@ -118,7 +118,7 @@ test('the map walker and Cruise keep the existing junctions at both ends of å…­è
   }
 });
 
-for(const compact of [false,true])test('all 104 tyres have paved support '+(compact?'in compact':'in full'),()=>{
+for(const compact of [false,true])test('all 104 tyres and the kettle approach bar have paved support '+(compact?'in compact':'in full'),()=>{
   const X=[],Z=[],scene=new T.Scene();
   for(const [x,z,,s] of cars)for(const u of [-.93,.93])for(const v of [-1.65,1.65]){
     X.push(.1*x+u*Math.cos(s/100)+v*Math.sin(s/100));
@@ -126,6 +126,19 @@ for(const compact of [false,true])test('all 104 tyres have paved support '+(comp
   }
   for(const k of ['road','lane','pave','kerb','paint','plain','laneIron'])W.mats[k]=new T.MeshBasicMaterial();
   W.makeRoads([],compact);W.flush(scene);
+  // A transverse mark on the flared part of 78, clear of circular road 68.
+  const ends=[];
+  scene.traverse(({geometry:g,material:m})=>{
+    if(m!==W.mats.paint)return;
+    const points=g.attributes.position;
+    for(let i=0;i<points.count;i++){
+      const x=points.getX(i),z=points.getZ(i);
+      if(x< -277.5||x> -275||z< -246||z> -241)continue;
+      assert.ok(Math.abs(points.getY(i)-W.ground(x,z)-.139)<.003);
+      ends.push(z);
+    }
+  });
+  assert.ok(ends.length>=4&&Math.max(...ends)-Math.min(...ends)>4);
   const Y=parkingHeights(X,Z,scene,W.mats,W.ground);
   for(const [i,y] of Y.entries())assert.ok(Math.abs(y-W.ground(X[i],Z[i])-.143)<.016,[i,X[i],Z[i],y]);
 });

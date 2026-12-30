@@ -160,6 +160,7 @@ import {avenueStreet,avenueLift,avenueMoped} from './avenue-approach.js';
 import {sixthCorner} from './qingyi-sixth-corner.js';
 import {qingyiSixth} from './qingyi-sixth.js';
 import {atDiewuDoor,diewuCorners,diewuPalms} from './diewu-corners.js';
+import {kangyiIsland,gateApron,gateForecourt,gatePalms,islandVerge,gateStall} from './kangyi-island.js';
 import {approachBays,approachCars} from './kangyi-approach.js';
 import {kangyiArc,kangyiArcLift,kangyiArcVerge,kangyiArcBay} from './kangyi-arc.js';
 import {kangyiPad,padLift,padVerge} from './kangyi-pad.js';
@@ -887,7 +888,7 @@ const onPrivateGround=t=>
   (D.fireStation&&atFireStation(t))||(D.serviceHall&&atServiceHall(t));
 const occupiedByPost=obstructedParking(D.items);
 const bays=(D.bays||[]).filter(([x,z,s])=>
-  !(D.hospitalNorth&&wardBay(x,z))&&!duplicateBay(x,z)&&!occupiedByPost(x,z)&&!(D.kangyi&&kangyiArcBay(x/10,z/10))&&
+  !(D.hospitalNorth&&wardBay(x,z))&&!duplicateBay(x,z)&&!occupiedByPost(x,z)&&!(D.kangyi&&(kangyiArcBay(x/10,z/10)||gateStall(x/10,z/10)))&&
   !onPrivateGround({x:x/10,z:z/10,k:4,s:s/100})&&
   !(D.equ&&equBlocked({x:x/10,z:z/10,k:4}))&&
   !(D.aqu&&aquBlocked({x:x/10,z:z/10,k:4}))&&
@@ -1052,6 +1053,7 @@ if(D.kangyi){
   kangyiPad(site);
   kangyiArc(site,compact);
   approachBays(site);
+  kangyiIsland(site);
 }
 if(D.aqu)aquLawn(compactSite(S));
 if(D.ridgeCourt)ridgeCourt(compactSite(S));
@@ -1158,7 +1160,7 @@ const parkingBase=D.tianhuPark?parkingGround(ground):ground;
 const parkingBed=D.clubKerb?lotGround(parkingBase):parkingBase;
 const tyreBed=D.yiyunCourt?yiyunBed(parkingBed):parkingBed;
 const lakePath=(x,z)=>D.avenuePalms&&eightLift(x,z)>0||D.zhongfu&&zhongfuApron(x,z)||D.waterClub&&atClubWalk(x,z)||mall&&(readerDrive(x,z)||westCourtLift(x,z)>0||wonderEastLift(x,z)>0)||D.banshan&&x>=1094&&z>=220&&(banshanLift(x,z,W.ground)>0||hillsideLift(hillDoors,x,z,W.ground)>0)||
-  D.mingjia&&x>=895&&z< -505&&mingjiaLift(x,z,W.ground)>0||D.hujing&&southBayLift(x,z)>0||D.kangyi&&(kangyiArcLift(x,z)>0||padLift(x,z,W.ground)>0)||
+  D.mingjia&&x>=895&&z< -505&&mingjiaLift(x,z,W.ground)>0||D.hujing&&southBayLift(x,z)>0||D.kangyi&&(gateApron(x,z)||kangyiArcLift(x,z)>0||padLift(x,z,W.ground)>0)||
   D.avenueApproach&&(southAvenueLift(x,z)>0||insideBeds(x,z)||circleWalk(x,z)>0||circleLift(x,z)>0)||D.shoreCourt&&shoreCourtLift(x,z,W.ground)>0||D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.kornvilleEntry?.innerCars&&villaCourtLift(x,z)>0||D.avenuePalms&&(gardenPlayLift(x,z)>0||x< -166.9&&palmRowLift(x,z)>0)||D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.kornvilleEntry&&sideGateLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.qiTurn&&qiTurnLift(x,z)>0||D.qiTenth&&qiTenthLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||D.qiNorth&&(qingyiPassage(x,z)||lowPad(x,z))||D.qiNorth&&qiNorthLift(x,z)>0||D.qiRim&&rimLift(x,z)>0||D.qiWest&&(qiWestLift(x,z)>0||turnLift(x,z)>0||parallelLift(x,z)>0)||D.qiSecond&&secondLift(x,z)>0||D.qiCircle&&qiCircleBay(x,z)||D.qiVerge&&vergeBay(x,z)||D.qiJunction&&junctionLift(x,z)>0||D.qiEntry&&(entryApron(x,z)||entryBay(x,z))||D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
   D.hujing&&(courtHeight(x,z)>0||shopPaving(x,z)>0)||D.aqu&&lawnLift(x,z)>0||
@@ -1308,7 +1310,7 @@ const surf=(x,z)=>{
   }
   if(D.ridgeCourt){const h=ridgeLift(x,z);if(h)return ground(x,z)+h}
   if(D.hujing){const h=southBayLift(x,z);if(h)return ground(x,z)+h}
-  if(D.kangyi){const h=kangyiArcLift(x,z)||padLift(x,z,ground);if(h)return ground(x,z)+h}
+  if(D.kangyi){const h=gateForecourt(x,z)?.14:gateApron(x,z)?.137:kangyiArcLift(x,z)||padLift(x,z,ground);if(h)return ground(x,z)+h}
   if(D.shoreCourt){const h=shoreCourtLift(x,z,ground);if(h)return ground(x,z)+h}
   if(bank&&lakePaving(x,z))return lakeFloor(x,z,ground,lakeLevel);
   if(bank&&x>250&&x<310&&z>=701&&z<800){
@@ -1545,7 +1547,7 @@ if(courtGreens)items.push(...courtGreens);
 if(D.aqu)lawnVerge(items);
 if(D.huoli2)huoliVerge(items);
 if(D.hujing){shopVerge(items);southBayVerge(items)}
-if(D.kangyi)kangyiArcVerge(items);
+if(D.kangyi){kangyiArcVerge(items);islandVerge(items)}
 if(D.avenueApproach){
   circleVerge(items);
   const palms=avenuePalms();
@@ -1566,7 +1568,7 @@ W.shadeRoots(terrain,items);
 items.push(...westDeck.cars);
 if(D.shan)items.push(...climbCars(W.roads[13]),...starCars());
 items.push(...sixteenItems);
-if(D.kangyi)items.push(...approachCars());
+if(D.kangyi)items.push(...approachCars(),...gatePalms());
 if(D.avenueApproach)items.push(avenueMoped());
 performance.mark('I-stand');
 // The site builders have finished using the original packed survey rows.
@@ -3040,6 +3042,11 @@ function hud(){
     [nm,t]=lang==='zh'?['祈福消防救援站','湖景一街']:['Fire station','Lake View · 1st St'];
   }else if(D.lakeStreet&&lakeStreetLift(x,z,ground)>0){
     [nm,t]=lang==='zh'?['湖景一街','花园步道']:['Lake View · 1st St','Garden walk'];
+  }else if(D.kangyi&&x>=-299&&x< -157.5&&z>454&&z<513&&[21,447,617,618,619].includes(n?.r.i)){
+    const gate=x> -182&&Math.abs(z-483.42)<9;
+    const circle=Math.hypot(x+247.4,z-483.8)<28.5;
+    [nm,t]=lang==='zh'?['康怡居 · 蝶舞轩',gate?'祈福大道入口':circle?'喷泉环岛':z>484&&x> -230?'泳池旁':'青怡路方向']:
+      ['Kangyi · Diewu',gate?'Clifford Avenue gate':circle?'Fountain circle':z>484&&x> -230?'Poolside':'Towards Qingyi Road'];
   }else if(D.kangyiInfill&&kangyiInfillLift(x,z,ground)>0){
     [nm,t]=lang==='zh'?['康怡居','花园步道']:['Kangyi','Garden walk'];
   }else if(D.bqu&&fulinPathLift(x,z)>0){

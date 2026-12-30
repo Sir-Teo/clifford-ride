@@ -16,6 +16,8 @@ Desktop Chromium and mobile WebKit each completed a 143.46 m perimeter walk from
 
 ## Leaving the pool row
 
-The primary road data in the game runs east from (−233.5, 488.8) to (−123, 488.3) on 619. Eight of the twelve cars had their noses pointing west. The [heading corrections](../one-way-parking.js) turn them 180° in the same spaces, keeping their wheelbase, diagonal, colours and collision footprint. The direction is inferred from the one-way route. The aerial and street photos cannot establish the heading of each vehicle.
+Before the [shared gate](kangyi-island.md) was added, twelve cars were nearest the pool road. The primary road data in the game runs east from (−233.5, 488.8) to (−123, 488.3) on 619. Eight of the twelve cars had their noses pointing west. The [heading corrections](../one-way-parking.js) turn them 180° in the same spaces, keeping their wheelbase, diagonal, colours and collision footprint. The direction is inferred from the one-way route. The aerial and street photos cannot establish the heading of each vehicle.
 
-The [two-profile driving check](kangyi-arc.md#reversing-towards-the-fountain) drove all twelve onto 619, stopped and got out with both ends of the car inside the lane. Displacement ranged from 9.15 to 10.62 m. Traffic was paused during the manoeuvres. Only the headings changed in the game, adding 67 compressed bytes to the app and no geometry.
+At that stage the [two-profile driving check](kangyi-arc.md#reversing-towards-the-fountain) drove all twelve onto 619, stopped and got out with both ends of the car inside the lane. Displacement ranged from 9.15 to 10.62 m. Traffic was paused during the manoeuvres. Only the headings changed in the game, adding 67 compressed bytes to the app and no geometry.
+
+With the gate in place eleven angled or set-back starts are nearest 619. All eleven passed on both profiles. Five cars now use the perpendicular row on the south side, between the end of the pool and the avenue.

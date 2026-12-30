@@ -1,0 +1,60 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import data from '../data/world.json' with {type:'json'};
+import * as W from '../world.js';
+import {Vector3} from '../lib/three.module.min.js';
+import {kangyiIsland,gateApron,gateForecourt,islandVerge,gatePalms,gateStall} from '../kangyi-island.js';
+
+W.setData(data);
+W.prepRoads();
+
+test('the new parking row clears the raised island and stops short of the pool fence',()=>{
+  const items=W.D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}));
+  const old=items.filter(t=>t.k===4&&gateStall(t.x,t.z));
+  assert.equal(old.length,4);
+  const count=items.length;
+  islandVerge(items);
+  assert.equal(items.length,count);
+  const row=items.filter(t=>t.k===4&&gateApron(t.x,t.z));
+  assert.equal(row.length,5);
+  const cut=W.kerbCuts([]);
+  for(const t of row){
+    assert.equal(t.s,0);
+    assert.ok(t.x-1.2> -174.5);
+    for(const u of [-1.2,1.2])for(const v of [-2.6,2.6])
+      assert.ok(gateApron(t.x+u,t.z+v));
+    assert.ok(cut(t.x,491.28,W.roads[619],0));
+    assert.ok(!cut(t.x,485.77,W.roads[619],0));
+  }
+  for(const t of items.filter(t=>t.k===4)){
+    assert.ok(!gateForecourt(t.x,t.z));
+    for(const p of gatePalms()){
+      const dx=p.x-t.x,dz=p.z-t.z;
+      assert.ok(Math.abs(dx*Math.sin(t.s)+dz*Math.cos(t.s))>3.05||
+        Math.abs(dx*Math.cos(t.s)-dz*Math.sin(t.s))>1.5);
+    }
+  }
+});
+
+test('the name wall faces the avenue, both lanes retain their full width and the boom pivots are solid',()=>{
+  const boxes=[],solids=[],signs=[],batch={};
+  let beams=0;
+  kangyiIsland({ground:W.ground,lin:W.lin,V:(...args)=>new Vector3(...args),
+    box:(...p)=>boxes.push(p),solid:(...p)=>solids.push(p),sign:(...p)=>signs.push(p),
+    buf:m=>batch[m]??=new W.Buf(),beam:()=>beams++});
+  assert.equal(signs.length,1);
+  assert.equal(signs[0][4],Math.PI/2);
+  assert.equal(batch.laneIron.ni,12);
+  assert.ok(solids.some(([x,z,w,d])=>x===-175.55&&d>=4.16));
+  for(const [x,z,w,d] of solids){
+    for(const id of [21,619]){
+      const {p:[[u,v],[U,V]],w:width}=W.roads[id];
+      for(const a of [x-w/2,x+w/2]){
+        const centre=v+(a-u)*(V-v)/(U-u);
+        assert.ok(Math.abs(centre-z)>d/2+width/2);
+      }
+    }
+  }
+  const triangles=(beams+boxes.length)*12+2+Object.values(batch).reduce((n,b)=>n+b.ni/3,0);
+  assert.ok(triangles<=2200,'island triangles '+triangles);
+});

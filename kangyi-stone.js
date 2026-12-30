@@ -119,7 +119,7 @@ function tablet(W){
 
 // Red tiled hip over the white cabin, with a short level ridge.
 // Each rising course projects slightly beyond the one below.
-function roof({lin,buf,box,beam,V},x,y,z){
+export function cabinRoof({lin,buf,box,beam,V},x,y,z){
   const batch=buf('white',x,z),uv=[[0,0],[1,0],[1,1],[0,1]];
   const top=(a,b,h)=>V(x+a,y+h,z+b);
   const copper='#a9563a';
@@ -175,7 +175,7 @@ function cabin(W){
   part(0,0,2.94,4.245,3.493,.135,grey);
   part(0,0,3.075,4.538,3.761,.087);
   part(0,0,3.162,4.799,3.989,.107,grey);
-  roof(W,x,y+3.269,z);
+  cabinRoof(W,x,y+3.269,z);
   solid(x,z,4.41,3.603);
   // Keep the striped arms raised so the garden loop is accessible.
   for(const s of [-1,1]){

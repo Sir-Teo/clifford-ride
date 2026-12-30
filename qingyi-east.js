@@ -243,6 +243,9 @@ export function dutyBoard({ground,box,solid,sign}){
 }
 
 export function eastArmDash(r,surface,buf){
+  // A single pale bar crosses the neck between the kettle circle and
+  // the yellow pair. Follow the flared ribbon without covering road 68.
+  paintRect(buf('paint',...r.p[0]),surface,3.14,3.41,-2.06,2.06);
   const x=-257.16,d=r.L[4]+x-r.p[4][0];
   paintRect(buf('paint',x,centre),surface,d-1.55,d+1.55,centre-axis-.064,centre-axis+.064);
 }

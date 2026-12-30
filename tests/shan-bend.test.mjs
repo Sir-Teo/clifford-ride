@@ -66,3 +66,22 @@ test('Three parked cars face out across the corner. The cabinet, lamp and crowns
     }
   }
 });
+
+test('the inner square and dotted divider rows follow the parking fan',()=>{
+  const {plain:b,shanPaver:blocks}=buffers;
+  const edge=[];
+  for(let i=0;i<blocks.nv;i++)if(blocks.U[2*i]===0||blocks.U[2*i]===1)
+    edge.push(blocks.P[3*i]);
+  assert.equal(edge.length,18);
+  assert.ok(edge.every(x=>x> -1185));
+  let count=0;
+  for(let i=0;i<b.nv;i++){
+    const [x,y,z]=b.P.subarray(3*i,3*i+3);
+    if(Math.hypot(x+1181.22,z-374.65)>.56)continue;
+    inside(x,z);
+    assert.ok(onBendPavers(x,z));
+    assert.ok(Math.abs(y-W.ground(x,z)-shanParkingLift(x,z,W.ground)-.012)<.0001);
+    count++;
+  }
+  assert.equal(count,20);
+});

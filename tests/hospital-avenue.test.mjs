@@ -57,7 +57,38 @@ for(const compact of [false,true])test('paired No. 2 wards, two granite portals 
     assert.ok(b.P.subarray(0,b.nv*3).every(Number.isFinite));
     assert.ok(b.U.subarray(0,b.nv*2).every(Number.isFinite));
   }
-  assert.ok(triangles<9500);
+  assert.ok(triangles<9000);
+  // Every original 1.68 m sample must remain on its face, even when
+  // redundant stations within one terrain plane share the same strip.
+  const hedge=buffers.hedge;
+  assert.ok(hedge.ni/3<=600);
+  for(let i=0;i<hedge.nv;i+=4){
+    const [x,y,z]=hedge.P.subarray(3*i,3*i+3);
+    const [X,Y,Z]=hedge.P.subarray(3*i+3,3*i+6);
+    if(Z-z<1.7)continue;
+    const steps=Math.ceil((Z-z)/1.68);
+    const rise=y-W.ground(x,z);
+    for(let k=1;k<steps;k++){
+      const t=k/steps,g=W.ground(x+(X-x)*t,z+(Z-z)*t);
+      assert.ok(Math.abs(y+(Y-y)*t-g-rise)<.0001);
+    }
+  }
+  // The yellow/black edge is entirely east of the lane. The western
+  // openings must stay usable by cars at the garage and angled bays.
+  const edge=buffers.kerb,marks=[];
+  for(let i=0;i<edge.nv;i+=4){
+    const [x,y,z]=edge.P.subarray(i*3,i*3+3);
+    if(x> -179&&z> -723&&z< -638&&y-W.ground(x,z)>.25)marks.push(edge.C[4*i]);
+  }
+  assert.equal(marks.length,76);
+  assert.ok(marks.every((red,i)=>i===0||red!==marks[i-1]));
+  const iron=buffers.iron;
+  assert.equal(iron.nv,6*4);
+  for(let i=0;i<iron.nv;i++){
+    const [x,y,z]=iron.P.subarray(i*3,i*3+3);
+    assert.ok(W.roadGap(x,z)< -1.4);
+    assert.ok(Math.abs(y-W.ground(x,z)-.144)<.035);
+  }
   const wards=buffers.hosp;
   let count=0;
   for(let i=0;i<wards.nv;i+=4){

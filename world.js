@@ -1261,6 +1261,7 @@ export function kerbCuts(bays){
     if(D?.hujing&&southBayCut(r.i,x,z))return true;
     if(r.i===621&&westBayCut(r,x,z))return true;
     if(D?.kangyi&&approachCut(r.i,x,z))return true;
+    if(D?.kangyi&&r.i===619&&x>=-173.75&&x<=-157.75&&z>490.5)return true;
     if(D?.kangyi&&r.i===447&&kangyiArcLift(x,z))return true;
     if(D?.avenueApproach&&(avenueCut(x,z,r.i)||circleCut(r.i,x,z)))return true;
     if(D?.qingyiBays&&r.i===78&&z< -245&&x> -193.5&&x<= -168)return true;

@@ -12,6 +12,12 @@
 
 Three stalls follow two short tangents within the existing mapped bend. Seven tapered panels fill the land between the pads. The [surface and bike support](../shan-bend.js) use the same triangles. The road, its drains and its speed table retain their previous positions. The dark cabinet has no legible number. Its use, depth and internal arrangement are unknown.
 
-The [tests](../tests/shan-bend.test.mjs) check the two covers, parked directions, terrain contact and the extent of the crowns against both 祈福新邨 and 山泉居. A 9.5 m buffer of the whole bend reaches past the district line on the southern side. This pass leaves that side and the fence beyond it alone. The precise stall widths, vehicle types and paint, trees, foliage, lamp height and cabinet details are estimates.
+The [tests](../tests/shan-bend.test.mjs) check the two outer covers, the inner square, parked directions, terrain contact and the extent of the crowns against both 祈福新邨 and 山泉居. A 9.5 m buffer of the whole bend reaches past the district line on the southern side. This pass leaves that side and the fence beyond it alone. The precise stall widths, vehicle types and paint, trees, foliage, lamp height and cabinet details are estimates.
+
+## Inner bay and departures on 22
+
+From the [camera looking across the inner bay](https://mapsv0.bdimg.com/?qt=pdata&pos=2_4&z=4&sid=09004800011705031034537989B&from=PC), a dark square sits at an angle to the grid beside the shaded car. A [second view from the north](https://mapsv0.bdimg.com/?qt=pdata&pos=2_4&z=4&sid=09004800011705031034493149B&from=PC) confirms the dotted lines following the curve. Both are dated 3 May 2017. The [game view](../index.html#survey/-1183.5/380.49/21/-29/64/2.32) places the cover relative to the adjacent car and the rear of the parking fan. Its 75 cm width, rotation and exact position are estimates. The frame and centre use ten triangles in the existing plain material. The dividers use the edges of the existing grass-block texture.
+
+Run `node tests/west22-drive.cjs` against the local source build. The [check](../tests/west22-drive.cjs) starts on foot with the other parked cars in place and passing traffic paused. All three pull forward and turn right. The two on the outside straighten earlier and continue east. The inner driver holds the turn longer and continues north towards 九街. Both full Chromium and touch WebKit finished with displacements of 38.50 m, 42.42 m and 39.32 m respectively. Each car stopped with both ends in road 22 and space to get out.
 
 Base geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Baidu and Esri imagery was used for comparison only.

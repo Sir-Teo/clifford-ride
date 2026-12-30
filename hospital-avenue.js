@@ -2,7 +2,8 @@
 // panorama sit below the fourth and sixth glazed bays. The mapped
 // outline remains the back of the recess, including its collision wall.
 import {hospitalLink} from './hospital-link.js';
-import {roadProfile} from './road-wear.js';
+import {roadProfile,inlet} from './road-wear.js';
+import {at,roadCell} from './road-surface.js';
 import {wallSeed} from './architecture.js';
 const pitch=8.6;
 export const eastDrives=[3.5,5.5].map(i=>-648-i*pitch);
@@ -202,7 +203,44 @@ export function hospitalConnection(W,tower){
   hospitalLink(W,tower);
 }
 
+// The November 2019 cameras follow the yellow and black east edge
+// between the two bends. Leave the western parking noses and garage
+// aprons open. Keep the markings on the road's own cross-slope.
+function serviceLane({roads,ground,buf,lin,compact,broadRibbon}){
+  const r=roads[610],half=r.w/2;
+  const edge=buf('kerb',-181,-680),iron=buf('iron',-181,-680);
+  const up=[0,1,0],white=lin('#e8e7da'),black=lin('#323433'),gold=lin('#dfa829');
+  const point=(d,v)=>{const [x,z,tx,tz]=at(r,d);return [x-v*tz,z+v*tx]};
+  const P=(d,v,h)=>{const [x,z]=point(d,v);return [x,ground(x,z)+h,z]};
+  for(let i=0;i<76;i++){
+    const a=131+i*1.08,b=a+1.08,c=i%2?black:gold;
+    const v=half-.036,w=half+.206;
+    edge.quad(P(a,v,.107),P(b,v,.107),P(b,v,.269),P(a,v,.269),[-1,0,0],uv,c);
+    edge.quad(P(a,v,.269),P(b,v,.269),P(b,w,.269),P(a,w,.269),up,uv,c);
+    edge.quad(P(a,w,-.018),P(b,w,-.018),P(b,w,.269),P(a,w,.269),[1,0,0],uv,c);
+  }
+  const tint=[1,1,1],wide=broadRibbon(r,compact);
+  for(let d=132;d<=210;d+=3){
+    const cell=roadCell((u,v)=>point(d+1.5+u,v),r.w,ground,wide);
+    const q=(x,y)=>cell(x,y,.144);
+    if(d>=165&&d%6===0)
+      edge.quad(q(-.86,-.07),q(.86,-.07),q(.86,.07),q(-.86,.07),up,uv,white);
+    if(d===174||d===204){
+      const s=d===174?1:-1,p=(u,v)=>q(s*u,s*(1.37+v));
+      edge.quad(p(-1.4,-.09),p(.45,-.09),p(.45,.09),p(-1.4,.09),up,uv,white);
+      edge.quad(p(.42,-.36),p(1.39,-.012),p(1.39,.012),p(.42,.36),up,uv,white);
+    }
+    if([135,144,156,168,192,201].includes(d)){
+      const v=d%2?.71:-.82;
+      iron.quad(q(-.37,v-.37),q(.37,v-.37),q(.37,v+.37),q(-.37,v+.37),up,uv,tint);
+    }
+    if([135,147,162,195,207].includes(d))edge.quad(q(-.425,2.15),q(.425,2.15),
+      q(.425,2.7),q(-.425,2.7),up,[[-.425,-.275],[.425,-.275],[.425,.275],[-.425,.275]],tint,inlet);
+  }
+}
+
 export function hospitalAvenue(W,tower){
+  serviceLane(W);
   access(W);
   median(W);
   for(const i of [16,17,18,19])elevation(W,tower,i);
@@ -223,12 +261,25 @@ function median(W){
       return [x,W.ground(x,z)+h,z];
     };
     const layer=(l,r,y,Y)=>{
-      for(let k=0;k<N;k++){
-        const d=k*dz*.72,D=d+dz*.72;
+      // Several successive samples often lie on a single terrain plane.
+      // Merge only where both longitudinal slopes and the crossfall
+      // agree. UVs still run by station, including over tile boundaries.
+      const rows=Array.from({length:N+1},(_,k)=>[P(k,l,y),P(k,r,y),P(k,l,Y),P(k,r,Y)]);
+      let start=0;
+      for(let k=1;k<=N;k++){
+        const a=rows[start],b=rows[k];
+        if(k<N){
+          const slope=(b[0][1]-a[0][1])/(k-start),next=rows[k+1];
+          if(Math.abs(b[1][1]-a[1][1]-slope*(k-start))<1e-8&&
+            Math.abs(next[0][1]-b[0][1]-slope)<1e-8&&
+            Math.abs(next[1][1]-b[1][1]-slope)<1e-8)continue;
+        }
+        const d=start*dz*.72,D=k*dz*.72;
         const uv=[[d,0],[D,0],[D,.7],[d,.7]];
-        for(const u of [l,r])hedge.quad(P(k,u,y),P(k+1,u,y),P(k+1,u,Y),P(k,u,Y),[u===l?-1:1,0,0],uv,c,undefined,[.36,.36,.93,.93]);
-        hedge.quad(P(k,l,Y),P(k+1,l,Y),P(k+1,r,Y),P(k,r,Y),up,
+        for(let j=0;j<2;j++)hedge.quad(a[j],b[j],b[j+2],a[j+2],[j?1:-1,0,0],uv,c,undefined,[.36,.36,.93,.93]);
+        hedge.quad(a[2],b[2],b[3],a[3],up,
           [[d,0],[D,0],[D,(r-l)*.72],[d,(r-l)*.72]],c);
+        start=k;
       }
       for(const k of [0,N])hedge.quad(P(k,l,y),P(k,r,y),P(k,r,Y),P(k,l,Y),[0,0,k===0?-1:1],uv,c);
     };
