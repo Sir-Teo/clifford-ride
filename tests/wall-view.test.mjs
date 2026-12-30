@@ -244,3 +244,43 @@ test('a fully screened detailed instance still casts, while a grazing one remain
     wallView(r,scene,camera,++r.info.render.frame);
   }
 });
+
+test('static spans reuse a stationary view until a wall, lens, pass or clipping volume changes',()=>{
+  const {scene,camera,mesh,r,view}=wall();
+  const g=new T.PlaneGeometry(2,2,50,50).translate(0,0,-25);
+  g.computeBoundingBox();
+  const street=new T.Mesh(g,new T.MeshStandardMaterial());
+  scene.add(street);
+  staticRange(street,'plain');
+  const update=g.setDrawRange.bind(g);
+  let changes=0;
+  g.setDrawRange=(...args)=>{changes++;update(...args)};
+  const draw=()=>{
+    view();street.onBeforeRender(r,scene,camera);
+    return g.drawRange.count;
+  };
+  assert.equal(draw(),0);
+  for(let i=0;i<25;i++)assert.equal(draw(),0);
+  assert.equal(changes,1);
+  mesh.visible=false;
+  assert.equal(draw(),g.index.count);
+  assert.equal(changes,2);
+  camera.fov=50;camera.updateProjectionMatrix();
+  assert.equal(draw(),g.index.count);
+  assert.equal(changes,3);
+  const shadow=new T.OrthographicCamera(8,12,2,-2,.1,100);
+  street.onBeforeShadow(r,street,camera,shadow);
+  assert.equal(g.drawRange.count,0);
+  assert.equal(draw(),g.index.count);
+  camera.userData.streetView={intersectsBox:()=>false};
+  assert.equal(draw(),0);
+  camera.userData.streetView.intersectsBox=()=>true;
+  assert.equal(draw(),g.index.count);
+  delete camera.userData.streetView;
+  camera.position.x=100;
+  assert.equal(draw(),0);
+  street.position.x=100;
+  assert.equal(draw(),g.index.count);
+  street.position.x=0;
+  assert.equal(draw(),0);
+});

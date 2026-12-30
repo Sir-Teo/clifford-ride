@@ -1,0 +1,13 @@
+# 毓贤学校 · Rear bays to 福宁路
+
+From [the parking row](../index.html#bike/1057/341/1.57), take the bend at the east end of the bays, follow the classroom wall north and turn right under the covered gallery. The turn into the gate begins just before the last beam. The passage is beside the guard room. Turn left on 福宁路.
+
+## Evidence and estimates
+
+The [school profile](https://www.xuetx.com.cn/schoolshow/school_id/83/xjh_type/0/tj_type/1.html) locates this campus at 祈福新邨福宁路2号. The [entrance photograph](https://www.xuetx.com.cn/uploads/images/20240424/6cbbf9970f2730b0f6d8de86a4310162.jpg) shows the black grille shut, a smaller windowed booth to the left from the street and white portal beams overhead. Its URL is dated April 2024. The [two street panoramas](funing-road.md) from May 2017 predate the school opening.
+
+* The tile immediately south of the classroom roof shows the row of perpendicular cars and paved aisle. Compare [Wayback 45134](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227770/427197) with [12718](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227770/427197). The two sequences show different parked vehicles. The eight cars are illustrative. The model leaves 5.52 m of manoeuvring space south of the painted lines, one metre more than before.
+* The adjacent [eastern courts](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227769/427198) and [north return](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227768/427198) constrain the bend. The game follows the [existing school alignment](yuxian-evidence.md) against the mapped classrooms and courts. Release numbers identify imagery versions. Roof displacement and shade obscure the lane margins.
+* The route under the gallery, two leaves stacked beside the booth, roughly six-metre opening, support spacing and paved threshold are **gameplay estimates**. The images cannot establish vehicle access under the roof or current access rules. The red play area, basketball courts and track are outside the drive. There is no new crossing of the bank to the diagonal road.
+
+[The route test](../tests/yuxian-drive.cjs) uses forward and reverse inputs from all eight bays with parked neighbours in place. It checks the gallery, gate posts, grille and booth on foot, then verifies each merge and exit on road 705. [Surface tests](../tests/yuxian-yard.test.mjs) check the limits and exclude the three overhead roofs from ground-level obstruction.

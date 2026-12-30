@@ -1,0 +1,20 @@
+# 祈福名都 · From the rear bays to 晋福路
+
+From [the northern parking row](../index.html#survey/-639/-325/320/4/75/2.1), follow the broad driveway southeast between the towers. At the yellow and black speed hump, continue south and turn west behind the gatehouse. Take the opening beside the fountain under the higher lintel. The test drive turns west onto 晋福路.
+
+## What the imagery shows
+
+The [Guangdong postal register, entry 265](https://gd.spb.gov.cn/gdsyzglj/c106014/c106019/202502/e55679edfd514972b87d537a9c36931e.shtml) identifies 祈福名都 at 晋福路30号. The [parking photograph](https://imgwcs2.soufunimg.com/viewimage/house/2019_03/28/59d81b2f-33b2-49ad-9062-14619ae80440/1400x1050.jpg?t=1) shows nose-in parking, planted edges, a broad concrete drive and a striped hump near 7栋. The [26 March 2019 entrance photo](https://imgwcs2.soufunimg.com/viewimage/house/2019_03/28/ba9fa2fe-0c6d-47fc-a45e-e2226a692b22/1400x1050.jpg?t=1) shows the lowered western barrier, raised eastern barrier, fountain and signboard. The model retains those barriers. Present-day exit rules are unverified.
+
+| Feature | Esri World Imagery | Wayback release 29260 |
+| --- | --- | --- |
+| Diagonal parking below the fenced sports courts | [Row and turning space](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227760/427173) | [Earlier parking pattern](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227760/427173) |
+| Southeast driveway between residential buildings | [Tree-covered bend](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227761/427174) | [Paved junction](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227761/427174) |
+
+The game uses local metres east and south of 22.9652° N, 113.3230° E. The parking row and tower outlines anchor the alignment. The release number identifies the imagery edition. Tile capture dates, hidden bends beneath tree cover and individual bay occupancy remain uncertain. The [street references](mingdu-evidence.md) help locate the gate. They do not establish a vehicle exit through the northern courts to road 782.
+
+## How to check it
+
+The [drivable surface](../mingdu-court.js) follows existing 5.32–5.98 m wide lanes and the gate apron. It leaves the smaller paths, moon terrace, stairs and intervening ground toward road 782 outside the driving network. It adds no drawn surfaces, model files or textures.
+
+Run `node --test tests/mingdu*.test.mjs` to check the [strip and exclusion boundaries](../tests/mingdu-court-drive.test.mjs). Run `node tests/mingdu-court-drive.cjs` against the source server for the [twelve departures](../tests/mingdu-court-drive.cjs). A steering calculation supplies the controls through the shared bends. The browser replays the entire manoeuvre from each parked position with collisions enabled and through traffic paused. Both profiles stopped on road 20 with the player able to exit, 190.52–210.96 m from the starting bays in straight-line distance.

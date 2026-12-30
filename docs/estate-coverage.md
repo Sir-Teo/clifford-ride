@@ -52,7 +52,7 @@ Run `BAY_TURNS=1 BAY_RANGE=7 node tools/estate-departures.cjs` on the local sour
 | Additional starts with district manoeuvres | 136 | 132 |
 | Still to check within 7 m | 0 | 0 |
 
-Run [the district checks](../tests/district-drives.cjs) with `DRIVE_LOG=/tmp node tests/district-drives.cjs` against the local source server. The 19 checks share one scene per profile. The fixture saves 298 distinct starting positions in `full-checked.json` and `compact-checked.json`. Matching exact x and z prevents double counting when a car passes more than one test. Each trial starts with a door selection and ends with a stop and an exit.
+Run [the district checks](../tests/district-drives.cjs) with `DRIVE_LOG=/tmp node tests/district-drives.cjs` against the local source server. The 23 checks share one scene per profile. The fixture saves 329 distinct starting positions in `full-checked.json` and `compact-checked.json`. Matching exact x and z prevents double counting when a car passes more than one test. Each trial starts with a door selection and ends with a stop and an exit.
 
 The latest checks include the [circle and nearby courts](../tests/avenue-circle-drive.cjs), [eastern shop and metro bays](funing-mart.md#leaving-the-eastern-bays), [倚湖路 service posts](yihu-service.md#pulling-out-between-the-posts) and [E区](equ-evidence.md#parking-clearance). At the [northwest circle](../index.html#bike/-188.24/53.38/-0.977), reverse under half right lock to face the direction of the bend. The tested manoeuvres are examples. The real drivers’ directions and exact wheel angles are unknown.
 
@@ -71,27 +71,29 @@ DRIVE_LOG="$report" node tests/district-drives.cjs &&
   node tools/parking-review.cjs "$report/deep"
 ```
 
-### Deeper courts and missing driveways
+### Deeper courts and driveway connections
 
-The open-ended band includes 171 starts beyond 7 m and 37 where the local road index has no motor lane. Those 37 appear with a null road in the initial review. Six have a verified route to road 20. A null road means the nearby cell lacks a candidate, even when a route exists.
+The open-ended band includes 171 starts beyond 7 m and 37 where the local road index has no motor lane. Those 37 appear with a null road in the initial review. District tests now cover all 37. A null road means the nearby cell lacks a candidate, even when a route exists.
 
 | Deeper starts inside the estate | Full | Compact |
 | --- | ---: | ---: |
 | Standard manoeuvres | 102 | 104 |
-| Additional district departures | 75 | 73 |
-| Unresolved | 31 | 31 |
+| Additional district departures | 106 | 104 |
+| Unresolved | 0 | 0 |
 
 The [green courts](../tests/deep-garden.cjs) use the [inbound lane on 青怡六街](qingyi-east.md#driving-west-from-the-bays) and [private concrete returns](kornville-court.md#turning-back-inside-the-fence). Two cars in the [lake court](../tests/deep-lake.cjs) leave by 5, the other three by 19. The [north and east rows](../tests/deep-north.cjs) include the hospital approach and 福宁路. The [western](../tests/deep-west.cjs) and [outer](../tests/deep-outer.cjs) trials check collision clearance. Some tracks cross open ground. Continuous paved access and real gate permissions remain unverified.
 
-The combined tests cover 5,709 of 5,740 ground-level cars inside the estate, counting each position once. All 31 outstanding starts are farther from a sampled lane edge than the 46 m fallback for a car outside the local road index. Check the driveway and turning room before changing any boundary. The nearest road is only a lead.
+**All 5,740 ground-level cars inside the estate have a tested way out** in both full Chromium and compact WebKit. Each profile has 1,973 parallel starts, 3,559 other starts near a lane and 208 deeper starts. Each position counts once. The tests pause passing traffic and keep the other parked cars in place. [Live traffic and switching](car-entry.md) have separate checks. Cars outside the estate and display models on the warehouse roof are outside this count.
 
-| Game coordinates in metres | Cars | Nearby road to inspect |
+The last 31 starts follow the modelled drives below. The general 46 m limit beyond a nearby lane is unchanged. For 祈福名都, following the drive leads to road 20 even though 782 was closer to the row.
+
+| Starting row | Additional starts | Route in the game |
 | --- | ---: | --- |
-| x −1118 to −1106, z 648 | 4 | 20, western yard |
-| x −623, z 903 | 1 | 20, southern approach |
-| x −1067 to −1046, z 118 to 121 | 6 | 20, west side |
-| x 1034 to 1067, z 336 | 8 | 705, eastern row |
-| x −656 to −629, z −318 to −341 | 12 | 782, northern row |
+| [倚云居](yiyun-street.md#driving-out-from-the-upper-row) | 4 | Follow the bend past booth 129 to road 20. |
+| [晓峰园](xiaofeng.md#leaving-the-hillside) | 1 | Take the main drive north to road 20. |
+| [毓秀小学](yuxiu-aisle.md) | 6 | Follow the chain fence downhill to 晋景路 on 20. |
+| [毓贤学校](yuxian-drive.md) | 8 | Turn under the gallery through the partly open grille to 福宁路 on 705. The gate is closed in the reference photograph. |
+| [祈福名都](mingdu-court-drive.md) | 12 | Take the broad southeast lane between the towers to 晋福路 on 20. |
 
 ### District drives
 

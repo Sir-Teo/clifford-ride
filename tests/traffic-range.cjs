@@ -7,6 +7,7 @@ async function run(){
   const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8793/');
   assert(['127.0.0.1','localhost','[::1]'].includes(url.hostname));
   const phone=!!process.env.WEBKIT,ground=process.env.RANGE==='ground',markings=process.env.RANGE==='markings';
+  const rest=process.env.RANGE==='rest';
   const crowd=process.env.RANGE==='crowd',produce=process.env.RANGE==='produce';
   const screens=process.env.RANGE==='screens',leaves=process.env.RANGE==='leaves';
   const browser=await (phone?webkit:chromium).launch(phone?{}:{
@@ -23,7 +24,14 @@ async function run(){
       let seed=66;
       Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
     });
-    if(screens)await page.route('**/app.js',async r=>{
+    if(rest)await page.route('**/static-range.js',async r=>{
+      const response=await r.fetch(),source=await response.text();
+      const body=source.replace('if(selected===revision&&previousLimit===distance)return;',
+        'if(!window.unlimited&&selected===revision&&previousLimit===distance){window.reused++;return}');
+      assert.notEqual(body,source);
+      await r.fulfill({response,body});
+    });
+    else if(screens)await page.route('**/app.js',async r=>{
       const response=await r.fetch(),source=await response.text();
       const body=source.replace('  streetView.update(', '  streetView.reset();streetView.update(')
         .replace('const walls=compact?null:wallView(', 'const walls=compact||window.unlimited?null:wallView(');
@@ -69,7 +77,11 @@ async function run(){
     await page.goto(url.href);
     await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:90000});
     let saved=0;
-    const poses=leaves?[
+    const poses=rest?[
+      [-1115,654.1,65,-7,68,1.83],[-628,910,0,-4,68,2],[-1111,654,305,-9,77,1.9],
+      [-640,-326,155,-4,66,2],[-1058,116,88,-5,67,2],[1140,265,90,-4,68,2],
+      [380,-616.8,266,-9,68,2.5],[380,-616.8,266,-9,24,2.5],[0,0,0,-63,65,440]
+    ]:leaves?[
       [380,-616.8,266,-9,68,2.5],[407,-893,102,-10,72,2.5],[345,-532,270,-5,66,1.9],
       [335,-516,270,-4,66,2.2],[340,-475,256,-4,68,2.5],[195,-674,180,-5,64,1.8],
       [185,-378,0,-5,70,2.8],[18,-550,87,-5,66,2],[315,-603,242,-6,66,3.6],
@@ -105,7 +117,7 @@ async function run(){
     ]:[[-398,-808,255,-6,73,2.15],[-445,-786,36,-6,72,2.1],[554,859,344,-4,64,2.06],
       [307.65,-135,0,2,67,1.68],[-1106.68,354.7,113,31,47,1.21],[590,-897,41,30,71,1.7]];
     for(const pose of poses){
-      const stats=await page.evaluate(async({pose:[x,z,hdg,v,fov,h,time=0],crowd,screens})=>{
+      const stats=await page.evaluate(async({pose:[x,z,hdg,v,fov,h,time=0],crowd,screens,rest})=>{
         const W=await import('./world.js');
         const {cam,R,player}=ride,gl=R.getContext();
         if(crowd||screens)ride.setTime(time);
@@ -116,8 +128,8 @@ async function run(){
         if(h>=20)cam.near=h*.05;
         else cam.near=.1;
         cam.fov=fov;cam.updateProjectionMatrix();cam.updateMatrixWorld();
-        const frame=()=>{
-          R.shadowMap.needsUpdate=true;ride.render();
+        const frame=(refresh=!rest)=>{
+          R.shadowMap.needsUpdate=refresh;ride.render();
           const {calls,triangles}=R.info.render;
           const pixels=new Uint8Array(gl.drawingBufferWidth*gl.drawingBufferHeight*4);
           gl.readPixels(0,0,gl.drawingBufferWidth,gl.drawingBufferHeight,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
@@ -134,7 +146,8 @@ async function run(){
           ({onBeforeRender,onBeforeShadow,onAfterRender,onAfterShadow}));
         const noop=()=>{};
         for(const m of meshes)m.onBeforeRender=m.onBeforeShadow=m.onAfterRender=m.onAfterShadow=noop;
-        repack();frame();
+        window.reused=0;
+        repack();frame(true);
         const a=frame();
         meshes.forEach((m,i)=>Object.assign(m,hooks[i]));
         const tail=meshes.length?frame():a;
@@ -144,14 +157,18 @@ async function run(){
         let delta=0;
         for(let i=0;i<a.pixels.length;i++)
           if(a.pixels[i]!==b.pixels[i]||tail.pixels[i]!==b.pixels[i])delta++;
-        return {before:a.triangles,previous:tail.triangles,after:b.triangles,calls:a.calls-b.calls,delta,gl:gl.getError()};
-      },{pose,crowd,screens});
+        return {reused:window.reused,before:a.triangles,previous:tail.triangles,after:b.triangles,calls:a.calls-b.calls,delta,gl:gl.getError()};
+      },{pose,crowd,screens,rest});
       console.log(pose[0],stats);
       assert.equal(stats.gl,0);
       assert.equal(stats.delta,0);
       assert.ok(stats.previous>=stats.after);
       assert.ok(stats.calls>=0&&stats.before>=stats.after);
-      saved+=stats.before-stats.after;
+      if(rest){
+        assert.equal(stats.before,stats.after);
+        assert.equal(stats.calls,0);
+        saved+=stats.reused;
+      }else saved+=stats.before-stats.after;
     }
     assert.deepEqual(errors,[]);
     assert.ok(saved>0);

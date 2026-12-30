@@ -32,7 +32,8 @@ export function funingItems(){
 }
 
 export function funingCut(x,z){
-  return x>=1175.35&&x<=1206&&z>=205.7&&z<=215.45;
+  return x>=1161.96&&x<=1164&&z>=263&&z<=267.2||
+    x>=1175.35&&x<=1206&&z>=205.7&&z<=215.45;
 }
 
 export function funingLift(x,z){

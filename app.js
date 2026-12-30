@@ -74,7 +74,7 @@ import {innerFuning} from './funing-inner.js';
 import {innerLift} from './funing-inner-plan.js';
 import {funingGarden,funingGardenLift} from './funing-garden.js';
 import {firstStop,firstStopLift} from './luyi-first-stop.js';
-import {yiyunBed,yiyunClear,yiyunLift} from './yiyun-parking.js';
+import {yiyunDrive,yiyunBed,yiyunClear,yiyunLift} from './yiyun-parking.js';
 import {yiyunStreet} from './yiyun-street.js';
 import {northClear,northLift} from './yihu-north-plan.js';
 import {yihuNorth} from './yihu-north.js';
@@ -261,7 +261,7 @@ import {hospitalSteps} from './hospital-east.js';
 import {hospitalWestBlocked,hospitalWestLift} from './hospital-west.js';
 import {vehicleYardBlocked,vehicleYardLift} from './vehicle-yard.js';
 import {lakeStreetBlocked,lakeStreetLift} from './lake-street.js';
-import {xiaofengBlocked,xiaofengLift} from './xiaofeng-site.js';
+import {xiaofengDrive,xiaofengBlocked,xiaofengLift} from './xiaofeng-site.js';
 import {crescentBlocked,crescentLift} from './crescent-club.js';
 import {eastCourtBlocked,eastCourtLift} from './east-court.js';
 import {offYihuVerge,lakesideVerge,sideLot} from './lakeside-verge.js';
@@ -283,7 +283,7 @@ import {westCheckpoint} from './west-checkpoint.js';
 import {estatesBlocked,estatesLift} from './estates-school.js';
 import {cultureClubBlocked,cultureClubLift} from './culture-club.js';
 import {hilltopBlocked,hilltopLift} from './hilltop.js';
-import {yuxiuCars} from './yuxiu-parking.js';
+import {yuxiuCars,yuxiuDrive} from './yuxiu-parking.js';
 import {atYuxiu,yuxiuLift} from './yuxiu.js';
 import {mingjiaBlocked,mingjiaLift} from './mingjia.js';
 import {yaofuBlocked} from './yaofu-tunnel.js';
@@ -296,7 +296,7 @@ import {atFireStation,fireStationLift} from './fire-station.js';
 import {atServiceHall,serviceHallLift} from './service-hall.js';
 import {huoliVerge} from './huoli2-bank.js';
 import {eastBlocked,eastGateLift,eastPlants} from './huoli2-gate.js';
-import {mingduBlocked,mingduLift,mingduCars} from './mingdu-court.js';
+import {mingduBlocked,mingduLift,mingduCars,mingduCourtDrive} from './mingdu-court.js';
 import {mingduDrive,mingduGateLift,mingduGateBlocked,mingduGatePlants,mingduGateCars} from './mingdu-gate.js';
 import {huoliLook} from './huoli-ride.js';
 import {huoliMap,huoliLift,huoliBlocked} from './huoli-lake.js';
@@ -305,6 +305,7 @@ import {atBreezeCorner,cornerLift} from './breeze-junction.js';
 import {breezeLift,breezeBlocked} from './breeze-pools.js';
 import {funingCut,funingLift} from './funing-verge.js';
 import {schoolGround} from './yuxian-site.js';
+import {yuxianDrive} from './yuxian-yard.js';
 import {inSignView,blocksBreezeSign} from './breeze-signs.js';
 import {lowBlocked} from './shore-gardens.js';
 import {lakeBlocked} from './lake-courts.js';
@@ -1633,7 +1634,7 @@ function indexFootprint(p){
 for(const b of sceneBuildings(D))if(b!==W.metroSite.underground&&!replacedGardenBuilding(b)){
   // The open undercroft already has solid columns and stairwells.
   // Match the replacement block in world.js, not the old market outline.
-  if(b===D.zhongfu?.garage)continue;
+  if(b===D.zhongfu?.garage||D.yuxian?.canopies.has(b))continue;
   const p=b===D.zhongfu?.old?D.zhongfu.west:W.pts(b[4]);
   indexFootprint(mall&&b===D.buildings[925]?westRing(wonderCourtRing(p)):p);
 }
@@ -1999,7 +2000,10 @@ const access=carAccess({S,CARS,playerBody:playerModel.root,compact,proxy:carProx
 const driving=driver({access,apronSurface:(x,z)=>D.zhongfu&&zhongfuApron(x,z)||
   D.hospitalNorth&&aisleLift(x,z)>0||mall&&(coachLane(x,z)||readerDrive(x,z)||foodLane(x,z))||
   D.eastArm&&eastArmDrive(x,z)||D.kornvilleEntry?.innerCars&&villaCourtDrive(x,z)||
-  D.qiWest&&qiWestDrive(x,z)||D.mingdu&&mingduDrive(x,z)||D.west&&(westYardDrive(x,z)||onWestGate(x,z)),
+  D.qiWest&&qiWestDrive(x,z)||D.mingdu&&(mingduDrive(x,z)||mingduCourtDrive(x,z))||
+  D.yuxiu&&yuxiuDrive(x,z)||D.yuxian&&yuxianDrive(x,z)||
+  D.yiyunCourt&&yiyunDrive(x,z)||D.xiaofeng&&xiaofengDrive(x,z)||
+  D.west&&(westYardDrive(x,z)||onWestGate(x,z)),
   trunk(x,z){
     for(const item of thingH.get(x,z,emptyContacts))if(item.k<2&&(item.x-x)**2+(item.z-z)**2<.81)return true;
     return false;
@@ -3054,6 +3058,14 @@ function hud(){
     [nm,t]=lang==='zh'?['B区','花园步道']:['Zone B','Garden walk'];
   }else if(D.xiaofeng&&xiaofengLift(x,z,ground)>0){
     [nm,t]=lang==='zh'?['晓峰园','山坡车道']:['Xiaofeng','Hillside drive'];
+  }else if(D.yiyunCourt&&yiyunDrive(x,z)){
+    [nm,t]=lang==='zh'?['倚云居','出口经129号岗亭']:['Yiyun','Exit via booth 129'];
+  }else if(D.yuxiu&&yuxiuDrive(x,z)){
+    [nm,t]=lang==='zh'?['毓秀小学','下坡往晋景路']:['Yuxiu Primary','Downhill to Jinjing Road'];
+  }else if(D.yuxian&&yuxianDrive(x,z)){
+    [nm,t]=lang==='zh'?['毓贤学校','沿教学楼往福宁路']:['Yuxian School','Past the classrooms to Funing Road'];
+  }else if(D.mingdu&&mingduCourtDrive(x,z)){
+    [nm,t]=lang==='zh'?['祈福名都','往晋福路']:['Mingdu','Towards Jinfu Road'];
   }else if(D.breezeKerb&&atBreezeStreet(x,z)){
     [nm,t]=lang==='zh'?['迎风阁','祈福迎风中街']:['The Breeze','Qifu Yingfeng Zhongjie'];
   }else if(D.office&&x>626.8&&x<630.2&&z> -934.7&&z< -927.4){

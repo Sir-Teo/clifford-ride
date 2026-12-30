@@ -6,6 +6,7 @@ import data from '../data/world.json' with {type:'json'};
 import {mapFootprints} from '../ride-charts.js';
 import {yuxiuModel,makeYuxiu,yuxiuLift,atYuxiu,yuxiuMap} from '../yuxiu.js';
 import {yuxiuTrip,yuxiuSpeed,yuxiuView} from '../yuxiu-ride.js';
+import {yuxiuDrive} from '../yuxiu-parking.js';
 
 W.setData(data);W.prepRoads();
 const {D,ground}=W;
@@ -156,6 +157,20 @@ test('No. 13 is on the glass lodge next to the open concertina gate, not on an o
     if(Math.abs(v-124.63)>d/2+.12||Math.abs(u+1011.6)>width/2+1.41)continue;
     assert.ok(y>ground(-1011.6,124.63)+2.25||y+h<ground(-1011.6,124.63)+.2,m);
   }
+});
+
+test('The drivable strip follows the concrete between the chain and parking, ending at the upper hump',()=>{
+  for(let x=-1114.49;x<=-1024;x+=.5){
+    const z=103+.173*(x+1114);
+    for(const offset of [-2.8,0,3.85]){
+      assert.ok(yuxiuDrive(x,z+offset));
+      assert.equal(yuxiuLift(x,z+offset),.105);
+    }
+    for(const offset of [-3,-5,4,6.6])assert.ok(!yuxiuDrive(x,z+offset));
+  }
+  assert.ok(!yuxiuDrive(-1114.6,103));
+  assert.ok(!yuxiuDrive(-1023.9,118.6));
+  assert.ok(!yuxiuDrive(-1010,124));
 });
 
 test('Wheels cross the new kerb opening, concrete and east return without leaving the campus surfaces',()=>{

@@ -12,6 +12,6 @@ These views predate the opening of 毓贤学校. Keep the newer through road sou
 
 ## Newer entrance and covered walk
 
-Compare the [school entrance photograph](https://www.xuetx.com.cn/uploads/images/20240424/6cbbf9970f2730b0f6d8de86a4310162.jpg) with the [oblique view from 福宁路](../index.html#yuxianarch). The guard room is on the left. White beams support clear panels and a thin steel frame carries two lines of dark red lettering. The [close view](../index.html#yuxiangrille) looks west at the gate. The shield details, downlights and paving pattern are inferred. The closed grille stops the bicycle.
+Compare the [school entrance photograph](https://www.xuetx.com.cn/uploads/images/20240424/6cbbf9970f2730b0f6d8de86a4310162.jpg) with the [oblique view from 福宁路](../index.html#yuxianarch). The guard room is on the left. White beams support clear panels and a thin steel frame carries two lines of dark red lettering. The [close view](../index.html#yuxiangrille) looks west at the gate. The shield details, downlights and paving pattern are inferred. The photograph shows the grille shut. The [playable gate](yuxian-drive.md) stacks the grille beside the booth.
 
 The [campus walk](../index.html#coveredwalk) starts inside the grounds. Ride west under the beams, with the basketball courts to the left. The [track](../index.html#yuxianfield) has a separate westbound start for comparing the [field photograph and courtyard](yuxian-evidence.md).

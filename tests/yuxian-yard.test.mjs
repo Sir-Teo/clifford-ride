@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {funingItems,funingLift} from '../funing-verge.js';
-import {yardCourts,yardSurface,yuxianYard} from '../yuxian-yard.js';
+import {yardCourts,yardSurface,yuxianYard,yuxianDrive} from '../yuxian-yard.js';
 
 W.setData(data);W.prepRoads();
 
@@ -46,4 +46,25 @@ test('preserve parked vehicles at the bend outside both travel lines',()=>{
       assert.ok(Math.hypot(u-x,v-z)>3.8);
     }
   }
+});
+
+test('only the three canopy roofs are open at ground level',()=>{
+  const {buildings,canopies}=W.D.yuxian;
+  assert.equal(canopies.size,3);
+  assert.deepEqual(buildings.filter(b=>canopies.has(b)),buildings.slice(-3));
+  for(const [x,z] of [[1088,271],[1116,261],[1150,267]])
+    assert.equal([...canopies].filter(b=>W.inside(W.pts(b[4]),x,z)).length,1);
+});
+
+test('rear drive follows paving to the gate without crossing courts or the bank',()=>{
+  const route=[[1028,341],[1074,341],[1088,325],[1088,261],[1139,261],
+    [1145,265.8],[1148,266.8],[1163,266.8]];
+  for(let i=1;i<route.length;i++)for(let j=0;j<=100;j++){
+    const [x,z]=route[i-1].map((a,k)=>a+(route[i][k]-a)*j/100);
+    assert.ok(yuxianDrive(x,z)&&funingLift(x,z)>0,[x,z].join());
+  }
+  for(const [x,z] of [[1056,345],[1081,339],[1102,277],[1085,245],[1145,291],[1116,316]])
+    assert.equal(yuxianDrive(x,z),false);
+  for(const [x,z,X,Z] of yardCourts)
+    for(const u of [x,(x+X)/2,X])for(const v of [z,(z+Z)/2,Z])assert.equal(yuxianDrive(u,v),false);
 });

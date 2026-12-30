@@ -56,6 +56,12 @@ const beds=[[-645,879,1.3,4],[-620,874,1.7,9],[-635,902,1.3,6],
 const pool=arc(-634.8,952,9.4,10.4,.104);
 const court=arc(-628,920,10.5);
 const drive=rect(-631.4,852.35,-624.6,919);
+// The drive meets the widened shoulder of road 20 below the booth.
+// Leave the side barrier, tower paths and the pool garden off the route.
+export function xiaofengDrive(x,z){
+  if(z<851||z>930.5||x< -638.5||x> -617.5)return false;
+  return x>=-631.4&&x<=-624.6&&z<=919||(x+628)**2+(z-920)**2<10.5**2;
+}
 const walks=[drive,segment([-619,921],[-570.5,930],1.64),
   segment([-628,928],[-619,944],1.62),segment([-619,944],[-615.4,977],1.62),
   segment([-636,927],[-650,945],1.15),segment([-650,945],[-648,963],1.15),

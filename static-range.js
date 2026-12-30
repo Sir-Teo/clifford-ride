@@ -9,7 +9,23 @@ const nearbyWalls=[];
 // Through an open door only world-space batches beyond its edges can
 // appear. Keep both tests for narrow phones and oblique views.
 const throughDoor={intersectsBox:box=>world.intersectsBox(box)&&lastCamera.userData.streetView.intersectsBox(box)};
-let lastFrame,lastCamera,lastView;
+let lastFrame,lastCamera,lastView,lastScene,revision=0;
+const lens=new T.Matrix4(),pose=new T.Matrix4(),origin=new T.Vector3(),panels=[];
+// A stationary walker or parked driver can reuse the opaque spans.
+// The wall list is rebuilt first, since another object may have moved
+// or hidden an occluder. Keep one shared snapshot across static batches.
+function updateView(camera,view){
+  const walls=view?.panels;
+  if(lens.equals(camera.projectionMatrix)&&pose.equals(camera.matrixWorldInverse)&&
+      origin.equals(camera.position)&&panels.length===(walls?.length??0)&&
+      panels.every((p,i)=>p===walls[i]))return;
+  revision++;
+  lens.copy(camera.projectionMatrix);
+  pose.copy(camera.matrixWorldInverse);
+  origin.copy(camera.position);
+  panels.length=0;
+  if(walls)panels.push(...walls);
+}
 // A 16 × 16 Hilbert traversal keeps every consecutive pair of bins
 // edge-adjacent, including the boundaries of the 4 × 4 terrain tiles.
 // Compute it once. Each triangle needs just one lookup during upload.
@@ -189,7 +205,7 @@ function bindRange(mesh,bounds,parts,count,reach=0){
     cuts.push(group);
   }
   if(cuts)geometry[spans]=cuts;
-  let eye,limit;
+  let eye,limit,previousLimit,selected=-1;
   function outside(box,frustum,view){
     return !frustum.intersectsBox(box)||eye&&box.distanceToPoint(eye)>limit||view&&hidden(box,view);
   }
@@ -232,14 +248,26 @@ function bindRange(mesh,bounds,parts,count,reach=0){
     if(eye)limit=reach*Math.max(1,camera.projectionMatrix.elements[5]/1.5);
     const frame=renderer?.info?.render?.frame;
     if(frame===undefined||!mesh.matrixWorld.equals(identity)){
+      selected=-1;
       matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(mesh.matrixWorld);
       return select(local.setFromProjectionMatrix(matrix));
     }
-    if(camera!==lastCamera||frame!==lastFrame){
-      lastCamera=camera;lastFrame=frame;
+    if(camera!==lastCamera||frame!==lastFrame||scene!==lastScene){
+      lastCamera=camera;lastFrame=frame;lastScene=scene;
       world.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
       const view=scene&&wallView(renderer,scene,camera);
       lastView=view?.length?view:undefined;
+      if(scene&&camera.isPerspectiveCamera)updateView(camera,lastView);
+    }
+    // Shadow passes write their own ranges. Doorways have an additional
+    // changing frustum and instance counts are restored after each draw.
+    if(parts&&scene&&camera.isPerspectiveCamera&&!camera.userData?.streetView){
+      const distance=eye?limit:0;
+      if(selected===revision&&previousLimit===distance)return;
+      previousLimit=distance;
+      selected=revision;
+    }else{
+      selected=-1;
     }
     select(camera.userData?.streetView?throughDoor:world,lastView);
   }

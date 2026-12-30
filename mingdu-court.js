@@ -48,6 +48,18 @@ run(1.55,[-672,-258],[-680,-262],[-697,-258],[-707,-245]);
 run(1.8,[-590,-267],[-586,-282],[-596,-300],[-612,-312],[-622,-313]);
 run(1.7,[-633,-219],[-633,-202],[-650,-196]);
 run(1.25,[-747,-207],[-739,-207]);
+
+// Only the broad parking and access lanes lead to the entry deck.
+// Exclude the narrower footpaths, moon court and stair landing.
+const drive=paths.filter(([,,w])=>w>2);
+export function mingduCourtDrive(x,z){
+  if(x< -750||x> -563||z< -346||z> -129)return false;
+  if(z> -192)return Math.abs(x+612.4)<(z< -184.7?7.2:12.3);
+  if(z>=-220&&x>=-619.6&&x<=-605.2)return true;
+  for(const [a,b,w] of drive)if(near(x,z,a,b,w))return true;
+  return false;
+}
+
 const beds=[[-624,-215,2.75],[-600,-215,2.75],[-641,-232,3.3],[-579,-231,3.2],
   [-654,-208,3.3],[-636,-302,3.2],[-710,-202,2.9],[-682,-206,2.5],[-599,-246,3.1]];
 const stairs=rect(court,0,19.7,2.27,5.3);

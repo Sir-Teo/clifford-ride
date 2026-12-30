@@ -1,5 +1,13 @@
 import {center} from './yuxiu-drive.js';
 
+// The concrete strip runs from the 晋景路 crossing to the upper hump.
+// Keep the chain-lined walkway and the school gates out of the drive.
+export function yuxiuDrive(x,z){
+  if(x< -1114.5||x> -1024)return false;
+  const offset=z-center(x);
+  return offset>=-2.85&&offset<=3.9;
+}
+
 // Nose-out parking on the grass blocks, east of the double barrier.
 // Gaps between groups leave the hedges and trees on the verge clear.
 export function yuxiuCars(){

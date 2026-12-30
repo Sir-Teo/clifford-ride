@@ -1,4 +1,4 @@
-// Run all nineteen local checks in one world per browser. For screenshots
+// Run all 23 local checks in one world per browser. For screenshots
 // of the starting points run the individual checks separately.
 require('./drive-fixture.cjs')('bike/407/-888.05/0',[
   require('./wonderland-queues.cjs'),
@@ -19,5 +19,9 @@ require('./drive-fixture.cjs')('bike/407/-888.05/0',[
   require('./deep-lake.cjs'),
   require('./deep-north.cjs'),
   require('./deep-outer.cjs'),
-  require('./deep-west.cjs')
-],true,298);
+  require('./deep-west.cjs'),
+  require('./yuxiu-aisle-drive.cjs'),
+  require('./hillside-drive.cjs'),
+  require('./mingdu-court-drive.cjs'),
+  require('./yuxian-drive.cjs')
+],true,329);

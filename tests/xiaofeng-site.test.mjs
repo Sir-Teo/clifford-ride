@@ -3,7 +3,7 @@ import test from 'node:test';
 import * as W from '../world.js';
 import d from '../data/world.json' with {type:'json'};
 import {xiaofengModel,xiaofengSites,xiaofengTerraces,xiaofengMap,
-  makeXiaofengGrounds,xiaofengBlocked,xiaofengLift} from '../xiaofeng-site.js';
+  makeXiaofengGrounds,xiaofengBlocked,xiaofengDrive,xiaofengLift} from '../xiaofeng-site.js';
 W.setData(d);
 W.prepRoads();
 const D=xiaofengModel(W.D),g=W.ground;
@@ -129,4 +129,10 @@ test('southern apron stays inside the estate, wraps the tower and meets both gar
       }
     }
   }
+});
+
+test('the open lane leads to the circle and leaves the side barrier and footpaths alone',()=>{
+  for(let z=851;z<927;z+=.24)for(const x of [-629.4,-628,-626.6])assert.ok(xiaofengDrive(x,z));
+  for(const [x,z] of [[-620,856.4],[-623.5,857.9],[-632,865],[-614,922],[-628,934],[-627,949]])
+    assert.equal(xiaofengDrive(x,z),false);
 });

@@ -51,6 +51,19 @@ function width(d,t){
   for(const [a,b,t] of aprons)if(Math.sign(t)===s&&d>=a&&d<=b)w=Math.max(w,Math.abs(t));
   return w;
 }
+// Follow the three joined apron panels through booth 129. The other
+// panels at station 665 lead to a closed fire gate. The kerbside rows
+// on road 20 are parking, not a second lane.
+export function yiyunDrive(x,z){
+  if(x< -1144||x> -1035||z<623||z>658)return false;
+  if(onUpper(x,z))return true;
+  const p=yiyunStation(x,z);
+  if(!p)return false;
+  const [d,t]=p;
+  if(t< -50||t> -3.76)return false;
+  const [a,b]=aprons[t< -26?2:t< -11?1:0],u=d-driveCentre(t)+613;
+  return u>=a&&u<=b;
+}
 export function yiyunLift(x,z){
   if(x< -1079.63&&z>=643&&z<=658){const h=upperLift(x,z);if(h)return h}
   const p=yiyunStation(x,z);

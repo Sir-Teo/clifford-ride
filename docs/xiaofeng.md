@@ -49,3 +49,9 @@ The two southern roofs, survey IDs 5266 and 5267, are the southeast and south to
 I registered the paving to the tower bases and the edge of the turquoise pool. The roof offsets above apply only to elevated silhouettes. Fourteen adjoining strips now fit the return walk inside the estate. The south edge stops at Z 1030. The two joins under tree cover, the paving pattern, widths and planting positions are estimates. I kept the existing pool and left out the lower water feature because its apparent shoreline crosses the mapped estate boundary.
 
 The 12 m terrain grid previously dipped abruptly near X −618, Z 921 on the route from the circular court to the southeast lobby. Smoothing this terrace and the east return keeps both thresholds and the public road intact. The [ground checks](../tests/xiaofeng-site.test.mjs) sample both approaches and the return loop at intervals up to 27 cm. In full and compact Chromium and 390 × 844 WebKit the walker completed both lobby approaches and the entire loop. The largest sampled height change during the combined run was 13.74 cm, down from 18.67 cm on the original approach.
+
+## Leaving the hillside
+
+The [entrance photo](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/28/c5932735-956e-4ae2-9814-e23376c47d58/1400x1050.jpg?t=1) and [street views](xiaofeng-street.md) guide the hedge and entrance arrangement. In the game the main 6.8 m drive connects the circular court to road 20. The striped side barrier remains closed. The shoulder width and usable turning radius are estimated from the model and do not establish real vehicle access.
+
+[Five departures](../tests/hillside-drive.cjs) use the northbound drive from the bays beside the towers. Each reached a lane, stopped and let the driver out on both profiles. The stops were 24–56 m from the bays in a straight line. The garden paths around the pool remain outside the drive.

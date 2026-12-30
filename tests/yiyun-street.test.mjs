@@ -8,7 +8,7 @@ import {yiyunStreet} from '../yiyun-street.js';
 import {carLow} from '../models.js';
 import {parkingHeights,poseParkedCars} from '../parking-pose.js';
 import {onUpper} from '../yiyun-upper.js';
-import {yiyunBed,driveCentre,yiyunPlan,yiyunPoint as pos,yiyunStation as station,yiyunCut,yiyunLift,shoulders} from '../yiyun-parking.js';
+import {yiyunDrive,yiyunBed,driveCentre,yiyunPlan,yiyunPoint as pos,yiyunStation as station,yiyunCut,yiyunLift,shoulders} from '../yiyun-parking.js';
 import {yueStopCars} from '../yue-stop.js';
 import {crescentBlocked} from '../crescent-club.js';
 import {obstructedParking} from '../parking-clearance.js';
@@ -143,11 +143,15 @@ test('booth 129 drive reaches the 6栋 parking row and supports all twenty tyres
   const bed=yiyunBed(ground),mesh={},walls=[];
   yiyunStreet({...W,buf:key=>mesh[key]??=new W.Buf(),box(){},solid:(...args)=>walls.push(args),
     V:(...p)=>new T.Vector3(...p),beam(){},cyl(){},sign(){}});
-  const lane=mesh.lane,surface=new T.BufferGeometry(),mats={lane:new T.MeshBasicMaterial()};
-  surface.setAttribute('position',new T.Float32BufferAttribute(lane.P.slice(0,lane.nv*3),3));
-  surface.setIndex(Array.from(lane.I.slice(0,lane.ni)));
-  const scene=new T.Scene();
-  scene.add(new T.Mesh(surface,mats.lane));
+  const scene=new T.Scene(),mats={};
+  assert.equal(mesh.westPaver.ni,6*2*6);
+  for(const name of ['lane','westPaver']){
+    const lane=mesh[name],surface=new T.BufferGeometry();
+    surface.setAttribute('position',new T.Float32BufferAttribute(lane.P.slice(0,lane.nv*3),3));
+    surface.setIndex(Array.from(lane.I.slice(0,lane.ni)));
+    mats[name]=new T.MeshBasicMaterial();
+    scene.add(new T.Mesh(surface,mats[name]));
+  }
   const {upper,paint}=D.yiyunCourt;
   assert.equal(upper.length,5);
   assert.ok(paint.get(upper[1]).c[0]>.8&&paint.get(upper[1]).c[2]<.1);
@@ -168,7 +172,7 @@ test('booth 129 drive reaches the 6栋 parking row and supports all twenty tyres
     for(let i=0;i<140;i++)for(const delta of [-1.32,0,1.32]){
       const u=x+(X-x)*i/140,v=z+(Z-z)*i/140+delta;
       check(u,v);
-      assert.ok(yiyunLift(u,v)>0,[u,v].join());
+      assert.ok(yiyunLift(u,v)>0&&yiyunDrive(u,v),[u,v].join());
       assert.ok(!W.inside(W.pts(D.buildings[1119][4]),u,v));
       assert.ok(!walls.some(([a,b,w,d])=>Math.abs(a-u)<w/2+.45&&Math.abs(b-v)<d/2+.45));
       samples.push([u,v]);
@@ -179,4 +183,13 @@ test('booth 129 drive reaches the 6栋 parking row and supports all twenty tyres
     if(y!=null)assert.ok(Math.abs(heights[i]-y)<.012,[x,z,y,heights[i]].join());
     assert.ok(Math.abs(heights[i]-ground(x,z)-yiyunLift(x,z))<.055,[x,z,heights[i]-ground(x,z)-yiyunLift(x,z)].join());
   }
+});
+
+test('the curving drive follows the booth opening and stops short of the fire entrance',()=>{
+  for(let t=-49.9;t< -3.8;t+=.18){
+    for(const offset of [-1.2,0,1.2])
+      assert.ok(yiyunDrive(...pos(driveCentre(t)+offset,t)));
+    assert.equal(yiyunDrive(...pos(665.75,t)),false);
+  }
+  for(const [x,z] of cars)assert.equal(yiyunDrive(x/10,z/10),false);
 });

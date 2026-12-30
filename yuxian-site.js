@@ -58,7 +58,10 @@ export function yuxianModel(data,terr,box){
   const plan=[...yuxianPlan,...nurseryPlan,...gallery];
   const buildings=source.filter(b=>b!==old);
   for(const {p,floors} of plan)buildings.push([5,floors,1,'',p.flat().map(v=>10*v),0]);
-  return {...data,yuxian:{source,old,buildings,plan,apron}};
+  // Preserve each canopy for the planner. Only its columns, guard room
+  // and grille reach the ground in the walking and driving collision data.
+  const canopies=new Set(buildings.slice(-gallery.length));
+  return {...data,yuxian:{source,old,buildings,plan,apron,canopies}};
 }
 
 // Keep the forest above the retaining bank and the line of trees north

@@ -42,6 +42,9 @@ function westWalk(env){
       box('metal',x,schoolBase+5.4,z+side*(d/2-.1),w,.11,.24,'#d1d5d2');
       const count=Math.round(w/6);
       for(let i=0;i<=count;i++){
+        // Carry the inside corners on the adjoining return and gate
+        // beams, leaving both openings under the gallery clear.
+        if(w>50&&side===1&&(i===0||i===count))continue;
         const X=x+(i/count-.5)*(w-1.25),Z=z+side*(d/2-.56);
         const y=ground(X,Z);
         box('white',X,y-.2,Z,.39,schoolBase+5-y,.45,shell);
@@ -61,7 +64,7 @@ function westWalk(env){
 // Flush dark lettering on a lightweight open frame, above a white
 // entrance canopy. Only the small office occupies the full depth.
 function eastGate(env){
-  const {box,solid,sign,walls}=env;
+  const {box,solid,sign}=env;
   const y=schoolBase-.35;
   const wall=(x,h,z,w,H,d,c=shell,mat='white',a=0)=>box(mat,x,y+h,z,w,H,d,c,a);
   const front=(z,h,w,H,c,x=1155.75)=>wall(x,h,z,.054,H,w,c,'metal');
@@ -142,18 +145,19 @@ function eastGate(env){
   for(let i=0;i<5;i++)wall(1149.52+i*1.2,2.48,275.444,1.12,.455,.024,'#66827d','yuxianPane');
   front(263.05,1.51,.64,.43,'#224d74');
   sign('2',1155.81,y+1.72,263.05,Math.PI/2,.52,.36,{fg:'#ffffff',weight:600});
-  // Recessed sliding grille with alternating narrow and wide uprights.
-  for(let j=0;j<=49;j++){
-    const z=263.34+j*.25;
-    wall(1147.9,-.24,z,.11,3.56,j%7?.042:.105,slate,'metal');
-  }
-  for(const j of [0,3,6,9,12]){
-    wall(1147.99,-.42,263.42+j,.164,3.74,.115,slate,'metal');
-    wall(1148.09,-.232,263.42+j,.12,.16,.27,'#191c20','metal');
+  // Two leaves stack on the guard-room side for the game. The
+  // photographed gate is shut. Match the wall to the parked leaves.
+  for(const x of [1147.78,1148.12]){
+    for(let j=0;j<=24;j++)
+      wall(x,-.24,269.52+j*.25,.11,3.56,j%6?.042:.105,slate,'metal');
+    for(const z of [269.52,272.52,275.52]){
+      wall(x,-.42,z,.164,3.74,.115,slate,'metal');
+      wall(x+.08,-.232,z,.12,.16,.27,'#191c20','metal');
+    }
+    for(const h of [.21,.57,2.6,3.19])wall(x,h,272.52,.12,.082,6.04,slate,'metal');
   }
   wall(1147.97,-.36,269.44,.28,.085,12.55,'#565c5c','metal');
-  for(const h of [.21,.57,2.6,3.19])wall(1147.92,h,269.44,.12,.082,12.46,slate,'metal');
-  walls.push([1147.93,263.1,1147.93,275.86]);
+  solid(1147.95,272.52,.51,6.13);
 }
 
 export function makeYuxian(env,areas){
