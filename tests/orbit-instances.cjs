@@ -3,7 +3,7 @@
 const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
 (async()=>{
-  const phone=!!process.env.WEBKIT;
+  const phone=!!process.env.WEBKIT,canopy=!!process.env.CANOPY_ONLY;
   const browser=await (phone?webkit:chromium).launch(phone?{}:{
     executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   try{
@@ -18,7 +18,9 @@ const assert=require('node:assert/strict');
       const response=await route.fetch(),source=await response.text();
       const body=source.replace('streetView.update(treeView,sun.shadow.getFrustum());',`
         if(window.wholeBands){
-          for(const l of layers)l.instances.draw();
+          ${canopy?'streetView.reset();streetView.update(treeView,sun.shadow.getFrustum());':
+            'for(const l of layers)l.instances.draw();'}
+          for(const tile of [...canopyTiles,distantPalms])tile.cull({intersectsBox:()=>true});
           streetView.reset();
         }else streetView.update(treeView,sun.shadow.getFrustum());`);
       assert.notEqual(source,body);
@@ -27,7 +29,7 @@ const assert=require('node:assert/strict');
     const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8793/');
     assert(['127.0.0.1','localhost','[::1]'].includes(url.hostname));
     url.searchParams.set('quality',phone?'compact':'full');
-    url.hash='survey/590.28/823.28/315/-3/67/1.7';
+    url.hash=canopy?'survey/551/854/336/5/71/1.8':'survey/590.28/823.28/315/-3/67/1.7';
     await p.goto(url.href);
     await p.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:150000});
     const rows=await p.evaluate(()=>{
@@ -51,6 +53,7 @@ const assert=require('node:assert/strict');
         gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
         if(gl.getError())throw Error('WebGL error');
         if(!pixels.some((c,i)=>i%4===0&&Math.abs(c-pixels[0])>20))throw Error('Blank frame');
+        work.total=R.info.render.triangles;work.calls=R.info.render.calls;
         return {work,pixels};
       }
       for(const refresh of [true,false]){

@@ -17,3 +17,9 @@ The cameras fall near (279, 373) and (271, 373) after local alignment of Baidu p
 Use `#survey/272.7/376/180/-9/73/1.76` to look south. Run `node tests/lake-pool-entry.cjs` with the local server and again with `WEBKIT=1` to walk in, circle the pool and return.
 
 The [second angle on the small board](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800121705021607012199B&from=PC) shows the same red prohibition mark and dark frame to the east of the paving. Approximate bearings of 193° and 145° meet near (276.8, 381.7). The single post stands at (276.05, 381.85) in the game to clear the mapped trunk at (277, 381.2). Its 90 × 46 cm size and height are estimates. The face uses a red slash and simple strokes because the specific restriction is unclear.
+
+### Notice beside the pool
+
+[Look south at the notice](../index.html#survey/276.05/379.45/180/-2/58/1.56). On 2 May 2017 the [eastern camera](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021607032359B&from=PC) and [western camera](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800121705021607012199B&from=PC) both show a tall ring to the left of two groups of print. Short strokes stand in for the unreadable text. The support now meets the back of the plate, clearing the lower line that it previously covered. Its 55 mm setback is fitted to the model.
+
+The existing texture, panel count and collision line are unchanged. Before and after the change the linked view submitted 1,928,548 triangles in 432 calls in desktop Chromium and 485,699 in 179 calls in compact WebKit. The source module grew by 102 bytes gzipped.

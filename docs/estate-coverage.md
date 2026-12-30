@@ -2,6 +2,11 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## Lake road and gallery views
+
+* The [pool entry notice](lake-fountain.md) now clears its post. Its print remains schematic.
+* [Distant trees](distance-subcells.md) retain their shadows in low surveys. The gallery comparison and four street views per browser matched the original pixels.
+
 ## Daytime residents and residential entrances
 
 * Two visitors stand by the [半山臻品 panels](banshan-evidence.md), two neighbours chat at the [绿怡十五街 bend](cuiyi-fifteen.md) and three residents use the [倚云居 gate and parking row](yiyun-street.md). The conversations and exact positions are inferred. The gate openings, steps and travel lanes stay free.

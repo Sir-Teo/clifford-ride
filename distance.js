@@ -12,7 +12,8 @@ function fill(tile, source, x, z, near, far) {
   const color = mesh.instanceColor;
   let n = 0,first=indices.length,last=0;
   for(let j=0;j<indices.length;j++){
-    if(!((1<<tile.slots[j])&tile.mask))continue;
+    const slot=tile.slots[j];
+    if(!((1<<slot)&(slot<32?tile.mask:tile.high)))continue;
     const i=indices[j];
     const p = source.a[i];
     const d = (p.x - x) ** 2 + (p.z - z) ** 2;
@@ -43,7 +44,7 @@ function fill(tile, source, x, z, near, far) {
   }
 }
 
-// One draw per 625 m tile. Within it, keep a 4 x 4 grid of conservative
+// One draw per 625 m tile. Within it, keep an 8 x 8 grid of conservative
 // bounds. During a ride these silhouettes never cast shadows, so invisible
 // subcells can be removed without changing the light's view of the street.
 export function distantTrees(scene, source, [geometry, material]) {
@@ -58,10 +59,10 @@ export function distantTrees(scene, source, [geometry, material]) {
     const col = Math.floor(x / CELL), row = Math.floor(z / CELL);
     const key = col + ',' + row;
     if (!tiles.has(key)) tiles.set(key, {
-      x: (col + .5) * CELL, z: (row + .5) * CELL, indices: [],slots:[],boxes:[],mask:65535
+      x: (col + .5) * CELL, z: (row + .5) * CELL, indices: [],slots:[],boxes:[],mask:-1,high:-1
     });
     const tile=tiles.get(key);
-    const slot=(Math.floor(x*4/CELL)&3)+4*(Math.floor(z*4/CELL)&3);
+    const slot=(Math.floor(x*8/CELL)&7)+8*(Math.floor(z*8/CELL)&7);
     tile.indices.push(i);
     tile.slots.push(slot);
     const box=tile.boxes[slot]??=new T.Box3();
@@ -90,6 +91,7 @@ export function distantTrees(scene, source, [geometry, material]) {
     const near = mode === 'air' ? 0 : midDistance;
     const far = mode === 'ride' ? range : Infinity;
     active.length=0;
+    select.cast=defer&&mode==='low';
     cx=x;cz=z;inner=near;outer=far;
     for (const tile of tiles.values()) {
       const mesh = tile.mesh;
@@ -97,22 +99,22 @@ export function distantTrees(scene, source, [geometry, material]) {
       const d = Math.hypot(tile.x - x, tile.z - z);
       if (d + radius < near || d - radius >= far) {
         mesh.visible = false;
-        tile.mask=-1;
+        tile.mask=NaN;
         continue;
       }
-      if(mode==='ride')active.push(tile);
-      // The street pass always culls before drawing. Don't first pack
+      if(mode==='ride'||select.cast)active.push(tile);
+      // The deferred pass always culls before drawing. Don't first pack
       // the entire district. An unchanged visible subset survives a
       // band update only if both bands contained the whole tile.
       const whole=(near===0||d-radius>=near)&&d+radius<far;
       const reuse=tile.whole&&whole;
       tile.whole=whole;
-      if(defer&&mode==='ride'){
-        if(!reuse)tile.mask=-1;
+      if(defer&&(mode==='ride'||select.cast)){
+        if(!reuse)tile.mask=NaN;
         continue;
       }
-      // Restore all subcells on returning to an orbit with active shadows.
-      tile.mask=65535;
+      // Restore all subcells for aerial views and immediate draws.
+      tile.mask=tile.high=-1;
       if (mesh.count === tile.indices.length && whole) {
         mesh.visible = true;
       } else {
@@ -120,18 +122,26 @@ export function distantTrees(scene, source, [geometry, material]) {
       }
     }
   }
-  select.cull=(frustum,walls)=>{
+  select.cull=(frustum,walls,shadow)=>{
     for(const tile of active){
-      let mask=0;
-      if(frustum.intersectsBox(tile.mesh.boundingBox)){
+      let mask=0,high=0;
+      const bounds=tile.mesh.boundingBox;
+      const seen=frustum.intersectsBox(bounds);
+      const lit=select.cast&&(!shadow||shadow.intersectsBox(bounds));
+      if(seen||lit){
         for(let i=0;i<tile.boxes.length;i++){
           const box=tile.boxes[i];
-          if(box&&frustum.intersectsBox(box)&&!(walls?.length&&hidden(box,walls)))mask|=1<<i;
+          if(!box)continue;
+          if((seen&&frustum.intersectsBox(box)&&!(walls?.length&&hidden(box,walls)))||
+             (lit&&(!shadow||shadow.intersectsBox(box)))){
+            if(i<32)mask|=1<<i;
+            else high|=1<<i;
+          }
         }
       }
-      if(mask===tile.mask)continue;
-      tile.mask=mask;
-      if(mask)fill(tile,source,cx,cz,inner,outer);
+      if(mask===tile.mask&&high===tile.high)continue;
+      tile.mask=mask;tile.high=high;
+      if(mask||high)fill(tile,source,cx,cz,inner,outer);
       else tile.mesh.visible=false;
     }
   };

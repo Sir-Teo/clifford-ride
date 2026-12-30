@@ -138,16 +138,26 @@ function notice(g,w,h){
   g.save();g.scale(w/90,h/46);
   g.fillStyle='#eceee1';g.fillRect(0,0,90,46);
   g.strokeStyle='#b33238';g.lineWidth=3;
-  g.beginPath();g.arc(20,23,13,0,tau);
-  g.moveTo(11,14);g.lineTo(29,32);g.stroke();
+  g.beginPath();g.arc(19,23,15,0,tau);
+  g.moveTo(8.5,12.5);g.lineTo(29.5,33.5);g.stroke();
   g.fillStyle='#43565a';
-  g.fillRect(40,12,42,5);g.fillRect(40,23,38,2);g.fillRect(40,30,29,2);
+  // Two groups of print are visible. Leave their wording unspecified.
+  for(let i=0;i<6;i++){
+    const a=38+i*7.8;
+    g.fillRect(a,10,6.4,3);
+    g.fillRect(a+i%2,14,5,3.6);
+  }
+  for(const a of [38,49,60,72]){
+    g.fillRect(a,24,9,2.8);
+    g.fillRect(a,29,7,1.6);
+  }
+  g.fillRect(38,35,41,1);
   g.restore();
 }
 function entryBoard({box,ground,sign,walls}){
   if(!sign)return;
   const u=276.05,v=381.85,h=ground(u,v),dark='#253d35';
-  box('plain',u,h-.08,v,.063,1.55,.063,dark);
+  box('plain',u,h-.08,v+.055,.063,1.55,.063,dark);
   box('plain',u,h+1.24,v,.9,.46,.048,dark);
   sign('',u,h+1.47,v-.031,Math.PI,.85,.42,{draw:notice,pixelsPerMetre:132});
   walls.push([u-.45,v,u+.45,v]);

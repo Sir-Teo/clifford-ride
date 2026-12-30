@@ -54,7 +54,7 @@ export function streetVisibility(layers,tiles){
       }
       const moved=changed(camera,view)||fresh,lit=changed(sun,shadow)||fresh;
       if(!moved&&!lit)return;
-      if(moved)for(const tile of tiles)tile.cull(view,walls);
+      for(const tile of tiles)if(moved||tile.cast)tile.cull(view,walls,shadow);
       for(const layer of layers)if(moved||layer.cast)layer.instances.draw(view,shadow,walls);
       fresh=false;
     }

@@ -1742,7 +1742,7 @@ S.onBeforeRender=(_renderer,_scene,camera)=>{
   sun.shadow.updateMatrices(sun);
   if(bm==='low'){
     // Low surveys share the near bands with the street. Keep off-screen
-    // casters for the orbit light and leave the distant canopy tiles intact.
+    // casters for the orbit light, including distant canopy tiles.
     streetView.update(treeView,sun.shadow.getFrustum());
     return;
   }

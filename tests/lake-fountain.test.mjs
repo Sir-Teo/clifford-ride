@@ -81,6 +81,16 @@ test('the single-post notice faces the road clear of the entrance and mapped tre
   assert.equal(typeof style.draw,'function');
   assert.equal(yaw,Math.PI);
   assert.equal(boxes.length,2);
+  const [post,plate]=boxes;
+  const near=part=>part[3]-part[6]/2;
+  assert.ok(z<near(plate)&&near(post)>near(plate));
+  assert.ok(near(post)<=plate[3]+plate[6]/2);
+  const strokes=[];
+  style.draw({save(){},scale(){},restore(){},beginPath(){},arc(){},moveTo(){},lineTo(){},stroke(){},
+    fillRect(...r){strokes.push(r)}},90,46);
+  for(const [u,v,w,h] of strokes.slice(1)){
+    assert.ok(u>35&&u+w<90&&v>0&&v+h<46);
+  }
   const [a,b,c,d]=walls.at(-1);
   assert.ok(a<x&&x<c&&b===d&&z<b);
   assert.ok(Math.abs(y-W.ground(x,b)-1.47)<.001);
