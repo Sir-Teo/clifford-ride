@@ -10,7 +10,7 @@ W.prepRoads();
 test('the south fan reaches 714 from the raised kerb without displacing traffic',()=>{
   const items=data.items.map(([x,z,k])=>({x:x/10,z:z/10,k}));
   const solids=[];
-  ringFurniture({ground:W.ground,box(){},cyl(){},solid:(...args)=>solids.push(args)});
+  ringFurniture({ground:W.ground,buf:()=>new W.Buf(),lin:W.lin,box(){},cyl(){},solid:(...args)=>solids.push(args)});
   moveRingVerge(items);
   assert.ok(solids.length>=7);
   const [x,z]=W.roads[714].p.at(-1);
@@ -25,4 +25,27 @@ test('the south fan reaches 714 from the raised kerb without displacing traffic'
         assert.ok(Math.abs(a-u)>w/2+.6||Math.abs(v-b)>d/2+.6);
     }
   }
+});
+
+test('the apron has two distinct lids, diagonal cone bands and a clear walk behind the parked car',()=>{
+  const boxes=[],solids=[],buffers={};
+  ringFurniture({ground:W.ground,lin:W.lin,buf:m=>buffers[m]??=new W.Buf(),
+    box:(...q)=>boxes.push(q),cyl(){},solid:(...q)=>solids.push(q)});
+  const {white,hedge}=buffers;
+  assert.ok(white.ni/3<=144&&hedge.ni/3<=40);
+  assert.equal(boxes.filter(([,,,,,,,c])=>c==='#101f37').length,1);
+  assert.equal(boxes.filter(([,,,,,,,c])=>c==='#396997').length,1);
+  for(const x of [274.72,282.21]){
+    let slants=0;
+    for(let j=0;j<white.nv*3;j+=12){
+      if(Math.abs(white.P[j]-x)>.2)continue;
+      if(Math.abs(white.P[j+1]-white.P[j+4])>.04)slants++;
+    }
+    assert.equal(slants,24);
+  }
+  for(let j=0;j<hedge.nv*3;j+=3){
+    const [x,y,z]=hedge.P.subarray(j,j+3);
+    assert.ok(Number.isFinite(y)&&z<863.5&&!ringEntry(x,z));
+  }
+  for(const [x,z,w,d] of solids)assert.ok(Math.abs(z-864.55)>d/2+.42);
 });

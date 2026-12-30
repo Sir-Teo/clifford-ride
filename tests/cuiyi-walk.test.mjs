@@ -332,3 +332,23 @@ test('the two stop bins face the road at opposite ends and leave the crossings c
     }
   }
 });
+
+test('the two clipped rows facing 580 leave wall visible below the leaves and stop before the walk',()=>{
+  for(const compact of [true,false]){
+    const s=site();
+    cuiyiWalk(s,compact);
+    for(const [x,a,b] of [[92.08,-394.21,-388.92],[91.84,-416.3,-410.7]]){
+      const heights=(mesh,r)=>{
+        const result=[];
+        for(let j=0;j<mesh.nv;j++){
+          const [u,y,v]=mesh.P.subarray(3*j,3*j+3);
+          if(Math.abs(u-x)<r&&v>a+.01&&v<b-.01)result.push(y-W.ground(x,v));
+        }
+        return result;
+      };
+      const leaves=heights(s.mesh.hedge,.31),stems=heights(s.mesh.plain,.01);
+      assert.ok(leaves.length&&Math.min(...leaves)>.6&&Math.max(...leaves)<.9);
+      assert.ok(stems.length&&Math.min(...stems)<.1&&Math.max(...stems)>.65);
+    }
+  }
+});

@@ -138,7 +138,7 @@ export function cuiyiEast(W,compact){
 // Round over the hedge shoulders and wrap the two corners either side
 // of the entrance, leaving the feeder walk from the north stair open.
 export function clippedRows({ground,buf,lin},rand){
-  return function row(points,tint,height,width=.39){
+  return function row(points,tint,height,width=.39,base=-.04){
     const c=lin(tint),hedge=buf('hedge',...points[0]);
     let last;
     for(let i=0;i<points.length;i++){
@@ -146,7 +146,7 @@ export function clippedRows({ground,buf,lin},rand){
       const len=Math.hypot(b[0]-a[0],b[1]-a[1]),nx=(a[1]-b[1])/len,nz=(b[0]-a[0])/len;
       const p=(d,h)=>[x+nx*d*width/.39,ground(x,z)+h,z+nz*d*width/.39];
       const top=height+.05*rand();
-      const profile=[p(-.32,-.04),p(-.39,top-.14),p(-.27,top),p(.27,top),p(.39,top-.14),p(.32,-.04)];
+      const profile=[p(-.32,base),p(-.39,top-.14),p(-.27,top),p(.27,top),p(.39,top-.14),p(.32,base)];
       if(last){
         const w=Math.hypot(x-a[0],z-a[1])/1.14;
         for(let j=0;j<5;j++){

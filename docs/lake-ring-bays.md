@@ -1,0 +1,7 @@
+# 环湖南路 · Parking beside the circular garden
+
+[Stand at the south entrance](../index.html#survey/279.35/868.9/31/-8/61/1.84) and look across the cones towards road 714. Two Baidu street cameras about seven metres apart show this corner on 2 May 2017. Their history lists only that month. The [southern survey](estate-southern-gaps.md) records the offsets between the camera positions and game kerb.
+
+From the west, the [blue bins](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800121705021557192029B&from=PC) stand together just inside the entrance. The [opposite angle](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800121705021557206769B&from=PC) shows one open and the other closed. The [planted corner by the car](https://mapsv0.bdimg.com/?qt=pdata&pos=4_10&z=5&sid=09004800121705021557192029B&from=PC) replaces a second, procedurally placed pair. The route stays clear behind the bay.
+
+The [parking plate](https://mapsv0.bdimg.com/?qt=pdata&pos=3_10&z=5&sid=09004800121705021557192029B&from=PC) has a white border and [diamond above the P](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800121705021557206769B&from=PC). The [closer cone](https://mapsv0.bdimg.com/?qt=pdata&pos=4_6&z=5&sid=09004800121705021557206769B&from=PC) has diagonal bands on a square taper. The model simplifies the pictogram and estimates the planting curve, dimensions and colours. The temporary chain is omitted so players can still walk through. The bins and cones represent the photographed scene and may since have moved.

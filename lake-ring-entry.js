@@ -1,3 +1,5 @@
+import {clippedHedge} from './street-hedge.js';
+
 // 环湖南路 to the southwest ring. The path sweeps towards the hedge at
 // the fork. Retain the raised street kerb in the two May 2017 panoramas.
 // Each row gives the distance south, then the west and east edges.
@@ -54,13 +56,65 @@ export function paveRingEntry({buf,lin,ground}){
   }
 }
 
-export function ringFurniture({box,cyl,solid,ground}){
+// White car silhouette below the letter. Both photographs show the
+// pale border and a dark diamond above it. See docs/lake-ring-bays.md.
+function parking({box,cyl,buf,solid,ground,lin}){
+  const x=285.23,z=862.91,y=ground(x,z),navy='#253151';
+  cyl('metal',x,y-.11,z-.055,.043,2.68,navy,7);
+  box('metal',x,y+1.64,z,.77,.84,.05,navy);
+  box('metal',x,y+2.55,z-.011,.337,.337,.04,'#225458',0,0,Math.PI/4);
+  const panel=buf('white',x,z),white=lin('#eeeee6');
+  const bar=(l,r,b,t,c=white,indent=0,h=.032)=>{
+    const p=(u,v)=>[x+u,y+v,z+h];
+    panel.quad(p(l,b),p(r,b),p(r-indent,t),p(l+indent,t),[0,0,1],
+      [[0,0],[1,0],[1,1],[0,1]],c);
+  };
+  for(const u of [-.38,.364])bar(u,u+.016,1.65,2.47);
+  for(const v of [1.65,2.456])bar(-.363,.363,v,v+.014);
+  bar(-.147,-.061,1.957,2.398);
+  bar(.078,.152,2.116,2.398);
+  for(const v of [2.116,2.324])bar(-.061,.078,v,v+.074);
+  bar(-.329,.329,1.704,1.812);
+  bar(-.22,.222,1.812,1.909,white,.109);
+  for(const u of [-.23,.136])bar(u,u+.09,1.701,1.785,lin(navy),.022,.039);
+  solid(x,z,.12,.12);
+}
+
+// Broad square bases, sloping dark bands and a black cap. A single
+// strip per side replaces the five stacks of capped cylinders.
+function cones({box,ground,buf,solid,lin}){
+  const z=865.97,dark=lin('#1d3154'),white=lin('#edece2');
+  for(const x of [274.72,282.21]){
+    const h=ground(x,z)+.15,B=buf('white',x,z);
+    box('plain',x,h,z,.411,.085,.411,'#252935');
+    for(const [u,v] of [[0,1],[1,0],[0,-1],[-1,0]]){
+      const p=(d,j)=>{
+        const t=j===0?0:j===7?.585:j*.083+d*.026,r=.14-.134*t;
+        return [x+(u+d*v)*r,h+.085+t,z+(v-d*u)*r];
+      };
+      for(let j=0;j<7;j++)B.quad(p(-1,j),p(1,j),p(1,j+1),p(-1,j+1),
+        [u,.134,v],[[0,0],[1,0],[1,1],[0,1]],j%2?white:dark);
+    }
+    box('plain',x,h+.661,z,.126,.049,.126,'#1e2226');
+    solid(x,z,.397,.397);
+  }
+}
+
+export function ringFurniture(site){
+  const {box,cyl,solid,ground}=site;
   for(const [x,z] of [[282.59,861.57],[282.67,862.37]]){
     const y=ground(x,z)+entryRise(z);
     box('plain',x,y,z,.571,.879,.648,'#246591');
-    box('plain',x,y+.879,z,.625,.102,.695,'#337ba8');
-    box('plain',x-.328,y+.896,z,.092,.039,.38,'#192934');
-    for(const s of [-1,1])cyl('plain',x+.192,y-.01,z+s*.298,.072,.138,'#212428',6);
+    // The southern bin is open with its lid folded behind it.
+    box('plain',x,y+.865,z,.621,.059,.69,'#326a9c');
+    if(z>862){
+      box('plain',x,y+.921,z,.531,.012,.601,'#101f37');
+      box('plain',x+.345,y+.317,z,.063,.608,.676,'#285481');
+    }else{
+      box('plain',x,y+.924,z,.516,.043,.596,'#396997');
+      box('plain',x-.328,y+.896,z,.092,.039,.38,'#192934');
+    }
+    for(const s of [-1,1])box('plain',x+.192,y-.01,z+s*.298,.121,.139,.087,'#212428');
     solid(x,z,.66,.68);
   }
   // Low green markers, a blue parking plate and striped cones frame
@@ -72,21 +126,9 @@ export function ringFurniture({box,cyl,solid,ground}){
     box('white',x,y+.808,z+.023,.717,.017,.012,'#d9e4d3');
     solid(x,z,.86,.09);
   }
-  const px=285.23,pz=862.91,y=ground(px,pz);
-  cyl('metal',px,y-.11,pz,.043,2.38,'#303e50',8);
-  box('plain',px,y+1.74,pz,.77,.689,.05,'#26395c');
-  const bar=(u,v,w,h)=>box('white',px+u,y+v,pz+.031,w,h,.018,'#f4f4ef');
-  bar(-.145,1.856,.092,.46);
-  bar(.134,2.07,.082,.206);
-  for(const v of [2.044,2.233])bar(0,v,.306,.083);
-  solid(px,pz,.12,.12);
-  for(const x of [274.72,282.21]){
-    const z=865.97,h=ground(x,z)+.15;
-    box('plain',x,h,z,.411,.085,.411,'#252935');
-    for(let i=0;i<5;i++)cyl('plain',x,h+.085+.117*i,z,.172-i*.024,.117,
-      i%2?'#f5f3e9':'#213551',8,.148-i*.024);
-    solid(x,z,.397,.397);
-  }
+  parking(site);
+  cones(site);
+  clippedHedge(site,z=>285.5-.09*(z-863)**2,860.42,863.36,3.41,.717,[.83,1,.57]);
   for(const s of [-1,1]){
     for(let j=0;j<5;j++){
       const x=(s>0?283.67:274.77)+s*(.91+j*1.73);

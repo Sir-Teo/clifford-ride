@@ -115,7 +115,7 @@ export function wonderCourt({buf,box,lin,ground,sign,cyl,solid,plants},top){
     }
   }
   sheet([470.3,-652],[470.3,-660],29.5,top,'#cb976e');
-  parkingMouth({sign,plants,ground,solid},sheet,beam);
+  parkingMouth({sign,plants,ground,solid,buf,lin},sheet,beam);
   beam(478,31.4,-661.68,15.2,.24,.68,'#dfc6a1');
   for(let i=0;i<4;i++){
     const a=470.62+i*3.77;

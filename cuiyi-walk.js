@@ -287,12 +287,33 @@ function scooter({box,ground,buf,lin,mats,solid}){
   return {x,z,k:5,s:-Math.PI/2,c:[.02,.096,.164]};
 }
 
+// In the two views beside 577 the white tiles show through the clipped
+// shrubs. Two forked stems per span face the street, clear of the path.
+function raisedShrubs({buf,ground,lin},row,x,a,b){
+  const stems=buf('plain',x,a),bark=lin('#61503a');
+  const count=Math.ceil((b-a)/1.48);
+  const points=Array.from({length:count+1},(_,j)=>[x,a+(b-a)*j/count]);
+  row(points,'#bbd58c',.83,.29,.63);
+  for(let i=0;i<count*2;i++){
+    const z=a+(b-a)*(i+.5)/(count*2)+.08*Math.sin(i*5),y=ground(x,z);
+    const fork=.39+.1*Math.cos(i*4),bend=.11*Math.sin(i*2);
+    const face=[1,0,0],p=(u,h)=>[x,y+h,z+u];
+    stems.quad(p(-.034,.07),p(bend-.023,fork),p(bend+.023,fork),p(.034,.07),face,uv,bark);
+    for(const d of [-1,1]){
+      const lean=d*(.21+.1*Math.sin(i*4+d));
+      stems.quad(p(bend-.022,fork),p(lean-.012,.71),p(lean+.012,.71),p(bend+.022,fork),face,uv,bark);
+    }
+  }
+}
+
 // The low, clipped strips frame the service windows but leave access to
 // the valves. A deeper shrub bed turns along the south side of the path.
 function serviceBeds(W){
   const row=clippedRows(W,W.rng(578));
-  for(const [x,a,b,h,w] of [[91.84,-425.46,-410.7,.4,.36],
-    [92.23,-394.21,-388.92,.36,.31],[92.23,-384.38,-379.27,.38,.31],
+  raisedShrubs(W,row,91.84,-416.3,-410.7);
+  raisedShrubs(W,row,92.08,-394.21,-388.92);
+  for(const [x,a,b,h,w] of [[91.84,-425.46,-416.3,.4,.36],
+    [92.23,-384.38,-379.27,.38,.31],
     [91.61,-364.2,-359.59,.4,.31],[91.67,-354.4,-350.29,.34,.32],
     [93.01,-332.25,-327.62,.53,.26],[93.01,-322.52,-317.68,.51,.26],
     [91.85,-302.12,-297.06,.38,.278],[91.85,-292.43,-287.16,.345,.28],

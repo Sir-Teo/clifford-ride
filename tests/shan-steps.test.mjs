@@ -105,3 +105,20 @@ test('Five risers lead continuously from the paired grates to the chain opening'
   assert.ok(stepCut(...linkPoint(stair,-2.75)));
   for(const d of [18.36,19.28])assert.equal(stepLift(...linkPoint(d,-2.435),ground),0);
 });
+
+test('the lawn crossing fits the fork between the kerb, trunks and no-entry pole',()=>{
+  const pads=triangles(mesh.plain).filter(t=>t.every(p=>p.x> -1166&&p.x< -1156&&p.z>129&&p.z<134));
+  assert.equal(pads.length,160);
+  const area=pads.reduce((sum,t)=>sum+Math.abs(new T.Triangle(...t).getNormal(new T.Vector3()).y)*new T.Triangle(...t).getArea(),0);
+  assert.ok(Math.abs(area-16*.42*1.06)<.002);
+  const covers=D.items.filter(t=>t[2]<3).map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}))
+    .filter(t=>!shanBlocked(t,roof)&&t.x> -1169&&t.x< -1153&&t.z>126&&t.z<136);
+  for(const face of pads)for(const {x,y,z} of face){
+    assert.ok(W.roadGap(x,z)>.47);
+    assert.ok(Math.abs(y-ground(x,z)-.022)<.001);
+    assert.ok(shanBlocked({x,z,k:2,s:.1},roof));
+    assert.ok(!stepClear({x,z,k:4}));
+    for(const [X,Z] of poles)assert.ok(Math.hypot(x-X,z-Z)>.28);
+    for(const t of covers)assert.ok(Math.hypot(t.x-x,t.z-z)>(t.k===2?t.s*.5:.34));
+  }
+});

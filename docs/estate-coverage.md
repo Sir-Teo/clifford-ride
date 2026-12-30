@@ -478,3 +478,14 @@ Including the new views, the placement audit found 1,232 low cameras in both bro
 [Huoli’s apartment landing](huoli-layout.md#apartment-landing-beside-the-gate) now has a continuous route up the three steps. [Three angles at E区](equ-screen.md) distinguish a red screen from the foliage above it. At [Wonderland](wonderland-food.md) the hoop openings stay clear with 4,980 fewer vertices. The [tree comparison](car-entry.md#reusing-tree-rows-within-a-tile) checks changed rows on the school drive.
 
 With the three added street views the placement audit checked 1,235 bookmarks on desktop and touch. Both placed 1,125 exactly, offset 99, moved six to the bank and kept five on the public side. Neither found unsafe or unclassified positions. The compressed bundle including its shared chunk grew by 1,079 bytes from 16dc4f1. World data stayed unchanged.
+
+## Four street approaches
+
+| Area | Follow on foot | Evidence and limits |
+| --- | --- | --- |
+| [绿怡东路](cuiyi-walk.md#the-two-clipped-rows-flanking-walk-577) | Walk from the covered car onto 577, then return past the second condenser wall. | Two May 2017 views show exposed stems. Spacing and height are estimates. |
+| [山泉居](shan-steps.md) | Cut across the lawn at the northern fork between roads 12 and 15. | The stones are visible in adjacent May 2017 views. Count and the far landing are inferred. |
+| [遇见湘](estate-north-gaps.md#遇见湘-on-the-west-return) | Walk past the restaurant display to the garage opening. | The November 2019 frontage is represented in straight sections. Current tenancy is unverified. |
+| [环湖南路](lake-ring-bays.md) | Walk from the parking sign to 714, return behind the bays and drive out onto road 5. | The photographed blue bins replace a generated pair. A temporary chain is omitted for access. |
+
+The four separate walks covered 68.74, 18.38, 106.78 and 52.22 m respectively in Chromium and touch WebKit. The [placement check](../tests/survey-walk.cjs) returned 1,239 positions in each profile, including 1,129 exact placements, 99 offsets, six bank returns and five public-side returns. The app and shared chunk together grew by 1,268 bytes gzipped from 5df9bc2. The offline file is 33,312,194 bytes.

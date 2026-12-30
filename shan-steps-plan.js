@@ -6,6 +6,14 @@ export const linkPoint=(d,t)=>[x0+d*u-t*v,z0+d*v+t*u];
 export const linkFrame=(x,z)=>[(x-x0)*u+(z-z0)*v,(z-z0)*u-(x-x0)*v];
 export const pads=[[7.38,13.15,-1],[21.06,32.73,-1],[15.96,28.78,1]];
 export const stair=17.7,foot=22.655,top=23.37;
+// Lawn between the two streets at the foot of the diagonal.
+const dx=Math.cos(.25),dz=-Math.sin(.25);
+export const lawnStone=(d,t)=>[-1165.55+dx*d-dz*t,132.51+dz*d+dx*t];
+function onStones(x,z,m){
+  x+=1165.55;z-=132.51;
+  const d=x*dx+z*dz;
+  return d>-.21-m&&d<9.21+m&&Math.abs(z*dx-x*dz)<.53+m;
+}
 export const deck=[12.18,22.45,10.9,17.86];
 export const pathWidth=t=>.948+.55*Math.max(0,1-(t-2.75)/2.82)**2;
 export const stairY=(d,t,ground)=>{
@@ -31,6 +39,7 @@ export function stepCut(x,z){
 }
 
 export function stepClear({x,z,k,s=1}){
+  if(k===2&&x> -1168&&x< -1154&&z>128&&z<135&&onStones(x,z,.63*s))return true;
   if(x< -1195||x> -1164||z<111||z>149)return false;
   const [d,t]=linkFrame(x,z);
   if(k===4)return d>5&&d<35&&t<0&&t> -4.2;

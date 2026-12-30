@@ -1,6 +1,6 @@
 // A flared gravel path and five shallow risers lead up to a chained
 // garden court. Exact extents beyond the trees remain uncertain.
-import {linkPoint,heading,pads,stair,foot,top,deck,pathWidth,stairY,stepCars} from './shan-steps-plan.js';
+import {linkPoint,heading,pads,stair,foot,top,deck,pathWidth,stairY,stepCars,lawnStone} from './shan-steps-plan.js';
 import {makeTipper,truckD,truckT,axles} from './shan-tipper.js';
 
 const stone='#a09b8c',border='#8d928f',sand='#ccac81',iron='#48463d';
@@ -147,8 +147,24 @@ function plant(){
   for(let j=0;j<11;j++)add(23.44,-10.02-j*.781,2,1.04+.08*(j%3),j,[.93,1.12,.63]);
   return items;
 }
+function lawnCrossing({slab,ground}){
+  // Pale borders and dark centres share their edges on the sloping lawn.
+  for(let i=0;i<16;i++){
+    const ring=(a,b)=>[[-a,-b],[a,-b],[a,b],[-a,b]].map(([d,t])=>{
+      const [x,z]=lawnStone(.6*i+d,t);
+      return [x,ground(x,z)+.022,z];
+    });
+    const edge=ring(.21,.53),core=ring(.126,.444);
+    slab(core.slice(),i%3?'#5d5955':'#686462','plain');
+    for(let j=0;j<4;j++){
+      const k=(j+1)%4;
+      slab([edge[j],edge[k],core[k],core[j]],'#cfc9ba','plain');
+    }
+  }
+}
 export function makeShanSteps(env){
   const e=build(env);
+  lawnCrossing(e);
   for(const args of pads)pad(e,...args);
   stairway(e);court(e);
   makeTipper(e);

@@ -1097,6 +1097,8 @@ function streets(compact=false){
       if(occupiedVerge(x,z)||q.i===568&&foodLane(x,z))continue;
       // Keep the gate opposite 331 open, including the through pavement.
       if(q.i===5&&q.n==='环湖南路'&&x>379&&x<389&&z>863&&z<865)continue;
+      // The bins by the parking sign at path 714 replace this pair.
+      if(q.i===5&&q.n==='环湖南路'&&x>284&&x<288&&z>862&&z<865)continue;
       if(W.D.hujing&&southBayCut(q.i,x,z))continue;
       if(q.i===119&&W.D.avenueApproach&&Math.hypot(x+138.6,z-87)<38)continue;
       if(W.D.avenueApproach&&(avenueCut(x,z,q.i)||circleCut(q.i,x,z))||W.D.qifuTurn&&crossingCut(x,z,q.i))continue;
