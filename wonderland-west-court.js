@@ -1,4 +1,5 @@
 // Entrance 3, looking east from 学院路. See docs/wonderland-west.md.
+import {caveFront} from './wonderland-cave.js';
 import {westLine,courtSeam,northKerb} from './wonderland-west-plan.js';
 import {bollard} from './wonderland-food.js';
 
@@ -120,7 +121,7 @@ export function westArcade(env,top){
     }
     box('plain',x-2.05,29,z,.19,6.38,.18,ink);
   }
-  sign('CAVE  CLUB',266.5,34.47,-753.61,0,5.2,.78,{fg:'#eac589',glow:1});
+  caveFront(env);
   box('plain',266.5,33.87,-740.23,12.6,1.38,.22,red);
   solid(276,-740.39,6.03,.78);
   box('plain',276,29,-740.44,6.03,6.38,.52,'#ab2a20');

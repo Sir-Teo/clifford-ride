@@ -20,7 +20,17 @@ function gate(compact){
 for(const compact of [true,false])test('福华路 gate clears both streets and both lanes in '+(compact?'compact':'full'),()=>{
   const {boxes,walls,columns,signs,canopyLamps,parts,palms}=gate(compact);
   assert.equal(columns.filter(([,x,y,z,r])=>r===.477).length,4);
-  assert.equal(walls.length,4);
+  assert.equal(walls.length,5);
+  const [x,z,w,d]=walls.find(([,z])=>z< -619);
+  const [,u,y,v,angle,width,height,plate]=signs.find(([,x,y,z])=>z< -619);
+  assert.ok(Math.abs(u-x)+width/2<w/2+.001&&Math.abs(v-z)<d/2);
+  assert.equal(angle,0);
+  assert.ok(y-height/2>W.ground(u,v)+1.28);
+  assert.ok(x-w/2>604.3&&W.inside(W.pts(W.D.estate[0]),x,z));
+  const labels=[],noop=()=>{};
+  plate.draw({scale:noop,beginPath:noop,fill:noop,save:noop,restore:noop,
+    rotate:noop,translate:noop,fillRect:noop,arc:noop,fillText:t=>labels.push(t)},120,180);
+  assert.deepEqual(labels,['全路段','禁止停车']);
   for(const [x,z,w,d] of walls)for(const i of [-1,1])for(const j of [-1,1]){
     const gap=W.roadGap(x+i*w/2,z+j*d/2);
     assert.ok(gap>.8,[x,z,w,d,gap]);

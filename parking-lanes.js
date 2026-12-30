@@ -50,8 +50,14 @@ export function parkingLane(r,d,dir,bus,usual){
       if(d<70||d>330)return tianhuCurveOffset(d,dir,bus,o);
       return d<150?widen(o,d,80,115,2.54):widen(o,d,215,268,2.43);
     }
-    if(!inner&&r.i===245)return widen(o,d,343,375,2.53);
-    if(!inner&&r.i===437&&d<190)return widen(o,d,138,185,2.53);
+    if(r.i===67)return widen(o,d,8,50,inner?.24:2.53);
+    if(!inner&&r.i===245)return widen(o,d,343,375,2.52);
+    if(r.i===437&&d<190){
+      // Share the short gap after the parked row. The outer rear
+      // wheel needs a little more room inside the kerb at the vertex.
+      if(inner)return widen(o,d,138,165,o+.049)+.068*Math.max(0,1-((d-156.2)/4)**2);
+      return widen(o,d,138,185,2.54)-.145*Math.max(0,1-((d-156)/5)**2);
+    }
     if(r.i===437)return widen(o,d,211,r.len+14,2.42);
     if(r.i===1049){
       // Share the first bend across both lanes. At the school end,
@@ -59,7 +65,7 @@ export function parkingLane(r,d,dir,bus,usual){
       if(d<300)return widen(o,d,155,206,inner?.33:2.51);
       return widen(inner?o:widen(o,d,327,383,2.53),d,358,r.len+14,2.42);
     }
-    if(r.i===48&&inner)return widen(o,d,191,231,o-.14);
+    if(r.i===48&&inner)return widen(o,d,191,238,o-.18);
   }
   if(weight&&r.i===14)return breezeOffset(d,dir,bus,o);
   return weight&&r.i===20?westernCornerOffset(r,d,dir,bus,o):o;

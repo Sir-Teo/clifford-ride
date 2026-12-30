@@ -30,17 +30,21 @@ require('./drive-fixture.cjs')('bike/924.6/-630.5/-2.76',[async(p,q)=>{
       for(let X=x-24;X<=x+24;X+=5)for(let Z=z-24;Z<=z+24;Z+=5)
         for(const t of thingH.get(X,Z,[]))if(t.k===4)parked.add(t);
       const row=[...parked].map(t=>({x:t.x,z:t.z,h:t.s,l:2.52,w:1.04}));
-      const [X,Z]=at(r,d>40?d-34:d+34);
+      const [X,Z]=at(r,d>40?d-40:d+34);
       ride.hop(X,Z,0);
       const length=Math.min(13,d-1,r.len-d-1);
       // Replay the closest encounters with either driver arriving
       // late. Start dry and at full wetness to include braking to the
       // lower rain speed cap without depending on the fade duration.
-      const tight=i===458&&d===152||i===687&&d===419||i===20&&d===1280;
+      const tight=i===458&&d>100||i===687&&d===419||i===20&&d===1280||
+        i===67||i===245||i===437&&d<190||i===48&&d===212;
+      // At 458 the long rear overhang meets the coach coming out of
+      // the diagonal even when the two starts differ by more than 10 m.
+      const delays=i===458&&d===189?[-10,-5,0,5,10,14,16,18]:tight?[-10,-5,0,5,10]:[0];
       for(const wet of tight?[0,1]:[0]){
         ride.setRain(!!wet);
         ride.weather.wet.value=wet;
-        for(const delay of tight?[-10,-5,0,5,10]:[0])for(const [coach,sedan] of speeds)for(let mask=0;mask<4;mask++){
+        for(const delay of delays)for(const [coach,sedan] of speeds)for(let mask=0;mask<4;mask++){
           const fastest=mask===3?coach:sedan;
           for(let k=0;k<2;k++){
             const f=veh[k]=mask&(1<<k)?buses[k]:cars[k];
@@ -51,7 +55,7 @@ require('./drive-fixture.cjs')('bike/924.6/-630.5/-2.76',[async(p,q)=>{
               plan:{r,dir,exit:dir>0?r.len:0,side:0,next:null}});
           }
           let min=Infinity,park=Infinity,closest,slot;
-          for(let j=0;j<220;j++){
+          for(let j=0;j<260;j++){
             ride.tick(.05);
             if(veh.some(f=>f.r!==r||f.v<1))throw Error('Unexpected stop '+[i,d,j,mask,player.x,player.z]);
             const a=box(veh[0]),b=box(veh[1]);
@@ -77,7 +81,7 @@ require('./drive-fixture.cjs')('bike/924.6/-630.5/-2.76',[async(p,q)=>{
     return out;
   });
   console.log(q,JSON.stringify(runs));
-  assert.equal(runs.length,600);
+  assert.equal(runs.length,1428);
   for(const run of runs){
     assert.ok(run.min>0&&(run.park==null||run.park>0),JSON.stringify(run));
     // The fitted bends used to leave less than 3 cm. Keep

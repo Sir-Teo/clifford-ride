@@ -29,8 +29,8 @@ function reflectors(W,x,z,at,offsets){
 
 // View past the P sign, Baidu 26 January 2021. The small post stands
 // entirely inside the raised island, which already has a closed wall.
-function restriction({ground,cyl,box,buf,lin,sign}){
-  const x=608.97,z=-916.14,y=ground(x,z)+.347;
+export function restriction({ground,cyl,box,buf,lin,sign},x=608.97,z=-916.14,corner=false){
+  const y=ground(x,z)+(corner?.079:.347);
   cyl('metal',x,y-.08,z,.037,2.23,'#a4a99f',8);
   box('metal',x,y+1.243,z+.053,.79,.397,.041,'#afb4ae');
   const back=buf('metal',x,z),tint=lin('#a5a8a2');
@@ -48,9 +48,10 @@ function restriction({ground,cyl,box,buf,lin,sign}){
     g.fillStyle='#c32732';g.fillRect(-35,-4,70,8);g.fillRect(-4,-35,8,70);g.restore();
     g.fillStyle='#f5f4e8';g.fillRect(0,82,80,40);
     g.fillStyle='#244577';g.fillRect(2,84,76,36);
-    g.fillStyle='#faf7e8';g.font='bold 18px sans-serif';g.fillText('全路段',40,96);
+    g.fillStyle='#faf7e8';g.font=corner?'bold 15px sans-serif':'bold 18px sans-serif';g.fillText('全路段',40,96);
     // The lower line is partly hidden by the parking board.
-    for(let i=0;i<4;i++)g.fillRect(11+15*i,110,11,2.7);
+    if(corner)g.fillText('禁止停车',40,112,73);
+    else for(let i=0;i<4;i++)g.fillRect(11+15*i,110,11,2.7);
   }});
 }
 

@@ -38,6 +38,7 @@ import {northGarden} from './kornville-north.js';
 import {kornvillePool} from './kornville-pool.js';
 import {kornvilleGarden,kornvillePalms} from './kangyi-stone.js';
 import {courtFurniture} from './fuyi-mast.js';
+import {hongfuKiosk,hongfuLift} from './hongfu-kiosk.js';
 import {northGate} from './qingyi-north-gate.js';
 import {qiTenthLift,qiTenthPalms} from './qingyi-tenth.js';
 import {schoolFurniture,schoolLift} from './fuyi-school.js';
@@ -1050,6 +1051,7 @@ if(D.qiWest){westGate(compactSite(S));turnFurniture(compactSite(S))}
 if(D.qiJunction)junctionGate(compactSite(S));
 if(D.qiEntry)entryBooth(compactSite(S));
 if(D.qiTenth)northGate(compactSite(S));
+if(D.qiTenth)hongfuKiosk(compactSite(S));
 if(D.hupan)walkItems.push(...hupanSouth(compactSite(S)));
 qifuCrossing(compactSite(S));
 palmRow(compactSite(S));
@@ -1207,6 +1209,7 @@ const dquLift=compact?compactDquLift:blocksDquPath.lift;
 const surf=(x,z)=>{
   const ramp=gardenRamp(x,z);
   if(ramp)return ground(x,z)+ramp;
+  if(D.qiNorthGate&&x> -195&&x< -192){const h=hongfuLift(x,z);if(h)return ground(x,z)+h}
   if(D.mingwang){const y=mingwangFloor(x,z,ground);if(y!=null)return y}
   const exitA=exitAFloor(x,z);
   if(exitA!=null)return exitA;

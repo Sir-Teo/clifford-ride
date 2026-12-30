@@ -21,13 +21,20 @@ export function curveOffset(d,dir,bus,o){
   // the first change of tangent. Keep the outer rear clear of the bays.
   if(d<50)return bus?o+(dir===1?.11:.7)*taper((30-d)/12):o;
   if(d<120)return o;
-  if(dir===-1)return o+(2.44-o+.07*taper((175-d)/10))*taper((d-130)/13);
+  if(dir===-1){
+    // Leave room for the rear tyre at each end of the diagonal.
+    const entry=bus?.055*taper((174-d)/3)*taper((d-165)/4):0;
+    const exit=bus?.04*taper((183-d)/4)*taper((d-175)/2):0;
+    const line=2.44+.07*taper(((bus?196:175)-d)/10)-entry-exit;
+    return o+(line-o)*taper((d-130)/13);
+  }
   // Let the opposing coach pass before drawing in at the diagonal bays.
   const outer=bus?o+.16*taper((d-136)/8)-.025*taper((d-150)/7):o;
   // Pass the parallel row then ease out into the throat of the
   // road 455 fountain loop. The node is at station 228.065.
-  const row=bus?.5-.24*taper((d-185)/8):.49;
-  return outer+(row-outer)*taper((d-177)/7)+(1.76-row)*taper((d-211)/10);
+  const row=bus?.5-.24*taper((d-183.1)/8):.49;
+  const blend=bus?taper((d-174)/10):taper((d-177)/7);
+  return outer+(row-outer)*blend+(1.76-row)*taper((d-211)/10);
 }
 
 // Surveyed parking is already included in the coach line through the

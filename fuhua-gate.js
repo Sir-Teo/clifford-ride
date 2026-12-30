@@ -1,5 +1,7 @@
 // 福华路 at 第一街. The road and its through lanes stay on the survey.
 // For the roof profile and the different checkpoint layout see docs/fuhua-gate.md.
+import {restriction} from './fuhua-signals.js';
+import {clippedHedge} from './street-hedge.js';
 import {gateFlag} from './gate-approach.js';
 import {gateLetters} from './gate-lighting.js';
 
@@ -164,11 +166,28 @@ function footway({buf,ground,lin},s){
   }
 }
 
+// Northeast planting beyond the zebra at Gate 2. The blue supplementary
+// plate faces arriving northbound traffic, with a dome on the taller mast.
+function northCorner(site){
+  if(site.roads[568]?.p[2]?.join()!=='598.4,-611.5')return;
+  const {ground,cyl,box,solid}=site;
+  const x=605.62,z=-619.34,y=ground(x,z);
+  restriction(site,x,z,true);
+  clippedHedge(site,()=>x,-620.01,-618.78,1.22,.474,[1.24,1.15,.39]);
+  clippedHedge(site,()=>x+.986,-620.01,-618.78,.748,.697,[.84,.32,.35]);
+  solid(x+.375,z,1.94,1.18);
+  const u=x-.323,v=z-.192,metal='#acafa9';
+  cyl('metal',u,y-.09,v,.067,4.18,metal,8,.049);
+  box('metal',u+.258,y+3.93,v,.64,.065,.071,metal);
+  cyl('metal',u+.553,y+3.664,v,.141,.272,metal,10,.094);
+  cyl('metal',u+.553,y+3.543,v,.064,.122,'#34373c',10,.14);
+}
+
 export function fuhuaGate(site){
   const r=site.roads[230];
   if(r?.p?.[23]?.[0]!==X||r.p[24]?.[1]!==-594.9||r.w!==9)return [];
   const y=site.ground(X,Z)+.15;
-  roof(site,y);
+  roof(site,y);northCorner(site);
   for(const s of sides){
     footway(site,s);
     wing(site,s,y);

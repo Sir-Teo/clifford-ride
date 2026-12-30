@@ -1,3 +1,4 @@
+import {hongfuVisitor} from './hongfu-kiosk.js';
 import {mingwangPeople} from './mingwang-people.js';
 import {hujingPeople} from './hujing-people.js';
 import {lakeviewSouthPeople} from './lakeview-south-people.js';
@@ -119,5 +120,6 @@ export function estateWalkers(D,colour){
       eastWest:true,day:true,dodge:.33},'#c36071',.96);
   }
   mingwangPeople(D,add,circuit);
+  hongfuVisitor(D,add);
   return residents;
 }

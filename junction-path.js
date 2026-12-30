@@ -14,7 +14,15 @@ function lane(r,d,dir,offset,bus){
   // Scale the lateral offset by chord / arc length. This is the mean of
   // the normals over the sample, even where an access road doubles back.
   const o=(offset?offset(r,z,usual,x,dir,bus,d):usual)*length/(hi-lo);
-  return [x-tz*o,z+tx*o,tx,tz,x,z];
+  // The rear of a coach swings across the opposite lane
+  // at these two short bends. Blend the centre towards the midpoint
+  // of the same chord used for heading. This vanishes on the straights.
+  let shiftX=0,shiftZ=0;
+  if(bus&&dir<0&&(r.i===458&&d>170&&d<182||r.i===245&&d>363&&d<374)){
+    shiftX=(a[0]+b[0]-2*x)*.40;
+    shiftZ=(a[1]+b[1]-2*z)*.40;
+  }
+  return [x-tz*o+shiftX,z+tx*o+shiftZ,tx,tz,x,z];
 }
 
 function join(p,offset,bus){
