@@ -23,4 +23,10 @@ In WebKit at 390 × 844, 1.5 pixels per metre blurred the lanes together from th
 
 Wayback dates refer to editions, with unknown exposure dates. Register zoom 19, columns 427173–427175 and rows 227763–227766 in Web Mercator against the 92 × 170 m track and road corners. For a local first fit to Baidu projected X,Y use x ≈ (X − 12616534) / 1.087 and z ≈ (2611355 − Y) / 1.081 in metres. Match the order of piers, court edges and jambs from adjacent views. Camera centres, in particular the 2017 south sequence, are displaced from the model street. The gate centre at (−649.5, 68) is an estimate. The roof rings are shared with the map and collision edges.
 
+## Walkers on the oval
+
+[Look up the west straight](../index.html#survey/-593.3/20/0/-6/68/1.72) and enter walk mode to see the group. The [25-second running sequence](https://www.bilibili.com/video/BV1TYTuzMEFK/?t=24) and [2025 race photograph](https://media.nfnews.com/media-nfh/image/202512/17/73c0512ca3e94ce29d6cd15aea53fbc4.jpeg) inform the pale shirts and dark trousers on the lightweight figures. Detailed characters retain their own outfits. Six walkers at 1.22–1.55 m/s are an interpretation of an ordinary dry day. Their lanes, pace and schedule are illustrative.
+
+[The paths](../track-life.js) use the 78 m straights and rounded ends of lanes 1, 3 and 5. Each pair in a lane holds the same pace. The [spacing test](../tests/track-life.test.mjs) checks the tracks against the goals, tree trunks and building outlines. It allows 68 cm of sidestep per person, even when two walkers pass. The fourth lane stays clear for a lap from 晋福路.
+
 [Geometry checks](../tests/estates-track.test.mjs) limit the extra details to 5,000 triangles before batching. [The walk](../tests/estate-track.cjs) follows a complete circuit and visits the inside of the south gate before returning to 晋福路. [The public walk](../tests/fuyi-school.cjs) checks the street side separately.

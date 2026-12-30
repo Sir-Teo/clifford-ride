@@ -1,5 +1,6 @@
 import {movingRange} from './instance-view.js';
 import {westBayWalk} from './lake-grid.js';
+import {estateWalkers} from './estate-life.js';
 import {campusWalkers,positionOnPath} from './campus-life.js';
 import {eastWalk} from './luyi-east-parking.js';
 import {eastArmLane} from './qingyi-east.js';
@@ -87,7 +88,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   };
   const r=rng(77),NP=touch?26:70,NS=touch?6:14,TOT=NP+NS,mx=new T.Matrix4(),q0=new T.Quaternion(),p0=new T.Vector3(),s0=new T.Vector3(),UP=new T.Vector3(0,1,0),kc=h=>{const k=new T.Color(h);return[k.r,k.g,k.b]};
   const campus=W.D?.academy?campusWalkers(W.ground,kc):[];
-  const[mat,dep]=posed(),kinds=[0,1].map(w=>{const g=figure(w,compact),n=TOT+campus.length,A=(k,z)=>{const a=new T.InstancedBufferAttribute(new Float32Array(n*z),z);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a);return a},o={iA:A('iA',4),iTop:A('iTop',3),iBot:A('iBot',3),iHair:A('iHair',3)};const m=o.m=new T.InstancedMesh(g,mat,n);m.customDepthMaterial=dep;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;S.add(m);return o});
+  const estate=estateWalkers(W.D,kc),locals=campus.concat(estate);
+  const[mat,dep]=posed(),kinds=[0,1].map(w=>{const g=figure(w,compact),n=TOT+locals.length,A=(k,z)=>{const a=new T.InstancedBufferAttribute(new Float32Array(n*z),z);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a);return a},o={iA:A('iA',4),iTop:A('iTop',3),iBot:A('iBot',3),iHair:A('iHair',3)};const m=o.m=new T.InstancedMesh(g,mat,n);m.customDepthMaterial=dep;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;S.add(m);return o});
   // The initial selection includes long shadows. Trim each camera's
   // trailing off-screen instances independently, retaining the same slots.
   for(const k of kinds)movingRange(k.m,3);
@@ -161,7 +163,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     folk=P;
     for(const w of P.who)for(const l of w.lod)movingRange(l.m,3);
     const A=[P.who.filter(w=>!w.f&&!w.kid),P.who.filter(w=>w.f),P.who.filter(w=>w.kid)];
-    for(const o of all.concat(campus)){
+    for(const o of all.concat(locals)){
       const L=o.s<.8&&A[2].length?A[2]:A[o.w];
       o.who=L[(L.k=(L.k||0)+1)%L.length];
       o.gait=walkProfile(o.who.step,P.clips.walk[1]);
@@ -196,19 +198,40 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         l.m.instanceMatrix.array.set(mx.compose(p0,q0,s0.setScalar(size)).elements,16*n);
         l.iF.setXYZ(n,from,to,blend);
         l.m.count=n+1;
-        return;
+        return true;
       }
       K.m.instanceMatrix.array.set(mx.compose(p0,q0,s0.setScalar(o.s)).elements,16*c);
       K.iA.setXYZW(c,o.ph,o.rider?0:o.am*(o.w?.74:1),o.rider?1:0,o.el);K.iTop.setXYZ(c,o.top[0],o.top[1],o.top[2]);K.iBot.setXYZ(c,o.bot[0],o.bot[1],o.bot[2]);K.iHair.setXYZ(c,o.hair[0],o.hair[1],o.hair[2])
+    return true;
   }
-  return{people:all,dress,zebras,update(dt,x,z,on,n,bike,night=false,water=0){for(const k of kinds)k.m.visible=on&&!folk;if(folk)for(const w of folk.who)for(const l of w.lod){l.m.visible=on;l.m.count=0}for(const mesh of fleet)mesh.visible=on;if(!on){
+  const range=compact?65:98;
+  function nearby(path,x,z){
+    return Math.abs(x-path.x)<=range+(path.r||0)&&
+      Math.abs(z-path.z)<=range+(path.r||0)+(path.straight||0)*.5;
+  }
+  return{people:all,estate,dress,zebras,update(dt,x,z,on,n,bike,night=false,water=0,preview=false){
+    // At low survey heights show the local groups without moving the
+    // traffic simulation to the camera or spawning road users there.
+    let show=!!on;
+    if(!on&&preview&&camera){
+      x=camera.position.x;z=camera.position.z;
+      for(const o of estate)if(nearby(o.path,x,z)){show=true;break}
+    }
+    for(const k of kinds)k.m.visible=show&&!folk;
+    if(folk)for(const w of folk.who)for(const l of w.lod){l.m.visible=show;l.m.count=0}
+    for(const mesh of fleet)mesh.visible=!!on;
+    if(!on){
+      for(const o of estate)o.visible=false;
       if(!first)for(const o of all)if(o.cross||o.plan){
         zebras.release(o);
         o.r=null;
         o.x=null;
       }
-      first=true;return;
-    }time.value+=dt;tick++;
+      first=true;
+      if(!show)return;
+    }
+    time.value+=dt;
+    if(on)tick++;
     if(view){
       camera.updateMatrixWorld();
       projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
@@ -217,8 +240,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       // crowd still walks, yields and participates in traffic outside the view.
       bounds.radius=3+3/Math.max(.1,sunDirection.y);
     }
-    if(Math.hypot(x-nx,z-nz)>25){nx=x;nz=z;near=PT.filter(a=>Math.hypot(a[0]-x,a[1]-z)<150);gateMatrices.length=0;gs=gates.filter(g=>Math.hypot(g[0]-x,g[1]-z)<(touch?60:115))}
-    const cnt=[0,0];let sc=0;for(const o of all){if(!o.rider&&o.i>=n&&!o.cross)continue;const far=o.x==null?1e9:Math.hypot(o.x-x,o.z-z);if(!o.r||far>175&&o.x!=null){const mate=o.chat&&o.i%7===1?all[o.i-1]:null;if(mate){if(!mate.r||mate.x==null)continue;o.r=mate.r;o.d=mate.d;o.dir=mate.dir;o.side=mate.side;o.out=0;o.x=null}else if(!place(o,x,z,first?9:80))continue}
+    if(on&&Math.hypot(x-nx,z-nz)>25){nx=x;nz=z;near=PT.filter(a=>Math.hypot(a[0]-x,a[1]-z)<150);gateMatrices.length=0;gs=gates.filter(g=>Math.hypot(g[0]-x,g[1]-z)<(touch?60:115))}
+    const cnt=[0,0];let sc=0;if(on)for(const o of all){if(!o.rider&&o.i>=n&&!o.cross)continue;const far=o.x==null?1e9:Math.hypot(o.x-x,o.z-z);if(!o.r||far>175&&o.x!=null){const mate=o.chat&&o.i%7===1?all[o.i-1]:null;if(mate){if(!mate.r||mate.x==null)continue;o.r=mate.r;o.d=mate.d;o.dir=mate.dir;o.side=mate.side;o.out=0;o.x=null}else if(!place(o,x,z,first?9:80))continue}
       if(!o.chat){
         let v=o.rider&&night?Math.min(o.sp,4.1):o.sp,signalLimit=Infinity;
         if(o.rider)v+=(Math.min(v,3.65)-v)*water;
@@ -342,33 +365,42 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       }
       drawPerson(o,cnt,size,x,z);
     }
-    if(x>161&&x<470&&z> -684&&z<13)for(const o of campus){
+    for(const o of on?locals:estate){
       const path=o.path;
-      if(night&&o.i%3||water>.5&&path.deck)continue;
-      positionOnPath(path,time.value,o);
+      o.visible=false;
+      // Reject distant circuits before sampling turns or ground height.
+      if(!nearby(path,x,z))continue;
+      if(path.area==='track'&&(night||water>.5))continue;
+      if(night&&(path.area==='stop'?o.chat:o.i%3)||water>.5&&path.deck)continue;
+      if(path.speed)positionOnPath(path,time.value,o);
+      else{
+        o.x=path.x;o.z=path.z;o.h=path.h;
+        o.el=o.chat?.46+.38*Math.sin(time.value*2.3+o.i*3):.15;
+      }
       const D=Math.hypot(x-o.x,z-o.z);
-      if(D>(compact?65:98))continue;
-      const y=path.deck?o.deck:surf(o.x,o.z);
+      if(D>range||!path.speed&&D<.48)continue;
+      const y=path.height??(path.lift!=null?ground(o.x,o.z)+path.lift:path.deck?o.deck:surf(o.x,o.z));
+      o.ground=y;
       // Ease towards the inside of the lane when passing the player.
       const side=(x-o.x)*Math.cos(o.h)-(z-o.z)*Math.sin(o.h);
-      const avoid=Math.max(0,Math.min(1,(2-D)/1.15));
+      const avoid=on?Math.max(0,Math.min(1,(2-D)/1.15)):0;
       if(!avoid)o.side=0;
       else if(!o.side)o.side=side>0?-1:1;
       if(view){
         bounds.center.set(o.x,y+1,o.z);
         if(!view.intersectsSphere(bounds))continue;
       }
-      const offset=avoid*(o.side||0)*(path.r<1?.4:.68);
+      const offset=path.speed?avoid*(o.side||0)*(path.dodge??(path.r<1?.4:.68)):0;
       p0.set(o.x+offset*Math.cos(o.h),y,o.z-offset*Math.sin(o.h));
       q0.setFromAxisAngle(UP,o.h);
       const travel=time.value*path.speed;
       o.ph=travel/o.s*4.6+o.i;
-      o.am=1;
+      o.am=path.speed?1:0;
       if(folk)o.gone=travel/((o.gait?.stride??o.who.step)*o.S)+o.i*.31;
-      drawPerson(o,cnt,folk?o.S:o.s,x,z);
+      o.visible=!!drawPerson(o,cnt,folk?o.S:o.s,x,z);
     }
     // neighbours at their gates; they stay where they are, and fewer are out at night
-    if(folk)for(let j=0;j<gs.length;j++){
+    if(on&&folk)for(let j=0;j<gs.length;j++){
       const g=gs[j],D=Math.hypot(g[0]-x,g[1]-z),e=g[4]>>(g[3]==='talk'?0:1);
       if(D<.6||(n<30&&!touch||touch&&n<20)&&e%3)continue;
       const L=folk.adults||(folk.adults=folk.who.filter(w=>!w.kid)),w=L[(g[4]*7+(g[4]>>3))%L.length];
@@ -396,6 +428,6 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     }
     bikes.instanceMatrix.needsUpdate=helmets.instanceMatrix.needsUpdate=true;
     if(ids)ids.needsUpdate=true;
-    first=false;
+    first=!on;
   }}
 }

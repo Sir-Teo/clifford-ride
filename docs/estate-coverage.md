@@ -2,6 +2,12 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## People on the pavement, track and promenade
+
+[Three waiting passengers](fuyi-school.md#waiting-on-福怡路), [six walkers on the track](estates-track.md) and [three visitors by the canal](club-canal-lights.md) share existing animated models. These are local groups on the pedestrian side of the road. The walking and driving views and low surveys show them. The high aerial view leaves them out. The track empties at night or in heavy rain.
+
+[Browser checks](../tests/estate-life.cjs) inspect the submitted instance rows and motion over 0.6 seconds. The three views peak at 25,576 pedestrian triangles on desktop and 3,492 on touch WebKit. These are measurements of the main camera in those views. The packed app and shared JS total 3,162,585 bytes gzip, up 785 bytes. World data remains 841,318 bytes gzip.
+
 ## 福怡路 from the school crossing to 康怡雅园
 
 * The [west finish and sprint lanes](estates-track.md) belong to 祈福新邨学校 on 晋福路. The [public walk](fuyi-school.md#beside-the-red-rail-end) follows the fence from the 5,6 and 8 stops. The two tests cover 1,109.13 m inside the campus and 570.54 m outside. The south gate stays closed. Enter from 晋福路.

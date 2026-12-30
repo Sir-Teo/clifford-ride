@@ -84,3 +84,7 @@ The undated third photo in the four-image Wonderland set shows a bicycle between
 The tread now wraps continuously around each wheel with 24 segments. A single silver strip joins its inner edge. Both sides of the metal material are visible, so each spoke needs only one face. The regular bicycle fell from 932 to 668 triangles and the basket version from 1,136 to 872. Eight bicycles on this walk now total 5,344 triangles, down from 6,524 for seven. The three extra trees use existing instanced foliage.
 
 The [570.54 m walk](../tests/fuyi-school.cjs) still passes between the bicycle and rail, uses both boarding gaps, visits both ends of the crossing and returns from the bicycle court. The largest step was 9.12 cm on both Chromium and touch WebKit.
+
+## Waiting on 福怡路
+
+[Face the rail](../index.html#survey/-490/70/270/-3/55/1.78). Two neighbours talk beside the bicycle. A third waits under the sign. In the supplied crossing photograph people stand on the shelter side of the red post. Their number, gestures, spacing and time of day are illustrative. The figures use the game's existing models. Their positions leave the two boarding gaps and the through walk clear. At night just one remains here.

@@ -3631,7 +3631,8 @@ function tick(dt,elapsed=dt){
     Math.abs(fx-292)<135&&Math.abs(fz+153)<126);
   finds?.update(dt,player,mode==='ride'&&!underground,time);avatar.root.visible=!driving.active&&!lens.active&&(mode==='ride'||fly?.to==='ride');traffic(dt,fx,fz);
   streetLights.traffic(driving.actor?[driving.actor,...veh]:veh,fx,fz,low?Math.max(TIMES[time].n,rain*.65):0,lampSizes,thingH,wallH,low);
-  life.update(dt,player.x,player.z,low,time===2?(reduced?12:34):99,player,time===2,weather.wet.value);turf.visible=litter.visible=low;if(low){doSigns(player.x,player.z);const f=GR*.45;doTurf(player.x+Math.sin(player.h)*f,player.z-Math.cos(player.h)*f)}if((mt+=dt)>.09&&mode==='ride'){mt=0;hud()}doPins();
+  life.update(dt,player.x,player.z,low,time===2?(reduced?12:34):99,player,time===2,weather.wet.value,mode==='air'&&al<18);
+  turf.visible=litter.visible=low;if(low){doSigns(player.x,player.z);const f=GR*.45;doTurf(player.x+Math.sin(player.h)*f,player.z-Math.cos(player.h)*f)}if((mt+=dt)>.09&&mode==='ride'){mt=0;hud()}doPins();
   if(AC && AC.state==='running'){
     const walking=mode==='ride',v=walking?Math.abs(player.v):0,t=AC.currentTime;
     if(!showerSound&&rain>0)showerSound=rainSound(AC,AC.destination);

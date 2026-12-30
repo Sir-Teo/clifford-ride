@@ -2,7 +2,7 @@
 // circular ends, so neither the gait nor the heading jumps at a bend.
 import {schoolDeckHeight} from './school-garage.js';
 const pi=Math.PI;
-function circuit(x,z,straight,r,speed,start,deck=false){
+export function circuit(x,z,straight,r,speed,start,deck=false){
   const bend=pi*r,half=straight+bend;
   return {x,z,straight,r,speed,start,deck,half};
 }

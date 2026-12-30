@@ -1,0 +1,113 @@
+// Follow real crowd rows through the per-camera culling pass. Run again
+// with WEBKIT=1 for the lightweight figures on a touch viewport.
+const {chromium,webkit}=require('playwright');
+const assert=require('node:assert/strict');
+const {writeFileSync}=require('node:fs');
+const {join}=require('node:path');
+
+(async()=>{
+  const phone=!!process.env.WEBKIT,quality=phone?'compact':'full';
+  const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8793/');
+  assert(['127.0.0.1','localhost','[::1]'].includes(url.hostname));
+  url.searchParams.set('quality',quality);
+  url.hash='campus/gardengate';
+  const browser=await (phone?webkit:chromium).launch(phone?{}:{
+    executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
+  });
+  try{
+    const p=await browser.newPage({viewport:phone?{width:390,height:844}:{width:960,height:540},
+      hasTouch:phone,isMobile:phone,reducedMotion:'reduce'});
+    const errors=[];
+    p.on('pageerror',e=>errors.push(e.message));
+    await p.addInitScript(()=>{
+      const next=requestAnimationFrame;
+      window.requestAnimationFrame=f=>f.name==='frame'?0:next(f);
+    });
+    await p.goto(url.href);
+    await p.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:120000});
+    if(!phone)await p.waitForFunction(()=>ride.S.children.some(m=>m.geometry?.attributes.iF));
+    const results=await p.evaluate(async({phone,save})=>{
+      const {R,cam,player,tick,render,life}=ride;
+      if(ride.quality!==(phone?'compact':'full')||ride.mode!=='ride')throw Error('Wrong profile');
+      const {ground}=await import('./world.js');
+      const poses=[
+        ['stop',-490,70,-498.19,70],
+        ['track',-581,1,-593,1],
+        ['canal',757.2,-821.3,757.2,-829.6]
+      ];
+      const rows=[];
+      for(const [area,x,z,X,Z] of poses){
+        const floor=area==='canal'?38.48:ground(x,z);
+        Object.assign(player,{x,z,y:floor,h:Math.atan2(X-x,z-Z),v:0});
+        tick(.05);
+        cam.position.set(x,floor+1.82,z);
+        cam.lookAt(X,floor+1,Z);
+        const step=dt=>life.update(dt,x,z,true,99,player);
+        function frame(){
+          step(0);
+          const direct=R.renderBufferDirect,seen=new Map();
+          let cost=0,calls=0;
+          R.renderBufferDirect=function(camera,scene,g,mat,m,group){
+            const n=R.info.render.triangles;
+            direct.call(this,camera,scene,g,mat,m,group);
+            const pose=phone?g.attributes.iA:g.attributes.iF;
+            if(camera!==cam||!pose||!m.count)return;
+            calls++;
+            const triangles=(R.info.render.triangles-n)/m.count;
+            for(let i=0;i<m.count;i++){
+              const v=cam.position.clone().fromArray(m.instanceMatrix.array,16*i+12);
+              const o=life.estate.find(a=>a.visible&&Math.hypot(a.x-v.x,a.z-v.z)<.005);
+              if(!o||o.path.area!==area)continue;
+              if(!Number.isFinite(o.ground)||Math.abs(v.y-o.ground)>.16)throw Error('Wrong location at '+area);
+              cost+=triangles;
+              v.y+=.8;
+              v.project(cam);
+              if(Math.max(Math.abs(v.x),Math.abs(v.y),Math.abs(v.z))>=1)continue;
+              // Compact talkers hold both feet still and move one elbow (iA.w).
+              seen.set(o,{x:o.x,z:o.z,pose:[pose.getX(i),pose.getY(i),phone?pose.getW(i):pose.getZ(i)]});
+            }
+          };
+          try{render()}finally{R.renderBufferDirect=direct}
+          if(R.getContext().getError())throw Error('GL error at '+area);
+          return {seen,cost,calls,triangles:R.info.render.triangles,draws:R.info.render.calls};
+        }
+        const a=frame();
+        for(let i=0;i<12;i++)step(.05);
+        const b=frame(),motion=[];
+        for(const [o,u] of b.seen){
+          const v=a.seen.get(o);
+          if(!v)continue;
+          motion.push({distance:Math.hypot(u.x-v.x,u.z-v.z),
+            animated:u.pose.every(Number.isFinite)&&u.pose.some((n,i)=>n!==v.pose[i])});
+        }
+        rows.push({area,motion,cost:Math.max(a.cost,b.cost),calls:Math.max(a.calls,b.calls),triangles:b.triangles,draws:b.draws,
+          shot:save?R.domElement.toDataURL('image/jpeg',.92).split(',')[1]:null});
+        if(area==='track'){
+          life.update(0,x,z,true,99,player,false,1);
+          if(life.estate.some(o=>o.path.area==='track'&&o.visible))throw Error('Wet track still occupied');
+        }
+      }
+      life.update(0,player.x,player.z,false,99,player);
+      if(life.estate.some(o=>o.visible))throw Error('Stale pedestrians after leaving street view');
+      return rows;
+    },{phone,save:!!process.env.SHOTS});
+    for(const {shot,...r} of results){
+      console.log(quality,r);
+      if(shot)writeFileSync(join(process.env.SHOTS,quality+'-'+r.area+'.jpg'),Buffer.from(shot,'base64'));
+    }
+    for(const {area,motion,cost,calls} of results){
+      // Main camera only. Allow a little headroom over 3,492 and 25,576 triangles.
+      assert.ok(cost>0&&cost<(phone?4000:30000),area+' person triangles '+cost);
+      assert.ok(calls>0&&calls<=(phone?2:24),area+' crowd calls '+calls);
+      if(area==='stop'){
+        assert.equal(motion.length,3);
+        assert.ok(motion.every(m=>m.distance<.01));
+        assert.ok(motion.filter(m=>m.animated).length>=2);
+      }else{
+        assert.equal(motion.length,area==='canal'?3:2);
+        assert.ok(motion.every(m=>m.animated&&m.distance>.6&&m.distance<1),area);
+      }
+    }
+    assert.deepEqual(errors,[]);
+  }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

@@ -30,6 +30,14 @@ The user's undated night photograph, Photo 1, resolves three gold ends with tape
 
 The [three fittings](../club-canal.js) share the bank's light material and add 30 triangles with no new texture, draw batch or collision.
 
+## Pedestrians above the canal
+
+[Look north along the upper promenade](../index.html#survey/757.2/-821.3/0/-9/66/7.6) or [turn south toward the canal](../index.html#survey/757.2/-837.8/180/-11/66/7.6). In the [Huacheng photograph published on 29 April 2023](https://huacheng.gz-cmc.com/upload/news/image/2023/04/29/1682740625532035653.jpg), the triangular paving continues between the glazed metro entrance and the waterside rail. The [Bilibili view at 00:50](https://www.bilibili.com/video/BV18R4y1A7tP/?t=50) places the canal beside the mint canopy beyond the shopping roof. The elevated walk is separate from the public lane below.
+
+[Three walkers](../canal-life.js) use that paved stretch. Follow the pair along the planter side and the third person coming back past the escalators. Compact mode keeps the same floor and guardrail with simpler paving and omits the canopy and café furniture. The photograph shows the space empty. The routes, pace of 1.12 m/s and number of visitors are illustrative. The existing podium height of 38.48 m is a model estimate.
+
+The [clearance checks](../tests/canal-life.test.mjs) sample each circuit at 512 intervals in both graphics modes, including a 32 cm sidestep in either direction. They check the actual paving triangles, avoid the escalator opening, tree bed, furniture and railings, and test that the walkers stay apart. The [browser check](../tests/estate-life.cjs) follows the existing animated figures through the camera view.
+
 ## What remains approximate
 
 The [two aerial tiles and original alignment](water-club.md#clifford-wonderland-at-night) constrain the canal outline. Two oblique photos leave several metres of uncertainty along the bank. The orange foot sits in the high planter in this model and the yellow end descends to the pool apron. The evidence leaves the width of the promenade and the extent of the recess behind the arch unresolved. The two water boundaries and the streets around them remain continuous. The arch is decorative. Neither photograph establishes a public crossing.
