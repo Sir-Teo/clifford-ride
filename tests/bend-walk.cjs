@@ -12,6 +12,7 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
     // other roads exercise both sides, including the two island seams.
     for(const [i,a,b,sides=[-1,1]] of [
       ...rowTurns.map(([,i,,,side])=>[i,4,roads[i].len-(i===494?5.2:5),[side]]),
+      [327,14.2,243.8],[726,5.2,97.3],[12,5.2,164.8,[-1]],[12,5.2,166,[1]],[13,4.2,359.8,[1]],[13,2.1,362.5,[-1]],
       [455,1,175,[1]],[191,33.2,329.8,[1]],[191,48.2,155.8,[-1]],[191,163.2,329.8,[-1]],
       [474,6.2,484,[1]],[474,484,848.8,[1]],[567,18.2,618.8],
       [649,94.2,900,[1]],[649,900,1705.8,[1]],[224,6.2,820,[1]],[224,820,1639.8,[1]],
@@ -105,6 +106,6 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
     if(R.getContext().getError())throw Error('WebGL');
     return runs;
   });
-  assert.equal(trips.length,1932);
+  assert.equal(trips.length,2060);
   console.log(q,trips.length,trips.reduce((a,b)=>a+b,0));
 }],false);

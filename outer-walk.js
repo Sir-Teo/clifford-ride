@@ -1,3 +1,4 @@
+import {entry726,onEntry726} from './entry726.js';
 import {pavementProfile} from './pavement-profile.js';
 
 // Setbacks from the survey centre. Keep inside the portal walls, then
@@ -11,9 +12,13 @@ const east=pavementProfile([[14,5.75],[211,5.75],[212,5.625],[318,5.625],
 const lane=pavementProfile([[0,6.18],[9,4.375],[757,4.375],[779,2.5],[852,2.5]],.035);
 // The Wonderland pool interrupts the northern shoulder.
 const plaza={offset:5,mix:1,turn:.035},pool={...plaza,offset:4.875};
-export const outerRoad=i=>i===191||i===474||i===567;
-export const outerWalk=(i,d,side)=>i===191?(side>0?plaza:pool):i===474?lane(d):(side>0?west:east)(d);
-export const onOuterWalk=(i,d,side)=>i===191?
+// Follow the hospital pavement up to the crossing, moving in to pass
+// the obstruction on its western corner and the two kerb drops.
+const hospital=pavementProfile([[14,5.625],[105,5.625],[109.5,4.32],
+  [119,4.32],[124,5.625],[244,5.625]],.025);
+export const outerRoad=i=>i===327||i===726||i===191||i===474||i===567;
+export const outerWalk=(i,d,side)=>i===327?hospital(d):i===726?entry726(d,side):i===191?(side>0?plaza:pool):i===474?lane(d):(side>0?west:east)(d);
+export const onOuterWalk=(i,d,side)=>i===327?d>=14&&d<=244:i===726?onEntry726(d,side):i===191?
   d<=330&&(side>0?d>=33:d>=48&&(d<=156||d>=163)):
   i===474?d>=6&&d<=849:d>=18&&d<=619;
 

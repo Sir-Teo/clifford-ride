@@ -63,3 +63,36 @@ test('north cabin, arm and iron return leave both pavements of 14 open',()=>{
     for(const lane of [228,232.96,237.62])assert.ok(Math.abs(z-lane)>d/2+.45);
   }
 });
+
+test('two east lids and one west hatch follow the sloping road in both profiles',async()=>{
+  const T=await import('../lib/three.module.min.js');
+  const {streetFinish}=await import('../road-wear.js');
+  const r=W.roads[20],ray=new T.Ray(new T.Vector3(),new T.Vector3(0,-1,0)),hit=new T.Vector3();
+  const batches=[W.buf(streetFinish(r)[0],...r.p[0]),W.buf('laneIron',-1112,427),W.buf('plain',-1112,427)];
+  for(const compact of [false,true]){
+    const starts=batches.map(b=>b.ni);
+    W.makeRoads([],compact);
+    const checked=[0,0,0],road=[];
+    for(const [k,b] of batches.entries())for(let j=starts[k];j<b.ni;j+=3){
+      const a=b.I[j]*3;
+      if(Math.abs(b.P[a]+1111)>7||Math.abs(b.P[a+2]-428)>6)continue;
+      const tri=[0,1,2].map(i=>new T.Vector3().fromArray(b.P,3*b.I[j+i]));
+      if(!k){road.push(tri);continue}
+      new T.Triangle(...tri).getMidpoint(ray.origin);
+      const {x,y,z}=ray.origin;
+      const id=[[828.78,1.11],[830.39,1.04],[830.91,-1.18]].findIndex(([d,o])=>{
+        const [X,Z,u,v]=W.at(r,d);
+        return Math.hypot(x-X+v*o,z-Z-u*o)<.71;
+      });
+      if(id<0)continue;
+      assert.equal(k,id===2?2:1);
+      checked[id]++;
+      ray.origin.y++;
+      let h=-Infinity;
+      for(const t of road)if(ray.intersectTriangle(...t,false,hit))h=Math.max(h,hit.y);
+      assert.ok(y-h>.002&&y-h<.02,[id,y-h].join());
+    }
+    assert.ok(checked[0]>=2&&checked[1]>=2&&checked[2]>=10,checked.join());
+    assert.ok(checked.reduce((a,b)=>a+b)<65);
+  }
+});

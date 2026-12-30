@@ -40,7 +40,7 @@ function position(i,d,side){
     i===48?gardenWalk(z,side)||northernWalk(d,side):i===690||i===691?fuxiangWalk(i,d,side):
     [689,693,692,672].includes(i)?upperFuning(i,d,side):
     i===580?eastWalk(r,z,side):terraceWalk(i,d,side)||courtWalk(i,d,side);
-  const w=side*line.offset,t=[48,320,689,698].includes(i)?kerbShift(r,d,w):line.along||0;
+  const w=side*line.offset,t=line.kerb||[48,689,698].includes(i)?kerbShift(r,d,w):line.along||0;
   return [x-v*w+u*t,z+u*w+v*t];
 }
 
@@ -133,7 +133,7 @@ test('each split street approach reaches its own pavement or turns back without 
       runs++;
     }
   }
-  assert.equal(runs,284);
+  assert.equal(runs,332);
 });
 test('terrace walking runs and paired visitors keep both feet inside Clifford',()=>{
   for(const [id,parts] of Object.entries(streetRuns)){

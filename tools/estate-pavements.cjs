@@ -8,6 +8,7 @@ require('../tests/drive-fixture.cjs')('bike/859/36/0',[async(p,quality)=>{
   const rows=await p.evaluate(async()=>{
     const {at,roads,inside,pts,D}=await import('./world.js');
     const {streetRuns,sharedRows}=await import('./court-walk.js');
+    const {onShanLoop}=await import('./shan-loop-walk.js');
     const {outerRoad,onOuterWalk}=await import('./outer-walk.js');
     const {onFuyiWalk}=await import('./fuyi-walk.js');
     const estate=pts(D.estate[0]),{life,blocked,clearFoot}=ride;
@@ -24,6 +25,7 @@ require('../tests/drive-fixture.cjs')('bike/859/36/0',[async(p,quality)=>{
         const [x,z,u,v]=at(r,d);
         if(!inside(estate,x,z))continue;
         for(const side of [-1,1])for(const dir of [-1,1]){
+          if((r.i===12||r.i===13)&&!onShanLoop(r.i,d,side))continue;
           if(outerRoad(r.i)&&!onOuterWalk(r.i,d,side))continue;
           Object.assign(o,{r,d,dir,side,x:null,wall:0,out:0,plan:null,cross:null,sp:0,v:0});
           life.update(.05,x+v*side*8,z-u*side*8,true,99,null);

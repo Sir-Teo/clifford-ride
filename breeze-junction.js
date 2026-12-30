@@ -1,3 +1,4 @@
+import {streetCastings,inspectionHatch} from './street-castings.js';
 import {breezeAnnex,annexLift} from './breeze-annex.js';
 import {breezeNorthGate} from './breeze-north-gate.js';
 // 3 May 2017, looking north from 09004800011705031025377789B and
@@ -213,4 +214,10 @@ export function makeBreezeJunction(e){
   parking(e);
   lodge(e);
   return [...breezeParking(),...garden(e)];
+}
+
+// Looking south towards the fire lane, two round lids face a square hatch.
+export function breezeCastings(r,surface,buf,lin){
+  streetCastings(r,surface,buf,[],[[828.78,1.11],[830.39,1.04]]);
+  inspectionHatch(buf('plain',-1112,427),surface,lin,830.91,-1.18);
 }

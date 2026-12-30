@@ -1,3 +1,4 @@
+import {advanceShan} from './shan-loop-walk.js';
 import {outerRoad,onOuterWalk} from './outer-walk.js';
 import {onFuyiWalk} from './fuyi-walk.js';
 import {courtTurns,sharedRows,streetRuns} from './court-walk.js';
@@ -120,6 +121,7 @@ export function advanceBend(o,step,roads,random){
   }
   // Follow the outer pavement past side streets. The vehicle nodes
   // lead across the median or outside the surveyed estate.
+  if(!o.plan&&(i===12||i===13)){advanceShan(o,next,roads,random);return true}
   if(!o.plan&&outerRoad(i)){
     if(onOuterWalk(i,next,o.side))o.d=next;
     else o.dir=-dir;
@@ -153,8 +155,11 @@ export function advanceBend(o,step,roads,random){
     while(link&&(link.target<a||link.target>b||(link.target-o.d)*dir<0))link=link.other;
     if(!link){
       const end=runs[k][dir>0?1:0];
-      if((next-end)*dir<=0)return false;
-      o.dir=-dir;
+      // A spur without a pedestrian connection can still have a vehicle
+      // junction along it. Stay on the fitted edge across that node.
+      if((next-end)*dir>0)o.dir=-dir;
+      else if(!ends)o.d=next;
+      else return false;
       return true;
     }
     if((next-link.target)*dir<0)return false;

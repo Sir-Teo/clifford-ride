@@ -11,3 +11,7 @@ The [current Esri tile](https://server.arcgisonline.com/ArcGIS/rest/services/Wor
 ## Checks
 
 The [gate tests](../tests/breeze-fire.test.mjs) check the approach, both gold crests, parking clearance and a ceiling of 1,300 triangles. Compact WebKit and full Chromium walks followed both tracks to x −1121.1 and back, then passed behind the beds to z 457 and returned. The largest sampled height change was 11.3 cm. The gate reuses existing materials and adds no textures or roof records.
+
+## Covers before the yellow box
+
+[Face south](../index.html#survey/-1111.76/423.1/178/-21/73/1.68) from the parking row. Two circular iron lids sit east of the centre line and a rectangular hatch sits just north of them in the opposite lane. The [eastern half](https://mapsv0.bdimg.com/?qt=pdata&pos=4_4&z=5&sid=09004800011705031025411559B&from=PC) and [western half](https://mapsv0.bdimg.com/?qt=pdata&pos=4_5&z=5&sid=09004800011705031025411559B&from=PC) of the 3 May 2017 Baidu view show the arrangement. The [next camera](https://mapsv0.bdimg.com/?qt=pdata&pos=4_4&z=5&sid=09004800011705031025397949B&from=PC) looks back along the same line of cars towards the palms. The exact sizes, longitudinal spacing and lifting slots are estimates. The [surface check](../tests/breeze-junction.test.mjs) compares all three covers against the road triangles in both profiles. They share materials with the 山泉居 castings and have no extra collision edges.

@@ -1,0 +1,7 @@
+# Approach to 钟屏岔道 from inside Clifford
+
+[Look north](../index.html#survey/236.1/-877/0/-5/68/1.7) from the junction with 282 and 333. The [road survey](../data/world.json) places the next junction with 286 and 538 at (235.8, −912.8), 41.7 m along unnamed road 726.
+
+The 2022 Esri Wayback layer 13192 shows a [parking row on the west and a striped crossing](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227752/427185) and [long pale roofs to the east](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227752/427186). Farther north the road reaches the [red crossing and planted divider](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227751/427185). The adjacent [eastern view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227751/427186) confirms the turn. The tile selection uses the map's WGS84 origin and Web Mercator at zoom 19.
+
+The [walking lines](../entry726.js) are game estimates. From stations 5 to 97.5 m, the west line clears the parking side at 6.375 m and the east line follows the edge at 5 m. Pedestrians turn back before the 17 cm drop near station 98.6 and the angled estate boundary. The [player test](../tests/entry726-walk.cjs) follows both lines through the side junction. The approach beyond the estate is unchanged.

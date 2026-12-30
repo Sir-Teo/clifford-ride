@@ -183,7 +183,7 @@ export function paving({ground,lin,buf,mats},w,width,style={}){
   for(let i=0;i<runs;i++){
     const d=run*i/runs,end=run*(i+1)/runs;
     const straight=w.up==='w8'&&i>2&&i<runs-2;
-    const N=i<2?6:straight?1:cuts.length?2:3;
+    const N=i<2?6:straight?1:cuts.length||w.up==='w1'?2:3;
     for(let j=w.up==='w1'&&i<3?-1:0;j<3;j++){
       rect(d,d+.247,j,true);
       const step=(end-d-.247)/N;

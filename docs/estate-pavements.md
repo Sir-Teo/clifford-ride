@@ -103,3 +103,13 @@ The [player](../tests/outer-pavements.cjs) covered 859.46 m on the western lane 
 * On [hospital approach](hospital-crossing.md) 320, stop at 48.2 m on both edges. The negative edge can reach the boundary at about 49.5 m with a 55 cm sidestep. The [approach test](../tests/hospital-edge-walk.cjs) checked 13,694 positions per browser. All three fits use estimated dimensions and retain the existing driving graph.
 
 Both browser profiles returned identical rows for 299,698 ordinary placements. The three roads had no flags across 1,638 samples. The remaining 148 obstruction flags span 18 roads, with 46 exterior placements on 12 roads and no missing placements. Changes to the tested intervals account for 86 fewer samples than Qifu 113.
+
+## Qifu 115 at the perimeter and 山泉居
+
+Both browsers returned identical results from 299,490 placements on 295 roads. All placements were inside the polygon. There were 78 obstruction flags on 14 roads and no failed spawns. The screen samples 208 fewer placements than Qifu 114 because the spawn ranges now stop at the fitted limits. It does not establish that every possible sidestep, player movement or traffic turn stays inside.
+
+* The [山泉居 circuit](shan-loop.md) replaces a series of disconnected walking lines past the parked rows. The [钟屏岔道 entry](entry726.md) and road 327 use the same turn logic as the other outer pavements. On 327 the shoulder moves inward from 5.625 to 4.32 m by the crossing, then opens out past the drops. The 14–244 m limits keep both sides inside.
+* The [edge test](../tests/estate-limits.cjs) checked 84,002 steps per browser across roads 242, 280, 286, 321, 449, 450, 536, 725, 801 and 803. The last two have two separate runs each where the path leaves and re-enters the polygon. The [hospital crossing photographs](hospital-crossing.md) support the relative position of path 801 and road 321. All limits are estimates derived from the game geometry.
+* On 449 the motor routing graph could divert pedestrians to 561 or 435 before their turnaround. Fitted spurs without pedestrian links now follow their own line past these nodes. The 7.94 cm maximum planar step excludes vertical motion. Roads 449 and 725 still have kerb height changes of about 16.5 cm at the side junctions.
+
+Remaining road IDs by obstruction count are 22 and 624 (10 each), 48, 456, 476 and 477 (8 each), 454 (6), 331, 538 and 630 (4 each), 8, 9, 576 and 610 (2 each).

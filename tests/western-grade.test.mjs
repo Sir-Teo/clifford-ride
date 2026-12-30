@@ -57,7 +57,7 @@ test('the three ride starts lose the sideways tilt and keep the climb',()=>{
 
 for(const compact of [true,false])test('western carriageway and Yueming gate stay above terrain in '+(compact?'compact':'full')+' mode',()=>{
   const streets=[[20,150,650],[1107,0,40],[1108,0,51],[1109,0,30],[1114,0,30]];
-  for(const key of ['road','lane','kerb','pave','paint','plain'])W.mats[key]=new T.MeshBasicMaterial();
+  for(const key of ['road','lane','kerb','pave','paint','plain','laneIron'])W.mats[key]=new T.MeshBasicMaterial();
   W.roads.splice(0,W.roads.length,...streets.map(([id])=>roads[id]));
   W.makeRoads([],compact);
   const scene=new T.Scene();

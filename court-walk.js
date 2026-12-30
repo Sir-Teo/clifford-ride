@@ -118,14 +118,24 @@ export const cuihuRuns={
   681:[[2.15,123.25]],682:[[2.15,173.151]]
 };
 courtTurns.push(...terraceTurns);
-export const streetRuns={320:[[5,48.2]],...cuihuRuns,...terraceRuns};
-const hospital={offset:2.5,turn:.025,mix:1};
+// Only the stretches inside the estate are open to local pedestrians.
+// The narrow footpaths leave and re-enter it between their two runs.
+export const streetRuns={
+  242:[[6,12.5]],280:[[11.5,33]],286:[[5,66.8]],320:[[5,48.2]],321:[[25.8,54.5]],
+  449:[[12,26.5]],450:[[5,33]],536:[[11.3,30.5]],725:[[12.8,30]],
+  801:[[2,13.5],[36,62]],803:[[2,11.8],[27,47]],
+  ...cuihuRuns,...terraceRuns
+};
+const hospital={offset:2.5,turn:.025,mix:1,kerb:true};
+const verge={...hospital,offset:5.05},trail={...hospital,offset:.4};
 const narrow={offset:2,turn:.025,mix:1};
 const eastEnd=pavementProfile([[213,2.15],[216,2],[219,2],[222,2.15]],.025);
 const edge={offset:2.6,turn:.025,mix:1},inset={...edge,offset:2.15};
 const shelter=pavementProfile([[35,2.6],[40,2.15]],.025);
 export function courtWalk(i,d,side){
-  if(i===320)return hospital;
+  if(i===280||i===286||i===320||i===321)return hospital;
+  if(i===242||i===449||i===450||i===536||i===725)return verge;
+  if(i===801||i===803)return trail;
   if(i===92)return side>0?shelter(d):edge;
   if(i>=586&&i<=599){
     if(i===595||i===596)return eastEnd(d);

@@ -1062,3 +1062,8 @@ At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obs
 
 * The [three fitted roads](estate-pavements.md#qifu-114-at-the-fountain-and-entry-roads) passed 1,932 moving trips across the suite per browser. The packed app gained 255 gzip bytes, with no new meshes or textures.
 * Next inspect 12 and 13 west of 迎风阁, then 726 along x = 236 m. These three account for 68 of 148 remaining obstruction flags. Check the 46 exterior placements separately, including the ends of paths 242 and 286.
+
+## 山泉居, 迎风阁 and the estate boundary
+
+* The [山泉居 loop](shan-loop.md) links the gate approach to both ends of the hill road. The [迎风阁 covers](breeze-fire.md#covers-before-the-yellow-box) add one draw call in each profile. The garden paths use 112 fewer triangles. The packed app grew by 817 gzip bytes from 875c68a.
+* The [boundary pass](estate-pavements.md#qifu-115-at-the-perimeter-and-山泉居) reduced exterior placements from 46 to zero in the ordinary pedestrian screen. Each browser passed 2,060 moving trips. Check the remaining 78 obstruction flags starting at road 22, 倚湖街 and the four lanes near the fountain and western exit.

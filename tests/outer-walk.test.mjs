@@ -9,7 +9,7 @@ import {outerWalk,onOuterWalk} from '../outer-walk.js';
 W.setData(data);
 W.prepRoads();
 const estate=W.pts(data.estate[0]);
-for(const [i,start,end,side] of [[191,33,330,1],[191,48,156,-1],[191,163,330,-1],[474,6,849,1],[567,18,619,1],[567,18,619,-1]]){
+for(const [i,start,end,side] of [[327,14,244,1],[327,14,244,-1],[726,5,97.5,1],[726,5,97.5,-1],[191,33,330,1],[191,48,156,-1],[191,163,330,-1],[474,6,849,1],[567,18,619,1],[567,18,619,-1]]){
   const r=W.roads[i];
   test((r.n||i)+' '+start+' '+side+' has a continuous outer walk with room for pairs inside Clifford',()=>{
     let last;
@@ -19,7 +19,7 @@ for(const [i,start,end,side] of [[191,33,330,1],[191,48,156,-1],[191,163,330,-1]
       const {offset,turn}=outerWalk(i,d,side);
       const [a,b,u,v]=W.at(r,d),f=side*offset,t=kerbShift(r,d,f);
       const x=a+u*t-v*f,z=b+v*t+u*f;
-      assert.ok(offset>=(i===474?2.5:r.w/2+.4));
+      assert.ok(offset>=(i===474?2.5:i===327&&d>105&&d<124?4.32:r.w/2+.4));
       if(last)assert.ok(Math.hypot(x-last[0],z-last[1])<.08,d.toString());
       last=[x,z];
       for(const s of [-1,1])assert.ok(W.inside(estate,x+s*(.42*u-v*turn),z+s*(.42*v+u*turn)));
