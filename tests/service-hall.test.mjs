@@ -24,11 +24,11 @@ const {lo,top,floors}=serviceHall({box:(...a)=>parts.push(a),buf:k=>mesh[k]??=ne
 const lift=(x,z)=>serviceHallLift(x,z,W.ground);
 const near=(v,w)=>assert.ok(Math.abs(v-w)<.002,v+' vs '+w);
 
-test('two floors, one flat roof, lit glazing and continuous foundations without a sign',()=>{
+test('four floors, one flat roof, lit glazing and continuous foundations',()=>{
   assert.equal(W.D.serviceHall,W.D.buildings[39]);
   assert.deepEqual(p,before);
-  assert.equal(floors,2);
-  near(top-lo,8.91);
+  assert.equal(floors,4);
+  near(top-lo,14.89);
   for(const [,x,y,z,w,h,d] of parts){
     assert.ok([x,y,z,w,h,d].every(Number.isFinite)&&w>0&&h>0&&d>0);
     assert.ok(y+h<=top+.001);
@@ -41,23 +41,19 @@ test('two floors, one flat roof, lit glazing and continuous foundations without 
   for(let i=0;i<4;i++){
     const [x,z]=p[i];
     near(wall[i*3],x);
-    near(wall[i*3+1],lo+8.05);
+    near(wall[i*3+1],lo+14.25);
     near(wall[i*3+2],z);
     assert.ok(lo>W.ground(x,z)&&wall[13]<W.ground(x,z));
   }
   const seeds=new Set(),glass=mesh.dquPane;
   for(let j=0;j<glass.nv;j+=4)seeds.add(glass.C[4*j+3]);
   assert.ok(seeds.size>=50);
-  assert.ok(parts.length*12+Object.values(mesh).reduce((s,b)=>s+b.ni/3,0)<3700);
+  assert.ok(parts.length*12+Object.values(mesh).reduce((s,b)=>s+b.ni/3,0)<2900);
 });
 
 test('north steps, landing and side ramp match the bicycle surface, clear of the street',()=>{
   const landing=parts.find(a=>a[4]===12.04),steps=parts.filter(a=>a[4]===7.64);
-  assert.equal(solids.length,2);
-  for(const [x,z,w] of solids){
-    assert.ok(Math.abs(x-landing[1])-w/2>4.8);
-    assert.ok(W.roadGap(x,z)>10);
-  }
+  assert.equal(solids.length,0);
   assert.equal(steps.length,7);
   let last=lo;
   for(const [,x,y,z,,h] of [landing,...steps]){
@@ -79,4 +75,19 @@ test('north steps, landing and side ramp match the bicycle surface, clear of the
   assert.equal(atServiceHall({x:-370,z:866,k:1}),true);
   assert.equal(atServiceHall({x:-370,z:866,k:3}),false);
   assert.equal(atServiceHall({x:-370,z:856,k:1}),false);
+});
+
+test('the street facade places five wide doors below three offset tiers of casements',()=>{
+  function windows(m){
+    const seen=[];
+    for(let j=0;j<m.nv*3;j+=12){
+      const [x,y,z]=m.P.slice(j,j+3);
+      if(z<875&&x> -395&&x< -364&&m.P[j+7]-y>1.8)seen.push([x,y-lo]);
+    }
+    return seen;
+  }
+  assert.equal(windows(mesh.foyer).length,5);
+  const tiers=[0,0,0];
+  for(const [,y] of windows(mesh.dquPane))tiers[Math.floor((y-3.57)/3.46)]++;
+  assert.deepEqual(tiers,[5,10,5]);
 });

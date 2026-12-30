@@ -84,12 +84,12 @@ const path=require('node:path');
       if(W.tops.filter(t=>t.construction&&t.floors===0&&t.top>64).length!==1||
         W.tops.filter(t=>t.luyi25&&t.floors===4).length!==1)throw new Error('Hongfu pit or 15th Street #25 missing');
       if(W.tops.filter(t=>t.fireStation&&t.floors===3).length!==1)throw new Error('Fire station missing');
-      for(const [tag,count,n] of [['banshan',3,32],['huoli2',2,33],['serviceHall',1,2]]){
+      for(const [tag,count,n] of [['banshan',3,32],['huoli2',2,33],['serviceHall',1,4]]){
         const group=W.tops.filter(t=>t[tag]);
         if(group.length!==count||!group.every(t=>t.floors===n&&(tag==='serviceHall'||(tag==='huoli2'?!t.lobby:t.lobby))))
           throw new Error(tag+' profiles or entries missing');
       }
-      for(const [name,n] of Object.entries({office:1,academy:10,lakeStreet:2,vehicleYard:2,xiaofeng:5,lakeside:1,eastCourt:1,crescent:3,west:7,estatesSchool:11,cultureClub:2,yuxiu:2,hilltop:2,mingjia:4,waterClub:1,kangyiInfill:2})){
+      for(const [name,n] of Object.entries({office:1,academy:10,lakeStreet:2,vehicleYard:2,xiaofeng:5,lakeside:1,eastCourt:1,crescent:3,west:8,estatesSchool:11,cultureClub:2,yuxiu:2,hilltop:2,mingjia:4,waterClub:1,kangyiInfill:2})){
         if(W.tops.filter(t=>t[name]).length!==n)throw new Error(name+' count mismatch');
       }
       const mingdu=W.tops.filter(t=>t.mingdu);
@@ -152,14 +152,21 @@ const path=require('node:path');
         }
       }
       if(conflicts.length)throw new Error('Blocked walk-ups '+conflicts.length+' '+JSON.stringify(conflicts.slice(0,5)));
+      const {courtFootprint}=await import('./equ-east-court.js');
+      if(W.tops.filter(t=>t.p===courtFootprint&&t.floors===2).length!==1)
+        throw new Error('Missing two-storey E court building');
       const mall=W.tops.find(t=>t.mall);
       const deck=scene.children.find(m=>m.material===W.mats.deck);
       const surface=mall.top-.95;
-      if(!deck||deck.geometry.attributes.position.count!==mall.p.length)
-        throw new Error('Missing shopping centre roof');
-      for(let j=0;j<mall.p.length;j++)
-        if(Math.abs(deck.geometry.attributes.position.getY(j)-surface)>.001)
-          throw new Error('Shopping centre roof out of level');
+      // Gate 3 recesses the roof by four corners. The extra turns
+      // underneath the deck are only part of the ground-level outline.
+      const {westRing}=await import('./wonderland-west-plan.js');
+      const outline=westRing(mall.p,true),roof=deck?.geometry.attributes.position;
+      if(outline.length!==mall.p.length+4||roof?.count!==outline.length)
+        throw new Error('Missing shopping centre roof or Gate 3 recess');
+      for(const [j,[x,z]] of outline.entries())
+        if(Math.hypot(roof.getX(j)-x,roof.getY(j)-surface,roof.getZ(j)-z)>.001)
+          throw new Error('Shopping centre roof out of level or position');
       for(const t of W.tops.filter(t=>t.deck!=null)){
         if(Math.abs(t.lobby.low-surface)>.001 || Math.abs(t.top-(surface+.12+31*3.1+1.4))>.001)
           throw new Error('Misaligned tower at '+t.name);
@@ -457,7 +464,9 @@ const path=require('node:path');
         fs.writeFileSync(path.join(process.argv[2],name+'.png'),Buffer.from(png,'base64'));
     }
     assert.deepEqual(errors,[]);
-    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52-40+44+2-986+366+9-820+590-611+738-623+1035-352+68+8+16+12+1+2+3+2+4+1+5+5+5+4+9+36+3+1); // Hujing and folded roofs, Xiaofeng, lake campuses and western crescent, west infill, school additions, north club hall, Zhongchuanghui, inspection hut and car park, Hilltop, two infills, Mingjia replaces one site with four, fire station, metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing, Yueming, Shanquan, Hujing, C, B, A, E, lakeside, south D, 山泉居 notice building
+    // Two additions since the original western survey are the west
+    // frontage row and the two-storey building at the E court.
+    assert.equal(stats.count,5785-4+2-74-51-49+136+3-77+78-169+222-57+74-49+52-40+44+2-986+366+9-820+590-611+738-623+1035-352+68+8+16+12+1+2+3+2+4+1+5+5+5+4+9+36+3+1+2); // Hujing and folded roofs, Xiaofeng, lake campuses and western crescent, west infill, school additions, north club hall, Zhongchuanghui, inspection hut and car park, Hilltop, two infills, Mingjia replaces one site with four, fire station, metro, hospital, paired entrances, Lüyi, Huoli, Hupan, Kangyi, Haiqing, Yueming, Shanquan, Hujing, C, B, A, E, lakeside, south D, 山泉居 notice building
     assert.equal(stats.dqu,265);
     assert.ok(stats.panes>=9000);
     assert.equal(stats.qingyi,163);

@@ -42,6 +42,7 @@ import {makeLakeside} from './lakeside-school.js';
 import {makeXiaofengGrounds} from './xiaofeng-site.js';
 import {hongfuSite} from './hongfu-site.js';
 import {makeEastWorks} from './east-works.js';
+import {serviceHall} from './service-hall.js';
 import {fireStation} from './fire-station.js';
 import {kangyiFrontages,villaLamps} from './kangyi.js';
 import {pearlFountain} from './kangyi-fountain.js';
@@ -170,7 +171,7 @@ export function compactGrounds(site){
   if(D.lakeStreet)items.push(...makeLakeStreet(e));
   if(D.xiaofeng)items.push(...makeXiaofengGrounds(e));
   if(D.eastWorks){makeEastWorks(e);worksCorner(e)}
-  for(const [record,draw] of [[D.fireStation,fireStation],[D.hongfu,hongfuSite],
+  for(const [record,draw] of [[D.fireStation,fireStation],[D.serviceHall,serviceHall],[D.hongfu,hongfuSite],
     ...(D.kangyiInfill||[]).map(b=>[b,kangyiInfill])]){
     if(!record)continue;
     const p=e.pts(record[4]);

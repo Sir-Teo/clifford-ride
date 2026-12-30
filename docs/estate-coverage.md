@@ -1085,3 +1085,9 @@ At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obs
 * The [four corners](fuyi-island.md#walking-to-湖景一街) now lead to the outer pavements. The placement screens checked 298,778 ordinary and 16,132 paired candidates with zero flags in Chromium and compact WebKit. Road 648 no longer supplies spawn positions.
 * The [grass shoulder](fuyi-island.md#inside-kerb-and-grass-shoulder), [court supports](fire-station.md#the-court-facing-湖景一街) and sloped station return reuse existing materials. The packed app grew by 1,758 gzip bytes from 05edde5.
 * Next check oncoming traffic beside the three parked cars westbound on 湖景一街 and the grade of the north pavement across 498. The latest island drive passed with moving vehicles disabled.
+
+## 湖景一街 from the fire station to the east end of the parking row
+
+* Both browsers passed the [moving encounters and 25 westbound starts](station-return.md#driving-east-past-the-hall), both island drives and 500.21 m of walking around the four corners. The newly graded walk past 498 peaked at a 3.91 cm step.
+* Three Baidu camera positions support the [four-storey hall](service-hall.md). The earlier two-storey estimate and the generic phone block have been replaced. At the street camera the full view changed from 168 to 166 calls and 281,842 to 280,514 triangles. Compact changed from 80 to 86 calls and 121,948 to 134,456 triangles. These are whole views. The fitted building and forecourt contribute 2,846 source triangles. The app and shared chunk grew by 433 gzip bytes together versus f58ac69.
+* Next inspect the end of the parking row at x −139.9, the junctions at −150.5 and −121.6 and the connection to the [south parking courts](lakeview-south.md). Check both turning movements and pavement access through the gaps before extending the straight-through traffic checks.

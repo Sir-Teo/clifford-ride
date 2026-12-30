@@ -186,3 +186,13 @@ export function hujingMedian(items){
     fixed.push(t);
   }
 }
+
+// The north row on 湖景一街 spans x −437.5 to −139.9. Hold a line
+// through vacant bays and start easing over before a coach nose reaches
+// the end car. Give oncoming traffic its own strip along the south kerb.
+export function firstStreetShift(x,dir,bus){
+  // Leave room for the rear of the opposing coach at either end.
+  const extra=dir<0?10:0;
+  const t=Math.max(0,Math.min(1,(x+457+extra)/12,(-118-x+extra)/14));
+  return (dir>0?(bus?1.22:.97):-.44)*t*t*(3-2*t);
+}

@@ -336,7 +336,7 @@ import {cquCars,cquTrees,cquBlocked} from './cqu-parking.js';
 import {cquLift} from './cqu-gardens.js';
 import {setLuyiReflection} from './luyi-mirror.js';
 import {hujingNorthPlants} from './hujing-north-plants.js';
-import {hujingCars,hujingMedian,hujingBays,hujingTrees,hujingBlocked} from './hujing-parking.js';
+import {firstStreetShift,hujingCars,hujingMedian,hujingBays,hujingTrees,hujingBlocked} from './hujing-parking.js';
 import {hujingLook,streetPitch} from './hujing-ride.js';
 import {hujingLift} from './hujing-gardens.js';
 import {shopPaving,shopForecourt,shopVerge} from './hujing-forecourt.js';
@@ -1983,7 +1983,8 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batc
     if(turn.getX(f.i)!==flash){turn.setX(f.i,flash);turn.needsUpdate=true}
     const previousX=f.x,previousZ=f.z;
     const [lx,lz,tx,tz,cx,cz]=laneTarget(f,laneOffset);
-    const shift=D.luyiEastCars&&f.r.i===580?eastParkingShift(cz,f.dir,f.bus):0;
+    const shift=D.luyiEastCars&&f.r.i===580?eastParkingShift(cz,f.dir,f.bus):
+      D.fireStation&&f.r.i===647?firstStreetShift(cx,f.dir,f.bus):0;
     const [X,Z]=dodge(lx+tz*shift,lz-tx*shift,tx,tz,cx,cz,f.bus?2.4:2.05);
     const k=f.x==null?1:1-Math.exp(-dt*5);
     f.x=k===1?X:f.x+(X-f.x)*k;
@@ -2062,7 +2063,10 @@ const driving=driver({access,apronSurface:(x,z)=>D.zhongfu&&(zhongfuApron(x,z)||
   },model:playerModel,nearRoad,
   clearFoot:(x,z,r,i)=>i==null?clearFoot(x,z,r):!busBlocked(x,z,r)&&clearance.clear(x,z,r,i),
   blocked:(x,z)=>D.mingwang&&mingwangStairs(x,z)||blocked(x,z),
-  inWater:drivingWater(W,nearRoad),ground:tyreBed,lift,surf,veh,trafficOffset:laneOffset});
+  inWater:drivingWater(W,nearRoad),ground:tyreBed,lift,surf,veh,
+  // Start clear of the whole row. A manual driver has no automatic
+  // parked-car avoidance, so reserve the same margin as the coach.
+  trafficOffset:(r,z,o,x,dir)=>D.fireStation&&r.i===647?o-firstStreetShift(x,dir,true):laneOffset(r,z,o)});
 const dash=dashboard();
 const headlights=()=>Math.max(TIMES[time].n,weather.rain.value*.65);
 const follow=followCamera((x,z,eye)=>{

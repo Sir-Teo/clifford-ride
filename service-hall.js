@@ -1,5 +1,5 @@
 // Probable community rooms next to the fire station. The footprint is
-// surveyed. The two-level elevation is an estimate (docs/service-hall.md).
+// surveyed. The four-level elevation follows the 2017 street views (docs/service-hall.md).
 import {wallSeed} from './architecture.js';
 
 const outline=[-3987,8749,-3986,8954,-3608,8953,-3609,8748];
@@ -39,9 +39,9 @@ export function serviceHallLift(x,z,ground){
 const ivory='#f4efdf',stone='#d5cbb7',slate='#555956',iron='#364043',grey='#91938b';
 const room=[[.002,.002],[.248,.002],[.248,.248],[.002,.248]];
 const uv=(u,v)=>[[0,0],[u,0],[u,v],[0,v]];
-export function serviceHall({box,buf,lin,ground,solid},p){
+export function serviceHall({box,buf,lin,ground},p){
   const heights=p.map(q=>ground(...q)),{lo,rise,ramp}=approach(ground);
-  const foot=Math.min(...heights)-lo-.55,roof=8.05;
+  const foot=Math.min(...heights)-lo-.55,roof=14.25;
   const deck=p.map(([x,z])=>[x,lo+roof,z]);
   buf('plain',...p[0]).quad(...deck,[0,1,0],uv(6,11),lin('#77766d'));
   for(let i=0;i<4;i++){
@@ -55,69 +55,70 @@ export function serviceHall({box,buf,lin,ground,solid},p){
         seed===undefined?uv(w/3,h/3):room,lin(col),seed);
     };
     const front=i===3,long=i%2===1;
-    face(0,foot,0,L,.49-foot,slate);
-    face(0,.49,0,L,roof-.49,stone);
-    slab(0,3.91,.09,L+.12,.19,.24,ivory);
-    slab(0,7.84,.16,L+.58,.2,.4,ivory);
-    slab(0,roof,-.105,L-(long?0:.42),.77,.21,stone);
-    slab(0,roof+.77,-.105,L+(long?.1:-.52),.09,.31,ivory);
-
-    // Tall casements in deep masonry bays, with smaller service windows
-    // and paired louvres at each end. No projecting domestic balconies.
-    const count=long?9:5,pitch=L/count;
+    const light='#f2f0ec',tile='#555660',frame='#292d36';
+    face(0,foot,0,L,-foot,slate);
+    face(0,0,0,L,roof+.55,light);
+    slab(0,roof+.55,-.08,L+.05,.09,.21,light);
+    // The lower wall stands back from the charcoal upper grid.
+    slab(0,3.22,.34,L+1.36,.35,.68,tile);
+    const count=long?5:3,pitch=(L-8)/count;
     for(let j=0;j<count;j++){
       const u=(j-(count-1)/2)*pitch;
-      if(front&&Math.abs(u)<5)continue;
-      for(let k=0;k<2;k++){
-        const sill=k?4.91:.86,wide=long?3.25:2.46,H=k?2.41:2.52;
-        if(!long&&j===2){
-          face(u,sill,.03,1.7,H,iron);
-          for(let row=0;row<16;row++)face(u,sill+.06+row*.145,.055,1.7,.06,grey);
+      face(u,.03,.03,3.24,2.69,frame);
+      face(u,.08,.06,3.07,2.53,'#37474f','foyer');
+      face(u,.08,.075,.062,2.53,frame);
+      face(u,2.23,.081,3.08,.066,frame);
+      if(front){
+        face(u-pitch*.4,1.28,.05,.73,.97,'#bcbabc');
+        face(u-pitch*.4,1.32,.06,.67,.89,light);
+        face(u-pitch*.4,1.97,.07,.21,.105,'#a04236');
+      }
+      for(let k=0;k<3;k++){
+        const y=3.57+k*3.46,id=wallSeed(39,i,3*j+k);
+        // Window, paired screens and flush white infills alternate on
+        // the middle tier. Thin faces keep the slats in the wall batch.
+        const win=(a,w)=>{
+          face(a,y+.88,.071,w,2.23,frame);
+          face(a,y+.98,.09,w-.17,2.04,'#404b59','dquPane',id);
+          face(a,y+2.69,.121,w,.065,frame);
+          face(a,y+.9,.125,.057,1.83,frame);
+        };
+        if(!front){
+          win(u,2.73);
+          face(u,y+.07,.055,2.91,.77,light);
           continue;
         }
-        const id=wallSeed(39,i,j*2+k);
-        face(u,sill-.08,.025,wide+.16,H+.16,iron);
-        face(u,sill,.044,wide,H,['#467070','#527472','#55757c'][id%3],'dquPane',id);
-        for(const side of [-1,1])face(u+side*wide/6,sill,.068,.06,H,iron);
-        face(u,sill+H-.58,.07,wide,.067,iron);
-        slab(u,sill-.17,.13,wide+.34,.105,.31,ivory);
-        slab(u,sill+H+.09,.19,wide+.45,.135,.45,ivory);
+        const third=pitch/3;
+        for(let l=-1;l<=1;l++){
+          const a=u+l*third;
+          if(k===1?l!==0:l===0)win(a,third-.09);
+          else if(k!==1||j%2){
+            face(a,y,.048,third,3.28,frame);
+            face(a,y+.08,.08,third-.14,3.06,'#72747d');
+            for(let r=0;r<10;r++)face(a,y+.16+r*.302,.109,third,.15,frame);
+            face(a,y,.135,.068,3.19,frame);
+          }
+          if(l<1)face(a+third/2,y,.155,.12,3.25,tile);
+        }
       }
-      if(j<count-1&&!(front&&j===2))slab(u+pitch/2,.43,.11,.27,7.41,.27,ivory);
     }
-    if(!front){
-      for(const sign of [-1,1]){
-        const u=sign*(L/2-.42);
-        slab(u,.1,.117,.108,7.72,.114,grey,'metal');
-        for(const y of [.58,3.41,7.03])slab(u,y,.123,.158,.066,.154,slate,'metal');
+    for(let k=0;k<4;k++){
+      const y=3.37+k*3.46;
+      slab(0,y,.205,L-7.84,k===3?.4:.25,.51,tile);
+    }
+    for(let j=0;j<=count;j++)slab((j-count/2)*pitch,3.55,.25,.33,10.5,.56,tile);
+    for(const s of [-1,1]){
+      const u=s*(L/2-2);
+      for(let k=0;k<3;k++){
+        const y=3.99+3.46*k;
+        face(u,y,.035,3.77,.56,frame);
+        face(u,y+.05,.055,3.68,.43,'#56606b','dquPane',wallSeed(39,i,60+3*s+k));
+        for(const post of [-1,0,1])face(u+post*.91,y,.076,.065,.55,frame);
       }
-      continue;
     }
-
-    // North vestibule. Recessed glazed doors, fixed sidelights,
-    // an upper reading-room window and a flat canopy with a dark drip.
-    for(let k=-4;k<=4;k++){
-      const u=1.31*k;
-      face(u,4.33,.044,1.31,3.24,iron);
-      face(u,4.41,.06,1.239,3.08,'#507576','dquPane',wallSeed(39,3,40+k));
-      face(u,6.79,.085,1.31,.074,iron);
-      face(u,.02,.055,1.31,3.43,iron);
-      face(u,.105,.079,1.235,3.29,'#466161','foyer');
-      face(u,2.38,.11,1.31,.081,iron);
-      if(Math.abs(k)>1)face(u,.89,.115,1.31,.17,'#c4d9ce');
-    }
-    slab(0,.01,.134,.072,2.4,.087,iron,'metal');
-    for(const side of [-1,1]){
-      slab(side*.21,.79,.204,.047,.72,.08,'#caa66b','metal');
-      slab(side*6.12,.01,.17,.39,7.83,.37,ivory);
-      slab(side*5.25,0,2.47,.43,3.45,.43,stone);
-      slab(side*5.25,0,2.47,.52,.39,.52,slate);
-      const [x,,z]=at(side*5.25,0,2.47);
-      solid(x,z,.52,.52,angle);
-    }
-    slab(0,3.45,1.64,12.44,.29,3.29,ivory);
-    slab(0,3.74,1.65,12.53,.105,3.35,slate,'metal');
-    for(let k=-3;k<=3;k++)slab(k*1.5,3.411,2.58,.39,.04,.28,'#fff3c9','white');
+    if(!front)continue;
+    // Two adjacent blue plaques at the western door. Lettering unresolved.
+    for(const u of [14.23,14.89])face(u,1.88,.041,.61,.42,'#244c88');
 
     // Forecourt on the street grade. The landing sits above the full
     // sloping foundation. Each nosing shares an edge with the next tread.
@@ -136,8 +137,7 @@ export function serviceHall({box,buf,lin,ground,solid},p){
       slab(0,foot,landing+(k-.5)*tread,7.64,-foot-rise*k,tread,stone,'pave');
       slab(0,-rise*k-.025,landing+k*tread,7.66,.026,.065,ivory);
     }
-    // Steel handrails turn out at the top landing, leaving space to
-    // pass behind the two posts supporting the canopy.
+    // Steel handrails turn out at the top landing.
     for(const side of [-1,1]){
       const u=side*3.68,span=end-landing;
       const fall=steps*rise,angleX=Math.atan2(fall,span);
@@ -168,5 +168,5 @@ export function serviceHall({box,buf,lin,ground,solid},p){
       for(let k=0;k<=6;k++)slab(-outer+run*k/6,y*(1-k/6)-.02,t,.059,.96,.059,iron,'metal');
     }
   }
-  return {lo,top:lo+roof+.86,floors:2};
+  return {lo,top:lo+roof+.64,floors:4};
 }

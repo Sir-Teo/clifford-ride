@@ -70,7 +70,10 @@ test('surveyed campuses register real apertures and reuse the compact roof table
     // Both 祈福半山幼儿园 wings have real windows and an entrance.
     // Both low western buildings in 山泉居 also replace generic shells.
     // The four Mingjia outlines retain navigation and lose only the stock shell.
-    assert.equal(roofs.length-blocks.length,887);
+    const hall=W.pts(W.D.serviceHall[4]);
+    assert.equal(roofs.length-blocks.length,888);
+    assert.equal(roofs.find(t=>t.p.join()===hall.join()).floors,4);
+    assert.ok(!blocks.some(t=>t.p.join()===hall.join()));
     assert.equal(W.D.mingjia.plan.length,4);
     for(const b of W.D.mingjia.plan){
       const ring=W.pts(b[4]);

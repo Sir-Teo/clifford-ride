@@ -1,0 +1,20 @@
+# 湖景一街 opposite the fire station
+
+[Look north from the station side](../index.html#survey/-451.92/851/0/-20/61/2.3). Lane 498 ends on the north side of 湖景一街, between the island and the [station court](fire-station.md#the-court-facing-湖景一街).
+
+On 3 May 2017 the [west camera](https://map.baidu.com/@12616023.51,2610433.52,19z#panoid=09004800011705031017212829B&panotype=street&heading=45) shows the lane mouth just beyond the crossing. At the [next camera](https://map.baidu.com/@12616034.62,2610435.56,19z#panoid=09004800011705031017237989B&panotype=street&heading=0), compare three adjacent tiles. The [west side](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800011705031017237989B&from=PC) has a pale stone edge curving toward a green fence. A [dark rectangular inlet](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705031017237989B&from=PC) sits on the right of the concrete opening. The [east edge](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800011705031017237989B&from=PC) has red and white paint beside exposed tree roots. The model retains the lane alignment, approximates the rounded ends with straight kerb sections and uses the existing slotted grate material. The portable bollards in the imagery have no confirmed present-day positions.
+
+The 4.6 m lane and the street meet at (−451.9, 849.8) in game metres. The walking line uses x −451.93 near z 844.25 to allow for the lane angle. Terrain here already falls by about 10 cm per metre to the east. The [graded paving](../station-return.js) spreads the model's 13 cm change of level over 3.2 m on the downhill approach and 1.8 m on the uphill approach. Both lengths, paint intervals, inlet dimensions and grade are estimates.
+
+[Geometry tests](../tests/station-return.test.mjs) compare pavement mesh heights with the movement model in both graphics settings and check the nearby driving lane and opposite walk. The [28 m out-and-back walk](../tests/station-return-walk.cjs) stays on the north side of the street. In Chromium and mobile WebKit the largest vertical step was 3.91 cm over 110 ticks, with zero lateral drift or WebGL errors.
+
+With only roads 498 and 647 selected in the road renderer, the junction changes add eight desktop triangles and 56 compact triangles compared with f58ac69. Both builds retain the same number of mesh batches as before. The extra compact sections carry the grades that its three-metre sample spacing would otherwise miss.
+
+## Driving east past the hall
+
+The [hall frontage](service-hall.md) and the trees identify the location. The 24 parked cars along the opposite kerb come from the existing game. Their positions and the gaps between them are model estimates. They span x −437.5 to −139.9, including a three-car group near −381.7.
+
+Previously, short-range steering by itself could bring a coach into the end of a parked car near x −221. Cars and coaches now move over before the row and hold a steady line through its gaps. Oncoming traffic keeps extra room at both ends for the back of a passing coach. [Quick starts](../player-drive.js) allow the wider margin because manual driving does not steer around parked cars automatically. No parking spaces were removed.
+
+* The [simulation](../tests/hujing-traffic.test.mjs) checks body separation at 20 and 30 updates per second. It compares all overlapping positions for the passing profiles and uses the road tangent through the middle junctions. It covers straight traffic, excluding turns into side streets.
+* In [four moving encounters](../tests/hujing-pass.cjs) in each browser, the player passed an oncoming saloon and a coach in each direction, with at least 3.10 m between moving vehicle centres laterally. The [westbound start test](../tests/hujing-row-drive.cjs) drove from x −132 to −446 and made 24 further starts before individual parked cars. This second test kept the parked row and disabled moving traffic. The smallest lateral centre separation to a parked car was 2.33 m. These measurements use vehicle centres, not door clearances.

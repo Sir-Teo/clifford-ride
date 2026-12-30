@@ -1,3 +1,4 @@
+import {onStationSlope,stationDrop,stationPaint,stationRoad,stationSamples} from './station-return.js';
 import {islandRim} from './fuyi-island.js';
 import {westBayCut} from './lake-grid.js';
 import {southBayCut} from './lakeview-south.js';
@@ -1115,7 +1116,9 @@ function outerStep(i,d){
 }
 function ribbon(m,r,cols,yo,uv,shut){
   const ramp=m==='pave'&&cols[0][0]>0&&clubZebraRoad(r);
-  const all=ribbonStations(r,0,r.len),base=ramp?clubZebraStations(r,all):all,stations=shut&&D.qiWest?turnStations(r,base):base,surface=m==='road'||m==='lane';
+  const mouth=shut&&cols[0][0]>0&&stationRoad(r);
+  const all=ribbonStations(r,0,r.len),base=ramp?clubZebraStations(r,all):mouth?stationSamples(r,all):all;
+  const stations=shut&&D.qiWest?turnStations(r,base):base,surface=m==='road'||m==='lane';
   const batch=buf(m,...r.p[0]),first=batch.nv,start=batch.ni;
   const path=!surface&&r.c>=8;
   const bends=path&&pathBends(r,stations);
@@ -1136,6 +1139,7 @@ function ribbon(m,r,cols,yo,uv,shut){
       if(onGateApron(x,z)||shut(x,z,r,.9)||shut(x-tx*1.55,z-tz*1.55,r,.9)||
         shut(x+tx*1.55,z+tz*1.55,r,.9))y=.056;
       if(D.qiWest)y=turnLevel(r.i,d,o)??y;
+      if(mouth&&onStationSlope(x))y=yo;
     }
     const verge=r.i===649&&m==='pave'&&cols[0][0]>0&&villaMargins(r,q[1]);
     const bend=bends&&bends.get(d),extra=shut?outerStep(r.i,d):0;
@@ -1145,7 +1149,7 @@ function ribbon(m,r,cols,yo,uv,shut){
       const x=bend?bend[0][0]+fraction*(bend[1][0]-bend[0][0]):q[0]-tz*offset*mi;
       const z=bend?bend[0][1]+fraction*(bend[1][1]-bend[0][1]):q[1]+tx*offset*mi;
       const u=walk?walk+(path?o:Math.abs(o)-r.w/2-(r.c===7?.08:1.135)):surface?offset:x*uv;
-      const i=batch.v(x,ground(x,z)-(ramp?clubZebraDrop(x,z):0)+(y===yo?y-(verge&&drop===.15?.33:drop):y),z,0,1,0,east?u+east[1]:u,surface||walk?d:z*uv,c[0],c[1],c[2]);
+      const i=batch.v(x,ground(x,z)-(ramp?clubZebraDrop(x,z):mouth&&y===yo?stationDrop(x):0)+(y===yo?y-(verge&&drop===.15?.33:drop):y),z,0,1,0,east?u+east[1]:u,surface||walk?d:z*uv,c[0],c[1],c[2]);
       if(surface)batch.C[i*4+3]=profile;
     }
     // Both carriageways and the flat crossover already provide
@@ -1182,6 +1186,7 @@ export function kerbCuts(bays){
   const gates=gardenGates(roads),front=schoolVerge(roads),dorm=D?.academy&&dormFront(roads);
   const mall=isWonderland(D.buildings?.[925]);
   const shut=(x,z,r,g)=>{
+    if(r.i===498&&D.kangyiEnds&&z>843.4)return true;
     if(mall&&(r.i===724&&z> -898&&x>478.3&&x<501.72||
       r.i===568&&z< -612&&x>318&&x<465.2))return true;
     if(D?.huoli2&&r.i===332&&x<226&&z>=-766&&z<=-756)return true;
@@ -1492,6 +1497,10 @@ function kerbs(bays,compact){
     const y=RY[r.c],garden=/^绿怡花园[一二三五六七八九十]+街$/.test(r.n);
     if(r.ramp||r.i===239&&r.n==='金山大道西')continue;
     streetDrains(r,shut,drawDrain,compact);
+    if(r.i===498&&D.kangyiEnds)drawDrain(buf('kerb',-450,845),(u,v)=>{
+      const x=-450.42+u,z=844.85+v;
+      return [x,ground(x,z)+y+.012,z];
+    });
     // Road 7 is the unnamed southbound half of the main entrance.
     if(compact&&!entry&&r.n!=='绿怡花园十八街'&&!(r.s&&r.c<=5&&(r.w>=8.5&&r.n||r.i===7)))continue;
     const n=Math.max(1,Math.round(r.len/1.5));
@@ -1500,7 +1509,9 @@ function kerbs(bays,compact){
     for(const s of[-1,1]){
       if(s<0&&D.fireStation&&r.i===648)continue;
       const ramp=s>0&&clubZebraRoad(r);
-      const cuts=ramp?clubZebraStations(r,Array.from({length:n+1},(_,i)=>r.len*i/n)):garden?gardenKerbSamples(r,s,compact):stations??
+      const mouth=s>0&&stationRoad(r);
+      const samples=mouth||ramp?(mouth&&stations)||Array.from({length:n+1},(_,i)=>r.len*i/n):null;
+      const cuts=mouth?stationSamples(r,samples):ramp?clubZebraStations(r,samples):garden?gardenKerbSamples(r,s,compact):stations??
         (s>0&&D.fuyiCourt?stopKerbs(r,n):null);
       let p0=null,w0=null,previous=0;
       for(let i=0;i<=(cuts?cuts.length-1:n);i++){
@@ -1516,13 +1527,18 @@ function kerbs(bays,compact){
           (D.bqu&&!r.s&&k[0]>605&&k[0]<856&&/^福华.+街$/.test(r.n))||
           (D.cqu&&!r.s&&k[0]>413&&k[0]<605&&/^福华.+街$/.test(r.n))||
           (D.hujing&&!r.s&&/^湖景.+街$/.test(r.n))||(D.kangyi&&r.i>=D.kangyi.start)||D.hupan&&r.n==='豪景西路'&&k[2]>352&&k[2]<857;
-        const top=y+(driveway?.02:garden?drivewayKerb(k[0],k[2]):.12);
+        const top=y+(driveway?.02:garden?drivewayKerb(k[0],k[2]):.12)-(mouth?stationDrop(k[0]):0);
         // Only the outside shoulders of the two 月明轩 drives return
         // around the grass banks. Their last stones are in yue-entrance.
         const gateReturn=D.yue&&s===1&&(r.i===D.yue.start+2&&d<13.7||r.i===D.yue.start+7&&d>15.4);
         const nx=tz*s,nz=-tx*s,K=gateReturn||(D.yuxian&&r.i===705&&funingCut(k[0],k[2]))||medianEdge(r,k[0],s,d)||onGateApron(k[0],k[2])||fuhuaKerb(r,k[2])||shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
+        const colour=mouth&&stationPaint(q[0]),paint=colour&&lin(colour);
         if(compact&&!entry){
-          p0=compactKerb(B,K,d,nx,nz,p0,C,F);
+          // Keep the short red and white stones separate to avoid
+          // interpolating their colours across shared compact vertices.
+          if(paint&&p0)p0.index=undefined;
+          p0=compactKerb(B,K,d,nx,nz,p0,paint||C,paint||F);
+          if(paint&&p0)p0.index=undefined;
           continue;
         }
         if(K&&p0){
@@ -1530,14 +1546,14 @@ function kerbs(bays,compact){
           for(let j=0;j<(r.s?2:3);j++){
             const uv=[[d,h[j]],[previous,h[j]],[previous,h[j+1]],[d,h[j+1]]];
             const n=j===1?[0,1,0]:j?[-nx,0,-nz]:[nx,0,nz];
-            B.quad(K[j],p0[j],p0[j+1],K[j+1],n,uv,j===1?C:F,kerbstone);
+            B.quad(K[j],p0[j],p0[j+1],K[j+1],n,uv,paint||(j===1?C:F),kerbstone);
           }
         }
         p0=K;
         if(r.s){
           const verge=r.i===649&&s>0&&villaMargins(r,q[1]);
           const edge=verge?(o,y)=>P(villaOffset(verge,o),y):P;
-          const a=edge(h+1.1,0),O=!K||shut(a[0],a[2],r,.2)?null:
+          const a=edge(h+1.1,0),O=!K||shut(a[0],a[2],r,mouth&&onStationSlope(k[0])?-.05:.2)?null:
             [edge(h+.17,top-.01),edge(h+1.2,top-.01),edge(h+2.1,top-.01),edge(h+2.1,-.05)];
           if(O&&verge)O.push(edge(h+.17,-.05));
           if(O&&w0){
