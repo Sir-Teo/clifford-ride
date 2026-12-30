@@ -23,8 +23,10 @@ function lettering(g,w,h){
   };
   g.shadowColor='rgba(0,28,42,.37)';
   g.shadowOffsetX=w/740;g.shadowOffsetY=h/175;
-  text('祈 福 迎 风 中 街',492,83,107,788);
-  text('QIFU   YINGFENG   ZHONGJIE',492,170,53,784,'Arial,sans-serif');
+  // Both lines sit slightly right of the mast. A fixed pitch keeps the
+  // narrow I and broad G in equal cells, like the lower captions.
+  text('祈 福 迎 风 中 街',508,81,100,744);
+  text('QIFU  YINGFENG  ZHONGJIE',508,168,51,730,'Menlo,Consolas,monospace');
   g.shadowColor='transparent';
   // In the photograph each lower Chinese line spans roughly a quarter
   // of the board, with a much narrower romanisation centred below.

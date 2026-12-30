@@ -20,7 +20,7 @@ function glazing({cv,tx,mats,night,compact}){
   const [c,g]=cv(size*4,size*2);
   if(compact)g.scale(.5,.5);
   const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
-  const fan=(r,c)=>{g.beginPath();g.arc(98,128,r,0,Math.PI*2);g.fillStyle=c;g.fill()};
+  const fan=(r,c)=>{g.beginPath();g.arc(87,128,r,0,Math.PI*2);g.fillStyle=c;g.fill()};
   for(let i=0;i<8;i++){
     g.save();g.translate(i%4*256,i>3?256:0);g.beginPath();g.rect(0,0,256,256);g.clip();
     if(i===4||i===6){
@@ -31,21 +31,30 @@ function glazing({cv,tx,mats,night,compact}){
         rect(x+3,y+5,size-6,size-8,i===4?'#687470':'#2e3635');
       }
     }else if(i===5){
-      rect(0,0,256,256,'#dcdacf');
-      rect(199,9,2,240,'#aeb2ad');rect(207,28,36,9,'#768b8e');
-      for(let n=0;n<6;n++)rect(208,166+10*n,29,3,'#aaa79b');
-      g.scale(1,1.23);g.translate(0,-24);
-      fan(94,'#acaea7');fan(89,'#e1e1d5');fan(85,'#4a504f');
-      for(let n=0;n<5;n++){
-        g.save();g.translate(98,128);g.rotate(n*Math.PI*.4);
-        g.beginPath();g.ellipse(24,38,21,40,-.22,0,2*Math.PI);
-        g.fillStyle='#767d79';g.fill();g.restore();
+      // Photo 2 shows a square wire grille, a narrow service panel and
+      // a diagonal sticker. The atlas square maps to a wide metal case.
+      rect(0,0,256,256,'#dcded9');
+      rect(9,12,158,232,'#858f8f');
+      rect(11,15,154,226,'#b1b8b7');
+      rect(173,12,76,232,'#a2aaa9');
+      rect(175,15,72,226,'#d2d7d4');
+      rect(182,31,7,9,'#496181');rect(192,32,38,7,'#6b787e');
+      g.save();g.translate(204,237);g.rotate(-.78);
+      rect(0,-16,54,5,'#b75f56');rect(0,-10,54,10,'#41587b');
+      for(let x=8;x<54;x+=11)rect(x,-10,3,9,frame);
+      g.restore();
+      for(const x of [17,86,159,240])for(const y of [9,245])rect(x,y,2,4,shade);
+      g.save();g.translate(0,128);g.scale(1,1.58);g.translate(0,-128);
+      fan(71,'#424d50');
+      for(let n=0;n<3;n++){
+        g.save();g.translate(87,128);g.rotate(n*Math.PI*2/3);
+        g.beginPath();g.ellipse(14,32,22,34,-.15,0,2*Math.PI);
+        g.fillStyle='#788385';g.fill();g.restore();
       }
-      for(let n=17;n<86;n+=6){
-        g.beginPath();g.arc(98,128,n,0,2*Math.PI);
-        g.lineWidth=2;g.strokeStyle='#b4bbb2';g.stroke();
-      }
-      fan(14,'#c5c5b8');
+      fan(16,'#939d9c');
+      g.restore();
+      for(let x=13;x<164;x+=6)rect(x,15,1.5,226,'#a5aead');
+      for(let y=20;y<241;y+=10)rect(11,y,154,2.2,'#a5aead');
     }else{
       const light=g.createLinearGradient(0,0,30,256);
       light.addColorStop(0,'#778890');light.addColorStop(.55,'#54636a');light.addColorStop(1,'#384949');
@@ -273,7 +282,9 @@ function roomFront(F,limit=Infinity){
         F.cell(u,y+.083,.788,.927,.558,5,'#e9ecea');
         // The end facing the path shows a dark square intake grid.
         const intake=facade(F.W,F.t,F.mat,F.plan(u-.48,.414),F.plan(u-.48,.762));
-        intake.cell(.174,y+.09,.002,.316,.547,6,'#dce2dd');
+        // Sample only two columns of the shared grille on this narrow end.
+        intake.panel(.174,y+.09,.002,.316,.547,'#dce2dd',F.mat,
+          [[.501,.033],[.546,.033],[.546,.493],[.501,.493]]);
         box(u,y+.009,.412,1.208,.053,.979,sill);
       });
       for(const s of [-1,1])box(u+2.374*s,-.15,.062,.089,H-.118,.131,lintel);

@@ -44,3 +44,9 @@ Full Chromium and compact touch WebKit showed the four seams and both direction 
 ## Paint and post
 
 The supplied close-up of 祈福迎风中街 shows uninterrupted cyan between the ribbed collar and the lower sleeve, with a narrow mark near the upper left of the plate. The mark is painted into the existing sign texture. A single folded surface replaces the extra mid-post joint, saving 20 triangles. The height of the lower sleeve remains estimated.
+
+## Upper lettering
+
+In supplied Photo 2, the board corners lie near (160, 322), (929, 529), (951, 779) and (132, 635) in the 1280 × 960 image. Projecting these onto the 984 × 300 drawing places the upper Chinese lettering around x 140–882 and the Latin line around 145–872. Both centres fall slightly to the right of the post. The two lines now share x 508. The fixed pitch approximates the even spacing visible around the I in QIFU. The precise font and margins remain estimates.
+
+At the pavement camera above, with the same twelve 50 ms steps and a cached shadow map, full Chromium at 1100 × 670 stayed at 492,732 triangles in 204 calls and touch WebKit at 844 × 390 stayed at 233,030 in 176. The isolated module grew by 79 bytes gzipped. The [288 m pavement and garden walk](../tests/breeze-landing-walk.cjs) and all three parking departures passed in both profiles.

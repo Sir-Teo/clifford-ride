@@ -277,9 +277,23 @@ test('the crescent flares over water, with low planting and a bow anchored on dr
     assert.ok(N.subarray(0,nv*3).every(Number.isFinite));
     const has=(x,y,z)=>points.some(([a,b,c])=>Math.hypot(x-a,y-b,z-c)<.001);
     assert.ok(has(758.77,34.58,-790.84));
+    // Check the actual edges, not just the silhouette. Each upright
+    // spans the deck and handrail, including the two raised tips.
+    const upright=[];
+    const {I,ni}=meshes.canalStone;
+    for(let i=0;i<ni;i+=3){
+      const tri=Array.from(I.subarray(i,i+3),j=>points[j]);
+      const bottom=tri.filter(([x,y,z])=>x>756&&Math.abs(y-34.12)<.001&&Math.abs(z+790.84)<2.4);
+      const top=tri.filter(([x,y,z])=>x>756&&y>34.55&&Math.abs(z+790.84)<2.7);
+      for(const b of bottom)for(const t of top)upright.push([b,t]);
+    }
+    assert.ok(upright.length>=(compact?80:400));
     for(const side of [-1,1]){
       const a=side*7*Math.PI/12;
-      assert.ok(has(756.71+2.06*Math.cos(a),35.34,-790.84+2.63*Math.sin(a)));
+      const at=(p,x,y,z)=>Math.hypot(p[0]-x,p[1]-y,p[2]-z)<.001;
+      assert.ok(upright.some(([bottom,top])=>
+        at(bottom,756.71+1.74*Math.cos(a),34.12,-790.84+2.31*Math.sin(a))&&
+        at(top,756.71+2.06*Math.cos(a),35.34,-790.84+2.63*Math.sin(a))));
       for(const [x,y,z] of [[752.35,34.26,-797.28],[748.6,33.62,-808.77]]){
         const X=x+side*.12,Z=z-side*.12*.326;
         assert.ok(has(X,y,Z)&&!W.inside(canal,X,Z));

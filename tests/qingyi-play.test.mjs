@@ -5,6 +5,9 @@ import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {qingyiPlay,gardenPlayLift,playTrees} from '../qingyi-play.js';
 
+import {estateWalkers} from '../estate-life.js';
+import {positionOnPath} from '../campus-life.js';
+
 W.setData(data);
 W.prepRoads();
 const ring=W.pts(data.estate[0]),district=W.pts(data.zones[6][3]);
@@ -113,5 +116,30 @@ test('the west handrail faces the garden and the red rail faces the avenue',()=>
     assert.equal(a.x,b.x);
     assert.equal(a.x< -184.53,!i);
     assert.ok(a.y>b.y&&a.z<b.z);
+  }
+});
+
+test('the daytime pair stays on the mat and clear of the slide even when passing',()=>{
+  const pair=d=>estateWalkers(d,c=>c).filter(o=>o.path.area==='qingyiPlay');
+  assert.equal(pair({...W.D,qingyiBays:false}).length,0);
+  assert.equal(pair({...W.D,avenuePalms:false}).length,0);
+  const group=pair(W.D);
+  assert.equal(group.length,2);
+  const [adult,child]=group.map(o=>o.path);
+  assert.ok(group.every(o=>o.path.day&&o.path.dry));
+  function check(x,z,lift){
+    for(const dx of [-.24,.24])for(const dz of [-.24,.24])
+      assert.equal(gardenPlayLift(x+dx,z+dz),lift);
+    for(const [u,v,w,d] of solids)
+      assert.ok(Math.abs(u-x)>w/2+.24||Math.abs(v-z)>d/2+.24);
+  }
+  check(adult.x,adult.z,adult.lift);
+  for(let t=0;t<2*child.half/child.speed;t+=.015){
+    const p=positionOnPath(child,t,{});
+    for(const d of [-child.dodge,0,child.dodge]){
+      const x=p.x+d*Math.cos(p.h),z=p.z-d*Math.sin(p.h);
+      check(x,z,child.lift);
+      assert.ok(Math.hypot(adult.x-x,adult.z-z)>.8);
+    }
   }
 });

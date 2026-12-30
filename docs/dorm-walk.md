@@ -31,3 +31,9 @@ At the left edge of Photo 2, a white pier separates narrow ground-floor windows 
 The [graduation sequence at 03:28–03:30](https://www.bilibili.com/video/BV1w4411K7jb/?t=208) tracks past palm beds, a railing and stairs on the covered walk. The [2021 boarding photograph](https://p8.itc.cn/images01/20211002/4342a8f7f7924bca9bec8f6b742d23b1.png) shows the room side of the windows. Neither establishes a specific exterior bay. Photo 2 is the direct reference here.
 
 The [walk test](../tests/dorm-path-walk.cjs) follows one character through the west dormitory to its court, back along the pink path and into the kindergarten. Desktop Chromium and mobile WebKit both covered 216.94 m with a maximum step of 1.92 cm. The sashes and six condenser end panels use the existing dormitory glazing batch. At the linked view both profiles added 24 visible triangles. Draw calls held at 1,141 in full and 599 in compact.
+
+### Condenser above the paired windows
+
+[Look straight at the nearest unit](../index.html#survey/277.75/-15.75/180/0/34/4.3). In Photo 2, the fan sits behind a rectangular wire guard. The short face has two columns of dark slots. The pale service panel carries a tiny upper mark and a diagonal red and blue label. The game uses colour blocks for these marks. The blade count and wire spacing are estimates. The [2019 graduation walk](https://www.bilibili.com/video/BV1w4411K7jb/?t=208) and [boarding sources](wechat-sources.md) help distinguish the adjacent arcade and the indoor air conditioner from this outdoor view. Reusing the fan design on the other dorm elevations is an inference.
+
+The change reuses the glazing atlas and crops its grille for the six short ends. The linked view held at 511,479 triangles and 368 calls in desktop Chromium and 166,694 triangles and 161 calls in compact WebKit. The compressed source module grew by 246 bytes.

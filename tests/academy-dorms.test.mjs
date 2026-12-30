@@ -142,7 +142,11 @@ test('Photo 2 shows paired lower windows and the intake ends of the condensers',
       windows.push((x+P[3*i+3])/2);
     }
     if(Math.abs(height-.547)<.001){
-      assert.ok(U[i*2]>.5&&U[i*2]<.51&&U[i*2+1]<.01);
+      assert.ok(U[i*2]>.5&&U[i*2]<.51&&U[i*2+1]<.04);
+      // Two columns by ten rows in the shared 24-pixel grille cell.
+      const cols=(U[i*2+2]-U[i*2])*1024/24,rows=(U[i*2+5]-U[i*2+1])*512/24;
+      assert.equal(Math.round(cols),2);
+      assert.equal(Math.round(rows),10);
       intakes.push(x);
     }
   }

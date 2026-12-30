@@ -88,5 +88,10 @@ export function estateWalkers(D,colour){
   if(lake)add('northPool',{...circuit(268.5,398.3,0,10.26,1.04,46),day:true,lift:.065,dodge:.29},'#be6542',.97);
   // 迎风阁. Circle the raised tree bed on the paved landing.
   if(D?.breeze)add('breezeTree',{...circuit(-1070.3,335,0,5.8,.98,2),height:breezeLevel+.405,day:true,dodge:.5},'#dc788d',.96);
+  if(D?.avenuePalms&&D.qingyiBays){
+    // 青怡居 between Sixth and Seventh. Leave the steps and slide exit open.
+    add('qingyiPlay',{x:-181.35,z:-291.53,h:-.45,speed:0,day:true,dry:true,lift:.071},'#367679',.97,true);
+    add('qingyiPlay',{...circuit(-182.63,-288.06,4.2,.56,1.15,1),day:true,dry:true,lift:.071,dodge:.39},'#ee8942',.69);
+  }
   return residents;
 }

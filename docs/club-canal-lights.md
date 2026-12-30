@@ -65,3 +65,9 @@ The [canal tile](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_
 The [browser check](../tests/club-canal-walk.cjs) opens the elevated view, selects Walk and verifies the resulting bookmark, clearance and four lamp projections. It follows the gap between the towers to road 437 and back. The 142.25 m trip reaches its largest step of 18.28 cm at the road edge, near (843.46, −770.54).
 
 Desktop Chromium with a click and compact touch WebKit with a tap both produced the expected bookmark and completed the return walk with no WebGL errors.
+
+## The silver lookout
+
+[Face the lookout at night](../index.html?time=night#survey/764/-790.84/270/-13/53/3.25). At the lower left of the [April 2023 daytime photograph](https://huacheng.gz-cmc.com/upload/news/image/2023/04/29/1682740625532035653.jpg), fine sloping wires connect the lookout deck to a pale handrail. The supplied night photograph shows the same flare below the CLIFFORD lettering. The two raised ends are particularly clear against the steps. The model replaces horizontal slats with a fan of wires running right to the tips. Wire count, spacing and the 46 mm handrail depth are estimates.
+
+The linked view used 1,422,584 triangles in 1,150 calls on desktop Chromium and 227,226 in 367 calls on compact WebKit. This saves 112 and 14 triangles respectively at unchanged draw counts. The source module grew by 126 bytes gzipped. The lookout stays within the original canal boundary.

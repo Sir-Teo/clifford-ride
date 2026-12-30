@@ -189,6 +189,23 @@ test('the shaded west plate keeps its turquoise face and softer night reflection
   material.dispose();
 });
 
+test('Photo 2 upper lettering shares a slightly offset centre and even Latin cells',()=>{
+  const o=signs.find(s=>s[5]===2.85&&s[7]?.streetPlate)[7],lines=[];
+  const pen=new Proxy({fillText(text,x,y,w){
+    if(y<205)lines.push({text,x,y,w,font:this.font});
+  }},{get:(o,k)=>o[k]??(()=>{})});
+  o.draw(pen,984,300);
+  const [zh,en]=lines;
+  assert.ok(zh.x>500&&zh.x<514&&zh.x===en.x);
+  assert.ok(zh.y<90&&en.y>150&&en.y<175);
+  for(const line of lines){
+    assert.ok(line.x-line.w/2>130&&line.x+line.w/2<890);
+    assert.ok(line.w>710);
+  }
+  assert.match(en.font,/monospace/);
+  assert.deepEqual(en.text.split(/ {2}/),['QIFU','YINGFENG','ZHONGJIE']);
+});
+
 test('the two 晋景路 captions spread across the cream band outside the folded collar',()=>{
   const o=signs.find(s=>s[5]===2.85&&s[7]?.streetPlate)[7];
   const captions=[],rings=[];

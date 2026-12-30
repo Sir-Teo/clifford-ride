@@ -47,6 +47,7 @@ const {join}=require('node:path');
         ['fifteenGate',77.4,-434.9,76.78,-428.58],
         ['yiyunRow',-1104,646,-1109.25,647],
         ['yiyunGate',-1050,644,-1054.95,644.87],
+        ['qingyiPlay',-173.65,-288.85,-182.5,-289.92],
         ['shanGate',-1187.55,-38.64,-1183.25,-40.52],
       ];
       const rows=[];
@@ -105,13 +106,13 @@ const {join}=require('node:path');
           life.update(0,x,z,true,99,player,true);
           if(count())throw Error('Daytime group still present at night at '+area);
         }
-        if(['banshan','fifteenGate','yiyunGate','yiyunRow','shanGate'].includes(area)){
+        if(['banshan','fifteenGate','yiyunGate','yiyunRow','shanGate','qingyiPlay'].includes(area)){
           life.update(0,x,z,true,99,player,true);
           if(crowd.some(o=>o.path.area===area&&o.visible))throw Error('Night at '+area);
         }
-        if(area==='track'){
+        if(area==='track'||area==='qingyiPlay'){
           life.update(0,x,z,true,99,player,false,1);
-          if(life.estate.some(o=>o.path.area==='track'&&o.visible))throw Error('Wet track still occupied');
+          if(life.estate.some(o=>o.path.area===area&&o.visible))throw Error('Wet site still occupied '+area);
         }
       }
       life.update(0,player.x,player.z,false,99,player);
@@ -128,7 +129,11 @@ const {join}=require('node:path');
       // Main camera only. Allow a little headroom over 3,492 and 25,576 triangles.
       assert.ok(cost>0&&cost<(phone?4000:30000),area+' person triangles '+cost);
       assert.ok(calls>0&&calls<=(phone?2:24),area+' crowd calls '+calls);
-      if(area in stationary){
+      if(area==='qingyiPlay'){
+        assert.equal(motion.length,2);
+        assert.ok(motion.some(m=>m.distance<.01));
+        assert.ok(motion.some(m=>m.animated&&m.distance>.6&&m.distance<.7));
+      }else if(area in stationary){
         assert.equal(motion.length,stationary[area],area);
         assert.ok(motion.every(m=>m.distance<.01));
         // The reader and the passenger watching the road have no conversation gesture.

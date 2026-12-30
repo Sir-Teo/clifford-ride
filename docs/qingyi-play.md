@@ -35,3 +35,9 @@ The [garden walk](../tests/qingyi-play-walk.cjs) starts from the lawn survey, pa
 The 40 round posts, collars, stair uprights and feet now use six sides for the slender rods and eight for the wider pieces. All retain their positions, radii and closed ends. The largest distance from a flat face to the model’s ideal circle is under 5.2 mm. This describes mesh precision only. The real dimensions remain estimates from the views above.
 
 In the [side view](../index.html#survey/-189.9/-286.5/74/-4/60/1.65) the change removed 464 triangles from each frame, with draws unchanged at 1,358 in full Chromium and 597 in compact WebKit. Both browsers repeated the 75.72 m garden walk with no WebGL errors.
+
+## Daytime play
+
+[Look west across the mat](../index.html#survey/-173.65/-288.85/276/-5/59/1.82). The [lower frame at the speed table](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030947027329B&from=PC) and the [view behind the covered car](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705030947046659B&from=PC) show the ironwork and portions of the equipment. Neither establishes a route or an attendance count. The adult and child are fictional. They appear in dry daylight and leave the stair approach and slide exit open.
+
+The child's 4.2 m straights run along the east side. The [clearance check](../tests/qingyi-play.test.mjs) samples the turns and straights every 15 ms, including both 39 cm sidesteps. Each sampled foot position has a 24 cm margin on the mat and stays over 80 cm from the adult. The [browser test](../tests/estate-life.cjs) locates the two figures in the rendered crowd, checks movement over 0.6 seconds and verifies that both disappear at night and in rain. Their main camera rows account for 14,948 triangles in full Chromium and 2,298 in compact WebKit. They share the existing crowd meshes.

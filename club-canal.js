@@ -216,27 +216,30 @@ export function canalBank(env,{canal,expanded,strip,surface}){
   });
   surface(env,'canalStone',arc,34.119,'#847e76');
   strip(env,'canalStone',arc,33.76,34.119,'#7e776f');
-  // The curved metal guard rises at both ends and flares out over
-  // the water. Leave real gaps between bands for the deck to show.
+  // The daytime view resolves a fan of fine uprights between two
+  // continuous rims. Keep the upper wires on the handrail chord, even
+  // at the coarser mobile spacing and on the raised ends.
   const guard=env.buf('canalStone',756.71,-790.84);
   const point=(j,t)=>{
     const a=j*tau/24,r=.32*t*t;
     return [756.71+(1.74+r)*Math.cos(a),34.12+t*(.46+.76*(j/7)**2),
       -790.84+(2.31+r)*Math.sin(a)];
   };
-  const panel=(j,k,lo,hi,c)=>{
-    const a=(j+k)*tau/48;
-    guard.quad(point(j,lo),point(j,hi),point(k,hi),point(k,lo),
-      [Math.cos(a),0,Math.sin(a)],[[0,0],[0,1],[1,1],[1,0]],env.lin(c));
-  };
-  const bands=env.compact?4:10,step=env.compact?1:.5;
+  const wires=env.compact?3:8,step=env.compact?1:.5;
+  const railUV=[[0,0],[0,1],[1,1],[1,0]];
+  const lower=p=>[p[0],p[1]-.046,p[2]];
+  const along=(p,q,t)=>p.map((x,k)=>x+t*(q[k]-x));
   for(let j=-7;j<7;j+=step){
-    for(let i=0;i<bands;i++){
-      const t=i/(bands-1),w=i===bands-1?.066:.52/bands;
-      panel(j,j+step,t*(1-w),t*(1-w)+w,
-        i===bands-1?'#fff0c9':(i+j/step)%2?'#a4a09a':'#c9baa2');
+    const a=(j+step/2)*tau/24,n=[Math.cos(a),0,Math.sin(a)];
+    const bottom=point(j,0),end=point(j+step,0),top=point(j,1),tip=point(j+step,1);
+    guard.quad(lower(top),top,tip,lower(tip),n,railUV,env.lin('#f4faff'));
+    const base=t=>along(bottom,end,t),rail=t=>along(top,tip,t);
+    for(let i=0;i<wires;i++){
+      // Leave neither raised end unsupported.
+      const w=.29/wires,f=(i+(7+j)/(14-step)*.71)/wires;
+      guard.quad(base(f),rail(f),rail(f+w),base(f+w),
+        n,railUV,env.lin(i%2?'#acb9c9':'#dee8ed'));
     }
-    if(j%2===0||!env.compact)panel(j-.027,j+.027,0,1,'#9b8568');
   }
   const edge=[...arc.slice(17),...arc.slice(0,8)].map(([x,z])=>[x+.011*(x-756.71),z+.009*(z+790.84)]);
   strip(env,'canalLight',edge,34.037,34.078,'#f1ad62',false);
