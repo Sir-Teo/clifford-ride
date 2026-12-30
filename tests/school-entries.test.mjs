@@ -36,6 +36,22 @@ test('every directory entry can be reached without the directory',()=>{
   assert.deepEqual(destinations.sort(),schoolDirectory.map(([id])=>id).sort());
 });
 
+test('Lower Elementary steps stay grounded across 50 ms sprint strides in both directions',()=>{
+  const {x}=schoolStart;
+  for(const slope of [0,.005,-.005]){
+    const ground=(x,z)=>33+(z+132.36)*slope;
+    const door=schoolDoor(new Scene(),ground,true);
+    const level=z=>door.level(x,z);
+    assert.equal(level(-127),ground(x,-127)+.116);
+    assert.ok(Math.abs(level(-125.963)-33.3)<1e-6);
+    assert.ok(Math.abs(level(-125.663)-33.464)<1e-6);
+    for(const sign of [-1,1])for(let i=0;i<=150;i++){
+      const z=-126.95+.01*i;
+      assert.ok(Math.abs(level(z+sign*.27)-level(z))<.16,'stride at '+z);
+    }
+  }
+});
+
 test('the lawn and lower court share a continuous route and two separate flights of steps',()=>fixtures(()=>{
   const scene=new Scene(),d=schoolDoor(scene,()=>33,true),{x,z}=schoolStart;
   d.update(x,z,0);

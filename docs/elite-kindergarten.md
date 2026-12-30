@@ -15,3 +15,15 @@ The [pool photograph](https://qnimage.51xuetang.com/Fn0Xo_gRsgfMcD01qUxbpqh-yoLC
 The [climbing bank](https://qnimage.51xuetang.com/FiTsodRZhwO6PtN6th-tSscrRXbU) shows rows of coloured tyres, holds on a second slope, yellow rails, a long drainage grate beside the running strip and a painted aqua wall with openings. The [raised tyre edges and drain](../elite-climb.js) follow the slope and strip. The fish motif is an interpretation of the coloured shapes. Tree cover, the buildings beyond the wall and the geometry of the slide differ from the photograph.
 
 These are camera studies inside the reconstructed grounds. The rider stays outside the closed gate. The three building footprints, level change at the steps, fence collisions and 30 m straight are unchanged. All imagery is linked for comparison. No photos or panorama tiles are bundled with the game.
+
+## The play strip in two different years
+
+[Look along the bank](../index.html#survey/1118.98/209.92/62/-3/77/1.77) or [look down at the balance pieces](../index.html#survey/1124.55/211.87/66/-13/79/2.47). The [school's December 2017 open-day report](https://www.sohu.com/a/208434539_653968) includes a [high view of the painted yard](https://5b0988e595225.cdn.sohucs.com/images/20171205/a0e4351120c945c2a9edbd724b4bbabb.jpeg). Match the tyre bank on the left and the holds on the right to the [March 2021 tour photograph](https://qnimage.51xuetang.com/FiTsodRZhwO6PtN6th-tSscrRXbU). The later image shows a red running strip where the earlier one shows a blue surface with letters. The smiling flower falls outside the later view.
+
+The game follows the later view, with six columns of five tyres and a low, ribbed purple hump between coloured steps on the opposite verge. The spacing, number of loose pieces, placement along the track and 24 cm hump height are estimates. The pieces may have moved since the photograph. The older flower and lettering are omitted. This is the 福宁路 campus, separate from the bilingual kindergarten on 学院路.
+
+At the two linked views, full desktop Chromium and compact touch WebKit respectively drew 432 and 180 calls, unchanged in each case. Both submitted 18 fewer triangles. The revised bank and steps use existing materials and the source module grew by 391 bytes under gzip.
+
+## The pool ledge
+
+[Look along the mosaic](../index.html#survey/1159.95/174.97/294/3/66/2.48). The foreground bird in the [pool photo](https://qnimage.51xuetang.com/Fn0Xo_gRsgfMcD01qUxbpqh-yoLC) shows a projecting bill and separate reddish toes. Its exact angle and the grooves between the toes are estimated. The [mesh](../elite-pool.js) now shares adjacent points around each ring of paint and closes the top at one point. The eight bodies and bills use 922 vertices, down from 2,944. Including the eyes, flippers, feet and new grooves, the figures use 1,562 vertices, down from 3,456. The existing tile sheet and material batches are unchanged.

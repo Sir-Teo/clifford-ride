@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
-import {funingLift,funingItems,funingCut,funingVerge} from '../funing-verge.js';
+import {funingLift,funingLip,funingItems,funingCut,funingVerge} from '../funing-verge.js';
 import {rideStart} from '../ride-starts.js';
 import {eastViews,landmarkLook,landmarkViews} from '../photo-views.js';
 
@@ -31,11 +31,29 @@ test('the northbound street and kindergarten steps clear all parked vehicles and
 });
 
 test('both asphalt extensions follow the hill and the old street plate keeps the English name',()=>{
-  const b=new W.Buf(),noop=()=>{},letters=[];
+  const b=new W.Buf(),kerb=new W.Buf(),ends=new W.Buf(),noop=()=>{},letters=[];
   const pen=new Proxy({fillText(t){letters.push(t)}},{get:(o,k)=>o[k]??noop});
-  funingVerge({buf:()=>b,ground:W.ground,lin:W.lin,box:noop,solid:noop,cyl:noop,patch:noop,
+  funingVerge({buf:m=>m==='pave'?kerb:m==='plain'?ends:b,ground:W.ground,lin:W.lin,box:noop,solid:noop,cyl:noop,patch:noop,
     sign:(text,x,y,z,ry,w,h,opt)=>opt.draw(pen,312,128)});
   assert.ok(letters.join('').includes('福宁路SERENITY ROAD'));
+  assert.equal(ends.nv,8);
+  for(let i=0;i<8;i++){
+    const [x,y,z]=ends.P.subarray(3*i,3*i+3);
+    assert.ok(Math.abs(y-W.ground(x,z)-(i%4<2?-.059:.251))<.001);
+  }
+  assert.ok(kerb.nv>0&&kerb.nv<=304);
+  for(let i=0;i<kerb.nv;i+=8){
+    for(let j=0;j<4;j++){
+      const [x,y,z]=kerb.P.subarray(3*(i+j),3*(i+j)+3);
+      assert.ok(z<184.101||z>192.679);
+      assert.ok(Math.abs(y-W.ground(x,z)-.14)<.001);
+    }
+  }
+  for(let z=170;z<=230;z+=.075){
+    assert.equal(funingLip(1164.62,z),.14);
+    assert.equal(funingLip(1165,z),0);
+    assert.equal(funingLip(1163,z),0);
+  }
   assert.ok(b.nv>0&&b.nv<1700);
   for(let i=0;i<b.nv;i++){
     const [x,y,z]=b.P.slice(3*i,3*i+3);

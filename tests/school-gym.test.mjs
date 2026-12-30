@@ -22,6 +22,13 @@ for(const compact of [true,false])test('Lower gym doorway, storage clearance and
       for(const x of [-.95,.95])assert.ok(hit(x,y)>11.26);
     }
     assert.ok(hit(0,2.405)>11.26);
+    // Stage-right pier as seen from the court. Check the marker, the
+    // downward-facing cabinet and the uncovered pier on the other side.
+    const pier=(x,y)=>new Raycaster(new Vector3(x,y,-10.6),new Vector3(0,0,-1),0,.8)
+      .intersectObjects(meshes,false)[0].point.z;
+    assert.ok(Math.abs(pier(5.66,.35)+11.123)<.001);
+    assert.ok(pier(5.66,4.64)>pier(5.66,4.24)&&pier(5.66,4.24)>-10.92);
+    for(const y of [.35,4.24])assert.ok(Math.abs(pier(-5.66,y)+11.132)<.001);
     for(const s of [-1,1]){
       for(const x of [1.31,1.91,2.51])assert.ok(Math.abs(hit(x*s,1.55)-11.27)<.01);
       assert.ok(hit(3.42*s,1.6)>11.21&&hit(3.42*s,4.21)<10.27);

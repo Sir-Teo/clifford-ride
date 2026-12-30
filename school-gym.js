@@ -349,6 +349,10 @@ function envelope(W){
       }
       print(0,.83,.038,stage*2,4.58,atlas(1,1,510,216));
       print(0,5.6,.039,.92,.616,atlas(1,466,64,42));
+      // The 2026 calligraphy photo shows these on the right pier only.
+      // Aim the cabinet slightly down and reuse the door sign artwork.
+      W.box('metal',stage+.24,4.17,z+.389,.374,.568,.29,'#242930',0,.13);
+      print(stage+.24,.279,.277,.398,.141,atlas(75,466,110,38));
     }else{
       // The wall steps back below the display on either side of the
       // entrance. Only the near recess is clearly visible in the photo.

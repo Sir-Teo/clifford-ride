@@ -310,7 +310,7 @@ import {huoliMap,huoliLift,huoliBlocked} from './huoli-lake.js';
 import {blocksHuoliGate,gatePlants,gateLift} from './huoli-gate.js';
 import {atBreezeCorner,cornerLift} from './breeze-junction.js';
 import {breezeLift,breezeBlocked} from './breeze-pools.js';
-import {funingCut,funingLift} from './funing-verge.js';
+import {funingCut,funingLift,funingLip} from './funing-verge.js';
 import {schoolGround} from './yuxian-site.js';
 import {yuxianDrive} from './yuxian-yard.js';
 import {inSignView,blocksBreezeSign} from './breeze-signs.js';
@@ -1338,7 +1338,7 @@ const surf=(x,z)=>{
   const mart=martFloor(x,z,ground);
   if(mart!=null)return mart;
   if(parkPaving(x,z))return ground(x,z)+parkLift(x,z);if(inQiansePlaza(x,z))return ground(x,z)+.098;if(onGateApron(x,z))return ground(x,z)+gateSurface;
-  return ground(x,z)+Math.max(roadLift(roadH,x,z,W.roadY),luyiVergeLift(x,z),gardenNorthLift(x,z),foodApronLift(x,z),fuhuaLift(x,z),yueLift(x,z),D.shan?shanLift(x,z,D.shan.sites,ground):0,
+  return ground(x,z)+Math.max(roadLift(roadH,x,z,W.roadY),D.yuxian?funingLip(x,z):0,luyiVergeLift(x,z),gardenNorthLift(x,z),foodApronLift(x,z),fuhuaLift(x,z),yueLift(x,z),D.shan?shanLift(x,z,D.shan.sites,ground):0,
     D.yuzheng?Math.max(yuzhengWalkLift(x,z,ground),yuzhengGateLift(x,z,ground,westCampus)):0,
     D.aqu&&D.bqu?nineteenthLift(x,z):0,
     wenxingLift(x,z,ground,wenxing),showroomLift(x,z,showCourts),yardLift(x,z),

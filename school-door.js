@@ -101,9 +101,13 @@ export function schoolDoor(S,ground,compact,internationalBase){
     if(x>338.9&&x<342&&Math.abs(z+153.28)<1.12)
       return stair(x);
     if(Math.abs(x-X)>1.86||z>=-125.1||z< -132.36)return;
-    if(z< -126.24)return ground(x,z)+.116;
-    const step=t=>Math.max(0,Math.min(1,t));
-    return floor-.334+.17*step((z+126.22)/.224)+.164*step((z+125.97)/.224);
+    // Blend to the fixed porch before the two risers. Centre the rise
+    // on the first tread and spread each half over a full sprint stride.
+    if(z< -126.263){
+      const approach=ground(x,z)+.116;
+      return approach+(floor-.334-approach)*clamp((z+126.763)/.5);
+    }
+    return floor-.334+.17*clamp((z+126.263)/.3)+.164*clamp((z+125.963)/.3);
   }
   // Across the stair strip we replace the old bike stop with real
   // jambs. The returned undefined always delegates to estate collisions.

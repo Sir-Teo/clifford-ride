@@ -23,7 +23,7 @@ const TAU=2*Math.PI;
 const black='#1d2737',belly='#fff8eb',beak='#d47138';
 const profile=[[0,.125,.12,0],[.088,.177,.144,0],[.35,.227,.211,.032],
   [.55,.204,.208,.04],[.698,.153,.168,.049],[.786,.102,.137,.042],
-  [.863,.111,.127,.066],[.944,.092,.103,.059],[.992,.044,.064,.053],[1,.012,.023,.053]];
+  [.863,.111,.127,.066],[.944,.092,.103,.059],[.992,.044,.064,.053],[1,0,0,.053]];
 
 // x, z, height, clockwise yaw from south, plumage pattern.
 // White chicks stand on the low ledge in front of the adults.
@@ -31,7 +31,7 @@ export const figures=[
   [1153.89,173.19,1.13,.54,1],[1154.9,173.61,.91,-2.91,0],
   [1155.4,172.89,1.19,.89,0],[1155.97,173.09,1.02,.51,2],
   [1156.08,173.54,.41,.22,0],[1157.19,173.65,.43,.49,1],
-  [1157.48,173.03,1.32,-.42,2],[1158.94,173.48,1.02,1.45,1]
+  [1157.48,173.03,1.32,-.42,2],[1158.94,173.48,1.02,1.07,1]
 ];
 
 function bird({quad,lin,base,buf},x,z,h,a,pattern){
@@ -41,28 +41,36 @@ function bird({quad,lin,base,buf},x,z,h,a,pattern){
     const [X,Y,Z]=N(h*u*scale,h*v,h*w*scale);
     return [x+X,.443+Y,z+Z];
   };
-  const ring=(i,j)=>{
-    const [y,u,v,d]=profile[j],angle=TAU*i/10;
-    return p(u*Math.sin(angle),y,d+v*Math.cos(angle));
-  };
-  for(let i=0;i<10;i++)for(let j=0;j<profile.length-1;j++){
-    const angle=(i+.5)*TAU/10;
-    const light=Math.cos(angle)>.25&&j<5;
-    const col=light?(pattern===2&&j===4?'#efb934':belly):black;
-    // Continuous normals across adjacent colour regions of the same shell.
-    const B=buf('white',x,z),k=B.nv;
-    for(const [u,v] of [[i,j],[i+1,j],[i+1,j+1],[i,j+1]]){
-      const [y,r]=profile[Math.max(v-1,0)],[Y,R]=profile[Math.min(v+1,profile.length-1)];
-      const pitch=Math.atan2((r-R)*scale,Y-y),cos=Math.cos(pitch),t=u*TAU/10;
-      const [X,H,Z]=ring(u,v);
-      B.v(X,base+H,Z,...N(Math.sin(t)*cos,Math.sin(pitch),Math.cos(t)*cos),0,0,...lin(col));
-    }
-    B.tri(k,k+1,k+2,k,k+2,k+3);
+  // Share neighbouring rings across the seam, splitting only where paint
+  // changes. The crown ends at one pole so the head stays closed overhead.
+  const B=buf('white',x,z),top=profile.length-1;
+  const colours=[black,belly,'#efb934'].map(c=>lin(c)),indices=[];
+  function vertex(i,j,paint){
+    const k=j===top?0:i%10,key=(j*10+k)*3+paint;
+    if(indices[key]!==undefined)return indices[key];
+    const [y,u,v,d]=profile[j],t=TAU*k/10;
+    const [X,H,Z]=p(u*Math.sin(t),y,d+v*Math.cos(t));
+    const [lo,r]=profile[Math.max(j-1,0)],[hi,R]=profile[Math.min(j+1,top)];
+    const pitch=j===top?Math.PI/2:Math.atan2((r-R)*scale,hi-lo),cos=Math.cos(pitch);
+    return indices[key]=B.v(X,base+H,Z,...N(Math.sin(t)*cos,Math.sin(pitch),Math.cos(t)*cos),0,0,...colours[paint]);
+  }
+  for(let i=0;i<10;i++)for(let j=0;j<top;j++){
+    const front=i<2||i>=8;
+    const paint=front&&j<5?(pattern===2&&j===4?2:1):0;
+    const l=vertex(i,j,paint),r=vertex(i+1,j,paint),tip=vertex(i+1,j+1,paint);
+    B.tri(l,r,tip);
+    if(j+1<top)B.tri(l,tip,vertex(i,j+1,paint));
   }
   for(const d of [-1,1]){
     // Beak, eye, webbed foot and a swept flipper.
-    quad([p(0,.916,.148),p(.054*d,.883,.149),p(0,.847,.163),p(0,.886,.354)],
-      N(d,0,0),pattern===1?'#5c422b':black,'white');
+    // A tapered bill with a ridge and two sides. The old flat centre
+    // triangle almost disappeared when viewed along the ledge.
+    const tip=p(0,.9,.354),edge=p(.057*d,.883,.155);
+    const k=B.nv;
+    for(const v of [p(0,.922,.148),edge,p(0,.848,.153),tip])
+      B.v(v[0],base+v[1],v[2],...N(.8*d,.36,.48),0,0,...colours[0]);
+    if(d<0)B.tri(k,k+1,k+3,k+1,k+2,k+3);
+    else B.tri(k,k+3,k+1,k+1,k+3,k+2);
     quad([p(d*.096,.911,.11),p(d*.108,.911,.084),p(d*.111,.934,.082),p(d*.091,.934,.112)],
       N(d,0,0),'#d0bc83','white');
     const toe=(u,v,w)=>p(d*u,v,w);
@@ -72,6 +80,10 @@ function bird({quad,lin,base,buf},x,z,h,a,pattern){
     }
     for(const u of [.009,.139])quad([toe(u,0,.03),toe(u,.089,.02),toe(u,.035,.322),toe(u,0,.338)],
       N(d,0,0),'#953a27','white');
+    // Dark grooves separate the three toes in the close foreground.
+    for(const u of [.05,.093])
+      quad([toe(u,.053,.224),toe(u+.006,.053,.224),toe(u+.006,.037,.322),toe(u,.037,.322)],
+        N(0,.986,.167),'#773321','white');
     const lifted=pattern===1;
     const wing=lifted?[[.132,.697],[.276,.75],[.373,.811]]:[[.128,.692],[.222,.481],[.249,.247]];
     const F=(j,t)=>toe(wing[j][0],wing[j][1]+t*(lifted?[.057,.044,.008][j]:0),.01+t*[.073,.069,.011][j]);

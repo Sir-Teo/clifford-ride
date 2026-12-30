@@ -7,6 +7,12 @@ The bilingual elementary [facilities gallery](https://www.cliffordelementarybili
 * The [court-level view](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i682fd0b4b9c0ade7/version/1789630139/image.jpg) anchors the amber surface with overlapping white, dark and red lines, green portable basket, vertical teal wall pads, athletic posters, high windows, open roof trusses, dark ducts, pendant lights, recessed viewing window and black display.
 * The [elevated view toward the stage](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i6aa15e07e0a9b81b/version/1789630139/image.jpg) locates three parallel badminton layouts relative to the centre circle and raised platform. The stage has a painted school entrance under a blue sky with a Chinese flag above it. The wall banners, cart and mats at left, and mobile standards at right are based on this photo.
 
+## Right of the stage
+
+The [first photo](https://oss.gz-cmc.com/pgcr/root/xinxishibao/upload/news/image/2026/09/30/8caec8ed932f4c419974eb7268beca9a.jpg?x-oss-process=style/content) in the [30 September 2026 信息时报 report](https://xxsb.gz-cmc.com/pages/2026/09/30/d86f25503c1944ffa234b78d7dc7538c.html) carries the 祈福新邨 public account watermark. The teal pads, upper windows and 运动 健康 快乐 banner match the school gallery. In [view 2](https://teozeng.dev/clifford-ride/#school/gym/2), look just left of 运动 for the black box on the pier. Walk close to the right-hand steps to see the low green marker on the same pier. The platform partly hides it from the far end.
+
+The model interprets the box as a speaker angled toward the court and the marker as an exit sign. Their dimensions, tilt and mounting heights are estimates. The tiny lettering is unreadable, so the sign reuses the door artwork. The screen, blue mat and desks in the event photo are omitted.
+
 ## The end wall and doorway
 
 At the right edge of the court photo the scoreboard is only a little wider than the doorway. Below it, the projecting ivory wall ends above a narrow recess. A dark seam divides the teal pads about halfway up. Follow this seam around to the basket to see the green sleeve around its sloping support. In the [model](../school-gym.js) three pads flank each jamb. The second recess and opposite basket follow the visible side by symmetry. The display, posts and doorway dimensions are estimates. The [passage](../school-court-links.js) and both open leaves are a reconstruction for the walk. One leaf appears closed in the photograph.
@@ -17,6 +23,8 @@ The [2018 film at 01:52](https://www.bilibili.com/video/BV1ft411Q7r5/?t=112) cut
 
 ## Walking and rendering
 
+The [round trip from the lawn](../tests/lower-gym-walk.cjs) crosses the Lower Elementary entrance steps, gallery, atrium and gym threshold to the right pier and back. The walking surface blends the approach into the fixed porch and passes through the centre of the first tread. Each rise spans 30 cm of travel. The visible steps are unchanged. At 50 ms per tick, Chromium and touch WebKit each covered 186.66 m with a maximum height change of 14.54 cm.
+
 The floor spans 33.1 by 22.8 m. The doorway is 1.89 m wide by 2.4 m high at local x = 0 and z = 11.4. The court turns half a revolution in the game so this opening faces north. The [checks](../tests/school-gym.test.mjs) cover the opening at ankle and eye level, the lintel, padding, side recesses, routes from all five views and the path to both baskets.
 
-Both graphics modes use eight room batches and 19,622 triangles. The seams use flat panels. Roof braces meet their chords without hidden end faces. The five local textures total 364,801 pixels before mipmaps, including a 4 × 64 mask that keeps the court lines legible at shallow angles.
+Both graphics modes use eight room batches and 19,636 triangles. The speaker and marker add 14 triangles and share existing materials. The seams use flat panels. Roof braces meet their chords without hidden end faces. The five local textures total 364,801 pixels before mipmaps, including a 4 × 64 mask that keeps the court lines legible at shallow angles.

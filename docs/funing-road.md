@@ -15,3 +15,9 @@ These views predate the opening of 毓贤学校. Keep the newer through road sou
 Compare the [school entrance photograph](https://www.xuetx.com.cn/uploads/images/20240424/6cbbf9970f2730b0f6d8de86a4310162.jpg) with the [oblique view from 福宁路](../index.html#yuxianarch). The guard room is on the left. White beams support clear panels and a thin steel frame carries two lines of dark red lettering. The [close view](../index.html#yuxiangrille) looks west at the gate. The shield details, downlights and paving pattern are inferred. The photograph shows the grille shut. The [playable gate](yuxian-drive.md) stacks the grille beside the booth.
 
 The [campus walk](../index.html#coveredwalk) starts inside the grounds. Ride west under the beams, with the basketball courts to the left. The [track](../index.html#yuxianfield) has a separate westbound start for comparing the [field photograph and courtyard](yuxian-evidence.md).
+
+## From D区 to the two school gates
+
+The [walking test](../tests/elite-approach-walk.cjs) follows the offset junction of roads 706, 705 and 704, returns from the dead end beside the swimming court, passes the closed kindergarten gate and heads through the open school grille to the south. The mapped sidewalk veered away from the kindergarten tiles and left a narrow strip of bare ground. [Look along the repaired verge](../index.html#survey/1164.5/182.1/184/-17/64/1.85). The one metre width, 14 cm rise and paving finish are estimates. The raised sidewalk takes over where the road curves west.
+
+Chromium and touch WebKit each covered 248.09 m in 957 movement steps. At the same speed and sampling interval the largest height change fell from 21.61 cm to 13.62 cm. The route does not enter the closed kindergarten.

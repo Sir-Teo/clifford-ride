@@ -66,3 +66,23 @@ test('the tyre tread stands proud of the climbing bank and turns back to the slo
   },0,0,0,'#17668a');
   assert.ok(hi>.13&&lo<0);
 });
+
+test('five courses of climbing rings face the low balance pieces outside the running lanes',()=>{
+  const {P,nv}=batches.white,rings=Array(30).fill(0),arch=[];
+  for(let i=0;i<nv;i++){
+    const [x,y,z]=P.subarray(i*3,i*3+3);
+    if(x>1120.6&&x<1129&&z>200.8&&z<204.1){
+      const col=Math.floor((x-1120.35)*6/8.95);
+      const row=Math.floor(((203.98-z)*3.1+(y-Y-.18)*2.39)*5/(3.1**2+2.39**2));
+      rings[col*5+row]++;
+    }
+    if(x>1127.74&&x<1128.84&&z>209&&z<211)arch.push([x,y-Y,z]);
+  }
+  assert.deepEqual(rings,Array(30).fill(120));
+  assert.equal(arch.length,21*4);
+  assert.ok(arch.every(([,h,z])=>h>=-.001&&h<.25&&z>207.31+3.64/2&&z<212.77));
+  assert.ok(arch.some(([,h])=>h>.23));
+  const steps=boxes.filter(([,x,,z])=>x>1126&&x<1131&&z===209.64);
+  assert.equal(steps.length,5);
+  for(const [,,y,z,,h,d] of steps)assert.ok(y===Y&&h<.25&&z-d/2>209.13);
+});

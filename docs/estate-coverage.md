@@ -2,6 +2,12 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## 福宁路 and the Lower Elementary entrance
+
+The [west footway](funing-road.md#from-d区-to-the-two-school-gates) now joins the [Elite kindergarten](elite-kindergarten.md) frontage. The 248.09 m test covers the D区 crossing, the gate and the onward link to 毓贤学校. The separate [Lower Elementary route](lower-gym.md#walking-and-rendering) covers 186.66 m from the lawn through the atrium to the stage and back. Both passed on desktop Chromium and touch WebKit. Each profile also drove out of eight 毓贤 parking positions.
+
+The compressed app and shared code grew by 885 bytes. World data stayed at 841,318 compressed bytes. The eight pool figures use 1,894 fewer vertices. The kindergarten bank saves 18 triangles while the gym adds 14 and the new footway adds 144.
+
 ## 海晴居 entrance, clubhouse and garden bridge
 
 Inside the estate, the [checkpoint](haiqing-checkpoint.md) has a revised grille, boom and lamps. The [clubhouse](haiqing-hall.md) has separate posters and white rails around a walkable landing. The [bridge](haiqing-bridge.md) has corrected stone posts, bins and approach paving. These passes use May 2017 Baidu views. The linked notes separate observed details from estimates.

@@ -36,6 +36,13 @@ export function funingCut(x,z){
     x>=1175.35&&x<=1206&&z>=205.7&&z<=215.45;
 }
 
+// The verge narrows into the existing raised sidewalk as 705 bends west.
+// Stop the infill just inside the bend, below its higher surface.
+const west=1163.92,east=1164.92,lip=.14;
+export function funingLip(x,z){
+  return x>=west&&x<=east&&z>=170&&z<=230?lip:0;
+}
+
 export function funingLift(x,z){
   if(yardSurface(x,z))return .092;
   if(x<955||x>1206||z<164||z>282.55)return 0;
@@ -63,6 +70,27 @@ export function funingVerge({ground,box,cyl,sign,solid,buf,lin,patch}){
       const p=[point(i,j),point(i,j+1),point(i+1,j+1),point(i+1,j)];
       b.quad(...p,[0,1,0],p.map(([u,,v])=>[u*.216,v*.216]),rgb);
     }
+  }
+  // Fill the gap beside the gate without bridging over the tiled landing.
+  const B=buf('pave',west,170),face=lin('#dfd7cb'),side=lin('#ada699');
+  for(const [a,b] of [[170,184.1],[192.68,230]]){
+    const n=Math.ceil((b-a)/1.5);
+    const row=z=>[west,east].map(x=>[x,ground(x,z)+lip,z]);
+    let [l,r]=row(a);
+    for(let i=1;i<=n;i++){
+      const [L,R]=row(a+(b-a)*i/n);
+      B.quad(l,L,R,r,[0,1,0],[l,L,R,r].map(([x,,z])=>[x*.45,z*.45]),face);
+      B.quad(l,[west,l[1]-.21,l[2]],[west,L[1]-.21,L[2]],L,[-1,0,0],
+        [[0,0],[0,.1],[.7,.1],[.7,0]],side);
+      l=L;r=R;
+    }
+  }
+  // Close the exposed ends of the raised landing at the two approaches.
+  for(const [z,s] of [[184.1,-1],[192.68,1]]){
+    const l=s>0?1161.96:1164.85,r=s>0?1164.85:1161.96;
+    const y=ground(l,z)+.251,h=ground(r,z)+.251;
+    buf('plain',l,z).quad([l,y-.31,z],[r,h-.31,z],[r,h,z],[l,y,z],
+      [0,0,s],[[0,0],[1,0],[1,1],[0,1]],side);
   }
   patch(1161.96,184.1,1164.85,192.68,32,(g,w,d)=>{
     g.fillStyle='#9d8975';g.fillRect(0,0,w,d);

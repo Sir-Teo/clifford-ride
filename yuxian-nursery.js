@@ -314,15 +314,32 @@ function grounds(e){
     const slope=[[x,.18,203.98],[X,.18,203.98],[X,2.57,200.88],[x,2.57,200.88]];
     if(x<1125)quad(slope,[0,.792,.611],'#dfedc3','hedge',[[0,0],[9,0],[9,4],[0,4]]);
     else quad(slope,[0,.792,.611],col);
-    for(let j=0;j<4;j++)for(let i=0;i<8;i++){
-      const u=x+.66+1.07*i,y=.56+j*.512,v=203.52-j*.664;
-      const c=x<1125?['#368bc8','#e49869','#368bc8','#e0cd28'][i%4]:['#fece34','#4a9cce','#d67956','#87a52c'][(j+i*3)%4];
-      if(x>1125){
-        block(u,y-.033,v,.149,.121,.17,c);
-      }else{
-        tyre(quad,u,y,v,c);
+    if(x<1125){
+      // Six columns of five rings on the grass in the 2021 view.
+      const colours=['#368bc8','#e49869','#368bc8','#e0cd28','#e8c47b','#368bc8'];
+      for(let j=0;j<5;j++)for(let i=0;i<6;i++){
+        const t=(j+.5)/5;
+        tyre(quad,x+(X-x)*(i+.5)/6,.18+2.39*t,203.98-3.1*t,colours[i]);
       }
+    }else for(let j=0;j<4;j++)for(let i=0;i<8;i++){
+      block(x+.66+1.07*i,.527+j*.512,203.52-j*.664,.149,.121,.17,
+        ['#fece34','#4a9cce','#d67956','#87a52c'][(j+i*3)%4]);
     }
+  }
+  // Low play pieces on the outer verge. Alternating strips suggest
+  // the ribs on the purple hump without a new texture or material.
+  const z=209.64;
+  for(const [x,h,c] of [[1126.9,.17,'#ce515e'],[1127.47,.14,'#65cdb2'],
+    [1129.12,.21,'#eb6480'],[1129.69,.12,'#5abf8b'],[1130.26,.16,'#69b2d7']])
+    block(x,0,z,.56,h,.63,c,'white');
+  const arch=(i,d)=>[1127.75+i*1.08/11,.24*Math.sin(i*Math.PI/11),z+.385*d];
+  for(let i=0;i<11;i++){
+    const a=arch(i,1),b=arch(i+1,1),m=(a[1]-b[1])/(b[0]-a[0]),l=Math.hypot(m,1);
+    quad([a,b,arch(i+1,-1),arch(i,-1)],[m/l,1/l,0],i%2?'#a665bd':'#9054ae','white');
+  }
+  for(const d of [-1,1])for(let i=0;i<5;i++){
+    const side=[arch(i,d),arch(11-i,d),arch(10-i,d),arch(i+1,d)];
+    quad(d>0?side:side.reverse(),[0,0,d],'#78408e','white');
   }
   playTower(e);
   fence(e,1130.08,172.19,1161.6,172.19);
