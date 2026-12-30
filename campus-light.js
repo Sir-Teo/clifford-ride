@@ -2,6 +2,7 @@
 // One texel per half metre keeps the light under the arcade roof distinct
 // from the mini pitches. See docs/campus-art.md for placement assumptions.
 import * as T from './lib/three.module.min.js';
+import {releasePixels} from './texture-copies.js';
 import {walkX,firstBay,pitch,bays,lampY} from './academy-arcade.js';
 import {schoolDeckHeight} from './school-garage.js';
 import {linkX,linkLift,linkLights} from './school-south-plan.js';
@@ -76,6 +77,7 @@ export function bakeCampus(ground,trees,lamps){
 export function lightCampus(out,baked){
   const tex=new T.DataTexture(baked.data,baked.width,baked.height,T.RGBAFormat);
   tex.minFilter=tex.magFilter=T.LinearFilter;
+  tex.onUpdate=releasePixels;
   tex.needsUpdate=true;
   out.campusLight.value=tex;
 }

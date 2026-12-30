@@ -212,7 +212,7 @@ export function streetSigns(scene,roads,index,streetName,compact=false){
     [.041,.49],[.035,2.31],[.054,2.32],[.054,2.37],[.04,2.39],[.04,2.46]];
   const poles=new T.InstancedMesh(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),10),
     new T.MeshStandardMaterial({color:0x9aa1a3,metalness:.6,roughness:.4}),sites.length);
-  poles.count=0;poles.castShadow=true;scene.add(group,poles);
+  poles.count=0;poles.castShadow=true;poles.matrixAutoUpdate=false;group.matrixAutoUpdate=false;scene.add(group,poles);
   function material({name,eastWest}){
     const key=name+(eastWest?'EW':'NS');
     if(!materials.has(key)){
@@ -239,6 +239,7 @@ export function streetSigns(scene,roads,index,streetName,compact=false){
       if(!s.mesh){
         const m=s.mesh=new T.Mesh(blade,material(s));
         m.castShadow=true;m.position.set(s.x,y+2.68,s.z);m.rotation.y=s.angle;
+        m.updateMatrix();m.matrixAutoUpdate=false;
       }
       group.add(s.mesh);
       used?.add(s.mesh.material);

@@ -568,7 +568,11 @@ const MOSAIC=`{vec2 h=normalize(vec2(-vNo.z,vNo.x)+1e-5),q=vec2(dot(vP.xz,h),vP.
 export function weather(m,wall){m.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vP;varying vec3 vNo;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;vNo=normal;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
   varying vec3 vP;varying vec3 vNo;float wh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float wn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(wh(i),wh(i+vec2(1,0)),f.x),mix(wh(i+vec2(0,1)),wh(i+vec2(1,1)),f.x),f.y);}`).replace('#include <map_fragment>','#include <map_fragment>\n'+(wall?`{vec2 a=vec2(vP.x+vP.z*.83,vP.y);float st=wn(a*vec2(2.6,.16))*.6+wn(a*vec2(7.,.3))*.4;float bl=wn(a*.23)*.6+wn(a*.9)*.4;diffuseColor.rgb*=mix(vec3(1.),vec3(.7,.67,.6),smoothstep(.45,.95,st)*${wall===2?'.42':'.55'})*(${wall===2?'.92+.15':'.84+.26'}*bl);}`
-  :`{float a=wn(vP.xz*.11)*.55+wn(vP.xz*.47)*.3+wn(vP.xz*2.1)*.15;float o=smoothstep(.62,.8,wn(vP.xz*.31+40.)*.7+wn(vP.xz*1.7)*.3);diffuseColor.rgb*=(.7+.52*a)*(1.-.26*o);diffuseColor.rgb*=mix(vec3(1.),vec3(1.06,1.,.9),wn(vP.xz*.06+9.));}`)).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+(wall?'':'roughnessFactor*=.82+.3*wn(vP.xz*.5);')).replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n'+(wall===2?MOSAIC.replace('WALLMETAL',m.metalnessMap?1:0):''))};return m}
+  :`{float a=wn(vP.xz*.11)*.55+wn(vP.xz*.47)*.3+wn(vP.xz*2.1)*.15;float o=smoothstep(.62,.8,wn(vP.xz*.31+40.)*.7+wn(vP.xz*1.7)*.3);diffuseColor.rgb*=(.7+.52*a)*(1.-.26*o);diffuseColor.rgb*=mix(vec3(1.),vec3(1.06,1.,.9),wn(vP.xz*.06+9.));}`)).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\n'+(wall?'':'roughnessFactor*=.82+.3*wn(vP.xz*.5);')).replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\n'+(wall===2?MOSAIC.replace('WALLMETAL',m.metalnessMap?1:0):''))};
+  const wk='weather-'+(wall||0)+(wall===2&&m.metalnessMap?'-m':'');
+  const prev=m.customProgramCacheKey;
+  m.customProgramCacheKey=prev===T.Material.prototype.customProgramCacheKey?()=>wk:()=>prev.call(m)+'-'+wk;
+  return m}
 // a room behind every pane: the view ray is followed into a box the size of one bay and one storey
 export const roomLight={value:1};
 let roomAtlas;
@@ -941,7 +945,7 @@ export function makeTerrain(compact=false){
   const g=terrainGeometry(terr,box);
   if(D.mingwang)cutMingwang(g,terr.step,box);
   if(tunnel||D.yihuLink||D.tianhuPark)cutRamps(g,tunnel,D.yihuLink&&garageRing,D.tianhuPark&&driveCut,D.tianhuPark&&southCut,...(D.tianhuPark?[...northCuts,...southCuts]:[]));
-  if(compact)compactTerrain(g);
+  compactTerrain(g);
   const w=box[1]-box[0],h=box[3]-box[2];
   const CW=compact?1536:4096,s=CW/w,[c,x]=cv(CW,Math.round(h*s)),r=rng(11);
   const path=a=>{x.beginPath();a.forEach((q,i)=>x[i?'lineTo':'moveTo']((q[0]-box[0])*s,(q[1]-box[2])*s));x.closePath()};
@@ -2194,11 +2198,13 @@ ${short?'#elif defined(USE_COLOR) && !defined(USE_INSTANCING)\n  vColor.rgb*=vCo
   };
   // Three already keys the base shader by maps, light counts, defines,
   // etc. Two stock materials with this same tint decoder can share a
-  // program. Preserve opt-in family keys and isolate arbitrary closures.
-  const standard=f===T.Material.prototype.onBeforeCompile&&
-    m.customProgramCacheKey===T.Material.prototype.customProgramCacheKey;
-  const k=m.shareKey||(standard?'packed-vc':m.uuid);
-  m.customProgramCacheKey=()=>short?k+'-rgb8':k;
+  // program. Preserve opt-in family keys, existing shader keys, and isolate arbitrary closures.
+  const hasKey=m.customProgramCacheKey!==T.Material.prototype.customProgramCacheKey;
+  const prev=hasKey?m.customProgramCacheKey:null;
+  const standard=f===T.Material.prototype.onBeforeCompile&&!hasKey;
+  const k=m.shareKey||(standard?'packed-vc':null);
+  const suffix=short?'-rgb8':'';
+  m.customProgramCacheKey=k?()=>k+suffix:prev?()=>prev.call(m)+'-vc'+suffix:()=>m.uuid+suffix;
 }
 // Remember the original shader before the RGB scale wrapper is installed.
 // The same material can span many static cells and smaller trim tiles.
@@ -2216,10 +2222,10 @@ function prepareBatch(material){
 }
 export function flush(scene){
   const work=[];
-  const pack=lightStorage?(g,m)=>packBatch(g,m,work):null;
+  const pack=(g,m)=>packBatch(g,m,work);
   const unshadowed=new Set(['gardenCoil','no2Acrylic','no2Canopy','schoolCord','clubMesh',
     'clubSpray','yzSpray','clubGlass','officeLED','flatpaint','road','lane','hupanRoad','pave',
-    'paint','iron','laneIron','crack']);
+    'paint','iron','laneIron','crack','poolWater']);
   for(const b of cells.values()){
     if(!b.ni)continue;
     const material=mats[b.m];
@@ -2228,8 +2234,8 @@ export function flush(scene){
       const {min,max}=m.geometry.boundingBox;
       if(overCut(min.x,max.x,min.z,max.z))cutRamps(m.geometry,tunnel);
     }
-    pack?.(m.geometry,material);
-    m.castShadow=!unshadowed.has(b.m);
+    pack(m.geometry,material);
+    m.castShadow=!unshadowed.has(b.m)&&(!material.transparent||material.shadowSide!=null);
     m.receiveShadow=true;
     staticRange(m,b.m,work,lightStorage);
     m.matrixAutoUpdate=false;
@@ -2245,7 +2251,7 @@ export function makeWater(scene,trees=D.items){
   for(let y=0;y<256;y++)for(let x=0;x<256;x++){let v=0;for(const q of w)v+=Math.sin((x*q[0]+y*q[1])/256*Math.PI*2+q[2])*q[3];const i=(y*256+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=128+v*9;im.data[i+3]=255}g.putImageData(im,0,0);
   waterMat=new T.MeshStandardMaterial({color:0x26382a,roughness:.08,metalness:.2,normalMap:normalFrom(c,2.5,true),normalScale:new T.Vector2(.35,.35),envMapIntensity:1.3});
   for(const[lv,ring,holes,name]of D.water){const o=pts(ring),h=holes.map(pts),V=a=>a.map(q=>new T.Vector2(q[0],q[1])),f=T.ShapeUtils.triangulateShape(V(o),h.map(V)),all=[...o,...h.flat()],b=new Buf();for(const q of all)b.v(q[0],lv/100,q[1],0,1,0,q[0]/14,q[1]/14,1,1,1);for(const t of f)b.tri(...t);const mat=name==='祈福湖'?lakeReflection(waterMat,trees,ground,lv/100,tops,night):waterMat;
-    const m=new T.Mesh(b.geo(),mat);m.receiveShadow=true;scene.add(m);
+    const m=new T.Mesh(b.geo(),mat);m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m);
     waters.push({o,h,y:lv/100,b:[Math.min(...o.map(q=>q[0])),Math.max(...o.map(q=>q[0])),Math.min(...o.map(q=>q[1])),Math.max(...o.map(q=>q[1]))]})}
   waterAt=waterIndex(waters,inside);
 }

@@ -114,6 +114,8 @@ export function lowlandPlane(scene,sky){
     }));
   mesh.name='Outer plain';
   mesh.position.y=-3.5;
+  mesh.updateMatrix();
+  mesh.matrixAutoUpdate=false;
   scene.add(mesh);
   return mesh;
 }
@@ -167,6 +169,7 @@ export function distantRidges(scene,sky){
   mesh.name='Distant hills';
   mesh.renderOrder=999;
   mesh.geometry.computeBoundingBox();
+  mesh.matrixAutoUpdate=false;
   staticRange(mesh);
   scene.add(mesh);
   return mesh;

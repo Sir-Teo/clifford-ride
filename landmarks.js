@@ -37,6 +37,7 @@ import {shadeApron,southRow,eastRows} from './luyi-east-parking.js';
 import {occupiedVerge} from './parking-clearance.js';
 import {benchCut} from './xiaofeng-parking.js';
 import {releasePaint} from './static-paint.js';
+import {dropUploadedArray} from './static-storage.js';
 import {metroApproach} from './metro-b-approach.js';
 import {crossingCut} from './qifu-crossing.js';
 import {avenueCut} from './avenue-approach.js';
@@ -288,28 +289,41 @@ function paintSign(text,w,h,o,density){
   o.draw?.(g,c.width,c.height);
   return c;
 }
+const SIGN_GEO=(()=>{const g=new T.PlaneGeometry(1,1);for(const a of Object.values(g.attributes))a.onUpload(dropUploadedArray);if(g.index)g.index.onUpload(dropUploadedArray);return g})();
+const signCache=new Map(),staticMeshes=[];
+const freezeStatic=()=>{for(const m of staticMeshes){m.updateMatrix();m.matrixAutoUpdate=false}staticMeshes.length=0};
 function sign(text,x,y,z,ry,w,h,o={}){
   // The same texture supplies the backing and the light at night. Wait for
   // the first visible frame, then keep only its GPU copy for the ride.
-  const t=new T.Texture();
-  t.colorSpace=T.SRGBColorSpace;
-  t.anisotropy=8;
-  const m=new T.MeshStandardMaterial({map:t,roughness:.6,transparent:!o.bg,alphaTest:o.bg?0:.25,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
-  // A wall sign across town is often just a few pixels. Upload a small
-  // copy for the skyline, replacing it once as the rider approaches.
-  m.onBeforeRender=(_renderer,_scene,camera)=>{
-    const p=camera.position;
-    const distant=(p.x-x)**2+(p.z-z)**2+(p.y-y)**2>175**2;
-    if(t.image){
-      if(distant)return;
-      t.dispose();
-    }
-    t.image=paintSign(text,w,h,o,distant?14:Infinity);
-    t.needsUpdate=true;
-    t.onUpdate=releasePaint;
-    if(!distant)delete m.onBeforeRender;
-  };
-  night.push([m,o.glow??.7,o.day??0]);const q=new T.Mesh(new T.PlaneGeometry(w,h),m);q.position.set(x,y,z);q.rotation.y=ry;S.add(q);return q}
+  const key=!o.draw?JSON.stringify([text,+w.toFixed(3),+h.toFixed(3),o.bg||'',o.fg||'',!!o.serif,o.weight||700,o.fill||.74,o.pixelsPerMetre??110,o.glow??.7,o.day??0]):null;
+  let entry=key&&signCache.get(key);
+  if(!entry){
+    const t=new T.Texture();
+    t.colorSpace=T.SRGBColorSpace;
+    t.anisotropy=8;
+    const m=new T.MeshStandardMaterial({map:t,roughness:.6,transparent:!o.bg,alphaTest:o.bg?0:.25,emissive:0xffffff,emissiveMap:t,emissiveIntensity:0,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
+    // A wall sign across town is often just a few pixels. Upload a small
+    // copy for the skyline, replacing it once as the rider approaches.
+    m.onBeforeRender=(_renderer,_scene,camera,_geometry,object)=>{
+      const p=camera.position,op=object.position;
+      const distant=(p.x-op.x)**2+(p.z-op.z)**2+(p.y-op.y)**2>175**2;
+      if(t.image){
+        if(distant)return;
+        t.dispose();
+      }
+      t.image=paintSign(text,w,h,o,distant?14:Infinity);
+      t.needsUpdate=true;
+      t.onUpdate=releasePaint;
+      if(!distant)delete m.onBeforeRender;
+    };
+    night.push([m,o.glow??.7,o.day??0]);
+    entry={t,m};
+    if(key)signCache.set(key,entry);
+  }
+  const q=new T.Mesh(SIGN_GEO,entry.m);
+  q.position.set(x,y,z);q.rotation.y=ry;q.scale.set(w,h,1);
+  staticMeshes.push(q);
+  S.add(q);return q}
 // nearest outside wall of a building near (x,z), looking toward (dx,dz)
 function face(x,z,dx,dz,far=60){let b=null;for(const t of tops)for(let i=0;i<t.p.length;i++){const a=t.p[i],e=t.p[(i+1)%t.p.length],mxx=(a[0]+e[0])/2,mz=(a[1]+e[1])/2,d=Math.hypot(mxx-x,mz-z);if(d>far)continue;const L=Math.hypot(e[0]-a[0],e[1]-a[1]);if(L<3)continue;let nx=-(e[1]-a[1])/L,nz=(e[0]-a[0])/L;const f=nx*dx+nz*dz;if(f<.7)continue;const sc=d-L*.35;if((!b||sc<b.sc)&&!inBld(mxx+nx*1.2,mz+nz*1.2))b={sc,x:mxx+nx*.12,z:mz+nz*.12,nx,nz,L,top:t.top,lo:t.shop?ground(mxx,mz)+.15:t.lo,ry:Math.atan2(nx,nz)}}return b}
 export const roadGap=W.roadGap;
@@ -317,8 +331,8 @@ let BG=null,BN=0;export const inBld=(x,z)=>{if(!BG||BN!==tops.length){BG=new Map
   return(BG.get(Math.floor(x/32)*8192+Math.floor(z/32))||[]).some(p=>inside(p,x,z))};
 // iron railings between white piers, left open where a street passes
 let FM;function fence(P,h=1.9,step=6){if(!FM){const[c,g]=cv(256,256);g.fillStyle='#15191a';for(let i=0;i<16;i++)g.fillRect(i*16+5,10,5,246);for(const y of[24,120,236])g.fillRect(0,y,256,8);const t=tx(c);t.wrapS=T.RepeatWrapping;FM=new T.MeshStandardMaterial({map:t,alphaTest:.4,alphaToCoverage:true,side:T.DoubleSide,roughness:.5,metalness:.4})}
-  const p=[],n=[],u=[],I=[];for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k],L=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.max(1,Math.round(L/step)),q=i=>[a[0]+(b[0]-a[0])*i/m,a[1]+(b[1]-a[1])*i/m];for(let i=0;i<m;i++){const s=q(i),e=q(i+1),c=[(s[0]+e[0])/2,(s[1]+e[1])/2];if(Math.min(roadGap(...s),roadGap(...e),roadGap(...c))<.6||inBld(...c))continue;const y=ground(...s),y1=ground(...e),o=p.length/3;p.push(s[0],y,s[1],e[0],y1,e[1],e[0],y1+h,e[1],s[0],y+h,s[1]);const nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;for(let j=0;j<4;j++)n.push(nx,0,nz);const l=L/m/1.6;u.push(0,0,l,0,l,1,0,1);I.push(o,o+1,o+2,o,o+2,o+3);walls.push([...s,...e]);box('white',s[0],y-.3,s[1],.42,h+.55,.42,WH);box('white',s[0],y+h+.25,s[1],.56,.12,.56,WH)}}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(n,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(I);const m=new T.Mesh(g,FM);m.castShadow=m.receiveShadow=true;S.add(m)}
+  mats.estateFence??=FM;
+  for(let k=1;k<P.length;k++){const a=P[k-1],b=P[k],L=Math.hypot(b[0]-a[0],b[1]-a[1]),m=Math.max(1,Math.round(L/step)),q=i=>[a[0]+(b[0]-a[0])*i/m,a[1]+(b[1]-a[1])*i/m];const nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L,l=L/m/1.6;for(let i=0;i<m;i++){const s=q(i),e=q(i+1),c=[(s[0]+e[0])/2,(s[1]+e[1])/2];if(Math.min(roadGap(...s),roadGap(...e),roadGap(...c))<.6||inBld(...c))continue;const y=ground(...s),y1=ground(...e);buf('estateFence',c[0],c[1]).quad([s[0],y,s[1]],[e[0],y1,e[1]],[e[0],y1+h,e[1]],[s[0],y+h,s[1]],[nx,0,nz],[[0,0],[l,0],[l,1],[0,1]],[1,1,1]);walls.push([...s,...e]);box('white',s[0],y-.3,s[1],.42,h+.55,.42,WH);box('white',s[0],y+h+.25,s[1],.56,.12,.56,WH)}}}
 // a painted patch of ground: px pixels per metre
 // where painted ground is hard underfoot, so that no grass comes up through it; a small copy of each picture is kept
 const PAVED=[];export const paved=(x,z)=>{for(const p of PAVED){if(x<p.x0||x>p.x1||z<p.z0||z>p.z1)continue;const i=(Math.min(p.w-1,(x-p.x0)*2|0)+Math.min(p.h-1,(z-p.z0)*2|0)*p.w)*4,[r,g,b,a]=[p.d[i],p.d[i+1],p.d[i+2],p.d[i+3]];if(a>100&&!(g>r*1.1&&b<g*.66))return true}return false};
@@ -332,16 +346,19 @@ function patch(x0,z0,x1,z1,px,draw,yo=.06,rough=.9,cutGrass=true){
     PAVED.push({x0,z0,x1,z1,w:W1,h:H1,d:q.getImageData(0,0,W1,H1).data});
     k.width=k.height=1;
   }
-  const G=new T.PlaneGeometry(w,d,Math.ceil(w/3),Math.ceil(d/3)).rotateX(-PI/2),p=G.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)+(x0+x1)/2,z=p.getZ(i)+(z0+z1)/2;p.setXYZ(i,x,ground(x,z)+yo,z)}const m=new T.Mesh(G,new T.MeshStandardMaterial({map:tx(c),roughness:rough,transparent:true,alphaTest:.02,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
+  const G=new T.PlaneGeometry(w,d,Math.ceil(w/3),Math.ceil(d/3)).rotateX(-PI/2),p=G.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)+(x0+x1)/2,z=p.getZ(i)+(z0+z1)/2;p.setXYZ(i,x,ground(x,z)+yo,z)}
+  for(const attr of Object.values(G.attributes))attr.onUpload(dropUploadedArray);
+  if(G.index)G.index.onUpload(dropUploadedArray);
+  const m=new T.Mesh(G,new T.MeshStandardMaterial({map:tx(c),roughness:rough,transparent:true,alphaTest:.02,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
   // The small paving mask above is all the ride needs after upload.
   m.material.map.onUpdate=releasePaint;
-  if(cutGrass)lawn(m.material);m.receiveShadow=true;S.add(m);return m}
+  if(cutGrass)lawn(m.material);m.receiveShadow=true;staticMeshes.push(m);S.add(m);return m}
 
 // painted lawns give way to the real grass below them
 const lawn=m=>{m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\ndiffuseColor.a*=1.-smoothstep(1.12,1.3,diffuseColor.g/max(diffuseColor.r,1e-3))*(1.-smoothstep(.36,.46,diffuseColor.b/max(diffuseColor.g,1e-3)));')};m.customProgramCacheKey=()=>'patch'};
 const speck=(g,w,d,n,a)=>{const r=rng(w*31+d);for(let i=0;i<n;i++){g.fillStyle=r()<.5?`rgba(0,0,0,${a})`:`rgba(255,255,255,${a})`;g.fillRect(r()*w,r()*d,.15+r()*.5,.15+r()*.5)}};
 const hedge=(x,z,R,a0,a1,h=.8,w=.9,c='#2f4a20')=>{const n=Math.ceil((a1-a0)*R/1.1),r=rng(R*7|0);for(let i=0;i<n;i++){const a=a0+(a1-a0)*(i+.5)/n,X=x+Math.cos(a)*R,Z=z+Math.sin(a)*R,k=C(c).map(v=>v*(.75+r()*.6));PLANTS.push([X,Z,ground(X,Z)-.06,w*.62,[k[0]*22+.35,k[1]*17+.3,k[2]*24+.25]])}};
-let WM;const water=(g,x,y,z)=>{WM??=new T.MeshStandardMaterial({color:0x2f9fc4,roughness:.06,metalness:.1,normalMap:W.waterMat.normalMap,normalScale:new T.Vector2(.25,.25),envMapIntensity:1.2});const m=new T.Mesh(g,WM);m.position.set(x,y,z);m.receiveShadow=true;S.add(m)};
+let WM;const water=(g,x,y,z)=>{WM??=new T.MeshStandardMaterial({color:0x2f9fc4,roughness:.06,metalness:.1,normalMap:W.waterMat.normalMap,normalScale:new T.Vector2(.25,.25),envMapIntensity:1.2});mats.poolWater??=WM;const pos=g.attributes.position,uv=g.attributes.uv,cx=x+(pos.count?pos.getX(0):0),cz=z+(pos.count?pos.getZ(0):0),b=buf('poolWater',cx,cz),base=b.nv;b.room(pos.count);for(let i=0;i<pos.count;i++)b.v(pos.getX(i)+x,pos.getY(i)+y,pos.getZ(i)+z,0,1,0,uv?uv.getX(i):0,uv?uv.getY(i):0,1,1,1);const idx=g.index?.array;if(idx)for(let i=0;i<idx.length;i+=3)b.tri(base+idx[i],base+idx[i+1],base+idx[i+2]);else for(let i=0;i<pos.count;i+=3)b.tri(base+i,base+i+1,base+i+2)};
 function pool(x0,z0,x1,z1,lanes){const w=x1-x0,d=z1-z0,x=(x0+x1)/2,z=(z0+z1)/2,y=ground(x,z)+.1;for(const[a,b,c,e]of[[x,z0-.9,w+3.6,1.8],[x,z1+.9,w+3.6,1.8],[x0-.9,z,1.8,d],[x1+.9,z,1.8,d]])box('pave',a,y-.5,b,c,.62,e,'#e6dcc6');const g=new T.PlaneGeometry(w,d).rotateX(-PI/2),u=g.attributes.uv;for(let i=0;i<4;i++)u.setXY(i,u.getX(i)*w/7,u.getY(i)*d/7);water(g,x,y+.02,z);solid(x,z,w+1,d+1);if(lanes)for(let i=1;i<lanes;i++)box('white',x0+w*i/lanes,y+.03,z,.1,.05,d,i%2?'#d8432b':'#f3f3ee')}
 // a pool of any outline: smooth closed line through P, level water, stone rim that reaches down on the low side
 function pond(P,o={}){const c=o.sharp?null:new T.CatmullRomCurve3(P.map(p=>V(p[0],0,p[1])),true),R=c?c.getPoints(o.n||40).slice(0,-1).map(p=>[p.x,p.z]):P,ys=R.map(p=>ground(...p)),y=o.y??Math.max(...ys)+.12,lo=Math.min(...ys)-.5,g=new T.ShapeGeometry(new T.Shape(R.map(p=>new T.Vector2(p[0],-p[1])))).rotateX(-PI/2),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)/7,u.getY(i)/7);water(g,0,y,0);
@@ -364,7 +381,14 @@ function gardens(){
 // round fountain: rim, water, stacked bowls and spray
 let spray;function fountain(x,z,R,tiers=3){const y=ground(x,z)+.1;put('plain',new T.TorusGeometry(R,.32,8,40).rotateX(PI/2),at(x,y+.38,z),'#ddd6c8');put('plain',new T.CylinderGeometry(R,R,.7,40,1,true),at(x,y+.1,z),'#cfc7b7');const g=new T.CircleGeometry(R-.1,40).rotateX(-PI/2),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*R/4,u.getY(i)*R/4);water(g,x,y+.32,z);for(let i=0;i<16;i++){const a=i/16*2*PI,b=(i+1)/16*2*PI;walls.push([x+Math.cos(a)*R,z+Math.sin(a)*R,x+Math.cos(b)*R,z+Math.sin(b)*R])}
   let h=y+.3;for(let i=0;i<tiers;i++){const r=R*(.42-.12*i);cyl('plain',x,h,z,.32-.06*i,1.05,'#e3dccd',12);h+=1;cyl('plain',x,h,z,r*.45,.32,'#e9e2d4',24,r)}
-  spray??=new T.MeshBasicMaterial({color:0xeaf6fb,transparent:true,opacity:.34,depthWrite:false,side:T.DoubleSide,fog:true});for(let i=0;i<12;i++){const a=i/12*2*PI,m=new T.Mesh(new T.TorusGeometry(R*.24,.035,4,14,PI),spray);m.position.set(x+Math.cos(a)*R*.62,y+.35,z+Math.sin(a)*R*.62);m.rotation.y=-a;S.add(m)}const j=new T.Mesh(new T.ConeGeometry(.22,1.6,8,1,true),spray);j.position.set(x,h+1,z);S.add(j)}
+  spray??=new T.MeshBasicMaterial({color:0xeaf6fb,transparent:true,opacity:.34,depthWrite:false,side:T.DoubleSide,fog:true});
+  const arc=new T.TorusGeometry(R*.24,.035,4,14,PI),jet=new T.ConeGeometry(.22,1.6,8,1,true);
+  const pos=[],idx=[];
+  const addPart=(geo,ox,oy,oz,ry)=>{const p=geo.attributes.position,c=Math.cos(ry),s=Math.sin(ry),base=pos.length/3;for(let i=0;i<p.count;i++){const px=p.getX(i),py=p.getY(i),pz=p.getZ(i);pos.push(ox+px*c+pz*s,oy+py,oz-px*s+pz*c)}const ix=geo.index.array;for(let i=0;i<ix.length;i++)idx.push(base+ix[i])};
+  for(let i=0;i<12;i++){const a=i/12*2*PI;addPart(arc,Math.cos(a)*R*.62,y+.35,Math.sin(a)*R*.62,-a)}
+  addPart(jet,0,h+1,0,0);
+  const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(pos,3).onUpload(dropUploadedArray));sg.setIndex(idx);sg.index.onUpload(dropUploadedArray);
+  const sm=new T.Mesh(sg,spray);sm.position.set(x,0,z);staticMeshes.push(sm);S.add(sm)}
 const hip=(x,y,z,w,d,h,ry=0,c='#ffffff')=>{const g=new T.ConeGeometry(Math.SQRT1_2,1,4,1).rotateY(PI/4),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*(w+d)/2.2,u.getY(i)*Math.hypot(w/2,h)/2.2);put('tile',g,at(x,y+h/2,z,ry,0,0,[w,h,d]),c)};
 // arched pavilion with a tiled roof
 function pavilion(x,z,w,d,h,ry=0,rise=2.2,y=ground(x,z)){const c=Math.cos(ry),s=Math.sin(ry);for(const i of[-1,1])for(const j of[-1,1]){const u=i*(w/2-.4),v=j*(d/2-.4),X=x+u*c+v*s,Z=z-u*s+v*c;box('plain',X,y-.4,Z,.6,h+.4,.6,'#f1e4cc',ry);solid(X,Z,.6,.6,ry)}box('plain',x,y+h-.5,z,w,.6,d,'#f1e4cc',ry);box('plain',x,y+.02,z,w+.6,.14,d+.6,'#cdbfa6',ry);hip(x,y+h+.08,z,w+1.4,d+1.4,rise,ry)}
@@ -1318,6 +1342,7 @@ export function compactLandmarks(scene,entryFor){
     academyWest(campus);
   }
   laundryFront({tops,ground,box,buf,cyl,beam,V,lin,mats,items:lakeItems});
+  freezeStatic();
 }
 export function makeLandmarks(scene){
   S=scene;
@@ -1458,4 +1483,5 @@ export function makeLandmarks(scene){
   schoolCanopy({ground,box,walls});cliffordSchool(site,sports);M('school');if(!W.D.estatesSchool)estateSchool();hospital(site);M('hospital');northEast(site);M('ne');metro();lake();M('lake');
   laundryFront({tops,ground,box,buf,cyl,beam,V,lin,mats,items:lakeItems});
   if(!W.D.cultureClub){const f=face(665,-460,0,1,30);f&&sign('阳光会所 SUNSHINE CLUB',f.x,f.top-1.6,f.z,f.ry,20,2,{fg:'#c8501a',glow:1.2})}
+  freezeStatic();
 }

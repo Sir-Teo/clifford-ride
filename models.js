@@ -1,4 +1,5 @@
 import {fixedArtwork} from './texture-copies.js';
+import {dropUploadedArray} from './static-storage.js';
 import {greens,mandarins,basketMotion} from './market-basket.js';
 import {glovePoses,stitchGlove,handlebarControls,leverPath,leverPivot} from './handlebar.js';
 import {shrubShoots} from './shrub-shoots.js';
@@ -247,15 +248,18 @@ export function treeModels(compact=false){
     return o;
   };
   const fanLeaf=leafMat(g=>palmFan(g,rng),{},256);
-  const fanStem=new T.MeshStandardMaterial({vertexColors:true,roughness:.97,
-    map:canvasTex(128,512,(g,w,h)=>fanBark(g,w,h,rng),true)});
+  const fanMap=canvasTex(128,512,(g,w,h)=>fanBark(g,w,h,rng),true);
+  fixedArtwork(fanMap);
+  const fanStem=new T.MeshStandardMaterial({vertexColors:true,roughness:.97,map:fanMap});
   const horizon=close=>[[ptrunk(close?12:7,true),fanStem],[fanCrown(close,rng),fanLeaf]];
   const shrub=(()=>{const r=rng(6),L=[];for(let i=0;i<30;i++){const a=r()*6.3,h=r(),p=new T.Vector3(Math.cos(a)*.62*(1-h*.35),.16+h*.62,Math.sin(a)*.42*(1-h*.35)),n=new T.Vector3(p.x*1.2,.75,p.z*1.2).normalize();L.push(card(p,n,.62+r()*.25,new T.Quaternion().setFromEuler(new T.Euler(r()*6,r()*6,r()*6)),.42+h*.58,(i%2?1:-1)*.077))}return merge(L,true)})();
   const low=[
     [A,6.1,9.15,1.41],[B,5.5,9.1,1.35],[O,5.1,7.15,1.25],[TI,4.45,10.28,1.03],
     [{},3.7,9.38,0]
   ].map(([s,r,h,w],k)=>canopyProfile(s,r,h,w,k,foliage,rng));
-  const pb=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,map:canvasTex(64,512,(g,w,h)=>{const r=rng(5);g.fillStyle='#c4bfb2';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=6+r()*7){g.fillStyle=`rgba(50,44,36,${.12+r()*.3})`;g.fillRect(0,y,w,1+r()*2)}for(let i=0;i<500;i++){g.fillStyle=`rgba(${r()<.5?'40,40,34':'240,238,230'},.16)`;g.fillRect(r()*w,r()*h,2+r()*8,1+r()*5)}},true)});
+  const pbMap=canvasTex(64,512,(g,w,h)=>{const r=rng(5);g.fillStyle='#c4bfb2';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=6+r()*7){g.fillStyle=`rgba(50,44,36,${.12+r()*.3})`;g.fillRect(0,y,w,1+r()*2)}for(let i=0;i<500;i++){g.fillStyle=`rgba(${r()<.5?'40,40,34':'240,238,230'},.16)`;g.fillRect(r()*w,r()*h,2+r()*8,1+r()*5)}},true);
+  fixedArtwork(pbMap);
+  const pb=new T.MeshStandardMaterial({vertexColors:true,roughness:.9,map:pbMap});
   return {
     low,
     twins:compact?[]:[kind(streetTree(38,0,rng),leaf,6,1.59,1,1.5,1.05,2.28),
@@ -268,27 +272,28 @@ export function treeModels(compact=false){
     shrub:[[shrub,bush]]
   };
 }
+const releaseGeo=g=>{for(const a of Object.values(g.attributes))a.onUpload(dropUploadedArray);if(g.index)g.index.onUpload(dropUploadedArray);return g};
 // grass tufts and fallen leaves, scattered around the rider
 export function litterModels(){
   const r=rng(41),P=[],N=[],C=[],I=[];for(let b=0;b<13;b++){const a=r()*6.28,d=Math.sqrt(r())*.24,x=Math.cos(a)*d,z=Math.sin(a)*d,h=.035+r()*.06,w=.0045+r()*.0035,t=r()*6.28,lx=Math.cos(t),lz=Math.sin(t),be=.02+r()*.06,k=P.length/3;for(let s=0;s<3;s++){const q=s/2,ww=w*(1-q*.92),cx=x+lx*be*q*q,cz=z+lz*be*q*q;P.push(cx-lz*ww,h*q,cz+lx*ww,cx+lz*ww,h*q,cz-lx*ww);for(let j=0;j<2;j++){N.push(lx*.25,1,lz*.25);const c=.28+q*.64;C.push(c*.84,c,c*1.07)}}I.push(k,k+1,k+2,k+1,k+3,k+2,k+2,k+3,k+4,k+3,k+5,k+4)}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);
-  const gm=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.75,envMapIntensity:.5});gm.onBeforeCompile=s=>{s.uniforms.wind=wind;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float wind;').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.x+=sin(wind*2.+instanceMatrix[3].x*.9+instanceMatrix[3].z*.6)*position.y*.18;');s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace(/normal \*= faceDirection;/g,''))};
-  const l=new T.BufferGeometry(),q=[[-.035,0,0],[-.012,.004,.014],[.014,.006,.013],[.038,.012,0],[.014,.006,-.013],[-.012,.004,-.014]];l.setAttribute('position',new T.Float32BufferAttribute(q.flat(),3));l.setAttribute('normal',new T.Float32BufferAttribute(q.flatMap(()=>[0,1,0]),3));l.setIndex([0,1,5,1,2,5,2,4,5,2,3,4]);
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(C,3));g.setIndex(I);releaseGeo(g);
+  const gm=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.75,envMapIntensity:.5});gm.onBeforeCompile=s=>{s.uniforms.wind=wind;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float wind;').replace('#include <begin_vertex>','#include <begin_vertex>\ntransformed.x+=sin(wind*2.+instanceMatrix[3].x*.9+instanceMatrix[3].z*.6)*position.y*.18;');s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',T.ShaderChunk.normal_fragment_begin.replace(/normal \*= faceDirection;/g,''))};gm.customProgramCacheKey=()=>'turf-wind';
+  const l=new T.BufferGeometry(),q=[[-.035,0,0],[-.012,.004,.014],[.014,.006,.013],[.038,.012,0],[.014,.006,-.013],[-.012,.004,-.014]];l.setAttribute('position',new T.Float32BufferAttribute(q.flat(),3));l.setAttribute('normal',new T.Float32BufferAttribute(q.flatMap(()=>[0,1,0]),3));l.setIndex([0,1,5,1,2,5,2,4,5,2,3,4]);releaseGeo(l);
   return{grass:g,gm,leaf:l,lm:new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.8})}}
 // Distant poles retain their height, arm and light, without the base
 // moulding and the small plates above each luminaire.
 export function distantLamp(){
-  return merge([
+  return releaseGeo(merge([
     [cyl(.05,.085,6.4,4,true),M(0,3.2,0),'#4b5652'],
     [cyl(.035,.035,1.5,3,true),M(.7,6.45,0,0,0,-1.4),'#4b5652'],
     [box(.73,.105,.32),M(1.5,6.56,0,0,0,.12),'#424b51']
-  ]);
+  ],true));
 }
 export function lampModel(){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:.4}),h=new T.MeshStandardMaterial({color:0xf4efe2,emissive:0xffd08a,emissiveIntensity:0,roughness:.4});
-  return{m,h,g:merge([[cyl(.05,.085,6.4,7),M(0,3.2,0),'#4b5652'],[cyl(.13,.16,.5,8),M(0,.25,0),'#3c4643'],[cyl(.035,.035,1.5,6),M(.7,6.45,0,0,0,-1.4),'#4b5652'],
+  return{m,h,g:releaseGeo(merge([[cyl(.05,.085,6.4,7),M(0,3.2,0),'#4b5652'],[cyl(.13,.16,.5,8),M(0,.25,0),'#3c4643'],[cyl(.035,.035,1.5,6),M(.7,6.45,0,0,0,-1.4),'#4b5652'],
     [box(.73,.105,.32),M(1.5,6.56,0,0,0,.12),'#424b51'],
-    [box(.49,.04,.24),M(1.5,6.63,0,0,0,.12),'#636e72']]),
-    k:merge([[box(.60,.034,.24),M(1.508,6.49,0,0,0,.12)]])}}
+    [box(.49,.04,.24),M(1.5,6.63,0,0,0,.12),'#636e72']],true)),
+    k:releaseGeo(merge([[box(.60,.034,.24),M(1.508,6.49,0,0,0,.12)]],true))}}
 // Distant parked cars: a body, tapered glass cabin and four wheel faces.
 // White vertices pick up the original instance paint, including the roof.
 export function parkedCarSilhouette(){
@@ -318,10 +323,10 @@ export function parkedCarSilhouette(){
     parts.push([new T.PlaneGeometry(.43,.164),M(side*.59,.773,-2.25,0,Math.PI),'#c01616'],
       [new T.PlaneGeometry(.45,.138),M(side*.59,.669,2.25),'#d5eaff']);
   }
-  const g=merge(parts);
+  const g=merge(parts,true);
   const {normal,color}=g.attributes;
   for(let i=0;i<normal.count;i++) if(normal.getY(i)>.99) color.setXYZ(i,1,1,1);
-  return g;
+  return releaseGeo(g);
 }
 export function carLow(){
   const ex=(pt,w,b)=>{const s=new T.Shape();pt.forEach((p,i)=>s[i?'lineTo':'moveTo'](p[0],p[1]));const g=new T.ExtrudeGeometry(s,{depth:w-2*b,bevelEnabled:true,bevelThickness:b,bevelSize:b,bevelSegments:2,curveSegments:3});g.translate(0,0,-(w-2*b)/2);return g};

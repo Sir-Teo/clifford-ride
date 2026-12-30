@@ -201,5 +201,6 @@ export function crossingTiles(crossings,{bays=[],items=[]},blocked){
   if(!batch.nv)return;
   const mesh=new T.Mesh(batch.geo(),warningMaterial());
   mesh.receiveShadow=true;
+  mesh.matrixAutoUpdate=false;
   return mesh;
 }

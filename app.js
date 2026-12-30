@@ -1722,7 +1722,7 @@ function doTurf(x,z){
 }
 const layer=(o,parts,near,far,cast,max)=>{
   o.bounds??=bandBounds(o.a);
-  const n=Math.min(o.n,max),ms=parts.map(([g,m])=>{const i=new T.InstancedMesh(g,m,n);i.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);i.frustumCulled=false;i.castShadow=!!cast;i.receiveShadow=true;i.count=0;S.add(i);return i});for(const i of ms.slice(1)){i.instanceMatrix=ms[0].instanceMatrix;i.instanceColor=ms[0].instanceColor}const l={o,ms,near,far,cast,max:n,instances:instanceView(o,ms,n,cast)};layers.push(l);return l};
+  const n=Math.min(o.n,max),ms=parts.map(([g,m])=>{const i=new T.InstancedMesh(g,m,n);i.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);i.frustumCulled=false;i.castShadow=!!cast;i.receiveShadow=true;i.matrixAutoUpdate=false;i.count=0;S.add(i);return i});for(const i of ms.slice(1)){i.instanceMatrix=ms[0].instanceMatrix;i.instanceColor=ms[0].instanceColor}const l={o,ms,near,far,cast,max:n,instances:instanceView(o,ms,n,cast)};layers.push(l);return l};
 performance.mark('L-cells');const q=compact?.44:touch?.7:1,HI=compact?21:75*q,MI=compact?78:300*q;
 // split one list of things into several, keeping every place and colour
 const split=(o,of,n)=>{const L=Array.from({length:n},()=>[]);for(let i=0;i<o.n;i++)L[of(o.a[i],i)].push(i);return L.map(ix=>{const p=mk(ix.map(i=>o.a[i]));ix.forEach((i,j)=>{p.m.set(o.m.subarray(i*16,i*16+16),j*16);p.c.set(o.c.subarray(i*3,i*3+3),j*3)});return p})};
@@ -1762,7 +1762,7 @@ S.onBeforeRender=(_renderer,_scene,camera)=>{
     if(bm!=='low')return;
   }
   treeView.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
-  sun.shadow.updateMatrices(sun);
+  if(R.shadowMap.autoUpdate||R.shadowMap.needsUpdate)sun.shadow.updateMatrices(sun);
   if(bm==='low'){
     // Low surveys share the near bands with the street. Keep off-screen
     // casters for the orbit light, including distant canopy tiles.
@@ -1777,7 +1777,8 @@ S.onBeforeRender=(_renderer,_scene,camera)=>{
   streetView.update(camera.userData.streetView||treeView,sun.shadow.getFrustum(),walls);
 };
 layer(by[2],TM.shrub,0,110*q,1,5000);
-layer(by[3],[[lamps.g,lamps.m],[lamps.k,lamps.h]],0,compact?155:650,1,3000);
+const lampLayer=layer(by[3],[[lamps.g,lamps.m],[lamps.k,lamps.h]],0,compact?155:650,1,3000);
+lampLayer.ms[1].castShadow=false;
 if(compact)layer(by[3],[[distantLamp(),lamps.m],[lamps.k,lamps.h]],155,650,0,3000);
 const CARS=(performance.mark('L-plants'),await vehicles);performance.mark('L-cars');
 // The air view can see more cars than the silhouette batch holds. Rank
@@ -1968,6 +1969,7 @@ for(const m of [...vbus,...vbw])trafficRange(m);
 for(const m of [...trafficBatches.map(b=>b.mesh),...vbus,...vbw]){
   m.castShadow=m.receiveShadow=true;
   m.frustumCulled=false;
+  m.matrixAutoUpdate=false;
   S.add(m);
 }
 const dodge=parkedAvoidance(thingH,gateLane),carAngles=new T.Euler();
@@ -2048,7 +2050,7 @@ performance.mark('L-life');
 const life=makeLife({sites,S,compact,camera:cam,sunDirection:sdir,touch:reduced,W,lift,advance,dodge,surf,veh,blocked,clearFoot,scoot:CARS,gates:GATES});
 // street signs at junctions
 const doSigns=streetSigns(S,W.roads,roadH,localStreetName,compact);
-if(compact)W.releaseTextureCopies(S);
+W.releaseTextureCopies(S);
 await step(96);
 // Third-person controls. The legacy street bookmark, map, and traffic
 // interfaces all use h=0 looking north. Movement is camera-relative.
@@ -3675,10 +3677,9 @@ function tick(dt,elapsed=dt){
     // A 5.2 km shadow depth range offsets the shadow by over two metres
     // at the normal bias setting. Bound the near views to the local block.
     const r=lk.d>1500?2000:lk.d>600?1100:lk.d<90?68:lk.d<140?125:500;
-    const g=r*.2,K=[r,Math.round(fx/g),Math.round(fz/g),time,gardenHash].join();
-    light(Math.round(fx/g)*g,Math.round(fz/g)*g,20,r,r<=125?560:5200);
+    const g=r*.2,gx=Math.round(fx/g),gz=Math.round(fz/g),K=r+','+gx+','+gz+','+time+','+gardenHash;
     R.shadowMap.autoUpdate=false;
-    if(K!==shK){shK=K;R.shadowMap.needsUpdate=true}
+    if(K!==shK){shK=K;light(gx*g,gz*g,20,r,r<=125?560:5200);R.shadowMap.needsUpdate=true}
   }
   lawn?.update(dt,mode==='ride'&&!driving.active&&!lens.active?player:null,wind.value,calm,
     Math.abs(fx-292)<135&&Math.abs(fz+153)<126);

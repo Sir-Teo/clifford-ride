@@ -1,5 +1,6 @@
 // Things fixed to house walls. Only drawn near the rider. +Z faces the street.
 import * as T from './lib/three.module.min.js';
+import {dropUploadedArray} from './static-storage.js';
 
 function build(){
   const P=[],N=[],C=[],I=[];
@@ -30,8 +31,9 @@ function build(){
   const done=()=>{
     const g=new T.BufferGeometry();
     for(const [name,values] of [['position',P],['normal',N],['color',C]])
-      g.setAttribute(name,new T.Float32BufferAttribute(values,3));
+      g.setAttribute(name,new T.Float32BufferAttribute(values,3).onUpload(dropUploadedArray));
     g.setIndex(I);
+    g.index.onUpload(dropUploadedArray);
     return g;
   };
   return {box,quad,disc,done};

@@ -3,6 +3,7 @@
 import * as T from './lib/three.module.min.js';
 import {beamShader,trafficLighting} from './traffic-lighting.js';
 import {spatialHash} from './navigation.js';
+import {releasePixels} from './texture-copies.js';
 
 export function lensPosition(lamp){
   return {x:lamp.x+1.5*Math.cos(lamp.s),z:lamp.z-1.5*Math.sin(lamp.s)};
@@ -72,6 +73,7 @@ export function streetLighting(lamps,box,ground,mats,lights,fixtures=[]){
   field.magFilter=T.LinearFilter;
   field.minFilter=T.LinearMipmapLinearFilter;
   field.generateMipmaps=true;
+  field.onUpdate=releasePixels;
   field.needsUpdate=true;
   const strength={value:0},traffic=trafficLighting();
   const transform=new T.Vector4(box[0],box[2],1/(box[1]-box[0]),1/(box[3]-box[2]));

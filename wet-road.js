@@ -1,4 +1,5 @@
 import * as T from './lib/three.module.min.js';
+import {releasePixels} from './texture-copies.js';
 
 // One tile for all surfaces. R holds a smooth, tileable depth field, GBA
 // seed individual impacts. The latter are read unfiltered at close range.
@@ -24,7 +25,7 @@ function rainField(){
   const map=new T.DataTexture(data,size,size);
   map.wrapS=map.wrapT=T.RepeatWrapping;
   map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;
-  map.generateMipmaps=true;map.needsUpdate=true;
+  map.generateMipmaps=true;map.onUpdate=releasePixels;map.needsUpdate=true;
   return map;
 }
 

@@ -122,6 +122,7 @@ export function zebraPaint(crossings){
   if(!batch.nv)return;
   const mesh=new T.Mesh(batch.geo(),zebraMaterial());
   mesh.receiveShadow=true;
+  mesh.matrixAutoUpdate=false;
   staticRange(mesh);
   return mesh;
 }

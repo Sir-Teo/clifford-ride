@@ -256,13 +256,15 @@ function bindRange(mesh,bounds,parts,count,reach=0){
   }
   // Almost all streets are already in world coordinates. Build the
   // six frustum planes once per camera pass, including shadow passes.
+  let staticId;
   function draw(renderer,scene,camera){
+    const isId=staticId??(mesh.matrixAutoUpdate?mesh.matrixWorld.equals(identity):(staticId=mesh.matrixWorld.equals(identity)));
     // Keep shadow and overview passes independent of the street lens.
-    eye=reach&&camera.isPerspectiveCamera&&camera.near<1&&mesh.matrixWorld.equals(identity)
+    eye=reach&&camera.isPerspectiveCamera&&camera.near<1&&isId
       ?camera.position:null;
     if(eye)limit=reach*Math.max(1,camera.projectionMatrix.elements[5]/1.5);
     const frame=renderer?.info?.render?.frame;
-    if(frame===undefined||!mesh.matrixWorld.equals(identity)){
+    if(frame===undefined||!isId){
       selected=-1;
       matrix.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(mesh.matrixWorld);
       return select(local.setFromProjectionMatrix(matrix));

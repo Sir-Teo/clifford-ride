@@ -4,6 +4,7 @@ import {campusGrade} from './campus-light.js';
 import {streetShade} from './street-sky.js';
 import {lakeMirror} from './lake-mirror.js';
 import {wetReflections} from './wet-reflections.js';
+import {releasePixels} from './texture-copies.js';
 import * as T from './lib/three.module.min.js';
 const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';
 export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
@@ -114,6 +115,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
     setStreetSky({data,width,height}){
       const tex=new T.DataTexture(data,width,height,T.RGFormat);
       tex.minFilter=tex.magFilter=T.LinearFilter;
+      tex.onUpdate=releasePixels;
       tex.needsUpdate=true;
       mOut.uniforms.streetSky.value=tex;
     },
