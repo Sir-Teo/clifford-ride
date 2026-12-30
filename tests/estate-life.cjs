@@ -47,6 +47,7 @@ const {join}=require('node:path');
         ['fifteenGate',77.4,-434.9,76.78,-428.58],
         ['yiyunRow',-1104,646,-1109.25,647],
         ['yiyunGate',-1050,644,-1054.95,644.87],
+        ['shanGate',-1187.55,-38.64,-1183.25,-40.52],
       ];
       const rows=[];
       for(const [area,x,z,X,Z] of poses){
@@ -104,7 +105,7 @@ const {join}=require('node:path');
           life.update(0,x,z,true,99,player,true);
           if(count())throw Error('Daytime group still present at night at '+area);
         }
-        if(['banshan','fifteenGate','yiyunGate','yiyunRow'].includes(area)){
+        if(['banshan','fifteenGate','yiyunGate','yiyunRow','shanGate'].includes(area)){
           life.update(0,x,z,true,99,player,true);
           if(crowd.some(o=>o.path.area===area&&o.visible))throw Error('Night at '+area);
         }
@@ -121,7 +122,7 @@ const {join}=require('node:path');
       console.log(quality,r);
       if(shot)writeFileSync(join(process.env.SHOTS,quality+'-'+r.area+'.jpg'),Buffer.from(shot,'base64'));
     }
-    const stationary={banshan:2,fifteenGate:2,yiyunRow:2,yiyunGate:1,plaza:2,tents:2,stop:3,northStop:1,seventh:2,twelfth:1,
+    const stationary={shanGate:1,banshan:2,fifteenGate:2,yiyunRow:2,yiyunGate:1,plaza:2,tents:2,stop:3,northStop:1,seventh:2,twelfth:1,
       yueStop:3,clubStop:2,firstStop:1};
     for(const {area,motion,cost,calls} of results){
       // Main camera only. Allow a little headroom over 3,492 and 25,576 triangles.

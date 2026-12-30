@@ -210,3 +210,21 @@ test('all five hillside cars sit on the terrace and the third stall is empty',()
     }
   }
 });
+
+test('club planting kerbs follow the slope but leave the boarding gap and zebra open',()=>{
+  const {P,nv}=mesh.plain;
+  const seen=[0,0,0];
+  for(let k=0;k<nv*3;k+=3){
+    const [x,y,z]=P.subarray(k,k+3),[d,t]=clubStation(x,z)??[];
+    if(!(d>695&&d<732&&t>6.64&&t<12.46)||Math.abs(y-ground(x,z)-.279)>.0001)continue;
+    if(t>12.24)seen[0]++;
+    else{
+      assert.ok(t<6.81&&d<722.28&&(d<714.29||d>718.78));
+      seen[d<715?1:2]++;
+    }
+  }
+  for(const n of seen)assert.ok(n>=20);
+  const [x,,z]=parts.find(([, , ,r,h])=>r===.279&&h===.628);
+  const [d,t]=clubStation(x,z);
+  assert.ok(d>718.79&&t+.279<6.648&&t-.279>5.95);
+});

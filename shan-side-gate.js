@@ -118,8 +118,8 @@ function shade({ground,wall,box,buf,lin}){
   function cloth(q,col){
     const [p,a,,b]=q,[u,v,w]=a.map((t,i)=>t-p[i]),[r,s,t]=b.map((t,i)=>t-p[i]);
     const n=[v*t-w*s,w*r-u*t,u*s-v*r],l=Math.hypot(...n);
+    // Shared plaster material already draws the underside.
     mesh.quad(...q,n.map(a=>a/l),uv,lin(col));
-    mesh.quad(...q.reverse(),n.map(a=>-a/l),uv,lin(col));
   }
   for(let i=0;i<6;i++){
     const a=i*Math.PI/3+.24,b=a+Math.PI/3;

@@ -39,6 +39,9 @@ export function cuiyiFifteenSite(D){
   // Keep each side of the original paired stair openings clear.
   const items=D.items.map(t=>{
     const [X,Z,k]=t;
+    // Tuck planting behind the corner bay, away from the doors.
+    if(k===2&&X===911&&(Z===-4345||Z===-4363))
+      return [Z===-4363?898:917,-4377,k,t[3]];
     if(X< -1210||X>929||k!==0&&k!==2||Z< -4344||Z> -4330)return t;
     let x=X/10;
     const trees=k===0;
@@ -55,9 +58,11 @@ export function cuiyiFifteenSite(D){
 }
 const north=[-98,-73.9,-45.8,-17.45,13.7,45.8,77.8];
 const south=[-102,-74.35,-46.15,-17.8,13.4,45.45,77.5];
-const left=-121,right=90;
+const left=-121,right=92.78;
 export function fifteenEdge(x){
   const bay=6.45-1.32*Math.min(1,Math.max(0,(x+22)/18));
+  // Wider, nose-in end bay just before the footway on 绿怡东路.
+  if(x>=88)return 5.13+Math.min(1,(x-88)/2)*(437.3+fifteenAxis(x)-5.13);
   // Jog around the last two treads at No. 25.
   return Math.min(bay,5.85+.44*Math.max(0,Math.abs(x+98)-1.6),2.34+Math.min(x-left,right-x)*1.1);
 }
@@ -79,6 +84,14 @@ export function cuiyiFifteen(W,compact){
   if(!compact)courtEntrances(W,fifteenAxis,fifteenEdge,597);
   fifteenSigns(W);
   courtShoulder(W,{left,right,axis:fifteenAxis,edge:fifteenEdge,north,drains:[-115.25,-82.4,-38,5.5,37.2,66.4,88.15]});
+  // White divider beside the hatch on the footway side of the bay.
+  const line=W.buf('plain',92.47,-435);
+  const point=(x,z)=>[x,W.ground(x,z)+.146,z];
+  for(let i=0;i<4;i++){
+    const z=-437.13+i*.85;
+    line.quad(point(92.42,z),point(92.42,z+.85),point(92.51,z+.85),point(92.51,z),
+      [0,1,0],[[0,0],[0,1],[1,1],[1,0]],[.81,.8,.74]);
+  }
   // South rail at the east opening. The usual box hedge needs 1.22 m
   // of garden depth. Here only 96 cm separate the tile and the kerb.
   for(const [a,b] of [[64.51,75.82],[79.18,89.93]])
@@ -101,6 +114,7 @@ function parking(){
     const west=x< -21;
     return {x,z:fifteenAxis(x)-(west?3.77:3.2),s:(west?-.99:-1.229)+.007*(i%3-1),k:4,parkModel,c};
   });
+  cars.push({x:91.28,z:-435.32,k:4,s:-2.95,cornerHatch:true,parkModel:4,c:[.067,.344,.748]});
   for(const [x,c] of [[73.64,black],[74.78,[.096,.114,.159]]]){
     cars.push({x,z:fifteenAxis(x)-3.86,k:5,s:-.12,c});
   }
@@ -134,7 +148,7 @@ function details({box,cyl,solid,ground}){
 // leave gaps opposite the gates and clear the paved strip and projections.
 function canopy(){
   return [-116.7,-109.4,-101.4,-90.1,-82.3,-69.5,-60.7,-51.4,-41.7,
-    -32.1,-22.5,-12.6,-2.6,7.2,18.9,28.7,37.1,42.3,53.2,61.6,70.9,81.6,89.76]
+    -32.1,-22.5,-12.6,-2.6,7.2,18.9,28.7,37.1,42.3,53.2,61.6,70.9,81.6,87.52]
     .map((x,i)=>({x,z:fifteenAxis(x)-fifteenEdge(x)-.49,k:0,s:.871+.073*(i%4),crown:1,
       azimuth:i*4.27,stretch:1.03+.051*(i%3),c:[.604,.682,.555]}));
 }

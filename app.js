@@ -1593,9 +1593,12 @@ performance.mark('I-stand');
 D.items=[];
 const types=Array.from({length:6},()=>[]);
 for(const item of items)types[item.k].push(item);
-// The former scenery pickup must not change model assignments in later rows.
-const pickup=types[4].findIndex(t=>t.vehicle==='coveredPickup');
-if(pickup>=0)types[4].push(types[4].splice(pickup,1)[0]);
+// Preserve earlier model assignments when adding the former scenery
+// pickup and the blue hatch at the corner of Fifteenth.
+for(const match of [t=>t.vehicle==='coveredPickup',t=>t.cornerHatch]){
+  const i=types[4].findIndex(match);
+  if(i>=0)types[4].push(types[4].splice(i,1)[0]);
+}
 // Keep the original paint sequence and make indices when removing a
 // redundant car where a generated row overlaps a perpendicular bay.
 let skipped=0;

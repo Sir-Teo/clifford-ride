@@ -1,3 +1,4 @@
+import {shanPeople} from '../shan-people.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
@@ -92,4 +93,22 @@ test('the white SUV, covered scooter and green two-wheeler fit behind the kerb o
       for(const [a,b] of walls)assert.ok(seg(X,Z,a,b)[0]>2.7);
     }
   }
+});
+
+test('the daytime attendant stands on the apron clear of the booth, shade and garden path',()=>{
+  shanPeople({},()=>assert.fail('No garden'));
+  const people=[];
+  shanPeople(W.D,(area,path)=>people.push({area,...path}));
+  assert.equal(people.length,1);
+  const {x,z,area,day,speed}=people[0];
+  assert.equal(area,'shanGate');
+  assert.ok(day&&speed===0);
+  check(x,z);
+  assert.ok(Math.abs(ground(x,z)+actual(x,z)-apronY(x,z,ground))<.01);
+  for(const [a,b] of walls)assert.ok(seg(x,z,a,b)[0]>.45);
+  for(const q of walk)for(const [X,Z] of q)assert.ok(Math.hypot(x-X,z-Z)>1.5);
+  const lids=buffers.laneIron;
+  for(const [i,width] of [.82,.98,.98].entries())
+    assert.ok(Math.abs(lids.P[i*12+6]-lids.P[i*12]-width)<.001);
+  assert.equal(buffers.plain.ni/3,6*(12*4+1)*2);
 });

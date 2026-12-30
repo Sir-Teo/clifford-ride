@@ -21,7 +21,7 @@ At [No. 25](hongfu-site.md), a [closer frame](https://map.baidu.com/@12616388.08
 
 At the east end the nearest south gate and the hump appear roughly 6.5° and 11° below the horizon. Given a camera height of about 2.4 m and the mapped gate at x 77.5, that places the hump near x 86. The model uses the nearest aligned strip at x 85.7. The original south kerb left only about 20 cm beside the apartment wall. The [fitted line](../cuiyi-fifteen.js) at z −431.8 leaves 2.2 m for that garden, a 4.6 m travel lane, a 2.83 m parking strip and about 2 m of garden on the north side. The strip widens to 4.15 m at the west end.
 
-Tree crowns obscure the middle of the street in the aerial. The archive supplies views from both ends. The arrangement of 31 cars, two scooters, the ironwork, repeated hood and grille details, tree positions, drains and bins are estimates. The model leaves open approaches to both rows of homes.
+Tree crowns obscure the middle of the street in the aerial. The archive supplies views from both ends. The arrangement of 32 cars, two scooters, the ironwork, repeated hood and grille details, tree positions, drains and bins are estimates. The model leaves open approaches to both rows of homes.
 
 [Tests](../tests/cuiyi-fifteen.test.mjs) cover the polygon, gate openings, garden walls, parking clearance, outside tyre support and agreement between modes. Browser rides on roads 8, 576, 577, 580 and 597 completed all 20 directions across both modes without retries.
 
@@ -36,3 +36,13 @@ Desktop Chromium and touch WebKit completed the 52.10 m return via the hump and 
 ## People at the bend
 
 The same May 2017 lower frame shows a pedestrian in bright pink. Two daytime neighbours now chat on the west side of the tiled apron. The conversation, second neighbour and positions are inferred. Both use the existing crowd animation and stand on the 144 mm tile surface, leaving the centre open.
+
+## Blue hatch at the east bend
+
+[Face the corner from 绿怡东路](../index.html#survey/99/-429/309/-16/72/2.32) or [start beside the door](../index.html#bike/92.9/-435.32/-1.57). The [red sedan and blue rear panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030939028679B&from=PC) continue into the [next tile with the front wheel, pale pier, white line and silver car](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800011705030939028679B&from=PC). The [south approach](https://mapsv0.bdimg.com/?qt=pdata&pos=2_5&z=4&sid=09004800011705030939010639B&from=PC) and [north approach](https://mapsv0.bdimg.com/?qt=pdata&pos=2_2&z=4&sid=09004800011705030939048879B&from=PC) help distinguish the turn from the angled row farther west.
+
+The May 2017 camera height and alignment are approximate. A rear wheel about 18.5° below the horizon suggests a range of roughly 7 m from a 2.4 m camera. The bay ends at the raised footway. The stock hatch is centred at (91.28, −435.32), slightly farther into the verge than the image estimate so its nose, tyres and rear bumper clear the fence and turn. The shrub row, stripe and kerb dimensions are inferred. The silver car farther around the bend would need a separate study of the through pavement.
+
+The [departure check](../tests/fifteen-drive.cjs) isolates the manoeuvre from passing traffic, enters through the east side, reverses around the corner, drives west across the hump and exits near x 65.31. Both desktop and touch profiles finished within a centimetre of the lane centre.
+
+At the corner camera, the compact view went from 354 draws and 577,486 triangles to 355 and 584,853. Full went from 735 and 2,571,778 to 736 and 2,579,133. The new car goes at the end of the parking list to keep the previous model assignments intact.

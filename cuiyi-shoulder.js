@@ -27,7 +27,7 @@ export function courtShoulder({buf,ground,lin,drawDrain},{left,right,axis,edge,s
   const P=(x,v,k)=>at(x,2.24+(v-2.24)*k/4,k?.13:.122);
   const face=(a,b,c,d)=>south?[a,b,c,d]:[a,d,c,b];
   for(let x=left;x<right;x+=.5){
-    const X=x+.5,a=edge(x),b=edge(X),z=axis(x)+(south?0:-4);
+    const X=Math.min(x+.5,right),a=edge(x),b=edge(X),z=axis(x)+(south?0:-4);
     const lane=buf('lane',x,z),curb=buf('plain',x,z);
     for(let j=0;j<4;j++){
       const q=face(P(x,a,j),P(x,a,j+1),P(X,b,j+1),P(X,b,j));

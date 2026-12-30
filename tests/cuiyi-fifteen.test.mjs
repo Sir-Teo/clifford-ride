@@ -79,7 +79,7 @@ test('the thirteen paired blocks include the street faces of all three eastern p
 
 test('each outside tyre rests on a poured slab and each parking envelope clears the rider',()=>{
   assert.deepEqual(cars,detailed);
-  assert.equal(cars.filter(a=>a.k===4).length,31);
+  assert.equal(cars.filter(a=>a.k===4).length,32);
   assert.equal(cars.filter(a=>a.k===5).length,2);
   assert.ok(!fifteenCut(40,-429.78,597)&&!fifteenCut(40,-435.01,599));
   assert.ok(!fifteenLift(-123,-433)&&!fifteenLift(95,-433));
@@ -153,4 +153,21 @@ test('daytime neighbours stand on the east gate tiles, clear of the centre and l
       assert.ok(onTile);
     }
   }
+});
+
+test('blue hatch clears the footway and the corner planting sits behind the end bay',()=>{
+  const end=cars.find(t=>t.k===4&&t.x>90);
+  assert.equal(end.parkModel,4);
+  assert.ok(end.c[2]>end.c[1]&&Math.cos(end.s)<-.95&&Math.sin(end.s)<0);
+  const shrubs=W.D.items.filter(([x,z,k])=>k===2&&x>=898&&x<=926&&z<=-4377&&z>=-4379);
+  assert.equal(new Set(shrubs.map(t=>t[0])).size,4);
+  for(const [x,z,k] of W.D.items)if(k<3&&x>=900&&x<927&&z< -4330)assert.ok(z< -4373);
+  for(const {mesh} of [compact,full]){
+    let east=-Infinity;
+    const {P,nv}=mesh.lane;
+    for(let i=0;i<3*nv;i+=3)if(P[i+2]<-434)east=Math.max(east,P[i]);
+    assert.ok(Math.abs(east-92.78)<.001);
+  }
+  assert.equal(fifteenLift(92.7,-435),.13);
+  assert.equal(fifteenLift(92.85,-435),0);
 });

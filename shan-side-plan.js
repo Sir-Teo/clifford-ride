@@ -66,10 +66,11 @@ export function paving({ground,buf,lin,surface}){
   fill(left[0],corner,rear,edge,4,11);
   fill(corner,east,rear,edge,12,11);
   fill(corner,east,edge,()=>south,12,9);
-  for(const [x,z] of [[-1189.13,-45.13],[-1187.86,-41.38],[-1186.19,-39.41]]){
+  // Broader, pale repairs on the pair in front of the booth.
+  for(const [x,z,r] of [[-1189.13,-45.13,.41],[-1187.86,-41.38,.49],[-1186.19,-39.41,.49]]){
     const p=(u,v)=>[x+u,apronY(x+u,z+v,ground)+.011,z+v];
-    buf('laneIron',x,z).quad(p(-.41,-.41),p(-.41,.41),p(.41,.41),p(.41,-.41),
-      [0,1,0],[[0,0],[0,1],[1,1],[1,0]],lin('#ded6ce'));
+    buf('laneIron',x,z).quad(p(-r,-r),p(-r,r),p(r,r),p(r,-r),
+      [0,1,0],[[0,0],[0,1],[1,1],[1,0]],lin(r>.41?'#fffaf2':'#ded6ce'));
   }
   // Two recessed inspection covers sit between the shade and the path.
   for(const [x,z] of [[-1184.62,-41.21],[-1182.94,-38.68]]){

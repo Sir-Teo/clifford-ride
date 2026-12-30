@@ -19,6 +19,10 @@ The [kerb plan](../club-parking.js) has seven rows, 30 slots and 29 parked cars.
 
 The [walk](../club-waiting.js) follows the bank for about 41 m with a 4.16 m landing at the zebra. Its widths, turn towards the shops, shrub and pin spacing and rail stripes are estimates. The blue board repeats the wording legible across the street. The small notices are represented by blocks of colour.
 
+[Face the boarding area](../index.html#survey/-1081.96/537.35/71/-9/73/1.78). Two adjacent tiles from the 3 May 2017 panorama show [a grey bin in front of the planted kerb](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800011705031025212759B&from=PC) and [long paving slabs in front of the hedge across the rear walk](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705031025212759B&from=PC). The model uses staggered joints and a low stone edge running down the bank. The 108 mm rise above the walk, slab sizes and extent of the rear edging are estimates.
+
+A 35.1 m walk from the shelter to the crossing and back passed in desktop Chrome and mobile WebKit. In this view the edging and joints added 394 and 360 triangles respectively, with unchanged draw counts.
+
 ## Where the drive opens out
 
 [Approach the side gate](../index.html#survey/-1070/575/71/-5/67/2.21), [look between the posts](../index.html#survey/-1062/575/53/-3/66/1.73) and [look back down the drive](../index.html#survey/-1052/569/270/-8/65/2.13). The gate and the path beside the iron fence are on the residential side of the main checkpoint. The envelope from x −1095 to −1037 and z 535 to 597 m is over 82 m inside the estate boundary.

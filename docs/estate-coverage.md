@@ -724,4 +724,12 @@ In addition to the [parallel departures](#pulling-out-of-parallel-spaces), the [
 
 ## Residential follow-up
 
-[倚云居](yiyun-street.md#metalwork-by-booth-129) has raised stone sills where the hillside hid the lower rails. [D区](dqu-evidence.md#thin-railings-on-compact-devices) has lighter compact railings. At the [绿怡十五街 bend](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030939028679B&from=PC) a light blue hatchback appears beyond the modelled row. Verify the extent of the parking slab, the hump at X 85.7 and car door clearance before adding a bay. The position along the street is uncertain.
+[倚云居](yiyun-street.md#metalwork-by-booth-129) has raised stone sills where the hillside hid the lower rails. [D区](dqu-evidence.md#thin-railings-on-compact-devices) has lighter compact railings.
+
+## Fifteenth Street and the hillside
+
+* The [blue hatch](cuiyi-fifteen.md#blue-hatch-at-the-east-bend) now has a paved bay at the turn. The approach, hump and westbound departure were checked in both profiles. The next silver car in the source remains unplaced.
+* [山泉居](shan-side-gate.md#at-the-booth) gained a daytime attendant and wider repairs around the two covers. The parasol now draws each two-sided panel once.
+* The [半山会所 boarding area](club-street.md) has staggered slab joints, planted edging and a bin clear of the new kerb. Both browser profiles completed the walk to the crossing and back.
+
+These changes add 397 gzip bytes to the packed app compared with 1174b71. They reuse existing textures and vehicles.

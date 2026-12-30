@@ -35,7 +35,27 @@ function walk(W,{strip,point,edge}){
     }
   }
   for(const [a,b,t] of [[692.27,708.53,10.34],[720.19,722.42,10.34],[726.58,732.97,10.34],
-    [694.073,732.97,12.246]])edge(a,t,b,t);
+    [694.073,695.1,12.246],[731.02,732.97,12.246]])edge(a,t,b,t);
+
+  // Baidu 4_14 and 4_15. Pale kerbs against the clipped beds, not
+  // across the open boarding strip. Close the gap behind the walk.
+  const rim=()=>.279;
+  for(const [a,b,l,r] of [[695.1,731.02,12.246,12.45],
+    [709.36,714.28,6.648,6.76],[718.79,722.27,6.648,6.805]]){
+    strip(a,b,l,r,rim(),'plain',[.392,.358,.321]);
+    edge(a,l,b,l,rim);
+    for(const d of [a,b])edge(d,l,d,r,rim);
+  }
+  // Narrow joints in the large grey slabs beneath the arch.
+  const joint=[.107,.096,.084];
+  for(let i=0;i<5;i++){
+    const t=6.689+i*.622;
+    strip(714.325,718.735,t,t+.026,.191,'plain',joint);
+  }
+  for(let j=0;j<4;j++)for(let i=0;i<4;i++){
+    const d=714.51+i*1.117+(j%2)*.5585,t=6.715+j*.622;
+    strip(d,d+.018,t,t+.596,.191,'plain',joint);
+  }
 }
 
 function notice(W,basis){
@@ -97,7 +117,7 @@ function verge(W,basis){
 }
 
 function litterBin(W,basis){
-  const {at,floor,solid,block}=basis(W,719.226,6.605),h=floor(0,0)+.012;
+  const {at,floor,solid,block}=basis(W,719.226,6.349),h=floor(0,0)+.012;
   W.cyl('metal',...at(0,0,h),.279,.628,'#626569',12,.236);
   W.cyl('metal',...at(0,0,h+.616),.31,.062,'#52575c',12);
   W.cyl('metal',...at(0,0,h+.674),.306,.242,'#777a79',12,.067);

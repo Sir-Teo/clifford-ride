@@ -1,3 +1,4 @@
+import {shanPeople} from './shan-people.js';
 import {yiyunPeople} from './yiyun-people.js';
 import {cuiyiPeople} from './cuiyi-people.js';
 import {banshanPeople} from './banshan-people.js';
@@ -51,5 +52,6 @@ export function estateWalkers(D,colour){
   banshanPeople(D,add);
   cuiyiPeople(D,add);
   yiyunPeople(D,add);
+  shanPeople(D,add);
   return residents;
 }
