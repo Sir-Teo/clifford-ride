@@ -240,3 +240,15 @@ test('the last north landing on 八街 follows the narrow offset walk and road b
     assert.ok(Math.abs(nineLift(x,edge-.5)-.0925)<1e-6);
   }
 });
+
+test('Second Street markers clear the drive and the cabinet rod sits at the east corner',()=>{
+  for(const {boxes,solids} of [compact,full]){
+    const [x,z,w,d]=solids.find(([x,z])=>x< -118&&z>11.5&&z<11.7);
+    assert.ok(x+w/2< -116&&z+d/2<12);
+    const [u,v]=trayHome(-113.22,12.51);
+    assert.ok(Math.hypot(x-u,z-v)>1.6);
+    assert.ok(boxes.some(([m,x,,z,w,h])=>m==='metal'&&x> -106.6&&x< -106.45&&z>9&&z<9.2&&w<.05&&h>1.4));
+    assert.equal(boxes.filter(([m,x,,z,w,h])=>m==='metal'&&Math.abs(x+107.8)<.5&&
+      Math.abs(z-9.314)<.001&&w>.15&&h<.2).length,4);
+  }
+});

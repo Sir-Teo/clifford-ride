@@ -1,5 +1,6 @@
 // The two white buildings near 二十五街 and the verges down to 一街.
 // Coordinates and evidence in docs/lakeview-east.md.
+import {hujingStrip} from './hujing-shelter.js';
 import {fifteenCorner} from './hujing-fifteen.js';
 import {eastRoofs} from './lakeview-east-plan.js';
 import {lakeviewCrosswalks} from './lakeview-crosswalks.js';
@@ -319,4 +320,8 @@ export function lakeviewEast(W,compact){
   lakeviewCrosswalks(W);
   firstStreet(W);
   fifteenCorner(W,compact);
+  // The rubber strip is just beyond the bins, across 十二街 only.
+  const lane=W.roads[667];
+  if(lane?.n==='湖景十二街'&&lane.p.at(-1)?.join()==='116.5,512.3')
+    hujingStrip(W,lane,106.92);
 }

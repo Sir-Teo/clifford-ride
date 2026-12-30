@@ -102,3 +102,20 @@ test('fine paving follows the wheel surface, and trees, chain posts and screen l
   assert.equal(boxes.filter(([m])=>m==='foyer').length,1);
   for(const q of Object.values(cells))assert.ok(q.P.every(Number.isFinite)&&q.nv>0);
 });
+
+test('both paving outlines follow the entrance slope without a raised collision edge',()=>{
+  const q=cells.plain;
+  for(const [x,z] of [[107.74,-13.28],[111.31,-12.45]]){
+    let count=0;
+    for(let i=0;i<q.nv;i++){
+      const [u,h,v]=q.P.subarray(3*i,3*i+3);
+      const d=Math.max(Math.abs(u-x),Math.abs(v-z));
+      if(d>.42)continue;
+      assert.ok(d>.36);
+      close(h,cascadeFloor(u,v)+.005);
+      assert.ok(clearance(u,v)>.5);
+      count++;
+    }
+    assert.equal(count,16);
+  }
+});

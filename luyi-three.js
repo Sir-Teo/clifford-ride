@@ -58,7 +58,7 @@ const finish=(x,two)=>two.axis(x)-2.3;
 export function thirdLift(x,z,two,three){
   return x>=-116&&x<=-111&&z>=start(x,three)&&z<=finish(x,two)?.114:0;
 }
-function westDrive({ground,buf,lin,box},two,three){
+function westDrive({ground,buf,lin,box,cyl,solid},two,three){
   const slab=buf('lane',-113.5,0),stone=lin('#c9cbd1');
   const pt=(x,j)=>{
     const a=start(x,three)-.088,b=finish(x,two)+.112,z=a+(b-a)*j/50;
@@ -75,6 +75,16 @@ function westDrive({ground,buf,lin,box},two,three){
       box('plain',x,ground(x,z)-.137,z,.153,.327,(b-a)/n,'#bab3a2');
     }
   }
+  // Two markers at the bed tip, tucked west of the drive and north
+  // of the pedestrian approach to the tangerine trays.
+  const post=-118.94,tip=11.59,base=ground(post,tip)-.012;
+  const dark='#25262a';
+  cyl('metal',post,base,tip,.102,.077,dark,8);
+  for(let j=0;j<6;j++)cyl('metal',post,base+.074+j*.102,tip,.058,.102,j%2?dark:'#e5ae33',8);
+  const cone=post+.407;
+  box('plain',cone,base-.012,tip,.357,.079,.357,dark,.14);
+  cyl('plain',cone,base+.061,tip,.153,.684,dark,8,.036);
+  solid(post+.219,tip,.748,.357);
   // Curved clipped bed along the avenue side of the drive.
   for(let j=0;j<=39;j++){
     const u=j/39,a=Math.PI*u,x=-118.95+2.137*Math.sin(a),z=-11.38+22.33*u;
@@ -89,7 +99,15 @@ function cabinet({box,ground,solid}){
   box('plain',x,y-.223,z,2.84,.462,2.438,'#9f9f93');
   box('white',x,y+.225,z,2.592,2.69,2.213,cream);
   box('white',x,y+2.857,z,2.752,.201,2.365,'#c8c9be');
-  box('metal',x-1.267,y+2.95,z+.91,.035,.972,.035,'#b7bdb5');
+  // The thin capped rod is on the right edge looking northeast.
+  box('metal',x+1.267,y+2.95,z+.91,.035,1.486,.035,'#b7bdb5');
+  box('metal',x+1.267,y+4.39,z+.91,.071,.038,.071,'#94998e');
+  // Preserve the relative sizes of the cabinet tags. Their text is unreadable.
+  for(const [dx,h,w,H] of [[-.341,2.58,.23,.078],[-.324,2.16,.282,.12],
+      [.268,2.13,.167,.169],[.252,1.592,.391,.119]]){
+    box('metal',x+dx,y+h,z+1.154,w,H,.028,'#9c9b8d');
+    box('metal',x+dx,y+h+H*.29,z+1.171,w*.74,H*.42,.019,'#474948');
+  }
   for(const side of [-1,1]){
     const a=x+.624*side;
     box('metal',a,y+.327,z+1.108,1.228,2.447,.038,'#8b8a7b');

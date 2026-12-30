@@ -16,6 +16,10 @@ The links identify Baidu street panoramas dated **2 May 2017**. Each row lists g
 
 The recorded camera tracks run roughly 4 m south of the game centreline on 258, 1–2 m south on 709 and 7 m south on road 4. The match uses the visible building rhythm and intersections. These offsets do not establish a change in the actual road alignment.
 
+## The right bay at 1348
+
+In the [front view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800121705021645392609B&from=PC) and [the next tile](https://mapsv0.bdimg.com/?qt=pdata&pos=3_9&z=5&sid=09004800121705021645392609B&from=PC), the white rectangular window sits inside the round opening. A folding silver rack crosses it. The [neighbouring angle](https://mapsv0.bdimg.com/?qt=pdata&pos=3_6&z=5&sid=09004800121705021645418729B&from=PC) separates the rack from the window and shows both lanterns hanging from a canopy beyond the curved sill. The [street view in the game](../index.html#survey/1092.35/-4.9/0/30/59/2.4) uses estimated heights, bar counts and canopy depth. The uprights follow the existing garden fence. These details represent May 2017.
+
 ## What the game estimates
 
 - The [site filter](../dqu-park.js) checks the record, outline, entrance and street for each section. The original footprints remain in place. The [paired arches](../dqu-arches.js) and [individual alterations](../dqu-park-front.js) use a 3.10 m floor interval and 10.03 m total height including the parapet. Room depths, grille patterns, fabrics, plant varieties, cladding and hidden rear elevations are estimates.

@@ -54,6 +54,33 @@ function hangingLight(f,s,y,d){
     }
   }
 }
+// 1348, right bay only. The adjacent panorama separates the folding
+// silver stand on the canopy from the white window behind it.
+function dryingStand(f,s,y,rail){
+  const {point,emit,beam,flat,n,pane}=f;
+  const h=y+3.066,d=2.42,l=s-1.77,r=s+1.77;
+  flat(l,r,h,1.35,d,pale);
+  flat(l,r,h-.034,1.35,d,[.49,.46,.39],false);
+  beam(l,r,h-.071,h+.007,d-.06,d,steel,'metal');
+  for(const u of [l,s-.59,s+.59,r])
+    beam(u-.024,u+.024,h-.097,h-.034,1.34,d,steel,'metal');
+  for(const u of [l+.13,r-.13])
+    beam(u-.028,u+.028,y-.46,h-.048,rail-.028,rail+.028,steel,'metal');
+  for(const k of [-1,1])hangingLight(f,s+k*1.28,h-.397,d-.099);
+  const top=h+1.32;
+  for(const z of [1.55,2.12]){
+    for(const k of [-1,1]){
+      const a=s+k*.39,b=s-k*.39;
+      emit('metal',point(a-.017,h,z),point(a+.017,h,z),point(b+.017,top,z),point(b-.017,top,z),n,white,uv);
+    }
+    beam(s-1,s+1,top,top+.028,z-.014,z+.014,white,'metal');
+  }
+  for(let i=-5;i<=5;i++)flat(s+i*.196-.013,s+i*.196+.013,top+.015,1.55,2.12,white,false,'metal');
+  // The rectangular inset has two leaves within the arched reveal.
+  for(const u of [s-1,s,s+1])pane(u-.052,u+.052,y+4.33,y+5.98,.855,white,'metal');
+  for(const t of [4.31,5.92])pane(s-1.052,s+1.052,y+t,y+t+.087,.862,white,'metal');
+}
+
 function spinner({beam,emit,point,n},s,y,d){
   beam(s-.014,s+.014,y-.97,y+.05,d-.018,d+.018,steel,'metal');
   const colors=[[.899,.087,.117],[.101,.29,.81],[.16,.779,.645],
@@ -116,7 +143,7 @@ export function parkAlterations(f,e,site,env,sign){
     for(const z of [.267,2.47])beam(l,r,y+z,y+z+.058,d-.026,d+.035,white,'metal');
     flat(l,r,h,0,d+.167,pale);
     beam(l,r,h-.039,h+.026,d+.141,d+.196,steel,'metal');
-    if(q.lanterns)for(const k of [-1,1])hangingLight(f,mid+1.19*k,h-.329,d+.159);
+    if(q.lanterns)dryingStand(f,mid,y,site.door.gardenDepth-.64);
   }
   if(q.pinwheel)spinner(f,mid+.59,y+1.747,site.door.gardenDepth-.483);
 }

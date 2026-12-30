@@ -137,10 +137,15 @@ export function lakeviewVerge(e){
     solid(X-.71,start+(n-1)/2,2.15,n);
   }
   hydrant(e,111.54,507.34,.255);
-  for(const [i,c] of ['#1e5387','#38574e'].entries()){
+  // May 2017, 09004800011705030935327229B tile 4_7. The two
+  // hinged lids match their bins. Both fronts face the lane.
+  for(const [i,c] of ['#3d5c8a','#164988'].entries()){
     const x=110.84-i*.66,z=507.26,y=ground(x,z)+.15;
-    box('plain',x,y,z,.57,.8,.61,c);
-    box('metal',x,y+.8,z,.61,.075,.68,iron);
+    box('plain',x,y,z,.54,.81,.57,c);
+    box('metal',x,y+.79,z,.606,.064,.646,c);
+    box('metal',x,y+.854,z,.45,.034,.51,i?'#245492':'#54739b');
+    box('metal',x,y+.421,z+.287,.29,.283,.012,i?'#205294':'#294876');
+    for(const d of [-1,1])box('metal',x+d*.246,y-.026,z-.232,.078,.15,.15,iron);
     solid(x,z,.56,.61);
   }
 }

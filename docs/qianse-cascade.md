@@ -21,3 +21,9 @@ The exact shape of the shelves, the individual stones, the seven chain posts, pl
 The upper level sits 4.2 m above the central path in the game. The 24 steps, eight seating tiers, protected return and planted rear wall are a fit to the visible profile. Foliage hides the back and the length of the paths beyond the opening.
 
 [The geometry tests](../tests/qianse-cascade.test.mjs) check all 24 tread heights, the approach paving, barrier and planting clearances and the existing zebra. In local Chromium runs the bike followed six garden lines in both directions at three offsets per line in each graphics mode. The 72 garden passes and 72 street passes finished without retries. The street checks covered the adjoining stretch of 580, 586, 588, 640, 643 and 644.
+
+## West entrance paving
+
+[Look down from the pavement](../index.html#survey/105.13/-12.49/90/-18/81/1.72). The [centre panorama](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705030937492379B&from=PC) shows two square outlines with paving continuing through the centres. One lies near the car and one near the chain. The [north angle](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705030937506329B&from=PC) and [opposite wall end](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030937492379B&from=PC) show narrow pale strips running down the tile. Their function, spacing and sizes remain uncertain. The model follows the sloped paving with eight flat strips and leaves the crossing width unchanged.
+
+The [walk check](../tests/qianse-cascade-walk.cjs) starts on the pavement, passes the first outline and crosses the second, turns towards the stair, passes behind the panel and retraces the route to the street.

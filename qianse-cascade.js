@@ -19,6 +19,20 @@ export function cascadeFloor(x,z){
 
 const cream='#d8cbb5',ivory='#ebe3d2',iron='#333d39',ochre='#a67e55';
 function approach({buf}){
+  // Two dark outlines in the tile field, seen from road 580. Keep
+  // the tile grid through their centres and follow the west crossfall.
+  const joints=buf('plain',110,-12);
+  for(const [x,z] of [[107.74,-13.28],[111.31,-12.45]]){
+    const strip=(a,b,c,d)=>{
+      const p=(u,v)=>[x+u,level(x+u,z+v)+.005,z+v];
+      joints.quad(p(a,b),p(a,d),p(c,d),p(c,b),[0,1,0],
+        [[0,0],[0,1],[1,1],[1,0]],[.105,.091,.074]);
+    };
+    for(const s of [-.406,.38]){
+      strip(s,-.406,s+.026,.406);
+      strip(-.38,s-.008,.38,s+.034);
+    }
+  }
   // Clip the long southern and northern returns where they meet the grass.
   const q=buf('pave',110,-12);
   for(const [x,X,z,Z] of apron){

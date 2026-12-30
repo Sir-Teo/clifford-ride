@@ -2,6 +2,15 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## Residential approaches and the west garden wall
+
+* At [千色园](qianse-cascade.md#west-entrance-paving), two square joints cross the slope below the cascade. The 76.68 m out-and-back test covers the pavement, stair and raised walk behind the panel.
+* [绿怡二街](luyi-three.md) has two drive markers and a corrected cabinet mast. The walk to Third Street and back covered 66 m.
+* [湖景十二街](lakeview-east.md) has two blue bins beside the black and yellow strip. The 44 m test passes the pair on foot.
+* At [D区 1348](dqu-park.md), the right canopy has a folding rack above the lanterns. The frontage added 152 triangles and no calls in the two tested views.
+
+The corrections use May 2017 Baidu views. The linked notes distinguish visible details from estimated dimensions. Both browser profiles completed the walks and the offline car swap. Gzipped app code grew by 941 bytes relative to 0da3087.
+
 ## People at the school, shops and shelters
 
 * Seven daytime figures use the 小广场 paving and the court beside the two sports shelters. The [graduation film at 02:00](https://www.bilibili.com/video/BV1w4411K7jb/?t=120) and [sports day at 05:02](https://www.bilibili.com/video/BV1CJ41127ms/?t=302) inform the settings. The [school notes](international-wing.md) cover the programme and doorways.

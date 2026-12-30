@@ -60,11 +60,18 @@ for(const compact of [true,false])test((compact?'compact':'full')+' entrances, h
       assert.ok(seg(X,Z,a,b)[0]>=edge,[X,Z,r.i].join());
     }
   }
+  const lane=W.roads[667];
+  let crest=0;
   for(let i=0;i<buf.nv;i++){
     const [x,y,z]=buf.P.slice(3*i,3*i+3);
     inside(x,z);
     assert.ok(Number.isFinite(y));
+    if(Math.abs(x-106.92)<.19&&Math.abs(z-512.31)<3){
+      assert.ok(seg(x,z,...lane.p)[0]<lane.w/2-.1);
+      crest=Math.max(crest,y-W.ground(x,z)-W.roadY(lane.c));
+    }
   }
+  assert.ok(Math.abs(crest-.03)<.0001);
 });
 
 test('parallel cars fit between junctions, crossings, speed tables and the two garden paths',()=>{

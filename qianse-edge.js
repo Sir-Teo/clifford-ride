@@ -167,6 +167,12 @@ export function gardenWall(W){
       if(a!==-417.8&&a!==northBay[0])box('pave',x,ground(x,mid)-.13,mid,off,.325,b-a,[1.29,1.21,1.07]);
     }
   }
+  // Pale narrow returns over the coping on both sides of the cascade.
+  for(const z of [-15.49,-8.38]){
+    const x=eastKerb(z),y=ground(x,z);
+    box('plain',x-.023,y+.14,z,.029,1.244,.034,'#ece8da');
+    box('plain',x+.12,y+1.377,z,.315,.026,.034,'#ece8da');
+  }
   for(const z of clusters)gardenLantern(W,z);
   for(const z of bins)refuse(W,z);
   latticeEntrance(W);
