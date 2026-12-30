@@ -28,3 +28,9 @@ export function curveOffset(d,dir,bus,o){
   const row=bus?.5-.24*taper((d-185)/8):.49;
   return outer+(row-outer)*taper((d-177)/7)+(1.76-row)*taper((d-211)/10);
 }
+
+// Surveyed parking is already included in the coach line through the
+// diagonal bays. Keep checking for vehicles reparked by the player.
+export function fittedParking({r,d,dir,bus}){
+  return r.i===455||r.i===458&&(r.len-d<9||bus&&dir===1&&d>143&&d<172);
+}

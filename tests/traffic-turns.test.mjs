@@ -165,3 +165,18 @@ test('the east fountain entrance stays on one curve through the loop seam',()=>{
     assert.equal(f.bend,null);
   }
 });
+
+test('internal bends slow through traffic without rerolling the next junction',()=>{
+  for(const [i,k] of [[461,1],[461,9],[458,8],[437,5],[687,4]]){
+    const r=W.roads[i],at=r.L[k];
+    for(const bus of [false,true]){
+      const plan={r,dir:1,exit:r.len,side:0},f={r,bus,dir:1,plan};
+      const limit=d=>turnSpeed(Object.assign(f,{d}),advance,()=>assert.fail('rerolled'));
+      assert.ok(limit(at-12)>limit(at-5));
+      assert.equal(limit(at),bus?3.1:3.8);
+      assert.equal(limit(at+5),limit(at));
+      assert.ok(limit(at+11)>limit(at));
+      assert.equal(f.plan,plan);
+    }
+  }
+});

@@ -42,7 +42,9 @@ async function check(p,quality){
         else if(z===209.3)plan=[[13,rev,0],[14,rev,-1],[11,0,1],[31,go,1],[40,go,0],[11,0,0]];
       }else if(id===458){
         if(z===297.1||z===201.4)plan=[[18,go,0],[37,go,1],[17,go,0],[11,0,0]];
-        if(z===149.4)plan=[[14,rev,0],[31,rev,1],[11,0,-1],[7,go,-1],[40,go,0],[11,0,0]];
+        // The middle diagonal bay sits 40 cm deeper than the first.
+        if(z===149.4||Math.hypot(x+620.184,z-151.455)<.001)
+          plan=[[14,rev,0],[31,rev,1],[11,0,-1],[7,go,-1],[40,go,0],[11,0,0]];
         if(z===308.7)plan=[[30,rev,0],[14,rev,1],[11,0,-1],[27,go,-1],[40,go,0],[11,0,0]];
       }
       if(!plan)continue;
@@ -79,7 +81,7 @@ async function check(p,quality){
   },northWest);
   console.log(report);
   assert.equal(report.quality,quality);
-  assert.deepEqual(report.counts,{455:17,457:12,458:4});
+  assert.deepEqual(report.counts,{455:17,457:12,458:5});
   assert.equal(report.gl,0);
 }
 module.exports=check;

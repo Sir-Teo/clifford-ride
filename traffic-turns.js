@@ -77,6 +77,21 @@ export function resetTurns(f){
   f.indicating=0;
 }
 
+// These five internal survey vertices have no junction decision. Start
+// braking as for a signalled turn and let the rear clear before accelerating.
+function bendLimit({r,d,bus}){
+  let distance;
+  switch(r.i){
+    case 461:distance=Math.min(Math.abs(d-r.L[1]),Math.abs(d-r.L[9]));break;
+    case 458:distance=Math.abs(d-r.L[8]);break;
+    case 437:distance=Math.abs(d-r.L[5]);break;
+    case 687:distance=Math.abs(d-r.L[4]);break;
+    default:return Infinity;
+  }
+  // Beyond this distance even the fastest traffic is below the envelope.
+  return distance<28?Math.sqrt((bus?3.1:3.8)**2+4.2*Math.max(0,distance-5)):Infinity;
+}
+
 // Speeds and distances are in metres and seconds. Allow a longer
 // approach for a bus, and coast into the turn before its centre line.
 export function turnSpeed(f,advance,random){
@@ -85,10 +100,11 @@ export function turnSpeed(f,advance,random){
     f.plan=prepare(f,advance,random);
   const {exit,side,approach}=f.plan;
   if(f.turn)return f.turn.approach;
-  if(!side)return Infinity;
+  const corner=bendLimit(f);
+  if(!side)return corner;
   const d=(exit-f.d)*f.dir;
   const lead=f.plan.fuyiReturn?f.plan.before:f.bus?6:3.8;
-  return Math.sqrt(approach**2+4.2*Math.max(0,d-lead));
+  return Math.min(corner,Math.sqrt(approach**2+4.2*Math.max(0,d-lead)));
 }
 
 export function travel(f,metres,advance,random){

@@ -9,6 +9,7 @@ require('../tests/drive-fixture.cjs')('bike/-492/795/3.14',[async(p,quality)=>{
     const {roads,at,inside,pts,D}=await import('./world.js');
     const {roadFollower}=await import('./follower.js');
     const {motorRoad,turnSpeed,travel}=await import('./traffic-turns.js');
+    const {fittedParking}=await import('./curve458.js');
     const {canReverse}=await import('./road-direction.js');
     const {laneTarget}=await import('./junction-path.js');
     const {laneOffset,dodge,eastParkingShift,thingH}=ride;
@@ -37,8 +38,8 @@ require('../tests/drive-fixture.cjs')('bike/-492/795/3.14',[async(p,quality)=>{
               if(!travel(f,f.v*.05,advance,straight)||f.r!==r||f.dir!==dir||(f.d-d)*dir>10)break;
               const [lx,lz,tx,tz,cx,cz]=laneTarget(f,laneOffset);
               const shift=D.luyiEastCars&&r.i===580?eastParkingShift(cz,dir,bus):0;
-              const ring=r.i===455||r.i===458&&r.len-f.d<9;
-              const [X,Z]=dodge(lx+tz*shift,lz-tx*shift,tx,tz,cx,cz,bus?2.4:2.05,6.5,ring);
+              const fitted=fittedParking(f);
+              const [X,Z]=dodge(lx+tz*shift,lz-tx*shift,tx,tz,cx,cz,bus?2.4:2.05,6.5,fitted);
               const h=Math.atan2(tx,tz),prev=f.h;
               if(prev==null){f.x=X;f.z=Z;f.h=h;continue}
               const dx=(X-f.x)*k,dz=(Z-f.z)*k;

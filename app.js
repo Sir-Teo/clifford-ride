@@ -1,5 +1,6 @@
 import {tianhuCurveBay} from './tianhu-curve.js';
-import {curveBay} from './curve458.js';
+import {haiqingYield} from './haiqing-merge.js';
+import {curveBay,fittedParking} from './curve458.js';
 import {breezeBay} from './breeze-bays.js';
 import {tianhuParking,tianhuBayLift} from './tianhu-parking.js';
 import {westernLaneBay} from './western-lane-bays.js';
@@ -1993,7 +1994,11 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batc
         if(along>0 && along<18 && (crossingAhead(f,player,fx,fz) || Math.abs(dx*fz-dz*fx)<1.9))
           lim=Math.min(lim,Math.max(0,(along-(f.bus?8:6))*.8));
       }
-      for(const o of veh)if(o!==f && o.x!=null)lim=Math.min(lim,queueSpeed(f,o,fx,fz,water));
+      const merge=f.r.i===459?f.r.len-f.d<40:f.r.i===458&&f.dir<0&&f.d<40;
+      for(const o of veh)if(o!==f&&o.x!=null){
+        lim=Math.min(lim,queueSpeed(f,o,fx,fz,water));
+        if(merge)lim=Math.min(lim,haiqingYield(f,o));
+      }
       if(driving.actor)lim=Math.min(lim,driving.speedLimit(f,fx,fz,water));
     }
     // Keep the signal visible through brief changes of target speed and
@@ -2008,10 +2013,8 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batc
     const previousX=f.x,previousZ=f.z;
     const [lx,lz,tx,tz,cx,cz]=laneTarget(f,laneOffset);
     const shift=D.luyiEastCars&&f.r.i===580?eastParkingShift(cz,f.dir,f.bus):0;
-    // The fountain ring already follows the radial parking line.
-    // Only cars left by the player can obstruct that fitted path.
-    const ring=f.r.i===455||f.r.i===458&&f.r.len-f.d<9;
-    const [X,Z]=dodge(lx+tz*shift,lz-tx*shift,tx,tz,cx,cz,f.bus?2.4:2.05,6.5,ring);
+    const fitted=fittedParking(f);
+    const [X,Z]=dodge(lx+tz*shift,lz-tx*shift,tx,tz,cx,cz,f.bus?2.4:2.05,6.5,fitted);
     const k=f.x==null?1:1-Math.exp(-dt*5);
     f.x=k===1?X:f.x+(X-f.x)*k;
     f.z=k===1?Z:f.z+(Z-f.z)*k;
