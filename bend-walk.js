@@ -1,3 +1,4 @@
+import {onOuterWalk} from './outer-walk.js';
 import {onFuyiWalk} from './fuyi-walk.js';
 import {courtTurns,sharedRows,streetRuns} from './court-walk.js';
 import {rowTurns,avenueTurns,ovalTurns,qingyiTurns} from './lane498-walk.js';
@@ -119,6 +120,11 @@ export function advanceBend(o,step,roads,random){
   }
   // Follow the outer pavement past side streets. The vehicle nodes
   // lead across the median or outside the surveyed estate.
+  if(!o.plan&&(i===474||i===567)){
+    if(onOuterWalk(i,next))o.d=next;
+    else o.dir=-dir;
+    return true;
+  }
   if(!o.plan&&(i===649||i===224)){
     if(onFuyiWalk(i,next))o.d=next;
     else o.dir=-dir;

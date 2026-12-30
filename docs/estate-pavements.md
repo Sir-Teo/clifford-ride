@@ -87,3 +87,11 @@ Projecting the existing lines onto the outer pavement gave ten candidate turns w
 | 649 | 461 | 6.492, 5.546 | 994.321, 984.291 |
 | 224 | 6 | 241.980, 241.950 | 755.518, 743.338 |
 | 224 | 67 | 300.477, 300.589 | 1427.038, 1437.041 |
+
+## Qifu 113 at the tunnel and the western exit
+
+On [耀福街](yaofu.md), use stations 18–619 on both sides, moving to 5.25 m from the centre through the portal walls. On [绿怡南路](kornville-lane.md), both directions use the clear side at stations 6–849. The shoulder narrows from 4.375 to 2.5 m. The bend near station 208 needs a 13 m transition for the outside line. The limits leave room for talking pairs and avoid abrupt changes in ground height. These are estimates fitted to the game. They leave the vehicle routes unchanged.
+
+The survey in both browsers returned 299,784 placements on 295 roads, including 3,376 on 474 and 2,408 on 567. Neither road had any flags. Estate totals fell from 792 to 270 obstruction flags and from 88 to 86 exterior placements, with zero missing placements. The sample excludes intervals removed from the spawning pool.
+
+The [player](../tests/outer-pavements.cjs) covered 859.46 m on the western lane and 588.08 and 614.20 m along the two tunnel walls. Maximum vertical step was 11 cm. The [moving test](../tests/bend-walk.cjs) checks 0.96 and 1.45 m/s in both directions. The [pair sweep](../tests/luyi-east-people.cjs) uses 1.4 m/s on these roads. Forcing a centreline speed of 2 m/s through the outside bend exceeds the follower's 2 m/s cap and causes a reset near station 475. The ordinary walking speed tops out at 1.45 m/s.

@@ -10,17 +10,17 @@ W.setData(data);
 W.prepRoads();
 const road=W.roads[567];
 function build(compact){
-  const boxes=[],solids=[],signs=[],words=[],walls=[],mats={},night=[],buffers={};
+  const boxes=[],cylinders=[],solids=[],signs=[],words=[],walls=[],mats={},night=[],buffers={};
   const grad=()=>({addColorStop(){}});
-  const g={fillText:t=>words.push(t),save(){},restore(){},translate(){},rotate(){},scale(){},
+  const g={strokeText(){},fillText:t=>words.push(t),save(){},restore(){},translate(){},rotate(){},scale(){},
     fill(){},fillRect(){},stroke(){},beginPath(){},closePath(){},lineTo(){},moveTo(){},
     roundRect(){},ellipse(){},quadraticCurveTo(){},createRadialGradient:grad,createLinearGradient:grad};
   const site={roads:W.roads,ground:W.ground,mats,night,walls,lin:W.lin,rng:W.rng,
-    cv:(w,h)=>[{w,h},g],tx:c=>c,cyl(){},buf:m=>buffers[m]??=new W.Buf(),
+    cv:(w,h)=>[{w,h},g],tx:c=>c,cyl:(...args)=>cylinders.push(args),buf:m=>buffers[m]??=new W.Buf(),
     box:(...box)=>boxes.push(box),solid:(...q)=>solids.push(q),
     sign:(...p)=>{signs.push(p);p[7].draw?.(g,1100,240)}};
   const items=makeYaofu(compact?northernSite(site):site);
-  return {boxes,solids,signs,words,walls,mats,night,buffers,items};
+  return {boxes,cylinders,solids,signs,words,walls,mats,night,buffers,items};
 }
 
 function distance(road,x,z){
@@ -35,6 +35,15 @@ function distance(road,x,z){
 
 for(const compact of [true,false]){
   const scene=build(compact),name=compact?'compact':'full';
+  test(name+' · southwest direction board and service fittings stay on the verge',()=>{
+    assert.ok(scene.words.includes('洗车'));
+    assert.ok(scene.words.includes('←  向前80米'));
+    for(const color of ['#c32d25','#565853']){
+      const [m,x,,z,r]=scene.cylinders.find(c=>c[6]===color);
+      assert.equal(m,'plain');
+      assert.ok(distance(road,x,z)-r>6);
+    }
+  });
   test(name+' · both portals and all 89 m of the sidewalk remain open',()=>{
     const {items,walls,mats,boxes,buffers,words,signs}=scene;
     assert.equal(mats.yaofuPaint.map.w,compact?512:1024);

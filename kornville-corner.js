@@ -101,6 +101,21 @@ function grasses({ground,buf,lin}){
   }
 }
 
+// May 2017, looking across the one-way apron towards the booth.
+// Keep the striped panel inside the plinth and the crown over the grass.
+function boothGarden({cyl,box,ground}){
+  const y=ground(-502.85,349.04)+.297;
+  box('metal',-502.055,y,349.37,.143,.832,.451,'#383936');
+  box('white',-501.98,y+.181,349.37,.014,.574,.379,'#e1dabf');
+  for(const h of [.318,.572])
+    box('metal',-501.97,y+h,349.37,.014,.112,.364,'#993936',0,.438);
+  const x=-500.17,z=347.85,h=ground(x,z);
+  cyl('plain',x,h-.04,z,.066,1.19,'#76654a',7,.044);
+  cyl('hedge',x,h+.935,z,.34,.205,[.58,.69,.45],10,.675);
+  cyl('hedge',x,h+1.14,z,.675,.31,[.72,.86,.47],10,.606);
+  cyl('hedge',x,h+1.45,z,.606,.228,[.87,.98,.59],10,.323);
+}
+
 export function cornerGarden(W){
   const {D,ground,cyl,solid,ball}=W,s=D.kangyi.sites[28];
   if(s?.row!=='A'||D.roads[474]?.[5].slice(-2).join()!=='-5090,3494')return;
@@ -124,6 +139,7 @@ export function cornerGarden(W){
   cyl('metal',u,y+2.418,v,.081,.138,'#303a36',10,.147);
   ball(W.mats?.kyGlobe?'kyGlobe':'white',u,y+2.716,v,.204,'#f5e1b7');
   solid(u,v,.192,.192);
+  boothGarden(W);
 }
 
 // Looking west past the exit booth, the pale piers continue on the

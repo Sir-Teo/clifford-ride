@@ -13,3 +13,7 @@ The [upper aerial tile](https://server.arcgisonline.com/ArcGIS/rest/services/Wor
 Path 718 keeps its mapped approach from the street. Its paving follows the 70 cm lateral shift over the first 47.4 m. The path meets 713 at (329.9, 822.8). The game widens the paved entrance to 2.44 m and keeps a gap between the two cars there. The photos show a busy parking row and do not establish public bicycle access. The roof spans, pier spacing, benches, precise parking and lighting positions, stone colours, planted edges and lighting at night are estimates.
 
 Run `node --test tests/lake-access.test.mjs tests/lake-recreation.test.mjs` to check the junction, the crossing towards the net, parking clearances, both roof profiles and lighting.
+
+## Visitors under the long roof
+
+The [May 2017 view through the piers](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021557291609B&from=PC) shows people at the raised edge. The [adjacent tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800121705021557291609B&from=PC) shows a visitor in red at the sand. The [scene](../index.html#survey/336.2/834.4/167/-2/73/1.7) uses two standing neighbours talking beside the seat and another visitor beyond the pavilion. Poses, head count and exact positions are inferred. The [clearance test](../tests/lake-pavilion-people.test.mjs) checks the raised edges and the 2.36 m passage. The [walk](../tests/lake-pavilion-walk.cjs) passes between the piers in both directions.

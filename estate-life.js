@@ -1,3 +1,4 @@
+import {lakePavilionPeople} from './lake-pavilion-people.js';
 import {breezeLevel} from './breeze-pools.js';
 import {shanPeople} from './shan-people.js';
 import {yiyunPeople} from './yiyun-people.js';
@@ -10,6 +11,7 @@ import {trackPaths} from './track-life.js';
 import {canalPaths} from './canal-life.js';
 
 import {mallPeople} from './mall-people.js';
+import {terminalPeople} from './terminal-people.js';
 import {stopPeople} from './stop-people.js';
 
 export function estateWalkers(D,colour){
@@ -93,5 +95,7 @@ export function estateWalkers(D,colour){
     add('qingyiPlay',{x:-181.35,z:-291.53,h:-.45,speed:0,day:true,dry:true,lift:.071},'#367679',.97,true);
     add('qingyiPlay',{...circuit(-182.63,-288.06,4.2,.56,1.15,1),day:true,dry:true,lift:.071,dodge:.39},'#ee8942',.69);
   }
+  terminalPeople(D,add);
+  lakePavilionPeople(D,add);
   return residents;
 }

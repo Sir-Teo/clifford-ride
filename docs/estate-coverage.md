@@ -1047,7 +1047,13 @@ At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obs
 * The [two outer pavements](estate-pavements.md#qifu-112-follow-up-on-福怡路) had no obstruction or boundary flags in 12,972 placements per browser. Walkers cross both carriageways at four paired zebras and wait for the far lane. A continuous player walk covered 3.89 km. The southernmost median still has a planting too close to the direct walking line.
 * Compare [自然之花](fuyi.md#red-trays-beside-自然之花), [the hospital directory](fuyi-median.md) and [the tree beds](fuyi-verge.md). Draw calls held steady at the three measured views. The default gzip size of the packed app grew by 1,287 bytes from 6345918.
 
-## Next checks at 耀福街 and the estate edges
+## 耀福街 and the western exit
 
-* The [screen](estate-pavements.md) leaves 792 obstruction flags and 88 outside placements. Prioritize 耀福街 (567) and 绿怡南路 (474), then the Wonderland and hospital boundaries. Check the [ten candidate side-street turns](estate-pavements.md#side-streets-to-verify) independently of the through walks.
-* The 26 January 2021 [洗车 sign](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800122101261351045435A&from=PC) on the southwest portal approach has a yellow left arrow and 向前80米. The [next tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800122101261351045435A&from=PC) shows a round cover and the mesh fence. A [red hydrant](https://mapsv0.bdimg.com/?qt=pdata&pos=4_10&z=5&sid=09004800122101261351045435A&from=PC) stands between the fence and the pier. Verify its position against the tunnel walk.
+* The 26 January 2021 [洗车 sign](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800122101261351045435A&from=PC) on the southwest portal approach has a yellow left arrow and 向前80米. The [next tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800122101261351045435A&from=PC) shows a round cover and the mesh fence. A [red hydrant](https://mapsv0.bdimg.com/?qt=pdata&pos=4_10&z=5&sid=09004800122101261351045435A&from=PC) stands between the fence and the pier. The [portal walk](../tests/yaofu-portal-walk.cjs) passes all three details.
+
+* The [exit booth](kornville-lane.md) and [海晴居 balcony](haiqing-east-entries.md) use May 2017 views. Both [outer walks](estate-pavements.md#qifu-113-at-the-tunnel-and-the-western-exit) passed on desktop and mobile, along with 1,908 pedestrian trips and 344 vehicle departures per browser.
+* Three people wait by the [south terminal rail](transport-roof.md#waiting-beside-the-south-rail) and three visit the [lake pavilion and sand](lake-access.md#visitors-under-the-long-roof). These daytime groups use the existing characters. Distance comparisons for visibility and detail now use squared distances. The packed app grew by 1,076 bytes gzip from a368b23.
+
+## Next checks
+
+* The remaining 270 obstruction flags include 118 on loop 455. Check that loop, Wonderland frontage 191 and hospital road 320 against the estate polygon. There are 86 exterior placements across 14 roads. Check the [ten candidate side-street turns](estate-pavements.md#side-streets-to-verify) independently of the through walks.

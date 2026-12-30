@@ -139,6 +139,7 @@ export function kerbShift(r,d,width){
     const k=(lo+hi)>>1;
     if(L[k]<d)lo=k;else hi=k;
   }
-  const span=Math.min(6,L[hi]-L[lo]);
+  // Spread the tight turn on 绿怡南路 across the approach.
+  const span=Math.min(r.i===474?13:6,L[hi]-L[lo]);
   return width*(turns[lo]*Math.max(0,1-(d-L[lo])/span)-turns[hi]*Math.max(0,1-(L[hi]-d)/span));
 }

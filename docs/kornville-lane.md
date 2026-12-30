@@ -15,3 +15,9 @@ Road 474 carries the survey name 绿怡南路. This pass covers its eastern end 
 The first added point at x −610 is on the original 10 m road axis. The width eases down to 4.1 m at x −586. The turn meets road 461 at the original (−509, 349.4) junction. Its centre line, one-way rule and exit furniture stay fixed. The variable width applies to kerbs, surface texture, wheel height, rider placement and maps. The underlying terrain is unchanged. At 25 cm spacing the largest centre grade in this section is 6.91% and the maximum edge-to-edge crossfall is 9.15%, both model estimates.
 
 Run `node --test tests/kornville-lane.test.mjs tests/road-relief.test.mjs tests/road-finish.test.mjs tests/routing.test.mjs tests/map-snapshot.test.mjs`. The lane checks sample both kerbs and five lines across the road in each quality mode, including the crossing of the footway. They also test directed turns in and out of the lane, tree clearances, parking exclusions and the estate boundary.
+
+## Booth garden
+
+[Look across the apron](../index.html#survey/-496.1/354.7/312/-8/49/1.73). In the same 3 May 2017 panorama the [next lower tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705031014437639B&from=PC) shows a short trunk with a clipped, rounded crown on the grass beside the booth. A dark upright with two diagonal stripes touches the booth in projection. The [upper view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_1&z=5&sid=09004800011705031014437639B&from=PC) puts taller trees behind both. The height and offset of the crown are estimates. The stripes sit on the existing plinth in the model. Their purpose and whether they were attached are uncertain. Neither detail adds a collision surface.
+
+Run `node tests/kornville-exit-walk.cjs` with and without `WEBKIT=1` to check the approach from road 461 and the return through the narrow lane.

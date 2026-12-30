@@ -8,6 +8,7 @@ require('../tests/drive-fixture.cjs')('bike/859/36/0',[async(p,quality)=>{
   const rows=await p.evaluate(async()=>{
     const {at,roads,inside,pts,D}=await import('./world.js');
     const {streetRuns,sharedRows}=await import('./court-walk.js');
+    const {onOuterWalk}=await import('./outer-walk.js');
     const {onFuyiWalk}=await import('./fuyi-walk.js');
     const estate=pts(D.estate[0]),{life,blocked,clearFoot}=ride;
     const o=life.people[3],rows=[];
@@ -17,6 +18,7 @@ require('../tests/drive-fixture.cjs')('bike/859/36/0',[async(p,quality)=>{
       const runs=streetRuns[r.i],range=sharedRows[r.i];
       const row={id:r.i,name:r.n,samples:0,obstructed:0,outside:0,unplaced:0};
       for(let d=5;d<=r.len-5;d++){
+        if((r.i===474||r.i===567)&&!onOuterWalk(r.i,d))continue;
         if((r.i===649||r.i===224)&&!onFuyiWalk(r.i,d))continue;
         if(runs&&!runs.some(([a,b])=>d>=a&&d<=b))continue;
         if(range&&(d<range.start||d>range.end))continue;

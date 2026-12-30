@@ -8,7 +8,7 @@ import {northEntry,southeast,laneNorth} from './haiqing-service.js';
 import {address,gardenScreen} from './haiqing-north.js';
 import {frondBed} from './haiqing-fronds.js';
 import {sixth} from './haiqing-slope.js';
-import {thirteenGlass,casement,thirteenWing} from './haiqing-thirteen.js';
+import {hanging,thirteenGlass,casement,thirteenWing} from './haiqing-thirteen.js';
 import {gardenGate} from './haiqing-south-entry.js';
 
 const paint='#efeee7',trim='#d1cec3',rim='#bbb5a7',alloy='#d6d6cd',iron='#423d36';
@@ -151,7 +151,15 @@ function balcony(local,s,side,x,w,level){
         buf,rng,x:s.x,z:s.z,dx:s.fz,dz:-s.fx,seed:s.seed+side*761});
     }
     // A few short washing rails on the street-facing side.
-    if(s.index!==6&&i>1&&(s.index+i+side)%5===1){
+    if(s.index===70){
+      // Seen from the bend in 绿怡南路. A vivid pair of pink tops
+      // above the darker washing, with a single piece across the stair.
+      const h=y+2.37,d=b+1.042;
+      if(side<0&&i===4)hanging(local,x-.17,h,d,2.23,[0,0,0,2],0,
+        ['#dd5299','#ee86be','#8484bb','#c8c4b9']);
+      if(side<0&&i===3)hanging(local,x+.246,h,d,2.16,[1,0,1,0],3);
+      if(side>0&&i===4)hanging(local,x+.28,h,d,1.89,[1],4);
+    }else if(s.index!==6&&i>1&&(s.index+i+side)%5===1){
       block(x,y+2.325,b+.919,w*.764,.027,.025,alloy,'metal');
       for(const t of [-1,1])block(x+t*w*.352,y+2.317,b+.919,.028,.449,.027,alloy,'metal');
       for(let k=0;k<3;k++){

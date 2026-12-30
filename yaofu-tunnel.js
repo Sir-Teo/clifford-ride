@@ -33,7 +33,7 @@ function section(road,ground,d){
   return {x,z,y,d,u,v,point};
 }
 
-function mouth({box,sign,walls,ground,buf,lin},frame,south,plants){
+function mouth({box,cyl,sign,walls,ground,buf,lin},frame,south,plants){
   const {u,v,x,y,z,point}=frame,dir=south?1:-1,ry=Math.atan2(u*dir,v*dir);
   function beam(off,h,depth,w,H,D,col,mat='plain'){
     const p=point(off*dir,h,depth*dir);
@@ -70,8 +70,27 @@ function mouth({box,sign,walls,ground,buf,lin},frame,south,plants){
     const [X,,Z]=point(-9.9,0,2.4),H=ground(X,Z);
     box('plain',X,H+.26,Z,3.18,1.69,.1,'#266498',ry);
     for(const side of [-1,1])beam(-9.9+side*1.32,-.64,2.32,.072,2.2,.072,'#645c4e','metal');
-    sign('洗车',X+u*.06,H+1.12,Z+v*.06,ry,3.16,1.65,
-      {bg:'#148ac4',fg:'#fff2cf',fill:.69,glow:.1,pixelsPerMetre:77});
+    sign('',X+u*.06,H+1.12,Z+v*.06,ry,3.16,1.65,
+      {bg:'#148ac4',glow:.1,pixelsPerMetre:77,draw(g,w,h){
+        g.save();
+        g.scale(w/316,h/165);
+        g.textAlign='center';g.textBaseline='middle';
+        g.font='900 106px sans-serif';
+        g.fillStyle='#573299';g.fillText('洗车',164,72);
+        g.strokeStyle='#bc3535';g.lineWidth=5;g.strokeText('洗车',158,66);
+        g.fillStyle='#fff2cf';g.fillText('洗车',158,66);
+        g.font='bold 30px sans-serif';g.fillStyle='#ffdf33';
+        g.fillText('←  向前80米',158,143);
+        g.restore();
+      }});
+    // The red hydrant and round cover sit in the verge, clear of the raised walk.
+    const [a,,b]=point(-7.39,0,2.12),base=ground(a,b);
+    cyl('plain',a,base-.04,b,.112,.66,'#c32d25',8);
+    cyl('plain',a,base+.62,b,.158,.12,'#df392d',8,.055);
+    box('plain',a,base+.39,b,.38,.14,.15,'#9f2822',ry);
+    const [c,,e]=point(-7.2,0,4.04),lid=ground(c,e);
+    cyl('plain',c,lid-.12,e,.36,.16,'#565853',12);
+    cyl('plain',c,lid+.04,e,.31,.01,'#888982',12);
   }else{
     // Vine-covered retaining wall on the left and the low boundary
     // following the hedge on the right of the estate-bound lane.

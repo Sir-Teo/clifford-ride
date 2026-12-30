@@ -53,3 +53,9 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 The [entrance preset](../index.html#boarding) looks over the white median hoops so both ends of the visor fit into the 3:2 opening photograph’s framing. The dark recess around the two fans, stone joints, slim steel door frames and vertical fins follow the 2022 close-up. Both graphics modes use translucent glass over the entrance.
 
 In [the transit archive’s view along the kerb](https://zswikipic.zbc.wiki/ctwiki/202510/0997eedf9b238.jpg/wiki), a narrow reflection of the English lettering appears below the sign. The game approximates it with a faint inverted strip, while the roofline reflected in the thirteen panels behind the sign moves with the camera. [The view across the lanes](https://zswikipic.zbc.wiki/ctwiki/202510/ad60a7fd85958.jpg/wiki) shows the white hoops and different hoardings installed by October 2025. The simulation combines those details with the earlier open coach floor. Reflections of the adjacent podium and coloured fins on the covered crossing are estimates. The real entrance appears flatter than the model’s sloping approach.
+
+## Waiting beside the south rail
+
+[Look across the boarding lane](../index.html#survey/816.75/-867.45/201/-6/67/1.58). The [October 2025 transit archive](https://ctwiki.top/index.php?title=祈福新邨总站) and [stop rail](../transport-stop.js) locate this waiting area. The three daytime passengers are fictional. Two face one another and the third looks along the bus approach. Burgundy and blue borrow the palette of the supplied crossing photo, which shows a different stop. The group leaves both gaps in the third rail section clear.
+
+The [placement check](../tests/terminal-people.test.mjs) verifies paving height, rail clearance, spacing and conversation angles. The passengers use the existing shared character meshes and daytime visibility rules.

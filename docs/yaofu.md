@@ -37,3 +37,9 @@ The [gate model](../yaofu-gate.js) fits the four strips to the existing piers on
 The [checks](../tests/yaofu.test.mjs) cover the four strips, separated lamps, crossing and both lanes. Chromium desktop and touch WebKit each completed 162.21 m on foot along both sides of the road, with a maximum step of 3.65 cm. In a separate drive with moving traffic disabled, the starter car entered at 3.6 m along road 48, travelled 33.17 m past the readers, stopped and let the player out. Both profiles reported no WebGL errors.
 
 The gate alone grew from 2,210 to 2,574 triangles before batching. Its source grew by 881 bytes compressed. The linked view kept 634 draw calls on desktop and 311 on mobile. All additions reuse existing materials.
+
+## Southwest verge
+
+In the [26 January 2021 approach](https://map.baidu.com/@12617567.78,2611891.11,19z#panoid=09004800122101261351045435A&panotype=street&heading=68&pitch=0), adjacent views across the left verge show the cream lettering with a red outline, yellow left arrow and 向前80米 line, round service lid and small red hydrant by the pier. The board records a historical direction. It does not establish a current business location. The 74 cm hydrant height, 72 cm cover diameter and their offsets from the pavement are estimates. The fittings sit outside the raised walk and reuse the existing plain material. The lettering reuses the sign canvas.
+
+The [approach walk](../tests/yaofu-portal-walk.cjs) passed on desktop Chromium and touch WebKit over 24.03 m with a maximum step of 2.36 cm and no WebGL errors. The fittings add 172 triangles before batching, and the script grew by 389 bytes gzipped. The view at `#survey/953.8/-505.8/76/-9/68/1.62` retained 318 desktop and 170 mobile draw calls.

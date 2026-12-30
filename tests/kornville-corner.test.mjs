@@ -17,7 +17,11 @@ const W1={...W,mats:{kyGlobe:{}},buf:k=>meshes[k]??=new W.Buf(),
   box:(...p)=>blocks.push(p),ball:(...p)=>balls.push(p),solid:(...p)=>solids.push(p),
   cyl:(m,x,y,z,r,h)=>blocks.push([m,x,y,z,2*r,h,2*r])};
 cornerGarden(W1);
-const inside=(x,z)=>assert.ok(x>=-541&&x<=-496&&z>=350&&z<=385&&W.inside(estate,x,z),[x,z].join());
+const inside=(x,z)=>assert.ok(W.inside(estate,x,z)&&(
+  x>=-541&&x<=-496&&z>=350&&z<=385||
+  x>=-502.2&&x<=-501.925&&z>=349.1&&z<=349.7||
+  x>=-500.9&&x<=-499.45&&z>=347.1&&z<=348.6
+),[x,z].join());
 const distance=(X,Z,[x,z,w,d,t=0])=>Math.hypot(
   Math.max(0,Math.abs((X-x)*Math.cos(t)-(Z-z)*Math.sin(t))-w/2),
   Math.max(0,Math.abs((X-x)*Math.sin(t)+(Z-z)*Math.cos(t))-d/2));

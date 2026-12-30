@@ -55,7 +55,7 @@ const wash=[
   [[1,0,3,2,1,0],[3,1,0,2,1,0],[0,2],[1,0,1,3]]
 ];
 const shades=['#dec776','#742633','#a6d1c5','#e4ded0','#2f394c','#9d5054','#484442','#d2ae9a'];
-function hanging({quad,block},x,h,z,w,items,off){
+export function hanging({quad,block},x,h,z,w,items,off,palette=shades){
   block(x,h,z,w,.031,.029,iron,'metal');
   for(const t of [-1,1])block(x+t*(w/2-.093),h,z,.023,.378,.027,iron,'metal');
   for(let k=0;k<items.length;k++){
@@ -64,7 +64,7 @@ function hanging({quad,block},x,h,z,w,items,off){
     const p=(i,H)=>[l+i*.234,H,z+.03*Math.sin(k*2)+(i===0?.049:0)+(top-H)*.078];
     for(const i of [-1,0]){
       const u=tile*.25+(i+1)*.125;
-      quad('cloth',[p(i,foot),p(i+1,foot),p(i+1,top),p(i,top)],shades[(off+k)%8],
+      quad('cloth',[p(i,foot),p(i+1,foot),p(i+1,top),p(i,top)],palette[(off+k)%palette.length],
         [[u+.001,0],[u+.124,0],[u+.124,1],[u+.001,1]]);
     }
   }

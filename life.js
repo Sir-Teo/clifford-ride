@@ -1,3 +1,4 @@
+import {outerWalk,onOuterWalk} from './outer-walk.js';
 import {fuyiWalk,onFuyiWalk} from './fuyi-walk.js';
 import {courtLink,linkPoint} from './court-link.js';
 import {courtWalk,sharedRows,streetRuns} from './court-walk.js';
@@ -169,7 +170,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   // Scooter candidates share the placement pool with pedestrians, but
   // only scooters can travel between the two reservoir barriers.
   // Split streets are entered at fitted kerbs, never at a vehicle node.
-  const footRoute=q=>walk(q)&&!q.bankBarrier&&!streetRuns[q.i]&&q.i!==649&&q.i!==224;
+  const footRoute=q=>walk(q)&&!q.bankBarrier&&!streetRuns[q.i]&&q.i!==474&&q.i!==567&&q.i!==649&&q.i!==224;
   let gs=[],near=[],nx=1e9,nz=1e9,first=true,tick=0;
   const tianhu=insideWalk(W.roads?.[687]);
   const shade=W.D?.equ&&southRow(W.roads);
@@ -184,6 +185,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       if(!a)break;
       const [X,Z,road,d]=a;
       if(o.rider?!roll(road):road.bankBarrier||o.chat&&!road.s)continue;
+      if(!o.rider&&(road.i===474||road.i===567)&&!onOuterWalk(road.i,d))continue;
       if(!o.rider&&(road.i===649||road.i===224)&&!onFuyiWalk(road.i,d))continue;
       const row=sharedRows[road.i];
       const runs=streetRuns[road.i];
@@ -232,10 +234,10 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   };
   // The grounds share draw calls, animated models and shadow casters
   // with the existing crowd, without entering the road traffic pool.
-  function drawPerson(o,cnt,size,x,z,distance){
+  function drawPerson(o,cnt,size,x,z,d2){
       const K=kinds[o.w],c=cnt[o.w]++;
       if(folk){
-        const D=distance??Math.hypot(o.x-x,o.z-z),l=o.who.lod[D<(touch?9:20)?0:1],n=l.m.count;
+        const d=d2??distanceSq(o.x-x,o.z-z),l=o.who.lod[d<(touch?81:400)?0:1],n=l.m.count;
         if(n>=l.iF.count)return;
         const [from,to,blend,sole=0]=frame(o,o.am);
         p0.y-=sole*size;
@@ -362,7 +364,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         if(sharedRows[id])o.side=sharedRows[id].side;
         if(id===619)o.side=1;
         if(id>=482&&id<=497)o.side=rowSide(id)||o.side;
-        if(id===649||id===224||id===120||id===7||id===8||id===17||id===18||id===11||id===282||id===568||id===722||id===333||id===724)o.side=1;
+        if(id===474||id===649||id===224||id===120||id===7||id===8||id===17||id===18||id===11||id===282||id===568||id===722||id===333||id===724)o.side=1;
         // The eastern walk of 332 ends where the opposing carriageway
         // begins. Turn back to the north zebra without crossing traffic.
         if(id===332&&o.side<0&&o.d>=72){
@@ -404,6 +406,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         o.r.i===569&&hongfuApproach(o.d,o.side)||
         o.r.i===568&&hongfuWalk(o.d)||
         o.r.i===20&&W.D?.breeze&&loopWalk(o.d,o.side)||
+        (o.r.i===474||o.r.i===567)&&outerWalk(o.r.i,o.d,o.side)||
         (o.r.i===649||o.r.i===224)&&fuyiWalk(o.r.i,o.d)||
         o.r.i===698&&W.D?.aqu&&W.D.bqu&&fulinWalk(o.d,o.side)||
         o.r.w===5.5&&W.D?.cqu&&terraceWalk(o.r.i,o.d,o.side)||
@@ -426,7 +429,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         nominal;
       let X=a[0]-tz*O,Z=a[1]+tx*O;
       if(footway?.along){X+=a[2]*footway.along;Z+=a[3]*footway.along}
-      if(footway&&!lane&&(o.r.i===649||o.r.i===224||o.r.i===689||o.r.i===48||o.r.i===698)){
+      if(footway&&!lane&&(o.r.i===474||o.r.i===567||o.r.i===649||o.r.i===224||o.r.i===689||o.r.i===48||o.r.i===698)){
         const along=kerbShift(o.r,o.d,o.side*footway.offset);
         X+=a[2]*along;Z+=a[3]*along;
       }
@@ -442,7 +445,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         X+=v*(tx*.42-tz*offset);
         Z+=v*(tz*.42+tx*offset);
         o.h=Math.atan2(tx*.42-tz*offset,tz*.42+tx*offset)+(v>0?PI:0);
-      }else if(o.rider||!o.r.s||link)[X,Z]=dodge(X,Z,tx,tz,a[0],a[1],o.rider?1.75:1.5,6.5,!!link);
+      }else if(o.rider||!o.r.s||link)[X,Z]=dodge(X,Z,tx,tz,a[0],a[1],o.rider?1.75:1.5,6.5,!!link||o.r.i===474&&!o.rider);
       if(terminal&&!o.rider&&!o.cross){
         const shift=stationWalk(o.r.i,X,Z);
         X-=a[3]*shift;Z+=a[2]*shift;
@@ -508,18 +511,18 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         o.x=path.x;o.z=path.z;o.h=path.h;
         o.el=o.chat?.46+.38*Math.sin(time.value*2.3+o.i*3):.15;
       }
-      const D=Math.hypot(x-o.x,z-o.z);
-      if(D>range||on&&!path.speed&&D<.48){
+      const d2=distanceSq(x-o.x,z-o.z);
+      if(d2>range*range||on&&!path.speed&&d2<.48**2){
         o.side=0;
         continue;
       }
       // Keep a passing side through the encounter. Sample the actual
       // foot position on slopes instead of the centre of the lane.
       let px=o.x,pz=o.z;
-      if(on&&path.speed&&D<2){
+      if(on&&path.speed&&d2<4){
         const c=Math.cos(o.h),s=Math.sin(o.h);
         if(!o.side)o.side=(x-px)*c-(z-pz)*s>0?-1:1;
-        const offset=Math.min(1,(2-D)/1.15)*o.side*(path.dodge??(path.r<1?.4:.68));
+        const offset=Math.min(1,(2-Math.sqrt(d2))/1.15)*o.side*(path.dodge??(path.r<1?.4:.68));
         px+=offset*c;
         pz-=offset*s;
       }else o.side=0;
@@ -536,7 +539,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       o.ph=travel/o.s*4.6+o.i;
       o.am=path.speed?1:0;
       if(folk)o.gone=travel/((o.gait?.stride??o.who.step)*o.S)+o.i*.31;
-      o.visible=!!drawPerson(o,cnt,folk?o.S:o.s,x,z,D);
+      o.visible=!!drawPerson(o,cnt,folk?o.S:o.s,x,z,d2);
     }
     // neighbours at their gates; they stay where they are, and fewer are out at night
     if(on&&folk)for(let j=0;j<gs.length;j++){
