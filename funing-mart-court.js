@@ -159,12 +159,28 @@ function fixtures(e,y){
   }
   // Sale board and red entry mat. The small advertising copy is illegible.
   const X=east+.779;
-  box('plain',X,y,63.338,.085,1.833,1.023,'#b63566');
-  box('plain',X+.053,y+.205,63.338,.039,1.248,.987,'#f5e9cf');
-  for(let i=0;i<4;i++)for(let j=0;j<5;j++)
-    box('plain',X+.078,y+.241+.244*j,62.991+.231*i,.02,.124,.148,
-      ['#916650','#a0a37a','#864862','#e0b952'][(i+j*3)%4]);
-  solid(X,63.338,.14,1.034);
+  const Z=63.338,print=e.buf('plain',X,Z);
+  box('plain',X,y+.195,Z,.085,1.638,1.023,'#b63566');
+  for(const side of [-1,1])box('plain',X,y,Z+.514*side,.06,1.84,.025,'#c7c6bd');
+  box('plain',X+.053,y+.36,Z,.039,1.08,.987,'#f5eee2');
+  // Flat ink on the east face. Group products above short price bars.
+  const stamp=(u,v,w,h,c)=>{
+    const pt=(a,b)=>[X+(v<1.44?.081:.05),y+v+b,Z-u-a];
+    print.quad(pt(0,0),pt(w,0),pt(w,h),pt(0,h),[1,0,0],
+      [[0,0],[1,0],[1,1],[0,1]],e.lin(c));
+  };
+  const inks=['#966048','#589268','#735679','#eba748','#53709e','#ca524e'];
+  for(let j=0;j<6;j++)for(let i=0;i<6;i++){
+    const u=(i-2.5)*.16,v=.389+j*.173,k=(i*5+j*j+j*3)%7;
+    stamp(u-.026-.005*k,v+.032,.052+.01*k,.112-.007*k,inks[k%6]);
+    stamp(u-.053,v,.106,.017,k%2?'#b44457':'#665455');
+  }
+  for(const side of [-1,1]){
+    stamp(.281*side-.114,1.55,.228,.028,'#ffe7cd');
+    stamp(.281*side-.075,1.61,.15,.024,'#fff1d6');
+    stamp(.062*side-.042,1.512,.084,.207,side<0?'#f9ce7c':'#f9ebc1');
+  }
+  solid(X,Z,.14,1.034);
   for(const z of [60.032,62.82]){
     cyl('plain',east+.316,y,z,.155,.382,'#497145',10,.228);
     cyl('hedge',east+.316,y+.33,z,.34,.472,[1.187,1.372,.651],9,.19);

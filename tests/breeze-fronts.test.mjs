@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {breezeProfile,breezeEnd} from '../breeze-fronts.js';
+import {breezeProfile,breezeEnd,compactBreeze} from '../breeze-fronts.js';
+import compact from '../data/compact.json' with {type:'json'};
 import {towerStackIndex} from '../tower-stacks.js';
 import {lobbyIndex} from '../tower-entry.js';
 import * as W from '../world.js';
@@ -151,4 +152,43 @@ test('the five tall Breeze towers have a raised central rib and nine exposed bea
     assert.ok(Math.abs(tips[4]-2*w)<.001);
     assert.ok(tips.slice(1).every((x,k)=>x-tips[k]>1.3));
   }
+});
+
+test('the compact bowed fronts only replace the sixteen ends of the eight Breeze plans',()=>{
+  let towers=0,ends=0;
+  for(const t of compact){
+    const walls=[],caps=[];
+    const face=compactBreeze(t,{quad:(...args)=>walls.push(args)},{quad:(...args)=>caps.push(args)},lin,D);
+    if(!face)continue;
+    towers++;
+    const moved=structuredClone(t);
+    moved.p[0][0]+=.01;
+    for(const other of [moved,{...t,floors:t.floors+1},{...t,p:t.p.toReversed()}])
+      assert.equal(compactBreeze(other,null,null,lin,D),undefined);
+    for(let i=0;i<t.p.length;i++){
+      walls.length=caps.length=0;
+      if(!face(i,t.lo-.2))continue;
+      ends++;
+      assert.ok(walls.length+caps.length<=20);
+      const bows=walls.filter(q=>q[0][1]>t.lo);
+      assert.equal(bows.length,9);
+      for(let j=0;j<9;j++){
+        const q=bows[j],uv=q[5];
+        assert.equal(q[7]%16,11);
+        assert.equal(uv[3][1],t.floors);
+        assert.ok(Math.abs(uv[0][1]-1)<1e-6);
+        assert.ok(Math.abs(Math.hypot(...q[4])-1)<1e-6);
+        if(j){
+          assert.equal(q[7],bows[j-1][7]);
+          assert.deepEqual(uv[0],bows[j-1][5][1]);
+          assert.deepEqual(q[0],bows[j-1][1]);
+        }
+      }
+      assert.equal(caps.filter(q=>q[4][1]===1).length,3);
+      assert.equal(caps.filter(q=>q[4][1]===-1).length,3);
+      assert.equal(walls.at(-1)[7]%16,15);
+    }
+  }
+  assert.equal(towers,8);
+  assert.equal(ends,16);
 });

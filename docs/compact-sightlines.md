@@ -169,3 +169,21 @@ Run `RANGE=leaves node tests/traffic-range.cjs` on a local source build. Set `QU
 | Touch WebKit compact, 390 × 844 | 18,572,896 | 18,317,619 | 13 | 0 |
 
 The bridge frame in compact Chromium went from 2,979,832 to 2,792,218 triangles. The narrower phone frame went from 1,133,586 to 1,132,226. The counts measure the geometry submitted in these views. Frame times depend on the device. With the [six district parking changes](estate-coverage.md#angled-and-set-back-spaces) and leaf adjustment together, the app and shared module total 3,125,114 bytes gzipped, up 2,457 bytes. The world remains 841,318 bytes gzipped.
+
+## Directional wall selection on residential streets
+
+The renderer now keeps up to 40 actual wall panels. When there are eight or more, [wall-view.js](../wall-view.js) groups them by horizontal bearing into 32 sectors. Each wall enters every sector between its two ends as seen from the eye. If a box is hidden by a panel, the ray to the centre of the box must also cross the panel. This lets the renderer skip unrelated walls before checking all five planes. A box spanning several sectors still needs to fit wholly behind one wall to disappear. No changes were made to wall meshes, lighting, visibility distance or collision.
+
+The [unit test](../tests/wall-view.test.mjs) compares sector lookup with scanning the full list for 16,384 boxes over eight camera headings. It covers both windings and the sector boundary at positive X. A separate trial that kept only 14 panels after rejecting fully obscured ones missed most of the benefit at the mall and on the school plaza.
+
+Run `RANGE=facades node tests/traffic-range.cjs` with and without `WEBKIT=1`. The reference keeps the first 14 ranked walls. Both renders use the same simulation state and refresh shadows. At 1032 × 632 on desktop Chromium and 390 × 844 on compact WebKit, all 24 comparisons matched in every RGBA channel.
+
+| View | Full triangles before → after | Compact triangles before → after |
+| --- | ---: | ---: |
+| [青怡居 playground](../index.html#survey/-173.65/-288.85/276/-5/59/1.82) | 3,930,993 → 3,838,313 | 823,913 → 823,481 |
+| [迎风阁](../index.html#survey/-1070/335/75/-2/69/1.7) | 8,220,905 → 7,741,500 | 2,017,902 → 2,017,902 |
+| [School plaza](../index.html#survey/307.65/-135/0/2/67/1.68) | 4,580,610 → 4,435,847 | 1,000,258 → 985,123 |
+| [Mall at night](../index.html?time=night#survey/833/-749/263/-6/66/2.37) | 3,713,533 → 2,434,209 | 720,352 → 632,685 |
+| All 12 views | 69,707,142 → 66,849,708 | 14,031,157 → 13,922,847 |
+
+The 12 views saved 170 desktop and 38 compact draw calls in total. All three lake views were unchanged. The sector lists cost some per-frame sorting and storage. These measurements count submitted geometry, not frames per second on a physical phone.

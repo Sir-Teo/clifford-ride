@@ -229,3 +229,55 @@ export function breezeEnd(env,end,{p,hi,k,bays}){
   }
   trellis(e,w,roof,end);
 }
+
+// The compact ring keeps the same winding as the survey. Reuse its end
+// indices and bay counts only for the eight verified 迎风阁 buildings.
+export function compactBreeze(t,B,R,lin,D){
+  if(!D?.breeze||t.st!==2||(t.floors!==31&&t.floors!==18))return;
+  const {p,lo,top,floors}=t;
+  const i=matches.findIndex(([number])=>t.name===number+'栋');
+  if(i<0||i>=8)return;
+  const b=D.buildings?.[1110+i];
+  if(!b||b[1]!==floors||b[4].length!==p.length*2||
+      p.some(([x,z],k)=>x!==b[4][2*k]/10||z!==b[4][2*k+1]/10))return;
+  const ends=breezeProfile(1110+i,b,D.zones[24][0]);
+  if(!ends)return;
+  return (edge,bottom)=>{
+    const end=ends[edge];
+    if(!end)return false;
+    const [x,z]=p[edge],[X,Z]=p[edge+1],dx=X-x,dz=Z-z,L=Math.hypot(dx,dz);
+    const nb=end.nb,w=L/nb,level=lo+(top-lo)/floors;
+    const point=(a,d,y)=>[x+(dx*a*w-dz*d)/L,y,z+(dz*a*w+dx*d)/L];
+    // Atlas layout 11 has an iron pair between two casements. Carry
+    // each room's seed and UV across all three chords of its bow.
+    const seed=(wallSeed(end.index,edge)&65520)+11;
+    const face=(a,d,b,e,y,u,U,c,Y=top,id=seed)=>{
+      const A=point(a,d,y),C=point(b,e,Y);
+      const nx=A[2]-C[2],nz=C[0]-A[0],m=Math.hypot(nx,nz);
+      const v=(y-lo)*floors/(top-lo),V=Y===top?floors:1;
+      B.quad(A,point(b,e,y),C,point(a,d,Y),[nx/m,0,nz/m],
+        [[u,v],[U,v],[U,V],[u,V]],lin(c),id,[.84,.84,1,1]);
+    };
+    face(0,0,1,0,bottom,0,1,'#fffef6');
+    if(nb>4)face(4,0,nb,0,bottom,3,nb-1,'#fffef6');
+    const cap=[[.15,.15],[.15,.15],[.15,.15],[.15,.15]];
+    for(let j=1;j<=3;j++){
+      const h=j===3?.84:1.17,c=j===3?'#dbf2ef':'#e8ffff',a=j+.22,b=j+.78;
+      face(j,0,a,h,level,j,a,c);
+      face(a,h,b,h,level,a,b,c);
+      face(b,h,j+1,0,level,b,j+1,c);
+      const q=y=>[point(j,0,y),point(a,h,y),point(b,h,y),point(j+1,0,y)];
+      R.quad(...q(top),[0,1,0],cap,lin(chalk));
+      R.quad(...q(level).reverse(),[0,-1,0],cap,lin(band));
+    }
+    // White spines bridge the notches between adjacent bows.
+    for(let j=2;j<=3;j++){
+      const left=j===2?.036:.052,right=j===2?left:left*1.17/.84;
+      const d=left*1.17/.22;
+      R.quad(point(j-left,d,level),point(j+right,d,level),point(j+right,d,top),
+        point(j-left,d,top),[-dz/L,0,dx/L],cap,lin(chalk));
+    }
+    face(1,0,4,0,bottom,1,4,chalk,level,seed+4);
+    return true;
+  };
+}

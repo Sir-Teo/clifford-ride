@@ -7,7 +7,7 @@ const solid=new Set(['plain','white','metal','kerb','compactRoof','compactTower'
   'school','dormTile','hosp','civic','hi','apt','bay','city','villa','tower','village','old','old2','old3',
   'mid','mid2','bquTile']);
 const scenes=new WeakMap(),identity=new T.Matrix4();
-const cell=112,limit=14;
+const cell=112,limit=40;
 function fixed(mesh){
   const m=mesh.material;
   return !!((m?.isMeshStandardMaterial||m?.isMeshLambertMaterial)&&!m.transparent&&!m.alphaTest&&!m.alphaMap&&!m.displacementMap&&
@@ -151,13 +151,40 @@ function addRidge(scene,camera,near,candidates){
   candidates.push(...panels);
 }
 
+// A fully hidden box must have its centre behind the same wall.
+// Group walls by horizontal bearing from the eye, then test the exact
+// five planes only for walls crossing that ray. The four quadrants
+// each span eight sectors. No trigonometry in the per-box lookup.
+function bearing(x,z){
+  const t=x/(Math.abs(x)+Math.abs(z));
+  return Math.floor(z<0?24+8*t:8-8*t)&31;
+}
+function indexWalls(state,eye){
+  const {active,candidates}=state;
+  if(active.length<8)return;
+  const sectors=state.sectors??=Array.from({length:32},()=>[]);
+  for(const list of sectors)list.length=0;
+  active.sectors=sectors;
+  active.x=eye.x;active.z=eye.z;
+  for(let i=0;i<active.length;i++){
+    const p=candidates[i],x=p.x-eye.x,z=p.z-eye.z;
+    const a=bearing(x,z),b=bearing(x+p.c*p.w,z+p.s*p.w);
+    // The cross product picks the arc, including wraparound at +X.
+    const step=x*p.s-z*p.c<0?-1:1;
+    for(let j=a;;j=(j+step)&31){
+      sectors[j].push(active[i]);
+      if(j===b)break;
+    }
+  }
+}
+
 export function wallView(renderer,scene,camera,frame=renderer?.info?.render?.frame){
   const state=scenes.get(scene);
   if(!state||!camera.isPerspectiveCamera||scene.overrideMaterial||!renderer?.info)return;
   if(state.frame===frame&&state.camera===camera)return state.active;
   state.frame=frame;state.camera=camera;
   const {active,candidates,grid}=state,eye=camera.position,m=camera.matrixWorldInverse.elements;
-  active.length=0;candidates.length=0;
+  active.length=0;active.sectors=null;candidates.length=0;
   if(camera.parent||camera.near>1)return;
   // Every point on the near clipping plane fits inside this radius.
   // A long wall crossing the side of the view can still hide scenery.
@@ -206,6 +233,7 @@ export function wallView(renderer,scene,camera,frame=renderer?.info?.render?.fra
   addRidge(scene,camera,near,candidates);
   state.pool??=Array.from({length:limit+ridges.length},()=>new Float64Array(20));
   for(let i=0;i<candidates.length;i++)active.push(pyramid(candidates[i],eye,state.pool[i]));
+  indexWalls(state,eye);
   return active;
 }
 // The two side planes of a wall's shadow on the horizontal plane have
@@ -224,6 +252,7 @@ export function batchWalls({min,max},view,out){
 
 export function hidden(box,view){
   const {min,max}=box;
+  if(view.sectors)view=view.sectors[bearing((min.x+max.x)*.5-view.x,(min.z+max.z)*.5-view.z)];
   wall:for(let j=0;j<view.length;j++){
     const p=view[j];
     // Horizontal planes for the back and sides have no Y term.

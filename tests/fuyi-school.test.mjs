@@ -102,6 +102,14 @@ test('the track stop has two inward walks through the rails and a clear walk und
     assert.ok(y>W.ground(-498,z)+2.6);
   }
   assert.deepEqual(texts,['5,6','8']);
+  for(const flag of signs){
+    const marks=[];
+    flag[7].draw({fillRect:(...p)=>marks.push(p),fillText:(_,x,y,w)=>{
+      assert.ok(x+w/2<.677&&y<.5);
+    }},1,1);
+    assert.equal(marks.filter(([x,y])=>x>=.677&&y<.6).length,4);
+    assert.equal(marks.filter(([,y])=>y>.7).length,8);
+  }
   assert.ok(signs[0][3]>signs[1][3]);
   assert.ok(parts.length<80);
   // Flags hang below the short tips of both posts. Each group of bars
@@ -113,6 +121,20 @@ test('the track stop has two inward walks through the rails and a clear walk und
   for(const post of poles){
     const arm=mint.find(p=>p[6]>.8&&Math.abs(p[3]-post[3])<.5);
     assert.ok(post[2]+post[5]>arm[2]+arm[5]+.05);
+  }
+  const feet=parts.filter(p=>p[4]===.112);
+  assert.equal(feet.length,10);
+  for(const [,x,y,z,w,h,d] of feet)for(const dx of [-w/2,w/2])for(const dz of [-d/2,d/2]){
+    const X=x+dx,Z=z+dz;
+    const deck=W.ground(X,Z)+roadLift(roadH,X,Z,W.roadY);
+    assert.ok(y<deck&&y+h>deck+.03,'mounting plate at '+z);
+  }
+  const plates=parts.filter(p=>p[6]===.44);
+  assert.equal(plates.length,3);
+  for(const [,x,y,z,w,h,d] of plates){
+    const contact=parts.filter(([,u,v,t,W,H,D])=>W===.036&&Math.abs(x-u)<(w+W)/2&&
+      Math.abs(z-t)+d/2<=D/2&&y<v+H&&y+h>v);
+    assert.equal(contact.length,2,'backplate meets both upper tubes');
   }
   const rails=posts.filter(p=>p[3]>1);
   assert.equal(rails.length,4);

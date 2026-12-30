@@ -123,6 +123,25 @@ for(const compact of [true,false]){
     }
   });
 
+  test('raised sale card stays between the feet and left of the entry mat, compact='+compact,()=>{
+    const X=east+.779,Y=frontLevel(ground),Z=63.338;
+    const legs=boxes.filter(b=>b[1]===X&&b[2]===Y&&b[6]===.025);
+    assert.equal(legs.length,2);
+    const card=boxes.find(b=>b[1]===X&&b[7]==='#b63566');
+    assert.ok(card[2]>Y+.15&&card[2]+card[5]<=Y+legs[0][5]);
+    const mat=boxes.find(b=>b[7]==='#af2c35');
+    assert.ok(legs.every(b=>b[3]-b[6]/2>mat[3]+mat[6]/2));
+    const b=batch.plain;
+    let ink=0;
+    for(let i=0;i<b.nv;i++){
+      const [x,y,z]=b.P.subarray(3*i,3*i+3);
+      if(Math.abs(x-X-.081)>.0001)continue;
+      assert.ok(Math.abs(z-Z)<.4935&&y>Y+.36&&y<Y+1.44);
+      ink++;
+    }
+    assert.equal(ink,6*6*2*4);
+  });
+
   test('the colonnade and the island lane stay open, compact='+compact,()=>{
     assert.equal(items.filter(t=>t.k===5).length,8);
     const clear=(x,z)=>{

@@ -1,3 +1,4 @@
+import {compactBreeze} from './breeze-fronts.js';
 import {lvyiRoof} from './lvyi-roofs.js';
 import {balconyArch,balconyService} from './terrace-balcony.js';
 import {zhongfuWall} from './zhongfu-market.js';
@@ -329,7 +330,7 @@ export function compactBlocks(tops,env){
     const lake=row?.kind==='hujing'&&p.length===28&&t.flat&&floors===4;
     const wall=lin(house?'#f6f6f1':lake?'#e1effd':stack?stack.paint:t.gardenVilla?'#f9f8f1':home?homes[seed%5]:st===2?towers[seed%5]:st===4?'#b1bdc2':'#eeeae1');
     const B=buf(home?'compactHome':'compactTower',cx,cz),R=buf('compactRoof',cx,cz);
-    const skyline=compactWonderland(t,B,R,lin)??compactBanshan(t,B,R,lin)??compactHuoli(t,B,R,lin)??compactYihu(t,B,R,lin,D,ground);
+    const skyline=compactWonderland(t,B,R,lin)??compactBanshan(t,B,R,lin)??compactHuoli(t,B,R,lin)??compactYihu(t,B,R,lin,D,ground)??compactBreeze(t,B,R,lin,D);
     if(row)frontage(row,t,B,R,env);
     if(row?.kind==='garden'&&!site.quarters){
       compactGardenVilla(site,t,B,R,env);

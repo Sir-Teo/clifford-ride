@@ -88,3 +88,9 @@ The [570.54 m walk](../tests/fuyi-school.cjs) still passes between the bicycle a
 ## Waiting on 福怡路
 
 [Face the rail](../index.html#survey/-490/70/270/-3/55/1.78). Two neighbours talk beside the bicycle. A third waits under the sign. In the supplied crossing photograph people stand on the shelter side of the red post. Their number, gestures, spacing and time of day are illustrative. The figures use the game's existing models. Their positions leave the two boarding gaps and the through walk clear. At night just one remains here.
+
+## Queue feet and hanging flags
+
+[Face the shelter from 福怡路](../index.html#survey/-489.8/67/270/0/46/1.65). Photo 3 shows dark pads below the uprights, grey panels at the rails and teal flags. Compare the [older rails beside the striped barriers](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800011705030958213999B&from=PC) and [the adjacent track fence](https://mapsv0.bdimg.com/?qt=pdata&pos=3_14&z=5&sid=09004800011705030958242819B&from=PC). The smaller pale marks to the right of 5,6 and 8 and the lines below them are approximate. The photo does not resolve the words.
+
+Six of the ten pads previously started above the sloping walk, up to 29 mm at the northern end. Each pad now follows its own pavement height. All three grey panels meet both upper rails. The [contact checks](../tests/fuyi-school.test.mjs) use the four corners of each pad and both boarding gaps. The 570.54 m return walk passed on desktop and mobile with a maximum rise or fall of 9.12 cm per tick. The linked view held at 1,976,005 triangles in 544 calls in full Chromium. Repeating the compact WebKit comparison against the same scene with only the stop module swapped held at 1,344,809 triangles in 523 calls. The module grew by 125 bytes under gzip.

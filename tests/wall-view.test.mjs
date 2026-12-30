@@ -91,20 +91,20 @@ test('a second row can use spare slots without displacing a nearer facade',()=>{
   assert.ok(!hidden(volume(0,0,-208),view()));
   // This wall would win on projected width alone.
   scene.add(wall({x:58,z:-210,halfHeight:70}).mesh);
-  for(let i=0;i<14;i++){
+  for(let i=0;i<40;i++){
     const {mesh}=wall({x:5,z:-40-i});
     scene.add(mesh);
   }
   const selected=view();
-  assert.equal(selected.length,14);
-  assert.ok(selected.every(p=>hidden(volume(0,0,-64),[p])));
+  assert.equal(selected.length,40);
+  assert.ok(selected.every(p=>hidden(volume(0,0,-94),[p])));
 });
 
 test('a broad distant wall can screen the approach behind a row of narrow gables',()=>{
   const {scene,view}=wall({x:27,z:-200,halfHeight:5.5});
-  for(let i=0;i<14;i++)scene.add(wall({x:6,z:-200-i,halfHeight:10}).mesh);
+  for(let i=0;i<40;i++)scene.add(wall({x:6,z:-200-i*.5,halfHeight:10}).mesh);
   const selected=view();
-  assert.equal(selected.length,14);
+  assert.equal(selected.length,40);
   assert.ok(hidden(volume(24,0,-230),selected));
   assert.ok(hidden(volume(0,8,-230),selected));
   assert.ok(!hidden(volume(24,8,-230),selected));
@@ -301,4 +301,35 @@ test('static spans reuse a stationary view until a wall, lens, pass or clipping 
   assert.equal(draw(),g.index.count);
   street.position.x=0;
   assert.equal(draw(),0);
+});
+
+test('bearing lists preserve the full wall test through wraparound and camera turns',()=>{
+  const {scene,camera,view}=wall({x:8,z:-9,material:{side:T.DoubleSide}});
+  // Surround the eye with axis-aligned and oblique walls in both windings.
+  for(let i=0;i<64;i++){
+    const g=new T.BufferGeometry(),a=i*Math.PI/32,r=13+i%3;
+    const x=Math.cos(a),z=Math.sin(a);
+    const p=(s,y)=>[r*x-s*z,y,r*z+s*x];
+    g.setAttribute('position',new T.Float32BufferAttribute(
+      [...p(-4,-5),...p(4,-5),...p(4,6),...p(-4,6)],3));
+    g.setIndex(i%2?[0,2,1,0,3,2]:[0,1,2,0,2,3]);
+    const mesh=new T.Mesh(g,new T.MeshStandardMaterial({side:T.DoubleSide}));
+    staticRange(mesh,'plain');
+    scene.add(mesh);
+  }
+  for(let turn=0;turn<8;turn++){
+    camera.rotation.y=turn*Math.PI/4;
+    camera.position.set(turn%3-1,0,turn%2);
+    const selected=view(),all=selected.slice();
+    assert.ok(selected.sectors.some(list=>list.length<all.length));
+    for(let i=0;i<512;i++){
+      const a=i*Math.PI/256;
+      for(const r of [4,14,29,75]){
+        const b=volume(camera.position.x+r*Math.cos(a),i%9-4,camera.position.z+r*Math.sin(a),.2+i%4);
+        assert.equal(hidden(b,selected),hidden(b,all));
+      }
+    }
+  }
+  camera.near=2;
+  assert.equal(view().length,0);
 });

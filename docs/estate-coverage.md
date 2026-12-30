@@ -955,3 +955,9 @@ At [the gallery looking across the water](../index.html#survey/551/854/336/5/71/
 * The [祈福迎风中街 sign](breeze-plate.md) follows the spacing in the supplied photo. The 288 m route and three vehicle departures passed in both profiles. The compact tower façades behind the sign still lack some of the photographed detail.
 * The [Wonderland lookout](club-canal-lights.md#the-silver-lookout) uses fanned wires under its curved rail. The 142.25 m return walk reached road 437. At the [school dorms](dorm-walk.md) six narrow intake panels now use the shared grille texture. The 216.94 m walk to the kindergarten passed on both profiles.
 * The combined packed app script grew 314 bytes gzipped from ceebbbc. Both offline profiles changed cars and returned to the original vehicle.
+
+## Residential façades and school bus approach
+
+* The [compact 迎风阁 geometry](breeze-photo.md#compact-towers-behind-the-street-plate) now wraps 16 ends of eight verified towers behind the street sign. Balcony depth and window spacing remain estimates.
+* At [福怡路](fuyi-school.md#queue-feet-and-hanging-flags), six floating pads now follow the pavement and the queue panels meet both rails. The [福宁路 sale board](funing-mart.md#the-entrance-sale-board) has two feet, a raised header and flat rows of printed offers. The print is schematic.
+* [Directional wall selection](compact-sightlines.md#directional-wall-selection-on-residential-streets) reduced rendering work most at the night mall entrance. The combined app script grew 1,424 bytes gzipped from b9078ed. Both offline browsers changed cars and returned to the original one.

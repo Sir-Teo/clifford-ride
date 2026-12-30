@@ -9,7 +9,8 @@ async function run(){
   const phone=!!process.env.WEBKIT,ground=process.env.RANGE==='ground',markings=process.env.RANGE==='markings';
   const rest=process.env.RANGE==='rest',cover=process.env.RANGE==='cover';
   const crowd=process.env.RANGE==='crowd',produce=process.env.RANGE==='produce';
-  const screens=process.env.RANGE==='screens',leaves=process.env.RANGE==='leaves';
+  const facades=process.env.RANGE==='facades';
+  const screens=facades||process.env.RANGE==='screens',leaves=process.env.RANGE==='leaves';
   const casters=process.env.RANGE==='casters';
   const browser=await (phone?webkit:chromium).launch(phone?{}:{
     executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
@@ -41,6 +42,14 @@ async function run(){
       const response=await r.fetch(),source=await response.text();
       const body=source.replace('if(selected===revision&&previousLimit===distance)return;',
         'if(!window.unlimited&&selected===revision&&previousLimit===distance){window.reused++;return}');
+      assert.notEqual(body,source);
+      await r.fulfill({response,body});
+    });
+    else if(facades)await page.route('**/wall-view.js',async r=>{
+      const response=await r.fetch(),source=await response.text();
+      const body=source.replace('  addRidge(scene,camera,near,candidates);',
+        '  if(window.unlimited)candidates.length=Math.min(14,candidates.length);addRidge(scene,camera,near,candidates);')
+        .replace('  indexWalls(state,eye);','  if(!window.unlimited)indexWalls(state,eye);');
       assert.notEqual(body,source);
       await r.fulfill({response,body});
     });
@@ -91,7 +100,13 @@ async function run(){
     await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:90000});
     if(screens)assert.equal(await page.evaluate(()=>ride.quality),phone?'compact':'full');
     let saved=0;
-    const poses=casters?[
+    const poses=facades?[
+      [-173.65,-288.85,276,-5,59,1.82],[-498,70,142,0,66,1.7],[-1070,335,75,-2,69,1.7],
+      [551,854,336,5,71,1.8],[277,872,2,-7,72,2.5],[411,371,180,0,68,1.6],
+      [307.65,-135,0,2,67,1.68],[-338,-255,116,-3,65,1.9],
+      [1241.4,232,270,-5,66,2.37],[928,-167.73,270,-6,66,2.37],
+      [692,-85,89,-5,66,2.37],[833,-749,263,-6,66,2.37,2]
+    ]:casters?[
       [238,-307,180,-10,54,3.55],[238,-195,180,-9,61,3.9],
       [-616,242,277,-8,54,3],[279,869,31,-8,61,1.84],
       [99,-393.7,270,-7,72,2.4],[-1115,654,245,-7,68,1.83],

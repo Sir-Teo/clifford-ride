@@ -50,12 +50,18 @@ export function trackStop({ground,box,solid,sign,buf}){
     metal(pole,2.431,z+.426,.048,.516,.742,'#286b60');
     solid(pole,z,.105,.105);
     sign('',pole+.03,y+2.69,z+.426,Math.PI/2,.74,.51,{streetPlate:true,glow:.038,draw(g,w,h){
-      g.fillStyle='#105e54';g.fillRect(0,0,w,h);
-      g.fillStyle='#eff2dc';g.textAlign='center';g.textBaseline='middle';
-      g.font='bold '+h*.62+'px sans-serif';g.fillText(number,w/2,h*.428,w*.92);
-      // Only the broken pale line below the numbers is legible in silhouette.
-      g.fillStyle='#99c8ae';
-      for(let i=0;i<7;i++)g.fillRect((.095+i*.118)*w,.8*h,.1*w,.067*h);
+      g.fillStyle='#086263';g.fillRect(0,0,w,h);
+      g.fillStyle='#eff9f4';g.textAlign='center';g.textBaseline='middle';
+      g.font='bold '+h*.56+'px sans-serif';g.fillText(number,w*.37,h*.411,w*.59);
+      // Photo 3 shows smaller pale print beside and beneath the numbers.
+      // Indicate its spacing without guessing the wording.
+      g.fillStyle='#afd6cc';
+      for(let i=0;i<2;i++){
+        const x=(.677+i*.123)*w;
+        g.fillRect(x,.304*h,.095*w,.076*h);
+        g.fillRect(x,.411*h,.076*w,.136*h);
+      }
+      for(let i=0;i<8;i++)g.fillRect((.07+i*.11)*w,.77*h,.083*w,(i%3?.083:.112)*h);
     }});
   }
   // The shallow cap has a raised lip on both sides. Support it at the
@@ -93,7 +99,7 @@ export function trackStop({ground,box,solid,sign,buf}){
   for(const h of [.212,.49,.775])metal(line,h,71.76,.065,.158,.065,'#ae2532');
   // Three grey plates are set behind the upper rails on the stop side.
   for(const z of [70.99,65.94,60.91]){
-    metal(line-.049,.709,z,.033,.35,.44,'#7d8989');
+    metal(line-.032,.709,z,.033,.35,.44,'#89999b');
     metal(line-.045,1.06,z,.042,.025,.46);
   }
   for(const [a,b] of [[59.96,61.18],[62.88,66.18],[67.69,69.02],[70.56,71.76]]){
@@ -101,10 +107,11 @@ export function trackStop({ground,box,solid,sign,buf}){
     for(let i=0;i<=n;i++){
       const z=a+(b-a)*i/n;
       metal(line,-.047,z,.043,1.15,.043,'#8b908c');
-      metal(line,.007,z,.112,.046,.103,'#6f7976');
+      // The ten mounting feet follow the pavement grade below the level bars.
+      metal(line,ground(line,z)+.25-y,z,.112,.046,.103,'#616761');
     }
     // The two lower bars are closer together in Photo 3.
-    for(const h of [.423,.71,1.057])metal(line,h,(a+b)/2,.036,.037,b-a,'#a8ada9');
+    for(const h of [.423,.71,1.057])metal(line,h,(a+b)/2,.036,.037,b-a,'#bec5c5');
     solid(line,(a+b)/2,.06,b-a);
   }
 }

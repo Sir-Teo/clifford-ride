@@ -218,7 +218,7 @@ function bindRange(mesh,bounds,parts,count,reach=0){
     }
     if(outside(bounds,frustum,view))return geometry.setDrawRange(0,0);
     if(!parts)return geometry.setDrawRange(0,count);
-    if(view&&parts.filterWalls)view=batchWalls(bounds,view,nearbyWalls);
+    if(view&&parts.filterWalls&&!view.sectors)view=batchWalls(bounds,view,nearbyWalls);
     // First discard the invisible prefix and suffix at no draw cost.
     let a=0,b=parts.length-1;
     while(a<=b &&outside(parts[a].box,frustum,view))a++;
