@@ -85,11 +85,27 @@ function garden(W){
     const a=j*Math.PI/10;
     shape.push([cx+1.26*Math.cos(a),73.45+1.35*Math.sin(a)]);
   }
+  // A continuous pale curb stands proud of the low hedge. Share its
+  // mitres around the semicircle so the apron never shows through.
+  const curb=W.buf('plain',cx,cz),tint=W.lin(stone),cap=W.lin(shade);
+  const uv=[[0,0],[1,0],[1,1],[0,1]];
+  const rim=shape.map(([x,z],j)=>{
+    const a=shape[(j+shape.length-1)%shape.length],b=shape[(j+1)%shape.length];
+    const u=Math.atan2(z-a[1],x-a[0]),v=Math.atan2(b[1]-z,b[0]-x);
+    const m=(u+v)/2,c=Math.cos((u-v)/2);
+    const point=(d,h)=>{
+      const X=x+d*Math.sin(m)/c,Z=z-d*Math.cos(m)/c;
+      return [X,ground(X,Z)+h,Z];
+    };
+    return [point(.26,.09),point(.26,.255),point(.15,.255)];
+  });
   for(const [j,[x,z]] of shape.entries()){
     const [X,Z]=shape[(j+1)%shape.length],w=Math.hypot(X-x,Z-z),ry=Math.atan2(z-Z,X-x);
     const m=(x+X)/2,n=(z+Z)/2,y=ground(m,n);
-    box('plain',m,y+.056,n,w+.041,.148,.23,stone,ry);
-    box('hedge',m,y+.19,n,w+.12,.36,.419,'#79983c',ry);
+    const [a,b,c]=rim[j],[d,e,f]=rim[(j+1)%rim.length];
+    curb.quad(a,b,e,d,[(Z-z)/w,0,(x-X)/w],uv,tint);
+    curb.quad(c,f,e,b,[0,1,0],uv,cap);
+    box('hedge',m,y+.19,n,w+.12,.34,.419,'#b6d857',ry);
     walls.push([x,z,X,Z]);
   }
   for(let j=0;j<5;j++)for(let k=0;k<3;k++){

@@ -2,6 +2,7 @@
 const assert=require('node:assert/strict');
 require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
   const trips=await p.evaluate(async()=>{
+    const {courtTurns}=await import('./court-walk.js');
     const {rowTurns,avenueTurns,ovalTurns,qingyiTurns}=await import('./lane498-walk.js');
     const {roads,at}=await import('./world.js');
     const {life,blocked,clearFoot,render,R}=ride;
@@ -11,6 +12,8 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
     // other roads exercise both sides, including the two island seams.
     for(const [i,a,b,sides=[-1,1]] of [
       ...rowTurns.map(([,i,,,side])=>[i,4,roads[i].len-(i===494?5.2:5),[side]]),
+      [447,5,106],[574,5,119],[573,3,208],[479,5,49],[617,3,35],[618,4,36],
+      [21,4,107,[-1]],[619,2,106,[1]],
       [253,3,229],[85,5,236,[1]],[85,236.1,475],[85,475,718],
       [481,5,280],[585,11,203.7],[652,13,207],[653,11,229],[14,5,215],[14,215,410],[14,410,506],[119,5,310],[120,5,215]])
     for(const side of sides)for(const dir of [-1,1])for(const speed of [.96,1.45]){
@@ -35,11 +38,12 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
         break;
       }
     }
-    // Approach the same seventy-seven corners on foot from both directions.
+    // Approach the same ninety-three corners on foot from both directions.
     // On the way out, retry when the walker continues round the island.
     for(const [ring,d,arm,t,out,side=1,walk=1] of [
       [6,397,85,718.75,-1,-1],[6,402.12,85,718.77,-1,1],
       [494,144.81,85,2.16,1,1,-1],
+      ...courtTurns,
       ...ovalTurns.map(link=>[253,...link,-1]),
       ...qingyiTurns.map(link=>[85,...link,-1]),
       ...avenueTurns.map(link=>[18,...link,1]),
@@ -61,7 +65,7 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
       for(const exit of [false,true]){
         const from=roads[exit?ring:arm],to=roads[exit?arm:ring],dir=exit?out*side*walk:-out;
         for(let attempt=0;attempt<120;attempt++){
-          Object.assign(o,{r:from,d:(exit?d:t)-dir*9,dir,side:exit?walk:side,sp:1.3,v:1.3,x:null,wall:0,out:0,plan:null,cross:null});
+          Object.assign(o,{r:from,d:((exit?d:t)-dir*9+from.len)%from.len,dir,side:exit?walk:side,sp:1.3,v:1.3,x:null,wall:0,out:0,plan:null,cross:null});
           let joined=false;
           for(let j=0;j<275;j++){
             const [x,z,u,v]=at(o.r,o.d),X=o.x,Z=o.z;
@@ -74,7 +78,7 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
             if(j===145&&!joined)break;
           }
           if(!joined)continue;
-          if(o.r!==to||o.dir!==dir*side*walk||Math.abs(o.d-(exit?t:d)-o.dir*8.84)>.1)throw Error('Lost turn '+[ring,arm,exit,o.d]);
+          if(o.r!==to||o.dir!==dir*side*walk||Math.abs(o.d-((exit?t:d)+o.dir*8.84+to.len)%to.len)>.1)throw Error('Lost turn '+[ring,arm,exit,o.d]);
           runs.push(275);break;
         }
       }
@@ -93,6 +97,6 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
     if(R.getContext().getError())throw Error('WebGL');
     return runs;
   });
-  assert.equal(trips.length,370);
+  assert.equal(trips.length,458);
   console.log(q,trips.length,trips.reduce((a,b)=>a+b,0));
 }],false);

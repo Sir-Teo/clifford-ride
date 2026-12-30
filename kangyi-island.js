@@ -134,6 +134,10 @@ export function kangyiIsland(W){
   const a=-175.55,b=ground(a,z0)+.28;
   box('plain',a,b-.72,z0,4.32,.72,3.48,trim);
   box('white',a,b,z0,3.81,2.84,2.98,ivory);
+  // Pale panel above the front window in the courtyard photo. Its
+  // markings do not resolve, so leave the plaque unlettered.
+  box('white',a+1.918,b+2.423,z0,.046,.242,.86,'#b9a687');
+  const metal=buf('metal',a,z0),uv=[[0,0],[0,1],[1,1],[1,0]];
   for(const s of [-1,1]){
     box('metal',a+s*1.911,b+.98,z0,.032,1.38,1.88,'#26393a');
     box('metal',a+s*1.93,b+1.02,z0,.048,1.34,.055,iron);
@@ -144,9 +148,24 @@ export function kangyiIsland(W){
     // Both arms are upright in the game. The striped ends never
     // enter the traffic paths or obstruct the turn out of a bay.
     const z=z0+s*1.91;
+    const h=ground(a,z);
     post(a,z,.36,.35,1.14,'#c1914f');
-    post(a,z,.104,.104,4.42,ivory);
-    for(let j=0;j<4;j++)box('metal',a,ground(a,z)+1.49+.77*j,z,.11,.25,.11,'#af4232');
+    // The May 2017 cabinet has a white drive head, a small dark
+    // latch and a red indicator on its amber face.
+    box('white',a,h+1.14,z,.402,.274,.4,ivory);
+    const plate=(x,w,y,d,c)=>metal.quad([x,h+y,z-w],[x,h+y+d,z-w],
+      [x,h+y+d,z+w],[x,h+y,z+w],[1,0,0],uv,lin(c));
+    plate(a+.205,.087,1.222,.094,iron);
+    plate(a+.185,.054,.92,.112,'#972f29');
+    box('white',a,h+1.414,z,.104,3.006,.104,ivory);
+    // Bands need only their four exposed sides.
+    for(let j=0;j<4;j++){
+      const y=h+1.49+.77*j;
+      for(const [u,v] of [[1,0],[0,1],[-1,0],[0,-1]]){
+        const pt=(t,l)=>[a+.055*(u-v*t),l,z+.055*(v+u*t)];
+        metal.quad(pt(-1,y),pt(-1,y+.25),pt(1,y+.25),pt(1,y),[u,0,v],uv,lin('#af4232'));
+      }
+    }
   }
   box('white',a,b+2.74,z0,4.53,.22,3.74,ivory);
   cabinRoof(W,a,b+2.96,z0);
@@ -154,7 +173,6 @@ export function kangyiIsland(W){
 
   // Five perpendicular spaces beside the pool fence and an opening
   // at the end pier. Split the slabs across the crossfall.
-  const uv=[[0,0],[0,1],[1,1],[1,0]];
   for(let i=0;i<10;i++){
     const u=-173.75+i*1.6;
     for(let j=0;j<4;j++){

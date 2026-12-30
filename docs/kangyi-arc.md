@@ -34,3 +34,11 @@ The [checks](../tests/kangyi-arc.test.mjs) cover the district and estate boundar
 The ten cars stand on a 23.78 m radius. The centre of 447 runs about 9 m in from the cars. The [departure check](../tools/estate-departures.cjs) now tries reversing straight, applying right lock, then straightening before the inner edge. The steering follows the changing tangent of the one-way road. The bay and the other nine cars stay fixed for each departure.
 
 Run `SELECT='^(447|619)$' BAY_TURNS=1 BAY_RANGE=7 node tools/estate-departures.cjs` on the local source server, then repeat with `WEBKIT=1`. All ten cars stopped facing the permitted direction on 447 and let the driver out. Straight-line displacement ranged from 11.42 to 12.39 m on both profiles. The same run checks the [pool row](kangyi-pool.md#leaving-the-pool-row). From the [new entrance](kangyi-island.md), drive west along 21 to reach this circle.
+
+## Inner apron
+
+[Look down from the south side](../index.html#survey/-247.4/500/0/-26/72/10). Compare the [western half in the spring 2022 imagery][d] with the [eastern half](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227772/427179) and the [western][g] and [eastern][h] tiles of release 12718. On both dates a pale band surrounds the water inside the roadway. The darker border of the water is clearest in the later view. The two camera angles on 祈福大道 cannot resolve this surface.
+
+I interpreted the light band as paving. The colour, seams and height are estimates. The inner edge extends just beneath the model's basin rim. The outer edge follows an 11.85 m radius, clear of the circulating lane. The walking surface sits 6.1 cm above the terrain. No crossing or public access designation is implied.
+
+The [98.11 m walk](../tests/kangyi-arc.cjs) enters from the southern bay, circles the water and returns to the outer path. Chromium and phone WebKit both reported 468 steps, a maximum height change of 5.85 cm and no WebGL errors. Combining each pair of radial stripes into one continuous strip frees the 64 triangles used for the apron. The complete module still draws 548 triangles on compact and 968 on desktop in existing materials. The source grew 284 bytes compressed with gzip level 9. At the linked view the draw counts held at 1,499 compact and 1,637 desktop.

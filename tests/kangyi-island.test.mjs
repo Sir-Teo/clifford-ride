@@ -55,6 +55,22 @@ test('the name wall faces the avenue, both lanes retain their full width and the
       }
     }
   }
+  // Cabinet caps sit on their plinths and support the arms.
+  const heads=boxes.filter(p=>p[4]===.402);
+  assert.equal(heads.length,2);
+  for(const [m,x,y,z,w,h,d] of heads){
+    const base=boxes.find(p=>p[1]===x&&p[3]===z&&p[4]===.36);
+    const arm=boxes.find(p=>p[1]===x&&p[3]===z&&p[4]===.104);
+    assert.ok(Math.abs(base[2]+base[5]-y)<1e-6);
+    assert.ok(Math.abs(y+h-arm[2])<1e-6);
+    assert.ok(Math.abs(z-483.42)+d/2<2.15);
+    const {P,nv}=batch.metal;
+    let bands=0;
+    for(let k=0;k<nv*3;k+=3){
+      if(Math.abs(P[k]-x)<.056&&Math.abs(P[k+2]-z)<.056&&P[k+1]>y+h)bands++;
+    }
+    assert.equal(bands,4*4*4);
+  }
   // Gold bars project from each pier towards the lane. The adjacent
   // pool walk stays outside the south guard's final upright.
   const rails=solids.filter(([, ,w])=>w===.052);

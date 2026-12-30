@@ -16,6 +16,7 @@ export function kangyiArcLift(x,z){
   const u=x-X,v=z-Z;
   if(x< -340)return ovalLift(x,z);
   if(x< -269.3)return approachLift(x,z);
+  if(Math.abs(u)<12&&Math.abs(v)<12&&u*u+v*v<=11.86**2&&u*u+v*v>=8.4**2)return .061;
   if(Math.abs(u)>22||Math.abs(v)>29||Math.abs(u)>Math.abs(v)*Math.tan(end)+.001)return 0;
   const r=Math.hypot(u,v);
   return r>=inner-.04&&r<=outer+.001?level(r):0;
@@ -26,10 +27,23 @@ export function kangyiArc({ground,buf,lin},compact){
   const cells=['#89945f','#788459','#859061','#8e9569'].map(c=>lin(c));
   // Choose the split that tracks the ground and radial grade at the
   // shared edge. The paint ribbons keep their original winding.
-  const miss=([x,y,z],[u,h,v])=>{
+  const miss=([x,y,z],[u,h,v],lift)=>{
     const a=(x+u)/2,b=(z+v)/2;
-    return Math.abs((y+h)/2-ground(a,b)-level(Math.hypot(a-X,b-Z)));
+    return Math.abs((y+h)/2-ground(a,b)-(lift??level(Math.hypot(a-X,b-Z))));
   };
+  // The pale apron between the pool and the circulation lane follows
+  // the grade of the island. Hide its inner edge under the basin wall.
+  const apronBuf=buf('pave',X,Z);
+  const block=[lin('#d6cdbc'),lin('#cbc3b5')];
+  const rim=(r,i)=>{
+    const [x,z]=point(1,r,(i+.5)*Math.PI/16);
+    return [x,ground(x,z)+.061,z];
+  };
+  for(let i=0;i<32;i++){
+    const q=[rim(8.48,i),rim(11.85,i),rim(11.85,i+1),rim(8.48,i+1)];
+    if(miss(q[1],q[3],.061)<miss(q[0],q[2],.061))q.push(q.shift());
+    apronBuf.quad(...q,[0,1,0],q.map(([x,,z])=>[(x+z)*.48,(z-x)*.48]),block[i%2]);
+  }
   for(const side of [-1,1]){
     const pavement=buf('pave',X,Z+side*23),drive=buf('kerb',X,Z+side*20);
     const paint=buf('paint',X,Z+side*23);
@@ -58,8 +72,9 @@ export function kangyiArc({ground,buf,lin},compact){
         for(const r of [23.86,26.62])arc(paint,a,b,r-.071,r+.071,chalk,.016);
       }
       for(const a of i===7?[start,end]:[start]){
-        for(const [r,t] of [[21,23.86],[23.86,26.62]])
-          arc(paint,a-.0028,a+.0028,r+.065,t-.065,chalk,.019);
+        // The two grass-paver bands share one grade. A single spoke
+        // spans the middle seam, recovering the apron triangle count.
+        arc(paint,a-.0028,a+.0028,21.065,26.555,chalk,.028);
       }
     }
   }

@@ -992,5 +992,17 @@ At [the gallery looking across the water](../index.html#survey/551/854/336/5/71/
 
 * All five junctions of the garden curve now have [walking turns](bend-walk.md#康怡径-and-青怡路). Another three turns connect 青怡路 to 绿怡南路 and 康怡一街. The 2,191.49 m route passed on desktop Chromium and compact WebKit. The west edge south of the garden remains obstructed. People approaching the parking row turn back there.
 * Compare the [yellow box at the gate](qingyi-junction.md), [paired window stacks](kangyi-oval-walk.md#paired-service-bays) and [shared entrance sign](kangyi-island.md). The paired bays now share the casing and plinth surfaces to stay within the existing geometry budget. The three comparison views kept their draw counts. The packed app script grew 638 bytes under gzip level 9 from 8604925.
-* Next check the two smaller loops. Road 447 meets 617, 619, 21 and 618 at model stations 3.40, 39.51, 49.90 and 86.06. Both edges passed the desktop clearance probe on 447, 617 and 618. The positive side of 619 and negative side of 21 at a 2.15 m offset also passed. Parking and the gate interrupt the other edges.
-* North of 绿怡南路, road 574 meets 479 at its seam and 573 at station 52.66. Both sides sampled clear on 574. Along 479 the positive edge hit obstacles between stations 14.5 and 22.9. Verify the nature of those obstacles and the access points before connecting the two roads. These probes use the model and do not demonstrate public rights of way.
+
+## The two small residential roundabouts
+
+* [Sixteen walking links](bend-walk.md#青怡居-and-康怡居-roundabouts) connect the 574 and 447 loops to their streets. Each browser walked 2,097.47 m from 青怡路 to the 康怡居 fountain and back. The existing nine-checkpoint driving loop passed at 317.88 m. The 100-road clearance sweep checked 6,210,126 positions per browser.
+* Compare the [paved fountain apron](kangyi-arc.md), [barrier cabinets](kangyi-island.md) and [graded booth curb](qingyi-entry.md). The apron reused the triangle budget of the parking markings. The two booth changes together saved 92 triangles. Draw calls stayed level at each comparison view. The packed app grew 712 bytes under gzip level 9 from 67260a4.
+* Continue north along 573 to [the kettle fountain](qingyi-circle.md). The first desktop scan cleared both edges of 68 at 2.15 m and 77 at 2.60 m. A generic offset on 78 hit obstacles at stations 113.4–115.5. Both actual paths from eastArmLane cleared a 36 cm radius with samples every 5 cm. Moving turns and a player route remain to be tested. Preliminary fits below give the ring station followed by the arm station, in model metres.
+
+| Road | Negative edge | Positive edge |
+| --- | --- | --- |
+| 573 | 216.683 / 211.307 | 2.410 / 211.287 |
+| 77 | 111.982 / 1.910 | 107.152 / 1.935 |
+| 78 | 57.672 / 1.905 | 53.627 / 2.070 |
+
+At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obstacle intervals remain on the south side. Proximity to the ends of 21 and 619 does not demonstrate a pedestrian crossing of 祈福大道.

@@ -62,3 +62,22 @@ for(const compact of [false,true])test('curved walks and crossfall, '+(compact?'
     assert.equal(kangyiArcLift(...p(28.55)),0);
   }
 });
+
+test('the apron circles the basin, underlaps its rim and stops before road 447',()=>{
+  const x=-247.4,z=483.8;
+  for(let i=0;i<96;i++){
+    const a=i*Math.PI/48;
+    const height=r=>kangyiArcLift(x+r*Math.sin(a),z+r*Math.cos(a));
+    assert.equal(height(8.3),0);
+    assert.equal(height(8.5),.061);
+    assert.equal(height(11.7),.061);
+    assert.equal(height(11.9),0);
+    assert.ok(W.roadGap(x+11.85*Math.sin(a),z+11.85*Math.cos(a))>0);
+  }
+  for(const compact of [false,true]){
+    const apron=new W.Buf(),rest=new W.Buf();
+    kangyiArc({...W,buf:(material,u,v)=>u===x&&v===z?apron:rest},compact);
+    assert.equal(apron.ni/3,64);
+    assert.equal((apron.ni+rest.ni)/3,compact?548:968);
+  }
+});

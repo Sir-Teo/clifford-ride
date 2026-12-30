@@ -1,3 +1,4 @@
+import {courtTurns} from './court-walk.js';
 import {rowTurns,avenueTurns,ovalTurns,qingyiTurns} from './lane498-walk.js';
 import {pavementProfile} from './pavement-profile.js';
 
@@ -38,12 +39,12 @@ const main=[
   [71.03,7,.05,1],[109.84,8,616.33,-1],
   [130.08,569,4.03,1],[140.48,569,6.38,1,-1]
 ];
-// Each junction uses the edge facing its side streets. Only the two islands wrap.
+// Each junction uses the edge facing its side streets. Only closed rings wrap.
 // Index turns once so each walker checks only exits ahead on this side.
-const exits=[],arms=[];
+const exits=[],opposite=[],arms=[];
 function connect(i,side,links){
-  const forward=[],back=[];
-  exits[i]={side,forward,back};
+  const table=side>0?exits:opposite;
+  const {forward,back}=table[i]??={forward:[],back:[]};
   for(const link of links){
     const [d,arm,target,out,edge=1]=link;
     const dir=out*edge*side;
@@ -64,11 +65,13 @@ connect(580,-1,[[44.85,585,203.87,-1,-1],[40.55,585,204.75,-1]]);
 connect(622,-1,[[758.58,652,207.12,-1,-1],[753.50,652,208.80,-1],
   [726.05,653,230.05,-1,-1],[721.08,653,229.90,-1]]);
 
+for(const [i,d,arm,t,out,edge,side=1] of courtTurns)connect(i,side,[[d,arm,t,out,edge]]);
+
 export function advanceBend(o,step,roads,random){
   const i=o.r.i,dir=o.dir,next=o.d+dir*step;
-  const junction=exits[i];
+  const junction=(o.side>0?exits:opposite)[i];
   if(junction){
-    if(o.side===junction.side&&!o.plan){
+    if(!o.plan){
       for(const link of dir>0?junction.forward:junction.back){
         const d=link[0];
         if((d-o.d)*dir<=0||(next-d)*dir<0)continue;
@@ -78,10 +81,10 @@ export function advanceBend(o,step,roads,random){
         return true;
       }
     }
-    if(i===119||i===120){
-      o.d=next<0?next+o.r.len:next>=o.r.len?next-o.r.len:next;
-      return true;
-    }
+  }
+  if(i===119||i===120||i===447||i===574){
+    o.d=next<0?next+o.r.len:next>=o.r.len?next-o.r.len:next;
+    return true;
   }
   // A through street may also turn into another road at either end.
   const ends=arms[i];

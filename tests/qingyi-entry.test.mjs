@@ -117,3 +117,22 @@ test('the fitted route joins 青怡路 and its circle. The map walker reaches bo
     assert.ok(bike.dist>47&&bike.dist<53);
   }
 });
+
+test('the clipped booth hedge has a continuous graded curb at the apron',()=>{
+  const faces=[],buf=m=>({quad(...args){if(m==='plain'&&args[0][2]>70.8)faces.push(args)}});
+  entryBooth({...W,buf,walls:[],V:(...p)=>new Vector3(...p),
+    box(){},beam(){},cyl(){},solid(){}});
+  const rim=faces.filter(([p])=>p[1]-W.ground(p[0],p[2])<.26);
+  assert.equal(rim.length,26);
+  for(let j=0;j<rim.length;j+=2){
+    const [a,b,c,d,n]=rim[j],[e,f,g,h]=rim[j+1];
+    const next=rim[(j+2)%rim.length],cap=rim[(j+3)%rim.length];
+    assert.deepEqual([d,c,f],[next[0],next[1],cap[0]]);
+    assert.deepEqual([g,h],[c,b]);
+    close(Math.hypot(...n),1);
+    for(const [i,[x,y,z]] of [a,b,c,d,e,f].entries()){
+      assert.ok(entryApron(x,z));
+      close(y-W.ground(x,z),i===0||i===3 ? .09 : .255);
+    }
+  }
+});
