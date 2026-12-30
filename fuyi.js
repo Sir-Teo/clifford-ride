@@ -98,7 +98,12 @@ function materials(W){
       // Two main words and right-hand menu block on the red sign.
       // The bakery has a dark fascia with smaller white secondary type.
       slab(0,90,384,4,i===28?'#d3bfb0':'#b99c6a');
-      type(title,121,47,63,198);
+      if(i===30){
+        // The tree hides the centre of the round bakery mark.
+        g.fillStyle=fg;g.beginPath();g.ellipse(39,47,20,30,0,0,Math.PI*2);g.fill();
+        slab(15,43,48,10,bg);slab(32,28,14,11,bg);
+        type(title,144,47,57,153);
+      }else type(title,121,47,63,198);
       type(caption,296,31,22,114);
       type(i===28?'云吞 · 炒粉':'自然饮品',296,i===28?62:54,21,114);
       if(i===30){
@@ -658,6 +663,18 @@ function shopGoods(F,u,y,w,id){
   if(id===28||id===30){
     // Dish cards on the restaurant glazing and the low bakery print.
     const bakery=id===30,x=u+(bakery?1.87:-1.76);
+    if(bakery){
+      // The nested red trays stand on the sill beside the fruit stall.
+      // Model the stack once and draw the thin rims on its front face.
+      const a=u-w/2+.58;
+      block(a,y+.005,.423,.542,1.93,.37,'#991c17');
+      for(let j=0;j<16;j++){
+        const h=y+.005+j*.12;
+        pane(a,h+.025,.611,.232,.046,'#611f1c');
+        pane(a,h+.088,.614,.555,.032,'#df3729');
+      }
+      block(a,y+1.925,.423,.555,.035,.381,'#df3729');
+    }
     const color=bakery?'#dfb265':'#aab54c';
     block(x,y+.171,.215,1.87,.98,.068,color);
     const n=3;

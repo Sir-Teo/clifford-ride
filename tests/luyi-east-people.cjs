@@ -41,13 +41,14 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
       [roads[20],27880,1957],[roads[580],9640,681],[roads[4],20000,1406],[roads[687],6400,453],[roads[48],9600,694],
       [roads[692],3090,222],[roads[689],3370,241],[roads[693],4740,337],[roads[672],2480,179],
       [roads[694],2520,182],[roads[695],2520,189],[roads[696],2520,182],[roads[697],2520,182],
+      [roads[649],16120,1706,.1],[roads[224],16340,1640,.1],
       [roads[9],13454,956.98],[roads[230],1185,82.99],[roads[230],12613,965.94],
       [roads[688],4328,303],[roads[688],282,322.8],
       [roads[698],12600,895],[roads[690],2770,199],[roads[691],3270,234]])
     for(const side of r.i===687?[-1]:[-1,1])for(const dir of [1,-1])for(const chat of [false,true]){
       // On the divided roads test both incoming sides. Both must join
       // the outer pavement. Keep the rider across from that pavement.
-      const outer=r.i===688&&end>303||r.i===230&&end<83||[120,7,8,17,18,568,722,724,333,11,282].includes(r.i)||r.i===332&&end>=72||r.i===85&&end<236;
+      const outer=r.i===649||r.i===224||r.i===688&&end>303||r.i===230&&end<83||[120,7,8,17,18,568,722,724,333,11,282].includes(r.i)||r.i===332&&end>=72||r.i===85&&end<236;
       const shared=r.i===486||r.i===493||r.i===619||r.i===587||r.i===597||r.i===658?1:r.i===16||r.i===650||r.i>=654&&r.i<=671||r.i===495||r.i===21||r.i>=586&&r.i<=599?-1:0;
       const observer=outer?1:shared||side;
       const group=chat?people.slice(0,2):[people[3]];

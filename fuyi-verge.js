@@ -58,8 +58,8 @@ export function villaRoots({buf,ground,lin}){
   const uv=[[0,0],[1,0],[1,1],[0,1]],col=[lin('#483929'),lin('#392d24')];
   for(const [X,Z] of buttress.values()){
     const x=X/10,z=Z/10,b=buf('plain',x,z);
-    for(let j=0;j<9;j++){
-      const a=j*2.39996+z,dx=Math.cos(a),dz=Math.sin(a),span=.52+.064*(j%3)+.56*Math.abs(dz);
+    for(let j=0;j<7;j++){
+      const a=j*.898+z+.16*Math.sin(j*2.4),dx=Math.cos(a),dz=Math.sin(a),span=.52+.064*(j%3)+.56*Math.abs(dz);
       function rib(d,w,h){
         const p=(s,v)=>{
           s+=.053*Math.sin(6*d+j);
@@ -68,14 +68,26 @@ export function villaRoots({buf,ground,lin}){
         };
         return [p(-w,-.013),p(0,h),p(w,-.013)];
       }
-      let last=rib(.12,.15,.53);
-      for(const next of [rib(.33,.116,.161),rib(.7*span,.052,.063),rib(span,.015,.003)]){
+      let last=rib(.12,.15,.46);
+      for(const next of [rib(.33,.118,.148),rib(.7*span,.052,.063),rib(span,.015,.003)]){
         for(let k=0;k<2;k++){
           const f=k===0?-.62:.62;
           b.quad(last[k],last[k+1],next[k+1],next[k],[-dz*f,.785,dx*f],uv,col[k]);
         }
         last=next;
       }
+    }
+    // Broken lines of fallen leaves on the bare patches either side
+    // of the trunk. Keep the higher tips clear of the paving.
+    for(let j=0;j<12;j++){
+      const a=z+j*2.4,c=Math.cos(a),s=Math.sin(a);
+      const u=x+.35*s,v=z+(j%2?-1:1)*(.71+j*.083);
+      function tip(l,w,h){
+        const X=u+c*l-s*w,Z=v+s*l+c*w;
+        return [X,ground(X,Z)+h,Z];
+      }
+      b.quad(tip(-.09,0,.018),tip(.01,.039,.01),tip(.071,0,.015),tip(-.012,-.037,.028),
+        [0,1,0],uv,lin(['#a37b39','#c3ad69','#80703b','#9b944c'][j%4]));
     }
   }
 }

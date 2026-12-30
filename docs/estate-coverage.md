@@ -1042,6 +1042,12 @@ At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obs
 * The [southern curve and parking rows](bend-walk.md#southern-curve-and-parking-rows) gained 14 side street turns and a continuous inside pavement. The outside path turns back on both sides of the estate boundary. Each browser passed 1,876 moving pedestrian trips and 100 D区 parking departures. The player can re-park a car on 二十街 and walkers move around it.
 * The May 2017 details include [十八街 water fittings](dqu-courts.md#water-fittings-west-of-the-gate), [a drying shelter and towels](dqu-nursery.md#drying-shelter-on-twentieth-street) and [globe lamp frames](hupan.md#globe-lamps-at-the-south-fork). The packed application grew by 2,156 bytes with default gzip compression from 08d78ed.
 
-## Next checks at 福怡路 and the estate edges
+## 福怡路
 
-* The [295-road placement screen](estate-pavements.md) lists the remaining collision and boundary flags. Prioritize the two outer pavements of 福怡路 and the side streets at its crossings. Confirm the start of the Wonderland frontage and the turn back inside the hospital junction. Keep all additions inside Clifford.
+* The [two outer pavements](estate-pavements.md#qifu-112-follow-up-on-福怡路) had no obstruction or boundary flags in 12,972 placements per browser. Walkers cross both carriageways at four paired zebras and wait for the far lane. A continuous player walk covered 3.89 km. The southernmost median still has a planting too close to the direct walking line.
+* Compare [自然之花](fuyi.md#red-trays-beside-自然之花), [the hospital directory](fuyi-median.md) and [the tree beds](fuyi-verge.md). Draw calls held steady at the three measured views. The default gzip size of the packed app grew by 1,287 bytes from 6345918.
+
+## Next checks at 耀福街 and the estate edges
+
+* The [screen](estate-pavements.md) leaves 792 obstruction flags and 88 outside placements. Prioritize 耀福街 (567) and 绿怡南路 (474), then the Wonderland and hospital boundaries. Check the [ten candidate side-street turns](estate-pavements.md#side-streets-to-verify) independently of the through walks.
+* The 26 January 2021 [洗车 sign](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800122101261351045435A&from=PC) on the southwest portal approach has a yellow left arrow and 向前80米. The [next tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800122101261351045435A&from=PC) shows a round cover and the mesh fence. A [red hydrant](https://mapsv0.bdimg.com/?qt=pdata&pos=4_10&z=5&sid=09004800122101261351045435A&from=PC) stands between the fence and the pier. Verify its position against the tunnel walk.

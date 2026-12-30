@@ -58,3 +58,32 @@ Full Chromium and compact WebKit returned identical rows. There were 299,868 pla
 * [Wonderland](wonderland-front.md) frontage 191 needs a separate entry limit on each pavement. Its negative side enters the estate near 44.5 m. Also check the pool shoulder near 158 m. At the [hospital junction](hospital-crossing.md) the negative edge of road 320 leaves the polygon near 51.2 m. Test a turnaround before 50.5 m and leave the exterior section untouched.
 
 All distances here are game geometry estimates. They do not establish public access or current real-world kerb positions.
+
+## Qifu 112 follow-up on 福怡路
+
+Both browsers returned identical results on all 295 roads. The screen now checks 299,832 placements, with 792 obstructed on 22 roads and 88 outside on 15 roads. There were no unplaced samples. The line limits in [fuyi-walk.js](../fuyi-walk.js) exclude 36 of the original requests at the ends of the carriageways. To distinguish that change from the effect of moving the walks, the table below shows the two roads separately. Other roads retain their baseline counts.
+
+| Road | Earlier samples | Earlier obstructed | Earlier outside | Current samples | Current obstructed | Current outside |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 649 west | 6,484 | 1,708 | 10 | 6,452 | 0 | 0 |
+| 224 east | 6,524 | 951 | 12 | 6,520 | 0 | 0 |
+
+The west walk runs from station 94 to 1,706, the east from 6 to 1,640. Each uses the outer pavement. The pavement width behind parking bays varies, especially around the [villa tree beds](fuyi-verge.md). The game uses interpolated offsets and a correction along the road at bends. These are estimates from the game's collision and surface geometry. The [boundary check](../tests/fuyi-walk.test.mjs) tests centre and pair positions every 5 cm. It also checks that walkers turn back before passing either end.
+
+The [player replay](../tests/fuyi-pavements.cjs) covers both sides in one walk via the board crossing at z ≈ 527.8. The player walks the last part of each side twice to reach both southern limits. The distance was 3,888.75 m in full Chromium and 3,888.72 m in compact WebKit. The largest vertical step in each was 11.21 cm. The [crossing replay](../tests/avenue-crossings.cjs) checks each direction separately at z ≈ −406, −274, 76.7 and 103.9. A pedestrian waits for the far carriageway to clear before starting. The board crossing is a player route only.
+
+The far southern stripes near z = 830 remain visible. The skew between them brings the direct walking line within roughly 55 cm of a planting at (−482.1, 830.5). This fails the 38 cm clearance check around its footprint. The crossing replay checks all four approaches to these stripes for an unintended reservation. It also tests walkers coming from both longitudinal directions on each side at the four enabled pairs.
+
+The [moving replay](../tests/bend-walk.cjs) covers the two outer pavements at 0.96 and 1.45 m/s. The [denser sweep](../tests/luyi-east-people.cjs) also checks the space occupied by pairs. Near west stations 1,472, 1,530 and 1,553, changing the setback too late brought a moving walker closer to the lamp or cars than a stationary point. The final profile starts moving outward earlier.
+
+### Side streets to verify
+
+Projecting the existing lines onto the outer pavement gave ten candidate turns within 2 mm in game coordinates. These are leads, not verified walking connections. The two pairs at road 6 must approach from opposite sides of the divided avenue.
+
+| Outer pavement | Side road | Side road stations, m | Avenue stations, m |
+| --- | --- | --- | --- |
+| 649 | 6 | 213.955, 213.846 | 956.889, 968.085 |
+| 649 | 20 | 1941.284, 1941.276 | 738.445, 747.815 |
+| 649 | 461 | 6.492, 5.546 | 994.321, 984.291 |
+| 224 | 6 | 241.980, 241.950 | 755.518, 743.338 |
+| 224 | 67 | 300.477, 300.589 | 1427.038, 1437.041 |

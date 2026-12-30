@@ -171,3 +171,17 @@ test('the hospital driveways face low eaves, a restaurant, produce and a bakery 
   assert.equal(parts.filter(p=>p.w===.188&&p.h===.187).length,44);
   assert.ok(walls.some(p=>p.w===1.58&&Math.abs(p.z+708.33)<.05),'ice cream chest');
 });
+
+test('the red bakery trays fit the existing sill beside the fruit stall',()=>{
+  const stack=parts.filter(p=>p.w===.542&&p.h===1.93);
+  assert.equal(stack.length,1);
+  const [t]=stack;
+  assert.ok(Math.abs(t.z+693.8)<.3);
+  const sill=parts.find(p=>p.h===.145&&Math.abs(p.z+696.4)<.25);
+  assert.ok(Math.abs(t.y-sill.y-sill.h)<.001);
+  assert.ok(Math.abs(t.z-sill.z)+t.w/2<sill.w/2);
+  const depth=(t.x-sill.x)*Math.sin(t.a)+(t.z-sill.z)*Math.cos(t.a);
+  assert.ok(depth+t.d/2<sill.d/2);
+  assert.ok(parts.filter(p=>p.w===.046&&p.h===.895).every(p=>Math.abs(p.z-t.z)>1));
+  assert.ok(W.inside(W.pts(source.estate[0]),t.x,t.z));
+});

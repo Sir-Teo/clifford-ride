@@ -78,9 +78,11 @@ function officeZebra(paths){
 function avenueZebras(paths){
   const roads=new Map();
   for(const [road,list] of paths)roads.set(road.i,list);
-  for(const [i,j] of [[7,8],[17,18],[11,568]]){
+  for(const [i,j] of [[7,8],[17,18],[11,568],[649,224]]){
     const a=roads.get(i)||[],b=roads.get(j)||[];
     for(const p of a){
+      // The far southern pair on 福怡路 has an obstructed median.
+      if(i===649&&p.z>800)continue;
       const q=b.find(q=>!q.far&&Math.abs(i===11?q.x-p.x:q.z-p.z)<3);
       if(!q)continue;
       const x=p.x-p.tz*p.half,z=p.z+p.tx*p.half;

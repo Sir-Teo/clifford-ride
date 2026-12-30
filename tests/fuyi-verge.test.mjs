@@ -39,12 +39,19 @@ test('two kerb lamps, a two-sided green pointer and three exposed root beds insi
   assert.deepEqual(faces,[0,Math.PI]);
   const roots=new W.Buf();
   villaRoots({...W,buf:()=>roots});
-  assert.equal(roots.nv,3*9*3*2*4);
+  const ribs=7*3*2*4,bed=ribs+12*4;
+  assert.equal(roots.nv,3*bed);
   for(let i=0;i<roots.nv;i++){
     const x=roots.P[i*3],z=roots.P[i*3+2];
     inside(x,z);
     const [X]=W.at(r,z+873.041);
     assert.ok(x<X-4.7&&x>X-7.05,[x,z].join());
+    if(i%bed>=ribs){
+      const [edge]=villaMargins(r,z),offset=X-4.7-x;
+      assert.ok(offset>.18&&offset<edge+.12,[z,offset,edge].join());
+      const y=roots.P[i*3+1]-W.ground(x,z);
+      assert.ok(y>.009&&y<.029);
+    }
   }
 });
 

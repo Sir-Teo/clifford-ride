@@ -54,3 +54,28 @@ test('a mismatched street survey skips the median',()=>{
   const roads=W.roads.with(649,{...W.roads[649],w:8});
   fuyiMedian({roads,buf:()=>assert.fail('stale survey')});
 });
+
+test('the hospital cap ends early on the arrow side and the lower text has one right edge',()=>{
+  const [body,cap]=parts;
+  const [,x,y,z,width,height,,,yaw]=body;
+  const shift=(cap[1]-x)*Math.cos(yaw)-(cap[3]-z)*Math.sin(yaw);
+  assert.ok(Math.abs(cap[2]-y-height)<.001);
+  assert.ok(Math.abs(shift-cap[4]/2+width/2)<.001);
+  assert.ok(shift+cap[4]/2<width/2-.12);
+  const words=new Map(),g=new Proxy({
+    fillText(t,x,y){words.set(t,[x,y,this.textAlign])}
+  },{get:(o,k)=>o[k]??(()=>{})});
+  const options=boards[0].at(-1);
+  assert.equal(options.bg,undefined);
+  options.draw(g,300,750);
+  for(const label of ['门诊','住院','停车场入口','PARKING ENTRANCE']){
+    const [x,y,align]=words.get(label);
+    assert.equal(align,'right');
+    assert.ok(x>230&&x<255&&y>308&&y<560);
+  }
+  for(const [cn,en] of [['急诊科','EMERGENCY'],['发热门诊','FEVER CLINIC'],
+    ['胸痛中心','CHEST PAIN CENTER'],['卒中中心','STROKE CENTER']]){
+    assert.equal(words.get(cn)[0],words.get(en)[0]);
+    assert.ok(words.get(cn)[1]<words.get(en)[1]);
+  }
+});

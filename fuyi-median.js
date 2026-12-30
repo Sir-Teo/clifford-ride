@@ -101,20 +101,26 @@ function directory(g,w,h){
     g.font='bold '+size+'px "PingFang SC","Noto Sans SC",sans-serif';
     g.fillText(text,x,y);
   }
-  fill('#f4f0e8',0,48);
-  label('祈福医院',150,22,28,'#426b69');
+  // The pale top plate stops short of the red panel's right edge.
+  g.fillStyle='#f4f0e8';g.fillRect(0,0,271,48);
+  g.fillStyle='#638bac';g.fillRect(45,8,31,31);
+  label('祈福医院',151,24,30,'#426b69');
   fill('#b84035',48,100);
-  g.fillStyle='#f1ece6';g.beginPath();g.arc(239,98,37,0,Math.PI*2);g.fill();
+  g.fillStyle='#f1ece6';g.beginPath();g.arc(218,98,37,0,Math.PI*2);g.fill();
   g.strokeStyle='#ae3829';g.lineWidth=9;
-  g.beginPath();g.moveTo(214,98);g.lineTo(258,98);g.moveTo(238,77);
-  g.lineTo(258,98);g.lineTo(238,119);g.stroke();
+  g.beginPath();g.moveTo(193,98);g.lineTo(237,98);g.moveTo(217,77);
+  g.lineTo(237,98);g.lineTo(217,119);g.stroke();
   fill('#cd5146',148,160);
-  for(const [i,t] of ['急诊科','发热门诊','胸痛中心','卒中中心'].entries())
-    label(t,76+148*(i%2),190+76*(i>>1),29);
-  fill('#85bdb6',308,442);
+  for(const [i,t] of ['急诊科','发热门诊','胸痛中心','卒中中心'].entries()){
+    const x=78+144*(i%2),y=182+76*(i>>1);
+    label(t,x,y,30);
+    label(['EMERGENCY','FEVER CLINIC','CHEST PAIN CENTER','STROKE CENTER'][i],x,y+24,12);
+  }
+  fill('#99cec6',308,442);
+  g.textAlign='right';g.fillStyle='#406560';
   for(const [i,t] of ['门诊','住院','停车场入口'].entries()){
-    label(t,150,385+i*115,43,'#335957');
-    label(['OUTPATIENT','INPATIENT','PARKING ENTRANCE'][i],150,427+i*115,16,'#335957');
+    g.font='38px sans-serif';g.fillText(t,244,352+i*80);
+    g.font='bold 15px sans-serif';g.fillText(['OUTPATIENT','INPATIENT','PARKING ENTRANCE'][i],244,385+i*80);
   }
   g.restore();
 }
@@ -128,10 +134,10 @@ export function fuyiMedian(W){
   for(const [a,b] of beds)bed(W,a,b);
   const x=-487.3,z=-701.35,y=W.ground(x,z)+.75,angle=-1.77;
   const s=Math.sin(angle),c=Math.cos(angle);
-  W.box('metal',x,y,z,1.48,3.82,.17,'#929c98',angle);
-  W.box('white',x,y+3.63,z,1.46,.21,.192,'#ede9da',angle);
+  W.box('metal',x,y,z,1.48,3.571,.17,'#929c98',angle);
+  W.box('white',x-c*.07,y+3.571,z+s*.07,1.34,.245,.15,'#ede9da',angle);
   W.sign?.('',x+s*.101,y+1.94,z+c*.101,angle,1.43,3.74,
-    {bg:'#f5f4e9',glow:.14,draw:directory});
+    {glow:.14,draw:directory});
 }
 
 // A taller flat-topped bush alternates with a low round one. The small

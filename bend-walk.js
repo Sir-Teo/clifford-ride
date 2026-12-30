@@ -1,3 +1,4 @@
+import {onFuyiWalk} from './fuyi-walk.js';
 import {courtTurns,sharedRows,streetRuns} from './court-walk.js';
 import {rowTurns,avenueTurns,ovalTurns,qingyiTurns} from './lane498-walk.js';
 import {pavementProfile} from './pavement-profile.js';
@@ -115,6 +116,13 @@ export function advanceBend(o,step,roads,random){
         return true;
       }
     }
+  }
+  // Follow the outer pavement past side streets. The vehicle nodes
+  // lead across the median or outside the surveyed estate.
+  if(!o.plan&&(i===649||i===224)){
+    if(onFuyiWalk(i,next))o.d=next;
+    else o.dir=-dir;
+    return true;
   }
   if(i===68||i===90||i===119||i===120||i===447||i===574){
     o.d=next<0?next+o.r.len:next>=o.r.len?next-o.r.len:next;
