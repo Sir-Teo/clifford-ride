@@ -128,8 +128,19 @@ export const shadeLift=(x,z)=>shadeApron(x,z)?.143:x>=122.65&&x<=124.55&&z>=76.1
 // puts walkers in the clipped planting, or inside the end wall while
 // chatting. Pass three lamp standards on their garden side. Ease back
 // to the normal pavement at the two junctions beyond the survey.
-export function eastWalk(r,z){
+export function eastWalk(r,z,side=-1){
   if(z>=17||z<=-594||!eastRows(r))return;
+  if(side===1){
+    // The garden wall trips the road fallback. Stay on the pavement
+    // and round the two projecting posts on the kerb side.
+    if(z>=-306||z<=-560)return;
+    const gap=Math.min(Math.abs(z+363.56),Math.abs(z+409.18));
+    const bend=Math.max(0,Math.min(1,(3.1-gap)/1.75));
+    // Four lamp bases at 64 m intervals on the opposite edge.
+    const lamp=Math.abs((-z-308.43)%64-32);
+    const inward=Math.max(0,Math.min(1,(3-lamp)/1.8));
+    return {mix:Math.min(1,(-306-z)/3,(560+z)/3),offset:5.02-.27*bend+.54*inward,turn:.035};
+  }
   if(z< -306){
     // Give the tree at Twelfth and the lamps room, then pass the
     // Seventeenth Street posts on the kerb side of the footway.

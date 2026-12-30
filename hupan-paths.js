@@ -9,19 +9,31 @@ function fieldstone(rng){
     (i%10+random()*.75)*w/10,((i<10?0:1)+random()*.8)*h/2,
     92+random()*64,4+random()*23
   ]);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-    let a=Infinity,b=Infinity,tone,tint;
-    for(const [u,v,c,t] of stones){
-      const i=Math.abs(x-u),j=Math.abs(y-v);
-      const d=Math.min(i,w-i)**2+(Math.min(j,h-j)*1.3)**2;
-      if(d<a){b=a;a=d;tone=c;tint=t}
-      else if(d<b)b=d;
+  // Wrapped distances repeat across each scanline. Keep the same seeds,
+  // order and double precision while avoiding the per-pixel square work.
+  const dx=new Float64Array(w*n),dy=new Float64Array(n);
+  for(let x=0;x<w;x++)for(let i=0;i<n;i++){
+    const d=Math.abs(x-stones[i][0]);
+    dx[x*n+i]=Math.min(d,w-d)**2;
+  }
+  for(let y=0;y<h;y++){
+    for(let i=0;i<n;i++){
+      const d=Math.abs(y-stones[i][1]);
+      dy[i]=(Math.min(d,h-d)*1.3)**2;
     }
-    const edge=Math.sqrt(b)-Math.sqrt(a)+random()*1.5+.85*Math.sin(x*.36+Math.sin(y*.61));
-    const shade=(random()-.5)*38+(edge<3.6?198:edge<5?tone*.68:tone);
-    const p=(y*w+x)*4;
-    pixels[p]=shade+tint*.41;pixels[p+1]=shade;pixels[p+2]=shade-tint;
-    pixels[p+3]=255;
+    for(let x=0;x<w;x++){
+      let a=Infinity,b=Infinity,tone,tint;
+      for(let i=0;i<n;i++){
+        const d=dx[x*n+i]+dy[i];
+        if(d<a){b=a;a=d;tone=stones[i][2];tint=stones[i][3]}
+        else if(d<b)b=d;
+      }
+      const edge=Math.sqrt(b)-Math.sqrt(a)+random()*1.5+.85*Math.sin(x*.36+Math.sin(y*.61));
+      const shade=(random()-.5)*38+(edge<3.6?198:edge<5?tone*.68:tone);
+      const p=(y*w+x)*4;
+      pixels[p]=shade+tint*.41;pixels[p+1]=shade;pixels[p+2]=shade-tint;
+      pixels[p+3]=255;
+    }
   }
   const map=new T.DataTexture(pixels,w,h);
   map.colorSpace=T.SRGBColorSpace;map.wrapS=map.wrapT=T.RepeatWrapping;
@@ -109,6 +121,20 @@ function boundary({box,buf,ground,lin,walls},s,z,side,portal){
       box('plain',cx,b.y-.19,cz,.66,b.top-b.y+.61,.66,white);
       box('white',cx,b.top+.42,cz,.716,.07,.716,shade);
       box('white',cx,b.top+.49,cz,.802,.124,.802,cap);
+      // The southern camera sees a dark fitting and streaks on the
+      // passage face of the north pier of 719 only.
+      if(run&&side>0){
+        const mark=(u,h,w,H,d,c)=>{
+          const p=(i,j)=>[cx+u+i,b.y+h+j,face+d];
+          wall.quad(p(0,0),p(w,0),p(w,H),p(0,H),skin,
+            [[0,0],[1,0],[1,1],[0,1]],lin(c));
+        };
+        for(const u of [-.21,.17]){
+          mark(u+.009,2.57,.017,.21,.005,'#8b6752');
+          mark(u,2.77,.04,.156,.009,'#514438');
+        }
+        mark(-.17,2.824,.34,.041,.009,'#453e34');
+      }
     }else box('plain',X,b.y-.19,z+.147*side,.3,b.top-b.y+.305,.274,white);
     a=b;
   }

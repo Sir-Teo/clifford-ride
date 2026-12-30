@@ -53,5 +53,12 @@ export function estateWalkers(D,colour){
   cuiyiPeople(D,add);
   yiyunPeople(D,add);
   shanPeople(D,add);
+  if(D?.luyiEastCars){
+    // 千色园. Walk the same angular pace around the stone inlay.
+    for(const [r,top,s] of [[5.3,'#d15545',.96],[6.26,'#377388',1]])
+      add('qianse',{...circuit(120,-256.8,0,r,r*.19,r*6),day:true,lift:.098,dodge:.39},top,s);
+    // Keep a lane clear between the shop wall and garden screen.
+    add('martLink',{...circuit(112.35,-292.83,11.4,.235,1.01,5.7),eastWest:true,day:true,dodge:.065},'#e1b758',.98);
+  }
   return residents;
 }

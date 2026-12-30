@@ -48,8 +48,10 @@ test('six doors and their fanlights sit between two white piers and above the ap
   let triangles=0;
   for(const {lobby:e} of towers){
     const letters=new Map([[e.name,[[0,0],[1,0],[1,1],[0,1]]]]);
+    let arcs=0,bands=0,joints=0;
     const box=(m,x,y,z,w,h,d)=>{
       triangles+=12;
+      if(w===.979&&h===.019)bands++;
       inside(x,z);
       assert.ok(w>0&&h>0&&d>0);
       if(m==='lobbyGlass'){
@@ -60,6 +62,15 @@ test('six doors and their fanlights sit between two white piers and above the ap
     };
     const buf=m=>({quad(a,b,c,d,n,uv){
       triangles+=2;
+      if(m==='white')joints++;
+      if(m==='metal'&&Math.abs(a[1]-b[1])<.04&&Math.abs(a[0]-b[0])<.04&&Math.abs(a[2]-b[2])<.04){
+        arcs++;
+        for(const [x,y,z] of [a,b,c,d]){
+          const u=(x-e.x)*e.dx+(z-e.z)*e.dz;
+          const r=Math.hypot(Math.abs(u)-1.883,y-(e.sill??e.y+.327)-3.386);
+          assert.ok(Math.min(Math.abs(r-.502),Math.abs(r-.539))<.00001);
+        }
+      }
       for(const [x,y,z] of [a,b,c,d]){
         inside(x,z);
         if(m==='plain'||m==='pave'){
@@ -73,6 +84,9 @@ test('six doors and their fanlights sit between two white piers and above the ap
     buildLobby(e,box,buf,letters,W.ground);
     horizonPortico(scene,e);
     horizonGarden(scene,e,items,scooters);
+    assert.equal(arcs,e.name==='3座'?40:0);
+    assert.equal(bands,e.name==='2座'?10:12);
+    assert.equal(joints,20);
     const panes=glass.slice(-4).sort((a,b)=>a-b);
     assert.deepEqual(panes.map(x=>Number(x.toFixed(3))),[-2.431,-1.335,1.335,2.431]);
   }

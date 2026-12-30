@@ -217,6 +217,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   const range=compact?65:98;
   function nearby(path,x,z,margin=0){
     const reach=range+margin+(path.r||0),half=(path.straight||0)*.5;
+    if(path.eastWest)return Math.abs(x-path.x)<=reach+half&&Math.abs(z-path.z)<=reach;
     if(path.diagonal)return Math.max(Math.abs(x-path.x),Math.abs(z-path.z))<=reach+half*Math.SQRT1_2;
     return Math.abs(x-path.x)<=reach&&Math.abs(z-path.z)<=reach+half;
   }
@@ -320,11 +321,11 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const end=W.D?.palmWalk?(189-o.d)/4:(a[1]-154)/3;
       const narrow=row?Math.max(0,Math.min(1,end,((W.D.eastLane?308:305)-a[1])/4)):0;
       const nominal=o.cross?o.cross.offset*o.dir:(o.wall?Math.max(0,o.r.w/2-.6):off(o.r,o)+(o.chat?.35:0))*sd+(o.out||0)*Math.sign(sd);
-      const west=!o.rider&&!o.cross&&!o.plan&&o.side===-1&&(
-        o.r.i===580&&W.D?.luyiEastCars&&eastWalk(o.r,a[1])||
-        o.r.i===621&&westBayWalk(o.r,a[1]));
+      const footway=!o.rider&&!o.cross&&!o.plan&&(
+        o.r.i===580&&W.D?.luyiEastCars&&eastWalk(o.r,a[1],o.side)||
+        o.r.i===621&&o.side===-1&&westBayWalk(o.r,a[1]));
       const O=o.rider&&W.tunnel?W.tunnel.jinshanOffset(o.r,a[1],nominal):
-        west?nominal+(west.offset*sd-nominal)*west.mix:
+        footway?nominal+(footway.offset*sd-nominal)*footway.mix:
         narrow?nominal+(3.43*sd-nominal)*narrow:nominal;
       let X=a[0]-tz*O,Z=a[1]+tx*O;
       if(lane){X=lane[0];Z=lane[1]}
@@ -338,7 +339,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       if(o.chat){
         // Turn a pair slightly across the pavement so they face one
         // another without lining up exactly along the rider’s sightline.
-        const v=o.i%7?1:-1,offset=west?west.turn:o.wall?0:.16;
+        const v=o.i%7?1:-1,offset=footway?footway.turn:o.wall?0:.16;
         X+=v*(tx*.42-tz*offset);
         Z+=v*(tz*.42+tx*offset);
         o.h=Math.atan2(tx*.42-tz*offset,tz*.42+tx*offset)+(v>0?PI:0);

@@ -23,3 +23,11 @@ The three footprints and new surfaces lie inside both the first estate polygon a
 [The geometry checks](../tests/horizon-west.test.mjs) compare the three rings and six doorways, test column and stair clearances, trace the paving and check a combined geometry allowance. The test rides on roads 240 and 241 completed both directions in compact and full graphics without retries with moving traffic disabled.
 
 Map geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Baidu images remain with their publisher.
+
+## Rings above the 3座 doors
+
+[Look up from the apron](../index.html#survey/1258.8/343.3/102/16/64/1.65). The [2 May 2017 detail above the right door](https://mapsv0.bdimg.com/?qt=pdata&sid=09004800121705021658467979B&pos=3_8&z=5) shows a circular grille crossing the diagonal bars. The [adjacent view](https://mapsv0.bdimg.com/?qt=pdata&sid=09004800121705021658467979B&pos=3_7&z=5) shows part of the corresponding grille to the left. The [southern angle](https://mapsv0.bdimg.com/?qt=pdata&sid=09004800121705021658488199B&pos=1_2&z=4) and [1座 view](https://mapsv0.bdimg.com/?qt=pdata&sid=09004800121705021658323239B&pos=1_2&z=4) resolve pairs of dark lines on the pale porch columns. The model estimates the ring diameter at 1.08 m, with 0.295 m between the paired joints. The 2座 treatment remains unchanged where the same pattern is unconfirmed.
+
+The [portico test](../tests/horizon-west.test.mjs) checks both rings, the column bands and the wall joints. Drawing the small wall joints as flush strips saves 600 triangles over the three western entrances. The rings and paired bands add 128 triangles in the existing materials, for a net saving of 472 in each profile.
+
+The [81.87 m walk](../tests/horizon-west-walk.cjs) from 2座 along road 241 onto the 3座 apron and back to the road passed in Chromium and touch WebKit with a 6.63 cm maximum step and no WebGL errors.

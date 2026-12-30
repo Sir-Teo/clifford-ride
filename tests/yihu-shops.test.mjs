@@ -71,7 +71,7 @@ test('six cars sit off the lane after trunk clearance, on either side of the pav
 
 for(const compact of [true,false])test((compact?'compact':'full')+' shows eight separate openings and keeps all street furniture clear',()=>{
   const tops=[],walls=[],signs=[],cells={},bins=[];
-  let panes=0;
+  let panes=0,wine;
   const part=(m,x,y,z)=>{
     check(x,z);
     assert.ok(Number.isFinite(y));
@@ -80,12 +80,26 @@ for(const compact of [true,false])test((compact?'compact':'full')+' shows eight 
   };
   const items=yihuShops({...W,tops,walls,box:part,cyl:part,
     buf:key=>cells[key]??=new W.Buf(),
-    sign:(text,...args)=>{part(null,...args);signs.push(text)},
+    sign:(text,...args)=>{part(null,...args);signs.push(text);if(args[5]===1.876)wine=args[6].draw},
     solid:(x,z,w,d)=>{check(x,z);clear(x,z,Math.min(w,d)/2)}},compact);
   assert.deepEqual(tops,[shopRoof(ground)]);
   assert.equal(panes,32);
   assert.deepEqual(signs.filter(t=>/^\d+$/.test(t)),['35','38','39','40']);
   assert.ok(signs.includes('Knowing Café'));
+  const lettering=[],noop=()=>{};
+  wine({scale:noop,beginPath:noop,ellipse:noop,fill:noop,fillRect:noop,
+    fillText:(...args)=>lettering.push(args)},400,200);
+  assert.deepEqual(lettering.map(t=>t[0]),['TERREL','德诺酒庄','品牌体验馆','Wine Bar And Bistro']);
+  const {P,nv}=cells.metal,top=shopRoof(ground).top;
+  let ends=[0,0];
+  for(let i=0;i<nv;i+=4){
+    const [x,y,z]=P.subarray(i*3,i*3+3);
+    if(Math.abs(y-top)>.001)continue;
+    assert.ok(Math.abs(P[3*(i+2)+1]-top-.861)<.001);
+    check(x,z);
+    ends[+(x>560)]++;
+  }
+  assert.deepEqual(ends,[116,102]);
   const scooters=items.filter(t=>t.k===5);
   assert.equal(scooters.filter(t=>t.x>=575).length,2);
   assert.equal(scooters.length,3);

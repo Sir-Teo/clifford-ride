@@ -38,12 +38,17 @@ function star(g,w,h){
 function wine(g,w,h){
   g.scale(w/400,h/200);
   g.fillStyle='#cfac50';g.font='bold 40px Georgia,serif';
-  g.fillText('TERREL',200,82);
-  g.fillRect(78,111,244,2);
-  g.font='25px Georgia,serif';g.fillText('WineBarAndBistro',200,151);
-  for(let j=-1;j<=1;j++){
-    g.beginPath();g.ellipse(200+j*19,33,6,14,-.15,0,2*Math.PI);g.fill();
+  g.fillText('TERREL',200,59);
+  g.fillRect(114,83,172,1.7);
+  g.font='36px sans-serif';g.fillText('德诺酒庄',200,118);
+  for(let j=-3;j<=3;j++){
+    const x=200+j*14,y=18+Math.abs(j)*2;
+    g.beginPath();g.ellipse(x,y,6,12,-.15,0,2*Math.PI);g.fill();
+    g.fillRect(x-1,y+9,2,7);
   }
+  g.fillStyle='#d3c9af';g.textAlign='left';
+  g.font='16px sans-serif';g.fillText('品牌体验馆',84,161);
+  g.font='13px Georgia,serif';g.fillText('Wine Bar And Bistro',84,181);
 }
 function row(W,compact){
   const roof=shopRoof(W.ground),top=roof.top,wall=roof.lo;
@@ -56,6 +61,15 @@ function row(W,compact){
   const part=(u,y,v,w,h,d,col=cream,m='schoolTile')=>W.box(m,...at(u,y,v),w,h,d,col,yaw);
   const trim=(u,y,v,w,h,d,col=black)=>part(u,y,v,w,h,d,col,'metal');
   const label=(text,u,y,v,w,h,o)=>W.sign(text,...at(u,y,v),yaw,w,h,{pixelsPerMetre:compact?68:119,...o});
+  // Crossed strips for the thin rooftop uprights. Keep the horizontal
+  // rails solid and the gaps between the bars open to the sky.
+  const bars=W.buf('metal',562,927),dark=W.lin(black);
+  const side=[-N[2],0,N[0]];
+  function upright(u){
+    const p=(j,k,h)=>at(u+j*.013,top+h,-.19+k*.013);
+    bars.quad(p(-1,0,0),p(-1,0,.861),p(1,0,.861),p(1,0,0),N,uv,dark);
+    bars.quad(p(0,-1,0),p(0,1,0),p(0,1,.861),p(0,-1,.861),side,uv,dark);
+  }
   // Recess the shop windows behind the plaster returns. Continuous level
   // cornice, with a raised centre over the two rectangular clerestories.
   part(L/2,wall,-depth/2-.133,L,top-wall-.32,depth-.266);
@@ -69,7 +83,7 @@ function row(W,compact){
     part(u,top+high-.192,.164,w,.084,.138,'#d4cdbf');
     if(high>.5)continue;
     if(high>0){part(u,top-.622,.205,w,.101,.14);continue}
-    for(let i=0;i<=Math.ceil(w/.153);i++)trim(l+i*w/Math.ceil(w/.153),top,-.19,.026,.861,.026);
+    for(let i=0;i<=Math.ceil(w/.153);i++)upright(l+i*w/Math.ceil(w/.153));
     for(const v of [.19,.812])trim(u,top+v,-.19,w,.044,.038);
   }
   const B=W.buf('plain',562,927);

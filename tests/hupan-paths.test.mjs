@@ -170,3 +170,18 @@ test('two inset covers trace the actual paving inside the west posts',async()=>{
     }
   }
 });
+
+test('only the inner face of the northern pier on 719 carries the dark fitting',()=>{
+  const {a,north}=gaps.find(g=>g.f===1&&g.a.group===3);
+  const colours=['#514438','#453e34','#8b6752'].map(W.lin);
+  const marks=quads.filter(q=>q.m==='plain'&&colours.some(c=>c.every((v,i)=>v===q.color[i])));
+  assert.equal(marks.length,5);
+  for(const {p,n} of marks){
+    assert.deepEqual(n,[0,0,1]);
+    for(const [x,y,z] of p){
+      assert.ok(Math.abs(x-a.outer-.41)<.33);
+      assert.ok(z>north+.74&&z<north+.75);
+      assert.ok(y>W.ground(x,z)+2.4);
+    }
+  }
+});

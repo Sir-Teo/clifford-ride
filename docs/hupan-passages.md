@@ -31,3 +31,11 @@ Look down in the lower panels of [719](https://mapsv0.bdimg.com/?qt=pdata&pos=4_
 The new beds replace short hedge segments, stone bases and recesses on the two walls of 719. The ten paths now use 17,772 triangles, down 124 including both cover outlines. The unbundled module grew by 579 bytes under gzip. All 79 passage, neighbourhood, frontage and lake approach tests passed.
 
 Desktop Chromium and compact WebKit each completed the two arch returns (173.47 m in total, largest step 11.54 cm) without WebGL errors. The 960 × 540 desktop view at (121, 697.85) looking east through the posts went from 3,914,629 to 3,914,277 triangles with 830 draws. The first frame at (122.8, 697.8) varied from 1,345 to 1,327 draws and gained 106,898 triangles. Other scene edits landed between the runs, so only the geometry count above isolates these path changes.
+
+## A fitting on the north pier of 719
+
+[Look up to the left](../index.html#survey/123/697.86/56/12/63/1.65) on entering from 湖景路. In the [southern camera’s high-resolution view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705030934583999B&from=PC) a dark bar joins two narrow mounts on the tiled face, with streaks below them. The [reverse view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_2&z=5&sid=09004800011705030934597509B&from=PC) shows the other pier and no matching bar on the exposed face. The game limits this detail to the photographed side. The bar's height, width and age are uncertain, as is its original purpose.
+
+The five flat marks add ten triangles using the existing plain material. The fieldstone texture now reuses horizontal and vertical distances across pixels. The generated image matched the previous 65,536 bytes exactly. Local Node median generation time across 35 warmed runs fell from 1.83 to 1.25 ms, at the cost of a temporary 41,120-byte buffer pair. The whole module grew by 331 gzipped bytes.
+
+All 47 湖畔豪庭 tests passed. Desktop Chromium and touch WebKit both completed the [two arch walks](../tests/hupan-arches.cjs), 178.67 m combined, with a maximum step of 11.54 cm and no WebGL errors.

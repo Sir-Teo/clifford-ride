@@ -64,6 +64,15 @@ export function transom(e,beam,detail){
         point(x+1.09,mid+k*.736+.032),point(x-1.09,mid-k*.736+.032),
         [-e.dz,0,e.dx],[[0,0],[1,0],[1,1],[0,1]],[.038,.031,.022]);
     }
+    if(third(e)){
+      // A dark circle crosses the eight spokes above each pair of doors.
+      const p=(i,r)=>{
+        const a=i*Math.PI/10,u=x+Math.cos(a)*r;
+        return [e.x+u*e.dx-.147*e.dz,mid+Math.sin(a)*r,e.z+u*e.dz+.147*e.dx];
+      };
+      for(let i=0;i<20;i++)detail.quad(p(i,.502),p(i,.539),p(i+1,.539),p(i+1,.502),
+        [-e.dz,0,e.dx],[[0,0],[1,0],[1,1],[0,1]],[.038,.031,.022]);
+    }
     beam(x,mid-.77,.131,.043,1.54,.048,frame,'metal');
     beam(x,mid-.026,.131,2.2,.042,.048,frame,'metal');
   }
@@ -86,14 +95,17 @@ function porch(e,beam,at){
     for(const j of [0,1])beam(m,y+.382*j+.181,d,1.017,.019,.825,'#765d4a');
     beam(m,y+.956,d,1.118,.135,.916,'#b59979');
     beam(m,y+1.089,d,.967,lintel-y-1.089,.71,pale);
-    for(let j=0;j<5;j++)beam(m,y+1.114+j*.74,d,.979,.019,.721,'#9e9889');
+    if(first(e)||third(e)){
+      for(const h of [1.42,2.56,3.7])for(const off of [0,.295])
+        beam(m,y+h+off,d,.979,.019,.721,'#786e62');
+    }else for(let j=0;j<5;j++)beam(m,y+1.114+j*.74,d,.979,.019,.721,'#9e9889');
     beam(m,lintel,1.421-back/2,.963,.419,2.885-back,pale);
   }
   beam(0,lintel+.729,.693,6.43,H-lintel-.729,1.406,'#e0e0da');
   for(const m of [-2.54,0,2.54])beam(m,lintel-.028,1.281,.239,.033,.235,'#eeddbc','shoreLens');
 }
 
-function arcade(e,beam){
+function arcade(e,beam,detail,pt){
   const half=e.length*.5,cap=e.base+6.2,y=e.y+.327,base=e.low-2.17;
   // Leave the outer corners open between the quarried stone piers.
   beam(0,base,-.112,7.24,cap-base,.221,'#c9ba9e');
@@ -102,7 +114,7 @@ function arcade(e,beam){
     // At 1座, the shared court and the southern corner of 3座 the
     // back wall turns into the side arcade behind the pillars.
     // Leave the back of the south diamond panel on its wall.
-    const turn=s>0&&first(e)?1.351:e.name==='3座'&&e.x===1263.55&&e.z===343.45||first(e)||second(e)?2.529:0;
+    const turn=s>0&&first(e)?1.351:third(e)||first(e)||second(e)?2.529:0;
     beam(mid-s*turn/2,base,-2.568,width-turn,cap-base,.135,'#817f70');
     beam(mid,cap-.71,-1.23,width,.718,2.507,pale);
     beam(3.565*s,base,-1.21,.128,cap-base,2.535,cream);
@@ -113,8 +125,10 @@ function arcade(e,beam){
     }
     // Small key joints across the return and central column.
     for(let j=0;j<=4;j++){
-      beam(s*3.316,y+.036+j*1.024,.011,.52,.012,.023,'#9d8d75');
-      beam(s*.369,y+.036+j*1.024,.011,.72,.012,.023,'#9d8d75');
+      const h=y+.036+j*1.024;
+      for(const [u,w] of [[s*3.316,.26],[s*.369,.36]])
+        detail.quad(pt(u-w,h,.0225),pt(u+w,h,.0225),pt(u+w,h+.012,.0225),pt(u-w,h+.012,.0225),
+          [-e.dz,0,e.dx],[[0,0],[1,0],[1,1],[0,1]],[.337,.266,.178]);
     }
     beam(s*3.266,base,.046,.436,y+.173-base,.126,'#87674c');
     // The 5座 west opening has a diagonal grille in horizon-five.js.
@@ -156,10 +170,11 @@ export function horizonApron(e,roads,side=false){
 
 // Tile surface follows the grade right to the dark band against the kerb.
 const first=e=>e.name==='1座'&&e.x===1260.85&&e.z===274.3;
+const third=e=>e.name==='3座'&&e.x===1263.55&&e.z===343.45;
 const second=e=>e.name==='2座'&&e.x===1271.3&&e.z===308.15;
 function paving(W,e,pt,outline,start){
   // The wheel solver samples the paving mesh under the parked pair.
-  const {ground,buf,lin}=W,west=first(e)||second(e)||e.name==='3座'&&e.x===1263.55&&e.z===343.45;
+  const {ground,buf,lin}=W,west=first(e)||second(e)||third(e);
   const tile=buf(west?'pave':'plain',e.x,e.z);
   const rows=Math.ceil((Math.max(...outline.map(p=>p[1]))-start)/.69)+2;
   const q=([u,d],j)=>{
@@ -180,7 +195,7 @@ export function horizonPortico(W,e){
   const {ground,box,buf,walls}=W,{plan,pt,beam}=local(e,box);
   const at=(u,d)=>ground(...plan(u,d));
   porch(e,beam,at);
-  arcade(e,beam);
+  arcade(e,beam,buf('white',e.x,e.z),pt);
   transom(e,beam,buf('metal',e.x,e.z));
   paving(W,e,pt,e.outline,1.798);
   for(const s of [-1,1]){

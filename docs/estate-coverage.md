@@ -751,3 +751,12 @@ The combined app grew by 207 gzip bytes from 1310328. No new models or textures 
 * [绿怡花园](garden-seventh-covers.md#pale-roof-above-the-east-end) retains each course on the five repaired roof quarters with 3,477 fewer source triangles on mobile. The three measured WebKit views submitted slightly more triangles overall, with unchanged draw counts.
 
 The packed app grew by 292 gzip bytes from 39235d3. The new details use existing assets.
+
+## Garden visitors and street details
+
+* [千色园](qianse.md#daytime-garden-walks) has daytime walkers on the stone court and alongside the store. On the east side of 绿怡东路 the pavement route now bends around four lamps and two narrow spots. The alignment is estimated from in-game obstructions. [Both pavement sweeps](../tests/luyi-east-people.cjs) sample 45,012 positions per graphics profile over 245 m east and 280 m west. The northern barrier beyond the east sweep still needs review.
+* [天湖居](horizon-west.md) has the circular grilles at 3座 and joints on the entrance columns. The revised entrances save 472 triangles.
+* [湖畔豪庭](hupan-passages.md) has a fitting on the north pier of 719. The fieldstone generator reuses distances with identical pixel output.
+* [倚湖湾](yihu-shops.md) has a second line of gold lettering on the wine shop. The reading is tentative. The new rooftop uprights save 1,076 submitted triangles at the shop view.
+
+The packed app grew by 884 gzip bytes from a749cfe. No new assets are downloaded.

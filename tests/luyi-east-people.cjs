@@ -1,4 +1,4 @@
-// Sweep the west pavement with the game's walking and conversation rigs.
+// Sweep both pavements with the game's walking and conversation rigs.
 // Walker 3 follows the pavement past zebras without joining a crossing.
 // The rider stays across the road so the only motion is the walker’s own.
 const assert=require('node:assert/strict');
@@ -6,26 +6,37 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
   const checks=await p.evaluate(async()=>{
     const {roads,at}=await import('./world.js');
     const {life,blocked,clearFoot,R,render}=ride;
+    const {positionOnPath}=await import('./campus-life.js');
+    const visitors=life.estate.filter(o=>['martLink','qianse'].includes(o.path.area));
+    if(visitors.length!==3)throw Error('Missing garden visitors');
+    for(const {path} of visitors)for(let t=0;t<36;t+=.05){
+      const {x,z,h}=positionOnPath(path,t,{});
+      for(const d of [-path.dodge,0,path.dodge]){
+        const X=x+d*Math.cos(h),Z=z-d*Math.sin(h);
+        if(blocked(X,Z)||!clearFoot(X,Z,.32))throw Error('Garden clearance '+[X,Z]);
+      }
+    }
     const r=roads[580],people=life.people.splice(0),results=[];
-    for(const dir of [1,-1])for(const chat of [false,true]){
+    for(const side of [-1,1])for(const dir of [1,-1])for(const chat of [false,true]){
       const group=chat?people.slice(0,2):[people[3]];
       life.people.splice(0,life.people.length,...group);
-      const start=dir===1?401:681;
-      for(const o of group)Object.assign(o,{r,d:start,dir,side:-1,x:null,sp:1.4,plan:null,cross:null});
+      const steps=side===1?3500:4000,start=401+(dir===1?0:steps*.07);
+      for(const o of group)Object.assign(o,{r,d:start,dir,side,x:null,sp:0,v:0,plan:null,cross:null});
       let samples=0,misses=[];
-      for(let i=0;i<=4000;i++){
+      for(let i=0;i<=steps;i++){
         const d=start+dir*i*.07;
-        if(chat)for(const o of group)Object.assign(o,{x:null,d});
+        // Advance the station directly so random turns cannot leave this road.
+        for(const o of group){o.d=d;if(chat)o.x=null}
         const [x,z]=at(r,d);
-        life.update(.05,x+4,z,true,99,null);
+        life.update(.05,x-side*4,z,true,99,null);
         for(const o of group){
           if(o.r!==r||!Number.isFinite(o.x+o.z))throw Error('Route '+d);
           if(blocked(o.x,o.z)||!clearFoot(o.x,o.z,.32))misses.push([o.x,o.z]);
           samples++;
         }
       }
-      if(Math.abs(group[0].d-start-dir*280)>.1)throw Error('Incomplete walk '+[dir,chat,group[0].d,group[0].x,group[0].z,group[0].cross,group[0].dir]);
-      results.push({dir,chat,samples,misses:misses.length,first:misses[0],last:misses.at(-1)});
+      if(Math.abs(group[0].d-start-dir*steps*.07)>.1)throw Error('Incomplete walk '+[dir,chat,group[0].d,group[0].x,group[0].z,group[0].cross,group[0].dir]);
+      results.push({side,dir,chat,samples,misses:misses.length,first:misses[0],last:misses.at(-1)});
     }
     render();
     if(R.getContext().getError())throw Error('WebGL');
