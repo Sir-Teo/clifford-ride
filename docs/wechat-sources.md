@@ -45,3 +45,15 @@ Public coverage also helped with the [Lower Elementary walk](school-passage.md).
 | 祈福物业 and 祈福缤纷世界 | [南方日报](https://static.nfnews.com/content/202106/25/c5459893.html?enterColumnId=83) describes WeChat service contacts for residents. A [third-party listing](https://m.wxnum.cn/qifubinfenshijie.html) gives CLIFFORD_WONDERLAND for the commercial centre. No attributable school or Gate 5 image emerged from those leads. |
 
 The game uses original geometry and drawings. These links let readers compare the interpretations with the sources. It ships no copies of the reference photographs, contact codes, personal names or class lists from this research.
+
+## Division and event searches
+
+Search one programme plus one event at a time. Use 祈福英校, 祈福英语实验学校, 祈福新邨, 番禺, Clifford School or Clifford International School as anchors. Check the campus, building and date before combining shots. The following leads include school galleries and press reports as well as public 公众号 material. Direct WeChat archive coverage remains incomplete.
+
+| Search terms | Evidence and decision |
+| --- | --- |
+| 幼儿园、幼稚园、学前班、亲子活动、开放日 | The [2017 精英幼儿园 event](https://www.sohu.com/a/208434539_653968) shows a [painted flower beside the tyre bank](https://5b0988e595225.cdn.sohucs.com/images/20171205/a0e4351120c945c2a9edbd724b4bbabb.jpeg). Keep this with [福宁路](elite-kindergarten.md). The [2021 yard](https://qnimage.51xuetang.com/FiTsodRZhwO6PtN6th-tSscrRXbU) has a different track colour and does not establish whether the flower survived. |
+| 小学、小学部、低小、高小、双语小学、中秋、朗诵 | A [September 2026 report](https://xxsb.gz-cmc.com/pages/2026/09/30/d86f25503c1944ffa234b78d7dc7538c.html) includes a [祈福新邨 photograph](https://oss.gz-cmc.com/pgcr/root/xinxishibao/upload/news/image/2026/09/30/8caec8ed932f4c419974eb7268beca9a.jpg?x-oss-process=style/content). The teal padding, banner and high windows match the [lower gym](lower-gym.md). Check the black speaker and low green marker in a second angle. The stage display and floor mat may belong to the event. |
+| 初中、中学部、双语部、校园体验日、家长开放日、Grade 7 & 8 Open House | The [2024–25 exhibition gallery](https://www.cliffordsecondary.com/news-events/grade-7-8-open-house-exhibition-2024-2025/) resolves the [writing display](secondary-rooms.md). Compare with the [March 2025 programme](https://www.sohu.com/a/866681099_121293471) for building names. |
+| 高中、高三、初三、毕业典礼、毕业门 | [June 2026 senior graduation](https://guangdong.eol.cn/gdjc/202606/t20260622_2747655.shtml), [南方+ coverage](https://static.nfnews.com/content/202606/17/c12536095.html) and [July junior graduation](https://guangdong.eol.cn/gdjc/202607/t20260706_2753080.shtml) show event decorations. Permanent placement of the arch and signature wall is unsupported. |
+| 国际部、国际高中、CA、探校、运动会、毕业视频 | Compare the [International showcase](https://www.sohu.com/a/998368717_121293471) against the [Bilibili film index](school-bilibili.md). Keep the CA programme and the International entrance distinct. Exclude excursions even when a class name matches. |

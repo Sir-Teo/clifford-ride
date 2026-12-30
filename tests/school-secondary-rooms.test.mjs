@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {DoubleSide,Raycaster,Vector3} from '../lib/three.module.min.js';
 import {makeSchoolRoom} from '../school-room.js';
 import {makeLab,labViews,labExit} from '../school-optics.js';
-import {makeSecondary,secondaryViews,secondaryExit} from '../school-secondary.js';
+import {makeSecondary,secondaryViews,secondaryExit,readingBoard} from '../school-secondary.js';
 
 for(const compact of [true,false]){
   for(const [build,views,turn,door,batches,tris] of [
@@ -63,3 +63,19 @@ for(const compact of [true,false]){
     }finally{room?.dispose();globalThis.document=old}
   });
 }
+
+test('open house writing display fits the existing board and leaves the other displays unchanged',()=>{
+  const titles=[],cards=[];
+  const g={save(){},restore(){},rotate(){},translate(x,y){cards.push([x,y])},
+    fillRect(){},fillText(ch){titles.push(ch)},beginPath(){},arc(){},fill(){},moveTo(){},lineTo(){}};
+  for(const [title,seed] of [['HOW TO WRITE',1],['History',4]]){
+    titles.length=cards.length=0;
+    readingBoard({panel(){},art(name,w,h,paint){
+      assert.deepEqual([name,w,h],['display'+seed,480,256]);
+      paint(g,w,h);
+    }},0,0,2,title,'#333',seed);
+    assert.equal(titles.join(''),title.replaceAll(' ',''));
+    assert.equal(cards.length,seed===1?18:12);
+    assert.ok(cards.every(([x,y])=>x>32&&x<=448&&y>=40&&y<=(seed===1?232:215)));
+  }
+});

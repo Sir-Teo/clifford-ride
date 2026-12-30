@@ -56,13 +56,45 @@ export function blueCurtain(W,x,z,w,colour='#224381'){
   }
 }
 
+// Grade 7–8 Open House. The paper colours and spacing are approximate.
+// The headings are legible in the gallery. The worksheets use abstract lines.
+function writingDisplay(g){
+  const colours=['#883d52','#326c94','#cc7134','#469386'];
+  g.fillStyle='#efbf43';g.fillRect(0,0,480,256);
+  for(let i=0;i<60;i++){
+    g.fillStyle=colours[i%4];
+    for(const y of [0,248])g.fillRect(i*8,y,8,8);
+    if(i<32)for(const x of [0,472])g.fillRect(x,i*8,8,8);
+  }
+  g.font='bold 33px sans-serif';g.textAlign='center';
+  for(const [i,ch] of [...'HOW TO WRITE'].entries()){
+    if(ch===' ')continue;
+    const x=42+i*36;
+    g.fillStyle=pearl;g.fillRect(x-16,14,33,42);
+    g.fillStyle=colours[i%3];g.fillText(ch,x,47);
+  }
+  function card(x,y,w,angle=0){
+    g.save();g.translate(x,y);g.rotate(angle);
+    g.fillStyle=pearl;g.fillRect(-w/2,-16,w,32);
+    g.fillStyle=ink;g.fillRect(-w*.41,-12,w*.7,5);
+    g.fillStyle=steel;
+    for(let i=0;i<3;i++)g.fillRect(-w*.41,-3+i*5,w*.82,2);
+    g.restore();
+  }
+  for(let i=0;i<5;i++)card(60+i*90,81,84);
+  for(const x of [60,420])for(const y of [137,207])card(x,y,78);
+  for(let j=0;j<3;j++)for(let i=j-2;i<=2-j;i++)
+    card(240+52*i,124+j*49+6*i*i,39,i*.22);
+}
+
 export function readingBoard(W,x,z,w,title,shade,seed,yaw=pi){
   const key='display'+seed;
   W.art(key,480,256,(g,a,b)=>{
+    if(title==='HOW TO WRITE')return writingDisplay(g);
     g.fillStyle='#dcc792';g.fillRect(0,0,a,b);
     g.fillStyle=shade;g.fillRect(6,6,a-12,b-12);
     g.fillStyle=pearl;g.font='bold 28px sans-serif';g.textAlign='center';g.fillText(title,240,40);
-    for(let i=0;i<18;i++){
+    for(let i=0;i<12;i++){
       const n=i+seed;
       g.save();g.translate(44+(i%6)*78,97+91*Math.floor(i/6));g.rotate(.06*Math.sin(n*7));
       g.fillStyle='#16171966';g.fillRect(-29,-37,64,82);

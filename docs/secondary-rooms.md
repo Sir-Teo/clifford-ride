@@ -45,3 +45,7 @@ The film does not identify the workshop as this elementary classroom. The game s
 ## Walking checks
 
 [Arrival positions](../school-landings.js) pair each indoor destination with an open aisle. They are gameplay coordinates. The [landing test](../tests/school-landings.test.mjs) checks the floor mask in compact and full modes, advances a walker from the landing, then walks back to the same point. It also checks nine points on each landing for obstructions and tests the starting camera at phone and landscape aspect ratios. The [tour tests](../tests/school-tour.test.mjs) also check camera clearance, material and geometry budgets, and disposal for each view.
+
+### Grade 7 and 8 Open House
+
+The bilingual programme’s [2024–25 exhibition gallery](https://www.cliffordsecondary.com/news-events/grade-7-8-open-house-exhibition-2024-2025/) shows the [yellow display above the blue stools](https://image.jimcdn.com/app/cms/image/transf/dimension=1920x400:format=png/path/s183badb850e02163/image/i09cf709bb9f97616/version/1742284642/image.png). Individual heading letters, coloured edging and a fan of cards replace the earlier grid. The model retains the reading room’s board position. Card colours, count and spacing are estimates. The drawing uses the existing 480 × 256 canvas and adds no geometry. The neighbouring boards now skip an extra row that was drawn below the canvas.
