@@ -4,7 +4,7 @@ import {at} from './road-surface.js';
 // Keep the west edge clear where the residential walls reach the kerb.
 // The last two existing cars, south of First, are on the opposite side.
 const pitch=6.2;
-const gardenStation=481.5,lowerStation=351;
+const gardenStation=481.5,lowerStation=351,bendStation=527.9;
 
 const groups=[4.9,-27,-57.8,-99];
 const parkRows=[
@@ -56,6 +56,17 @@ export function gardenParking({roads}){
   });
 }
 
+// West kerb north of Fifteenth. One empty bay between two southbound
+// crossovers. Keep all four tyres on the roadway beside the raised walk.
+export function bendParking(r){
+  if(!r||!eastRows(r))return [];
+  return [0,2].map(i=>{
+    const [x,z,u,v]=at(r,bendStation+i*pitch);
+    return {x:x+v*3.413,z:z-u*3.413,k:4,s:Math.atan2(-u,-v),
+      parkModel:i?2:1,c:i?[.82,.824,.803]:[.45,.484,.52]};
+  });
+}
+
 // The 2017 saloon stood across walk 579. Stop a space short of
 // the footway. Leave the bay nearest the Eleventh Street bend vacant.
 export function lowerParking({roads}){
@@ -76,6 +87,7 @@ export function eastDividers(draw){
   for(const z of groups)pair(90.8-z,1);
   for(const {z,n} of parkRows)for(let i=0;i<=n;i++)draw(90.8-z+pitch*(i-.5),1);
   pair(gardenStation,-1);
+  for(let j=0;j<=3;j++)draw(bendStation+pitch*(j-.5),-1);
   for(let j=0;j<=3;j++)draw(lowerStation+pitch*(j-.5),-1);
   for(const d of [383.8,390])draw(d,-1);
 }
@@ -97,9 +109,9 @@ export function eastParkingShift(z,dir,bus){
     return -.21*k*k*(3-2*k);
   }
   const last=parkRows.at(-1);
-  // Southbound vehicles stay out past both existing cars flanking 577.
+  // Southbound traffic passes the cars flanking paths 577 and 576.
   const gap=dir>0?Math.max(z-groups[0],last.z-last.spaces.at(-1)*pitch-z):
-    z< -300?Math.max(z+382.8,-420-z):Math.max(z-68.8,62.7-z);
+    z< -300?Math.max(z+382.8,-475.8-z):Math.max(z-68.8,62.7-z);
   if(gap>=14)return 0;
   const t=Math.min(1,(14-gap)/5);
   return (bus?1.18:.84)*t*t*(3-2*t);

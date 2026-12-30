@@ -733,3 +733,12 @@ In addition to the [parallel departures](#pulling-out-of-parallel-spaces), the [
 * The [半山会所 boarding area](club-street.md) has staggered slab joints, planted edging and a bin clear of the new kerb. Both browser profiles completed the walk to the crossing and back.
 
 These changes add 397 gzip bytes to the packed app compared with 1174b71. They reuse existing textures and vehicles.
+
+## Residential streets and garden routes
+
+* [绿怡东路](luyi-east-parking.md#the-three-bays-north-of-fifteenth) now has two southbound cars, a vacant space and two iron covers north of Fifteenth. Both parked cars can be driven out. The western sidewalk links the corner to path 576.
+* At [翠湖二十二路](equ-belts.md#approaching-翠湖二十二路-from-either-side) the widened entrance follows the curved edges of the beds. The 65.97 m walkthrough tested both approaches to 福荫路.
+* In [康怡雅园](kangyi-villas-evidence.md), the hedges on 222 plots now use 4,440 fewer triangles. The 14-lane walking test covered 3.58 km in each profile.
+* Behind [青怡六街2栋](qingyi-garden-bed.md#ironwork-at-六街2栋), the four railing spans retain their diamonds. The simplified uprights reduced the garden view by 998 submitted triangles in compact and 2,998 in full.
+
+The combined app grew by 207 gzip bytes from 1310328. No new models or textures ship with it.

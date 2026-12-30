@@ -23,3 +23,9 @@ These placements depend on the existing play tower dimensions, the assumed corne
 [The original photograph](https://pic1.ajkimg.com/m/c4734d64769747bca6d68def6274c431/1200x900.jpg) shows small reddish planters partly hidden behind the bottom of the black railing. The three pots here approximate their count, dimensions and position. The selected lens at (−198, −287) sits over the mound. **Walk** now starts four metres northwest at (−200.78, −289.88) on the grass. The [return walk](../tests/lawn-walk.cjs) goes to the stone pad and back over 17.27 m.
 
 The leaf tips now end in a single triangle. The compact renderer also uses fewer shoots and keeps the same stone pad, lamp and rail. Comparing the lamp camera before and after the garden changes, full Chromium submitted 872 fewer triangles at 1,114 draws and compact WebKit submitted 3,472 fewer at 475 draws. These are single frames with the camera held still.
+
+## Ironwork at 六街2栋
+
+[Face the railing](../index.html#survey/-201.9/-285.7/161/-6/62/1.52). The garden photograph shows dark vertical bars and a narrow patterned band near the top. The spacing, collars and diamond shapes remain estimates. Two intersecting strips now form each upright and collar. The existing double-sided metal material shows each diamond from both the lawn and patio with one face. The four spans retain 60 bars, 56 collars and 28 diamonds. The stone base, railing collision and walk are unchanged.
+
+At this camera, submitted triangles dropped from 4,554,695 to 4,551,697 in full Chromium and from 467,562 to 466,564 in compact WebKit. Draw calls held at 923 and 293 respectively. These are single-frame counts including shadow passes.

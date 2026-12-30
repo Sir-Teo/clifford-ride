@@ -121,3 +121,24 @@ test('garden globes share indexed shells at the same full and compact placements
   assert.equal(small.triangles,n*42);
   assert.ok(full.triangles<=n*168&&full.vertices<=n*117);
 });
+
+test('gate hedges keep a clipped five-face cut and follow the terrain between the posts',()=>{
+  for(const raw of sites){
+    const site=fitKangyi(raw,W.ground);
+    const point=(u,y,v)=>{
+      const [x,z]=gardenPoint(site,u,v);
+      return [x,site.base+y,z];
+    };
+    const panels=[];
+    gardenBorder({ground:W.ground,point,quad:(m,q,c,uv)=>panels.push({q,uv})},site);
+    assert.equal(panels.length,9);
+    const {q:[a,b],uv}=panels[2];
+    assert.ok(Math.abs(uv[1][0]-uv[0][0]-(b[0]-a[0]))<1e-6);
+    const height=.69+((site.seed>>>2)%7)*.04;
+    for(let i=0;i<=40;i++){
+      const t=i/40,u=a[0]+(b[0]-a[0])*t,y=a[1]+(b[1]-a[1])*t;
+      const [x,Y,z]=point(u,y,site.gate-.322);
+      assert.ok(Math.abs(Y-W.ground(x,z)-height)<.014,'crest on '+site.index);
+    }
+  }
+});

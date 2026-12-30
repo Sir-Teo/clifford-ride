@@ -74,3 +74,9 @@ The [lamp test](../tests/kangyi-villas.test.mjs) compares every position, scale,
 ## The two porch lights
 
 [Look over the gate](../index.html#survey/-521.92/382.4/180/10/62/1.72) at the dark hoods and bright glass beside the arched doorway. The [closer view](https://img7.jiwu.com/xiaoqupic/20/0183/183525_m.jpg) resolves the paired fixtures. The taper, depth, lit colour and repetition on other houses are estimates. Both handles now meet the wood. Removing hidden pier faces and embedded railing ends across 222 houses saves 7,408 triangles per profile in the villa generator, counting static boxes and quads. The globe meshes are unchanged.
+
+## Clipped hedges between gateposts
+
+The [lane photo](https://img7.jiwu.com/xiaoqupic/20/0183/183526_m.jpg) shows short, straight stretches of hedge separated by light-coloured posts and gate openings. Their exact height and placement at individual villas are estimates. Each [garden border](../kangyi-villas.js) now follows the slope directly between its two posts. The bevels, end faces and texture scale are unchanged. This reduces the 222 hedges from 8,436 to 3,996 source triangles per profile.
+
+The [villa test](../tests/kangyi-villas.test.mjs) samples 41 points per hedge. The crest stays within 14 mm of its intended height above the game terrain. The [14-lane walk](../tests/kornville-inner-walk.cjs) covered 3,582.11 m in Chromium and touch WebKit, with a maximum vertical step of 4.31 cm and no WebGL errors.

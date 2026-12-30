@@ -2,7 +2,7 @@
 // the 福荫路 fence. Fit to the actual gap in fuyin-road.js. See equ-belts.md.
 const left=400.32,right=410.02;
 const mid=x=>222.45-.75*Math.max(0,405-x);
-const half=x=>2.08+.30*Math.max(0,x-408);
+const half=x=>2.08+.65*Math.max(0,x-408);
 const rise=x=>.139+.135*(x-left)/(right-left);
 export function equGateLift(x,z){
   if(x<left||x>right||z<216||z>226||Math.abs(z-mid(x))>half(x))return 0;
@@ -16,7 +16,7 @@ export function equGatePath({buf,ground},lin){
     return [-r,-r+.15,r-.15,r].map(d=>[x,ground(x,z+d)+rise(x),z+d]);
   };
   let a=section(left);
-  for(const x of [401.5,402.7,403.9,405,405.31,408,409,right]){
+  for(const x of [401.88,403.44,405,405.31,408,right]){
     const b=section(x);
     for(let i=0;i<3;i++){
       if(i===1&&x===405.31){
@@ -101,19 +101,21 @@ function screen({buf,box,ground,lin}){
 
 // Round the low hedge back from the pillar to the existing planting.
 // The longer south return meets the bed beside the notice cases.
-function corner(B,ground,d){
+function corner(B,stone,ground,d){
   const top=[.79,1,.64],face=[.56,.81,.49],end=d>0?4.66:4.13;
   let last;
   for(const [x,t] of [[408.02,2.55],[408.89,2.84],[409.65,3.34],[409.83,end-.54],[d>0?409.77:408.1,end]]){
     const z=222.45+d*t;
     const p=(u,h)=>[u,ground(u,z)+h,z];
-    const row=[p(407.9,.535),p(x,.554),p(x,-.069)];
-    if(last)for(let j=0;j<2;j++){
+    // The pale edging rises just above the pavement before the hedge.
+    const row=[p(407.9,.535),p(x,.554),p(x,.354),p(x,-.069)];
+    if(last)for(let j=0;j<3;j++){
       const q=[last[j],row[j],row[j+1],last[j+1]];
       if(d<0)q.reverse();
       const u=x-last[1][0],v=t-Math.abs(last[1][2]-222.45),r=Math.hypot(u,v);
-      B.quad(...q,j?[v/r,0,-d*u/r]:[0,1,0],
-        q.map(([x,y,z])=>[x+z*d,z-y]),j?face:top);
+      const batch=j===2?stone:B;
+      batch.quad(...q,j?[v/r,0,-d*u/r]:[0,1,0],
+        q.map(([x,y,z])=>[x+z*d,z-y]),j===2?[.48,.44,.39]:j?face:top);
     }
     last=row;
   }
@@ -131,7 +133,7 @@ export function equGate({ground,solid,box,buf,lin}){
     box('plain',x+.52,y+1.35,z,.08,.27,.16,'#edd8ac');
     box('metal',x+.5,y+1.62,z,.24,.08,.27,metal);
     crown(buf('hedge',x,z),x,y+2.37,z);
-    corner(buf('hedge',x,z),ground,d);
+    corner(buf('hedge',x,z),buf('plain',x,z),ground,d);
 
     const back=z+d*(d===1?1.24:1);
     if(d===1)screen({buf,box,ground,lin});

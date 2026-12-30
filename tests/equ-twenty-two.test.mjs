@@ -18,7 +18,7 @@ equGate(site);
 equGatePath(site,W.lin);
 
 test('the gate and paving fit the fence opening with no extra materials',()=>{
-  assert.deepEqual(Object.keys(buffers).sort(),['hedge','iron','pave','rail']);
+  assert.deepEqual(Object.keys(buffers).sort(),['hedge','iron','pave','plain','rail']);
   let tris=12*boxes.length;
   for(const B of Object.values(buffers)){
     tris+=B.ni/3;
@@ -90,4 +90,21 @@ test('the south screen follows the 227 fence return beyond the existing gate ope
     assert.ok(Math.abs(Z-z)<=d/2+.0001&&equGateLift(X,Z)===0);
   }
   assert.equal(seams,4);
+});
+
+test('the flared approach carries diagonal arrivals between the stone bed edges',()=>{
+  const {P,nv}=buffers.plain;
+  const sides=[0,0];
+  for(let i=0;i<nv*3;i+=3){
+    const x=P[i],z=P[i+2],h=P[i+1]-W.ground(x,z);
+    if(h<=.35)continue;
+    assert.ok(Math.abs(h-.354)<.001);
+    assert.equal(equGateLift(x,z),0);
+    sides[+(z>222.45)]++;
+  }
+  assert.deepEqual(sides,[8,8]);
+  for(const d of [-1,1])for(let i=0;i<=190;i++){
+    const x=408.1+i*.01,z=222.45+d*(1.76+i*.0124/1.99);
+    assert.ok(equGateLift(x,z)>.24);
+  }
 });

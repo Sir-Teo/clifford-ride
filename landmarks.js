@@ -27,7 +27,7 @@ import {funingGardenCut} from './funing-garden-grade.js';
 import {kerbCut} from './breeze-kerb.js';
 import {clubCut} from './club-parking.js';
 import {yiyunCut} from './yiyun-parking.js';
-import {shadeApron,southRow} from './luyi-east-parking.js';
+import {shadeApron,southRow,eastRows} from './luyi-east-parking.js';
 import {occupiedVerge} from './parking-clearance.js';
 import {benchCut} from './xiaofeng-parking.js';
 import {releasePaint} from './static-paint.js';
@@ -1074,6 +1074,12 @@ function streets(compact=false){
   const RYY=c=>W.roadY(c),slab=(mat,x,z,tx,tz,l,w,dy,uv,c)=>{const P=(i,j)=>{const X=x+tx*l*i-tz*w*j,Z=z+tz*l*i+tx*w*j;return[X,ground(X,Z)+dy,Z]};buf(mat,x,z).quad(P(-.5,-.5),P(-.5,.5),P(.5,.5),P(.5,-.5),[0,1,0],uv,c)},UV=[[0,0],[1,0],[1,1],[0,1]];
   for(const q of RD){const r=rng(q.i*31+7),near=Math.hypot(q.p[0][0],q.p[0][1])<1700;if(!near||q.c>7||q.ramp)continue;const y=RYY(q.c);
     for(const d of crossings.get(q)||[]){const a=W.at(q,d);CROSS.push([a[0],a[1],q.w/2])}
+    // Two castings alongside the vacant bay and the white crossover.
+    const bend=!!W.D.cuiyiEast&&eastRows(q);
+    if(bend)for(const [d,o] of [[536.2,1.16],[543.38,1.92]]){
+      const [x,z,u,v]=W.at(q,d);
+      slab('laneIron',x+v*o,z-u*o,u,v,.88,.88,y+.012,UV,[.92,.92,.9]);
+    }
     for(let d=12+r()*25;d<q.len-8;d+=30+r()*40){
       // The circular cover in the 绿怡南路 photograph is just east of the triangles.
       const station=W.D.hujing&&q.i===4&&Math.abs(d-190.36)<.04?195.4:d;
@@ -1083,6 +1089,7 @@ function streets(compact=false){
       if(W.D.shan&&(q.i===12&&d<30||q.i===13&&d>97&&d<98||q.i===22&&(d>240||d>61&&d<126)))continue;
       // The northbound walk places the first 青怡路 lid on the right.
       if(W.D.qiNorth&&q.i===77&&d<45)continue;
+      if(bend&&d>525&&d<550)continue;
       slab('iron',a[0]-a[3]*o,a[1]+a[2]*o,a[2],a[3],.78,.78,y+.012,UV,[.8,.8,.8]);
     }
     // cracks, sealed repairs, tar patches and oil spots

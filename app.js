@@ -101,7 +101,7 @@ import {shopClear,shopLift} from './yihu-shops-plan.js';
 import {yihuShops} from './yihu-shops.js';
 import {turnLenses} from './indicators.js';
 import {laneTarget} from './junction-path.js';
-import {eastParkingShift} from './luyi-east-parking.js';
+import {eastParkingShift,bendParking} from './luyi-east-parking.js';
 import {motorRoad,resetTurns,turnSpeed,travel,turnFlash} from './traffic-turns.js';
 import {fountainPaving} from './lake-fountain.js';
 import {riseClear,riseLift} from './yihu-rise-plan.js';
@@ -1599,6 +1599,7 @@ for(const match of [t=>t.vehicle==='coveredPickup',t=>t.cornerHatch]){
   const i=types[4].findIndex(match);
   if(i>=0)types[4].push(types[4].splice(i,1)[0]);
 }
+types[4].push(...bendParking(W.roads[580]));
 // Keep the original paint sequence and make indices when removing a
 // redundant car where a generated row overlaps a perpendicular bay.
 let skipped=0;

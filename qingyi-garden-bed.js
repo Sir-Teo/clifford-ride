@@ -69,6 +69,14 @@ function lamp({cyl,ball,ground,solid}){
 function rearRail({box,ground,solid,buf,lin}){
   const iron='#322e29',stone='#e5e2d5',z=-282.2,x=-196.2;
   const metal=buf('metal',x,z),col=lin(iron);
+  // Metal is double-sided. Two crossed strips keep the narrow bars
+  // visible along the rail and from the lawn. Offset the wider collars
+  // slightly towards the garden to avoid coplanar faces.
+  function bar(x,y,h,w,d,offset=0){
+    const a=x-w,b=x+w,l=z-d,r=z+d,t=y+h,u=x+offset,v=z-offset;
+    metal.quad([a,y,v],[a,t,v],[b,t,v],[b,y,v],[0,0,-1],uv,col);
+    metal.quad([u,y,l],[u,t,l],[u,t,r],[u,y,r],[1,0,0],uv,col);
+  }
   for(let i=0;i<=4;i++){
     const u=x-i*3.15,h=ground(u,z);
     box('plain',u,h-.142,z,.337,1.903,.353,stone);
@@ -81,12 +89,11 @@ function rearRail({box,ground,solid,buf,lin}){
     for(const v of [.474,1.349,1.524])box('metal',a,y+v,z,2.844,.043,.041,iron);
     for(let k=-7;k<=7;k++){
       const b=a+k*.186;
-      box('metal',b,y+.431,z,.022,1.162,.026,iron);
+      bar(b,y+.431,1.162,.011,.013);
       if(k%2)continue;
-      box('metal',b,y+1.187,z,.048,.058,.048,iron);
-      box('metal',b,y+.674,z,.041,.046,.041,iron);
+      bar(b,y+1.187,.058,.024,.024,.005);
+      bar(b,y+.674,.046,.0205,.0205,.005);
       const diamond=[[b-.074,y+1.437,z],[b,y+1.368,z],[b+.074,y+1.437,z],[b,y+1.503,z]];
-      metal.quad(...diamond,[0,0,1],uv,col);
       metal.quad(...diamond.reverse(),[0,0,-1],uv,col);
     }
   }

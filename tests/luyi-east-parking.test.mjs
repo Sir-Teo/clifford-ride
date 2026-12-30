@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {martVerge} from '../qianse-mart.js';
-import {eastRows,eastParkingShift,luyiEastParking,gardenParking,lowerParking,eastDividers} from '../luyi-east-parking.js';
+import {bendParking,eastRows,eastParkingShift,luyiEastParking,gardenParking,lowerParking,eastDividers} from '../luyi-east-parking.js';
 import {zebraCrossings} from '../tactile.js';
 import {paintLanes,laneMarks} from '../road-markings.js';
 import {laneTarget} from '../junction-path.js';
@@ -64,7 +64,7 @@ test('the covered saloon and hatch fit their painted bays south of the 577 path 
   assert.deepEqual(pair.map(t=>[t.k,t.parkModel,!!t.silverCover]),[[4,0,true],[4,2,false]]);
   assert.deepEqual(gardenParking({roads:W.roads.with(580,{...r,w:8})}),[]);
   const {roadH}=roadIndex(W.roads),marks=[];
-  eastDividers((d,side)=>{if(side<0&&d>400)marks.push(d)});
+  eastDividers((d,side)=>{if(side<0&&d>400&&d<520)marks.push(d)});
   assert.equal(marks.length,3);
   assert.ok(zebraCrossings(W.roads).get(r).includes(502.14));
   const path=W.roads[577].p;
@@ -95,6 +95,28 @@ function clearance(a,b){
 const gardenRow=[...pair.map(c=>({...c,w:1.04,l:2.52})),...W.D.items
   .filter(([x,z,k])=>k===4&&x>940&&x<980&&z>=-4200&&z<=-3828)
   .map(([x,z,k,a])=>({x:x/10,z:z/10,k,s:a/100,w:1.01,l:2.52}))];
+const bend=bendParking(r);
+const upper=[...bend.map(c=>({...c,w:1.04,l:2.52})),...W.D.items
+  .filter(([x,z,k])=>k===4&&x>940&&x<980&&z>=-4760&&z<=-4500)
+  .map(([x,z,k,a])=>({x:x/10,z:z/10,k,s:a/100,w:1.01,l:2.52}))];
+test('Fifteenth Street bay ends bracket a vacant space clear of the side street',()=>{
+  const marks=[],{roadH}=roadIndex(W.roads);
+  eastDividers((d,side)=>{if(side<0&&d>520)marks.push(d)});
+  assert.equal(marks.length,4);
+  assert.equal(upper.length,5);
+  assert.deepEqual(bendParking({...r,w:8}),[]);
+  for(const [i,c] of bend.entries()){
+    const d=(marks[i*2]+marks[i*2+1])/2;
+    const [x,z,u,v]=W.at(r,d);
+    assert.ok(Math.hypot(c.x-x-v*3.413,c.z-z+u*3.413)<.001);
+    assert.ok(!blocksTravelLane(c.x,c.z,roadH,c.s)&&Math.cos(c.s)>.99);
+    for(const w of [-1.04,1.04])for(const l of [-2.52,2.52]){
+      const X=c.x+w*Math.cos(c.s)+l*Math.sin(c.s),Z=c.z-w*Math.sin(c.s)+l*Math.cos(c.s);
+      assert.ok(W.inside(estate,X,Z)&&seg(X,Z,r.p[16],r.p[17])[0]<4.5);
+      for(const [a,b,t] of roadH.get(X,Z))if(t!==r)assert.ok(seg(X,Z,a,b)[0]>t.w/2+1);
+    }
+  }
+});
 const marketRow=lowerParking({roads:W.roads}).map(c=>({...c,w:1.04,l:2.52}));
 for(const [x,z,k,a] of W.D.items)if(k===4&&x>940&&x<980&&z>-3050&&z<-2500)
   marketRow.push({x:x/10,z:z/10,k,s:a/100,w:1.04,l:2.52});
@@ -120,7 +142,7 @@ test('marked west bays preserve the bend and 579, five parked scooters stay sepa
   }
   for(let i=1;i<bikes.length;i++)assert.ok(clearance(bikes[i],bikes[i-1])>0);
 });
-for(const [area,row,start,end] of [['southern',cars,0,346],['579',[...cars,...marketRow,...bikes],263,416],['577',gardenRow,456,529]])
+for(const [area,row,start,end] of [['southern',cars,0,346],['579',[...cars,...marketRow,...bikes],263,416],['577 and 576',[...gardenRow,...upper],456,590]])
 test('opposing buses clear the '+area+' kerb row, including the steering lag at both ends',()=>{
   const things=spatialHash(8);
   for(const c of row)things.put(c.x-1.5,c.z-1.5,c.x+1.5,c.z+1.5,c);
@@ -131,7 +153,7 @@ test('opposing buses clear the '+area+' kerb row, including the steering lag at 
     for(let d=dir>0?start:end;d>=start&&d<=end;d+=dir*dt*speed){
       const [lx,lz,u,v,cx,cz]=laneTarget({r,d,dir,plan:{}});
       const shift=eastParkingShift(cz,dir,bus);
-      if(cz< -434||cz> -368&&cz< -286||cz>83)assert.equal(shift,0);
+      if(cz< -490||cz> -368&&cz< -286||cz>83)assert.equal(shift,0);
       if(cz< -368)assert.ok(dir<0||!shift);
       else if(cz< -244&&cz> -286){
         if(dir>0)assert.ok(shift<=0&&shift>=-.37&&(!shift||bus));

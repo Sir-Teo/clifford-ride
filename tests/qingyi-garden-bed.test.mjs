@@ -79,3 +79,29 @@ test('the grass approach clears the planted mound and keeps the patio planters i
   assert.equal(compact.pave.ni,mesh.pave.ni);
   assert.equal(compact.metal.ni,mesh.metal.ni);
 });
+
+test('all four iron spans retain the upright and diamond silhouettes from the patio',()=>{
+  const {P,N,nv,ni}=mesh.metal;
+  let front=0,side=0,diamonds=0,collars=0;
+  for(let i=0;i<nv;i+=4){
+    const [x,y,z]=P.subarray(3*i,3*i+3);
+    const [u,h,v]=P.subarray(3*i+6,3*i+9);
+    if(h-y>1){
+      if(N[i*4]>0){
+        assert.ok(Math.abs(v-z-.026)<.0001);
+        side++;
+      }else{
+        assert.ok(Math.abs(u-x-.022)<.0001);
+        front++;
+      }
+    }else if(h<y){
+      assert.ok(Math.abs(y-h-.135)<.001);
+      diamonds++;
+    }else{
+      assert.ok(h-y>.04&&h-y<.06);
+      collars++;
+    }
+  }
+  assert.deepEqual([front,side,diamonds,collars],[60,60,28,112]);
+  assert.ok(ni/3<=520);
+});

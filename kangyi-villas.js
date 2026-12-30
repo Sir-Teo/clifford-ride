@@ -79,21 +79,15 @@ export function gardenBorder({ground,point,quad},site){
     return [[u,y-.13,f],[u,y+h-.108,f],[u,y+h,f-.081],
       [u,y+h,f-.404],[u,y+h-.106,f-.482],[u,y-.13,f-.482]];
   };
-  const n=Math.ceil(r-l);
-  let p=ring(l);
-  for(let j=1;j<=n;j++){
-    const u=l+(r-l)*j/n,q=ring(u);
-    for(let k=0;k<5;k++){
-      const t=[0,.7,.82,1.16,1.28,1.99],s=u-l;
-      quad('hedge',[p[k],q[k],q[k+1],p[k+1]],k===2?top:green,
-        [[p[k][0]-l,t[k]],[s,t[k]],[s,t[k+1]],[p[k][0]-l,t[k+1]]]);
-    }
-    p=q;
-  }
-  for(const u of [l,r]){
-    const p=ring(u);
-    for(const q of [[p[0],p[1],p[4],p[5]],[p[1],p[2],p[3],p[4]]])
-      quad('hedge',u===l?q:q.reverse(),green,[[0,0],[0,h],[.45,h],[.45,0]]);
+  // A straight cut between the two posts follows the sampled terrain
+  // within 14 mm across all 222 plots. Keep the original UV distance.
+  const p=ring(l),q=ring(r),t=[0,.7,.82,1.16,1.28,1.99];
+  for(let k=0;k<5;k++)
+    quad('hedge',[p[k],q[k],q[k+1],p[k+1]],k===2?top:green,
+      [[0,t[k]],[r-l,t[k]],[r-l,t[k+1]],[0,t[k+1]]]);
+  for(const end of [p,q]){
+    for(const face of [[end[0],end[1],end[4],end[5]],[end[1],end[2],end[3],end[4]]])
+      quad('hedge',end===p?face:face.reverse(),green,[[0,0],[0,h],[.45,h],[.45,0]]);
   }
 }
 
