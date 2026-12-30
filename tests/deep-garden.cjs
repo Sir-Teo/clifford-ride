@@ -25,7 +25,9 @@ const check=require('./aisle-fixture.cjs')('deep garden',[
   [1098,-506.2,688.3,[...leg(90,0),...leg(38,-.5),...leg(26,1),...leg(42,-1)]],
   [1104,-505.9,731.6,[...leg(-116,.5),...leg(4,-1)]],
   // The rear space between two E区 blocks has its own northern exit.
-  [676,375.25,156.4,[...leg(-129,0),...leg(42,-1)]]
+  // Turn before reaching the planted edge. Recenter between corrections.
+  [676,375.25,156.4,[[-62,0],[-12,-1],[9,1],[-12,-1],[-9,-1],[62,1],[38,1]]
+    .flatMap(([n,s])=>[[Math.abs(n),n>0 ? .2 : -.59375,s],[12,0,s],[5,0,0]])]
 ]);
 module.exports=check;
 if(require.main===module)require('./drive-fixture.cjs')('bike/-254/-244/0',[check],true,21);

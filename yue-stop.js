@@ -106,11 +106,17 @@ export function yueHatch({buf,lin},r,surface){
 
 // Shared white frame with a shallow arched green canopy and two
 // poster cases. The path continues through the open rear.
-function shelter({roads,ground,box,solid,cyl,sign}){
+function shelter({roads,ground,box,solid,cyl,sign,buf,lin}){
   const r=roads[20],centre=-20.65,F=frame(r,centre),white='#dfdfd8';
   const point=(s,t)=>F.point(s+centre,t+5.43);
   const pos=(s,t)=>ground(...point(s,t));
   const top=pos(0,0)+2.81;
+  // Flat ink shares a batch with the paving trim.
+  const ink=buf('plain',F.x,F.z),uv=[[0,0],[0,1],[1,1],[1,0]];
+  function P(s,t,y){
+    const [x,z]=point(s,t);
+    return [x,y,z];
+  }
   function block(s,t,y,w,h,d,c,tilt=0){
     const [x,z]=point(s,t);
     box('metal',x,y,z,w,h,d,c,F.angle,tilt);
@@ -130,7 +136,11 @@ function shelter({roads,ground,box,solid,cyl,sign}){
       const u=s+front*.027;
       block(u,0,top-1.57,.01,.746,.574,side<0?'#89aa77':'#a06954');
       block(u,0,top-1.074,.014,.185,.57,'#e0d9bc');
-      for(let i=0;i<5;i++)block(u,0,top-1.42+i*.066,.016,.019,.4-.064*(i%3),'#e5d9ad');
+      for(let i=0;i<5;i++){
+        const h=top-1.42+i*.066,a=(.2-.032*(i%3))*front,k=u+front*.009;
+        ink.quad(P(k,-a,h),P(k,-a,h+.019),P(k,a,h+.019),P(k,a,h),
+          [front*F.u,0,front*F.v],uv,lin('#e5d9ad'));
+      }
     }
   }
   function curve(j){return [1.07*(j/6-1),top+.29*Math.sin(j*Math.PI/12)]}
@@ -151,7 +161,13 @@ function shelter({roads,ground,box,solid,cyl,sign}){
     block(s,t-.29,y+.832,.44,.025,.106,'#1b4165');
     for(const u of [-.2,.2])block(s+u,t+.183,y,.084,.153,.155,'#2a3030');
     block(s,t-.296,y+.774,.489,.046,.052,'#1694b2');
-    block(s,t-.285,y+.536,.153,.117,.027,'#7daaba');
+    // White circular stamp and recessed dark pedal below the bin.
+    const face=(a,b)=>P(s+a,t-.281,y+b),N=[F.v,0,-F.u],whiteInk=lin('#c4d4d5');
+    const arc=(i,r)=>face(Math.cos(i*Math.PI/6)*r,.556+Math.sin(i*Math.PI/6)*r);
+    for(let i=0;i<12;i++)
+      ink.quad(arc(i,.082),arc(i,.069),arc(i+1,.069),arc(i+1,.082),N,uv,whiteInk);
+    ink.quad(face(-.035,.525),face(-.026,.584),face(.026,.584),face(.035,.525),N,uv,whiteInk);
+    ink.quad(face(-.091,.075),face(-.078,.174),face(.078,.174),face(.091,.075),N,uv,lin('#112844'));
     for(const e of [-1,1]){
       block(s+e*.247,t-.293,y+.136,.021,.596,.053,'#1b4273');
       block(s+e*.224,t+.31,y+.903,.046,.064,.065,'#164168');

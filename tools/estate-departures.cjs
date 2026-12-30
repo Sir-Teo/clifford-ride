@@ -29,7 +29,7 @@ async function audit(touch){
     });
     await p.goto(url.href);
     await p.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:150000});
-    const report=await p.evaluate(async({select,limit,bays,min,range})=>{
+    const report=await p.evaluate(async({select,limit,bays,min,range,outer})=>{
       const W=await import('./world.js'),estate=W.pts(W.D.estate[0]);
       const {canReverse}=await import('./road-direction.js');
       const {drivingStreet}=await import('./player-drive.js');
@@ -73,17 +73,18 @@ async function audit(touch){
         if(t.deckY!=null)continue;
         const {x,z,s}=t,sn=Math.sin(s),cs=Math.cos(s);
         const lane=nearRoad(x,z,drivingStreet);
+        const inside=W.inside(estate,x,z);
+        if(bays&&inside===outer)continue;
         // The local road index can be empty in a large court. Count
         // these once in the open-ended band, for district route checks.
         if(!lane){
-          if(bays&&range===Infinity&&select==='.'&&W.inside(estate,x,z)){
+          if(bays&&range===Infinity&&select==='.'){
             inspected++;
-            missed.push({x,z,road:null,inside:true});
+            missed.push({x,z,road:null,inside});
           }
           continue;
         }
         if(!filter.test(String(lane.r.i))||lane.e<=min||lane.e>range)continue;
-        if(bays&&!W.inside(estate,x,z))continue;
         const delta=Math.atan2(lane.tx,lane.tz)-s;
         const parallel=lane.e<=3&&Math.abs(Math.sin(delta))<=Math.sin(Math.PI/15);
         if(bays===parallel)continue;
@@ -99,7 +100,7 @@ async function audit(touch){
         });
         if(!door)throw Error('No door '+[x,z]);
         const start={...player};
-        const row={x,z,road:lane.r.i,side,inside:W.inside(estate,x,z)};
+        const row={x,z,road:lane.r.i,side,inside};
         let ok=false,best=0,tries=0;
         // At 20 Hz and 20% throttle, two opposite full-lock sweeps
         // move the car sideways by roughly 0.3 m per extra frame.
@@ -174,7 +175,7 @@ async function audit(touch){
         if(ok)rows.push(row);else missed.push({...row,best:+best.toFixed(2)});
       }
       return {quality:ride.quality,inspected,rows,missed};
-    },{select:process.env.SELECT||'.',limit:Number(process.env.ATTEMPTS||Infinity),bays:!!process.env.BAY_TURNS,
+    },{select:process.env.SELECT||'.',limit:Number(process.env.ATTEMPTS||Infinity),bays:!!process.env.BAY_TURNS,outer:!!process.env.BAY_OUTSIDE,
       min:Number(process.env.BAY_BEYOND||-Infinity),range:Number(process.env.BAY_RANGE||3)});
     console.log(JSON.stringify(report));
     console.error(quality,report.inspected,process.env.BAY_TURNS?'other spaces':'parallel spaces',report.rows.length,'departures',report.missed.length,'to review');

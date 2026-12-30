@@ -87,6 +87,7 @@ import {yihuNorth} from './yihu-north.js';
 import {xiaofengStreet} from './xiaofeng-street.js';
 import {northPaths} from './horizon-paths.js';
 import {northBank} from './horizon-bank.js';
+import {squareDrive} from './zhongfu-square.js';
 import {zhongfuApron} from './zhongfu-site.js';
 import {parkingGround} from './horizon-north.js';
 import {parkClears,parkLift as tianhuParkingLift} from './horizon-parking.js';
@@ -2023,7 +2024,7 @@ const access=carAccess({S,CARS,playerBody:playerModel.root,compact,proxy:carProx
     if(Math.abs(y-p.y)>1.1)return false;
     return seatPath(p,x,z,wallH,blocked);
   }});
-const driving=driver({access,apronSurface:(x,z)=>D.zhongfu&&zhongfuApron(x,z)||
+const driving=driver({access,apronSurface:(x,z)=>D.zhongfu&&(zhongfuApron(x,z)||squareDrive(x,z))||
   D.hospitalNorth&&aisleLift(x,z)>0||mall&&(coachLane(x,z)||readerDrive(x,z)||foodLane(x,z))||
   D.eastArm&&eastArmDrive(x,z)||D.kornvilleEntry?.innerCars&&villaCourtDrive(x,z)||
   D.qiWest&&qiWestDrive(x,z)||D.mingdu&&(mingduDrive(x,z)||mingduCourtDrive(x,z))||

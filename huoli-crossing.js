@@ -50,8 +50,15 @@ export function bridgeFittings(e){
       const P=(v,H)=>[x+t*v,h+H,z+s*v];
       buf('metal',x,z).quad(P(-q*u-d,0),P(-q*u+d,0),P(q*u+d,.31),P(q*u-d,.31),[-s,0,t],uv,iron);
     }
-    for(const h of [.391,.671,.947]){
-      box('metal',x,y+h,z,.147,.043,.068,'#514c41',a);
+    // The chain eyes project past both uprights. Repeat the existing
+    // cutout twice so the dark fixing silhouettes stay hollow in profile.
+    const eyes=buf('huoliChain',x,z),ties=buf('metal',x,z);
+    for(const h of [.410,.689,.968]){
+      const P=(v,H)=>[x+t*v,y+h+H,z+s*v];
+      const Q=(v,r)=>[x+t*v-s*r,y+h,z+s*v+t*r];
+      ties.quad(Q(-u,.029),Q(u,.029),Q(u,-.029),Q(-u,-.029),[0,1,0],uv,iron);
+      eyes.quad(P(-.126,-.052),P(.126,-.052),P(.126,.052),P(-.126,.052),
+        [-s,0,t],[[0,0],[2,0],[2,1],[0,1]],iron);
     }
   }
   function marker(x,z,y,a,side){

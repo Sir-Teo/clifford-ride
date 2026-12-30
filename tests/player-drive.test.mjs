@@ -312,3 +312,20 @@ test('a pickup bookmark transfers only the original bay within URL rounding tole
     assert.equal(d.car.v,0);
   }
 });
+
+test('an aisle turn preserves starting clearance until the last bumper joins the road',()=>{
+  const model={halfWidth:.97,halfLength:2.39,root:{},lighting:{},update(){},select(){}};
+  const access={nearby:()=>({...car(),k:1}),take:t=>t};
+  const {nearRoad}=roadIndex([{p:[[-20,-10],[20,-10]],L:[0,40],len:40,w:6,c:4}]);
+  const d=driver({model,access,veh:[],nearRoad,clearFoot:open,blocked:()=>false,
+    inWater:()=>false,ground:()=>0,lift:()=>0,surf:()=>0,apronSurface:(x,z)=>Math.abs(x)<3&&z<=0&&z>=-8});
+  const player={...car(),dist:0};
+  assert.ok(d.enter(player,player,0));
+  assert.ok(d.clear(0,-4,0,true));
+  assert.ok(d.clear(4,-4,0));
+  assert.ok(d.clear(0,-8,0,true));
+  assert.ok(d.clear(4,-4,0));
+  assert.ok(d.clear(0,-10,0,true));
+  assert.ok(!d.clear(4,-4,0));
+  assert.ok(d.clear(0,-4,0));
+});

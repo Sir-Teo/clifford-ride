@@ -19,6 +19,8 @@ The public preview frames of [祈福新村内线村巴1号线, filmed 6 August 2
 
 The [boarding path](../yue-boarding.js) follows the road grade and narrows into the old walk at each end. Its depth, five fence spans continuing from the last gate pier, four shade trees, shrub sizes and case layout are estimates. The road-aligned rectangle from −36 to −6 m along the street and 0 to 17 m into the gate side lies at least 24 m inside the estate boundary.
 
+The [view beside the bus](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705031024529859B&from=PC) shows a pale circular mark and dark recess low on the blue bin. The [adjacent view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_13&z=5&sid=09004800011705031024511949B&from=PC) resolves the pair. The game repeats a simplified mark on both, with estimated size and orientation. The mark and poster lines use flat faces in the existing trim batch. The [walk check](../tests/yue-stop-walk.cjs) follows the path behind the shelter both ways in each graphics profile.
+
 [Tests](../tests/yue-stop.test.mjs) check the estate boundary, pedestrian approach, markings, signs, clearances and all 80 tyre positions in each graphics mode.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Reference photographs remain with the publishers.

@@ -46,6 +46,23 @@ test('the shelter, poster cases, edging, bumpers and priority signs stay inside 
     cyl:(_,x,y,z)=>inside(x,z),sign:(...args)=>signs.push(args)});
   assert.equal(parts.filter(c=>c==='#357673').length,12);
   assert.equal(parts.filter(c=>c==='#235489').length,2);
+  // All four poster faces and two bin stamps use single-sided quads.
+  const {C,N,nv}=batches.plain;
+  const counts=[0,0,0],ink=['#e5d9ad','#c4d4d5'].map(c=>Math.floor(W.lin(c)[0]*32768));
+  const [,,du,dv]=W.at(r,r.L[15]-20.65);
+  for(let i=0;i<nv;i+=4){
+    const k=4*i,index=ink.indexOf(C[k]);
+    if(index<0)continue;
+    const dot=(N[k]*du+N[k+2]*dv)/127;
+    if(index===0){
+      assert.ok(Math.abs(dot)>.99);
+      counts[dot>0?1:0]++;
+    }else{
+      assert.ok((N[k]*dv-N[k+2]*du)/127>.99);
+      counts[2]++;
+    }
+  }
+  assert.deepEqual(counts,[10,10,26]);
   assert.equal(signs.length,3);
   const [label,x,,z,angle]=signs.shift();
   assert.deepEqual(label,['邨巴通道','请勿泊车']);

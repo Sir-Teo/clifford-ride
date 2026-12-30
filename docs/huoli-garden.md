@@ -16,7 +16,7 @@ The [gate photograph](https://imgs.soufunimg.com/viewimage/house/2012_09/10/gz/1
 
 The [2022 aerial](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227756/427183) shows the planted roundabout between the entrance and the pale walk. Follow the [next tile north](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227755/427183) to see the trees flanking the promenade and the planted shoulders at the two bends. Compare [2019](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227755/427183) and [2021](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/45134/19/227755/427183). Shadows obscure much of the water in the second view.
 
-In the [ground view of the crossing](https://imgs.soufunimg.com/viewimage/house/2012_09/10/gz/1347247048450_000/1400x1050.jpg?t=1), three courses of chain hang from pairs of black uprights. The [bridge model](../huoli-crossing.js) uses a short repeating cutout across the sagging runs. Small pots with leafy crowns sit on the stone returns as in the [overhead photograph](https://imgs.soufunimg.com/viewimage/house/2012_09/10/gz/1347247047435_000/1400x1050.jpg?t=1). The chain spacing, paving colours and extent of the beds are estimates.
+In the [ground view of the crossing](https://imgs.soufunimg.com/viewimage/house/2012_09/10/gz/1347247048450_000/1400x1050.jpg?t=1), three courses of chain hang from pairs of black uprights. The [bridge model](../huoli-crossing.js) uses a short repeating cutout across the sagging runs. Small pots with leafy crowns sit on the stone returns as in the [overhead photograph](https://imgs.soufunimg.com/viewimage/house/2012_09/10/gz/1347247047435_000/1400x1050.jpg?t=1). The September 2012 photo shows wider dark fittings where the links meet each upright. The paired eyes at each joint are an interpretation of that silhouette. They reuse the chain texture. Six straight segments per run put a sample at the lowest point of the sag and save 420 triangles across 35 bays. The chain spacing, paving colours and extent of the beds are estimates.
 
 ## Water garden
 
@@ -28,7 +28,7 @@ The overhead view in [Esri World Imagery](https://server.arcgisonline.com/ArcGIS
 
 The small lights along the promenade, gate soffits and sculpture bases are interpretive. The available photographs show these areas by daylight. [Local illumination](../huoli-lights.js) follows the existing dusk control and affects only the drive, crossing and carvings.
 
-Run `node --test tests/huoli*.test.mjs tests/compact-grounds.test.mjs` for gate geometry, rider clearance, bridge surfaces, lamps, sculpture meshes, pool reflections and integration with the compact map.
+Run `node --test tests/huoli*.test.mjs tests/compact-grounds.test.mjs` for gate geometry, rider clearance, bridge surfaces, lamps, sculpture meshes, pool reflections and integration with the compact map. With a local server and Playwright, run `node tests/huoli-bridge-walk.cjs` to walk from the south gate to the north bank on desktop and compact touch profiles.
 
 [Inspect the neighbouring building north of Phase II](huoli-annex.md) for a comparison of five dates of aerial imagery.
 

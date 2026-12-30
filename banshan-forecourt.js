@@ -55,13 +55,13 @@ function cascade({solid,cyl,box,buf,lin}){
       const h=.23+.18*Math.sin(i*3.7+z)**2;
       cyl('white',x,y+.026,z,.173,.012,'#8eafb5',7,.136);
       const section=j=>{
-        const a=j*Math.PI/4,r=.19+.064*Math.cos(2*j+z);
+        const a=j*Math.PI/3,r=.19+.064*Math.cos(2*j+z);
         const p=(w,H)=>[x+w*Math.cos(a),y+H,z+w*Math.sin(a)];
         return [p(r,.029),p(.046,h*.33),p(.029,h+.056*Math.sin(4*j+x)),p(0,h)];
       };
       let a=section(0);
-      for(let j=1;j<=8;j++){
-        const b=section(j%8),t=(j-.5)*Math.PI/4;
+      for(let j=1;j<=6;j++){
+        const b=section(j%6),t=(j-.5)*Math.PI/3;
         for(let k=0;k<3;k++)foam.quad(a[k],b[k],b[k+1],a[k+1],
           [Math.cos(t)*.8,.6,Math.sin(t)*.8],uv,tints[(j+k)%3]);
         a=b;
@@ -75,13 +75,20 @@ export function northApproach(env,upper){
   plazaPaving(env);
   cascade(env);
   const rise=upper-base,dy=rise/7;
+  // Only the top of each narrow tread strip is visible.
+  const metal=env.buf('metal',1210,231);
+  function strip(x,w,h,z,c){
+    const y=h+.011,b=x+w;
+    metal.quad([x,y,z],[x,y,z+.046],[b,y,z+.046],[b,y,z],
+      [0,1,0],[[0,0],[0,1],[1,1],[1,0]],env.lin(c));
+  }
   box('pave',1210,31,236.75,8,upper-31,6.5,stone);
   for(let j=0;j<7;j++){
     const h=base+(j+1)*dy,z=230.25+j*.5;
     box('pave',1208.25,31,z,4.5,h-31,.5,stone);
-    box('metal',1208.25,h,z-.217,4.48,.009,.045,'#756b5c');
+    strip(1206.01,4.48,h,z-.24,'#756b5c');
     box('metal',1212.25,31,z,3.5,h-31,.5,iron);
-    box('metal',1212.25,h,z-.22,3.48,.012,.046,'#afaaa0');
+    strip(1210.51,3.48,h,z-.243,'#afaaa0');
   }
   // Stationary, with the same navigable treads in both channels.
   const len=Math.hypot(rise,run),angle=-Math.atan2(rise,run);
@@ -117,5 +124,14 @@ export function northApproach(env,upper){
   for(let i=0;i<=4;i++)box('metal',1214.36+i*1.337,31.19,229.92,.052,2.65,.052,'#546265');
   box('metal',1217.03,33.84,229.85,5.72,.74,.37,iron);
   sign('祈福·半山臻品  CLIFFORD GRANDEUR',1217.03,34.21,229.64,Math.PI,5.44,.46,{fg:'#eed493',glow:.37});
+  // The upper rail and white columns sit on the ledge above the lettering.
+  box('plain',1217.03,34.85,230.06,6.06,.24,1.02,trim);
+  box('metal',1217.03,35.79,229.63,5.78,.05,.05,iron);
+  for(const x of [1214.44,1217.03,1219.62]){
+    env.cyl('plain',x,35.09,229.98,.126,top-35.09,'#eeeade',8);
+    box('metal',x,35.09,229.63,.048,.7,.048,iron);
+  }
+  box('plain',1217.03,top,229.97,6.06,.27,.31,trim);
+  for(let j=0;j<6;j++)box('plain',1214.55+j,top-.16,230.56,.12,.16,1.48,trim);
   solid(1217.03,230.32,5.9,.8);
 }

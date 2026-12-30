@@ -21,3 +21,9 @@ These six Baidu panoramas date from **4 November 2019**. The shop names and disp
 [The court](../zhongfu-square.js) follows local ground plus 89 mm. Its parked rows and four palms leave the delivery aisle clear. [Tests](../tests/zhongfu-market.test.mjs) check the three northern outlines and service lane against the full and compact maps, the window sheets, canopy geometry, and clearance to vehicle footprints and fixed obstacles.
 
 A browser check in both graphics modes drove west from (−549.66, −733.15) for 54 m, east from (−604, −732.3) for 64 m, and south from (−550.3, −768.7) for 33 m. The eastern pair of bollards is offset slightly to let a rider clear both the row and the parked scooters.
+
+## Driving out of the shop-facing bays
+
+The parking surface follows the November 2019 views above. From the shop-facing row, use the aisle between the shop walk and the yellow bay outlines. The game now accepts the return around either end and the strip between the back row and 钟屏岔道. The 5.6 m overlap at the north edge is an estimated join to the motor lane in game coordinates. The stone balls, planted islands, parked vehicles and scooters still constrain the turn. The shop walk remains outside the marked drive.
+
+[Eleven departures](../tests/zhongfu-square-drive.cjs) start on foot, select the corresponding car, drive to road 281, stop and exit. The final positions are 25.38–43.85 m from their bays on desktop Chromium and compact touch WebKit. These are game routes with traffic paused. Access rules and current parking arrangements are unverified.

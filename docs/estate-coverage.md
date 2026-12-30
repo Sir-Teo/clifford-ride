@@ -97,6 +97,24 @@ The last 31 starts follow the modelled drives below. The general 46 m limit beyo
 | [毓贤学校](yuxian-drive.md) | 8 | Turn under the gallery through the partly open grille to 福宁路 on 705. The gate is closed in the reference photograph. |
 | [祈福名都](mingdu-court-drive.md) | 12 | Take the broad southeast lane between the towers to 晋福路 on 20. |
 
+### Angled and set-back spaces outside the estate
+
+Both profiles checked 813 starts. Standard steering covered 287. The [outer drives](../tests/outer-drives.cjs) replay 11 [钟福广场](zhongfu-market.md#driving-out-of-the-shop-facing-bays) cars and 21 western starts. Two market starts overlap the standard set, bringing the total to 317 distinct departures per profile. Moving traffic is paused during route checks.
+
+**496 per profile remain to review.** Of these, 147 are nearest road 1064 at [曙光物流](freight-gate.md), 87 nearest 耀福街, 50 nearest 市广路, 26 nearest road 59 and 25 near the western streets. Another 161 have no motor lane in the local index. Check yard gates and interior aisles against adjacent views before changing the road graph. A missed steering sequence alone cannot establish that a car is trapped.
+
+Use a separate output directory for this band. The review rounds its matching keys to one micrometre because three generated western positions differ by less than a trillionth of a metre between browsers. The output retains the original coordinates.
+
+```sh
+report=$(mktemp -d)
+BAY_OUTSIDE=1 BAY_TURNS=1 BAY_RANGE=Infinity node tools/estate-departures.cjs > "$report/exits0.json"
+WEBKIT=1 BAY_OUTSIDE=1 BAY_TURNS=1 BAY_RANGE=Infinity node tools/estate-departures.cjs > "$report/exits1.json"
+DRIVE_LOG="$report" node tests/outer-drives.cjs
+BAY_OUTSIDE=1 node tools/parking-review.cjs "$report"
+```
+
+The same build refines [半山臻品](banshan-evidence.md), [活力花园](huoli-garden.md) and [月明轩](yue-stop.md). The app and shared chunk together increased from 3,146,795 to 3,147,417 gzip bytes. World data stayed at 841,318 gzip bytes. All 1,247 survey positions passed safety checks on both profiles.
+
 ### District drives
 
 | District | Coverage on both profiles |

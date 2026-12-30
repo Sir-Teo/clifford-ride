@@ -4,6 +4,7 @@ import data from '../data/world.json' with {type:'json'};
 import roofs from '../data/compact.json' with {type:'json'};
 import * as W from '../world.js';
 import {fuyiBlocked,fuyiLift} from '../fuyi.js';
+import {squareDrive} from '../zhongfu-square.js';
 import {makeZhongfu,zhongfuWall} from '../zhongfu-market.js';
 
 W.setData(data);
@@ -72,4 +73,13 @@ test('the three forecourt approaches clear bollards, barriers, palms, arcade pie
   }
   assert.equal(fuyiLift(-600,-782),0);
   assert.equal(fuyiLift(-590,-711),0);
+});
+
+test('the delivery aisle connects around both ends of the parked rows',()=>{
+  for(let x=-606;x<=-549;x+=.25)assert.ok(squareDrive(x,-734));
+  for(const x of [-590,-549]){
+    for(let z=-734;z>=-760;z-=.25)assert.ok(squareDrive(x,z));
+  }
+  for(const [x,z] of [[-568,-742],[-568,-749],[-568,-728],[-541,-731],[-619,-739],[-590,-780]])
+    assert.equal(squareDrive(x,z),false);
 });

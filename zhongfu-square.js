@@ -7,6 +7,10 @@ const minX=-613.8,maxX=-547.0;
 const roadEdge=x=>x< -596?-751.5-(x+596)*.69:
   x< -573?-762.77-(x+573)*.49:-762.77-(x+573)*.437;
 export const onZhongfu=(x,z)=>x>=minX&&x<=maxX&&z<=-722.5&&z>=roadEdge(x);
+// Stop at the delivery aisle. The shop walk and optician passage are
+// pedestrian space. Keep the painted eastern return and west turn open.
+export const squareDrive=(x,z)=>x>=minX&&x<=maxX&&z<=-730.5&&
+  z>=roadEdge(x)-5.6&&(z>=-739.48||z<=-752.2||x< -588||x> -551.62);
 export function squareLift(x,z){
   if(onZhongfu(x,z))return .089;
   if(x> -547.15&&x<=-537&&z> -733.85&&z< -722.56)return .089;

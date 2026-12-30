@@ -256,7 +256,7 @@ function crossing(e){
           }
         }
         if(j===n)break;
-        const steps=chain?7:1,d=dist(a,b)/(steps*n);
+        const steps=chain?6:1,d=dist(a,b)/(steps*n);
         for(let k=0;k<steps;k++){
           const [x,z]=mix(a,b,(j+(k+.5)/steps)/n);
           const y=t=>pier+(h[v]-h[u])*t/(steps*n)+.968-(chain?.174:0)*Math.sin(Math.PI*t/steps);

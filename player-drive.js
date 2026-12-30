@@ -117,9 +117,11 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
       // manoeuvring there until both axles are on a motor road.
       // The market loading aisle connects directly to its road. Accept
       // each probe on that surveyed surface in either direction.
-      if(!insideRoad(X,Z,margins[i])&&!apronSurface?.(X,Z)){
-        if(!apron||(X-apron.x)**2+(Z-apron.z)**2>apron.range)return false;
+      if(!insideRoad(X,Z,margins[i])){
+        // A turn within the parking court can cross the bay line more
+        // than once. Release the starting clearance on the street.
         inLane=false;
+        if(!apronSurface?.(X,Z)&&(!apron||(X-apron.x)**2+(Z-apron.z)**2>apron.range))return false;
       }
       // The circular probes should end at the bumper, not beyond it.
       const radius=apron&&o!==0?Math.min(width,.91):width+.043;

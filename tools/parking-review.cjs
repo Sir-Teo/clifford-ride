@@ -1,20 +1,23 @@
-// Join the two local driving reports by exact start, never by road.
+// Join the two local driving reports by starting position, never by road.
 // A bay facing an aisle often leaves via a different street.
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const {join}=require('node:path');
-function review(dir){
+function review(dir,outer=false){
   const read=file=>JSON.parse(fs.readFileSync(join(dir,file),'utf8'));
   const result={},pending=new Map();
   const id=(x,z)=>{
     assert(Number.isFinite(x)&&Number.isFinite(z),'Invalid start');
-    return x+','+z;
+    // Browser trigonometry can differ in the last bit of a generated bay.
+    return Math.round(x*1e6)+','+Math.round(z*1e6);
   };
+  const inside=!outer;
   for(const [i,quality] of ['full','compact'].entries()){
     const {quality:profile,inspected,rows,missed}=read('exits'+i+'.json');
     assert.equal(profile,quality);
     assert.equal(inspected,rows.length+missed.length);
-    assert(rows.every(r=>r.inside&&r.aligned)&&missed.every(r=>r.inside),'Run the estate angled-bay survey');
+    assert(rows.every(r=>r.inside===inside&&r.aligned)&&missed.every(r=>r.inside===inside),
+      'Use matching BAY_OUTSIDE settings for both angled-bay surveys and the review');
     const routes=read(quality+'-checked.json');
     const driven=new Set(routes.map(([x,z])=>id(x,z)));
     assert.equal(driven.size,routes.length,'Repeated district start');
@@ -30,5 +33,5 @@ function review(dir){
   result.pending=[...pending.values()].sort((a,b)=>a.road-b.road||a.x-b.x||a.z-b.z);
   return result;
 }
-if(require.main===module)console.log(JSON.stringify(review(process.argv[2]||'.'),null,2));
+if(require.main===module)console.log(JSON.stringify(review(process.argv[2]||'.',!!process.env.BAY_OUTSIDE),null,2));
 module.exports=review;
