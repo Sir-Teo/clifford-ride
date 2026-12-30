@@ -2,6 +2,15 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## Four pedestrian connections
+
+* [A区 passage](ac-unmatched.md#3444-and-the-path-between-福祥十六街-and-福祥十五街) connects 699 to 700 across the gap beside 3444. The through alignment under the trees remains an estimate.
+* [Gate 3](wonderland-west.md#gate-3-north-kerb) has a raised north walk and a narrower trough. The 221.88 m loop now passes the pier with 1.5 cm maximum lateral deviation.
+* At [the canal](club-canal-lights.md), a raised masonry sill makes the multicolour disc visible above the planter from the dry bank. Both profiles covered 142.25 m.
+* From [road 688](ridge-tennis.md), the path to the tennis net follows the ground triangles. The 511.21 m test goes around the net and back to the road.
+
+The four changes add 1,005 bytes of gzipped app code relative to 8adafb9. The source map and its road graph are unchanged.
+
 ## Residential approaches and the west garden wall
 
 * At [千色园](qianse-cascade.md#west-entrance-paving), two square joints cross the slope below the cascade. The 76.68 m out-and-back test covers the pavement, stair and raised walk behind the panel.
@@ -110,7 +119,7 @@ On both profiles, separate walks covered 418.69 m on the north trail, 173.47 m t
 
 ## From the 福怡路 shelter to the villa lanes and club canal
 
-[Photo 3 at the track](fuyi-school.md) resolves the shelter roof, flags and rail openings. [Photo 1 at the canal](club-canal-lights.md) resolves the stepped seam through the coloured bands. A planter still hides part of the sign from some low positions. The [康怡雅园 lanterns](kangyi-villas-evidence.md) retain their locations on both graphics settings. The renderer now stops checking small groups of triangles once the remaining hidden gap cannot justify another draw. Six WebGL comparisons including shadows matched.
+[Photo 3 at the track](fuyi-school.md) resolves the shelter roof, flags and rail openings. [Photo 1 at the canal](club-canal-lights.md) resolves the stepped seam through the coloured bands. The later sill correction clears the disc from the dry bank. Other low positions may still have some obstruction. The [康怡雅园 lanterns](kangyi-villas-evidence.md) retain their locations on both graphics settings. The renderer now stops checking small groups of triangles once the remaining hidden gap cannot justify another draw. Six WebGL comparisons including shadows matched.
 
 Separate desktop and touch checks covered the 570.54 m school-side walk, the 142.25 m canal return, 182.40 m along the villas and 86.59 m by the pool. A 317.88 m drive passed all nine checkpoints around 康怡居. The compressed app and shared code grew by 413 bytes over c3dd0a9. World data stayed unchanged. Both browser profiles passed the offline car switch.
 

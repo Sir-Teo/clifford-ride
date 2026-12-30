@@ -18,7 +18,7 @@ The [lamp surfaces](../club-canal.js) carry a pattern in the same batch as the b
 
 ## Eight bands between 世界 and CLIFFORD
 
-In the supplied 959 × 1,280 night photograph, the disc occupies roughly columns 549–592 and rows 729–772. The red cap and amber foot are continuous. The six middle bands drop slightly to the right along a curved seam. The blue sits above the violet. The model estimates a 1.4 m diameter and a 4.4 cm step. The seam shape, true colours and letter spacing are approximate. From a low angle the nearer planter can hide the lower part of the disc.
+In the supplied 959 × 1,280 night photograph, the disc occupies roughly columns 549–592 and rows 729–772. The red cap and amber foot are continuous. The six middle bands drop slightly to the right along a curved seam. The blue sits above the violet. The model estimates a 1.4 m diameter and a 4.4 cm step. The seam shape, true colours and letter spacing are approximate. The night photograph shows warm masonry projecting below the dark letter bed, most clearly below CLIFFORD. The model now has a projecting sill and raises both scripts and the disc together by an estimated 44 cm. The disc clears the planter from the [dry bank](../index.html?time=night#bike/785.400/-791.000/-1.73000). The rail and arch can still cross the lettering from an oblique angle. The two short returns of the sill are inferred and omitted on mobile. Its top and front share the existing canal masonry batch.
 
 Both profiles use 30 triangles in the existing light batch in place of seven boxes totalling 84 triangles. The full garden now skips the same 35 shrubs behind the lettering as the compact garden. The eight plants around the lookout remain in both.
 

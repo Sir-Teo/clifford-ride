@@ -39,5 +39,25 @@ test('net blocks the middle only, with clear runaround space at both ends',()=>{
   ridgeVerge(plants,ridgeClear);
   assert.ok(plants.every(t=>!ridgeLift(t.x,t.z)));
   const count=Object.values(buffers).reduce((n,b)=>n+b.ni/3,12*posts.length);
-  assert.ok(count<=126,String(count));
+  assert.ok(count<=94,String(count));
+});
+
+test('interior paving points follow both terrain diagonals and the net has a centre strap',()=>{
+  const {P,I,ni}=buffers.pave;
+  assert.equal(ni,24);
+  for(let i=0;i<ni;i+=3)for(let a=0;a<=10;a++)for(let b=0;b<=10-a;b++){
+    const [x,y,z]=[0,1,2].map(j=>(a*P[3*I[i]+j]+b*P[3*I[i+1]+j]+(10-a-b)*P[3*I[i+2]+j])/10);
+    assert.ok(Math.abs(y-W.ground(x,z)-.093)<.00001,[x,y,z].join());
+  }
+  const tape=buffers.white;
+  for(const side of [-1,1]){
+    const heights=[];
+    for(let i=0;i<tape.nv;i++){
+      const [x,y,z]=tape.P.subarray(3*i,3*i+3);
+      if(Math.abs(x-815)<.03&&(z-226)*side>.01)heights.push(y);
+    }
+    assert.equal(heights.length,4);
+    assert.ok(Math.abs(Math.min(...heights)-42.71)<.001);
+    assert.ok(Math.abs(Math.max(...heights)-43.64)<.001);
+  }
 });

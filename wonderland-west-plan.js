@@ -23,6 +23,9 @@ export function openWest(walls){
 // West fashion stair at the north end of the same frontage. The flight
 // rises with the existing crossfall. Keep foot contact smooth over the treads.
 export const fashionStair={x:253.24,z:-793.2,count:12,run:.34,rise:.114,half:4.34};
+// Low kerb beside the striped north shops. Ease back to the existing
+// drive heights at the skew façade and the pedestrian square.
+export const northKerb=x=>.082*Math.max(0,Math.min(1,(x-260.5)/1.5,(290-x)/2));
 export function westCourtLift(x,z){
   if(z< -784){
     const s=fashionStair;
@@ -39,5 +42,6 @@ export function westCourtLift(x,z){
     return d<kerb+.18 ? .255 : .082;
   }
   const inCourt=z>=-754&&z<=-740||x>=281&&x<=291&&z> -740;
+  if(inCourt&&z<=-750.5)return .155+northKerb(x);
   return inCourt ? .155 : 0;
 }

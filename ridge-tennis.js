@@ -40,13 +40,22 @@ export function ridgeTennis({ground,buf,lin,mats,box,walls}){
       tape.quad(pt(a,-.058),pt(b,-.058),pt(b,0),pt(a,0),[0,0,s],uv,lin('#f5f3ed'));
     }
   }
+  // The centre strap runs around both faces of the net to the anchor.
+  for(const s of [-1,1]){
+    const p=(u,h)=>[x+s*u,y+h,z+s*.012];
+    tape.quad(p(-.025,0),p(.025,0),p(.025,.93),p(-.025,.93),[0,0,s],uv,lin('#eeeada'));
+  }
   walls.push([x-6.45,z,x+6.45,z]);
   // The short light strip west of the net fades into tree cover.
-  // Subdivide with the slope to meet the opening on the flat.
+  // Follow the two terrain diagonals x+z=1018 and 1030 and the
+  // intervening grid boundary. A straight crosscut at x=804 loses
+  // the ridge under the centre of the path.
   const path=buf('pave',794,z);
   const edge=(u,d)=>[u,ground(u,z+d)+.093,z+d];
-  for(let u=784;u<806;u++){
-    const q=[edge(u,-1.1),edge(u,1.1),edge(u+1,1.1),edge(u+1,-1.1)];
-    path.quad(...q,[0,1,0],q.map(([a,,b])=>[a*.52,b*.52]),lin('#c6ac86'));
+  let a=edge(784,-1.1),b=edge(784,1.1);
+  for(const [u,d] of [[792,1.1],[794,0],[804,1.1],[806,0]]){
+    const c=edge(u-d,1.1),f=edge(u+d,-1.1);
+    path.quad(a,b,c,f,[0,1,0],[a,b,c,f].map(([X,,Z])=>[X*.52,Z*.52]),lin('#c6ac86'));
+    a=f;b=c;
   }
 }

@@ -153,7 +153,7 @@ test('both arcade recesses coexist with the original tower outline and separate 
     assert.ok(W.inside(p,x,-747));
     for(const z of [-752,-748,-745,-741]){
       assert.ok(!W.inside(footprint,x,z)&&!W.inside(roof,x,z));
-      near(westCourtLift(x,z),.155);
+      near(westCourtLift(x,z),z===-752&&x<290?(x===261?.155+.082/3:.237):.155);
     }
   }
   assert.ok(W.inside(roof,284,-737)&&!W.inside(footprint,284,-737));
@@ -192,6 +192,17 @@ test('bridge, signs, treeline and bollards leave two continuous lanes to the sph
     assert.ok(d[0]>a[0]&&c[0]>b[0]);
     for(const [x,y,z] of [a,b,c,d])near(y,W.ground(x,z)+westCourtLift(x,z));
   }
+  const lips=faces.filter(([m,a,b,c,d,n])=>m==='plain'&&a[2]===-750.5&&n[2]===1);
+  assert.equal(lips.length,15);
+  for(const [,a,b,c,d] of lips){
+    for(const [x,y,z] of [c,d])near(y-.004,W.ground(x,z)+westCourtLift(x,z));
+    for(const [x,y,z] of [a,b])near(y+.012,W.ground(x,z)+westCourtLift(x,z+.01));
+  }
+  const trough=pieces.find(([m,x,,z])=>m==='metal'&&x===281.6&&z===-751.13);
+  near(trough[2]+.05,W.ground(281.6,-751.13)+.237);
+  const troughWall=blocks.find(([x,z])=>x===281.6&&z===-751.13);
+  near(trough[6],troughWall[3]);
+  assert.ok(troughWall[1]-troughWall[3]/2>-752+.285);
   const pendants=posts.filter(([,x,,z,r])=>z===-753.14&&r===.221);
   assert.equal(pendants.length,2);
   for(const [,x,y,z] of pendants)assert.ok(y-W.ground(x,z)>2.2);

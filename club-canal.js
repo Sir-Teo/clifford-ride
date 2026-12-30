@@ -3,13 +3,20 @@
 import {MeshStandardMaterial,Vector3,DoubleSide,SphereGeometry} from './lib/three.module.min.js';
 
 const tau=2*Math.PI,brass='#986144',gold='#ffcf68',cyan='#0675dc';
-export function canalName({box,sign,buf,lin}){
+export function canalName(env,strip,surface){
+  const {box,sign,buf,lin}=env;
   // The logo separates Chinese and English. Index colours by glyph,
   // including the space before WONDERLAND.
   const text='CLIFFORD WONDERLAND';
   const fg=[...text].map((_,i)=>({5:'#ed181c',7:'#ffbd19',10:'#6adb12',12:'#0587ff',18:'#29bb9c'}[i]||'#fffefe'));
-  box('hedge',749.04,34.03,-793.38,.72,1.5,19.27,'#385238');
-  sign('祈福缤纷世界',749.43,34.91,-786.47,Math.PI/2,5.53,1.34,{fill:.78,weight:700,fg:'#ffffff',glow:1.16});
+  // Photo 1 shows a warm masonry face beneath the dark letter bed.
+  // Its projecting lip turns back at both ends. Leave the lookout
+  // planting and rail in place, including oblique occlusion from below.
+  const edge=[[749.22,-803.18],[749.66,-802.91],[749.66,-783.88],[749.22,-783.58]];
+  strip(env,'canalStone',env.compact?edge.slice(1,3):edge,33.64,34.47,'#e6c79e',false);
+  surface(env,'canalStone',edge,34.47,'#f6e1bc');
+  box('hedge',749.04,34.03,-793.38,.72,1.94,19.27,'#385238');
+  sign('祈福缤纷世界',749.43,35.35,-786.47,Math.PI/2,5.53,1.34,{fill:.78,weight:700,fg:'#ffffff',glow:1.16});
   // Photo 1, between 世界 and C. The six middle stripes step down
   // on the right of a curved seam. Both caps are unbroken.
   const lamp=buf('canalLight',749.5,-790.02);
@@ -17,7 +24,7 @@ export function canalName({box,sign,buf,lin}){
   const radius=h=>Math.sqrt(.49-h*h);
   for(const [i,colour] of bands.entries()){
     const tint=lin(colour);
-    const vertex=(u,h)=>lamp.v(749.5,34.92+h,-790.02-u,1,0,0,0,0,...tint);
+    const vertex=(u,h)=>lamp.v(749.5,35.36+h,-790.02-u,1,0,0,0,0,...tint);
     if(i===0||i===7){
       const d=i===0?1:-1;
       const arc=[-.55,-.3,0,.3,.55].map(a=>vertex(.7*Math.sin(a*d),d*.7*Math.cos(a)));
@@ -33,7 +40,7 @@ export function canalName({box,sign,buf,lin}){
       }
     }
   }
-  sign(text,749.44,34.94,-797.08,Math.PI/2,12.54,1.28,{fill:.98,weight:900,fg,glow:1.27});
+  sign(text,749.44,35.38,-797.08,Math.PI/2,12.54,1.28,{fill:.98,weight:900,fg,glow:1.27});
 }
 
 // Photo 1, just under the globe pair. Pin each tapered fitting to a

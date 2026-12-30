@@ -221,7 +221,7 @@ function jets({mats,buf,lin}){
 
 export function clubPool(env){
   waterCourt(env);
-  canalName(env);
+  canalName(env,strip,surface);
   canalWalk(env,{upperWalk,lowerWalk,walkTop,strip,surface,opening});
   if(env.compact){
     compactEntrance(env);

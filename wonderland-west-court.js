@@ -1,5 +1,5 @@
 // Entrance 3, looking east from 学院路. See docs/wonderland-west.md.
-import {westLine,courtSeam} from './wonderland-west-plan.js';
+import {westLine,courtSeam,northKerb} from './wonderland-west-plan.js';
 import {bollard} from './wonderland-food.js';
 
 const stone='#d9b491',ink='#25252a',red='#953729',cream='#f6ead3';
@@ -51,11 +51,11 @@ export function westArcade(env,top){
   wall([291,-740],[281,-740],33.34,top,stone);
   box('plain',286,33.34,-738,10,.3,4,ink);
   const level=(x,z)=>ground(x,z)+.155;
-  const band=(x,X,z,Z,m,c)=>{
+  const band=(x,X,z,Z,m,c,walk=false)=>{
     // The drive ends 9 cm past the skew façade.
     const pt=(u,v)=>{
       if(u===260)u=courtSeam(v);
-      return [u,level(u,v),v];
+      return [u,level(u,v)+(walk?northKerb(u):0),v];
     };
     const q=[pt(x,z),pt(x,Z),pt(X,Z),pt(X,z)];
     buf(m,x,z).quad(...q,[0,1,0],q.map(([u,,v])=>[u*.21,v*.21]),lin(c));
@@ -64,7 +64,17 @@ export function westArcade(env,top){
     // The pale and grey runs on the north walk cross the bridge shadow
     // and continue past the 86 plate towards the first striped awning.
     for(let j=0;j<4;j++)band(x+j*.5,x+(j+1)*.5,-754,-750.5,'pave',
-      j%2?'#b5b9bb':'#e1ded4');
+      j%2?'#b5b9bb':'#e1ded4',true);
+    // Dark ribbon along the kerb and its pale face below. The first
+    // 50 cm remains level to meet both ends of the skew entrance seam.
+    const a=Math.max(x,260.5),b=x+2;
+    const pt=(u,v,h)=>[u,level(u,v)+h,v];
+    const lip=(u,v)=>pt(u,v,northKerb(u)+.004);
+    const stone=buf('plain',x,-750.5);
+    stone.quad(lip(a,-750.64),lip(a,-750.5),lip(b,-750.5),lip(b,-750.64),
+      [0,1,0],uv,lin('#545657'));
+    stone.quad(pt(a,-750.5,-.012),pt(b,-750.5,-.012),lip(b,-750.5),lip(a,-750.5),
+      [0,0,1],uv,lin('#c6bcb0'));
     band(x,x+2,-750.5,-743.5,'lane','#cbc7bf');
     band(x,x+2,-743.5,-740,x>=282?'lane':'pave',x>=282?'#cbc7bf':'#e8dbca');
   }
@@ -216,21 +226,21 @@ export function westArcade(env,top){
   const trees=[];
   for(const [x,z,scale] of [[261.9,-742.97,.71],[269.6,-742.97,.64],[281.6,-751.13,.79],
     [294.8,-752.3,.62],[295.9,-742.5,.56]]){
-    const y=level(x,z);
+    const y=level(x,z)+northKerb(x);
     if(x===281.6){
       // The tree by the address plate grows out of a ribbed dark trough.
-      box('metal',x,y-.05,z,1.38,.55,1.38,'#242429');
-      box('plain',x,y+.49,z,1.33,.135,1.33,'#41632f');
+      box('metal',x,y-.05,z,1.38,.55,.98,'#242429');
+      box('plain',x,y+.49,z,1.33,.135,.93,'#41632f');
       for(let j=0;j<8;j++){
         const a=x-.625+j*.17;
-        wall([a,z+.692],[a+.057,z+.692],y,y+.49,'#494347','metal');
+        wall([a,z+.492],[a+.057,z+.492],y,y+.49,'#494347','metal');
       }
     }else{
       cyl('plain',x,y-.1,z,.72,.48,'#433934',10,.77);
       cyl('plain',x,y+.38,z,.79,.08,'#a49b83',10);
       cyl('plain',x,y+.46,z,.7,.13,'#41632f',10,.57);
     }
-    solid(x,z,1.38,1.38);
+    solid(x,z,1.38,x===281.6?.98:1.38);
     trees.push({x,z,s:scale,k:0,crown:1,azimuth:x*.37,c:[.9,1.06,.84]});
   }
   for(let i=0;i<19;i++){

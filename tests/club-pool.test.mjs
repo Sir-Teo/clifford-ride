@@ -156,6 +156,14 @@ test('both profiles keep the two scripts, rainbow and lit stairs on the western 
       box(){},
       cyl(){},beam(){},ball(){},sign:(...q)=>labels.push(q)});
     const [cn,en]=['祈福缤纷世界','CLIFFORD WONDERLAND'].map(text=>labels.find(([t])=>t===text));
+    const stone=meshes.canalStone;
+    const sill=[];
+    for(let i=0;i<stone.nv;i++){
+      const [x,y,z]=stone.P.subarray(i*3,i*3+3);
+      if(Math.abs(x-749.66)<.001&&Math.abs(y-34.47)<.001)sill.push(z);
+    }
+    assert.ok(Math.min(...sill)<en[3]&&Math.max(...sill)>cn[3]);
+    for(const label of [cn,en])assert.ok(label[2]-label[6]/2>34.47);
     const {P,C,I,ni}=meshes.canalLight;
     const bands=new Map();
     for(let k=0;k<ni;k+=3){
@@ -165,7 +173,7 @@ test('both profiles keep the two scripts, rainbow and lit stairs on the western 
       for(const [x,y,z] of [A,B,D]){
         assert.equal(x,749.5);
         assert.ok(cn[3]-cn[5]/2>z&&z>en[3]+en[5]/2);
-        assert.ok(Math.hypot(y-34.92,z+790.02)<.7001);
+        assert.ok(Math.hypot(y-35.36,z+790.02)<.7001);
       }
       assert.ok((B[1]-A[1])*(D[2]-A[2])>(B[2]-A[2])*(D[1]-A[1]));
       const key=String(C.subarray(4*a,4*a+3));
