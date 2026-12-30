@@ -132,3 +132,18 @@ test('local set retains approaching passengers across its padded edge and clears
   assert.ok(estate.every(o=>!o.visible&&!o.side));
   assert.equal(rows(x-1,z).length,3);
 });
+
+test('the fixed booth visitor samples the ground once across frames and a night away',()=>{
+  let samples=0;
+  const life=makeLife({S:new T.Scene(),compact:true,touch:true,veh:[],surf:()=>{samples++;return 7},
+    W:{roads:[],at:W.at,ground:W.ground,D:{shan:true}},
+    scoot:{scoot:[new T.BufferGeometry()],scootM:new T.MeshBasicMaterial()}});
+  life.people.length=0;
+  const [visitor]=life.estate,{x,z}=visitor.path;
+  for(const night of [false,false,true,false]){
+    life.update(.05,x+2,z,true,99,null,night);
+    assert.equal(visitor.visible,!night);
+    assert.equal(visitor.ground,7);
+  }
+  assert.equal(samples,1);
+});

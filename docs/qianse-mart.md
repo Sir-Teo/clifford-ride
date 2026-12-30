@@ -17,3 +17,9 @@ Three Baidu positions from 3 May 2017 show the turn. [From farther north](https:
 In both profiles the previous collision boundary stopped a walker at x = 104.475, short of the treads. The new boundaries follow the glass, door leaf and two rides. A separate planting adjustment clears the wall, shelter and side path. The [tests](../tests/qianse-mart.test.mjs) check both 158 mm risers, the landing, the open approach and the join to the garden.
 
 A full Chromium and compact touch WebKit walk went from the parcel bank into the garden, back to the mat and windows and down to the street. Both kept the same walker without WebGL errors. The largest change per tick fell from 19.5 cm at the edge of the pavement to 15.1 cm on the steps. The paving and shelter add 348 triangles and the district module grew by 1,020 bytes gzip. At (112, −292.73) the complete scene submitted 1.54M triangles in 494 calls on compact and 8.67M in 1,281 calls on full.
+
+## At the north wall
+
+[Look towards the bin](../index.html#survey/101.5/-292.0/61/-10/65/1.68). The [3 May 2017 kerb view](https://mapsv0.bdimg.com/?qt=pdata&sid=09004800011705030938397699B&pos=1_3&z=3) shows dark wheels and a pale mark. Their size and the axle height are estimated. The temporary bags are omitted. The wheels and blank mark add 76 triangles. The shop view retained 528 compact and 1,097 full calls. The full scene submitted 6,710 more triangles in this sample, including variable street activity.
+
+Fixed visitors now reuse the height of their paving. All local visitors reuse the distance check for model detail. The [booth test](../tests/estate-life.test.mjs) counts one surface sample over three visible frames separated by night. These changes and the bin add 76 gzip bytes over ad4d8c4.

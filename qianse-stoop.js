@@ -49,7 +49,11 @@ export function martFurniture(e,{X,y,Z,block,print}){
   for(let j=0;j<4;j++)print(-7.025+1.3175*j,-.403,1.384,1.3175,0,.943,
     [604,526,152,109],'#c2bfab');
   solid(X-1.25,Z-4.39,.26,5.27);
-  block(-2.32,-.49,1.617,.48,.88,.443,'#245077');
+  // Wheelie bin beside the passage. The old base was buried in the kerb.
+  block(-2.32,-.105,1.617,.48,.495,.443,'#245077');
+  for(const u of [-2.52,-2.12])
+    put('white',new CylinderGeometry(.087,.087,.061,8),at(X-1.55,y-.117,Z+u,0,Math.PI/2),steel);
+  block(-2.32,.095,1.841,.083,.063,.008,'#9ebbbb');
   block(-2.32,.39,1.62,.5,.053,.478,'#35649b');
   block(-2.32,.23,1.841,.29,.084,.032,'#101c21');
   solid(X-1.617,Z-2.32,.44,.49);

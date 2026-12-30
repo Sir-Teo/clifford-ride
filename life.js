@@ -198,10 +198,10 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   };
   // The grounds share draw calls, animated models and shadow casters
   // with the existing crowd, without entering the road traffic pool.
-  function drawPerson(o,cnt,size,x,z){
+  function drawPerson(o,cnt,size,x,z,distance){
       const K=kinds[o.w],c=cnt[o.w]++;
       if(folk){
-        const D=Math.hypot(o.x-x,o.z-z),l=o.who.lod[D<(touch?9:20)?0:1],n=l.m.count;
+        const D=distance??Math.hypot(o.x-x,o.z-z),l=o.who.lod[D<(touch?9:20)?0:1],n=l.m.count;
         if(n>=l.iF.count)return;
         const [from,to,blend,sole=0]=frame(o,o.am);
         p0.y-=sole*size;
@@ -424,7 +424,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         px+=offset*c;
         pz-=offset*s;
       }else o.side=0;
-      const y=path.height??(path.lift!=null?ground(px,pz)+path.lift:path.deck?o.deck:surf(px,pz));
+      // Stationary residents never sidestep and stand on fixed paving.
+      const y=(!path.speed?o.ground:null)??path.height??(path.lift!=null?ground(px,pz)+path.lift:path.deck?o.deck:surf(px,pz));
       o.ground=y;
       if(view){
         bounds.center.set(px,y+1,pz);
@@ -436,7 +437,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       o.ph=travel/o.s*4.6+o.i;
       o.am=path.speed?1:0;
       if(folk)o.gone=travel/((o.gait?.stride??o.who.step)*o.S)+o.i*.31;
-      o.visible=!!drawPerson(o,cnt,folk?o.S:o.s,x,z);
+      o.visible=!!drawPerson(o,cnt,folk?o.S:o.s,x,z,D);
     }
     // neighbours at their gates; they stay where they are, and fewer are out at night
     if(on&&folk)for(let j=0;j<gs.length;j++){
