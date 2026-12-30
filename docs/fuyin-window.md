@@ -1,0 +1,7 @@
+# The sandwich shop window on 福荫路
+
+[Look across the scooters](../index.html#survey/409.4/50.7/266/-3/66/1.74) or [face the terrace](../index.html#survey/411.8/50.08/270/-4/69/1.76). The oval OPEN light hangs in the first pane beside the tiled pier that separates the [two shops](fuyin-mart.md). A pale sheet and a sandwich poster hang farther north above the horizontal rail.
+
+On 2 May 2017 the [front camera](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800121705021608432519B&from=PC) shows red letters within a green oval, the rail and both sheets. The [angle from farther north](https://mapsv0.bdimg.com/?qt=pdata&pos=4_6&z=5&sid=09004800121705021608461409B&from=PC) places the light beside the pink offer board. The [adjacent tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800121705021608461409B&from=PC) shows the sandwich and dark strip below it. Current occupancy and hours are unverified.
+
+The [window model](../fuyin-window.js) estimates the mountings and sign brightness. The sandwich is an illustration. No prices or fine print were legible. The two panels and rail stay inside the existing facade. [Tests](../tests/fuyin-window.test.mjs) check the fit between mullions and cap the added geometry at 124 triangles. The two small signs use fewer than 13,000 canvas pixels together in compact mode. The first view gained two draw calls in desktop Chromium and one in portrait WebKit, where the poster falls outside the frame. Both completed the [25.75 m walk](../tests/fuyin-mart-walk.cjs) via the shop mat.

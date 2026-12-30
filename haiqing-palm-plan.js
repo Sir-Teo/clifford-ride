@@ -7,7 +7,7 @@ const spaces=[
   [-6248,-6444,1418,155,0,[.239,.254,.261]],
   [-6098,-6382,1420,142,2,white],
   [-5851,-6322,1432,131,0,[.926,.149,.403]],
-  [-5661,-6223,1494,223,0,white],
+  [-5661,-6220.8,1492.3,223,0,white],
   [-5605,-6201.84,1514.55,223,0,silver],
   [-5550,-6187,1540,223,1,silver]
 ];
@@ -53,7 +53,7 @@ export function palmPlan(D,approach,graded){
     const row=[X,Z,4,A],slab=[X,Z,A],body={parkModel,c,samplePaint:true};
     swaps.set(car,row);swaps.set(bay,slab);bays.add(slab);
     if(A!==223)parallel.add(slab);
-    if(X===-6223)Object.assign(body,{vehicle:'roadster',axles:{front:1.24,rear:-1.24,half:.755}});
+    if(x===-5661)Object.assign(body,{vehicle:'roadster',axles:{front:1.24,rear:-1.24,half:.755}});
     paint.set(row,body);
   }
   paint.set(covered,{parkModel:2,silverCover:'lime',s:4.71});

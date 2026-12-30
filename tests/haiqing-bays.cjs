@@ -42,8 +42,8 @@ async function check(p,quality){
         else if(z===209.3)plan=[[13,rev,0],[14,rev,-1],[11,0,1],[31,go,1],[40,go,0],[11,0,0]];
       }else if(id===458){
         if(z===297.1||z===201.4)plan=[[18,go,0],[37,go,1],[17,go,0],[11,0,0]];
-        // The middle diagonal bay sits 40 cm deeper than the first.
-        if(z===149.4||Math.hypot(x+620.184,z-151.455)<.001)
+        // The two diagonal cars reverse past the same kerb.
+        if(Math.hypot(x+622.08,z-149.23)<.001||Math.hypot(x+620.184,z-151.455)<.001)
           plan=[[14,rev,0],[31,rev,1],[11,0,-1],[7,go,-1],[40,go,0],[11,0,0]];
         if(z===308.7)plan=[[30,rev,0],[14,rev,1],[11,0,-1],[27,go,-1],[40,go,0],[11,0,0]];
       }

@@ -146,7 +146,12 @@ test('both sides of the bend keep the six visible cars, old inactive records and
 });
 
 test('mouth, barrier and scooter shelter remain inside both polygons',()=>{
-  assert.equal(env.walls.length,4);
+  assert.equal(env.walls.length,5);
+  const [x,z]=[-628.4,143.36];
+  assert.equal(clear(x,z),0);
+  assert.ok(cylinders.some(c=>c[1]===x&&c[3]===z&&c[6]==='#ad352b'));
+  assert.equal(cells.metal.nv,2*7*4);
+  for(const t of near)assert.ok(Math.hypot(t.x-x,t.z-z)>(t.k===4?3.2:t.k===2?t.s+.3:.55));
   assert.equal(cylinders.filter(c=>c[4]===.045).length,2);
   for(const [x,z,X,Z] of env.walls)for(const [u,v] of [[x,z],[X,Z]]){
     inside(u,v);

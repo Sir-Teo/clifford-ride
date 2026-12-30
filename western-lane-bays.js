@@ -48,11 +48,11 @@ export function westernCornerOffset(r,d,dir,bus,o){
   if(!bus||r.i!==20)return o;
   // The opposing coach can move back towards the normal lane centre
   // where parking is perpendicular on both sides below the clubhouse.
-  if(dir<0)return o+.06*band(d,1466,1556)+(1.8-o)*band(d,488,554);
+  if(dir<0)return o+.095*band(d,1260,1304)+.06*band(d,1466,1556)+(1.8-o)*band(d,488,554);
   if(d<600)return o+.1*band(d,420,583)+1.2*band(d,467,567);
   // Open up the coach line on the empty bends past the checkpoint
   // and before road 243. Use smaller adjustments beside the short row.
-  if(d<1400)return o+1.04*band(d,1270,1341);
+  if(d<1400)return o+1.04*band(d,1270.3,1341);
   if(d<1560)return o+.1*band(d,1485,1558)+.15*band(d,1521,1556);
   return o+.95*band(d,1596,1627);
 }

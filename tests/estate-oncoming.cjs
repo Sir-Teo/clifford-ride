@@ -33,27 +33,43 @@ require('./drive-fixture.cjs')('bike/924.6/-630.5/-2.76',[async(p,q)=>{
       const [X,Z]=at(r,d>40?d-34:d+34);
       ride.hop(X,Z,0);
       const length=Math.min(13,d-1,r.len-d-1);
-      for(const [coach,sedan] of speeds)for(let mask=0;mask<4;mask++){
-        const fastest=mask===3?coach:sedan;
-        for(let k=0;k<2;k++){
-          const f=veh[k]=mask&(1<<k)?buses[k]:cars[k];
-          const sp=f.bus?coach:sedan;
-          const dir=k?-1:1,start=d-dir*length*sp/fastest,[,,u,v]=at(r,start);
-          resetTurns(f);
-          Object.assign(f,{r,dir,d:start,x:null,z:null,v:sp,sp,h:Math.atan2(dir*u,dir*v),
-            plan:{r,dir,exit:dir>0?r.len:0,side:0,next:null}});
+      // Replay the closest encounters with either driver arriving
+      // late. Start dry and at full wetness to include braking to the
+      // lower rain speed cap without depending on the fade duration.
+      const tight=i===458&&d===152||i===687&&d===419||i===20&&d===1280;
+      for(const wet of tight?[0,1]:[0]){
+        ride.setRain(!!wet);
+        ride.weather.wet.value=wet;
+        for(const delay of tight?[-10,-5,0,5,10]:[0])for(const [coach,sedan] of speeds)for(let mask=0;mask<4;mask++){
+          const fastest=mask===3?coach:sedan;
+          for(let k=0;k<2;k++){
+            const f=veh[k]=mask&(1<<k)?buses[k]:cars[k];
+            const sp=f.bus?coach:sedan;
+            const dir=k?-1:1,start=d-dir*(length+Math.max(0,dir*delay))*sp/fastest,[,,u,v]=at(r,start);
+            resetTurns(f);
+            Object.assign(f,{r,dir,d:start,x:null,z:null,v:sp,sp,h:Math.atan2(dir*u,dir*v),
+              plan:{r,dir,exit:dir>0?r.len:0,side:0,next:null}});
+          }
+          let min=Infinity,park=Infinity,closest,slot;
+          for(let j=0;j<220;j++){
+            ride.tick(.05);
+            if(veh.some(f=>f.r!==r||f.v<1))throw Error('Unexpected stop '+[i,d,j,mask,player.x,player.z]);
+            const a=box(veh[0]),b=box(veh[1]);
+            const g=gap(a,b);
+            if(g<min){min=g;closest=veh.map(f=>f.d)}
+            for(const t of row){
+              const ga=gap(a,t),gb=gap(b,t);
+              if(Math.min(ga,gb)<park){
+                park=Math.min(ga,gb);
+                slot=[t.x,t.z,ga<gb?1:-1,veh[ga<gb?0:1].d];
+              }
+            }
+            if(veh[0].d>d+7&&veh[1].d<d-7)break;
+          }
+          if(veh[0].d<d+7||veh[1].d>d-7)throw Error('Incomplete '+i);
+          if(ride.weather.wet.value!==wet)throw Error('Weather drift');
+          out.push({i,d,mask,coach,min,park,...(tight?{wet,delay,closest,slot}:{})});
         }
-        let min=Infinity,park=Infinity;
-        for(let j=0;j<120;j++){
-          ride.tick(.05);
-          if(veh.some(f=>f.r!==r||f.v<1))throw Error('Unexpected stop '+[i,d,j,mask,player.x,player.z]);
-          const a=box(veh[0]),b=box(veh[1]);
-          min=Math.min(min,gap(a,b));
-          for(const t of row)park=Math.min(park,gap(a,t),gap(b,t));
-          if(veh[0].d>d+7&&veh[1].d<d-7)break;
-        }
-        if(veh[0].d<d+7||veh[1].d>d-7)throw Error('Incomplete '+i);
-        out.push({i,d,mask,coach,min,park});
       }
     }
     ride.render();
@@ -61,6 +77,11 @@ require('./drive-fixture.cjs')('bike/924.6/-630.5/-2.76',[async(p,q)=>{
     return out;
   });
   console.log(q,JSON.stringify(runs));
-  assert.equal(runs.length,276);
-  for(const run of runs)assert.ok(run.min>0&&(run.park==null||run.park>0),JSON.stringify(run));
+  assert.equal(runs.length,600);
+  for(const run of runs){
+    assert.ok(run.min>0&&(run.park==null||run.park>0),JSON.stringify(run));
+    // The fitted bends used to leave less than 3 cm. Keep
+    // clearance at both mirrors even when the arrivals are staggered.
+    if(run.wet!=null)assert.ok(run.min>.05&&run.park>.05,JSON.stringify(run));
+  }
 }],false);

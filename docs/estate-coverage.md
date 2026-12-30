@@ -1139,3 +1139,17 @@ At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obs
 * At the [palm entrance](haiqing-palm.md) the middle diagonal car and its pad sit 40 cm deeper in the same bay. This is a modelling adjustment for coach clearance. Keep the bay and the car in the same plan so the six reserved spaces still match. Shifting the car separately in a trial caused the entrance filter to drop it, changing subsequent car assignments. The new [drive check](../tests/haiqing-bays.cjs) covers its door, departure and exit.
 * Traffic slows for five internal bends on 437, 458, 461 and 687. Coaches follow the fitted parking line on 458 between stations 143 and 172 and still check vehicles left by the player. Across 32 [bend replays](../tools/estate-bends.cjs) per profile, lateral steps above 10 cm fell from eight to zero. The largest was 9.1 cm per 50 ms. The smallest parked clearance was 8.2 cm. These are sampled planar envelopes.
 * The [276 opposing passes](../tests/estate-oncoming.cjs) per profile showed no contact. Clearance is tight for two coaches on 458 near station 152 at 2.4 cm, and for parked vehicles on 687 near station 419 at 2.8 cm. Check these with staggered arrivals and wet braking next. The packed app grew by 485 gzip bytes and the offline build by 2,781 bytes over Q126.
+
+## Qifu 128 · 名望天下, 福荫路 and three coach bends
+
+* See the [three visitors at the courts](../index.html#survey/721.6/-663.9/345/-7/66/4.4). The [court plan](mingwang.md) supports the location. The conversation and stroll are imagined. Both profiles rendered all three with a 2.12 m minimum gap between the walker and the pair. The [2,162 clearance samples](../tests/mingwang-people.cjs) per browser include both passing sides.
+* Restored the [window light and notices on 福荫路](fuyin-window.md) and the [海晴居 hydrant and rail tape](haiqing-palm.md) from adjacent May 2017 views. The sign brightness, poster artwork and striping are estimates. The 25.75 m and 22.25 m approaches passed in both browsers. The shop added two draws and 124 triangles in the full view, one draw and 122 triangles in the narrower compact view. Total packed application growth was 1,187 gzip bytes. Offline growth was 5,383 bytes.
+* The [600 traffic runs](../tests/estate-oncoming.cjs) per profile include dry and wet surfaces, five arrival offsets, four car and coach combinations and three speed pairs at the three closest bends. The plane rectangles are conservative estimates. At [the western checkpoint](western-lane-bays.md) a staggered wet run exposed 0.38 cm overlap. The opposite coach now turns wider and the near coach changes line 30 cm later. The white roadster and its pad at the palm entrance moved 28 cm deeper. The two 天湖路 cars moved 15 and 3 cm towards the kerb. Positions are fitted to the available space, not measured stall coordinates.
+
+| Bend and station | Moving gap before → after | Parked gap before → after |
+| --- | --- | --- |
+| Western loop 20 at 1280 | −0.38 → 8.95 cm | 3.10 → 6.02 cm |
+| 海晴居 458 at 152 | 2.05 → 9.63 cm | 0.87 → 28.25 cm |
+| 祈福天湖路 687 at 419 | 1.48 → 8.94 cm | 2.18 → 7.91 cm |
+
+* A further compact timing sweep flagged 0.43 cm between moving vehicles at station 360 on road 245, then 1.08 cm at 162 on 437 and 2.79 cm at 26 on 67. Investigate those stations with the same five arrival offsets. Check the parallel parking on 458 at 189 separately. Its smallest sampled parked gap was 3.25 cm.

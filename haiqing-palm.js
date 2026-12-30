@@ -1,5 +1,6 @@
 // The stainless posts sit back from the parking. The light folding
 // barrier is on the outside of the entrance, beneath the palms.
+import {hydrant} from './lakeview-verges.js';
 import {frondBed} from './haiqing-fronds.js';
 
 const steel='#abaea9',night='#38373b',gold='#e4bd3d';
@@ -37,7 +38,7 @@ function paving({buf,lin,ground,box}){
   }
 }
 
-function barrier({box,ground,walls}){
+function barrier({box,ground,walls,buf,lin}){
   const x=-626.74,z=143.59,y=ground(x,z),a=1.01;
   const pt=(u,v)=>[x+Math.cos(a)*u+Math.sin(a)*v,z-Math.sin(a)*u+Math.cos(a)*v];
   const part=(u,v,h,w,d,H,c)=>{
@@ -56,6 +57,20 @@ function barrier({box,ground,walls}){
   // The dark rows below the white header are unreadable.
   for(const h of [.287,.368,.604])for(const i of [-1,0,1])
     part(.359*i,-.026,h,.273,.01,.018,'#405363');
+  // Black diagonal tape runs across both rails facing the parallel bays.
+  const panel=buf('metal',x,z),normal=[-Math.sin(a),0,-Math.cos(a)];
+  const corner=(u,h)=>{
+    const [X,Z]=pt(u,-.036);
+    return [X,y+h,Z];
+  };
+  for(const h of [.108,.727]){
+    part(0,0,h,1.396,.065,.113,gold);
+    for(let i=-3;i<=3;i++){
+      const u=i*.194;
+      panel.quad(corner(u-.099,h),corner(u-.003,h+.113),corner(u+.091,h+.113),corner(u-.005,h),
+        normal,[[0,0],[0,1],[1,1],[1,0]],lin(night));
+    }
+  }
   const [X,Z]=pt(-.945,.031),g=ground(X,Z);
   for(let i=0;i<7;i++)box('metal',X,g-.066+i*.1,Z,.085,.102,.085,i%2?gold:night,a);
   walls.push([X,Z,...pt(.818,0)]);
@@ -97,6 +112,8 @@ export function palmMouth(env){
   if(!env.D.palmWalk)return [];
   const {ground,cyl,buf,walls,rng}=env;
   paving(env);barrier(env);oval(env);
+  // A short contact segment like the entrance bollards, outside the pavement.
+  hydrant({...env,solid:(x,z,w)=>walls.push([x-w/2,z,x+w/2,z])},-628.4,143.36,.012);
   for(const [x,z] of [[-620.63,141.79],[-620.59,145.025]]){
     const g=ground(x,z)+.12;
     cyl('metal',x,g-.142,z,.045,1.117,steel,12);

@@ -1,3 +1,4 @@
+import {mingwangPeople} from './mingwang-people.js';
 import {hujingPeople} from './hujing-people.js';
 import {lakeviewSouthPeople} from './lakeview-south-people.js';
 import {lakePavilionPeople} from './lake-pavilion-people.js';
@@ -117,5 +118,6 @@ export function estateWalkers(D,colour){
     add('haiqingLane',{...circuit(-575,183,29,.46,1.12,11),
       eastWest:true,day:true,dodge:.33},'#c36071',.96);
   }
+  mingwangPeople(D,add,circuit);
   return residents;
 }

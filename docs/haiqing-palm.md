@@ -18,3 +18,9 @@ The six cars visible in the old lane move to the main road. The rose car uses th
 The south row gains three sets of gate piers, raised patios, balcony returns and short inner flights. The westernmost corner carries the yellow globe. Layout and stair counts beyond the trees are estimates from neighbouring entrances and ground heights. The five north entrances now reach the narrower edge. No building outline, height or ground survey was changed.
 
 [Regression tests](../tests/haiqing-palm.test.mjs) cover both boundaries, ride clearance, all eight door approaches, lamp and barrier positions, the roadster's four tyre contacts, the actual parking and scooter surfaces in both graphics modes and the map. The [north garden](../tests/haiqing-north.test.mjs) check follows the parked flanks past the angled walls. The [round garden](../tests/haiqing-circle.test.mjs) checks include the new southern entrances.
+
+## The palm bed beside the rose car
+
+In the [lower crop of the entrance panorama](https://mapsv0.bdimg.com/?qt=pdata&pos=2_7&z=4&sid=09004800011705031002047509B&from=PC), a red hydrant stands in the grass between the car and the last palm beside the yellow barrier. [One camera farther west](https://mapsv0.bdimg.com/?qt=pdata&pos=2_1&z=4&sid=09004800011705031002072819B&from=PC), the car hides the lower bed, but the upper edge of the notice has a clear alternating black and yellow diagonal band. The [return view from the south](https://mapsv0.bdimg.com/?qt=pdata&pos=2_6&z=4&sid=09004800011705031002017259B&from=PC) confirms a matching lower band between the parallel and angled bays. All three frames are from the same May 2017 pass.
+
+The hydrant reuses the existing metal model. Its offset, height and the number of tape stripes are estimates. The notice stays unreadable. The [entrance walk](../tests/haiqing-palm-walk.cjs) starts on the bend and covers 22.25 m through the bollards to the scooters in both profiles.
