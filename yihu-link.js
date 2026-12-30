@@ -75,19 +75,40 @@ function booth(W){
   const p=(u,h,v)=>[x+u,y+h,z+v];
   const part=(u,h,v,w,H,d,c=cream,m='plain',a=0)=>box(m,...p(u,h,v),w,H,d,c,a);
   part(0,-.31,0,1.864,.398,1.711,'#a9a293');solid(x,z,1.628,1.58);
+  // The west sash overlaps the fixed pane, leaving an opening at the
+  // north end. Raised rails continue round the back behind the desk.
+  const casing=buf('plain',x,z);
+  function front(rear,u,h,w,H,d,col){
+    const q=(a,b)=>rear?p(-a,b,-d):p(-d,b,a);
+    casing.quad(q(u,h),q(u+w,h),q(u+w,h+H),q(u,h+H),rear?[0,0,-1]:[-1,0,0],uv,col);
+  }
+  for(const rear of [false,true]){
+    const d=rear?.753:.819,tint=[.872,.814,.697];
+    for(const u of [-.59,.535])front(rear,u,.19,.055,1.98,d,tint);
+    for(const h of [.19,.63,.895,2.11])front(rear,-.535,h,1.07,.058,d,tint);
+  }
   for(const a of [-1,1]){
     for(const b of [-1,1])part(.749*a,.074,.713*b,.118,2.427,.104);
     for(const v of [-.622,.633])part(.747*a,.93,v,.081,1.285,.159);
     for(const h of [.893,2.106])part(.737*a,h,0,.143,.098,1.358);
     part(.737*a,.081,0,.122,.82,1.344);
     part(.739*a,2.172,0,.112,.291,1.402);
-    part(.742*a,.982,-.258,.043,1.118,.552,'#4a5954','metal');
-    part(.736*a,.947,.006,.092,1.185,.057);
-    part(.793*a,.718,0,.044,.078,1.384);
-    part(.793*a,.19,0,.044,.065,1.384);
+    if(a<0){
+      part(-.728,.972,.236,.037,1.129,.628,'#536361','metal');
+      part(-.764,.976,.035,.026,1.106,.446,'#465856','metal');
+      for(const u of [-.19,.216])front(false,u,.976,.045,1.115,.787,[.78,.74,.669]);
+      for(const h of [.976,2.048])front(false,-.146,h,.362,.043,.787,[.78,.74,.669]);
+      front(false,.077,1.415,.126,.381,.79,[.483,.526,.517]);
+      front(false,.135,1.469,.014,.273,.794,[.117,.158,.148]);
+    }else{
+      part(.742,.982,-.258,.043,1.118,.552,'#4a5954','metal');
+      part(.736,.947,.006,.092,1.185,.057);
+    }
+    if(a>0)for(const h of [.19,.63])part(.793,h,0,.044,.065,1.384);
   }
   part(0,.07,-.699,1.46,2.359,.088,'#b0a99d');
-  part(0,.963,-.648,1.211,1.16,.048,'#536568','metal');
+  part(0,.963,-.699,1.167,1.16,.112,'#536568','metal');
+  front(true,-.026,.963,.052,1.147,.763,[.78,.74,.669]);
   part(0,.949,-.605,.061,1.203,.043);
   part(-.116,.769,-.454,1.068,.072,.444,'#8c573b');
   part(-.418,.094,-.456,.364,.679,.422,'#895d41');

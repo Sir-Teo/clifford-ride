@@ -1,3 +1,5 @@
+import {straightAhead,speed20} from './aqu-corner.js';
+import {atTianhu} from './tianhu-footway.js';
 import {funingHatch} from './funing-mart-court.js';
 import {funingPave} from './funing-mart-plan.js';
 import {southBayCut} from './lakeview-south.js';
@@ -1052,6 +1054,17 @@ function occupiesHujingVerge(road,x,z){
 function streets(compact=false){
   const RD=W.roads,crossings=zebraCrossings(RD);
   const verges={ground,box,buf,lin,sign,cyl,solid};
+  if(atTianhu(RD[687])){
+    const x=1357.9,z=29.6,y=ground(x,z),a=Math.PI/4;
+    cyl('metal',x,y-.14,z,.045,2.84,'#27634f',10);
+    solid(x,z,.09,.09);
+    for(const [h,d,draw] of [[2.39,.74,straightAhead],[1.664,.67,speed20]]){
+      sign('',x+.045,y+h,z+.045,a,d,d,{draw,streetPlate:true,pixelsPerMetre:190,glow:.15,day:.05});
+      sign('',x+.037,y+h,z+.037,a+Math.PI,d,d,{draw(g,w,h){
+        g.beginPath();g.arc(w/2,h/2,w/2,0,Math.PI*2);g.fillStyle='#9ca5a3';g.fill();
+      }});
+    }
+  }
   if(W.D.shan){
     forkSigns({...verges,walls});
     ninthStops({...verges,walls},RD[22]);

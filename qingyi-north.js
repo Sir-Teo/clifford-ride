@@ -161,6 +161,29 @@ export function seventhMouth({ground,buf,lin}){
   }
 }
 
+// Both ends of the lamp stem and glass are enclosed by the coping
+// or wider iron collars. Reuse the side rings across the six lanterns.
+function lampSide(site,m,n,r,R,h,colour){
+  const slope=(r-R)/h,k=1/Math.hypot(1,slope),c=site.lin(colour);
+  const ring=Array.from({length:n},(_,i)=>{
+    const a=i*2*Math.PI/n;
+    return [Math.sin(a),Math.cos(a)];
+  });
+  return (x,y,z)=>{
+    const b=site.details?.batch(m,x,z,site.Buf,false)??site.buf(m,x,z),base=b.nv;
+    for(const [u,v] of ring){
+      for(const t of [1,0]){
+        const d=t?R:r;
+        b.v(x+d*u,y+t*h,z+d*v,u*k,slope*k,v*k,0,t,...c);
+      }
+    }
+    for(let i=0;i<n;i++){
+      const a=base+i*2,q=base+((i+1)%n)*2;
+      b.tri(a,a+1,q);b.tri(a+1,q+1,q);
+    }
+  };
+}
+
 export function seventhGate(site,items){
   if(!north(site.roads[77]))return;
   const {ground,box,cyl,solid}=site;
@@ -169,10 +192,14 @@ export function seventhGate(site,items){
     const [x,z]=xy(d,10.39);
     items.push({k:1,x,z,s:[.75,.69,.82,.73,.68,.79][j],azimuth:1.3*j,stretch:1.04,c:[.92,.91,.73]});
   }
+  const iron='#433c34';
+  const stem=lampSide(site,'metal',7,.038,.038,.215,iron);
+  const tall=lampSide(site,'metal',7,.038,.038,.33,iron);
+  const glass=lampSide(site,'white',5,.059,.098,.161,'#f7e8c1');
   // Light stone piers capped with three dark lanterns at the garden edge.
   for(const [d,v] of [[51.88,11.55],[45.26,12.25]]){
     const [x,z]=xy(d,v),y=ground(x,z);
-    const trim='#c6bda7',iron='#433c34';
+    const trim='#c6bda7';
     box('plain',x,y-.12,z,.64,2.05,.64,'#e4dfcf');
     box('plain',x,y+1.93,z,.705,.093,.705,trim);
     box('plain',x,y+2.023,z,.79,.117,.79,'#f2eada');
@@ -191,9 +218,9 @@ export function seventhGate(site,items){
     box('plain',X,base+1.633,Z,.502,.098,.502,trim);
     for(const s of [-1,0,1]){
       const b=y+2.14,h=s?.215:.33,t=x+s*.243;
-      cyl('metal',t,b,z,.038,h,iron,7);
+      (s?stem:tall)(t,b,z);
       cyl('metal',t,b+h,z,.093,.068,iron,5,.061);
-      cyl('white',t,b+h+.068,z,.059,.161,'#f7e8c1',5,.098);
+      glass(t,b+h+.068,z);
       cyl('metal',t,b+h+.229,z,.129,.092,iron,5,.03);
       cyl('metal',t,b+h+.321,z,.025,.057,iron,6,.007);
     }

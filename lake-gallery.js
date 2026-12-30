@@ -106,6 +106,30 @@ export function galleryFront(part,west,d,sign,x,y,z,a){
   for(let i=-4;i<=4;i++)part(i*1.22,v+1.32,2.92,.044,.04,.59,'#a39578','metal');
 }
 
+// The hedge islands carry two freestanding boards. The western arrow
+// points along the road. No small lettering can be resolved.
+function courtBoard({ground,box,buf,lin},d,yaw){
+  const west=d===37.2,[x,z]=kerb.point(d,9.48),y=ground(x,z)+1.27;
+  const u=Math.cos(yaw),v=Math.sin(yaw),board=buf('metal',x,z);
+  const p=(a,h,w=.039)=>[x+a*u+w*v,y+h,z-a*v+w*u];
+  box('metal',x,y-.61,z,.099,.63,.099,metal,yaw);
+  box('metal',x,y,z,.89,1.32,.068,'#332f2a',yaw);
+  const sheet=(a,b,h,H,col,w)=>board.quad(p(a,h,w),p(b,h,w),p(b,H,w),p(a,H,w),
+    [v,0,u],[[0,0],[1,0],[1,1],[0,1]],lin(col));
+  sheet(-.39,.39,.055,1.265,west?'#ab2838':'#5c9671');
+  if(west){
+    sheet(-.1,.266,.42,.535,cream,.047);
+    sheet(.155,.266,.535,.694,cream,.047);
+    const k=board.nv;
+    for(const pos of [p(-.31,.48,.047),p(-.09,.265,.047),p(-.09,.695,.047)])
+      board.v(...pos,v,0,u,0,0,...lin(cream));
+    board.tri(k,k+1,k+2);
+  }else{
+    sheet(-.39,.39,.055,.493,'#215467',.047);
+    sheet(-.23,.21,.507,.816,'#d6b360',.047);
+  }
+}
+
 export function lakeGallery(site){
   const {ground,buf,lin,box,beam,V,solid}=site;
   const pave=buf('pave',548,831),brick=lin('#ebc5b9'),edge=lin('#c7968b');
@@ -152,7 +176,10 @@ export function lakeGallery(site){
     }
     const [x,z]=kerb.point(d,9.48);
     solid(x,z,1.6,5.54,yaw);
-    if(d===37.2||d===47.85)lamp(...kerb.point(d,15.18));
+    if(d===37.2||d===47.85){
+      lamp(...kerb.point(d,15.18));
+      courtBoard(site,d,yaw);
+    }
   }
 
   // A double-sided shallow gable, open from the pavement to the lake.

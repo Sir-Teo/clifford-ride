@@ -103,3 +103,18 @@ test('compact scooters follow the sloped brick triangles in the car contact pass
     assert.ok(Math.abs(h-v.y)<.003);
   }
 });
+
+test('both gallery boards face the road above the hedge, with the arrow on the west',()=>{
+  const {buffers:{metal},walls}=draw();
+  const hedges=walls.filter(w=>w[2]===1.6);
+  assert.equal(metal.nv,27);
+  for(let i=0;i<metal.nv;i++){
+    const [x,y,z]=metal.P.subarray(i*3,i*3+3);
+    const [X,Z]=hedges[i<15?2:3];
+    assert.ok(Math.hypot(x-X,z-Z)<.45);
+    assert.ok(y-W.ground(X,Z)>1.32&&y-W.ground(X,Z)<2.55);
+  }
+  const [tip,a,b]=Array.from(metal.I.subarray(18,21),i=>new Vector3().fromArray(metal.P,3*i));
+  assert.ok(tip.x<a.x&&tip.x<b.x);
+  assert.ok(a.sub(tip).cross(b.sub(tip)).z>0);
+});

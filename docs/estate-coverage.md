@@ -813,3 +813,9 @@ The [return walk](../tests/luyi-south-walk.cjs) reaches the 福临路 crossing a
 Both pavements from 福临路 to the eastern zebra now join the return route through the [福宁路 arcade](funing-mart.md#from-the-arcade-to-the-east-crossing). The player walked 2,891.33 m in desktop Chromium and 2,891.29 m in mobile WebKit with live traffic. The largest step was 11.95 cm. Across roads 4 and 580 the sweep recorded 355,704 positions per browser with no obstructions. Road 4 coverage runs from station 6 to 1,406 of 1,414.48 m. The junction ends beyond those points are outside the sweep. Both builds passed six east parking departures and offline vehicle switching.
 
 The [翠怡 shelter](cuiyi-stop.md) and [twin sails inlet](lake-sail-gate.md) use the existing paving and kerb batches. The [康怡一街 fence](kangyi-southern.md) saves 168 source triangles. The shop view at x1153 z86 used 1,535 calls and 3,448,488 triangles in full Chromium and 597 calls and 915,620 triangles in compact WebKit. The main script grew by 460 gzip bytes from f63e067.
+
+## 祈福天湖路 inner pavement
+
+The [inside walk](tianhu.md#inner-footway-at-福华十八街) connects the roundabout approach past 绿怡南路 and 福华十八街 towards 福宁路. The same player walked 441.91 m in each browser with a maximum step of 12.42 cm. The sweep across roads 4, 580 and 687 checked 394,110 positions per browser including 38,406 on Tianhu. No walkers or conversation pairs hit obstructions. The outer pavement remains unverified where it crosses the mapped estate edge.
+
+At x1363 z33 facing 327°, full Chromium went from 1,558 calls and 2,949,972 triangles to 1,562 and 2,950,020. At 298° in compact WebKit the discs clear the palm. The [湖边 shops](lake-gallery.md), [倚湖湾 booth](yihu-link.md) and [青怡七街 lamps](qingyi-north.md) retained their draw counts in their separate views. The main script grew by 1,165 gzip bytes from d917f72.

@@ -19,8 +19,8 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
     const pair=life.estate.filter(o=>o.path.area==='palmTalk');
     if(pair.length!==2||pair.some(({path:{x,z}})=>blocked(x,z)||!clearFoot(x,z,.32)))throw Error('Palm garden pair');
     const people=life.people.splice(0),results=[];
-    for(const [r,steps,end] of [[roads[580],9640,681],[roads[4],20000,1406]])
-    for(const side of [-1,1])for(const dir of [1,-1])for(const chat of [false,true]){
+    for(const [r,steps,end] of [[roads[580],9640,681],[roads[4],20000,1406],[roads[687],6400,453]])
+    for(const side of r.i===687?[-1]:[-1,1])for(const dir of [1,-1])for(const chat of [false,true]){
       const group=chat?people.slice(0,2):[people[3]];
       life.people.splice(0,life.people.length,...group);
       const start=end-(dir===1?steps*.07:0);

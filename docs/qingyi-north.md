@@ -38,3 +38,9 @@ The [Fang photograph](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/25/e
 The paving curves into the passage on both sides. Its radii, the positions and spacing of the two posts, the lanterns and the planting are estimates. The western and eastern rows use the same block pattern here. The flatbed has estimated dimensions and axle positions, separate ribbed side panels, a split rear window and a fictional plate. Vehicle selection and parking are a reconstruction of the photographed scene. The truck is static.
 
 The addresses for 11, 12 and 16栋 come from [the address records](qingyi-lanes.md). The model uses the [nearby 六街 type](qingyi-fronts.md) for details obscured by trees. The fourth corner, 9栋, has a [lower rectangular roof](qingyi-low.md). Both modes connect the three low blocks to the full length of their estimated private walks on 五街, 七街 and 九街 without adding public routes.
+
+## The six lamps at 七街
+
+[Face the gate between the piers](../index.html#survey/-311/-325.8/90/5/70/2.1). The three lamps per pier retain the existing estimated heights, colours and profiles. The coping and iron collars already close the ends of the seven-sided stems and five-sided glass sections. The [lamp test](../tests/qingyi-walk.test.mjs) checks the heights, radii and outward faces of the shared side rings.
+
+Removing the enclosed ends reduced this view by 144 triangles in both browsers. Full Chromium rendered 5,312,527 triangles at 1,551 calls and compact WebKit rendered 1,219,545 triangles at 617 calls. Draw counts stayed unchanged and the before and after JPEG files matched exactly within each browser. The walk from 青怡路 between the striped posts and through both piers to the lane and back covered 55.90 m. Its largest step was 1.35 cm.

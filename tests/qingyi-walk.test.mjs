@@ -137,3 +137,28 @@ for(const compact of [false,true])test('the rack truck backs onto the road with 
     }
   }
 });
+
+test('six lanterns retain their stem and tapered glass between the metal collars',()=>{
+  const cells={},collars=[];
+  seventhGate({...W,box(){},sign(){},solid(){},cyl:(...a)=>collars.push(a),
+    details:{batch:m=>cells[m]??=new W.Buf(false)}},[]);
+  const lower=collars.filter(a=>a[4]===.093);
+  assert.equal(lower.length,6);
+  for(const [m,n,r,R] of [['metal',7,.038,.038],['white',5,.059,.098]]){
+    const {nv,ni,P,I}=cells[m];
+    assert.equal(nv,6*n*2);
+    assert.equal(ni/3,6*n*2);
+    for(let i=0;i<nv;i++){
+      const j=Math.floor(i/(2*n)),[,x,y,z]=lower[j];
+      const stem=j%3===1?.33:.215;
+      const height=m==='metal'?(i%2?-stem:0):(i%2?.068:.229);
+      assert.ok(Math.abs(P[i*3+1]-y-height)<.0001);
+      assert.ok(Math.abs(Math.hypot(P[i*3]-x,P[i*3+2]-z)-(i%2?r:R))<.0001);
+    }
+    for(let i=0;i<ni;i+=3){
+      const j=Math.floor(i/(6*n)),[,x,,z]=lower[j];
+      const [a,b,c]=Array.from(I.slice(i,i+3),k=>new T.Vector3().fromArray(P,3*k));
+      assert.ok(b.sub(a).cross(c.sub(a)).dot(new T.Vector3(a.x-x,0,a.z-z))>0);
+    }
+  }
+});

@@ -98,7 +98,7 @@ test('all eleven parked vehicles clear the through lane, gates and one another',
 for(const compact of [true,false])test('booth 56, mirrors, chains and planting leave the junction open, compact='+compact,()=>{
   let digits=0,boards=0,numerals=0,arrow=0;
   const [sx,sz]=drive.point(29.7,4.42);
-  const heads=[0,0,0];
+  const heads=[0,0,0],sashes=[],returns=[];
   const walls=[],solids=[];
   const part=(m,x,y,z)=>{assert.ok(Number.isFinite(y));inside(x,z)};
   const site={...W,walls,sign(...a){part(...a);boards++},cyl:part,ball:part,V:(...p)=>p,beam(){},
@@ -108,6 +108,10 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
         clear(x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a));
     },box:(m,x,y,z,w,h,d,c,a=0)=>{
       assert.ok(Number.isFinite(y)&&w>0&&h>0&&d>0);
+      if(m==='metal'&&Math.abs(x-kiosk[0])<.8&&Math.abs(z-kiosk[1])<.8&&h>1){
+        if(x<kiosk[0]-.7)sashes.push([x,z,d]);
+        if(z<kiosk[1]-.66)returns.push([z,d]);
+      }
       for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])
         inside(x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a));
     },buf:m=>({quad(a,b,c,d,n,uv,col){
@@ -143,6 +147,12 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
     }})};
   const items=yihuLink(site,compact);
   for(const count of heads)assert.ok(count>=1&&count<=3);
+  // The west pane overlaps the fixed glass, exposing the north end.
+  assert.equal(sashes.length,2);
+  const [[a,z,w],[b,Z,Wd]]=sashes;
+  assert.ok(b<a&&Z-Wd/2>kiosk[1]-.25&&Z+Wd/2>z-w/2);
+  assert.equal(returns.length,1);
+  assert.ok(returns[0][0]-returns[0][1]/2<kiosk[1]-.743);
   assert.equal(numerals,17);
   assert.equal(arrow,3);
   assert.ok(solids.some(([x,z])=>x===sx&&z===sz));

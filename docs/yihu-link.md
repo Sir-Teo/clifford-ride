@@ -45,3 +45,9 @@ Run the [walk](../tests/yihu-link-walk.cjs) with a local source server in RIDE_U
 At the paired arrows, full Chromium submitted 56 fewer triangles and compact WebKit 44 fewer. Draw counts held at 88 and 66 respectively. The road surface, driving directions and parking clearances are unchanged.
 
 A separate check extended the ramp walk to pass all three arrows in both directions between stations 13 and 62 m. Both browsers covered 210.98 m with a maximum step of 4.86 cm.
+
+## Sliding window at booth 56
+
+[Face the open door from the bend](../index.html#survey/700.83/737.58/43/-3/53/1.635). On 2 May 2017 the [side camera](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800121705021552289789B&from=PC) shows a pale sash over the fixed pane with a narrow slip behind the glass. The [next panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021552289789B&from=PC) shows the outer trim. From [behind the white hatchback](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800121705021602482509B&from=PC), two recessed panels continue under a second window on the back wall. The [southern view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_5&z=5&sid=09004800121705021552312359B&from=PC) locates the opening beside the hinged door. The pane overlap and trim dimensions are estimates. The paper carries no readable text.
+
+The [booth tests](../tests/yihu-link.test.mjs) check the offset and overlap of the two panes and the exposure of the back window beyond the wall. Both browsers walked 36.47 m around the fork, with a 3.95 cm maximum step. The view above gained 14 triangles with the same 550 calls in Chromium and 256 calls in compact WebKit.
