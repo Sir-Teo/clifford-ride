@@ -22,6 +22,9 @@ require('./drive-fixture.cjs')('bike/924.6/-630.5/-2.76',[async(p,q)=>{
       // Additional swept-body minima as the rear axle clears a bend.
       [437,162],[437,249],[48,212],[245,360],[1049,378],[687,51],[687,98],[687,419],[458,152],[458,16]
     ];
+    // Original baseline, free-running traffic near the speed cap, and a
+    // slower approach. Keep arrival times aligned for unequal speeds.
+    const speeds=[[6,6],[7,9.9],[4.5,6]];
     for(const [i,d] of stations){
       const r=roads[i],[x,z]=at(r,d),parked=new Set();
       for(let X=x-24;X<=x+24;X+=5)for(let Z=z-24;Z<=z+24;Z+=5)
@@ -30,12 +33,14 @@ require('./drive-fixture.cjs')('bike/924.6/-630.5/-2.76',[async(p,q)=>{
       const [X,Z]=at(r,d>40?d-34:d+34);
       ride.hop(X,Z,0);
       const length=Math.min(13,d-1,r.len-d-1);
-      for(let mask=0;mask<4;mask++){
+      for(const [coach,sedan] of speeds)for(let mask=0;mask<4;mask++){
+        const fastest=mask===3?coach:sedan;
         for(let k=0;k<2;k++){
           const f=veh[k]=mask&(1<<k)?buses[k]:cars[k];
-          const dir=k?-1:1,start=d-dir*length,[,,u,v]=at(r,start);
+          const sp=f.bus?coach:sedan;
+          const dir=k?-1:1,start=d-dir*length*sp/fastest,[,,u,v]=at(r,start);
           resetTurns(f);
-          Object.assign(f,{r,dir,d:start,x:null,z:null,v:6,sp:6,h:Math.atan2(dir*u,dir*v),
+          Object.assign(f,{r,dir,d:start,x:null,z:null,v:sp,sp,h:Math.atan2(dir*u,dir*v),
             plan:{r,dir,exit:dir>0?r.len:0,side:0,next:null}});
         }
         let min=Infinity,park=Infinity;
@@ -48,7 +53,7 @@ require('./drive-fixture.cjs')('bike/924.6/-630.5/-2.76',[async(p,q)=>{
           if(veh[0].d>d+7&&veh[1].d<d-7)break;
         }
         if(veh[0].d<d+7||veh[1].d>d-7)throw Error('Incomplete '+i);
-        out.push({i,d,mask,min,park});
+        out.push({i,d,mask,coach,min,park});
       }
     }
     ride.render();
@@ -56,6 +61,6 @@ require('./drive-fixture.cjs')('bike/924.6/-630.5/-2.76',[async(p,q)=>{
     return out;
   });
   console.log(q,JSON.stringify(runs));
-  assert.equal(runs.length,92);
+  assert.equal(runs.length,276);
   for(const run of runs)assert.ok(run.min>0&&(run.park==null||run.park>0),JSON.stringify(run));
 }],false);

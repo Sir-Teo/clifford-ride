@@ -130,7 +130,7 @@ test('four realigned cars, the empty slot, the existing covered car and seven hi
     assert.ok(stripes.get(roads[i]).includes(d));
     for(const t of cars)assert.ok(Math.hypot(t.x-x,t.z-z)>roads[i].w/2+4.6);
   }
-  assert.ok(cars.some(t=>t.x===-615.1&&t.z===297.1&&t.silverCover==='orange'));
+  assert.ok(cars.some(t=>t.x===-614.8&&t.z===297.1&&t.silverCover==='orange'));
   const blocked=obstructedParking(D.items);
   for(const slot of bays){
     const [X,Z,A]=slot,x=X/10,z=Z/10,w=Z>3000?1.398:1.75;

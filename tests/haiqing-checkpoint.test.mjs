@@ -15,7 +15,7 @@ test('the four open Watermark leaves and raised barriers clear both entrance dri
     walls,mats,tx:()=>null,cv:()=>[{},new Proxy({},{get:()=>()=>{}})]});
   assert.equal(faces.filter(([m])=>m==='haiqingScroll').length,4);
   assert.equal(Object.keys(mats).length,1);
-  assert.equal(walls.length,13);
+  assert.equal(walls.length,14);
   for(const colour of ['#304746','#768078','#848881']){
     const panes=faces.filter(([m,,,,,,c])=>m==='white'&&c===colour);
     assert.equal(panes.length,2);
@@ -29,7 +29,21 @@ test('the four open Watermark leaves and raised barriers clear both entrance dri
     const u=q.map((v,i)=>v-p[i]),v=r.map((v,i)=>v-p[i]);
     assert.ok(u[2]*v[0]>u[0]*v[2]);
   }
-  assert.ok(boxes.length*12+faces.length*2<=920);
+  const canopy=faces.filter(([,p,q,r,s,n,c])=>['#e4e3df','#d8d9d9','#acaeae','#cdcac6'].includes(c));
+  assert.equal(canopy.length,24);
+  for(const [,p,q,r,s,n] of canopy){
+    const u=q.map((v,i)=>v-p[i]),v=r.map((v,i)=>v-p[i]);
+    const cross=u.map((_,i)=>u[(i+1)%3]*v[(i+2)%3]-v[(i+1)%3]*u[(i+2)%3]);
+    assert.ok(cross.reduce((sum,k,i)=>sum+k*n[i],0)>0);
+    assert.ok(Math.abs(Math.hypot(...n)-1)<1e-6);
+    for(const [x,y,z] of [p,q,r,s]){
+      assert.ok(z>113.71&&x< -708.5&&x> -710.7);
+      assert.ok(y-W.ground(x,z)>1.78);
+    }
+  }
+  assert.ok(walls.some(([x,z,X,Z])=>x===-709.58&&X===x&&z>113.71&&Z>115.6));
+  assert.equal(boxes.filter(([,x,,,w,h,d,c])=>x< -709&&c==='#9e4540').length,1);
+  assert.ok(boxes.length*12+faces.length*2<=1152);
   const shades=faces.filter(([m,,,,,,c])=>m==='metal'&&c==='#8e7950');
   assert.equal(shades.length,8);
   for(const side of [-1,1]){

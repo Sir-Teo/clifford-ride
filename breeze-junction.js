@@ -106,7 +106,7 @@ function parking(e){
 
 // Square porch by the end of the tennis fence. Leave a straight lane
 // between the folded barrier and the raised arm for the manual ride.
-function lodge({ground,box,cyl,solid,canopyLamps}){
+function lodge({ground,box,buf,lin,solid,canopyLamps}){
   const x=-1091.76,z=443.05,y=ground(x,z)+.25;
   const sand='#c8b7a5',stone='#e0d6c4',window='#395452';
   const b=(u,h,v,w,H,d,c,mat='plain')=>box(mat,x+u,y+h,z+v,w,H,d,c);
@@ -115,14 +115,30 @@ function lodge({ground,box,cyl,solid,canopyLamps}){
   b(0,2.57,0,3.72,.57,3.77,stone);
   b(0,3.14,0,4.08,.17,4.13,sand);
   b(0,3.31,0,4.36,.103,4.42,stone);
+  // The tennis-side view shows a row of dark recesses above a
+  // continuous pale lip. Repeat the pattern on the hidden returns.
+  // Put the flush glazing bars and reveals into the same metal batch.
+  const face=buf('metal',x,z),uv=[[0,0],[1,0],[1,1],[0,1]];
+  for(const [a,b] of [[1,0],[0,1],[-1,0],[0,-1]]){
+    const panel=(u,h,w,H,t,c)=>{
+      const p=(q,r)=>[x+a*t+b*q,y+r,z+b*t-a*q];
+      face.quad(p(u-w/2,h),p(u+w/2,h),p(u+w/2,h+H),p(u-w/2,h+H),[a,0,b],uv,lin(c));
+    };
+    const windowFace=a?1.784:1.829,frieze=a?1.87:1.895;
+    for(let j=-1;j<=1;j++)panel(j*.82,.70,.052,1.85,windowFace,stone);
+    panel(0,2.21,3.14,.072,windowFace+.007,stone);
+    // A second, finer grid lies behind the broad pale window frames.
+    for(const h of [1.21,1.7])panel(0,h,3.12,.025,windowFace-.007,'#212f34');
+    for(let j=-3;j<=3;j++){
+      panel(j*.48,2.721,.307,.263,frieze,'#675b50');
+      panel(j*.48,2.768,.307,.216,frieze+.006,'#403c36');
+    }
+    panel(0,2.635,3.68,.064,frieze+.009,chalk);
+  }
   for(const s of [-1,1]){
     b(s*1.69,.48,-1.69,.338,2.18,.338,stone);
     b(s*1.69,.48,1.69,.338,2.18,.338,stone);
-    for(let j=-1;j<=1;j++){
-      b(s*1.79,.69,j*.824,.077,1.95,.042,stone,'metal');
-      b(j*.82,.69,s*1.82,.042,1.95,.077,stone,'metal');
-    }
-    for(const h of [.63,2.21,2.55,2.91]){
+    for(const h of [.63,2.55]){
       b(s*1.81,h,0,.17,.052,3.73,sand,'metal');
       b(0,h,s*1.84,3.73,.052,.17,sand,'metal');
     }

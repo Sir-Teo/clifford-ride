@@ -23,5 +23,5 @@ export function curveOffset(d,dir,bus,o){
   // Pass the parallel row then ease out into the throat of the
   // road 455 fountain loop. The node is at station 228.065.
   const row=bus?.5-.24*taper((d-185)/8):.49;
-  return outer+(row-outer)*taper((d-177)/7)+(2.2-row)*taper((d-211)/6);
+  return outer+(row-outer)*taper((d-177)/7)+(1.76-row)*taper((d-211)/10);
 }

@@ -18,3 +18,7 @@ The four visible angled cars move to 458. The channel row keeps its 3.7 m spacin
 The eight walks meet the new edges. On sections 57–60 a short inner flight and a second drop beyond the gate absorb the change in height. Riser counts follow the terrain. Balcony trim, bay spacing, gate lights and the continuation of the garden layout east of the visible end are estimates based on the adjacent [photographed apartments](haiqing-entries.md).
 
 [Lane tests](../tests/haiqing-lane.test.mjs) check both 祈福新邨 and 海晴居 boundaries, all eight doorway approaches, parked car and scooter tyre heights in both graphics modes, post clearance and the new map line. [Channel tests](../tests/haiqing-channel.test.mjs) check the northern buildings and follow a pedestrian in both directions past all 31 bays along the eastern pavement of 458.
+
+## Turning past the covered saloon
+
+The 2017 photograph establishes the cover and the row. Its depth in the bay is an estimate. The slower coach in the [oncoming replay](../tests/estate-oncoming.cjs) overlapped the nose of the car near station 16 by 7 cm when both approached the bend. Setting the car 30 cm deeper preserves the orange mirror bands, the open space and all four wheel contacts. The [departure test](../tests/haiqing-bays.cjs) now drives this car out as well.

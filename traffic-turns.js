@@ -36,7 +36,29 @@ function prepare(f,advance,random,previous){
   const entry=previous?f.d:f.dir>0?0:f.r.len;
   p.before=Math.min(size,Math.abs(p.exit-entry)/2);
   p.after=Math.min(size,Math.abs(q.exit-p.next.d)/2);
+  // The surveyed fountain loop wraps only 2.3 m after the east
+  // entrance. Its seam isn't another turn. Continue the entry arc
+  // across zero, leaving half the distance to the first exit clear.
+  if(previous?.wrap){
+    // No second interpolation at the seam while the entry is active.
+    p.before=p.after=0;
+  }
+  if(f.bus&&p.r.i===455&&q.r.i===458&&q.dir===-1){
+    // Start unwinding the coach turn before its nose reaches the
+    // parallel row. Leave room behind for the previous junction.
+    p.before=Math.min(10,Math.abs(p.exit-entry)/2);
+    p.fountainExit=true;
+  }
+  if(ringEntry(p,q)){
+    p.after=Math.min(size,q.next.r.L[3]/2+q.exit-p.next.d);
+    p.wrap=true;
+  }
   return p;
+}
+
+function ringEntry(p,q){
+  return p.r.i===458&&q.r.i===455&&q.dir===1&&q.next?.r===q.r&&
+    q.exit===q.r.len&&q.next.d===0&&q.r.L[3]>12;
 }
 
 export function resetTurns(f){
@@ -65,7 +87,7 @@ export function travel(f,metres,advance,random){
   for(let n=0;n<8;n++){
     const p=f.plan;
     const remaining=(p.exit-f.d)*f.dir;
-    if(f.bend&&Math.abs(f.d-f.bend.next.d)+metres>=f.bend.after)f.bend=null;
+    if(f.bend&&Math.abs(f.d-(f.bend.origin??f.bend.next.d))+metres>=f.bend.after)f.bend=null;
     if(f.turn){
       f.turn.left-=Math.min(remaining,metres);
       if(f.turn.left<=0)f.turn=null;
@@ -78,7 +100,8 @@ export function travel(f,metres,advance,random){
     metres-=remaining;
     if(p.side)f.turn={side:p.side,approach:p.approach,left:f.bus?7:4.5};
     f.r=p.next.r;f.dir=p.next.dir;f.d=p.next.d;
-    f.bend=p.after?p:null;
+    if(f.bend?.wrap)f.bend.origin=f.bend.next.d-f.r.len;
+    else f.bend=p.after?p:null;
     f.plan=prepare(f,advance,random,p);
     // Keep the active curve, but discard the link to future decisions.
     p.following=null;

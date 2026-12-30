@@ -46,6 +46,7 @@ export function haiqingCheckpoint(kit){
   const block=(x,y,z,w,h,d,c,m='plain')=>box(m,X+x,H+y,Z+z,w,h,d,c);
   ironwork(kit);
   threshold(kit);
+  gateShade(kit);
   block(0,-.4,0,2.34,.44,2.92,'#988371');
   block(0,.04,0,2.14,2.78,2.72,ivory);
   block(0,2.68,0,2.32,.13,2.9,'#d7d6cc');
@@ -178,5 +179,49 @@ function lantern(face,x,y,z){
       face('metal',low[i],low[j],high[j],high[i],[a/d,tilt/d,b/d],
         k===1?'#cab793':k===3?'#8e7950':ink);
     }
+  }
+}
+
+// Both May 2017 return views show one temporary station on the west
+// side of the divider, beyond the end of the open grille.
+function gateShade({box,face,ground,walls}){
+  const X=-709.58,Z=115.05,H=ground(X,Z)+.175;
+  const put=(x,y,z,w,h,d,c)=>box('white',X+x,H+y,Z+z,w,h,d,c);
+  const frame='#b4b2a3',wood='#3e342d';
+  for(const s of [-1,1]){
+    // The two rear chair legs continue up around the dark back pad.
+    put(.18,-.04,.38+s*.2,.027,.95,.027,frame);
+    put(-.21,-.04,.38+s*.2,.027,.47,.027,frame);
+    for(const t of [-1,1])put(.157*t,-.04,-.45+s*.157,.031,.46,.031,wood);
+    put(0,.13,-.45+s*.157,.3,.027,.02,wood);
+  }
+  put(.18,.61,.38,.032,.3,.4,frame);
+  put(.16,.64,.38,.014,.225,.34,ink);
+  put(-.015,.405,.38,.42,.046,.42,'#9e4540');
+  put(0,.403,-.45,.382,.035,.382,wood);
+  put(0,.438,-.45,.314,.007,.235,'#d6dbe4');
+  walls.push([X,114.43,X,115.62]);
+
+  // A leaning shaft and eight folds. Draw the underside for walkers
+  // looking up from the lane and the upper skin for the aerial view.
+  const peak=[X-.07,H+2.42,Z+.23];
+  for(let i=0;i<4;i++){
+    const a=(i+.5)*Math.PI/2;
+    const p=(j,t)=>[X+.13-.2*t+.018*Math.cos(j*Math.PI/2),
+      H-.04+2.51*t,Z+.23*t+.018*Math.sin(j*Math.PI/2)];
+    face('metal',p(i,0),p(i,1),p(i+1,1),p(i+1,0),
+      [Math.cos(a),0,Math.sin(a)],ink);
+  }
+  const ring=(i,r,y)=>{
+    const a=i*Math.PI/4,u=r*Math.cos(a),v=r*Math.sin(a);
+    return [peak[0]+u,peak[1]-y+.08*u-.1*v,peak[2]+v];
+  };
+  for(let i=0;i<8;i++){
+    const a=(i+.5)*Math.PI/4,c=Math.cos(a),s=Math.sin(a);
+    const A=ring(i,.022,0),B=ring(i+1,.022,0),C=ring(i+1,1.01,.365),D=ring(i,1.01,.365);
+    const n=[c*.4-.08,1,s*.4+.1],l=Math.hypot(...n);
+    face('white',A,B,C,D,n.map(v=>v/l),i%2?'#e4e3df':'#d8d9d9');
+    face('white',D,C,B,A,n.map(v=>-v/l),'#acaeae');
+    face('white',D,C,ring(i+1,.99,.51),ring(i,.99,.51),[c,0,s],'#cdcac6');
   }
 }

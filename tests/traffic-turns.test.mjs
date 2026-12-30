@@ -102,7 +102,15 @@ test('lane position and heading stay continuous through both sides of the crossi
       const b=laneTarget(f);
       assert.ok(Math.hypot(b[0]-a[0],b[1]-a[1])<.001,'position on '+r.i);
       assert.ok(Math.hypot(b[2]-a[2],b[3]-a[3])<.001,'heading on '+r.i);
-      if(f.plan.next)assert.ok(p.after+f.plan.before<=Math.abs(f.plan.exit-p.next.d)+1e-5);
+      if(p.wrap){
+        // Count the whole intervening link up to the next turn.
+        assert.equal(f.plan.before+f.plan.after,0);
+        assert.equal(f.plan.next.r,f.r);
+        const untilSeam=f.plan.exit-p.next.d;
+        assert.ok(travel(f,untilSeam,advance,random));
+        assert.equal(f.bend,p);
+        assert.ok(p.after+f.plan.before<=untilSeam+f.plan.exit+1e-5);
+      }else if(f.plan.next)assert.ok(p.after+f.plan.before<=Math.abs(f.plan.exit-p.next.d)+1e-5);
       if(p.r===p.next.r&&p.dir!==p.next.dir)reversals++;
       count++;
     }
@@ -129,4 +137,31 @@ test('simulate each approach for 32 s including consecutive short links, reversa
   }
   assert.ok(turns>450);
   assert.ok(worst<.8,'worst lane step '+worst);
+});
+
+test('the east fountain entrance stays on one curve through the loop seam',()=>{
+  for(const bus of [false,true]){
+    const f=vehicle(W.roads[458],1,bus);
+    f.d=f.r.len-15;
+    const straight=()=>.99;
+    turnSpeed(f,advance,straight);
+    const arc=f.plan;
+    assert.ok(arc.wrap);
+    assert.equal(arc.next.r,W.roads[455]);
+    let crossed=false,prior=laneTarget(f);
+    for(let j=0;j<270;j++){
+      const d=f.d,r=f.r;
+      assert.ok(travel(f,.1,advance,straight));
+      const point=laneTarget(f);
+      assert.ok(Math.hypot(point[0]-prior[0],point[1]-prior[1])<.18);
+      if(r===f.r&&d>f.d){
+        crossed=true;
+        assert.equal(f.bend,arc);
+        assert.ok(f.bend.origin<0);
+      }
+      prior=point;
+    }
+    assert.ok(crossed);
+    assert.equal(f.bend,null);
+  }
 });

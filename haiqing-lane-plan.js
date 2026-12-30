@@ -44,7 +44,8 @@ export function eastLanePlan(D,approach,graded){
   }
   const covered=D.items.find(([x,z,k])=>x===-6151&&z===2971&&k===4);
   if(!covered)return D;
-  paint.set(covered,{parkModel:2,silverCover:'orange',s:4.71});
+  // Leave the covered car 30 cm deeper in its existing bay for coach overhang.
+  paint.set(covered,{x:-614.8,parkModel:2,silverCover:'orange',s:4.71});
   for(const t of D.items){
     const [x,z,k]=t;
     if(k>2||x< -6190||x> -5201||z<2840||z>3080)continue;

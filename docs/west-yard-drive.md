@@ -13,3 +13,7 @@ The photographs show the arm lowered. In the game it stays raised to keep the ya
 The [entrance](../west-yard-drive.js) joins the 0.15 m street surface to the 0.115 m apron. [Geometry tests](../tests/west-yard-drive.test.mjs) check the join and paths from the five spaces. The [speed table checks](../tests/speed-humps.test.mjs) sample the painted surface against both road meshes.
 
 Run `node tests/west-yard-drive.cjs` and `WEBKIT=1 node tests/west-yard-drive.cjs` with the local source server. Each run selects the same van through the keyboard or touch control, drives through the two bends and stops in the westbound lane at (−1005.92, −57.45) before the driver steps out. The scripted steering uses the normal driving simulation at 50 ms intervals with moving traffic paused. The [western loop check](../tests/west-loop-parking.cjs) covers kerbside starts and the Mingdu arcade separately.
+
+## Five starts through the same gate
+
+The [three inner-bay departures](../tests/deep-outer.cjs) and [two at the aisle end](../tests/deep-west.cjs) use the striped-post exit. Earlier test inputs sent some vehicles backwards past the painted end stops, then across the roadside verge. The two east-facing starts deeper inside now pull forward and follow the van route. Both west-facing cars reverse into the aisle. The remaining east-facing car turns towards the posts directly from the first bay. Each approach straightens before the speed table and turns west on road 20. The parked car at (−1003, −52.9) remains beside the exit.

@@ -154,6 +154,7 @@ import {qingluCanopy} from './qinglu-canopy.js';
 import {kangyiStreets,kangyiStreetLift,kangyiParkingCut} from './kangyi-streets.js';
 import {atKangyiDoor} from './kangyi-compact.js';
 import {firstPlant,tenthLift} from './luyi-streets.js';
+import {nineteenthCorner} from './east-nineteenth-corner.js';
 import {dquStreet,atDquCourt,compactDquLift} from './dqu-street.js';
 import {stopTrees} from './cuiyi-stop.js';
 import {cuiyiWalk,cuiyiWalkLift} from './cuiyi-walk.js';
@@ -988,7 +989,10 @@ zhongyunVerge(compactSite(S));
 diewuCorners(compactSite(S),compact);
 walkItems.push(...diewuPalms(D));
 if(D.cuiyiEast)cuiyiEast(compactSite(S),compact);
-if(D.dquCourts)dquStreet(compactSite(S));
+if(D.dquCourts){
+  dquStreet(compactSite(S));
+  nineteenthCorner(compactSite(S));
+}
 if(D.innerFuning)walkItems.push(...innerFuning(compactSite(S)));
 if(D.funingGarden)walkItems.push(...funingGarden(compactSite(S)));
 const newTrees=grounds?.hillPlants??[];
@@ -2000,7 +2004,10 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batc
     const previousX=f.x,previousZ=f.z;
     const [lx,lz,tx,tz,cx,cz]=laneTarget(f,laneOffset);
     const shift=D.luyiEastCars&&f.r.i===580?eastParkingShift(cz,f.dir,f.bus):0;
-    const [X,Z]=dodge(lx+tz*shift,lz-tx*shift,tx,tz,cx,cz,f.bus?2.4:2.05);
+    // The fountain ring already follows the radial parking line.
+    // Only cars left by the player can obstruct that fitted path.
+    const ring=f.r.i===455||f.r.i===458&&f.r.len-f.d<9;
+    const [X,Z]=dodge(lx+tz*shift,lz-tx*shift,tx,tz,cx,cz,f.bus?2.4:2.05,6.5,ring);
     const k=f.x==null?1:1-Math.exp(-dt*5);
     f.x=k===1?X:f.x+(X-f.x)*k;
     f.z=k===1?Z:f.z+(Z-f.z)*k;

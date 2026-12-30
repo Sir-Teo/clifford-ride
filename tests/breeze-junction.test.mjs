@@ -96,3 +96,26 @@ test('two east lids and one west hatch follow the sloping road in both profiles'
     assert.ok(checked.reduce((a,b)=>a+b)<65);
   }
 });
+
+test('tennis booth has a recessed band above the glazing on every return',()=>{
+  const panels=[],x=-1091.76,z=443.05,y=W.ground(x,z)+.25;
+  makeBreezeJunction({ground:W.ground,lin:W.lin,box(){},cyl(){},solid(){},sign(){},
+    buf:(m,X,Z)=>({quad(a,b,c,d,n){
+      if(m==='metal'&&X===x&&Z===z)panels.push({a,b,c,d,n});
+    }})});
+  assert.equal(panels.length,84);
+  for(const [u,v] of [[1,0],[0,1],[-1,0],[0,-1]]){
+    const side=panels.filter(({n})=>n[0]===u&&n[2]===v);
+    const vents=side.filter(({a})=>Math.abs(a[1]-y-2.721)<.001);
+    const shadow=side.filter(({a})=>Math.abs(a[1]-y-2.768)<.001);
+    assert.equal(vents.length,7);
+    assert.equal(shadow.length,7);
+    const depth=p=>(p[0]-x)*u+(p[2]-z)*v;
+    for(const [i,{a,b,c}] of vents.entries()){
+      assert.ok(depth(a)>(u?1.86:1.885)&&depth(a)<1.91);
+      assert.ok(depth(shadow[i].a)>depth(a)+.005);
+      assert.ok(c[1]<y+3.14&&Math.hypot(b[0]-a[0],b[2]-a[2])>.3);
+      if(i)assert.ok(Math.hypot(a[0]-vents[i-1].b[0],a[2]-vents[i-1].b[2])>.16);
+    }
+  }
+});

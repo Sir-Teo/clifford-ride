@@ -6,7 +6,7 @@ export function westernLaneBay(t){
   if(t.k!==4)return;
   if(t.x===-1114.3&&t.z===-26.7&&t.s===2.76){
     t.x=-1115.4;
-    t.z=99;
+    t.z=73;
     t.s=Math.atan2(-.8,-147.2);
   }else if(t.x===-1111.8&&t.z===-32.3&&t.s===2.72){
     t.x=-1061;
