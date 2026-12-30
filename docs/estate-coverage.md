@@ -1,6 +1,6 @@
 # 祈福新邨 district and route checklist
 
-This pass covers the 24 named housing and commercial polygons of Clifford Estates, the public spaces between them, and the routes crossing the game boundary. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
+Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
 ## From a parked car to the road
 
@@ -54,7 +54,7 @@ Run `BAY_TURNS=1 BAY_RANGE=7 node tools/estate-departures.cjs` on the local sour
 | Additional starts with district manoeuvres | 136 | 132 |
 | Still to check within 7 m | 0 | 0 |
 
-Run [the district checks](../tests/district-drives.cjs) with `DRIVE_LOG=/tmp node tests/district-drives.cjs` against the local source server. The 23 checks share one scene per profile. The fixture saves 329 distinct starting positions in `full-checked.json` and `compact-checked.json`. Matching exact x and z prevents double counting when a car passes more than one test. Each trial starts with a door selection and ends with a stop and an exit.
+Run [the district checks](../tests/district-drives.cjs) with `DRIVE_LOG=/tmp node tests/district-drives.cjs` against the local source server. The 23 checks share one scene per profile. The fixture saves 344 distinct starting positions in `full-checked.json` and `compact-checked.json`. Matching exact x and z prevents double counting when a car passes more than one test. Each trial starts with a door selection and ends with a stop and an exit.
 
 The latest checks include the [circle and nearby courts](../tests/avenue-circle-drive.cjs), [eastern shop and metro bays](funing-mart.md#leaving-the-eastern-bays), [倚湖路 service posts](yihu-service.md#pulling-out-between-the-posts) and [E区](equ-evidence.md#parking-clearance). At the [northwest circle](../index.html#bike/-188.24/53.38/-0.977), reverse under half right lock to face the direction of the bend. The tested manoeuvres are examples. The real drivers’ directions and exact wheel angles are unknown.
 
@@ -97,13 +97,17 @@ The last 31 starts follow the modelled drives below. The general 46 m limit beyo
 | [毓贤学校](yuxian-drive.md) | 8 | Turn under the gallery through the partly open grille to 福宁路 on 705. The gate is closed in the reference photograph. |
 | [祈福名都](mingdu-court-drive.md) | 12 | Take the broad southeast lane between the towers to 晋福路 on 20. |
 
-### Angled and set-back spaces outside the estate
+### 祈福名都 inside the development
+
+All 27 spaces on the [diagonal drive](mingdu-court-drive.md) now have a tested route to 晋福路. The game boundary used for the historical survey splits the driveway into 12 eastern and 15 western spaces. Their shared gate, tower footprints and aerial imagery establish the development connection. The 15 western starts are additional to the 5,740 above. The [bank arcade](mingdu-arcade.md) and [gate](mingdu-gate.md) have separate walking checks.
+
+### Historical survey beyond the imported outline
 
 Both profiles checked 813 starts. Standard steering covered 287. The [outer drives](../tests/outer-drives.cjs) replay 11 [钟福广场](zhongfu-market.md#driving-out-of-the-shop-facing-bays) cars, 21 western starts and 301 [northeastern starts](../tests/yard-drives.cjs). Two market starts overlap the standard set, bringing the total to **618 distinct departures per profile**. Moving traffic is paused during route checks.
 
 The northeastern tests end on four roads. 146 reach the freight drive on 1064, 90 reach 耀福街, 41 reach 市广路 and 24 reach street 59. These are destination roads, which can differ from the nearest road at the bay. The [loading court](loading-fronts.md#western-parking-court) and [showroom paving](showrooms.md#following-the-forecourt) now support travel beyond the initial parking radius.
 
-**195 per profile remain to review.** In the east, 52 are nearest road 1064, two nearest 耀福街, two nearest 市广路 and 51 have no motor lane in the local index. In the west, 25 have nearby streets and 63 have no local motor lane. Check the interior aisles and rear workshop gaps before changing the road graph. A missed steering sequence alone cannot establish that a car is trapped.
+At the time of that survey, 195 per profile were unresolved. The 15 private 祈福名都 spaces in that group have since passed on both profiles. In the east, 52 are nearest road 1064, two nearest 耀福街, two nearest 市广路 and 51 have no motor lane in the local index. In the west, 25 have nearby streets and 63 have no local motor lane. The other 180 starts are outside the current scope. A missed steering sequence alone cannot establish that a car is trapped.
 
 Use a separate output directory for this band. The review rounds its matching keys to one micrometre because three generated western positions differ by less than a trillionth of a metre between browsers. The output retains the original coordinates.
 

@@ -98,3 +98,24 @@ test('Paired open balconies, enclosed rooms, gable trays and crown screens clear
     assert.ok(triangles<18000,'tower geometry budget '+triangles);
   }
 });
+
+test('wing ribbons have a continuous shadow above the lintel and gables share two vertical runs',()=>{
+  for(const {p,hi,profile} of towers){
+    for(const end of profile.filter(e=>e.wing||e.gable)){
+      const quads=[];
+      const buf=m=>({quad:(a,b,c)=>quads.push({m,y:a[1]-hi,h:c[1]-a[1],w:Math.hypot(a[0]-b[0],a[2]-b[2])})});
+      mingduEnd({buf,lin},end,{p,hi,k:0,stacks:{balcony:()=>3}});
+      const near=(a,b)=>Math.abs(a-b)<1e-6;
+      if(end.gable){
+        const runs=quads.filter(q=>q.m==='plain'&&q.h>80&&near(q.w,.046));
+        assert.equal(runs.length,2);
+        assert.ok(runs.every(q=>near(q.y+q.h,32*3.1)));
+      }else{
+        const ribbons=quads.filter(q=>q.m==='metal'&&near(q.h,2.35));
+        const lintels=quads.filter(q=>q.m==='plain'&&near(q.h,.125));
+        assert.ok(ribbons.length>=58&&ribbons.length===lintels.length);
+        assert.ok(ribbons.every(q=>lintels.some(t=>near(t.y,q.y+1.98)&&near(t.w,q.w))));
+      }
+    }
+  }
+});

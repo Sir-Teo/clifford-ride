@@ -43,6 +43,7 @@ function atlas(cv,size){
       g.beginPath();g.arc(256,22,16,0,Math.PI*2);g.fill();
       g.fillStyle=bg;
       g.fillRect(246,20,20,4);g.fillRect(254,12,4,20);
+      g.fillStyle=accent;g.fillRect(143,76,226,3);
       g.textAlign='center';g.textBaseline='middle';
       g.fillStyle=ink;g.font='bold 30px sans-serif';g.fillText(en,256,60);
       g.font='bold 44px "PingFang SC","Microsoft YaHei",sans-serif';g.fillText(zh,256,100);
@@ -94,20 +95,27 @@ function lettering({mats,cv,night,compact}){
   night.push([m,.74,.115]);
 }
 
-function pier({box,solid},x,y,z,dark){
+function pier({box,solid,buf,lin},x,y,z,dark,paired){
   const stone=dark?'#342f30':'#876f5f',trim=dark?'#26252a':'#705c50';
   box('plain',x,y-.43,z,.8,8.18,.809,stone);
   box('plain',x,y-.37,z,.864,1.39,.854,'#2e2927');
   box('metal',x,y+1.02,z,.887,.073,.88,'#453e38');
-  box('plain',x,y+1.093,z+.426,.267,5.68,.055,trim);
   box('plain',x,y+7.66,z,.884,.106,.88,trim);
-  // Narrow cage lamps sit to either side of the projecting fillet.
-  for(const s of [-1,1]){
-    const X=x+s*.235;
-    box('metal',X,y+2.774,z+.474,.164,.781,.215,ink);
-    box('white',X,y+2.844,z+.585,.136,.637,.029,'#eee3c4');
-    for(const h of [2.97,3.21,3.41])
-      box('metal',X,y+h,z+.611,.151,.02,.026,ink);
+  // A narrow pale stripe runs behind each lantern. The two ends of
+  // adjoining cladding runs have paired stripes and lamps.
+  const face=buf('plain',x,z);
+  for(const offset of paired?[-.206,.206]:[0]){
+    const X=x+offset;
+    const panel=(w,h,H,d,c)=>face.quad([X-w,y+h,z+d],[X+w,y+h,z+d],
+      [X+w,y+H,z+d],[X-w,y+H,z+d],[0,0,1],[[0,0],[1,0],[1,1],[0,1]],lin(c));
+    panel(.171,1.093,6.39,.411,ink);
+    panel(.109,1.093,6.29,.419,'#cbad8e');
+    panel(.109,2.02,2.04,.424,trim);
+    panel(.109,4.73,4.75,.424,trim);
+    box('metal',X,y+2.774,z+.526,.301,.781,.221,ink);
+    panel(.124,2.841,3.493,.645,'#eee3c4');
+    panel(.008,2.841,3.493,.652,ink);
+    for(const h of [3.048,3.268])panel(.124,h,h+.017,.652,ink);
   }
   solid(x,z,.85,.87);
 }
@@ -132,7 +140,7 @@ export function mingduArcade(site){
     for(let i=0;i<signs.length;i++){
       const id=signs[i],x=a+bay*(i+.5),X=x-bay/2,w=bay-.854;
       const low=ground(x,back)+.126;
-      pier(site,X,ground(X,front)+.116,front,dark);
+      pier(site,X,ground(X,front)+.116,front,dark,i===0&&a!==arcadeBays[0][0]);
       box('plain',x,low-.28,back+.175,bay-.037,.385,.418,'#c3a688');
       box('metal',x,low+.105,back+.048,bay-.07,3.53,.075,'#2b2827');
       const pane=buf('foyer',x,back);

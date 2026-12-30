@@ -83,3 +83,24 @@ test('six tapered planter lips stay on grass and leave the striped drive clear',
     assert.ok(walls.some(([a,b,c,d])=>a<x&&c>x&&b===z&&d===z));
   }
 });
+
+test('the two striped humps meet the drive and match wheel support across all 16 modules',()=>{
+  for(const [x,z,a,b] of [[-566,-211,0,1],[-663,-196,1,0]]){
+    const at=(u,v)=>[x+a*u-b*v,z+b*u+a*v];
+    for(let j=0;j<16;j++){
+      const v=(j-7.5)*.316;
+      for(const [u,lift] of [[-.22,.102],[-.13,.127],[0,.152],[.13,.127],[.22,.102]])
+        assert.ok(Math.abs(mingduLift(...at(u,v),W.ground)-lift)<1e-6);
+    }
+    assert.equal(mingduLift(...at(0,2.55),W.ground),.102);
+    const {P,nv}=mesh.white;
+    let vertices=0;
+    for(let i=0;i<nv;i++){
+      const [X,Y,Z]=P.subarray(i*3,i*3+3);
+      if(Math.hypot(X-x,Z-z)>2.6)continue;
+      assert.ok(Math.abs(Y-h(X,Z))<.0001,String([X,Y,Z,h(X,Z)]));
+      vertices++;
+    }
+    assert.equal(vertices,16*3*4);
+  }
+});

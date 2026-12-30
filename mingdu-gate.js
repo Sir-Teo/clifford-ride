@@ -204,8 +204,17 @@ export function makeMingduGate(env){
     const z=-170+s*1.34;
     for(const [bottom,top] of [[3.24,6.35],[7.49,9.23]]){
       slab(0,bottom,z,2.64,top-bottom,.06,charcoal);
-      for(let y=bottom+.07;y<top;y+=.132)
-        slab(0,y,z+s*.055,2.62,.038,.12,'#938a78','metal');
+      // The gallery view resolves silver leading edges and dark undersides.
+      // The charcoal backing and side piers conceal the rear and ends.
+      const blades=buf('metal',cx,z),uv=[[0,0],[1,0],[1,1],[0,1]];
+      const tip=z+s*.115,back=z+s*.03;
+      for(let y=base+bottom+.085;y<base+top-.04;y+=.17){
+        const l=cx-s*1.31,r=cx+s*1.31;
+        blades.quad([l,y,tip],[r,y,tip],[r,y+.039,tip],[l,y+.039,tip],
+          [0,0,s],uv,env.lin('#cdc6af'));
+        blades.quad([l,y,back],[r,y,back],[r,y,tip],[l,y,tip],
+          [0,-1,0],uv,env.lin('#81786b'));
+      }
       for(const u of [-.91,.91])slab(u,bottom,z+s*.133,.24,top-bottom,.17,brass,'metal');
     }
     slab(0,2.82,z+s*.13,3.66,.44,.32,cream);
@@ -250,8 +259,10 @@ export function makeMingduGate(env){
       const u=mid+i*1.68;
       slab(u,h-1.51,z,.36,1.58,.42,bronze,'metal');
       slab(u,h-.34,z,.37,.34,d,'#8f7043','metal');
-      slab(u,h-1.5,z+.44,.4,.19,.29,charcoal);
-      slab(u,h-1.468,z+.589,.285,.12,.024,'#f4eece');
+      // Square floodlights stand above the front of the sign ledge.
+      slab(u,h-1.5,z+.48,.37,.074,.31,'#282726','metal');
+      slab(u,h-1.426,z+.48,.299,.285,.23,'#353430','metal');
+      slab(u,h-1.382,z+.602,.212,.194,.024,'#d4d4bc');
     }
     for(const u of [-4.88,4.88])slab(mid+u,h-.34,z,.4,.34,d,bronze,'metal');
     if(east)for(let i=-1;i<=1;i++){
@@ -307,7 +318,7 @@ export function makeMingduGate(env){
   }
   // Shallow basin, bullnose coping and two lines of recessed lights.
   // The jets were off in the November panorama.
-  cyl('plain',cx,base+.269,toe,1.356,.023,'#98917e',36);
+  cyl('plain',cx,base+.269,toe,1.356,.023,'#383f3e',36);
   slab(0,.27,-157.75,2.56,.421,5.36,'#242527');
   slab(0,.691,-157.75,2.59,.046,5.38,'#3c4648','metal');
   for(const s of [-1,1]){

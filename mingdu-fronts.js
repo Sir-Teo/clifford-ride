@@ -74,16 +74,19 @@ function face({buf,lin,fits},p,edge,hi){
 
 // Black metal transoms, deep ribbon openings and occasional enclosed
 // balconies. The room atlas supplies the individual lit interiors.
-function light(e,a,b,y,h,d,id){
+function light(e,a,b,y,h,d,id,ribbon=false){
   const {panel}=e;
-  panel(a,b,y,y+h,d,frame,'metal');
+  // The deep head recess sits above a thin ivory lintel in the
+  // garden views. Let the frame backing supply the shadow band.
+  panel(a,b,y,y+h+(ribbon?.37:0),d,frame,'metal');
   panel(a+.06,b-.06,y+.06,y+h-.06,d+.016,glass[id%5],'dquPane',room,id);
   const n=b-a>2.5?3:2;
   for(let j=1;j<n;j++){
     const u=a+(b-a)*j/n;
     panel(u-.032,u+.032,y+.052,y+h-.05,d+.027,frame,'metal');
   }
-  if(h>2||y<14)panel(a+.05,b-.05,y+h-.48,y+h-.42,d+.031,frame,'metal');
+  if(ribbon)panel(a,b,y+h,y+h+.125,d+.035,white);
+  else if(h>2||y<14)panel(a+.05,b-.05,y+h-.48,y+h-.42,d+.031,frame,'metal');
 }
 function windows(e,end,a,b,q,first,last=floors){
   const m=(a+b)/2,r=(b-a)*.422;
@@ -91,7 +94,7 @@ function windows(e,end,a,b,q,first,last=floors){
   for(let f=first;f<last;f++){
     const y=f*pitch,id=wallSeed(end.index,end.edge,f*32+q);
     const corner=wrap&&(!end.retail||f>=3),d=corner?.47:.021;
-    light(e,m-r,m+r,y+.68,1.98,d,id);
+    light(e,m-r,m+r,y+.68,1.98,d,id,!corner&&(end.front||end.wing));
     if(corner){
       // Shallow, square bedroom bays. The return and front glass share
       // one room seed so the lights always agree at night.
@@ -104,7 +107,6 @@ function windows(e,end,a,b,q,first,last=floors){
     }
     if(end.front||end.wing){
       e.panel(m-r,m+r,y+.68,y+1.11,d+.054,frame,'rail',uv(2,1));
-      if(!corner)e.panel(a+.18,b-.18,y+.46,y+.62,.088,white);
     }
   }
 }
@@ -142,7 +144,12 @@ function balcony(e,end,q,w,first){
 function gable(e,end,first){
   const {L,box,panel,side,condenser}=e;
   const u=L*.5,dir=end.edge%2?-1:1,m=u+dir*1.23;
-  box(u-.68,u-.61,first*pitch,roof,0,.085,'#c9c4b7');
+  // Paired exposed runs behind the plant cages. These stay within
+  // the lip of the tray and share one strip per side up the end wall.
+  for(const s of [-1,1]){
+    const x=u+s*.533;
+    panel(x-.023,x+.023,first*pitch,roof,.043,'#a49a89');
+  }
   for(let f=first;f<floors;f++){
     const y=f*pitch,id=wallSeed(end.index,end.edge,f*32);
     panel(m-.45,m+.45,y+.7,y+2.46,.026,glass[id%5],'dquPane',room,id);

@@ -7,16 +7,17 @@ import {mingduGateCars,mingduDrive,mingduGateLift} from '../mingdu-gate.js';
 
 W.setData(data);W.prepRoads();
 function checkSite(){
-  const edges=[],signs=[],boxes=[];
+  const edges=[],signs=[],boxes=[],panels=[];
   const ctx={ground:W.ground,lin:W.lin,
     box:(mat,x,y,z,w,h,d,color)=>boxes.push({mat,x,y,z,w,h,d,color}),
     solid:(x,z,w,d)=>edges.push({x,z,w,d}),
     buf:mat=>({quad(...v){
       if(mat==='mingduSigns')signs.push(v);
+      if(mat==='plain'&&v[0][2]< -143)panels.push(v);
       for(const p of v.slice(0,4))assert(p.every(Number.isFinite));
     }})};
   mingduArcade(ctx);
-  return {edges,signs,boxes,ctx};
+  return {edges,signs,boxes,panels,ctx};
 }
 
 test('Jinfu storefronts have recessed doors behind one sign per bay',()=>{
@@ -82,4 +83,18 @@ test('the western aisle reaches the gate deck clear of the arcade and the parked
   assert.ok(mingduDrive(-618,-130));
   for(const [x,z] of [[-824,-142],[-612,-142],[-730,-145],[-740,-128],[-620,-128]])
     assert.equal(mingduDrive(x,z),false);
+});
+
+
+test('bank piers have single cage lights and paired lights at the cladding joins',()=>{
+  const {boxes,panels}=checkSite();
+  const lights=boxes.filter(p=>p.mat==='metal'&&p.w===.301&&p.h===.781);
+  const count=x=>lights.filter(p=>Math.abs(p.x-x)<.25).length;
+  assert.equal(count(-746.6),1);
+  for(const x of [-759.2,-716.5])assert.equal(count(x),2);
+  assert.equal(lights.length,47);
+  assert.equal(panels.length,8*lights.length);
+  for(const [a,b,c,d] of panels){
+    assert.ok(a[0]<b[0]&&a[1]<d[1]&&a[2]===c[2]);
+  }
 });

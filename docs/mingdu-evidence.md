@@ -43,3 +43,9 @@ The left edge of [Fang’s March 2019 garden photograph](https://imgwcs2.soufuni
 The plate sits at (−620.65, −211.37) in the game, facing the arrival from 晋福路. Its location beside the red brick, the post height and the six planting positions are estimates. The photograph alone cannot establish an official street alignment. The road graph remains unchanged.
 
 Replacing the twelve eight-sided cylinders with six tapered shells and six square rims saves 264 triangles. The bracket, backing and lettering use 62 triangles and one additional sign face. Desktop Chromium and touch WebKit each completed a 73.94 m circuit on both sides of the planting, with a maximum height change of 0.79 cm per tick and no WebGL errors. Both passed all twelve [rear parking departures](../tests/mingdu-court-drive.cjs).
+
+## Tower windows above the courtyard
+
+The [March 2019 parking view](https://imgwcs2.soufunimg.com/viewimage/house/2019_03/28/59d81b2f-33b2-49ad-9062-14619ae80440/1400x1050.jpg?t=1) shows a narrow light strip above each broad window, just below a recessed dark band. Compare the [garden side](https://imgwcs2.soufunimg.com/viewimage/house/2019_03/27/d0bedfc4-f3a4-4a8b-87a7-540f1ee2bcc7/1400x1050.jpg?t=1) with the [end wall beside the gate](https://imgwcs2.soufunimg.com/viewimage/house/2019_03/28/ba9fa2fe-0c6d-47fc-a45e-e2226a692b22/1400x1050.jpg?t=1). Thin vertical lines flank the small railed equipment platforms. Their use as service lines, their exact positions and the repetition across all eleven towers are inferred.
+
+The [tower model](../mingdu-fronts.js) extends the window backing behind the ivory trim and draws the vertical runs as two continuous strips. The eleven detailed tower meshes measured by the [geometry test](../tests/mingdu-fronts.test.mjs) use 178,718 triangles in place of 179,490. No extra textures or collision shapes are required.

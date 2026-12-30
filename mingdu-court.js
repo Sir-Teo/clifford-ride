@@ -102,6 +102,10 @@ export function mingduBlocked({x,z,k,s}){
   return k<3&&vicinity(x,z)&&(z> -257||paved(x,z,k===2?1.3:3.65*(s||1))||
     beds.some(([u,v,r])=>Math.hypot(x-u,z-v)<r+3.5));
 }
+// Striped rubber across the two broad drives. Heights above the paving
+// use the same short ramp and crown as the visible modules.
+const humps=[[-663,-196],[-566,-211]];
+const crown=d=>.05*Math.min(1,(.21-d)/.16);
 const steps=22;
 function stairHeight(t,ground){
   return level+(ground(...court(0,25))+.12-level)*t/steps;
@@ -114,6 +118,8 @@ export function mingduLift(x,z,ground){
     return stairHeight(Math.ceil((v-14.4)*steps/10.6),ground)-ground(x,z);
   if(x>=-619.6&&x<=-605.2&&z>=-220)return .115;
   if(beds.some(([a,b,r])=>Math.hypot(x-a,z-b)<r))return .46;
+  if(Math.abs(x+663)<=.21&&Math.abs(z+196)<=2.5281)return .102+crown(Math.abs(x+663));
+  if(Math.abs(x+566)<=2.5281&&Math.abs(z+211)<=.21)return .102+crown(Math.abs(z+211));
   return paved(x,z,0)?.102:0;
 }
 
@@ -165,12 +171,12 @@ function tools(e){
     const [x,z]=mix(a,b,.5),d=dist(a,b);
     box(m,x,(y+Y-h)/2,z,Math.hypot(d,Y-y),h,w,c,Math.atan2(a[1]-b[1],b[0]-a[0]),0,Math.atan2(Y-y,d));
   }
-  function strip(a,b,w,lift,c){
+  function strip(a,b,w,lift,c,material='pave'){
     const f=frame(a,unit(a,b)),len=dist(a,b),n=Math.ceil(len/1.8),m=Math.ceil(w);
     for(let i=0;i<n;i++)for(let j=0;j<m;j++){
       const p=rect(f,len*(i+.5)/n,-w+w*(2*j+1)/m,len/(2*n),w/m);
       const h=p.map(q=>ground(...q)+lift);
-      face(p,h,c);
+      face(p,h,c,material);
       for(const [u,v] of [[0,1],[2,3]]){
         if(u===0?j!==0:j!==m-1)continue;
         const d=unit(p[u],p[v]);
@@ -224,7 +230,7 @@ function moonCourt({ground,box,walls,cyl,bar,flat,face}){
 
 function grounds({ground,box,cyl,strip,walls,face}){
   for(const [i,[a,b,w]] of paths.entries())
-    strip(a,b,w,.092+.0027*(i%7),w>2?'#c6c3b9':'#ddc9ac');
+    strip(a,b,w,.092+.0027*(i%7),w>2?'#dfdcd3':'#ddc9ac',w>2?'lane':'pave');
   for(const q of pads)strip(mix(q[0],q[3],.5),mix(q[1],q[2],.5),2.94,.104,'#b0a998');
   strip([-612.4,-192],[-612.4,-220],7.2,.115,'#bf8778');
   for(const x of [-618.1,-615.4,-609.4,-606.7]){
@@ -261,12 +267,25 @@ function grounds({ground,box,cyl,strip,walls,face}){
     box('white',x+u,y+4.568,z,.65,.025,.25,'#fff6d1');
     walls.push([x-.098,z,x+.098,z]);
   }
-  // Alternating rubber strips at the ends of the tree-lined drives.
-  for(const [x,z] of [[-663,-196],[-566,-211]]){
+  // Continuous modules share edges, with no buried bottoms or internal walls.
+  for(const [x,z] of humps){
+    const f=frame([x,z],x===-566?[0,1]:[1,0]);
+    const height=(u,v)=>ground(...f(u,v))+.102+crown(Math.abs(u));
     for(let j=0;j<16;j++){
-      const t=(j-7.5)*.316,[u,v]=x===-566?[x+t,z]:[x,z+t];
-      const y=ground(u,v)+.087;
-      box('white',u,y,v,.313,.068,.42,j%2?'#d4ab38':charcoal,x===-566?0:Math.PI/2);
+      const l=(j-8)*.316,r=l+.316,c=j%2?'#d4ab38':charcoal;
+      for(const [a,b] of [[-.21,-.05],[-.05,.05],[.05,.21]]){
+        const slope=(crown(Math.abs(a))-crown(Math.abs(b)))/(b-a);
+        const n=1/Math.hypot(1,slope);
+        face([f(a,l),f(a,r),f(b,r),f(b,l)],
+          [height(a,l),height(a,r),height(b,r),height(b,l)],c,'white',
+          x===-566?[0,n,slope*n]:[slope*n,n,0]);
+      }
+    }
+    for(const v of [-2.528,2.528]){
+      const side=Math.sign(v);
+      face([f(-.21,v),f(-.05,v),f(.05,v),f(.21,v)],
+        [-.21,-.05,.05,.21].map(u=>height(u,v)),charcoal,'plain',
+        x===-566?[-side,0,0]:[0,0,side]);
     }
   }
 }
