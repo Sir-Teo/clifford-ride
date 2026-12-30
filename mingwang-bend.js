@@ -43,21 +43,53 @@ function base({ground,buf}){
   }
 }
 
-function refuge({patch,ball,cyl,solid,ground,rng}){
-  const random=rng(756),a=crossing-2.58,z=north(a)+.25;
-  patch(a,z,a+5.16,south(a)-.15,28,(g,w,d)=>{
-    g.fillStyle='#845e56';g.fillRect(0,0,w,d);
-    for(let j=0;j<d/.2;j++)for(let i=-1;i<w/.4;i++){
-      g.fillStyle=['#bc8471','#b97f71','#b47969','#be826a'][Math.floor(random()*4)];
-      g.fillRect(.4*i+.2*(j%2),j*.2,.38,.184);
+const left=crossing-2.58,right=crossing+2.58,start=north(left)+.25,end=south(left)-.15;
+export function onMingwangRefuge(x,z){
+  return x>=left&&x<=right&&z>=start&&z<=end;
+}
+function refuge({patch,ball,buf,lin,solid,ground,rng}){
+  const random=rng(756);
+  const stones=[-1.725,-.575,.575,1.725];
+  patch(left,start,right,end,28,(g,w,d)=>{
+    // The two orientations interlock. A straight soldier course frames
+    // each side where the brickwork meets the planting.
+    const unit=w/32;
+    g.fillStyle='#764e48';g.fillRect(0,0,w,d);
+    function brick(x,y,W,H){
+      g.fillStyle=['#b47971','#b0736c','#a56966','#bd817a'][Math.floor(random()*4)];
+      g.fillRect(x*unit+.009,y*unit+.009,W*unit-.018,H*unit-.018);
+    }
+    for(let j=-1;j<d/unit;j++)for(let i=-4-(j%4);i<32;i+=4){
+      brick(i,j,2,1);
+      brick(i+2,j,1,2);
+    }
+    for(const x of [0,30]){
+      g.fillStyle='#764e48';g.fillRect(x*unit,0,2*unit,d);
+      for(let j=0;j<d/unit;j++)brick(x,j,2,1);
     }
     g.fillStyle='#cebfa8';g.fillRect(0,0,w,.17);g.fillRect(0,d-.17,w,.17);
+    for(const u of stones){
+      const shade=g.createRadialGradient(u+2.58,.375,.19,u+2.58,.375,.38);
+      shade.addColorStop(0,'#392d2abb');shade.addColorStop(1,'#392d2a00');
+      g.fillStyle=shade;g.fillRect(u+2.2,0,.76,.76);
+    }
   },.207);
-  // Four stone spheres on low round plinths line the north edge.
-  for(const offset of [-1.725,-.575,.575,1.725]){
-    const x=crossing+offset,Z=z+.375,g=ground(x,Z);
-    cyl('plain',x,g+.165,Z,.23,.148,'#9f9a93',12,.184);
-    ball('plain',x,g+.499,Z,.222,'#bdbab4');
+  // Each stone sits on a low flared foot with a pale bevel. Stop the
+  // profile inside the sphere and omit both hidden end caps.
+  const batch=buf('plain',crossing,start),uv=[[0,0],[1,0],[1,1],[0,1]];
+  for(const offset of stones){
+    const x=crossing+offset,Z=start+.375,g=ground(x,Z);
+    for(let i=0;i<10;i++){
+      const p=(j,r,y)=>[x+r*Math.cos(j*Math.PI/5),g+y,Z+r*Math.sin(j*Math.PI/5)];
+      const t=(i+.5)*Math.PI/5;
+      for(const [r,h,R,H,c] of [[.234,.17,.234,.252,'#89827f'],[.234,.252,.181,.278,'#b6aea4'],
+        [.181,.278,.132,.344,'#9e9791']]){
+        const slope=Math.atan2(r-R,H-h);
+        batch.quad(p(i,r,h),p(i,R,H),p(i+1,R,H),p(i+1,r,h),
+          [Math.cos(t)*Math.cos(slope),Math.sin(slope),Math.sin(t)*Math.cos(slope)],uv,lin(c));
+      }
+    }
+    ball('plain',x,g+.499,Z,.222,'#a8a5a3');
     solid(x,Z,.414,.414);
   }
 }
@@ -66,8 +98,8 @@ export function mingwangBend(site){
   const {ground,box}=site;
   if(site.D?.hongfu)worksGate(site);
   base(site);
-  palmBed(site,698.45,crossing-2.58,centre,radius);
-  palmBed(site,crossing+2.58,772.48,centre,radius);
+  palmBed(site,698.45,left,centre,radius);
+  palmBed(site,right,772.48,centre,radius);
   refuge(site);
   const items=[];
   for(const [i,x]of [703.6,710.4,717.1,724.3,731.2,738.1,745.4,751.6,764.1,769.5].entries()){

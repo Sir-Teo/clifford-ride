@@ -49,9 +49,10 @@ function stack({quad,block},x,w,first=0){
       panel(a,b,h,h+.044,.103,.062,k%2?'#78736a':'#635d54','metal');
     }
     if(!j)continue;
-    for(let k=0;k<5;k++)
-      panel(a,b,y-(k+1)*.136,y-k*.136,.054,.054,
-        ['#7e766a','#958a7d','#a49b8d','#b3ac9e','#bfb9ac'][k]);
+    // Three bands carry the same 68 cm stain below each louvre.
+    for(let k=0;k<3;k++)
+      panel(a,b,y-(k+1)*.68/3,y-k*.68/3,.054,.054,
+        ['#887f74','#a49b8d','#bab3a4'][k]);
     // Shallow galvanized guards with canted ends at the upper vents.
     block(x,y-.053,.211,w+.167,.058,.391,iron,'metal');
     for(const t of [y+.049,y+.219])panel(a-.086,b+.086,t,t+.026,.391,.391,iron,'metal');
@@ -221,6 +222,39 @@ export function haiqingCorner(env){
     wheelie(raised,-621.19-i*.557,315.79,k,1,Math.PI/2);
   streetlamp(env,-636.96,318.27);
   streetlamp(env,-609.11,319.71);
-  court(env);cornerBirds(env);
+  court(env);cornerBirds(env);bendPaint(env);
   return planting(env);
+}
+
+// Yellow crosses on opposite kerbs and the double row of teeth west
+// of the bend. Keep the zebra and its existing tactile approaches.
+function bendPaint({buf,lin,ground}){
+  const marks=buf('white',-640,311),up=[0,1,0],uv=[[0,0],[1,0],[1,1],[0,1]];
+  const p=(d,v)=>{
+    const x=-628-d+.3/153.9*v,z=311.4+.3/153.9*d+v;
+    return [x,ground(x,z)+.166,z];
+  };
+  const yellow=lin('#c7a048'),chalk=lin('#dfdacc');
+  const line=(d,v,D,V,col=yellow)=>{
+    const h=.041/Math.hypot(D-d,V-v),a=(v-V)*h,b=(D-d)*h;
+    marks.quad(p(d-a,v-b),p(D-a,V-b),p(D+a,V+b),p(d+a,v+b),up,uv,col);
+  };
+  for(const [d,v] of [[4.65,-2.46],[14.1,2.43]]){
+    for(const s of [-1,1]){
+      line(d+1.24*s,v-1.04,d+1.24*s,v+1.04,chalk);
+      line(d+1.02*s,v-.81,d+1.02*s,v+.81);
+      line(d-1.02,v+s*.81,d+1.02,v+s*.81);
+      line(d-1,v-s*.79,d+1,v+s*.79);
+    }
+  }
+  for(let j=0;j<12;j++){
+    const v=(j-5.5)*.6,d=17.92;
+    for(const s of [-1,1]){
+      const tip=d+1.32*s;
+      marks.quad(p(d,v-s*.29),p(tip,v-s*.012),p(tip,v+s*.012),p(d,v+s*.29),
+        up,uv,j%3?yellow:lin('#bb974e'));
+    }
+  }
+  buf('laneIron',-644,311).quad(p(15.58,.12),p(16.42,.12),p(16.42,.96),p(15.58,.96),
+    up,uv,lin('#dbdcd6'));
 }

@@ -11,7 +11,7 @@ W.prepRoads();
 
 function draw(D){
   const patches=[],balls=[],walls=[],boxes=[],batches={};
-  const trees=mingwangBend({D,walls,ground:W.ground,rng:W.rng,
+  const trees=mingwangBend({D,walls,ground:W.ground,rng:W.rng,lin:W.lin,
     buf:m=>batches[m]??=new W.Buf(),cyl(){},solid(){},
     box:(...args)=>boxes.push(args),ball:(...args)=>balls.push(args),
     patch:(...args)=>patches.push(args)});
@@ -63,4 +63,31 @@ test('the temporary return abuts the green hoarding and keeps all rails outside 
   }
   assert.ok(boxes.length<350);
   for(const {P,nv}of Object.values(batches))assert.ok(P.subarray(0,nv*3).every(Number.isFinite));
+});
+
+test('interlocking refuge bricks, shaded plinths and centre clearance',()=>{
+  const {balls,batches,patches}=draw({});
+  const [[x,z,X,Z,px,paint]]=patches;
+  assert.equal(px,28);
+  const shadows=[],rects=[];
+  paint({fillRect:(...r)=>rects.push(r),createRadialGradient(...a){
+    shadows.push(a);
+    return {addColorStop(){}};
+  }},X-x,Z-z);
+  const unit=(X-x)/32;
+  for(const [w,h] of [[1,2],[2,1]])assert.ok(rects.filter(([,,a,b])=>
+    Math.abs(a+.018-unit*w)<1e-5&&Math.abs(b+.018-unit*h)<1e-5).length>300);
+  assert.equal(shadows.length,4);
+  const {P,nv}=batches.plain;
+  for(const [i,[,a,,b]] of balls.entries()){
+    assert.ok(Math.abs(a-x-shadows[i][0])<.001&&Math.abs(b-z-shadows[i][1])<.001);
+    const levels=new Set();
+    for(let j=0;j<nv;j++){
+      const [u,y,v]=P.subarray(j*3,j*3+3);
+      if(Math.hypot(u-a,v-b)>.24)continue;
+      assert.ok(Math.abs(u-(x+X)/2)>.33);
+      levels.add(Math.round((y-W.ground(a,b))*1000));
+    }
+    assert.deepEqual([...levels].sort(),[170,252,278,344]);
+  }
 });

@@ -1,6 +1,7 @@
 // A raised pedestrian floor spans the two courts. Remove only complete
 // terrain cells beneath its slabs, keeping the elevation field (including
 // the roads and the original tower datums) intact.
+import {onMingwangRefuge} from './mingwang-bend.js';
 import {plazaLevel as y} from './mingwang-site.js';
 export const excavations=[[650,-688,722,-652],[722,-712,758,-664]];
 export function cutMingwang(geometry,step,bounds){
@@ -34,6 +35,7 @@ function toe(f,x,ground){
   return ground(f.x,z)+(f.sign>0?.045:0)+u*(ground(f.x+f.w/2,z)-ground(f.x-f.w/2,z))/f.w;
 }
 export function mingwangFloor(x,z,ground){
+  if(onMingwangRefuge(x,z))return ground(x,z)+.207;
   if(x<634||x>795||z< -714.13||z> -633.7)return;
   const f=stairsAt(x,z);
   if(f)return y+(toe(f,x,ground)-y)*(z-f.z)*f.sign/f.d;

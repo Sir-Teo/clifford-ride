@@ -108,5 +108,14 @@ export function estateWalkers(D,colour){
     add('mingjia',wait(932.81,-608.06,-.29),'#407a78',.98,true);
     add('mingjia',wait(932.50,-607.01,2.85),'#ecad47',.66,true);
   }
+  if(D?.eastGardenBays){
+    // 海晴居. Walk together on the inner bands, leaving the outer
+    // arc for people coming through from 458 and the stone seats.
+    for(const [r,top,s] of [[2.92,'#317a82',1],[3.94,'#e99364',.94]])
+      add('haiqingRing',{...circuit(-604.4,182.4,0,r,r*.31,r*.05),
+        day:true,dry:true,dodge:.36,lift:.146},top,s);
+    add('haiqingLane',{...circuit(-575,183,29,.46,1.12,11),
+      eastWest:true,day:true,dodge:.33},'#c36071',.96);
+  }
   return residents;
 }

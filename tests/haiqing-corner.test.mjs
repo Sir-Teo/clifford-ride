@@ -176,3 +176,19 @@ test('seven labels face lane 462 and the three visible blue bins have dark openi
   for(const [i,x] of labels.entries())assert.ok(Math.abs(x+621.19+i*.557)<.001);
   for(const [i,k] of [0,2,3].entries())assert.ok(Math.abs(lips[i]-labels[k])<.001);
 });
+
+test('two yellow boxes and paired teeth stay clear of the crossing on 459',()=>{
+  const counts=[0,0,0];
+  for(const b of [cells.white,cells.laneIron])for(let k=0;k<b.nv;k++){
+    const [x,y,z]=b.P.subarray(k*3,k*3+3);
+    if(b===cells.white&&Math.abs(y-ground(x,z)-.166)>.001)continue;
+    const d=-628-x;
+    assert.ok(Math.abs(d-8.8)>2.7);
+    assert.ok(Math.abs(z-311.4-d*.3/153.9)<3.75);
+    assert.ok(Math.abs(y-ground(x,z)-.166)<.001);
+    if(b===cells.laneIron)continue;
+    counts[d<8?0:d<16?1:2]++;
+  }
+  assert.deepEqual(counts,[32,32,96]);
+  assert.equal(cells.laneIron.nv,4);
+});

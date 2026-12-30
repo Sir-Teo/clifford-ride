@@ -200,3 +200,17 @@ for(const compact of [false,true])test('Hujing visitors follow daylight and came
   assert.deepEqual(areas(3,864,true),[]);
   assert.deepEqual(areas(-76,128),shop);
 });
+
+test('海晴居 walking partners stay together and can both give way on the stone rings',()=>{
+  const paths=estateWalkers(W.D,colour).filter(o=>o.path.area==='haiqingRing').map(o=>o.path);
+  assert.equal(paths.length,2);
+  const [a,b]=paths;
+  assert.ok(a.day&&a.dry&&b.day&&b.dry);
+  for(let i=0;i<=360;i++){
+    const t=i*a.half/180/a.speed;
+    const p=positionOnPath(a,t,{}),q=positionOnPath(b,t,{});
+    assert.ok(Math.abs(Math.hypot(p.x-q.x,p.z-q.z)-1.02)<1e-6);
+    assert.ok(Math.cos(p.h-q.h)>.9999);
+    assert.ok(a.r-a.dodge>2.22&&b.r+b.dodge<5.15);
+  }
+});

@@ -29,6 +29,7 @@ import {luyiFoot} from './luyi-west.js';
 import {lakeShadeFoot} from './lake-north-trail.js';
 import {laneWidth} from './kornville-lane.js';
 import {courtLift as fuyiCourtLift} from './fuyi-court.js';
+import {boothRail,clearBoothPath} from './haiqing-booth-garden.js';
 import {cornerGarden,laneGardens,laneTrees} from './kornville-corner.js';
 import {kornvilleTerrace} from './kornville-terrace.js';
 import {sideGate,sideGateLift} from './kornville-gate.js';
@@ -1038,7 +1039,7 @@ if(D.kornvilleEntry){
   }
   northGarden(site);
   sideGate(site);
-  if(D.kornvilleEntry.gardenBay){kornvilleTerrace(site);cornerGarden(site)}
+  if(D.kornvilleEntry.gardenBay){kornvilleTerrace(site);cornerGarden(site);boothRail(site)}
   if(W.roads[474]?.widths)laneGardens(site);
 }
 if(D.fuyiSchool)newTrees.push(...schoolFurniture(compactSite(S)));
@@ -1603,6 +1604,7 @@ if(D.qiSecond&&D.qiNorth)newTrees.push(...qingyiShade());
 items.push(...newTrees);
 if(D.avenuePalms)eightVerge(items);
 if(mall)readerVerge(items);
+if(D.kornvilleEntry?.gardenBay)clearBoothPath(items);
 W.shadeRoots(terrain,items);
 items.push(...westDeck.cars);
 if(D.shan)items.push(...climbCars(W.roads[13]),...starCars());
