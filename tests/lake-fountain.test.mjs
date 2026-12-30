@@ -70,3 +70,20 @@ test('the hedge opening from 环湖北路 continues onto the outer pool band',()
   }
   assert.ok(items.every(({x,z})=>!fountainPaving(x,z,.45)));
 });
+
+test('the single-post notice faces the road clear of the entrance and mapped trees',()=>{
+  const signs=[],boxes=[],walls=[];
+  fountainCourt({...W,walls,mats:{},cyl:()=>{},buf:()=>new W.Buf(),
+    box:(...args)=>boxes.push(args),sign:(...args)=>signs.push(args)},level);
+  assert.equal(signs.length,1);
+  const [text,x,y,z,yaw,,,style]=signs[0];
+  assert.equal(text,'');
+  assert.equal(typeof style.draw,'function');
+  assert.equal(yaw,Math.PI);
+  assert.equal(boxes.length,2);
+  const [a,b,c,d]=walls.at(-1);
+  assert.ok(a<x&&x<c&&b===d&&z<b);
+  assert.ok(Math.abs(y-W.ground(x,b)-1.47)<.001);
+  assert.ok(!fountainPaving(x,b,1.25));
+  for(const [u,v,k] of data.items)if(k<2)assert.ok(Math.hypot(u/10-x,v/10-b)>.8);
+});

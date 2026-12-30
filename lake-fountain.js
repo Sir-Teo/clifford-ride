@@ -133,7 +133,27 @@ function court({buf,ground,lin,items}){
     for(const d of [-1,1])shrub(u+d*(w+1.1),v,i*d);
   }
 }
+// Only the red slash and the layout are legible in the two road views.
+function notice(g,w,h){
+  g.save();g.scale(w/90,h/46);
+  g.fillStyle='#eceee1';g.fillRect(0,0,90,46);
+  g.strokeStyle='#b33238';g.lineWidth=3;
+  g.beginPath();g.arc(20,23,13,0,tau);
+  g.moveTo(11,14);g.lineTo(29,32);g.stroke();
+  g.fillStyle='#43565a';
+  g.fillRect(40,12,42,5);g.fillRect(40,23,38,2);g.fillRect(40,30,29,2);
+  g.restore();
+}
+function entryBoard({box,ground,sign,walls}){
+  if(!sign)return;
+  const u=276.05,v=381.85,h=ground(u,v),dark='#253d35';
+  box('plain',u,h-.08,v,.063,1.55,.063,dark);
+  box('plain',u,h+1.24,v,.9,.46,.048,dark);
+  sign('',u,h+1.47,v-.031,Math.PI,.85,.42,{draw:notice,pixelsPerMetre:132});
+  walls.push([u-.45,v,u+.45,v]);
+}
 export function fountainCourt(site,level){
   basin(site,level);
   court(site);
+  entryBoard(site);
 }

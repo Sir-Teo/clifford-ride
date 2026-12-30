@@ -15,3 +15,5 @@ Two adjacent Baidu panoramas dated 2 May 2017 show the clearing from the road. T
 The cameras fall near (279, 373) and (271, 373) after local alignment of Baidu projected coordinates. The model fits a short connection between the street edge and the pool ring through the existing trunks. The bend, approximately 1.8 m width, hedge lengths and paving colour are estimates. Branches beyond the opening are partly hidden. No imagery is shipped.
 
 Use `#survey/272.7/376/180/-9/73/1.76` to look south. Run `node tests/lake-pool-entry.cjs` with the local server and again with `WEBKIT=1` to walk in, circle the pool and return.
+
+The [second angle on the small board](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800121705021607012199B&from=PC) shows the same red prohibition mark and dark frame to the east of the paving. Approximate bearings of 193° and 145° meet near (276.8, 381.7). The single post stands at (276.05, 381.85) in the game to clear the mapped trunk at (277, 381.2). Its 90 × 46 cm size and height are estimates. The face uses a red slash and simple strokes because the specific restriction is unclear.

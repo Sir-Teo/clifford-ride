@@ -87,6 +87,8 @@ function uploadPeople(attr,count){
   attr.needsUpdate=true;
 }
 
+function distanceSq(dx,dz){return dx*dx+dz*dz}
+
 export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,dodge,surf,veh,blocked,scoot,lift=()=>0,gates=[],sites=new Map()}){
   const view=camera&&sunDirection?new T.Frustum():null;
   const projection=new T.Matrix4(),bounds=new T.Sphere();
@@ -274,8 +276,17 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       // crowd still walks, yields and participates in traffic outside the view.
       bounds.radius=3+3/Math.max(.1,sunDirection.y);
     }
-    if(on&&Math.hypot(x-nx,z-nz)>25){nx=x;nz=z;near=PT.filter(a=>Math.hypot(a[0]-x,a[1]-z)<150);gateMatrices.length=0;gs=gates.filter(g=>Math.hypot(g[0]-x,g[1]-z)<(touch?60:115))}
-    const cnt=[0,0];let sc=0;if(on)for(const o of all){if(!o.rider&&o.i>=n&&!o.cross)continue;const far=o.x==null?1e9:Math.hypot(o.x-x,o.z-z);if(!o.r||far>175&&o.x!=null){const mate=o.chat&&o.i%7===1?all[o.i-1]:null;if(mate){if(!mate.r||mate.x==null)continue;o.r=mate.r;o.d=mate.d;o.dir=mate.dir;o.side=mate.side;o.out=0;o.x=null}else if(!place(o,x,z,first?9:80))continue}
+    if(on&&distanceSq(x-nx,z-nz)>25**2){
+      nx=x;nz=z;
+      near=PT.filter(a=>distanceSq(a[0]-x,a[1]-z)<150**2);
+      gateMatrices.length=0;
+      const radius=touch?60:115;
+      gs=gates.filter(g=>distanceSq(g[0]-x,g[1]-z)<radius**2);
+    }
+    const cnt=[0,0];let sc=0;
+    if(on)for(const o of all){
+      if(!o.rider&&o.i>=n&&!o.cross)continue;
+      if(!o.r||o.x!=null&&distanceSq(o.x-x,o.z-z)>175**2){const mate=o.chat&&o.i%7===1?all[o.i-1]:null;if(mate){if(!mate.r||mate.x==null)continue;o.r=mate.r;o.d=mate.d;o.dir=mate.dir;o.side=mate.side;o.out=0;o.x=null}else if(!place(o,x,z,first?9:80))continue}
       if(!o.chat){
         let v=o.rider&&night?Math.min(o.sp,4.1):o.sp,signalLimit=Infinity;
         if(o.rider)v+=(Math.min(v,3.65)-v)*water;
@@ -456,10 +467,10 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     }
     // neighbours at their gates; they stay where they are, and fewer are out at night
     if(on&&folk)for(let j=0;j<gs.length;j++){
-      const g=gs[j],D=Math.hypot(g[0]-x,g[1]-z),e=g[4]>>(g[3]==='talk'?0:1);
-      if(D<.6||(n<30&&!touch||touch&&n<20)&&e%3)continue;
+      const g=gs[j],d2=distanceSq(g[0]-x,g[1]-z),e=g[4]>>(g[3]==='talk'?0:1);
+      if(d2<.6**2||(n<30&&!touch||touch&&n<20)&&e%3)continue;
       const L=folk.adults||(folk.adults=folk.who.filter(w=>!w.kid)),w=L[(g[4]*7+(g[4]>>3))%L.length];
-      const l=w.lod[D<(touch?9:20)?0:1],k=l.m.count;
+      const l=w.lod[d2<(touch?9:20)**2?0:1],k=l.m.count;
       if(k>=l.iF.count)continue;
       if(!gateMatrices[j]){
         p0.set(g[0],surf(g[0],g[1]),g[1]);

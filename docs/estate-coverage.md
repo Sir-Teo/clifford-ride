@@ -873,3 +873,5 @@ The [倚湖湾 fire passage](lake-ring-bays.md), [dormitory frontage](dorm-walk.
 ## North pool and 十八街
 
 A daytime walker follows the [north pool](lake-fountain.md) paving at a radius of 10.26 m. The person, pace and schedule are inferred. The garden sweep checks both sidesteps and the centre line for a full lap. Other changes cover the [九街 walk](shan-east.md), [school lawn](academy-plaza.md) and [十八街 gate and parking](dqu-courts.md). The compressed main script grew by 727 bytes from befbcce.
+
+The b499034 release added 11 daytime residents across the palm garden, arcade, play area, south forecourt and north pool. The two 千色园 walkers and one shop visitor were already present in ad4d8c4. The next local pass places the first pool encounter near the entrance and adds the small board east of the path. Gate and street crowd filters now compare squared distances, preserving the walking and yielding calculations. Together these changes cost 353 compressed script bytes over b499034.

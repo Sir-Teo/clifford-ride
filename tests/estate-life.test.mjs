@@ -147,3 +147,17 @@ test('the fixed booth visitor samples the ground once across frames and a night 
   }
   assert.equal(samples,1);
 });
+
+test('the daytime pool walker passes the entry and stays on the paving through both sidesteps',()=>{
+  const {path}=estateWalkers(W.D,colour).find(o=>o.path.area==='northPool');
+  assert.ok(path.day&&path.speed>0);
+  const first=positionOnPath(path,0,{});
+  assert.ok(Math.hypot(first.x-271.94,first.z-388.55)<1.5);
+  for(let t=0;t<2*path.half/path.speed;t+=.1){
+    const {x,z,h}=positionOnPath(path,t,{});
+    for(const d of [-path.dodge,path.dodge]){
+      const r=Math.hypot(x+d*Math.cos(h)-268.5,z-d*Math.sin(h)-398.3);
+      assert.ok(r>9.58+.32&&r<10.91-.32);
+    }
+  }
+});

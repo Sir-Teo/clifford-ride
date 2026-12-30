@@ -83,6 +83,6 @@ export function estateWalkers(D,colour){
     add('fanWalk',{...circuit(501,862.39,14,.59,1.09,6),eastWest:true,day:true,dodge:.39},'#eee7d6',.94);
   }
   // North shore. Follow the 9.58–10.91 m paving band, including sidesteps.
-  if(lake)add('northPool',{...circuit(268.5,398.3,0,10.26,1.04,14),day:true,lift:.065,dodge:.29},'#be6542',.97);
+  if(lake)add('northPool',{...circuit(268.5,398.3,0,10.26,1.04,46),day:true,lift:.065,dodge:.29},'#be6542',.97);
   return residents;
 }
