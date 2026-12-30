@@ -31,11 +31,20 @@ test('the northbound street and kindergarten steps clear all parked vehicles and
 });
 
 test('both asphalt extensions follow the hill and the old street plate keeps the English name',()=>{
-  const b=new W.Buf(),kerb=new W.Buf(),ends=new W.Buf(),noop=()=>{},letters=[];
+  const b=new W.Buf(),kerb=new W.Buf(),ends=new W.Buf(),trim=new W.Buf(),noop=()=>{},letters=[];
   const pen=new Proxy({fillText(t){letters.push(t)}},{get:(o,k)=>o[k]??noop});
-  funingVerge({buf:m=>m==='pave'?kerb:m==='plain'?ends:b,ground:W.ground,lin:W.lin,box:noop,solid:noop,cyl:noop,patch:noop,
+  funingVerge({buf:m=>m==='pave'?kerb:m==='plain'?ends:m==='metal'?trim:b,ground:W.ground,lin:W.lin,box:noop,solid:noop,cyl:noop,patch:noop,
     sign:(text,x,y,z,ry,w,h,opt)=>opt.draw(pen,312,128)});
   assert.ok(letters.join('').includes('福宁路SERENITY ROAD'));
+  assert.equal(trim.nv,(20*3+13)*4);
+  for(let i=0;i<trim.nv;i++){
+    const [x,y,z]=trim.P.subarray(i*3,i*3+3);
+    const skin=i<240?.004:i<244?.01:.016;
+    assert.ok(funingCut(x,z)&&Math.abs(y-W.ground(x,z)-funingLift(x,z)-skin)<.001);
+  }
+  assert.equal(funingLift(1185.18,212),.198);
+  assert.equal(funingLift(1185.18,208),.158);
+  assert.equal(funingLift(1185.5,212),.158);
   assert.equal(ends.nv,8);
   for(let i=0;i<8;i++){
     const [x,y,z]=ends.P.subarray(3*i,3*i+3);

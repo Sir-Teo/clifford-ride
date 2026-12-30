@@ -41,7 +41,7 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
         break;
       }
     }
-    // Approach the same 330 corners on foot from both directions.
+    // Approach the same 416 corners on foot from both directions.
     // On the way out, retry when the walker continues round the island.
     for(const [ring,d,arm,t,out,side=1,walk=1] of [
       [6,397,85,718.75,-1,-1],[6,402.12,85,718.77,-1,1],
@@ -102,6 +102,6 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
     if(R.getContext().getError())throw Error('WebGL');
     return runs;
   });
-  assert.equal(trips.length,1500);
+  assert.equal(trips.length,1800);
   console.log(q,trips.length,trips.reduce((a,b)=>a+b,0));
 }],false);

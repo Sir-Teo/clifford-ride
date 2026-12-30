@@ -75,11 +75,13 @@ function shoulders({buf,ground,lin}){
 function spiral({buf,lin,cyl,box},x,y,z){
   const B=buf('plain',x,z),c=lin(red),trim=lin(orange);
   cyl('plain',x,y-.18,z,.121,1.49,red,10);
-  for(const t of [-.626,.626])box('plain',x-.046,y+(t<0?1.176:.065),z+t,.245,.076,.51,red);
-  box('plain',x,y+.025,z-.6,.16,1.18,1.21,red);
+  // The low mouth points back towards the north ladder on 十七街.
+  box('plain',x+.19,y+.11,z-.625,.44,.08,.51,red);
+  for(const t of [-.86,-.39])box('plain',x+.19,y+.19,z+t,.44,.155,.04,red);
+  box('plain',x+.21,y+1.18,z+.625,.48,.08,.51,red);
   const point=(i,r,h)=>{
     const a=pi*i/18;
-    return [x-Math.sin(a)*r,y+1.26-1.13*i/18+h,z-Math.cos(a)*r];
+    return [x-Math.sin(a)*r,y+.19+1.07*i/18+h,z-Math.cos(a)*r];
   };
   for(let i=0;i<18;i++){
     const p=(r,h)=>point(i,r,h),q=(r,h)=>point(i+1,r,h);
@@ -117,7 +119,7 @@ function play({ground,buf,lin,box,cyl,ball,beam,V,solid}){
   }
   const bar=(a,b,w=.031,c=orange)=>beam('metal',V(x+a[0],y+a[1],z+a[2]),V(x+b[0],y+b[1],z+b[2]),w,w,c);
   const panel=(u,v,w,X,Y,Z,c)=>box('plain',x+u,y+v,z+w,X,Y,Z,c);
-  for(const u of [-1.44,-.58,.47,1.31])for(const t of [-.45,.45]){
+  for(const u of [-1.44,-.58,.47,1.31])for(const t of u===-1.44?[-.25,.25]:[-.45,.45]){
     const h=ground(x+u,z+t);
     cyl('metal',x+u,h,z+t,.039,y+2.18-h,blue,7);
   }
@@ -131,7 +133,7 @@ function play({ground,buf,lin,box,cyl,ball,beam,V,solid}){
     bar([1.32,1.12,t],[2.61,-.05,t],.073,blue);
   }
   for(let i=0;i<6;i++)panel(1.42+.207*i,1.04-.194*i,0,.22,.052,.86,orange);
-  // Blue hood, two-colour relief and climbing coil on the north face.
+  // Yellow barrel hood and palm relief facing 十七街.
   panel(-.05,1.28,-.46,1,.94,.064,ivory);
   panel(-.05,1.28,-.5,1,.118,.039,'#669b40');
   panel(-.05,2.16,0,1.08,.18,1.1,orange);
@@ -139,15 +141,38 @@ function play({ground,buf,lin,box,cyl,ball,beam,V,solid}){
     ball('plain',x+1.04*t,y+2.18,z-.46,.13,blue);
     panel(t,1.38,-.49,.116,.79,.14,red);
   }
-  ball('plain',x-.05,y+2.275,z-.36,.496,red,.57);
+  const roof=(i,d)=>[x-.05+.54*Math.cos(i*pi/10),y+2.32+.35*Math.sin(i*pi/10),z+d];
+  for(let i=0;i<10;i++){
+    const a=(i+.5)*pi/10;
+    B.quad(roof(i,-.55),roof(i+1,-.55),roof(i+1,.55),roof(i,.55),
+      [Math.cos(a),Math.sin(a),0],uv,lin('#ffd451'));
+    for(const d of [-.55,.55]){
+      const mid=[x-.05,y+2.32,z+d];
+      B.quad(roof(d<0?i+1:i,d),roof(d<0?i:i+1,d),mid,mid,[0,0,Math.sign(d)],uv,lin(ivory));
+    }
+  }
+  // Flat coloured discs stay on the face without an image or extra material.
+  const spot=(u,v,r,d,c)=>{
+    const p=i=>[x+u+r*Math.cos(i*pi/4),y+v+r*Math.sin(i*pi/4),z-d];
+    for(let i=0;i<8;i+=2)B.quad(p(i+2),p(i+1),p(i),[x+u,y+v,z-d], [0,0,-1],uv,lin(c));
+  };
+  spot(-.05,2.36,.218,.564,red);
+  spot(.24,1.57,.148,.55,blue);
+  for(const d of [-.053,.053]){
+    spot(.24+d,1.61,.039,.555,ivory);
+    spot(-.05+d,2.39,.027,.57,ivory);
+  }
+  for(const u of [-.35,0,.35])spot(u,1.34,.036,.531,ivory);
   panel(.06,1.4,-.516,.056,.466,.026,'#714336');
   for(const u of [-.22,0,.22])bar([.06,1.87,-.53],[.06+u,1.76+Math.abs(u),-.54],.074,'#5b9931');
-  bar([.91,.025,-.893],[.91,2.22,-.893],.046);
+  bar([.91,.025,-.893],[.91,2.43,-.893],.046);
+  bar([.91,2.43,-.893],[1.26,2.43,-.46],.046);
+  bar([1.26,2.43,-.46],[1.26,1.27,-.46],.046);
   const coil=i=>[.91+.223*Math.cos(i*pi/6),.134+i*.0185,-.893+.223*Math.sin(i*pi/6)];
   for(let i=0;i<60;i++)bar(coil(i),coil(i+1),.034);
-  spiral({buf,lin,cyl,box},x-1.44,y,z+.626);
+  spiral({buf,lin,cyl,box},x-1.44,y,z);
   solid(x+.13,z+.02,5.02,1.1);
-  solid(x-1.55,z+.77,1.38,1.54);
+  solid(x-1.7,z,1.28,1.76);
   solid(x+.91,z-.9,.47,.46);
 }
 

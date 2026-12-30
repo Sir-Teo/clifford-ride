@@ -43,10 +43,16 @@ export function funingLip(x,z){
   return x>=west&&x<=east&&z>=170&&z<=230?lip:0;
 }
 
+// Alternating rubber sections between the covers and the first parked car.
+const humpX=1185.18,humpZ=208.8;
+function rubber(x,z){
+  return Math.max(0,Math.min(.04,(.2-Math.abs(x-humpX))*.4,(z-humpZ)*.125,(215.2-z)*.125));
+}
+
 export function funingLift(x,z){
   if(yardSurface(x,z))return .092;
   if(x<955||x>1206||z<164||z>282.55)return 0;
-  if(funingCut(x,z))return .158;
+  if(funingCut(x,z))return .158+rubber(x,z);
   if(x>=1161.96&&x<=1164.85&&z>=184.1&&z<=192.68)return .251;
   if(x>=1162&&x<=1172&&z>=267.2&&z<=272.92)return .156;
   if(x>=1143.6&&x<=1163.62&&z>=255.8)return .084;
@@ -119,7 +125,7 @@ export function funingVerge({ground,box,cyl,sign,solid,buf,lin,patch}){
   solid(x,z,.095,.095);
   const hx=1181.09,hz=205.44,hy=ground(hx,hz);
   for(const [d,r,h] of [[0,.144,.092],[.09,.094,.39],[.48,.137,.055],[.534,.11,.079],[.613,.042,.052]])
-    cyl('metal',hx,hy+d,hz,r,h,'#ab2921',14);
+    cyl('metal',hx,hy+d,hz,r,h,'#ab2921',12);
   box('metal',hx,hy+.295,hz,.34,.13,.124,'#b82b25');
   solid(hx,hz,.31,.25);
   // Two lidded bins and the pale slab bench across from the hydrant.
@@ -136,10 +142,26 @@ export function funingVerge({ground,box,cyl,sign,solid,buf,lin,patch}){
   solid(u,v,2.02,.536);
   for(const [x,z] of [[1182.7,208.15],[1184.05,208.25]]){
     const h=ground(x,z)+.17;
-    cyl('metal',x,h,z,.312,.014,iron,24);
-    cyl('plain',x,h+.014,z,.28,.006,'#666765',24);
+    cyl('metal',x,h,z,.312,.014,iron,16);
+    cyl('plain',x,h+.014,z,.28,.006,'#666765',16);
     for(let j=-2;j<=2;j++)box('metal',x,h+.02,z+j*.076,.38,.004,.014,iron);
   }
+  // Follow the cross slope and share the existing metal batch.
+  const trim=buf('metal',humpX,humpZ),uv=[[0,0],[0,1],[1,1],[1,0]];
+  function panel(x,z,w,d,h,c,n=0){
+    const p=(x,z)=>[x,ground(x,z)+.158+h+rubber(x,z),z];
+    trim.quad(p(x,z),p(x,z+d),p(x+w,z+d),p(x+w,z),[n,Math.sqrt(1-n*n),0],uv,lin(c));
+  }
+  for(let i=0;i<20;i++){
+    const z=humpZ+i*.32,c=i%2?'#dca94b':'#423f3b';
+    panel(humpX-.2,z,.1,.32,.004,c,-.37);
+    panel(humpX-.1,z,.2,.32,.004,c);
+    panel(humpX+.1,z,.1,.32,.004,c,.37);
+  }
+  // Paired drain at the kerb below the plate.
+  panel(1179.26,205.81,1.06,.52,.01,iron);
+  for(const x of [1179.3,1179.81])for(let j=0;j<6;j++)
+    panel(x,205.85+j*.075,.47,.048,.016,'#242627');
   return funingItems();
 }
 

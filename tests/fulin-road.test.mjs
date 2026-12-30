@@ -47,7 +47,7 @@ for(const compact of [true,false]){
     assert.equal(trunks.length,3);
     assert.ok(trunks.every(([,x,y,z])=>Math.abs(y-W.ground(x,z)+.16)<.001));
     assert.equal(boxes.filter(([m,x,y,z,w])=>w===1.91).length,2);
-    assert.equal(bufs.bquIron.nv,8);
+    assert.equal(bufs.bquIron.nv,16);
     assert.equal(bufs.hedge.nv,3*17*(compact?9:13)*8);
     assert.equal(plants.filter(t=>t.k===0).length,59);
   });
@@ -86,4 +86,25 @@ for(const compact of [true,false])test((compact?'compact':'full')+' · Seventh S
     assert(Math.abs(y+h-W.ground(x,z)-.19)<1e-6);
   }
   assert(!sixthLanding(780,-415.4));
+});
+
+for(const compact of [true,false])test((compact?'compact':'full')+' · Seventh Street arched gate and diamond apron',()=>{
+  const {bufs:{bquIron:iron,plain},boxes}=build(compact);
+  const height=i=>iron.P[i*3+1];
+  assert(Math.abs(height(6)-height(11))<.001);
+  assert(Math.abs(height(3)-height(14))<.001);
+  assert(Math.abs(height(6)-height(3)-.31)<.001);
+  const [,,y,,,h]=boxes.find(([m,,,,w,,d])=>m==='plain'&&w===2.74&&d===1.52);
+  let diamonds=0;
+  for(let i=0;i<plain.nv;i+=4){
+    if(plain.N[i*4+1]<=0)continue;
+    for(let k=i;k<i+4;k++){
+      const [x,t,z]=plain.P.subarray(k*3,k*3+3);
+      assert(Math.abs(t-y-h-.006)<.001);
+      assert(t>W.ground(x,z)&&t-W.ground(x,z)<.16);
+      assert(nearRoad(x,z,r=>r.c<8).e>1.4);
+    }
+    diamonds++;
+  }
+  assert.equal(diamonds,36);
 });

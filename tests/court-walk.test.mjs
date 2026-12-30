@@ -14,7 +14,8 @@ import {southAvenueWalk} from '../south-avenue-walk.js';
 import {lakeWestApproach} from '../lake-west-approach.js';
 import {hujingWalk} from '../hujing-walk.js';
 import {academyWalk} from '../academy-footway.js';
-import {terraceWalk,cquWalk,upperFuning} from '../funing-walk.js';
+import {fulinWalk} from '../fulin-walk.js';
+import {kerbShift,fuxiangWalk,northernWalk,gardenWalk,terraceWalk,cquWalk,upperFuning} from '../funing-walk.js';
 import {rowWalk} from '../lane498-walk.js';
 
 W.setData(data);
@@ -30,9 +31,11 @@ function position(i,d,side){
     i===67?westApproachWalk(i,d,side):i===7||i===8?northAvenueWalk(i,d):
     i===647?hujingWalk(d,side):i===17?southAvenueWalk(i,d):i===622?lakeWestApproach(d,side):
     i===192?academyWalk(d,side):
-    i===9||i===230||i>=694&&i<=697?cquWalk(i,d,side):i===693?upperFuning(i,d,side):
+    i===9||i===230||i>=694&&i<=697?cquWalk(i,d,side):i===698?fulinWalk(d,side):
+    i===48?gardenWalk(z,side)||northernWalk(d,side):i===690||i===691?fuxiangWalk(i,d,side):
+    [689,693,692,672].includes(i)?upperFuning(i,d,side):
     i===580?eastWalk(r,z,side):terraceWalk(i,d,side)||courtWalk(i,d,side);
-  const w=side*line.offset,t=line.along||0;
+  const w=side*line.offset,t=[48,689,698].includes(i)?kerbShift(r,d,w):line.along||0;
   return [x-v*w+u*t,z+u*w+v*t];
 }
 
@@ -47,9 +50,9 @@ for(const i of [68,90,447,574])test('road '+i+' wraps only along its own edge',(
   }
 });
 
-test('all 253 approaches match the actual walking line and preserve crossing plans',()=>{
-  assert.equal(courtTurns.length,253);
-  assert.equal(new Set(courtTurns.map(([i,d,,,,,side=1])=>[i,d,side].join())).size,253);
+test('all 339 approaches match the actual walking line and preserve crossing plans',()=>{
+  assert.equal(courtTurns.length,339);
+  assert.equal(new Set(courtTurns.map(([i,d,,,,,side=1])=>[i,d,side].join())).size,339);
   for(const [i,d,j,t,out,edge,side=1] of courtTurns){
     const [x,z]=position(i,d,side),[X,Z]=position(j,t,edge);
     assert.ok(Math.hypot(x-X,z-Z)<.02,[i,j,edge,x-X,z-Z].join());
@@ -109,22 +112,23 @@ test('each split street approach reaches its own pavement or turns back without 
     const r=W.roads[id];
     for(const [start,end] of parts)for(const dir of [-1,1])for(const side of [-1,1]){
       const o={r,side,dir,d:(start+end)/2};
-      const split=parts.length===2?(parts[0][1]+parts[1][0])/2:Infinity;
-      const far=o.d>split;
+      const k=parts.findIndex(([a])=>a===start);
+      const lower=k?(parts[k-1][1]+start)/2:0;
+      const upper=k+1<parts.length?(end+parts[k+1][0])/2:r.len;
       for(let tick=0;tick<6000;tick++){
         const [x,z]=position(r.i,o.d,o.side);
         if(!advanceBend(o,.071,W.roads,()=>1))o.d+=o.dir*.071;
         const [X,Z]=position(o.r.i,o.d,o.side);
         assert.ok(Math.hypot(x-X,z-Z)<.1,[id,dir,side,o.d].join());
         if(o.r!==r||o.dir!==dir)break;
-        assert.equal(o.d>split,far);
+        assert.ok(o.d>=lower&&o.d<=upper);
         assert.ok(o.d>=0&&o.d<=r.len);
       }
       assert.ok(o.r!==r||o.dir!==dir);
       runs++;
     }
   }
-  assert.equal(runs,196);
+  assert.equal(runs,260);
 });
 test('terrace walking runs and paired visitors keep both feet inside Clifford',()=>{
   for(const [id,parts] of Object.entries(streetRuns)){
@@ -139,4 +143,19 @@ test('terrace walking runs and paired visitors keep both feet inside Clifford',(
       }
     }
   }
+});
+
+test('both pavements stay continuous at every vertex on the three curved approaches',()=>{
+  let count=0;
+  for(const i of [48,689,698]){
+    const road=W.roads[i];
+    for(const d of road.L.slice(1,-1))for(const side of [-1,1]){
+      if(i===48&&side<0&&d>=35&&d<=99)continue; // Separate hillside walk
+      const [x,z]=position(i,d-.001,side),[X,Z]=position(i,d+.001,side);
+      assert.ok(Math.hypot(x-X,z-Z)<.01,[i,d,side,x-X,z-Z].join());
+      assert.ok(W.inside(estate,x,z)&&W.inside(estate,X,Z));
+      count++;
+    }
+  }
+  assert.ok(count>=150);
 });

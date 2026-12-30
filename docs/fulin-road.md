@@ -18,3 +18,9 @@ On 2 May 2017 the [glass blocks and carriage gate](https://mapsv0.bdimg.com/?qt=
 The [old entrance](east-portals.md) stays open for play. Pedestrians angle inside the grilles on each side of the road and return to the pavement beyond. Three cars continue the parallel row beyond Twentieth Street at 6.2 m intervals. These bays and the six slabs closing the grass notch at 福祥六街 are gameplay estimates. No survey confirms their exact positions. Check the entrance from `#survey/858/115/0/-10/75/1.8` and the shortcut from `#survey/776/-411/32/-29/76/3.2`.
 
 The [gate walk](../tests/fulin-walk.cjs) covers stations 90 to 686 and returns on the other side. Both browsers completed 1,207.46 m with an 11.69 cm maximum step. [All three cars](../tests/fulin-departure.cjs) drove out in both profiles. The [Fifth and Sixth Street loop](../tests/fuxiang-loop.cjs) now takes the direct corner in 1,035.41 m. Its maximum step dropped from 19.81 cm on the old diagonal to 14.27 cm.
+
+## The carriage gate at Seventh Street
+
+The [upper centre of the gate](https://mapsv0.bdimg.com/?qt=pdata&pos=3_7&z=5&sid=09004800121705021623018249B&from=PC) rises between two white posts. The [lower left](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800121705021623018249B&from=PC) and [lower right](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021623018249B&from=PC) tiles of the same May 2017 panorama show the dark leaves, diamond paving, step and dark box beside the glass blocks. The game uses the existing B区 iron pattern. The 31 cm rise, tile count, apron depth and brass slot on the box are estimates. The apron stays low and decorative beside the pavement, with the original closed gate collision line.
+
+From `#survey/821/-368/220/-8/64/1.8`, Chromium added 120 triangles and compact WebKit added 108. Draw calls held at 1,195 and 480 respectively. Both profiles repeated the 1,207.46 m walk in 4,671 steps with no graphics errors.

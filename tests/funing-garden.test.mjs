@@ -164,3 +164,33 @@ test('the sand approach descends from the pavement to the play surface',()=>{
     assert.ok(Math.abs(last-.068)<.017);
   }
 });
+
+test('the spiral descends from the deck to a supported north exit facing 十七街',()=>{
+  const floors=[],walls=[],ends=[],posts=[];
+  const noop=()=>{};
+  funingGarden({ground,lin:c=>c,ball:noop,beam:noop,V:noop,
+    cyl:(m,x,y,z,r)=>{if(m==='metal')posts.push([x,z,r])},
+    solid:(...args)=>walls.push(args),
+    box:(_,x,y,z,w,h,d,c)=>{if(c==='#d62f27'&&d===.51)ends.push([x,y+h,z,w])},
+    buf:()=>({quad(a,b,c,d,n,uv,col){
+      if(col==='#d62f27'&&n[1]===1&&Math.abs(a[2]-b[2])+Math.abs(a[0]-b[0])>.4)
+        floors.push([a,b,c,d]);
+    }})});
+  assert.equal(floors.length,18);
+  const [x,z,w,d]=walls[1];
+  for(const [a,b,c,e] of floors){
+    assert.ok(a[1]<e[1]);
+    for(const [u,h,v] of [a,b,c,e]){
+      assert.ok(Math.abs(u-x)<=w/2+1e-6&&Math.abs(v-z)<=d/2+1e-6);
+      assert.ok(h>ground(u,v)+funingGardenLift(u,v));
+    }
+  }
+  assert.equal(ends.length,2);
+  assert.ok(ends[0][2]<6.86&&ends[1][2]>6.86);
+  for(const [[u,h,v,width],a,b] of [[ends[0],...floors[0].slice(0,2)],[ends[1],...floors.at(-1).slice(2)]]){
+    assert.ok(Math.abs(h-a[1])<1e-6&&Math.abs(u-a[0])<=width/2);
+    assert.ok(Math.abs((a[2]+b[2])/2-v)<1e-6);
+    for(const [X,Z,r] of posts)
+      assert.ok(Math.abs(X-u)>width/2+r||Math.abs(Z-v)>.255+r,'post in slide opening');
+  }
+});

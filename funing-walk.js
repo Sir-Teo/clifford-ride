@@ -119,3 +119,26 @@ export function terraceWalk(i,d,side){
   }
   return shared;
 }
+
+// Meet the two parallel kerbs at their common corner. Cache the tangent
+// of each half angle and taper the correction over the adjacent segments.
+const corners=new WeakMap();
+export function kerbShift(r,d,width){
+  const {L,p}=r;
+  let turns=corners.get(r);
+  if(!turns){
+    turns=new Float64Array(L.length);
+    for(let k=1;k<L.length-1;k++){
+      const [x,z]=p[k],u=x-p[k-1][0],v=z-p[k-1][1],a=p[k+1][0]-x,b=p[k+1][1]-z;
+      turns[k]=(u*b-v*a)/((L[k]-L[k-1])*(L[k+1]-L[k])+u*a+v*b);
+    }
+    corners.set(r,turns);
+  }
+  let lo=0,hi=L.length-1;
+  while(hi-lo>1){
+    const k=(lo+hi)>>1;
+    if(L[k]<d)lo=k;else hi=k;
+  }
+  const span=Math.min(6,L[hi]-L[lo]);
+  return width*(turns[lo]*Math.max(0,1-(d-L[lo])/span)-turns[hi]*Math.max(0,1-(L[hi]-d)/span));
+}

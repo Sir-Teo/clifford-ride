@@ -1032,8 +1032,13 @@ At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obs
 * The [112 walking turns](bend-walk.md#福荫路-and-福华路) cover 48 approaches on 9 and 64 on 230. A continuous 4,541.46 m player walk and 38 northern parking departures passed in each browser. Pedestrians stay on the east arm at 福华三街 and turn back before the boundary at 福华二十五街.
 * The [你我他 entrance](fuyin-mart.md#the-lettering-above-the-red-mat) now has the photographed ribbon and a graded apron. The largest step on the mat walk fell from 17.2 to 9.65 cm. The view saved 42 triangles and one draw call. The [C区 bins](cqu-canopy.md#the-two-bins-at-福华路) saved 40 triangles. The [booth](estate-northeast.md#booth-facing-福华七街) saved 72 triangles in the desktop view and added four on compact, with level draw counts. The packed app grew by 2,329 bytes under gzip level 9 from fc19f3f.
 
-## Next checks at 福临路 and 福宁路
+## 福临路 and 福宁路
 
-* First projections onto 698 produced 52 potential turns within 2 cm. The fit on 48 gave another 27. These are game geometry checks only. Verify both halves of side streets that cross a second avenue and the actual walk past the angled bays. The hillside path on the negative edge of 48 between stations 35 and 99 needs its separate walking profile.
-* At the negative edge of 福华七街 the nearest tested lines on 48 and 174 missed by about 36 cm around stations 124.82 and 578.20. Check the change in direction at the bend before connecting them.
-* On 豪景西路 (10) the positive side cleared 2.60 m. The negative side still has an obstruction from 17.4 to 23.9 m at a 1.70 m offset.
+* The [86 additional turns](bend-walk.md#福临路-and-福宁路) close the gap at 七街 and keep each end of a split street on its own side of the avenue. Desktop Chromium and mobile WebKit each passed a continuous 4,396.23 m walk and 100 [D区 parking departures](../tests/dqu-departures.cjs). Eight departures needed a preliminary manoeuvre in each browser.
+* Compare the [arched gate](fulin-road.md#the-carriage-gate-at-seventh-street), [spiral slide](funing-garden.md#the-spiral-from-十七街) and [paired drain](funing-road.md#drain-and-speed-strip-at-the-parking-lane) with their May 2017 views. Draw calls held steady at all three viewpoints. The packed app grew 2,115 bytes under default gzip compression from e607363.
+
+## Next checks at the D区 parking rows and 湖畔豪庭
+
+* On 福华二十街 (707) the negative side cleared 2.38 m, but a car at (867.9, 135) obstructed the positive side near the first turn. On the eastern section of 福华十七街 (708) the positive side cleared 2.60 m. Check the opposite side against the car at (1195.5, −8.4). A line 1.04 m across the centre cleared the parked vehicles on both streets. Test moving traffic and both ends before using it.
+* Road 688 links 福临路 and 福华路. A 3.20 m offset passed the static clearance check on either side. Verify the bends and the estate boundary. No local street name is attached to this segment in the road export.
+* On 豪景西路 (10) the positive side cleared 2.60 m. The negative side still has an obstruction at 17.4–23.9 m. A parked car at (162.9, 849.5) occupies that stretch. Check the route around its doors and return to the pavement before the next entrance.

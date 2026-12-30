@@ -21,3 +21,9 @@ The [campus walk](../index.html#coveredwalk) starts inside the grounds. Ride wes
 The [walking test](../tests/elite-approach-walk.cjs) follows the offset junction of roads 706, 705 and 704, returns from the dead end beside the swimming court, passes the closed kindergarten gate and heads through the open school grille to the south. The mapped sidewalk veered away from the kindergarten tiles and left a narrow strip of bare ground. [Look along the repaired verge](../index.html#survey/1164.5/182.1/184/-17/64/1.85). The one metre width, 14 cm rise and paving finish are estimates. The raised sidewalk takes over where the road curves west.
 
 Chromium and touch WebKit each covered 248.09 m in 957 movement steps. At the same speed and sampling interval the largest height change fell from 21.61 cm to 13.62 cm. The route does not enter the closed kindergarten.
+
+## Drain and speed strip at the parking lane
+
+The [view from the bend](https://map.baidu.com/@12617810.51,2611121.02,19z#panoid=09004800121705021714013179B&panotype=street&heading=83&pitch=0&l=19&tn=B_NORMAL_MAP) places a striped rubber strip between the two round covers and the first white car. A rectangular drain sits at the planted corner. The [adjacent view](https://map.baidu.com/@12617807.96,2611128.12,19z#panoid=09004800121705021713583529B&panotype=street&heading=45&pitch=-15&l=19&tn=B_NORMAL_MAP) shows two sets of slots. Both photographs are from 2 May 2017.
+
+[Look east into the lane](../index.html#serenitybay). The 6.4 m span, twenty sections, 4 cm rise and grate dimensions are estimates. The strip tapers out before the round covers on the north side, leaving a level passage there. The [37.39 m walking check](../tests/funing-bay-walk.cjs) passes over the drain and crosses the strip in both directions. The largest step measured 4.70 cm in desktop Chromium and touch WebKit.

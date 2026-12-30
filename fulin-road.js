@@ -89,14 +89,28 @@ function bend(W,plants){
         box('plain',...p(s,y-.38,0),.31,2.94,.32,stone,ry);
         box('plain',...p(s,y+2.56,0),.38,.1,.38,cream,ry);
       }
-      box('plain',x,y+.09,z,l-.25,1.91,.11,'#44332a',ry);
-      for(const s of [0,l*.5]){
-        const u=s+.136,v=s+l*.5-.133;
-        buf('bquIron',x,z).quad(p(u,y+.17,.07),p(v,y+.17,.07),
-          p(v,y+2.29,.07),p(u,y+2.29,.07),[dz,0,-dx],
-          [[0,0],[1,0],[1,1],[0,1]],lin('#c6a267'));
+      // The double gate rises to the centre above a diamond-tiled apron.
+      // Keep the step shallow over the grass and reuse the neighbouring iron.
+      const plain=buf('plain',x,z),iron=buf('bquIron',x,z),mid=l/2;
+      const uv=[[0,0],[1,0],[1,1],[0,1]],front=[dz,0,-dx];
+      const arch=t=>y+2.54-.31*((t-mid)/1.3)**2;
+      for(let j=0;j<4;j++){
+        const u=mid+(j-2)*.65,v=u+.65,f=(j%2)*.5;
+        const panel=(d,h)=>[p(u,y+.17,d),p(v,y+.17,d),p(v,arch(v)-h,d),p(u,arch(u)-h,d)];
+        plain.quad(...panel(.055,.31),front,uv,lin('#52362a'));
+        iron.quad(...panel(.07,0),front,[[f,0],[f+.5,0],[f+.5,1],[f,1]],lin('#c6a267'));
       }
-      box('metal',x,y+.08,z,.056,2.15,.16,'#805b35',ry);
+      box('metal',x,y+.08,z,.056,2.42,.16,'#805b35',ry);
+      box('plain',...p(l,y+1.43,.21),.27,.39,.14,'#493b33',ry);
+      box('metal',...p(l,y+1.72,.29),.21,.031,.03,'#b19159',ry);
+      box('plain',...p(mid,y-.1,.76),2.74,.208,1.52,'#dbc9a5',ry);
+      box('plain',...p(mid,y+.108,.19),2.64,.083,.38,'#695a49',ry);
+      const dark=lin('#4d4846');
+      for(let row=0;row<4;row++)for(let col=-4;col<=4;col++){
+        const s=mid+col*.286,d=.52+row*.28;
+        const tile=(a,b)=>p(s+a,y+.114,d+b);
+        plain.quad(tile(-.143,0),tile(0,-.14),tile(.143,0),tile(0,.14),[0,1,0],uv,dark);
+      }
     }else{
       box('plain',x,y-.43,z,l+.08,2.74,.21,cream,ry);
       box('plain',x,y+2.31,z,l+.12,.092,.26,stone,ry);

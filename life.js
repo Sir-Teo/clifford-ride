@@ -16,7 +16,7 @@ import {southAvenueWalk} from './south-avenue-walk.js';
 import {hongfuWalk,eastboundWalk,hongfuApproach} from './hongfu-walk.js';
 import {loopWalk} from './west-loop-walk.js';
 import {fulinWalk} from './fulin-walk.js';
-import {gardenWalk,hillWalk,northernWalk,fuxiangWalk,upperFuning,cquWalk,terraceWalk} from './funing-walk.js';
+import {kerbShift,gardenWalk,hillWalk,northernWalk,fuxiangWalk,upperFuning,cquWalk,terraceWalk} from './funing-walk.js';
 import {insideWalk,insidePoint} from './tianhu-footway.js';
 import {movingRange} from './instance-view.js';
 import {lakeFootway} from './lake-footways.js';
@@ -166,7 +166,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   const gateMatrices=[];
   // Scooter candidates share the placement pool with pedestrians, but
   // only scooters can travel between the two reservoir barriers.
-  const footRoute=q=>walk(q)&&!q.bankBarrier;
+  // Split streets are entered at fitted kerbs, never at a vehicle node.
+  const footRoute=q=>walk(q)&&!q.bankBarrier&&!streetRuns[q.i];
   let gs=[],near=[],nx=1e9,nz=1e9,first=true,tick=0;
   const tianhu=insideWalk(W.roads?.[687]);
   const shade=W.D?.equ&&southRow(W.roads);
@@ -418,6 +419,10 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         nominal;
       let X=a[0]-tz*O,Z=a[1]+tx*O;
       if(footway?.along){X+=a[2]*footway.along;Z+=a[3]*footway.along}
+      if(footway&&!lane&&(o.r.i===689||o.r.i===48||o.r.i===698)){
+        const along=kerbShift(o.r,o.d,o.side*footway.offset);
+        X+=a[2]*along;Z+=a[3]*along;
+      }
       if(lane){X=lane[0];Z=lane[1]}
       else if(o.cross?.far){
         X=o.cross.x-o.cross.tz*o.cross.offset;Z=o.cross.z+o.cross.tx*o.cross.offset;

@@ -115,11 +115,13 @@ export function advanceBend(o,step,roads,random){
     // A vehicle centreline can continue through a crossing or past a
     // terminal kerb. Only take a turn actually reached on this step.
     const runs=streetRuns[i];
-    const split=runs.length===2?(runs[0][1]+runs[1][0])/2:Infinity;
-    const far=o.d>split;
-    while(link&&((link.target>split)!==far||(link.target-o.d)*dir<0))link=link.other;
+    let k=0;
+    while(k+1<runs.length&&o.d>(runs[k][1]+runs[k+1][0])/2)k++;
+    const a=k?(runs[k-1][1]+runs[k][0])/2:-Infinity;
+    const b=k+1<runs.length?(runs[k][1]+runs[k+1][0])/2:Infinity;
+    while(link&&(link.target<a||link.target>b||(link.target-o.d)*dir<0))link=link.other;
     if(!link){
-      const end=runs[far?1:0][dir>0?1:0];
+      const end=runs[k][dir>0?1:0];
       if((next-end)*dir<=0)return false;
       o.dir=-dir;
       return true;
