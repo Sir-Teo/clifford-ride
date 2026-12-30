@@ -1,5 +1,5 @@
-// Secondary courtyard, building 5776. The paired sports markings are visible
-// in the current vertical image. See docs/school-tour.md for earlier views.
+// Secondary courtyard, building 5776. Layout from the return visit
+// at 01:46–01:51. See docs/school-tour.md for scale and orientation.
 import {teachingRoof} from './academy-court-roof.js';
 import {classroomGlass} from './academy-lawn.js';
 import {topiary} from './xueyuan-planting.js';
@@ -9,19 +9,29 @@ function paint(g,w,d){
   g.fillStyle='#b4a68f';g.fillRect(0,0,w,d);
   g.fillStyle='#d1c3b1';
   for(let i=0;i<34;i++)for(let j=0;j<44;j++)g.fillRect(i*.6+.014,j*.6+.014,.572,.572);
-  g.fillStyle='#b94f48';g.fillRect(.04,0,18.682,23.385);
-  for(const a of [1.036,8.475]){
-    g.fillStyle='#167e6c';g.fillRect(a,4.122,6.1,13.4);
+  g.fillStyle='#a44448';g.fillRect(.04,0,18.682,23.385);
+  // Slotted channel along the gallery, painted flush with the red border.
+  g.fillStyle='#763239';g.fillRect(18.066,.4,.184,22.94);
+  g.fillStyle='#4c292c';
+  for(let i=0;i<162;i++)g.fillRect(18.087,.45+.141*i,.142,.055);
+  // Keep the proportions of doubles markings within the surveyed piers.
+  // The court under the motto runs across the other three.
+  function court(x,z,across=false){
+    const k=.84,line=.068;
+    function rect(u,v,w,h){
+      if(across)g.fillRect(x+k*v,z+k*u,k*h,k*w);
+      else g.fillRect(x+k*u,z+k*v,k*w,k*h);
+    }
+    g.fillStyle='#167e6c';rect(0,0,6.1,13.4);
     g.fillStyle='#1a806b';
-    for(let j=0;j<9;j++)g.fillRect(a,4.122+j*1.48,6.1,.714);
-    // Paint directly on the slab. A second strip of geometry vanishes
-    // behind the offset pavement at low viewing angles.
+    for(let j=0;j<9;j++)rect(0,j*1.48,6.1,.714);
     g.fillStyle='#ebece4';
-    const line=.062;
-    for(const x of [0,.46,5.64,6.1])g.fillRect(a+x-line/2,4.122,line,13.4);
-    for(const z of [0,.76,4.72,8.68,12.64,13.4])g.fillRect(a,4.122+z-line/2,6.1,line);
-    for(const z of [0,8.68])g.fillRect(a+3.05-line/2,4.122+z,line,4.72);
+    for(const u of [0,.46,5.64,6.1])rect(u-line/2,0,line,13.4);
+    for(const v of [0,.76,4.72,8.68,12.64,13.4])rect(0,v-line/2,6.1,line);
+    for(const v of [0,8.68])rect(3.05-line/2,v,line,4.72);
   }
+  court(3.75,3.5,true);
+  for(const x of [.99,6.82,12.65])court(x,9.95);
   // Contact shadows under the stair and the two rows of square piers.
   for(let i=0;i<7;i++){
     const r=i*.095;

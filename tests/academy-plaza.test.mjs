@@ -226,6 +226,22 @@ test('north walk climbs a single step and passes between the two tiled columns',
   for(let z=-178;z< -173;z+=.05)assert.ok(Math.abs(lift(z)-lift(z+.05))<.014);
 });
 
+test('the recessed north beam carries a lawn-facing lamp clear of the aisle',()=>{
+  const beam=parts.find(p=>p.x===307.65&&Math.abs(p.z+177.2)<.001&&p.w===7.36);
+  assert.ok(beam&&beam.y-W.ground(beam.x,-174.15)-.224>3.6);
+  const face=beam.z+beam.d/2;
+  const fittings=parts.filter(p=>p.m==='metal'&&p.x===beam.x&&p.z>face&&p.z<face+.1);
+  const rim=fittings.filter(p=>p.w===.135),lens=fittings.find(p=>p.w===.116);
+  assert.equal(rim.length,3);
+  const trims=parts.filter(p=>p.x===beam.x&&p.w===beam.w&&p.z>face&&p.z<face+.03);
+  assert.equal(trims.length,2);
+  for(const p of rim){
+    assert.ok(trims.every(t=>t.z-t.d/2<face&&t.y+t.h<p.y-.018));
+    assert.ok(p.z-p.d/2<face&&p.y>beam.y&&p.y+p.h<beam.y+beam.h);
+    assert.ok(lens.z-lens.d/2<rim[0].z+rim[0].d/2&&lens.z+lens.d/2>p.z+p.d/2);
+  }
+});
+
 test('2018 film and school gallery each show one name on the north gable',()=>{
   const signs=[],noop=()=>{};
   const make=()=>makeAcademyPlaza({...env,box:noop,solid:noop,patch:noop,cyl:noop,

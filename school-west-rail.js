@@ -54,7 +54,28 @@ function pier(W,x,z){
   rosette(W,x-.265,h,z,bronze);
 }
 
+// RedNote 02:12.95. Eight ribs join the rails around a clear centre.
+// Each sector shares its inner and outer corners with the next one.
+function coachWheel(W,{x,y,z},half){
+  const b=W.buf('metal',x,z),c=W.lin(iron);
+  const v=(h,u)=>b.v(x,y+h,z+u,-1,0,0,0,0,...c);
+  const corner=a=>[v(.023*Math.cos(a),.023*Math.sin(a)),v(.034*Math.cos(a),.034*Math.sin(a))];
+  const first=corner(-pi/8);
+  let [i,j]=first;
+  for(let k=0;k<8;k++){
+    const a=k*pi/4,[p,q]=k===7?first:corner(a+pi/8);
+    const h=Math.round(Math.cos(a))*.1,u=Math.round(Math.sin(a))*half;
+    const end=t=>v(h-t*Math.sin(a),u+t*Math.cos(a));
+    const l=end(-.009),r=end(.009);
+    b.tri(i,j,q,i,q,p,j,l,r,j,r,q);
+    i=p;j=q;
+  }
+}
+
 function span(W,x,z,dx,dz,flowers){
+  // The exact bay is inferred. Limit this pattern to the two spans
+  // opposite the offset yellow bus and omit their old stud boxes.
+  const coach=dz>0&&z>=-248&&z< -239.5;
   const length=Math.hypot(dx,dz),a=W.ground(x,z),b=W.ground(x+dx,z+dz);
   const point=(v,h)=>W.V(x+dx*v/length,a+(b-a)*v/length+h,z+dz*v/length);
   const beam=(u,v,h,w,H,col,mat='metal')=>W.beam(mat,point(u,h),point(v,h),w,H,col);
@@ -67,15 +88,16 @@ function span(W,x,z,dx,dz,flowers){
   const gap=.046,mid=length/2;
   for(const h of [.458,2.116])beam(mid-.074,mid+.074,h,.049,.027,edge);
   for(const [start,end] of [[.235,mid-gap],[mid+gap,length-.235]]){
-    const count=flowers?9:Math.round((end-start)/.176);
+    const count=flowers||coach?9:Math.round((end-start)/.176);
     for(const h of [.456,2.118])beam(start,end,h,.064,.061,black);
     for(const h of [.667,1.897])beam(start,end,h,.04,.033,iron);
     for(let j=0;j<=count;j++){
       const u=start+(end-start)*j/count,bar=j===0||j===count;
       picket(u,.425,1.724,bar?.058:.032,bar?black:iron);
-      if(flowers&&j%2===1&&!bar){
+      if((flowers||coach)&&j%2===1&&!bar){
         const p=point(u+(end-start)/(2*count),2.001);
-        rosette(W,p.x,p.y,p.z,iron);
+        if(coach)coachWheel(W,p,(end-start)/(2*count)-.006);
+        else rosette(W,p.x,p.y,p.z,iron);
       }else if(j%2===1&&!bar){
         for(const h of [.657,1.887])picket(u,h-.031,.083,.067,iron);
       }

@@ -85,3 +85,13 @@ In the [Upper Elementary halls](school-reading.md), compare the low sockets, doo
 ## Finding more views
 
 For future work, start with the [祈福新邨 account](https://space.bilibili.com/1931275163), [estate flyovers](bilibili-references.md) and the [公众号 index](wechat-sources.md). Search 祈福英校, 祈福英语实验学校, Clifford International School, 祈福新邨学院路 and 祈福新村内线村巴. 祈福新邨学校 is a separate school. Check a sign, building sequence or road junction against another source before combining views. Record the BV identifier, elapsed seconds, direction and any uncertainty about the date.
+
+## Cross-check with the October 2024 return visit
+
+[那些年，我们逝去的青春](https://xhslink.com/o/ACqUCuIlUI) was posted on 24 October 2024. Individual shots may be older. Only scenes matched to Clifford School were used. The evening shopfronts remain unplaced.
+
+* **01:04–01:12** shows the 中学 sign, the round columns and the reverse view across the divided lawn. Compare the [CA approach at 00:10](https://www.bilibili.com/video/BV1ft411Q7r5/?t=10) and [north gable at 01:37](https://www.bilibili.com/video/BV1ft411Q7r5/?t=97). This places the group at the [north plaza porch](../index.html#survey/307.65/-170.2/0/15/57/1.68). The central face lamp and double moulding are visible at 01:08. Beam depth and moulding spacing are estimated. The existing gallery and film labels remain selectable.
+* **01:46–01:51** resolves the [four-court arrangement](school-tour.md#which-courtyard-is-visible-today). The case above potted plants at 01:52 and the photo display at 01:58 may belong to different corridors. Neither has been placed.
+* **02:12–02:15** shows open centres and eight spokes in alternate cells above the hedge, with a yellow coach behind. Compare the [graduation pan at 02:03](https://www.bilibili.com/video/BV1w4411K7jb/?t=123) and [bus yard notes](school-buses.md). The two [west fence spans](../index.html#survey/251.91/-244.9/90/7/57/1.81) are an estimate. Wire coils are visible in close-up but their extent is unclear.
+
+The floor reuses its existing texture size. The porch adds 84 triangles and the rail removes 16. Compressed app and shared code increased by 553 bytes. No footage ships with the game.

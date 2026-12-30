@@ -115,7 +115,7 @@ for(const [name,,,draw,views] of schoolRooms)for(const compact of [true,false]){
   });
 }
 
-test('upper school paving, two service areas and all six levels share the surveyed opening',()=>{
+test('upper school paving, four badminton courts and all six levels share the surveyed opening',()=>{
   W.setData(data);
   const ring=W.pts(W.D.buildings[5776][4]),estate=W.pts(W.D.estate[0]);
   const walls=ring.filter(([x,z],i)=>{
@@ -125,7 +125,7 @@ test('upper school paving, two service areas and all six levels share the survey
   for(const p of walls)assert.ok(academyWall(5776,p,ring[(ring.indexOf(p)+1)%ring.length]));
   assert.equal(walls.length,7);
   for(const compact of [true,false]){
-    const lights=[],paint=[],posts=[],solids=[],labels=[];
+    const courts=[],lights=[],paint=[],posts=[],solids=[],labels=[];
     upperCourt({compact,ball(){},cyl(){},lin:W.lin,ground:W.ground,
       solid:(...s)=>solids.push(s),sign:(...s)=>labels.push(s),
       box(m,x,y,z,w,h,d){
@@ -138,14 +138,21 @@ test('upper school paving, two service areas and all six levels share the survey
           assert.ok(W.inside(estate,i,j)&&!W.inside(ring,i,j));
           assert.equal(academyLift(i,j,W.ground),h);
         }
-        draw({fillRect(...a){if(this.fillStyle==='#ebece4')paint.push(a)},createLinearGradient:()=>({addColorStop(){}})},X-x,Z-z);
+        draw({fillRect(...a){if(this.fillStyle==='#ebece4')paint.push(a);if(this.fillStyle==='#167e6c')courts.push(a)},createLinearGradient:()=>({addColorStop(){}})},X-x,Z-z);
       }
     },{lo:33.2,top:55.8});
     // Eight classroom windows and sixteen door lights on the galleries,
     // plus eight windows on the short ends and one opening per landing.
     // Upper floors have four stair windows and a bank above the south doors.
     assert.equal(lights.length,32*6+5*5+2);
-    assert.equal(paint.length,24);
+    assert.equal(paint.length,48);
+    assert.equal(courts.length,4);
+    for(const [i,[x,z,w,d]] of courts.entries()){
+      assert.equal(w>d,i===0);
+      for(const [a,b,c,e] of courts.slice(0,i))
+        assert.ok(x>=a+c+.6||z>=b+e+.6);
+      assert.equal(paint.filter(([u,v,l,h])=>u>=x-.04&&v>=z-.04&&u+l<=x+w+.04&&v+h<=z+d+.04).length,12);
+    }
     const stair=[];
     for(const [a,b,c,d,n] of lights)for(const [x,,z] of [a,b,c,d]){
       assert.ok(!W.inside(ring,x,z),[x,z].join());
@@ -157,14 +164,16 @@ test('upper school paving, two service areas and all six levels share the survey
     assert.equal(labels.map(([t])=>t[0].replaceAll(' ','')).join(''),'双语教育学贯中西');
     assert.equal(posts.length,16);
     for(const [x,z] of posts)assert.ok(solids.some(([a,b])=>x===a&&z===b));
-    // The 28.5 cm walk radius fits all along both outer doubles lines.
+    // The 28.5 cm walk radius fits all along all outer doubles lines.
     const edges=[];
     for(const [x,z,w,d,yaw=0] of solids){
       const cross=Math.abs(Math.sin(yaw))>.5;
       const dx=(cross?d:w)/2+.285,dz=(cross?w:d)/2+.285;
       assert.ok(Math.abs(x-308.4)>dx||Math.abs(z+232.6)>dz);
-      for(const a of [297.936,305.375])
-        assert.ok(x+dx<a||x-dx>a+6.1||z+dz< -249.578||z-dz> -236.178);
+      for(const [u,v,l,h] of courts){
+        const a=296.9+u,b=-253.7+v;
+        assert.ok(x+dx<a||x-dx>a+l||z+dz<b||z-dz>b+h);
+      }
       if(w>20)edges.push([x+dx*Math.sin(yaw),z+dz*Math.cos(yaw)]);
     }
     assert.equal(edges.length,4);

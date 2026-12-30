@@ -529,7 +529,7 @@ function soffit(W,F,depth,clear,admin){
 
 // A single course of turned-down square tiles edges the north porch.
 // The step and side displays appear close up at 00:12–00:13.
-function northPorch(W,F){
+function northPorch(W,F,clear){
   const {mats,cv,tx}=W,{block,point}=F;
   if(mats?.white&&cv&&tx&&!mats.northTile){
     const [sheet,g]=cv(96,96),rnd=W.rng(20181130);
@@ -583,8 +583,18 @@ function northPorch(W,F){
     W.cyl('metal',x,y-.154,z,.137,.156,'#555047',12);
     W.cyl('white',x,y-.167,z,.108,.029,'#ffebc7',12);
   }
+  // Return visit, 01:08. The central fitting faces the lawn, behind
+  // the two downlights. Beam setback and moulding widths are estimated.
+  block(0,clear-.624,-3.05,7.36,.63,.32,'#d8d3c7');
+  for(const h of [.35,.428])block(0,clear-h,-2.875,7.36,.033,.048,white);
+  beamLamp(W,point(0,clear-.171,-2.87),1);
   const r=W.rng(2018);
   for(let i=0;i<5;i++)creeper(W,F.x-7.94,F.y+3.26+i*.395,F.z+.22,.301,.675,.438,r);
+}
+
+function beamLamp(W,[x,y,z],nz){
+  for(let i=0;i<3;i++)W.box('metal',x,y-.117,z,.135,.234,.072-i*.005,'#383532',0,0,i*PI/3);
+  W.box('metal',x,y-.058,z+.039*nz,.116,.116,.013,'#bcb296',0,0,PI/4);
 }
 
 // Close the gap under the pediment. A lower beam visible through the
@@ -592,11 +602,7 @@ function northPorch(W,F){
 function lowerPorch(W,{block,point},clear){
   block(0,clear,.031,6.94,.449,1.113);
   block(0,clear-.593,-1.44,7.338,.61,.315,'#c3bbaa');
-  for(const u of [-2.65,0,2.65]){
-    const [x,y,z]=point(u,clear-.262,-1.264);
-    for(let i=0;i<3;i++)W.box('metal',x,y-.117,z,.135,.234,.072-i*.005,'#383532',0,0,i*PI/3);
-    W.box('metal',x,y-.058,z-.039,.116,.116,.013,'#bcb296',0,0,PI/4);
-  }
+  for(const u of [-2.65,0,2.65])beamLamp(W,point(u,clear-.262,-1.264),-1);
   for(const s of [-1,1]){
     block(5.88*s,clear-.865,-.76,2.03,.872,.492,'#c9c1b2');
     block(5.88*s,clear-.862,-.721,2.06,.067,.668,stone);
@@ -610,7 +616,7 @@ function portal(W,id,x,z,nx,nz,depth){
   const F=face(W,x,z,nx,nz,base),{block,pane,pier,shaft}=F;
   const north=id===5776,lintel=admin?8.54:north?5.68:5.18,clear=admin?4.24:north?4.36:4.49;
   if(north){
-    northPorch(W,F);
+    northPorch(W,F,clear);
     block(0,clear,-.11,7.74,lintel-clear-.49,1.32,white);
   }
   // Both elementary porticos open through to the classrooms.

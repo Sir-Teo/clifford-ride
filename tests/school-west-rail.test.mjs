@@ -26,7 +26,7 @@ test('sixteen paired iron panels follow the full rise behind the parking row',()
     assert.equal(b.z,a.z+4.25);
     for(const v of [a,b])assert.ok(Math.abs(v.y-W.ground(v.x,v.z)-.106)<1e-6);
     const picks=bars.filter(([,,y,z])=>z>a.z&&z<b.z);
-    assert.equal(picks.length,22);
+    assert.equal(picks.length,i===4||i===5?20:22);
     for(const [,x,y,z] of picks)assert.ok(Math.abs(y-W.ground(x,z)-.425)<.02);
   }
   for(const [x,z,k] of data.items)if(k===0&&x>=2530&&z> -2650&&z< -1970){
@@ -68,4 +68,37 @@ test('the 20 faces the northbound lane and both footways pass all the new object
   for(let d=0;d<=.9;d+=.05)assert.ok(clear(245.89+Math.sin(yawStart)*d,-239.7-Math.cos(yawStart)*d));
   assert.ok(!clear(248.76,-239.09)&&!clear(247.01,-221.98));
   assert.ok(!clear(253.25,-231)&&!clear(252,-265)&&!clear(252,-197));
+});
+
+test('only the two coach spans have open eight-spoke cells within the old stud budget',()=>{
+  const {P,I,ni}=buffers.metal;
+  const triangles=[];
+  for(let k=0;k<ni;k+=3){
+    const t=Array.from(I.subarray(k,k+3),i=>V().fromArray(P,i*3));
+    if(t.every(v=>v.x===253.25))triangles.push(t);
+  }
+  // Each of the four leaves lost ten stud boxes and one picket.
+  assert.ok(triangles.length<=4*11*12);
+  const leaves=rods.filter(([mat,a,b,w])=>mat==='metal'&&w===.064&&
+    a.z>=-248&&b.z<=-239.5&&a.y-W.ground(a.x,a.z)>2);
+  assert.equal(leaves.length,4);
+  const hit=new T.Vector3(),ray=new T.Ray(V(),V(1,0,0));
+  for(const [,a,b] of leaves)for(let j=1;j<9;j+=2){
+    const centre=a.clone().lerp(b,(j+.5)/9);
+    centre.y-=.117;
+    centre.x-=1;
+    const metal=(angle,r)=>{
+      ray.origin.copy(centre);
+      ray.origin.y+=r*Math.cos(angle);
+      ray.origin.z+=r*Math.sin(angle);
+      return triangles.some(t=>ray.intersectTriangle(...t,false,hit));
+    };
+    assert.ok(!metal(0,0));
+    for(let k=0;k<8;k++){
+      const a=k*Math.PI/4+.01;
+      assert.ok(metal(a,.028));
+      assert.ok(metal(a,.074));
+      assert.ok(!metal(a+Math.PI/8,.074));
+    }
+  }
 });
