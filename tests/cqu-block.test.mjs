@@ -241,3 +241,29 @@ test('shirts stay above the balcony sills and behind the arches on both streets'
     assert.ok(total>0&&total%8===0);
   }
 });
+
+test('only exposed loggia floors and inner parapets remain in the 590 sections',()=>{
+  let open=0,closed=0,backs=0;
+  for(const s of sites){
+    const glass=[],floors=[],parapets=[],walls=[];
+    const buf=m=>({quad(A,B,C,D){
+      const p=[A,B,C,D],v=p.map(([x,,z])=>(z-s.z-s.slope*(x-s.x))*s.side);
+      const side=Math.sign(A[0]+C[0]-2*s.x),level=Math.floor(((A[1]+C[1])/2-s.base+.001)/3.12);
+      const key=side*(level+1);
+      if(m==='dquPane'){
+        if(near(v[0],9.334))glass.push(key);
+        if(near(v[0],11.135))closed++;
+      }
+      if(m==='pave'&&near(Math.min(...v),9.31)&&near(Math.max(...v),11.4))floors.push(key);
+      if(v.every(t=>near(t,11.107)))parapets.push(key);
+      if(v.every(t=>near(t,9.31)))walls.push(side);
+    }});
+    cquBlock({mats:{bquTile:{}},box(){},lin:W.lin,rng:W.rng,buf},s);
+    assert.deepEqual(floors,glass);
+    assert.deepEqual(parapets,glass);
+    assert.deepEqual(walls,[...new Set(glass.map(Math.sign))]);
+    open+=glass.length;
+    backs+=walls.length;
+  }
+  assert.deepEqual([open,closed,backs],[1321,2035,902]);
+});

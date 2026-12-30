@@ -199,7 +199,7 @@ function loggia(k,s,l,r,c,id,rnd){
   const top=s.floors*fh;
   const foot=s.foundation-s.base;
   front(l,r,lip,foot,0,shadow,'pave');
-  front(l,r,back,0,top,'#878681');
+  let open=false;
   face(a,lip,a,back,0,top,c,k.wall,undefined,undefined,[.9,.26,.26,.9]);
   face(b,back,b,lip,0,top,c,k.wall,undefined,undefined,[.26,.9,.9,.26]);
   front(l,a,lip,0,top,c);
@@ -212,13 +212,18 @@ function loggia(k,s,l,r,c,id,rnd){
     if(enclosed)front(a,b,v,sill,head,'#59615e','metal');
     light(x,v,enclosed?sill:y+.025,w-.027,head-(enclosed?sill:y+.025),w>3.5?4:3,
       wallSeed(s.seed,id,j));
-    flat(a,b,back,lip,y,stone,'pave');
+    // Glazing and the full-width sill close the balcony to the street.
+    // Only open balconies expose the floor and inner parapet face.
+    if(!enclosed){
+      open=true;
+      flat(a,b,back,lip,y,stone,'pave');
+    }
     flat(a,b,lip,back,head,'#8c8b81');
     if(j){
       // Rain collects on the upstand, especially below the corners.
       const stain=wallSeed(s.seed,id,j)%37/100;
       front(a,b,lip,y,sill,c,k.wall,undefined,undefined,[.99,.98,.54+stain,.85-.47*stain]);
-      front(b,a,lip-.293,y,sill,stone);
+      if(!enclosed)front(b,a,lip-.293,y,sill,stone);
       flat(a,b,lip-.293,lip,sill,stone);
     }else{
       front(a,b,lip,0,sill,c);
@@ -264,6 +269,7 @@ function loggia(k,s,l,r,c,id,rnd){
       }
     }
   }
+  if(open)front(l,r,back,0,top,'#878681');
   if(!s.pitched)brow(k,a,b,id+s.seed);
 }
 

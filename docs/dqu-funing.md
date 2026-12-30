@@ -30,3 +30,9 @@ The eight complete footprints are covered by zone 13 and by the first 祈福新�
 [Geometry tests](../tests/dqu-funing.test.mjs) check the floor counts in the map and compact export, the orientation and paving of all eight doors, the side fittings, both yard walls and the planting strip. The [walk tests](../tests/dqu-walks.test.mjs) compare the actual paving triangles with nearby parked vehicles. The [compact renderer](../dqu-street.js) only exchanges the original shells when ring and height match. Both graphics modes completed roads 4, 48, 708 and 709 in both directions in the stationary-traffic ride probe.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
+## West garden sill at 1325
+
+[Look beside the entrance](../index.html#survey/1183.25/-3.2/192/-14/66/1.8). On 2 May 2017 the [blue bottle and small pots](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800121705021646092359B&from=PC) stood on the stone ledge beside the tiled post. The [next panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_2&z=5&sid=09004800121705021646092359B&from=PC) continues to the folding grille, chairs and red saloon. The [view from the junction](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800121705021646067449B&from=PC) shows the same pots beside the grille. The arrangement is historical. The bottle height of 34 cm, four containers, colours and spacing are estimated.
+
+Five open-bottom objects share the existing metal batch and add 176 source triangles. Compact WebKit changed from 526,560 to 526,736 triangles at 251 calls. Full Chromium changed from 1,728,659 to 1,728,026 at 618 calls during concurrent work. Both walked 11.41 m from (1185.35, −5.4) up the steps and back with a 12.23 cm maximum step. The [sill test](../tests/dqu-funing.test.mjs) checks clearance from the entry and first screen joint.

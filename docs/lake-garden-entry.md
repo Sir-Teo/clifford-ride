@@ -53,3 +53,9 @@ Six faces share the cabin material in place of a closed box for the sheet. This 
 The walk follows the slope behind the kerb of road 717. Its width, the two 72 cm covers and their precise spacing are estimates. The ironwork uses the existing street texture because its pattern is indistinct in the images. The extra faces total 50 triangles and the two source modules grew by 526 bytes when compressed separately with gzip.
 
 In the linked view full Chromium kept 1,608 draw calls and compact WebKit kept 636. Both measured frames gained 330 triangles including concurrent changes. The [bay test](../tests/lake-garden-bay.cjs) drives the SUV from the avenue over the bridge and returns on foot past the marker.
+
+### Bicycle in the planting gap
+
+[Face the cabin door](../index.html#survey/550/598/335/-10/69/1.92). On 2 May 2017, the [close view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800121705021551351829B&from=PC) showed the handlebar between a tree and the glazed door. The [southern angle](https://mapsv0.bdimg.com/?qt=pdata&pos=4_3&z=5&sid=09004800121705021551372439B&from=PC) places the cycle behind the apron beside the blue marker. The adjacent [bridge panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021551351829B&from=PC) distinguishes the scooter on the street. The bike is a temporary detail. The frame colour, size, angle and shifted shrub are estimates. Both wheels sample the grass slope separately.
+
+Reusing the [existing bicycle](../cuiyi-south-details.js) added 668 triangles in each profile. Full Chromium rose from 7,159,260 to 7,159,928 triangles at 1,843 draw calls. Touch WebKit rose from 1,812,746 to 1,813,414 at 803 calls. Both passed the [drive over the bridge and walk back to the cabin](../tests/lake-garden-bay.cjs). The [geometry test](../tests/lake-garden-entry.test.mjs) checks both wheel contacts and clearance from the marker, step and cabin.

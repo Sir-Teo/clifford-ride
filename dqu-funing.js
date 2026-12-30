@@ -164,3 +164,33 @@ export function funingGarden(id,base,block){
     }
   }
 }
+
+// The small blue bottle and pots stand on the first west sill of 1325.
+// The ledge hides each base. Emit only the exposed bands and top.
+export function funingSill(batch,pt,dx,dz,start,y,d){
+  const uv=[[0,0],[0,1],[1,1],[1,0]];
+  function vessel(offset,r,bands){
+    const ring=(j,h,r)=>{
+      const a=j*Math.PI/3;
+      return pt(start+offset+r*Math.cos(a),y+h,d+r*Math.sin(a));
+    };
+    let h=0;
+    for(const [H,R,c] of bands){
+      for(let j=0;j<6;j++){
+        const a=(j+.5)*Math.PI/3,u=Math.cos(a),v=Math.sin(a);
+        const normal=[u*dx-v*dz,0,u*dz+v*dx];
+        const A=ring(j,H,R),B=ring(j+1,H,R);
+        batch.quad(ring(j,h,r),A,B,ring(j+1,h,r),normal,uv,c);
+      }
+      h=H;r=R;
+    }
+    const top=j=>ring(j,h,r);
+    for(const j of [5,3])batch.quad(top(0),top(j),top(j-1),top(j-2),[0,1,0],uv,bands.at(-1)[2]);
+  }
+  const blue=[.056,.265,.46];
+  vessel(.151,.074,[[.124,.074,blue],[.179,.074,[.32,.59,.68]],
+    [.252,.074,blue],[.291,.036,blue],[.34,.036,[.014,.055,.169]]]);
+  for(const [u,r,c] of [[.39,.071,[.36,.119,.047]],[.66,.051,[.082,.189,.22]],
+    [.842,.049,[.073,.124,.178]],[1.024,.05,[.119,.207,.209]]])
+    vessel(u,r,[[.136,r+.013,c],[.146,r+.006,[.044,.036,.021]]]);
+}

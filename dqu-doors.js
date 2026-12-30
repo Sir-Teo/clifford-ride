@@ -1,6 +1,6 @@
 import {dquEntrances} from './dqu-site.js';
 import {nurseryRow} from './dqu-nursery.js';
-import {funingCourt,funingGarden} from './dqu-funing.js';
+import {funingCourt,funingGarden,funingSill} from './dqu-funing.js';
 import {archCourt} from './dqu-courts.js';
 import * as T from './lib/three.module.min.js';
 
@@ -218,6 +218,7 @@ export function dquDoors(tops,{ground,box,buf,walls,mats,night,cv,tx}){
         block(u,h+.726,line,w,.12,.247,stone);
         face(u,h+.73,line+.133,w,.111,cell(120,0,380,28),tint);
         const grey=.93-.035*((variation+j)%5);
+        if(funing&&id===1325&&side===1&&j===0)funingSill(buf('metal',x,z),pt,dx,dz,start,h+.846,line);
         if(funing&&(id===1325||id===1335&&side>0||id===1344&&side<0)){
           // Transparent garden screens leave views through to the inner
           // grille. Only the slender edge joints catch direct light.

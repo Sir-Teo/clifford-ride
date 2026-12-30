@@ -82,7 +82,7 @@ function apron({ground,cyl,box,buf,lin,walls}){
     mark(p,3.97,q,4.88);mark(q,3.97,p,4.88);
     if(i%2===0)for(const t of [3.97,4.88])mark(p,t,q+w,t);
   }
-  for(const u of [-9.64,-4.21,4.21,9.64]){
+  for(const u of [-9.64,-4.21,4.21,8.71]){
     const x=centre+u,z=axis(x)+4.84,y=ground(x,z)+.15;
     box('plain',x,y,z,.244,.089,.231,'#928a71');
     cyl('plain',x,y+.089,z,.044,.69,'#282522',6);
@@ -90,8 +90,10 @@ function apron({ground,cyl,box,buf,lin,walls}){
       cyl('plain',x,y+.089+i*.276,z,.048,.138,'#edbf4c',6);
     walls.push([x-.06,z,x+.06,z]);
   }
+  // Keep the pair between the end bollard and the eastbound car's bumper.
+  const bin=centre+9.55;
   for(const dir of [-1,1]){
-    const x=centre+11.35+dir*.27,z=axis(x)+4.65,y=ground(x,z)+.15;
+    const x=bin+dir*.27,z=axis(x)+4.65,y=ground(x,z)+.15;
     const col=dir===1?'#303632':'#3764a6';
     box('plain',x,y+.04,z,.482,.857,.442,col);
     box('plain',x,y+.89,z,.51,.075,.48,col);
@@ -99,7 +101,7 @@ function apron({ground,cyl,box,buf,lin,walls}){
     for(const s of [-1,1])cyl('plain',x+s*.175,y,z+.16,.058,.114,'#151719',6);
   }
   // Bins sit on the carriageway against the kerb, clear of the walk.
-  for(const d of [4.45,4.85])walls.push([centre+10.86,axis(centre+10.86)+d,centre+11.84,axis(centre+11.84)+d]);
+  for(const d of [4.45,4.85])walls.push([bin-.49,axis(bin-.49)+d,bin+.49,axis(bin+.49)+d]);
 }
 
 // The circular dog restriction and green panel stand together inside

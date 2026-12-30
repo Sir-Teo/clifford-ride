@@ -837,3 +837,9 @@ At (958, −459) looking towards the parked cars, the measured view retained 426
 The [two circuits](../tests/fuxiang-loop.cjs) run from 福宁路 to 福临路 along Fifth Street and back on Sixth Street, taking opposite sides of both lanes. The same walker covered 1,037.48 m in each browser with a maximum step of 10.46 cm. The route uses the street opening on 福临路. The direct diagonal across the raised corner has a roughly 20 cm drop. The [crowd test](../tests/luyi-east-people.cjs) adds 72,504 positions per browser across the two lanes. The sections within about five metres of the endpoints and random turns are outside this sweep.
 
 At [the hydrant](funing-inner.md#福祥五街-and-福祥六街), the two castings replace one and add two triangles. Draw counts stayed at 966 on desktop and 378 on mobile. The [D区 elevations](dqu-model.md) save 40,184 source triangles. The [山泉居 hose](shan-west.md) and [booth 55 paving](lake-garden-entry.md) use existing materials. The main script grew by 1,397 gzip bytes from 848891f.
+
+## 福临路 between A区 and B区
+
+The [Seventh Street bend, Sixth Street shortcut and old gate](fulin-road.md#seventh-street-bicycle-and-the-gate-walk) connect the earlier circuits. The [crowd sweep](../tests/luyi-east-people.cjs) adds 151,212 positions on both sides of road 698 from station 13 through 895. All 733,038 positions on seven roads cleared in each browser. This covers solo and paired walks in both directions with random turns disabled. The first and last metres and arbitrary crossings still need separate checks.
+
+The [palm garden exit](nineteenth-garden.md), [D区 pots](dqu-funing.md) and [booth 55 bicycle](lake-garden-entry.md) reuse existing materials. The [C区 stair edits](cqu-terraces.md) remove 6,336 hidden triangles. Looking at the Sixth Street corner, the full view added 66 triangles and compact added 72. Draw counts stayed at 582 and 205 respectively. The main bundle grew by 1,024 gzip bytes from b0d8268.

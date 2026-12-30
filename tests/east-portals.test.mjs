@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
 import {roadIndex} from '../navigation.js';
-import {eastPortalBlocked,eastPortals} from '../east-portals.js';
+import {portalParking,eastPortalBlocked,eastPortals} from '../east-portals.js';
 import {twentiethGate} from '../east-twentieth-gate.js';
 
 const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url)));
@@ -71,4 +71,18 @@ test('the open leaves at 第二十街 sit outside the full carriageway, after th
     }
     assert.deepEqual([...ends.values()],Array(8).fill(2));
   }
+});
+
+test('gate parking continues the row south of Twentieth in fleet order',()=>{
+  const moved=[],ring=W.pts(W.D.estate[0]);
+  for(const [x,z,k] of data.items){
+    const t={x:x/10,z:z/10,k};
+    portalParking(t);
+    if(t.x===x/10&&t.z===z/10)continue;
+    assert.equal(t.k,4);
+    assert.equal(t.x,855.1);
+    assert(W.inside(ring,t.x,t.z));
+    moved.push(t.z);
+  }
+  assert.deepEqual(moved,[155.4,149.2,143]);
 });

@@ -122,3 +122,19 @@ test('two planted beds follow the downhill verge, with solid yard walls and no i
   funingWalls({...site,D:{...W.D,buildings:[]}});
   assert.equal(walls.length,3);
 });
+
+import {funingSill} from '../dqu-funing.js';
+
+test('five containers stand on the west ledge clear of the entry and the first screen joint',()=>{
+  const surfaces=[];
+  funingSill({quad:(...args)=>surfaces.push(args)},(x,y,z)=>[x,y,z],-1,0,1.28,.846,1.96);
+  assert.equal(surfaces.length,13*6+10);
+  const points=surfaces.flatMap(p=>p.slice(0,4));
+  for(const [x,y,z] of points){
+    assert.ok(x>1.28&&x<2.78);
+    assert.ok(y>=.846&&y<=1.187);
+    assert.ok(Math.abs(z-1.96)<.247/2);
+  }
+  close(Math.max(...points.map(p=>p[1])),1.186);
+  assert.equal(surfaces.filter(p=>p[4][1]===1).length,10);
+});

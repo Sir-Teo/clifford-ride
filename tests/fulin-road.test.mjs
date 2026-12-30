@@ -57,3 +57,33 @@ test('a moved 福临路 disables the numbered-street fit',()=>{
   const roads=W.roads.with(698,{...W.roads[698],p:W.roads[698].p.slice(1)});
   assert.deepEqual(fulinRoad({roads}),[]);
 });
+
+import {fulinWalk,sixthLanding} from '../fulin-walk.js';
+
+test('both walking lines pass through the gate opening and stay in Clifford',()=>{
+  const ring=W.pts(W.D.estate[0]);
+  for(const side of [-1,1]){
+    assert.equal(fulinWalk(135,side).offset,3.78);
+    let last=5.4;
+    for(let i=130;i<=8950;i++){
+      const d=i/10,[x,z,u,v]=W.at(W.roads[698],d),{offset}=fulinWalk(d,side);
+      assert(Math.abs(last-offset)<.05);
+      assert(W.inside(ring,x-v*side*offset,z+u*side*offset));
+      last=offset;
+    }
+  }
+});
+
+for(const compact of [true,false])test((compact?'compact':'full')+' · Seventh Street bicycle and Sixth Street landing',()=>{
+  const {walls,boxes}=build(compact);
+  assert(walls.some(([x,z,X])=>z===-367.08&&Math.abs(X-x-1.75)<1e-5));
+  assert(boxes.some(([,x,,z])=>x===815.63&&z===-367.08));
+  const slabs=boxes.filter(([m,,,z])=>m==='pave'&&z===-415.955);
+  assert.equal(slabs.length,6);
+  for(const [,x,y,z,w,h] of slabs){
+    assert(sixthLanding(x,z));
+    assert.equal(w,.7);
+    assert(Math.abs(y+h-W.ground(x,z)-.19)<1e-6);
+  }
+  assert(!sixthLanding(780,-415.4));
+});

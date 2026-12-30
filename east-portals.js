@@ -6,6 +6,15 @@ import {twentiethGate} from './east-twentieth-gate.js';
 const white='#f3f2ed',stone='#d6d5ce',lead='#6a7071',dark='#434744';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 
+// Keep the fleet and its order. Continue the west-side row south
+// beyond Twentieth Street instead of parking through the open gate.
+export function portalParking(t){
+  if(t.x!==854.9||t.k!==4)return;
+  if(t.z===99.6||t.z===105.8||t.z===112){
+    t.x=855.1;t.z=t.z===99.6?143:t.z===105.8?149.2:155.4;
+  }
+}
+
 export function eastPortalBlocked({k,x,z}){
   if(k>2)return false;
   return x>847&&x<869.2&&z>96&&z<111.4;

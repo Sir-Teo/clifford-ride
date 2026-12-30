@@ -1,6 +1,7 @@
 // 福临路 runs between A and B. On the northern end the B garden walls
 // continue around the corner while the A houses have low balustrades.
 import {MeshStandardMaterial,RepeatWrapping,DoubleSide} from './lib/three.module.min.js';
+import {bicycle} from './cuiyi-south-details.js';
 import {at} from './road-surface.js';
 
 const stone='#dbd9cd',cream='#f2f0e9';
@@ -101,6 +102,12 @@ function bend(W,plants){
       box('plain',x,y+2.31,z,l+.12,.092,.26,stone,ry);
     }
   }
+  // The bicycle and pole stand between the Seventh Street kerb and
+  // the glass-block wall. Leave the carriage gate clear.
+  bicycle({...W,solid:(x,z,w)=>walls.push([x-w/2,z,x+w/2,z])},814.55,-367.08);
+  box('metal',815.63,ground(815.63,-367.08)-.04,-367.08,.066,2.58,.066,'#226956');
+  walls.push([815.59,-367.08,815.67,-367.08]);
+  box('hedge',814.54,ground(814.54,-366.43)-.11,-366.43,3.49,.86,.51,[.68,.82,.64]);
   // One continuous bed below the three trunks.
   box('hedge',825.1,ground(825.1,-359.74)-.16,-359.74,12.9,.8,1.18,
     [.63,.78,.72],-.67);
@@ -110,6 +117,11 @@ export function fulinRoad(W){
   const {roads,ground,mats,box,lin,buf,walls}=W,r=roads[698],plants=[];
   if(r?.n!=='福临路'||r.w!==8.5||r.p[13]?.[1]!==-330.6)return plants;
   railTexture(W);
+  // The first slabs tuck into the higher diagonal walk.
+  for(let i=0;i<6;i++){
+    const x=778.25+i*.7,z=-415.955;
+    box('pave',x,ground(x,z)-.02,z,.7,.21,1.03,'#c6c1af');
+  }
   const tile=mats.bquTile?'bquTile':'plain';
   // Travel south from Eighth Street to Nineteenth Street. Use the
   // intersections as the limits, leaving the full area at each corner.

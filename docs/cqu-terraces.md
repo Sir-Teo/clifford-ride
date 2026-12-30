@@ -46,3 +46,11 @@ The [east survey](estate-east-gaps.md) identifies a further buff patch on strip 
 The [compact roof material](../compact-roof.js) keeps two finishes in one 256 px sheet. Broad mottling extends across adjoining concrete slabs. The sloping roofs use finer channels and overlapping courses along their own eaves. Compare the red roof runs, lighter rear terraces and changes of tone in the [绿怡花园 aerial](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=25) and [湖畔豪庭 terraces](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=80). The previews show the overall finish. Individual tile dimensions, staining and the thickness of the pale edges are illustrative.
 
 Run `node --test tests/compact-frontages.test.mjs tests/cqu-*.test.mjs` to check each stair, including the direction of the street on either side of a court.
+
+## Enclosed balconies
+
+In the [view across 十街](../index.html#survey/604/-221/285/-49/62/32), the model keeps its existing estimated mix of open and enclosed balconies. A glazed balcony has a full-width opaque backing at the frame and a solid sill. These hide the floor and the inner parapet. The rear wall is still drawn wherever any level opens onto the street. Across 590 sections the [geometry test](../tests/cqu-block.test.mjs) checks 1,321 open balconies, 2,035 enclosed ones and 902 remaining back walls. The block meshes drop from 549,438 to 543,102 triangles before condenser instances. The source module grew by 95 gzip bytes.
+
+Full Chromium rendered 562,389 triangles at 229 calls, down 986 triangles. Mobile WebKit held at 181,370 triangles and 120 calls. The compact images matched and the desktop JPEGs differed at 58 pixels, all within 4% colour tolerance. All [38 parking departures](../tests/cqu-departures.cjs) passed in both browsers, including the 24 C区 spaces and the parallel space beside the [palm garden](nineteenth-garden.md).
+
+The [four footpaths](../tests/cqu-links-walk.cjs) and their return took the same walker 326.65 m in each browser with a maximum step of 10.98 cm.

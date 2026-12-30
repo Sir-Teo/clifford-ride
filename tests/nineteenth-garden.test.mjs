@@ -37,6 +37,9 @@ for(const compact of [true,false]){
   test(mode+' · pedal bins face the lane, the notice sits inside the middle bed',()=>{
     const bins=boxes.filter(b=>b[5]===.857);
     assert.equal(bins.length,2);
+    // Leave room to reverse out of the first eastbound space at (748.5,89.2).
+    assert.ok(distance(746.12,89.27,walls)>.95);
+    assert.ok(bins.every(b=>b[1]+.26<745));
     for(const [,x,y,z,w,h,d] of bins){
       const offset=z-point(x-734.9,0)[1];
       assert.ok(offset+d/2<5&&offset-d/2>4.4);

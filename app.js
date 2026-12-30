@@ -328,7 +328,8 @@ import {fulinVerge} from './bqu-corner.js';
 import {bquCars,bquTrees,bquBlocked} from './bqu-parking.js';
 import {fulinName} from './bqu-ride.js';
 import {nineteenthLift,nineteenthVerge} from './nineteenth-garden.js';
-import {eastPortalBlocked} from './east-portals.js';
+import {sixthLanding} from './fulin-walk.js';
+import {portalParking,eastPortalBlocked} from './east-portals.js';
 import {bquLift} from './bqu-gardens.js';
 import {fulinPathLift} from './bqu-walk.js';
 import {cquCars,cquTrees,cquBlocked} from './cqu-parking.js';
@@ -1265,6 +1266,7 @@ const surf=(x,z)=>{
   if(D.twin){const a=twinLift(x,z);if(a)return ground(x,z)+a}
   if(D.palmWalk){const h=palmLift(x,z);if(h)return ground(x,z)+h}
   if(D.bridgeWalk){const h=channelApproachLift(x,z);if(h)return ground(x,z)+h}
+  if(D.aqu&&D.bqu&&sixthLanding(x,z))return ground(x,z)+.19;
   if(D.innerFuning){const h=innerLift(x,z);if(h)return ground(x,z)+h}
   if(D.funingGarden){const h=funingGardenLift(x,z);if(h)return ground(x,z)+h}
   if(D.cuiyiWalk){const h=cuiyiWalkLift(x,z,D.cuiyiStop);if(h)return ground(x,z)+h}
@@ -1465,6 +1467,7 @@ for(let i=0;i<D.items.length;i++){
   if(atSchoolVerge&&schoolPlant(t))continue;
   serviceTree(t,showCourts);
   if(D.west)clearWestGate(t);
+  if(D.aqu&&D.bqu&&k===4)portalParking(t);
   if(D.aqu&&D.bqu&&(nineteenthVerge(t)||eastPortalBlocked(t)))continue;
   // The planted pool and the island at 福华二街 supply their own canopy.
   if(D.aqu&&D.bqu&&k<=2&&x>=6070&&x<=6360&&z>=-5340&&z<=-4960)continue;

@@ -1,3 +1,4 @@
+import {bicycle} from './cuiyi-south-details.js';
 // 环湖北路 at the east end of the bridge. See docs/lake-garden-entry.md.
 // The dark English panel reads down, with upright characters beside it.
 function lettering(g,w,h){
@@ -47,9 +48,16 @@ export function boothVerge(t){
   if(t.k!==2||t.x<546||t.x>551)return;
   if(t.x===550.2&&t.z===594.4){t.x=548.1;t.z=593.3}
   if(t.x===548.8&&t.z===594.7){t.x=547.6;t.z=592.5}
-  if(t.x===548.3&&t.z===594.7){t.x=547.9;t.z=594.1}
+  if(t.x===548.3&&t.z===594.7){t.x=547.15;t.z=593.49}
   if(t.x===546.5&&t.z===595){t.x=546.2;t.z=594.1}
 }
+// The parked cycle leans in the gap behind the marker. Sample the
+// wheel heights on its own axis as the ground drops towards the bridge.
+export function boothCycle(site){
+  const x=548.14,z=594.52,a=Math.PI+.247,C=Math.cos(a),S=Math.sin(a);
+  bicycle({...site,ground:u=>site.ground(x+C*(u-x),z-S*(u-x))},x,z,a);
+}
+
 export function gardenEntry({ground,box,cyl,sign,solid,buf,lin}){
   const x=boothX,z=boothZ,y=ground(x,z)+.142,a=angle55,C=c,S=s;
   const wall='#e6dfca',trim='#fff8e2',glass='#344957';

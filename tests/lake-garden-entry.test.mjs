@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {segmentDistance} from '../navigation.js';
-import {boothStep,boothVerge,gardenEntry,gardenApron} from '../lake-garden-entry.js';
+import {boothCycle,boothStep,boothVerge,gardenEntry,gardenApron} from '../lake-garden-entry.js';
 
 W.setData(data);
 W.prepRoads();
@@ -105,4 +105,27 @@ test('two covers are flush with the sloping apron and clear of the bridge lane',
     assert.ok(segmentDistance(x,z,[495,607.2],[558.5,597.8])>3.2);
   }
   for(let x=544;x<550;x+=.08)assert.ok(boothStep(x,607.2-(x-495)*9.4/63.5-3.7));
+});
+
+test('parked cycle sits between the marker and booth with both tyres on the grass',()=>{
+  const metal=new W.Buf();
+  let footprint;
+  boothCycle({ground:W.ground,buf:()=>metal,box(){},solid:(...args)=>footprint=args});
+  const [x,z,w,d,a]=footprint,c=Math.cos(a),s=Math.sin(a);
+  for(const h of [-w/2,w/2])for(const b of [-d/2,d/2]){
+    const X=x+c*h+s*b,Z=z-s*h+c*b;
+    assert.ok(W.inside(W.pts(data.estate[0]),X,Z));
+    assert.equal(boothStep(X,Z),false);
+    assert.ok((X-546.88)*Math.cos(.917)-(Z-595.18)*Math.sin(.917)>.755/2);
+    assert.ok((X-549.92)*Math.cos(.315)-(Z-593.41)*Math.sin(.315)<-.83);
+  }
+  for(const u of [-.563,.563]){
+    const X=x+c*u,Z=z-s*u,Y=W.ground(X,Z);
+    let min=Infinity;
+    for(let i=0;i<metal.nv;i++){
+      const k=i*3,P=metal.P;
+      min=Math.min(min,Math.hypot(P[k]-X,P[k+1]-Y,P[k+2]-Z));
+    }
+    assert.ok(min<.017,'tyre contact '+min);
+  }
 });
