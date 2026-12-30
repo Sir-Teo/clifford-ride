@@ -110,14 +110,16 @@ export function roadLift(roadH,x,z,height){
 // immediately destructure the scratch point before the next query.
 export function parkedAvoidance(things,gateLane){
   const seen=[],point=[0,0];
-  return function dodge(X,Z,tx,tz,cx,cz,need,reach=6.5){
-    if(tz>.99)X=gateLane(X,Z);
+  return function dodge(X,Z,tx,tz,cx,cz,need,reach=6.5,returnedOnly=false){
+    if(!returnedOnly&&tz>.99)X=gateLane(X,Z);
     let n=0;
     for(let a=-4;a<=4;a+=4){
       const cell=things.get(X+tx*a,Z+tz*a,none);
       for(let i=0;i<cell.length;i++){
         const t=cell[i];
-        if(t.k!==4)continue;
+        // Fitted kerbs already account for the surveyed parking rows.
+        // Cars left by the player carry their saved rendering spec.
+        if(t.k!==4||returnedOnly&&!t.spec)continue;
         let j=0;
         while(j<n&&seen[j]!==t)j++;
         if(j<n)continue;

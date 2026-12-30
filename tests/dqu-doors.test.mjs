@@ -98,3 +98,16 @@ test('the lanterns and garden fronts use one shared texture set and one night co
   assert.equal(material.bumpMap.image.width,512);
   assert.ok(material.emissiveMap.image.paint.some(([c])=>c==='#ffb057'));
 });
+
+test('十八街 service pipes fit the break beside gate 1399 and leave the steps clear',()=>{
+  const t=tops.find(t=>t.dqu.members[0]===1399),{x,z,gardenDepth}=t.dqu.door;
+  const pipes=[],beds=[],line=z-gardenDepth+.54;
+  dquDoors([t],{ground:W.ground,walls:[],mats:{dquEntry:true},buf:()=>new W.Buf(),
+    box(m,X,Y,Z,w,h,d){
+      if(m==='hedge'&&X<x)beds.push(X+w/2);
+      if(m==='metal'&&Math.abs(Z-line+.126)<.001)pipes.push([X-w/2,X+w/2]);
+    }});
+  assert.equal(pipes.length,13);
+  const west=Math.max(...beds);
+  for(const [a,b] of pipes)assert.ok(a>west&&b<x-1.07);
+});

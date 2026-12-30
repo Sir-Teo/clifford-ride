@@ -24,7 +24,7 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
     if(play.length!==3||play.some(({path:{x,z}})=>blocked(x,z)||!clearFoot(x,z,.32)))throw Error("Playground group "+JSON.stringify(play.map(({path:{x,z}})=>[x,z,blocked(x,z),clearFoot(x,z,.32)])));
     const people=life.people.splice(0),results=[];
     // Stop before the estate edge on Twenty-fifth Street.
-    const terraces=[...Array.from({length:16},(_,k)=>482+k),68,90,77,78,92,...Array.from({length:14},(_,k)=>586+k),16,650,...Array.from({length:18},(_,k)=>654+k),651,...Array.from({length:10},(_,k)=>673+k),447,574,479,573,617,618,21,619,253,498,481,585,652,653,14,119,120,5,620,621,461,174,251,703,259,261,702,701,700,699,258,709,684,263,686,685,683].map(i=>{
+    const terraces=[...Array.from({length:16},(_,k)=>482+k),68,90,77,78,92,...Array.from({length:14},(_,k)=>586+k),16,650,...Array.from({length:18},(_,k)=>654+k),651,...Array.from({length:10},(_,k)=>673+k),447,574,479,573,617,618,21,619,253,498,481,585,652,653,14,119,120,5,620,621,461,174,251,703,259,261,702,701,700,699,258,709,684,263,686,685,683,10,706,707,708].map(i=>{
       const r=roads[i],end=i===683?144:i===78?115:r.len-5;
       return [r,Math.floor((end-5)/.07),end];
     });
@@ -41,12 +41,13 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
       [roads[20],27880,1957],[roads[580],9640,681],[roads[4],20000,1406],[roads[687],6400,453],[roads[48],9600,694],
       [roads[692],3090,222],[roads[689],3370,241],[roads[693],4740,337],[roads[672],2480,179],
       [roads[694],2520,182],[roads[695],2520,189],[roads[696],2520,182],[roads[697],2520,182],
-      [roads[9],13454,956.98],[roads[230],12522,965.94],
+      [roads[9],13454,956.98],[roads[230],1185,82.99],[roads[230],12613,965.94],
+      [roads[688],4328,303],[roads[688],282,322.8],
       [roads[698],12600,895],[roads[690],2770,199],[roads[691],3270,234]])
     for(const side of r.i===687?[-1]:[-1,1])for(const dir of [1,-1])for(const chat of [false,true]){
       // On the divided roads test both incoming sides. Both must join
       // the outer pavement. Keep the rider across from that pavement.
-      const outer=[120,7,8,17,18,568,722,724,333,11,282].includes(r.i)||r.i===332&&end>=72||r.i===85&&end<236;
+      const outer=r.i===688&&end>303||r.i===230&&end<83||[120,7,8,17,18,568,722,724,333,11,282].includes(r.i)||r.i===332&&end>=72||r.i===85&&end<236;
       const shared=r.i===486||r.i===493||r.i===619||r.i===587||r.i===597||r.i===658?1:r.i===16||r.i===650||r.i>=654&&r.i<=671||r.i===495||r.i===21||r.i>=586&&r.i<=599?-1:0;
       const observer=outer?1:shared||side;
       const group=chat?people.slice(0,2):[people[3]];

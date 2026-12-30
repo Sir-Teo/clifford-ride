@@ -1,5 +1,5 @@
 import {dquEntrances} from './dqu-site.js';
-import {nurseryRow} from './dqu-nursery.js';
+import {nurseryRow,dryingGarden} from './dqu-nursery.js';
 import {funingCourt,funingGarden,funingSill} from './dqu-funing.js';
 import {archCourt} from './dqu-courts.js';
 import * as T from './lib/three.module.min.js';
@@ -128,9 +128,9 @@ export function dquDoors(tops,{ground,box,buf,walls,mats,night,cv,tx}){
     // first projecting floor. The hall receives light behind the grille.
     if(!nursery)block(0,base,.048,jamb*2+.06,top-base,.09,'#a39c8e');
     face(0,0,.105,jamb*2,2.32,entry);
-    if(nursery){
+    if(nursery||iron){
       // The square pillars at the southern entrances have a continuous
-      // tiled skirt. Keep the meeting stile flat on the grille.
+      // tiled skirt. Reuse their flat grille stile for the arched courts.
       const q=buf('metal',x,z);
       q.quad(pt(-.027,0,.12),pt(.027,0,.12),pt(.027,2.32,.12),pt(-.027,2.32,.12),
         normal,[[0,0],[1,0],[1,1],[0,1]],[.019,.017,.012]);
@@ -213,6 +213,7 @@ export function dquDoors(tops,{ground,box,buf,walls,mats,night,cv,tx}){
         const u=side*(start+(j+.5)*w);
         const first=ground(...at(u-w/2,line))-y,lastY=ground(...at(u+w/2,line))-y;
         const h=(first+lastY)/2,lower=Math.min(first,lastY)-.2;
+        if(nursery&&id===1178&&side===1&&!j)dryingGarden(pt,m=>buf(m,x,z),normal,u,w,h,line);
         // Darkened sill, two panes per panel and a thin hedge on the lane.
         block(u,lower,line,w,h+.74-lower,.17,ivory);
         block(u,h+.726,line,w,.12,.247,stone);
@@ -239,8 +240,34 @@ export function dquDoors(tops,{ground,box,buf,walls,mats,night,cv,tx}){
         }
         block(u+side*(w/2-.076),lower,line,.184,h+1.83-lower,.24,ivory);
         const hedge=.52+.037*((variation+j)%4);
-        block(u,lower,front+.235,w-.009,h+hedge-lower,.425,[.46,.52,.37],'hedge');
+        // West of the south gate on 十八街 the hedge breaks for two meters.
+        const gap=id===1399&&side>0&&j===0 ? .69 : 0;
+        block(u+gap/2,lower,front+.235,w-.009-gap,h+hedge-lower,.425,[.46,.52,.37],'hedge');
+        if(gap)meterPair(start,h,front,block,pt,buf('metal',x,z),normal);
       }
     }
+  }
+}
+
+// The narrow service strip stays behind the edge of the hedge.
+function meterPair(start,h,front,block,pt,metal,normal){
+  const iron='#58574c',pipe=(s,v,w,H,c=iron,d=.042)=>
+    block(start+s,h+v,front+.126,w,H,d,c,'metal');
+  for(const s of [.067,.568])pipe(s,-.04,.04,.53);
+  for(const v of [.195,.44]){
+    pipe(.319,v,.51,.039);
+    pipe(.307,v-.037,.173,.096,'#396765',.117);
+    pipe(.307,v+.059,.152,.04,'#343e3b',.125);
+    pipe(.486,v+.032,.022,.057);
+    pipe(.486,v+.089,.077,.019,'#806341');
+  }
+  pipe(.067,.49,.029,.38);
+  // A loop of pale hose draped from the riser.
+  const point=(v,r)=>pt(start+.067+r*Math.sin(v),h+.235+r*Math.cos(v),front+.218);
+  let a=point(0,.205),b=point(0,.174);
+  for(let i=1;i<=14;i++){
+    const v=i*Math.PI/7,c=point(v,.205),d=point(v,.174);
+    metal.quad(a,b,d,c,normal,[[0,0],[0,1],[1,1],[1,0]],[.81,.81,.77]);
+    a=c;b=d;
   }
 }

@@ -13,7 +13,7 @@ test('the last villa faces the road and neither track has a parked car or a new 
   for(const row of [...D.items.filter(t=>t[2]===4),...D.bays])
     assert.ok(row[0]!==1616||row[1]!==8604);
   const plants=hupanSouth({D,roads,ground:W.ground,lin:W.lin,box:(m,x,y,z,w,h,d)=>corners.push([x,z,w,d]),
-    cyl(){},solid:(...bounds)=>walls.push(bounds),buf:m=>({quad(...p){if(m==='white')apron.push(p.slice(0,4))}})});
+    cyl(){},solid:(...bounds)=>walls.push(bounds),buf:(m,x)=>({quad(...p){if(m==='white'&&x===164.6)apron.push(p.slice(0,4))}})});
   assert.equal(apron.length,8*3+3+2*12+9);
   const slabs=apron.filter(q=>q[1][2]-q[0][2]<.3&&q[2][0]-q[1][0]>.6);
   assert.equal(slabs.length,27);
@@ -39,4 +39,27 @@ test('the last villa faces the road and neither track has a parked car or a new 
     assert.ok(z+d/2<865.6);
   }
   assert.ok(corners.some(([x,z,w])=>x>180&&z>855&&w>27));
+});
+
+test('both southern globes have a raised hoop and four ribs within the original triangle budget',()=>{
+  const lamps=new Map([[161.27,[]],[167.94,[]]]);
+  hupanSouth({...W,box(){},cyl(){},solid(){},buf:(m,x,z)=>({
+    quad(a,b,c,d,n){
+      if(!lamps.has(x))return;
+      const points=[a,b,c,d].map(([X,Y,Z])=>[X-x,Y-W.ground(x,z),Z-z]);
+      assert.ok(Math.abs(Math.hypot(...n)-1)<1e-6);
+      lamps.get(x).push({m,points});
+    }
+  })});
+  for(const faces of lamps.values()){
+    assert.ok(faces.length*2<=288);
+    const hoop=faces.filter(({m,points:p})=>m==='metal'&&Math.abs(p[0][1]-3.235)<1e-6);
+    assert.equal(hoop.length,12);
+    const ribs=faces.filter(({m,points:p})=>m==='metal'&&Math.abs(p[0][1]-3.13)<1e-6);
+    assert.equal(ribs.length,4);
+    for(const {points:p} of ribs)assert.ok(Math.abs(p[1][1]-3.26)<1e-6);
+    const shell=faces.filter(({m,points:p})=>m==='white'&&p[0][1]>2.9);
+    assert.equal(shell.length,54);
+    assert.ok(shell.every(({points})=>points.every(([x,,z])=>Math.hypot(x,z)<.265)));
+  }
 });

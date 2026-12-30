@@ -79,6 +79,23 @@ for(const table of [exits,opposite])for(const junction of table)if(junction){
 export function advanceBend(o,step,roads,random){
   const i=o.r.i,dir=o.dir,next=o.d+dir*step;
   const junction=(o.side>0?exits:opposite)[i];
+  // At the two continuous ends of the southern curve, preserve any
+  // remaining step instead of handing the walker to the motor router.
+  if(!o.plan&&(i===688||i===698||i===230)){
+    // Only the inside pavement follows the estate boundary here.
+    if(o.side<0&&(i===688&&dir>0&&next>303||i===230&&dir<0&&next<83)){
+      o.dir=-dir;
+      return true;
+    }
+    if(i===688&&next>=o.r.len){
+      o.d=next-o.r.len;o.r=roads[230];return true;
+    }
+    if(next<0){
+      if(i===230){o.r=roads[688];o.d=o.r.len+next}
+      else{o.r=roads[i===688?698:688];o.dir=1;o.side=-o.side;o.d=-next}
+      return true;
+    }
+  }
   if(junction){
     if(!o.plan){
       const list=dir>0?junction.forward:junction.back;

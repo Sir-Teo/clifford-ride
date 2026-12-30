@@ -77,7 +77,7 @@ const westFuhua=[[376,380,lane(5.47)],[539,543,lane(4.98)]];
 const eastFuhua=[[376,380,lane(6.46)],[710,713,lane(6.11)],[744,748,lane(5.53)]];
 export function cquWalk(i,d,side){
   if(i>=694&&i<=697)return side>0?shared:verge;
-  if(d<(i===9?12:86)||d>(i===9?957:966))return;
+  if(d<(i===9?12:side<0?83:0)||d>(i===9?957:966))return;
   // First Street meets the avenue just before the northern parking row.
   if(i===230&&d>952)return d>=956?through:lane(5.7-(d-952)*.075);
   const line=i===9?through:fuhua;

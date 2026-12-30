@@ -7,6 +7,7 @@ import map from '../data/map.json' with {type:'json'};
 import {mapPlans} from '../ride-charts.js';
 import {nurseryParking,nurseryRow} from '../dqu-nursery.js';
 import {nurseryEnds} from '../dqu-nursery-ends.js';
+import {dquDoors} from '../dqu-doors.js';
 import {dquEntrances,dquSiteIndex} from '../dqu-site.js';
 import {dquWalks} from '../dqu-walks.js';
 import {threeStoreyD} from '../dqu-courts.js';
@@ -124,4 +125,19 @@ test('five gaps have clipped beds and solid walls, and the 15 parallel pairs fit
   }
   for(const changed of [{...D,estate:[]},{...D,zones:[]},{...D,roads:D.roads.with(706,null)}])
     assert.equal(nurseryParking(changed),changed);
+});
+
+test('only the west garden of 1178 carries the drying canopy, clear of the door and pavement',()=>{
+  const cells={};
+  for(const dqu of homes)dquDoors([{dqu}],{ground:W.ground,box:()=>{},walls:[],
+    mats:{dquEntry:true},buf:k=>cells[k]??=new W.Buf()});
+  const {P,nv}=cells.cloth;
+  assert.equal(nv,8*4);
+  const {x,z}=homes.find(t=>t.members[0]===1178).door;
+  for(let i=0;i<nv;i++){
+    const [u,y,v]=P.slice(i*3,i*3+3);
+    inside(u,v);
+    assert.ok(u<x-1.42&&u>x-9&&v>z-2.1&&v<z-1.6);
+    assert.ok(y-W.ground(u,v)>1.14);
+  }
 });

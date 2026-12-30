@@ -94,3 +94,34 @@ export function nurseryParking(D){
   const clean=items.filter(([x,z,k])=>k!==2||!nursery.some(([u,v])=>Math.abs(x-u)<36&&Math.abs(z-v)<24));
   return {...D,items:clean,bays,dquCourts:{...D.dquCourts,nursery}};
 }
+
+// Twentieth Street, south garden west of the stair. Keep the arched
+// drying shelter behind the screen and the outer folds above its sill.
+export function dryingGarden(pt,buf,n,u,w,h,line){
+  const cloth=buf('cloth'),metal=buf('metal'),uv=[[0,0],[1,0],[1,1],[0,1]];
+  const a=u-w*.45,b=u+w*.45,steel=[.088,.074,.053];
+  const height=s=>2.73-.19*((s-u)/(b-u))**2;
+  const rail=(s,v,d=line)=>pt(s,height(s)+v,d);
+  for(let i=0;i<8;i++){
+    const l=a+(b-a)*i/8,r=a+(b-a)*(i+1)/8;
+    metal.quad(rail(l,0,.024),rail(r,0,.024),rail(r,0),rail(l,0),[0,-1,0],uv,[.64,.59,.45]);
+    metal.quad(rail(l,0),rail(r,0),rail(r,0,.024),rail(l,0,.024),[0,1,0],uv,[.71,.68,.57]);
+    for(const y of [0,-.203])metal.quad(rail(l,y-.033),rail(r,y-.033),rail(r,y),rail(l,y),n,uv,steel);
+    const v=i%2?-.205:0,t=-.205-v;
+    metal.quad(rail(l,v-.033),rail(r,t-.033),rail(r,t),rail(l,v),n,uv,steel);
+  }
+  for(const [i,c] of [[0,[.59,.023,.083]],[1,[.05,.086,.28]],[2,[.019,.318,.42]],[3,[.084,.03,.075]]]){
+    const s=a+.14+i*.8,x=i===2?.75:0;
+    const p=(d,y)=>pt(s+d,y,line-.24);
+    metal.quad(p(.291,2.224),p(.312,2.224),p(.312,height(s+.312)),p(.291,height(s+.291)),n,uv,steel);
+    cloth.quad(p(.035,1.61),p(.676,1.61),p(.622,2.31),p(0,2.31),n,
+      [[x,0],[x+.25,0],[x+.25,1],[x,1]],c);
+  }
+  for(const [i,c] of [[0,[.55,.028,.069]],[1,[.04,.19,.39]],[2,[.49,.58,.048]],[3,[.71,.37,.019]]]){
+    const s=b+.56+i*.71,y=h+1.74,low=y-.35-(i%2)*.15;
+    const p=(x,H,d)=>pt(s+x,H,line+d);
+    metal.quad(p(0,y,-.06),p(.61,y,-.06),p(.61,y,.066),p(0,y,.066),[0,1,0],uv,c);
+    cloth.quad(p(.016,low,.111),p(.64,low,.111),p(.61,y,.066),p(0,y,.066),n,
+      [[.536,.1],[.711,.1],[.711,.9],[.536,.9]],c);
+  }
+}

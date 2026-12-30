@@ -1,3 +1,6 @@
+import {courtLink,linkPoint} from '../court-link.js';
+import {lakeFootway} from '../lake-footways.js';
+import {eastApproachWalk} from '../east-approach-walk.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
@@ -27,7 +30,9 @@ function position(i,d,side){
   if(i===78)return eastArmLane(r,d,1,side,true).slice(0,2);
   if(i===479)return entryLane(r,d,1,side,true).slice(0,2);
   const [x,z,u,v]=W.at(r,d);
-  const line=i===6?luyiWestWalk(d,side):i===85?rowWalk(i):
+  const link=courtLink(i,d,side);
+  if(link)return linkPoint(r,d,side,[x,z,u,v],link,W.roads);
+  const line=i===5?lakeFootway(r,d,side,z):i===705?eastApproachWalk(i,d,side):i===6?luyiWestWalk(d,side):i===85?rowWalk(i):
     i===67?westApproachWalk(i,d,side):i===7||i===8?northAvenueWalk(i,d):
     i===647?hujingWalk(d,side):i===17?southAvenueWalk(i,d):i===622?lakeWestApproach(d,side):
     i===192?academyWalk(d,side):
@@ -50,9 +55,9 @@ for(const i of [68,90,447,574])test('road '+i+' wraps only along its own edge',(
   }
 });
 
-test('all 339 approaches match the actual walking line and preserve crossing plans',()=>{
-  assert.equal(courtTurns.length,339);
-  assert.equal(new Set(courtTurns.map(([i,d,,,,,side=1])=>[i,d,side].join())).size,339);
+test('all 353 approaches match the actual walking line and preserve crossing plans',()=>{
+  assert.equal(courtTurns.length,353);
+  assert.equal(new Set(courtTurns.map(([i,d,,,,,side=1])=>[i,d,side].join())).size,353);
   for(const [i,d,j,t,out,edge,side=1] of courtTurns){
     const [x,z]=position(i,d,side),[X,Z]=position(j,t,edge);
     assert.ok(Math.hypot(x-X,z-Z)<.02,[i,j,edge,x-X,z-Z].join());
@@ -115,7 +120,7 @@ test('each split street approach reaches its own pavement or turns back without 
       const k=parts.findIndex(([a])=>a===start);
       const lower=k?(parts[k-1][1]+start)/2:0;
       const upper=k+1<parts.length?(end+parts[k+1][0])/2:r.len;
-      for(let tick=0;tick<6000;tick++){
+      for(let tick=0;tick<9000;tick++){
         const [x,z]=position(r.i,o.d,o.side);
         if(!advanceBend(o,.071,W.roads,()=>1))o.d+=o.dir*.071;
         const [X,Z]=position(o.r.i,o.d,o.side);
@@ -128,7 +133,7 @@ test('each split street approach reaches its own pavement or turns back without 
       runs++;
     }
   }
-  assert.equal(runs,260);
+  assert.equal(runs,280);
 });
 test('terrace walking runs and paired visitors keep both feet inside Clifford',()=>{
   for(const [id,parts] of Object.entries(streetRuns)){
@@ -158,4 +163,44 @@ test('both pavements stay continuous at every vertex on the three curved approac
     }
   }
   assert.ok(count>=150);
+});
+
+test('the southern curve carries the unused part of a step onto the matching pavement',()=>{
+  for(const [i,d,dir,j,t,newDir] of [
+    [230,.02,-1,688,W.roads[688].len-.05,-1],
+    [688,W.roads[688].len-.02,1,230,.05,1],
+    [698,.02,-1,688,.05,1],[688,.02,-1,698,.05,1]
+  ])for(const side of [-1,1]){
+    if(side<0&&(i===230||j===230))continue;
+    const o={r:W.roads[i],d,dir,side};
+    assert.ok(advanceBend(o,.07,W.roads,()=>0));
+    assert.equal(o.r.i,j);
+    assert.equal(o.dir,newDir);
+    assert.equal(o.side,side*dir*newDir);
+    assert.ok(Math.abs(o.d-t)<1e-9);
+    const [x,z]=position(i,d,side),[X,Z]=position(j,t,o.side);
+    assert.ok(Math.hypot(X-x,Z-z)<.1);
+  }
+});
+
+test('the connector keeps both pavements in Clifford and clear of the vehicle lane',()=>{
+  const r=W.roads[688];
+  for(const side of [-1,1]){
+    let last;
+    for(let d=0;d<=(side<0?303:r.len);d+=.05){
+      const [x,z]=position(688,d,side),[a,b,u,v]=W.at(r,d);
+      assert.ok(((z-b)*u-(x-a)*v)*side>r.w/2+.5);
+      if(last)assert.ok(Math.hypot(x-last[0],z-last[1])<.08);
+      for(const t of [-.42,.42])assert.ok(W.inside(estate,x+t*u,z+t*v));
+      last=[x,z];
+    }
+  }
+});
+
+test('the outside pavement turns back before the boundary in both directions',()=>{
+  for(const [i,d,dir] of [[230,83.01,-1],[688,302.99,1]]){
+    const o={r:W.roads[i],d,dir,side:-1};
+    assert.ok(advanceBend(o,.06,W.roads,()=>0));
+    assert.deepEqual([o.r.i,o.d,o.side,o.dir],[i,d,-1,-dir]);
+  }
 });

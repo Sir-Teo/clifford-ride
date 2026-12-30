@@ -54,14 +54,41 @@ export function hupanSouth(W){
   for(const x of [161.27,167.94]){
     const z=x<164?864.18:861.68,y=ground(x,z);
     solid(x,z,.36,.36);
-    cyl('plain',x,y-.05,z,.24,.2,'#b0997b',8);
-    cyl('metal',x,y+.15,z,.16,.49,iron,8,.11);
-    cyl('metal',x,y+.64,z,.071,2.15,iron,8,.045);
-    cyl('metal',x,y+2.78,z,.08,.17,iron,8,.18);
-    cyl('white',x,y+2.94,z,.14,.21,trim,10,.262);
-    cyl('white',x,y+3.15,z,.262,.21,trim,10,.14);
-    cyl('metal',x,y+3.14,z,.27,.026,iron,10);
-    cyl('metal',x,y+3.35,z,.16,.06,iron,10,.04);
+    // The dark ribs support a hoop above the widest part of the glass.
+    // Share the outline between adjacent bands without internal caps.
+    const frame=buf('metal',x,z),glass=buf('white',x,z);
+    let h=-.05,r=.235;
+    function band(H,R,c=iron,n=8){
+      const batch=c===iron?frame:glass,color=lin(c);
+      const a=2*Math.PI/n,s=(r-R)/(H-h),length=Math.hypot(1,s);
+      const p=(i,h,r)=>[x+Math.cos(i*a)*r,y+h,z+Math.sin(i*a)*r];
+      for(let i=0;i<n;i+=R?1:2){
+        const t=(i+(R ? .5 : 1))*a;
+        const normal=[Math.cos(t)/length,s/length,Math.sin(t)/length];
+        batch.quad(p(i,h,r),p(i,H,R),R?p(i+1,H,R):p(i+2,h,r),p(i+1,h,r),normal,uv,color);
+      }
+      h=H;r=R;
+    }
+    band(.17,.235,'#b0997b');
+    band(.21,.196);
+    band(.32,.158);
+    band(.89,.145);
+    band(.96,.062);
+    band(2.82,.05);
+    band(2.91,.135);
+    band(2.99,.217,trim,12);
+    band(3.13,.264,trim,12);
+    band(3.235,.255,trim,12);
+    band(3.26,.255,iron,12);
+    band(3.355,.178,trim,12);
+    band(3.41,0,trim,12);
+    for(let i=0;i<4;i++){
+      const a=i*Math.PI/2,u=Math.cos(a),v=Math.sin(a);
+      const p=(h,r,w)=>[x+u*r-v*w,y+h,z+v*r+u*w];
+      for(const [h,r,H,R] of [[2.89,.136,2.99,.23],[2.99,.23,3.13,.275],[3.13,.275,3.26,.263]]){
+        frame.quad(p(h,r,-.018),p(H,R,-.018),p(H,R,.018),p(h,r,.018),[u,0,v],uv,lin(iron));
+      }
+    }
   }
   // Hydrant on the east bank behind the kerb.
   const x=169.28,z=863.75,y=ground(x,z),red='#ad3327';

@@ -1,3 +1,4 @@
+import {courtLink,linkPoint} from './court-link.js';
 import {courtWalk,sharedRows,streetRuns} from './court-walk.js';
 import {lane498Walk,rowWalk,rowSide} from './lane498-walk.js';
 import {bendWalk,advanceBend,gardenLane} from './bend-walk.js';
@@ -355,6 +356,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
           else o.dir=1;
         }
         if(id===21)o.side=-1;
+        if(id===688&&o.d>303||id===230&&o.d<83)o.side=1;
         if(sharedRows[id])o.side=sharedRows[id].side;
         if(id===619)o.side=1;
         if(id>=482&&id<=497)o.side=rowSide(id)||o.side;
@@ -379,7 +381,9 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const hillside=!o.rider&&o.r.i===48&&o.side<0&&o.d>=35&&o.d<=99&&W.D?.innerFuning&&!o.cross&&!o.plan;
       const lane=hillside?hillWalk(o.d,o.dir):inner?insidePoint(tianhu,o.d,o.dir):split?.(o.r,o.d,o.dir,o.rider?o.dir:o.side,!o.rider);
       const tx=lane?lane[2]:a[2]*o.dir,tz=lane?lane[3]:a[3]*o.dir,sd=o.rider?1:o.side*o.dir;
-      const footway=!o.rider&&!o.cross&&!o.plan&&(
+      const walking=!o.rider&&!o.cross&&!o.plan;
+      const link=walking&&courtLink(o.r.i,o.d,o.side);
+      const footway=link||walking&&(
         (o.r.i===14||o.r.i===119||o.r.i===120)&&bendWalk(o.r.i,o.d,o.side)||
         (o.r.i===457||o.r.i===458)&&channelWalk(o.r.i,o.d,o.side)||
         (o.r.i===268||o.r.i===705)&&eastApproachWalk(o.r.i,o.d,o.side)||
@@ -423,7 +427,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         const along=kerbShift(o.r,o.d,o.side*footway.offset);
         X+=a[2]*along;Z+=a[3]*along;
       }
-      if(lane){X=lane[0];Z=lane[1]}
+      if(link)[X,Z]=linkPoint(o.r,o.d,o.side,a,link,W.roads);
+      else if(lane){X=lane[0];Z=lane[1]}
       else if(o.cross?.far){
         X=o.cross.x-o.cross.tz*o.cross.offset;Z=o.cross.z+o.cross.tx*o.cross.offset;
       }
@@ -434,7 +439,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         X+=v*(tx*.42-tz*offset);
         Z+=v*(tz*.42+tx*offset);
         o.h=Math.atan2(tx*.42-tz*offset,tz*.42+tx*offset)+(v>0?PI:0);
-      }else if(o.rider||!o.r.s)[X,Z]=dodge(X,Z,tx,tz,a[0],a[1],o.rider?1.75:1.5);
+      }else if(o.rider||!o.r.s||link)[X,Z]=dodge(X,Z,tx,tz,a[0],a[1],o.rider?1.75:1.5,6.5,!!link);
       if(terminal&&!o.rider&&!o.cross){
         const shift=stationWalk(o.r.i,X,Z);
         X-=a[3]*shift;Z+=a[2]*shift;

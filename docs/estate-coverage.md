@@ -1037,8 +1037,11 @@ At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obs
 * The [86 additional turns](bend-walk.md#福临路-and-福宁路) close the gap at 七街 and keep each end of a split street on its own side of the avenue. Desktop Chromium and mobile WebKit each passed a continuous 4,396.23 m walk and 100 [D区 parking departures](../tests/dqu-departures.cjs). Eight departures needed a preliminary manoeuvre in each browser.
 * Compare the [arched gate](fulin-road.md#the-carriage-gate-at-seventh-street), [spiral slide](funing-garden.md#the-spiral-from-十七街) and [paired drain](funing-road.md#drain-and-speed-strip-at-the-parking-lane) with their May 2017 views. Draw calls held steady at all three viewpoints. The packed app grew 2,115 bytes under default gzip compression from e607363.
 
-## Next checks at the D区 parking rows and 湖畔豪庭
+## D区 parking rows and 湖畔豪庭
 
-* On 福华二十街 (707) the negative side cleared 2.38 m, but a car at (867.9, 135) obstructed the positive side near the first turn. On the eastern section of 福华十七街 (708) the positive side cleared 2.60 m. Check the opposite side against the car at (1195.5, −8.4). A line 1.04 m across the centre cleared the parked vehicles on both streets. Test moving traffic and both ends before using it.
-* Road 688 links 福临路 and 福华路. A 3.20 m offset passed the static clearance check on either side. Verify the bends and the estate boundary. No local street name is attached to this segment in the road export.
-* On 豪景西路 (10) the positive side cleared 2.60 m. The negative side still has an obstruction at 17.4–23.9 m. A parked car at (162.9, 849.5) occupies that stretch. Check the route around its doors and return to the pavement before the next entrance.
+* The [southern curve and parking rows](bend-walk.md#southern-curve-and-parking-rows) gained 14 side street turns and a continuous inside pavement. The outside path turns back on both sides of the estate boundary. Each browser passed 1,876 moving pedestrian trips and 100 D区 parking departures. The player can re-park a car on 二十街 and walkers move around it.
+* The May 2017 details include [十八街 water fittings](dqu-courts.md#water-fittings-west-of-the-gate), [a drying shelter and towels](dqu-nursery.md#drying-shelter-on-twentieth-street) and [globe lamp frames](hupan.md#globe-lamps-at-the-south-fork). The packed application grew by 2,156 bytes with default gzip compression from 08d78ed.
+
+## Next checks at 福怡路 and the estate edges
+
+* The [295-road placement screen](estate-pavements.md) lists the remaining collision and boundary flags. Prioritize the two outer pavements of 福怡路 and the side streets at its crossings. Confirm the start of the Wonderland frontage and the turn back inside the hospital junction. Keep all additions inside Clifford.
