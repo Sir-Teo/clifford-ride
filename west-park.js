@@ -25,9 +25,10 @@ function cladding(paving){
     const row=j>>3,x=(i+8*(row%2))%16;
     const grain=((i*251+j*61+i*j*31)%19)-9;
     const grass=(i%16-7.5)**2+(j%16-7.5)**2<30;
+    // Broken horizontal stone courses on the dark wall above the bays.
     const joint=!x||!(j%8);
     const light=(paving?(grass?84:i%16===0||j%16===0?158:217):
-      joint?242:164+((x-i+row*13+128)%33))+grain;
+      joint?135:168+((x-i+row*13+128)%25)+(j%2?14:-9))+grain;
     bytes[k++]=light;
     bytes[k++]=light+(paving&&grass?12:0);
     bytes[k++]=light-(paving&&grass?23:0);
@@ -49,7 +50,7 @@ export const westPaver=()=>cladding(true);
 
 // The lower walls and columns are physical. The outer glass envelope
 // overhangs the parking strip and is visible on the map one storey up.
-export function westPark({ground,buf,lin,box,solid,tops,mats}){
+export function westPark({ground,buf,lin,box,solid,tops,mats,fits}){
   mats.westBrick=cladding(false);
   mats.westPaver=westPaver();
   const roofs=westParkRoofs(ground),items=[],bays=[];
@@ -114,14 +115,24 @@ export function westPark({ground,buf,lin,box,solid,tops,mats}){
         }
         for(let k=begin;k<end;k++){
           const L=-b+bay*k,R=L+bay,m=(L+R)/2,q=i*13+k+(side>0?4:0);
-          face(side,u,L+.15,R-.15,deck+.48,3.04,'westBrick','#716e6d',9,4);
+          face(side,u,L+.15,R-.15,deck+.48,3.04,'westBrick','#716e6d',7,6);
           face(side,u,L+.21,R-.21,deck+3.58,6.32,'solarium',glass[q%5],2,2);
           // Deep cream mullions separate the office fronts. Carry every
           // second one through the charcoal brick sill to the lintel.
           block(u,deck+.42,L+.14,.35,9.58,.36,trim,'plain');
           if(k===count-1)block(u,deck+.42,R-.14,.35,9.58,.36,trim,'plain');
           block(u,deck+3.47,m,.23,.11,bay-.2,'#222d35','metal');
-          if(q%3===1){
+          // The east wall on 1019 and west wall on 1017 carry mixed
+          // condenser banks above the parking. Reuse nearby fittings,
+          // whose angle is the outward normal measured from world +Z.
+          if(q%3===1&&((i===7&&side<0)||(i===8&&side>0))){
+            const pair=k%2!==0,angle=yaw+side*Math.PI/2;
+            for(const off of pair?[-.68,.68]:[-1.17,0,1.17]){
+              const scale=off===0?1.48:1;
+              fits.push([3,X(u,m+off),deck+.56+.35*scale,Z(u,m+off),angle,1,scale,
+                off<0?[.74,.76,.74]:[.94,.92,.88]]);
+            }
+          }else if(q%3===1){
             // Side by side condenser boxes on a projecting steel tray.
             block(u+side*.29,deck+.63,m,.72,.09,2.15,'#4c504c','metal');
             for(const off of [-.48,.48]){

@@ -10,8 +10,8 @@ import map from '../data/map.json' with {type:'json'};
 W.setData(data);
 W.prepRoads();
 const {nearRoad}=roadIndex(W.roads);
-const buffers={},tops=[],mats={},solids=[],boxes=[];
-const {items,lift}=westPark({...W,tops,mats,buf:k=>buffers[k]??=new W.Buf(),
+const buffers={},tops=[],mats={},solids=[],boxes=[],fits=[];
+const {items,lift}=westPark({...W,tops,mats,fits,buf:k=>buffers[k]??=new W.Buf(),
   box:(...b)=>boxes.push(b),solid:(...s)=>solids.push(s)});
 const cars=items.filter(t=>t.k===4);
 const outside=(x,z,[cx,cz,w,d,yaw],margin=0)=>{
@@ -88,4 +88,29 @@ test('the bike rests on both sloping triangles of every parking pad',()=>{
     assert(Math.abs(lift(x,z)+W.ground(x,z)-mean(1))<.0001);
   }
   for(const r of W.roads.slice(1015,1028))for(const [x,z] of r.p)assert.equal(lift(x,z),0);
+});
+
+test('the two return lanes have outward-facing condenser banks clear of cars',()=>{
+  assert.equal(fits.length,20);
+  const groups=new Map();
+  for(const [kind,x,y,z,a,w,h] of fits){
+    assert.equal(kind,3);
+    const row=a<0?7:8,side=a<0?-1:1;
+    const [X,Z,width,length,yaw]=westParkPlan[row];
+    const u=(x-X)*Math.cos(yaw)-(z-Z)*Math.sin(yaw);
+    const v=(x-X)*Math.sin(yaw)+(z-Z)*Math.cos(yaw);
+    assert.ok(Math.abs(u-side*width/2)<1e-5);
+    assert.ok(Math.abs(a-yaw-side*Math.PI/2)<1e-6);
+    assert.ok(y-.35*h>W.ground(x,z)+3.3&&w===1);
+    const bay=Math.floor((v/length+.5)*Math.round(length/8));
+    const key=row+'-'+bay;
+    if(!groups.has(key))groups.set(key,[]);
+    groups.get(key).push([v,h]);
+  }
+  assert.equal(groups.size,8);
+  for(const group of groups.values()){
+    assert.ok(group.length===2||group.length===3);
+    for(let i=1;i<group.length;i++)assert.ok(group[i][0]-group[i-1][0]>.85);
+    if(group.length===3)assert.ok(group[1][1]>group[0][1]);
+  }
 });

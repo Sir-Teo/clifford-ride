@@ -72,3 +72,14 @@ test('Interior parking faces the diagonal drive and leaves the garden planting c
     for(const t of plants)assert.ok(Math.hypot(x-t.x,z-t.z)>3);
   }
 });
+
+test('six tapered planter lips stay on grass and leave the striped drive clear',()=>{
+  const pots=parts.filter(([, , ,w,h,d])=>w===.66&&h===.066&&d===.66);
+  assert.equal(pots.length,6);
+  for(const [x,y,z] of pots){
+    assert.ok(Math.abs(y-W.ground(x,z)-.95)<.001);
+    assert.ok(Math.abs(x+612.4)>7.2+.33);
+    assert.ok(plants.some(p=>p.k===2&&p.x===x&&p.z===z&&p.lift>=1));
+    assert.ok(walls.some(([a,b,c,d])=>a<x&&c>x&&b===z&&d===z));
+  }
+});

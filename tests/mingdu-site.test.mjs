@@ -38,7 +38,13 @@ test('Two distinct gate lintels and open inbound lane lead to the courtyard',()=
     buf:m=>({quad:(...args)=>{if(m==='pave')paving.push(args.slice(0,4))}})});
   assert.equal(canopyLamps.length,10);
   assert.ok(canopyLamps.every(l=>l.h>2.4&&l.h<10));
-  assert.equal(signs.length,3);
+  assert.equal(signs.length,4);
+  const street=signs[3];
+  assert.deepEqual(street.name,['名杰街','Celebrity Street']);
+  assert.ok(street.x< -619.6&&street.z< -209&&street.z> -220&&street.angle===0);
+  assert.ok(street.y-W.ground(street.x,street.z)>1.8);
+  const pole=solids.find(([x,z])=>x<street.x&&Math.abs(z-street.z)<.05);
+  assert.ok(pole&&pole[0]+.9< -619.6);
   assert.deepEqual(signs[2].name,['请勿停车','违者锁车']);
   assert.ok(Math.abs(signs[2].x+607.2)>2);
   const trees=mingduGatePlants().filter(t=>t.k===0);

@@ -13,3 +13,11 @@ The covered lengths of 3.64 m, clear widths of 3.24 m, arch profiles, tile size 
 ## Checks
 
 `node --test tests/hupan-*.test.mjs tests/compact-{hupan,blocks,frontages}.test.mjs tests/lakeview-*.test.mjs` covers arch clearance, floor heights, window stacks, thresholds and geometry costs. Return walks through both pairs in Chromium and 390 × 844 touch WebKit covered 472.71 m each. Maximum height change was 11.72 cm. The paths now use 17,800 triangles, up 240. Compact returns add 240 more triangles, bringing the entire compact frontage test to 348,456 vertices. Both changes reuse existing materials and add about 1.37 kB compressed.
+
+## Taller corners on the west approaches
+
+On 3 May 2017 the [southern approach to 719](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705030934583999B&from=PC) shows a substantial square tiled pier and the white screen beyond. Compare the [other face from the north](https://mapsv0.bdimg.com/?qt=pdata&pos=3_2&z=5&sid=09004800011705030934597509B&from=PC) and [upper edge](https://mapsv0.bdimg.com/?qt=pdata&pos=1_1&z=4&sid=09004800011705030934597509B&from=PC). Two projecting bands finish the pier above the wall. At [715](https://mapsv0.bdimg.com/?qt=pdata&pos=3_1&z=5&sid=09004800011705030935443049B&from=PC) dense foliage partly covers a similar corner. The game repeats the southern profile on both sides of both paths. The 66 cm shaft, 80 cm cap, height and gradual change in wall height over the first 12 m are estimates.
+
+The four [piers](../hupan-paths.js) remain within the planted strips. Their contact follows the three exposed sides. The caps leave at least 70 cm to the edge of the tiled paving. Reusing the wall materials added 96 triangles for a path estimate of 17,896.
+
+Run `node tests/hupan-arches.cjs` against the local source server. The two return walks start separately, once per arch. Together they cover 173.47 m between the west approach and 豪景西路. The [geometry checks](../tests/hupan-paths.test.mjs) also cover the cap widths, bearing heights and return walls.

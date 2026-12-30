@@ -281,11 +281,42 @@ export function clearFindSlots(props,surf){
     [-237.45,-243.6,-243.45,-237.35,0],
     [-319.32,-452.75,-325.57,-452.75,PI/2],
     [-268.66,-251.09,-268.41,-256.34,0],
-    [537.65,857.71,535.9,852.22,0]
+    [537.65,857.71,535.9,852.22,0],
+    // Street widening left both games of mahjong and several smaller
+    // scenes in the paved lanes. Use the adjoining gaps in the rows.
+    [-.63,-213.39,-34.38,-208.64,PI],
+    [-318.22,56.04,-322.22,52.79,PI/2],
+    [-23.82,-113.97,-26.07,-108.97,PI],
+    [-24.94,-113.97,-26.19,-108.97,PI],
+    [-76.27,-247.03,-83.52,-243.28,PI],
+    [-318.22,-160.2,-324.72,-160.45,PI/2],
+    [-309.92,-79.73,-306.42,-80.23,-PI/2],
+    [-310.08,-121.82,-306.58,-121.82,-PI/2],
+    [-317.8,-46.62,-324.3,-49.12,PI/2],
+    [-45.5,-15.55,-42.25,-11.55,PI]
   ];
   for(const [x,z,X,Z,a] of moves){
     const p=props.find(q=>Math.abs(q.x-x)<.05&&Math.abs(q.z-z)<.05);
     if(p)gardenHome(p,surf,X,Z,a);
+  }
+}
+
+export function fitStreetScenes(list,ground,measure){
+  const props=list.filter(p=>p.home);
+  // Five samples give the centre height and two local slopes. Avoid
+  // pitching a stool off a kerb when its footprint spans two levels.
+  const supports=[];
+  for(const {x,z} of props)supports.push({x,z},{x:x-.25,z},{x:x+.25,z},{x,z:z-.25},{x,z:z+.25});
+  const heights=measure(supports);
+  for(let i=0;i<props.length;i++){
+    const p=props[i],j=5*i;
+    // The fishing terrace sits above the street sampling window.
+    if(Math.abs(p.home[1]-ground(p.x,p.z))>.5)continue;
+    const h=heights[j],a=p.home[3],s=Math.sin(a),c=Math.cos(a);
+    const slope=k=>Math.abs(heights[j+k]-heights[j+k+1])<.06?2*(heights[j+k+1]-heights[j+k]):0;
+    const dx=slope(1),dz=slope(3);
+    p.home[1]=p.m.position.y=h+.003;
+    p.m.rotation.set(-Math.atan(dx*s+dz*c),a,Math.atan(dx*c-dz*s),'YXZ');
   }
 }
 

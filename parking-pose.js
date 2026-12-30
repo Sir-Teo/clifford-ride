@@ -67,14 +67,20 @@ export function parkingHeights(X,Z,scene,mats,ground,maxRise=.5){
   return Y;
 }
 
-export function poseParkedCars({a,m},cars,scene,mats,ground,scooters=null,simple=false){
+export function poseParkedCars({a,m},cars,scene,mats,ground,scooters=null,simple=false,supports=[]){
   const models=cars.map(([body])=>footprint(body));
   // Only tagged simple models need a fit. Sample their contacts in
   // the existing triangle pass without scanning the streets twice.
   const slots=[];
   if(simple&&scooters)for(let i=0;i<scooters.a.length;i++)if(scooters.a[i].fitTyres)slots.push(i);
   const offset=4*a.length,count=simple?slots.length:scooters?.a.length??0;
-  const X=new Float64Array(offset+2*count),Z=new Float64Array(X.length);
+  // Append other street contacts after the tyre slots. The surface
+  // batches release their CPU geometry after the first render.
+  const end=offset+2*count;
+  const X=new Float64Array(end+supports.length),Z=new Float64Array(X.length);
+  for(let i=0;i<supports.length;i++){
+    X[end+i]=supports[i].x;Z[end+i]=supports[i].z;
+  }
   // The near scan has a flat front contact and a rear tyre that stops
   // 27 mm above it. Include both samples in the car surface pass.
   const frontZ=simple?.62:.662,rearZ=simple?-.56:-.570,rearY=simple?0:.0271;
@@ -134,4 +140,5 @@ export function poseParkedCars({a,m},cars,scene,mats,ground,scooters=null,simple
     m[j+10]=c*fwd;
     m[j+13]=(fl+fr+rl+rr)*.25-dz*(front+rear)*.5;
   }
+  if(supports.length)return Y.subarray(end);
 }

@@ -24,7 +24,7 @@ for(const f of [1,-1])for(let group=0;group<5;group++){
 }
 
 test('five passages per side have paired collision walls, stone bases, piers and clipped hedges',()=>{
-  assert.equal(walls.length,20+2*6); // long walls plus returns on two arches
+  assert.equal(walls.length,20+2*6+4*3); // long walls, arch returns and four outer piers
   assert.ok(mats.hupanStone.map.isDataTexture);
   for(const {a,b,north,south} of gaps){
     for(const [s,z] of [[a,north],[b,south]]){
@@ -127,4 +127,22 @@ test('the saddle follows both faces of every cross path through its turns and ap
   }
   assert.equal(floor(164.38,607.7),undefined);
   assert.equal(floor(145,641),undefined);
+});
+
+test('the four western gateposts have stepped caps clear of the tiled walk',()=>{
+  const piers=boxes.filter(b=>b.w===.66&&b.d===.66);
+  assert.equal(piers.length,4);
+  for(const {a,north,south,sections} of gaps.filter(g=>g.f>0&&[0,3].includes(g.a.group))){
+    for(const [edge,sign] of [[north,1],[south,-1]]){
+      const p=piers.find(b=>b.z===edge+.41*sign);
+      assert.ok(p&&p.x>a.outer&&p.h>4);
+      const caps=boxes.filter(b=>b.x===p.x&&b.z===p.z&&b.m==='white');
+      assert.equal(caps.length,2);
+      near(caps[0].y,p.y+p.h);
+      near(caps[1].y,caps[0].y+caps[0].h);
+      assert.ok(p.w<caps[0].w&&caps[0].w<caps[1].w);
+      for(const [,,z] of sections[0].p)assert.ok(sign*(z-p.z)>caps[1].d/2+.7);
+      assert.ok(walls.some(([x,z,X,Z])=>x<p.x&&X>p.x&&z===Z&&z===p.z+.33*sign));
+    }
+  }
 });

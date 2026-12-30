@@ -35,3 +35,13 @@ The following Baidu panoramas date to 4 November 2019.
 [s19]: https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/29260/19/227759/427172
 [m25]: https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2026_r12/MapServer/4/query?geometry=113.314018%2C22.969457&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false&f=json
 [m19]: https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2020_r16/MapServer/4/query?geometry=113.314018%2C22.969457&geometryType=esriGeometryPoint&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=false&f=json
+
+## Looking up from the service lanes
+
+[Look east over the cars on 1019](../index.html#survey/-750.7/-500.72/75.62/20/66/1.7). The [near view](https://mapsv0.bdimg.com/?qt=pdata&pos=1_7&z=4&sid=09004800121911041501370858V&from=PC) shows round fan grilles, short steel supports and a tall unit between lower cabinets. The [opposite edge of the panorama](https://mapsv0.bdimg.com/?qt=pdata&pos=1_0&z=4&sid=09004800121911041501370858V&from=PC) continues the narrow horizontal masonry courses. Compare the [next lane](https://mapsv0.bdimg.com/?qt=pdata&pos=1_5&z=4&sid=09004800121911041502379958V&from=PC) with two units side by side. Both cameras date to 4 November 2019.
+
+Using the [local projection](estate-north-gaps.md), the camera centres fall near (−748, −506) and (−685, −517). The model puts the banks along the facing walls of rows 7 and 8. The exact bays, cabinet spacing and repetition of the pairs and trios are estimates.
+
+The twenty units reuse the existing nearby condenser model. Removing eight static trays, sixteen boxes and their front panels saves 320 static triangles. Each visible close unit adds 186 triangles per pass. At (−756.46, −523.21) facing east with shadows refreshed, desktop draw calls rose from 1,757 to 1,759 and triangles from 5,694,258 to 5,699,198. The masonry still uses the same 64 px texture allocation.
+
+[The walk](../tests/west-park-walk.cjs) follows lanes 1019, 1015 and 1017 between the two views, then retraces the route. Desktop Chromium and touch WebKit each completed 522.12 m with a maximum step of 2.84 cm and no WebGL errors.

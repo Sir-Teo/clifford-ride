@@ -431,7 +431,7 @@ import {fuhuaLighting} from './fuhua-light.js';
 import {fuhuaTrees,fuhuaWalk} from './fuhua-courts.js';
 import {inFuhuaVerge} from './fuhua-verge.js';
 import {streetLighting} from './street-lighting.js';
-import {makeFinds} from './finds.js';
+import {makeFinds,fitStreetScenes} from './finds.js';
 import {treeModels,litterModels,lampModel,distantLamp,carLow,parkedCarSilhouette,busModel,wind,carLight} from './models.js';
 import {shower,showerLight,rainClouds} from './showers.js';
 import {rainField} from './rain-field.js';
@@ -1752,10 +1752,11 @@ function overheadCars(cars,x,z,limit,radiusSq){
   if(count>limit)order.sort((a,b)=>carRange[a]-carRange[b]);
   return order;
 }
+const finds=makeFinds({S,W,surf,LM:{inBld,roadGap},items,nearRoad,rideable,note});
 // Fit parked cars once, before splitting the same matrices across all LODs.
 {
   const o=by[4];
-  poseParkedCars(o,CARS.cars,S,W.mats,tyreBed,by[5],!CARS.trim);
+  fitStreetScenes(finds.list,ground,points=>poseParkedCars(o,CARS.cars,S,W.mats,tyreBed,by[5],!CARS.trim,points));
   // The fitted covers follow two different body profiles. Leave the
   // fallback proxies bare when the detailed vehicle pack is unavailable.
   const cover=fittedCovers(W);
@@ -1987,6 +1988,7 @@ function traffic(dt,x,z){for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batc
 const emptyContacts=[];
 const blocked=(x,z)=>{if(D.fuyi&&atFuyiBed(x,z))return true;for(const p of bldH.get(x,z,emptyContacts))if(W.inside(p,x,z))return true;return false};
 const sites=crossingSites(W.roads,blocked,thingH,roadH);
+performance.mark('L-life');
 const life=makeLife({sites,S,compact,camera:cam,sunDirection:sdir,touch:reduced,W,lift,advance,dodge,surf,veh,blocked,scoot:CARS,gates:GATES});
 // street signs at junctions
 const doSigns=streetSigns(S,W.roads,roadH,localStreetName,compact);
@@ -3443,8 +3445,7 @@ function renderWorld(){
     hemi.groundColor.copy(streetBounce);hemi.color.copy(wingSkyBackup);hemi.intensity=power;
   }
 }
-// ---------- things to find
-let finds=null;
+// ---------- discovery sounds
 function note(f,at,len,v,type){if(!AC||!snd||AC.state!=='running')return;const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(type==='sine')o.frequency.linearRampToValueAtTime(f*1.12,t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,v),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(AC.destination);o.start(t);o.stop(t+len+.02)}
 function tick(dt,elapsed=dt){
   if(panPlaying)seekPan(panSeconds+elapsed);
@@ -3624,7 +3625,7 @@ function tick(dt,elapsed=dt){
 const initialTime=new URLSearchParams(location.search).get('time')==='night'||
   (mall&&location.hash==='#eastbridge')?2:0;
 size();words();setTime(initialTime);snap();
-performance.mark('L-life');finds=makeFinds({S,W,surf,LM:{inBld,roadGap},items,nearRoad,rideable,note});performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.assign(player,{x:d.x,z:d.z,h:d.h,y:d.y??0,tunnel:d.tunnel&&W.tunnel?.nearest(d.x,d.z)});placed=true;afternoon=!!door&&schoolWeight(player.x,player.z)>.5;setTime(d.time|0);snap();mode='ride'}
+performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.assign(player,{x:d.x,z:d.z,h:d.h,y:d.y??0,tunnel:d.tunnel&&W.tunnel?.nearest(d.x,d.z)});placed=true;afternoon=!!door&&schoolWeight(player.x,player.z)>.5;setTime(d.time|0);snap();mode='ride'}
   if(roomStart){
     mode='ride';placed=true;
     const [i,j]=roomStart;

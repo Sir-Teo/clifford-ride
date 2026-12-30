@@ -222,7 +222,7 @@ function moonCourt({ground,box,walls,cyl,bar,flat,face}){
   for(const u of [-2.18,2.18])rail(court(u,14.4),court(u,25),level,stairHeight(steps,ground));
 }
 
-function grounds({ground,box,cyl,strip,walls}){
+function grounds({ground,box,cyl,strip,walls,face}){
   for(const [i,[a,b,w]] of paths.entries())
     strip(a,b,w,.092+.0027*(i%7),w>2?'#c6c3b9':'#ddc9ac');
   for(const q of pads)strip(mix(q[0],q[3],.5),mix(q[1],q[2],.5),2.94,.104,'#b0a998');
@@ -241,8 +241,15 @@ function grounds({ground,box,cyl,strip,walls}){
   }
   for(const [x,z] of pots){
     const y=ground(x,z);
-    cyl('plain',x,y-.085,z,.245,1.035,'#393635',8,.41);
-    cyl('white',x,y+.95,z,.432,.066,'#272724',8);
+    // Four tapered faces, with the low end below grade. The dark lip
+    // doubles as the soil plane beneath the clipped shrub.
+    const f=frame([x,z],[1,0]),base=rect(f,0,0,.218,.218),rim=rect(f,0,0,.316,.316);
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4,[u,v]=unit(base[i],base[j]);
+      face([base[j],base[i],rim[i],rim[j]],[y-.085,y-.085,y+.96,y+.96],
+        '#2e302c','plain',[v,.094,-u]);
+    }
+    box('plain',x,y+.95,z,.66,.066,.66,'#232522');
     walls.push([x-.31,z,x+.31,z]);
   }
   for(const [x,z] of lamps){

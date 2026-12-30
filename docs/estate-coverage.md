@@ -527,3 +527,20 @@ The fictional street scenes have different seeded layouts on desktop and mobile.
 Packed JavaScript grew by 1,298 bytes gzipped, including the shared module. World data remained at 841,318 bytes gzipped.
 
 Both browsers matched the full 485-entry journal at all 13,330 samples. The average candidate counts were 2.93 on desktop and 2.99 on touch. Neither profile reported an obstructed scene centre. The separate placement audit accepted 1,246 viewpoints per profile, and the offline two-car check passed in both browsers.
+
+## Ground contact, western passages and the Mingdu court
+
+* [湖畔豪庭](hupan-passages.md) has four capped piers beside the garden screens. Both profiles walked 173.47 m through the two openings.
+* [祈福名都](mingdu-evidence.md) has a suspended 名杰街 sign and tapered square planters. The English wording and exact position are inferred. A 73.94 m walk and twelve parking departures passed on both profiles.
+* [The west park](west-park.md) now uses the existing condenser mesh along two service lanes. Both profiles walked 522.12 m. The close desktop comparison with refreshed shadows cost two extra draws and 4,940 triangles.
+
+The [street scenes](../finds.js) use five contact points each in the [existing tyre pass](../parking-pose.js). At startup this adds 785 sample points to one scan of street geometry. The centre determines height. Pairs 50 cm apart set pitch and roll unless the change reaches 6 cm, so the furniture stays upright beside a kerb. The twin sails fishing set remains on its raised deck.
+
+Before rendering, I compared the 156 ground-level scene centres in each profile with a separate surface query on the same meshes. The counts below use a 6 cm threshold. This checks centre height, not every foot of a chair or edge of a box.
+
+| Profile | Initially high | Initially low | Outside threshold after fit |
+| --- | ---: | ---: | ---: |
+| Desktop | 24 | 37 | 0 |
+| Touch | 23 | 50 | 0 |
+
+[The placement checks](../tests/street-support.test.mjs) cover the shared pass, a kerb, the raised platform and the mahjong tables at 青怡居 and 绿怡十街. Six scenes on each profile moved from paving to nearby garden gaps. The journal identifiers and discovery radii matched the previous build for all 157 scenes. Across both profiles the journal comparison passed 13,330 samples each, and 1,246 viewpoint placements passed per profile. Offline car switching passed on both. Gzipped JavaScript grew by 947 bytes. Gzipped world data stayed at 841,318 bytes.

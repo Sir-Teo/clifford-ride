@@ -31,7 +31,7 @@ function fieldstone(rng){
 }
 
 const up=[0,1,0];
-function boundary({box,buf,ground,lin,walls},s,z,side){
+function boundary({box,buf,ground,lin,walls},s,z,side,portal){
   // All of the thickness, including the piers, lies on the passage side
   // of the plot line. Nothing extends into a pool surround or terrace.
   const {outer,front:f,facade,base,deck}=s,end=facade+.15*f;
@@ -43,12 +43,15 @@ function boundary({box,buf,ground,lin,walls},s,z,side){
   const skin=[0,0,side],inside=[0,0,-side];
   const ochre=lin('#a99674'),drip=lin('#c4bea9');
   const r=(x,d,h)=>[x,h,z+d*side];
+  // On 715 and 719 the high tiled piers and the raised first panels
+  // screen the private gardens. Keep them within the existing hedge.
   const profile=x=>{
     const y=ground(x,z);
     // The steepest rear gardens sit on raised platforms. Keep their
     // retaining faces solid all the way down to the public path.
     const t=Math.max(0,Math.min(1,(s.back-x)*f/4));
-    const top=Math.max(y+2.46,base+t*deck+1.75);
+    const top=Math.max(y+2.46,base+t*deck+1.75,
+      portal?y+3.58-.98*Math.min(1,(x-outer)/12):0);
     return {x,y,top};
   };
   let a=profile(outer);
@@ -82,7 +85,14 @@ function boundary({box,buf,ground,lin,walls},s,z,side){
       strip(rim,p(.235,.1,true),p(.006,.1,true),up,white);
     }
     const X=b.x+(j===0?.15:j===count?-.15:0)*f;
-    box('plain',X,b.y-.19,z+.147*side,.3,b.top-b.y+.305,.274,white);
+    if(portal&&!j){
+      const cx=outer+.41,cz=z+.41*side;
+      const l=cx-.33,u=cx+.33,face=cz+side*.33;
+      walls.push([l,z,l,face],[l,face,u,face],[u,face,u,z]);
+      box('plain',cx,b.y-.19,cz,.66,b.top-b.y+.61,.66,white);
+      box('white',cx,b.top+.42,cz,.716,.07,.716,shade);
+      box('white',cx,b.top+.49,cz,.802,.124,.802,cap);
+    }else box('plain',X,b.y-.19,z+.147*side,.3,b.top-b.y+.305,.274,white);
     a=b;
   }
 
@@ -264,9 +274,10 @@ function westArch({ground,buf,lin,box,walls},a,north,south){
 export function hupanPaths(env,sites){
   for(const [a,b,north,south] of pairs(sites)){
     env.mats.hupanStone??=fieldstone(env.rng);
-    boundary(env,a,north,1);
-    boundary(env,b,south,-1);
+    const portal=a.front>0&&(a.group===0||a.group===3);
+    boundary(env,a,north,1,portal);
+    boundary(env,b,south,-1,portal);
     path(env,a,b,north,south);
-    if(a.front>0&&(a.group===0||a.group===3))westArch(env,a,north,south);
+    if(portal)westArch(env,a,north,south);
   }
 }

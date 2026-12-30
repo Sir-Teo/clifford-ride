@@ -335,6 +335,18 @@ export function makeMingduGate(env){
   sign(['请勿停车','违者锁车'],board,by+.71,bz+.033,0,.78,.5,
     {bg:'#202458',fg:'#fffef2',fill:.72,glow:.12,streetPlate:true});
   solid(board,bz,.82,.5);
+  // The estate gallery catches the suspended 名杰街 plate at the
+  // edge of the palm court. Keep the bracket beside the brick apron.
+  const sx=-621.46,sz=-211.4,sy=ground(sx,sz),iron='#242827';
+  box('metal',sx,sy-.08,sz,.086,2.78,.086,iron);
+  solid(sx,sz,.1,.1);
+  box('metal',sx+.75,sy+2.59,sz,1.59,.075,.068,iron);
+  for(const u of [.32,1.31])box('metal',sx+u,sy+2.42,sz,.029,.17,.029,iron);
+  box('metal',sx+.815,sy+1.85,sz,1.41,.57,.054,'#e8e9e4');
+  sign(['名杰街','Celebrity Street'],sx+.815,sy+2.135,sz+.03,0,1.37,.53,
+    {bg:'#19273d',fg:'#faf8ee',fill:.77,glow:0,streetPlate:true,
+      draw(g,w,h){g.fillStyle='#faf8ee';g.fillRect(.084*w,.52*h,.832*w,.018*h)}});
+
   for(const side of [-1,1]){
     const u=side*11.17;
     for(let i=0;i<22;i++){
