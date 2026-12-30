@@ -9,7 +9,7 @@ import {pierTop} from './lake-pier.js';
 import {apronHeight} from './hupan-paving.js';
 import {sceneBuildings} from './hupan-site.js';
 import {rng,ground,roadY} from './world.js';
-import {namedStreets,discoveryReach} from './discovery-roads.js';
+import {namedStreets,discoveryReach,discoveryIndex} from './discovery-roads.js';
 import {merge} from './models.js';
 import {withinRoadDistance} from './navigation.js';
 const PI=Math.PI,M=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(sx,sy,sz));
@@ -266,7 +266,30 @@ function gardenHome(prop,ground,x,z,yaw){
   prop.m.rotation.set(-slope(s,c),yaw,slope(c,-s),'YXZ');
 }
 
-export function makeFinds({S,W,LM,items,nearRoad,rideable,note}){
+// New median beds on 福怡路 and parked rows on 青怡路 and 环湖南路
+// overlap a few original slots. Profile-specific scenes share some slots.
+// Relocate only after seeding and measuring reach so save IDs stay stable.
+export function clearFindSlots(props,surf){
+  const moves=[
+    [-485.3,-254.38,-470.3,-255.38,-PI/2],
+    [-486.27,-601.79,-485.52,-599.04,PI/2],
+    [-487.48,-648.59,-502.48,-648.59,PI/2],
+    [-486.19,-180.21,-501.19,-180.21,PI/2],
+    [-319.32,-450.67,-325.57,-449.42,PI/2],
+    [-318.96,-350.51,-304.71,-351.76,-PI/2],
+    [-310.93,-341.78,-325.18,-341.78,PI/2],
+    [-237.45,-243.6,-243.45,-237.35,0],
+    [-319.32,-452.75,-325.57,-452.75,PI/2],
+    [-268.66,-251.09,-268.41,-256.34,0],
+    [537.65,857.71,535.9,852.22,0]
+  ];
+  for(const [x,z,X,Z,a] of moves){
+    const p=props.find(q=>Math.abs(q.x-x)<.05&&Math.abs(q.z-z)<.05);
+    if(p)gardenHome(p,surf,X,Z,a);
+  }
+}
+
+export function makeFinds({S,W,surf,LM,items,nearRoad,rideable,note}){
   const mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.72,envMapIntensity:.9,side:T.DoubleSide}),geo={},WG={},list=[],r=rng(77),used=[],busy=new Set();for(const i of items){const a=Math.round(i.x),b=Math.round(i.z);if(i.k===4)for(let u=-1;u<=1;u++)for(let v=-1;v<=1;v++)busy.add((a+u)*8192+b+v);else busy.add(a*8192+b)}
   // walls filed by 32 m squares, each reaching 9 m further than it stands
   const WQ=new Map();for(const w of W.walls)for(let i=Math.floor((Math.min(w[0],w[2])-9)/32);i<=Math.floor((Math.max(w[0],w[2])+9)/32);i++)for(let j=Math.floor((Math.min(w[1],w[3])-9)/32);j<=Math.floor((Math.max(w[1],w[3])+9)/32);j++){const k=i*8192+j;WQ.has(k)?WQ.get(k).push(w):WQ.set(k,[w])}
@@ -457,6 +480,9 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,note}){
   if(W.D.tianhuPark)placeWestFinds(props,ground);
   placeSailTable(props,ground);
   placeTerraceTackle(props,W.waters.find(w=>w.o===lake)?.y);
+  clearFindSlots(props,surf);
+  const nearby=discoveryIndex(list),offscreen=[];
+  let previous=offscreen;
   performance.mark('F-reach');
   const got=got0,streets=streets0;let acc=0,still=0,off=0,clock=0;
   const all=new Set(list.map(l=>l.id));for(const g of got)if(!all.has(g))got.delete(g);
@@ -466,7 +492,13 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,note}){
   return{list,got,streets,total,enterClass(){ev('e-bell')},backwards(){ev('e-back')},
     update(dt,b,on,time){
       clock+=dt;
-      for(const l of props){
+      // At a cell or mode change, retire objects left in the old view.
+      // Within a cell only its local scenes can enter the 90 m radius.
+      const local=on?nearby(b.x,b.z):offscreen;
+      const scenes=local===previous?local:props;
+      previous=local;
+      for(const l of scenes){
+        if(l.t!==0)continue;
         const d2=(l.x-b.x)**2+(l.z-b.z)**2;
         const visible=on&&d2<90*90;
         if(visible!==l.m.visible){
@@ -486,6 +518,6 @@ export function makeFinds({S,W,LM,items,nearRoad,rideable,note}){
         if(l.kick&&l.sp>.05){const nx=l.m.position.x+Math.sin(l.dir)*l.sp*dt,nz=l.m.position.z-Math.cos(l.dir)*l.sp*dt;if(LM.inBld(nx,nz))l.sp=0;else{l.m.position.set(nx,ground(nx,nz)+.02,nz);l.m.rotation.x+=l.sp*dt/.11*.3;l.sp*=Math.exp(-dt*1.1)}}
         if(note&&D<26&&(l.wait-=dt)<0){const v=.03*Math.max(0,1-D/26);if(l.k==='cage'){l.wait=1.2+Math.random()*3.5;const f=2400+Math.random()*900,n=2+(Math.random()*4|0);for(let i=0;i<n;i++)note(f*(1+(i%2?.16:0)+Math.random()*.05),i*.11,.075,v,'sine')}else if(l.k==='radio'){l.wait=.42;l.st=((l.st??2)+(Math.random()*3|0)-1+5)%5;if(Math.random()<.78)note([392,440,523,587,659][l.st],0,.55,v*.9,'triangle')}}}
       if(!on||(acc+=dt)<.25)return;const d=acc;acc=0;
-      for(const l of list)if(l.t<2&&!got.has(l.id)&&(l.o&&W.inside(l.o,b.x,b.z)||l.R&&Math.hypot(l.x-b.x,l.z-b.z)<l.R)){hit(l);break}
+      for(const l of local)if(!got.has(l.id)&&(l.o&&W.inside(l.o,b.x,b.z)||l.R&&Math.hypot(l.x-b.x,l.z-b.z)<l.R)){hit(l);break}
       const q=b.on;if(q&&q.e<.4&&q.r.n&&!streets.has(q.r.n)){streets.add(q.r.n);const l=byName.get(q.r.n);l?hit(l):save();if(streets.size>=20)ev('e-20');if(streets.size>=100)ev('e-100')}
       still=Math.abs(b.v)<.1?still+d:0;if(still>30)ev('e-still');off=q&&q.e>1.5&&Math.abs(b.v)>1?off+d:0;if(off>5)ev('e-grass');if(b.v>=3.9)ev('e-fast');if(b.dist>5000)ev('e-5k');if(b.dist>10000)ev('e-10k');if(got.size>=10)ev('e-10');if(got.size>=50)ev('e-50');if(got.size>=200)ev('e-200');if(b.dist>150){seenT.add(time);if(seenT.size>2)ev('e-day')}if(Math.hypot(b.x+143,b.z+529)<24)ev('e-gate');if(ground(b.x,b.z)>=topY)ev('e-top');if(b.dist>150){if(time===2)ev('e-night');if(time===1)ev('e-dusk')}if(time===2&&Math.hypot(b.x-340,b.z-553)<260)ev('e-lakenight')}}}

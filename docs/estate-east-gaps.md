@@ -30,6 +30,12 @@ The three groups each include eight stairs in the middle and the first stair of 
 
 The patch may represent resurfacing or a lightweight cover. Its elevation is an estimate. The [2017 view along 福华路](https://map.baidu.com/@12617188.07,2611138.74,19z#panoid=09004800121705021547433599B&panotype=street) shows how dense the canopy is. The imagery cannot pin down the back garden gates.
 
+### Grilles at the rear passages
+
+[Look west from 福华路](../index.html#survey/601/235.17/270/22/32/1.76). On 2 May 2017 the [camera near (602.5, 241.0)](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800121705021547499169B&from=PC) caught two leaf outlines in the sloping grille and a dark rectangle at its left end. [The adjoining tile](https://mapsv0.bdimg.com/?qt=pdata&pos=3_1&z=5&sid=09004800121705021547499169B&from=PC) shows the trunk obscuring the rest. Compare [the reverse angle](https://mapsv0.bdimg.com/?qt=pdata&pos=3_14&z=5&sid=09004800121705021547485659B&from=PC) and [the next passage north](https://mapsv0.bdimg.com/?qt=pdata&pos=3_1&z=5&sid=09004800121705021547433599B&from=PC). The latter shows a horizontal bar in front of two condensers.
+
+The [screens](../cqu-end-screens.js) follow those differences on strips 20 and 19. Leaf shape, bar spacing and the depth of the dark recess are estimates. The two outlines and recess add 42 triangles and the horizontal bar adds 12. Both use the existing metal material. The [geometry check](../tests/cqu-end-screens.test.mjs) verifies that the ornaments face the street. Desktop Chromium and compact touch WebKit each walked 232.2 m from [the northern corner](../index.html#bike/597.21/136/3.14) to z = 252.1 and back on the west pavement, with a maximum step of 10.5 cm and no WebGL errors.
+
 ## Other districts
 
 | Area and survey IDs | Checks and limits |

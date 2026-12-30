@@ -1,3 +1,4 @@
+import {spatialHash} from './navigation.js';
 // The ride journal samples the network twice, using different intervals
 // for distance statistics and for the reach of a collectible. Keep each
 // scratch index local to its pass and preserve the original sample order.
@@ -75,4 +76,20 @@ export function discoveryReach({roads,at,inside},rideable,list){
     if(place.o)place.R=d+14;
     else if(d>place.R-1.5)place.R=d+(place.t?14:2.5);
   }
+}
+
+// Both the discovery radius and a district's outline can award the same
+// find. Index their union once, keeping the journal's first-match order.
+export function discoveryIndex(list){
+  const grid=spatialHash(128),empty=[];
+  for(const p of list){
+    if(p.t>1)continue;
+    const r=Math.max(p.R||0,p.t===0?90:0);
+    let a=p.x-r,b=p.z-r,c=p.x+r,d=p.z+r;
+    if(p.o)for(const [x,z] of p.o){
+      a=Math.min(a,x);b=Math.min(b,z);c=Math.max(c,x);d=Math.max(d,z);
+    }
+    grid.put(a,b,c,d,p);
+  }
+  return (x,z)=>grid.get(x,z,empty);
 }

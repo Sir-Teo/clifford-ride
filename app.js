@@ -3624,7 +3624,7 @@ function tick(dt,elapsed=dt){
 const initialTime=new URLSearchParams(location.search).get('time')==='night'||
   (mall&&location.hash==='#eastbridge')?2:0;
 size();words();setTime(initialTime);snap();
-performance.mark('L-life');finds=makeFinds({S,W,LM:{inBld,roadGap},items,nearRoad,rideable,note});performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.assign(player,{x:d.x,z:d.z,h:d.h,y:d.y??0,tunnel:d.tunnel&&W.tunnel?.nearest(d.x,d.z)});placed=true;afternoon=!!door&&schoolWeight(player.x,player.z)>.5;setTime(d.time|0);snap();mode='ride'}
+performance.mark('L-life');finds=makeFinds({S,W,surf,LM:{inBld,roadGap},items,nearRoad,rideable,note});performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.assign(player,{x:d.x,z:d.z,h:d.h,y:d.y??0,tunnel:d.tunnel&&W.tunnel?.nearest(d.x,d.z)});placed=true;afternoon=!!door&&schoolWeight(player.x,player.z)>.5;setTime(d.time|0);snap();mode='ride'}
   if(roomStart){
     mode='ride';placed=true;
     const [i,j]=roomStart;

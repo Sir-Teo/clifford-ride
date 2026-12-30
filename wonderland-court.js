@@ -49,6 +49,44 @@ export function openWonderCourt(walls){
   walls.splice(i,1,...line.slice(1).map((b,j)=>[...line[j],...b]));
 }
 
+// A low, striped divider follows the inside of the parking bend.
+// Triangular rails use the wall batch. The ends disappear into the posts.
+function divider({ground,solid,buf,lin}){
+  const points=Array.from({length:6},(_,i)=>[476.06,-630-i*3.94]);
+  points.push([475.82,-651.65],[474.6,-653.1],[472.52,-653.66],[470.1,-653.66]);
+  const uv=[[0,0],[1,0],[1,1],[0,1]],colors=['#302e30','#e9b533'];
+  for(const [i,[x,z]] of points.entries()){
+    const y=ground(x,z)+.098;
+    const batch=buf('plain',x,z);
+    // A tapered shell leaves out the two buried faces at each stripe.
+    const corners=[[-1,-1],[1,-1],[1,1],[-1,1]];
+    const corner=(j,k)=>{
+      const [a,b]=corners[k%4],r=.21-.016*j;
+      return [x+a*r,y+j*.126,z+b*r];
+    };
+    for(let j=0;j<4;j++)for(let k=0;k<4;k++){
+      const [a,b]=corners[k],[c,d]=corners[(k+1)%4];
+      batch.quad(corner(j,k),corner(j+1,k),corner(j+1,k+1),corner(j,k+1),
+        [(a+c)/2,0,(b+d)/2],uv,lin(colors[j%2]));
+    }
+    batch.quad(corner(4,3),corner(4,2),corner(4,1),corner(4,0),[0,1,0],uv,lin(colors[1]));
+    solid(x,z,.42,.42);
+    if(!i)continue;
+    const [a,b]=points[i-1],u=x-a,v=z-b,l=Math.hypot(u,v),h=ground(a,b)+.098;
+    solid(a+u/2,b+v/2,.045,l,Math.atan2(u,v));
+    const bands=l>3?5:3;
+    const normal=r=>[-v/l*Math.cos(r),Math.sin(r),u/l*Math.cos(r)];
+    const p=(t,r)=>{
+      const [X,Y,Z]=normal(r);
+      return [a+t*u+.028*X,h+(y-h)*t+.379+.028*Y-.22*t*(1-t),b+t*v+.028*Z];
+    };
+    for(let j=0;j<bands;j++)for(let k=0;k<3;k++){
+      const A=j/bands,B=(j+1)/bands,r=k*2*Math.PI/3,R=(k+1)*2*Math.PI/3;
+      batch.quad(p(A,r),p(B,r),p(B,R),p(A,R),normal((r+R)/2),uv,lin(colors[j%2]));
+    }
+  }
+}
+
 export function wonderCourt({buf,box,lin,ground,sign,cyl,solid,plants},top){
   const uv=[[0,0],[1,0],[1,1],[0,1]];
   const sheet=(a,b,low,high,c,mat='plain',tile=0)=>{
@@ -89,11 +127,7 @@ export function wonderCourt({buf,box,lin,ground,sign,cyl,solid,plants},top){
     cyl('plain',x,31.12,z,.13,.19,colors[(i+3*j)%4],8,.28);
     cyl('plain',x,31.31,z,.28,.17,colors[(i+3*j)%4],8,.14);
   }
-  for(let i=0;i<6;i++){
-    const x=476.06,z=-630-i*3.94,y=ground(x,z)+.098;
-    for(let j=0;j<4;j++)beam(x,y+j*.126,z,.42-j*.036,.126,.42-j*.036,j%2?'#e9b533':'#302e30');
-    solid(x,z,.42,.42);
-  }
+  divider({ground,solid,buf,lin});
   // The east shop row continues past the west-facing parking turn.
   for(const side of [-1,1]){
     const x=side>0?485.6:470.3;

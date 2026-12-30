@@ -513,3 +513,17 @@ Desktop Chromium and touch WebKit each checked 1,244 viewpoint placements. Of th
 * [Road 714](estate-southern-gaps.md) has a revised western marker and parking symbol. The game had placed a fishing stool on this paved entrance at (277.41, 860.35). The fictional discovery now sits at (381.05, 800.82) on the twin sails terrace, with its original identifier and radius. Starting at [the promenade](../index.html#bike/384/855/0), a continuous walk to (384, 800.17) unlocked it in both browsers.
 
 [Walking contacts](car-entry.md#walking-up-to-a-car) matched the previous implementation in both profiles. Each completed 329 distinct departures and 1,245 viewpoint placements, including 1,135 exact, 99 offset, six bank and five public-side positions. Both offline builds passed the two-car check. Packed JavaScript grew by 572 bytes gzipped, including the shared module. The world download was unchanged.
+
+## Street scenes and three pedestrian approaches
+
+* At [鸿福路B](estate-north-gaps.md), nine striped spans follow the curve into the garage. The 106.52 m walk rounds the end of the divider.
+* At [康怡居](estate-kangyi-gaps.md), shortening the southern entrance rail reopened the pool walk. Desktop and touch each covered 86.59 m on foot and 317.88 m through both gates by car.
+* At [C区](estate-east-gaps.md), the 232.2 m walk on 福华路 passes the grille recess, leaf forms and condenser crossbar on the two end walls. The three district changes together add 104 triangles.
+
+The fictional street scenes have different seeded layouts on desktop and mobile. On 福怡路 a basin, stools and clay pots occupied planted beds. Other items sat among cars on 青怡路, 青怡六街 and 环湖南路. Eleven original positions across both profiles now have alternate placements, selected after the journal assigns IDs and collection radii. The corrected scenes use the local walking surface. The fittings and their positions are game details.
+
+[The browser audit](../tests/estate-finds.cjs) checks all 157 scene centres against buildings, planted beds, parking, walls and street obstacles, including the empty bays of the northern and eastern Qingyi arms. It also compares discovery order at road samples and scene centres. The [128 m grid](../discovery-roads.js) includes each district outline and its label radius. Crossing a cell boundary or leaving the street view refreshes the full set of props so distant items do not remain on screen.
+
+Packed JavaScript grew by 1,298 bytes gzipped, including the shared module. World data remained at 841,318 bytes gzipped.
+
+Both browsers matched the full 485-entry journal at all 13,330 samples. The average candidate counts were 2.93 on desktop and 2.99 on touch. Neither profile reported an obstructed scene centre. The separate placement audit accepted 1,246 viewpoints per profile, and the offline two-car check passed in both browsers.

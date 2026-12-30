@@ -22,3 +22,11 @@ Of the 110 zone 7 roof centroids with no surveyed panorama within 45 m, 43 lie n
 ## Local verification
 
 The refreshed survey and `tools/estate-rides.cjs` covered all 18 roads above in both directions for both profiles. All 72 runs finished without a retry. Walking from 青怡路 along 617, around the western arc of 447 and back via 618 kept the same walker in full and compact Chromium and compact WebKit at 390 × 844. The largest sampled elevation change was 1.02 cm. The [junction and basin tests](../tests/kangyi-apron.test.mjs) also check station lengths, rim position and geometry cost.
+
+## Yellow rails on the avenue side
+
+[Look west from the avenue](../index.html#survey/-155/484/268/-5/63/2.26). In the [closer photograph](https://image.kfangcdn.com/prod/garden/ad0f5bc5611f4cec9e9e7c75f9c19431.jpg-f800x600w), the yellow bars project towards the lane from each white gatepost. The bars have horizontal ties and rounded upper corners. The 3 May 2017 [northern view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030949442239B&from=PC) and [southern view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705030949467359B&from=PC) locate the piers beside the arms and the dark fencing. The barrier hardware varies between the photographs. The yellow finish follows the undated close view.
+
+The [model](../kangyi-island.js) turns both barriers across the ends of the pavements. Five uprights, the clipped corners, 1.11 m height and 1.41 m northern span are estimates. The same span on the south side blocked the [pool walk](../tests/kangyi-foot.cjs) at (−174.569, 491.85). The shorter 0.63 m southern rail leaves 0.38 m between its tip and the centre of that walk. Both rails now have contact bounds. The flat bars share the fence material, reducing the [island geometry](../tests/kangyi-island.test.mjs) from 1,712 to 1,632 triangles.
+
+Desktop Chromium and touch WebKit each completed the 86.59 m pool return and the [317.88 m drive](../tests/kangyi-through.cjs) through both gates and around the fountain. All nine driving checkpoints passed. The driver stopped and exited on 祈福大道. The drive used parked cars and walls with moving traffic paused.

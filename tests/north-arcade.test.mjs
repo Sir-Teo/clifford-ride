@@ -21,5 +21,18 @@ test('遇见湘 projects over its own plinth, clear of the planters and parking 
   assert.ok(foliage.length>100);
   for(const [X,Y,Z] of foliage)assert.ok(Math.abs(X-x)<w/2&&Math.abs(Z-z)<d/2&&Y>=26.5&&Y<30.05);
   for(const [X,Z] of [[472,-648],[472.42,-650],[471.34,-652.58],[471.34,-656]])
-    for(const [u,v,a,b] of walls)assert.ok(Math.abs(X-u)>a/2+.4||Math.abs(Z-v)>b/2+.4);
+    for(const [u,v,a,b,angle=0] of walls){
+      const c=Math.cos(angle),s=Math.sin(angle),dx=X-u,dz=Z-v;
+      assert.ok(Math.abs(dx*c-dz*s)>a/2+.4||Math.abs(dx*s+dz*c)>b/2+.4);
+    }
+  const posts=walls.filter(p=>p[2]===.42&&p[3]===.42);
+  const rails=walls.filter(p=>p[2]===.045);
+  assert.equal(posts.length,10);
+  assert.equal(rails.length,9);
+  for(const [i,[x,z,,length,angle]] of rails.entries()){
+    for(const j of [0,1]){
+      const [u,v]=posts[i+j],d=length*(j-.5);
+      assert.ok(Math.hypot(u-x-d*Math.sin(angle),v-z-d*Math.cos(angle))<1e-6);
+    }
+  }
 });

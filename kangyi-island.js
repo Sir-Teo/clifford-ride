@@ -1,5 +1,5 @@
 // The shared 康怡居 / 蝶舞轩 entrance viewed from 祈福大道.
-// Coordinates follow the island between 21 and 619. See docs/kangyi-gate.md.
+// Coordinates follow the island between 21 and 619. See docs/kangyi-island.md.
 import {cabinRoof} from './kangyi-stone.js';
 const z0=483.42,ivory='#ebe5d7',trim='#c8bda9',iron='#35423d';
 const places=[-182.4,-176.7,-171.3,-165.7,-159.4];
@@ -57,6 +57,30 @@ function letters(g,w,h){
     g.fillStyle='#91682e';g.fillText(text,w*.5,h*y,w*.96);
   }
 }
+// Head-on photograph from the avenue. The rails span the short end of
+// each pavement, stopping before either traffic lane.
+function yellowRail({buf,ground,lin,solid},x,z){
+  const m=buf('metal',x,z),s=z<480?1:-1,y=ground(x,z);
+  const gold=lin('#e3b441'),uv=[[0,0],[1,0],[1,1],[0,1]];
+  // The narrower pool-side verge must leave the walk at Z 491.85 free.
+  const span=s>0?1:.45,at=v=>z+s*(.286+(v-.286)*span);
+  const point=(v,h)=>[x,y+h,at(v)];
+  function bar(l,r,a,b,L=l,R=r){
+    const p=[point(l,a),point(r,a),point(R,b),point(L,b)];
+    if(s>0)p.reverse();
+    m.quad(...p,[1,0,0],uv,gold);
+  }
+  for(let j=0;j<5;j++){
+    const v=.31+j*.34;
+    bar(v-.024,v+.024,-.06,.997);
+  }
+  for(const v of [.34,.82])bar(.31,1.67,v,v+.038);
+  bar(.406,1.574,1.066,1.114);
+  bar(.286,.334,.997,1.114,.406,.447);
+  bar(1.646,1.694,.997,1.114,1.533,1.574);
+  solid(x,at(.99),.052,1.41*span);
+}
+
 export function kangyiIsland(W){
   const {box,buf,ground,lin,solid,sign}=W;
   const post=(x,z,w,d,h,c)=>box('white',x,ground(x,z)-.09,z,w,h+.09,d,c);
@@ -118,12 +142,7 @@ export function kangyiIsland(W){
     box('white',u,h+2.18,z,.67,.133,.67,trim);
     box('white',u,h+2.31,z,.77,.085,.77,ivory);
     solid(u,z,.49,.49);
-    for(const offset of [-.61,-1.16]){
-      const px=u+offset;
-      post(px,z,.064,.064,1.08,'#d6a840');
-      box('metal',px,ground(px,z)+.6,z,.073,.23,.073,iron);
-    }
-    box('metal',u-.884,h+1.016,z,.59,.069,.069,'#deb53c');
+    yellowRail(W,u,z);
   }
 
   // The outer walls turn along the backs of the stalls. Thin metal

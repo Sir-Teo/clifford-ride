@@ -55,6 +55,21 @@ test('the name wall faces the avenue, both lanes retain their full width and the
       }
     }
   }
+  // Gold bars project from each pier towards the lane. The adjacent
+  // pool walk stays outside the south guard's final upright.
+  const rails=solids.filter(([, ,w])=>w===.052);
+  assert.equal(rails.length,2);
+  const metal=batch.metal;
+  for(const [x,z,w,d] of rails){
+    const posts=new Set();
+    for(let j=0;j<metal.nv*3;j+=3){
+      const [u,y,v]=metal.P.subarray(j,j+3);
+      if(Math.abs(u-x)>.001||Math.abs(v-z)>d/2+.001)continue;
+      if(y<W.ground(x,z))posts.add(v.toFixed(3));
+    }
+    assert.equal(posts.size,10);
+    assert.ok(Math.abs(z-491.85)>d/2+.285);
+  }
   const triangles=(beams+boxes.length)*12+2+Object.values(batch).reduce((n,b)=>n+b.ni/3,0);
-  assert.ok(triangles<=2200,'island triangles '+triangles);
+  assert.ok(triangles<=1712,'island triangles '+triangles);
 });

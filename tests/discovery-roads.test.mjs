@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {at} from '../road-surface.js';
-import {discoveryReach,namedStreets} from '../discovery-roads.js';
+import {discoveryReach,namedStreets,discoveryIndex} from '../discovery-roads.js';
 import {rideable} from '../navigation.js';
 import {restoreMap} from '../map-snapshot.js';
 import data from '../data/map.json' with {type:'json'};
@@ -40,4 +40,16 @@ test('paired carriageways count once and still contribute both elevations',()=>{
   assert.equal(stats.size,1);
   const s=stats.get('绿怡南路');
   assert.deepEqual([s.len,s.lo,s.hi,s.P],[120,1,9,null]);
+});
+
+test('the journal keeps visibility, polygon reach and label reach in original order',()=>{
+  const scene={t:0,x:-130,z:5,R:8.5},zone={t:1,x:400,z:5,R:15,
+    o:[[-320,-5],[-100,-5],[-100,10],[-320,10]]};
+  const point={t:1,x:-128,z:5,R:140},event={t:2};
+  const nearby=discoveryIndex([scene,zone,event,point]);
+  assert.deepEqual(nearby(-130,5),[scene,zone,point]);
+  assert.deepEqual(nearby(-41,5),[scene,zone,point]);
+  assert.deepEqual(nearby(-318,0),[zone,point]);
+  assert.deepEqual(nearby(414,5),[zone]);
+  assert.deepEqual(nearby(1000,1000),[]);
 });

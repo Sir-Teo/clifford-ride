@@ -95,9 +95,4 @@ export function parkingMouth({sign,plants,ground,solid,buf,lin},sheet,beam){
   for(let i=0;i<14;i++)plants.push([472+i*.523,-660.7,25.45,i%5?.79:1.52,
     i%3?[1.07,1.21,.54]:[.7,.86,.72]]);
   for(let i=0;i<12;i++)beam(475.2+i*.293,29.38,-661.41,.294,.17,1.2,i%2?'#af3f4c':'#f6eaec');
-  for(const [x,z] of [[475.82,-651.65],[474.6,-653.1],[472.52,-653.66],[470.1,-653.66]]){
-    const h=ground(x,z)+.098;
-    for(let j=0;j<3;j++)beam(x,h+j*.15,z,.38-j*.036,.15,.38-j*.036,j%2?'#302e30':'#edbd43');
-    solid(x,z,.38,.38);
-  }
 }
