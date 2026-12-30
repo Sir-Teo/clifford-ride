@@ -212,7 +212,7 @@ test('booth and fire gates share a two-sided gold crest and the raised boom has 
       assert.ok(h>y+.6&&h<y+2);
       faces[+(metal.N[k*4]*(X-x)+metal.N[k*4+2]*(Z-z)>0)]++;
     }
-    assert.deepEqual(faces,[32,32]);
+    assert.deepEqual(faces,[0,32]);
   }
   assert.equal(caps.length,1);
   assert.equal(vents.length,3);
@@ -237,4 +237,26 @@ test('the two parked grilles clear the bank and meet the lodge piers below their
       assert.ok(y>ground(...pos(d+s*w/2,t+r*b/2))+.03);
     assert.ok(Math.abs(d+(i?-1:1)*w/2-(i?616.625:609.455))<.001);
   }
+});
+
+test('the fire gate closes on the slope and its striped rail dips in front of the sign',()=>{
+  const B={},ends=[],bars=[];
+  yiyunStreet({...W,buf:key=>B[key]??=new W.Buf(),
+    box(m,x,y,z,w,h,d,c,yaw,rx,tilt){
+      if(h!==.071||w<3.5||m!=='metal')return;
+      const u=(ends.length?-1:1)*w/2*Math.cos(tilt);
+      ends.push(new T.Vector3(x+u*Math.cos(yaw),y+u*Math.tan(tilt),z-u*Math.sin(yaw)));
+    },solid(){},V:(...p)=>new T.Vector3(...p),
+    beam:(m,a,b,w,h,c)=>bars.push([a,b,c]),cyl(){},sign(){}});
+  assert.equal(ends.length,2);
+  assert.ok(ends[0].distanceTo(ends[1])<.001);
+  assert.equal(bars.length,7);
+  for(const [j,[a,b,c]] of bars.entries()){
+    if(j)assert.ok(a.equals(bars[j-1][1])&&c!==bars[j-1][2]);
+    for(const {x,y,z} of [a,b]){
+      const [,t]=station(x,z);
+      assert.ok(t< -4.4&&t> -4.56&&y-ground(x,z)>.51);
+    }
+  }
+  assert.ok(bars[3][0].y<(bars[0][0].y+bars[6][1].y)/2-.09);
 });

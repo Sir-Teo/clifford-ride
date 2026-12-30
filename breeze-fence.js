@@ -6,12 +6,12 @@ export function breezePanel({buf,lin},{a,at,floor,block,solid},w){
   const y=floor(0,0),half=w/2,mid=1.295;
   const point=(u,v,z)=>at(-u,z,y+mid+v);
   const [x,,z]=point(0,0,0),metal=buf('metal',x,z),dark=lin(ink),bright=lin(gold);
-  const normal=[-Math.sin(a),0,-Math.cos(a)],back=normal.map(v=>-v);
-  function line(u,v,U,V,t=.027,c=dark,d=0){
-    const h=t*.5/Math.hypot(U-u,V-v),l=h*(V-v),k=h*(u-U);
-    const q=[point(u+l,v+k,d),point(U+l,V+k,d),point(U-l,V-k,d),point(u-l,v-k,d)];
-    metal.quad(...q,normal,uv,c);
-    metal.quad(...q.reverse(),back,uv,c);
+  // The shared metal finish draws both sides. A second reversed strip
+  // at the same depth would double the triangles on every grille.
+  const normal=[-Math.sin(a),0,-Math.cos(a)];
+  function line(u,v,U,V){
+    const h=.0135/Math.hypot(U-u,V-v),l=h*(V-v),k=h*(u-U);
+    metal.quad(point(u+l,v+k,0),point(U+l,V+k,0),point(U-l,V-k,0),point(u-l,v-k,0),normal,uv,dark);
   }
   for(const h of [-.91,.91])block(0,0,y+mid+h,w,.044,.064,ink);
   for(const side of [-1,1]){
@@ -29,7 +29,10 @@ export function breezePanel({buf,lin},{a,at,floor,block,solid},w){
     for(const h of [-1,1]){
       line(.626*side,0,side*(.626+reach),h*reach);
       line(0,.626*h,side*.284,.91*h);
-      line(.626*side,0,0,.626*h,.048,bright,-.03);
+      // Photo 1 has four pointed corners with no notch at the gold tips.
+      const rim=.024*Math.SQRT2,outer=.626+rim,inner=.626-rim;
+      metal.quad(point(side*outer,0,-.03),point(0,h*outer,-.03),
+        point(0,h*inner,-.03),point(side*inner,0,-.03),normal,uv,bright);
     }
   }
   // The lower lobe sweeps from the left beak to the lower-right edge.
@@ -49,11 +52,7 @@ export function breezePanel({buf,lin},{a,at,floor,block,solid},w){
       const b=i+1<path.length?direction(path[i],path[i+1]):a;
       const r=.0205/Math.cos((b-a)/2),l=r*Math.sin((a+b)/2),k=-r*Math.cos((a+b)/2);
       const edge=[point(u+l,v+k,-.035),point(u-l,v-k,-.035)];
-      if(last){
-        const q=[last[0],edge[0],edge[1],last[1]];
-        metal.quad(...q,normal,uv,bright);
-        metal.quad(...q.reverse(),back,uv,bright);
-      }
+      if(last)metal.quad(last[0],edge[0],edge[1],last[1],normal,uv,bright);
       last=edge;
     }
   }

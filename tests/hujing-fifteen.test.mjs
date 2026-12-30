@@ -64,3 +64,30 @@ test('the strip stays within the lane and the compact return covers the glazed p
   assert.equal(phone.mesh.plain.ni/3,90);
   assert.ok(normal.triangles<=1860&&phone.triangles<=1870);
 });
+
+test('the inlet sits outside the footway and both tapered bins show their labels at the turn',()=>{
+  for(const {mesh} of [normal,phone]){
+    const {kerb,metal}=mesh;
+    assert.equal(kerb.nv,4);
+    for(let i=0;i<4;i++){
+      const [x,y,z]=kerb.P.subarray(3*i,3*i+3);
+      assert.ok(x>112.55&&x<113.15&&z>440.6&&z<441.47);
+      assert.ok(Math.abs(y-W.ground(x,z)-W.roadY(5)-.011)<.001);
+      assert.equal(kerb.C[i*4+3],2);
+    }
+    let faces=0;
+    for(let i=0;i<metal.nv;i++){
+      const [x,y,z]=metal.P.subarray(i*3,i*3+3);
+      if(Math.abs(x-109.935)>.27||Math.abs(z-440.2)>.62)continue;
+      for(const centre of [440.527,439.869]){
+        const h=y-W.ground(109.935,centre);
+        if(Math.abs(h-.612)<.001){
+          const offset=centre===440.527?z-centre:x-109.935;
+          assert.ok(Math.abs(offset-.224-.06*h)<.001);
+          faces++;break;
+        }
+      }
+    }
+    assert.equal(faces,4);
+  }
+});

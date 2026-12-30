@@ -52,12 +52,30 @@ export function fifteenCorner(W,compact){
   bicycle({...W,ground:u=>ground(bx,bz+u-bx)},bx,bz,-Math.PI/2);
   for(const [i,c] of ['#134b91','#446794'].entries()){
     const u=109.935,v=440.527-i*.658,h=ground(u,v);
-    box('plain',u,h+.038,v,.536,.817,.524,c);
+    // The south camera looks straight at both labels. Taper the sides
+    // towards the axles and let the existing lids close the open tops.
+    const steel=W.buf('metal',u,v),uv=[[0,0],[0,1],[1,1],[1,0]];
+    const panel=(q,n,tint)=>steel.quad(...q,n,uv,W.lin(tint));
+    const p=(a,b,y)=>{
+      const d=.216+.06*y;
+      return [u+a*d,h+y,v+b*d];
+    };
+    for(const s of [-1,1]){
+      panel([p(s,-s,.038),p(s,-s,.85),p(s,s,.85),p(s,s,.038)],[s,-.06,0],c);
+      panel([p(s,s,.038),p(s,s,.85),p(-s,s,.85),p(-s,s,.038)],[0,-.06,s],c);
+    }
+    const label=(x,y)=>i?[u+.224+.06*y,h+y,v-x]:[u+x,h+y,v+.224+.06*y];
+    const a=i?.139:.055,b=i?.35:.47;
+    panel([label(a,b),label(a,.612),label(-a,.612),label(-a,b)],i?[1,-.06,0]:[0,-.06,1],i?'#203f69':'#8da6bd');
     box('metal',u,h+.841,v,.617,.075,.594,c);
-    box('metal',u+.271,h+.482,v,.016,.284,.288,'#203f69');
     for(const d of [-1,1])box('metal',u-.24,h-.013,v+.223*d,.137,.145,.083,iron);
     solid(u,v,.555,.54);
   }
+  // Rectangular inlet on the carriageway, immediately outside the kerb.
+  W.drawDrain(W.buf('kerb',112.84,441.04),(u,v)=>{
+    const x=112.55+v,z=441.04-u;
+    return [x,ground(x,z)+W.roadY(5)+.011,z];
+  });
   hydrant(W,109.964,438.128,.012);
   clippedHedge(W,()=>109.857,430.782,437.692,.691,.633,[.563,.766,.36]);
   solid(109.857,434.237,.691,6.91);

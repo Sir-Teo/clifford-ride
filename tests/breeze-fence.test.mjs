@@ -19,22 +19,31 @@ test('the fixed grille leaves the gilt profile open and visible from either side
   }
   const {lines,solids}=sample();
   assert.deepEqual(solids,[[0,0,3.6,.132],[0,0,.73,.73]]);
-  assert.equal(lines.length,144);
+  assert.equal(lines.length,72);
   const gold=lines.filter(q=>q[6]==='#ffcd57');
-  assert.equal(gold.length,64);
-  let first=8;
-  for(const count of [7,10,11]){
-    for(let i=first+2;i<first+2*count;i+=2){
-      assert.deepEqual(gold[i][0],gold[i-2][1]);
-      assert.deepEqual(gold[i][3],gold[i-2][2]);
-    }
-    first+=2*count;
+  assert.equal(gold.length,32);
+  // Each end of a diagonal exactly shares the next diagonal's edge.
+  const corners=new Map();
+  for(const q of gold.slice(0,4))for(const p of q.slice(0,4)){
+    assert.ok(p[0]===0||p[1]===1.295);
+    corners.set(p.join(),(corners.get(p.join())??0)+1);
   }
-  for(let i=0;i<lines.length;i+=2){
-    const q=lines[i],r=lines[i+1];
-    assert.deepEqual(q.slice(0,4),r.slice(0,4).reverse());
+  assert.equal(corners.size,8);
+  assert.ok([...corners.values()].every(n=>n===2));
+  let first=4;
+  for(const count of [7,10,11]){
+    for(let i=first+1;i<first+count;i++){
+      assert.deepEqual(gold[i][0],gold[i-1][1]);
+      assert.deepEqual(gold[i][3],gold[i-1][2]);
+    }
+    first+=count;
+  }
+  const seen=new Set();
+  for(const q of lines){
+    const key=q.slice(0,4).map(p=>p.join()).sort().join('|');
+    assert.ok(!seen.has(key));
+    seen.add(key);
     assert.equal(q[4][2],-1);
-    assert.equal(r[4][2],1);
     assert.ok(q.slice(0,4).flat().every(Number.isFinite));
     if(q[6]==='#ffcd57')for(const [x,y,z] of q.slice(0,4))
       assert.ok(Math.abs(x)+Math.abs(y-1.295)<.69&&z<0);

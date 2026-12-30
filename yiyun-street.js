@@ -46,22 +46,25 @@ function paving(W){
   }
 }
 
-// Build in a level frame on the sloping bank. x follows the drive
+// Build in a local frame on the sloping bank. x follows the drive
 // opening and the positive z axis faces the road.
-function mount(W,d,t,lift=0){
+function mount(W,d,t,lift=0,slope=0){
   const a=angle(d,t),[x,z]=pos(d,t),y=W.ground(x,z)+.171+lift,c=Math.cos(a),s=Math.sin(a);
   const world=(u,v)=>[x+c*u+s*v,z-s*u+c*v];
   const point=(u,h,v)=>{
     const [X,Z]=world(u,v);
-    return [X,y+h,Z];
+    return [X,y+h+u*slope,Z];
   };
-  const box=(u,h,v,w,H,D,C,m='plain')=>W.box(m,...point(u,h,v),w,H,D,C,a);
+  const box=(u,h,v,w,H,D,C,m='plain')=>{
+    const grade=w>H?slope:0;
+    W.box(m,...point(u,h,v),w*Math.hypot(1,grade),H,D,C,a,0,Math.atan(grade));
+  };
   const solid=(w,D)=>W.solid(x,z,w,D,a);
   return {a,point,box,solid};
 }
 
-function leaf(W,d,t,w,lift=0){
-  const {a,point,box,solid}=mount(W,d,t,lift);
+function leaf(W,d,t,w,lift=0,slope=0){
+  const {a,point,box,solid}=mount(W,d,t,lift,slope);
   if(lift)box(0,-1.31,0,w,1.464,.22,sand);
   // On the road side the curled wing points left. Reuse the garden
   // grille with its normal reversed so this side faces the drive.
@@ -72,12 +75,11 @@ function leaf(W,d,t,w,lift=0){
   box(0,.154,0,w,.071,.073,iron,'metal');
   for(const s of [-1,1])box(s*(w-.049)/2,.14,0,.049,2.115,.081,iron,'metal');
   const m=W.buf('metal',...pos(d,t)),c=W.lin(iron),uv=[[0,0],[1,0],[1,1],[0,1]];
-  const n=[Math.sin(a),0,Math.cos(a)],back=n.map(v=>-v);
+  const n=[Math.sin(a),0,Math.cos(a)];
   for(let i=-6;i<=6;i++){
     const u=w*i/14;
     const q=[point(u-.016,.22,0),point(u+.016,.22,0),point(u+.016,.392,0),point(u-.016,.392,0)];
     m.quad(...q,n,uv,c);
-    m.quad(...q.reverse(),back,uv,c);
   }
 }
 function pier(W,d,t,rise=0){
@@ -90,9 +92,14 @@ function pier(W,d,t,rise=0){
 
 function fire(W){
   for(const d of [661.975,669.525])pier(W,d,-14.14);
-  for(const d of [664.006,667.494])leaf(W,d,-14.16,3.488);
+  // The two ends formerly met at different heights. A common grade
+  // brings both rails together while keeping the uprights vertical.
+  const [x,z]=pos(664.006,-14.16),[X,Z]=pos(667.494,-14.16);
+  const width=Math.hypot(X-x,Z-z),fall=(W.ground(X,Z)-W.ground(x,z))/width;
+  for(const d of [664.006,667.494])leaf(W,d,-14.16,width,0,fall);
   const {a,point,box,solid}=mount(W,665.75,-4.568);
-  W.cyl('metal',...point(0,0,0),.29,.064,iron);
+  W.cyl('metal',...point(0,0,0),.29,.064,ivory,12);
+  W.cyl('metal',...point(0,.064,0),.164,.035,ivory,10);
   W.cyl('metal',...point(0,.05,0),.032,.932,ivory);
   box(0,.457,0,.941,.728,.066,ivory,'metal');
   W.sign(['消防通道','禁止停车'],...point(0,.818,.041),a,.912,.699,
@@ -104,6 +111,15 @@ function fire(W){
     for(let j=0;j<4;j++)box(0,.1+j*.139,0,.427,.141,.427,j%2?gold:iron,'metal');
     solid(.58,.58);
   }
+  // A striped rail dips in front of the portable board. Its ends sit
+  // in the two blocks, leaving both sides of the apron accessible.
+  const bar=t=>{
+    const [x,z]=pos(662.27+6.96*t,-4.48);
+    return W.V(x,W.ground(x,z)+.721-.79*t*(1-t),z);
+  };
+  for(let j=0;j<7;j++)W.beam('metal',bar(j/7),bar((j+1)/7),.042,.042,j%2?gold:iron);
+  const rail=mount(W,665.75,-4.48);
+  rail.solid(6.96,.05);
   // Red no-entry disc under a short arm above the low clipped bed.
   const post=mount(W,671,-12.77);
   post.box(0,-.18,0,.074,2.874,.074,ivory,'metal');

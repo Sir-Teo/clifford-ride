@@ -62,7 +62,7 @@ function balanceBike({box,ground,beam,V,solid}){
   solid(x,z,.338,1.093);
 }
 
-function latticeNotices({box,cyl,solid}){
+function latticeNotices({box,cyl,solid,buf,lin,ground}){
   // A blue notice is visible through the left-hand lattice. The
   // individual characters are illegible, so retain only light bands.
   const x=108.45,z=-165.67,h=25.184;
@@ -70,10 +70,27 @@ function latticeNotices({box,cyl,solid}){
   box('metal',x,h+1.309,z,.052,.425,.662,'#254771');
   for(let j=0;j<4;j++)box('metal',x-.028,h+1.38+j*.084,z,.011,.016,.495-j*.023,'#728aa2');
   solid(x,z,.09,.59);
+  // Diagonal paint around the two short posts, without internal caps.
+  const v=-161.139,uv=[[0,0],[1,0],[1,1],[0,1]];
+  const bands=buf('metal',107.35,v),navy=lin('#283042'),white=lin('#eeeae2');
   for(const u of [107.35,107.63]){
-    for(let i=0;i<5;i++)box('metal',u,25.191+i*.116,-161.139,.12,.116,.139,i%2?'#e8e7df':'#313f61');
-    solid(u,-161.139,.128,.142);
+    const y=ground(u,v)+.102;
+    for(const [dx,dz] of [[-1,0],[0,1],[1,0],[0,-1]]){
+      const point=(side,i)=>{
+        const a=(dx+side*dz)*.06,b=(dz-side*dx)*.07;
+        return [u+a,y+i*.098+(i>0&&i<6?b*.39:0),v+b];
+      };
+      for(let i=0;i<6;i++)bands.quad(point(-1,i),point(1,i),point(1,i+1),point(-1,i+1),
+        [dx,0,dz],uv,i%2?navy:white);
+    }
+    const top=(a,b)=>[u+a*.06,y+.588,v+b*.07];
+    bands.quad(top(-1,-1),top(-1,1),top(1,1),top(1,-1),[0,1,0],uv,navy);
+    solid(u,v,.128,.142);
   }
+  // Round cover just inside the north edge of the opening.
+  const cover=(a,b)=>[a,ground(a,b)+.113,b];
+  buf('laneIron',107,-164).quad(cover(107.55,-164.65),cover(107.55,-163.89),
+    cover(108.31,-163.89),cover(108.31,-164.65),[0,1,0],uv,[.86,.81,.75]);
 }
 
 export function gardenCrossings(W){

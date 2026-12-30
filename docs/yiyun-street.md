@@ -48,3 +48,9 @@ The first metalwork pass held the full view at 211 draw calls and increased the 
 ## Daytime residents
 
 One person watches the approach from the [edge of booth 129](../index.html#survey/-1049.91/641.85/239/0/73/1.83). Two neighbours chat by the hedge in the [vacant third bay at 6栋](../index.html#survey/-1109.25/654.08/0/0/73/1.83). These are imagined encounters anchored to the May 2017 views above. The existing pedestrian instances use the sloping pavement height, with the moving lane and five occupied bays left clear.
+
+## Looking over the fire access board
+
+[Face the closed gate](../index.html#survey/-1062/583.52/241/-5/71/1.9). Adjacent 3 May 2017 Baidu tiles show [a black and yellow rail anchored to a striped block](https://mapsv0.bdimg.com/?qt=pdata&pos=4_6&z=5&sid=09004800011705031025142109B&from=PC) and [a dip across the front of the white two-tier sign base](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800011705031025142109B&from=PC). The seven segments and their drop are estimates. The gate leaves follow the modelled slope and use the measured separation of their centres in the game. This closes a 16 cm gap and corrects a 57 cm mismatch in rail height. The narrow ladder bars share the same double-sided metal as the grille.
+
+A 48.98 m walk around the ends of the rail, behind the sign and back passed in both desktop Chromium and compact WebKit. The view held at 223 and 108 draw calls respectively, including the concurrent simplification of the shared crest.

@@ -290,7 +290,7 @@ test('the folded garden leaves face the path and keep the ladder bars within the
         crest++;
       }else if(Math.abs(y-W.ground(x,z)-.324)<.001)rungs++;
     }
-    assert.equal(crest,64);
+    assert.equal(crest,32);
     assert.equal(rungs,13);
   }
 });

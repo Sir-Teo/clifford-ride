@@ -12,7 +12,7 @@ Photo 1 from the three-image street sign set shows a gold diamond with a curled 
 
 ## Fit and checks
 
-The new profile repeats on the fixed panels next to the two entrances. The folded gates, bollards, collision boundaries and openings retain their original layout. The panel dimensions, the number of bars, colours and changes in planting height are estimates. Each grille uses 72 metal strips with a quad on each side, plus two horizontal bars. Its metal and stone reuse existing materials. No photograph ships with the game.
+The new profile repeats on the fixed panels next to the two entrances. The folded gates, bollards, collision boundaries and openings retain their original layout. The panel dimensions, the number of bars, colours and changes in planting height are estimates. Each grille uses 72 double-sided metal strips and two horizontal bars. Its metal and stone reuse existing materials. No photograph ships with the game.
 
 The planting along the street has a rounded yellow-green border curling down beside the paths, a sage shoulder and a taller green back. Four runs share one hedge material. Each run follows the grade at the piers and shares a cross section between adjacent bays. The planting uses 858 triangles, down from 900 with three box-shaped rows.
 
@@ -29,3 +29,9 @@ The [north opening](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=090048000
 [Look north inside the south entrance](../index.html#survey/-1097.03/366.99/0/-4/55/1.54). In the May 2017 [lower south view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705031025480489B&from=PC) the folded leaf at right carries a gold outline above short vertical bars. The [upper tile](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705031025480489B&from=PC) shows the diagonals. Photo 1 resolves the bird and three petals on the nearby fixed grille. The four folded leaves now use that same profile facing the path. Repeating it across both entrances and using thirteen short rungs per leaf are estimates. The [north view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705031026047619B&from=PC) shows the bollards more clearly than the leaves.
 
 At this camera the change saved 376 triangles on each profile. Draw calls stayed at 753 in full Chromium and 238 in compact WebKit. Both completed the [288.38 m walk](../tests/breeze-landing-walk.cjs) through both openings and three departures from the photographed row. The original collision widths remain in place.
+
+## Diamond corners
+
+[Face the folded leaf](../index.html#survey/-1097.03/366.99/0/-4/55/1.54) to see all four tips clearly. Photo 1 shows a continuous gold outline. The [left](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705031026047619B&from=PC) and [right](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705031026047619B&from=PC) tiles of the north opening show that outline continuing between the piers. The 48 mm strip width is estimated. The four diagonal bands now share their inner and outer corners, closing the notches at the tips.
+
+The [grille](../breeze-fence.js) uses the shared double-sided metal material. Removing duplicate back faces saves 144 triangles per crest panel, or 4,464 across 25 fixed bays, four folded leaves and the two [fire gate](breeze-fire.md) leaves. The [geometry tests](../tests/breeze-fence.test.mjs) check corner continuity and duplicate faces. The 288.38 m garden walk and three car departures passed in full Chromium and compact touch WebKit.

@@ -766,3 +766,12 @@ The packed app grew by 884 gzip bytes from a749cfe. No new assets are downloaded
 The [east footway](luyi-gate.md#east-pavement-past-the-booth) now continues past the barrier into the north end of 绿怡东路. The 245 m sweep above now extends another 35 m. The west shoulder arm stays down. The photographs date from 2017 and present gate operation is unknown.
 
 At [天湖居 13座](horizon-thirteen.md) the approach has a leaning post and two grates. At [湖畔豪庭](hupan.md) the two slab paths converge inside the garden. The [倚湖湾 16座 garage approach](yihu-link.md) keeps all three arrows on the existing incline. The packed app grew by 570 gzip bytes from 5af4513, reusing existing art.
+
+## Garden pavement and residential gates
+
+* [绿怡东路](luyi-east-parking.md#from-the-cascade-to-the-north-gate-on-foot) has a continuous tested walking line through the shop and plaza approaches, plus new diagonal paint and a cover inside the lattice entrance.
+* At [迎风阁](breeze-fence.md) the gold diamond corners meet on both fixed and folded grilles. Sharing the two faces removes 4,464 triangles.
+* The two [倚云居](yiyun-street.md#looking-over-the-fire-access-board) fire gate leaves meet across the slope. The striped rail sits in front of the notice.
+* [湖景十五街](hujing-fifteen.md) gains a drain beside the tapered bins, saving 26 triangles including the new grate.
+
+The packed app grew by 707 gzip bytes from d04d802. The pedestrian update compares five road vertices directly, avoiding repeated string allocation. The changes reuse existing models and materials.

@@ -37,6 +37,7 @@ export function edgeVerge(items){
   for(const t of items){
     southPlants(t);
     const {x,z,k}=t;
+    if(k===3&&x===103.6&&z===-276.4)t.z=-274.2;
     if(k>2||z< -541||z>40)continue;
     if(x===111.5&&z===42.5){t.x=112.15;t.z=46.91;continue}
     if(x===109.5&&z===-330.8){t.x=114.41;t.z=-329.06;continue}
@@ -102,7 +103,7 @@ export function gardenLantern({ground,box,cyl,ball,solid},z){
 }
 
 function refuse({ground,box,cyl,solid},z){
-  const x=eastKerb(z)-.66,y=ground(x,z)+.195,blue=z===-152.87?'#205897':'#253033';
+  const x=eastKerb(z)-(z> -200?.37:.66),y=ground(x,z)+.195,blue=z===-152.87?'#205897':'#253033';
   box('white',x,y+.071,z,.53,.827,.52,blue);
   box('white',x,y+.839,z,.58,.074,.56,'#243031');
   box('white',x,y+.913,z,.573,.05,.581,blue);

@@ -96,3 +96,21 @@ test('the short stair returns south behind the wall with matching tyre and tread
   }
   assert.equal(gardenSteps(107,-413,W.ground),undefined);
 });
+
+test('the cover sits on the garden paving and both striped posts have raked bands',()=>{
+  const {laneIron,metal}=cells;
+  let cover=0,sloping=0;
+  for(let i=0;i<laneIron.nv;i++){
+    const [x,y,z]=laneIron.P.subarray(3*i,3*i+3);
+    if(z< -165||z> -163||x<107||x>108.4)continue;
+    close(y,gardenSteps(x,z,W.ground)+.009);
+    cover++;
+  }
+  for(let i=0;i<metal.nv;i+=4){
+    const [x,y,z]=metal.P.subarray(3*i,3*i+3);
+    if(x>107.25&&x<107.74&&Math.abs(z+161.139)<.08&&
+       Math.abs(metal.P[i*3+4]-y)>.05)sloping++;
+  }
+  assert.equal(cover,4);
+  assert.equal(sloping,20);
+});

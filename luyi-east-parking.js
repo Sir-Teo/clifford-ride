@@ -13,8 +13,9 @@ const parkRows=[
   {z:-173.5,n:10,spaces:[0,1,2,4,5,8]}
 ];
 export const eastRows=r=>r.i===580&&r.n==='绿怡东路'&&r.w===9&&!r.one&&
-  r.p[1]?.join()==='106.1,48.5'&&r.p[3]?.join()==='100.5,-12.7'&&r.p[6]?.join()==='100.5,-113.2'&&
-  r.p[10]?.join()==='100,-243.5'&&r.p[16]?.join()==='99.2,-429.7';
+  r.p[1]?.[0]===106.1&&r.p[1][1]===48.5&&r.p[3]?.[0]===100.5&&r.p[3][1]===-12.7&&
+  r.p[6]?.[0]===100.5&&r.p[6][1]===-113.2&&r.p[10]?.[0]===100&&r.p[10][1]===-243.5&&
+  r.p[16]?.[0]===99.2&&r.p[16][1]===-429.7;
 
 export function luyiEastParking(D){
   const r=D.roads?.[580];
@@ -133,7 +134,13 @@ export function eastWalk(r,z,side=-1){
   if(side===1){
     // The garden wall trips the road fallback. Stay on the pavement
     // and round the two projecting posts on the kerb side.
-    if(z>=-306||z<=-594)return;
+    if(z>=-306){
+      // Walk behind the kerb lights. The one by the shop is closer
+      // to the plaza so walkers can turn back before the wall return.
+      const lamp=z< -245?Math.abs(z+274.2):Math.abs((z+244.4)%64-32);
+      const bend=Math.max(0,Math.min(1,(3.05-lamp)/1.8));
+      return {mix:Math.min(1,(17-z)/3),offset:4.94+.62*bend,turn:.035};
+    }
     if(z< -558){
       // Pass the post at the park opening, then the raised arm and booth.
       const pole=Math.max(0,Math.min(1,(3.6-Math.abs(z+564.57))/2.35));
@@ -145,7 +152,7 @@ export function eastWalk(r,z,side=-1){
     // Four lamp bases at 64 m intervals on the opposite edge.
     const lamp=Math.abs((-z-308.43)%64-32);
     const inward=Math.max(0,Math.min(1,(3-lamp)/1.8));
-    return {mix:Math.min(1,(-306-z)/3,(560+z)/3),offset:5.02-.27*bend+.54*inward,turn:.035};
+    return {mix:1,offset:5.02-.27*bend+.54*inward,turn:.035};
   }
   if(z< -306){
     // Give the tree at Twelfth and the lamps room, then pass the
