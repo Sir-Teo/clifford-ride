@@ -2,6 +2,7 @@ import {tianhuCurveBay} from './tianhu-curve.js';
 import {haiqingYield} from './haiqing-merge.js';
 import {curveBay,fittedParking} from './curve458.js';
 import {breezeBay} from './breeze-bays.js';
+import {pebbleLift} from './tianhu-pebbles.js';
 import {tianhuParking,tianhuBayLift} from './tianhu-parking.js';
 import {westernLaneBay} from './western-lane-bays.js';
 import {parkingLane,spurBay} from './parking-lanes.js';
@@ -1349,7 +1350,7 @@ const surf=(x,z)=>{
     if(h)return ground(x,z)+h;
   }
   if(D.ridgeCourt){const h=ridgeLift(x,z);if(h)return ground(x,z)+h}
-  if(D.dquCourts){const h=tianhuBayLift(x,z);if(h)return ground(x,z)+h}
+  if(D.dquCourts){const h=pebbleLift(x,z)||tianhuBayLift(x,z);if(h)return ground(x,z)+h}
   if(D.mingjia){const h=mingjiaBayLift(x,z);if(h)return ground(x,z)+h}
   if(D.hujing){const h=southBayLift(x,z);if(h)return ground(x,z)+h}
   if(D.kangyi){const h=gateForecourt(x,z)?.14:gateApron(x,z)?.137:kangyiArcLift(x,z)||padLift(x,z,ground);if(h)return ground(x,z)+h}

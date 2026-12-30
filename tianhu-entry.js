@@ -1,5 +1,6 @@
 // Fang, November 2011. The green backing has a low wave above a
 // rectangular cream stone and two lines of dark bronze lettering.
+import {pebbleGarden} from './tianhu-pebbles.js';
 import {palmStrip,approachX,markerZ,onPalmStrip} from './tianhu-verge.js';
 import {MeshStandardMaterial} from './lib/three.module.min.js';
 
@@ -7,7 +8,7 @@ const X=1307.48,Z=189.54,radius=5.24;
 const edge=a=>[X+radius*Math.cos(a),Z+radius*Math.sin(a)];
 const tau=2*Math.PI;
 export function horizonBed(x,z){
-  return onPalmStrip(x,z)||(x>1301&&x<1311&&z>249&&z<265)||
+  return (x>1329.6&&x<1337&&z>80&&z<88.3)||onPalmStrip(x,z)||(x>1301&&x<1311&&z>249&&z<265)||
     (x>1299&&x<1316&&z>181&&z<198&&Math.hypot(x-X,z-Z)<7.38)||
     (x>1297&&x<1318&&z>206&&z<213.6);
 }
@@ -214,7 +215,7 @@ function border({buf,ground,lin},x,X,z,w){
 }
 
 export function horizonCourt(env){
-  palmStrip(env);
+  palmStrip(env);pebbleGarden(env);
   marker(env);
   basin(env);
   islandSigns(env);
@@ -231,6 +232,9 @@ export function horizonPlants(plants){
   // four palms on the clipped bed at their existing stations.
   for(const [z,s] of [[98.9,.80],[107.1,.97],[113.6,.93],[118.9,1.11]])
     plants.push({x:approachX(z),z,k:1,s,horizonEntry:true});
+  // Burgundy border behind the dry pebble bed.
+  for(let i=0;i<8;i++)plants.push({x:1331.09+i*.754,z:88.97-i*.453,
+    k:2,s:.66+.09*Math.cos(i*1.3),c:[1.89,.57,.87]});
   // Low greenery against the garden-facing plinth.
   for(let i=-16;i<=16;i++){
     const u=i*.86;

@@ -1,3 +1,4 @@
+import {birdCourtLamp} from './mingwang-lamp.js';
 import {birdCourt,courtRail} from './mingwang-sculpture.js';
 import {wonderlandLink,linkReturns,parkingEntry} from './mingwang-gate.js';
 import {makeForecourt} from './mingwang-forecourt.js';
@@ -349,6 +350,7 @@ export function makeMingwangPodium(W){
   parkingEntry(W);
   birdCourt(W);
   courtRail(W);
+  birdCourtLamp(W);
 }
 
 // Single entrance for 5座. The pavement rises about half a metre across

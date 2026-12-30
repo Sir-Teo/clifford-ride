@@ -13,12 +13,12 @@ W.setData(data);
 W.prepRoads();
 const offset=(r,z,o,x,dir,bus,d)=>parkingLane(r,d,dir,bus,o);
 const k=1-Math.exp(-.25);
-for(const [id,station] of [[67,26],[245,360],[437,156],[458,182],[48,212]]){
+for(const [id,station] of [[67,26],[245,360],[437,156],[458,182],[48,212],[437,261],[687,97]]){
   test('coach wheel tracks through '+id+' at '+station,()=>{
     const r=W.roads[id];
     for(const dir of [-1,1])for(const speed of [3.78,4,4.5,5,5.88,6,7]){
       const plan={r,dir,exit:dir>0?r.len:0,side:0};
-      const f={r,dir,d:station-dir*25,bus:true,plan};
+      const f={r,dir,d:Math.min(r.len-.01,station-dir*25),bus:true,plan};
       let v=speed,x,z,h,samples=0;
       // Follow the through line with the game position and yaw lag.
       // The browser test separately adds avoidance and live reactions.

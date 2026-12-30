@@ -21,7 +21,7 @@ function court(compact){
 
 for(const compact of [true,false])test('the Horizon sign on 687 and basin on 240 fit their beds in '+(compact?'compact':'full'),()=>{
   const {walls,night,mats,batches,labels}=court(compact);
-  assert.equal(walls.length,52+4+64+64);
+  assert.equal(walls.length,52+4+64+64+5);
   for(const [x,z] of walls){
     assert.ok(W.roadGap(x,z)>2.1);
     assert.ok(horizonBed(x,z));
@@ -84,5 +84,29 @@ test('the three blue roundabout faces stay on the hedge and leave the inner walk
       arms.add(z<0?'north':x<0?'west':'east');
     }
     assert.equal(arms.size,3);
+  }
+});
+
+import {pebbleGarden,pebbleLift} from '../tianhu-pebbles.js';
+
+test('pebble garden leaves the upper paving open beside six chained posts',()=>{
+  const walls=[],poles=[],bufs={},estate=W.pts(W.D.estate[0]);
+  pebbleGarden({...W,walls,cyl:(...a)=>poles.push(a),buf:k=>bufs[k]??=new W.Buf()});
+  assert.equal(walls.length,5);
+  assert.equal(poles.filter(s=>s[4]===.124).length,6);
+  const {P,nv}=bufs.pave;
+  assert.equal(nv,24);
+  for(let i=0;i<nv;i+=4){
+    const [x,y,z]=P.slice(i*3,i*3+3),lift=pebbleLift(x+.001,z+.7);
+    assert.ok(Math.abs(y-W.ground(x,z)-lift)<.001);
+    assert.equal(pebbleLift(x,z-.12),0);
+  }
+  for(const B of Object.values(bufs)){
+    assert.ok(B.nv<1300);
+    for(let j=0;j<B.nv;j++){
+      const [x,y,z]=B.P.slice(3*j,3*j+3);
+      assert.ok(W.inside(estate,x,z)&&W.roadGap(x,z)>(B===bufs.pave?.35:2.7));
+      assert.ok(y>W.ground(x,z)+.02);
+    }
   }
 });

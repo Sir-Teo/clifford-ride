@@ -4,7 +4,12 @@ import {at} from './road-surface.js';
 
 function lane(r,d,dir,offset,bus){
   const [x,z,u,v]=at(r,d);
-  const reach=bus&&r.i===457&&d>170?5:3.5;
+  const delta=r.i===437?Math.abs(d-r.L[5]):r.i===687?Math.abs(d-r.L[4]):Infinity;
+  let reach=bus&&r.i===457&&d>170?5:3.5;
+  if(delta<6){
+    const inside=r.i===437?dir<0:dir>0;
+    reach=inside?6:5;
+  }
   const lo=Math.max(0,d-reach),hi=Math.min(r.len,d+reach);
   const a=at(r,lo),b=at(r,hi);
   const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -21,6 +26,14 @@ function lane(r,d,dir,offset,bus){
   if(bus&&dir<0&&(r.i===458&&d>170&&d<182||r.i===245&&d>363&&d<374)){
     shiftX=(a[0]+b[0]-2*x)*.40;
     shiftZ=(a[1]+b[1]-2*z)*.40;
+  }
+  // A quadratic arc tangent to both straight segments. The chord
+  // above already gives its heading. Round the position with the same
+  // reach to avoid dragging the rear wheels over the kerb.
+  if(delta<reach){
+    const weight=(1-delta/reach)*.25;
+    shiftX=(a[0]+b[0]-2*x)*weight;
+    shiftZ=(a[1]+b[1]-2*z)*weight;
   }
   return [x-tz*o+shiftX,z+tx*o+shiftZ,tx,tz,x,z];
 }

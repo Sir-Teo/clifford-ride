@@ -20,7 +20,8 @@ require('./drive-fixture.cjs')('bike/924.6/-630.5/-2.76',[async(p,q)=>{
     const stations=[
       [20,1280],[622,527],[48,108],[1049,177],[14,34],[698,604],[437,152],[723,46],[67,26],[245,356],[243,195],[458,189],[687,240],
       // Additional swept-body minima as the rear axle clears a bend.
-      [437,162],[437,249],[48,212],[245,360],[1049,378],[687,51],[687,98],[687,419],[458,152],[458,16]
+      [437,162],[437,249],[48,212],[245,360],[1049,378],[687,51],[687,98],[687,419],[458,152],[458,16],
+      [620,320],[620,336],[620,360]
     ];
     // Original baseline, free-running traffic near the speed cap, and a
     // slower approach. Keep arrival times aligned for unequal speeds.
@@ -36,11 +37,13 @@ require('./drive-fixture.cjs')('bike/924.6/-630.5/-2.76',[async(p,q)=>{
       // Replay the closest encounters with either driver arriving
       // late. Start dry and at full wetness to include braking to the
       // lower rain speed cap without depending on the fade duration.
-      const tight=i===458&&d>100||i===687&&d===419||i===20&&d===1280||
+      const sharp=i===437&&d===249||i===687&&d===98;
+      const tight=sharp||i===620||i===458&&d>100||i===687&&d===419||i===20&&d===1280||
         i===67||i===245||i===437&&d<190||i===48&&d===212;
       // At 458 the long rear overhang meets the coach coming out of
       // the diagonal even when the two starts differ by more than 10 m.
-      const delays=i===458&&d===189?[-10,-5,0,5,10,14,16,18]:tight?[-10,-5,0,5,10]:[0];
+      const delays=sharp?[0,...Array.from({length:10},(_,j)=>j+5).flatMap(n=>[-n,n])]:
+        i===458&&d===189?[-10,-5,0,5,10,14,16,18]:tight?[-10,-5,0,5,10]:[0];
       for(const wet of tight?[0,1]:[0]){
         ride.setRain(!!wet);
         ride.weather.wet.value=wet;
@@ -81,11 +84,15 @@ require('./drive-fixture.cjs')('bike/924.6/-630.5/-2.76',[async(p,q)=>{
     return out;
   });
   console.log(q,JSON.stringify(runs));
-  assert.equal(runs.length,1428);
+  assert.equal(runs.length,2772);
   for(const run of runs){
     assert.ok(run.min>0&&(run.park==null||run.park>0),JSON.stringify(run));
     // The fitted bends used to leave less than 3 cm. Keep
     // clearance at both mirrors even when the arrivals are staggered.
-    if(run.wet!=null)assert.ok(run.min>.05&&run.park>.05,JSON.stringify(run));
+    if(run.wet!=null){
+      assert.ok(run.min>.05,JSON.stringify(run));
+      // The last turn on 437 has no bays within the test window.
+      if(run.i!==437||run.d!==249||run.park!=null)assert.ok(run.park>.05,JSON.stringify(run));
+    }
   }
 }],false);

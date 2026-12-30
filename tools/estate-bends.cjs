@@ -1,11 +1,13 @@
 // Through traffic at sharp internal vertices, including one-way streets.
 // Inspect a flagged pose in the game before changing a bend. This screen
-// uses a flat body envelope, with no height or moving obstacles.
+// uses a flat body envelope, with no height or driver reactions.
+// --meet also screens bends from 12 degrees, comparing all sampled
+// arrival offsets. Confirm flags in tests/estate-oncoming.cjs.
 const {writeFileSync}=require('node:fs');
-const file=process.argv[2];
+const file=process.argv[2],meet=process.argv.includes('--meet');
 if(!file)throw Error('Supply a JSON output path');
 require('../tests/drive-fixture.cjs')('bike/-492/795/3.14',[async(p,quality)=>{
-  const rows=await p.evaluate(async()=>{
+  const rows=await p.evaluate(async meet=>{
     const {roads,at,inside,pts,D}=await import('./world.js');
     const {roadFollower}=await import('./follower.js');
     const {motorRoad,turnSpeed,travel}=await import('./traffic-turns.js');
@@ -20,7 +22,10 @@ require('../tests/drive-fixture.cjs')('bike/-492/795/3.14',[async(p,quality)=>{
         if(!inside(boundary,x,z))continue;
         const [,,u,v]=at(r,d-.1),[,,a,b]=at(r,d+.1);
         const angle=Math.acos(Math.max(-1,Math.min(1,a*u+b*v)))*180/Math.PI;
-        if(angle<35)continue;
+        if(angle<(meet?12:35))continue;
+        // Store forward poses only for this vertex. A reverse driver
+        // can arrive at any time, including midway through a coach turn.
+        const forward=[];
         const bays=new Set();
         for(let X=x-22;X<=x+22;X+=5)for(let Z=z-22;Z<=z+22;Z+=5)
           for(const t of thingH.get(X,Z,[]))if(t.k===4&&t.deckY==null)bays.add(t);
@@ -49,14 +54,24 @@ require('../tests/drive-fixture.cjs')('bike/-492/795/3.14',[async(p,quality)=>{
               row.samples++;
               row.side=Math.max(row.side,Math.abs(dx*Math.cos(f.h)-dz*Math.sin(f.h)));
               row.yaw=Math.max(row.yaw,Math.abs(f.h-prev));
-              for(const t of bays){
-                const A=f.x-t.x,B=f.z-t.z;
-                if(Math.abs(A)>10||Math.abs(B)>10)continue;
-                const c=Math.abs(Math.cos(t.s-f.h)),s=Math.abs(Math.sin(t.s-f.h));
+              function clearance(x,z,heading,width,length){
+                const A=f.x-x,B=f.z-z;
+                if(Math.abs(A)>12||Math.abs(B)>12)return Infinity;
+                const c=Math.abs(Math.cos(heading-f.h)),s=Math.abs(Math.sin(heading-f.h));
                 const gap=(h,W,L,M,N)=>Math.max(Math.abs(A*Math.sin(h)+B*Math.cos(h))-L-N*c-M*s,
                   Math.abs(A*Math.cos(h)-B*Math.sin(h))-W-M*c-N*s);
-                const g=Math.max(gap(t.s,1.04,2.52,w,l),gap(f.h,w,l,1.04,2.52));
+                return Math.max(gap(heading,width,length,w,l),gap(f.h,w,l,width,length));
+              }
+              for(const t of bays){
+                const g=clearance(t.x,t.z,t.s,1.04,2.52);
                 if(g<row.min)Object.assign(row,{min:g,car:[t.x,t.z],station:f.d});
+              }
+              if(!meet||!canReverse(r,f.d))continue;
+              if(dir>0)forward.push({x:f.x,z:f.z,h:f.h,d:f.d,w,l,bus});
+              else for(const t of forward){
+                const g=clearance(t.x,t.z,t.h,t.w,t.l);
+                if(g<(row.meeting??Infinity))
+                  Object.assign(row,{meeting:g,opposingBus:t.bus,stations:[t.d,f.d]});
               }
             }
             if(row.samples)out.push(row);
@@ -65,8 +80,13 @@ require('../tests/drive-fixture.cjs')('bike/-492/795/3.14',[async(p,quality)=>{
       }
     }
     return out.sort((a,b)=>a.min-b.min);
-  });
+  },meet);
   if(!rows.length)throw Error('No turns sampled');
+  if(meet){
+    const pairs=rows.filter(r=>r.meeting!=null);
+    if(!pairs.length)throw Error('No opposing traffic sampled');
+    console.log(quality,pairs.length,'return trips compared,',pairs.filter(r=>r.meeting<0).length,'opposing overlaps');
+  }
   writeFileSync(file,JSON.stringify({quality,rows},null,2)+'\n');
   console.log(quality,new Set(rows.map(r=>r.road+'/'+r.d)).size,'vertices',rows.length,'runs',
     rows.filter(r=>r.min<0).length,'overlaps',rows.filter(r=>r.side>.1).length,'lateral steps over 10 cm');

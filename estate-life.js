@@ -1,3 +1,4 @@
+import {gateThreePeople} from './gate-three-people.js';
 import {hongfuVisitor} from './hongfu-kiosk.js';
 import {mingwangPeople} from './mingwang-people.js';
 import {hujingPeople} from './hujing-people.js';
@@ -121,5 +122,6 @@ export function estateWalkers(D,colour){
   }
   mingwangPeople(D,add,circuit);
   hongfuVisitor(D,add);
+  gateThreePeople(D,add,circuit);
   return residents;
 }
