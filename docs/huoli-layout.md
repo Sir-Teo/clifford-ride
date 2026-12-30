@@ -26,7 +26,15 @@ From [the gate apron](../index.html#bike/153/-606/0), look left of the canopy. T
 
 The [Route 1 stop caption at 01:20](https://www.bilibili.com/video/BV19h4y1D7Ha/?t=80), [next view at 01:25](https://www.bilibili.com/video/BV19h4y1D7Ha/?t=85) and [return at 06:05–06:10](https://www.bilibili.com/video/BV19h4y1D7Ha/?t=365) place the tree-lined frontage and towers along 鸿福路. These frames cannot resolve the plaques. Esri’s 2022 [apron](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227756/427184) and [northward continuation](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227755/427184) help distinguish the approach to the [courtyard](huoli2-court.md) from the parking row to its west.
 
-Run `node tests/huoli2-water.cjs` with Playwright and `RIDE_URL` pointing to the local source build. Full Chromium and touch WebKit walked 188.36 m from the apron to the station, through the open lane to the courtyard approach and back. The largest height change was 1.01 cm. The three notices share one sign. The gate module grew by 864 bytes gzipped. Across five matched views, draw calls rose by one on desktop and zero to two on compact.
+The three notices share one sign. The station update added 864 bytes to the gzipped gate module. Across five matched views, draw calls rose by one on desktop and zero to two on compact.
+
+### Apartment landing beside the gate
+
+[Look north at the east side of the portal](../index.html#survey/166.8/-611/0/7/65/1.7). At the right of the [same photograph](https://p9.itc.cn/q_70/images03/20230816/adb6c24e8c25419da5ad9d1c8a34ee2d.jpeg), the CLIFFORD APARTMENT lettering sits above a bright blue display. Two narrow lamps flank the bay. A dark crossed rail guards its landing, with the steps past the tree to the right. The game uses the existing glass and railing materials and keeps the doors closed. The lettering is historical. The sign size, rail spacing, tread dimensions and offset of the steps within the narrower modelled frontage are estimates. The video frames establish the road context only.
+
+The rail now lines the west half of the landing. Climb on the right at X 167.85 and turn left to reach the display. The landing replaces full-width decorative steps. The revised frontage uses 15 boxes, three panels and one small sign in place of 17 boxes. The gate module grew another 403 bytes gzipped.
+
+Run `node tests/huoli2-water.cjs` with Playwright and `RIDE_URL` pointing to the local source build. Full Chromium and touch WebKit walked 225.71 m from the apron to the station, up and across the apartment landing, back down, through the open lane to the courtyard approach and back. The largest height change was 14.06 cm. The apartment view recorded 591 draw calls in full and 131 in compact for the entire scene.
 
 ## Repeating the check
 

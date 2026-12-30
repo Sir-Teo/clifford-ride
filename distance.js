@@ -10,23 +10,34 @@ function fill(tile, source, x, z, near, far) {
   const { mesh, indices } = tile;
   const matrix = mesh.instanceMatrix;
   const color = mesh.instanceColor;
-  let n = 0;
+  let n = 0,first=indices.length,last=0;
   for(let j=0;j<indices.length;j++){
-    if(!(tile.bits[j]&tile.mask))continue;
+    if(!((1<<tile.slots[j])&tile.mask))continue;
     const i=indices[j];
     const p = source.a[i];
     const d = (p.x - x) ** 2 + (p.z - z) ** 2;
     if (d < near * near || d >= far * far) continue;
+    // Source transforms and colours are immutable. A change to the
+    // band often leaves most or all visible rows in their old slots.
+    if(tile.rows[n]===j+1){n++;continue}
+    tile.rows[n]=j+1;
+    if(n<first)first=n;
+    last=n+1;
     for (let k = 0; k < 16; k++) matrix.array[16*n + k] = source.m[16*i + k];
     for (let k = 0; k < 3; k++) color.array[3*n + k] = source.c[3*i + k];
     n++;
   }
   mesh.count = n;
   mesh.visible = n > 0;
-  if (n) {
+  if (first<last) {
     for (const attr of [matrix, color]) {
-      attr.clearUpdateRanges();
-      attr.addUpdateRange(0, n * attr.itemSize);
+      // An occluded tile may still have edits waiting for its next draw.
+      const prev=attr.updateRanges[0],start=first*attr.itemSize,end=last*attr.itemSize;
+      if(prev){
+        const high=Math.max(prev.start+prev.count,end);
+        prev.start=Math.min(start,prev.start);
+        prev.count=high-prev.start;
+      }else attr.addUpdateRange(start,end-start);
       attr.needsUpdate = true;
     }
   }
@@ -47,12 +58,12 @@ export function distantTrees(scene, source, [geometry, material]) {
     const col = Math.floor(x / CELL), row = Math.floor(z / CELL);
     const key = col + ',' + row;
     if (!tiles.has(key)) tiles.set(key, {
-      x: (col + .5) * CELL, z: (row + .5) * CELL, indices: [],bits:[],boxes:[],mask:65535
+      x: (col + .5) * CELL, z: (row + .5) * CELL, indices: [],slots:[],boxes:[],mask:65535
     });
     const tile=tiles.get(key);
     const slot=(Math.floor(x*4/CELL)&3)+4*(Math.floor(z*4/CELL)&3);
     tile.indices.push(i);
-    tile.bits.push(1<<slot);
+    tile.slots.push(slot);
     const box=tile.boxes[slot]??=new T.Box3();
     box.union(bounds.copy(shape).applyMatrix4(transform.fromArray(source.m,16*i)));
   }
@@ -62,7 +73,8 @@ export function distantTrees(scene, source, [geometry, material]) {
     mesh.instanceColor = new T.InstancedBufferAttribute(new Float32Array(size * 3), 3);
     mesh.receiveShadow = true;
     mesh.matrixAutoUpdate=false;
-    tile.bits=Uint16Array.from(tile.bits);
+    tile.slots=Uint8Array.from(tile.slots);
+    tile.rows=size<256?new Uint8Array(size):size<65536?new Uint16Array(size):new Uint32Array(size);
     tile.indices=Uint32Array.from(tile.indices);
     fill(tile, source, 0, 0, 0, Infinity);
     // Bounds must cover every subset, including trees outside today's view.

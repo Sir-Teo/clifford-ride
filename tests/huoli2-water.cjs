@@ -29,6 +29,9 @@ async function check(page,quality){
     go(148.7,-609.6);inspect(147.6,-615);
     go(148.7,-612.86);inspect(149.27,-615);
     go(159.2,-610);inspect(156,-616);
+    go(165.45,-611.4);inspect(166.8,-619);go(167.85,-611.2);
+    go(167.85,-618.47);go(165.22,-618.47);
+    go(167.85,-618.47);go(167.85,-611.2);go(159.2,-610);
     go(159.2,-623);go(155,-637);go(155,-682);go(163,-682);
     go(155,-682);go(155,-637);go(159.2,-623);go(159.2,-610);
     go(153,-606);inspect(151,-616);
@@ -39,6 +42,6 @@ async function check(page,quality){
     delete r.photo;
   }
   console.log(quality,result);
-  assert.ok(result.distance>180&&result.step<.25);
+  assert.ok(result.distance>220&&result.step<.16);
 }
 require('./drive-fixture.cjs')('bike/153/-606/0',[check]);

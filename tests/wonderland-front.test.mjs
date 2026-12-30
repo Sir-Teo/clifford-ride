@@ -15,11 +15,13 @@ const mall=data.buildings[925],p=W.pts(mall[4]);
 const lo=30.079,top=lo+shoppingCentre.height;
 function render(){
   const boxes=[],quads=[],signs=[],solids=[],canopyLamps=[];
+  const hoops=new W.Buf(false);
   const cars=wonderlandFront({p,lo,top,floors:shoppingCentre.floors},{
+    details:{batch:()=>hoops},
     ground:W.ground,lin:W.lin,box:(...a)=>boxes.push(a),sign:(...a)=>signs.push(a),
     solid:(...a)=>solids.push(a),canopyLamps,cyl:()=>{},buf:m=>({quad:(...a)=>quads.push([m,...a])})
   });
-  return {boxes,quads,signs,cars,solids,canopyLamps};
+  return {boxes,quads,signs,cars,solids,canopyLamps,hoops};
 }
 
 test('the north entrance fits between 5座 and 6座 above the light blue storefronts',()=>{
@@ -50,7 +52,9 @@ test('the north entrance fits between 5座 and 6座 above the light blue storefr
 });
 
 test('the queue, crossing and hoop rails stay clear of through traffic',()=>{
-  const {cars,solids,quads}=render();
+  const {cars,solids,quads,hoops}=render();
+  assert.equal(hoops.nv,270*14);
+  assert.equal(hoops.ni,270*30);
   assert.equal(cars.length,9);
   for(const [i,{x,z,k}] of cars.entries()){
     assert.equal(k,4);

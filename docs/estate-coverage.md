@@ -472,3 +472,9 @@ The shelter, path, landing and stair changes together add 1,667 bytes to the gzi
 The [vehicle checks](car-entry.md#picking-the-visible-car) cover car swaps in 海晴居, fitted covers and branch clearance. In the same build the [E区 gate](equ-belts.md#at-the-threshold-of-翠湖二十二路) connects the footpath to both adjoining streets, [活力花园二期](huoli-layout.md) has a detailed water station on the gate walk and [the two south façades at 缤纷汇](wonderland-balconies.md#south-fronts-of-24座-and-25座) follow the paired balconies above the shops. Their notes distinguish observed details from estimated dimensions and tower identities.
 
 Including the new views, the placement audit found 1,232 low cameras in both browsers. Of these, 1,122 landed exactly, 99 moved to a nearby walkable spot, six to the bank and five to the public side. No unsafe or unclassified positions remained. The JavaScript bundle and shared chunk grew by 1,835 bytes gzipped relative to 8b52ee6. Gzipped world data held at 841,318 bytes. The offline ride is 33,300,602 bytes.
+
+## Apartment steps and the E区 gate return
+
+[Huoli’s apartment landing](huoli-layout.md#apartment-landing-beside-the-gate) now has a continuous route up the three steps. [Three angles at E区](equ-screen.md) distinguish a red screen from the foliage above it. At [Wonderland](wonderland-food.md) the hoop openings stay clear with 4,980 fewer vertices. The [tree comparison](car-entry.md#reusing-tree-rows-within-a-tile) checks changed rows on the school drive.
+
+With the three added street views the placement audit checked 1,235 bookmarks on desktop and touch. Both placed 1,125 exactly, offset 99, moved six to the bank and kept five on the public side. Neither found unsafe or unclassified positions. The compressed bundle including its shared chunk grew by 1,079 bytes from 16dc4f1. World data stayed unchanged.

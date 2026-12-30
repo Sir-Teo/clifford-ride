@@ -58,18 +58,44 @@ export function equGatePath({buf,ground},lin){
 function crown(B,x,y,z){
   const edge=i=>{
     const a=i*Math.PI/4;
-    return [[.25,-.13],[.75,-.22-.14*Math.cos(a*3)],[.608,.181],[.004,.36]]
+    return [[.25,-.13],[.75,-.22-.14*Math.cos(a*3)],[.608,.181]]
       .map(([r,h])=>[x+Math.cos(a)*r,y+h,z+Math.sin(a)*r]);
   };
   let a=edge(0);
   for(let i=1;i<=8;i++){
     const b=edge(i),d=(i-.5)*Math.PI/4;
-    for(let j=0;j<3;j++){
+    for(let j=0;j<2;j++){
       const h=(j-1)*1.18,w=Math.cos(h);
       B.quad(a[j],a[j+1],b[j+1],b[j],[w*Math.cos(d),Math.sin(h),w*Math.sin(d)],
         [[0,j*.25],[0,(j+1)*.25],[.35,(j+1)*.25],[.35,j*.25]],[.71,.96,.58]);
     }
+    // Single triangle at the apex instead of a tiny flat ring.
+    const k=B.nv;
+    for(const p of [a[2],[x,y+.36,z],b[2]])
+      B.v(...p,.29*Math.cos(d),.957,.29*Math.sin(d),p[0]-x,p[2]-z,.71,.96,.58);
+    B.tri(k,k+1,k+2);
     a=b;
+  }
+}
+
+// Red vertical panels on the south return, below a trailing green edge.
+// See docs/equ-screen.md. The dark joints reuse the street rail mask.
+function screen({buf,box,ground,lin}){
+  const x=407.94,y=ground(x,227.1),a=225.33,b=228.93;
+  box('plain',x-.09,y-.09,(a+b)/2,.18,1.93,b-a,'#803d31');
+  const p=(z,h)=>[x+.012,y+h,z];
+  buf('rail',x,a).quad(p(a,.15),p(a,1.82),p(b,1.82),p(b,.15),[1,0,0],
+    [[0,0],[0,1],[3,1],[3,0]],lin('#402920'));
+  const leaves=buf('hedge',x,a);
+  let prev;
+  for(const [u,low,high] of [[0,.88,1.98],[.22,1.42,2.01],[.54,1.57,1.9],
+    [1.42,1.46,1.94],[1.89,1.61,2.06],[2.3,1.34,1.91],[2.53,1.31,1.88],[3.6,1.51,1.93]]){
+    const edge=[[x+.116,y+low,a+u],[x+.03,y+high,a+u]];
+    if(prev){
+      const q=[prev[0],prev[1],edge[1],edge[0]];
+      leaves.quad(...q,[.95,.31,0],q.map(([,h,z])=>[z,h]),[.36,.56,.31],undefined,[.5,1,1,.5]);
+    }
+    prev=edge;
   }
 }
 
@@ -108,7 +134,8 @@ export function equGate({ground,solid,box,buf,lin}){
     corner(buf('hedge',x,z),ground,d);
 
     const back=z+d*(d===1?1.24:1);
-    box('hedge',x,ground(x,back)-.18,back,.92,1.88,d===1?1.72:1.25,[.71,.95,.66]);
+    if(d===1)screen({buf,box,ground,lin});
+    else box('hedge',x,ground(x,back)-.18,back,.92,1.88,1.25,[.71,.95,.66]);
     solid(x,back,.92,d===1?1.72:1.25);
     // Both leaves are swung in towards the apartment lane.
     const Z=z-d*.419,X=x-1.29;

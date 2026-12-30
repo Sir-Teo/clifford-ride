@@ -185,3 +185,9 @@ Run `node tests/canopy-drive.cjs` with the local source server. An off-scene ref
 | Compact touch WebKit | 241,444 | 31,554 | 86.9% |
 
 Run `RANGE=screens node tests/traffic-range.cjs` and repeat with `WEBKIT=1` for rendered comparisons. Across ten poses per browser, skipping instances hidden by solid walls gave identical pixel values to rendering them. Full Chromium skipped 995,967 triangles and 218 draws across the ten views. Compact WebKit skipped 45,652 triangles and 57 draws. These totals include the existing instance checks as well as the new distant foliage checks. Savings vary with the street and view direction.
+
+### Reusing tree rows within a tile
+
+The next local pass keeps the source index of each packed tree. When the camera turns or the driver crosses a band boundary, unchanged rows stay in the same buffer. A shorter selection can simply lower the instance count. Changes before a pending upload are combined so briefly hiding a tile never loses an earlier edit. An 8-bit subcell number replaces each 16-bit mask. With the row index, a tile of up to 255 trees uses the same typed-array space as before, and tiles of 256 to 65,535 trees use one extra byte per tree.
+
+On the same route, the [comparison](../tests/canopy-drive.cjs) forced the reference to rewrite every selected row. The visible matrices and colours matched at all 41 samples per profile. In compact WebKit, the row ranges marked for update fell from 31,554 to 20,675 (34.5%). Full Chromium went from 110,384 to 68,401 (38.0%). These counts measure requested ranges before batching. They do not measure GPU transfer time or frame rate.

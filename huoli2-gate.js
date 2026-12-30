@@ -17,6 +17,10 @@ export function eastGateLift(x,z,ground){
   if(x>=164.9&&x<=206&&z>=-715&&z<=-675&&onGarden(x,z))return .119;
   if(x>=197)return bankLift(x,z,ground);
   if(x<144||x>172||z< -759||z> -604)return 0;
+  if(x>=163.7&&x<=169.9&&z>=-619&&z<=(x<167.3?-617.5:-616.9)){
+    const n=x<167.3?0:Math.max(0,3-Math.floor((-616.9-z)/.32));
+    return ground(156,-618)+.946-.14*n-ground(x,z);
+  }
   for(const [u,v] of entrances)if(Math.abs(z-v)<2.08&&x>u-3.02&&x<=u)
     return ground(u-2,v)+.52-ground(x,z)-.13*Math.ceil(Math.max(0,u-x-2)/.34);
   return decks.some(([a,b,c,d])=>x>=a&&x<=c&&z>=b&&z<=d)?.119:0;
@@ -156,17 +160,32 @@ export function eastGate(site){
     }
   }
   solid(153.31,-615.62,4.32,.08);
-  // East return with the dark stone surround, check-in desk and steps.
+  // East return with the dark stone surround and apartment landing.
   cube(166.8,-.36,-620.45,6.2,5.95,2.82,stone);
   solid(166.8,-620.45,6.2,2.82);
   cube(166.8,5.52,-620.45,6.68,.23,3.3,'#493931');
-  for(let i=0;i<6;i++){
-    const x=164.49+i*.922;
-    cube(x,.61,-619,.85,3.46,.12,i%3?'#394753':'#576469');
-    cube(x,3.58,-618.89,.92,.069,.17,steel,'metal');
+  // West display bay and paired doors behind the crossed rail.
+  const panel=(m,x,y,w,h,z,col)=>{
+    const p=(a,b)=>[x+a,base+y+b,z];
+    buf(m,x,z).quad(p(0,0),p(w,0),p(w,h),p(0,h),[0,0,1],[[0,0],[1,0],[1,1],[0,1]],lin(col));
+  };
+  for(const x of [164.12,166.99]){
+    panel('foyer',x,.83,2.34,2.53,-619.015,x<166?'#94b6c9':'#525351');
+    cube(x+1.17,.83,-618.98,.064,2.53,.085,'#262526');
+    cube(x+1.17,3,-618.98,2.34,.073,.085,'#262526');
+    const u=x-.26;
+    cube(u,2.49,-618.96,.154,.54,.17,'#302623');
+    for(const d of [-.04,.04])cube(u+d,2.53,-618.87,.056,.46,.024,'#e3ca91');
   }
-  for(let i=0;i<4;i++)cube(166.8,-.19,-618.36+i*.36,6.2,.88-i*.16,.55,'#bda990');
-  cube(166.8,-.29,-618.8,6.2,1,1.05,stone);
+  sign(['CLIFFORD','APARTMENT'],165.29,base+3.82,-619,0,1.37,.78,
+    {streetPlate:true,fg:white,bg:'#1f4a40',glow:0,fill:.82});
+  cube(166.8,-.19,-618.45,6.2,1.02,1.18,'#c6ae98');
+  cube(165.5,-.19,-617.68,3.6,1.02,.36,'#c6ae98');
+  for(let i=0;i<3;i++)cube(168.6,-.19,-617.06-i*.32,2.6,.6+.14*i,.32,'#cfc2b5');
+  panel('crossRail',163.7,.83,3.6,1.04,-617.52,'#fff');
+  solid(165.5,-617.52,3.6,.08);
+  solid(163.7,-618.26,.08,1.52);
+  solid(169.9,-617.97,.08,2.14);
   for(const x of [164.4,169.3]){
     const y=ground(x,-616.5);
     cyl('plain',x,y+.06,-616.5,.24,.79,stone,8,.36);

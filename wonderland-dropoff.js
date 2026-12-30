@@ -3,7 +3,8 @@
 import {wonderCourt} from './wonderland-court.js';
 import {bollard} from './wonderland-food.js';
 
-export function dropoff({ground,buf,lin,box,solid},kerb){
+export function dropoff(env,kerb){
+  const {ground,buf,lin,solid}=env;
   const rail=x=>kerb(x)-1.09;
   const point=(x,h)=>[x,ground(x,rail(x))+.272+h,rail(x)];
   // Short alternating sleeves replace the hoops opposite the bus stop.
@@ -23,7 +24,7 @@ export function dropoff({ground,buf,lin,box,solid},kerb){
     batch.quad(pt(0,6),pt(1,6),pt(2,6),pt(3,6),[0,1,0],uv,yellow);
     solid(x,rail(x),.105,.105);
   }
-  hoopRails({ground,buf,lin,box,solid},rail,[[327.6,335.6,3],[335.6,376.3,14],[389.17,465.2,26]]);
+  hoopRails(env,rail,[[327.6,335.6,3],[335.6,376.3,14],[389.17,465.2,26]]);
   // Cars in the photographed queue face west. Keep the ramp, bridge
   // column, planters and both end manoeuvres open.
   const paint=['#25262a','#e9e8e2','#d9d7d2','#393b3b','#ebe8dd'];
@@ -40,7 +41,7 @@ export function dropoff({ground,buf,lin,box,solid},kerb){
 }
 
 // Use the same bent hoops at the separate scooter bays east of Wonder Park.
-export function hoopRails({ground,buf,lin,box,solid},rail,runs){
+export function hoopRails({ground,buf,lin,box,solid,details,Buf},rail,runs){
   const point=(x,h)=>[x,ground(x,rail(x))+.272+h,rail(x)];
   const ivory=lin('#f4f4ee'),shade=lin('#bbbfbc'),uv=[[0,0],[1,0],[1,1],[0,1]];
   // A three-facet crown keeps the full span and rises within 8 mm of
@@ -56,7 +57,7 @@ export function hoopRails({ground,buf,lin,box,solid},rail,runs){
         box('metal',...point(x,.816),.098,.108,.104,'#b73233',yaw);
       }
       if(i===count)break;
-      const length=w/Math.cos(yaw),B=buf('metal',x,z);
+      const length=w/Math.cos(yaw);
       const n=[Math.sin(yaw),0,Math.cos(yaw)];
       box('metal',...point(x+w/2,.141),length,.048,.054,'#c4c9c8',yaw);
       solid(x+w/2,rail(x+w/2),length,.116,yaw);
@@ -66,10 +67,16 @@ export function hoopRails({ground,buf,lin,box,solid},rail,runs){
       for(let j=0;j<10;j++){
         const c=x+.06+d*(j+.5);
         const inner=d*.433-.016,outer=d*.433+.016;
+        // Index each hoop within one close-trim cell. The folds share
+        // positions and normals up to the colour break on the right leg.
+        const B=details?details.batch('metal',c,rail(c),Buf,false):buf('metal',c,z);
         let a=point(c-inner,.169),b=point(c-outer,.169);
+        let i0=B.v(...a,...n,0,0,...ivory),i1=B.v(...b,...n,1,0,...ivory);
         for(const [u,v] of crown){
           const p=point(c+inner*u,.897+inner*v),q=point(c+outer*u,.897+outer*v);
-          B.quad(a,b,q,p,n,uv,ivory);
+          const i2=B.v(...q,...n,1,1,...ivory),i3=B.v(...p,...n,0,1,...ivory);
+          B.tri(i0,i1,i2,i0,i2,i3);
+          i0=i3;i1=i2;
           a=p;b=q;
         }
         B.quad(a,b,point(c+outer,.169),point(c+inner,.169),n,uv,shade);

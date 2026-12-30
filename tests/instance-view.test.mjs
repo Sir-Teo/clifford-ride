@@ -110,6 +110,33 @@ test('driving reuses interior tree rows and refits the two moving band edges bef
   assert.ok(mesh.castShadow);
 });
 
+test('distant tree updates preserve pending rows through a hidden frame and a shorter selection',()=>{
+  const scene=new T.Scene();
+  const select=distantTrees(scene,source([[10,-500],[170,-500],[320,-500],[470,-500]]),
+    [new T.BoxGeometry(4,6,4),new T.MeshBasicMaterial()]);
+  const [mesh]=scene.children;
+  const attrs=[mesh.instanceMatrix,mesh.instanceColor];
+  const cull=(lo,hi)=>select.cull({intersectsBox:({min,max})=>max.x>=lo&&min.x<=hi});
+  select(0,0,'ride',20);
+  for(const attr of attrs)attr.clearUpdateRanges();
+  const version=attrs[0].version;
+  cull(0,200);
+  assert.equal(mesh.count,2);
+  assert.equal(attrs[0].version,version);
+  cull(150,200);
+  assert.equal(mesh.instanceColor.getX(0),1);
+  for(const attr of attrs)assert.deepEqual(attr.updateRanges,[{start:0,count:attr.itemSize}]);
+  cull(600,650);
+  assert.equal(mesh.visible,false);
+  cull(150,500);
+  for(const attr of attrs)assert.deepEqual(attr.updateRanges,[{start:0,count:3*attr.itemSize}]);
+  assert.equal(mesh.instanceColor.getX(2),3);
+  for(const attr of attrs)attr.clearUpdateRanges();
+  select(0,0,'air',20);
+  assert.equal(mesh.count,4);
+  for(const attr of attrs)assert.deepEqual(attr.updateRanges,[{start:0,count:3*attr.itemSize}]);
+});
+
 test('traffic trims only trailing invisible slots and restores the batch after each pass',()=>{
   const m=new T.InstancedMesh(new T.BoxGeometry(2,2,5),new T.MeshBasicMaterial(),4);
   const eye=new T.PerspectiveCamera(40,1,.1,150);

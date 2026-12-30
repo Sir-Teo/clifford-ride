@@ -9,7 +9,14 @@ import {wonderCourtRing,openWonderCourt,wonderCourtLift} from '../wonderland-cou
 W.setData(data);W.prepRoads();
 const p=W.pts(data.buildings[925][4]),top=30.079+shoppingCentre.height;
 const boxes=[],quads=[],signs=[],SHOPS=[],cylinders=[],solids=[],plants=[];
+const hoops=new Map();
 const items=wonderlandSouth({p,top},{
+  Buf:W.Buf,details:{batch(m,x,z,Buffer,uv){
+    assert.equal(m,'metal');
+    const id=Math.floor(x/125)+'/'+Math.floor(z/125);
+    if(!hoops.has(id))hoops.set(id,new Buffer(uv));
+    return hoops.get(id);
+  }},
   box:(...a)=>boxes.push(a),sign:(...a)=>signs.push(a),
   cyl:(...a)=>cylinders.push(a),solid:(...a)=>solids.push(a),
   buf:m=>({quad:(...a)=>quads.push([m,...a])}),ground:W.ground,lin:W.lin,SHOPS,plants
@@ -65,7 +72,30 @@ test('south masonry and paving clear the bridge opening and road',()=>{
     const X=x+i*w*Math.cos(yaw)+j*d*Math.sin(yaw),Z=z-i*w*Math.sin(yaw)+j*d*Math.cos(yaw);
     assert.ok(W.roadGap(X,Z)>.9);
   }
-  assert.ok(boxes.length*12+quads.length*2<42000);
+  const railFaces=[...hoops.values()].reduce((sum,b)=>sum+b.ni/3,0);
+  assert.ok(boxes.length*12+quads.length*2+railFaces<42000);
+});
+
+test('the pickup and delivery hoops share vertices within the original close-trim cells',()=>{
+  let loops=0;
+  for(const [cell,b] of hoops){
+    assert.equal(b.U,null);
+    assert.equal(b.nv%14,0);
+    assert.equal(b.ni,b.nv/14*30);
+    for(let j=0;j<b.nv;j+=14){
+      const p=i=>[...b.P.subarray((j+i)*3,(j+i+1)*3)];
+      const [x,y,z]=p(0);
+      assert.equal(Math.floor(x/125)+'/'+Math.floor(z/125),cell);
+      assert.deepEqual(p(9),p(10));
+      assert.deepEqual(p(8),p(11));
+      assert.ok(b.C[4*(j+10)]<b.C[4*j]);
+      assert.ok(p(5)[1]-y>.8&&p(13)[0]>x+.175);
+      const k=j/14*30;
+      assert.ok(b.I.subarray(k,k+30).every(i=>i>=j&&i<j+14));
+      loops++;
+    }
+  }
+  assert.equal(loops,560);
 });
 
 test('the shop apron has openings in the avenue canopy, leaving lights and distant trees intact',()=>{

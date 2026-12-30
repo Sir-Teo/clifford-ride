@@ -15,7 +15,18 @@ test('East approach runs to both towers, with a clear passage through the right 
     cyl(m,x,y,z,r,h){assert.ok(Number.isFinite(y)&&r>0&&h>0)},
     solid:(...args)=>walls.push(args),sign:(...args)=>signs.push(args)});
   assert.ok(W.D.huoli2);
-  assert.equal(signs.length,3);
+  assert.equal(signs.length,4);
+  const [foyer]=signs.splice(2,1);
+  assert.deepEqual(foyer[0],['CLIFFORD','APARTMENT']);
+  const rail=strips.find(([m,q])=>m==='crossRail'&&q[0][0]===163.7);
+  assert.ok(Math.abs(rail[1][1][0]-167.3)<1e-6);
+  assert.ok(walls.some(([x,z,w])=>x===165.5&&z===-617.52&&w===3.6));
+  const level=(x,z)=>W.ground(x,z)+eastGateLift(x,z,W.ground);
+  for(let i=0;i<3;i++){
+    const z=-617.06-i*.32;
+    assert.ok(Math.abs(level(167.85,z-.32)-level(167.85,z)-.14)<1e-6);
+  }
+  assert.ok(Math.abs(level(165,-618.47)-level(167.85,-618.47))<1e-6);
   const [,plaqueX,,face,angle,w,,opts]=signs.shift();
   assert.ok(plaqueX-w/2>148.72&&plaqueX+w/2<=150&&face> -615&&angle===0);
   const printed=[];

@@ -49,12 +49,15 @@ async function drive(phone){
       // with real draws run separately in traffic-range.cjs.
       for(const fn of ['drawArrays','drawElements','drawArraysInstanced','drawElementsInstanced'])
         WebGL2RenderingContext.prototype[fn]=()=>{};
-      window.rows=[0,0];
+      window.rows=[0,0,0];
     });
     await p.route('**/distance.js',async route=>{
       const response=await route.fetch();
       const body=(await response.text()).replace('export function distantTrees(','function trees(')
-        .replace('  mesh.count = n;', '  rows[mesh.parent?0:1]+=n; mesh.count = n;')+
+        // Force the off-scene reference to rewrite every row, even
+        // when its previous selection happened to have the same order.
+        .replace('if(tile.rows[n]===','if(mesh.parent&&tile.rows[n]===')
+        .replace('  mesh.count = n;', ' rows[mesh.parent?0:1]+=n;mesh.count=n;if(mesh.parent&&last>first)rows[2]+=last-first;')+
         '\nexport const distantTrees='+compare.toString()+';';
       await route.fulfill({response,body});
     });
@@ -68,11 +71,12 @@ async function drive(phone){
         tick(.05);
         if(i%5===0)render();
       }
-      return {quality:ride.quality,metres:player.z-z,packed:rows[0],eager:rows[1]};
+      return {quality:ride.quality,metres:player.z-z,packed:rows[0],eager:rows[1],changedSpan:rows[2]};
     });
     console.log(result);
     assert.equal(result.quality,phone?'compact':'full');
     assert.ok(result.metres>130&&result.packed>0&&result.packed<result.eager);
+    assert.ok(result.changedSpan>0&&result.changedSpan<result.packed);
     assert.deepEqual(errors,[]);
   }finally{await browser.close()}
 }

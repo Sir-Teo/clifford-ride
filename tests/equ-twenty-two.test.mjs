@@ -56,7 +56,7 @@ test('the 681 kerb and 福荫路 footway join the gate in both walking direction
 
 test('the worn strip stays flush, and the lid and curved beds stay clear of the gate leaves',()=>{
   const {pave,iron,hedge,rail}=buffers;
-  assert.equal(rail.nv,16);
+  assert.equal(rail.nv,20);
   for(let i=0;i<rail.nv;i++)assert.ok(Math.abs(rail.P[3*i+2]-222.45)>2);
   let bands=0;
   for(let i=0;i<pave.nv*3;i+=12){
@@ -74,4 +74,20 @@ test('the worn strip stays flush, and the lid and curved beds stay clear of the 
     const [x,y,z]=hedge.P.subarray(i*3,i*3+3);
     if(y-W.ground(x,z)<1)assert.equal(equGateLift(x,z),0);
   }
+});
+
+test('the south screen follows the 227 fence return beyond the existing gate opening',()=>{
+  const panel=boxes.find(([m,x,y,z,w,h,d])=>m==='plain'&&z>226&&d>3);
+  const [,x,y,z,w,h,d]=panel;
+  assert.ok(x>407.53&&x+w/2<408&&z-d/2>=224.92+.41);
+  const edge=buffers.rail;
+  let seams=0;
+  for(let i=0;i<edge.nv;i++){
+    const [X,Y,Z]=edge.P.subarray(3*i,3*i+3);
+    if(Z<225)continue;
+    seams++;
+    assert.ok(X>x+w/2&&X<x+w/2+.02&&Y>=y&&Y<y+h);
+    assert.ok(Math.abs(Z-z)<=d/2+.0001&&equGateLift(X,Z)===0);
+  }
+  assert.equal(seams,4);
 });
