@@ -1,7 +1,7 @@
 const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
 
-module.exports=async function checkWalk({start,path,min,max,limit=.16,campus}){
+module.exports=async function checkWalk({start,path,min,max,limit=.16,campus,bookmark}){
   const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8793/');
   assert(['127.0.0.1','localhost','[::1]'].includes(url.hostname));
   const phone=!!process.env.WEBKIT;
@@ -18,16 +18,16 @@ module.exports=async function checkWalk({start,path,min,max,limit=.16,campus}){
       window.requestAnimationFrame=f=>f.name==='frame'?0:next(f);
     });
     url.searchParams.set('quality',phone?'compact':process.env.QUALITY||'full');
-    url.hash=campus?'campus/'+campus:start?'campus/gardengate':'westdrive';
+    url.hash=bookmark||(campus?'campus/'+campus:start?'campus/gardengate':'westdrive');
     await p.goto(url.href);
     await p.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:90000});
     if(!start){
       assert.equal(await p.evaluate(()=>ride.mode),'air');
       await p.click('#bRideHere');
     }
-    const result=await p.evaluate(({start,path,limit,campus})=>{
+    const result=await p.evaluate(({start,path,limit,direct})=>{
       const {player:b,key,tick,R,S}=ride;
-      if(start&&!campus)ride.hop(...start);
+      if(start&&!direct)ride.hop(...start);
       else for(let i=0;i<15;i++)tick(.05);
       const [x,z,h]=start||[259.2,-748.6,Math.PI/2];
       if(ride.mode!=='ride'||Math.hypot(b.x-x,b.z-z)>.08||Math.abs(b.h-h)>.02)
@@ -69,7 +69,7 @@ module.exports=async function checkWalk({start,path,min,max,limit=.16,campus}){
       ride.render();
       return {distance,steps,maxStep,drift,same:!!walker&&walker===S.getObjectByName('Walker'),
         gl:R.getContext().getError()};
-    },{start,path,limit,campus});
+    },{start,path,limit,direct:!!(campus||bookmark)});
     assert.deepEqual(errors,[]);
     assert.ok(result.same&&result.distance>min&&result.distance<max,JSON.stringify(result));
     assert.equal(result.gl,0);

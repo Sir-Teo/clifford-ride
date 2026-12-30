@@ -45,7 +45,42 @@ test('level water and the rounded coping fit above the sloping site, away from t
     assert.equal(row.length,13);
   }
   assert.ok(night.some(([m,k])=>m===mats.poolLamp&&k>1));
-  assert.ok(Object.values(meshes).reduce((n,g)=>n+g.index.count/3,boxes.length*12)<16000);
+  assert.ok(Object.values(meshes).reduce((n,g)=>n+g.index.count/3,boxes.length*12)<15000);
+});
+
+test('continuous rails meet over the footplates at every turn in the coping',()=>{
+  const feet=boxes.filter(b=>b[7]==='#837d74');
+  for(const colour of ['#f9efd6','#a6977d']){
+    const rails=boxes.filter(b=>b[7]===colour);
+    assert.equal(rails.length,obstacles.length);
+    const end=([,a,,b,w,,,,angle],s)=>[a+s*w/2*Math.cos(angle),b-s*w/2*Math.sin(angle)];
+    for(const [i,rail] of rails.entries()){
+      const [a,b]=end(rail,1),[u,v]=end(rails[(i+1)%rails.length],-1);
+      assert.ok(Math.hypot(a-u,b-v)<1e-6);
+      assert.ok(feet.some(([,X,,Z])=>Math.hypot(X-a,Z-b)<1e-6));
+    }
+  }
+  for(const [,X,y,Z,w,,d,,angle] of feet){
+    assert.ok(Math.abs(y-level-.082)<1e-5);
+    for(const a of [-w/2,w/2])for(const b of [-d/2,d/2]){
+      const p=X-x+a*Math.cos(angle)+b*Math.sin(angle),q=Z-z-a*Math.sin(angle)+b*Math.cos(angle);
+      const u=(p-.83*q)/1.1162,v=(q+.14*p)/1.1162;
+      const r=Math.hypot(Math.max(0,Math.abs(u)-14),Math.max(0,Math.abs(v)-7.5));
+      assert.ok(r>4.14&&r<4.5);
+    }
+  }
+});
+
+test('uplight lenses sit centrally in the inclined housings on both banks',()=>{
+  const housings=boxes.filter(b=>b[7]==='#302c2e'&&b[4]===.29);
+  assert.equal(housings.length,26);
+  for(const [,X,y,Z,,h,d,,,pitch] of housings){
+    const [,,a,b,w,H,D,,,angle]=boxes.find(([m,u])=>m==='poolLamp'&&u===X);
+    const dh=a+H/2-y-h/2,dz=b-Z;
+    assert.equal(angle,pitch);
+    assert.ok(Math.abs(dh*Math.cos(angle)+dz*Math.sin(angle))<1e-6);
+    assert.ok(Math.abs(Math.hypot(dh,dz)-d/2)<D/2&&H<h&&w<.29);
+  }
 });
 
 test('steel, rolled edges and reflected shell have consistent winding and no folded triangles',()=>{

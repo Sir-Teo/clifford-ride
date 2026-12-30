@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
 import {shoppingCentre} from '../architecture.js';
-import {bridgePlans,buildWonderlandBridges,clearBridgeApproaches} from '../wonderland-bridges.js';
+import {bridgePlans,buildWonderlandBridges,clearBridgeApproaches,schoolBridgeWalk,bridgeApproach} from '../wonderland-bridges.js';
 
 W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url))));
 W.prepRoads();
@@ -149,4 +149,53 @@ test('trees, lamps and shrubs clear both bridges without removing parked vehicle
   assert.ok(removed.some(i=>i.x===359.9&&i.z===-586.5));
   assert.ok(removed.some(i=>i.x===363.4&&i.z===-585.5));
   assert.ok(items.some(i=>i.x===345.4&&i.z===-584.8));
+});
+
+test('only the lower flight admits a walker, never the street or the tower',()=>{
+  const [east,south]=bridges;
+  assert.equal(schoolBridgeWalk(east),undefined);
+  const walk=schoolBridgeWalk(south);
+  for(const z of [-619,-609,-602,-592,-584.76]){
+    assert.equal(walk.near(354.79,z),false);
+    assert.equal(walk.move({x:354.76,z},354.79,z),undefined);
+    assert.equal(walk.active,false);
+  }
+  assert.ok(walk.near(354.79,-582.76));
+  const b={x:354.76,z:-582.76};
+  function step(dx,dz,n){
+    for(let i=0;i<n;i++)[b.x,b.z]=walk.move(b,b.x+dx,b.z+dz);
+  }
+  step(.02,0,130);
+  assert.ok(walk.active);
+  const lower=b.z;
+  step(0,-.02,140);
+  assert.ok(b.z>lower-.6);
+  step(.02,0,320);
+  assert.ok(b.x>361&&b.x<361.5);
+  step(0,-.02,170);
+  assert.ok(b.z> -585.38&&b.z< -585);
+  step(-.02,0,500);
+  assert.ok(b.x>351.35&&b.x<351.45);
+  step(0,-.02,2100);
+  assert.ok(b.z>south.point(0,0)[1]+.78&&b.z< -621.95);
+  assert.equal(walk.height(b.x,b.z),south.top+.04);
+  assert.ok(walk.camera(353,-602,south.top+1.7));
+  assert.ok(!walk.camera(353,-602,south.roof));
+  assert.ok(!walk.camera(353,-602,south.y));
+});
+
+test('both switchback runs meet the intermediate landing and the sidewalk turns clear of the pier',()=>{
+  const [,south]=bridges,walk=schoolBridgeWalk(south);
+  for(let i=0;i<=18;i++){
+    const x=355.17+south.tread*i,h=walk.height(x,-582.76),H=walk.height(x,-584.76);
+    assert.ok(Math.abs(h+H-south.top-south.foot)<.041);
+    assert.ok(Math.abs(h-south.foot-(south.top-south.foot)*i/36)<1e-6);
+    if(i===18)assert.ok(Math.abs(H-h)<1e-6);
+  }
+  assert.ok(walk.pitch(358,-582.76,Math.PI/2)>0);
+  assert.ok(walk.pitch(358,-584.76,Math.PI/2)<0);
+  assert.equal(bridgeApproach(353,-585.6),0);
+  assert.equal(bridgeApproach(351.4,-586.91),.26);
+  assert.equal(bridgeApproach(355.17,-582.76),.04);
+  assert.equal(bridgeApproach(353,-602),0);
 });

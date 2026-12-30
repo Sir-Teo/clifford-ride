@@ -63,11 +63,51 @@ function eastSign(g,w,h){
   g.restore();
 }
 
+// The 2019 fascia panels both have round badges left of the lettering.
+// Simplified citrus and cup motifs share each shop's existing sign canvas.
+function cafeSign(label,juice){
+  return (g,w,h)=>{
+    g.clearRect(0,0,w,h);
+    g.scale(h/100,h/100);
+    const span=w*100/h,ink=juice?'#743d23':'#fff9e6';
+    const disk=(x,y,r,col)=>{
+      g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fill();
+    };
+    const x=juice?166:59;
+    disk(x+3,53,46,'#110e0c80');
+    disk(x,50,46,juice?'#f1b523':'#116749');
+    g.strokeStyle=ink;g.lineWidth=4;g.lineCap='round';
+    if(juice){
+      disk(x,51,26,ink);disk(x,51,22,'#ffd865');
+      g.beginPath();
+      for(let i=0;i<8;i++){
+        g.moveTo(x,51);g.lineTo(x+22*Math.sin(i*Math.PI/4),51+22*Math.cos(i*Math.PI/4));
+      }
+      g.stroke();
+    }else{
+      g.beginPath();g.arc(x+20,57,9,0,Math.PI*2);g.stroke();
+      g.beginPath();g.arc(x,49,22,0,Math.PI);g.fillStyle=ink;g.fill();
+      g.fillRect(x-25,75,50,4);
+      for(const u of [x-8,x+8]){
+        g.beginPath();g.moveTo(u,22);g.bezierCurveTo(u+9,29,u-9,36,u,41);g.stroke();
+      }
+    }
+    g.font=juice?'bold 34px Georgia,serif':'900 34px sans-serif';
+    g.fillStyle='#fff9ea';
+    g.fillText(label,(span+x+49)/2,68,span-x-72);
+  };
+}
+
 export function wonderlandEast(W,top){
   const {ground,buf,lin,box,solid,sign,cyl}=W;
   const red='#963b32',stone='#c8af91',black='#302928',green='#626031';
   const floor=(x,z)=>ground(x,z)+eastApronLift(x,z);
   const block=(x,y,z,w,h,d,c)=>box('plain',x,y,z,w,h,d,c);
+  const face=(x,y,z,h,d,col)=>{
+    const a=z+d/2,b=z-d/2;
+    buf('plain',x,z).quad([x,y,a],[x,y,b],[x,y+h,b],[x,y+h,a],
+      [1,0,0],[[0,0],[1,0],[1,1],[0,1]],lin(col));
+  };
   const window=(x,y,z,h,d,k,tint)=>{
     buf('streetWindow',x,z).quad([x,y,z+d/2],[x,y,z-d/2],[x,y+h,z-d/2],[x,y+h,z+d/2],
       [1,0,0],[[k+.003,0],[k+.997,0],[k+.997,1],[k+.003,1]],lin(tint));
@@ -90,9 +130,9 @@ export function wonderlandEast(W,top){
   for(const s of [-1,1]){
     block(571.24,25,mid+s*3.97,1.22,7.91,1.34,stone);
     solid(571.24,mid+s*3.97,1.22,1.34);
-    block(571.05,33.15,mid+s*1.15,.12,7.43,.08,black);
+    face(571.11,33.15,mid+s*1.15,7.43,.08,black);
   }
-  for(let j=0;j<5;j++)block(571.04,33.66+j*1.46,mid,.1,.08,6.87,black);
+  for(let j=0;j<5;j++)face(571.09,33.66+j*1.46,mid,.08,6.87,black);
   solid(570.42,mid,.66,6.6);
   sign('动感乐园 E 东门',571.39,37.8,mid,Math.PI/2,9.2,6.41,{draw:eastSign,pixelsPerMetre:64,glow:1});
   // A dark coffee shop on the south side, olive green juice bar to
@@ -103,24 +143,37 @@ export function wonderlandEast(W,top){
     block(570.72,25,z,1.13,top-25,d,'#d8ac81');
     block(571.42,25,z,.42,7.44,d,c);
     solid(570.95,z,1.37,d);
-    window(571.65,y+.12,z,4.12,d-.96,juice?1:3,'#817e7c');
+    // The juice bar's menu occupies the left pier. Its door and paired
+    // brass pulls sit to the right of the centre of the glass.
+    const door=z-(juice?1.43:0);
+    window(571.65,y+.12,juice?z-.66:z,4.12,juice?6.25:d-.96,juice?1:3,'#817e7c');
     for(const offset of [-1,1]){
-      block(571.69,y+.12,z+offset*1.17,.09,4.12,.09,c);
-      block(571.73,y+1.27,z+offset*.16,.12,1.02,.078,'#b88e53');
+      block(571.69,y+.12,door+offset*1.17,.09,4.12,.09,c);
+      block(571.73,y+1.27,door+offset*(juice?.44:.16),.12,1.02,.078,'#b88e53');
     }
-    sign(juice?'HIMAN JUICE':'STARBUCKS COFFEE',571.67,31.72,z,Math.PI/2,d-.98,.7,{fg:'#fff9df',glow:1});
+    const label=juice?'HIMAN JUICE':'STARBUCKS COFFEE';
+    sign(label,571.67,31.53,z,Math.PI/2,d-.46,1.37,
+      {draw:cafeSign(label,juice),pixelsPerMetre:73,glow:.8});
+    if(juice){
+      const panel=(u,v,w,h,x,col)=>face(x,y+v,z+u,h,w,col);
+      // Narrow horizontal joints, a pale menu and three drink swatches.
+      for(let j=1;j<23;j++)panel(3.62,.18+j*.17,2.29,.014,571.635,'#444729');
+      panel(3.62,1.96,1.99,1.26,571.65,'#443629');
+      panel(3.62,2,1.91,1.18,571.66,'#eee4cb');
+      for(const [j,tint] of ['#e7b948','#a9bf67','#df8967'].entries()){
+        const u=4.22-j*.6;
+        panel(u,2.41,.29,.47,571.67,tint);
+        panel(u,2.88,.34,.046,571.67,'#fff9ec');
+        panel(u,2.25,.42,.055,571.67,'#866c52');
+      }
+    }
     block(571.66,32.38,z,1.24,.18,d,juice?red:black);
     block(571.49,33.73,z,.44,7.68,d,red);
     block(571.68,33.92,z,.16,7.29,d-.4,'#3e383b');
     block(571.78,33.92,z,.16,7.29,.16,juice?stone:red);
     for(let j=1;j<4;j++)block(571.79,33.88+j*1.83,z,.24,juice?.32:.15,d-.34,juice?stone:red);
     // The fine grille is visible head-on. Batch it as one sheet of strips.
-    if(juice)for(let j=-12;j<=12;j++){
-      const u=z+j*.35;
-      buf('plain',571.94,u).quad([571.94,33.92,u+.03],[571.94,33.92,u-.03],
-        [571.94,41.2,u-.03],[571.94,41.2,u+.03],[1,0,0],
-        [[0,0],[1,0],[1,1],[0,1]],lin('#464347'));
-    }
+    if(juice)for(let j=-12;j<=12;j++)face(571.94,33.92,z+j*.35,7.28,.06,'#464347');
   }
   const end=mid-4.72-9.55;
   block(570.6,25,(north+end)/2,1.1,top-25,end-north,'#d5ab80');

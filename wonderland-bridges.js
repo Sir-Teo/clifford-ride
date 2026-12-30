@@ -55,7 +55,7 @@ const schoolEnd={
 
 const white='#f3efe5',stone='#c5b69d',steel='#869494',dark='#32454a';
 
-export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob}){
+export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob,buf,lin}){
   for(const bridge of bridgePlans(tops,ground)){
     const {east,point,length:L,y,roof,piers,top,panels}=bridge;
     const angle=east?0:-Math.PI/2;
@@ -138,6 +138,7 @@ export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob})
       block(L/2,roof+.335,0,L,.125,1.79,'#f4e1bd');
       for(const d of [-1.65,-.96,.96,1.65])
         block(L/2,roof+.13,d,L,.044,.067,'#d6c6af');
+      if(buf)bridgePaving(buf,lin,ground);
       schoolLanding(bridge,block,pt,beam,solid,ground,angle);
       prawnRelief(box,blob,beam,V);
     }
@@ -438,4 +439,78 @@ export function clearBridgeApproaches(tops,items,ground){
     items[write++]=item;
   }
   items.length=write;
+  return schoolBridgeWalk(plans.find(p=>!p.east));
+}
+
+// Inferred path around the west side of the last pier. Meet the
+// Hongfu sidewalk first, then fall to the foot of the lower flight.
+export function bridgeApproach(x,z){
+  if(x<350.66||x>355.17||z< -587||z> -581.85||x>352.16&&z< -583.67)return 0;
+  return .04+.22*Math.min(1,Math.max(0,(-z-584.3)/2.2));
+}
+function bridgePaving(buf,lin,ground){
+  const B=buf('pave',352,-584),c=lin('#eadccb');
+  const point=(x,z)=>[x,ground(x,z)+bridgeApproach(x,z),z];
+  for(const [x,X,rows] of [[350.66,352.16,[-587,-586.5,-585.4,-584.3,-583.67,-581.85]],
+    [352.16,355.17,[-583.67,-581.85]]]){
+    for(let i=1;i<rows.length;i++){
+      const a=rows[i-1],b=rows[i];
+      const p=[point(x,a),point(x,b),point(X,b),point(X,a)];
+      B.quad(...p,[0,1,0],p.map(([u,,v])=>[u*.5,v*.5]),c);
+    }
+  }
+}
+
+// Foot traffic reaches the upper level only from the bottom of the
+// switchback. A pedestrian or vehicle under the span stays on the road.
+export function schoolBridgeWalk(plan){
+  if(!plan||plan.east)return;
+  const {length,point,foot,top,roof}=plan;
+  const [X,Z]=point(length,0),end=point(0,0)[1]-Z;
+  const {west,turn,landing,first,second,width,front}=schoolEnd;
+  const mouth=west-.4,mid=(first+second)/2,grade=(top-foot)/(2*(turn-west));
+  const strip=(t,axis,r)=>Math.abs(t-axis)<=width/2-r;
+  function inside(u,t,r){
+    if(t<=-r&&t>=end+.47+r&&Math.abs(u)<=1.94-r)return true;
+    if(u>=1&&u<=landing-r-.09&&t>=front+r+.16&&t<=front+1.4-r)return true;
+    if(u>landing-r-.15||t<first-width/2+r||t>second+width/2-r)return false;
+    if(u>=turn+r+.04)return true;
+    if(t>mid)return u>=mouth&&strip(t,second,r);
+    return u>=1&&strip(t,first,r);
+  }
+  function height(x,z){
+    const u=x-X,t=z-Z;
+    if(t<first-width/2||u<=west&&t<mid)return top+.04;
+    const rise=Math.max(0,Math.min(turn,u)-west)*grade;
+    return t>mid?foot+rise:top-rise;
+  }
+  return {
+    active:false,
+    near(x,z){
+      return x>X+mouth&&x<X+west&&strip(z-Z,second,.33);
+    },
+    height,
+    move(body,x,z){
+      const u=x-X,t=z-Z,r=.33;
+      if(!this.active){
+        if(body.x>X+mouth||u<=mouth||!strip(t,second,r))return;
+        this.active=true;
+      }
+      if(u<=mouth&&strip(t,second,r)){
+        this.active=false;
+        return [x,z];
+      }
+      const a=inside(u,body.z-Z,r)?x:body.x;
+      return [a,inside(a-X,t,r)?z:body.z];
+    },
+    pitch(x,z,h){
+      const u=x-X,t=z-Z;
+      if(t<first-width/2||u<=west||u>=turn)return 0;
+      const along=Math.sin(h)*(t>mid?1:-1);
+      return Math.min(1,u-west,turn-u)*along*(along<0?.35:.12);
+    },
+    camera(x,z,eye){
+      return inside(x-X,z-Z,.1)&&eye>height(x,z)+.2&&eye<roof-.28;
+    }
+  };
 }

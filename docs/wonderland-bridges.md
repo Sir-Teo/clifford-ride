@@ -6,6 +6,14 @@
 
 [Esri World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) shows the roof turning east at the edge of the playing field. The model follows that footprint with two stair flights doubling back under the roof and a narrow upper gallery to the glass enclosure. The shape and location of the roof constrain the space available. The stairs and lift doors are inferred.
 
+### Walking above Hongfu Road
+
+Choose [祈福缤纷世界 · 鸿福路天桥](../index.html#hongfubridge) under 商场与广场. Walk toward the school wall, turn left and climb the two flights. Turn right onto the span. The doors at the shopping centre stay closed. Return by the same stairs. The stair arrangement, short paved link around the pier, glass lift enclosure and door positions are inferred from the footprint. The lift is scenery.
+
+The [walking surface](../wonderland-bridges.js) uses the rise and run of the modelled stairs. Entry from the pavement activates the upper route. Traffic and walkers crossing the same coordinates at street level remain below it. The camera follows the slope and stays below the canopy. The drive control is unavailable on the footbridge.
+
+The [round trip](../tests/wonderland-bridge-walk.cjs) covered 121.38 m in 492 movement steps on both full Chromium and touch WebKit. The maximum height change was 15.60 cm. In the standalone build both profiles also returned from aerial view over the traffic lanes on each leg with the walker still at the 32.17 m deck elevation. The [geometry checks](../tests/wonderland-bridges.test.mjs) cover both rails, the central divider, tower stop, crown of the stair, door clearance and street-level separation.
+
 ## East to the clubhouse
 
 The [municipal environmental report, printed page 98, figure 3](https://sthjj.gz.gov.cn/attachment/7/7759/7759625/10033382.pdf#page=111) shows an east–west link about a sixth of the way down the mall’s east side. The [Panyu District shopping guide](https://www.panyu.gov.cn/ztzx/fzqx/129q/content/post_9801441.html) includes a [panorama](https://www.panyu.gov.cn/img/1/1224/1224700/9801441.jpg). At its far left, paired pale diagonals sit between a panelled deck edge and a rose-coloured upper beam. Part of the multicoloured roof sign is visible.

@@ -88,7 +88,7 @@ For future work, start with the [祈福新邨 account](https://space.bilibili.co
 
 ## Cross-check with the October 2024 return visit
 
-[那些年，我们逝去的青春](https://xhslink.com/o/ACqUCuIlUI) was posted on 24 October 2024. Individual shots may be older. Only scenes matched to Clifford School were used. The evening shopfronts remain unplaced.
+[那些年，我们逝去的青春](https://xhslink.com/o/ACqUCuIlUI) was posted on 24 October 2024. Individual shots may be older. Only scenes matched to Clifford School were used. The evening shopfronts have a [possible match on 名家七街](wonderland-crossing.md#checking-the-turns-from-both-sides) and remain unplaced.
 
 * **01:04–01:12** shows the 中学 sign, the round columns and the reverse view across the divided lawn. Compare the [CA approach at 00:10](https://www.bilibili.com/video/BV1ft411Q7r5/?t=10) and [north gable at 01:37](https://www.bilibili.com/video/BV1ft411Q7r5/?t=97). This places the group at the [north plaza porch](../index.html#survey/307.65/-170.2/0/15/57/1.68). The central face lamp and double moulding are visible at 01:08. Beam depth and moulding spacing are estimated. The existing gallery and film labels remain selectable.
 * **01:46–01:51** resolves the [four-court arrangement](school-tour.md#which-courtyard-is-visible-today). The case above potted plants at 01:52 and the photo display at 01:58 may belong to different corridors. Neither has been placed.

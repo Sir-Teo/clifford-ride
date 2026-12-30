@@ -125,15 +125,19 @@ function surround(y,{buf,box,solid}){
     stone.quad(at(A,.082,lip),at(B,.082,lip),at(B,-.16,lip),at(A,-.16,lip),
       [-dz,0,dx],uv,[.04,.037,.035]);
     stone.tri(floor,floor+1+next,floor+1+i);
-    const n=Math.max(1,Math.round(L/2)),yaw=Math.atan2(-dz,dx);
+    const yaw=Math.atan2(-dz,dx);
     solid((u+U)/2,(v+V)/2,L+.104,.384,yaw);
-    const bar=(s,h,w,H,d,c)=>box('metal',u+dx*s-dz*.16,y+h,v+dz*s+dx*.16,w,H,d,c,yaw);
+    // Offset the coping before projecting it onto the skewed island.
+    // Adjacent rails now meet above the same post around each bend.
+    const [p,q]=A(lip/2),[P,Q]=B(lip/2),span=Math.hypot(P-p,Q-q);
+    const bar=(s,h,w,H,d,c)=>box('metal',p+dx*s,y+h,q+dz*s,w,H,d,c,yaw);
+    bar(span/2,.814,span,.042,.051,'#f9efd6');
+    bar(span/2,.172,span,.035,.035,'#a6977d');
+    const n=Math.max(1,Math.round(span/2));
     for(let j=0;j<n;j++){
-      const a=j*L/n,b=(j+1)*L/n,mid=(a+b)/2;
+      const a=j*span/n,b=(j+1)*span/n;
       bar(a,.082,.044,.739,.051,'#ab9e82');
-      bar(a,.083,.075,.044,.31,'#837d74');
-      bar(mid,.814,b-a-.02,.042,.051,'#f9efd6');
-      bar(mid,.172,b-a-.02,.035,.035,'#a6977d');
+      bar(a,.082,.075,.044,.21,'#837d74');
       const count=Math.round((b-a)/.31);
       for(let l=1;l<count;l++)bar(a+(b-a)*l/count,.2,.018,.62,.019,'#c4baa3');
     }
@@ -159,7 +163,8 @@ export function sculpture({box,buf,night,mats,solid}){
     const [a,b]=bank(j*2.15,d*9.86);
     box('metal',a,level-.16,b,.15,.35,.16,'#302c2e');
     box('metal',a,level+.14,b,.29,.3,.33,'#302c2e',0,d*.57);
-    box('poolLamp',a,level+.293,b-d*.121,.234,.232,.023,'#ffe3ac',0,d*.57);
+    // Centre the glass on the inclined front face of the housing.
+    box('poolLamp',a,level+.174+.17*Math.sin(.57),b-d*.17*Math.cos(.57),.234,.232,.023,'#ffe3ac',0,d*.57);
   }
 }
 

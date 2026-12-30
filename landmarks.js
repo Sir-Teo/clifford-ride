@@ -893,7 +893,7 @@ function northEast(site){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832
   const suites=tops.find(t=>t.suites);
   if(suites&&W.D.suitesSite)lakeItems.push(...suitesShops(suites,site));
   if(suites)northPlaza(suites,{box,sign,buf,ground,patch,mats,night,solid,cyl,RB,cv,tx,plants:PLANTS});
-  buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob});
+  buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob,buf,lin});
 }
 // ---------- Shiguanglu, Guangzhou Metro Line 22. Exterior only.
 // Contrast bands on the outside of the five glass bays. The colours and

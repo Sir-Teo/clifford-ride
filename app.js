@@ -235,7 +235,7 @@ import {blocksHuoliAnnex} from './huoli-annex.js';
 import {fuyiLook} from './fuyi-ride.js';
 import {wonderlandLook} from './wonderland-ride.js';
 import {blocksWonderlandDoors} from './wonderland-front.js';
-import {clearBridgeApproaches} from './wonderland-bridges.js';
+import {clearBridgeApproaches,bridgeApproach} from './wonderland-bridges.js';
 import {onPlaza} from './wonderland-plaza.js';
 import {wenxingLift} from './wenxing-court.js';
 import {serviceTree,showroomLift} from './showroom-court.js';
@@ -1169,7 +1169,7 @@ const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefin
 const parkingBase=D.tianhuPark?parkingGround(ground):ground;
 const parkingBed=D.clubKerb?lotGround(parkingBase):parkingBase;
 const tyreBed=D.yiyunCourt?yiyunBed(parkingBed):parkingBed;
-const lakePath=(x,z)=>D.avenuePalms&&eightLift(x,z)>0||D.zhongfu&&zhongfuApron(x,z)||D.waterClub&&atClubWalk(x,z)||mall&&(readerDrive(x,z)||westCourtLift(x,z)>0||wonderEastLift(x,z)>0)||D.banshan&&x>=1094&&z>=220&&(banshanLift(x,z,W.ground)>0||hillsideLift(hillDoors,x,z,W.ground)>0)||
+const lakePath=(x,z)=>D.avenuePalms&&eightLift(x,z)>0||D.zhongfu&&zhongfuApron(x,z)||D.waterClub&&atClubWalk(x,z)||mall&&(bridgeApproach(x,z)||readerDrive(x,z)||westCourtLift(x,z)>0||wonderEastLift(x,z)>0)||D.banshan&&x>=1094&&z>=220&&(banshanLift(x,z,W.ground)>0||hillsideLift(hillDoors,x,z,W.ground)>0)||
   D.mingjia&&x>=895&&z< -505&&mingjiaLift(x,z,W.ground)>0||D.hujing&&southBayLift(x,z)>0||D.kangyi&&(gateApron(x,z)||kangyiArcLift(x,z)>0||padLift(x,z,W.ground)>0)||
   D.avenueApproach&&(southAvenueLift(x,z)>0||insideBeds(x,z)||circleWalk(x,z)>0||circleLift(x,z)>0)||D.shoreCourt&&shoreCourtLift(x,z,W.ground)>0||D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.kornvilleEntry?.innerCars&&villaCourtLift(x,z)>0||D.avenuePalms&&(gardenPlayLift(x,z)>0||x< -166.9&&palmRowLift(x,z)>0)||D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.kornvilleEntry&&sideGateLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.qiTurn&&qiTurnLift(x,z)>0||D.qiTenth&&qiTenthLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||D.qiNorth&&(qingyiPassage(x,z)||lowPad(x,z))||D.qiNorth&&qiNorthLift(x,z)>0||D.qiRim&&rimLift(x,z)>0||D.qiWest&&(qiWestLift(x,z)>0||turnLift(x,z)>0||parallelLift(x,z)>0)||D.qiSecond&&secondLift(x,z)>0||D.qiCircle&&qiCircleBay(x,z)||D.qiVerge&&vergeBay(x,z)||D.qiJunction&&junctionLift(x,z)>0||D.qiEntry&&(entryApron(x,z)||entryBay(x,z))||D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
@@ -1309,7 +1309,7 @@ const surf=(x,z)=>{
   if(circle)return ground(x,z)+circle;
   if(mall){
     const queue=readerDrive(x,z)?.124:coachLane(x,z)?.11:foodLane(x,z)?.098:0;
-    const h=queue||wonderCourtLift(x,z)||westCourtLift(x,z)||wonderEastLift(x,z);
+    const h=queue||bridgeApproach(x,z)||wonderCourtLift(x,z)||westCourtLift(x,z)||wonderEastLift(x,z);
     if(h)return ground(x,z)+h;
   }
   if(medianPaving(x,z))return ground(x,z)+.165;
@@ -1546,7 +1546,7 @@ if(D.eastArm)items.push(...eastArmPalms());
 if(D.qiTenth)items.push(...qiTenthPalms());
 if(D.kornvilleEntry)items.push(...kornvillePalms());
 if(W.roads[474]?.widths)items.push(...laneTrees());
-clearBridgeApproaches(W.tops,items,W.ground);
+const skywalk=clearBridgeApproaches(W.tops,items,W.ground);
 items.push(...qingluCanopy(W,items));
 items.push(...kangyiCanopy(W,items));
 if(D.kangyi)padVerge(items);
@@ -2049,6 +2049,7 @@ const driving=driver({access,apronSurface:(x,z)=>D.zhongfu&&(zhongfuApron(x,z)||
 const dash=dashboard();
 const headlights=()=>Math.max(TIMES[time].n,weather.rain.value*.65);
 const follow=followCamera((x,z,eye)=>{
+  if(skywalk?.active)return skywalk.camera(x,z,eye);
   if(deck.gateView(x,z))return true;
   if(upstairs)return deck.clear(x,z,eye);
   if(poolStandBase&&x>374&&x<387){
@@ -2083,6 +2084,10 @@ function clearFoot(x,z,r){
 // Resolve contact along the actual tangent. Axis-only movement leaves
 // players stuck against a diagonally parked car or a sloping kerb.
 function slide(x,z){
+  if(skywalk&&(skywalk.active||skywalk.near(x,z))){
+    const next=skywalk.move(player,x,z);
+    if(next)return next;
+  }
   if(busBlocked(x,z,.285)){
     if(busBlocked(x,player.z,.285))x=player.x;
     if(busBlocked(x,z,.285))z=player.z;
@@ -2150,7 +2155,7 @@ function slide(x,z){
   }
   return [x,z];
 }
-const feet=(x,z)=>upstairs?deck.height(x,z):player.tunnel?.y??door?.level(x,z,player.y)??surf(x,z);
+const feet=(x,z)=>skywalk?.active?skywalk.height(x,z):upstairs?deck.height(x,z):player.tunnel?.y??door?.level(x,z,player.y)??surf(x,z);
 // Choose a coherent sun direction at the start of a walk. Leave the
 // shadows stable even if the walker crosses into a neighbouring street.
 function afternoonWalk(on){
@@ -2161,6 +2166,7 @@ function afternoonWalk(on){
 const pace=locomotion();
 let walkDistance=0;
 function snap(resumeDeck=false){
+  if(skywalk&&!resumeDeck)skywalk.active=false;
   // The west stands overlap the garage. Only a walker already on the
   // deck can resume there without using the entrance again.
   upstairs=(resumeDeck||player.x>258.5)&&deck.safe(player.x,player.z);
@@ -2195,11 +2201,11 @@ function walkCam(P,Q,dt){
     Q.setFromEuler(rideAngles.set(look.y,-player.h,0,'YXZ'));
     return;
   }
-  const indoor=cover||door?.inside(player.x,player.z);
+  const indoor=skywalk?.active||cover||door?.inside(player.x,player.z);
   const framing=door&&cover<1?(1-cover)*schoolWeight(player.x,player.z)*
     clamp((Math.abs(player.x-schoolStart.x)+Math.abs(player.z+120)-6)/7,0,1):0;
   const play=lawn&&!indoor?lawn.framing(player.x,player.z):0;
-  const slope=upstairs?standLook(body.x,body.z,body.h):
+  const slope=skywalk?.active?skywalk.pitch(body.x,body.z,body.h):upstairs?standLook(body.x,body.z,body.h):
     door&&cover===1?stairPitch(body.x,body.z,body.h):
     poolStandBase?standPitch(body.x,body.z,body.h):0;
   // Centre the camera between the gallery window and the paired piers.
@@ -2636,7 +2642,7 @@ function toAir(view){
   mode='air';
   start('air');
 }
-function back(){if(!fly&&placed)down(upstairs)}
+function back(){if(!fly&&placed)down(upstairs||skywalk?.active)}
 // Keep walking controls, including a held thumbstick, across a threshold.
 function settleDoor(){
   walkDistance=player.v=look.y=0;
@@ -2688,7 +2694,7 @@ function walkOutside(dx,dz,dt){
   const steps=Math.ceil(Math.hypot(dx,dz)*dt/.03);
   for(let i=0;i<steps;i++){
     const x=player.x+dx*dt/steps,z=player.z+dz*dt/steps;
-    const step=tunnelStep(W.tunnel,player,x,z,1,dt/steps);
+    const step=skywalk?.active?null:tunnelStep(W.tunnel,player,x,z,1,dt/steps);
     player.tunnel=step?.[2];
     if(step){
       [player.x,player.z]=step;
@@ -2808,7 +2814,7 @@ function syncDriveUI(near=mode==='ride'&&!driving.active&&access.available(playe
   const active=driving.active,air=mode==='air',zh=lang==='zh';
   const btn=$('bDrive');
   btn.hidden=!!fly||atGarden||air&&!!stopHash||!air&&!active&&
-    !!(upstairs||player.tunnel||door?.inside(player.x,player.z));
+    !!(upstairs||skywalk?.active||player.tunnel||door?.inside(player.x,player.z));
   btn.toggleAttribute('data-car',active||near);
   const label=active?(zh?'下车':'Exit car'):near?(zh?'上车':'Get in'):(zh?'驾驶':'Drive');
   if(btn.textContent!==label){btn.textContent=label;btn.title=label+' (F)'}
@@ -2824,7 +2830,7 @@ function leaveCar(){
   return true;
 }
 function toggleDrive(pickRay,origin){
-  if(paused||fly||lens.active||$('bDrive').hidden)return;
+  if(paused||fly||lens.active||mode==='ride'&&skywalk?.active||$('bDrive').hidden)return;
   if(driving.active){
     if(!leaveCar())return;
   }else{
@@ -2835,6 +2841,7 @@ function toggleDrive(pickRay,origin){
     }
     releaseView();
     mode='ride';placed=true;
+    if(skywalk)skywalk.active=false;
     upstairs=graduationWalk=false;
     look.x=look.y=walkDistance=0;
     endTrail();
@@ -3329,8 +3336,12 @@ function hud(){
     nm=lang==='zh'?'学校运动场':'Athletics grounds';
     t=lang==='zh'?'祈福英语实验学校':'Clifford School';
   }
+  if(skywalk?.active){
+    nm=lang==='zh'?'鸿福路天桥':'Hongfu Road footbridge';
+    t=lang==='zh'?'祈福缤纷世界 · 南侧':'Clifford Wonderland · South';
+  }
   if(school?.photo&&campusFrame(player,look))t=lang==='zh'?'点相机查看取景':'Open camera for photo view';
-  if(!driving.active&&school&&!upstairs){
+  if(!driving.active&&school&&!upstairs&&!skywalk?.active){
     const storey=door.wing.storey(player);
     t=directions(null,storey?{...player,storey}:player,lang==='zh')||t;
   }

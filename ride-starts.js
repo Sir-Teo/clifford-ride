@@ -20,6 +20,7 @@ const starts={
   '#fuyi':[-497.074706,-750.031666,3.139356],
   '#jinshan':[734.88,-1357.44,.301],
   '#hongfutunnel':[356,-601.6,1.54636],
+  '#hongfubridge':[351.4,-586.91,Math.PI],
   '#wonderland':[462.197349,-612.315325,-1.578026],
   '#terminal':[750.893611,-887.251373,1.931633],
   '#club':[617.623649,-873.092641,3.136648],
@@ -148,6 +149,7 @@ export const districts=[
   ]],
   ['Shops and plazas','商场与广场',[
     ['wonderland','Clifford Wonderland mall','祈福缤纷世界'],
+    ['hongfubridge','Wonderland · Hongfu footbridge','祈福缤纷世界 · 鸿福路天桥'],
     ['mingwang','Mingwang shopping street','祈福名望天下'],
     ['busyard','Former bus terminal','原祈福巴士总站'],
     ['shelters','Former terminal · South aisle','原祈福巴士总站 · 南通道'],

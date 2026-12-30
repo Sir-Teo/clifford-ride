@@ -2,6 +2,12 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## 祈福缤纷世界 above and below street level
+
+The [south crossing](wonderland-bridges.md#walking-above-hongfu-road) now connects the pavement beside the school to the mall doors on foot. The turn under the canopy and two stair flights are inferred. The [east cafés](wonderland-east.md) use the 2019 shopfronts. The [silver sculpture basin](wonderland-basin.md) has continuous rails and aligned uplights. The [separate shopping row in the RedNote film](wonderland-crossing.md#checking-the-turns-from-both-sides) remains unplaced.
+
+Desktop Chromium and touch WebKit covered the 121.38 m bridge return, tested aerial re-entry above the carriageway, and drove from 18 different drop-off positions per profile. The rail and lighting work removes 1,104 triangles. The approach adds 12. App and shared code grew by 1,228 bytes under gzip. World data stayed at 841,318 compressed bytes.
+
 ## 福宁路 and the Lower Elementary entrance
 
 The [west footway](funing-road.md#from-d区-to-the-two-school-gates) now joins the [Elite kindergarten](elite-kindergarten.md) frontage. The 248.09 m test covers the D区 crossing, the gate and the onward link to 毓贤学校. The separate [Lower Elementary route](lower-gym.md#walking-and-rendering) covers 186.66 m from the lawn through the atrium to the stage and back. Both passed on desktop Chromium and touch WebKit. Each profile also drove out of eight 毓贤 parking positions.

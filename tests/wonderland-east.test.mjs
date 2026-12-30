@@ -23,7 +23,31 @@ test('福华路 looks west to the E sign, between Starbucks and the 2019 juice b
   assert.equal(cylinders.length,3);
   assert.equal(quads.filter(([m])=>m==='streetWindow').length,4);
   const triangles=12*boxes.length+quads.length*2+cylinders.reduce((n,a)=>n+4*a[7],0);
-  assert.ok(triangles<2000);
+  assert.ok(triangles<=1874);
+});
+
+test('the 2019 menu clears the offset juice-bar glass and both café badges share their labels',()=>{
+  const cafes=signs.filter(([text])=>text==='HIMAN JUICE'||text==='STARBUCKS COFFEE');
+  let area=0;
+  for(const [text,,,,,w,h,options] of cafes){
+    const arcs=[],labels=[];
+    const g=new Proxy({arc:(...a)=>arcs.push(a),fillText:(...a)=>labels.push(a)},
+      {get:(o,k)=>o[k]??(()=>{})});
+    const width=Math.round(w*options.pixelsPerMetre),height=Math.round(h*options.pixelsPerMetre);
+    area+=width*height;
+    options.draw(g,width,height);
+    assert.equal(labels[0][0],text);
+    assert.ok(arcs[1][0]+arcs[1][2]<labels[0][1]-labels[0][3]/2);
+  }
+  assert.ok(area<=132055);
+  const z=cafes.find(([text])=>text==='HIMAN JUICE')[3];
+  const [,l,r]=quads.find(([m,a])=>m==='streetWindow'&&a[2]<z+4&&a[2]>z);
+  const menu=quads.filter(([m,a])=>m==='plain'&&a[0]>=571.635&&a[0]<=571.67&&a[2]>z);
+  assert.equal(menu.length,33);
+  for(const [,a,b] of menu)assert.ok(a[2]<z+9.55/2&&b[2]>l[2]);
+  const pulls=boxes.filter(([,,,u,w,h])=>Math.abs(u-z)<3&&w===.12&&h===1.02);
+  assert.equal(pulls.length,2);
+  for(const [,,,u] of pulls)assert.ok(u>r[2]&&u<(r[2]+l[2])/2);
 });
 
 test('five stone risers meet the player height even on the tapered returns',()=>{

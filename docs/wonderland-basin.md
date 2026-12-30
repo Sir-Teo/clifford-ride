@@ -16,6 +16,12 @@ The [December 2022 approach from 福华路](https://map.baidu.com/@12617181.19,2
 
 The bird sits on the island **across the road from the plaza**. Its bright silhouette crosses the dark pool in the [western half of the aerial](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227750/427190) and the [eastern half](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227750/427191). The skewed outline matches the existing four-sided water polygon near (590, −1038). The earlier estimate put the bird about 63 m southwest on a section of the pedestrian forecourt. This section is paved again.
 
+## The curved railing
+
+[Look along the north rim](../index.html#survey/573/-1052/115/-10/72/5.4). Follow the island through the [00:20–00:28 aerial sequence](https://www.bilibili.com/video/BV18R4y1A7tP/?t=20). The steel shell and dark basin turn together between the roadside and the glass tower. The [district photograph](https://www.panyu.gov.cn/img/1/1224/1224700/9801441.jpg) resolves a low rail along the narrow coping and tilted lamps within the water. The user's night photograph with the rainbow sign and slides depicts the [club canal](club-canal-lights.md), a separate site.
+
+The model estimates a 36 cm coping before the skew of the plan. The rails now share a post at every turn and follow the centre of the coping. Narrower footplates stay on the stone, and each lens sits centrally on its inclined housing. Merging the rails along each straight run saves 92 boxes and reduces the basin from 15,800 to 14,696 triangles. Full Chromium and compact touch WebKit rendered the north edge without WebGL errors.
+
 ## What the ride estimates
 
 The [basin](../wonderland-basin.js) has rounded corners inside the mapped outline. The raised coping and planted banks accommodate the steep terrain beside the original water polygon. The steel is about 19 m wide and 12 m high. Three curves control its two edges and crown. Its precise depth, low supports, 26 uplights, mast heights and internal twist are estimates. The rail collision follows each short segment of the curved rim.
