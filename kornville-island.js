@@ -22,6 +22,11 @@ export function islandPlan(D){
     if(k===1&&x===-5051&&z===7368)return [-5053,7417,k,s];
     if(k===0&&x===-5009&&z===7332)return [-5006,7348,k,s];
     if(k===2&&x===-5015&&z===7277)return [x,7235,k,s];
+    // Two trunks south of the gate sit back from the pavement. The
+    // second is against the exposed plinth in the break in the hedge.
+    if(k===0&&x===-4984&&z===7391)return [-5002,z,k,s];
+    if(k===0&&x===-4983&&z===7467)return [-5016,z,k,s];
+    if(k===2&&x===-4994&&z===7451)return [-5015,7419,k,s];
     if(k===2&&x>=-4995&&x<=-4994&&z>=7366&&z<=7553)return [-5015,z,k,Math.min(s,91)];
     return bendPlant(t);
   });
@@ -126,7 +131,8 @@ export function islandGarden(W){
   W.cyl('metal',a,h-.073,b,.354,.111,'#806d5c',20);
   W.cyl('metal',a,h+.038,b,.316,.006,'#544b40',20);
   for(const side of [-1,1])box('metal',a,h+.044,b+side*.21,.12,.005,.032,'#372e28');
-  border(W,[[X+.73,Z+gate+.18],[X+.73,753.57]],.84,.389);
+  border(W,[[X+.73,Z+gate+.18],[X+.73,742.22]],.84,.389);
+  border(W,[[X+.73,747.63],[X+.73,753.57]],.84,.389);
   for(const [z,c] of [[720.11,'#1e5280'],[720.79,'#224a65']]){
     const x=-503.64,y=ground(x,z);
     box('metal',x,y-.03,z,.57,.83,.558,c);

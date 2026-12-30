@@ -131,3 +131,27 @@ test('paving and planting stay clear of the parked cars and leave the drive open
     for(let j=0;j<b.nv*3;j+=3){check(b.P[j],b.P[j+2]);assert.ok(Number.isFinite(b.P[j+1]))}
   }
 });
+
+test('the two pedals face the road and the hydrant and hedge stay behind the bins',()=>{
+  const boxes=[],rods=[],edges=[];
+  xiaofengStreet({...W,buf:()=>new W.Buf(),sign:()=>{},box:(...b)=>boxes.push(b),
+    cyl:(...r)=>rods.push(r),solid:(x,z,w,d,a)=>edges.push([x,z,w,d,a])});
+  const bins=edges.filter(e=>e[2]===.529);
+  const pedals=boxes.filter(e=>e[7]==='#14161c');
+  assert.equal(bins.length,2);assert.equal(pedals.length,2);
+  for(const [i,[x,z,w,d,a]] of bins.entries()){
+    const [,u,,v]=pedals[i];
+    assert.ok(Math.abs((u-x)*Math.cos(a)-(v-z)*Math.sin(a))<.002);
+    assert.ok((u-x)*Math.sin(a)+(v-z)*Math.cos(a)>d/2);
+  }
+  for(const width of [.42,2.66]){
+    const [x,z,,depth]=edges.find(e=>e[2]===width);
+    const [station,t]=benchStation(x,z);
+    assert.ok(station>243&&station<246.32&&t-depth/2>6.1);
+  }
+  // Indexed box and capped cylinder triangle counts for all eight posts
+  // plus the hydrant, tablet, bins and hedge, before distance culling.
+  const fixtures=boxes.filter(b=>b[4]!==1.056); // exclude the unchanged parking stops
+  const previous=8*216+11*12+9*4; // posts, boxes and the nine-sided sign pole
+  assert.ok(fixtures.length*12+rods.reduce((s,r)=>s+4*r[7],0)<=previous-208);
+});

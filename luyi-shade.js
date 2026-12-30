@@ -1,4 +1,4 @@
-// The north verge of 绿怡南路, east of the palm at 绿怡东路.
+// The north verge of 绿怡南路 on both sides of the palm at 绿怡东路.
 // See docs/luyi-shade.md for the two sight lines into the junction.
 import {southRow,shadeLift} from './luyi-east-parking.js';
 import {kangyiStreetHedge} from './kangyi-verge.js';
@@ -107,13 +107,22 @@ function corner(W){
 export function shadeGarden(W){
   if(!W.D?.equ||!southRow(W.roads))return [];
   shoulder(W);
-  // One casting just ahead of the sedan and the other on the lane
-  // side of its rear wheel. Each follows its own surface.
-  for(const [x,z,lift] of [[138.58,82.92,.143],[144.43,86.75,W.roadY(W.roads[4].c)]]){
-    const point=(i,j)=>[x+i,W.ground(x+i,z+j)+lift+.012,z+j];
-    W.buf('laneIron',x,z).quad(point(-.43,-.43),point(-.43,.43),point(.43,.43),point(.43,-.43),
+  // The gate under the striped cover has short white bay ends and
+  // a casting to its west. Keep the middle of the dropped kerb clear.
+  const lane=W.roadY(W.roads[4].c);
+  function patch(m,x,z,w,d,lift=lane){
+    const p=(i,j)=>[x+i,W.ground(x+i,z+j)+lift+.012,z+j];
+    W.buf(m,x,z).quad(p(-w,-d),p(-w,d),p(w,d),p(w,-d),
       [0,1,0],[[0,0],[1,0],[1,1],[0,1]],[.83,.83,.8]);
   }
+  for(const x of [-6.65,-3.35]){
+    patch('white',x,85.12,.044,.951);
+    patch('white',x,86.115,.27,.044);
+  }
+  patch('laneIron',-7.52,86.27,.43,.43);
+  // The eastern pair sit on different surfaces beside the sedan.
+  patch('laneIron',138.58,82.92,.43,.43,.143);
+  patch('laneIron',144.43,86.75,.43,.43);
   for(const [a,b] of [[[119.9,78.48],[120.55,79.37]],[[120.55,79.37],[122.49,79.6]],
     [[124.71,79.6],[216.3,79.6]],[[216.3,79.6],[217.48,79.19]],[[217.48,79.19],[218.24,78.21]]])bed(W,a,b);
   corner(W);

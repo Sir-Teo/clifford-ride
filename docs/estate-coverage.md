@@ -787,3 +787,9 @@ The [pavement walk](../tests/luyi-park-walk.cjs) now runs from station 6 to 681 
 The [249 m walk](luyi-shade.md#walking-from-the-mirror-to-the-side-lane) passes eight parked cars. Walkers use the hedge side for clearance, an inferred route where the panorama shows someone passing on the traffic side. The combined sweep found no blocked positions in 137,904 placements per browser across the two roads. Desktop Chromium and compact WebKit also passed the walk and offline car switching.
 
 [月明轩](yue-stop.md) gains the stop’s pavement covers. [青怡七街](qingyi-seven-end.md) gains service court joints and an inferred blind, and [海晴居](haiqing-corner.md) has lighter bin geometry. The packed app grew by 460 gzip bytes from 752eb68. Pedestrians skip six redundant wall probes on fully fitted stretches.
+
+## The western end of 绿怡南路
+
+The [continuous walk](../tests/luyi-south-walk.cjs) now passes [all six shared entrances](luyi-one.md#white-marks-at-the-striped-shelter), clears the junction with 绿怡东路 and the parked row, then returns along the south side. Full Chromium covered 653.07 m and compact WebKit covered 653.02 m. The largest step was 11.95 cm. Both browsers passed 170,904 pedestrian placement checks across the two roads and the offline vehicle switching test.
+
+The [晓峰园 bins and hydrant](xiaofeng-street.md), [康怡雅园 hedge opening](kornville-island.md) and [青怡 play tower](qingyi-play.md) reuse existing materials. The main bundle grew by 96 gzip bytes from c557acf. In the full desktop view facing the striped shelter the renderer reported 1,407 calls, up two, and 4,992,555 triangles, up 592. The compact view used 411 calls and 581,379 triangles. These are single views, not averages for the estate.

@@ -22,3 +22,9 @@ The 12 m terrain grid tilted the entire carriageway near the first tower bank. A
 The three 7.08 m painted tables are centred at 172.5, 211.5 and 256.5 m along road 20. The white zebra is at 124.1 m. Bike contact follows the raised surfaces. The measured clearance for a walking character requires continuous pavement on both sides, so the game leaves this crossing unoccupied at the driveway. The 40 parked cars, empty spaces, grate positions, foliage and lamp spacing approximate the image sequence. Parked vehicles represent a single visit. The camera positions, curb ends and turning angles were fitted to the road model.
 
 [Tests](../tests/xiaofeng-street.test.mjs) cover the grade, bay corners, through lane, crossing, tables, road joints and the full support of every changed terrain vertex.
+
+## The hydrant by the third table
+
+[Stand at the uphill parking break](../index.html#survey/-737.4/823.7/22/-17/57/1.71). In the May 2017 panorama the [red hydrant](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800011705031024106509B&from=PC) stands against the garden path. The [adjacent panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705031024106509B&from=PC) shows the blue and charcoal bins facing the road with black pedals below pale marks. The [reverse view](https://mapsv0.bdimg.com/?qt=pdata&pos=2_1&z=4&sid=09004800011705031024145469B&from=PC) places the hydrant behind the grey saloon.
+
+The model reuses the estate hydrant and aligns the bins with the local kerb. The precise setback, hedge length and pedal heights are estimates. The thin temporary links between the striped posts are omitted. Each of the eight posts on this stretch uses a single dark shaft with three yellow bands. This saves 208 triangles across the fixtures after adding the hydrant, clipped hedge and pedals. No texture or sign was added.

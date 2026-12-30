@@ -8,14 +8,27 @@ import {qingyiPlay,gardenPlayLift,playTrees} from '../qingyi-play.js';
 W.setData(data);
 W.prepRoads();
 const ring=W.pts(data.estate[0]),district=W.pts(data.zones[6][3]);
-const bs={},solids=[],spans=[],points=[];
+const bs={},solids=[],spans=[],points=[],posts=[];
 const V=(x,y,z)=>new T.Vector3(x,y,z);
 const record=(_,x,y,z)=>points.push([x,y,z]);
 const model={...W,V,buf:k=>bs[k]??=new W.Buf(),solid:(...t)=>solids.push(t),
-  box:record,cyl:record,ball:record,beam:(m,a,b,w,h,c)=>spans.push({a,b,w,h,c})};
+  box:record,cyl:(m,x,y,z,r,h,c,n)=>{
+    record(m,x,y,z);
+    if(r<.08)posts.push({r,n});
+  },ball:record,beam:(m,a,b,w,h,c)=>spans.push({a,b,w,h,c})};
 qingyiPlay({...model,D:{...W.D,avenuePalms:false}});
 assert.equal(points.length,0);
 qingyiPlay(model);
+
+test('the tower keeps its posts, collars and stair uprights within 5.2 mm of round',()=>{
+  assert.equal(posts.length,40);
+  let triangles=0;
+  for(const {r,n} of posts){
+    assert.ok(r*(1-Math.cos(Math.PI/n))<.0052);
+    triangles+=4*n; // side walls and two closed caps
+  }
+  assert.ok(triangles<=1136);
+});
 
 test('the tower, fencing and all fitted trees stay in Qifu and off the buildings',()=>{
   assert.equal(playTrees().length,10);

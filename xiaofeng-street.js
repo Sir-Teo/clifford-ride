@@ -1,3 +1,4 @@
+import {hydrant} from './lakeview-verges.js';
 import {paveRows} from './parking-surface.js';
 // 晓峰园 frontage, viewed from the southern loop. See docs/xiaofeng-street.md.
 import {benchPoint,bays,courtRows,spacing} from './xiaofeng-parking.js';
@@ -42,9 +43,10 @@ function entrance(W,items){
   for(const [d,t] of [[117.914,-4.13],[140.12,-4.3],[158.94,-4.15],[159.48,-4.46],
     [229.03,4.13],[230.39,4.36],[244.92,4.29],[245.51,4.13]]){
     const [x,z]=benchPoint(d,t),y=ground(x,z)+.188;
-    cyl('metal',x,y-.154,z,.133,.247,iron,10);
-    for(let j=0;j<6;j++)cyl('metal',x,y+.094+.113*j,z,.063,.116,j%2?iron:'#e3ab29',6);
-    cyl('metal',x,y+.779,z,.071,.048,'#c6c4a5',8);
+    cyl('metal',x,y-.154,z,.133,.247,iron,7);
+    cyl('metal',x,y+.094,z,.061,.686,iron,6);
+    for(let j=0;j<3;j++)cyl('metal',x,y+.094+.226*j,z,.064,.114,'#e3ab29',6);
+    cyl('metal',x,y+.779,z,.071,.048,iron,6);
     solid(x,z,.149,.149);
   }
   for(const s of [-1,1]){
@@ -63,12 +65,18 @@ function entrance(W,items){
       [0,0,s],uv,W.lin('#d33a28'));
   }
   // The two tall bins are beside the next break in the north verge.
+  hydrant(W,...benchPoint(246.04,6.74),.035);
+  const [u,v]=benchPoint(244.18,6.53);
+  box('hedge',u,ground(u,v)-.15,v,2.66,.59,.75,'#507531',-.346);
+  solid(u,v,2.66,.75,-.346);
   for(const [i,c] of ['#164a91','#33383b'].entries()){
     const [x,z]=benchPoint(244.783-i*.737,5.717),y=ground(x,z);
-    box('plain',x,y+.071,z,.517,.879,.567,c,.346);
-    box('plain',x,y+.921,z,.597,.092,.615,c,.346);
-    box('plain',x+.094,y+.702,z+.261,.143,.097,.048,'#b2c2bd',.346);
-    solid(x,z,.529,.555);
+    box('plain',x,y+.071,z,.517,.879,.567,c,-.346);
+    box('plain',x,y+.921,z,.597,.092,.615,c,-.346);
+    // Pedal and pale tab sit at the foot of the road-facing panel.
+    box('plain',x-.096,y+.22,z+.267,.166,.146,.077,'#14161c',-.346);
+    box('plain',x-.097,y+.387,z+.27,.107,.028,.014,'#89949d',-.346);
+    solid(x,z,.529,.555,-.346);
   }
   // A low garden edge follows both parking rows. Break at the access
   // paths to keep the lobby walks and north-side paths unobstructed.

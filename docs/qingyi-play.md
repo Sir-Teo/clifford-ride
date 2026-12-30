@@ -29,3 +29,9 @@ The [garden photo](https://pic1.ajkimg.com/m/c4734d64769747bca6d68def6274c431/12
 The chute now uses a continuous blue shell. Its nine sections share edges, closing the visible slits between the earlier straight lengths. The lip tapers towards the end and both short feet reach the sloping mat. The shell takes 248 triangles in place of 288. Crossed faces on the 193 thin fence uprights save another 1,544 triangles while retaining the same solid wall. In the side view above, mobile WebKit submitted 1,448,585 triangles across 607 draws, down from 1,450,793 across the same 607 draws.
 
 The [garden walk](../tests/qingyi-play-walk.cjs) starts from the lawn survey, passes the tree, circles the slide and stairs on the pale mat, and retraces the route. Desktop Chromium and touch WebKit both covered 75.72 m with a maximum step of 6.01 cm.
+
+## Rail and post cost
+
+The 40 round posts, collars, stair uprights and feet now use six sides for the slender rods and eight for the wider pieces. All retain their positions, radii and closed ends. The largest distance from a flat face to the model’s ideal circle is under 5.2 mm. This describes mesh precision only. The real dimensions remain estimates from the views above.
+
+In the [side view](../index.html#survey/-189.9/-286.5/74/-4/60/1.65) the change removed 464 triangles from each frame, with draws unchanged at 1,358 in full Chromium and 597 in compact WebKit. Both browsers repeated the 75.72 m garden walk with no WebGL errors.

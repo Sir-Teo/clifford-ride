@@ -116,7 +116,7 @@ function playTower(W){
   const {box,cyl,beam,V,solid,ground}=W;
   const h=ground(X,Z)+pad;
   const p=(x,y,z)=>V(X+x,h+y,Z+z);
-  const post=(x,y,z,r,l,c)=>cyl('metal',X+x,h+y,Z+z,r,l,c,10);
+  const post=(x,y,z,r,l,c)=>cyl('metal',X+x,h+y,Z+z,r,l,c,r<.03?6:8);
   box('metal',X,h+1.13,Z,1.212,.133,1.22,'#395b69');
   for(const side of [-1,1]){
     for(const x of [-.551,.551]){

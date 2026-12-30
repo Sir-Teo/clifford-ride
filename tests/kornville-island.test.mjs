@@ -16,9 +16,11 @@ const {D,roads}=W,{roadH,nearRoad}=roadIndex(roads),estate=W.pts(data.estate[0])
 const {islandCars}=D.kornvilleEntry,batch=new W.Buf(),solids=[],plates=[];
 const inside=(x,z)=>assert.ok(x>=-548&&x<=-495&&z>=692&&z<=844&&W.inside(estate,x,z),[x,z].join());
 const rotate=(x,z,a,u,v)=>[x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a)];
+const beds=[];
 const site={...W,buf:()=>batch,solid:(...t)=>solids.push(t),sign:(...t)=>plates.push(t),cyl:(k,x,y,z,r)=>{
   inside(x-r,z-r);inside(x+r,z+r);
 },box:(k,x,y,z,w,h,d,c,a=0)=>{
+  if(k==='hedge'&&x===-502.01&&z>733&&z<754)beds.push([z-w/2,z+w/2]);
   for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])inside(...rotate(x,z,a,u,v));
 }};
 islandGarden(site);
@@ -107,4 +109,16 @@ test('the red bend keeps the shoulder clear and meets the two physical pavement 
   for(const z of [775,785,810,825])for(const d of [-.9,0,.9])assert.ok(islandLift(-500.55+d,z)>=.12);
   assert.ok(solids.some(([x,z])=>x===-503.02&&z===775.51));
   assert.equal(roads[475].p.at(-1)[1],770.6);
+});
+
+test('the grass break south of the gate exposes the plinth while the rail stays closed',()=>{
+  const verge=items=>items.filter(([x,z,k])=>x>=-5027&&x<=-4980&&k<=2&&z>7370&&z<7550);
+  const plants=verge(D.items);
+  assert.equal(plants.length,verge(data.items).length);
+  assert.ok(plants.some(([x,z,k])=>x===-5016&&z===7467&&k===0));
+  assert.ok(plants.every(([,z,k])=>k!==2||z<=7422||z>=7476));
+  for(const z of [741,749])assert.ok(beds.some(([a,b])=>a<=z&&b>=z));
+  assert.ok(beds.every(([a,b])=>b<742.26||a>747.59));
+  for(let z=742.3;z<747.59;z+=.1)
+    assert.ok(solids.some(([x,v,w,d])=>x===-502.74&&d===.455&&Math.abs(z-v)<=w/2));
 });

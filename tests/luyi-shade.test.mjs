@@ -82,14 +82,20 @@ test('both triangle banks are felt in both lanes and finish before the parking s
   }
 });
 
-test('the two castings west of the triangles follow the apron and lane separately',()=>{
+test('the gate markings and three castings follow the lane and raised apron',()=>{
   const b=B.laneIron;
-  assert.equal(b.nv,8);
-  for(let i=0;i<8;i++){
+  assert.equal(B.white.nv,16);
+  for(let i=0;i<B.white.nv;i++){
+    const [x,y,z]=B.white.P.subarray(i*3,i*3+3);
+    assert.ok(Math.abs(x+5)>1.32&&Math.abs(x+5)<2&&z>84.1&&z<86.2);
+    assert.ok(Math.abs(y-ground(x,z)-W.roadY(r.c)-.012)<.00001);
+  }
+  assert.equal(b.nv,12);
+  for(let i=0;i<12;i++){
     const [x,y,z]=b.P.subarray(i*3,i*3+3);
-    const lift=i<4?shadeLift(x,z):W.roadY(r.c);
+    const apron=i>=4&&i<8,lift=apron?shadeLift(x,z):W.roadY(r.c);
     assert.ok(Math.abs(y-ground(x,z)-lift-.012)<.00001);
-    assert.ok(x<145&&x>137);
-    assert.equal(nearRoad(x,z).e>0,i<4);
+    assert.ok(i<4?x> -8&&x< -7:x<145&&x>137);
+    assert.equal(nearRoad(x,z).e>0,apron);
   }
 });
