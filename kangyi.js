@@ -1,4 +1,5 @@
 // Detached homes inside the perimeter lane of 康怡雅园.
+import {SphereGeometry} from './lib/three.module.min.js';
 import {fitKangyi} from './kangyi-site.js';
 import {hupanEnv} from './hupan-kit.js';
 import {kangyiHouse} from './kangyi-house.js';
@@ -7,6 +8,14 @@ import {compactKornvilleGlass,porchTiles,terraceShade,gardenBorder} from './kang
 import {kangyiGate} from './kangyi-gate.js';
 import {backGarden,shellGarden} from './kornville-garden.js';
 import {kangyiTrees} from './kangyi-trees.js';
+
+// Reuse the indexed shells across all 222 gardens. Keep the larger
+// gate globes round in close views and simplify the small lamp inserts.
+export function villaLamps(put,at,compact=false){
+  const globe=compact?new SphereGeometry(1,7,4):new SphereGeometry(1,12,8);
+  const bulb=compact?globe:new SphereGeometry(1,10,6);
+  return (mat,x,y,z,r,c)=>put(mat,r<.12?bulb:globe,at(x,y,z,0,0,0,[r,r,r]),c);
+}
 
 function court(local,s){
   const {block,quad,point,ground,walls}=local;

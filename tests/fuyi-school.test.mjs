@@ -97,6 +97,24 @@ test('the track stop has two inward walks through the rails and a clear walk und
   assert.deepEqual(texts,['5,6','8']);
   assert.ok(signs[0][3]>signs[1][3]);
   assert.ok(parts.length<80);
+  // Flags hang below the short tips of both posts. Each group of bars
+  // spans one collision strip, leaving the boarding gaps open.
+  const base=W.ground(-498.7,66)+.26;
+  const mint=parts.filter(p=>p[7]==='#77b6a3');
+  const poles=mint.filter(p=>p[5]>3);
+  assert.equal(poles.length,2);
+  for(const post of poles){
+    const arm=mint.find(p=>p[6]>.8&&Math.abs(p[3]-post[3])<.5);
+    assert.ok(post[2]+post[5]>arm[2]+arm[5]+.05);
+  }
+  const rails=posts.filter(p=>p[3]>1);
+  assert.equal(rails.length,4);
+  for(const [x,z,,d] of rails){
+    const bars=parts.filter(p=>p[1]===x&&p[3]===z&&p[6]===d);
+    const [low,mid,top]=bars.map(p=>p[2]-base);
+    assert.equal(bars.length,3);
+    assert.ok(low>.4&&low<mid&&mid-low<top-mid&&top<1.1);
+  }
   for(const [x,z,w,d] of posts){
     assert.ok(W.roadGap(x,z)>w/2);
     assert.ok(Math.abs(x+498.79)-w/2>.56);
@@ -234,7 +252,7 @@ test('Photo 3 rail bands and the trailing flowers stay off both boarding gaps',(
     assert.ok(y>W.ground(x,z)+.26&&h<.18&&W.roadGap(x,z)>w*.5);
     assert.ok(z-d*.5>70.56&&z+d*.5<73);
   }
-  assert.ok(faces*2+bands.length*12<600);
+  assert.ok(faces*2+bands.length*12<=440);
 });
 
 test('the full trackside walk clears all visible planting and meets both 绿怡南路 landings',()=>{

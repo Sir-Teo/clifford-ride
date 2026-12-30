@@ -4,7 +4,7 @@ import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import exportRings from '../data/compact.json' with {type:'json'};
 import {remainingBlocks} from '../compact-grounds.js';
-import {makeKangyi,kangyiFrontages} from '../kangyi.js';
+import {makeKangyi,kangyiFrontages,villaLamps} from '../kangyi.js';
 import {fitKangyi,gardenPoint} from '../kangyi-site.js';
 import {kangyiPlan} from '../kangyi-house.js';
 import {gardenBorder,porchTiles,terraceShade} from '../kangyi-villas.js';
@@ -13,7 +13,7 @@ W.setData(data);
 W.prepRoads();
 const {sites}=W.D.kangyi;
 
-function draw(make){
+function draw(make,ball=()=>{}){
   const walls=[],tops=[],rooms=new Set(),mats={kyIron:true,dquPane:{}};
   let count=0,windows=0;
   const buf=name=>({quad(a,b,c,d,n,uv,color,id){
@@ -26,7 +26,7 @@ function draw(make){
     assert.equal(new Set(cells).size,1);
     assert.ok([0,2,3,4,10,12,14].includes(cells[0]));
   }});
-  const plants=make({...W,mats,buf,box(){count+=12},ball(){},walls,tops},sites);
+  const plants=make({...W,mats,buf,box(){count+=12},ball,walls,tops},sites);
   return {walls,tops,plants,rooms,count,windows};
 }
 
@@ -89,4 +89,33 @@ test('the tiled porch stays above the stair and hedge faces stay on the garden s
       }
     }},site);
   }
+});
+
+test('garden globes share indexed shells at the same full and compact placements',()=>{
+  function lamps(compact){
+    const fixtures=[],shells=new Set();
+    let triangles=0,vertices=0;
+    const ball=villaLamps((m,g,pose,c)=>{
+      fixtures.push([m,pose,c]);
+      shells.add(g);
+      triangles+=g.index.count/3;
+      vertices+=g.attributes.position.count;
+    },(...pose)=>pose,compact);
+    draw(compact?kangyiFrontages:makeKangyi,ball);
+    assert.equal(shells.size,compact?1:2);
+    for(const g of shells){
+      // Seven longitude segments give compact an asymmetric bounding
+      // box. Check from the actual lamp centre, not the box midpoint.
+      const a=g.attributes.position;
+      for(let i=0;i<a.count;i++)
+        assert.ok(Math.abs(Math.hypot(a.getX(i),a.getY(i),a.getZ(i))-1)<1e-6);
+    }
+    return {fixtures,triangles,vertices};
+  }
+  const full=lamps(false),small=lamps(true);
+  const n=full.fixtures.length;
+  assert.ok(n>444);
+  assert.deepEqual(full.fixtures,small.fixtures);
+  assert.equal(small.triangles,n*42);
+  assert.ok(full.triangles<=n*168&&full.vertices<=n*117);
 });

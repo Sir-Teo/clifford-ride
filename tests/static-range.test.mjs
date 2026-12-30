@@ -157,12 +157,14 @@ test('ground tiles reuse buffers and cover each visible triangle exactly once',(
   }
 });
 
-test('a large hidden middle span is skipped while a light can still see all three groups',()=>{
+test('a large hidden middle span is skipped while a light can still see every group',()=>{
   // Hilbert order visits the lower-left, lower-right and upper-left cells.
   // A narrow orthographic view captures just the two on the left.
   const g=new T.BufferGeometry();
   const xyz=[],ix=[];
-  for(const [x,z,n] of [[-4,-10,10],[4,-10,4200],[-4,-3,10]]){
+  // Two visible bins follow the gap. Skipping the short tail scan
+  // must still submit both in the second draw.
+  for(const [x,z,n] of [[-4,-10,10],[4,-10,4200],[-4,-4,7],[-4,-3,10]]){
     const k=xyz.length/3;
     xyz.push(x,0,z,x+.2,0,z,x,.2,z);
     for(let j=0;j<n;j++)ix.push(k,k+1,k+2);
@@ -181,7 +183,7 @@ test('a large hidden middle span is skipped while a light can still see all thre
   const light=new T.OrthographicCamera(-6,6,1,-1,.1,16);
   const draw=group=>{r.renderBufferDirect(cam,null,g,m.material,m,group);return calls.splice(0)};
   m.onBeforeRender(r,null,cam);
-  assert.deepEqual(draw(),[[0,30],[ix.length-30,30]]);
+  assert.deepEqual(draw(),[[0,30],[ix.length-51,51]]);
   assert.deepEqual(draw({start:12,count:6}),[[12,6]]);
   m.material.wireframe=true;
   assert.deepEqual(draw(),[[0,ix.length]]);
@@ -189,7 +191,7 @@ test('a large hidden middle span is skipped while a light can still see all thre
   m.onBeforeShadow(r,m,cam,light);
   assert.deepEqual(draw(),[[0,ix.length]]);
   m.onBeforeRender(r,null,cam);
-  assert.deepEqual(draw(),[[0,30],[ix.length-30,30]]);
+  assert.deepEqual(draw(),[[0,30],[ix.length-51,51]]);
 });
 
 test('a doorway limits the main view and leaves the street shadow pass intact',()=>{

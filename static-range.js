@@ -236,6 +236,12 @@ function bindRange(mesh,bounds,parts,count,reach=0){
         first=bin.start;
       }
       end=bin.end;
+      // Even if every remaining interior bin is hidden, this tail
+      // is too short to split. Keep it in the last visible span.
+      if(parts[b].start-end<gap){
+        end=parts[b].end;
+        break;
+      }
     }
     if(cuts.length)add(first,end);
   }

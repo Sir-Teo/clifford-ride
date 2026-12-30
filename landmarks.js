@@ -171,7 +171,7 @@ import {makeYue} from './yue.js';
 import {compactYueCentre} from './yue-centre.js';
 import {makeHaiqing} from './haiqing.js';
 import {southEntryApron} from './haiqing-service.js';
-import {makeKangyi} from './kangyi.js';
+import {makeKangyi,villaLamps} from './kangyi.js';
 import {pearlFountain} from './kangyi-fountain.js';
 import {makeHupan} from './hupan.js';
 import {gardenLane,replacedGardenYard} from './garden-lane.js';
@@ -1286,10 +1286,8 @@ export function makeLandmarks(scene){
   makeGarden();
   hupanPlants=W.D.hupan?makeHupan({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     roads:W.roads,roadGap,waterMat:W.waterMat},W.D.hupan.sites):[];
-  const globe=new T.SphereGeometry(1,14,9).toNonIndexed();
-  const lamp=(mat,x,y,z,r,c)=>put(mat,globe,at(x,y,z,0,0,0,[r,r,r]),c);
   kangyiPlants=W.D.kangyi?makeKangyi({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
-    ball:lamp,roads:W.roads},W.D.kangyi.sites):[];
+    ball:villaLamps(put,at),roads:W.roads},W.D.kangyi.sites):[];
   haiqingPlants=W.D.haiqing?makeHaiqing({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,
     fits:W.fits,roads:W.roads,roadGap,waterMat:W.waterMat},W.D.haiqing.sites):[];
   yuePlants=W.D.yue?makeYue({ground,box,buf,lin,night,mats,cv,tx,walls,tops,rng,

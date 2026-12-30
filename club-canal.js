@@ -3,19 +3,37 @@
 import {MeshStandardMaterial,Vector3,DoubleSide,SphereGeometry} from './lib/three.module.min.js';
 
 const tau=2*Math.PI,brass='#986144',gold='#ffcf68',cyan='#0675dc';
-export function canalName({box,sign}){
+export function canalName({box,sign,buf,lin}){
   // The logo separates Chinese and English. Index colours by glyph,
   // including the space before WONDERLAND.
   const text='CLIFFORD WONDERLAND';
   const fg=[...text].map((_,i)=>({5:'#ed181c',7:'#ffbd19',10:'#6adb12',12:'#0587ff',18:'#29bb9c'}[i]||'#fffefe'));
   box('hedge',749.04,34.03,-793.38,.72,1.5,19.27,'#385238');
-  sign('祈福缤纷世界',749.43,34.91,-786.59,Math.PI/2,5.53,1.34,{fill:.78,weight:700,fg:'#ffffff',glow:1.16});
-  const logo=['#f21c25','#ff8922','#ffe331','#58dc2d','#1489fb','#733bdb','#f454ad'];
-  for(let i=0;i<logo.length;i++){
-    const width=1.4*Math.sqrt(1-((i-3)/3.5)**2);
-    box('canalLight',749.5,35.52-i*.2,-790.02,.15,.159,width,logo[i]);
+  sign('祈福缤纷世界',749.43,34.91,-786.47,Math.PI/2,5.53,1.34,{fill:.78,weight:700,fg:'#ffffff',glow:1.16});
+  // Photo 1, between 世界 and C. The six middle stripes step down
+  // on the right of a curved seam. Both caps are unbroken.
+  const lamp=buf('canalLight',749.5,-790.02);
+  const bands=['#fd1027','#ffbd1d','#fff141','#87e716','#03dc8f','#1358ff','#ce44fa','#ffac36'];
+  const radius=h=>Math.sqrt(.49-h*h);
+  for(const [i,colour] of bands.entries()){
+    const tint=lin(colour);
+    const vertex=(u,h)=>lamp.v(749.5,34.92+h,-790.02-u,1,0,0,0,0,...tint);
+    if(i===0||i===7){
+      const d=i===0?1:-1;
+      const arc=[-.55,-.3,0,.3,.55].map(a=>vertex(.7*Math.sin(a*d),d*.7*Math.cos(a)));
+      for(let j=1;j<4;j++)lamp.tri(arc[0],arc[j+1],arc[j]);
+    }else{
+      const seam=h=>1.12*h*h-.063;
+      for(const side of [-1,1]){
+        const h=(3.5-i)*.175-.022*side,lo=h-.064,hi=h+.064;
+        const a=vertex(side*radius(lo),lo),b=vertex(seam(lo)+side*.009,lo);
+        const c=vertex(seam(hi)+side*.009,hi),d=vertex(side*radius(hi),hi);
+        if(side<0)lamp.tri(a,b,c,a,c,d);
+        else lamp.tri(a,c,b,a,d,c);
+      }
+    }
   }
-  sign(text,749.44,34.94,-796.88,Math.PI/2,12.54,1.28,{fill:.98,weight:900,fg,glow:1.27});
+  sign(text,749.44,34.94,-797.08,Math.PI/2,12.54,1.28,{fill:.98,weight:900,fg,glow:1.27});
 }
 
 // Photo 1, just under the globe pair. Pin each tapered fitting to a

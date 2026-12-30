@@ -43,9 +43,8 @@ import {makeXiaofengGrounds} from './xiaofeng-site.js';
 import {hongfuSite} from './hongfu-site.js';
 import {makeEastWorks} from './east-works.js';
 import {fireStation} from './fire-station.js';
-import {kangyiFrontages} from './kangyi.js';
+import {kangyiFrontages,villaLamps} from './kangyi.js';
 import {pearlFountain} from './kangyi-fountain.js';
-import {SphereGeometry} from './lib/three.module.min.js';
 import {gardenPlates} from './garden-plates.js';
 import {compactKangyi} from './kangyi-compact.js';
 import {compactSeventeen} from './cuiyi-seventeen.js';
@@ -192,8 +191,7 @@ export function compactGrounds(site){
   compactSixteen(e,site.tops);
   const north17=compactSeventeen(e,site.tops);
   if(D.kangyi){
-    const globe=new SphereGeometry(1,7,4);
-    const ball=(m,x,y,z,r,c)=>e.put(m,globe,e.at(x,y,z,0,0,0,[r,r,r]),c);
+    const ball=villaLamps(e.put,e.at,true);
     items.push(...kangyiFrontages({...e,ball},D.kangyi.sites));
     pearlFountain(e);
     compactKangyiBasin(e);

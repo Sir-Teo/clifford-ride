@@ -33,8 +33,7 @@ function trackVine(buf,y){
         drop(a,h,.103+.032*f,.123,.007,green);
         if(j%3===2)continue;
         drop(a+.054*f,h-.027,.041,.034,.049,bloom);
-        drop(a-.033*f,h+.02*f,.034,.032,.055,amber);
-        drop(a+.019,h+.059*f,.021,.029,.065,bloom);
+        drop(a-.045*f,h+.041*f,.034,.032,.055,f>0?amber:bloom);
       }
     }
   }
@@ -45,33 +44,35 @@ export function trackStop({ground,box,solid,sign,buf}){
   const metal=(x,h,z,w,H,d,c=steel)=>box('metal',x,y+h,z,w,H,d,c);
   // The signs hang on the south side of the mint posts, facing the road.
   for(const [z,number] of stops){
-    metal(pole,-.03,z,.081,3.18,.081,mint);
+    metal(pole,-.03,z,.081,3.28,.081,mint);
     metal(pole,3.084,z+.404,.073,.065,.94,mint);
     metal(pole,2.91,z+.737,.029,.19,.029,mint);
     metal(pole,2.431,z+.426,.048,.516,.742,'#286b60');
     solid(pole,z,.105,.105);
     sign('',pole+.03,y+2.69,z+.426,Math.PI/2,.74,.51,{streetPlate:true,glow:.038,draw(g,w,h){
-      g.fillStyle='#187563';g.fillRect(0,0,w,h);
+      g.fillStyle='#105e54';g.fillRect(0,0,w,h);
       g.fillStyle='#eff2dc';g.textAlign='center';g.textBaseline='middle';
       g.font='bold '+h*.62+'px sans-serif';g.fillText(number,w/2,h*.428,w*.92);
-      g.fillStyle='#99c8ae';g.fillRect(.08*w,.834*h,.84*w,.033*h);
+      // Only the broken pale line below the numbers is legible in silhouette.
+      g.fillStyle='#99c8ae';
+      for(let i=0;i<7;i++)g.fillRect((.095+i*.118)*w,.8*h,.1*w,.067*h);
     }});
   }
   // The shallow cap has a raised lip on both sides. Support it at the
   // fence, keeping the walk underneath clear all the way to the zebra.
   const centre=66.58;
-  metal(-498.75,2.316,centre,1.68,.084,2.82,'#657972');
-  metal(-497.916,2.242,centre,.081,.118,2.87);
+  metal(-498.75,2.316,centre,1.68,.084,2.82,'#425c55');
+  metal(-497.916,2.242,centre,.081,.088,2.87);
   for(const s of [-1,1]){
     const z=centre+s*1.317;
     metal(-499.476,-.044,z,.104,2.365,.101);
     metal(-498.75,2.224,z,1.54,.104,.077);
-    metal(-498.75,2.335,centre+s*1.398,1.75,.127,.043);
+    metal(-498.75,2.335,centre+s*1.398,1.75,.18,.043);
     solid(-499.476,z,.12,.12);
   }
 
   // A pair of bright seams divide the three shallow roof panels.
-  for(const dz of [-.46,.46])metal(-498.75,2.4,centre+dz,1.68,.034,.034);
+  for(const dz of [-.46,.46])metal(-498.75,2.4,centre+dz,1.68,.059,.034);
   // The clipped band turns along the track fence. Keep the lower part
   // open where the running surface shows through the bars.
   for(let i=0;i<6;i++){
@@ -92,17 +93,18 @@ export function trackStop({ground,box,solid,sign,buf}){
   for(const h of [.212,.49,.775])metal(line,h,71.76,.065,.158,.065,'#ae2532');
   // Three grey plates are set behind the upper rails on the stop side.
   for(const z of [70.99,65.94,60.91]){
-    metal(line-.049,.68,z,.033,.38,.44,'#8f9999');
+    metal(line-.049,.709,z,.033,.35,.44,'#7d8989');
     metal(line-.045,1.06,z,.042,.025,.46);
   }
   for(const [a,b] of [[59.96,61.18],[62.88,66.18],[67.69,69.02],[70.56,71.76]]){
     const n=Math.ceil((b-a)/1.38);
     for(let i=0;i<=n;i++){
       const z=a+(b-a)*i/n;
-      metal(line,-.047,z,.043,1.15,.043);
+      metal(line,-.047,z,.043,1.15,.043,'#8b908c');
       metal(line,.007,z,.112,.046,.103,'#6f7976');
     }
-    for(const h of [.355,.71,1.057])metal(line,h,(a+b)/2,.036,.037,b-a);
+    // The two lower bars are closer together in Photo 3.
+    for(const h of [.423,.71,1.057])metal(line,h,(a+b)/2,.036,.037,b-a,'#a8ada9');
     solid(line,(a+b)/2,.06,b-a);
   }
 }

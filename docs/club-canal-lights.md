@@ -16,6 +16,12 @@ In the [daytime view](https://huacheng.gz-cmc.com/upload/news/image/2023/04/29/1
 
 The [lamp surfaces](../club-canal.js) carry a pattern in the same batch as the bank lights. It fades to an even colour as the strands become too small to distinguish. Each globe uses 72 triangles in both profiles, down from 396 in full and up from 56 in compact. No texture or additional lighting pass is needed.
 
+## Eight bands between 世界 and CLIFFORD
+
+In the supplied 959 × 1,280 night photograph, the disc occupies roughly columns 549–592 and rows 729–772. The red cap and amber foot are continuous. The six middle bands drop slightly to the right along a curved seam. The blue sits above the violet. The model estimates a 1.4 m diameter and a 4.4 cm step. The seam shape, true colours and letter spacing are approximate. From a low angle the nearer planter can hide the lower part of the disc.
+
+Both profiles use 30 triangles in the existing light batch in place of seven boxes totalling 84 triangles. The full garden now skips the same 35 shrubs behind the lettering as the compact garden. The eight plants around the lookout remain in both.
+
 ## Three blue and gold fittings
 
 [Look across the canal](../index.html?time=night#survey/775/-789/257/-5/67/7.2) or [inspect the curved bank](../index.html?time=night#survey/767/-783/256/-17/53/3). Below the first pair of bronze curls, three small blue shapes catch the light between the cyan strip and the submerged lamps.
@@ -28,7 +34,7 @@ The [three fittings](../club-canal.js) share the bank's light material and add 3
 
 The [two aerial tiles and original alignment](water-club.md#clifford-wonderland-at-night) constrain the canal outline. Two oblique photos leave several metres of uncertainty along the bank. The orange foot sits in the high planter in this model and the yellow end descends to the pool apron. The evidence leaves the width of the promenade and the extent of the recess behind the arch unresolved. The two water boundaries and the streets around them remain continuous. The arch is decorative. Neither photograph establishes a public crossing.
 
-The metal bands reproduce the changing height of the guard. The mesh pitch, pendants, planting species and warm highlights are estimates. The compact version uses four open bands and a 14-segment bow. Both versions use the same lit bank, step positions and planting pockets. The compact pool, including signs and railings, uses 6,997 static triangles and 106 plants. The new elements reuse existing batches and require no new image downloads.
+The metal bands reproduce the changing height of the guard. The mesh pitch, pendants, planting species and warm highlights are estimates. The compact version uses four open bands and a 14-segment bow. Both versions use the same lit bank, step positions and planting pockets. The compact pool, including signs and railings, uses 6,943 static triangles and 106 plants. The new elements reuse existing batches and require no new image downloads.
 
 Run `node --test tests/club-pool.test.mjs` to check the four lamp shells against their stems, the guard profile, both supports, plant positions, water boundaries and geometry budget.
 

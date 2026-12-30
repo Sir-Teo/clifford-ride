@@ -2,11 +2,17 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## From the 福怡路 shelter to the villa lanes and club canal
+
+[Photo 3 at the track](fuyi-school.md) resolves the shelter roof, flags and rail openings. [Photo 1 at the canal](club-canal-lights.md) resolves the stepped seam through the coloured bands. A planter still hides part of the sign from some low positions. The [康怡雅园 lanterns](kangyi-villas-evidence.md) retain their locations on both graphics settings. The renderer now stops checking small groups of triangles once the remaining hidden gap cannot justify another draw. Six WebGL comparisons including shadows matched.
+
+Separate desktop and touch checks covered the 570.54 m school-side walk, the 142.25 m canal return, 182.40 m along the villas and 86.59 m by the pool. A 317.88 m drive passed all nine checkpoints around 康怡居. The compressed app and shared code grew by 413 bytes over c3dd0a9. World data stayed unchanged. Both browser profiles passed the offline car switch.
+
 ## 迎风阁 gardens and parking
 
 The [street sign](breeze-plate.md), [shelter](breeze-street.md), [fence](breeze-fence.md), [roof frames](breeze-photo.md) and [tree landing](breeze-landing.md) share one walk. Desktop and compact profiles completed 288.38 m through both garden gates with a maximum height change of 1.91 cm per step. From each of the three bays the player entered a different car, drove 11.52–11.65 m onto road 20, stopped and stepped out.
 
-Compared with 4b5a759, compressed app and shared files grew by 796 bytes. World data stayed at 841,318 compressed bytes. At 960 × 540 in full Chromium with shadows refreshed, the overhead landing view fell from 1,218,120 to 1,214,760 triangles (182 to 185 calls). The broad tower view fell from 9,723,681 to 9,718,953 (2,125 to 2,127 calls). The close sign view rose from 1,319,031 to 1,383,511 (332 to 321 calls). These are individual frames. The close view needs further profiling before drawing conclusions about frame rate.
+Compared with 4b5a759, compressed app and shared files grew by 796 bytes. World data stayed at 841,318 compressed bytes. At 960 × 540 in full Chromium with shadows refreshed, the overhead landing view fell from 1,218,120 to 1,214,760 triangles (182 to 185 calls). The broad tower view fell from 9,723,681 to 9,718,953 (2,125 to 2,127 calls). The close sign view rose from 1,319,031 to 1,383,511 (332 to 321 calls). These are individual frames. Rechecking the same six changed modules against 4b5a759 after 60 simulation ticks per pose instead of five resolved the apparent increase. The close sign fell from 1,434,951 to 1,430,251 triangles (320 to 321 calls) and the tower view from 9,759,941 to 9,755,213 (2,127 to 2,129 calls). These figures measure submitted geometry, not frame rate.
 
 ## From a parked car to the road
 

@@ -4,7 +4,7 @@ import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {clubPool} from '../club-pool.js';
 import {flumeAt,flumeLength} from '../club-flume.js';
-import {waterCourt,canal,lagoon,upperWalk,lowerWalk,channelDeck,gardenDeck,walkTop} from '../club-water.js';
+import {canal,lagoon,upperWalk,lowerWalk,channelDeck,gardenDeck,walkTop} from '../club-water.js';
 import {atWaterClub} from '../water-club.js';
 
 W.setData(data);
@@ -45,8 +45,8 @@ test('both water planes fit the correct apron, clear the promenades and sit abov
 
 test('compact trims dry coping while keeping both water areas, barriers and lit steps exact',()=>{
   const walls=[],meshes={};
-  waterCourt({compact:true,buf:m=>meshes[m]??=new W.Buf(),lin:W.lin,mats:{},walls,
-    cyl(){},beam(){},ball(){}});
+  clubPool({compact:true,buf:m=>meshes[m]??=new W.Buf(),lin:W.lin,mats:{},walls,
+    box(){},sign(){},cyl(){},beam(){},ball(){}});
   const water=meshes.clubWater;
   for(const name of ['clubWater','canalLight']){
     const a=meshes[name],b=panels[name];
@@ -151,14 +151,37 @@ test('the four splash plumes recycle below the surface and share the pool clock'
 
 test('both profiles keep the two scripts, rainbow and lit stairs on the western canal edge',()=>{
   for(const compact of [false,true]){
-    const meshes={},lights=[],night=[],labels=[],walls=[],mats={};
+    const meshes={},night=[],labels=[],walls=[],mats={};
     clubPool({compact,buf:m=>meshes[m]??=new W.Buf(),lin:W.lin,mats,walls,night,
-      box:(...q)=>{if(q[0]==='canalLight'&&q[1]===749.5)lights.push(q)},
+      box(){},
       cyl(){},beam(){},ball(){},sign:(...q)=>labels.push(q)});
     const [cn,en]=['祈福缤纷世界','CLIFFORD WONDERLAND'].map(text=>labels.find(([t])=>t===text));
-    assert.ok(cn[3]>lights[0][3]&&lights[0][3]>en[3]);
-    assert.equal(lights.length,7);
-    assert.ok(lights[0][2]>lights[6][2]&&lights[0][7]==='#f21c25');
+    const {P,C,I,ni}=meshes.canalLight;
+    const bands=new Map();
+    for(let k=0;k<ni;k+=3){
+      const [a,b,c]=I.subarray(k,k+3);
+      if(P[3*a]!==749.5)continue;
+      const [A,B,D]=[a,b,c].map(i=>P.subarray(3*i,3*i+3));
+      for(const [x,y,z] of [A,B,D]){
+        assert.equal(x,749.5);
+        assert.ok(cn[3]-cn[5]/2>z&&z>en[3]+en[5]/2);
+        assert.ok(Math.hypot(y-34.92,z+790.02)<.7001);
+      }
+      assert.ok((B[1]-A[1])*(D[2]-A[2])>(B[2]-A[2])*(D[1]-A[1]));
+      const key=String(C.subarray(4*a,4*a+3));
+      if(!bands.has(key))bands.set(key,[]);
+      bands.get(key).push(A[1],B[1],D[1]);
+    }
+    const stripes=[...bands.values()];
+    assert.equal(stripes.length,8);
+    for(const [j,row] of stripes.entries()){
+      if(j)assert.ok(Math.max(...row)<Math.max(...stripes[j-1]));
+      if(j===0||j===7)assert.equal(row.length,9);
+      else{
+        assert.equal(row.length,12);
+        assert.ok(Math.abs(Math.max(...row.slice(0,6))-Math.max(...row.slice(6))-.044)<.001);
+      }
+    }
     assert.deepEqual([5,7,10,12].map(i=>en[7].fg[i]),['#ed181c','#ffbd19','#6adb12','#0587ff']);
     for(const key of ['canalLight','canalStone','clubWater']){
       const b=meshes[key];
@@ -237,6 +260,7 @@ test('the crescent flares over water, with low planting and a bow anchored on dr
     const meshes={};
     const plants=clubPool({compact,buf:m=>meshes[m]??=new W.Buf(),lin:W.lin,mats:{},walls:[],
       box(){},beam(){},ball(){},cyl(){},sign(){}});
+    assert.ok(!plants.some(p=>p.k===2&&p.x>747.5&&p.x<750&&p.z< -783&&p.z> -803));
     const beds=plants.filter(p=>p.k===2&&Math.abs(p.y-34.26)<.001);
     assert.equal(beds.length,8);
     for(const p of beds)assert.ok(p.s<.9&&!W.inside(canal,p.x,p.z));

@@ -115,7 +115,6 @@ export function garden(env){
   bed(757.9,-781.12,762.3,-776.9,33.64,0,1.18);
   // The letter line faces the elevated walk across the narrow canal.
   bed(748.46,-802.58,748.83,-783.67,33.64,0,1.41);
-  canalName(env);
   island(748.53,-781.47,1.17,.56,33.64);
   // Keep each planted pocket on the canal, even on phones.
   const margin=plants.length;
@@ -124,11 +123,11 @@ export function garden(env){
     [752.48,-795.64,1.42],[752.07,-796.81,1.23]]){
     plant(x,z,2,s*.59,34.29,s>1.4?[3.8,.65,1.05]:[1.4,1.75,1]);
   }
-  return env.compact?plants.filter((t,i)=>{
+  return plants.filter((t,i)=>{
     if(i>=margin||t.k===1)return true;
     if(t.x>747.5&&t.x<750&&t.z< -783&&t.z> -803)return false; // hidden by signage
-    return i%(t.x>740?3:6)===0;
-  }):plants;
+    return !env.compact||i%(t.x>740?3:6)===0;
+  });
 }
 
 // Water from the two parrot beaks. Parameterise the mesh by flight time
@@ -215,6 +214,7 @@ function jets({mats,buf,lin}){
 
 export function clubPool(env){
   waterCourt(env);
+  canalName(env);
   canalWalk(env,{upperWalk,lowerWalk,walkTop,strip,surface});
   if(env.compact){
     clubFlume(env);

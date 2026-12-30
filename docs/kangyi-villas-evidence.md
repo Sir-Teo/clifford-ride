@@ -64,3 +64,9 @@ At [the westward view on 1093](../index.html#survey/-691/381.5/272/-3/65/1.7) an
 * On 1094, [tile 427174, 227771](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227771/427174) near row 62 shows a wider band of trees between C and D. [The archived view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227771/427174) also shows cover through much of the block. The actual capture dates are uncertain.
 
 The game moves 74 existing broadleaf trees closer to their garden hedges and raises the crowns. The 0.74 m offset behind the gate line and individual heights are estimates. The test checks that the shaded rows still have over 1.2 m between each trunk centre and the lane edge. The same 3,123 garden plants serve both profiles. No driveways, gates or lane boundaries moved.
+
+## Lanterns and porch globes
+
+[Look up at the B terrace](../index.html#survey/-510/391/271/8/50/2.15). The [two May 2017 angles](kornville-terrace.md) show three red pendants. Their exact shade and bulb dimensions remain estimates. The 558 round fittings across the model include the pendants, lamp inserts and gate globes. This count describes the reconstruction.
+
+The [lamp test](../tests/kangyi-villas.test.mjs) compares every position, scale, material and colour between the full and compact builds. Full mode uses two indexed shells in place of an expanded 14 × 9 sphere. That changes 374,976 submitted source vertices to 60,926 and 124,992 triangles to 86,332 before visibility checks. Compact keeps its existing 7 × 4 shell. Day and night at the B terrace each drew 36,584 fewer triangles with unchanged draw counts (679 and 696 respectively, full Chromium at 960 × 540 with shadows refreshed).
