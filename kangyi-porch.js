@@ -64,14 +64,27 @@ export function kangyiPorch(entry,lo,{box,buf,ground,numberPlate,p}){
     block(s,low-y-.08,.632,.41,.503,1.014,base);
     block(s,soffit-.123,.632,.418,.123,1.014,stone);
     face(s,low-y+.423,1.112,.25,soffit+y-low-.548,[.736,.693,.612]);
-    const light=buf('lobbyGlass',x,z);
-    block(s,1.486,1.184,.18,.326,.157,iron,'metal');
-    light.quad(point(s-.045,1.537,1.267),point(s+.045,1.537,1.267),
-      point(s+.074,1.776,1.267),point(s-.074,1.776,1.267),normal,
+    // Each tapered lantern sits against the pier. Use its wall as
+    // the back, with folded side returns under the projecting cap.
+    const metal=buf('metal',x,z);
+    const pair=(h,w,d)=>[point(s-w,h,d),point(s+w,h,d)];
+    metal.quad(...pair(1.486,.064,1.267),...pair(1.799,.09,1.267).reverse(),normal,uv,iron);
+    metal.quad(...pair(1.486,.064,1.10),...pair(1.486,.064,1.267).reverse(),[0,-1,0],uv,iron);
+    buf('lobbyGlass',x,z).quad(...pair(1.537,.045,1.271),...pair(1.776,.074,1.271).reverse(),normal,
       [[.065,.667],[.131,.667],[.131,.767],[.065,.767]],[1.46,1.11,.802]);
-    buf('metal',x,z).quad(point(s-.12,1.799,1.267),point(s+.12,1.799,1.267),
-      point(s+.025,1.933,1.137),point(s-.025,1.933,1.137),
+    metal.quad(...pair(1.799,.12,1.282),...pair(1.933,.025,1.152).reverse(),
       [nx*.718,.696,nz*.718],uv,iron);
+    for(const sign of [-1,1]){
+      const panel=(a,b,c,d,n,t)=>{
+        const corners=sign>0?[b,a,d,c]:[a,b,c,d];
+        metal.quad(...corners,[sign*dx*n,t,sign*dz*n],uv,iron);
+      };
+      const at=(w,h,d)=>point(s+sign*w,h,d);
+      panel(at(.064,1.486,1.10),at(.064,1.486,1.267),
+        at(.09,1.799,1.267),at(.09,1.799,1.10),.997,-.083);
+      panel(at(.12,1.799,1.10),at(.12,1.799,1.282),
+        at(.025,1.933,1.152),at(.025,1.933,1.10),.816,.578);
+    }
   }
 
   // Overhanging stone cornice with a recessed shadow course.

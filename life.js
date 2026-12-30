@@ -1,4 +1,4 @@
-import {lane498Walk} from './lane498-walk.js';
+import {lane498Walk,rowWalk,rowSide} from './lane498-walk.js';
 import {bendWalk,advanceBend,gardenLane} from './bend-walk.js';
 import {lakeWestApproach} from './lake-west-approach.js';
 import {hujingWalk} from './hujing-walk.js';
@@ -340,6 +340,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       // The median parking rows cannot carry through pedestrians.
       if(!o.rider&&!o.cross&&!o.plan){
         const id=o.r.i;
+        if(id>=482&&id<=497)o.side=rowSide(id)||o.side;
         if(id===120||id===7||id===8||id===17||id===18||id===11||id===282||id===568||id===722||id===333||id===724)o.side=1;
         // The eastern walk of 332 ends where the opposing carriageway
         // begins. Turn back to the north zebra without crossing traffic.
@@ -388,6 +389,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         o.r.i===48&&W.D?.funingGarden&&(gardenWalk(a[1],o.side)||northernWalk(o.d,o.side))||
         o.r.i===4&&shade&&shadeWalk(a[0],o.side)||
         o.r.i===580&&W.D?.luyiEastCars&&eastWalk(o.r,a[1],o.side)||
+        o.r.i>=482&&o.r.i<=497&&rowWalk(o.r.i)||
         o.r.i===498&&lane498Walk(o.d,o.side)||
         gardenLane(o.r.i,o.d,o.side)||
         lakeFootway(o.r,o.d,o.side,a[1]));

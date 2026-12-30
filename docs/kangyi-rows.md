@@ -26,3 +26,9 @@ The table uses OpenStreetMap addresses and the existing game road indices. The a
 Four generated trees and sixteen shrubs move within their own verges. The existing blue pole moves beside the east entrance of 1015. Two pairs of grates shift 3 m west on the 492 surface grid to keep the walks to 1023 and 1017 clear. The nearest-inlet spacing remains at least 39 m. These are clearance choices. The photograph does not locate those fittings precisely.
 
 [Row checks](../tests/kangyi-rows.test.mjs) cover both profile plans, rail collisions, pavement, grates, parking, posts, planting and both boundaries. The [compact check](../tests/kangyi-compact.test.mjs) caps the additional geometry for the 25 footprints at 90,000 triangles. The roof records, traffic lanes, fleet and total number of plants are unchanged.
+
+## Entrance lanterns along 493
+
+[Look south at building 1006](../index.html#survey/-263.28/769.9/180/10/68/1.68). In the [看房网 courtyard photograph](https://image5.kfangcdn.com/prod/garden/a99e737860b143efa37765aaaa59b191.jpg-f800x600w), two dark wall lights flank the recessed gate under a small red roof. Their lower ends narrow towards the posts. The image establishes a repeated entrance type, but it does not identify this building. The taper, glass depth and folded cap returns are estimates applied to the matching entrances.
+
+Each light uses eight quadrilaterals with the pier closing its back. The [geometry checks](../tests/kangyi-porch.test.mjs) check both lights from two wall bearings. At the linked viewpoint the draw count stayed at 213 on desktop and 205 in compact mode. In both browsers the [21.88 m walk](../tests/kangyi-porch.cjs) passed through the opening in the garden rail, reached the porch and returned along the southern edge of 493. The maximum step was 11.17 cm.

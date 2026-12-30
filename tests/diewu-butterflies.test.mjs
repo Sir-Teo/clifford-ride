@@ -129,3 +129,33 @@ for(const compact of [false,true])test('Both stepped pools open south to 七街 
   },compact);
   assert.deepEqual([pools,screens,globes],[2,2,6]);
 });
+
+for(const compact of [false,true])test('Raised rim keys, neck reliefs and globe bases, compact='+compact,()=>{
+  let keys=0,arches=0,ledges=0,ornaments=0;
+  diewuPools({ground:()=>0,at:(...args)=>args,solid(){},pond(){},cyl(){},
+    box(m,x,y,z,w,h,d,c,a){
+      if(w===.152){
+        keys++;
+        const u=x-(x< -312?-321.45:-303.17),v=z-387.63;
+        assert.ok(Math.abs(u-.656*Math.sin(a))<1e-6&&Math.abs(v-.656*Math.cos(a))<1e-6);
+        assert.ok(y<1.185&&y+h>1.185);
+      }
+      if(w===1.18){
+        ledges++;
+        assert.ok(Math.abs(y+h-.423)<1e-6);
+      }
+    },
+    put(m,g,placement){
+      if(g instanceof T.TorusGeometry){
+        arches++;
+        assert.equal(g.parameters.arc,Math.PI);
+        assert.ok(placement[4]<0);
+      }
+      if(g instanceof T.SphereGeometry&&placement[6][0]<.4){
+        ornaments++;
+        assert.ok(g.index.count/3<=(compact?64:144));
+      }
+    }
+  },compact);
+  assert.deepEqual([keys,arches,ledges,ornaments],[16,8,6,66]);
+});

@@ -1,3 +1,4 @@
+import {rowTurns,avenueTurns} from './lane498-walk.js';
 import {pavementProfile} from './pavement-profile.js';
 
 // Follow the surveyed kerbs around the 迎风阁 bend and the two
@@ -53,7 +54,8 @@ function connect(i,side,links){
 }
 connect(119,1,palm);
 connect(120,1,main);
-connect(498,-1,[[50.41,481,2.15,1,-1],[55.81,481,2.15,1]]);
+connect(18,1,avenueTurns);
+connect(498,-1,[[50.41,481,2.15,1,-1],[55.81,481,2.15,1],...rowTurns]);
 connect(580,-1,[[44.85,585,203.87,-1,-1],[40.55,585,204.75,-1]]);
 connect(622,-1,[[758.58,652,207.12,-1,-1],[753.50,652,208.80,-1],
   [726.05,653,230.05,-1,-1],[721.08,653,229.90,-1]]);
@@ -72,10 +74,12 @@ export function advanceBend(o,step,roads,random){
         return true;
       }
     }
-    if(i!==119&&i!==120)return false;
-    o.d=next<0?next+o.r.len:next>=o.r.len?next-o.r.len:next;
-    return true;
+    if(i===119||i===120){
+      o.d=next<0?next+o.r.len:next>=o.r.len?next-o.r.len:next;
+      return true;
+    }
   }
+  // Road 18 is also an arm of the palm roundabout.
   const ends=arms[i];
   if(!ends||o.plan)return false;
   const link=ends[(dir<0?2:0)+(o.side>0?1:0)];

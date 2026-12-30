@@ -78,30 +78,39 @@ function screen({ground,box,put,at,solid},grille,x){
 
 // The flared white bowl, moulded foot and rim rise from the pool
 // floor. A dry lip is visible, no jets or water effects are assumed.
-function dish({put,at,cyl},x,y,compact){
+function dish({put,at,box},x,y,compact){
   const z=387.63,n=compact?14:32;
   const mould=[[.515,-.247],[.515,.212],[.478,.245],[.478,.326],[.392,.369],
     [.274,.43],[.226,.535],[.332,.707],[.654,.951],[.709,.976],[.709,1.065],
     [.607,1.065],[.573,.982],[.288,.837],[0,.81]];
   const g=new T.LatheGeometry(mould.map(p=>new T.Vector2(...p)),n);
   put('plain',g,at(x,y,z),cream);
+  // Four arched reliefs on the neck. The farther faces repeat
+  // the visible one. The square raised keys straddle the bowl lip.
+  const arc=new T.TorusGeometry(.127,.028,compact?4:6,compact?8:14,Math.PI);
+  for(let j=0;j<4;j++){
+    const a=j*Math.PI/2;
+    put('plain',arc,at(x+.322*Math.sin(a),y+.412,z+.322*Math.cos(a),a,-.50),stone);
+  }
   for(let j=0;j<8;j++){
     const a=j*Math.PI/4;
-    cyl('plain',x+.641*Math.cos(a),y+1.064,z+.641*Math.sin(a),.056,.039,stone,compact?6:10);
+    box('plain',x+.656*Math.sin(a),y+1.034,z+.656*Math.cos(a),.152,.067,.136,stone,a);
   }
 }
 
 export function diewuPools(env,compact=false){
   const {ground,pond,box,cyl,put,at,solid}=env;
   const globe=new T.SphereGeometry(1,compact?10:20,compact?6:12);
+  const detail=new T.SphereGeometry(1,compact?8:12,compact?5:7);
   const pattern=grille(compact);
-  const ball=(x,y,z,s,c,ry=0,rz=0)=>put('plain',globe,at(x,y,z,ry,0,rz,s),c);
+  const ball=(x,y,z,s,c,ry=0,rz=0)=>put('plain',s[0]>.4?globe:detail,at(x,y,z,ry,0,rz,s),c);
   function butterfly(x,y,z,a,c){
     const u=Math.cos(a),v=Math.sin(a);
     box('plain',x,y-.32,z,1.14,.588,1.135,stone);
-    box('plain',x,y+.268,z,.952,.107,.97,cream);
-    box('plain',x,y+.378,z,.736,.105,.752,stone);
-    cyl('plain',x,y+.481,z,.284,.075,cream,compact?10:18,.221);
+    box('plain',x,y+.228,z,1.18,.075,1.172,cream);
+    box('plain',x,y+.303,z,.952,.072,.97,stone);
+    box('plain',x,y+.375,z,.736,.108,.752,cream);
+    cyl('plain',x,y+.483,z,.284,.075,stone,compact?10:18,.221);
     ball(x,y+.927,z,[.408,.408,.408],cream);
     for(const s of [-1,1]){
       const wing=(d,h,w,b,tint,rotation,f)=>{

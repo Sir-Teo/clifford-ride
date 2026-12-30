@@ -2,12 +2,17 @@
 const assert=require('node:assert/strict');
 require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
   const trips=await p.evaluate(async()=>{
+    const {rowTurns,avenueTurns}=await import('./lane498-walk.js');
     const {roads,at}=await import('./world.js');
     const {life,blocked,clearFoot,render,R}=ride;
     const o=life.people[3],runs=[];
     life.people.splice(0,life.people.length,o);
-    for(const [i,a,b] of [[481,5,280],[585,11,203.7],[652,13,207],[653,11,229],[14,5,215],[14,215,410],[14,410,506],[119,5,310],[120,5,215]])
-    for(const side of [-1,1])for(const dir of [-1,1])for(const speed of [.96,1.45]){
+    // Each usable side of the western rows is walked separately. The
+    // other roads exercise both sides, including the two island seams.
+    for(const [i,a,b,sides=[-1,1]] of [
+      ...rowTurns.map(([,i,,,side])=>[i,4,roads[i].len-(i===494?5.2:5),[side]]),
+      [481,5,280],[585,11,203.7],[652,13,207],[653,11,229],[14,5,215],[14,215,410],[14,410,506],[119,5,310],[120,5,215]])
+    for(const side of sides)for(const dir of [-1,1])for(const speed of [.96,1.45]){
       const r=roads[i],start=dir===1?a:b%r.len;
       for(let attempt=0;attempt<60;attempt++){
         Object.assign(o,{r,d:start,dir,side,sp:speed,v:speed,x:null,wall:0,out:0,plan:null,cross:null});
@@ -29,9 +34,11 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
         break;
       }
     }
-    // Approach the same thirty corners on foot from both directions.
+    // Approach the same sixty-five corners on foot from both directions.
     // On the way out, retry when the walker continues round the island.
     for(const [ring,d,arm,t,out,side=1,walk=1] of [
+      ...avenueTurns.map(link=>[18,...link,1]),
+      ...rowTurns.map(link=>[498,...link,-1]),
       [498,50.41,481,2.15,1,-1,-1],[498,55.81,481,2.15,1,1,-1],
       [580,44.85,585,203.87,-1,-1,-1],[580,40.55,585,204.75,-1,1,-1],
       [622,758.58,652,207.12,-1,-1,-1],[622,753.50,652,208.80,-1,1,-1],
@@ -71,6 +78,6 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
     if(R.getContext().getError())throw Error('WebGL');
     return runs;
   });
-  assert.equal(trips.length,132);
+  assert.equal(trips.length,318);
   console.log(q,trips.length,trips.reduce((a,b)=>a+b,0));
 }],false);

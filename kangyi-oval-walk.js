@@ -15,8 +15,8 @@ export function ovalLift(x,z){
 }
 
 export function ovalWalk({ground,buf}){
-  const pave=buf('pave',start,475),rim=[.51,.295,.223],sand=[.759,.765,.641];
-  const panel=(q,c,n=[0,1,0])=>pave.quad(...q,n,q.map(([x,,z])=>[x*.8,z*.8]),c);
+  const pave=buf('pave',start,475),rim=[.628,.377,.307],sand=[.67,.82,.767];
+  const panel=(q,c,n=[0,1,0])=>pave.quad(...q,n,q.map(([x,,z])=>c===sand?[(x+z)*.57,(z-x)*.57]:[x*.8,z*.8]),c);
   function edge(a,b){
     const down=([x,y,z])=>[x,y-.19,z],x=b[0]-a[0],z=b[2]-a[2],d=Math.hypot(x,z);
     panel([down(a),a,b,down(b)],[.465,.388,.324],[z/d,0,-x/d]);
@@ -26,7 +26,14 @@ export function ovalWalk({ground,buf}){
   for(let i=1;i<=n;i++){
     const b=cross(rows[i]);
     for(let j=0;j<3;j++){
-      panel([a[j],a[j+1],b[j+1],b[j]],j===1?sand:rim);
+      // A single rose course crosses the diagonal pavers every third
+      // section. Split the surface so neither material overlaps.
+      if(j===1&&i%3===0&&i<n){
+        const inset=k=>b[k].map((v,m)=>v+(a[k][m]-v)*.096/dx);
+        const l=inset(1),r=inset(2);
+        panel([a[1],a[2],r,l],sand);
+        panel([l,r,b[2],b[1]],rim);
+      }else panel([a[j],a[j+1],b[j+1],b[j]],j===1?sand:rim);
       if(i===1)edge(a[j+1],a[j]);
       if(i===n)edge(b[j],b[j+1]);
     }

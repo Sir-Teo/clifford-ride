@@ -16,7 +16,7 @@ test('the inner garden walk clears planting and meets the curve north of 496',()
   const B=new W.Buf();
   ovalWalk({ground,buf:()=>B});
   const get=i=>B.P.subarray(i*3,i*3+3);
-  assert.equal(B.ni/3,252);
+  assert.equal(B.ni/3,266);
   const [x,z]=ovalMouth,cut=W.kerbCuts(D.bays);
   for(const v of [-.79,0,.79]){
     assert.ok(upperOpening(253,x,z+v)&&cut(x,z+v,W.roads[253],0));
@@ -48,4 +48,27 @@ test('the two short service bays fit inside their own recessed faces',()=>{
     returnWindows(bi,index,L,0,{face:panel,band:panel});
     assert.equal(trays,5);
   }
+});
+
+test('seven rose courses meet the inner border without covering the diagonal tiles',()=>{
+  const rows=[],batch={quad(a,b,c,d,n,uv){
+    if(n[1]===1&&b[2]-a[2]>1)rows.push({a,b,c,d,uv});
+  }};
+  ovalWalk({ground,buf:()=>batch});
+  let bands=0;
+  for(const [i,{a,b,c,d,uv}] of rows.entries()){
+    if(i){
+      assert.deepEqual(rows[i-1].d,a);
+      assert.deepEqual(rows[i-1].c,b);
+    }
+    if(d[0]-a[0]<.1){
+      assert.ok(Math.abs(d[0]-a[0]-.096)<1e-6);
+      assert.equal(uv[1][0],uv[0][0]);
+      bands++;
+    }else{
+      assert.ok(Math.abs((uv[1][0]-uv[0][0])-(uv[1][1]-uv[0][1]))<1e-6);
+    }
+  }
+  assert.equal(rows.length,31);
+  assert.equal(bands,7);
 });

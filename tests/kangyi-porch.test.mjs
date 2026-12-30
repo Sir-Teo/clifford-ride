@@ -30,6 +30,24 @@ for(const [L,bay,rise,bearing] of [[18.301,2,0,Math.PI-.011],[22.602,3,.67,.15]]
       faces.push({mat,p:args.slice(0,4).map(local),normal:args[4]});
     }});
     diewuDoors([top],{ground,buf,box(){}});
+    // The two shaded side panels reach from the stucco to the glass.
+    const lamps=faces.filter(f=>f.mat==='lobbyGlass');
+    assert.equal(lamps.length,2);
+    for(const {p} of lamps){
+      const mid=(p[0][0]+p[1][0])/2;
+      near(Math.abs(mid),1.103);
+      assert.ok(p[2][0]-p[3][0]>p[1][0]-p[0][0]);
+      const shell=faces.filter(f=>f.mat==='metal'&&f.p.every(([s,h,d])=>
+        Math.abs(s-mid)<.121&&h>=y+1.485&&h<=y+1.934&&d>1.09));
+      assert.equal(shell.length,7);
+      for(const {p:points,normal} of shell){
+        assert.ok(Math.abs(Math.hypot(...normal)-1)<.002);
+        const rear=Math.min(...points.map(t=>t[2]));
+        if(rear<1.15)near(rear,1.10);
+      }
+      const front=shell.find(f=>f.p.every(q=>Math.abs(q[2]-1.267)<.0001));
+      near(p[0][2]-front.p[0][2],.004);
+    }
     const tile=faces.filter(f=>f.mat==='tile');
     assert.equal(tile.length,1);
     const [a,b,c,d]=tile[0].p;
