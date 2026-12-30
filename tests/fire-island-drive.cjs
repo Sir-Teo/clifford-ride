@@ -11,6 +11,13 @@ async function check(p,quality){
         [-492,795],[-492,835],[-494.2,841.6],[-496.2,847],[-495.7,854],
         [-492.5,859],[-487.5,862.3],[-481,863],[-475.9,861],[-472,857.1],
         [-469.5,853.5],[-465,851.6],[-456,851.6],[-395,851.6]]],
+      [Math.PI,[646,645],[
+        [-490.3,873],[-490.3,889.7],
+        ...Array.from({length:8},(_,i)=>{
+          const a=(i+1)*Math.PI/8;
+          return [-482.75-7.55*Math.cos(a),889.7+7.55*Math.sin(a)];
+        }),
+        [-475.2,873]]],
       [-Math.PI/2,[647,648,224],[
         [-375,849.3],[-464,849.3],[-469,847],[-472.3,843.7],[-474,839],[-474,795]]]
     ]){
@@ -57,7 +64,7 @@ async function check(p,quality){
     }
     return runs;
   });
-  assert.equal(runs.length,2);
+  assert.equal(runs.length,3);
   console.log(quality,runs);
 }
-require('./drive-fixture.cjs')('bike/-492/795/3.14',[check],false,2);
+require('./drive-fixture.cjs')('bike/-492/795/3.14',[check],false,3);

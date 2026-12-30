@@ -44,3 +44,9 @@ In the two 3 May 2017 west views above ending in 507279B and 552189B, stalls mee
 On both sides of roads 457 and 458, people keep 3.42 m from the centre along the parking rows. On the outside of the northern bend on 458, the line moves onto the pavement from 183.8 to 190.8 m and stays 5.04 m from the centre past the next parked cars. The turn uses the existing road tangent and adds no meshes.
 
 The full and compact browser checks sampled both directions and both sides every 10 cm from 5 m inside each end, alone and in pairs. Each profile passed 52,920 static clearance checks at 32 cm radius. The sweep sets the station directly, so it excludes random turns and encounters with moving cars.
+
+## Passing 六街 and the southern turn
+
+A coach passing the nose-in bay beside [六街](haiqing-sixth.md) swept the corner of a parked car. Its pad and pavers moved 20 cm west. The inside coach now uses the open side of the bend. Near the turn onto 459, a parallel car moved east along the same kerb to (−737.1, 314.35), clear of the approach. The [south gardens](haiqing-south-entry.md) provide the reference for this frontage. The parking adjustments are estimates for play.
+
+The one-way south link carries traffic east. The [drive across 457, 459 and 458](../tests/haiqing-turn-traffic.cjs) checked the occupied spaces in both graphics profiles. The smallest coach clearance in that run was 18 cm. The [south parking test](../tests/haiqing-south-bays.cjs) starts on the pavement beside each of the three parallel cars, enters and drives out with traffic paused.

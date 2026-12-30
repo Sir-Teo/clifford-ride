@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
-import {yueLoop,yueParking,yueStopClear,yueStop,yueStopCars,yueCrossing} from '../yue-stop.js';
+import {yueLoop,yueParking,yueStopClear,yueStop,yueStopCars,yueCrossing,yueThroat} from '../yue-stop.js';
 import {boardingLift,boardingTrees} from '../yue-boarding.js';
 import {zebraCrossings} from '../tactile.js';
 import {crossingSites} from '../crossing-sites.js';
@@ -63,6 +63,23 @@ test('the shelter, poster cases, edging, bumpers and priority signs stay inside 
     }
   }
   assert.deepEqual(counts,[10,10,26]);
+  // The lid stays on the approach slab and clear of the planted kerb.
+  const lid=batches.laneIron;
+  assert.equal(lid.nv,4);
+  for(let i=0;i<4;i++){
+    const [x,y,z]=lid.P.subarray(i*3,i*3+3);
+    assert.ok(yueThroat(x,z));
+    assert.ok(Math.abs(y-W.ground(x,z)-.138)<.002);
+  }
+  // Each of the seven exposed planting faces meets the following
+  // section at both heights. Test all fifteen seams around the nose.
+  const leaves=batches.hedge;
+  assert.equal(leaves.ni,16*7*6);
+  for(let i=0;i<15*7;i++){
+    const p=k=>leaves.P.subarray(k*3,k*3+3);
+    assert.deepEqual(p(4*i+1),p(4*i+28));
+    assert.deepEqual(p(4*i+2),p(4*i+31));
+  }
   assert.equal(signs.length,3);
   const [label,x,,z,angle]=signs.shift();
   assert.deepEqual(label,['邨巴通道','请勿泊车']);
@@ -84,7 +101,7 @@ test('the shelter, poster cases, edging, bumpers and priority signs stay inside 
 
 for(const compact of [true,false])test((compact?'compact':'full')+' paved bays support four tyre positions and stay clear of the travel lane',()=>{
   const scene=new T.Scene(),materials={};
-  for(const m of ['road','lane','kerb','pave','paint','plain','laneIron','metal'])materials[m]=W.mats[m]=new T.MeshBasicMaterial();
+  for(const m of ['road','lane','kerb','pave','paint','plain','laneIron','metal','hedge'])materials[m]=W.mats[m]=new T.MeshBasicMaterial();
   const others=W.roads.slice();
   try{
     W.roads.splice(0,W.roads.length,r);

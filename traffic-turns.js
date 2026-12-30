@@ -36,6 +36,13 @@ function prepare(f,advance,random,previous){
   const entry=previous?f.d:f.dir>0?0:f.r.len;
   p.before=Math.min(size,Math.abs(p.exit-entry)/2);
   p.after=Math.min(size,Math.abs(q.exit-p.next.d)/2);
+  // 福怡路 doubles back at the end of the two one-way arms.
+  // Start the return before the first square vertex on 646.
+  if(p.r.i===646&&q.r.i===645&&p.dir===1&&q.dir===1&&p.r.L.length===3){
+    p.before=p.r.L[2]-p.r.L[1]+8;
+    p.after=8;
+    p.fuyiReturn=true;
+  }
   // The surveyed fountain loop wraps only 2.3 m after the east
   // entrance. Its seam isn't another turn. Continue the entry arc
   // across zero, leaving half the distance to the first exit clear.
@@ -80,7 +87,8 @@ export function turnSpeed(f,advance,random){
   if(f.turn)return f.turn.approach;
   if(!side)return Infinity;
   const d=(exit-f.d)*f.dir;
-  return Math.sqrt(approach**2+4.2*Math.max(0,d-(f.bus?6:3.8)));
+  const lead=f.plan.fuyiReturn?f.plan.before:f.bus?6:3.8;
+  return Math.sqrt(approach**2+4.2*Math.max(0,d-lead));
 }
 
 export function travel(f,metres,advance,random){
@@ -112,7 +120,7 @@ export function travel(f,metres,advance,random){
 
 export function turnFlash(f,dt){
   const {side,exit}=f.plan;
-  const approach=Math.max(f.bus?18:13,2.55*f.sp);
+  const approach=f.plan.fuyiReturn?f.plan.before+6:Math.max(f.bus?18:13,2.55*f.sp);
   const requested=f.turn?.side??((exit-f.d)*f.dir<=approach?side:0);
   if(f.indicating!==requested){
     f.indicating=requested;

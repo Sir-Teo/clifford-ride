@@ -4,7 +4,8 @@ import {at} from './road-surface.js';
 
 function lane(r,d,dir,offset,bus){
   const [x,z,u,v]=at(r,d);
-  const lo=Math.max(0,d-3.5),hi=Math.min(r.len,d+3.5);
+  const reach=bus&&r.i===457&&d>170?5:3.5;
+  const lo=Math.max(0,d-reach),hi=Math.min(r.len,d+reach);
   const a=at(r,lo),b=at(r,hi);
   const length=Math.hypot(b[0]-a[0],b[1]-a[1]);
   const tx=dir*(length?(b[0]-a[0])/length:u);
@@ -36,6 +37,16 @@ export function laneTarget(f,offset){
   const p=f.bend??f.plan;
   const s=f.bend?(f.d-(p.origin??p.next.d))*f.dir:(f.d-p.exit)*f.dir;
   if(!p.next||s<=-p.before||s>=p.after)return lane(f.r,f.d,f.dir,offset,f.bus);
+  if(p.fuyiReturn){
+    // A single half-circle joins the parallel lanes. Keep the slight
+    // difference in endpoint Z so both ends land on their lane.
+    const {a,b}=p.curve??=join(p,offset,f.bus);
+    const theta=Math.PI*(s+p.before)/(p.before+p.after);
+    const sin=Math.sin(theta),cos=Math.cos(theta);
+    const t=(1-cos)/2,diameter=b[0]-a[0];
+    const x=a[0]+diameter*t,z=a[1]+(b[1]-a[1])*t+diameter*sin/2;
+    return [x,z,sin,cos,x,z];
+  }
   const {a,b,c,d}=p.curve??=join(p,offset,f.bus);
   const t=(s+p.before)/(p.before+p.after),u=1-t;
   const x=u**3*a[0]+3*u*u*t*c[0]+3*u*t*t*d[0]+t**3*b[0];

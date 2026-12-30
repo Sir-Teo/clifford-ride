@@ -10,11 +10,22 @@ const rows={
   48:[-1,96,565],67:[-1,12,300],
   243:[-1,17,201],245:[1,182,356],437:[-1,12,155,187,210],
   622:[1,36,767],687:[-1,12,78,357,443],
-  698:[-1,5,891],723:[-1,27,53],1049:[1,4,354]
+  698:[-1,5,891],723:[-1,27,53],1049:[1,4,354.4]
 };
 export function parkingLane(r,d,dir,bus,usual){
+  // Both one-way arms carry parking on the outside of the return.
+  if((r.i===645||r.i===646)&&r.one&&r.w===9.4)return -.5;
+  // The south road through 海晴居 is one-way eastbound. Move
+  // toward the garden side only after clearing the parallel row.
+  if(r.i===459&&r.one&&r.w===7.6)return widen(usual,d,13,r.len-12,-.35);
   const row=rows[r.i];
   if(r.one||!(d>=0))return usual;
+  if(r.i===457&&bus){
+    // 海晴居, inside line through the west bends. Leave the outside
+    // coach room to swing past the last nose-in car by 六街.
+    if(dir<0)return d<130?widen(usual,d,32,101,2.52):widen(usual,d,190,r.len+14,2.52);
+    return usual;
+  }
   if(r.i===458)return curveOffset(d,dir,bus,usual);
   if(!row)return usual;
   const inner=dir===row[0];
@@ -42,7 +53,12 @@ export function parkingLane(r,d,dir,bus,usual){
     if(!inner&&r.i===245)return widen(o,d,343,375,2.53);
     if(!inner&&r.i===437&&d<190)return widen(o,d,138,185,2.53);
     if(r.i===437)return widen(o,d,211,r.len+14,2.42);
-    if(r.i===1049)return widen(o,d,357,r.len+14,2.42);
+    if(r.i===1049){
+      // Share the first bend across both lanes. At the school end,
+      // move the westbound coach out before the last parked car.
+      if(d<300)return widen(o,d,155,206,inner?.33:2.51);
+      return widen(inner?o:widen(o,d,327,383,2.53),d,358,r.len+14,2.42);
+    }
     if(r.i===48&&inner)return widen(o,d,191,231,o-.14);
   }
   if(weight&&r.i===14)return breezeOffset(d,dir,bus,o);

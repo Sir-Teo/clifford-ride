@@ -254,7 +254,7 @@ export function yueThroat(x,z){
   const dx=x+987.35,dz=z-682.85,u=dx*C-dz*S,v=dx*S+dz*C;
   return Math.abs(u)<3.65&&v> -9.3&&v< -4.34;
 }
-function approach({ground,box,buf,lin,solid}){
+function approach({ground,buf,lin,solid}){
   const point=(u,v)=>[-987.35+C*u+S*v,682.85-S*u+C*v];
   const road=buf('lane',-994,689);
   const p=(u,v)=>{
@@ -266,13 +266,35 @@ function approach({ground,box,buf,lin,solid}){
     const q=[p(u,v),p(u,v+.992),p(u+1.825,v+.992),p(u+1.825,v)];
     road.quad(...q,[0,1,0],q.map(([x,,z])=>[x*.21,z*.21]),lin('#d4d1c9'));
   }
-  for(let j=0;j<12;j++){
-    const a=(j+.5)*Math.PI/12;
-    for(const [r,m,d,h,c] of [[1.133,'plain',.14,.36,'#c1b5a0'],[.872,'hedge',.43,.59,'#98a851'],
-        [.497,'hedge',.43,.63,'#734441']]){
-      const [x,z]=point(r*Math.cos(a),-4.55-r*Math.sin(a));
-      box(m,x,ground(x,z)-.12,z,.016+r*.268,h,d,c,turn+a+Math.PI/2);
+  // A round iron lid sits just off the centre of the planted nose.
+  const lid=buf('laneIron',-992,687);
+  const corner=(i,j)=>{
+    const [x,y,z]=p(.125+i*.39,-6.43+j*.39);
+    return [x,y+.012,z];
+  };
+  lid.quad(corner(-1,-1),corner(-1,1),corner(1,1),corner(1,-1),[0,1,0],
+    [[0,0],[0,1],[1,1],[1,0]],lin('#e1e2df'));
+
+  // Follow the slope with a continuous coping and two clipped hedges.
+  // Only the outer faces, bevels and crowns are exposed.
+  const profile=[[1.204,-.08],[1.204,.245],[1.08,.245],[1.08,.399],
+    [1.014,.464],[.719,.464],[.719,.51],[.656,.57],[.251,.57],[.251,.14]];
+  const strip=(a)=>profile.map(([r,h])=>{
+    const [x,z]=point(r*Math.cos(a),-4.55-r*Math.sin(a));
+    return [x,ground(x,z)+h,z];
+  });
+  const stone=buf('plain',-991,686),leaves=buf('hedge',-991,686);
+  let prev=strip(0);
+  for(let j=1;j<=16;j++){
+    const next=strip(j*Math.PI/16),a=turn+(j-.5)*Math.PI/16;
+    for(let i=0;i<profile.length-1;i++){
+      const [r,h]=profile[i],[R,H]=profile[i+1],l=Math.hypot(r-R,h-H);
+      const n=[Math.cos(a)*(H-h)/l,(r-R)/l,-Math.sin(a)*(H-h)/l];
+      const col=i<2?'#c1b5a0':i<5?'#d6ec69':'#9f4b48';
+      (i<2?stone:leaves).quad(prev[i],next[i],next[i+1],prev[i+1],n,
+        [[0,0],[r*.44,0],[R*.44,l*2],[0,l*2]],lin(col));
     }
+    prev=next;
   }
   const [x,z]=point(0,-4.99);
   solid(x,z,1.73,.9,turn);

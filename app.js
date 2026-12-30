@@ -13,6 +13,7 @@ import {avenueCircle,avenuePalms,insideBeds,circleWalk} from './avenue-circle.js
 import {amenityRoofs} from './estate-annexes.js';
 import {thirdStreet} from './fuyi-third.js';
 import {fifthStops} from './fuyi-fifth.js';
+import {fuyiNose} from './fuyi-nose.js';
 import {medianGap} from './fuyi-open.js';
 import {courtFootprint} from './equ-east-court.js';
 import {oneWayParking} from './one-way-parking.js';
@@ -1032,6 +1033,7 @@ if(D.kornvilleEntry){
     thirdStreet(site);
     fifthStops(site);
     medianGap(site);
+    fuyiNose(site);
     streetArrow(site,-497.08,557.8,5,'康怡','KANGYI');
   }
   northGarden(site);

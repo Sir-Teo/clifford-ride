@@ -54,6 +54,32 @@ require('./drive-fixture.cjs')('bike/-688/112/0',[async(p,q)=>{
       if(!done)throw Error('Wrong turn '+[target,id,f.r.i,f.x,f.z]);
       results.push({id,target,bus:f.bus,min,max,near});
     }
+    // Stay on the eastbound one-way link from the west parking
+    // court. The other end of 458 does not enter 459 in reverse.
+    const south=ride.by[4].a.filter(t=>t.deckY==null&&t.x>=-805&&t.x<=-610&&t.z>=250&&t.z<=329)
+      .map(t=>({x:t.x,z:t.z,h:t.s,w:1.04,l:2.52}));
+    if(!south.some(t=>t.x===-796.5&&t.z===297)||!south.some(t=>t.x===-737.1))
+      throw Error('Missing south bays');
+    for(const f of bodies){
+      const r=roads[457],d=182,[,,u,v]=at(r,d),sp=f.bus?7:9;
+      veh[0]=f;
+      Object.assign(f,{r,d,dir:1,h:Math.atan2(u,v),sp,v:sp,x:null,z:null});
+      resetTurns(f);
+      turnSpeed(f,advance,()=>.99);
+      const seen=new Set();
+      let min=Infinity;
+      for(let j=0;j<1600;j++){
+        tick(.05);
+        if(!f.r)throw Error('Lost route');
+        seen.add(f.r.i);
+        const body={x:f.x,z:f.z,h:f.h,w:f.bus?1.25:1.01,l:f.bus?5.3:2.5};
+        for(const t of south)min=Math.min(min,clearance(body,t));
+        if(f.r.i===458&&f.d>35)break;
+      }
+      if([...seen].join()!=='457,459,458'||f.d<35||min<=0)
+        throw Error('South drive '+[...seen,f.d,min]);
+      results.push({id:457,target:458,bus:f.bus,min});
+    }
     // Compare every sampled pose through the eastern throat with all
     // opposing poses, so a different arrival time cannot hide overlap.
     let margin=Infinity;
@@ -63,7 +89,7 @@ require('./drive-fixture.cjs')('bike/-688/112/0',[async(p,q)=>{
     return {results,margin};
   });
   console.log(q,JSON.stringify(runs));
-  assert.equal(runs.results.length,14);
+  assert.equal(runs.results.length,16);
   assert.ok(Number.isFinite(runs.margin)&&runs.margin>0,String(runs.margin));
-  for(const {max,min} of runs.results)assert.ok(max<.08&&min>.14);
+  for(const {id,max,min} of runs.results)assert.ok(id===457?min>0:max<.08&&min>.14);
 }],false);

@@ -4,6 +4,9 @@
 // Positions estimated from the lane and docs/haiqing-circle.md.
 export function curveBay(t){
   if(t.k!==4)return;
+  // Leave the west turn clear. Use the straight section of the
+  // same south kerb between the two trees by the garden walk.
+  if(t.x===-772.6&&t.z===314.3&&t.s===1.57){t.x=-737.1;t.z=314.35}
   if(t.x===-617.4&&(t.z===163||t.z===159.4))t.x+=.69;
   if(t.x===-659.6&&t.z===144)t.x=-661.95;
   if(t.x===-665.8&&t.z===143.9)t.x=-667.5;
