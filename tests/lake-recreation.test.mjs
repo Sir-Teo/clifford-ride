@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import {Vector3,MeshStandardMaterial} from '../lib/three.module.min.js';
 import data from '../data/world.json' with {type:'json'};
-import {dockRows,dockFingers,pierStation,pierPoint,onPier,pierTip,pierAxis} from '../lake-pier.js';
+import {dockRows,dockFingers,pierStation,pierPoint,onPier,pierTip,pierAxis,pierHeight,dockHalfWidth} from '../lake-pier.js';
 import {berths,hull} from '../lake-marina.js';
 import {lakeRecreation,promenadeRail,beachWidth} from '../lake-recreation.js';
 import {grid} from '../road-surface.js';
@@ -74,7 +74,7 @@ test('both settings keep the same waterline, shelters, dock piles and crossings'
         Math.abs(tile.P[j+2]-z)<4&&tile.P[j+1]>W.ground(x,z)+5));
     }
   }
-  assert.equal(full.feet.length,68);
+  assert.equal(full.feet.length,72);
   for(const s of dockRows)for(const t of dockFingers)for(const sign of [-1,1]){
     const [x,z]=pierPoint(s+sign*4.44,t);
     assert.ok(full.feet.some(([a,,b])=>Math.hypot(a-x,b-z)<.01));
@@ -134,25 +134,28 @@ test('the beach follows the traced island and the umbrellas meet the sand',()=>{
   assert.ok(area>785&&area<1000,area);
 });
 
-test('the mapped upper deck reaches the end rail and clears the water beneath the two crossings',()=>{
+test('the upper deck and both floating crossings follow their boards down to the lower landing',()=>{
   const {buffers,walls}=draw(true);
   const {P,nv}=buffers.jettyDeck;
   let end=0;
   for(let j=0;j<nv;j++){
     const [x,y,z]=P.subarray(j*3,j*3+3);
     const [s,t]=pierStation(x,z);
-    if(y>level+.7){
-      assert.ok(onPier(x,z,.001));
-      assert.ok(Math.abs(y-level-.79)<.001);
-      end=Math.max(end,s);
-    }else assert.ok(!onPier(x,z,-.01));
+    const surface=pierHeight(x,z,.001);
+    // Only the narrow fingers extend off the pedestrian decks.
+    if(surface==null){
+      assert.ok(dockFingers.some(f=>Math.abs(t-f)<.321));
+      assert.ok(Math.abs(y-level-.49)<.001);
+    }else assert.ok(Math.abs(y-level-surface)<.001,[s,t,y,surface]);
+    if(Math.abs(t-pierAxis)<2.51)end=Math.max(end,s);
   }
   assert.ok(Math.abs(end-pierTip)<.001);
   for(let s=4;s<=pierTip;s+=.2){
     const [x,z]=pierPoint(s,pierAxis);
     assert.ok(W.ground(x,z)<level-.15);
     assert.ok(onPier(x,z));
-    for(const t of [-3,3])assert.ok(!onPier(...pierPoint(s,pierAxis+t)));
+    for(const t of [-3,3])
+      assert.equal(onPier(...pierPoint(s,pierAxis+t)),dockRows.some(row=>Math.abs(s-row)<dockHalfWidth));
   }
   assert.ok(walls.some(([a,b,c,d])=>[pierStation(a,b),pierStation(c,d)]
     .every(([s,t])=>Math.abs(s-(pierTip-.13))<.001&&Math.abs(t-pierAxis)>2)));
@@ -223,4 +226,27 @@ test('the bank opposite the short pontoon meets the back of the wall and stays o
     }
   }
   assert.ok(grid(535.5,806.5)<level);
+});
+
+test('four rail openings descend 30 cm and end at the measured deck edges',()=>{
+  const {walls}=draw(false);
+  for(const row of dockRows)for(const side of [-1,1]){
+    const end=side===1?18.05:row===dockRows[0]?-24.25:-18.3;
+    const rail=pierAxis+2.4*side;
+    const sides=walls.map(([x,z,X,Z])=>[pierStation(x,z),pierStation(X,Z)])
+      .filter(([[,t],[,u]])=>Math.abs(t-rail)<.001&&Math.abs(u-rail)<.001);
+    assert.ok(sides.some(([, [s]])=>Math.abs(s-row+.9)<.001));
+    assert.ok(sides.some(([[s]])=>Math.abs(s-row-.9)<.001));
+    for(const t of [0,2.5,3.7,4.9,7]){
+      const h=pierHeight(...pierPoint(row,pierAxis+side*t));
+      assert.ok(Math.abs(h-(t<=2.5?.79:t>=4.9?.49:.64))<.0001);
+    }
+    assert.equal(pierHeight(...pierPoint(row,end-side*.01)),.49);
+    assert.equal(pierHeight(...pierPoint(row,end+side*.01)),undefined);
+    for(const dir of [-1,1]){
+      assert.ok(onPier(...pierPoint(row+dir*.88,side*10)));
+      assert.ok(!onPier(...pierPoint(row+dir*.92,side*10)));
+    }
+  }
+  assert.ok(boats.every(b=>b.row===dockRows[0]&&b.t< -6));
 });

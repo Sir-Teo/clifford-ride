@@ -1,3 +1,4 @@
+import {lin} from './mesh-buffer.js';
 // Four square piers, joined in pairs. The panel seams and warm globes
 // share the stone and light batches under the twin sails.
 function pier({box,buf,ground,mats},x,z,base){
@@ -22,16 +23,35 @@ function pier({box,buf,ground,mats},x,z,base){
   }
 }
 
-function lamp({cyl,box,mats},x,y,z,dx,dz,warm){
+const uv=[[0,0],[1,0],[1,1],[0,1]];
+function lamp({cyl,box,mats,buf},x,y,z,dx,dz,warm){
   const metal='#34322c',U=x+dx*.644,V=z+dz*.644;
   const light=mats.lakeDownlight?'lakeDownlight':'white',tone=warm?'#f3dca1':'#f1eee3';
   box('metal',x+.374*dx,y-.349,z+.374*dz,.135,.21,.135,metal);
   box('metal',x+.54*dx,y-.269,z+.54*dz,dx?.265:.044,.044,dz?.265:.044,metal);
-  cyl('metal',U,y-.267,V,.04,.142,metal,6);
-  cyl(light,U,y-.152,V,.062,.14,tone,8,.151);
-  cyl(light,U,y-.012,V,.151,.148,tone,8,.072);
-  cyl('metal',U,y-.028,V,.157,.032,metal,8);
-  cyl('metal',U,y+.136,V,.079,.027,metal,8,.047);
+  cyl('metal',U,y-.267,V,.04,.126,metal,6);
+  // Join the lamp bands at their rims. Only the neck and crown close
+  // the shell. Four flat straps follow the slope of the lower lens.
+  const glass=buf(light,U,V),iron=buf('metal',U,V),dark=lin(metal),lit=lin(tone);
+  const point=(i,r,h)=>[U+r*Math.cos(i*Math.PI/4),y+h,V+r*Math.sin(i*Math.PI/4)];
+  for(let i=0;i<8;i++){
+    const a=(i+.5)*Math.PI/4,c=Math.cos(a),s=Math.sin(a);
+    function band(B,r,h,R,H,colour){
+      const l=Math.hypot(H-h,r-R),k=(H-h)/l;
+      B.quad(point(i,r,h),point(i,R,H),point(i+1,R,H),point(i+1,r,h),
+        [c*k,(r-R)/l,s*k],uv,colour);
+    }
+    band(iron,.035,-.145,.104,-.106,dark);
+    band(glass,.104,-.106,.154,-.016,lit);
+    band(iron,.154,-.016,.154,.016,dark);
+    band(glass,.154,.016,.076,.125,lit);
+    if(i%2===0){
+      const p=(r,h,d)=>[U+c*r-s*d,y+h,V+s*r+c*d];
+      iron.quad(p(.1,-.108,-.014),p(.15,-.015,-.014),p(.15,-.015,.014),p(.1,-.108,.014),
+        [.88*c,-.47,.88*s],uv,dark);
+    }
+  }
+  cyl('metal',U,y+.124,V,.077,.022,metal,6,.048);
 }
 
 export function sailGate(site,floor){
@@ -46,14 +66,28 @@ export function sailGate(site,floor){
     if(side>0)lamp(site,x,base+2.979,b,1,0,false);
   }
 
-  // Both wheeled bins stand outside the eastern pair, facing the road.
+  // The visible wheel sits at the hedge end in the head-on view.
   for(const [i,z] of [862.439,863.237].entries()){
     const x=388.19,y=floor(x,z),blue=i?'#345b92':'#214a88';
     box('plain',x,y+.036,z,.544,.811,.565,blue);
     box('metal',x,y+.823,z,.614,.077,.669,blue);
     box('plain',x,y+.898,z,.521,.021,.496,blue);
-    box('metal',x,y+.846,z+.338,.376,.03,.036,'#223053');
-    for(const s of [-1,1])box('metal',x+s*.217,y-.021,z-.229,.071,.154,.15,'#2d3135');
+    box('metal',x-.338,y+.846,z,.036,.03,.376,'#223053');
+    for(const s of [-1,1])box('metal',x+.229,y-.021,z+s*.217,.15,.154,.071,'#2d3135');
     solid(x,z,.567,.599);
   }
+
+  // Small rectangular drain between the last lid and the hedge.
+  const grate=site.buf('metal',388.7,863.4);
+  function strip(x,X,z,Z,h,c){
+    const p=(a,b)=>[a,floor(a,b)+h,b];
+    grate.quad(p(x,z),p(x,Z),p(X,Z),p(X,z),[0,1,0],uv,c);
+  }
+  strip(388.52,388.9,863.22,863.62,.0032,[.012,.011,.008]);
+  const iron=[.116,.105,.077];
+  for(let i=0;i<8;i++){
+    const x=388.536+i*.047;
+    strip(x,x+.019,863.23,863.61,.006,iron);
+  }
+  strip(388.53,388.89,863.4,863.43,.009,iron);
 }

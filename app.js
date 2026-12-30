@@ -118,7 +118,7 @@ import {southClearing,sandCourt} from './lake-south.js';
 import {northPaving,northFloor} from './lake-north.js';
 import {islandShelter} from './lake-island.js';
 import {lookoutFloor} from './lake-lookout.js';
-import {onPier,pierPoint,pierAxis,pierTop,pierTip,dockRows} from './lake-pier.js';
+import {onPier,pierPoint,pierAxis,pierHeight,pierTip,dockRows} from './lake-pier.js';
 import {onLakePlaza,lakePlazaLift,plazaPoint} from './lake-plaza.js';
 import {lakeWalk,lakeFloor,lakePaving,lakeRoute,westApproach,lakePlants,bankLimits,bankFloor} from './lake-walk.js';
 import {hedgeLift,hedgeWalk,hedgeBlocked} from './hedge-walk.js';
@@ -1300,7 +1300,10 @@ const surf=(x,z)=>{
     const floor=lookoutFloor(x,z);
     if(floor!=null)return floor;
   }
-  if(lake&&onPier(x,z))return lakeLevel+pierTop;
+  if(lake){
+    const h=pierHeight(x,z);
+    if(h!=null)return lakeLevel+h;
+  }
   if(lake&&onLakePlaza(x,z))return ground(x,z)+lakePlazaLift(x,z,ground,lakeLevel);
   const circle=gateCircle(x,z);
   if(circle)return ground(x,z)+circle;

@@ -1,6 +1,6 @@
 // The two pairs of pontoons form combs on either side of the fixed deck.
 // See docs/lake-recreation.md for the aerial and the inferred fittings.
-import {pierPoint,pierAxis,pierTip,pierTop,dockRows,dockFingers} from './lake-pier.js';
+import {pierPoint,pierAxis,pierTip,pierTop,dockRows,dockFingers,dockHalfWidth,dockEnd,dockTop,rampTop,shortDock} from './lake-pier.js';
 import {bakeGardenLight,gardenReceiver} from './garden-lighting.js';
 import {deckMaterial} from './lake-deck.js';
 export {pierPoint};
@@ -13,7 +13,7 @@ export const hull=[[-.64,-1.37],[.64,-1.37],[.80,-1.09],[.8,.75],[.61,1.24],
 export function berths(rng){
   const r=rng(4),boats=[];
   for(const [index,j,direction,colour] of [
-    [0,1,1,'#426562'],[1,0,-1,'#496477'],[1,4,-1,'#937353']
+    [0,1,1,'#426562'],[0,0,-1,'#496477'],[0,1,-1,'#937353']
   ]){
     const row=dockRows[index],finger=dockFingers[j];
     const s=row+direction*2.92,t=finger+1.51;
@@ -84,27 +84,30 @@ export function lakeMarina(site,level){
   const boards=buf('jettyDeck',547,779),r=rng(853);
   const post=(s,t,top,radius=.107)=>{
     const [x,z]=pierPoint(s,t);
-    cyl('plain',x,level-1.3,z,radius,top+1.3,wood,10);
-    cyl('metal',x,level+top-.063,z,radius+.018,.081,'#45515a',10);
+    cyl('plain',x,level-1.3,z,radius,top+1.3,wood,8);
+    cyl('metal',x,level+top-.063,z,radius+.018,.081,'#45515a',8);
   };
   const block=(s,t,h,length,width,H,c,m='plain')=>{
     const [x,z]=pierPoint(s,t);
     box(m,x,level+h,z,width,H,length,c,yaw);
   };
-  function platform(s,S,t,T,y,along,paint){
+  function platform(s,S,t,T,y,along,paint,ramp=false){
     block((s+S)/2,(t+T)/2,y-.253,S-s,T-t,.246,'#625242');
-    const span=along?T-t:S-s;
+    const span=along?T-t:S-s,colour=lin(paint);
     const n=Math.ceil((along?S-s:T-t)/.176);
     const point=(f,u)=>{
       const [a,b]=pierPoint(s+(S-s)*(along?f:u),t+(T-t)*(along?u:f));
-      return [a,level+y,b];
+      return [a,level+(ramp?rampTop(t+(T-t)*f):y),b];
     };
     for(let j=0;j<n;j++){
       const a=j/n,b=(j+1)/n,offset=r(),row=Math.floor(r()*8)/8,end=offset+span/3.35;
       const q=[point(a,0),point(a,1),point(b,1),point(b,0)];
       const light=.82+.18*r();
-      boards.quad(...q,[0,1,0],[[offset,row],[end,row],[end,row+.125],[offset,row+.125]],
-        lin(paint),undefined,[light,light,.94*light,.94*light]);
+      // Positive t runs northeast. Follow the slope with the plank normal.
+      const slope=(q[2][1]-q[1][1])*n/(T-t),len=Math.hypot(1,slope);
+      const nx=-slope*Math.SQRT1_2/len;
+      boards.quad(...q,[nx,1/len,-nx],[[offset,row],[end,row],[end,row+.125],[offset,row+.125]],
+        colour,undefined,[light,light,.94*light,.94*light]);
     }
   }
   // A flared stone neck joins the pavilion at the same height.
@@ -140,26 +143,53 @@ export function lakeMarina(site,level){
   for(const side of [-1,1]){
     const t=pierAxis+2.4*side;
     rail(-1.55,neck,pierAxis+3.21*side);
-    rail(neck,pierTip-.13,t);
+    let start=neck;
+    for(const row of dockRows){
+      rail(start,row-dockHalfWidth,t);
+      start=row+dockHalfWidth;
+    }
+    rail(start,pierTip-.13,t);
     walls.push([...pierPoint(neck,t),...pierPoint(neck,pierAxis+3.21*side)]);
     for(const h of [.96,1.29,1.72])block(neck,t+side*.405,h,.109,.81,.084,wood);
   }
   for(const h of [.96,1.29,1.72])block(pierTip-.13,pierAxis,h,.115,4.8,.084,wood);
   walls.push([...pierPoint(pierTip-.13,lo),...pierPoint(pierTip-.13,hi)]);
+  const edge=(s,t,S,T)=>walls.push([...pierPoint(s,t),...pierPoint(S,T)]);
   for(const s of dockRows){
-    const west=s===dockRows[0]?-22.2:-18.3;
-    platform(s-.9,s+.9,west,lo,.49,false,'#817360');
-    platform(s-.9,s+.9,hi,18.05,.49,false,'#817360');
+    const west=dockEnd(s),a=s-dockHalfWidth,b=s+dockHalfWidth;
+    platform(a,b,west,lo,dockTop,false,'#817360',true);
+    platform(a,b,hi,18.05,dockTop,false,'#817360',true);
+    for(const u of [a,b]){
+      edge(u,west,u,lo);
+      edge(u,hi,u,18.05);
+      // Close the wedge under each ramp at both exposed edges.
+      for(const side of [-1,1]){
+        const t=pierAxis+side*2.5,T=t+side*2.4;
+        const point=(v,h)=>{
+          const [x,z]=pierPoint(u,v);
+          return [x,level+h,z];
+        };
+        const d=u===a?Math.SQRT1_2:-Math.SQRT1_2;
+        buf('plain',547,779).quad(point(t,pierTop),point(T,dockTop),
+          point(T,dockTop-.12),point(t,dockTop-.12),[d,0,d],
+          [[0,0],[2.4,0],[2.4,.12],[0,.42]],lin('#625242'));
+      }
+    }
+    edge(a,18.05,b,18.05);
+    if(s!==dockRows[0])edge(a,west,b,west);
     for(const t of dockFingers){
       for(const dir of [-1,1]){
         const tip=s+dir*4.6;
-        platform(Math.min(tip,s+dir*.9),Math.max(tip,s+dir*.9),t-.32,t+.32,.49,true,'#91806c');
+        platform(Math.min(tip,s+dir*dockHalfWidth),Math.max(tip,s+dir*dockHalfWidth),t-.32,t+.32,dockTop,true,'#91806c');
         post(tip-dir*.16,t,.85);
         block(tip,t,.19,.084,.657,.27,rubber,'metal');
       }
     }
   }
-  platform(12.3,22.8,-24.25,-22.2,.56,true,'#d5bc96');
+  const [a,b,l,h]=shortDock;
+  platform(a,b,l,h,dockTop,true,'#d5bc96');
+  edge(a,l,b,l);edge(a,l,a,h);edge(b,l,b,h);
+  edge(a,h,dockRows[0]-dockHalfWidth,h);edge(dockRows[0]+dockHalfWidth,h,b,h);
   for(const s of [12.53,22.57])for(const t of [-24.06,-22.39])post(s,t,.93);
   if(lamps.length){
     bakeGardenLight(boards,lamps);

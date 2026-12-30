@@ -8,13 +8,14 @@ import {lakeViews} from '../photo-views.js';
 import {rideStart} from '../ride-starts.js';
 import {lakeFloor,lakePaving} from '../lake-walk.js';
 import {onPier,pierTop} from '../lake-pier.js';
+import {sailGate} from '../lake-sail-gate.js';
 import {sailApproach,sailFloor,sailPromenade,sailRail,clearSailWalk} from '../lake-sails.js';
 
 W.setData(data);W.prepRoads();
 const [h,p]=data.water.find(w=>w[3]==='祈福湖'),level=h/100,lake=W.pts(p);
 function build(compact){
   const meshes={},solids=[],posts=[],items=[],boxes=[];
-  const site={compact,ground:W.ground,mats:{lakeStone:{}},items,
+  const site={compact,ground:W.ground,mats:{lakeStone:{},lakeDownlight:{}},items,
     buf:m=>meshes[m]??=new W.Buf(),solid:(...row)=>solids.push(row),
     V:(...pos)=>new Vector3(...pos),box:(...args)=>boxes.push(args),beam(){},cyl:(...args)=>posts.push(args)};
   sailPromenade(site,level);
@@ -71,10 +72,12 @@ test('both graphics levels keep the new deck above the slope with a clipped hedg
   const a=build(false),b=build(true);
   assert.deepEqual(a.solids,b.solids);
   assert.deepEqual(a.posts,b.posts);
-  assert.deepEqual(Object.keys(b.meshes),['lakeStone','pave','hedge']);
+  assert.deepEqual(Object.keys(b.meshes).sort(),['hedge','lakeDownlight','lakeStone','metal','pave']);
   let triangles=0;
   for(const [key,mesh] of Object.entries(b.meshes)){
-    triangles+=mesh.ni/3;
+    // Keep the previous deck budget separate from the lamp shells
+    // that replaced cylinders. Count all gate primitives below.
+    if(key!=='metal'&&key!=='lakeDownlight')triangles+=mesh.ni/3;
     assert.equal(a.meshes[key].ni,mesh.ni);
     for(let i=0;i<mesh.nv;i++){
       const [x,y,z]=mesh.P.subarray(3*i,3*i+3);
@@ -140,4 +143,31 @@ test('the 714 fishing stool leaves the fork and its rod clears the west rail pos
   assert.ok(Math.hypot(384-x,802-z)<gear.R);
   const rod=x-.26-.02*(2.3-(z-799.065))/.8;
   for(let j=0;j<=9;j++)assert.ok(Math.abs(376.7+j*14.6/9-rod)>.4);
+});
+
+test('the three caged lights have open internal seams and the slotted grate stays beside both wheels',()=>{
+  const meshes={},boxes=[],posts=[];
+  const floor=(x,z)=>sailFloor(x,z,W.ground,level);
+  sailGate({ground:W.ground,mats:{lakeStone:{},lakeDownlight:{}},
+    buf:m=>meshes[m]??=new W.Buf(),box:(...row)=>boxes.push(row),
+    cyl:(...row)=>posts.push(row),solid(){}},floor);
+  const {lakeDownlight:glass,metal}=meshes;
+  assert.equal(glass.ni/3,3*32);
+  assert.equal(metal.ni/3,3*(32+8)+20);
+  const wheels=boxes.filter(([,x,,,w,h])=>x>388&&w===.15&&h===.154);
+  assert.equal(wheels.length,4);
+  const right=Math.max(...wheels.map(([,x,,,w])=>x+w/2));
+  let cover=0;
+  for(let i=0;i<metal.nv;i++){
+    const [x,y,z]=metal.P.subarray(3*i,3*i+3);
+    if(z<863)continue;
+    assert.ok(x>right&&x<388.94&&z<863.68);
+    const rise=y-floor(x,z);
+    assert.ok(rise>.003&&rise<.01);
+    cover++;
+  }
+  assert.equal(cover,40);
+  const cost=Object.values(meshes).reduce((n,b)=>n+b.ni/3,0)+12*boxes.length+
+    posts.reduce((n,row)=>n+4*row[7],0);
+  assert.equal(cost,1148);
 });

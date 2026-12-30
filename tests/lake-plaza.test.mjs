@@ -57,7 +57,7 @@ test('the pale fan reaches the ring road pavement and the entire square landing 
 
 test('the reflecting pool is level and both cycle routes clear the coping and trees',()=>{
   for(const {batches:{lakeInset},items,walls} of models){
-    assert.equal(walls.length,6);
+    assert.equal(walls.length,17);
     for(let i=0;i<lakeInset.nv;i++){
       const [x,y,z]=lakeInset.P.subarray(i*3,i*3+3);
       assert.ok(onLakePlaza(x,z)&&Math.abs(y-level-.46)<.001);
@@ -79,4 +79,25 @@ test('the reflecting pool is level and both cycle routes clear the coping and tr
       }
     }
   }
+});
+
+test('a half-round pool projects between two square shoulders and ends at a raised headwall',()=>{
+  const batches={},walls=[],slabs=[],metal=[];
+  lakePlaza({...W,walls,mats:{},buf:m=>batches[m]??=new W.Buf(),
+    box:(...args)=>slabs.push(args),cyl:(...args)=>metal.push(args)},level);
+  const {P,I,ni}=batches.lakeInset;
+  // Sum the absolute triangle areas. A fan across the shoulder corners
+  // would double-cover part of the water or extend into the pavement.
+  let area=0;
+  for(let i=0;i<ni;i+=3){
+    const [a,b,c]=[I[i]*3,I[i+1]*3,I[i+2]*3];
+    area+=Math.abs((P[b]-P[a])*(P[c+2]-P[a+2])-(P[c]-P[a])*(P[b+2]-P[a+2]))/2;
+  }
+  assert.ok(Math.abs(area-(3.72*(27.1-10.95)+6*1.33**2*Math.sin(Math.PI/12)))<.002);
+  walls.forEach((w,i)=>assert.deepEqual(w.slice(2),walls[(i+1)%walls.length].slice(0,2)));
+  assert.equal(slabs.length,9);
+  assert.deepEqual([slabs[0][1],slabs[0][3]],plazaPoint(11.5,0));
+  assert.ok(slabs[0][2]+slabs[0][5]>level+1.7);
+  assert.equal(metal.length,2);
+  for(const [,x,,z] of metal)assert.deepEqual([x,z],plazaPoint(20.3,0));
 });

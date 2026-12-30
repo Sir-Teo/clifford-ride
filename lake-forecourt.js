@@ -1,5 +1,6 @@
 // 环湖南路, opposite the end of 623. Only the approach visible in the
 // May 2017 panoramas is paved. The canopy hides its far end.
+import {clippedHedge} from './street-hedge.js';
 import {shoreLamp} from './lake-access.js';
 import {bakeGardenLight} from './garden-lighting.js';
 
@@ -40,12 +41,12 @@ export function lakeForecourt(site){
   lamp(510.37,857.1);
   const live=mats.lakePave&&mats.lakeDownlight;
   const mesh=buf(live?'lakePave':'pave',501,858),start=mesh.nv;
-  const brick=lin('#d19e89'),edge=lin('#ad7d6c'),side=lin('#aa9486');
+  const brick=lin('#d8b7ab'),edge=lin('#b9978d'),side=lin('#aa9486');
   const point=(x,z)=>[x,ground(x,z)+fanLift(z)+.01,z];
   const low=([x,,z])=>[x,ground(x,z)-.06,z];
   const row=([z,l,r])=>{
     const a=[l,l+.16];
-    for(let j=1;j<12;j++)a.push(l+.16+(r-l-.32)*j/12);
+    for(let j=1;j<8;j++)a.push(l+.16+(r-l-.32)*j/8);
     return [...a,r-.16,r].map(x=>point(x,z));
   };
   let p=row(rows[0]);
@@ -65,29 +66,49 @@ export function lakeForecourt(site){
   if(live)bakeGardenLight(mesh,lights,start);
 
   // Low hedge along the turn, tall ironwork above the cream wall.
-  for(let j=0;j<10;j++){
-    const x=504.99+j*.684,z=857.39-.9*Math.exp(-j);
-    box('hedge',x,ground(x,z)-.09,z,.724,.625,.83,'#a7c15b');
-  }
-  for(let j=0;j<7;j++){
-    const z=855.86-j*1.41;
-    box('hedge',504.82,ground(504.82,z)-.1,z,.79,.66,1.48,'#869949');
-  }
+  clippedHedge(site,x=>857.39-.9*Math.exp(-(x-504.81)),504.81,511.09,
+    .83,.53,[1.28,1.29,.77],-.09,true);
+  clippedHedge(site,()=>504.82,846.68,856.56,.79,.56,[.82,.94,.59]);
   solid(504.82,851.63,.77,9.85);
   solid(507.95,857.36,5.96,.72);
-  const iron='#353934';
+  const iron='#353934',bars=buf('metal',494,850),dark=lin(iron);
+  const uv=[[0,0],[0,1],[1,1],[1,0]];
   for(let j=0;j<3;j++){
     const x=490.5+j*3.48,z=850.18,y=ground(x,z);
     box('plain',x,y-.36,z,3.48,1.63,.29,'#e6c993');
     box('plain',x,y+1.27,z,3.48,.13,.39,'#a57d55');
-    for(let n=0;n<11;n++)
-      box('metal',x+(n-5)*.306,y+1.4,z,.043,1.57,.044,iron);
+    // The uprights end inside the coping and upper rail.
+    for(let n=0;n<11;n++){
+      const X=x+(n-5)*.306;
+      for(const [u,v] of [[1,0],[0,1],[-1,0],[0,-1]]){
+        const pt=(s,h)=>[X+.022*(u-s*v),y+h,z+.022*(v+s*u)];
+        bars.quad(pt(-1,1.395),pt(-1,2.84),pt(1,2.84),pt(1,1.395),[u,0,v],uv,dark);
+      }
+    }
     for(const h of [1.54,2.81])box('metal',x,y+h,z,3.48,.056,.06,iron);
     const u=x+1.74;
     box('plain',u,y-.48,z,.42,3.56,.46,'#d3af7d');
-    box('plain',u,y+3.08,z,.57,.12,.55,'#a07b57');
+    box('plain',u,y+3.08,z,.57,.12,.55,'#bc9f7e');
+    box('plain',u,y+2.18,z,.451,.22,.484,'#ecdfc7');
   }
   solid(494,850.18,10.92,.5);
+  // The blue plate is backed by the last pier in the west view.
+  // Only the P is legible. Keep the inset clear below it.
+  const X=499.53,Z=852.02,Y=ground(X,Z);
+  box('metal',X,Y-.06,Z,.065,2.68,.065,iron);
+  box('metal',X,Y+1.81,Z,.55,.66,.054,'#1f3567');
+  solid(X,Z,.11,.11);
+  const white=lin('#efece0'),pt=(u,h)=>[X+u,Y+h,Z+.041];
+  for(const [l,r,b,t] of [[-.234,.234,1.85,1.87],[-.234,.234,2.41,2.43],
+    [-.234,-.214,1.87,2.41],[.214,.234,1.87,2.41],[-.124,-.054,1.98,2.36],
+    [-.054,.121,2.305,2.36],[-.054,.121,2.139,2.194],[.062,.121,2.194,2.305]])
+    bars.quad(pt(l,b),pt(r,b),pt(r,t),pt(l,t),[0,0,1],uv,white);
+  // Dark tapered street fixture with a grey domed cap at the east turn.
+  const x=510.68,z=860.29,y=point(x,z)[1];
+  site.cyl('metal',x,y-.05,z,.224,.611,'#232a32',8,.181);
+  site.cyl('metal',x,y+.561,z,.251,.123,'#757f87',8,.182);
+  site.cyl('metal',x,y+.684,z,.182,.067,'#9aa2ab',8,.082);
+  solid(x,z,.44,.44);
   // The row of two-wheelers stops short of the pedestrian opening.
   for(const [x,s] of [[495.6,.17],[496.8,.12],[497.97,.32]])
     items?.push({x,z:859.52,k:5,s,c:[.12,.14,.16]});

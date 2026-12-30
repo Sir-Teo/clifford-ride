@@ -2,6 +2,12 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## 环湖南路 to the lower landing
+
+The [boat landing](lake-recreation.md) now connects to the [reflecting pool plaza](lake-plaza.md) through the existing pavilion. The four new openings in the game let the player reach both floating crosswalks. Real-world ramp dimensions and access remain uncertain. Two further walks checked the [sail entrance](lake-sail-gate.md) and the [forecourt at road 623](lake-forecourt.md) on desktop and mobile.
+
+The marina, pool, sail gate and forecourt saved 624, 294, 76 and 74 source triangles respectively. Compressed app and shared code grew 1,898 bytes from 91ac950. World data stayed at 841,318 compressed bytes. With full graphics at 960 × 540, the overhead jetty view fell from 1,080,075 to 1,077,731 triangles (200 to 201 calls). The southwest view fell by 2,148 triangles in daylight and at night (501 to 503 calls). The initial view rose by 250,018 triangles with 20 fewer calls. First-view variability remains unresolved.
+
 ## The west parking row and north shore of 祈福湖
 
 All four cars at the [west palm beds](lake-recreation.md) cleared their bays and travelled 10.21–10.45 m onto 环湖西路. In a separate continuous trip the player approached the red car along the rear walk, entered it, drove onto the road, stopped, got out and walked 685.79 m to the [three canopies](lake-north.md). The largest change of height was 7.75 cm per simulation step. Desktop Chromium and touch WebKit completed the trip with moving traffic paused. The connection across the grove at the end of 718 is unpaved in the game and unconfirmed on the ground.

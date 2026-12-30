@@ -4,15 +4,23 @@
 
 ## What the aerial shows
 
-[Esri World Imagery at level 19](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227776/427190) shows a pale clearing extending southeast from the square roof to 环湖南路. The jetty, the square and a narrow blue-green feature share an axis. Its long edges run parallel to the jetty and its inland end comes to a point. An open fan of paving faces the road. Lateral branches meet two smaller red roofs behind the trees.
+[Esri World Imagery at level 19](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227776/427190) shows a pale clearing extending southeast from the square roof to 环湖南路. The jetty, the square and a narrow blue-green feature share an axis. Its long edges run parallel to the jetty and its inland end appears to taper at this resolution. An open fan of paving faces the road. Lateral branches meet two smaller red roofs behind the trees.
 
-The [plaza model](../lake-plaza.js) measures distances from (562, 795) in the game grid. The southeast axis follows the [pier](../lake-pier.js) back towards the road. The dark inset extends from 10.18 to 28.43 m along this line, with an estimated width of 3.72 m before edging. The earlier rectangular pool stood across this line. The new outline preserves the interpretation of the dark feature as a shallow reflecting pool. Aerial colour alone cannot establish its depth, purpose or current condition.
+The [plaza model](../lake-plaza.js) measures distances from (562, 795) in the game grid. The southeast axis follows the [pier](../lake-pier.js) back towards the road. The dark inset extends from 10.95 to 28.43 m along this line, with an estimated width of 3.72 m before edging. Aerial colour alone cannot establish its depth, purpose or current condition.
 
 The pale paving follows the terrain and rises to meet the entire 12.35 m landing edge. An unbroken stone lip surrounds the level water. Collision segments follow the outer edge of that lip. The tree line opens around the two paths and the two doorways. The paving colours, stone courses, side paths under the crowns and planting are estimates. No source tiles are included.
 
+## The shoulders seen from the road
+
+At the [Baidu camera on 2 May 2017](https://mapsv0.bdimg.com/?qt=sdata&sid=09004800121705021601007149B), the [lower panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021601007149B&from=PC) resolves a rounded end between two short right-angled shoulders. The [upper panel](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800121705021601007149B&from=PC) shows a pale slab above recessed turquoise panels at the far end. The [adjacent camera](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800121705021600582389B&from=PC) places the low end walls and projecting cap against the blue lining. A small dark fitting breaks the water near the centre. No jet is clearly visible.
+
+[Wayback 13192](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227776/427190) and [12718](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227776/427190) confirm a pale crosspiece at the arch end. These are edition numbers. I aligned the images at the pavilion and used the street views to resolve the outline. The 1.33 m radius, fitting, wall height and panel widths are estimates. The game omits the canopy and table shown beside the road because their permanence is unclear.
+
+The water now has a rectangular section and a separate half-disc. Only the upper coping follows individual stone courses. The complete plaza drops from 2,876 to 2,582 source triangles, including the new wall and fittings. The module grew by 469 bytes under gzip. With concurrent shore edits the overhead comparison went from 1,274,431 to 1,272,227 submitted triangles and 213 to 214 calls. The first street view varied on load.
+
 ## Checks
 
-Run `node --test tests/lake-plaza.test.mjs tests/lake-recreation.test.mjs tests/lake-view.test.mjs`. The checks cover both routes around the pool, landing height, clearance from the two neighbouring buildings and lake outline, and the join with the ring road pavement. The eye-level comparison is from (587.45, 820.45), looking northwest at 315° with a 50° vertical field of view and a 5° downward tilt.
+Run `node --test tests/lake-plaza.test.mjs tests/lake-recreation.test.mjs tests/lake-view.test.mjs`. The checks cover both routes around the pool, landing height, clearance from the two neighbouring buildings and lake outline, and the join with the ring road pavement. The [continuous walking test](../tests/lake-plaza-walk.cjs) enters the centre arch between laps of the two sides. Desktop Chromium and compact touch WebKit completed 65.8 m with a maximum step of 2.60 cm and no WebGL errors. The eye-level comparison is from (587.45, 820.45), looking northwest at 315° with a 50° vertical field of view and a 5° downward tilt.
 
 ## Passing the corner column
 

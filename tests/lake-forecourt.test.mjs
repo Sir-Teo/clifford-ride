@@ -13,8 +13,33 @@ test('the ring road forecourt keeps the turning space and tree gap clear',()=>{
   fanPlants(items);
   for(const {x,z,k} of items)if(k<4)assert.ok(!southFan(x,z,.58),[x,z].join());
   const mesh=new W.Buf(),solids=[],lamps=[],bikes=[];
+  const buffers={lakePave:mesh},boxes=[],drums=[];
+  let triangles=0;
   lakeForecourt({ground:W.ground,lin:W.lin,mats:{lakePave:{},lakeDownlight:{}},items:bikes,
-    buf:()=>mesh,solid:(...q)=>solids.push(q),cyl(){},box(){},at:(...q)=>q,put:(m,g,p)=>lamps.push(p)});
+    buf:m=>buffers[m]??=new W.Buf(),solid:(...q)=>solids.push(q),
+    cyl(...q){triangles+=4*q[7];drums.push(q)},
+    box(...q){triangles+=12;boxes.push(q)},
+    at:(...q)=>q,put(m,g,p){triangles+=g.index.count/3;lamps.push(p)}});
+  for(const b of Object.values(buffers))triangles+=b.ni/3;
+  assert.ok(triangles<1700,triangles);
+  // Pale bands, raised lettering and domed fixture. The plate clears
+  // both the original tree and the narrowest part of the paving.
+  assert.equal(boxes.filter(b=>b[7]==='#ecdfc7').length,3);
+  const [,X,Y,Z,w,h,d]=boxes.find(b=>b[7]==='#1f3567');
+  assert.equal(southFan(X+w/2,Z,.1),false);
+  for(const t of items)if(t.k===0)assert.ok(Math.hypot(t.x-X,t.z-Z)>1);
+  const {P,nv}=buffers.metal;
+  let face=0;
+  for(let i=0;i<3*nv;i+=3)if(P[i+2]>Z+d/2){
+    assert.ok(Math.abs(P[i]-X)<w/2&&P[i+1]>Y&&P[i+1]<Y+h);
+    face++;
+  }
+  assert.equal(face,32);
+  const cap=drums.filter(q=>q[1]>510&&q[3]>860);
+  assert.equal(cap.length,3);
+  const [,x,y,z]=cap[0];
+  assert.ok(y<lakeFloor(x,z,W.ground,18.31)&&solids.some(([u,v])=>u===x&&v===z));
+  for(let i=1;i<3;i++)assert.ok(Math.abs(cap[i-1][2]+cap[i-1][5]-cap[i][2])<1e-6);
   assert.equal(lamps.length,3);
   assert.equal(bikes.length,3);
   for(const {x,z} of bikes)solids.push([x,z,.95,1.9]);

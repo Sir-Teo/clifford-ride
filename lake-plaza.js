@@ -66,7 +66,7 @@ function paving({buf,ground,lin},level){
     const [x,z]=plazaPoint(d,u);
     return [x,ground(x,z)+lakePlazaLift(x,z,ground,level),z];
   };
-  const sand=lin('#e6dac8'),apron=lin('#d8c8af'),band=lin('#a28d75'),rim=lin('#bfb09e');
+  const sand=lin('#e1d5ce'),apron=lin('#d9c9bd'),band=lin('#baa596'),rim=lin('#c3b7a9');
   // Follow the 12 m terrain mesh with small panels. Use the same
   // paving grain on both sides of the basin and across the junctions.
   function strip(a,b,flip){
@@ -118,21 +118,22 @@ function paving({buf,ground,lin},level){
   for(const branch of [west,east])for(let i=1;i<branch.length;i++)strip(branch[i-1],branch[i],true);
 }
 
-// The dark blue-green inset parallel to the jetty has a pointed inland
-// end. A shallow pool preserves the earlier model's interpretation.
-const outline=[[10.18,0],[11.57,-1.86],[26.64,-1.86],[28.43,0],
-  [26.64,1.86],[11.57,1.86]];
-function reflectingPool({buf,mats,walls,lin},level){
+// The 2017 road views resolve two straight shoulders and a round
+// projection at the near end. Separate the semicircle from the long
+// rectangle so the water never spans either reentrant corner.
+const arc=Array.from({length:13},(_,i)=>[27.1+1.33*Math.sin(i*Math.PI/12),-1.33*Math.cos(i*Math.PI/12)]);
+const outline=[[10.95,-1.86],[27.1,-1.86],...arc,[27.1,1.86],[10.95,1.86]];
+function reflectingPool({buf,mats,walls,lin,box,cyl},level){
   const h=level+.46;
   if(waterMat){
     const water=mats.lakeInset=waterMat.clone();
-    water.color.setHex(0x215049);
+    water.color.setHex(0x1b465f);
     water.envMapIntensity=.89;
     water.normalScale.multiplyScalar(.46);
   }
   const B=buf('lakeInset',575,808),stone=buf('plain',575,808);
   const points=outline.map(([d,u])=>plazaPoint(d,u));
-  // Extrude one stepped, mitred coping around the pointed ends. Keep
+  // Extrude one stepped, mitred coping around the rounded end. Keep
   // the wall registered to the outside of the projecting stone lip.
   const count=points.length;
   const normals=points.map(([x,z],i)=>{
@@ -143,27 +144,35 @@ function reflectingPool({buf,mats,walls,lin},level){
     const [a,b]=normals[(i+count-1)%count],[u,v]=normals[i],w=1+a*u+b*v;
     return (r,y=0)=>[x+r*(a+u)/w,h+y,z+r*(b+v)/w];
   });
-  const colours=['#897a66','#ac9d88','#d8caba','#d9cfbe','#8b8274'].map(lin);
-  const profile=[[.171,-.86],[.171,.037,0],[.192,.037,1],[.192,.133,1],
-    [.221,.133,4],[.221,.214,2],[.204,.229,3],[-.206,.229,3],
-    [-.218,.211,2],[-.218,.133,2],[-.165,.133,4],[-.165,-.26,4]];
+  const colours=['#806c5a','#ae9179','#ccb8a2','#e1d6c5','#315267'].map(lin);
+  const profile=[[.17,-.86],[.17,.15,0],[.221,.15,1],[.221,.21,2],
+    [.20,.229,3],[-.206,.229,3],[-.206,.15,2],[-.165,.15,4],[-.165,-.26,4]];
+  const vertex=([x,z])=>B.v(x,h,z,0,1,0,x/4,z/4,1,1,1);
   const first=B.nv;
+  for(const i of [0,1,count-2,count-1])vertex(points[i]);
+  B.tri(first,first+1,first+2,first,first+2,first+3);
+  const centre=B.nv;
+  vertex(plazaPoint(27.1,0));
+  for(let i=0;i<arc.length;i++){
+    vertex(points[2+i]);
+    if(i)B.tri(centre,centre+i,centre+i+1);
+  }
   for(let i=0;i<count;i++){
-    const [x,z]=points[i],j=(i+1)%count,[X,Z]=points[j];
-    B.v(x,h,z,0,1,0,x/4,z/4,1,1,1);
-    if(i>1)B.tri(first,first+i-1,first+i);
+    const j=(i+1)%count;
     const start=edges[i],end=edges[j],[u,v]=normals[i];
     const [a,,b]=start(.221),[A,,E]=end(.221);
     walls.push([a,b,A,E]);
-    const pieces=Math.ceil(Math.hypot(X-x,Z-z)/1.17);
+
     for(let m=1;m<profile.length;m++){
       const [r,y]=profile[m-1],[R,Y,id]=profile[m];
+      // Only the upper face shows the individual capstones.
+      const pieces=m===5&&(i===0||i===count-2)?14:1;
       const len=Math.hypot(R-r,Y-y),w=(Y-y)/len;
       const normal=[u*w,(r-R)/len,v*w];
       const p=start(r,y),q=start(R,Y),P=end(r,y),Q=end(R,Y);
       const at=(p,q,t)=>p.map((x,i)=>x+(q[i]-x)*t);
       for(let k=0;k<pieces;k++){
-        const tint=1-.045*((i+k)%3);
+        const tint=pieces===1?1:1-.045*((i+k)%3);
         const points=[at(p,P,k/pieces),at(p,P,(k+1)/pieces),
           at(q,Q,(k+1)/pieces),at(q,Q,k/pieces)];
         stone.quad(...points,normal,points.map(([x,y,z])=>[(x+z)*.61,y+x-z]),
@@ -171,6 +180,23 @@ function reflectingPool({buf,mats,walls,lin},level){
       }
     }
   }
+  // Rear wall with two blue-green panels and a short projecting lip.
+  // The little metal fitting is visible near the middle, with no jet.
+  const slab=(d,u,y,width,height,depth,c)=>{
+    const [x,z]=plazaPoint(d,u);
+    box('plain',x,h+y,z,width,height,depth,c,Math.PI/4);
+  };
+  slab(11.5,0,-.1,1.46,1.48,1.32,'#ad927c');
+  slab(11.5,0,1.38,1.64,.099,1.49,'#eadbca');
+  for(const side of [-1,1]){
+    slab(11.42,side*1.29,.21,1.09,.425,.835,'#ad927c');
+    slab(11.42,side*1.29,.635,1.14,.08,.95,'#e2d0ba');
+    slab(12.167,side*.44,.919,.51,.41,.021,'#457974');
+  }
+  slab(12.27,0,.866,.412,.085,.281,'#bda992');
+  const [x,z]=plazaPoint(20.3,0);
+  cyl('metal',x,h-.08,z,.104,.16,'#463e34',8);
+  cyl('metal',x,h+.08,z,.044,.15,'#857869',6);
 }
 
 // The aerial shows broad crowns on both sides, with the low red roofs
