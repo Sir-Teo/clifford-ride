@@ -124,3 +124,23 @@ test('the shrub by 绿怡南路 stays in the narrow bed beside the walking strip
   assert.ok(shrub.x-shrub.s>=595.3&&shrub.x+shrub.s<=596.6);
   assert.ok(nearRoad(shrub.x,shrub.z).e>2.1);
 });
+
+test('Seventh Street pressed panels and offset roof beacon stay inside the existing booth',async()=>{
+  const {seventhBooth,seventhCorner}=await import('../fuhua-seventh.js');
+  const mesh=new W.Buf(),posts=[],walls=[];
+  seventhBooth({...W,buf:()=>mesh,box(){},cyl:(...p)=>posts.push(p),sign(){},walls},rows.find(seventhCorner));
+  assert.equal(walls.length,6);
+  assert.equal(mesh.ni,23*6);
+  const x=593.93,z=-367.25,y=W.ground(x,z)+.16;
+  const h=[];
+  for(let j=0;j<mesh.nv;j++){
+    const [X,Y,Z]=mesh.P.subarray(j*3,j*3+3);
+    assert.ok(Math.max(Math.abs(X-x),Math.abs(Z-z))<.826);
+    if(Math.abs(Z-z+.749)<.001)h.push(Y-y);
+  }
+  assert.equal(h.length,8);
+  assert.ok(h.every(v=>v>.123&&v<.341||v>.439&&v<.657));
+  const [,X,Y,Z,r,H]=posts.find(p=>p[6]==='#bf2736');
+  assert.ok(X<x&&Z>z&&Math.max(Math.abs(X-x),Math.abs(Z-z))+r<.693);
+  assert.ok(Y>y+2.36&&Y+H<y+2.52);
+});

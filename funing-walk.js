@@ -77,7 +77,9 @@ const westFuhua=[[376,380,lane(5.47)],[539,543,lane(4.98)]];
 const eastFuhua=[[376,380,lane(6.46)],[710,713,lane(6.11)],[744,748,lane(5.53)]];
 export function cquWalk(i,d,side){
   if(i>=694&&i<=697)return side>0?shared:verge;
-  if(d>952||d<(i===9?12:86))return;
+  if(d<(i===9?12:86)||d>(i===9?957:966))return;
+  // First Street meets the avenue just before the northern parking row.
+  if(i===230&&d>952)return d>=956?through:lane(5.7-(d-952)*.075);
   const line=i===9?through:fuhua;
   const spans=i===9?(side<0?westFuyin:eastFuyin):(side<0?westFuhua:eastFuhua);
   for(const [a,b,edge] of spans){
@@ -97,6 +99,12 @@ const inside=lane(-1.04,.04);
 const rows17=[[449,516,-1],[527,650,1],[656,711,-1],[720,739,1]];
 export function terraceWalk(i,d,side){
   if(!sideStreets.has(i))return;
+  // The two offset edges at Seventh Street's final bend intersect
+  // 2.09*tan(half the deflection) metres from the surveyed vertex.
+  if(i===174&&Math.abs(d-569.5031921157295)<5){
+    const t=d-569.5031921157295;
+    return {...shared,along:side*(t<0?.399:-.399)*(1-Math.abs(t)/5)};
+  }
   if(i!==258&&i!==709&&i!==683)return shared;
   if(i===683&&d>146)return;
   if(i===258){

@@ -6,7 +6,7 @@ import {martFinish} from './qianse-shopfront.js';
 
 const white='#f2f0e9',trim='#c9c8c1',edge='#a8a99e',iron='#302d2b',green='#1c4e43';
 const cx=(west+east)/2,cz=(north+south)/2,W=east-west,D=south-north;
-export function primeBoard(g,w,h){
+export function primeBoard(g,w,h,ribbon=false){
   g.save();g.scale(w/344,h/130);
   const wash=g.createLinearGradient(0,0,0,130);
   wash.addColorStop(0,'#1a304b');wash.addColorStop(1,'#0a548e');
@@ -18,7 +18,8 @@ export function primeBoard(g,w,h){
     g.fillStyle='#172a32';g.fillText(t,1,3);
     g.fillStyle=['#5eaf4d','#df4c78','#f8ae1d'][j];g.fillText(t,0,0);g.restore();
   }
-  g.fillStyle='#fcf6da';
+  if(ribbon){g.fillStyle='#efbb34';g.fillRect(0,84,344,46)}
+  g.fillStyle=ribbon?'#372821':'#fcf6da';
   g.font='bold 21px Helvetica,Arial,sans-serif';g.fillText('Prime Mart',121,103);
   g.font='bold 20px "PingFang SC",sans-serif';g.fillText('便 利 店',234,103);
   g.restore();

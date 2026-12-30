@@ -1,4 +1,4 @@
-import {courtTurns,sharedRows,cuihuRuns} from './court-walk.js';
+import {courtTurns,sharedRows,streetRuns} from './court-walk.js';
 import {rowTurns,avenueTurns,ovalTurns,qingyiTurns} from './lane498-walk.js';
 import {pavementProfile} from './pavement-profile.js';
 
@@ -111,10 +111,10 @@ export function advanceBend(o,step,roads,random){
   const ends=arms[i];
   if(o.plan)return false;
   let link=ends?.[(dir<0?2:0)+(o.side>0?1:0)];
-  if(cuihuRuns[i]){
+  if(streetRuns[i]){
     // A vehicle centreline can continue through a crossing or past a
     // terminal kerb. Only take a turn actually reached on this step.
-    const runs=cuihuRuns[i];
+    const runs=streetRuns[i];
     const split=runs.length===2?(runs[0][1]+runs[1][0])/2:Infinity;
     const far=o.d>split;
     while(link&&((link.target>split)!==far||(link.target-o.d)*dir<0))link=link.other;

@@ -1027,8 +1027,13 @@ At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obs
 * [Forty-two turns](bend-walk.md#e区-and-翠湖居) now join the footways of 学院路, both terrace ends and the lanes by the roundel. The 3,179.80 m player test uses existing zebras across 学院路 and 福荫路. The moving check covers all 42 turns in both directions. The 150-road sweep checked 7,961,706 positions per browser.
 * Compare the [portable posts at 21–23](cuihu-gates.md#portable-posts-at-the-east-gates), [rising gate leaves on 22](equ-belts.md#the-rising-leaves-at-翠湖二十二路) and [opening windows above the W4 stair](equ-evidence.md#opening-lights-on-the-w4-stair). The post view saved 148 triangles on desktop and 124 on compact. The gate leaves saved 12 and each stair saved 10. The packed app grew 1,214 bytes under gzip level 9 from d8494ac.
 
-## Next checks at 福荫路 and 福华路
+## 福荫路 and 福华路
 
-* The first projection in game coordinates found 50 candidate turns on 9 and 62 on 230 using existing sidewalk offsets. These include both approaches where the street crosses the avenue. Survey the actual walking tracks before enabling them. Some streets carry parking on alternating sides and some continue through both avenues.
-* Start where 二十五路 and 二十六路 meet 福荫路. With the current offsets the west-side turning stations are 70.13 and 75.325 m for 677 and 37.875 and 42.18 m for 678. The east-side candidates on 678 are 37.825 and 42.12 m. Check the parking kink and retain the zebra near the south end.
+* The [112 walking turns](bend-walk.md#福荫路-and-福华路) cover 48 approaches on 9 and 64 on 230. A continuous 4,541.46 m player walk and 38 northern parking departures passed in each browser. Pedestrians stay on the east arm at 福华三街 and turn back before the boundary at 福华二十五街.
+* The [你我他 entrance](fuyin-mart.md#the-lettering-above-the-red-mat) now has the photographed ribbon and a graded apron. The largest step on the mat walk fell from 17.2 to 9.65 cm. The view saved 42 triangles and one draw call. The [C区 bins](cqu-canopy.md#the-two-bins-at-福华路) saved 40 triangles. The [booth](estate-northeast.md#booth-facing-福华七街) saved 72 triangles in the desktop view and added four on compact, with level draw counts. The packed app grew by 2,329 bytes under gzip level 9 from fc19f3f.
+
+## Next checks at 福临路 and 福宁路
+
+* First projections onto 698 produced 52 potential turns within 2 cm. The fit on 48 gave another 27. These are game geometry checks only. Verify both halves of side streets that cross a second avenue and the actual walk past the angled bays. The hillside path on the negative edge of 48 between stations 35 and 99 needs its separate walking profile.
+* At the negative edge of 福华七街 the nearest tested lines on 48 and 174 missed by about 36 cm around stations 124.82 and 578.20. Check the change in direction at the bend before connecting them.
 * On 豪景西路 (10) the positive side cleared 2.60 m. The negative side still has an obstruction from 17.4 to 23.9 m at a 1.70 m offset.

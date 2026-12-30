@@ -1,4 +1,4 @@
-import {courtWalk,sharedRows,cuihuRuns} from './court-walk.js';
+import {courtWalk,sharedRows,streetRuns} from './court-walk.js';
 import {lane498Walk,rowWalk,rowSide} from './lane498-walk.js';
 import {bendWalk,advanceBend,gardenLane} from './bend-walk.js';
 import {lakeWestApproach} from './lake-west-approach.js';
@@ -182,7 +182,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const [X,Z,road,d]=a;
       if(o.rider?!roll(road):road.bankBarrier||o.chat&&!road.s)continue;
       const row=sharedRows[road.i];
-      const runs=cuihuRuns[road.i];
+      const runs=streetRuns[road.i];
       if(!o.rider&&runs&&!runs.some(([a,b])=>d>=a&&d<=b))continue;
       if(!o.rider&&row&&(d<row.start||d>row.end))continue;
       if(!o.rider&&(road.i===17&&d<5.53||road.i===647&&d<5.01))continue;
@@ -417,6 +417,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         footway?nominal+(footway.offset*sd-nominal)*footway.mix:
         nominal;
       let X=a[0]-tz*O,Z=a[1]+tx*O;
+      if(footway?.along){X+=a[2]*footway.along;Z+=a[3]*footway.along}
       if(lane){X=lane[0];Z=lane[1]}
       else if(o.cross?.far){
         X=o.cross.x-o.cross.tz*o.cross.offset;Z=o.cross.z+o.cross.tx*o.cross.offset;

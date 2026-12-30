@@ -1,3 +1,4 @@
+import {terraceTurns,terraceRuns} from './fuhua-turns.js';
 import {pavementProfile} from './pavement-profile.js';
 
 // The Qingyi booth uses its own curved entryLane. The opposite end of
@@ -116,6 +117,8 @@ export const cuihuRuns={
   679:[[2.7,90.9],[103.1,253.3]],680:[[2.7,152.9],[165.1,253.3]],
   681:[[2.15,123.25]],682:[[2.15,173.151]]
 };
+courtTurns.push(...terraceTurns);
+export const streetRuns={...cuihuRuns,...terraceRuns};
 const narrow={offset:2,turn:.025,mix:1};
 const eastEnd=pavementProfile([[213,2.15],[216,2],[219,2],[222,2.15]],.025);
 const edge={offset:2.6,turn:.025,mix:1},inset={...edge,offset:2.15};

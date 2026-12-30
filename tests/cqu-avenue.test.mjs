@@ -53,14 +53,22 @@ test('the southern kerb row avoids every arched entrance and painted table',()=>
 });
 
 test('northern parking departures avoid the verge, bins and corner chain',()=>{
-  const walls=[],solids=[],boxes=[],signs=[];
-  cquAvenue({...W,buf:()=>new W.Buf(),walls,solid:(...a)=>solids.push(a),
+  const walls=[],solids=[],boxes=[],signs=[],corner=new W.Buf();
+  cquAvenue({...W,buf:(_,x,z)=>x===595.01&&z===77.12?corner:new W.Buf(),walls,solid:(...a)=>solids.push(a),
     box:(...a)=>boxes.push(a),sign:(...a)=>signs.push(a)});
   assert.equal(signs[0][0],W.roads[4].n);
   assert.equal(solids.length,3);
   assert.equal(walls.length,1);
-  assert.equal(boxes.filter(b=>b[4]===.088).length,10);
-  assert.ok(boxes.length<=32);
+  const vertices=[];
+  for(let j=0;j<corner.nv;j++)vertices.push([...corner.P.slice(j*3,j*3+3)]);
+  const levels=(x,z,w)=>[...new Set(vertices.filter(([u,,v])=>Math.abs(u-x)<w&&Math.abs(v-z)<w)
+    .map(([,y])=>Math.round((y-W.ground(x,z)-.07)*1000)))].sort((a,b)=>a-b);
+  assert.deepEqual(levels(593.89,77.75,.33),[48,860,884,976]);
+  assert.deepEqual(levels(594.61,77.75,.33),[48,716,860,884]);
+  for(const [x,z] of [[593.94,81.07],[595.04,79.28]]){
+    assert.deepEqual(levels(x,z,.05),[110,278,446,614,782]);
+  }
+  assert.ok(boxes.length*12+corner.ni/3<=332);
   for(const [x,z] of [...solids,walls[0],walls[0].slice(2)])assert.ok(nearRoad(x,z).e>2.38);
   const cars=cquCars().filter(t=>t.x>420&&t.x<598&&t.z>76&&t.z<80);
   assert.equal(cars.length,15);

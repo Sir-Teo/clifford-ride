@@ -13,7 +13,7 @@ export function seventhBikes(items){
     {x:592.38,z:-367.19,k:5,s:-.088,c:[.023,.048,.095]});
 }
 
-export function seventhBooth({box,cyl,ground,walls,sign,mats},run){
+export function seventhBooth({box,cyl,ground,walls,sign,mats,buf,lin},run){
   const y=ground(x,z)+.16,glass=mats.foyer?'foyer':'plain';
   const B=(u,h,v,w,H,d,col=white,m='metal')=>box(m,x+u,y+h,z+v,w,H,d,col);
   // Stamped base panels, paired sliding panes and thin roof returns.
@@ -22,7 +22,33 @@ export function seventhBooth({box,cyl,ground,walls,sign,mats},run){
   B(0,.84,0,1.411,1.13,1.411,'#5d737d',glass);
   B(0,1.968,0,1.485,.192,1.485);
   B(0,2.153,0,1.65,.076,1.65,'#a7a697');
-  B(0,2.226,0,1.697,.121,1.697,'#e1dcc6');
+  // A shallow pressed cap above the projecting rim, with the red
+  // beacon on the umbrella side. Keep its footprint within the rim.
+  const face=buf('metal',x,z),uv=[[0,0],[0,1],[1,1],[1,0]];
+  const lid=lin('#f3f1e8'),r=.693,top=y+2.36;
+  face.quad([x-r,top,z-r],[x-r,top,z+r],[x+r,top,z+r],[x+r,top,z-r],[0,1,0],uv,lid);
+  B(-.48,2.353,.22,.161,.033,.161,'#5d5753');
+  cyl('metal',x-.48,top+.026,z+.22,.072,.131,'#bf2736',8,.056);
+  for(const [a,b] of [[0,-1],[1,0],[0,1],[-1,0]]){
+    const p=(u,H,v)=>[x+a*v-b*u,y+H,z+b*v+a*u];
+    face.quad(p(-.825,2.229,.825),p(-r,2.36,r),p(r,2.36,r),p(.825,2.229,.825),
+      [a*.704,.71,b*.704],uv,lid);
+    const panel=(l,t,R,T,v,c)=>face.quad(p(l,t,v),p(l,T,v),p(R,T,v),p(R,t,v),[a,0,b],uv,lin(c));
+    // The front slider sits over the east pane. The other half is
+    // in shade. The umbrella and door cover the west side.
+    if(b===-1){
+      panel(.057,.925,.584,1.875,.712,'#99abb3');
+      panel(-.584,.925,-.057,1.875,.712,'#28303a');
+      for(const u of [.053,.53])panel(u,.932,u+.05,1.864,.718,'#d8dfe0');
+      for(const H of [.93,1.795])panel(.073,H,.548,H+.071,.719,'#d8dfe0');
+    }
+    if(a!==-1){
+      for(const H of [.124,.44]){
+        panel(-.549,H,.549,H+.25,.744,'#a7ada9');
+        panel(-.524,H,.524,H+.216,.749,'#efefea');
+      }
+    }
+  }
   for(const d of [-1,1]){
     for(const k of [-1,1])B(d*.671,0,k*.671,.151,2.17,.151);
     for(const h of [.048,.716,.86,1.906]){
@@ -32,14 +58,8 @@ export function seventhBooth({box,cyl,ground,walls,sign,mats},run){
     // Light-coloured ledges in front of the dark panes.
     B(0,.87,d*.754,1.36,.045,.078,edge);
     B(d*.754,.87,0,.078,.045,1.36,edge);
-    for(const k of [-1,1]){
-      B(.283*k,1.76,d*.709,.485,.122,.014,'#607279','plain');
-      B(.709*d,1.76,.283*k,.014,.122,.485,'#607279','plain');
-    }
     B(0,.918,d*.727,.064,1,.06);
     B(d*.727,.918,0,.06,1,.064);
-    B(0,.187,d*.743,1.11,.463,.027,white,'plain');
-    B(d*.743,.187,0,.027,.463,1.11,white,'plain');
   }
   // The entrance panel faces the umbrella and parking strip.
   B(-.769,.118,-.04,.039,1.866,.732);

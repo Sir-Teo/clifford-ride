@@ -10,6 +10,12 @@ On 2 May 2017 the Baidu car photographed both streets. From [north of the juncti
 
 The [corner model](../fuhua-seventh.js) uses two scooters from the existing batch. Roof trim, glazing, green plate wording, number of bikes, colours and dimensions are estimates. The 20 plate and arrow depict the historical view. The ride retains the two-way street. The [Esri tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227759/427191) resolves the hall and pool opposite. It gives insufficient evidence to extend cafe seating across the open ground.
 
+## Booth facing 福华七街
+
+[Look towards the roof](../index.html#survey/591.57/-371.94/163/-6/62/1.85). In the 2 May 2017 reverse view the [roof tile](https://mapsv0.bdimg.com/?qt=pdata&pos=3_7&z=5&sid=09004800121705021623528239B&from=PC) shows a shallow bevel and a small red fitting on the umbrella side. The adjoining [window tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800121705021623528239B&from=PC) shows the pale sliding sash, a darker opening beside it and two pressed panels below. The ride treats the red fitting as an unlit beacon. Its size and position, the sash depth and the panel colours are estimates. The photographed door was open. The game keeps it shut to preserve the gap beside the scooters.
+
+The [46 m round trip](../tests/fuhua-seventh.cjs) followed the pavement past the booth and the paired circular signs. Both Chromium and mobile WebKit completed 190 steps with no lateral drift or WebGL errors. The tallest step measured 11.39 cm. The lower panels and sash use single faces and the roof has four slopes and one flat top. The matched view saved 72 desktop triangles and added four compact triangles. Draw calls stayed at 686 and 688 respectively.
+
 ## Coverage and decisions
 
 The first count below is the number of archived Baidu camera records inside each game polygon. A camera can sit on the other side of a district edge from what it photographs. The second count is the number of distinct rideable road records with a centreline sample inside. These counts describe coverage. For this pass I sampled street views, reviewed the earlier evidence and compared game views in each area.

@@ -22,10 +22,10 @@ for(const compact of [true,false]){
   test(profile+' · two east-facing retailers occupy a single surveyed outline',()=>{
     assert.deepEqual(tops,[fuyinRoof(W.ground)]);
     assert.deepEqual(tops[0].p,fuyinRing);
-    assert.deepEqual(signs.map(p=>p[0]),['赛百味','SUBWAY','便利店','PRIME MART']);
+    assert.deepEqual(signs.map(p=>p[0]),['赛百味','SUBWAY','']);
     assert.ok(signs.every(([,x,,,a])=>x>404.1&&a===Math.PI/2));
     assert.equal(buffers.martGlass.nv,4*(12+1));
-    assert.equal(buffers.martFront.ni,24*3*2);
+    assert.equal(buffers.martFront.ni,24*3*2+6*6);
     for(const b of Object.values(buffers)){
       assert.ok(b.P.subarray(0,b.nv*3).every(Number.isFinite));
       assert.ok(b.I.subarray(0,b.ni).every(i=>i<b.nv));
@@ -33,6 +33,27 @@ for(const compact of [true,false]){
     assert.equal(Math.max(...boxes.map(([,x,y,z,w,h])=>y+h)).toFixed(3),tops[0].top.toFixed(3));
     for(const [x,z,w,d] of solids)for(const s of [-1,1])for(const t of [-1,1])
       assert.ok(nearRoad(x+s*w/2,z+t*d/2).e>1);
+  });
+
+  test(profile+' · the blue shop name and yellow subtitle share one face above the mat',()=>{
+    const [,x,y,z,,w,h,style]=signs[2];
+    const letters=[],bands=[];
+    const ctx=Object.create(g);
+    ctx.fillText=t=>letters.push([t,ctx.fillStyle]);
+    ctx.fillRect=(...a)=>bands.push([ctx.fillStyle,...a]);
+    style.draw(ctx,344,130);
+    assert.deepEqual(letters.filter((_,i)=>i<6&&i%2).map(([t])=>t),['你','我','他']);
+    assert.deepEqual(letters.slice(-2),[['Prime Mart','#372821'],['便 利 店','#372821']]);
+    assert.deepEqual(bands.at(-1),['#efbb34',0,84,344,46]);
+    const mat=boxes.find(b=>b[7]==='#873332');
+    assert.equal(z,mat[3]);
+    assert.ok(x>404.27&&y-mat[2]-h/2>2.37&&w>3.6);
+    const b=buffers.martFront;
+    for(let j=b.nv-24;j<b.nv;j++){
+      const [x,y,z]=b.P.subarray(j*3,j*3+3);
+      assert.ok(Math.abs(x-405.152)<.001&&Math.abs(z-52.71)<.39);
+      assert.ok(y-mat[2]>.31&&y-mat[2]<1.25);
+    }
   });
 
   test(profile+' · the service entrance, corner canopy and paired posts face 绿怡南路',()=>{
@@ -89,5 +110,18 @@ test('tree replacement and parked vehicles leave the shop door and corner clear'
     assert.ok(t.x-d>405.9&&nearRoad(t.x+d,t.z).e>0);
     assert.ok(Math.abs(t.z-54.38)>2.3);
     assert.ok(row.every(u=>t===u||Math.abs(t.z-u.z)>(u.k===4||t.k===4?1.92:1)));
+  }
+});
+
+test('the raised approach ends under the mat and stays flat outside the scooter bays',()=>{
+  const lift=(x,z)=>martGround(x,z,W.ground);
+  assert.equal(lift(405.9,51.93),.277);
+  assert.equal(lift(405.9,57.8),.277);
+  for(const [x,h] of [[405.9,.387],[406.375,.332],[406.85,.277],[410,.277]])
+    assert.ok(Math.abs(lift(x,54.38)-h)<1e-6);
+  for(const z of [53.3,54.38,55.45]){
+    const top=W.ground(405.89,z)+lift(405.89,z);
+    const road=W.ground(405.9,z)+lift(405.9,z);
+    assert.ok(top-road>.05&&top-road<.15);
   }
 });

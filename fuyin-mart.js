@@ -2,6 +2,7 @@
 // Positive x faces the ride. The two shopfronts share one roof.
 import {clippedHedge} from './street-hedge.js';
 import {fuyinRing} from './fuyin-mart-plan.js';
+import {primeBoard} from './funing-mart.js';
 import {martFinish} from './qianse-shopfront.js';
 
 const [[back,north],[X],[,south]]=fuyinRing;
@@ -12,6 +13,10 @@ export function fuyinRoof(ground){
   return {p:fuyinRing,lo:y-.95,top:y+4.67,name:'福荫路 · 便利店',floors:1,st:0};
 }
 
+// Let the two scooter bays rise a little towards the shop, keeping
+// the visible kerb at the mat. The ends taper before the stall lines.
+const apron=(x,z)=>.277+.11*Math.max(0,Math.min((406.85-x)/.95,z-52.02,57.71-z));
+
 // Keep the raised paving and the bike on the same plane. The concrete
 // follows the crossfall of the Fuyin pavement below the shop step.
 export function martGround(x,z,ground){
@@ -21,7 +26,7 @@ export function martGround(x,z,ground){
   }
   if(z<41.76||z>78.19||x<back||x>411.25)return 0;
   if(x<405.895)return level(ground)-ground(x,z);
-  return .277;
+  return apron(x,z);
 }
 
 export function martAccess(items){
@@ -51,17 +56,25 @@ function forecourt(W,y){
   const B=buf('pave',403,59);
   B.quad([back,y+.004,41.76],[back,y+.004,78.19],[405.9,y+.004,78.19],[405.9,y+.004,41.76],
     [0,1,0],[[0,0],[27,27],[35.16,18.84],[8.16,-8.16]],[.72,.81,.88]);
-  const p=(x,z,h)=>[x,ground(x,z)+.277+h,z];
+  const p=(x,z,h)=>[x,ground(x,z)+apron(x,z)+h,z];
   const grid=(x,X,a,b,m,col,h=0)=>{
     const q=[p(x,a,h),p(x,b,h),p(X,b,h),p(X,a,h)];
     buf(m,x,a).quad(...q,[0,1,0],q.map(([x,,z])=>[(x-406)*.24,z*.24]),lin(col));
   };
   for(let j=0;j<12;j++){
     const a=43.26+2.89*j,b=a+2.89;
-    grid(405.9,411.25,a,b,'plain','#99968e');
-    grid(405.9,411.2,a,a+.088,'plain','#e3e0cc',.009);
+    grid(j===3||j===4?406.85:405.9,411.25,a,b,'plain','#99968e');
+    if(j===4)grid(405.9,406.85,a,a+.088,'plain','#e3e0cc',.009);
+    grid(j===4?406.85:405.9,411.2,a,a+.088,'plain','#e3e0cc',.009);
     grid(411.11,411.2,a+.088,b,'plain','#e3e0cc',.009);
   }
+  // Reuse six vertices for the sloping trapezoid and both returns.
+  grid(405.9,406.85,51.93,52.02,'plain','#99968e');
+  const band=buf('plain',405.9,54.38),tone=lin('#99968e');
+  const tip=(x,z,s)=>band.v(...p(x,z,0),.115,.993,s,(x-406)*.24,z*.24,...tone);
+  const a=tip(405.9,52.02,-.11),b=tip(405.9,53.02,0),c=tip(405.9,56.71,0),
+    d=tip(405.9,57.71,.11),e=tip(406.85,57.71,0),f=tip(406.85,52.02,0);
+  band.tri(a,b,f);band.tri(b,c,e);band.tri(b,e,f);band.tri(c,d,e);
   grid(405.9,411.2,77.84,77.94,'plain','#e3e0cc',.009);
   // Gently return the bay ends to the tiled pavement.
   for(const [a,b] of [[41.76,43.26],[77.94,78.19]])grid(405.9,411.25,a,b,'pave','#aaa8a3');
@@ -179,13 +192,11 @@ export function fuyinMart(W){
     slab(404.17,1.011,z,.03,1.01,.72,c,'plain');
     for(let k=0;k<5;k++)slab(404.199,1.17+k*.161,z,.031,.05,.49,pale,'plain');
   }
-  // The raised centre has a yellow ribbon, broad blue panel and doors
-  // behind the tiled piers. Use a descriptive label for the indistinct text.
+  // The head-on view resolves the three coloured letters and the
+  // separate yellow band. Reuse the sister shop's lettering in one draw.
   slab(404.15,2.38,54.38,.24,1.42,3.68,'#175088','plain');
-  sign('便利店',404.283,y+3.292,54.38,Math.PI/2,2.96,.817,
-    {fg:['#8aac63','#e36e53','#ffce50'],glow:1.04});
-  sign('PRIME MART',404.29,y+2.553,54.38,Math.PI/2,3.68,.355,
-    {bg:'#eabe33',fg:'#343124',glow:.91});
+  sign('',404.283,y+3.09,54.38,Math.PI/2,3.68,1.42,
+    {draw:(g,w,h)=>primeBoard(g,w,h,true),bg:'#184b7a',pixelsPerMetre:W.compact?86:110,glow:.48,day:.05});
   slab(404.57,3.76,54.38,1.42,.115,4.27);
   print(56.2,.063,.72,-3.65,0,2.37,[678,2,331,502],'#e9e1cd',true);
   for(const z of [52.62,54.38,56.15])slab(403.46,.06,z,.085,2.37,.072,'#bab7a5','metal');
@@ -193,7 +204,11 @@ export function fuyinMart(W){
   slab(404.38,0,54.38,1.39,.021,2.17,'#873332','plain');
   slab(405.11,0,52.71,.59,.076,.81,bronze,'metal');
   slab(405.11,.03,52.71,.07,1.64,.831,'#ac3867','plain');
-  for(let j=0;j<6;j++)slab(405.16,.39+.161*j,52.71,.028,.117,.737,'#dddac9','plain');
+  // A pink freestanding offer board. The small print is unresolved.
+  // Crop the existing product texture into six strips within its frame.
+  for(let j=0;j<6;j++)
+    print(53.075,.32+.155*j,-1.052,-.73,0,.14,[13+338*(j%3),305+61*(j%2),310,54],'#fff0e7');
+  slab(405.151,1.328,52.71,.017,.146,.557,'#f6df8f','plain');
   // A purple parasol amongst the scooters and the small yellow ride.
   const Y=ground(407.64,57.85)+.277;
   cyl('metal',407.64,Y+.62,57.85,.016,1.37,trim);

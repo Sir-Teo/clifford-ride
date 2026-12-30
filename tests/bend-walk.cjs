@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
   const trips=await p.evaluate(async()=>{
-    const {courtTurns,sharedRows,cuihuRuns}=await import('./court-walk.js');
+    const {courtTurns,sharedRows,streetRuns}=await import('./court-walk.js');
     const {rowTurns,avenueTurns,ovalTurns,qingyiTurns}=await import('./lane498-walk.js');
     const {roads,at}=await import('./world.js');
     const {life,blocked,clearFoot,render,R}=ride;
@@ -13,7 +13,7 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
     for(const [i,a,b,sides=[-1,1]] of [
       ...rowTurns.map(([,i,,,side])=>[i,4,roads[i].len-(i===494?5.2:5),[side]]),
       [68,5,230],[90,5,131],[77,2,223],[78,3,115],[92,3,45],
-      ...Object.entries(cuihuRuns).flatMap(([i,runs])=>runs.map(([a,b])=>[+i,a+.2,b-.2])),
+      ...Object.entries(streetRuns).flatMap(([i,runs])=>runs.map(([a,b])=>[+i,a+.2,b-.2])),
       ...sharedRows.flatMap(({start,end,side},i)=>[[i,start+.2,end-.2,[side]]]),
       [447,5,106],[574,5,119],[573,3,208],[479,5,49],[617,3,35],[618,4,36],
       [21,4,107,[-1]],[619,2,106,[1]],
@@ -24,7 +24,7 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
       for(let attempt=0;attempt<60;attempt++){
         Object.assign(o,{r,d:start,dir,side,sp:speed,v:speed,x:null,wall:0,out:0,plan:null,cross:null});
         let steps=0;
-        while(++steps<6800){
+        while(++steps<17000){
           const [x,z,u,v]=at(r,o.d),X=o.x,Z=o.z;
           life.update(.05,x+v*(i===120?1:side)*5,z-u*(i===120?1:side)*5,true,99,null);
           if(!o.r||i===120&&o.r===r&&o.side!==1||blocked(o.x,o.z)||!clearFoot(o.x,o.z,.32)||
@@ -34,14 +34,14 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
           if(steps*speed*.05>=b-a)break;
         }
         if(o.r!==r)continue;
-        if(steps===6800)throw Error('Incomplete '+[i,steps]);
+        if(steps===17000)throw Error('Incomplete '+[i,steps]);
         const end=dir>0?b%r.len:a;
         if(Math.abs(o.d-end)>.074)throw Error('Stopped short '+[i,o.d,end]);
         runs.push(steps);
         break;
       }
     }
-    // Approach the same 218 corners on foot from both directions.
+    // Approach the same 330 corners on foot from both directions.
     // On the way out, retry when the walker continues round the island.
     for(const [ring,d,arm,t,out,side=1,walk=1] of [
       [6,397,85,718.75,-1,-1],[6,402.12,85,718.77,-1,1],
@@ -102,6 +102,6 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
     if(R.getContext().getError())throw Error('WebGL');
     return runs;
   });
-  assert.equal(trips.length,1012);
+  assert.equal(trips.length,1500);
   console.log(q,trips.length,trips.reduce((a,b)=>a+b,0));
 }],false);
