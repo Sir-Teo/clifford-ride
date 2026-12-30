@@ -35,9 +35,10 @@ export function endGarden(local,s){
   panel(a,-b-d,a,-b);
   for(let i=0;i<=4;i++){
     const x=(i/2-1)*a;
-    block(x,s.foundation,-b-d,.357,h+1.201-s.foundation,.357,chalk);
-    block(x,h+1.155,-b-d,.454,.097,.454,lip);
-    block(x,h+1.252,-b-d,.431,.079,.431,chalk);
+    // Both west corners show a short neck between two pale square bands.
+    block(x,s.foundation,-b-d,.357,h+1.252-s.foundation,.357,chalk);
+    block(x,h+.988,-b-d,.454,.094,.454,lip);
+    block(x,h+1.252,-b-d,.476,.079,.476,chalk);
   }
   if(north)bank(local,a,b,d,edge);
   else canopy(local,a,b,d);
@@ -96,11 +97,13 @@ function bank({quad,point,ground},a,b,d,edge){
   stone(lip,returnZ,l,returnZ,7);
   stone(l,returnZ,l,V,19);
   stone(l,V,r,V,4);
-  const grate=(x,z)=>[l+x,y(z)+.009,v+z*(V-v)];
+  // Follow the actual first planar strip of lawn. Offset the slots
+  // from the plate so that the metal colour cannot overwrite them.
+  const grate=(x,z,dy=.004)=>[l+x,y(0)+4*z*(y(.25)-y(0))+dy,v+z*(V-v)];
   quad('metal',[grate(.46,.06),grate(.46,.132),grate(1.17,.132),grate(1.17,.06)],'#b3aa94');
   for(let i=0;i<8;i++){
-    const u=i*.078+.51;
-    quad('metal',[grate(u,.065),grate(u,.125),grate(u+.048,.125),grate(u+.048,.065)],'#45443c');
+    const u=i*.078+.518;
+    quad('metal',[grate(u,.065,.009),grate(u,.125,.009),grate(u+.048,.125,.009),grate(u+.048,.065,.009)],'#45443c');
   }
 }
 

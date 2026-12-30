@@ -10,10 +10,10 @@ W.prepRoads();
 const estate=W.pts(data.estate[0]),garden=W.pts(data.zones[7][3]);
 const within=(x,z)=>W.inside(estate,x,z)&&W.inside(garden,x,z);
 function build(compact){
-  const walls=[],solids=[],boxes=[],rocks=[],mesh=new W.Buf(),hedge=new W.Buf();
+  const walls=[],solids=[],boxes=[],rocks=[],tile=new W.Buf(),mesh=new W.Buf(),hedge=new W.Buf();
   let water,apron;
   kangyiPool({
-    walls,ground:W.ground,lin:W.lin,buf:m=>m==='hedge'?hedge:mesh,box:(...a)=>boxes.push(a),
+    walls,ground:W.ground,lin:W.lin,buf:m=>m==='hedge'?hedge:m==='tile'?tile:mesh,box:(...a)=>boxes.push(a),
     solid:(...a)=>solids.push(a),at:(x,y,z)=>[x,y,z],put:(m,g,p)=>rocks.push(p),
     blob:(x,y,z)=>rocks.push([x,y,z]),speck(){},
     patch(x,z,X,Z,pixels,draw){
@@ -26,7 +26,7 @@ function build(compact){
       return Math.max(...water.map(([x,z])=>W.ground(x,z)))+.12;
     }
   },compact);
-  return {walls,solids,boxes,rocks,mesh,hedge,water,apron};
+  return {walls,solids,boxes,rocks,tile,mesh,hedge,water,apron};
 }
 
 const full=build(false),compact=build(true);
@@ -93,4 +93,26 @@ test('level rail sections meet the east rise and the two planting rows stay behi
   assert.equal(joins,4);
   assert.equal(east+west,hedge.nv);
   assert.ok(east>200&&west>200);
+});
+
+test('shelter tiles keep their scale on every hip and the east notice clears the eave',()=>{
+  const floor=W.ground(-208.85,495.33);
+  for(const {tile,mesh} of [full,compact]){
+    assert.equal(tile.nv,16);
+    for(let i=0;i<16;i+=4){
+      for(const k of [i,i+2]){
+        const span=Math.hypot(tile.P[k*3]-tile.P[k*3+3],tile.P[k*3+2]-tile.P[k*3+5]);
+        assert.ok(Math.abs(span-2.52*Math.abs(tile.U[k*2]-tile.U[k*2+2]))<.0001);
+      }
+      assert.ok(Math.abs(tile.U[2*i+5]*2.52-Math.hypot(2.14,.81))<.0001);
+    }
+    let marks=0;
+    for(let i=0;i<mesh.nv;i++){
+      const [x,y,z]=mesh.P.subarray(3*i,3*i+3);
+      if(x< -207.04||x> -207.01||z<496||z>497)continue;
+      assert.ok(y-floor>1.93&&y-floor<2.6);
+      if(x> -207.03)marks++;
+    }
+    assert.equal(marks,20);
+  }
 });

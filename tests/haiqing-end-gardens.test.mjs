@@ -81,3 +81,31 @@ test('the stone bank leaves the west stalls and original paths clear in both dir
     }
   }
 });
+
+test('pier necks separate the bands and all eight drain slots clear their plate',()=>{
+  for(const s of selected){
+    const local=hupanEnv({...W,walls:[]},s),piers=[],metal=[];
+    const v=-s.depth/2-gardenDepth(s);
+    endGarden({...local,buf:()=>new W.Buf(),
+      block:(x,y,z,w,h,d)=>{if(w===d&&z===v)piers.push([x,y,w,y+h])},
+      quad:(m,p)=>{if(m==='metal')metal.push(p)}},s);
+    assert.equal(piers.length,15);
+    for(let i=0;i<piers.length;i+=3){
+      const [post,collar,cap]=piers.slice(i,i+3);
+      assert.equal(post[0],collar[0]);
+      assert.equal(post[0],cap[0]);
+      assert.ok(collar[2]>post[2]&&cap[2]>post[2]);
+      assert.ok(Math.abs(post[3]-cap[1])<1e-6);
+      assert.ok(cap[1]-collar[3]>.15);
+    }
+    if(s.index!==17)continue;
+    const [plate,...slots]=metal.slice(6);
+    assert.equal(slots.length,8);
+    const [a,b,c]=plate;
+    for(const slot of slots)for(const [x,y,z] of slot){
+      assert.ok(x>a[0]&&x<c[0]&&z>a[2]&&z<b[2]);
+      const surface=a[1]+(b[1]-a[1])*(z-a[2])/(b[2]-a[2]);
+      assert.ok(Math.abs(y-surface-.005)<1e-6);
+    }
+  }
+});

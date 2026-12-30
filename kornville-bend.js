@@ -95,12 +95,23 @@ export function bendGarden(W){
   part(0,.18,0,1.68,2.36,1.66);
   part(0,2.54,0,1.92,.093,1.84,sand);
   part(0,2.633,0,1.87,.091,1.81);
+  const front=W.buf('plain',x,z);
   for(const s of [-1,1]){
-    part(0,1.06,s*.831,1.17,1.21,.048,sand);
-    part(0,1.12,s*.86,1.06,1.09,.021,'#465453');
-    part(0,1.08,s*.877,.045,1.18,.031);
-    part(0,.36,s*.835,1.22,.56,.024,sand);
-    part(0,.394,s*.852,1.15,.49,.018);
+    // Two inset panels below the paired panes, visible from both ends.
+    // Keep the clipped corners open to the dark reveal behind them.
+    const strip=(u,h,H,a,b,col,v=.882)=>{
+      const q=[[u-a,h],[u+a,h],[u+b,H],[u-b,H]];
+      if(s<0)q.reverse();
+      front.quad(...q.map(([i,j])=>[x+i,y+j,z+s*v]),[0,0,s],q,col);
+    };
+    part(0,.275,s*.842,1.313,1.998,.057,sand);
+    for(const h of [.31,.706]){
+      strip(0,h,h+.053,.524,.575,[.85,.81,.72]);
+      strip(0,h+.053,h+.306,.575,.575,[.737,.71,.63]);
+      strip(0,h+.306,h+.36,.575,.524,[.53,.493,.426]);
+    }
+    part(0,1.116,s*.871,1.145,1.1,.035,'#b8beb7');
+    for(const u of [-.265,.265])strip(u,1.18,2.148,.227,.227,[.047,.074,.073],.896);
     part(0,2.29,s*.834,.49,.18,.033,'#963b32');
     part(.842,1.06,s*.288,.033,1.18,.51,'#465453');
   }

@@ -24,7 +24,7 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
     if(play.length!==3||play.some(({path:{x,z}})=>blocked(x,z)||!clearFoot(x,z,.32)))throw Error("Playground group "+JSON.stringify(play.map(({path:{x,z}})=>[x,z,blocked(x,z),clearFoot(x,z,.32)])));
     const people=life.people.splice(0),results=[];
     // Stop before the estate edge on Twenty-fifth Street.
-    const terraces=[5,620,621,461,174,251,703,259,261,702,701,700,699,258,709,684,263,686,685,683].map(i=>{
+    const terraces=[14,119,120,5,620,621,461,174,251,703,259,261,702,701,700,699,258,709,684,263,686,685,683].map(i=>{
       const r=roads[i],end=i===683?144:r.len-5;
       return [r,Math.floor((end-5)/.07),end];
     });
@@ -45,7 +45,7 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
     for(const side of r.i===687?[-1]:[-1,1])for(const dir of [1,-1])for(const chat of [false,true]){
       // On the divided roads test both incoming sides. Both must join
       // the outer pavement. Keep the rider across from that pavement.
-      const outer=[7,8,17,18,568,722,724,333,11,282].includes(r.i)||r.i===332&&end>=72;
+      const outer=[120,7,8,17,18,568,722,724,333,11,282].includes(r.i)||r.i===332&&end>=72;
       const observer=outer?1:side;
       const group=chat?people.slice(0,2):[people[3]];
       life.people.splice(0,life.people.length,...group);

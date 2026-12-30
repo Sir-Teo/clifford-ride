@@ -48,8 +48,11 @@ function rails({ground,box,walls,buf,lin},compact){
 }
 
 function shelter({ground,box,solid,buf,lin}){
-  const x=-208.85,z=495.33,y=ground(x,z),h=y+2.73,roof=buf('plain',x,z);
-  const clay=lin('#bd755a');
+  const x=-208.85,z=495.33,y=ground(x,z),h=y+2.73,roof=buf('tile',x,z);
+  // Keep the villa tile pitch on the tapered hips. A square UV patch
+  // would squeeze entire rows of tiles into the narrow top edge.
+  const a=2.23/2.52,b=.09/2.52,v=Math.hypot(2.14,.81)/2.52;
+  const courses=[[-a,0],[a,0],[b,v],[-b,v]];
   box('plain',x,y-.16,z,4.05,.256,4.26,'#ccb49a');
   box('plain',x,h-.13,z,4.46,.13,4.46,ivory);
   box('plain',x,h+.803,z,.185,.032,.185,'#bd755a');
@@ -58,11 +61,20 @@ function shelter({ground,box,solid,buf,lin}){
     for(const k of [0,1]){
       const p=(a,b,H)=>[x+(k?b:a),h+H,z+(k?a:b)];
       roof.quad(p(-2.23,2.23*s,0),p(2.23,2.23*s,0),p(.09,.09*s,.81),p(-.09,.09*s,.81),
-        k?[.35*s,.937,0]:[0,.937,.35*s],uv,clay);
+        k?[.35*s,.937,0]:[0,.937,.35*s],courses,[.73,.61,.69]);
     }
   }
   box('plain',x,y+.09,z+1.22,3.61,2.52,1.3,ivory);
-  box('metal',x+1.81,y+1.37,z+1.13,.03,.48,.91,'#455755');
+  // Small dark plaque immediately below the east eave. The upper
+  // marks and lower stripe are visible but the wording is unresolved.
+  const panel=buf('plain',x,z);
+  function ink(u,w,H,d,base=false){
+    const X=x+(base?1.816:1.825),p=(t,k)=>[X,y+k,z+t];
+    panel.quad(p(u,H),p(u,H+d),p(u+w,H+d),p(u+w,H),[1,0,0],uv,lin(base?'#303536':ivory));
+  }
+  ink(.69,.91,1.96,.52,true);
+  ink(.75,.79,2.09,.055);
+  for(let i=0;i<4;i++)ink(.81+i*.18,.12,2.24,.098);
   solid(x,z+1.22,3.61,1.3);
 }
 

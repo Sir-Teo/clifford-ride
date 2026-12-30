@@ -16,8 +16,8 @@ const {D,roads}=W,{roadH,nearRoad}=roadIndex(roads),estate=W.pts(data.estate[0])
 const {islandCars}=D.kornvilleEntry,batch=new W.Buf(),solids=[],plates=[];
 const inside=(x,z)=>assert.ok(x>=-548&&x<=-495&&z>=692&&z<=844&&W.inside(estate,x,z),[x,z].join());
 const rotate=(x,z,a,u,v)=>[x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a)];
-const beds=[];
-const site={...W,buf:()=>batch,solid:(...t)=>solids.push(t),sign:(...t)=>plates.push(t),cyl:(k,x,y,z,r)=>{
+const beds=[],cabin=new W.Buf();
+const site={...W,buf:(k,x,z)=>k==='plain'&&x===-503.02&&z===775.51?cabin:batch,solid:(...t)=>solids.push(t),sign:(...t)=>plates.push(t),cyl:(k,x,y,z,r)=>{
   inside(x-r,z-r);inside(x+r,z+r);
 },box:(k,x,y,z,w,h,d,c,a=0)=>{
   if(k==='hedge'&&x===-502.01&&z>733&&z<754)beds.push([z-w/2,z+w/2]);
@@ -121,4 +121,29 @@ test('the grass break south of the gate exposes the plinth while the rail stays 
   assert.ok(beds.every(([a,b])=>b<742.26||a>747.59));
   for(let z=742.3;z<747.59;z+=.1)
     assert.ok(solids.some(([x,v,w,d])=>x===-502.74&&d===.455&&Math.abs(z-v)<=w/2));
+});
+
+test('the path 475 cabin has split panes above two separate clipped panels on each end',()=>{
+  const h=W.ground(-503.02,775.51);
+  assert.equal(cabin.ni,96);
+  for(let i=0;i<cabin.nv;i++)inside(cabin.P[3*i],cabin.P[3*i+2]);
+  for(const s of [-1,1]){
+    const faces=[];
+    for(let i=0;i<cabin.nv;i+=4){
+      const q=Array.from({length:4},(_,j)=>cabin.P.slice(3*(i+j),3*(i+j)+3));
+      if(!q.every(([x,,z])=>Math.abs(x+503.02)<.58&&Math.abs(z-775.51-s*.89)<.01))continue;
+      assert.equal(Math.sign(cabin.N[i*4+2]),s);
+      faces.push({x:q.map(([x])=>x+503.02),y:q.map(([,y])=>y-h)});
+    }
+    const panes=faces.filter(f=>Math.min(...f.y)>1.15);
+    assert.equal(panes.length,2);
+    assert.ok(panes.some(f=>Math.max(...f.x)<-.03));
+    assert.ok(panes.some(f=>Math.min(...f.x)>.03));
+    for(const base of [.31,.706]){
+      const panel=faces.filter(f=>Math.abs(Math.min(...f.y)-base)<.31&&Math.min(...f.y)>base-.001);
+      assert.equal(panel.length,3);
+      assert.ok(panel[0].x.some(x=>Math.abs(x)<.53)&&panel[2].x.some(x=>Math.abs(x)<.53));
+      assert.ok(Math.max(...panel[2].y)<base+.37);
+    }
+  }
 });

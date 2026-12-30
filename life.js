@@ -1,3 +1,4 @@
+import {bendWalk,advanceBend} from './bend-walk.js';
 import {lakeWestApproach} from './lake-west-approach.js';
 import {hujingWalk} from './hujing-walk.js';
 import {westApproachWalk} from './west-approach-walk.js';
@@ -328,7 +329,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         if(o.v>signalLimit)o.v=signalLimit;
         const step=o.v*dt;
         const crossing=!o.rider&&zebras.update(o,dt,step,veh,all,bike);
-        if(!crossing&&!advance(o,step,o.rider?roll:footRoute,r)){
+        const bend=!crossing&&!o.rider&&step>0&&advanceBend(o,step,W.roads,r);
+        if(!crossing&&!bend&&!advance(o,step,o.rider?roll:footRoute,r)){
           zebras.release(o);
           o.r=null;o.x=null;continue;
         }
@@ -359,6 +361,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const lane=hillside?hillWalk(o.d,o.dir):inner?insidePoint(tianhu,o.d,o.dir):split?.(o.r,o.d,o.dir,o.rider?o.dir:o.side,!o.rider);
       const tx=lane?lane[2]:a[2]*o.dir,tz=lane?lane[3]:a[3]*o.dir,sd=o.rider?1:o.side*o.dir;
       const footway=!o.rider&&!o.cross&&!o.plan&&(
+        (o.r.i===14||o.r.i===119||o.r.i===120)&&bendWalk(o.r.i,o.d,o.side)||
         (o.r.i===457||o.r.i===458)&&channelWalk(o.r.i,o.d,o.side)||
         (o.r.i===268||o.r.i===705)&&eastApproachWalk(o.r.i,o.d,o.side)||
         (o.r.i===67||o.r.i===459)&&westApproachWalk(o.r.i,o.d,o.side)||
