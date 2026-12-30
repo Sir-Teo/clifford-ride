@@ -1,8 +1,8 @@
 // E区 walk-ups and villas have a narrow band of trimmed shrubs at the
 // base of the wall. Keep the curved corners clear of the sloping steps.
 import {equGatePath} from './equ-twenty-two.js';
-import {drawEastCourt} from './equ-east-court.js';
-import {lin} from './world.js';
+import {drawEastCourt,courtBuilding} from './equ-east-court.js';
+import {lin,tops} from './world.js';
 import {equPoint} from './equ-site.js';
 import {rowDoors} from './equ-row.js';
 import {terraceFences} from './equ-gardens.js';
@@ -72,7 +72,8 @@ export function lakeEndBeds({buf,ground}){
   }
 }
 
-export function drawEquHedges({buf,ground},sites,paths,cars){
+export function drawEquHedges({buf,ground,walls},sites,paths,cars){
+  if(walls)tops.push(courtBuilding({buf,ground,walls},lin));
   lakeEndBeds({buf,ground});
   drawEastCourt({buf,ground},lin);
   equGatePath({buf,ground},lin);

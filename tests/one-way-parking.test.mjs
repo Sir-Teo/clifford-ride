@@ -26,8 +26,8 @@ function nearest(t,group){
   return best;
 }
 
-test('only the 49 reversed one-way templates turn in place, with no repeat on a second pass',()=>{
-  const group=[191,440,461,536,619,649,726],count={};
+test('only the 79 reversed one-way templates turn in place, with no repeat on a second pass',()=>{
+  const group=[93,113,118,191,375,440,461,536,619,649,726,743,777,847],count={};
   const twoWay=roads.map(r=>({...r,one:0}));
   for(const [X,Z,k,S] of W.D.items){
     const t={x:X/10,z:Z/10,k,s:S/100};
@@ -44,12 +44,15 @@ test('only the 49 reversed one-way templates turn in place, with no repeat on a 
       // The pool row is oblique, including one stall south of the road.
       assert.ok(forward>.47&&d<6.8);
       assert.equal(t.x< -135,t.z<488);
+    }else if(r.i===113){
+      // The corner bay spans two segments of the roundabout.
+      assert.ok(forward>Math.cos(9*Math.PI/180)&&d<r.w/2);
     }else assert.ok(forward>.99&&d<r.w/2);
     count[r.i]=(count[r.i]??0)+1;
     oneWayParking(t,roads);
     assert.deepEqual(t,{x:X/10,z:Z/10,k,s:S/100-Math.PI});
   }
-  assert.deepEqual(count,{191:15,440:2,461:10,536:1,619:8,649:9,726:4});
+  assert.deepEqual(count,{93:9,113:4,118:5,191:15,375:1,440:2,461:10,536:1,619:8,649:14,726:4,743:3,777:2,847:1});
 });
 
 test('the lodge cars point from the inbound gate towards the fork on 15',()=>{
@@ -59,4 +62,15 @@ test('the lodge cars point from the inbound gate towards the fork on 15',()=>{
     const {r,at,forward}=nearest(t,[15]);
     assert.ok(!canReverse(r,at)&&forward>.98);
   }
+});
+
+test('the outer bend correction leaves nearby cars and changed survey headings alone',()=>{
+  const bay={x:-464.6,z:-825.2,k:4,s:2.07};
+  for(const patch of [{x:-464.599},{z:-825.199},{s:2.08},{k:5}]){
+    const t={...bay,...patch};
+    oneWayParking(t,roads);
+    assert.deepEqual(t,{...bay,...patch});
+  }
+  oneWayParking(bay,roads);
+  assert.equal(bay.s,2.07-Math.PI);
 });

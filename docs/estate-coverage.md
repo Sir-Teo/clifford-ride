@@ -39,7 +39,9 @@ Run `node tools/estate-departures.cjs` and `WEBKIT=1 node tools/estate-departure
 
 In both profiles all 1,973 parallel spaces inside the estate passed and finished facing a permitted direction. Of those, 42 used a longer manoeuvre or followed a bend, including six that reversed into the lane. The car at the [山泉居 fork](shan-gates.md) turns onto 12 before the inbound section of 15. Heading corrections cover 43 cars along [福怡路](fuyi-span.md), 39 more [parallel one-way spaces](../one-way-parking.js) and two at the lodge. These are driving choices based on street direction. The historical images cannot determine how each car parks today.
 
-The wider map includes additional roads outside Qifu. Across all 3,911 parallel spaces, 3,910 reached a lane. The remaining trial on road 112 at (1971.2, 1380.1) moved 10.23 m without meeting all the exit checks. Thirty departures outside the estate finished facing against traffic on roads 93, 113, 118, 375, 649, 743, 777 and 847. These are follow-up items. The 63 vehicles on the inaccessible [warehouse roof](warehouse-west.md) are scenery and excluded throughout. Ten previously parallel cars now use open diagonal bays on the [west side of 祈福大道](avenue-eight.md).
+Across the wider map all 3,911 parallel spaces passed in full Chromium and compact touch WebKit. The [heading corrections](../one-way-parking.js) turn 30 additional parked cars in place on roads 93, 113, 118, 375, 649, 743, 777 and 847. Only the original coordinates and headings on the mapped one-way streets qualify. These orientations follow the game traffic rules. Street imagery does not establish the heading of every parked car.
+
+The last trial on road 112 at (1971.2, 1380.1) initially failed on a sharp bend. With the same physics and cars, the driver pulled forward briefly, stopped, reversed in an S and straightened out, finishing 10.82 m from the starting position in both browsers. The [test](../tools/estate-departures.cjs) now tries this manoeuvre in either direction and rejects missed or wrong-way departures across the full set of parallel spaces. The 63 vehicles on the inaccessible [warehouse roof](warehouse-west.md) are scenery and excluded throughout. Ten previously parallel cars now use open diagonal bays on the [west side of 祈福大道](avenue-eight.md).
 
 ### Angled and set-back spaces
 
@@ -200,7 +202,7 @@ The [north-shore circuit](../tests/estate-north-trail.cjs) and [eastern circuits
 * From 七街 turn onto [绿怡花园六街](garden-sixth.md) via 644. Check the covered side yards, red veranda and the arch. Both graphics modes and the walking floor now agree at all 208 garden driveways.
 * Walk the [four C区 passages](cqu-links.md) from 福华一街 to 六街 past the bins and globe lamps. A continuation south remains unconfirmed.
 * Turn off 康怡径 opposite 康怡六街 onto the [short garden path](kangyi-oval-walk.md). The trail fades at the lawn between the blocks.
-* On [湖景径](equ-lake-ends.md) follow seven beds, ten trees and five parked cars past four terrace openings on 682. The review of 674 and 681 left the light patch at 681 unresolved.
+* On [湖景径](equ-lake-ends.md) follow seven beds, ten trees and five parked cars past four terrace openings on 682. A [second view of 681](equ-lake-ends.md#a-second-angle-on-the-681-court) supports an unnamed building between the wings. Its use and height remain uncertain.
 
 ## Two residential checkpoints and the shaded streets
 
@@ -544,3 +546,11 @@ Before rendering, I compared the 156 ground-level scene centres in each profile 
 | Touch | 23 | 50 | 0 |
 
 [The placement checks](../tests/street-support.test.mjs) cover the shared pass, a kerb, the raised platform and the mahjong tables at 青怡居 and 绿怡十街. Six scenes on each profile moved from paving to nearby garden gaps. The journal identifiers and discovery radii matched the previous build for all 157 scenes. Across both profiles the journal comparison passed 13,330 samples each, and 1,246 viewpoint placements passed per profile. Offline car switching passed on both. Gzipped JavaScript grew by 947 bytes. Gzipped world data stayed at 841,318 bytes.
+
+## Outer traffic approaches and the lake courts
+
+* [Wonderland Gate 3](wonderland-crossing.md) has striped paving, pendant lamps, a ribbed planter and a corrected ramp seam. Both browsers completed the 221.9 m walk. The cut at 02:48 in the film still leaves the interior connection uncertain.
+* [Court 681](equ-lake-ends.md#a-second-angle-on-the-681-court) has a new footprint based on historical aerials. The 117 m walk passes the west and south sides of the new building. The test also checks that the building does not cover cars or discoveries.
+* [The Yihu garage road](yihu-link.md) has paired speed and direction signs. The 99.15 m return walk passed on both profiles.
+
+In addition to the [parallel departures](#pulling-out-of-parallel-spaces), the [fleet check](../tests/car-bays.cjs) tested door access, pickup, initial clearance and exit for 8,491 ground cars per profile with moving traffic paused. The 63 inaccessible roof vehicles remain scenery. Each browser accepted 1,247 viewpoint placements and passed the offline car switch. Packed JavaScript grew by 1,368 bytes gzipped. Compressed world data stayed at 841,318 bytes.

@@ -29,3 +29,11 @@ SELECT='^(5|19)$' QUALITY=full node tools/estate-rides.cjs
 ```
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
+## Two signs opposite the garage
+
+[Look east from the mouth of the ramp](../index.html#survey/645/738/68/10/48/1.7). The [near view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_10&z=5&sid=09004800121705021601287069B&from=PC) and [left edge](https://mapsv0.bdimg.com/?qt=pdata&pos=3_9&z=5&sid=09004800121705021601287069B&from=PC) show a red-rimmed 20 and a blue straight-ahead arrow. They stand above the last dark saloon between the mirror and the hydrant. From [farther along the drive](https://mapsv0.bdimg.com/?qt=pdata&pos=3_7&z=5&sid=09004800121705021601306979B&from=PC), two dark backs face the bend. All three crops are from 2 May 2017. This is a historical detail. Current traffic rules are unverified.
+
+The pole stands 29.7 m along the modelled drive, 4.42 m to the left. Those distances, the 69 cm disc diameter, mounting height and angle are estimates. The signs reuse the booth's number strokes. Seven short beams per chain span preserve the dip and three red markings. The linked desktop view kept 532 draw calls and added 56 triangles including the shadow pass.
+
+Run the [walk](../tests/yihu-link-walk.cjs) with a local source server in RIDE_URL. Full Chromium and compact touch WebKit each covered 99.15 m past the pole, down to the dark portal and back to the driveway. The largest height change was 4.86 cm per step. The [geometry checks](../tests/yihu-link.test.mjs) include the direction of the faces, clearance from the cars and the pole's collision footprint.

@@ -1,5 +1,5 @@
 // Entrance 3, looking east from 学院路. See docs/wonderland-west.md.
-import {westLine} from './wonderland-west-plan.js';
+import {westLine,courtSeam} from './wonderland-west-plan.js';
 import {bollard} from './wonderland-food.js';
 
 const stone='#d9b491',ink='#25252a',red='#953729',cream='#f6ead3';
@@ -54,14 +54,17 @@ export function westArcade(env,top){
   const band=(x,X,z,Z,m,c)=>{
     // The drive ends 9 cm past the skew façade.
     const pt=(u,v)=>{
-      if(u===260)u=259.2+.09+(v+828.4)*2.2/199.7;
+      if(u===260)u=courtSeam(v);
       return [u,level(u,v),v];
     };
     const q=[pt(x,z),pt(x,Z),pt(X,Z),pt(X,z)];
     buf(m,x,z).quad(...q,[0,1,0],q.map(([u,,v])=>[u*.21,v*.21]),lin(c));
   };
   for(let x=260;x<290;x+=2){
-    band(x,x+2,-754,-750.5,'pave','#e8dbca');
+    // The pale and grey runs on the north walk cross the bridge shadow
+    // and continue past the 86 plate towards the first striped awning.
+    for(let j=0;j<4;j++)band(x+j*.5,x+(j+1)*.5,-754,-750.5,'pave',
+      j%2?'#b5b9bb':'#e1ded4');
     band(x,x+2,-750.5,-743.5,'lane','#cbc7bf');
     band(x,x+2,-743.5,-740,x>=282?'lane':'pave',x>=282?'#cbc7bf':'#e8dbca');
   }
@@ -119,6 +122,14 @@ export function westArcade(env,top){
   box('plain',279.54,29,-740.3,1.04,6.38,.7,stone);
   solid(279.54,-740.3,1.04,.7);
   box('plain',279.53,29,-753.7,1.52,6.38,.32,ink);
+  // Paired pendant globes hang beyond the dark jamb at 86.
+  for(const x of [280.28,281.61]){
+    const z=-753.14;
+    cyl('metal',x,32.88,z,.023,2.5,'#886d51',5);
+    cyl('metal',x,32.77,z,.057,.14,ink,6);
+    cyl('plain',x,32.37,z,.076,.2,'#a8b7bf',8,.221);
+    cyl('plain',x,32.57,z,.221,.2,'#d4dee1',8,.076);
+  }
   sign('名家五街',279.54,34.53,-753.5,0,1.34,.37,{bg:'#983226',fg:cream});
   // Short open bridge, with scarlet rectangular hoops on the north walk.
   box('plain',276,35.54,-747,6.1,.64,14.2,stone);
@@ -189,8 +200,16 @@ export function westArcade(env,top){
     wall([299.89,z-2.19],[299.89,z+2.19],36,39.92,'#446367','stationGlass');
     box('plain',299.78,33.75,z,.48,1.49,4.52,j===0?'#324f4b':ink);
     box('metal',299.31,35.24,z,1.54,.16,4.55,j===0?'#437768':'#685142');
-    if(j!==2)for(let k=0;k<15;k++)
-      box('metal',298.89,35.12,z+(k-7)*.3,1.46,.085,.3,k%2?'#e3d4ad':'#447c77',0,0,.32);
+    // Continuous canvas with a short front valance. The underside is
+    // visible to a walker looking up and the top to the orbit camera.
+    if(j!==2)for(let k=0;k<15;k++){
+      const b=buf('metal',299,z),c=lin(k%2?'#e3d4ad':'#447c77');
+      const l=z+(k-7.5)*.3,r=l+.3;
+      const a=[298.18,34.93,l],d=[298.18,34.93,r],e=[299.58,35.39,r],f=[299.58,35.39,l];
+      b.quad(a,d,e,f,[-.312,.95,0],uv,c);
+      b.quad(f,e,d,a,[.312,-.95,0],uv,c);
+      b.quad(d,a,[a[0],34.81,l],[d[0],34.81,r],[-1,0,0],uv,c);
+    }
     for(let i=0;i<3;i++)box('metal',299.78,30,z-2.18+1.47*i,.19,3.76,.09,ink);
   }
   // Raised planters sit off the outer pavements and the ball line.
@@ -198,9 +217,19 @@ export function westArcade(env,top){
   for(const [x,z,scale] of [[261.9,-742.97,.71],[269.6,-742.97,.64],[281.6,-751.13,.79],
     [294.8,-752.3,.62],[295.9,-742.5,.56]]){
     const y=level(x,z);
-    cyl('plain',x,y-.1,z,.72,.48,'#433934',10,.77);
-    cyl('plain',x,y+.38,z,.79,.08,'#a49b83',10);
-    cyl('plain',x,y+.46,z,.7,.13,'#41632f',10,.57);
+    if(x===281.6){
+      // The tree by the address plate grows out of a ribbed dark trough.
+      box('metal',x,y-.05,z,1.38,.55,1.38,'#242429');
+      box('plain',x,y+.49,z,1.33,.135,1.33,'#41632f');
+      for(let j=0;j<8;j++){
+        const a=x-.625+j*.17;
+        wall([a,z+.692],[a+.057,z+.692],y,y+.49,'#494347','metal');
+      }
+    }else{
+      cyl('plain',x,y-.1,z,.72,.48,'#433934',10,.77);
+      cyl('plain',x,y+.38,z,.79,.08,'#a49b83',10);
+      cyl('plain',x,y+.46,z,.7,.13,'#41632f',10,.57);
+    }
     solid(x,z,1.38,1.38);
     trees.push({x,z,s:scale,k:0,crown:1,azimuth:x*.37,c:[.9,1.06,.84]});
   }

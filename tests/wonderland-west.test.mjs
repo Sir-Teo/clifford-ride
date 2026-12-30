@@ -181,6 +181,21 @@ test('bridge, signs, treeline and bollards leave two continuous lanes to the sph
     assert.ok(x-w/2>=290||Math.abs(z-Z)>d/2+.32,'lane clear at '+[x,z]);
   assert.equal(blocks.filter(([x,z])=>x===292).length,5);
   assert.equal(trees.length,5);
+  const stripes=faces.filter(([m,a,b])=>m==='pave'&&a[2]===-754&&b[2]===-750.5);
+  assert.equal(stripes.length,60);
+  for(const [i,[,a,b,c,d,,,colour]] of stripes.entries()){
+    if(i){
+      const prev=stripes[i-1];
+      assert.deepEqual(a,prev[4]);assert.deepEqual(b,prev[3]);
+      assert.notDeepEqual(colour,prev[7]);
+    }
+    assert.ok(d[0]>a[0]&&c[0]>b[0]);
+    for(const [x,y,z] of [a,b,c,d])near(y,W.ground(x,z)+westCourtLift(x,z));
+  }
+  const pendants=posts.filter(([,x,,z,r])=>z===-753.14&&r===.221);
+  assert.equal(pendants.length,2);
+  for(const [,x,y,z] of pendants)assert.ok(y-W.ground(x,z)>2.2);
+  assert.equal(faces.filter(([m,a,,,d,n])=>m==='metal'&&n[0]===-1&&a[0]===298.18&&d[1]===34.81).length,30);
   assert.ok(words.some(([s])=>s==='名家五街')&&words.some(([s])=>s==='Ⓟ  学院路'));
   const letters=[];
   const g=new Proxy({fillText:t=>letters.push(t)},{get:(o,k)=>o[k]??(()=>{})});

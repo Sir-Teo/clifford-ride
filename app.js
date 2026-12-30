@@ -7,6 +7,7 @@ import {amenityRoofs} from './estate-annexes.js';
 import {thirdStreet} from './fuyi-third.js';
 import {fifthStops} from './fuyi-fifth.js';
 import {medianGap} from './fuyi-open.js';
+import {courtFootprint} from './equ-east-court.js';
 import {oneWayParking} from './one-way-parking.js';
 import {villaRoots,villaMargins} from './fuyi-verge.js';
 import {streetArrow} from './fuyi-wayfinding.js';
@@ -1648,6 +1649,7 @@ for(const b of sceneBuildings(D))if(b!==W.metroSite.underground&&!replacedGarden
 }
 for(const b of D.yuzheng?.plan??[])indexFootprint(W.pts(b[4]));
 for(const b of D.jinfu?.plan??[])indexFootprint(W.pts(b[4]));
+if(D.equ)indexFootprint(courtFootprint);
 for(const {p} of villas)indexFootprint(p);
 const lakeTurfWet=(x,z)=>x>263&&x<581&&z>391&&z<826&&W.inWater(x,z);
 const noLitter=(x,z)=>D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||lakeTurfWet(x,z);

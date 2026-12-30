@@ -134,6 +134,26 @@ function roadKit(W,items,compact){
     disc(x,z,y+2.082,a,.428,[.391,.031,.019],true);
     disc(x-.038*Math.sin(a),z-.038*Math.cos(a),y+2.082,a+Math.PI,.428,[.493,.174,.151]);
   }
+  // The 2017 eastbound view puts a red 20 above a blue arrow. The
+  // reverse view shows two dark discs just beyond the last parked car.
+  {
+    const [x,z]=drive.point(29.7,4.42),y=pole(x,z,2.94),a=-1.63;
+    const c=Math.cos(a),s=Math.sin(a),n=[s,0,c],b=W.buf('plain',x,z);
+    const p=(u,h,d=.119)=>[x+c*u+s*d,y+h,z-s*u+c*d];
+    const ink=[.016,.018,.022],white=[.92,.91,.89];
+    for(const h of [2.068,2.803]){
+      disc(x+.063*s,z+.063*c,y+h,a+Math.PI,.345,[.117,.169,.163]);
+      disc(x+.086*s,z+.086*c,y+h,a,.345,h<2.5?[.014,.084,.391]:[.515,.022,.018]);
+    }
+    disc(x+.102*s,z+.102*c,y+2.803,a,.293,white);
+    for(const [i,num] of [2,0].entries())
+      digit(b,num,(u,v)=>p((i-.5)*.182+u*.212,2.803+v*.315),ink,n);
+    b.quad(p(-.03,1.872),p(.03,1.872),p(.03,2.207),p(-.03,2.207),n,uv,white);
+    for(const d of [-1,1]){
+      const q=[p(0,2.206),p(d*.161,2.047),p(d*.161,2.13),p(0,2.289)];
+      b.quad(...(d<0?q.reverse():q),n,uv,white);
+    }
+  }
   const [x,z]=upper.point(124.926,3.591),y=pole(x,z,3.19);
   box('metal',x-.525,y+3.103,z,1.146,.071,.062,dark,.434);
   sign('',x-.539,y+2.56,z+.296,.434,1.079,1.079,{draw:schoolSign,pixelsPerMetre:compact?93:148,glow:.04});
@@ -150,7 +170,7 @@ function roadKit(W,items,compact){
       solid(x,z,.173,.173);
       if(prev&&rope){
         const [X,Y,Z]=prev,p=t=>V(x+(X-x)*t,y+(Y-y)*t+.635-.436*t*(1-t),z+(Z-z)*t);
-        for(let j=0;j<10;j++)beam('plain',p(j/10),p((j+1)/10),.016,.016,j%4?'#eee4d2':'#ba452a');
+        for(let j=0;j<7;j++)beam('plain',p(j/7),p((j+1)/7),.016,.016,j%3?'#eee4d2':'#ba452a');
         W.walls.push([X,Z,x,z]);
       }
       prev=[x,y,z];

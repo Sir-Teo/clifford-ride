@@ -1,7 +1,9 @@
 // Edge 2 of OSM 1427830805. Baidu's 4 November 2019 car passes beneath
 // bridge 3. The south turn into the car park stays under the deck.
 const north=[259.2,-828.4],south=[261.4,-628.7];
-const edge=z=>[259.2+(z+828.4)*2.2/199.7,z];
+const wallX=z=>259.2+(z+828.4)*2.2/199.7;
+const edge=z=>[wallX(z),z];
+export const courtSeam=z=>wallX(z)+.09;
 const slot=[edge(-754),[300,-754],[300,-740],edge(-740)];
 const turn=[[291,-740],[291,-736],[281,-736],[281,-740]];
 const court=[...slot.slice(0,3),...turn,slot[3]];
@@ -29,7 +31,7 @@ export function westCourtLift(x,z){
     return .082+s.rise*Math.max(0,Math.min(s.count,(x-s.x)/s.run+.5));
   }
   if(x<240.97||x>300||z< -755.8||z> -736)return 0;
-  if(x<260.15){
+  if(x<courtSeam(z)){
     const d=Math.abs(z+747);
     if(d>8.8)return 0;
     const kerb=8.2-Math.sqrt(4.7**2-Math.max(0,245.67-x)**2);

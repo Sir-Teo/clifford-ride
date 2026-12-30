@@ -63,6 +63,11 @@ async function audit(touch){
       // the lane to gain enough space for the forward turn.
       for(const steer of [1,0,-1])for(const n of [26,23,29,20,32])
         for(const m of [n+2,n-3,n+7,n-7])attempts.push([0,steer,0,null,-n,m]);
+      // At the tight outside bend on 112 the tail must swing clear
+      // before backing out. Pull forward first, then reverse in an S.
+      if(!bays)for(const sign of [1,-1])attempts.push([
+        [10,.2,sign],[10,0,-sign],[21,-.6,-sign],[25,-.6,sign],[22,-.6,0],[12,0,0]
+      ]);
       let inspected=0;
       for(const t of by[4].a){
         if(t.deckY!=null)continue;
@@ -179,8 +184,8 @@ async function audit(touch){
       report.rows.filter(r=>!r.aligned).length,'opposing departures across the map');
     assert(report.inspected>0);
     if(!process.env.ATTEMPTS&&!process.env.BAY_TURNS){
-      assert.deepEqual(report.missed.filter(r=>r.inside),[]);
-      assert.deepEqual(estate.filter(r=>!r.aligned),[]);
+      assert.deepEqual(report.missed,[]);
+      assert.deepEqual(report.rows.filter(r=>!r.aligned),[]);
     }
     assert.deepEqual(errors,[]);
   }finally{await browser.close()}
