@@ -21,7 +21,7 @@ async function audit(hash,checks,touch,total){
     });
     await p.route('**/app.js',async route=>{
       const response=await route.fetch();
-      const body=(await response.text()).replace('window.ride={','window.ride={indexCar,access,thingH,by,playerModel,surf,blocked,clearFoot,nearRoad,');
+      const body=(await response.text()).replace('window.ride={','window.ride={VR,laneOffset,dodge,eastParkingShift,indexCar,access,thingH,by,playerModel,surf,blocked,clearFoot,nearRoad,');
       await route.fulfill({response,body});
     });
     await p.goto(url.href);

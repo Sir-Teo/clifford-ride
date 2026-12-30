@@ -25,7 +25,7 @@ Run `node --test tests/mingjia.test.mjs` to check the source guard, roof and roa
 
 ## Road to entrance on mobile
 
-Compare [the north approach](../index.html#survey/954/-630/201/6/68/2.6) and [the view around the west corner](../index.html#survey/931.45/-608.89/171/19/75/1.7) to the school photograph above. The projecting blue bay, white mullions, pair of dark name bands, lavender spandrels, clipped beds and the red track behind the main wing now appear in both graphics profiles. The compact renderer replaces the four plain shells while retaining their map outlines. [The browser walk](../tests/estate-east.cjs) crosses the apron from the west, climbs the 21 visible steps to the 47.2 m game landing and walks back down. The riser count, planting, exact glazing and route from the street are inferred. The profile photo establishes the entrance treatment. The Clifford School films cover another site.
+Compare [the north approach](../index.html#survey/954/-630/201/6/68/2.6) and [the view around the west corner](../index.html#survey/932.34/-609.6/179/29/84/3.93) to the school photograph above. The projecting blue bay, white mullions, pair of dark name bands, lavender spandrels, clipped beds and the red track behind the main wing now appear in both graphics profiles. The compact renderer replaces the four plain shells while retaining their map outlines. [The browser walk](../tests/estate-east.cjs) crosses the apron from the west, climbs the 21 visible steps to the 47.2 m game landing and walks back down. The riser count, planting, exact glazing and route from the street are inferred. The profile photo establishes the entrance treatment. The Clifford School films cover another site.
 
 ## Locating the entrance on the west return
 
@@ -44,3 +44,17 @@ The south camera is on a short unpaved verge beyond the modeled classrooms. The 
 The [3 May 2017 image](https://mapsv0.bdimg.com/?qt=pdata&pos=1_4&z=4&sid=09004800011705030912007269B&from=PC) shows a dark fish with a pale face, bubbles and broad blue arcs. It occupies the angled wall immediately left of the first blue classroom surround. The game uses that relationship to locate the painting on the southwest bevel. The outline, scale and lower part behind the trees are estimates. Its condition today is unknown.
 
 Look uphill from the grass near (901, −537) at a heading of 21°. The game's trees partially obscure the wall from the pavement. The artwork shares the wall material and replaces a generic glazed bay. The campus geometry estimate fell to 18,447 triangles including the mural. The mesh test checks that the bevel carries paint and no panes.
+
+## Reading the two entrance signs
+
+[Look up from the west landing](../index.html#survey/929.09/-602.84/111/45/88/3). In the [profile photograph](https://qnimage.51xuetang.com/Fn1r7CehO_eM89gtOGDyBaN6qLGL) the round emblem sits to the left of the name over the doors, then moves above the name at roof level. The [4 November 2019 street view](https://mapsv0.bdimg.com/?qt=pdata&pos=1_7&z=4&sid=09004800121911041015303088V&from=PC) confirms the upper placement and dark line below the large characters. The inner motif and fine lettering are indistinct, so the signs use simple arcs and dark rules. On narrow phones the nearest name extends past the edges of this close view.
+
+Both graphics profiles use the same two sign surfaces. Their combined near texture area dropped from 124,784 to 122,045 pixels. [Beside the entrance lamp](../index.html#survey/929.61/-606.39/144/30/88/3.51), rendering held at 470 calls and 802,120 triangles on desktop and 212 calls and 222,888 triangles on compact. The combined walk including the lower verge covered 512.37 m on each profile.
+
+## From the landing to 耀福街
+
+[Stand on the landing](../index.html#survey/930.8/-611/151/8/72/4.02) and look past the adult and child toward the entrance. These two visitors are an inferred daytime scene in dry weather. They leave the doors and the line beside the railing open. Three smaller trees keep the compact canopy out of the view along the landing. Their exact height and position are unknown.
+
+At the turn for [the fish mural](../index.html#survey/901/-537/21/20/56/1.65) and at the south viewpoint, short grass shoulders connect the raised pavement to the lawn. Each uses four triangles and reuses the wall material. These slopes are fitted to the game terrain. The photos establish the views but do not establish a particular path across the grass. The [grade check](../tests/mingjia-verges.test.mjs) samples each approach and parallel tracks 35 cm to either side every 2 cm.
+
+The [512.37 m walk](../tests/mingjia-walk.cjs) checks the visitors, the stairs, both viewpoints and the return. The largest change per tick fell from 20.90 to 13.10 cm in both browsers. The separate 12.92 m walk from the southern camera stayed below 1.5 cm per tick. At both corners of road 268, walkers can now turn onto the north pavement of 耀福街. At the blind north end they turn back on the same side. The fitted walks end before the vehicle centrelines meet.

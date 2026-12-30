@@ -9,6 +9,8 @@ import {pavementProfile} from './pavement-profile.js';
 // The Qingyi booth uses its own curved entryLane. The opposite end of
 // 479 meets the roundabout on that same curve, not the vehicle line.
 export const courtTurns=[
+  // Both corners of the kindergarten lane on the north side of 耀福街.
+  [567,493.486,268,121.884,-1,-1],[567,503.489,268,121.671,-1,1],
   ...fuyiCorners,
   // Both Watermark walks meet the outside of the fountain ring.
   [455,26.827,454,43.104,-1,1],[455,10.79,456,2.202,1,1],
@@ -132,6 +134,7 @@ courtTurns.push(...terraceTurns);
 export const fixedSide={454:1,456:1,610:1,624:-1,538:-1};
 export const fittedLanes={...westRuns,...lakeRuns};
 export const streetRuns={
+  268:[[5,121.6]],
   454:[[5,43.104]],456:[[2.202,37.441]],...fittedLanes,
   242:[[6,12.5]],280:[[11.5,33]],286:[[5,66.8]],320:[[5,48.2]],321:[[25.8,54.5]],
   449:[[12,26.5]],450:[[5,33]],536:[[11.3,30.5]],725:[[12.8,30]],

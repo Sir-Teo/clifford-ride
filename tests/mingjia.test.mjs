@@ -162,3 +162,23 @@ test('the mural stays on the southwest bevel with no glazing through it',()=>{
   assert.ok(onFace(mesh.plain)>=50);
   assert.equal(onFace(mesh.dquPane),0);
 });
+
+test('the two west signs reuse their canvases for the side and crown marks',()=>{
+  let pixels=0;
+  for(const [name,,,,,w,h,{draw,pixelsPerMetre:k}] of signs){
+    const arcs=[],letters=[],bands=[];
+    draw({clearRect(){},scale(){},beginPath(){},stroke(){},
+      arc:(...p)=>arcs.push(p),fillRect:(...p)=>bands.push(p),
+      fillText:(...p)=>letters.push(p)},w*k,h*k);
+    const [x,y,r]=arcs[0],[[left,top,width,height]]=bands;
+    assert.ok(x-r>0&&y-r>0&&x+r<w&&y+r<h);
+    assert.equal(letters.map(([s])=>s).join(''),name);
+    if(h>1){
+      near(x,w/2);
+      assert.ok(y+r<letters[0][2]-.38);
+    }else assert.ok(x+r<letters[0][1]-.3);
+    assert.ok(left>0&&left+width<w&&top+height<h&&top>letters[0][2]);
+    pixels+=Math.round(w*k)*Math.round(h*k);
+  }
+  assert.ok(pixels<=Math.round(5.79*110)*84+Math.round(6.29*110)*103);
+});

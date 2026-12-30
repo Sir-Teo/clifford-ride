@@ -101,5 +101,12 @@ export function estateWalkers(D,colour){
   lakePavilionPeople(D,add);
   lakeviewSouthPeople(D,add);
   hujingPeople(D,add);
+  if(D?.mingjia){
+    // On the west landing, between the window return and the portal.
+    // Leave the through route at local u = -40 and both doors free.
+    const wait=(x,z,h)=>({x,z,h,speed:0,day:true,dry:true});
+    add('mingjia',wait(932.81,-608.06,-.29),'#407a78',.98,true);
+    add('mingjia',wait(932.50,-607.01,2.85),'#ecad47',.66,true);
+  }
   return residents;
 }

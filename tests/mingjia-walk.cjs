@@ -13,6 +13,12 @@ async function check(page,quality){
     const {player:b,tick,key,render,R,S}=ride;
     const walk=S.getObjectByName('Walker');
     let distance=0,step=0;
+    const pair=ride.life.estate.filter(o=>o.path.area==='mingjia');
+    if(pair.length!==2)throw Error('Missing landing visitors');
+    for(const {path:{x,z}} of pair){
+      if(!ride.clearFoot(x,z,.35)||Math.abs(ride.surf(x,z)-47.2)>.01)
+        throw Error('Obstructed landing '+[x,z]);
+    }
     const frames=[];
     function inspect(x,z){
       key.w=key.shift=0;
@@ -43,7 +49,9 @@ async function check(page,quality){
       go(...at(-23.4,-46.7));inspect(...at(-23.4,-33));
       go(...at(-23.4,-37.5));inspect(...at(-23.4,-33));
       go(...at(-23.4,-33.8));go(...at(-23.4,-35.3));
-      go(...at(-40,-35.3));go(...at(-40,-24));inspect(...at(-36,-17.5));
+      go(...at(-40,-35.3));go(...at(-40,-24));inspect(...at(-38.4,-23.2));
+      if(!pair.every(o=>o.visible))throw Error("Visitors missing on approach");
+      inspect(...at(-36,-17.5));
       go(...at(-40,-17.5));inspect(...at(-36,-17.5));
       go(...at(-36.9,-17.5));
       if(Math.abs(b.y-47.2)>.04)throw Error('Missed landing');
@@ -67,6 +75,6 @@ async function check(page,quality){
     delete r.photo;
   }
   console.log(quality,result);
-  assert.ok(result.distance>(process.env.SOUTH?12:470)&&result.step<.22);
+  assert.ok(result.distance>(process.env.SOUTH?12:470)&&result.step<.14);
 }
 require('./drive-fixture.cjs')(process.env.SOUTH?'survey/925.71/-513.64/21/22/65/1.7':'bike/934.106/-632.219/0',[check]);

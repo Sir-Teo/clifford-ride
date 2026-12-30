@@ -53,7 +53,15 @@ export function parkingMouth({sign,plants,ground,solid,buf,lin},sheet,beam){
   sign('',470.9,28.285,-656,side,7.89,.22,{draw:limitBar,pixelsPerMetre:96});
   // Window garden on the turn. The folded backdrop draws back at the
   // right to expose a sculpted tree against the pale pebble bed.
-  beam(470.82,25.76,-649.69,1.04,.68,4.24,'#242325');
+  // The first angle shows a shadowed recess under the centre of
+  // the plinth. Return its two cheeks beneath a continuous lintel.
+  const plinth='#242325';
+  for(const [a,b] of [[-647.57,-649.03],[-650.24,-651.81]])
+    face(471.34,(a+b)/2,25.76,a-b,.68,plinth);
+  for(const z of [-647.57,-651.81])sheet([470.3,z],[471.34,z],25.76,26.44,plinth);
+  face(471.34,-649.635,26.18,1.21,.26,plinth);
+  face(471.1,-649.635,25.76,1.21,.42,'#110f0f');
+  for(const z of [-649.03,-650.24])sheet([471.34,z],[471.1,z],25.76,26.18,'#19181a');
   solid(470.82,-649.69,1.04,4.24);
   beam(470.84,26.44,-649.69,.97,.063,4.16,'#efe6ce');
   beam(470.85,30.05,-649.69,1.1,1.28,4.28,'#5a3e34');
@@ -61,9 +69,10 @@ export function parkingMouth({sign,plants,ground,solid,buf,lin},sheet,beam){
   sign('遇见湘',471.42,30.86,-649.59,side,3.9,.85,{fg:'#f8ebcd',glow:.72});
   sign('Yu   Jian   Xiang    地道湖南',471.49,30.22,-649.59,side,3.82,.31,{fg:'#fff9ef',glow:.55});
   face(470.63,-649.69,26.5,4.18,3.55,'#282725');
+  // A dark gap separates the narrower curtain beside the tree.
   for(let i=0;i<20;i++){
-    const z=-647.63-i*.13;
-    sheet([i%2?470.98:470.79,z],[i%2?470.79:470.98,z-.13],26.5,30.05,
+    const z=-647.63-i*.112-(i>=12?.36:0);
+    sheet([i%2?470.98:470.79,z],[i%2?470.79:470.98,z-.112],26.5,30.05,
       i%2?'#bdbab7':'#ece8e3');
   }
   for(const z of [-647.61,-649.21,-650.48,-651.76])
@@ -72,20 +81,31 @@ export function parkingMouth({sign,plants,ground,solid,buf,lin},sheet,beam){
   // the wall buffer so the seeded street planting and car colours stay fixed.
   const tree=buf('plain',471,-651),uv=[[0,0],[1,0],[1,1],[0,1]];
   const branch=(y,z,Y,Z,r)=>{
-    const p=(a,b,d)=>[471,a,b+d*r];
+    const across=Math.abs(Z-z)>Math.abs(Y-y);
+    const p=(a,b,d)=>across?[471,a-Math.sign(Z-z)*d*r,b]:[471,a,b+d*r];
     tree.quad(p(y,z,1),p(y,z,-1),p(Y,Z,-.65),p(Y,Z,.65),[1,0,0],uv,lin('#76503a'));
   };
   branch(26.5,-651.03,27.23,-651.19,.087);
   branch(27.18,-651.19,28.17,-650.98,.062);
-  for(const [z,y,r] of [[-650.53,27.06,.32],[-650.78,27.46,.26],[-651.29,27.85,.34],[-651,28.24,.47]]){
-    branch(y-.24,y<27.7?-651.16:-651.08,y,z,.046);
-    const p=(j,k,h)=>[471+.63*k*r*Math.cos(j),y+r*h,z-k*r*Math.sin(j)];
+  // The lower branch reaches across two rocks in the second view.
+  for(const [z,y,r,spread] of [[-650.49,27.04,.23,1.85],[-650.78,27.4,.26,1.1],[-651.29,27.85,.34,1],[-651,28.24,.47,1.16]]){
+    branch(y<27.2?27.13:y-.24,y<27.7?-651.16:-651.08,y,z,.046);
+    const p=(j,k,h)=>[471+.63*k*r*Math.cos(j),y+r*h,z-k*r*spread*Math.sin(j)];
     for(let j=0;j<6;j++){
       const a=j*Math.PI/3,b=a+Math.PI/3,h=j%2?.29:.17;
       tree.quad(p(a,.6,-.45),p(b,.6,-.45),p(b,1,.46-h),p(a,1,h),
         [Math.cos(a),0,-Math.sin(a)],uv,lin(j%2?'#64963b':'#4a7828'));
       tree.quad(p(a,1,h),p(b,1,.46-h),p(b,.03,.69),p(a,.03,.69),[0,1,0],uv,lin(j%2?'#719732':'#88ae43'));
     }
+  }
+  for(const [z,r] of [[-650.38,.13],[-650.77,.24]]){
+    const p=(i,k,h)=>[471.05+k*r*Math.cos(i*side+.43),26.5+r*h,z-k*r*1.12*Math.sin(i*side+.43)];
+    for(let i=0;i<4;i++){
+      const a=(i+.5)*side+.43;
+      tree.quad(p(i,1,0),p(i+1,1,0),p(i+1,.41,.77),p(i,.41,.77),
+        [Math.cos(a)*.8,.6,-Math.sin(a)*.8],uv,lin(i%2?'#c6b8a1':'#afa38e'));
+    }
+    tree.quad(p(0,.41,.77),p(1,.41,.77),p(2,.41,.77),p(3,.41,.77),[0,1,0],uv,lin('#e6d6bb'));
   }
   sign('TYGRIN',485.25,30.79,-655.38,-side,4.24,.9,{fg:'#f9f8ef',glow:.75});
   sign('家兴二街   11',485.14,27.56,-657.9,-side,1.18,.46,{fg:'#fff',bg:'#193985'});

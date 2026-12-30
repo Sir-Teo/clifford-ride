@@ -2,6 +2,7 @@
 // Local u increases towards the east end of the roof. v increases uphill
 // from the north forecourt. All plan points are metres unless packed.
 import * as T from './lib/three.module.min.js';
+import {grassShoulders,shoulderLift} from './mingjia-verges.js';
 import {wallSeed} from './architecture.js';
 
 const theta=21.3*Math.PI/180,C=Math.cos(theta),S=Math.sin(theta),name='祈福名家幼儿园';
@@ -49,11 +50,11 @@ const beds=[[-35,-37.84,-27.22,-36.9],[-19.6,-37.84,3.5,-36.9],
 export const mingjiaMap={
   decks:[fore,rect(entry-3,foot,entry+3,landing),...platforms.map(t=>rect(...t)),disc(40,-29,5.75)].map(map),
   courts:[map(court)],beds:beds.map(t=>map(rect(...t))),
-  trees:[[-41,-39],[-42.72,-29],[-42.72,-21],[-42.72,-12],[-39,-4],[-13,-41],
+  trees:[[-41,-39],[-42.84,-29],[-42.84,-21],[-42.84,-12],[-39,-4],[-13,-41],
     [-5,-41],[6,-41],[17,-40],[25,-39],[37,-40],[44,-21],[43,-11],
     [40,1],[36,18],[34,23],[31,31],[29,38],[-32,45],[-22,46],[-10,47],[13,47]].map(([u,v],i)=>{
     const [x,z]=point(u,v);
-    return {x,z,k:i%4?0:1,s:.76+.08*((i+1)%3)};
+    return {x,z,k:i%4?0:1,s:u===-42.84?.59:.76+.08*((i+1)%3)};
   })
 };
 export function mingjiaBlocked({x,z}){
@@ -70,6 +71,8 @@ function approach(u,v,ground){
   return g+w*Math.max(0,toe(ground)-g);
 }
 export function mingjiaLift(x,z,ground){
+  if(x>894&&x<899&&z> -541&&z< -533||x>920&&x<929&&z> -510&&z< -503)
+    return shoulderLift(x,z);
   if(x<895||x>1025||z< -638||z> -505)return 0;
   const [u,v]=local(x,z);
   if(v<foot&&v>=foot-4.4&&u>=-46.6&&u<=-19.3)return approach(u,v,ground)-ground(x,z);
@@ -138,7 +141,26 @@ function glazing(e,f,u,y,w,h,id,front=false){
 }
 function schoolName(e,f,q,y,t,w,h){
   const [x,Y,z]=f.pos(q,y,t);
-  e.sign(name,x,Y,z,f.ry,w,h,{fg:'#253856',fill:.83,glow:.18});
+  const upper=h>1;
+  // The round mark moves from beside the lower name to above the upper
+  // one. Its interior and the small line below the name are indistinct.
+  e.sign(name,x,Y,z,f.ry,w,h,{pixelsPerMetre:upper?74:98,glow:.18,draw(g,W,H){
+    g.clearRect(0,0,W,H);
+    g.scale(W/w,H/h);
+    const cx=upper?w/2:.49,cy=upper?.51:.42,r=upper?.405:.354;
+    g.strokeStyle='#294978';
+    g.lineWidth=.065;
+    for(const [radius,start,end] of [[r,0,Math.PI*2],[r*.57,.16,Math.PI-.16]]){
+      g.beginPath();
+      g.arc(cx,cy,radius,start,end);
+      g.stroke();
+    }
+    g.fillStyle='#1e2c43';
+    g.font='bold '+(upper?.765:.604)+'px sans-serif';
+    const left=upper?.27:1.02,span=w-left-.17;
+    for(let i=0;i<name.length;i++)g.fillText(name[i],left+span*(i+.5)/name.length,h-(upper?.63:.55));
+    g.fillRect(.2,h-.18,w-.37,.121);
+  }});
 }
 function entrance(e,f,base){
   const {slab,panel,pos,ry}=f;
@@ -166,7 +188,7 @@ function entrance(e,f,base){
   const [bx,,bz]=pos(bin,base,1.08);
   e.solid(bx,bz,.62,.48,ry);
   slab(q,base+2.85,.92,6.86,1.12,1.63,white);
-  schoolName(e,f,q,base+3.43,1.75,5.79,.76);
+  schoolName(e,f,q,base+3.43,1.75,6.02,.93);
   for(const y of [4.17,7.62]){
     slab(q,base+y,.38,6.64,2.87,.16,'#567685','foyer');
     for(let k=-5;k<=5;k++)panel(q+k*.64,base+y,.55,.066,2.87,white,'metal');
@@ -176,7 +198,7 @@ function entrance(e,f,base){
   for(let k=-4;k<=4;k+=2)
     e.box('metal',...pos(q+k*.64,base+4.23,.683),.562,.53,.024,'#728f98',ry,-.39);
   for(const y of [3.95,7.03,10.48])slab(q,base+y,.39,6.98,.16,.41,white);
-  schoolName(e,f,q,base+11.52,.355,6.29,.94);
+  schoolName(e,f,q,base+11.74,.355,6.29,1.99);
 }
 
 // A lavender ribbon ties the two upper storeys together. Dark horizontal
@@ -497,6 +519,7 @@ function plantings(e){
 }
 
 export function makeMingjia(env,site){
+  grassShoulders(env);
   const e=localTools(env);
   site.plan.forEach((b,i)=>school(e,b,i));
   terraces(e);
