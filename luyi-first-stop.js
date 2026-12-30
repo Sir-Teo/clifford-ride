@@ -84,12 +84,13 @@ function canopy(W){
     const X=x+1.698*dir;
     for(const side of [-1,1]){
       const Z=z+side*.638;
-      cyl('metal',X,y-.26,Z,.043,2.887,steel,9);
-      cyl('metal',X,y-.14,Z,.079,.243,frame,9);
+      const base=ground(X,Z)-.018;
+      cyl('metal',X,base,Z,.043,y+2.697-base,steel,8);
+      cyl('metal',X,base,Z,.079,.145,frame,8);
       solid(X,Z,.134,.134);
     }
     box('metal',X,y+1.123,z,.049,.037,1.315,steel);
-    box('metal',x,y+2.539,z+dir*.762,3.92,.108,.057,steel);
+    box('metal',x,y+2.539,z+dir*.712,3.92,.108,.131,steel);
   }
   const mesh=buf('metal',x,z),top=lin('#4c7971'),bottom=lin('#32504a'),silver=lin(steel);
   const roof=(a,d,h)=>[x+a,y+2.63+.286*(1-d*d/.58)+h,z+d];
@@ -110,14 +111,27 @@ function canopy(W){
     box('hedge',X,Y-.08,Z,.708,.66,.98,i%2?'#66843e':'#768f40',.247*Math.cos(.36*i));
     if(i<7)box('hedge',X,Y+.503,Z-.18,.635,.23,.48,i%2?'#b83459':'#b75075',.17);
   }
-  // Small notices in the metal case. No lettering is legible.
+  // The case faces the roundabout. Both views show a green sheet
+  // below a strip of pale papers and a purple-topped sheet at right.
   const X=x+2.72,Y=ground(X,z);
-  for(const side of [-1,1])cyl('metal',X+.692*side,Y-.118,z,.036,2.09,steel,9);
-  box('metal',X,Y+.76,z,1.47,1.235,.103,frame);
-  box('plain',X,Y+.815,z+.056,1.37,1.13,.012,'#8f7067');
-  for(const [u,v,w,h,c] of [[-.406,1.424,.445,.48,'#d1cfc1'],[.029,1.421,.39,.498,'#a9bacc'],
-    [.434,1.271,.34,.623,'#efd1b6'],[-.21,.883,.551,.508,'#b2c3a1'],[.247,.91,.309,.284,'#e0c8c4']])
-    box('plain',X+u,Y+v,z+.065,w,h,.009,c);
+  for(const side of [-1,1])cyl('metal',X+.692*side,Y-.118,z,.036,2.09,steel,8);
+  box('metal',X,Y+.84,z,1.47,1.155,.103,'#d4d3c6');
+
+  function card(a,b,w,h,c,d=.061){
+    const point=(u,v)=>[X+a+u,Y+b+v,z+d];
+    mesh.quad(point(0,0),point(w,0),point(w,h),point(0,h),[0,0,1],uv,lin(c));
+  }
+  card(-.66,.915,1.32,1.026,'#887566',.054);
+  card(-.63,1.3,.18,.62,'#cccbd2');
+  card(-.445,1.618,.324,.302,'#dcdbe0');
+  card(-.116,1.618,.302,.302,'#dad7d4');
+  card(-.206,1.122,.338,.488,'#bfd697');
+  card(.201,1.311,.407,.609,'#d0bfd1');
+  card(.201,1.755,.407,.165,'#895d83',.067);
+  for(let j=0;j<4;j++){
+    card(-.165,1.502-.079*j,j===2?.17:.249,j===1?.052:.021,'#678465',.067);
+    card(.235,1.667-.089*j,.326,.026,'#988392',.067);
+  }
   solid(X,z,1.47,.114);
   for(const x of [-115.16,-112.29,-109.24]){
     const z=31.83,y=ground(x,z)+lip(z);

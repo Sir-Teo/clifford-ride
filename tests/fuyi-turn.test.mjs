@@ -6,7 +6,7 @@ import * as W from '../world.js';
 import {seg} from '../navigation.js';
 import {parkingHeights} from '../parking-pose.js';
 import {zebraCrossings,warningStrip} from '../tactile.js';
-import {northZebra,turnParking,stripedPosts,turnLift,parallelLift,turnPaving,turnStations} from '../fuyi-turn.js';
+import {northZebra,turnParking,stripedPosts,turnLift,parallelLift,turnPaving,turnStations,turnFurniture} from '../fuyi-turn.js';
 import {westZebra} from '../qingyi-west.js';
 
 W.setData(data);
@@ -88,4 +88,25 @@ for(const compact of [true,false])test('the wheels touch both the lane and fitte
     assert.equal(lift,i%4<2?0:.148);
     assert.ok(Math.abs(y-W.ground(X[i],Z[i])-(lift||.15))<.021);
   }
+});
+
+test('three portable posts keep four coloured bands, a cross on the foot and the surveyed lean',()=>{
+  const boxes=[],beams=[],solids=[];
+  turnFurniture({ground:()=>0,V:(...p)=>new T.Vector3(...p),buf:()=>({quad(){}}),
+    box:(...a)=>boxes.push(a),beam:(...a)=>beams.push(a),solid:(...p)=>solids.push(p),cyl(){}});
+  const ink='#262829',gold='#e6b83e';
+  for(const [j,[x,z,lean]] of stripedPosts.entries()){
+    assert.deepEqual(solids[j],[x,z,.286,.286]);
+    const [foot,a,b]=boxes.slice(j*3,j*3+3);
+    assert.equal(foot[7],ink);
+    assert.ok(a[7]===gold&&a[6]>foot[6]&&a[4]<foot[4]);
+    assert.ok(b[7]===gold&&b[4]>foot[4]&&b[6]<foot[6]);
+    const bands=beams.slice(j*4,j*4+4);
+    assert.deepEqual(bands.map(row=>row[5]),[gold,ink,gold,ink]);
+    for(let i=1;i<4;i++)assert.ok(bands[i-1][2].equals(bands[i][1]));
+    const delta=bands.at(-1)[2].clone().sub(bands[0][1]);
+    assert.ok(delta.distanceTo(new T.Vector3(.725*lean,.725,-.725*lean*.72))<1e-8);
+  }
+  // Two lamp boxes and an arm follow the three seven-piece bollards.
+  assert.equal(boxes.length+beams.length,24);
 });

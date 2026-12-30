@@ -98,46 +98,52 @@ function planting({ground,buf,walls},a,b){
 // Draw in the existing metal batch instead of allocating sign textures.
 function marker({ground,buf,lin,cyl,solid},a){
   const [x,z]=point(35.36,a),y=ground(x,z),B=buf('metal',x,z);
-  const c=Math.cos(a),s=Math.sin(a),blue=lin('#16519b'),white=lin('#f6f5e9');
+  const c=Math.cos(a),s=Math.sin(a),blue=lin('#123e89'),white=lin('#f6f5e9');
   const vertex=(u,v,d,color,f=1)=>B.v(x+s*u+c*d,y+v,z-c*u+s*d,c*f,0,s*f,0,0,...color);
   const quad=(p,q,r,t,d,color)=>{
     const i=vertex(...p,d,color);
     for(const v of [q,r,t])vertex(...v,d,color);
     B.tri(i,i+1,i+2);B.tri(i,i+2,i+3);
   };
-  cyl('metal',x,y-.07,z,.036,2.39,'#343c39',7);
+  cyl('metal',x,y-.07,z,.031,2.56,'#343c39',7);
   solid(x,z,.09,.09);
-  const polar=(r,t)=>[r*Math.cos(t),2.35+r*Math.sin(t)];
+  const centre=2.52,polar=(r,t)=>[r*Math.cos(t),centre+r*Math.sin(t)];
   for(const f of [-1,1]){
-    const color=f===1?blue:lin('#7e8984'),d=.052*f;
-    const k=vertex(0,2.35,d,color,f);
+    const color=f===1?blue:lin('#7e8984'),d=f===1?.036:.025;
+    const k=vertex(0,centre,d,color,f);
     for(let i=0;i<=24;i++){
       const j=vertex(...polar(.426,i*tau/24),d,color,f);
       if(i)f>0?B.tri(k,j-1,j):B.tri(k,j,j-1);
     }
   }
   for(let i=0;i<3;i++){
-    const t=i*tau/3;
-    for(let j=0;j<4;j++){
-      const p=t+.33*j,q=p+.33;
-      quad(polar(.217,p),polar(.29,p),polar(.29,q),polar(.217,q),.06,white);
+    // Open chevrons at the ends of the arcs. The upper arrow points left.
+    const t=i*tau/3+1.94;
+    for(let j=0;j<3;j++){
+      const p=t-1.125+.375*j,q=p+.375;
+      quad(polar(.232,p),polar(.298,p),polar(.298,q),polar(.232,q),.044,white);
     }
-    const k=vertex(...polar(.127,t+1.25),.06,white);
-    vertex(...polar(.36,t+1.25),.06,white);vertex(...polar(.258,t+1.91),.06,white);
-    B.tri(k,k+1,k+2);
+    const tip=(r,h)=>[r*Math.cos(t)-h*Math.sin(t),centre+r*Math.sin(t)+h*Math.cos(t)];
+    const nose=tip(.265,.096),notch=tip(.265,.011);
+    for(const side of [-1,1]){
+      const outer=tip(.265+side*.107,-.032),inner=tip(.265+side*.067,-.071);
+      if(side<0)quad(nose,outer,inner,notch,.044,white);
+      else quad(nose,notch,inner,outer,.044,white);
+    }
   }
-  for(const h of [.08,1.16])
-    cyl('metal',x+s*h,y-.04,z-c*h,.022,.58,'#343c39',6);
+  // Two narrow feet, with the board just clear of the round sign's pole.
+  for(const h of [.14,1.05])
+    cyl('metal',x+s*h,y-.04,z-c*h,.016,.64,'#343c39',6);
   const back=lin('#767e77');
-  const k=vertex(0,.38,.044,back,-1);
-  for(const v of [[0,.8],[1.24,.8],[1.24,.38]])vertex(...v,.044,back,-1);
+  const k=vertex(.06,.54,.011,back,-1);
+  for(const v of [[.06,.9],[1.13,.9],[1.13,.54]])vertex(...v,.011,back,-1);
   B.tri(k,k+1,k+2);B.tri(k,k+2,k+3);
-  quad([0,.38],[1.24,.38],[1.24,.8],[0,.8],.055,blue);
+  quad([.06,.54],[1.13,.54],[1.13,.9],[.06,.9],.021,blue);
   for(let i=0;i<5;i++){
-    const u=.015+i*.24;
-    for(const [v,w,k] of [[.39,.59,.12],[.59,.79,-.12]]){
-      const h=u+(k<0?.12:0);
-      quad([h,v],[h+.1,v],[h+.1+k,w],[h+k,w],.063,white);
+    const u=.084+i*.206;
+    for(const [v,w,k] of [[.55,.72,.1],[.72,.89,-.1]]){
+      const h=u+(k<0?.1:0);
+      quad([h,v],[h+.1,v],[h+.1+k,w],[h+k,w],.029,white);
     }
   }
 }

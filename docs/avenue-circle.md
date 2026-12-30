@@ -15,3 +15,11 @@ The 48 palms, 17 m pool radius, two paths, four marker assemblies and camera pos
 ## Checking the crossing
 
 [Geometry tests](../tests/avenue-circle.test.mjs) check lamp clearances, the level water surface and the closed rim. [The browser test](../tests/estate-circle.cjs) walks the 63.8 m return from the east side to the water, gets into a car on 119 and drives a complete lap with steering and throttle. It disables moving traffic for a repeatable check of fixed obstacles. Both rendering profiles use the same palm instances, solid beds and pool material.
+
+## The chevron board beside the pole
+
+[Stand on the eastern approach](../index.html#survey/-96/91.37/270/0/32/1.56). The [upper frame](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800011705030948177939B&from=PC) and [left edge](https://mapsv0.bdimg.com/?qt=pdata&pos=3_7&z=5&sid=09004800011705030948177939B&from=PC) show three curved arrows with open tips. In the [lower frame](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030948177939B&from=PC) the five white chevrons sit on two thin feet clear of the dark pole. The board spans about 165 pixels against a disc about 130 pixels wide. The [oblique view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_10&z=5&sid=09004800011705030948132659B&from=PC) from farther south shows the raised island edge. Both panoramas date to 3 May 2017.
+
+The model keeps the existing pole positions. Board dimensions of 1.07 × 0.36 m, its height above the curb and the use of the same design at all four approaches are estimates. The signs reuse the metal batch and add twelve source triangles in total. The module grew by 176 bytes gzipped. Both profiles completed the 63.8 m return walk and driving lap.
+
+With the old and new modules loaded against the same scene, the linked view went from 2,736,593 to 2,736,605 submitted triangles at 643 calls in desktop Chromium and from 1,705,717 to 1,705,729 at 579 calls in compact WebKit.

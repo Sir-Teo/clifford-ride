@@ -70,8 +70,11 @@ export function turnFurniture(W){
   for(const [x,z,lean] of stripedPosts){
     const y=ground(x,z)+.149,p=h=>V(x+h*lean,y+.086+h,z-h*lean*.72);
     box('metal',x,y,z,.286,.093,.286,ink);
-    box('metal',x,y+.003,z,.081,.094,.288,gold);
-    for(let i=0;i<5;i++)beam('metal',p(i*.145),p((i+1)*.145),.079,.079,i%2?gold:ink);
+    // Gold wraps both faces of the foot. Four bands start yellow at
+    // the base and finish with the shorter black cap in the east view.
+    box('metal',x,y+.003,z,.081,.094,.29,gold);
+    box('metal',x,y+.002,z,.29,.093,.081,gold);
+    for(let i=0;i<4;i++)beam('metal',p(i*.19),p(i===3?.725:(i+1)*.19),.079,.079,i%2?ink:gold);
     solid(x,z,.286,.286);
   }
   // Slender light standard behind the clipped outside hedge.

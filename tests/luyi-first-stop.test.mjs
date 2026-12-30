@@ -40,7 +40,19 @@ test('the arch, five notices, landing and three weighted posts sit inside the es
     assert.ok(Number.isFinite(y)&&W.inside(estate,x,z));
   }
   for(const [,x,y,z] of boxes)assert.ok(Number.isFinite(y)&&W.inside(estate,x,z));
-  assert.equal(boxes.filter(a=>a[0]==='plain'&&a[6]===.009).length,5);
+  // Printed faces and the cork backing share the roof batch.
+  const b=mesh.metal,front=[];
+  for(let i=0;i<b.nv;i++){
+    const [x,y,z]=b.P.subarray(3*i,3*i+3);
+    if(x> -108.71&&x< -107.31&&z>28.49&&z<28.51)front.push([x,y,z]);
+  }
+  assert.equal(front.length,15*4);
+  const [[left,low,back],,[right,high]]=front;
+  const paper=front.filter(([,,z])=>Math.abs(z-28.501)<.0001);
+  assert.equal(paper.length,5*4);
+  for(const [x,y,z] of front.slice(4)){
+    assert.ok(x>left&&x<right&&y>low&&y<high&&z>back);
+  }
   assert.equal(posts.filter(a=>a[2]===.134).length,4);
   const bollards=posts.filter(a=>a[2]===.369);
   assert.equal(bollards.length,3);
@@ -86,5 +98,18 @@ test('the two apron cars keep the bends and entrance clear with all eight wheels
       const [x,z]=W.at(roads[585],d);
       assert.ok(Math.hypot(x-q.x,z-q.z)>3.96);
     }
+  }
+});
+
+
+test('the four upright posts reach the curved roof and the sleeves meet the grass',()=>{
+  const shafts=boxes.filter(a=>a[0]==='metal'&&a[4]===.043);
+  assert.equal(shafts.length,4);
+  const y=W.ground(-110.73,28.44)+.121;
+  for(const [,x,bottom,z,,h] of shafts){
+    const top=y+2.63+.286*(1-(z-28.44)**2/.58);
+    assert.ok(bottom+h>top-.04&&bottom+h<top);
+    const sleeve=boxes.find(a=>a[1]===x&&a[3]===z&&a[4]===.079);
+    assert.ok(sleeve[2]<W.ground(x,z)&&sleeve[2]+sleeve[5]>W.ground(x,z));
   }
 });

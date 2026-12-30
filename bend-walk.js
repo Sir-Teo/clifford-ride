@@ -20,14 +20,23 @@ export function bendWalk(i,d,side){
 }
 
 // The outer pavement meets each avenue before the vehicle centrelines
-// intersect. Ring station, avenue, avenue station and outward direction.
-const palm=[[19.64,7,610.13,-1],[138.04,18,9.2,1],[162.58,17,707.38,-1],[281.83,8,7.9,1]];
-const main=[[71.03,7,.05,1],[109.84,8,616.33,-1]];
+// intersect. Ring station, road, road station, outward direction and side.
+// The north walk on 绿怡南路 and south walk on western 鸿福路 reverse
+// the station direction when turning onto or off the outer ring.
+const palm=[
+  [19.64,7,610.13,-1],[72.28,6,516.85,-1,-1],[81.03,6,517.22,-1],
+  [138.04,18,9.2,1],[162.58,17,707.38,-1],
+  [215.97,4,9.88,1],[225.87,4,9.58,1,-1],[281.83,8,7.9,1]
+];
+const main=[
+  [47.45,67,6.18,1],[56.26,67,5.18,1,-1],
+  [71.03,7,.05,1],[109.84,8,616.33,-1],
+  [130.08,569,4.03,1],[140.48,569,6.38,1,-1]
+];
 const arms=[];
 for(const [ring,links] of [[119,palm],[120,main]]){
-  for(const [d,arm,target,out] of links){
-    const ends=arms[arm]??=[];
-    ends[out<0?1:0]={ring,d,target};
+  for(const [d,arm,target,out,side=1] of links){
+    (arms[arm]??=[]).push({ring,d,target,out,side});
   }
 }
 
@@ -36,18 +45,21 @@ export function advanceBend(o,step,roads,random){
   if(i===119||i===120){
     // The inner walk has no direct exits across moving traffic.
     if(o.side===1&&!o.plan){
-      for(const [d,arm,target,out] of i===119?palm:main){
-        if(dir!==out||(d-o.d)*dir<=0||(next-d)*dir<0||random()>=.2)continue;
-        o.r=roads[arm];o.d=target;
+      for(const [d,arm,target,out,side=1] of i===119?palm:main){
+        if(dir!==out*side||(d-o.d)*dir<=0||(next-d)*dir<0||random()>=.2)continue;
+        o.r=roads[arm];o.d=target;o.side=side;o.dir=out;
         return true;
       }
     }
     o.d=next<0?next+o.r.len:next>=o.r.len?next-o.r.len:next;
     return true;
   }
-  const link=arms[i]?.[dir>0?1:0];
-  if(!link||o.plan||(next-link.target)*dir<0)return false;
-  o.r=roads[link.ring];
-  o.d=link.d;o.side=1;
-  return true;
+  const ends=arms[i];
+  if(!ends||o.plan)return false;
+  for(const link of ends){
+    if(dir!==-link.out||o.side!==link.side||(next-link.target)*dir<0)continue;
+    o.r=roads[link.ring];o.d=link.d;o.side=1;o.dir=dir*link.side;
+    return true;
+  }
+  return false;
 }

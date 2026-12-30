@@ -44,3 +44,26 @@ test('the inner pavement and a planned crossing do not take the avenue exit',()=
     assert.equal(o.r.i,side<0||plan?119:7);
   }
 });
+
+for(const [ring,arm,out,stations] of [
+  [119,4,1,[[225.87,9.58],[215.97,9.88]]],
+  [119,6,-1,[[72.28,516.85],[81.03,517.22]]],
+  [120,67,1,[[56.26,5.18],[47.45,6.18]]],
+  [120,569,1,[[140.48,6.38],[130.08,4.03]]]
+])test('road '+arm+' turns both ways at its own pavement and respects a crossing plan',()=>{
+  for(const side of [-1,1]){
+    const [d,t]=stations[side<0?0:1];
+    const o={r:W.roads[arm],d:t+out*.025,side,dir:-out,plan:{}};
+    assert.equal(advanceBend(o,.05,W.roads,()=>0),false);
+    o.plan=null;
+    assert.ok(advanceBend(o,.05,W.roads,()=>0));
+    assert.deepEqual([o.r.i,o.d,o.side,o.dir],[ring,d,1,-out*side]);
+    o.dir*=-1;
+    o.d-=.025*o.dir;
+    const through={...o};
+    assert.ok(advanceBend(through,.05,W.roads,()=>1));
+    assert.equal(through.r.i,ring);
+    assert.ok(advanceBend(o,.05,W.roads,()=>0));
+    assert.deepEqual([o.r.i,o.d,o.side,o.dir],[arm,t,side,out]);
+  }
+});

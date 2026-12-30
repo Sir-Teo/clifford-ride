@@ -964,6 +964,12 @@ At [the gallery looking across the water](../index.html#survey/551/854/336/5/71/
 
 ## 祈福大道 and western gardens
 
-* [Six pavement connections](bend-walk.md) link the two traffic islands to the divided avenue. Both profiles passed 52 pedestrian trips, a driving lap and five departures. Separate east and west turns onto 绿怡南路 remain to be fitted. The pedestrian clearance sweep now covers 69 roads.
+* [Six pavement connections](bend-walk.md) link the two traffic islands to the divided avenue. Both profiles passed 52 pedestrian trips, a driving lap and five departures. The pedestrian clearance sweep now covers 69 roads.
 * The [康怡居 pool shelter](kangyi-pool.md#north-fence-shelter) has a tiled roof and a high plaque. The [康怡雅园 cabin](kornville-island.md#cabin-beside-path-475) has paired panes and clipped panels. The widths and unreadable plaque markings are approximate.
 * Along [海晴居 drive 457](haiqing-end-gardens.md#separated-pier-caps-and-drain-slots), separated pier bands and fitted drain slots keep the garden details visible. Both profiles tested twelve departures on 457. The packed app script grew 746 bytes gzipped from 24f5910, with no new texture downloads.
+
+## 绿怡南路 and 鸿福路
+
+* Eight more [pedestrian turns](bend-walk.md) connect the north and south pavements on both sides of each ring. Desktop Chromium and mobile WebKit each passed 68 crowd trips and 653.21 m of player walking. The paths are fitted to the existing road model.
+* The [palm island](avenue-circle.md) has open chevrons on grounded poles. The [福怡路 corner](fuyi-turn.md) has three revised striped bollards. The [绿怡一街 shelter](luyi-first-stop.md) has posts that meet the roof and five flat notices. The packed app script grew 348 bytes gzipped from 309c19e without adding texture downloads.
+* Check the remaining side lanes at 蝶舞十街, 湖景二十五街, 湖景二十六街 and 绿怡一街 for accessible pavement links within Clifford. The two outbound roads are outside this pass.
