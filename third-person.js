@@ -44,13 +44,15 @@ export function stickAxes(x,y){
   return {a:a*k,b:b*k};
 }
 
-export function followCamera(clear){
+export function followCamera(clear,cacheKey){
   let reach=0,heading,tilt=0,sprint=0,enclosure,play;
+  let lastX=NaN,lastY=NaN,lastZ=NaN,lastDx=NaN,lastDy=NaN,lastDz=NaN,lastLen=-1,lastIn=null,lastKey,cachedLimit=0;
   function reset(h){
     heading=h;
     reach=Infinity;
     tilt=sprint=0;
     play=enclosure=undefined;
+    lastLen=-1;
   }
   function follow(body,dt,travel,indoor,look,aspect,zoom,framing=0,calm=false,football=0,shoulderScale=1){
     const {x,y,z,h}=body;
@@ -90,11 +92,18 @@ export function followCamera(clear){
     const dy=-Math.sin(pitch),anchor=y+target;
     // Shorten instantly at walls, release with damping. In a narrow
     // corner crossfade to an unobstructed eye-height view.
-    let limit=length;
-    for(let t=.09;t<length+.12;t+=.09){
-      if(!clear(x+dx*t,z+dz*t,anchor+t*dy)){
-        limit=Math.max(0,t-.18);break;
+    let limit;
+    const state=cacheKey?cacheKey():undefined;
+    if(cacheKey&&state===lastKey&&x===lastX&&anchor===lastY&&z===lastZ&&dx===lastDx&&dy===lastDy&&dz===lastDz&&length===lastLen&&indoor===lastIn){
+      limit=cachedLimit;
+    }else{
+      limit=length;
+      for(let t=.09;t<length+.12;t+=.09){
+        if(!clear(x+dx*t,z+dz*t,anchor+t*dy)){
+          limit=Math.max(0,t-.18);break;
+        }
       }
+      if(cacheKey){lastKey=state;lastX=x;lastY=anchor;lastZ=z;lastDx=dx;lastDy=dy;lastDz=dz;lastLen=length;lastIn=indoor;cachedLimit=limit}
     }
     reach=reach>=limit?limit:reach+(limit-reach)*(1-Math.exp(-dt*6));
     // A neighbour in the next bay can shorten the arm just as much

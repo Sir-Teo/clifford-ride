@@ -86,9 +86,13 @@ export function closeDetails(tight=false){
     }
     tiles.clear();
   }
+  let lastX=NaN,lastY=NaN,lastZ=NaN,lastLimit=-1;
   function update(camera,range){
     // A telephoto inspection view still resolves trim from farther away.
     const limit=range*Math.max(1,camera.projectionMatrix.elements[5]/1.7);
+    const {x,y,z}=camera.position;
+    if(limit===lastLimit&&(x-lastX)**2+(y-lastY)**2+(z-lastZ)**2<.0625)return;
+    lastX=x;lastY=y;lastZ=z;lastLimit=limit;
     for(const {m,bounds} of visible)m.visible=bounds.distanceToPoint(camera.position)<limit;
   }
   return {batch,box,flush,update};

@@ -42,25 +42,27 @@ export function bakeStreetLights(lenses,box,width=2048){
 
 // Fade each real light out before another one takes its slot. Only consider
 // lights within 34 m. The fifth closest lens defines the cutoff in a cluster.
+const emptyLamps=[];
 export function localLights(lenses,ground){
   const grid=spatialHash(40);
   for(const {x,z,h=height} of lenses){
     grid.put(x-34,z-34,x+34,z+34,{x,z,y:ground(x,z)+h,gain:Math.min(1,h*h/(height*height))});
   }
+  const candidates=[];
   return (x,z,lights)=>{
-    const candidates=[];
-    for(const p of grid.get(x,z)){
+    candidates.length=0;
+    for(const p of grid.get(x,z,emptyLamps)){
       const d=Math.hypot(p.x-x,p.z-z);
       if(d<34)candidates.push({p,d});
     }
     candidates.sort((a,b)=>a.d-b.d);
     const cutoff=candidates[lights.length]?.d??34;
-    lights.forEach((light,i)=>{
-      const c=candidates[i];
-      if(!c){light.intensity=0;return}
+    for(let i=0;i<lights.length;i++){
+      const light=lights[i],c=candidates[i];
+      if(!c){light.intensity=0;continue}
       light.position.set(c.p.x,c.p.y,c.p.z);
       light.intensity=32*c.p.gain*smooth((cutoff-c.d)/Math.max(.01,cutoff*.38));
-    });
+    }
   };
 }
 
@@ -111,12 +113,18 @@ export function streetLighting(lamps,box,ground,mats,lights,fixtures=[]){
     mat.customProgramCacheKey=()=>key+'-street-light';
   }
   const update=localLights(lenses,ground);
+  let lastX=NaN,lastZ=NaN,lastAir=null;
   return {
     traffic:traffic.update,
     setLevel(level){strength.value=level*1.75},
     update(x,z,air){
-      if(air){for(const l of lights)l.intensity=0}
-      else update(x,z,lights);
+      if(air){
+        if(lastAir!==true){lastAir=true;lastX=NaN;for(const l of lights)l.intensity=0}
+        return;
+      }
+      if(lastAir===false&&(x-lastX)**2+(z-lastZ)**2<.0625)return;
+      lastAir=false;lastX=x;lastZ=z;
+      update(x,z,lights);
     }
   };
 }

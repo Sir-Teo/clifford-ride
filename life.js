@@ -526,6 +526,14 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         const stride=(o.gait?.stride??o.who.step)*o.S;
         o.gone=(o.gone??o.i*.31)+g/stride;
       }
+      if(view&&!o.rider){
+        const r0=bounds.radius;
+        bounds.radius=r0+3;
+        bounds.center.set(o.x,ground(o.x,o.z)+1.5,o.z);
+        const maybe=view.intersectsSphere(bounds);
+        bounds.radius=r0;
+        if(!maybe)continue;
+      }
       const y=surf(o.x,o.z);
       if(view)bounds.center.set(o.x,y+1,o.z);
       const visible=!view||view.intersectsSphere(bounds);
@@ -581,8 +589,17 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         px+=offset*c;
         pz-=offset*s;
       }else o.side=0;
+      const cached=(!path.speed?o.ground:null)??path.height??(path.lift!=null?ground(px,pz)+path.lift:path.deck?o.deck:null);
+      if(view&&cached==null){
+        const r0=bounds.radius;
+        bounds.radius=r0+3;
+        bounds.center.set(px,ground(px,pz)+1.5,pz);
+        const maybe=view.intersectsSphere(bounds);
+        bounds.radius=r0;
+        if(!maybe)continue;
+      }
       // Stationary residents never sidestep and stand on fixed paving.
-      const y=(!path.speed?o.ground:null)??path.height??(path.lift!=null?ground(px,pz)+path.lift:path.deck?o.deck:surf(px,pz));
+      const y=cached??surf(px,pz);
       o.ground=y;
       if(view){
         bounds.center.set(px,y+1,pz);

@@ -4,13 +4,17 @@ import {fetchAsset} from './loading.js';
 import {seg} from './navigation.js';
 
 const unit=n=>Math.max(0,Math.min(1,n));
+const emptyThings=[],seenTrunks=new Set();
 function shore(x,z,waters){
   let distance=31,dx=0,dz=0;
   for(const {b:[west,east,north,south],o,h} of waters){
     if(x<west-31||x>east+31||z<north-31||z>south+31)continue;
-    for(const p of [o,...h]){
+    for(let r=-1;r<h.length;r++){
+      const p=r<0?o:h[r];
       for(let i=0,j=p.length-1;i<p.length;j=i++){
-        const [d,u,v]=seg(x,z,p[j],p[i]);
+        const a=p[j],b=p[i],vx=b[0]-a[0],vz=b[1]-a[1],len2=vx*vx+vz*vz;
+        const t=len2>0?unit(((x-a[0])*vx+(z-a[1])*vz)/len2):0;
+        const u=a[0]+vx*t,v=a[1]+vz*t,d=Math.hypot(x-u,z-v);
         if(d<distance){distance=d;dx=u-x;dz=v-z}
       }
     }
@@ -21,12 +25,12 @@ function shore(x,z,waters){
 // The 8 m collision hash repeats some trunks in adjacent cells.
 // Count each one once, with a taper to avoid steps between tree rows.
 function shelter(x,z,things){
-  const seen=new Set();
+  seenTrunks.clear();
   let shade=0;
   for(let i=-16;i<=16;i+=8)for(let j=-16;j<=16;j+=8){
-    for(const t of things.get(x+i,z+j)){
-      if(t.k>1||seen.has(t))continue;
-      seen.add(t);
+    for(const t of things.get(x+i,z+j,emptyThings)){
+      if(t.k>1||seenTrunks.has(t))continue;
+      seenTrunks.add(t);
       const d=Math.hypot(t.x-x,t.z-z);
       shade+=unit((17-d)/12)*(t.k===1?.55:1);
     }

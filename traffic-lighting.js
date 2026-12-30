@@ -94,11 +94,12 @@ export function trafficLighting(){
       const {f,d}=candidates[i],dx=Math.sin(f.h),dz=Math.cos(f.h);
       const {nose,tail,offset}=f.bus?bus:dimensions?.[f.k]??car;
       const X=f.x+dx*nose,Z=f.z+dz*nose;
-      const limit=v=>level?beamLimit(X+dz*v,Z-dx*v,dx,dz,f,fleet,things,walls):0;
+      const rLim=level?beamLimit(X-dz*offset,Z+dx*offset,dx,dz,f,fleet,things,walls):0;
+      const lLim=level?beamLimit(X+dz*offset,Z-dx*offset,dx,dz,f,fleet,things,walls):0;
       const fade=Math.min(1,(cutoff-d)/Math.max(.25,cutoff*.24));
       axes[i].set(f.x,f.z,dx,dz);
       shape[i].set(nose,tail,offset,f.parked?0:level*fade*fade*(3-2*fade));
-      reach[i].set(limit(-offset),limit(offset),f.braking>0?1:.12,f.flash||0);
+      reach[i].set(rLim,lLim,f.braking>0?1:.12,f.flash||0);
       const a=f.axles;
       const shade=contact?Math.max(0,Math.min(1,(42-d)/10,fade*2)):0;
       wheels[i].set(a?.front??1.35,a?.rear??1.35,a?.half??.8,shade);
@@ -124,6 +125,8 @@ vec3 trafficSpill(vec2 p,inout float light){
   for(int i=0;i<beamCount;i++){
     vec4 axis=beamAxes[i],size=beamShape[i],reach=beamReach[i];
     vec2 delta=p-axis.xy;
+    float maxRange=size.w>0.?40.:6.5;
+    if(abs(delta.x)>maxRange||abs(delta.y)>maxRange)continue;
     float along=dot(delta,axis.zw);
     float side=dot(delta,vec2(axis.w,-axis.z));
     // Underbody shade and four tyre contacts share the same coordinate
