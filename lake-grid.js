@@ -29,7 +29,19 @@ export function westBayLift(x,z){
   return rise(u,z);
 }
 
-export function westBays({ground,buf,lin,mats,walls}){
+export function westBays({ground,buf,lin,mats,walls,drawDrain,roadY}){
+  // South from the middle bays, the west lid comes first. The single
+  // slot grate sits across from the opening after the second palm bed.
+  const road=(u,z)=>{
+    const x=edge(z)+u;
+    return [x,ground(x,z)+roadY(5)+.012,z];
+  };
+  drawDrain(buf('kerb',233.5,808),(u,v)=>road(-9+v,808-u));
+  for(const [u,z] of [[-5.58,806.15],[-3.19,807.9]]){
+    const uv=[[0,0],[0,1],[1,1],[1,0]];
+    buf('laneIron',237,z).quad(...uv.map(([x,y])=>road(u+.86*(x-.5),z+.86*(y-.5))),
+      [0,1,0],uv,[1,1,1]);
+  }
   if(mats)mats.shanPaver??=grassBlock();
   const grey=lin('#bfd6ed'),stone=lin('#cec8b9');
   const at=(u,z,h=0)=>{
@@ -84,7 +96,8 @@ export function westBays({ground,buf,lin,mats,walls}){
   for(const [a,n] of rows){
     for(let i=0;i<n;i++)strip(-.01,rear,a+i*3.5,a+(i+1)*3.5,'shanPaver',[.85,.85,.85]);
   }
-  const stops=[777.55,780,784,787.5,791,794.5,797.5,801,804.5,807.5,811,814.5,818.1,820.25];
+  // Skip three stall divides where both rear edges are straight in grade.
+  const stops=[777.55,780,784,791,794.5,797.5,804.5,807.5,814.5,818.1,820.25];
   for(let i=1;i<stops.length;i++){
     const a=stops[i-1],b=stops[i];
     strip(rear,end,a,b,'pave',grey);

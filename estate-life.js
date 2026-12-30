@@ -41,6 +41,7 @@ export function estateWalkers(D,colour){
     add('seventh',wait(-122.71,-99.91,Math.PI+.46),'#e9d294',.99,true);
     if(D.cuiyiStop)add('twelfth',wait(-122.82,-294.12,-1.13),'#ac5052',.96);
   }
+  if(D?.office)add('convention',{...circuit(689.6,-912.65,16,.27,1.08,4),eastWest:true,day:true,dodge:.14},'#43758c',.98);
   const lake=D?.water?.some(w=>w[3]==='祈福湖');
   if(lake){
     // Plaza axis from the jetty to 环湖南路. Stagger the pair and leave

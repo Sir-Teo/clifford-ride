@@ -1,0 +1,9 @@
+# Walking along 绿怡南路
+
+Road 6 runs east past the [school field](fuyi-school.md), the [福怡路 junction](fuyi-turn.md), [青怡居 parking bays](qingyi-verge.md) and the [west approach to the lawn roundabout](qingyi-south.md). Distances in [the two walking profiles](../luyi-west-walk.js) follow its game centreline in metres.
+
+The 3 May 2017 Baidu panorama at the junction shows a [white saloon on the yellow strip](https://mapsv0.bdimg.com/?qt=pdata&pos=2_0&z=4&sid=09004800011705030958292499B&from=PC). The [adjacent panel](https://mapsv0.bdimg.com/?qt=pdata&pos=2_1&z=4&sid=09004800011705030958292499B&from=PC) shows a blue car with its nose near the signposts. Farther east [exposed roots and a drain](https://mapsv0.bdimg.com/?qt=pdata&pos=2_0&z=4&sid=09004800011705030958078929B&from=PC) sit at the back of the bays, between a [black car](https://mapsv0.bdimg.com/?qt=pdata&pos=2_7&z=4&sid=09004800011705030958078929B&from=PC) and a [silver wagon](https://mapsv0.bdimg.com/?qt=pdata&pos=2_1&z=4&sid=09004800011705030958078929B&from=PC).
+
+Walkers use the field-side pavement, move around the parked cars by the junction, then follow the concrete along the open ends of the bays. The opposite side stays on its wider setback about 84 m longer. Both sides widen again near the crossing. The walking lines and the small stagger for conversations are estimates fitted to the game geometry. Parking occupancy today and continuity of any path behind the cars are uncertain.
+
+[The route test](../tests/luyi-west-walk.test.mjs) checks both members of a pair every 10 cm. A local sweep from 5 m inside each end in both directions checked individual walkers and conversation pairs against static obstacles and 32 cm foot clearance. Chromium full and mobile WebKit compact each passed 62,076 position checks with the player across the road.

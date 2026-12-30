@@ -1,3 +1,6 @@
+import {officeWalk} from './office-walk.js';
+import {channelWalk} from './channel-walk.js';
+import {luyiWestWalk} from './luyi-west-walk.js';
 import {academyWalk} from './academy-footway.js';
 import {northAvenueWalk} from './north-avenue-walk.js';
 import {southAvenueWalk} from './south-avenue-walk.js';
@@ -328,7 +331,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       // The median parking rows cannot carry through pedestrians.
       if(!o.rider&&!o.cross&&!o.plan){
         const id=o.r.i;
-        if(id===120||id===7||id===8||id===17||id===18||id===568)o.side=1;
+        if(id===120||id===7||id===8||id===17||id===18||id===568||id===722||id===333||id===724)o.side=1;
       }
       const inner=tianhu&&!o.rider&&o.r.i===687&&!o.cross&&!o.plan;
       if(inner)o.side=-1;
@@ -343,6 +346,9 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const lane=hillside?hillWalk(o.d,o.dir):inner?insidePoint(tianhu,o.d,o.dir):split?.(o.r,o.d,o.dir,o.rider?o.dir:o.side,!o.rider);
       const tx=lane?lane[2]:a[2]*o.dir,tz=lane?lane[3]:a[3]*o.dir,sd=o.rider?1:o.side*o.dir;
       const footway=!o.rider&&!o.cross&&!o.plan&&(
+        (o.r.i===457||o.r.i===458)&&channelWalk(o.r.i,o.d,o.side)||
+        officeWalk(o.r.i,o.d,o.side)||
+        o.r.i===6&&luyiWestWalk(o.d,o.side)||
         o.r.i===192&&academyWalk(o.d,o.side)||
         (o.r.i===7||o.r.i===8)&&northAvenueWalk(o.r.i,o.d)||
         (o.r.i===17||o.r.i===18)&&southAvenueWalk(o.r.i,o.d)||
@@ -359,15 +365,10 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         o.r.i===621&&o.side===-1&&westBayWalk(o.r,a[1]));
       // where a wall comes right up to the pavement, walk on the road side of it
       if(!o.rider&&!o.cross&&!o.plan&&!inner&&footway?.mix!==1&&(o.x==null||(tick+o.i)%12===0)){const w=off(o.r,o)+.35;o.wall=0;for(const e of[0,1.6,3.2])for(const f of[w,w+.4])if(blocked(a[0]+tx*e-tz*f*sd,a[1]+tz*e+tx*f*sd))o.wall=1;if(o.wall&&!o.chat&&blocked(a[0]+tx*2.2,a[1]+tz*2.2)){o.dir*=-1;continue}}
-      // Perpendicular parking across the east pavement on 458. Follow
-      // the ends of the bays and ease back onto the footway at the bends.
-      const row=!o.rider&&!o.cross&&!o.plan&&o.r.i===458&&o.side===1&&W.D?.channelBays;
-      const end=W.D?.palmWalk?(189-o.d)/4:(a[1]-154)/3;
-      const narrow=row?Math.max(0,Math.min(1,end,((W.D.eastLane?308:305)-a[1])/4)):0;
       const nominal=o.cross?o.cross.offset*o.dir:(o.wall?Math.max(0,o.r.w/2-.6):off(o.r,o)+(o.chat?.35:0))*sd+(o.out||0)*Math.sign(sd);
       const O=o.rider&&W.tunnel?W.tunnel.jinshanOffset(o.r,a[1],nominal):
         footway?nominal+(footway.offset*sd-nominal)*footway.mix:
-        narrow?nominal+(3.43*sd-nominal)*narrow:nominal;
+        nominal;
       let X=a[0]-tz*O,Z=a[1]+tx*O;
       if(lane){X=lane[0];Z=lane[1]}
       else if(o.cross?.far){

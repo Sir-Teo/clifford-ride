@@ -906,3 +906,12 @@ After the changes the [integrated sweep](../tests/luyi-east-people.cjs) passed 3
 [Crossing checks](../tests/avenue-crossings.cjs) cover travel in both directions between 7 and 8, 17 and 18, and 11 and 568. A vehicle on the far carriageway holds the walker at the near kerb. When it leaves, the walker crosses both sets of stripes and continues on the opposite survey line. A stripe without a confirmed partner at these divided crossings remains visible but does not start an automated crossing. Only the three paired crossings have been tested here. The path between stripes and pedestrian behaviour are estimates.
 
 The combined script grew by 1,252 bytes gzipped from d34901f. The road profiles share interpolation code and reuse constant offsets. The two silver covers reuse the existing parked vehicle meshes. No additional image or model downloads are needed.
+
+## Pedestrians around the hotel, 绿怡南路 and 海晴居
+
+* [Convention frontage](office-bank.md#people-on-the-convention-frontage) adds a daytime visitor using the shared walking rig. Through routes on 332, 333, 437, 439, 722, 723 and 724 follow the gaps between walls, lamps and parked cars. The hotel has a narrow shared road edge.
+* [绿怡南路](luyi-west-walk.md) and [海晴居](haiqing-west.md#walking-past-the-bays) add three more roads to the clearance sweep. The 2017 panoramas show the parking arrangement. Present occupancy and walking lines are estimates.
+* [环湖西路](lake-recreation.md) adds two covers and a drain on the parking approach. The revised rear path saves four submitted triangles at the audited view with one extra draw call.
+* Follow up on 243 by the west wall, the widened signal approach on 245 and the full-detail obstructions on 1049. The static checks exclude spontaneous turns, moving traffic and reactions to an approaching player.
+
+The [walking check](../tests/luyi-east-people.cjs) passed 4,016,322 positions on 50 roads per browser in desktop Chromium and mobile WebKit. The convention visitor also cleared a full circuit with both lateral offsets. The packed app script increased by 887 bytes gzipped from 5af3867. Both offline builds ran the two-car switch and return check.

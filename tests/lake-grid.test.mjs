@@ -57,6 +57,18 @@ test('seven graded pads reuse four existing cars between the clipped palm beds',
   }
 });
 
+test('two staggered covers sit in opposite lanes beside the west grate',()=>{
+  const {P,nv}=batches.laneIron;
+  assert.equal(nv,8);
+  for(let i=0;i<nv;i++){
+    const [x,y,z]=P.subarray(i*3,i*3+3);
+    assert.ok(i<4?x<237.7&&z<807:x>237.7&&z>807);
+    assert.ok(Math.abs(y-W.ground(x,z)-W.roadY(road.c)-.012)<.001);
+  }
+  const g=batches.kerb.P;
+  assert.ok(g[0]>233.18&&g[3]<233.8&&g[2]>808&&g[8]<808);
+});
+
 test('walkers follow the returned pavement and the open middle stall reaches the road',()=>{
   let last;
   for(let z=779;z<=819.5;z+=.125){

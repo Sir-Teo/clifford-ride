@@ -27,3 +27,9 @@ The [26 January 2021 view across the stripes](https://mapsv0.bdimg.com/?qt=pdata
 Road 724 now drops only at that south landing. The 3.36 m low section, 84 cm flares and 10.5 cm drop are estimates. The existing warning tiles follow the slope in full detail. Four extra sections in the sidewalk add 24 triangles in compact and 40 in full. Neither the carriageways nor the median changed.
 
 Repeating the bank and convention round trip across both roads in all three configurations brought the maximum height change per 50 ms step to 6.9 cm, now at the north road edge. The return to the club pavement remained clear.
+
+## People on the convention frontage
+
+[Look along the canopy](../index.html#survey/681/-910/65/0/74/1.65) during the day. A visitor walks past the planting along the paved strip east of the doors. The position of the frontage follows the [podium model](office.md) and the crossing views above. The person, timetable and 16 m walk are illustrative. In the first mobile view the visitor overlapped the red shrubs, so the circuit moved 1.35 m towards the kerb and east of the obstruction at x = 679.6.
+
+Through pedestrians follow the outside of carriageways 333, 722 and 724. The route alongside the hotel narrows to a shared edge at 3.42 m from the road centre. On 724 the route swings behind the parking row and returns before the trees. Roads 332, 437, 439 and 723 use both sides. The [setbacks](../office-walk.js) are estimates from the road lines and collision geometry in game metres. No panorama coordinates were used as GPS points. The raised beds at the separate signal approach on 245 still need a dedicated pass.

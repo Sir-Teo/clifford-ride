@@ -7,8 +7,8 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
     const {roads,at}=await import('./world.js');
     const {life,blocked,clearFoot,R,render}=ride;
     const {positionOnPath}=await import('./campus-life.js');
-    const visitors=life.estate.filter(o=>['martLink','qianse','palmWalk','funingArcade','northPool','breezeTree'].includes(o.path.area));
-    if(visitors.length!==7)throw Error('Missing garden visitors');
+    const visitors=life.estate.filter(o=>['martLink','qianse','palmWalk','funingArcade','northPool','breezeTree','convention'].includes(o.path.area));
+    if(visitors.length!==8)throw Error('Missing garden visitors');
     for(const {path} of visitors)for(let t=0;t<2*path.half/path.speed;t+=.05){
       const {x,z,h}=positionOnPath(path,t,{});
       for(const d of [-path.dodge,0,path.dodge]){
@@ -28,7 +28,7 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
       const r=roads[i],end=i===683?144:r.len-5;
       return [r,Math.floor((end-5)/.07),end];
     });
-    const avenues=[7,8,17,18,568,192].map(i=>{
+    const avenues=[7,8,17,18,568,192,6,457,458,722,723,724,333,332,437,439].map(i=>{
       const r=roads[i],end=r.len-5;
       return [r,Math.floor((end-5)/.1),end,.1];
     });
@@ -42,7 +42,7 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
     for(const side of r.i===687?[-1]:[-1,1])for(const dir of [1,-1])for(const chat of [false,true]){
       // On the divided roads test both incoming sides. Both must join
       // the outer pavement. Keep the rider across from that pavement.
-      const outer=[7,8,17,18,568].includes(r.i);
+      const outer=[7,8,17,18,568,722,724,333].includes(r.i);
       const observer=outer?1:side;
       const group=chat?people.slice(0,2):[people[3]];
       life.people.splice(0,life.people.length,...group);
