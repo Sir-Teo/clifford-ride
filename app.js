@@ -290,7 +290,7 @@ import {cultureClubBlocked,cultureClubLift} from './culture-club.js';
 import {hilltopBlocked,hilltopLift} from './hilltop.js';
 import {yuxiuCars,yuxiuDrive} from './yuxiu-parking.js';
 import {atYuxiu,yuxiuLift} from './yuxiu.js';
-import {mingjiaBlocked,mingjiaLift} from './mingjia.js';
+import {mingjiaBlocked,mingjiaLift,mingjiaVerge} from './mingjia.js';
 import {yaofuBlocked} from './yaofu-tunnel.js';
 import {clubBridgeWalk,atClubWalk} from './club-bridge-walk.js';
 import {atWaterClub,waterClubLift} from './water-club.js';
@@ -2860,7 +2860,8 @@ function streetFoot(x,z,h){
   if(D.waterClub&&x>675&&x<790&&z> -862&&z< -763&&
       (W.inside(gardenDeck,x,z)||W.inside(channelDeck,x,z)))return;
   if(!(nearRoad(x,z,rideable)?.e<2.4||lakePath(x,z)||surf(x,z)-ground(x,z)>.035||
-       qingyiFoot(x,z)||luyiFoot(x,z)||lakeShadeFoot(x,z)||gardenLawn(x,z)||ninthLawn(x,z)))return;
+       qingyiFoot(x,z)||luyiFoot(x,z)||lakeShadeFoot(x,z)||gardenLawn(x,z)||ninthLawn(x,z)||
+       D.mingjia&&mingjiaVerge(x,z)))return;
   return {x,z,h,precise:true};
 }
 function nearbyFoot(x,z,h,deckOnly=false){

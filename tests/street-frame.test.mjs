@@ -58,7 +58,13 @@ test('packed spheres match independent Three frusta through a full turn in both 
     });
     const rows=()=>Array.from({length:mesh.count},(_,k)=>mesh.instanceColor.getX(k));
     layer.draw(a,b);
-    assert.deepEqual(rows(),front.concat(back));
+    const combined=front.concat(back);
+    assert.deepEqual(rows(),combined);
+    mesh.onBeforeShadow();
+    const last=combined.findLastIndex(i=>b.intersectsSphere(spheres[i]));
+    assert.deepEqual(rows(),combined.slice(0,last+1));
+    mesh.onAfterShadow();
+    assert.deepEqual(rows(),combined);
     mesh.onBeforeRender();
     assert.deepEqual(rows(),front);
     mesh.onAfterRender();

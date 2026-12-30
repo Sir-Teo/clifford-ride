@@ -64,7 +64,10 @@ test('four independent roof plans clear the roads and leave the play courts open
 
 test('the powder blue entrance faces the apron, with two name bands and gridded teaching windows',()=>{
   assert.equal(signs.length,2);
-  assert.equal(solid.length,2);
+  assert.equal(solid.length,3);
+  const [binX,binZ]=solid[2];
+  assert.ok(Math.hypot(binX-solid[1][0],binZ-solid[1][1])>.63);
+  assert.ok(Math.hypot(binX-p(-23.4,-34.08)[0],binZ-p(-23.4,-34.08)[1])>3.7);
   for(const [name,x,y,z,a] of signs){
     assert.equal(name,'祈福名家幼儿园');
     near((x-960)*cos+(z+572)*sin,-23.4,.1);
@@ -89,6 +92,17 @@ test('the powder blue entrance faces the apron, with two name bands and gridded 
     tris+=b.ni/3;
   }
   assert.ok(tris<19000);
+});
+
+test('three window rows face the lower street without adding an upper storey',()=>{
+  const glass=mesh.dquPane,levels=new Set();
+  for(let j=0;j<glass.nv*3;j+=12){
+    const [x,y,z]=glass.P.subarray(j,j+3);
+    const v=(z+572)*cos-(x-960)*sin;
+    if(v>43.9&&v<44.3)levels.add(Math.floor(y));
+  }
+  assert.deepEqual([...levels].sort(),[48,51,55]);
+  near(tops[3].top,50.64+2*3.64+.83);
 });
 
 test('all terraces clear the slope and the entrance route follows each tread',()=>{

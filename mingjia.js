@@ -7,6 +7,13 @@ import {wallSeed} from './architecture.js';
 const theta=21.3*Math.PI/180,C=Math.cos(theta),S=Math.sin(theta),name='祈福名家幼儿园';
 const point=(u,v)=>[960+C*u-S*v,-572+S*u+C*v];
 const local=(x,z)=>[(x-960)*C+(z+572)*S,(z+572)*C-(x-960)*S];
+// The short lower verge overlooks the south wing from outside the
+// courts. It has no road centreline or raised paving of its own.
+export function mingjiaVerge(x,z){
+  if(x<924||x>933||z< -515||z> -510)return false;
+  const [u,v]=local(x,z);
+  return u>=-11.1&&u<=-4&&v>=66.5&&v<=67.4;
+}
 const map=p=>p.map(q=>point(...q));
 const rect=(x,z,X,Z)=>[[x,z],[x,Z],[X,Z],[X,z]];
 const disc=(x,z,r)=>Array.from({length:32},(_,i)=>[x+r*Math.cos(i*Math.PI/16),z+r*Math.sin(i*Math.PI/16)]);
@@ -122,8 +129,11 @@ function glazing(e,f,u,y,w,h,id,front=false){
   if(front)for(let i=1;i<n;i+=3){
     const q=u-w/2+(i+.5)*step;
     // Tilt around the transom, with a brighter aluminium lower rail.
-    e.box('metal',...pos(q,y+.085,.188),step-.05,.53,.025,'#5c7989',ry,-.31);
-    slab(q,y+.078,.274,step,.052,.047,white,'metal');
+    const l=q-step/2+.025,r=q+step/2-.025;
+    const [X,,Z]=pos(q,y,0);
+    e.buf('metal',X,Z).quad(pos(l,y+.085,.27),pos(r,y+.085,.27),
+      pos(r,y+.615,.104),pos(l,y+.615,.104),[Math.sin(ry)*.955,.299,Math.cos(ry)*.955],uv(1,1),e.lin('#5c7989'));
+    panel(q,y+.078,.279,step,.052,white,'metal');
   }
 }
 function schoolName(e,f,q,y,t,w,h){
@@ -145,13 +155,25 @@ function entrance(e,f,base){
   slab(q,base,.387,6.08,3.16,.14,iron,'metal');
   for(let k=-2;k<=2;k++)slab(q+k*1.14,base+.04,.475,1.06,2.75,.06,'#516476','lobbyGlass');
   slab(q,base+2.39,.529,5.86,.066,.06,white,'metal');
+  panel(q+.57,base+.01,.521,.042,2.39,'#17262e');
+  for(const k of [-1,1])slab(q+.57+k*.124,base+.75,.557,.04,.73,.11,'#c4c7c0','metal');
+  // Small grey receptacle against the right return in the profile photo.
+  const bin=q+3.84;
+  slab(bin,base,1.08,.62,.87,.48,'#848f90','metal');
+  slab(bin,base+.87,1.08,.67,.066,.52,'#394347','metal');
+  panel(bin,base+.61,1.326,.48,.16,'#242b2c');
+  const [bx,,bz]=pos(bin,base,1.08);
+  e.solid(bx,bz,.62,.48,ry);
   slab(q,base+2.85,.92,6.86,1.12,1.63,white);
   schoolName(e,f,q,base+3.43,1.75,5.79,.76);
   for(const y of [4.17,7.62]){
     slab(q,base+y,.38,6.64,2.87,.16,'#567685','foyer');
-    for(let k=-5;k<=5;k++)slab(q+k*.64,base+y,.51,.066,2.87,.08,white,'metal');
+    for(let k=-5;k<=5;k++)panel(q+k*.64,base+y,.55,.066,2.87,white,'metal');
     for(const dh of [.55,2.24])slab(q,base+y+dh,.51,6.62,.069,.08,white,'metal');
   }
+  panel(q,base+6.48,.561,6.55,1.29,blue);
+  for(let k=-4;k<=4;k+=2)
+    e.box('metal',...pos(q+k*.64,base+4.23,.683),.562,.53,.024,'#728f98',ry,-.39);
   for(const y of [3.95,7.03,10.48])slab(q,base+y,.39,6.98,.16,.41,white);
   schoolName(e,f,q,base+11.52,.355,6.29,.94);
 }
@@ -174,6 +196,34 @@ function ribbon(e,f,q,w,base,count,seed){
     if(j)slab(q-w/2+j*w/count,base+3.38,.14,.2,7.02,.37,violet);
   }
 }
+// The lower road sees a third row below the playground datum. The
+// long indigo surrounds stop at pairs of narrow blue-spandrel windows.
+function southStreet(e,f,base,j){
+  const {L,panel,slab}=f,ink='#354c92';
+  const groups=j===2?1:2,n=j===6?5:3;
+  const w=groups===1?L-1.8:(L-6.8)/2;
+  for(let g=0;g<groups;g++){
+    const q=groups===1?0:(g?1:-1)*(w/2+2.57);
+    for(const side of [-1,1])slab(q+side*w/2,base,.22,.2,7.29,.41,ink);
+    for(const y of [0,3.64,7.16])slab(q,base+y,.22,w+.22,.16,.41,ink);
+    for(let k=-1;k<=1;k++){
+      const y=base+3.64*k;
+      panel(q,y+.19,.026,w-.14,3.28,blue);
+      if(k>=0){
+        panel(q,y+.2,.088,w-.22,.95,iron);
+        for(let l=0;l<7;l++)panel(q,y+.24+.132*l,.119,w-.24,.047,ash);
+      }
+      for(let t=0;t<n;t++)glazing(e,f,q+w*((t+.5)/n-.5),y+1.19,w/n-.24,2.29,
+        wallSeed(5365,301+j+g,3*t+k+1),true);
+    }
+  }
+  if(groups===2)for(const x of [-1.21,1.21])for(let k=-1;k<=1;k++){
+    const y=base+k*3.64;
+    panel(x,y-.29,.026,1.25,1.54,blue);
+    glazing(e,f,x,y+1.25,1.25,1.73,wallSeed(5365,321+j+(x>0),k+1));
+    for(let l=0;l<5;l++)panel(x,y+3+l*.089,.095,1.25,.052,ash);
+  }
+}
 function school(e,record,i){
   const {floors,base,pitch}=buildings[i],ring=record[4],p=[];
   for(let j=0;j<ring.length;j+=2)p.push([ring[j]/10,ring[j+1]/10]);
@@ -194,6 +244,7 @@ function school(e,record,i){
     slab(0,roof-.19,.091,L+.09,.19,.265,spine?'#a77b64':white);
     slab(0,roof,-.095,L,cap-.08,.192,spine?coral:plinth);
     slab(0,roof+cap-.08,-.095,L+.058,.08,.255,spine?'#d68b6c':white);
+    if(i===3&&(j===2||j===4||j===6)){southStreet(e,f,base,j);continue}
     if(!i&&j===5){
       ribbon(e,f,-10.15,17.53,base,4,34);
       ribbon(e,f,15.12,6.57,base,2,35);

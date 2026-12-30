@@ -10,6 +10,7 @@ async function run(){
   const rest=process.env.RANGE==='rest',cover=process.env.RANGE==='cover';
   const crowd=process.env.RANGE==='crowd',produce=process.env.RANGE==='produce';
   const screens=process.env.RANGE==='screens',leaves=process.env.RANGE==='leaves';
+  const casters=process.env.RANGE==='casters';
   const browser=await (phone?webkit:chromium).launch(phone?{}:{
     executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
   });
@@ -24,7 +25,13 @@ async function run(){
       let seed=66;
       Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
     });
-    if(cover)await page.route('**/ground-cover.js',async r=>{
+    if(casters)await page.route('**/instance-view.js',async r=>{
+      const response=await r.fetch(),source=await response.text();
+      const body=source.replace('mesh.count=shadowCount()','mesh.count=window.unlimited?combined:shadowCount()');
+      assert.notEqual(body,source);
+      await r.fulfill({response,body});
+    });
+    else if(cover)await page.route('**/ground-cover.js',async r=>{
       const response=await r.fetch(),source=await response.text();
       const body=source.replace('function draw(view){','function draw(view){if(window.unlimited)view=null;');
       assert.notEqual(body,source);
@@ -84,7 +91,13 @@ async function run(){
     await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:90000});
     if(screens)assert.equal(await page.evaluate(()=>ride.quality),phone?'compact':'full');
     let saved=0;
-    const poses=cover?[
+    const poses=casters?[
+      [238,-307,180,-10,54,3.55],[238,-195,180,-9,61,3.9],
+      [-616,242,277,-8,54,3],[279,869,31,-8,61,1.84],
+      [99,-393.7,270,-7,72,2.4],[-1115,654,245,-7,68,1.83],
+      [478,-650,270,10,64,1.7],[-478,77,273,0,49,1.69],
+      [237,-405,285,-4,65,1.8,1],[0,0,0,-63,65,440]
+    ]:cover?[
       [-1115,654.1,65,-7,68,1.83],[-1115,654.1,245,-7,68,1.83],
       [-628,910,0,-4,68,2],[-478,77,273,0,49,1.69],[-1116.3,351.4,89,22,66,1.58],
       [380,-616.8,266,-9,68,2.5],[380,-616.8,266,-9,24,2.5],
@@ -130,10 +143,10 @@ async function run(){
     ]:[[-398,-808,255,-6,73,2.15],[-445,-786,36,-6,72,2.1],[554,859,344,-4,64,2.06],
       [307.65,-135,0,2,67,1.68],[-1106.68,354.7,113,31,47,1.21],[590,-897,41,30,71,1.7]];
     for(const pose of poses){
-      const stats=await page.evaluate(async({pose:[x,z,hdg,v,fov,h,time=0],crowd,screens,rest,cover})=>{
+      const stats=await page.evaluate(async({pose:[x,z,hdg,v,fov,h,time=0],crowd,screens,rest,cover,casters})=>{
         const W=await import('./world.js');
         const {cam,R,player}=ride,gl=R.getContext();
-        if(crowd||screens)ride.setTime(time);
+        if(crowd||screens||casters)ride.setTime(time);
         Object.assign(player,{x,z,h:hdg*Math.PI/180});
         for(let i=0;i<5;i++)ride.tick(.05);
         cam.position.set(x,W.ground(x,z)+h,z);
@@ -177,7 +190,7 @@ async function run(){
         for(let i=0;i<a.pixels.length;i++)
           if(a.pixels[i]!==b.pixels[i]||tail.pixels[i]!==b.pixels[i])delta++;
         return {reused:window.reused,before:a.triangles,previous:tail.triangles,after:b.triangles,calls:a.calls-b.calls,delta,gl:gl.getError()};
-      },{pose,crowd,screens,rest,cover});
+      },{pose,crowd,screens,rest,cover,casters});
       console.log(pose[0],stats);
       assert.equal(stats.gl,0);
       assert.equal(stats.delta,0);

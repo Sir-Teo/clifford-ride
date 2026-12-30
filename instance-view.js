@@ -79,10 +79,27 @@ export function instanceView(source,meshes,limit,cast){
   // Three draws shadows first. Pack camera-visible rows at the front
   // and append offscreen casters. Both passes use one uploaded buffer.
   const order=new Uint32Array(limit);
-  let size=0,visible=0,combined=0;
+  let size=0,visible=0,combined=0,casters=0,lightPlanes;
+  // Compact phones reuse the shadow map between refreshes. Only
+  // scan when a draw is requested, once across all parts of the model.
+  function shadowCount(){
+    if(lightPlanes){
+      while(casters){
+        const k=order[casters-1]*4;
+        if(inView(lightPlanes,spheres[k],spheres[k+1],spheres[k+2],-spheres[k+3]))break;
+        casters--;
+      }
+      lightPlanes=null;
+    }
+    return casters;
+  }
   for(const mesh of meshes){
     mesh.onBeforeRender=()=>{mesh.count=visible};
     mesh.onAfterRender=()=>{mesh.count=combined};
+    if(cast){
+      mesh.onBeforeShadow=()=>{mesh.count=shadowCount()};
+      mesh.onAfterShadow=mesh.onAfterRender;
+    }
   }
   function reset(){size=0}
   function add(i){
@@ -102,16 +119,21 @@ export function instanceView(source,meshes,limit,cast){
       if(view){
         const k=j*4,x=spheres[k],y=spheres[k+1],z=spheres[k+2],cut=-spheres[k+3];
         if(!inView(view.planes,x,y,z,cut)||screen&&behind(walls,x,y,z,-cut)){
-          if(cast&&inView(shadow.planes,x,y,z,cut))order[--back]=rows[j];
+          if(cast&&inView(shadow.planes,x,y,z,cut))order[--back]=j;
           continue;
         }
       }
-      order[visible++]=rows[j];
+      order[visible++]=j;
     }
     combined=visible+(limit-back);
+    // An offscreen caster at the end needs the entire shadow draw.
+    // Otherwise stop at the last row intersecting the light's frustum.
+    // Keep both the camera order and the shared upload unchanged.
+    casters=combined;
+    lightPlanes=cast&&view&&back===limit?shadow.planes:null;
     let first=limit,last=0;
     for(let n=0;n<combined;n++){
-      const i=order[n<visible?n:limit-1-(n-visible)];
+      const i=rows[order[n<visible?n:limit-1-(n-visible)]];
       if(uploaded[n]!==i){
         uploaded[n]=i;
         first=Math.min(first,n);last=n+1;

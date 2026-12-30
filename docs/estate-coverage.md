@@ -489,3 +489,11 @@ With the three added street views the placement audit checked 1,235 bookmarks on
 | [环湖南路](lake-ring-bays.md) | Walk from the parking sign to 714, return behind the bays and drive out onto road 5. | The photographed blue bins replace a generated pair. A temporary chain is omitted for access. |
 
 The four separate walks covered 68.74, 18.38, 106.78 and 52.22 m respectively in Chromium and touch WebKit. The [placement check](../tests/survey-walk.cjs) returned 1,239 positions in each profile, including 1,129 exact placements, 99 offsets, six bank returns and five public-side returns. The app and shared chunk together grew by 1,268 bytes gzipped from 5df9bc2. The offline file is 33,312,194 bytes.
+
+## The road 14 pavement, kindergarten verge and pearl fountain
+
+* [Road 14](breeze-annex.md#the-west-pavement) now reaches the west paving without a grass gap. On the 61.14 m route the maximum step fell from 18.6 cm to 7 cm. The annex tenant remains unknown.
+* [Mingjia Kindergarten](mingjia-evidence.md#street-windows-and-entrance-uncertainty) has a walkable south viewpoint and a separate walk on the north steps. The November 2019 view conflicts with the estimated entrance location. Its location remains open.
+* [Kornville](kornville-ring.md#looking-across-the-basins-from-the-yellow-bands) has a lighter fountain mesh and small fixed water arcs. The test route followed 453 on foot for 243.74 m. The drive through eight checkpoints covered 117.05 m.
+
+Both profiles passed 329 distinct departures and 1,242 placement checks. Of these placements 1,132 were exact, 99 offset, six on the bank and five on the public side. [Shadow comparisons](car-entry.md#shadow-draws-at-street-level) cover ten poses in each profile. The compressed application and shared chunk grew by 779 bytes relative to 86984c0. World data stayed at 841,318 bytes gzipped. The standalone file is 33,318,686 bytes.

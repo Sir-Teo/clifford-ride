@@ -27,17 +27,21 @@ test('the roof on the bend of road 14 fits outside the playing fields and has on
         assert.ok(Math.abs(y-W.ground(u,v)-cornerLift(u,v))<1e-6);
         assert.ok(W.roadGap(u,v)>2&&breezeBlocked({x:u,z:v,k:2}));
       }
+      for(const i of [1,2]){
+        const [u,y,v]=p[0].map((a,j)=>(a+p[i][j]+p[i+1][j])/3);
+        assert.ok(Math.abs(y-W.ground(u,v)-cornerLift(u,v))<1e-6);
+      }
       tris+=2;
     }})});
   assert.deepEqual(walls,[[x,z,w,d]]);
-  assert.ok(tris<=1024,tris);
+  assert.ok(tris<=700,tris);
 });
 
 test('apron follows the bend to the sidewalk and yields to the Yuxiu grounds',()=>{
-  for(let x=-962.65;x<=-947.4;x+=.1){
-    let z=241;
+  for(let x=-970;x<=-947.4;x+=.1){
+    let z=x<=-962.7?224:241;
     while(cornerLift(x,z))z+=.01;
-    assert.ok(z>244&&z<259&&Math.abs(W.roadGap(x,z)-2.1)<.06);
+    assert.ok(z>239&&z<259&&Math.abs(W.roadGap(x,z)-2.1)<.06);
     assert.ok(Math.abs(cornerLift(x,z-.01)-W.roadY(5)-.11)<.04);
   }
   for(let x=-970;x< -944;x++){

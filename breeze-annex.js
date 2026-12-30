@@ -7,16 +7,15 @@ const [x,z,w,d]=breezeAnnexSite,front=z+d/2,left=x-w/2;
 const lip=(x,k)=>253.9+(x+960.7)*k-5.87*Math.hypot(1,k);
 const walk=x=>Math.max(lip(x,10.5/14.1),lip(x,12.1/13.5));
 const grade=(x,z)=>.105+.13*Math.max(0,1-(walk(x)-z)/2.7);
-const lane=[left,-947.4];
+const end=-947.4;
 export function annexLift(X,Z){
   if(X< -970||X> -944||Z<224||Z>259)return 0;
-  if(X<=left&&Z<=236.4)return .104;
-  if(X>=lane[0]&&X<=lane[1]&&Z>=front&&Z<=walk(X))return grade(X,Z);
+  if(X<=end&&(X<=left||Z>=front)&&Z<=walk(X)+1e-7)return grade(X,Z);
   return 0;
 }
 export function annexClears(X,Z){
   return X>=-970&&X<=-943.8&&Z>=224&&Z<=259&&
-    (Z<=241.1||X>=lane[0]-.6&&X<=lane[1]+.6&&Z<=walk(X)+.45);
+    (Z<=241.1||X<=end+.6&&Z<=walk(X)+.45);
 }
 export function breezeAnnex({ground,box,solid,lin,buf}){
   const wall='#e6ddc9',trim='#f6eedc',steel='#4f595b',base='#b19e8b';
@@ -55,18 +54,40 @@ export function breezeAnnex({ground,box,solid,lin,buf}){
     box('plain',x+side*5.28,y-4.1,front+.025,5.61,3.73,.09,base);
   }
 
-  function slab(a,b,start,end,rise){
-    const n=Math.ceil((b-a)/1.5),m=Math.ceil((end(b)-start)/1.5);
-    function point(i,j){
-      const u=a+(b-a)*i/n,v=start+(end(u)-start)*j/m;
-      return [u,ground(u,v)+rise(u,v),v];
+  // Split only at a change of slope. The 12 m terrain grid starts
+  // here at (-970,224), with diagonals running southwest to northeast.
+  const cuts=[([u])=>u+958,([,v])=>v-236,([,v])=>v-248,
+    ...[-734,-722,-710,-698].map(sum=>([u,v])=>u+v-sum)];
+  const c=lin('#b8b2a6'),batch=buf('pave',x,z);
+  function pave(poly,j=0){
+    for(;j<cuts.length;j++){
+      const offsets=poly.map(cuts[j]);
+      if(Math.min(...offsets)>=-1e-7||Math.max(...offsets)<=1e-7)continue;
+      const low=[],high=[];
+      for(let i=0;i<poly.length;i++){
+        const k=(i+1)%poly.length,a=poly[i],b=poly[k],u=offsets[i],v=offsets[k];
+        if(u<=1e-7)low.push(a);
+        if(u>=-1e-7)high.push(a);
+        if(u*v<0&&Math.min(Math.abs(u),Math.abs(v))>1e-7){
+          const p=a.map((t,n)=>t+(b[n]-t)*u/(u-v));
+          low.push(p);high.push(p);
+        }
+      }
+      pave(low,j+1);pave(high,j+1);
+      return;
     }
-    const c=lin('#b8b2a6');
-    for(let i=0;i<n;i++)for(let j=0;j<m;j++){
-      const p=[point(i,j),point(i,j+1),point(i+1,j+1),point(i+1,j)];
-      buf('pave',p[0][0],p[0][2]).quad(...p,[0,1,0],p.map(([u,,v])=>[u*.4,v*.4]),c);
+    const points=poly.map(([u,v])=>[u,ground(u,v)+grade(u,v),v]);
+    for(let i=2;i<points.length;i+=2){
+      const q=[points[0],points[i-1],points[i],points[i+1]??points[i]];
+      batch.quad(...q,[0,1,0],q.map(([u,,v])=>[u*.4,v*.4]),c);
     }
   }
-  slab(-970,left,224,()=>236.4,()=>.104);
-  slab(...lane,front,walk,grade);
+  // A continuous outer walk follows both offsets of road 14. Its last
+  // 2.7 m rise gently to the pavement, including beside the west wall.
+  const bend=-960.7+(lip(-960.7,10.5/14.1)-lip(-960.7,12.1/13.5))/(12.1/13.5-10.5/14.1);
+  for(const [a,b,v] of [[-970,left,224],[left,bend,front],[bend,end,front]]){
+    const p=[a,walk(a)-2.7],q=[b,walk(b)-2.7];
+    pave([[a,v],p,q,[b,v]]);
+    pave([p,[a,walk(a)],[b,walk(b)],q]);
+  }
 }

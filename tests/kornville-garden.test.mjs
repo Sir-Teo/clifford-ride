@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {backGarden,inBlueGarden,shellGarden} from '../kornville-garden.js';
+import {pearlFountain} from '../kangyi-fountain.js';
 import {kangyiTrees} from '../kangyi-trees.js';
 import {innerApron,innerParked,innerPaving,innerPoint} from '../yue-inner-parking.js';
 import {roadIndex,seg} from '../navigation.js';
@@ -69,4 +70,40 @@ test('the 1113 court connects to the upper drive twice with a continuous outer a
   }
   for(const [x,z] of W.roads[1113].p)assert.ok(!innerApron(x,z));
   assert.ok(env.mesh.ni/3+12*env.boxes.length<380);
+});
+
+test('all pearl sprays start and end below the top water plane, inside the original barrier',()=>{
+  const walls=[],pools=[],jets=[],lips=[];
+  const x=-593.35,z=511,h=W.ground(x,z);
+  let triangles=0;
+  pearlFountain({...W,walls,at:(...a)=>a,ball(){},cyl(){},
+    water:(g,x,y,z)=>pools.push([g.parameters.radius,x,y-h,z]),
+    put:(m,g,at)=>{
+      triangles+=(g.index?.count??g.attributes.position.count)/3;
+      if(g.type==='TubeGeometry')jets.push([g,at]);
+      if(g.type==='LatheGeometry')lips.push(g);
+    }});
+  // Explicit mesh submissions only. The engine supplies the same balls,
+  // central cylinder and three water disks in both versions.
+  assert.ok(triangles<15000, String(triangles));
+  assert.equal(walls.length,36);
+  for(const [X,Z,U,V] of walls)for(const [u,v] of [[X,Z],[U,V]])
+    assert.ok(Math.abs(Math.hypot(u-x,v-z)-11)<1e-6);
+  assert.equal(lips.length,3);
+  assert.equal(pools.length,3);
+  for(const [i,[r,u,y,v]] of pools.entries()){
+    assert.deepEqual([u,v],[x,z]);
+    assert.ok(Math.abs(y-[.42,.64,.93][i])<1e-5);
+    const points=lips[i].parameters.points;
+    assert.ok(points.some(p=>p.x<r&&p.y<-.07)&&points.some(p=>p.y>0));
+  }
+  assert.equal(jets.length,9);
+  assert.equal(new Set(jets.map(([g])=>g)).size,3);
+  for(const [g,[u,y,v]] of jets){
+    assert.deepEqual([u,y,v],[x,h,z]);
+    const path=g.parameters.path;
+    assert.ok(path.getPoint(0).y<.93&&path.getPoint(1).y<.93);
+    assert.ok(path.getPoint(.5).y>1.2&&path.getPoint(.5).y<1.57);
+    for(const p of path.getPoints(10))assert.ok(Math.hypot(p.x,p.z)<pools[2][0]);
+  }
 });

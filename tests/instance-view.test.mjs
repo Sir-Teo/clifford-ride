@@ -60,6 +60,39 @@ test('view and light share visible instances and retain unuploaded rows across t
   assert(!a.visible&&!b.visible);
 });
 
+test('a short shadow pass restores all camera rows, including nonconsecutive survey IDs',()=>{
+  const data=source([[1,90],[0,-25],[0,-100],[0,30],[0,-45]]);
+  const mesh=new T.InstancedMesh(new T.BoxGeometry(),new T.MeshBasicMaterial(),4);
+  mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(12),3);
+  const layer=instanceView(data,[mesh],4,true);
+  for(const i of [1,4,2,3])layer.add(i);
+  const camera=view(),light=new T.OrthographicCamera(-8,8,8,-8,1,50);
+  function check(z,casts,total){
+    light.position.z=z;
+    light.updateMatrixWorld();
+    layer.draw(camera,new T.Frustum().setFromProjectionMatrix(
+      new T.Matrix4().multiplyMatrices(light.projectionMatrix,light.matrixWorldInverse)));
+    mesh.onBeforeShadow();
+    assert.equal(mesh.count,casts);
+    mesh.onAfterShadow();
+    assert.equal(mesh.count,total);
+    mesh.onBeforeRender();
+    assert.equal(mesh.count,3);
+    assert.deepEqual([0,1,2].map(i=>mesh.instanceColor.getX(i)),[1,4,2]);
+    mesh.onAfterRender();
+    assert.equal(mesh.count,total);
+  }
+  check(0,2,3);
+  const version=mesh.instanceMatrix.version;
+  check(-120,0,3);
+  assert.equal(mesh.instanceMatrix.version,version);
+  check(40,4,4);
+  assert.equal(mesh.instanceColor.getX(3),3);
+  layer.draw();
+  mesh.onBeforeShadow();
+  assert.equal(mesh.count,4);
+});
+
 test('turning in place culls subcells and returning to orbit restores shadow casters',()=>{
   const scene=new T.Scene();
   const select=distantTrees(scene,source([[0,-400],[400,-400],[0,400],[400,400]]),
