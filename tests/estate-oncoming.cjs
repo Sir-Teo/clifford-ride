@@ -1,0 +1,61 @@
+// Replay the narrowest station of each flagged road in the Q122 screen.
+// Seed straight-through plans to isolate steering from the random choice
+// of side streets. Use normal speed control, parking avoidance and yaw.
+const assert=require('node:assert/strict');
+require('./drive-fixture.cjs')('bike/924.6/-630.5/-2.76',[async(p,q)=>{
+  const runs=await p.evaluate(async()=>{
+    const {roads,at}=await import('./world.js');
+    const {resetTurns}=await import('./traffic-turns.js');
+    const {veh,player,R,thingH}=ride;
+    const cars=veh.filter(f=>!f.bus),buses=veh.filter(f=>f.bus);
+    veh.length=2;
+    const out=[];
+    function gap(a,b){
+      const x=a.x-b.x,z=a.z-b.z,c=Math.abs(Math.cos(a.h-b.h)),s=Math.abs(Math.sin(a.h-b.h));
+      const axis=(f,g)=>Math.max(Math.abs(x*Math.sin(f.h)+z*Math.cos(f.h))-f.l-c*g.l-s*g.w,
+        Math.abs(x*Math.cos(f.h)-z*Math.sin(f.h))-f.w-c*g.w-s*g.l);
+      return Math.max(axis(a,b),axis(b,a));
+    }
+    const box=f=>({x:f.x,z:f.z,h:f.h,l:f.bus?5.3:2.5,w:f.bus?1.25:1.01});
+    const stations=[
+      [20,1280],[622,527],[48,108],[1049,177],[14,34],[698,604],[437,152],[723,46],[67,26],[245,356],[243,195],[458,189],[687,240],
+      // Additional swept-body minima as the rear axle clears a bend.
+      [437,162],[437,249],[48,212],[245,360],[1049,378],[687,51],[687,98],[687,419],[458,152],[458,16]
+    ];
+    for(const [i,d] of stations){
+      const r=roads[i],[x,z]=at(r,d),parked=new Set();
+      for(let X=x-24;X<=x+24;X+=5)for(let Z=z-24;Z<=z+24;Z+=5)
+        for(const t of thingH.get(X,Z,[]))if(t.k===4)parked.add(t);
+      const row=[...parked].map(t=>({x:t.x,z:t.z,h:t.s,l:2.52,w:1.04}));
+      const [X,Z]=at(r,d>40?d-34:d+34);
+      ride.hop(X,Z,0);
+      const length=Math.min(13,d-1,r.len-d-1);
+      for(let mask=0;mask<4;mask++){
+        for(let k=0;k<2;k++){
+          const f=veh[k]=mask&(1<<k)?buses[k]:cars[k];
+          const dir=k?-1:1,start=d-dir*length,[,,u,v]=at(r,start);
+          resetTurns(f);
+          Object.assign(f,{r,dir,d:start,x:null,z:null,v:6,sp:6,h:Math.atan2(dir*u,dir*v),
+            plan:{r,dir,exit:dir>0?r.len:0,side:0,next:null}});
+        }
+        let min=Infinity,park=Infinity;
+        for(let j=0;j<120;j++){
+          ride.tick(.05);
+          if(veh.some(f=>f.r!==r||f.v<1))throw Error('Unexpected stop '+[i,d,j,mask,player.x,player.z]);
+          const a=box(veh[0]),b=box(veh[1]);
+          min=Math.min(min,gap(a,b));
+          for(const t of row)park=Math.min(park,gap(a,t),gap(b,t));
+          if(veh[0].d>d+7&&veh[1].d<d-7)break;
+        }
+        if(veh[0].d<d+7||veh[1].d>d-7)throw Error('Incomplete '+i);
+        out.push({i,d,mask,min,park});
+      }
+    }
+    ride.render();
+    if(R.getContext().getError())throw Error('WebGL');
+    return out;
+  });
+  console.log(q,JSON.stringify(runs));
+  assert.equal(runs.length,92);
+  for(const run of runs)assert.ok(run.min>0&&(run.park==null||run.park>0),JSON.stringify(run));
+}],false);

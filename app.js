@@ -1,3 +1,9 @@
+import {tianhuCurveBay} from './tianhu-curve.js';
+import {curveBay} from './curve458.js';
+import {breezeBay} from './breeze-bays.js';
+import {tianhuParking,tianhuBayLift} from './tianhu-parking.js';
+import {westernLaneBay} from './western-lane-bays.js';
+import {parkingLane,spurBay} from './parking-lanes.js';
 import {mingjiaParking,mingjiaBayLift} from './mingjia-parking.js';
 import {southBays,southBayVerge,southBayLift,southBayDrive} from './lakeview-south.js';
 import {circleLift,circleVerge,circleBays} from './avenue-circle-bays.js';
@@ -1048,6 +1054,7 @@ if(D.avenueApproach){
   walkItems.push(...circleBays(site,compact));
 }
 if(D.lakeviewPassage)lakeviewPassage(compactSite(S),compact);
+if(D.dquCourts)tianhuParking(W);
 if(D.mingjia)mingjiaParking(W);
 if(D.hujing)lakeviewEast(compactSite(S),compact);
 if(D.hujing){
@@ -1174,7 +1181,7 @@ const parkingBase=D.tianhuPark?parkingGround(ground):ground;
 const parkingBed=D.clubKerb?lotGround(parkingBase):parkingBase;
 const tyreBed=D.yiyunCourt?yiyunBed(parkingBed):parkingBed;
 const lakePath=(x,z)=>D.avenuePalms&&eightLift(x,z)>0||D.zhongfu&&zhongfuApron(x,z)||D.waterClub&&atClubWalk(x,z)||mall&&(bridgeApproach(x,z)||readerDrive(x,z)||westCourtLift(x,z)>0||wonderEastLift(x,z)>0)||D.banshan&&x>=1094&&z>=220&&(banshanLift(x,z,W.ground)>0||hillsideLift(hillDoors,x,z,W.ground)>0)||
-  D.mingjia&&x>=893&&z< -503&&(mingjiaBayLift(x,z)>0||mingjiaLift(x,z,W.ground)>0)||D.hujing&&southBayLift(x,z)>0||D.kangyi&&(gateApron(x,z)||kangyiArcLift(x,z)>0||padLift(x,z,W.ground)>0)||
+  D.dquCourts&&tianhuBayLift(x,z)>0||D.mingjia&&x>=893&&z< -503&&(mingjiaBayLift(x,z)>0||mingjiaLift(x,z,W.ground)>0)||D.hujing&&southBayLift(x,z)>0||D.kangyi&&(gateApron(x,z)||kangyiArcLift(x,z)>0||padLift(x,z,W.ground)>0)||
   D.avenueApproach&&(southAvenueLift(x,z)>0||insideBeds(x,z)||circleWalk(x,z)>0||circleLift(x,z)>0)||D.shoreCourt&&shoreCourtLift(x,z,W.ground)>0||D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.kornvilleEntry?.innerCars&&villaCourtLift(x,z)>0||D.avenuePalms&&(gardenPlayLift(x,z)>0||x< -166.9&&palmRowLift(x,z)>0)||D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.kornvilleEntry&&sideGateLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.qiTurn&&qiTurnLift(x,z)>0||D.qiTenth&&qiTenthLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||D.qiNorth&&(qingyiPassage(x,z)||lowPad(x,z))||D.qiNorth&&qiNorthLift(x,z)>0||D.qiRim&&rimLift(x,z)>0||D.qiWest&&(qiWestLift(x,z)>0||turnLift(x,z)>0||parallelLift(x,z)>0)||D.qiSecond&&secondLift(x,z)>0||D.qiCircle&&qiCircleBay(x,z)||D.qiVerge&&vergeBay(x,z)||D.qiJunction&&junctionLift(x,z)>0||D.qiEntry&&(entryApron(x,z)||entryBay(x,z))||D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
   D.hujing&&(courtHeight(x,z)>0||shopPaving(x,z)>0)||D.aqu&&(lawnLift(x,z)>0||aquPassageLift(x,z)>0)||
@@ -1329,6 +1336,7 @@ const surf=(x,z)=>{
     if(h)return ground(x,z)+h;
   }
   if(D.ridgeCourt){const h=ridgeLift(x,z);if(h)return ground(x,z)+h}
+  if(D.dquCourts){const h=tianhuBayLift(x,z);if(h)return ground(x,z)+h}
   if(D.mingjia){const h=mingjiaBayLift(x,z);if(h)return ground(x,z)+h}
   if(D.hujing){const h=southBayLift(x,z);if(h)return ground(x,z)+h}
   if(D.kangyi){const h=gateForecourt(x,z)?.14:gateApron(x,z)?.137:kangyiArcLift(x,z)||padLift(x,z,ground);if(h)return ground(x,z)+h}
@@ -1431,7 +1439,7 @@ for(let i=0;i<D.items.length;i++){
   const row=D.items[i],x=row[0],z=row[1],k=row[2],s=row[3];
   if(k===4&&occupiedByPost(x,z))continue;
   const t={x:x/10,z:z/10,k,s:s/100};
-  if(k===4)oneWayParking(t,W.roads);
+  if(k===4){oneWayParking(t,W.roads);westernLaneBay(t);breezeBay(t);curveBay(t);tianhuCurveBay(t);spurBay(t)}
   if(row===D.yihuOne?.cars[0])Object.assign(t,{parkModel:0,c:[.506,.51,.483]});
   if(row===D.yihuOne?.cars[1])Object.assign(t,{parkModel:0,c:[.021,.035,.082]});
   if(k===4&&D.qiBays)Object.assign(t,D.qiBays.paint.get(row));
@@ -1569,6 +1577,7 @@ if(D.avenuePalms&&D.qingyiBays)items.push(...playTrees(),bedTree());
 if(courtGreens)items.push(...courtGreens);
 if(D.aqu){lawnVerge(items);passageVerge(items)}
 if(D.huoli2)huoliVerge(items);
+if(D.dquCourts)tianhuParking(W,items);
 if(D.mingjia)mingjiaParking(W,items);
 if(D.hujing){shopVerge(items);southBayVerge(items)}
 if(D.kangyi){kangyiArcVerge(items);islandVerge(items)}
@@ -1953,7 +1962,8 @@ for(const m of [...trafficBatches.map(b=>b.mesh),...vbus,...vbw]){
 }
 const dodge=parkedAvoidance(thingH,gateLane),carAngles=new T.Euler();
 function spawn(f,x,z,any){resetTurns(f);f.braking=f.wait=0;for(let k=0;k<40;k++){const r=VR[trafficRandom()*VR.length|0];if(f.bus&&r.w<6.4)continue;const d=trafficRandom()*r.len,p=W.at(r,d),e=Math.hypot(p[0]-x,p[1]-z);if(e>(any?25:130)&&e<520){f.r=r;f.d=d;f.dir=!canReverse(r,d)||trafficRandom()<.5?1:-1;f.v=f.sp;f.x=null;return}}f.r=null;f.x=f.z=null}
-const laneOffset=(r,z,o,x,dir,bus)=>{
+const laneOffset=(r,z,o,x,dir,bus,d)=>{
+  o=parkingLane(r,d,dir,bus,o);
   // Fit both tangent points before interpolating a turn onto 湖景一街.
   if(D.fireStation&&r.i===647)return o-firstStreetShift(x,dir,bus);
   if(r!==schoolRoad)return W.tunnel?W.tunnel.jinshanOffset(r,z,o):o;
@@ -2050,7 +2060,7 @@ const access=carAccess({S,CARS,playerBody:playerModel.root,compact,proxy:carProx
     if(Math.abs(y-p.y)>1.1)return false;
     return seatPath(p,x,z,wallH,blocked);
   }});
-const driving=driver({access,apronSurface:(x,z)=>D.mingjia&&mingjiaBayLift(x,z)>0||D.hujing&&southBayDrive(x,z)||D.zhongfu&&(zhongfuApron(x,z)||squareDrive(x,z))||
+const driving=driver({access,apronSurface:(x,z)=>D.dquCourts&&tianhuBayLift(x,z)>0||D.mingjia&&mingjiaBayLift(x,z)>0||D.hujing&&southBayDrive(x,z)||D.zhongfu&&(zhongfuApron(x,z)||squareDrive(x,z))||
   x>1099&&x<1297&&z< -520&&z> -835&&
     (showroomLift(x,z,showCourts)>0||loadingLift(x,z,loadingYard)>0||D.warehouse&&freightLift(x,z)>0)||
   D.hospitalNorth&&aisleLift(x,z)>0||mall&&(coachLane(x,z)||readerDrive(x,z)||foodLane(x,z))||
@@ -2071,7 +2081,7 @@ const driving=driver({access,apronSurface:(x,z)=>D.mingjia&&mingjiaBayLift(x,z)>
   inWater:drivingWater(W,nearRoad),ground:tyreBed,lift,surf,veh,
   // Start clear of the whole row. A manual driver has no automatic
   // parked-car avoidance, so reserve the same margin as the coach.
-  trafficOffset:(r,z,o,x,dir)=>laneOffset(r,z,o,x,dir,true)});
+  trafficOffset:(r,z,o,x,dir,d)=>laneOffset(r,z,o,x,dir,true,d)});
 const dash=dashboard();
 const headlights=()=>Math.max(TIMES[time].n,weather.rain.value*.65);
 const follow=followCamera((x,z,eye)=>{

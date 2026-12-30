@@ -76,17 +76,15 @@ for(const compact of [true,false])test((compact?'compact':'full')+' entrances, h
 
 test('parallel cars fit between junctions, crossings, speed tables and the two garden paths',()=>{
   const cars=[...lakeviewItems(),...lakeviewRow()];
-  assert.equal(cars.length,97);
+  assert.equal(cars.length,61);
   for(const [i,{x,z,s}] of cars.entries()){
     inside(x,z);
     assert.equal(blocksTravelLane(x,z,roadH,s),false);
     const [,Z]=W.at(road,road.L[1]);
     const [axis]=W.at(road,road.L[1]+Z-z);
-    assert.ok(Math.abs(x-axis)>2.7&&Math.abs(x-axis)<3.12);
+    // Only the east row is occupied, including the six hand-placed cars.
+    assert.ok(Math.abs(x-axis-2.915)<.07);
     for(const t of [107,206,332,437,572,707,842,442.9,698])assert.ok(Math.abs(z-t)>4.6);
-    if(x<axis)for(const [a,b,r] of roadH.get(x,z)){
-      if(r.i!==622&&r.c<8)assert.ok(seg(x,z,a,b)[0]>r.w/2+2.6);
-    }
     for(const t of cars.slice(i+1))assert.ok(Math.abs(x-t.x)>2||Math.abs(z-t.z)>5.6);
   }
   const post={x:121.7,z:133,k:3},tree={x:121.7,z:144,k:0},other={x:175,z:163,k:2};

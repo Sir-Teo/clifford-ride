@@ -132,6 +132,10 @@ export function parkedAvoidance(things,gateLane){
         seen[n++]=t;
         const s=Math.sin(t.s),c=Math.cos(t.s),dx=X-t.x,dz=Z-t.z,w=dx*c-dz*s;
         if(Math.abs(dx*s+dz*c)<reach&&Math.abs(w)<need){
+          // A car parked nose-in can be close along its own axis yet
+          // entirely clear of the travel lane. Project its body onto
+          // the lane normal before steering around the end of the bay.
+          if(need>=2&&Math.abs(dx*tz-dz*tx)>need+2.6*Math.abs(s*tz-c*tx))continue;
           const g=Math.sign((cx-t.x)*c-(cz-t.z)*s)||1,e=g*need-w;
           X+=e*c;Z-=e*s;
         }

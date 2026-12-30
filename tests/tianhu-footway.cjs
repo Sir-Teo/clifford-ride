@@ -5,6 +5,9 @@
   W.prepRoads();
   const k=insideWalk(W.roads[687]),[x,z]=[1297,174];
   const path=k.slice(1,-1).map(([s,x,z],i)=>[x,z,[3,7,10,15,20,25].includes(i)]);
+  // Use the same marked crossing as the 绿怡南路 walk, away from
+  // turning traffic at the end of the approach.
+  path.splice(3,0,[1317.69,87.8],[1312.8,87.29],[1312.8,74.79]);
   path.unshift([1300.4,172.4],[1303.8,171.8,true]);
   path.push([...insidePoint(k,453,1).slice(0,2),true],
     [1168,-26],[1169.8,-18],[1174.78,-14],[1174.78,-9],[1175.2,2],[1176.5,5],
@@ -19,5 +22,5 @@
       throw Error('Outside estate on approach to '+[u,v]);
     a=u;b=v;
   }
-  await require('./check-walk.cjs')({start:[x,z,0],bookmark:'bike/'+x+'/'+z+'/0',path,min:703,max:706,limit:.17});
+  await require('./check-walk.cjs')({start:[x,z,0],bookmark:'bike/'+x+'/'+z+'/0',path,min:719,max:721,limit:.17});
 })();

@@ -1,4 +1,5 @@
 import {clippedHedge} from './street-hedge.js';
+import {lakeviewCar} from './lakeview-parking.js';
 // The 2017 Hujing Road corners and the approach to the fire station.
 // Keep the street objects separate from the roof and apartment surveys.
 const red='#ad352b',white='#e6e1d4',iron='#333b38',green='#185a4b';
@@ -122,10 +123,10 @@ export function streetEdgeLift(x,z){
 // gateway gaps and every mapped road clear along the eastern boundary.
 export function lakeviewItems(){
   return [
-    [119.01,326.36,4,[.016,.045,.111]], [119.04,319.48,3,[.82,.83,.85]],
-    [113.08,337.13,1,[.021,.024,.03]], [119.52,505.17,6,[.025,.033,.036]],
-    [119.53,519.6,3,[.88,.87,.83]], [119.57,526.1,1,[.022,.026,.03]]
-  ].map(([x,z,parkModel,c],i)=>({x,z,k:4,s:(i>2?Math.PI:0)+.012*Math.cos(i*3),parkModel,c}));
+    lakeviewCar(326.36,4,[.016,.045,.111]),lakeviewCar(319.48,3,[.82,.83,.85]),
+    lakeviewCar(337.13,1,[.021,.024,.03]),lakeviewCar(505.17,6,[.025,.033,.036]),
+    lakeviewCar(519.6,3,[.88,.87,.83]),lakeviewCar(526.1,1,[.022,.026,.03])
+  ];
 }
 export function lakeviewVerge(e){
   const {box,ground,cyl,solid}=e;

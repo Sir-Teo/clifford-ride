@@ -1,3 +1,4 @@
+import {tianhuBayLift} from './tianhu-parking.js';
 import {mingjiaBayLift} from './mingjia-parking.js';
 import {onStationSlope,stationDrop,stationPaint,stationRoad,stationSamples} from './station-return.js';
 import {islandRim} from './fuyi-island.js';
@@ -1523,7 +1524,8 @@ function kerbs(bays,compact){
         const h=(r.widths?laneWidth(q[0]):r.w)/2,extra=s>0?outerStep(r.i,d):0;
         const P=(o,yy)=>{const x=q[0]-tz*(o+extra)*s*mitre,z=q[1]+tx*(o+extra)*s*mitre;return[x,ground(x,z)+yy-(ramp&&yy>y?clubZebraDrop(x,z):0),z]},k=P(h+.08,0);
         // The bus apron crosses the pavement at the boarding bays.
-        const driveway=(D.mingjia&&r.i===567&&mingjiaBayLift(k[0],k[2]))||
+        const driveway=(D.dquCourts&&r.i===4&&tianhuBayLift(k[0],k[2]))||
+          (D.mingjia&&r.i===567&&mingjiaBayLift(k[0],k[2]))||
           (terminal&&r.i===722&&s===1&&d>11.8&&d<58.9)||(D.equ&&!r.s&&(r.i===651||r.i>=673&&r.i<=682))||
           (D.aqu&&!r.s&&aquStreet(r.i,k[0]))||
           (D.bqu&&!r.s&&k[0]>605&&k[0]<856&&/^福华.+街$/.test(r.n))||

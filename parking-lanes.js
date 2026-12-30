@@ -1,0 +1,64 @@
+import {tianhuCurveOffset} from './tianhu-curve.js';
+import {curveOffset} from './curve458.js';
+import {breezeOffset} from './breeze-bays.js';
+import {westernCornerOffset} from './western-lane-bays.js';
+// Distances in metres along the centreline. Positive means the occupied
+// kerb lies on the right when travelling in increasing station order.
+// Adjacent parked groups share a line so drivers don't weave into gaps.
+const rows={
+  14:[1,30,485],20:[1,28,592,1131,1943],
+  48:[-1,96,565],67:[-1,12,300],
+  243:[-1,17,201],245:[1,182,356],437:[-1,12,155,187,210],
+  622:[1,36,767],687:[-1,12,78,357,443],
+  698:[-1,5,891],723:[-1,27,53],1049:[1,4,354]
+};
+export function parkingLane(r,d,dir,bus,usual){
+  const row=rows[r.i];
+  if(r.one||!(d>=0))return usual;
+  if(r.i===458)return curveOffset(d,dir,bus,usual);
+  if(!row)return usual;
+  const inner=dir===row[0];
+  // Move the far lane out before the near lane comes across. This
+  // accommodates the overhang of vehicles approaching from both ends.
+  const lead=inner?0:12;
+  let weight=0;
+  for(let j=1;j<row.length;j+=2){
+    const gap=Math.max(row[j]-d,d-row[j+1])-lead;
+    if(gap<=0){weight=1;break}
+    if(gap<14)weight=Math.max(weight,1-gap/14);
+  }
+  // A coach needs both a wider clearance to mirrors and more space at
+  // the outer kerb. Leave at least 11 cm beyond its side on the straight.
+  const target=inner?(bus?.26:.49)+(r.w-7.6)*.25:r.w/2-1.36;
+  const o=usual+(target-usual)*weight*weight*(3-2*weight);
+  // The two empty bends on Tianhu and the clear ends of the
+  // Hongfu and western approaches allow room for rear overhang.
+  if(!bus&&r.i===687)return d<150?widen(o,d,81,116,2.12):widen(o,d,215,268,2.08);
+  if(bus){
+    if(r.i===687){
+      if(d<70||d>330)return tianhuCurveOffset(d,dir,bus,o);
+      return d<150?widen(o,d,80,115,2.54):widen(o,d,215,268,2.43);
+    }
+    if(!inner&&r.i===245)return widen(o,d,343,375,2.53);
+    if(!inner&&r.i===437&&d<190)return widen(o,d,138,185,2.53);
+    if(r.i===437)return widen(o,d,211,r.len+14,2.42);
+    if(r.i===1049)return widen(o,d,357,r.len+14,2.42);
+    if(r.i===48&&inner)return widen(o,d,191,231,o-.14);
+  }
+  if(weight&&r.i===14)return breezeOffset(d,dir,bus,o);
+  return weight&&r.i===20?westernCornerOffset(r,d,dir,bus,o):o;
+}
+
+function widen(o,d,start,end,target){
+  const t=Math.max(0,Math.min(1,(d-start)/13,(end-d)/13));
+  return o+(target-o)*t*t*(3-2*t);
+}
+
+// The inside of the bend at the two 鸿福路 carriageways cannot carry
+// a full-length body beside the legacy bay. Keep the car on the same
+// kerb just north of the first turn on the straight approach.
+export function spurBay(t){
+  if(t.x===797&&t.z===-614.5&&t.s===2.26){
+    t.x=838.03;t.z=-731.94;t.s=Math.atan2(53,-136.2);
+  }
+}

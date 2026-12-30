@@ -157,7 +157,7 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
           const [x,z,tx,tz]=at(r,d);
           for(const dir of canReverse(r,d)?[1,-1]:[1]){
             const h=Math.atan2(tx*dir,-tz*dir);
-            const offset=trafficOffset(r,z,Math.min(3.1,r.w*.222),x,dir);
+            const offset=trafficOffset(r,z,Math.min(3.1,r.w*.222),x,dir,d);
             for(const o of [offset,Math.min(1.7,offset),0]){
               const p={x:x-dir*tz*o,z:z+dir*tx*o,h};
               const score=close(pos,p)+Math.abs(offset-o)*1.6+

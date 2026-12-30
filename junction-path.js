@@ -12,7 +12,7 @@ function lane(r,d,dir,offset,bus){
   const usual=r.w*(r.one?.16:.23);
   // Scale the lateral offset by chord / arc length. This is the mean of
   // the normals over the sample, even where an access road doubles back.
-  const o=(offset?offset(r,z,usual,x,dir,bus):usual)*length/(hi-lo);
+  const o=(offset?offset(r,z,usual,x,dir,bus,d):usual)*length/(hi-lo);
   return [x-tz*o,z+tx*o,tx,tz,x,z];
 }
 

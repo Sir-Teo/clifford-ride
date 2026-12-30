@@ -1,0 +1,27 @@
+// 海晴居. Two nose-in cars below the round garden move deeper into
+// their bays. Fit the last three parallel cars between the crossing
+// and the fountain approach, keeping the path at z=142.44 clear.
+// Positions estimated from the lane and docs/haiqing-circle.md.
+export function curveBay(t){
+  if(t.k!==4)return;
+  if(t.x===-617.4&&(t.z===163||t.z===159.4))t.x+=.69;
+  if(t.x===-659.6&&t.z===144)t.x=-661.95;
+  if(t.x===-665.8&&t.z===143.9)t.x=-667.5;
+  if(t.x===-672&&t.z===143.8&&t.s===-1.59){t.x=-656.4;t.z=143.97}
+}
+function taper(t){
+  t=Math.max(0,Math.min(1,t));
+  return t*t*(3-2*t);
+}
+export function curveOffset(d,dir,bus,o){
+  // On the diagonal entrance, separate approaching coaches before
+  // the first change of tangent. Keep the outer rear clear of the bays.
+  if(d<50)return bus?o+(dir===1?.11:.7)*taper((30-d)/12):o;
+  if(d<120)return o;
+  if(dir===-1)return o+(2.44-o+.07*taper((175-d)/10))*taper((d-130)/13);
+  const outer=bus?o+.085*taper((d-139)/7)+.05*taper((d-155)/7):o;
+  // Pass the parallel row then ease out into the throat of the
+  // road 455 fountain loop. The node is at station 228.065.
+  const row=bus?.5-.24*taper((d-185)/8):.49;
+  return outer+(row-outer)*taper((d-177)/7)+(2.2-row)*taper((d-211)/6);
+}

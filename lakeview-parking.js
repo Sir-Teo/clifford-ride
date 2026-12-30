@@ -10,7 +10,12 @@ const runs=[
   [-1,687.2,2],[-1,720.2,3],[-1,755.2,3],[-1,787.5,3],[-1,821.1,3]
 ];
 const pitch=6.18;
-const axis=z=>117.3+(z-849.3)*1.9/760.1;
+// The 2017 views show parking on both sides. Leave the west bays
+// unoccupied so two vehicles can pass within the 7.6 m carriageway.
+export function lakeviewCar(z,parkModel,c){
+  const x=117.3+(z-849.3)*1.9/760.1+2.915;
+  return {x,z,k:4,s:Math.PI+.0025,parkModel,c};
+}
 
 export function lakeviewParking(r,{buf,lin},surface){
   const paint=buf('plain',115,460),col=lin('#e2ddd3').map(v=>v*32768);
@@ -25,11 +30,10 @@ export function lakeviewParking(r,{buf,lin},surface){
 export function lakeviewRow(){
   const cars=[],colour=[[.83,.84,.8],[.021,.032,.053],[.37,.39,.405],[.45,.031,.037],
     [.896,.9,.877],[.036,.045,.054],[.683,.672,.642],[.796,.778,.715]];
-  for(const [side,start,n] of runs)for(let i=0;i<n;i++){
+  for(const [side,start,n] of runs)if(side>0)for(let i=0;i<n;i++){
     const z=start+i*pitch,j=Math.floor(z*5);
-    if(n>3&&(j%5===2||j%9===7)||side<0&&i===1||Math.abs(z-707)<4.4)continue;
-    const x=axis(z)+side*2.915;
-    cars.push({x,z,k:4,s:(side>0?Math.PI:0)+.0025,parkModel:[0,1,4,6,3,5,0][j%7],c:colour[j%colour.length]});
+    if(n>3&&(j%5===2||j%9===7))continue;
+    cars.push(lakeviewCar(z,[0,1,4,6,3,5,0][j%7],colour[j%colour.length]));
   }
   return cars;
 }
