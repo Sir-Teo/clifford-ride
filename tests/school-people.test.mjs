@@ -1,3 +1,5 @@
+import * as T from '../lib/three.module.min.js';
+import {makeLife} from '../life.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
@@ -25,5 +27,32 @@ test('plaza visitors and sports groups keep both passing sides on their own floo
         }else assert.equal(academyLift(X,Z,W.ground),.045);
       }
     }
+  }
+});
+
+test('low survey retains the shelter group through a transition to walking',()=>{
+  for(const compact of [false,true]){
+    const camera=new T.PerspectiveCamera(),S=new T.Scene();
+    const life=makeLife({S,camera,compact,touch:compact,veh:[],surf:W.ground,
+      W:{roads:[],at:W.at,ground:W.ground,D:{academy:true}},
+      scoot:{scoot:[new T.BufferGeometry()],scootM:new T.MeshBasicMaterial()}});
+    life.people.length=0;
+    const group=life.campus.filter(o=>o.path.day&&o.path.deck);
+    const count=()=>group.filter(o=>o.visible).length;
+    camera.position.set(353,group[0].deck+2,-476);
+    const preview=(night=false)=>life.update(0,0,0,false,99,null,night,0,true);
+    preview();
+    assert.equal(count(),3);
+    const before=group.map(o=>[o.x,o.z,o.ground]);
+    life.update(0,353,-476,true,99,null);
+    assert.deepEqual(group.map(o=>[o.x,o.z,o.ground]),before);
+    assert.equal(count(),3);
+    preview(true);
+    assert.equal(count(),0);
+    preview();
+    assert.equal(count(),3);
+    camera.position.set(0,10,0);
+    preview();
+    assert.equal(count(),0);
   }
 });

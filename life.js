@@ -226,7 +226,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     let show=!!on;
     if(!on&&preview&&camera){
       x=camera.position.x;z=camera.position.z;
-      for(const o of estate)if(nearby(o.path,x,z)){show=true;break}
+      for(const o of locals)if(nearby(o.path,x,z)){show=true;break}
     }
     for(const k of kinds)k.m.visible=show&&!folk;
     if(folk)for(const w of folk.who)for(const l of w.lod){l.m.visible=show;l.m.count=0}
@@ -377,7 +377,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       }
       drawPerson(o,cnt,size,x,z);
     }
-    for(const o of on?locals:estate){
+    for(const o of locals){
       const path=o.path;
       o.visible=false;
       // Reject distant circuits before sampling turns or ground height.

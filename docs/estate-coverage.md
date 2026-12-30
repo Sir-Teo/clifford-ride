@@ -8,6 +8,8 @@ Current work covers Clifford Estates only. The older map inventory includes surr
 * Four shoppers walk at [Gate 5](wonderland-food.md) and around the flower plaza. Two passengers wait at the mall shelter and six more at [月明轩](yue-stop.md), [半山会所](club-street.md) and [绿怡一街](luyi-first-stop.md). The May 2017 views establish the estate shelter layouts. All people, poses, timings and routes are inferred.
 * Crowd updates now send only the occupied rows of each animation and transform buffer after initial allocation. Packed app code grew by 830 bytes gzipped from 1bd66bd. Desktop Chromium and touch WebKit rendered all eight locations and switched cars offline.
 
+The low survey now includes the same campus groups as the walking view. At `#survey/358.1/-477.06/106/-10/66/3.05`, the two figures between 11B1 and 11B2 stay on the raised deck. Both profiles showed changing gestures at fixed positions. The campus groups remain outside the traffic simulation and disappear in the high overview.
+
 ## Across 祈福湖 from the landing to the north shore
 
 * [环湖南路 plaza](lake-plaza.md#looking-through-the-arches-from-环湖南路) has new lighting and three walkers on the diagonal basin circuit. The 65.80 m plaza loop and the 282.25 m dock walk both passed, including the opening under the lamps.

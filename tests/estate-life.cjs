@@ -39,7 +39,10 @@ const {join}=require('node:path');
         ['canal',757.2,-821.3,757.2,-829.6],
         ['lake',590.28,823.28,576,809],
         ['plaza',315,-324,315,-318],
-        ['tents',353,-476,361.6,-476]
+        ['tents',353,-476,361.6,-476],
+        ['yueStop',-983,708,-978.3,703.3],
+        ['clubStop',-1083,538,-1077,535.7],
+        ['firstStop',-111.6,34,-111.66,28.5]
       ];
       const rows=[];
       for(const [area,x,z,X,Z] of poses){
@@ -90,7 +93,7 @@ const {join}=require('node:path');
         }
         rows.push({area,motion,cost:Math.max(a.cost,b.cost),calls:Math.max(a.calls,b.calls),triangles:b.triangles,draws:b.draws,
           shot:save?R.domElement.toDataURL('image/jpeg',.92).split(',')[1]:null});
-        if(['seventh','northStop','twelfth'].includes(area)){
+        if(['seventh','northStop','twelfth','yueStop','clubStop','firstStop'].includes(area)){
           const count=()=>life.estate.filter(o=>o.visible&&o.path.area===area).length;
           life.update(0,x,z,true,99,player,false,1);
           if(count()!==motion.length)throw Error('Lost sheltered people in rain at '+area);
@@ -110,14 +113,18 @@ const {join}=require('node:path');
       console.log(quality,r);
       if(shot)writeFileSync(join(process.env.SHOTS,quality+'-'+r.area+'.jpg'),Buffer.from(shot,'base64'));
     }
+    const stationary={plaza:2,tents:2,stop:3,northStop:1,seventh:2,twelfth:1,
+      yueStop:3,clubStop:2,firstStop:1};
     for(const {area,motion,cost,calls} of results){
       // Main camera only. Allow a little headroom over 3,492 and 25,576 triangles.
       assert.ok(cost>0&&cost<(phone?4000:30000),area+' person triangles '+cost);
       assert.ok(calls>0&&calls<=(phone?2:24),area+' crowd calls '+calls);
-      if(['stop','northStop','seventh','twelfth','plaza','tents'].includes(area)){
-        assert.equal(motion.length,{plaza:2,tents:2,stop:3,northStop:1,seventh:2,twelfth:1}[area]);
+      if(area in stationary){
+        assert.equal(motion.length,stationary[area],area);
         assert.ok(motion.every(m=>m.distance<.01));
-        if(motion.length>1)assert.ok(motion.filter(m=>m.animated).length>=2);
+        // The reader and the passenger watching the road have no conversation gesture.
+        if(motion.length>1&&!(phone&&area==='clubStop'))
+          assert.ok(motion.filter(m=>m.animated).length>=2,area);
       }else{
         assert.equal(motion.length,area==='canal'||area==='lake'?3:2);
         assert.ok(motion.every(m=>m.animated&&m.distance>.6&&m.distance<1),area);
