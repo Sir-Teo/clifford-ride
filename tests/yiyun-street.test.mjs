@@ -193,3 +193,28 @@ test('the curving drive follows the booth opening and stops short of the fire en
   }
   for(const [x,z] of cars)assert.equal(yiyunDrive(x/10,z/10),false);
 });
+
+test('booth and fire gates share a two-sided gold crest and the raised boom has three vents',()=>{
+  const B={},caps=[],vents=[];
+  yiyunStreet({...W,buf:key=>B[key]??=new W.Buf(),
+    box(m,x,y,z,w,h,d,c){
+      if(c==='#cc896f')caps.push([x,y,z]);
+      if(m==='metal'&&w===.147&&h===.018)vents.push([x,y,z]);
+    },solid(){},V:(...p)=>new T.Vector3(...p),beam(){},cyl(){},sign(){}});
+  const metal=B.metal,bright=W.lin('#ffcd57').map(x=>Math.floor(x*32768));
+  for(const [d,t] of [[607.73,-25.63],[618.35,-25.63],[664.006,-14.16],[667.494,-14.16]]){
+    const [x,z]=pos(d,t),[X,Z]=pos(d,t+1),y=ground(x,z)+.171;
+    const faces=[0,0];
+    for(let k=0;k<metal.nv;k+=4){
+      if(!bright.every((v,j)=>metal.C[k*4+j]===v))continue;
+      const [u,h,v]=metal.P.subarray(k*3,k*3+3);
+      if(Math.hypot(u-x,v-z)>.7)continue;
+      assert.ok(h>y+.6&&h<y+2);
+      faces[+(metal.N[k*4]*(X-x)+metal.N[k*4+2]*(Z-z)>0)]++;
+    }
+    assert.deepEqual(faces,[32,32]);
+  }
+  assert.equal(caps.length,1);
+  assert.equal(vents.length,3);
+  for(const [x,y,z] of vents)assert.ok(Math.hypot(x-caps[0][0],z-caps[0][2])<.22&&y<caps[0][1]);
+});

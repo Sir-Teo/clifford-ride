@@ -1,5 +1,6 @@
 // 绿怡十五街. The east approach and its western exit face a north parking row.
 // See docs/cuiyi-fifteen.md.
+import {clippedHedge} from './street-hedge.js';
 import {courtEntrances} from './cuiyi-sixteen-gates.js';
 import {fifteenSigns} from './fifteen-signs.js';
 import {luyi25} from './luyi-25.js';
@@ -78,6 +79,10 @@ export function cuiyiFifteen(W,compact){
   if(!compact)courtEntrances(W,fifteenAxis,fifteenEdge,597);
   fifteenSigns(W);
   courtShoulder(W,{left,right,axis:fifteenAxis,edge:fifteenEdge,north,drains:[-115.25,-82.4,-38,5.5,37.2,66.4,88.15]});
+  // South rail at the east opening. The usual box hedge needs 1.22 m
+  // of garden depth. Here only 96 cm separate the tile and the kerb.
+  for(const [a,b] of [[64.51,75.82],[79.18,89.93]])
+    clippedHedge(W,()=>-428.95,a,b,.428,.529,[.68,.81,.56],-.06,true);
   details(W);
   return [...parking(),...canopy()];
 }

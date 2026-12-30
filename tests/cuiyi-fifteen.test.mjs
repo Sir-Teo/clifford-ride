@@ -1,3 +1,4 @@
+import {estateWalkers} from "../estate-life.js";
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
@@ -109,6 +110,47 @@ test('each outside tyre rests on a poured slab and each parking envelope clears 
       const extent=(t,u,v)=>t.w*Math.abs(u*t.c-v*t.s)+t.l*Math.abs(u*t.s+v*t.c);
       assert.ok([[s,c],[c,-s],[b.s,b.c],[b.c,-b.s]].some(([u,v])=>
         Math.abs((b.x-x)*u+(b.z-z)*v)>extent(a,u,v)+extent(b,u,v)),[x,b.x].join());
+    }
+  }
+});
+
+test('clipped hedge flanks the southern gate without encroaching on its tiles or lane',()=>{
+  for(const {mesh} of [full,compact]){
+    const h=mesh.hedge;
+    const ends=[Infinity,-Infinity,Infinity,-Infinity];
+    for(let i=0;i<h.nv;i++){
+      const [x,y,z]=h.P.subarray(i*3,i*3+3);
+      if(x<64.5||x>90||z< -429.21||z> -428.68)continue;
+      assert.ok(Math.abs(x-77.5)>1.67);
+      assert.ok(z-fifteenAxis(x)>2.4);
+      assert.ok(y-W.ground(x,z)<.56);
+      const side=x<77.5?0:2;
+      ends[side]=Math.min(ends[side],x);
+      ends[side+1]=Math.max(ends[side+1],x);
+    }
+    assert.deepEqual(ends.map(x=>+x.toFixed(2)),[64.51,75.82,79.18,89.93]);
+  }
+});
+
+test('daytime neighbours stand on the east gate tiles, clear of the centre and lane',()=>{
+  const neighbours=D=>estateWalkers(D,x=>x).filter(o=>o.path.area==='fifteenGate');
+  assert.deepEqual(neighbours({}),[]);
+  const group=neighbours(W.D);
+  assert.equal(group.length,2);
+  for(const {chat,path:{x,z,h,speed,lift,day}} of group){
+    assert.ok(chat&&day&&speed===0);
+    assert.ok(W.inside(estate,x,z)&&z-fifteenAxis(x)>2.4);
+    assert.ok(x>77.5-.78&&x<77.5-.6);
+    assert.ok(Math.cos(h)*(-429-z)>0);
+    assert.equal(lift,.144);
+    for(const {mesh} of [full,compact]){
+      const tile=mesh.white;
+      let onTile=false;
+      for(let i=0;i<3*tile.nv;i+=3){
+        const X=tile.P[i],Z=tile.P[i+2];
+        if(Math.hypot(X-x,Z-z)<.2&&Math.abs(tile.P[i+1]-W.ground(X,Z)-lift)<.001){onTile=true;break}
+      }
+      assert.ok(onTile);
     }
   }
 });

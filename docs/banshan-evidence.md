@@ -81,3 +81,13 @@ The [return](../banshan-return.js) uses 350 triangles in the existing paving bat
 In the [2022 entrance photograph](https://n.sinaimg.cn/sinakd20220922s/586/w1706h1280/20220922/f706-3df0d2625706ab2f6033dfd28a556741.jpg), look immediately above the gold lettering, left of the escalators. A narrow projecting ledge carries a thin rail in front of round white columns. A broad sand-coloured beam picks up the canopy line above the stairs. The model adds this layer above the sign, with three columns, six short ribs and a compressed depth estimated from the existing bay. This detail leaves the east walk clear. The photograph does not establish public access to the balcony.
 
 The [forecourt test](../tests/banshan-forecourt.test.mjs) counts 2,600 triangles including the new balcony against 2,608 previously. Each tread strip now uses a single top face and the fountain sprays use six sectors each. The module grew by 270 bytes gzipped. The 971.60 m controller circuit passed in desktop Chromium and touch WebKit with no WebGL errors.
+
+## Palm pots on the ledge
+
+[Face the sign from the forecourt](../index.html#survey/1211/220/148/8/67/2.3). The [September 2022 photograph](https://n.sinaimg.cn/sinakd20220922s/586/w1706h1280/20220922/f706-3df0d2625706ab2f6033dfd28a556741.jpg) shows leafy crowns crossing the upper rail between the white columns and small reddish pots at their feet. Four palms now sit on the existing ledge in both profiles. Species, count, frond shape and dimensions are estimates. The photo does not establish whether the planting remains in place today.
+
+The nine fountain jets now use flat ripples and single tip triangles in place of the capped cylinders and collapsed quads. This saves 252 source triangles. The pots, stems and two-sided leaves add 224, bringing the forecourt to 2,572 in the [geometry test](../tests/banshan-forecourt.test.mjs). The sign-facing camera can still draw the extra leaves while the fountain is behind it.
+
+## Visitors below the sign
+
+[Look towards the blue panels](../index.html#survey/1217.5/224/180/-7/66/1.82) during the day. The September 2022 entrance photograph above shows visitors gathered here. The [two figures](../banshan-people.js) interpret that moment with a conversation beside the escalator. Their placement, spacing and gestures are estimates. Both stand on the sloped paving and leave the flight and east return clear. They share the existing crowd models. The compact version uses pale and rose tops inspired by the photograph, while desktop uses the available textured outfits.

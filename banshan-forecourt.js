@@ -39,7 +39,7 @@ function plazaPaving({ground,lin,buf}){
   }
 }
 
-function cascade({solid,cyl,box,buf,lin}){
+function cascade({solid,box,buf,lin}){
   // Two water shelves and a narrow intermediate spill, each level
   // despite the grade. Vertical jets stand in for moving water.
   const X=1201,foam=buf('white',X,224),uv=[[0,0],[1,0],[1,1],[0,1]];
@@ -53,7 +53,14 @@ function cascade({solid,cyl,box,buf,lin}){
     for(let i=0;i<n;i++){
       const x=X+(i-(n-1)/2)*w/n;
       const h=.23+.18*Math.sin(i*3.7+z)**2;
-      cyl('white',x,y+.026,z,.173,.012,'#8eafb5',7,.136);
+      // The ripple around each jet only needs a top face. The tip
+      // converges at one vertex rather than a collapsed ring of quads.
+      const ripple=lin('#8eafb5'),centre=foam.v(x,y+.038,z,0,1,0,0,0,...ripple);
+      for(let j=0;j<6;j++){
+        const a=j*Math.PI/3;
+        foam.v(x+.173*Math.cos(a),y+.038,z+.173*Math.sin(a),0,1,0,0,0,...ripple);
+        foam.tri(centre,centre+1+(j+1)%6,centre+1+j);
+      }
       const section=j=>{
         const a=j*Math.PI/3,r=.19+.064*Math.cos(2*j+z);
         const p=(w,H)=>[x+w*Math.cos(a),y+H,z+w*Math.sin(a)];
@@ -62,9 +69,33 @@ function cascade({solid,cyl,box,buf,lin}){
       let a=section(0);
       for(let j=1;j<=6;j++){
         const b=section(j%6),t=(j-.5)*Math.PI/3;
-        for(let k=0;k<3;k++)foam.quad(a[k],b[k],b[k+1],a[k+1],
+        for(let k=0;k<2;k++)foam.quad(a[k],b[k],b[k+1],a[k+1],
           [Math.cos(t)*.8,.6,Math.sin(t)*.8],uv,tints[(j+k)%3]);
+        const tip=foam.nv;
+        for(const p of [a[2],b[2],b[3]])foam.v(...p,Math.cos(t)*.8,.6,Math.sin(t)*.8,0,0,...tints[(j+2)%3]);
+        foam.tri(tip,tip+1,tip+2);
         a=b;
+      }
+    }
+  }
+}
+
+// The 2022 street photograph shows pots of palms behind the balcony
+// rail. Keep the stems in the two openings between the white columns.
+function balconyPalms({buf,lin,cyl,box}){
+  const leaves=buf('plain',1217,230),greens=['#34592c','#48733a','#648138'].map(lin);
+  for(const i of [-2,-1,1,2]){
+    const x=1217.03+Math.sign(i)*(.79+1.01*(Math.abs(i)-1)),z=230.04;
+    const h=35.98+.127*Math.sin(i*4);
+    cyl('plain',x,35.09,z,.124,.25,'#965e42',5,.181);
+    box('plain',x,35.34,z,.042,h-35.34,.042,'#645237');
+    for(let j=0;j<6;j++){
+      const a=i+j*Math.PI/3,c=Math.cos(a),s=Math.sin(a),d=.41+.066*Math.sin(i+j);
+      for(const side of [-1,1]){
+        const k=leaves.nv;
+        for(const [u,v,w] of [[0,0,0],[d*.56,.23,-.117],[d*.56,.23,.117],[d,.049,0]])
+          leaves.v(x+u*c-w*s,h+v,z+u*s+w*c,0,side,0,0,0,...greens[j%3]);
+        leaves.tri(k,k+1,k+2,k+2,k+1,k+3);
       }
     }
   }
@@ -133,5 +164,6 @@ export function northApproach(env,upper){
   }
   box('plain',1217.03,top,229.97,6.06,.27,.31,trim);
   for(let j=0;j<6;j++)box('plain',1214.55+j,top-.16,230.56,.12,.16,1.48,trim);
+  balconyPalms(env);
   solid(1217.03,230.32,5.9,.8);
 }

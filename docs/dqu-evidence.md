@@ -36,3 +36,9 @@ The southern section, 1165–1271, includes 102 narrow records about 7.4–7.5 o
 [Lianjia](https://news.lianjia.com/gz/xiaoqu/2110343238599361.html) reports 221 buildings and 884 homes. [Fang's desktop page](https://www.fang.com/xiaoqu/gz-2811513262/) reports 230 and 920, while [its mobile guide](https://m.fang.com/xiaoqu/strategy/gz/2811513262.html) gives 230 and 880. At four floors and two homes per landing even 920 homes would imply only 115 staircases. A count of visible portals cannot verify the number of staircases or dwellings. There is no approved site plan here to resolve which rear entrances connect through, or which façades serve separate stairs.
 
 Photographs and drawings remain with their publishers. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
+## South frontage on road 4
+
+The [Jiwu frame](https://img13.jiwu.com/xqablum/20/201910/039/394878_m.jpg) and the Fang image above show the same green 第十九街 plate and 20 disc. July and October 2019 are gallery path dates. The capture date is unknown. The gap after the first paired house suggests a fit to the south frontage at records 1210/1211, 1223/1225, 1216/1217 and 1218/1222. The match and post positions are estimates. The map retains 绿怡南路. The asphalt and parking edge in the photograph still need a second angle before replacing the verge.
+
+Compact now uses the same four shared entrances and walks as desktop when footprint, floor count and heights agree. The [approach test](../tests/dqu-nineteenth-walk.cjs) starts in the road, checks two points on the paved link, climbs three 16 cm steps and returns. Chromium and touch WebKit passed. At survey/891.4/81.9/180/14/74/1.73 the close touch view went from 201 calls and 377,336 submitted triangles to 215 and 395,918. Desktop went from 548 and 1,828,148 to 550 and 1,828,256.

@@ -18,12 +18,14 @@ export function compactDquCourts(W,tops){
   const {D,inside,pts,ground,buf}=W;
   if(!D?.dquCourts||!D.estate?.[0])return;
   const estate=pts(D.estate[0]),plans=dquSiteIndex(D,W);
-  const rings=new Map(tops.filter(t=>t.st===0&&t.flat&&t.floors===3&&t.p.length===4).map(t=>[t.p.join(),t]));
+  const rings=new Map(tops.filter(t=>t.st===0&&t.flat&&(t.floors===3||t.floors===4)&&t.p.length===4).map(t=>[t.p.join(),t]));
   const chosen=[];
   for(const dqu of plans.values()){
-    if(!threeStoreyD(dqu))continue;
+    // The first isolated pair and the next three pairs beyond the gap.
+    const low=threeStoreyD(dqu);
+    if(!low&&!(dqu.roadIndex===4&&[1210,1223,1216,1218].includes(dqu.members[0])))continue;
     const {p,base,members:[bi],cx,cz}=dqu,t=rings.get(p.join());
-    if(!t||Math.abs(t.lo-base)>.006||Math.abs(t.top-base-10.03)>.006||
+    if(!t||t.floors!==(low?3:4)||Math.abs(t.lo-base)>.006||Math.abs(t.top-base-(low?10.03:13.13))>.006||
        !p.every(q=>inside(estate,...q)))continue;
     const glass={quad(a,b,c,d,n,uv,tint,id){
       buf(apartmentGlass(W,id),cx,cz).quad(a,b,c,d,n,uv,tint,id);
@@ -40,6 +42,7 @@ export function compactDquCourts(W,tops){
   const path=dquWalks(chosen,{...W,items:D.items,bays:D.bays});
   compactDquLift=path.lift;
   blocked=t=>(t.x>860&&t.x<934&&t.z> -26&&t.z<58||
+    t.x>877&&t.x<945&&t.z>88&&t.z<112||
     t.x>1068&&t.x<1135&&t.z> -25&&t.z<78||
     t.x>1175&&t.x<1208&&t.z> -7&&t.z<78||
     t.x>1131&&t.x<1221&&t.z>87&&t.z<210)&&(path(t)||plans.blocksItem(t));
@@ -47,17 +50,18 @@ export function compactDquCourts(W,tops){
 
 const plates=[
   [258,863.69,-.11,'第 十 七 街','SEVENTEENTH'],
-  [709,863.76,40.94,'第 十 八 街','EIGHTEENTH']
+  [709,863.76,40.94,'第 十 八 街','EIGHTEENTH'],
+  [4,879.83,94.97,'第 十 九 街','NINETEENTH']
 ];
 function corner({sign,ground,box,cyl,walls},[i,x,z,name,english]){
-  const green='#3d957a',white='#edf5ee',y=ground(x,z),yaw=-Math.PI/2;
+  const south=i===4,green='#3d957a',white='#edf5ee',y=ground(x,z),yaw=south?Math.PI:-Math.PI/2;
   const foot=(x,z)=>walls.push([x-.048,z,x+.048,z]);
   cyl('metal',x,y-.095,z,.045,2.537,green,10);
   foot(x,z);
-  box('metal',x,y+2.366,z-.586,.08,.077,1.2,green);
-  const place=z-.603;
-  box('metal',x,y+1.868,place,.04,.493,1.143,green);
-  sign('',x-.023,y+2.115,place,yaw,1.14,.49,{streetPlate:true,day:.061,glow:.145,draw:(g,w,h)=>{
+  const u=south?x+.603:x,v=south?z:z-.603;
+  box('metal',u,y+2.366,v,.08,.077,1.2,green,south?Math.PI/2:0);
+  box('metal',u,y+1.868,v,.04,.493,1.143,green,south?Math.PI/2:0);
+  sign('',south?u:u-.023,y+2.115,south?v-.023:v,yaw,1.14,.49,{streetPlate:true,day:.061,glow:.145,draw:(g,w,h)=>{
     g.scale(w/300,h/126);
     g.fillStyle='#09654e';g.fillRect(0,0,300,126);
     g.lineWidth=4;g.strokeStyle=white;g.strokeRect(3,3,294,120);g.fillStyle=white;g.fillRect(57,3,3,120);
@@ -66,9 +70,9 @@ function corner({sign,ground,box,cyl,walls},[i,x,z,name,english]){
     g.font='700 20px sans-serif';g.fillText(english,179,91);
   }});
   // The two ends of the one-way pair have different instructions.
-  const X=x+.535,Z=z-1.466;
+  const X=south?885.16:x+.535,Z=south?95.16:z-1.466;
   const disc=(height,colour,draw)=>{
-    sign('',X-.053,y+height,Z,yaw,.615,.615,{streetPlate:true,day:.05,glow:.153,draw:(g,w,h)=>{
+    sign('',south?X:X-.053,y+height,south?Z-.053:Z,yaw,.615,.615,{streetPlate:true,day:.05,glow:.153,draw:(g,w,h)=>{
       g.scale(w/100,h/100);
       g.beginPath();g.arc(50,50,49,0,2*Math.PI);g.fillStyle=colour;g.fill();
       g.fillStyle=white;draw(g);
@@ -76,11 +80,11 @@ function corner({sign,ground,box,cyl,walls},[i,x,z,name,english]){
   };
   cyl('metal',X,y-.08,Z,.043,2.51,'#6da38f',10);
   foot(X,Z);
-  if(i===258){
-    disc(2.21,'#106bc7',g=>{
+  if(i===258||south){
+    if(!south)disc(2.21,'#106bc7',g=>{
       g.fillRect(43,29,14,54);g.beginPath();g.moveTo(24,43);g.lineTo(50,12);g.lineTo(76,43);g.fill();
     });
-    disc(1.57,'#c63624',g=>{
+    disc(south?2.21:1.57,'#c63624',g=>{
       g.beginPath();g.arc(50,50,41,0,2*Math.PI);g.fill();
       g.fillStyle='#252b28';g.font='700 49px sans-serif';g.fillText('20',50,51);
     });

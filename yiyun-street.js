@@ -1,3 +1,4 @@
+import {breezePanel} from './breeze-fence.js';
 import {upperDrive} from './yiyun-upper.js';
 // The upper gate, the fire gate and the planted arc leading down to
 // 半山会所. For the survey views see docs/yiyun-street.md.
@@ -60,18 +61,23 @@ function mount(W,d,t){
 }
 
 function leaf(W,d,t,w){
-  const {point,box,solid}=mount(W,d,t);
-  for(const h of [.19,.46,1.94,2.18])box(0,h,0,w,.067,.084,iron,'metal');
-  for(let i=-7;i<=7;i++)box(w*i/14,.19,0,.043,2.04,.056,iron,'metal');
-  // Brass diamond outlines and the smaller open fan inside them.
-  const end=(x,y)=>W.V(...point(x,y,.055));
-  for(const k of [-1,1]){
-    for(const vert of [-1,1])W.beam('metal',end(k*.806,1.23),end(0,1.23+vert*.79),.031,.031,gold);
-    W.beam('metal',end(0,.81),end(k*.46,1.262),.032,.033,gold);
-    W.beam('metal',end(k*.46,1.262),end(k*.22,1.39),.032,.033,gold);
-    W.beam('metal',end(k*.22,1.39),end(0,1.25),.032,.033,gold);
+  const {a,point,box,solid}=mount(W,d,t);
+  // On the road side the curled wing points left. Reuse the garden
+  // grille with its normal reversed so this side faces the drive.
+  breezePanel(W,{a:a+Math.PI,at:(u,v,h)=>point(-u,h,-v),floor:()=>0,
+    block:(u,v,h,width,H,D)=>box(-u,h,-v,width,H,D,iron,'metal'),
+    solid:()=>solid(w,.134)},w);
+  // The moving leaves also carry a low ladder rail and upright stiles.
+  box(0,.154,0,w,.071,.073,iron,'metal');
+  for(const s of [-1,1])box(s*(w-.049)/2,.14,0,.049,2.115,.081,iron,'metal');
+  const m=W.buf('metal',...pos(d,t)),c=W.lin(iron),uv=[[0,0],[1,0],[1,1],[0,1]];
+  const n=[Math.sin(a),0,Math.cos(a)],back=n.map(v=>-v);
+  for(let i=-6;i<=6;i++){
+    const u=w*i/14;
+    const q=[point(u-.016,.22,0),point(u+.016,.22,0),point(u+.016,.392,0),point(u-.016,.392,0)];
+    m.quad(...q,n,uv,c);
+    m.quad(...q.reverse(),back,uv,c);
   }
-  solid(w,.134);
 }
 function pier(W,d,t){
   const {box,solid}=mount(W,d,t);
@@ -150,7 +156,10 @@ function lodge(W){
   solid(3.206,3.125);
   const boom=mount(W,610.415,-24.64);
   boom.box(0,-.12,0,.386,1.239,.388,'#d68d30','metal');
-  boom.box(0,.77,0,.413,.13,.414,iron,'metal');
+  // Pink cap and three ventilation slots on the uphill service panel.
+  boom.box(0,.962,0,.413,.16,.414,'#cc896f','metal');
+  boom.box(0,.094,-.199,.276,.793,.017,'#ab6b30','metal');
+  for(let j=0;j<3;j++)boom.box(0,.601+j*.043,-.214,.147,.018,.016,iron,'metal');
   for(let j=0;j<10;j++)boom.box(0,.96+.365*j,0,.103,.371,.099,j%2?ivory:'#af3424','metal');
   boom.solid(.41,.42);
 }

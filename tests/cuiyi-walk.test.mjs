@@ -357,7 +357,8 @@ test('the two clipped rows facing 580 leave wall visible below the leaves and st
 test('avenue passengers remain on shelter paving clear of benches, panels and garden crossings',()=>{
   const s=site();
   cuiyiWalk(s,true);
-  const waiting=estateWalkers(W.D,c=>c).filter(o=>o.path.day);
+  const waiting=estateWalkers({cuiyiWalk:W.D.cuiyiWalk,cuiyiStop:W.D.cuiyiStop},c=>c);
+  assert.ok(waiting.every(o=>o.path.day));
   assert.deepEqual(waiting.map(o=>o.path.area),['northStop','seventh','seventh','twelfth']);
   for(const {path:{x,z,area,speed}} of waiting){
     assert.equal(speed,0);

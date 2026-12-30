@@ -26,3 +26,13 @@ Tree crowns obscure the middle of the street in the aerial. The archive supplies
 [Tests](../tests/cuiyi-fifteen.test.mjs) cover the polygon, gate openings, garden walls, parking clearance, outside tyre support and agreement between modes. Browser rides on roads 8, 576, 577, 580 and 597 completed all 20 directions across both modes without retries.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Imagery remains with the publishers.
+
+## East gate planting
+
+[Looking west from the bend](../index.html#survey/94/-432.3/270/-6/55/2.32), compare the [May 2017 lower frame](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800011705030939028679B&from=PC) with the [opposite curb and blue umbrella](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030939028679B&from=PC). The clipped hedge follows the south fence and breaks at the pale approach. The [adjacent angle](https://mapsv0.bdimg.com/?qt=pdata&pos=2_4&z=4&sid=09004800011705030939010639B&from=PC) shows shorter shrubs around the corner. The generic hedge required a 1.22 m verge, leaving this 96 cm strip empty in both modes. The two narrower runs leave a 3.36 m opening at x 77.5. The 43 cm width, 53 cm height and exact ends are estimates. The approach render adds 186 triangles in each profile with no additional draw calls.
+
+Desktop Chromium and touch WebKit completed the 52.10 m return via the hump and the opening in 206 steps with no measurable lateral drift or WebGL errors.
+
+## People at the bend
+
+The same May 2017 lower frame shows a pedestrian in bright pink. Two daytime neighbours now chat on the west side of the tiled apron. The conversation, second neighbour and positions are inferred. Both use the existing crowd animation and stand on the 144 mm tile surface, leaving the centre open.

@@ -117,3 +117,18 @@ test('fourteen spaces clear the trees, preserve the centre and stop before the a
     }
   }
 });
+
+test('Nineteenth Street compact entrances require the four matching roof records',()=>{
+  const ids=[1210,1223,1216,1218];
+  const plans=[...dquSiteIndex(W.D,W).values()].filter(t=>ids.includes(t.members[0]));
+  const records=plans.map(t=>roofs.find(r=>r.p.join()===t.p.join()));
+  assert.equal(records.length,4);
+  function build(input){
+    const tops=[],cells={};
+    compactDquCourts({...W,tops,fits:[],walls:[],mats:{dquEntry:true},box(){},
+      buf:m=>cells[m]??=new W.Buf()},input);
+    return tops.map(t=>t.dqu.members[0]);
+  }
+  assert.deepEqual(new Set(build(records)),new Set(ids));
+  assert.deepEqual(build(records.map(t=>({...t,top:t.top+.1}))),[]);
+});

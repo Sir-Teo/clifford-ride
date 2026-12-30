@@ -120,3 +120,15 @@ test('multiple ticks before a draw queue one active prefix per crowd stream',()=
   assert.equal(rows(0,0).length,0);
   assert.deepEqual(versions(),last);
 });
+
+test('local set retains approaching passengers across its padded edge and clears stale poses on jumps',()=>{
+  const {rows,estate}=localCrowd(true);
+  const x=-498.19,z=68.4;
+  assert.equal(rows(x+84,z).length,0);
+  assert.equal(rows(x+64,z).length,3);
+  assert.equal(rows(x+65.1,z).length,0);
+  assert.equal(rows(x+64,z).length,3);
+  rows(0,0);
+  assert.ok(estate.every(o=>!o.visible&&!o.side));
+  assert.equal(rows(x-1,z).length,3);
+});

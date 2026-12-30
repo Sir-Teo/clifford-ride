@@ -38,3 +38,13 @@ After local projection of the Baidu coordinates, the three cameras fall near (�
 The May 2017 station nearest the yellow car shows [open blocks, dotted white dividers and a hedge](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705031104353569B&from=PC). Compare the [reverse view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800011705031104335139B&from=PC) and [bins by the bend](https://mapsv0.bdimg.com/?qt=pdata&pos=4_11&z=5&sid=09004800011705031104353569B&from=PC). The game reuses the existing grid material. The spacing of the dots and the extent of the paved shoulder between camera positions are estimates.
 
 Looking west from (−1111.6, 654.6) at 305°, the revised row and simpler lane mesh reduced the full scene by 372 triangles and the compact scene by 380. The extra paving finish added two draws to each view, including shadows.
+
+## Metalwork by booth 129
+
+[Look across the entrance](../index.html#survey/-1053.8/646.27/239/0/73/1.83). The May 2017 Baidu views show [a gold bird and petals inside a diamond above a low ladder rail](https://mapsv0.bdimg.com/?qt=pdata&pos=2_3&z=4&sid=09004800011705031104464039B&from=PC) and [the same crest at the fire entrance](https://mapsv0.bdimg.com/?qt=pdata&pos=2_3&z=4&sid=09004800011705031025142109B&from=PC). The four leaves reuse the [bird profile](../breeze-fence.js) traced from the supplied estate fence photo. The [reverse angle](https://mapsv0.bdimg.com/?qt=pdata&pos=2_5&z=4&sid=09004800011705031104435809B&from=PC) shows the salmon cap and vents on the barrier housing. Gate dimensions, placement and rung spacing are estimates. The grass slope conceals the lowest outer corners at the lodge.
+
+At this angle the full view stayed at 211 draw calls and the compact view rose from 108 to 110. Both profiles passed all ten hillside departures.
+
+## Daytime residents
+
+One person watches the approach from the [edge of booth 129](../index.html#survey/-1049.91/641.85/239/0/73/1.83). Two neighbours chat by the hedge in the [vacant third bay at 6栋](../index.html#survey/-1109.25/654.08/0/0/73/1.83). These are imagined encounters anchored to the May 2017 views above. The existing pedestrian instances use the sloping pavement height, with the moving lane and five occupied bays left clear.

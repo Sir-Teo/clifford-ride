@@ -215,10 +215,23 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     return true;
   }
   const range=compact?65:98;
-  function nearby(path,x,z){
-    const reach=range+(path.r||0),half=(path.straight||0)*.5;
+  function nearby(path,x,z,margin=0){
+    const reach=range+margin+(path.r||0),half=(path.straight||0)*.5;
     if(path.diagonal)return Math.max(Math.abs(x-path.x),Math.abs(z-path.z))<=reach+half*Math.SQRT1_2;
     return Math.abs(x-path.x)<=reach&&Math.abs(z-path.z)<=reach+half;
+  }
+  // Keep a padded local set separate from traffic. The survey camera
+  // can move independently, including jumping between neighbourhoods.
+  const candidates=[];
+  let localX=Infinity,localZ=Infinity;
+  function refreshLocals(x,z){
+    if(Math.max(Math.abs(x-localX),Math.abs(z-localZ))<=20)return;
+    localX=x;localZ=z;
+    candidates.length=0;
+    for(const o of locals){
+      if(nearby(o.path,x,z,20))candidates.push(o);
+      else{o.visible=false;o.side=0}
+    }
   }
   return{people:all,estate,campus,dress,zebras,update(dt,x,z,on,n,bike,night=false,water=0,preview=false){
     // At low survey heights show the local groups without moving the
@@ -226,14 +239,17 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     let show=!!on;
     if(!on&&preview&&camera){
       x=camera.position.x;z=camera.position.z;
-      for(const o of locals)if(nearby(o.path,x,z)){show=true;break}
+    }
+    if(on||preview&&camera)refreshLocals(x,z);
+    if(!on&&preview&&camera){
+      for(const o of candidates)if(nearby(o.path,x,z)){show=true;break}
     }
     for(const k of kinds)k.m.visible=show&&!folk;
     if(folk)for(const w of folk.who)for(const l of w.lod){l.m.visible=show;l.m.count=0}
     for(const mesh of fleet)mesh.visible=!!on;
     if(!on){
       // A paused route has no previous passing side on re-entry.
-      for(const o of locals){o.visible=false;o.side=0}
+      for(const o of candidates){o.visible=false;o.side=0}
       if(!first)for(const o of all)if(o.cross||o.plan){
         zebras.release(o);
         o.r=null;
@@ -377,7 +393,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       }
       drawPerson(o,cnt,size,x,z);
     }
-    for(const o of locals){
+    for(const o of candidates){
       const path=o.path;
       o.visible=false;
       // Reject distant circuits before sampling turns or ground height.

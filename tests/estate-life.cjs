@@ -42,7 +42,11 @@ const {join}=require('node:path');
         ['tents',353,-476,361.6,-476],
         ['yueStop',-983,708,-978.3,703.3],
         ['clubStop',-1083,538,-1077,535.7],
-        ['firstStop',-111.6,34,-111.66,28.5]
+        ['firstStop',-111.6,34,-111.66,28.5],
+        ['banshan',1217.5,224,1217.5,228.77],
+        ['fifteenGate',77.4,-434.9,76.78,-428.58],
+        ['yiyunRow',-1104,646,-1109.25,647],
+        ['yiyunGate',-1050,644,-1054.95,644.87],
       ];
       const rows=[];
       for(const [area,x,z,X,Z] of poses){
@@ -100,6 +104,10 @@ const {join}=require('node:path');
           life.update(0,x,z,true,99,player,true);
           if(count())throw Error('Daytime group still present at night at '+area);
         }
+        if(['banshan','fifteenGate','yiyunGate','yiyunRow'].includes(area)){
+          life.update(0,x,z,true,99,player,true);
+          if(crowd.some(o=>o.path.area===area&&o.visible))throw Error('Night at '+area);
+        }
         if(area==='track'){
           life.update(0,x,z,true,99,player,false,1);
           if(life.estate.some(o=>o.path.area==='track'&&o.visible))throw Error('Wet track still occupied');
@@ -113,7 +121,7 @@ const {join}=require('node:path');
       console.log(quality,r);
       if(shot)writeFileSync(join(process.env.SHOTS,quality+'-'+r.area+'.jpg'),Buffer.from(shot,'base64'));
     }
-    const stationary={plaza:2,tents:2,stop:3,northStop:1,seventh:2,twelfth:1,
+    const stationary={banshan:2,fifteenGate:2,yiyunRow:2,yiyunGate:1,plaza:2,tents:2,stop:3,northStop:1,seventh:2,twelfth:1,
       yueStop:3,clubStop:2,firstStop:1};
     for(const {area,motion,cost,calls} of results){
       // Main camera only. Allow a little headroom over 3,492 and 25,576 triangles.

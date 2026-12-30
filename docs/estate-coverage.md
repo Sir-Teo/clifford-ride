@@ -2,6 +2,12 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## Daytime residents and residential entrances
+
+* Two visitors stand by the [半山臻品 panels](banshan-evidence.md), two neighbours chat at the [绿怡十五街 bend](cuiyi-fifteen.md) and three residents use the [倚云居 gate and parking row](yiyun-street.md). The conversations and exact positions are inferred. The gate openings, steps and travel lanes stay free.
+* The four [D区 shared entrances](dqu-evidence.md#south-frontage-on-road-4) now have matching walks and steps in both profiles. The 第十九街 location remains tentative.
+* The crowd renderer keeps nearby groups in a list with 20 m of extra coverage and rechecks actual range every frame. Camera jumps rebuild that list independently of vehicle traffic. These changes and the street details together add 1,056 gzip bytes to the packed app compared with 5491c73. No new model downloads.
+
 ## Walking heights and slopes
 
 * [D区](dqu-doors.md#walking-up-to-the-sill) now supports the walker on the paved strip, landing and steps. Both profiles reached the sill at record 1428 and returned to the street.

@@ -11,8 +11,8 @@ W.setData(data);
 W.prepRoads();
 const {ground,lin}=W,estate=W.pts(data.estate[0]),zone=W.pts(data.zones.find(r=>r[0]==='祈福·半山臻品')[3]);
 const floor=(x,z)=>ground(x,z)+banshanLift(x,z,ground);
-const buffer=new W.Buf(),boxes=[],cylinders=[],solids=[],walls=[],signs=[];
-northApproach({ground,lin,buf:()=>buffer,box:(...b)=>boxes.push(b),cyl:(...b)=>cylinders.push(b),
+const spray=new W.Buf(),buffer=new W.Buf(),boxes=[],cylinders=[],solids=[],walls=[],signs=[];
+northApproach({ground,lin,buf:m=>m==='white'?spray:buffer,box:(...b)=>boxes.push(b),cyl:(...b)=>cylinders.push(b),
   solid:(...b)=>solids.push(b),walls,sign:(...b)=>signs.push(b)},32.81);
 
 test('The forecourt fits behind 福宁路. Three solid fountain levels exclude the water.',()=>{
@@ -23,16 +23,26 @@ test('The forecourt fits behind 福宁路. Three solid fountain levels exclude t
   assert.equal(tanks.length,3);
   assert.equal(signs.length,1);
   assert.match(signs[0][0],/CLIFFORD GRANDEUR/);
-  for(const [,x,,z,r] of cylinders.filter(j=>j[0]==='white')){
-    assert.ok(tanks.some(([X,Z,w,d])=>Math.abs(X-x)+r<w/2&&Math.abs(Z-z)+r<d/2));
+  assert.equal(spray.ni/3,9*36);
+  assert.ok(spray.I.subarray(0,spray.ni).every(i=>i<spray.nv));
+  for(let i=0;i<spray.nv;i++){
+    const [x,,z]=spray.P.subarray(i*3,i*3+3);
+    assert.ok(tanks.some(([X,Z,w,d])=>Math.abs(X-x)<w/2&&Math.abs(Z-z)<d/2));
   }
-  const triangles=buffer.ni/3+boxes.length*12+cylinders.reduce((n,c)=>n+c[7]*4,0);
+  const triangles=(buffer.ni+spray.ni)/3+boxes.length*12+cylinders.reduce((n,c)=>n+c[7]*4,0);
   assert.ok(triangles>0&&triangles<2608,triangles);
   assert.ok(buffer.I.subarray(0,buffer.ni).every(i=>i<buffer.nv));
 });
 
 test('The round columns carry the beam above the sign without blocking the east walk',()=>{
-  const posts=cylinders.filter(j=>j[0]==='plain');
+  const pots=cylinders.filter(j=>j[8]===.181);
+  const posts=cylinders.filter(j=>j[0]==='plain'&&j[4]===.126);
+  assert.equal(pots.length,4);
+  for(const [,x,y,z,r] of pots){
+    assert.ok(Math.abs(z-230.06)+r<.51&&Math.abs(x-1217.03)+r<3.03);
+    assert.equal(y,35.09);
+    assert.ok(posts.every(p=>Math.abs(p[1]-x)>.4));
+  }
   assert.equal(posts.length,3);
   for(const [,x,y,z,r,h] of posts){
     assert.ok(z-r>229.8&&x-r>1214&&x+r<1220);

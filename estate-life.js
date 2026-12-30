@@ -1,3 +1,6 @@
+import {yiyunPeople} from './yiyun-people.js';
+import {cuiyiPeople} from './cuiyi-people.js';
+import {banshanPeople} from './banshan-people.js';
 // Small groups tied to pedestrian spaces rather than generated road offsets.
 // All sites share the existing walking rigs, materials and LOD pools.
 import {circuit} from './campus-life.js';
@@ -45,5 +48,8 @@ export function estateWalkers(D,colour){
   }
   mallPeople(D,add);
   stopPeople(D,add);
+  banshanPeople(D,add);
+  cuiyiPeople(D,add);
+  yiyunPeople(D,add);
   return residents;
 }
