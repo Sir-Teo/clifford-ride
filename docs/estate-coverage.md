@@ -11,6 +11,8 @@ Current work covers Clifford Estates only. The older map inventory includes surr
 
 The four models together save 996 full-detail static triangles. The new walkers share the existing crowd. Packed app and shared code grew by 1,862 bytes to 3,167,164 bytes gzip. Compressed world data remains 841,318 bytes. The plaza notes record the high cost of the long view towards the opposite shore.
 
+A [subsequent camera pass](render-submissions.md#looking-across-祈福湖-from-环湖南路) reduced submissions in that daylight view by 14.88% on desktop and 13.47% on touch WebKit. Both profiles drove from the south bay, left the car and completed the 108.09 m walk onto the landing. The packed app and shared code grew by 154 bytes to 3,167,318 bytes gzip. The world file is unchanged.
+
 ## Three avenue stops, the play garden and the café
 
 Four daytime passengers now wait at [three 祈福大道 shelters](luyi-stops.md#three-places-to-wait-along-祈福大道). At the north stop, seven slabs extend the path over the old seam under the bench. The [Twelfth Street stop](cuiyi-stop.md) has double-sided signs and a layered case. The [青怡居 slide](qingyi-play.md) has a continuous lip and the [倚湖湾 café](yihu-shops.md#walking-up-to-the-café) now has a clear opening between the two lattice runs.

@@ -9,6 +9,12 @@ export function trimBox(w,h,d){
   return Math.max(w,h,d)<5 && Math.max(w*h,h*d,w*d)<1;
 }
 
+// Keep long supports in the skyline. Only slender bars and small fittings
+// belong with the nearby frames, even when their cross section tapers.
+export function trimRod(width,length){
+  return width>0&&length>0&&width<.45&&length<3.2&&width*length<.38;
+}
+
 function lengthSq(a,b){
   return (a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;
 }

@@ -223,6 +223,8 @@ test('compact street detail returns on approach, zoom, shadow and overview passe
     ['kettleLeaves',true,false],['qianseLeaves',true,false],['vergeSprays',true,false],['gardenLeaf',true,false],
     ['paint',true,true],['flatpaint',true,true],['iron',true,true],['laneIron',true,true],
     ['zebra',true,true],['paint',false,true],['flowerRail',true,false],['kyGlobe',true,false],['gardenLeaf',false,false],['kettleLeaves',false,true],['plain',true,true],
+    ['cloth',true,false],['walkIron',true,false],['crossRail',true,false],['hongfuInterior',true,false],
+    ['rail',true,true],['yueGuard',true,true],['dquTrim',true,true],
     ['shopProduce',false,false],['shopProduce',true,false],['white',false,true],
     ['pave',true,true],['compactHome',true,true],['lakeTurf',true,true]
   ]){
@@ -282,6 +284,8 @@ test('full street detail extends beyond compact range and preserves distant roof
   const light=new T.OrthographicCamera(-8,8,8,-8,.1,3000);
   const renderer={};
   for(const [name,reach] of [['gardenLeaf',212],['gardenSpray',212],['qianseLeaves',212],['kettleLeaves',510],['walkupIron',610],['kyGlobe',610],['pave',1050],
+      ['cloth',610],['walkIron',610],['crossRail',610],['hongfuInterior',610],
+      ['rail',0],['yueGuard',0],['dquTrim',0],
       ['paint',780],['flatpaint',780],['iron',780],['laneIron',780],['zebra',0],
       ['hedge',1050],['kerb',1050],['lane',1050],['road',0],['plain',0],['white',0]]){
     const g=new T.PlaneGeometry(8,4,50,30).translate(0,0,-(reach||1100)-10);

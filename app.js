@@ -1726,10 +1726,16 @@ S.onBeforeRender=(_renderer,_scene,camera)=>{
   if(!camera.layers.isEnabled(0))return;
   if(bm!=='ride'){
     for(const batch of trafficBatches)batch.update();
-    return;
+    if(bm!=='low')return;
   }
   treeView.setFromProjectionMatrix(viewProjection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
   sun.shadow.updateMatrices(sun);
+  if(bm==='low'){
+    // Low surveys share the near bands with the street. Keep off-screen
+    // casters for the orbit light and leave the distant canopy tiles intact.
+    streetView.update(treeView,sun.shadow.getFrustum());
+    return;
+  }
   if(turf.visible){blades.draw(treeView);fallen.draw(treeView)}
   for(const batch of trafficBatches)batch.update(treeView,sun.shadow.getFrustum());
   // In Three r170 the scene callback runs one frame counter increment
@@ -1832,13 +1838,14 @@ function bucket(x,z,mode,altitude){
   const fresh=chg||(parkedDirty&&mode!=='ride')||Math.hypot(x-bx,z-bz)>=(air?120:hov?40:14);
   const eye=hov?orbitCanopy(treeEye,cam.position,altitude,lk.d,reduced):null;
   if(!fresh&&!parkedDirty&&eye===treeEye)return;
+  // A changed orbit eye can repartition the trees inside one focus cell.
+  streetView.reset();
   if(eye!==treeEye){treeEye=eye;shK=''}
   const carsOnly=parkedDirty&&!fresh;
   if(fresh||parkedDirty){
     // A switch in the same street band only changes parked rows. Retain
     // the original centre for all LODs, including covers and returned cars.
     parkedDirty=false;
-    streetView.reset();
     if(fresh){bx=x;bz=z;bm=mode}
     for(const {car,body} of localCars)
       body.visible=!car.taken&&!air&&Math.hypot(car.x-bx,car.z-bz)<150*q;
@@ -1870,7 +1877,7 @@ function bucket(x,z,mode,altitude){
       const order=overheadCars(l.o.a,x,z,l.max,n1*n1);
       for(let i=0;i<order.length&&i<l.max;i++)l.instances.add(order[i]);
     }else selectBand(l,bx,bz,n0,n1,orbitTree,eye);
-    if(mode!=='ride')l.instances.draw();
+    if(air)l.instances.draw();
   }
 }
 // traffic

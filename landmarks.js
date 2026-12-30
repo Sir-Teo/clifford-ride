@@ -45,7 +45,7 @@ import {lakeRecreation,promenadeRail} from './lake-recreation.js';
 import {lakePromenade,compactCrowns} from './lake-view.js';
 import {vergeSpan} from './lakeview-verge.js';
 import {westBayCut} from './lake-grid.js';
-import {trimBox} from './detail.js';
+import {trimBox,trimRod} from './detail.js';
 import {makeJinfu} from './jinfu.js';
 import {westCampus} from './yuzheng-site.js';
 import {makeYuzhengSchool} from './yuzheng-school.js';
@@ -230,9 +230,12 @@ let S;const V=(x,y,z)=>new T.Vector3(x,y,z),mx=new T.Matrix4(),nm=new T.Matrix3(
 const WH=[.93,.93,.9],DK=lin('#23282a'),OR=lin('#c5673c');
 // ---------- building blocks, all merged into the world's chunks
 // Transform each distinct vertex once, keeping the source UV and normal seams.
-function put(mat,g,m,c){
+function put(mat,g,m,c,small=false){
   const color=C(c),{position,normal,uv}=g.attributes,v=V().setFromMatrixPosition(m);
-  const b=buf(mat,v.x,v.z),base=b.nv;
+  // Tile the complete fixture before transforming its vertices. Never
+  // separate the end caps or apply the size test to arbitrary imports.
+  const trim=small&&W.details&&(mat==='plain'||mat==='metal'||mat==='white');
+  const b=trim?W.details.batch(mat,v.x,v.z,W.Buf,mat==='plain'):buf(mat,v.x,v.z),base=b.nv;
   nm.getNormalMatrix(m);
   b.room(position.count);
   for(let i=0;i<position.count;i++){
@@ -262,10 +265,10 @@ const box=(mat,x,y,z,w,h,d,c,ry=0,rx=0,rz=0)=>{
   if(!rx&&!rz){// upright boxes need no matrix, and nearly all are upright
   const q=ry?Math.cos(ry):1,t=ry?Math.sin(ry):0,k=b.nv,Y=y+h/2;for(let i=0;i<24;i++){const f=i>>2,X=UP[i*3]*w,Z=UP[i*3+2]*d,a=UN[i*3],n=UN[i*3+2];b.v(x+q*X+t*Z,Y+UP[i*3+1]*h,z-t*X+q*Z,q*a+t*n,UN[i*3+1],q*n-t*a,UU[i*2]*(f<2?d:w)/3,UU[i*2+1]*(f===2||f===3?d:h)/3,c[0],c[1],c[2])}for(let i=0;i<36;i+=3)b.tri(k+UI[i],k+UI[i+1],k+UI[i+2]);return}
   const e=RM.makeRotationFromEuler(EU.set(rx,ry,rz,'YXZ')).elements,k=b.nv,Y=y+h/2;for(let i=0;i<24;i++){const f=i>>2,X=UP[i*3]*w,H=UP[i*3+1]*h,Z=UP[i*3+2]*d,a=UN[i*3],m=UN[i*3+1],n=UN[i*3+2];b.v(x+e[0]*X+e[4]*H+e[8]*Z,Y+e[1]*X+e[5]*H+e[9]*Z,z+e[2]*X+e[6]*H+e[10]*Z,e[0]*a+e[4]*m+e[8]*n,e[1]*a+e[5]*m+e[9]*n,e[2]*a+e[6]*m+e[10]*n,UU[i*2]*(f<2?d:w)/3,UU[i*2+1]*(f===2||f===3?d:h)/3,c[0],c[1],c[2])}for(const i of UI)b.tri(k+i)};
-const cyl=(mat,x,y,z,r,h,c,n=14,r1=r)=>put(mat,new T.CylinderGeometry(r1,r,h,n),at(x,y+h/2,z),c);
+const cyl=(mat,x,y,z,r,h,c,n=14,r1=r)=>put(mat,new T.CylinderGeometry(r1,r,h,n),at(x,y+h/2,z),c,trimRod(2*Math.max(r,r1),h));
 const pyr=(mat,x,y,z,w,h,c,ry=0,d=w)=>put(mat,new T.ConeGeometry(Math.SQRT1_2,1,4).rotateY(PI/4),at(x,y+h/2,z,ry,0,0,[w,h,d]),c);
-const ball=(mat,x,y,z,r,c,sy=1)=>put(mat,new T.SphereGeometry(r,18,12),at(x,y,z,0,0,0,[1,sy,1]),c);
-const beam=(mat,a,b,w,h,c)=>{const d=b.clone().sub(a),l=d.length(),ry=Math.atan2(d.x,d.z),rx=-Math.asin(d.y/l),m=a.clone().add(b).multiplyScalar(.5);put(mat,new T.BoxGeometry(w,h,l),at(m.x,m.y,m.z,ry,rx),c)};
+const ball=(mat,x,y,z,r,c,sy=1)=>put(mat,new T.SphereGeometry(r,18,12),at(x,y,z,0,0,0,[1,sy,1]),c,2*r*Math.max(1,Math.abs(sy))<.45);
+const beam=(mat,a,b,w,h,c)=>{const d=b.clone().sub(a),l=d.length(),ry=Math.atan2(d.x,d.z),rx=-Math.asin(d.y/l),m=a.clone().add(b).multiplyScalar(.5);put(mat,new T.BoxGeometry(w,h,l),at(m.x,m.y,m.z,ry,rx),c,trimRod(Math.max(w,h),l))};
 const solid=(x,z,w,d,ry=0)=>{const c=Math.cos(ry),s=Math.sin(ry),q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>[x+i*w/2*c+j*d/2*s,z-i*w/2*s+j*d/2*c]);q.forEach((a,i)=>walls.push([...a,...q[(i+1)%4]]))};
 const post=(mat,x,y,z,w,h,c)=>{box(mat,x,y-.4,z,w,h+.4,w,c);solid(x,z,w,w)};
 const cv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:true})]};

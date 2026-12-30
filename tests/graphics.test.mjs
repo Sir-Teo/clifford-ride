@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as T from '../lib/three.module.min.js';
-import {closeDetails,trimBox,trimPanel} from '../detail.js';
+import {closeDetails,trimBox,trimPanel,trimRod} from '../detail.js';
 import {compactMode,drawingRatio,resolutionController} from '../graphics.js';
 
 const pc={memory:16,cores:12,hdr:true,maxTexture:8192};
@@ -74,4 +74,11 @@ test('glint filtering waits for sustained headroom and backs off before resoluti
   assert.equal(c.scale,1);
   play(15,3);assert(c.scale<1);
   play(60,7);assert(!c.filter);
+});
+
+test('fixture tiles accept small posts but keep long beams and wide supports at full distance',()=>{
+  assert.ok(trimRod(.07,2.8));
+  assert.ok(trimRod(.41,.4));
+  for(const [w,h] of [[.04,4.5],[.45,.11],[.26,2],[0,3],[1,-2],[.12,0]])
+    assert.equal(trimRod(w,h),false);
 });

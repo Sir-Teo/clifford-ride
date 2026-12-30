@@ -172,3 +172,25 @@ The table measures CPU time for the range callbacks in desktop Chromium at 1032 
 | [Mall approach](../index.html#survey/833/-749/263/-6/66/2.37) | 0.823 | 0.694 |
 
 The [wall tests](../tests/wall-view.test.mjs) compare direct and filtered decisions at the centres and corners of 897 boxes. For the four views above, paired renders with fresh shadows also matched every pixel, triangle count and draw count in Chromium and 390 × 844 touch WebKit. The mall comparison used night lighting.
+
+## Looking across 祈福湖 from 环湖南路
+
+The [low road survey](../index.html#survey/590.28/823.28/315/-3/67/1.7) looks along the basin and across the water. The lake reflection samples existing scene depth. The large triangle count in the steady daylight frame was predominantly from the main view. Here are the full frame counters with cached shadows, including the three walkers, compared with commit `5183256`.
+
+| Browser | Before | After | Reduction | Draw calls |
+| --- | ---: | ---: | ---: | ---: |
+| Chromium 1060 × 642 | 9,248,112 | 7,872,388 | 14.88% | 1,958 → 1,919 |
+| Touch WebKit 390 × 844 | 1,710,163 | 1,479,801 | 13.47% | 718 → 692 |
+
+* The [low camera selector](orbit-instances.md) removes off-screen instances while retaining shadow casters. The separate same-frame comparison matched all pixels with fresh and cached shadows.
+* The [fixture builder](../landmarks.js) sends small opaque cylinders, spheres and bars to the same 125 m tiles as window trim. These tiles follow the existing 230 m desktop or 100 m compact range, extended for zoom. The test uses the wider end of a tapered post and the larger axis of a scaled ball. Each fixture stays intact. A distant small fitting can disappear with the rest of its tile. Larger supports, lit materials and custom imported geometry keep their previous behaviour.
+* Four additional materials use the existing [detail range](../static-range.js) of 610 m on desktop and 390 m on compact streets. These cover cloth, two types of ironwork and the Hongfu interior. Shadow passes retain the geometry. A trial applying the same limit to general railings changed the lake image, so those keep their full reach.
+
+For the combined check, open the survey at the two sizes above with reduced motion and pause the normal frame loop. Tick 12 times at 50 ms, render, then repeat and capture the canvas. The two mobile PNGs matched in every decoded channel. Nine desktop pixels differed out of 680,520, with a maximum channel change of 8 on a scale of 255. This comparison covers one view. The counters measure submitted work and do not predict frame rate on a phone.
+
+The [repeatable nine-stop benchmark](../tests/render-submissions.cjs) uses Chromium on both profiles with WebGL draws suppressed. It checks the same positions in both builds and includes fresh shadows. The figures below exclude the opening aerial view. All nine street views submitted fewer triangles in each profile. The mall added one call in each profile and the hospital added one desktop call.
+
+| Profile | Before | After | Reduction | Draw calls |
+| --- | ---: | ---: | ---: | ---: |
+| Full | 86,280,919 | 82,645,397 | 4.21% | 12,544 → 12,516 |
+| Compact | 27,615,988 | 26,084,299 | 5.55% | 6,303 → 6,281 |
