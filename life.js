@@ -1,3 +1,4 @@
+import {movingRange} from './instance-view.js';
 import {westBayWalk} from './lake-grid.js';
 import {campusWalkers,positionOnPath} from './campus-life.js';
 import {eastWalk} from './luyi-east-parking.js';
@@ -30,7 +31,16 @@ function figure(woman,compact){
     for(let i=0;i<g.attributes.position.count;i++){Z.push(z);K.push(part)}
   }
   const loft=(rows,z,part,n=12)=>{if(compact)n=Math.max(6,Math.round(n/2));const p=[],I=[];for(const[y,x,zz,a,b]of rows)for(let i=0;i<n;i++){const t=i/n*2*PI;p.push(x+Math.cos(t)*a,y,zz+Math.sin(t)*b)}for(let r=0;r<rows.length-1;r++)for(let i=0;i<n;i++){const a=r*n+i,b=r*n+(i+1)%n;I.push(a,a+n,b,b,a+n,b+n)}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setIndex(I);g.computeVertexNormals();add(g,z,part)};
-  const orb=(x,y,z,a,b,c,zone,part,rx=0,cut=PI)=>{const small=compact&&a<.03,g=new T.SphereGeometry(1,small?5:compact?8:14,small?4:compact?6:10,0,2*PI,0,cut);g.applyMatrix4(M(x,y,z,rx,0,0,a,b,c));add(g,zone,part)};
+  // Keep the head silhouette. Millimetre-scale features and the
+  // overlapping soles can use much smaller rings, including at startup.
+  const orb=(x,y,z,a,b,c,zone,part,rx=0,cut=PI)=>{
+    const small=a<.03,shoe=zone===4;
+    const sides=compact?(small?5:8):(small?8:shoe?10:14);
+    const rows=compact?(small||shoe?4:6):(small?4:shoe||cut<PI?6:10);
+    const g=new T.SphereGeometry(1,sides,rows,0,2*PI,0,cut);
+    g.applyMatrix4(M(x,y,z,rx,0,0,a,b,c));
+    add(g,zone,part);
+  };
   const w=woman?.92:1,hip=woman?.165:.155;
   loft([[1.515,0,-.01,.052,.052],[1.49,0,-.01,.09,.064],[1.45,0,-.008,.165*w,.085],[1.38,0,0,.185*w,.108],[1.27,0,.008,.168*w,.112],[1.13,0,.004,.142*w,.098],...(woman?[[1.02,0,0,.146,.1],[.99,0,0,.14,.09]]:[[1.0,0,0,hip+.004,.116],[.9,0,0,hip+.014,.124]])],1,0,16);
   loft([[.97,0,0,hip-.008,.108],[.9,0,0,hip-.004,.11],[.83,0,0,hip*.9,.1]],2,0,16);
@@ -78,6 +88,9 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   const r=rng(77),NP=touch?26:70,NS=touch?6:14,TOT=NP+NS,mx=new T.Matrix4(),q0=new T.Quaternion(),p0=new T.Vector3(),s0=new T.Vector3(),UP=new T.Vector3(0,1,0),kc=h=>{const k=new T.Color(h);return[k.r,k.g,k.b]};
   const campus=W.D?.academy?campusWalkers(W.ground,kc):[];
   const[mat,dep]=posed(),kinds=[0,1].map(w=>{const g=figure(w,compact),n=TOT+campus.length,A=(k,z)=>{const a=new T.InstancedBufferAttribute(new Float32Array(n*z),z);a.setUsage(T.DynamicDrawUsage);g.setAttribute(k,a);return a},o={iA:A('iA',4),iTop:A('iTop',3),iBot:A('iBot',3),iHair:A('iHair',3)};const m=o.m=new T.InstancedMesh(g,mat,n);m.customDepthMaterial=dep;m.castShadow=m.receiveShadow=true;m.frustumCulled=false;m.count=0;S.add(m);return o});
+  // The initial selection includes long shadows. Trim each camera's
+  // trailing off-screen instances independently, retaining the same slots.
+  for(const k of kinds)movingRange(k.m,3);
   // Moving and parked scooters share a scan, but only moving instances
   // need brake and wheel attributes and a stable plate across draw slots.
   const body=scoot.scoot[0],geometry=new T.BufferGeometry(),moving=scoot.scootM.clone();
@@ -146,6 +159,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   // swaps the plain figures for the detailed ones: everyone gets a person of the same build
   const dress=P=>{
     folk=P;
+    for(const w of P.who)for(const l of w.lod)movingRange(l.m,3);
     const A=[P.who.filter(w=>!w.f&&!w.kid),P.who.filter(w=>w.f),P.who.filter(w=>w.kid)];
     for(const o of all.concat(campus)){
       const L=o.s<.8&&A[2].length?A[2]:A[o.w];

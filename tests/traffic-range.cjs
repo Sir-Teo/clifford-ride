@@ -164,7 +164,8 @@ async function run(){
         // Repack at the fixed camera and simulation time before each
         // shadow refresh. Keep the whole population in the reference.
         const repack=()=>{if(crowd)ride.life.update(0,player.x,player.z,true,time===2?34:99,player,time===2)};
-        const meshes=window.trafficMeshes||[];
+        const meshes=crowd?ride.S.children.filter(m=>
+          m.geometry?.attributes.iTop||m.geometry?.attributes.iF):window.trafficMeshes||[];
         window.unlimited=true;
         // Disable restore hooks too. Without a matching selection they
         // would restore the previous pose's count during the reference.

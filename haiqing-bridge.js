@@ -1,4 +1,4 @@
-// The paved margin joins the arched bridge. The low scalloped posts
+// The paved margin joins the arched bridge. The low square posts
 // are on its outer side and leave both approaches free.
 import {frondBed} from './haiqing-fronds.js';
 import {wheelie} from './shan-walk-kit.js';
@@ -7,6 +7,7 @@ import {bridgeWalk} from './haiqing-bridge-plan.js';
 // The broad stone shoulder reaches both bridge landings. Keep the
 // bridge and door-walk height functions above it at their overlaps.
 export function bridgeLift(x,z){
+  if(x>=-612.93&&x<=-610.81&&z>=228.35&&z<=231.71)return .123;
   if(x< -614.03||x> -518.08||z<221.78||z>229.43)return 0;
   for(let i=3;i<bridgeWalk.length;i++){
     const [X,Z]=bridgeWalk[i];
@@ -27,22 +28,49 @@ function margins({ground,buf,lin,box,cyl,walls}){
     strip.quad(...p,[0,1,0],p.map(([x,,z])=>[x*.72,z*.72]),lin(colour));
   }
   panel(-613.17,-610.32,221.89,223.97,'#b7aa98');
-  for(const [i,key] of ['blue','black','blue'].entries())
-    wheelie({box,ground:(x,z)=>ground(x,z)+.05,walls},-612.77+i*.623,223.08,key,1,-Math.PI/2);
+  const plain=buf('plain',-612,225),uv=[[0,0],[0,1],[1,1],[1,0]];
+  // The three dark lids sit over pale vertical labels. Keep the
+  // small print indistinct as it is in the May 2017 approach.
+  for(let i=0;i<3;i++){
+    const x=-612.77+i*.623,z=223.08,y=ground(x,z)+.05;
+    wheelie({box,ground:()=>y,walls},x,z,'black',1,-Math.PI/2);
+    const patch=(l,r,b,t,d,c)=>{
+      const q=(a,h)=>[x+a,y+h,z+d];
+      plain.quad(q(l,b),q(l,t),q(r,t),q(r,b),[0,0,1],uv,lin(c));
+    };
+    patch(-.105,.105,.412,.734,.269,'#d2cdbd');
+    patch(-.105,.105,.656,.734,.271,'#38614f');
+    patch(-.105,.105,.412,.456,.271,'#864641');
+  }
+  // Join the slab to both the shaded walk and the west bridge return.
+  // A deeper continuous skirt closes the old daylight under the paving.
+  const rim=[[-612.93,228.35],[-612.93,231.71],[-610.81,231.71],[-610.81,228.35]];
+  const foot=([x,z],h)=>[x,ground(x,z)+h,z];
+  for(let i=0;i<4;i++){
+    const a=rim[i],b=rim[(i+1)%4],n=Math.hypot(a[0]-b[0],a[1]-b[1]);
+    plain.quad(foot(a,.123),foot(a,-.08),foot(b,-.08),foot(b,.123),
+      [(a[1]-b[1])/n,0,(b[0]-a[0])/n],uv,lin('#897965'));
+  }
   for(let i=0;i<4;i++){
     const x=-612.09,z=228.997+i*.773,y=ground(x,z)+.123;
-    panel(-612.93,-610.88,z-.3865,z+.3865,'#ddd2bf');
-    cyl('plain',x,y-.068,z,.233,.349,'#b19c83',8,.147);
-    cyl('plain',x,y+.272,z,.148,.11,'#cec2ab',8,.236);
-    cyl('plain',x,y+.371,z,.236,.061,'#e0d3bc',8,.21);
+    panel(-612.93,-610.81,i?z-.3865:228.35,i===3?231.71:z+.3865,i%2?'#ddd2bf':'#d6c9b3');
+    box('plain',x,y-.044,z,.373,.384,.373,'#b29f84');
+    box('plain',x,y+.34,z,.414,.053,.414,'#cabb9e');
+    cyl('plain',x,y+.393,z,.155,.069,'#e0d3bc',8,.083);
     walls.push([x-.191,z,x+.191,z]);
   }
-  // A shallow transverse grate below the outer silver posts.
+  // Only the surface of the grate is visible. Bake its transverse
+  // slots into the same material batch as the silver posts.
+  const iron=buf('metal',-613.2,225);
+  const bar=(z,w,d,h,c)=>{
+    const q=(x,v)=>[x,ground(x,v)+h,v];
+    const l=-613.2-w/2,r=l+w;
+    iron.quad(q(l,z),q(l,z+d),q(r,z+d),q(r,z),[0,1,0],uv,lin(c));
+  };
   for(let i=0;i<22;i++){
-    const x=-613.2,z=223.902+i*.143,g=ground(x,z)+.115;
-    box('metal',x,g-.072,z,.178,.072,.146,'#585249');
-    for(const d of [-.051,0,.051])
-      box('metal',x,g,z+d,.153,.006,.022,'#2b2e2b');
+    const z=223.902+i*.143;
+    bar(z-.0715,.178,.143,.115,'#585249');
+    for(const d of [-.051,0,.051])bar(z+d-.011,.153,.022,.121,'#2b2e2b');
   }
 }
 
@@ -73,7 +101,8 @@ export function bridgeMouth(env){
   for(const [x,z] of [[-618.16,223.55],[-618.12,227.11]]){
     const g=ground(x,z);
     cyl('plain',x,g-.09,z,.164,.218,'#615947',10,.116);
-    for(let i=0;i<6;i++)cyl('metal',x,g+.114+i*.113,z,.048,.114,i%2?'#373232':'#edbc3b',10);
+    for(let i=0;i<6;i++)cyl('metal',x,g+.114+i*.113,z,.048,.114,i%2?'#373232':'#edbc3b',8);
+    cyl('metal',x,g+.792,z,.047,.022,'#c4c1b9',8,.022);
     walls.push([x-.116,z,x+.116,z]);
   }
   const r=rng(4641011),bed=frondBed(buf('dquFoliage',-607,228),ground,r);

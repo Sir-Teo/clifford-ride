@@ -162,19 +162,26 @@ export function instanceView(source,meshes,limit,cast){
 // and plates. Trim the invisible tail independently for each camera and
 // shadow pass. Earlier slots stay put even if the last car comes back.
 export function trafficRange(mesh){
-  const {geometry,instanceMatrix}=mesh;
-  let count=mesh.count;
+  const {geometry}=mesh;
   if(!geometry.boundingSphere)geometry.computeBoundingSphere();
   const {center,radius}=geometry.boundingSphere;
   // Rotation happens around the model origin, including steering and
   // suspension. Enclose the whole body at any heading and allow for trim.
-  const cut=-(center.length()+radius+.4);
+  movingRange(mesh,center.length()+radius+.4);
+}
+
+// Animated pedestrians need a radius that includes every pose. Their
+// geometry bounds only describe the neutral pose before skinning.
+export function movingRange(mesh,radius){
+  const {instanceMatrix}=mesh,cut=-radius;
+  let count=mesh.count;
   const frustum=new T.Frustum(),projection=new T.Matrix4();
   function select(camera){
+    count=mesh.count;
+    if(!count)return;
     const {planes}=frustum.setFromProjectionMatrix(
       projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     const a=instanceMatrix.array;
-    count=mesh.count;
     let n=count;
     while(n){
       const i=16*n-4;

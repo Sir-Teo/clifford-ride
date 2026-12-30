@@ -152,3 +152,24 @@ test('a gate resident outside the view keeps a cached pose for turns and low sun
   assert.deepEqual(lod[1].m.instanceMatrix.array,pose);
   assert.notDeepEqual(lod[1].iF.array,phase);
 });
+
+test('procedural pedestrians retain head, shoes and articulated parts within the startup budget',()=>{
+  for(const compact of [false,true]){
+    const S=new T.Scene();
+    makeLife({S,touch:compact,compact,W:{roads:[],at(){}},surf:()=>0,blocked:()=>false,
+      veh:[],scoot:{scoot:[new T.BufferGeometry()],scootM:new T.MeshBasicMaterial()}});
+    const people=S.children.filter(m=>m.geometry?.attributes.iTop);
+    assert.equal(people.length,2);
+    for(const m of people){
+      const g=m.geometry;
+      assert.ok(g.index.count/3<=(compact?1200:2310));
+      assert.deepEqual(new Set(g.attributes.part.array),new Set([0,1,2,3,4]));
+      g.computeBoundingBox();
+      assert.ok(g.boundingBox.max.y>1.74&&Math.abs(g.boundingBox.min.y+.003)<.0001);
+      const saved=m.count;
+      m.onBeforeRender(null,null,new T.PerspectiveCamera());
+      m.onAfterRender();
+      assert.equal(m.count,saved);
+    }
+  }
+});

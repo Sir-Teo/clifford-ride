@@ -1257,7 +1257,7 @@ const surf=(x,z)=>{
   if(D.poolWalk&&poolLift(x,z))return ground(x,z)+.136;
   if(D.gardenStalls&&x> -787&&x< -774){const h=gardenLift(x,z);if(h)return ground(x,z)+h}
   if(D.haiqingWalk&&passageFloor(x,z))return ground(x,z)+.084;
-  if(D.haiqing){const h=hallLift(x,z)||gardenEntryLift(x,z,D.haiqing.sites,ground);if(h)return ground(x,z)+h}
+  if(D.haiqing){const h=hallLift(x,z,ground)||gardenEntryLift(x,z,D.haiqing.sites,ground);if(h)return ground(x,z)+h}
   // Give the four sloping entrances priority over their overlapping shoulders.
   if(D.bendCourt){const h=haiqingBendLift(x,z);if(h)return ground(x,z)+h}
   if(D.twin){const a=twinLift(x,z);if(a)return ground(x,z)+a}

@@ -156,7 +156,7 @@ test('all street fixtures, trees and plants inside the zone, no contact with the
     }
   assert.equal(env.walls.length,11);
   assert.equal(cylinders.filter(c=>c[4]===.043).length,2);
-  assert.equal(cylinders.filter(c=>c[4]===.233).length,4);
+  assert.equal(cylinders.filter(c=>c[4]===.155).length,4);
   for(const [x,z,X,Z] of env.walls)for(const [u,v] of [[x,z],[X,Z]]){
     inside(u,v);
     assert.ok(gap(u,v)>1.51);
@@ -228,4 +228,28 @@ for(const compact of [true,false])test('all six vehicles and the scooter row res
     assert.ok(H[i]-ground(p.x,p.z)>.068);
     assert.ok(Math.abs(p.y-H[i])<.004);
   });
+});
+
+test('four square uprights stand on a continuous sloping slab beside the west bridge return',()=>{
+  const feet=boxes.filter(([m,x,,z,w])=>m==='plain'&&x===-612.09&&w===.373);
+  assert.equal(feet.length,4);
+  for(const [,x,y,z,w,h,d] of feet){
+    assert.equal(w,d);
+    assert.ok(y<ground(x,z)+bridgeLift(x,z));
+    assert.ok(y+h>ground(x,z)+.44);
+  }
+  const {P,nv}=cells.kerb;
+  for(let i=0;i<3*nv;i+=3){
+    const [x,y,z]=P.slice(i,i+3);
+    if(z<228)continue;
+    assert.ok(Math.abs(y-ground(x,z)-.123)<.0001);
+  }
+  for(let z=228.35;z<231.71;z+=.06){
+    assert.equal(bridgeLift(-611.31,z),.123);
+    assert.ok(clear(-611.31,z)>.5);
+  }
+  const cost=boxes.length*12+cylinders.reduce((sum,c)=>sum+4*c[7],0)
+    +Object.values(cells).reduce((sum,b)=>sum+b.ni/3,0);
+  assert.ok(cost<=1950,cost);
+  assert.equal(cells.metal.ni,22*4*6);
 });

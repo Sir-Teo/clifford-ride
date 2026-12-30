@@ -24,7 +24,23 @@ test('the four open Watermark leaves and raised barriers clear both entrance dri
     const u=q.map((v,i)=>v-p[i]),v=r.map((v,i)=>v-p[i]);
     assert.ok(u[2]*v[0]>u[0]*v[2]);
   }
-  assert.ok(boxes.length*12+faces.length*2<=1200);
+  assert.ok(boxes.length*12+faces.length*2<=920);
+  const shades=faces.filter(([m,,,,,,c])=>m==='metal'&&c==='#8e7950');
+  assert.equal(shades.length,8);
+  for(const side of [-1,1]){
+    const x=-707.77+side*1.51;
+    const hood=shades.filter(([,p])=>Math.abs(p[0]-x)<.12);
+    assert.equal(hood.length,4);
+    for(const [,p,q,r,s,n] of hood){
+      assert.ok(Math.abs(Math.hypot(...n)-1)<1e-6&&n[1]>0);
+      assert.ok(p[1]<r[1]&&p[1]===q[1]&&r[1]===s[1]);
+      assert.ok(Math.hypot(q[0]-p[0],q[2]-p[2])>Math.hypot(r[0]-s[0],r[2]-s[2]));
+    }
+    const stripes=faces.filter(([,p,,,,,c])=>c==='#982c29'&&Math.abs(p[0]-(-707.77+side*2.51))<.04);
+    assert.equal(stripes.length,10);
+    for(const dir of [-1,1])assert.equal(stripes.filter(([,,,,,n])=>n[2]===dir).length,5);
+  }
+  assert.equal(faces.filter(([,,,,,,c])=>c==='#e9cd91').length,8);
   const zones=[W.pts(data.estate[0]),W.pts(data.zones[3][3])];
   for(const [,x,y,z,w,h,d] of boxes){
     assert.ok(h>0&&Number.isFinite(y+h));

@@ -93,3 +93,61 @@ test('the three colour bands are confined to the outer lane facing the clubhouse
   }
   assert.equal(colours.size,4);
 });
+
+for(const compact of [true,false])test('two distinct clubhouse posters and open rails in '+(compact?'compact':'full'),()=>{
+  const panels={},supports=[],rails=[];
+  const base=hallRoof(W.ground).lo+1.54;
+  let triangles=0;
+  haiqingHall({...W,buf:m=>panels[m]??=new W.Buf(),walls:[],tops:[],mats:{},night:[],
+    V:(...p)=>new T.Vector3(...p),solid(){},sign(){},beam(){triangles+=12},
+    cyl:(m,x,y,z,r,h,c,n=14)=>{triangles+=n*4},
+    box:(m,x,y,z,w,h,d)=>{
+      triangles+=12;
+      if(w===.124&&h===.112)rails.push([x,y,z]);
+      if(w===.095&&h===.3)supports.push([x,y,z]);
+    }
+  },compact);
+  assert.equal(rails.length,4);
+  assert.equal(supports.length,8);
+  for(const [x,y,z] of rails){
+    const posts=supports.filter(([X,Y,Z])=>Math.abs(Math.hypot(x-X,z-Z)-.688)<.001&&Y+.3>y&&Y<y);
+    assert.equal(posts.length,2);
+  }
+  const {P,nv}=panels.plain;
+  for(const s of [-1,1]){
+    const [x,z]=doorPoint(s*2.46,21.246);
+    const top=[];
+    for(let i=0;i<nv*3;i+=3){
+      const u=P[i]-x,v=P[i+2]-z;
+      if(Math.abs((u+v)*Math.SQRT1_2)>.47||Math.abs((u-v)*Math.SQRT1_2-.016)>.001)continue;
+      top.push(P[i+1]-base);
+    }
+    assert.equal(top.length,s<0?0:4);
+  }
+  triangles+=Object.values(panels).reduce((sum,b)=>sum+b.ni/3,0);
+  assert.ok(triangles<=(compact?7050:7620));
+});
+
+test('tread centres carry the walker to the landing and stop at the closed doors',()=>{
+  const barriers=[];
+  const b=new W.Buf();
+  haiqingHall({...W,walls:[],tops:[],night:[],mats:{},buf:()=>b,
+    V:(...p)=>new T.Vector3(...p),box(){},beam(){},sign(){},cyl(){},
+    solid:(x,z,w,d,a)=>barriers.push((X,Z)=>
+      Math.abs((X-x)*Math.cos(a)-(Z-z)*Math.sin(a))<w/2&&
+      Math.abs((X-x)*Math.sin(a)+(Z-z)*Math.cos(a))<d/2)},false);
+  const top=hallRoof(W.ground).lo+1.55;
+  for(const u of [-1.42,0,1.42]){
+    let last;
+    for(let j=0;j<4;j++){
+      const p=doorPoint(u,20.55-.325*(j+.5));
+      const h=W.ground(...p)+hallLift(...p,W.ground);
+      assert.ok(Math.abs(h-(top-.155*(3-j)))<1e-6);
+      assert.ok(!barriers.some(hit=>hit(...p)));
+      if(last)assert.ok(Math.abs(h-last-.155)<1e-6);
+      last=h;
+    }
+    assert.ok(!barriers.some(hit=>hit(...doorPoint(u,19.12))));
+    assert.ok(barriers.some(hit=>hit(...doorPoint(u,18.46))));
+  }
+});

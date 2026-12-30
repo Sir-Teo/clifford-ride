@@ -1,5 +1,11 @@
 # Ride performance on GitHub Pages
 
+## 海晴居 pedestrian rendering
+
+At `#bike/-622.4/251.64/1.57` in 960 × 540 Chromium, 41 pedestrians submitted 408,212 triangles during startup before this change and 181,892 afterward. Once the detailed figures loaded, submissions fell from 149,156 to 131,519. The compact 390 × 844 touch WebKit sample had four figures and fell from 10,396 to 9,372. These counts include fresh shadows and describe pedestrians alone. They do not measure frame rate.
+
+Temporary figures use fewer segments around the shoes and small facial details. Each camera and shadow pass skips trailing figures outside the frustum using a three metre radius for animated poses. The [crowd check](../tests/haiqing-crowd.cjs) holds the model swap until the initial frame is measured. Enabling the visibility check preserved the rendered pixels in both stages and restored the instance counts after drawing.
+
 ## Safari startup and riding
 
 The default page opens the 3D aerial view. Choose **2D** to open the searchable Qifu map. Panning, zooming, route planning and **2D walk** load no WebGL world, models or surface textures. **3D walk** and the aerial **3D** control load compact graphics at the selected location. Switching between the map and 3D replaces the current history entry. If a killed tab retains session storage, it can reopen on the map near the last checkpoint. When WebGL is unavailable a walk launched from the map continues in 2D.

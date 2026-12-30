@@ -5,7 +5,7 @@ import {hallPoint,doorPoint,hallStep,hallRoof,hallPaths,hallName} from './haiqin
 
 const white='#f0eee6',stone='#d4c9b7',tile='#c8aa89',sill='#c8c5ba',iron='#474e50',
   glass='#224844',alloy='#a9b3af',shade='#344543',lip='#ffffff';
-const mid=Math.PI/4;
+const mid=Math.PI/4,datum=doorPoint(0,20);
 function shell({walls,buf,lin,box},roof,base){
   const {p,lo}=roof,deck=base+10.52;
   function face(a,b,c,d,n,col){
@@ -42,6 +42,18 @@ function shell({walls,buf,lin,box},roof,base){
   }
 }
 
+// Flush metal glazing bars and printing share the existing opaque batches.
+// The local u axis points left when looking at the entrance.
+function frontage({buf,lin},base,a){
+  const n=[Math.sin(a),0,-Math.cos(a)],uv=[[0,0],[0,1],[1,1],[1,0]];
+  return (u,r,y,w,h,c,m='plain',top=w,shift=0)=>{
+    const pt=(v,b)=>{const [x,z]=hallPoint(a,r,v);return [x,base+b,z]};
+    const p=pt(u-w/2,y);
+    buf(m,p[0],p[2]).quad(p,pt(u+shift-top/2,y+h),
+      pt(u+top/2+shift,y+h),pt(u+w/2,y),n,uv,lin(c));
+  };
+}
+
 function arc(W,base,compact){
   const {cyl,box,beam,V}=W;
   for(let i=0;i<7;i++){
@@ -50,6 +62,7 @@ function arc(W,base,compact){
       const [x,z]=hallPoint(a,r,u);
       box(m,x,base+y,z,w,h,d,c,-a);
     };
+    const flat=frontage(W,base,a);
     const width=r=>2*r*Math.tan(hallStep/2);
     // Inset strips of glass, framed by projecting white bands. Keep the
     // door side flat enough for the glazing bars and canopy to line up.
@@ -62,9 +75,9 @@ function arc(W,base,compact){
       panel(0,18.32,y,w,h,.123,door?'#17292c':i%2?glass:'#1b403e','foyer');
       for(let j=0;j<=4;j++){
         const u=w*(j/4-.5);
-        panel(u,18.409,y,.056,h,.058,door||screen?alloy:'#436460','metal');
+        flat(u,18.391,y,.056,h,door||screen?alloy:'#436460','metal');
       }
-      panel(0,18.406,y+h-.41,w,.062,.072,alloy,'metal');
+      flat(0,18.398,y+h-.41,w,.062,alloy,'metal');
       if(floor){
         panel(0,18.454,y-.11,4.12,.105,.33,sill);
         panel(0,18.438,y-.04,4.14,.07,.32,lip);
@@ -103,7 +116,9 @@ function arc(W,base,compact){
   cyl('plain',x,base+11.02,z,2.82,.03,'#856756',24);
 }
 
-function porch({box,beam,cyl,sign,V,solid,night,mats},base,compact){
+function porch(W,base,compact){
+  const {box,beam,cyl,sign,V,solid,night,mats}=W;
+  const flat=frontage(W,base,mid);
   const at=(u,r,h)=>{const [x,z]=doorPoint(u,r);return V(x,base+h,z)};
   function part(u,r,y,w,h,d,c,m='plain'){
     const [x,z]=doorPoint(u,r);
@@ -113,8 +128,9 @@ function porch({box,beam,cyl,sign,V,solid,night,mats},base,compact){
   const lamp=mats.haiqingPorch=new T.MeshStandardMaterial({vertexColors:true,emissive:0xffcf83,emissiveIntensity:0});
   night.push([lamp,1.5]);
   // Broad landing and four diminishing treads.
-  const [x,z]=doorPoint(0,19.47);
-  solid(x,z,4.04,2.16,-mid);
+  // Keep the closed doors solid while leaving the landing accessible.
+  const [x,z]=doorPoint(0,18.46);
+  solid(x,z,3.92,.18,-mid);
   for(let j=0;j<4;j++){
     const r=20.55-j*.325;
     part(0,(r+18.18)/2,-1.17,3.9,1.18-.155*(3-j),r-18.18,tile);
@@ -123,8 +139,10 @@ function porch({box,beam,cyl,sign,V,solid,night,mats},base,compact){
   for(const s of [-1,1]){
     part(s*.108,18.538,.87,.042,.63,.048,'#d2b56d','metal');
     for(const h of [.9,1.45])part(s*.108,18.47,h,.043,.039,.147,alloy,'metal');
-    part(s*1.453,18.478,1.23,.68,.43,.026,'#d1c9bb');
-    if(!compact)for(let j=0;j<5;j++)part(s*1.453,18.495,1.56-.057*j,.54,.02,.016,'#855655');
+    // Overlapping pale notices and narrow side lights beside the doors.
+    flat(s*1.29,18.402,1.39,.46,.46,'#e0c7bd');
+    flat(s*1.67,18.408,1.22,.41,.63,'#cbb0ac');
+    if(!compact)for(let j=0;j<5;j++)flat(s*1.67,18.414,1.69-.075*j,.31,.015,'#855655');
     const [x,z]=doorPoint(s*2.06,18.99);
     cyl('metal',x,base+1.78,z,.061,.08,iron,6,.121);
     cyl('haiqingPorch',x,base+1.86,z,.103,.194,'#eedab5',6,.125);
@@ -140,26 +158,47 @@ function porch({box,beam,cyl,sign,V,solid,night,mats},base,compact){
   sign([hallName.split('').join(' '),'WATERMARK CLUBHOUSE'],X,base+2.61,Z,Math.PI-mid,1.87,.397,
     {fg:'#473629',bg:'#dbd1bd',fill:.88,pixelsPerMetre:260,glow:.19});
   for(const u of [-1.19,1.19])part(u,19.77,2.895,.087,.098,1.48,'#f6ecd4','haiqingPorch');
-  // Printed notices are represented by their blue and white panels only.
+  // The May 2017 boards differ. Keep the tall pink motif to the
+  // viewer's left and the curved pale bands to the right. Text is unclear.
   for(const s of [-1,1]){
     part(s*2.46,21.17,-.32,.085,.93,.095,iron,'metal');
-    part(s*2.46,21.18,.194,1.024,1.62,.121,iron,'metal');
-    part(s*2.46,21.25,.24,.94,1.528,.037,s<0?'#3689af':'#3a719f');
-    part(s*2.46,21.276,.555,.813,.735,.022,s<0?'#a8d3dd':'#83b4cb');
-    for(const h of [.382,1.574])part(s*2.46,21.277,h,.71,.066,.023,lip);
+    const u=s*2.46;
+    part(u,21.18,.194,1.024,1.62,.121,'#263339','metal');
+    flat(u,21.246,.24,.927,1.528,s>0?'#60a6c7':'#4587bb');
+    flat(u,21.25,1.631,.73,.053,lip);
+    flat(u,21.25,.25,.915,.158,'#256b96');
+    if(s>0){
+      flat(u,21.256,.428,.625,.104,'#723958','plain',.28);
+      flat(u,21.256,.532,.236,1.03,'#bd7c92','plain',.085);
+      flat(u,21.262,.532,.128,1.03,'#ecd0c3','plain',.025);
+    }else{
+      flat(u,21.256,1.12,.91,.32,'#99c8dd','plain',.56,-.175);
+      flat(u+.1,21.256,.84,.71,.28,'#d0e1dc','plain',.53,.085);
+      flat(u-.146,21.256,.44,.49,.4,'#dab880','plain',.208,.174);
+    }
+    // White handrails on separate posts above a stepped stone kerb.
     for(const r of [19.87,21.345]){
-      part(s*2.06,r,-1,.29,r<21?1.18:.845,1.51,tile);
-      part(s*2.06,r,r<21?.16:-.168,.32,.095,1.55,white);
+      const h=r<21?-.026:-.405;
+      part(s*2.06,r,-1,.29,h+1,1.51,tile);
+      part(s*2.06,r,h+.29,.124,.112,1.55,lip);
+      for(const v of [-.688,.688])part(s*2.06,r+v,h,.095,.3,.095,white);
     }
     const [x,z]=doorPoint(s*2.06,20.55);
     solid(x,z,.314,3.12,-mid);
   }
 }
 
-export function hallLift(x,z){
+export function hallLift(x,z,ground){
   if(x< -720||x> -690||z<161||z>201.5)return 0;
   for(const [X,north,south] of hallPaths)if(Math.abs(x-X)<1.06&&z>north&&z<south)return .092;
   const u=(x+730+z-181.9)*Math.SQRT1_2,r=(x+730-z+181.9)*Math.SQRT1_2;
+  // Blend across each riser. Tread centres meet their stone tops,
+  // with the first approach following the sloping forecourt.
+  if(Math.abs(u)<1.95&&r>=18.4&&r<20.7125){
+    const n=Math.min(4,(20.7125-r)/.325);
+    const top=ground(...datum)+.78-ground(x,z);
+    return n<1?.145+n*(top-.465-.145):top-.155*(4-n);
+  }
   return Math.abs(u)<2.13&&r>20&&r<24.21+.317*u?.145:0;
 }
 

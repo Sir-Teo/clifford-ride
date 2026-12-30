@@ -2,6 +2,12 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## 海晴居 entrance, clubhouse and garden bridge
+
+Inside the estate, the [checkpoint](haiqing-checkpoint.md) has a revised grille, boom and lamps. The [clubhouse](haiqing-hall.md) has separate posters and white rails around a walkable landing. The [bridge](haiqing-bridge.md) has corrected stone posts, bins and approach paving. These passes use May 2017 Baidu views. The linked notes separate observed details from estimates.
+
+Desktop Chromium and touch WebKit each covered the 84.14 m fountain circuit, the 40.62 m clubhouse walk and the 239.52 m bridge return. The app and shared chunk grew by 1,165 bytes under gzip. The compressed world stayed at 841,318 bytes.
+
 ## 环湖南路 to the lower landing
 
 The [boat landing](lake-recreation.md) now connects to the [reflecting pool plaza](lake-plaza.md) through the existing pavilion. The four new openings in the game let the player reach both floating crosswalks. Real-world ramp dimensions and access remain uncertain. Two further walks checked the [sail entrance](lake-sail-gate.md) and the [forecourt at road 623](lake-forecourt.md) on desktop and mobile.

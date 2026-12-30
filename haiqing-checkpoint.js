@@ -15,9 +15,12 @@ function ironwork({mats,cv,tx}){
     for(let x=0;x<=448;x+=4)g.lineTo(x,wave(x,y));
   };
   for(let x=18;x<448;x+=24){
-    g.beginPath();
-    for(let y=0;y<=320;y+=4)g.lineTo(x+10*Math.sin(.035*y+x*.023),wave(x,18+y));
-    stroke(x<240?ink:gold,4);
+    for(const start of [0,160]){
+      g.beginPath();
+      for(let y=start;y<=start+160;y+=4)
+        g.lineTo(x+10*Math.sin(.035*y+x*.023),wave(x,18+y));
+      stroke(start||x<224?ink:gold,4);
+    }
   }
   for(const y of [15,332,173]){
     trace(y);
@@ -32,6 +35,8 @@ function ironwork({mats,cv,tx}){
     g.beginPath();g.arc(448,177,r,0,Math.PI*2);stroke(gold,5);
     if(r===50){g.fillStyle=gold;g.fill()}
   }
+  // Dark crescent pull on the brass plate at the free edge.
+  g.beginPath();g.arc(448,177,29,2.17,4.11);stroke(ink,4);
   mats.haiqingScroll=new MeshStandardMaterial({map:tx(c),alphaTest:.36,side:DoubleSide,roughness:.49});
 }
 
@@ -58,26 +63,45 @@ export function haiqingCheckpoint(kit){
     // Windows on the drives. The glass door faces the fountain.
     const pane=(y,w,h,d,c)=>block(side*1.083,y,0,d,h,w,c,'white');
     pane(.77,1.72,1.62,.06,'#b3b4a9');
-    pane(.85,1.59,1.46,.074,'#233b3a');
+    const glass=(y,w,h,x,c)=>{
+      const pt=(z,v)=>[X+x*side,H+v,Z+z];
+      face('white',pt(-w/2,y),pt(w/2,y),pt(w/2,y+h),pt(-w/2,y+h),[side,0,0],c);
+    };
+    glass(.85,1.59,1.46,1.12,'#233b3a');
     pane(.75,1.94,.105,.26,ivory);
     pane(2.35,1.94,.12,.28,ivory);
-    pane(1.8,1.69,.062,.106,ivory);
-    pane(.83,.051,1,.104,ivory);
+    glass(1.8,1.69,.062,1.136,ivory);
+    glass(.83,.051,1,1.135,ivory);
     block(side*.29,.06,1.39,.54,2.15,.067,'#485953','metal');
-    block(side*.29,.44,1.43,.48,1.68,.025,'#243732','white');
-    block(side*.29,1.03,1.45,.54,.08,.037,ivory);
+    const door=(y,w,h,z,c)=>{
+      const pt=(x,v)=>[X+side*.29+x,H+v,Z+z];
+      face('white',pt(-w/2,y),pt(w/2,y),pt(w/2,y+h),pt(-w/2,y+h),[0,0,1],c);
+    };
+    door(.44,.48,1.68,1.443,'#243732');
+    door(1.03,.54,.08,1.468,ivory);
     // A raised boom and yellow winch on each approach.
     const p=X+side*2.51,b=ground(p,108);
     box('metal',p,b-.08,108,.38,1.04,.42,'#d09636');
     box('white',p,b+.92,108,.087,3.45,.082,ivory);
-    for(let j=0;j<5;j++)box('white',p,b+1.23+j*.68,108,.098,.21,.093,'#aa3529');
+    // A flat red stripe on the white boom, visible from both lanes.
+    for(const dir of [-1,1])for(let j=0;j<5;j++){
+      const pt=(u,v)=>[p+u,b+1.23+j*.68+v,108+.044*dir];
+      face('white',pt(-.032,0),pt(.032,0),pt(.032,.21),pt(-.032,.21),[0,0,dir],'#982c29');
+    }
     walls.push([p-.18,108,p+.18,108]);
     for(const offset of [1.51,8.44]){
       const x=X+side*offset,z=110.1,y=ground(x,z);
       box('plain',x,y-.13,z,.43,2.91,.48,stone);
       box('plain',x,y+2.63,z,.59,.17,.64,'#ceb394');
       box('metal',x,y+2.8,z,.19,.21,.18,ink);
-      box('white',x,y+2.84,z-.095,.14,.13,.03,'#e9cd91');
+      for(const dir of [-1,1]){
+        const pt=(u,v)=>[x+u,y+2.84+v,z+.096*dir];
+        face('white',pt(-.07,0),pt(.07,0),pt(.07,.13),pt(-.07,.13),[0,0,dir],'#e9cd91');
+      }
+      if(offset===1.51){
+        box('metal',x,y+2.101,z-.301,.039,.029,.151,ink);
+        lantern(face,x,y,z);
+      }
       for(const v of [z+.18,z+3.61])box('metal',x,y+.12,v,.046,2.51,.045,gold);
       const pt=(v,h)=>[x,y+h,z+v];
       face('haiqingScroll',pt(.18,.1),pt(3.61,.1),pt(3.61,2.72),pt(.18,2.72),
@@ -129,6 +153,22 @@ function threshold({face,box,ground,walls}){
         if(sign>0)p.reverse();
         face('plain',...p,up,'#4d4842');
       }
+    }
+  }
+}
+
+// The lanterns by the sliding panes are separate from the square
+// floodlights. Each flared shade meets the north face of its pier.
+function lantern(face,x,y,z){
+  const ring=(h,r)=>[[-r,-r],[r,-r],[r,r],[-r,r]].map(([u,v])=>[x+u,y+h,z-.351+v]);
+  const shade=[ring(1.76,.013),ring(1.83,.069),ring(2.014,.098),ring(2.03,.118),ring(2.103,.017)];
+  face('metal',...shade[0],[0,-1,0],ink);
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4,[a,b]=[[0,-1],[1,0],[0,1],[-1,0]][i];
+    for(const [k,tilt] of [-.8,-.16,-1,.99].entries()){
+      const low=shade[k],high=shade[k+1],d=Math.hypot(1,tilt);
+      face('metal',low[i],low[j],high[j],high[i],[a/d,tilt/d,b/d],
+        k===1?'#cab793':k===3?'#8e7950':ink);
     }
   }
 }
