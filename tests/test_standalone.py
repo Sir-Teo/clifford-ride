@@ -1,5 +1,6 @@
 """Confirm that the downloadable game is built from the tracked sources."""
 import base64
+import gzip
 import html
 import json
 from pathlib import Path
@@ -22,7 +23,7 @@ class OfflineGameTests(unittest.TestCase):
         self.assertIn('Microsoft Rocketbox · MIT', page)
         self.assertIn('three.js · MIT', page)
         self.assertIn('OpenStreetMap contributors', page)
-        imports, files = self.check_bundle(page)
+        imports, files = self.check_bundle(page, compressed=True)
         for name in ('ride/app.js', 'ride/school-inside.js', 'ride/ride-display.js', 'ride/lib/three.module.min.js', 'ride/plan-ui.js',
                      'ride/car-access.js', 'ride/player-car.js', 'ride/player-dashboard.js', 'ride/player-drive.js',
                      'ride/map-snapshot.js', 'ride/explorer.js', 'ride/explore-paint.js',
@@ -55,7 +56,10 @@ class OfflineGameTests(unittest.TestCase):
                                       './tex/pave.jpg', './tex/plaster.jpg', './tex/road.jpg',
                                       './tex/tile.jpg', './tex/worn.jpg'})
 
-    def check_bundle(self, page):
+    def test_legacy_ride(self):
+        self.check_bundle(standalone.pack(compress=False))
+
+    def check_bundle(self, page, compressed=False):
         imports = json.loads(page.split('<script type="importmap">', 1)[1].split('</script>', 1)[0])['imports']
         files = json.loads(page.split('globalThis.rideFiles=', 1)[1].split('</script>', 1)[0])
         self.assertIn('ride/loading.js', imports)
@@ -64,9 +68,14 @@ class OfflineGameTests(unittest.TestCase):
             if name == 'ride/loading.js':
                 self.assertIn('fetch(globalThis.rideFiles[path],', source)
                 self.assertIn('image.src = globalThis.rideFiles[path];', source)
+                self.assertEqual('new DecompressionStream' in source, compressed)
             self.assertIsNone(standalone.IMPORT.search(source), name)
             for ref in re.findall(r"""\bfrom\s*['"](ride/[^'"]+)['"]""", source):
                 self.assertIn(ref, imports)
         for name, url in files.items():
-            self.assertTrue(base64.b64decode(url.split(',', 1)[1], validate=True) == (ROOT/name).read_bytes(), name)
+            mime, content = url.split(',', 1)
+            data = base64.b64decode(content, validate=True)
+            zipped = compressed and name.endswith(('.json', '.bin'))
+            self.assertEqual(mime == 'data:application/gzip;base64', zipped, name)
+            self.assertTrue((gzip.decompress(data) if zipped else data) == (ROOT/name).read_bytes(), name)
         return imports, files

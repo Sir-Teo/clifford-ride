@@ -191,7 +191,7 @@ import {companionTree} from './street-trees.js';
 import {worksBlocked,worksTrees} from './east-works.js';
 import {parkingShade} from './parking-shade.js';
 import {clubLook} from './club-ride.js';
-import {waterTime} from './club-water.js';
+import {waterTime,gardenDeck,channelDeck} from './club-water.js';
 import {mingwangFloor,mingwangStairs} from './mingwang-terrace.js';
 import {mingwangLook,mingwangBlocked,forecourtTrees} from './mingwang-site.js';
 import {yardLook} from './oldyard-site.js';
@@ -373,6 +373,7 @@ import {annexLift} from './haiqing-annex-plan.js';
 import {haiqingHall,hallItems,hallLift} from './haiqing-hall.js';
 import {gardenEntryLift} from './haiqing-south-entry.js';
 import {haiqingGardens} from './haiqing-gardens.js';
+import {haiqingPlace} from './haiqing-place.js';
 import {haiqingBlocked,haiqingCars} from './haiqing-site.js';
 import {metroCHeight} from './metro-c-approach.js';
 import {metroAHeight} from './metro-a-approach.js';
@@ -602,6 +603,7 @@ const mapTarget=parsePosition(location.hash,D.box);
 // Begin over the same part of Qifu as the street map. This is a free
 // aerial camera, so show the place pins and enable pan, tilt and zoom.
 const homeAir=!location.hash||location.hash==='#drive'?{x:schoolDrive.x,z:schoolDrive.z,d:795,yaw:-.22,p:.83}:
+  mapTarget?.drive?{x:mapTarget.x,z:mapTarget.z,d:155,yaw:-mapTarget.h,p:.83}:
   mapTarget?.s?{x:mapTarget.x,z:mapTarget.z,d:clamp(680/mapTarget.s,82,2150),yaw:0,p:.99}:null;
 let browse3D=!!homeAir||mapTarget?.d!=null||mapTarget?.h!=null;
 const entry=homeAir||mapTarget||rideStart(location.hash);
@@ -2134,8 +2136,10 @@ function afternoonWalk(on){
 }
 const pace=locomotion();
 let walkDistance=0;
-function snap(){
-  upstairs=player.x>258.5&&deck.safe(player.x,player.z);
+function snap(resumeDeck=false){
+  // The west stands overlap the garage. Only a walker already on the
+  // deck can resume there without using the entrance again.
+  upstairs=(resumeDeck||player.x>258.5)&&deck.safe(player.x,player.z);
   door?.update(player.x,player.z,time,weather.rain.value,player.y+1.62,player);
   player.y=feet(player.x,player.z);
   player.v=player.dx=player.dz=walkDistance=0;
@@ -2503,14 +2507,25 @@ function land(x,z,h){
   const start=paved?{x,z,h:h??Math.PI}:springGuide?.start(x,z,h)??landing(x,z,h);
   if(start)placePlayer(start);
 }
-function safeStart(start){
+function safeStart(start,fromLink=false){
   let {x,z,h}=start;
   // A walk begun by zooming down onto a bus starts in the adjacent
   // aisle, even when the detailed vehicle hasn't been drawn yet.
   if(busBlocked(x,z,.34))x=x<267?263.53:271.56;
   // The guided walk starts on the pavement. The narrow-lane alignment
   // for 十六街 otherwise nudges a south-facing walker off the trail.
-  if(start.target)return {x,z,h};
+  if(start.target||start.precise)return {x,z,h};
+  if(fromLink){
+    if(streetFoot(x,z,h))return {x,z,h};
+    // Below the playing field the only open garage approaches are
+    // on the west side. A link on a deck railing must stay upstairs.
+    if(x>258.5&&deck.contains(x,z)){
+      const open=nearbyFoot(x,z,h,true);
+      if(open)return open;
+      const track=campusStart('#campus/track');
+      return {x:track.x,z:track.z,h};
+    }
+  }
   // These positions are in a classroom aisle, beyond the road network.
   if(start.storey!=null&&door)return {x,z,h,y:door.wing.height(start.storey)};
   const n=nearRoad(x,z,rideable);
@@ -2570,7 +2585,10 @@ function airCam(P,Q){
 }
 function start(to){
   afternoonWalk(!!door&&to==='ride'&&schoolWeight(player.x,player.z)>.5);
-  if(sitePreset&&to==='ride'){
+  if(to==='ride')releaseView();
+  if(atGarden&&to==='ride')leaveGarden();fly={t:0,to,P:cam.position.clone(),Q:cam.quaternion.clone(),T:calm?.01:to==='ride'?2.6:1.8};ui()}
+function releaseView(){
+  if(sitePreset){
     stopPan();
     const resetSky=daylightCloud()||stopHash==='#laundry';
     stopHash='';
@@ -2579,11 +2597,13 @@ function start(to){
     if(resetSky)setTime(time);
     if(siteLook(location.hash))bookmark('');
   }
-  if(atGarden&&to==='ride')leaveGarden();fly={t:0,to,P:cam.position.clone(),Q:cam.quaternion.clone(),T:calm?.01:to==='ride'?2.6:1.8};ui()}
-function down(){resetInput();look.x=look.y=0;snap();mode='air';start('ride')}
-function toAir(view={x:player.x,z:player.z,d:1100,yaw:-player.h,p:.8}){
+}
+function down(resumeDeck){resetInput();look.x=look.y=0;snap(resumeDeck);mode='air';start('ride')}
+function toAir(view){
   if(fly)return;
   if(driving.active&&!leaveCar())return;
+  // Exiting a car moves the player to a free door or bumper.
+  view??={x:player.x,z:player.z,d:1100,yaw:-player.h,p:.8};
   browse3D=true;
   resetInput();
   player.v=0;
@@ -2592,7 +2612,7 @@ function toAir(view={x:player.x,z:player.z,d:1100,yaw:-player.h,p:.8}){
   mode='air';
   start('air');
 }
-function back(){if(!fly&&placed)down()}
+function back(){if(!fly&&placed)down(upstairs)}
 // Keep walking controls, including a held thumbstick, across a threshold.
 function settleDoor(){
   walkDistance=player.v=look.y=0;
@@ -2726,6 +2746,12 @@ function doPins(){const show=mode==='air'&&!fly&&!atGarden&&(!sitePreset||lk.d>=
     used.push(innerHeight<=460?[innerWidth-210,innerHeight-74,210,74]:[innerWidth-70,innerHeight-215,70,215]);
   }
   for(const p of pins){v0.set(p.x,ground(p.x,p.z)+25,p.z).project(cam);const x=(v0.x+1)/2*innerWidth,y=(1-v0.y)/2*innerHeight;p.w??=p.b.offsetWidth;p.h??=p.b.offsetHeight;const a=x-p.w/2,b=y-p.h-16;const ok=v0.z<1&&a>4&&a+p.w<innerWidth-4&&b>4&&y<innerHeight-10&&!used.some(u=>a<u[0]+u[2]+5&&a+p.w+5>u[0]&&b<u[1]+u[3]+5&&b+p.h+5>u[1]);p.b.style.visibility=ok?'':'hidden';if(ok){used.push([a,b,p.w,p.h]);p.b.style.transform=`translate(${a.toFixed(1)}px,${b.toFixed(1)}px)`}}}
+const schoolButton=$('walkSchool');
+function schoolShortcut(){
+  const hide=mode!=='air'||!!fly||!!stopHash||atGarden||!door||paused||
+    goal.x<224||goal.x>406||goal.z< -584||goal.z>76;
+  if(schoolButton.hidden!==hide)schoolButton.hidden=hide;
+}
 function ui(){
   setPlaza2018(['#plaza2018','#flag2018','#play2018','#stool2018','#palms2018'].includes(stopHash));
   if(stopHash==='#play2018')lawn?.reset();
@@ -2735,7 +2761,7 @@ function ui(){
   if(!$('airTools').hidden)tiltLabel();
   $('gardenStop').hidden=!garden;
   panUI();
-  $('walkSchool').hidden=!air||!!fly||garden||!door||paused;
+  schoolShortcut();
   $('walkSchool').lastElementChild.textContent=lang==='zh'?'走进英校':'Walk into school';
   $('photoViews').textContent=lang==='zh'?'实景视角':'Photo views';
   if(inPhotos)$('gardenStop').querySelector('b').textContent=lang==='zh'?'祈福新邨 · 实景视角':'Clifford Estates';
@@ -2773,22 +2799,23 @@ function leaveCar(){
   bookmark(viewHash('bike',player.x,player.z,player.h));
   return true;
 }
-function toggleDrive(pickRay){
+function toggleDrive(pickRay,origin){
   if(paused||fly||lens.active||$('bDrive').hidden)return;
   if(driving.active){
     if(!leaveCar())return;
   }else{
     const requireCar=mode==='ride'&&$('bDrive').hasAttribute('data-car');
-    if(!driving.enter(player,mode==='air'?goal:player,headlights(),pickRay,requireCar)){
+    if(!driving.enter(player,origin??(mode==='air'?goal:player),headlights(),pickRay,requireCar)){
       if(requireCar&&!pickRay){miniKey='';syncDriveUI(false)}
       return;
     }
+    releaseView();
     mode='ride';placed=true;
     upstairs=graduationWalk=false;
     look.x=look.y=walkDistance=0;
     endTrail();
     afternoonWalk(!!door&&schoolWeight(player.x,player.z)>.5);
-    bookmark('#drive');
+    bookmark(viewHash('drive',player.x,player.z,player.h));
   }
   resetInput();menu.closePlaces();ui();
   miniKey='';hud();
@@ -2811,17 +2838,64 @@ $('bExplore').onclick=()=>{
   if(photo)try{sessionStorage.setItem('clifford-map-camera',photo.photo)}catch{}
   moveTo('explore',...mapPosition(),mapZoom);
 };
+// Only use an unsnapped point on a walkable surface, well clear of
+// walls and parked bodies. On the track the garage underneath has
+// different barriers. Use exactly the floor that snap() will select.
+function streetFoot(x,z,h){
+  if(deck.contains(x,z)){
+    if(x>258.5&&deck.safe(x,z))return {x,z,h,precise:true};
+    return;
+  }
+  if(blocked(x,z)||!clearFoot(x,z,.46)||
+     W.inWater(x,z)&&!onPier(x,z)||driving.actor&&vehicleContact(x,z,driving.actor))return;
+  if(D.waterClub&&x>675&&x<790&&z> -862&&z< -763&&
+      (W.inside(gardenDeck,x,z)||W.inside(channelDeck,x,z)))return;
+  if(!(nearRoad(x,z,rideable)?.e<2.4||lakePath(x,z)||surf(x,z)-ground(x,z)>.035))return;
+  return {x,z,h,precise:true};
+}
+function nearbyFoot(x,z,h,deckOnly=false){
+  const here=!deckOnly&&streetFoot(x,z,h);
+  if(here)return here;
+  // Some camera origins sit directly on a tree or in a parked body.
+  // Prefer a step to either side of the original sightline.
+  for(const r of deckOnly?[.75,1.5,1.75,2.5,4,7,10]:[.75,1.5,2.5,4]){
+    for(let k=0;k<12;k++){
+      const a=h+k*Math.PI/6,X=x+r*Math.cos(a),Z=z+r*Math.sin(a);
+      if(deckOnly&&!deck.contains(X,Z))continue;
+      const spot=streetFoot(X,Z,h);
+      if(spot)return spot;
+    }
+  }
+}
+function surveyFoot(point,y){
+  const eye=mapEye(point);
+  if(y-ground(eye.x,eye.z)>8.01)return;
+  // The photographed sightline sits above the canal. Its dry east
+  // bank has the same view of the sign and both pairs of lamps.
+  if(D.waterClub&&Math.abs(eye.z+791)<9&&W.inside(channelDeck,eye.x,eye.z)){
+    if(clearFoot(785.4,-791,.46)&&!blocked(785.4,-791))return {x:785.4,z:-791,h:-1.73};
+    return;
+  }
+  if(!deck.contains(eye.x,eye.z)||y>deck.height(eye.x,eye.z))
+    return nearbyFoot(eye.x,eye.z,-point.yaw);
+}
 $('bRideHere').onclick=()=>{
-  const point=browse3D?goal:lk;
-  if(!fly&&mode==='air'&&door){
-    const site=nearestStop(point.x,point.z,false);
-    if(site&&Math.hypot(site.x-point.x,site.z-point.z)<28)return startCampus(site);
+  if(fly||paused||mode!=='air')return;
+  const point=browse3D?goal:lk,{x,z}=point;
+  if(placed&&!sitePreset&&Math.hypot(x-player.x,z-player.z)<.1)return back();
+  const site=door&&nearestStop(x,z,false);
+  const home=!placed&&Math.hypot(x-schoolDrive.x,z-schoolDrive.z)<.1;
+  if(site&&Math.hypot(site.x-x,site.z-z)<(home?28:2))return startCampus(site);
+  const framed=sitePreset&&Math.hypot(x-sitePreset.x,z-sitePreset.z)<.1;
+  if(framed&&sitePreset.walk)land(...sitePreset.walk);
+  else{
+    let spot;
+    if(framed&&currentBookmark().startsWith('#survey/'))spot=surveyFoot(point,cam.position.y);
+    if(!spot&&browse3D)spot=nearbyFoot(x,z,-point.yaw);
+    if(spot)placePlayer(spot);
+    else land(x,z);
   }
-  if(!fly&&mode==='air'){
-    if(sitePreset?.walk&&Math.hypot(point.x-sitePreset.x,point.z-sitePreset.z)<.1)
-      return land(...sitePreset.walk);
-    land(point.x,point.z);
-  }
+  if(fly)bookmark(viewHash('bike',player.x,player.z,player.h));
 };
 let trailTarget;
 function endTrail(){
@@ -2905,7 +2979,7 @@ function pause(v) {
   for(const id of ['view','tools','pins','gardenStop','airTools','hud','walkSchool'])$(id).inert=v;
   $('pause').hidden=!v;
   $('tools').hidden=v;
-  $('walkSchool').hidden=v||mode!=='air'||!!fly||!!stopHash||atGarden||!door;
+  schoolShortcut();
   $('credits').open=false;
   resetInput();syncDriveUI();
   (v?$('resume'):cvs).focus({preventScroll:true});
@@ -3034,6 +3108,7 @@ function hud(){
     ? (n.r.i===78?n.r.n:null)
     : qingyiPassageAt(x,z)?.street);
   const frontage=frontageName(n,x,z,lang,W.metroSite,terminal,D.office);
+  const haiqing=D.haiqing&&haiqingPlace(n,lang);
   let nm,t;
   if(player.tunnel){
     nm=lang==='zh'?'鸿福隧道':'Hongfu Tunnel';
@@ -3097,6 +3172,8 @@ function hud(){
     [nm,t]=lang==='zh'?['市广路站','22号线 · C口']:['Shiguanglu','Line 22 · Exit C'];
   }else if(D.hupan&&n?.r.i===10&&z>855&&z<865.6){
     [nm,t]=lang==='zh'?['豪景西路','湖畔豪庭']:['Haojing West Road','Lakeside Villas'];
+  }else if(haiqing){
+    [nm,t]=haiqing;
   }else if(frontage){
     [nm,t]=frontage;
     if(n.r.n)nm=localStreetName(n.r,x);
@@ -3356,6 +3433,7 @@ function tick(dt,elapsed=dt){
     cam.updateProjectionMatrix();
   }
   for(const i in lk)lk[i]+=(goal[i]-lk[i])*k;
+  if(browse3D&&mode==='air'&&!fly)schoolShortcut();
   if(browse3D&&mode==='air'&&!fly&&(compassAngle==null||Math.abs(compassAngle-lk.yaw)>.0001)){
     compassAngle=lk.yaw;
     compass.style.transform='rotate('+compassAngle+'rad)';
@@ -3521,7 +3599,7 @@ performance.mark('L-life');finds=makeFinds({S,W,LM:{inBld,roadGap},items,nearRoa
     afternoonWalk(true);
     if(location.hash.split('/').length===3)lens.openShot(j);
   }
-  if(location.hash==='#drive')toggleDrive();
+  if(location.hash==='#drive'||mapTarget?.drive)toggleDrive(undefined,mapTarget??undefined);
   ui();airCam(cam.position,cam.quaternion);tick(.001);
   if(!graphics.samples)S.traverse(o=>{if(o.material?.alphaToCoverage)o.material.alphaToCoverage=false});
   // Compact mode prepares only the shaders used in the first picture.
@@ -3562,7 +3640,7 @@ const hot=window.claude?.hot;hot?.snapshot?.(()=>({ride:mode==='ride',x:player.x
 if (hot?.ready) {
   hot.ready(d=>begin(d).catch(error=>window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:error}))));
 } else {
-  const start=mapTarget?.h!=null?mapTarget:door&&campusStart(location.hash)||rideStart(location.hash);
+  const start=mapTarget?.h!=null&&!mapTarget.drive?mapTarget:door&&campusStart(location.hash)||rideStart(location.hash);
   trailTarget=start?.target;
-  await begin(start?{...safeStart(start),ride:true,time:initialTime}:hot?.data);
+  await begin(start?{...safeStart(start,start===mapTarget),ride:true,time:initialTime}:hot?.data);
 }

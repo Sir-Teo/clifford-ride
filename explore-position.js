@@ -6,10 +6,11 @@ import {seg,rideable} from './navigation.js';
 
 export function parsePosition(hash,box){
   const [tag,...args]=hash.split('/');
-  if(!['#explore','#bike','#air'].includes(tag)||args.length!==3||
+  if(!['#explore','#bike','#air','#drive'].includes(tag)||args.length!==3||
     args.some(v=>!v.trim()||!Number.isFinite(Number(v))))return null;
   const [x,z,n]=args.map(Number);
   if(x<box[0]||x>box[1]||z<box[2]||z>box[3])return null;
+  if(tag==='#drive')return {x,z,h:n%(Math.PI*2),drive:true};
   if(tag==='#bike')return {x,z,h:n%(Math.PI*2)};
   if(tag==='#air')return {x,z,d:clamp(n,60,2600),yaw:0,p:1.03,minD:32};
   return {x,z,s:clamp(n,.05,14)};

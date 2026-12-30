@@ -208,7 +208,13 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
   }
   function enter(player,pos,night,ray,requireCar=false){
     if(active)return false;
-    const target=pos===player&&nearby(pos,ray);
+    let target=pos===player&&nearby(pos,ray);
+    if(pos.drive&&pos!==player){
+      // A pickup bookmark can recover an original parked body. Never
+      // take a passing car or a neighbour when that bay is now empty.
+      const match=nearby({...pos,y:surf(pos.x,pos.z)});
+      if(match?.parked&&close(match,pos)<.002)target=match;
+    }
     // A passing car can leave reach between the HUD update and the tap.
     // Never substitute a quick start for an explicit Get in action.
     if((ray||requireCar)&&!target)return false;

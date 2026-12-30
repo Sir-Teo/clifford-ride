@@ -67,3 +67,10 @@ test('map links stay bounded and graphics stay compact on desktop-mode iPad',()=
   for(const agent of ['iPhone','iPad','Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'])
     assert.ok(compactMode({agent,requested:'full',touches:5,hdr:true,maxTexture:16384}));
 });
+
+test('driving links share the world bounds and preserve the pickup direction',()=>{
+  const at=parsePosition(viewHash('drive',-1115,648.4,Math.PI),box);
+  assert.deepEqual(at,{x:-1115,z:648.4,h:3.14159,drive:true});
+  for(const hash of ['#drive','#drive///','#drive/40000/0/2','#drive/0/0/NaN','#drive/1/2/3/4'])
+    assert.equal(parsePosition(hash,box),null);
+});

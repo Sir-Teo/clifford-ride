@@ -581,7 +581,7 @@ async function start(){
       cameraOrigin=saved.position;
   }catch{}
   if(!cameraOrigin)clearCamera();
-  const mapEntry=cameraOrigin||(/^#(bike|air)\//.test(location.hash)?location.hash:null);
+  const mapEntry=cameraOrigin||(/^#(bike|air|drive)\//.test(location.hash)?location.hash:null);
   const loadMap=()=>import('./map-ride.js');
   function recover(position,reason){
     // A normal navigation fires pagehide and clears the checkpoint. A killed

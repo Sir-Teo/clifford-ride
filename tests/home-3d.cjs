@@ -62,6 +62,14 @@ const tag=apple?'phone':'desktop';
     await fallback.goto(root.href);
     await fallback.waitForSelector('#mapSearch');
     assert.ok(new URL(fallback.url()).hash.startsWith('#explore/'));
-    console.log(tag,'no WebGL fallback passed');
+    const pickup=new URL(root);
+    pickup.searchParams.set('quality','compact');
+    pickup.hash='drive/-1115/648.4/3.14159';
+    await fallback.goto(pickup.href);
+    await fallback.waitForSelector('#mapSearch');
+    await fallback.waitForFunction(()=>location.hash.startsWith('#explore/'));
+    const [x,z]=new URL(fallback.url()).hash.split('/').slice(1).map(Number);
+    assert.ok(Math.hypot(x+1115,z-648.4)<.1);
+    console.log(tag,'home and pickup no WebGL fallback passed');
   }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1});

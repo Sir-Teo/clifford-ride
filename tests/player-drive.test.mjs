@@ -283,3 +283,13 @@ test('steering at rest follows the rack without probing a stationary body',()=>{
     assert.equal(c.v,0);
   }
 });
+
+test('a pickup bookmark transfers only the original bay within URL rounding tolerance',()=>{
+  for(const [x,kind,expected] of [[.0006,'parked',5],[.003,'parked',0],[0,'traffic',0],[2.91,'parked',0]]){
+    const {d,player,access}=streetDriver();
+    access.nearby=()=>({x,z:0,h:0,k:5,[kind]:{}});
+    assert.ok(d.enter(player,{x:0,z:0,h:0,drive:true},0));
+    assert.equal(d.car.k,expected);
+    assert.equal(d.car.v,0);
+  }
+});

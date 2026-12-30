@@ -31,3 +31,13 @@ The [two aerial tiles and original alignment](water-club.md#clifford-wonderland-
 The metal bands reproduce the changing height of the guard. The mesh pitch, pendants, planting species and warm highlights are estimates. The compact version uses four open bands and a 14-segment bow. Both versions use the same lit bank, step positions and planting pockets. The compact pool, including signs and railings, uses 6,997 static triangles and 106 plants. The new elements reuse existing batches and require no new image downloads.
 
 Run `node --test tests/club-pool.test.mjs` to check the four lamp shells against their stems, the guard profile, both supports, plant positions, water boundaries and geometry budget.
+
+## Walk from the night view
+
+Open [the elevated view](../index.html?time=night#survey/773/-791/264/-7/67/6.65) and choose **Walk**. Its camera is directly above the water. The [walking position](../index.html?time=night#bike/785.400/-791.000/-1.73000) keeps the same northing and moves 12.4 m east onto dry ground. Face west-southwest to see the four globes, the lit steps and the striped disc past the raised edge. The lower eye level hides some of the water visible in Photo 1.
+
+The [canal tile](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227753/427193), [adjacent road tile](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227753/427194) and [名望天下 plan](mingwang.md) place the canal behind the first two towers. Oblique roof displacement limits the aerial fit. The walking position and route are game estimates. The imagery does not establish public access. The position is 2.46 m outside the model garden deck and 9.62 m from the waterline. Neither the pool barrier nor the elevated walk is crossed.
+
+The [browser check](../tests/club-canal-walk.cjs) opens the elevated view, selects Walk and verifies the resulting bookmark, clearance and four lamp projections. It follows the gap between the towers to road 437 and back. The 142.25 m trip reaches its largest step of 18.28 cm at the road edge, near (843.46, −770.54).
+
+Desktop Chromium with a click and compact touch WebKit with a tap both produced the expected bookmark and completed the return walk with no WebGL errors.

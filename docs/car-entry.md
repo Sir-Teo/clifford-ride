@@ -154,3 +154,15 @@ Run `node tests/cover-motion.cjs` with the local server to compare 700 camera po
 | WebKit compact | 27,780 | 13,384 | 11,114,056 | 4,583,760 |
 
 For the pixel comparison, run `RANGE=cover QUALITY=full node tests/traffic-range.cjs` and `WEBKIT=1 RANGE=cover node tests/traffic-range.cjs`. Each camera starts with a narrow lens and widens without moving the player. All 13 views per profile matched the uncropped planting pass pixel for pixel, including the [福怡路 crossing](fuyi-school.md), [迎风中街](breeze-plate.md) and [倚云居](yiyun-street.md). Across the 13 frames the full renderer submitted 785,764 fewer triangles and compact submitted 49,168 fewer. The [canal lamps](club-canal-lights.md), crossing, sign and rendering changes together added 1,341 bytes to the gzip-compressed app and shared chunk. Compressed world data remained at 841,318 bytes.
+
+## Reopening a pickup
+
+[Stand by the red car](../index.html#bike/-1115/651.55/0) on the hillside and press **F** or tap **Get in**. The address changes to [its original bay](../index.html#drive/-1115.000/648.400/3.14159). Reload there to drive the same car in the same direction. The short [Drive link](../index.html#drive) still starts on 学院路.
+
+A driving bookmark records the pickup point. It does not save progress along a drive. Only a reachable parked car within 2 mm of the rounded coordinates qualifies. A passing car, a car moved during the session or an empty bay can reopen on a nearby clear lane with the starter car. Reloading resets traffic and parking.
+
+[The fleet check](../tests/car-bays.cjs) formats and parses each link, then enters through the driver with starter substitution disabled. Both full Chromium and compact touch WebKit matched all 8,491 ground cars with traffic paused. The 63 warehouse roof models were out of reach. [The street check](../tests/street-return.cjs) reloads the hillside link in the browser, exits into the aerial view, returns beside the car and visits two more streets in the same scene. The [Haiqing east drive](haiqing-place.md) is a second place to try switching cars.
+
+### Offline size
+
+For the same ride, the [standalone build](../tools/standalone.py) dropped from 42,965,755 to 33,280,983 bytes (22.5%). It inflates the selected map and models on demand. Images and sound keep their original formats. The [packaging tests](../tests/test_standalone.py) compare every decoded asset against its source. The hosted app and shared chunk together grew by 1,450 bytes gzipped over e543863. Compressed world data stayed at 841,318 bytes. The street and pickup changes reuse the existing scene and add no meshes or textures.

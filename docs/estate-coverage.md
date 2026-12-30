@@ -446,3 +446,18 @@ done
 ```
 
 Both profiles completed all 556 pedestrian directions without retries in the static obstacle check. The crossing windows and permitted vehicle directions are covered [separately](estate-edges.md#repeating-the-checks). The western turn test reached 湖景一街 in one scene in both browsers. The largest single height change on that route was 2.4 cm. Route lengths for all 380 ordered pairs of map destinations match the independent shortest-distance calculation. The aggregate length fell by about 6.04 km. This figure sums different trips, many on the same streets.
+
+## Walking from a saved view
+
+[The placement audit](../tests/survey-walk.cjs) tested 1,227 distinct guide camera bookmarks inside the estate with eyes up to 8 m above ground. Full Chromium and compact touch WebKit returned the same results. These are start positions checked against static obstacles, water and deck boundaries. Only selected routes had end-to-end walks. A named entrance pin at the target can still take precedence.
+
+| Where Walk can start | Views |
+| --- | ---: |
+| At the camera coordinates | 1,107 |
+| Within four metres, clear of the obstruction | 98 |
+| On the [east canal bank](club-canal-lights.md#walk-from-the-night-view) | 6 |
+| Use the existing target or route placement | 16 |
+
+The remaining views include six near the [青怡路 kettle circle](qingyi-circle.md), four in 康怡雅园 villa gardens and one each at the 康怡居 pool rail, 祈福湖北岸 shade, 绿怡居 lawn seats, 青怡六街 patio, 青怡十街 upper door and 山泉九街 canopy. All sixteen lie beyond the street search radius. The public fountain paths merit a closer surface check. The images alone do not establish public access to private terraces or balconies.
+
+For a continuous check, run `node tests/street-return.cjs` and repeat with `WEBKIT=1`. Start a drive on the hillside, exit to the aerial view, walk back beside the same car and pan towards Gate 5. Walking from the target now lands 1.5 m away on the selected street. The separate school shortcut remains available over the campus. The [west stands](school-garage.md#keeping-the-right-floor-at-the-west-stands) and the garage retain their separate floors on an unchanged aerial return.

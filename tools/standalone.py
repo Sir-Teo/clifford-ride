@@ -1,6 +1,7 @@
 """Pack the ride or D区 viewer and its credits into one offline HTML file."""
 import argparse
 import base64
+import gzip
 import html
 import json
 from pathlib import Path
@@ -16,7 +17,15 @@ def data_url(mime, content):
     return f"data:{mime};base64," + base64.b64encode(content).decode('ascii')
 
 
-def pack(*, district_d=False):
+def asset_url(src, compress):
+    data = src.read_bytes()
+    if compress and src.suffix in ('.json', '.bin'):
+        return data_url('application/gzip', gzip.compress(data, compresslevel=6, mtime=0))
+    return data_url(MIME[src.suffix], data)
+
+
+def pack(*, district_d=False, compress=True):
+    compress = compress and not district_d
     if district_d:
         template, entry = 'dqu.html', 'dqu-viewer.js'
         sources = [ROOT/'data/world.json']
@@ -28,7 +37,7 @@ def pack(*, district_d=False):
                    for src in sorted((ROOT/directory).iterdir()) if src.suffix in MIME]
     if not district_d:
         sources.extend(sorted((ROOT/'media').glob('ride-*.mp3')))
-    assets = {'./'+src.relative_to(ROOT).as_posix(): data_url(MIME[src.suffix], src.read_bytes())
+    assets = {'./'+src.relative_to(ROOT).as_posix(): asset_url(src, compress)
               for src in sources}
     modules = {}
     pending = [entry] if district_d else [entry, 'map-ride.js']
@@ -45,8 +54,16 @@ def pack(*, district_d=False):
 
         source = IMPORT.sub(resolve, path.read_text(encoding='utf-8'))
         if name == 'loading.js':
-            for token, replacement in [('fetch(path,', 'fetch(globalThis.rideFiles[path],'),
-                                       ('image.src = path;', 'image.src = globalThis.rideFiles[path];')]:
+            patches = [('fetch(path,', 'fetch(globalThis.rideFiles[path],'),
+                       ('image.src = path;', 'image.src = globalThis.rideFiles[path];')]
+            if compress:
+                # Inflate requested map and model data only. The browser can
+                # stream the world straight into the existing progress reader.
+                patches.append(('return await read(response);', """if (globalThis.rideFiles[path].startsWith('data:application/gzip;')) {
+      return await read(new Response(response.body.pipeThrough(new DecompressionStream('gzip'))));
+    }
+    return await read(response);"""))
+            for token, replacement in patches:
                 if source.count(token) != 1:
                     raise ValueError('Check the asset loader before packaging')
                 source = source.replace(token, replacement)
@@ -81,10 +98,11 @@ def pack(*, district_d=False):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--district-d', action='store_true', help='package the D区 viewer')
+    parser.add_argument('--uncompressed', action='store_true', help='support browsers without DecompressionStream')
     parser.add_argument('output', type=Path)
     args = parser.parse_args()
     output = args.output
     if output.suffix.lower() != '.html' or output.resolve() in (ROOT/'index.html', ROOT/'dqu.html'):
         parser.error('Choose an HTML file other than the game or viewer source')
-    output.write_text(pack(district_d=args.district_d), encoding='utf-8')
+    output.write_text(pack(district_d=args.district_d, compress=not args.uncompressed), encoding='utf-8')
     print(output, output.stat().st_size, 'bytes')

@@ -329,7 +329,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
   update();
   if(mapRecovery){
     const unavailable=mapRecovery==='no-webgl';
-    if(unavailable&&restored?.h!=null)toggleCycle(restored);
+    if(unavailable&&restored?.h!=null&&!restored.drive)toggleCycle(restored);
     const notice=$('mapNotice');
     notice.textContent=unavailable?t('3D unavailable · 2D walk','三维不可用 · 地图步行'):
       t('3D interrupted · Try 2D','三维已中断 · 可试二维');

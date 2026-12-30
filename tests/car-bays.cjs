@@ -21,28 +21,35 @@ async function audit(touch){
     });
     await p.route('**/app.js',async route=>{
       const response=await route.fetch();
-      const body=(await response.text()).replace('window.ride={','window.ride={indexCar,access,thingH,by,surf,blocked,clearFoot,');
+      const body=(await response.text()).replace('window.ride={','window.ride={indexCar,access,thingH,by,surf,blocked,clearFoot,viewHash,parsePosition,box:D.box,');
       await route.fulfill({response,body});
     });
     await p.goto(url.href);
     await p.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:150000});
     const report=await p.evaluate(survey=>{
-      const {access,thingH,by,surf,blocked,clearFoot,driving,veh}=ride;
+      const {access,thingH,by,surf,blocked,clearFoot,driving,veh,viewHash,parsePosition,box}=ride;
       // Restore each original vehicle before inspecting the next bay.
       // Do not let a previous test park a second vehicle on that spot.
       for(const f of veh)f.x=null;
       access.leave=()=>{};
       const nearby=access.nearby;
-      let cars=0,roof=0,handoff=0;
+      let cars=0,roof=0,pickups=0,handoff=0;
       const manoeuvres=survey?[]:undefined;
       const steps=[.01,...Array.from({length:survey?40:7},(_,i)=>(i+1)/10)];
       const noDoor=[],noExit=[],stuck=[],tight=[];
       const doors=[[1.6,0],[-1.6,0],[0,3.1],[0,-3.1],[1.48,1],[-1.48,1],
         [1.48,-1],[-1.48,-1],[.85,3.1],[-.85,3.1],[.85,-3.1],[-.85,-3.1]];
       for(const t of by[4].a){
-        if(t.deckY!=null){roof++;continue}
         const {x,z,s}=t,sn=Math.sin(s),cs=Math.cos(s);
         const point=[x,z],player={x,z,h:Math.PI-s,dist:0,y:surf(x,z)};
+        // Round-trip the real #drive URL (3 position and 5 heading
+        // decimals). Require a parked match so a starter cannot mask a miss.
+        const hash=viewHash('drive',x,z,player.h),pos=parsePosition(hash,box);
+        if(!pos?.drive)throw Error('Invalid pickup '+hash);
+        if(t.deckY!=null){
+          if(driving.enter(player,pos,0,undefined,true))throw Error('Roof pickup '+hash);
+          roof++;continue;
+        }
         cars++;
         const reachable=doors.some(([side,along])=>{
           const X=x+cs*side+sn*along,Z=z-sn*side+cs*along;
@@ -50,8 +57,10 @@ async function audit(touch){
           return nearby({x:X,z:Z,h:Math.atan2(x-X,Z-z),y:surf(X,Z)})?.parked===t;
         });
         if(!reachable)noDoor.push(point);
-        access.nearby=()=>({x,z,h:Math.PI-s,k:t.parkModel,parked:t});
-        if(!driving.enter(player,player,0))throw Error('Failed to enter '+point);
+        if(!driving.enter(player,pos,0,undefined,true)||!t.taken||
+           driving.car.x!==x||driving.car.z!==z||driving.car.h!==Math.PI-s)
+          throw Error('Wrong pickup '+hash);
+        pickups++;
         // Compare the actual parked triangle fit with the driving pose.
         // A cut hillside can be almost a metre above its parking surface.
         const j=16*t.slot,m=by[4].m,c=driving.car;
@@ -73,11 +82,13 @@ async function audit(touch){
         t.taken=false;
         ride.indexCar(thingH,t);
       }
-      return {quality:ride.quality,cars,roof,handoff,stuck,tight,noExit,noDoor,manoeuvres};
+      return {quality:ride.quality,cars,roof,pickups,handoff,stuck,tight,noExit,noDoor,manoeuvres};
     },!!process.env.BAY_REACH);
     console.log(JSON.stringify(report));
     assert.equal(report.quality,quality);
     assert(report.cars>=8491);
+    assert.equal(report.pickups,report.cars);
+    assert.equal(report.roof,63);
     assert(report.handoff<1e-6);
     assert.deepEqual(report.stuck,[]);
     assert.deepEqual(report.tight,[]);
