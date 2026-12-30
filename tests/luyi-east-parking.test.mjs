@@ -1,9 +1,10 @@
+import {clearTableParking} from '../luyi-tables.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {martVerge} from '../qianse-mart.js';
-import {bendParking,eastRows,eastParkingShift,luyiEastParking,gardenParking,lowerParking,eastDividers} from '../luyi-east-parking.js';
+import {coveredScooter,bendParking,eastRows,eastParkingShift,luyiEastParking,gardenParking,lowerParking,eastDividers} from '../luyi-east-parking.js';
 import {zebraCrossings} from '../tactile.js';
 import {paintLanes,laneMarks} from '../road-markings.js';
 import {laneTarget} from '../junction-path.js';
@@ -142,7 +143,11 @@ test('marked west bays preserve the bend and 579, five parked scooters stay sepa
   }
   for(let i=1;i<bikes.length;i++)assert.ok(clearance(bikes[i],bikes[i-1])>0);
 });
-for(const [area,row,start,end] of [['southern',cars,0,346],['579',[...cars,...marketRow,...bikes],263,416],['577 and 576',[...gardenRow,...upper],456,590]])
+const covered={...coveredScooter,w:.42,l:.91};
+const midRow=W.D.items.filter(([x,z,k])=>k===4&&x>940&&x<980&&z>=-3600&&z<=-3500)
+  .map(([x,z,k,a])=>({x:x/10,z:z/10,k,s:a/100,w:1.01,l:2.52}));
+for(const car of midRow)clearTableParking(car);
+for(const [area,row,start,end] of [['southern',cars,0,346],['579',[...cars,...marketRow,...bikes],263,416],['578 to 576',[covered,...midRow,...gardenRow,...upper],402,590]])
 test('opposing buses clear the '+area+' kerb row, including the steering lag at both ends',()=>{
   const things=spatialHash(8);
   for(const c of row)things.put(c.x-1.5,c.z-1.5,c.x+1.5,c.z+1.5,c);
@@ -153,8 +158,8 @@ test('opposing buses clear the '+area+' kerb row, including the steering lag at 
     for(let d=dir>0?start:end;d>=start&&d<=end;d+=dir*dt*speed){
       const [lx,lz,u,v,cx,cz]=laneTarget({r,d,dir,plan:{}});
       const shift=eastParkingShift(cz,dir,bus);
-      if(cz< -490||cz> -368&&cz< -286||cz>83)assert.equal(shift,0);
-      if(cz< -368)assert.ok(dir<0||!shift);
+      if(cz< -490||cz> -322&&cz< -286||cz>83)assert.equal(shift,0);
+      if(cz< -322)assert.ok(dir<0||!shift);
       else if(cz< -244&&cz> -286){
         if(dir>0)assert.ok(shift<=0&&shift>=-.37&&(!shift||bus));
         else if(cz< -248)assert.ok(shift>=0&&shift<=(bus?1.18:.84));

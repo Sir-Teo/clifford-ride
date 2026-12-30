@@ -144,13 +144,31 @@ function fireGates(W,kit){
   }
 }
 
+// The south panorama shows the gold emblem above a low ladder rail.
+// Turn the same grille inwards, keeping the old folded-leaf clearance.
+function foldedLeaf(W,d,t,s){
+  const {a,at,floor,block,solid}=apron(W,d,t),w=3.05,y=floor(0,0);
+  breezePanel(W,{a:a+s*Math.PI/2,floor,
+    at:(u,v,h)=>at(s*v,-s*u,h),
+    block:(u,v,h,L,H,D,c)=>block(s*v,-s*u,h,D,H,L,c),
+    solid:()=>solid(0,0,.132,w)},w);
+  block(0,0,y+.103,.106,.063,w,ink);
+  for(const side of [-1,1])block(0,side*(w-.052)/2,y+.103,.052,2.11,.052,ink);
+  const metal=W.buf('metal',...corner(d,t)),col=W.lin(ink);
+  const n=[Math.cos(a),0,-Math.sin(a)],uv=[[0,0],[1,0],[1,1],[0,1]];
+  for(let i=-6;i<=6;i++){
+    const p=(k,h)=>at(0,w*i/14+.012*k,y+h);
+    metal.quad(p(-1,.153),p(-1,.393),p(1,.393),p(1,.153),n,uv,col);
+  }
+}
+
 function gardens(W,kit){
   const verge=18.24;
   for(const d of gardenGates){
     kit.strip(d-3.29,d+3.29,13.12,25.72,.124,'pave',[.366,.296,.254]);
     for(const s of [-1,1]){
       post(W,d+s*3.6,verge);
-      grille(W,d+s*3.236,verge+1.51,3.05,true);
+      foldedLeaf(W,d+s*3.236,verge+1.51,s);
       kit.edge(d+s*3.29,13.12,d+s*3.29,25.72);
     }
     for(const u of [-1.617,0,1.617]){

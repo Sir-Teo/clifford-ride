@@ -274,3 +274,23 @@ test('Photo 2 collar has four dark seams around the same fold as the post',()=>{
   }
   assert.ok(parts.length*12+faces.length*2<=120);
 });
+
+test('the folded garden leaves face the path and keep the ladder bars within their frames',()=>{
+  const m=mesh.metal,gold=W.lin('#ffcd57').map(c=>Math.floor(c*32768));
+  for(const d of gardenGates)for(const s of [-1,1]){
+    const u=d+s*3.236,[x,z]=corner(u,19.75);
+    assert.ok(solids.some(([X,Z,w,h])=>Math.hypot(X-x,Z-z)<.001&&w===.132&&h===3.05));
+    let crest=0,rungs=0;
+    for(let j=0;j<m.nv;j+=4){
+      const [X,y,Z]=m.P.subarray(3*j,3*j+3);
+      const [a,t]=station(X,Z)??[];
+      if(!(Math.abs(a-u)<.06&&Math.abs(t-19.75)<1.51))continue;
+      if(gold.every((v,k)=>m.C[4*j+k]===v)){
+        assert.ok((u-a)*s>.028&&Math.abs(t-19.75)<.68);
+        crest++;
+      }else if(Math.abs(y-W.ground(x,z)-.324)<.001)rungs++;
+    }
+    assert.equal(crest,64);
+    assert.equal(rungs,13);
+  }
+});

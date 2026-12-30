@@ -2,7 +2,7 @@
 import {MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
 import {cuiyiStop,stopSite,stopLift} from './cuiyi-stop.js';
 import {luyiStops} from './luyi-stops.js';
-import {gardenParking,lowerParking} from './luyi-east-parking.js';
+import {coveredScooter,gardenParking,lowerParking} from './luyi-east-parking.js';
 import {cuiyiHydrant,west576,clippedRows} from './cuiyi-east.js';
 
 // Both junctions stay fixed. Between them, follow the visible pale tiles
@@ -232,9 +232,9 @@ function borders({buf,ground,rng,lin},compact){
 }
 
 // A parked scooter with the blue rain cover, seen rear-on from
-// 绿怡东路. Keep the moving clearance north of the existing footprint.
+// 绿怡东路. Its wheels are in the road, just south of the dropped kerb.
 function scooter({box,ground,buf,lin,mats,solid}){
-  const x=93.46,z=-337.51,y=ground(x,z)+cuiyiWalkLift(x,z);
+  const {x,z}=coveredScooter,y=ground(x,z)+.15;
   const shell=buf('white',x,z),blue=lin('#6694cf'),trim=lin('#d4df81'),black=lin('#24272a');
   mats.scooterScreen??=new MeshStandardMaterial({vertexColors:true,transparent:true,
     opacity:.34,roughness:.24,metalness:.12,depthWrite:false,side:DoubleSide});
@@ -273,7 +273,7 @@ function scooter({box,ground,buf,lin,mats,solid}){
     }
     box('metal',x+.721,y+.38,z+side*.27,.031,.047,.081,'#ab4823');
     // Two small outboard wheels flank the existing scooter drive wheel.
-    const X=x+.56,Z=z+side*.283,Y=ground(X,Z)+cuiyiWalkLift(X,Z)+.206;
+    const X=x+.56,Z=z+side*.283,Y=ground(X,Z)+.15+.206;
     const at=(a,d,r)=>[X+r*Math.cos(a),Y+r*Math.sin(a),Z+d*side];
     for(let j=0;j<14;j++){
       const a=Math.PI*j/7,b=Math.PI*(j+1)/7,n=[Math.cos((a+b)/2),Math.sin((a+b)/2),0];
@@ -286,7 +286,7 @@ function scooter({box,ground,buf,lin,mats,solid}){
     }
   }
   solid(x,z,1.73,.8);
-  return {x,z,k:5,s:-Math.PI/2,c:[.02,.096,.164]};
+  return {...coveredScooter,c:[.02,.096,.164]};
 }
 
 // In the two views beside 577 the white tiles show through the clipped

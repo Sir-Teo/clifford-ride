@@ -48,9 +48,12 @@ export function gardenCollector({box,buf,lin},x,y,z,u,v,pitch,flat){
 // Light resurfacing on selected quarters. Work in horizontal courses
 // measured inward from each eave and clip the last piece at the hip.
 // A few exposed clay ends break up the worn, pinker repairs.
-function patchFace({cap,lin,x,y,z,side,front,w,d,r,patch,end}){
+function patchFace({cap,lin,x,y,z,side,front,w,d,r,patch,end,compact}){
   const length=end?d:w,run=r/d;
-  const rows=Math.ceil(d/.35),columns=Math.ceil(length/.374);
+  // Retain every overlapping course on mobile. The white repairs have
+  // little variation along a row, unlike the exposed patches of clay.
+  const stride=compact?(patch==='w'?6:2):1;
+  const rows=Math.ceil(d/.35),columns=Math.ceil(length/(.374*stride));
   const uv=[[0,0],[1,0],[1,1],[0,1]],slope=Math.hypot(1,run);
   const normal=end?[side*run/slope,1/slope,0]:[0,1/slope,front*run/slope];
   const pt=(i,j,h)=>[x+side*(end?w-j:i),y+j*run+h,z+front*(end?i:d-j)];
@@ -59,8 +62,8 @@ function patchFace({cap,lin,x,y,z,side,front,w,d,r,patch,end}){
     const a=col*length/columns,b=a+length/columns;
     const lo=row*d/rows,hi=Math.min(lo+d/rows,length-a);
     if(hi-lo<.002)continue;
-    const phase=Math.sin(col*10+row*3.11)+Math.cos(col*33.8-row*9.7);
-    const stain=Math.sin(col*.216+row*.44)+Math.cos(col*.47-row*.164);
+    const u=col*stride,phase=Math.sin(u*10+row*3.11)+Math.cos(u*33.8-row*9.7);
+    const stain=Math.sin(u*.216+row*.44)+Math.cos(u*.47-row*.164);
     const k=fresh?0:Math.min(.84,Math.max(0,.3*stain+.12*phase+.12));
     const colour=wash.map((v,i)=>(v*(1-k)+clay[i]*k)*(1+.036*phase));
     const height=.041+.0024*phase;
@@ -107,7 +110,7 @@ export function broadHip(env,v,y,a,b,compact=false){
     roof.tri(start,start+1,start+2);
     const patch=plan.treatment[index];
     if(patch==='w'||patch==='p')for(const end of [false,true])
-      patchFace({cap,lin,x,y,z,side,front,w,d,r,patch,end});
+      patchFace({cap,lin,x,y,z,side,front,w,d,r,patch,end,compact});
     for(const t of [-1,1]){
       const strip=([u,h,v])=>[u+side*t*.082,h-.082*r/d-.003,v-front*t*.082];
       const crown=([u,h,v])=>[u,h+.126,v];

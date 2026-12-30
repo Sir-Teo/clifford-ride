@@ -4,6 +4,7 @@ import {at} from './road-surface.js';
 // Keep the west edge clear where the residential walls reach the kerb.
 // The last two existing cars, south of First, are on the opposite side.
 const pitch=6.2;
+export const coveredScooter={x:95.42,z:-336.16,k:5,s:-Math.PI/2};
 const gardenStation=481.5,lowerStation=351,bendStation=527.9;
 
 const groups=[4.9,-27,-57.8,-99];
@@ -109,9 +110,9 @@ export function eastParkingShift(z,dir,bus){
     return -.21*k*k*(3-2*k);
   }
   const last=parkRows.at(-1);
-  // Southbound traffic passes the cars flanking paths 577 and 576.
+  // Southbound traffic passes the covered scooter at 578 and cars flanking 577 and 576.
   const gap=dir>0?Math.max(z-groups[0],last.z-last.spaces.at(-1)*pitch-z):
-    z< -300?Math.max(z+382.8,-475.8-z):Math.max(z-68.8,62.7-z);
+    z< -300?Math.max(z-coveredScooter.z,-475.8-z):Math.max(z-68.8,62.7-z);
   if(gap>=14)return 0;
   const t=Math.min(1,(14-gap)/5);
   return (bus?1.18:.84)*t*t*(3-2*t);
@@ -128,7 +129,22 @@ export const shadeLift=(x,z)=>shadeApron(x,z)?.143:x>=122.65&&x<=124.55&&z>=76.1
 // chatting. Pass three lamp standards on their garden side. Ease back
 // to the normal pavement at the two junctions beyond the survey.
 export function eastWalk(r,z){
-  if(z>=17||z<=-246||!eastRows(r))return;
+  if(z>=17||z<=-594||!eastRows(r))return;
+  if(z< -306){
+    // Give the tree at Twelfth and the lamps room, then pass the
+    // Seventeenth Street posts on the kerb side of the footway.
+    let offset=5.64;
+    if(z> -320)offset+=.15*Math.max(0,1-Math.abs(z+315.8)/2);
+    if(z< -374&&z> -382)offset+=.18*Math.min(1,(4-Math.abs(z+378))/2);
+    if(z< -546){
+      const d=-z;
+      if(d<554)offset-=.44*Math.min(1,(d-546)/3,(554-d)/2);
+      else if(d<563)offset-=.74*Math.min(1,(d-554)/2.6,(563-d)/2);
+      else offset+=.43*Math.max(0,Math.min(1,(5-Math.abs(d-573))/3));
+    }
+    return {mix:Math.min(1,(-306-z)/3,(594+z)/3),offset,turn:.035};
+  }
+  if(z<=-246)return;
   const light=Math.min(Math.abs(z-11.4),Math.abs(z+57.5),Math.abs(z+120.6));
   const bend=Math.max(0,Math.min(1,(4-light)/2.6));
   const t=Math.min(1,(17-z)/3,(246+z)/3);

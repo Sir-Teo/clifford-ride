@@ -742,3 +742,12 @@ These changes add 397 gzip bytes to the packed app compared with 1174b71. They r
 * Behind [青怡六街2栋](qingyi-garden-bed.md#ironwork-at-六街2栋), the four railing spans retain their diamonds. The simplified uprights reduced the garden view by 998 submitted triangles in compact and 2,998 in full.
 
 The combined app grew by 207 gzip bytes from 1310328. No new models or textures ship with it.
+
+## Garden entrances, roof repairs and window surrounds
+
+* The [walk beside 578](cuiyi-walk.md#continuous-pavement-beside-578) passes the rain canopy and enters the garden. The west pavement alignment now includes the lamp standards and gateposts from Twelfth through Seventeenth.
+* [迎风阁](breeze-fence.md#folded-leaves-at-both-garden-openings) uses the supplied grille detail on four folded leaves. Repeating the crest and the rung spacing are estimates.
+* [湖景居](hujing-aprons.md#bedroom-window-surrounds) has tiled jambs aligned with the bedroom ledges. The desktop mesh omits 35,136 hidden triangles across 2,928 windows.
+* [绿怡花园](garden-seventh-covers.md#pale-roof-above-the-east-end) retains each course on the five repaired roof quarters with 3,477 fewer source triangles on mobile. The three measured WebKit views submitted slightly more triangles overall, with unchanged draw counts.
+
+The packed app grew by 292 gzip bytes from 39235d3. The new details use existing assets.

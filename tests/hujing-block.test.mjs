@@ -7,14 +7,14 @@ import {hujingLook} from '../hujing-ride.js';
 import {hujingBlock} from '../hujing-block.js';
 
 W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url),'utf8')));
-const sites=W.D.hujing.sites,mats={};
+const sites=W.D.hujing.sites,mats={hujingTile:{}};
 const close=(x,y)=>Math.abs(x-y)<1e-6;
 
 // Record only the details under test. Exercise all the sloping party
 // walls and both orientations without building another world mesh.
 function inspect(s){
   const fits=[],panes=[],tiles=[],decks=[],shelters=[],racks=[],steps=[],rails=[],boxes=[],doors=[];
-  const sills=[],cheeks=[];
+  const sills=[],cheeks=[],jambs=[];
   let soffit=false;
   const a=s.width/2;
   let triangles=0;
@@ -58,6 +58,11 @@ function inspect(s){
       }
       if(m==='hujingTile'||m==='plain'){
         const [x,y,z]=local(A),[X,Y]=local(C);
+        if(close(Math.abs(Y-y),2.01)){
+          const [,,Z]=local(C);
+          if(close(z,Z))assert.equal(m,'hujingTile');
+          jambs.push({l:Math.min(x,X),r:Math.max(x,X),lo:Math.min(z,Z),hi:Math.max(z,Z),y:Math.min(y,Y),n});
+        }
         if(close(Math.abs(x),a)&&close(x,X)&&close(z,4.05))steps.push({x,y:Math.min(y,Y),Y:Math.max(y,Y)});
       }
     }};
@@ -80,15 +85,25 @@ function inspect(s){
     triangles+=12;
   }
   hujingBlock({box,buf,rng:W.rng,lin:W.lin,ground:W.ground,mats,fits},s);
-  return {triangles,tiles,decks,shelters,racks,rails,panes,fits,steps,doors,boxes,sills,soffit,cheeks};
+  return {triangles,tiles,decks,shelters,racks,rails,panes,fits,steps,doors,boxes,sills,soffit,cheeks,jambs};
 }
 
 test('both orientations preserve four occupied tiers, the stepped fronts and the open service slot',()=>{
   let total=0;
   const variants=new Set();
   for(const s of sites){
-    const {tiles,racks,rails,panes,triangles,fits,steps,doors,sills,soffit,cheeks}=inspect(s);
+    const {tiles,racks,rails,panes,triangles,fits,steps,doors,sills,soffit,cheeks,jambs}=inspect(s);
     assert.ok(soffit);
+    assert.equal(jambs.length,48);
+    for(const side of [-1,1])for(let j=0;j<4;j++){
+      const tier=jambs.filter(p=>close(p.y,3*j+.51)&&p.l*side>0);
+      for(const x of [s.width*.32,s.width*.44-.122]){
+        const l=side>0?x:-x-.122,r=l+.122;
+        assert.ok(tier.some(p=>close(p.l,l)&&close(p.r,r)&&close(p.lo,7.43)&&p.n[2]*s.side>.99));
+        for(const u of [l,r])assert.ok(tier.some(p=>close(p.l,u)&&close(p.r,u)&&
+          close(p.lo,6.9)&&close(p.hi,7.43)&&p.n[0]*(u===l?-1:1)>.99));
+      }
+    }
     assert.equal(cheeks.length,2);
     assert.equal(sills.length,16);
     variants.add(s.type+s.side);
@@ -131,7 +146,7 @@ test('both orientations preserve four occupied tiers, the stepped fronts and the
     }
   }
   assert.equal(variants.size,6);
-  assert.ok(total<1_600_000,total+' triangles');
+  assert.ok(total<1_040_000,total+' triangles');
 });
 
 test('the open slabs follow the stepped walls and only mapped panels rise over the decks',()=>{

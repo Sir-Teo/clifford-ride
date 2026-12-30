@@ -78,6 +78,12 @@ for(const compact of [true,false])test('pavilion, scooter and planting leave bot
   }
   const [bike]=items;
   assert.equal(bike.k,5);
+  // Both contact patches and the canopy stay on the carriageway.
+  for(const x of [bike.x-.86,bike.x+.87])for(const z of [bike.z-.4,bike.z+.4]){
+    assert.ok(W.roadGap(x,z)<0);
+    assert.equal(roadLift(roadH,x,z,W.roadY),.15);
+    assert.equal(cuiyiWalkLift(x,z),0);
+  }
   assert.ok(s.mesh.tile.nv>=128&&s.mesh.white.nv>=300);
   assert.equal(s.posts.filter(([x,z])=>x< -95&&x> -102&&z< -334).length,5);
   for(const [x,z] of [[-120.85,-74.86],[-116.9,-72.6]]){

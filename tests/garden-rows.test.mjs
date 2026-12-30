@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
-import {gardenBlock} from '../garden-block.js';
+import {gardenBlock,broadHip} from '../garden-block.js';
 import {gardenRowPlan} from '../garden-rows.js';
 import {villas,rowGardens,gardenTurf,gardenBlocked,gardenTrees} from '../garden-lane.js';
 import {gardenRowGateX,gardenRowGateHalf} from '../garden-row-frontage.js';
@@ -144,10 +144,13 @@ test('hot water racks meet both roof slopes and keep the absorbers above the til
   }
 });
 
-test('each pale repair covers one whole quarter through the hip without collapsed faces',()=>{
+for(const compact of [false,true])test((compact?'compact':'full')+' · each pale repair covers one whole quarter through the hip without collapsed faces',()=>{
   for(const v of villas.filter(v=>v.quarters&&/[pw]/.test(v.rowPlan.treatment))){
     const cells={};
-    gardenBlock({box(){},buf:k=>cells[k]??=new W.Buf(),lin:W.lin,rng:W.rng},v,-.5,0);
+    const env={box(){},buf:k=>cells[k]??=new W.Buf(),lin:W.lin,rng:W.rng};
+    if(compact)broadHip(env,v,9.577,v.width/2-.12,v.depth/2-.12,true);
+    else gardenBlock(env,v,-.5,0);
+    if(compact)assert.ok(cells.white.ni/3<760);
     const {P,I,N,ni}=cells.white,areas=[0,0,0,0];
     for(let i=0;i<ni;i+=3){
       const [p,q,r]=Array.from(I.subarray(i,i+3),j=>j*3);

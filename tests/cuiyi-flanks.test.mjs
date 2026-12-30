@@ -152,7 +152,8 @@ for(const reduced of [true,false])test('covered scooter, outboard wheels and rou
   }
   for(const side of [-1,1]){
     const u=x+.56,v=z+side*.283;
-    const y=W.ground(u,v)+cuiyiWalkLift(u,v);
+    assert.equal(cuiyiWalkLift(u,v),0);
+    const y=W.ground(u,v)+W.roadY(W.roads[580].c);
     let bottom=Infinity;
     for(let j=0;j<s.mesh.white.nv;j++){
       const [X,Y,Z]=s.mesh.white.P.subarray(3*j,3*j+3);

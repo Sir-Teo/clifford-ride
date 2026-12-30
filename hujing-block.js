@@ -111,11 +111,11 @@ function landing(k,s,base,c){
 }
 
 function casement(k,a,y,seed,frame){
-  const {block,window,face,flat,front,sheet}=k;
+  const {window,face,flat,front,sheet}=k;
   const x=.76*a,w=.24*a;
   // The square bay sits in front of the bedroom wall. Four real
   // returns give a shaded reveal even with the sun grazing the street.
-  const sill=y+.51,h=2.01,depth=bay-bed;
+  const sill=y+.51,h=2.01;
   // The dark lip on the projecting head and sill is visible from the
   // street. The cap falls away from the glazing over a stained edge.
   function ledge(b,t,width,c,row){
@@ -132,8 +132,14 @@ function casement(k,a,y,seed,frame){
   }
   ledge(sill-.13,sill,w+.074,stone,seed%4);
   ledge(sill+h,sill+h+.123,w+.04,white,(seed+1)%4);
-  for(const side of [-1,1])
-    block(x+side*(w/2-.061),sill,bed+depth/2,.122,h,depth,white);
+  // Follow the same sloping wall coordinates as the sill and head.
+  // Both ends and the back of each jamb are already closed by masonry.
+  for(const l of [x-w/2,x+w/2-.122]){
+    const r=l+.122;
+    face(l,bed,l,bay,sill,sill+h,white,'plain');
+    front(l,r,bay,sill,sill+h,white);
+    face(r,bay,r,bed,sill,sill+h,white,'plain');
+  }
   window(x,bay-.178,sill,w-.244,h,w>3?3:2,seed,1,frame);
 }
 
