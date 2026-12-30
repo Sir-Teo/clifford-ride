@@ -64,16 +64,31 @@ test('the occupied parallel bays and the van on grass pavers leave the through l
 });
 
 for(const compact of [true,false])test((compact?'compact':'full')+' louvred leaves and planting respect the lane edge',()=>{
-  const tops=[],walls=[],cells={},boxes=[];
+  const tops=[],walls=[],cells={},boxes=[],posts=[],lids=[];
   const checkPart=(_,x,y,z)=>{check(x,z);assert.ok(Number.isFinite(y))};
-  const env={...W,tops,walls,buf:m=>cells[m]??=new W.Buf(),ball:checkPart,cyl:checkPart,
+  const env={...W,tops,walls,buf:m=>cells[m]??=new W.Buf(),ball:checkPart,
+    cyl:(m,x,y,z,r)=>{
+      checkPart(m,x,y,z);
+      if(m==='plain'&&z===923.033&&r===.366)lids.push(x);
+    },
     box:(m,x,y,z,w,h,d,c)=>{
       assert.ok(w>0&&h>0&&d>0&&Number.isFinite(y));
       for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])check(x+u,z+v);
       boxes.push({x,z,c});
-    },solid:(x,z)=>assert.ok(W.roadGap(x,z)>.25)};
+    },solid:(x,z)=>{
+      assert.ok(W.roadGap(x,z)>.25);
+      if(z===922.985)posts.push(x);
+    }};
   const items=yihuService(env,compact);
   assert.deepEqual(tops,serviceRoofs(ground));
+  // The first cover lies on the van's projected path. Both flanking
+  // posts must stay clear of the mirrors while the nose passes them.
+  const [X,Z,,S]=D.yihuService.cars.find(row=>row[1]>9200);
+  const nose=X/10+(922.985-Z/10)*Math.tan(S/100);
+  assert.equal(posts.length,3);
+  assert.equal(lids.length,2);
+  assert.ok(nose-posts[0]>1.2&&posts[1]-nose>1.2&&Math.abs(lids[0]-nose)<.15);
+  for(const [i,x] of lids.entries())assert.ok(x-posts[i]>.44&&posts[i+1]-x>.44);
   assert.equal(walls.length,8);
   const plates=boxes.filter(t=>t.c==='#eba925');
   assert.deepEqual([plates.filter(t=>t.z<920).length,plates.filter(t=>t.z>920).length],[9,6]);

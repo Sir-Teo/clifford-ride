@@ -47,6 +47,10 @@ test('the shop sits in D区, has a single selectable floor and respects a future
 test('four parking positions along 18th leave the travel lane clear and keep all three kerb openings',()=>{
   const invalid=obstructedParking(D.items),cut=W.kerbCuts(D.bays);
   assert.equal(cars.length,4);
+  // West of the loading doors the front wheels turn into the lane.
+  // Keep the original diagonal within the centiradian export precision.
+  assert.ok(Math.abs(cars[0].s-Math.PI-cars[1].s)<.005);
+  assert.ok(Math.cos(cars[0].s)<0&&cars.slice(1).every(t=>Math.cos(t.s)>0));
   for(const [i,t] of cars.entries()){
     const {x,z,s}=t,c=Math.cos(s),v=Math.sin(s);
     assert.ok(!invalid(...D.funingMart.cars[i])&&!blocksTravelLane(x,z,roadH,s));

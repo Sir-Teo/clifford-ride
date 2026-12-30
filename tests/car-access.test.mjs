@@ -34,9 +34,46 @@ function context(options={}){
   m.setColorAt(0,new T.Color(.625,.25,.375));
   g.setAttribute('plate',new T.InstancedBufferAttribute(new Float32Array([39]),1));
   const access=carAccess({S,CARS,compact:false,...options,things,parked,traffic:[f],batches:[m],locals:[],
-    refresh(){},reachable:open});
+    refresh(){},reachable:options.reachable??open});
   return {S,access,things,item,m,f};
 }
+
+test('the prompt reuses a parked path until a step, floor change or fleet change',()=>{
+  let paths=0;
+  const {access}=context({reachable:p=>{paths++;return p.y===0}});
+  const p={x:-9,y:0,z:0,h:0};
+  for(let i=0;i<120;i++){
+    p.h+=.05;
+    assert.equal(access.available(p),true);
+  }
+  assert.equal(paths,1);
+  p.y=4;
+  assert.equal(access.available(p),false);
+  p.y=0;p.x=-10;
+  assert.equal(access.available(p),true);
+  const spec=access.take(access.nearby(p));
+  assert.equal(access.available(p),false);
+  access.leave({x:-8,y:0,z:0,h:0,pitch:0,bank:0},spec,2.34);
+  assert.equal(access.available(p),true);
+  p.z=4;
+  assert.equal(access.available(p),false);
+});
+
+test('a stationary walker sees passing cars and the last car update immediately',()=>{
+  const {access,f}=context({reachable:(_,x)=>x>=0});
+  const p={x:0,y:0,z:0,h:0};
+  assert.equal(access.available(p),false);
+  assert.equal(access.available(p,{x:7.99,z:0}),true);
+  assert.equal(access.available(p,{x:8,z:0}),false);
+  assert.equal(access.available(p,{x:-7,z:0}),false);
+  f.z=3.9;
+  assert.equal(access.available(p),true);
+  f.bus=true;
+  assert.equal(access.available(p),false);
+  f.bus=false;
+  access.take(access.nearby(p));
+  assert.equal(access.available(p),false);
+});
 
 test('a takeover retires the traffic pose and retains the rendered batch, speed, colour and plate',()=>{
   const {access,f,m}=context();

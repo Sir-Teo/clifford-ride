@@ -41,7 +41,7 @@ function exclusions(sites,paths){
 
 export function equCars(sites,ground,roads,paths=equPaths(sites,ground,roads)){
   const cars=[],keep=exclusions(sites,paths);
-  let seed=52879;
+  let seed=52879,corner;
   const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   for(const [id,side,lo,hi,tilt,chance] of pockets){
     const road=roads[id],vertical=id===681||id===673;
@@ -58,11 +58,23 @@ export function equCars(sites,ground,roads,paths=equPaths(sites,ground,roads)){
       const car=rect(x,z,angle,5.2,2.4);
       if(keep.some(p=>overlaps(car,p)))continue;
       if(random()<=chance){
-        cars.push({x,z,k:4,s:Math.PI/2-angle+(random()<.29?Math.PI:0),parkModel:models[random()*models.length|0]});
-        keep.push(car);
+        const t={x,z,k:4,s:Math.PI/2-angle+(random()<.29?Math.PI:0),parkModel:models[random()*models.length|0]};
+        if(id===675&&along===252)corner={t,angle,slope};
+        else keep.push(car);
+        cars.push(t);
       }
       along+=pitch-.37;
     }
+  }
+  // The first diagonal bay backs into the garden return. Allocate an
+  // empty slot on the same row after sampling the rest of the street.
+  if(corner){
+    const {t,angle,slope}=corner;
+    t.z+=(314.45-t.x)*slope;
+    t.x=314.45;
+    const bay=rect(t.x,t.z,angle,5.2,2.4);
+    if(keep.some(p=>overlaps(bay,p)))cars.splice(cars.indexOf(t),1);
+    else keep.push(bay);
   }
   // Two cars in the bay between the wing and the brick return. Keep
   // the right side clear for the walk from the shared corridor.

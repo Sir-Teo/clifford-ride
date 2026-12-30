@@ -37,6 +37,13 @@ const close=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
 // so turns pivot behind the driver and reversing changes the yaw sign.
 export function driveStep(car,dt,{gas,steer,brake,wet},clear,rear=1.35){
   car.throttle=gas;
+  // With both axles at rest the steering limit stays constant. Advance
+  // the rack once even while the brake holds against the accelerator.
+  if(car.v===0&&(brake||!gas)){
+    car.brake=!!brake;
+    car.steer=toward(car.steer,clamp(steer,-1,1)*.225,dt*(steer?.79:1.21));
+    return 0;
+  }
   let travel=0;
   const steps=Math.max(1,Math.ceil(dt*120)),t=dt/steps;
   for(let i=0;i<steps;i++){

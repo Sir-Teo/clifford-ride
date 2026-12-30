@@ -1,6 +1,8 @@
 // Local diagnostic. Drive cars from parallel or angled bays out into an adjoining motor
 // lane. A failed attempt means the template needs inspection, not that
 // the car is stuck. JSON contains the actual pedal and steering schedule.
+// BAY_BEYOND < distance from lane edge <= BAY_RANGE limits the search to
+// a new band without replaying the previously checked inner spaces.
 const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
 async function audit(touch){
@@ -27,7 +29,7 @@ async function audit(touch){
     });
     await p.goto(url.href);
     await p.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:150000});
-    const report=await p.evaluate(async({select,limit,bays,range})=>{
+    const report=await p.evaluate(async({select,limit,bays,min,range})=>{
       const W=await import('./world.js'),estate=W.pts(W.D.estate[0]);
       const {canReverse}=await import('./road-direction.js');
       const {drivingStreet}=await import('./player-drive.js');
@@ -66,7 +68,16 @@ async function audit(touch){
         if(t.deckY!=null)continue;
         const {x,z,s}=t,sn=Math.sin(s),cs=Math.cos(s);
         const lane=nearRoad(x,z,drivingStreet);
-        if(!lane||!filter.test(String(lane.r.i))||lane.e>range)continue;
+        // The local road index can be empty in a large court. Count
+        // these once in the open-ended band, for district route checks.
+        if(!lane){
+          if(bays&&range===Infinity&&select==='.'&&W.inside(estate,x,z)){
+            inspected++;
+            missed.push({x,z,road:null,inside:true});
+          }
+          continue;
+        }
+        if(!filter.test(String(lane.r.i))||lane.e<=min||lane.e>range)continue;
         if(bays&&!W.inside(estate,x,z))continue;
         const delta=Math.atan2(lane.tx,lane.tz)-s;
         const parallel=lane.e<=3&&Math.abs(Math.sin(delta))<=Math.sin(Math.PI/15);
@@ -158,7 +169,8 @@ async function audit(touch){
         if(ok)rows.push(row);else missed.push({...row,best:+best.toFixed(2)});
       }
       return {quality:ride.quality,inspected,rows,missed};
-    },{select:process.env.SELECT||'.',limit:Number(process.env.ATTEMPTS||Infinity),bays:!!process.env.BAY_TURNS,range:Number(process.env.BAY_RANGE||3)});
+    },{select:process.env.SELECT||'.',limit:Number(process.env.ATTEMPTS||Infinity),bays:!!process.env.BAY_TURNS,
+      min:Number(process.env.BAY_BEYOND||-Infinity),range:Number(process.env.BAY_RANGE||3)});
     console.log(JSON.stringify(report));
     console.error(quality,report.inspected,process.env.BAY_TURNS?'other spaces':'parallel spaces',report.rows.length,'departures',report.missed.length,'to review');
     assert.equal(report.quality,quality);

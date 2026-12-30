@@ -178,12 +178,14 @@ export function yihuService(W,compact){
     const p=(u,v)=>[x+u,W.ground(x+u,z+v)+.127,z+v];
     W.buf('plain',x,z).quad(p(-.128,0),p(0,.137),p(.128,0),p(0,-.137),[0,1,0],uv,[.106,.133,.052]);
   }
-  for(const x of [335.449,338.149,341.31]){
+  // The western yellow collar lines up with the van bonnet. The
+  // middle post stands just east of the van's path onto 倚湖路.
+  for(const x of [336.55,339.96,341.49]){
     const y=W.ground(x,922.985)+.12;
     for(let i=0;i<6;i++)W.cyl('metal',x,y+i*.147,922.985,.066,.148,i%2?'#dba339':iron,8);
     W.solid(x,922.985,.139,.139);
   }
-  for(const x of [336.716,339.753]){
+  for(const x of [338.39,340.73]){
     const y=W.ground(x,923.033)+.123;
     W.cyl('plain',x,y,923.033,.366,.021,'#daab3b',20);
     W.cyl('metal',x,y+.018,923.033,.284,.012,iron,20);

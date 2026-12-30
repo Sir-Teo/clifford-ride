@@ -99,6 +99,15 @@ export function eastArmLift(x,z){
   return 0;
 }
 
+// Road 78 follows the outbound lane. The inbound strip is also usable
+// from the gate to the circle, past the starting car’s local apron.
+// Keep the parking rows, porch landings and grass outside this strip.
+export function eastArmDrive(x,z){
+  if(x< -279||x> -168||z< -255||z> -242)return false;
+  const slab=eastArmLift(x,z);
+  return slab===.13||slab===.108;
+}
+
 // A shared transition to the existing inbound gate channel. Opposing
 // scooters stay on either side of the drums. Walkers follow the bay ends.
 export function eastArmLane(r,d,dir,side,walk){

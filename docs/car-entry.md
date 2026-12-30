@@ -123,3 +123,18 @@ Across the [west row](avenue-eight.md), [southern arm](south-avenue.md), [northb
 | [Southern mast](../index.html#survey/-152/188/164/12/66/1.73) | 746 → 746 | 5,793,937 → 5,643,653 | 204 → 208 | 398,210 → 400,061 |
 
 The comparison uses the same seed, 1440 × 880 desktop and 390 × 844 compact views. During a compact shadow refresh at the mast the count rose from 811,703 to 820,742 triangles. These views include the ground cover cutouts on the new paving.
+
+## Cost of the Get in prompt
+
+The street HUD needs a yes or no answer. It now stops at the first reachable car and reuses the parked result while the walker turns in place. Moving the walker, changing floors, taking a parked car or leaving a car in the grid invalidates the parked result. Passing traffic can change the label even when the walker is still. A press or tap always checks the current position, facing direction or ray and seat path again. At rest the steering rack advances once per frame, including with the brake held.
+
+[Start at the circle](../index.html#bike/-188.24/53.38/-0.977) to try the middle car. Run [the prompt comparison](../tools/car-prompt.cjs) with the same local server settings as the driving checks. It compares both answers at a point beside each of 8,554 models, including probes on the ground below elevated parking. Both profiles agreed everywhere.
+
+| Median milliseconds per 100,000 checks | Full selection | Prompt |
+| --- | ---: | ---: |
+| Chromium, standing by the circle | 25 | 1.2 |
+| Chromium, cycling through positions | 55.5 | 35.6 |
+| Touch WebKit, standing by the circle | 17 | 1 |
+| Touch WebKit, cycling through positions | 31 | 20 |
+
+These local timings cover only the lookup. Each case uses seven samples after two warm-ups with alternating order, fixed traffic and a paused animation loop. Timing varies with machine load.

@@ -16,4 +16,19 @@ The [plan](../yihu-service-plan.js) estimates 26 × 8.1 m to the north and 19 ×
 
 [Tests](../tests/yihu-service.test.mjs) check the two mapped areas, clearances to residential rows, vehicle corners, kerb openings, lane paint, strip and geometry in both graphics modes. The map, ambient shading, collision walls and estate survey use the same outlines.
 
+## Pulling out between the posts
+
+The [closer angle](https://mapsv0.bdimg.com/?qt=pdata&pos=2_3&z=4&sid=09004800121705021554357009B&from=PC) shows a yellow-rimmed cover in front of the van and a striped post beside it. The [neighbouring angle](https://mapsv0.bdimg.com/?qt=pdata&pos=2_2&z=4&sid=09004800121705021554371689B&from=PC) resolves all three posts and both covers. Both are dated 2 May 2017. In the [street view in the game](../index.html#survey/338.5/919.2/181/-12/68/1.77), the opening between the western and middle posts spans an estimated 3.41 m between centres. All three posts remain solid. The black van keeps its original pose and can now pull forward over the cover and turn left onto 倚湖路.
+
+Run `node tests/lake-aisle-drive.cjs` on a local source build. The [departure test](../tests/lake-aisle-drive.cjs) checks entry on foot, clearance from other parked cars and fixed objects, lane alignment, a complete stop and an exit on foot. Passing traffic is paused. Full Chromium and touch WebKit gave the same displacements.
+
+| Road | Start in game metres | Displacement |
+| --- | --- | ---: |
+| 19 · service bay | (338.2, 925.9) | 10.14 m |
+| 19 · 1座 | (141.6, 912.6) | 9.51 m |
+| 19 · eastern bend | (636.9, 679.5) | 9.53 m |
+| 624 | (557.7, 554) | 9.52 m |
+| 624 | (614.6, 655.2) | 8.27 m |
+| 5 | (573.37, 836.02) | 11.43 m |
+
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The game includes no panorama or aerial image tiles.

@@ -11,7 +11,7 @@ import {oneWayParking} from './one-way-parking.js';
 import {villaRoots,villaMargins} from './fuyi-verge.js';
 import {streetArrow} from './fuyi-wayfinding.js';
 import {islandGarden,islandLift} from './kornville-island.js';
-import {villaCourtGarden,villaCourtLift} from './kornville-court.js';
+import {villaCourtDrive,villaCourtGarden,villaCourtLift} from './kornville-court.js';
 import {gardenBed,bedTree} from './qingyi-garden-bed.js';
 import {laneWidth} from './kornville-lane.js';
 import {courtLift as fuyiCourtLift} from './fuyi-court.js';
@@ -26,7 +26,7 @@ import {northGate} from './qingyi-north-gate.js';
 import {qiTenthLift,qiTenthPalms} from './qingyi-tenth.js';
 import {schoolFurniture,schoolLift} from './fuyi-school.js';
 import {qiTurnLift} from './qingyi-turn.js';
-import {eastArmLift,eastArmDrums,eastArmPalms} from './qingyi-east.js';
+import {eastArmDrive,eastArmLift,eastArmDrums,eastArmPalms} from './qingyi-east.js';
 import {qingyiBayBlocked,qingyiPassage,qingyiPassageAt,drawQingyi} from './qingyi-lanes.js';
 import {lowPad} from './qingyi-low.js';
 import {qiNorthLift} from './qingyi-north.js';
@@ -1998,6 +1998,7 @@ const access=carAccess({S,CARS,playerBody:playerModel.root,compact,proxy:carProx
   }});
 const driving=driver({access,apronSurface:(x,z)=>D.zhongfu&&zhongfuApron(x,z)||
   D.hospitalNorth&&aisleLift(x,z)>0||mall&&(coachLane(x,z)||readerDrive(x,z)||foodLane(x,z))||
+  D.eastArm&&eastArmDrive(x,z)||D.kornvilleEntry?.innerCars&&villaCourtDrive(x,z)||
   D.qiWest&&qiWestDrive(x,z)||D.mingdu&&mingduDrive(x,z)||D.west&&(westYardDrive(x,z)||onWestGate(x,z)),
   trunk(x,z){
     for(const item of thingH.get(x,z,emptyContacts))if(item.k<2&&(item.x-x)**2+(item.z-z)**2<.81)return true;
@@ -2735,7 +2736,7 @@ function ui(){
   $('bRideHere').hidden=!air||!!fly||garden;
   menu.update(lang,air&&!fly);$('tools').hidden=paused;$('hud').hidden=air;$('bMap').textContent=air?L('back'):(lang==='zh'?'鸟瞰':'Fly');$('bMap').hidden=air&&!placed;syncDriveUI();
 }
-function syncDriveUI(near=mode==='ride'&&!driving.active&&!!driving.nearby(player)){
+function syncDriveUI(near=mode==='ride'&&!driving.active&&access.available(player,driving.car)){
   const active=driving.active,air=mode==='air',zh=lang==='zh';
   const btn=$('bDrive');
   btn.hidden=!!fly||atGarden||air&&!!stopHash||!air&&!active&&
@@ -2994,7 +2995,7 @@ function hud(){
     return;
   }
   // Passing cars change the action even with a stationary walker.
-  const nearCar=!driving.active&&!!driving.nearby(player);
+  const nearCar=!driving.active&&access.available(player,driving.car);
   const key=[driving.active,nearCar,player.x,player.z,player.h,Math.abs(look.y)<.02,lang,trailTarget?.id,door?.wing.storey(player),finds?.got.size,player.on?.r?.i].join();
   if(key===miniKey)return;
   miniKey=key;syncDriveUI(nearCar);

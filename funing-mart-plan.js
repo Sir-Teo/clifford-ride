@@ -33,7 +33,9 @@ export function funingMartPlan(data){
   const items=data.items.map(row=>{
     const [x,z,k,s]=row;
     if(k!==4||!old(x,z,s))return row;
-    const q=[[11372,11428,11484,11540][prior.indexOf(x)],407,4,121];
+    // The west end borders a covered hatchback on the lower shoulder.
+    // Face that one stall out so the front wheels can turn past it.
+    const q=[[11372,11428,11484,11540][prior.indexOf(x)],407,4,x===11354?435:121];
     cars.push(q);
     return q;
   }).filter(([x,z,k])=>!funingMartClear({x:x/10,z:z/10,k}));

@@ -5,7 +5,7 @@ import * as T from '../lib/three.module.min.js';
 import data from '../data/world.json' with {type:'json'};
 import baked from '../data/map.json' with {type:'json'};
 import * as W from '../world.js';
-import {eastArm,drums,eastArmDrums,eastArmLift,eastArmLane,eastArmPalms,eastArmPlan} from '../qingyi-east.js';
+import {eastArmDrive,eastArm,drums,eastArmDrums,eastArmLift,eastArmLane,eastArmPalms,eastArmPlan} from '../qingyi-east.js';
 import {qingyiSixth} from '../qingyi-sixth.js';
 import {seg,cruiseRoad,roadIndex,blocksTravelLane} from '../navigation.js';
 import {obstructedParking} from '../parking-clearance.js';
@@ -174,4 +174,16 @@ test('the two versions of the speed table discovery and the cat have dry off-roa
     for(const [X,Z,t] of D.items)assert.ok(Math.hypot(X/10-u,Z/10-v)>(t===4?3.7:.94));
   }
   assert.equal(eastArmFind('erhu',0,0),undefined);
+});
+
+test('cars can follow the inbound channel beyond the starting apron without using garden paths',()=>{
+  for(let x=-271;x<=-168;x+=.25){
+    assert.ok(eastArmDrive(x,-252.1),'inbound lane at '+x);
+    assert.equal(eastArmDrive(x,-257.6),false);
+    assert.equal(eastArmDrive(x,-241.4),false);
+  }
+  for(const t of cars)assert.equal(eastArmDrive(t.x,t.z),false);
+  assert.equal(eastArmDrive(-168,-255.1),false);
+  assert.equal(eastArmDrive(-166,-252.1),false);
+  assert.equal(eastArmDrive(-280,-246),false);
 });

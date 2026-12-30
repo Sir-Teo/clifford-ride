@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
-import {villaCourtPlan,villaCourtGarden,villaCourtLift} from '../kornville-court.js';
+import {villaCourtPlan,villaCourtGarden,villaCourtLift,villaCourtDrive} from '../kornville-court.js';
 import {southRail} from '../kangyi-stone.js';
 import {oldKangyiPlant} from '../kangyi-site.js';
 import {kangyiTrees} from '../kangyi-trees.js';
@@ -113,4 +113,13 @@ for(const compact of [true,false])test('I/J and K/L returns and all 24 tyre posi
     const x=X[i],z=Z[i],h=villaCourtLift(x,z);
     assert.ok(h>.108&&Math.abs(y-W.ground(x,z)-h)<.021,[x,z,h,y-W.ground(x,z)].join());
   }
+});
+
+test('the internal driving strip joins both turns without crossing the rail or joining the pool',()=>{
+  for(const [a,b] of [[551,592],[657.6,692]])for(let z=a;z<=b;z+=.2)
+    assert.ok(villaCourtDrive(-509,z));
+  for(const z of [592,657.6])for(let x=-514.2;x<=-509;x+=.2)
+    assert.ok(villaCourtDrive(x,z));
+  for(const [x,z] of [[-502,592],[-503.5,657.6],[-509,600],[-509,693],[-509,490],[-512,558]])
+    assert.equal(villaCourtDrive(x,z),false);
 });

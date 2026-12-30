@@ -23,7 +23,12 @@ export function equModel(data,ground){
   const sites=fitEqu(ground),removed=new Set(prior);
   const buildings=sceneBuildings(data).filter(b=>!removed.has(b));
   for(const s of sites)buildings.push([0,s.floors,1,'',s.p.flat().map(v=>10*v),2]);
-  return {...data,equ:{sites,removed,buildings}};
+  // The generated pole sits across the mouth of a perpendicular bay.
+  // Keep the light over 绿怡南路, just beyond the last car in this pocket.
+  const i=data.items.findIndex(t=>t[2]===3&&t[0]===2763&&t[1]===945);
+  const items=i<0?data.items:data.items.slice();
+  if(i>=0)items[i]=[2814,...items[i].slice(1)];
+  return {...data,items,equ:{sites,removed,buildings}};
 }
 
 export function equPoint(s,u,v){

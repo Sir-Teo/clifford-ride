@@ -266,3 +266,20 @@ test('the portrait chase camera clears a trunk behind the bay, then eases out ag
   for(let i=0;i<30;i++)pose();
   assert(pose().z+10>9);
 });
+
+test('steering at rest follows the rack without probing a stationary body',()=>{
+  const c=car();
+  const blocked=()=>assert.fail('stationary probe');
+  for(const wet of [0,1]){
+    c.steer=0;
+    for(let i=0;i<7;i++){
+      assert.equal(driveStep(c,.05,{...gas,wet,brake:true,steer:1},blocked),0);
+      assert.equal(c.brake,true);
+      assert.ok(Math.abs(c.steer-Math.min(.225,.0395*(i+1)))<1e-12);
+    }
+    driveStep(c,.05,{...gas,gas:0,wet},blocked);
+    assert.equal(c.brake,false);
+    assert.ok(Math.abs(c.steer-.1645)<1e-12);
+    assert.equal(c.v,0);
+  }
+});

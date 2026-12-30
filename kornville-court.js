@@ -56,6 +56,12 @@ export function villaCourtLift(x,z){
   return 0;
 }
 
+// Reuse only the two poured returns, up to the fence. Other sections
+// of villaCourtLift include paving on the separate lane near the pool.
+export function villaCourtDrive(x,z){
+  return x>=-514.22&&x<=X&&z>=north&&z<=end&&villaCourtLift(x,z)>0;
+}
+
 export function villaCourtFloor({buf,ground}){
   eLaneFloor({buf,ground});
   let b=buf('lane',X,Z);

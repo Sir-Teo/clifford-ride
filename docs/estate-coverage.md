@@ -47,11 +47,14 @@ Run `BAY_TURNS=1 BAY_RANGE=7 node tools/estate-departures.cjs` on the local sour
 
 | Independent checks with passing traffic paused | Full | Compact |
 | --- | ---: | ---: |
-| Other spaces sampled | 3,559 | 3,559 |
-| Reached a lane and got out | 3,417 | 3,421 |
-| Require another approach or a closer look | 142 | 138 |
+| Angled or set back, within 7 m | 3,559 | 3,559 |
+| Passed with standard steering sequences | 3,423 | 3,427 |
+| Additional starts with district manoeuvres | 136 | 132 |
+| Still to check within 7 m | 0 | 0 |
 
-Run [the ten district checks](../tests/district-drives.cjs) with `DRIVE_LOG=/tmp node tests/district-drives.cjs` against the local source server. The checks share a single scene per profile. Each car must enter and exit. The fixture saves the 202 distinct starting positions in `full-checked.json` and `compact-checked.json`. Matching exact x and z to the missed trials accounts for 121 of them on each profile. That leaves **21 full and 17 compact** outside this combined check. Start with road 19 (three positions), then 440, 624, 706, 709 and 119 (two each). Larger yards beyond the 7 m search still need individual routes. The other tests below also overlap the survey.
+Run [the district checks](../tests/district-drives.cjs) with `DRIVE_LOG=/tmp node tests/district-drives.cjs` against the local source server. The 19 checks share one scene per profile. The fixture saves 298 distinct starting positions in `full-checked.json` and `compact-checked.json`. Matching exact x and z prevents double counting when a car passes more than one test. Each trial starts with a door selection and ends with a stop and an exit.
+
+The latest checks include the [circle and nearby courts](../tests/avenue-circle-drive.cjs), [eastern shop and metro bays](funing-mart.md#leaving-the-eastern-bays), [倚湖路 service posts](yihu-service.md#pulling-out-between-the-posts) and [E区](equ-evidence.md#parking-clearance). At the [northwest circle](../index.html#bike/-188.24/53.38/-0.977), reverse under half right lock to face the direction of the bend. The tested manoeuvres are examples. The real drivers’ directions and exact wheel angles are unknown.
 
 Rebuild the [review list](../tools/parking-review.cjs) from one revision of the local source server. The two reports share starting coordinates even if the driver leaves by a different street. A separate output directory prevents earlier profiles from entering the count.
 
@@ -60,8 +63,37 @@ report=$(mktemp -d)
 DRIVE_LOG="$report" node tests/district-drives.cjs &&
   BAY_TURNS=1 BAY_RANGE=7 node tools/estate-departures.cjs >"$report/exits0.json" &&
   WEBKIT=1 BAY_TURNS=1 BAY_RANGE=7 node tools/estate-departures.cjs >"$report/exits1.json" &&
-  node tools/parking-review.cjs "$report"
+  node tools/parking-review.cjs "$report" &&
+  mkdir "$report/deep" &&
+  cp "$report/"*-checked.json "$report/deep/" &&
+  BAY_TURNS=1 BAY_BEYOND=7 BAY_RANGE=Infinity node tools/estate-departures.cjs >"$report/deep/exits0.json" &&
+  WEBKIT=1 BAY_TURNS=1 BAY_BEYOND=7 BAY_RANGE=Infinity node tools/estate-departures.cjs >"$report/deep/exits1.json" &&
+  node tools/parking-review.cjs "$report/deep"
 ```
+
+### Deeper courts and missing driveways
+
+The open-ended band includes 171 starts beyond 7 m and 37 where the local road index has no motor lane. Those 37 appear with a null road in the initial review. Six have a verified route to road 20. A null road means the nearby cell lacks a candidate, even when a route exists.
+
+| Deeper starts inside the estate | Full | Compact |
+| --- | ---: | ---: |
+| Standard manoeuvres | 102 | 104 |
+| Additional district departures | 75 | 73 |
+| Unresolved | 31 | 31 |
+
+The [green courts](../tests/deep-garden.cjs) use the [inbound lane on 青怡六街](qingyi-east.md#driving-west-from-the-bays) and [private concrete returns](kornville-court.md#turning-back-inside-the-fence). Two cars in the [lake court](../tests/deep-lake.cjs) leave by 5, the other three by 19. The [north and east rows](../tests/deep-north.cjs) include the hospital approach and 福宁路. The [western](../tests/deep-west.cjs) and [outer](../tests/deep-outer.cjs) trials check collision clearance. Some tracks cross open ground. Continuous paved access and real gate permissions remain unverified.
+
+The combined tests cover 5,709 of 5,740 ground-level cars inside the estate, counting each position once. All 31 outstanding starts are farther from a sampled lane edge than the 46 m fallback for a car outside the local road index. Check the driveway and turning room before changing any boundary. The nearest road is only a lead.
+
+| Game coordinates in metres | Cars | Nearby road to inspect |
+| --- | ---: | --- |
+| x −1118 to −1106, z 648 | 4 | 20, western yard |
+| x −623, z 903 | 1 | 20, southern approach |
+| x −1067 to −1046, z 118 to 121 | 6 | 20, west side |
+| x 1034 to 1067, z 336 | 8 | 705, eastern row |
+| x −656 to −629, z −318 to −341 | 12 | 782, northern row |
+
+### District drives
 
 | District | Coverage on both profiles |
 | --- | --- |

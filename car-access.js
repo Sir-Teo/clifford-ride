@@ -170,6 +170,25 @@ function returnedCars(S,CARS,compact,proxy,near){
 export function carAccess({S,CARS,compact,proxy,near,things,traffic,batches,parked,locals,refresh,reachable,playerBody}){
   const saved=returnedCars(S,CARS,compact,proxy,near);
   const starter=()=>({quick:true,k:0,plate:18,color:new T.Color('#1ca5ad')});
+  // The prompt needs one reachable car. Rank doors only on an actual
+  // press or tap. Static paths depend on the floor, not the view angle.
+  let px,py,pz,atBay;
+  function available(p,own){
+    if(p.x!==px||p.y!==py||p.z!==pz){
+      px=p.x;py=p.y;pz=p.z;atBay=false;
+      for(const t of things.get(px,pz,empty)){
+        if(t.k===4&&(t.x-px)**2+(t.z-pz)**2<=reach*reach&&reachable(p,t.x,t.z,t)){
+          atBay=true;
+          break;
+        }
+      }
+    }
+    if(atBay||own&&(own.x-px)**2+(own.z-pz)**2<64&&reachable(p,own.x,own.z,own))return true;
+    for(const f of traffic){
+      if(!f.bus&&f.x!=null&&(f.x-px)**2+(f.z-pz)**2<=reach*reach&&reachable(p,f.x,f.z,f))return true;
+    }
+    return false;
+  }
   // Pick against the real body triangles only on a deliberate tap.
   // Instance rows can shift as the camera turns, so use the simulation
   // pose, never a draw-list index or a ray through the whole estate.
@@ -216,6 +235,7 @@ export function carAccess({S,CARS,compact,proxy,near,things,traffic,batches,park
     const m=t.matrix?.elements??parked.m,j=t.matrix?0:16*t.slot;
     spot.support={y:m[j+13],pitch:Math.asin(m[j+9]),bank:Math.atan2(m[j+1],m[j+5])};
     unpark(things,t);
+    px=undefined;
     t.taken=true;
     if(t.spec){
       saved.remove(t);
@@ -234,6 +254,7 @@ export function carAccess({S,CARS,compact,proxy,near,things,traffic,batches,park
     const matrix=new T.Matrix4().makeRotationFromEuler(new T.Euler(-pitch,s,bank,'YXZ')).setPosition(x,y,z);
     const t={x,y,z,s,k:4,spec,matrix,halfLength:length+.15};
     indexCar(things,t);
+    px=undefined;
     if(spec.vehicle){
       const entry=locals.find(o=>o.body===spec.body);
       entry.car=t;
@@ -242,5 +263,5 @@ export function carAccess({S,CARS,compact,proxy,near,things,traffic,batches,park
     saved.add(t);
     refresh();
   }
-  return {nearby,take,leave,starter,reachable,update:saved.update};
+  return {available,nearby,take,leave,starter,reachable,update:saved.update};
 }
