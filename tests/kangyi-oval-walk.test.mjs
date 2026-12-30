@@ -35,18 +35,20 @@ test('the inner garden walk clears planting and meets the curve north of 496',()
   }
   assert.equal(kangyiArcLift(-351,481),0);
 });
-test('the two short service bays fit inside their own recessed faces',()=>{
-  for(const [bi,i] of [[1031,16],[1033,3]]){
+test('the four paired service bays fit inside their own recessed faces',()=>{
+  for(const [bi,i] of [[1031,12],[1031,16],[1033,3],[1033,7]]){
     const p=W.pts(D.buildings[bi][4]),[x,z]=p[i],[u,v]=p[i+1];
     const L=Math.hypot(x-u,z-v),index=rowReturn(bi,i)-1;
     assert.ok(L>2.08&&L<2.2&&[1,3].includes(index));
-    let trays=0;
+    let trays=0,fans=0;
     const panel=(a,b,y,Y,d)=>{
       assert.ok(a>=0&&b<=L&&y>=0&&Y<=18.6&&d<.49);
-      if(d===.483)trays++;
+      if(d===.421){assert.ok(Math.abs(Y-y-.09)<1e-6);trays++}
+      if(d===.429)fans++;
     };
     returnWindows(bi,index,L,0,{face:panel,band:panel});
     assert.equal(trays,5);
+    assert.equal(fans,15);
   }
 });
 

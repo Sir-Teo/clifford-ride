@@ -154,18 +154,21 @@ export function junctionGate(W){
   gateLeaf(W,-309.16,1);
   for(const x of [-317.45,-309.68]){
     const z=95.09,y=ground(x,z)+.151;
-    cyl('metal',x,y,z,.19,.092,'#282824',12,.128);
-    cyl('metal',x,y+.092,z,.058,.733,'#242526',10);
-    for(const h of [.26,.565])cyl('metal',x,y+h,z,.059,.133,'#f6c734',10);
+    // Flat striped weights, with the first yellow band continuing up the post.
+    const dark='#242526',gold='#e7ae24';
+    box('metal',x,y,z,.38,.145,.38,dark);
+    box('metal',x,y,z,.121,.146,.384,gold);
+    box('metal',x,y,z,.384,.146,.121,gold);
+    cyl('metal',x,y+.145,z,.053,.825,dark,8);
+    for(const h of [.145,.56])cyl('metal',x,y+h,z,.054,.206,gold,8);
     solid(x,z,.38,.38);
   }
   bicycle(W,-317.21,97.24,1.138,true);
   bicycle(W,-309.51,98.59,1.07,true);
   verge(W);
   for(const [x,z] of [[-315.4,99.28],[-312.39,97.83],[-315.87,95.96]]){
-    const y=ground(x,z)+.154;
-    cyl('metal',x,y,z,.333,.012,'#5b554c',24);
-    cyl('metal',x,y+.012,z,.304,.004,'#8c857c',24);
-    for(const a of [-1,1])box('metal',x+a*.227,y+.016,z,.031,.003,.079,iron);
+    const p=(u,v)=>[x+u,ground(x+u,z+v)+.169,z+v];
+    W.buf('laneIron',x,z).quad(p(-.38,-.38),p(-.38,.38),p(.38,.38),p(.38,-.38),
+      [0,1,0],[[0,0],[0,1],[1,1],[1,0]],[.78,.77,.74]);
   }
 }

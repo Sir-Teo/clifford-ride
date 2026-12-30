@@ -17,8 +17,8 @@ The [street register](kangyi-map.md), [western offsets](kangyi-ends.md), [garden
 | 487–492 | Both | 490 康怡三街 meets 祈福大道 |
 | 493 | South | No shared east node |
 | 494 康怡一街 | Both | 祈福大道 |
-| 495 | North | 康怡径 node, turn pending |
-| 496 康怡六街 and 497 | Both | 康怡径 nodes, turns pending |
+| 495 | North | [康怡径](bend-walk.md#康怡径-and-青怡路), north edge |
+| 496 康怡六街 and 497 | Both | [康怡径](bend-walk.md#康怡径-and-青怡路), both edges |
 
 At the western end, 29 walking lines meet the east edge of 498. The four shifted junctions beside the bends use projected distances along both lines. All matches are within 2 cm in the model. Six more connect to the outer walk on road 18. That road can still send pedestrians around the palm roundabout. No turn crosses the median or changes car routing.
 

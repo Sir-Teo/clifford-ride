@@ -139,3 +139,22 @@ test('the hydrant sits on the high kerb in front of the roadside tree',()=>{
   assert.ok(D.items.some(([X,Z,k])=>!k&&Math.abs(X/10-x)<.15&&Z/10-z>1&&Z/10-z<1.4));
   assert.ok(cars.every(([X,Z])=>Math.abs(X/10-x)>1.45||Math.abs(Z/10-z)>2.9));
 });
+
+test('two weighted posts flank the three iron covers at the hatched drive',()=>{
+  const boxes=[],poles=[],lids=[],b=new W.Buf();
+  junctionGate({...W,box:(...p)=>boxes.push(p),cyl:(...p)=>poles.push(p),solid:()=>{},
+    buf:k=>k==='laneIron'?{quad:(...p)=>lids.push(p)}:b});
+  assert.equal(lids.length,3);
+  for(const lid of lids)for(const [x,y,z] of lid.slice(0,4)){
+    const clearance=y-W.ground(x,z)-junctionLift(x,z);
+    assert.ok(clearance>0&&clearance<.02);
+  }
+  for(const x of [-317.45,-309.68]){
+    const base=boxes.find(([,u,,z,w,,d])=>u===x&&z===95.09&&w===.38&&d===.38);
+    assert.ok(base);
+    const bands=poles.filter(([,u,,z,,,colour])=>u===x&&z===95.09&&colour==='#e7ae24');
+    assert.equal(bands.length,2);
+    assert.ok(Math.abs(bands[0][2]-base[2]-base[5])<1e-6);
+    assert.ok(bands[1][2]>bands[0][2]+bands[0][5]);
+  }
+});

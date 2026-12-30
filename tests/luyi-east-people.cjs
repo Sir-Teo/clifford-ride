@@ -24,7 +24,7 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
     if(play.length!==3||play.some(({path:{x,z}})=>blocked(x,z)||!clearFoot(x,z,.32)))throw Error("Playground group "+JSON.stringify(play.map(({path:{x,z}})=>[x,z,blocked(x,z),clearFoot(x,z,.32)])));
     const people=life.people.splice(0),results=[];
     // Stop before the estate edge on Twenty-fifth Street.
-    const terraces=[...Array.from({length:16},(_,k)=>482+k),498,481,585,652,653,14,119,120,5,620,621,461,174,251,703,259,261,702,701,700,699,258,709,684,263,686,685,683].map(i=>{
+    const terraces=[...Array.from({length:16},(_,k)=>482+k),253,498,481,585,652,653,14,119,120,5,620,621,461,174,251,703,259,261,702,701,700,699,258,709,684,263,686,685,683].map(i=>{
       const r=roads[i],end=i===683?144:r.len-5;
       return [r,Math.floor((end-5)/.07),end];
     });
@@ -35,6 +35,7 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
     for(const [r,steps,end,step=.07] of [...avenues,...terraces,
       // Only the north stem has two walks. Restart at the split to
       // exercise incoming walkers from both directions on each section.
+      [roads[85],2309,235.9,.1],[roads[85],Math.floor((roads[85].len-241)/.1),roads[85].len-5,.1],
       [roads[332],669,71.9,.1],[roads[332],Math.floor((roads[332].len-77)/.1),roads[332].len-5,.1],
       // West loop, past 月明轩, 迎风阁 and the hilltop checkpoint.
       [roads[20],27880,1957],[roads[580],9640,681],[roads[4],20000,1406],[roads[687],6400,453],[roads[48],9600,694],
@@ -45,7 +46,7 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
     for(const side of r.i===687?[-1]:[-1,1])for(const dir of [1,-1])for(const chat of [false,true]){
       // On the divided roads test both incoming sides. Both must join
       // the outer pavement. Keep the rider across from that pavement.
-      const outer=[120,7,8,17,18,568,722,724,333,11,282].includes(r.i)||r.i===332&&end>=72;
+      const outer=[120,7,8,17,18,568,722,724,333,11,282].includes(r.i)||r.i===332&&end>=72||r.i===85&&end<236;
       const shared=r.i===486||r.i===493?1:r.i===495?-1:0;
       const observer=outer?1:shared||side;
       const group=chat?people.slice(0,2):[people[3]];

@@ -1,4 +1,4 @@
-import {rowTurns,avenueTurns} from './lane498-walk.js';
+import {rowTurns,avenueTurns,ovalTurns,qingyiTurns} from './lane498-walk.js';
 import {pavementProfile} from './pavement-profile.js';
 
 // Follow the surveyed kerbs around the 迎风阁 bend and the two
@@ -38,7 +38,7 @@ const main=[
   [71.03,7,.05,1],[109.84,8,616.33,-1],
   [130.08,569,4.03,1],[140.48,569,6.38,1,-1]
 ];
-// The three straight approaches use side −1. Only the two islands wrap.
+// Each junction uses the edge facing its side streets. Only the two islands wrap.
 // Index turns once so each walker checks only exits ahead on this side.
 const exits=[],arms=[];
 function connect(i,side,links){
@@ -55,6 +55,10 @@ function connect(i,side,links){
 connect(119,1,palm);
 connect(120,1,main);
 connect(18,1,avenueTurns);
+connect(85,-1,qingyiTurns);
+connect(6,1,[[397,85,718.75,-1,-1],[402.12,85,718.77,-1,1]]);
+connect(494,-1,[[144.81,85,2.16,1,1]]);
+connect(253,-1,ovalTurns);
 connect(498,-1,[[50.41,481,2.15,1,-1],[55.81,481,2.15,1],...rowTurns]);
 connect(580,-1,[[44.85,585,203.87,-1,-1],[40.55,585,204.75,-1]]);
 connect(622,-1,[[758.58,652,207.12,-1,-1],[753.50,652,208.80,-1],
@@ -79,7 +83,7 @@ export function advanceBend(o,step,roads,random){
       return true;
     }
   }
-  // Road 18 is also an arm of the palm roundabout.
+  // A through street may also turn into another road at either end.
   const ends=arms[i];
   if(!ends||o.plan)return false;
   const link=ends[(dir<0?2:0)+(o.side>0?1:0)];

@@ -19,3 +19,11 @@ The ends of 85 and 479 already coincided. The prepared line for 6 now includes t
 Photo 2 has no recorded date or position. The same features occur [farther east on 绿怡南路](diewu-ten.md) and we cannot identify which tree is in the photograph. Both hydrants have independent street evidence. The photo informs the outlet, edge of the concrete pad, exposed roots and layers of planting here. Dimensions are estimated. The game shows the hydrants closed because the photo only documents water flowing at one moment.
 
 The [trackside crossing](fuyi-school.md) to both hydrants and back was walkable with a detour through the 青怡路 gate in full Chromium and compact mobile WebKit. The same walker completed all 22 legs in each run. The largest change of height in one simulation step was 8.9 cm.
+
+## Striped post weights at the gate
+
+[Look southwest over the apron](../index.html#survey/-314/91/205/-20/63/1.63). In the [3 May 2017 view from the west](https://mapsv0.bdimg.com/?qt=pdata&pos=4_6&z=5&sid=09004800011705030957596149B&from=PC), both posts stand on dark flat weights with yellow stripes continuing onto the posts. The [east camera](https://mapsv0.bdimg.com/?qt=pdata&pos=4_10&z=5&sid=09004800011705030957576259B&from=PC) shows three dark circular covers beside the hatching. The yellow bicycle and adjacent [gate view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800011705030957576259B&from=PC) locate the posts relative to the entrance. Base widths, heights and stripe spacing are estimated. The covers reuse the existing cast iron texture on three surface faces.
+
+The [41 m return walk](../tests/qingyi-junction.cjs) crossed the hatching between the posts and passed through the open leaves in desktop Chromium and compact WebKit. Both kept the same walker with a maximum step of 2.36 cm and no WebGL error.
+
+At the linked viewpoint the two control captures used 526 desktop and 443 compact draw calls. The revised scene retained those counts and submitted roughly 770 fewer triangles on desktop and 660–710 fewer on compact. The repeated controls showed small variations in the surrounding scene.

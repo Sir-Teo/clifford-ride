@@ -81,18 +81,45 @@ function yellowRail({buf,ground,lin,solid},x,z){
   solid(x,at(.99),.052,1.41*span);
 }
 
+// The clipped bed wraps around the name wall. Trace the outer kerb,
+// its coping and the inset hedge together so the paving never steps.
+function nameBed({buf,ground,lin}){
+  const cx=-165.05,r=1.52,stone=buf('white',cx,z0),green=buf('hedge',cx,z0);
+  const leaf=lin('#a0b960'),toe=lin('#998e7e'),cap=lin(trim),up=[0,1,0];
+  const at=(x,u,v)=>(k,h)=>[x+k*u,ground(x+k*u,z0+k*v)+h,z0+k*v];
+  function strip(a,b){
+    const A=a(r,.26),B=b(r,.26),C=b(1.42,.26),D=a(1.42,.26);
+    const x=B[0]-A[0],z=B[2]-A[2],l=Math.hypot(x,z),n=[z/l,0,-x/l];
+    const uv=[[0,0],[0,.24],[l,.24],[l,0]];
+    stone.quad(a(r,-.14),A,B,b(r,-.14),n,uv,toe);
+    stone.quad(A,D,C,B,up,uv,cap);
+    green.quad(D,a(1.42,.66),b(1.42,.66),C,n,uv,leaf);
+  }
+  function top(...points){
+    const k=green.nv;
+    for(const [x,y,z] of points)green.v(x,y,z,0,1,0,x*.72,z*.72,...leaf);
+    green.tri(k,k+1,k+2);
+    if(points.length===4)green.tri(k,k+2,k+3);
+  }
+  const side=(x,s)=>at(x,0,s);
+  for(let i=0;i<5;i++){
+    const x=cx-1.66*i,y=x-1.66;
+    strip(side(y,-1),side(x,-1));
+    strip(side(x,1),side(y,1));
+    top(side(y,-1)(1.42,.66),side(y,1)(1.42,.66),side(x,1)(1.42,.66),side(x,-1)(1.42,.66));
+  }
+  const rim=t=>at(cx,Math.cos(t),Math.sin(t));
+  for(let i=-5;i<5;i++){
+    const a=rim(i*Math.PI/10),b=rim((i+1)*Math.PI/10);
+    strip(a,b);
+    top(a(0,.66),b(1.42,.66),a(1.42,.66));
+  }
+}
+
 export function kangyiIsland(W){
   const {box,buf,ground,lin,solid,sign}=W;
   const post=(x,z,w,d,h,c)=>box('white',x,ground(x,z)-.09,z,w,h+.09,d,c);
-  // Low hedge follows the slope in metre steps. Keep the sightline
-  // clear under the stone sign and the two boom pivots.
-  for(let i=0;i<10;i++){
-    const x=-172.8+i,w=i===9?2.42:2.98;
-    const left=ground(x-.5,z0),right=ground(x+.5,z0),h=(left+right)/2;
-    const angle=Math.atan(right-left);
-    box('white',x,h-.19,z0,1.045,.44,w+.12,trim,0,0,angle);
-    box('hedge',x,h+.21,z0,1.035,.45,w,'#a0b960',0,0,angle);
-  }
+  nameBed(W);
   const x=-165.05,y=ground(x,z0);
   box('white',x,y+.41,z0,.38,1.95,2.7,'#e0d6c4');
   for(const s of [-1,1]){

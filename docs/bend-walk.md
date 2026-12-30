@@ -53,8 +53,8 @@ All four use shared road edges. Pedestrians move inward beside parked vehicles a
 ## Verification
 
 * The [player walk](../tests/luyi-ring-walk.cjs) follows the outside of each ring and crosses both side roads on their zebra markings. Both browsers completed 396.08 m at the palm ring and 257.13 m at the gate and 1,471.46 m from 绿怡一街 via both lake streets to 蝶舞十街 without changing scenes or reporting WebGL errors.
-* The [moving check](../tests/bend-walk.cjs) completed 188 through trips at 0.96 and 1.45 m/s, plus all 65 turns, including the [western rows](lane498-walk.md#sixteen-streets-south-of-蝶舞十街), in both directions at 1.3 m/s. Each browser completed 783,558 updates on the successful trips. A walker choosing a different branch triggers a retry. Every step checks collision, 32 cm clearance and the 10 cm movement cap with 1 mm tolerance.
-* The [station sweep](../tests/luyi-east-people.cjs) checks both directions, solo walkers and pairs. Its 90 roads include both rings and the west bend. Desktop Chromium and mobile WebKit each passed 5,969,394 sampled positions.
+* The [moving check](../tests/bend-walk.cjs) completed 216 through trips at 0.96 and 1.45 m/s, plus all 77 turns, including the [western rows](lane498-walk.md#sixteen-streets-south-of-蝶舞十街), in both directions at 1.3 m/s. Each browser completed 904,222 updates on the successful trips. A walker choosing a different branch triggers a retry. Every step checks collision, 32 cm clearance and the 10 cm movement cap with 1 mm tolerance.
+* The [station sweep](../tests/luyi-east-people.cjs) checks both directions, solo walkers and pairs. Its 92 roads include both rings and the west bend. Desktop Chromium and mobile WebKit each passed 6,093,090 sampled positions.
 * Both profiles walked 63.8 m to the [palm belt and back](../tests/estate-circle.cjs), completed a driving lap and drove away from [five bays](../tests/avenue-circle-drive.cjs). These paths reuse existing surfaces and pedestrian rigs.
 
 ## Opposite ends of the four residential lanes
@@ -71,3 +71,21 @@ The [west edges of 绿怡东路](../luyi-east-parking.js) and [湖景路](../lak
 A 2.5 cm sweep found candidate turns on the offset paths. The first walk from 绿怡东路 onto the north side of 绿怡一街 dropped 21.7 cm as it left the raised pavement for grass. The walking line now follows the asphalt 19 cm inside the edge. The [corner checks](../tests/bend-walk.test.mjs) verify all eight matches within 2 cm in the game. No new motor turns or crossing rights are implied. Walkers already heading for a zebra keep their plans.
 
 The [continuous player walk](../tests/luyi-ring-walk.cjs) starts beside 蝶舞轩, visits all four residential streets by the palm ring, walks beyond each eastern junction and returns to lane 498. Both profiles completed 2,240.79 m in 11,874 steps with a maximum step of 11.39 cm. This route exercises the eight outer corners in addition to the earlier three walks.
+
+## 康怡径 and 青怡路
+
+[Look east along the garden path](kangyi-oval-walk.md) or [south through the open gates](qingyi-junction.md). The mapped endpoints of 253 reach 青怡路 (85) at both ends of the oval. The path geometry uses the prepared game lines, with offsets computed on each side. The gate images and courtyard photographs establish landmarks. They cannot establish where people turn.
+
+| Through road and model station | Side road and model station | Walking edge of side road |
+| --- | --- | --- |
+| 253 at 162.13 | 495 at 83.12 | North |
+| 253 at 121.06 and 116.20 | 496 at 69.80 and 69.54 | North and south |
+| 253 at 76.41 and 70.68 | 497 at 79.49 and 82.58 | North and south |
+| 85 at 245.09 and 249.69 | 253 at 2.13 and 2.47 | Outside and inside |
+| 85 at 410.43 and 405.82 | 253 at 229.98 and 229.56 | Outside and inside |
+| 6 at 397.00 and 402.12 | 85 at 718.75 and 718.77 | West and east |
+| 494 at 144.81 | 85 at 2.16 | East |
+
+[Tests of all twelve turns](../tests/qingyi-oval.test.mjs) check that the edges meet within 2 cm in the model. Each turn works both ways. They preserve existing zebra plans. A player can also choose another path. On the southern part of 青怡路, the first parked cars along the west edge reach station 234.5 in the clearance sweep. Southbound walkers turn back at 236 m. New walkers south of that point start on the east edge. The same restriction keeps the west side from feeding a turn at 康怡一街. The [live walker test](../tests/bend-walk.cjs) checks the reversal separately over 50 ticks.
+
+The [player route](../tests/qingyi-oval.cjs) starts on 康怡一街, passes through the gate to 绿怡南路, returns along 青怡路 and follows the outer curve to the three short streets. It returns along the inner curve. Both browsers walked 2,191.49 m in 8,819 steps with a maximum height change below 2.47 cm and no scene change.

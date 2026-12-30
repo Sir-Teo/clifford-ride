@@ -96,8 +96,11 @@ export function rowVerge(D){
 // same profile, starting from different corners of their footprints.
 export function rowReturn(bi,i){
   // Recesses facing one another across the 496 garden path.
-  if(bi===1033&&i===3)return 2;
-  if(bi===1031&&i===16)return 4;
+  if(bi===1033||bi===1031){
+    const first=bi===1033?3:12;
+    if(i===first)return 2;
+    if(i===first+4)return 4;
+  }
   if(bi===1042&&i>=6&&i<=10)return i-5;
   if(bi===975&&i>=1&&i<=5)return i;
   if(bi===1015&&i<=4||bi===1009&&i>=10&&i<=18)return i+1;
@@ -106,6 +109,7 @@ export function rowReturn(bi,i){
 
 export function returnWindows(bi,i,L,hi,{face,band,trim}){
   const east=bi!==1009,shade=[.117,.151,.145],glass=[.069,.168,.145];
+  const garden=bi===1031||bi===1033;
   const outer=east?i===0||i===4:i===10||i===18;
   const belt=hi+6.2;
   if(outer){
@@ -147,7 +151,8 @@ export function returnWindows(bi,i,L,hi,{face,band,trim}){
     const mid=x+w*.52;
     face(mid-.023,mid+.023,y+.792,y+2.4,.077,shade);
     face(x,r,y+2.09,y+2.139,.077,shade);
-    band(x-.096,r+.096,y+.677,y+.768,.131,trim);
+    if(garden)face(x-.096,r+.096,y+.677,y+.768,.082,trim);
+    else band(x-.096,r+.096,y+.677,y+.768,.131,trim);
     if(f<3&&deep){
       for(let k=0;k<11;k++){
         const u=x+w*(k+.5)/11;
@@ -157,9 +162,21 @@ export function returnWindows(bi,i,L,hi,{face,band,trim}){
     }
     if(vents&&f<(east?5:4)){
       const u=left?.096:L-.804;
-      band(u-.042,u+.744,y+1.244,y+1.334,.483,shade);
-      band(u,u+.697,y+1.334,y+1.868,.417,trim);
-      for(let k=0;k<7;k++)face(u+.076,u+.546,y+1.39+k*.061,y+1.42+k*.061,.429,shade);
+      if(garden){
+        // Share the enclosure sides with its plinth. Only the dark lip
+        // needs a separate face in these narrow garden recesses.
+        band(u,u+.697,y+1.244,y+1.868,.417,trim);
+        face(u,u+.697,y+1.244,y+1.334,.421,shade);
+        // The garden photo shows a dark circular intake toward one
+        // side of each pale condenser. Three stepped strips share its plane.
+        face(u+.162,u+.458,y+1.397,y+1.805,.429,shade);
+        face(u+.104,u+.162,y+1.47,y+1.732,.429,shade);
+        face(u+.458,u+.516,y+1.47,y+1.732,.429,shade);
+      }else{
+        band(u-.042,u+.744,y+1.244,y+1.334,.483,shade);
+        band(u,u+.697,y+1.334,y+1.868,.417,trim);
+        for(let k=0;k<7;k++)face(u+.076,u+.546,y+1.39+k*.061,y+1.42+k*.061,.429,shade);
+      }
     }
   }
   if(deep){

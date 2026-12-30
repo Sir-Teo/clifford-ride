@@ -70,6 +70,17 @@ test('the name wall faces the avenue, both lanes retain their full width and the
     assert.equal(posts.size,10);
     assert.ok(Math.abs(z-491.85)>d/2+.285);
   }
+  // The two top arcs share ten angular spans and leave a 10 cm lip.
+  for(const [material,radius,height] of [['white',1.52,.26],['hedge',1.42,.66]]){
+    const {P,nv}=batch[material];
+    for(let j=-5;j<=5;j++){
+      const x=-165.05+radius*Math.cos(j*Math.PI/10),z=483.42+radius*Math.sin(j*Math.PI/10);
+      const y=W.ground(x,z)+height;
+      let found=false;
+      for(let k=0;k<nv*3;k+=3)if(Math.hypot(P[k]-x,P[k+1]-y,P[k+2]-z)<.001)found=true;
+      assert.ok(found,material+' missing point '+j);
+    }
+  }
   const triangles=(beams+boxes.length)*12+2+Object.values(batch).reduce((n,b)=>n+b.ni/3,0);
-  assert.ok(triangles<=1712,'island triangles '+triangles);
+  assert.ok(triangles<=1612,'island triangles '+triangles);
 });

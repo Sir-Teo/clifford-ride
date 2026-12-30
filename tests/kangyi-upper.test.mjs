@@ -60,7 +60,7 @@ test('Both modes use all 36 fitted addresses, including 12 recessed steps and th
       buf:()=>new W.Buf(),indoors:(x,z)=>furnished.some(t=>inside(t.p,x,z))});
   }
   assert.deepEqual(paired,[1033,1031,1035,1045,978,974,983,968]);
-  assert.deepEqual(ends,[[1033,1],[1031,1],[1042,5],[975,5],[984,5]]);
+  assert.deepEqual(ends,[[1033,2],[1031,2],[1042,5],[975,5],[984,5]]);
   assert.equal(inset.length,12);
   assert.equal(walls.length+furnished.reduce((s,t)=>s+t.p.length,0),env.walls.length);
   for(const q of walls)assert.ok(env.walls.some(w=>q.join()===w.join()));
