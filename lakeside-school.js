@@ -67,7 +67,7 @@ function entrance(W,f){
   box(u,roof-.23,1.1,w,.52,2.21,lemon);
   box(u,roof-.92,2.08,7.47,1.43,.558,rose,'schoolTile');
   const ink={fg:indigo,weight:700,glow:.25,fill:.91};
-  W.sign(['CLIFFORD KINDERGARTEN','祈福英语实验幼儿园'],...P(u,roof-.21,2.397),yaw,6.57,1.147,ink);
+  W.sign(['CLIFFORD INTERNATIONAL KINDERGARTEN','祈福倚湖湾幼儿园'],...P(u,roof-.21,2.397),yaw,6.57,1.147,ink);
   box(u,base+2.52,7.10,6.74,.635,.75,rose,'schoolTile');
   const front=W.buf('schoolTile',728,717),t=front.nv;
   for(const [a,h] of [[-3.38,3.15],[3.38,3.15],[0,4.03]])
@@ -113,7 +113,7 @@ function wall(W,j){
   if(j===10)entrance(W,f);
   else if(j===2)streetEnd(f);
   else{
-    const end=j===8||j===12,court=j>=3&&j<15;
+    const track=j===plan.length-1,end=j===8||j===12,court=j>=3&&j<15;
     for(let k=0;k<3;k++){
       const y=base+pitch*k,n=end&&k?1:Math.max(1,Math.round(w/3.69));
       if(end&&!k){
@@ -128,6 +128,12 @@ function wall(W,j){
       for(let a=0;a<n;a++){
         const u=(a+.5)*w/n,id=wallSeed(22016+j,k,a);
         const h=end&&k?2.21:2.37;
+        if(track&&a>1&&a<11){
+          // Yellow returns framing the windows behind the sports day line-up.
+          const span=w/n-.32;
+          for(const s of [-1,1])face(u+s*(span-.16)/2,y+.54,.101,.16,h+.4,lemon);
+          for(const v of [y+.54,y+.74+h])face(u,v,.101,span-.32,.2,lemon);
+        }
         if(k&&court&&!end){
           for(let l=0;l<12;l++)face(u+(l-5.5)*(w/n-.7)/12,y+.74,.16,.032,.791,white);
           box(u,y+1.49,.174,w/n-.615,.063,.056,white,'metal');

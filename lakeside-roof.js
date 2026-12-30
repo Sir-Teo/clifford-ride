@@ -1,22 +1,22 @@
-// The school facilities photographs show a green sprint area beneath
-// white open-web steel, plus a blue upper terrace with fenced condensers.
-// Their exact relationship and position on this wing are estimates.
+// March 2025 sports day shows three storeys facing the lanes.
+// The north side and truss dimensions are a fit to the parcel.
 import {ShapeUtils,Vector2} from './lib/three.module.min.js';
 import {campusFloor,teachingWing as plan} from './lakeside-site.js';
 const roof=campusFloor+3*3.68,white='#eef2ed',grey='#96a2a4';
 const lanes=5,pitch=1.14,edge=672.63,mid=edge+pitch*lanes/2;
+const track=campusFloor-.16;
 function sprint(W){
   const turf=W.buf('plain',720,675),paint=W.buf('white',720,675);
   // Keep all the small painted strokes in the same batch as the motif.
   function face(mesh,points,h,col,k=1){
     const base=mesh.nv,rgb=W.lin(col).map(c=>k*c);
-    for(const [x,z] of points)mesh.v(x,roof+h,z,0,1,0,x*.86,z*.86,...rgb);
+    for(const [x,z] of points)mesh.v(x,track+h,z,0,1,0,x*.86,z*.86,...rgb);
     for(let j=2;j<points.length;j++)mesh.tri(base,base+j-1,base+j);
   }
   function rect(x,z,w,d,h,c=white){
     face(paint,[[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]],h,c);
   }
-  W.box('plain',720,roof+.005,675.45,46,.053,8.31,'#345d35');
+  W.box('plain',720,track+.005,675.45,46,.059,8.31,'#345d35');
   for(let i=0;i<46;i++)for(let j=0;j<8;j++){
     const x=697+i,z=671.295+j*8.31/8,d=8.31/8;
     face(turf,[[x,z],[x+1,z],[x+1,z+d],[x,z+d]],.064,'#467e47',
@@ -43,31 +43,33 @@ function sprint(W){
     face(paint,[p(i,2.68),p(i,2.72),p(i+1,2.72),p(i+1,2.68)],.084,'#3c6645');
   }
   // Wall-side exercise pad and cones at the outer edge of the track.
-  W.box('plain',715,roof+.065,672.11,4.81,.16,.86,'#339048');
-  for(let j=0;j<6;j++)W.box('plain',713+j*.8,roof+.22,672.11,.79,.048,.862,'#57bb49');
+  W.box('plain',715,track+.065,672.11,4.81,.16,.86,'#339048');
+  for(let j=0;j<6;j++)W.box('plain',713+j*.8,track+.22,672.11,.79,.048,.862,'#57bb49');
   for(const [x,z] of [[703,672.25],[709,678.82],[714,678.82],[725,672.21],[729,678.82],[741,672.18]]){
-    W.box('metal',x,roof+.063,z,.279,.036,.279,'#313234');
-    W.cyl('white',x,roof+.099,z,.104,.34,'#e06b39',8,.032);
-    W.cyl('white',x,roof+.26,z,.073,.063,white,8,.062);
+    W.box('metal',x,track+.063,z,.279,.036,.279,'#313234');
+    W.cyl('white',x,track+.099,z,.104,.34,'#e06b39',8,.032);
+    W.cyl('white',x,track+.26,z,.073,.063,white,8,.062);
   }
 }
 
 function canopy(W){
-  const steel=(x,h,z,w,H,d,rx=0,rz=0)=>W.box('metal',x,roof+h,z,w,H,d,white,0,rx,rz);
+  const rise=roof-track-3.68;
+  const steel=(x,h,z,w,H,d,rx=0,rz=0)=>W.box('metal',x,track+rise+h,z,w,H,d,white,0,rx,rz);
   for(let i=0;i<9;i++){
     const x=697.36+i*5.66;
     for(const z of [671.6,679.35]){
-      steel(x,.066,z,.16,3.52,.16);
-      W.cyl('plain',x,roof+.064,z,.254,.184,'#3b713d',12);
+      steel(x,.066-rise,z,.16,3.52+rise,.16);
+      W.solid(x,z,.36,.36);
+      W.cyl('plain',x,track+.064,z,.254,.184,'#3b713d',12);
       steel(x,3.06,z,.236,.26,.236);
       if(!i)continue;
-      for(let j=0;j<12;j++)steel(x-5.66+(j+.5)*5.66/12,3.387,z,
-        .644,.039,.045,0,(j%2?1:-1)*.739);
+      for(let j=0;j<8;j++)steel(x-5.66+(j+.5)*5.66/8,3.387,z,
+        .825,.039,.045,0,(j%2?1:-1)*.536);
     }
     for(const h of [3.17,3.61])steel(x,h,675.5,.094,.075,8.31);
-    for(let j=0;j<14;j++)steel(x,3.397,671.625+(j+.5)*.5536,.046,.055,.707,(j%2?1:-1)*.675);
+    for(let j=0;j<10;j++)steel(x,3.397,671.625+(j+.5)*.775,.046,.055,.892,(j%2?1:-1)*.517);
     if(i===1||i===2)for(let j=0;j<7;j++){
-      W.box('plain',x+(j+.5)*.805,roof+.26,671.6,.022,2.911,.022,'#a18c66');
+      W.box('plain',x+(j+.5)*.805,track+.26,671.6,.022,2.911+rise,.022,'#a18c66');
     }
   }
   for(const z of [671.6,679.35])steel(720,3.17,z,46,.088,.1);

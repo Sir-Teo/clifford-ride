@@ -2,6 +2,12 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## 倚湖湾 track and 康怡雅园 inner lanes
+
+* [倚湖湾幼儿园](lakeside-kindergarten.md) now has a continuous 184.63 m round trip through the gate to the far end of the lanes. The 2025 imagery supports a ground track. The north side is an estimate. The [primary gallery](primary-events.md) also distinguishes three school venues and documents the Upper Elementary display wires.
+* [康怡雅园](kangyi-villas-evidence.md) gained fitted porch lights, [gate openings](kornville-gate.md) and [pool planting](kornville-pool.md). In Chromium and touch WebKit the same walker followed all 59 segments of roads 1093–1106 in 3,582 m including retracing dead ends. This tests continuity along the modelled streets. It cannot verify individual façades. Crossing the raised 福怡路 pavement sideways still produces a high step.
+* The packed app and shared JS total 3,158,681 bytes gzip, up 1,477 bytes. World data remains 841,318 bytes gzip. The B-row side view at (−510, 391) dropped from 4,101,448 to 4,096,906 submitted triangles on desktop and from 1,140,119 to 1,138,025 on touch WebKit. Draw calls stayed at 603 and 269 respectively. These are single views, not frame-rate measurements.
+
 ## 祈福缤纷世界 above and below street level
 
 The [south crossing](wonderland-bridges.md#walking-above-hongfu-road) now connects the pavement beside the school to the mall doors on foot. The turn under the canopy and two stair flights are inferred. The [east cafés](wonderland-east.md) use the 2019 shopfronts. The [silver sculpture basin](wonderland-basin.md) has continuous rails and aligned uplights. The [separate shopping row in the RedNote film](wonderland-crossing.md#checking-the-turns-from-both-sides) remains unplaced.

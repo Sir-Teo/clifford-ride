@@ -526,7 +526,7 @@ export function landmarkLook(hash,ground,metroSite,tunnel){
     case '#courtyardplay':return eye(703.8,711.2,32.85,22,1,6.6,62);
     case '#lobbydoors':return eye(704.28,715.12,33,94,7,16.34,54);
     case '#splashpool':return eye(708.65,698.91,33.13,50,-10,7.1,58);
-    case '#sprintlanes':return eye(710.46,678.45,45.11,65,-17,10,67);
+    case '#sprintlanes':return eye(698.5,673.54,33.22,99,6,10,67);
     case '#lowgardens':return eye(177.5,920,19.22,192,5,11,47);
     case '#lowcorner':return eye(188,917.7,18.833,234,17,17,53);
     case '#lowstreet':return eye(164,918.8,19.024,117,11,23,59);

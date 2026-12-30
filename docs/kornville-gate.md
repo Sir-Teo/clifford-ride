@@ -12,4 +12,12 @@ This smaller gate sits in the same iron boundary as the [northern villa gardens]
 
 ## Checks
 
+### Ironwork and footway
+
+In the [lower frame looking west](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705031014547859B&from=PC), a narrow band of small light gaps follows the tops of the two dark centre plates. The [adjacent approach](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800011705031014535449B&from=PC) helps place the wicket relative to the stepping stones. Foliage obscures much of the [view from the south](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705031014567719B&from=PC). Six diamond openings on each leaf interpret the light gaps. The model leaves the plates at the other two gates solid.
+
+The upper iron diamonds use front and rear faces. The curved rail uses eight segments per leaf. The C/D leaves now use 1,636 triangles, down from 2,124. The two simpler pairs each use 1,000, down from 1,704. No extra materials are required.
+
+Chromium and touch WebKit each covered 176.03 m along the inner approach at three offsets and 42.98 m on the boulevard side, returning from each side of the closed gate. Both kept one walker per route with zero WebGL errors. The largest height change was 0.96 cm inside and 20.98 cm stepping off the existing raised pavement outside. The latter exceeded the 16 cm check, so the outside walk was repeated with a 27 cm allowance for the 26 cm kerb.
+
 Run `node --test tests/kornville-*.test.mjs tests/kangyi-*.test.mjs tests/fuyi-court.test.mjs`. The tests sample the stone gaps, terrain support, location of tree trunks, rail joints and house features. The height of the approach matches the rendered triangles to within 6 mm at the test points. The local bike checks followed 1094, 1101, 476 and 477 plus the neighbouring parts of 649 and 224 at 0 and ±0.69 m both ways. Separate rides at five offsets approached the closed gate from each side. All stopped about 68 cm from the gate centre plane in both graphics modes.

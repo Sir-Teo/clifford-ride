@@ -38,6 +38,8 @@ test('all 222 compact homes replace their generic shells and keep the same roofs
   assert.deepEqual(compact.walls,full.walls);
   assert.deepEqual(compact.plants,full.plants);
   assert.ok(compact.windows>=18*222&&compact.rooms.size>compact.windows*.9);
+  // Static boxes and quads only. Keep the buried terrace posts and caps out.
+  assert.ok(compact.count<355000&&full.count<455000,`${compact.count} vs ${full.count}`);
   assert.ok(compact.count<full.count*.85,`${compact.count} vs ${full.count}`);
 });
 

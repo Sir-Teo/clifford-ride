@@ -82,12 +82,46 @@ function teachingStation(W,b,shadow){
   cyl('metal',1.088,.797,1.12,.021,.024,'#578e86');
 }
 
+// April 2025 Upper Elementary open house, see docs/primary-events.md.
+// Paint the folds on the existing two-sided page panels. The near face
+// and five shaded side faces share their edges around the paper rim.
+function foldedPage(g,i){
+  g.translate(64,64);
+  g.rotate((i-3)*.13);
+  const point=(j,r)=>[r*Math.sin(j*pi*.4),-r*Math.cos(j*pi*.4)];
+  function face(points,colour,x,y,a){
+    g.save();
+    g.beginPath();
+    for(const p of points)g.lineTo(...p);
+    g.closePath();
+    g.fillStyle=colour;g.fill();
+    g.strokeStyle='#696370';g.lineWidth=1.4;g.stroke();
+    g.clip();g.translate(x,y);g.rotate(a);
+    g.fillStyle=paint[i];g.fillRect(-14,-14,28,3);
+    g.fillStyle='#646373';
+    for(let k=0;k<6;k++)g.fillRect(-17,-8+k*4,34-(k*7+i)%10,1.4);
+    if(x===0&&y===0)g.strokeRect(-12,16,24,10);
+    g.restore();
+  }
+  const page=[];
+  for(let j=0;j<5;j++){
+    const p=point(j,32),a=(j+.5)*pi*.4;
+    page.push(p);
+    face([p,point(j,61),point(j+.5,60),point(j+1,61),point(j+1,32)],
+      ['#bfcbd0','#c2b7bc','#aba6ba','#dbd5bb','#d1dbc5'][(i+j)%5],
+      ...point(j+.5,43),a);
+  }
+  face(page,pearl,0,0,0);
+}
+
 function hangingWork(W,b){
   const {panel,art,box}=W;
+  const folded=i=>i===0||i===3||i===5;
   art('pages',768,256,(g,w,h)=>{
     for(let i=0;i<6;i++){
       const x=i*128;
       g.save();g.translate(x,0);
+      if(folded(i)){foldedPage(g,i);g.restore();continue}
       g.fillStyle=i===1?'#fbe7aa':i===4?'#efebdb':paint[i];g.fillRect(0,0,128,h);
       // Alternating pairs of illustrated cards, narrow bookmarks
       // and a two-column reading log along the classroom wires.
@@ -100,15 +134,15 @@ function hangingWork(W,b){
           }
         }
       }else{
-        const cols=i===2?2:1,d=108/cols;
-        for(let j=0;j<2;j++)for(let k=0;k<cols;k++){
+        const d=54;
+        for(let j=0;j<2;j++)for(let k=0;k<2;k++){
           g.save();g.translate(10+k*d,12+j*119);
           g.fillStyle=pearl;g.fillRect(0,0,d-3,108);
           g.fillStyle='#b8dde5';g.fillRect(5,6,d-13,50);
           g.fillStyle='#ffba4d';g.beginPath();g.arc(16+(j+k)*(d-37)*.5,18,8,0,pi*2);g.fill();
           for(let l=0;l<d-13;l+=2){
             const t=14+8*Math.sin(l*.094+i+j)+4*Math.cos(l*.17);
-            g.fillStyle=i%2?'#519387':'#89a855';g.fillRect(l+5,56-t,2,t);
+            g.fillStyle='#89a855';g.fillRect(l+5,56-t,2,t);
           }
           g.fillStyle=paint[(j+i+3)%8];
           for(let l=0;l<5;l++)g.fillRect(6,64+l*8,d-17-(l*5+i*7)%19,3);
@@ -118,15 +152,17 @@ function hangingWork(W,b){
       g.restore();
     }
   });
+  W.mats.pages.alphaTest=.45;
   for(const side of [-1,1]){
     const x=side*2.354;
     b(x,2.859,4.64,.013,.014,8.5,ink);
     for(let j=0;j<17;j++){
       const z=.82+.465*j,y=2.197+.045*Math.sin(j),n=(j*5+Math.floor(j/6)+side+2)%6;
       const a=pi/2+.06*Math.cos(j*9);
-      const uv=[[n/6,0],[(n+1)/6,0],[(n+1)/6,1],[n/6,1]];
-      for(const s of [-1,1])panel('pages',x+s*.002,y,z,.408,2.86-y,a+(s<0?pi:0),pearl,uv);
-      box('metal',x-.004,2.807,z,.042,.091,.028,steel);
+      const v=folded(n) ? .5 : 0,base=v?2.45:y;
+      const uv=[[n/6,v],[(n+1)/6,v],[(n+1)/6,1],[n/6,1]];
+      for(const s of [-1,1])panel('pages',x+s*.002,base,z,.408,2.86-base,a+(s<0?pi:0),pearl,uv);
+      box('metal',x-.004,2.807,z,.042,.091,.028,v?ink:steel);
     }
   }
   // Projector cage with square-section rails and one dark lens.

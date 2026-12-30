@@ -63,7 +63,7 @@ export function kangyiHouse({block,quad,windowBay,lin,ball,point},site,compact=f
 
   // The dark cross-braces are thin ribbons. A short metal cap rail
   // gives each row a continuous silhouette from the street and above.
-  function guard(u,v,U,V,y){
+  function guard(u,v,U,V,y,pierStart=false,pierEnd=false){
     const du=U-u,dv=V-v,len=Math.hypot(du,dv),n=Math.max(1,Math.round(len/1.03));
     const pt=(t,h)=>[u+du*t,y+h,v+dv*t];
     function ribbon(t,s,h,H,r){
@@ -73,7 +73,7 @@ export function kangyiHouse({block,quad,windowBay,lin,ball,point},site,compact=f
     ribbon(0,1,.091,.091,.019);
     for(let j=0;j<=n;j++){
       const t=j/n,p=.018/len;
-      face([pt(t-p,.06),pt(t+p,.06),pt(t+p,.96),pt(t-p,.96)],iron,'metal');
+      if(!(j===0&&pierStart||j===n&&pierEnd))face([pt(t-p,.06),pt(t+p,.06),pt(t+p,.96),pt(t-p,.96)],iron,'metal');
       if(j===n)break;
       ribbon(t,t+1/n,.096,.94,.022);
       ribbon(t,t+1/n,.94,.096,.022);
@@ -82,9 +82,21 @@ export function kangyiHouse({block,quad,windowBay,lin,ball,point},site,compact=f
       face([pt(f-r,.518),pt(f,.425),pt(f+r,.518),pt(f,.611)],iron,'metal');
     }
   }
+  // Square shafts meet the slab and coping, so only the sides show.
+  // The same cut makes the sloping iron hoods above the porch lights.
+  function shaft(x,v,y,h,r,R,c,mat){
+    const ring=(a,t)=>[[-a,a],[a,a],[a,-a],[-a,-a]].map(([u,w])=>[x+u,t,v+w]);
+    const low=ring(r,y),high=ring(R,y+h);
+    if(r!==R)face([...low].reverse(),c,mat);
+    for(let j=0;j<4;j++){
+      const k=(j+1)%4;
+      face([low[j],low[k],high[k],high[j]],c,mat);
+    }
+    return high;
+  }
   function terrace(left,right,front,back,y){
     for(const x of [left,right]){
-      box(x,y,front,.211,1.05,.211,wall);
+      shaft(x,front,y,1.05,.1055,.1055,wall,'plain');
       box(x,y+1.05,front,.27,.08,.27,trim);
       // The doorway photo shows a smaller amber globe on two terrace
       // corners. Keep these off the pier under a shade stanchion.
@@ -93,9 +105,9 @@ export function kangyiHouse({block,quad,windowBay,lin,ball,point},site,compact=f
         ball('kyGlobe',...point(m*x,y+1.26,front),.102,'#f7d699');
       }
     }
-    guard(left,front,right,front,y);
-    guard(left,back,left,front,y);
-    guard(right,front,right,back,y);
+    guard(left,front,right,front,y,true,true);
+    guard(left,back,left,front,y,false,true);
+    guard(right,front,right,back,y,true);
   }
   terrace(-a+.13,step-.11,b-.09,bal,3.15);
   terrace(-a+.13,wingL-.1,outer-.08,join,6.31);
@@ -118,18 +130,19 @@ export function kangyiHouse({block,quad,windowBay,lin,ball,point},site,compact=f
       const k=hues[(j+i+s+1)%9];
       panel(p,.25+j*.253,b+.655,.268,.242,stone.map(c=>c*k),'plain');
     }
-    box(p,1.84,b+.737,.14,.33,.158,iron,'metal');
+    box(p,1.84,b+.738,.14,.313,.17,iron,'metal');
     const luminous=seed%5===3?'white':'kyGlobe';
-    face([[p-.037,1.894,b+.833],[p+.037,1.894,b+.833],
-      [p+.054,2.115,b+.833],[p-.054,2.115,b+.833]],light,luminous);
+    face([[p-.037,1.894,b+.825],[p+.037,1.894,b+.825],
+      [p+.054,2.115,b+.825],[p-.054,2.115,b+.825]],light,luminous);
     panel(p,1.799,b+.809,.051,.06,iron,'metal');
-    box(p,2.153,b+.742,.202,.062,.202,iron,'metal');
+    const lid=shaft(p,b+.75,2.153,.084,.101,.032,iron,'metal');
+    face(lid,iron,'metal');
     panel(s*.401,.096,b+.092,.781,2.235,oak);
     for(const y of [.235,1.244]){
       panel(s*.401,y,b+.102,.57,.878,reveal);
       panel(s*.401,y+.037,b+.113,.509,.802,oak);
     }
-    box(s*.093,.921,b+.16,.04,.397,.087,'#d0a364','metal');
+    box(s*.093,.921,b+.147,.04,.397,.112,'#d0a364','metal');
   }
   const arch=t=>[.89*t,2.30+.25*(1-t*t),b+.64];
   for(let j=0;j<8;j++){

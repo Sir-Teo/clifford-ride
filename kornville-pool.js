@@ -59,12 +59,22 @@ function basin({buf,lin,water,ground,walls}){
 
 // Light-framed grey louvres at the shaded end. The enclosure's
 // function and the lower panels behind the shrubs are unresolved.
-function screen({box,solid,ground}){
+function screen({box,solid,ground,buf,lin}){
   const x=-519.7,z=531.21,y=ground(x,z)+.173;
   box('plain',x,y-.33,z,1.01,.383,2.216,'#aba99c');
   box('metal',x,y,z,.874,1.641,2.121,'#656d69');
   for(const s of [-1,0,1])box('white',x+.441,y,z+s*1.046,.112,1.632,.076,'#d9d4bc');
-  for(let i=0;i<17;i++)box('metal',x+.452,y+.089+i*.087,z,.05,.041,2.092,'#8f9995',0,0,.3);
+  // The backing closes the rear. Each angled blade and folded edge
+  // sits behind the three light uprights without closed boxes.
+  const blades=buf('metal',x,z),uv=[[0,0],[1,0],[1,1],[0,1]];
+  for(let i=0;i<17;i++){
+    const h=y+.097+i*.087;
+    const end=(u,v,s)=>[x+u,h+v,z+s*1.046];
+    blades.quad(end(.437,.025,1),end(.437,.025,-1),end(.481,-.008,-1),end(.481,-.008,1),
+      [.6,.8,0],uv,lin('#8f9995'));
+    blades.quad(end(.481,-.008,1),end(.481,-.008,-1),end(.481,-.021,-1),end(.481,-.021,1),
+      [1,0,0],uv,lin('#737e7c'));
+  }
   box('white',x,y+1.64,z,1.024,.128,2.274,'#c0bdb0');
   solid(x,z,1.024,2.274);
 }
@@ -99,7 +109,15 @@ export function kornvillePool(W){
     for(const s of [-1,1])cyl('metal',a-.171,h-.047,z+s*.237,.079,.141,'#252828',8);
     solid(a,z,.562,.548);
   }
-  border(W,[[-500.492,527.23],[-500.474,530.71]],.559,.451);
-  border(W,[[-500.481,532.15],[-500.47,537.22]],.554,.423);
+  // A lime outer row below the darker hedge. Break at the hydrant
+  // and finish before the 5号站 post and the litter bin on the footway.
+  for(const [start,end] of [[527.23,530.71],[532.15,534.08]]){
+    border(W,[[-500.609,start],[-500.609,end]],.312,.472,[.47,.69,.36]);
+    const n=Math.ceil((end-start)/1.62),d=(end-start)/n;
+    for(let i=0;i<n;i++){
+      const z=start+d*(i+.5),x=-500.321;
+      box('hedge',x,ground(x,z)-.08,z,.279,.464+.027*Math.sin(z*6),d+.017,[1.14,1.25,.47]);
+    }
+  }
   border(W,[[-505.4,542.66],[-503.79,541.36],[-502.14,540.66],[-501.636,538.33]],.82,.846);
 }

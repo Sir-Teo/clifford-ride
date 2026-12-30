@@ -3,10 +3,10 @@
 const hash=p=>p?.reduce((h,n)=>Math.imul(h,31)+n|0,0);
 export const campusFloor=31.48;
 export const teachingWing=[
-  [695,670],[695,691],[697,691],[697,698],[706,698],[706,691],
+  [695,680],[695,691],[697,691],[697,698],[706,698],[706,691],
   [728,691],[728,703],[719,703],[719,710],[728,710],
   [728,724],[719,724],[719,731],[728,731],[728,743],[753,743],
-  [753,680],[744,680],[744,670]
+  [753,680]
 ];
 const rect=(x,z,X,Z)=>[[x,z],[x,Z],[X,Z],[X,z]];
 export const entry=[692.55,709.92];
@@ -93,6 +93,7 @@ function inside(p,x,z){
   return yes;
 }
 export function lakesideLift(x,z){
+  if(x>=697&&x<=743&&z>=671.295&&z<=679.605)return .064;
   if(x<685||x>731||z<690||z>743)return 0;
   return inside(yard,x,z)||inside(apron,x,z) ? .102 : 0;
 }

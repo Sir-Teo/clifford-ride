@@ -12,7 +12,7 @@ W.setData(data);
 W.prepRoads();
 const {nearRoad}=roadIndex(W.roads);
 const estate=W.pts(data.estate[0]);
-const batches={},solids=[],walls=[],corners=[];
+const batches={},solids=[],walls=[],corners=[],hedges=[];
 let surface;
 kornvillePool({...W,walls,
   buf:k=>batches[k]??=new W.Buf(),
@@ -20,6 +20,7 @@ kornvillePool({...W,walls,
   water:(g,x,y,z)=>{surface={g,x,y,z};},
   cyl:(m,x,y,z,r)=>corners.push([x-r,z-r],[x+r,z+r]),
   box:(m,x,y,z,w,h,d,c,t=0)=>{
+    if(m==='hedge')hedges.push({x,z,y,w,h,d,t});
     for(const a of [-w/2,w/2])for(const b of [-d/2,d/2])
       corners.push([x+a*Math.cos(t)+b*Math.sin(t),z+b*Math.cos(t)-a*Math.sin(t)]);
   }});
@@ -100,4 +101,24 @@ test('entry palms, the return rail, vent enclosure, bins, hydrant and deck leave
     if(!oldKangyiPlant(p))assert.ok(!W.inside(deck,p.x,p.z));
   }
   assert.deepEqual(W.roads[1102].p.at(-1),[-514.2,535.9]);
+});
+
+test('the two hedge tiers leave the hydrant, stop and public litter bin clear',()=>{
+  const at=z=>hedges.filter(h=>h.z<537.5&&h.z>527&&
+    Math.abs(h.z-z)<Math.abs(h.w*Math.sin(h.t)/2)+Math.abs(h.d*Math.cos(h.t)/2));
+  for(const z of [531.38,534.58,536.26])assert.equal(at(z).length,0);
+  for(const z of [528,530,533]){
+    const row=at(z),outer=row.find(h=>h.x> -500.4);
+    assert.ok(outer&&outer.x+outer.w/2< -500.17);
+    assert.ok(row.some(h=>h.x<outer.x&&h.y+h.h>outer.y+outer.h+.09));
+  }
+});
+
+test('west louvres stay between the backing and the light frame',()=>{
+  const blades=verts(batches.metal).filter(([x])=>x< -519);
+  assert.equal(blades.length,17*8);
+  for(const [x,z] of blades){
+    assert.ok(x>=-519.264&&x<=-519.203);
+    assert.ok(Math.abs(z-531.21)<1.047);
+  }
 });

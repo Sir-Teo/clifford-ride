@@ -5,7 +5,7 @@ import data from '../data/world.json' with {type:'json'};
 import {gardenPoint,fitKangyi,oldKangyiPlant} from '../kangyi-site.js';
 import {kangyiHouse} from '../kangyi-house.js';
 import {kangyiTrees} from '../kangyi-trees.js';
-import {sideGate,sideGateLift} from '../kornville-gate.js';
+import {gardenGate,sideGate,sideGateLift} from '../kornville-gate.js';
 import {northEnd} from '../kornville-north.js';
 import {roadIndex,seg} from '../navigation.js';
 
@@ -36,6 +36,25 @@ test('closed garden gate sits between the piers, off the boulevard and beyond th
     assert.ok(nearRoad(x,z).e>4);
     const matches=joints.filter(([u,v])=>Math.hypot(x-u,z-v)<.01).length;
     assert.equal(matches,z<403||z>436?1:2,[x,z].join());
+  }
+});
+
+test('the C/D leaf tops have openwork on both faces, the other two gates keep solid plates',()=>{
+  for(const plain of [false,true]){
+    const b=new W.Buf(),boxes=[];
+    gardenGate({buf:()=>b,box:(...a)=>boxes.push(a),solid(){},ground:()=>0,lin:W.lin},
+      -504.32,425.1,2.52,0,plain);
+    const count=[0,0];
+    for(let i=0;i<b.nv;i+=4){
+      const [x,y,z]=b.P.slice(i*3,i*3+3);
+      assert.ok(Math.abs(x+504.32)<.06&&Math.abs(z-425.1)<2.29);
+      if(y<1.55){
+        assert.ok(Math.abs(z-425.1)<.62&&y>1.39);
+        count[+(b.N[4*i]>0)]++;
+      }
+    }
+    assert.deepEqual(count,plain?[0,0]:[48,48]);
+    assert.ok(boxes.length*12+b.ni/3<=(plain?1000:1636));
   }
 });
 

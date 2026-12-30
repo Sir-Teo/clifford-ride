@@ -57,3 +57,11 @@ Search one programme plus one event at a time. Use 祈福英校, 祈福英语实
 | 初中、中学部、双语部、校园体验日、家长开放日、Grade 7 & 8 Open House | The [2024–25 exhibition gallery](https://www.cliffordsecondary.com/news-events/grade-7-8-open-house-exhibition-2024-2025/) resolves the [writing display](secondary-rooms.md). Compare with the [March 2025 programme](https://www.sohu.com/a/866681099_121293471) for building names. |
 | 高中、高三、初三、毕业典礼、毕业门 | [June 2026 senior graduation](https://guangdong.eol.cn/gdjc/202606/t20260622_2747655.shtml), [南方+ coverage](https://static.nfnews.com/content/202606/17/c12536095.html) and [July junior graduation](https://guangdong.eol.cn/gdjc/202607/t20260706_2753080.shtml) show event decorations. Permanent placement of the arch and signature wall is unsupported. |
 | 国际部、国际高中、CA、探校、运动会、毕业视频 | Compare the [International showcase](https://www.sohu.com/a/998368717_121293471) against the [Bilibili film index](school-bilibili.md). Keep the CA programme and the International entrance distinct. Exclude excursions even when a class name matches. |
+
+## Search by division and event
+
+Pair 祈福英校、祈福英语实验、祈福新邨 and individual campus names with division and event names. Check the school crest, captions and adjacent views before assigning a room. Repeated names and classroom numbers can identify different buildings.
+
+* [幼儿园、幼稚园、亲子活动、体验日、运动会](kindergarten-events.md) covers eight distinct campuses and the track beside the 倚湖湾 classrooms.
+* [小学、低小、高小、双语部、初中、家长开放日、成果展](primary-events.md) separates the lecture theatre from the International programme and follows the hanging projects into the classroom.
+* [中学、高中、国际部、CA、毕业、运动会](secondary-events.md) compares cuts in the Bilibili films with event evidence. The [film guide](school-bilibili.md) links back into the game.

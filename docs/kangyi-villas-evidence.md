@@ -70,3 +70,7 @@ The game moves 74 existing broadleaf trees closer to their garden hedges and rai
 [Look up at the B terrace](../index.html#survey/-510/391/271/8/50/2.15). The [two May 2017 angles](kornville-terrace.md) show three red pendants. Their exact shade and bulb dimensions remain estimates. The 558 round fittings across the model include the pendants, lamp inserts and gate globes. This count describes the reconstruction.
 
 The [lamp test](../tests/kangyi-villas.test.mjs) compares every position, scale, material and colour between the full and compact builds. Full mode uses two indexed shells in place of an expanded 14 × 9 sphere. That changes 374,976 submitted source vertices to 60,926 and 124,992 triangles to 86,332 before visibility checks. Compact keeps its existing 7 × 4 shell. Day and night at the B terrace each drew 36,584 fewer triangles with unchanged draw counts (679 and 696 respectively, full Chromium at 960 × 540 with shadows refreshed).
+
+## The two porch lights
+
+[Look over the gate](../index.html#survey/-521.92/382.4/180/10/62/1.72) at the dark hoods and bright glass beside the arched doorway. The [closer view](https://img7.jiwu.com/xiaoqupic/20/0183/183525_m.jpg) resolves the paired fixtures. The taper, depth, lit colour and repetition on other houses are estimates. Both handles now meet the wood. Removing hidden pier faces and embedded railing ends across 222 houses saves 7,408 triangles per profile in the villa generator, counting static boxes and quads. The globe meshes are unchanged.

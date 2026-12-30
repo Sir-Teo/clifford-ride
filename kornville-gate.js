@@ -40,25 +40,41 @@ function drive({buf,lin,ground,box,cyl}){
   for(const s of [-1,1])box('metal',x,y+.04,z+s*.207,.103,.009,.033,'#312e28');
 }
 
-export function gardenGate({box,solid,ground},X,Z,gate,lift,plain=false){
+export function gardenGate({box,solid,ground,buf,lin},X,Z,gate,lift,plain=false){
   const base=ground(X,Z)+lift+.035,rail='#2d2c30',brass='#a99066',width=gate-.23;
   const part=(z,y,w,h,x=0,d=.057,c=rail,tilt=0)=>box('metal',X+x,base+y,Z+z,d,h,w,c,0,tilt);
   const stroke=(z,y,v,h,r,x=0,c=rail)=>part((z+v)/2,(y+h)/2,Math.hypot(v-z,h-y),r,x,.041,c,Math.atan2(y-h,v-z));
   // The top rises to the centre seam. Keep the black middle
   // plates and short inset frame on the northern half.
   const arch=z=>1.892+.225*Math.cos(z*Math.PI/(width*2));
+  // Thin punched ironwork is visible from both the lane and 福怡路.
+  // Use two faces per strip. The full-depth rails still carry the leaves.
+  const iron=buf('metal',X,Z),ink=lin(rail),uv=[[0,0],[1,0],[1,1],[0,1]];
+  function diamond(z,y,w,h,r,x){
+    for(const s of [-1,1]){
+      const p=(i,k)=>[X+x+s*.007,base+y+k,Z+z+i];
+      for(const a of [-1,1])for(const b of [-1,1]){
+        const q=[p(a*w,0),p(0,b*h),p(0,b*(h-r)),p(a*(w-r),0)];
+        if(a*b===s)q.reverse();
+        iron.quad(...q,[s,0,0],uv,ink);
+      }
+    }
+  }
   for(const s of [-1,1]){
     for(const z of [.048,width-.061])part(s*z,.047,.077,arch(z)-.016,.002,.084);
     for(const y of [.034,.218,1.589,1.738])part(s*width/2,y,width-.073,.042);
-    part(s*.313,.888,.604,.601,.044,.045);
+    part(s*.313,.888,.604,plain?.601:.507,.044,.045);
+    if(!plain){
+      part(s*.313,1.468,.604,.021,.044,.045);
+      for(let i=0;i<6;i++)diamond(s*(.061+i*.1),1.427,.051,.047,.018,.047);
+    }
     for(let i=0;i<16;i++){
-      const a=s*width*i/16,b=s*width*(i+1)/16,z=(a+b)/2;
+      const b=s*width*(i+1)/16,z=s*width*(i+.5)/16;
       part(z,.073,.023,arch(z)-.072);
-      stroke(a,arch(a),b,arch(b),.052);
-      if(i%2===0)for(const k of [-1,1]){
-        const C=b+k*.087;
-        stroke(b,1.582,C,1.678,.021,.02);
-        stroke(C,1.678,b,1.776,.021,.02);
+      if(i%2===0){
+        const a=s*width*i/16,c=s*width*(i+2)/16;
+        stroke(a,arch(a),c,arch(c),.052);
+        diamond(b,1.678,.098,.108,.03,.027);
       }
     }
     if(!plain)for(const side of [-1,1])for(let i=0;i<8;i++){
