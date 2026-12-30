@@ -125,20 +125,33 @@ function groundFloor(f,id,compact){
     for(const side of [-1,1]){
       const a=u+side*3.18,h=base(a,.484);
       box(u+side*.109,step+.96,.368,.04,.644,.081,'#beb7a2','metal');
-      box(a,h-.31,.488,2.79,1.153,.699,side>0?'#954940':'#3f6480','metal');
+      box(a,h-.31,.488,2.79,1.153,.699,side>0?'#ccc3a9':'#305795','metal');
       box(a,h+.843,.488,2.842,.067,.732,white,'metal');
       box(a,h+.91,.47,2.51,.043,.631,'#42484f','metal');
       stop(a,.488,2.79,.699);
     }
     box(u,step+.176,.328,.057,beam-step-1.54,.053,trim,'metal');
-    if(!compact)for(let j=0;j<31;j++)
-      box((j+.5)*edge/31,beam-.778,1.63,edge/31-.03,.132,.091,'#8c4b44');
+    // The red service poster fills the right display. Its headings
+    // and rows of yellow type are too small to transcribe at this scale.
+    const leftPanel=edge-3.34,foot=step+1.04;
+    sheet('plain',leftPanel,foot,.064,2.89,beam-foot-1.45,'#912423');
+    sheet('plain',leftPanel,beam-1.72,.074,2.89,.27,'#daa239');
+    for(let i=0;i<6;i++)for(const d of [0,1.44])
+      sheet('plain',leftPanel+d+.14,beam-1.89-i*.15,.074,1.13,.064,'#efc362');
+    // Two overlapping strips per scallop keep the hem visible from
+    // the street without closing each tab with a full box.
+    if(!compact)for(let j=0;j<31;j++){
+      const w=edge/31;
+      sheet('plain',(j+.04)*w,beam-.79,1.672,w*.92,.06,'#98544e');
+      sheet('plain',(j+.19)*w,beam-.824,1.672,w*.62,.034,'#98544e');
+    }
     // Deep horizontal corrugations at the closed vehicle workshop.
     sheet('warehouseGlass',edge+.19,right,.06,w-edge-.64,beam-right,[.91,.94,.97],256,128,512,256);
     box((w+edge)/2,beam-.12,.132,w-edge-.36,.134,.235,ink,'metal');
-    if(!compact)for(let h=beam-.32;h>right;h-=.31){
-      box((w+edge)/2-.132,h,.071,w-edge-.66,.018,.054,'#817e76','metal');
-    }
+    if(!compact)for(let h=beam-.32;h>right;h-=.31)
+      sheet('metal',edge+.2,h,.098,w-edge-.66,.018,'#817e76');
+    // Single pale notice on the closed shutter in the 2022 view.
+    sheet('plain',edge+(w-edge)*.24,right+1.73,.104,.237,.329,'#dedbdd');
     box(w-.43,right,.437,.715,beam-right+1.92,.64,'#bcb7a8','metal');
     board(['中','创','汇'],w-.43,beam-.298,.767,.687,2.28,'#233882','#e9c950',.48);
     stop(w-.43,.437,.715,.64);
@@ -241,14 +254,14 @@ function office(W,t,id,compact){
 // Rows of lights and the sliding concertina gate remain visible under
 // the steel roof. The gate marks the collision boundary of the workshop.
 function workshop(W,t,compact){
-  const {w,top,box,base,p,board,line}=face(W,t,0),depth=face(W,t,1).w;
+  const {w,top,box,base,p,board,line,sheet}=face(W,t,0),depth=face(W,t,1).w;
   const low=Math.min(...t.p.map(a=>W.ground(...a)))-.81;
   const mid=w/2,blue='#346499',iron='#40454f';
   box(mid,low,-(depth+13)/2,w,top-low-1.39,depth-13,'#485463','metal');
   box(mid,low,-12.921,w-.18,top-low-1.43,.17,'#19202a');
   for(let i=0;i<3;i++){
-    box(mid,top-2.67-i*.36,-12.81,w-.27,.16,.1,'#323e47','metal');
-    box(mid,top-2.7-i*.36,-12.78,w-.17,.043,.126,iron,'metal');
+    sheet('metal',.135,top-2.67-i*.36,-12.76,w-.27,.16,'#323e47');
+    sheet('metal',.085,top-2.7-i*.36,-12.717,w-.17,.043,iron);
   }
   for(const u of [.129,w-.129]){
     box(u,low,-6.63,.26,top-low-1.19,12.69,'#596169','metal');
@@ -263,7 +276,7 @@ function workshop(W,t,compact){
     W.box('metal',x,y,z,length,.145,depth+1.94,blue,yaw,0,-sign*angle);
     const [X,Y,Z]=p(mid+sign*(mid+.32)/2,top-.928,1.462);
     W.box('metal',X,Y,Z,length,.285,.131,'#28588b',yaw,0,-sign*angle);
-    for(let i=0;i<=(compact?4:9);i++){
+    for(let i=sign<0?0:1;i<=(compact?4:9);i++){
       const u=i/(compact?4:9);
       box(mid+sign*u*(mid+.32),top-.103-1.18*u,.54-depth/2,.067,.055,depth+1.955,'#527da2','metal');
     }

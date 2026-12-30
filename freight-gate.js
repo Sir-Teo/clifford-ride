@@ -193,26 +193,41 @@ function portal({y,box,stop,line,label,lamp}){
   }
 }
 
-function booth({y,box,line,stop},compact){
+function booth({y,box,line,stop,p},compact,{buf,lin}){
   const s=2.6,d=6.25,g=y(s,d),white='#ebe9dc';
   box(s,d,g-.24,2.98,.42,3.59,'#888579');
   box(s,d,g+.18,2.76,2.43,3.34,blue);
   stop(s,d,2.98,3.59);
-  box(s,d,g+2.59,3.34,.128,3.94,white,'metal');
-  box(s,d,g+2.71,3.05,.05,3.75,ink,'metal');
+  // A thin canopy projects over the ticket ledge and the yard side.
+  box(s,d+.39,g+2.59,4.93,.084,4.2,grey,'metal');
+  box(s,d+.39,g+2.56,4.84,.033,4.15,ink,'metal');
+  const uv=[[0,0],[1,0],[1,1],[0,1]];
+  const plain=buf('plain',1197,-578),glass=buf('foyer',1197,-578);
+  // Flush glazing shares the existing trim batches. The lane face has
+  // two wide panes separated by a narrow sliding section.
+  const front=(u,U,h,H,v,c,b=plain)=>{
+    const side=Math.sign(v),at=(a,t)=>p(s+a*side,d+v,g+t);
+    b.quad(at(u,h),at(U,h),at(U,H),at(u,H),[-dz*side,0,dx*side],uv,lin(c));
+  };
   for(const side of [-1,1]){
     box(s+side*1.681,d,g+1,2.24,1.14,.05,white);
-    for(let j=-1;j<=1;j++)
-      box(s+side*1.717,d+j*.718,g+1.07,.664,.994,.042,'#345361','foyer');
+    for(let j=-1;j<=1;j++){
+      const at=(a,t)=>p(s+side*1.711,d+j*.718-side*a,g+t);
+      glass.quad(at(-.332,1.07),at(.332,1.07),at(.332,2.064),at(-.332,2.064),
+        [dx*side,0,dz*side],uv,lin('#426174'));
+    }
     const v=d+side*1.399;
     box(s,v,g+1,.043,1.15,2.91,white);
-    for(let j=-1;j<=1;j++)
-      box(s+j*.93,v+side*.036,g+1.066,.046,1.01,.874,'#345361','foyer');
+    for(const [u,U] of [[-1.379,-1.13],[-1.08,-.22],[-.17,.19],[.25,1.379]])
+      front(u,U,1.066,2.01,side*1.428,'#426174',glass);
     for(const dir of [-1,1])
       box(s+dir*1.659,v,g+.16,.058,2.42,.058,white,'metal');
   }
-  if(!compact)for(let i=0;i<12;i++)
-    box(s-1.54+i*.28,d-1.39,g+.2,.034,.76,.033,'#4077aa');
+  // Blue screen over one pane and a pale information board below.
+  front(.25,1.379,1.695,2.01,-1.439,'#184275');
+  front(-1.31,-.36,.24,.96,-1.397,'#579ab6');
+  if(!compact)for(let i=0;i<8;i++)
+    front(-1.26,i%3===0?-.63:-.42,.31+i*.083,.325+i*.083,-1.407,'#a8d3d8');
   // Both barriers are raised for the ride. The left arm is near the
   // fork, the opposite motor is beside the blue hut.
   for(const [a,v] of [[.54,-4.67],[.82,4.54]]){
@@ -230,6 +245,8 @@ function booth({y,box,line,stop},compact){
     box(a+1.23,t,h-.18,.113,1.49,.11,grey,'metal');
     box(a+1.23,t,h+1.28,.35,.49,.21,ink);
     box(a+1.34,t,h+1.52,.24,.083,.03,'#72bc8b','white');
+    // Red status light on the reverse face of the payment unit.
+    box(a+1.119,t+.081,h+1.61,.061,.066,.02,'#f14a37','goldScreen');
     stop(a+1.23,t,.35,.21);
     line(a+1.23,t,h+1.75,a+1.23,t,h+2,.047,grey);
     line(a+1.1,t,h+1.976,a+1.532,t,h+2.12,.135,'#454644');
@@ -332,7 +349,7 @@ export function freightGate(W,compact){
   apron(W);
   const gate=frame(W);
   portal(gate);
-  booth(gate,compact);
+  booth(gate,compact,W);
   checkpoint(W,gate);
   banks(W,gate,compact);
 }

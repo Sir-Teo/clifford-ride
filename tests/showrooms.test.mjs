@@ -63,13 +63,18 @@ test('the two facades share daytime and emissive glazing, with the central door 
 test('both forecourts follow the riding surface and stay off the road',()=>{
   const {buffers,courts}=site();
   const {P,I,ni}=buffers.lane;
+  assert.ok(ni/3<=180,ni/3);
+  let area=0;
   for(let i=0;i<ni;i+=3){
     const avg=j=>(P[I[i]*3+j]+P[I[i+1]*3+j]+P[I[i+2]*3+j])/3;
     const x=avg(0),z=avg(2),h=showroomLift(x,z,courts);
     assert(h>0);
-    assert(Math.abs(avg(1)-W.ground(x,z)-h)<.015,[x,z,h]);
+    const [a,b,c]=[I[i]*3,I[i+1]*3,I[i+2]*3];
+    area+=((P[b+2]-P[a+2])*(P[c]-P[a])-(P[b]-P[a])*(P[c+2]-P[a+2]))/2;
+    assert(Math.abs(avg(1)-W.ground(x,z)-h)<.0001,[x,z,h]);
     assert(W.roadGap(x,z)>2,[x,z,W.roadGap(x,z)]);
   }
+  assert.ok(Math.abs(area-(56*29+53.75*28))<.02,area);
   assert.equal(showroomLift(1200,-811,[]),0);
 });
 

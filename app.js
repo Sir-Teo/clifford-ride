@@ -2025,6 +2025,8 @@ const access=carAccess({S,CARS,playerBody:playerModel.root,compact,proxy:carProx
     return seatPath(p,x,z,wallH,blocked);
   }});
 const driving=driver({access,apronSurface:(x,z)=>D.zhongfu&&(zhongfuApron(x,z)||squareDrive(x,z))||
+  x>1099&&x<1297&&z< -520&&z> -835&&
+    (showroomLift(x,z,showCourts)>0||loadingLift(x,z,loadingYard)>0||D.warehouse&&freightLift(x,z)>0)||
   D.hospitalNorth&&aisleLift(x,z)>0||mall&&(coachLane(x,z)||readerDrive(x,z)||foodLane(x,z))||
   D.eastArm&&eastArmDrive(x,z)||D.kornvilleEntry?.innerCars&&villaCourtDrive(x,z)||
   D.qiWest&&qiWestDrive(x,z)||D.mingdu&&(mingduDrive(x,z)||mingduCourtDrive(x,z))||

@@ -81,3 +81,21 @@ for(const compact of [true,false]){
     assert.ok(lane.nv>1200);
   });
 }
+
+test('the ticket windows use outward-facing sheets under the wider canopy',()=>{
+  for(const compact of [true,false]){
+    const {batches:{foyer:g},boxes}=scene(compact);
+    assert.equal(g.ni/3,28);
+    const indices=g.I.slice(0,g.ni);
+    g.orient();
+    assert.deepEqual(g.I.subarray(0,g.ni),indices);
+    const widths=[];
+    for(let i=0;i<g.nv;i+=4){
+      const [s,v]=local(g.P[3*i],g.P[3*i+2]);
+      if(v<4.84)widths.push(Math.abs(s-local(g.P[3*i+3],g.P[3*i+5])[0]));
+    }
+    assert.equal(widths.length,4);
+    assert.ok(Math.max(...widths)>1&&Math.min(...widths)<.3);
+    assert.ok(boxes.some(([m,x,,z,w,,d])=>m==='metal'&&w>4.9&&d>4&&local(x,z)[1]>6.5));
+  }
+});

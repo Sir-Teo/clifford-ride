@@ -1,3 +1,4 @@
+import {paveCourt} from './court-paving.js';
 import {vwMark} from './showroom-glass.js';
 
 const surface=.097;
@@ -22,13 +23,16 @@ export function showroomCourt(W,f,west){
   const l=west?-7:-1.75,r=west?49:52,v=west?29:28;
   const B=W.buf('lane',x,z),P=W.buf('white',x,z);
   const q=(u,d,lift=0)=>pt(u,ground(u,d)+surface+lift,d);
-  for(let i=l;i<r;i+=1.5)for(let j=0;j<v;j+=1.5){
-    const u=Math.min(i+1.5,r),d=Math.min(j+1.5,v);
-    const strip=[q(i,j),q(i,d),q(u,d),q(u,j)];
-    const wear=west&&j>=19.5&&i>=-1&&i<25;
-    B.quad(...strip,[0,1,0],strip.map(([x,,z])=>[x/5,z/5]),
-      wear?[.89,.29,.23]:[.63,.661,.69]);
-  }
+  // Split only at the edge of the red patch and at terrain triangles.
+  const corner=(u,d)=>[x+a*u-b*d,z+b*u+a*d];
+  const slab=(i,j,U,D,colour=[.63,.661,.69])=>
+    paveCourt(W,[corner(i,j),corner(i,D),corner(U,D),corner(U,j)],surface,colour,.2,B);
+  if(west){
+    slab(l,0,r,19.5);
+    slab(l,19.5,-1,v);
+    slab(-1,19.5,26,v,[.89,.29,.23]);
+    slab(26,19.5,r,v);
+  }else slab(l,0,r,v);
   // Parking rows follow the modelled cars and their slight skew to the
   // buildings. The gaps at the portals keep both entrance aisles open.
   const line=(u,d,U,D)=>{

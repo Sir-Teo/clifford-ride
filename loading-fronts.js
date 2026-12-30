@@ -2,6 +2,7 @@
 // beside the red offices and continues round the corner to the hill.
 import {MeshStandardMaterial,TorusGeometry} from './lib/three.module.min.js';
 import {facadePaint} from './facade-paint.js';
+import {paveCourt} from './court-paving.js';
 import {freightPoint} from './freight-gate.js';
 
 const rings=[
@@ -296,14 +297,18 @@ function staging(W,f){
 // the middle. The southwest corner meets the shed at a shallow angle.
 const deck=.085;
 const bands=[
-  [-70,-27.5,-53.5,-53.5,12.65],
+  // The western parking court continues past the end of the dispatch
+  // hall. Follow the skewed rear shed and leave the hill behind it bare.
+  [-73,-70,-65.6,-66.1,-11],
+  [-70,-39,-66.1,-71.7,12.65],
+  [-39,-27.5,-53.5,-53.5,12.65],
   [-27.5,-8.5,-53.5,-46.76,12.65],
   [-8.5,5.2,-46.76,-41.9,-14],
   [5.2,64.75,-41.9,-20.8,49.8]
 ];
 
 export function loadingLift(x,z,site){
-  if(!site||x<1108||x>1280||z< -632||z> -521)return 0;
+  if(!site||x<1100||x>1280||z< -632||z> -521)return 0;
   if(x>1186&&x<1200&&z> -546&&z< -541){
     const dx=x-1258.4,dz=z+528;
     const u=dx*site.hx+dz*site.hz-60.78,d=dz*site.hx-dx*site.hz;
@@ -317,43 +322,13 @@ export function loadingLift(x,z,site){
   return 0;
 }
 
-// Clip the two triangles of each terrain cell to the court. This keeps
-// the concrete parallel to the precise wheel plane even at the west bank.
-function clip(poly,signed){
-  const out=[];
-  for(let i=0;i<poly.length;i++){
-    const a=poly[i],b=poly[(i+1)%poly.length],d=signed(...a),e=signed(...b);
-    if(d>=0)out.push(a);
-    if(d*e<0)out.push(a.map((x,j)=>x+(b[j]-x)*d/(d-e)));
-  }
-  return out;
-}
-
-function yard({buf,ground,lin,terr}){
+function yard(W){
   const [x,z]=freightPoint(1,0),length=Math.hypot(110.9,15.6);
   const site={a:x-1196.5,b:z+578.1,hx:-110.9/length,hz:-15.6/length};
-  const step=terr.step,cement=lin('#c6c4c1');
-  const point=(x,z)=>[x,ground(x,z)+deck,z];
+  const cement=W.lin('#c6c4c1');
   for(const [l,r,start,end,limit] of bands){
     const q=[freightPoint(start,l),freightPoint(end,r),freightPoint(limit,r),freightPoint(limit,l)];
-    const sides=q.map(([x,z],i)=>{
-      const [X,Z]=q[(i+1)%4];
-      return (u,v)=>(u-x)*(Z-z)-(v-z)*(X-x);
-    });
-    // Same diagonal and grid origin as road-surface.js.
-    const xs=q.map(p=>p[0]),zs=q.map(p=>p[1]);
-    const first=(values,origin)=>origin+Math.floor((Math.min(...values)-origin)/step)*step;
-    for(let X=first(xs,-2350);X<Math.max(...xs);X+=step)
-      for(let Z=first(zs,-1900);Z<Math.max(...zs);Z+=step){
-        const a=[X,Z],b=[X,Z+step],c=[X+step,Z+step],d=[X+step,Z];
-        for(let p of [[a,b,d],[b,c,d]]){
-          for(const side of sides)p=clip(p,side);
-          if(p.length<3)continue;
-          const lane=buf('lane',X,Z),k=lane.nv;
-          for(const [x,z] of p)lane.v(...point(x,z),0,1,0,x*.32,z*.32,...cement);
-          for(let j=2;j<p.length;j++)lane.tri(k,k+j-1,k+j);
-        }
-      }
+    paveCourt(W,q,deck,cement,.32);
   }
   return site;
 }

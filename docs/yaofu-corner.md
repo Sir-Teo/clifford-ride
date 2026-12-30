@@ -8,4 +8,8 @@ This is the junction of 561 and 567 at game (1178.4, −828.8), west of the off-
 
 The 2022 cameras fall near (1170.6, −836.8) and (1171.1, −828.7) after Baidu coordinate conversion. The two mapped paths fix the angle. Panel count, 2.1 m height, setbacks, paving finish and post spacing are estimates. The return stops short of the older opening. Loose traffic barriers and signs have uncertain positions, so the carriageway stays unchanged.
 
-Chrome full and compact, and WebKit at 390 × 844, completed a continuous walk from x 1128 to 1184 on 561, back onto the west pavement of 567 to (1164.7, −814.66) and back west to x 1140. The largest step was 14.4 cm at the existing kerb. The corner reuses three materials with 42 boxes and 11 paving quads, at most 526 triangles before plant removal.
+Chrome full and compact, and WebKit at 390 × 844, completed a continuous walk from x 1128 to 1184 on 561, back onto the west pavement of 567 to (1164.7, −814.66) and back west to x 1140. The largest step was 14.4 cm at the existing kerb.
+
+## Street-facing board and post details
+
+The [earlier angle](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800122212280923189296P&from=PC) and [close-up at the turn](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800122212280923204766P&from=PC) show a dark sill, wider fittings on the uprights and two broad reflective bands on each red post. Compare tiles 13–15 at both stations. The reconstruction interprets the fittings as three clamps near the base, seam and top. Clamp dimensions and 22 cm reflective bands are estimates. The [corner](../east-works-corner.js) uses the paving batch for these small wall faces. Removing the closed boxes at the seams brings the total to 32 boxes, 11 ground quads and 50 detail quads, at most 506 triangles, down from 526. The walls and four post collision boundaries are unchanged.

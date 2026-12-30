@@ -23,3 +23,9 @@ The [geometry](../warehouse-fronts.js) estimates the width of the entrance at 7 
 ## Verification
 
 Run `node --test tests/warehouse-fronts.test.mjs tests/showrooms.test.mjs tests/map-snapshot.test.mjs`. Checks cover both graphics profiles, the original footprints, matching roof and map records, generated cars and trees, entrance clearance, wheel heights on the driveway and grate, signage and glazing. Chrome checks included street and overhead views in both modes and the gate at night.
+
+### Shop window and shutter
+
+The 2019 street view of 1栋 and the adjacent view from the blue shed show a scalloped awning, a blue chest at the left and a light counter beneath the right display. The red and gold service poster remains visible in the December 2022 entrance view. That later view also shows a small pale notice left of centre on the closed workshop shutter. The model estimates their sizes and uses coloured strips for the poster. It omits the fine print.
+
+The full profile draws the hem and shutter ridges as front faces. Both profiles omit duplicate ridge geometry on the blue roof and use flat bands at the rear of the shed. The geometry test counts fell from 8,436 to 7,996 triangles in full and from 6,878 to 6,836 in compact, using the same materials. A 53.59 m walk along the frontage past the barriers and the entrance in Chromium and touch WebKit had a maximum step of 1.96 cm and no WebGL errors.

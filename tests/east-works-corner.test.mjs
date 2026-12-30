@@ -8,10 +8,15 @@ import {worksBlocked} from '../east-works.js';
 W.setData(data);
 W.prepRoads();
 test('市广路 561 has a clear channel past the corner posts onto 耀福街 567',()=>{
-  const boxes=[],walls=[],solids=[],quads=[];
+  const boxes=[],walls=[],solids=[],quads=[],trim=new W.Buf();
   worksCorner({ground:W.ground,walls,box:(...q)=>boxes.push(q),solid:(...q)=>solids.push(q),
-    buf:t=>{assert.equal(t,'pave');return {quad:(...q)=>quads.push(q.slice(0,4))}}});
-  assert.ok(boxes.length*12+quads.length*2<=530);
+    buf:t=>{assert.equal(t,'pave');return {quad:(...q)=>q[4][1]?quads.push(q.slice(0,4)):trim.quad(...q)}}});
+  assert.equal(trim.ni,50*6);
+  const indices=trim.I.slice(0,trim.ni);
+  trim.orient();
+  assert.deepEqual(trim.I.subarray(0,trim.ni),indices);
+  assert.ok(trim.P.subarray(0,trim.nv*3).every(Number.isFinite));
+  assert.ok(boxes.length*12+quads.length*2+trim.ni/3<=506);
   assert.equal(solids.length,4);
   const [a,b,c,d]=data.roads[561][5].map(v=>v/10);
   const gap=(x,z)=>((z-b)*(c-a)-(x-a)*(d-b))/Math.hypot(c-a,d-b);

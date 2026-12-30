@@ -109,6 +109,12 @@ test('the wheel plane follows every clipped terrain triangle, the gate apron and
   assert.deepEqual(lite.site,full.site);
   const {site,batches:{lane,flatpaint,metal}}=full;
   const lift=(s,v)=>loadingLift(...freightPoint(s,v),site);
+  // The rear parking aisle reaches the gate without spilling into the shed.
+  for(let v=-72;v<=-40;v++){
+    for(let s=-65;s<=-12;s++)assert.equal(lift(s,v),.085);
+    assert.equal(lift(-73,v),0);
+  }
+  for(let v=-72;v<=0;v+=.25)assert.equal(lift(-18,v),.085);
   for(let v=-69;v<64;v+=.4)
     for(let s=-16;s<=0;s+=.5)
       assert.ok(Math.max(lift(s,v),freightLift(...freightPoint(s,v)))>=.085);

@@ -136,6 +136,20 @@ test('both profiles share the gate, screens, building numbers, entrance signs an
       assert.ok(b.I.subarray(0,b.ni).every(i=>i<b.nv));
       triangles+=b.ni/3;
     }
-    assert.ok(triangles<17000,triangles);
+    assert.ok(triangles<(boxes===lite.boxes?6850:8000),triangles);
+  }
+});
+
+test('the service board and shutter notice face the pavement with a single ridge on the blue shed',()=>{
+  for(const compact of [true,false]){
+    const {boxes,batches}=build(compact);
+    const {P,nv}=batches.plain;
+    const sizes=[];
+    for(let i=0;i<nv*3;i+=12)
+      sizes.push([Math.hypot(P[i+3]-P[i],P[i+5]-P[i+2]),P[i+7]-P[i+1]]);
+    const count=(w,h)=>sizes.filter(([l,y])=>Math.abs(l-w)<.001&&Math.abs(y-h)<.001).length;
+    assert.equal(count(.237,.329),1);
+    assert.equal(count(1.13,.064),12);
+    assert.equal(boxes.filter(b=>b[7]==="#527da2").length,compact?9:19);
   }
 });
