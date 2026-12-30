@@ -38,7 +38,7 @@ test('mirrored fronts keep surveyed repairs and raised details on the same world
     [a.find(s=>s.side>0&&sheet(terraceRoof(s,-1))&&!sheet(terraceRoof(s,1))),['metal','tile']]
   ]){
     const faces=[],lids=[];
-    const buf=m=>({quad(A,B,C,D,n,uv,col,id,shade){
+    const buf=m=>({v(){},tri(){},quad(A,B,C,D,n,uv,col,id,shade){
       const p=[A,B,C,D];
       if(!p.every(q=>q[1]>=s.base+9.249))return;
       const span=Math.abs(C[0]-A[0]);

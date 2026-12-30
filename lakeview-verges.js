@@ -1,3 +1,4 @@
+import {clippedHedge} from './street-hedge.js';
 // The 2017 Hujing Road corners and the approach to the fire station.
 // Keep the street objects separate from the roof and apartment surveys.
 const red='#ad352b',white='#e6e1d4',iron='#333b38',green='#185a4b';
@@ -136,11 +137,17 @@ export function lakeviewVerge(e){
     const X=123.88+.0028*(start+n/2-344);
     solid(X-.71,start+(n-1)/2,2.15,n);
   }
-  hydrant(e,111.54,507.34,.255);
+  // The clipped strip in 4_8 and 4_9 has a clear bay for the red
+  // hydrant. Keep the whole sidewalk on the east side of this strip.
+  for(const [a,b] of [[483.76,499.08],[500.43,506.71]]){
+    clippedHedge(e,()=>109.91,a,b,1.05,.741,[.52,.78,.36]);
+    solid(109.91,(a+b)/2,1.05,b-a);
+  }
+  hydrant(e,109.99,499.75,.015);
   // May 2017, 09004800011705030935327229B tile 4_7. The two
   // hinged lids match their bins. Both fronts face the lane.
   for(const [i,c] of ['#3d5c8a','#164988'].entries()){
-    const x=110.84-i*.66,z=507.26,y=ground(x,z)+.15;
+    const x=110.19-i*.66,z=507.26,y=ground(x,z)+.025;
     box('plain',x,y,z,.54,.81,.57,c);
     box('metal',x,y+.79,z,.606,.064,.646,c);
     box('metal',x,y+.854,z,.45,.034,.51,i?'#245492':'#54739b');

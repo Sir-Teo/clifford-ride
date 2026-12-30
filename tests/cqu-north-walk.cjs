@@ -1,11 +1,11 @@
 // Western side of First to the footpath on Sixth via the four side streets.
 (async()=>{
   const W=await import('../world.js');
-  const {northCquWalk}=await import('../funing-walk.js');
+  const {cquWalk}=await import('../funing-walk.js');
   W.setData(require('../data/world.json'));
   W.prepRoads();
   const line=(i,side,...stations)=>stations.map(d=>{
-    const [x,z,u,v]=W.at(W.roads[i],d),t=side*northCquWalk(i,d,side).offset;
+    const [x,z,u,v]=W.at(W.roads[i],d),t=side*cquWalk(i,d,side).offset;
     return [x-v*t,z+u*t,[123,877.4,830,852].includes(d)];
   });
   const start=[519.04,-575.1,0],path=[

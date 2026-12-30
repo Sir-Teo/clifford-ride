@@ -15,7 +15,7 @@ function inspect(s){
   function local([x,y,z]){
     return [x-s.x,y-s.base,(z-s.z-s.slope*(x-s.x))*s.side];
   }
-  const buf=m=>({quad(A,B,C,D,n,uv,c,id){
+  const buf=m=>({v(){},tri(){triangles++;},quad(A,B,C,D,n,uv,c,id){
     triangles+=2;
     assert.ok(near(Math.hypot(...n),1)&&c.every(Number.isFinite));
     const p=[A,B,C,D].map(local);
@@ -99,7 +99,7 @@ test('B区 homes meet the correct private doorstep and retain a third-floor setb
 
 test('one mosaic serves the district and the same seed reproduces each house',()=>{
   let count=0;
-  const env={mats:{},lin:W.lin,rng:W.rng,buf:()=>({quad(){}}),box(){},
+  const env={mats:{},lin:W.lin,rng:W.rng,buf:()=>new W.Buf(),box(){},
     cv(w,h){assert.ok(w>0&&w===h);count++;return [{},{fillRect(){}}]},tx:()=>({})};
   for(const n of [1,4,5,7,10,11]){
     const s=sites.find(s=>s.n===n&&s.group===1);
@@ -108,4 +108,48 @@ test('one mosaic serves the district and the same seed reproduces each house',()
   }
   assert.equal(count,1);
   assert.ok(env.mats.bquTile.map);
+});
+
+test('both districts retain the 18-part arch curve, face area, outward normals and mosaic alignment',()=>{
+  W.prepRoads();
+  for(const [district,count] of [[W.D.aqu,997],[W.D.bqu,820]]){
+    let arches=0;
+    for(const s of district.sites){
+      const points=[],faces=[],hand=Math.sign(bquDoor(s));
+      const buf=m=>({
+        quad(){},
+        v(x,y,z,nx,ny,nz,u,v){
+          assert.equal(m,'bquTile');
+          const dx=x-s.x,h=y-s.base;
+          assert.ok(near((z-s.z-s.slope*dx)*s.side,11.4));
+          assert.ok(near(Math.hypot(nx,ny,nz),1)&&nz*s.side>0&&near(nx+s.slope*nz,0));
+          assert.ok(near(u,dx*hand/2.56+(s.seed&63)/64));
+          assert.ok(near(v,h/2.56+((s.seed>>>6)&63)/64));
+          return points.push([dx,h])-1;
+        },
+        tri(...indices){faces.push(indices)}
+      });
+      bquBlock({mats:{bquTile:{}},box(){},lin:W.lin,rng:W.rng,buf},s);
+      for(let j=0;j<points.length/21;j++){
+        const [l,r,...curve]=points.slice(j*21,j*21+21);
+        assert.equal(curve.length,19);
+        const mid=(l[0]+r[0])/2,w=(r[0]-l[0])/2,rise=Math.min(1.575,Math.abs(w)*.973);
+        let strips=0,area=0;
+        for(const [i,[x,y]] of curve.entries()){
+          assert.ok(near(x,mid-w*Math.cos(i*Math.PI/18))&&near(y,4.306+rise*Math.sin(i*Math.PI/18)));
+          if(i)strips+=Math.abs(x-curve[i-1][0])*(7.25-(y+curve[i-1][1])/2);
+        }
+        for(const ids of faces.slice(j*19,j*19+19)){
+          const [[x,y],[X,Y],[a,b]]=ids.map(i=>points[i]);
+          const cross=((X-x)*(b-y)-(Y-y)*(a-x))*s.side;
+          assert.ok(cross>0);
+          area+=cross/2;
+        }
+        assert.ok(near(area,strips));
+        arches++;
+      }
+      assert.equal(faces.length,points.length/21*19);
+    }
+    assert.equal(arches,count);
+  }
 });

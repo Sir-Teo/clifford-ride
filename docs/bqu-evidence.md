@@ -44,3 +44,9 @@ The [plan](../bqu-site.js) replaces 611 generic outlines and 574 old gardens. Of
 - [Lane photographs](https://imgwcs2.soufunimg.com/viewimage/house/2019_07/30/2b6dbfbf-5cd2-459c-8410-a57bebb93123/1400x1050.jpg?t=1) and [a second view](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/26/82c259c1-e569-402c-b0db-fae247e0d6b1/1400x1050.jpg?t=1) show unmarked carriageways and angled parking. The 180 parked vehicles are a sample fitted to keep the centres of the lanes clear. Exact car positions and planting are estimates.
 
 The source photographs span several years. No flight by [Andy](bilibili-references.md) specific to these B区 rows was verified. The model uses original geometry. Source photographs and map tiles stay with their publishers.
+
+## Tiled arch geometry in A区 and B区
+
+The full model has 997 arched openings in A区 and 820 in B区. Each keeps its existing 18 facets under the curved lintel, including the individual normals and darkening toward the recessed side. Above each curve, two triangle fans share the crown. This reduces the planar section from 72 vertices and 36 triangles to 21 vertices and 19 triangles. Across both districts the model saves 92,667 vertices and 30,889 triangles before packing. No survey positions or inferred opening sizes changed.
+
+The [arch checks](../tests/bqu-block.test.mjs) compare every sample, projected area, winding, normal and seeded mosaic coordinate against the previous geometry. From [Third Street](../index.html#survey/740/-493/0/14/80/2.7), full Chromium retained 632 draw calls and fell from 1,801,476 to 1,799,827 visible triangles. The compact frontage uses its own geometry. WebKit stayed at 330 calls and 568,299 triangles with identical screenshots. The [three garden links](../tests/estate-bqu-walk.cjs) still supported the 246.93 m walk in both profiles.

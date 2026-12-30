@@ -84,7 +84,7 @@ test('the shelter, poster cases, edging, bumpers and priority signs stay inside 
 
 for(const compact of [true,false])test((compact?'compact':'full')+' paved bays support four tyre positions and stay clear of the travel lane',()=>{
   const scene=new T.Scene(),materials={};
-  for(const m of ['road','lane','kerb','pave','paint','plain','laneIron'])materials[m]=W.mats[m]=new T.MeshBasicMaterial();
+  for(const m of ['road','lane','kerb','pave','paint','plain','laneIron','metal'])materials[m]=W.mats[m]=new T.MeshBasicMaterial();
   const others=W.roads.slice();
   try{
     W.roads.splice(0,W.roads.length,r);
@@ -176,4 +176,26 @@ test('both frames meet the arch and the timetable ink faces the waiting area',()
     lines++;
   }
   assert.equal(lines,15);
+});
+
+test('the four continuous hoops have only end caps and the planted pocket stays beside the frame',()=>{
+  const batches={},walls=[],parts=[];
+  yueStop({...W,box:(...p)=>parts.push(p),buf:m=>batches[m]??=new W.Buf(),
+    solid:(...p)=>walls.push(p),cyl(){},sign(){}});
+  const {nv,P,N}=batches.metal;
+  assert.equal(nv,4*4*(12*4+2));
+  for(let i=0;i<nv;i+=4){
+    const read=j=>new T.Vector3().fromArray(P,(i+j)*3);
+    const normal=read(1).sub(read(0)).cross(read(3).sub(read(0))).normalize();
+    assert.ok(normal.dot(new T.Vector3().fromArray(N,i*4).normalize())>.999);
+  }
+  const [,x,,z,w,,d,,yaw]=parts.find(p=>p[7]==='#726c5b');
+  assert.ok(walls.some(([X,Z,W,D])=>X===x&&Z===z&&W===w&&D===d));
+  const [a,b,u,v]=W.at(r,r.L[15]-20.65);
+  for(const i of [-w/2,w/2])for(const j of [-d/2,d/2]){
+    const X=x+i*Math.cos(yaw)+j*Math.sin(yaw),Z=z-i*Math.sin(yaw)+j*Math.cos(yaw);
+    assert.ok(boardingLift(X,Z)>.26);
+    assert.ok((X-a)*u+(Z-b)*v>1.58);
+    assert.ok((Z-b)*u-(X-a)*v<5.86);
+  }
 });

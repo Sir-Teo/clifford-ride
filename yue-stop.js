@@ -142,7 +142,8 @@ function shelter({roads,ground,box,solid,cyl,sign,buf,lin}){
     block(s,0,top-1.77,.048,1.13,.793,'#34423f');
     for(const front of [-1,1]){
       const u=s+front*.027;
-      block(u,0,top-1.57,.01,.746,.574,front<0?'#89aa77':'#994436');
+      const print=front<0?(side>0?'#36736d':'#89aa77'):'#994436';
+      block(u,0,top-1.57,.01,.746,.574,print);
       block(u,0,top-1.074,.014,.185,.57,'#e0d9bc');
       for(let i=0;i<5;i++){
         const h=top-1.42+i*.066,a=(.2-.032*(i%3))*front,k=u+front*.009;
@@ -156,8 +157,28 @@ function shelter({roads,ground,box,solid,cyl,sign,buf,lin}){
     const [a,y]=curve(j),[b,Y]=curve(j+1),d=Math.hypot(b-a,Y-y),t=(a+b)/2;
     const tilt=-Math.atan2(Y-y,b-a);
     block(0,t,(Y+y)/2-.058,3.54,.062,d+.01,'#357673',tilt);
-    for(const s of [-1.74,-.58,.58,1.74])
-      block(s,t,(Y+y)/2-.078,.079,.104,d+.012,white,tilt);
+  }
+  // Two white end hoops and two narrower seams. Join the facets on
+  // each section of the arch instead of capping every short piece.
+  const frameInk=buf('metal',F.x,F.z),paint=lin(white),axis=[F.u,0,F.v];
+  for(const s of [-1.74,-.58,.58,1.74]){
+    const w=Math.abs(s)>1?.04:.023;
+    const ring=j=>{
+      const [t,y]=curve(j);
+      return [P(s-w,t,y+.021),P(s+w,t,y+.021),P(s+w,t,y-.079),P(s-w,t,y-.079)];
+    };
+    let a=ring(0);
+    frameInk.quad(...a,[F.v,0,-F.u],uv,paint);
+    for(let j=1;j<=12;j++){
+      const b=ring(j),dy=b[0][1]-a[0][1],len=Math.hypot(1.07/6,dy);
+      const normal=[F.v*dy/len,1.07/6/len,-F.u*dy/len];
+      for(const [i,n] of [normal,axis,normal.map(v=>-v),axis.map(v=>-v)].entries()){
+        const k=(i+1)%4;
+        frameInk.quad(a[i],b[i],b[k],a[k],n,uv,paint);
+      }
+      a=b;
+    }
+    frameInk.quad(...a.reverse(),[-F.v,0,F.u],uv,paint);
   }
   for(const t of [-1.06,1.06])block(0,t,top-.097,3.54,.11,.057,white);
 

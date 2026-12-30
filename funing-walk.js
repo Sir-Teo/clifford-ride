@@ -67,15 +67,24 @@ export function upperFuning(road,d,side){
   return gap<=4?fork:lane(fork.offset+(gap-4)*.25);
 }
 
-// C区 north of Seventh. Angled bays project into the southern edge of
-// each shared lane. Step behind the obstruction near 三街 on 福荫路.
-const fuhua=lane(5.7),outer=lane(5.95);
-export function northCquWalk(i,d,side){
+// Each narrowing has a short taper at both ends. Keep the same pair
+// spacing along the shared lanes and beside the avenue posts.
+const fuhua=lane(5.7);
+const westFuyin=[[74.8,77,lane(4.95)],[125,135,lane(5.15)],
+  [291,311,lane(4.08)],[323,330,lane(4.05)]];
+const eastFuyin=[[875.4,879.4,lane(5.95)]];
+const westFuhua=[[376,380,lane(5.47)],[539,543,lane(4.98)]];
+const eastFuhua=[[376,380,lane(6.46)],[710,713,lane(6.11)],[744,748,lane(5.53)]];
+export function cquWalk(i,d,side){
   if(i>=694&&i<=697)return side>0?shared:verge;
-  if(d<767||d>952)return;
-  if(i===230)return fuhua;
-  if(i!==9)return;
-  const gap=Math.abs(d-877.4);
-  if(side<0||gap>=5)return through;
-  return gap<=2?outer:lane(outer.offset-(gap-2)*.55/3);
+  if(d>952||d<(i===9?12:86))return;
+  const line=i===9?through:fuhua;
+  const spans=i===9?(side<0?westFuyin:eastFuyin):(side<0?westFuhua:eastFuhua);
+  for(const [a,b,edge] of spans){
+    if(d<a-3)break;
+    if(d>b+3)continue;
+    const t=Math.max(a-d,d-b)/3;
+    return t<=0?edge:lane(edge.offset+(line.offset-edge.offset)*t);
+  }
+  return line;
 }

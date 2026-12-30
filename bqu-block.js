@@ -83,7 +83,7 @@ function tools(env,s,wall){
     if(env.fits)env.fits.push([3,...point(d*(a+.015),h,v),
       angle+d*hand*Math.PI/2,1,1,[.91,.9,.84]]);
   }
-  return {aqu,corner,glazed,opaque,canopy,endAC,
+  return {s,batches,point,color,aqu,corner,glazed,opaque,canopy,endAC,
     block,panel,face,front,flat,light,ac,wall,hand,a,foot:s.foundation-s.base,
     door:Math.abs(door),wide:s.width>=7};
 }
@@ -203,18 +203,28 @@ function entrance(k,s,c,r){
 // A real curved opening with deep mosaic reveals. The room glazing
 // may be brought forward to enclose it, as on individual conversions.
 function arch(k,l,r,c){
-  const {panel,wall}=k;
+  const {s,batches,point,color,panel,wall,hand}=k;
   const x=(l+r)/2,w=(r-l)/2,rise=Math.min(1.575,w*.973);
   const at=i=>{
     const t=i*Math.PI/18;
     return [x-w*Math.cos(t),4.306+rise*Math.sin(t)];
   };
-  for(let i=0;i<18;i++){
-    const [a,y]=at(i),[b,Y]=at(i+1);
-    const face=[[a,y,lip],[b,Y,lip],[b,cap,lip],[a,cap,lip]];
-    panel(wall,face,c,face.map(([u,h])=>[u/2.56,h/2.56]));
+  // The mosaic above the opening is planar. Share the crown between
+  // two fans, but retain independent shading along all 18 reveal facets.
+  const Q=batches[wall],nz=s.side/Math.hypot(1,s.slope),tint=color(c);
+  const shift=[0,0];
+  if(wall==='bquTile')offsetMosaic([shift],s.seed);
+  const vertex=(u,h)=>Q.v(...point(u,h,lip),-nz*s.slope,0,nz,u/2.56+shift[0],h/2.56+shift[1],...tint);
+  const tri=(a,b,c)=>s.side*hand>0?Q.tri(a,b,c):Q.tri(c,b,a);
+  const left=vertex(l,cap),right=vertex(r,cap);
+  let [a,y]=at(0),prev=vertex(a,y);
+  for(let i=1;i<=18;i++){
+    const [b,Y]=at(i),next=vertex(b,Y);
+    tri(prev,next,i<=9?left:right);
+    if(i===9)tri(next,right,left);
     panel(wall,[[a,y,lip-.207],[b,Y,lip-.207],[b,Y,lip],[a,y,lip]],
       stone,uv(Math.hypot(b-a,Y-y)/2.56,.081),undefined,[.62,.62,.94,.94]);
+    a=b;y=Y;prev=next;
   }
 }
 

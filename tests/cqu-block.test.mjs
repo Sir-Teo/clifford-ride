@@ -164,7 +164,7 @@ test('A/B/C walls share one texture and batch key in either build order',()=>{
       cv(){canvases++;return [{},{fillRect(){}}]},tx:()=>({})};
     for(const [build,site] of sequence){
       const used=new Set();
-      build({...env,buf(m){used.add(m);return {quad(){}}}},site);
+      build({...env,buf(m){used.add(m);return new W.Buf()}},site);
       assert.ok(used.has('bquTile'));
       assert.ok(!used.has('cquTile'));
     }

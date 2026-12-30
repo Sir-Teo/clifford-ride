@@ -18,7 +18,7 @@ function inspect(s){
   function local([x,y,z]){
     return [x-s.x,y-s.base,(z-s.z-s.slope*(x-s.x))*s.side];
   }
-  const buf=m=>({quad(A,B,C,D,n,uv,colour,id){
+  const buf=m=>({v(){},tri(){tris++;},quad(A,B,C,D,n,uv,colour,id){
     tris+=2;
     const p=[A,B,C,D].map(local);
     assert.ok(close(Math.hypot(...n),1)&&colour.every(Number.isFinite));

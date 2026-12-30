@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
+import {hujingTrees} from '../hujing-parking.js';
 import {roadIndex} from '../navigation.js';
 import {stationItems,stationEdge,lakeviewItems,streetEdgeLift,stationVerge,lakeviewVerge} from '../lakeview-verges.js';
 
@@ -49,7 +50,7 @@ test('the west promenade follows the incline past the shelter with a clear ride 
 
 test('ivy, bins and parked cars leave the Hujing turns and raised table open',()=>{
   const {solids}=build(lakeviewVerge);
-  assert.ok(solids.some(([x,z])=>x===111.54&&z===507.34));
+  assert.ok(solids.some(([x,z])=>x===109.99&&z===499.75));
   for(const [x,z,w,d] of solids){
     for(let Z=z-d/2;Z<=z+d/2;Z+=.5)
       assert.ok(nearRoad(x,Z).e>w/2);
@@ -63,4 +64,20 @@ test('ivy, bins and parked cars leave the Hujing turns and raised table open',()
     assert.ok(Math.abs(z-332)>3.7&&Math.abs(z-343.7)>5&&Math.abs(z-512.3)>5);
     assert.ok(cars.every(p=>p.z===z||Math.abs(z-p.z)>6));
   }
+});
+
+test('the Twelve hydrant recess and bins leave the western footway open',()=>{
+  const {solids,meshes}=build(lakeviewVerge);
+  const west=solids.filter(([x])=>x<112);
+  assert.equal(west.length,5);
+  const [north,south,tap,...bins]=west;
+  assert(north[1]+north[3]/2<tap[1]-.55);
+  assert(south[1]-south[3]/2>tap[1]+.55);
+  assert.equal(meshes.hedge.ni/3,176);
+  const trees=hujingTrees().filter(t=>t.x>109&&t.k===0&&t.z>480&&t.z<510);
+  assert.equal(trees.length,2);
+  const {nearRoad}=roadIndex([W.roads[622]]);
+  for(const [x,z,w] of west)assert(nearRoad(x,z).d-w/2>W.roads[622].w/2+2.1);
+  for(const [x,z] of [tap,...bins])for(const t of trees)
+    assert(Math.hypot(t.x-x,t.z-z)>.9);
 });

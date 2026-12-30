@@ -1,6 +1,7 @@
 // 福荫路. The C区 terraces end in pairs on the east side of the road.
 // Opposite 二十三街 the path behind the bus stop belongs to 翠湖居.
 // See docs/fuyin-road.md for the street views and fitting assumptions.
+import {cuiyiHydrant} from './cuiyi-east.js';
 import {equGate} from './equ-twenty-two.js';
 import {clippedHedge} from './street-hedge.js';
 
@@ -121,6 +122,18 @@ function curbside(W,items){
   bed(W,409.84,227,235.46,1.46,.61);
   bed(W,409.84,252.38,255.94,1.46,.63);
   for(let i=0;i<3;i++)notices(W,409.78,230.11+1.79*i,i);
+
+  // Facing the approach from the terminal. The hydrant is set
+  // behind the south post on the planted side of the turn.
+  const X=409.36,Z=261.62,H=ground(X,Z),angle=2.17;
+  const dx=Math.cos(angle),dz=-Math.sin(angle);
+  for(const d of [-.568,.568])
+    box('metal',X+d*dx,H-.12,Z+d*dz,.046,1.62,.046,ivory,angle);
+  box('metal',X,H+.69,Z,1.15,.81,.056,ivory,angle);
+  W.sign(['巴士总站','禁止停车'],X-.034*dz,H+1.095,Z+.034*dx,angle,1.115,.78,
+    {streetPlate:true,bg:'#174780',fg:'#fffdf6',fill:.86,glow:.04});
+  solid(X,Z,.75,1.01);
+  cuiyiHydrant(W,408.99,262.54);
 
   // Extend the pavement back to the hedge, following the crossfall.
   const strip=buf('pave',409,242);

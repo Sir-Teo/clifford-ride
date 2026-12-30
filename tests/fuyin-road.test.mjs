@@ -20,15 +20,15 @@ const others=[...old,...cquTrees(),...cquCars(),...cars,...equGardens(sites,W.gr
   .filter(t=>t.x>395&&t.x<430&&t.k!==2);
 
 function build(compact){
-  const boxes=[],solids=[],walls=[],fits=[],buffers={};
-  const site={...W,details:null,walls,fits,box:(...p)=>boxes.push(p),
+  const signs=[],boxes=[],solids=[],walls=[],fits=[],buffers={};
+  const site={...W,cyl(){},sign:(...p)=>signs.push(p),details:null,walls,fits,box:(...p)=>boxes.push(p),
     solid:(...p)=>solids.push(p),buf:m=>buffers[m]??=new W.Buf()};
   const trees=fuyinRoad(compact?northernSite(site):site);
-  return {trees,boxes,solids,walls,fits,buffers};
+  return {trees,boxes,solids,walls,fits,buffers,signs};
 }
 
 for(const mode of ['compact','full']){
-  const {trees,boxes,solids,walls,fits,buffers}=build(mode==='compact');
+  const {trees,boxes,solids,walls,fits,buffers,signs}=build(mode==='compact');
   test(mode+' · 福荫路 keeps all 21 blocks and the 翠湖居 paths accessible',()=>{
     assert.equal(walls.filter(([x])=>x>415).length,21);
     assert.equal(walls.filter(([x])=>x<415).length,3);
@@ -66,7 +66,14 @@ for(const mode of ['compact','full']){
     const seats=solids.filter(([,,w])=>w===1.31);
     assert.equal(seats.length,5);
     assert.equal(buffers.tile.nv,5*4*4);
-    assert.equal(solids.filter(([,z])=>z>227).length,11);
+    assert.equal(solids.filter(([,z])=>z>227&&z<260).length,11);
+    const pair=solids.filter(([,z])=>z>260);
+    assert.deepEqual(pair.map(a=>a.slice(0,2)),[[409.36,261.62],[408.99,262.54]]);
+    assert.equal(signs.length,1);
+    const [text,x,y,z,angle]=signs[0];
+    assert.deepEqual(text,['巴士总站','禁止停车']);
+    assert(x>409.36&&z<261.62&&y>W.ground(x,z)+1);
+    assert(Math.sin(angle)>.8&&Math.cos(angle)<-.5);
     assert.equal(solids.filter(([,z])=>z<227).length,6);
     for(const [x,z,w,d] of solids){
       assert.ok(nearRoad(x+w/2,z).e>1.48);
@@ -87,4 +94,25 @@ test('a shifted 福荫路 or missing terraces disable the fit',()=>{
   assert.deepEqual(fuyinRoad({roads:W.roads,D:{}}),[]);
   const roads=W.roads.with(9,{...W.roads[9],p:W.roads[9].p.slice(1)});
   assert.deepEqual(fuyinRoad({roads,D:W.D}),[]);
+});
+
+import {cquWalk} from '../funing-walk.js';
+
+const boundary=W.pts(W.D.estate[0]);
+for(const i of [9,230])test('both walking lines stay inside Clifford along '+W.roads[i].n,()=>{
+  for(const side of [-1,1]){
+    let last;
+    for(let d=0;d<W.roads[i].len;d+=.2){
+      const lane=cquWalk(i,d,side);
+      if(!lane)continue;
+      const {offset,turn}=lane;
+      assert(Math.abs((last??offset)-offset)<.1);
+      last=offset;
+      const [x,z,u,v]=W.at(W.roads[i],d);
+      for(const k of [-1,1]){
+        const t=side*offset+k*turn;
+        assert(W.inside(boundary,x-v*t+u*k*.42,z+u*t+v*k*.42));
+      }
+    }
+  }
 });

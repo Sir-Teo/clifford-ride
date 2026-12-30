@@ -51,6 +51,14 @@ export function boardingGarden(env){
     }
   }
 
+  // The short planting pocket stops at the side frame, clear of the
+  // through path behind the shelter and the standing space beneath it.
+  const bed=-18.69,edge=5.45,[bx,bz]=point(bed,edge),base=floor(bed,edge)+level(edge);
+  block(bed,edge,base-.032,.742,.108,.798,'#726c5b','plain');
+  block(bed,edge,base+.067,.711,.19,.737,'#8baf67','hedge');
+  if(env.mats?.dquFoliage)yueFringe(env,bx,bz,.67,.446,.312,false,.338);
+  solid(bx,bz,.742,.798,angle);
+
   const silver='#a2aaa6';
   // Conduit, service collar and a shallow angled arm over the waiting box.
   const a=-17.06,t=4.93,Y=floor(a,t);

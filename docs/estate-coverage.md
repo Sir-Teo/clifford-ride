@@ -855,3 +855,9 @@ At (738, −493) facing north, the new gate detail added 82 triangles in full an
 The [northern circuit](cqu-links.md#northern-circuit-and-fifth-street-garden) connects four previously tested shortcuts to the two avenues. The [crowd sweep](../tests/luyi-east-people.cjs) adds 182,232 positions across four short streets and the northern stretches of roads 9 and 230. All 1,079,478 positions across 17 roads cleared per browser. The two avenue checks cover stations 768.5 to 947. They leave the longer southern stretches, arbitrary turns and crossings for separate checks.
 
 Other passes cover [the sports hall palms](academy.md#palms-by-the-south-bend), [祈福名都 bank arcade](mingdu-arcade.md) and [lake turf](lake-walk.md). Reusing the shade samples removed 10,556 duplicate vertices during construction. The main script grew by 1,598 gzip bytes from 0cd77b3.
+
+## 福荫路 to 福华路 via 绿怡南路
+
+The [2.64 km walk](fuyin-road.md#terminal-sign-and-the-two-avenues) joins the C区 side streets to both avenues. The [17-road sweep](../tests/luyi-east-people.cjs) now samples both sides of 福荫路 at stations 15.2–949 and 福华路 at 89.4–949. It cleared 1,325,718 positions per browser, including 246,240 more than the northern circuit alone. The estate boundary cuts across the southern end of 福华路. The pedestrian adjustments stop inside that boundary. End approaches outside the sampled ranges and random turns are outside this figure.
+
+Other changes cover [月明轩 boarding](yue-stop.md), the [湖景十二街 verge](lakeview-east.md) and [1,817 arches](bqu-evidence.md#tiled-arch-geometry-in-a区-and-b区). Reusing the crown of each arch in the full model saves 92,667 source vertices and 30,889 triangles. The main script grew by 1,134 gzip bytes from 710e31a.
