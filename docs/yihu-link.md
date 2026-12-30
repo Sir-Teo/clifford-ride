@@ -37,3 +37,11 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 The pole stands 29.7 m along the modelled drive, 4.42 m to the left. Those distances, the 69 cm disc diameter, mounting height and angle are estimates. The signs reuse the booth's number strokes. Seven short beams per chain span preserve the dip and three red markings. The linked desktop view kept 532 draw calls and added 56 triangles including the shadow pass.
 
 Run the [walk](../tests/yihu-link-walk.cjs) with a local source server in RIDE_URL. Full Chromium and compact touch WebKit each covered 99.15 m past the pole, down to the dark portal and back to the driveway. The largest height change was 4.86 cm per step. The [geometry checks](../tests/yihu-link.test.mjs) include the direction of the faces, clearance from the cars and the pole's collision footprint.
+
+## Paint on the slope behind 16座
+
+[Look down on the paired arrows](../index.html#survey/637.6/735.2/100/-87/75/7.05). A [2 May 2017 view by the dark MPV](https://mapsv0.bdimg.com/?qt=pdata&pos=2_2&z=4&sid=09004800121705021602452749B&from=PC) shows a white shaft with a broad tapered head on the curve. The game uses this outline for all three arrows along the drive. Their positions and dimensions remain estimates. The heads now taper continuously along the slope, including the one that spans a bend. Twelve overlapping strips previously gave each arrow a stepped edge.
+
+At the paired arrows, full Chromium submitted 56 fewer triangles and compact WebKit 44 fewer. Draw counts held at 88 and 66 respectively. The road surface, driving directions and parking clearances are unchanged.
+
+A separate check extended the ramp walk to pass all three arrows in both directions between stations 13 and 62 m. Both browsers covered 210.98 m with a maximum step of 4.86 cm.

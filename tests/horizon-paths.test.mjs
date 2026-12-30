@@ -59,7 +59,7 @@ test('ten openings meet the four halls, four smaller paths and both bollarded mo
 });
 
 function features(){
-  const walls=[],deck=[],posts=[],supports=[];
+  const walls=[],deck=[],posts=[],supports=[],grates=[],caps=[];
   function corners(x,z,w,l,a=0){
     const c=Math.cos(a),s=Math.sin(a);
     return [-1,1].flatMap(u=>[-1,1].map(v=>[x+.5*(w*c*u+l*s*v),z+.5*(l*c*v-w*s*u)]));
@@ -68,11 +68,12 @@ function features(){
     ground,walls,rng:W.rng,lin:W.lin,V:(...a)=>new T.Vector3(...a),
     box(m,x,y,z,w,h,l,c,a){for(const q of corners(x,z,w,l,a))inside(...q)},
     cyl(m,x,y,z,r,h){
-      if(r===.036&&h>.7)posts.push([x,z,y+.046]);
+      if(r===.036&&h===.026)caps.push([x,z,y-.714]);
       if(r===.038&&h>3)supports.push([x,z]);
       for(const q of corners(x,z,r*2,r*2))inside(...q);
     },
     solid(x,z,w,l,a){
+      if(w===.072&&l===.072)posts.push([x,z]);
       const [a1,b,c,d]=corners(x,z,w,l,a);
       walls.push([...a1,...b],[...b,...d],[...d,...c],[...c,...a1]);
     },
@@ -81,6 +82,7 @@ function features(){
       quad(a,b,c,d){
         for(const [x,y,z] of [a,b,c,d]){
           inside(x,z);
+          if(m==='kerb')grates.push([x,y,z]);
           if(m==='pave')assert.ok(y>ground(x,z)+.045);
         }
         if(m==='pave')deck.push(...a,...b,...c,...a,...c,...d);
@@ -88,15 +90,24 @@ function features(){
       v(x,y,z){inside(x,z);return 0},tri(){}
     })
   });
-  return {walls,deck,posts,supports,plants};
+  return {walls,deck,posts,supports,plants,caps,grates};
 }
 
 test('five steel posts at each entrance leave four clear lines for bicycles',()=>{
-  const {walls,plants,posts,supports}=features();
+  const {walls,plants,posts,supports,caps,grates}=features();
   assert.equal(posts.length,10);
   assert.equal(supports.length,4);
   for(const {x,z} of plants)inside(x,z);
-  for(const [x,z,y] of posts)assert.ok(Math.abs(y-ground(x,z)-parkLift(x,z,ground))<.00001);
+  assert.equal(caps.length,10);
+  for(const [i,[x,z]] of posts.entries()){
+    const [X,Z,y]=caps[i];
+    assert.ok(Math.abs(y-ground(x,z)-parkLift(x,z,ground))<.00001);
+    const [s,t]=northStation(x,z),[S,T]=northStation(X,Z);
+    assert.ok(Math.abs(t-T)<.001&&Math.abs(s-S-(i===5?.166:0))<.001);
+  }
+  const pair=grates.filter(([x,,z])=>northStation(x,z)?.[0]>701);
+  assert.equal(pair.length,8);
+  for(const [x,y,z] of pair)assert.ok(Math.abs(y-ground(x,z)-parkLift(x,z,ground)-.012)<.0001);
   for(const s of spurs){
     for(const u of [-2.007,-.669,.669,2.007]){
       for(let d=2.28;d<depth;d+=.072){

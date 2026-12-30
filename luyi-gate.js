@@ -68,11 +68,14 @@ function island({box,cyl,ground,solid,sign},side){
       const end=z+v*3.72;
       cyl('metal',x,Y(end)+.18+j*.16,end,.043,.163,j%2?amber:ink,8);
     }
-    // Outward arm remains lowered over the shoulder. Its opposite
-    // number stands raised over its cabinet on the carriageway side.
+    // Keep the east pavement through to the booth open. Only the
+    // west shoulder has room to walk around a lowered side arm.
     if(side===v){
       for(let j=0;j<10;j++)box('metal',x-side*.161,Y(Z)+1.13+.358*j,Z,
         .078,.36,.084,j%2?red:ivory);
+    }else if(side===1){
+      for(let j=0;j<5;j++)box('metal',x+.161,Y(Z)+1.13+j*.303,Z,
+        .086,.306,.084,j%2?red:ivory);
     }else{
       for(let j=0;j<5;j++)box('metal',x+side*(.21+j*.303),Y(Z)+1.123,Z,
         .306,.082,.086,j%2?red:ivory);
@@ -84,6 +87,7 @@ function island({box,cyl,ground,solid,sign},side){
     box('metal',a+s*.337,y,b,.032,1.031,.039,zinc);
     box('metal',a+s*.337,y,b,.038,.041,.52,zinc);
   }
+  box('metal',a,y+.392,b,.66,.032,.031,zinc);
   box('metal',a,y+.63,b,.712,.45,.051,shade);
   solid(a,b,.706,.26);
   sign(['闸口开放时间','07:15-08:30','18:00-19:30'],a,y+.854,b+.03,0,.705,.428,
@@ -99,7 +103,7 @@ function cabin({box,cyl,ground,solid}){
   for(const v of [-1,1]){
     for(const dz of [-1.32,0,1.32])
       box('metal',x+1.011*v,g,z+dz,.072,2.41,.082,zinc);
-    for(let j=0;j<12;j++)box('metal',x-1.038,g+.068,z-1.22+.22*j,.026,.94,.019,'#828584');
+    if(v<0)for(let j=0;j<12;j++)box('metal',x-1.038,g+.068,z-1.22+.22*j,.026,.94,.019,'#828584');
     box('metal',x,g+1.086,z+v*1.343,.061,1.22,.076,zinc);
     box('metal',x,g+2.402,z+v*1.437,2.34,.093,.235,'#555954');
   }
@@ -134,6 +138,11 @@ function playground({ground,box,solid,sign,...rest}){
   }
   // These three little arches are behind the tiled wall of 千色园.
   playhouses({box,solid,...rest},x,y,z,-Math.PI/2,true);
+  // Separate green regulations board near the white post. The fine
+  // print is unresolved. Keep the face and supports tight to the wall.
+  const board=-561.48,h=ground(105.72,board);
+  box('metal',105.721,h+.62,board,.041,.714,1.36,'#14504a');
+  for(const side of [-1,1])box('metal',105.719,h+.1,board+side*.697,.034,1.29,.034,zinc);
   const p=-558.03,G=ground(105.75,p);
   box('metal',105.727,G+.589,p,.041,.557,1.254,'#5b635b');
   sign('祈福千色园',105.695,G+.97,p,-Math.PI/2,1.194,.244,

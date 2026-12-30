@@ -23,3 +23,11 @@ The new paving joins the seated area to the existing path at station 704.46 m on
 Both profiles were checked at 715 × 402 pixels. With moving traffic disabled, all 12 bicycle rides over the new branch passed in both directions combined. Both five-post paths retained all four gaps in both directions, with 32 passes and no sideways deflection. Roads 240 and 241 passed in both directions in both modes without retries.
 
 Map geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Photographs remain with Baidu.
+
+## At the garden path mouth
+
+[Look back from 13座 towards the five posts](../index.html#survey/1351.8/236.1/312/-17/69/1.64). In the [2 May 2017 close view](https://mapsv0.bdimg.com/?qt=pdata&sid=09004800121705021703227499B&pos=2_5&z=4), the post nearest the seating court leans toward two in-line grates. [One camera farther along](https://mapsv0.bdimg.com/?qt=pdata&sid=09004800121705021703213059B&pos=1_2&z=3) confirms the lean at the same end of the row. The view does not establish its current condition.
+
+The [path model](../horizon-paths.js) offsets the top of this post by an estimated 166 mm toward the court and keeps its base fixed. The grates fit the outer paving strip using the existing drain material. Their dimensions are estimates. The open eight-sided shaft and two grates together use 12 fewer triangles than the original capped shaft. The separate top cap remains in place.
+
+[Geometry checks](../tests/horizon-paths.test.mjs) compare the ten post bases with their caps and the grates with the path level. In Chromium and touch WebKit the same walker passed through each of the four openings in both directions, covering 148.47 m per profile with a maximum step of 5.54 cm and no WebGL errors. Each check started on the apron at its own opening.

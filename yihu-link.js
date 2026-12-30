@@ -57,10 +57,11 @@ function pavement({ground,buf},compact){
   for(let s=14.84;s<65;s+=4.368)mark(s,s+1.43,-.068,.068);
   for(const [s,d,sign] of [[16.144,1.418,-1],[16.144,-1.419,1],[58.6,1.49,-1]]){
     mark(s-.74,s+.74,d-.081,d+.081);
-    for(let k=0;k<12;k++){
-      const t=s+sign*(.74+k*.069),w=.388-.03*k;
-      mark(t-.035,t+.035,d-w,d+w);
-    }
+    // The MPV view shows a clean taper. Follow the kerb mitres and
+    // leave a narrow painted tip so the last quad has positive area.
+    const base=s+sign*.74,tip=base+sign*.8;
+    const width=t=>.388-.47*sign*(t-base);
+    mark(Math.min(base,tip),Math.max(base,tip),t=>d-width(t),t=>d+width(t));
   }
   for(const s of [122.7,130,134.38,138.76,143.14,147.52,151.9,156.28])
     strip(upper,s,s+1.41,-.06,.06,.165,'plain',chalk);

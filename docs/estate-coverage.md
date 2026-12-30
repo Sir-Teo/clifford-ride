@@ -760,3 +760,9 @@ The packed app grew by 292 gzip bytes from 39235d3. The new details use existing
 * [倚湖湾](yihu-shops.md) has a second line of gold lettering on the wine shop. The reading is tentative. The new rooftop uprights save 1,076 submitted triangles at the shop view.
 
 The packed app grew by 884 gzip bytes from a749cfe. No new assets are downloaded.
+
+## North gate and garden links
+
+The [east footway](luyi-gate.md#east-pavement-past-the-booth) now continues past the barrier into the north end of 绿怡东路. The 245 m sweep above now extends another 35 m. The west shoulder arm stays down. The photographs date from 2017 and present gate operation is unknown.
+
+At [天湖居 13座](horizon-thirteen.md) the approach has a leaning post and two grates. At [湖畔豪庭](hupan.md) the two slab paths converge inside the garden. The [倚湖湾 16座 garage approach](yihu-link.md) keeps all three arrows on the existing incline. The packed app grew by 570 gzip bytes from 5af4513, reusing existing art.

@@ -25,6 +25,12 @@ test('the north gate keeps both travel lanes open and an unobstructed pedestrian
   assert.ok(panels.some(p=>p[0]==='祈福千色园'));
   const raised=boxes.filter(b=>b[5]===.36);
   assert.equal(raised.length,20);
+  assert.equal(boxes.filter(b=>b[5]===.306&&b[4]===.086&&b[1]>103).length,5);
+  assert.equal(boxes.filter(b=>b[7]==='#828584').length,12);
+  assert.equal(boxes.filter(b=>b[7]==='#14504a').length,1);
+  assert.equal(boxes.filter(b=>b[4]===.66&&b[5]===.032).length,2);
+  for(const [x,z,w,d] of walls)
+    if(z-d/2< -570&&z+d/2> -580)assert.ok(Math.abs(x-105)>w/2+.4);
   for(const [x,z,w,d]of walls){
     if(z< -565){
       for(const end of [z-d/2,z+d/2]){

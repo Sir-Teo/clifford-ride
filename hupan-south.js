@@ -28,10 +28,28 @@ export function hupanSouth(W){
     for(const x of [161.86,163.68,165.5]){
       strip(x,x+1.82,z,z+.55,.018);
     }
-    for(const x of [163.73,165.45]){
-      strip(x-.34,x+.34,z,z+.55,.026,'#958d78');
-      strip(x-.32,x+.32,z+.021,z+.529,.035,i%3?'#d9d6c6':'#c8c8b9');
-    }
+  }
+  // One run in the garden splits into two at the pavement. Both branches
+  // stay inside the lawn and share the old walkable surface underneath.
+  const fork=862.01,step=3.5/12;
+  for(let i=0;i<3;i++){
+    const z=861.11+.30*i;
+    strip(164.26,164.92,z+.014,z+.286,.035,'#c8c8b9');
+  }
+  const slab=(x,z)=>[x,ground(x,z)+.165,z];
+  for(const side of [-1,1])for(let i=0;i<12;i++){
+    const p=(t,u)=>slab(164.59+side*(.19+.15*t)+u,fork+t*step);
+    const a=i+.046,b=i+.954;
+    // Narrow the inner edges of the first pair where the fork meets.
+    const l=i||side<0?-.32:-.185,r=i||side>0?.32:.185;
+    apron.quad(p(a,l),p(b,-.32),p(b,.32),p(a,r),[0,1,0],uv,
+      lin(i%3?'#c8c8b9':'#b5b1a3'));
+  }
+  // Small slotted grate beside the eastern row.
+  strip(166.68,167.13,864.22,864.54,.029,'#383933');
+  for(let j=0;j<8;j++){
+    const x=166.71+j*.054;
+    strip(x,x+.016,864.24,864.52,.035,'#767366');
   }
   for(const x of [161.27,167.94]){
     const z=x<164?864.18:861.68,y=ground(x,z);

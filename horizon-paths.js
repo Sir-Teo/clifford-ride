@@ -1,3 +1,4 @@
+import {inlet} from './road-wear.js';
 import {rampGarden} from './horizon-ramp-wings.js';
 import {flagstones} from './horizon-flagstone.js';
 // On either side of the garden paths, the residential frontages
@@ -91,7 +92,26 @@ function way(W,items,s){
     const runs=k<0?[[3.6,left],[right,depth-1]]:[[3.6,depth-1]];
     for(const [a,b] of runs)walls.push([...p(s+k*half,a),...p(s+k*half,b)]);
   }
-  for(const u of [-2.676,-1.338,0,1.338,2.676])steelPost(W,...q(u,3.164));
+  for(const u of [-2.676,-1.338,0,1.338,2.676]){
+    const [x,y,z]=q(u,3.164);
+    if(!west||u!==-2.676){steelPost(W,x,y,z);continue}
+    // At the 13座 end the first post leans over the paired grates.
+    // Its foot stays on the surveyed line. Keep the four gaps clear.
+    solid(x,z,.072,.072);
+    const [X,,Z]=q(u-.166,3.164),metal=buf('metal',x,z);
+    const rim=(i,t)=>[x+t*(X-x)+.036*Math.cos(i),y+t*.72,z+t*(Z-z)+.036*Math.sin(i)];
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4,b=a+Math.PI/4,c=Math.cos((a+b)/2),v=Math.sin((a+b)/2);
+      const k=((x-X)*c+(z-Z)*v)/.72,L=Math.hypot(1,k);
+      metal.quad(rim(a,0),rim(a,1),rim(b,1),rim(b,0),[c/L,k/L,v/L],uv,W.lin(steel));
+    }
+    cyl('metal',X,y+.714,Z,.036,.026,'#848780',8,.027);
+    const plate=[[-.425,-.275],[.425,-.275],[.425,.275],[-.425,.275]];
+    for(const d of [2.598,3.256])buf('kerb',x,z).quad(...plate.map(([a,b])=>{
+      const [U,H,V]=q(-2.849-b*.454,d+a*.747);
+      return [U,H+.012,V];
+    }),[0,1,0],plate,[1,1,1],inlet);
+  }
   sign(W,s+half+.73);
   const hydrant=p(s+(west?5.84:-4.54),west?5.14:6.734);
   cuiyiHydrant(W,...hydrant);

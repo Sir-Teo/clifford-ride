@@ -98,6 +98,7 @@ test('all eleven parked vehicles clear the through lane, gates and one another',
 for(const compact of [true,false])test('booth 56, mirrors, chains and planting leave the junction open, compact='+compact,()=>{
   let digits=0,boards=0,numerals=0,arrow=0;
   const [sx,sz]=drive.point(29.7,4.42);
+  const heads=[0,0,0];
   const walls=[],solids=[];
   const part=(m,x,y,z)=>{assert.ok(Number.isFinite(y));inside(x,z)};
   const site={...W,walls,sign(...a){part(...a);boards++},cyl:part,ball:part,V:(...p)=>p,beam(){},
@@ -110,6 +111,23 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
       for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])
         inside(x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a));
     },buf:m=>({quad(a,b,c,d,n,uv,col){
+      if(m==='plain'&&col[0]===.749&&col[1]===.733){
+        const q=drive.station(a[0],a[2],-2,2);
+        if(q&&Math.abs(q[1])>.5){
+          const i=q[0]>40?2:q[1]<0?1:0;
+          const sign=i===1?1:-1,base=(i===2?58.6:16.144)+sign*.74;
+          const offset=[1.418,-1.419,1.49][i];
+          if(Math.abs(q[1]-offset)>.09||sign*(q[0]-base)>.01){
+            heads[i]++;
+            for(const [x,y,z] of [a,b,c,d]){
+              const [s,t]=drive.station(x,z,-2,2),u=sign*(s-base);
+              assert.ok(u>-.001&&u<.801);
+              assert.ok(Math.abs(t-offset)<=.389-.47*u);
+              assert.ok(y-ground(x,z)>linkLift(x,z));
+            }
+          }
+        }
+      }
       if(col[0]===.399)digits++;
       if(Math.hypot(a[0]-sx,a[2]-sz)<.5&&(col[0]===.016||col[0]===.92)){
         assert.ok(n[0]<-.99);
@@ -124,6 +142,7 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
       assert.ok(n.reduce((sum,x,i)=>sum+x*norm[i],0)>0,m+' '+a.join());
     }})};
   const items=yihuLink(site,compact);
+  for(const count of heads)assert.ok(count>=1&&count<=3);
   assert.equal(numerals,17);
   assert.equal(arrow,3);
   assert.ok(solids.some(([x,z])=>x===sx&&z===sz));

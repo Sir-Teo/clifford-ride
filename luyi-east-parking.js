@@ -133,7 +133,13 @@ export function eastWalk(r,z,side=-1){
   if(side===1){
     // The garden wall trips the road fallback. Stay on the pavement
     // and round the two projecting posts on the kerb side.
-    if(z>=-306||z<=-560)return;
+    if(z>=-306||z<=-594)return;
+    if(z< -558){
+      // Pass the post at the park opening, then the raised arm and booth.
+      const pole=Math.max(0,Math.min(1,(3.6-Math.abs(z+564.57))/2.35));
+      const offset=5.02+.19*Math.min(1,(-558-z)/3)+.48*pole;
+      return {mix:Math.min(1,(594+z)/3),offset,turn:.035};
+    }
     const gap=Math.min(Math.abs(z+363.56),Math.abs(z+409.18));
     const bend=Math.max(0,Math.min(1,(3.1-gap)/1.75));
     // Four lamp bases at 64 m intervals on the opposite edge.

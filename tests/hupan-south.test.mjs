@@ -14,7 +14,21 @@ test('the last villa faces the road and neither track has a parked car or a new 
     assert.ok(row[0]!==1616||row[1]!==8604);
   const plants=hupanSouth({D,roads,ground:W.ground,lin:W.lin,box:(m,x,y,z,w,h,d)=>corners.push([x,z,w,d]),
     cyl(){},solid:(...bounds)=>walls.push(bounds),buf:m=>({quad(...p){if(m==='white')apron.push(p.slice(0,4))}})});
-  assert.equal(apron.length,8*(3+4));
+  assert.equal(apron.length,8*3+3+2*12+9);
+  const slabs=apron.filter(q=>q[1][2]-q[0][2]<.3&&q[2][0]-q[1][0]>.6);
+  assert.equal(slabs.length,27);
+  const left=slabs.slice(3,15),right=slabs.slice(15);
+  for(const [i,l] of left.entries()){
+    const r=right[i];
+    assert.ok(l[1][0]<l[0][0]&&r[1][0]>r[0][0]);
+    assert.ok(l[3][0]<r[0][0]&&l[2][0]<r[1][0]);
+    assert.ok(l[1][0]>161.86&&r[2][0]<167.32);
+    if(i)assert.ok(l[0][2]>left[i-1][1][2]);
+  }
+  assert.ok(right[0][0][0]-left[0][3][0]<.04);
+  assert.ok(right.at(-1)[1][0]-left.at(-1)[2][0]>3.3);
+  const drain=apron.at(-9);
+  assert.ok(drain[0][0]>right[8][2][0]&&drain[2][0]<167.32);
   for(const [x,y,z] of apron.flat()){
     assert.ok(z>861.1&&z<=865.52);
     const above=y-W.ground(x,z)-W.roadY(7);
