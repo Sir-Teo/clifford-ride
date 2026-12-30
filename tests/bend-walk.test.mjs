@@ -2,20 +2,20 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
-import {advanceBend,bendWalk} from '../bend-walk.js';
+import {advanceBend,bendWalk,gardenLane} from '../bend-walk.js';
 
 W.setData(data);
 W.prepRoads();
 const estate=W.pts(data.estate[0]);
 
-for(const i of [14,119,120])test('pedestrian pairs on road '+i+' stay within the estate',()=>{
+for(const i of [14,119,120,481,585,652,653])test('pedestrian pairs on road '+i+' stay within the estate',()=>{
   const road=W.roads[i];
   for(const side of i===120?[1]:[-1,1]){
     let last;
     for(let d=0;d<road.len;d+=.07){
       const [x,z,u,v]=W.at(road,d);
-      const {offset,turn}=bendWalk(i,d,side);
-      assert.ok(offset>=road.w/2-(i===119?.27:0)&&offset<=road.w/2+1.25);
+      const {offset,turn}=bendWalk(i,d,side)||gardenLane(i,d,side);
+      assert.ok(offset>=(i>=481?1.5:road.w/2-(i===119?.27:0))&&offset<=road.w/2+1.25);
       if(last)assert.ok(Math.abs(offset-last)<.03);
       last=offset;
       for(const k of [-1,1]){
@@ -46,6 +46,10 @@ test('the inner pavement and a planned crossing do not take the avenue exit',()=
 });
 
 for(const [ring,arm,out,stations] of [
+  [119,481,-1,[[111.5,280.71],[117.22,282.64]]],
+  [119,585,1,[[252.61,10.5],[248.31,9.98]]],
+  [119,652,1,[[205.39,12.53],[199.72,10.03]]],
+  [119,653,1,[[182.95,10.68],[179.8,10.45]]],
   [119,4,1,[[225.87,9.58],[215.97,9.88]]],
   [119,6,-1,[[72.28,516.85],[81.03,517.22]]],
   [120,67,1,[[56.26,5.18],[47.45,6.18]]],

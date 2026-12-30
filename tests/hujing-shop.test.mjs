@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {segmentDistance} from '../navigation.js';
-import {shopRing,shopRoof,shopLift} from '../hujing-shop-plan.js';
+import {shopRing,shopRoof,shopLift,shopLevel,west} from '../hujing-shop-plan.js';
 import {shopPaving} from '../hujing-forecourt.js';
 import {hujingShop} from '../hujing-shop.js';
 
@@ -54,7 +54,7 @@ test('the poster leaves the centre approach clear and shop windows reuse the sha
   assert.ok(solids.some(([x,z,w])=>x< -71&&z+w<124));
   assert.ok(bufs.martGlass.ni>0);
   const tris=boxes.length*12+Object.values(bufs).reduce((n,b)=>n+b.ni/3,0);
-  assert.ok(tris<=1250,tris);
+  assert.ok(tris<=1236,tris);
 });
 
 test('the four north fittings sit on piers between groups of warm dark panes',()=>{
@@ -75,5 +75,18 @@ test('the four north fittings sit on piers between groups of warm dark panes',()
     const panes=centres.slice(4*i,4*i+4);
     assert.ok(panes[0]-x>.65&&panes[3]-x<3.8);
     for(let j=1;j<4;j++)assert.ok(Math.abs(panes[j]-panes[j-1]-.96)<.001);
+  }
+});
+
+test('the smooth terminal returns meet the cap and leave the shelf open on both sides',()=>{
+  const {P,nv}=bufs.white,y=shopLevel(W.ground);
+  const vertices=Array.from({length:nv},(_,i)=>P.slice(3*i,3*i+3));
+  const has=(u,h,z)=>vertices.some(([x,Y,Z])=>Math.hypot(x-west+u,Y-y-h,Z-z)<.00002);
+  const [,,base,,width,height,length]=boxes.find(([m,,,z,,,d])=>m==='white'&&z===121.28&&d===1.43);
+  assert.ok(base<y+3&&base+height>y+3&&width>.328&&length>1.18);
+  for(const side of [-1,1])for(const edge of [-.03,.03]){
+    const z=121.28+.56*side+edge;
+    assert.ok(has(.06,.465,z)&&has(.328,.775,z)&&has(.328,3,z));
+    assert.ok(Math.abs(z-121.28)>.79/2);
   }
 });

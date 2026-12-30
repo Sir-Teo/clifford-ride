@@ -972,4 +972,9 @@ At [the gallery looking across the water](../index.html#survey/551/854/336/5/71/
 
 * Eight more [pedestrian turns](bend-walk.md) connect the north and south pavements on both sides of each ring. Desktop Chromium and mobile WebKit each passed 68 crowd trips and 653.21 m of player walking. The paths are fitted to the existing road model.
 * The [palm island](avenue-circle.md) has open chevrons on grounded poles. The [福怡路 corner](fuyi-turn.md) has three revised striped bollards. The [绿怡一街 shelter](luyi-first-stop.md) has posts that meet the roof and five flat notices. The packed app script grew 348 bytes gzipped from 309c19e without adding texture downloads.
-* Check the remaining side lanes at 蝶舞十街, 湖景二十五街, 湖景二十六街 and 绿怡一街 for accessible pavement links within Clifford. The two outbound roads are outside this pass.
+
+## Residential lanes at the palm roundabout
+
+* Both edges of 蝶舞十街, 湖景二十五街, 湖景二十六街 and 绿怡一街 now have [pedestrian turns](bend-walk.md#residential-streets-on-the-palm-ring) at the palm ring. A continuous 1,471.46 m player walk visits all four. The off-road planting and parking constrain the usable width. Street-edge routes and turning rates are estimates.
+* The [canopy by the hydrant](diewu-ten.md), [woven screen at house 496](luyi-first-east.md) and [shop terminal](hujing-shop.md) reuse existing materials. Together the models add 54 triangles. The shop view adds two compact draw calls. The packed app grew 788 bytes under gzip level 9 from a348ef3.
+* The far ends still need separate turn checks at road 498 station 53.11, 绿怡东路 station 41.75 and 湖景路 stations 723.50 and 755.90. Confirm which sides remain accessible before linking them. The two outbound roads remain outside the project.

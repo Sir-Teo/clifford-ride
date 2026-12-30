@@ -33,9 +33,36 @@ The vehicle junctions could send a walker more than nine metres away from the pa
 
 On the east side of the palm ring the available strip at stations 239–248 narrows beside obstacles. The route runs 9.24 m from the centreline here, 26 cm inside the nominal road edge. It is a shared edge in the game. At 迎风阁 the two detours on road 14 keep to the verge beside the gate and the outside bend.
 
+## Residential streets on the palm ring
+
+The [蝶舞十街 gardens](diewu-ten.md), [绿怡一街 lawns](luyi-first-east.md) and [shop on 湖景二十六街](hujing-shop.md) help identify the surrounding blocks. The road links come from the shared vertices in the game survey. The 2017 images do not establish a separate sidewalk along any of these four streets. For 湖景二十五街 the route relies on the mapped lane and game clearances alone.
+
+| Road | Side in road coordinates | Ring station | Lane station |
+| --- | ---: | ---: | ---: |
+| 481 蝶舞十街 | −1 | 111.50 | 280.71 |
+| 481 蝶舞十街 | +1 | 117.22 | 282.64 |
+| 585 绿怡一街 | −1 | 252.61 | 10.50 |
+| 585 绿怡一街 | +1 | 248.31 | 9.98 |
+| 652 湖景二十六街 | −1 | 205.39 | 12.53 |
+| 652 湖景二十六街 | +1 | 199.72 | 10.03 |
+| 653 湖景二十五街 | −1 | 182.95 | 10.68 |
+| 653 湖景二十五街 | +1 | 179.80 | 10.45 |
+
+All four use shared road edges. Pedestrians move inward beside parked vehicles and return to the edge in longer openings. A first pass outside the edge on the two lake streets crossed four 19–21 cm changes in surface height. The revised approach stays on the asphalt through those transitions. The 12% chance of turning onto a narrow street and 20% chance for a wider one are gameplay choices. The fit does not imply measured traffic or access rights.
+
 ## Verification
 
-* The [player walk](../tests/luyi-ring-walk.cjs) follows the outside of each ring and crosses both side roads on their zebra markings. Both browsers completed 396.08 m at the palm ring and 257.13 m at the gate without changing scenes or reporting WebGL errors.
-* The [moving check](../tests/bend-walk.cjs) completed 40 through trips at 0.96 and 1.45 m/s, plus all fourteen turns in both directions at 1.3 m/s. Each browser completed 148,436 updates on the successful trips. A walker choosing a different branch triggers a retry. Every step checks collision, 32 cm clearance and the 10 cm movement cap with 1 mm tolerance.
-* The [station sweep](../tests/luyi-east-people.cjs) checks both directions, solo walkers and pairs. Its 69 roads include both rings and the west bend. Desktop Chromium and mobile WebKit each passed 5,033,742 sampled positions.
+* The [player walk](../tests/luyi-ring-walk.cjs) follows the outside of each ring and crosses both side roads on their zebra markings. Both browsers completed 396.08 m at the palm ring and 257.13 m at the gate and 1,471.46 m from 绿怡一街 via both lake streets to 蝶舞十街 without changing scenes or reporting WebGL errors.
+* The [moving check](../tests/bend-walk.cjs) completed 72 through trips at 0.96 and 1.45 m/s, plus all twenty-two turns in both directions at 1.3 m/s. Each browser completed 274,876 updates on the successful trips. A walker choosing a different branch triggers a retry. Every step checks collision, 32 cm clearance and the 10 cm movement cap with 1 mm tolerance.
+* The [station sweep](../tests/luyi-east-people.cjs) checks both directions, solo walkers and pairs. Its 73 roads include both rings and the west bend. Desktop Chromium and mobile WebKit each passed 5,189,838 sampled positions.
 * Both profiles walked 63.8 m to the [palm belt and back](../tests/estate-circle.cjs), completed a driving lap and drove away from [five bays](../tests/avenue-circle-drive.cjs). These paths reuse existing surfaces and pedestrian rigs.
+
+## Opposite ends for the next pass
+
+A 2.5 cm sweep against the west walks of [绿怡东路](../luyi-east-parking.js) and [湖景路](../lake-west-approach.js) gives the following candidates. Entries are lane station / through-road station. The closest samples are within 12 mm, but the moving turns still need clearance tests. The lane 498 approach at the far end of 蝶舞十街 needs a separate walking profile.
+
+| Lane | Through road | Side −1 | Side +1 |
+| --- | --- | --- | --- |
+| 585 | 580 | 203.80 / 45.32 | 204.75 / 40.55 |
+| 652 | 622 | 207.12 / 758.58 | 208.80 / 753.50 |
+| 653 | 622 | 230.05 / 726.05 | 229.90 / 721.08 |

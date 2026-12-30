@@ -36,3 +36,11 @@ The [fixture](../tests/diewu-hydrant.test.mjs) checks parking, tree and kerb cle
 The car on the far side of the planting used to suppress the full-detail fence at 1101. Both profiles now use the same 1.7 m setback for this face. The supplied Photo 2 shows pale tiled piers with dark iron between them, a milky lower screen, a green awning and dark alternating folds. Compare the [2017 west view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_6&z=5&sid=09004800011705030957508409B&from=PC) with the [adjacent bed](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800011705030957508409B&from=PC). The parked cars and shade obscure the lower façade there. The new treatment keeps the mapped window and brown porch positions, uses the existing mosaic and iron textures and estimates the pier spacing, awning width and screen opacity. The supplied view may show a neighbouring bay. The relation between the corner window and awning is reversed in this particular game view.
 
 The [slightly offset view](../index.html#survey/-240.88/93.2/184/0/50/1.8) shows the folds above the rail. The fitted collision line stays behind both planting strips. The original south-facing stair remains clear.
+
+### Under the green canopy at 1101
+
+Look up from [the bay beside the hydrant](../index.html#survey/-240.88/93.2/184/0/50/1.8). In supplied Photo 2 the striped curtain bows outward halfway down. Narrow ribs run beneath the green canopy and a small pale box sits above a ledge on the opposite side. The eight strips now meet along the full length of each fold. The rib spacing, dimensions and function of the casing are uncertain. The neighbouring May 2017 views above establish the planting and hydrant setting. They do not resolve this equipment or establish that it was present in 2017.
+
+The [garden test](../tests/diewu-ten.test.mjs) checks the pleats meet one another and remain behind the railing. In the linked view this adds 68 triangles and no draw calls in either profile. The full Chromium scene took 523 calls and compact WebKit took 429. Both reused the existing surface material and reported no WebGL errors.
+
+The [walk from 绿怡南路](../tests/diewu-ten.cjs) enters the open bay, passes behind the hydrant and returns to the road. Both profiles completed 27.48 m with a maximum vertical step of 12.33 cm.

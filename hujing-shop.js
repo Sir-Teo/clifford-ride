@@ -4,6 +4,7 @@ import {east,west,north,south,shopRoof,shopLevel,treads} from './hujing-shop-pla
 import {martFinish} from './qianse-shopfront.js';
 
 const midX=(west+east)/2,midZ=(north+south)/2,width=east-west,length=south-north;
+const uv=[[0,0],[1,0],[1,1],[0,1]];
 const plaster='#eeeae1',rim='#ccc6ba',ink='#292e30',green='#225f56';
 
 function shell(W,y){
@@ -27,13 +28,16 @@ function shell(W,y){
   for(const x of [west+.05,east-.05])slab(x,4.06,midZ,.24,.46,length-.35,rim);
   for(const [x,z] of [[-62,122],[-56.8,126.3],[-61.6,134.9]]){
     slab(x,4.395,z,.62,.27,1.57,'#c0bfb4');
-    slab(x,4.665,z,.4,.022,.85,'#898881');
+    // Only the exposed top of each grille is visible from the neighbouring roofs.
+    const h=y+4.674;
+    W.buf('plain',x,z).quad([x-.2,h,z+.425],[x+.2,h,z+.425],[x+.2,h,z-.425],[x-.2,h,z-.425],
+      [0,1,0],uv,W.lin('#898881'));
   }
   // Four groups of high panes. The corner is set back behind the white piers.
   for(const z of [north+.115,south-.115])slab(west+.31,0,z,.62,3.45,.23);
   // Narrow coping joints and high panes in the view from 二十六街.
   // Keep the backers solid. Lay the shallow finishes on the exposed face.
-  const trim=W.buf('plain',midX,north),uv=[[0,0],[1,0],[1,1],[0,1]];
+  const trim=W.buf('plain',midX,north);
   function panel(x,h,w,H,d,c){
     const l=x-w/2,r=x+w/2,z=north-d;
     trim.quad([r,y+h,z],[l,y+h,z],[l,y+h+H,z],[r,y+h+H,z],[0,0,-1],uv,W.lin(c));
@@ -59,23 +63,39 @@ function shell(W,y){
 function storefront(W,y){
   const print=martFinish(W,west,y,0),light=W.mats.martPearl?'martPearl':'plain';
   const part=(u,h,z,d,H,w,c=plaster,m='plain')=>W.box(m,west-u,y+h,z,d,H,w,c);
+  const fin=W.buf('white',west,121.28);
   const face=(u,h,z,H,w,c)=>{
-    const v=west-u,b=W.buf('plain',west,z),a=z-w/2,t=z+w/2;
-    b.quad([v,y+h,a],[v,y+h,t],[v,y+h+H,t],[v,y+h+H,a],[-1,0,0],
-      [[0,0],[1,0],[1,1],[0,1]],W.lin(c));
+    const v=west-u,a=z-w/2,t=z+w/2;
+    fin.quad([v,y+h,a],[v,y+h,t],[v,y+h+H,t],[v,y+h+H,a],[-1,0,0],
+      uv,W.lin(c));
   };
   // Left service bay and its inset teal surround and terminal.
   part(-.31,0,121.16,.62,3.45,3.07);
-  part(.018,.16,121.28,.09,2.87,1.32,'#116869');
+  part(.018,.16,121.28,.09,2.87,1.32,'#116869','white');
   face(.065,.47,121.28,1.98,1.12,'#bdc6bf');
   face(.069,.51,121.28,1.89,.96,'#214045');
-  part(.142,.56,121.28,.15,.68,.88,'#657576');
+  part(.142,.56,121.28,.15,.68,.88,'#657576','white');
   face(.219,.86,121.28,.09,.5,ink);
   face(.076,1.44,121.28,.48,.58,'#8eb5c1');
-  part(.16,1.22,121.28,.22,.065,.79,'#bdbeb6');
+  part(.16,1.22,121.28,.22,.065,.79,'#bdbeb6','white');
   face(.067,2.57,121.28,.23,.89,'#70b7a3');
   // Pale surround, upright notice and dark strip over the terminal.
-  part(.109,2.99,121.28,.244,.084,1.43,'#d4ded5');
+  part(.163,2.99,121.28,.359,.084,1.43,'#d4ded5','white');
+  // The oblique view from 二十六街 shows pale projecting sides
+  // turning back under the dark recess. The cap closes both tops.
+  const paint=W.lin('#d4ded5');
+  for(const z of [120.72,121.84]){
+    const at=(u,h,d)=>[west-u,y+h,z+d];
+    for(const s of [-1,1]){
+      const d=s*.03;
+      const side=[at(.06,.465,d),at(.328,.775,d),at(.328,3,d),at(.06,3,d)];
+      if(s>0)side.reverse();
+      fin.quad(...side,[0,0,s],uv,paint);
+    }
+    fin.quad(at(.06,.465,-.03),at(.06,.465,.03),at(.328,.775,.03),at(.328,.775,-.03),
+      [-.757,-.654,0],uv,paint);
+    face(.328,.775,z,2.225,.06,'#d4ded5');
+  }
   face(.01,1.31,120.294,.92,.46,'#256b5d');
   face(.019,1.39,120.294,.67,.398,'#d0d8c6');
   face(.027,1.534,120.294,.249,.232,'#709e66');

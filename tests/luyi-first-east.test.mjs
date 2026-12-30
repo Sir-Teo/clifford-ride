@@ -97,3 +97,27 @@ test('black and silver saloons keep the fitted positions and both original parki
     }
   }
 });
+
+test('the east blind on 496 spans the wall cap to the eave within the former nine-post budget',()=>{
+  const y=W.ground(94.91,78.9),screen=new W.Buf(),frames=[];
+  firstLawn({...W,buf:(m,x)=>x===94.93?screen:new W.Buf(),cyl(){},solid(){},
+    box:(m,x,h,z,w,d)=>{if(x===94.946)frames.push([z,h,h+d]);}});
+  assert.equal(frames.length,3);
+  assert.ok(frames.every(([z,b,t])=>b<=y+1.346&&t>=y+2.944&&z>=74.08&&z<=78.688));
+  assert.ok(screen.ni/3+frames.length*12<=9*12);
+  const near=(a,b)=>assert.ok(Math.abs(a-b)<.0001);
+  let end=74.08;
+  for(let i=0;i<screen.nv;i+=4){
+    const k=i*3;
+    near(screen.P[k+2],end);
+    end=screen.P[k+8];
+    for(let j=i;j<i+4;j++){
+      near(screen.P[3*j],94.93);
+      near(screen.P[3*j+1],y+(j===i||j===i+3?1.31:2.97));
+      assert.equal(screen.N[4*j],127);
+      onSite(screen.P[3*j],screen.P[3*j+2]);
+    }
+    assert.ok(screen.C[i*4]>screen.C[(i+1)*4]);
+  }
+  near(end,78.688);
+});

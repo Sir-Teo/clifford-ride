@@ -25,6 +25,10 @@ export function bendWalk(i,d,side){
 // the station direction when turning onto or off the outer ring.
 const palm=[
   [19.64,7,610.13,-1],[72.28,6,516.85,-1,-1],[81.03,6,517.22,-1],
+  [111.5,481,280.71,-1,-1],[117.22,481,282.64,-1],
+  [182.95,653,10.68,1,-1],[179.8,653,10.45,1],
+  [205.39,652,12.53,1,-1],[199.72,652,10.03,1],
+  [252.61,585,10.5,1,-1],[248.31,585,9.98,1],
   [138.04,18,9.2,1],[162.58,17,707.38,-1],
   [215.97,4,9.88,1],[225.87,4,9.58,1,-1],[281.83,8,7.9,1]
 ];
@@ -45,8 +49,13 @@ export function advanceBend(o,step,roads,random){
   if(i===119||i===120){
     // The inner walk has no direct exits across moving traffic.
     if(o.side===1&&!o.plan){
-      for(const [d,arm,target,out,side=1] of i===119?palm:main){
-        if(dir!==out*side||(d-o.d)*dir<=0||(next-d)*dir<0||random()>=.2)continue;
+      // Most frames cannot reach a junction. Only unpack the matching
+      // entry. Give quiet lanes less foot traffic than the main roads.
+      for(const link of i===119?palm:main){
+        const d=link[0];
+        if((d-o.d)*dir<=0||(next-d)*dir<0)continue;
+        const [,arm,target,out,side=1]=link;
+        if(dir!==out*side||random()>=(roads[arm].w<6 ? .12 : .2))continue;
         o.r=roads[arm];o.d=target;o.side=side;o.dir=out;
         return true;
       }
@@ -62,4 +71,21 @@ export function advanceBend(o,step,roads,random){
     return true;
   }
   return false;
+}
+// Residential lanes meet the palm ring between the avenue arms.
+// The south verges narrow alongside the rows of parked cars.
+const back={offset:2.69,mix:1,turn:.025},lakeNorth={...back,offset:2.55};
+const profiles=points=>pavementProfile(points,.025);
+const firstNorth=profiles([[13,2.1],[18,2.3],[27,2.3],[30,2.58]]);
+const firstSouth=profiles([[30,2.25],[34,1.69],[69,1.69],[73,2.25],[78,2.25],[82,1.69],
+  [139,1.69],[143,2.25],[145,2.25],[148,1.69],[177,1.69],[181,2.25],[184,1.61],[199,1.61],[203,2.25]]);
+const lake26=profiles([[48,2.55],[53,1.54],[104,1.54],[109,2.55],[117,2.55],[122,1.54],
+  [153,1.54],[158,2.55],[189,2.55],[194,1.54],[204,1.54],[209,2.55]]);
+const lake25=profiles([[35,2.69],[40,1.53],[50,1.53],[55,2.69],[69,2.69],[74,1.53],
+  [123,1.53],[127,2.69],[129,2.69],[133,1.53],[144,1.53],[149,2.69],
+  [161,2.69],[166,1.53],[193,1.53],[198,2.69],[211,2.69],[216,1.53],[226,1.53],[231,2.69]]);
+export function gardenLane(i,d,side){
+  if(i===481)return back;
+  if(i===585)return (side<0?firstNorth:firstSouth)(d);
+  if(i===652||i===653)return side<0?lakeNorth:(i===652?lake26:lake25)(d);
 }

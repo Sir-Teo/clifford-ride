@@ -19,3 +19,9 @@ The green plaque captions use MEADOWS from the numbered signs and the two visibl
 ## Verification
 
 The [garden model](../luyi-first-east.js) uses the same 10 trees and 27 shrubs in a new arrangement. Seven trunks carry fan crowns and three retain broad crowns. The four roofs keep their plan edges. The 7.2 m room on 496 follows the original 10 cm taper. Both graphics modes leave the paired entrances open. The [garden checks](../tests/luyi-first-east.test.mjs) cover both polygons, every pavement clearance, the two cars, lamp and post locations. The [facade checks](../tests/luyi-ends.test.mjs) include the 80 end lights and the 14 additional lights on 496 in both modes.
+
+## East blind on 496
+
+[Look across the lawn](../index.html#survey/101/80/298/1/52/1.75) at the end of the block between 绿怡一街 and 绿怡南路. In the 3 May 2017 Baidu panorama the [upper room and eave](https://mapsv0.bdimg.com/?qt=pdata&pos=3_6&z=5&sid=09004800011705030953117549B&from=PC) line up with the [woven screen above the capped white return](https://mapsv0.bdimg.com/?qt=pdata&pos=4_6&z=5&sid=09004800011705030953117549B&from=PC). [Looking back from the bend](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800011705030936462799B&from=PC) shows the brown screen extending under the narrow roof.
+
+The model closes the east opening between the wall cap and the eave. Palms hide part of the span, so its full length, post spacing and tones are estimates. The 36 shaded bands stand in for finer vertical strands. The three frames and outward faces total 108 triangles, equal to the nine open bars they replaced. The wall footprint and pedestrian clearances stay unchanged.

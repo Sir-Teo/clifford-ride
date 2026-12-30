@@ -94,9 +94,15 @@ export function firstLawn(W){
   box('plain',94.921,y-.142,78.847,.327,3.23,.33,'#f1efe3');
   box('metal',94.918,y+2.944,76.47,.145,.187,4.784,'#674d37');
   box('plain',91.41,y+3.077,76.421,6.966,.118,4.9,'#9d7855');
-  for(let n=0;n<=8;n++){
-    const z=74.19+n*.549;
-    box('metal',94.931,y+1.326,z,.114,1.689,.048,'#664937');
+  // East return of the woven blind on 496. The upper edge sits in
+  // the eave shadow. Use one outward face per strip behind the posts.
+  for(const z of [74.09,76.4,78.68])
+    box('metal',94.946,y+1.326,z,.114,1.689,.095,'#593724');
+  const screen=W.buf('metal',94.93,76.4);
+  for(let i=0;i<36;i++){
+    const z=74.08+.128*i,t=z+.128;
+    screen.quad([94.93,y+1.31,z],[94.93,y+2.97,z],[94.93,y+2.97,t],[94.93,y+1.31,t],
+      [1,0,0],[[0,0],[0,1],[1,1],[1,0]],i%2?[.194,.091,.036]:[.143,.061,.022],undefined,[1,.44,.44,1]);
   }
   W.solid(94.921,76.46,.214,4.879);
   // A narrow clipped return at road 4. Leave the open lawn between

@@ -95,3 +95,21 @@ test('Photo 2 has one continuous garden rail behind the parking row on full and 
   assert.ok(x> -241.64&&X< -241.64&&Math.min(z,Z)>102.68);
   assert.equal(boxes.filter(b=>b[7]==='#b9c3b9').length,1);
 });
+
+test('The curtain under the green shade at 1101 has continuous pleats clear of the fence',()=>{
+  const faces=[];
+  tenthGarden(1101,{P:(...p)=>p,Q:{quad:(...q)=>faces.push(q.slice(0,4))},
+    w:3.625,hi:0,n:[0,0,1],trim:[1,1,1]});
+  const pleats=faces.filter(q=>q.every(([u,v,d])=>u<3.5&&v>=1.29&&v<=2.57&&d>1.33));
+  assert.equal(pleats.length,16);
+  for(let j=0;j<16;j+=2){
+    const [a,b,c,d]=pleats[j], [e,f,g,h]=pleats[j+1];
+    assert.deepEqual(a,h);
+    assert.deepEqual(b,g);
+    assert.ok(a[2]>d[2]&&a[2]>e[2]&&Math.max(a[2],b[2])<1.44);
+    if(j){
+      const [prev,lower]=pleats.slice(j-2,j);
+      assert.deepEqual([a,d,e],[prev[1],prev[2],lower[1]]);
+    }
+  }
+});

@@ -1,4 +1,4 @@
-import {bendWalk,advanceBend} from './bend-walk.js';
+import {bendWalk,advanceBend,gardenLane} from './bend-walk.js';
 import {lakeWestApproach} from './lake-west-approach.js';
 import {hujingWalk} from './hujing-walk.js';
 import {westApproachWalk} from './west-approach-walk.js';
@@ -387,6 +387,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         o.r.i===48&&W.D?.funingGarden&&(gardenWalk(a[1],o.side)||northernWalk(o.d,o.side))||
         o.r.i===4&&shade&&shadeWalk(a[0],o.side)||
         o.r.i===580&&W.D?.luyiEastCars&&eastWalk(o.r,a[1],o.side)||
+        gardenLane(o.r.i,o.d,o.side)||
         lakeFootway(o.r,o.d,o.side,a[1]));
       // where a wall comes right up to the pavement, walk on the road side of it
       if(!o.rider&&!o.cross&&!o.plan&&!inner&&footway?.mix!==1&&(o.x==null||(tick+o.i)%12===0)){const w=off(o.r,o)+.35;o.wall=0;for(const e of[0,1.6,3.2])for(const f of[w,w+.4])if(blocked(a[0]+tx*e-tz*f*sd,a[1]+tz*e+tx*f*sd))o.wall=1;if(o.wall&&!o.chat&&blocked(a[0]+tx*2.2,a[1]+tz*2.2)){o.dir*=-1;continue}}

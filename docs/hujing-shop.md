@@ -35,3 +35,11 @@ Single faces for the panes, horizontal seams and recessed display backs lowered 
 The [shelter](../hujing-shelter.js) now separates the top and underside by 45 mm so the two surfaces no longer compete for depth. The [shelter tests](../tests/hujing-shelter.test.mjs) check all seven arc samples, the four supports, the notice layers and the clear passage. Flat sheets and open post ends reduce the shelter, street signs and speed strip together from 510 to 474 triangles. The source module grew by 362 bytes under gzip. The desktop view through the doors used 1,016 calls before and after at 1060 × 642. The combined scene rose by 362 submitted triangles in daylight.
 
 The [shop loop](../tests/estate-shop.cjs) covered 157.27 m on desktop Chromium and touch WebKit, with a 10.38 cm maximum step at the rear and no WebGL errors.
+
+## Looking back from 二十六街
+
+[Stand at the corner of the shop](../index.html#survey/-71.8/119.6/112/6/45/1.75). In the 3 May 2017 [lower view from the north](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705030952417679B&from=PC), two pale edges turn in at the bottom against the teal panel. The [upper view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_1&z=5&sid=09004800011705030952417679B&from=PC) and [next camera](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030952398119B&from=PC) put this recess below the green awning beside the upright notice. I estimated the depth and matched the two sides to the visible lower profile. The screen, shelf and notices now use a smooth finish so the wall’s tile grid stops at the edges.
+
+The [shop test](../tests/hujing-shop.test.mjs) checks the side panels against the cap and the shelf. Three roof grilles use single top faces, bringing the shop down from 1,250 to 1,236 triangles. The source module grew by 304 bytes under gzip and reuses the existing materials.
+
+At the linked view the desktop scene recorded 712 draw calls both times and the compact scene went from 635 to 637. Desktop Chromium and touch WebKit both completed the 157.27 m return walk, with a maximum step of 10.38 cm and no WebGL errors.

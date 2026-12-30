@@ -3,7 +3,7 @@
 const checkWalk=require('./check-walk.cjs');
 (async()=>{
   const W=await import('../world.js');
-  const {bendWalk}=await import('../bend-walk.js');
+  const {bendWalk,gardenLane}=await import('../bend-walk.js');
   const {luyiWestWalk}=await import('../luyi-west-walk.js');
   const {shadeWalk}=await import('../luyi-east-parking.js');
   W.setData(require('../data/world.json'));
@@ -14,8 +14,9 @@ const checkWalk=require('./check-walk.cjs');
   let ring=W.roads[119];
   function point(i,d,side,view=false){
     const [x,z,u,v]=W.at(W.roads[i],d);
-    const p=i===ring.i?bendWalk(i,d,side):i===6?luyiWestWalk(d,side):
-      i===67?westApproachWalk(i,d,side):i===569?hongfuApproach(d,side):shadeWalk(x,side);
+    const p=i===ring.i?bendWalk(i,d,side):gardenLane(i,d,side)||
+      (i===6?luyiWestWalk(d,side):
+      i===67?westApproachWalk(i,d,side):i===569?hongfuApproach(d,side):shadeWalk(x,side));
     path.push([x-v*p.offset*side,z+u*p.offset*side,view]);
   }
   function curve(a,b){
@@ -49,6 +50,25 @@ const checkWalk=require('./check-walk.cjs');
     path.length=0;
   }
   await check(395,397);
+  // One continuous walk from First Street to Butterfly Ten via the two
+  // lake terraces. Double back at the far end of each lake lane.
+  function lane(i,a,b,side){
+    const sign=Math.sign(b-a);
+    const ds=[a,b];
+    for(let d=a+sign*2;sign*(b-d)>0;d+=sign*2)ds.push(d);
+    for(const d of W.roads[i].L)if((a-d)*(b-d)<0)ds.push(d,d+.001);
+    for(const d of ds.sort((x,y)=>sign*(x-y)))point(i,d,side,d===a||d===b);
+  }
+  lane(585,204,9.98,1);
+  curve(248.31,205.39);
+  lane(652,12.53,208,-1);
+  lane(652,208,10.03,1);
+  curve(199.72,182.95);
+  lane(653,10.68,229,-1);
+  lane(653,229,10.45,1);
+  curve(179.8,117.22);
+  lane(481,282.64,5,1);
+  await check(1430,1510);
   ring=W.roads[120];
   point(67,9.5,1);
   point(67,6.18,1);

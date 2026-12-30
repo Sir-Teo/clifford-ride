@@ -107,11 +107,20 @@ export function tenthGarden(id,{P,Q,n,trim,w,hi,count=4}){
     slab(w-.098,3*w+.103,2.704,2.819,1.125,1.421,stile);
     // Photo 2. Green canopy over the gap by the corner bay, with
     // narrow alternating folds hanging on its east edge.
-    slab(w-.79,w+.287,2.518,2.582,.48,1.44,[.108,.237,.071]);
-    for(let j=0;j<8;j++){
-      const a=w-.769+j*.064;
-      front(a,a+.064,1.166,2.519,1.366+.014*(j%2),j%2?shade:[.095,.034,.021]);
-    }
+    const green=[.112,.275,.074];
+    slab(w-.86,w+.53,2.57,2.66,.46,1.44,green);
+    for(const u of [w-.791,w-.186,w+.482])slab(u-.022,u+.022,2.517,2.571,.46,1.432,teal);
+    // The skirt bows out between the header and the lower tie.
+    // Each pleat shares its edge with the next, including the shadow.
+    const foldPoint=(j,t)=>p(w-.79+j*.069-.058*(t===1),[2.57,1.976,1.293][t],
+      1.341+.055*(j%2)+.039*(t===1));
+    for(let j=0;j<8;j++)for(let t=0;t<2;t++)
+      quad(foldPoint(j,t+1),foldPoint(j+1,t+1),foldPoint(j+1,t),foldPoint(j,t),n,
+        j%2?stile:[.095,.034,.021]);
+    // Small pale casing on a projecting shelf at the opposite end.
+    slab(w+.076,w+.52,1.988,2.043,1.246,1.439,trim);
+    slab(w+.103,w+.491,2.043,2.456,1.269,1.413,stile);
+    front(w+.142,w+.432,2.091,2.392,1.414,shade);
     // White linen draped over the right-hand rail in the May view.
     const y=7.368,u=2.193*w;
     for(let i=0;i<10;i++){
