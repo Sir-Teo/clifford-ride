@@ -12,7 +12,12 @@ import {villaRoots,villaMargins} from './fuyi-verge.js';
 import {streetArrow} from './fuyi-wayfinding.js';
 import {islandGarden,islandLift} from './kornville-island.js';
 import {villaCourtDrive,villaCourtGarden,villaCourtLift} from './kornville-court.js';
-import {gardenBed,bedTree} from './qingyi-garden-bed.js';
+import {ninthLawn} from './shan-ninth-verge.js';
+import {gardenBed,bedTree,gardenLawn} from './qingyi-garden-bed.js';
+import {qingyiFoot} from './qingyi-circle.js';
+import {kangyiWalk} from './kangyi-foot.js';
+import {luyiFoot} from './luyi-west.js';
+import {lakeShadeFoot} from './lake-north-trail.js';
 import {laneWidth} from './kornville-lane.js';
 import {courtLift as fuyiCourtLift} from './fuyi-court.js';
 import {cornerGarden,laneGardens,laneTrees} from './kornville-corner.js';
@@ -27,7 +32,7 @@ import {qiTenthLift,qiTenthPalms} from './qingyi-tenth.js';
 import {schoolFurniture,schoolLift} from './fuyi-school.js';
 import {qiTurnLift} from './qingyi-turn.js';
 import {eastArmDrive,eastArmLift,eastArmDrums,eastArmPalms} from './qingyi-east.js';
-import {qingyiBayBlocked,qingyiPassage,qingyiPassageAt,drawQingyi} from './qingyi-lanes.js';
+import {qingyiPadStreet,qingyiBayBlocked,qingyiPassage,qingyiPassageAt,drawQingyi} from './qingyi-lanes.js';
 import {lowPad} from './qingyi-low.js';
 import {qiNorthLift} from './qingyi-north.js';
 import {rimLift} from './qingyi-rim.js';
@@ -1029,7 +1034,7 @@ qifuCrossing(compactSite(S));
 palmRow(compactSite(S));
 if(D.avenuePalms)eightParking(compactSite(S));
 qingyiPlay(compactSite(S));
-gardenBed(compactSite(S));
+gardenBed(compactSite(S),compact);
 if(D.avenueApproach){
   const site=compactSite(S);
   avenueStreet(site,compact);
@@ -1205,6 +1210,7 @@ const surf=(x,z)=>{
   if(D.qiWest){const h=qiWestLift(x,z)||turnLift(x,z)||parallelLift(x,z);if(h)return ground(x,z)+h}
   if(D.qiSecond){const h=secondLift(x,z);if(h)return ground(x,z)+h}
   if(D.qiNorth&&qingyiPassage(x,z)&&W.roadGap(x,z)>.2)return ground(x,z)+.088;
+  if(qingyiPadStreet(W.roads,x,z))return ground(x,z)+.055;
   if(D.qiNorth&&lowPad(x,z))return ground(x,z)+.056;
   if(D.qiCircle&&qiCircleBay(x,z))return ground(x,z)+.143;
   if(D.qiVerge&&vergeBay(x,z)||D.qiBays&&qiBay(x,z)||D.qiEntry&&entryBay(x,z))return ground(x,z)+.146;
@@ -2850,7 +2856,8 @@ function streetFoot(x,z,h){
      W.inWater(x,z)&&!onPier(x,z)||driving.actor&&vehicleContact(x,z,driving.actor))return;
   if(D.waterClub&&x>675&&x<790&&z> -862&&z< -763&&
       (W.inside(gardenDeck,x,z)||W.inside(channelDeck,x,z)))return;
-  if(!(nearRoad(x,z,rideable)?.e<2.4||lakePath(x,z)||surf(x,z)-ground(x,z)>.035))return;
+  if(!(nearRoad(x,z,rideable)?.e<2.4||lakePath(x,z)||surf(x,z)-ground(x,z)>.035||
+       qingyiFoot(x,z)||luyiFoot(x,z)||lakeShadeFoot(x,z)||gardenLawn(x,z)||ninthLawn(x,z)))return;
   return {x,z,h,precise:true};
 }
 function nearbyFoot(x,z,h,deckOnly=false){
@@ -2870,6 +2877,13 @@ function nearbyFoot(x,z,h,deckOnly=false){
 function surveyFoot(point,y){
   const eye=mapEye(point);
   if(y-ground(eye.x,eye.z)>8.01)return;
+  // Garden and pool photographs can look out from behind a fence.
+  // Keep the viewpoint available and start the walk on the public side.
+  const approach=kangyiWalk(eye.x,eye.z);
+  if(approach){
+    const [x,z,h=-point.yaw]=approach;
+    return streetFoot(x,z,h);
+  }
   // The photographed sightline sits above the canal. Its dry east
   // bank has the same view of the sign and both pairs of lamps.
   if(D.waterClub&&Math.abs(eye.z+791)<9&&W.inside(channelDeck,eye.x,eye.z)){
@@ -3106,7 +3120,7 @@ function hud(){
   const springWalk=springGuide?.label(x,z);
   const qingyiStreet=D.qiTurn&&(n&&n.e<=0
     ? (n.r.i===78?n.r.n:null)
-    : qingyiPassageAt(x,z)?.street);
+    : qingyiPassageAt(x,z)?.street||qingyiPadStreet(W.roads,x,z));
   const frontage=frontageName(n,x,z,lang,W.metroSite,terminal,D.office);
   const haiqing=D.haiqing&&haiqingPlace(n,lang);
   let nm,t;
@@ -3159,6 +3173,16 @@ function hud(){
     [nm,t]=lang==='zh'?['迎风阁','祈福迎风中街']:['The Breeze','Qifu Yingfeng Zhongjie'];
   }else if(D.office&&x>626.8&&x<630.2&&z> -934.7&&z< -927.4){
     [nm,t]=lang==='zh'?['祈福集团中心','中国银行']:['Group Centre','Bank of China'];
+  }else if(qingyiFoot(x,z)){
+    [nm,t]=lang==='zh'?['青怡居','茶壶喷泉']:['Qingyi','Kettle fountain'];
+  }else if(gardenLawn(x,z)){
+    [nm,t]=lang==='zh'?['青怡居','六街花园']:['Qingyi','6th St garden'];
+  }else if(luyiFoot(x,z)){
+    [nm,t]=lang==='zh'?['绿怡居','林下长椅']:['Luyi','Garden seats'];
+  }else if(lakeShadeFoot(x,z)){
+    [nm,t]=lang==='zh'?['祈福湖','北岸凉亭']:['Clifford Lake','North shore shelter'];
+  }else if(ninthLawn(x,z)){
+    [nm,t]=lang==='zh'?['山泉居','九街']:['Spring Garden','9th St'];
   }else if(qingyiStreet){
     const name=qingyiStreet;
     [nm,t]=lang==='zh'?['青怡居',name.slice(2)]:['Qingyi',streetName(name).slice('Qingyi '.length)];

@@ -5,6 +5,10 @@ const stations=[-1243.22,-1241.94,-1240.78,-1230.86,-1229.75,-1228.63,
   -1227.55,-1226.35,-1222.88,-1221.79,-1220.72,-1219.65,-1218.51,
   -1207,-1205.85,-1204.68,-1203.61,-1202.47,-1201.29];
 
+// The strip north of the parked scooters leads west onto the approach
+// to 5465. Keep the starts outside the patio wall and behind the trees.
+export const ninthLawn=(x,z)=>x>=-1211&&x<=-1197&&z>347.4&&z<352.6;
+
 const paint=[[.043,.045,.052],[.57,.63,.63],[.018,.127,.24],[.095,.043,.06],
   [.072,.086,.082],[.37,.33,.33],[.017,.024,.031]];
 export const ninthScooters=()=>stations.map((x,i)=>({

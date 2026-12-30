@@ -12,6 +12,13 @@ export const northTrail=[
   [355,396,398.85],[359.7,393.39,396.72]
 ];
 
+// The break in the planting uphill of the tiled shade. Follow the
+// diagonal back to the apron, stopping short of both support posts.
+export function lakeShadeFoot(x,z){
+  if(z<389.65||z>394.7)return false;
+  return Math.abs(x-348.96-(394.62-z)*1.06)<1.07;
+}
+
 export function northLink({buf,lin,ground},floor){
   // The low hedge is visible between the people and the water. Keep
   // gaps where the tree cover hides the line, especially by the pool.
@@ -59,14 +66,28 @@ export function trailShade({buf,lin,box,cyl,walls,beam,V},floor){
     cyl('plain',X,Y+.15,z,.112,y-Y-.23,cream,10);
     cyl('plain',X,y-.22,z,.132,.15,cream,10,.21);
     walls.push([X-.13,z,X+.13,z]);
-    const p=point(-s*a,0,h),q=point(s*a,0,h),m=point(s*a,s*b),n=point(-s*a,s*b);
+    const q=point(s*a,0,h),m=point(s*a,s*b);
     const len=Math.hypot(h,b);
-    tile.quad(p,n,m,q,[0,b/len,s*h/len],[[0,1],[0,0],[1.98,0],[1.98,1]],[.94,.76,.68]);
-    // Raised ribs along the tile seams and a dark edge below.
+    // The eastern view picks out five overlapping courses. Carry the
+    // texture down the pitch and give each edge a narrow shadow.
+    const normal=[0,b/len,s*h/len];
+    for(let k=0;k<5;k++){
+      const t=k/5,T=(k+1)/5;
+      const row=(d,lift=0)=>point(d*s*a,s*b*T,h*(1-T)+lift);
+      tile.quad(point(-s*a,s*b*t,h*(1-t)),row(-1,.024),row(1,.024),point(s*a,s*b*t,h*(1-t)),
+        normal,[[0,1-t],[0,1-T],[1.98,1-T],[1.98,1-t]],k%2?[.89,.68,.58]:[.94,.76,.68]);
+      gable.quad(row(-1,.024),row(-1),row(1),row(1,.024),[0,0,s],
+        [[0,1],[0,0],[1,0],[1,1]],lin('#863523'));
+    }
+    // Each raised seam needs only the exposed faces and its eave end.
     box('plain',x,y-.054,z+s*b,a*2,.065,.078,'#8a4630');
     for(let i=0;i<14;i++){
-      const u=(i-6.5)*a/7;
-      beam('plain',V(...point(u,s*(b+.044))),V(...point(u,0,h)),.065,.074,i%3?terra:'#993f27');
+      const u=(i-6.5)*a/7,c=lin(i%3?terra:'#993f27'),j=gable.nv;
+      for(const t of [0,1])for(const d of [-1,0,1]){
+        const p=point(u+d*.056,s*(b+.044)*t,h*(1-t)+(d?0:.065)-.03*t);
+        gable.v(...p,.8*d,normal[1]*(d?.6:1),normal[2]*(d?.6:1),0,0,...c);
+      }
+      gable.tri(j,j+3,j+4,j,j+4,j+1,j+1,j+4,j+5,j+1,j+5,j+2,j+3,j+5,j+4);
     }
     box('plain',x,y-.128,z+s*(b-.045),a*2,.136,.092,cream);
     const j=gable.nv;

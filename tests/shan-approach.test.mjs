@@ -86,3 +86,28 @@ test('a new terrain fit using the same site table replaces cached elevations',()
   close(shanApproachLift(...p,sites,level),shanApproachLift(...p,[s],level),s);
   close(lift(...p),before,s);
 });
+
+test('the side of each handrail is solid and the entrance centre stays open',()=>{
+  let total=0;
+  for(const home of [...sites,...W.D.yue.sites]){
+    const s=fitYue(home,W.ground),{width,flights}=yueApproach(s,W.ground);
+    const walls=[];
+    yueWalk({ground:W.ground,walls,block(){},windowBay(){},quad(){}},s);
+    let pairs=0;
+    for(const [i,f] of flights.entries()){
+      if(f.steps&&!flights[i-1]?.steps)pairs++;
+      function held(u){
+        const [x,z]=at(s,u,(f.v+f.V)/2);
+        return walls.some(([a,b,c,d])=>{
+          const k=((x-a)*(c-a)+(z-b)*(d-b))/((c-a)**2+(d-b)**2);
+          return k>=0&&k<=1&&Math.hypot(x-a-k*(c-a),z-b-k*(d-b))<1e-6;
+        });
+      }
+      assert.equal(held(0),false);
+      for(const u of [-width,width])assert.equal(held(u),!!f.steps);
+    }
+    assert.equal(walls.length,2*pairs);
+    total+=walls.length;
+  }
+  assert.ok(total>0);
+});

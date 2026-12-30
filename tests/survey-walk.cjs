@@ -34,7 +34,7 @@ async function audit(phone){
       const rail=safeStart({x:300,z:-579.7,h:0},true);
       if(!deck.safe(rail.x,rail.z)||Math.hypot(rail.x-300,rail.z+579.7)>2)
         throw Error('Trapped at '+JSON.stringify(rail));
-      const counts={rail,tested:0,exact:0,offset:0,bank:0,other:[],unsafe:[]};
+      const counts={rail,tested:0,exact:0,offset:0,bank:0,publicSide:0,other:[],unsafe:[]};
       for(const hash of hashes){
         const [x,z,,,f,h]=hash.slice(8).split('/').map(Number),point=siteLook(hash);
         if(!point||!f||h>8||!W.inside(estate,x,z))continue;
@@ -48,6 +48,8 @@ async function audit(phone){
         if(dist<.001)counts.exact++;
         else if(dist<=4.001)counts.offset++;
         else if(a===785.4&&b===-791)counts.bank++;
+        else if((a===-499.6&&Math.abs(b-z)<=3&&x>=-512&&x<=-506&&z>=367&&z<=461)||
+                (a===-174.1&&b===491.85&&x===-171&&z===502))counts.publicSide++;
         else throw Error('Unexpected offset '+hash);
       }
       return counts;
@@ -55,6 +57,8 @@ async function audit(phone){
     console.log(phone?'compact':'full',report);
     assert.deepEqual(report.unsafe,[]);
     assert.ok(report.exact>1000&&report.bank>=3);
+    assert.equal(report.publicSide,5);
+    assert.deepEqual(report.other,[]);
     const press=id=>phone?p.tap('#'+id):p.click('#'+id);
     const tick=()=>p.evaluate(()=>{
       for(let i=0;i<12;i++)ride.tick(.05);
@@ -84,6 +88,22 @@ async function audit(phone){
       assert.deepEqual(after.slice(3),before.slice(3));
       assert.equal(before[4],upper);
       assert.equal(before[2]>27,upper);
+    }
+    // The same six paths should have a local description in either
+    // language instead of the generic grass message. Stage them separately.
+    for(const [x,z,en,zh] of [[-291,-238.2,'Kettle fountain','茶壶喷泉'],
+      [-200.78,-289.88,'6th St garden','六街花园'],[-185.65,-544.45,'10th Street','十街'],
+      [-1202.5,350.9,'9th St','九街'],[-104,33.9,'Garden seats','林下长椅'],
+      [353.4,390.5,'North shore shelter','北岸凉亭']]){
+      await p.evaluate(([x,z])=>ride.placePlayer({x,z,h:0,precise:true}),[x,z]);
+      await tick();
+      for(const expected of [en,zh]){
+        const label=await p.locator('#zone').textContent();
+        console.log(x,z,label);
+        assert.equal(label,expected);
+        await p.evaluate(()=>document.getElementById('bLang').click());
+        await tick();
+      }
     }
     assert.deepEqual(errors,[]);
   }finally{await browser.close()}

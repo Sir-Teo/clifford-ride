@@ -6,7 +6,7 @@ import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
 import {qingyiSite} from '../qingyi-site.js';
 import {planDiewuDoors} from '../diewu-doors.js';
-import {qingyiPaths,qingyiBayBlocked} from '../qingyi-lanes.js';
+import {qingyiPadStreet,qingyiPaths,qingyiBayBlocked} from '../qingyi-lanes.js';
 import {qingluDoors} from '../qinglu-doors.js';
 
 const data=JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url)));
@@ -56,6 +56,15 @@ test('each of 163 stone approaches reaches its own passage, with no break at the
       assert.ok(++count<60);
     }
     assert.ok(last,address);
+    // Compare the contact grid with both sides of the actual paving,
+    // including the pad drawn by qingluDoors rather than qingyiPaths.
+    const length=Math.hypot((last[0][0]+last[1][0])/2-e.x,(last[0][2]+last[1][2])/2-e.z);
+    const hit=(d,u)=>qingyiPadStreet(W.roads,e.x+d*e.nx+u*e.dx,e.z+d*e.nz+u*e.dz);
+    assert.equal(hit(2,0),lane.street);
+    for(let d=1.38;d<length;d+=.19){
+      assert.ok(hit(d,-.939)&&hit(d,0)&&hit(d,.939),[address,d].join());
+    }
+    assert.ok(!hit(1.36,0)&&!hit(2,.95)&&!hit(2,-.95),address);
     const [[x,z],[u,v]]=lane.path;
     for(const [X,,Z] of last)assert.ok(X>x&&X<u&&
       Math.abs(Z-z-(X-x)*(v-z)/(u-x))<lane.width/2,address);

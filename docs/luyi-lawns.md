@@ -2,6 +2,12 @@
 
 Look towards the [green 2 at the cabinet](../index.html#survey/-114.5/14/33/6/61/1.72), [turn towards the clipped bed](../index.html#survey/-114.5/-1.1/75/1/70/1.91) or [look across the seats](../index.html#survey/-104/33.9/77/1/62/2.1). The four pairs at the southwestern end of 绿怡居 continue the [survey of the five northern pairs](luyi-west.md). The original roofs, entrances, numbered lanes, vehicle positions and the walkway through the shelter are unchanged.
 
+## Walking across the lawn
+
+Choose **Walk** in the seat view. The camera at (−104, 33.9) stands on grass between the stop and the two low seats. Walk east to (−79.4, 33.9) to pass both seats, then turn back towards the shelter pavement at (−112, 33.9). The [view through the trees](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705030956085179B&from=PC) shows open grass. The model keeps the approach unpaved. The edges of the walkable strip are estimated to leave the bushes and private garden screens clear.
+
+Run `node tests/lawn-walk.cjs` with the local source server. The [walk](../tests/lawn-walk.cjs) follows that line in both directions and returns to the starting point. Full Chromium and compact WebKit each covered 114.40 m with a largest height change of 8.98 cm per tick.
+
 ## Two different green plates
 
 The views are Baidu panoramas from 3 May 2017. The [side view of the 2](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030956136389B&from=PC) places it past the right edge of the cabinet. The [clearer face](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705030956123349B&from=PC) and [bins below](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705030956123349B&from=PC) locate the plate on the residential side of the short drive.

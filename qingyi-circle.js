@@ -7,6 +7,23 @@ const plaza={x:-314.5,z:-242.45,inner:24.1,outer:33.05,bays:60};
 const north={x:-315.55,z:-521.8,inner:9.15,outer:16.9,bays:22};
 const polar=({x,z},r,a)=>[x+r*Math.cos(a),z+r*Math.sin(a)];
 const up=[0,1,0];
+const cuts=[2,42,70],seats=[117,204];
+
+// Between the clipped border and the first row of radial parking. Keep
+// a shoulder clear of both seating enclosures and the sides of each cut.
+export function qingyiFoot(x,z){
+  const dx=x-plaza.x,dz=z-plaza.z,r2=dx*dx+dz*dz;
+  if(r2>plaza.inner**2||r2<15.51**2)return false;
+  if(r2<18.52**2){
+    const sector=(Math.atan2(dz,dx)*96/tau+96)%96;
+    return cuts.some(i=>sector>i+.46&&sector<i+1.54);
+  }
+  if(r2>20**2)for(const degrees of seats){
+    const a=degrees*tau/360;
+    if((dx-22.04*Math.cos(a))**2+(dz-22.04*Math.sin(a))**2<2.04**2)return false;
+  }
+  return true;
+}
 
 // Share vertices along the circumference as well as between the rings.
 // Local X points towards the photographer, Z towards the tilted spout.
@@ -126,7 +143,7 @@ function fountain(site){
   const burgundy=[.75,.124,.34],green=[.87,.77,.68];
   // The ground photograph shows the bare track on the east. Earlier
   // aerial releases show breaks through the hedge down to the pool.
-  const cuts=[2,42,70],soil=lin('#f0bf81'),track=buf('lane',x,z);
+  const soil=lin('#f0bf81'),track=buf('lane',x,z);
   const worn=(u,d)=>19.53+d+.067*Math.sin(7*u)+.048*Math.sin(29*u);
   const border=kettleBorder(site,x,z);
   const beds=[[15.36,17.11,.81,burgundy],[17.11,18.05,.44,green]];
@@ -158,8 +175,11 @@ function fountain(site){
       });
       track.quad(...q,up,q.map(([x,,z])=>[x*.29,z*.29]),colour);
     }
-    const inner=u=>worn(u,-.294+.071*Math.cos(13*u));
-    strip(inner,u=>worn(u,.294+.044*Math.cos(17*u)),soil);
+    // The bare patch flares into the track below the green notice.
+    // Widen the shared edge of the existing strips at the eastern gap.
+    const flare=u=>Math.max(0,1-Math.abs(u*96/tau-3.3)/2.5);
+    const inner=u=>worn(u,-.294+.071*Math.cos(13*u)-.36*flare(u));
+    strip(inner,u=>worn(u,.294+.044*Math.cos(17*u)+.17*flare(u)),soil);
     if(spoke){
       strip(14.98,inner,soil);
       if(i%2===0){
@@ -215,7 +235,7 @@ function warningLines(g,w,h){
 // two clusters sit in gaps in the parked cars, outside the entire track.
 function plazaSeats({ground,box,cyl,walls}){
   const stone='#ddd6c6',base='#b8ac99',wood='#876044';
-  for(const degrees of [117,204]){
+  for(const degrees of seats){
     const a=degrees*tau/360,[x,z]=polar(plaza,22.04,a),c=Math.cos(a),s=Math.sin(a);
     const row=(u,v)=>[x+u*c-v*s,z+u*s+v*c],y=ground(x,z);
     cyl('white',x,y-.066,z,.272,.207,base,10,.186);

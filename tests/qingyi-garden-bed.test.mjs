@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
-import {bedTree,gardenBed,gardenStones,marker,rearGarden} from '../qingyi-garden-bed.js';
+import {gardenLawn,bedTree,gardenBed,gardenStones,marker,rearGarden} from '../qingyi-garden-bed.js';
 import {gardenPlayLift,playTrees} from '../qingyi-play.js';
 
 W.setData(data);
@@ -64,4 +64,18 @@ test('only the rear garden behind 2栋 loses the generic hedge and iron sheet',(
   assert.ok(Math.abs(z-row[1]+1.7)<.001);
   assert.ok(Math.abs(a-(row[0]+row[2])/2)<.001&&w>12.6&&w<13);
   assert.equal(props.filter(t=>t[4]===.337).length,5);
+});
+
+test('the grass approach clears the planted mound and keeps the patio planters in both profiles',()=>{
+  assert.ok(!gardenLawn(-198,-287)&&gardenLawn(-198,-290.5));
+  const compact={},pots=[];
+  gardenBed({...site,buf:m=>compact[m]??=new W.Buf(),solid(){},box:(...args)=>pots.push(args)},true);
+  for(const boxes of [props,pots]){
+    const rims=boxes.filter(row=>row[7]==='#c5794a');
+    assert.equal(rims.length,3);
+    assert.ok(rims.every(([,x,,z])=>x> -199.35&&x< -196.2&&Math.abs(z+282.2)<.1));
+  }
+  assert.ok(compact.plain.ni<.65*mesh.plain.ni);
+  assert.equal(compact.pave.ni,mesh.pave.ni);
+  assert.equal(compact.metal.ni,mesh.metal.ni);
 });

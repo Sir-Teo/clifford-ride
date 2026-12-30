@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import compact from '../data/compact.json' with {type:'json'};
 import * as W from '../world.js';
-import {qingyiCircle} from '../qingyi-circle.js';
+import {qingyiCircle,qingyiFoot} from '../qingyi-circle.js';
 import {seg} from '../navigation.js';
 
 W.setData(data);
@@ -182,4 +182,17 @@ test('the path passes both sets of seats and enters all three openings while the
     assert.ok(radius(x,z)<23.3);
     assert.ok(cars.every(t=>Math.hypot(x-t.x,z-t.z)>3.2));
   }
+});
+
+test('all six walk starts connect to the worn track without opening the pool or seat enclosures',()=>{
+  for(const [x,z] of [[-291,-238.2],[-315.9,-264],[-293.8,-238.3],[-299,-239],
+    [-295.5,-235.74],[-293.83,-232.37]])assert.ok(qingyiFoot(x,z));
+  for(let i=0;i<360;i++){
+    const a=i*Math.PI/180,at=r=>qingyiFoot(-314.5+r*Math.cos(a),-242.45+r*Math.sin(a));
+    assert.ok(at(19.53)&&!at(15.04)&&!at(24.2));
+    if(i===117||i===204)assert.ok(!at(22.04));
+    if(i%15===0)assert.ok(!at(17));
+  }
+  for(const [x,z,X,Z] of site.walls)for(let i=0;i<=12;i++)
+    assert.ok(!qingyiFoot(x+(X-x)*i/12,z+(Z-z)*i/12));
 });

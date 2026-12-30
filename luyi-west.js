@@ -15,6 +15,12 @@ const seats=new Map([
   [462,[-89.84,29.83]],[461,[-77.84,32.99]]
 ]);
 
+// Grass between the roundabout shelter and the two seats. Stop short
+// of the second bench and the garden screens behind it.
+export function luyiFoot(x,z){
+  return z>=32.7&&z<=35.2&&x>=-109.5&&x<=-79.2;
+}
+
 function endFace(W,{base,westEnd:e,edges}){
   const {id,x,z,i,sign,step}=e,{length:L,dx,dz}=edges[i];
   const {box,buf}=W,metal=buf('metal',x,z),wall=buf('plain',x,z);

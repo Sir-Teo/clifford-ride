@@ -9,7 +9,7 @@ Baidu photographed this stretch from 环湖北路 on 2 May 2017. The views below
 | Street view | Detail used |
 | --- | --- |
 | [At the sign](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800121705021607161939B&from=PC) and [looking west](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800121705021607161939B&from=PC) | A bicycle pictogram on the nearer line. The red gable is farther downhill towards the water. |
-| [Eastern camera](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021607147909B&from=PC), [the other end of the ridge](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800121705021607147909B&from=PC) and [western camera](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800121705021607127569B&from=PC) | A narrow terracotta saddle roof, pale ends and two visible posts. People pass between the posts and the low hedge on the lake side. |
+| [Eastern camera](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021607147909B&from=PC), [the other end of the ridge](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800121705021607147909B&from=PC) and [western camera](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800121705021607127569B&from=PC) | A narrow terracotta saddle roof, pale ends and two visible posts. People pass between the posts and the low hedge on the lake side. |
 | [Westward bend](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800121705021607108719B&from=PC), [under the trees](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800121705021607088509B&from=PC) and [opening in the planting](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021607069679B&from=PC) | Sections of warm paving behind the planting, partly hidden by cars and trunks. |
 | [Pool approach](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021607057369B&from=PC), [near the sign](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021607032359B&from=PC) and [at the pool](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021607012199B&from=PC) | The lower path curves through lawn and clipped shrubs. The pale blue basin appears beside a pedestrian. |
 
@@ -19,6 +19,10 @@ The [model](../lake-north-trail.js) places a 4.36 × 2.08 m open shade beside th
 
 ## Checks and cost
 
+Choose **Walk** from the red tile shade view. From (353.4, 390.5), walk diagonally downhill across the grass to (348.96, 394.7). Pass between the two posts and turn left on the ochre path. The grass approach is an estimate through a gap in the modelled planting. The street views show vegetation in front of the shelter and leave the precise access from the road uncertain.
+
+Run `SHADE=1 node tests/lawn-walk.cjs` with the local source server. The [walk from the camera](../tests/lawn-walk.cjs) to (365, 395.6) and back covers 53.81 m. The largest height change per tick was 9.91 cm on desktop Chromium and compact WebKit.
+
 [The browser walk](../tests/estate-north-trail.cjs) follows the path in both directions with a detour between the posts, a lap of the pool and a turn at the lake rail. Full Chromium and compact touch WebKit both covered 418.69 m with a largest height change of 3.67 cm per tick and no WebGL errors. [Geometry checks](../tests/lake-north-trail.test.mjs) sample the centre and 83 cm to either side.
 
-The 1,878 added triangles use existing paving, tile, stone and hedge materials. The new module is about 1.8 kB gzipped. The existing path clearance filter omits 14 generated trunks along this stretch. At (348.9, 388.5), facing south, compact rendering changed from 359 calls and 992,666 triangles to 353 calls and 977,164 triangles. Counts vary with the camera and traffic.
+The eastern camera shows overlapping rows of red tile. The roof uses five courses on each slope, with a narrow dark lip under each row. The seam ribs show only their two sloping faces and eave ends. This brings the trail and shelter from 1,878 to 1,718 triangles with the same materials. The module is about 2.2 kB gzipped. The existing path clearance filter omits 14 generated trunks along this stretch.

@@ -17,3 +17,9 @@ These placements depend on the existing play tower dimensions, the assumed corne
 ## Checks
 
 [The model](../qingyi-garden-bed.js) samples the terrain separately under each group of stones so the grout stays below the surface. Both modes share the same rear fence. In full detail it replaces one strip of generic fence. The [tests](../tests/qingyi-garden-bed.test.mjs) check the roof and road clearances, lamp ribs, locations of all mesh vertices, stone slope, support for the wheels and the fence span. Ride checks cross the stones in both directions and pass either side of the lamp.
+
+## Walking from the lawn view
+
+[The original photograph](https://pic1.ajkimg.com/m/c4734d64769747bca6d68def6274c431/1200x900.jpg) shows small reddish planters partly hidden behind the bottom of the black railing. The three pots here approximate their count, dimensions and position. The selected lens at (−198, −287) sits over the mound. **Walk** now starts four metres northwest at (−200.78, −289.88) on the grass. The [return walk](../tests/lawn-walk.cjs) goes to the stone pad and back over 17.27 m.
+
+The leaf tips now end in a single triangle. The compact renderer also uses fewer shoots and keeps the same stone pad, lamp and rail. Comparing the lamp camera before and after the garden changes, full Chromium submitted 872 fewer triangles at 1,114 draws and compact WebKit submitted 3,472 fewer at 475 draws. These are single frames with the camera held still.

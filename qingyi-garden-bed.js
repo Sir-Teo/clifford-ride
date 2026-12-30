@@ -11,12 +11,16 @@ export function rearGarden(D,x,z,X,Z){
   return !!D?.qingyiBays&&!!D.avenuePalms&&x===-196.2&&z===-280.5&&Math.abs(X+208.8)<.001&&Z===z;
 }
 
-export function gardenBed(W){
+// Open grass north of the mound, from the lamp to the playground.
+export const gardenLawn=(x,z)=>x>=-205.5&&x<=-188&&z>=-291.3&&z<=-289.76&&
+  (x-tree[0])**2+(z-tree[1])**2>1.6;
+
+export function gardenBed(W,compact=false){
   if(!W.D.avenuePalms||!W.D.qingyiBays)return;
   stones(W);
   lamp(W);
   rearRail(W);
-  bed(W);
+  bed(W,compact);
   roots(W);
 }
 
@@ -87,11 +91,18 @@ function rearRail({box,ground,solid,buf,lin}){
     }
   }
   solid(x-6.3,z,12.94,.348);
+  // Small terracotta pots behind the lower rail on the garden side.
+  for(const [u,r] of [[-197.68,.107],[-197.41,.082],[-196.91,.094]]){
+    const y=ground(x-1.575,z)+.459;
+    box('plain',u,y,z+.038,r*1.47,r*1.32,r*1.47,'#a45332');
+    box('plain',u,y+r*1.32,z+.038,r*1.81,.031,r*1.81,'#c5794a');
+    box('plain',u,y+r*1.32+.031,z+.038,r*1.32,.006,r*1.32,'#47352a');
+  }
 }
 
 // A shallow mound of broad, variegated ground cover with a scalloped
 // border. Follow the slope under the foliage up to the garden wall.
-function bed({buf,lin,rng,ground}){
+function bed({buf,lin,rng,ground},compact){
   const x=-198.28,z=-285.94,green=buf('hedge',x,z),m=buf('plain',x,z),rand=rng(628);
   const point=(t,r,h)=>{
     const d=(1+.073*Math.sin(5*t)+.054*Math.cos(7*t))*r;
@@ -109,7 +120,7 @@ function bed({buf,lin,rng,ground}){
     surface([point(t,1.066,-.052),a,b,point(u,1.066,-.052)],[.8*Math.cos(t),.6,.8*Math.sin(t)]);
   }
   // Folded shoots over the hedge and around the open edge.
-  for(let i=0;i<468;i++){
+  for(let i=0;i<(compact?290:468);i++){
     const t=rand()*2*Math.PI,r=i<89?1.022:Math.sqrt(rand());
     const [a,y,b]=point(t,r,r>.91?.168:.216);
     for(let j=0;j<4;j++){
@@ -120,16 +131,22 @@ function bed({buf,lin,rng,ground}){
         [-.6*Math.cos(w),.8,-.6*Math.sin(w)],uv,tint,undefined,[.36,1.37,.72,1.07]);
     }
   }
+  // Each folded blade comes to a single point. The previous second
+  // quad made a triangle at the tip that was only four mm across.
   const gold=['#b2ab62','#dfd18a','#9fa562','#bec58b'].map(lin);
   for(let i=0;i<49;i++){
     const x=-205.06+.214*i,z=-284.16+.71*Math.sin(i*.18-.92)+.73*rand(),y=ground(x,z);
-    for(let j=0;j<20;j++){
+    for(let j=0;j<(compact?12:20);j++){
       const t=j*2.4+i*.909,r=.08+.373*rand(),h=.36+.233*rand()-r*.38;
       const p=(d,s,k)=>[x+Math.cos(t)*d+Math.sin(t)*s,y+k,z+Math.sin(t)*d-Math.cos(t)*s];
       const tint=(i%7<4?gold:colours)[Math.floor(rand()*4)];
       const n=[.6*Math.cos(t),.8,.6*Math.sin(t)];
       m.quad(p(0,-.016,-.035),p(0,.016,-.035),p(r*.57,.014,h),p(r*.57,-.014,h),n,uv,tint,undefined,[.21,.21,1.1,1.04]);
-      m.quad(p(r*.57,-.014,h),p(r*.57,.014,h),p(r,.002,h-.132),p(r,-.002,h-.132),up,uv,tint);
+      const k=m.nv;
+      m.v(...p(r*.57,-.014,h),...up,0,0,...tint);
+      m.v(...p(r*.57,.014,h),...up,0,1,...tint);
+      m.v(...p(r,0,h-.132),...up,1,.5,...tint);
+      m.tri(k,k+1,k+2);
     }
   }
 }

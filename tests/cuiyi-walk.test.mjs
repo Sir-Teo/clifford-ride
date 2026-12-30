@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
+import {luyiStops} from '../luyi-stops.js';
 import {cuiyiWalk,cuiyiWalkSite,cuiyiWalkCut,cuiyiWalkLift} from '../cuiyi-walk.js';
 import {cruiseRoad,mapPlaces,roadIndex,roadLift} from '../navigation.js';
 import {routePlanner} from '../routing.js';
@@ -297,8 +298,37 @@ test('the fork on 575 leaves the main walk clear and both sites retain real thre
   }
   for(const z of [-458.62,-100.25]){
     const rows=s.posts.filter(([x,Z])=>x< -121&&Math.abs(Z-z)<3);
-    assert.equal(rows.length,4);
+    assert.equal(rows.length,z< -400?5:4);
     assert.ok(rows.every(([x,Z])=>W.roadGap(x,Z)>.42));
   }
   assert.ok(s.posts.some(([x,z,w,d,a])=>z===-87.52&&a>.5&&W.roadGap(x,z)>1.6));
+});
+
+test('the two stop bins face the road at opposite ends and leave the crossings clear',()=>{
+  const s=site();
+  luyiStops(s);
+  const bins=s.posts.filter(([,,w,d])=>w===.45&&d===.45);
+  assert.equal(bins.length,2);
+  assert.ok(bins[0][1]< -460.29&&bins[1][1]> -96.63);
+  for(const [x,z] of bins){
+    assert.ok(W.roadGap(x,z)>.7);
+    const base=s.boxes.find(([m,X,,Z])=>m==='metal'&&X===x&&Z===z);
+    const lift=cuiyiWalkLift(x,z)||.26;
+    assert.ok(Math.abs(base[2]+.08-W.ground(x,z)-lift)<.029);
+  }
+  assert.ok(s.posts.some(([x,z,w,d])=>x===-120.78&&z===-108.25&&d===2.1));
+  assert.ok(W.D.items.some(([x,z,k])=>x===-1209&&z===-1057&&k===0));
+  for(const [x,z,w,d] of s.posts){
+    for(const Z of [-463.15,-103.1])assert.ok(Math.abs(z-Z)>d/2+1);
+    if(z< -450)assert.ok(x+w/2< -122.44);
+  }
+  for(const [name,limit] of [['plain',-104.4],['hedge',-454.2]]){
+    const b=s.mesh[name];
+    assert.ok(b.nv>0&&b.nv<=180);
+    for(let i=0;i<b.nv;i++){
+      const [x,y,z]=b.P.subarray(i*3,i*3+3);
+      assert.ok(z<limit&&W.roadGap(x,z)>1);
+      if(name==='hedge')assert.ok(x> -122.44&&z> -461.6);
+    }
+  }
 });

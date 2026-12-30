@@ -4,7 +4,7 @@ import {Vector3} from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {northPaving,northFloor} from '../lake-north.js';
-import {northLink,trailShade} from '../lake-north-trail.js';
+import {lakeShadeFoot,northLink,trailShade} from '../lake-north-trail.js';
 import {fountainPaving,fountainCourt} from '../lake-fountain.js';
 
 W.setData(data);
@@ -37,6 +37,16 @@ test('the two paving surfaces overlap at the basin and leave room to pass the sh
   }
 });
 
+test('the dry grass approach meets the apron between the two posts',()=>{
+  for(let j=0;j<=30;j++){
+    const t=j/30,x=353.4-4.44*t,z=390.5+4.2*t;
+    assert.ok(lakeShadeFoot(x,z)&&!W.inWater(x,z));
+  }
+  assert.ok(northPaving(348.96,394.7));
+  for(const p of [[353.4,389],[350,390.5],[347.65,395.92],[350.27,395.92]])
+    assert.ok(!lakeShadeFoot(...p));
+});
+
 test('bounded paving, hedges, two posts and a continuous tiled ridge in both profiles',()=>{
   for(const compact of [false,true]){
     const buffers={},walls=[];
@@ -50,7 +60,7 @@ test('bounded paving, hedges, two posts and a continuous tiled ridge in both pro
       assert.equal(b,d);
       assert.ok(northPaving(a,b)&&northPaving(c,d)&&Math.abs((a+c)/2-348.96)>1.28);
     }
-    assert.equal(buffers.tile.nv,8);
+    assert.equal(buffers.tile.nv,2*5*4);
     for(const [name,q] of Object.entries(buffers)){
       triangles+=q.ni/3;
       for(let i=0;i<q.nv*3;i+=3){

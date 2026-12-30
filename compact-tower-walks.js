@@ -38,9 +38,9 @@ function ribbon(R,ground,at,half,length,rise,c){
 // The bicycle follows a continuous slope between the full model's stair
 // nosings. Match it directly here. Drop the outer faces into the hillside
 // and collapse intermediate stations that lie on the same straight line.
-function steppedEntrance(site,R,ground,lin){
+function steppedEntrance(site,R,ground,lin,walls){
   const s=fitYue(site,ground);
-  const {flights,width,y0,edge,grade}=yueApproach(s,ground);
+  const {flights,width,y0,edge,grade}=yueApproach(s,ground,walls);
   const tile=lin('#c5bcae'),side=lin('#5d5146'),rows=[];
   function landing(v,y,end=false){
     const k=R.nv;
@@ -85,9 +85,9 @@ function steppedEntrance(site,R,ground,lin){
   return s.base+y0;
 }
 
-export function towerWalk({s,kind},R,{ground,lin}){
+export function towerWalk({s,kind},R,{ground,lin,walls}){
   if(kind==='xiaofeng')return; // Courtyard paths supplied by makeXiaofengGrounds.
-  if(kind==='shan'||kind==='yue')return steppedEntrance(s,R,ground,lin);
+  if(kind==='shan'||kind==='yue')return steppedEntrance(s,R,ground,lin,walls);
   const start=s.depth/2-3.08;
   const end=u=>s.reach+u*s.lane.slope;
   const at=(u,f)=>yuePoint(s,u,start+f*(end(u)-start));

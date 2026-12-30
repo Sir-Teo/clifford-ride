@@ -26,7 +26,13 @@ The model reuses vertices on the cup ribs and turns their faces outward. The met
 
 Wayback [13192](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227761/427178) and [12718](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227761/427178) show the dark circular bed, pale perimeter track and gap towards 六街. The photo and the earlier ground-level walk give better scale than either overhead view. Heights, irregularity, species and the new camera position are estimates.
 
-The [border renderer](../qingyi-borders.js) uses one locally drawn 256 × 256 texture. The two rings use 1,080 triangles in place of 180 bushes with 60 triangles each. The compact view linked above with a shadow refresh went from 1,218,169 to 1,204,415 triangles and from 462 to 464 calls. The [walk](../tests/estate-kettle.cjs) covers 179.69 m including each of the three openings. Both Chromium and touch WebKit returned to 六街 with the same walker and a maximum step under 10 cm.
+The [border renderer](../qingyi-borders.js) uses one locally drawn 256 × 256 texture. The two rings use 1,080 triangles in place of 180 bushes with 60 triangles each. The compact view linked above with a shadow refresh went from 1,218,169 to 1,204,415 triangles and from 462 to 464 calls.
+
+## Walking from the fountain views
+
+The [ground photograph](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/25/17b3a2cc-628a-4a9e-9e0a-7d47deeae17d/1400x1050.jpg?t=1) shows a wider patch of bare soil where the eastern gap meets the track. The model widens the existing strip there by up to about half a metre, an estimate. The [aerial view](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227761/427178) places the path inside the parking ring. The walk starts use the grass between the outer hedge and the parking apron, plus the three openings up to the coping. The seats, hedges and basin stay excluded. This change adds no triangles, textures or draw calls.
+
+In full Chromium and touch WebKit, all six survey positions passed the 46 cm clearance check at their original coordinates. Choosing Walk from the west-facing pool view kept the same heading at (−291, −238.2). The [continuous walk](../tests/estate-kettle.cjs) leaves 六街, visits all six points, enters all three openings and returns to the same street. Both profiles covered 200.82 m with the same walker and a maximum step under 10 cm. Repeat with `node tests/estate-kettle.cjs` and `WEBKIT=1 node tests/estate-kettle.cjs` on the local source server.
 
 ## Apartment ends and limits
 

@@ -8,7 +8,12 @@ const point=(i,r=19.53,view=false)=>{
 const path=[[-279.5,-242.9],[-286.25,-242.45,true],point(0)];
 for(let i=1;i<=96;i++){
   path.push(point(i));
-  if([3,43,71].includes(i))path.push(point(i,15.85,true),point(i));
+  // Visit the six survey positions on foot as well as the gap centres.
+  if(i===3)path.push([-293.8,-238.3],[-291,-238.2],point(i),[-299,-239,true],point(i));
+  if(i===5)path.push([-295.5,-235.74],point(i));
+  if(i===7)path.push([-293.83,-232.37],point(i));
+  if(i===71)path.push([-315.9,-264],point(i));
+  if([43,71].includes(i))path.push(point(i,15.85,true),point(i));
 }
 path.push([-286.25,-242.45],[-279.5,-242.9,true]);
-walk({start:[-276.08723,-244.8872,-1.989],path,min:177,max:182});
+walk({start:[-276.08723,-244.8872,-1.989],path,min:199,max:204});

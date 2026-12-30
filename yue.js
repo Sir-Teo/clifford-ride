@@ -86,7 +86,7 @@ export function porch({block,quad,windowBay},s,h){
 export function yueWalk(local,s){
   const {block,quad,ground}=local,{depth,entry:t,sill,foundation}=s;
   const b=depth/2;
-  const {width,grade,edge,flights,y0,end,h:finish}=yueApproach(s,ground);
+  const {width,grade,edge,flights,y0,end,h:finish}=yueApproach(s,ground,local.walls);
   porch(local,s,y0);
   block(0,foundation,t*(b+sill)/2,2.947,y0-foundation,sill-b,'#c3b7a5','pave');
   const surface=(u,y,v)=>[u*t,y,v*t];

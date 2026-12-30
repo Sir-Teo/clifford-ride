@@ -17,3 +17,11 @@ The modified triangles fit between x = −205 and −172, z = −563.5 and −53
 ## Checks
 
 Run `node --test tests/qingyi-{grade,outer}.test.mjs` and `node tools/compact-map.mjs --check`. The grade test checks every triangle centre against both the bicycle height function and saved map. It also checks the paving above the soil, the two facing approaches, nearby foundations and both polygons. The compact roof file is unchanged. The saved map needs the Qingyi terrain flag to reconstruct the same triangles.
+
+## Following the entrance paving on foot
+
+The [paving index](../qingyi-lanes.js) follows the 1.88 m approach from the first step to the address lane. A walker on this paving stands 55 mm above the terrain. The HUD uses the approach's own street. The index is built from the same fitted strips as the visible paving and leaves the road graph unchanged.
+
+[The strip checks](../tests/qingyi-lanes.test.mjs) sample the centre and both edges of 163 full-detail approaches every 19 cm and check that the doorstep and nearby grass remain outside the strip. The compact layout uses 159 of these approaches and four separately fitted walks in 二街. On both profiles the [十街 test](../tests/lawn-walk.cjs) walks from 1栋 to the lane, heads west and returns 48.58 m in total. The largest change in height per simulation step was 3.27 cm.
+
+The same 12 m grid narrows the search for trees, parked cars and other objects that overlap a path during loading. With the original 122,374 survey items, counting calls to the rotated rectangle test in `qingyiPaths` gave 347,564 before and 1,443 after. All 228 exclusions matched individually. These counts describe one stage of scene construction.

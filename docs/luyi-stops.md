@@ -26,6 +26,19 @@ The [two shelters](../luyi-stops.js) have tubular frames, curved blue-green roof
 
 [Yellow bars looking south](https://mapsv0.bdimg.com/?qt=pdata&pos=4_4&z=5&sid=09004800011705030956351569B&from=PC) and [north](https://mapsv0.bdimg.com/?qt=pdata&pos=4_12&z=5&sid=09004800011705030956323049B&from=PC) locate a second crossing on 祈福大道 near z −103.1. Its estimated 1.52 m bars are shorter than those on 绿怡东路. Neither site has a visible transverse stop line. Automated pedestrians require two metres of continuous raised pavement on both sides of their landing. The shelter frame interrupts one landing and the lowered slabs at 575 interrupt the other. Both crossings remain visible to riders.
 
+## Which side of the shelter?
+
+At [Seventh Street](../index.html#survey/-129.55/-99.8/73/-5/67/2.05), the [adjacent tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705030956351569B&from=PC) shows roots spreading across the edge of the paving and a pale slab seat on the left. The [reverse angle](https://mapsv0.bdimg.com/?qt=pdata&pos=4_13&z=5&sid=09004800011705030956323049B&from=PC) places the trunk by the crossing, beyond the north frame. The dark hooded bin with a light label stands south of the notice case in [both](https://mapsv0.bdimg.com/?qt=pdata&pos=4_2&z=5&sid=09004800011705030956351569B&from=PC) [directions](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800011705030956323049B&from=PC). The model retains the existing tree at (−120.9, −105.7) and places the seat on grass to the north.
+
+At [576](../index.html#survey/-131.45/-459.7/98/-5/68/2.11) the [north post](https://mapsv0.bdimg.com/?qt=pdata&pos=4_2&z=5&sid=09004800011705030946031639B&from=PC) has a similar dark bin. The [opposite angle](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800011705030946004029B&from=PC) shows it between the post and the corner of the garden walk. A strip of deep red planting runs behind the shelter and [continues beyond the case](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030946004029B&from=PC). The hedge height, red leaf clusters, timetable colours, bin sizes and root profiles are interpretations of the shaded 2017 views. The [C-line film at 02:32–03:13](https://www.bilibili.com/video/BV17T4y1J7Ze/?t=152) shows a different streetscape and does not establish the service here.
+
+Both Chromium and compact WebKit completed the following walks with no WebGL errors. Choose **Walk** in the linked views and retrace each route.
+
+- From Seventh Street cross at Z −103.1 and follow the pavement north at X −122.25 to Z −109. The round trip measured 32.25 m.
+- From the 576 stop turn onto the dropped entry at (−129.9, −463.08). Follow it east to X −118.75 for a 29.74 m round trip.
+
+The two stops reuse the existing materials and reduce the sides on the narrow steel posts from nine or ten to seven. In the Seventh Street view the change added 196 triangles and held draw calls at 1,378 in full and 546 in compact.
+
 ## Seventh and Eighth Street signs
 
 - At 绿怡七街, the [green number 7](https://mapsv0.bdimg.com/?qt=pdata&pos=3_6&z=5&sid=09004800011705030938081429B&from=PC) and [red disc](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800011705030938081429B&from=PC) face the east approach. The west end shows a [blue arrow](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030956351569B&from=PC) above a [20](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030956351569B&from=PC).

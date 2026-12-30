@@ -21,3 +21,11 @@ The [stepped roof treatment at 五街 and 七街](shan-fronts.md) continues alon
 The private terraces have solid foundations down to the slope. Ten shrubs moved to the downhill edges. The public walks, road heights, vehicles, roof table and map are unchanged. In both profiles the twelve entrances and both paths each passed in both directions at 0.65 m to the right with parked cars present and traffic paused. All 56 rides completed without a second attempt.
 
 [Front tests](../tests/shan-fronts.test.mjs) check the building geometry against both 祈福新邨 and 山泉居 polygons, the 136 garden wall segments and six patio edges added here, and the roof and entrance fits. [End tests](../tests/shan-west.test.mjs) also check the parapets, supports, lattice, shrub positions, grilles and paths. Both modes use the current texture sheets.
+
+## The walk around the stair rail
+
+The [first angle](https://mapsv0.bdimg.com/?qt=pdata&pos=1_7&z=4&sid=09004800011705031034449109B&from=PC) and [adjacent frame](https://mapsv0.bdimg.com/?qt=pdata&pos=1_7&z=4&sid=09004800011705031034468229B&from=PC) show the tree cover, terrace and wall near the hanging 九街 sign. The patch of open grass north of the scooter row and the exact heights behind it are inferred.
+
+From the second canopy view, walk west across the grass, south through the opening between the scooters and the stair, then turn onto the approach from 九街. A direct move from the side previously crossed the metal rail and jumped 59.8 cm in one tick. The game now uses the two ends of each run of stepped flights to block side entry. Together [the two renderer paths](../yue-site.js) use 58 collision edges across nine 山泉居 and twenty 月明轩 entrances. The route up the middle remains open.
+
+The [stair tests](../tests/shan-approach.test.mjs) compare each flight and centre line to the handrails. The [browser check](../tests/lawn-walk.cjs) verifies the old crossing is blocked and walks up and down the stair. Chromium and touch WebKit covered 40.40 m, climbing onto a surface 59 cm above the lawn. The largest change per tick was 13.21 cm.

@@ -1,5 +1,5 @@
 // Rolled shelters along 祈福大道. See docs/luyi-stops.md and docs/cuiyi-stop.md.
-import {cuiyiHydrant} from './cuiyi-east.js';
+import {cuiyiHydrant,clippedRows} from './cuiyi-east.js';
 
 const steel='#b4babc',trim='#757f83',uv=[[0,0],[1,0],[1,1],[0,1]];
 
@@ -25,23 +25,24 @@ export function rolledRoof({box,lin,buf},x,y,z,radius,end,rise,ribs,colour){
   }
 }
 
-function shelter(W,x,z){
+function shelter(W,x,z,north){
   const {ground,box,solid,cyl}=W;
   const y=ground(x,z)+.278;
   rolledRoof(W,x,y+2.38,z,1,1.94,.24,[-1.93,0,1.93],'#758b83');
   for(const d of [-1,1]){
     for(const k of [-1,1]){
       const X=x+d*.605,Z=z+k*1.67;
-      cyl('metal',X,y-.18,Z,.04,2.59,steel,10);
-      cyl('metal',X,y-.06,Z,.082,.16,trim,10);
+      cyl('metal',X,y-.18,Z,.04,2.59,steel,7);
+      cyl('metal',X,y-.06,Z,.082,.16,trim,7);
       box('metal',X,y+2.3,Z,.092,.122,.094,steel);
     }
     const Z=z+d*1.67;
     box('metal',x,y+2.322,Z,1.95,.063,.067,steel);
     box('metal',x,y+.29,Z,1.23,.047,.046,steel);
     box('metal',x,y+1.16,Z,1.23,.047,.046,steel);
-    box('metal',x,y+1.19,Z,1.13,.97,.035,'#637570');
-    box('plain',x,y+1.245,Z+d*.022,.91,.84,.012,d<0?'#436276':'#8b9b71');
+    // Colour fields on both faces, with no invented route numbers.
+    box('white',x,y+1.19,Z,1.13,.97,.035,north?'#376477':'#8b9b71');
+    box('white',x,y+1.94,Z,1.135,.145,.039,north?'#753e42':'#345957');
     solid(x,Z,1.29,.09);
   }
   // Rear slatted bench under the canopy.
@@ -52,12 +53,12 @@ function shelter(W,x,z){
   // A separate glazed notice case just beyond the southern frame. Only
   // paper shapes and colours are discernible at this distance.
   const X=x-.45,Z=z+2.86,Y=ground(X,Z)+.28;
-  for(const d of [-1,1])cyl('metal',X,Y-.12,Z+d*.72,.046,2.12,steel,9);
+  for(const d of [-1,1])cyl('metal',X,Y-.12,Z+d*.72,.046,2.12,steel,7);
   box('metal',X,Y+.77,Z,.108,1.18,1.52,steel);
-  box('plain',X-.059,Y+.85,Z,.018,1.02,1.34,'#847461');
+  box('white',X-.059,Y+.85,Z,.018,1.02,1.34,'#847461');
   for(const [u,v,w,h,col] of [[.23,1.51,.82,.29,'#afbdc9'],[.48,1.08,.27,.41,'#c4cacc'],
     [-.42,1.16,.32,.62,'#748f61'],[-.42,1.53,.23,.062,'#476344']])
-    box('plain',X-.073,Y+v,Z+u,.008,h,w,col);
+    box('white',X-.073,Y+v,Z+u,.008,h,w,col);
   solid(X,Z,.118,1.52);
 }
 
@@ -86,16 +87,71 @@ function booth({box,ground,solid}){
   solid(x,z,1.29,1.29,a);
 }
 
-export function luyiStops(W){
-  shelter(W,-123.69,-458.62);
-  shelter(W,-122.34,-100.25);
-  booth(W);
-  // The low slab bench on the lawn is visible behind the red hydrant
-  // from the avenue, across Sixth Street from the booth.
-  cuiyiHydrant(W,-120.85,-74.86,-1);
-  const x=-116.9,z=-72.6,y=W.ground(x,z);
+function seat(W,x,z){
+  const y=W.ground(x,z);
   for(const d of [-1,1])
     W.box('plain',x,y-.17,z+d*.704,.42,.57,.219,'#877b67');
   W.box('plain',x,y+.4,z,.545,.087,2.1,'#c6b99f');
   W.solid(x,z,.545,2.1);
+}
+
+// Dark hooded bins. The one at 576 sits on the sloping approach.
+function bin({ground,box,cyl,solid},x,z,lift){
+  const y=ground(x,z)+lift;
+  cyl('metal',x,y-.08,z,.178,.65,'#263739',8,.22);
+  cyl('white',x,y+.57,z,.138,.146,'#141b20',8);
+  cyl('metal',x,y+.714,z,.226,.129,'#263739',8,.15);
+  box('white',x-.211,y+.187,z,.019,.228,.196,'#cfdbda');
+  box('white',x-.224,y+.212,z,.01,.049,.173,'#315472');
+  solid(x,z,.45,.45);
+}
+
+// Fan the roots of the existing street tree over the edge of the paving.
+// The crossing remains clear to the south, at z −103.1.
+function roots({buf,lin,ground}){
+  const x=-120.9,z=-105.7,m=buf('plain',x,z);
+  for(let i=0;i<7;i++){
+    const a=i*.898+.14*Math.cos(2*i),c=Math.cos(a),s=Math.sin(a);
+    const col=lin(i%2?'#574638':'#493a30');
+    const row=(r,h,w)=>[-1,0,1].map(k=>{
+      const X=x+c*r-s*w*k,Z=z+s*r+c*w*k;
+      return [X,ground(X,Z)+(k?-.026:h),Z];
+    });
+    let last=row(.12,.92,.157);
+    for(const ring of [row(.39,.56,.165),row(.67,.415,.123),
+      row(1.08+.19*Math.cos(3*i),c<-.36?.23:-.04,.065)]){
+      for(let j=0;j<2;j++){
+        const f=j?.63:-.63;
+        m.quad(last[j],last[j+1],ring[j+1],ring[j],[.38*c-s*f,.68,.38*s+c*f],uv,col);
+      }
+      last=ring;
+    }
+  }
+}
+
+function hedge(W){
+  const rand=W.rng(576),row=clippedRows(W,rand);
+  row([[-122.06,-461.4],[-122.06,-458.5],[-122.02,-455.5],[-121.8,-454.3]],'#dc6d8b',.97,.355);
+  const leaves=W.buf('white',-122,-458),colors=['#a93657','#ce496b','#953b55'].map(W.lin);
+  for(let j=0;j<48;j++){
+    const z=-461.23+rand()*5.65,x=-122.06+Math.max(0,z+458.5)*.023;
+    const y=W.ground(x,z)+.81+.19*rand();
+    const p=(u,v,h)=>[x-u,y+h,z+v];
+    leaves.quad(p(.19,0,-.05),p(.33,-.096,.01),p(.422,.05,.115),p(.31,.089,.015),
+      [-.605,.796,0],uv,colors[j%3]);
+  }
+}
+
+export function luyiStops(W){
+  shelter(W,-123.69,-458.62,true);
+  bin(W,-124.11,-460.85,.216);
+  hedge(W);
+  shelter(W,-122.34,-100.25,false);
+  bin(W,-122.62,-96.13,.26);
+  roots(W);
+  seat(W,-120.78,-108.25);
+  booth(W);
+  // The other low slab bench stands behind the red hydrant on Sixth.
+  cuiyiHydrant(W,-120.85,-74.86,-1);
+  seat(W,-116.9,-72.6);
 }

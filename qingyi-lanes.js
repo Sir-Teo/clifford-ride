@@ -1,3 +1,4 @@
+import {spatialHash} from './navigation.js';
 import {qingyiLanes} from './qingyi-site.js';
 
 // Inferred private passages are decorative. Do not add to the road graph.
@@ -66,6 +67,21 @@ function link(entry,lane){
   return strip([x+nx*depth,z+nz*depth],[x+nx*end,z+nz*end],1.88);
 }
 
+// Reuse the same small neighbourhood of paving strips for clearing
+// props during construction and for the walker's feet afterwards.
+const paths=new WeakMap(),none=[];
+export function qingyiPadStreet(roads,x,z){
+  if(x< -465||x> -155||z< -590||z>80)return;
+  const cell=paths.get(roads)?.get(x,z,none);
+  if(!cell)return false;
+  for(const s of cell){
+    if(!s.pad)continue;
+    const a=x-s.x,b=z-s.z,u=a*s.dx+b*s.dz;
+    if(u>=-s.pad&&u<=s.length&&Math.abs(b*s.dx-a*s.dz)<=s.h)return s.street;
+  }
+  return false;
+}
+
 // The local asphalt is bounded by flush concrete drainage strips. Share
 // vertices across strips, with world-space UVs matching neighbouring roads.
 function surface(s,walk,ground,roadGap,buf){
@@ -104,6 +120,8 @@ function surface(s,walk,ground,roadGap,buf){
 
 export function qingyiPaths(tops,{ground,roadGap,roads,buf,items=[],approachesOnly=false}){
   const blocks=tops.filter(t=>t.qingyi&&t.walkup);
+  const grid=spatialHash(12);
+  if(roads)paths.set(roads,grid);
   if(!blocks.length)return ()=>false;
   const lanes=qingyiLanes(roads),strips=approachesOnly?[]:[...passages];
   // For isolated previews keep the shorter section if only the two
@@ -131,10 +149,21 @@ export function qingyiPaths(tops,{ground,roadGap,roads,buf,items=[],approachesOn
     const lane=lanes.find(l=>l.street===qingyi.street&&l.roadIndex===qingyi.roadIndex);
     const s=lane&&link(walkup,lane);
     if(!s)continue;
+    // The landing and continuation meet at depth. Stop at the first step.
+    s.pad=walkup.depth-1.37;
+    s.street=lane.street;
     surface(s,true,ground,roadGap,buf);
     strips.push(s);
   }
 
+  for(const s of strips){
+    const pad=s.pad||0,a=s.x-pad*s.dx,b=s.z-pad*s.dz;
+    const c=s.x+s.length*s.dx,d=s.z+s.length*s.dz;
+    // Enclose the longest rotated parked half-diagonal and pavement.
+    const margin=s.h+2.87;
+    grid.put(Math.min(a,c)-margin,Math.min(b,d)-margin,
+      Math.max(a,c)+margin,Math.max(b,d)+margin,s);
+  }
   const key=(x,z,k)=>(Math.round(x*10)*65536+Math.round(z*10))*8+k;
   const clear=new Set();
   for(const [X,Z,k,A] of items){
@@ -142,7 +171,7 @@ export function qingyiPaths(tops,{ground,roadGap,roads,buf,items=[],approachesOn
     if(x< -461||x> -167||z< -578||z>61)continue;
     const car=k===4,r=k===2?.58:.35;
     const sin=car?Math.sin(A/100):0,cos=car?Math.cos(A/100):1;
-    if(strips.some(s=>overlaps(s,x,z,car?2.6:r,car?1.2:r,sin,cos)))
+    if(grid.get(x,z,none).some(s=>overlaps(s,x,z,car?2.6:r,car?1.2:r,sin,cos)))
       clear.add(key(x,z,k));
   }
   return ({x,z,k})=>clear.has(key(x,z,k));

@@ -12,7 +12,7 @@ import {courtSigns,courtPoles} from '../cuiyi-signs.js';
 import {nineProfile} from '../luyi-nine.js';
 import {firstCourt,pairWalk} from '../luyi-one.js';
 import {tenthCourt,tenthGardens} from '../luyi-courts.js';
-import {westEnds} from '../luyi-west.js';
+import {luyiFoot,westEnds} from '../luyi-west.js';
 import {westWall} from '../luyi-west-plan.js';
 import {qingluPlan} from '../qinglu-elevation.js';
 
@@ -113,6 +113,17 @@ test('seventy-two lights and nine complete screens face the avenue inside the tw
     for(const i of [-1,1])for(const j of [-1,1])
       assert.ok(bounds.every(p=>W.inside(p,x+i*r,z+j*r)));
   }
+});
+
+test('the lawn opens to the shelter and stops short of the seats and gardens',()=>{
+  const {solids}=details();
+  for(let x=-109.5;x< -79.2;x+=.17){
+    assert.ok(luyiFoot(x,33.9));
+    for(const [X,Z,w,d] of solids)
+      assert.ok(Math.abs(x-X)>w/2+.46||Math.abs(33.9-Z)>d/2+.46);
+  }
+  for(const p of [[-77.84,32.99],[-89.84,29.83],[-85.17,31.06],[-104,36],[-71,34]])
+    assert.ok(!luyiFoot(...p));
 });
 
 test('the paired seats, tall palms and low walls leave every gate and parked car clear',()=>{

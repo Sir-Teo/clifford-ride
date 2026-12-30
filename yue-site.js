@@ -174,7 +174,7 @@ export function yueView(metres,remaining){
 // Set the entrance just above its uphill corner. A straight line to
 // the kerb spreads the drop across the whole path. Raise individual
 // landings only where the ground would otherwise break through.
-export function yueApproach(s,ground){
+export function yueApproach(s,ground,walls){
   const {depth,entry:t,base,sill}=s,b=depth/2;
   const width=1.37,offset=s.walkHeight??(s.drive===3?.096:.15);
   const grade=(u,v)=>ground(...yuePoint(s,u*t,v*t))+offset-base;
@@ -191,6 +191,20 @@ export function yueApproach(s,ground){
     const steps=Math.abs(dy)>.106*run?Math.ceil(Math.abs(dy)/.17):0;
     flights.push({v,V,h,Y,run,dy,steps});
     v=V;h=Y;
+  }
+  // Both renderers use the same steps. A single straight collision edge
+  // per continuous handrail keeps walkers from climbing through its side.
+  if(walls){
+    let start;
+    for(let i=0;i<n;i++){
+      const f=flights[i];
+      if(!f.steps)continue;
+      start??=f.v;
+      if(flights[i+1]?.steps)continue;
+      for(const u of [-width,width])
+        walls.push([...yuePoint(s,u,start*t),...yuePoint(s,u,f.V*t)]);
+      start=undefined;
+    }
   }
   return {width,grade,edge,flights,y0,end,h};
 }
