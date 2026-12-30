@@ -16,6 +16,11 @@ test('the four open Watermark leaves and raised barriers clear both entrance dri
   assert.equal(faces.filter(([m])=>m==='haiqingScroll').length,4);
   assert.equal(Object.keys(mats).length,1);
   assert.equal(walls.length,13);
+  for(const colour of ['#304746','#768078','#848881']){
+    const panes=faces.filter(([m,,,,,,c])=>m==='white'&&c===colour);
+    assert.equal(panes.length,2);
+    assert.deepEqual(panes.map(f=>f[5][0]),[-1,1]);
+  }
   assert.equal(boxes.filter(([,x,,,w])=>x===-710.21&&w===.408).length,3);
   assert.equal(faces.filter(([m])=>m==='hedge').length,14);
   const tracks=faces.filter(([m,,,,,,c])=>m==='plain'&&c==='#4d4842');

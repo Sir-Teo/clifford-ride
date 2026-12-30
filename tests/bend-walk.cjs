@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
   const trips=await p.evaluate(async()=>{
-    const {courtTurns,sharedRows,streetRuns}=await import('./court-walk.js');
+    const {courtTurns,sharedRows,streetRuns,fixedSide}=await import('./court-walk.js');
     const {rowTurns,avenueTurns,ovalTurns,qingyiTurns}=await import('./lane498-walk.js');
     const {roads,at}=await import('./world.js');
     const {life,blocked,clearFoot,render,R}=ride;
@@ -17,7 +17,7 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
       [474,6.2,484,[1]],[474,484,848.8,[1]],[567,18.2,618.8],
       [649,94.2,900,[1]],[649,900,1705.8,[1]],[224,6.2,820,[1]],[224,820,1639.8,[1]],
       [688,1,321,[1]],[688,1,302.9,[-1]],[68,5,230],[90,5,131],[77,2,223],[78,3,115],[92,3,45],
-      ...Object.entries(streetRuns).flatMap(([i,runs])=>runs.map(([a,b])=>[+i,a+.2,b-.2])),
+      ...Object.entries(streetRuns).flatMap(([i,runs])=>runs.map(([a,b])=>[+i,a+.2,b-.2,fixedSide[i]?[fixedSide[i]]:undefined])),
       ...sharedRows.flatMap(({start,end,side},i)=>[[i,start+.2,end-.2,[side]]]),
       [447,5,106],[574,5,119],[573,3,208],[479,5,49],[617,3,35],[618,4,36],
       [21,4,107,[-1]],[619,2,106,[1]],
@@ -106,6 +106,6 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
     if(R.getContext().getError())throw Error('WebGL');
     return runs;
   });
-  assert.equal(trips.length,2060);
+  assert.equal(trips.length,2126);
   console.log(q,trips.length,trips.reduce((a,b)=>a+b,0));
 }],false);

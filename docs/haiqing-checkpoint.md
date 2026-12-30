@@ -36,3 +36,9 @@ The new fixtures and hedge use the existing materials, with an upper bound of 30
 The grille still uses one texture. Flat glazing, mullions and boom decals bring the whole checkpoint from 1,036 to 916 triangles including the lanterns. The source module grew by 599 bytes under gzip. At 960 × 540 the east window view held at 714 calls while the frame dropped from 3,513,990 to 3,484,363 triangles. This includes concurrent neighbourhood changes and moving objects.
 
 The [walk](../tests/haiqing-checkpoint-walk.cjs) enters via 454, follows the northern arc of the fountain on 455 and returns along 456. Desktop Chromium and compact touch WebKit both reached 84.14 m on the same character, with a maximum height change of 2.03 cm per step and no WebGL errors.
+
+## Walking between the gate, the ring and 绿怡路
+
+In the [lower window tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705031002297829B&from=PC), the two sliders overlap under the fixed transom. The shadowed fitting is visible on the frame and a second plate sits on the stone post. The [tile to the left](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800011705031002297829B&from=PC) places the black wave of the gate in front of the return wall. Both are from 3 May 2017. The two sides share estimated trim dimensions. The glass now uses a flat backing. Its hidden faces paid for the trim, with no change in calls or triangles at the east window.
+
+The two outside walks meet the fountain at 26.827 and 10.790 m around the road survey. The east walk meets 绿怡路 at 14.725 m. The [continuous walk](../tests/haiqing-fountain-link.cjs) traverses all three turns over 115.23–115.33 m. The original [drive check](../tests/haiqing-bays.cjs) covers 32 parking departures in each profile.

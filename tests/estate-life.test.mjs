@@ -161,3 +161,17 @@ test('the daytime pool walker passes the entry and stays on the paving through b
     }
   }
 });
+
+test('a nearby street outside the estate cannot supply local walkers or riders',()=>{
+  const road={i:17,len:60,c:5,w:8,s:1};
+  const world={
+    D:{estate:[[[10,10],[110,10],[110,110],[10,110]]]},
+    inside:W.inside,pts:p=>p,roads:[road],at:(_,d)=>[d+20,0,1,0]
+  };
+  const life=makeLife({W:world,S:new T.Scene(),veh:[],compact:true,touch:true,
+    surf:()=>0,blocked:()=>false,advance:()=>{throw Error('exterior road selected')},
+    scoot:{scoot:[new T.BufferGeometry()],scootM:new T.MeshBasicMaterial()}});
+  life.update(.05,45,20,true,99,null);
+  assert.ok(life.people.some(o=>o.rider)&&life.people.some(o=>o.chat));
+  assert.ok(life.people.every(o=>o.r==null));
+});

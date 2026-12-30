@@ -39,7 +39,6 @@ export const hillWalk=(d,dir)=>insidePoint(route,(d-35)*scale,dir);
 
 const through=lane(5.4),lamp=lane(5.04),gate=lane(5.94);
 export function northernWalk(d,side){
-  if(d<20)return;
   if(d<26)return gate;
   if(d<29)return lane(5.94-.18*(d-26));
   const gap=Math.abs(d-(side<0?437.5:387.2));
@@ -77,6 +76,12 @@ const westFuhua=[[376,380,lane(5.47)],[539,543,lane(4.98)]];
 const eastFuhua=[[376,380,lane(6.46)],[710,713,lane(6.11)],[744,748,lane(5.53)]];
 export function cquWalk(i,d,side){
   if(i>=694&&i<=697)return side>0?shared:verge;
+  // Thread the last gap between the opposing obstructions before the turn.
+  if(i===9&&side<0&&d>=955){
+    if(d<958)return lane(5.4-(d-955)*.2);
+    if(d<=961)return lane(4.8);
+    if(d<964)return lane(4.8+(d-961)*.2);
+  }
   if(d<(i===9?12:side<0?83:0)||d>(i===9?957:966))return;
   // First Street meets the avenue just before the northern parking row.
   if(i===230&&d>952)return d>=956?through:lane(5.7-(d-952)*.075);

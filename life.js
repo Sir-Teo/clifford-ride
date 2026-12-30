@@ -2,7 +2,7 @@ import {shanLoopWalk,onShanLoop} from './shan-loop-walk.js';
 import {outerRoad,outerWalk,onOuterWalk,fountainLane} from './outer-walk.js';
 import {fuyiWalk,onFuyiWalk} from './fuyi-walk.js';
 import {courtLink,linkPoint} from './court-link.js';
-import {courtWalk,sharedRows,streetRuns} from './court-walk.js';
+import {courtWalk,fixedSide,fittedLanes,sharedRows,streetRuns} from './court-walk.js';
 import {lane498Walk,rowWalk,rowSide} from './lane498-walk.js';
 import {bendWalk,advanceBend,gardenLane} from './bend-walk.js';
 import {lakeWestApproach} from './lake-west-approach.js';
@@ -110,7 +110,7 @@ function uploadPeople(attr,count){
 
 function distanceSq(dx,dz){return dx*dx+dz*dz}
 
-export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,dodge,surf,veh,blocked,scoot,lift=()=>0,gates=[],sites=new Map()}){
+export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,dodge,surf,veh,blocked,clearFoot,scoot,lift=()=>0,gates=[],sites=new Map()}){
   const view=camera&&sunDirection?new T.Frustum():null;
   const projection=new T.Matrix4(),bounds=new T.Sphere();
   const junction=W.fuhuaJunction;
@@ -157,7 +157,14 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     mesh.count=0;
     S.add(mesh);
   }
-  const walk=q=>!q.ramp&&q.c>=2&&q.c<=9&&q.len>10,roll=q=>!q.ramp&&q.c>=3&&q.c<=7&&q.len>12,PT=[];for(const q of W.roads)if(walk(q))for(let d=6;d<q.len-3;d+=14){const a=W.at(q,d);if(!blocked(a[0],a[1]))PT.push([a[0],a[1],q,d])}
+  const perimeter=W.D?.estate?.[0]&&W.pts(W.D.estate[0]);
+  const walk=q=>!q.ramp&&q.c>=2&&q.c<=9&&q.len>10,roll=q=>!q.ramp&&q.c>=3&&q.c<=7&&q.len>12,PT=[];
+  // The survey extends into neighbouring parcels. Filter once, before
+  // drawing nearby spawn locations from the shared pool.
+  for(const q of W.roads)if(walk(q))for(let d=6;d<q.len-3;d+=14){
+    const [x,z]=W.at(q,d);
+    if(!blocked(x,z)&&(!perimeter||W.inside(perimeter,x,z)))PT.push([x,z,q,d]);
+  }
   const all=[];for(let i=0;i<TOT;i++){const rider=i>=NP,w=r()<.5?1:0,kid=!rider&&r()<.12;all.push({i,rider,w,s:kid?.66+r()*.12:w?.93+r()*.05:.98+r()*.07,chat:!rider&&i%7<2,top:kc(TOP[r()*TOP.length|0]),bot:kc((w?SK:BOT)[r()*(w?SK:BOT).length|0]),hair:kc(rider&&r()<.8?PAINT[r()*8|0]:HR[r()*HR.length|0]),sp:rider?4.6+r()*2.2:.95+r()*.5,side:r()<.5?1:-1,ph:r()*50,el:r()<.3?1.5:0,road:null});if(rider){
       const o=all[i];
       o.paint=new T.Color(PAINT[r()*8|0]);
@@ -361,6 +368,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
           if(o.x==null||o.chat||o.d<235)o.side=1;
           else o.dir=1;
         }
+        if(fixedSide[id])o.side=fixedSide[id];
         if(id===21)o.side=-1;
         if(id===688&&o.d>303||id===230&&o.d<83)o.side=1;
         if(sharedRows[id])o.side=sharedRows[id].side;
@@ -445,10 +453,22 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         // Turn a pair slightly across the pavement so they face one
         // another without lining up exactly along the rider’s sightline.
         const v=o.i%7?1:-1,offset=inner?.025:footway?footway.turn:o.wall?0:.16;
-        X+=v*(tx*.42-tz*offset);
-        Z+=v*(tz*.42+tx*offset);
+        const dx=tx*.42-tz*offset,dz=tz*.42+tx*offset;
+        // On an unfitted pavement, test both feet of the conversation
+        // together. Move the midpoint only on arrival, keeping the pair
+        // aligned and leaving at least 60 cm to the traffic edge.
+        if(o.x==null&&!footway&&!lane&&!o.wall&&o.r.s&&clearFoot){
+          const free=(x,z)=>!blocked(x,z)&&clearFoot(x,z,.39);
+          if(!free(X+dx,Z+dz)||!free(X-dx,Z-dz)){
+            for(const step of [.35,.65,.85]){
+              const x=X+tz*sd*step,z=Z-tx*sd*step;
+              if(free(x+dx,z+dz)&&free(x-dx,z-dz)){X=x;Z=z;break}
+            }
+          }
+        }
+        X+=v*dx;Z+=v*dz;
         o.h=Math.atan2(tx*.42-tz*offset,tz*.42+tx*offset)+(v>0?PI:0);
-      }else if(o.rider||!o.r.s||link)[X,Z]=dodge(X,Z,tx,tz,a[0],a[1],o.rider?1.75:1.5,6.5,!!link||(o.r.i===12||o.r.i===13||o.r.i===474)&&!o.rider);
+      }else if(o.rider||!o.r.s||link)[X,Z]=dodge(X,Z,tx,tz,a[0],a[1],o.rider?1.75:1.5,6.5,!!link||!o.rider&&(!!fittedLanes[o.r.i]||o.r.i===12||o.r.i===13||o.r.i===474));
       if(terminal&&!o.rider&&!o.cross){
         const shift=stationWalk(o.r.i,X,Z);
         X-=a[3]*shift;Z+=a[2]*shift;
@@ -462,8 +482,28 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         const dz=o.z-u.z,d=dx*dx+dz*dz;
         if(d<.5&&d>1e-6){const e=Math.sqrt(d),k=(.7-e)*Math.min(1,dt*5)/e;o.x+=dx*k;o.z+=dz*k}
       }
-      // step aside for the rider
-      if(!o.rider){const dx=o.x-x,dz=o.z-z,d=Math.hypot(dx,dz);o.out=(o.out||0)+((d<7&&!o.r.s?.55:0)-(o.out||0))*Math.min(1,dt*3);if(d<.7){o.x+=dx/(d||1)*(.7-d);o.z+=dz/(d||1)*(.7-d)}}
+      // Keep the sidestep clear of shelters and kerb furniture. When the
+      // direct push is blocked, slip along the pavement instead.
+      if(!o.rider){
+        const dx=o.x-x,dz=o.z-z,d2=distanceSq(dx,dz);
+        o.out=(o.out||0)+((d2<49&&!o.r.s?.55:0)-(o.out||0))*Math.min(1,dt*3);
+        if(d2<.49){
+          const k=.7/(Math.sqrt(d2)||1);
+          let a=x+dx*k,b=z+dz*k;
+          if(clearFoot&&(d2===0||blocked(a,b)||!clearFoot(a,b,.32))){
+            const lateral=dx*tz-dz*tx;
+            const along=Math.sqrt(Math.max(0,.49-lateral*lateral));
+            const sign=dx*tx+dz*tz<0?-1:1;
+            for(const dir of [sign,-sign]){
+              a=x+tz*lateral+dir*tx*along;
+              b=z-tx*lateral+dir*tz*along;
+              if(!blocked(a,b)&&clearFoot(a,b,.32))break;
+              a=o.x;b=o.z;
+            }
+          }
+          o.x=a;o.z=b;
+        }
+      }
       const px=o.x,pz=o.z,k=o.chat?0:1-Math.exp(-dt*(o.rider?4:2.6)),lx=X-o.x,lz=Z-o.z,lag=Math.hypot(lx,lz),cap=(o.rider?8:2)*dt,f=lag?Math.min(k,cap/lag):0;o.x+=lx*f;o.z+=lz*f;if(!o.rider&&blocked(o.x,o.z)){const e=Math.min(1,dt*3);o.x+=(a[0]-o.x)*e;o.z+=(a[1]-o.z)*e;o.wall=1}if(lag>9){zebras.release(o);o.r=null;o.x=null;continue}
       const oldHeading=o.h,gx=o.x-px,gz=o.z-pz,g=Math.hypot(gx,gz);if(!o.chat&&g>.1*dt&&(!o.cross||o.cross.started)){const t=Math.atan2(gx,gz);o.h+=Math.atan2(Math.sin(t-o.h),Math.cos(t-o.h))*Math.min(1,dt*(o.rider?5:4))}
       const am=o.chat?0:Math.min(1,g/dt/.9||0);

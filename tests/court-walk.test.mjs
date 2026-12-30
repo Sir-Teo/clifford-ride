@@ -5,6 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
+import {fountainLane} from '../outer-walk.js';
 import {courtTurns,courtWalk,streetRuns} from '../court-walk.js';
 import {advanceBend} from '../bend-walk.js';
 import {entryLane} from '../qingyi-entry.js';
@@ -27,6 +28,7 @@ const estate=W.pts(data.estate[0]);
 
 function position(i,d,side){
   const r=W.roads[i];
+  if(i===455)return fountainLane(W.at(r,d),1);
   if(i===78)return eastArmLane(r,d,1,side,true).slice(0,2);
   if(i===479)return entryLane(r,d,1,side,true).slice(0,2);
   const [x,z,u,v]=W.at(r,d);
@@ -55,9 +57,9 @@ for(const i of [68,90,447,574])test('road '+i+' wraps only along its own edge',(
   }
 });
 
-test('all 353 approaches match the actual walking line and preserve crossing plans',()=>{
-  assert.equal(courtTurns.length,353);
-  assert.equal(new Set(courtTurns.map(([i,d,,,,,side=1])=>[i,d,side].join())).size,353);
+test('all 356 approaches match the actual walking line and preserve crossing plans',()=>{
+  assert.equal(courtTurns.length,356);
+  assert.equal(new Set(courtTurns.map(([i,d,,,,,side=1])=>[i,d,side].join())).size,356);
   for(const [i,d,j,t,out,edge,side=1] of courtTurns){
     const [x,z]=position(i,d,side),[X,Z]=position(j,t,edge);
     assert.ok(Math.hypot(x-X,z-Z)<.02,[i,j,edge,x-X,z-Z].join());
@@ -133,7 +135,7 @@ test('each split street approach reaches its own pavement or turns back without 
       runs++;
     }
   }
-  assert.equal(runs,332);
+  assert.equal(runs,372);
 });
 test('terrace walking runs and paired visitors keep both feet inside Clifford',()=>{
   for(const [id,parts] of Object.entries(streetRuns)){

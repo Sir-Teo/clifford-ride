@@ -1067,3 +1067,9 @@ At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obs
 
 * The [山泉居 loop](shan-loop.md) links the gate approach to both ends of the hill road. The [迎风阁 covers](breeze-fire.md#covers-before-the-yellow-box) add one draw call in each profile. The garden paths use 112 fewer triangles. The packed app grew by 817 gzip bytes from 875c68a.
 * The [boundary pass](estate-pavements.md#qifu-115-at-the-perimeter-and-山泉居) reduced exterior placements from 46 to zero in the ordinary pedestrian screen. Each browser passed 2,060 moving trips. Check the remaining 78 obstruction flags starting at road 22, 倚湖街 and the four lanes near the fountain and western exit.
+
+## 海晴居 turns, western drives and paired visitors
+
+* Three [new turns](haiqing-checkpoint.md#walking-between-the-gate-the-ring-and-绿怡路) connect both outer walking lines to the fountain and the east one to 绿怡路. The checkpoint camera stayed at 509 calls and 1,923,503 triangles on desktop and 267 calls and 528,701 triangles on mobile. The packed app grew by 1,101 gzip bytes from 7596f67.
+* The [clearance checks](estate-pavements.md#qifu-116-across-the-remaining-approaches) report zero flags for ordinary and paired placements in both browsers. Each browser also ran 2,126 moving trips, the [western and hospital walks](../tests/west-lanes-walk.cjs), the [lake and plaza walks](../tests/lake-lanes-walk.cjs) and 32 海晴居 parking departures.
+* Next revisit the [ten potential 福怡路 turns](estate-pavements.md#side-streets-to-verify). Verify the median and crossing approach for each side before letting pedestrians use them. Check the side junctions at 449 and 725 for vertical steps.

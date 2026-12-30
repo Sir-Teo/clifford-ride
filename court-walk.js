@@ -1,9 +1,15 @@
+import {cuiyiBypass} from './cuiyi-bypass.js';
+import {lakeLane,lakeRuns} from './lake-lanes.js';
+import {westLane,westRuns} from './west-lanes.js';
 import {terraceTurns,terraceRuns} from './fuhua-turns.js';
 import {pavementProfile} from './pavement-profile.js';
 
 // The Qingyi booth uses its own curved entryLane. The opposite end of
 // 479 meets the roundabout on that same curve, not the vehicle line.
 export const courtTurns=[
+  // Both Watermark walks meet the outside of the fountain ring.
+  [455,26.827,454,43.104,-1,1],[455,10.79,456,2.202,1,1],
+  [6,14.725,456,37.441,-1,1],
   // The north walk on 湖景一街 links the two long approaches at the south end.
   [622,24.23,647,5.01,1,1,-1],[647,233.93,17,5.53,1,1],
   [68,216.683,573,211.307,-1,-1],[68,2.41,573,211.287,-1,1],
@@ -120,7 +126,10 @@ export const cuihuRuns={
 courtTurns.push(...terraceTurns);
 // Only the stretches inside the estate are open to local pedestrians.
 // The narrow footpaths leave and re-enter it between their two runs.
+export const fixedSide={454:1,456:1,610:1,624:-1,538:-1};
+export const fittedLanes={...westRuns,...lakeRuns};
 export const streetRuns={
+  454:[[5,43.104]],456:[[2.202,37.441]],...fittedLanes,
   242:[[6,12.5]],280:[[11.5,33]],286:[[5,66.8]],320:[[5,48.2]],321:[[25.8,54.5]],
   449:[[12,26.5]],450:[[5,33]],536:[[11.3,30.5]],725:[[12.8,30]],
   801:[[2,13.5],[36,62]],803:[[2,11.8],[27,47]],
@@ -134,7 +143,9 @@ const edge={offset:2.6,turn:.025,mix:1},inset={...edge,offset:2.15};
 const shelter=pavementProfile([[35,2.6],[40,2.15]],.025);
 export function courtWalk(i,d,side){
   if(i===280||i===286||i===320||i===321)return hospital;
-  if(i===242||i===449||i===450||i===536||i===725)return verge;
+  if(i===576)return cuiyiBypass(d,side);
+  if(fittedLanes[i])return westLane(i,d,side)||lakeLane(i,d,side);
+  if(i===454||i===456||i===242||i===449||i===450||i===536||i===725)return verge;
   if(i===801||i===803)return trail;
   if(i===92)return side>0?shelter(d):edge;
   if(i>=586&&i<=599){

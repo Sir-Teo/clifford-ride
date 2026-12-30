@@ -113,3 +113,20 @@ Both browsers returned identical results from 299,490 placements on 295 roads. A
 * On 449 the motor routing graph could divert pedestrians to 561 or 435 before their turnaround. Fitted spurs without pedestrian links now follow their own line past these nodes. The 7.94 cm maximum planar step excludes vertical motion. Roads 449 and 725 still have kerb height changes of about 16.5 cm at the side junctions.
 
 Remaining road IDs by obstruction count are 22 and 624 (10 each), 48, 456, 476 and 477 (8 each), 454 (6), 331, 538 and 630 (4 each), 8, 9, 576 and 610 (2 each).
+
+## Qifu 116 across the remaining approaches
+
+The [western lanes](west-lanes.md), [lake and plaza lanes](lake-lanes.md), [four pinch points](approach-pairs.md) and [海晴居 entrance](haiqing-checkpoint.md#walking-between-the-gate-the-ring-and-绿怡路) account for the 14 roads flagged in Qifu 115. The revised walking intervals reduce the screen by 12 samples. The ordinary screen now covers 299,478 placements on 295 roads. It tests centres inside Clifford and cannot tell whether the original spawn pool contained other centres.
+
+The additional pair check uses the same 6 m start and 14 m pitch as the neighbourhood spawn pool on roads with pavements. A separate [pool test](../tests/estate-life.test.mjs) puts an outside road within spawning distance. The pool now rejects centres outside the polygon before selecting nearby walkers or scooters. At the hospital and on ring 240, a conversation could put one member against street furniture. At initial placement both members now check the same candidate midpoints, moving together where necessary. A nearby rider can prompt a sidestep along the kerb if a direct push would enter the shelter.
+
+Run the following against a local source server. Each command saves its report before failing on a clearance, boundary or placement error.
+
+```sh
+node tools/estate-pavements.cjs ordinary.json --check
+WEBKIT=1 node tools/estate-pavements.cjs compact.json --check
+node tools/estate-pavements.cjs pairs.json --pairs --check
+WEBKIT=1 node tools/estate-pavements.cjs pairs-compact.json --pairs --check
+```
+
+The ordinary and paired screens returned zero flags in each profile. The paired screen checked 16,256 placements on 66 roads. The screens test model positions from rest. They do not certify unrestricted movement, moving traffic encounters, every intermediate point, or real-world pedestrian access.

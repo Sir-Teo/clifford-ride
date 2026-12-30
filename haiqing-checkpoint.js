@@ -62,12 +62,18 @@ export function haiqingCheckpoint(kit){
   for(const side of [-1,1]){
     // Windows on the drives. The glass door faces the fountain.
     const pane=(y,w,h,d,c)=>block(side*1.083,y,0,d,h,w,c,'white');
-    pane(.77,1.72,1.62,.06,'#b3b4a9');
-    const glass=(y,w,h,x,c)=>{
-      const pt=(z,v)=>[X+x*side,H+v,Z+z];
+    const glass=(y,w,h,x,c,shift=0)=>{
+      const pt=(z,v)=>[X+x*side,H+v,Z+z+shift];
       face('white',pt(-w/2,y),pt(w/2,y),pt(w/2,y+h),pt(-w/2,y+h),[side,0,0],c);
     };
+    // The dark lower sliders overlap under the fixed transom. Keep the
+    // backing flat against the booth and reuse its hidden faces for trim.
+    glass(.77,1.72,1.62,1.113,'#b3b4a9');
     glass(.85,1.59,1.46,1.12,'#233b3a');
+    glass(.85,.77,.95,1.124,'#304746',-.4);
+    glass(.85,.019,.95,1.133,'#768078',-.036);
+    glass(1.09,.048,.119,1.138,ink,-.676);
+    glass(.828,1.62,.024,1.14,'#848881');
     pane(.75,1.94,.105,.26,ivory);
     pane(2.35,1.94,.12,.28,ivory);
     glass(1.8,1.69,.062,1.136,ivory);
@@ -101,6 +107,8 @@ export function haiqingCheckpoint(kit){
       if(offset===1.51){
         box('metal',x,y+2.101,z-.301,.039,.029,.151,ink);
         lantern(face,x,y,z);
+        const hinge=(u,v)=>[x+side*.218,y+v,z+u];
+        face('metal',hinge(.11,2.27),hinge(.19,2.27),hinge(.19,2.49),hinge(.11,2.49),[side,0,0],ink);
       }
       for(const v of [z+.18,z+3.61])box('metal',x,y+.12,v,.046,2.51,.045,gold);
       const pt=(v,h)=>[x,y+h,z+v];
