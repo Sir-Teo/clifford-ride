@@ -100,7 +100,9 @@ function reducedSite(e){
       // The two-tone play court and striped gate apron share one sheet.
       const school=x===683&&z===689&&X===731&&Z===743;
       const track=x===-1452&&z===-5&&X===-1335&&Z===163;
-      const density=Math.min(px,school?11:track?4.5:px>=20&&area<1300?13:area>3500?1.5:area>600?3:5);
+      // Four samples across a 1.21 m lane keep the west finish visible.
+      const estatesTrack=x===-597&&z===-110&&X===-505&&Z===60;
+      const density=Math.min(px,school?11:track?4.5:estatesTrack?3.5:px>=20&&area<1300?13:area>3500?1.5:area>600?3:5);
       return e.patch(x,z,X,Z,density,...args);
     }
   };

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import raw from '../data/world.json' with {type:'json'};
 import {amenityRoofs,amenityRings,trackRooms} from '../estate-annexes.js';
-import {trackEdge,serviceApron} from '../estates-track.js';
+import {trackEdge,serviceApron,sprintLanes} from '../estates-track.js';
 import {estatesMap,estatesLift,estatesBlocked} from '../estates-school.js';
 
 W.setData(raw);W.prepRoads();
@@ -57,4 +57,25 @@ test('field corners share the existing material buffers and stay within 5k trian
     assert.ok(b.I.subarray(0,b.ni).every(i=>i<b.nv));
   }
   assert.ok(triangles>0&&triangles<5000,String(triangles));
+});
+
+test('straight lanes join the tangents and meet a single six-lane finish',()=>{
+  const paint=[],labels=[],dash=[];
+  sprintLanes({stroke(){},setLineDash:d=>dash.push(d),
+    fillRect:(...r)=>paint.push(r),fillText:(...t)=>labels.push(t)});
+  const lines=paint.filter(([,,w])=>w<.1);
+  for(const z of [46,124]){
+    const joins=lines.filter(([,y,,h])=>y===z||y+h===z).map(([x,,w])=>x+w/2);
+    assert.equal(joins.length,14);
+    for(let i=0;i<=6;i++){
+      const x=.7+1.21*i;
+      for(const u of [x,92-x])assert.ok(joins.some(v=>Math.abs(v-u)<1e-6));
+    }
+  }
+  const bars=paint.filter(([,,w])=>w>7);
+  assert.equal(bars.length,2);
+  assert.equal(bars[1][1]-bars[0][1],100);
+  assert.deepEqual(labels.map(([n])=>n),['6','5','4','3','2','1']);
+  assert.ok(labels.every(([,x,z])=>x>.7&&x<7.96&&z>122&&z<124));
+  assert.deepEqual(dash.at(-1),[]);
 });

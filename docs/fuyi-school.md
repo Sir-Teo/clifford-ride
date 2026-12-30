@@ -74,3 +74,13 @@ The [extended walk](../tests/fuyi-school.cjs) covers both panel groups, crosses 
 The same flower runs now use two overlapping patches per bloom. This took the planting from 259 to 200 quads, saving 118 triangles. The module grew by 86 bytes under gzip. Both crossings and boarding gaps remained open over the 570.54 m walk on desktop Chromium and compact touch WebKit. Maximum step height was 9.12 cm with no WebGL errors.
 
 An initial five-tick comparison varied by 18 draw calls in the first view. Repeating the same sequence with 60 simulation ticks per pose at 960 × 540 in full Chromium held the three views at 735, 607 and 720 draw calls. With shadows refreshed, the view of both flags fell from 3,274,527 to 3,274,291 triangles, the lane lost 222 triangles and the original track view lost 236.
+
+## Beside the red rail end
+
+From [the crossing](../index.html#survey/-478/77/273/0/49/1.69) look just left of the 5,6 sign. [Walk up to the bicycle](../index.html#survey/-496.65/71.8/270/-10/52/1.37) and follow the silver rails under the roof.
+
+The undated third photo in the four-image Wonderland set shows a bicycle between the parked SUV and the queue. Three large crowns frame the shelter against the white classrooms. [The May 2017 angle](https://map.baidu.com/@12615999.46,2611266.72,19z#panoid=09004800011705030958242819B&panotype=street&heading=318&pitch=-5) gives the corner and track alignment. Bicycle colour, lean, exact position and tree spacing are estimates. The model keeps the queue accessible at both breaks. The photo shows a moment in traffic so the yellow road markings remain clear of permanently parked cars. The small line of text under each flag number remains unresolved.
+
+The tread now wraps continuously around each wheel with 24 segments. A single silver strip joins its inner edge. Both sides of the metal material are visible, so each spoke needs only one face. The regular bicycle fell from 932 to 668 triangles and the basket version from 1,136 to 872. Eight bicycles on this walk now total 5,344 triangles, down from 6,524 for seven. The three extra trees use existing instanced foliage.
+
+The [570.54 m walk](../tests/fuyi-school.cjs) still passes between the bicycle and rail, uses both boarding gaps, visits both ends of the crossing and returns from the bicycle court. The largest step was 9.12 cm on both Chromium and touch WebKit.

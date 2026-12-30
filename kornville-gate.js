@@ -6,20 +6,26 @@ import {northEnd,broadLeaves} from './kornville-north.js';
 import {terraceLift} from './kornville-terrace.js';
 import {border} from './huoli-greens.js';
 
-const X=-504.32,Z=425.1,gate=2.52,first=-514.19,last=-500.54;
-const slot=(last-X)/9;
+const X=-504.32,Z=425.1,gate=2.52,first=-514.19,last=-501.11;
+const slot=(last-X)/9,slabWidth=.31,coverX=-501.56;
 const apron=x=>.144-Math.max(0,x+512)*.0134;
+// Grass meets the back of the raised pavement on 649. Leave both the
+// traffic kerb and the shoulder alone. Fold the ends back to terrain.
+const lip=-500.42,north=423,south=426.7;
+const bank=(x,z)=>.26*Math.max(0,Math.min((x-last)/(lip-last),z-north+1,south+1-z));
 export function sideGateLift(x,z){
   if(z<=393.3)return terraceLift(x,z);
-  if(x<first||x>last||Math.abs(z-Z)>1.91)return 0;
+  if(x<first||x>lip)return 0;
+  if(x>=last)return bank(x,z);
+  if(Math.abs(z-Z)>1.91)return 0;
   if(x<=X)return apron(x);
-  if(Math.abs((x-X)%slot-slot/2)<.164&&Math.abs(z-Z+.713)<.311)return .036;
-  const r=Math.hypot(x+501.056,z-Z-.173);
+  if(Math.abs((x-X)%slot-slot/2)<slabWidth/2&&Math.abs(z-Z+.713)<.311)return .036;
+  const r=Math.hypot(x-coverX,z-Z-.173);
   if(r<.352)return r<.311?.04:.034;
   return 0;
 }
 
-function drive({buf,lin,ground,box,cyl}){
+function drive({buf,lin,ground,box,cyl,D}){
   const b=buf('pave',X,Z),stone=lin('#afa79b'),edge=lin('#c3beac');
   const slab=(x,v,h=0)=>[x,ground(x,Z+v)+apron(x)-h,Z+v];
   const panel=(q,n,c)=>b.quad(...q,n,q.map(([u,,v])=>[u*.38,v*.38]),c);
@@ -32,12 +38,21 @@ function drive({buf,lin,ground,box,cyl}){
   }
   for(let i=0;i<9;i++){
     const x=X+(i+.5)*slot,z=Z-.713;
-    box('plain',x,ground(x,z)-.064,z,.328,.1,.622,i%3?'#aea697':'#b7b09d');
+    box('plain',x,ground(x,z)-.064,z,slabWidth,.1,.622,i%3?'#aea697':'#b7b09d');
   }
-  const x=-501.056,z=Z+.173,y=ground(x,z);
+  const x=coverX,z=Z+.173,y=ground(x,z);
   cyl('metal',x,y-.061,z,.352,.095,'#71685b',20);
   cyl('metal',x,y+.034,z,.311,.006,'#524c45',20);
   for(const s of [-1,1])box('metal',x,y+.04,z+s*.207,.103,.009,.033,'#312e28');
+  // Sample the same grass and canopy shadows as the adjoining terrain.
+  const grass=buf('terrain',last,Z),[x0,x1,z0,z1]=D.box;
+  const pt=(u,v)=>[u,ground(u,v)+bank(u,v),v];
+  // The first-to-third diagonal is the crease on each tapered end.
+  for(const [a,r] of [[north-1,north],[north,424],[424,426],[426,south],[south,south+1]]){
+    const p=[pt(last,a),pt(last,r),pt(lip,r),pt(lip,a)];
+    if(a===south)p.push(p.shift());
+    grass.quad(...p,[-.35,.936,0],p.map(([u,,v])=>[(u-x0)/(x1-x0),1-(v-z0)/(z1-z0)]),[1,1,1]);
+  }
 }
 
 export function gardenGate({box,solid,ground,buf,lin},X,Z,gate,lift,plain=false){

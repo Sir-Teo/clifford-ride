@@ -11,7 +11,8 @@ import {parkingHeights} from '../parking-pose.js';
 import {schoolStripe,westStripe} from '../fuyi-crossings.js';
 import {schoolFurniture,schoolPlan,schoolLift} from '../fuyi-school.js';
 import {trackStop} from '../fuyi-track-stop.js';
-import {estatesBlocked} from '../estates-school.js';
+import {bicycle} from '../cuiyi-south-details.js';
+import {estatesBlocked,estatesMap} from '../estates-school.js';
 
 W.setData(data);
 W.prepRoads();
@@ -61,6 +62,12 @@ test('parked cars, green signposts, camera mast and lamp stay outside the moving
     box(){},cyl(){},V:(...p)=>p,beam(){}});
   assert.equal(signs.length,5);
   const bicycles=posts.splice(posts.findIndex(([x])=>x < -620),7);
+  const [bike]=posts.splice(posts.findIndex(([x,z])=>x===-499.46&&z===72.04),1);
+  assert.deepEqual(bike,[-499.46,72.04,1.75,.32,-Math.PI/2]);
+  for(const u of [-.88,0,.88]){
+    assert.equal(roadLift(roadH,bike[0],bike[1]+u,W.roadY),.26);
+    assert.ok(bike[0]+bike[3]/2< -498.79-.45);
+  }
   assert.equal(posts.length,11);
   for(const [x,z,w,d,angle] of bicycles){
     assert.equal(w,1.75);
@@ -274,4 +281,34 @@ test('the full trackside walk clears all visible planting and meets both 绿怡�
     assert.equal(prev,.26);
   }
   assert.equal(schoolLift(-649.5,67.99),0);
+});
+
+test('Photo 3 shade runs behind the queue without planting the track or walking strip',()=>{
+  const row=estatesMap.trees.filter(t=>t.k===0&&t.x> -509&&t.x< -500&&t.z>56&&t.z<68);
+  assert.equal(row.length,3);
+  for(const t of row){
+    assert.ok(t.x> -505||t.z>60);
+    assert.ok(t.s>1&&Number.isFinite(t.azimuth+t.stretch)&&t.c.length===3);
+  }
+});
+
+test('both bicycle variants have joined treads with ground contact under each axle',()=>{
+  for(const shared of [true,false]){
+    const faces=[];
+    let boxes=0;
+    bicycle({ground:()=>3,solid(){},box(){boxes++},buf:()=>({quad:(...p)=>faces.push(p)})},0,0,0,shared);
+    assert.ok(2*faces.length+12*boxes<=(shared?872:668));
+    for(const x of [-.563,.563]){
+      const tread=faces.filter(([a,b,c,d])=>[a,b,c,d].every(([u,v])=>
+        Math.abs(Math.hypot(u-x,v-3-(shared?.151:0)-.329)-.329)<1e-6));
+      assert.equal(tread.length,24);
+      const base=Math.min(...tread.map(([a])=>a[1]));
+      assert.ok(Math.abs(base-3-(shared?.151:0))<1e-6);
+      for(const [i,face] of tread.entries()){
+        const next=tread[(i+1)%tread.length];
+        assert.deepEqual(face[1],next[0]);
+        assert.deepEqual(face[2],next[3]);
+      }
+    }
+  }
 });

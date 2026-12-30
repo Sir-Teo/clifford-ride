@@ -71,6 +71,16 @@ export function westPaving({buf,ground,lin}){
   slab(-462.79,right,82.98,south,stone);
   slab(right,-454.74,north,47.3,stone);
   slab(bay,left,63.95,76.35,grit);
+  // Flush edging along the east hedge. Stop short of both openings.
+  const edge=lin('#bcb6a8');
+  for(let z=47.3;z<gate-.26;z+=3.8){
+    const end=Math.min(z+3.8,gate-.26);
+    const p=[[right,end],[right+.14,end],[right+.14,z],[right,z]]
+      .map(([x,t])=>[x,ground(x,t)+qiWestLift(right,t),t]);
+    B.quad(...p,up,p.map(([x,,z])=>[x*.43,z*.43]),edge);
+    B.quad(p[1],[right+.14,p[1][1]-.22,end],[right+.14,p[2][1]-.22,z],p[2],
+      [1,0,0],[[0,1],[0,0],[1.63,0],[1.63,1]],edge);
+  }
 }
 
 const iron='#303032';
@@ -79,7 +89,11 @@ function rail({box,solid,ground},a,b){
   box('plain',x,y-.19,gate,w,.72,.256,'#c7beaa');
   box('white',x,y+.53,gate,w,.067,.301,'#eeeade');
   for(const h of [.72,1.99,2.23])box('metal',x,y+h,gate,w,.042,.052,iron);
-  for(let i=0;i<n;i++)box('metal',a+(i+.5)*w/n,y+.6,gate,.024,1.78,.031,iron);
+  // The first and last bars on each panel were buried in the tiled piers.
+  for(let i=0;i<n;i++){
+    const u=(i+.5)*w/n;
+    if(Math.min(u,w-u)>.23)box('metal',a+u,y+.6,gate,.024,1.78,.031,iron);
+  }
   solid(x,gate,w,.295);
 }
 
@@ -95,9 +109,13 @@ export function westGate(W){
       box('plain',x,y+h,gate,w,H,w,c);
     solid(x,gate,.532,.532);
   }
-  const x=right-.024,y=ground(x,gate);
-  box('metal',x,y+1.732,gate+.237,.408,.487,.037,'#243d68');
-  sign?.('P',x,y+2.197,gate+.257,0,.385,.424,{bg:'#243d68',fg:'#f6f3df',streetPlate:true});
+  // The cap hides the lower panel head-on. From the east the P is
+  // well to the right of that same cap, behind a tree trunk.
+  const x=right+.57,z=gate-1.54,y=ground(x,z);
+  box('metal',x,y-.07,z,.071,3.04,.071,'#555e5b');
+  solid(x,z,.071,.071);
+  box('metal',x,y+2.42,z+.06,.64,.87,.048,'#243d68');
+  sign?.('P',x,y+2.967,z+.086,0,.618,.62,{bg:'#243d68',fg:'#f6f3df',fill:1,streetPlate:true});
   for(let i=0;i<9;i++)
     yueFringe(W,-468.7+i*.555,81.95+.27*Math.sin(i*.44),i,.697,.78);
   for(let i=0;i<6;i++){

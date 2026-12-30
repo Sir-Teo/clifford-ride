@@ -214,6 +214,10 @@ export function schoolFurniture(W){
     const floor=u=>W.ground(x+(u-x)*Math.cos(angle),z-(u-x)*Math.sin(angle))+.104;
     bicycle({...W,ground:floor},x,z,angle);
   }
+  // Photo 3 shows a bicycle along the fence beyond the red rail end.
+  // Use the raised pavement, leaving the centre of the walk clear.
+  const bikeX=-499.46,bikeZ=72.04;
+  bicycle({...W,ground:u=>W.ground(bikeX,bikeZ+(u-bikeX))+.26},bikeX,bikeZ,-Math.PI/2);
   schoolDiscs(W,-514.95,76.98,1.12);
   // Square-cornered overhead hanger above the blue warning panel.
   const {sign,ground,cyl,box,solid,V,beam}=W,x=-507.27,z=76.86,y=ground(x,z);

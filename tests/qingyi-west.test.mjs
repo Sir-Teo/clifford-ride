@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
-import {westPlan,qiWestDrive,qiWestLift,westPole,westZebra,westGate} from '../qingyi-west.js';
+import {westPlan,qiWestDrive,qiWestLift,westPole,westZebra,westGate,westPaving} from '../qingyi-west.js';
 import {roadIndex,seg,blocksTravelLane} from '../navigation.js';
 import {zebraCrossings,warningStrip} from '../tactile.js';
 import {qingyiLanes} from '../qingyi-site.js';
@@ -55,6 +55,33 @@ test('a two-way entrance through the paired pillars reaches the western end of �
     }
   }
   for(let u=-460;u<=x;u+=.1)for(const v of [z-1.8,z,z+1.8])assert.ok(qiWestLift(u,v)>.08);
+});
+
+test('the blue P sits on its backing above the right pier from the garden approach',()=>{
+  const boxes=[],signs=[];
+  westGate({...W,buf:()=>new W.Buf(),box:(...b)=>boxes.push(b),cyl:()=>{},solid:()=>{},sign:(...s)=>signs.push(s)});
+  const [,x,y,z,,w,h]=signs.find(([t])=>t==='P');
+  const [,X,Y,Z,width,height,depth]=boxes.find(b=>b[7]==='#243d68');
+  assert.equal(x,X);
+  assert.ok(w<width&&y-h/2>=Y&&y+h/2<=Y+height);
+  assert.ok(z>Z+depth/2&&z-Z-depth/2<.003);
+  assert.ok(x-w/2> -456.4&&z<77.6&&y>W.ground(-456.4,77.6)+2.692);
+  assert.equal(boxes.filter(b=>b[4]===.024&&b[5]===1.78).length,61);
+});
+
+test('the garden edging follows the driveway and leaves the return to 一街 clear',()=>{
+  const strips=[];
+  westPaving({...W,buf:()=>({quad(a,b,c,d,n){if(n[1]&&a[0]===-456.4&&d[2]>=47.3)strips.push([a,b,c,d]);}})});
+  let start=47.3;
+  for(const [a,b,c,d] of strips){
+    assert.equal(d[2],start);
+    for(const [x,y,z] of [a,b,c,d]){
+      assert.ok(x>=-456.4&&x<=-456.25);
+      assert.ok(Math.abs(y-W.ground(x,z)-qiWestLift(-456.4,z))<.001);
+    }
+    start=a[2];
+  }
+  assert.ok(start>77.3&&start<77.4);
 });
 
 test('the zebra fits both warning strips between the inlet and the driveway',()=>{

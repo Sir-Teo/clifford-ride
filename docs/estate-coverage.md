@@ -2,6 +2,12 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## 福怡路 from the school crossing to 康怡雅园
+
+* The [west finish and sprint lanes](estates-track.md) belong to 祈福新邨学校 on 晋福路. The [public walk](fuyi-school.md#beside-the-red-rail-end) follows the fence from the 5,6 and 8 stops. The two tests cover 1,109.13 m inside the campus and 570.54 m outside. The south gate stays closed. Enter from 晋福路.
+* Across the junction the [青怡居 parking sign](qingyi-west.md) now stands behind the cap. Farther south the [康怡雅园 C/D approach](kornville-gate.md) drops the largest sprint step from 20.98 cm to 10.13 cm along the three tested offsets. The kerb remains 26 cm high. The lawn profile is an estimate.
+* App and shared JS total 3,161,800 bytes gzip, up 1,251 bytes. World data remains 841,318 bytes gzip. The mobile track texture costs about 814 KiB more including mipmaps. At the crossing the extra crowns and bicycle raised submitted triangles from 3,400,452 to 3,403,143 on desktop and from 941,377 to 943,941 on mobile, with one extra draw call in each case. The bicycle mesh savings apply across the estate.
+
 ## 学院路 school walks and entrance rendering
 
 * From 小广场 follow the [CA route](secondary-events.md) up both stair flights to the glass discussion area and classroom. The 111.30 m test returns to the entrance. The film establishes the furniture and the partition. Placement beside the foyer remains a reconstruction.
@@ -11,7 +17,7 @@ Current work covers Clifford Estates only. The older map inventory includes surr
 ## 倚湖湾 track and 康怡雅园 inner lanes
 
 * [倚湖湾幼儿园](lakeside-kindergarten.md) now has a continuous 184.63 m round trip through the gate to the far end of the lanes. The 2025 imagery supports a ground track. The north side is an estimate. The [primary gallery](primary-events.md) also distinguishes three school venues and documents the Upper Elementary display wires.
-* [康怡雅园](kangyi-villas-evidence.md) gained fitted porch lights, [gate openings](kornville-gate.md) and [pool planting](kornville-pool.md). In Chromium and touch WebKit the same walker followed all 59 segments of roads 1093–1106 in 3,582 m including retracing dead ends. This tests continuity along the modelled streets. It cannot verify individual façades. Crossing the raised 福怡路 pavement sideways still produces a high step.
+* [康怡雅园](kangyi-villas-evidence.md) gained fitted porch lights, [gate openings](kornville-gate.md) and [pool planting](kornville-pool.md). In Chromium and touch WebKit the same walker followed all 59 segments of roads 1093–1106 in 3,582 m including retracing dead ends. This tests continuity along the modelled streets. It cannot verify individual façades. The next 福怡路 pass graded the lawn edge at the C/D approach.
 * The packed app and shared JS total 3,158,681 bytes gzip, up 1,477 bytes. World data remains 841,318 bytes gzip. The B-row side view at (−510, 391) dropped from 4,101,448 to 4,096,906 submitted triangles on desktop and from 1,140,119 to 1,138,025 on touch WebKit. Draw calls stayed at 603 and 269 respectively. These are single views, not frame-rate measurements.
 
 ## 祈福缤纷世界 above and below street level

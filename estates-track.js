@@ -143,11 +143,34 @@ export function trackCorners(g){
   g.fillStyle='#638779';g.fillRect(0,0,92,170);
   g.fillStyle='#399ca7';g.fillRect(0,0,20,15.5);
   g.fillStyle='#318777';g.fillRect(72,0,20,19.8);
-  g.fillStyle='#ae5e4a';g.fillRect(0,15.5,13,137);
+  g.fillStyle='#b46550';g.fillRect(0,15.5,13,137);
   g.fillRect(79,19.8,13,131);
   // The southern return has two low, dark planted beds.
   g.fillStyle='#44634a';
   for(const x of [1.1,4.36])g.fillRect(x,153.25,2.47,5.41);
+}
+
+// Called with the infield outline still current. The dark band and pale
+// border at the turf edge are visible at 0:27 in BV1TYTuzMEFK.
+export function sprintLanes(g){
+  g.strokeStyle='#dad7bd';g.lineWidth=.54;g.stroke();
+  g.strokeStyle='#50595a';g.lineWidth=.29;g.stroke();
+  g.strokeStyle='#c4beac';g.lineWidth=.07;g.setLineDash([.07,.52]);g.stroke();g.setLineDash([]);
+
+  // Tangents continue past both bends. The west finish is transverse,
+  // not a set of staggered marks terminating in the middle of the straight.
+  g.fillStyle='#f8e6c7';g.font='bold .92px sans-serif';
+  for(let i=0;i<=6;i++){
+    const x=.7+1.21*i;
+    for(const [X,a,b] of [[x,18,149],[92-x,23,147]]){
+      g.fillRect(X-.04,a,.08,46-a);
+      g.fillRect(X-.04,124,.08,b-124);
+    }
+    if(i===6)break;
+    g.fillText(String(6-i),x+.35,123.36);
+    g.fillRect(x+.34,121.1,.53,.107);
+  }
+  for(const z of [24,124])g.fillRect(.66,z,7.34,.138);
 }
 
 // A narrow brick apron between the service doors and the 晋福路 path.

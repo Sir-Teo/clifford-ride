@@ -1,7 +1,7 @@
 // 晋福路35号. Keep these hand-traced roofs outside of the pinned export.
 // See docs/estates-school.md for the evidence for the entrance axis.
 import {porchLights,estatesPorches,blueAwnings,porchSpill} from './estates-porches.js';
-import {trackEdge,fieldGrass,trackCorners,apronLift,onApron,serviceApron} from './estates-track.js';
+import {trackEdge,fieldGrass,trackCorners,sprintLanes,apronLift,onApron,serviceApron} from './estates-track.js';
 import {estatesGarden,gardenTrees} from './estates-garden.js';
 import {estatesWingPlan,makeEstatesWings,wingLift,wingMap} from './estates-wings.js';
 import {estatesCourtPlan,makeEstatesCourts,courtLift,courtMap} from './estates-courts.js';
@@ -67,6 +67,10 @@ line(-715,-18,-701,-18,3,.85);line(-675,-18,-660,-18,3,.72);
 line(-620,-58,-620,-23,5,.69);line(-613,-55,-613,-23,5,.7);
 line(-590,-118,-532,-118,8,.74);line(-503.3,-98,-503.3,53,19,.73);
 line(-778,65,-738,65,6,.75);line(-572,64,-512,64,9,.82);
+// Three broad crowns beyond the queue shelter in Photo 3. Explicit
+// transforms and colours preserve the seeded plants on later streets.
+for(const [x,z,s,azimuth] of [[-502.4,59.1,1.16,.4],[-502.7,65.3,1.27,2.8],[-507.8,64.7,1.14,1.8]])
+  canopy.push({x,z,s,k:0,azimuth,stretch:1.08,c:[.81,.91,.79]});
 // Shade just inside the south rail, with an opening onto the gate apron.
 line(-696,66.5,-654.7,66.5,6,.98);
 line(-644,67.28,-602,67.28,6,.84);
@@ -137,22 +141,18 @@ function sports({ground,patch,speck,schoolGoal,hoop,box,cyl,solid}){
     solid(x,z,A-a,.11);
   }
   patch(-597,-110,-505,60,11,(g,w,d)=>{
-    function lane(r,c){
-      g.beginPath();g.roundRect(w/2-r,46-r,2*r,d-92+2*r,r);
-      g.fillStyle=c;g.fill();
-    }
     trackCorners(g);
-    g.lineWidth=.1;g.strokeStyle='#f0cdb4';
+    g.lineWidth=.085;g.strokeStyle='#efcfb4';
     for(let i=0;i<=6;i++){
-      lane(45.3-i*1.21,i===6?'#597742':i%2?'#b46550':'#af604c');g.stroke();
-      if(i<6){
-        g.fillStyle='#fff2de';g.font='bold 0.78px sans-serif';
-        const v=122-i*3.33;
-        g.fillText(String(6-i),1.02+i*1.21,v-.51);
-        g.fillRect(.7+i*1.21,v,1.21,.12);
+      const r=45.3-i*1.21;
+      g.beginPath();g.roundRect(w/2-r,46-r,2*r,d-92+2*r,r);
+      if(!i||i===6){
+        g.fillStyle=i?'#597742':'#b46550';g.fill();
       }
+      g.stroke();
     }
     fieldGrass(g);
+    sprintLanes(g);
     g.lineWidth=.113;g.strokeStyle='#f4f0dba3';
     const l=13.25,r=78.75,t=35.2,b=144;
     g.strokeRect(l,t,r-l,b-t);

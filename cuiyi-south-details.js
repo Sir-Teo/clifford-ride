@@ -68,19 +68,34 @@ export function bicycle({ground,buf,box,solid},x=88.62,z=-305.59,yaw=0,shared=fa
   const line=([u,v],[a,b],r,tint,d=-.018)=>{
     const len=Math.hypot(a-u,b-v),h=r*(a-u)/len,w=r*(b-v)/len;
     const face=k=>[p(u+w,v-h,k),p(a+w,b-h,k),p(a-w,b+h,k),p(u-w,v+h,k)];
+    // Spokes share the double-sided metal batch.
+    if(r<.005)return Q.quad(...face(d),normal(0,0,1),uv,tint);
     const front=face(d-r),back=face(d+r);
     Q.quad(front[3],front[2],front[1],front[0],normal(0,0,-1),uv,tint);
     Q.quad(...back,normal(0,0,1),uv,tint);
-    if(r<.005)return;
     Q.quad(front[0],front[1],back[1],back[0],normal(w/r,-h/r,0),uv,tint);
     Q.quad(back[3],back[2],front[2],front[3],normal(-w/r,h/r,0),uv,tint);
   };
   for(const [u,v] of [[-.563,.329],[.563,.329]]){
-    const ring=(j,r)=>[u+r*Math.cos(j*Math.PI/11),v+r*Math.sin(j*Math.PI/11)];
-    for(let j=0;j<22;j++){
-      line(ring(j,.311),ring(j+1,.311),.019,dark,.01);
-      line(ring(j,.286),ring(j+1,.286),.008,iron);
-      if(j%2===0)line([u,v],ring(j,.287),.0035,iron,.008);
+    // Joined tyre sections keep the tread closed. The silver rim is
+    // one continuous strip seated inside the tyre, clear of the spokes.
+    const section=j=>{
+      const t=j*Math.PI/12,c=Math.cos(t),s=Math.sin(t);
+      const at=(r,d)=>p(u+r*c,v+r*s,d);
+      return [at(.329,-.009),at(.329,.029),at(.292,.029),at(.292,-.009),
+        at(.292,.01),at(.278,.01)];
+    };
+    const first=section(0);
+    let a=first;
+    for(let j=1;j<=24;j++){
+      const b=j===24?first:section(j),t=(j-.5)*Math.PI/12,c=Math.cos(t),s=Math.sin(t);
+      Q.quad(a[0],b[0],b[1],a[1],normal(c,s,0),uv,dark);
+      Q.quad(a[1],b[1],b[2],a[2],normal(0,0,1),uv,dark);
+      Q.quad(a[2],b[2],b[3],a[3],normal(-c,-s,0),uv,dark);
+      Q.quad(a[3],b[3],b[0],a[0],normal(0,0,-1),uv,dark);
+      Q.quad(a[4],b[4],b[5],a[5],normal(0,0,1),uv,iron);
+      if(j%2===0)line([u,v],[u+.285*c,v+.285*s],.0035,iron,.008);
+      a=b;
     }
   }
   const back=[-.563,.329],seat=[-.224,.772],crank=[-.079,.296],head=[.348,.744];

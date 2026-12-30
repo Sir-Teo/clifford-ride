@@ -7,6 +7,7 @@ import {kangyiHouse} from '../kangyi-house.js';
 import {kangyiTrees} from '../kangyi-trees.js';
 import {gardenGate,sideGate,sideGateLift} from '../kornville-gate.js';
 import {northEnd} from '../kornville-north.js';
+import {courtLift} from '../fuyi-court.js';
 import {roadIndex,seg} from '../navigation.js';
 
 W.setData(data);
@@ -58,8 +59,32 @@ test('the C/D leaf tops have openwork on both faces, the other two gates keep so
   }
 });
 
+test('the rear grass bank keeps the 26 cm pavement and clears a 50 ms sprint step',()=>{
+  const height=(x,z)=>W.ground(x,z)+(courtLift(x,z)||sideGateLift(x,z));
+  const turf=batches.terrain;
+  assert.equal(turf.ni,30);
+  for(let k=0;k<turf.ni;k+=3){
+    const [a,b,c]=Array.from(turf.I.slice(k,k+3),i=>turf.P.slice(i*3,i*3+3));
+    for(let i=1;i<8;i++)for(let j=1;j<8-i;j++){
+      const [x,y,z]=a.map((v,n)=>v+(b[n]-v)*i/8+(c[n]-v)*j/8);
+      assert.ok(Math.abs(y-height(x,z))<.006,[x,y,z].join());
+    }
+  }
+  for(const z of [423.1,423.767,424.387,425.007,425.273,426.6]){
+    assert.equal(courtLift(-500.42,z),.26);
+    assert.equal(courtLift(-497.25,z),.148);
+    for(let i=0;i<600;i++){
+      const x=-503.44+i*.01;
+      assert.ok(Math.abs(height(x,z)-height(x+.27,z))<.12,[x,z].join());
+    }
+  }
+  const [,x,y,z,,h]=blocks.find(([m,,,,w])=>m==='metal'&&w===.622);
+  assert.ok(Math.abs(height(x,z)-y-h)<1e-6);
+  assert.equal(sideGateLift(x+.36,z),0);
+});
+
 test('the nine stones have separate grass joints and the sloped apron follows rider height',()=>{
-  const stones=blocks.filter(([m,x,y,z,w,h])=>m==='plain'&&w===.328);
+  const stones=blocks.filter(([m,x,y,z,w,h])=>m==='plain'&&w===.31);
   assert.equal(stones.length,9);
   for(const [,x,y,z,w,h,d] of stones){
     assert.ok(Math.abs(W.ground(x,z)+sideGateLift(x,z)-y-h)<1e-6);
