@@ -44,6 +44,17 @@ function waitingArea({ground,lin,buf}){
     stone.quad(p(x,z,-.08),p(u,v,-.08),p(u,v,.27),p(x,z,.27),n,uv,joint);
 }
 
+// Printed faces share the white batch. Opposite faces of the shelter
+// have the same page order as seen by a person facing the sheet.
+function printFace({buf,lin},x,y,z,nx,nz){
+  const b=buf('white',x,z);
+  return (u,h,w,H,c,d,slant=0)=>{
+    const p=(a,v)=>[x+nz*a+nx*d,y+v+slant*(a-u),z-nx*a+nz*d];
+    b.quad(p(u-w/2,h),p(u+w/2,h),p(u+w/2,h+H),p(u-w/2,h+H),
+      [nx,0,nz],uv,lin(c));
+  };
+}
+
 function shelter(W){
   const {box,ground,solid}=W,y=ground(X,Z)+.274;
   rolledRoof(W,X,y+2.27,Z,.761,1.72,.206,[-1.7,-.57,.57,1.7],'#42827f');
@@ -59,11 +70,19 @@ function shelter(W){
     box('metal',X,y+.796,z,.717,1.414,.052,trim);
     box('metal',X,y+1.816,z,.692,.041,.076,steel);
     for(const side of [-1,1]){
-      const face=(u,h,w,H,c,d=.037)=>box('white',X+u,y+h,z+side*d,w,H,.012,c);
-      face(0,1.882,.631,.272,'#d3d8cf');
-      face(0,1.428,.63,.328,'#176361');
-      face(0,.85,.63,.53,s<0?'#784261':'#668176');
-      for(const u of [-.14,.14])face(u,.896,.231,.309,'#ccd1cf',.052);
+      const face=printFace(W,X,y,z,0,side);
+      face(0,1.882,.631,.272,'#d3d8cf',.043);
+      face(0,1.428,.63,.328,'#176361',.043);
+      face(0,.85,.63,.53,s<0?'#784261':'#668176',.043);
+      // Only the fields and colour breaks are visible in the surveys.
+      face(0,2.04,.381,.035,'#456462',.051);
+      face(0,1.971,.505,.014,trim,.051);
+      for(let j=0;j<3;j++)face(0,1.49+.092*j,.54,.016,'#a2bda8',.051);
+      for(const u of [-.14,.14]){
+        face(u,.896,.231,.309,'#ccd1cf',.051);
+        face(u,1.134,.147,.028,'#596c68',.059);
+        for(let j=0;j<3;j++)face(u,.941+.051*j,j===0?.12:.18,.013,trim,.059);
+      }
     }
     solid(X,z,.843,.1);
   }
@@ -82,7 +101,8 @@ function leaflet(g,w,h){
   g.beginPath();g.arc(.72*w,.816*h,.09*w,0,Math.PI*2);g.stroke();
 }
 
-function notices({box,solid,ground,sign}){
+function notices(W){
+  const {box,solid,ground,sign}=W;
   const x=-123.42,z=-295.81,y=ground(x,z)+.26;
   for(const s of [-1,1]){
     box('metal',x,y-.055,z+s*.692,.071,1.812,.071,trim);
@@ -90,11 +110,12 @@ function notices({box,solid,ground,sign}){
   }
   box('metal',x,y+.727,z,.103,1.053,1.464,steel);
   box('metal',x,y+1.783,z,.189,.036,1.511,trim);
-  box('white',x-.057,y+.792,z,.015,.931,1.331,'#8b7354');
+  const face=printFace(W,x,y,z,-1,0);
+  face(0,.792,1.331,.931,'#8b7354',.064);
   // Overlapping white sheets and two green notices behind the frame.
   for(const [i,[u,v,w,h,c]] of [[-.159,.911,.363,.751,'#d0cfca'],[-.38,.89,.406,.361,'#dfded1'],
     [.384,.896,.428,.724,'#53828c'],[.317,.913,.319,.393,'#b3c497'],[.32,1.206,.283,.057,'#476f64']].entries())
-    box('white',x-.069-i*.006,y+v,z+u,.007,h,w,c);
+    face(u,v,w,h,c,.073+i*.006);
   sign('',x-.093,y+1.292,z-.15,-Math.PI/2,.333,.486,
     {bg:'#d8d8d4',draw:leaflet,pixelsPerMetre:192,glow:.043});
   sign('',x-.107,y+1.041,z+.317,-Math.PI/2,.281,.278,
@@ -102,7 +123,8 @@ function notices({box,solid,ground,sign}){
   solid(x,z,.155,1.47);
 }
 
-function bench({box,solid,ground,cyl}){
+function bench(W){
+  const {box,solid,ground,cyl}=W;
   const x=-122.04,z=-289.49,y=ground(x,z)+.26;
   for(const s of [-1,1])box('plain',x,y-.31,z+s*.679,.373,.683,.163,'#807767');
   box('plain',x,y+.37,z,.48,.079,1.923,'#c1baaf');
@@ -112,8 +134,11 @@ function bench({box,solid,ground,cyl}){
   cyl('metal',a,h+.641,b,.231,.062,'#182b2c',12);
   cyl('white',a,h+.692,b,.13,.154,'#121c1e',10);
   cyl('metal',a,h+.824,b,.226,.091,'#293739',12,.178);
-  box('white',a-.207,h+.241,b,.032,.201,.181,'#d7d4bd');
-  box('white',a-.225,h+.256,b,.012,.041,.172,'#ab4d3b');
+  const label=printFace(W,a,h,b,-1,0);
+  label(0,.268,.181,.201,'#d7d4bd',.223);
+  label(0,.28,.172,.041,'#ab4d3b',.231);
+  label(0,.35,.114,.02,'#235754',.231);
+  for(const s of [-1,1])label(s*.029,.392,.064,.034,'#235754',.231,-1.47*s);
   solid(a,b,.444,.444);
 }
 

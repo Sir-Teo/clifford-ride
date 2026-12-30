@@ -104,3 +104,22 @@ for(const compact of [true,false])test((compact?'compact':'full')+' shows eight 
     assert.ok(B.I.subarray(0,B.ni).every(i=>i<B.nv));
   }
 });
+
+test('fine ceramic repeats stay local to the shops and both door mats stay clear',async()=>{
+  const {compactSite}=await import('../landmarks.js');
+  const site=compactSite({add(){}}),walls=[],signs=[];
+  const tile=site.buf('schoolTile',562,927);
+  const prior=tile.v(562,0,927,0,1,0,.125,.25,1,1,1);
+  yihuShops({...site,walls,tops:[],solid(){},sign:(...args)=>signs.push(args)},true);
+  assert.equal(tile.U[prior*2],.125);
+  const i=prior+1;
+  const span=Math.hypot(tile.P[i*3]-tile.P[i*3+3],tile.P[i*3+2]-tile.P[i*3+5]);
+  assert.ok(Math.abs(span/Math.abs(tile.U[i*2]-tile.U[i*2+2])/8-.0625)<.00001);
+  const faces=signs.filter(a=>a[5]===.484&&a[7].draw);
+  assert.equal(faces.length,2);
+  assert.ok(Math.abs(Math.abs(faces[0][4]-faces[1][4])-Math.PI)<.001);
+  for(const x of [572.37,576.32])for(const [a,b,c,d] of walls){
+    if(Math.max(b,d)<924||Math.min(b,d)>925.75)continue;
+    assert.ok(Math.max(a,c)<x-.55||Math.min(a,c)>x+.55,[a,b,c,d].join());
+  }
+});

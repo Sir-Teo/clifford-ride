@@ -38,7 +38,10 @@ test('the tower, fencing and all fitted trees stay in Qifu and off the buildings
     assert.ok(roofs.every(p=>!W.inside(p,x,z)));
     assert.ok(W.roadGap(x,z)>5);
   }
-  assert.equal(bs.metal.nv,24*6*4);
+  const m=bs.metal;
+  let crown=0;
+  for(let i=0;i<m.nv;i++)if(m.P[3*i+1]>W.ground(-184.53,-288.16)+2.5)crown++;
+  assert.equal(crown,24*6*4);
 });
 
 test('the pale pad follows the lawn and the metal slide runs down to the north',()=>{
@@ -50,15 +53,31 @@ test('the pale pad follows the lawn and the metal slide runs down to the north',
   }
   assert.equal(gardenPlayLift(-180.56,-283.42),0);
   assert.equal(gardenPlayLift(-188.59,-288.16),0);
-  const bed=spans.filter(t=>t.w===.703);
-  assert.equal(bed.length,8);
-  for(const [i,{a,b}] of bed.entries()){
-    assert.ok(a.z>b.z&&a.y>b.y);
-    if(i)assert.deepEqual(a,bed[i-1].b);
-    assert.ok(b.y>W.ground(b.x,b.z)+.19);
+  const m=bs.metal,edges=new Map(),bed=new Map();
+  const point=i=>Array.from(m.P.subarray(3*i,3*i+3));
+  for(let i=0;i<m.ni;i+=3){
+    const tri=Array.from(m.I.subarray(i,i+3),point);
+    if(!tri.every(([x,y,z])=>x< -180&&y<W.ground(x,z)+2))continue;
+    const [a,b,c]=tri.map(p=>V(...p));
+    const n=b.sub(a).cross(c.sub(a)).normalize();
+    assert.ok(n.dot(new T.Vector3().fromArray(m.N,m.I[i]*4))>100);
+    for(const [j,a] of tri.entries()){
+      const b=tri[(j+1)%3],key=[a.join(),b.join()].sort().join('/');
+      edges.set(key,(edges.get(key)||0)+1);
+      const [x,y,z]=a;
+      if(Math.abs(x+184.218)<.001)bed.set(z,y);
+    }
   }
-  const {b}=bed.at(-1);
-  assert.ok(b.y<W.ground(b.x,b.z)+.27);
+  assert.equal(edges.size,372);
+  for(const [edge,n] of edges)assert.equal(n,2,edge);
+  const sections=[...bed].sort(([a],[b])=>b-a);
+  assert.equal(sections.length,9);
+  for(const [i,[z,y]] of sections.entries()){
+    if(i)assert.ok(y<sections[i-1][1]);
+    assert.ok(y>W.ground(-184.53,z)+.19);
+  }
+  const [z,y]=sections.at(-1);
+  assert.ok(y<W.ground(-184.53,z)+.31);
 });
 
 test('the curved rail joins the end pier and the forecourt and leaves all three parked bays clear',()=>{

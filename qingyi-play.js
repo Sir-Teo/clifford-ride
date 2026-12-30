@@ -66,21 +66,49 @@ function canopy({cyl,ball,buf,lin},h){
 }
 
 function chute(W,h){
-  const {ground,box,beam,V,solid}=W;
-  // Blue runout slopes north. Keep the two raised lips continuous
-  // and progressively flatten the bed at its foot.
+  const {ground,box,buf,lin,solid}=W;
+  // A single bent shell. Adjacent sections share the same edge even
+  // where the top lip curls down at the foot of the chute.
   const steps=[.588,.851,1.147,1.609,2.18,2.62,2.933,3.192,3.481];
   const heights=[1.252,1.226,1.108,.841,.534,.331,.235,.198,.185];
   const lift=ground(X,Z-3.481)+pad-h;
-  const pt=(i,s,a)=>V(X+s,h+heights[i]+a+lift*i/8,Z-steps[i]);
-  for(let i=1;i<steps.length;i++){
-    beam('metal',pt(i-1,0,0),pt(i,0,0),.703,.088,blue);
-    for(const k of [-1,1]){
-      const y=j=>.139-.058*Math.max(0,(j-5)/3);
-      beam('metal',pt(i-1,k*.347,y(i-1)),pt(i,k*.347,y(i)),.071,.257,'#1a6faa');
-    }
+  const mesh=buf('metal',X,Z),bed=lin(blue),rim=lin('#329ace'),edge=lin('#1a6faa');
+  function section(i){
+    const y=h+heights[i]+lift*i/8,z=Z-steps[i];
+    const lip=.268-.087*Math.max(0,(i-5)/3);
+    const side=s=>[[.312,.044],[.321,lip-.025],[.338,lip],[.369,lip],
+      [.383,lip-.017],[.383,-.014],[.352,-.044]].map(([x,d])=>[X+s*x,y+d,z]);
+    return [...side(-1).reverse(),...side(1)];
   }
-  for(const s of [-1,1])box('metal',X+s*.283,h,Z-2.912,.063,.249,.082,iron);
+  let prev=section(0);
+  for(let i=1;i<steps.length;i++){
+    const row=section(i);
+    for(let j=0;j<row.length;j++){
+      const k=(j+1)%row.length,a=prev[j],b=prev[k];
+      const dx=b[0]-a[0],dy=b[1]-a[1],dz=steps[i]-steps[i-1];
+      const slope=(row[j][1]+row[k][1]-a[1]-b[1])/(2*dz);
+      const l=Math.hypot(dy,dx,dx*slope),t=Math.abs(j-6);
+      mesh.quad(a,b,row[k],row[j],[-dy/l,dx/l,dx*slope/l],uv,t===0?bed:t<5?rim:edge);
+    }
+    if(i===1||i===8){
+      const face=i===1?prev:row,n=[0,0,i===1?1:-1];
+      // Reverse the lower cap and mirror the two sides so the outside
+      // of each end has outward-facing normals.
+      const pt=j=>face[i===1?j:13-j];
+      mesh.quad(pt(0),pt(13),pt(7),pt(6),n,uv,edge);
+      for(const side of [[0,1,2,3,4,5,6],[13,12,11,10,9,8,7]]){
+        const cap=(...indices)=>{
+          if(side[0])indices.reverse();
+          return indices.map(j=>pt(side[j]));
+        };
+        mesh.quad(...cap(0,6,5,1),n,uv,edge);
+        mesh.quad(...cap(1,5,4,2),n,uv,edge);
+        mesh.tri(...cap(2,4,3).map(p=>mesh.v(...p,...n,0,0,...rim)));
+      }
+    }
+    prev=row;
+  }
+  for(const s of [-1,1])box('metal',X+s*.283,h-.022,Z-2.912,.063,.249,.082,iron);
   solid(X,Z-2.04,.776,2.901);
 }
 
@@ -129,7 +157,8 @@ export function qingyiPlay(W){
 
 // A low white wall with flared post caps and a dark iron infill. The
 // bow at the entrance is built from short spans following the turn.
-function enclosure({box,ground,solid,beam,V}){
+function enclosure({box,ground,solid,beam,V,buf,lin}){
+  const tint=lin(iron);
   const cream='#e6e4d9',cap='#c4bfad',posts=[[-170.62,-293.2]];
   function row(x,z,n){
     const [a,b]=posts.at(-1);
@@ -160,7 +189,14 @@ function enclosure({box,ground,solid,beam,V}){
       beam(c===iron?'metal':'plain',pt(0,h),pt(1,h),w,l,c);
     for(let j=1;j<n;j++){
       const o=pt(j/n,.431);
-      box('metal',o.x,o.y,o.z,.023,1.389,.026,iron,yaw);
+      // Crossed ribbons keep the thin uprights readable along the
+      // fence and across the garden, with no enclosed ends or backs.
+      const face=(u,v,r)=>{
+        const p=(s,h)=>[o.x+s*r*u,o.y+h,o.z+s*r*v];
+        buf('metal',o.x,o.z).quad(p(-1,0),p(-1,1.389),p(1,1.389),p(1,0),[v,0,-u],uv,tint);
+      };
+      face(dx/d,dz/d,.013);
+      face(dz/d,-dx/d,.0115);
     }
     solid((a+x)/2,(b+z)/2,.322,d,yaw);
   }

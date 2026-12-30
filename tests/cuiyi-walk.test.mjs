@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
+import {estateWalkers} from '../estate-life.js';
 import {luyiStops} from '../luyi-stops.js';
 import {cuiyiWalk,cuiyiWalkSite,cuiyiWalkCut,cuiyiWalkLift} from '../cuiyi-walk.js';
 import {cruiseRoad,mapPlaces,roadIndex,roadLift} from '../navigation.js';
@@ -351,4 +352,22 @@ test('the two clipped rows facing 580 leave wall visible below the leaves and st
       assert.ok(stems.length&&Math.min(...stems)<.1&&Math.max(...stems)>.65);
     }
   }
+});
+
+test('avenue passengers remain on shelter paving clear of benches, panels and garden crossings',()=>{
+  const s=site();
+  cuiyiWalk(s,true);
+  const waiting=estateWalkers(W.D,c=>c).filter(o=>o.path.day);
+  assert.deepEqual(waiting.map(o=>o.path.area),['northStop','seventh','seventh','twelfth']);
+  for(const {path:{x,z,area,speed}} of waiting){
+    assert.equal(speed,0);
+    assert.ok(W.inside(estate,x,z)&&W.roadGap(x,z)>.6);
+    for(const [X,Z,w,d] of s.posts)
+      assert.ok(Math.abs(X-x)>w/2+.25||Math.abs(Z-z)>d/2+.25,area);
+    for(const u of [-.15,.15])for(const v of [-.15,.15]){
+      const lift=cuiyiWalkLift(x+u,z+v,true)||roadLift(roadH,x+u,z+v,W.roadY);
+      assert.equal(lift,area==='seventh'?.26:.274);
+    }
+  }
+  for(let z=-460;z<=-455;z+=.1)assert.equal(cuiyiWalkLift(-124,z),.274);
 });

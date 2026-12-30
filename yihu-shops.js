@@ -32,7 +32,7 @@ function star(g,w,h){
     g.lineTo(.5+d*.57*Math.sin(t),.436-d*Math.cos(t));
   }
   g.fillStyle='#faf3df';g.fill();
-  g.font='bold .148px sans-serif';g.fillStyle='#518bc0';
+  g.font='bold .148px sans-serif';g.fillStyle=w<h*1.15?'#e0edf3':'#518bc0';
   g.fillText('MEGA PIE',.5,.822);
 }
 function wine(g,w,h){
@@ -50,6 +50,9 @@ function row(W,compact){
   W.tops.push(roof);
   for(const [i,p] of roof.p.entries())W.walls.push([...p,...roof.p[(i+1)%4]]);
   const at=(u,y,v)=>{const [x,z]=shopPoint(u,v);return [x,y,z]};
+  // All tiled parts of this row share one cell. The standard 3 m box
+  // repeat would stretch an eight-tile sheet to 375 mm per tile.
+  const tile=W.buf('schoolTile',562,927),start=tile.nv;
   const part=(u,y,v,w,h,d,col=cream,m='schoolTile')=>W.box(m,...at(u,y,v),w,h,d,col,yaw);
   const trim=(u,y,v,w,h,d,col=black)=>part(u,y,v,w,h,d,col,'metal');
   const label=(text,u,y,v,w,h,o)=>W.sign(text,...at(u,y,v),yaw,w,h,{pixelsPerMetre:compact?68:119,...o});
@@ -101,7 +104,8 @@ function row(W,compact){
         const x=1.1+.37*Math.cos(j*5+i);
         for(let k=0;k<5;k++){
           const t=k*2*Math.PI/5;
-          part(v+.063*Math.sin(t),y+x+.063*Math.cos(t),-.037,.066,.069,.018,'#e1ddc9','plain');
+          const p=(a,b)=>at(v+.063*Math.sin(t)+a,y+x+.063*Math.cos(t)+b,-.028);
+          B.quad(p(.033,0),p(0,-.034),p(-.033,0),p(0,.034),N,uv,W.lin('#e1ddc9'));
         }
       }
     }
@@ -133,7 +137,10 @@ function row(W,compact){
       trim(mid,head+1.19,-.061,w,.04,.088,rim);
     }else{
       part(mid,head,-.048,w,1.984,.351,i===7?cream:i===8?'#26242a':'#493334',i===7?'schoolTile':'plain');
-      if(i===7)label('Knowing Café',mid,head+.559,.169,w*.89,.434,{serif:true,fg:'#352720',glow:.34});
+      if(i===7){
+        label('Knowing Café',mid,head+.559,.169,w*.89,.434,{serif:true,fg:'#352720',glow:.34});
+        trim(mid,head+.352,.167,w*.79,.029,.047,'#352720');
+      }
       if(i===8){
         label('',mid,head+.937,.16,w,1.836,{bg:'#26242a',draw:star});
         trim(mid-w*.36,y+.087,.057,.874,1.969,.112,'#c2b9a3');
@@ -142,13 +149,26 @@ function row(W,compact){
         trim(l-.201,head+.668,.483,.106,.061,.667);
         const [x,z]=shopPoint(l-.201,.812);
         const point=(r,j,d)=>at(l-.201+d,head+.405+r*Math.sin(j*Math.PI/10),.812+r*Math.cos(j*Math.PI/10));
-        for(let j=0;j<20;j++)for(const s of [-1,1]){
-          const u=s*.081;
-          const q=[point(0,j,u),point(.346,j,u),point(.346,j+1,u),point(0,j+1,u)];
-          B.quad(...(s>0?q.reverse():q),[-s*N[2],0,s*N[0]],uv,W.lin('#22589a'));
+        // Pale metal housing around two blue faces. Share the ring
+        // vertices within each face and keep the A and small caption.
+        for(const s of [-1,1]){
+          const n=[-s*N[2],0,s*N[0]],c=W.lin('#22589a');
+          const centre=B.v(x+n[0]*.081,head+.405,z+n[2]*.081,...n,0,0,...c);
+          for(let j=0;j<20;j++){
+            B.v(...point(.346,j,.081*s),...n,0,0,...c);
+            const a=centre+1+j,b=centre+1+(j+1)%20;
+            if(s<0)B.tri(centre,b,a);
+            else B.tri(centre,a,b);
+          }
+          W.sign('',x+.086*n[0],head+.405,z+.086*n[2],yaw-s*Math.PI/2,.484,.455,
+            {draw:star,pixelsPerMetre:88});
         }
-        for(const s of [-1,1])W.sign('A',x-s*.086*N[2],head+.405,z+s*.086*N[0],yaw-s*Math.PI/2,.463,.478,
-          {fg:'#ed3121',pixelsPerMetre:88});
+        for(let j=0;j<20;j++){
+          const a=(j+.5)*Math.PI/10,k=Math.cos(a);
+          const end=(i,s)=>point(.346,i,.081*s);
+          W.buf('metal',x,z).quad(end(j,1),end(j,-1),end(j+1,-1),end(j+1,1),
+            [k*N[0],Math.sin(a),k*N[2]],uv,W.lin('#c2bfb4'));
+        }
       }
       if(i===2){
         for(let k=0;k<38;k++)trim(l+.06+k*(w-.12)/37,head,.144,.031,1.95,.044,'#2d2626');
@@ -163,6 +183,7 @@ function row(W,compact){
       }
     }
   }
+  if(tile.U)for(let j=start*2;j<tile.nv*2;j++)tile.U[j]*=6;
 }
 export function yihuShops(W,compact){
   row(W,compact);

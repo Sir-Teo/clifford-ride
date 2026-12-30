@@ -23,3 +23,11 @@ The [parking strip](../index.html#survey/552/918/195/-9/61/2.13) follows road 19
 The row has eight openings. Rays to the piers from adjacent panoramas put the ends about 33.6 m apart. The camera tracks are offset from the in-game carriageway. The fitted front follows the pavement and falls about 2.54 m southward towards the west **in plan**. The back is mostly hidden by trees in the [aerial view](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227778/427190). The single storey, 5.89 m depth, parapet heights, back wall, thresholds, paver pattern, glazing, 39 between the visible numbers 38 and 40, colours and distances to the kerb are estimates. The vehicles record the arrangement on one day.
 
 [Tests](../tests/yihu-shops.test.mjs) sample every wall against the two boundaries, check both maps, trace the raised brick strip and check parked vehicle corners, trees, bins, screens and the new collision edges in both modes.
+
+## Walking up to the café
+
+The [view across the car roof](https://mapsv0.bdimg.com/?qt=pdata&pos=4_6&z=5&sid=09004800121705021553407429B&from=PC) shows the lattice ending beside the dark mat. The [reverse angle](https://mapsv0.bdimg.com/?qt=pdata&pos=4_10&z=5&sid=09004800121705021553381719B&from=PC) shows a planter separating two screens. A single long fence used to block the approach. The two shorter runs now end clear of the doorway. Their lengths and the width of the opening are fitted to the existing shop bays.
+
+[Look up from the road](../index.html#survey/569/922.3/128/15/57/1.65). The [higher panel](https://mapsv0.bdimg.com/?qt=pdata&pos=3_6&z=5&sid=09004800121705021553407429B&from=PC) shows small square tiles, a dark line under Knowing Café and the blue projecting disc. The [next camera](https://mapsv0.bdimg.com/?qt=pdata&pos=3_9&z=5&sid=09004800121705021553381719B&from=PC) shows its pale rim. The 62.5 mm ceramic repeat is estimated. The red A and light caption reuse the larger sign drawing. Tree branches obscure the disc from some angles.
+
+The [38.54 m return walk](../tests/yihu-parking.cjs) reaches both mats from the west in desktop Chromium and touch WebKit. The lettering rail adds 12 triangles. Flat window decals save 400 and the shorter screens save 228. The closed sign uses the same 80 triangles as the earlier open faces.

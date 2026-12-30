@@ -80,7 +80,9 @@ function patio({box,ground,walls,solid,cyl},items){
       walls.push([X,Z,...p((j+1)*w)]);
     }
   }
-  lattice(...shopPoint(29.26,.832),5,1.352,yaw);
+  // The planter divides two short runs. Keep the eastern end off the door mat.
+  lattice(...shopPoint(27.19,.832),1,.83,yaw);
+  lattice(...shopPoint(25.68,.832),3,1.04,yaw);
   lattice(544.61,928.1,2,1.24,Math.PI/2);
   for(const u of [4.38,8.57,13.2,22.16,26.03,29.61]){
     const [x,z]=shopPoint(u,.622),y=ground(x,z)+.229;

@@ -103,6 +103,8 @@ export function cuiyiWalkCut(x,z,i){
   const side=i===8?1:-1;
   return ends.some(([,Z,dir])=>dir===side&&Math.abs(z-Z)<3.4);
 }
+// The paving at 576 continues under the bench and the notice case.
+const lastSlab=Z=>Z===-463.2?14:7;
 function level(u,t){
   const rise=Math.min(1,Math.max(0,(Math.abs(t)-1.15)/1.76));
   return (.157-.053*u/2.16)*(1-rise)+.274*rise;
@@ -120,7 +122,7 @@ export function cuiyiWalkLift(x,z,stop=false){
   if(z< -529||z> -275||x< -125||x>95.2||x> -121&&x<91)return 0;
   const j=z< -490?0:z< -435?1:(z< -370?2:z< -310?4:6)+(x>0?1:0);
   const [X,Z,dir]=ends[j],u=(x-X)*dir;
-  if(u>=-.035&&u<=2.16&&Math.abs(z-Z)<=4.2)return level(u,z-Z);
+  if(u>=-.035&&u<=2.16&&z-Z>=-4.2&&z-Z<=lastSlab(Z)*.6)return level(u,z-Z);
   return 0;
 }
 const uv=[[0,0],[1,0],[1,1],[0,1]],up=[0,1,0];
@@ -129,7 +131,7 @@ function thresholds({ground,lin,buf}){
   for(const [X,Z,dir] of ends){
     const b=buf('plain',X,Z);
     const p=(u,t,h=level(u,t))=>[X+dir*u,ground(X+dir*u,Z+t)+h,Z+t];
-    for(let j=-7;j<7;j++){
+    for(let j=-7;j<lastSlab(Z);j++){
       const a=j*.6,c=a+.6;
       for(const [l,r,col] of [[a,a+.018,joint],[a+.018,c,stone]])
         b.quad(p(-.035,l),p(2.16,l),p(2.16,r),p(-.035,r),up,uv,col);

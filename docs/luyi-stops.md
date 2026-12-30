@@ -26,6 +26,15 @@ The [two shelters](../luyi-stops.js) have tubular frames, curved blue-green roof
 
 [Yellow bars looking south](https://mapsv0.bdimg.com/?qt=pdata&pos=4_4&z=5&sid=09004800011705030956351569B&from=PC) and [north](https://mapsv0.bdimg.com/?qt=pdata&pos=4_12&z=5&sid=09004800011705030956323049B&from=PC) locate a second crossing on 祈福大道 near z −103.1. Its estimated 1.52 m bars are shorter than those on 绿怡东路. Neither site has a visible transverse stop line. Automated pedestrians require two metres of continuous raised pavement on both sides of their landing. The shelter frame interrupts one landing and the lowered slabs at 575 interrupt the other. Both crossings remain visible to riders.
 
+### Three places to wait along 祈福大道
+
+The four shelter views above show different notice layouts. At [576](../index.html#survey/-130/-457/78/-5/61/1.82) the pale sheet at the right turns down beside a darker field. At [Seventh](../index.html#survey/-129/-100.3/90/-6/61/1.82) the light strip runs across most of the top. Both cases have a projecting silver edge. The narrow green markings stand in for unreadable print. The landing now runs another 4.2 m under the northern bench and case. This length follows the model posts. Seven new paving strips cost 56 triangles. Drawing the notices as flat faces saves 72 including the new metal lips.
+
+One passenger waits under each of the northern and [Twelfth Street](cuiyi-stop.md) roofs. A pair face one another at Seventh. The northern image shows a low figure by the bench and the southern view shows a person closer to the road. All four standing poses, clothing, daytime hours and placements under cover are game choices. No timetable is inferred. In rain the groups stay under the roofs. They leave at night.
+
+[Browser checks](../tests/estate-life.cjs) follow the visible figures through the main camera and both weather changes. The three new groups peak at 15,238 triangles on desktop and 2,298 on touch WebKit. These totals count only the new passengers, with no new models or animation downloads.
+
+
 ## Which side of the shelter?
 
 At [Seventh Street](../index.html#survey/-129.55/-99.8/73/-5/67/2.05), the [adjacent tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705030956351569B&from=PC) shows roots spreading across the edge of the paving and a pale slab seat on the left. The [reverse angle](https://mapsv0.bdimg.com/?qt=pdata&pos=4_13&z=5&sid=09004800011705030956323049B&from=PC) places the trunk by the crossing, beyond the north frame. The dark hooded bin with a light label stands south of the notice case in [both](https://mapsv0.bdimg.com/?qt=pdata&pos=4_2&z=5&sid=09004800011705030956351569B&from=PC) [directions](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800011705030956323049B&from=PC). The model retains the existing tree at (−120.9, −105.7) and places the seat on grass to the north.

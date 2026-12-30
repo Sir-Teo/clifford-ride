@@ -371,7 +371,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       o.visible=false;
       // Reject distant circuits before sampling turns or ground height.
       const wetTrack=water>.5&&(path.deck||path.area==='track');
-      const indoors=night&&(path.area==='track'||(path.area==='stop'?o.chat:o.i%3));
+      const indoors=night&&(path.day||path.area==='track'||(path.area==='stop'?o.chat:o.i%3));
       if(wetTrack||indoors||!nearby(path,x,z)){
         o.side=0;
         continue;

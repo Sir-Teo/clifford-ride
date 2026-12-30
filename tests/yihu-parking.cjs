@@ -71,6 +71,15 @@ async function run(touch){
       await toggle();
       assert.equal(await p.evaluate(()=>ride.driving.active),false);
     }
+    // Follow the tiled pavement behind the parked cars, turn up each
+    // dark mat, and return past the café lattice.
+    await p.evaluate(()=>ride.land(560,925.47,Math.PI/2));
+    const row=[[565,925.22],[572.2,924.68],[572.37,925.7],[572.2,924.68],
+      [575.14,924.9],[576.32,924.7],[576.32,925.53]];
+    await walk(row);
+    await shot('shop-door');
+    await walk([...row.slice(0,-1).reverse(),[560,925.47]]);
+    await shot('shop-return');
     assert.deepEqual(errors,[]);
   }finally{await b.close()}
 }

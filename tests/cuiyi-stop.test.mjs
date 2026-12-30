@@ -66,3 +66,26 @@ test('the photographed cover pair sits on the road with the dashed paint clear o
     assert.ok(W.roadGap(x,z)<-2.8&&Math.abs(y-W.ground(x,z)-W.roadY(r.c)-.012)<1e-5);
   }
 });
+
+test('both ends have legible fields from the waiting area and street, with no solid paper blocks',()=>{
+  const {P,N,nv,ni}=mesh.white;
+  const counts=[0,0,0,0];
+  let bin=0,papers=0;
+  assert.ok(ni/3<175);
+  assert.equal(boxes.filter(([m])=>m==='white').length,1); // only the bin opening
+  for(let i=0;i<nv;i+=4){
+    const [x,,z]=P.subarray(3*i,3*i+3),nx=N[4*i],nz=N[4*i+2];
+    if(nx===-127){
+      if(x< -123)papers++;
+      else bin++;
+      continue;
+    }
+    const s=z< -293.4?-1:1,d=z-(-293.4+1.51*s);
+    assert.equal(Math.sign(d),Math.sign(nz));
+    assert.ok(Math.abs(d)>.04&&Math.abs(d)<.061);
+    counts[(s>0?2:0)+(nz>0?1:0)]++;
+  }
+  assert.deepEqual(counts,[18,18,18,18]);
+  assert.equal(bin,5);
+  assert.equal(papers,6);
+});

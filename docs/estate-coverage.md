@@ -2,6 +2,20 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## Three avenue stops, the play garden and the café
+
+Four daytime passengers now wait at [three 祈福大道 shelters](luyi-stops.md#three-places-to-wait-along-祈福大道). At the north stop, seven slabs extend the path over the old seam under the bench. The [Twelfth Street stop](cuiyi-stop.md) has double-sided signs and a layered case. The [青怡居 slide](qingyi-play.md) has a continuous lip and the [倚湖湾 café](yihu-shops.md#walking-up-to-the-café) now has a clear opening between the two lattice runs.
+
+| Approach | Return distance on desktop Chromium and touch WebKit |
+| --- | ---: |
+| [Garden 576 to the northern bench](../tests/luyi-stops.cjs) | 24.78 m |
+| [Garden 579 to the Twelfth Street shelter](../tests/cuiyi-stop.cjs) | 44.50 m |
+| [Seventh Street from the slab bench](../tests/luyi-seventh.cjs) | 17.06 m |
+| [Playground loop](../tests/qingyi-play-walk.cjs) | 75.72 m |
+| [Shopfront to both door mats](../tests/yihu-parking.cjs) | 38.54 m |
+
+The static geometry in these edits uses 2,386 fewer triangles before adding passengers. The [crowd check](../tests/estate-life.cjs) measures the animated figures separately, checks the three new stops in rain and after dark, and covers the existing track, canal and school stop. The packed app and shared code grew by 1,140 bytes to 3,165,302 bytes gzip. World data remains 841,318 bytes gzip.
+
 ## Bridge landing, canal roof and western footways
 
 * On the [south bridge](wonderland-bridges.md) the covered gallery is now level with the deck. The stair slab stops at the first descending tread. The upper lift doors and threshold markings are inferred.

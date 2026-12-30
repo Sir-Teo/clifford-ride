@@ -55,10 +55,24 @@ function shelter(W,x,z,north){
   const X=x-.45,Z=z+2.86,Y=ground(X,Z)+.28;
   for(const d of [-1,1])cyl('metal',X,Y-.12,Z+d*.72,.046,2.12,steel,7);
   box('metal',X,Y+.77,Z,.108,1.18,1.52,steel);
-  box('white',X-.059,Y+.85,Z,.018,1.02,1.34,'#847461');
-  for(const [u,v,w,h,col] of [[.23,1.51,.82,.29,'#afbdc9'],[.48,1.08,.27,.41,'#c4cacc'],
-    [-.42,1.16,.32,.62,'#748f61'],[-.42,1.53,.23,.062,'#476344']])
-    box('white',X-.073,Y+v,Z+u,.008,h,w,col);
+  // West-facing case. A continuous silver lip shades the papers.
+  const face=W.buf('white',X,Z);
+  const sheet=(dx,u,v,w,h,c)=>{
+    const p=(t,k)=>[X-dx,Y+v+k,Z+u+t];
+    face.quad(p(-w/2,0),p(w/2,0),p(w/2,h),p(-w/2,h),[-1,0,0],uv,W.lin(c));
+  };
+  sheet(.06,0,.85,1.34,1.02,'#847461');
+  if(north){
+    sheet(.068,.23,1.51,.82,.29,'#afbdc9');
+    sheet(.068,.48,1.08,.27,.41,'#c4cacc');
+    sheet(.068,-.42,1.16,.32,.62,'#a4b282');
+    for(let i=0;i<3;i++)sheet(.074,-.42,1.29+i*.118,.19,.052,'#476344');
+  }else{
+    sheet(.068,0,1.52,1.29,.25,'#d5d7cb');
+    sheet(.068,-.47,.99,.29,.51,'#8d9f78');
+    sheet(.074,-.47,1.31,.215,.07,'#466649');
+  }
+  box('metal',X-.047,Y+1.936,Z,.18,.037,1.58,steel);
   solid(X,Z,.118,1.52);
 }
 

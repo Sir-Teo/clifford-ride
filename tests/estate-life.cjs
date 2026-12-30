@@ -32,6 +32,9 @@ const {join}=require('node:path');
       const {ground}=await import('./world.js');
       const poses=[
         ['stop',-490,70,-498.19,70],
+        ['northStop',-130,-457,-124,-458.25],
+        ['twelfth',-129,-293.5,-122.82,-294.12],
+        ['seventh',-129,-100.3,-122.7,-100.3],
         ['track',-581,1,-593,1],
         ['canal',757.2,-821.3,757.2,-829.6]
       ];
@@ -82,6 +85,13 @@ const {join}=require('node:path');
         }
         rows.push({area,motion,cost:Math.max(a.cost,b.cost),calls:Math.max(a.calls,b.calls),triangles:b.triangles,draws:b.draws,
           shot:save?R.domElement.toDataURL('image/jpeg',.92).split(',')[1]:null});
+        if(['seventh','northStop','twelfth'].includes(area)){
+          const count=()=>life.estate.filter(o=>o.visible&&o.path.area===area).length;
+          life.update(0,x,z,true,99,player,false,1);
+          if(count()!==motion.length)throw Error('Lost sheltered people in rain at '+area);
+          life.update(0,x,z,true,99,player,true);
+          if(count())throw Error('Daytime group still present at night at '+area);
+        }
         if(area==='track'){
           life.update(0,x,z,true,99,player,false,1);
           if(life.estate.some(o=>o.path.area==='track'&&o.visible))throw Error('Wet track still occupied');
@@ -99,10 +109,10 @@ const {join}=require('node:path');
       // Main camera only. Allow a little headroom over 3,492 and 25,576 triangles.
       assert.ok(cost>0&&cost<(phone?4000:30000),area+' person triangles '+cost);
       assert.ok(calls>0&&calls<=(phone?2:24),area+' crowd calls '+calls);
-      if(area==='stop'){
-        assert.equal(motion.length,3);
+      if(['stop','northStop','seventh','twelfth'].includes(area)){
+        assert.equal(motion.length,{stop:3,northStop:1,seventh:2,twelfth:1}[area]);
         assert.ok(motion.every(m=>m.distance<.01));
-        assert.ok(motion.filter(m=>m.animated).length>=2);
+        if(motion.length>1)assert.ok(motion.filter(m=>m.animated).length>=2);
       }else{
         assert.equal(motion.length,area==='canal'?3:2);
         assert.ok(motion.every(m=>m.animated&&m.distance>.6&&m.distance<1),area);

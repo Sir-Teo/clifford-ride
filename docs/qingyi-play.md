@@ -21,3 +21,11 @@ The [tests](../tests/qingyi-play.test.mjs) check the sloping pad and landing, th
 ## The garden side
 
 The [garden photo](https://pic1.ajkimg.com/m/c4734d64769747bca6d68def6274c431/1200x900.jpg) in the [青怡居 gallery](https://mfang.58.com/gz/xinfang/xq100452926/huxingtu/) appears to show the same blue chute, red legs and stairs facing the other way against the white pillars. The [west view](../index.html#survey/-191/-286/72/0/51/1.76) takes its yellow panel and handrail from this angle. The green infill toward the avenue follows Baidu. The address and date of the gallery photo are uncertain. The [service court](qingyi-seven-end.md) rises behind the slide.
+
+## From the patio to the chute
+
+[Look across the side of the slide](../index.html#survey/-189.9/-286.5/74/-4/60/1.65). The left edge of the garden photograph shows the blue lip curling down into a short, nearly horizontal runout. In the [lower view at the speed table](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030947027329B&from=PC) and [one camera north](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705030947003189B&from=PC), the slide falls to the right when seen from the opposite side of the fence. These angles support the direction of the slide. They leave its thickness, underside, foot supports and exact shade of blue uncertain.
+
+The chute now uses a continuous blue shell. Its nine sections share edges, closing the visible slits between the earlier straight lengths. The lip tapers towards the end and both short feet reach the sloping mat. The shell takes 248 triangles in place of 288. Crossed faces on the 193 thin fence uprights save another 1,544 triangles while retaining the same solid wall. In the side view above, mobile WebKit submitted 1,448,585 triangles across 607 draws, down from 1,450,793 across the same 607 draws.
+
+The [garden walk](../tests/qingyi-play-walk.cjs) starts from the lawn survey, passes the tree, circles the slide and stairs on the pale mat, and retraces the route. Desktop Chromium and touch WebKit both covered 75.72 m with a maximum step of 6.01 cm.
