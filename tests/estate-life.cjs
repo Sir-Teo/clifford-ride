@@ -36,7 +36,8 @@ const {join}=require('node:path');
         ['twelfth',-129,-293.5,-122.82,-294.12],
         ['seventh',-129,-100.3,-122.7,-100.3],
         ['track',-581,1,-593,1],
-        ['canal',757.2,-821.3,757.2,-829.6]
+        ['canal',757.2,-821.3,757.2,-829.6],
+        ['lake',590.28,823.28,576,809]
       ];
       const rows=[];
       for(const [area,x,z,X,Z] of poses){
@@ -114,7 +115,7 @@ const {join}=require('node:path');
         assert.ok(motion.every(m=>m.distance<.01));
         if(motion.length>1)assert.ok(motion.filter(m=>m.animated).length>=2);
       }else{
-        assert.equal(motion.length,area==='canal'?3:2);
+        assert.equal(motion.length,area==='canal'||area==='lake'?3:2);
         assert.ok(motion.every(m=>m.animated&&m.distance>.6&&m.distance<1),area);
       }
     }

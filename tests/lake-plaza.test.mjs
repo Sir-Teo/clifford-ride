@@ -101,3 +101,30 @@ test('a half-round pool projects between two square shoulders and ends at a rais
   assert.equal(metal.length,2);
   for(const [,x,,z] of metal)assert.deepEqual([x,z],plazaPoint(20.3,0));
 });
+
+test('the three walkers and their sidesteps clear the coping and stay on the plaza for a whole lap',async()=>{
+  const {estateWalkers}=await import('../estate-life.js');
+  const {positionOnPath}=await import('../campus-life.js');
+  const paths=estateWalkers(W.D,c=>c).map(o=>o.path).filter(p=>p.area==='lake');
+  assert.equal(paths.length,3);
+  const period=2*paths[0].half/paths[0].speed;
+  let clearance=Infinity;
+  for(let j=0;j<=720;j++){
+    const t=j*period/720,seen=[];
+    for(const path of paths){
+      const {x,z,h}=positionOnPath(path,t,{}),next=positionOnPath(path,t+.001,{});
+      nearHeading(next.x-x,next.z-z,h);
+      for(const [X,Z] of seen)assert.ok(Math.hypot(x-X,z-Z)>1.9);
+      seen.push([x,z]);
+      for(const d of [-.41,0,.41]){
+        const u=x+d*Math.cos(h),v=z-d*Math.sin(h);
+        assert.ok(onLakePlaza(u,v)&&!onPier(u,v));
+        for(const w of models[0].walls)clearance=Math.min(clearance,seg(u,v,w,w.slice(2))[0]);
+      }
+    }
+  }
+  assert.ok(clearance>.38,'minimum distance from stone rim '+clearance);
+  function nearHeading(x,z,h){
+    assert.ok(Math.abs(x-.00113*Math.sin(h))<1e-6&&Math.abs(z-.00113*Math.cos(h))<1e-6);
+  }
+});

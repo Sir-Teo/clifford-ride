@@ -32,9 +32,11 @@ export function positionOnPath(path,t,out){
   const {x,z,straight,r,half,speed,start}=path;
   const d=(t*speed+start)%(2*half),side=d<half?1:-1;
   const u=d%half,angle=Math.max(0,u-straight)/r;
-  out.x=x-r*Math.cos(angle)*side;
-  out.z=z+side*(Math.min(u,straight)-straight*.5+r*Math.sin(angle));
-  out.h=angle+(side<0?pi:0);
+  const a=-r*Math.cos(angle)*side,b=side*(Math.min(u,straight)-straight*.5+r*Math.sin(angle));
+  // The boat landing and the pool are turned 45° from the grid.
+  out.x=x+(path.diagonal?(a+b)*Math.SQRT1_2:a);
+  out.z=z+(path.diagonal?(b-a)*Math.SQRT1_2:b);
+  out.h=angle+(side<0?pi:0)+(path.diagonal?pi/4:0);
   return out;
 }
 

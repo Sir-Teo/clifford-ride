@@ -46,11 +46,11 @@ export function boothVerge(t){
   if(t.x===548.3&&t.z===594.7){t.x=547.9;t.z=594.1}
   if(t.x===546.5&&t.z===595){t.x=546.2;t.z=594.1}
 }
-export function gardenEntry({ground,box,cyl,sign,solid}){
+export function gardenEntry({ground,box,cyl,sign,solid,buf,lin}){
   const x=boothX,z=boothZ,y=ground(x,z)+.142,a=angle55,C=c,S=s;
   const wall='#e6dfca',trim='#fff8e2',glass='#344957';
   const at=(u,v)=>[x+C*u+S*v,z-S*u+C*v];
-  function part(u,v,b,w,h,d,color,m='plain'){
+  function part(u,v,b,w,h,d,color,m='white'){
     const [X,Z]=at(u,v);
     box(m,X,y+b,Z,w,h,d,color,a);
   }
@@ -65,19 +65,53 @@ export function gardenEntry({ground,box,cyl,sign,solid}){
   part(0,0,.04,1.43,2.32,1.55,wall);
   solid(x,z,1.66,1.77,a);
   part(0,0,2.32,1.64,.105,1.73,'#968c78');
-  part(0,0,2.425,1.56,.136,1.68,'#cdc5ad');
+  // Shallow hip over the dark fascia. Four inclined faces meet the
+  // small platform carrying the beacon. No hidden base or interior.
+  const face=buf('white',x,z),uv=[[0,0],[1,0],[1,1],[0,1]];
+  const point=(u,v,b)=>[x+C*u+S*v,y+b,z-S*u+C*v];
+  for(const d of [-1,1]){
+    for(const side of [false,true]){
+      const r=side?.81:.855,top=.106,m=.136/(r-top),n=Math.hypot(1,m);
+      const corner=(k,b)=>{
+        const u=k*(b?top:side?.855:.81),v=b?top:r;
+        return point(d*(side?v:u),d*(side?-u:v),b?2.561:2.425);
+      };
+      const N=side?[C*d*m/n,1/n,-S*d*m/n]:[S*d*m/n,1/n,C*d*m/n];
+      face.quad(corner(-1,0),corner(1,0),corner(1,1),corner(-1,1),N,uv,lin('#c7be94'));
+    }
+  }
+  face.quad(point(-.106,.106,2.561),point(.106,.106,2.561),point(.106,-.106,2.561),
+    point(-.106,-.106,2.561),[0,1,0],uv,lin('#b9ad90'));
   cyl('metal',x,y+2.561,z,.088,.122,'#a92627',8);
+
+  // Flat printing shares the cabin batch. The door faces the approach.
+  // The 55, the double slider and two moulded fields face the avenue.
+  const panel=side=>(d,o,b,w,h,color)=>{
+    const p=(k,l)=>side?point(d,o-k*w/2,b+l*h):point(o+k*w/2,d,b+l*h);
+    face.quad(p(-1,0),p(1,0),p(1,1),p(-1,1),side?[C,0,-S]:[S,0,C],uv,lin(color));
+  };
+  const door=panel(false),window=panel(true);
   part(-.08,.79,.109,.93,2.07,.053,'#a8977a');
-  part(-.08,.82,.14,.868,2.01,.031,trim);
-  part(-.08,.842,.98,.667,1.01,.024,glass,'metal');
-  part(-.08,.862,1.652,.39,.225,.024,'#953337');
-  part(.269,.871,.894,.122,.042,.045,'#574e41','metal');
-  part(.736,0,.869,.059,1.21,1.06,trim);
-  part(.772,0,.952,.025,1.051,.938,glass,'metal');
-  part(.788,0,.942,.026,1.09,.049,trim);
-  for(const b of [.213,.737,.828])part(.742,0,b,.078,.062,1.12,'#cabea0');
-  const [u,v]=at(.537,.79);
-  sign?.('55',u,y+2.131,v,a,.253,.162,{fg:'#97322c',fill:.94,glow:0});
+  door(.819,-.08,.14,.868,2.01,trim);
+  door(.825,-.08,.98,.667,1.01,glass);
+  door(.831,-.08,1.652,.39,.225,'#953337');
+  for(let j=0;j<5;j++)door(.837,-.08,1.678+.038*j,j?.275:.332,.011,'#dda79b');
+  part(.269,.854,.894,.079,.067,.078,'#574e41','metal');
+  for(const b of [.24,1.87])door(.824,-.51,b,.031,.147,'#827e77');
+  part(.736,-.09,.178,.059,1.972,1.068,'#d1c6a9');
+  for(const [b,h] of [[.235,.353],[.654,.189]]){
+    window(.769,-.09,b,.948,h,'#988c71');
+    window(.774,-.09,b,.948,h-.024,'#bbaf92');
+  }
+  window(.769,-.09,.901,.969,1.167,'#a5a49a');
+  window(.774,.134,.96,.373,1.042,'#46535a');
+  window(.774,-.318,.959,.45,1.061,glass);
+  window(.779,.134,1.267,.243,.472,'#8e908a');
+  window(.784,.134,1.318,.057,.351,'#565a57');
+  part(.792,-.09,.861,.134,.044,1.059,trim);
+  part(.821,-.37,.905,.151,.013,.287,'#d0cee2');
+  const [u,v]=at(.724,.573);
+  sign?.('55',u,y+2.036,v,a+Math.PI/2,.224,.167,{fg:'#97322c',fill:.94,glow:0});
 
   const X=546.88,Z=595.18,h=ground(X,Z),angle=.917;
   box('metal',X,h-.19,Z,.094,2.128,.083,'#324353',angle);

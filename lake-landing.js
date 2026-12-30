@@ -52,6 +52,14 @@ export function landing({box,cyl,solid,beam,V,buf,mats},level){
     const u=grid[i-1],U=grid[i],v=grid[j-1],B=grid[j];
     stone.quad(soffit(u,v),soffit(u,B),soffit(U,B),soffit(U,v),[0,-1,0],uv,[.85,.75,.603]);
   }
+  // The oblique road view separates two hanging shades along the aisle.
+  const glass=mats.lakeDownlight?'lakeDownlight':'white';
+  for(const v of [-2.7,2.7]){
+    const [a,b]=point(0,0,v);
+    cyl('metal',a,y+4.08,b,.022,.97,'#493127',5);
+    cyl('metal',a,y+3.97,b,.236,.19,'#5a3926',10,.072);
+    cyl(glass,a,y+3.81,b,.117,.16,'#ffdda3',10,.179);
+  }
   slab(5.29,5.47,.095,ivory,'white');
   slab(5.385,5.52,.12,'#c4a781');
   slab(5.505,5.74,.103,'#f8e4be','white');
@@ -73,11 +81,31 @@ export function landing({box,cyl,solid,beam,V,buf,mats},level){
       block(u,rim,0,.84,.14,.84,'#b89f81','plain');
       block(u,rim,.14,.72,.47,.72,ivory,'plain');
       block(u,rim,.61,.79,.102,.79,sand);
-      cyl('white',X,y+.71,Z,.36,.14,ivory,12,.28);
-      cyl('white',X,y+.85,Z,.286,2.32,ivory,12,.244);
-      cyl('white',X,y+3.17,Z,.27,.136,sand,12,.35);
+      // Flat jambs and stepped capitals, as seen across the basin.
+      block(u,rim,.71,.66,.14,.66,ivory);
+      block(u,rim,.85,.55,2.32,.55,'#ead6a9');
+      block(u,rim,3.17,.68,.136,.68,sand);
       block(u,rim,3.306,.77,.14,.77,ivory);
       block(u,rim,3.446,.49,1.614,.49,sand,'plain');
+    }
+    // Only the side facing the plaza has a close photographic reference.
+    if(side===2){
+      for(const u of [-1.96,1.96]){
+        block(u,rim+.296,2.43,.147,.41,.06,'#513a2b','metal');
+        block(u,rim+.401,2.55,.167,.233,.16,'#ffdfa6',glass);
+        block(u,rim+.401,2.783,.227,.064,.22,'#412f26','metal');
+        block(u,rim+.401,2.502,.202,.048,.2,'#604231','metal');
+      }
+      // Narrow cream reveals across the two spring lines.
+      for(const u of posts)block(u,rim+.257,3.44,.16,1.61,.046,ivory);
+      // A pale circular panel separates the upper and lower roofs.
+      block(0,1.93,7.46,3.8,.85,.135,'#977a60','plain');
+      const disc=t=>P(.46*Math.cos(t),2.011,7.89+.43*Math.sin(t));
+      const mid=P(0,2.011,7.89);
+      for(let i=0;i<20;i+=2){
+        const a=i*Math.PI/10,b=(i+1)*Math.PI/10,c=(i+2)*Math.PI/10;
+        stone.quad(mid,disc(a),disc(b),disc(c),[nx,0,nz],uv,[.82,.71,.52]);
+      }
     }
     for(const {u,r} of bays){
       const rise=u===0?1.42:.98;
@@ -93,7 +121,8 @@ export function landing({box,cyl,solid,beam,V,buf,mats},level){
         for(const direction of [-1,1]){
           const v=rim+direction*.219;
           stone.quad(P(l,v,h),P(R,v,H),P(R,v,5.06),P(l,v,5.06),
-            [direction*nx,0,direction*nz],uv,[.78,.665,.489],undefined,[.94,.94,.8,.8]);
+            [direction*nx,0,direction*nz],uv,side===2&&direction>0?[.35,.24,.175]:[.78,.665,.489],
+            undefined,[.94,.94,.8,.8]);
         }
       }
       block(u,rim,3.43+rise-.184,.28,.41,.656,'#f7ebd2');

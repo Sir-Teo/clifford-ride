@@ -4,7 +4,7 @@ import {Vector3} from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {northPaving,northFloor} from '../lake-north.js';
-import {lakeShadeFoot,northLink,trailShade} from '../lake-north-trail.js';
+import {lakeShadeFoot,northLink,trailShade,bicycleBoard} from '../lake-north-trail.js';
 import {fountainPaving,fountainCourt} from '../lake-fountain.js';
 
 W.setData(data);
@@ -71,5 +71,32 @@ test('bounded paving, hedges, two posts and a continuous tiled ridge in both pro
       }
     }
     assert.ok(triangles<2000,triangles);
+  }
+});
+
+test('the bicycle marker faces north, clear of the palm and lower walk',()=>{
+  const hedge=new W.Buf(),walls=[],boxes=[],faces=[];
+  bicycleBoard({...W,walls,box:(...p)=>boxes.push(p),sign:(...p)=>faces.push(p),
+    buf:name=>{assert.equal(name,'hedge');return hedge}});
+  const [[x,z,X,Z]]=walls;
+  assert.equal(z,Z);
+  assert.ok(X<366.4&&x>365&&W.roadGap(x,z)>7&&!northPaving(x,z,3));
+  assert.equal(boxes.length,3);
+  for(const [,u,y,v,,h] of boxes.slice(0,2)){
+    assert.ok(y<W.ground(u,v)&&y+h>W.ground(u,v)+1.6);
+    assert.ok(Math.hypot(366.8-u,382.7-v)>.65);
+  }
+  assert.equal(faces.length,1);
+  const [,u,,v,yaw,,,style]=faces[0];
+  assert.ok(v<z&&u>x&&u<X&&yaw===Math.PI);
+  const wheels=[];
+  style.draw(new Proxy({arc:(...a)=>wheels.push(a)},{get:(o,k)=>o[k]??(()=>{})}),168,172);
+  assert.equal(wheels.length,2);
+  assert.equal(wheels[0][1],wheels[1][1]);
+  assert.ok(wheels[1][0]-wheels[0][0]>2*wheels[0][2]);
+  assert.equal(hedge.ni/3,38);
+  for(let i=0;i<hedge.nv;i++){
+    const [a,,b]=hedge.P.subarray(i*3,i*3+3);
+    assert.ok(b>z&&!northPaving(a,b,3));
   }
 });

@@ -66,7 +66,7 @@ function paving({buf,ground,lin},level){
     const [x,z]=plazaPoint(d,u);
     return [x,ground(x,z)+lakePlazaLift(x,z,ground,level),z];
   };
-  const sand=lin('#e1d5ce'),apron=lin('#d9c9bd'),band=lin('#baa596'),rim=lin('#c3b7a9');
+  const sand=lin('#cbd3ed'),apron=lin('#c4cbe0'),band=lin('#adb3c3'),rim=lin('#b9bfc8');
   // Follow the 12 m terrain mesh with small panels. Use the same
   // paving grain on both sides of the basin and across the junctions.
   function strip(a,b,flip){
@@ -78,7 +78,7 @@ function paving({buf,ground,lin},level){
       return [x,x+w*.4,x+w,...Array.from({length:n-1},(_,j)=>x+w+(X-x-2*w)*(j+1)/n),
         X-w,X-w*.4,X].map(u=>{
         const [A,B]=flip?[u,t]:[t,u];
-        return [P(A,B),[A*.58,B*.58]];
+        return [P(A,B),[A*.82,B*.82]];
       });
     };
     const endFace=(points,normal)=>{

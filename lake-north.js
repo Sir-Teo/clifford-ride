@@ -1,4 +1,4 @@
-import {northTrail,northLink,trailShade} from './lake-north-trail.js';
+import {northTrail,northLink,trailShade,bicycleBoard} from './lake-north-trail.js';
 // Northern shore of 祈福湖. Measure across the two clearings at each z
 // station, and along x for the narrower footpath between them.
 const east=[
@@ -253,4 +253,5 @@ export function northShore(site,level){
   parkPlan(site);
   northLink(site,floor);
   trailShade(site,floor);
+  bicycleBoard(site);
 }

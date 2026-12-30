@@ -10,7 +10,7 @@ W.prepRoads();
 
 test('booth 55 and the BBQ Garden marker keep the walk, bridge and avenue clear',()=>{
   const solids=[],boxes=[],labels=[],text=[],discs=[];
-  gardenEntry({ground:W.ground,box:(...a)=>boxes.push(a),cyl(){},
+  gardenEntry({ground:W.ground,lin:W.lin,buf:()=>new W.Buf(),box:(...a)=>boxes.push(a),cyl(){},
     solid:(...a)=>solids.push(a),sign:(title,x,y,z,angle,w,h,style)=>{
       labels.push(title);
       if(style.draw){
@@ -52,4 +52,30 @@ test('the garden step clears the door and gives way to the higher 620 pavement',
     const z=594.7-(x-550.34)*.326;
     assert.equal(boothStep(x,z),segmentDistance(x,z,r.p[i-1],r.p[i])>=r.w/2+2.1);
   }
+});
+
+test('55 faces the avenue next to the two window panes below the sloping beacon roof',()=>{
+  const surface=new W.Buf(),boxes=[];
+  let plate,beacon;
+  gardenEntry({ground:()=>0,lin:W.lin,buf:()=>surface,solid(){},
+    box:(...a)=>boxes.push(a),cyl:(...a)=>{beacon=a},
+    sign:(title,...a)=>{if(title==='55')plate=a}});
+  const [,x,y,z,w,,d,,a]=boxes.find(([m,,,,w])=>m==='white'&&w===1.43);
+  const C=Math.cos(a),S=Math.sin(a);
+  const local=(X,Y,Z)=>[(X-x)*C-(Z-z)*S,Y-y+.04,(X-x)*S+(Z-z)*C];
+  const [u,b,v]=local(...plate);
+  assert.ok(u>w/2&&u<w/2+.02&&b>1.99&&v>.45+plate[4]/2&&v<d/2-plate[4]/2);
+  assert.equal(plate[3],a+Math.PI/2);
+  let slopes=0,panes=0;
+  for(let i=0;i<surface.nv;i+=4){
+    const q=Array.from({length:4},(_,j)=>local(...surface.P.subarray(3*(i+j),3*(i+j)+3)));
+    if(q[0][1]>2.4&&q[0][1]<2.45){
+      assert.ok(q.slice(2).every(([u,b,v])=>Math.hypot(u,v)<.16&&Math.abs(b+.142-beacon[2])<.001));
+      slopes++;
+    }
+    if(q.every(([u])=>Math.abs(u-.774)<.001)&&q[2][1]-q[0][1]>1)panes++;
+  }
+  assert.equal(slopes,4);
+  assert.equal(panes,2);
+  assert.ok(boxes.length*12+surface.ni/3<=180);
 });

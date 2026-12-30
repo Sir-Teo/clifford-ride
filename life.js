@@ -206,8 +206,9 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   }
   const range=compact?65:98;
   function nearby(path,x,z){
-    return Math.abs(x-path.x)<=range+(path.r||0)&&
-      Math.abs(z-path.z)<=range+(path.r||0)+(path.straight||0)*.5;
+    const reach=range+(path.r||0),half=(path.straight||0)*.5;
+    if(path.diagonal)return Math.max(Math.abs(x-path.x),Math.abs(z-path.z))<=reach+half*Math.SQRT1_2;
+    return Math.abs(x-path.x)<=reach&&Math.abs(z-path.z)<=reach+half;
   }
   return{people:all,estate,dress,zebras,update(dt,x,z,on,n,bike,night=false,water=0,preview=false){
     // At low survey heights show the local groups without moving the

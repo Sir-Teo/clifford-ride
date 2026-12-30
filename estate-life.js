@@ -1,5 +1,6 @@
 // Small groups tied to pedestrian spaces rather than generated road offsets.
 // All sites share the existing walking rigs, materials and LOD pools.
+import {circuit} from './campus-life.js';
 import {trackPaths} from './track-life.js';
 import {canalPaths} from './canal-life.js';
 
@@ -31,6 +32,13 @@ export function estateWalkers(D,colour){
     add('seventh',wait(-122.67,-100.85,-.44),'#438b92',.93,true);
     add('seventh',wait(-122.71,-99.91,Math.PI+.46),'#e9d294',.99,true);
     if(D.cuiyiStop)add('twelfth',wait(-122.82,-294.12,-1.13),'#ac5052',.96);
+  }
+  if(D?.water?.some(w=>w[3]==='祈福湖')){
+    // Plaza axis from the jetty to 环湖南路. Stagger the pair and leave
+    // room for the third walker on the return side of the pool.
+    const offset=19.75*Math.SQRT1_2;
+    for(const [start,top,s] of [[3,'#33807f',.94],[5.2,'#f1bc69',.98],[31,'#b34e42',.96]])
+      add('lake',{...circuit(562+offset,795+offset,14.5,3.74,1.13,start),diagonal:true,dodge:.41},top,s);
   }
   return residents;
 }

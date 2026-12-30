@@ -48,8 +48,37 @@ test('two pairs of posts leave a clear path between cars and shop',()=>{
   const canopy=[];
   for(let i=0;i<metal.nv;i++){
     const [x,y,z]=metal.P.slice(3*i,3*i+3);
-    if(Math.abs(x+79)<1&&Math.abs(z-127)<2)canopy.push(y-top);
+    if(Math.abs(x+79)<1&&Math.abs(z-127)<2&&Math.abs(z-127)>1.7)canopy.push(y-top);
   }
   assert.ok(Math.min(...canopy)>2.18&&Math.max(...canopy)>2.63);
-  assert.ok((metal.ni+lane.ni+paper.ni)/3+12*boxes.length+signs.length*2<=510);
+  assert.ok((metal.ni+lane.ni+paper.ni)/3+12*boxes.length+signs.length*2<=474);
+});
+
+test('the rolled cover has separated skins, two silver seams and a clear walk beneath',()=>{
+  const base=W.ground(-79,127)+.14;
+  const points=Array.from({length:metal.nv},(_,i)=>metal.P.slice(i*3,i*3+3));
+  const has=(u,h,v)=>points.some(([x,y,z])=>Math.hypot(x+79-u,y-base-h,z-127-v)<.00002);
+  for(let i=-3;i<=3;i++){
+    const u=.97*i/3,h=2.65-.35*(i/3)**2;
+    for(const s of [-1,1]){
+      assert.ok(has(u,h,s*1.72)&&has(u,h-.045,s*1.72));
+      assert.ok(has(u,h+.01,s*.539)&&has(u,h+.01,s*.581));
+    }
+  }
+  for(const side of [-1,1])for(const end of [-1,1]){
+    assert.ok(has(.4*side+.0325,-.1,1.53*end+.0325));
+    assert.ok(has(.4*side+.0325,2.55,1.53*end+.0325));
+  }
+});
+
+test('the west notice sheets stay within the freestanding frame and clear its metal backing',()=>{
+  const base=W.ground(-79,127)+.14;
+  assert.equal(paper.ni/3,24);
+  const depths=new Set();
+  for(let i=0;i<paper.nv;i++){
+    const [x,y,z]=paper.P.slice(3*i,3*i+3);
+    assert.ok(x< -79.77&&x> -79.8&&Math.abs(z-125)<.6&&y-base>.68&&y-base<1.5);
+    depths.add(Math.round(x*1000));
+  }
+  assert.equal(depths.size,4);
 });

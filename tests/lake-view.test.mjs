@@ -6,6 +6,7 @@ import data from '../data/world.json' with {type:'json'};
 import tops from '../data/compact.json' with {type:'json'};
 import {yihuPlan} from '../lake-towers.js';
 import {lakeLook,lakePromenade,compactCrowns} from '../lake-view.js';
+import {pierTop,pierStation} from '../lake-pier.js';
 import {sailMasts} from '../lake-lighting.js';
 import {lawnTrees} from '../lake-planting.js';
 import {bankFloor,lakePaving} from '../lake-walk.js';
@@ -83,7 +84,15 @@ test('the two arcades share warm recessed fittings and the sails transmit light'
     V:(...p)=>new T.Vector3(...p),buf:m=>mesh[m]??=new W.Buf()};
   lakePromenade(site,level);
   assert.equal(lights.filter(([x])=>x<300).length,8);
-  assert.equal(lights.filter(([x])=>x>500).length,12);
+  const east=lights.filter(([x])=>x>500);
+  assert.equal(east.length,14);
+  assert.equal(east.filter(([,y])=>Math.abs(y-level-pierTop-5.012)<1e-6).length,12);
+  for(const v of [-2.7,2.7]){
+    assert.ok(east.some(([x,y,z])=>{
+      const [s,t]=pierStation(x,z);
+      return Math.hypot(s+7.825-v,t+.8,y-level-pierTop-3.81)<1e-6;
+    }));
+  }
   for(const [a,b] of sailMasts)
     assert.equal(lights.filter(([x,,z])=>x===a&&z===b).length,1);
   assert.equal(night.length,4);

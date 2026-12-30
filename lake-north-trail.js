@@ -55,16 +55,27 @@ export function northLink({buf,lin,ground},floor){
 
 // Two round posts below a narrow terracotta gable. Modelled as open
 // furniture, with continuous paving between the posts and past the shade.
-export function trailShade({buf,lin,box,cyl,walls,beam,V},floor){
+export function trailShade({buf,lin,box,walls,beam,V},floor){
   const x=348.96,z=395.92,y=floor(x,z)+2.29;
   const cream='#efe6ce',terra='#b65839',sill='#b9aa8f';
   const tile=buf('tile',x,z),gable=buf('plain',x,z),a=2.18,b=1.04,h=.74;
   const point=(u,v,d=0)=>[x+u,y+d,z+v];
   for(const s of [-1,1]){
     const X=x+1.31*s,Y=floor(X,z);
-    cyl('plain',X,Y-.06,z,.155,.22,sill,10);
-    cyl('plain',X,Y+.15,z,.112,y-Y-.23,cream,10);
-    cyl('plain',X,y-.22,z,.132,.15,cream,10,.21);
+    // The lowest and highest rings are inside the slab and soffit.
+    // Join the tapers without three sets of overlapping cylinder caps.
+    for(const [l,r,u,R,c] of [[Y-.06,.155,Y+.16,.155,sill],
+      [Y+.16,.155,Y+.16,.112,sill],[Y+.16,.112,y-.22,.112,cream],
+      [y-.22,.112,y-.09,.21,cream]]){
+      const start=gable.nv,tilt=Math.atan2(r-R,u-l),colour=lin(c);
+      for(let i=0;i<10;i++){
+        const a=i*Math.PI/5,C=Math.cos(a),S=Math.sin(a),f=Math.cos(tilt);
+        for(const [v,w] of [[l,r],[u,R]])
+          gable.v(X+w*C,v,z+w*S,C*f,Math.sin(tilt),S*f,0,0,...colour);
+        const j=start+i*2,k=start+(i+1)%10*2;
+        gable.tri(j,j+1,k,k,j+1,k+1);
+      }
+    }
     walls.push([X-.13,z,X+.13,z]);
     const q=point(s*a,0,h),m=point(s*a,s*b);
     const len=Math.hypot(h,b);
@@ -97,4 +108,33 @@ export function trailShade({buf,lin,box,cyl,walls,beam,V},floor){
   }
   box('plain',x,y-.13,z,2*a-.04,.12,2*b-.14,'#d4c4a4');
   box('plain',x,y+h-.065,z,2*a+.04,.14,.145,terra);
+}
+
+// Two pale fields on a dark frame above the lake walk. The bicycle
+// symbol is legible in the 2017 street views, but the text is not.
+function bicycle(g,w,h){
+  g.save();g.scale(w/100,h/100);
+  g.fillStyle='#20463b';g.fillRect(0,0,100,100);
+  g.fillStyle='#e7eade';g.fillRect(4,5,92,36);g.fillRect(4,56,92,39);
+  g.beginPath();g.moveTo(4,41);g.lineTo(50,48);g.lineTo(96,41);g.fill();
+  g.lineJoin=g.lineCap='round';g.strokeStyle='#193239';g.lineWidth=2;
+  for(const u of [16,40]){
+    g.beginPath();g.arc(u,30,8,0,Math.PI*2);g.stroke();
+  }
+  g.beginPath();
+  g.moveTo(16,30);g.lineTo(21,20);g.lineTo(36,20);g.lineTo(27,30);
+  g.closePath();g.moveTo(27,30);g.lineTo(19,15);g.moveTo(16,15);g.lineTo(23,15);
+  g.moveTo(40,30);g.lineTo(34,14);g.lineTo(40,14);g.stroke();
+  g.fillStyle='#42614e';
+  for(const [x,y,l] of [[53,17,36],[53,28,28],[10,68,21],[38,66,49],[38,75,40],[38,83,47]])
+    g.fillRect(x,y,l,y===17?5:3);
+  g.restore();
+}
+export function bicycleBoard({ground,box,sign,walls,buf,lin}){
+  const x=365.86,z=383.34,y=ground(x,z),green='#214536';
+  for(const u of [-.45,.45])box('plain',x+u,y-.13,z,.038,1.78,.046,green);
+  box('plain',x,y+.664,z,.896,.94,.031,green);
+  sign?.('',x,y+1.134,z-.021,Math.PI,.89,.938,{draw:bicycle,glow:.05,pixelsPerMetre:166});
+  walls.push([x-.47,z,x+.47,z]);
+  clippedHedge({ground,buf},()=>z+.5,x-2.24,x+1.78,.72,.67,lin('#657c3e'),-.08,true);
 }

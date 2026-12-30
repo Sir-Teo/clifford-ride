@@ -2,6 +2,15 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## Across 祈福湖 from the landing to the north shore
+
+* [环湖南路 plaza](lake-plaza.md#looking-through-the-arches-from-环湖南路) has new lighting and three walkers on the diagonal basin circuit. The 65.80 m plaza loop and the 282.25 m dock walk both passed, including the opening under the lamps.
+* The [northern trail](lake-north-trail.md) has a bicycle sign beside the red canopy. The 418.69 m through walk passed. The sign wording and continuation of the upper path remain unclear.
+* At the [lake garden entry](lake-garden-entry.md), booth 55 has corrected glazing and a relocated number. Both profiles drove out of the bay, crossed to the island and returned on foot.
+* The [湖景二十六街 shelter](hujing-shop.md) has a separated canopy skin and a clearer notice case. Both profiles walked the 157.27 m shop loop.
+
+The four models together save 996 full-detail static triangles. The new walkers share the existing crowd. Packed app and shared code grew by 1,862 bytes to 3,167,164 bytes gzip. Compressed world data remains 841,318 bytes. The plaza notes record the high cost of the long view towards the opposite shore.
+
 ## Three avenue stops, the play garden and the café
 
 Four daytime passengers now wait at [three 祈福大道 shelters](luyi-stops.md#three-places-to-wait-along-祈福大道). At the north stop, seven slabs extend the path over the old seam under the bench. The [Twelfth Street stop](cuiyi-stop.md) has double-sided signs and a layered case. The [青怡居 slide](qingyi-play.md) has a continuous lip and the [倚湖湾 café](yihu-shops.md#walking-up-to-the-café) now has a clear opening between the two lattice runs.

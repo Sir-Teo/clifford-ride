@@ -66,28 +66,41 @@ export function hujingShelter(W){
   const frame='#d5d8ce',iron='#829291';
   // Open right through the middle, on the path from the parked
   // cars to the shop doors. The poster case stands at the north end.
-  for(const v of [z-1.53,z+1.53])for(const u of [x-.4,x+.4]){
-    box('metal',u,y-.1,v,.065,2.69,.065,frame);
-    solid(u,v,.07,.07);
-  }
-  for(const v of [z-2.59,z-1.42])
-    box('metal',x-.72,y-.1,v,.06,1.61,.06,iron);
-  box('metal',x-.72,y+.62,z-2,.095,.94,1.31,iron);
-  solid(x-.72,z-2,.1,1.31);
-  const paper=buf('plain',x,z);
-  for(const [v,tone] of [[-2.28,'#70a3ae'],[-1.71,'#d7ddce']]){
-    box('plain',x-.775,y+.696,z+v,.021,.79,.548,tone);
-    box('plain',x-.79,y+1.37,z+v,.014,.088,.548,'#416474');
-    // The panels are visible, their text cannot be resolved.
-    for(let i=0;i<3;i++){
-      const p=(d,h)=>[x-.789,y+1.24-i*.134+h,z+v+d];
-      const w=i===2?.124:.21;
-      paper.quad(p(-.21,0),p(w,0),p(w,.041),p(-.21,.041),[-1,0,0],uv,lin('#63818c'));
+  const roof=buf('metal',x,z),top=lin('#68988f'),base=lin('#588079'),rim=lin(frame);
+  // The post ends disappear into the paving and the case or canopy.
+  function post(u,v,r,h,c){
+    const corner=i=>[u+(i===0||i===3?-r:r),v+(i<2?-r:r)];
+    for(let i=0;i<4;i++){
+      const [a,b]=corner(i),[d,e]=corner((i+1)%4);
+      roof.quad([a,y-.1,b],[a,y+h,b],[d,y+h,e],[d,y-.1,e],
+        [(e-b)/(2*r),0,(a-d)/(2*r)],uv,c);
     }
   }
+  for(const v of [z-1.53,z+1.53])for(const u of [x-.4,x+.4]){
+    post(u,v,.0325,2.55,rim);
+    solid(u,v,.07,.07);
+  }
+  for(const v of [z-2.59,z-1.42])post(x-.72,v,.03,.65,lin(iron));
+  box('metal',x-.72,y+.62,z-2,.095,.94,1.31,iron);
+  solid(x-.72,z-2,.1,1.31);
 
-  // Green barrel roof, white arched ends and two long eave rails.
-  const roof=buf('metal',x,z),top=lin('#68988f'),base=lin('#588079'),rim=lin(frame);
+  // From the bend the blue sheet spans the upper edge and turns down
+  // on the right. A green notice overlaps the left of the pale sheet.
+  const paper=buf('white',x,z);
+  function sheet(d,u,v,w,h,c){
+    const p=(s,t)=>[x-.775-d,y+v+t,z-2+u+s];
+    paper.quad(p(0,0),p(w,0),p(w,h),p(0,h),[-1,0,0],uv,lin(c));
+  }
+  sheet(0,-.59,.69,1.18,.805,'#957a61');
+  sheet(.005,-.55,1.193,1.08,.277,'#86a3c2');
+  sheet(.005,.304,.941,.226,.252,'#86a3c2');
+  sheet(.011,-.499,.767,.414,.542,'#c3d3ba');
+  sheet(.016,-.421,1.101,.261,.102,'#65876c');
+  for(let i=0;i<4;i++)sheet(.016,-.45,.836+i*.053,i?.315:.205,.014,'#476452');
+  for(let i=0;i<3;i++)sheet(.011,-.136,1.254+i*.051,.38,.016,'#5f768b');
+
+  // The eaves follow the roof edge. Offset the underside so that the
+  // two double-sided sheets never compete for the same depth.
   const arc=i=>[x+.97*i/3,y+2.65-.35*(i/3)**2];
   const p=(i,v,h=0)=>{const [u,t]=arc(i);return [u,t+h,z+v]};
   for(const s of [-1,1])box('metal',x+s*.97,y+2.216,z,.063,.094,3.47,frame);
@@ -96,7 +109,10 @@ export function hujingShelter(W){
     const a=Math.atan((arc(i)[1]-arc(i+1)[1])/(.97/3));
     const n=[Math.sin(a),Math.cos(a),0];
     roof.quad(...q,n,uv,top);
-    roof.quad(...q.reverse(),n.map(v=>-v),uv,base);
+    roof.quad(p(i+1,-1.72,-.045),p(i+1,1.72,-.045),p(i,1.72,-.045),p(i,-1.72,-.045),
+      n.map(v=>-v),uv,base);
+    for(const d of [-.56,.56])
+      roof.quad(p(i,d-.021,.01),p(i,d+.021,.01),p(i+1,d+.021,.01),p(i+1,d-.021,.01),n,uv,rim);
     for(const s of [-1,1]){
       const v=s*1.72;
       const edge=[p(i,v),p(i,v,-.1),p(i+1,v,-.1),p(i+1,v)];

@@ -104,3 +104,23 @@ test('path 713 passes between the reflecting pool and all twelve landing plinths
   }
   assert.ok(count>640);
 });
+
+test('the square shafts fit the plinths and two wall lamps flank the inland arch',()=>{
+  const {boxes,solids}=pavilion();
+  const shafts=boxes.filter(([,x,y,z,w,h,d])=>h===2.32&&w===.55&&d===w);
+  assert.equal(shafts.length,12);
+  for(const [,x,y,z] of shafts){
+    assert.ok(solids.some(([a,b])=>a===x&&b===z));
+    near(y,deck+.85);
+  }
+  const lamps=boxes.filter(([,x,y,z,w,h])=>w===.167&&h===.233);
+  assert.equal(lamps.length,2);
+  const stations=lamps.map(([,x,y,z])=>{
+    const [s,t]=pierStation(x,z);
+    near(s,-7.825-4.93-.401);
+    near(y,deck+2.55);
+    return t+.8;
+  }).sort((a,b)=>a-b);
+  near(stations[0],-1.96);
+  near(stations[1],1.96);
+});
