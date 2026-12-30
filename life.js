@@ -1,3 +1,5 @@
+import {lakeWestApproach} from './lake-west-approach.js';
+import {hujingWalk} from './hujing-walk.js';
 import {westApproachWalk} from './west-approach-walk.js';
 import {eastApproachWalk} from './east-approach-walk.js';
 import {westWallWalk} from './west-wall-walk.js';
@@ -14,7 +16,7 @@ import {fulinWalk} from './fulin-walk.js';
 import {gardenWalk,hillWalk,northernWalk,fuxiangWalk,upperFuning,cquWalk,terraceWalk} from './funing-walk.js';
 import {insideWalk,insidePoint} from './tianhu-footway.js';
 import {movingRange} from './instance-view.js';
-import {westBayWalk} from './lake-grid.js';
+import {lakeFootway} from './lake-footways.js';
 import {estateWalkers} from './estate-life.js';
 import {campusWalkers,positionOnPath} from './campus-life.js';
 import {eastWalk,shadeWalk,southRow} from './luyi-east-parking.js';
@@ -360,6 +362,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         (o.r.i===457||o.r.i===458)&&channelWalk(o.r.i,o.d,o.side)||
         (o.r.i===268||o.r.i===705)&&eastApproachWalk(o.r.i,o.d,o.side)||
         (o.r.i===67||o.r.i===459)&&westApproachWalk(o.r.i,o.d,o.side)||
+        o.r.i===647&&hujingWalk(o.d,o.side)||
+        o.r.i===622&&lakeWestApproach(o.d,o.side)||
         o.r.i===243&&westWallWalk(o.d,o.side)||
         o.r.i===1049&&edgeWalk(o.d,o.side)||
         junction&&o.r.i===245&&fuhuaWalk(o.d,o.side)||
@@ -380,7 +384,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         o.r.i===48&&W.D?.funingGarden&&(gardenWalk(a[1],o.side)||northernWalk(o.d,o.side))||
         o.r.i===4&&shade&&shadeWalk(a[0],o.side)||
         o.r.i===580&&W.D?.luyiEastCars&&eastWalk(o.r,a[1],o.side)||
-        o.r.i===621&&o.side===-1&&westBayWalk(o.r,a[1]));
+        lakeFootway(o.r,o.d,o.side,a[1]));
       // where a wall comes right up to the pavement, walk on the road side of it
       if(!o.rider&&!o.cross&&!o.plan&&!inner&&footway?.mix!==1&&(o.x==null||(tick+o.i)%12===0)){const w=off(o.r,o)+.35;o.wall=0;for(const e of[0,1.6,3.2])for(const f of[w,w+.4])if(blocked(a[0]+tx*e-tz*f*sd,a[1]+tz*e+tx*f*sd))o.wall=1;if(o.wall&&!o.chat&&blocked(a[0]+tx*2.2,a[1]+tz*2.2)){o.dir*=-1;continue}}
       const nominal=o.cross?o.cross.offset*o.dir:(o.wall?Math.max(0,o.r.w/2-.6):off(o.r,o)+(o.chat?.35:0))*sd+(o.out||0)*Math.sign(sd);

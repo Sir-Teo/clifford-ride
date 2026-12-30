@@ -1,3 +1,4 @@
+import {lakeMirror} from './luyi-mirror.js';
 import {northTrail,northLink,trailShade,bicycleBoard} from './lake-north-trail.js';
 // Northern shore of 祈福湖. Measure across the two clearings at each z
 // station, and along x for the narrower footpath between them.
@@ -254,4 +255,25 @@ export function northShore(site,level){
   northLink(site,floor);
   trailShade(site,floor);
   bicycleBoard(site);
+}
+
+// West of the park plan, facing the north road. The old photo resolves
+// the direction of the arrow but not the white lettering above it.
+export function lakeDirections(site){
+  const {box,ground,buf,lin,walls}=site;
+  const x=408.15,z=378.45,y=ground(x,z);
+  lakeMirror(site,406.43,z);
+  walls.push([406.31,z+.17,406.46,z+.17],[x-.06,z,x+.06,z]);
+  box('metal',x,y-.18,z,.077,2.13,.077,'#3d4044');
+  box('plain',x,y+1.19,z,1.02,1.24,.068,'#192d50');
+  const B=buf('plain',x,z),uv=[[0,0],[0,1],[1,1],[1,0]];
+  function strip(a,b,w,h,c,tilt=0){
+    const p=(u,v)=>[x-u,y+v,z-.042];
+    B.quad(p(a,b),p(a+w,b+tilt),p(a+w,b+h+tilt),p(a,b+h),[0,0,-1],uv,lin(c));
+  }
+  strip(-.411,2.029,.822,.299,'#bad0cc');
+  strip(-.409,2.028,.386,.178,'#457255');
+  for(const b of [1.678,1.816,1.954])for(const a of [-.392,-.126,.14])strip(a,b,.219,.047,ivory);
+  strip(-.21,1.385,.49,.056,'#edb163');
+  for(const s of [-1,1])strip(-.27,1.386,.146,.052,'#edb163',s*.115);
 }

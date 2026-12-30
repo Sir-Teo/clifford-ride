@@ -8,7 +8,7 @@ import {galleryFront,lakeGallery} from './lake-gallery.js';
 import {lakeForecourt} from './lake-forecourt.js';
 import {lakeAccess} from './lake-access.js';
 import {southShore} from './lake-south.js';
-import {northShore} from './lake-north.js';
+import {northShore,lakeDirections} from './lake-north.js';
 import {beach} from './lake-island.js';
 export {beachWidth} from './lake-island.js';
 import {lakePlaza} from './lake-plaza.js';
@@ -176,6 +176,7 @@ export function lakeRecreation(site,level){
   if(site.hoop)shoreCourt(site);
   fountainCourt(site,level);
   northShore(site,level);
+  lakeDirections(site);
   southShore(site,slab);
   lakeAccess(site);
   lakeForecourt(site);

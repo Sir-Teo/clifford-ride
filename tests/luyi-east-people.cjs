@@ -24,11 +24,11 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
     if(play.length!==3||play.some(({path:{x,z}})=>blocked(x,z)||!clearFoot(x,z,.32)))throw Error("Playground group "+JSON.stringify(play.map(({path:{x,z}})=>[x,z,blocked(x,z),clearFoot(x,z,.32)])));
     const people=life.people.splice(0),results=[];
     // Stop before the estate edge on Twenty-fifth Street.
-    const terraces=[174,251,703,259,261,702,701,700,699,258,709,684,263,686,685,683].map(i=>{
+    const terraces=[5,620,621,461,174,251,703,259,261,702,701,700,699,258,709,684,263,686,685,683].map(i=>{
       const r=roads[i],end=i===683?144:r.len-5;
       return [r,Math.floor((end-5)/.07),end];
     });
-    const avenues=[7,8,17,18,568,192,6,457,458,722,723,724,333,437,439,243,245,1049,11,67,268,282,459,569,705].map(i=>{
+    const avenues=[7,8,17,18,568,192,6,457,458,722,723,724,333,437,439,243,245,1049,11,67,268,282,459,569,705,622,647].map(i=>{
       const r=roads[i],end=r.len-5;
       return [r,Math.floor((end-5)/.1),end,.1];
     });

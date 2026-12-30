@@ -85,11 +85,17 @@ export function galleryFront(part,west,d,sign,x,y,z,a){
       z-u*Math.sin(a)+(v+.04)*Math.cos(a),a,1.78,1.78,{draw(g,w,h){
         g.fillStyle='#195586';
         g.beginPath();g.arc(w/2,h/2,.49*w,0,2*Math.PI);g.fill();
-        g.font='bold '+.29*w+'px sans-serif';
+        // In both May 2017 views the centre character is raised.
+        g.lineWidth=.035*w;g.strokeStyle='#c1ad62';
+        g.beginPath();g.arc(w/2,h/2,.466*w,0,2*Math.PI);g.stroke();
+        g.lineWidth=.055*w;
+        g.beginPath();g.arc(w/2,h/2,.388*w,.23*Math.PI,.77*Math.PI);g.stroke();
+        g.font='bold '+.268*w+'px sans-serif';
         ['#76c859','#ee7383','#ffd653'].forEach((color,i)=>{
-          g.fillStyle=color;g.fillText('你我他'[i],w*(.22+.28*i),h*.43);
+          g.fillStyle=color;g.fillText('你我他'[i],w*(.22+.28*i),h*(i===1?.315:.407));
         });
-        g.fillStyle='#fff4cf';g.fillText('24',w*.5,h*.74);
+        g.font='bold '+.235*w+'px sans-serif';
+        g.fillStyle='#ffe158';g.fillText('24',w*.5,h*.66);
       }});
     for(let j=0;j<4;j++){
       part(11.53,5.18-j*2.68,-.77,.084,2.56,3.51,'#45575a','foyer');
@@ -196,8 +202,20 @@ export function lakeGallery(site){
   const [X,Z]=kerb.point(37.2,11.24),Y=ground(X,Z);
   lamp(X,Z,true);
   box('metal',X+.36,Y+3.94,Z-.14,.84,.04,.05,metal,.387);
-  site.sign?.([...'老朋茶餐厅'],X+.42,Y+2.86,Z-.15,.387,.59,2.13,
-    {bg:'#943f65',fg:'#fff1ce',fill:.84,glow:.13});
+  const title=[...'老朋茶餐厅'];
+  site.sign?.(title,X+.42,Y+2.86,Z-.15,.387,.59,2.13,
+    {bg:'#943f65',fg:'#943f65',glow:.13,draw(g,w,h){
+      // Pale piping and a round seal above the five vertical characters.
+      // The tiny writing inside the seal is unresolved.
+      g.strokeStyle='#f3d6d4';g.lineWidth=.027*w;
+      g.strokeRect(.05*w,.05*w,.9*w,h-.1*w);
+      g.fillStyle='#f3d6d4';
+      g.beginPath();g.arc(.5*w,.48*w,.349*w,0,2*Math.PI);g.fill();
+      g.strokeStyle='#aa6774';g.lineWidth=.024*w;
+      g.beginPath();g.arc(.5*w,.48*w,.285*w,0,2*Math.PI);g.stroke();
+      g.font='bold '+.47*w+'px sans-serif';
+      for(const [j,t] of title.entries())g.fillText(t,.5*w,(.32+.139*j)*h);
+    }});
   for(const d of [17,28.7,37.2,47.85,59]){
     const r=kerb.span(d),yaw=Math.atan2(-r.v,r.u);
     for(let j=0;j<5;j++){

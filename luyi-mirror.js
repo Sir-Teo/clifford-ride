@@ -37,19 +37,26 @@ export function shadeMirror(W,x,z){
   trafficMirror(W,x,z,-.943,-.33,'shadeMirror','#cbcac7','#283631','#55605c',false);
 }
 
-function trafficMirror({ground,buf,lin,box},x,z,dx,dz,key,rim,green,back,hasHood){
+// The lake mirror shares the sky probe. Use fewer rings at the park
+// entrance, where the glass occupies only a small part of the view.
+export function lakeMirror(W,x,z){
+  W.mats.shadeMirror??=polished();
+  trafficMirror(W,x,z,.24,-.97,'shadeMirror','#c45634','#34443d','#844331',true,16,3);
+}
+
+function trafficMirror({ground,buf,lin,box},x,z,dx,dz,key,rim,green,back,hasHood,N=48,rings=6){
   const y=ground(x,z),radius=.76,centre=new Vector3(x,y+2.38,z);
   const axis=new Vector3(dx,-.096,dz).normalize();
   const right=new Vector3(-axis.z,0,axis.x).normalize();
   const up=right.clone().cross(axis);
   // A spherical segment rather than a flat disc so the view wraps
   // around the corner as the bike passes the sign.
-  const glass=buf(key,x,z),N=48,depth=.386;
+  const glass=buf(key,x,z),depth=.386;
   const radial=(r,a)=>right.clone().multiplyScalar(r*Math.cos(a)).addScaledVector(up,r*Math.sin(a));
   const point=(r,a,d)=>radial(r,a).addScaledVector(axis,d).add(centre).toArray();
   const start=glass.nv;
-  for(let j=0;j<=6;j++){
-    const r=depth*j/6,h=Math.sqrt(radius*radius-r*r);
+  for(let j=0;j<=rings;j++){
+    const r=depth*j/rings,h=Math.sqrt(radius*radius-r*r);
     for(let i=0;i<N;i++){
       const a=i*2*Math.PI/N,n=radial(r,a).addScaledVector(axis,h).normalize();
       glass.v(...point(r,a,h-radius+.107),...n.toArray(),0,0,1,1,1);
@@ -70,8 +77,8 @@ function trafficMirror({ground,buf,lin,box},x,z,dx,dz,key,rim,green,back,hasHood
     ring(.378,.403,.014,.012,rim);
     ring(.403,.403,.012,-.051,rim);
     ring(.403,.08,-.051,-.131,back);
-    if(hasHood&&i>=2&&i<=21){
-      const hood=k=>.014+.137*Math.sin((k-2)*Math.PI/20);
+    if(hasHood&&i>=Math.round(N/24)&&i<N/2-Math.round(N/24)){
+      const start=Math.round(N/24),hood=k=>.014+.137*Math.sin((k-start)*Math.PI/(N/2-2*start));
       ring(.403,.405,0,hood(i),rim,hood(i+1));
     }
   }
