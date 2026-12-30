@@ -22,3 +22,26 @@ export function gardenWalk(z,side){
   if(z<71)return lane(7.8-(z-68)*2.2/3);
   return normal;
 }
+
+// Measured in the local frame of the hillside parking. Space the turns
+// by distance travelled so no one sprints sideways across the forecourt.
+import {innerPoint} from './funing-inner-plan.js';
+import {insidePoint} from './tianhu-footway.js';
+export const hillside=[[35,5.4],[40.85,5.4],[41.7,7.4],[42.8,10.65],[43.56,11.38],
+  [46.4,11.38],[48.1,10.49],[90.8,10.49],[91.95,9.1],[92.7,6.05],[93.6,5.4],[99,5.4]];
+const route=hillside.map(([d,t])=>[0,...innerPoint(d,t)]);
+for(let i=1;i<route.length;i++){
+  const [s,x,z]=route[i-1];
+  route[i][0]=s+Math.hypot(route[i][1]-x,route[i][2]-z);
+}
+const scale=route.at(-1)[0]/64;
+export const hillWalk=(d,dir)=>insidePoint(route,(d-35)*scale,dir);
+
+const through=lane(5.4),lamp=lane(5.04),gate=lane(5.94);
+export function northernWalk(d,side){
+  if(d<20)return;
+  if(d<26)return gate;
+  if(d<29)return lane(5.94-.18*(d-26));
+  const gap=Math.abs(d-(side<0?437.5:387.2));
+  return gap>=3?through:gap<=1?lamp:lane(5.04+.18*(gap-1));
+}

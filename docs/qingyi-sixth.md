@@ -17,3 +17,9 @@ The roof spans about 13 pixels at roughly 0.275 m per pixel. The [model](../qing
 ## Bike clearance
 
 Eleven angled parking spaces along the [eastern arm of 六街](qingyi-lanes.md) met the bicycle line 65 cm right of centre. The [two fitted parking rows](qingyi-east.md) now absorb those cars and leave open gaps at all six porch paths. Two more spaces that would occupy the hedge move to the north edge of the forecourt. The [placement check](../tests/qingyi-sixth.test.mjs) covers the parked cars, vegetation, both approaches, mesh orientation and the boundary of 祈福新邨. The same geometry is used in both graphics modes.
+
+## South fence camera
+
+[Face the south fence](../index.html#survey/-169/-243.6/225/4/73/1.65). The 3 May 2017 Baidu [upper panel](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030947092289B&from=PC) shows a light camera on an arm over a grey cabinet. Its [lower panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030947092289B&from=PC) places the post between the kerb and the iron fence on the left of the booth. The [reverse view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_1&z=5&sid=09004800011705030947112299B&from=PC) and [base](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705030947112299B&from=PC) show the same arrangement. The post reuses the model at 六街2栋 with the arm facing the other lane. Its exact location, height, tilt and cabinet vents are estimates.
+
+The walk from (−169, −242.7) past the post and booth to (−189, −244) and back covered 40.88 m with a maximum step of 0.90 cm in both modes. The post adds ten boxes and one ten-sided cylinder in existing materials. The linked view changed from 815 to 814 calls and 3,792,418 to 3,796,892 triangles in full Chromium, and stayed at 349 calls with 814,105 then 814,659 triangles in compact WebKit. These are whole-scene figures during parallel changes.

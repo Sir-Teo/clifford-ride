@@ -73,6 +73,8 @@ test('both rubber strips give two distinct impacts in either direction',()=>{
 
 test('twelve cars sit perpendicular to the run, with the lamp and live lane clear',()=>{
   assert.equal(cars.length,12);
+  assert.ok(!D.items.some(([x,z,k])=>k===2&&x===9535&&z===-4580));
+  assert.ok(D.items.some(([x,z,k])=>k===2&&x===9511&&z===-4596));
   for(const [i,a] of cars.entries()){
     assert.ok(!blocksTravelLane(a.x,a.z,roadH,a.s));
     for(const b of cars.slice(i+1))assert.ok(Math.hypot(b.x-a.x,b.z-a.z)>2.62);
@@ -96,6 +98,7 @@ for(const compact of [true,false])test('plates, shoulder and pavement ramps alig
     W.roads.splice(0,W.roads.length,roads[48]);
     W.makeRoads([],compact);
     const items=innerFuning(site);
+    assert.ok(furniture.some(([x,z])=>x===952.02&&z===-457.19));
     assert.ok(items.every(p=>inside(p.x,p.z)&&p.z> -467));
     assert.ok(furniture.every(([x,z])=>inside(x,z)&&nearRoad(x,z,r=>r.c<8).e>.6));
     assert.ok(signs.some(([text])=>text==='请勿开远光灯'));
@@ -118,4 +121,20 @@ for(const compact of [true,false])test('plates, shoulder and pavement ramps alig
       assert.ok(Math.abs(Y[i]-ground(x,z)-innerLift(x,z))<.02,[i,x,z,Y[i]-ground(x,z)]);
     }
   }finally{W.roads.splice(0,W.roads.length,...roads)}
+});
+
+import {hillWalk} from '../funing-walk.js';
+
+test('the interior turn passes behind all twelve cars with a continuous walking surface',()=>{
+  let last;
+  for(let i=350;i<=990;i++){
+    const [x,z,u,v]=hillWalk(i/10,1);
+    const [a,b,U,V]=hillWalk(i/10,-1);
+    assert.ok(inside(x,z)&&a===x&&b===z&&U===-u&&V===-v);
+    const d=innerStation(x,z),t=innerOffset(x,z);
+    if(d>44.1&&d<90.65)assert.ok(t>=10.4);
+    if(d>41.7&&d<92.9)assert.ok(innerLift(x,z)>.14,String(d));
+    if(last)assert.ok(Math.hypot(x-last[0],z-last[1])<.12);
+    last=[x,z];
+  }
 });

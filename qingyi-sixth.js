@@ -1,5 +1,7 @@
 // 青怡六街. A small split entrance west of the avenue parking lane.
 // See docs/qingyi-sixth.md for the two camera directions and estimates.
+import {sixthCamera} from './qingyi-sixth-corner.js';
+
 const centre=-248.36,back=-184.17,nose=-171.03;
 const cream='#ebe8de',light='#faf8ef',stone='#cdc4b4',dark='#343534',gold='#d9a141';
 const top=[0,1,0];
@@ -167,6 +169,8 @@ export function qingyiSixth(site){
   bed(site);
   booth(site);
   fencing(site);
+  // The second post projects north from the southern fence towards the booth.
+  sixthCamera(site,-172.15,-239.89,-1);
   const {ground,box,sign}=site;
   const x=-171.57,z=centre,y=ground(x,z)+.26;
   box('plain',x,y,z,.436,1.276,1.918,'#f1ebe0');

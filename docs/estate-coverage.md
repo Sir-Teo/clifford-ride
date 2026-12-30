@@ -825,3 +825,9 @@ At x1363 z33 facing 327°, full Chromium went from 1,558 calls and 2,949,972 tri
 The [extended walk](funing-garden.md#day-visitors-and-the-link-from-祈福天湖路) covered 705.28 m in full Chromium and mobile WebKit with the same walker and a largest step of 12.42 cm. The sweep across roads 4, 48, 580 and 687 checked 415,890 pedestrian positions in each browser without an obstruction. Coverage on 48 starts near 十六街. The northern stretch still needs its own sweep.
 
 Six daytime visitors now use the playground and the [环湖南路 forecourt](lake-forecourt.md#daytime-visitors). The [月明轩 shelter](yue-stop.md) saves 150 notice triangles and the [康怡一街 balcony piers](kangyi-infill.md) save 480. The main script grew by 1,014 gzip bytes from a5cc552.
+
+## Northern 福宁路 and the A区 fork
+
+The [north walk](funing-inner.md#from-the-playground-bend-to-the-inner-fork) adds 1,145.18 m from the end of the playground walk, with a 12.80 cm maximum step in Chromium and mobile WebKit. Both sides of 48 between stations 22 and 694 now contribute 115,212 positions per browser to the four-road sweep. The total is 509,322 per browser. The gate approach outside this interval remains unchanged.
+
+At (958, −459) looking towards the parked cars, the measured view retained 426 calls in full and 159 in compact. The change added 250 and 858 triangles respectively before the final bicycle and hedge adjustments. The [海晴六街 stone dishes](haiqing-sixth.md), [青怡六街 gate camera](qingyi-sixth.md) and [倚湖湾幼儿园 play equipment](lakeside-kindergarten.md) have separate measurements. The main script grew by 1,214 gzip bytes from 82080cb.

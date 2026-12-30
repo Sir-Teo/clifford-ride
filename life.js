@@ -1,4 +1,4 @@
-import {gardenWalk} from './funing-walk.js';
+import {gardenWalk,hillWalk,northernWalk} from './funing-walk.js';
 import {insideWalk,insidePoint} from './tianhu-footway.js';
 import {movingRange} from './instance-view.js';
 import {westBayWalk} from './lake-grid.js';
@@ -317,10 +317,11 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       if(junction&&!o.rider&&!o.chat&&!o.cross&&
         (inJunction(a[0],a[1],1.35)||o.side*walkSide(o.r,a[0])<0))o.dir*=-1;
       const split=!o.cross&&W.D?.eastArm&&o.r.i===78?eastArmLane:onEntry(o.r)?entryLane:null;
-      const lane=inner?insidePoint(tianhu,o.d,o.dir):split?.(o.r,o.d,o.dir,o.rider?o.dir:o.side,!o.rider);
+      const hillside=!o.rider&&o.r.i===48&&o.side<0&&o.d>=35&&o.d<=99&&W.D?.innerFuning&&!o.cross&&!o.plan;
+      const lane=hillside?hillWalk(o.d,o.dir):inner?insidePoint(tianhu,o.d,o.dir):split?.(o.r,o.d,o.dir,o.rider?o.dir:o.side,!o.rider);
       const tx=lane?lane[2]:a[2]*o.dir,tz=lane?lane[3]:a[3]*o.dir,sd=o.rider?1:o.side*o.dir;
       const footway=!o.rider&&!o.cross&&!o.plan&&(
-        o.r.i===48&&W.D?.funingGarden&&gardenWalk(a[1],o.side)||
+        o.r.i===48&&W.D?.funingGarden&&(gardenWalk(a[1],o.side)||northernWalk(o.d,o.side))||
         o.r.i===4&&shade&&shadeWalk(a[0],o.side)||
         o.r.i===580&&W.D?.luyiEastCars&&eastWalk(o.r,a[1],o.side)||
         o.r.i===621&&o.side===-1&&westBayWalk(o.r,a[1]));

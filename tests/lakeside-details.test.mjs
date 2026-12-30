@@ -5,7 +5,7 @@ import data from '../data/world.json' with {type:'json'};
 import {Buf} from '../world.js';
 import {makeLakeside} from '../lakeside-school.js';
 import {campusFloor,gatePoint,angle} from '../lakeside-site.js';
-import {chutePoint} from '../lakeside-play.js';
+import {chutePoint,climbingFrame} from '../lakeside-play.js';
 import {courtMap} from '../lakeside-light.js';
 import {shoreViews,landmarkGroups,landmarkViews,landmarkLook,photoNames,gardenNames} from '../photo-views.js';
 import {rideStart} from '../ride-starts.js';
@@ -73,5 +73,33 @@ test('each shore bookmark opens its own view with a route back to dry ground',()
     const height=W.ground(x,z)+focus+Math.sin(p)*d;
     assert.ok(fov>=40&&fov<72&&height>W.ground(a,b)+1,hash);
     assert.ok(Math.hypot(a-bike.x,b-bike.z)<75,hash+' to '+start);
+  }
+});
+
+test('pool strips span the water with the same shadow falloff at both ends',()=>{
+  const {nv,ni,P,C}=batches.schoolPool;
+  assert.equal(nv,24);
+  assert.equal(ni,36);
+  for(let i=0;i<nv;i++){
+    const row=Math.floor(i/4)+(i%4<2?1:0);
+    assert.equal(P[i*3],[708,721,721,708][i%4]);
+    assert.ok(Math.abs(P[i*3+2]-693.3-row*4.4/6)<.0001);
+    assert.equal(C[i*4],Math.floor(32768*(.97-.31*Math.exp(-row))));
+  }
+});
+
+test('twenty nine-sided posts retain the deck and cap heights in their own detail ranges',()=>{
+  const close=new Buf(false),high=new Buf(false),caps=[];
+  climbingFrame({...W,mats:{},details:{batch:()=>close},buf:m=>m==='white'?high:new Buf(),
+    box:noop,solid:noop,cyl:(m,x,y,z,r)=>{if(r===.073)caps.push([x,y,z])}});
+  assert.equal(caps.length,20);
+  for(const [b,group] of [[close,caps.slice(0,16)],[high,caps.slice(16)]]){
+    assert.equal(b.ni,group.length*54);
+    assert.equal(b.nv,group.length*18);
+    for(let i=0;i<b.nv;i++){
+      const [x,y,z]=group[Math.floor(i/18)];
+      assert.ok(Math.abs(Math.hypot(b.P[i*3]-x,b.P[i*3+2]-z)-.069)<.0001);
+      assert.ok(Math.abs(b.P[i*3+1]-(i%2?campusFloor-.06:y))<.0001);
+    }
   }
 });

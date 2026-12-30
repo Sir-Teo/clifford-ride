@@ -47,11 +47,11 @@ test('海晴六街 is a non-traffic map path inside both boundaries with both or
   }
 });
 
-test('the sign, paired stone bowls, four posts and five parked scooters clear the bend and trees',()=>{
+test('the sign, three stone bowls, four posts and five parked scooters clear the bend and trees',()=>{
   assert.equal(cells.sixthOval.nv,12);
   assert.equal(env.walls.length,44);
   assert.equal(bikes.length,5);
-  assert.equal(cylinders.filter(p=>p[4]===.579).length,2);
+  assert.equal(cylinders.filter(p=>p[4]===.579).length,3);
   assert.equal(cylinders.filter(p=>p[4]===.048).length,4);
   for(const [x,z,X,Z] of env.walls)for(const [u,v] of [[x,z],[X,Z]]){
     inside(u,v);
@@ -124,5 +124,25 @@ for(const compact of [true,false])test('grass-block strips remain finite as the 
   for(const [i,p] of tread.entries()){
     assert.ok(heights[i]-ground(p.x,p.z)>.068,'bare ground at '+i);
     assert.ok(Math.abs(p.y-heights[i])<.002);
+  }
+});
+
+test('lower dishes flank the high dish, with a two-step foot below each column',()=>{
+  const rims=cylinders.filter(p=>p[4]===.579);
+  const heights=rims.map(([,x,y,z])=>y-ground(x,z));
+  assert.ok(heights[1]>heights[0]+.3&&heights[1]>heights[2]+.3);
+  for(let i=1;i<rims.length;i++){
+    const [,x,,z]=rims[i], [,a,,b]=rims[i-1];
+    assert.ok(Math.hypot(x-a,z-b)>2*.579);
+  }
+  const shafts=cylinders.filter(p=>p[4]===.1&&p[0]==='plain');
+  assert.equal(shafts.length,12);
+  for(const [,x,y,z] of shafts){
+    const feet=boxes.filter(b=>b[1]===x&&b[3]===z);
+    assert.equal(feet.length,2);
+    assert.equal(feet[0][4],feet[0][6]);
+    assert.ok(feet[0][4]>feet[1][4]);
+    assert.ok(Math.abs(feet[0][2]+feet[0][5]-feet[1][2])<1e-7);
+    assert.ok(Math.abs(feet[1][2]+feet[1][5]-y)<1e-7);
   }
 });

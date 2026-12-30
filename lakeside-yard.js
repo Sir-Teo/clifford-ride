@@ -74,8 +74,9 @@ function play(W){
   // A horizontal sheet inside the tile coping. Falloff toward the
   // classroom wall gives a shaded strip along the feet of the pickets.
   const water=W.buf('schoolPool',u,v);
-  for(let i=0;i<8;i++)for(let j=0;j<6;j++){
-    const q=[[0,1],[1,1],[1,0],[0,0]].map(([x,z])=>[a+(i+x)*w/8,floor+.21,b+(j+z)*d/6]);
+  // Both UVs and shading are affine along each 13 m strip.
+  for(let j=0;j<6;j++){
+    const q=[[0,1],[1,1],[1,0],[0,0]].map(([x,z])=>[a+x*w,floor+.21,b+(j+z)*d/6]);
     const t=j=>.97-.31*Math.exp(-j);
     water.quad(...q,[0,1,0],q.map(([x,,z])=>[x/3,z/3]),[1,1,1],undefined,
       [t(j+1),t(j+1),t(j),t(j)]);

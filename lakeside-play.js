@@ -23,15 +23,19 @@ export function chutePoint(t,u=0,h=0){
 }
 function spiral(W){
   const mesh=W.buf('schoolChute',711,706);
+  const ring=t=>section.map(([u,h])=>chutePoint(t,u,h));
+  const tint=section.map((_,i)=>W.lin(i===1||i===12?'#268ada':i>13?'#0758ad':'#1188d5'));
+  let p=ring(0);
   for(let j=0;j<54;j++){
-    const p=i=>chutePoint(j/54,...section[i]),q=i=>chutePoint((j+1)/54,...section[i]);
+    const q=ring((j+1)/54);
     for(let i=0;i<section.length;i++){
-      const k=(i+1)%section.length,A=p(i),B=q(i),C=q(k),D=p(k);
+      const k=(i+1)%section.length,A=p[i],B=q[i],C=q[k],D=p[k];
       const a=B.map((x,l)=>x-A[l]),b=D.map((x,l)=>x-A[l]);
       const n=a.map((_,l)=>a[(l+1)%3]*b[(l+2)%3]-a[(l+2)%3]*b[(l+1)%3]);
       const L=Math.hypot(...n);
-      mesh.quad(A,B,C,D,n.map(x=>x/L),uv,W.lin(i===1||i===12?'#268ada':i>13?'#0758ad':'#1188d5'));
+      mesh.quad(A,B,C,D,n.map(x=>x/L),uv,tint[i]);
     }
+    p=q;
   }
   W.cyl('white',710.87,deck,706.44,.104,2.49,navy,12);
   for(const t of [.17,.52,.86]){
@@ -55,15 +59,29 @@ function tunnel(W,x,y,z,colour){
     box(W,x+d,y+h,z+.543,.085,.086,.033,'#544b3e');
 }
 
+// The deck and wider blue cap close both ends. Preserve the original
+// detail range for the short posts and skyline batch for the high deck.
+const sides=Array.from({length:9},(_,i)=>[Math.sin(tau*i/9),Math.cos(tau*i/9)]);
+function upright(W,x,z,h,c){
+  const b=h<3.2&&W.details?W.details.batch('white',x,z,W.Buf,false):W.buf('white',x,z);
+  const base=b.nv;
+  for(const [u,v] of sides)for(const y of [h,0])
+    b.v(x+.069*u,deck+y,z+.069*v,u,0,v,0,0,...c);
+  for(let i=0;i<9;i++){
+    const a=base+2*i,q=base+2*((i+1)%9);
+    b.tri(a,a+1,q);b.tri(a+1,q+1,q);
+  }
+}
+
 export function climbingFrame(W){
   W.mats.schoolChute??=new MeshStandardMaterial({vertexColors:true,roughness:.36,side:DoubleSide});
-  const z=705.34;
+  const z=705.34,blue=W.lin(navy);
   for(const [j,x] of [699.67,702.42,705.17,707.92,710.23].entries()){
     const h=j===4?2.12:1.10,paint=j%2?gold:red;
     box(W,x,h,z,1.38,.118,1.38,steel);
     for(const s of [-1,1])for(const q of [-1,1]){
       const a=x+s*.625,b=z+q*.625,H=h+1.37;
-      W.cyl('white',a,deck,b,.069,H,navy,9);
+      upright(W,a,b,H,blue);
       W.cyl('metal',a,deck+H,b,.073,.071,royal,9,.042);
       for(const y of [h-.02,h+.5,h+1.1])W.cyl('metal',a,deck+y,b,.084,.058,steel,9);
     }

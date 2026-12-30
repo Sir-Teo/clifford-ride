@@ -13,8 +13,15 @@ export function innerFuningPlan(D){
   // Preserve the lights and both original cars in the raw street order.
   const items=D.items.map(row=>{
     const [X,Z,k,a]=row;
+    // Keep the last shrub in the Fifth Street bed off the footway.
+    if(k===2&&X===9535&&Z===-4580)return [9511,-4596,k,a];
     if(X<9570||X>9900||Z< -4660||Z> -4070)return row;
     const d=innerStation(X/10,Z/10),t=innerOffset(X/10,Z/10);
+    // Keep the existing trees and groundcover beyond both kerb returns.
+    if((k===0||k===2)&&t>=6.3&&t<12.5&&(d>40.6&&d<48.9||d>90.65&&d<93.5)){
+      const [x,z]=innerPoint(d,k===0?12.69:12.22);
+      return [Math.round(x*10),Math.round(z*10),k,a];
+    }
     if(d<43||d>91||t<2.8||t>10.67)return row;
     const record=(s,b,yaw=a)=>{
       const [x,z]=innerPoint(s,b);
@@ -37,9 +44,11 @@ export function innerCut(x,z,i){
 export function innerLift(x,z){
   if(x<957||x>990||z< -461||z> -405)return 0;
   const d=innerStation(x,z),t=innerOffset(x,z);
+  if(t>=6.37&&t<=11.97&&d>=40.65&&d<=93.35&&
+    (d<innerStart||d>innerEnd||d<48.6&&t>10.96))return .251;
   if(t<4.25||t>10.96||d<42||d>93)return 0;
   if(d<innerStart||d>innerEnd){
-    if(t>6.35)return 0;
+    if(t>6.37)return 0;
     const k=d<innerStart?(innerStart-d)/(innerStart-42):(d-innerEnd)/(93-innerEnd);
     return .151+.109*k;
   }

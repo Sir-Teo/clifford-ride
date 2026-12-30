@@ -24,7 +24,7 @@ export function sixthCorner(site){
   if(!matches(site.D)||!eastArm(site.roads?.[78]))return;
   meadowsSign(site,sixthPole,Math.PI+.52,'青怡六街');
   porch(site);
-  standard(site);
+  sixthCamera(site,-195.179,-261.336,1);
   planting(site);
 }
 
@@ -70,17 +70,17 @@ function porch({box,buf,ground,solid,lin}){
   solid(x,-263.923,.195,1.706);
 }
 
-function standard({box,ground,cyl,solid}){
-  const x=-195.179,z=-261.336,y=ground(x,z);
+export function sixthCamera({box,ground,cyl,solid},x,z,side){
+  const y=ground(x,z);
   cyl('metal',x,y-.071,z,.062,3.892,ivory,10);
   solid(x,z,.126,.126);
-  box('metal',x-.013,y+3.676,z+.297,.053,.069,.726,ivory);
-  box('metal',x-.013,y+3.72,z+.609,.114,.099,.112,aluminium);
-  box('white',x-.013,y+3.812,z+.602,.152,.132,.357,'#edece3',.46,-.18);
-  box('metal',x+.062,y+3.78,z+.76,.122,.115,.032,iron,.46,-.18);
+  box('metal',x-.013,y+3.676,z+side*.297,.053,.069,.726,ivory);
+  box('metal',x-.013,y+3.72,z+side*.609,.114,.099,.112,aluminium);
+  box('white',x-.013,y+3.812,z+side*.602,.152,.132,.357,'#edece3',side*.46,-side*.18);
+  box('metal',x+.062,y+3.78,z+side*.76,.122,.115,.032,iron,side*.46,-side*.18);
   box('metal',x-.208,y+2.69,z,.365,.494,.296,aluminium);
-  box('metal',x-.208,y+2.705,z+.156,.335,.461,.023,'#c1c7c3');
-  for(let i=0;i<4;i++)box('metal',x-.208,y+2.764+i*.036,z+.174,.144,.015,.023,'#818889');
+  box('metal',x-.208,y+2.705,z+side*.156,.335,.461,.023,'#c1c7c3');
+  for(let i=0;i<4;i++)box('metal',x-.208,y+2.764+i*.036,z+side*.174,.144,.015,.023,'#818889');
 }
 
 function planting({buf,ground,lin,cyl}){

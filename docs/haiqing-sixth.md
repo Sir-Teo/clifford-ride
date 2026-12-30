@@ -1,6 +1,6 @@
 # 海晴六街 at the southwest bend
 
-[View from 457](../index.html#survey/-785.4/302.41/245/0/68/2.13) · [The paired dishes](../index.html#survey/-790/305.8/236/-6/65/1.92) · [The twin tracks](../index.html#survey/-793.16/305.06/270/-8/62/1.91)
+[View from 457](../index.html#survey/-785.4/302.41/245/0/68/2.13) · [The three dishes](../index.html#survey/-788.85/307.6/234/-11/65/1.83) · [The twin tracks](../index.html#survey/-793.16/305.06/270/-8/62/1.91)
 
 The signed lane between the [two-storey building](haiqing-annex.md) and the [southern gardens](haiqing-slope.md) was a straight, unnamed 1.5 m line with no bicycle landing. The map and street now follow the same curve and retain both original endpoints. Road 460 is a 98.66 m cycle path, separate from through traffic. The usable 3 m width is edged in grass blocks on each side, about 4.05 m overall. All three private walks meet the southern edge.
 
@@ -10,7 +10,7 @@ The signed lane between the [two-storey building](haiqing-annex.md) and the [sou
 
 In those two images the hanging sign lies on estimated bearings of 201° and 243° from (−790.14, 296.32) and (−785.4, 302.41). They intersect near (−794.12, 306.85). The game places the plate centre at (−794.13, 306.90). Allow several metres of uncertainty for camera position, tile registration, and the underlying road trace.
 
-[Looking west along the lane](https://map.baidu.com/@12615680.27,2611028.09,19z#panoid=09004800011705031000455009B&panotype=street&heading=270&pitch=3) shows the pair of pale strips, grass-block centre and margins, scooters on both sides, a two-bin pair and a bed of palm-like leaves. [The reverse approach from the east](https://map.baidu.com/@12615687.94,2611022.02,19z#panoid=09004800011705031000487379B&panotype=street&heading=270&pitch=3) confirms the relative height of the two stone features and the corner planting. Their use is unknown. The [west](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227769/427170) and [east](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227769/427171) aerial tiles show the gap between rows and the broad course of the path. Foliage hides part of the turn.
+[Looking west along the lane](https://map.baidu.com/@12615680.27,2611028.09,19z#panoid=09004800011705031000455009B&panotype=street&heading=270&pitch=3) shows the pair of pale strips, grass-block centre and margins, scooters on both sides, a two-bin pair and a bed of palm-like leaves. [The reverse approach from the east](https://map.baidu.com/@12615687.94,2611022.02,19z#panoid=09004800011705031000487379B&panotype=street&heading=270&pitch=3) confirms the relative heights of the three stone features and the corner planting. Their use is unknown. The [west](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227769/427170) and [east](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227769/427171) aerial tiles show the gap between rows and the broad course of the path. Foliage hides part of the turn.
 
 ## Fit and checks
 
@@ -34,3 +34,11 @@ The model previously carried the broad slope of the hillside across the whole la
 | Maximum across the whole core, including the common entrance | 13.62% | 9.70% |
 
 The remaining 9.7% is at the approach where the paving follows the original levels beside road 457. The centreline changes by less than 8 mm. No other road surface, roof outline or entrance stair count changes. The [grade tests](../tests/haiqing-sixth-grade.test.mjs) check all 2,048 replacement triangles against both the map and bicycle elevations, both visible paving layers, five adjacent car envelopes, six apartment footprints and the freestanding annex. In both modes the bike traversed the lane and all six nearby entrance walks in both directions on centre and 65 cm to each side.
+
+## The third dish behind the palms
+
+The [close view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705031000455009B&from=PC) captures two dishes, thin collars beneath the rims and square stone feet on a dark stepped plinth. [From farther east](https://mapsv0.bdimg.com/?qt=pdata&pos=4_2&z=5&sid=09004800011705031000487379B&from=PC), another low rim appears through the leaves to the left of the high one. The [next panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_3&z=5&sid=09004800011705031000487379B&from=PC) completes the right-hand rim. The [northern angle above the parked car](https://mapsv0.bdimg.com/?qt=pdata&pos=4_13&z=5&sid=09004800011705031000432759B&from=PC) independently shows all three. These Baidu images date to 3 May 2017.
+
+The model fits the three dishes in the original planting ring. Their equal spacing of 1.24 m, stone dimensions and repeated supports on the obscured one are estimates. Simpler pebbles limit the increase to 280 triangles in both views, at the same 377 calls in full Chromium and 190 calls in compact WebKit.
+
+The [return walk](../tests/haiqing-sixth-walk.cjs) covers 197.32 m between the corner and the far end of the lane. Its largest step was 3.82 cm in both browsers.

@@ -29,3 +29,11 @@ The height adjustment affects eleven grid heights in three rows at Z −448, −
 The measurements use the road edges and centreline every 25 cm, with longitudinal heights compared 2 m apart. The 13% crossfall at the far end of road 48 around (945, −496) lies outside the barriers and is deliberately excluded.
 
 Run `node --test tests/funing-inner.test.mjs tests/funing-grade.test.mjs tests/speed-humps.test.mjs tests/aqu*.test.mjs`. These check the grid envelope, homes, both strip contacts, all vehicle corners, tyre heights and the pavement at both ends in compact and full modes. For the estate ride diagnostic, select `^(48|689|690|691)$` in each quality mode.
+
+## From the playground bend to the inner fork
+
+[Face the bins at 福华五街](../index.html#survey/954/-453/333/-7/72/1.55). In the 2 May 2017 [western panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800121705021734298319B&from=PC) a bicycle leans beside the blue bin. Across the road the [mirror, scooter and striped cone](https://mapsv0.bdimg.com/?qt=pdata&pos=4_3&z=5&sid=09004800121705021734298319B&from=PC) identify the head of [the hillside parking strip](https://mapsv0.bdimg.com/?qt=pdata&pos=4_4&z=5&sid=09004800121705021734298319B&from=PC). The bike reuses the existing frame. Its colour, position and lean are estimates. The panorama records one day of parking.
+
+The old walking line passed through the parked row. The revised route uses the kerb behind the cars. Two short paved connections join the ends to the regular pavement. One widens behind the bins and mirror. Their shape and the small shifts to planting are inferred for clearance. The photos do not establish the full path behind the cars. The [route calculation](../funing-walk.js) uses distance along each segment to keep a steady walking speed through the turns.
+
+The [northern walk](../tests/funing-north.cjs) starts at the final point of the [playground walk](../tests/tianhu-footway.cjs). It heads north on the west side, crosses at station 22 inside the fork and returns past the parking on the east side. The entire route is sampled against the estate polygon. It does not pass the checkpoint. The road 48 crowd sweep covers both directions on both sides from station 22 to 694. The outer approach and random turns at side streets are outside that test.

@@ -1,3 +1,4 @@
+import {bicycle} from './cuiyi-south-details.js';
 // Inside the 福宁路 fork, from the no-horn plate to the parking near
 // Sixth Street. Survey references and estimates in docs/funing-inner.md.
 import {noEntry} from './garden-traffic.js';
@@ -24,6 +25,25 @@ function hardstanding({buf,lin,ground}){
     kerb.quad(P(a,10,.135),P(b,10,.135),P(b,10,.251),P(a,10,.251),[-.93,0,.367],uv,grey);
     kerb.quad(P(a,10,.251),P(b,10,.251),P(b,10.96,.251),P(a,10.96,.251),up,uv,cap);
     kerb.quad(P(a,10.96,.251),P(b,10.96,.251),P(b,10.96,-.055),P(a,10.96,-.055),[.93,0,-.367],uv,grey);
+  }
+  // Join both pavements behind the parked vehicles and wrap the bins.
+  const uv0=[[0,0],[0,1],[1,1],[1,0]];
+  for(const [start,end,left] of [[40.65,innerStart,6.37],[innerStart,48.6,10.96],[innerEnd,93.35,6.37]]){
+    const n=Math.ceil((end-start)/.8),m=Math.ceil((11.97-left)/.8);
+    for(let i=0;i<n;i++){
+      const a=start+(end-start)*i/n,b=start+(end-start)*(i+1)/n;
+      for(let j=0;j<m;j++){
+        const t=left+(11.97-left)*j/m,T=left+(11.97-left)*(j+1)/m;
+        kerb.quad(P(a,t,.251),P(b,t,.251),P(b,T,.251),P(a,T,.251),up,uv0,cap);
+      }
+      kerb.quad(P(a,11.97,.251),P(b,11.97,.251),P(b,11.97,-.04),P(a,11.97,-.04),[.93,0,-.367],uv0,grey);
+    }
+    for(const [d,s] of [[start,-1],[end,1]]){
+      if(d===innerStart&&s<0)continue;
+      const endT=d===innerStart||d===innerEnd?10.96:11.97;
+      const [t,T]=s>0?[left,endT]:[endT,left];
+      kerb.quad(P(d,t,-.04),P(d,T,-.04),P(d,T,.251),P(d,t,.251),[.367*s,0,.93*s],uv0,grey);
+    }
   }
   for(const d of [innerStart,innerEnd]){
     const s=d===innerStart?-1:1;
@@ -141,6 +161,7 @@ function service(W){
     bin(x,z,ground(x,z)+.248,yaw,col);
   }
   bin(949.88,-457.25,ground(949.88,-457.25),.06,'#363e45');
+  bicycle(W,952.02,-457.19);
   for(const s of [44.57,45.45])W.drawDrain(W.buf('kerb',969,-455),(u,v)=>{
     const [x,z]=innerPoint(s+u,10-v);
     return [x,ground(x,z)+.163,z];

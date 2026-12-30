@@ -1,4 +1,4 @@
-// Blue mandatory-left disc, hanging oval and the two stone dishes on
+// Blue mandatory-left disc, hanging oval and the three stone dishes on
 // the inside of the southern bend. See docs/haiqing-sixth.md.
 import {MeshStandardMaterial} from './lib/three.module.min.js';
 import {frondBed} from './haiqing-fronds.js';
@@ -146,23 +146,25 @@ function bowls({buf,lin,box,cyl,ground,walls}){
     ring.quad(A,B,vertex(i+1,.07,.154),vertex(i,.07,.154),[0,1,0],square,lin('#777463'));
     walls.push([a[0],a[2],b[0],b[2]]);
   }
-  for(const [u,h] of [[-.973,.734],[.933,1.146]]){
+  for(const [u,h] of [[-1.24,.734],[0,1.146],[1.24,.784]]){
     const [a,b]=at(u,0),y=ground(a,b)+.232;
-    box('plain',a,y-.216,b,1.06,.273,1.08,'#504d40',theta);
-    box('plain',a,y+.054,b,.957,.078,.955,'#88785e',theta);
+    box('plain',a,y-.216,b,1.06,.273,1.08,'#353638',theta);
+    box('plain',a,y+.054,b,.957,.078,.955,'#515054',theta);
     for(const i of [-.294,.294])for(const j of [-.294,.294]){
       const [X,Z]=at(u+i,j);
-      cyl('plain',X,y+.13,Z,.091,.063,salt,10,.112);
-      cyl('plain',X,y+.19,Z,.097,h-.208,'#c4a77e',12);
-      cyl('plain',X,y+h-.036,Z,.114,.057,'#ad926a',12);
+      // Square stone feet and a thin projecting ring below each neck.
+      box('plain',X,y+.132,Z,.292,.049,.292,'#a28d71',theta);
+      box('plain',X,y+.181,Z,.251,.038,.251,'#c2ac8d',theta);
+      cyl('plain',X,y+.219,Z,.1,h-.219,'#c4a77e',12);
+      cyl('plain',X,y+h-.087,Z,.111,.024,'#dfc69f',12);
     }
-    cyl('plain',a,y+h,b,.41,.131,'#a88b6a',20,.57);
+    cyl('plain',a,y+h,b,.451,.131,'#a88b6a',20,.57);
     cyl('plain',a,y+h+.13,b,.579,.054,salt,20);
     cyl('plain',a,y+h+.185,b,.502,.017,'#a49673',20);
-    for(let i=0;i<37;i++){
-      const r=.476*Math.sqrt((i+.5)/37);
-      cyl('plain',a+r*Math.cos(i*2.4),y+h+.201,b+r*Math.sin(i*2.4),.063,.027+.024*(i%3),
-        ['#b8a784','#cab597','#dac2a0'][i%3],6,.043);
+    for(let i=0;i<24;i++){
+      const r=.476*Math.sqrt((i+.5)/24);
+      cyl('plain',a+r*Math.cos(i*2.4),y+h+.201,b+r*Math.sin(i*2.4),.063,.019+.013*(i%3),
+        ['#b8a784','#cab597','#dac2a0'][i%3],5,.043);
     }
   }
 }

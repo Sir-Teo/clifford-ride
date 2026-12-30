@@ -57,11 +57,11 @@ test('original 六街 parking pairs retain their slots, street openings and surr
 });
 
 test('the hut, clear entrance lanes, drain slots and sign face stay inside the estate',()=>{
-  const mesh={},walls=[],signs=[],boxes=[],canopyLamps=[],grates=[];
+  const mesh={},walls=[],signs=[],boxes=[],posts=[],canopyLamps=[],grates=[];
   const site={...W,walls,canopyLamps,buf:m=>mesh[m]??=new W.Buf(),
     box(...args){boxes.push(args)},
     sign(...args){signs.push(args)},
-    cyl(m,x,y,z,r){check(x+r,z)},
+    cyl(m,x,y,z,r){check(x+r,z);posts.push([x,z,r])},
     ball(m,x,y,z,r){check(x+r,z)},
     drawDrain(b,point){grates.push(point(0,.315));W.drawDrain(b,point)},
     solid(x,z,w,d){for(const side of [-1,1])walls.push([x-w/2,z+d*side/2,x+w/2,z+d*side/2])}};
@@ -72,6 +72,15 @@ test('the hut, clear entrance lanes, drain slots and sign face stay inside the e
   assert.equal(signs[0][0].replaceAll(' ',''),'青怡居');
   assert.equal(signs[0][4],Math.PI/2);
   assert.equal(canopyLamps.length,2);
+  const post=posts.find(([,z,r])=>z> -241&&r===.062);
+  assert.ok(post);
+  const [px,pz]=post;
+  assert.ok(pz> -240&&pz< -239.7);
+  assert.ok(walls.some(([x,z,X])=>x<px&&X>px&&Math.abs(pz-z)<.08));
+  const housing=boxes.find(b=>b[4]===.152&&b[6]===.357);
+  const lens=boxes.find(b=>b[4]===.122&&b[6]===.032);
+  assert.ok(housing[2]>W.ground(px,pz)+3.6&&housing[3]<pz-.5);
+  assert.ok(lens[3]<housing[3]&&lens[1]>housing[1]&&lens[2]<housing[2]);
   assert.equal(grates.length,3);
   for(const [x,y,z] of grates)assert.ok(y>W.ground(x,z)+.108);
   for(const [,x,y,z,w,h,d] of boxes){
