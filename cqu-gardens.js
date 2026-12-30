@@ -3,7 +3,7 @@
 // Street names come from the map. Individual addresses, open gates,
 // planting and replacement privacy panels are illustrative.
 import {MeshStandardMaterial,DoubleSide,RepeatWrapping} from './lib/three.module.min.js';
-import {linkLift} from './cqu-links.js';
+import {linkLift,landingLift} from './cqu-links.js';
 import {cquPoint,cquRoads} from './cqu-site.js';
 import {compactLoggias,cquCompactEnds,photographedStreet,slotStair,streetRelief} from './cqu-compact.js';
 import {cquTreeWell} from './cqu-parking.js';
@@ -62,6 +62,7 @@ function approaches(sites,ground){
 
 export function cquLift(x,z,sites,ground){
   if(!sites?.length)return 0;
+  if(z< -405&&landingLift(x,z))return .145;
   for(const {s,surface,gate} of approaches(sites,ground).grid.get(x,z)){
     const u=x-s.x,v=(z-s.z-u*s.slope)*s.side;
     if(Math.abs(u)>s.width/2+1e-6||v<door-1e-6||v>limit(s,u)+1e-6)continue;
@@ -363,11 +364,37 @@ export function cquAprons(env,sites){
 }
 
 // Street-facing relief is independent of the paving and its wheel surface.
+// North side of 五街, just east of the footpath. The cloth hangs over
+// the iron rail. Keep both toys behind its street face.
+function fifthGarden({s,gate,at,quad,post,face}){
+  const z=gate-.12;
+  const h=x=>Math.max(s.base+.67,at(x,z)+.89)+.249;
+  const pink='#b93569',light='#ffc2cc',metal='metal';
+  const y=h(2.1)+.021;
+  post(2.1,z,.68,.23,y-.055,y,pink,metal);
+  face(metal,pink,1.76,2.44,z+.116,y-.218,y);
+  for(const a of [1.83,2.31])face(metal,light,a,a+.053,z+.118,y-.218,y);
+  face(metal,light,1.76,2.44,z+.119,y-.178,y-.145);
+  const colours=['#d33939','#419450','#2180ce','#faf2e0','#ffcc28','#ef6295'];
+  for(const [x,r] of [[2.9,.215],[3.64,.267]]){
+    const b=h(x)+r-.02,v=z-.054;
+    post(x,v-.085,.023,.024,b-.85,b,iron,metal);
+    const p=(a,t,d)=>[x+Math.cos(a)*t*r,b+Math.sin(a)*t*r,v+d];
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3;
+      quad(metal,[p(a,0,0),p(a-.46,.84,-.038),p(a,1,0),p(a+.36,.75,.042)],
+        r<.25?colours[i]:'#f5edcd');
+    }
+    post(x,v+.03,.086,.044,b-.043,b+.043,r<.25?light:'#703e2a',metal);
+  }
+}
+
 export function cquStreetDetails(env,sites){
   if(!sites?.length)return;
   for(const e of approaches(sites,env.ground).entries){
     if(env.roads[e.s.road]?.i!==e.s.road)continue;
     const local=kit(env,e);
+    if(e.s.index===95&&e.s.road===696)fifthGarden(local);
     cquCompactEnds(local);
     if(!streetRelief(e.s))continue;
     compactLoggias(local);
@@ -386,6 +413,7 @@ export function makeCquGardens(env,sites){
   const plants=[];
   for(const e of approaches(sites,env.ground).entries){
     const local=kit(env,e);
+    if(e.s.index===95&&e.s.road===696)fifthGarden(local);
     path(local);
     entrance(local);
     for(const side of [-1,1])garden(local,side,plants);

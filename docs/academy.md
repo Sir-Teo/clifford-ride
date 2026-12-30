@@ -28,6 +28,12 @@ On the [track side](https://image.jimcdn.com/app/cms/image/transf/none/path/se90
 
 The newer views from above the field show taller trees along the wall and pairs of narrow stacks above the end roofs. The trees occupy three beds in the strip between the hall and the garage parapet. Their spacing, the street-facing window grid and the low service strips beside the curved roof are estimates.
 
+### Palms by the south bend
+
+At [03:04–03:06 in the 2019 11B1 and 11B2 sports film](https://www.bilibili.com/video/BV1CJ41127ms/?t=184), the pan passes the three teal window banks, smaller square windows and the low white frame. [At 06:57](https://www.bilibili.com/video/BV1CJ41127ms/?t=417) three slender palms stand beside a taller tree at the eastern end. In the [field photograph credited to 公众号 · 祈福新邨](https://q9.itc.cn/images01/20260319/1c71309a00e34157ba7ecd25b03ef050.jpeg) the same palm group lies between the short pergola and the first broad window bank as seen from the pitch. The [campus guide](https://cliffordschool.org/zh/about-us/our-campus/) identifies the shared facilities but gives no planting plan.
+
+[Look towards the hall](../index.html#survey/314/-425/180/3/76/9) or [walk between the two pergolas](../index.html#campus/bend). The model uses the existing field hedge and leaf texture. Heights, gaps and frond shapes are estimates. The planted strip stays on the hall side of the parapet. The [walking test](../tests/school-bend-walk.cjs) follows the openings on the track side.
+
 ## Model limits
 
 The sources span several years. Heights, unseen elevations, pool width, lane spacing and the seating count, the south roof equipment, trees and the theatre extension are estimates. The ride uses the two existing road centrelines and an assumed stopping point. It does not establish public access to the campus. All geometry and markings are generated locally. No source photography or map tiles are included.

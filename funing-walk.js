@@ -66,3 +66,16 @@ export function upperFuning(road,d,side){
   const gap=Math.abs(d-225);
   return gap<=4?fork:lane(fork.offset+(gap-4)*.25);
 }
+
+// C区 north of Seventh. Angled bays project into the southern edge of
+// each shared lane. Step behind the obstruction near 三街 on 福荫路.
+const fuhua=lane(5.7),outer=lane(5.95);
+export function northCquWalk(i,d,side){
+  if(i>=694&&i<=697)return side>0?shared:verge;
+  if(d<767||d>952)return;
+  if(i===230)return fuhua;
+  if(i!==9)return;
+  const gap=Math.abs(d-877.4);
+  if(side<0||gap>=5)return through;
+  return gap<=2?outer:lane(outer.offset-(gap-2)*.55/3);
+}

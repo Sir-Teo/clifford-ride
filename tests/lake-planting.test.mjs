@@ -65,3 +65,26 @@ test('short foreground blades share the lawn buffer and leave the cycle path cle
   }
   assert.ok(count>12000&&turf.nv<65536);
 });
+
+test('west bank shares shaded corners without changing the blade support triangles',()=>{
+  const batches={};
+  lakeWalk({...W,buf:name=>batches[name]??=new W.Buf()},level,bank);
+  const {nv,ni,P,U,C,I}=batches.lakeTurf;
+  const cells=(bank.size-1)*36,vertices=bank.size*37;
+  assert.equal(nv,vertices+1960*4*3);
+  assert.equal(ni,cells*6+1960*4*3);
+  let index=0,row=0;
+  for(const [z,[a,b]] of bank){
+    for(let j=0;j<=36;j++){
+      const k=row*37+j,x=a+(b-a)*j/36;
+      assert.equal(P[k*3],Math.fround(x));
+      assert.equal(P[k*3+2],z);
+      assert.equal(U[k*2],Math.fround(x*.63+z*.28));
+      assert.equal(U[k*2+1],Math.fround(z*.63-x*.28));
+      assert(C[k*4]>0&&C[k*4+1]>C[k*4]&&C[k*4]>C[k*4+2]);
+      if(row&&j)for(const v of [k-38,k-1,k,k-38,k,k-37])assert.equal(I[index++],v);
+    }
+    row++;
+  }
+  assert.equal(index,cells*6);
+});

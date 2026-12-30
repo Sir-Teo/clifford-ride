@@ -9,6 +9,21 @@ const links=[
   [518.94,-490.03,-455.23],
   [519.72,-449.42,-414.75]
 ];
+// Short intermediate landings where the 26 cm avenue pavement
+// meets the lower aprons. Only the corners between First and Sixth.
+const landings=[];
+for(const [x,z,X,Z] of [[413.6,-574.9,600.7,-575.4],[413.7,-533.1,600.9,-533.7],
+  [413.9,-492.6,601,-493.2],[414,-452,601.2,-452.6],[414.1,-411.5,601.3,-412.1]]){
+  for(const side of [-1,1]){
+    if(z===-574.9&&side<0||z===-411.5&&side>0)continue;
+    landings.push([x+6.82,z+side*4.81-.02],[X-7.07,Z+side*4.81+.02]);
+  }
+}
+export function landingLift(x,z){
+  if((x<419.8||x>421.5)&&(x<593||x>595))return 0;
+  for(const [u,v] of landings)if(Math.abs(x-u)<=.55&&Math.abs(z-v)<=2)return .145;
+  return 0;
+}
 const half=.85;
 export function linkLift(x,z){
   if(x<517.8||x>520.6||z< -572.3||z> -414.7)return 0;
@@ -58,6 +73,10 @@ function bins({ground,box,solid},x,z,colours){
 
 export function cquLinks(W){
   const {ground,solid,put,at,cyl,canopyLamps}=W,plants=[];
+  for(const [x,v] of landings)for(let j=0;j<4;j++){
+    const z=v+j-1.5;
+    W.box('pave',x,ground(x,z)-.055,z,1.1,.2,1,'#c5c1b7');
+  }
   for(const [i,[x,a,b]] of links.entries()){
     walk(W,x,a,b);
     for(const side of [-1,1]){

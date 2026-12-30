@@ -849,3 +849,9 @@ The [palm garden exit](nineteenth-garden.md), [D区 pots](dqu-funing.md) and [bo
 The [upper circuit](aqu-evidence.md#third-street-gate-and-upper-walking-circuit) joins the previous 福临路 walk. The [eleven-road crowd test](../tests/luyi-east-people.cjs) adds 164,208 placements per browser on 693 (including the west segment), 672, 692 and 689. All 897,246 placements cleared in both profiles. This test follows each road without randomly turning, stopping about five metres before its ends. The player circuit covers specific turns only. The final fork beyond Third was tested with pedestrian rigs, outside the player circuit.
 
 At (738, −493) facing north, the new gate detail added 82 triangles in full and none in compact. Draw counts held at 708 and 350. See the [湖边 gallery displays](lake-gallery.md), [山泉居 laundry](shan-third.md) and [E区 arches](equ-evidence.md) for separate checks. The combined main bundle grew by 1,189 gzip bytes from 420b2c5.
+
+## C区 north of Seventh Street
+
+The [northern circuit](cqu-links.md#northern-circuit-and-fifth-street-garden) connects four previously tested shortcuts to the two avenues. The [crowd sweep](../tests/luyi-east-people.cjs) adds 182,232 positions across four short streets and the northern stretches of roads 9 and 230. All 1,079,478 positions across 17 roads cleared per browser. The two avenue checks cover stations 768.5 to 947. They leave the longer southern stretches, arbitrary turns and crossings for separate checks.
+
+Other passes cover [the sports hall palms](academy.md#palms-by-the-south-bend), [祈福名都 bank arcade](mingdu-arcade.md) and [lake turf](lake-walk.md). Reusing the shade samples removed 10,556 duplicate vertices during construction. The main script grew by 1,598 gzip bytes from 0cd77b3.

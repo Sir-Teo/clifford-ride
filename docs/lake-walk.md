@@ -21,3 +21,11 @@ The model keeps the existing lookout centre at (283, 768). Tree cover hides sect
 The roughly 40 m approach rises from the dropped kerb on road 621 and blends into the existing promenade. Near the lookout the elevation grid places path 718 almost 1.5 m below the deck. Ramps on both sides of the crossing reconcile those levels. The bike and paving sample the same profile. Eleven inset lights share the original 47 markers’ evening cycle. Both affected egret collectibles keep their discovery IDs and now stand on adjoining lawns clear of the new paving.
 
 Run `node --test tests/lake-walk.test.mjs` to check both routes, gradients, plant clearance, water boundaries, light positions and egret placement. In Chrome, a straight pedal run from `#westbank` reached the lookout in both full and compact graphics.
+
+## Western bank mesh
+
+The 100 rows beside the path share 37 shaded vertices per row. All 3,564 squares keep the original diagonal so the 7,840 blades still sit on the same triangles. Sharing the samples cuts the turf buffer from 37,776 to 27,220 vertices before packing, saving 337,792 bytes of used vertex attributes at 32 bytes per vertex. The compact build already merged many repeated points after construction. Its final geometry dropped from 27,251 vertices to 27,220. Both profiles avoid calculating shade at 10,556 duplicate points.
+
+Looking across the lake at [the hedge](../index.html#survey/280/741/95/-16/75/1.8), the before and after captures were byte-identical within each profile. Chromium retained 525 draws and 2,017,730 triangles. Touch WebKit retained 195 draws and 475,311 triangles. In a separate buffer comparison, reading positions, UVs, colours and normals in triangle order gave identical sequences. No changes to the inferred shore or the reference photo alignment were needed.
+
+The [planting checks](../tests/lake-planting.test.mjs) verify the grid coordinates, UVs and triangle indices. The [327.29 m round trip](../tests/lake-west-walk.cjs) follows the bank in both directions from the northern entry past the hedge and the lookout crossing to the southern kerb.

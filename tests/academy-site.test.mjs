@@ -261,9 +261,19 @@ test('the trees beside the hall stand inside the hedges and clear the track',()=
   makeAcademyHall(f.env);
   geometryChecks(f);
   const trees=f.cylinders.filter(([,,,z])=>z>-404&&z<-398);
-  assert.equal(trees.length,10);
+  const palms=trees.filter(([,,,,r])=>r===.121);
+  const collars=trees.filter(([,,,,r])=>r===.107);
+  assert.equal(trees.length-palms.length-collars.length,9);
+  assert.equal(palms.length,3);
+  assert.equal(collars.length,3);
+  for(const [,x,y,z,,h] of palms){
+    assert.ok(x>315&&x<321&&h>7&&h<8);
+    assert.ok(collars.some(([,X,Y,Z])=>x===X&&z===Z&&close(y+h-.51,Y)));
+    const blades=f.planes.filter(([m,a])=>m==='hallSpray'&&Math.hypot(a[0]-x,a[2]-z)<.1&&close(a[1],y+h));
+    assert.equal(blades.length,13);
+  }
   for(const [,x,y,z,r,h] of trees){
-    assert.ok(y<W.ground(x,z)&&h>8);
+    if(r!==.107)assert.ok(y<W.ground(x,z)&&h>(r===.121?7:8));
     assert.ok(f.solids.some(([a,b,w,d])=>Math.abs(x-a)+r<w/2&&Math.abs(z-b)+r<d/2));
   }
   const leaves=f.planes.filter(([m,a])=>m==='hallSpray'&&a[2]<-390);

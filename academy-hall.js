@@ -273,7 +273,27 @@ function fieldTrees(W){
   }
   plantRow(W,-400.98,[[271,8.7,2.23],[276.5,11.9,2.49],[282.6,9.6,2.46],
     [288.2,11.2,2.53],[296.4,9.5,2.23],[302.1,10.7,2.49],[309.7,12.4,2.52],
-    [315.9,10.2,2.45],[323.1,8.4,2.16],[329.4,9.6,2.23]]);
+    [322.6,10.8,2.05],[329.4,9.6,2.23]]);
+  // Sports day, 06:57. Three palms sit between the east pergola and
+  // the taller field trees. Reuse the same spray for each arching frond.
+  for(const [x,h] of [[315.84,7.28],[318.16,7.55],[320.33,7.08]]){
+    const z=-401.06,y=W.ground(x,z),top=y+h;
+    W.cyl('plain',x,y-.19,z,.121,h+.19,'#80654e',8,.083);
+    W.cyl('plain',x,top-.51,z,.107,.57,'#6b8946',8,.14);
+    if(!W.mats?.hallSpray)continue;
+    const b=W.buf('hallSpray',x,z);
+    for(let i=0;i<13;i++){
+      const a=i*2.4+x,c=Math.cos(a),s=Math.sin(a),t=i/12;
+      const reach=1.89-.96*t*t,peak=.42+t*.83,drop=1.29*t-.84;
+      const p=(r,d,w)=>[x+c*r-s*w,top+d,z+s*r+c*w];
+      const l=p(reach*.58,peak,-.43),r=p(reach*.58,peak,.43);
+      const tint=[1.31+t*.55,1.27+t*.54,.84];
+      b.quad(p(0,0,-.09),p(0,0,.09),r,l,[-c*.6,.8,-s*.6],
+        [[0,0],[1,0],[1,.55],[0,.55]],tint);
+      b.quad(l,r,p(reach,drop,.26),p(reach,drop,-.26),[c*.8,.6,s*.8],
+        [[0,.55],[1,.55],[1,1],[0,1]],tint);
+    }
+  }
 }
 
 function plantRow(W,axis,trees,alongZ=false){

@@ -130,3 +130,13 @@ test('garden awnings slope away from the wall and keep the gate open',()=>{
     }
   }
 });
+
+test('two pinwheels on the north side of Fifth stay off the open path',()=>{
+  const s=sites.find(s=>s.road===696&&s.index===95);
+  for(const u of [2.9,3.64]){
+    const [x,z]=cquPoint(s,u,cquGate(s).v-.174);
+    const blades=faces.metal.filter(([[a,,b]])=>Math.hypot(x-a,z-b)<.001);
+    assert.equal(blades.length,6);
+    for(const q of blades)assert(q.every(([a])=>a>s.x+1.56&&a<s.x+s.width/2));
+  }
+});

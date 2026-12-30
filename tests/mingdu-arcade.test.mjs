@@ -7,17 +7,18 @@ import {mingduGateCars,mingduDrive,mingduGateLift} from '../mingdu-gate.js';
 
 W.setData(data);W.prepRoads();
 function checkSite(){
-  const edges=[],signs=[],boxes=[],panels=[];
+  const edges=[],signs=[],boxes=[],panels=[],plates=[],bands=[];
   const ctx={ground:W.ground,lin:W.lin,
     box:(mat,x,y,z,w,h,d,color)=>boxes.push({mat,x,y,z,w,h,d,color}),
     solid:(x,z,w,d)=>edges.push({x,z,w,d}),
     buf:mat=>({quad(...v){
-      if(mat==='mingduSigns')signs.push(v);
+      if(mat==='mingduSigns')(v[1][0]-v[0][0]<.4?plates:signs).push(v);
+      if(mat==='metal'&&v[0][2]< -146)bands.push(v);
       if(mat==='plain'&&v[0][2]< -143)panels.push(v);
       for(const p of v.slice(0,4))assert(p.every(Number.isFinite));
     }})};
   mingduArcade(ctx);
-  return {edges,signs,boxes,panels,ctx};
+  return {edges,signs,boxes,panels,plates,bands,ctx};
 }
 
 test('Jinfu storefronts have recessed doors behind one sign per bay',()=>{
@@ -96,5 +97,21 @@ test('bank piers have single cage lights and paired lights at the cladding joins
   assert.equal(panels.length,8*lights.length);
   for(const [a,b,c,d] of panels){
     assert.ok(a[0]<b[0]&&a[1]<d[1]&&a[2]===c[2]);
+  }
+});
+
+test('four CCB warnings share the sign atlas and blue bands sit behind the handles',()=>{
+  const {plates,bands,signs}=checkSite();
+  assert.equal(plates.length,4);
+  assert.equal(bands.length,6);
+  for(const [a,b,c,d,,uv] of plates){
+    assert(a[0]>-717&&b[0]<-699&&a[2]>-143.76&&a[2]<-143.74);
+    assert(a[0]<b[0]&&a[1]<d[1]&&b[1]<c[1]);
+    assert(uv.every(([u,v])=>u>.8125&&u<1&&v>0&&v<.125));
+  }
+  for(const [,,,,,uv] of signs)assert(uv.every(([u,v])=>v>.125||u<.8125));
+  for(const [a,b,c] of bands){
+    assert(a[2]>-146.678&&a[2]<-146.644);
+    assert(a[0]<b[0]&&b[1]<c[1]&&b[0]-a[0]>5.5);
   }
 });

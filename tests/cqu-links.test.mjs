@@ -54,3 +54,20 @@ test('the blue bins and globe lamps leave a walking line clear of trunks and car
   for(const tree of plants)for(const light of lamps)
     assert.ok(Math.hypot(tree.x-light.x,tree.z-light.z)>1.7);
 });
+
+test('corner slabs match the walking height and leave all five carriageways open',()=>{
+  const slabs=[];
+  cquLinks({...W,canopyLamps:[],buf:()=>new W.Buf(),solid(){},cyl(){},put(){},at(){},
+    box:(m,...p)=>{if(m==='pave')slabs.push(p)}});
+  assert.equal(slabs.length,64);
+  const estate=W.pts(data.estate[0]);
+  for(const [x,y,z,w,h,d] of slabs){
+    assert(W.inside(estate,x,z));
+    assert.equal(w,1.1);
+    assert.equal(d,1);
+    for(const a of [-1,1])for(const b of [-1,1])
+      assert(W.roadGap(x+a*w/2,z+b*d/2)>.05);
+    assert(Math.abs(y+h-ground(x,z)-.145)<1e-6);
+    assert.equal(cquLift(x,z,D.cqu.sites,ground),.145);
+  }
+});

@@ -146,11 +146,11 @@ export function lawnMaterial(rng){
 }
 function plantBank({buf,ground,mats,rng},level,bounds){
   if(mats&&rng)mats.lakeTurf=lawnMaterial(rng);
-  const rows=[];
+  const rows=[],stride=37;
   for(const [z,[a,b]] of bounds){
     const row=[];
-    for(let j=0;j<=36;j++){
-      const x=a+(b-a)*j/36;
+    for(let j=0;j<stride;j++){
+      const x=a+(b-a)*j/(stride-1);
       const y=bankFloor(x,z,ground,level);
       // Bring the original mottled turf through the mesh at its inland edge.
       const feather=smooth(y-ground(x,z),0,.15);
@@ -170,15 +170,21 @@ function plantBank({buf,ground,mats,rng},level,bounds){
     return cover*(1+.09*Math.sin(x*2.5+z*3.3)+.08*Math.cos(x*5.9-z*1.3))*
       (1-.45*planted*smooth(x,edge-.66,edge-.36))*(.43+.57*smooth(trunk,0,.58));
   };
-  for(let i=1;i<rows.length;i++){
-    for(let j=1;j<rows[i].length;j++){
-      const p=[rows[i-1][j-1],rows[i][j-1],rows[i][j],rows[i-1][j]];
-      buf('lakeTurf',p[0][0],p[0][2]).quad(...p,[0,1,0],p.map(([x,,z])=>[x*.63+z*.28,z*.63-x*.28]),[.215,.224,.052],undefined,p.map(shade));
-    }
+  // The bank fits a single lakeTurf cell. Share each shaded corner
+  // across adjacent squares, keeping the diagonal used by the grass.
+  const turf=buf('lakeTurf',284,741),base=turf.nv;
+  for(const row of rows)for(const p of row){
+    const [x,y,z]=p,f=shade(p);
+    const k=turf.v(x,y,z,0,1,0,x*.63+z*.28,z*.63-x*.28,.215,.224,.052)*4;
+    turf.C[k]*=f;turf.C[k+1]*=f;turf.C[k+2]*=f;
+  }
+  for(let i=1;i<rows.length;i++)for(let j=1;j<stride;j++){
+    const k=base+i*stride+j;
+    turf.tri(k-stride-1,k-1,k,k-stride-1,k,k-stride);
   }
   // Short foreground blades follow the same triangle as the turf below.
   if(!rng||!bounds.has(738)||!bounds.has(744))return;
-  const grass=buf('lakeTurf',284,741),random=rng(4481);
+  const grass=turf,random=rng(4481);
   for(let i=0;i<1960;i++){
     const target=282.26+2.19*random(),z=738.42+5.43*random(),cell=Math.floor(z)-rows[0][0][2];
     const a=rows[cell],b=rows[cell+1],t=z-Math.floor(z);

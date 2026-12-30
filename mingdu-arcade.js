@@ -37,6 +37,9 @@ function atlas(cv,size){
   for(const [i,[zh,en,bg,fg,accent]] of panels.entries()){
     g.save();
     g.translate(i%2*512,(i>>1)*128);
+    // Reserve the last 192 pixels of the studio row for the small
+    // warning plaque. Keep a gutter on both sides of the split.
+    if(i===15)g.scale(.625,1);
     g.fillStyle=bg;g.fillRect(0,0,512,128);
     if(i===6){
       g.fillStyle=accent;
@@ -68,6 +71,16 @@ function atlas(cv,size){
     }
     g.restore();
   }
+  g.translate(832,896);
+  g.fillStyle='#f8e35c';g.fillRect(0,0,192,128);
+  g.strokeStyle=g.fillStyle=ink;g.lineWidth=2;
+  g.strokeRect(10,10,172,108);
+  g.font='bold 25px "PingFang SC","Microsoft YaHei",sans-serif';
+  g.fillText('当心来车',76,70,99);
+  g.beginPath();g.moveTo(19,83);g.lineTo(43,36);g.lineTo(67,83);g.closePath();
+  g.lineWidth=4;g.stroke();
+  g.fillRect(31,68,24,7);g.fillRect(36,62,13,7);
+  for(const x of [34,48])g.fillRect(x,75,4,4);
   return c;
 }
 
@@ -117,6 +130,12 @@ function pier({box,solid,buf,lin},x,y,z,dark,paired){
     panel(.008,2.841,3.493,.652,ink);
     for(const h of [3.048,3.268])panel(.124,h,h+.017,.652,ink);
   }
+  if(x> -717&&x< -699){
+    const u=x+(paired?-.196:.196),Z=z+.43;
+    buf('mingduSigns',x,z).quad([u-.175,y+1.104,Z],[u+.175,y+1.104,Z],
+      [u+.175,y+1.334,Z],[u-.175,y+1.334,Z],[0,0,1],
+      [[.816,.004],[.996,.004],[.996,.121],[.816,.121]],[.86,.86,.86]);
+  }
   solid(x,z,.85,.87);
 }
 
@@ -156,6 +175,15 @@ export function mingduArcade(site){
         box('metal',x+s*.115,low+.86,back+.188,.038,.69,.083,'#c5b69a');
         box('metal',x+s*.115,low+1.13,back+.119,.042,.063,.18,'#c5b69a');
       }
+      if(id===8){
+        // Frosted band and blue centre line behind the pull handles.
+        const glass=buf('metal',x,back);
+        for(const [h,d,tone] of [[.065,.116,'#bbd7de'],[.029,.121,'#244d87']]){
+          const l=X+.11,r=X+bay-.11,z=back+d,H=low+1.27;
+          glass.quad([l,H-h,z],[r,H-h,z],[r,H+h,z],[l,H+h,z],
+            [0,0,1],[[0,0],[1,0],[1,1],[0,1]],lin(tone));
+        }
+      }
       if(id===7||id===8||id>=10&&id%2===0){
         const X=x+(id%2?1:-1)*w*.239;
         box('white',X,low+1.127,back+.139,.458,.7,.027,'#dfe6da');
@@ -174,7 +202,7 @@ export function mingduArcade(site){
       }
       // Leave a strip of masonry between sign boxes and lanterns.
       box('metal',x,y+3.636,front+.207,w,1.658,.411,'#383437');
-      const u=id%2/2+.004,U=u+.492,V=1-(id>>1)/8-.004,v=V-.117;
+      const u=id%2/2+.004,U=u+(id===15?.302:.492),V=1-(id>>1)/8-.004,v=V-.117;
       const z=front+.423,l=x-w/2+.036,r=x+w/2-.036;
       buf('mingduSigns',x,z).quad([l,y+3.68,z],[r,y+3.68,z],[r,y+5.26,z],[l,y+5.26,z],
         [0,0,1],[[u,v],[U,v],[U,V],[u,V]],[1,1,1]);
