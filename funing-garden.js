@@ -7,14 +7,47 @@ const blue='#293e83',orange='#f5ac23',red='#d62f27',ivory='#f3dfb5';
 // West edge follows both segments of 48 at its measured half width.
 const edge=z=>z<=35.5?1173.85+(z+5.4)/409:1173.95+(z-35.5)/461;
 const sand=(x,z)=>Math.hypot((x-1149.4)/5.58,(z-6.86)/4.6);
+// Join the back of the parking strips to the wider walking line.
+// Keep the extension level with the regular 26 cm pavement.
+const returns=[[-1,0],[26.5,29.5],[39.5,42],[67.7,74.6]];
 export function funingGardenLift(x,z){
+  if(x>=1153.85&&x<=1163.53&&Math.abs(z-4.35)<=.57)return pathHeight(x);
   if(x>1173.8&&x<=1176.98&&funingGardenCut(x,z,48)&&x>=edge(z))return x<1176.26?.151:.222;
+  if(x>1175.87&&x<=1176.98)for(const [a,b] of returns)if(z>=a&&z<=b)return .258;
   if(x>1143&&x<1156&&z>2&&z<12&&sand(x,z)<1.025)return .068;
   return 0;
 }
 
+// Pale slabs from the raised pavement to the north side of the sand.
+const pathHeight=x=>.053+.211*Math.max(0,(x-1161.11)/2.42);
+function sandPath({ground,buf,lin}){
+  const B=buf('pave',1159,4.35),stone=lin('#c1b9a9');
+  for(let i=0;i<12;i++){
+    const a=1153.85+i*9.68/12,b=a+9.68/12;
+    const P=(x,z,h=pathHeight(x))=>[x,ground(x,z)+h,z];
+    B.quad(P(a,3.78),P(a,4.92),P(b,4.92),P(b,3.78),up,uv,stone);
+    for(const [z,n] of [[3.78,-1],[4.92,1]]){
+      const [x,X]=n<0?[a,b]:[b,a];
+      B.quad(P(x,z,-.01),P(x,z),P(X,z),P(X,z,-.01),[0,0,n],uv,stone);
+    }
+  }
+}
+
 function shoulders({buf,ground,lin}){
   const B=buf('lane',1175,16),grey=lin('#b0aca6'),K=buf('pave',1176,20),slab=lin('#b9bbaa');
+  for(const [start,end] of returns){
+    const n=Math.ceil((end-start)/.9);
+    const point=(x,z,h=.258)=>[x,ground(x,z)+h,z];
+    for(let i=0;i<n;i++){
+      const a=start+(end-start)*i/n,b=start+(end-start)*(i+1)/n;
+      K.quad(point(1175.87,a),point(1175.87,b),point(1176.98,b),point(1176.98,a),up,uv,slab);
+      K.quad(point(1176.98,a),point(1176.98,b),point(1176.98,b,-.01),point(1176.98,a,-.01),[1,0,0],uv,slab);
+    }
+    for(const z of [start,end]){
+      const [x,X]=z===start?[1175.87,1176.98]:[1176.98,1175.87];
+      K.quad(point(x,z,-.01),point(x,z),point(X,z),point(X,z,-.01),[0,0,z===start?-1:1],uv,slab);
+    }
+  }
   for(const [start,end] of [[0,26.5],[42,67.7]]){
     const n=Math.ceil((end-start)/.8);
     const P=(x,z,h)=>[x,ground(x,z)+h,z];
@@ -137,6 +170,7 @@ function cycad({ground,solid,cyl,buf,lin},x,z,h){
 export function funingGarden(W){
   const {box,ground,cyl,ball,solid}=W;
   shoulders(W);
+  sandPath(W);
   play(W);
   for(const [x,z,a] of [[1162.81,18.76,pi/2],[1154.08,1.09,0],[1142.9,1.6,.24],[1155.16,30,0]]){
     const y=ground(x,z)+.483;

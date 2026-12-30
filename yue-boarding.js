@@ -72,10 +72,16 @@ export function boardingGarden(env){
   block(n,b,H+.837,1.961,1.304,.119,'#443e34');
   block(n,b-.071,H+.916,1.812,1.139,.027,'#bfaa7c');
   block(n,b,H+2.118,2.054,.071,.33,'#675c4e');
+  const print=buf('plain',...point(n,b)),colour=lin('#758679');
+  const face=(s,h)=>{const [x,z]=point(s,b-.115);return [x,H+h,z]};
   for(const [i,c] of ['#a3bda0','#d8dfdd','#ece7d3'].entries()){
     const s=n+(i-1)*.572;
     block(s,b-.091,H+1.041,.511,.899-i*.05,.019,c);
-    for(let j=0;j<5;j++)block(s,b-.104,H+1.26+j*.116,.382-.057*(j%3),.027,.011,'#758679');
+    for(let j=0;j<5;j++){
+      const h=1.26+j*.116,w=(.382-.057*(j%3))/2;
+      print.quad(face(s-w,h),face(s-w,h+.027),face(s+w,h+.027),face(s+w,h),
+        [v,0,-u],[[0,0],[0,1],[1,1],[1,0]],colour);
+    }
   }
 
   // Two round shrubs rise out of the lighter low edging. Leave an

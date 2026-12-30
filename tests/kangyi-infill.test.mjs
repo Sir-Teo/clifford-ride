@@ -86,3 +86,18 @@ test('Footprint mask clears under-building props and retains the tree belt and r
     assert.equal(atKangyiInfill({x,z,k:1,s:1}),false);
   }
 });
+
+test('each pair of bowed galleries shares one uninterrupted pier from ground floor to roof',()=>{
+  for(const b of bars){
+    const {parts,p,lo,floors}=build(b),[x,z]=p[0];
+    const dividers=parts.filter(s=>s[0]==='plain'&&s[4]===.162&&s[6]===.89);
+    assert.equal(dividers.length,4);
+    for(const [j,[,X,Y,Z,,h]] of dividers.entries()){
+      const u=61.7*(2+j*4)/16;
+      assert.ok(Math.abs(X-x-u)<1e-6);
+      assert.ok(Math.abs(Z-z-(13.6+.425-u*.5/61.7))<1e-6);
+      assert.equal(Y,lo);
+      assert.equal(h,floors*3.1);
+    }
+  }
+});

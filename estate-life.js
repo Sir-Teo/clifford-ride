@@ -40,7 +40,8 @@ export function estateWalkers(D,colour){
     add('seventh',wait(-122.71,-99.91,Math.PI+.46),'#e9d294',.99,true);
     if(D.cuiyiStop)add('twelfth',wait(-122.82,-294.12,-1.13),'#ac5052',.96);
   }
-  if(D?.water?.some(w=>w[3]==='祈福湖')){
+  const lake=D?.water?.some(w=>w[3]==='祈福湖');
+  if(lake){
     // Plaza axis from the jetty to 环湖南路. Stagger the pair and leave
     // room for the third walker on the return side of the pool.
     const offset=19.75*Math.SQRT1_2;
@@ -68,6 +69,18 @@ export function estateWalkers(D,colour){
   }
   if(D?.funingMart){
     add('funingArcade',{...circuit(1145,68.24,11,.49,.94,4),eastWest:true,day:true,dodge:.29},'#c8707d',.97);
+  }
+  if(D?.funingGarden){
+    // Daytime group on the sand, beside the steps and clear of the coil.
+    for(const [x,z,h,top,s] of [[1153.1,6.8,-1.36,'#8a5268',.98],
+      [1152.04,8.02,2.55,'#4d9cc6',.67],[1150.7,8.52,-2.67,'#e3dfd6',.74]])
+      add('sandPlay',{x,z,h,speed:0,day:true},top,s);
+  }
+  // 环湖南路 forecourt. Keep the scooter row and the lake approach open.
+  if(lake){
+    for(const [x,h,top] of [[493.22,1.35,'#c89991'],[494.31,-1.39,'#eee9da']])
+      add('fanTalk',{x,z:859.49,h,speed:0,day:true},top,.96,true);
+    add('fanWalk',{...circuit(501,862.39,14,.59,1.09,6),eastWest:true,day:true,dodge:.39},'#eee7d6',.94);
   }
   return residents;
 }

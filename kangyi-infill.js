@@ -181,7 +181,8 @@ export function kangyiInfill(W,p,b){
         rail(l,r,d-.057,D-.057,y+.034,y+1.05,iron,'walkupIron',[[U,0],[U+.4,0],[U+.4,1],[U,1]]);
         rail(l,r,d-.052,D-.052,y+1.021,y+1.079,iron,'metal');
       }
-      if(j%4===1)block(u+bay*.5,y,depth+.425,.162,pitch,.89,trim);
+      // One continuous plaster pier per pair avoids five buried floor joints.
+      if(!f&&j%4===1)block(u+bay*.5,0,depth+.425,.162,roof,.89,trim);
       const dir=j%4===1?-1:1,a=u+dir*bay*.5;
       q('plain',[P(a,y+pitch-.206,depth),P(a,y+pitch-.206,depth+.93),
         P(a,y+pitch+.034,depth+.93),P(a,y+pitch+.034,depth)],[dir,0,0],trim);

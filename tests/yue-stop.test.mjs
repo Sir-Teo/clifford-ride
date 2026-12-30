@@ -154,3 +154,26 @@ test('the lamp, boarding path, clipped shrubs and fence leave the stop open',()=
     assert.ok(Math.abs(P[i*3+1]-W.ground(x,z)-boardingLift(...p))<.00006);
   }
 });
+
+test('both frames meet the arch and the timetable ink faces the waiting area',()=>{
+  const parts=[],batches={};
+  yueStop({...W,box:(...b)=>parts.push(b),buf:m=>batches[m]??=new W.Buf(),solid(){},cyl(){},sign(){}});
+  const poles=parts.filter(b=>b[4]===.067&&b[6]===.079);
+  const roof=parts.filter(b=>b[7]==='#357673');
+  assert.equal(poles.length,4);
+  for(const [,x,y,z,,height] of poles){
+    const sheet=roof.reduce((a,b)=>Math.hypot(a[1]-x,a[3]-z)<Math.hypot(b[1]-x,b[3]-z)?a:b);
+    const [,X,Y,Z,,,,,angle,tilt]=sheet;
+    const t=(x-X)*Math.sin(angle)+(z-Z)*Math.cos(angle);
+    const overlap=y+height-(Y+.031-t*Math.tan(tilt));
+    assert.ok(Math.abs(overlap*Math.cos(tilt))<.031,String(overlap));
+  }
+  const {C,N,nv}=batches.plain;
+  let lines=0;
+  const [,,u,v]=W.at(r,r.L[15]-20.65);
+  for(let i=0;i<nv;i+=4)if(C[4*i]===Math.floor(W.lin('#758679')[0]*32768)){
+    assert.ok((N[4*i]*v-N[4*i+2]*u)/127>.99);
+    lines++;
+  }
+  assert.equal(lines,15);
+});

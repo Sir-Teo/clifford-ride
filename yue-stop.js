@@ -131,7 +131,9 @@ function shelter({roads,ground,box,solid,cyl,sign,buf,lin}){
     const s=side*1.58;
     for(const v of [-.42,.42]){
       const y=pos(s,v);
-      block(s,v,y-.05,.067,top-y+.06,.079,white);
+      // Carry each upright into the curved sheet at its own inset.
+      const crown=top+.29*Math.cos(v*Math.PI/2.14);
+      block(s,v,y-.05,.067,crown-y-.01,.079,white);
       block(s,v,y+.195,.124,.108,.135,'#8a928d');
     }
     const [x,z]=point(s,0);
@@ -140,7 +142,7 @@ function shelter({roads,ground,box,solid,cyl,sign,buf,lin}){
     block(s,0,top-1.77,.048,1.13,.793,'#34423f');
     for(const front of [-1,1]){
       const u=s+front*.027;
-      block(u,0,top-1.57,.01,.746,.574,side<0?'#89aa77':'#a06954');
+      block(u,0,top-1.57,.01,.746,.574,front<0?'#89aa77':'#994436');
       block(u,0,top-1.074,.014,.185,.57,'#e0d9bc');
       for(let i=0;i<5;i++){
         const h=top-1.42+i*.066,a=(.2-.032*(i%3))*front,k=u+front*.009;

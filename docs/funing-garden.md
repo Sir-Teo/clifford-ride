@@ -24,3 +24,15 @@ The previous parking terrace ended at Z 8 with a drop of about 2.75 m in the nex
 At stations 602–664 m on road 48, a 2 m sample every 25 cm along the centre and both road edges gives a maximum longitudinal grade of 10.6%, previously 22.9%. Maximum crossfall here is 2.5%. A separate 13% crossfall near (945, −496) is at the far north of the road and outside this adjustment.
 
 Run `node --test tests/funing-garden.test.mjs tests/funing-grade.test.mjs tests/parking-pose.test.mjs tests/speed-humps.test.mjs`. The tests include source guards, the surrounding terrain cells and roof corners, both tyre tracks and each wheel's response to the side-street strips. The local estate ride check uses `SELECT='^(48|258|708|709)$'` in both rendering modes.
+
+## Day visitors and the link from 祈福天湖路
+
+[Look across the sand](../index.html#survey/1160/12/298/-8/73/2.3). At the 9.7 m camera above, the [playground panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021721359879B&from=PC) shows a group at the steps beyond the globe lamp. The [adjacent cycad](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800121705021721359879B&from=PC) and [bench](https://mapsv0.bdimg.com/?qt=pdata&pos=4_6&z=5&sid=09004800121705021721359879B&from=PC) place this in the garden south of 十七街. Three daytime visitors reuse the existing standing models. Their heights, clothes, poses and positions are estimates.
+
+Across the road, [parked cars](https://mapsv0.bdimg.com/?qt=pdata&pos=4_4&z=5&sid=09004800121705021721359879B&from=PC) sit beside [the white wall](https://mapsv0.bdimg.com/?qt=pdata&pos=4_3&z=5&sid=09004800121705021721359879B&from=PC). The model gives walkers a continuous line behind the cars. The short extensions to the raised paving are gameplay estimates. They remove the drop between the narrow strip and the existing footway without changing tyre heights.
+
+The [pedestrian sweep](../tests/luyi-east-people.cjs) exercises both sides of road 48 from station 567.02 to 694 m. In 21,780 samples per browser it found 2,220 obstructed positions in full Chromium and 2,132 in compact WebKit before the change, and zero afterwards. This measures the ordinary walking and conversation paths. It does not cover the northern section of 福宁路 or random turns into side streets.
+
+The pale approach to the sand is inferred. It spans the 21 cm drop at the grass edge with a short slope at the street end. Its width, slab spacing and location at Z 4.35 are estimated for play. The [continuous walk](../tests/tianhu-footway.cjs) starts northwest of the circle, turns onto the inner side of 祈福天湖路 and follows 福宁路 behind the parked cars. It crosses near 绿怡南路, returns to the garden and reaches the sand from the west pavement of 福宁路. It ends near the bend at 福华十六街. The test samples the whole route against the estate outline every 20 cm or less.
+
+At (1170, 15) facing 255°, full Chromium changed from 1,966 calls and 5,875,659 triangles to 1,967 and 5,881,857. Compact WebKit changed from 855 calls and 1,547,799 triangles to 856 and 1,547,551. These figures include the simultaneous residential changes and visible people.

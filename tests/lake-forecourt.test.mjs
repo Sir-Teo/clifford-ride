@@ -58,3 +58,28 @@ test('the ring road forecourt keeps the turning space and tree gap clear',()=>{
   assert.ok(!lakePaving(502,838));
   assert.equal(W.roads[623].p[0][0],501.3);
 });
+
+test('daytime conversation and crossing stay on the south apron, away from the scooters',async()=>{
+  const {estateWalkers}=await import('../estate-life.js');
+  const {positionOnPath}=await import('../campus-life.js');
+  const group=estateWalkers(W.D,c=>c);
+  const pair=group.filter(o=>o.path.area==='fanTalk');
+  const paths=group.filter(o=>o.path.area==='fanWalk');
+  assert.equal(pair.length,2);
+  assert.equal(paths.length,1);
+  assert(pair.every(o=>o.chat&&o.path.day&&!o.path.speed));
+  const [a,b]=pair.map(o=>o.path);
+  assert(b.x-a.x>.9&&Math.sin(a.h)>.9&&Math.sin(b.h)<-.9);
+  for(const {x,z} of [a,b])assert(southFan(x,z,-.4)&&495.6-x>1.1);
+  const p=paths[0].path;
+  assert(p.day&&p.speed>0);
+  for(let t=0;t<2*p.half/p.speed;t+=.04){
+    const {x,z,h}=positionOnPath(p,t,{});
+    for(const d of [-p.dodge,0,p.dodge]){
+      const u=x+d*Math.cos(h),v=z-d*Math.sin(h);
+      assert(southFan(u,v,-.35));
+      assert(v>859.52+1.55&&u<510.68-1);
+      for(const q of [a,b])assert(Math.hypot(u-q.x,v-q.z)>1);
+    }
+  }
+});

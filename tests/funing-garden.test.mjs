@@ -119,3 +119,48 @@ for(const compact of [true,false])test('garden furniture and east shoulder suppo
     }
   }finally{W.roads.splice(0,W.roads.length,...roads)}
 });
+
+import {gardenWalk} from '../funing-walk.js';
+import {estateWalkers} from '../estate-life.js';
+
+test('Funing walkers pass behind both rows of cars on supported paving',()=>{
+  assert.equal(gardenWalk(-17,-1),undefined);
+  for(const [a,b] of [[5,27],[43,74.5]]){
+    let last;
+    for(let i=Math.round(a*10);i<=Math.round(b*10);i++){
+      const z=i/10,x=(z<35.5?1169.6+(z+5.4)/409:1169.7+(z-35.5)/461)+gardenWalk(z,-1).offset;
+      for(const dx of [-.09,.09]){
+        assert.ok(W.inside(ring,x+dx,z));
+        const h=funingGardenLift(x+dx,z);
+        assert.ok(h>=.22&&h<=.26);
+        if(last)assert.ok(Math.abs(last-h)<.04);
+        last=h;
+      }
+    }
+  }
+});
+
+test('playground visitors are on the sand in daytime only',()=>{
+  const group=d=>estateWalkers(d,c=>c).filter(o=>o.path.area==='sandPlay');
+  assert.equal(group({}).length,0);
+  const visitors=group(D);
+  assert.equal(visitors.length,3);
+  for(const {path:{x,z,day}} of visitors){
+    assert.equal(day,true);
+    assert.equal(funingGardenLift(x,z),.068);
+    assert.ok(W.inside(ring,x,z));
+  }
+});
+
+test('the sand approach descends from the pavement to the play surface',()=>{
+  for(const z of [3.8,4.35,4.9]){
+    let last=.264;
+    for(let i=0;i<=100;i++){
+      const x=1163.53-i*.0968,h=funingGardenLift(x,z);
+      assert.ok(W.inside(ring,x,z));
+      assert.ok(Math.abs(h-last)<.017);
+      last=h;
+    }
+    assert.ok(Math.abs(last-.068)<.017);
+  }
+});

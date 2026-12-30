@@ -819,3 +819,9 @@ The [翠怡 shelter](cuiyi-stop.md) and [twin sails inlet](lake-sail-gate.md) us
 The [inside walk](tianhu.md#inner-footway-at-福华十八街) connects the roundabout approach past 绿怡南路 and 福华十八街 towards 福宁路. The same player walked 441.91 m in each browser with a maximum step of 12.42 cm. The sweep across roads 4, 580 and 687 checked 394,110 positions per browser including 38,406 on Tianhu. No walkers or conversation pairs hit obstructions. The outer pavement remains unverified where it crosses the mapped estate edge.
 
 At x1363 z33 facing 327°, full Chromium went from 1,558 calls and 2,949,972 triangles to 1,562 and 2,950,020. At 298° in compact WebKit the discs clear the palm. The [湖边 shops](lake-gallery.md), [倚湖湾 booth](yihu-link.md) and [青怡七街 lamps](qingyi-north.md) retained their draw counts in their separate views. The main script grew by 1,165 gzip bytes from d917f72.
+
+## From the roundabout to the 福宁路 playground
+
+The [extended walk](funing-garden.md#day-visitors-and-the-link-from-祈福天湖路) covered 705.28 m in full Chromium and mobile WebKit with the same walker and a largest step of 12.42 cm. The sweep across roads 4, 48, 580 and 687 checked 415,890 pedestrian positions in each browser without an obstruction. Coverage on 48 starts near 十六街. The northern stretch still needs its own sweep.
+
+Six daytime visitors now use the playground and the [环湖南路 forecourt](lake-forecourt.md#daytime-visitors). The [月明轩 shelter](yue-stop.md) saves 150 notice triangles and the [康怡一街 balcony piers](kangyi-infill.md) save 480. The main script grew by 1,014 gzip bytes from a5cc552.

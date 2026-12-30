@@ -26,3 +26,9 @@ The [view beside the bus](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09
 [Tests](../tests/yue-stop.test.mjs) check the estate boundary, pedestrian approach, markings, signs, clearances and all 80 tyre positions in each graphics mode.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Reference photographs remain with the publishers.
+
+## Joining the end frames to the canopy
+
+[Stand in front of the stop](../index.html#survey/-983/705/50/-5/78/1.8). In the May 2017 Baidu run the [zebra-facing end](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800011705031024511949B&from=PC) has green artwork. The [panel above it](https://mapsv0.bdimg.com/?qt=pdata&pos=3_14&z=5&sid=09004800011705031024511949B&from=PC) shows the white uprights meeting the arch. From [the other side of that same frame](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705031024529859B&from=PC) the poster appears dark red. The game repeats those estimated colours on the second frame. The exact sheet layouts and support heights are inferred.
+
+All four uprights now reach the sloped roof. Drawing the 15 notice lines as flat ink removes 150 triangles. Compact WebKit dropped from 2,817,833 to 2,817,683 triangles at 1,329 calls. The full Chromium view changed from 2,075 to 2,076 calls while the three passengers also changed model detail, so the full-view difference cannot be attributed to the sign alone. The return walk covered 37.99 m in both browsers with a 3.20 cm maximum step.
