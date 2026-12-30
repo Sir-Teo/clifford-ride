@@ -1,3 +1,4 @@
+import {fuyiArms} from './fuyi-corners.js';
 import {advanceShan} from './shan-loop-walk.js';
 import {outerRoad,onOuterWalk} from './outer-walk.js';
 import {onFuyiWalk} from './fuyi-walk.js';
@@ -144,6 +145,11 @@ export function advanceBend(o,step,roads,random){
   const ends=arms[i];
   if(o.plan)return false;
   let link=ends?.[(dir<0?2:0)+(o.side>0?1:0)];
+  // Sixth meets both carriageways and continues to the eastern ring.
+  // Ignore the corner behind the walker without losing the next turn.
+  if(fuyiArms[i]){
+    while(link&&(link.target-o.d)*dir<0)link=link.other;
+  }
   if(streetRuns[i]){
     // A vehicle centreline can continue through a crossing or past a
     // terminal kerb. Only take a turn actually reached on this step.

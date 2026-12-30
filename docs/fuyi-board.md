@@ -13,3 +13,9 @@ The 3 May 2017 福怡路 cameras continue south from the [海晴居 tower](fuyi-
 * The 2017 roadworks, ropes, loose kerb stones, rectangular hedges down the middle and temporary pink board have been omitted. The later overheads support paired transverse bays and a narrow planted line. Occupancy is representative, including 46 cars on the divider and 15 at the outer shoulders in place of 12 source cars. Tree and light positions follow the new edges, with the original number of templates.
 
 Run `node --test tests/fuyi-*.test.mjs` to check coverage, moving lane targets, tyre contact, sign direction and both short drive crossings. The ride checks traverse the segment on roads 224, 649, 476 and 477 in both directions, on centre and at ±0.69 m.
+
+## West pavement at 5号站
+
+[Inspect the hood beside the pool fence](../index.html#survey/-495.7/537.7/293/-7/56/1.62). The 3 May 2017 [close view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705031015130029B&from=PC) shows a square plinth, a flared foot and a recessed opening under the wide lid. The [adjacent tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800011705031015130029B&from=PC) places the stop panel along the same fence. The [earlier camera](https://mapsv0.bdimg.com/?qt=pdata&pos=4_12&z=5&sid=09004800011705031015098039B&from=PC) shows the old grass margin. The opening depth, size and plinth height on the game’s paved verge are estimates. The original collision footprint stays in place.
+
+Run `node tests/fuyi-bin-walk.cjs` on both browser profiles to walk 20 m past the sign and bin and back.

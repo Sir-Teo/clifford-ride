@@ -1073,3 +1073,9 @@ At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obs
 * Three [new turns](haiqing-checkpoint.md#walking-between-the-gate-the-ring-and-绿怡路) connect both outer walking lines to the fountain and the east one to 绿怡路. The checkpoint camera stayed at 509 calls and 1,923,503 triangles on desktop and 267 calls and 528,701 triangles on mobile. The packed app grew by 1,101 gzip bytes from 7596f67.
 * The [clearance checks](estate-pavements.md#qifu-116-across-the-remaining-approaches) report zero flags for ordinary and paired placements in both browsers. Each browser also ran 2,126 moving trips, the [western and hospital walks](../tests/west-lanes-walk.cjs), the [lake and plaza walks](../tests/lake-lanes-walk.cjs) and 32 海晴居 parking departures.
 * Next revisit the [ten potential 福怡路 turns](estate-pavements.md#side-streets-to-verify). Verify the median and crossing approach for each side before letting pedestrians use them. Check the side junctions at 449 and 725 for vertical steps.
+
+## 福怡路 corners and two entrances
+
+* [Twelve pavement turns](estate-pavements.md#qifu-117-on-福怡路) connect the avenue to four side roads, including both ends of 461. The continuous walk, 22 crossing trips, courtyard drive and offline car swap passed on desktop and compact mobile.
+* The [5号站 bin](fuyi-board.md#west-pavement-at-5号站) now stands above the paving. Simpler markers elsewhere on the avenue saved enough geometry to cut 160 triangles in each stop view, at 645 desktop and 337 mobile draw calls. The [entry paving](estate-edges.md) on 449 and 725 uses existing materials. The packed app grew by 327 bytes gzipped from e481bc7.
+* Next check both outer walking lines at the [fire station island](fuyi-island.md). Trace the turn toward 湖景一街 separately from the planted centre and verify how much room remains by the signs and covers.

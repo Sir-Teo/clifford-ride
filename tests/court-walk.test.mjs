@@ -1,3 +1,5 @@
+import {loopWalk} from '../west-loop-walk.js';
+import {fuyiWalk} from '../fuyi-walk.js';
 import {courtLink,linkPoint} from '../court-link.js';
 import {lakeFootway} from '../lake-footways.js';
 import {eastApproachWalk} from '../east-approach-walk.js';
@@ -34,7 +36,8 @@ function position(i,d,side){
   const [x,z,u,v]=W.at(r,d);
   const link=courtLink(i,d,side);
   if(link)return linkPoint(r,d,side,[x,z,u,v],link,W.roads);
-  const line=i===5?lakeFootway(r,d,side,z):i===705?eastApproachWalk(i,d,side):i===6?luyiWestWalk(d,side):i===85?rowWalk(i):
+  const line=i===649||i===224?fuyiWalk(i,d):i===20?loopWalk(d,side):
+    i===5||i===461?lakeFootway(r,d,side,z):i===705?eastApproachWalk(i,d,side):i===6?luyiWestWalk(d,side):i===85?rowWalk(i):
     i===67?westApproachWalk(i,d,side):i===7||i===8?northAvenueWalk(i,d):
     i===647?hujingWalk(d,side):i===17?southAvenueWalk(i,d):i===622?lakeWestApproach(d,side):
     i===192?academyWalk(d,side):
@@ -42,7 +45,7 @@ function position(i,d,side){
     i===48?gardenWalk(z,side)||northernWalk(d,side):i===690||i===691?fuxiangWalk(i,d,side):
     [689,693,692,672].includes(i)?upperFuning(i,d,side):
     i===580?eastWalk(r,z,side):terraceWalk(i,d,side)||courtWalk(i,d,side);
-  const w=side*line.offset,t=line.kerb||[48,689,698].includes(i)?kerbShift(r,d,w):line.along||0;
+  const w=side*line.offset,t=line.kerb||[48,689,698,649,224].includes(i)?kerbShift(r,d,w):line.along||0;
   return [x-v*w+u*t,z+u*w+v*t];
 }
 
@@ -57,9 +60,9 @@ for(const i of [68,90,447,574])test('road '+i+' wraps only along its own edge',(
   }
 });
 
-test('all 356 approaches match the actual walking line and preserve crossing plans',()=>{
-  assert.equal(courtTurns.length,356);
-  assert.equal(new Set(courtTurns.map(([i,d,,,,,side=1])=>[i,d,side].join())).size,356);
+test('all 368 approaches match the actual walking line and preserve crossing plans',()=>{
+  assert.equal(courtTurns.length,368);
+  assert.equal(new Set(courtTurns.map(([i,d,,,,,side=1])=>[i,d,side].join())).size,368);
   for(const [i,d,j,t,out,edge,side=1] of courtTurns){
     const [x,z]=position(i,d,side),[X,Z]=position(j,t,edge);
     assert.ok(Math.hypot(x-X,z-Z)<.02,[i,j,edge,x-X,z-Z].join());

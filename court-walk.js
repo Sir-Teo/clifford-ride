@@ -1,3 +1,4 @@
+import {fuyiCorners} from './fuyi-corners.js';
 import {cuiyiBypass} from './cuiyi-bypass.js';
 import {lakeLane,lakeRuns} from './lake-lanes.js';
 import {westLane,westRuns} from './west-lanes.js';
@@ -7,6 +8,7 @@ import {pavementProfile} from './pavement-profile.js';
 // The Qingyi booth uses its own curved entryLane. The opposite end of
 // 479 meets the roundabout on that same curve, not the vehicle line.
 export const courtTurns=[
+  ...fuyiCorners,
   // Both Watermark walks meet the outside of the fountain ring.
   [455,26.827,454,43.104,-1,1],[455,10.79,456,2.202,1,1],
   [6,14.725,456,37.441,-1,1],

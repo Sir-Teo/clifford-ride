@@ -78,13 +78,14 @@ The [moving replay](../tests/bend-walk.cjs) covers the two outer pavements at 0.
 
 ### Side streets to verify
 
-Projecting the existing lines onto the outer pavement gave ten candidate turns within 2 mm in game coordinates. These are leads, not verified walking connections. The two pairs at road 6 must approach from opposite sides of the divided avenue.
+Projecting the existing lines onto the outer pavement gave ten candidate turns within 2 mm in game coordinates. The Qifu 117 walk below also checks the return end of road 461. The two pairs at road 6 must approach from opposite sides of the divided avenue.
 
 | Outer pavement | Side road | Side road stations, m | Avenue stations, m |
 | --- | --- | --- | --- |
 | 649 | 6 | 213.955, 213.846 | 956.889, 968.085 |
 | 649 | 20 | 1941.284, 1941.276 | 738.445, 747.815 |
 | 649 | 461 | 6.492, 5.546 | 994.321, 984.291 |
+| 649 | 461 | 265.478, 264.717 | 1223.207, 1230.846 |
 | 224 | 6 | 241.980, 241.950 | 755.518, 743.338 |
 | 224 | 67 | 300.477, 300.589 | 1427.038, 1437.041 |
 
@@ -110,7 +111,7 @@ Both browsers returned identical results from 299,490 placements on 295 roads. A
 
 * The [山泉居 circuit](shan-loop.md) replaces a series of disconnected walking lines past the parked rows. The [钟屏岔道 entry](entry726.md) and road 327 use the same turn logic as the other outer pavements. On 327 the shoulder moves inward from 5.625 to 4.32 m by the crossing, then opens out past the drops. The 14–244 m limits keep both sides inside.
 * The [edge test](../tests/estate-limits.cjs) checked 84,002 steps per browser across roads 242, 280, 286, 321, 449, 450, 536, 725, 801 and 803. The last two have two separate runs each where the path leaves and re-enters the polygon. The [hospital crossing photographs](hospital-crossing.md) support the relative position of path 801 and road 321. All limits are estimates derived from the game geometry.
-* On 449 the motor routing graph could divert pedestrians to 561 or 435 before their turnaround. Fitted spurs without pedestrian links now follow their own line past these nodes. The 7.94 cm maximum planar step excludes vertical motion. Roads 449 and 725 still have kerb height changes of about 16.5 cm at the side junctions.
+* On 449 the motor routing graph could divert pedestrians to 561 or 435 before their turnaround. Fitted spurs without pedestrian links now follow their own line past these nodes. The 7.94 cm maximum planar step excludes vertical motion. Before Qifu 117, roads 449 and 725 had kerb height changes of about 16.5 cm at the side junctions.
 
 Remaining road IDs by obstruction count are 22 and 624 (10 each), 48, 456, 476 and 477 (8 each), 454 (6), 331, 538 and 630 (4 each), 8, 9, 576 and 610 (2 each).
 
@@ -130,3 +131,9 @@ WEBKIT=1 node tools/estate-pavements.cjs pairs-compact.json --pairs --check
 ```
 
 The ordinary and paired screens returned zero flags in each profile. The paired screen checked 16,256 placements on 66 roads. The screens test model positions from rest. They do not certify unrestricted movement, moving traffic encounters, every intermediate point, or real-world pedestrian access.
+
+## Qifu 117 on 福怡路
+
+The [twelve turns](../fuyi-corners.js) use both ends of the same driveway on 461. On road 6 pedestrians approaching from the west join 649. Those approaching from the east join 224. A walker already east of both can continue to the palm ring at 119. Spawn positions exclude the median and the parts of the four side roads beyond the outer kerbs. These limits come from the model and are estimates.
+
+The [continuous walk](../tests/fuyi-turns-walk.cjs) covers 2,142.57 m including a 12 m excursion down each pavement and back, crossing the avenue at the marked stripes. Desktop Chromium and compact WebKit each completed 12,806 steps. Each also passed 2,150 moving trips and the placement screens with zero flags across 299,154 ordinary and 16,212 paired candidates. The sample counts fell by 324 and 44 as the new limits exclude part of the vehicle network.

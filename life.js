@@ -1,3 +1,4 @@
+import {onFuyiArm} from './fuyi-corners.js';
 import {shanLoopWalk,onShanLoop} from './shan-loop-walk.js';
 import {outerRoad,outerWalk,onOuterWalk,fountainLane} from './outer-walk.js';
 import {fuyiWalk,onFuyiWalk} from './fuyi-walk.js';
@@ -193,6 +194,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       if(!a)break;
       const [X,Z,road,d]=a;
       if(o.rider?!roll(road):road.bankBarrier||o.chat&&!road.s)continue;
+      if(!o.rider&&!onFuyiArm(road.i,d,o.side))continue;
       if(!o.rider&&(road.i===12||road.i===13)&&!onShanLoop(road.i,d,o.side))continue;
       if(!o.rider&&outerRoad(road.i)&&!onOuterWalk(road.i,d,o.side))continue;
       if(!o.rider&&(road.i===649||road.i===224)&&!onFuyiWalk(road.i,d))continue;

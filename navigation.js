@@ -90,7 +90,7 @@ export function roadLift(roadH,x,z,height){
   // Collision cells include a 22 m search margin. Most segments have
   // neither asphalt nor pavement beneath this wheel. Test their extent
   // before projecting, keeping the precise distance at every kerb.
-  let deck=0,walk=0;
+  let deck=0,walk=0,entry=false;
   const cell=roadH.get(x,z,none);
   for(let i=0;i<cell.length;i++){
     const q=cell[i],a=q[0],b=q[1],r=q[2],villa=r.i===649&&x< -496&&villaMargins(r,z);
@@ -100,9 +100,14 @@ export function roadLift(roadH,x,z,height){
     const d=segmentDistance(x,z,a,b,r.widths?projection:null);
     const half=(r.widths?laneWidth(projection[1]):r.w)/2;
     if(d<half)deck=Math.max(deck,height(r.c));
-    else if(r.s&&(villa?villaPaved(villa,d-half):d<half+2.1))walk=Math.max(walk,height(r.c)+.11-(clubZebraRoad(r)?clubZebraDrop(x,z):0));
+    else if(r.s&&(villa?villaPaved(villa,d-half):d<half+2.1)){
+      walk=Math.max(walk,height(r.c)+.11-(clubZebraRoad(r)?clubZebraDrop(x,z):0));
+      if(r.i===449||r.i===725)entry=true;
+    }
   }
-  return deck||walk;
+  // Paths 435 and 561 pass under uncut entry paving. A vehicle road
+  // still removes the kerb and takes precedence at the junction.
+  return entry&&deck===height(9)?walk:deck||walk;
 }
 
 // Test parked vehicles once in insertion order, even if the car straddles

@@ -106,6 +106,6 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
     if(R.getContext().getError())throw Error('WebGL');
     return runs;
   });
-  assert.equal(trips.length,2126);
+  assert.equal(trips.length,2150);
   console.log(q,trips.length,trips.reduce((a,b)=>a+b,0));
 }],false);

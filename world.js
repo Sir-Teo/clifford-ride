@@ -1485,14 +1485,16 @@ function kerbs(bays,compact){
   const C=lin('#c9c6bd'),F=lin('#a9a69d'),W1=lin('#bfd6ed');
   const walkCols=[-.965,.065,.965,1.255].map(o=>walkU(0)+o);
   for(const r of roads){
-    if(r.c>7||r.c<3||Math.hypot(...at(r,r.len/2).slice(0,2))>(compact?1300:1900))continue;
+    // Keep the short raised strips over the two entry footpaths on phones.
+    const entry=compact&&r.s&&(r.i===449||r.i===725);
+    if(r.c>7||r.c<3||Math.hypot(...at(r,r.len/2).slice(0,2))>(compact&&!entry?1300:1900))continue;
     const y=RY[r.c],garden=/^绿怡花园[一二三五六七八九十]+街$/.test(r.n);
     if(r.ramp||r.i===239&&r.n==='金山大道西')continue;
     streetDrains(r,shut,drawDrain,compact);
     // Road 7 is the unnamed southbound half of the main entrance.
-    if(compact&&r.n!=='绿怡花园十八街'&&!(r.s&&r.c<=5&&(r.w>=8.5&&r.n||r.i===7)))continue;
+    if(compact&&!entry&&r.n!=='绿怡花园十八街'&&!(r.s&&r.c<=5&&(r.w>=8.5&&r.n||r.i===7)))continue;
     const n=Math.max(1,Math.round(r.len/1.5));
-    const base=compact&&!garden?ribbonStations(r,0,r.len):null;
+    const base=compact&&!entry&&!garden?ribbonStations(r,0,r.len):null;
     const stations=base&&D.qiWest?turnStations(r,base):base;
     for(const s of[-1,1]){
       const ramp=s>0&&clubZebraRoad(r);
@@ -1500,8 +1502,10 @@ function kerbs(bays,compact){
         (s>0&&D.fuyiCourt?stopKerbs(r,n):null);
       let p0=null,w0=null,previous=0;
       for(let i=0;i<=(cuts?cuts.length-1:n);i++){
-        const d=cuts?cuts[i]:r.len*i/n,q=at(r,d),e=at(r,Math.max(0,d-.4)),f=at(r,Math.min(r.len,d+.4));let tx=e[2]+f[2],tz=e[3]+f[3];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
-        const mitre=compact?Math.min(1.6,1/Math.max(.5,tx*f[2]+tz*f[3])):1;
+        const d=cuts?cuts[i]:r.len*i/n;
+        if(entry&&(d<12.8||d>25.5))continue;
+        const q=at(r,d),e=at(r,Math.max(0,d-.4)),f=at(r,Math.min(r.len,d+.4));let tx=e[2]+f[2],tz=e[3]+f[3];const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
+        const mitre=compact&&!entry?Math.min(1.6,1/Math.max(.5,tx*f[2]+tz*f[3])):1;
         const h=(r.widths?laneWidth(q[0]):r.w)/2,extra=s>0?outerStep(r.i,d):0;
         const P=(o,yy)=>{const x=q[0]-tz*(o+extra)*s*mitre,z=q[1]+tx*(o+extra)*s*mitre;return[x,ground(x,z)+yy-(ramp&&yy>y?clubZebraDrop(x,z):0),z]},k=P(h+.08,0);
         // The bus apron crosses the pavement at the boarding bays.
@@ -1515,7 +1519,7 @@ function kerbs(bays,compact){
         // around the grass banks. Their last stones are in yue-entrance.
         const gateReturn=D.yue&&s===1&&(r.i===D.yue.start+2&&d<13.7||r.i===D.yue.start+7&&d>15.4);
         const nx=tz*s,nz=-tx*s,K=gateReturn||(D.yuxian&&r.i===705&&funingCut(k[0],k[2]))||medianEdge(r,k[0],s,d)||onGateApron(k[0],k[2])||fuhuaKerb(r,k[2])||shut(k[0],k[2],r,-.05)?null:[P(h-.01,y-.05),P(h-.01,top),P(h+.17,top),P(h+.17,-.02)],B=buf('kerb',q[0],q[1]);
-        if(compact){
+        if(compact&&!entry){
           p0=compactKerb(B,K,d,nx,nz,p0,C,F);
           continue;
         }

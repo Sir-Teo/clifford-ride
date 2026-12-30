@@ -2,6 +2,10 @@
 
 [Look north on the approach beside the transport centre](../index.html#survey/758.43/-988.25/2/-5/64/2). Road 725 joins the service road alongside 市广路. A generated vehicle stood on the right of the centreline just before the junction, beside the street lamp. The [terminal model](../transport-site.js) now leaves this short stretch open. The lamp and the turn into the service road are unchanged.
 
+On the estate side of roads 449 and 725, two mapped footpaths (435 and 561) overlap four stretches of raised paving. The walker used to drop 16.5 cm to the lower path for about two metres, even where the paving continued. Both profiles now support the walker on the upper surface. Compact mode draws just the affected strips between chainages 12.8 and 25.5 m, using the existing paving and kerb materials. The vehicle junction with road 191 retains its cut. The heights and overlaps come from the game geometry and remain estimates.
+
+The [grade checks](../tests/entry-grade.test.mjs) cast rays against the paving in both profiles and verify the adjacent carriageways. Run [the four walks](../tests/entry-grade-walk.cjs) with Node, then repeat with `WEBKIT=1` for compact mobile.
+
 The [estate index](estate-survey.md) puts a route in its inside list only when the estate polygon covers the entire line. This check covers the other **23** roads and paths whose lines intersect that polygon. Three lines cross the edge twice, giving **26 crossing points**. The polygon is a modelling boundary. It does not establish where gates or public rights of way exist.
 
 ## The northbound lane on 725

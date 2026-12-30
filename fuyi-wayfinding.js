@@ -74,7 +74,7 @@ export function markers({box,cyl,ground,solid},lift=.148){
       box('plain',x,y+.012,z+s*.162,.104,.119,.008,gold);
       box('plain',x+s*.162,y+.012,z,.008,.119,.104,gold);
     }
-    for(let k=0;k<6;k++)cyl('metal',x,y+.135+.128*k,z,.044,.128,k%2?dark:gold,8);
+    for(let k=0;k<6;k++)cyl('metal',x,y+.135+.128*k,z,.044,.128,k%2?dark:gold,7);
     solid(x,z,.322,.322);
   };
 }

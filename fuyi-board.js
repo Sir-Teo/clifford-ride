@@ -55,10 +55,15 @@ export function boardFurniture(W){
   for(const b of [530.46,535.48,540.5])post(-497.75,b);
   for(let i=0;i<10;i++)marking(W,-497.23,530.76+i*1.012,1.64,.091,-.672,'#cca656');
 
-  const a=-500.49,b=536.26,h=ground(a,b)+.088;
-  box('plain',a,h-.178,b,.81,.178,.81,'#857e73');
-  cyl('metal',a,h,b,.292,.664,'#343b3d',12);
-  cyl('metal',a,h+.664,b,.352,.194,'#282e31',12,.091);
-  box('plain',a+.271,h+.433,b,.035,.145,.182,'#171d1f');
+  // 5号站. The verge is lower than the paving. Carry the foot up
+  // to the path and recess the dark opening under the hood.
+  const a=-500.49,b=536.26,h=ground(a,b)+.285;
+  box('plain',a,h-.3,b,.81,.3,.81,'#948b7b');
+  box('metal',a,h,b,.645,.042,.645,'#3c454e');
+  cyl('metal',a,h+.042,b,.316,.069,'#414955',10,.292);
+  cyl('metal',a,h+.111,b,.292,.43,'#303c4d',10,.275);
+  cyl('metal',a,h+.541,b,.21,.169,'#11161e',10);
+  cyl('metal',a,h+.71,b,.352,.055,'#252c36',10);
+  cyl('metal',a,h+.765,b,.352,.194,'#455063',10,.091);
   solid(a,b,.645,.645);
 }
