@@ -47,3 +47,9 @@ The [villa photograph](https://img7.jiwu.com/xiaoqupic/20/0191/191624_m.jpg) als
 The parking lane photo above carries 2016 metadata. It shows nose-in cars with space to reverse between the parked row and the opposite hedge. The exact street and individual spaces are uncertain. In the game, one car on 翠湖二十三路 now uses an empty space farther along its row so it can reverse clear of the garden wall. The other 132 E区 placements stay the same. A lamp on 绿怡南路 moves 5.1 m along the same kerb to clear a bay. Both adjustments are estimates for manoeuvring room.
 
 The [departure test](../tests/green-aisle-drive.cjs) checks these two cars, a second 绿怡南路 bay and a parallel space on 环湖北路. It pauses moving traffic, keeps parked cars and fixed obstacles solid and checks that the player can drive at least eight metres, stop aligned with the street and get out.
+
+## E区 villa arches
+
+The full model retains the same estimated arch profiles from the villa reference. Each flat face above an opening now shares the 13 points along the curve and two upper corners. Its underside retains separate normals for all twelve segments. Across 88 villas this saves 2,904 vertices and 968 triangles. The [row tests](../tests/equ-row.test.mjs) compare the tiled area with the previous twelve strips and check outward winding on both sides of the street.
+
+In Chromium at `#survey/183/133/0/11/64/3.2`, switching only the row module reduced the frame from 2,350,948 to 2,350,420 triangles with 1,305 draws in both cases. Compact WebKit uses its own elevation and stayed at 1,315,945 triangles and 519 draws at `#survey/215/176/308/-32/69/24`. The [65.97 m walk](../tests/equ-gate-walk.cjs) and [two departures](../tests/equ-gate-drive.cjs) through the wider district passed in both browsers.

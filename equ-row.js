@@ -250,11 +250,20 @@ function build(env,s,rows,i){
       if(curve){
         const crest=y+level+.12,span=(B-A)/2,rise=floor?Math.min(span,.97):.284;
         const point=j=>[m-span*Math.cos(j*Math.PI/12),y+2.744-rise+rise*Math.sin(j*Math.PI/12)];
-        for(let j=0;j<12;j++){
-          const [l,h]=point(j),[r,H]=point(j+1);
-          const edge=[[l,h,b],[r,H,b],[r,crest,b],[l,crest,b]];
-          panel(edge,paint,wall,edge.map(([u,y])=>[u/2.56,y/2.56]));
+        // Two fans share the crown of the arch. The flat tiled face
+        // needs only the two top corners and the 13 points of the curve.
+        // The soffit keeps its separate normals along all twelve facets.
+        const Q=batch[wall],side=s.side;
+        const vertex=(u,h)=>Q.v(...at(u,h,b),-sin*side,0,cos*side,u/2.56,h/2.56,...color(paint));
+        const tri=(a,b,c)=>side>0?Q.tri(a,b,c):Q.tri(c,b,a);
+        const left=vertex(A,crest),right=vertex(B,crest);
+        let [l,h]=point(0),prev=vertex(l,h);
+        for(let j=1;j<=12;j++){
+          const [r,H]=point(j),next=vertex(r,H);
+          tri(prev,next,j<=6?left:right);
+          if(j===6)tri(next,right,left);
           panel([[l,h,b-arcDepth],[r,H,b-arcDepth],[r,H,b],[l,h,b]],sand,wall);
+          l=r;h=H;prev=next;
         }
         flat(A,B,b-arcDepth,b,crest,sand);
         flat(A,B,b-arcDepth,deep,crest-.104,shade);

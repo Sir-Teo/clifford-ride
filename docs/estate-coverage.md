@@ -843,3 +843,9 @@ At [the hydrant](funing-inner.md#福祥五街-and-福祥六街), the two casting
 The [Seventh Street bend, Sixth Street shortcut and old gate](fulin-road.md#seventh-street-bicycle-and-the-gate-walk) connect the earlier circuits. The [crowd sweep](../tests/luyi-east-people.cjs) adds 151,212 positions on both sides of road 698 from station 13 through 895. All 733,038 positions on seven roads cleared in each browser. This covers solo and paired walks in both directions with random turns disabled. The first and last metres and arbitrary crossings still need separate checks.
 
 The [palm garden exit](nineteenth-garden.md), [D区 pots](dqu-funing.md) and [booth 55 bicycle](lake-garden-entry.md) reuse existing materials. The [C区 stair edits](cqu-terraces.md) remove 6,336 hidden triangles. Looking at the Sixth Street corner, the full view added 66 triangles and compact added 72. Draw counts stayed at 582 and 205 respectively. The main bundle grew by 1,024 gzip bytes from b0d8268.
+
+## First through Third and northern 福宁路
+
+The [upper circuit](aqu-evidence.md#third-street-gate-and-upper-walking-circuit) joins the previous 福临路 walk. The [eleven-road crowd test](../tests/luyi-east-people.cjs) adds 164,208 placements per browser on 693 (including the west segment), 672, 692 and 689. All 897,246 placements cleared in both profiles. This test follows each road without randomly turning, stopping about five metres before its ends. The player circuit covers specific turns only. The final fork beyond Third was tested with pedestrian rigs, outside the player circuit.
+
+At (738, −493) facing north, the new gate detail added 82 triangles in full and none in compact. Draw counts held at 708 and 350. See the [湖边 gallery displays](lake-gallery.md), [山泉居 laundry](shan-third.md) and [E区 arches](equ-evidence.md) for separate checks. The combined main bundle grew by 1,189 gzip bytes from 420b2c5.

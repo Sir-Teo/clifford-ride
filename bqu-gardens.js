@@ -263,7 +263,25 @@ function gateway({s,centre,gate,at,post,quad,face,surface,collision,random},ids,
   const i=ids.indexOf(s.road),x=i%4*192,y=Math.floor(i/4)*120;
   const uv=strip(1).map(([u,v])=>[(x+3+(s.side>0?u:1-u)*186)/(192*Math.min(4,ids.length)),1-(y+3+(1-v)*114)/(120*Math.ceil(ids.length/4))]);
   face(key,'#fff',inner-.134,inner+.134,front+.008,h-.446,h-.284,uv);
-  if(!fulinEntrance(s)&&random()<.43){
+  const lamp=!fulinEntrance(s)&&random()<.43;
+  if(s.road===692&&s.index===88){
+    // Third Street. The globe is stone, with a blue box on the rail beside it.
+    const x=inner+.427,y=h-.54,z=v+.19;
+    post(x,z,.295,.177,y,y+.39,'#3e819b','metal');
+    post(x,z,.322,.218,y+.39,y+.428,'#69a6c2','metal');
+    face('metal','#1d343d',x-.1,x+.1,z+.089,y+.286,y+.315);
+    face('metal','#7597a6',x-.06,x+.06,z+.089,y+.113,y+.156);
+    post(inner,v,.34,.34,h+.123,h+.18,'#c1b39d');
+    const ring=(j,i)=>{
+      const a=i*Math.PI/5,b=(j-2.5)*Math.PI/5,r=.244*Math.cos(b);
+      return [inner+r*Math.sin(a),h+.4+.236*Math.sin(b),v+r*Math.cos(a)];
+    };
+    for(let j=0;j<5;j++)for(let i=0;i<10;i++){
+      const q=[ring(j,i),ring(j,i+1),ring(j+1,i+1),ring(j+1,i)];
+      if(!j)q.push(...q.splice(0,2));
+      quad('plain',q,'#d3c7b6');
+    }
+  }else if(lamp){
     post(inner,v,.16,.16,h+.124,h+.18,black,'metal');
     post(inner,v,.137,.137,h+.18,h+.366,'#ffe2a7','bquLamp');
     light(inner,v,h+.273);

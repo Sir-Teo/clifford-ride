@@ -56,3 +56,13 @@ export function fuxiangWalk(road,d,side){
   const gap=Math.max(start-d,d-end);
   return gap<=0?bays:lane(bays.offset+gap*(verge.offset-bays.offset)/3,.055);
 }
+
+// First to Third have angled parking along the shared carriageway.
+// The outside of the 福宁 bend narrows again at the traffic signs.
+const shared=lane(2.09,.055),fork=lane(4.65);
+export function upperFuning(road,d,side){
+  if(road!==689)return road===693&&side<0?verge:shared;
+  if(side>0||d<=218||d>=232)return through;
+  const gap=Math.abs(d-225);
+  return gap<=4?fork:lane(fork.offset+(gap-4)*.25);
+}

@@ -107,8 +107,8 @@ test('compact scooters follow the sloped brick triangles in the car contact pass
 test('both gallery boards face the road above the hedge, with the arrow on the west',()=>{
   const {buffers:{metal},walls}=draw();
   const hedges=walls.filter(w=>w[2]===1.6);
-  assert.equal(metal.nv,27);
-  for(let i=0;i<metal.nv;i++){
+  assert.equal(metal.nv,27+16+56);
+  for(let i=0;i<27;i++){
     const [x,y,z]=metal.P.subarray(i*3,i*3+3);
     const [X,Z]=hedges[i<15?2:3];
     assert.ok(Math.hypot(x-X,z-Z)<.45);
@@ -117,4 +117,27 @@ test('both gallery boards face the road above the hedge, with the arrow on the w
   const [tip,a,b]=Array.from(metal.I.subarray(18,21),i=>new Vector3().fromArray(metal.P,3*i));
   assert.ok(tip.x<a.x&&tip.x<b.x);
   assert.ok(a.sub(tip).cross(b.sub(tip)).z>0);
+});
+
+test('display stands stay on the west side of the covered walk before the scooters',()=>{
+  const {buffers:{metal},walls}=draw();
+  const items=fittings();
+  galleryVerge(items);
+  const stands=walls.filter(w=>w[2]===.81);
+  assert.equal(stands.length,2);
+  for(const [i,[x,z,w,d,a]] of stands.entries()){
+    for(const side of [-1,1])for(const edge of [-1,1]){
+      const X=x+Math.cos(a)*side*w/2+Math.sin(a)*edge*d/2;
+      const Z=z-Math.sin(a)*side*w/2+Math.cos(a)*edge*d/2;
+      assert.equal(galleryLift(X,Z),.121);
+      assert((X-548.38)*Math.cos(.153)-(Z-831)*Math.sin(.153)<-1.72);
+      assert(items.filter(t=>t.fitTyres).every(t=>Math.hypot(t.x-X,t.z-Z)>1.2));
+    }
+    for(let j=i?43:27;j<(i?99:43);j++){
+      const [X,Y,Z]=metal.P.subarray(j*3,j*3+3);
+      const depth=(X-x)*Math.sin(a)+(Z-z)*Math.cos(a);
+      assert(depth>.0415&&depth<.07);
+      assert(Y>W.ground(x,z)+.13&&Y<W.ground(x,z)+1.8);
+    }
+  }
 });

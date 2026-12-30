@@ -63,3 +63,11 @@ The northern junction remains steeper than the long bend. Tenth Street still cli
 ## Checks
 
 Run `node --test tests/funing-grade.test.mjs tests/tactile.test.mjs tests/aqu-*.test.mjs tests/street-signs.test.mjs tests/speed-humps.test.mjs` for site boundaries, street names, entrances, paving, roof geometry, parking, wheel contact and camera movement. Use `node tests/garden-ride.cjs '#aqu'` with a local game server to check the bookmark. In both quality modes, inspect the uphill approach on Tenth Street around (1084, −250), the bend at (1132, −281) and the palm-lined westbound approach on 祈福天湖路 around (1215, −17).
+
+## Third Street gate and upper walking circuit
+
+On 2 May 2017 the [first gatepost](https://mapsv0.bdimg.com/?qt=pdata&pos=4_13&z=5&sid=09004800121705021732457679B&from=PC) and [matching post beside the blue box](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800121705021732457679B&from=PC) carry round, pale caps. The [next panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800121705021732457679B&from=PC) shows the railing continuing past the plants. The passing cars, bin pair and building work in other directions may be temporary. No house number or wording on the box is clear enough to reproduce.
+
+The [full view](../index.html#survey/744/-494/0/-5/72/1.7) uses one of these finials in place of a generated lamp and attaches a blue box beside it. The road alignment and north frontage locate this example approximately. The individual house, dimensions and materials are inferred. The model keeps the open garden approach and uses the existing metal and stone batches. Compact retains the simplified frontage.
+
+[Walk the upper streets](../tests/upper-funing.cjs) from the east section of First via 福宁路, Third, 福临路 and Second. Cross before the lamp on the return to First. Both browsers covered 993.70 m with a maximum step of 12.01 cm. The pedestrian offsets follow the clearance between the game vehicles and road centre. They do not mark dedicated sidewalks. The outer approach to the fork brings walkers in by 75 cm to pass the signposts.

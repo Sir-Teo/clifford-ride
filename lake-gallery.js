@@ -130,6 +130,36 @@ function courtBoard({ground,box,buf,lin},d,yaw){
   }
 }
 
+// Two display stands just inside the west shop pier. The green
+// board resolves to a large 7. Keep the red menu as rows of swatches.
+function shopDisplays({ground,box,buf,lin,solid}){
+  const yaw=1.16,u=Math.cos(yaw),v=Math.sin(yaw);
+  for(const green of [true,false]){
+    const [x,z]=point(-2.12,green?4.23:3.26),y=ground(x,z)+.13;
+    const frame=buf('metal',x,z);
+    box('metal',x,y-.04,z,.81,1.69,.083,metal,yaw);
+    solid(x,z,.81,.19,yaw);
+    const p=(a,h,d)=>[x+a*u+d*v,y+h,z-a*v+d*u];
+    const ink=(l,r,b,t,color,d=.055,shift=0)=>frame.quad(
+      p(l,b,d),p(r,b,d),p(r+shift,t,d),p(l+shift,t,d),
+      [v,0,u],[[0,0],[1,0],[1,1],[0,1]],lin(color));
+    ink(-.366,.366,.08,1.61,green?'#42842e':'#ad3d46',.045);
+    if(green){
+      ink(-.14,.255,1.095,1.19,'#ffdb7c');
+      ink(-.047,.066,.66,1.095,'#ffdb7c',.055,.183);
+      ink(-.29,.23,.48,.55,cream);
+    }else{
+      ink(-.25,.26,1.4,1.49,cream);
+      for(let j=0;j<4;j++){
+        const h=.33+j*.25;
+        ink(-.33,.33,h,h+.235,cream);
+        ink(-.29,-.105,h+.034,h+.2,j%2?'#b27243':'#bda442',.065);
+        ink(-.05,.266,h+.088,h+.14,metal,.065);
+      }
+    }
+  }
+}
+
 export function lakeGallery(site){
   const {ground,buf,lin,box,beam,V,solid}=site;
   const pave=buf('pave',548,831),brick=lin('#ebc5b9'),edge=lin('#c7968b');
@@ -206,4 +236,5 @@ export function lakeGallery(site){
       solid(x,z,.16,.16,a);
     }
   }
+  shopDisplays(site);
 }

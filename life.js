@@ -1,5 +1,5 @@
 import {fulinWalk} from './fulin-walk.js';
-import {gardenWalk,hillWalk,northernWalk,fuxiangWalk} from './funing-walk.js';
+import {gardenWalk,hillWalk,northernWalk,fuxiangWalk,upperFuning} from './funing-walk.js';
 import {insideWalk,insidePoint} from './tianhu-footway.js';
 import {movingRange} from './instance-view.js';
 import {westBayWalk} from './lake-grid.js';
@@ -323,6 +323,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const tx=lane?lane[2]:a[2]*o.dir,tz=lane?lane[3]:a[3]*o.dir,sd=o.rider?1:o.side*o.dir;
       const footway=!o.rider&&!o.cross&&!o.plan&&(
         o.r.i===698&&W.D?.aqu&&W.D.bqu&&fulinWalk(o.d,o.side)||
+        (o.r.i===689||o.r.i===692||o.r.i===693||o.r.i===672)&&W.D?.aqu&&upperFuning(o.r.i,o.d,o.side)||
         (o.r.i===690||o.r.i===691)&&W.D?.innerFuning&&fuxiangWalk(o.r.i,o.d,o.side)||
         o.r.i===48&&W.D?.funingGarden&&(gardenWalk(a[1],o.side)||northernWalk(o.d,o.side))||
         o.r.i===4&&shade&&shadeWalk(a[0],o.side)||

@@ -63,7 +63,7 @@ function paving({buf,mats,ground,lin}){
 
 // White tile at the yellow car, open metalwork where the walk
 // narrows behind the end apartment. Heights follow the higher footing.
-function returns({walls,ground,box}){
+function returns({walls,ground,box,buf,lin}){
   for(const [x,z,end,rail,side] of [[-1202.37,69.12,75.86,false,-1],[-1303.23,65.34,73.8,true,1]]){
     const cap=Math.max(ground(x,z),ground(x,end))+2.13;
     const base=Math.min(ground(x,z),ground(x,end))-.46;
@@ -87,10 +87,22 @@ function returns({walls,ground,box}){
         }
       }
     }else{
-      // Keep the two small pale silhouettes on the coping unlabelled.
+      // Two pale bundles sit in front of the wash line. Their contents
+      // are unclear from the drive. Keep the wraps and stacked profile.
       for(const Z of [z+3.42,z+4.22]){
-        for(const [w,y,d] of [[.26,.105,.083],[.154,.188,.17],[.197,.355,.108]])
-          box('plain',x,h+y,Z,w,d,w,'#eee6d3',.14);
+        for(let i=0;i<3;i++)
+          box('plain',x-.06,h+.104+i*.145,Z,.345,.145,.52+i*.022,i===1?'#d9c9af':'#ede7dd',i*.037);
+        box('plain',x-.06,h+.104,Z,.377,.445,.022,'#a99984');
+      }
+      const X=x-.51,H=h+.83;
+      box('metal',X,H,m,.027,.03,span,'#aaa69e');
+      for(const Z of [z,end])box('metal',X,base,Z,.036,H-base+.03,.036,'#777770');
+      const cloth=buf('cloth',X,m);
+      for(const [i,c] of ['#315176','#91b3bb','#43525f','#d6d2bf','#688372','#c79781'].entries()){
+        const Z=z+2.86-i*.458,t=[0,0,1,2,2,3][i]/4;
+        const p=(u,v)=>[X-.064*v,H+.055-v*(i===2?.87:.72),Z+.236-.472*u];
+        cloth.quad(p(0,1),p(1,1),p(1,0),p(0,0),[1,0,0],
+          [[t,0],[t+.25,0],[t+.25,1],[t,1]],lin(c));
       }
     }
   }

@@ -58,6 +58,22 @@ test('The two ends of western 三街 meet their own kerbs with room for a bicycl
   }
 });
 
+test('The wash line stays behind the coping and both pale stacks rest on it',()=>{
+  const cap=parts.find(([,x,,,,,d])=>x===-1202.37&&d>6.8);
+  const top=cap[2]+cap[5],ends=parts.filter(([m,,,,w])=>m==='metal'&&w===.036);
+  assert.equal(ends.length,2);
+  const layers=parts.filter(([,x,,,w])=>Math.abs(x+1202.43)<.001&&w===.345);
+  assert.equal(layers.length,6);
+  layers.forEach(([,x,y],i)=>near(y,top+i%3*.145));
+  const {P,nv}=mesh.cloth;
+  assert.equal(nv,24);
+  for(let i=0;i<nv;i++){
+    const [x,y,z]=P.subarray(i*3,i*3+3);
+    assert.ok(x<cap[1]-cap[4]/2&&z>ends[0][3]&&z<ends[1][3]);
+    assert.ok(y>top-.1&&y<top+.8);
+  }
+});
+
 test('The two vacant grass pads meet the narrow stone walk. Every paving triangle clears the hillside',()=>{
   near(half(-1305),.8);
   near(half(-1250),1.37);

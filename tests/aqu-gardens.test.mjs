@@ -122,3 +122,13 @@ test('planted beds clear the central passage and facade',()=>{
     assert.ok(v<=12.94);
   }
 });
+
+test('Third Street has one round finial and blue box beside the open gate',()=>{
+  const s=sites.find(s=>s.road===692&&s.index===88);
+  const [x,z]=aquPoint(s,aquDoor(s)+.9,12.64);
+  const globe=faces.plain.filter(q=>q.every(([a,,b])=>Math.hypot(a-x,b-z)<.25));
+  assert.equal(globe.length,50);
+  const ys=globe.flat().map(p=>p[1]);
+  close(Math.max(...ys)-Math.min(...ys),.472);
+  assert(faces.metal.some(q=>q.every(([a,,b])=>a>x+.26&&a<x+.6&&b>z+.09&&b<z+.31)));
+});
