@@ -12,7 +12,16 @@ const sector=[
 const angle=(x,z)=>Math.atan2(x-x0,z-z0)/rad;
 const radius=(x,z)=>Math.hypot(x-x0,z-z0);
 const match=(a,pad=0)=>sector.some(([l,r])=>a>=l-pad&&a<=r+pad);
-const near=21.64,back=27.94;
+const near=21.64,back=27.94,core=9.15,edge=16.68;
+// At the inlet on 90 (station 67.5), follow the straight road edge
+// with 2 cm of overlap. The first slot is 4 cm from the road edge.
+const pitch=360/22,start=90+4*pitch,stop=start+pitch/4;
+function apronRadius(a){
+  if(a<start-pitch/2||a>start+pitch/2)return edge;
+  if(a<start)return 16.222+(edge-16.222)*(start-a)/(pitch/2);
+  if(a>stop)return 16.267+(edge-16.267)*(a-stop)/(pitch/4);
+  return 16.222+.045*(a-start)/(pitch/4);
+}
 const source=(x,z)=>Math.abs(radius(x/10,z/10)-21.8)<1.6;
 const polar=(a,r)=>[Math.round((x0+r*Math.sin(a*rad))*10),Math.round((z0+r*Math.cos(a*rad))*10)];
 
@@ -43,11 +52,19 @@ export function qiTurnPlan(D){
 export function qiTurnLift(x,z){
   if(x< -344||x> -287||z> -493||z< -550)return 0;
   const r=radius(x,z);
+  if(r<=edge)return r>=core&&(r<16.22||r<=apronRadius(angle(x,z)))?.143:0;
   return r>=near&&r<=back&&match(angle(x,z)) ? .143 : 0;
 }
 export const qiTurnCut=(x,z)=>radius(x,z)<19||match(angle(x,z),1.2);
 export function qiTurnPaving(site){
   const {arc,mark}=radialPaving(site,x0,z0);
+  // Keep the new inner bays on the same pavement level as the outside
+  // of this bend. The bay separators are half a sector from the axles.
+  const rings=[core,11.5,14,apronRadius];
+  arc(90,start,pitch/2,rings,core,1);
+  arc(start,start+pitch/2,pitch/4,rings,core,1);
+  arc(start+pitch/2,450,pitch/2,rings,core,1);
+  for(let i=0;i<22;i++)mark(90+i*pitch,.221,core+.12,14.64);
   for(const [a,b,n] of sector){
     const pitch=(b-a)/n;
     arc(a,b,pitch/2,[near,23.74,25.84,back],back,-1);

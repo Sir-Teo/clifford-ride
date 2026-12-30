@@ -220,7 +220,9 @@ import {jinshanScreen,jinshanScreenAt} from './jinshan-screen.js';
 import {makeHongfuTunnel} from './hongfu-tunnel.js';
 import {atLuyi25} from './hongfu-site.js';
 import {blocksWonderlandWest} from './wonderland-west.js';
-import {blocksWonderlandSouth} from './wonderland-south.js';
+import {readerVerge,readerCourt,readerDrive} from './wonderland-reader.js';
+import {coachLane} from './wonderland-north.js';
+import {blocksWonderlandSouth,foodLane} from './wonderland-south.js';
 import {blocksHuoliAnnex} from './huoli-annex.js';
 import {fuyiLook} from './fuyi-ride.js';
 import {wonderlandLook} from './wonderland-ride.js';
@@ -1128,6 +1130,7 @@ for(const strip of strips)drawHump(strip,undefined,compact);
 const mall=W.tops.find(t=>t.mall);
 if(mall&&D.waterClub)walkItems.push(...clubBridgeWalk(compactSite(S)));
 if(mall)walkItems.push(...westArcade(compactSite(S),mall.top));
+if(mall)readerCourt(compactSite(S));
 performance.mark('L-marks');W.flush(S);await step(90);
 // ---------- hashes for collision and lookup
 if(mall){openWonderCourt(W.walls);openWest(W.walls)}
@@ -1154,7 +1157,7 @@ const villaPath=D.hupan?hupanPathFloor(D.hupan.sites,W.roads,ground):()=>undefin
 const parkingBase=D.tianhuPark?parkingGround(ground):ground;
 const parkingBed=D.clubKerb?lotGround(parkingBase):parkingBase;
 const tyreBed=D.yiyunCourt?yiyunBed(parkingBed):parkingBed;
-const lakePath=(x,z)=>D.avenuePalms&&eightLift(x,z)>0||D.zhongfu&&zhongfuApron(x,z)||D.waterClub&&atClubWalk(x,z)||mall&&(westCourtLift(x,z)>0||wonderEastLift(x,z)>0)||D.banshan&&x>=1094&&z>=220&&(banshanLift(x,z,W.ground)>0||hillsideLift(hillDoors,x,z,W.ground)>0)||
+const lakePath=(x,z)=>D.avenuePalms&&eightLift(x,z)>0||D.zhongfu&&zhongfuApron(x,z)||D.waterClub&&atClubWalk(x,z)||mall&&(readerDrive(x,z)||westCourtLift(x,z)>0||wonderEastLift(x,z)>0)||D.banshan&&x>=1094&&z>=220&&(banshanLift(x,z,W.ground)>0||hillsideLift(hillDoors,x,z,W.ground)>0)||
   D.mingjia&&x>=895&&z< -505&&mingjiaLift(x,z,W.ground)>0||D.hujing&&southBayLift(x,z)>0||D.kangyi&&(kangyiArcLift(x,z)>0||padLift(x,z,W.ground)>0)||
   D.avenueApproach&&(southAvenueLift(x,z)>0||insideBeds(x,z)||circleWalk(x,z)>0||circleLift(x,z)>0)||D.shoreCourt&&shoreCourtLift(x,z,W.ground)>0||D.kornvilleEntry?.islandCars&&islandLift(x,z)>0||D.kornvilleEntry?.innerCars&&villaCourtLift(x,z)>0||D.avenuePalms&&(gardenPlayLift(x,z)>0||x< -166.9&&palmRowLift(x,z)>0)||D.fuyiCourt&&fuyiCourtLift(x,z)>0||D.kornvilleEntry&&sideGateLift(x,z)>0||D.fuyiSchool&&schoolLift(x,z)>0||D.qiTurn&&qiTurnLift(x,z)>0||D.qiTenth&&qiTenthLift(x,z)>0||D.eastArm&&eastArmLift(x,z)>0||D.qiNorth&&(qingyiPassage(x,z)||lowPad(x,z))||D.qiNorth&&qiNorthLift(x,z)>0||D.qiRim&&rimLift(x,z)>0||D.qiWest&&(qiWestLift(x,z)>0||turnLift(x,z)>0||parallelLift(x,z)>0)||D.qiSecond&&secondLift(x,z)>0||D.qiCircle&&qiCircleBay(x,z)||D.qiVerge&&vergeBay(x,z)||D.qiJunction&&junctionLift(x,z)>0||D.qiEntry&&(entryApron(x,z)||entryBay(x,z))||D.qiBays&&qiBay(x,z)||atShade&&shadeLift(x,z)>0||D.tianhuPark&&(onDrive(x,z)||arbourFloor(x,z,ground)!=null||tianhuParkingLift(x,z,ground)>0)||D.funingMart&&funingPave(x,z)||D.eastCourt&&(upperApron(x,z)||eastCourtLift(x,z,ground)>0)||
   D.springLane&&springLift(x,z)>0||D.breezeKerb&&loopLift(x,z)>0||D.yihuLink&&(linkLift(x,z)>0||onGarage(x,z))||D.luyiNine&&firstStopLift(x,z)>0||
@@ -1288,7 +1291,11 @@ const surf=(x,z)=>{
   if(lake&&onLakePlaza(x,z))return ground(x,z)+lakePlazaLift(x,z,ground,lakeLevel);
   const circle=gateCircle(x,z);
   if(circle)return ground(x,z)+circle;
-  if(mall){const h=wonderCourtLift(x,z)||westCourtLift(x,z)||wonderEastLift(x,z);if(h)return ground(x,z)+h}
+  if(mall){
+    const queue=readerDrive(x,z)?.124:coachLane(x,z)?.11:foodLane(x,z)?.098:0;
+    const h=queue||wonderCourtLift(x,z)||westCourtLift(x,z)||wonderEastLift(x,z);
+    if(h)return ground(x,z)+h;
+  }
   if(medianPaving(x,z))return ground(x,z)+.165;
   if(W.fuhuaJunction){
     if(inJunction(x,z))return ground(x,z)+junctionLevel(z,x);
@@ -1554,6 +1561,7 @@ if(atShade)newTrees.push(...southBelt());
 if(D.qiSecond&&D.qiNorth)newTrees.push(...qingyiShade());
 items.push(...newTrees);
 if(D.avenuePalms)eightVerge(items);
+if(mall)readerVerge(items);
 W.shadeRoots(terrain,items);
 items.push(...westDeck.cars);
 if(D.shan)items.push(...climbCars(W.roads[13]),...starCars());
@@ -1987,7 +1995,8 @@ const access=carAccess({S,CARS,playerBody:playerModel.root,compact,proxy:carProx
     return seatPath(p,x,z,wallH,blocked);
   }});
 const driving=driver({access,apronSurface:(x,z)=>D.zhongfu&&zhongfuApron(x,z)||
-  D.qiWest&&qiWestDrive(x,z)||D.mingdu&&mingduDrive(x,z)||D.west&&westYardDrive(x,z),
+  D.hospitalNorth&&aisleLift(x,z)>0||mall&&(coachLane(x,z)||readerDrive(x,z)||foodLane(x,z))||
+  D.qiWest&&qiWestDrive(x,z)||D.mingdu&&mingduDrive(x,z)||D.west&&(westYardDrive(x,z)||onWestGate(x,z)),
   trunk(x,z){
     for(const item of thingH.get(x,z,emptyContacts))if(item.k<2&&(item.x-x)**2+(item.z-z)**2<.81)return true;
     return false;
@@ -3010,6 +3019,10 @@ function hud(){
     const reverse=Math.cos(player.h-player.tunnel.h)<0;
     const metres=Math.round(reverse?player.tunnel.s:W.tunnel.length-player.tunnel.s);
     t=(lang==='zh'?(reverse?'鸿福路':'金山大道方向'):(reverse?'Hongfu Rd':'Towards Jinshan Ave'))+' · '+metres+(lang==='zh'?' 米':' m');
+  }else if(mall&&(coachLane(x,z)||readerDrive(x,z))){
+    [nm,t]=lang==='zh'?['祈福缤纷世界','迎福路 · 落客区']:['Clifford Wonderland','Yingfu Road · Drop-off'];
+  }else if(mall&&foodLane(x,z)){
+    [nm,t]=lang==='zh'?['祈福食街','鸿福路 · 落客区']:['Food Street','Hongfu Road · Drop-off'];
   }else if(D.avenuePalms&&eightLift(x,z)||D.avenueApproach&&southAvenueLift(x,z)){
     [nm,t]=lang==='zh'?['祈福大道','路边停车位']:['Clifford Avenue','Kerbside parking'];
   }else if(D.zhongfu&&zhongfuApron(x,z)){

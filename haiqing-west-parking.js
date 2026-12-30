@@ -89,7 +89,7 @@ export function haiqingWestParking(data,graded){
       if(id===457||id===478&&z>1100)haiqingWestPavers.add(bay);
       // The two photographed rows face the lane. Vary a few nose-in
       // spaces and retain the source order of the existing car models.
-      const flip=id===457?(z>1570?x>-7900:z>1460)!==(j%10===0):Math.cos(car[3]/100-a/100)<0;
+      const flip=id===457?(z>1570?x>-7900:z>1460)!==(j%10===0&&z!==1765&&z!==2229):Math.cos(car[3]/100-a/100)<0;
       const moved=[x,z,4,flip?a+314:a];
       if(car)moves.set(car,moved);
       else added.push(moved);

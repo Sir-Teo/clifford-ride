@@ -309,11 +309,20 @@ function elevation(F,a,b,top,kind,n){
 
 const kerb=x=>x<275?-604-Math.max(0,275-x)*.31:(x<299.2?-604-(x-275)*3.5/24.2:
   x<335.6?-607.5-(x-299.2)*6.6/36.4:-614.1-(x-335.6)*1.9/262.8);
+export function foodLane(x,z){
+  if(x<317||x>465.2||z< -622||z> -610)return false;
+  const d=kerb(x)-z;
+  return d>=0&&d<=6.33;
+}
 function promenade({ground,buf,lin,cyl,solid,plants,box}){
   const up=[0,1,0],items=[];
   const stone=lin('#e9dfce'),inlay=lin('#9f9387'),ash=lin('#bbb3a6');
-  const point=(x,f)=>{
+  const point=(x,f,queue=false)=>{
     const back=bevel(x);
+    if(queue){
+      const edge=kerb(x)-6.18,z=f<=.58?back+(edge-back)*f/.58:edge+(f-.58)*5.09/.42;
+      return [x,ground(x,z)+.098,z];
+    }
     const outer=kerb(x)-1.95-.267*Math.max(0,261-x);
     const z=back+(outer-back)*f;
     return [x,ground(x,z)+.098,z];
@@ -337,7 +346,8 @@ function promenade({ground,buf,lin,cyl,solid,plants,box}){
   for(let k=1;k<stops.length;k++)for(let x=stops[k-1];x<stops[k];x+=1.5){
     const end=Math.min(x+1.5,stops[k]),pave=buf('pave',x,edge(x));
     for(const [a,b,c] of stops[k]===465.2?dropoffFlags:stoneFlags){
-      const q=[point(x,a),point(x,b),point(end,b),point(end,a)];
+      const row=stops[k]===465.2;
+      const q=[point(x,a,row),point(x,b,row),point(end,b,row),point(end,a,row)];
       const ramp=stops[k]===317||stops[k]===485,queue=c===lane;
       const tone=ramp?lin('#777571'):!queue&&x<346?c.map(u=>u*.66):c;
       const shadow=t=>Math.min(1,.16+1.77*t);
@@ -347,7 +357,7 @@ function promenade({ground,buf,lin,cyl,solid,plants,box}){
     }
   }
   for(const [x,s] of [[347.7,.73],[376,.86],[389,.89],[399.69,.94],[412.6,.91],[425.8,.88],[448.7,.92],[463,.72],[492.4,.91]]){
-    const z=kerb(x)-5.83,y=ground(x,z)+.09;
+    const z=kerb(x)-(x<465?7.11:5.83),y=ground(x,z)+.09;
     items.push({x,z,k:1,s,crown:1,azimuth:x*1.42,c:[.94,1,.93]});
     if(x>=389&&x<427){
       // Low, square stone beds and clipped edges along the restaurant row.

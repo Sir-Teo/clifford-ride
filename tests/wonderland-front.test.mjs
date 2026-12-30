@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import * as W from '../world.js';
+import {readerCourt,readerVerge,readerDrive} from '../wonderland-reader.js';
+import {coachLane} from '../wonderland-north.js';
 import {roadGap} from '../landmarks.js';
 import {isWonderland,shoppingCentre} from '../architecture.js';
 import {streetElevation,wonderlandFront} from '../wonderland-front.js';
@@ -58,7 +60,9 @@ test('the queue, crossing and hoop rails stay clear of through traffic',()=>{
   }
   for(const [x,z,w,d,angle=0] of solids)for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])
     assert.ok(roadGap(x+u*Math.cos(angle)+v*Math.sin(angle),z-u*Math.sin(angle)+v*Math.cos(angle))>1.46);
-  const stripes=quads.filter(([m])=>m==='paint');
+  const marks=quads.filter(([m])=>m==='paint');
+  const stripes=marks.filter(([,a,,c])=>c[0]-a[0]>6);
+  assert.equal(marks.length-stripes.length,9*6);
   assert.equal(stripes.length,10);
   for(const [,a,b,c] of stripes){
     assert.ok(c[0]-b[0]>6&&b[2]-a[2]<.5&&a[2]>-894&&b[2]<-889);
@@ -126,4 +130,29 @@ test('the second storey remains below the roof and clears both bridge landings',
   const northBoxes=boxes.filter(([,x,,z])=>x<570||z<-768||z>-736);
   const northQuads=quads.filter(([,a])=>a[0]<570||a[2]<-768||a[2]>-736);
   assert.ok(northBoxes.length*12+northQuads.length*2<19000);
+});
+
+test('the ticket island keeps the east merge clear and all three cars face the street',()=>{
+  const items=data.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}));
+  const before=items.map(t=>t.x);
+  readerVerge(items);
+  const cars=items.filter((t,i)=>t.k===4&&before[i]!==t.x);
+  assert.equal(cars.length,3);
+  let quads=0,boxes=0;
+  const solids=[];
+  readerCourt({ground:W.ground,lin:W.lin,sign(){},solid:(...a)=>solids.push(a),
+    box(){boxes++},buf:()=>({quad(){quads++}})});
+  assert.ok(2*quads+12*boxes<400);
+  for(const {x,z,s} of cars){
+    assert.ok(readerDrive(x,z)&&Math.cos(s)<-.999);
+    for(const o of items)if(o.k<2||o.k===3)
+      assert.ok(Math.abs(x-o.x)>1.38||Math.abs(z-o.z)>2.87);
+  }
+  for(let x=382;x<485;x+=.25){
+    const z=x<390.7?-897.9+(390.7-x)*9.8/50.9:x<416.3?
+      -900.1+(416.3-x)*2.2/25.6:-900.1+(x-416.3)*2.7/292.5;
+    const line=z+7.06;
+    assert.ok(coachLane(x,line)||readerDrive(x,line));
+    for(const [u,v,w,d] of solids)assert.ok(Math.abs(u-x)>w/2+1.15||Math.abs(v-line)>d/2+1.15);
+  }
 });

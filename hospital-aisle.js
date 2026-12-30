@@ -83,7 +83,29 @@ export function hospitalAisle(W){
   strip(3.14,5.86,-.18,.18,.163,ivory,plain);
   const tip=[at(5.77,-.64,.163),at(5.77,.64,.163),at(7.21,.026,.163),at(7.21,-.026,.163)];
   plain.quad(...tip,[0,1,0],[[0,0],[0,1],[1,1],[1,0]],ivory);
-  for(const d of [8.9,12.23])strip(d,d+.48,-.93,.93,.163,[.084,.081,.073],plain);
+  // The long service panel has two shorter leaves beside it. The lamp
+  // and the end of the deep row register the group on the south side.
+  const iron=[.084,.081,.073];
+  for(const [d,len,t] of [[7.68,1.52,1.71],[11.17,1.45,1.37],
+    [13.5,2.04,1.12],[13.5,.62,2.18],[14.92,.62,2.18]])
+    strip(d,d+len,t-.41,t+.41,.163,iron,plain);
+  const lids=W.buf('laneIron',-418,-804),uv=[[0,0],[0,1],[1,1],[1,0]];
+  for(const [d,t] of [[25.41,1.69],[44.1,.36],[49.04,-.11],[54.71,-1.91]]){
+    const p=(i,j)=>at(d+.402*i,t+.402*j,.162);
+    lids.quad(p(-1,-1),p(-1,1),p(1,1),p(1,-1),[0,1,0],uv,[.87,.86,.82]);
+  }
+  // A split arrow on the right and an opposing arrow beside the chain.
+  // Both are paint. There is no routing change at the end of the island.
+  strip(51.42,54.87,-.065,.065,.161,ivory,plain);
+  strip(49.97,52.07,-1.47,-1.31,.161,ivory,plain);
+  strip(51.58,54.84,1.37,1.53,.161,ivory,plain);
+  const paint=(...p)=>plain.quad(...p,[0,1,0],uv,ivory);
+  paint(at(51.61,1.15,.162),at(51.61,1.75,.162),at(50.78,1.466,.162),at(50.78,1.434,.162));
+  for(const side of [-1,1]){
+    const p=(d,u)=>at(d,-1.39+side*u,.162);
+    paint(p(51.92,0),p(52.19,0),p(52.54,.62),p(52.3,.62));
+    paint(p(52.06,.59),p(52.77,.59),p(52.52,.99),p(52.49,.99));
+  }
   for(const [l,s,n,w] of rows){
     const a=s<0?-w:2.94,b=s<0?-2.94:w;
     strip(l,l+n*pitch,a,b,.146,[.328,.312,.297]);

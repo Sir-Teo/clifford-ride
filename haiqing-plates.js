@@ -4,8 +4,11 @@ import {streetCastings} from './street-castings.js';
 import {roadSample} from './road-brush.js';
 import {at} from './road-surface.js';
 
-export const westLids=[[207.45,1.27],[208.43,2.63]];
-export const westInlets=[[207.16,3.481],[208.07,3.481]];
+// On either side of the northern crest, three covers form a loose
+// triangle toward the curve. The paired inlet is by the west kerb.
+export const westLids=[[72.7,2.28],[73.17,-.27],[75.37,1.24],
+  [77.48,2.38],[81.64,2.1],[86.68,1.23],[207.45,1.27],[208.43,2.63]];
+export const westInlets=[[86.34,3.46],[87.29,3.46],[207.16,3.481],[208.07,3.481]];
 
 export function westPlates(r,surface,buf,lin){
   if(r.w!==7.6||r.p[10]?.[1]!==277)return;

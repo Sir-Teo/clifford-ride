@@ -13,7 +13,9 @@ export function clearWestGate(t){
   if(t.k===4){
     // Place the one vehicle alongside the west reader and keep the others
     // on the paved shoulder. The apartment side of the gate has two bays.
-    if(t.x===-1115.8&&t.z===21.5)t.x=-1128.25;
+    // The 2017 view from the north looks at the boot of a silver saloon.
+    if(t.x===-1115.8&&t.z===21.5)
+      Object.assign(t,{x:-1128.25,s:0,parkModel:0,c:[.48,.48,.46],samplePaint:true});
     else if(t.x>=-1116&&t.x<=-1115.6)t.x=-1113.43;
     return;
   }
@@ -62,10 +64,17 @@ export function gateApron({buf,box,ground,lin,solid}){
     }
     mark(boothX,gateZ+11.9*s,boothX,gateZ+17.8*s,.154,yellow);
     for(const k of [-1,1])mark(boothX+2.37*k,gateZ+3.26*s,boothX,gateZ+11.9*s,.159,yellow);
-    mark(-1118.58,gateZ+s*3.1,-1118.58,gateZ+s*10,.139,white);
+    mark(-1118.58,gateZ+s*3.1,-1118.58,gateZ+s*6.25,.139,white);
+    mark(-1118.58,gateZ+s*7.74,-1118.58,gateZ+s*10.9,.139,white);
     for(const x of [-1116.72,-1128.15])mark(x-1.59,gateZ+s*3.54,x+1.59,gateZ+s*3.54,.149,white);
   }
   for(const s of [-1,1])mark(boothX+2.37*s,gateZ-3.26,boothX+2.37*s,gateZ+3.26,.159,yellow);
+
+  // A dark cover cuts the white lane dash on the north approach, in
+  // both the 2017 view under the canopy and the 2022 reverse view.
+  const lid=(u,v)=>pt(-1118.36+u,10.61+v,.026);
+  buf('laneIron',boothX,gateZ).quad(lid(-.46,-.46),lid(-.46,.46),
+    lid(.46,.46),lid(.46,-.46),up,v,[.88,.88,.88]);
 
   // Rounded black-and-yellow edging follows the grade at both noses.
   const x=boothX,z=gateZ;

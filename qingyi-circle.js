@@ -236,9 +236,24 @@ function plazaSeats({ground,box,cyl,walls}){
   }
 }
 
-function parking({patch,rng,ground,lin,buf},items,circle){
-  const {x,z,inner,outer,bays}=circle;
+function parking({patch,rng,ground,lin,buf,D},items,circle){
+  const {inner,bays}=circle;
   const random=rng(bays*19);
+  // On the north loop the parking surface now joins the road mesh.
+  if(circle!==north||!D?.qiTurn)paintApron({buf,ground,patch},circle);
+  const colours=['#d3d0bd','#5b6060','#241e23','#ab9e96','#dedfda','#742d24','#e2e3dc'];
+  for(let i=0;i<bays;i++){
+    // Leave gaps along the axes of the approaches.
+    const a=(i+.5)*tau/bays;
+    if(Math.abs(Math.sin(2*a))<.16||random()<.26)continue;
+    const [X,Z]=polar(circle,inner+2.84+.19*random(),a);
+    const s=Math.PI/2-a+(random()<.67?0:Math.PI);
+    const c=lin(colours[Math.floor(random()*colours.length)]);
+    items.push({x:X,z:Z,k:4,s,c,parkModel:[0,1,2,0,1,4][i%6]});
+  }
+}
+function paintApron({buf,ground,patch},circle){
+  const {x,z,inner,outer,bays}=circle;
   // A small mask suppresses grass inside the parking apron. Use the same
   // concrete and aggregate texture as the lane for the tyre surface.
   patch(x-outer,z-outer,x+outer,z+outer,2,(g,w)=>{
@@ -265,16 +280,6 @@ function parking({patch,rng,ground,lin,buf},items,circle){
         Math.min(s,inner+5.43),.073,[1.05,1.03,.91]);
     }
     ring(kerb,a,e,inner,inner+.16,.072,[.51,.46,.4]);
-  }
-  const colours=['#d3d0bd','#5b6060','#241e23','#ab9e96','#dedfda','#742d24','#e2e3dc'];
-  for(let i=0;i<bays;i++){
-    // Leave gaps along the axes of the approaches.
-    const a=(i+.5)*tau/bays;
-    if(Math.abs(Math.sin(2*a))<.16||random()<.26)continue;
-    const [X,Z]=polar(circle,inner+2.84+.19*random(),a);
-    const s=Math.PI/2-a+(random()<.67?0:Math.PI);
-    const c=lin(colours[Math.floor(random()*colours.length)]);
-    items.push({x:X,z:Z,k:4,s,c,parkModel:[0,1,2,0,1,4][i%6]});
   }
 }
 

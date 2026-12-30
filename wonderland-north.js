@@ -9,6 +9,13 @@ const centre=420.25,back=x=>-877.5-(x-380.4)*2/180.5;
 const asphalt=x=>x<390.7?-897.9+(390.7-x)*9.8/50.9:
   x<416.3?-900.1+(416.3-x)*2.2/25.6:-900.1+(x-416.3)*2.7/292.5;
 const rail=x=>asphalt(x)+5.51;
+// The queue follows the bend. Leave a continuous lane from the west
+// shelter to the exit beyond the rail (see docs/wonderland-front.md).
+const curb=x=>Math.max(-888.9,rail(x)+5.45);
+export function coachLane(x,z){
+  return x>=380.4&&x<=486&&z>=-897&&z<=curb(x)&&
+    z>=(x<382.5||x>478.4?asphalt(x)+3.42:rail(x));
+}
 const ink='#29272a',stone='#c59a7c',brick='#a65a4a',ruby='#963b39';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 
@@ -235,17 +242,17 @@ function court(W){
   const {ground,box,solid,lin,buf}=W;
   const lane=buf('lane',centre,-891),walk=buf('pave',centre,-885),paint=buf('paint',centre,-892);
   const pt=(x,z,y=.11)=>[x,ground(x,z)+y,z],up=[0,1,0];
-  const curb=-888.9;
+
   // Both edges grade independently. The strip behind the white rail
   // carries the cars. Only the walking apron uses pale alternating pavers.
   let prev=380.4;
   for(let j=1;j<=61;j++){
     const a=prev,b=j===61?486:380.4+105.6*j/61;
     const l=rail(a)-.65,r=rail(b)-.65;
-    lane.quad(pt(a,l),pt(a,curb),pt(b,curb),pt(b,r),up,
-      [[l-curb+3,a],[3,a],[3,b],[r-curb+3,b]],lin('#bbb7ae'),roadProfile({w:6},0,true));
+    lane.quad(pt(a,l),pt(a,curb(a)),pt(b,curb(b)),pt(b,r),up,
+      [[l-curb(a)+3,a],[3,a],[3,b],[r-curb(b)+3,b]],lin('#bbb7ae'),roadProfile({w:6},0,true));
     for(let k=0;k<4;k++){
-      const edge=(x,i)=>curb+(back(x)-curb+.07)*i/4;
+      const edge=(x,i)=>curb(x)+(back(x)-curb(x)+.07)*i/4;
       const q=[[a,edge(a,k)],[a,edge(a,k+1)],[b,edge(b,k+1)],[b,edge(b,k)]];
       const c=j>=19&&j<=28?j%2?'#bcb4ad':'#978e88':'#c4beb5';
       walk.quad(...q.map(([x,z])=>pt(x,z)),up,q.map(([x,z])=>[x/3,z/3]),lin(c),undefined,
@@ -265,7 +272,7 @@ function court(W){
   // Transverse paint spans the shorter drop-off lane. Stop at the
   // black posts rather than continuing onto the running carriageway.
   for(let i=0;i<5;i++){
-    const d=curb-.83-1.03*i;
+    const d=curb(420)-.83-1.03*i;
     for(const x of [413.6,420.2])
       paint.quad(pt(x,d,.14),pt(x,d+.47,.14),pt(x+6.6,d+.47,.14),
         pt(x+6.6,d,.14),up,uv,lin('#efe7da'));
@@ -281,9 +288,21 @@ function court(W){
   for(const u of [-5.43,-3.14,-1.05,1.05,3.14,5.43])bollard(W,centre+u,-888.2);
   coachStop(W,397.3);
   coachStop(W,438.8);
-  return [385.6,392.5,399.1,406.4,434.24,441.8,456.6,466.25,473.4].map((x,i)=>({
-    x,z:rail(x)+2.41,k:4,s:x<390?1.76:x<416?1.66:1.56,parkModel:[1,2,0,3,4][i%5],
-    c:lin(['#34373c','#f3f1ea','#c0c3c4','#272831','#963737'][i%5])
+  // Broken white guide and the L-shaped ends of the marked bays.
+  const row=[383.45,392.1,400.65,409.24,432.3,442.4,452.45,462.56,472.8];
+  const stripe=(a,b,d,w)=>{
+    const p=(x,t)=>pt(x,rail(x)+d+t,.127);
+    paint.quad(p(a,0),p(a,w),p(b,w),p(b,0),up,uv,lin('#c6c5b9'));
+  };
+  for(const x of row){
+    stripe(x-3.25,x-3.14,2.79,2.48);
+    for(let i=-1;i<2;i++)stripe(x+i*2-1,x+i*2+1,2.79,.105);
+    stripe(x+3.14,x+3.25,2.79,2.48);
+    stripe(x-1,x+.82,2.01,.12);
+  }
+  return row.map((x,i)=>({
+    x,z:rail(x)+4.02,k:4,s:x<390?1.76:x<416?1.66:1.56,parkModel:[1,2,0,3,4][i%5],
+    c:lin(['#f3f1ea','#963737','#e5e0d7','#f3f1ea','#f6f4ee','#efeee7','#d3d2ca','#34373c','#c0c3c4'][i])
   }));
 }
 

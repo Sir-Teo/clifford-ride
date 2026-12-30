@@ -76,7 +76,7 @@ export function radialPaving({ground,buf,lin},x0,z0){
     for(let a=start;a<=stop+.00001;a+=step){
       const n=[Math.sin(a*rad)*dir,0,Math.cos(a*rad)*dir],k=edge-dir*.156;
       const row=lane.nv;
-      for(const r of radii)emit(lane,a,r,.143,up,concrete);
+      for(const r of radii)emit(lane,a,typeof r==='function'?r(a):r,.143,up,concrete);
       if(a>start)for(let j=0;j<radii.length-1;j++)join(lane,row+j,radii.length);
       const side=(r,h,R,H,N)=>{
         const first=emit(lip,a,r,h,N,stone);

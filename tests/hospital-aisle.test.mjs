@@ -119,3 +119,22 @@ test('the striped 601 bed replaces three misplaced bays and leaves a continuous 
     for(const t of items)if(t.k===4)assert.ok(Math.hypot(t.x-x,t.z-z)>3.61);
   }
 });
+
+test('service covers and both fork markings stay on the 601 continuation',()=>{
+  const b=mesh.laneIron;
+  assert.equal(b.nv,16);
+  for(let i=0;i<b.nv;i++){
+    const [x,y,z]=b.P.subarray(3*i,3*i+3);
+    assert.equal(aisleLift(x,z),.146);
+    assert.ok(Math.abs(y-W.ground(x,z)-.162)<.001);
+  }
+  const sides=new Set(),m=mesh.plain;
+  for(let i=0;i<m.nv;i++){
+    const [x,y,z]=m.P.subarray(3*i,3*i+3),p=frame.station(x,z,-2.94,2.94);
+    if(!p||p[0]<49.5||p[0]>55)continue;
+    sides.add(Math.sign(p[1]));
+    assert.equal(aisleLift(x,z),.146);
+    assert.ok(Math.abs(y-W.ground(x,z)-.162)<.003);
+  }
+  assert.ok(sides.has(-1)&&sides.has(1));
+});

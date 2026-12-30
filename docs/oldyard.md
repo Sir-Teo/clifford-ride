@@ -37,4 +37,6 @@ The [platform outlines](../oldyard-site.js) follow the roof edges. Across the fo
 
 Run `node --test tests/oldyard*.test.mjs` to check the game geometry and ride.
 
+On the [northern curve of 祈福广场](../index.html#survey/401/-971/15/-49/74/43), ten angled spaces missed the standard departure test. [Individual turns](../tests/plaza-curve.cjs) cleared all ten in desktop Chromium and compact touch WebKit. The car at (389, −996.7) needed a three-point turn. Run `node tests/plaza-curve.cjs` with `RIDE_URL` set to a local source server. Each car travelled over 8 m and stopped facing along one-way road 538 before the driver got out. Alignment is checked against the nearest road segment at the stop, within about 14.5°. The trial isolates moving traffic and does not establish the exact real-world bay angles or access rules.
+
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.

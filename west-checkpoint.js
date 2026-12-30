@@ -188,6 +188,12 @@ export function westCheckpoint(site){
   control(site,X+1.636,Z-2.146,-1);
   control(site,X-1.617,Z+2.153,1);
   control(site,-1114.34,Z+1.446,1);
+  // The small blue board stands inside the striped outer island.
+  // Its two lines are visible, but not sufficiently clear to transcribe.
+  const a=-1130.71,b=Z-2.74,h=site.ground(a,b)+westGateHeight;
+  for(const s of sides)site.box('metal',a+s*.276,h,b,.038,.937,.038,ash);
+  site.box('metal',a,h+.651,b,.78,.436,.06,'#204880');
+  for(const d of [.814,.923])site.box('white',a,h+d,b-.034,.602,.028,.014,'#d6e2e5');
   hut(site,-1130.47,1);
   hut(site,-1110.89,-1);
   approach(site);

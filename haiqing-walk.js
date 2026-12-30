@@ -79,6 +79,8 @@ export function haiqingWalk(D,graded){
 export function walkCut(x,z,i){
   return i===457&&x> -789&&Math.abs(z-277.11)<2.976||
     i===458&&x< -623&&Math.abs(z-276.5)<1.46||
+    // The set-back bay and bend apron lie beyond the automatic kerb cut.
+    i===458&&x> -623.25&&(Math.abs(z-201.4)<1.9||z>302.75&&z<310.7)||
     i===468&&z>236.6&&Math.abs(x+717.5)<1.16||
     i===459&&z<311&&Math.abs(x+692.7)<1.16;
 }

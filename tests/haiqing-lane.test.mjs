@@ -161,7 +161,11 @@ test('all street fixtures, apron and plants inside the zone, no contact with the
   for(const [,x,,z,r,h] of cylinders){
     assert.ok(r>0&&h>0);
     for(const i of [-r,r])for(const j of [-r,r])inside(x+i,z+j);
-    if(r===.197)assert.equal(apronLift(x,z),.087);
+    if(r===.197){
+      assert.equal(apronLift(x,z),.087);
+      // Both saloons have a body-width gap as they back past the posts.
+      for(const Z of [305.9,308.7])assert.ok(Math.abs(z-Z)>r+1.15);
+    }
   }
   for(const [,x,,z,w,h,d,,a] of boxes){
     assert.ok(w>0&&h>0&&d>0);
@@ -217,4 +221,13 @@ for(const compact of [true,false])test('all five saloons and the scooter row res
     assert.ok(H[i]-ground(p.x,p.z)>.068);
     assert.ok(Math.abs(p.y-H[i])<.004);
   });
+});
+
+test('both set-back approaches have a dropped east kerb on 458',()=>{
+  const cuts=W.kerbCuts([]);
+  for(const d of [5,6,7,8,9,10,111,112,113]){
+    const r=roads[458],[x,z,u,v]=W.at(r,d);
+    assert.ok(cuts(x-3.8*v,z+3.8*u,r,0));
+    if(d>100)assert.ok(!cuts(x+3.8*v,z-3.8*u,r,0));
+  }
 });

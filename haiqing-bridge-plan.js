@@ -51,6 +51,8 @@ export function bridgePlan(D,approach,graded){
   paint.set(yellow,{parkModel:2,c:[.942,.692,.024],samplePaint:true});
   for(const t of D.items){
     const [x,z,k]=t;
+    // Keep the lamp behind the middle car, clear of the only way out.
+    if(k===3&&x===-6191&&z===2014)swaps.set(t,[-6124,2023,k,t[3]]);
     if(k>2||x< -6190||x> -5196||z<2012||z>2374)continue;
     const p=transplants.find(q=>q[0]===x&&q[1]===z);
     if(p)swaps.set(t,[p[2],p[3],k,p[4]]);

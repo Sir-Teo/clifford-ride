@@ -95,3 +95,24 @@ test('the club directory and opposite camera pole stand in planting beyond the t
   assert(mast&&Math.abs(mast[1]-beds[1][0])<.5&&Math.abs(x-beds[0][0])<.5);
   assert.equal(buffers.hedge.ni/6,6*8*3);
 });
+
+test('the west bay faces south beside its blue board and the round cover cuts the north lane stripe',()=>{
+  const t={k:4,x:-1115.8,z:21.5,s:-3.14};
+  clearWestGate(t);
+  assert.equal(t.x,-1128.25);
+  assert.equal(t.s,0);
+  assert.equal(t.parkModel,0);
+  assert.ok(t.c&&t.samplePaint);
+  const {boxes,buffers,solids}=scene();
+  const [,x,,z,w,,d]=boxes.find(q=>q[7]==='#204880');
+  assert.ok(solids.some(([X,Z,W,D])=>Math.abs(x-X)+w/2<=W/2&&Math.abs(z-Z)+d/2<=D/2));
+  const {P,nv}=buffers.laneIron;
+  assert.equal(nv,4);
+  let X=0,Z=0;
+  for(let i=0;i<4;i++){
+    const [a,y,b]=P.subarray(i*3,i*3+3);
+    assert.ok(Math.abs(y-W.ground(a,b)-westGateHeight-.026)<.001);
+    X+=a/4;Z+=b/4;
+  }
+  assert.ok(Math.abs(X+1118.58)<.3&&Z<gateZ-7.74&&Z>gateZ-10.9);
+});

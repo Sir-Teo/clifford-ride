@@ -5,6 +5,7 @@ import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {haiqingBlocked} from '../haiqing-site.js';
 import {haiqingWestParking} from '../haiqing-west-parking.js';
+import {westLids,westInlets} from '../haiqing-plates.js';
 import {haiqingWestDrive} from '../haiqing-west-drive.js';
 import {roadIndex,blocksTravelLane,segmentDistance} from '../navigation.js';
 import {obstructedParking} from '../parking-clearance.js';
@@ -146,5 +147,19 @@ test('photographed striped ridges clear junctions and lift both sides of each dr
       assert.equal(nearRoad(...p).r,t.r);
       assert.ok(Math.abs(lift(...p)-(d?0:.05))<.00001);
     }
+  }
+});
+
+test('the northern castings flank the crest and the tight west drive spaces face out',()=>{
+  const drains=[...westLids,...westInlets].filter(([d])=>d<100);
+  assert.equal(drains.length,8);
+  for(const [d,t] of drains){
+    assert.ok(Math.abs(d-79.5)>1.48);
+    const [x,z,tx,tz]=W.at(roads[457],d);
+    assert.ok(W.inside(ring,x-tz*t,z+tx*t)&&Math.abs(t)<3.53);
+  }
+  for(const [x,z] of [[-7970,1708],[-7837,1765],[-7834,2229]]){
+    const a=D.items.find(([X,Z,k])=>X===x&&Z===z&&k===4)[3];
+    assert.ok((x< -7900?1:-1)*Math.sin(a/100)>.99);
   }
 });

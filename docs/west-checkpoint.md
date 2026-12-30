@@ -21,3 +21,15 @@ Both render profiles use the same model, collision edges and riding surface. Run
 * [Look across the drive](../index.html#survey/-1116/5/118/3/56/1.75). The [opposite mast](https://mapsv0.bdimg.com/?qt=pdata&pos=3_11&z=5&sid=09004800122212280852278956P&from=PC) carries a rectangular camera and a hanging dome. [Below the mast](https://mapsv0.bdimg.com/?qt=pdata&pos=4_11&z=5&sid=09004800122212280852278956P&from=PC), clipped green balls rise above the red bed.
 
 The [western survey conversion](estate-west.md) puts those cameras near (−1125, −6), (−1126, −1) and (−1122, 4) m. The huts and gate constrain the placement. Board height and angle, shrub count, kerb spacing and the paired planting strips are estimates. The strips end before the canopy pillars. A gap behind each hut preserves the side approach. The directory is a landmark in the existing street scene.
+
+## Leaving the west reader
+
+[Face south from the striped approach](../index.html#survey/-1124.45/8.5/196/-4/72/1.76) or [look down at the lane cover](../index.html#survey/-1117/6/189/-21/62/2.27). The [3 May 2017 photograph](https://map.baidu.com/@12615316.43,2611342.72,19z#panoid=09004800011705031107538189B&panotype=street&heading=205&pitch=-6) shows the rear of a silver saloon at the western reader and a blue notice at the outer island. The earlier model faced the car north. Its nose now points south, so the driver can pull ahead of the booth before steering left into the through lane. The car is a stand-in. The small print on the board is unreadable.
+
+The [view underneath the roof](https://map.baidu.com/@12615316.43,2611333.56,19z#panoid=09004800011705031106493759B&panotype=street&heading=2&pitch=-13) and [the reverse view on 28 December 2022](https://map.baidu.com/@12615314,2611350.66,19z#panoid=09004800122212280852278956P&panotype=street&heading=174&pitch=-18) show a circular cover interrupting a white lane dash. The fittings share the apron grade. Dash length, cover centre, dimensions and sign post positions are estimated. The existing yellow chevrons and raised booms remain. The paved approach stays available from road 20 in either direction, including when the player starts in another car.
+
+### Driving checks
+
+Run `RIDE_URL=http://127.0.0.1:8794/ node tests/west-apron-drive.cjs` against a local source server. The [test](../tests/west-apron-drive.cjs) starts at reachable doors, enters the actual vehicles, steers onto road 20 with the normal driving controller, stops and gets out. Moving traffic is paused and each bay restored before testing the next one.
+
+The booth car at (−1128.25, 21.5) stops at (−1117.63, 38.25). Farther east, the [祈福名都 arcade](mingdu-evidence.md#turning-out-of-the-western-bays) has 13 angled bays facing a planted edge and one car at (−630, −137) beside the gate deck. The angled cars use the inner aisle behind the hedge before turning south. The last car reverses around the end of the planter. All 15 reached the street in Chromium and mobile WebKit. A direct turn toward the nearest centreline misses both the western reader island and the longer route through the arcade.

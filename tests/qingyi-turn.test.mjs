@@ -43,6 +43,22 @@ test('the northern planted circle stays behind the checkpoint and clear of the a
   }
   assert.equal(qiTurnCut(-293.55,-521.8),false);
 });
+test('the apron meets the road under the lip and leaves the entire inlet open',()=>{
+  let checked=false;
+  W.streetDrains(roads[90],()=>true,(_,point,d,side)=>{
+    if(d!==67.5||side!==1)return;
+    checked=true;
+    for(const u of [-.425,0,.425]){
+      const [x,,z]=point(u,0);
+      assert.equal(qiTurnLift(x,z),.143);
+      for(const v of [.04,.59]){
+        const [a,,b]=point(u,v);
+        assert.equal(qiTurnLift(a,b),0);
+      }
+    }
+  });
+  assert.ok(checked);
+});
 test('five radial rows clear both approaches, planting and apartment corners',()=>{
   const trees=D.items.filter(([x,z,k])=>k<4&&Math.abs(Math.hypot(x*.1+315.55,z*.1+521.8)-25)<5);
   const houses=data.buildings.map(t=>W.pts(t[4])).filter(p=>p.some(([x,z])=>x>-380&&x< -255&&z>=-561&&z< -480));
@@ -71,11 +87,23 @@ test('five radial rows clear both approaches, planting and apartment corners',()
     }
   }
 });
-for(const compact of [false,true])test('all 64 outer tyre patches sit on the radial shoulders '+(compact?'in compact':'in full'),()=>{
+for(const compact of [false,true])test('both ranks of the northern loop share the same pavement grade '+(compact?'in compact':'in full'),()=>{
   const scene=new T.Scene(),X=[],Z=[];
   for(const car of cars)for(const u of [-.93,.93])for(const v of [-1.65,1.65]){
     const [x,z]=point(car,u,v);
     X.push(x);Z.push(z);
+  }
+  // Cover every inner stall, including the empty ones. The occupied
+  // radii vary by 19 cm, so use the two extremes at the bumper-side tyres.
+  for(let i=0;i<22;i++){
+    const a=(i+.5)*Math.PI/11,c=Math.cos(a),s=Math.sin(a);
+    for(const r of [9.15+2.84-1.65,9.15+3.03+1.65])for(const u of [-.93,.93]){
+      const x=-315.55+c*r-s*u,z=-521.8+s*r+c*u;
+      assert.equal(qiTurnLift(x,z),.143);
+      X.push(x);Z.push(z);
+    }
+    for(let r=9.2;r<16.6;r+=.1)assert.equal(qiTurnLift(-315.55+c*r,-521.8+s*r),.143);
+    for(const r of [8.94,17.2])assert.equal(qiTurnLift(-315.55+c*r,-521.8+s*r),0);
   }
   for(const k of ['road','lane','pave','kerb','paint','plain','laneIron'])W.mats[k]=new T.MeshBasicMaterial();
   W.makeRoads([],compact);W.flush(scene);

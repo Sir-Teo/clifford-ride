@@ -41,7 +41,7 @@ export function eastMouth(env){
   if(!env.D.eastLane)return [];
   const {buf,rng,cyl,ground,walls,box}=env;
   approach(env);
-  for(const [x,z] of [[-618.21,307.26],[-618.17,309.24],[-618.14,310.07]]){
+  for(const [x,z] of [[-618.21,307.3],[-618.17,310.17],[-618.14,310.77]]){
     const g=ground(x,z)+.087,dark='#3d3934',amber='#e3bb32';
     cyl('plain',x,g-.149,z,.197,.237,dark,10,.173);
     cyl('plain',x,g+.077,z,.159,.082,'#8b826d',10,.095);

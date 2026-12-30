@@ -103,7 +103,7 @@ test('all five cups expose their crossed bronze ribs to the outside',()=>{
 test('radial parking and palms leave the road surfaces clear and preserve the road graph',()=>{
   const {items,pads,blocks}=site;
   const cars=items.filter(t=>t.k===4);
-  assert.equal(pads.length,2);
+  assert.equal(pads.length,1); // Road 90 now uses the fitted pavement only.
   assert.equal(cars.filter(t=>t.z> -300).length,37);
   assert.equal(cars.filter(t=>t.z< -500).length,12);
   for(const t of cars){

@@ -1179,7 +1179,10 @@ export function kerbCuts(bays){
   for(const bay of bays){const [X,Z]=D?.parkingMouth?.get(bay)??bay,x=X/10,z=Z/10;add(x-4,z-4,x+4,z+4,[x,z])}
   const shade=D?.equ&&southRow(roads);
   const gates=gardenGates(roads),front=schoolVerge(roads),dorm=D?.academy&&dormFront(roads);
+  const mall=isWonderland(D.buildings?.[925]);
   const shut=(x,z,r,g)=>{
+    if(mall&&(r.i===724&&z> -898&&x>478.3&&x<501.72||
+      r.i===568&&z< -612&&x>318&&x<465.2))return true;
     if(D?.huoli2&&r.i===332&&x<226&&z>=-766&&z<=-756)return true;
     if(D?.ninthJunction&&ninthOpening(r.i,x,z))return true;
     if(D?.northVerge&&(r.i===489||r.i===490)&&northOpening(r.i,x,z))return true;

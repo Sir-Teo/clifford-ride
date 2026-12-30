@@ -60,6 +60,13 @@ test('every bracket points over the road or its parking apron, including both si
       assert.equal(schoolLift(x,z),.26);
       assert.equal(schoolLift(lens.x,lens.z),.147);
       assert.equal(schoolLift(X,Z),.147);
+    }else if(over.r.i===458&&x===-612.4&&z===202.3){
+      // The lamp at the bridge now overhangs the rear of the bay.
+      const bay=items.find(t=>t.k===4&&t.x===-615.7&&t.z===201.4);
+      assert.ok(bay&&W.D.bridgeWalk);
+      for(const [u,v] of [[X,Z],[lens.x,lens.z]]){
+        assert.ok(Math.abs(u-bay.x)<2.6&&Math.abs(v-bay.z)<1.2);
+      }
     }else if(over.r.i===6&&vergeBay(lens.x,lens.z)){
       // The two lamp bases stand in the planting behind the new bays.
       // Both the baked light and model lens must overhang the parking.

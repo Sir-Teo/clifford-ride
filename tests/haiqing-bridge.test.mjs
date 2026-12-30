@@ -116,7 +116,10 @@ test('five cars clear the gate walks and nine raw references remain hidden',()=>
     for(const [x,z] of [old,t])inside(x/10,z/10);
     assert.ok(!haiqingBlocked({x:t[0]/10,z:t[1]/10,k:t[2],s:t[3]/100}));
   }
-  assert.deepEqual(moved,[2,0,16,0,5]);
+  assert.deepEqual(moved,[2,0,16,1,5]);
+  const lamp=trial.items.find(([x,z,k])=>k===3&&x===-6124&&z===2023);
+  assert.ok(lamp&&lamp[0]>-6157+29);
+  assert.ok(!trial.items.some(([x,z,k])=>k===3&&Math.abs(z-2014)<14&&x< -6157&&x> -6235));
   const hidden=D.items.filter(([x,z,k])=>x>=-6100&&x<=-5200&&z>=2200&&z<=2240&&k===4);
   assert.equal(hidden.length,9);
   for(const [x,z,k,s] of hidden){
