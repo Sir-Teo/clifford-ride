@@ -1,3 +1,4 @@
+import {lane498Walk} from './lane498-walk.js';
 import {bendWalk,advanceBend,gardenLane} from './bend-walk.js';
 import {lakeWestApproach} from './lake-west-approach.js';
 import {hujingWalk} from './hujing-walk.js';
@@ -387,6 +388,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         o.r.i===48&&W.D?.funingGarden&&(gardenWalk(a[1],o.side)||northernWalk(o.d,o.side))||
         o.r.i===4&&shade&&shadeWalk(a[0],o.side)||
         o.r.i===580&&W.D?.luyiEastCars&&eastWalk(o.r,a[1],o.side)||
+        o.r.i===498&&lane498Walk(o.d,o.side)||
         gardenLane(o.r.i,o.d,o.side)||
         lakeFootway(o.r,o.d,o.side,a[1]));
       // where a wall comes right up to the pavement, walk on the road side of it

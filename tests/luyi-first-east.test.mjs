@@ -121,3 +121,27 @@ test('the east blind on 496 spans the wall cap to the eave within the former nin
   }
   near(end,78.688);
 });
+
+test('four flush castings follow the hydrant around to East Road before the zebra',()=>{
+  const lids=new W.Buf();
+  firstLawn({...W,buf:m=>m==='laneIron'?lids:new W.Buf(),box(){},solid(){},cyl(){}});
+  assert.equal(lids.ni,24);
+  assert.equal(lids.nv,16);
+  const centers=[];
+  for(let i=0;i<16;i+=4){
+    const x=lids.P[i*3]+.43,z=lids.P[i*3+2]+.43;
+    centers.push([x,z]);
+    for(let j=i;j<i+4;j++){
+      const [X,Y,Z]=lids.P.subarray(3*j,3*j+3);
+      assert.ok(W.inside(estate,X,Z));
+      assert.ok(Math.abs(Math.abs(X-x)-.43)<1e-4&&Math.abs(Math.abs(Z-z)-.43)<1e-4);
+      assert.ok([4,580].some(k=>{
+        const r=roads[k],[a,b]=r.p,[c,d]=k===4?b:a;
+        const dist=Math.abs((X-c)*(a[1]-b[1])-(Z-d)*(a[0]-b[0]))/r.L[1];
+        return dist<r.w/2&&Math.abs(Y-W.ground(X,Z)-W.roadY(r.c)-.012)<1e-4;
+      }));
+    }
+  }
+  assert.ok(centers[0][0]>105&&centers.at(-1)[0]<112&&centers.at(-1)[1]>83);
+  for(let i=1;i<4;i++)assert.ok(centers[i][0]>centers[i-1][0]+.86&&centers[i][1]<centers[i-1][1]);
+});

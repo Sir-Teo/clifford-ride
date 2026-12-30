@@ -115,11 +115,15 @@ function works(W,compact){
   solid(127.65,155.48,7.82,3.34);
   // Slab, two flights and the bent return of the white handrail.
   part(127.27,-1.64,143.83,11.43,1.64,26.68,'#9e9d96');
+  // The landing carries all 54 tiles. Only their top faces are visible.
+  const tiles=W.buf('plain',124,132),stone=['#aba99f','#a3a194'].map(c=>W.lin(c));
   for(let i=0;i<9;i++){
     const z=130.57+i*.453;
     for(let j=0;j<6;j++){
       const x=121.96+j*.826;
-      part(x,0,z,.805,.016,.438,(i+j)%4?'#aba99f':'#a3a194');
+      const tile=[[x-.4025,h+.016,z-.219],[x-.4025,h+.016,z+.219],
+        [x+.4025,h+.016,z+.219],[x+.4025,h+.016,z-.219]];
+      tiles.quad(...tile,[0,1,0],tile.map(([X,,Z])=>[X,Z]),stone[(i+j)%4?0:1]);
     }
   }
   part(127.16,-.02,132.47,1.06,.04,3.75,'#92938c');
@@ -134,10 +138,18 @@ function works(W,compact){
     if(z<140)continue;
     for(const side of [-1,1]){
       const Z=z+side*(w/2-.046);
-      for(const [x,y] of [[122.77,.94],[121.56,.94],[120.46,.94-count*drop]])
-        part(x,y-1,Z,.049,1.03,.055,enamel,'metal');
-      rod(122.77,.94,Z,121.56,.94,Z,.059,enamel);
-      rod(121.56,.94,Z,120.46,.94-drop*count,Z,.056,enamel);
+      // Four posts across the landing and one on each visible tread.
+      // Seat every base plate inside the concrete, clear of the nosing.
+      const bend=121.63,end=121.56-.285*(count-.5);
+      for(let i=-3;i<=count;i++){
+        const x=i<=0?bend-.38*i:121.56-.285*(i-.5);
+        const foot=-Math.max(0,i)*drop;
+        const top=.94-count*drop*Math.max(0,bend-x)/(bend-end);
+        part(x,foot,Z,.091,.024,.087,enamel,'metal');
+        part(x,foot+.024,Z,.038,top-foot-.024,.038,enamel,'metal');
+      }
+      rod(122.77,.94,Z,bend,.94,Z,.059,enamel);
+      rod(bend,.94,Z,end,.94-drop*count,Z,.056,enamel);
     }
   }
   part(121.22,-1.33,139.34,.79,1.29,10.47,'#b3c0a2','hedge');

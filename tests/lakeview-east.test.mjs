@@ -96,3 +96,31 @@ test('parallel cars fit between junctions, crossings, speed tables and the two g
   assert.equal(items.filter(t=>t.k===5).length,16);
   for(const {x,z} of items.slice(2))inside(x,z);
 });
+
+for(const compact of [true,false])test('south rail feet sit on the slab and individual treads, compact='+compact,()=>{
+  const boxes=[],rails=[],tiles=new W.Buf(),rest=new W.Buf();
+  lakeviewEast({...W,tops:[],box:(...p)=>boxes.push(p),solid(){},sign(){},cyl(){},
+    V:(x,y,z)=>({x,y,z}),beam:(m,a,b,w,d,c)=>{if(c==='#eeeae1')rails.push([a,b])},
+    buf:(m,x,z)=>m==='plain'&&x===124&&z===132?tiles:rest},compact);
+  const base=W.ground(123.74,146.2)+.86;
+  assert.equal(tiles.nv,54*4);
+  for(let i=0;i<tiles.nv;i++)assert.ok(Math.abs(tiles.P[i*3+1]-base-.016)<1e-5);
+  const tread=boxes.filter(([,,,z,w])=>z===150.74&&w===.293);
+  assert.equal(tread.length,4);
+  for(const side of [-1,1]){
+    const Z=150.74+side*(1.27-.046);
+    const feet=boxes.filter(([,,,z,w])=>z===Z&&w===.091);
+    assert.equal(feet.length,8);
+    for(const [m,x,y,z,w,h,d] of feet){
+      inside(x,z);
+      assert.ok(Math.abs(z-150.74)+d/2<1.27);
+      const step=tread.find(([,X,,,width])=>Math.abs(X-x)+w/2<width/2);
+      assert.ok(step||x-w/2>121.555);
+      assert.ok(Math.abs(y-(step?step[2]+step[5]:base))<1e-6);
+      const post=boxes.find(([,X,,Z,W])=>X===x&&z===Z&&W===.038);
+      assert.ok(Math.abs(y+h-post[2])<1e-6);
+      const [a,b]=rails.find(([a,b])=>a.z===z&&x<=a.x&&x>=b.x);
+      assert.ok(Math.abs(post[2]+post[5]-(a.y+(b.y-a.y)*(x-a.x)/(b.x-a.x)))<1e-6);
+    }
+  }
+});

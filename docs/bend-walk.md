@@ -53,16 +53,21 @@ All four use shared road edges. Pedestrians move inward beside parked vehicles a
 ## Verification
 
 * The [player walk](../tests/luyi-ring-walk.cjs) follows the outside of each ring and crosses both side roads on their zebra markings. Both browsers completed 396.08 m at the palm ring and 257.13 m at the gate and 1,471.46 m from 绿怡一街 via both lake streets to 蝶舞十街 without changing scenes or reporting WebGL errors.
-* The [moving check](../tests/bend-walk.cjs) completed 72 through trips at 0.96 and 1.45 m/s, plus all twenty-two turns in both directions at 1.3 m/s. Each browser completed 274,876 updates on the successful trips. A walker choosing a different branch triggers a retry. Every step checks collision, 32 cm clearance and the 10 cm movement cap with 1 mm tolerance.
-* The [station sweep](../tests/luyi-east-people.cjs) checks both directions, solo walkers and pairs. Its 73 roads include both rings and the west bend. Desktop Chromium and mobile WebKit each passed 5,189,838 sampled positions.
+* The [moving check](../tests/bend-walk.cjs) completed 72 through trips at 0.96 and 1.45 m/s, plus all thirty turns in both directions at 1.3 m/s. Each browser completed 279,092 updates on the successful trips. A walker choosing a different branch triggers a retry. Every step checks collision, 32 cm clearance and the 10 cm movement cap with 1 mm tolerance.
+* The [station sweep](../tests/luyi-east-people.cjs) checks both directions, solo walkers and pairs. Its 74 roads include both rings and the west bend. Desktop Chromium and mobile WebKit each passed 5,318,430 sampled positions.
 * Both profiles walked 63.8 m to the [palm belt and back](../tests/estate-circle.cjs), completed a driving lap and drove away from [five bays](../tests/avenue-circle-drive.cjs). These paths reuse existing surfaces and pedestrian rigs.
 
-## Opposite ends for the next pass
+## Opposite ends of the four residential lanes
 
-A 2.5 cm sweep against the west walks of [绿怡东路](../luyi-east-parking.js) and [湖景路](../lake-west-approach.js) gives the following candidates. Entries are lane station / through-road station. The closest samples are within 12 mm, but the moving turns still need clearance tests. The lane 498 approach at the far end of 蝶舞十街 needs a separate walking profile.
+The [west edges of 绿怡东路](../luyi-east-parking.js) and [湖景路](../lake-west-approach.js) both run north in the game data. The [lane beside 蝶舞轩](lane498-walk.md) runs south. All three use side −1 at these junctions. Each entry below gives the residential lane station / through-road station. These are distances on the model centreline, measured from the first point on each line.
 
 | Lane | Through road | Side −1 | Side +1 |
 | --- | --- | --- | --- |
-| 585 | 580 | 203.80 / 45.32 | 204.75 / 40.55 |
+| 481 | 498 | 2.15 / 50.41 | 2.15 / 55.81 |
+| 585 | 580 | 203.87 / 44.85 | 204.75 / 40.55 |
 | 652 | 622 | 207.12 / 758.58 | 208.80 / 753.50 |
 | 653 | 622 | 230.05 / 726.05 | 229.90 / 721.08 |
+
+A 2.5 cm sweep found candidate turns on the offset paths. The first walk from 绿怡东路 onto the north side of 绿怡一街 dropped 21.7 cm as it left the raised pavement for grass. The walking line now follows the asphalt 19 cm inside the edge. The [corner checks](../tests/bend-walk.test.mjs) verify all eight matches within 2 cm in the game. No new motor turns or crossing rights are implied. Walkers already heading for a zebra keep their plans.
+
+The [continuous player walk](../tests/luyi-ring-walk.cjs) starts beside 蝶舞轩, visits all four residential streets by the palm ring, walks beyond each eastern junction and returns to lane 498. Both profiles completed 2,240.79 m in 11,874 steps with a maximum step of 11.39 cm. This route exercises the eight outer corners in addition to the earlier three walks.

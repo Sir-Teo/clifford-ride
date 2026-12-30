@@ -86,6 +86,14 @@ export function firstLawn(W){
   limit(W,105.77,77.88,-2.907);
   limit(W,101.28,80.19,1.582);
   cuiyiHydrant(W,106.22,80.89);
+  // Three iron covers across the hydrant approach and one around
+  // the bend before the East Road zebra. The two roads share a grade.
+  const deck=W.roadY(W.roads[4].c)+.012;
+  for(const [x,z] of [[105.85,86.27],[107.13,86.14],[109.49,85.88],[111.08,84.1]]){
+    const p=(u,v)=>[x+u,ground(x+u,z+v)+deck,z+v];
+    W.buf('laneIron',x,z).quad(p(-.43,-.43),p(-.43,.43),p(.43,.43),p(.43,-.43),
+      [0,1,0],[[0,0],[0,1],[1,1],[1,0]],[.83,.83,.8]);
+  }
   // The amber blind ends against a white pier. A lower return meets
   // the tiled room on 496. Keep the eave clear of the covered walk.
   const y=ground(94.91,78.9);

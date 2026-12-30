@@ -37,46 +37,58 @@ const main=[
   [71.03,7,.05,1],[109.84,8,616.33,-1],
   [130.08,569,4.03,1],[140.48,569,6.38,1,-1]
 ];
-const arms=[];
-for(const [ring,links] of [[119,palm],[120,main]]){
-  for(const [d,arm,target,out,side=1] of links){
-    (arms[arm]??=[]).push({ring,d,target,out,side});
+// The three straight approaches use side −1. Only the two islands wrap.
+// Index turns once so each walker checks only exits ahead on this side.
+const exits=[],arms=[];
+function connect(i,side,links){
+  const forward=[],back=[];
+  exits[i]={side,forward,back};
+  for(const link of links){
+    const [d,arm,target,out,edge=1]=link;
+    const dir=out*edge*side;
+    (dir>0?forward:back).push(link);
+    const ends=arms[arm]??=[];
+    ends[(out>0?2:0)+(edge>0?1:0)]={i,d,target,side,dir:-dir};
   }
 }
+connect(119,1,palm);
+connect(120,1,main);
+connect(498,-1,[[50.41,481,2.15,1,-1],[55.81,481,2.15,1]]);
+connect(580,-1,[[44.85,585,203.87,-1,-1],[40.55,585,204.75,-1]]);
+connect(622,-1,[[758.58,652,207.12,-1,-1],[753.50,652,208.80,-1],
+  [726.05,653,230.05,-1,-1],[721.08,653,229.90,-1]]);
 
 export function advanceBend(o,step,roads,random){
   const i=o.r.i,dir=o.dir,next=o.d+dir*step;
-  if(i===119||i===120){
-    // The inner walk has no direct exits across moving traffic.
-    if(o.side===1&&!o.plan){
-      // Most frames cannot reach a junction. Only unpack the matching
-      // entry. Give quiet lanes less foot traffic than the main roads.
-      for(const link of i===119?palm:main){
+  const junction=exits[i];
+  if(junction){
+    if(o.side===junction.side&&!o.plan){
+      for(const link of dir>0?junction.forward:junction.back){
         const d=link[0];
         if((d-o.d)*dir<=0||(next-d)*dir<0)continue;
-        const [,arm,target,out,side=1]=link;
-        if(dir!==out*side||random()>=(roads[arm].w<6 ? .12 : .2))continue;
-        o.r=roads[arm];o.d=target;o.side=side;o.dir=out;
+        const [,arm,target,out,edge=1]=link;
+        if(random()>=(roads[arm].w<6 ? .12 : .2))continue;
+        o.r=roads[arm];o.d=target;o.side=edge;o.dir=out;
         return true;
       }
     }
+    if(i!==119&&i!==120)return false;
     o.d=next<0?next+o.r.len:next>=o.r.len?next-o.r.len:next;
     return true;
   }
   const ends=arms[i];
   if(!ends||o.plan)return false;
-  for(const link of ends){
-    if(dir!==-link.out||o.side!==link.side||(next-link.target)*dir<0)continue;
-    o.r=roads[link.ring];o.d=link.d;o.side=1;o.dir=dir*link.side;
-    return true;
-  }
-  return false;
+  const link=ends[(dir<0?2:0)+(o.side>0?1:0)];
+  if(!link||(next-link.target)*dir<0)return false;
+  o.r=roads[link.i];o.d=link.d;o.side=link.side;o.dir=link.dir;
+  return true;
 }
+
 // Residential lanes meet the palm ring between the avenue arms.
 // The south verges narrow alongside the rows of parked cars.
 const back={offset:2.69,mix:1,turn:.025},lakeNorth={...back,offset:2.55};
 const profiles=points=>pavementProfile(points,.025);
-const firstNorth=profiles([[13,2.1],[18,2.3],[27,2.3],[30,2.58]]);
+const firstNorth={...back,offset:2.11};
 const firstSouth=profiles([[30,2.25],[34,1.69],[69,1.69],[73,2.25],[78,2.25],[82,1.69],
   [139,1.69],[143,2.25],[145,2.25],[148,1.69],[177,1.69],[181,2.25],[184,1.61],[199,1.61],[203,2.25]]);
 const lake26=profiles([[48,2.55],[53,1.54],[104,1.54],[109,2.55],[117,2.55],[122,1.54],
@@ -86,6 +98,6 @@ const lake25=profiles([[35,2.69],[40,1.53],[50,1.53],[55,2.69],[69,2.69],[74,1.5
   [161,2.69],[166,1.53],[193,1.53],[198,2.69],[211,2.69],[216,1.53],[226,1.53],[231,2.69]]);
 export function gardenLane(i,d,side){
   if(i===481)return back;
-  if(i===585)return (side<0?firstNorth:firstSouth)(d);
+  if(i===585)return side<0?firstNorth:firstSouth(d);
   if(i===652||i===653)return side<0?lakeNorth:(i===652?lake26:lake25)(d);
 }

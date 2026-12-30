@@ -1,0 +1,7 @@
+# The lane between 蝶舞轩 and 康怡居
+
+[Face south from 绿怡南路](../index.html#survey/-456/82/180/-8/62/3) or [look back from 湖景一街](../index.html#survey/-452/856/0/-4/69/2.2). The [aerial sequence and linked street ends](estate-coverage.md#蝶舞轩-and-康怡居) establish the corridor. The [northern gardens](diewu-west.md) and [southern entrance](kangyi-first.md) locate the ends against the May 2017 street views. Neither confirms a dedicated pavement. [OSM way 1289142014](https://www.openstreetmap.org/way/1289142014) marks this lane private. The model represents circulation inside the estate and makes no change to motor access.
+
+The game line runs 760.08 m north to south, including the [two shifts around building corners](kangyi-ends.md#western-lane-clearance). Its 4.6 m width allows [one walking line on each edge](../lane498-walk.js) 2.15 m from centre. Both use the same profile object. The 15 cm inset and 2.5 cm allowance for turning in pairs are estimates. The eastern line meets the two edges of 蝶舞十街 at about 50.41 and 55.81 m along the lane.
+
+The [geometry tests](../tests/lane498-walk.test.mjs) check paired positions every 10 cm and the two corner matches within 2 cm in the model. The [player walk](../tests/lane498-walk.cjs) starts 6 m from the northern end and returns on the other side after turning 6 m before the southern end. Desktop Chromium and mobile WebKit each covered 1,505.41 m with the same player, a largest step of 2.26 cm or less, and no WebGL errors.
