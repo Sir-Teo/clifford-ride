@@ -55,7 +55,21 @@ test('the moving bikes split around the island and walkers keep outside both rai
   assert.equal(boxes.length,0);
   entryBooth(site);
   assert.ok(boxes.length>130&&walls.length>20);
-  assert.equal(boxes.filter(([m,,,,w,h])=>m==='white'&&w===.091&&h===.34).length,20);
+  const arms=boxes.filter(([m,,,,w])=>m==='white'&&w===.091);
+  assert.equal(arms.length,2);
+  const red=W.lin('#a74537').map(v=>Math.floor(v*32768));
+  for(const [,x,y,z,w,h,d] of arms){
+    const faces=[0,0];
+    for(let i=0;i<batch.nv;i++){
+      if(!red.every((v,j)=>batch.C[4*i+j]===v))continue;
+      const [u,b,t]=batch.P.subarray(3*i,3*i+3);
+      if(Math.abs(u-x)>.1)continue;
+      assert.ok(Math.abs(u-x)<w/2&&b>y&&b<y+h);
+      assert.ok(Math.abs(t-z)>d/2&&Math.abs(t-z)<d/2+.003);
+      faces[+(t>z)]++;
+    }
+    assert.deepEqual(faces,[16,16]);
+  }
   for(const [,x,y,z] of boxes)assert.ok(W.inside(estate,x,z)&&Number.isFinite(y));
   for(let i=0;i<batch.nv;i++){
     const [x,y,z]=batch.P.subarray(i*3,i*3+3);

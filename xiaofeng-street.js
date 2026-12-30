@@ -22,7 +22,19 @@ function entrance(W,items){
     if(b-a<2){
       box('plain',(a+b)/2,y-.308,z,b-a+.277,.659,1.912,'#c8b399');
       box('hedge',(a+b)/2,y+.344,z,b-a+.179,.424,1.79,'#517029');
-      solid((a+b)/2,z,b-a+.2,1.8);
+      // The name tablet sits inside the existing hedge, facing road 20.
+      const x=(a+b)/2;
+      box('hedge',x,y+.539,z,1.32,.201,1.29,'#653244');
+      box('plain',x,y+.69,z+.08,1.19,1.24,.24,'#36635a');
+      box('plain',x,y+.69,z-.114,.946,1.14,.16,'#292731');
+      W.sign('晓峰园',x,y+1.336,z-.2,Math.PI,.886,.452,{
+        fg:'#e8c076',day:.08,glow:.14,serif:true,pixelsPerMetre:172,
+        draw(g,w,h){
+          g.translate(w/2,h*.132);g.rotate(Math.PI/4);
+          g.fillStyle='#d4b6d0';g.fillRect(-h*.1,-h*.1,h*.2,h*.2);
+        }
+      });
+      solid(x,z,b-a+.2,1.8);
     }
     for(let x=a;x<=b;x+=.61)plant(x,z,.98);
   }
@@ -31,7 +43,7 @@ function entrance(W,items){
     [229.03,4.13],[230.39,4.36],[244.92,4.29],[245.51,4.13]]){
     const [x,z]=benchPoint(d,t),y=ground(x,z)+.188;
     cyl('metal',x,y-.154,z,.133,.247,iron,10);
-    for(let j=0;j<6;j++)cyl('metal',x,y+.094+.113*j,z,.063,.116,j%2?iron:'#e3ab29',8);
+    for(let j=0;j<6;j++)cyl('metal',x,y+.094+.113*j,z,.063,.116,j%2?iron:'#e3ab29',6);
     cyl('metal',x,y+.779,z,.071,.048,'#c6c4a5',8);
     solid(x,z,.149,.149);
   }

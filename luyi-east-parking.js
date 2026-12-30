@@ -130,7 +130,14 @@ export const shadeLift=(x,z)=>shadeApron(x,z)?.143:x>=122.65&&x<=124.55&&z>=76.1
 // chatting. Pass three lamp standards on their garden side. Ease back
 // to the normal pavement at the two junctions beyond the survey.
 export function eastWalk(r,z,side=-1){
-  if(z>=17||z<=-594||!eastRows(r))return;
+  if(z>=87||z<=-594||!eastRows(r))return;
+  if(z>14){
+    // Walk behind the lamp at the arches and inside the post opposite
+    // the mirror. Leave the cross street to the junction logic.
+    const arch=Math.max(0,Math.min(1,(2.6-Math.abs(z-42))/1.45));
+    const post=Math.max(0,Math.min(1,(4-Math.abs(z-78.1))/2.6));
+    return {mix:Math.min(1,(87-z)/3),offset:side===1?4.94+.83*arch:5-.22*post,turn:.035};
+  }
   if(side===1){
     // The garden wall trips the road fallback. Stay on the pavement
     // and round the two projecting posts on the kerb side.
@@ -139,7 +146,7 @@ export function eastWalk(r,z,side=-1){
       // to the plaza so walkers can turn back before the wall return.
       const lamp=z< -245?Math.abs(z+274.2):Math.abs((z+244.4)%64-32);
       const bend=Math.max(0,Math.min(1,(3.05-lamp)/1.8));
-      return {mix:Math.min(1,(17-z)/3),offset:4.94+.62*bend,turn:.035};
+      return {mix:1,offset:4.94+.62*bend,turn:.035};
     }
     if(z< -558){
       // Pass the post at the park opening, then the raised arm and booth.
@@ -166,11 +173,14 @@ export function eastWalk(r,z,side=-1){
       else if(d<563)offset-=.74*Math.min(1,(d-554)/2.6,(563-d)/2);
       else offset+=.43*Math.max(0,Math.min(1,(5-Math.abs(d-573))/3));
     }
-    return {mix:Math.min(1,(-306-z)/3,(594+z)/3),offset,turn:.035};
+    return {mix:Math.min(1,(594+z)/3),offset,turn:.035};
   }
-  if(z<=-246)return;
+  if(z<=-242){
+    // Gradually join the offset of the northern end walls at Twelfth.
+    const t=Math.min(1,(-242-z)/12);
+    return {mix:1,offset:5+.64*t,turn:.035};
+  }
   const light=Math.min(Math.abs(z-11.4),Math.abs(z+57.5),Math.abs(z+120.6));
   const bend=Math.max(0,Math.min(1,(4-light)/2.6));
-  const t=Math.min(1,(17-z)/3,(246+z)/3);
-  return {mix:t,offset:5+.51*bend,turn:.14*(1-bend)};
+  return {mix:1,offset:5+.51*bend,turn:.14*(1-bend)};
 }

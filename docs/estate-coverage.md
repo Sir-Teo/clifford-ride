@@ -775,3 +775,9 @@ At [天湖居 13座](horizon-thirteen.md) the approach has a leaning post and tw
 * [湖景十五街](hujing-fifteen.md) gains a drain beside the tapered bins, saving 26 triangles including the new grate.
 
 The packed app grew by 707 gzip bytes from d04d802. The pedestrian update compares five road vertices directly, avoiding repeated string allocation. The changes reuse existing models and materials.
+
+## Both sides of 绿怡东路
+
+The [pavement walk](../tests/luyi-park-walk.cjs) now runs from station 6 to 681 on road 580, leaving the junctions at each end to the road network. The east route rounds the lamp by the [southern arches](qianse-slide.md#the-steps-from-绿怡东路) and the west route connects the end gardens through the bend opposite the plaza. Offsets are fitted to the existing game kerbs, plants and poles. Chromium and mobile WebKit followed 677.28 m north on the east side and 677.15 m south on the west side. The largest vertical changes were 2.14 cm and 11.05 cm respectively. Each browser also checked 115,692 individual and paired pedestrian positions in both directions with no blocked placements.
+
+[晓峰园](xiaofeng-street.md) gains its entrance tablet, [青怡路](qingyi-entry.md) its booth fittings and [海晴居](haiqing-hall.md) its revised clubhouse windows. The packed app grew by 542 gzip bytes from c20906e. No new external texture downloads are needed.

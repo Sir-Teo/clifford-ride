@@ -44,6 +44,14 @@ function kiosk({ground,box,solid,cyl,buf,lin}){
   put('white',0,2.619,1.63,1.81,.116,.292,cream);
   put('metal',-1.113,2.281,.641,.101,.113,.158,dark);
   put('white',-1.162,2.305,.641,.018,.081,.106,'#fff3c8');
+  // The west view shows the conduit descending from the corner
+  // flashing to the small box beside the projecting window hood.
+  put('metal',-1.102,2.19,.714,.027,.49,.026,'#887f70');
+  put('plain',-1.144,2.127,.714,.132,.14,.122,stone);
+  for(const s of [-1,1]){
+    put('white',s*1.156,2.265,0,.26,.068,2.448,shade);
+    put('metal',s*.846,2.019,1.54,.041,.044,.02,dark);
+  }
   // Service door behind the planter, on the inside of the compound.
   put('metal',0,.062,-1.545,.911,2.141,.093,dark);
   put('white',0,.111,-1.602,.81,.705,.055,cream);
@@ -57,8 +65,14 @@ function kiosk({ground,box,solid,cyl,buf,lin}){
     box('metal',x,g+.805,z+.217,.203,.031,.018,'#aa6034');
     cyl('metal',x,g+1.012,z,.077,.098,dark,12);
     solid(x,z,.492,.544);
-    for(let j=0;j<10;j++)
-      box('white',x,g+1.08+.339*j,z,.091,.34,.127,j%3===0?'#a74537':cream);
+    // Four short reflective patches leave white edges on the arm.
+    box('white',x,g+1.08,z,.091,3.391,.127,cream);
+    const paint=buf('metal',x,z),red=lin('#a74537');
+    for(const dir of [-1,1])for(let j=0;j<4;j++){
+      const h=g+1.181+j*1.011;
+      const p=(u,v)=>[x+u*dir*.03,h+v,z+dir*.065];
+      paint.quad(p(-1,0),p(1,0),p(1,.216),p(-1,.216),[0,0,dir],uv,red);
+    }
   }
 }
 

@@ -94,7 +94,7 @@ test('walkers and standing pairs keep the west pavement past all end gardens and
   const r=W.roads[580];
   const lamps=W.D.items.filter(([x,z,k])=>k===3&&x===955&&z>=-2420&&z<145);
   assert.equal(lamps.length,3);
-  assert.ok(!eastWalk({...r,i:581},4)&&!eastWalk(r,18)&&!eastWalk(r,-247));
+  assert.ok(!eastWalk({...r,i:581},4)&&!eastWalk(r,88)&&!eastWalk(r,-595));
   for(let z=-242;z<14;z+=.1){
     const {offset,turn,mix}=eastWalk(r,z);
     assert.equal(mix,1);

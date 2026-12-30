@@ -22,6 +22,7 @@ test('the three southern arches sit level and the three entrance treads meet the
       Math.abs(h+t-step)<.0001&&v===44.1));
   }
   assert.equal(plants.filter(t=>t.k===1).length,2);
+  for(const p of plants.filter(t=>t.k===1))assert.ok((p.y??W.ground(p.x,p.z))<=W.ground(p.x,p.z)+.1);
   assert.ok(hits.every(([x,z])=>W.roadGap(x,z)>1));
 });
 test('each upper riser is supported and the final one meets the return landing',()=>{
@@ -35,4 +36,25 @@ test('each upper riser is supported and the final one meets the return landing',
   assert.ok(Math.abs(playFloor(112.93,28.23)-playFloor(113.17,29.76))<.0001);
   assert.equal(playFloor(113.17,27.79),undefined);
   assert.ok(walls.some(([x,z,u,v])=>z===27.86&&v===27.86&&x<113&&u>118));
+});
+
+test('each tiled tread is flush and every exposed riser has one tile course',()=>{
+  const tiles=new W.Buf(),other=new W.Buf();
+  playTerrace({...W,box:noop,solid:noop,buf:m=>m==='parkTiles'?tiles:other,
+    walls:[],ball:noop,beam:noop,cyl:noop,V:(...a)=>a});
+  let steps=0,faces=0;
+  for(let i=0;i<tiles.nv;i+=4){
+    const [x,h,z,X,H,Z,u,v]=tiles.P.subarray(3*i,3*i+8);
+    if(x<110.58||x>111.62||Math.abs(z-42.723)>.001)continue;
+    assert.ok(Math.abs(Z-z-2.754)<.001);
+    if(Math.abs(x-u)<.001){
+      assert.ok(Math.abs(v-h-.167)<.001);
+      faces++;
+    }else{
+      assert.ok(Math.abs(h-playFloor((x+u)/2,44.1)-.003)<.001);
+      steps++;
+    }
+  }
+  assert.equal(steps,3);
+  assert.equal(faces,4);
 });

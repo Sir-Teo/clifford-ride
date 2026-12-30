@@ -73,17 +73,30 @@ function arc(W,base,compact){
       const door=!floor&&i===3;
       const w=screen?3.94:3.77;
       panel(0,18.32,y,w,h,.123,door?'#17292c':i%2?glass:'#1b403e','foyer');
-      for(let j=0;j<=4;j++){
-        const u=w*(j/4-.5);
+      // In the 2017 view across the drive, the two stacked windows
+      // over the canopy have three lights. Each side screen has two.
+      const screened=floor>0&&screen;
+      const bays=screened?(i===3?3:2):4;
+      for(let j=0;j<=bays;j++){
+        const u=w*(j/bays-.5);
         flat(u,18.391,y,.056,h,door||screen?alloy:'#436460','metal');
       }
-      flat(0,18.398,y+h-.41,w,.062,alloy,'metal');
+      if(!screened)flat(0,18.398,y+h-.41,w,.062,alloy,'metal');
       if(floor){
         panel(0,18.454,y-.11,4.12,.105,.33,sill);
         panel(0,18.438,y-.04,4.14,.07,.32,lip);
-        if(screen)for(let j=1;j<=4;j++){
-          panel(0,18.585,y+.454*j,3.62,.072,.275,alloy,'metal');
-          if(!compact)panel(0,18.688,y+.454*j-.031,3.62,.033,.055,shade,'metal');
+        if(screen)for(let j=1;j<=3;j++){
+          // Seat the blades against the glass instead of leaving a gap.
+          const level=y+h*j/4-.036;
+          panel(0,18.55,level,3.62,.072,.344,alloy,'metal');
+          if(!compact)flat(0,18.718,level-.031,3.62,.033,shade,'metal');
+        }
+        // The first unscreened window left of the entrance has pale
+        // green fabric at both ends and two low rails visible through it.
+        if(i===5&&floor===1){
+          for(const side of [-1,1])for(let k=0;k<4;k++)
+            flat(side*(1.69-k*.135),18.386,y,.136,h,k%2?'#3c766a':'#315f58','metal');
+          for(const offset of [.29,.66])flat(0,18.407,y+offset,w,.032,'#729591','metal');
         }
       }
     }

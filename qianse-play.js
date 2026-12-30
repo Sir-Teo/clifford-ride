@@ -45,7 +45,13 @@ export function playTerrace(W){
   }
   // Leave the rise at the top of the approach paved like the two
   // visible risers, including the lip where the level terrace begins.
-  box('plain',x0,y-.174,entry,.036,.176,2.754,cream);
+  // One tile per riser, two courses along each tread. Use the
+  // existing wall atlas and leave the walkable heights unchanged.
+  const tiles=buf('parkTiles',x0,entry);
+  const edge=(x,h,s)=>[x,h,entry+s*1.377];
+  const face=(x,h)=>tiles.quad(edge(x,h,-1),edge(x,h,1),edge(x,h+rise,1),edge(x,h+rise,-1),
+    [-1,0,0],[[0,.375],[1,.375],[1,.5],[0,.5]],[.89,.88,.85]);
+  face(x0-.004,y-rise);
   playhouses(W,117.25,y,43.75,-Math.PI/2,true);
   playSlide(W);
   // The middle portal shelters a low stone seat. The green bays
@@ -53,7 +59,11 @@ export function playTerrace(W){
   box('plain',117.25,y+.384,44.8,.486,.113,1.41,'#d4c8b2');
   for(const z of [44.303,45.297])box('plain',117.25,y,z,.338,.388,.176,'#ad9e89');
   solid(117.25,44.8,.49,1.41);
-  for(let i=0;i<6;i++)box('plain',115.733,y,43.779+.407*i,.564,.022,.386,'#c7bba1');
+  for(let i=0;i<6;i++){
+    const z=43.586+.407*i;
+    trim.quad([115.451,y+.012,z],[115.451,y+.012,z+.386],[116.015,y+.012,z+.386],
+      [116.015,y+.012,z],[0,1,0],uv,[.72,.643,.509]);
+  }
   // Yellow three-panel board beside the blue litter bin. The face is
   // overexposed and carries no readable lettering in these views.
   for(const z of [48.94,49.98])cyl('metal',116.17,y,z,.028,1.961,'#45514b',8);
@@ -65,7 +75,10 @@ export function playTerrace(W){
   for(let i=1;i<=3;i++){
     const x=x0-(i-.5)*tread;
     box('plain',x,y-.967,entry,tread,.967-i*rise,2.754,cream);
-    box('plain',x-.14,y-i*rise,entry,.067,.013,2.749,grey);
+    const low=x0-i*tread,high=low+tread,h=y-i*rise;
+    tiles.quad(edge(low,h+.003,-1),edge(low,h+.003,1),edge(high,h+.003,1),edge(high,h+.003,-1),
+      [0,1,0],[[0,.5],[1,.5],[1,.75],[0,.75]],[1.21,1.16,1.09]);
+    face(low-.004,h-rise);
   }
   // Keep the planting beds distinct from the path through the arches.
   walls.push([x0,z0,x0,entry-1.377],[x0,corner,west(z1),z1],[114.1475,z0,x1,z0]);
@@ -117,8 +130,9 @@ export function playTerrace(W){
   box('metal',x,y+.824,z-.288,.539,.049,.047,'#433e3a');
   solid(x,z-.12,.56,1.147);
   for(const [x,z,colour] of [[111.79,33.18,'#cb942d'],[116.77,48.41,'#295089']]){
-    cyl('white',x,y,z,.194,.59,colour);
-    cyl('white',x,y+.59,z,.17,.145,'#222b28');
+    cyl('white',x,y,z,.194,.59,colour,9);
+    cyl('white',x,y+.59,z,.17,.145,'#222b28',9);
+    if(z>40)box('plain',x-.17,y+.635,z,.012,.048,.106,cream);
     cyl('white',x,y+.735,z,.267,.152,colour,12,.085);
     solid(x,z,.43,.43);
   }
@@ -127,6 +141,6 @@ export function playTerrace(W){
     const z=33.65+i*1.446;
     box('hedge',110.66,ground(110.66,z)-.21,z,1.946,.86,1.45,[.82,1,.74]);
   }
-  return [{k:1,x:palmX,z:palmZ,s:1.06,y},{k:1,x:110.82,z:36.87,s:.89,y},
+  return [{k:1,x:palmX,z:palmZ,s:1.06},{k:1,x:110.82,z:36.87,s:.89},
     {k:2,x:palmX+.32,z:palmZ-.72,y,s:.93,c:[.76,1.1,.76]}];
 }

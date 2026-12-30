@@ -117,8 +117,14 @@ test('the joints of both verges match the kerb cuts and all 40 parked vehicles',
 
 test('paving and planting stay clear of the parked cars and leave the drive open',()=>{
   const B={},part=(m,x,y,z)=>{check(x,z);assert.ok(Number.isFinite(y))};
-  const items=xiaofengStreet({...W,buf:key=>B[key]??=new W.Buf(),box:part,cyl:part,
+  const signs=[];
+  const items=xiaofengStreet({...W,buf:key=>B[key]??=new W.Buf(),box:part,cyl:part,sign:(...args)=>signs.push(args),
     solid:(x,z,w,d)=>{check(x,z);clear(x,z,Math.max(w,d)/2);assert.ok(Math.abs(x+628)>3.3)}});
+  assert.equal(signs.length,1);
+  const [[name,x,y,z,heading,width,height]]=signs;
+  assert.equal(name,'晓峰园');assert.equal(heading,Math.PI);
+  assert.ok(Math.abs(x+623.33)+width/2<.78&&z<854.14&&z>853.24);
+  assert.ok(y-height/2>W.ground(x,854.14)+.74);
   for(const {x,z} of items){check(x,z);clear(x,z,.198)}
   for(const b of Object.values(B)){
     assert.ok(b.I.slice(0,b.ni).every(j=>j<b.nv));

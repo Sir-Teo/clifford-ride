@@ -94,19 +94,41 @@ test('the three colour bands are confined to the outer lane facing the clubhouse
   assert.equal(colours.size,4);
 });
 
-for(const compact of [true,false])test('two distinct clubhouse posters and open rails in '+(compact?'compact':'full'),()=>{
+for(const compact of [true,false])test('clubhouse upper glazing, posters and rails in '+(compact?'compact':'full'),()=>{
   const panels={},supports=[],rails=[];
   const base=hallRoof(W.ground).lo+1.54;
   let triangles=0;
+  const blades=[];
   haiqingHall({...W,buf:m=>panels[m]??=new W.Buf(),walls:[],tops:[],mats:{},night:[],
     V:(...p)=>new T.Vector3(...p),solid(){},sign(){},beam(){triangles+=12},
     cyl:(m,x,y,z,r,h,c,n=14)=>{triangles+=n*4},
     box:(m,x,y,z,w,h,d)=>{
       triangles+=12;
+      if(w===3.62&&h===.072)blades.push({x,z,y:y-base,d});
       if(w===.124&&h===.112)rails.push([x,y,z]);
       if(w===.095&&h===.3)supports.push([x,y,z]);
     }
   },compact);
+  assert.equal(blades.length,18);
+  for(const y of [3.99,7.32]){
+    for(let k=1;k<=3;k++){
+      const band=blades.filter(b=>Math.abs(b.y+.036-y-2.34*k/4)<.001);
+      assert.equal(band.length,3);
+      for(const {x,z,d} of band){
+        const inner=Math.hypot(x+730,z-181.9)-d/2;
+        assert.ok(inner<=18.3815&&inner>18.32);
+      }
+    }
+    const {P,nv}=panels.metal,posts=[];
+    for(let j=0;j<nv;j+=4){
+      const [x,Y,z,,top]=P.subarray(3*j,3*j+5);
+      if(Math.abs(Y-base-y)>.001||Math.abs(top-Y-2.34)>.001)continue;
+      const [X,Z]=doorPoint(0,18.391);
+      if(Math.abs(x-X-z+Z)<.001)posts.push((x-X+z-Z)*Math.SQRT1_2+.028);
+    }
+    assert.equal(posts.length,4);
+    posts.forEach((u,i)=>assert.ok(Math.abs(u-3.94*(i/3-.5))<.001));
+  }
   assert.equal(rails.length,4);
   assert.equal(supports.length,8);
   for(const [x,y,z] of rails){
@@ -125,7 +147,7 @@ for(const compact of [true,false])test('two distinct clubhouse posters and open 
     assert.equal(top.length,s<0?0:4);
   }
   triangles+=Object.values(panels).reduce((sum,b)=>sum+b.ni/3,0);
-  assert.ok(triangles<=(compact?7050:7620));
+  assert.ok(triangles<=(compact?6920:7240));
 });
 
 test('tread centres carry the walker to the landing and stop at the closed doors',()=>{

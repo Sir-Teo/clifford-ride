@@ -20,7 +20,7 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
     for(const side of [-1,1])for(const dir of [1,-1])for(const chat of [false,true]){
       const group=chat?people.slice(0,2):[people[3]];
       life.people.splice(0,life.people.length,...group);
-      const steps=side===1?8600:4000,start=681-(dir===1?steps*.07:0);
+      const steps=9640,start=681-(dir===1?steps*.07:0);
       for(const o of group)Object.assign(o,{r,d:start,dir,side,x:null,sp:0,v:0,plan:null,cross:null});
       let samples=0,misses=[];
       for(let i=0;i<=steps;i++){
