@@ -56,7 +56,7 @@ function localCrowd(compact){
     assert.equal(points.length,life.estate.filter(o=>o.visible).length);
     return points;
   };
-  return {rows,camera,estate:life.estate};
+  return {rows,camera,estate:life.estate,meshes};
 }
 
 for(const compact of [false,true]){
@@ -104,3 +104,19 @@ for(const compact of [false,true]){
     assert.equal(rows(0,0).length,0);
   });
 }
+
+test('multiple ticks before a draw queue one active prefix per crowd stream',()=>{
+  const {rows,meshes}=localCrowd(true);
+  const streams=m=>[m.instanceMatrix,...['iA','iTop','iBot','iHair'].map(k=>m.geometry.attributes[k])];
+  for(const x of [-497,-498.19,-497]){
+    rows(x,68.4);
+    for(const m of meshes)if(m.count)for(const attr of streams(m)){
+      assert.deepEqual(attr.updateRanges,[{start:0,count:m.count*attr.itemSize}]);
+      assert.ok(m.count<attr.count);
+    }
+  }
+  const versions=()=>meshes.flatMap(m=>streams(m).map(a=>a.version));
+  const last=versions();
+  assert.equal(rows(0,0).length,0);
+  assert.deepEqual(versions(),last);
+});

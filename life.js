@@ -74,6 +74,16 @@ export function scooterModel(compact=false){const b=(x,y,z)=>new T.BoxGeometry(x
   q(c(.014,.62,8),M(0,1.03,.36,0,0,PI/2),'#26282a');for(const s of[-1,1]){q(c(.021,.12,8),M(s*.29,1.03,.36,0,0,PI/2),'#111');q(c(.006,.17,6),M(s*.2,1.12,.38,0,0,-s*.4),'#222');q(o(8),M(s*.24,1.2,.38,0,0,0,.05,.035,.012),'#1b1d1e')}
   q(b(.18,.05,.03),M(0,.6,-.79),'#c01616');q(b(.2,.13,.01),M(0,.44,-.8,.2),'#1f8a58');q(c(.012,.3,6),M(-.12,.15,.0,0,0,.5),'#333');return merge(L)}
 const PAINT=['#e9e9e6','#1d1f21','#b3262b','#2f5f8f','#7fb8a8','#d9c9a8','#5a5d60','#e0a0a8'],TOP=['#e8e6e0','#24272b','#6f8fb0','#b7473c','#d8c48a','#4f6f57','#c98f9f','#8b8f94','#f2f0ea','#2f4468'],BOT=['#1d2126','#2c3a52','#4a4d50','#6d6250','#20262e','#8a8577'],SK=['#2a2e38','#7d3c46','#c9b89a','#3f5a6b','#1e2024'],HR=['#0b0a0a','#120d0b','#1b1310','#0b0a0a','#5c5a58'];
+// Every active crowd row is rewritten in order each tick. Replace any
+// pending prefix, including when several simulation ticks precede a draw.
+function uploadPeople(attr,count){
+  if(!count)return;
+  const pending=attr.updateRanges[0];
+  if(pending)pending.count=count*attr.itemSize;
+  else attr.addUpdateRange(0,count*attr.itemSize);
+  attr.needsUpdate=true;
+}
+
 export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,dodge,surf,veh,blocked,scoot,lift=()=>0,gates=[],sites=new Map()}){
   const view=camera&&sunDirection?new T.Frustum():null;
   const projection=new T.Matrix4(),bounds=new T.Sphere();
@@ -210,7 +220,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     if(path.diagonal)return Math.max(Math.abs(x-path.x),Math.abs(z-path.z))<=reach+half*Math.SQRT1_2;
     return Math.abs(x-path.x)<=reach&&Math.abs(z-path.z)<=reach+half;
   }
-  return{people:all,estate,dress,zebras,update(dt,x,z,on,n,bike,night=false,water=0,preview=false){
+  return{people:all,estate,campus,dress,zebras,update(dt,x,z,on,n,bike,night=false,water=0,preview=false){
     // At low survey heights show the local groups without moving the
     // traffic simulation to the camera or spawning road users there.
     let show=!!on;
@@ -432,8 +442,18 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       l.iF.setXYZ(k,start+f,start+f+1,u-f);
       l.m.count=k+1;
     }
-    if(folk)for(const w of folk.who)for(const l of w.lod){l.m.instanceMatrix.needsUpdate=true;l.iF.needsUpdate=true}
-    kinds.forEach((k,i)=>{k.m.count=folk?0:cnt[i];k.m.instanceMatrix.needsUpdate=true;for(const a of['iA','iTop','iBot','iHair'])k[a].needsUpdate=true});
+    if(folk)for(const w of folk.who)for(const l of w.lod){
+      uploadPeople(l.m.instanceMatrix,l.m.count);
+      uploadPeople(l.iF,l.m.count);
+    }
+    kinds.forEach((k,i)=>{
+      const n=k.m.count=folk?0:cnt[i];
+      uploadPeople(k.m.instanceMatrix,n);
+      uploadPeople(k.iA,n);
+      uploadPeople(k.iTop,n);
+      uploadPeople(k.iBot,n);
+      uploadPeople(k.iHair,n);
+    });
     for(const mesh of fleet){
       mesh.count=sc;
       if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;

@@ -6,6 +6,10 @@ import {shoppingCentre} from '../architecture.js';
 import {streetElevation} from '../wonderland-front.js';
 import {wonderlandSouth,blocksWonderlandSouth} from '../wonderland-south.js';
 import {wonderCourtRing,openWonderCourt,wonderCourtLift} from '../wonderland-court.js';
+import {mallPeople} from '../mall-people.js';
+import {positionOnPath} from '../campus-life.js';
+import {flowers,onPlaza} from '../wonderland-plaza.js';
+
 W.setData(data);W.prepRoads();
 const p=W.pts(data.buildings[925][4]),top=30.079+shoppingCentre.height;
 const boxes=[],quads=[],signs=[],SHOPS=[],cylinders=[],solids=[],plants=[];
@@ -344,4 +348,30 @@ test('Hongfu stop retains two clear walking lines between the displays, seats an
   const pots=quads.filter(([m,A,B,C])=>m==='white'&&A[0]>374&&B[0]<384.1&&
     Math.abs(A[1]-34.31)<.001&&Math.abs(C[1]-A[1]-.349)<.001);
   assert.equal(pots.length,8);
+});
+
+test('shoppers clear the gate pots, vehicle apron, shelter and flower bases even stepping aside',()=>{
+  const routes=[];
+  mallPeople({},()=>assert.fail('unmapped mall'));
+  mallPeople(W.D,(area,path)=>routes.push({area,path}));
+  assert.equal(routes.length,6);
+  for(const {area,path} of routes){
+    for(let j=0;j<120;j++){
+      const {x,z}=path.speed?positionOnPath(path,j*2*path.half/(120*path.speed),{}):path;
+      const margin=.34+(path.dodge||0);
+      assert.ok(W.roadGap(x,z)>1.5+margin&&!W.inside(p,x,z));
+      if(area==='flowerCourt'){
+        assert.ok(onPlaza({x,z}));
+        for(const [a,b,h] of flowers)assert.ok(Math.hypot(x-a,z-b)>h*.12+margin);
+      }else{
+        for(const [a,b,w,d,yaw=0] of solids){
+          const u=x-a,v=z-b,c=Math.cos(yaw),s=Math.sin(yaw);
+          assert.ok(Math.abs(u*c-v*s)>w/2+margin||Math.abs(v*c+u*s)>d/2+margin,
+            JSON.stringify({area,x,z,a,b,w,d}));
+        }
+        if(area==='foodStreet')assert.ok(x<305&&z< -612);
+        else assert.ok(z> -620&&z< -619&&x>380&&x<384);
+      }
+    }
+  }
 });

@@ -1,6 +1,7 @@
 // Paths for ambient walkers only. The oval has metric straights and
 // circular ends, so neither the gait nor the heading jumps at a bend.
 import {schoolDeckHeight} from './school-garage.js';
+import {schoolPeople} from './school-people.js';
 const pi=Math.PI;
 export function circuit(x,z,straight,r,speed,start,deck=false){
   const bend=pi*r,half=straight+bend;
@@ -43,7 +44,8 @@ export function positionOnPath(path,t,out){
 export function campusWalkers(ground,colour){
   const deck=schoolDeckHeight(ground);
   const tops=['#f8e6bf','#28787b','#4385af','#f2eee9','#bc5747','#37405a'];
-  return campusPaths().map((path,i)=>({
+  return campusPaths().concat(schoolPeople(circuit)).map((path,i)=>({
+    chat:path.speed===0,
     path,deck:deck,i:i+201,w:i%2,s:.92+(i*7%9)*.012,
     top:colour(tops[i%tops.length]),bot:colour(i%3?'#34425b':'#46454a'),
     hair:colour('#2d2321'),el:0

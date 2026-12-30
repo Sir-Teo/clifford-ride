@@ -37,11 +37,15 @@ const {join}=require('node:path');
         ['seventh',-129,-100.3,-122.7,-100.3],
         ['track',-581,1,-593,1],
         ['canal',757.2,-821.3,757.2,-829.6],
-        ['lake',590.28,823.28,576,809]
+        ['lake',590.28,823.28,576,809],
+        ['plaza',315,-324,315,-318],
+        ['tents',353,-476,361.6,-476]
       ];
       const rows=[];
       for(const [area,x,z,X,Z] of poses){
-        const floor=area==='canal'?38.48:ground(x,z);
+        const school=area==='plaza'||area==='tents';
+        const crowd=school?life.campus.filter(o=>o.chat&&o.path.day):life.estate;
+        const floor=area==='tents'?crowd.find(o=>o.path.deck).deck:area==='canal'?38.48:ground(x,z);
         Object.assign(player,{x,z,y:floor,h:Math.atan2(X-x,z-Z),v:0});
         tick(.05);
         cam.position.set(x,floor+1.82,z);
@@ -60,8 +64,8 @@ const {join}=require('node:path');
             const triangles=(R.info.render.triangles-n)/m.count;
             for(let i=0;i<m.count;i++){
               const v=cam.position.clone().fromArray(m.instanceMatrix.array,16*i+12);
-              const o=life.estate.find(a=>a.visible&&Math.hypot(a.x-v.x,a.z-v.z)<.005);
-              if(!o||o.path.area!==area)continue;
+              const o=crowd.find(a=>a.visible&&Math.hypot(a.x-v.x,a.z-v.z)<.005);
+              if(!o||!school&&o.path.area!==area)continue;
               if(!Number.isFinite(o.ground)||Math.abs(v.y-o.ground)>.16)throw Error('Wrong location at '+area);
               cost+=triangles;
               v.y+=.8;
@@ -110,8 +114,8 @@ const {join}=require('node:path');
       // Main camera only. Allow a little headroom over 3,492 and 25,576 triangles.
       assert.ok(cost>0&&cost<(phone?4000:30000),area+' person triangles '+cost);
       assert.ok(calls>0&&calls<=(phone?2:24),area+' crowd calls '+calls);
-      if(['stop','northStop','seventh','twelfth'].includes(area)){
-        assert.equal(motion.length,{stop:3,northStop:1,seventh:2,twelfth:1}[area]);
+      if(['stop','northStop','seventh','twelfth','plaza','tents'].includes(area)){
+        assert.equal(motion.length,{plaza:2,tents:2,stop:3,northStop:1,seventh:2,twelfth:1}[area]);
         assert.ok(motion.every(m=>m.distance<.01));
         if(motion.length>1)assert.ok(motion.filter(m=>m.animated).length>=2);
       }else{

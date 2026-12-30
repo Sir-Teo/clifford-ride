@@ -2,6 +2,12 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## People at the school, shops and shelters
+
+* Seven daytime figures use the 小广场 paving and the court beside the two sports shelters. The [graduation film at 02:00](https://www.bilibili.com/video/BV1w4411K7jb/?t=120) and [sports day at 05:02](https://www.bilibili.com/video/BV1CJ41127ms/?t=302) inform the settings. The [school notes](international-wing.md) cover the programme and doorways.
+* Four shoppers walk at [Gate 5](wonderland-food.md) and around the flower plaza. Two passengers wait at the mall shelter and six more at [月明轩](yue-stop.md), [半山会所](club-street.md) and [绿怡一街](luyi-first-stop.md). The May 2017 views establish the estate shelter layouts. All people, poses, timings and routes are inferred.
+* Crowd updates now send only the occupied rows of each animation and transform buffer after initial allocation. Packed app code grew by 830 bytes gzipped from 1bd66bd. Desktop Chromium and touch WebKit rendered all eight locations and switched cars offline.
+
 ## Across 祈福湖 from the landing to the north shore
 
 * [环湖南路 plaza](lake-plaza.md#looking-through-the-arches-from-环湖南路) has new lighting and three walkers on the diagonal basin circuit. The 65.80 m plaza loop and the 282.25 m dock walk both passed, including the opening under the lamps.

@@ -4,6 +4,9 @@ import {circuit} from './campus-life.js';
 import {trackPaths} from './track-life.js';
 import {canalPaths} from './canal-life.js';
 
+import {mallPeople} from './mall-people.js';
+import {stopPeople} from './stop-people.js';
+
 export function estateWalkers(D,colour){
   const residents=[];
   function add(area,path,top,scale,chat=false){
@@ -40,5 +43,7 @@ export function estateWalkers(D,colour){
     for(const [start,top,s] of [[3,'#33807f',.94],[5.2,'#f1bc69',.98],[31,'#b34e42',.96]])
       add('lake',{...circuit(562+offset,795+offset,14.5,3.74,1.13,start),diagonal:true,dodge:.41},top,s);
   }
+  mallPeople(D,add);
+  stopPeople(D,add);
   return residents;
 }
