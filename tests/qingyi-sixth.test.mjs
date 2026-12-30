@@ -72,6 +72,14 @@ test('the hut, clear entrance lanes, drain slots and sign face stay inside the e
   assert.equal(signs[0][0].replaceAll(' ',''),'青怡居');
   assert.equal(signs[0][4],Math.PI/2);
   assert.equal(canopyLamps.length,2);
+  const jambs=boxes.filter(b=>b[4]===.128&&b[5]===1.403&&b[6]===.42);
+  assert.equal(jambs.length,2);
+  const sill=boxes.find(b=>b[4]===.173&&b[6]===1.417);
+  assert.ok(sill);
+  const width=Math.abs(jambs[0][3]-jambs[1][3])-jambs[0][6];
+  assert.ok(Math.abs(width-jambs[0][5])<.1&&sill[6]>width);
+  assert.ok(jambs.every(b=>b[2]<=sill[2]+sill[5]&&b[1]<sill[1]));
+  assert.equal(boxes.filter(b=>b[0]==='white'&&b[4]===.462&&b[6]===.436).length,2);
   const post=posts.find(([,z,r])=>z> -241&&r===.062);
   assert.ok(post);
   const [px,pz]=post;

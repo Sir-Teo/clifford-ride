@@ -103,11 +103,16 @@ function booth({box,ground,ball,canopyLamps,cyl,mats}){
       put('white',i*1.369,.121,j*1.197,.303,.103,.351,stone);
     }
     // Sliding screens set behind the broad white sill and drip.
-    for(const p of [-.975,0,.975])put('metal',i*1.412,.853,p,.063,1.37,.046,dark);
+    // The avenue face has a single near-square opening between broad
+    // white jambs. Sliding divisions remain on the garden side.
+    if(i>0){
+      for(const j of [-1,1])put('white',1.441,.824,j*.878,.128,1.403,.42,cream);
+      put('white',1.48,.733,0,.173,.093,1.417,light);
+    }else for(const p of [-.975,0,.975])put('metal',i*1.412,.853,p,.063,1.37,.046,dark);
     for(const p of [-1.18,-.4,.4,1.18])put('metal',p,.853,i*1.295,.042,1.37,.057,dark);
-    put('metal',i*1.426,1.992,0,.071,.045,2.07,dark);
+    if(i<0)put('metal',i*1.426,1.992,0,.071,.045,2.07,dark);
     put('metal',0,1.992,i*1.299,2.62,.045,.063,dark);
-    put('white',i*1.436,.776,0,.193,.066,2.345,light);
+    if(i<0)put('white',i*1.436,.776,0,.193,.066,2.345,light);
     put('white',0,.776,i*1.329,2.861,.066,.191,light);
     put('white',i*1.495,2.141,0,.127,.112,2.67,light);
     put('metal',1.557,1.91,i*1.201,.157,.095,.107,dark);
@@ -134,7 +139,7 @@ function booth({box,ground,ball,canopyLamps,cyl,mats}){
     const x=X-.183,z=Z+i*1.776,g=ground(x,z)+.09;
     box('plain',x,g-.02,z,.55,.096,.56,stone);
     box('metal',x,g+.071,z,.43,.945,.397,gold);
-    box('metal',x,g+.96,z,.441,.105,.422,'#b57830');
+    box('white',x,g+.96,z,.462,.105,.436,light);
     box('metal',x+.226,g+.733,z,.033,.158,.203,dark);
     cyl('metal',x,g+1.054,z,.091,.123,dark,12);
     for(let j=0;j<9;j++){

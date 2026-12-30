@@ -82,7 +82,7 @@ export function advanceBend(o,step,roads,random){
       }
     }
   }
-  if(i===119||i===120||i===447||i===574){
+  if(i===68||i===90||i===119||i===120||i===447||i===574){
     o.d=next<0?next+o.r.len:next>=o.r.len?next-o.r.len:next;
     return true;
   }
@@ -91,6 +91,9 @@ export function advanceBend(o,step,roads,random){
   if(!ends||o.plan)return false;
   const link=ends[(dir<0?2:0)+(o.side>0?1:0)];
   if(!link||(next-link.target)*dir<0)return false;
+  // The road line of Sixth Street continues across the median. A walker
+  // already beyond this turn must not jump back to the gate.
+  if(i===78&&dir>0&&o.d>link.target)return false;
   o.r=roads[link.i];o.d=link.d;o.side=link.side;o.dir=link.dir;
   return true;
 }

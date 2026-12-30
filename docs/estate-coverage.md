@@ -997,7 +997,12 @@ At [the gallery looking across the water](../index.html#survey/551/854/336/5/71/
 
 * [Sixteen walking links](bend-walk.md#青怡居-and-康怡居-roundabouts) connect the 574 and 447 loops to their streets. Each browser walked 2,097.47 m from 青怡路 to the 康怡居 fountain and back. The existing nine-checkpoint driving loop passed at 317.88 m. The 100-road clearance sweep checked 6,210,126 positions per browser.
 * Compare the [paved fountain apron](kangyi-arc.md), [barrier cabinets](kangyi-island.md) and [graded booth curb](qingyi-entry.md). The apron reused the triangle budget of the parking markings. The two booth changes together saved 92 triangles. Draw calls stayed level at each comparison view. The packed app grew 712 bytes under gzip level 9 from 67260a4.
-* Continue north along 573 to [the kettle fountain](qingyi-circle.md). The first desktop scan cleared both edges of 68 at 2.15 m and 77 at 2.60 m. A generic offset on 78 hit obstacles at stations 113.4–115.5. Both actual paths from eastArmLane cleared a 36 cm radius with samples every 5 cm. Moving turns and a player route remain to be tested. Preliminary fits below give the ring station followed by the arm station, in model metres.
+
+## 青怡路 north and 绿怡十一街
+
+* [Sixteen new turns](bend-walk.md#青怡路-to-鸿福路-and-绿怡东路) connect the kettle circle, north circle and approaches. The 2,195.85 m player route uses the documented crossing north of 六街 and visits the other side of 祈福大道 without reloading the world. The 106-road sweep checked 6,365,610 positions per browser.
+* Compare the [kettle foot](qingyi-circle.md#the-kettle-foot), [slatted bench](qingyi-north-gate.md#shelter-bench) and [gate opening](qingyi-sixth.md#booth-facing-祈福大道). The respective views changed by +60, −32 and −24 triangles. Draw calls stayed level in each. The packed app gained 459 bytes under gzip level 9 from e3119ab.
+* The three junctions on road 68 use the following ring and arm stations in model metres. The curved line around the booth on 78 avoids the obstructions at 113.4–115.5 m on a straight offset.
 
 | Road | Negative edge | Positive edge |
 | --- | --- | --- |
@@ -1006,3 +1011,7 @@ At [the gallery looking across the water](../index.html#survey/551/854/336/5/71/
 | 78 | 57.672 / 1.905 | 53.627 / 2.070 |
 
 At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obstacle intervals remain on the south side. Proximity to the ends of 21 and 619 does not demonstrate a pedestrian crossing of 祈福大道.
+
+## Next walking checks east of 祈福大道
+
+At 10 cm intervals in both browser profiles, a 39 cm clearance probe at the current point and 45 cm ahead and behind cleared the north side of 绿怡六街, 九街 and 十街 (591–593) and the south side of 十五街 (597) at a 2.15 m offset. Fit the ends and check moving walkers before using those lines. Both sides of 595, 596, 598 and 599 had obstructions at both 2.15 and 2.60 m. Inspect the parking and planting before routing around them.

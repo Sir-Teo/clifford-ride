@@ -1,7 +1,18 @@
+import {pavementProfile} from './pavement-profile.js';
+
 // The Qingyi booth uses its own curved entryLane. The opposite end of
 // 479 meets the roundabout on that same curve, not the vehicle line.
 export const courtTurns=[
-  [447, .56,617,35.9,-1,-1],[447,4.46,617,37.3,-1,1],
+  [68,216.683,573,211.307,-1,-1],[68,2.41,573,211.287,-1,1],
+  [68,111.982,77,1.91,1,-1],[68,107.152,77,1.935,1,1],
+  [68,57.672,78,1.905,1,-1],[68,53.627,78,2.07,1,1],
+  // The northern loop is wound in the opposite direction.
+  [90,2.23,77,223.181,-1,-1,-1],[90,117.595,77,223.151,-1,1,-1],
+  [90,57.66,92,2.24,1,-1,-1],[90,62.18,92,2.28,1,1,-1],
+  [67,145.98,92,45.61,-1,-1,-1],[67,141.24,92,45.59,-1,1,-1],
+  [7,322.83,78,116.295,-1,-1],[7,333.39,78,115.165,-1,1],
+  [8,288.19,594,7.2,1,-1],[580,338.59,594,224.718,-1,-1,-1],
+  [447,.56,617,35.9,-1,-1],[447,4.46,617,37.3,-1,1],
   [447,88.81,618,3.1,1,-1],[447,85.02,618,1.8,1,1],
   [447,37.91,619,1.6,1,1],[447,47.09,21,107.33,-1,-1],
   [574,103.293,479,49.252,-1,-1],[574,2.04,479,49.257,-1,1],
@@ -12,7 +23,11 @@ export const courtTurns=[
 ];
 
 const edge={offset:2.6,turn:.025,mix:1},inset={...edge,offset:2.15};
-export function courtWalk(i){
+const shelter=pavementProfile([[35,2.6],[40,2.15]],.025);
+export function courtWalk(i,d,side){
+  if(i===92)return side>0?shelter(d):edge;
+  if(i===68||i===594)return inset;
+  if(i===77||i===90)return edge;
   if(i===617||i===618||i===21)return inset;
   if(i===447||i===574||i===573||i===619)return edge;
 }

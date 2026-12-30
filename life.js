@@ -181,6 +181,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       if(!a)break;
       const [X,Z,road,d]=a;
       if(o.rider?!roll(road):road.bankBarrier||o.chat&&!road.s)continue;
+      if(!o.rider&&road.i===78&&d>115)continue;
       if(!o.rider&&W.tunnel&&road.i===188&&d<415)continue;
       if(Math.hypot(X-x,Z-z)<min)continue;
       if(junction&&!o.rider){
@@ -347,7 +348,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
           if(o.x==null||o.chat||o.d<235)o.side=1;
           else o.dir=1;
         }
-        if(id===21)o.side=-1;
+        if(id===21||id===594)o.side=-1;
         if(id===619)o.side=1;
         if(id>=482&&id<=497)o.side=rowSide(id)||o.side;
         if(id===120||id===7||id===8||id===17||id===18||id===11||id===282||id===568||id===722||id===333||id===724)o.side=1;
@@ -400,7 +401,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         o.r.i===580&&W.D?.luyiEastCars&&eastWalk(o.r,a[1],o.side)||
         (o.r.i===253||o.r.i===85||o.r.i>=482&&o.r.i<=497)&&rowWalk(o.r.i)||
         o.r.i===498&&lane498Walk(o.d,o.side)||
-        courtWalk(o.r.i)||
+        courtWalk(o.r.i,o.d,o.side)||
         gardenLane(o.r.i,o.d,o.side)||
         lakeFootway(o.r,o.d,o.side,a[1]));
       // where a wall comes right up to the pavement, walk on the road side of it

@@ -214,3 +214,14 @@ test('kettle studs face outwards and each cup has a narrow chevron border below 
     assert.equal(trim.length,50);
   }
 });
+
+test('the sloping kettle foot meets the pale cap on the spout side and clears the loop',()=>{
+  const level=site.batches.yueWater.P[1],cap=level+1.157;
+  const metal=vertices(site.batches.metal);
+  const base=metal.filter(([x,y,z])=>radius(x,z)<.8&&y<cap+.38);
+  const low=base.filter(([,,z])=>z> -242.05);
+  assert.ok(Math.abs(Math.min(...low.map(([,y])=>y))-cap)<.004);
+  const loop=base.filter(([,y,z])=>z< -242.84&&y<cap+.16);
+  assert.ok(loop.some(([,y])=>y<cap)&&loop.some(([,y])=>y>cap+.13));
+  assert.ok(base.some(([,y,z])=>z< -242.84&&y>cap+.32));
+});

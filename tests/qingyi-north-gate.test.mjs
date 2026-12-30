@@ -54,3 +54,13 @@ test('the shelter and painted crossing sit east of the opening and reuse local b
     cylinders.reduce((n,row)=>n+4*row[7],0);
   assert.ok(triangles<2600,triangles);
 });
+
+test('the bench has four slender feet and open slats between two rails',()=>{
+  assert.equal(boxes.filter(([,,,z,w,h,d])=>Math.abs(z+586.05)<.4&&w===.047&&h===.72&&d===.047).length,4);
+  assert.equal(boxes.filter(([,,,z,w])=>Math.abs(z+585.744)<.001&&w===2.018).length,2);
+  let vertices=0;
+  for(let i=0;i<mesh.nv*3;i+=3){
+    if(Math.abs(mesh.P[i]+305.87)<1&&Math.abs(mesh.P[i+2]+585.744)<.001)vertices++;
+  }
+  assert.equal(vertices,23*8);
+});

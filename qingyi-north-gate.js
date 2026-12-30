@@ -83,7 +83,7 @@ function kiosk({box,cyl,solid,ground}){
   cyl('white',X,Y+2.151,Z,1.18,.069,'#e6eafa',10);
 }
 
-function shelter({box,solid,ground}){
+function shelter({box,solid,ground,buf,lin}){
   const x=-305.87,z=-586.05,y=ground(x,z)+.26;
   // The curved roof is three overlapping panels with raised end ribs.
   for(const s of [-1,0,1]){
@@ -101,12 +101,25 @@ function shelter({box,solid,ground}){
     solid(X,z,.098,1.02);
     box('metal',X,y+.951,z,.044,1.206,.882,side>0?'#1f685d':'#324968');
     for(const h of [.91,2.15])box('metal',X,y+h,z,.071,.06,.97,silver);
-    for(const d of [-1,1])for(const h of [1.17,1.37,1.63,1.96])
-      box('white',X+d*.03,y+h,z,.02,h===1.96?.121:.035,.64,ivory);
-    box('metal',x+side*.818,y-.23,z+.12,.073,.716,.416,iron);
-    box('metal',x+side*.818,y+.47,z+.315,.048,.54,.072,iron);
+    // Flush print on both panel faces, leaving the white frames proud.
+    const metal=buf('metal',X,z);
+    for(const d of [-1,1])for(const h of [1.17,1.37,1.63,1.96]){
+      const u=X+d*.024,a=z+d*.32,b=z-d*.32,t=y+h+(h===1.96?.121:.035);
+      metal.quad([u,y+h,a],[u,y+h,b],[u,t,b],[u,t,a],[d,0,0],uv,lin(ivory));
+    }
+    const leg=x+side*.974;
+    for(const v of [-.043,.306])box('metal',leg,y-.26,z+v,.047,.72,.047,iron);
+    box('metal',leg,y+.37,z+.13,.057,.055,.484,iron);
+    box('metal',leg,y+.47,z+.306,.055,.51,.054,iron);
   }
-  for(const h of [.642,.797,.952])box('metal',x,y+h,z+.267,2.218,.121,.057,'#543f30');
-  for(const Z of [-.047,.119,.285])box('metal',x,y+.452,z+Z,2.218,.061,.137,'#69513e');
+  // The street photograph resolves narrow upright slats inside two rails.
+  const back=buf('metal',x,z),dark=lin(iron);
+  for(const h of [.548,.942])box('metal',x,y+h,z+.306,2.018,.056,.054,iron);
+  for(let j=-11;j<=11;j++){
+    const u=x+j*.084,a=u-.024,b=u+.024,t=y+.953,v=z+.306;
+    back.quad([a,y+.594,v],[a,t,v],[b,t,v],[b,y+.594,v],[0,0,-1],uv,dark);
+    back.quad([b,y+.594,v],[b,t,v],[a,t,v],[a,y+.594,v],[0,0,1],uv,dark);
+  }
+  for(const Z of [-.047,.119,.285])box('metal',x,y+.452,z+Z,2.218,.061,.137,'#433d38');
   solid(x,z+.122,2.218,.518);
 }

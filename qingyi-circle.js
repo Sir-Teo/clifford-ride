@@ -47,8 +47,8 @@ function lathe(b,profile,n,origin,tilt=0){
 
 // Bend a round section along a centre line in the YZ plane. End tangents
 // turn down at the spout and return to the neck at both ends of the handle.
-function tube(b,origin,line,colour){
-  const n=8,base=b.nv;
+function tube(b,origin,line,colour,n=8){
+  const base=b.nv;
   for(let j=0;j<line.length;j++){
     const [z,y,r]=line[j],a=line[Math.max(j-1,0)],e=line[Math.min(j+1,line.length-1)];
     const t=Math.atan2(e[1]-a[1],e[0]-a[0]);
@@ -88,16 +88,19 @@ function kettle({buf,lin,cyl},y){
   const bronze=lin('#694937'),gold=lin('#aa8158'),black=lin('#342722'),rim=lin('#73503c');
   cyl('plain',x,y-.11,z,.91,1.2,'#efe8d7',24);
   cyl('white',x,y+1.09,z,.93,.067,'#fffae5',24);
-  cyl('metal',x,y+1.15,z,.49,.111,'#755635',20,.29);
-  const p=[x,y+1.223,z];
+  // A small loop is visible to the right of the sloping foot on the cap.
+  cyl('metal',x,y+1.15,z,.29,.159,'#755635',12,.17);
+  tube(b,[x,y+1.222,z-.5],Array.from({length:11},(_,i)=>
+    [-.073*Math.cos(i*tau/10),.073*Math.sin(i*tau/10),.016]),gold,5);
+  const p=[x,y+1.32,z];
   lathe(b,[
-    [.22,-.021,black],[.57,.079,bronze],[.712,.22,black],[.766,.486,bronze],
+    [.16,.01,black],[.531,.01,black],[.536,.045,rim],[.491,.068,black],[.57,.079,bronze],[.712,.22,black],[.766,.486,bronze],
     [.78,.508,gold],[.74,.537,black],[.563,.614,rim],[.429,.82,bronze],
     [.373,1.18,rim],[.338,1.86,bronze],[.364,2.012,black],[.396,2.057,gold],
     [.374,2.093,black],[.414,2.124,black],[.427,2.223,bronze],[.375,2.284,gold],
     [.23,2.412,bronze],[.144,2.691,bronze],[.082,2.788,black],[.113,2.818,gold],
     [.067,2.854,bronze],[.087,2.914,gold],[.044,2.948,black],[.064,3.029,bronze],[.004,3.076,gold]
-  ],24,p,.334);
+  ],22,p,.334);
   const band=relief(b,p,.334,gold);
   // The lip and lower cup borders repeat the small chevrons visible
   // around the belly. Keep their high and low points on the taper.
@@ -124,7 +127,7 @@ function kettle({buf,lin,cyl},y){
   tube(b,p,[[.409,1.982,.042],[.204,2.15,.039],[.09,2.17,.034],
     [-.055,2.097,.035],[-.171,2.009,.032],[-.259,2.058,.041],[-.312,1.88,.036],
     [-.33,1.61,.036],[-.266,1.38,.043],[-.126,1.175,.044],[-.08,1.03,.054],
-    [-.139,.822,.067]],rim);
+    [-.139,.822,.067]],rim,6);
 
   // Five cups can be distinguished in the west-facing photograph.
   // Keep the far centre open instead of assuming another behind the pot.
