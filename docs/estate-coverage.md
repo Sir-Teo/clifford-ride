@@ -1079,3 +1079,9 @@ At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obs
 * [Twelve pavement turns](estate-pavements.md#qifu-117-on-福怡路) connect the avenue to four side roads, including both ends of 461. The continuous walk, 22 crossing trips, courtyard drive and offline car swap passed on desktop and compact mobile.
 * The [5号站 bin](fuyi-board.md#west-pavement-at-5号站) now stands above the paving. Simpler markers elsewhere on the avenue saved enough geometry to cut 160 triangles in each stop view, at 645 desktop and 337 mobile draw calls. The [entry paving](estate-edges.md) on 449 and 725 uses existing materials. The packed app grew by 327 bytes gzipped from e481bc7.
 * Next check both outer walking lines at the [fire station island](fuyi-island.md). Trace the turn toward 湖景一街 separately from the planted centre and verify how much room remains by the signs and covers.
+
+## Fire station and 湖景一街
+
+* The [four corners](fuyi-island.md#walking-to-湖景一街) now lead to the outer pavements. The placement screens checked 298,778 ordinary and 16,132 paired candidates with zero flags in Chromium and compact WebKit. Road 648 no longer supplies spawn positions.
+* The [grass shoulder](fuyi-island.md#inside-kerb-and-grass-shoulder), [court supports](fire-station.md#the-court-facing-湖景一街) and sloped station return reuse existing materials. The packed app grew by 1,758 gzip bytes from 05edde5.
+* Next check oncoming traffic beside the three parked cars westbound on 湖景一街 and the grade of the north pavement across 498. The latest island drive passed with moving vehicles disabled.

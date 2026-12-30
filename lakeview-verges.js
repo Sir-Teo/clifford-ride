@@ -50,14 +50,19 @@ export function stationVerge(e){
   const surface=(x,z,h)=>[x,ground(x,z)+h,z];
   const strip=(x,X,z,Z,h,m,c)=>{
     const n=Math.ceil((X-x)/1.55),l=Math.ceil((Z-z)/1.55);
-    const v=(i,j)=>surface(x+(X-x)*i/n,z+(Z-z)*j/l,h);
+    const v=(i,j)=>{
+      const a=x+(X-x)*i/n,b=z+(Z-z)*j/l;
+      return surface(a,b,h??stationReturn(a,b));
+    };
     for(let i=0;i<n;i++)for(let j=0;j<l;j++){
       const quad=[v(i,j),v(i,j+1),v(i+1,j+1),v(i+1,j)];
       buf(m,x,z).quad(...quad,[0,1,0],quad.map(([a,,b])=>[a*.57,b*.57]),lin(c));
     }
   };
+  // Lower the return from the ring pavement to the tree walk.
+  strip(-466.5,-459,856.11,857.9,null,'pave','#bdb099');
   strip(-459,-406,856.11,858.23,.097,'pave','#bdb099');
-  strip(-468,-459,857.9,884.26,.094,'lane','#c3bbb0');
+  strip(-468,-459,857.9,884.26,null,'lane','#c3bbb0');
   strip(-468,-459,884.26,899.88,.103,'lane','#c1b8ae');
   for(let j=0;j<53;j++){
     const x=-458.5+j;
@@ -98,8 +103,13 @@ export function stationVerge(e){
   solid(-457.4,889.85,.175,.175);
 }
 
+function stationReturn(x,z){
+  const west=Math.max(0,(-466.5-x)/1.5)*Math.min(1,Math.max(0,(865-z)/3));
+  const north=Math.max(0,(857.9-z)/1.79)*Math.min(1,(-459-x)/1.5);
+  return .094+.166*Math.max(west,north);
+}
 export function streetEdgeLift(x,z){
-  if(z>=857.9&&z<=899.88&&x>=-468&&x< -459)return z>=884.26?.103:.094;
+  if(z>=856.11&&z<=899.88&&x>=(z<857.9?-466.5:-468)&&x< -459)return z>=884.26?.103:stationReturn(x,z);
   return z>=856.11&&z<858.23&&x>=-459&&x<=-406?.097:0;
 }
 

@@ -22,3 +22,9 @@ The model uses a stepped 18.2 × 33.4 m envelope. Its maximum height is 12.82 m 
 The court sits on a level slab. The apron slopes down towards the garage openings. These surfaces leave the underlying terrain and nearby road grades unchanged. Only the building model is added to the plan. The source building array keeps its original order.
 
 Run `node --test tests/fire-station.test.mjs tests/lakeview-verges.test.mjs` for the marker guard, elevation, collision and tyre height checks.
+
+## The court facing 湖景一街
+
+[Look over the north railing](../index.html#survey/-437.1/865.1/148/-10/48/5.5). On 3 May 2017, the [oblique view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_14&z=5&sid=09004800011705031017257849B&from=PC) showed a green bent arm, a light target rectangle and a red net below the rim. [One camera farther east](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705031017287209B&from=PC), the side view separates the horizontal support from the thinner diagonal stays. The angles, colours and mesh spacing are estimates. The west hoop mirrors the more visible east one.
+
+Both arms now meet the upright posts. The targets use single faces and the nets reuse the open railing texture. The court surface, fence line and walking limits are unchanged.

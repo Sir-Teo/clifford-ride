@@ -3,6 +3,33 @@
 const X=-482.9,Z=849.8;
 const up=[0,1,0],uv=[[0,0],[1,0],[1,1],[0,1]];
 
+// A continuous low kerb circles the sloping lawn. Keep the shoulder at
+// walking height for 2.1 m, then grade it down beside the access covers.
+// The surveyed road is a closed 22-sided loop, starting on its west side.
+export function islandRim({buf,ground,lin,mats},road,y,kerbstone){
+  const rim=buf('kerb',X,Z),grass=buf(mats.hedge?'hedge':'plain',X,Z);
+  const cap=lin('#b4ada1'),edge=lin('#8d897f');
+  let prev;
+  for(const [x,z] of road.p){
+    const r=Math.hypot(x-X,z-Z),u=(x-X)/r,v=(z-Z)/r;
+    const at=(d,h)=>[X+u*d,ground(X+u*d,Z+v*d)+h,Z+v*d];
+    const d=r-road.w/2;
+    const a=at(d+.08,y-.09),b=at(d+.08,y+.12),c=at(d-.09,y+.12);
+    const k=grass.nv;
+    for(const [w,h,t] of [[d-.09,y+.12,.76],[d-2.1,y+.11,1],[6.64,.036,1],[3.62,.036,.65]]){
+      const [i,j,l]=at(w,h);
+      grass.v(i,j,l,0,1,0,i*1.35,l*1.35,.78*t,.83*t,.76*t);
+    }
+    if(prev){
+      const [A,B,C]=prev;
+      rim.quad(A,a,b,B,[u,0,v],[[0,0],[2.4,0],[2.4,.2],[0,.2]],edge,kerbstone);
+      rim.quad(B,b,c,C,up,[[0,.2],[2.4,.2],[2.4,.37],[0,.37]],cap,kerbstone);
+      for(let j=k;j<k+3;j++)grass.tri(j-4,j,j+1,j-4,j+1,j-3);
+    }
+    prev=[a,b,c];
+  }
+}
+
 function bed({ground,buf},x,z,r,profile,colours,n){
   const mesh=buf('hedge',x,z);
   function section(i){
@@ -35,7 +62,7 @@ function leaves({ground,buf}){
     const x=X+s*d,z=Z+c*d,y=ground(x,z);
     const leaf=(u,h,v,b)=>m.v(x+c*u+s*v,y+h,z-s*u+c*v,
       .6*s,.8,.6*c,u,h,b*.58,b,b*.76);
-    const top=leaf(.17*Math.sin(i*5),.58+.12*Math.cos(i*31),.22,1.19);
+    const top=leaf(.17*Math.sin(i*5),.61+.14*Math.cos(i*31),.22,1.19);
     const base=leaf(0,.25,.14,.32);
     m.tri(leaf(-.134,.19,.09,.72),base,top,base,leaf(.134,.21,.09,.83),top);
   }
@@ -66,23 +93,23 @@ function chevrons({ground,buf,box,walls,lin},x,z,nx,nz){
 export function fuyiIsland({ground,buf,lin,box,walls}){
   const meadow=[.44,.82,.48],lime=[1.95,1.87,.69],leaf=[.31,.52,.45];
   bed({ground,buf},X,Z,3.91,
-    [[1,-.065],[.98,.081],[.87,.114],[.81,.43],[.7,.524],[0,.59]],
+    [[1,-.065],[.98,.081],[.87,.114],[.81,.34],[.7,.47],[0,.55]],
     [lime,lime,meadow,leaf,leaf],32);
   const p=i=>[X+3.81*Math.sin(i*Math.PI/10),Z+3.81*Math.cos(i*Math.PI/10)];
   for(let i=0;i<20;i++)walls.push([...p(i),...p(i+1)]);
   leaves({ground,buf});
   const crown=[1.45,1.38,.52];
   for(const [u,v] of [[-1.41,-.38],[1.41,.38],[-.38,1.41],[.38,-1.41]])
-    bed({ground,buf},X+u,Z+v,.52,[[1,.43],[.85,.72],[0,.862]],[crown,crown],9);
+    bed({ground,buf},X+u,Z+v,.52,[[1,.43],[.77,.73],[0,.865]],[crown,crown],9);
 
   // Both arrows point to the driver's right. The northern board is
   // turned towards the southbound half of 福怡路.
   chevrons({ground,buf,box,walls,lin},X-5.94,Z-.16,-1,0);
   chevrons({ground,buf,box,walls,lin},X-1.42,Z-5.68,-.28,-.96);
-  const m=buf('metal',X,Z);
+  const m=buf('plain',X,Z);
   for(const [u,v] of [[-5.95,1.11],[-4.06,2.19]]){
     const p=(x,z,h)=>[x+X+u,ground(x+X+u,z+Z+v)+h,z+Z+v];
-    for(const [w,d,h,c] of [[.34,.46,.053,'#616d63'],[.296,.415,.066,'#889786']])
+    for(const [w,d,h,c] of [[.34,.46,.075,'#283932'],[.296,.415,.088,'#4d695f'],[.29,.023,.097,'#1c3028']])
       m.quad(p(-w,-d,h),p(-w,d,h),p(w,d,h),p(w,-d,h),up,uv,lin(c));
   }
 }

@@ -1,3 +1,4 @@
+import {fireLane,onFireWalk} from './fire-corners.js';
 import {onFuyiArm} from './fuyi-corners.js';
 import {shanLoopWalk,onShanLoop} from './shan-loop-walk.js';
 import {outerRoad,outerWalk,onOuterWalk,fountainLane} from './outer-walk.js';
@@ -179,7 +180,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
   // Scooter candidates share the placement pool with pedestrians, but
   // only scooters can travel between the two reservoir barriers.
   // Split streets are entered at fitted kerbs, never at a vehicle node.
-  const footRoute=q=>walk(q)&&!q.bankBarrier&&!streetRuns[q.i]&&q.i!==12&&q.i!==13&&!outerRoad(q.i)&&q.i!==455&&q.i!==649&&q.i!==224;
+  const footRoute=q=>walk(q)&&!q.bankBarrier&&!streetRuns[q.i]&&q.i!==12&&q.i!==13&&!outerRoad(q.i)&&q.i!==648&&q.i!==455&&q.i!==649&&q.i!==224;
   let gs=[],near=[],nx=1e9,nz=1e9,first=true,tick=0;
   const tianhu=insideWalk(W.roads?.[687]);
   const shade=W.D?.equ&&southRow(W.roads);
@@ -194,7 +195,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       if(!a)break;
       const [X,Z,road,d]=a;
       if(o.rider?!roll(road):road.bankBarrier||o.chat&&!road.s)continue;
-      if(!o.rider&&!onFuyiArm(road.i,d,o.side))continue;
+      if(!o.rider&&(!onFuyiArm(road.i,d,o.side)||!onFireWalk(road.i,d)))continue;
       if(!o.rider&&(road.i===12||road.i===13)&&!onShanLoop(road.i,d,o.side))continue;
       if(!o.rider&&outerRoad(road.i)&&!onOuterWalk(road.i,d,o.side))continue;
       if(!o.rider&&(road.i===649||road.i===224)&&!onFuyiWalk(road.i,d))continue;
@@ -376,7 +377,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         if(sharedRows[id])o.side=sharedRows[id].side;
         if(id===619)o.side=1;
         if(id>=482&&id<=497)o.side=rowSide(id)||o.side;
-        if(id===455||id===474||id===649||id===224||id===120||id===7||id===8||id===17||id===18||id===11||id===282||id===568||id===722||id===333||id===724)o.side=1;
+        if(id===645||id===646||id===455||id===474||id===649||id===224||id===120||id===7||id===8||id===17||id===18||id===11||id===282||id===568||id===722||id===333||id===724)o.side=1;
         // The eastern walk of 332 ends where the opposing carriageway
         // begins. Turn back to the north zebra without crossing traffic.
         if(id===332&&o.side<0&&o.d>=72){
@@ -395,7 +396,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         (inJunction(a[0],a[1],1.35)||o.side*walkSide(o.r,a[0])<0))o.dir*=-1;
       const split=!o.cross&&W.D?.eastArm&&o.r.i===78?eastArmLane:onEntry(o.r)?entryLane:null;
       const hillside=!o.rider&&o.r.i===48&&o.side<0&&o.d>=35&&o.d<=99&&W.D?.innerFuning&&!o.cross&&!o.plan;
-      const lane=o.r.i===455&&!o.rider&&!o.cross&&!o.plan?fountainLane(a,o.dir):hillside?hillWalk(o.d,o.dir):inner?insidePoint(tianhu,o.d,o.dir):split?.(o.r,o.d,o.dir,o.rider?o.dir:o.side,!o.rider);
+      const lane=o.r.i===648&&!o.rider?fireLane(o.d,o.dir):o.r.i===455&&!o.rider&&!o.cross&&!o.plan?fountainLane(a,o.dir):hillside?hillWalk(o.d,o.dir):inner?insidePoint(tianhu,o.d,o.dir):split?.(o.r,o.d,o.dir,o.rider?o.dir:o.side,!o.rider);
       const tx=lane?lane[2]:a[2]*o.dir,tz=lane?lane[3]:a[3]*o.dir,sd=o.rider?1:o.side*o.dir;
       const walking=!o.rider&&!o.cross&&!o.plan;
       const link=walking&&courtLink(o.r.i,o.d,o.side);

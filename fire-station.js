@@ -205,7 +205,7 @@ function yard({buf,lin,box,walls,ground}){
       box('plain',mx,upper+.31,mz,L,.09,.4,ivory,yaw);
       for(let j=0;j<m;j++){
         const a=x+(X-x)*j/m,b=z+(Z-z)*j/m;
-        box('plain',a,upper-.22,b,.41,1.97,.41,ivory);
+        box('plain',a,upper-.56,b,.41,2.31,.41,ivory);
         box('plain',a,upper+1.75,b,.51,.09,.51,'#d1c7b7');
         box('plain',a,upper+1.84,b,.58,.093,.58,ivory);
       }
@@ -222,21 +222,36 @@ function yard({buf,lin,box,walls,ground}){
     mark(-444,z+side*7.5,28,.058);
     const hoopX=x-side*1.58;
     const mast='#337850',board=x-side*1.22;
-    box('metal',x+side*.5,upper,z,.22,1.98,.22,mast);
-    box('metal',x-side*.186,upper+2.44,z,.18,1.79,.187,mast,0,0,side*.898);
-    box('metal',x-side*.39,upper+3.17,z,1.8,.14,.14,mast);
-    box('plain',board,upper+2.86,z,.062,1.11,1.82,'#719598');
+    // The arm rises from the post to an elbow under the horizontal beam.
+    // A rotated box pivots about its centre, not its bottom face.
+    box('metal',x+side*.5,upper,z,.22,2.04,.22,mast);
+    box('metal',x-side*.15,upper+1.69,z,.18,1.81,.187,mast,0,0,side*.806);
+    box('metal',x-side*.95,upper+3.15,z,.556,.16,.14,mast);
+    for(const u of [-1,1]){
+      box('metal',x-side*1.005,upper+3.12,z+u*.19,.032,.86,.032,mast,0,u*.536,side*.524);
+    }
+    box('plain',board,upper+2.86,z,.062,1.11,1.82,'#91ada8');
+    // Paint the target directly on the court side.
+    const paint=(v,y,w,h)=>{
+      const P=(a,b)=>[board-side*.033,upper+y+b,z+v+side*a];
+      buf('plain',board,z).quad(P(-w/2,0),P(w/2,0),P(w/2,h),P(-w/2,h),[-side,0,0],uv(1,1),lin(white));
+    };
     for(const u of [-1,1]){
       box('white',board,upper+2.86,z+.886*u,.085,1.11,.049,white);
       box('white',board,upper+3.396+.531*u,z,.085,.05,1.82,white);
-      box('white',board-side*.042,upper+3.04,z+.301*u,.02,.45,.037,white);
-      box('white',board-side*.042,upper+3.263+.209*u,z,.02,.037,.61,white);
+      paint(.301*u,3.04,.037,.45);
+      paint(0,3.263+.209*u,.61,.037);
     }
     box('metal',x-side*1.3,upper+3,z,.14,.07,.085,red);
-    for(let j=0;j<14;j++){
-      const t=(j+.5)*Math.PI/7;
-      box('metal',hoopX+.23*Math.sin(t),upper+3.04,z+.23*Math.cos(t),.106,
+    // The open rail texture doubles as tapered netting.
+    const net=buf('rail',hoopX,z),cord=lin('#ce7564');
+    const point=(t,r,h)=>[hoopX+r*Math.sin(t),upper+h,z+r*Math.cos(t)];
+    for(let j=0;j<12;j++){
+      const a=j*Math.PI/6,b=(j+1)*Math.PI/6,t=(a+b)/2;
+      box('metal',hoopX+.222*Math.sin(t),upper+3.04,z+.222*Math.cos(t),.121,
         .033,.032,'#be5137',t);
+      for(const v of [-.5,.5])net.quad(point(a,.23,3.047),point(b,.23,3.047),
+        point(b+v,.136,2.65),point(a+v,.136,2.65),[Math.sin(t),-.23,Math.cos(t)],uv(.125,1),cord);
     }
   }
   mark(-444,875.45,.058,15);

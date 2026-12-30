@@ -76,3 +76,36 @@ test('the level court and descending yard agree with collision and tyre height',
     assert.equal(atFireStation({x,z}),false);
   }
 });
+
+test('both hoop arms meet their posts and carry the braced boards and tapered nets',()=>{
+  const base=16.22,z=875.45;
+  for(const side of [-1,1]){
+    const x=-444+side*14;
+    const frame=parts.filter(a=>a[7]==='#337850'&&Math.abs(a[1]-x)<2);
+    assert.equal(frame.length,5);
+    const [post,arm,beam,...stays]=frame;
+    function end([,X,y,Z,,h,,,,rx=0,rz=0],dir){
+      const d=h/2*dir;
+      return [X-d*Math.sin(rz),y+h/2+d*Math.cos(rz)*Math.cos(rx),Z+d*Math.cos(rz)*Math.sin(rx)];
+    }
+    function inside(a,[X,y,Z]){
+      assert.ok(Math.abs(a[1]-X)<=a[4]/2&&y>=a[2]&&y<=a[2]+a[5]&&Math.abs(a[3]-Z)<=a[6]/2);
+    }
+    inside(post,end(arm,-1));
+    inside(beam,end(arm,1));
+    const board=parts.find(a=>a[7]==='#91ada8'&&Math.abs(a[1]-x)<2);
+    for(const stay of stays){
+      inside(beam,end(stay,-1));
+      inside(board,end(stay,1));
+    }
+    const rail=panels.rail,rows=[0,0];
+    for(let i=0;i<rail.nv;i++){
+      const [X,y,Z]=rail.P.subarray(i*3,i*3+3);
+      if(Math.abs(X-x)>2||y<base+2.6)continue;
+      const top=y>base+3;
+      assert.ok(Math.abs(Math.hypot(X-x+side*1.58,Z-z)-(top?.23:.136))<.001);
+      rows[+top]++;
+    }
+    assert.deepEqual(rows,[48,48]);
+  }
+});

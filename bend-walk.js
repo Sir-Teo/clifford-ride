@@ -1,3 +1,4 @@
+import {fireTurn} from './fire-corners.js';
 import {fuyiArms} from './fuyi-corners.js';
 import {advanceShan} from './shan-loop-walk.js';
 import {outerRoad,onOuterWalk} from './outer-walk.js';
@@ -82,6 +83,7 @@ for(const table of [exits,opposite])for(const junction of table)if(junction){
 
 export function advanceBend(o,step,roads,random){
   const i=o.r.i,dir=o.dir,next=o.d+dir*step;
+  if(!o.plan&&(i===20||i===224||i>=645&&i<=649)&&fireTurn(o,next,roads))return true;
   const junction=(o.side>0?exits:opposite)[i];
   // At the two continuous ends of the southern curve, preserve any
   // remaining step instead of handing the walker to the motor router.

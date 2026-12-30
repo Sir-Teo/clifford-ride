@@ -1,3 +1,4 @@
+import {islandRim} from './fuyi-island.js';
 import {westBayCut} from './lake-grid.js';
 import {southBayCut} from './lakeview-south.js';
 import {approachCut} from './kangyi-approach.js';
@@ -1497,6 +1498,7 @@ function kerbs(bays,compact){
     const base=compact&&!entry&&!garden?ribbonStations(r,0,r.len):null;
     const stations=base&&D.qiWest?turnStations(r,base):base;
     for(const s of[-1,1]){
+      if(s<0&&D.fireStation&&r.i===648)continue;
       const ramp=s>0&&clubZebraRoad(r);
       const cuts=ramp?clubZebraStations(r,Array.from({length:n+1},(_,i)=>r.len*i/n)):garden?gardenKerbSamples(r,s,compact):stations??
         (s>0&&D.fuyiCourt?stopKerbs(r,n):null);
@@ -1627,13 +1629,15 @@ export function makeRoads(bays=D.bays||[],compact=false){
     if(D.haiqingSixth&&r.i===460)sixthPaving(surface,{buf,mats,lin,ground});
     if(r.i===713&&isLakeClimb(r.p))lakeWall({buf,grid,lin,walls},surface);
     if(r.i===239&&r.n==='金山大道西'&&jinshanBank({roads,buf,ground,lin,walls,at,roadY,mats,tunnel},r,surface))continue;
+    const island=D.fireStation&&r.i===648;
+    if(island)islandRim({buf,ground,lin,mats},r,y,kerbstone);
     if(r.s&&compact){
       // Turn down both sides of the pavement. This meets walking height
       // at lamp posts and keeps a visible riser on streets with no 3D kerb.
-      for(const s of[-1,1])ribbon('pave',r,[[s*(h-.04),stone,.15],[s*(h+.08),G],
+      for(const s of island?[1]:[-1,1])ribbon('pave',r,[[s*(h-.04),stone,.15],[s*(h+.08),G],
         [s*(h+2.1),W],[s*(h+2.13),stone,.32]],y+.11,.45,shut);
     }
-    else if(r.s){for(const s of[-1,1])ribbon('pave',r,[[s*(h-.4),G],[s*(h+.22),G],[s*(h+.24),W],[s*(h+2.1),W]],.065,.45)}
+    else if(r.s){for(const s of island?[1]:[-1,1])ribbon('pave',r,[[s*(h-.4),G],[s*(h+.22),G],[s*(h+.24),W],[s*(h+2.1),W]],.065,.45)}
     if(r.c===7)for(const s of[-1,1]){
       // Sit below the 7 cm parking aprons at openings. The pale bevel
       // catches the light at a lane edge without obstructing the drives.
