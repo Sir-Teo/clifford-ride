@@ -807,3 +807,9 @@ The [lighting regression](../tests/street-sky.test.mjs) now locates each surveye
 The [return walk](../tests/luyi-south-walk.cjs) reaches the 福临路 crossing and turns into the [palm garden](nineteenth-garden.md#walking-through-the-crescent) on the way back. The same player covered 1,966.67 m in Chromium and 1,966.62 m in mobile WebKit. The maximum step stayed at 11.95 cm. Both profiles checked 277,704 positions on roads 4 and 580 plus the garden circuits, standing pair and offline car switching. Coverage on road 4 ends at station 951. The remaining eastward pavement is untested by this sweep.
 
 [福临十六街](bqu-walk.md) gains hinged lids and [祈福湖](lake-plaza.md) gains the blue course under both wings. The [康怡居 piers](kangyi-streets.md) lose 348 source triangles. The garden view at x733 z83 facing 175° went from 546 calls and 1,879,861 triangles to 548 calls and 1,886,075 triangles including the new daytime visitors. The main script grew by 626 gzip bytes from d2e0011.
+
+## Eastern end of 绿怡南路
+
+Both pavements from 福临路 to the eastern zebra now join the return route through the [福宁路 arcade](funing-mart.md#from-the-arcade-to-the-east-crossing). The player walked 2,891.33 m in desktop Chromium and 2,891.29 m in mobile WebKit with live traffic. The largest step was 11.95 cm. Across roads 4 and 580 the sweep recorded 355,704 positions per browser with no obstructions. Road 4 coverage runs from station 6 to 1,406 of 1,414.48 m. The junction ends beyond those points are outside the sweep. Both builds passed six east parking departures and offline vehicle switching.
+
+The [翠怡 shelter](cuiyi-stop.md) and [twin sails inlet](lake-sail-gate.md) use the existing paving and kerb batches. The [康怡一街 fence](kangyi-southern.md) saves 168 source triangles. The shop view at x1153 z86 used 1,535 calls and 3,448,488 triangles in full Chromium and 597 calls and 915,620 triangles in compact WebKit. The main script grew by 460 gzip bytes from f63e067.

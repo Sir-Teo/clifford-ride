@@ -188,13 +188,20 @@ export function eastWalk(r,z,side=-1){
 // The north parking strip has a continuous gap along the hedge. Pass
 // the last mirror before coming back to the pavement at the side lane.
 export function shadeWalk(x,side){
-  if(x< -90||x>867)return;
+  if(x< -90||x>1321)return;
+  if(x>858){
+    // D区. Skirt the north planting and the four shop bins, then
+    // pass the final pole on its garden side before the zebra.
+    const centre=side>0?1209.38:x<1100?1042.5:x<1230?1155.75:1301.76;
+    const bend=Math.max(0,Math.min(1,(4-Math.abs(x-centre))/2.5));
+    return {mix:Math.min(1,(1321-x)/4),offset:6.25+(centre>1300?.43:-.67)*bend,turn:.035};
+  }
   // Pass the south post at the E district turn and the bins
   // on the north side of 福荫路. Rejoin the path between C district bays.
   if(x>237){
     const d=Math.abs(x-(side<0?409.85:245.4));
     const inset=Math.max(0,Math.min(1,(3.8-d)/2.35));
-    return {mix:Math.min(1,(867-x)/4),offset:6.2+.05*Math.min(1,(x-237)/3)-.63*inset,turn:.035};
+    return {mix:1,offset:6.2+.05*Math.min(1,(x-237)/3)-.63*inset,turn:.035};
   }
   const mix=Math.min(1,(x+90)/3);
   const behind=side<0?Math.max(0,Math.min(1,(x-121)/12,(225-x)/4.25)):0;

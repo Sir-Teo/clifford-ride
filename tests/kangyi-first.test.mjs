@@ -70,7 +70,8 @@ test('Mapped selection is unique, has no fabricated label or pin and lands on th
 });
 
 test('Cabinet, gate piers, hedge, coping, grille stacks and shadow geometry remain within both boundaries',()=>{
-  assert.deepEqual(Object.keys(cells).sort(),['metal','pave','tile']);
+  assert.deepEqual(Object.keys(cells).sort(),['metal','pave','plain','tile']);
+  assert.equal(cells.plain.nv,28*9*4); // Nine exposed faces per southern fence pier.
   // The continuation beside 950–952 shares the grille batch.
   const gateMetal=Array.from(cells.metal.P.subarray(0,cells.metal.nv*3)).filter((x,i)=>i%3===0&&x<-433.39);
   assert.ok(gateMetal.length>4300&&gateMetal.length<5200);

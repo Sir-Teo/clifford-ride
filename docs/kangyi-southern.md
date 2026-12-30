@@ -17,3 +17,9 @@ The [source records](footprint-sources.json) give four floors for these three ou
 The fitted entrances use the centres of the three 3.9 m recesses instead of the adjacent balcony bays. The east recess has a slightly skewed back wall. The [test](../tests/kangyi-southern.test.mjs) samples both edges of each 1.88 m walk, both riding lines, the southern wall, planting, three footprint rings and every vertex of the compact batches. On 494 the first southern inlet shifted one 3 m interval west from 28.5 to 25.5 m to clear the first entrance. The spacing is estimated. Street and route lengths remain unchanged.
 
 Compare the [middle approach](../index.html#survey/-401.9/811.5/180/12/70/1.71), [east stair](../index.html#survey/-380.52/815.1/179/6/68/1.71) and [west garden](../index.html#survey/-420/840.2/0/9/65/1.91) in both modes.
+
+## Piers along the two garden fences
+
+[Look toward the screens](../index.html#survey/-223/839/351/8/74/2.2). The two runs have 28 piers. The shoulder remains visible above the wider base. Its buried underside and both enclosed ends of the narrower shaft are omitted, saving 168 triangles across the two runs. The [test](../tests/kangyi-southern.test.mjs) checks the four upright faces of both tiers, their height and width, and the upward shoulder on every pier.
+
+At this view full Chromium went from 6,394,828 to 6,394,796 triangles with 1,933 calls. Compact WebKit went from 452,716 to 452,696 triangles with 502 calls. The JPEG captures matched byte for byte within each profile. The direct line near z = 838 passes through the tree at (−208.2, 838.1). The 61 m walk follows the gap between that tree and the hedge, from (−232, 840.6) to (−171, 839.9).

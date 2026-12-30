@@ -56,14 +56,28 @@ test('the bench sits south of the two open frames and 30 tiles meet the pavement
   assert.equal(stopLift(-123,-291.5),0);
 });
 
-test('the photographed cover pair sits on the road with the dashed paint clear on both sides',()=>{
+test('the two photographed cover pairs sit on the road with the dashed paint clear on both sides',()=>{
   const r=W.roads[8],marks=laneMarks(r);
   assert.ok(!marks.some(([a,b])=>a<380&&b>296));
   assert.ok(marks.some(([a])=>a===286)&&marks.some(([a])=>a===386));
-  assert.equal(mesh.iron.nv,8);
-  for(let i=0;i<8;i++){
+  assert.equal(mesh.iron.nv,16);
+  for(let i=0;i<16;i++){
     const [x,y,z]=mesh.iron.P.subarray(i*3,i*3+3);
-    assert.ok(W.roadGap(x,z)<-2.8&&Math.abs(y-W.ground(x,z)-W.roadY(r.c)-.012)<1e-5);
+    assert.ok(W.roadGap(x,z)<(i<8?-2.8:-.35)&&Math.abs(y-W.ground(x,z)-W.roadY(r.c)-.012)<1e-5);
+  }
+});
+
+test('four pale bands flank the south trunk, opposite the two smaller covers',()=>{
+  const {P,nv}=mesh.plain;
+  const trunk=stopTrees()[2];
+  for(let i=nv-16;i<nv;i++){
+    const [x,y,z]=P.subarray(3*i,3*i+3);
+    assert.ok(x>=-123.23&&x<=-122.43&&Math.abs(z-trunk.z)>.6);
+    assert.ok(Math.abs(y-W.ground(x,z)-.268)<1e-5);
+  }
+  for(const i of [8,12]){
+    const [x,,z]=mesh.iron.P.subarray(3*i,3*i+3);
+    assert.ok(x> -126&&z> -290.1&&z< -286);
   }
 });
 

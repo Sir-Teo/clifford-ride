@@ -1,3 +1,4 @@
+import {inlet} from './road-wear.js';
 import {lin} from './mesh-buffer.js';
 // Four square piers, joined in pairs. The panel seams and warm globes
 // share the stone and light batches under the twin sails.
@@ -76,6 +77,15 @@ export function sailGate(site,floor){
     for(const s of [-1,1])box('metal',x+.229,y-.021,z+s*.217,.15,.154,.071,'#2d3135');
     solid(x,z,.567,.599);
   }
+
+  // West pier. The inlet sits on the brick crossing below the kerb,
+  // distinct from the much smaller drain next to the east bins.
+  const slots=[[-.425,-.275],[-.425,.275],[.425,.275],[.425,-.275]];
+  const road=slots.map(([u,v])=>{
+    const x=380.67+u,z=866.11+v;
+    return [x,site.ground(x,z)+.191,z];
+  });
+  site.buf('kerb',380.67,866.11).quad(...road,[0,1,0],slots,[1,1,1],inlet);
 
   // Small rectangular drain between the last lid and the hedge.
   const grate=site.buf('metal',388.7,863.4);

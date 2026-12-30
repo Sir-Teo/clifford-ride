@@ -9,6 +9,7 @@ import {obstructedParking} from '../parking-clearance.js';
 import {mapFootprints} from '../ride-charts.js';
 import {funingMartPlan,funingMartCut,funingMartClear,funingPave,funingRing,funingRoof,
   funingMartLift,east,north,south,stepEdge,frontLevel} from '../funing-mart-plan.js';
+import {funingHatch} from '../funing-mart-court.js';
 import {funingMart,primeBoard} from '../funing-mart.js';
 import {parkingHeights,poseParkedCars} from '../parking-pose.js';
 import {carLow} from '../models.js';
@@ -68,6 +69,22 @@ test('four parking positions along 18th leave the travel lane clear and keep all
   assert.ok(!funingMartCut(1174,51,48)&&!funingMartCut(1143,32.8,709));
 });
 
+test('the arcade hatch stays on the northern road edge before the table',()=>{
+  const b=new W.Buf(),r=roads[4],lift=W.roadY(r.c);
+  funingHatch({...W,buf:()=>b},r,lift);
+  assert.equal(b.nv,48*4);
+  for(let i=0;i<b.nv;i++){
+    const [x,y,z]=b.P.slice(i*3,i*3+3);
+    const offset=82.6-(x-858.1)/311.7-z;
+    assert.ok(offset>4&&offset<4.95&&x>1137.9&&x<1154.1);
+    assert.ok(Math.abs(y-ground(x,z)-lift-.013)<.00001);
+  }
+  for(let i=0;i<b.ni;i+=3){
+    const [a,c,d]=Array.from(b.I.subarray(i,i+3),j=>new T.Vector3().fromArray(b.P,j*3));
+    assert.ok(c.sub(a).cross(d.sub(a)).y>0);
+  }
+});
+
 for(const compact of [true,false]){
   const boxes=[],trunks=[],walls=[],solids=[],signs=[],tops=[],mats={},batch={};
   const noop=()=>{},letters=[];
@@ -86,6 +103,8 @@ for(const compact of [true,false]){
     assert.equal(trunks.filter(([,,,,,h])=>h>.8).length,9);
     assert.ok(batch.martGlass.nv>100&&batch.funingTile.nv>650);
     assert.ok(boxes.length<400);
+    const tags=boxes.filter(b=>b[4]===.268&&b[5]===.072);
+    assert.deepEqual(tags.map(b=>b[7]),['#21705a','#21705a','#21705a','#396493']);
     for(const [,x,y,z,w,h,d] of boxes){
       assert.ok(Number.isFinite(y)&&w>0&&d>0&&h>0);
       for(const X of [x-w/2,x+w/2])for(const Z of [z-d/2,z+d/2])inside(X,Z);

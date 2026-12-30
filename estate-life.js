@@ -66,5 +66,8 @@ export function estateWalkers(D,colour){
     for(const [z,h,top] of [[101.1,0,'#ebe9e3'],[102.19,Math.PI,'#818c94']])
       add('palmTalk',{x:738.12,z,h,speed:0,day:true},top,.98,true);
   }
+  if(D?.funingMart){
+    add('funingArcade',{...circuit(1145,68.24,11,.49,.94,4),eastWest:true,day:true,dodge:.29},'#c8707d',.97);
+  }
   return residents;
 }

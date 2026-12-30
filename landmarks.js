@@ -1,3 +1,5 @@
+import {funingHatch} from './funing-mart-court.js';
+import {funingPave} from './funing-mart-plan.js';
 import {southBayCut} from './lakeview-south.js';
 import {circleCut} from './avenue-circle-bays.js';
 import {rearGarden} from './qingyi-garden-bed.js';
@@ -1058,6 +1060,7 @@ function streets(compact=false){
     if(W.D.shan.sites[17]?.source===5445)starConifer({...verges,walls,compact,rng});
     bendCabinet({...verges,walls});
   }
+  if(W.D.funingMart)funingHatch(verges,RD[4],W.roadY(RD[4].c));
   if(W.D.fireStation)stationVerge(verges);
   if(W.D.fireStation&&RD[648]?.p[0]?.join()==='-495.9,849.8')fuyiIsland({...verges,walls});
   if(W.D.hujing)lakeviewVerge(verges);
@@ -1157,6 +1160,8 @@ function streets(compact=false){
       if(W.D.qiVerge&&vergeBay(x,z))continue;
       if(W.D.qiJunction&&junctionLift(x,z))continue;
       if(W.D.qiEntry&&(entryApron(x,z)||entryBay(x,z)))continue;
+      // The shop has its own four bins. Leave the tiled approach open.
+      if(q.i===4&&W.D.funingMart&&funingPave(x,z))continue;
       if(q.i===4&&W.D.equ&&southRow(RD)&&shadeApron(x,z))continue;
       if(q.i===4&&W.D.academy&&dormFront(RD)&&dormApron(x,z))continue;
       // Keep the reversing space behind the western row clear of generated bins.

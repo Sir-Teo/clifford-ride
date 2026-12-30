@@ -129,6 +129,13 @@ function bench(W){
   for(const s of [-1,1])box('plain',x,y-.31,z+s*.679,.373,.683,.163,'#807767');
   box('plain',x,y+.37,z,.48,.079,1.923,'#c1baaf');
   solid(x,z,.48,1.923);
+  // Pale paving either side of the exposed roots, broken at the trunk.
+  const edge=W.buf('plain',x,z);
+  for(const v of [-289.63,-288.91,-287.21,-286.49]){
+    const p=(u,t)=>[u,ground(u,t)+.268,t];
+    edge.quad(p(-123.22,v),p(-123.22,v+.32),p(-122.44,v+.32),p(-122.44,v),
+      up,uv,[.83,.81,.76]);
+  }
   const a=-121.83,b=-290.98,h=ground(a,b);
   cyl('metal',a,h-.04,b,.175,.681,'#29463f',12,.221);
   cyl('metal',a,h+.641,b,.231,.062,'#182b2c',12);
@@ -161,7 +168,8 @@ export function cuiyiStop(W){
   hedge([[-120.4,-299.02],[-120.58,-295.7],[-120.5,-292.1],[-120.38,-290.08],
     [-120.21,-286.5],[-119.53,-284.58]],'#587e42',.648,.474);
   const iron=W.buf('iron',-129,-299);
-  for(const [x,z,r] of [[-129.6,-297.67,.388],[-127.61,-299.71,.407]]){
+  for(const [x,z,r] of [[-129.6,-297.67,.388],[-127.61,-299.71,.407],
+    [-125.38,-289.67,.376],[-124.91,-286.47,.326]]){
     const point=(a,b)=>[x+a,W.ground(x+a,z+b)+.162,z+b];
     iron.quad(point(-r,-r),point(-r,r),point(r,r),point(r,-r),up,uv,[.86,.83,.8]);
   }

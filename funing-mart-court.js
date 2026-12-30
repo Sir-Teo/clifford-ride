@@ -152,7 +152,9 @@ function fixtures(e,y){
     const colour=j===3?'#185187':'#343534';
     box('plain',x,h,z,.505,.904,.612,colour,.154);
     box('plain',x,h+.897,z,.546,.087,.659,colour,.154);
-    box('plain',x+.048,h+.44,z+.306,.267,.215,.027,'#e8e6ce',.154);
+    // The four pale cards have a coloured header, not legible text.
+    box('plain',x+.048,h+.474,z+.306,.267,.236,.027,'#e8e6ce',.154);
+    box('plain',x+.049,h+.687,z+.308,.268,.072,.027,j===3?'#396493':'#21705a',.154);
     solid(x,z,.539,.645);
   }
   // Sale board and red entry mat. The small advertising copy is illegible.
@@ -183,4 +185,25 @@ export function funingCourt(e,y){
   for(const [x,z] of [[1136.04,44.5],[1135.93,53.41],[1135.81,63.59]])
     items.push({k:0,x,z,s:1.157});
   return items;
+}
+
+// A shallow yellow crosshatch at the arcade kerb. End clear of the
+// speed table to the east and follow the surveyed slope of road 4.
+export function funingHatch({ground,buf,lin},road,lift){
+  const [x,z]=road.p[6],[X,Z]=road.p[7];
+  const b=buf('white',1146,77),colour=lin('#d6ad47');
+  const p=(a,d)=>{
+    const y=z+(Z-z)*(a-x)/(X-x)-d;
+    return [a,ground(a,y)+lift+.013,y];
+  };
+  function line(a,d,c,D){
+    const s=.035/Math.hypot(c-a,D-d),u=(D-d)*s,v=(a-c)*s;
+    b.quad(p(a+u,d+v),p(c+u,D+v),p(c-u,D-v),p(a-u,d-v),
+      [0,1,0],[[0,0],[1,0],[1,1],[0,1]],colour);
+  }
+  for(let a=1138;a<1154;a++){
+    line(a,4.09,a+1,4.87);
+    line(a,4.87,a+1,4.09);
+    if(a%2===0)for(const d of [4.09,4.87])line(a,d,a+2,d);
+  }
 }

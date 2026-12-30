@@ -8,6 +8,7 @@ import {lakeViews} from '../photo-views.js';
 import {rideStart} from '../ride-starts.js';
 import {lakeFloor,lakePaving} from '../lake-walk.js';
 import {onPier,pierTop} from '../lake-pier.js';
+import {yihuBrickLift} from '../yihu-junction.js';
 import {sailGate} from '../lake-sail-gate.js';
 import {sailApproach,sailFloor,sailPromenade,sailRail,clearSailWalk} from '../lake-sails.js';
 
@@ -72,7 +73,7 @@ test('both graphics levels keep the new deck above the slope with a clipped hedg
   const a=build(false),b=build(true);
   assert.deepEqual(a.solids,b.solids);
   assert.deepEqual(a.posts,b.posts);
-  assert.deepEqual(Object.keys(b.meshes).sort(),['hedge','lakeDownlight','lakeStone','metal','pave']);
+  assert.deepEqual(Object.keys(b.meshes).sort(),['hedge','kerb','lakeDownlight','lakeStone','metal','pave']);
   let triangles=0;
   for(const [key,mesh] of Object.entries(b.meshes)){
     // Keep the previous deck budget separate from the lamp shells
@@ -84,6 +85,13 @@ test('both graphics levels keep the new deck above the slope with a clipped hedg
       assert.ok(Number.isFinite(x+y+z));
       if(key==='hedge'){
         assert.ok(x<379.06||x>388.94);
+        continue;
+      }
+      if(key==='kerb'){
+        const rise=yihuBrickLift(x,z);
+        assert.ok(rise>0);
+        assert.ok(z>865.8&&z<866.4&&Math.abs(x-380.67)<.43);
+        assert.ok(Math.abs(y-W.ground(x,z)-rise-.011)<.0001);
         continue;
       }
       if(mesh.N[4*i+1]<124)continue;
@@ -169,5 +177,6 @@ test('the three caged lights have open internal seams and the slotted grate stay
   assert.equal(cover,40);
   const cost=Object.values(meshes).reduce((n,b)=>n+b.ni/3,0)+12*boxes.length+
     posts.reduce((n,row)=>n+4*row[7],0);
-  assert.equal(cost,1148);
+  assert.equal(meshes.kerb.ni,6);
+  assert.equal(cost,1150);
 });

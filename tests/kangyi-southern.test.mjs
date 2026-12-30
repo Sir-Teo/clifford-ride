@@ -30,9 +30,36 @@ compactKangyi(env,homes.slice(0,3));
 const west=env.walls.length;
 compactKangyi(env,homes.slice(3));
 const edges=env.walls.length;
+// The renderer sends the small pier boxes to a separate detail batch.
+const piers=[];
+env.details={batch:(m,x,z)=>{
+  assert.equal(m,'plain');
+  const faces=[];
+  piers.push({x,z,faces});
+  return {quad:(...args)=>faces.push(args)};
+}};
 southernRail(env);
 const start=env.walls.length;
 easternRail(env);
+
+test('28 piers retain the four upright sides and exposed shoulder without internal caps',()=>{
+  assert.equal(piers.length,28);
+  for(const {x,z,faces} of piers){
+    assert.equal(faces.length,9);
+    const y=boxes.find(q=>q[1]===x&&q[3]===z&&q[4]===.407)[2]-1.609;
+    for(const [i,[a,b,c,d,n]] of faces.entries()){
+      const r=i<5?.1945:.157;
+      for(const [u,h,v] of [a,b,c,d]){
+        within(u,v);
+        assert.ok(Math.abs(Math.abs(u-x)-r)<1e-6&&Math.abs(Math.abs(v-z)-r)<1e-6);
+        assert.ok(Math.abs(h-y-(i<5?.319:1.667))<1e-6||
+          (i!==4&&Math.abs(h-y-(i<5?-.929:.265))<1e-6));
+      }
+      if(i===4)assert.deepEqual(n,[0,1,0]);
+      else assert.ok(n[1]===0&&(a[0]-x)*n[0]+(a[2]-z)*n[2]>0);
+    }
+  }
+});
 
 test('Both sets of stepped footprints along 康怡一街 receive the paired south stacks',()=>{
   assert.deepEqual(D.buildings.flatMap(b=>diewuSite(b)?.firstRow??[]),[950,951,952,953,954,955]);

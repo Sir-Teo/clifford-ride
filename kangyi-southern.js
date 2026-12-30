@@ -101,11 +101,26 @@ export function southernRail(W){
 // Both court boundaries share the same post profile. In the western
 // court the drive supplies the first pier. In the east the final post
 // already belongs to the fence on the avenue.
-export function southernPanels({box,buf,ground,walls},posts,east=false){
+export function southernPanels(W,posts,east=false){
+  const {box,buf,ground,walls}=W;
   const cream='#e4e3d6',stone='#c8c3b4';
   function pier(x,y,z){
-    box('plain',x,y-.929,z,.389,1.248,.389,stone);
-    box('plain',x,y+.265,z,.314,1.402,.314,cream);
+    // Retain the shoulder of the wider foot. Both ends of the shaft
+    // are enclosed by other parts of the same detail batch.
+    const B=W.details?.batch('plain',x,z,W.Buf)??buf('plain',x,z);
+    for(const [r,a,b,c] of [[.1945,-.929,.319,stone],[.157,.265,1.667,cream]]){
+      const tint=W.lin(c),u=2*r/3,v=(b-a)/3;
+      const uv=[[0,0],[u,0],[u,v],[0,v]];
+      for(const [i,j] of [[1,0],[-1,0],[0,1],[0,-1]]){
+        const p=(s,d)=>[x+r*i+j*s,y+d,z+r*j-i*s];
+        B.quad(p(-r,a),p(r,a),p(r,b),p(-r,b),[i,0,j],uv,tint);
+      }
+      if(c===stone){
+        const Y=y+b;
+        B.quad([x-r,Y,z+r],[x+r,Y,z+r],[x+r,Y,z-r],[x-r,Y,z-r],[0,1,0],
+          [[0,0],[u,0],[u,u],[0,u]],tint);
+      }
+    }
     box('plain',x,y+1.609,z,.407,.096,.407,stone);
     box('plain',x,y+1.707,z,.456,.084,.456,cream);
     box('metal',x,y+1.791,z,.395,.048,.395,'#635f55');

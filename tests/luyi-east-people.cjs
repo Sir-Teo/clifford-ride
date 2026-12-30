@@ -7,8 +7,8 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
     const {roads,at}=await import('./world.js');
     const {life,blocked,clearFoot,R,render}=ride;
     const {positionOnPath}=await import('./campus-life.js');
-    const visitors=life.estate.filter(o=>['martLink','qianse','palmWalk'].includes(o.path.area));
-    if(visitors.length!==4)throw Error('Missing garden visitors');
+    const visitors=life.estate.filter(o=>['martLink','qianse','palmWalk','funingArcade'].includes(o.path.area));
+    if(visitors.length!==5)throw Error('Missing garden visitors');
     for(const {path} of visitors)for(let t=0;t<2*path.half/path.speed;t+=.05){
       const {x,z,h}=positionOnPath(path,t,{});
       for(const d of [-path.dodge,0,path.dodge]){
@@ -19,7 +19,7 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
     const pair=life.estate.filter(o=>o.path.area==='palmTalk');
     if(pair.length!==2||pair.some(({path:{x,z}})=>blocked(x,z)||!clearFoot(x,z,.32)))throw Error('Palm garden pair');
     const people=life.people.splice(0),results=[];
-    for(const [r,steps,end] of [[roads[580],9640,681],[roads[4],13500,951]])
+    for(const [r,steps,end] of [[roads[580],9640,681],[roads[4],20000,1406]])
     for(const side of [-1,1])for(const dir of [1,-1])for(const chat of [false,true]){
       const group=chat?people.slice(0,2):[people[3]];
       life.people.splice(0,life.people.length,...group);
