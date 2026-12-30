@@ -7,6 +7,8 @@ const bands=[[0,1.08,'#897058'],[1.08,1.31,'#b59879'],[1.31,3.66,'#ddc5a4'],
 // the shared path beside the last pair of broad wings.
 const lanes=[
   [372.4,149.4,377.25,151.52],[377.25,148.32,394.98,152.83],
+  // Shared parking apron between the alley and the brick return.
+  [373.06,151.52,377.25,168.84],
   [377.25,152.83,383.13,168.84],[390.08,152.83,394.98,168.84],
   [377.25,168.84,394.98,173.31]
 ];
@@ -58,7 +60,7 @@ export function drawEastCourt({buf,ground},lin){
   const stone=lin('#c2b7a6'),brick=lin('#b98370');
   for(const [l,n,r,s] of lanes){
     const B=buf('pave',l,n);
-    const nx=Math.ceil((r-l)/1.65),nz=Math.ceil((s-n)/1.65);
+    const nx=Math.ceil((r-l)/2.05),nz=Math.ceil((s-n)/2.05);
     const p=(i,j)=>{
       const x=l+i*(r-l)/nx,z=n+j*(s-n)/nz;
       return [x,ground(x,z)+.092,z];

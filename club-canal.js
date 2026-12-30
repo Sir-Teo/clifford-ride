@@ -103,8 +103,24 @@ function lanterns(s){
   `);
 }
 
+export function poolBeam(env,mat,a,b,w,c){
+  const u=new Vector3(...a),v=new Vector3(...b);
+  if(!env.compact)return env.beam(mat,u,v,w,w,c);
+  // Keep the curl's silhouette in the east elevation. A second
+  // ribbon gives the rail depth when looking along it or down on it.
+  const axis=v.clone().sub(u).normalize();
+  const flat=axis.clone().cross(Math.abs(axis.x)>.99?new Vector3(0,1,0):new Vector3(1,0,0)).normalize();
+  const metal=env.buf(mat,a[0],a[2]);
+  for(const d of [flat,flat.clone().cross(axis)]){
+    const n=d.clone().cross(axis);
+    const edge=(p,s)=>p.clone().addScaledVector(d,s*w*.5).toArray();
+    metal.quad(edge(u,-1),edge(u,1),edge(v,1),edge(v,-1),n.toArray(),
+      [[0,0],[1,0],[1,1],[0,1]],env.lin(c));
+  }
+}
+
 export function canalBank(env,{canal,expanded,strip,surface}){
-  const {mats,night,beam,cyl}=env;
+  const {mats,night,cyl}=env;
   const lamps=mats.canalLight=new MeshStandardMaterial({side:DoubleSide,vertexColors:true,emissive:0xffffff,emissiveIntensity:0});
   lamps.onBeforeCompile=lanterns;
   const stone=mats.canalStone=new MeshStandardMaterial({side:DoubleSide,vertexColors:true,
@@ -122,21 +138,7 @@ export function canalBank(env,{canal,expanded,strip,surface}){
   // A separate raised part of the promenade with blue edge lighting.
   const face=expanded(canal,-.018).slice(65,74);
   const back=expanded(canal,2.14).slice(65,74);
-  const line=(a,b,w,c=brass)=>{
-    const u=new Vector3(...a),v=new Vector3(...b);
-    if(!env.compact)return beam('metal',u,v,w,w,c);
-    // Keep the curl's silhouette in the east elevation. A second
-    // ribbon gives the rail depth when looking along it or down on it.
-    const axis=v.clone().sub(u).normalize();
-    const flat=axis.clone().cross(new Vector3(1,0,0)).normalize();
-    const metal=env.buf('metal',a[0],a[2]);
-    for(const d of [flat,flat.clone().cross(axis)]){
-      const n=d.clone().cross(axis);
-      const edge=(p,s)=>p.clone().addScaledVector(d,s*w*.5).toArray();
-      metal.quad(edge(u,-1),edge(u,1),edge(v,1),edge(v,-1),n.toArray(),
-        [[0,0],[1,0],[1,1],[0,1]],env.lin(c));
-    }
-  };
+  const line=(a,b,w,c=brass)=>poolBeam(env,'metal',a,b,w,c);
   const platform=[...face,...back.reverse()];
   surface(env,'canalStone',platform,34.68,'#9d8971');
   strip(env,'canalStone',platform,33.57,34.68,'#dfc9b4');

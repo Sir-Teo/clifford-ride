@@ -10,12 +10,12 @@ const mix=(a,b,t)=>a.map((k,i)=>(1-t)*k+t*b[i]);
 // of the axis through the body. The long direction of the leap is south.
 const point=(s,h,l)=>new Vector3(l,h,-s);
 
-export function clubFrog({buf,lin,mats}){
-  if(mats)mats.clubFrog??=new MeshPhysicalMaterial({
+export function clubFrog({buf,lin,mats,compact}){
+  if(mats&&!compact)mats.clubFrog??=new MeshPhysicalMaterial({
     vertexColors:true,metalness:.09,roughness:.31,clearcoat:.86,clearcoatRoughness:.14,
     envMapIntensity:1.06,side:DoubleSide
   });
-  const mesh=buf(mats?'clubFrog':'metal',764,-830);
+  const mesh=buf(mats&&!compact?'clubFrog':'metal',764,-830);
   const emerald=lin('#078751'),leaf=lin('#149756'),jade=lin('#10a96b'),lime=lin('#9eba4f');
   const belly=lin('#d5d782'),gold=lin('#ffac36'),tangerine=lin('#f3722e'),tips=lin('#ffc156');
   const black=lin('#121e21'),eye=lin('#574818');
@@ -75,17 +75,25 @@ export function clubFrog({buf,lin,mats}){
     [2.74,3.353,.654,.504],[2.98,3.202,.569,.433],[3.27,3.045,.48,.364],
     [3.49,2.923,.358,.292],[3.64,2.837,.223,.199],[3.725,2.805,.11,.091]
   ];
-  const sections=body.map(([s,h,w,r])=>Array.from({length:24},(_,j)=>{
-    const u=j*tau/24,v=Math.sin(u),p=point(s,h+r*v,w*Math.cos(u));
+  const sides=compact?8:24;
+  const profile=compact?[1,4,7,10,12,15].map(i=>body[i]):body;
+  const sections=profile.map(([s,h,w,r])=>Array.from({length:sides},(_,j)=>{
+    const u=j*tau/sides,v=Math.sin(u),p=point(s,h+r*v,w*Math.cos(u));
     const underside=Math.min(1,Math.max(0,-v*3.5-1.75))*Math.max(0,1-s/3.7);
     const c=mix(mix(emerald,jade,.73+.24*v),belly,underside);
     return {p,c};
   }));
-  skin(sections,24,point(-.03,4.19,0),point(3.755,2.8,0));
+  skin(sections,sides,point(-.03,4.19,0),point(3.755,2.8,0));
 
   // Parallel transport of the section axes around bent joints prevents
   // a half-turn in the normal field at the elbow and heel.
   function limb(path,n=10,steps=3){
+    if(compact){
+      n=4;steps=1;
+      // Keep the knees and elbows. Drop intermediate samples on straight runs.
+      const omit={6:[3],8:[1,5],10:[2,4,7],12:[1,3,6,10]}[path.length];
+      if(omit)path=path.filter((_,i)=>!omit.includes(i));
+    }
     const centres=path.map(([s,h,l])=>point(s,h,l));
     const line=new CatmullRomCurve3(centres);
     const count=(path.length-1)*steps;
@@ -109,6 +117,11 @@ export function clubFrog({buf,lin,mats}){
   }
 
   for(const d of [-1,1]){
+    if(compact){
+      oval(point(.392,4.438,.48*d),.26,.292,.34,leaf,6,4);
+      oval(point(.269,4.48,.706*d),.115,.163,.198,black,6,3);
+      continue;
+    }
     // Raised eye ridges, bronze iris, dark horizontal pupil and glint.
     oval(point(.392,4.438,.48*d),.245,.282,.327,leaf,12,8);
     oval(point(.307,4.478,.632*d),.143,.196,.235,eye,12,8);
@@ -149,6 +162,20 @@ export function clubFrog({buf,lin,mats}){
   // scallops back towards the wrist and bows in its own local plane.
   function web(base,ends,r){
     const origin=point(...base),rays=ends.map(p=>point(...p));
+    if(compact){
+      // A splayed fan retains the toe positions and contacts on the turf.
+      for(const p of rays)p.y=Math.max(.01,p.y-r);
+      const normal=rays[0].clone().sub(origin).cross(rays.at(-1).clone().sub(origin)).normalize();
+      const root=vertex(origin,normal,tangerine);
+      let previous=vertex(rays[0],normal,tips);
+      for(let i=1;i<rays.length;i++){
+        const notch=rays[i-1].clone().lerp(rays[i],.5).lerp(origin,.36);
+        const mid=vertex(notch,normal,gold),tip=vertex(rays[i],normal,tips);
+        mesh.tri(root,previous,mid,root,mid,tip);
+        previous=tip;
+      }
+      return;
+    }
     const ray=(i,t)=>origin.clone().lerp(rays[i],t);
     for(const [i,p] of rays.entries()){
       const mid=ray(i,.53);

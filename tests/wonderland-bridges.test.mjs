@@ -199,3 +199,22 @@ test('both switchback runs meet the intermediate landing and the sidewalk turns 
   assert.equal(bridgeApproach(355.17,-582.76),.04);
   assert.equal(bridgeApproach(353,-602),0);
 });
+
+test('south bridge has a level gallery and the lip stops at the head of the flight',()=>{
+  const [,south]=bridges,walk=schoolBridgeWalk(south),deck=south.top+.04;
+  // Boxes run along Z at the school end. Probe both former kerb crossings,
+  // including the point above the first descending tread.
+  function floor(u,z){
+    return Math.max(...boxes.filter(([,x,y,v,w,h,d,,angle])=>angle===-Math.PI/2&&
+      Math.abs(x-u)<d/2&&Math.abs(v-z)<w/2&&y+h<deck+.4).map(([,,y,,,h])=>y+h));
+  }
+  for(let i=0;i<=150;i++){
+    const x=354+i*.05,z=-586.58;
+    assert.ok(Math.abs(floor(x,z)-walk.height(x,z))<1e-6,x);
+  }
+  assert.ok(Math.abs(floor(355.12,-584.76)-deck-.006)<1e-6);
+  assert.ok(Math.abs(floor(355.24,-584.76)-(south.top-(south.top-south.foot)/south.risers))<1e-6);
+  const doors=boxes.filter(([,x,y,z,,,d])=>x>361.7&&x<361.8&&Math.abs(y-deck)<1e-6&&
+    Math.abs(z+586.58)<.49&&d===.052);
+  assert.equal(doors.length,2);
+});

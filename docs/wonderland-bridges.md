@@ -12,6 +12,8 @@ Choose [祈福缤纷世界 · 鸿福路天桥](../index.html#hongfubridge) under
 
 The [walking surface](../wonderland-bridges.js) uses the rise and run of the modelled stairs. Entry from the pavement activates the upper route. Traffic and walkers crossing the same coordinates at street level remain below it. The camera follows the slope and stays below the canopy. The drive control is unavailable on the footbridge.
 
+At the school end, the kerb now stops at the last diagonal. It previously rose 8 cm across the upper turn, and the slab extended 16 cm over the first tread. The level gallery meets the finished deck. From the bridge, an ochre strip picks out the stair edge and a second pair of closed lift doors faces the gallery. The photograph only resolves the exterior enclosure. The strip, upper doors and call button are inferred. The change adds three boxes overall after shortening the panel row, or 36 triangles using existing materials.
+
 The [round trip](../tests/wonderland-bridge-walk.cjs) covered 121.38 m in 492 movement steps on both full Chromium and touch WebKit. The maximum height change was 15.60 cm. In the standalone build both profiles also returned from aerial view over the traffic lanes on each leg with the walker still at the 32.17 m deck elevation. The [geometry checks](../tests/wonderland-bridges.test.mjs) cover both rails, the central divider, tower stop, crown of the stair, door clearance and street-level separation.
 
 ## East to the clubhouse

@@ -27,7 +27,7 @@ async function check(page,quality){
     }
     for(const [a,z,Z] of [[442.7,442.2,441.45],[697.86,697.4,695.85]]){
       if(a>500)ride.hop(123,a,Math.PI/2);
-      go(123,a);inspect(125.8,a-2);
+      go(120.4,a);inspect(124,a-.26);go(123,a);inspect(125.8,a-2);
       go(137,z);go(144,z);go(155,Z);go(164.4,Z);inspect(125,Z);
       go(155,Z);go(144,z);go(137,z);go(123,a);
     }
@@ -38,6 +38,6 @@ async function check(page,quality){
     delete r.photo;
   }
   console.log(quality,result);
-  assert.ok(result.distance>160&&result.step<.19);
+  assert.ok(result.distance>178&&result.distance<179&&result.step<.19);
 }
 require('./drive-fixture.cjs')('bike/123/442.7/1.57',[check]);

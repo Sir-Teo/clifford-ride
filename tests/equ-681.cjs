@@ -22,7 +22,7 @@ require('./drive-fixture.cjs')('bike/397.5/158/0',[async(page,quality)=>{
       throw Error('Stuck '+[b.x,b.z,x,z]);
     }
     for(const [x,z] of [[392,158],[392,150.4],[380,150.4],[372.4,150.4],
-      [372.4,137.6],[372.4,150.4],[380,150.4],[380,171],[392,171],[397.5,171],[397.5,158]])go(x,z);
+      [372.4,137.6],[372.4,159.83],[380,159.83],[380,171],[392,171],[397.5,171],[397.5,158]])go(x,z);
     key.w=key.shift=0;render();
     return {distance,step,gl:R.getContext().getError(),wall:!clearFoot(382.7,148.4,.3)};
   });

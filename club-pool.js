@@ -2,7 +2,7 @@
 // Dimensions of the planting islands and fabric shade are photographic fits.
 import {Vector3,MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
 import {waterCourt,waterTime,surface,strip,laps,upperWalk,lowerWalk,walkTop} from './club-water.js';
-import {canalName,canalWalk} from './club-canal.js';
+import {canalName,canalWalk,poolBeam} from './club-canal.js';
 import {clubCoping} from './club-coping.js';
 import {clubWalk,opening,compactEntrance} from './club-walk.js';
 import {clubFlume} from './club-flume.js';
@@ -11,7 +11,7 @@ import {clubSplash} from './club-splash.js';
 const tau=2*Math.PI,V=(...p)=>new Vector3(...p);
 const cream='#f6f2dd',green='#526c42';
 function shade(env){
-  const {cyl,buf,beam,lin}=env,x=737.7,z=-792.5;
+  const {cyl,buf,lin}=env,x=737.7,z=-792.5;
   const plinth=laps(x,z,7.58,env.compact?24:64);
   surface(env,'plain',plinth,33.39,'#7bbfcc');
   strip(env,'plain',plinth,33.2,33.39,cream);
@@ -20,7 +20,7 @@ function shade(env){
   const b=buf('white',x,z);
   const p=(i,r,h)=>[x+r*Math.cos(i*tau/32),h,z+r*Math.sin(i*tau/32)];
   const levels=[[.33,40.62],[2.6,39.63],[5.4,39.1],[7.52,38.85],[7.52,38.52]];
-  const brace=(a,d,w,c=cream)=>beam('white',V(...a),V(...d),w,w,c);
+  const brace=(a,d,w,c=cream)=>poolBeam(env,'white',a,d,w,c);
   for(let i=0;i<32;i++){
     const t=(i+.5)*tau/32;
     for(let j=0;j<4;j++){
@@ -64,7 +64,7 @@ export function garden(env){
     plant(x,z,2,s*(.6+random()*.43),y,c);
   }
   function island(x,z,r,s,y=33.26){
-    const h=y+.37,n=env.compact?9:32;
+    const h=y+.37,n=env.compact?8:32;
     if(env.compact){
       // A single open skirt and top replace three nested cylinders.
       const edge=laps(x,z,r,n);
@@ -95,7 +95,14 @@ export function garden(env){
   function bed(x,z,X,Z,y,count,w=1.6){
     const L=Math.hypot(X-x,Z-z),yaw=Math.atan2(z-Z,X-x);
     const block=(h,W,H,c)=>box('plain',(x+X)/2,h,(z+Z)/2,L,H,W,c,yaw);
-    block(y-.045,w,.405,'#efe7d3');block(y+.355,w-.19,.033,green);
+    if(env.compact){
+      const dx=Math.sin(yaw)*w/2,dz=Math.cos(yaw)*w/2;
+      const rim=[[x-dx,z-dz],[X-dx,Z-dz],[X+dx,Z+dz],[x+dx,z+dz]];
+      strip(env,'plain',rim,y-.045,y+.38,'#efe7d3');
+      surface(env,'plain',rim,y+.38,green);
+    }else{
+      block(y-.045,w,.405,'#efe7d3');block(y+.355,w-.19,.033,green);
+    }
     for(let j=0;j<count;j++){
       const t=(j+.33+random()*.36)/count;
       plant(x+(X-x)*t,z+(Z-z)*t,1,.41+random()*.45,y+.38,[1.18,1.36,1.1]);

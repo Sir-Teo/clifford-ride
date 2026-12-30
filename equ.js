@@ -7,6 +7,7 @@ import {equGardens,drawTerraceFences} from './equ-gardens.js';
 import {drawEquPaths,equPaths} from './equ-paths.js';
 import {drawEquHedges} from './equ-hedges.js';
 import {equCars} from './equ-parking.js';
+import {eastCourtLift} from './equ-east-court.js';
 import {spatialHash} from './navigation.js';
 
 // Follow the grade under all four wheels. No independent metal edging,
@@ -15,6 +16,7 @@ function paving({buf,ground,lin},cars){
   const tint=lin('#aaa69b'),index=spatialHash(6);
   for(const car of cars){
     const {x,z,s}=car,c=Math.cos(s),t=Math.sin(s);
+    if(eastCourtLift(x,z))continue; // The 681 pair shares a continuous paved court.
     const B=buf('pave',x,z);
     const point=(u,v)=>{
       const X=x+c*u+t*v,Z=z-t*u+c*v;

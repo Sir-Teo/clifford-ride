@@ -2,6 +2,14 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## Bridge landing, canal roof and western footways
+
+* On the [south bridge](wonderland-bridges.md) the covered gallery is now level with the deck. The stair slab stops at the first descending tread. The upper lift doors and threshold markings are inferred.
+* Above the [canal promenade](club-canal-lights.md#metro-canopy-on-the-compact-terrace), the frog is visible on the compact canopy. The terrace, water, signs and planting supports together stay below the 7,000 triangle limit.
+* At [court 681](equ-lake-ends.md) the alley now connects across the parking apron to the brick court. At the [湖畔豪庭 passages](lakeview-crosswalks.md#the-plaque-beside-path-719) the entrance signs and post bases follow the adjacent panoramas. No work extended into the commercial parcel beyond the western boundary.
+
+Desktop Chromium and touch WebKit completed the 121.38 m bridge return, the 142.25 m canal walk, the 117 m lake court route and 178.67 m through the two western passages. The packed app and shared code rose by 749 bytes to 3,164,162 bytes gzip. The world file remains 841,318 bytes gzip.
+
 ## People on the pavement, track and promenade
 
 [Three waiting passengers](fuyi-school.md#waiting-on-福怡路), [six walkers on the track](estates-track.md) and [three visitors by the canal](club-canal-lights.md) share existing animated models. These are local groups on the pedestrian side of the road. The walking and driving views and low surveys show them. The high aerial view leaves them out. The track empties at night or in heavy rain.

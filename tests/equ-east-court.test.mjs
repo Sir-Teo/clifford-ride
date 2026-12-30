@@ -53,3 +53,24 @@ test('the roof north of the court leaves room for both walks and all parking',()
     assert.ok(paths.clear(u,v,.24)&&!eastCourtLift(u,v));
   }
 });
+
+test('the two court cars share paving with the apartment walk and the island return',()=>{
+  const sites=W.D.equ.sites,paths=equPaths(sites,W.ground,W.roads);
+  const cars=equCars(sites,W.ground,W.roads,paths).filter(t=>eastCourtLift(t.x,t.z));
+  assert.deepEqual(cars.map(t=>t.z),[156.4,163.27]);
+  for(const {x,z} of cars)for(const a of [-1.2,1.2])for(const b of [-2.6,2.6])
+    assert.equal(eastCourtLift(x+a,z+b),.092);
+  for(let x=372.4;x<380;x+=.04)assert.ok(paths.lift(x,159.83)>.07);
+  const b=new W.Buf();
+  drawEastCourt({ground:W.ground,buf:()=>b},W.lin);
+  assert.ok(b.ni/3<=636);
+  let apron=0;
+  for(let i=0;i<b.ni;i+=3){
+    const t=Array.from(b.I.subarray(i,i+3),j=>b.P.subarray(3*j,3*j+3));
+    if(t[0][0]<370)continue;
+    const [x,y,z]=[0,1,2].map(d=>(t[0][d]+t[1][d]+t[2][d])/3);
+    assert.ok(Math.abs(y-W.ground(x,z)-eastCourtLift(x,z))<.015);
+    if(x>373&&x<377.25&&z>151.52&&z<168.84)apron++;
+  }
+  assert.ok(apron>0);
+});

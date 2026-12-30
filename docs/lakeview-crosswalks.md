@@ -18,3 +18,9 @@ The [倚湖湾 approach](https://map.baidu.com/@12616778.38,2610396.89,19z#panoi
 ## Local checks
 
 Roads 241, 330, 331, 623, 715 and 719 completed all 24 directional runs across both profiles on the first try. Full and compact Chromium and 390 × 844 WebKit walked both entrances in both directions and the length of 330 and 623. Peak height change was 5.1 cm. The [tests](../tests/lakeview-crosswalks.test.mjs) check kerb gaps, post offsets and hedge setbacks. The module adds about 1.2 kB compressed. Thirty-one boxes, 31 cylinders and 140 flat sign triangles use existing materials. Compact views retained 663 and 626 draw calls respectively.
+
+## The plaque beside path 719
+
+[Look east from the kerb](../index.html#survey/120.4/697.86/86/-6/68/1.58). The [left panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705030934583999B&from=PC) from 3 May 2017 shows a green plaque with a pale edge and yellow corners on the tall hedge. The dog sign has a slash running down to the right. The [adjacent panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030934583999B&from=PC) shows dark rectangular feet on the steel posts. The plaque stays blank because its lettering is unreadable. Its 46 cm width, height above the hedge step and the same foot plates at 715 are estimates.
+
+The sign paint now uses flat faces. Four rectangular foot plates replace the round collars. The two entrances together use 29 boxes, 27 cylinders and 160 flat triangles. That totals 1,360 triangles, down from 1,492, with no new textures. [Both arch walks](../tests/hupan-arches.cjs) now include the kerb approaches, covering 178.67 m in total with a peak step of 11.54 cm in desktop Chromium and touch WebKit.

@@ -70,8 +70,10 @@ export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob,b
     // White Warren truss with the exposed walkway between the side frames.
     // The relief on the slab edge is raised, keeping the underside clear.
     const rim=east?2.02:2.24;
-    block(L/2,y-.35,0,L+.2,.7,2*rim+.18,stone,'plain');
-    block(L/2,top,0,L,.04,2*rim-.16,'#b9b2a3','plain');
+    // The slab ends flush with the top riser at the school return.
+    const trim=east?0:rim+.09-schoolEnd.west;
+    block(L/2,y-.35,trim/2,L+.2,.7,2*rim+.18-trim,stone,'plain');
+    block(L/2,top,0,L,.04,east?2*rim-.16:2*schoolEnd.west,'#b9b2a3','plain');
     block(L/2,roof,0,L,.13,2*rim+.3,'#a59b8b');
     for(const s of east?[0,L]:[0]){
       const inward=s===0?1:-1;
@@ -98,19 +100,21 @@ export function buildWonderlandBridges(tops,{ground,box,beam,V,solid,sign,blob,b
       solid(x,z,1.17,1.41,angle);
     }
 
-    const n=Math.round(L/1.53);
     for(const side of [-1,1]){
       const rail=side*(rim-.26),edge=side*rim;
-      block(L/2,y-.34,edge,L,.78,.28,east?'#a88b74':'#aa9f8b');
+      // End the kerb and facing panels with the truss. Continuing them
+      // past the opening put an 8 cm ridge across both upper paths.
+      const a=0,b=!east&&side<0?L+schoolEnd.front:L;
+      const n=Math.round(b/1.53);
+      block(b/2,y-.34,edge,b,.78,.28,east?'#a88b74':'#aa9f8b');
       for(let i=0;i<n;i++)
-        block(L*(i+.5)/n,y-.315,side*(rim+.14),L/n-.03,.71,.082,east?'#dbc09f':'#d2c1a8','plain');
-      block(L/2,y-.33,side*(rim+.18),L,.085,.048,'#ad977a');
-      block(L/2,y+.39,edge,L,.08,.46,east?'#c6af94':'#d8c8ad');
+        block(b*(i+.5)/n,y-.315,side*(rim+.14),b/n-.03,.71,.082,east?'#dbc09f':'#d2c1a8','plain');
+      block(b/2,y-.33,side*(rim+.18),b,.085,.048,'#ad977a');
+      block(b/2,y+.39,edge,b,.08,.46,east?'#c6af94':'#d8c8ad');
       block(L/2,roof-.34,edge,L,.42,.46,east?'#bf6c62':'#e7d8bc');
       block(L/2,roof+.06,edge,L,.115,.54,white);
       block(L/2,roof-.38,edge,L,.05,.49,east?'#a33c4a':'#ac9b83');
 
-      const a=0,b=!east&&side<0?L+schoolEnd.front:L;
       const posts=Math.ceil((b-a)/2);
       for(let i=0;i<=posts;i++)block(a+(b-a)*i/posts,top,rail,.054,1.21,.07,steel);
       for(const h of [.36,.77,1.18])block((a+b)/2,top+h,rail,b-a,.066,.07,steel);
@@ -357,7 +361,15 @@ function schoolLanding({point,length:L,top,roof,foot,risers,tread},block,pt,beam
   }
   place(mid,roof-.31,front-.057,east-west+.22,.38,.17,white);
   place(mid,roof-.31,back+.057,east-west+.22,.38,.17,white);
-  place((west+landing)/2,top-.32,front+.74,landing-west,.32,1.48,stone,'plain');
+  // Match the finished deck at the turn. The ochre strip follows the
+  // exposed stair edge only, leaving the level gallery unmarked.
+  place((west+landing)/2,top-.32,front+.74,landing-west,.36,1.48,'#b9b2a3','plain');
+  place(west-.055,top+.04,first,.11,.006,width,'#ce963d');
+  const door=front+.76;
+  place(landing-.11,top,door,.055,2.48,1.34,dark);
+  for(const side of [-1,1])
+    place(landing-.15,top+.04,door+side*.242,.052,2.23,.47,'#91a4a3');
+  place(landing-.153,top+1.14,door+.568,.046,.097,.082,white);
   for(const u of [west+.12,turn+.17,landing-.12]){
     for(const t of [front+.1,back-.1]){
       const base=ground(...point(L+t,-u))-.13;

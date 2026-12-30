@@ -235,6 +235,7 @@ export function compactEntrance(env){
   panel('clubGlass',[761.33,top,-835.67],[766.67,top,-835.67],[767.04,42.32,-835.67],
     [760.96,42.32,-835.67],[0,0,-1],'#9ed8ce');
   metroSigns(env);
+  clubFrog(env);
 }
 
 // Two small groups of cream octagons on the north-east apron appear in
