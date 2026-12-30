@@ -30,6 +30,28 @@ export function rowDoors(s,ground){
   return courses(s,ground).map(({u,v,base})=>({u,v,base}));
 }
 
+// Three top-hung lights and the pale head visible over the stair slot.
+// Open sashes reuse the transom as their dark bottom rail. The vertical
+// plaster returns back onto the stair wall, so the rear face is hidden.
+export function stairSlot(quad,depth,H){
+  const panel=(l,r,y,Y,v,V,col)=>quad([[l,y,v],[r,y,v],[r,Y,V],[l,Y,V]],col);
+  const pitch=(H-3.25)/10;
+  for(let j=0;j<10;j++){
+    const y=3.06+j*pitch,open=j%3===1,v=depth+(open?.365:.063);
+    panel(-.24,.24,y,y+.052,v,v,iron);
+    if(open)panel(-.208,.208,y+.052,y+pitch, v,depth+.06,'#9daeb1');
+  }
+  panel(-.31,.31,H-.21,H-.074,depth+.102,depth+.102,sand);
+  for(const d of hands){
+    const x=d*.64;
+    panel(x-.046,x+.046,2.94,H,depth+.11,depth+.11,white);
+    for(const k of hands){
+      const u=x+k*.046,a=depth+(k>0?.11:0),b=depth+(k>0?0:.11);
+      quad([[u,2.94,a],[u,2.94,b],[u,H,b],[u,H,a]],white);
+    }
+  }
+}
+
 function build(env,s,rows,i){
   const {base,x,foot,u}=rows[i],w=s.w/s.n,a=w/2,b=s.d/2,villa=s.k==='V';
   const door=u-x,core=villa ? .87:1.1,top=level*s.floors,deck=top-level;
@@ -187,13 +209,9 @@ function build(env,s,rows,i){
     const slot=glazedVerge(s),H=crown-3.26;
     if(slot){
       window(door,3.03,tower,.48,H,1,id(1,4));
-      for(let j=0;j<10;j++){
-        const y=3.07+j*H/10;
-        strip(-.24,.24,tower+.041,y,y+.053,iron,'metal');
-        if(j%3===1)panel([[-.21,y,tower+.22],[.21,y,tower+.22],[.21,y+.69,tower+.049],[-.21,y+.69,tower+.049]],'#646866','metal');
-      }
+      stairSlot((p,c)=>panel(p,c,'plain'),tower,crown-.12);
     }else for(let j=0;j<6;j++)window(0,3.19+j*level/2,tower,.69,.79,1,id(1,j));
-    for(const d of hands)block(d*.637,2.91,tower+.031,.071,crown-3.02,.065,white);
+    if(!slot)for(const d of hands)block(d*.637,2.91,tower+.031,.071,crown-3.02,.065,white);
     strip(r,l,upper,top,crown,sand);
   }
   flat(l,r,villa?front:upper,tower,crown,sand);

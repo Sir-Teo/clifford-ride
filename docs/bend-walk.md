@@ -53,8 +53,8 @@ All four use shared road edges. Pedestrians move inward beside parked vehicles a
 ## Verification
 
 * The [player walk](../tests/luyi-ring-walk.cjs) follows the outside of each ring and crosses both side roads on their zebra markings. Both browsers completed 396.08 m at the palm ring and 257.13 m at the gate and 1,471.46 m from 绿怡一街 via both lake streets to 蝶舞十街 without changing scenes or reporting WebGL errors.
-* The [moving check](../tests/bend-walk.cjs) completed 448 through trips at 0.96 and 1.45 m/s, plus all 176 turns, including the [western rows](lane498-walk.md#sixteen-streets-south-of-蝶舞十街), in both directions at 1.3 m/s. Each browser completed 1,671,730 updates on the successful trips. A walker choosing a different branch triggers a retry. Every step checks collision, 32 cm clearance and the 10 cm movement cap with 1 mm tolerance.
-* The [station sweep](../tests/luyi-east-people.cjs) checks both directions, solo walkers and pairs. Its 139 roads include six rings and the west bend. Desktop Chromium and mobile WebKit each passed 7,636,350 sampled positions.
+* The [moving check](../tests/bend-walk.cjs) completed 576 through trips at 0.96 and 1.45 m/s, plus all 218 turns, including the [western rows](lane498-walk.md#sixteen-streets-south-of-蝶舞十街), in both directions at 1.3 m/s. Each browser completed 1,953,422 updates on the successful trips. A walker choosing a different branch triggers a retry. Every step checks collision, 32 cm clearance and the 10 cm movement cap with 1 mm tolerance.
+* The [station sweep](../tests/luyi-east-people.cjs) checks both directions, solo walkers and pairs. Its 150 roads include six rings and the west bend. Desktop Chromium and mobile WebKit each passed 7,961,706 sampled positions.
 * Both profiles walked 63.8 m to the [palm belt and back](../tests/estate-circle.cjs), completed a driving lap and drove away from [five bays](../tests/avenue-circle-drive.cjs). These paths reuse existing surfaces and pedestrian rigs.
 
 ## Opposite ends of the four residential lanes
@@ -132,3 +132,19 @@ The [street plan](hujing-evidence.md), [aerial comparisons](hujing-openings.md) 
 * The north line cleared a 39 cm radius every 10 cm, including probes 45 cm ahead and behind. On 十九街 the south line intersected eleven obstacles at that offset. The moving checks exercise all 42 new turns in both directions, with the same 10 cm movement cap as the older loops.
 * The [player route](../tests/lake-rows-walk.cjs) starts on 湖景路, walks along 一街 and returns to the avenue via alternate side streets. It finishes on the approach to the roundabout. Both browsers covered 5,510.30 m in 33,495 steps. The largest height change was 10.91 cm. Both kept the same player and returned zero GL errors.
 * [Turn selection](../bend-walk.js) sorts each side by direction once. On long lists a binary search skips the earlier part of the route. The short scan ends at the first turn beyond the step. The [junction test](../tests/court-walk.test.mjs) checks for premature turns, repeat turns and extra calls to the random generator. In a local Node comparison of 500,000 decreasing-station steps per road with the same connections and no turns accepted, median times over nine runs fell from 27.06 to 10.29 ms on 17 and 28.46 to 8.90 ms on 622. This measures the lookup alone. Browser frame rates also depend on the scene.
+
+## E区 and 翠湖居
+
+The [May 2017 gates](cuihu-gates.md) and [terrace openings](equ-lake-ends.md) anchor the approaches. The road numbers and station distances are local to the game. The [district survey](equ-evidence.md) describes the naming overlap. In particular the two stretches called 翠湖二十五路 are staggered. Roads 651 and 677 meet 学院路 at about 900 m and 887 m respectively.
+
+| Approach | New turns | Walking line |
+| --- | ---: | --- |
+| 湖景径 and the lane behind the east court | 14 | Keep to the edge facing the entrances. At the ends of 681 and 682, reach the corner before turning back. |
+| 学院路 | 22 | Use the near pavement on both approaches to 二十路 through 二十三路. Leave the road crossing to the existing zebra logic. |
+| Roundel and eastern return | 6 | Reach 674 from 二十五路 and 二十六路. The far end of 二十六路 turns onto 673. |
+
+The [station table](../court-walk.js) fits both edges at offsets of 2.15 or 2.60 m. These are clearance estimates. The two vehicle directions share the same road record through each junction, so a single end destination could send a walker across the carriageway. The [turn lookup](../bend-walk.js) now distinguishes the halves and accepts only a turn reached on the current step. New walkers start within the 16 clear stretches. At 福荫路 the walkers on 二十六路 still turn back on their own side pending checks on the connecting pavement.
+
+The [approach test](../tests/court-walk.test.mjs) follows both edges and both directions for all 16 stretches with optional turns suppressed. It checks for jumps and unintended crossings. The [moving test](../tests/bend-walk.cjs) also checks every optional turn in both directions. The initial run missed the four corners at the ends of 681 and 682 because the return limits fell about 5 cm short. The limits now coincide with the corner stations.
+
+The [player walk](../tests/cuihu-rows-walk.cjs) follows the gates and both terrace ends, crosses 学院路 at the existing zebra at 468.5 m, passes the roundel on both sides and uses the southern 福荫路 zebra to reach 673. Chromium and touch WebKit completed 3,179.80 m with the same player and no GL errors. The largest step was 13.06 cm. The separate [parking test](../tests/equ-gate-drive.cjs) cleared both parked cars flanking the 福荫路 gate in both profiles.

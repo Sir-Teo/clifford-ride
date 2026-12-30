@@ -1022,8 +1022,13 @@ At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obs
 * [Forty-two walking turns](bend-walk.md#湖景居-from-一街-to-二十三街) connect twenty terrace streets and the two southern corners of 一街. The player covered 5,510.30 m in one continuous walk per browser. The [five groves and two courts](hujing-openings.md#the-two-pale-rims) also passed the 3,917.18 m round trip. The seven [parking departures](../tests/avenue-aisle-drive.cjs) along the avenue and at the fountain passed in both profiles.
 * The court surfaces saved 744 triangles in the full view and 48 in compact. The [十五街 hedge and awning](hujing-fifteen.md#hedge-at-the-return) and [二十六街 shelter](hujing-shop.md#shelter-end-frame-and-central-notice) each saved 16 triangles of geometry. The packed app grew by 1,063 bytes under gzip level 9 from 9716050. The 139-road sweep checked 7,636,350 positions per browser.
 
-## Next checks at 湖景径 and 翠湖
+## 湖景径 and 翠湖居
 
-Both sides of 651, 675, 676, 678, 679 and 680 cleared a 2.15 m offset. Both sides of 677, 681 and 682 cleared 2.60 m. The two browser profiles agreed using the same 39 cm probe and 10 cm intervals as at 湖景居. The positive side of 豪景西路 (10) cleared 2.60 m. The negative side still has an obstruction from 17.4 to 23.9 m at a 1.70 m offset.
+* [Forty-two turns](bend-walk.md#e区-and-翠湖居) now join the footways of 学院路, both terrace ends and the lanes by the roundel. The 3,179.80 m player test uses existing zebras across 学院路 and 福荫路. The moving check covers all 42 turns in both directions. The 150-road sweep checked 7,961,706 positions per browser.
+* Compare the [portable posts at 21–23](cuihu-gates.md#portable-posts-at-the-east-gates), [rising gate leaves on 22](equ-belts.md#the-rising-leaves-at-翠湖二十二路) and [opening windows above the W4 stair](equ-evidence.md#opening-lights-on-the-w4-stair). The post view saved 148 triangles on desktop and 124 on compact. The gate leaves saved 12 and each stair saved 10. The packed app grew 1,214 bytes under gzip level 9 from d8494ac.
 
-The first model fit suggests 14 possible turns at the [terrace ends on 681 and 682](equ-lake-ends.md) and 22 on [学院路](cuihu-gates.md). Four streets continue through 学院路. An approach on either side needs its own turn before reaching the carriageway. Check the walk through each gate and the existing crossings before adding routes. The two arms of 翠湖二十五路 (651 and 677) meet 学院路 at different stations.
+## Next checks at 福荫路 and 福华路
+
+* The first projection in game coordinates found 50 candidate turns on 9 and 62 on 230 using existing sidewalk offsets. These include both approaches where the street crosses the avenue. Survey the actual walking tracks before enabling them. Some streets carry parking on alternating sides and some continue through both avenues.
+* Start where 二十五路 and 二十六路 meet 福荫路. With the current offsets the west-side turning stations are 70.13 and 75.325 m for 677 and 37.875 and 42.18 m for 678. The east-side candidates on 678 are 37.825 and 42.12 m. Check the parking kink and retain the zebra near the south end.
+* On 豪景西路 (10) the positive side cleared 2.60 m. The negative side still has an obstruction from 17.4 to 23.9 m at a 1.70 m offset.

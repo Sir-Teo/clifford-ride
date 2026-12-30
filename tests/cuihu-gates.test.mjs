@@ -94,3 +94,31 @@ test('the smoothed bus lines clear the parked vehicles and the delivery van mirr
     }
   }
 });
+
+test('the six portable gate posts use contiguous open bands and one closed top',()=>{
+  const bands=[],weights=[],caps=[];
+  cuihuGates({...W,buf:()=>new W.Buf(),solid:noop,sign:noop,at:(...p)=>p,
+    box:(m,x,y,z,w)=>{if(x===245.76)weights.push([z,w])},
+    cyl:(m,x,y,z)=>{if(x===245.76)caps.push([z,y])},
+    put:(m,g,[x,y,z],color,small)=>{
+      if(x!==245.76)return;
+      assert.ok(small&&g.parameters.openEnded);
+      assert.equal(g.index.count,48);
+      bands.push([z,y,g.parameters.height,color]);
+    }});
+  assert.equal(caps.length,6);
+  assert.equal(bands.length,22);
+  for(const [z,top] of caps){
+    const rods=bands.filter(b=>b[0]===z);
+    assert.equal(rods.length,z>250?3:4);
+    assert.deepEqual(weights.filter(b=>b[0]===z).map(b=>b[1]),z<200?[.327]:[.327,.329]);
+    let y=ground(245.76,z)+.13+.109;
+    for(const [i,[,mid,h,color]] of rods.entries()){
+      assert.ok(Math.abs(mid-h/2-y)<1e-6);
+      assert.equal(color,i%2?'#252826':'#e2ae39');
+      y+=h;
+    }
+    assert.ok(Math.abs(top-y)<1e-6);
+    assert.ok(solids.some(([x,Z,w,d])=>x===245.76&&Z===z&&w===.33&&d===.33));
+  }
+});

@@ -58,10 +58,19 @@ function ironwork(W,x,z,X,Z,leaf){
   W.solid(w,v,n,.17,r);
 }
 
-function bollard(W,x,z){
-  const y=W.ground(x,z)+.13;
-  W.box('metal',x,y-.018,z,.327,.089,.327,iron);
-  for(let j=0;j<5;j++)W.cyl('metal',x,y+.071+j*.145,z,.045,.145,j%2?gold:iron,8);
+// The portable weights on 21 have bare faces. On 22 and 23 a
+// fading yellow band wraps the weight. Keep the band ends uncapped
+// inside the post and close only the exposed top.
+function bollard(W,x,z,i){
+  const y=W.ground(x,z)+.13,paint=i===1?'#787367':'#45413a';
+  W.box('metal',x,y-.018,z,.327,.127,.327,paint);
+  if(i!==1)W.box('metal',x,y-.016,z,.329,.127,.104,'#b89341');
+  const h=i===3?.193:.164;
+  for(let j=0;j<(i===3?3:4);j++){
+    const rod=new CylinderGeometry(.045,.045,h,8,1,true);
+    W.put('metal',rod,W.at(x,y+.109+(j+.5)*h,z),j%2?iron:gold,true);
+  }
+  W.cyl('metal',x,y+.109+(i===3?3:4)*h,z,.049,.028,i===3?'#a49465':iron,8);
   W.solid(x,z,.33,.33);
 }
 
@@ -74,7 +83,7 @@ function gates(W,z,i){
     pier(W,x,u);
     ironwork(W,x,u,x+2.905,u-s*.124,true);
     ironwork(W,x,u,x,z+s*7.98,false);
-    if(i)bollard(W,245.76,z+s*2.727);
+    if(i)bollard(W,245.76,z+s*2.727,i);
     if(i===2)post(W,246.035,z+s*4.185,-1,false);
     if(i===3&&s<0)post(W,246.039,z-4.134,-1,true);
     post(W,230.819,z+s*3.722,1,i%2===0);

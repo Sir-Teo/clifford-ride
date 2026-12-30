@@ -1,7 +1,7 @@
 // Narrow shared stairs and projecting balconies on E区. Only the
 // walk-ups use this elevation. Each stair keeps its own street level.
 import {equPoint} from './equ-site.js';
-import {rowDoors} from './equ-row.js';
+import {rowDoors,stairSlot} from './equ-row.js';
 import {glazedVerge,drawTerraceFences} from './equ-gardens.js';
 
 const uv=[[0,0],[1,0],[1,1],[0,1]];
@@ -55,12 +55,13 @@ export function compactEquStairs(env,s){
     if(glazedVerge(s)){
       panel(-.28,.28,3.03,h-.42,-.237,frame);
       panel(-.234,.234,3.073,h-.47,-.216,'#718087',glass,[[0,0],[1,0],[1,4],[0,4]]);
-      for(let j=0;j<10;j++){
-        const y=3.02+(h-3.47)*j/10;
-        panel(-.24,.24,y,y+.065,-.202,frame);
-        if(j%3===1)B.quad(P(-.217,y,-.044),P(.217,y,-.044),P(.217,y+.76,-.199),P(-.217,y+.76,-.199),
-          n,uv,lin('#495355'));
-      }
+      stairSlot((p,col)=>{
+        const [A,C,,D]=p;
+        const dx=C[0]-A[0],dz=C[2]-A[2],dy=D[1]-A[1],rise=D[2]-A[2];
+        const X=-dz*dy,Y=-dx*rise,Z=dx*dy,len=Math.hypot(X,Y,Z);
+        if(v<0)p.reverse();
+        B.quad(...p.map(q=>P(...q)),[(c*X-v*t*Z)/len,Y/len,(t*X+v*c*Z)/len],uv,lin(col));
+      },-.261,h-.27);
     }else for(let j=0;j<6;j++){
       const y=3.17+j*level/2;
       panel(-.34,.34,y,y+.81,-.246,frame);
@@ -68,7 +69,7 @@ export function compactEquStairs(env,s){
     }
     for(const d of [-1,1]){
       const w=s.k==='L'?3.17:a-1.21,m=d*(a-.056-w/2);
-      part(d*.65,3.01,-.208,.085,h-3.19,.129,sand);
+      if(!glazedVerge(s))part(d*.65,3.01,-.208,.085,h-3.19,.129,sand);
       for(let j=1;j<=2;j++){
         const y=level*j-.061;
         // Return the parapet to the glazing on both sides, leaving

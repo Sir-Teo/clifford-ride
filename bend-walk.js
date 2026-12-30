@@ -1,4 +1,4 @@
-import {courtTurns,sharedRows} from './court-walk.js';
+import {courtTurns,sharedRows,cuihuRuns} from './court-walk.js';
 import {rowTurns,avenueTurns,ovalTurns,qingyiTurns} from './lane498-walk.js';
 import {pavementProfile} from './pavement-profile.js';
 
@@ -50,7 +50,9 @@ function connect(i,side,links){
     const dir=out*edge*side;
     (dir>0?forward:back).push(link);
     const ends=arms[arm]??=[];
-    ends[(out>0?2:0)+(edge>0?1:0)]={i,d,target,side,dir:-dir};
+    const slot=(out>0?2:0)+(edge>0?1:0);
+    // Keep both the inner junction and the far end of a split street.
+    ends[slot]={i,d,target,side,dir:-dir,other:ends[slot]};
   }
 }
 connect(119,1,palm);
@@ -107,9 +109,23 @@ export function advanceBend(o,step,roads,random){
   }
   // A through street may also turn into another road at either end.
   const ends=arms[i];
-  if(!ends||o.plan)return false;
-  const link=ends[(dir<0?2:0)+(o.side>0?1:0)];
-  if(!link||(next-link.target)*dir<0)return false;
+  if(o.plan)return false;
+  let link=ends?.[(dir<0?2:0)+(o.side>0?1:0)];
+  if(cuihuRuns[i]){
+    // A vehicle centreline can continue through a crossing or past a
+    // terminal kerb. Only take a turn actually reached on this step.
+    const runs=cuihuRuns[i];
+    const split=runs.length===2?(runs[0][1]+runs[1][0])/2:Infinity;
+    const far=o.d>split;
+    while(link&&((link.target>split)!==far||(link.target-o.d)*dir<0))link=link.other;
+    if(!link){
+      const end=runs[far?1:0][dir>0?1:0];
+      if((next-end)*dir<=0)return false;
+      o.dir=-dir;
+      return true;
+    }
+    if((next-link.target)*dir<0)return false;
+  }else if(!link||(next-link.target)*dir<0)return false;
   // The road line of Sixth Street continues across the median. A walker
   // already beyond this turn must not jump back to the gate.
   if(i===78&&dir>0&&o.d>link.target)return false;

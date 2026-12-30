@@ -24,3 +24,9 @@ The four side-road strips use the existing 35 cm rubber profile and 5 cm crown. 
 The exact sizes of the piers, number and positions of palms, signs, bins, returned walls and the parked fleet are estimates. Nineteen cars supplement the existing seven on this stretch, with four scooters and a delivery van. Traffic eases inward along the parked rows to leave 3.38 m between opposing lane centres. The tests follow both bus lines across a range of speeds and frame rates, sample the paths to the apartment entrances and check both wheel tracks on all four strips.
 
 The browser check covered stations 688–893 on 学院路 and the four complete side streets at centre and ±0.69 m. All 60 rides finished on the first attempt across compact and full modes.
+
+## Portable posts at the east gates
+
+[Look through the opening on 23](../index.html#survey/241.65/256.5/109/-9/64/1.72). The 3 May 2017 tiles show [four bands rising from a grey weight on 21](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030931587739B&from=PC), [a worn yellow stripe down the weight on 22](https://mapsv0.bdimg.com/?qt=pdata&pos=4_6&z=5&sid=09004800011705030932070599B&from=PC) and [a shorter stack of yellow, black and yellow on 23](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030932137359B&from=PC). The last view resolves one post clearly. Matching the other post to it, the cap colours, band heights and the depth of the weights are estimates.
+
+The band ends are open where the sections touch. All six footprints remain 33 cm square. At the linked view the frame saved 148 triangles on desktop and 124 on compact, with draw calls unchanged at 576 and 554 respectively. The [gate walk](../tests/cuihu-posts.cjs) covered 23.07 m between the posts and back across the yellow strip. The maximum step was 1.98 cm on Chromium and touch WebKit.

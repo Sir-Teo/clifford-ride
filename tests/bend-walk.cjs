@@ -2,7 +2,7 @@
 const assert=require('node:assert/strict');
 require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
   const trips=await p.evaluate(async()=>{
-    const {courtTurns,sharedRows}=await import('./court-walk.js');
+    const {courtTurns,sharedRows,cuihuRuns}=await import('./court-walk.js');
     const {rowTurns,avenueTurns,ovalTurns,qingyiTurns}=await import('./lane498-walk.js');
     const {roads,at}=await import('./world.js');
     const {life,blocked,clearFoot,render,R}=ride;
@@ -13,6 +13,7 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
     for(const [i,a,b,sides=[-1,1]] of [
       ...rowTurns.map(([,i,,,side])=>[i,4,roads[i].len-(i===494?5.2:5),[side]]),
       [68,5,230],[90,5,131],[77,2,223],[78,3,115],[92,3,45],
+      ...Object.entries(cuihuRuns).flatMap(([i,runs])=>runs.map(([a,b])=>[+i,a+.2,b-.2])),
       ...sharedRows.flatMap(({start,end,side},i)=>[[i,start+.2,end-.2,[side]]]),
       [447,5,106],[574,5,119],[573,3,208],[479,5,49],[617,3,35],[618,4,36],
       [21,4,107,[-1]],[619,2,106,[1]],
@@ -40,7 +41,7 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
         break;
       }
     }
-    // Approach the same 176 corners on foot from both directions.
+    // Approach the same 218 corners on foot from both directions.
     // On the way out, retry when the walker continues round the island.
     for(const [ring,d,arm,t,out,side=1,walk=1] of [
       [6,397,85,718.75,-1,-1],[6,402.12,85,718.77,-1,1],
@@ -66,6 +67,7 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
       [119,162.58,17,707.38,-1],[119,281.83,8,7.9,1],[120,71.03,7,.05,1],[120,109.84,8,616.33,-1]]){
       for(const exit of [false,true]){
         const from=roads[exit?ring:arm],to=roads[exit?arm:ring],dir=exit?out*side*walk:-out;
+        const before=runs.length;
         for(let attempt=0;attempt<120;attempt++){
           Object.assign(o,{r:from,d:((exit?d:t)-dir*9+from.len)%from.len,dir,side:exit?walk:side,sp:1.3,v:1.3,x:null,wall:0,out:0,plan:null,cross:null});
           let joined=false;
@@ -83,6 +85,7 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
           if(o.r!==to||o.dir!==dir*side*walk||Math.abs(o.d-((exit?t:d)+o.dir*8.84+to.len)%to.len)>.1)throw Error('Lost turn '+[ring,arm,exit,o.d]);
           runs.push(275);break;
         }
+        if(runs.length===before)throw Error("No turn "+[ring,d,arm,t,exit]);
       }
     }
     // At the south parking line a moving walker turns back on the
@@ -99,6 +102,6 @@ require('./drive-fixture.cjs')('bike/-1117/335/0',[async(p,q)=>{
     if(R.getContext().getError())throw Error('WebGL');
     return runs;
   });
-  assert.equal(trips.length,800);
+  assert.equal(trips.length,1012);
   console.log(q,trips.length,trips.reduce((a,b)=>a+b,0));
 }],false);

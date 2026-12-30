@@ -25,7 +25,7 @@ test('the gate and paving fit the fence opening with no extra materials',()=>{
     assert.ok(B.P.subarray(0,B.nv*3).every(Number.isFinite));
     assert.ok(B.I.subarray(0,B.ni).every(i=>i<B.nv));
   }
-  assert.ok(tris<=512);
+  assert.ok(tris<=492);
   assert.equal(solids.filter(([,,w])=>w===.84).length,2);
   const {P,nv}=buffers.pave;
   for(let i=0;i<nv*3;i+=3){
@@ -56,7 +56,7 @@ test('the 681 kerb and 福荫路 footway join the gate in both walking direction
 
 test('the worn strip stays flush, and the lid and curved beds stay clear of the gate leaves',()=>{
   const {pave,iron,hedge,rail}=buffers;
-  assert.equal(rail.nv,20);
+  assert.equal(rail.nv,44);
   for(let i=0;i<rail.nv;i++)assert.ok(Math.abs(rail.P[3*i+2]-222.45)>2);
   let bands=0;
   for(let i=0;i<pave.nv*3;i+=12){
@@ -106,5 +106,30 @@ test('the flared approach carries diagonal arrivals between the stone bed edges'
   for(const d of [-1,1])for(let i=0;i<=190;i++){
     const x=408.1+i*.01,z=222.45+d*(1.76+i*.0124/1.99);
     assert.ok(equGateLift(x,z)>.24);
+  }
+});
+
+test('both open iron leaves rise from the stone hinges and divide at the horizontal tie',()=>{
+  const {P,N,nv}=buffers.rail;
+  for(const sign of [-1,1]){
+    const z=222.45+sign*2.051;
+    const stiles=boxes.filter(([m,,,Z,w])=>m==='metal'&&Math.abs(Z-z)<.001&&w===.074)
+      .sort((a,b)=>a[1]-b[1]);
+    assert.equal(stiles.length,2);
+    const [free,hinge]=stiles;
+    assert.ok(Math.abs(free[5]-hinge[5]-.35)<.001);
+    const y=free[2]-.09;
+    let top=0,tie=0;
+    for(let j=0;j<nv;j++){
+      const [X,Y,Z]=P.subarray(j*3,j*3+3);
+      if(Math.abs(Z-z)>.04)continue;
+      if(N[4*j+1]>120){
+        top++;
+        assert.ok(Math.abs(Y-y-(X<406?2:1.65))<.001);
+      }
+      if(Math.abs(Y-y-.94)<.001)tie++;
+    }
+    assert.equal(top,4);
+    assert.equal(tie,8);
   }
 });

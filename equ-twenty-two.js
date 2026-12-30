@@ -141,14 +141,22 @@ export function equGate({ground,solid,box,buf,lin}){
     solid(x,back,.92,d===1?1.72:1.25);
     // Both leaves are swung in towards the apartment lane.
     const Z=z-d*.419,X=x-1.29;
-    for(const h of [.15,1.52])box('metal',X,y+h,Z,1.94,.061,.066,metal);
-    for(const t of [-.94,.94])box('metal',X+t,y+.09,Z,.074,1.57,.074,metal);
-    // The two diagonal runs use the existing double-sided rail sheet.
+    // In the two oblique views the free stile rises above the hinge.
+    box('metal',X,y+.15,Z,1.94,.074,.066,metal);
+    for(const t of [-.94,.94])box('metal',X+t,y+.09,Z,.074,t<0?1.92:1.57,.074,metal);
+    const grille=buf('rail',X,Z),ink=lin(metal);
+    // Pinch the lattice at the waist, then fan out above the crossbar.
     for(const s of [-1,1]){
-      const v=Z+s*.011,k=s*.186;
-      const p=[[X-.94,y+.19,v],[X+.94,y+.19,v],[X+.94,y+1.54,v],[X-.94,y+1.54,v]];
-      buf('rail',X,Z).quad(...p,[0,0,1],[[0,0],[.75,0],[.75+k,1],[k,1]],lin(metal));
+      const v=Z+s*.011;
+      const pair=(u,h)=>[X+u,y+h,v];
+      const rib=(l,r,L,R,a,b)=>grille.quad(pair(-.94,l),pair(.94,r),pair(.94,R),pair(-.94,L),
+        [0,0,1],[[a,0],[.875+a,0],[.875+b,1],[b,1]],ink);
+      rib(.19,.19,.94,.94,s*.178,0);
+      rib(.94,.94,2,1.65,0,s*.213);
     }
+    // Use the opaque band of the same double-sided sheet for the top edge.
+    grille.quad([X-.94,y+2,Z-.035],[X-.94,y+2,Z+.035],[X+.94,y+1.65,Z+.035],
+      [X+.94,y+1.65,Z-.035],[.183,.983,0],[[0,.034],[0,.04],[1,.04],[1,.034]],ink);
     solid(X,Z,1.95,.08);
   }
 }

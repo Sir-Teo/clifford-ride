@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
-import {courtTurns,courtWalk} from '../court-walk.js';
+import {courtTurns,courtWalk,cuihuRuns} from '../court-walk.js';
 import {advanceBend} from '../bend-walk.js';
 import {entryLane} from '../qingyi-entry.js';
 import {luyiWestWalk} from '../luyi-west-walk.js';
@@ -13,6 +13,7 @@ import {eastWalk} from '../luyi-east-parking.js';
 import {southAvenueWalk} from '../south-avenue-walk.js';
 import {lakeWestApproach} from '../lake-west-approach.js';
 import {hujingWalk} from '../hujing-walk.js';
+import {academyWalk} from '../academy-footway.js';
 import {rowWalk} from '../lane498-walk.js';
 
 W.setData(data);
@@ -27,7 +28,7 @@ function position(i,d,side){
   const w=side*(i===6?luyiWestWalk(d,side):i===85?rowWalk(i):
     i===67?westApproachWalk(i,d,side):i===7||i===8?northAvenueWalk(i,d):
     i===647?hujingWalk(d,side):i===17?southAvenueWalk(i,d):i===622?lakeWestApproach(d,side):
-    i===580?eastWalk(r,z,side):courtWalk(i,d,side)).offset;
+    i===192?academyWalk(d,side):i===580?eastWalk(r,z,side):courtWalk(i,d,side)).offset;
   return [x-v*w,z+u*w];
 }
 
@@ -42,16 +43,17 @@ for(const i of [68,90,447,574])test('road '+i+' wraps only along its own edge',(
   }
 });
 
-test('all ninety-nine approaches match the actual walking line and preserve crossing plans',()=>{
-  assert.equal(courtTurns.length,99);
-  assert.equal(new Set(courtTurns.map(([i,d])=>i+':'+d)).size,99);
+test('all 141 approaches match the actual walking line and preserve crossing plans',()=>{
+  assert.equal(courtTurns.length,141);
+  assert.equal(new Set(courtTurns.map(([i,d,,,,,side=1])=>[i,d,side].join())).size,141);
   for(const [i,d,j,t,out,edge,side=1] of courtTurns){
     const [x,z]=position(i,d,side),[X,Z]=position(j,t,edge);
     assert.ok(Math.hypot(x-X,z-Z)<.02,[i,j,edge,x-X,z-Z].join());
     assert.ok(W.inside(estate,x,z)&&W.inside(estate,X,Z));
     const dir=out*edge*side;
     const o={r:W.roads[i],side,dir,d:d-dir*.02};
-    for(const copy of [{...o,plan:{}},{...o,side:-side}]){
+    const paired=courtTurns.some(([r,u,,,,,s=1])=>r===i&&u===d&&s===-side);
+    for(const copy of paired?[{...o,plan:{}}]:[{...o,plan:{}},{...o,side:-side}]){
       advanceBend(copy,.05,W.roads,()=>0);
       assert.equal(copy.r.i,i);
     }
@@ -94,4 +96,28 @@ test('the long avenue lists check only turns crossed during this step, in travel
       assert.deepEqual([o.r.i,o.d,attempts],[j,t,1]);
     }
   }
+});
+
+test('each E district approach reaches its own pavement or turns back without crossing a traffic lane',()=>{
+  let runs=0;
+  for(const [id,parts] of Object.entries(cuihuRuns)){
+    const r=W.roads[id];
+    for(const [start,end] of parts)for(const dir of [-1,1])for(const side of [-1,1]){
+      const o={r,side,dir,d:(start+end)/2};
+      const split=parts.length===2?(parts[0][1]+parts[1][0])/2:Infinity;
+      const far=o.d>split;
+      for(let tick=0;tick<3000;tick++){
+        const [x,z]=position(r.i,o.d,o.side);
+        if(!advanceBend(o,.071,W.roads,()=>1))o.d+=o.dir*.071;
+        const [X,Z]=position(o.r.i,o.d,o.side);
+        assert.ok(Math.hypot(x-X,z-Z)<.1,[id,dir,side,o.d].join());
+        if(o.r!==r||o.dir!==dir)break;
+        assert.equal(o.d>split,far);
+        assert.ok(o.d>=0&&o.d<=r.len);
+      }
+      assert.ok(o.r!==r||o.dir!==dir);
+      runs++;
+    }
+  }
+  assert.equal(runs,64);
 });

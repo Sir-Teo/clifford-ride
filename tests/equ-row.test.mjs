@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {layout} from '../equ-plan.js';
-import {equRow,rowDoors} from '../equ-row.js';
+import {equRow,rowDoors,stairSlot} from '../equ-row.js';
 
 W.setData(data);
 const rows=layout().filter(s=>s.side).map((s,index)=>({...s,index,seed:7171+index,
@@ -108,5 +108,24 @@ test('E区 each run remains reproducible independently of the previous run',()=>
   for(const k of ['L','S','B','V']){
     const row=rows.find(s=>s.k===k);
     assert.deepEqual(inspect(row),inspect(row));
+  }
+});
+
+test('glazed stair returns frame three top-hung lights without adding hidden rear faces',()=>{
+  for(const [depth,H] of [[-.261,12.38],[-.305,12.42]]){
+    const faces=[];
+    stairSlot(p=>faces.push(p),depth,H);
+    assert.equal(faces.length,20);
+    const sloped=faces.filter(([a,b,c])=>a[2]>c[2]&&a[0]!==b[0]);
+    assert.equal(sloped.length,3);
+    for(const [a,b,c,d] of sloped){
+      assert.ok(a[1]>3.5&&c[1]<H-.21&&c[1]>a[1]);
+      assert.ok(a[2]-c[2]>.30&&a[2]<=.11);
+      assert.ok(faces.some(([p,q,r])=>near(r[1],a[1])&&near(r[2],a[2])&&p[0]<a[0]&&q[0]>b[0]));
+      assert.ok(near(a[0],d[0])&&near(b[0],c[0]));
+    }
+    const ribs=faces.filter(f=>f.every(p=>Math.abs(p[0])>.5));
+    assert.equal(ribs.length,6);
+    for(const face of ribs)assert.ok(face.some(p=>p[2]>depth+.1));
   }
 });
