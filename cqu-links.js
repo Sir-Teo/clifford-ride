@@ -1,6 +1,7 @@
 // Tiled shortcuts between the middle and east groups of C区. Stations
 // end at the inside of each low kerb. See docs/cqu-links.md.
 import {SphereGeometry} from './lib/three.module.min.js';
+import {cuiyiHydrant} from './cuiyi-east.js';
 import {clippedHedge} from './street-hedge.js';
 
 const links=[
@@ -53,7 +54,7 @@ function walk(W,x,a,b){
   }
 }
 
-function bins({ground,box,solid},x,z,colours){
+function bins({ground,box,solid},x,z,colours,open=1){
   const dark='#262e32',blue='#2555a1';
   const base=ground(x,z)+.123;
   box('plain',x,base-.22,z,1.88,.22,.72,'#aba89d');
@@ -65,7 +66,7 @@ function bins({ground,box,solid},x,z,colours){
     box('white',u,y+.085,z,.505,.715,.549,c);
     for(const sign of [-1,1])box('white',u+sign*.187,y+.142,z,.024,.61,.564,c);
     box('white',u,y+.79,z,.57,.078,.616,c);
-    if(i===2)box('white',u,y+.866,z,.487,.009,.535,'#101a25');
+    if(i>=3-open)box('white',u,y+.866,z,.487,.009,.535,'#101a25');
     else box('white',u,y+.865,z,.343,.031,.15,c);
   }
   solid(x,z,1.8,.62);
@@ -94,6 +95,10 @@ export function cquLinks(W){
   bins(W,520.76,-496.35,'bbb');
   bins(W,516.91,-455.78,'bkb');
   bins(W,521.73,-415.27,'kbb');
+  // 八街, north verge by the end of the row. Two lids stand open.
+  bins(W,533.62,-333.11,'bkb',2);
+  cuiyiHydrant(W,532.08,-333.2,1);
+  clippedHedge(W,()=>534.06,-335.02,-333.69,2.81,.37,[.63,.89,.55]);
   const lamp=new SphereGeometry(.193,8,5);
   for(const [x,z] of [[517.33,-488.32],[520.65,-488.25],[517.38,-457.7],[520.56,-457.61]]){
     const y=ground(x,z);

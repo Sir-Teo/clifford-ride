@@ -14,7 +14,7 @@ import {clearLakePaths} from './lake-path-trees.js';
 import {shoreShrubs} from './lake-shrubs.js';
 import {galleryLift,galleryVerge} from './lake-gallery.js';
 import {southFan,fanLift,fanPlants} from './lake-forecourt.js';
-import {ringEntry,entryRise,moveRingVerge,paveRingEntry} from './lake-ring-entry.js';
+import {fireWalk,ringEntry,entryRise,moveRingVerge,paveRingEntry} from './lake-ring-entry.js';
 import {ringWalk,ringRamp,ringPlants,paveRingWalk} from './lake-ring-walk.js';
 
 const smooth=T.MathUtils.smoothstep;
@@ -41,7 +41,7 @@ function near(x,z,pad){
   }
   return false;
 }
-export const lakePaving=(x,z)=>near(x,z,0)||sailApproach(x,z)||ringWalk(x,z)||ringEntry(x,z)||southFan(x,z)||galleryLift(x,z)>0||westBayLift(x,z)>0||boothStep(x,z);
+export const lakePaving=(x,z)=>near(x,z,0)||sailApproach(x,z)||ringWalk(x,z)||ringEntry(x,z)||fireWalk(x,z)>0||southFan(x,z)||galleryLift(x,z)>0||westBayLift(x,z)>0||boothStep(x,z);
 
 // The original straight footpath is read from the survey, including the
 // bend near the crossing. Leave a flush connection to its eastern edge.
@@ -86,7 +86,7 @@ const grade=(x,z,g,level)=>{
 };
 export function lakeFloor(x,z,ground,level){
   if(boothStep(x,z))return ground(x,z)+.15;
-  const h=galleryLift(x,z)||westBayLift(x,z);
+  const h=fireWalk(x,z)||galleryLift(x,z)||westBayLift(x,z);
   if(h)return ground(x,z)+h;
   if(southFan(x,z))return ground(x,z)+fanLift(z);
   if(ringEntry(x,z,.001))return ground(x,z)+entryRise(z);

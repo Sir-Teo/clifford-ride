@@ -257,7 +257,11 @@ function roomFront(F,limit=Infinity){
     const u=alongX(x);
     projectingBay(F,u-1.28,1.061,1.18,'left');
     projectingBay(F,u+1.28,1.061,1.18,'right');
-    window(u,.79,3.31,2.067,7);
+    // Photo 2 shows a tiled pier and smaller three-tier sashes below
+    // the condensers. Keep the wider transoms on the court elevations.
+    if(north&&x<289){
+      for(const side of [-1,1])window(u+side*.914,.79,1.427,2.067,3);
+    }else window(u,.79,3.31,2.067,7);
     box(u,2.95,.128,3.94,.115,.35,lintel);
     // Thin white sunshades project past the points. The condensers
     // occupy the V-shaped recesses above the saplings in Photo 2.
@@ -267,6 +271,9 @@ function roomFront(F,limit=Infinity){
         if(!north||x>=289||j!==0&&j!==2)return;
         box(u,y+.053,.588,.95,.622,.374,lintel);
         F.cell(u,y+.083,.788,.927,.558,5,'#e9ecea');
+        // The end facing the path shows a dark square intake grid.
+        const intake=facade(F.W,F.t,F.mat,F.plan(u-.48,.414),F.plan(u-.48,.762));
+        intake.cell(.174,y+.09,.002,.316,.547,6,'#dce2dd');
         box(u,y+.009,.412,1.208,.053,.979,sill);
       });
       for(const s of [-1,1])box(u+2.374*s,-.15,.062,.089,H-.118,.131,lintel);

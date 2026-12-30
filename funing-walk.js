@@ -88,3 +88,26 @@ export function cquWalk(i,d,side){
   }
   return line;
 }
+
+// The parallel and angled rows change sides between the D区 courts.
+// Bring both walking lines onto the clear half of the shared lane.
+// Taper through the gaps between rows, leaving room for a passing pair.
+const sideStreets=new Set([174,251,703,259,261,702,701,700,699,258,709,684,263,686,685,683]);
+const inside=lane(-1.04,.04);
+const rows17=[[449,516,-1],[527,650,1],[656,711,-1],[720,739,1]];
+export function terraceWalk(i,d,side){
+  if(!sideStreets.has(i))return;
+  if(i!==258&&i!==709&&i!==683)return shared;
+  if(i===683&&d>146)return;
+  if(i===258){
+    for(const [a,b,s] of rows17){
+      if(s!==side||d<a-6||d>b+6)continue;
+      const t=Math.max(a-d,d-b)/6;
+      return t<=0?inside:lane(inside.offset+t*(shared.offset-inside.offset));
+    }
+  }else if(side>0){
+    const t=(d-(i===709?448:130))/8;
+    if(t>0)return t>=1?inside:lane(shared.offset+t*(inside.offset-shared.offset));
+  }
+  return shared;
+}

@@ -25,3 +25,9 @@ The opening report describes nine planted metal sculptures. The [plaza](../wonde
 Run `node --test tests/wonderland*.test.mjs tests/tower*.test.mjs` for the clearance checks. With the [local server](../README.md) running, `CHROMIUM_PATH=/usr/bin/chromium node tests/buildings.cjs /tmp/wonderland` checks the actual podium mesh, the base and roof of all 24 towers and their balcony batches. It also renders the entrance, roof, bridge and Suites building in isolation. The offline planner test covers the ride from the main gate to the metro.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The linked pictures and plans remain with their publishers.
+
+## Flower lighting on 祈福广场
+
+At the [south edge of the court](../index.html#survey/452/-922/0/20/76/2.3), the nine flowers retain the same estimated profiles, spacing, petal texture and night colours. The metal lights have no texture map, so adjoining segments of each rib now share two corners. The leaves still repeat their texture on every panel and reuse the coordinates at the join. This avoids 11,952 point evaluations across the nine flowers.
+
+The three light batches together use 6,048 source vertices, down from 10,368. A comparison in triangle order matched all positions, normals and colours and the textured petal UVs. The [geometry checks](../tests/wonderland-basin.test.mjs) verify the diagonal and shared edges along every rib. The same view before and after yielded byte-identical captures within each browser, with 304 draws and 855,689 triangles in Chromium and 125 draws and 226,017 triangles in compact WebKit. The [north curve drive](../tests/plaza-curve.cjs) cleared ten parking spaces in each browser.

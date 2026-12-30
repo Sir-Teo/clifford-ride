@@ -861,3 +861,11 @@ Other passes cover [the sports hall palms](academy.md#palms-by-the-south-bend), 
 The [2.64 km walk](fuyin-road.md#terminal-sign-and-the-two-avenues) joins the C区 side streets to both avenues. The [17-road sweep](../tests/luyi-east-people.cjs) now samples both sides of 福荫路 at stations 15.2–949 and 福华路 at 89.4–949. It cleared 1,325,718 positions per browser, including 246,240 more than the northern circuit alone. The estate boundary cuts across the southern end of 福华路. The pedestrian adjustments stop inside that boundary. End approaches outside the sampled ranges and random turns are outside this figure.
 
 Other changes cover [月明轩 boarding](yue-stop.md), the [湖景十二街 verge](lakeview-east.md) and [1,817 arches](bqu-evidence.md#tiled-arch-geometry-in-a区-and-b区). Reusing the crown of each arch in the full model saves 92,667 source vertices and 30,889 triangles. The main script grew by 1,134 gzip bytes from 710e31a.
+
+## Numbered streets through C区, B区 and the eastern courts
+
+[Seventeenth and Eighteenth](cqu-links.md#eighth-street-and-the-cross-estate-walk) join the two avenue walks with the D区 courts. The [pedestrian sweep](../tests/luyi-east-people.cjs) adds 16 streets and 1,491,756 positions to each profile. It covers the shared lanes from Seventh to Eighteenth, then Twentieth to Twenty-third and the inner part of Twenty-fifth. Nineteenth was already covered as 绿怡南路. The test stops at station 144 on Twenty-fifth before the estate boundary and about five metres short of the other street ends.
+
+Before the change the compact test counted 111,360 blocked positions on these additional streets. The combined run cleared all 2,817,474 positions across 33 roads per browser. The sweep advances the walking and conversation rigs along each road in both directions. Random turning and encounters with live traffic are outside the clearance count.
+
+The [倚湖湾 fire passage](lake-ring-bays.md), [dormitory frontage](dorm-walk.md) and [plaza flower sculptures](wonderland-model.md) have separate checks. The main script grew by 2,193 gzip bytes from 668ee49.

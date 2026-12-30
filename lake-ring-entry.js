@@ -22,6 +22,12 @@ export function entryRise(z){
 }
 export function moveRingVerge(items){
   for(const t of items){
+    if(t.k<3&&t.z>914&&fireWalk(t.x,t.z))t.x+=2.1;
+    if(t.k===1&&t.x===277.3&&t.z===877.1)t.x=274.06;
+    if(t.k===2&&t.z===878.2&&t.x>=276.3&&t.x<=282.1){
+      t.z+=1.71+(t.x-276.3)*.86;
+      t.x=t.x<279?276.83:283.28;
+    }
     if(t.k>2||!ringEntry(t.x,t.z,.93))continue;
     if(t.k===1){
       t.x=t.z<860?285.92:t.x<280?271.48:289.34;
@@ -35,6 +41,7 @@ export function moveRingVerge(items){
 }
 
 export function paveRingEntry({buf,lin,ground}){
+  firePaving({buf,lin,ground});
   const tile=lin('#da9d87'),walk=lin('#c9bca6'),edge=lin('#ad9986');
   const row=([z,l,r])=>[l,l+.14,l+(r-l)*.33,l+(r-l)*.67,r-.14,r].map(x=>
     [x,ground(x,z)+entryRise(z)+.011,z]);
@@ -139,6 +146,7 @@ export function ringFurniture(site){
     for(const v of [.796,.851])bar(-w*.395,w*.395,v,v+.014,ink);
     solid(x,z,w,.114);
   }
+  fireMouth(site);
   parking(site);
   cones(site);
   clippedHedge(site,z=>285.5-.09*(z-863)**2,860.42,863.36,3.41,.717,[.83,1,.57]);
@@ -150,4 +158,69 @@ export function ringFurniture(site){
       box('hedge',x,ground(x,z-2)-.07,z-2,1.8,.63,.65,s>0?'#78333c':'#738845');
     }
   }
+}
+
+// Opposite 714, the fire access passes between 3座 and 5座. Each
+// section stores the distance south, centre, half-width and lift.
+const access=[[876.66,279.83,2.39,.26],[878.4,279.87,2.09,.183],
+  [880,279.96,1.97,.137],[883,280.23,1.92,.124],[887,280.91,1.82,.124],
+  [891,281.23,1.48,.124],[893,281.06,1.21,.124],[895.7,281.29,1.29,.124],
+  [899,281.65,1.65,.124],[903,281.94,1.95,.124],[907,282,2.17,.124],
+  [911,281.78,2.26,.124],[914,281.3,2.42,.124],[917.08,281,2.92,.13]];
+export function fireWalk(x,z){
+  if(x<277||x>285||z<876.659||z>917.081)return 0;
+  for(let j=1;j<access.length;j++){
+    const [Z,X,W,H]=access[j];
+    if(z>Z+.001)continue;
+    const [a,u,w,h]=access[j-1],t=(z-a)/(Z-a);
+    return Math.abs(x-u-(X-u)*t)<=w+(W-w)*t+.001?h+(H-h)*t:0;
+  }
+}
+function firePaving({ground,buf,lin}){
+  const row=([z,x,w,h])=>[x-w,x-w+.105,x+w-.105,x+w].map(u=>[u,ground(u,z)+h,z]);
+  const kerb=lin('#a5957f'),pave=lin('#bdafa1');
+  let p=row(access[0]);
+  for(let i=1;i<access.length;i++){
+    const q=row(access[i]);
+    for(let j=0;j<3;j++){
+      const pts=[p[j],q[j],q[j+1],p[j+1]];
+      buf(j===1?'pave':'kerb',281,q[0][2]).quad(...pts,[0,1,0],pts.map(([x,,z])=>[x*.44,z*.44]),j===1?pave:kerb);
+    }
+    for(const j of [0,3]){
+      const a=j?p[j]:q[j],b=j?q[j]:p[j],low=([x,y,z])=>[x,y-.32,z];
+      buf('kerb',281,a[2]).quad(a,b,low(b),low(a),[j?1:-1,0,0],[[0,0],[1,0],[1,.2],[0,.2]],kerb);
+    }
+    p=q;
+  }
+  // Paired fields of triangular yellow and black markings.
+  const panel=buf('lane',280,879),ink=lin('#302f2b'),yellow=lin('#edb537');
+  const point=(x,z)=>[x,ground(x,z)+fireWalk(x,z)+.014,z];
+  for(let k=0;k<2;k++)for(let j=0;j<6;j++){
+    const x=278.15+j*.585,z=878.64+.54*k;
+    const a=point(x,z),b=point(x,z+.54),c=point(x+.585,z+.54),d=point(x+.585,z),m=point(x+.2925,z+.54);
+    const tri=(u,v,w,col)=>panel.quad(u,v,w,w,[0,1,0],[[0,0],[0,1],[1,1],[1,1]],col);
+    tri(a,b,m,ink);tri(a,m,d,yellow);tri(d,m,c,ink);
+  }
+}
+function fireMouth(W){
+  const {ground,solid,box,cyl}=W;
+  for(const x of [278.13,279.32,280.51,281.7]){
+    const z=877.93,y=ground(x,z)+fireWalk(x,z);
+    cyl('metal',x,y-.038,z,.047,.924,'#a8a79c',7);
+    solid(x,z,.102,.102);
+  }
+  const x=277.05,z=877.78,y=ground(x,z);
+  for(const d of [-1,1]){
+    box('metal',x+d*.504,y-.03,z,.035,1.127,.035,'#bcbab4');
+    box('metal',x+d*.504,y,z,.071,.063,.48,'#9d9a92');
+  }
+  box('metal',x,y+.496,z,1.04,.61,.04,'#235588');
+  W.sign?.(['消防通道','禁止停车'],x,y+.799,z-.025,Math.PI,1.04,.61,
+    {streetPlate:true,bg:'#205392',fg:'#fffdfb',fill:.87,glow:.03});
+  solid(x,z,1.05,.15);
+  const X=275.6,Z=879.41,h=ground(X,Z);
+  for(const [a,r,H,R] of [[0,.114,.48,.114],[.48,.15,.056,.15],[.536,.13,.117,.04]])
+    cyl('metal',X,h+a,Z,r,H,'#b32621',7,R);
+  box('metal',X,h+.264,Z,.41,.113,.116,'#a52924');
+  solid(X,Z,.38,.22);
 }

@@ -165,12 +165,22 @@ function flower(x,z,H,index,{ground,cyl,solid,buf}){
   const uv=[[0,0],[1,0],[1,1],[0,1]],b=buf('petal'+index%3,x,z),glow=buf('lily'+index%3,x,z);
   for(let k=0;k<32;k++){
     const a=k*Math.PI/16,d=a+Math.PI/16,n=[Math.sin(a),0,Math.cos(a)];
-    for(let j=0;j<16;j++){
-      const lo=j/16,hi=(j+1)/16;
-      if(j<9||k%4!==0)b.quad(point(a,lo),point(d,lo),point(d,hi),point(a,hi),n,uv,
-        k%2?[.5,.7,.41]:[.7,.92,.44]);
-      if(k%2===0)glow.quad(point(a-.017,lo,.045),point(a+.017,lo,.045),
-        point(a+.017,hi,.045),point(a-.017,hi,.045),n,uv,[1,1,1]);
+    // Textured panels repeat their UVs at each joint. Reuse the
+    // calculated ends, but keep separate texture corners on both sides.
+    const tint=k%2?[.5,.7,.41]:[.7,.92,.44];
+    let left=point(a,0),right=point(d,0);
+    for(let j=1;j<=(k%4===0?9:16);j++){
+      const L=point(a,j/16),R=point(d,j/16);
+      b.quad(left,right,R,L,n,uv,tint);
+      left=L;right=R;
+    }
+    // The light strip has no map. Join its sixteen segments along
+    // their common edge while retaining the original triangle diagonal.
+    if(k%2===0)for(let j=0;j<=16;j++){
+      const i=glow.nv;
+      glow.v(...point(a-.017,j/16,.045),...n,0,j/16,1,1,1);
+      glow.v(...point(a+.017,j/16,.045),...n,1,j/16,1,1,1);
+      if(j)glow.tri(i-2,i-1,i+1,i-2,i+1,i);
     }
     glow.quad(point(a,.995,.07),point(d,.995,.07),point(d,1,.09),point(a,1,.09),n,uv,[1,1,1]);
   }

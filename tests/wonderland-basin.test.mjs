@@ -140,6 +140,27 @@ test('Clifford Suites keeps the paired panels, six transoms and planting above t
       cv:()=>[{},g],tx:()=>null,cyl(){},sign(){},box:(...q)=>walls.push(q),
       patch:()=>({material:new T.MeshStandardMaterial()}),
       buf:m=>m==='glass'?{quad:(...a)=>panes.push(a)}:buffers[m]??=new W.Buf()});
+    for(let k=0;k<3;k++){
+      const ribs=buffers['lily'+k],petals=buffers['petal'+k];
+      // Three flowers per colour, each with sixteen light strips and 32 lip panels.
+      assert.equal(ribs.nv,3*(16*34+32*4));
+      assert.equal(ribs.ni,3*(16*16+32)*6);
+      assert.equal(petals.nv,3*(8*9+24*16)*4);
+      assert.equal(petals.ni,3*(8*9+24*16)*6);
+      let v=0,i=0;
+      for(let j=0;j<3;j++)for(let panel=0;panel<32;panel++){
+        if(panel%2===0){
+          for(let row=0;row<16;row++){
+            const a=v+2*row;
+            assert.deepEqual([...ribs.I.slice(i,i+6)],[a,a+1,a+3,a,a+3,a+2]);
+            assert.ok(ribs.P[3*a+1]<ribs.P[3*(a+2)+1]);
+            i+=6;
+          }
+          v+=34;
+        }
+        v+=4;i+=6;
+      }
+    }
     assert.equal(walls.filter(a=>a[7]==='#b77b6a').length,2);
     assert.equal(walls.filter(a=>a[7]==='#54b5c3').length,6);
     assert.ok(panes.every(a=>compact?a[6][0]<.1:a[6][0]>.7));

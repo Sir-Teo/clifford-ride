@@ -23,3 +23,11 @@ In Photo 2 the mature trees behind the ironwork fork above the clipped shrubs. T
 ## Checks
 
 [Tests for both graphics modes](../tests/dorm-walk.test.mjs) check the fourteen-tile pattern, continuous border, curved edge, gate fittings, plant clearance, collision and arcade junction. Shorter strips on the fronds and open ends on the return grille reduce the whole path from 11,060 to 10,662 triangles in compact mode and from 12,740 to 12,006 in full mode. The grass and shoots reuse the existing leaf texture. Browser checks in portrait and landscape follow the path to the gate, turn north to the arcade and return past the dormitory.
+
+## Lower windows facing the pink path
+
+At the left edge of Photo 2, a white pier separates narrow ground-floor windows beneath the condenser shelf. The nearest sash has two vertical panes across three tiers. An outdoor unit above it shows a dark grid on the short end. The [pink path view](../index.html#survey/281.6/-14.56/267/1/74/1.9) repeats the pair below three folded bays, using the upper window guards and intake grid from the same texture. The exact spacing, grille pattern below the shelf and repeats farther down the wall are estimates.
+
+The [graduation sequence at 03:28–03:30](https://www.bilibili.com/video/BV1w4411K7jb/?t=208) tracks past palm beds, a railing and stairs on the covered walk. The [2021 boarding photograph](https://p8.itc.cn/images01/20211002/4342a8f7f7924bca9bec8f6b742d23b1.png) shows the room side of the windows. Neither establishes a specific exterior bay. Photo 2 is the direct reference here.
+
+The [walk test](../tests/dorm-path-walk.cjs) follows one character through the west dormitory to its court, back along the pink path and into the kindergarten. Desktop Chromium and mobile WebKit both covered 216.94 m with a maximum step of 1.92 cm. The sashes and six condenser end panels use the existing dormitory glazing batch. At the linked view both profiles added 24 visible triangles. Draw calls held at 1,141 in full and 599 in compact.

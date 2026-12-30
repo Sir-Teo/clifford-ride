@@ -42,7 +42,7 @@ test('four pedestrian passages meet the low kerbs without touching either terrac
 });
 
 test('the blue bins and globe lamps leave a walking line clear of trunks and car bodies',()=>{
-  assert.equal(stops.length,8);
+  assert.equal(stops.length,10);
   assert.equal(lamps.length,4);
   assert.equal(plants.length,16);
   for(const [x,n,s] of runs){
@@ -70,4 +70,34 @@ test('corner slabs match the walking height and leave all five carriageways open
     assert(Math.abs(y+h-ground(x,z)-.145)<1e-6);
     assert.equal(cquLift(x,z,D.cqu.sites,ground),.145);
   }
+});
+
+test('Eighth Street collection point sits off the kerb beside the gap',()=>{
+  for(const [x,z,w,d] of stops.slice(4,6)){
+    for(const dx of [-w/2,w/2])for(const dz of [-d/2,d/2])
+      assert(W.roadGap(x+dx,z+dz)>.12);
+    for(const t of cquTrees())if(t.k<2)
+      assert(Math.hypot(t.x-x,t.z-z)>w/2+.6);
+  }
+  assert.deepEqual(stops.slice(4,6).map(p=>p.slice(0,2)),[[533.62,-333.11],[532.08,-333.2]]);
+});
+
+import {terraceWalk} from '../funing-walk.js';
+test('numbered streets taper into the clear side at parking groups inside Clifford',()=>{
+  const ring=W.pts(data.estate[0]);
+  for(const i of [174,251,703,259,261,702,701,700,699,258,709,684,263,686,685,683]){
+    const r=W.roads[i];
+    for(const side of [-1,1]){
+      let prev;
+      for(let d=5;d<r.len-5;d+=.25){
+        const lane=terraceWalk(i,d,side);
+        if(i===683&&d>146){assert.equal(lane,undefined);continue}
+        const [x,z,u,v]=W.at(r,d),t=lane.offset*side;
+        assert(Math.abs(t-(prev??t))<.14);
+        assert(W.inside(ring,x-v*t,z+u*t));
+        prev=t;
+      }
+    }
+  }
+  assert.equal(terraceWalk(48,12,1),undefined);
 });

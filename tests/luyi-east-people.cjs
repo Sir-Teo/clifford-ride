@@ -21,7 +21,12 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
     const play=life.estate.filter(o=>o.path.area==="sandPlay");
     if(play.length!==3||play.some(({path:{x,z}})=>blocked(x,z)||!clearFoot(x,z,.32)))throw Error("Playground group "+JSON.stringify(play.map(({path:{x,z}})=>[x,z,blocked(x,z),clearFoot(x,z,.32)])));
     const people=life.people.splice(0),results=[];
-    for(const [r,steps,end] of [
+    // Stop before the estate edge on Twenty-fifth Street.
+    const terraces=[174,251,703,259,261,702,701,700,699,258,709,684,263,686,685,683].map(i=>{
+      const r=roads[i],end=i===683?144:r.len-5;
+      return [r,Math.floor((end-5)/.07),end];
+    });
+    for(const [r,steps,end] of [...terraces,
       [roads[580],9640,681],[roads[4],20000,1406],[roads[687],6400,453],[roads[48],9600,694],
       [roads[692],3090,222],[roads[689],3370,241],[roads[693],4740,337],[roads[672],2480,179],
       [roads[694],2520,182],[roads[695],2520,189],[roads[696],2520,182],[roads[697],2520,182],
@@ -53,5 +58,5 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
     return results;
   });
   console.log(q,checks.reduce((n,r)=>n+r.samples,0),"samples on",new Set(checks.map(r=>r.road)).size,"roads");
-  for(const r of checks)assert.equal(r.misses,0);
+  for(const r of checks)assert.equal(r.misses,0,JSON.stringify(r));
 }],false);

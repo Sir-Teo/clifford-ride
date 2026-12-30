@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
-import {ringEntry,ringFurniture,moveRingVerge} from '../lake-ring-entry.js';
+import {fireWalk,ringEntry,ringFurniture,moveRingVerge} from '../lake-ring-entry.js';
 import {lakeFloor,lakePaving} from '../lake-walk.js';
 W.setData(data);
 W.prepRoads();
@@ -70,4 +70,30 @@ test('the western marker is narrower with a high numeral and the car nose clears
   assert.ok(numeral>=12);
   for(let i=0;i<white.nv*3;i+=3)if(white.P[i]>285.23+.385)nose=true;
   assert.ok(nose);
+});
+
+test('the fire passage joins both roads inside the estate with the centre pair of posts clear',()=>{
+  const estate=W.pts(data.estate[0]),signs=[],solids=[];
+  const items=data.items.map(([x,z,k])=>({x:x/10,z:z/10,k}));
+  moveRingVerge(items);
+  for(const {x,z,k} of items)if(k<3)assert.equal(fireWalk(x,z),0);
+  ringFurniture({ground:W.ground,lin:W.lin,buf:()=>new W.Buf(),box(){},cyl(){},
+    sign:(...q)=>signs.push(q),solid:(...q)=>solids.push(q)});
+  assert.deepEqual(signs[0][0],['消防通道','禁止停车']);
+  const posts=solids.filter(([,z])=>z===877.93);
+  assert.equal(posts.length,4);
+  assert.ok(posts[2][0]-posts[1][0]-posts[1][2]>1);
+  assert.equal(fireWalk(279.83,876.66),.26);
+  assert.equal(fireWalk(281,917.08),.13);
+  for(let z=876.7;z<917.08;z+=.2){
+    let width=0;
+    for(let x=277;x<285;x+=.1){
+      const h=fireWalk(x,z);
+      if(!h)continue;
+      assert.ok(W.inside(estate,x,z)&&lakePaving(x,z));
+      assert.ok(Math.abs(lakeFloor(x,z,W.ground,18.31)-W.ground(x,z)-h)<.0001);
+      width+=.1;
+    }
+    assert.ok(width>=2.3);
+  }
 });

@@ -129,3 +129,27 @@ test('five repeated banks of paired condensers and two separate pointed canopies
   assert.ok(xs.some(x=>x>364&&x<365)&&xs.some(x=>x>372&&x<373));
   assert.ok(xs.every(x=>x<365||x>372));
 });
+
+test('Photo 2 shows paired lower windows and the intake ends of the condensers',()=>{
+  const {P,U,nv}=sw.cells.foyer;
+  const windows=[],intakes=[];
+  for(let i=0;i<nv;i+=4){
+    const [x,y,z]=P.subarray(3*i,3*i+3);
+    if(z>=0||x>=290)continue;
+    const height=P[3*i+7]-y;
+    if(Math.abs(height-2.067)<.001&&Math.abs(y-sw.lo-.79)<.001){
+      assert.ok(U[i*2]>.75&&U[i*2+1]>.5);
+      windows.push((x+P[3*i+3])/2);
+    }
+    if(Math.abs(height-.547)<.001){
+      assert.ok(U[i*2]>.5&&U[i*2]<.51&&U[i*2+1]<.01);
+      intakes.push(x);
+    }
+  }
+  assert.equal(windows.length,6);
+  assert.equal(intakes.length,6);
+  for(const x of [267.77,277.75,287.77]){
+    assert.equal(intakes.filter(v=>Math.abs(v-x-.48)<.01).length,2);
+    for(const sign of [-1,1])assert.ok(windows.some(v=>Math.abs(v-x-sign*.914)<.01));
+  }
+});
