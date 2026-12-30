@@ -54,9 +54,12 @@ function boundary({box,buf,ground,lin,walls},s,z,side,portal){
       portal?y+3.58-.98*Math.min(1,(x-outer)/12):0);
     return {x,y,top};
   };
+  // At 719 the planting sits on a pale raised plinth up to the arch.
+  // Both angles show uninterrupted white panels behind it.
+  const run=portal&&z>600?5:0;
   let a=profile(outer);
   for(let j=0;j<=count;j++){
-    const b=profile(outer+f*length*j/count);
+    const b=profile(run&&j===run?s.back-.35:outer+f*length*j/count);
     if(j){
       function strip(batch,lo,hi,n,c,scale=.4){
         const pts=[lo(a),lo(b),hi(b),hi(a)];
@@ -65,13 +68,27 @@ function boundary({box,buf,ground,lin,walls},s,z,side,portal){
       }
       const p=(d,h,top=false)=>o=>r(o.x,d,(top?o.top:o.y)+h);
       strip(wall,p(.006,-.27),p(.006,.1,true),inside,white);
-      strip(stone,p(.18,-.27),p(.18,.69),skin,white,.36);
-      strip(wall,p(.18,.69),p(.18,-.13,true),skin,white);
+      if(j<=run){
+        // Tuck both ends inside the pier and arch and keep a weathered
+        // band behind the clipped top, above the white tiled face.
+        if(j===1)a=profile(outer+.41);
+        strip(wall,p(.18,1.18),p(.18,1.47),skin,drip);
+        strip(wall,p(.18,1.47),p(.18,-.13,true),skin,white);
+        strip(wall,p(.72,-.27),p(.72,1.24),skin,white);
+        strip(wall,p(.72,1.24),p(.18,1.24),up,shade);
+        const crown=d=>o=>r(o.x,d,o.y+1.37+.038*Math.sin(o.x*3+z));
+        strip(hedge,p(.67,1.225),crown(.64),skin,[.51,.63,.34],1.5);
+        strip(hedge,crown(.64),crown(.18),up,[.86,.96,.53],1.5);
+        if(j===run)walls.push([outer+.74,z+.72*side,b.x,z+.72*side]);
+      }else{
+        strip(stone,p(.18,-.27),p(.18,.69),skin,white,.36);
+        strip(wall,p(.18,.69),p(.18,-.13,true),skin,white);
+      }
       // Narrow coping overhang, a dark drip line under it, and a pair
       // of small recessed rectangles on the otherwise white walls.
-      strip(rim,p(.199,.67),p(.199,.702),skin,ochre);
+      if(j>run)strip(rim,p(.199,.67),p(.199,.702),skin,ochre);
       strip(rim,p(.192,-.177,true),p(.192,-.129,true),skin,drip);
-      for(const t of [.28,.72]){
+      if(j>run)for(const t of [.28,.72]){
         const recess=(u,h,d)=>{
           const v=t+u/(b.x-a.x);
           return r(a.x+(b.x-a.x)*v,d,a.top+(b.top-a.top)*v+h);
@@ -105,9 +122,9 @@ function boundary({box,buf,ground,lin,walls},s,z,side,portal){
     return [r(x,.32,y-.07),r(x,.38,y+h),r(x,.846+spread,y+h),r(x,.91,y-.07)];
   };
   const endFace=(q,n)=>hedge.quad(...q,n,[[0,0],[0,1],[1,1],[1,0]],[.72,.79,.49]);
-  let prev=row(0);
+  let prev=row(run*2);
   endFace(prev,[-f,0,0]);
-  for(let i=1;i<=segments;i++){
+  for(let i=run*2+1;i<=segments;i++){
     const cur=row(i);
     for(let k=0;k<3;k++){
       const pts=[prev[k],cur[k],cur[k+1],prev[k+1]];
@@ -212,6 +229,20 @@ function path(env,a,b,north,south){
       const q=[border(prev[j]),border(next[j]),turf(next[j]),turf(prev[j])];
       grass.quad(...q,up,q.map(([x,,z])=>[x*1.8,z*1.8]),[.95,1,.66],
         undefined,[.93,.98,.45,.43]);
+    }
+    // Square inset covers seen just beyond both pairs of west bollards.
+    // Keep the paving visible inside and interpolate its exact two faces.
+    if(i===1&&tiled&&f>0){
+      const corner=(k,j,t)=>{
+        const [A,B]=prev,[D,C]=next,u=.5+k*t*.29,v=.5+j*t*.16;
+        const [x,y,z]=A.map((a,n)=>a+(C[n]-a)*Math.min(u,v)+((u>v?D:B)[n]-a)*Math.abs(u-v));
+        return [x,y+.008,z];
+      };
+      for(const k of [-1,1])for(const j of [-1,1]){
+        const ring=t=>corner(k,j,t),other=t=>corner(-j,k,t);
+        leaves.quad(ring(1),other(1),other(.94),ring(.94),up,
+          [[0,0],[1,0],[1,1],[0,1]],lin('#524b3d'));
+      }
     }
     if(!tiled&&i%3===2){
       const joint=(j,k)=>{

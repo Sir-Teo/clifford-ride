@@ -22,7 +22,8 @@ function shell(W,y){
   // Main roof, parapet and pale service fittings visible on the dark membrane.
   slab(midX,3.45,midZ,width+.14,.61,length+.14);
   slab(midX,4.06,midZ,width+.12,.335,length+.12,'#696762');
-  for(const z of [north+.05,south-.05])slab(midX,4.06,z,width+.21,.46,.24,rim);
+  slab(midX,4.06,south-.05,width+.21,.46,.24,rim);
+  slab(midX,4.30,north+.05,width+.21,.22,.24,rim);
   for(const x of [west+.05,east-.05])slab(x,4.06,midZ,.24,.46,length-.35,rim);
   for(const [x,z] of [[-62,122],[-56.8,126.3],[-61.6,134.9]]){
     slab(x,4.395,z,.62,.27,1.57,'#c0bfb4');
@@ -30,16 +31,28 @@ function shell(W,y){
   }
   // Four groups of high panes. The corner is set back behind the white piers.
   for(const z of [north+.115,south-.115])slab(west+.31,0,z,.62,3.45,.23);
-  for(const h of [.42,1.03,1.64,2.23,3.32])
-    slab(midX,h,north-.009,width-.03,.024,.026,'#bfbeb7');
+  // Narrow coping joints and high panes in the view from 二十六街.
+  // Keep the backers solid. Lay the shallow finishes on the exposed face.
+  const trim=W.buf('plain',midX,north),uv=[[0,0],[1,0],[1,1],[0,1]];
+  function panel(x,h,w,H,d,c){
+    const l=x-w/2,r=x+w/2,z=north-d;
+    trim.quad([r,y+h,z],[l,y+h,z],[l,y+h+H,z],[r,y+h+H,z],[0,0,-1],uv,W.lin(c));
+  }
+  slab(midX,4.06,north,width+.14,.24,.14);
+  for(let i=1;i<60;i++)panel(midX+(width+.21)*(i/60-.5),4.30,.013,.218,.076,'#968e82');
+  for(const h of [.42,1.03,1.64,2.23])
+    panel(midX,h,width-.03,.024,.008,'#bfbeb7');
   for(let i=0;i<4;i++){
     const x=west+width*(i+.5)/4;
-    slab(x,2.43,north-.019,3.87,.69,.04,'#535252');
-    slab(x,2.46,north-.047,3.82,.606,.024,'#323536');
-    for(const u of [-.96,0,.96])slab(x+u,2.454,north-.067,.042,.626,.036,'#858480');
+    slab(x,2.43,north-.019,3.87,.69,.04,'#635e58');
+    for(let j=0;j<4;j++)panel(x+(j-1.5)*.96,2.458,.921,.616,.046,
+      ['#363333','#443e39','#393633','#373332'][j]);
     const X=x-width/8+.109;
-    slab(X,-.4,north-.056,.217,3.86,.121);
-    slab(X,2.81,north-.162,.112,.174,.13,ink);
+    slab(X,-.4,north-.056,.34,3.86,.121);
+    // Small hooded fittings sit between panes, with a dark mounting foot.
+    panel(X,2.706,.149,.277,.125,ink);
+    slab(X,2.75,north-.19,.185,.165,.176,'#303237');
+    slab(X,2.912,north-.19,.213,.042,.208,ink);
   }
 }
 
@@ -61,6 +74,12 @@ function storefront(W,y){
   face(.076,1.44,121.28,.48,.58,'#8eb5c1');
   part(.16,1.22,121.28,.22,.065,.79,'#bdbeb6');
   face(.067,2.57,121.28,.23,.89,'#70b7a3');
+  // Pale surround, upright notice and dark strip over the terminal.
+  part(.109,2.99,121.28,.244,.084,1.43,'#d4ded5');
+  face(.01,1.31,120.294,.92,.46,'#256b5d');
+  face(.019,1.39,120.294,.67,.398,'#d0d8c6');
+  face(.027,1.534,120.294,.249,.232,'#709e66');
+  face(.01,3.268,121.28,.139,2.58,'#494849');
   // Silver posts, narrow awnings, fluorescent strips and stocked display windows.
   const gaps=[122.7,125.72,129.67,133.07,136.69];
   for(const z of gaps)part(-.27,0,z,.7,3.47,.34,'#cac9bd');
@@ -70,7 +89,8 @@ function storefront(W,y){
   }
   for(let j=0;j<4;j++){
     const a=gaps[j]+.165,b=gaps[j+1]-.165,z=(a+b)/2,d=b-a,door=j===1;
-    part(-.398,0,z,.444,3.45,d,ink);
+    // The slab, columns and roof already close the other five sides.
+    face(-.176,0,z,3.45,d,ink);
     part(-.137,2.93,z,.084,.048,d-.19,'#fff4cd',light);
     if(!door)part(.73,3.139,z,.106,.044,d-.54,'#ffefc2',light);
     if(door){

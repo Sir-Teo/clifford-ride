@@ -22,7 +22,10 @@ export function westBayLift(x,z){
   if(z<777.549||z>820.251||x<242||x>249.1)return 0;
   const u=x-edge(z);
   if(u<-.015||u>end+.001)return 0;
-  if(u<rear&&((z>794.5&&z<797.5)||(z>804.5&&z<807.5)))return 0;
+  // The grass grid continues around the rounded ends, right up to
+  // the stone edge. Only the soil under the palms stays at grade.
+  const v=Math.min(Math.abs(z-796),Math.abs(z-806));
+  if(v<1.4&&u>.1&&u<rear-.1&&u>.1+.29*(v-.62)/.47&&u>.39+.71*(v-1.09)/.31)return 0;
   return rise(u,z);
 }
 
@@ -46,17 +49,27 @@ export function westBays({ground,buf,lin,mats,walls}){
       [[0,0],[0,.34],[d,.34],[d,0]],stone);
   }
   function bed(z){
-    const B=buf('hedge',245,z);
-    const ring=(s,h)=>[at(s,z+s,h),at(s,z+3-s,h),at(rear-s,z+3-s,h),at(rear-s,z+s,h)];
-    const bottom=ring(.16,-.22),lip=ring(.16,.39),top=ring(.36,.52);
+    const B=buf('hedge',245,z),K=buf('kerb',245,z);
+    // A low bevel catches the light around the two road-facing
+    // corners. The rear edge stays straight along the footway.
+    const ring=(s,h)=>{
+      const left=[[.1+s,.62],[.39+s*.7,1.09-s*.7],[1.1,1.4-s],[rear-.1-s,1.4-s]];
+      return [...left.map(([u,v])=>at(u,z+1.5+v,h)),
+        ...left.reverse().map(([u,v])=>at(u,z+1.5-v,h))];
+    };
+    const foot=ring(0,-.012),rim=ring(.081,.087),lip=ring(.14,.32),top=ring(.34,.48);
     const uv=p=>p.map(([x,,z])=>[x*.95,z*.95]);
-    B.quad(...top,[0,1,0],uv(top),[1.3,1.17,.92]);
-    for(let i=0;i<4;i++){
-      const j=(i+1)%4,p=lip[i],q=lip[j],d=Math.hypot(q[0]-p[0],q[2]-p[2]);
+    for(let i=0;i<3;i++){
+      const cap=[top[i],top[i+1],top[6-i],top[7-i]];
+      B.quad(...cap,[0,1,0],uv(cap),i===2?[1.05,1.04,.79]:[1.38,1.23,.85]);
+    }
+    for(let i=0;i<8;i++){
+      const j=(i+1)%8,p=foot[i],q=foot[j],d=Math.hypot(q[0]-p[0],q[2]-p[2]);
       const x=(p[2]-q[2])/d,y=(q[0]-p[0])/d;
-      B.quad(p,bottom[i],bottom[j],q,[x,0,y],[[0,0],[0,.61],[d,.61],[d,0]],[.78,.89,.64]);
-      const bevel=[top[i],p,q,top[j]];
-      B.quad(...bevel,[x*.54,.84,y*.54],uv(bevel),[1.49,1.33,.98]);
+      K.quad(rim[i],p,q,rim[j],[x*.8,.6,y*.8],[[0,0],[0,.13],[d,.13],[d,0]],stone);
+      B.quad(lip[i],rim[i],rim[j],lip[j],[x,0,y],[[0,0],[0,.24],[d,.24],[d,0]],[.78,.89,.64]);
+      const bevel=[top[i],lip[i],lip[j],top[j]];
+      B.quad(...bevel,[x*.6,.8,y*.6],uv(bevel),[1.41,1.28,.92]);
       walls.push([p[0],p[2],q[0],q[2]]);
     }
   }
@@ -79,7 +92,7 @@ export function westBays({ground,buf,lin,mats,walls}){
   }
   for(const a of [794.5,804.5]){
     const b=a+3;
-    side(-.01,a,rear,a);side(rear,b,-.01,b);side(rear,a,rear,b);
+    strip(-.01,rear,a,b,'shanPaver',[.65,.7,.64]);
     bed(a);
   }
 }

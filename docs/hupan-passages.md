@@ -21,3 +21,13 @@ On 3 May 2017 the [southern approach to 719](https://mapsv0.bdimg.com/?qt=pdata&
 The four [piers](../hupan-paths.js) remain within the planted strips. Their contact follows the three exposed sides. The caps leave at least 70 cm to the edge of the tiled paving. Reusing the wall materials added 96 triangles for a path estimate of 17,896.
 
 Run `node tests/hupan-arches.cjs` against the local source server. The two return walks start separately, once per arch. Together they cover 173.47 m between the west approach and 豪景西路. The [geometry checks](../tests/hupan-paths.test.mjs) also cover the cap widths, bearing heights and return walls.
+
+## Inside the western bollards
+
+[Stand between the two gates on 719](../index.html#survey/122.8/697.8/65/11/69/1.55) and look toward the arch. In the 3 May 2017 [left panel](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705030934583999B&from=PC), a narrow planted edge follows the white wall below the ochre staining. The [next panel](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030934583999B&from=PC) shows the return toward the opening. The [view from the opposite side](https://mapsv0.bdimg.com/?qt=pdata&pos=3_1&z=5&sid=09004800011705030934597509B&from=PC) confirms the pale raised base on the south wall. We estimate a height of 1.24 m and carry both beds from the entrance piers to the arch. In the game their collision edges follow the bases. The planting and continuation into the shade are inferred. Nothing in these frames establishes the same wall treatment on 715.
+
+Look down in the lower panels of [719](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030934583999B&from=PC) and [715](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705030935443049B&from=PC). Beyond the steel posts a dark rectangular seam surrounds the same pale tiles. Each inset sits on the first paving section in the model. Position and size are estimates. Its purpose is unknown.
+
+The new beds replace short hedge segments, stone bases and recesses on the two walls of 719. The ten paths now use 17,772 triangles, down 124 including both cover outlines. The unbundled module grew by 579 bytes under gzip. All 79 passage, neighbourhood, frontage and lake approach tests passed.
+
+Desktop Chromium and compact WebKit each completed the two arch returns (173.47 m in total, largest step 11.54 cm) without WebGL errors. The 960 × 540 desktop view at (121, 697.85) looking east through the posts went from 3,914,629 to 3,914,277 triangles with 830 draws. The first frame at (122.8, 697.8) varied from 1,345 to 1,327 draws and gained 106,898 triangles. Other scene edits landed between the runs, so only the geometry count above isolates these path changes.

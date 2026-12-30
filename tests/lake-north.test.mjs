@@ -86,3 +86,36 @@ test('the park plan faces the road and keeps off the walk',()=>{
   }
   assert.ok(walls.some(([x,z,X,Z])=>z===380.18&&Z===z&&x<410&&X>411));
 });
+
+test('each flared collar has a seam per tile and the circular paving has no collapsed faces',()=>{
+  const {pillars,batches:{plain,pave}}=render(false);
+  for(const [x,z] of pillars){
+    let fan=0;
+    for(let i=0;i<plain.nv;i++){
+      const j=i*3,r=Math.hypot(plain.P[j]-x,plain.P[j+2]-z);
+      if(Math.abs(r-.798)<.001&&Math.abs(plain.P[j+1]-floor(x,z)-2.806)<.001)fan++;
+    }
+    assert.equal(fan,2*16);
+  }
+  for(let i=0;i<pave.ni;i+=3){
+    const a=pave.I[i]*3,b=pave.I[i+1]*3,c=pave.I[i+2]*3,p=pave.P;
+    const area=(p[b]-p[a])*(p[c+2]-p[a+2])-(p[c]-p[a])*(p[b+2]-p[a+2]);
+    assert.ok(Math.abs(area)>1e-6);
+  }
+});
+
+test('the 92 slim rail inserts meet the straight beams above the sloping terrace',()=>{
+  for(const compact of [false,true]){
+    const {batches:{metal},walls}=render(compact);
+    const rail=walls.filter(([x,z,X,Z])=>Math.min(z,Z)>406);
+    let faces=0;
+    for(let i=0;i<metal.nv;i+=4){
+      const j=i*3,p=metal.P;
+      if(Math.abs(p[j+4]-p[j+1]-.55)>.001)continue;
+      const x=(p[j]+p[j+6])/2,z=(p[j+2]+p[j+8])/2;
+      assert.ok(rail.some(([a,b,c,d])=>seg(x,z,[a,b],[c,d])[0]<.02));
+      faces++;
+    }
+    assert.equal(faces,4*92);
+  }
+});

@@ -2,6 +2,12 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## The west parking row and north shore of 祈福湖
+
+All four cars at the [west palm beds](lake-recreation.md) cleared their bays and travelled 10.21–10.45 m onto 环湖西路. In a separate continuous trip the player approached the red car along the rear walk, entered it, drove onto the road, stopped, got out and walked 685.79 m to the [three canopies](lake-north.md). The largest change of height was 7.75 cm per simulation step. Desktop Chromium and touch WebKit completed the trip with moving traffic paused. The connection across the grove at the end of 718 is unpaved in the game and unconfirmed on the ground.
+
+On both profiles, separate walks covered 418.69 m on the north trail, 173.47 m through the [湖畔豪庭 openings](hupan-passages.md) and 157.27 m around the [湖景二十六街 shop](hujing-shop.md). The west row gained 64 triangles. The north terrace, passage walls and shop dropped 464, 124 and 46 respectively, for a net saving of 570 source triangles. Compressed app and shared code grew 1,253 bytes from 01ab97a. World data remained at 841,318 compressed bytes.
+
 ## From the 福怡路 shelter to the villa lanes and club canal
 
 [Photo 3 at the track](fuyi-school.md) resolves the shelter roof, flags and rail openings. [Photo 1 at the canal](club-canal-lights.md) resolves the stepped seam through the coloured bands. A planter still hides part of the sign from some low positions. The [康怡雅园 lanterns](kangyi-villas-evidence.md) retain their locations on both graphics settings. The renderer now stops checking small groups of triangles once the remaining hidden gap cannot justify another draw. Six WebGL comparisons including shadows matched.

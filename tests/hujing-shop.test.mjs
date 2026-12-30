@@ -54,5 +54,26 @@ test('the poster leaves the centre approach clear and shop windows reuse the sha
   assert.ok(solids.some(([x,z,w])=>x< -71&&z+w<124));
   assert.ok(bufs.martGlass.ni>0);
   const tris=boxes.length*12+Object.values(bufs).reduce((n,b)=>n+b.ni/3,0);
-  assert.ok(tris<1600,tris);
+  assert.ok(tris<=1250,tris);
+});
+
+test('the four north fittings sit on piers between groups of warm dark panes',()=>{
+  const {P,N,nv}=bufs.plain,centres=[];
+  let seams=0;
+  for(let i=0;i<nv;i+=4){
+    if(N[4*i+2]!==-127)continue;
+    const u=3*i,z=P[u+2];
+    assert.ok(P[u]>P[u+3]&&P[u+7]>P[u+1]);
+    if(Math.abs(z-119.354)<.001)centres.push((P[u]+P[u+3])/2);
+    if(Math.abs(z-119.324)<.001)seams++;
+  }
+  assert.equal(seams,59);
+  assert.equal(centres.length,16);
+  const hoods=boxes.filter(([,,,z,w])=>Math.abs(z-119.21)<.001&&w>.2);
+  assert.equal(hoods.length,4);
+  for(const [i,[,x]] of hoods.entries()){
+    const panes=centres.slice(4*i,4*i+4);
+    assert.ok(panes[0]-x>.65&&panes[3]-x<3.8);
+    for(let j=1;j<4;j++)assert.ok(Math.abs(panes[j]-panes[j-1]-.96)<.001);
+  }
 });

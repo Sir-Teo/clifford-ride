@@ -36,9 +36,9 @@ test('621 keeps the west kerb, both park entrances and path 718 outside the east
 
 test('seven graded pads reuse four existing cars between the clipped palm beds',()=>{
   assert.equal(cars.length,4);
-  assert.equal(batches.shanPaver.ni,42);
-  assert.equal(walls.length,8);
-  assert.ok(Object.values(batches).reduce((n,b)=>n+b.ni/3,0)<=140);
+  assert.equal(batches.shanPaver.ni,54);
+  assert.equal(walls.length,16);
+  assert.ok(Object.values(batches).reduce((n,b)=>n+b.ni/3,0)<=200);
   for(const t of cars){
     assert.equal(Math.abs(t.s),Math.PI/2);
     assert.equal(t.samplePaint,1);
@@ -70,4 +70,22 @@ test('walkers follow the returned pavement and the open middle stall reaches the
     for(const t of cars)assert.ok(Math.abs(x-t.x)>3.1||Math.abs(z-t.z)>1.4);
   }
   for(let x=242.21;x<248.3;x+=.1)assert.ok(lakePaving(x,802.75));
+});
+
+test('the walking surface meets all sixteen stone faces at the two palm beds',()=>{
+  // Probe both sides of each chamfer, including the narrow verge
+  // between the bed and the rear walk.
+  for(const [x,z,X,Z] of walls){
+    const length=Math.hypot(X-x,Z-z),dx=(z-Z)/length,dz=(X-x)/length;
+    for(const f of [.1,.5,.9]){
+      const a=x+(X-x)*f,b=z+(Z-z)*f;
+      assert.ok(westBayLift(a+.03*dx,b+.03*dz)>.16);
+      assert.equal(westBayLift(a-.03*dx,b-.03*dz),0);
+    }
+  }
+  for(const z of [796,806]){
+    const palms=items.filter(t=>t.k===1&&t.z===z&&t.x>242&&t.x<247.35);
+    assert.equal(palms.length,2);
+    for(const t of palms)assert.equal(westBayLift(t.x,t.z),0);
+  }
 });

@@ -24,7 +24,7 @@ for(const f of [1,-1])for(let group=0;group<5;group++){
 }
 
 test('five passages per side have paired collision walls, stone bases, piers and clipped hedges',()=>{
-  assert.equal(walls.length,20+2*6+4*3); // long walls, arch returns and four outer piers
+  assert.equal(walls.length,20+2*6+4*3+2); // long walls, arches, four piers and two raised beds
   assert.ok(mats.hupanStone.map.isDataTexture);
   for(const {a,b,north,south} of gaps){
     for(const [s,z] of [[a,north],[b,south]]){
@@ -34,12 +34,20 @@ test('five passages per side have paired collision walls, stone bases, piers and
       assert.ok(strip.some(q=>q.m==='hupanStone'));
       assert.ok(strip.some(q=>q.m==='plain'));
       const crowns=strip.filter(q=>q.m==='hedge'&&q.n[1]===1);
-      assert.ok(crowns.length>=20);
-      for(const q of crowns)for(const [x,y,Z] of q.p)
-        assert.ok(Math.abs(y-W.ground(x,Z)-.55)<.061);
+      const raised=a.front>0&&a.group===3;
+      assert.ok(crowns.length>=(raised?17:20));
+      if(raised){
+        assert.equal(crowns.filter(q=>q.p[0][0]<s.back-.45).length,5);
+        const face=z+(z===north?.72:-.72);
+        assert.ok(walls.some(([x,v,X,V])=>x===s.outer+.74&&v===face&&V===face&&X>s.back-.45));
+      }
+      for(const q of crowns)for(const [x,y,Z] of q.p){
+        const h=raised&&q.p[0][0]<s.back-.45?1.37:.55;
+        assert.ok(Math.abs(y-W.ground(x,Z)-h)<.061,[x,y,Z,h]);
+      }
     }
   }
-  assert.ok(boxes.length*12+quads.length*2<18000);
+  assert.ok(boxes.length*12+quads.length*2<17800);
 });
 
 test('the two western portals leave the full footway and its headroom open',()=>{
@@ -143,6 +151,22 @@ test('the four western gateposts have stepped caps clear of the tiled walk',()=>
       assert.ok(p.w<caps[0].w&&caps[0].w<caps[1].w);
       for(const [,,z] of sections[0].p)assert.ok(sign*(z-p.z)>caps[1].d/2+.7);
       assert.ok(walls.some(([x,z,X,Z])=>x<p.x&&X>p.x&&z===Z&&z===p.z+.33*sign));
+    }
+  }
+});
+
+test('two inset covers trace the actual paving inside the west posts',async()=>{
+  const {hupanPathFloor}=await import('../hupan-paths.js');
+  const floor=hupanPathFloor(hupanSites,W.roads,W.ground);
+  const trim=W.lin('#524b3d');
+  const covers=quads.filter(q=>q.m==='plain'&&q.color.every((v,i)=>v===trim[i]));
+  assert.equal(covers.length,8);
+  for(const z of [442.7,697.8]){
+    const rim=covers.filter(q=>Math.abs(q.p[0][2]-z)<.6);
+    assert.equal(rim.length,4);
+    for(const {p} of rim)for(const [x,y,Z] of p){
+      assert.ok(x>125.4&&x<126.8);
+      near(y,floor(x,Z)+.008);
     }
   }
 });

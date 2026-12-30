@@ -44,7 +44,7 @@ export function northFloor(x,z,ground,level){
 const tau=2*Math.PI,ivory='#efe5ce',sand='#ad967e',wood='#765039',bronze='#5b5445';
 function terrace({buf,ground,lin,items},floor){
   const pave=buf('pave',388,402),stone=buf('plain',388,402),up=[0,1,0];
-  const colour=['#c7b496','#ccb998','#cdb89a','#d2bc9f','#bc9a73','#e3d0ad','#8d7156','#d8c9ac','#449c97','#fff8de','#f4eccc'].map(lin);
+  const colour=['#c7b496','#ccb998','#cdb89a','#d2bc9f','#bc9a73','#e3d0ad','#8d7156','#d8c9ac','#5fa9a0','#fff8de','#f4eccc','#a39b80'].map(lin);
   const tile=(q,k,f=1)=>pave.quad(...q,up,q.map(([x,,z])=>[x*.57,z*.57]),colour[k],undefined,
     q.map(([x,,z])=>f*(.68+.32*clamp((Math.hypot(x-387.8,z-402.7)-2)/3))));
   for(const rows of [path,east,west]){
@@ -103,8 +103,11 @@ function terrace({buf,ground,lin,items},floor){
     };
     const [u,,v]=point(.5,2.74);
     const approach=v<402.7?387.8+.30*(v-402.7):387.8+.36*(v-402.7);
-    for(const [a,b,k] of [[0,1.06,9],[1.06,2.25,9+i%2],[2.25,2.36,7],
-      [2.36,2.79,Math.abs(u-approach)<1.25?5:8],[2.79,2.87,7]])
+    // Keep the inside margin under the solid plinth. The shallow
+    // channel has a pale lip and a shaded outer bank except at entries.
+    const open=Math.abs(u-approach)<1.25;
+    for(const [a,b,k] of [[.5,2.25,9+i%2],[2.25,2.36,open?7:9],
+      [2.36,2.79,open?5:8],[2.79,2.87,open?7:11]])
       tile([point(0,a),point(1,a),point(1,b),point(0,b)],k);
   }
 }
@@ -122,7 +125,7 @@ function pavilion({cyl,solid,buf,lin},floor){
     cyl('metal',x,eave-.13,z,3.01,.155,'#a0765f',32);
     cyl('metal',x,eave+.57,z,.43,.14,'#ad8465',16,.26);
     const stone=buf('plain',x,z),metal=buf('metal',x,z);
-    const joint=lin('#b7aa91'),rib=lin('#edf2ee');
+    const joint=lin('#b7aa91'),rib=lin('#edf2ee'),seam=lin('#7f6754');
     const skin=['#bacacb','#ced7d5','#bccacc','#d1d7d5'].map(lin);
     const point=(a,r,h)=>[x+r*Math.cos(a),eave+h,z+r*Math.sin(a)];
     // Keep the roof surfaces with the permanent geometry when trim fades.
@@ -142,6 +145,11 @@ function pavilion({cyl,solid,buf,lin},floor){
         stone.quad(point(A,.575,l),point(A,.575,h),point(B,.575,h),point(B,.575,l),
           [Math.cos(t),0,Math.sin(t)],[[0,0],[0,1],[1,1],[1,0]],joint);
       };
+      // Dark tapered seams fan out above the tile joints. The collar
+      // widens from .56 to .84 over .43 m, ending inside the soffit.
+      stone.quad(point(a-.012,.569,-.47),point(a-.057,.798,-.124),
+        point(a+.057,.798,-.124),point(a+.012,.569,-.47),
+        [.838*Math.cos(a),-.546,.838*Math.sin(a)],[[0,0],[0,1],[1,1],[1,0]],seam);
       quad(a-.01,a+.01,-2.8,-.47);
       for(let k=1;k<10;k++)quad(a,a+tau/16,-2.80+k*.234,-2.788+k*.234);
     }
@@ -186,7 +194,8 @@ function parkPlan({ground,box,walls,lin,buf}){
   }
 }
 
-function fittings({V,beam,box,walls,cyl},floor){
+function fittings({V,beam,box,walls,cyl,buf,lin},floor){
+  const bars=buf('metal',394,414),iron=lin(bronze);
   // The southern apron flares into a short lookout against the water.
   const rail=(a,b)=>{
     const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.75);
@@ -201,7 +210,17 @@ function fittings({V,beam,box,walls,cyl},floor){
       box('white',x,y+.26,z,.125,.72,.125,ivory);
       beam('plain',point(i,-.92),point(i+1,-.92),.32,1.98,sand);
       for(const h of [.39,.94])beam('white',point(i,h),point(i+1,h),.094,.103,ivory);
-      for(let j=1;j<5;j++)beam('metal',point(i+j/5,.42),point(i+j/5,.92),.037,.037,bronze);
+      // Follow the straight rail between piers, even where the floor
+      // changes grade. The bar ends are concealed inside the two rails.
+      const end=point(i+1,0);
+      for(let j=1;j<5;j++){
+        const p=point(i+j/5,0),h=y+(end.y-y)*j/5,r=.0185;
+        for(const [u,v] of [[1,0],[0,1],[-1,0],[0,-1]]){
+          const q=(s,H)=>[p.x+r*(u-s*v),h+H,p.z+r*(v+s*u)];
+          bars.quad(q(-1,.39),q(-1,.94),q(1,.94),q(1,.39),
+            [u,0,v],[[0,0],[0,1],[1,1],[1,0]],iron);
+        }
+      }
     }
   };
   const edge=[[382.68,406.65],[383.07,408.01],[384.26,409.67],[388.43,411.17],[389.07,414.77],
