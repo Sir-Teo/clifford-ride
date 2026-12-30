@@ -29,6 +29,15 @@ for(const compact of [true,false])test('sports day dining room, compact='+compac
     assert.ok(atlas.material.map.image.labels.join('').includes('按需取餐'));
     const {width,height}=atlas.material.map.image;
     assert.ok(width*height<=(compact?512*384:768*576));
+    // Photo 3. Look up each aisle to distinguish louvres, recessed
+    // return, outlet, rim and the ceiling beyond the cassette.
+    for(const x of [-3.65,3.65])for(const z of [2.72,7.9,13.1]){
+      const up=(dx,dz)=>new Raycaster(new Vector3(x+dx,1.62,z+dz),new Vector3(0,1,0))
+        .intersectObjects(meshes,false)[0].point.y;
+      for(const [u,v,y] of [[0,0,3.331],[0,.02,3.336],[.35,0,3.333],[0,-.35,3.333],[0,.42,3.339],[.52,0,3.42]])
+        assert.ok(Math.abs(up(u,v)-y)<.001);
+      assert.ok(f.safe(x,z));
+    }
     // Scan across the actual opening, including the strip where the
     // skirting used to block the walk. The hall owns the door frame.
     const ray=(x,y)=>new Raycaster(new Vector3(x,y,18.91),new Vector3(0,0,-1),0,.9)

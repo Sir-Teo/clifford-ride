@@ -141,11 +141,13 @@ function chairs({mats,buf,beam,V,lin}){
       beam('metal',point(.19*a,-.003,.169*b),point(.128*a,.392,.145*b),.021,.022,dark,true);
     beam('metal',point(0,.39,-.171),point(0,.39,.171),.285,.038,dark);
   }
+  // Photo 3 shows navy shells. Keep the mixed window tables in the film.
+  const navy=lin('#1c3765');
   let index=0;
   for(const x of rows)for(const z of runs)for(let i=0;i<9;i++)for(const s of sides){
     const n=index++;
     seat(x+s*(.581+.03*Math.cos(3*n)),seatZ(z,i)+.019*Math.cos(7*n),s,
-      .065*Math.sin(11*n),colours[(n*7+(i%3))%colours.length]);
+      .065*Math.sin(11*n),Math.abs(x)<3?navy:colours[(n*7+(i%3))%colours.length]);
   }
   seat(standX,standZ-.689,1,1.485,colours[4]);
 }
@@ -236,10 +238,11 @@ function notices({art,box,panel,compact}){
     g.textAlign='center';
     for(const [i,t] of captions.entries()){
       const x=i*192;
-      g.fillStyle='#4c8966';g.fillRect(x+6,396,180,360);
-      g.fillStyle='#fbf3dc';g.fillRect(x+10,400,172,352);
+      const blue=i!==1;
+      g.fillStyle=blue?'#254a8a':'#4c8966';g.fillRect(x+6,396,180,360);
+      g.fillStyle=blue?'#f8fbff':'#fbf3dc';g.fillRect(x+14,406,164,340);
       // Paired green vertical lines in a narrow pale mount at 04:03.
-      g.fillStyle='#2d7962';g.font='bold 49px serif';
+      g.fillStyle=blue?'#193763':'#2d7962';g.font='bold 49px serif';
       for(let k=0;k<t.length;k++)g.fillText(t[k],x+129,495+k*59);
       for(let k=0;k<t.length;k++)g.fillText(replies[i][k],x+64,495+k*59);
       g.fillStyle='#ae503a';g.fillRect(x+141,703,20,20);
@@ -264,7 +267,7 @@ function notices({art,box,panel,compact}){
   });
   const image=(x,y,z,w,h,a,i)=>{
     const c=Math.cos(a),s=Math.sin(a),u=i<2?.5*i:(i-2)*.1875,v=i<2?.5:0,U=u+(i<2?.5:.1875);
-    box('plain',x,y-.024,z,w+.045,h+.048,.049,i<2?'#cac6b7':'#997958',a);
+    box('plain',x,y-.024,z,w+.045,h+.048,.049,i<2?'#cac6b7':i===3?'#997958':'#325387',a);
     panel('notices',x+.026*s,y,z+.026*c,w,h,a,'#fffdf8',[[u,v],[U,v],[U,v+.5],[u,v+.5]]);
   };
   for(const s of sides)for(const [i,z] of columnStations.entries()){
@@ -477,7 +480,7 @@ function meal({box,cyl,buf,lin,panel},x,z,milk){
 }
 
 
-function shell({box,beam,panel,V}){
+function shell({box,beam,panel,V,buf,lin}){
   const b=(...p)=>box('plain',...p);
   b(0,3.42,9.25,15.74,.12,18.75,'#fff7e7');
   b(0,0,-.07,15.78,3.42,.14,ivory);
@@ -524,11 +527,27 @@ function shell({box,beam,panel,V}){
     b(7.301,0,z+1.63,.042,3.4,.041,'#b7b7af');
     for(const y of [.97,2.17,3.01])b(7.293,y,z+1.63,.071,.024,.103,steel);
   }
+  // Photo 3. Recessed cassettes between the paired lights. Only the
+  // undersides of the backing plates and return vents are visible.
+  // Keep light tubes as boxes so the room still bakes their light.
+  function under(x,y,z,w,d,tint){
+    const p=(i,j)=>[x+i*w*.5,y,z+j*d*.5];
+    buf('plain').quad(p(-1,-1),p(1,-1),p(1,1),p(-1,1),[0,-1,0],uv,lin(tint));
+  }
   for(const x of [-5.72,-2.96,0,2.96,5.72])for(let j=0;j<7;j++){
     const z=1.432+j*2.593;
     b(x,3.376,z,.491,.045,1.217,'#cabfa8');
-    b(x,3.368,z,.405,.012,1.15,'#b4ac98');
+    under(x,3.368,z,.405,1.15,'#b4ac98');
     for(const s of sides)box('glow',x+s*.133,3.363,z,.119,.018,1.102,'#fffdf8');
+  }
+  for(const x of [-3.65,3.65])for(const z of [2.72,7.9,13.1]){
+    b(x,3.339,z,.935,.084,.935,'#eceae5');
+    under(x,3.336,z,.543,.543,'#66676a');
+    for(const s of sides){
+      under(x+s*.349,3.333,z,.059,.704,'#666569');
+      under(x,3.333,z+s*.349,.62,.059,'#666569');
+    }
+    for(let i=-6;i<=6;i++)under(x,3.331,z+i*.04,.543,.016,'#b0afb0');
   }
   for(const s of sides){
     for(const z of columnStations){

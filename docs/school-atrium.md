@@ -15,3 +15,11 @@ The [entrance photograph](https://image.jimcdn.com/app/cms/image/transf/none/pat
 The 20.8 × 24 m yard and the six facets of the south wall follow the outdoor model of building 767 at full scale. The two glass-block panels share a centre pier beside a 1.60 m opening to the passage. One ground-floor bay in the bowed wall has a 2 m opening to the gym. These connections, the 3.6 m floor spacing, paving pattern, play symbols, display positions and planting are game estimates. All lettering and artwork are original.
 
 The model uses 18,828 triangles, 11 material batches and seven canvas textures. They total 3,050,560 pixels in full quality and 1,739,840 in compact mode. The [courtyard tests](../tests/school-atrium.test.mjs) check both openings, camera sightlines and the route between the passage, gallery levels and gym. The [landing checks](../tests/school-landings.test.mjs) also verify access to the seven viewpoints.
+
+## Thirtieth anniversary courtyard
+
+[Stand at the carpet entrance](../index.html#school/atrium/8). Leave the camera to walk across the coloured rings, between the two rows of teacher displays and through to the gym. The carpet runs across the yard. The line from the reading passage to the gym passes through gaps in both rows.
+
+Photo 4 of the supplied Rednote set shows flags on wires, navy anniversary pennants, portraits, a blue runner, concentric games markings and an end board. The three levels, paired piers, turquoise parapets and ground-floor windows match the [school’s Lower Elementary photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i55096f7262177493/version/1789630139/image.jpg). The [October 2026 primary school retrospective](https://guangdong.eol.cn/gdjc/202610/t20261028_2787609.shtml) gives the anniversary context. The [CA film at 01:49](https://www.bilibili.com/video/BV1ft411Q7r5/?t=109) looks at the lawn entrance only.
+
+The east-facing layout, carpet length, flag spacing and positions of the 16 displays are estimates. The event is shown as a snapshot. The small portraits are illustrations and the boards omit names and biographies. Cloth, displays and the backdrop share the column poster texture. The floor markings and shadows use the existing tile surface.

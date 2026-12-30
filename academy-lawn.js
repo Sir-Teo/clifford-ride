@@ -234,6 +234,9 @@ export function jointLines(mesh){
       float r=length(court), course=floor((7.09-r)/.11);
       vec2 p=court/.11;
       bool arrival=court.x< -29.;
+      // The two reception desks stand on larger indoor tiles.
+      bool reception=abs(court.x)<3.45 && abs(court.y+32.48)<3.07;
+      if(reception)p=court/.66;
       if(arrival){
         p=court/vec2(.59,.39);
         p.x+=.5*mod(floor(p.y),2.);
@@ -248,7 +251,7 @@ export function jointLines(mesh){
       vec2 seam=(1.-smoothstep(vec2(.018),vec2(.03)+width*.46,edge))*(1.-smoothstep(vec2(.05),vec2(.62),width));
       float weather=fract(52.982*fract(dot(floor(p),vec2(.06711,.00584))));
       if(diffuseColor.g<diffuseColor.r)
-        diffuseColor.rgb*=1.-(arrival?.31:.82)*max(seam.x,seam.y)-.103*weather;
+        diffuseColor.rgb*=1.-((arrival||reception)?.31:.82)*max(seam.x,seam.y)-.103*weather;
     `);
   };
   m.customProgramCacheKey=()=>'academyLawn';

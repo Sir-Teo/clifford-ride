@@ -2,8 +2,8 @@
 // Dimensions in metres. See docs/academy-plaza.md for the photo match.
 import {classroomGlass,clippedLawns,creeper,galleryGarden,jointLines,lawnDrains,tiledColumn,vineSprig} from './academy-lawn.js';
 import {RepeatWrapping} from './lib/three.module.min.js';
-import {galleryPair,galleryTiles,galleryFittings} from './academy-gallery.js';
-import {upperPortal} from './upper-entry.js';
+import {galleryPair,galleryTiles,galleryFittings,lawnArcade} from './academy-gallery.js';
+import {upperPortal,upperReception} from './upper-entry.js';
 import {forecourt} from './academy-forecourt.js';
 import {walkAxis} from './academy-drive-grade.js';
 const X=307.65,Z=-152.45,PI=Math.PI;
@@ -155,6 +155,8 @@ function courtyard({patch,ground,cyl,rng,compact,roads}){
       g.lineTo(u+.79,-1.73);g.lineTo(u+.47,-1.73);g.fill();
     }
     g.restore();
+    // Photo 1. The finer rose paving stops at the reception floor.
+    g.fillStyle='#ccc3bf';g.fillRect(X-254-3.45,2,6.9,6.14);
     // Broad, soft occlusion under each soffit, independent of time of
     // day or shadow-map quality. Paint on the same surface as the pavers.
     for(const [x,z,rotation,d] of [[adminX,adminZ,-PI/2,adminDepth],
@@ -654,7 +656,11 @@ function portal(W,id,x,z,nx,nz,depth){
     }
   }
 
-  if(north)upperPortal(face(W,x,z-depth,0,1,base));
+  if(north){
+    const rear=face(W,x,z-depth,0,1,base);
+    upperPortal(rear);
+    upperReception(W,rear);
+  }
   else {
     const stairs=admin?11:2;
     for(const s of [-1,1]){
@@ -736,6 +742,7 @@ function galleries(W){
   const rnd=W.rng(408),plants=[];
   const top=W.ground(X,Z)+3.63;
   galleryFittings(W,top);
+  lawnArcade(W,top,creeper);
   const beam=([x,z],[u,v],h,d,H,c,m='plain')=>{
     const yaw=Math.atan2(z-v,u-x),len=Math.hypot(u-x,v-z);
     W.box(m,(x+u)/2,top+h,(z+v)/2,len+.12,H,d,c,yaw);
@@ -767,6 +774,7 @@ function galleries(W){
           .259,.042,.073,'#938e82','white');
         beam(between(inner,outer,.5),between(...next,.5),.334,2.67,.138,[.49,.67,.43],'hedge');
       }
+      if(sx>0&&sz>0)continue; // Sparse runners on the Lower Elementary return.
       const count=sx<0?4:6;
       for(let k=0;k<count;k++){
         const p=(k+.5)/count,r=sx<0?.168+rnd()*.41:.3+rnd()*.56;

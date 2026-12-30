@@ -1,3 +1,5 @@
+import {hydrant} from './lakeview-verges.js';
+
 // The Lower Elementary front is closer to the lawn. Its two walks
 // return into the side bays, leaving the middle approach at grade.
 const X=307.65,Z=-152.45,hi=1.205;
@@ -133,4 +135,33 @@ function southFittings({box,ground},top){
     box('white',x,top-.064,z,.125,.082,.125,'#544e42');
     box('white',x,top-.089,z,.086,.027,.086,'#f8eccf');
   }
+}
+
+// Rednote lawn photograph, looking toward the three-storey block.
+// Keep the middle of the walk open between the two rows of posts.
+export function lawnArcade(W,top,creeper){
+  const rnd=W.rng(136);
+  for(let i=0;i<6;i++){
+    const [[a,b]]=galleryPair(1,i,true),[[c,d]]=galleryPair(1,i+1,true);
+    const [x,z]=position(1,i+.5,2.66,true),y=W.ground(x,z)+.224;
+    W.cyl('plain',x,y,z,.142,.344,'#9e4232',8,.204);
+    W.cyl('plain',x,y+.322,z,.217,.054,'#b95740',8);
+    W.solid(x,z,.42,.42);
+    creeper(W,x,y+.339,z,.311,.637+rnd()*.19,.31,rnd);
+    const u=(a+c)/2,v=(b+d)/2,r=Math.atan2(b-d,c-a);
+    if(i%2===1){
+      W.box('white',u,top+.054,v,.254,.259,.419,'#e8e3d9',r);
+      W.box('metal',u,top+.105,v,.146,.129,.432,'#77756c',r);
+    }
+    // The beam itself is visible between isolated trailing stems.
+    if(!W.mats?.academyVine)continue;
+    const B=W.buf('academyVine',u,v);
+    for(const t of [.15,.29,.74]){
+      const p=a+(c-a)*t,q=b+(d-b)*t,h=top+.43,H=h-.49-rnd()*.66;
+      const leaf=(w,Y)=>[p+w*Math.cos(r)+.206*Math.sin(r),Y,q-w*Math.sin(r)+.206*Math.cos(r)];
+      B.quad(leaf(-.125,H),leaf(.147,H),leaf(.125,h),leaf(-.147,h),
+        [Math.sin(r),0,Math.cos(r)],[[0,0],[1,0],[1,1],[0,1]],[.76,.93,.68]);
+    }
+  }
+  hydrant(W,325.94,-133.19,.116);
 }

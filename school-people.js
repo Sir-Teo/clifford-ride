@@ -17,6 +17,13 @@ export function schoolPeople(circuit){
     // International west apron, BV1w4411K7jb 03:35. Turn back
     // before the doorway and stay south of the drainage channel.
     {...circuit(294,-317.8,14,.91,1.17,7),eastWest:true},
-    {...circuit(294,-317.8,14,.91,1.17,24),eastWest:true}
+    {...circuit(294,-317.8,14,.91,1.17,24),eastWest:true},
+    // Reception photo 1. Keep the guests on the aisle side and the
+    // volunteers between the table skirts and the display walls.
+    ...[-1,1].flatMap(s=>{
+      const z=s<0?-183.86:-182.69;
+      return [talk(307.65+s*3.08,z,-s*1.46),talk(307.65+s*1.54,z+.17,s*1.68)]
+        .map(p=>({...p,area:'reception'}));
+    })
   ].map(path=>({...path,day:true,dodge:.39}));
 }

@@ -3,6 +3,8 @@
 // The rounded classroom bays follow footprint 767, facing north.
 import {DoubleSide,MeshLambertMaterial,RepeatWrapping} from './lib/three.module.min.js';
 
+import {anniversary,anniversaryFloor,anniversaryPrints} from './school-anniversary.js';
+
 export const atriumViews=[
   [-9.064,5.443,-7.12,121,-6,46],
   [4.27,1.23,3.23,325,9,58],
@@ -10,7 +12,8 @@ export const atriumViews=[
   [-9.72,8.626,-7.941,170,-8,63],
   [-3.19,1.56,7.242,14,7,60],
   [2.45,1.387,-10.33,0,3,64],
-  [4.469,1.53,-5.136,344,6,55]
+  [4.469,1.53,-5.136,344,6,55],
+  [-7.1,1.54,0,90,8,69]
 ];
 
 const pi=Math.PI,fh=3.6,roof=3*fh,white='#f4f3ee',rail='#c5cfd2';
@@ -66,6 +69,7 @@ function tiles(W){
       g.fillStyle=i%2?'#beaf9f67':'#e2decd46';
       g.fillRect(rand()*20.8-10.4,rand()*24-12,.124,.031);
     }
+    anniversaryFloor(g);
     // The sunny patch narrows against the curved building. Bake it to
     // the same surface so the coloured markings stay under the shadow.
     g.fillStyle='#3c464e37';g.beginPath();g.moveTo(-10.42,3.34);
@@ -125,6 +129,8 @@ function art(W){
     const poly=(c,...q)=>{
       g.beginPath();for(let j=0;j<q.length;j+=2)g.lineTo(q[j],q[j+1]);g.closePath();g.fillStyle=c;g.fill();
     };
+    anniversaryPrints(g);
+    g.scale(1,.75);
     // Original artwork on the column posters, eight different designs.
     const names=['春日','夏荷','秋林','冬晴','阅读','探索','友谊','梦想'];
     const en=['SPRING','SUMMER','AUTUMN','WINTER','READ','EXPLORE','FRIENDS','DREAM'];
@@ -163,9 +169,9 @@ function edge(W,x,z,yaw){
   const panel=(u,y,v,w,h,c,m='plain',uv=coords)=>
     W.panel(m,...p(u,y,v),w,h,yaw,c,uv);
   const poster=(u,y,v,w,h,id)=>{
-    const k=id%8,t=k%4*.25,a=1-.5*Math.floor(k/4);
+    const k=id%8,t=k%4*.25,a=1-.375*Math.floor(k/4);
     b(u,y-.068,v,w+.107,h+.136,.069,'#8f5a60');
-    panel(u,y,v+.039,w,h,pearl,'prints',[[t+.002,a-.497],[t+.248,a-.497],[t+.248,a-.003],[t+.002,a-.003]]);
+    panel(u,y,v+.039,w,h,pearl,'prints',[[t+.002,a-.372],[t+.248,a-.372],[t+.248,a-.003],[t+.002,a-.003]]);
   };
   const pane=(u,y,v,w,h,n=6,decor=false)=>{
     panel(u,y-.044,v,w+.11,h+.107,'#d3d4ca');
@@ -180,7 +186,11 @@ function edge(W,x,z,yaw){
           [[a+.003,0],[a+.122,0],[a+.122,1],[a+.003,1]]);
       }
     }
-    for(let i=0;i<=n;i++)b(u+w*(i/n-.5),y,v+.044,.039,h,.056,rail,'metal');
+    // Mullions end inside the sill and header.
+    for(let i=0;i<=n;i++){
+      const x=u+w*(i/n-.5);
+      W.beam('metal',W.V(...p(x,y,v+.044)),W.V(...p(x,y+h,v+.044)),.039,.056,rail,true);
+    }
     for(const t of [0,.34,.727,1])b(u,y+t*h-.027,v+.061,w+.061,.049,.061,rail,'metal');
     b(u,y-.116,v+.062,w+.16,.076,.188,shade);
   };
@@ -466,4 +476,5 @@ export function makeAtrium(W){
   walkway(W,edge(W,0,-12,0),20.8,true);
   bow(W);
   flowers(W);
+  anniversary(W);
 }

@@ -1214,3 +1214,11 @@ At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obs
 * Matched four [International entrance grilles](international-wing.md) to the 2019 film, four west-facing [pavilion lamps](pavilion-lamps.md) to three May 2017 angles and two red [Wuu cabinets](wuu-case.md) to January 2021 imagery. The positions of the grilles, light spread and hidden left cabinet grooves are estimates.
 * Both browser profiles passed the 63.84 m lobby, 32.78 m pavilion and 19.84 m shop walks. The entrance uses 32 fewer triangles and the two cabinets save 60. The pavilion brackets use the existing material batches.
 * Moving scooters now send just the occupied rows for body and helmet transforms, paint and plate IDs. With one rider and trim, those five streams specify 156 bytes per update instead of the full 936 bytes on touch or 2,184 on desktop. Empty frames queue no new updates for those streams. The offline HTML is 33,835,215 bytes (+2,128). The compressed app is 3,188,934 bytes (+328).
+
+## Qifu 136 · Four anniversary photographs from Clifford School
+
+* [Reception](reception-136.md) has two skirted desks, four visitors and volunteers in total, award panels and larger tiles. Both approaches into the reading hall stay open.
+* The [lawn arcade](lawn-136.md) has lighter planting above the walk and a red hydrant beside the pots. The [dining hall](dining-136.md) uses blue-backed chairs, blue-framed notices and recessed ceiling units.
+* The [anniversary courtyard](school-atrium.md#thirtieth-anniversary-courtyard) adds a crosswise carpet and rows of flags and teacher displays. The room still uses 11 batches and the same texture sizes. Omitting hidden window bar ends brings the room from 18,828 to 18,618 triangles including the event setup.
+* The four photo locations are inferred from the existing campus model, school galleries and films. The photographs establish the appearance of the displays and finishes. Their dates, orientation and exact dimensions remain uncertain.
+* The standalone build is 33,849,693 bytes (+14,478). The compressed app is 3,192,139 bytes (+3,205). The shared chunk is unchanged. The original photos are excluded from the download.

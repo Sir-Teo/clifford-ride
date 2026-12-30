@@ -14,7 +14,7 @@ W.prepRoads();
 test('plaza visitors and sports groups keep both passing sides on their own floor',()=>{
   const deck=createDeck(W);
   const groups=campusWalkers(W.ground,x=>x).filter(o=>o.path.day);
-  assert.equal(groups.filter(o=>o.chat).length,4);
+  assert.equal(groups.filter(o=>o.chat).length,8);
   assert.equal(groups.filter(o=>o.path.speed).length,5);
   for(const {path:p,deck:y} of groups){
     for(let t=0;t<(p.speed?2*p.half/p.speed:1);t+=.08){
@@ -24,7 +24,7 @@ test('plaza visitors and sports groups keep both passing sides on their own floo
         if(p.deck){
           assert.ok(deck.safe(X,Z));
           assert.equal(deck.height(X,Z),y);
-        }else assert.equal(academyLift(X,Z,W.ground),.045);
+        }else assert.equal(academyLift(X,Z,W.ground),p.area==='reception' ? .116 : .045);
       }
     }
   }
@@ -68,6 +68,21 @@ test('opposing International visitors leave the doors and drain clear, even when
     for(const {x,z} of [u,v]){
       assert.ok(x+a.dodge<302.5&&x-a.dodge>281);
       assert.ok(z-a.dodge> -320&&z+a.dodge< -309);
+    }
+  }
+});
+
+test('reception visitors face the volunteers across both tables with the central path open',()=>{
+  const group=campusWalkers(W.ground,x=>x).filter(o=>o.path.area==='reception');
+  assert.equal(group.length,4);
+  for(const s of [-1,1]){
+    const pair=group.filter(o=>(o.path.x-307.65)*s>0);
+    assert.equal(pair.length,2);
+    for(const {path:p,chat} of pair){
+      const u=(p.x-307.65)*s;
+      assert.ok(chat&&p.day&&!p.speed&&u>1.48&&u<3.16);
+      assert.ok(Math.abs(u-2.404)>.64&&Math.abs(p.z+183.05)<1.3);
+      assert.ok((2.404-u)*s*Math.sin(p.h)>.6);
     }
   }
 });
