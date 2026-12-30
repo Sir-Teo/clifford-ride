@@ -44,3 +44,9 @@ The camera checks whether it can see outdoors through the entrance and, from a c
 The gallery's [courtyard photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i55096f7262177493/version/1789630139/image.jpg) shows paired white piers, open corridors, two turquoise balcony bands, pale paving and a curved classroom wall. The [courtyard model](../lower-court.js) follows the rounded edge visible from above. All three levels visible in the photograph are walkable. The repeated bays on the unseen sides, coloured noticeboards and faded play markings are illustrative.
 
 Run `node --test tests/international-wing.test.mjs tests/school-international.test.mjs tests/lower-court.test.mjs tests/school-films.test.mjs` to check the roof and yard clearances, glazing directions, entrance steps and column collisions.
+
+## Looking up from the doors
+
+In the [2019 graduation film at 03:35](https://www.bilibili.com/video/BV1w4411K7jb/?t=215), the rear pair of rectangular lights enters the frame at 03:35.42. At 03:35.59 the camera has backed out far enough to show two more near the edge of the canopy. Three bright bands cross each dark grille. The open doors, red couplets and six upper panes stay in view. The [programme repost](https://www.sohu.com/a/998368717_121293471) puts visitors on the Gate 5 approach. The film supplies the light arrangement.
+
+From [小广场](https://teozeng.dev/clifford-ride/#campus/international), walk towards the International doors and look up before stepping onto the porch. The grille widths and spacing are estimates based on the upper panes. The model shares one patch of nighttime light per side. Flat strips save 32 triangles compared with the previous pair of boxed lights, with the same draw count on both tested profiles.

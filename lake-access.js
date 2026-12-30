@@ -64,6 +64,14 @@ function shelters(site,lights){
         box('plain',X,y+.385,Z,.436,eave-y-1.073,.436,cream);
         box('plain',X,eave-.688,Z,.554,.074,.554,ochre);
         box('plain',X,eave-.614,Z,.663,.088,.663,cream);
+        // Pale shades on the west row only. See docs/pavilion-lamps.md.
+        if(court&&s<0){
+          const h=eave-1.12;
+          box('metal',X-.238,h-.074,Z,.052,.25,.113,iron);
+          box('metal',X-.346,h+.023,Z,.204,.049,.081,iron);
+          box(lens,X-.418,h+.072,Z,.139,.154,.139,'#ffefca');
+          lights.push([X-.418,h+.148,Z]);
+        }
         solid(X,Z,.70,.70);
       }
       // The raised sitting edges leave a clear crossing to the sand.

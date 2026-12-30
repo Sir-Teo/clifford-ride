@@ -12,13 +12,13 @@ function build(academy,make){
   const p=Array.from({length:raw.length/2},(_,i)=>[raw[2*i]/10,raw[2*i+1]/10]);
   const lo=Math.max(...p.map(([x,z])=>W.ground(x,z)))+.25;
   const t={p,lo,top:lo+floors*3.6+1,academy,floors};
-  const boxes=[],signs=[],collisions=[],cells={},patches=[];
+  const canopyLamps=[],boxes=[],signs=[],collisions=[],cells={},patches=[];
   const buf=m=>cells[m]??=new W.Buf();
   function footprint(x,z,w,d,yaw=0){
     const a=Math.abs(Math.cos(yaw)),b=Math.abs(Math.sin(yaw));
     return {x,z,w:w*a+d*b,d:d*a+w*b};
   }
-  make({buf,ground:W.ground,lin:W.lin,V:(...p)=>new Vector3(...p),
+  make({buf,canopyLamps,ground:W.ground,lin:W.lin,V:(...p)=>new Vector3(...p),
     box(m,x,y,z,w,h,d,col,yaw=0){
       assert.ok([x,y,z,w,h,d,yaw].every(Number.isFinite)&&w>0&&h>0&&d>0);
       boxes.push({...footprint(x,z,w,d,yaw),y,h,col});
@@ -27,7 +27,7 @@ function build(academy,make){
     patch(x,z,X,Z,scale,draw,height){patches.push({x,z,X,Z,height,draw})},
     cyl(){},ball(){},solid(...args){collisions.push(footprint(...args))}
   },t);
-  return {t,boxes,signs,collisions,cells,patches};
+  return {t,canopyLamps,boxes,signs,collisions,cells,patches};
 }
 const teaching=build(5775,makeTeachingWing);
 const international=build(5774,makeInternationalWing);
@@ -166,5 +166,24 @@ test('the bilingual pediment, open leaves and two low stone nosings face 小广�
       };
       assert.ok(!crosses(...bounds(0),...bounds(1),...bounds(2)),'panel in the doorway');
     }
+  }
+});
+
+test('the four International canopy grilles share two night lights',()=>{
+  const {cells,t,canopyLamps}=international;
+  const {P,N,nv}=cells.white;
+  const strips=[];
+  for(let i=0;i<nv;i+=4){
+    const k=i*3;
+    if(Math.abs(P[k+1]-t.lo-3.01)>.001)continue;
+    assert.ok(N[i*4+1]<0);
+    strips.push([(P[k]+P[k+6])/2,(P[k+2]+P[k+8])/2]);
+  }
+  assert.equal(strips.length,12);
+  assert.equal(canopyLamps.length,2);
+  for(const {x,z} of canopyLamps){
+    assert.ok(Math.abs(x-304.5)>2);
+    for(const sign of [-1,1])
+      assert.equal(strips.filter(([u,v])=>Math.abs(u-x)<.01&&Math.abs(v-z-sign*.54)<.16).length,3);
   }
 });

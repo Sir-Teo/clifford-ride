@@ -188,10 +188,27 @@ export function foodShops(F,env){
   for(const x of [326.85,329.92]){
     const g=base(x);
     block(x-.63,x+.63,g-.13,2.54,1.28,1.27,'#bb3740');
-    block(x-.54,x+.54,g+1,1.21,1.919,.073,'#45332a');
-    for(const h of [1.13,1.62,2.11]){
-      block(x-.53,x+.53,g+h,.051,1.98,.18,'#c88d5b','metal');
-      for(const d of [-.33,0,.33])block(x+d-.113,x+d+.113,g+h+.058,.132,1.981,.09,'#f8d18b');
+    // Both red cases have a projecting cap, rounded opening and fluted base.
+    // Keep the shelves solid. The curved inset and sample bowls only face out.
+    block(x-.68,x+.68,g+2.39,.065,1.29,1.43,'#da5459');
+    for(let i=-4;i<=4;i++)panel(x+i*.119-.013,x+i*.119+.013,g+.14,.83,1.925,'#952836','white');
+    const [u0,,v0]=at(x,g,1.93),B=env.buf('white',u0,v0);
+    function face(c,y,lower,upper,h,d,tint){
+      B.quad(at(c-lower,y,d),at(c+lower,y,d),at(c+upper,y+h,d),at(c-upper,y+h,d),
+        F.normal,[[0,0],[1,0],[1,1],[0,1]],env.lin(tint));
+    }
+    const oak='#533526';
+    face(x,g+1,.54,.54,1.09,1.934,oak);
+    face(x,g+2.09,.54,.51,.11,1.934,oak);
+    face(x,g+2.2,.51,.43,.08,1.934,oak);
+    face(x,g+2.28,.43,.32,.03,1.934,oak);
+    for(const [h,n] of [[1,5],[1.43,4],[1.86,4]]){
+      block(x-.54,x+.54,g+h,.051,1.98,.18,'#c88d5b','metal');
+      for(let i=0;i<n;i++){
+        const c=x+(i-(n-1)/2)*.19;
+        face(c,g+h+.051,.055,.087,.086,1.992,'#f8e1b9');
+        face(c,g+h+.137,.081,.052,.045,1.992,i%2?'#cf8643':'#a37652');
+      }
     }
     const [u,,v]=at(x,g,1.28);
     env.solid(u,v,1.27,1.27);

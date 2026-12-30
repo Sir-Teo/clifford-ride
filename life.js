@@ -629,12 +629,15 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       uploadPeople(k.iBot,n);
       uploadPeople(k.iHair,n);
     });
+    // Trim shares the body transform. Only the body and helmet have paint.
     for(const mesh of fleet){
       mesh.count=sc;
-      if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true;
+      if(sc&&mesh.instanceColor){
+        uploadPeople(mesh.instanceMatrix,sc);
+        uploadPeople(mesh.instanceColor,sc);
+      }
     }
-    bikes.instanceMatrix.needsUpdate=helmets.instanceMatrix.needsUpdate=true;
-    if(ids)ids.needsUpdate=true;
+    if(ids)uploadPeople(ids,sc);
     first=!on;
   }}
 }

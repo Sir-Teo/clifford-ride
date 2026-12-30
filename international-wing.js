@@ -214,10 +214,18 @@ function elevation(W,t,faces){
     block(0,2.32,.228,6.19,.084,.39,white,'metal');
     block(0,.088,.11,2.08,.009,.24,silver,'metal');
     block(0,3.03,1.06,37.32,.24,2.21,shade);
-    for(const a of [-1,1]){
-      block(1.4*a,2.984,1.6,.308,.054,.308,'#686765','metal');
-      block(1.4*a,2.967,1.6,.239,.023,.239,'#fff5d7','white');
-      const [X,Y,Z]=P(1.4*a,2.964,1.6);
+    // BV1w4411K7jb 03:35.59. Two rows of three-strip fittings.
+    // Each pair shares a single baked light at its midpoint.
+    for(const u of [-2.72,2.72]){
+      for(const d of [.65,1.73]){
+        const strip=(m,y,v,w,b,tint)=>{
+          const p=(i,j)=>P(u+i*w,y,d+v+j*b);
+          W.buf(m,x,z).quad(p(-1,-1),p(1,-1),p(1,1),p(-1,1),[0,-1,0],uv,W.lin(tint));
+        };
+        strip('metal',3.018,0,.591,.246,'#43464a');
+        for(const v of [-.15,0,.15])strip('white',3.01,v,.552,.039,'#ede8dc');
+      }
+      const [X,Y,Z]=P(u,3,1.19);
       W.canopyLamps?.push({x:X,z:Z,h:Y-W.ground(X,Z)});
     }
     block(0,3.25,1.07,37.32,1.36,2.23,white);

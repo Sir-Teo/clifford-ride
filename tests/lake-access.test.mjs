@@ -9,7 +9,7 @@ import {roadIndex,blocksTravelLane} from '../navigation.js';
 W.setData(data);
 W.prepRoads();
 const {roadH}=roadIndex(W.roads);
-const solids=[],items=[],lenses=[],meshes={};
+const shades=[],solids=[],items=[],lenses=[],meshes={};
 const buf=m=>meshes[m]??=new W.Buf();
 const mats={lakePave:{},lakeStone:{},lakeDownlight:{}};
 // The south shelters share these batches with the western lookout.
@@ -18,6 +18,7 @@ lakeAccess({ground:W.ground,lin:W.lin,items,mats,buf,V:(...v)=>new T.Vector3(...
   solid:(...v)=>solids.push(v),cyl(){},beam(){},at:(...p)=>p,put:(m,g,p)=>lenses.push([m,...p]),
   box:(m,x,y,z,w,h,d)=>{
     assert.ok(Math.min(w,h,d)>0&&Number.isFinite(x+y+z));
+    if(m==='lakeDownlight')shades.push([x,y,z,w,h,d]);
     buf(m).v(x,y,z,0,1,0,0,0,1,1,1);
   }});
 for(const [x,z,k,s] of data.items){
@@ -73,5 +74,15 @@ test('the five-globe standard and two path lights illuminate only the new vertic
     const [x,y,z]=g.P.slice(i*3,i*3+3),h=y-W.ground(x,z);
     assert.ok(h>.11&&h<.16);
     if(z<827)assert.ok(h>.13);
+  }
+});
+
+test('four west-facing pavilion shades stay on their piers above the crossing',()=>{
+  assert.equal(shades.length,4);
+  for(const [i,[x,y,z,w,h,d]] of shades.entries()){
+    assert.ok(Math.abs(x+w/2-(336.95-2.18-.35))<.002);
+    assert.ok(Math.abs(z-835.55-[-4.19,-1.93,1.93,4.19][i])<.001);
+    assert.ok(Math.abs(z-835.55)-d/2>1.18);
+    assert.ok(y-W.ground(x,z)-.114>2.1&&y+h<W.ground(x,z)+2.83);
   }
 });

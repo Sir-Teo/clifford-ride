@@ -134,11 +134,22 @@ for(const compact of [false,true])test('turning away keeps motion and shadow cas
     assert.deepEqual(Array.from(trim.geometry.attributes.scooterID.array.slice(0,slots.length)),slots);
   };
   turn(0,[0]);
+  const streams=[bikes.instanceMatrix,bikes.instanceColor,helmets.instanceMatrix,
+    helmets.instanceColor,trim.geometry.attributes.scooterID];
+  const checkRows=n=>{
+    for(const attr of streams)assert.deepEqual(attr.updateRanges,[{start:0,count:n*attr.itemSize}]);
+  };
+  checkRows(1);
   const prior=a.travel;
   for(let i=0;i<12;i++)turn(Math.PI,[1]);
   assert.ok(a.travel>prior+1&&a.z>21);
   turn(0,[0]);
   assert.ok(Math.abs(bikes.instanceMatrix.array[14]-a.z)<.001);
+  checkRows(1);
+  const versions=streams.map(a=>a.version);
+  turn(Math.PI/2,[]);
+  assert.deepEqual(streams.map(a=>a.version),versions);
   sunDirection.set(0,.1,-.995);
   turn(0,[0,1]);
+  checkRows(2);
 });
