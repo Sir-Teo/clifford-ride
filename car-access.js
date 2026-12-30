@@ -206,7 +206,14 @@ export function carAccess({S,CARS,compact,proxy,near,things,traffic,batches,park
       else probe.matrixWorld.fromArray(parked.m,16*t.slot);
       probe.geometry=CARS.cars[t.spec?.k??t.parkModel][0];
     }
-    return ray.intersectObject(probe,false)[0]?.distance??Infinity;
+    const distance=ray.intersectObject(probe,false)[0]?.distance??Infinity;
+    // The removable sheet projects beyond the roof and mirrors. Test
+    // both meshes so a tap on the sheet cannot reach the next car.
+    if(t.sunshade||t.silverCover){
+      const cover=locals.find(o=>o.car===t)?.body;
+      if(cover?.visible)return Math.min(distance,ray.intersectObject(cover,false)[0]?.distance??Infinity);
+    }
+    return distance;
   }
   function nearby(p,own,ray){
     const source=closestCar(p,things,traffic,own,reachable,ray&&((t)=>pick(ray,t,own)));

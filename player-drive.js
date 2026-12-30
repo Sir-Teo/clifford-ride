@@ -87,7 +87,7 @@ export function overlaps(x,z,s,c,w,l,other){
 export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,surf,veh,trafficOffset,access,trunk,apronSurface}){
   let car,active=false,orbit=0,tilt=0,hold=0,arm=7.65,yaw=0;
   let width=model.halfWidth,length=model.halfLength,offsets=[0,length-.78,.78-length];
-  let spec,apron,departure;
+  let spec,apron,departure,underTree=false;
   function nearby(p,ray){
     if(active)return;
     const target=access?.nearby(p,car,ray);
@@ -236,18 +236,24 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
     }
     car={x:spot.x,z:spot.z,h:spot.h,k:spec?.k??0,v:spot.v??0,steer:0,throttle:0,brake:false};
     active=model.root.visible=true;
-    orbit=tilt=hold=0;arm=7.65;yaw=car.h;
+    orbit=tilt=hold=0;arm=7.65;yaw=car.h;underTree=false;
     if(target&&trunk){
       // Start from a clear rear quarter when a tree is directly behind
       // the bay. The ordinary follow spring takes over on departure.
       for(const angle of [0,.55,-.55,.96,-.96,1.32,-1.32]){
         const s=Math.sin(car.h+angle),c=Math.cos(car.h+angle);
-        let clear=true;
+        let clear=true,leaves=false;
         for(let d=1.8;d<=10.6;d+=.62){
           const x=car.x-s*d,z=car.z+c*d;
           if(trunk(x,z)||blocked(x,z)){clear=false;break}
+          // At eye height, the edges of the view can sit inside a
+          // flowering crown even when its trunk misses the centre.
+          if(!leaves&&d>=4)leaves=trunk(x+1.2*c,z+1.2*s,true)||trunk(x-1.2*c,z-1.2*s,true);
         }
-        if(clear){orbit=angle;hold=.6;break}
+        if(clear&&(!underTree||!leaves)){
+          orbit=angle;hold=.6;underTree=!!leaves;
+          if(!underTree)break;
+        }
       }
     }
     pose(0,night,0,spot.support);
@@ -301,6 +307,7 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
     player.dist+=Math.abs(d);
   }
   function orbitBy(dx,dy){
+    underTree=false;
     orbit=turn(orbit+dx*.005);tilt=clamp(tilt+dy*.0035,-.18,.55);hold=.96;
   }
   // While stopped, the camera arm may still be easing. Its obstruction
@@ -313,7 +320,13 @@ export function driver({model,nearRoad,clearFoot,blocked,inWater,ground,lift,sur
     }
     yaw+=turn(car.h-yaw)*(1-Math.exp(-dt*8.8));
     const a=yaw+orbit,s=Math.sin(a),c=Math.cos(a);
-    const desired=(7.65+Math.abs(car.v)*.092+Math.max(0,1-aspect)*3.1)*zoom;
+    // If every open angle was leafy, start below the canopy. Release
+    // the arm through its usual spring when the driver pulls away.
+    if(Math.abs(car.v)>.3)underTree=false;
+    // A narrow screen needs the full arm to fit the rear bumper.
+    const portrait=Math.max(0,1-aspect);
+    const tuck=underTree?2.5*Math.max(0,1-2*portrait):0;
+    const desired=(7.65-tuck+Math.abs(car.v)*.092+portrait*3.1)*zoom;
     if(car.x!==eyeX||car.y!==eyeY||car.z!==eyeZ||a!==eyeAngle||desired!==eyeRange){
       eyeX=car.x;eyeY=car.y;eyeZ=car.z;eyeAngle=a;eyeRange=limit=desired;
       let treeAt=5.6;

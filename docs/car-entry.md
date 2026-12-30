@@ -166,3 +166,22 @@ A driving bookmark records the pickup point. It does not save progress along a d
 ### Offline size
 
 For the same ride, the [standalone build](../tools/standalone.py) dropped from 42,965,755 to 33,280,983 bytes (22.5%). It inflates the selected map and models on demand. Images and sound keep their original formats. The [packaging tests](../tests/test_standalone.py) compare every decoded asset against its source. The hosted app and shared chunk together grew by 1,450 bytes gzipped over e543863. Compressed world data stayed at 841,318 bytes. The street and pickup changes reuse the existing scene and add no meshes or textures.
+
+## Picking the visible car
+
+At [the 海晴居 parking row](../index.html#bike/-622.4/251.64/1.57), walk to a door, press **F** or tap **Get in**, drive forward, stop and press **F** again. Walk to the second bay to switch. The first car stays where you left it. Returning to it restores its model, paint and plate. Buses, three static maintenance and shuttle carts and the 63 cars on the inaccessible warehouse roof remain scenery or transit.
+
+A fitted cover can extend beyond the painted body. A click or touch now tests the nearer surface of the cover and body before considering the next bay. The [picking test](../tests/car-access.test.mjs) uses the actual roof triangles, four covers, exposed doors and a second vehicle behind the fabric. The sheet comes off on pickup. In a narrow gap on a phone, the walker fades sooner to leave the door visible.
+
+The [chase camera](../player-drive.js) checks either side of the initial sightline for low branches when entering. If all open angles are leafy, the landscape view starts closer to the rear quarter and eases back as the car moves or the player turns the view. A narrow phone keeps the longer arm to fit the rear bumper. The extra probes run on entry only. [The driving check](../tests/car-entry.cjs) walks to two different cars, stops, swaps and returns, then intercepts a moving car on the same street.
+
+## Distant trees on a drive
+
+Run `node tests/canopy-drive.cjs` with the local source server. An off-scene reference repacks trees at each band change before testing camera visibility. The game waits for the camera and reuses unchanged rows if both bands fully contain the tile. Both paths include the same wall checks. The test compares every visible tree matrix and colour at 41 samples along 138.67 m of 学院路. It measures CPU work on the tree buffers with GL draws disabled.
+
+| Profile | Rows packed before visibility checks and during culling | Rows packed with deferred update | Reduction |
+| --- | ---: | ---: | ---: |
+| Full Chromium | 502,018 | 110,384 | 78.0% |
+| Compact touch WebKit | 241,444 | 31,554 | 86.9% |
+
+Run `RANGE=screens node tests/traffic-range.cjs` and repeat with `WEBKIT=1` for rendered comparisons. Across ten poses per browser, skipping instances hidden by solid walls gave identical pixel values to rendering them. Full Chromium skipped 995,967 triangles and 218 draws across the ten views. Compact WebKit skipped 45,652 triangles and 57 draws. These totals include the existing instance checks as well as the new distant foliage checks. Savings vary with the street and view direction.

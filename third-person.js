@@ -97,9 +97,9 @@ export function followCamera(clear){
       }
     }
     reach=reach>=limit?limit:reach+(limit-reach)*(1-Math.exp(-dt*6));
-    // In portrait a near shoulder can fill the whole doorway. Move to
-    // eye height sooner when backing up to an indoor wall or display.
-    const near=indoor?.93+.07*(1-scale):.49;
+    // A neighbour in the next bay can shorten the arm just as much
+    // as a classroom wall. Clear the door on narrow phone screens.
+    const near=indoor?.93+.07*(1-scale):.49+Math.min(.61,1.14*(1-scale));
     const fade=clamp((reach-near)/(indoor?.24:.61),0,1);
     const eye=anchor+reach*dy+(1-fade)*(1.56-target);
     tilt+=(pitch-tilt)*(1-Math.exp(-dt*22));

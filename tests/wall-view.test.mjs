@@ -1,4 +1,5 @@
 import {instanceView,streetVisibility} from '../instance-view.js';
+import {distantTrees} from '../distance.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
@@ -203,6 +204,23 @@ test('a continuous foundation and upper panel screen a box across the joint only
   for(const change of [{gap:.001},{dx:.01},{dz:.02},{reverse:true},{split:true}])
     assert.ok(!hidden(across,panels(change)),JSON.stringify(change));
   assert.ok(!hidden(volume(0,12,-60),panels({split:true})));
+});
+
+test('street foliage reappears when an opaque wall moves, including at a fixed camera',()=>{
+  const {scene,camera,mesh,view}=wall();
+  const points=[{x:4,z:-210},{x:188,z:-210}];
+  const select=distantTrees(scene,{n:2,a:points,c:[1,0,0,0,1,0],
+    m:points.flatMap(({x,z})=>new T.Matrix4().makeTranslation(x,0,z).elements)},
+    [new T.BoxGeometry(4,12,4),new T.MeshBasicMaterial()]);
+  const trees=scene.children.at(-1),street=streetVisibility([],[select]);
+  const eye=new T.Frustum().setFromProjectionMatrix(camera.projectionMatrix);
+  select(0,0,'ride',15,900,true);
+  street.update(eye,eye,view());
+  assert.equal(trees.count,1);
+  assert.equal(trees.instanceColor.getY(0),1);
+  mesh.position.x=80;
+  street.update(eye,eye,view());
+  assert.equal(trees.count,2);
 });
 
 test('a fully screened detailed instance still casts, while a grazing one remains visible',()=>{

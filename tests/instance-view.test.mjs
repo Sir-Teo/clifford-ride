@@ -80,6 +80,36 @@ test('turning in place culls subcells and returning to orbit restores shadow cas
   assert(scene.children.every(m=>m.castShadow));
 });
 
+test('driving reuses interior tree rows and refits the two moving band edges before upload',()=>{
+  const scene=new T.Scene();
+  const select=distantTrees(scene,source([[12,-780],[395,-960],[25,-1000]]),
+    [new T.BoxGeometry(3,6,3),new T.MeshBasicMaterial()]);
+  const [mesh]=scene.children,attr=mesh.instanceMatrix;
+  const ids=()=>mesh.visible?Array.from({length:mesh.count},(_,i)=>mesh.instanceColor.getX(i)):[];
+  function drive(z,near,far){
+    const before=attr.version;
+    select(0,z,'ride',near,far,true);
+    assert.equal(attr.version,before);
+    select.cull(view());
+  }
+  drive(0,10,2000);
+  assert.deepEqual(ids(),[0,2]);
+  const version=attr.version;
+  drive(7,10,2000);
+  assert.equal(attr.version,version);
+  drive(7,10,1007);
+  assert.deepEqual(ids(),[0]);
+  drive(0,790,2000);
+  assert.deepEqual(ids(),[2]);
+  drive(0,10,200);
+  assert.deepEqual(ids(),[]);
+  drive(0,10,2000);
+  assert.deepEqual(ids(),[0,2]);
+  select(0,0,'air',10,2000,true);
+  assert.deepEqual(ids(),[0,1,2]);
+  assert.ok(mesh.castShadow);
+});
+
 test('traffic trims only trailing invisible slots and restores the batch after each pass',()=>{
   const m=new T.InstancedMesh(new T.BoxGeometry(2,2,5),new T.MeshBasicMaterial(),4);
   const eye=new T.PerspectiveCamera(40,1,.1,150);

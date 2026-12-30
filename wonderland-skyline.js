@@ -21,8 +21,11 @@ const rows={
   946:{0:['front',264.1,-754.1,282,-754.3],2:['return',282,-760.7,294.8,-760.8],
        7:['wing',263.8,-774.7,264.1,-754.1]},
   947:{0:['wing',263.3,-822.6,263.5,-802],1:['return',263.5,-802,275.5,-802.1]},
-  // Two staggered white window stacks at the right edge of the photograph.
-  941:{0:['service',497,-640.1,497.2,-624.3],10:['service',487.6,-658.5,487.8,-640]}
+  // Above the southern street the paired balcony stacks are flanked
+  // by dark spandrels. The small windows face inward toward the notch.
+  940:{10:['front',528,-624.6,551.7,-624.8]},
+  941:{0:['service',497,-640.1,497.2,-624.3],1:['front',497.2,-624.3,520.9,-624.5],
+       10:['service',487.6,-658.5,487.8,-640]}
 };
 
 function profile(id,i,[x,z],[X,Z]){
@@ -43,6 +46,12 @@ export function schoolPlan(p){
 }
 
 export function frontLayout(id,length){
+  // Opposite hands at the 24座 / 25座 recess, with a narrow light
+  // in the last pale pier. Leave the lobby beneath the first slab.
+  if(id===940||id===941){
+    const width=length-2.42;
+    return {width,inner:8.24,offsets:[id===940?2.42:0],light:id===940?0:width};
+  }
   const twin=length>30,split=id===931?4.46:2.78;
   const width=(length-(twin?split:0))/(twin?2:1);
   return {twin,split,width,inner:width*(id===931?.447:.468),offsets:twin?[0,length-width]:[0]};
@@ -205,7 +214,16 @@ export function wonderlandSkyline({buf,lin,rng},id,i,a,b,base,fh,floors,par){
     }
     return;
   }
-  const {twin,split,width,inner,offsets}=frontLayout(id,length);
+  const {twin,split,width,inner,offsets,light}=frontLayout(id,length);
+  const fascia=light==null?stone:lin('#585556');
+  if(light!=null){
+    const l=light+.36;
+    for(let j=1;j<floors;j++){
+      const y=base+fh*j;
+      plane(glass,l,l+1.7,y+1.04,y+2.64,.236,back,uv(.125,.13,0,j%4*.25+.06),wallSeed(id,i,8));
+      plane(m,l-.05,l+1.75,y+.94,y+1.04,.28,dark);
+    }
+  }
   if(twin){
     const cols=id===931?1:2;
     const w=(split-.4)/cols;
@@ -234,7 +252,7 @@ export function wonderlandSkyline({buf,lin,rng},id,i,a,b,base,fh,floors,par){
       }else{
         for(let j=1;j<floors;j++){
           const y=base+fh*j,band=.68;
-          plane(q,l,h,y-.19,y+band,proj,stone);
+          plane(q,l,h,y-.19,y+band,proj,fascia);
           cap(l,h,y+band,.268,proj,trim);
           cap(l,h,y-.19,.268,proj,grey,true);
           plane(m,l,h,y+band,y+band+.13,.47,dark);

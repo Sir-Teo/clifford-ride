@@ -54,8 +54,8 @@ test('each open balcony has a separate skirt, railing and handrail above the sla
       for(let k=1;k<row.length;k++)assert.ok(row[k].l-row[k-1].h>.6);
     }
   }
-  // Twelve pairs, four returns and five narrow stair stacks.
-  assert.equal(balconies,(12*2+4+5)*(levels-1));
+  // Fourteen pairs, four returns and five narrow stair stacks.
+  assert.equal(balconies,(14*2+4+5)*(levels-1));
 });
 
 test('drying racks stay between piers, behind the rails, with intact cloth atlas cells',()=>{

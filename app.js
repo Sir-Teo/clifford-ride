@@ -1728,7 +1728,7 @@ S.onBeforeRender=(_renderer,_scene,camera)=>{
   for(const batch of trafficBatches)batch.update(treeView,sun.shadow.getFrustum());
   // In Three r170 the scene callback runs one frame counter increment
   // before mesh callbacks. Both passes can use the same opaque panels.
-  const walls=compact?null:wallView(_renderer,_scene,camera,_renderer.info.render.frame+1);
+  const walls=wallView(_renderer,_scene,camera,_renderer.info.render.frame+1);
   streetView.update(camera.userData.streetView||treeView,sun.shadow.getFrustum(),walls);
 };
 layer(by[2],TM.shrub,0,110*q,1,5000);
@@ -1839,8 +1839,8 @@ function bucket(x,z,mode,altitude){
   }
   if(fresh){
     const horizon=compact?1080:undefined;
-    for(const canopy of canopyTiles)canopy(x,z,mode,MI,horizon);
-    distantPalms(x,z,mode,MI,horizon);
+    for(const canopy of canopyTiles)canopy(x,z,mode,MI,horizon,true);
+    distantPalms(x,z,mode,MI,horizon,true);
   }
   for(const l of layers){
     const tree=l.o.a[0].k<2;
@@ -2026,8 +2026,11 @@ const driving=driver({access,apronSurface:(x,z)=>D.zhongfu&&zhongfuApron(x,z)||
   D.yuxiu&&yuxiuDrive(x,z)||D.yuxian&&yuxianDrive(x,z)||
   D.yiyunCourt&&yiyunDrive(x,z)||D.xiaofeng&&xiaofengDrive(x,z)||
   D.west&&(westYardDrive(x,z)||onWestGate(x,z)),
-  trunk(x,z){
-    for(const item of thingH.get(x,z,emptyContacts))if(item.k<2&&(item.x-x)**2+(item.z-z)**2<.81)return true;
+  trunk(x,z,branches=false){
+    // A palm crown is above the chase camera. Only low branches
+    // need the extra clearance on either side of the initial view.
+    for(const item of thingH.get(x,z,emptyContacts))
+      if((branches?item.k===0:item.k<2)&&(item.x-x)**2+(item.z-z)**2<(branches?1.44:.81))return true;
     return false;
   },model:playerModel,nearRoad,
   clearFoot:(x,z,r,i)=>i==null?clearFoot(x,z,r):!busBlocked(x,z,r)&&clearance.clear(x,z,r,i),

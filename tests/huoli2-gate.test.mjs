@@ -15,7 +15,12 @@ test('East approach runs to both towers, with a clear passage through the right 
     cyl(m,x,y,z,r,h){assert.ok(Number.isFinite(y)&&r>0&&h>0)},
     solid:(...args)=>walls.push(args),sign:(...args)=>signs.push(args)});
   assert.ok(W.D.huoli2);
-  assert.equal(signs.length,2);
+  assert.equal(signs.length,3);
+  const [,plaqueX,,face,angle,w,,opts]=signs.shift();
+  assert.ok(plaqueX-w/2>148.72&&plaqueX+w/2<=150&&face> -615&&angle===0);
+  const printed=[];
+  opts.draw({scale(){},fillRect(){},strokeRect(){},fillText(t){printed.push(t)}},200,300);
+  assert.deepEqual(printed,['祈福新邨直饮水供水站','（北区）','祈福新邨家用净水机','售后服务中心','祈福直饮水','投币机']);
   assert.match(signs[1][0][0],/中国邮政储蓄银行/);
   assert.match(signs[0][0].replaceAll(' ',''),/祈福活力花园DYNAMICGARDEN/);
   assert.equal(eastMap.canopies.length,1);

@@ -1,4 +1,4 @@
-// Eight 学院路 towers in Photo 7 and two inner towers. Reuse the
+// Eight 学院路 towers, two inner towers and the southern pair. Reuse the
 // existing tower windows, room lights and roof sheet for every face.
 import {schoolPlan,frontLayout} from './wonderland-skyline.js';
 import {shoppingCentre,wallSeed} from './architecture.js';
@@ -44,7 +44,8 @@ export function compactWonderland(t,B,R,lin){
     solid(0,L,bottom,roof,0,cream);
     solid(kind==='join'?9.42:0,L,foot-.84,foot,.13,shadow);
     if(kind==='front'){
-      const {width,inner,offsets}=frontLayout(id,L);
+      const {width,inner,offsets,light}=frontLayout(id,L);
+      if(light!=null)windows(light+.36,light+2.06);
       if(offsets.length===2)windows(width+.2,L-width-.2);
       for(const a of offsets){
         const b=a+width,l=a+(width-inner)/2,r=l+inner,m=(l+r)/2;

@@ -31,6 +31,21 @@ const plants=[[144,-607],[147.5,-612],[166,-614],[169,-610],
   [166.5,-654],[167,-664],[170,-686],[166,-700],[166,-717]];
 export const eastPlants=()=>plants.map(([x,z],i)=>({x,z,k:1,s:.77+.065*(i%4)}));
 
+// Two brass plaques and a smaller blue notice share one small face.
+// Reproduce the legible service names, omitting the indistinct fine print.
+function waterPlates(g,w,h){
+  g.scale(w/200,h/300);
+  g.font='bold 17px "Noto Sans SC","PingFang SC",sans-serif';
+  g.fillStyle='#ecebe2';g.fillRect(0,0,200,300);
+  for(const [y,a,b] of [[0,'祈福新邨直饮水供水站','（北区）'],[111,'祈福新邨家用净水机','售后服务中心']]){
+    g.fillStyle='#ca9f57';g.fillRect(0,y,200,108);
+    g.strokeStyle=g.fillStyle='#851f19';g.lineWidth=2;
+    g.strokeRect(5,y+5,190,98);
+    g.fillText(a,100,y+43,179);g.fillText(b,100,y+72);
+  }
+  g.fillStyle='#146486';g.fillText('祈福直饮水',100,245);g.fillText('投币机',100,271);
+}
+
 export function eastGate(site){
   const {box,cyl,lin,buf,ground,solid,sign}=site;
   const base=ground(156,-618)+.116;
@@ -82,16 +97,33 @@ export function eastGate(site){
       stripe(u+s*(l+a),-616+l,u+s*(r+a),-616+r);
     }
   }
-  // Mosaic-clad booth and recessed display. Small rows of diodes pick up
-  // the colours in the photograph without inventing a scrolling message.
-  cube(147.5,-.46,-617.3,5,5.11,4.6,'#bab6a7');
+  // Water station on the left of the portal. The light-tiled pier
+  // separates the dark horizontal grille from the hedge in the photo.
+  cube(147.5,-.46,-617.3,5,5.11,4.6,'#dad5c7');
   solid(147.5,-617.3,5,4.6);
-  cube(147.5,.02,-614.94,4.25,2.39,.16,'#303537');
-  for(let i=0;i<=8;i++)cube(145.4+i*.525,.02,-614.83,.044,2.41,.09,steel,'metal');
-  cube(147.5,2.52,-614.79,4.65,.11,.67,silver,'metal');
-  cube(147.5,2.83,-614.96,4.44,1.56,.13,'#232a2c');
-  for(let j=0;j<21;j++)
-    cube(147.5,2.91+j*.068,-614.888,4.27,.026,.025,['#866234','#395b69','#98777d','#697354'][j%4]);
+  cube(146.98,.02,-614.94,3.49,2.39,.16,'#252729');
+  for(let i=0;i<4;i++)cube(145.28+i*1.13,.02,-614.83,.052,2.41,.065,steel,'metal');
+  for(let i=0;i<7;i++)cube(146.98,1.46+i*.14,-614.784,3.46,.022,.035,steel,'metal');
+  cube(146.99,1.27,-614.78,3.45,.09,.036,silver,'metal');
+  cube(148.57,.53,-614.75,.042,.65,.062,silver,'metal');
+  cube(147,2.42,-614.79,3.72,.18,.67,'#d7d2c2');
+  cube(149.28,1.01,-614.971,1.03,1.5,.056,stone);
+  sign('',149.28,base+1.76,-614.937,0,1,1.5,
+    {streetPlate:true,pixelsPerMetre:200,bg:white,glow:0,draw:waterPlates});
+  cube(147.38,2.83,-614.96,4.44,1.56,.13,'#232a2c');
+  // Replace 21 solid slats with interrupted LED rows. No assumed message.
+  const screen=buf('plain',147.38,-614.88);
+  const colors=['#9c803c','#3386b4','#ad6895','#56806f','#cfccc7'].map(c=>lin(c));
+  for(let j=0;j<21;j++){
+    const y=base+2.91+j*.068;
+    let a=145.26;
+    for(let k=0;k<4;k++){
+      const b=146.32+k*1.06+(k===3?0:.43*Math.sin(j*7+k*2));
+      screen.quad([a,y,-614.89],[b,y,-614.89],[b,y+.039,-614.89],[a,y+.039,-614.89],
+        [0,0,1],[[0,0],[1,0],[1,1],[0,1]],colors[(j*3+k*k+j*k)%5]);
+      a=b+.035;
+    }
+  }
   // Open lattice below a thin silver cap. Louvered centre post doubles
   // as the controls cabinet. Leave the right-hand lane open to the rider.
   cube(156.825,4.59,-618.2,14.35,.125,5.8,silver,'metal');
@@ -110,6 +142,9 @@ export function eastGate(site){
   cube(155.92,-.18,-615.8,1.27,.53,2.58,stone);
   solid(155.92,-615.8,1.27,2.58);
   cube(155.92,.35,-615.9,1.3,.47,2.42,'#889d30');
+  // The round clipped crown sits above the low lime hedge at the nose.
+  for(const [h,r,R] of [[.8,.33,.47],[1.04,.47,.39],[1.28,.39,.12]])
+    cyl('plain',155.92,base+h,-615.18,r,.24,'#657538',9,R);
   for(const s of [-1,1]){
     const x=155.92+s*.45;
     cube(x,.41,-615.8,.34,.92,.4,steel,'metal');
@@ -117,7 +152,7 @@ export function eastGate(site){
     for(let i=0;i<12;i++){
       const raised=s===1;
       cube(x-(raised?0:(i+.5)*.36),1.15+(raised?i*.36:0),-615.62,raised?.085:.36,
-        raised?.36:.085,.08,i%2?white:'#49689c');
+        raised?.36:.085,.08,i%3?white:'#bd4c37');
     }
   }
   solid(153.31,-615.62,4.32,.08);

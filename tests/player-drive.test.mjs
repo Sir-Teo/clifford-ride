@@ -250,6 +250,25 @@ test('the measured support plane follows a parked car through a short reversal a
   assert.equal(d.car.bank,0);
 });
 
+test('the initial chase view avoids low branches but keeps a clear centre if all sides are leafy',()=>{
+  for(const enclosed of [false,true]){
+    const {d,player,access}=streetDriver((x,z,branches)=>
+      branches&&(enclosed||Math.hypot(x-1.2,z-6)<1));
+    access.nearby=()=>({x:0,z:0,h:0,k:1});
+    assert(d.enter(player,player,0));
+    const eye=d.camera(.05,1.6,1);
+    assert.ok(enclosed?Math.abs(eye.x)<.01:eye.x< -3);
+    assert.ok(enclosed?eye.z>5&&eye.z<5.5:eye.z>6);
+    if(enclosed){
+      for(let i=0;i<30;i++)d.camera(.05,.46,1);
+      assert.ok(d.camera(.05,.46,1).z>9);
+      assert.equal(d.camera(.05,1.6,1).z,eye.z);
+    }
+    d.car.v=1;
+    if(enclosed)assert.ok(d.camera(.05,1.6,1).z>eye.z);
+  }
+});
+
 test('the portrait chase camera clears a trunk behind the bay, then eases out again',()=>{
   let probes=0;
   const {d,player}=streetDriver((x,z)=>{probes++;return Math.abs(z-7)<.9});

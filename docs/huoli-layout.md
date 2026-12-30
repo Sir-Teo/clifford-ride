@@ -20,6 +20,14 @@ On the [ride](https://teozeng.dev/clifford-ride/#huoli), look right about 250 me
 
 The right-hand lane leads to two unnumbered doors on the west sides of the towers. The tower floor datum is on the high side of the terrain. These entrances sit below that level. Their locations and steps are inferred from the available space in the two recesses.
 
+### Drinking water station on 鸿福路
+
+From [the gate apron](../index.html#bike/153/-606/0), look left of the canopy. The [full-size entrance photograph](https://p9.itc.cn/q_70/images03/20230816/adb6c24e8c25419da5ad9d1c8a34ee2d.jpeg) published in August 2023 resolves [two gold plates and a blue notice](../index.html#survey/149.26/-612.7/0/2/56/1.66) beside the grille. They identify the north water station, purifier service centre and coin machine. The model omits unreadable fine print. The date of capture and present occupancy are unknown. The pull handle, red and white barriers and round topiary above a rectangular hedge follow the same view. Dimensions, LED pattern and raised arm position are estimates.
+
+The [Route 1 stop caption at 01:20](https://www.bilibili.com/video/BV19h4y1D7Ha/?t=80), [next view at 01:25](https://www.bilibili.com/video/BV19h4y1D7Ha/?t=85) and [return at 06:05–06:10](https://www.bilibili.com/video/BV19h4y1D7Ha/?t=365) place the tree-lined frontage and towers along 鸿福路. These frames cannot resolve the plaques. Esri’s 2022 [apron](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227756/427184) and [northward continuation](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227755/427184) help distinguish the approach to the [courtyard](huoli2-court.md) from the parking row to its west.
+
+Run `node tests/huoli2-water.cjs` with Playwright and `RIDE_URL` pointing to the local source build. Full Chromium and touch WebKit walked 188.36 m from the apron to the station, through the open lane to the courtyard approach and back. The largest height change was 1.01 cm. The three notices share one sign. The gate module grew by 864 bytes gzipped. Across five matched views, draw calls rose by one on desktop and zero to two on compact.
+
 ## Repeating the check
 
 Run `node --test tests/huoli-layout.test.mjs tests/huoli2-fronts.test.mjs tests/huoli2-gate.test.mjs` for zone, terrain, clearance and geometry checks. For an overhead plan use `python3 tools/layout_overview.py detail.png --tiles 17 106795 56938 3 4`. Map geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.

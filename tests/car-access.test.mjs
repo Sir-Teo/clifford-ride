@@ -6,6 +6,9 @@ import {carAccess,closestCar,seatPath,indexCar,parkedContact} from '../car-acces
 import {driver} from '../player-drive.js';
 import {selectBand,bandBounds} from '../distance.js';
 import {duplicateBay} from '../parking-clearance.js';
+import {fittedCovers} from '../shan-sunshade.js';
+import {Buf} from '../world.js';
+import pack from '../models/cars.json' with {type:'json'};
 
 const open=()=>true;
 const put=indexCar;
@@ -202,6 +205,44 @@ test('a direct tap can select the second car and never resolves to a different c
   assert.equal(access.nearby(p,null,aim(-5.4)).parked,next);
   assert.equal(access.nearby(p,null,aim(-8)).parked,item);
   assert.equal(access.nearby(p,null,aim(-6.7)),undefined);
+});
+
+test('the fitted sheet stops a tap through to the next SUV but leaves the bare body selectable',()=>{
+  const bytes=Buffer.from(pack.data,'base64'),still=new T.MeshStandardMaterial();
+  // Decode just the real high-detail positions and indices for picking.
+  const cars=pack.head.cars.slice(0,3).map(({geo:g})=>{
+    const p=new T.BufferAttribute(new Float32Array(3*g.n),3);
+    for(let i=0;i<g.n;i++)for(let j=0;j<3;j++)
+      p.array[i*3+j]=g.mn[j]+g.s[j]*bytes.readUInt16LE(g.p[0]+8*i+2*j)/65535;
+    const [offset,count]=g.lod[0];
+    const index=new Uint16Array(bytes.buffer,bytes.byteOffset+offset,count);
+    return [new T.BufferGeometry().setAttribute('position',p).setIndex(new T.BufferAttribute(index,1))];
+  });
+  const cover=fittedCovers({Buf,mats:{white:still}});
+  for(const details of [{parkModel:0,silverCover:true},{parkModel:2,silverCover:'orange'},
+      {parkModel:2,silverCover:'lime'},{parkModel:2,sunshade:true}]){
+    const t={x:0,z:0,s:0,k:4,slot:0,...details};
+    const suv={x:2.5,z:0,s:0,k:4,parkModel:1,slot:1};
+    const things=spatialHash(8),body=cover(t);
+    indexCar(things,suv);indexCar(things,t);
+    const parked={m:[...new T.Matrix4().elements,...new T.Matrix4().makeTranslation(suv.x,0,0).elements]};
+    const access=carAccess({CARS:{cars,still},things,traffic:[],locals:[{car:t,body}],parked,reachable:open});
+    const p={x:-1.36,y:0,z:0,h:Math.PI/2};
+    const ray=slope=>new T.Raycaster(new T.Vector3(p.x,1.62,0),new T.Vector3(1,-slope,0).normalize());
+    // At this angle the ray just clears the roof but meets the fabric.
+    const graze=ray(t.sunshade ? .11 : .09);
+    assert.ok(graze.intersectObject(body).length);
+    assert.equal(access.nearby(p,null,graze)?.parked,t);
+    body.visible=false;
+    assert.equal(access.nearby(p,null,graze)?.parked,suv);
+    const low=ray(2);
+    assert.equal(access.nearby(p,null,low)?.parked,t);
+    body.visible=true;
+    // Half covers expose the door. The full hatch sheet extends lower.
+    if(t.sunshade||t.parkModel===0)assert.equal(low.intersectObject(body).length,0);
+    assert.equal(access.nearby(p,null,low)?.parked,t);
+    assert.equal(access.nearby(p,null,ray(-.5)),undefined);
+  }
 });
 
 test('door checks include walls outside the midpoint cell at either end of the return shortcut',()=>{

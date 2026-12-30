@@ -40,7 +40,7 @@ async function run(){
     else if(screens)await page.route('**/app.js',async r=>{
       const response=await r.fetch(),source=await response.text();
       const body=source.replace('  streetView.update(', '  streetView.reset();streetView.update(')
-        .replace('const walls=compact?null:wallView(', 'const walls=compact||window.unlimited?null:wallView(');
+        .replace('const walls=wallView(', 'const walls=window.unlimited?null:wallView(');
       assert.notEqual(body,source);
       await r.fulfill({response,body});
     });
@@ -78,10 +78,11 @@ async function run(){
         .replace('if(view&&!inView(view.planes,x,y,z,cut)', 'if(!window.unlimited&&view&&!inView(view.planes,x,y,z,cut)');
       await r.fulfill({response,body});
     });
-    url.searchParams.set('quality',(ground||produce||screens)?'full':phone?'compact':process.env.QUALITY||'compact');
+    url.searchParams.set('quality',(ground||produce||screens&&!phone)?'full':phone?'compact':process.env.QUALITY||'compact');
     url.hash='campus/gardengate';
     await page.goto(url.href);
     await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:90000});
+    if(screens)assert.equal(await page.evaluate(()=>ride.quality),phone?'compact':'full');
     let saved=0;
     const poses=cover?[
       [-1115,654.1,65,-7,68,1.83],[-1115,654.1,245,-7,68,1.83],

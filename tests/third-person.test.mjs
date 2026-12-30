@@ -20,6 +20,18 @@ test('camera-relative walking and running preserve speed along every diagonal',(
   }
 });
 
+test('a parked neighbour behind the walker leaves the door visible on portrait phones',()=>{
+  const cam=followCamera((x,z)=>z<1.18);
+  function pose(aspect){
+    cam.reset(0);
+    return cam.follow({x:0,y:0,z:0,h:0},.05,0,false,{y:0},aspect,1);
+  }
+  const portrait=pose(390/844),wide=pose(1032/632);
+  assert.equal(portrait.fade,0);
+  assert.ok(wide.fade>.9);
+  assert.equal(portrait.z,wide.z);
+});
+
 test('the camera pulls forward before a wall and eases back out after clearing it',()=>{
   let wall=5;
   const cam=followCamera((x,z)=>z<wall);

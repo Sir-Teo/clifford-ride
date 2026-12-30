@@ -1,6 +1,7 @@
 // The map and the ride share transforms. Partition only the distant silhouettes
 // so Three.js can reject entire neighbourhoods in both camera and shadow passes.
 import * as T from './lib/three.module.min.js';
+import {hidden} from './wall-view.js';
 
 const CELL = 625;
 const RANGE = 2600;
@@ -73,7 +74,7 @@ export function distantTrees(scene, source, [geometry, material]) {
   const radius = Math.SQRT1_2 * CELL;
   const active=[];
   let cx,cz,inner,outer;
-  function select(x, z, mode, midDistance, range=RANGE) {
+  function select(x, z, mode, midDistance, range=RANGE, defer=false) {
     const near = mode === 'air' ? 0 : midDistance;
     const far = mode === 'ride' ? range : Infinity;
     active.length=0;
@@ -84,25 +85,36 @@ export function distantTrees(scene, source, [geometry, material]) {
       const d = Math.hypot(tile.x - x, tile.z - z);
       if (d + radius < near || d - radius >= far) {
         mesh.visible = false;
+        tile.mask=-1;
         continue;
       }
       if(mode==='ride')active.push(tile);
+      // The street pass always culls before drawing. Don't first pack
+      // the entire district. An unchanged visible subset survives a
+      // band update only if both bands contained the whole tile.
+      const whole=(near===0||d-radius>=near)&&d+radius<far;
+      const reuse=tile.whole&&whole;
+      tile.whole=whole;
+      if(defer&&mode==='ride'){
+        if(!reuse)tile.mask=-1;
+        continue;
+      }
       // Restore all subcells on returning to an orbit with active shadows.
       tile.mask=65535;
-      if (mesh.count === tile.indices.length && (near === 0 || d - radius >= near) && d + radius < far) {
+      if (mesh.count === tile.indices.length && whole) {
         mesh.visible = true;
       } else {
         fill(tile, source, x, z, near, far);
       }
     }
   }
-  select.cull=frustum=>{
+  select.cull=(frustum,walls)=>{
     for(const tile of active){
       let mask=0;
       if(frustum.intersectsBox(tile.mesh.boundingBox)){
         for(let i=0;i<tile.boxes.length;i++){
           const box=tile.boxes[i];
-          if(box&&frustum.intersectsBox(box))mask|=1<<i;
+          if(box&&frustum.intersectsBox(box)&&!(walls?.length&&hidden(box,walls)))mask|=1<<i;
         }
       }
       if(mask===tile.mask)continue;

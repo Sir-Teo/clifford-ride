@@ -18,7 +18,7 @@ equGate(site);
 equGatePath(site,W.lin);
 
 test('the gate and paving fit the fence opening with no extra materials',()=>{
-  assert.deepEqual(Object.keys(buffers).sort(),['hedge','pave','rail']);
+  assert.deepEqual(Object.keys(buffers).sort(),['hedge','iron','pave','rail']);
   let tris=12*boxes.length;
   for(const B of Object.values(buffers)){
     tris+=B.ni/3;
@@ -52,4 +52,26 @@ test('the 681 kerb and 福荫路 footway join the gate in both walking direction
   }
   assert.equal(equGateLift(402,216),0);
   assert.equal(equGateLift(410.1,222.45),0);
+});
+
+test('the worn strip stays flush, and the lid and curved beds stay clear of the gate leaves',()=>{
+  const {pave,iron,hedge,rail}=buffers;
+  assert.equal(rail.nv,16);
+  for(let i=0;i<rail.nv;i++)assert.ok(Math.abs(rail.P[3*i+2]-222.45)>2);
+  let bands=0;
+  for(let i=0;i<pave.nv*3;i+=12){
+    const [x,,z]=pave.P.subarray(i,i+3);
+    if(x===405&&Math.abs(z-222.45)<1.94&&Math.abs(pave.P[i+3]-405)<.001&&
+      Math.abs(pave.P[i+6]-405.31)<.001&&pave.P[i+5]-z>.16)bands++;
+  }
+  assert.equal(bands,14);
+  assert.equal(iron.nv,4);
+  for(let i=0;i<iron.nv;i++){
+    const [x,y,z]=iron.P.subarray(i*3,i*3+3);
+    assert.ok(x>408&&z<222&&Math.abs(y-W.ground(x,z)-equGateLift(x,z)-.009)<.001);
+  }
+  for(let i=0;i<hedge.nv;i++){
+    const [x,y,z]=hedge.P.subarray(i*3,i*3+3);
+    if(y-W.ground(x,z)<1)assert.equal(equGateLift(x,z),0);
+  }
 });
