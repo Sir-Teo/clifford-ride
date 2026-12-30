@@ -16,3 +16,9 @@ The two cameras are about 9 m apart along the approach. The angle to the left st
 ## Checks
 
 [Site tests](../tests/kangyi-first.test.mjs) check the map selection and pins, the landing on 498, contact clearance, both boundaries and the stop condition when a measured outline appears. The [survey test](../tests/estate-index.cjs) checks that the street camera faces the building from 498. Compare [the western wall](../index.html#survey/-452.045/824.801/88.85/9.681/68/2.37) and the [open entrance](../index.html#survey/-454.1/840.2/26/5/76/1.68). The two inlet stations on 康怡三街 remain 226.5 and 265.5 m. The road graph and source IDs are unchanged.
+
+## Cabinet beside the western post
+
+[Look across the yellow posts](../index.html#survey/-452.1/839.7/313/6/67/1.71). The [western view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_10&z=5&sid=09004800011705031017212829B&from=PC) and [view across the corner](https://mapsv0.bdimg.com/?qt=pdata&pos=3_7&z=5&sid=09004800011705031017237989B&from=PC) both show a vertical joint about two thirds of the way across the vented face. The [eastern view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_6&z=5&sid=09004800011705031017257849B&from=PC) separates two thin uprights above the lid. The model estimates opposite corner attachments and a 2.18 m projection. Their function is unknown.
+
+Five inclined metal faces replace five closed boxes. Including the uprights and seam, this saves 24 triangles in the linked view with the same draw calls in full Chromium and compact WebKit. Both passed a 56.95 m walk north through the posts and back down the opposite edge of the drive. The largest step was 1.58 cm.

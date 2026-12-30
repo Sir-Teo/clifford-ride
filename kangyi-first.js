@@ -129,13 +129,23 @@ function ironwork({box,ground,walls}){
   }
 }
 
-function cabinet({box,cyl,ground,walls}){
+function cabinet(W){
+  const {box,cyl,ground,walls}=W;
   const x=-457.21,z=835.11,g=ground(x,z);
   box('plain',x,g-.32,z,2.16,.54,1.877,'#aba899');
   box('metal',x,g+.22,z,2.073,2.5,1.793,'#deded8');
   box('metal',x,g+2.71,z,2.18,.095,1.887,'#abaea9');
   box('plain',x,g+2.8,z,2.24,.069,1.939,cream);
-  for(let k=0;k<5;k++)box('metal',x,g+2.396+.055*k,z+.902,1.92,.017,.02,'#868d8b');
+  // The southern face has an offset joint under the ventilation strip.
+  // Keep the blades open at the bottom, against the solid backing.
+  const {quad}=hupanEnv(W,{x,z,base:g,fx:0,fz:1});
+  for(let k=0;k<5;k++){
+    const y=2.396+.055*k;
+    quad('metal',[[-.96,y,.918],[.96,y,.918],[.96,y+.024,.899],[-.96,y+.024,.899]],'#868d8b');
+  }
+  quad('metal',[[.33,.22,.901],[.35,.22,.901],[.35,2.374,.901],[.33,2.374,.901]],'#959b97');
+  // Thin rods visible above the lid. The roof attachment points are estimates.
+  for(const s of [-1,1])box('metal',x+s*.864,g+2.866,z+s*.732,.029,2.18,.029,'#848985');
   for(const t of [-.42,.42]){
     box('metal',x+1.041,g+.304,z+t,.051,2.334,.791,'#c4c4bb');
     box('metal',x+1.073,g+.329,z+t,.031,2.274,.743,'#e8e7e0');

@@ -66,16 +66,29 @@ test('55 faces the avenue next to the two window panes below the sloping beacon 
   const [u,b,v]=local(...plate);
   assert.ok(u>w/2&&u<w/2+.02&&b>1.99&&v>.45+plate[4]/2&&v<d/2-plate[4]/2);
   assert.equal(plate[3],a+Math.PI/2);
-  let slopes=0,panes=0;
+  let slopes=0,panes=0,divider=0;
+  const paper=[];
   for(let i=0;i<surface.nv;i+=4){
     const q=Array.from({length:4},(_,j)=>local(...surface.P.subarray(3*(i+j),3*(i+j)+3)));
     if(q[0][1]>2.4&&q[0][1]<2.45){
       assert.ok(q.slice(2).every(([u,b,v])=>Math.hypot(u,v)<.16&&Math.abs(b+.142-beacon[2])<.001));
       slopes++;
     }
+    if(q.every(([u])=>Math.abs(u-.783)<.001)&&q[2][1]-q[0][1]>1){
+      assert.ok(q.every(([,,v])=>v>-.093&&v<-.052));
+      divider++;
+    }
+    if(q.every(([u,b,v])=>u>.78&&b>.88&&b<.93&&v<-.2))paper.push(q);
     if(q.every(([u])=>Math.abs(u-.774)<.001)&&q[2][1]-q[0][1]>1)panes++;
   }
   assert.equal(slopes,4);
   assert.equal(panes,2);
+  assert.equal(divider,1);
+  assert.equal(paper.length,2);
+  const [sheet,fold]=paper;
+  assert.deepEqual(sheet[1],fold[0]);
+  assert.deepEqual(sheet[2],fold[3]);
+  assert.ok(sheet[0][1]>.905&&sheet[1][1]>sheet[0][1]);
+  assert.ok(fold[0][0]>.859&&fold[1][1]<.905);
   assert.ok(boxes.length*12+surface.ni/3<=180);
 });

@@ -123,3 +123,21 @@ test('Both relocated east inlets on 康怡三街 clear the new and existing appr
   }
   assert.deepEqual(raised,[226.5,265.5]);
 });
+
+test('The cabinet rods sit on the lid and the five south vents clear the panel above its vertical seam',()=>{
+  const x=-457.21,z=835.11,g=ground(x,z);
+  const rods=boxes.filter(([m,X,y,Z])=>m==='metal'&&Math.abs(X-x)<1.12&&Math.abs(Z-z)<.97&&y>=g+2.86);
+  assert.equal(rods.length,2);
+  for(const [,,y,,w,h,d] of rods){
+    assert.ok(y<=g+2.869&&y+h>g+4.9&&w<.04&&d<.04);
+  }
+  const {P,nv}=cells.metal;
+  const verts=[];
+  for(let i=0;i<nv*3;i+=3)if(Math.abs(P[i]-x)<1&&P[i+2]>z+.897&&P[i+2]<z+.92)
+    verts.push([P[i]-x,P[i+1]-g,P[i+2]-z]);
+  assert.equal(verts.length,24);
+  const seam=verts.filter(([u])=>u>0&&u<.4);
+  assert.equal(seam.length,4);
+  const top=Math.max(...seam.map(p=>p[1]));
+  for(const [u,y] of verts)if(Math.abs(u)>.9)assert.ok(y>top&&y<2.71);
+});

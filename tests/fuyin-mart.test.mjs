@@ -50,6 +50,18 @@ for(const compact of [true,false]){
     assert.equal(martGround(x,84,W.ground),0);
   });
 
+  test(profile+' · one cover supports the west post and two follow the approach',()=>{
+    const b=buffers.laneIron;
+    assert.equal(b.nv,12);
+    for(let i=0;i<12;i++){
+      const [x,y,z]=b.P.subarray(i*3,i*3+3);
+      const lift=i<4?.143:W.roadY(W.roads[4].c);
+      assert.ok(Math.abs(y-W.ground(x,z)-lift-.012)<.00001);
+      if(i<4)assert.ok(Math.abs(x-406.88)<.41&&Math.abs(z-80.07)<.41);
+      else assert.ok(x>407.8&&x<409&&nearRoad(x,z).e<0);
+    }
+  });
+
   test(profile+' · parking apron meets the bike surface and stops before the travel lane',()=>{
     const b=buffers.plain;
     for(let i=0;i<b.nv;i++){

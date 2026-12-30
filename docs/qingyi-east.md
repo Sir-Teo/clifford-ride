@@ -29,3 +29,9 @@ Widening the paved area left the seated cat in the western turn into the gate an
 ## Driving west from the bays
 
 The 5.5 m routing strip follows the outbound half. A driver backing out of the northern bays used to stop at the end of the starting manoeuvre even with clear concrete ahead. Cars now follow the same raised surface as the westbound scooters, through the channel near z −252.1 and into the taper at the kettle. The [surface check](../tests/qingyi-east.test.mjs) samples the strip every 25 cm and excludes the parking rows and porch mouths. The [driving check](../tests/deep-garden.cjs) keeps the drums, parked cars and walls solid. The driving boundary follows the fitted concrete, so its exact lateral position shares the uncertainty of the divider.
+
+## Divider geometry
+
+[Look along the eleven drums](../index.html#survey/-264/-251/103/-8/60/1.39). The five tapered bands keep their original radii, heights and twelve sides. Each drum now has one lid on the lower yellow shoulder and one at the top. The lower lid closes the drum at distances where the renderer hides the narrower upper bands. The buried underside and internal faces at the other joints were removed. All eleven drums share seven geometry templates during construction.
+
+With the camera fixed here, full Chromium went from 5,944,635 to 5,943,579 triangles at 1,331 draw calls. Compact WebKit went from 1,014,248 to 1,013,192 at 500 calls. Each browser produced identical JPEG captures before and after the change. The [geometry checks](../tests/qingyi-east.test.mjs) cover the joins, upward-facing lids, distance groups and the 144 triangles per drum, down from 240. Reflectors, the sign, the dark links and vehicle clearances are unchanged.

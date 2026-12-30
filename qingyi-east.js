@@ -1,3 +1,4 @@
+import {CylinderGeometry,CircleGeometry} from './lib/three.module.min.js';
 import {paintRect} from './road-markings.js';
 import {parkingKerb} from './qingyi-entry.js';
 import {at} from './road-surface.js';
@@ -180,18 +181,20 @@ export function eastArmPaving({ground,buf,lin},r){
 
 export const drums=[-260,-254,-248,-242,-236,-230,-224,-218,-212,-206,-200];
 export function eastArmDrums(site){
-  const {ground,solid,cyl,box}=site;
+  const {ground,solid,put,at,box}=site;
   dutyBoard(site);
   const yellow='#e2b943',black='#29292b';
+  // Reuse open bands across the row. Cap both levels so the wide
+  // base stays closed when the narrower upper bands leave trim range.
+  const band=(r,R,h,H,c)=>[new CylinderGeometry(R,r,H,12,1,true),h+H/2,c];
+  const lid=(r,h,c)=>[new CircleGeometry(r,12).rotateX(-Math.PI/2),h,c];
+  const base=[band(.266,.262,-.021,.172,black),band(.262,.211,.151,.131,yellow),lid(.211,.282,yellow)];
+  const top=[band(.211,.207,.282,.157,black),band(.207,.203,.439,.157,yellow),
+    band(.203,.191,.596,.015,'#b6943c'),lid(.191,.611,'#b6943c')];
   for(const [i,x] of drums.entries()){
     const z=centre,y=ground(x,z)+.13;
-    // Wide black foot, inward taper and upper yellow cap over a short
-    // neck. Red reflectors bracket the two smaller side openings.
-    cyl('metal',x,y-.021,z,.266,.172,black,12,.262);
-    cyl('metal',x,y+.151,z,.262,.131,yellow,12,.211);
-    cyl('metal',x,y+.282,z,.211,.157,black,12,.207);
-    cyl('metal',x,y+.439,z,.207,.157,yellow,12,.203);
-    cyl('metal',x,y+.596,z,.203,.015,'#b6943c',12,.191);
+    for(const group of [base,top])for(const [shape,h,c] of group)
+      put('metal',shape,at(x,y+h,z),c,group===top);
     for(const side of [-1,1]){
       box('metal',x,y+.391,z+side*.207,.05,.166,.012,'#a94427');
       box('metal',x+side*.207,y+.464,z,.012,.052,.05,black);

@@ -2,11 +2,21 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import base from '../data/compact.json' with {type:'json'};
 import {streetSky} from '../street-sky.js';
 
 const {roofs}=JSON.parse(execFileSync(process.execPath,[
   fileURLToPath(new URL('../tools/survey-records.mjs',import.meta.url))
 ],{maxBuffer:4*1024*1024}));
+
+// Site roofs are appended after the compact buildings. Inserting a new
+// building changes absolute indices without moving the site on the map.
+const sites=roofs.slice(base.length);
+function atSite(x,z){
+  const hits=sites.filter(({p})=>Math.hypot((p[0][0]+p[2][0])/2-x,(p[0][1]+p[2][1])/2-z)<.001);
+  assert.equal(hits.length,1,'Expected a unique site at '+[x,z]);
+  return hits[0];
+}
 
 function pixel({data,width,height},x,z){
   const u=Math.floor((.5+x/4920)*width),v=Math.floor((.5+z/3960)*height);
@@ -16,13 +26,13 @@ function pixel({data,width,height},x,z){
 }
 
 test('the 学院路 louvred block uses the four wall corners in both lighting passes',()=>{
-  const {p,lo,top}=roofs[5396];
+  const {p,lo,top}=atSite(221.073,282.4665);
   assert.deepEqual(p,[[215.736,271.02],[226.41,271.02],[226.41,293.913],[215.736,293.913]]);
   assert.ok(Math.abs(lo-26.865)<.001&&Math.abs(top-35.994)<.001);
 });
 
 test('the one-storey 湖景二十六街 shop casts its own low wall shadow',()=>{
-  const {p,lo,top,floors}=roofs[5397];
+  const {p,lo,top,floors}=atSite(-58.8,128.15);
   assert.deepEqual(p,[[-67.9,119.4],[-49.7,119.4],[-49.7,136.9],[-67.9,136.9]]);
   assert.equal(floors,1);
   assert.ok(Math.abs(top-lo-5.14)<.001);
@@ -31,21 +41,20 @@ test('the one-storey 湖景二十六街 shop casts its own low wall shadow',()=>
 test('the clinic, lake galleries, shelter, cabin, two WCs and road 14 building keep their surveyed centres',()=>{
   const expected=[[-463.7,-690.91,7.89],[534,833,8.87],[588,790,8.87],[555,824,8.87],
     [437.5,818.5,10.07],[554.9,485,4.1],[530,512.15,4.45],[530,521.75,4.45],[-953.8,234.6,11.48]];
-  for(const [i,[x,z,h]] of expected.entries()){
-    const {p,lo,top,floors}=roofs[5398+i];
+  for(const [x,z,h] of expected){
+    const {lo,top,floors}=atSite(x,z);
     assert.equal(floors,1);
     assert.ok(Math.abs(top-lo-h)<.001);
-    assert.ok(Math.hypot((p[0][0]+p[2][0])/2-x,(p[0][1]+p[2][1])/2-z)<.001);
   }
 });
 
 for(const compact of [true,false]){
   const profile=compact?'compact':'full';
   test(profile+' covers every assembled wall including the last 49 site roofs',()=>{
-    assert.equal(roofs.length,5409);
+    assert.equal(sites.length,49);
     const field=streetSky(compact);
-    field.add(roofs.slice(0,roofs.length-49));
-    field.add(roofs,roofs.length-49);
+    field.add(roofs.slice(0,base.length));
+    field.add(roofs,base.length);
     const image=field.finish();
     assert.ok(image.data.byteLength<=(compact?1.5:4.2)*1024**2);
     for(const {p,top,lo} of roofs){

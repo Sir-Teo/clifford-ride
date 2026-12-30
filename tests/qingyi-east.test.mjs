@@ -61,15 +61,31 @@ test('the divided forecourt stays behind the 青怡居 gate, with all six entran
 });
 
 test('both scooter and pedestrian lines pass the divider, gate motors and stationary cars',()=>{
-  const walls=[],cylinders=[],laneCars=D.items.filter(([x,z,k])=>k===4&&x>=-2760&&x<=-1420&&z>=-2640&&z<=-2350);
+  const walls=[],parts=[],laneCars=D.items.filter(([x,z,k])=>k===4&&x>=-2760&&x<=-1420&&z>=-2640&&z<=-2350);
   const site={...W,walls,box(){},buf:()=>new W.Buf(),sign(){},canopyLamps:[],
-    cyl:(...p)=>cylinders.push(p),ball(){},
+    cyl(){},ball(){},at:(...p)=>p,put:(...p)=>parts.push(p),
     solid:(x,z,w,d)=>walls.push([x-w/2,z,x+w/2,z],[x,z-d/2,x,z+d/2])};
   eastArmDrums(site);
-  assert.equal(cylinders.length,drums.length*5);
-  for(const [,x,y,z,R] of cylinders){
-    inside(x+R,z+R);
-    assert.ok(y>W.ground(x,z)&&x>=-260&&x<=-200&&z===-249.5);
+  assert.equal(parts.length,drums.length*7);
+  assert.equal(new Set(parts.map(p=>p[1])).size,7);
+  assert.equal(parts.reduce((n,p)=>n+p[1].index.count/3,0),144*drums.length);
+  for(const [i,x] of drums.entries()){
+    let bottom=-.021,radius=.266;
+    for(const [j,[m,g,[u,y,z],c,trim]] of parts.slice(i*7,i*7+7).entries()){
+      assert.ok(m==='metal'&&x===u&&z===-249.5&&trim===(j>=3));
+      inside(x+radius,z+radius);
+      const h=y-W.ground(x,z)-.13;
+      if(j===2||j===6){
+        assert.ok(g instanceof T.CircleGeometry&&g.parameters.radius===radius);
+        assert.ok(Math.abs(h-bottom)<1e-6&&g.attributes.normal.getY(0)>.999);
+      }else{
+        const p=g.parameters;
+        assert.ok(p.openEnded&&p.radiusBottom===radius&&Math.abs(h-p.height/2-bottom)<1e-6);
+        bottom+=p.height;
+        radius=p.radiusTop;
+      }
+    }
+    assert.ok(Math.abs(bottom-.611)<1e-6);
   }
   qingyiSixth(site);
   assert.equal(motorRoad(r),false);

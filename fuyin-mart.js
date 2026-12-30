@@ -243,10 +243,20 @@ function serviceEnd(W,y,slab){
   slab(400.894,1.55,80.226,.036,.214,.019,pale,'plain');
   for(const k of [-1,1])box('plain',400.894+.041*k,y+1.702,80.226,.045,.124,.019,pale,0,0,.68*k);
   // Linked weighted posts around the corner apron, clear of the sidewalk.
+  // One iron cover sits under the western foot. Two more cross the
+  // approach to the speed table, on the lower road surface.
+  const lane=W.roadY(W.roads[4].c);
+  for(const [x,z,h] of [[406.88,80.07,.143],[408.24,86.83,lane],[408.37,89.94,lane]]){
+    const p=(i,j)=>[x+i,ground(x+i,z+j)+h+.012,z+j];
+    buf('laneIron',x,z).quad(p(-.4,-.4),p(-.4,.4),p(.4,.4),p(.4,-.4),
+      [0,1,0],[[0,0],[1,0],[1,1],[0,1]],[.86,.86,.82]);
+  }
   const g=ground(407.9,80.07)+.143;
   for(const x of [406.88,408.92]){
     box('metal',x,g-.019,80.07,.357,.092,.363,bronze);
-    for(let j=0;j<5;j++)cyl('metal',x,g+.073+j*.152,80.07,.047,.152,j%2?'#efbb2d':bronze,8);
+    box('metal',x,g-.016,80.07,.103,.091,.367,'#d8ac28');
+    cyl('metal',x,g+.073,80.07,.045,.76,bronze,7);
+    for(const j of [1,3])cyl('metal',x,g+.073+j*.152,80.07,.048,.152,'#efbb2d',7);
   }
   for(let j=0;j<12;j++){
     const x=406.965+j*.17,d=x-407.9;

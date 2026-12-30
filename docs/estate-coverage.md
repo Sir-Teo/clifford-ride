@@ -793,3 +793,11 @@ The [249 m walk](luyi-shade.md#walking-from-the-mirror-to-the-side-lane) passes 
 The [continuous walk](../tests/luyi-south-walk.cjs) now passes [all six shared entrances](luyi-one.md#white-marks-at-the-striped-shelter), clears the junction with 绿怡东路 and the parked row, then returns along the south side. Full Chromium covered 653.07 m and compact WebKit covered 653.02 m. The largest step was 11.95 cm. Both browsers passed 170,904 pedestrian placement checks across the two roads and the offline vehicle switching test.
 
 The [晓峰园 bins and hydrant](xiaofeng-street.md), [康怡雅园 hedge opening](kornville-island.md) and [青怡 play tower](qingyi-play.md) reuse existing materials. The main bundle grew by 96 gzip bytes from c557acf. In the full desktop view facing the striped shelter the renderer reported 1,407 calls, up two, and 4,992,555 triangles, up 592. The compact view used 411 calls and 581,379 triangles. These are single views, not averages for the estate.
+
+## From 绿怡居 through 福荫路 to 福华路
+
+The [continuous route](../tests/luyi-south-walk.cjs) now passes the [shop corner](fuyin-mart.md#the-corner-at-绿怡南路), follows C区 to 福华路 and returns along the south pavement. The player covered 1,390.03 m in Chromium and 1,389.99 m in compact WebKit. The largest step was 11.95 cm. The two-road sweep now checks 234,504 pedestrian positions per browser. Both profiles passed all [38 departures](../tests/cqu-departures.cjs) around the C区 forecourts, plus offline car switching.
+
+The [康怡居 cabinet](kangyi-first.md#cabinet-beside-the-western-post) and [lake bridge booth](lake-garden-entry.md#door-threshold-and-sliding-window) follow adjacent views. The [青怡六街 dividers](qingyi-east.md#divider-geometry) save 1,056 triangles per view at the same draw count. At the shop corner the full view dropped from 2,893,477 to 2,893,330 triangles and gained one draw call. The compact view used 512 calls and 639,943 triangles. The main script grew by 432 gzip bytes from b6eb80a.
+
+The [lighting regression](../tests/street-sky.test.mjs) now locates each surveyed roof by its centre. The compact file has 5,361 base buildings, followed by 49 additional sites. The former fixed indices pointed one roof early. Both lighting resolutions still check every wall corner and compare single and two-stage lighting builds.

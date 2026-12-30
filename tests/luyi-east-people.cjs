@@ -17,7 +17,7 @@ require('./drive-fixture.cjs')('bike/93.36/-341/3.14',[async(p,q)=>{
       }
     }
     const people=life.people.splice(0),results=[];
-    for(const [r,steps,end] of [[roads[580],9640,681],[roads[4],4600,328]])
+    for(const [r,steps,end] of [[roads[580],9640,681],[roads[4],9900,699]])
     for(const side of [-1,1])for(const dir of [1,-1])for(const chat of [false,true]){
       const group=chat?people.slice(0,2):[people[3]];
       life.people.splice(0,life.people.length,...group);

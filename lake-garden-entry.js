@@ -96,7 +96,11 @@ export function gardenEntry({ground,box,cyl,sign,solid,buf,lin}){
   door(.825,-.08,.98,.667,1.01,glass);
   door(.831,-.08,1.652,.39,.225,'#953337');
   for(let j=0;j<5;j++)door(.837,-.08,1.678+.038*j,j?.275:.332,.011,'#dda79b');
+  // Narrow dark seams above the step and at the corner beside 55.
+  door(.83,-.08,.184,.839,.016,'#796e60');
+  door(.78,.632,.083,.026,2.203,'#b6ac94');
   part(.269,.854,.894,.079,.067,.078,'#574e41','metal');
+  door(.83,.269,.826,.019,.074,'#51483d');
   for(const b of [.24,1.87])door(.824,-.51,b,.031,.147,'#827e77');
   part(.736,-.09,.178,.059,1.972,1.068,'#d1c6a9');
   for(const [b,h] of [[.235,.353],[.654,.189]]){
@@ -109,7 +113,13 @@ export function gardenEntry({ground,box,cyl,sign,solid,buf,lin}){
   window(.779,.134,1.267,.243,.472,'#8e908a');
   window(.784,.134,1.318,.057,.351,'#565a57');
   part(.792,-.09,.861,.134,.044,1.059,trim);
-  part(.821,-.37,.905,.151,.013,.287,'#d0cee2');
+  // Pale metal strip at the slider overlap. A single folded sheet
+  // rests on the sill, with the outer edge curling down over the lip.
+  window(.783,-.071,.947,.024,1.064,'#d6d6cc');
+  const paper=(u,b)=>[point(u,-.226,b),point(u,-.514,b)];
+  const [A,B]=paper(.785,.909),[D,E]=paper(.869,.917),[F,G]=paper(.899,.892);
+  face.quad(A,D,E,B,[-C*.095,.995,S*.095],uv,lin('#dddbe5'));
+  face.quad(D,F,G,E,[C*.64,.768,-S*.64],uv,lin('#bebbd2'));
   const [u,v]=at(.724,.573);
   sign?.('55',u,y+2.036,v,a+Math.PI/2,.224,.167,{fg:'#97322c',fill:.94,glow:0});
 
