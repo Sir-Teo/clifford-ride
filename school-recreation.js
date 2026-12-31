@@ -196,7 +196,9 @@ export function recreationWalk(S,ground,compact){
     if(music&&(well||upper||route&&x<281||v> -5)){release(music);music=null}
     // No court, workout gear or mirror on a street drive. Unload the
     // side rooms when a player crosses to the far side of the courts.
-    if(!above&&!dance&&d<1.64&&v> -12&&u> -2.6&&(Math.abs(u)<2.6||inside(x,z)))
+    // The west end of the concert stage overlaps the studio's preload
+    // range. Skip it here or every update builds and releases the mirror.
+    if(!above&&!south&&!dance&&d<1.64&&v> -12&&u> -2.6&&(Math.abs(u)<2.6||inside(x,z)))
       dance=mount(makeStudio,'Dance · 舞蹈室');
     if(!above&&!weights&&d<.2&&v> -14.42&&u<2.6&&inside(x,z))
       weights=mount(makeFitness,'Weight room · 健身室',weight,north,0);
