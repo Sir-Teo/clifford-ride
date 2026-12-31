@@ -31,6 +31,13 @@ function lathe(b,profile,n,origin,tilt=0){
   const c=Math.cos(tilt),s=Math.sin(tilt),base=b.nv;
   for(let j=0;j<profile.length;j++){
     const [r,h,col]=profile[j],before=profile[Math.max(0,j-1)],after=profile[Math.min(j+1,profile.length-1)];
+    // Finish each cup floor and the lid with one shared centre. The
+    // previous tiny open rings let daylight through the metal.
+    if(!r){
+      const k=b.v(origin[0],origin[1]+c*h,origin[2]+s*h,0,c,s,0,0,...col.map(v=>v*.76));
+      for(let i=0;i<n;i++)b.tri(k-n+i,k,k-n+(i+1)%n);
+      break;
+    }
     const dr=after[0]-before[0],dh=after[1]-before[1],l=Math.hypot(dr,dh);
     for(let i=0;i<n;i++){
       const a=i*tau/n,u=Math.cos(a),v=Math.sin(a),k=base+j*n+i;
@@ -56,7 +63,8 @@ function tube(b,origin,line,colour,n=8){
       const x=Math.cos(i*tau/n),v=Math.sin(i*tau/n),ny=Math.cos(t)*v,nz=-Math.sin(t)*v;
       const k=base+j*n+i,m=i+1===n?k-n+1:k+1;
       b.v(origin[0]+x*r,origin[1]+y+ny*r,origin[2]+z+nz*r,x,ny,nz,0,0,...colour);
-      if(j)b.tri(k-n,k,m,m,m-n,k-n);
+      // Around the tube the section runs X to Y, unlike the XZ lathe.
+      if(j)b.tri(k-n,m,k,m,k-n,m-n);
     }
   }
 }
@@ -99,7 +107,7 @@ function kettle({buf,lin,cyl},y){
     [.373,1.18,rim],[.338,1.86,bronze],[.364,2.012,black],[.396,2.057,gold],
     [.374,2.093,black],[.414,2.124,black],[.427,2.223,bronze],[.375,2.284,gold],
     [.23,2.412,bronze],[.144,2.691,bronze],[.082,2.788,black],[.113,2.818,gold],
-    [.067,2.854,bronze],[.087,2.914,gold],[.044,2.948,black],[.064,3.029,bronze],[.004,3.076,gold]
+    [.067,2.854,bronze],[.087,2.914,gold],[.044,2.948,black],[.064,3.029,bronze],[0,3.076,gold]
   ],22,p,.334);
   const band=relief(b,p,.334,gold);
   // The lip and lower cup borders repeat the small chevrons visible
@@ -135,7 +143,7 @@ function kettle({buf,lin,cyl},y){
     const X=x+dx,Z=z+dz;
     cyl('plain',X,y-.066,Z,.358,.295,'#ede7d3',12);
     lathe(b,[[.252,.217,black],[.329,.262,bronze],[.424,.82,rim],
-      [.459,.88,black],[.451,.918,gold],[.397,.918,rim],[.341,.7,black],[.01,.647,black]],
+      [.459,.88,black],[.451,.918,gold],[.397,.918,rim],[.341,.7,black],[0,.647,black]],
       16,[X,y,Z]);
     // Crossed ribs over the flared part of the cups.
     const rib=relief(b,[X,y,Z],0,gold);

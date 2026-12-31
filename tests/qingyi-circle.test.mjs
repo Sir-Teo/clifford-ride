@@ -47,6 +47,29 @@ test('the central circle has a level pool, five cups and a tilted spout within t
   }
 });
 
+test('the kettle and cups face outwards and their five bowls and finial close at the centre',()=>{
+  const {metal,yueWater}=site.batches,p=vertices(metal);
+  const {I,N}=metal;
+  let faces=0;
+  for(let i=0;i<metal.ni;i+=3){
+    const [a,b,c]=I.subarray(i,i+3);
+    if(radius(p[a][0],p[a][2])>5.5)continue;
+    const delta=j=>p[j].map((t,k)=>t-p[a][k]);
+    const [u,v,w]=delta(b),[U,V,W]=delta(c);
+    const [x,y,z]=[0,1,2].map(k=>N[4*a+k]+N[4*b+k]+N[4*c+k]);
+    assert.ok((v*W-w*V)*x+(w*U-u*W)*y+(u*V-v*U)*z>0,'metal face '+i/3);
+    faces++;
+  }
+  assert.ok(faces>0&&faces<=3494);
+  for(const [m,x,,z] of site.plinths){
+    if(m!=='plain')continue;
+    const cup=radius(x,z)>1;
+    const h=cup?.647:1.32+3.076*Math.cos(.334),Z=cup?z:z+3.076*Math.sin(.334);
+    const centre=p.findIndex(([X,Y,v])=>Math.hypot(X-x,Y-yueWater.P[1]-h,v-Z)<.001);
+    assert.equal(I.subarray(0,metal.ni).filter(j=>j===centre).length,cup?16:22);
+  }
+});
+
 test('the two leaf strips follow the coping, expose all three paths and replace the round shrubs',()=>{
   const {items,batches:{kettleLeaves:b}}=site;
   assert.equal(items.filter(t=>t.k===2&&radius(t.x,t.z)<18.2).length,0);

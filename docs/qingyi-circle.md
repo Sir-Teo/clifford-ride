@@ -55,3 +55,11 @@ Run [the driving test](../tests/road68-drive.cjs) against the source server with
 [Inspect the sculpture from the east](../index.html#survey/-307/-242.6/270/1/37/2.15). In the [full-size Fang photograph](https://imgwcs2.soufunimg.com/viewimage/house/2019_11/25/17b3a2cc-628a-4a9e-9e0a-7d47deeae17d/4000x3000.jpg?t=1) the foot flares slightly under the belly. Its low edge touches the cream plinth on the spout side. A small loop is visible across the gap on the handle side. The photograph does not resolve the mounting hardware or the loop's purpose. The narrow central support, loop diameter and clearances are estimates. November 2019 comes from the file path, not a confirmed capture date.
 
 The close view adds 60 triangles with the same draw calls in full Chromium (530) and compact touch WebKit (468). The handle uses six sides and the foot shares the existing metal batch. Run `node tests/qingyi-kettle.cjs` and repeat with `WEBKIT=1` against the local server. Both walked 144.83 m around the pool and through all three hedge openings with the same walker and no WebGL errors.
+
+## Bronze tubes and cup interiors
+
+[Compare the spout and handle from the east](../index.html#survey/-306/-242.45/270/1/55/2.15). In the full-size Fang view near pixels (1480–1655, 1240–1470), highlights run above the dark underside of the curved spout. The handle and small loop at the foot also have a rounded section. Their exact cross sections remain estimates. The view does not show inside the cups or resolve the lid tip, so the model assumes continuous metal there.
+
+The tube faces used to wind inward, exposing the far side through the near side. All 328 now face out. Replacing the tiny open rings with a shared centre at the lid tip and in each bowl saves 102 triangles and 96 vertices. The standalone module grew by 152 gzip bytes at level 9. The material, collision ring and three paths through the hedge stay the same.
+
+The [Sixth Street walk](../tests/estate-kettle.cjs) covered 200.82 m on desktop Chromium and compact touch WebKit. Both visited all three openings with the same walker, a maximum step of 9.98 cm rounded up and no WebGL errors.
