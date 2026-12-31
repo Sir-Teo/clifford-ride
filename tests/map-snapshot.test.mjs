@@ -1,5 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {gzipSync} from 'node:zlib';
+import {packMap} from '../tools/pages/map-pack.mjs';
+import {unpackMap} from '../tools/pages/map-unpack.js';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import baked from '../data/map.json' with {type:'json'};
@@ -20,8 +23,13 @@ test('Pages map keeps every route, elevation sample and building outline',()=>{
     const trip=reference(i,j);
     itineraries.push({i,j,length:trip.length,samples:elevation(trip).samples});
   }
-  const json=JSON.stringify(snapshot());
-  const decoded=JSON.parse(json);
+  const source=snapshot(),json=JSON.stringify(source);
+  const packed=packMap(source);
+  assert.ok(gzipSync(packed).length<gzipSync(json).length*.85);
+  assert.ok(JSON.stringify(source)===json);
+  const decoded=unpackMap(JSON.parse(packed));
+  assert.deepEqual(decoded,JSON.parse(json));
+  assert.equal(unpackMap(decoded),decoded);
   assert.deepEqual(decoded.D.views,baked.D.views);
   assert.deepEqual(decoded.walks,baked.walks);
   assert.deepEqual(decoded.D.sitePlans,baked.D.sitePlans);
