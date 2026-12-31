@@ -23,25 +23,25 @@ export function shadeWalk({buf,ground}){
   };
   for(const row of stops)for(let j=1;j<row.length;j++){
     const A=row[j-1],B=row[j],n=Math.ceil((B(3)-A(3))/.484);
-    const s=(i,d)=>A(d)+(B(d)-A(d))*i/n;
-    const top=(i,d,side=false)=>pt(s(i,d),d,step(s(i,d),side&&d===2.474?d+1e-7:d));
-    for(let i=0;i<n;i++){
-      const across=[near,2.474,2.563,3.046,far];
-      for(let k=1;k<across.length;k++){
-        const l=across[k-1],r=across[k],side=k>1;
-        const q=[[i,l],[i+1,l],[i+1,r],[i,r]];
-        const c=k===1?[.468,.444,.398]:[.476,.368,.312];
-        (side?tile:stone).quad(...q.map(([a,b])=>top(a,b,side)),up,
-          q.map(([a,b])=>[s(a,b)*.667,b*.667]),c);
+    // Share each transverse row. Keep both heights at the kerb seam
+    // and the break in slope where the 5座 ramp meets the walk.
+    const section=i=>[near,2.474,2.474,2.563,far].map((d,k)=>{
+      const s=A(d)+(B(d)-A(d))*i/n,h=step(s,k===2?d+1e-7:d);
+      return {v:pt(s,d,h),uv:[s*.667,d*.667],h};
+    });
+    const low=({v:[x,y,z],h})=>[x,y-h-.071,z];
+    let a=section(0);
+    for(let i=1;i<=n;i++){
+      const b=section(i);
+      for(const k of [0,2,3]){
+        const q=[a[k],b[k],b[k+1],a[k+1]];
+        (k?tile:stone).quad(...q.map(t=>t.v),up,q.map(t=>t.uv),
+          k?[.476,.368,.312]:[.468,.444,.398]);
       }
-      for(const d of [near,far]){
-        const l=d===near?i+1:i,r=d===near?i:i+1;
-        skirt(top(l,d),top(r,d),pt(s(r,d),d,-.071),pt(s(l,d),d,-.071));
-      }
-      if(step(s(i,2.474),2.474)>.15||step(s(i+1,2.474),2.474)>.15){
-        const d=2.474;
-        skirt(top(i,d),top(i+1,d),top(i+1,d,true),top(i,d,true));
-      }
+      skirt(b[0].v,a[0].v,low(a[0]),low(b[0]));
+      skirt(a[4].v,b[4].v,low(b[4]),low(a[4]));
+      if(a[1].h>.15||b[1].h>.15)skirt(a[1].v,b[1].v,b[2].v,a[2].v);
+      a=b;
     }
   }
 }
@@ -58,16 +58,22 @@ function parkingBoard({ground,box,solid,cyl,buf}){
   box('metal',x-Z*.347,base+2.334,z+X*.347,.568,.912,.047,white,yaw);
   for(const sign of [1,-1]){
     const n=[sign*X,0,sign*Z],point=(u,v,h=.028)=>[x+Z*(u*sign-.347)+n[0]*h,base+v+2.334,z-X*(u*sign-.347)+n[2]*h];
-    function rect(l,r,b,t,T=t){
-      plate.quad(point(l,b),point(r,b),point(r,T),point(l,t),n,uv,navy);
+    function rect(l,r,b,t,T=t,c=navy){
+      const h=c===navy?.028:.032;
+      plate.quad(point(l,b,h),point(r,b,h),point(r,T,h),point(l,t,h),n,uv,c);
     }
-    rect(-.267,.267,.018,.213,.387);
+    // Swept blue field and pale marks, as seen beneath the tree canopy.
+    const band=[.241,.252,.307,.404,.471,.477];
+    for(let i=0;i<5;i++)rect(-.267+i*.1068,-.267+(i+1)*.1068,.018,band[i],band[i+1]);
+    const pale=[.694,.721,.69];
+    for(const u of [-.069,.034,.137])rect(u,u+.062,.151,.209,.209,pale);
+    rect(.084,.204,.324,.345,.345,pale);
     rect(-.146,-.088,.376,.834);
     rect(-.087,.028,.778,.834);
     rect(-.087,.028,.552,.607);
-    for(let j=0;j<12;j++){
+    for(let j=0;j<8;j++){
       const edge=(k,r)=>point(.028+r*Math.cos(k),.693+r*Math.sin(k));
-      const l=(j-6)*Math.PI/12,r=l+Math.PI/12;
+      const l=(j-4)*Math.PI/8,r=l+Math.PI/8;
       plate.quad(edge(l,.086),edge(l,.141),edge(r,.141),edge(r,.086),n,uv,navy);
     }
   }
