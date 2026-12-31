@@ -18,7 +18,11 @@ const parked=[
   [249.14,-93.76,1.48,'#932236',{case:ivory}]
 ];
 
-function cycle(W,[x,z,yaw,paint,options]){
+function wheels(r,t){
+  return {r,t,tyre:new T.TorusGeometry(r-t,t,6,20),rim:new T.TorusGeometry(r-2*t,.012,4,20)};
+}
+
+function cycle(W,[x,z,yaw,paint,options],parts){
   const {bike}=options,c=Math.cos(yaw),s=Math.sin(yaw),axle=bike?.534:.594;
   const floor=v=>W.ground(x+s*v,z+c*v)+.143;
   const base=(floor(axle)+floor(-axle))*.5,slope=(floor(axle)-floor(-axle))/(2*axle);
@@ -28,9 +32,9 @@ function cycle(W,[x,z,yaw,paint,options]){
   const box=(u,h,v,w,H,l,col)=>W.box('metal',...p(u,h,v),w,H,l,col,yaw);
   const shape=(geom,u,h,v,col,rotate=0,roll=0,scale)=>
     W.put('metal',geom,W.at(...p(u,h,v),yaw+rotate,0,roll,scale),col);
-  const ball=new T.SphereGeometry(1,10,6);
-  const oval=(u,h,v,w,H,l,col)=>shape(ball,u,h,v,col,0,0,[w,H,l]);
-  const disc=(h,v,r,len,col)=>shape(new T.CylinderGeometry(r,r,len,12),0,h,v,col,0,pi/2);
+  const {ball,lamp,hub}=parts;
+  const oval=(u,h,v,w,H,l,col)=>shape(w<.08?lamp:ball,u,h,v,col,0,0,[w,H,l]);
+  const disc=(h,v,r,len,col)=>shape(hub,0,h,v,col,0,pi/2,[r,len,r]);
 
   // Form the panels between rounded sections. Each row sets the height,
   // centre along the frame, two radii and paint of the band below it.
@@ -63,9 +67,7 @@ function cycle(W,[x,z,yaw,paint,options]){
     }
   }
 
-  const r=bike?.315:.226,t=bike?.022:.055,spokes=bike?8:4;
-  const tyre=new T.TorusGeometry(r-t,t,6,20);
-  const rim=new T.TorusGeometry(r-2*t,.012,4,20);
+  const {r,t,tyre,rim}=bike?parts.bicycle:parts.scooter,spokes=bike?8:4;
   for(const end of [-1,1]){
     const v=axle*end;
     shape(tyre,0,r,v,rubber,pi/2);
@@ -171,7 +173,8 @@ function parasol(W,p,rod,oval,x,z){
     for(const corners of [[point(a,.012,1.932),point(b,.012,1.932),B,A],[A,B,D,C]]){
       const q=corners.map(v=>p(...v));
       const n=W.V(...q[3]).sub(W.V(...q[0])).cross(W.V(...q[1]).sub(W.V(...q[0]))).normalize();
-      cloth.quad(...q,n.toArray(),uv,col);
+      // Reverse the perimeter for the sunlit side, keeping the ribs below.
+      cloth.quad(...q.reverse(),n.toArray(),uv,col);
       cloth.quad(...q.reverse(),n.negate().toArray(),uv,col,undefined,[.63,.63,.63,.63]);
     }
   }
@@ -179,6 +182,9 @@ function parasol(W,p,rod,oval,x,z){
 }
 
 export function schoolScooterBays(W){
-  for(const item of parked)cycle(W,item);
+  // Share only during the bake. Small mirrors and signals need fewer rings.
+  const parts={ball:new T.SphereGeometry(1,10,6),lamp:new T.SphereGeometry(1,8,4),
+    hub:new T.CylinderGeometry(1,1,1,10),scooter:wheels(.226,.055),bicycle:wheels(.315,.022)};
+  for(const item of parked)cycle(W,item,parts);
   clippedHedge(W,()=>253.79,-106.74,-50.26,.69,.66,[.542,.765,.44]);
 }

@@ -38,6 +38,17 @@ test('学院路 clears all tables and the unmarked turn at Lakeside Point',()=>{
   }
 });
 
+test('two castings step away from the blue bicycle before the parasol bay',()=>{
+  const lids=collegeLids.filter(([d,o])=>o<0&&d>482&&d<498).map(([d,o])=>{
+    const [x,z,u,v]=W.at(r,d);
+    return [x-v*o,z+u*o];
+  });
+  assert.equal(lids.length,2);
+  const [[x,z],[X,Z]]=lids;
+  assert.ok(Math.abs(z+103.59)<1&&Math.abs(Z+102.1)<2);
+  assert.ok(x+.46<244.58&&x-X>1&&Z-z>1);
+});
+
 function build(compact){
   const n=W.broadRibbon(r,compact)?1:5,cols=Array.from({length:n+1},(_,i)=>[r.w*(i/n-.5)]);
   const stations=r.L.slice();
