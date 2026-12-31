@@ -37,6 +37,15 @@ for(const compact of [true,false])test('Science Lab passage, medals and exit bea
         .intersectObjects(opaque,false)[0];
       assert.ok(Math.abs(hit.point.z-z)<.0001&&hit.object.material.isMeshBasicMaterial);
     }
+    // The teaching wall poster must be visible after stepping through
+    // the glass leaves, including both columns closest to the board.
+    const entry=new Vector3(-1.83,1.62,-.9);
+    for(const z of [-6.5,-5.9])for(const y of [1.41,2.42]){
+      const dir=new Vector3(-4.309,y,z).sub(entry).normalize();
+      const hit=new Raycaster(entry,dir).intersectObjects(opaque,false)[0];
+      assert.equal(hit.object.material.map?.image.width,384);
+      assert.ok(Math.abs(hit.point.x+4.309)<.001);
+    }
     // Sight straight at the model house above its blue platform.
     // The arch narrows toward the crown, exposing the blocks on both sides.
     const house=(x,y)=>new Raycaster(new Vector3(-1.242+x,y,-5.4),new Vector3(0,0,-1),0,.4)
@@ -87,6 +96,6 @@ for(const compact of [true,false])test('Science Lab passage, medals and exit bea
     }
     assert.equal(medals,26*4);
     assert.ok(meshes.length<=14&&pixels<=(compact?2179840:2671360));
-    assert.ok(triangles<=(compact?26725:27445));
+    assert.ok(triangles<=(compact?26450:27170));
   }finally{room.dispose()}
 });

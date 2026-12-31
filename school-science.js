@@ -98,8 +98,13 @@ function shell(W,b){
   W.plane('metal',doorX,.002,back+.085,2*doorHalf,.17,alloy);
   b(0,0,front-.085,width,height,.17,white);
   b(0,height,(front+back)/2,width,.125,back-front,'#ebeae5');
-  for(let j=-8;j<=7;j++)b(0,height-.011,j*.744,width,.012,.012,'#c8c9c6');
-  for(let j=-5;j<=5;j++)b(j*.746,height-.008,(back+front)/2,.013,.011,back-front,'#cdccc9');
+  // Only the underside of each ceiling joint faces the room.
+  const seam=(x,y,z,w,d,c)=>{
+    const p=(u,v)=>[x+w*u/2,y,z+d*v/2];
+    W.buf('plain').quad(p(-1,-1),p(1,-1),p(1,1),p(-1,1),[0,-1,0],uv(0,0,1,1,1,1),W.lin(c));
+  };
+  for(let j=-8;j<=7;j++)seam(0,height-.011,j*.744,width,.012,'#c8c9c6');
+  for(let j=-5;j<=5;j++)seam(j*.746,height-.008,(back+front)/2,.013,back-front,'#cdccc9');
   // Recessed strips and spots in the hall. The classroom has pendants.
   for(const x of [-3.028,0,3.028]){
     b(x,height-.081,2.76,.312,.081,1.347,alloy);
@@ -431,15 +436,17 @@ function lab(W,b){
   const wood='#914e37',oak='#743b2b';
   // Inside the doorway the photograph shows a long green sliding board,
   // a pale top on a dark wood teaching desk and an overhead fitting.
-  b(-half+.086,.817,-3.822,.173,1.496,4.876,ink);
-  b(-half+.176,.875,-3.822,.033,1.38,4.706,'#386355');
+  // Leave the project sheet beside the far slider in view from the door.
+  const board=-3.31;
+  b(-half+.086,.817,board,.173,1.496,3.84,ink);
+  b(-half+.176,.875,board,.033,1.38,3.71,'#386355');
   for(const d of [-1,1]){
-    b(-half+.246,.868,-3.822+d*1.605,.067,1.411,1.476,alloy,'metal');
-    b(-half+.287,.914,-3.822+d*1.605,.042,1.318,1.387,'#2e5147');
+    b(-half+.246,.868,board+d*1.344,.067,1.411,1.014,alloy,'metal');
+    b(-half+.287,.914,board+d*1.344,.042,1.318,.925,'#2e5147');
   }
-  b(-half+.215,.768,-3.822,.289,.055,4.861,alloy,'metal');
+  b(-half+.215,.768,board,.289,.055,3.83,alloy,'metal');
   for(let i=0;i<4;i++)b(-half+.316,.824,-2.459-.151*i,.022,.018,.112,[white,'#dfba80',white,'#afc3ea'][i]);
-  b(-half+.312,.823,-5.071,.074,.047,.152,ink);
+  b(-half+.312,.823,-4.81,.074,.047,.152,ink);
   W.art('diagram',384,256,g=>{
     g.fillStyle='#31594f';g.fillRect(0,0,384,256);
     g.lineWidth=2.3;g.strokeStyle='#dde8d6';
@@ -455,7 +462,7 @@ function lab(W,b){
     g.lineWidth=1.32;g.beginPath();g.moveTo(30,201);g.lineTo(169,201);
     g.moveTo(218,201);g.lineTo(350,201);g.stroke();
   });
-  W.panel('diagram',-half+.198,1.056,-3.827,1.554,1.075,pi/2);
+  W.panel('diagram',-half+.198,1.056,board,1.554,1.075,pi/2);
   const x=-3.283;
   b(x,.807,-3.741,.969,.066,3.734,wood);
   b(x,.872,-3.741,.973,.027,3.738,'#d6d4d2');
