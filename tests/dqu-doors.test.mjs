@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {RedFormat,NoColorSpace} from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import {dquSiteIndex,dquEntrances} from '../dqu-site.js';
 import {dquDoors} from '../dqu-doors.js';
@@ -96,6 +97,8 @@ test('the lanterns and garden fronts use one shared texture set and one night co
   assert.ok(material.bumpScale>0 && brightness>1 && day===0);
   assert.equal(material.map.image.width,1024);
   assert.equal(material.bumpMap.image.width,512);
+  assert.equal(material.bumpMap.format,RedFormat);
+  assert.equal(material.bumpMap.colorSpace,NoColorSpace);
   assert.ok(material.emissiveMap.image.paint.some(([c])=>c==='#ffb057'));
 });
 
@@ -110,4 +113,25 @@ test('十八街 service pipes fit the break beside gate 1399 and leave the steps
   assert.equal(pipes.length,13);
   const west=Math.max(...beds);
   for(const [a,b] of pipes)assert.ok(a>west&&b<x-1.07);
+});
+
+test('both lanterns have closed corner seams and outward-facing folds above and below the panes',()=>{
+  const t=tops.find(t=>t.dqu.members[0]===1428),metal=new W.Buf();
+  dquDoors([t],{ground:W.ground,box(){},walls:[],mats:{dquEntry:true},
+    buf:m=>m==='metal'?metal:new W.Buf()});
+  const {P,N,I,ni}=metal,ends=new Map();
+  for(let i=0;i<ni;i+=3){
+    const [a,b,c]=I.subarray(i,i+3);
+    if(Math.abs(N[a*4+1])!==90)continue;
+    const point=k=>P.slice(k*3,k*3+3);
+    const u=point(b).map((x,j)=>x-P[a*3+j]),v=point(c).map((x,j)=>x-P[a*3+j]);
+    const ny=u[2]*v[0]-u[0]*v[2];
+    assert.ok(ny*N[a*4+1]>0);
+    const key=point(c).join();
+    if(!ends.has(key))ends.set(key,new Map());
+    const corners=ends.get(key);
+    for(const corner of [point(a).join(),point(b).join()])corners.set(corner,(corners.get(corner)||0)+1);
+  }
+  assert.equal(ends.size,4);
+  for(const corners of ends.values())assert.deepEqual([...corners.values()],[2,2,2,2]);
 });

@@ -13,7 +13,7 @@ function cell(x,y,w,h){
 const pillar=cell(0,0,96,512),entry=cell(512,0,512,512),
   pane=cell(0,512,512,256),path=cell(0,768,512,256),
   plaque=cell(512,512,256,256),lamp=cell(768,512,256,256);
-const white=[1,1,1];
+const white=[1,1,1],folds=[[1,0],[0,1],[-1,0],[0,-1]];
 
 // One shared material for the close tiled surfaces. A low-resolution
 // emission mask picks out lamps, their light on the wall and the lobby.
@@ -94,6 +94,8 @@ export function dquMaterial(cv,tx){
   bloom(e,256,983,202,'#512c14');
   fill(g,512,768,512,256,'#e0daca');
   const bumpMap=tx(height);bumpMap.colorSpace=T.NoColorSpace;
+  // Three samples only red for relief. Upload directly from the drawing canvas.
+  bumpMap.format=T.RedFormat;
   return new T.MeshStandardMaterial({map:tx(albedo),bumpMap,bumpScale:.012,
     emissive:0xffffff,emissiveMap:tx(night),emissiveIntensity:0,vertexColors:true,
     roughness:.56,side:T.DoubleSide});
@@ -145,7 +147,7 @@ export function dquDoors(tops,{ground,box,buf,walls,mats,night,cv,tx}){
       block(s,2.47,front/2,.534,.115,front+.106,stone);
       if(!nursery)face(s,1.43,front+.027,.297,.225,plaque);
       // Tapered bronze carriage lantern, sloped lid and frosted panes.
-      block(s,1.76,front+.059,.119,.248,.117,black,'metal');
+      block(s,1.783,front+.035,.108,.171,.072,black,'metal');
       const l=front+.212;
       detail.quad(pt(s-.066,1.765,l-.023),pt(s+.066,1.765,l-.023),
         pt(s+.105,1.995,l),pt(s-.105,1.995,l),normal,lamp,white);
@@ -155,15 +157,20 @@ export function dquDoors(tops,{ground,box,buf,walls,mats,night,cv,tx}){
           pt(b,1.995,l),pt(b,1.995,front+.056)];
         detail.quad(...(sign>0?glass.reverse():glass),[sign*dx,0,sign*dz],lamp,white);
       }
-      block(s,1.735,front+.123,.15,.035,.159,black,'metal');
       block(s,1.99,front+.123,.235,.042,.211,black,'metal');
-      const metal=buf('metal',x,z),peak=pt(s,2.135,front+.123);
-      for(let j=0;j<4;j++){
-        const q=j*Math.PI/2,c=Math.cos(q),v=Math.sin(q),k=metal.nv;
-        for(const p of [pt(s-.116*c+.104*v,2.03,front+.123+.116*v+.104*c),
-          pt(s+.116*c+.104*v,2.03,front+.123-.116*v+.104*c),peak])
-          metal.v(...p,.71*(v*dx+c*nx),.704,.71*(v*dz+c*nz),0,0,.014,.017,.017);
-        metal.tri(k,k+1,k+2);
+      // Square folds share all four corner positions. The smaller inverted
+      // shade meets the glass and leaves a gap above the enamel plate.
+      const metal=buf('metal',x,z);
+      for(const sign of [1,-1]){
+        const r=sign>0?.105:.068,h=sign>0?2.032:1.765;
+        const peak=pt(s,h+sign*r,front+.123);
+        for(const [c,v] of folds){
+          const k=metal.nv;
+          const edge=a=>pt(s+r*(v+a*c),h,front+.123+r*(c-a*v));
+          for(const p of [edge(-sign),edge(sign),peak])
+            metal.v(...p,.7071*(v*dx+c*nx),sign*.7071,.7071*(v*dz+c*nz),0,0,.014,.017,.017);
+          metal.tri(k,k+1,k+2);
+        }
       }
       walls.push([...at(side*jamb,.02),...at(side*jamb,front)]);
     }
