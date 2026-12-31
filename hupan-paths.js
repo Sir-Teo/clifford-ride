@@ -1,4 +1,4 @@
-import {fitHupan} from './hupan-site.js';
+import {fitHupan,laneX} from './hupan-site.js';
 import * as T from './lib/three.module.min.js';
 
 // Low rubble plinth under the white render. Wrap the stone centres in both
@@ -169,8 +169,10 @@ function boundary({box,buf,ground,lin,walls},s,z,side,portal){
 }
 
 function profile({ground,roads},a,b,north,south){
-  const {outer,front:f}=a,end=(a.apron+b.apron)/2;
-  const length=Math.abs(end-outer),middle=(north+south)/2;
+  const {outer,front:f}=a,middle=(north+south)/2;
+  // Span the kerb even when compact roads omit it. Overlap the lane
+  // by 6 mm to cover its slight skew across the width of the paving.
+  const end=laneX(middle)-f*2.744,length=Math.abs(end-outer);
   // Four class-9 footways cross the back fences and stop part-way into
   // the gaps. Follow their measured axes past the rounded end caps.
   const stub=roads.find(r=>r.c===9&&r.p.some(([x,z])=>
@@ -189,13 +191,13 @@ function profile({ground,roads},a,b,north,south){
     const t=stub?Math.max(0,Math.min(1,(extension+8-d)/8)):0;
     const centre=middle+(axis(x)-middle)*t;
     const half=.78+(stub?stub.w/2+.042-.78:0)*t;
-    const h=.075+.071*t+.075*Math.max(0,1-(length-d)/1.8);
+    const h=.075+.071*t+.082*Math.max(0,Math.min(1,(d-length+3.2)/1.8));
     return [-1,1].map(s=>{
       const z=centre+half*s;
       return [x,ground(x,z)+h,z];
     });
   };
-  const steps=Math.ceil(length/1.38);
+  const steps=Math.ceil(length/1.42);
   const sections=Array.from({length:steps+1},(_,i)=>section(length*i/steps));
   return {outer,f,middle,length,sections,tiled:!!stub};
 }

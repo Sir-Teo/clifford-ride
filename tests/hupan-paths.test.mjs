@@ -113,9 +113,9 @@ test('ten continuous paved strips meet the lowered kerb and follow the four mapp
       }
     }
     for(const [x,y,z] of last){
-      near(x,(a.apron+b.apron)/2);
-      near(y,W.ground(x,z)+.15);
-      assert.ok(Math.abs((laneX(z)-x)*f-2.93)<.01);
+      const offset=(laneX(z)-x)*f;
+      assert.ok(offset>2.74&&offset<2.75);
+      near(y,W.ground(x,z)+.157);
     }
   }
   assert.deepEqual([...ids].sort(),[715,716,719,720]);
@@ -182,6 +182,21 @@ test('only the inner face of the northern pier on 719 carries the dark fitting',
       assert.ok(Math.abs(x-a.outer-.41)<.33);
       assert.ok(z>north+.74&&z<north+.75);
       assert.ok(y>W.ground(x,z)+2.4);
+    }
+  }
+});
+
+test('both edges and centre of all ten walks reach the lane without a ground-level dip',async()=>{
+  const {roadIndex,roadLift}=await import('../navigation.js');
+  const {hupanPathFloor}=await import('../hupan-paths.js');
+  const floor=hupanPathFloor(hupanSites,W.roads,W.ground);
+  const {roadH}=roadIndex(W.roads);
+  for(const {north,south,f} of gaps)for(const dz of [-.76,0,.76]){
+    const z=(north+south)/2+dz;
+    for(let i=0;i<=70;i++){
+      const x=laneX(z)-f*(2.6+i*.01),g=W.ground(x,z);
+      const lift=(floor(x,z)??g+roadLift(roadH,x,z,W.roadY))-g;
+      assert.ok(lift>.12&&lift<.17,[x,z,lift]);
     }
   }
 });

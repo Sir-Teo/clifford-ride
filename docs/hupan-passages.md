@@ -39,3 +39,9 @@ Desktop Chromium and compact WebKit each completed the two arch returns (173.47 
 The five flat marks add ten triangles using the existing plain material. The fieldstone texture now reuses horizontal and vertical distances across pixels. The generated image matched the previous 65,536 bytes exactly. Local Node median generation time across 35 warmed runs fell from 1.83 to 1.25 ms, at the cost of a temporary 41,120-byte buffer pair. The whole module grew by 331 gzipped bytes.
 
 All 47 湖畔豪庭 tests passed. Desktop Chromium and touch WebKit both completed the [two arch walks](../tests/hupan-arches.cjs), 178.67 m combined, with a maximum step of 11.54 cm and no WebGL errors.
+
+## Crossing 豪景西路
+
+At the [north pair of garden paths](../index.html#survey/164.35/441.5/270/-24/78/1.68), the old paving ended 18 cm short of the lane. A walker briefly dropped to ground height between them. All ten paths now carry their paving over the kerb and meet the road on the same triangles used for movement. The [street and garden photographs](hupan.md) guide the finishes. The 3.2 m approach and 7 mm clearance over the kerb are modelling estimates. Opposite entrances retain their individual alignments.
+
+The [lake walk](../tests/estate-lake.cjs) crossed the two offset pairs in Chromium and touch WebKit. The largest change in height there fell from 11.24 cm to 2.61 cm. Spacing the paving sections a little farther apart removed 120 triangles across the ten passages. The module grew by 86 gzip bytes. The view towards the northern arch kept the same 658 desktop and 283 mobile draw calls.
