@@ -112,3 +112,22 @@ test('walking height follows the expanded tiled threshold while the grass-block 
     assert.equal(academyLift(252.4,z+4.16*s,ground),0);
   }
 });
+
+test('fixed pickets stop above the sill and leave the paired frame joints clear',()=>{
+  const face=x-1.13;
+  const sills=boxes.filter(([m,X,,,w,h])=>m==='white'&&X===face&&w===.286&&h===.046);
+  assert.equal(sills.length,10);
+  for(const [,,y,Z,,H,d] of sills){
+    const frame=boxes.filter(([m,X,,v])=>m==='metal'&&X===face&&Math.abs(v-Z)<d/2);
+    const rails=frame.filter(p=>Math.abs(p[6]-d)<1e-6).sort((a,b)=>a[2]-b[2]);
+    assert.equal(rails.length,4);
+    const [base,thin]=rails;
+    assert.ok(base[2]>y+H+.1&&thin[5]<base[5]/2);
+    const pickets=frame.filter(p=>p[4]===.032);
+    assert.ok(pickets.length&&pickets.every(p=>p[2]===base[2]));
+    if(d>3){
+      assert.equal(frame.filter(p=>p[4]===.089).length,2);
+      assert.ok(pickets.every(p=>Math.abs(p[3]-Z)>.1));
+    }
+  }
+});

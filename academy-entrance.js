@@ -240,14 +240,23 @@ function ironwork({ground,box,solid,buf,lin}){
       plate.quad(p(s,-.32,-.29),p(s,-.32,.29),p(s,.32,.29),p(s,.32,-.29),n,uv,iron);
     }
   }
-  function rail(X,a,b){
+  function rail(X,a,b,paired){
     const n=Math.ceil((b-a)/.241),g=ground(X,(a+b)/2);
+    const fixed=X===face;
     for(let j=0;j<=n;j++){
-      const Z=a+j*(b-a)/n,t=j===0||j===n?.086:.032;
-      box('metal',X,g+.084,Z,t,1.924,t,dark);
+      const end=j===0||j===n;
+      // The paired frames supply their own uprights at the centre joint.
+      if(paired&&2*j===n)continue;
+      const Z=a+j*(b-a)/n,t=end?.086:.032;
+      const foot=fixed?(end?.39:.534):.084;
+      box('metal',X,g+foot,Z,t,2.008-foot,t,dark);
     }
-    for(const h of [.139,.534,1.689,1.941])box('metal',X,g+h,(a+b)/2,.069,.067,b-a,dark);
-    if(X===face){
+    // A strip of daylight separates the raised lower frame from the
+    // white ledge. The second, finer rail runs above it, clear of the sill.
+    for(const h of [.534,1.689,1.941])box('metal',X,g+h,(a+b)/2,.069,.067,b-a,dark);
+    if(fixed)box('metal',X,g+.765,(a+b)/2,.042,.031,b-a,dark);
+    else box('metal',X,g+.139,(a+b)/2,.069,.067,b-a,dark);
+    if(fixed){
       const w=(b-a)/n,Y=g+1.847;
       for(let j=1;j<n;j+=2){
         const Z=a+(j+.5)*w;
@@ -257,13 +266,13 @@ function ironwork({ground,box,solid,buf,lin}){
     solid(X,(a+b)/2,.08,b-a);
   }
   for(const dir of both){
-    const span=(X,a,b)=>rail(X,Math.min(z+dir*a,z+dir*b),Math.max(z+dir*a,z+dir*b));
+    const span=(X,a,b,paired)=>rail(X,Math.min(z+dir*a,z+dir*b),Math.max(z+dir*a,z+dir*b),paired);
     // Each fixed panel seats between round columns on a low masonry sill.
     // The two wider bays are each split into two frames in the front photo.
     for(let i=0;i<piers.length-1;i++){
       const a=piers[i]+.2,b=piers[i+1]-.2,d=b-a;
       const Z=z+dir*(a+b)/2,Y=ground(face,Z);
-      span(face,a,b);
+      span(face,a,b,i<2);
       box('white',face,Y-.085,Z,.265,.409,d,trim);
       box('plain',face,Y+.318,Z,.311,.049,d,'#b4aa99');
       box('white',face,Y+.367,Z,.286,.046,d,white);
