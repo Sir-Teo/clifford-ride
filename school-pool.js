@@ -311,11 +311,19 @@ function bleachers(W,y){
 
 // Pale open shade above the observation seat in the Open Day view.
 // Narrow folds between the ribs share the white trim batch.
-function canopy(W,x,y,z){
+function canopy(W,x,y,z,folded){
   const b=W.buf('white',x,z),uv=[[0,0],[1,0],[1,1],[0,1]];
   for(let i=0;i<16;i++){
     const a=i*Math.PI/8,A=a+Math.PI/8,m=(a+A)/2;
     const point=(t,r,h)=>[x+r*Math.cos(t),y+h,z+r*Math.sin(t)];
+    // Overhead school view in docs/school-pool-water.md. One continuous
+    // pleated skirt, with the recessed folds stopping above the tips.
+    if(folded){
+      const hem=(t,k)=>k%2?point(t,.237,-.886):point(t,.363,-1.014);
+      b.quad(point(a,.044,0),point(A,.044,0),hem(A,i+1),hem(a,i),
+        [.966*Math.cos(m),Math.sqrt(1-.966**2),.966*Math.sin(m)],uv,W.lin(i%2?'#43445b':'#282f43'));
+      continue;
+    }
     const u=point(a,.938,i%2?-.405:-.376),v=point(A,.938,i%2?-.376:-.405);
     const c=W.lin(i%2?'#d8ddd2':'#b4cdca');
     b.quad(point(a,.044,0),point(A,.044,0),v,u,
@@ -360,17 +368,7 @@ function poolEquipment(W,y){
       W.box('metal',x+.026,y+1.626,z+s*.288,.485,.035,.032,silk);
     }
     W.box('plain',x+.268,y+1.5,z,.047,.288,.608,'#89b8ba');
-    if(z===-244.35){
-      canopy(W,x+.303,y+3.40,z);
-      continue;
-    }
-    W.cyl('plain',x+.303,y+2.458,z,.363,.857,'#363748',9,.04);
-    W.cyl('metal',x+.303,y+2.843,z,.23,.059,'#5e6477',9,.195);
-    for(let i=0;i<8;i++){
-      const a=i*Math.PI/4;
-      W.cyl('plain',x+.303+.251*Math.cos(a),y+2.386,z+.251*Math.sin(a),.091,.32,
-        i%2?'#43445b':'#282f43',5,.012);
-    }
+    canopy(W,x+.303,y+3.40,z,z!==-244.35);
   }
   // The arched covers project into the service walk at the rear of the
   // stand. Keep the strip beside the return building open.

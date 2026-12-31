@@ -15,3 +15,9 @@ The [CIS archive](https://cliffordschool.org/wp-content/uploads/2023/02/outdoor-
 At three pixels per metre, the compact deck has only 0.39 pixels per grate opening and divider. Two strips now represent the average slot coverage, retaining the paired rose courses beneath them. This cuts the one-time deck paint from 1,210 to 392 rectangle fills. Full mode keeps the individual slots.
 
 The pool floor still has 100 by 200 tiles. Full mode uses exactly three texels per tile, keeping the joints evenly spaced and cutting the base RGBA image from 2,097,152 to 720,000 bytes. Compact keeps its 128 by 256 image. The dark T marks and lane lines remain in the water shader.
+
+## Poolside observation chairs
+
+In the overhead school gallery view linked above, two folded dark blue shades stand between the water and the turquoise rail. The March 2025 Open Day view also shows a pale open shade. The adjacent CA frames at 01:39.53 and 01:39.73 confirm the deck beside the stepped stand. The footage cannot resolve the folds. Their count, depth, alternating blue tones and the chair spacing are estimates.
+
+The two folded shades now use a continuous pleated surface with a raised hem between the tips. Including their caps, the pair uses 128 triangles in full mode and 120 in compact, down from 464 and 432 respectively. They share the open shade's trim and use no new textures. The [stand tests](../tests/school-pool-stand.test.mjs) check the seams, the hem profile and passage beside both chairs.

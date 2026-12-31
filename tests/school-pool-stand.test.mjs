@@ -6,7 +6,7 @@ import {academyLift} from '../academy-site.js';
 import {campusStart,nearestStop} from '../campus-guide.js';
 import {lin} from '../mesh-buffer.js';
 
-const walls=[],boxes=[],blocks=[],steps=[],risers=[];
+const walls=[],boxes=[],blocks=[],steps=[],risers=[],shades=[];
 let triangles=0;
 makeSchoolPool({
   walls,lin,ground:()=>-.125,patch(){},waterMat:{normalMap:{}},mats:{},tx:c=>c,
@@ -19,6 +19,7 @@ makeSchoolPool({
   cyl(m,x,y,z,r,h,c,n){if(x>374.6)triangles+=4*n},
   buf:()=>({quad(a,b,c,d,n,uv,color,seed,shade){
     if(a[0]>374.6)triangles+=2;
+    if(a[0]>372&&a[0]<373&&a[1]===3.4)shades.push({a,b,c,d,n});
     if(a[0]>=front-step/2&&n[0]===-1&&shade)risers.push({a,b,c,shade});
     if(a[0]>=front-step/2&&a[0]<back&&n[1]===1&&Math.abs(c[0]-a[0]-step/2)<1e-6)
       steps.push({x:(a[0]+c[0])/2,y:a[1],z:(a[2]+c[2])/2});
@@ -112,4 +113,24 @@ test('the follow camera clears the seats above their actual height and respects 
   assert.equal(standCamera(back,-236,y+7,y),true);
   assert.equal(standCamera(383,-208,y+1.6,y),undefined);
   near(standPitch(383,-208,Math.PI/2),0);
+});
+
+test('the two folded observation shades have continuous pleats clear of the deck walk',()=>{
+  for(const z of [-255.42,-217.89]){
+    const panels=shades.filter(p=>Math.abs(p.a[2]-z)<.1);
+    assert.equal(panels.length,16);
+    const radius=p=>Math.hypot(p[0]-372.383,p[2]-z);
+    for(const [i,{a,b,c,d,n}] of panels.entries()){
+      const next=panels[(i+1)%panels.length];
+      for(let k=0;k<3;k++){
+        near(b[k],next.a[k]);
+        near(c[k],next.d[k]);
+      }
+      near(radius(a),.044);
+      assert.ok(radius(d)<.37&&d[1]>2.35);
+      assert.ok((radius(c)-radius(d))*(d[1]-c[1])>.01);
+      near(Math.hypot(...n),1);
+    }
+    assert.ok(clear(373.45,z));
+  }
 });
