@@ -12,4 +12,10 @@ The [Esri Wayback tile](https://wayback.maptiles.arcgis.com/arcgis/rest/services
 
 ## Walk and cost
 
-The [clearance checks](../tests/qianse-rest.test.mjs) cover the shared paving edge, seat collision, bearings and 605 triangles in the existing material batches. No photographs or extra textures are bundled. Desktop Chromium and phone WebKit followed the same 106 m return walk from the opening, circling the seat and continuing to the board. Neither run hit an obstacle or WebGL error. The largest foot-height change was just under 1 cm.
+The [clearance checks](../tests/qianse-rest.test.mjs) cover the shared paving edge, seat collision, bearings and 571 triangles in the existing material batches. No photographs or extra textures are bundled. Desktop Chromium and phone WebKit followed the same 106 m return walk from the opening, circling the seat and continuing to the board. Neither run hit an obstacle or WebGL error. The largest foot-height change was just under 1 cm.
+
+## Projecting roof edge
+
+[Look up from the path](../index.html#survey/111.68/-73.4/331/0/56/1.63). Above the [seat and white vehicle](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030938008079B&from=PC), the [higher panel](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030938008079B&from=PC) separates a narrow pale band from the darker underside of the roof. The [second camera beside the palm](https://mapsv0.bdimg.com/?qt=pdata&pos=3_2&z=5&sid=09004800011705030938021089B&from=PC) shows the band continuing around the corner. The 9 cm projection, bevels and 6.9 cm band height are estimates.
+
+The fascia and the roof now meet at shared edges. Removing the faces hidden between the old stacked sections brings the canopy from 96 to 62 triangles. The seat, board, collision and path remain unchanged. The source module grew by 383 gzip bytes and reuses the existing metal batch.

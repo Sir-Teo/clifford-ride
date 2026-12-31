@@ -44,9 +44,28 @@ export function gardenRest(W){
   for(let i=0;i<8;i++)walls.push([...at(i,.628),...at(i+1,.628)]);
   // A shallow faceted cap with pale trim visible between the palms.
   post(2.48,.212,.1,'#cbc9b8',10,.312);
-  post(2.57,1.435,.083,'#d1cfc1',8);
-  post(2.653,1.443,.037,'#9e998b',8);
-  post(2.69,1.431,.227,'#787568',8,.092);
+  // The pale fascia projects over a darker underside. Join the courses
+  // edge to edge instead of stacking three capped solids.
+  const roof=W.buf('metal',x,z),uv=[[0,0],[0,1],[1,1],[1,0]];
+  const point=(i,r,h)=>[x+r*Math.cos(i*Math.PI/4),y+h,z+r*Math.sin(i*Math.PI/4)];
+  const start=roof.nv;
+  for(let i=0;i<8;i++)roof.v(...point(i,1.36,2.57),0,-1,0,0,0,...W.lin('#b8b4a3'));
+  for(let i=1;i<7;i++)roof.tri(start,start+i,start+i+1);
+  let r=1.36,h=2.57;
+  for(const [R,H,tint] of [[1.45,2.596,'#8f8a7c'],[1.45,2.665,'#dedbcb'],
+    [1.431,2.69,'#9e998b'],[0,2.93,'#787568']]){
+    const slope=(r-R)*Math.cos(Math.PI/8)/(H-h),l=Math.hypot(1,slope),c=W.lin(tint);
+    for(let i=0;i<8;i++){
+      const a=(i+.5)*Math.PI/4,n=[Math.cos(a)/l,slope/l,Math.sin(a)/l];
+      if(R)roof.quad(point(i,r,h),point(i,R,H),point(i+1,R,H),point(i+1,r,h),n,uv,c);
+      else{
+        const j=roof.nv;
+        for(const p of [point(i,r,h),[x,y+H,z],point(i+1,r,h)])roof.v(...p,...n,0,0,...c);
+        roof.tri(j,j+1,j+2);
+      }
+    }
+    r=R;h=H;
+  }
   for(let i=0;i<8;i++){
     const [X,Z]=at(i,1.431);
     beam('metal',V(x,y+2.941,z),V(X,y+2.703,Z),.035,.033,'#a39e90');

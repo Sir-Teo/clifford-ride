@@ -9,9 +9,10 @@ import {seg} from '../navigation.js';
 
 W.setData(data);W.prepRoads();
 const garden=W.pts(data.areas[135][1]),estate=W.pts(data.estate[0]);
-const pad=new W.Buf(),boxes=[],edges=[],ribs=[],poles=[],solids=[];
+const pad=new W.Buf(),roof=new W.Buf(),boxes=[],edges=[],ribs=[],poles=[],solids=[];
 gardenRest({...W,walls:edges,V:(...p)=>p,beam:(...a)=>ribs.push(a),box:(...a)=>boxes.push(a),
   cyl:(...a)=>poles.push(a),solid:(...a)=>solids.push(a),buf:m=>{
+    if(m==='metal')return roof;
     assert.equal(m,'pave');return pad;
   }});
 
@@ -43,8 +44,26 @@ test('both bearings place one column and its rim inside the uninterrupted garden
     const [a,b]=edges[(i+1)%edges.length];
     assert.ok(Math.hypot(a-U,b-V)<1e-5);
   }
-  const triangles=pad.ni/3+12*(ribs.length+boxes.length)+poles.reduce((n,p)=>n+4*p[7],0);
-  assert.ok(triangles<=610);
+  const triangles=(pad.ni+roof.ni)/3+12*(ribs.length+boxes.length)+poles.reduce((n,p)=>n+4*p[7],0);
+  assert.ok(triangles<=571);
+});
+
+test('a projecting band surrounds the canopy and every exposed triangle faces out',()=>{
+  const {P,N,I,ni,nv}=roof,base=W.ground(109.72,-76.98)+.097;
+  const p=i=>Array.from(P.subarray(i*3,i*3+3));
+  const rings=new Map();
+  for(let i=0;i<nv;i++){
+    const [x,y,z]=p(i),r=Math.hypot(x-109.72,z+76.98);
+    rings.set(+(y-base).toFixed(3),+r.toFixed(3));
+  }
+  assert.deepEqual([...rings],[[2.57,1.36],[2.596,1.45],[2.665,1.45],[2.69,1.431],[2.93,0]]);
+  assert.equal(ni/3,62);
+  for(let i=0;i<ni;i+=3){
+    const [a,b,c]=I.subarray(i,i+3),A=p(a);
+    const [x,y,z]=p(b).map((q,k)=>q-A[k]),[u,v,w]=p(c).map((q,k)=>q-A[k]);
+    const j=a*4;
+    assert.ok((y*w-z*v)*N[j]+(z*u-x*w)*N[j+1]+(x*v-y*u)*N[j+2]>0);
+  }
 });
 
 test('the flush pad meets the path at the chord and a walker can circle the seat',()=>{
