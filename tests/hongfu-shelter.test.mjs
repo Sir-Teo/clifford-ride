@@ -9,8 +9,8 @@ import {schoolPlant} from '../academy-front.js';
 W.setData(data);
 W.prepRoads();
 const {roads,ground}=W,{roadH}=roadIndex(roads);
-const items=[],walls=[],parts=[],hoops=[],batch=new W.Buf();
-const site={...W,box:(...p)=>parts.push(p),cyl:(...p)=>parts.push(p),buf:()=>batch,
+const items=[],walls=[],parts=[],hoops=[],batch=new W.Buf(),roof=new W.Buf();
+const site={...W,box:(...p)=>parts.push(p),cyl:(...p)=>parts.push(p),buf:m=>m==='white'?roof:batch,
   solid:(...p)=>walls.push(p),at:(...p)=>p,put:(m,g,p)=>hoops.push([g,p])};
 hongfuShelter(site,items);
 
@@ -40,11 +40,26 @@ test('the white hoops follow the pavement grade and the roof curves across the e
   for(const [{parameters:g},[x,y,z]] of hoops){
     const h=y-ground(x,z)-roadLift(roadH,x,z,W.roadY);
     assert.ok(h>.81&&h<.95&&g.arc===Math.PI);
+    assert.ok(g.radius*(1-Math.cos(g.arc/(2*g.tubularSegments)))<.003);
   }
-  const folds=parts.filter(p=>p[4]===2.957);
-  assert.ok(folds.length>8&&folds.every(p=>p.slice(1,7).every(Number.isFinite)));
-  assert.ok(folds[0][9]<0&&folds.at(-1)[9]>0);
-  assert.ok(folds[Math.floor(folds.length/2)][2]-folds[0][2]>.14);
+  const {P,N,nv,ni}=roof;
+  assert.ok(ni>0&&ni/3<160);
+  const arches=[];
+  for(let k=0;k<nv;k+=4){
+    if(N[k*4+1]<100)continue;
+    const p=i=>Array.from(P.subarray(3*(k+i),3*(k+i+1)));
+    const [a,b,c,d]=[0,1,2,3].map(p);
+    assert.ok(c[0]-b[0]>2.9&&a[1]===d[1]&&b[1]===c[1]);
+    if(arches.length)assert.deepEqual(arches.at(-1),a);
+    else arches.push(a);
+    arches.push(b);
+  }
+  assert.ok(arches.length>8);
+  const top=arches[Math.floor(arches.length/2)];
+  assert.ok(Math.abs(top[2]+605.47)<.001);
+  assert.ok(top[1]-arches[0][1]>.17&&arches[0][1]===arches.at(-1)[1]);
+  for(let j=1;j<arches.length-1;j++)
+    assert.ok(2*arches[j][1]>arches[j-1][1]+arches[j+1][1]);
 });
 
 test('both red scooters and their neighbour stand on paving clear of the junction',()=>{

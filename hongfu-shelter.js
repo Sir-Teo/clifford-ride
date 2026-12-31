@@ -8,8 +8,8 @@ const kerb=x=>x<191.7?-601.5+(x-191.7)*.2/26.6:-603.3-(x-227.7)*.05;
 
 function shelter(W){
   const x=219.07,z=-605.47,y=W.ground(x,z)+.268;
-  const box=(u,h,v,w,H,d,c=white,m='white',pitch=0)=>
-    W.box(m,x+u,y+h,z+v,w,H,d,c,0,pitch);
+  const box=(u,h,v,w,H,d,c=white,m='white')=>
+    W.box(m,x+u,y+h,z+v,w,H,d,c);
   box(0,-.34,0,2.57,.36,1.48,steel);
   box(0,.02,0,2.49,.865,1.39,edge);
   box(0,.885,0,2.45,1.454,1.344,'#354b52','metal');
@@ -45,10 +45,25 @@ function shelter(W){
   // Shallow barrel roof. Fill the end cheeks under the curved drip trim.
   box(0,2.268,0,2.606,.069,1.46,steel);
   box(0,2.337,0,2.905,.083,1.757,edge);
-  for(let i=-6;i<=6;i++){
-    const v=i*.14,h=.184-.22*v*v;
-    box(0,2.417,v,2.823,h+.033,.14);
-    box(0,2.415+h,v,2.957,.054,.156,white,'white',Math.atan(.44*v));
+  // One continuous arch across both end windows. The two bus passes
+  // establish the overhang, while its depth and the shadow line are fitted.
+  const roof=W.buf('white',x,z),uv=[[0,0],[1,0],[1,1],[0,1]];
+  const [cap,shade,cheek]=[white,edge,'#d8ddda'].map(W.lin);
+  const point=(i,u,h)=>{
+    const v=(i-6)*.152;
+    return [x+u,y+(h<0?2.417:2.607-.22*v*v+h),z+v];
+  };
+  const band=(i,a,b,H,h,n,c)=>roof.quad(point(i,a,H),point(i+1,a,H),
+    point(i+1,b,h),point(i,b,h),n,uv,c);
+  for(let i=0;i<12;i++){
+    const t=Math.atan(.44*(i-5.5)*.152),c=Math.cos(t),s=Math.sin(t);
+    band(i,-1.4785,1.4785,.054,.054,[0,c,s],cap);
+    band(i,1.4785,-1.4785,0,0,[0,-c,-s],shade);
+    for(const side of [-1,1]){
+      const lip=side*1.4785,end=side*1.4115,n=[side,0,0];
+      band(i,lip,lip,side>0?.054:0,side>0?0:.054,n,cap);
+      band(i,end,end,side>0?0:-1,side>0?-1:0,n,cheek);
+    }
   }
   for(const s of [-1,1])box(0,2.407,.916*s,2.979,.069,.042,white);
   W.solid(x,z,2.57,1.48);
@@ -60,7 +75,8 @@ function guardrail(W){
   const rise=t=>W.ground(t,kerb(t)-.27)+.251;
   const slope=Math.atan((rise(x+length/2)-rise(x-length/2))/length);
   const y=(rise(x+length/2)+rise(x-length/2))/2;
-  const hoop=new TorusGeometry(.086,.015,4,9,Math.PI);
+  // Six chords keep each arc within 3 mm of the circular profile.
+  const hoop=new TorusGeometry(.086,.015,4,6,Math.PI);
   for(const h of [.129,.845])W.box('white',x,y+h,z,length,.048,.051,white,yaw,0,slope);
   for(let i=-10;i<=10;i++){
     const X=x+i*.196,Z=kerb(X)-.27,Y=y+i*.196*Math.tan(slope);
