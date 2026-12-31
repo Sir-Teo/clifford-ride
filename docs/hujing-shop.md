@@ -57,3 +57,11 @@ At the linked view the desktop frame went from 5,117,066 to 5,117,050 triangles 
 [Stand beside the reader](../index.html#survey/-81.91/126.73/53/0/56/1.52). Above the parked car in the [2017 bend view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705030952398119B&from=PC), a pale cap extends beyond the dark inset around the notices. The [west view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705030948132659B&from=PC) confirms its position relative to the shelter. The trim widths and abstract print lines are estimated. No wording was legible.
 
 The case adds 36 triangles in the existing batch and 256 compressed bytes. The desktop view held at 1,371 calls. Compact varied from 606 to 607 calls across the scene. The 26.40 m shelter walk still passes both profiles with a maximum step of 6.27 cm. The daytime visitor positions and the walk between the planting and the steps are inferred. [The visitor check](../tests/hujing-people.cjs) samples the walk and both sidesteps.
+
+## Under the green awnings
+
+[Look along the north bracket](../index.html#survey/-71/118/144/0/62/3.3) and [face the doors from the steps](../index.html#survey/-71.4/127.7/90/12/66/1.65). The [upper corner](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030952398119B&from=PC) shows a pale sloping canopy, thin green edge and triangular support above the terminal. The [next panel](https://mapsv0.bdimg.com/?qt=pdata&pos=3_1&z=5&sid=09004800011705030952398119B&from=PC) and [view from the west](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705030948132659B&from=PC) show bright horizontal lines in the dark glass above the entrance.
+
+The slope, repeated end supports, four rows of ceiling lights and their brightness at night are estimates. The lights reuse the existing lamp material. The two pulls previously stood 129 mm clear of the door glass. Each now returns to the glass on two short supports. The glazing stays closed.
+
+The [shop checks](../tests/hujing-shop.test.mjs) count 1,142 triangles, down from 1,236. Six daylight views in each profile kept or reduced draw calls. The [83.56 m return walk](../tests/hujing-shop-walk.cjs) runs from 二十六街 via the terminal and doors to 二十五街. Desktop Chromium and touch WebKit both completed it with a maximum step of 10.56 cm.

@@ -64,9 +64,9 @@ function storefront(W,y){
   const print=martFinish(W,west,y,0),light=W.mats.martPearl?'martPearl':'plain';
   const part=(u,h,z,d,H,w,c=plaster,m='plain')=>W.box(m,west-u,y+h,z,d,H,w,c);
   const fin=W.buf('white',west,121.28);
-  const face=(u,h,z,H,w,c)=>{
+  const face=(u,h,z,H,w,c,batch=fin)=>{
     const v=west-u,a=z-w/2,t=z+w/2;
-    fin.quad([v,y+h,a],[v,y+h,t],[v,y+h+H,t],[v,y+h+H,a],[-1,0,0],
+    batch.quad([v,y+h,a],[v,y+h,t],[v,y+h+H,t],[v,y+h+H,a],[-1,0,0],
       uv,W.lin(c));
   };
   // Left service bay and its inset teal surround and terminal.
@@ -103,16 +103,33 @@ function storefront(W,y){
   // Silver posts, narrow awnings, fluorescent strips and stocked display windows.
   const gaps=[122.7,125.72,129.67,133.07,136.69];
   for(const z of gaps)part(-.27,0,z,.7,3.47,.34,'#cac9bd');
+  // A shallow fall towards the street and open triangular end brackets.
+  const lamps=W.buf(light,west,midZ);
   for(const [a,b] of [[119.48,125.72],[129.67,136.8]]){
-    part(.81,3.18,(a+b)/2,1.72,.085,b-a,green);
-    part(1.643,3.08,(a+b)/2,.084,.15,b-a,'#194d48');
+    const P=(u,z,h)=>[west-u,y+h,z];
+    fin.quad(P(0,a,3.33),P(1.67,a,3.163),P(1.67,b,3.163),P(0,b,3.33),
+      [-.0995,.995,0],uv,W.lin('#c7d1bc'));
+    face(1.67,3.08,(a+b)/2,.083,b-a,green);
+    for(const z of [a,b]){
+      const rail=(u,h,U,H)=>fin.quad(P(u,z,h),P(U,z,H),P(U,z,H+.042),P(u,z,h+.042),
+        [0,0,-1],uv,W.lin(green));
+      rail(0,3.288,1.67,3.121);
+      rail(0,2.82,1.59,3.084);
+      fin.quad(P(0,z,2.82),P(.047,z,2.82),P(.047,z,3.32),P(0,z,3.32),
+        [0,0,-1],uv,W.lin(green));
+    }
   }
   for(let j=0;j<4;j++){
     const a=gaps[j]+.165,b=gaps[j+1]-.165,z=(a+b)/2,d=b-a,door=j===1;
     // The slab, columns and roof already close the other five sides.
     face(-.176,0,z,3.45,d,ink);
-    part(-.137,2.93,z,.084,.048,d-.19,'#fff4cd',light);
-    if(!door)part(.73,3.139,z,.106,.044,d-.54,'#ffefc2',light);
+    // The shop ceiling recedes behind the transom. Stop every strip
+    // inside its own pane, on the existing frosted lamp material.
+    for(let i=0;i<4;i++)face(-.17,2.93-i*.127,z,.034-i*.004,d-.19-i*.29,'#fff4cd',lamps);
+    if(!door){
+      const p=(u,t)=>[west-u,y+3.33-u*.1-.005,z+t*(d-.54)/2];
+      lamps.quad(p(.68,-1),p(.68,1),p(.78,1),p(.78,-1),[.0995,-.995,0],uv,W.lin('#ffefc2'));
+    }
     if(door){
       face(-.15,.066,z,2.207,d,'#344449');
       face(-.143,.205,z,1.91,d-.43,'#29363c');
@@ -121,10 +138,14 @@ function storefront(W,y){
       for(const [h,H,t] of [[.145,.954,301],[1.26,1.018,27]])
         print(u,h,-.146,d/2,0,H,[atlas,t,327,201],'#f6e5cb',true);
     }
-    part(-.05,0,z,.117,2.655,.047,'#646d6a');
-    part(-.05,2.28,z,.118,.081,d,'#7b8077');
-    part(-.05,1.1,z,.12,.152,d,door?'#146898':'#69726d');
-    if(door)for(const k of [-1,1])part(.019,.749,z+.158*k,.066,.73,.05,rim);
+    part(-.08,0,z,.192,2.939,.047,'#646d6a');
+    face(-.16,2.28,z,.081,d,'#7b8077');
+    face(-.135,1.1,z,.152,d,door?'#146898':'#69726d');
+    if(door)for(const k of [-1,1]){
+      const u=z+.158*k;
+      part(.019,.749,u,.066,.73,.05,rim);
+      for(const h of [.803,1.385])part(-.066,h,u,.17,.041,.041,rim);
+    }
   }
   // The colour blocks can be distinguished in the panoramas. The lettering cannot.
   part(.12,3.02,127.69,.277,1.36,3.94,'#115584');

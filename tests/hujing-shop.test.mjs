@@ -54,7 +54,7 @@ test('the poster leaves the centre approach clear and shop windows reuse the sha
   assert.ok(solids.some(([x,z,w])=>x< -71&&z+w<124));
   assert.ok(bufs.martGlass.ni>0);
   const tris=boxes.length*12+Object.values(bufs).reduce((n,b)=>n+b.ni/3,0);
-  assert.ok(tris<=1236,tris);
+  assert.ok(tris<=1142,tris);
 });
 
 test('the four north fittings sit on piers between groups of warm dark panes',()=>{
@@ -89,4 +89,50 @@ test('the smooth terminal returns meet the cap and leave the shelf open on both 
     assert.ok(has(.06,.465,z)&&has(.328,.775,z)&&has(.328,3,z));
     assert.ok(Math.abs(z-121.28)>.79/2);
   }
+});
+
+test('both pulls meet the closed glazing through two short steel returns',()=>{
+  const y=shopLevel(W.ground);
+  const pulls=boxes.filter(([,,h,,w,H])=>w===.066&&H===.73&&Math.abs(h-y-.749)<.001);
+  assert.equal(pulls.length,2);
+  for(const [,x,h,z,d,H] of pulls){
+    const clips=boxes.filter(([,,,Z,,,w])=>Z===z&&w===.041);
+    assert.equal(clips.length,2);
+    for(const [,X,Y,,D,B] of clips){
+      assert.ok(X-D/2<x+d/2&&X+D/2>=west+.143);
+      assert.ok(Y>h&&Y+B<h+H);
+    }
+  }
+});
+
+test('lit transoms stay behind the frames and both awnings fall towards the street',()=>{
+  const y=shopLevel(W.ground),{P,N,nv}=bufs.martPearl;
+  let strips=0,underside=0;
+  for(let i=0;i<nv;i+=4){
+    const k=i*3;
+    if(N[i*4]===-127){
+      assert.ok(P[k]>west+.15&&P[k]<west+.176);
+      assert.ok(P[k+1]>y+2.37&&P[k+7]<y+3);
+      assert.ok(P[k+5]>P[k+2]);
+      strips++;
+    }else{
+      assert.ok(N[i*4+1]<-125);
+      for(let j=k;j<k+12;j+=3){
+        const gap=y+3.33+(P[j]-west)*.1-P[j+1];
+        assert.ok(gap>.004&&gap<.006);
+      }
+      underside++;
+    }
+  }
+  assert.deepEqual([strips,underside],[16,3]);
+  const b=bufs.white;
+  let roofs=0;
+  for(let i=0;i<b.nv;i+=4){
+    if(b.N[4*i+1]<125)continue;
+    const k=3*i;
+    assert.ok(b.P[k]>b.P[k+3]&&b.P[k+1]>b.P[k+4]);
+    assert.ok(b.P[k+4]>y+3.16);
+    roofs++;
+  }
+  assert.equal(roofs,2);
 });
