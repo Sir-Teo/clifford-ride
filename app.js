@@ -148,8 +148,8 @@ import {ringEntry} from './lake-ring-entry.js';
 import {ringWalk} from './lake-ring-walk.js';
 import {southFan} from './lake-forecourt.js';
 import {galleryLift} from './lake-gallery.js';
-import {onPier,pierHeight,pierTop} from './lake-pier.js';
-import {onLakePlaza,lakePlazaLift} from './lake-plaza.js';
+import {onPier,pierHeight,pierTop,pierStation} from './lake-pier.js';
+import {onLakePlaza,lakePlazaLift,plazaStation} from './lake-plaza.js';
 import {lakeWalk,lakeFloor,lakePaving,lakePlants,bankLimits,bankFloor} from './lake-walk.js';
 import {hedgeLift,hedgeWalk,hedgeBlocked} from './hedge-walk.js';
 import {parkWalk,parkCanopy,parkPlants,parkPaving,parkLift} from './park-walk.js';
@@ -3382,8 +3382,16 @@ function shoreName(x,z,n,zh){
   if(lookoutFloor(x,z)!=null)return lookoutName[zh?0:1];
   if(z>748){
     const top=pierHeight(x,z);
-    if(x>517&&top!=null)return top<pierTop?(zh?'游船泊位':'Boat slips'):(zh?'游船码头':'Boat jetty');
-    if(onLakePlaza(x,z))return zh?'水池广场':'Reflecting pool';
+    if(x>517&&top!=null){
+      if(top<pierTop)return zh?'游船泊位':'Boat slips';
+      return zh?(pierStation(x,z)[0]<-1.65?'游船码头':'栈桥步道'):'Boat jetty';
+    }
+    if(onLakePlaza(x,z)){
+      const [d,u]=plazaStation(x,z);
+      if(d<=9.5&&Math.abs(u)<2.5)return zh?'游船码头':'Boat jetty';
+      if(d>=8&&d<=30.75&&Math.abs(Math.abs(u)-3.5)<=1)return zh?'池畔步道':'Poolside walk';
+      return zh?'水池广场':'Reflecting pool';
+    }
     if(sandCourt(x,z))return zh?'沙滩排球场':'Sand volleyball';
     if(sailApproach(x,z)||top!=null)return zh?'双帆亭步道':'Twin Sails walk';
     if(southFan(x,z))return zh?'南岸小广场':'South forecourt';

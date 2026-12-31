@@ -117,3 +117,11 @@ Run `node --test tests/lake-links.test.mjs` for map movement, search and bookmar
 The walking map and minimap use the same [north bank](../lake-north-links.js), [south bank](../lake-south-links.js) and [dock](../lake-dock-links.js) lines. At phone scale the paths use wider strokes so the loop around the net, the two pool aisles and the landing remain visible. The water follows the existing rim. These display widths do not change clearance in the game.
 
 The minimap caches nearby strokes in 144 m tiles. Its road search samples alternate cells of the padded road index, including the outer rows and columns. Run `node --test tests/garden-mini.test.mjs tests/mini-paths.test.mjs` to check the paths, layer order and coverage against a full grid scan.
+
+### Finding the pool and jetty on foot
+
+[Start at the reflecting pool](../index.html#lakeplaza). The plaza keeps its landmark name 水池广场. Walk down either side of the pool and the caption changes to 池畔步道 (Poolside walk), matching the [mapped route](../lake-dock-links.js). The two strips extend a metre either side of the walking lines to allow for steering. The strip widths and the changeover at the centre arch are gameplay choices based on the [plaza layout](lake-plaza.md).
+
+The [boat landing bookmark](../index.html#lakepier) still opens at 游船码头. Beyond the wide landing the Chinese caption changes to 栈桥步道 along the fixed jetty. The English map calls this Boat jetty. Descend either ramp for 游船泊位 (Boat slips).
+
+The [arrival check](../tests/lake-links.cjs) searches all 17 named lake walks in both languages and compares their map positions and captions with the street scene. The [dock walk](../tests/lake-docks.cjs) follows both floating walks, comes back under the arch and circles the pool without resetting the player.
