@@ -158,7 +158,7 @@ function moulding(W,x,y,z,w,h,d,r,cloth,col,lean=0){
 }
 
 function auditorium(W,b){
-  const {art,box}=W;
+  const {art,beam,V}=W;
   // Cushioned seats face the front. The folded seat undersides are
   // perforated wood. Neighbouring seats share a single arm and standard.
   art('upholstery',512,256,(g,w,h)=>{
@@ -173,11 +173,17 @@ function auditorium(W,b){
     rect(g,fade,0,0,256,89);
     rect(g,'#232c3a',65,0,126,89);
     rect(g,'#515665',65,0,126,7);
-    rect(g,'#774a37',256,0,256,h);
+    // The front row has a curved blue lip above the brown perforated
+    // insert. Paint the rounded reveals on the existing seat atlas.
+    rect(g,'#254473',256,0,256,h);
+    for(const [y,c] of [[8,'#a37053'],[13,'#774a37']]){
+      g.beginPath();g.moveTo(268,h);g.lineTo(268,y+20);
+      g.quadraticCurveTo(384,y-18,500,y+20);
+      g.lineTo(500,h);g.fillStyle=c;g.fill();
+    }
     for(let j=0;j<13;j++)for(let i=0;i<13;i++){
-      const x=284+17*i,y=21+j*17;
-      rect(g,'#a66444',x,y+2,6,6);
-      rect(g,'#543126',x,y,6,6);
+      const x=288+16*i,y=40+j*16;
+      g.beginPath();g.arc(x,y,3.2,0,2*pi);g.fillStyle='#45251f';g.fill();
     }
   });
   for(let row=0;row<tiers;row++){
@@ -185,12 +191,14 @@ function auditorium(W,b){
     for(const d of [-1,1]){
       for(let i=0;i<=9;i++){
         const x=d*(.581+.542*i);
-        box('metal',x,y,z,.043,.638,.212,'#1d2530');
+        // The arm and foot hide both ends of each standard. Adjacent
+        // standards also enclose the ends of the folding-seat pivot.
+        beam('metal',V(x,y,z),V(x,y+.638,z),.043,.212,'#1d2530',true);
         b(x,y,z,.083,.024,.337,ink);
         b(x,y+.609,z-.04,.077,.063,.434,'#6e4b41');
         if(i===9)break;
         const u=x+.271*d;
-        b(u,y+.324,z-.002,.527,.069,.081,ink);
+        beam('plain',V(u-.2635,y+.3585,z-.002),V(u+.2635,y+.3585,z-.002),.081,.069,ink,true);
         moulding(W,u,y+.299,z+.015,.482,.743,.146,.057,'back','#254473',.148);
         moulding(W,u,y+.191,z-.142,.461,.424,.127,.041,'base','#23416a',-.086);
       }

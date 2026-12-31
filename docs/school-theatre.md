@@ -12,6 +12,14 @@ The [opening view](../index.html#school/theatre/1) looks across paired pale blue
 
 Golden slotted wall panels surround ventilation grilles, black speakers, a suspended monitor and a potted climber. Thin cables loop beside the ceiling mounts between the stage lights. At the rear, two hanging cameras sit in front of the window. The middle sash on the viewer’s left tilts open above palm fronds between the brown curtains.
 
+## Folded seats
+
+In [view 4](../index.html#school/theatre/4), look along the first tier. The photograph shows the blue upholstery curling over the upper edge of each brown panel. Small round perforations run in rows below that edge. The curve and hole count are estimates. Both details use the existing upholstery texture.
+
+The [2019 graduation film at 01:03–01:05](https://www.bilibili.com/video/BV1w4411K7jb/?t=63) shows blue seating beside a full stage and stairs. The [Upper Elementary orientation photographs](primary-events.md#two-rooms-numbered-105) show red seating in UE105. Neither establishes the location of the blue seats behind the desks here.
+
+The foot and armrest cover both ends of each upright. The horizontal pivot ends inside those uprights. Omitting the hidden faces across the five tiers saves 760 triangles and 1,520 vertices in both graphics modes.
+
 ## Reconstruction choices
 
 The 12.41 × 14.52 m extent, 4 m ceiling, 32 desks, 90 observer seats, five tiers, fixture spacing and the mirrored opposite wall are estimates. The [front view](../index.html#school/theatre/2) shows an inferred low teaching platform, lectern and board. The “光与影” slide is original. The model uses no source photos or recordings.
