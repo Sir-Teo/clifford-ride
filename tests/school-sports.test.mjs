@@ -340,7 +340,23 @@ test('every basketball board is on its mapped court and all anchors clear nearby
   const bases=boxes.filter(([, , , ,w,h,d])=>w===.51&&[.16,.065,.026].includes(h)&&d===.56);
   assert.equal(bases.filter(b=>b[5]===.16).length,14);
   assert.equal(bases.filter(b=>b[5]===.065).length,2);
-  assert.equal(bases.filter(b=>b[5]===.026).length,6);
+  assert.ok(!bases.some(b=>b[5]===.026));
+  for(const q of schoolSportsPlan(W.D).courts.filter(q=>!q.east&&!q.half)){
+    for(const s of [-1,1]){
+      const post=q.z-s*(q.d/2+.49),y=W.ground(q.x,q.z)+.085;
+      const feet=stand.filter(([m,a])=>m==='metal'&&Math.abs(a[0]-q.x)<.26&&
+        Math.abs(a[2]-post)<.281&&Math.abs(a[1]-y-.005)<1e-6);
+      assert.equal(feet.length,2);
+      for(const [,a,b,c,d,n] of feet){
+        assert.equal(n[1],1);
+        for(const [x,,z] of [a,b,c,d]){
+          assert.ok(Math.abs(x-q.x)>.15&&Math.abs(x-q.x)<.256&&Math.abs(z-post)<.281);
+          assert.ok(W.roadGap(x,z)>1);
+        }
+      }
+      bases.push(['metal',q.x,y,post]);
+    }
+  }
   // The three tubular practice supports enter the pavement directly.
   for(const q of schoolSportsPlan(W.D).courts.filter(q=>q.half)){
     const post=q.z-q.d/2-.49;
@@ -411,6 +427,14 @@ test('the 08:39 pair has an open trestle opposite a single bent post, with both 
       const legs=beams.filter(([,a,b])=>Math.abs(a.x-x)<.25&&Math.abs(a.z-post)<.28&&
         close(a.y,y)&&b.y-y>2.8);
       assert.equal(legs.length,east||half?0:4);
+      for(const [,a,b] of legs.filter(([,a,b])=>a.z!==b.z)){
+        const foot=stand.find(([m,p,,r])=>m==='metal'&&close(p[1],y+.005)&&
+          close((p[0]+r[0])/2,a.x)&&close((p[2]+r[2])/2,a.z));
+        assert.ok(foot);
+        const tie=a.clone().lerp(b,.58/(b.y-y));
+        assert.ok(stand.some(([m,p,r])=>m==='metal'&&[p,r].some(v=>
+          close(v[0],tie.x)&&close(v[1],tie.y)&&Math.abs(v[2]-tie.z)<.017)));
+      }
       const panels=nets.filter(([,a])=>close(a[1],y+3.05)&&
         close(Math.hypot(a[0]-x,a[2]-ring),.225));
       assert.equal(panels.length,12);

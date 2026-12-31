@@ -5,13 +5,21 @@ import {showcaseStops} from './international-plan.js';
 import {campusStops,groundStart} from './campus-grounds.js';
 import {streetStops} from './campus-street.js';
 import {schoolDirectory} from './school-directory.js';
+import {sideline} from './school-sports-layout.js';
 import {poolStop} from './school-pool-stand.js';
 export const campusStart=hash=>groundStart(hash)||
   showcaseStops.find(s=>hash==='#showcase/'+s.id)||trailStart(hash);
+// The west baselines and the tiled walk extend well beyond the
+// 18 m proximity label at their respective camera starts.
+export function campusArea(x,z){
+  if(z>=sideline&&z<=-336.53&&x>=338.75&&x<=400.76)return 'sideline';
+  if(z>=-388&&z<sideline&&x>=341&&x<=392)return 'southcourts';
+  return poolStop(x,z);
+}
 export function nearestStop(x,z,includeBuses=true){
   if(x<224||x>406||z< -584||z>76)return;
-  const pool=poolStop(x,z);
-  if(pool)return groundStart('#campus/'+pool);
+  const area=campusArea(x,z);
+  if(area)return groundStart('#campus/'+area);
   let dist=Infinity,stop;
   for(const s of campusStops){
     if(!includeBuses&&s.id==='coaches')continue;

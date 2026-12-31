@@ -242,7 +242,7 @@ import {officeBlocked,officeLook} from './office-site.js';
 import {officeGardensBlocked} from './office-gardens.js';
 import {officeLinkBlocked} from './office-link.js';
 import {academyBlocked,academyLift,upperWestY} from './academy-site.js';
-import {poolStop,standCamera,standPitch} from './school-pool-stand.js';
+import {standCamera,standPitch} from './school-pool-stand.js';
 import {dormCourtBlocked,dormCourtLift} from './dorm-court.js';
 import {rearWalkBlocked,rearWalkLift} from './school-rear-walk.js';
 import {kindergartenLift} from './school-kindergarten.js';
@@ -448,7 +448,7 @@ import {schoolWeight,campusLenses,bakeCampus,lightCampus} from './campus-light.j
 import {fallingLeaves} from './campus-breeze.js';
 import {walkCamera} from './walk-camera.js';
 import {streetStop} from './campus-street.js';
-import {campusStart,nearestStop,campusGuide,campusFrame} from './campus-guide.js';
+import {campusStart,campusArea,nearestStop,campusGuide,campusFrame} from './campus-guide.js';
 import {southStart,linkX,linkFront,linkBack,linkHalf} from './school-south-plan.js';
 import {doorFor,entrances,names,nearSchool,openRooms} from './school-entries.js';
 import {drawTrail} from './school-trail-map.js';
@@ -3653,7 +3653,7 @@ function hud(){
   }else if(door&&z>=-124.22&&z<=-26.72&&Math.abs(x-274.17)<(z< -50?1.95:1)){
     nm=z< -50?(lang==='zh'?'西侧长廊':'Covered walk'):(lang==='zh'?'宿舍楼外小径':'Pink tile path');
     t=lang==='zh'?'祈福英语实验学校':'Clifford School';
-  }else if(school&&(poolStop(x,z)||Math.hypot(x-school.x,z-school.z)<18)){
+  }else if(school&&(campusArea(x,z)||Math.hypot(x-school.x,z-school.z)<18)){
     nm=school[lang];t=lang==='zh'?'祈福英语实验学校':'Clifford School';
   }else if(upstairs&&deck.contains(x,z)){
     nm=lang==='zh'?'学校运动场':'Athletics grounds';

@@ -443,12 +443,17 @@ function basket(env,x,y,z,s,east,half){
       stay(root,[twin.x+t*.074,y+3.81,twin.z],.027);
     }
   }else if(!east&&!half){
-    box('metal',x,y,post,.51,.026,.56,'#323c39');
+    // 08:39.35, open pavement between the four feet. Interpret the
+    // dark patch at the sloping leg as a flush fixing plate.
     for(const t of [-.207,.207]){
+      const foot=(u,v)=>p(t+s*u,.005,-.225+v);
+      standFace(env,'metal','#323c39',foot(-.048,.055),foot(.048,.055),foot(.048,-.055),foot(-.048,-.055));
       bar(p(t,0,.20),p(t,3.914,.20),.054);
       bar(p(t,0,-.225),p(t,2.91,.20),.055);
       for(const h of [2.95,3.88])stay(p(t,h,.20),p(t,h,1.69),.029);
     }
+    const rear=-.225+.425*.58/2.91;
+    stay(p(-.207,.58,rear),p(.207,.58,rear),.016);
     for(const h of [.72,2.65,3.86])stay(p(-.21,h,.20),p(.21,h,.20));
   }else{
     if(east)box('metal',x,y,post,.51,.16,.56,'#285648');

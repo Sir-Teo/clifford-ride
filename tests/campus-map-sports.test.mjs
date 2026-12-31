@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import baked from '../data/map.json' with {type:'json'};
+import {campusArea,nearestStop} from '../campus-guide.js';
 import {campusMapStart} from '../campus-map-start.js';
 import {sportsLayout,paintedCourt,laneWidth,sideline} from '../school-sports-layout.js';
 
@@ -41,4 +42,17 @@ test('the painted Gate 5 walk, gym apron, court junction and east lookout accept
   lands(359,-405,'volleyball');
   lands(390,-392,'southcourts');
   lands(402,-337,'sideline');
+});
+
+test('the west court and tiled walk keep their labels beyond the camera start radius',()=>{
+  for(const x of [341,349,366.7,383.35,392]){
+    for(const z of [-388,-382.5,-352.38,-344,sideline-.01,sideline,sideline+.01,-339.35,-336.53]){
+      const id=z<sideline?'southcourts':'sideline';
+      assert.equal(campusArea(x,z),id);
+      assert.equal(nearestStop(x,z).id,id);
+      lands(x,z,id);
+    }
+  }
+  for(const point of [[340.99,-352],[392.01,-352],[349,-388.01],[349,-336.52]])
+    assert.equal(campusArea(...point),undefined);
 });
