@@ -14,7 +14,10 @@ const walk=2.2,sprint=5.4;
   try{
     const p=await browser.newPage({viewport:apple?{width:375,height:812}:{width:1200,height:740},
       hasTouch:apple,reducedMotion:'reduce'});
-    const errors=[];
+    const errors=[],interiors=[];
+    p.on('request',r=>{
+      if(/\/school-interior-bundle(?:-[\w-]+)?\.js$/.test(new URL(r.url()).pathname))interiors.push(r.url());
+    });
     p.setDefaultTimeout(120000);
     p.on('pageerror',e=>errors.push(e.message));
     p.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|THREE/.test(m.text()))errors.push(m.text().slice(0,210))});
@@ -54,7 +57,10 @@ const walk=2.2,sprint=5.4;
     // Stop at the same physical landmarks regardless of the acceleration
     // curve. The tick cap is only a guard against a blocked route.
     const toZ=(z,pace=walk)=>tick(400,true,z,pace);
+    assert.deepEqual(interiors,[],'aerial overview should skip school interiors');
     await p.click('#walkSchool');
+    await p.waitForFunction(()=>ride.fly||ride.mode==='ride');
+    assert.equal(interiors.length,1,'load school interiors on demand');
     const start=await tick(14,true);
     assert.ok(Math.abs(start[2]+142.1)<.05);
     assert.equal(new URL(p.url()).hash,'#walkschool');

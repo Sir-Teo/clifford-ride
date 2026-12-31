@@ -2067,7 +2067,7 @@ let upstairs=false;
 const fleet=D.academy?.west&&yardFleet(S);
 const busBlocked=(x,z,r)=>fleet&&busContact(x,z,r,graduationWalk);
 const lawn=D.academy&&lawnPlay(S,ground,surf);
-let graduationWalk=false;
+let graduationWalk=false,schoolRetryAt=0;
 let door=null,schoolRooms=null,exitCompass=null,lowerCameras=null,schoolPromise=null;
 const nearSchool=(x,z)=>x>140&&x<520&&z> -530&&z<230;
 function ensureSchool(){
@@ -2081,7 +2081,11 @@ function ensureSchool(){
     door=mod.schoolDoor(S,ground,compact,W.tops.find(t=>t.academy===5774)?.lo);
     miniKey='';
     return door;
-  }).catch(err=>{schoolPromise=null;throw err});
+  }).catch(err=>{
+    schoolPromise=null;
+    schoolRetryAt=performance.now()+30000;
+    throw err;
+  });
 }
 const player={x:0,z:0,h:0,v:0,y:0,dist:0,dx:0,dz:0,on:null};
 let mode='air',look={x:0,y:0},placed=false,run=false,zoom=1;
@@ -2878,6 +2882,10 @@ function doPins(){
   }
 }
 const schoolButton=$('walkSchool');
+function schoolLabel(){
+  if(schoolButton.disabled)return lang==='zh'?'校园加载中…':'Loading school…';
+  return lang==='zh'?'走进英校':'Walk into school';
+}
 function schoolShortcut(){
   const hide=mode!=='air'||!!fly||!!stopHash||atGarden||!D.academy||paused||
     goal.x<224||goal.x>406||goal.z< -584||goal.z>76;
@@ -2893,7 +2901,7 @@ function ui(){
   $('gardenStop').hidden=!garden;
   panUI();
   schoolShortcut();
-  $('walkSchool').lastElementChild.textContent=lang==='zh'?'走进英校':'Walk into school';
+  schoolButton.lastElementChild.textContent=schoolLabel();
   $('photoViews').textContent=lang==='zh'?'实景视角':'Photo views';
   if(inPhotos)$('gardenStop').querySelector('b').textContent=lang==='zh'?'祈福新邨 · 实景视角':'Clifford Estates';
   const film=filmSources[stopHash];
@@ -3068,7 +3076,24 @@ async function visitRoom(id,shot=0){
   settleDoor();
 }
 const showCampus=campusGuide({$,go:startCampus,endTrail,visit:visitRoom});
-$('walkSchool').onclick=()=>startCampus(campusStart('#walkschool'));
+schoolButton.onclick=async()=>{
+  if(!door){
+    schoolButton.disabled=true;
+    schoolButton.lastElementChild.textContent=schoolLabel();
+    let failed=false;
+    try{await ensureSchool()}
+    catch(err){
+      failed=true;
+      console.warn('School unavailable',err);
+    }finally{
+      schoolButton.disabled=false;
+      schoolButton.lastElementChild.textContent=failed?(lang==='zh'?'重试加载校园':'Retry school'):schoolLabel();
+    }
+    // A walk or drive started during the download takes precedence.
+    if(failed||schoolButton.hidden||mode!=='air')return;
+  }
+  startCampus(campusStart('#walkschool'));
+};
 $('campusButton').onclick=nearby;
 function nearby(){
   if(mode==='ride'&&!fly&&!paused&&!$('campusButton').hidden){
@@ -3601,7 +3626,10 @@ function tick(dt,elapsed=dt){
   if(fly){fly.t+=dt/fly.T;const t=Math.min(1,fly.t),e=t*t*t*(t*(6*t-15)+10);fly.to==='ride'?walkCam(P1,Q1,dt):airCam(P1,Q1);cam.position.lerpVectors(fly.P,P1,e);cam.position.y+=Math.sin(e*Math.PI)*(fly.to==='ride'?0:30);const g=ground(cam.position.x,cam.position.z)+1.2;if(t<1&&cam.position.y<g)cam.position.y=g;cam.quaternion.slerpQuaternions(fly.Q,Q1,e);if(t>=1){mode=fly.to;fly=null;ui();if(mode==='ride'){hud()}}}
   else{mode==='ride'?walkCam(cam.position,cam.quaternion,dt):airCam(cam.position,cam.quaternion)}
   if(door)door.update(cam.position.x,cam.position.z,time,rain,cam.position.y,player);
-  else if(D.academy&&!schoolPromise&&nearSchool(cam.position.x,cam.position.z))ensureSchool();
+  else if(D.academy&&!schoolPromise&&(mode==='ride'||fly?.to==='ride')&&
+    nearSchool(cam.position.x,cam.position.z)&&(!schoolRetryAt||performance.now()>=schoolRetryAt)){
+    ensureSchool().catch(err=>console.warn('School unavailable',err));
+  }
   const c=cam.position,al=c.y-ground(c.x,c.z),low=mode==='ride'||(fly&&al<220);const n=low&&al<20?.1:clamp(al*.05,.1,30);if(Math.abs(n-cam.near)>n*.1){cam.near=n;cam.updateProjectionMatrix()}
   PO.out.sat.value=low?LOW_SAT[time]:1.02;PO.out.con.value=low?LOW_CON[time]:.18;PO.out.ex.value=TIMES[time].exp*(low?1:.82);PO.out.hz.value=low?LOW_HZ[time]:.00012;S.fog.density=low?LOW_FOG[time]:.00011+.0001*clamp(1-al/900,0,1);
   // Diffuse sky fill on narrow streets where the opposing façades
@@ -3808,8 +3836,10 @@ if (hot?.ready) {
   hot.ready(d=>begin(d).catch(error=>window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:error}))));
 } else {
   const campusHash=D.academy&&campusStart(location.hash);
-  if(roomStart||campusHash||(entry&&nearSchool(entry.x,entry.z)))await ensureSchool();
   const start=mapTarget?.h!=null&&!mapTarget.drive?mapTarget:campusHash||rideStart(location.hash);
+  // The initial aerial target is Gate 5. Only a ground-level start
+  // needs school floors before the first frame.
+  if(roomStart||campusHash||(start&&nearSchool(start.x,start.z)))await ensureSchool();
   trailTarget=start?.target;
   await begin(start?{...safeStart(start,start===mapTarget),ride:true,time:initialTime}:hot?.data);
 }
