@@ -85,6 +85,25 @@ test('both ramps clear the terrain and slope down beyond the barriers',()=>{
   }
 });
 
+test('raised islands block lateral shortcuts without closing the ramp approaches',()=>{
+  const caps=boxes.filter(([m,x,,,,,d,c])=>m==='white'&&x>250&&Math.abs(d-.52)<1e-6&&c==='#e4bf54');
+  assert.equal(caps.length,5);
+  for(const [,,y,z,,,d] of caps){
+    for(let x=249.52;x<254.3;x+=.05){
+      assert.ok(y>W.ground(x,z)+schoolGarageLift(x,z,W.ground));
+      for(const side of [-1,1]){
+        const edge=z+side*d/2;
+        assert.ok(walls.some(([a,b,c,e])=>b===edge&&e===edge&&a<=x&&x<=c),
+          'coping edge '+[x,edge]);
+      }
+    }
+  }
+  for(const z of [-535,-436.3,-425.7]){
+    assert.ok(!walls.some(([x,b,u,d])=>Math.min(x,u)<254&&Math.max(x,u)>247.3&&
+      Math.min(b,d)<=z+.46&&Math.max(b,d)>=z-.46));
+  }
+});
+
 test('only vegetation on the slab or in the driveway is filtered',()=>{
   const cleared=data.items.filter(([X,Z,k])=>blocksSchoolGarage({x:X/10,z:Z/10,k}));
   assert.ok(cleared.length>0);
@@ -128,6 +147,9 @@ test('ramp lift follows both triangles of every cell and the barrier arms meet t
   const arms=boxes.filter(([,x,,,,,d])=>x===254.25&&d===7.21);
   assert.equal(arms.length,3);
   for(const [,x,y,z,,,d] of arms){
+    const stripes=quads.filter(([m,a,b])=>m==='white'&&a[0]===x-.043&&a[1]===y&&
+      a[2]>z-d/2&&b[2]<z+d/2);
+    assert.equal(stripes.length,10);
     const reader=boxes.find(([,X,,Z,w])=>x===X&&w===.54&&Math.abs(Z-z+d/2)<.23);
     assert.ok(reader&&reader[2]<y&&reader[2]+reader[5]>y+.121);
     for(let i=-3;i<=3;i++)assert.ok(Math.abs(y-surf(x,z+i)-.91)<.19);

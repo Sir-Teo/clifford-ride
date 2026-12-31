@@ -20,6 +20,14 @@ The [southbound Baidu view](https://map.baidu.com/@12616811.2,2611933.44,19z#pan
 
 The bike and ramp use the same paving triangles. Each ramp crosses the pavement, rises beneath the roof and falls away behind a barrier. The lower north approach has a suspended sign. Both southern signs sit on the fascia to provide clearance above the uphill approach. The slopes and sign positions are reconstruction choices.
 
+### Walking past the islands
+
+From the [two-way garage approach](../index.html#campus/garage), change sides on the pavement before entering either lane. The raised strip between the lanes stands about 38 cm above the ramp at x = 251.18 m. Previously the walker could pass straight through it between the two square piers. Both edges of all five strips now block that shortcut up to the barriers. The [garage tests](../tests/school-garage.test.mjs) follow the yellow edges and check that the three lane centres remain open.
+
+The [construction photo](https://ycpai.ycwb.com/ycppad/pic/2019-05/20/67b14366-0952-4ff6-8f07-7c4ccd3b51ff.jpg.2) shows the piers and vents. The [aerial sequence at 01:14.7–01:16.2](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=75) places the field across from the villas. The [sports day frames at 01:09.1–01:09.7](https://www.bilibili.com/video/BV1CJ41127ms/?t=69) show the track above. Neither film nor the [school event references](wechat-sources.md#division-and-event-searches) resolve the lane dividers below. Their 52 cm width, colour and height follow the existing model and remain estimates.
+
+Painting the thirty red stripes on the road-facing sides of the barrier arms saves 300 triangles. Ten short collision segments follow the islands without adding textures or changing the ramp surface.
+
 ## Vehicle entrance opposite 十八街
 
 The [southbound approach](https://map.baidu.com/@12616811.2,2611933.44,19z#panoid=09004800122212280820411236P&panotype=street&heading=178.54&pitch=0&l=19&tn=B_NORMAL_MAP) shows the school deck on the left and a clipped hedge on the right. A red panel spans the western part of an open-sided entrance with raised white beams. A second [view from beneath the roof](https://map.baidu.com/@12616811.2,2611933.44,19z#panoid=09004800011705030929446799B&panotype=street&heading=177.19&pitch=0&l=19&tn=B_NORMAL_MAP) shows a light tiled booth, glossy soffit panels, square light grilles and barrier arms. The [reverse view across the fence](https://map.baidu.com/@12616811.2,2611933.44,19z#panoid=09004800011705030929446799B&panotype=street&heading=275&pitch=0&l=19&tn=B_NORMAL_MAP) aligns this opening with the east end of 十八街. The [aerial preview at 01:15](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=75) and overhead imagery give a second check on its position. The views show different dates and finishes.

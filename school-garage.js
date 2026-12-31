@@ -197,6 +197,9 @@ export function schoolGarage(env){
       }
       block(249.51,258.5,z-.24,z+.24,low,deck-2.8,slate);
       block(249.49,258.5,z-.26,z+.26,deck-2.8,deck-2.71,'#e4bf54','white');
+      // The yellow coping continues between the piers. Guard both
+      // edges back to the barrier so a walker cannot cross the island.
+      for(const s of [-1,1])wall(249.22,z+s*.26,254.3,z+s*.26);
     }
     for(const [i,z] of (single?[mid]:[mid-5.3,mid+5.3]).entries()){
       // The southern approach is uphill. Hang the exit sign at the
@@ -233,7 +236,12 @@ export function schoolGarage(env){
       box('metal',stop,base-.09,z-3.76,.54,1.27,.52,'#b8b8b2');
       box('white',stop-.28,base+.81,z-3.76,.038,.22,.36,black);
       box('white',stop,arm,z-.03,.082,.121,7.21,white);
-      for(let j=0;j<10;j++)box('white',stop-.05,arm,z-3.21+j*.712,.025,.121,.31,'#ce4733');
+      // Painted bands on the road-facing surface of each arm.
+      const red=lin('#ce4733');
+      for(let j=0;j<10;j++){
+        const u=z-3.21+j*.712;
+        west('white',stop-.043,u-.155,u+.155,arm,arm+.121,red);
+      }
     }
 
     // Conform to the rising verge, crest just inside the canopy, then slope
