@@ -595,7 +595,7 @@ function standFace({buf,lin},m,colour,a,b,c,d,shade){
   const p=new Vector3(...a),u=new Vector3(...b).sub(p),v=new Vector3(...d).sub(p);
   const n=u.cross(v).normalize().toArray();
   // Keep the tile pitch constant even on the tapering end wall.
-  const uv=[a,b,c,d].map(([x,y,z])=>[(n[0]?z:x)/3,(n[1]?z:y)/3]);
+  const uv=[a,b,c,d].map(([x,y,z])=>[(n[0]&&!n[1]?z:x)/3,(n[1]?z:y)/3]);
   buf(m,a[0],a[2]).quad(a,b,c,d,n,uv,lin(colour),undefined,shade);
 }
 
@@ -827,10 +827,18 @@ function jumpPits(env,y,surface){
   for(const {x,z,w,d,lanes} of jumps){
     const L=lanes*1.22;
     const tile=(u,v,b,D,color,h)=>box('plain',x+u,y-.016,z+v,b,h+.016,D,color);
-    for(const s of [-1,1]){
-      tile(s*(w-.154)/2,0,.154,d,'#b7786d',.052);
-      tile(0,s*(d-.154)/2,w-.308,.154,'#b7786d',.052);
-      tile(s*(w-.026)/2,0,.026,d,'#d99c86',.056);
+    // 05:38, a dusty cap turns down into a darker rose edge. Join
+    // the four corners without overlapping trim or buried bottom faces.
+    const rim=(inset,h)=>[[-1,1],[1,1],[1,-1],[-1,-1]].map(([u,v])=>
+      [x+u*(w/2-inset),y+h,z+v*(d/2-inset)]);
+    let edge=rim(0,-.016);
+    for(const [inset,h,c] of [[0,.052,'#a6635c'],[.128,.052,'#d3a393'],[.154,.032,'#c08177'],[.154,-.016,'#a45e57']]){
+      const next=rim(inset,h);
+      for(let j=0;j<4;j++){
+        const k=(j+1)%4;
+        standFace(env,'plain',c,edge[j],edge[k],next[k],next[j]);
+      }
+      edge=next;
     }
     for(let i=0;i<lanes;i++){
       const u=1.22*(i+.5)-L/2;

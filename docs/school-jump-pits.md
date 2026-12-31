@@ -1,0 +1,5 @@
+# Long jump pit edges
+
+[Look south from the sand](../index.html#jump2019). In the [2019 11B1 and 11B2 sports film](https://www.bilibili.com/video/BV1CJ41127ms/?t=335), compare the near edge at 05:35 with the strip below the portable boards at 05:37–05:38. A pale, dusty surface turns down to a darker rose face where the sand falls away. The [2019 reopening report](https://epaper.xkb.com.cn/view/1148122) and [field aerial comparison](school-sports.md) support the runway layout but leave the filmed landing uncertain. The model gives both pits the same 154 mm rim with a 26 mm bevel. The profile, dimensions and colours are estimates.
+
+The [model](../school-sports.js) joins the corners and leaves out the underside. Both rims together use 64 triangles, down from 144. The module grew by 177 bytes with gzip -9. The material and texture are unchanged. The [checks](../tests/school-sports.test.mjs) cover each bevel, the direction of the faces and the texture coordinates. Desktop Chromium and touch WebKit both walked from the [north pit](../index.html#campus/sandpit) over the runway to the [south approach](../index.html#campus/jump) and back without a height change.

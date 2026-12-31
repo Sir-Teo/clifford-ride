@@ -57,9 +57,19 @@ test('three takeoff boards face two landings between lane eight and the divider'
   for(const {x,z,w,d,lanes,finish} of jumps){
     assert.ok(x-w/2>strip.x&&x+w/2<strip.X&&z-d/2>strip.z&&finish<=strip.Z);
     assert.equal(boards.filter(([,X,,Z])=>Math.abs(X-x)<w/2&&Z>z+d/2&&Z<finish).length,lanes);
-    const edges=boxes.filter(([,X,,Z,W,,D])=>Math.abs(X-x)<w/2&&Math.abs(Z-z)<d/2&&(W===.154||D===.154));
-    assert.equal(edges.length,4);
-    for(const [,,Y,,,H] of edges)assert.ok(Y+H<deck+.06);
+    // Each rim turns from an outer wall over a flat cap and a bevel
+    // to the sand. Check the four sides and the projection on the slope.
+    const inset=([X,,Z])=>Math.min(w/2-Math.abs(X-x),d/2-Math.abs(Z-z));
+    const edges=stand.filter(([m,a])=>m==='plain'&&inset(a)>-1e-5&&inset(a)<.155);
+    assert.equal(edges.length,16);
+    assert.equal(edges.filter(([,,,,,n])=>n[1]>.999).length,4);
+    const bevels=edges.filter(([,,,,,n])=>n[1]>0&&n[1]<.999);
+    assert.equal(bevels.length,4);
+    for(const [,a,b,c,e,n,[u,v,,t]] of edges){
+      for(const p of [a,b,c,e])assert.ok(p[1]<deck+.06&&inset(p)>=-1e-5&&inset(p)<.155);
+      assert.ok(Math.abs((v[0]-u[0])*(t[1]-u[1])-(v[1]-u[1])*(t[0]-u[0]))>1e-6);
+      if(n[1]>0&&n[1]<.999)assert.ok(a[1]>c[1]&&Math.abs(inset(c)-.154)<1e-5);
+    }
   }
   assert.ok(masts.every(([x])=>x+.29<strip.x||x-.29>strip.X));
 });
