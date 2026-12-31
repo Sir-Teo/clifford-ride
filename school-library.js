@@ -196,9 +196,18 @@ export function makeLibrary(W){
       bookcase(side,0,0,3.35,1.72,5,6);
     }
     b(x,0,4.414,.73,1.76,.056,'#ccc6b7');
-    b(x,1.04,4.459,.35,.37,.039,'#cda781');
-    b(x,1.09,4.493,.291,.278,.034,paint[Math.round(x+4.41)%8]);
-    for(const v of [1.142,1.226,1.301])b(x,v,4.516,.168,.022,.018,pearl);
+  }
+  // Two round hanging decorations face the rug at different heights.
+  // The scalloped border and short tails are inferred from the wide shot.
+  for(const [x,y,c] of [[-.31,1.39,'#df6130'],[1.36,1.24,'#608659']]){
+    W.panel('plain',x,y-.248,4.448,.136,.16,0,c);
+    const m=W.buf('plain'),k=m.nv;
+    m.v(x,y,4.456,0,0,1,0,0,...W.lin('#e55627'));
+    for(let i=0;i<24;i++){
+      const a=i*pi/12,r=i%2?.144:.176;
+      m.v(x+r*Math.cos(a),y+r*Math.sin(a),4.452,0,0,1,0,0,...W.lin(i%2?'#e69b34':'#fff1a5'));
+      m.tri(k,k+1+i,k+1+(i+1)%24);
+    }
   }
   for(let i=0;i<4;i++){
     const z=8.831+i*.758;

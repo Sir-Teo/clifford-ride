@@ -29,6 +29,15 @@ for(const compact of [true,false])test('Lower Elementary library entrance, shelf
       for(const y of [.79,1.669])assert.ok(Math.abs(cabinet(y,z)+5.276)<.0001);
     }
     assert.ok(Math.abs(cabinet(.5,6.007)+5.272)<.0001);
+    // Two staggered round decorations, with plain outer end panels.
+    const end=(x,y)=>new Raycaster(new Vector3(x,y,4.6),new Vector3(0,0,-1),0,.2)
+      .intersectObjects(meshes,false)[0].point.z;
+    for(const [x,y] of [[-.31,1.39],[1.36,1.24]]){
+      assert.ok(end(x,y) > 4.455 && end(x+.12,y) > 4.452);
+      assert.ok(Math.abs(end(x,y-.22)-4.448)<.0001);
+      assert.ok(Math.abs(end(x+.14,y+.14)-4.442)<.0001);
+    }
+    for(const x of [-4.41,-2.86,3.61])assert.ok(Math.abs(end(x,1.22)-4.442)<.0001);
     // Walk in across the rug, then turn past the two tables to each aisle.
     const p={x:-5.7,z:7.51};
     function walk(x,z){
@@ -58,7 +67,7 @@ for(const compact of [true,false])test('Lower Elementary library entrance, shelf
     assert.ok(words.includes('WE GO BANANAS FOR BOOKS'));
     const spines=meshes.find(m=>m.material.map?.image.height===192);
     assert.equal(spines.geometry.index.count,3130*6);
-    assert.ok(meshes.length<=10&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<=34670);
+    assert.ok(meshes.length<=10&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<=34420);
   }finally{
     room?.dispose();
     if(saved)globalThis.document=saved;else delete globalThis.document;
