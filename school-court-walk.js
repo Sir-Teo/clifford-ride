@@ -3,7 +3,7 @@
 import {walkingJoints} from './academy-paving.js';
 import {clippedHedge} from './street-hedge.js';
 import {courtEdge} from './school-court-edge.js';
-import {sideline} from './school-sports-layout.js';
+import {sideline,tileBands,crossBands,binX,binZ} from './school-sports-layout.js';
 export {paintedCourt,sideline} from './school-sports-layout.js';
 
 const white='#efeee8',post='#dae2e1',uv=[[0,0],[1,0],[1,1],[0,1]];
@@ -63,7 +63,7 @@ function planting(W,y){
 // The reverse angle at 08:42 resolves two reddish slatted fronts under a
 // shared dark cover and pale square labels. No text is legible.
 function bins({box,solid,buf,lin},x,y){
-  const z=-338.456,frame='#30292a',B=buf('white',x,z);
+  const z=binZ,frame='#30292a',B=buf('white',x,z);
   box('metal',x,y,z,.901,.122,.374,frame);
   box('metal',x,y+.111,z,1.066,.651,.421,frame);
   box('metal',x,y+.757,z,.125,.207,.407,frame);
@@ -123,8 +123,8 @@ export function courtWalk(W){
   const tile=W.patch(338.75,sideline,400.76,-336.53,8,(g,w,d)=>{
     g.fillStyle='#d4cac2';g.fillRect(0,0,w,d);
     g.fillStyle='#b8817e';
-    for(const t of [.049,1.302,2.731])g.fillRect(0,t,w,.193);
-    for(const x of [22.4,39.4,51.1,53.36])g.fillRect(x,0,.191,d);
+    for(const t of tileBands)g.fillRect(0,t,w,.193);
+    for(const x of crossBands)g.fillRect(x,0,.191,d);
     for(let i=0;i<7;i++){
       g.fillStyle='#271d1913';g.fillRect(3.65,2.7+.086*i,w-5,d);
     }
@@ -135,7 +135,7 @@ export function courtWalk(W){
   screen(W,y);
   planting(W,y);
   sidelineKit(W,y);
-  for(const x of [344.98,379])bins(W,x,y);
+  for(const x of binX)bins(W,x,y);
   // Flush inspection covers in the foreground of the first frame.
   for(const [x,z] of [[390.14,-339.487],[391.78,-340.812]]){
     for(const s of [-1,1]){

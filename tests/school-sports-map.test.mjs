@@ -43,7 +43,21 @@ test('minimap omits fine paint, close views reuse the same lane, key and pitch p
     map.draw(g,5);
     assert.equal(strokes.at(-1).arcs.length,14);
     assert.equal(strokes[1],strokes[3]);
-    assert.equal(built,7);
+    assert.equal(built,9);
+    const walk=fills[0],beds=fills[2],bands=fills[6],posts=fills[9];
+    assert.equal(bands.rects.length,7);
+    assert.equal(posts.rects.length,14);
+    assert.equal(beds.rects.length,9);
+    const covers=(p,x,z)=>p.rects.some(([a,b,w,d])=>x>=a&&x<=a+w&&z>=b&&z<=b+d);
+    function clear(x,z){
+      assert.ok(covers(walk,x,z),[x,z].join());
+      assert.ok(!covers(posts,x,z)&&!covers(beds,x,z));
+    }
+    for(let z=-388;z< -327;z+=.1)clear(336.96,z);
+    for(let x=337;x<400;x+=.1)clear(x,-339.35);
+    assert.ok(covers(posts,401.81,-336.94)&&covers(posts,405,-345));
+    for(const x of [344.98,379])assert.ok(covers(posts,x,-338.456));
+    assert.equal(fills.at(-2),posts);
   }finally{
     if(original)globalThis.Path2D=original;
     else delete globalThis.Path2D;

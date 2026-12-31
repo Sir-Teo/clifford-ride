@@ -48,3 +48,9 @@ export function standPitch(x,z,h){
   const s=Math.sin(h);
   return clamp((x-front+1.8)/3.2)*s*(s<0?.355:.26*clamp((back-x)/2.6));
 }
+
+// The pool wall ends short of the north walk and the east steps.
+// The theatre's rear edge joins the angled Administration wall.
+export const poolWalls=[[342.2,-265.7,0,3.41,18],[342.2,-204.32,3.52,0,10]];
+export const theatreBack=x=>x<=361?-184:-185-(x-361)*6/19;
+export const theatreLeft=345.65,theatreRight=378.65,theatreFront=-194;

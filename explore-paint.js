@@ -152,7 +152,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     const entrance=mainGate&&s>=.9&&visible({l:246,r:342,t:-307,b:-119});
     if(entrance)drawEntrance(g,s);
     if(yards&&visible({l:253,r:278,t:-303,b:-53}))drawWestYards(g,s);
-    if(sports&&visible({l:250,r:397,t:-580,b:-315}))sports.draw(g,s);
+    if(sports&&visible({l:250,r:406,t:-580,b:-315}))sports.draw(g,s);
     drawPlans(g,s,visible,false);
     const gate=s>=.9&&visible({l:232,r:339,t:-396,b:-284});
     if(gate)drawGateFive(g,s);
@@ -165,7 +165,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
       for(const a of shown){g.fill(a.path);if(s>.85)g.stroke(a.path)}
     }
     if(yards&&s>=.9&&visible({l:260,r:368,t:-55,b:77}))drawDormWalk(g,s);
-    if(pool&&s>=.9&&visible({l:341,r:389,t:-269,b:-200}))drawPool(g,s);
+    if(pool&&s>=.9&&visible({l:341,r:389,t:-269,b:-184}))drawPool(g,s);
     if(selected?.type==='building'){
       const roof=blocks[selected.id];
       g.fillStyle='#ec916a';g.strokeStyle='#a84924';g.lineWidth=1.7/s;

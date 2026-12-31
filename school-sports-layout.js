@@ -32,3 +32,9 @@ export function paintedCourt(q){
   const far=q.z-q.d/2,edge=sideline-.78;
   return {...q,z:(edge+far)/2,d:edge-far};
 }
+
+// From the covered hall walk to the rose tiles along the practice courts.
+export const hallPost=338.82,firstPost=-388.31,postStep=5.87;
+export const postZ=i=>i===9?-337.29:firstPost+i*postStep;
+export const tileBands=[.049,1.302,2.731],crossBands=[22.4,39.4,51.1,53.36];
+export const binX=[344.98,379],binZ=-338.456;

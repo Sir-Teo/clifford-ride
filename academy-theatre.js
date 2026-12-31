@@ -4,9 +4,9 @@
 import {walkingJoints} from './academy-paving.js';
 const ivory='#ebece8',stone='#c8c4bb',frame='#b6bdc1';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
-const back=x=>x<=361?-184:-185-(x-361)*6/19;
+import {theatreBack as back,theatreLeft as l,theatreRight as r,theatreFront as front} from './school-pool-stand.js';
 export function makeAcademyTheatre(W,t){
-  const l=345.65,r=378.65,front=-194,mid=(l+r)/2,y=t.lo-.34;
+  const mid=(l+r)/2,y=t.lo-.34;
   const box=(x,h,z,w,H,d,col,m='plain')=>W.box(m,x,y+h,z,w,H,d,col);
   const b=W.buf('plain',mid,front);
   const wall=(x,z,X,Z)=>W.walls.push([x,z,X,Z]);

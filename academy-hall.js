@@ -1,3 +1,4 @@
+import {hallPost as column,firstPost as start,postStep as step,postZ} from './school-sports-layout.js';
 import {highX,highZ,highY} from './secondary-stair.js';
 import {courtWalk} from './school-court-walk.js';
 import {recreationApron,gateWalk,gymDoorZ} from './school-apron.js';
@@ -412,7 +413,6 @@ function courtHall(W,t){
   }
 
   const north=-390.15,south=-337,span=south-north,middle=(north+south)/2;
-  const column=338.82,start=-388.31,step=5.87;
   const path=W.patch(334.73,north,339.53,-341.34,7,(g,width,d)=>{
     g.fillStyle='#bcb39f';g.fillRect(0,0,width,d);
     g.fillStyle='#958977';g.fillRect(0,0,.297,d);g.fillRect(width-.228,0,.228,d);
@@ -454,7 +454,7 @@ function courtHall(W,t){
   }
   block(0,3.808,1.971,42.9,.081,.074,'#b8b8b5','metal');
   for(let k=0;k<=9;k++){
-    const X=column,Z=k===9?-337.29:start+step*k,y=W.ground(X,Z);
+    const X=column,Z=postZ(k),y=W.ground(X,Z);
     W.box('white',X,y-.134,Z,.404,cap-y+.134,.409,white);
     W.box('plain',X,y+.042,Z,.542,.215,.542,plinth);
     W.box('white',X,cap-.13,Z,.569,.13,.569,stone);

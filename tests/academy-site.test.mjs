@@ -147,7 +147,13 @@ function geometryChecks({boxes,planes,solids,cylinders}){
   }
   for(const [,x,y,z,r,h] of cylinders)assert.ok([x,y,z,r,h].every(Number.isFinite)&&Math.min(r,h)>0);
   for(const [m,...q] of planes){
-    assert.ok(q.flat(2).every(Number.isFinite),m);
+    // Vertex shade can be supplied without the optional wall ID.
+    assert.ok(q.slice(0,7).flat(2).every(Number.isFinite),m);
+    if(q[7]!==undefined)assert.ok(Number.isFinite(q[7]),m);
+    if(q[8]!==undefined&&q[8]!==0){
+      assert.equal(q[8].length,4,m);
+      assert.ok(q[8].every(Number.isFinite),m);
+    }
     assert.ok(close(Math.hypot(...q[4]),1));
   }
   for(const a of solids)assert.ok(a.every(Number.isFinite)&&Math.min(a[2],a[3])>0);
@@ -387,7 +393,9 @@ test('hall, pool wing and both classroom elevations vary reflections while other
   const f=fixture();
   makeAcademyHall(f.env);
   const panes=f.planes.filter(([m])=>m==='foyer'||m==='lobbyGlass');
-  const wing=panes.filter(([m,a])=>m==='foyer'&&a[0]>380);
+  const lookout=panes.filter(([m,a])=>m==='foyer'&&a[0]>400&&a[2]>-339&&a[2]<-335);
+  assert.equal(lookout.length,4);
+  const wing=panes.filter(([m,a])=>m==='foyer'&&a[0]>380&&a[0]<400);
   assert.equal(wing.length,38);
   const pool=panes.filter(([m,a,,,d,n])=>m==='foyer'&&n[0]===1&&a[0]>335.4&&a[0]<335.6&&
     a[2]>-272&&a[2]<-196&&d[1]>a[1]);
@@ -400,6 +408,11 @@ test('hall, pool wing and both classroom elevations vary reflections while other
   assert.equal(new Set(west.map(q=>q[6][0].join())).size,west.length);
   for(const q of panes){
     const [m,a,b,c,d,n,uv,col]=q;
+    if(lookout.includes(q)){
+      assert.deepEqual(uv,[[0,0],[1,0],[1,1],[0,1]]);
+      assert.deepEqual(col,W.lin(n[0]===-1?'#4e6463':'#566968'));
+      continue;
+    }
     const courtFace=m==='foyer'&&n[0]>.99&&a[0]>334.6&&a[0]<335.6&&a[2]<-327;
     if(wing.includes(q)||pool.includes(q)||west.includes(q)||courtFace||(m==='foyer'&&a[2]<-350)){
       assert.ok(uv.flat().every(t=>t>.02&&t<.98),[a,uv].join());

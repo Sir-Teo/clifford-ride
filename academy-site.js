@@ -6,7 +6,7 @@ import {fieldGate,fieldApproachY} from './school-garage.js';
 import {galleryLift} from './academy-gallery.js';
 import {platformLift} from './academy-forecourt.js';
 import {walkAxis,gateLanding} from './academy-drive-grade.js';
-import {standLift} from './school-pool-stand.js';
+import {standLift,poolWalls} from './school-pool-stand.js';
 import {busWalkY} from './school-bus-walk.js';
 const outlines=[
   [765,5,849628653],[766,5,-1159118605],[767,4,-490800602],
@@ -109,7 +109,7 @@ export const academyRect=(x,z,X,Z)=>[[x,z],[x,Z],[X,Z],[X,z]];
 export function approachWidth(z){
   return z< -309||z> -284?0:z<=-306.45?25.75:Math.min(24.25,3.68+.118*Math.max(0,-z-293)**2);
 }
-export const poolWalls=[[342.2,-265.7,0,3.41,18],[342.2,-204.32,3.52,0,10]];
+export {poolWalls};
 // The west return has a line of palm crowns behind the pierced wall.
 export const poolTrees=poolWalls.flatMap(([x,z,dx,dz,n])=>
   Array.from({length:n},(_,i)=>({x:x+(i+.5)*dx-(dz?1.36:0),
