@@ -95,10 +95,16 @@ test('the kerbs, the 33 parked vehicles and the eight modules on the approach to
 
 for(const compact of [true,false])test((compact?'compact':'full')+' keeps the palms, canopies and vented doors clear of vehicles',()=>{
   const cells={},walls=[],tops=[],visors=[],boxes=[];
-  const lintel=[],sleeves=[],ropes=[],cases=[[],[]];
+  const borders=[],lintel=[],sleeves=[],ropes=[],cases=[[],[]];
   class Panels extends W.Buf{
     constructor(m){super();this.material=m}
     quad(a,b,c,d,n,uv,col,...rest){
+      if(this.material==='hedge'&&a[0]>=464.68&&a[0]<=474.82&&Math.abs(a[2]-914.427)<1){
+        assert.ok(Math.abs(Math.hypot(...n)-1)<1e-6);
+        const [x,y,z]=b.map((v,i)=>v-a[i]),[X,Y,Z]=c.map((v,i)=>v-a[i]);
+        assert.ok((y*Z-z*Y)*n[0]+(z*X-x*Z)*n[1]+(x*Y-y*X)*n[2]>0);
+        if(n[1]>.9)borders.push([a,b,c,d]);
+      }
       if(this.material==='plain'&&col[0]===.386&&Math.abs(a[2]-924.047)<.001){
         assert.equal(n[2],-1);
         lintel.push([a,b,c,d]);
@@ -151,6 +157,15 @@ for(const compact of [true,false])test((compact?'compact':'full')+' keeps the pa
   }
   assert.equal(boxes.filter(b=>b.c==='#eba925').length,7);
   assert.equal(items.filter(t=>t.k===1).length,6);
+  assert.equal(borders.length,32);
+  for(let i=0;i<32;i+=2){
+    const low=borders[i],high=borders[i+1];
+    for(const [row,h,prior] of [[low,.417,borders[i-2]],[high,.543,borders[i-1]]]){
+      for(const [x,y,z] of row)assert.ok(Math.abs(y-ground(x,914.427)-h)<1e-6);
+      if(i)assert.deepEqual([row[0],row[3]],[prior[1],prior[2]]);
+    }
+    assert.ok(low[0][2]>low[3][2]&&low[3][2]===high[0][2]);
+  }
   assert.equal(items.filter(t=>t.k===5).length,11);
   assert.equal(visors.length,33);
   assert.ok(boxes.some(b=>b.x===430.02&&b.c==='#b1c54a'));

@@ -47,16 +47,37 @@ function shrubs(items,x,X,z,size=.94){
   }
 }
 function palms(W,items,x,z,width,depth,n){
-  const {ground,box,walls,cyl}=W;
-  // The garden wall and tree wells follow the hill. Keep the number
-  // panel level at the centre between the two palms.
+  const {ground,buf,walls,cyl,lin}=W;
+  // The low chartreuse border sits in front of the taller palm bed.
+  // Keep the original walk boundary, but join the visible courses on the grade.
   for(let i=0;i<28;i++){
     const t=(i+.5)/14-1,w=width/28,u=x+t*width/2,d=depth*Math.sqrt(1-t**6);
-    const y=ground(u,z);
-    box('plain',u,y+.041,z,w+.006,.162,d,'#938679');
-    box('hedge',u,y+.199,z,w+.01,.344,d*.91,n===9?'#49672b':'#708235');
-    box('hedge',u,y+.201,z+d*.312,w+.02,.216,.324*d,n===9?'#769748':'#bed550');
     for(const s of [-1,1])walls.push([u-w/2,z+s*d/2,u+w/2,z+s*d/2]);
+  }
+  const stone=buf('plain',x,z),leaf=buf('hedge',x,z);
+  const kerb=lin('#938679'),low=lin(n===9?'#769748':'#bed550'),high=lin(n===9?'#49672b':'#46592c');
+  const bands=[[stone,kerb],[stone,kerb],[leaf,low],[leaf,low],[leaf,high],
+    [leaf,high],[leaf,high],[stone,kerb],[stone,kerb]];
+  let prev;
+  for(let i=0;i<=16;i++){
+    const t=i/8-1,u=x+t*width/2,y=ground(u,z),d=depth*Math.sqrt(1-(t*27/28)**6);
+    const p=(v,h)=>[u,y+h,z+d*v];
+    const row=[p(.5,.041),p(.5,.203),p(.474,.203),p(.474,.417),p(.15,.417),
+      p(.15,.543),p(-.455,.543),p(-.455,.203),p(-.5,.203),p(-.5,.041)];
+    if(prev)bands.forEach(([B,col],j)=>{
+      const a=prev[j],b=row[j],c=row[j+1],e=prev[j+1];
+      const dy=c[1]-b[1],dz=c[2]-b[2],dx=b[0]-a[0];
+      const nx=((b[1]-a[1])*dz-(b[2]-a[2])*dy)/dx,k=1/Math.hypot(nx,dy,dz);
+      const v=dy?1:2;
+      B.quad(a,b,c,e,[nx*k,-dz*k,dy*k],[a,b,c,e].map(q=>[q[0]/3,q[v]/3]),col);
+    });
+    if(i===0||i===16){
+      const end=(B,col,a,b,c,e)=>B.quad(...(i?[e,c,b,a]:[a,b,c,e]),[t,0,0],uv,col);
+      end(stone,kerb,row[0],row[1],row[8],row[9]);
+      end(leaf,low,row[2],row[3],row[4],p(.15,.203));
+      end(leaf,high,p(.15,.203),row[5],row[6],row[7]);
+    }
+    prev=row;
   }
   crest(W,x,z+.141,n);
   for(const s of [-1,1]){
