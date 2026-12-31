@@ -5,7 +5,7 @@ import data from '../data/world.json' with {type:'json'};
 import map from '../data/map.json' with {type:'json'};
 import {mapFootprints} from '../ride-charts.js';
 import {yihuShops} from '../yihu-shops.js';
-import {shopRoof,shopRing,shopPlan,shopLift,axis,brick} from '../yihu-shops-plan.js';
+import {shopPoint,shopRoof,shopRing,shopPlan,shopLift,axis,brick} from '../yihu-shops-plan.js';
 import {obstructedParking} from '../parking-clearance.js';
 import {blocksTravelLane,roadIndex} from '../navigation.js';
 
@@ -71,11 +71,11 @@ test('six cars sit off the lane after trunk clearance, on either side of the pav
 
 for(const compact of [true,false])test((compact?'compact':'full')+' shows eight separate openings and keeps all street furniture clear',()=>{
   const tops=[],walls=[],signs=[],cells={},bins=[];
-  let panes=0,wine;
+  let wine;
   const part=(m,x,y,z)=>{
     check(x,z);
     assert.ok(Number.isFinite(y));
-    if(m==='dquPane')panes++;
+    assert.notEqual(m,'dquPane');
     if(x>542&&x<544&&z>922&&z<925&&m==='plain')bins.push([x,z]);
   };
   const items=yihuShops({...W,tops,walls,box:part,cyl:part,
@@ -83,7 +83,22 @@ for(const compact of [true,false])test((compact?'compact':'full')+' shows eight 
     sign:(text,...args)=>{part(null,...args);signs.push(text);if(args[5]===1.876)wine=args[6].draw},
     solid:(x,z,w,d)=>{check(x,z);clear(x,z,Math.min(w,d)/2)}},compact);
   assert.deepEqual(tops,[shopRoof(ground)]);
-  assert.equal(panes,32);
+  // Each of the eight openings keeps four panes behind the mullions.
+  const glass=cells.metal,[ox,oz]=shopPoint(0,0),[px,pz]=shopPoint(0,1);
+  const nx=px-ox,nz=pz-oz,panes=Array(8).fill(0);
+  const endsAt=[4.35,8.57,13.22,17.61,22.15,26.03,29.65,33.63];
+  for(let i=0;i<glass.nv;i+=4){
+    const [x,y,z]=glass.P.subarray(i*3,i*3+3);
+    if(Math.abs((x-ox)*nx+(z-oz)*nz+.0475)>.0001)continue;
+    check(x,z);
+    const u=(z-oz)*nx-(x-ox)*nz;
+    panes[endsAt.findIndex(t=>u<t)]++;
+    assert.ok(glass.N[4*i]*nx+glass.N[4*i+2]*nz>126);
+    assert.ok(Math.abs(glass.P[3*i+7]-shopRoof(ground).top+2.936)<.0001);
+    assert.ok(glass.P[3*i+7]-y>2.3);
+    assert.ok(glass.C[4*i+1]<glass.C[4*i+9]);
+  }
+  assert.deepEqual(panes,Array(8).fill(4));
   assert.deepEqual(signs.filter(t=>/^\d+$/.test(t)),['35','38','39','40']);
   assert.ok(signs.includes('Knowing Café'));
   const lettering=[],noop=()=>{};
@@ -152,5 +167,39 @@ test('fine ceramic repeats stay local to the shops and both door mats stay clear
   for(const x of [572.37,576.32])for(const [a,b,c,d] of walls){
     if(Math.max(b,d)<924||Math.min(b,d)>925.75)continue;
     assert.ok(Math.max(a,c)<x-.55||Math.min(a,c)>x+.55,[a,b,c,d].join());
+  }
+});
+
+test('four double doors have two mounts per pull and the pier paintings face the pavement',()=>{
+  const pulls=[],mounts=[],cells={},noop=()=>{};
+  yihuShops({...W,walls:[],tops:[],solid:noop,sign:noop,cyl:noop,
+    box(m,x,y,z,w,h,d,c){
+      if(c==='#b19a61')(h>.4?pulls:mounts).push({x,y,z,w,h,d});
+    },buf:k=>cells[k]??=new W.Buf()},true);
+  assert.equal(pulls.length,8);
+  assert.equal(mounts.length,16);
+  const [x,z]=shopPoint(0,0),[X,Z]=shopPoint(0,1),nx=X-x,nz=Z-z;
+  const depth=(u,v)=>(u-x)*nx+(v-z)*nz;
+  for(const p of pulls){
+    const pair=mounts.filter(m=>Math.abs((m.z-p.z)*nx-(m.x-p.x)*nz)<.001);
+    assert.equal(pair.length,2);
+    for(const m of pair){
+      assert.ok(m.y>=p.y&&m.y+m.h<=p.y+p.h);
+      assert.ok(depth(m.x,m.z)-m.d/2<-.0475);
+      assert.ok(depth(m.x,m.z)+m.d/2>depth(p.x,p.z)-p.d/2);
+    }
+  }
+  const {P,N,nv}=cells.plain;
+  for(const u of [13.22,22.15]){
+    const [a,b]=shopPoint(u,0);
+    let marks=0;
+    for(let i=0;i<nv;i++){
+      const [U,Y,V]=P.subarray(i*3,i*3+3);
+      if(Math.abs((V-b)*nx-(U-a)*nz)>.218||Y>ground(a,b)+2)continue;
+      if(depth(U,V)<.209||depth(U,V)>.219)continue;
+      assert.ok(N[4*i]*nx+N[4*i+2]*nz>126);
+      marks++;
+    }
+    assert.equal(marks,u===13.22?112:40);
   }
 });

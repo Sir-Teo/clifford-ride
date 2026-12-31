@@ -87,16 +87,45 @@ function row(W,compact){
     for(const v of [.19,.812])trim(u,top+v,-.19,w,.044,.038);
   }
   const B=W.buf('plain',562,927);
+  // Small painted flowers and paired trees on the two piers flanking
+  // the rectangular high windows. Keep the motifs below the lamps.
+  function garden(u,trees){
+    const y=W.ground(...shopPoint(u,0))+.294;
+    function stroke(a,h,w,H,c,d=.21){
+      const p=(x,z)=>at(u+x,y+z,d);
+      B.quad(p(a+w,h),p(a-w,h),p(a-w,h+H),p(a+w,h+H),N,uv,W.lin(c));
+    }
+    const count=trees?2:4;
+    for(let i=0;i<count;i++){
+      const a=.384*((i+.5)/count-.5),h=1.21+[.04,.26,.18,.39][i];
+      stroke(a,.814,.012,h-.814,trees?'#866638':'#538645');
+      if(trees){
+        stroke(a,h-.055,.086,.112,'#558661',.214);
+        stroke(a,h-.085,.052,.03,'#558661',.214);
+        stroke(a,h+.057,.052,.039,'#558661',.214);
+        stroke(a,h-.039,.063,.08,'#a5c49a',.218);
+      }else{
+        for(let j=0;j<5;j++){
+          const t=j*Math.PI*.4;
+          stroke(a+.034*Math.sin(t),h+.034*Math.cos(t)-.018,.018,.036,
+            i===2?'#db9435':'#bf6268',.214);
+        }
+        stroke(a,h-.016,.016,.032,'#edc66b',.218);
+      }
+    }
+  }
+  garden(piers[3],false);garden(piers[5],true);
   for(const [i,u] of piers.entries()){
     const v=i===0?.204:i===8?L-.204:u;
     part(v,wall,-.129,.436,top-wall,.646);
     part(v,top-3.82,.18,.451,.071,.083,'#c6bfb2');
-    // Wall lanterns with two small finials and a dark four-rail cage.
+    // A thin dark band below the lantern cap separates the upper light.
     const x=top-3.08;
     trim(v,x-.366,.26,.092,.72,.146);
     trim(v,x-.242,.361,.199,.059,.206);
     part(v,x-.183,.361,.166,.38,.16,'#f8d89d','shoreLens');
     for(const s of [-1,1])trim(v+s*.08,x-.18,.447,.024,.384,.024);
+    trim(v,x+.098,.446,.174,.021,.024);
     trim(v,x+.199,.36,.218,.061,.217);
     for(const [h,r,R] of [[.257,.141,.03],[-.396,.03,.135]])
       W.cyl('metal',...at(v,x+h,.366),r,.155,black,4,R);
@@ -111,7 +140,11 @@ function row(W,compact){
     const facade=i===7?'#889389':i===8?'#595c53':i<=2?'#57595a':'#466260';
     for(let j=0;j<4;j++){
       const v=l+w*(j+.5)/4;
-      part(v,y,-.074,w/4-.044,head-y-.026,.053,facade,'dquPane');
+      // Each dark pane sits behind its frame and shares the metal batch.
+      // A diagonal wash across the bay catches the brighter upper sky.
+      const p=(a,h)=>at(v+a,h,-.0475),half=w/8-.022;
+      bars.quad(p(half,y),p(-half,y),p(-half,head-.026),p(half,head-.026),N,
+        uv,W.lin(facade),undefined,[.47,.47,.94+.14*j,1.08+.14*j]);
       trim(l+w*j/4,y,.001,.043,head-y,.064,colour);
       if(i===4||i===5){
         // Light leaves and flower decals at staggered heights.
@@ -125,7 +158,11 @@ function row(W,compact){
     }
     for(const h of [y,head-.064])trim(mid,h,0,w,.067,.072,colour);
     if(i===2||i===3||i===7||i===8){
-      for(const s of [-1,1])trim(mid+s*.098,y+.917,.046,.036,.468,.043,brass);
+      for(const s of [-1,1]){
+        const handle=mid+s*.098;
+        trim(handle,y+.917,.046,.036,.468,.043,brass);
+        for(const h of [.943,1.333])trim(handle,y+h,-.01,.026,.026,.08,brass);
+      }
       part(mid,y-.069,.222,w*.598,.051,.712,i===3?'#851d14':'#433a33','plain');
     }else trim(mid,y+.421,0,w,.032,.047,colour);
     if(i===3||i===6){
@@ -191,7 +228,19 @@ function row(W,compact){
         }
       }
       if(i===2){
-        for(let k=0;k<38;k++)trim(l+.06+k*(w-.12)/37,head,.144,.031,1.95,.044,'#2d2626');
+        // The dark panel closes the slats at the rear. The cornice
+        // overlaps their tops. Keep the front, returns and bottom edge.
+        const slat=W.lin('#2d2626'),left=side.map(t=>-t),down=[0,-1,0];
+        for(let k=0;k<38;k++){
+          const u=l+.06+k*(w-.12)/37;
+          const p=(s,d,h)=>at(u+s*.0155,head+h,d);
+          const a=p(1,.166,0),b=p(-1,.166,0),c=p(-1,.122,0),d=p(1,.122,0);
+          const A=p(1,.166,1.86),B=p(-1,.166,1.86),C=p(-1,.122,1.86),D=p(1,.122,1.86);
+          bars.quad(a,b,B,A,N,uv,slat);
+          bars.quad(b,c,C,B,left,uv,slat);
+          bars.quad(d,a,A,D,side,uv,slat);
+          bars.quad(d,c,b,a,down,uv,slat);
+        }
         label('',mid,head+.994,.191,w*.974,1.876,{draw:wine});
       }
       if(i===1)for(let j=-1;j<=1;j++){
