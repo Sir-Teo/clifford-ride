@@ -164,10 +164,26 @@ export function sailPromenade(site,level){
 
 // The protected deck lies above the water polygon. The rear balustrades
 // climb with the paving to avoid clipping through the grass.
-export function sailRail({ground,box,beam,V,solid,buf,mats},level){
+export function sailRail({ground,beam,V,solid,buf,mats},level){
   const height=(x,z)=>sailFloor(x,z,ground,level);
   const mesh=buf(mats.lakeStone?'lakeStone':'plain',384,806);
   const dark=[.22,.172,.126],light=[.42,.336,.276];
+  // Taper the foot and flare the cap from the same square shaft.
+  // The three courses meet along shared outlines with no buried lids.
+  const cap=[.738,.61,.434],corners=[[-1,-1],[-1,1],[1,1],[1,-1]];
+  function post({x,y,z}){
+    const p=(u,v,h,r)=>[x+u*r,y+h,z+v*r];
+    function course(h,r,H,R,col){
+      const slope=(r-R)/(H-h),k=.5/Math.hypot(1,slope);
+      for(const [u,v] of corners)
+        mesh.quad(p(u,v,h,r),p(v,-u,h,r),p(v,-u,H,R),p(u,v,H,R),
+          [(u+v)*k,2*slope*k,(v-u)*k],uv,col);
+    }
+    course(-.061,.187,.126,.153,[.25,.178,.122]);
+    course(.126,.153,.838,.153,[.54,.402,.27]);
+    course(.838,.153,.915,.186,cap);
+    mesh.quad(...corners.map(([u,v])=>p(u,v,.915,.186)),up,uv,cap);
+  }
   for(const side of [-1,0,1]){
     const point=(u,h)=>{
       const x=side?384+7.3*side:376.7+u,z=side?799.065+u:799.065;
@@ -179,11 +195,7 @@ export function sailRail({ground,box,beam,V,solid,buf,mats},level){
     solid(c.x,c.z,side?.36:14.94,side?14.58:.36);
     for(let j=0;j<runs.length;j++){
       const u=runs[j],A=point(u,0);
-      if(!side||j){
-        box('plain',A.x,A.y-.12,A.z,.306,.958,.306,'#c2aa8e');
-        box('plain',A.x,A.y+.838,A.z,.372,.077,.372,'#dfcdb0');
-        box('plain',A.x,A.y-.061,A.z,.374,.187,.374,'#897562');
-      }
+      if(!side||j)post(A);
       if(!j)continue;
       const a=runs[j-1];
       for(const h of [.35,.696])beam('plain',point(a,h),point(u,h),.107,.119,'#78564a');

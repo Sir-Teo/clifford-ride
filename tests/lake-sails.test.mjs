@@ -20,8 +20,9 @@ function build(compact){
     buf:m=>meshes[m]??=new W.Buf(),solid:(...row)=>solids.push(row),
     V:(...pos)=>new Vector3(...pos),box:(...args)=>boxes.push(args),beam(){},cyl:(...args)=>posts.push(args)};
   sailPromenade(site,level);
+  const floorEnd=meshes.lakeStone.nv;
   sailRail(site,level);
-  return {meshes,solids,posts,items,boxes};
+  return {meshes,solids,posts,items,boxes,floorEnd};
 }
 
 test('the twin sails walk starts on the north sidewalk, clears the columns and stops before open water',()=>{
@@ -94,13 +95,40 @@ test('both graphics levels keep the new deck above the slope with a clipped hedg
         assert.ok(Math.abs(y-W.ground(x,z)-rise-.011)<.0001);
         continue;
       }
+      if(key==='lakeStone'&&i>=b.floorEnd)continue; // Rail and retaining wall.
       if(mesh.N[4*i+1]<124)continue;
       const h=sailFloor(x,z,W.ground,level);
       assert.ok(y>W.ground(x,z)+.074,'terrain intrusion at '+[x,z]);
       assert.ok(Math.abs(y-h)<.01,'floor mismatch at '+[x,z]);
     }
   }
-  assert.ok(triangles<2400);
+  assert.ok(triangles-28*26<2400); // Exclude posts previously drawn as boxes.
+});
+
+test('the 28 posts share watertight courses and a single cap on each square shaft',()=>{
+  const mesh=new W.Buf(),walls=[];
+  sailRail({ground:W.ground,mats:{},buf:()=>mesh,beam(){},V:(...p)=>new Vector3(...p),
+    solid:(...a)=>walls.push(a)},level);
+  assert.equal(mesh.ni/3,28*26+3*18*4);
+  const tops=[];
+  for(let i=0;i<mesh.nv;i+=4){
+    const p=k=>new Vector3().fromArray(mesh.P,3*(i+k));
+    const n=new Vector3().fromArray(mesh.N,4*i).normalize();
+    assert.ok(p(1).sub(p(0)).cross(p(3).sub(p(0))).normalize().dot(n)>.999);
+    if(n.y<.999)continue;
+    const {x,y,z}=p(0).lerp(p(2),.5);
+    assert.ok(Math.abs(y-sailFloor(x,z,W.ground,level)-.915)<.001);
+    assert.ok(walls.some(([a,b,w,d])=>Math.abs(x-a)<=w/2&&Math.abs(z-b)<=d/2));
+    assert.ok(tops.every(v=>v.distanceTo(p(0))>1));
+    tops.push(p(0));
+    // Four side quads per course. The fourth vertex on the lower
+    // course must coincide with the first on the one above.
+    for(let j=1;j<=8;j++){
+      const upper=-4*j,lower=upper-16;
+      assert.deepEqual(p(upper),p(lower+3));
+    }
+  }
+  assert.equal(tops.length,28);
 });
 
 test('only the fishing set at the entrance moves, keeping its identity and reach',()=>{
