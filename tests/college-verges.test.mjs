@@ -24,6 +24,31 @@ const items=collegeVerges({...W,solid:(...args)=>walls.push(args),sign:(...args)
   cyl:noop,box:noop,buf:()=>batch,at:noop,put:noop});
 const cars=items.filter(t=>t.k===4);
 
+test('the corner kiosk roof reaches all four fascia corners and its seams follow the slopes',()=>{
+  const x=249.266,z=-584.68,y=ground(x,z)+.096;
+  const seams=[],legs=[];
+  let roof;
+  collegeVerges({...W,solid:noop,sign:noop,cyl:noop,box:noop,at:(...p)=>p,
+    put:(m,g,[X,Y,Z,angle])=>{
+      if(X===x&&Z===z)roof=g.clone().rotateY(angle);
+      if(g.parameters.radiusTop===.014&&Math.abs(Z-z)<1.3)legs.push(g);
+    },
+    buf:(m,X,Z)=>X===x&&Z===z?{quad:(a,b,c,d,n)=>{if(n[1]>0)seams.push([a,b,c,d])}}:batch});
+  const p=roof.attributes.position;
+  for(const u of [-1,1])for(const v of [-1,1])
+    assert.ok(Array.from({length:p.count},(_,i)=>i).some(i=>p.getY(i)<0&&
+      p.getX(i)*u>=1.578/2&&p.getZ(i)*v>=1.583/2));
+  assert.equal(seams.length,28);
+  for(const q of seams)for(const [X,Y,Z] of q){
+    const r=Math.max(Math.abs(X-x),Math.abs(Z-z));
+    const gap=Y-y-2.474-(1.12/Math.SQRT2-r)*.164*Math.SQRT2/.29;
+    assert.ok(gap>.003&&gap<.007);
+  }
+  assert.equal(legs.length,4);
+  assert.equal(new Set(legs).size,1);
+  assert.ok(legs[0].parameters.openEnded);
+});
+
 test('the 30 disc faces eastbound traffic on 鸿福路 and the two hedge rows leave the footway open',()=>{
   const [plate]=labels.filter(q=>q[1]>250&&q[3]< -580);
   const [,x,y,z,yaw,w,h,o]=plate;

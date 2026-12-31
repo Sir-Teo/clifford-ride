@@ -62,7 +62,18 @@ function crossingKiosk(W,items){
   panel(0,-.21,0,1.455,.318,1.451,trim);
   panel(0,.104,0,1.421,2.32,1.426);
   panel(0,2.37,0,1.578,.104,1.583,trim);
-  W.cyl('white',x,y+2.474,z,1.111,.164,ivory,4,.83);
+  // The pressed roof follows the square fascia. A four-sided cylinder
+  // starts on a corner, so turn it half a facet to seat all four eaves.
+  W.put('white',new CylinderGeometry(.83,1.12,.164,4),W.at(x,y+2.556,z,pi/4),ivory);
+  const face=W.buf('white',x,z),uv=[[0,0],[1,0],[1,1],[0,1]],seam=W.lin(trim);
+  for(const [a,b] of [[1,0],[0,1],[-1,0],[0,-1]]){
+    const p=(r,h,u)=>[x+a*r-b*u,y+h,z+b*r+a*u];
+    for(let i=-3;i<=3;i++){
+      const u=i*.163-.0105;
+      face.quad(p(.792,2.479,u),p(.587,2.643,u),p(.587,2.643,u+.021),p(.792,2.479,u+.021),
+        [.625*a,.781,.625*b],uv,seam);
+    }
+  }
   W.cyl('metal',x-.332,y+2.626,z,.073,.068,steel,8);
   W.cyl('white',x-.332,y+2.694,z,.061,.101,'#bd382a',8,.046);
   // Sliding sash and pressed lower panel facing the side crossing.
@@ -83,8 +94,9 @@ function crossingKiosk(W,items){
   W.solid(x,z,1.568,1.512);
   // Short chrome stool, with four legs and a low square stretcher.
   const a=x+.272,b=z-1.043,h=W.ground(a,b)+.093;
+  const leg=new CylinderGeometry(.014,.014,.56,5,1,true);
   for(const u of [-1,1]){
-    for(const v of [-1,1])W.cyl('metal',a+u*.117,h-.081,b+v*.117,.014,.56,steel,5);
+    for(const v of [-1,1])W.put('metal',leg,W.at(a+u*.117,h+.199,b+v*.117),steel,true);
     W.box('metal',a+u*.117,h+.133,b,.022,.024,.266,steel);
     W.box('metal',a,h+.133,b+u*.117,.266,.024,.022,steel);
   }
@@ -93,7 +105,9 @@ function crossingKiosk(W,items){
   items.push({x:247.48,z:-584.297,k:5,s:1.43,c:[.221,.327,.111]});
   // Small laminated notice at the window. Its text is illegible.
   panel(-.266,1.848,-.757,.354,.192,.012,'#a6454d');
-  for(let i=0;i<3;i++)panel(-.266,1.89+.036*i,-.767,.277,.01,.006);
+  const line=(u,h)=>[x+u,y+h,z-.767];
+  for(const h of [1.89,1.926,1.962])
+    face.quad(line(-.404,h),line(-.404,h+.01),line(-.127,h+.01),line(-.127,h),[0,0,-1],uv,W.lin(ivory));
 }
 
 // The returning bus at 06:14.43 looks east along 鸿福路. Its 30 plate
