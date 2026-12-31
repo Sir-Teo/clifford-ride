@@ -123,9 +123,9 @@ function shelter({roads,ground,box,solid,cyl,sign,buf,lin}){
     const [x,z]=point(s,t);
     return [x,y,z];
   }
-  function block(s,t,y,w,h,d,c,tilt=0){
+  function block(s,t,y,w,h,d,c){
     const [x,z]=point(s,t);
-    box('metal',x,y,z,w,h,d,c,F.angle,tilt);
+    box('metal',x,y,z,w,h,d,c,F.angle);
   }
   for(const side of [-1,1]){
     const s=side*1.58;
@@ -133,7 +133,7 @@ function shelter({roads,ground,box,solid,cyl,sign,buf,lin}){
       const y=pos(s,v);
       // Carry each upright into the curved sheet at its own inset.
       const crown=top+.29*Math.cos(v*Math.PI/2.14);
-      block(s,v,y-.05,.067,crown-y-.01,.079,white);
+      block(s,v,y-.05,.067,crown-y,.079,white);
       block(s,v,y+.195,.124,.108,.135,'#8a928d');
     }
     const [x,z]=point(s,0);
@@ -153,14 +153,19 @@ function shelter({roads,ground,box,solid,cyl,sign,buf,lin}){
     }
   }
   function curve(j){return [1.07*(j/6-1),top+.29*Math.sin(j*Math.PI/12)]}
-  for(let j=0;j<12;j++){
-    const [a,y]=curve(j),[b,Y]=curve(j+1),d=Math.hypot(b-a,Y-y),t=(a+b)/2;
-    const tilt=-Math.atan2(Y-y,b-a);
-    block(0,t,(Y+y)/2-.058,3.54,.062,d+.01,'#357673',tilt);
+  // One continuous green sheet. The white hoops and eave bars close
+  // all four edges. Share the slope across the twelve former joints.
+  const frameInk=buf('metal',F.x,F.z),green=lin('#357673');
+  for(const side of [1,-1])for(let j=0;j<=12;j++){
+    const [t,y]=curve(j),dy=.29*Math.PI/2.14*Math.cos(j*Math.PI/12);
+    const scale=side/Math.hypot(1,dy),k=frameInk.nv;
+    for(const s of [-1.74,1.74])
+      frameInk.v(...P(s*side,t,y-.027+side*.031),F.v*dy*scale,scale,-F.u*dy*scale,0,0,...green);
+    if(j)frameInk.tri(k-2,k,k-1,k-1,k,k+1);
   }
   // Two white end hoops and two narrower seams. Join the facets on
   // each section of the arch instead of capping every short piece.
-  const frameInk=buf('metal',F.x,F.z),paint=lin(white),axis=[F.u,0,F.v];
+  const paint=lin(white),axis=[F.u,0,F.v];
   for(const s of [-1.74,-.58,.58,1.74]){
     const w=Math.abs(s)>1?.04:.023;
     const ring=j=>{

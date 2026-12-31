@@ -44,7 +44,7 @@ test('the shelter, poster cases, edging, bumpers and priority signs stay inside 
       inside(x+i*Math.cos(angle)+j*Math.sin(angle),z-i*Math.sin(angle)+j*Math.cos(angle));
   },buf:m=>batches[m]??=new W.Buf(),solid:(...p)=>walls.push(p),
     cyl:(_,x,y,z)=>inside(x,z),sign:(...args)=>signs.push(args)});
-  assert.equal(parts.filter(c=>c==='#357673').length,12);
+  assert.equal(batches.metal.ni/3,48+4*(12*8+4));
   assert.equal(parts.filter(c=>c==='#235489').length,2);
   // All four poster faces and two bin stamps use single-sided quads.
   const {C,N,nv}=batches.plain;
@@ -176,14 +176,18 @@ test('both frames meet the arch and the timetable ink faces the waiting area',()
   const parts=[],batches={};
   yueStop({...W,box:(...b)=>parts.push(b),buf:m=>batches[m]??=new W.Buf(),solid(){},cyl(){},sign(){}});
   const poles=parts.filter(b=>b[4]===.067&&b[6]===.079);
-  const roof=parts.filter(b=>b[7]==='#357673');
+  const {P,I}=batches.metal;
+  const vertex=i=>new T.Vector3().fromArray(P,3*I[i]);
   assert.equal(poles.length,4);
   for(const [,x,y,z,,height] of poles){
-    const sheet=roof.reduce((a,b)=>Math.hypot(a[1]-x,a[3]-z)<Math.hypot(b[1]-x,b[3]-z)?a:b);
-    const [,X,Y,Z,,,,,angle,tilt]=sheet;
-    const t=(x-X)*Math.sin(angle)+(z-Z)*Math.cos(angle);
-    const overlap=y+height-(Y+.031-t*Math.tan(tilt));
-    assert.ok(Math.abs(overlap*Math.cos(tilt))<.031,String(overlap));
+    const ray=new T.Ray(new T.Vector3(x,y,z),new T.Vector3(0,1,0));
+    const hits=[];
+    for(let i=0;i<48*3;i+=3){
+      const hit=ray.intersectTriangle(vertex(i),vertex(i+1),vertex(i+2),false,new T.Vector3());
+      if(hit)hits.push(hit.y);
+    }
+    assert.equal(hits.length,2);
+    assert.ok(y+height<=hits[0]&&y+height>=hits[1],String(y+height-hits[1]));
   }
   const {C,N,nv}=batches.plain;
   let lines=0;
@@ -200,8 +204,15 @@ test('the four continuous hoops have only end caps and the planted pocket stays 
   yueStop({...W,box:(...p)=>parts.push(p),buf:m=>batches[m]??=new W.Buf(),
     solid:(...p)=>walls.push(p),cyl(){},sign(){}});
   const {nv,P,N}=batches.metal;
-  assert.equal(nv,4*4*(12*4+2));
-  for(let i=0;i<nv;i+=4){
+  const sheet=2*2*13;
+  assert.equal(nv,sheet+4*4*(12*4+2));
+  for(let i=0;i<48*3;i+=3){
+    const {I}=batches.metal;
+    const read=j=>new T.Vector3().fromArray(P,3*I[i+j]);
+    const normal=read(1).sub(read(0)).cross(read(2).sub(read(0))).normalize();
+    for(let j=0;j<3;j++)assert.ok(normal.dot(new T.Vector3().fromArray(N,4*I[i+j]).normalize())>.99);
+  }
+  for(let i=sheet;i<nv;i+=4){
     const read=j=>new T.Vector3().fromArray(P,(i+j)*3);
     const normal=read(1).sub(read(0)).cross(read(3).sub(read(0))).normalize();
     assert.ok(normal.dot(new T.Vector3().fromArray(N,i*4).normalize())>.999);
