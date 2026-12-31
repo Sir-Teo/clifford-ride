@@ -10,7 +10,7 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 MIME = {'.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp',
         '.bin': 'application/octet-stream', '.mp3': 'audio/mpeg', '.json': 'application/json'}
-IMPORT = re.compile(r"""(\bfrom\s*['"])(\.{1,2}/[^'"]+\.js)(['"])""")
+IMPORT = re.compile(r"""((?:\bfrom\s*|\bimport\s*\(\s*)['"])(\.{1,2}/[^'"]+\.js)(['"])""")
 
 
 def data_url(mime, content):
