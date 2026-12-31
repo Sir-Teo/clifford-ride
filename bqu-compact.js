@@ -45,16 +45,27 @@ export function compactTerrace({s,door,west,east},t,B,R,ground,lin,cover){
     [.66,.66,.99,.99]);
   if(twin){
     const m=y=>[s.x,y,s.z+lip*s.side];
+    // The mirrored arch uses the same middle UVs, normals and room id.
     for(const end of [a,b])window(end,m,lo+3.02,cap,0,.25,.189,.374,[.84,.84,1,1]);
+    const k=B.nv-4;
+    // Move the outer top into the first free slot, retaining packed tint.
+    for(const v of [B.P,B.N,B.U,B.C])if(v){
+      const w=v===B.P?3:v===B.U?2:4;
+      v.copyWithin(w*(k+1),w*(k+3),w*(k+4));
+    }
+    B.I.set([k,k-3,k-2,k,k-2,k+1],B.ni-6);
+    B.nv-=2;
   }
   window(y=>left(back,y),y=>right(back,y),cap,eave,
     flip?.75:.25,flip?.25:.75,.413,.56,[.73,.73,.94,.94]);
-  // A single clay-tile slope over a representative set of doors.
+  // A single tiled hood spans adjacent mirrored doors on level pairs.
   if(terraceGarden(s)&&(twin||flip&&s.index%3!==0)){
     const d=(s.width/2-Math.abs(door))-.01;
+    const pair=!twin&&east!=null&&Math.abs(east-s.base)<.12&&s.j%2===0&&s.j+1<s.count;
+    const end=door+d+(pair?2*(s.width/2-door):0);
     const q=(x,v,h)=>[s.x+x,lo+h,s.z+x*s.slope+side*v];
-    R.quad(q(door-d,11.36,2.983),q(door+d,11.36,2.983),
-      q(door+d,11.97,2.74),q(door-d,11.97,2.74),[0,.929,side*.37],
-      [[0,.62],[1,.62],[1,0],[0,0]],lin('#bb7562'));
+    R.quad(q(door-d,11.36,2.983),q(end,11.36,2.983),
+      q(end,11.97,2.74),q(door-d,11.97,2.74),[0,.929,side*.37],
+      [[0,.62],[pair?2:1,.62],[pair?2:1,0],[0,0]],lin('#bb7562'));
   }
 }
