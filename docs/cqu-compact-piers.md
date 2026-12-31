@@ -1,0 +1,7 @@
+# The compact C区 gate piers
+
+[Face the gate on 福华十一街](../index.html#survey/459.75/-205.4/180/4/76/1.57). The [Fang close-up](https://imgwcs2.soufunimg.com/viewimage/house/2019_07/31/a54b6dac-79cf-4410-aef9-6028beb958e9/1400x1050.jpg?t=1) shows two blue plaques beside the shared entrance, below a red tiled stair hood. The [wider view](https://imgwcs2.soufunimg.com/viewimage/house/2019_07/31/ef3c5efb-da45-432e-ba3b-f941bf8f0283/1400x1050.jpg?t=1) and [southern example](https://imgwcs2.soufunimg.com/viewimage/house/2019_07/31/488d0829-869b-4324-8b28-b52d3855febb/1400x1050.jpg?t=1) show the garden walls meeting the piers. The precise dimensions are estimates shared with the detailed model. Compact keeps plain blue plaques.
+
+The [pier checks](../tests/cqu-compact-piers.test.mjs) compare all 74 pairs on the three photographed roads. Each pier starts 96 cm from the centreline, spans 60 cm and returns 48 cm into the garden. The rear face closes the opening seen when looking back through the gate. The front sits 12 mm beyond the compact fence to prevent overlapping surfaces. Both plaques use the shared stair surface height.
+
+Eight segments now put a vertex at the crown of each compact arch. Across all 320 compact façades with projecting stair details, including the new backs, this saves 1,032 triangles and 2,064 vertices. The standalone module grew by 69 minified gzip bytes. Desktop Chromium and mobile WebKit both completed the [100.10 m walk](../tests/cqu-gate-walk.cjs) across three entrances on 十一街 and 十街 with a maximum step of 11.28 cm.

@@ -92,7 +92,7 @@ export function entryHood(s,panel){
     panel('plain',p,ledge);
 }
 
-export function compactLoggias({s,quad,at,gate}){
+export function compactLoggias({s,quad,at,gate,surface}){
   const y=s.base,a=s.width/2,lip=11.4,south=s.n>=17;
   const P=(x,h,v)=>[x,h+y,v];
   const face=(l,r,v,h,H,c=wall,shade,m='plain',uv,id)=>{
@@ -106,6 +106,8 @@ export function compactLoggias({s,quad,at,gate}){
   const age=(d,i)=>.21+.48*(wallSeed(s.seed,d+29,i)%79)/78;
   const foot=s.foundation-y,shaft=11.335,top=s.pitched?6.53:11.33;
   const slot=slotStair(s);
+  const centre=gate-.24;
+  const pierTop=Math.max(1.85,(surface??at)(0,centre)-y+2.04);
   face(-1.04,1.04,shaft,foot,top,wall,[.58,.62,.91,.91]);
   face(-.775,.775,shaft+.015,0,2.42,ink);
   face(-.71,.71,shaft+.024,.12,2.3,stone,undefined,'rail',rect(0,0,2,1));
@@ -199,8 +201,9 @@ export function compactLoggias({s,quad,at,gate}){
       if(j<s.floors)slab(L,R,rear,lip,h+.903,ledge);
     }
     const spring=(south||s.pitched?1:2)*3.12+1.48,mid=(L+R)/2;
-    const arc=(i,v)=>P(mid-(R-L)*.5*Math.cos(i*Math.PI/9),spring+1.338*Math.sin(i*Math.PI/9),v);
-    if(!slot)for(let i=0;i<9;i++){
+    // Eight chords put a vertex at the crown instead of a flat segment.
+    const arc=(i,v)=>P(mid-(R-L)*.5*Math.cos(i*Math.PI/8),spring+1.338*Math.sin(i*Math.PI/8),v);
+    if(!slot)for(let i=0;i<8;i++){
       const p=arc(i,lip),q=arc(i+1,lip);
       const A=P(p[0],spring+1.474,lip),B=P(q[0],spring+1.474,lip);
       quad('plain',[p,q,B,A],wall,undefined,[.94,.96,.63+age(d,i+1)*.53,.63+age(d,i)*.53]);
@@ -228,10 +231,16 @@ export function compactLoggias({s,quad,at,gate}){
       if((h===2.83)===(s.side>0))rim.reverse();
       for(let j=1;j<7;j+=2)quad('plain',[rim[0],rim[j],rim[j+1],rim[j+2]],stone);
     }
-    const base=at(d*1.27,gate)-y;
-    face(d*1.27-.29,d*1.27+.29,gate+.022,base-.12,base+2.19,wall,[.37,.41,.99,.94]);
-    for(const t of [-.29,.29])cheek(d*1.27+t,gate-.36,gate+.022,base-.12,base+2.19,wall);
-    slab(d*1.27-.29,d*1.27+.29,gate-.36,gate+.022,base+2.19,ledge);
-    face(d*1.27-.155,d*1.27+.155,gate+.041,base+1.83,base+2.01,'#174977');
+    // Match the full opening and rear return. Bring the tiled face
+    // just clear of the flush compact fence at the street edge.
+    const x=d*1.26,low=at(x,centre)-y-.32,front=gate+.012,back=gate-.48;
+    face(x-.30,x+.30,front,low,pierTop,wall,[.37,.41,.99,.94]);
+    face(x+.30,x-.30,back,low,pierTop,wall,[.37,.41,.84,.82]);
+    for(const t of [-.30,.30]){
+      const left=t*s.side<0;
+      cheek(x+t,left?back:front,left?front:back,low,pierTop,wall);
+    }
+    slab(x-.30,x+.30,s.side>0?back:front,s.side>0?front:back,pierTop,ledge);
+    face(x-.154,x+.154,front+.008,pierTop-.32,pierTop-.128,'#174977');
   }
 }
