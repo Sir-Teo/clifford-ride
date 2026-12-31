@@ -25,6 +25,12 @@ The exact sizes of the piers, number and positions of palms, signs, bins, return
 
 The browser check covered stations 688–893 on 学院路 and the four complete side streets at centre and ±0.69 m. All 60 rides finished on the first attempt across compact and full modes.
 
+## Lanterns on the east piers
+
+Follow the [north pier on 21](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800011705030931587739B&from=PC) into the [tile below](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030931587739B&from=PC). A lighter pane sits above a dark foot. On 23 the [left pier](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800011705030932137359B&from=PC) and [right pier](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030932137359B&from=PC) show the projecting hood and narrow point. The four-sided section, exact proportions and matching fittings across all four streets are estimates.
+
+The [flyover at 02:24–02:26](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=144) shows the school bus lanes farther north. The [school gate photographs](wechat-sources.md) show caged round lamps at Gate 5. The residential lanterns here follow the street views. All eight share four small meshes during construction, with the foot and hood closing the ends of the pane. This saves 64 triangles across the eight lanterns and leaves the masonry footprints unchanged.
+
 ## Portable posts at the east gates
 
 [Look through the opening on 23](../index.html#survey/241.65/256.5/109/-9/64/1.72). The 3 May 2017 tiles show [four bands rising from a grey weight on 21](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030931587739B&from=PC), [a worn yellow stripe down the weight on 22](https://mapsv0.bdimg.com/?qt=pdata&pos=4_6&z=5&sid=09004800011705030932070599B&from=PC) and [a shorter stack of yellow, black and yellow on 23](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030932137359B&from=PC). The last view resolves one post clearly. Matching the other post to it, the cap colours, band heights and the depth of the weights are estimates.

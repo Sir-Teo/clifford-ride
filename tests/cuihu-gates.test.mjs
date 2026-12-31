@@ -95,6 +95,30 @@ test('the smoothed bus lines clear the parked vehicles and the delivery van mirr
   }
 });
 
+test('eight pier lanterns share a closed foot and pointed hood around open panes',()=>{
+  const lamps=new Map();
+  cuihuGates({...W,buf:()=>new W.Buf(),solid:noop,sign:noop,box:noop,cyl:noop,at:(...p)=>p,
+    put:(m,g,[x,y,z],color,small)=>{
+      if(Math.abs(x-248.116)>.001)return;
+      assert.ok(small&&m==='metal');
+      if(!lamps.has(z))lamps.set(z,[]);
+      const h=g.parameters.height/2;
+      lamps.get(z).push({g,bottom:y-h,top:y+h});
+    }});
+  assert.equal(lamps.size,8);
+  assert.equal(new Set([...lamps.values()].flat().map(s=>s.g)).size,4);
+  for(const [z,parts] of lamps){
+    const [foot,glass,roof,tip]=parts;
+    assert.ok(solids.some(([x,Z,w,d])=>x===248.56&&Z===z&&w===.75&&d===.75));
+    assert.ok(glass.g.parameters.openEnded);
+    assert.equal(glass.g.parameters.radiusBottom,foot.g.parameters.radiusTop);
+    assert.ok(roof.g.parameters.radiusBottom>glass.g.parameters.radiusTop);
+    assert.ok(Math.abs(foot.top-glass.bottom)<1e-6&&Math.abs(glass.top-roof.bottom)<1e-6);
+    assert.ok(tip.bottom<roof.top&&tip.top>roof.top);
+    assert.ok(parts.reduce((sum,{g})=>sum+g.index.count/3,0)<=40);
+  }
+});
+
 test('the six portable gate posts use contiguous open bands and one closed top',()=>{
   const bands=[],weights=[],caps=[];
   cuihuGates({...W,buf:()=>new W.Buf(),solid:noop,sign:noop,at:(...p)=>p,

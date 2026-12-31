@@ -33,15 +33,14 @@ export function cuihuVerge(t){
   return t.k===2||t.k===1&&t.x===231.2&&t.z===221.2;
 }
 
-function pier(W,x,z){
+function pier(W,x,z,lamp){
   const y=W.ground(x,z);
   for(const [h,w,H,c] of [[-.11,.737,.572,base],[.462,.614,1.951,stone],
     [2.413,.711,.098,base],[2.511,.791,.117,stone],[2.628,.846,.042,base]])
     W.box('plain',x,y+h,z,w,H,w,c);
   // Small black lantern and its wall bracket.
   W.box('metal',x-.34,y+1.746,z,.094,.235,.079,iron);
-  W.cyl('metal',x-.444,y+1.78,z,.084,.197,'#635c4e',6,.104);
-  W.cyl('metal',x-.444,y+1.977,z,.133,.105,iron,6,.021);
+  for(const [g,h,c] of lamp)W.put('metal',g,W.at(x-.444,y+h,z),c,true);
   W.solid(x,z,.75,.75);
 }
 
@@ -74,13 +73,13 @@ function bollard(W,x,z,i){
   W.solid(x,z,.33,.33);
 }
 
-function gates(W,z,i){
+function gates(W,z,i,lamp){
   // The masonry stands just beyond the paths connecting the entrances
   // at the west ends of the apartment blocks.
   const x=248.56;
   for(const s of [-1,1]){
     const u=z+s*3.238;
-    pier(W,x,u);
+    pier(W,x,u,lamp);
     ironwork(W,x,u,x+2.905,u-s*.124,true);
     ironwork(W,x,u,x,z+s*7.98,false);
     if(i)bollard(W,245.76,z+s*2.727,i);
@@ -212,7 +211,12 @@ function delivery(W){
 export function cuihuGates(W){
   if(!W.D?.equ||!cuihuFit(W.roads))return [];
   const items=[];
-  for(const [i,[,z]] of junctions.entries())gates(W,z,i);
+  // Views on 21 and 23 show a dark foot, pale pane and pointed cap.
+  // Share four moulds across all eight piers. The foot and roof close the glass.
+  const lamp=[[.105,.055,.064,1.782],[.119,.105,.132,1.88],
+    [0,.146,.096,1.994],[0,.026,.079,2.063]].map(([top,r,h,y],i)=>
+    [new CylinderGeometry(top,r,h,4,1,i===1,Math.PI/4),y,i===1?'#827962':iron]);
+  for(const [i,[,z]] of junctions.entries())gates(W,z,i,lamp);
   verges(W,items);delivery(W);
   for(const side of [-1,1])for(const [z,parkModel,c] of side<0?west:east){
     const x=238.9-(z-89.1)*.00238+side*4.424;
