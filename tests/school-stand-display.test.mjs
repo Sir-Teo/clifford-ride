@@ -12,14 +12,25 @@ for(const compact of [false,true])test('west stand cover, screen and folded tail
   makeSchoolSports({compact,ground:W.ground,lin:W.lin,walls:[],mats:{},night:[],beam:noop,cyl:noop,speck:noop,
     cv:()=>[{}, {fillRect:noop,strokeRect:noop,fillText:noop}],tx:c=>c,
     patch:()=>({geometry:{attributes:{position:{count:0}},computeBoundingSphere:noop}}),
-    buf:m=>({quad:(a,b,c,d,n)=>{if(centre(a[0],a[2]))faces.push({m,a,b,c,d,n})}}),
+    buf:m=>({quad:(a,b,c,d,n,uv,col,seed,shade)=>{if(centre(a[0],a[2]))faces.push({m,a,b,c,d,n,shade})}}),
     box:(m,x,y,z,w,h,d)=>{if(centre(x,z))boxes.push({x,y:y-deck,z,w,h,d})}},W.D);
   const middle=boxes.filter(b=>near(b.z,-491.5));
   const screen=middle.find(b=>b.d===9&&b.h===5),roof=middle.find(b=>b.w>4&&b.d>8);
   assert.ok(roof&&screen&&screen.y>roof.y+roof.h&&screen.y-roof.y<1);
   assert.ok(middle.every(b=>b.y>3.21));
   assert.equal(boxes.filter(b=>near(b.x,257.225)&&b.h>1.4&&b.d>1).length,4);
-  const cloth=faces.filter(f=>f.a[0]>253.8&&f.a[0]<254&&f.a[1]<deck+3.3);
+  const panes=faces.filter(f=>near(f.a[0],257.259)&&near(f.a[1],deck+1.399));
+  assert.equal(panes.length,4);
+  const north=panes.filter(f=>f.a[2]<-491.5);
+  assert.equal(north.length,2);
+  for(const {a,b,c,d,shade} of north){
+    assert.ok(shade[0]>shade[3]&&shade[1]>shade[2]);
+    assert.ok(faces.some(f=>near(f.a[1],d[1])&&near(f.b[1],c[1])&&near(f.a[2],a[2])&&near(f.b[2],b[2])));
+  }
+  const doors=faces.filter(f=>near(f.a[1],deck+.045)&&near(f.d[1]-f.a[1],2.388));
+  assert.equal(doors.length,2);
+  for(const {a,n} of doors)assert.ok((a[2]+491.5)*n[2]<0);
+  const cloth=faces.filter(f=>f.a[1]>deck+3&&f.a[0]>253.8&&f.a[0]<254&&f.a[1]<deck+3.3);
   assert.equal(cloth.length,8);
   for(const {a,b,c,d,n} of cloth){
     assert.ok(Math.abs(n[0])>.8);

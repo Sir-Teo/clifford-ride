@@ -595,20 +595,20 @@ function standRail({box,buf,lin},y,{start,end}){
   }
 }
 
-function standFace({buf,lin},m,colour,a,b,c,d){
+function standFace({buf,lin},m,colour,a,b,c,d,shade){
   const p=new Vector3(...a),u=new Vector3(...b).sub(p),v=new Vector3(...d).sub(p);
   const n=u.cross(v).normalize().toArray();
   // Keep the tile pitch constant even on the tapering end wall.
   const uv=[a,b,c,d].map(([x,y,z])=>[(n[0]?z:x)/3,(n[1]?z:y)/3]);
-  buf(m,a[0],a[2]).quad(a,b,c,d,n,uv,lin(colour));
+  buf(m,a[0],a[2]).quad(a,b,c,d,n,uv,lin(colour),undefined,shade);
 }
 
 // Two dark windows face the lanes. The doors and returns face the opening.
 function standBooth(env,y,{x,w,booth:z,side:s}){
   const {box}=env;
   const face=x+w/2,end=z-s*2.25;
-  const east=(X,Z,v,d,h,c)=>standFace(env,'white',c,[X,y+v,Z+d/2],[X,y+v,Z-d/2],
-    [X,y+v+h,Z-d/2],[X,y+v+h,Z+d/2]);
+  const east=(X,Z,v,d,h,c,shade)=>standFace(env,'white',c,[X,y+v,Z+d/2],[X,y+v,Z-d/2],
+    [X,y+v+h,Z-d/2],[X,y+v+h,Z+d/2],shade);
   box('plain',x,y-.05,z,w,3.29,4.5,'#efede3');
   box('plain',x,y-.043,z,w+.048,.24,4.542,'#aca99d');
   box('plain',x,y+3.07,z,w+.034,.17,4.54,'#cbc7ba');
@@ -618,8 +618,11 @@ function standBooth(env,y,{x,w,booth:z,side:s}){
   for(const t of [-1,1]){
     const Z=z+t*1.026;
     box('metal',face,y+1.354,Z,.059,1.466,1.18,'#879296');
-    east(face+.034,Z,1.399,1.094,1.377,'#202d35');
-    east(face+.039,Z,2.391,1.094,.381,'#3d4d52');
+    // BV1CJ41127ms 03:26.62–03:26.81. Both north panes lighten
+    // towards the sill, particularly the one nearest the opening.
+    const light=s<0?(t>0?.96:.56):.24;
+    east(face+.034,Z,1.399,1.094,.977,'#69777b',[light,.78*light,.11,.16]);
+    east(face+.034,Z,2.376,1.094,.4,'#303c44');
     // Lighter strip inside the south booth in the 03:24.44 pan.
     if(s===1&&t===-1){
       const p=(u,v)=>[face+.044,y+v,Z+u];
@@ -630,7 +633,6 @@ function standBooth(env,y,{x,w,booth:z,side:s}){
     box('white',face,y+1.296,Z,.21,.066,1.265,white);
   }
   box('metal',x-.93,y+.017,end,.985,2.469,.093,'#8e9798');
-  box('plain',x-.93,y+.045,end-.05*s,.902,2.388,.032,'#d0d5d3');
   box('metal',x-1.24,y+1.056,end-.1*s,.14,.036,.086,steel);
   box('metal',x+.61,y+1.35,end,1.07,1.42,.063,'#6c797f');
   const inset=(u,v,w,h,d,c)=>{
@@ -640,6 +642,8 @@ function standBooth(env,y,{x,w,booth:z,side:s}){
   inset(.61,1.41,.965,1.31,.039,'#2a3e47');
   inset(.61,2.355,.986,.042,.046,'#768287');
   inset(.61,1.389,.041,1.35,.051,'#768287');
+  // Flush door skin on the solid metal backing.
+  inset(-.93,.045,.902,2.388,.066,'#d0d5d3');
   inset(-.93,.087,.823,.169,.073,'#abb4b1');
   inset(-1.24,.967,.069,.185,.075,'#798183');
   box('white',x+.61,y+1.29,end,1.18,.08,.198,white);
