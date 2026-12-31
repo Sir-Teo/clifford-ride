@@ -402,3 +402,27 @@ test('both rear shelter passages stay on paving at the outer edge of 祈福大�
     assert.ok(W.inside(estate,x,z)&&W.roadGap(x,z)>1);
   }
 });
+
+test('the four end sheets meet the uprights and each post reaches the rolled roof',()=>{
+  const s=site();
+  luyiStops(s);
+  const {P,N,nv}=s.mesh.white;
+  for(const [x,z] of [[-123.69,-458.62],[-122.34,-100.25]])for(const d of [-1,1]){
+    const Z=z+d*1.67,y=W.ground(x,z)+.278;
+    let area=0,panels=0;
+    for(let j=0;j<nv;j+=4){
+      if(Math.abs(P[3*j+2]-Z)>.001||!N[4*j+2])continue;
+      const w=P[3*j+3]-P[3*j],h=P[3*j+7]-P[3*j+1];
+      assert.ok(w>0&&h>0&&P[3*j]>=x-.571&&P[3*j+3]<=x+.571);
+      area+=w*h;
+      panels++;
+    }
+    assert.ok(Math.abs(area-1.14*(2.27-1.18))<.001);
+    assert.ok(panels>5&&panels*2<48);
+    for(const side of [-1,1]){
+      const post=s.boxes.find(([,u,,v,r])=>u===x+.605*side&&v===Z&&r===.04);
+      const roof=y+2.38+.24*(1-.605**2);
+      assert.ok(post[2]+post[5]>=roof-.034&&post[2]+post[5]<roof);
+    }
+  }
+});

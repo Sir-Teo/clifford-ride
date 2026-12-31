@@ -64,3 +64,9 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 A 64 cm strip now follows the rear of the southern stop. At 576 the projected width of the last paving slabs increases from 2.16 m to 2.55 m beyond the opening, continuing the slope of the garden entrance. These dimensions are estimated from clearance in the game. The street views do not establish exact kerb heights or the rear edge of the paving.
 
 The [surface check](../tests/cuiyi-walk.test.mjs) samples the walking line every 2.5 cm across both stops. The largest permitted change there is 1.5 cm, including the old 1.4 cm joint at the garden. The existing 24.78 m garden walk to the bench passed in both browsers. The Seventh Street view adds 36 triangles and holds at 722 calls on full Chromium and 669 on compact WebKit.
+
+### End frames on the two rolled shelters
+
+The [north end beside 576](https://mapsv0.bdimg.com/?qt=pdata&pos=4_2&z=5&sid=09004800011705030946031639B&from=PC) has a red field and a cooler panel visible beyond the bench. The [Seventh Street end](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705030956351569B&from=PC) and [adjoining view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_2&z=5&sid=09004800011705030956351569B&from=PC) show lighter green paper panels. Cross-check the reverse views in the table above. Heading colors and the shapes inside the metal frames are approximate.
+
+The uprights now meet the inside of the rolled cover. Each sign fills the gap between the posts with a single double-sided sheet assembled from adjoining strips. Omitting the separate lower bar, four short post caps and the solid panel boxes saves 64 triangles per shelter. The bench and passenger positions stay fixed.

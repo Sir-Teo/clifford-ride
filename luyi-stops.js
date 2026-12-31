@@ -26,6 +26,30 @@ export function rolledRoof({box,lin,buf},x,y,z,radius,end,rise,ribs,colour){
   }
 }
 
+// Both faces share one sheet. Adjacent strips keep the colour blocks
+// legible at a distance without overlapping decals or invented text.
+function endPanel({buf,lin},x,y,z,north,near){
+  const face=buf('white',x,z),red='#913f3d',green='#548063',paper='#e6e1cd';
+  const field=north?(near?red:'#7da9ac'):'#b3bc90';
+  const strip=(h,H,c,a=-.57,b=.57)=>face.quad([x+a,y+h,z],[x+b,y+h,z],
+    [x+b,y+H,z],[x+a,y+H,z],[0,0,1],uv,lin(c));
+  const a=north?-.31:-.42,b=north?.17:.38,ink=north?'#c98e6a':green;
+  strip(1.18,1.23,trim);
+  strip(1.23,1.35,field);
+  strip(1.35,1.82,field,-.57,a);
+  strip(1.35,1.82,field,b,.57);
+  strip(1.35,1.45,paper,a,b);
+  strip(1.45,1.48,ink,a,b);
+  strip(1.48,1.55,paper,a,b);
+  strip(1.55,1.58,ink,a,b);
+  strip(1.58,1.74,paper,a,b);
+  strip(1.74,1.82,ink,a,b);
+  strip(1.82,1.91,field);
+  strip(1.91,2,steel);
+  strip(2,2.22,near?green:red);
+  strip(2.22,2.27,trim);
+}
+
 function shelter(W,x,z,north){
   const {ground,box,solid,cyl}=W;
   const y=ground(x,z)+.278;
@@ -33,17 +57,13 @@ function shelter(W,x,z,north){
   for(const d of [-1,1]){
     for(const k of [-1,1]){
       const X=x+d*.605,Z=z+k*1.67;
-      cyl('metal',X,y-.18,Z,.04,2.59,steel,7);
+      cyl('metal',X,y-.18,Z,.04,2.69,steel,7);
       cyl('metal',X,y-.06,Z,.082,.16,trim,7);
-      box('metal',X,y+2.3,Z,.092,.122,.094,steel);
     }
     const Z=z+d*1.67;
     box('metal',x,y+2.322,Z,1.95,.063,.067,steel);
-    box('metal',x,y+.29,Z,1.23,.047,.046,steel);
     box('metal',x,y+1.16,Z,1.23,.047,.046,steel);
-    // Colour fields on both faces, with no invented route numbers.
-    box('white',x,y+1.19,Z,1.13,.97,.035,north?'#376477':'#8b9b71');
-    box('white',x,y+1.94,Z,1.135,.145,.039,north?'#753e42':'#345957');
+    endPanel(W,x,y,Z,north,d<0);
     solid(x,Z,1.29,.09);
   }
   // Rear slatted bench under the canopy.
