@@ -24,7 +24,7 @@ for(const compact of [true,false])test('Photo 2 path meets the closed gate and a
   assert.ok(mesh.ni/3>1000&&mesh.ni/3<1800);
   assert.ok(leaves.ni/3>3500&&leaves.ni/3<7000);
   const count=(boxes.length+beams)*12+cylinders+Object.values(batches).reduce((n,b)=>n+b.ni/3,0);
-  assert.ok(count<(compact?10700:12100));
+  assert.ok(count<(compact?10600:11950));
   // Three separate narrow trunks lie between the tiles and the dorm
   // wall. The two mature trees flank the view through the shut gate.
   const saplings=walls.filter(([x,z,w])=>x>266&&x<279&&z> -13.6&&z< -11.7&&w<.2);
@@ -57,9 +57,25 @@ for(const compact of [true,false])test('Photo 2 path meets the closed gate and a
   // The elbow pipe sits against the wall beside the hydrant. The pulls
   // are fixed to the first full-height bars either side of the joint.
   assert.ok(boxes.some(([m,x,y,z,w,h,d,c])=>c==='#914c42'&&d>.8&&x>261.3&&z> -12));
-  const pulls=boxes.filter(([m,x,y,z,w,h,d,c])=>c==='#717672'&&h>.4);
-  assert.equal(pulls.length,2);
-  for(const [m,x,y,z] of pulls)assert.ok(boxes.some(([M,X,Y,Z,w,h])=>Z===z&&X<x&&h>1.8));
+  const plates=boxes.filter(b=>b[7]==='#aaa698');
+  assert.equal(plates.length,2);
+  const backs=new Set();
+  for(let i=0;i<wall.nv;i++){
+    const [x,y,z]=wall.P.subarray(3*i,3*i+3);
+    if(Math.abs(x-261.132)<.001&&Math.abs(y-W.ground(261.12,-14.56)-.16)<.001)
+      backs.add(z);
+  }
+  for(const [,x,y,z,w,h] of plates){
+    assert.ok([...backs].some(v=>Math.abs(v-z+.012)<.001));
+    assert.ok(boxes.some(([m,X,Y,Z,W,H])=>Z===z&&X>x+.05&&Y>y&&Y+H<y+h&&H>.38));
+  }
+  const bands=boxes.filter(b=>b[7]==='#98825b');
+  assert.equal(bands.length,2);
+  for(const [,x,y,z] of bands){
+    const rails=boxes.filter(b=>b[6]>1.5&&b[5]<.02&&Math.abs(b[3]-z)<.4);
+    assert.equal(rails.length,2);
+    assert.ok(rails.some(b=>b[1]<x&&Math.abs(b[2]-y)<.01));
+  }
   // At the branch the uninterrupted outer two tiles remain pink.
   const rows=new Map();
   for(let i=0;i<mesh.nv;i++){

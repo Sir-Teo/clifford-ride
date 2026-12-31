@@ -141,6 +141,14 @@ function wicket(W){
   const {box,ground,cyl,solid}=W;
   const x=gate,y=ground(x,axis),post=1.746;
   const wall=W.buf('white',x,axis),tone=W.lin(iron),uv=[[0,0],[1,0],[1,1],[0,1]];
+  // Only the sides of the uprights show between the rails.
+  const upright=(X,Y,Z,H)=>{
+    const pt=(a,b,k)=>[X+a*.012,Y+k*H,Z+b*.012];
+    for(const d of [-1,1]){
+      wall.quad(pt(d,-1,0),pt(d,1,0),pt(d,1,1),pt(d,-1,1),[d,0,0],uv,tone);
+      wall.quad(pt(-1,d,0),pt(1,d,0),pt(1,d,1),pt(-1,d,1),[0,0,d],uv,tone);
+    }
+  };
   // Close the gap below the fixed gate with a worn concrete sill.
   // Its top follows the lawn across the full width of the leaves.
   const p=(u,v)=>[x+u,ground(x+u,axis+v)+.046,axis+v];
@@ -157,20 +165,22 @@ function wicket(W){
     const u=axis+.777*side;
     for(const h of [.141,.289,1.748,1.955])
       box('metal',x,y+h,u,.053,.044,1.526,iron);
-    for(let i=0;i<=13;i++){
-      const edge=i===0||i===13;
-      box('metal',x,y+.137,axis+(.039+.114*i)*side,edge?.061:.024,edge?1.86:1.89,edge?.052:.023,iron);
-    }
-    // Two tall pulls at the centre and a row of small crossed bars.
-    for(const h of [.81,1.22])box('metal',x+.054,y+h,axis+.153*side,.087,.019,.021,iron);
-    box('metal',x+.094,y+.81,axis+.153*side,.022,.429,.021,'#717672');
-    box('metal',x+.036,y+.85,axis+.587*side,.041,.281,.152,iron);
+    for(const i of [0,13])box('metal',x,y+.137,axis+(.039+.114*i)*side,.061,1.86,.052,iron);
+    for(let i=1;i<13;i++)upright(x,y+.16,axis+(.039+.114*i)*side,1.814);
+    // Photo 2. Tall pale plates at the seam and two dark fittings
+    // farther apart, straddling thin horizontal rails.
+    const grip=axis+.153*side,latch=axis+.495*side;
+    for(const h of [.817,.953])box('metal',x,y+h,u,.031,.019,1.526,iron);
+    box('metal',x+.023,y+.96,grip,.024,.45,.146,'#aaa698');
+    for(const h of [.98,1.36])box('metal',x+.064,y+h,grip,.064,.019,.021,iron);
+    box('metal',x+.094,y+.98,grip,.022,.4,.021,iron);
+    box('metal',x+.031,y+.704,latch,.041,.34,.158,iron);
+    box('metal',x+.054,y+.955,latch,.008,.024,.157,'#98825b');
+    // The white batch is double sided. Weave the two diagonals.
     for(let i=2;i<13;i+=3)for(const a of [-1,1]){
       const Z=axis+side*(.096+.114*i);
-      for(const d of [-1,1]){
-        const bar=(e,s)=>[x+d*.009,y+1.87+.091*e,Z+a*.048*e+s*.009];
-        wall.quad(bar(-1,-1),bar(-1,1),bar(1,1),bar(1,-1),[d,0,0],uv,tone);
-      }
+      const bar=(e,s)=>[x+a*.009,y+1.87+.091*e,Z+a*.048*e+s*.009];
+      wall.quad(bar(-1,-1),bar(-1,1),bar(1,1),bar(1,-1),[1,0,0],uv,tone);
     }
   }
   solid(x,axis,.376,post*2+.38);
@@ -183,8 +193,8 @@ function wicket(W){
     wall.quad(pt(-1,d,0),pt(1,d,0),pt(1,d,1),pt(-1,d,1),[0,-.6,d*.8],uv,W.lin('#d2cfc5'));
   }
   box('plain',x,y-.19,-12.035,.295,.674,1.537,cream);
-  for(let i=0;i<11;i++)box('metal',x,y+.439,-11.321-i*.139,.023,1.561,.023,iron);
-  for(const h of [.428,1.815])box('metal',x,y+h,-12.035,.052,.043,1.527,iron);
+  for(let i=0;i<11;i++)upright(x,y+.51,-11.321-i*.139,1.464);
+  for(const h of [.428,1.815,1.955])box('metal',x,y+h,-12.035,.052,.043,1.527,iron);
   solid(x,-12.035,.328,1.516);
   // The hedge behind the side grille stands above the wall. On the
   // garden face a pipe runs along the plinth and elbows into the soil.
@@ -207,13 +217,7 @@ function wicket(W){
     for(const H of [.561,1.833])box('metal',u,(g+h)/2+H,end,length,.04,.054,iron,0,0,angle);
     for(let j=0;j<18;j++){
       const X=a+slope*j/18;
-      // Omit buried ends where each upright joins the coping and rail.
-      const y0=ground(X,end)+.49;
-      const pt=(a,b,k)=>[X+a*.012,y0+k*1.364,end+b*.012];
-      for(const d of [-1,1]){
-        wall.quad(pt(d,-1,0),pt(d,1,0),pt(d,1,1),pt(d,-1,1),[d,0,0],uv,tone);
-        wall.quad(pt(-1,d,0),pt(1,d,0),pt(1,d,1),pt(-1,d,1),[0,0,d],uv,tone);
-      }
+      upright(X,ground(X,end)+.49,end,1.364);
     }
     if(i!==0){
       box('plain',a,g-.26,end,.327,2.374,.327,cream);

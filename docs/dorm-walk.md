@@ -37,3 +37,9 @@ The [walk test](../tests/dorm-path-walk.cjs) follows one character through the w
 [Look straight at the nearest unit](../index.html#survey/277.75/-15.75/180/0/34/4.3). In Photo 2, the fan sits behind a rectangular wire guard. The short face has two columns of dark slots. The pale service panel carries a tiny upper mark and a diagonal red and blue label. The game uses colour blocks for these marks. The blade count and wire spacing are estimates. The [2019 graduation walk](https://www.bilibili.com/video/BV1w4411K7jb/?t=208) and [boarding sources](wechat-sources.md) help distinguish the adjacent arcade and the indoor air conditioner from this outdoor view. Reusing the fan design on the other dorm elevations is an inference.
 
 The change reuses the glazing atlas and crops its grille for the six short ends. The linked view held at 511,479 triangles and 368 calls in desktop Chromium and 166,694 triangles and 161 calls in compact WebKit. The compressed source module grew by 246 bytes.
+
+## The closed gate at the end of Photo 2
+
+[Stand beside the paired pulls](../index.html#survey/263.45/-14.56/270/-9/61/1.58). In the centre of Photo 2, two tall pale rectangles flank the seam. A second pair of darker fittings sits lower and farther apart, across the thin rails. Their function is unclear. The model treats the light rectangles as backing plates and the glints on the darker fittings as narrow brass strips. Their depth, finish and spacing are estimates.
+
+The crossed strips use both sides of the existing white material. The vertical bars end inside the rails or the coping beside the hydrant. Omitting the concealed ends brings the path to 10,598 triangles in compact mode and 11,942 in full. The paving, closed gate collision and branch to the arcade are unchanged.
