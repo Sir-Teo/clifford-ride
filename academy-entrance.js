@@ -107,16 +107,24 @@ function portico({box,cyl,solid,ground,sign,buf,lin}){
     soffit(x+s*1.132,4.288,z+(j+.5)*1.0175,.488,1.004,[1.44,1.33,1.85]);
   for(let j=-2;j<=2;j++)soffit(x,4.435,z+4.277*j,1.794,4.246,[1.64,1.49,1.98]);
   const ridge=(dir,w,H,a,c)=>{
-    // Mitre both slopes exactly at the axis. Overlapping box ends
-    // used to leave a dark upright in the centre of the gable.
+    // At 00:01.83 and 00:02.33 a second fine shadow follows both slopes
+    // halfway up the white face. Estimate a narrow reveal below the lip.
     const p=(u,s,t)=>[x+s*w/2,h+11.442+a-4.368*u+t*H/2,z+dir*u*16.21];
-    const col=lin(c);
+    const col=lin(c),cap=a>.5;
     for(const s of both){
-      wall.quad(p(0,s,-1),p(1,s,-1),p(1,s,1),p(0,s,1),[s,0,0],uv,col);
-      wall.quad(p(0,-1,s),p(1,-1,s),p(1,1,s),p(0,1,s),[0,s*.966,s*dir*.26],uv,
+      const l=s===dir?1:0,r=1-l;
+      const band=(lo,hi,k)=>wall.quad(p(l,s,lo),p(r,s,lo),p(r,s,hi),p(l,s,hi),
+        [s,0,0],uv,col,undefined,[1,1,k,k]);
+      if(a===0){
+        band(-1,0,.6);
+        band(0,1,.74);
+      }else band(-1,1,cap?1:.8);
+      // Only the outer cap has an exposed top and ends. The two
+      // inner courses run into the projecting returns at either side.
+      if(s<0||cap)wall.quad(p(r,-1,s),p(l,-1,s),p(l,1,s),p(r,1,s),[0,s*.966,s*dir*.26],uv,
         s<0?[1.42,1.31,1.82]:col);
     }
-    wall.quad(p(1,-1,-1),p(1,1,-1),p(1,1,1),p(1,-1,1),[0,0,dir],uv,col);
+    if(cap)wall.quad(p(1,-dir,-1),p(1,dir,-1),p(1,dir,1),p(1,-dir,1),[0,0,dir],uv,col);
   };
   const lamp=(X,Z,high)=>{
     const y=h+high;

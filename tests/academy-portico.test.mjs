@@ -16,6 +16,24 @@ const mesh={},boxes=[],columns=[],posts=[],signs=[];
 academyEntrance({...W,box:(...v)=>boxes.push(v),cyl:(...v)=>columns.push(v),
   solid:(...v)=>posts.push(v),buf:m=>mesh[m]??=new W.Buf(),sign:(...v)=>signs.push(v),ball(){}},schoolGatehouses);
 
+test('the two bands of the gate gable meet at the peak and shade both faces',()=>{
+  const {P,C,N,nv}=mesh.white,h=ground(x,z)+.39;
+  let panels=0,seams=0;
+  for(let i=0;i<nv;i+=4){
+    const points=Array.from({length:4},(_,j)=>new Vector3().fromArray(P,(i+j)*3));
+    if(!points.some(p=>p.y>h+10&&Math.abs(p.z-z)<.001))continue;
+    panels++;
+    const [a,b,c]=points,n=new Vector3().fromArray(N,i*4);
+    assert.ok(b.clone().sub(a).cross(c.clone().sub(a)).dot(n)>0);
+    if(Math.abs(Math.abs(a.x-x)-1.605)<.001&&n.x){
+      assert.ok(C[i*4]>C[(i+2)*4]);
+      seams++;
+    }
+  }
+  assert.equal(seams,8);
+  assert.equal(panels,24);
+});
+
 test('the crest rises above the lettering and both slopes meet over the open triangle',()=>{
   const h=ground(x,z)+.39;
   const gable=new Mesh(mesh.white.geo());
