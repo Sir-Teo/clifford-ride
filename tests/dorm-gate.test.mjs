@@ -42,6 +42,24 @@ test('dorm gate ② and the closed leaves line up with the school garden across 
   for(const p of [[325,89],[325,60],[404,78],[415,79],[238,81]])assert.equal(dormGateLift(...p),0);
 });
 
+test('the blue rim of ② meets both the masonry and the pale disc beneath the numeral',()=>{
+  const [[,x,y,z,,w,h,style]]=signs;
+  const parts=fixtures.filter(({m,p})=>m==='metal'&&p[0]===x&&p[1]===y);
+  assert.equal(parts.length,2);
+  const rim=parts.find(({g})=>g.type==='CylinderGeometry');
+  const face=parts.find(({g})=>g.type==='CircleGeometry');
+  const [,axis,side]=walls.find(([u,,w,d])=>u===x&&w===d);
+  const r=rim.g.parameters,f=face.g.parameters;
+  assert.equal(rim.p[4],Math.PI/2);
+  assert.ok(rim.p[2]-r.height/2<=axis+side/2&&r.radiusBottom<side/2);
+  assert.ok(Math.abs(rim.p[2]+r.height/2-face.p[2])<1e-6);
+  assert.equal(r.radiusTop,f.radius);
+  assert.equal(r.radialSegments,f.segments);
+  assert.ok(z>face.p[2]&&z-face.p[2]<.003);
+  assert.ok(w<2*f.radius&&h*style.fill>1.6*f.radius&&h*style.fill<2*f.radius);
+  assert.ok(rim.g.index.count+face.g.index.count<=72*3);
+});
+
 test('all three notices meet the bars and stay inside the closed gate footprint',()=>{
   assert.equal(notices.length,3);
   const {P,nv,ni}=B.metal;

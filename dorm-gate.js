@@ -1,6 +1,6 @@
 // Clifford School, south garden ② on 绿怡南路. See docs/dorm-gate.md.
 // The cars, gate and fence share the same drop to the kerb in both tiers.
-import {CylinderGeometry,SphereGeometry} from './lib/three.module.min.js';
+import {CircleGeometry,CylinderGeometry,SphereGeometry} from './lib/three.module.min.js';
 import {gateReturn} from './dorm-plan.js';
 import {clippedHedge} from './street-hedge.js';
 import {dormFront,dormGateLift,dormWalkStart} from './college-road.js';
@@ -136,10 +136,11 @@ function frontage(W){
         W.lin(band?ivory:i===1?iron:cap));
     }
   }
-  const X=319.55,Y=ground(X,76.53)+1.829;
-  for(const [r,z,c] of [[.162,76.738,'#1b4065'],[.135,76.751,ivory]])
-    W.put('metal',new CylinderGeometry(r,r,.019,24),W.at(X,Y,z,0,Math.PI/2),c);
-  W.sign('2',X,Y,76.765,0,.178,.236,{fg:'#1b4065',glow:.036,pixelsPerMetre:210});
+  // A single blue bevel from the pier to the pale face. No hidden backs.
+  const X=319.55,Y=ground(X,76.53)+1.829,blue='#1b4065';
+  W.put('metal',new CylinderGeometry(.135,.162,.016,24,1,true),W.at(X,Y,76.736,0,Math.PI/2),blue);
+  W.put('metal',new CircleGeometry(.135,24),W.at(X,Y,76.744),'#dae3e5');
+  W.sign('2',X,Y,76.746,0,.178,.236,{fg:[blue],fill:.99,weight:900,glow:.036,pixelsPerMetre:210});
 }
 
 export function dormGate(W){

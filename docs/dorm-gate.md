@@ -35,3 +35,9 @@ The three boards now meet the bars. Their backs previously stood 39 mm away from
 The 2017 street views above show the recessed entrance, four main piers and the centre joint. The map and model share the estimated bends of the two walls. The drawing widens the four pier symbols for legibility. The public landing uses the same point as a search for **School Gate 2 exterior** or **祈福英校2号门外**. On desktop Chromium and mobile WebKit the two walks stopped about 40 cm either side of the gate line.
 
 The model keeps one centre upright at the joint and omits eight uprights buried in piers, saving 108 triangles. Both maps reuse the same cached entrance drawing. No extra texture or network request is needed.
+
+## Reading ② from the road
+
+[Inspect the blue rim](../index.html#survey/319.96/77.93/341/7/46/1.72). In the [west pier detail](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800011705030953499919B&from=PC), the heavy blue numeral fills roughly three fifths of the pale centre. The [neighbouring view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030953499919B&from=PC) shows the opposite pier without a number. The [school boarding sources](wechat-sources.md) show the rooms and the [graduation walk at 03:28.75–03:29.40](https://www.bilibili.com/video/BV1w4411K7jb/?t=208) shows a different passage. Neither establishes the plate's construction.
+
+The blue bevel, pale tint and 16 mm relief are estimates. A single printed digit replaces the smaller glyph and its offset shadow. The open rim and flat face use 72 triangles in place of 192 for the two stacked cylinders. Both profiles reuse the same sign resolution and metal batch. The source module grew by 59 gzip bytes. The gate and pier collision boundaries are unchanged.
