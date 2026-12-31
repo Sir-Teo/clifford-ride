@@ -545,7 +545,16 @@ function roof(W){
   // Hidden ends of the braces meet the continuous roof chords.
   const pipe=(x,y,z,X,Y,Z,t,c=truss)=>beam('metal',V(x,y,z),V(X,Y,Z),t,t,c,true);
   box('plain',0,eaves,0,half*2,.146,depth*2,'#a9a8a2');
-  for(let i=-29;i<=29;i++)box('metal',0,11.307,i*.385,half*2,.064,.043,'#979993');
+  // Folded ceiling ribs. The roof closes the backs and the walls close both ends.
+  const ribs=W.buf('metal'),tint=W.lin('#979993'),uv=[[0,0],[1,0],[1,1],[0,1]];
+  for(let i=-29;i<=29;i++){
+    const z=i*.385;
+    const fold=(a,y,b,h,n)=>ribs.quad([-half,y,z+a],[half,y,z+a],
+      [half,h,z+b],[-half,h,z+b],n,uv,tint);
+    fold(-.0465,eaves,-.02,11.307,[0,-.4472,-.8944]);
+    fold(-.02,11.307,.02,11.307,[0,-1,0]);
+    fold(.02,11.307,.0465,eaves,[0,-.4472,.8944]);
+  }
   for(let i=-4;i<=4;i++){
     const x=i*3.97;
     for(const y of [10.24,11.195])box('metal',x,y,0,.132,.112,22.8,flange);

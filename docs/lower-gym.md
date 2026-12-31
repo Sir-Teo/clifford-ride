@@ -33,10 +33,16 @@ Look above the black display at the right edge of the school’s court-level pho
 
 The bars meet inside the surrounding frames. Removing the concealed ends and replacing two reflection panels with one saves 362 triangles across the room. The module grew by 220 bytes with gzip -9. View 1 kept 13 draw calls on touch WebKit and 17 on desktop Chromium.
 
+## Ribbed ceiling
+
+In the court-level photograph, fine parallel ridges run behind the deeper trusses above the high windows. The 祈福新邨 event photo confirms the room by the stage and window layout but shows little of the ceiling. The adjacent CA film frames at 01:53–01:55 show yellow basket supports in a different hall. The 38.5 cm spacing, 4 cm underside and sloped edges of each rib are estimates from the school photo.
+
+The roof closes the backs and both walls hide the ends. Using three exposed faces per rib saves 354 triangles across 59 ribs and adds 137 bytes to the module with gzip -9. [View 3](https://teozeng.dev/clifford-ride/#school/gym/3) rendered in 13 calls on both desktop Chromium and touch WebKit, including when looking straight up.
+
 ## Walking and rendering
 
 The [round trip from the lawn](../tests/lower-gym-walk.cjs) crosses the Lower Elementary entrance steps, gallery, atrium and gym threshold to the right pier and back. The walking surface blends the approach into the fixed porch and passes through the centre of the first tread. Each rise spans 30 cm of travel. The visible steps are unchanged. At 50 ms per tick, Chromium and touch WebKit each covered 186.66 m with a maximum height change of 14.54 cm.
 
 The floor spans 33.1 by 22.8 m. The doorway is 1.89 m wide by 2.4 m high at local x = 0 and z = 11.4. The court turns half a revolution in the game so this opening faces north. The [checks](../tests/school-gym.test.mjs) cover the opening at ankle and eye level, the lintel, padding, side recesses, routes from all five views and the path to both baskets.
 
-Both graphics modes use eight room batches and 18,626 triangles. The speaker and marker add 14 triangles and share existing materials. The seams use flat panels. Roof braces meet their chords without hidden end faces. The five local textures total 364,801 pixels before mipmaps, including a 4 × 64 mask that keeps the court lines legible at shallow angles.
+Both graphics modes use eight room batches and 18,272 triangles. The speaker and marker add 14 triangles and share existing materials. The seams use flat panels. Roof braces meet their chords without hidden end faces. The five local textures total 364,801 pixels before mipmaps, including a 4 × 64 mask that keeps the court lines legible at shallow angles.

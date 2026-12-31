@@ -13,6 +13,14 @@ for(const compact of [true,false])test('Lower gym doorway, storage clearance and
   try{
     room=makeSchoolRoom(makeGym,compact);
     const floor=room.floors[0],meshes=room.scene.children.filter(m=>m.isMesh);
+    // Look up through gaps in the trusses at the flat underside, both
+    // folds and the roof between ribs. Check both ends of the hall too.
+    for(const i of [-28,0,28])for(const s of [-1,1]){
+      for(const [d,h] of [[0,11.307],[.03325,11.3335],[.065,11.36]]){
+        const ray=new Raycaster(new Vector3(1.3,11.28,i*.385+s*d),new Vector3(0,1,0));
+        assert.ok(Math.abs(ray.intersectObjects(meshes,false)[0].point.y-h)<.001);
+      }
+    }
     const hit=(x,y)=>new Raycaster(new Vector3(x,y,9.75),new Vector3(0,0,1),0,1.8)
       .intersectObjects(meshes,false)[0]?.point.z;
     // The skirting, tiled wall and horizontal wall trim must all end
@@ -74,7 +82,7 @@ for(const compact of [true,false])test('Lower gym doorway, storage clearance and
       assert.ok(Math.abs(x)<.62&&z>=11.05,'Missed the exit near '+[x,z]);
     }
     assert.equal(gymExit(0,10.8),undefined);
-    assert.ok(meshes.length===8&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<18700);
+    assert.ok(meshes.length===8&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<18300);
   }finally{
     room?.dispose();
     if(saved)globalThis.document=saved;else delete globalThis.document;
