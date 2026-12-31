@@ -33,8 +33,7 @@ export function cycleControls($,world,lookup,t,follow){
     // At crossings the intersecting road can win the nearest-road tie.
     const street=streetStop(walker.x,walker.z);
     if(street&&Math.hypot(walker.x-street.x,walker.z-street.z)<3)name=t(street.en,street.zh);
-    else if(walker.road.campus==='xueyuan')name=t('Xueyuan Road','学院路');
-    else if(walker.road.campus||walker.road.i===409){
+    else if(!area&&(walker.road.campus||walker.road.i===409)){
       const site=campusMapStart(walker.x,walker.z);
       name=site?t(site.en,site.zh):t('Clifford School','祈福英校');
     }else if(stop)name=t(stop[1],stop[0]);

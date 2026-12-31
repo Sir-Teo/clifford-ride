@@ -4,9 +4,15 @@ The ride follows all 960.2 m of two-way road 192 between the two surveyed juncti
 
 ## Walking the two pavements
 
-Search the map for **学院路28号岗亭**, **Xueyuan Road Booth 28** or **College Road Booth 28**. The 17 street bookmarks use the same starting point and bearing in both views. From [Booth 28](../index.html#xueyuan/booth28), walk south on the west side and turn east across the [Gate 5 zebra](gate-five.md). The other pavement runs from [十六街](../index.html#xueyuan/sixteen) to the [lake approach](../index.html#xueyuan/lakeside). It crosses 绿怡南路 on the [ten painted bars](college-road.md) and turns past the white camera post.
+Search the map for **学院路28号岗亭**, **Xueyuan Road Booth 28** or **College Road Booth 28**. The 17 street bookmarks use the same starting point and bearing in both views. From [Booth 28](../index.html#xueyuan/booth28), walk south on the west side and turn east across the [Gate 5 zebra](gate-five.md). From the northern zebra near [鸿福路](../index.html#xueyuan/hongfu), the east pavement passes [十六街](../index.html#xueyuan/sixteen) on the way to the [lake approach](../index.html#xueyuan/lakeside). It crosses 绿怡南路 on the [ten painted bars](college-road.md) and turns past the white camera post.
 
 The [2019 graduation film](https://www.bilibili.com/video/BV1w4411K7jb/?t=119) at 01:59.5 and 02:00.1 shows the tiled plaza inside the school. The [祈福新闻中心 photograph](https://www.eol.cn/guangdong/gdjc/202402/W020240221648550764428.jpg) and [International open day directions](https://www.sohu.com/a/998368717_121293471) identify the Gate 5 approach. The exact walking lines between the landmarks are inferred from the existing scene. The 80 cm strips represent tested game paths, not surveyed pavement widths. [Walking checks](../tests/campus-paths.cjs) sample both edges and follow each centre line in both directions.
+
+### Crossing to the school and the outside of Gate ②
+
+Search **Garden zebra crossing** or **花园斑马线** to face east from the west kerb. The map now follows all three painted crossings of 学院路. These sit 10.5, 291.5 and 468.5 m south of the northern junction. The [2022 flyover at 02:23–02:27](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=143) shows the school buses beside the tree strip. The [school account photograph](https://oss.linstitute.net/wechatimg/2020/11/qifu.png) identifies the main entrance. For the exact crossing near the [display cases](school-notices.md), compare the [corner](https://mapsv0.bdimg.com/?qt=pdata&pos=2_4&z=4&sid=09004800011705030931033079B&from=PC) with the [striped approach](https://mapsv0.bdimg.com/?qt=pdata&pos=2_3&z=4&sid=09004800011705030931045789B&from=PC). The speed tables near 十六街 and the main entrance are separate from the zebras.
+
+At 绿怡南路, turn east on the school side and follow the pavement past the diagonal bays to 福荫路. Search **School Gate 2 exterior** or **祈福英校2号门外** to face the [closed leaves](dorm-gate.md) from the street. The courtyard bookmark stays inside. The walking line and stopping distance from the gate are gameplay estimates. The [packed map test](../tests/academy-street-map.cjs) checks both street starts and bearings after switching to 3D.
 
 ## Northern crossing and garage
 

@@ -85,3 +85,21 @@ test('2D school walks retain every outdoor landing and stay off the driving grap
       i&&segmentDistance(x,z,a.p[i-1],q)<a.w/2))))connected.add(b);
   assert.deepEqual(paths.filter(r=>!connected.has(r)).map(r=>r.campus),['upperyard']);
 });
+
+test('the pavement links cross on all three painted zebras and stop on each side of Gate 2',async()=>{
+  const {at}=await import('../road-surface.js');
+  const {segmentDistance,roadIndex}=await import('../navigation.js');
+  const {mapBike}=await import('../map-bike.js');
+  const world=restoreMap(data),{nearRoad}=roadIndex(world.mapRoads);
+  const lines=world.mapRoads.filter(r=>r.campus);
+  for(const d of [10.5,291.5,468.5]){
+    const [x,z]=at(world.roads[192],d);
+    assert.ok(lines.some(r=>r.p.some(([u,v],i)=>i&&u>x+5.5&&r.p[i-1][0]<x-5.5&&
+      segmentDistance(x,z,r.p[i-1],[u,v])<.02)),d);
+  }
+  for(const [z,h] of [[71.4,Math.PI],[74.35,0]]){
+    const walker=mapBike(world,nearRoad,{x:325,z,h});
+    walker.step(3,1,0,h);
+    assert.ok(Math.abs(walker.z-z)<.41&&Math.abs(walker.z-72.4)>.5,walker.z);
+  }
+});

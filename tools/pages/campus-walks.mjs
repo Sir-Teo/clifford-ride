@@ -11,7 +11,9 @@ export function campusWalks(){
       const {x,z}=campusStops.find(s=>s.id===point);
       return [x,z];
     });
-    lines.push({campus,p,w:.8,c:8,foot:true,inset:.14});
+    const path={campus,p,w:.8,c:8,foot:true,inset:.14};
+    lines.push(path);
+    return path;
   }
   const street=id=>{
     const {x,z}=streetStops.find(s=>s.id===id);
@@ -72,12 +74,27 @@ export function campusWalks(){
   link('garage',[239.8,-425.7],'garage',[250.5,-425.7]);
   // Follow each pavement independently. Bend around Booth 28 and meet
   // the existing Gate 5 zebra on both sides of the carriageway.
+  // The northern and garden zebras follow road 192 at stations 10.5
+  // and 468.5. Both paths stop short of the fenced villa service lane.
+  const west=[232.93,-121.82],east=[245.9,-121.79];
+  const zebra=link('xueyuan',west,east);
+  zebra.stop=.02;
+  zebra.title=['花园斑马线','Garden zebra crossing'];
+  link('xueyuan',street('hongfu'),[234.3,-579.81],[246.83,-579.79],[246.77,-506],
+    [246.19,-463],[247,-447],[246.3,-425.7],street('sixteen'));
   link('xueyuan',street('hongfu'),street('canopy'),street('parked'),street('booth28'),
-    [234.04,-394.66],[234.04,-393],street('recreation'),street('gatecrossing'),street('facade'),
-    street('verge'),street('luyinan'),[232.3,176],street('palms'));
+    [234.04,-394.66],[234.04,-393],street('recreation'),street('gatecrossing'),street('facade'),west,
+    street('verge'),street('luyinan'),[232.3,176],street('palms'),[232.45,297.2],[232.22,329.9],[232.2,349]);
   // At 绿怡南路 cross on the ten painted bars and pass inside the camera post.
-  link('xueyuan',street('sixteen'),eastZebra,street('schoolwall'),street('rail'),
+  link('xueyuan',street('sixteen'),eastZebra,street('schoolwall'),street('rail'),east,
     street('crossing'),street('scooters'),[245.57,0],[246.65,74],[248.5,82],[248.5,95.1],
-    [246.32,95.4],[245.3,97.8],street('cuihu'),[245,259.3],street('lakeside'));
+    [246.32,95.4],[245.3,97.8],street('cuihu'),[245,259.3],street('lakeside'),[244.7,349]);
+  // Keep the public side of the closed garden gate separate from the
+  // dormitory walk. The pavement runs behind the diagonal parking bays.
+  const apron=[325,82.96];
+  link('luyisouth',[248.5,82],[253,82.96],apron,[396,82.96],[415.8,82.96]);
+  const gate=link('luyisouth',apron,[325,74.35]);
+  gate.title=['祈福英校2号门外','School Gate 2 exterior'];
+  gate.stop=.4;
   return lines;
 }
