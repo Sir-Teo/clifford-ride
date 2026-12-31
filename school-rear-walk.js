@@ -4,18 +4,7 @@
 import {dormStone} from './dorm-walk.js';
 
 const up=[0,1,0],shell='#e8e6da',jade='#70b7b1',grey='#797e7b';
-// Render and walk the same contiguous rectangles. The last section
-// overlaps the curved garden path by half a metre, clear of its trees.
-const paving=[
-  [305.28,-15.52,321.92,-13.6,'pink'],
-  [320,-13.6,321.92,21.94,'turn'],
-  [321.92,-2.8,350.4,-.4,'link'],
-  [350.4,-11.4,353.6,3.2,'link'],
-  [353.6,-11.4,360.5,-7.8,'link'],
-  [360.5,-32,364.4,-7.8,'hall'],
-  [353.6,-7.8,364.4,3.2,'clay'],
-  [350.4,3.2,367.6,13.8,'sand']
-];
+import {paving} from './dorm-plan.js';
 export function rearWalkLift(x,z){
   if(x<305.28||x>367.6||z< -32||z>21.94)return 0;
   for(const [a,b,c,d,type] of paving)if(x>=a&&x<=c&&z>=b&&z<=d)

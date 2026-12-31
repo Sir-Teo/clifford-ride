@@ -1,0 +1,47 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {drawDormWalk} from '../dorm-map.js';
+import {dormWalkLift} from '../dorm-walk.js';
+import {dormCourtLift} from '../dorm-court.js';
+import {rearWalkLift} from '../school-rear-walk.js';
+import {kindergartenLift} from '../school-kindergarten.js';
+import {linkX,linkBack} from '../school-south-plan.js';
+
+test('street map and minimap reuse the walkable dormitory loop and both covered passages',t=>{
+  let count=0;
+  class Path{
+    points=[];arcs=[];boxes=[];
+    constructor(){count++}
+    moveTo(...p){this.points.push(p)}
+    lineTo(...p){this.points.push(p)}
+    bezierCurveTo(...p){this.points.push(p.slice(-2))}
+    rect(...p){this.boxes.push(p)}
+    arc(...p){this.arcs.push(p)}
+    closePath(){}
+  }
+  const old=globalThis.Path2D;
+  globalThis.Path2D=Path;
+  t.after(()=>{if(old)globalThis.Path2D=old;else delete globalThis.Path2D});
+  function paint(scale){
+    const fills=[],lines=[],rects=[];
+    drawDormWalk({save(){},restore(){},setLineDash(){},strokeRect(){},
+      fill(p){fills.push(p)},stroke(p){lines.push(p)},fillRect(...p){rects.push(p)}},scale);
+    return {fills,lines,rects};
+  }
+  const small=paint(.95),built=count,large=paint(5);
+  assert.equal(count,built);
+  assert.equal(small.lines[1],large.lines[1]);
+  assert.equal(small.fills[0],large.fills[0]);
+  for(const [x,z] of small.lines[0].points)assert.ok(dormCourtLift(x,z));
+  for(const [x,z] of small.lines[1].points)assert.ok(dormWalkLift(x,z,()=>33.5)||rearWalkLift(x,z));
+  const tunnel=small.lines.at(-1).points;
+  assert.deepEqual(tunnel.slice(0,2),[[linkX,-14.56],[linkX,linkBack]]);
+  const [x,z]=tunnel.at(-1);
+  assert.equal(rearWalkLift(x,z),kindergartenLift(x,z));
+  assert.ok(kindergartenLift(x,z));
+  for(const [a,b,w,h] of small.fills[1].boxes)assert.ok(rearWalkLift(a+w/2,b+h/2));
+  assert.equal(large.fills.at(-1).arcs.length,4);
+  // Each tree and its half-round bed must wind in the same direction.
+  for(const i of [0,2])assert.equal(large.fills.at(-1).arcs[i][5],large.fills.at(-1).arcs[i+1][5]);
+  assert.ok(small.rects.some(([x,z])=>x===321.75&&z>72));
+});

@@ -2,12 +2,8 @@
 // curved approach and two retained crowns. Colours and paving are inferred.
 // Keep this a pedestrian surface. The imagery does not establish a sport.
 import {walkingJoints} from './academy-paving.js';
-const X=325,R=13.4,N=40.3,S=51.4,PI=Math.PI;
-const beds=[{z:38.8,s:-1,tree:[324.45,36.42]},{z:50.6,s:1,tree:[325.1,53.16]}];
-const radius=4.82,walkY=.034;
-const path=[[310.72,42.5],[308.5,35.15],[311.48,26.22],[318.92,22.53],
-  [322.68,20.66],[X,23.5],[X,27.84]];
-const ties=[[310.18,42.5],[336.23,46]],walkHalf=1.48;
+import {X,R,N,S,PI,beds,radius,path,ties,walkHalf} from './dorm-plan.js';
+const walkY=.034;
 
 // Flatten the two paving curves once. Test against the stroke, including
 // its round caps, without consulting a canvas on every bike update.

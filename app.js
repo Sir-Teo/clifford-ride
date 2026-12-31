@@ -1,3 +1,4 @@
+import {drawDormWalk} from './dorm-map.js';
 import {drawWestYards} from './academy-west-map.js';
 import {drawEntrance} from './academy-entrance-map.js';
 import {drawPool} from './school-pool-map.js';
@@ -3240,6 +3241,7 @@ function streetMini(school,guide){
       miniSports??=sportsMap(D);
       miniSports?.draw(mini,.95);
     }
+    if(Math.abs(player.x-314)<207&&Math.abs(player.z-10)<219)drawDormWalk(mini,.95);
     if(Math.abs(player.x-365)<184&&Math.abs(player.z+235)<194)drawPool(mini,.95);
   }
   if(D.academy&&Math.abs(player.x-286)<214&&Math.abs(player.z+340)<216){
