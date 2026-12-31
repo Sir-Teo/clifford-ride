@@ -74,6 +74,10 @@ function pathY(i,x,z,ground){
   const j=dx*d-dz*c<0?1:3,u=r[j][0]-a,v=r[j][1]-b;
   return h[0]+((dx*d-dz*c)*(h[j]-h[0])+(dz*u-dx*v)*(h[2]-h[0]))/(u*d-v*c);
 }
+// A raised water surface alone cannot identify a walkable landing.
+export function onHuoliBridge(x,z){
+  return x>26&&x<44&&z<=-666&&z>=-737&&spans.some(p=>inside(p,[x,z],.015));
+}
 export function huoliLift(x,z,ground){
   if(!near(x,z))return 0;
   const g=ground(x,z);

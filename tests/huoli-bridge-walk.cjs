@@ -1,9 +1,9 @@
 // Follow the entrance path and cross the full garden bridge on foot.
 const assert=require('node:assert/strict');
-require('./drive-fixture.cjs')('bike/42/-603/0',[async(page,quality)=>{
-  const result=await page.evaluate(async()=>{
+const [bridge,west,east,south]=require('../data/map.json').walks.filter(r=>r.huoli).map(r=>r.p);
+require('./drive-fixture.cjs')('bike/42/-597.75/0',[async(page,quality)=>{
+  const result=await page.evaluate(([bridge,west,east,south])=>{
     const {player:b,key,tick,render,R,clearFoot,blocked}=ride;
-    const {huoliMap}=await import('./huoli-lake.js');
     let distance=0,step=0;
     function go(x,z){
       key.w=key.shift=1;
@@ -19,17 +19,20 @@ require('./drive-fixture.cjs')('bike/42/-603/0',[async(page,quality)=>{
       throw Error('Stuck '+[b.x,b.z,x,z]);
     }
     let mid;
-    for(const [x,z] of [[42,-603],[42,-613],[45,-622],[45,-629],[42,-633],[37,-637],
-      ...huoliMap.tracks.map(([p])=>p),[34,-737]]){
+    for(const [x,z] of bridge){
       go(x,z);
       if(z===-701){
         render();
         mid=[R.info.render.calls,R.info.render.triangles];
       }
     }
+    // Return to the roundabout and check all three side paths.
+    for(const point of bridge.slice(4,-1).reverse())go(...point);
+    for(const point of west.slice().reverse())go(...point);
+    for(const point of [...west.slice(0,2),...south,...east,...east.slice().reverse(),...bridge.slice(0,2).reverse()])go(...point);
     key.w=key.shift=0;render();
     return {distance,step,mid,gl:R.getContext().getError()};
-  });
+  },[bridge,west,east,south]);
   console.log(quality,result);
-  assert.ok(result.distance>134&&result.step<.19&&result.mid[1]>0&&!result.gl);
+  assert.ok(result.distance>330&&result.step<.19&&result.mid[1]>0&&!result.gl);
 }]);

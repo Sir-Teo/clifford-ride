@@ -30,6 +30,12 @@ import {fuyinRing} from '../../fuyin-mart-plan.js';
 import {villas,COURT,courtPoint} from '../../garden-lane.js';
 import {mapPlans,mapFootprints,layout} from '../../ride-charts.js';
 import {dquSiteIndex} from '../../dqu-site.js';
+import {isWonderland} from '../../architecture.js';
+import {binfenWalks} from '../../binfen-walk.js';
+import {banshanWalks} from '../../banshan-garden.js';
+import {yiyunWalks} from '../../yiyun-parking.js';
+import {huoliMap} from '../../huoli-lake.js';
+import {huoliGateMap} from '../../huoli-gate.js';
 import {mingduMap} from '../../mingdu-court.js';
 import {qingyiWalks} from '../../qingyi-lanes.js';
 import {qingyiLowId} from '../../qingyi-site.js';
@@ -67,6 +73,11 @@ function sitePlans(){
   const strip=(rows,edge)=>[...rows.map(r=>edge(r,-1)),...rows.map(r=>edge(r,1)).reverse()];
   const oval=(x,z,w,d)=>Array.from({length:24},(_,i)=>
     [x+w*Math.cos(Math.PI*i/12),z+d*Math.sin(Math.PI*i/12)]);
+  if(world.D.huoli){
+    const {decks,island}=huoliGateMap;
+    add('court',decks[1].filter((_,i)=>i%2===0));
+    add('pad',island.filter((_,i)=>i%2===0));
+  }
   if(world.D.hujing)for(const {x,z,w,d} of hujingCourts){
     add('court',[[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]]);
   }
@@ -183,6 +194,20 @@ export function snapshot(){
   walks.push(walk(parkBranch,1.62,'千色园'));
   if(D.shan)walks.push(...springPaths(D.shan,world.ground));
   if(D.qiTurn)walks.push(...qingyiWalks());
+  if(isWonderland(D.buildings[925]))walks.push(...binfenWalks());
+  if(D.banshan)walks.push(...banshanWalks());
+  if(D.yiyunCourt)walks.push(...yiyunWalks());
+  if(D.huoli){
+    // Follow the open east half of the gate. The opposite barrier is down.
+    const link=(p,inset)=>walks.push({huoli:true,foot:true,c:8,w:2.8,p,inset});
+    const {tracks}=huoliMap,[[,west],[,east]]=huoliGateMap.tracks;
+    link([[42,-597.75],[42,-613],[45,-622],[45,-629],[42,-633],[37,-635],
+      ...tracks.map(([p])=>p),tracks.at(-1)[1]]);
+    // These level spurs have clear ends beside the two tower gardens.
+    link([west,[30,-622],[29,-626],[30,-630],[33,-633],[37,-635]],.5);
+    link([[45,-622],east],.5);
+    link([[30,-622],[33,-619],[37.5,-617.5],[42,-619],[45,-622]]);
+  }
   if(D.mingdu){
     // The east opening passes the fountain and rejoins road 20.
     // Follow the tested drive through the gate, keeping cars off the 2D walks.

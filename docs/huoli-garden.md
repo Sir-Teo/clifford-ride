@@ -33,3 +33,11 @@ Run `node --test tests/huoli*.test.mjs tests/compact-grounds.test.mjs` for gate 
 [Inspect the neighbouring building north of Phase II](huoli-annex.md) for a comparison of five dates of aerial imagery.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Photographs and satellite tiles are references only. The game builds its own geometry and surfaces.
+
+## Starting a walk from the street map
+
+On the [garden map](../index.html#explore/37/-669/3.9), enter on the east side of the booth and take either side of the planted island. The side paths lead towards 13座 and 1座. Continue north along the straight path to the nine spans of the bridge. A search for **活力花园7座** or **Huoli Garden 7** now offers a start near the north end, about 32 metres from the centre of the tower.
+
+The island and bridge use the outlines and centreline from the existing model. The 2.8 m walking strip and the lines around the island are estimates of clear space. The two garden paths allow a start half a metre from the end. The other paths retain the usual four metres of clearance. All four paths stay outside vehicle routing.
+
+The [map test](../tests/huoli-map.test.mjs) traces both directions and checks the water edge. The [3D walk](../tests/huoli-bridge-walk.cjs) follows 425 metres of the same lines, including the return trip and both side paths, on desktop and mobile.

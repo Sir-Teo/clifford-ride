@@ -58,7 +58,8 @@ export function ridePoint(roads,x,z,selected,turnAround=false){
   }
   if(!chosen)return selected?ridePoint(roads,x,z):null;
   const {r,d}=chosen;
-  const [X,Z,tx,tz]=at(r,clamp(d,4,r.len-4));
+  const inset=r.inset??4;
+  const [X,Z,tx,tz]=at(r,clamp(d,inset,r.len-inset));
   const dir=canReverse(r,d)&&(d>r.len/2)!==turnAround?-1:1, offset=r.foot?0:r.w*.2*dir;
   return {x:X-tz*offset,z:Z+tx*offset,h:Math.atan2(tx*dir,-tz*dir),r};
 }

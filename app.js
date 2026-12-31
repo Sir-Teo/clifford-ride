@@ -100,7 +100,7 @@ import {innerFuning} from './funing-inner.js';
 import {innerLift} from './funing-inner-plan.js';
 import {funingGarden,funingGardenLift} from './funing-garden.js';
 import {firstStop,firstStopLift} from './luyi-first-stop.js';
-import {yiyunDrive,yiyunBed,yiyunClear,yiyunLift} from './yiyun-parking.js';
+import {yiyunDrive,yiyunBed,yiyunClear,yiyunLift,yiyunOnWalk} from './yiyun-parking.js';
 import {yiyunStreet} from './yiyun-street.js';
 import {northClear,northLift} from './yihu-north-plan.js';
 import {yihuNorth} from './yihu-north.js';
@@ -328,7 +328,7 @@ import {eastBlocked,eastGateLift,eastPlants} from './huoli2-gate.js';
 import {mingduBlocked,mingduLift,mingduCars,mingduCourtDrive} from './mingdu-court.js';
 import {mingduDrive,mingduGateLift,mingduGateBlocked,mingduGatePlants,mingduGateCars} from './mingdu-gate.js';
 import {huoliLook} from './huoli-ride.js';
-import {huoliLift,huoliBlocked} from './huoli-lake.js';
+import {huoliLift,huoliBlocked,onHuoliBridge} from './huoli-lake.js';
 import {blocksHuoliGate,gatePlants,gateLift} from './huoli-gate.js';
 import {atBreezeCorner,cornerLift} from './breeze-junction.js';
 import {breezeLift,breezeBlocked} from './breeze-pools.js';
@@ -2635,7 +2635,8 @@ function land(x,z,h){
     }
   }
   const paved=D.equ&&equGateLift(x,z)>0||parkPaving(x,z)||onMartLink(x,z)||lakePath(x,z)||D.academy&&yardLanding(x,z);
-  const court=D.mingdu&&mingduCourtDrive(x,z)&&streetFoot(x,z,h??Math.PI);
+  const court=(D.mingdu&&mingduCourtDrive(x,z)||D.yiyunCourt&&yiyunOnWalk(x,z)||
+    mall&&wonderCourtLift(x,z)>0||D.huoli&&(gateLift(x,z)>0||onHuoliBridge(x,z)))&&streetFoot(x,z,h??Math.PI);
   const start=court||(paved?{x,z,h:h??Math.PI}:springGuide?.start(x,z,h)??landing(x,z,h));
   if(start)placePlayer(start);
 }
@@ -3013,6 +3014,7 @@ function streetFoot(x,z,h){
       (W.inside(gardenDeck,x,z)||W.inside(channelDeck,x,z)))return;
   if(!(nearRoad(x,z,rideable)?.e<2.4||lakePath(x,z)||surf(x,z)-ground(x,z)>.035||
        qingyiFoot(x,z)||luyiFoot(x,z)||lakeShadeFoot(x,z)||gardenLawn(x,z)||ninthLawn(x,z)||
+       D.yiyunCourt&&yiyunOnWalk(x,z)||
        D.mingjia&&mingjiaVerge(x,z)))return;
   return {x,z,h,precise:true};
 }
