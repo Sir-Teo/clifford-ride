@@ -117,8 +117,21 @@ function canopy(W){
   // The case faces the roundabout. Both views show a green sheet
   // below a strip of pale papers and a purple-topped sheet at right.
   const X=x+2.72,Y=ground(X,z);
-  for(const side of [-1,1])cyl('metal',X+.692*side,Y-.118,z,.036,2.09,steel,8);
+  // The front view shows a projecting head and sill. Both feet end
+  // inside the sill, so the tubes need neither caps nor hidden lengths.
+  for(const side of [-1,1]){
+    const start=mesh.nv;
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4,u=Math.sin(a),v=Math.cos(a);
+      const j=start+2*i,k=start+(2*i+2)%16;
+      for(const h of [-.118,.861])
+        mesh.v(X+.692*side+.036*u,Y+h,z+.036*v,u,0,v,0,0,...silver);
+      mesh.tri(j,k,j+1,j+1,k,k+1);
+    }
+  }
   box('metal',X,Y+.84,z,1.47,1.155,.103,'#d4d3c6');
+  box('metal',X,Y+.828,z,1.51,.077,.139,steel);
+  box('metal',X,Y+1.952,z,1.535,.058,.166,steel);
 
   function card(a,b,w,h,c,d=.061){
     const point=(u,v)=>[X+a+u,Y+b+v,z+d];

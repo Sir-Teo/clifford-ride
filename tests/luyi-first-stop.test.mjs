@@ -65,6 +65,29 @@ test('the arch, five notices, landing and three weighted posts sit inside the es
   }
 });
 
+test('the two notice case feet meet the sill and both projecting rails clear the papers',()=>{
+  const [sill,casework,cap]=boxes.filter(([,x,,z])=>Math.abs(x+108.01)<.001&&z===28.44)
+    .sort((a,b)=>a[2]-b[2]);
+  for(const rail of [sill,cap]){
+    assert.ok(rail[4]>casework[4]&&rail[6]>casework[6]);
+    assert.ok(rail[2]<casework[2]+casework[5]&&rail[2]+rail[5]>casework[2]);
+  }
+  const [,,y]=casework;
+  assert.ok(sill[2]+sill[5]<y+.075&&cap[2]>y+1.101);
+  const {P,I,ni}=mesh.metal;
+  for(const x of [casework[1]-.692,casework[1]+.692]){
+    const vertices=new Set();
+    for(let i=0;i<ni;i++){
+      const j=I[i]*3;
+      if(Math.abs(Math.hypot(P[j]-x,P[j+2]-28.44)-.036)<.0001)vertices.add(j);
+    }
+    assert.equal(vertices.size,16);
+    const heights=Array.from(vertices,j=>P[j+1]);
+    assert.ok(Math.min(...heights)<W.ground(x,28.44));
+    assert.ok(Math.max(...heights)>sill[2]&&Math.max(...heights)<sill[2]+sill[5]);
+  }
+});
+
 test('two riding lines connect Second Street to the roundabout between the bollards',()=>{
   for(const side of [-1,1]){
     assert.ok(cut(-113.5+.63*side,21,roads[588],.5));
