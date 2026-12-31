@@ -269,3 +269,17 @@ export function makeBanshanGarden(env){
   }
   return raised;
 }
+
+// The map rider needs full widths. Continue over the open stair passage,
+// ending the 1栋 approach at the apron instead of on the lobby steps.
+export function banshanWalks(){
+  const walks=links.map(({line,w})=>({p:line,w:2*w,c:8,foot:true,banshan:true}));
+  walks[0].p=[links[0].line[0],links[4].line[0]];
+  const fork=links[1].line;
+  walks[1].p=fork.slice(2);
+  walks[2].p=[...fork.slice(0,2),...links[2].line];
+  walks[6].p=walks[6].p.slice(0,-1); // Last leg is shared with the rose walk.
+  walks.push({p:[[1241.63,223.66],[1232,226.7],[1227.9,226.7],[1224,237],[1224,243]],
+    w:2.6,c:8,foot:true,banshan:true});
+  return walks;
+}
