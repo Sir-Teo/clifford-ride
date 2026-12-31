@@ -52,19 +52,25 @@ function openings(W,p,b,rev){
   panel(2.389,3.966,sill-.161,sill+.051,.13,'#8b857a');
   panel(2.266,4.115,sill+2.229,sill+2.302,.187,cap);
   // The grated wall to the side of 1座 is lower than its hall.
-  const vent=(surface,l,r,h,H)=>{
-    const {panel,pt,n,plain,orient}=surface;
+  const vent=(surface,l,r,h,H,count)=>{
+    const {panel,pt,n,plain,orient,flat}=surface;
+    // The tall return by the doorway has more widely spaced blades.
+    // Seat both ends against the reveals and join the cap to the wall.
     panel(l-.052,r+.052,h-.052,h+H+.062,.052,'#454844');
-    for(let j=0;j<Math.floor(H/.119);j++){
-      const y=h+.119*j;
+    panel(l,l,h,h+H,.176,trim,plain,.052);
+    panel(r,r,h,h+H,.052,trim,plain,.176);
+    flat(l-.093,r+.093,h+H,.219,0,'#9b9a91');
+    const pitch=H/count,tint=W.lin('#c9c9c2');
+    for(let j=0;j<count;j++){
+      const y=h+pitch*j;
       plain.quad(...orient(pt(l,y,.172),pt(r,y,.172),pt(r,y+.087,.121),pt(l,y+.087,.121)),
-        [n[0]*.863,.505,n[2]*.863],unit,W.lin('#c9c9c2'));
+        [n[0]*.863,.505,n[2]*.863],unit,tint);
     }
     panel(l-.093,r+.093,h+H,h+H+.099,.219,cap);
   };
-  if(!rev)vent(wall(10),8.08,11.124,sill+.914,1.172);
+  if(!rev)vent(wall(10),8.08,11.124,sill+.914,1.172,10);
   const end=wall(rev?6:0);
-  if(!rev)vent(end,.597,1.486,sill+.196,1.957);
+  if(!rev)vent(end,.597,1.486,sill+.196,1.957,9);
   for(const h of [1.781,6.2,9.3,12.4]){
     const y=h+.711;
     end.panel(1.957,2.486,y-.064,y+1.493,.036,trim);
@@ -96,15 +102,17 @@ function sideFootway({ground,buf,walls},plants){
     const foot=([x,y,z])=>[x,y-.241,z];
     stone.quad(a,b,foot(b),foot(a),[z/L,0,-x/L],unit,[.282,.286,.261]);
   };
+  const row=s=>[field(s,0),field(s,1/3),field(s,2/3),field(s,1)];
+  let a=row(walk[0]);
   for(let i=1;i<walk.length;i++){
-    const A=walk[i-1],B=walk[i];
+    const b=row(walk[i]);
     for(let k=0;k<3;k++){
-      const u=k/3,v=(k+1)/3;
-      const q=[field(A,u),field(A,v),field(B,v),field(B,u)];
+      const q=[a[k],a[k+1],b[k+1],b[k]];
       const shade=1.265+.076*Math.cos(i*3.659+k*7.81);
       paving.quad(...q,[0,1,0],q.map(([x,,z])=>[x*.588,z*.588]),[shade,shade*1.109,shade*1.128]);
     }
-    edge(field(B,0),field(A,0));edge(field(A,1),field(B,1));
+    edge(b[0],a[0]);edge(a[3],b[3]);
+    a=b;
   }
   const last=walk.at(-1);
   walls.push([...last.left,...last.right]);

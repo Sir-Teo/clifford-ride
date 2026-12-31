@@ -40,8 +40,9 @@ test('opposite returns follow all six garage-facing edges on the residential sid
 });
 
 const V=(...q)=>new T.Vector3(...q),paving=[],walls=[],items=[],fits=[],openings=[];
-let piers=0,louvres=0,triangles=0;
-const site={...W,walls,fits,
+const blades=[],reveals=[];
+let piers=0,louvres=0,triangles=0,samples=0;
+const site={...W,walls,fits,ground(x,z){samples++;return ground(x,z)},
   box(m,x,y,z,w,h,d,c,r){
     if(m==='shoreStone')piers++;
     for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])inside(x+u*Math.cos(r)+v*Math.sin(r),z-u*Math.sin(r)+v*Math.cos(r));
@@ -56,6 +57,8 @@ const site={...W,walls,fits,
     }
     for(const [q,r]of [[b,c],[c,d]])assert.ok(V(...q).sub(V(...a)).cross(V(...r).sub(V(...a))).dot(V(...n))>1e-8);
     if(n[1]>.5&&n[1]<.7)louvres++;
+    if(n[1]===.505)blades.push([a,b,c,d]);
+    if(n[1]===0&&Math.abs(V(...a).distanceTo(V(...b))-.124)<1e-6)reveals.push([a,b,c]);
     if(m==='pave')paving.push(...a,...b,...c,...a,...c,...d);
     if(Math.abs(d[1]-a[1]-2.196)<1e-5&&tint[0]<.02)openings.push([a,b]);
     triangles+=2;
@@ -63,7 +66,7 @@ const site={...W,walls,fits,
 };
 rampGarden(site,items);
 test('ground openings stay closed below the two louvre banks, with trays above both piers',()=>{
-  assert.deepEqual([openings.length,fits.length,piers,louvres],[2,6,4,169]);
+  assert.deepEqual([openings.length,fits.length,piers,louvres],[2,6,4,163]);
   assert.ok(triangles<3200,triangles);
   assert.equal(walls.length,1);
   assert.deepEqual(walls[0],[...walk.at(-1).left,...walk.at(-1).right]);
@@ -81,6 +84,18 @@ test('ground openings stay closed below the two louvre banks, with trays above b
     assert.ok(clear(x,z));
     if(k<3)assert.equal(rampWalkLift(x,z),0);
   }
+});
+
+test('the two low vents seat their blades against four side returns',()=>{
+  assert.equal(reveals.length,4);
+  assert.equal(blades.length,19);
+  assert.equal(blades.filter(([a,b])=>V(...a).distanceTo(V(...b))>3).length,10);
+  const plan=([x,,z])=>[x,z];
+  for(const blade of blades)for(const v of blade)
+    assert.ok(reveals.some(([a,b,c])=>v[1]>=a[1]&&v[1]<=c[1]&&
+      segmentDistance(...plan(v),plan(a),plan(b))<1e-6));
+  // Four corners per path section, plus the two doorway heights.
+  assert.equal(samples,4*walk.length+2);
 });
 
 test('the footway clears the ramp wall, lamp, hydrant, scooter and garden on three riding lines',()=>{
