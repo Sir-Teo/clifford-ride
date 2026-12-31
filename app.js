@@ -1658,19 +1658,15 @@ performance.mark('I-stand');
 // Release them before allocating instance transforms and procedural models.
 D.items=[];
 const types=Array.from({length:6},()=>[]);
-for(const item of items)types[item.k].push(item);
+const lateCars=[];
+for(const item of items)(item.k===4&&item.lateModel?lateCars:types[item.k]).push(item);
 // Preserve earlier model assignments when adding the former scenery
 // pickup and the blue hatch at the corner of Fifteenth.
 for(const match of [t=>t.vehicle==='coveredPickup',t=>t.cornerHatch]){
   const i=types[4].findIndex(match);
   if(i>=0)types[4].push(types[4].splice(i,1)[0]);
 }
-types[4].push(...bendParking(W.roads[580]));
-// Keep the existing make indices when restoring the second lake car.
-if(!compact){
-  const i=types[4].findIndex(t=>t.lakeBay);
-  if(i>=0)types[4].push(types[4].splice(i,1)[0]);
-}
+types[4].push(...bendParking(W.roads[580]),...lateCars);
 // Keep the original paint sequence and make indices when removing a
 // redundant car where a generated row overlaps a perpendicular bay.
 let skipped=0;
@@ -1705,7 +1701,7 @@ by.forEach((o,k)=>o.a.forEach((t,i)=>{
   // One draw per car replaced. Kornville consolidates 19 successive
   // templates into one white saloon. The other flags are booleans.
   if(t.samplePaint)for(let j=0;j<t.samplePaint;j++)rv();
-  if(t.c)col.setRGB(...t.c);else if(k===5)col.set(PAINT[rv()*7|0]);else if(k===4)col.set(CAR[rv()*8|0]).multiplyScalar(.82);else if(k===2){if(rv()<.2)col.setRGB(...[[5.2,.3,2.6],[4.8,.4,3.8],[4.2,2.6,2.6]][rv()*3|0]);else col.setRGB(1.15,1.3,.95)}else if(k===3)col.set('#fff');else col.setHSL(.2+rv()*.09,.3,.84+rv()*.16);// Keep the verge under the mature trees in shade. Preserve the random
+  if(t.c)col.setRGB(...t.c);else if(k===5)col.set(PAINT[rv()*7|0]);else if(k===4)col.set(CAR[t.lateModel?i%8:rv()*8|0]).multiplyScalar(.82);else if(k===2){if(rv()<.2)col.setRGB(...[[5.2,.3,2.6],[4.8,.4,3.8],[4.2,2.6,2.6]][rv()*3|0]);else col.setRGB(1.15,1.3,.95)}else if(k===3)col.set('#fff');else col.setHSL(.2+rv()*.09,.3,.84+rv()*.16);// Keep the verge under the mature trees in shade. Preserve the random
   // sequence that positions the shrubs elsewhere in the estate.
   if(t.bendShrub)col.setRGB(.911,1.161,.723);
   if(k===2&&!t.c&&t.z>640&&t.z<655&&t.x> -450&&t.x< -162&&col.r>3)

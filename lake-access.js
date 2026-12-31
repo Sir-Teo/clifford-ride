@@ -217,7 +217,7 @@ function entrance(site,lights){
     kerb.quad(point(a,z),point(a,Z),point(b,Z),point(b,z),[0,1,0],
       [[0,.15],[0,.33],[count,.33],[count,.15]],[tone,tone,tone*.94],kerbstone);
   }
-  if(items)items.push({x:eastBay,z:862.85,s:0,k:4,parkModel:1,lakeBay:true,c:[.12,.145,.17]});
+  if(items)items.push({x:eastBay,z:862.85,s:0,k:4,parkModel:1,c:[.12,.145,.17]});
 }
 
 export function lakeAccess(site){

@@ -1242,3 +1242,13 @@ At 湖景十三街 (668), the north edge passed a 2.6 m offset check. Twelve obs
 * Two [north shore notices](lake-north.md) stand behind the mirror. Their markings are schematic. Both browsers completed the 418.69 m path with a maximum step under 4 cm.
 * The [western loop replay](western-lane-bays.md#two-vehicles-on-each-of-the-three-arms) now tests simultaneous queues on three approaches. The original six-vehicle test exposed a circular wait and a braking gap on the bend. The revised rules account for the first opposing turn and the queue hidden by the bend.
 * The offline build is 33,858,221 bytes (+4,992). The gzip app is 3,193,683 bytes (+1,045), and the gzip shared chunk is 34,580 bytes (+7).
+
+## Desktop planting and parking at the northern entrances
+
+The desktop game used to discard the object lists from the hospital, northern approaches and metro when it finished assembling the scene. The builders now pass their objects to the same final list as the lake. Of 2,220 instances in the discarded lists, 21 lie outside the estate polygon. The full build leaves those out. It restores 2,157 trees, palms and shrubs, six streetlights and 36 cars.
+
+The [July 2024 hospital visitor map](https://www.clifford-hospital.org/vancheerfile/Images/2024/7/20240729114128103.jpg) marks parking north of buildings 1 and 2 and near the southern entrances. See the [street views of the hospital entrances](hospital-entries.md), [C区 evidence](cqu-evidence.md) and [福华路 junction](fuhua-junction.md) for the surrounding streets. The counts above describe game objects. The exact planting positions, occupied bays, car makes and colours are inferred.
+
+The [scene check](../tests/landmark-items.cjs) found an unobstructed approach to each restored car in desktop Chromium and mobile WebKit. It also checks the hospital palms, residential trees, lamp and metro planting in the final spatial index. A desktop comparison retained the coordinates, models and paint of all 8,491 previously parked cars. The game completed the 4,541 m [福华路 walk](../tests/fuhua-rows-walk.cjs), 1,207 m [福临路 walk](../tests/fulin-walk.cjs), 38 [C区 departures](../tests/cqu-departures.cjs) and 12 [hospital aisle departures](../tests/hospital-aisle-drive.cjs) in both browsers.
+
+In the [hospital gate view](../index.html#hospitalgate) the desktop draw count held at 677. Submitted triangles rose from 3,386,964 to 3,398,488. The four runtime modules grew by 98 gzip bytes combined, using the existing geometry and textures.

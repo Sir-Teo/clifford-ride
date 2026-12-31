@@ -519,11 +519,11 @@ function hospitalFront(tower,site){
     block(L/2,top-.65,.38,L+.5,.45,1.52,white);
   }
 }
-function hospital(site){
+function hospital(site,items=lakeItems){
   const {sign}=site;
   const north=W.D.hospitalNorth;
   if(north){
-    lakeItems.push(...makeHospitalCourts(site));
+    items.push(...makeHospitalCourts(site));
     if(site.compact){
       const [hall,g]=site.cv(192,384);
       g.scale(.75,.75);
@@ -534,13 +534,13 @@ function hospital(site){
       mats.clinicHall.emissiveIntensity=0;
       night.push([mats.clinicHall,.64]);
     }else mats.clinicHall=mats.lobbyGlass;
-    lakeItems.push(...makeHospitalSouth(site));
+    items.push(...makeHospitalSouth(site));
     site=litHospital(site);
     makeHospitalWest(site);
   }
   const tower=tops.find(t=>t.podium===6&&t.name==='二号楼');
   if(tower)hospitalFront(tower,site);
-  if(north&&tower){hospitalAvenue(site,tower);hospitalConnection(site,tower);lakeItems.push(...hospitalEntries(site),...hospitalRound(site))}
+  if(north&&tower){hospitalAvenue(site,tower);hospitalConnection(site,tower);items.push(...hospitalEntries(site),...hospitalRound(site))}
   const teal='#0b8a86',cross=(g,w,h)=>{g.fillStyle='#0b8a86';const s=h*.3,x=w*.5,y=h*.5;g.fillRect(x-s*.36,y-s,s*.72,s*2);g.fillRect(x-s,y-s*.36,s*2,s*.72)};
   for(const[x,z,dx,dz,w]of[...(north?[]:[[-376,-734,0,-1,26]]),...(tower?[]:[[-240,-725,0,-1,24],[-240,-641,0,1,24]]),...(north?[]:[[-376,-700,0,1,24]])]){const f=face(x,z,dx,dz,26);if(!f)continue;const y=f.top-4;sign('祈福    医院',f.x+f.nx*.7,y,f.z+f.nz*.7,f.ry,w*1.25,5.4,{fg:teal,glow:1.6,draw:cross})}
   if(!north)for(const[x,z,dx]of[[-292,-690,-1],[-191,-690,1]]){const f=face(x,z,dx,0,40);f&&sign([...'祈福医院'],f.x+f.nx*.6,f.top-14,f.z+f.nz*.6,f.ry,3.6,15,{fg:teal,glow:1.4})}
@@ -553,23 +553,23 @@ function hospital(site){
 const RB=['#d8322b','#ee8a1e','#f2cf2b','#3aa648','#2b7fc9','#6b3fa0'];
 export const SHOPS=[];/* zebra crossings: x, z */export const CROSS=[];/* bushes that belong to beds, hedges and pots: x, z, y, size, tint */export const PLANTS=[];
 // the big building site west of the workshops: hoardings all along the road
-function northernApproaches(site){
-  if(W.D.mingjia)lakeItems.push(...makeYaofu(site));
-  if(W.D.aqu&&W.D.bqu)lakeItems.push(...fulinRoad(site));
-  if(W.D.aqu&&W.D.bqu)lakeItems.push(...nineteenthGarden({...site,water}));
-  if(W.D.aqu&&W.D.bqu)lakeItems.push(...fuhuaPool({...site,water}));
+function northernApproaches(site,items=lakeItems){
+  if(W.D.mingjia)items.push(...makeYaofu(site));
+  if(W.D.aqu&&W.D.bqu)items.push(...fulinRoad(site));
+  if(W.D.aqu&&W.D.bqu)items.push(...nineteenthGarden({...site,water}));
+  if(W.D.aqu&&W.D.bqu)items.push(...fuhuaPool({...site,water}));
   if(W.D.aqu&&W.D.bqu)eastPortals(site);
-  if(W.D.cqu)lakeItems.push(...cquAvenue(site),...cquLinks({...site,put,at,canopyLamps}));
-  if(W.D.cqu)lakeItems.push(...fuyinRoad(site));
+  if(W.D.cqu)items.push(...cquAvenue(site),...cquLinks({...site,put,at,canopyLamps}));
+  if(W.D.cqu)items.push(...fuyinRoad(site));
   if(W.D.cqu&&W.D.bqu)fuhuaFronts(site);
-  lakeItems.push(...wonderlandLetters({...site,put}));
+  items.push(...wonderlandLetters({...site,put}));
   if(W.fuhuaJunction){
     fuhuaPaving(site,true);
     crossingPaving(site);
     junctionSignals(site,W.fuhuaJunction);
-    lakeItems.push(...fuhuaVerge({...site,canopyLamps}),...junctionEdges(site));
+    items.push(...fuhuaVerge({...site,canopyLamps}),...junctionEdges(site));
   }
-  if(W.D.waterClub)lakeItems.push(...clubNorthPlanting(ground));
+  if(W.D.waterClub)items.push(...clubNorthPlanting(ground));
   const hotel=tops.find(t=>t.name==='祈福酒店');
   if(hotel && W.D.buildings.some(isCliffordHotel)){
     hotelFront(hotel,site.compact?{...site,buf:(name,x,z)=>buf(name==='hi'?'foyer':name,x,z)}:site);
@@ -592,13 +592,13 @@ function northernApproaches(site){
 
   if(W.D.oldYard){
     makeYardApron(site);
-    lakeItems.push(...makeYardPlatforms(site));
+    items.push(...makeYardPlatforms(site));
     makeYardLink(site);
   }
   const office=tops.find(t=>site.compact?isOffice(t,W.D):t.office);
   if(office){
     const greenery=[...makeOfficeTower(site,office),...makeOfficeGardens(site,office)];
-    lakeItems.push(...(site.compact?greenery.filter((t,i)=>t.k!==2||i%2===0):greenery));
+    items.push(...(site.compact?greenery.filter((t,i)=>t.k!==2||i%2===0):greenery));
     conventionKerb(site);
     officeBank(site,office.lo);
     makeOfficeLink(site,office.lo);
@@ -613,7 +613,7 @@ function northernApproaches(site){
       makeTransportSides(site,terminal);
       makeTransportRoof(site);
     }
-    if(W.roads[439]?.w===7.6)terminalApproach(site,lakeItems);
+    if(W.roads[439]?.w===7.6)terminalApproach(site,items);
     if(W.roads[722]?.one===1&&W.roads[724]?.one===1){
       transportMedian(site,terminal);
       boardingPaint(site,terminal);
@@ -647,15 +647,15 @@ export function metroGlassBands(batch,{point,angle,length},side){
   }
 }
 
-function metro(compact=false){
+function metro(compact=false,items=lakeItems){
   ensureClubGlass(mats);
   const glassBands=(portal,side)=>metroGlassBands(
     buf('metal',...portal.point(side*3.58,-portal.length/2)),portal,side);
   const env={box,beam,V,cyl,solid,sign,font:FONT,ground,mats,glassBands,compact,night};
   for(const portal of W.metroSite.portals){
     if(portal.ref==='B'){
-      metroBeds({...W,box},portal,lakeItems);
-      metroApproach({...env,lin,buf,terminal:tops.find(t=>t.terminal)},portal,lakeItems);
+      metroBeds({...W,box},portal,items);
+      metroApproach({...env,lin,buf,terminal:tops.find(t=>t.terminal)},portal,items);
     }
     metroEntrance(env,portal);
     if(portal.ref==='A')metroAApproach({...env,lin,buf},portal);

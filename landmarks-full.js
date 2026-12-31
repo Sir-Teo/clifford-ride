@@ -346,13 +346,13 @@ function estateSchool(){let f=face(-628,-78,0,1,40);f&&sign('祈福新村学校'
 // The long north face and its two recessed wings. The 2017 plan gives
 // the levels, the spacing of piers and lights follows the 2023 photograph.
 function hoarding(P){for(let k=1;k<P.length;k++){const[a,b]=P[k-1],[c,d]=P[k],L=Math.hypot(c-a,d-b),n=Math.round(L/3),ry=Math.atan2(b-d,c-a);for(let i=0;i<n;i++){const t=(i+.5)/n,x=a+(c-a)*t,z=b+(d-b)*t;if(roadGap(x,z)<.8)continue;const y=ground(x,z);box('plain',x,y-.4,z,L/n-.03,2.7,.05,i%6<4?'#e9ecea':'#2f7d6b',ry);box('plain',x,y+2.3,z,L/n,.1,.09,'#2f7d6b',ry);box('plain',x,y-.3,z,L/n,.55,.2,'#b7b3a8',ry)}walls.push([a,b,c,d])}}
-function northEast(site){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832]]);
+function northEast(site,shared){hoarding([[925,-668],[1036,-624],[1052,-640],[1156,-832]]);
   if(W.D.mingwang){
     makeMingwangPodium(site);
     lakeItems.push(...mingwangBend(site));
   }
   if(W.D.eastWorks){makeEastWorks(site);worksCorner(site)}
-  northernApproaches(site);
+  northernApproaches(site,shared);
   // Fallback for data without the two fitted retail buildings on 福怡路.
   if(!W.D.fuyi)for(const[t,x,z,c]of[['钟福广场',-505.1,-690,'#b3201c'],['祈福名都',-508.4,-515,'#8a5a1e']]){if(W.D.mingdu&&t==='祈福名都')continue;const b=tops.find(q=>inside(q.p,x-3,z));if(b)sign(t,x+.5,b.top-1.1,z,PI/2,13,2.3,{fg:c,glow:1.8});
     // and a standing sign by the kerb, made up, where the trees do not hide it
@@ -599,13 +599,20 @@ export function makeLandmarks(scene){
   }
   for(const t of tops)if(t.lake==='yihu')lakeCanopy(t,box);
   M('sport');schoolGarage({box,buf,ground,lin,walls,cv,tx,mats,night,items:lakeItems});
-  schoolCanopy({ground,box,walls});cliffordSchool(site,sports);M('school');if(!W.D.estatesSchool)estateSchool();hospital(site);M('hospital');northEast(site);M('ne');metro();
-  // The full build publishes its own list. Keep restored planting out
-  // of the random sequence used for trees and car paint across the estate.
+  schoolCanopy({ground,box,walls});cliffordSchool(site,sports);M('school');if(!W.D.estatesSchool)estateSchool();
+  // Shared builders also run independently in compact mode. Collect their
+  // instances here before publishing the full build's list.
+  const shared=[],boundary=W.pts(W.D.estate[0]);
+  hospital(site,shared);M('hospital');
+  northEast(site,shared);M('ne');
+  metro(false,shared);
   const start=lakeItems.length;
   lake(undefined,false,lakeItems);
+  for(const t of shared)if(inside(boundary,t.x,t.z))lakeItems.push(t);
+  // Preserve tree rotations, vehicle paint and model order elsewhere.
   for(let i=start;i<lakeItems.length;i++){
     const t=lakeItems[i];
+    if(t.k===4)t.lateModel=true;
     if(t.k<3){
       t.azimuth??=t.x*3.51+t.z;
       if(t.k<2)t.stretch??=(1+.1*Math.sin(t.z*2.31))*(t.growth??1);
