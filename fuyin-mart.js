@@ -95,9 +95,9 @@ function forecourt(W,y){
 }
 
 // Printed cards and fine lines present only their east faces to the terrace.
-function poster(W,x,y,z,w,h,c){
+function poster(W,x,y,z,w,h,c,m='plain'){
   const p=(u,v)=>[x,y+v,z-u];
-  W.buf('plain',x,z).quad(p(-w/2,0),p(w/2,0),p(w/2,h),p(-w/2,h),
+  W.buf(m,x,z).quad(p(-w/2,0),p(w/2,0),p(w/2,h),p(-w/2,h),
     [1,0,0],[[0,0],[w/3,0],[w/3,h/3],[0,h/3]],W.lin(c));
 }
 
@@ -142,6 +142,24 @@ function sandwich(W,y){
   }
 }
 
+// Fold the dark hood and base back to the tiled pier. The street
+// views show a narrow vertical bar across the light under the hood.
+function lantern(W,y,z){
+  const {buf,lin}=W;
+  const metal=buf('metal',X,z),glass=buf('martPearl',X,z);
+  const edge=[0,0],uv=[edge,edge,edge,edge],dark=lin(bronze);
+  const side=d=>[[X,y+2.48,d],[X+.23,y+2.61,d],[X+.23,y+2.78,d],[X,y+2.94,d]];
+  const a=side(z-.077),b=side(z+.077);
+  metal.quad(...b,[0,0,1],uv,dark);
+  metal.quad(...a.slice().reverse(),[0,0,-1],uv,dark);
+  for(let i=0;i<3;i++){
+    const x=a[i+1][1]-a[i][1],h=a[i][0]-a[i+1][0],l=Math.hypot(x,h);
+    (i===1?glass:metal).quad(a[i],a[i+1],b[i+1],b[i],[x/l,h/l,0],uv,
+      i===1?lin('#988d71'):dark);
+  }
+  poster(W,X+.232,y+2.61,z,.018,.17,bronze,'metal');
+}
+
 export function fuyinMart(W){
   const {ground,box,solid,sign,tops,mats,buf,cyl}=W;
   const y=level(ground),roof=fuyinRoof(ground);
@@ -159,8 +177,7 @@ export function fuyinMart(W){
   const print=martFinish(W,X,y,0);
   for(const z of [42.98,47.7,52.38,56.38,60.53,64.74,68.81,72.93]){
     slab(403.7,0,z,.8,3.28,.367);
-    slab(404.235,2.565,z,.23,.28,.12,bronze,'metal');
-    slab(404.235,2.612,z,.239,.167,.131,'#ded2aa','martPearl');
+    lantern(W,y,z);
   }
   sandwich(W,y);
   // South shop. Reuse the estate's glass and shelf stock, mirrored

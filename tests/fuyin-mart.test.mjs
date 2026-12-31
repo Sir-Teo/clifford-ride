@@ -47,6 +47,21 @@ for(const compact of [true,false]){
       assert.ok(nearRoad(x+s*w/2,z+t*d/2).e>1);
   });
 
+  test(profile+' · eight hooded lanterns meet the tiled piers under the awnings',()=>{
+    const {metal,martPearl:glass}=buffers;
+    const piers=boxes.filter(([,x,,,w,,d])=>x===403.7&&w===.8&&d===.367);
+    assert.equal(piers.length,8);
+    assert.equal(metal.ni+glass.ni,8*12*3);
+    for(const [i,[,x,y,z,w]] of piers.entries()){
+      const wall=x+w/2,p=i*20*3,g=i*4*3;
+      assert.ok(Math.abs(metal.P[p]-wall)<.0001);
+      assert.ok(Math.abs(metal.P[p+9]-wall)<.0001);
+      assert.ok(Math.abs(glass.P[g]-wall-.23)<.0001);
+      assert.ok(Math.abs((glass.P[g+2]+glass.P[g+8])/2-z)<.0001);
+      assert.ok(glass.P[g+1]>y+2.6&&glass.P[g+4]<y+2.79);
+    }
+  });
+
   test(profile+' · the ride sits under the pier and leaves a clear strip on the raised terrace',()=>{
     const [x,z,w,d]=solids.find(([,z])=>z===60.39);
     assert.ok(x-w/2>404.1&&x+w/2+.46<405.26);
