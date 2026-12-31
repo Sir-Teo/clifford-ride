@@ -149,6 +149,46 @@ function garden(W,items,s,d,n,half,yaw){
   }
 }
 
+function portablePosts(W){
+  const {box,ground,solid}=W;
+  // Portable posts at 15. The silver chain joins the amber and red
+  // shafts beside the grass and stops before the drop-off opening.
+  const rail=W.buf('metal',...at(110,3)),red=W.lin('#b92e26'),amber=W.lin('#e5b239');
+  const pale=W.lin('#eeeae3'),darkBand=W.lin(iron);
+  const rim=Array.from({length:8},(_,j)=>{
+    const t=j*Math.PI/4,m=t+Math.PI/8;
+    return [.044*Math.cos(t),.044*Math.sin(t),[Math.cos(m),0,Math.sin(m)]];
+  });
+  let hook;
+  for(const [i,[s,d]] of [[98.12,3.208],[108.42,3.076],[111.912,3.076],[115.36,3.107]].entries()){
+    const [x,z]=at(s,d),y=ground(x,z)+.118;
+    box('plain',x,y,z,.265,.116,.266,'#b2a99a',.528);
+    const ring=h=>rim.map(([u,v])=>[x+u,y+h,z+v]);
+    const bands=i===1?[.32,.397,.467,.535,.589,.665,.829]:
+      i===2?[.217,.307,.379,.466,.729,.799,.829]:[.339,.447,.59,.698,.829];
+    let a=ring(.116);
+    for(const [j,h] of bands.entries()){
+      const b=ring(h),c=j%2===0?pale:i===1?(j===3?darkBand:amber):red;
+      for(let k=0;k<8;k++){
+        const next=(k+1)%8;
+        rail.quad(a[next],a[k],b[k],b[next],rim[k][2],uv,c);
+      }
+      a=b;
+    }
+    for(let k=1;k<7;k+=2)rail.quad(a[0],a[k+2],a[k+1],a[k],up,uv,pale);
+    if(i===1)hook=[x,y,z];
+    if(i===2){
+      const [X,Y,Z]=hook,dx=x-X,dz=z-Z,L=Math.hypot(dx,dz);
+      const q=(t,h)=>[X+dx*t,Y+(y-Y)*t+.725-.62*t*(1-t)+h,Z+dz*t];
+      for(let j=0;j<24;j++){
+        const l=j/24,r=(j+1)/24;
+        rail.quad(q(l,0),q(r,0),q(r,.022),q(l,.022),[-dz/L,0,dx/L],uv,j%2?pale:[.51,.49,.45]);
+      }
+    }
+    solid(x,z,.202,.202);
+  }
+}
+
 function details(W,items){
   const {box,cyl,solid,ground}=W;
   for(const [s,d] of [[6.64,6.154],[13.847,6.724],[31.784,6.922],[37.212,6.366],
@@ -159,12 +199,7 @@ function details(W,items){
     cyl('metal',x,ground(x,z)+.089,z,.063,.878,'#8e8b81',10);
     solid(x,z,.146,.146);
   }
-  for(const [s,d] of [[98.12,3.208],[108.42,3.076],[111.912,3.076],[115.36,3.107]]){
-    const [x,z]=at(s,d),y=ground(x,z)+.118;
-    box('plain',x,y,z,.265,.116,.266,'#b2a99a',.528);
-    for(let j=0;j<7;j++)cyl('metal',x,y+.114+j*.102,z,.044,.103,j%2?'#b92e26':'#eeeae3',8);
-    solid(x,z,.202,.202);
-  }
+  portablePosts(W);
   // The two views from opposite ends show a second, staggered row.
   for(const [s,d,dark] of [[60.29,4.11],[60.95,4.16],[61.61,4.11],[62.32,4.12,true],
     [60.88,3.39],[61.55,3.37],[62.18,3.41]]){

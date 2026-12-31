@@ -226,3 +226,30 @@ test('seven grass courts carry the tyres between red strips, with the west end o
     assert.ok(Math.abs(diff)<.025,[i,diff].join());
   }
 });
+
+test('only the middle pair of portable posts at 15 carry a chain beside the kerb',()=>{
+  const chain=[],posts=[],caps=[],bands=[];
+  yihuNorth({...W,mats:{},walls:[],tops:[],box(){},ball(){},cyl(){},
+    solid(x,z,w){if(w===.202)posts.push([x,z]);},
+    buf:m=>({quad(a,b,c,d,n){
+      if(m!=='metal'||a[2]<748||a[2]>767)return;
+      const [s,t]=northFrame.station(a[0],a[2],-12,20)??[];
+      if(!(s>97&&s<116&&t>3&&t<3.3))return;
+      if(n[1]===1)caps.push(a);
+      else if(Math.abs(c[1]-b[1]-.022)<1e-7)chain.push([a,b]);
+      else bands.push(a);
+    }})},true);
+  assert.equal(posts.length,4);
+  assert.equal(caps.length,12);
+  assert.equal(bands.length,(5+7+7+5)*8);
+  assert.equal(chain.length,24);
+  const [x,y,z]=chain[0][0],[X,Y,Z]=chain.at(-1)[1];
+  assert.deepEqual([x,z],posts[1]);
+  assert.deepEqual([X,Z],posts[2]);
+  assert.ok(Math.abs((Y+y)/2-chain[12][0][1]-.155)<1e-6);
+  for(const [a,b] of chain)for(const [u,h,v] of [a,b]){
+    const [s,d]=northFrame.station(u,v,-12,20);
+    assert.ok(s>108&&s<112&&d>3&&d<3.13);
+    assert.ok(h-ground(u,v)>.59);
+  }
+});
