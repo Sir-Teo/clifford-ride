@@ -31,14 +31,28 @@ function waitingArea({ground,lin,buf}){
   const stone=buf('plain',X,Z),joint=lin('#776f65');
   const shades=['#bbb6a9','#bab6ac','#afa99e','#c3bbae'].map(c=>lin(c));
   const p=(x,z,h)=>[x,ground(x,z)+h,z];
+  // One bedding plane follows the grade under all 30 flags. The joints
+  // darken into the hedge, with a few shoots at the bench end.
+  const a=Z-1.743,b=Z+1.743;
+  stone.quad(p(-124,a,.268),p(-124,b,.268),p(-121.54,b,.268),p(-121.54,a,.268),up,uv,joint);
   for(let i=0;i<5;i++)for(let j=0;j<6;j++){
-    const x=-124+i*.492,z=Z+(j-3)*.581;
-    for(const [gap,h,c] of [[0,.268,joint],[.009,.274,shades[(i*7+j*3+i*j)%4]]]){
-      const u=x+gap,v=x+.492-gap,a=z+gap,b=z+.581-gap;
-      stone.quad(p(u,a,h),p(u,b,h),p(v,b,h),p(v,a,h),up,uv,c);
+    const x=-124+i*.492,z=a+j*.581,gap=.008+.002*((i+j*3)%4);
+    const u=x+gap,v=x+.492-gap,l=z+gap,r=z+.581-gap;
+    const s=i===4?.74:1,t=j===5?.81:1;
+    stone.quad(p(u,l,.274),p(u,r,.274),p(v,r,.274),p(v,l,.274),up,uv,
+      shades[(i*7+j*3+i*j)%4],undefined,[1,t,s*t,s]);
+  }
+  const blade=(x,z,h,c)=>stone.v(...p(x,z,h),0,1,0,0,0,c,c*1.24,c*.38);
+  for(const [row,d] of [[1,.31],[2,.15],[3,.21],[4,.14]]){
+    const x=-124+row*.492;
+    for(let i=0;i<4;i++){
+      const z=b-d+.026*i,k=stone.nv,h=.311+.011*((i+row)%3);
+      blade(x-.008,z,.269,.043);
+      blade(x+.008,z,.269,.043);
+      blade(x+.032*Math.sin(i+row),z+.045*Math.cos(i*4),h,.224);
+      stone.tri(k,k+1,k+2);
     }
   }
-  const a=Z-1.743,b=Z+1.743;
   for(const [x,z,u,v,n] of [[-121.54,b,-121.54,a,[1,0,0]],[-122.2,b,-121.54,b,[0,0,1]],
     [-121.54,a,-122.2,a,[0,0,-1]]])
     stone.quad(p(x,z,-.08),p(u,v,-.08),p(u,v,.27),p(x,z,.27),n,uv,joint);

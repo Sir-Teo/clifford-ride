@@ -45,7 +45,7 @@ test('the bench sits south of the two open frames and 30 tiles meet the pavement
     }
   }
   for(let i=0;i<30;i++){
-    const k=3*(i*8+4),[x,y,z]=mesh.plain.P.subarray(k,k+3);
+    const k=3*(i*4+4),[x,y,z]=mesh.plain.P.subarray(k,k+3);
     assert.ok(Math.abs(y-W.ground(x,z)-cuiyiWalkLift(x,z,true))<1e-5);
     assert.equal(stopLift(x,z),.274);
     assert.equal(cuiyiWalkLift(x,z,false),0);
@@ -54,6 +54,24 @@ test('the bench sits south of the two open frames and 30 tiles meet the pavement
   }
   assert.equal(stopLift(-124.4,-293),0);
   assert.equal(stopLift(-123,-291.5),0);
+});
+
+test('one continuous bedding surface under the sloping flags leaves shoots only in the south joints',()=>{
+  const {P,ni}=mesh.plain;
+  const point=i=>P.subarray(3*i,3*i+3);
+  // One backing, 30 flags, 16 blades, three returns and four root strips.
+  assert.equal(ni/3,92);
+  const [x,y,z]=point(0),dx=(point(3)[1]-y)/2.46,dz=(point(1)[1]-y)/3.486;
+  for(let i=4;i<124;i++){
+    const [u,h,v]=point(i);
+    assert.ok(Math.abs(h-y-dx*(u-x)-dz*(v-z)-.006)<.00001);
+  }
+  for(let i=124;i<172;i+=3){
+    const [a,,b]=point(i),[c]=point(i+1),[u,h,v]=point(i+2);
+    const joint=x+Math.round((a-x)/.492)*.492;
+    assert.ok(a<joint&&c>joint&&b> -292.04&&b< -291.657);
+    assert.ok(h-W.ground(u,v)>.3&&h-W.ground(u,v)<.34);
+  }
 });
 
 test('the two photographed cover pairs sit on the road with the dashed paint clear on both sides',()=>{
