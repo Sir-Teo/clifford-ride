@@ -29,10 +29,16 @@ The [2019 graduation film](https://www.bilibili.com/video/BV1w4411K7jb/?t=100) g
 
 The footage gives no measured plan and does not establish that every close-up was filmed in the same room. The [studio model](../school-art-room.js) groups the equipment by activity. The game keeps the shared tables and the earlier brush displays. No frames, student work, names, portraits or recordings are included.
 
+### Brush table
+
+[View 4](../index.html#school/art/4) looks across the table toward the windows. Compare the [2023 Showcase photograph](https://cliffordschool.org/wp-content/uploads/2023/05/clifford-international-school-panyu-guangzhou-2023-showcase-1-scaled.jpg). The dark foreground stand has openwork at its feet and a low horizontal rail. Brushes hang from a second, simpler stand at the left. The game combines both designs. Five brushes hang at different heights above the lower rail. The turquoise dish and dark square beside it are interpreted as a rinse bowl and inkstone. The cords, joinery, brush count and finishes are estimates.
+
+The [graduation film at 01:39–01:41](https://www.bilibili.com/video/BV1w4411K7jb/?t=99) supports the shared tables and window blinds. It does not place the Showcase stands in this classroom.
+
 ## Reconstruction choices
 
 Both estimated 10.2 × 11.8 m spaces have a demonstration bench, central aisle, side storage and seven camera positions. The art room has six shared tables and four easels. The maker space has four shared tables, two rows of model displays, sorted components, project tubs, small landscape studies and an illustrative truss model. Dimensions, placements and quantities are estimates.
 
 The [Grade 8 model display](school-film.md) follows the International programme’s Showcase film. Its yellow project sheets share one texture. Both rooms use eight material batches. The floor and tabletop surfaces carry their own contact shading. One atlas of eight illustrations supplies the pin boards and study sheets. A second sheet in the art room adds paintings, sketches, cork, the screen and paint residue. Compact mode lowers texture resolution and omits the raised studs on the puzzle pieces.
 
-Each 1.54 m opening runs from local z = 0.69 to 2.23 at x = −5.10, with a 2.36 m lintel. The [studio checks](../tests/school-studios.test.mjs) cover skirting and head clearance, the three long aisles, the cross aisle and return paths from all fourteen views. Flat bin labels and hidden cap removal keep the art room at 33,536 triangles and the maker space at 23,858 in compact mode or 24,614 in full.
+Each 1.54 m opening runs from local z = 0.69 to 2.23 at x = −5.10, with a 2.36 m lintel. The [studio checks](../tests/school-studios.test.mjs) cover skirting and head clearance, the three long aisles, the cross aisle and return paths from all fourteen views. Drawing just the underside of the ceiling grid saves 350 triangles in each studio. With the new stands, the art room uses 33,676 triangles and the maker space uses 23,508 in compact mode or 24,264 in full.

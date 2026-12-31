@@ -21,6 +21,24 @@ for(const compact of [true,false])test(id+' studio doorway, table aisles and ret
       for(const z of [.68,2.24])assert.ok(hit(y,z));
     }
     assert.ok(hit(2.37,1.46));
+    if(id==='art'){
+      // The centre of each dish is below its lip. The water and stone
+      // must both clear the palette and the two lower rails of the rack.
+      for(const [x,z] of [[1.95,6.3],[-1.95,9.2]]){
+        const down=(u,v)=>new Raycaster(new Vector3(x+u,1.6,z+v),new Vector3(0,-1,0))
+          .intersectObjects(meshes,false)[0].point.y;
+        assert.ok(Math.abs(down(-.196,.177)-.847)<.001);
+        assert.ok(down(-.136,.177)>.858);
+        assert.ok(Math.abs(down(.184,.158)-.826)<.001);
+        assert.ok(Math.abs(down(0,.221)-.801)<.001);
+        const across=u=>new Raycaster(new Vector3(x+u,1.1,z+.12),new Vector3(0,0,-1),0,.24)
+          .intersectObjects(meshes,false).length;
+        for(let i=-2;i<=2;i++){
+          assert.ok(across(.067*i));
+          assert.equal(across(.067*i+.031),0);
+        }
+      }
+    }
     const p={x:-4.79,z:1.46};
     function walk(x,z){
       const n=Math.ceil(Math.hypot(x-p.x,z-p.z)/.1);

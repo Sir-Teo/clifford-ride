@@ -9,7 +9,7 @@ export const artViews=[
   [-.13,1.58,10.95,0,-8,61],
   [-3.46,1.54,1.33,136,-10,63],
   [-3.371,1.393,4.26,316,-9,64],
-  [.28,1.33,7.04,64,-18,49],
+  [.41,1.33,7.66,49,-10,32],
   [.82,1.32,2.17,326,-5,50],
   [4.151,1.237,7.13,155,-16,43],
   [-.67,1.57,7.81,287,0,51]
@@ -28,6 +28,8 @@ const red='#d65842',sun='#f5b835',blue='#3781ab',leaf='#62915b';
 const kit=[sun,teal,red,blue,leaf,'#72395d','#ee8c48','#60b0ab'];
 const positions=[[-1.95,3.4],[1.95,3.4],[-1.95,6.3],[1.95,6.3],[-1.95,9.2],[1.95,9.2]];
 const worktables=positions.slice(0,4);
+const rackTable=i=>i===3||i===4;
+const paletteZ=i=>rackTable(i) ? .352 : .27;
 export function studioExit(id,x,z){
   if(z<1.98){
     if(x>4.11&&z>.4)return [3.84,z];
@@ -56,6 +58,7 @@ export function studioExit(id,x,z){
   }
   return [a>1.95?Math.sign(x)*3.52:0,z];
 }
+const uv=[[0,0],[1,0],[1,1],[0,1]];
 const page=i=>{
   const x=i%4/4,y=1-(i>>2)/2;
   return [[x+.002,y-.497],[x+.248,y-.497],[x+.248,y-.003],[x+.002,y-.003]];
@@ -193,9 +196,11 @@ function surfaces(W,maker){
         shade(.331,.117,.521,.421);shade(.682,-.304,.269,.39);shade(.793,.148,.269,.39);
       }else{
         for(const s of [-1,1])shade(s*.539,.209,.381,.481);
-        shade(0,.27,.331,.177);shade(0,-.302,.111,.113);
-        if(i===3||i===4)shade(0,0,.512,.146);
-        else{shade(0,0,.096,.082);shade(-.158,.029,.098,.092)}
+        shade(0,paletteZ(i),.331,.177);shade(0,-.302,.111,.113);
+        if(rackTable(i)){
+          shade(0,0,.512,.146);shade(-.196,.177,.096,.096);
+          shade(.184,.158,.093,.088);
+        }else{shade(0,0,.096,.082);shade(-.158,.029,.098,.092)}
       }
       g.restore();
     }
@@ -221,8 +226,14 @@ function studio(W,maker){
   };
   // Tile joints above, with flush vents and grey blinds pulled to
   // different heights over the same diffuse glass as the teaching rooms.
-  for(let j=1;j<17;j++)b(j*.6-5.1,3.492,5.9,.012,.008,11.8,'#c7cacb');
-  for(let j=1;j<20;j++)b(0,3.491,.59*j,10.2,.009,.013,'#c7cacb');
+  // The thin grid is flush with the ceiling. Only its downward face
+  // is visible from the studios, so avoid 35 closed boxes per room.
+  const seam=(x,z,w,d,y)=>{
+    const p=(u,v)=>[x+u*w/2,y,z+v*d/2];
+    W.buf('plain').quad(p(-1,-1),p(1,-1),p(1,1),p(-1,1),[0,-1,0],uv,W.lin('#c7cacb'));
+  };
+  for(let j=1;j<17;j++)seam(j*.6-5.1,5.9,.012,11.8,3.492);
+  for(let j=1;j<20;j++)seam(0,.59*j,10.2,.013,3.491);
   for(const x of [-1.8,1.8])for(const z of [2.065,9.735]){
     b(x,3.46,z,.528,.038,.523,'#babbb5');
     for(let j=0;j<8;j++)b(x,3.455,z-.207+.059*j,.474,.009,.022,graphite);
@@ -357,13 +368,15 @@ export function makeArt(W){
     b(x+.06,1.748,z,.12,.065,.149,maple);
     b(x+.122,1.754,z,.027,.049,.041,graphite);
   }
+  // Hide the ends of shafts where they meet a ferrule or a crosspiece.
+  const joined=(a,b,w,c)=>W.beam('plain',W.V(...a),W.V(...b),w,w,c,true);
   function brushes(x,y,z,n){
     cyl('plain',x,y,z,.065,.129,paint[n%8],10,.076,2);
     cyl('plain',x,y+.129,z,.068,.003,ink,10,.068,2);
     for(let k=0;k<5;k++){
       const dx=.087*Math.sin(k*2.5+n),dz=.083*Math.cos(k*2.5+n);
       const point=(h)=>[x+dx*h,y+(.198+k*.037)*h,z+dz*h];
-      rod(point(.28),point(.94),.011,k%2?maple:ink);
+      joined(point(.28),point(.94),.011,k%2?maple:ink);
       rod(point(.94),point(1.07),.016,steel);
       rod(point(1.07),point(1.19),.014,paint[(n+k)%8]);
     }
@@ -372,16 +385,49 @@ export function makeArt(W){
     b(x,y,z,.326,.018,.177,graphite);
     for(let j=0;j<8;j++)b(x-.114+j%4*.076,y+.018,z+(j<4?-.041:.041),.065,.009,.061,paint[j]);
   }
+  // 2023 Showcase brush table. Borrow the openwork feet from the dark
+  // foreground stand and the hanging brushes from the rack behind it.
+  // The stepped braces, individual cords and ink colours are inferred.
   function hanging(x,y,z){
-    b(x,y,z,.512,.033,.151,'#73462d');
-    for(const s of [-1,1])b(x+.194*s,y+.033,z,.026,.512,.029,'#583928');
-    b(x,y+.515,z,.482,.032,.032,'#5e3e2d');
-    for(let i=-2;i<=2;i++){
-      const u=x+i*.067;
-      b(u,y+.172,z,.017,.353,.018,maple);
-      b(u,y+.127,z,.021,.049,.023,ink);
-      cyl('plain',u,y+.069,z,.003,.059,'#d6cbb0',6,.012);
+    const wood='#553429',edge='#845537';
+    b(x,y,z,.512,.033,.151,wood);
+    for(const s of [-1,1]){
+      const X=x+.194*s;
+      b(X,y+.033,z,.026,.542,.029,wood);
+      b(X,y+.543,z,.041,.019,.043,edge);
+      b(X,y+.033,z,.049,.054,.063,edge);
+      const foot=[X+.052*s,y+.082,z];
+      joined([X,y+.038,z],foot,.015,wood);
+      joined(foot,[X,y+.156,z],.015,wood);
     }
+    b(x,y+.515,z,.482,.026,.032,edge);
+    b(x,y+.061,z,.38,.017,.019,edge);
+    for(let i=-2;i<=2;i++){
+      const u=x+i*.067,tip=y+.092+.015*Math.abs(i)+.008*(i%2);
+      for(const s of [-1,1])joined([u,y+.477,z],[u+.012*s,y+.518,z],.004,ink);
+      b(u,tip+.091,z,.014,y+.482-tip-.091,.014,i%2?maple:birch);
+      b(u,tip+.054,z,.021,.038,.023,ink);
+      cyl('plain',u,tip,z,.002,.055,i%2?'#c6ad8e':'#665043',6,.012,1);
+    }
+  }
+  // A turquoise dish beside a squared ink stone. Build the flared shoulder,
+  // rolled lip and dark inner well in the existing batch, without glass.
+  function rinse(x,z){
+    b(x+.184,.802,z+.158,.116,.021,.104,'#383639');
+    cyl('plain',x+.184,.823,z+.158,.044,.003,'#171d25',12,.044,2);
+    const u=x-.196,v=z+.177;
+    cyl('plain',u,.802,v,.041,.034,'#449caa',12,.076,0);
+    cyl('plain',u,.836,v,.076,.022,'#85d5d9',12,.068,0);
+    const ring=(a,r,h)=>[u+r*Math.cos(a),h,v+r*Math.sin(a)];
+    for(let k=0;k<12;k++){
+      const a=k*pi/6,c=(k+1)*pi/6,t=(a+c)/2;
+      const lip=q=>ring(q,.057,.861),water=q=>ring(q,.052,.847);
+      W.buf('plain').quad(ring(a,.068,.858),ring(c,.068,.858),lip(c),lip(a),
+        [0,1,0],uv,W.lin('#c9f1e9'));
+      W.buf('plain').quad(lip(a),lip(c),water(c),water(a),
+        [-.94*Math.cos(t),.34,-.94*Math.sin(t)],uv,W.lin('#5ba5aa'));
+    }
+    cyl('plain',u,.846,v,.052,.001,'#336a77',12,.052,2);
   }
   function fruit(x,y,z,n){
     const c=n%2?'#dc5429':'#ffb02f';
@@ -400,10 +446,10 @@ export function makeArt(W){
       b(u-.089,.813,z-.225,.018,.016,.217,ink,.751*s);
     }
     brushes(x,.8,z-.302,j);
-    tray(x,.8,z+.27);
-    if(j===3||j===4){
+    tray(x,.8,z+paletteZ(j));
+    if(rackTable(j)){
       hanging(x,.8,z);
-      cyl('plain',x,.8,z+.114,.064,.031,'#323135',12);
+      rinse(x,z);
     }else{
       fruit(x,.8,z,j);
       fruit(x-.158,.8,z+.029,j+1);
