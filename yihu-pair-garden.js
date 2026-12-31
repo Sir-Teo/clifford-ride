@@ -42,16 +42,32 @@ function island(W,t,items,six){
     box('plain',X,Y,Z,.434,.071,.429,iron);
     for(let j=0;j<5;j++)cyl('plain',X,Y+.068+j*.107,Z,.177-j*.029,.108,j%2?light:'#274886',8,.148-j*.029);
   }
-  blooms(W,315.02,915.75);
+  blooms(W,315.02,915.75,true);
 }
-export function blooms({ground,box,ball,walls},x,z){
+export function blooms({ground,box,ball,walls,buf,lin},x,z,trim=false){
   const y=ground(x,z)+.108;
   box('plain',x,y,z,.697,.786,.69,'#934938');
   box('plain',x,y+.759,z,.772,.083,.753,'#a85a42');
-  ball('hedge',x,y+.866,z,.463,'#536b39',.58);
-  for(let i=0;i<13;i++){
-    const a=i*2.4,r=.38*Math.sqrt(i/13);
-    ball('plain',x+r*Math.cos(a),y+1.126-r*.3,z+r*Math.sin(a),.093,i%3?red:'#f39b87');
+  if(trim){
+    box('plain',x,y+.677,z,.756,.044,.745,'#77322a');
+    box('plain',x,y+.734,z,.735,.028,.73,'#512821');
+  }
+  ball('hedge',x,y+.894,z,.394,'#536b39',.50);
+  // The 2017 views show low, pointed clusters spreading over the rim.
+  // Tilt the outer leaves down into the existing foliage.
+  const leaves=buf('white',x,z),uv=[[0,0],[0,1],[1,1],[1,0]];
+  const tints=[red,'#f39b87','#d55351','#f0a39a'].map(lin);
+  for(let i=0;i<18;i++){
+    const a=i*2.4,r=.36*Math.sqrt(i/18),X=x+r*Math.cos(a),Z=z+r*Math.sin(a);
+    const h=y+1.087-.69*r*r;
+    for(let j=0;j<7;j++){
+      const t=a+j*2*Math.PI/7,u=Math.cos(t),v=Math.sin(t);
+      const slope=.28-.18*(j%3)-r*Math.cos(t-a);
+      const p=(d,w,b)=>[X+u*d-v*w,h+d*slope+b,Z+v*d+u*w];
+      const f=1/Math.hypot(1,slope);
+      leaves.quad(p(0,0,0),p(.063,.046,.032),p(.138,0,-.011),p(.063,-.046,.032),
+        [-u*slope*f,f,-v*slope*f],uv,tints[(i+j)%4],undefined,[.48,1,.76,.83]);
+    }
   }
   walls.push([x-.334,z,x+.334,z]);
 }
@@ -88,7 +104,7 @@ function ramp(W,t){
   rail(p(351.583,top-.095,front),p(right,turn,front),10);
   B.quad(p(352.486,top-.99,front),p(352.486,top,front),p(351.583,top-.095,front),
     p(351.583,top-1.08,front),[0,0,1],uv,edge);
-  blooms(W,349.19,916.307);
+  blooms(W,349.19,916.307,true);
 }
 
 function fireLane(W,items){

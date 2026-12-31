@@ -24,3 +24,11 @@ SELECT='^(5|19|331)$' QUALITY=full node tools/estate-rides.cjs
 ```
 
 Map geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Imagery linked for comparison only.
+
+## Flower tubs beside the two entrances
+
+[Stand by the ramp](../index.html#bike/347.38/917.63/0). The [west approach to 6座](https://map.baidu.com/@12616912.22,2610353.38,19z#panoid=09004800121705021554337159B&panotype=street&heading=0&pitch=-17) shows pointed pink and red clusters over dark foliage beside the black rail. Looking back towards [5座 from the next stretch of 倚湖路](https://map.baidu.com/@12616884.95,2610354.44,19z#panoid=09004800121705021554391619B&panotype=street&heading=325&pitch=-15) separates the projecting rim and two narrow bands below it. The May 2017 photographs leave the plant species unclear. The game estimates 18 clusters of seven folded leaves per tub and retains the original stops beside the walk.
+
+The [planter helper](../yihu-pair-garden.js) also supplies the three tubs farther east. Across all five, 126 double-sided leaf faces per tub replace 13 spheres per tub. Including the extra trim at 5座 and 6座, the change saves 24,432 source triangles on desktop and 252 in compact mode. The module grew by 360 bytes under gzip -9. In the 6座 close-up from (348.36, 19.906, 917.71), submitted triangles fell from 3,887,007 to 3,866,241 in desktop Chromium and rose from 368,111 to 368,171 in compact WebKit. Draw calls changed from 761 to 760 and stayed at 189 respectively. These whole-view counters include other street work in progress.
+
+Both profiles completed the 69.65 m return walk from the ramp mouth to the 5座 planter and back with no WebGL errors. The [planter test](../tests/yihu-pair.test.mjs) checks the cluster positions, overhang and original collision lines.

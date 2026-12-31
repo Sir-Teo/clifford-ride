@@ -5,6 +5,7 @@ import data from '../data/world.json' with {type:'json'};
 import roofs from '../data/compact.json' with {type:'json'};
 import {shoreEntries} from '../shore-towers.js';
 import {clearLobbyApproaches} from '../tower-entry.js';
+import {blooms} from '../yihu-pair-garden.js';
 import {pairPlan} from '../yihu-pair-plan.js';
 import {yihuBrickLift} from '../yihu-junction.js';
 import {lowBlocks} from '../yihu-plan.js';
@@ -123,5 +124,35 @@ for(const compact of [true,false])test('both entrances, brick returns and scoote
       assert.ok(Math.abs(x-384)>3.14);
     }
     assert.ok(parked.every(car=>carGap(x,z,car)>.09),[x,z].join());
+  }
+});
+
+test('pointed clusters overhang the two mouldings without widening either planter stop',()=>{
+  for(const [x,z] of [[315.02,915.75],[349.19,916.307]]){
+    const leaves=new W.Buf(),walls=[],foliage=[],boards=[];
+    blooms({...W,walls,buf:()=>leaves,ball:(...v)=>foliage.push(v),
+      box:(...v)=>boards.push(v)},x,z,true);
+    assert.deepEqual(walls,[[x-.334,z,x+.334,z]]);
+    assert.equal(foliage.length,1);
+    assert.equal(boards.length,4);
+    assert.ok(boards[2][4]>boards[0][4]&&boards[2][4]<boards[1][4]);
+    const {P,N,ni,nv}=leaves;
+    assert.equal(ni/3,252);
+    const roots=new Map();
+    let overhang=0;
+    for(let i=0;i<nv;i++){
+      const [u,h,v]=P.subarray(3*i,3*i+3),r=Math.hypot(u-x,v-z);
+      inside(u,v);
+      assert.ok(r<.5&&N[i*4+1]>90);
+      assert.ok(h>boards[1][2]+boards[1][5]&&h<ground(x,z)+1.3);
+      if(r>.395)overhang++;
+      if(i%4===0){
+        const key=[u,h,v].join();
+        roots.set(key,(roots.get(key)||0)+1);
+      }
+    }
+    assert.ok(overhang>10);
+    assert.equal(roots.size,18);
+    for(const count of roots.values())assert.equal(count,7);
   }
 });
