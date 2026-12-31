@@ -71,3 +71,9 @@ On 2 May 2017 the [first gatepost](https://mapsv0.bdimg.com/?qt=pdata&pos=4_13&z
 The [full view](../index.html#survey/744/-494/0/-5/72/1.7) uses one of these finials in place of a generated lamp and attaches a blue box beside it. The road alignment and north frontage locate this example approximately. The individual house, dimensions and materials are inferred. The model keeps the open garden approach and uses the existing metal and stone batches. Compact retains the simplified frontage.
 
 [Walk the upper streets](../tests/upper-funing.cjs) from the east section of First via 福宁路, Third, 福临路 and Second. Cross before the lamp on the return to First. Both browsers covered 993.70 m with a maximum step of 12.01 cm. The pedestrian offsets follow the clearance between the game vehicles and road centre. They do not mark dedicated sidewalks. The outer approach to the fork brings walkers in by 75 cm to pass the signposts.
+
+## Second Street garden furniture
+
+In the [2 May 2017 view facing the bench](https://mapsv0.bdimg.com/?qt=pdata&pos=2_3&z=4&sid=09004800121705021726147779B&from=PC), the dark and blue bins narrow at the foot. Each has a raised lid panel, a pale front label and a dark recess near the ground. The right wheel is particularly clear on the blue bin. The [next panel](https://mapsv0.bdimg.com/?qt=pdata&pos=2_4&z=4&sid=09004800121705021726147779B&from=PC) shows a thicker base on the globe lamp.
+
+The wheel radii, taper and pole profile are estimates. Label colours stand in for print. The bins retain their original positions, with the shared collision rectangle centred 5 mm farther east to fit both lids. The lawn uses 611 triangles, up 52, with the same materials. Both profiles completed the [138.40 m circuit](../tests/aqu-lawn-walk.cjs) with a maximum step of 2.03 cm.

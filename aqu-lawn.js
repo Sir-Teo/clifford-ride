@@ -1,7 +1,7 @@
 import {paveCourt} from './court-paving.js';
 // 福祥二街, south of the short 1N row. The 2017 globe and bench give
 // the near edge of the walk, the end house fixes the eastern return.
-import {SphereGeometry} from './lib/three.module.min.js';
+import {CylinderGeometry,PlaneGeometry,SphereGeometry} from './lib/three.module.min.js';
 
 const paving=[
   [634,674.54,-542.6,-541],
@@ -64,15 +64,25 @@ export function aquLawn(W){
   box('plain',658,seat+.33,-544,1.98,.11,.57,'#ece8da');
   for(const x of [657.37,658.63])box('plain',x,seat-.07,-544,.25,.4,.38,'#bcb69f');
   solid(658,-544,1.98,.57);
-  for(const [x,c] of [[659.82,'#3c4145'],[660.45,'#2670bd']]){
-    const y=ground(x,-537.72);
-    box('plain',x,y,-537.72,.54,.86,.59,c);
-    box('plain',x,y+.86,-537.72,.6,.09,.65,c);
-    box('plain',x,y+.95,-537.48,.25,.035,.09,c);
+  // Second Street, May 2017. Both labels lean with the moulded front.
+  // The middle of each wheel cylinder is concealed inside the taper.
+  const body=new CylinderGeometry(.4,.34,.86,4,1,true,Math.PI/4);
+  const wheels=new CylinderGeometry(.09,.09,.596,6,1,false,Math.PI/2);
+  for(const [x,c,band] of [[659.82,'#343940','#202329'],[660.45,'#20559e','#286653']]){
+    const z=-537.72,y=ground(x,z)-.01;
+    put('plain',body,at(x,y+.43,z),c);
+    put('plain',wheels,at(x,ground(x,z-.15)+.09,z-.15,0,0,Math.PI/2),'#222326');
+    box('plain',x,y+.86,z,.6,.09,.65,c);
+    box('plain',x,y+.95,z,.3,.035,.32,c);
+    const label=(h,w,d,t)=>put('plain',new PlaneGeometry(w,d),at(x,y+h,z+.245+.0493*h,0,-.0493),t);
+    label(.55,.32,.18,'#e6e3d9');
+    label(.665,.32,.05,band);
+    label(.092,.175,.105,'#17191e');
   }
-  solid(660.13,-537.72,1.23,.65);
+  solid(660.135,-537.72,1.23,.65);
   const x=662.66,z=-537.52,y=ground(x,z);
-  cyl('plain',x,y-.04,z,.055,3.07,'#292725',6,.042);
+  put('plain',new CylinderGeometry(.049,.096,.68,6,1,true),at(x,y+.32,z),'#292725');
+  put('plain',new CylinderGeometry(.042,.049,2.37,6,1,true),at(x,y+1.835,z),'#292725');
   cyl('plain',x,y+2.99,z,.068,.095,'#292725',10,.151);
   put('white',new SphereGeometry(.216,10,6),at(x,y+3.22,z),'#fff5df');
   canopyLamps.push({x,z,h:3.22});
