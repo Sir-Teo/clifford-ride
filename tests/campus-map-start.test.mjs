@@ -162,11 +162,34 @@ test('the Fuyin shop opens at the mat and the Cuihu stop falls beside the middle
   }
 });
 
+test('both 福荫路 pavements form a continuous walking loop between the two zebras',async()=>{
+  const {roadIndex}=await import('../navigation.js');
+  const {mapBike}=await import('../map-bike.js');
+  const world=restoreMap(data),{nearRoad}=roadIndex(world.mapRoads);
+  const lines=data.walks.filter(r=>r.campus==='fuyin');
+  const west=lines.filter(r=>r.p.every(([x])=>x>406&&x<414));
+  const east=lines.filter(r=>r.p.every(([x])=>x>418));
+  const crossings=lines.filter(r=>r.p[0][0]<414&&r.p.at(-1)[0]>418);
+  assert.equal(crossings.length,2);
+  const [south,north]=crossings;
+  const route=[...west.map(r=>r.p),north.p,...east.reverse().map(r=>r.p.toReversed()),south.p.toReversed()];
+  const [x,z]=south.p[0],walker=mapBike(world,nearRoad,{x,z,h:0});
+  for(const path of route){
+    assert.ok(Math.hypot(walker.x-path[0][0],walker.z-path[0][1])<.001);
+    for(const [X,Z] of path.slice(1)){
+      const dx=X-walker.x,dz=Z-walker.z;
+      walker.step(Math.hypot(dx,dz)/4.2,1,0,Math.atan2(dx,-dz),true);
+      assert.ok(Math.hypot(walker.x-X,walker.z-Z)<.001,'missed '+[X,Z]);
+    }
+  }
+  assert.ok(walker.dist>1910&&walker.dist<1930);
+});
+
 test('Gate 2 reaches the Fuyin mat through the hedge without entering a parking bay',async()=>{
   const {roadIndex}=await import('../navigation.js');
   const {mapBike}=await import('../map-bike.js');
   const world=restoreMap(data),{nearRoad}=roadIndex(world.mapRoads);
-  const route=[[325,82.96],[398.68,82.96],[398.68,77.5],[405,77.5],[405,73],
+  const route=[[325,82.96],[398.68,82.96],[398.68,77.2],[405,77.2],[405,73],
     [405,62.25],[405.56,61.08],[405.56,59.72],[405.46,59.31],[405.46,55.4],[404.86,54.38]];
   const walker=mapBike(world,nearRoad,{x:325,z:82.96,h:Math.PI/2});
   for(const [x,z] of [...route.slice(1),...route.slice(0,-1).reverse()]){

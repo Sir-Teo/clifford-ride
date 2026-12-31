@@ -32,7 +32,7 @@ The terrace extends to the kerb and turns south through the hedge. Its plan cove
 
 ## From Gate 2 to the red mat
 
-Follow the pavement east from [Gate 2](../index.html#bike/325/79.516/0) to the opening in the hedge at x398.68. Turn left through the gap, right at the service door and left along the windows. The [street walk](../tools/pages/fuyin-walks.mjs) now joins the two former dead ends at the south corner and the yellow ride. A 60 cm strip marks the tested range of starting positions along the link. It is an in-game clearance estimate.
+Follow the pavement east from [Gate 2](../index.html#bike/325/79.516/0) to the opening in the hedge at x398.68. Turn left through the gap, right at the service door and left along the windows. The [street walk](../tools/pages/fuyin-walks.mjs) now joins the two former dead ends at the south corner and the yellow ride. The map turns 70 cm from both the south wall and the hedge collision edge. A 44 cm strip marks the range for the player centre on this return, widening to 60 cm past the ride. It is an in-game clearance estimate.
 
 [Look southwest at the ride](../index.html#survey/407.4/57.45/223/-12/62/1.68). The [front view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800121705021608432519B&from=PC) and [view past the white car](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800121705021608407789B&from=PC) place a yellow and red ride with a blue base beside a tiled pier. The dark blue backing and horizontal rail interrupt the shelves. The model moves the ride 45 cm closer to the wall. The seat, handgrips, lamp, controls and precise placement are interpretations.
 

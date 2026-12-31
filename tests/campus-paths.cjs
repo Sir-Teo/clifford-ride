@@ -4,9 +4,13 @@ const assert=require('node:assert/strict');
 const paths=require('../data/map.json').walks.filter(r=>r.campus);
 require('./drive-fixture.cjs')('bike/247/-303.23/1.57',[async(page,quality)=>{
   const result=await page.evaluate(paths=>{
-    const {player:b,key,tick,render,R,safeStart,snap}=ride;
+    const {player:b,key,tick,render,R,safeStart,snap,clearFoot,blocked}=ride;
     let distance=0,samples=0,step=0;
-    const landing=(x,z,h)=>{
+    const landing=(x,z,h,campus)=>{
+      // A link can retain its coordinates even when a bin or tree
+      // would push the walker sideways on the first movement step.
+      if(campus==='fuyin'&&(blocked(x,z)||!clearFoot(x,z,.31)))
+        throw Error('Fuyin path obstructed at '+[x,z]);
       const p=safeStart({x,z,h},true);
       if(Math.hypot(x-p.x,z-p.z)>.01)throw Error('Campus landing moved at '+[x,z]);
       samples++;
@@ -17,7 +21,7 @@ require('./drive-fixture.cjs')('bike/247/-303.23/1.57',[async(page,quality)=>{
         const [x,z]=p[i-1],[X,Z]=p[i],dx=X-x,dz=Z-z;
         const length=Math.hypot(dx,dz),n=Math.ceil(length/.1),h=Math.atan2(dx,-dz);
         for(let j=0;j<=n;j++)for(const offset of [-w/2,0,w/2])
-          landing(x+j*dx/n+offset*dz/length,z+j*dz/n-offset*dx/length,h);
+          landing(x+j*dx/n+offset*dz/length,z+j*dz/n-offset*dx/length,h,campus);
       }
       Object.assign(b,landing(...p[0],0));snap();
       key.w=key.shift=1;

@@ -56,7 +56,7 @@ Search **福荫路 · 便利店** or **Fuyin Road · Convenience store**. The bu
 
 Search **翠湖居巴士站** or **Cuihu bus stop** to start beside the centre canopy. Compare the [end of the planting](https://mapsv0.bdimg.com/?qt=pdata&pos=2_4&z=4&sid=09004800121705021607503859B&from=PC) and [shelter columns](https://mapsv0.bdimg.com/?qt=pdata&pos=2_5&z=4&sid=09004800121705021607503859B&from=PC). The five roof symbols follow the estimated spacing of the 3D shelters.
 
-The [two pavement lines](../tools/pages/fuyin-walks.mjs) use the road survey and the existing C区 pedestrian turns. The 80 cm playable strips, lamp clearances and parking detours are estimates within the game. Both ends cross on the existing zebras. The [packed map checks](../tests/academy-street-map.cjs) verify the switch to 3D and the [walking checks](../tests/campus-paths.cjs) cover both directions and sample the edges.
+The [two pavement lines](../tools/pages/fuyin-walks.mjs) use the road survey and the existing C区 pedestrian turns. The walking strips define the selectable range of the player centre. They follow the available clearance in the game. They do not measure real pavement widths. Both ends cross on the existing zebras. The [packed map checks](../tests/academy-street-map.cjs) verify the switch to 3D and the [walking checks](../tests/campus-paths.cjs) cover both directions and sample the edges.
 
 ### South end of the 翠湖居 shelter
 
@@ -71,3 +71,9 @@ Compare the [blue bin and planting](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z
 On 福荫路, a clear tap 0.46–1.75 m beyond the carriageway edge keeps the selected side and any supplied heading. These are clearance margins inside the game's 2.1 m pavement. Tapping a seat or bin from the aerial view uses the strip on the road side of the shelter after the same collision checks. The stop and bin positions follow the street views above. The 5.15 m offset from the road centre is a gameplay measurement.
 
 The mapped path and pedestrians hold that offset south past the last bin before turning back towards the hedge. [Start next to the blue bin](../index.html#explore/411.23/251.98/12). The two regressions in `tests/fuyin-landing.cjs` and `tests/fuyin-stop-walk.cjs` cover both pavement choices, the five seats, all three bins and the walk through the junction.
+
+### Passing the street furniture
+
+The two map walks turn around eleven generated seats or bin pairs and one tree near the northern end. The west lamp near station 656 m and the generated bench beside it left less room than the walker needs. That one bench is omitted after the random selection so later street furniture keeps its positions. The bends and the furniture are gameplay estimates. The photographic evidence above concerns the bus stop.
+
+On the [north approach](../index.html#explore/419.78/-507.1/12) the gap between a tree and the hedge allows the player centre to move 13 cm either side of the line. The adjoining map strips allow 22 cm either side. Both profiles use the same paths. The [map loop](../tests/campus-map-start.test.mjs) follows both pavements between the two zebra crossings. The [3D check](../tests/campus-paths.cjs) samples the centre and both edges at intervals of at most 10 cm for collisions and displaced starts.
