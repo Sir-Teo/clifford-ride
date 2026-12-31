@@ -121,8 +121,10 @@ export function kangyiInfill(W,p,b){
     for(const s of [-1,1]){
       block(u+s*.124,.81,-.24,.042,.49,.12,'#ad9568','metal');
       block(u+s*1.15,0,-.265,.32,roof+.68,.57,trim);
-      const [X,,Z]=P(u+s*1.15,0,-.265);
-      solid(X,Z,.32,.57,yaw);
+      // Continue each jamb collision along the exposed stair edge.
+      // The eastern flights otherwise allow a side step across five risers.
+      const [X,,Z]=P(u+s*1.15,0,(.02-run)/2);
+      solid(X,Z,.32,run+.02,yaw);
     }
     block(u,2.64,-.645,3.04,.19,1.33,trim);
     block(u,2.83,-.645,3.13,.09,1.39,red);

@@ -37,3 +37,9 @@ These pictures do not establish a particular street. The [modelled walk](../kang
 The [south elevation](../index.html#survey/-302/874/0/-13/84/24) retains the same eight estimated dividers, each 162 mm wide. A single pier now spans the six floors. This removes 40 boxes and 480 triangles across the two blocks while preserving the balcony profile. The plaster texture continues across the floor lines, so the images differ slightly on the piers. In a before and after comparison, 40 of 680,520 desktop pixels and no mobile pixels changed by more than 10 levels in any RGB channel.
 
 Full Chromium drew 14,312,245 triangles at 2,363 calls in this high overview and compact WebKit drew 3,291,228 at 930 calls. Each dropped 480 triangles with no change in draw calls. On foot, both covered 42.25 m from (-291, 837.3) past the scooters and around the bend to (-253, 843.7) with a maximum step of 15.23 cm.
+
+## Walking up from 康怡一街
+
+[Face the first stair on the east block](../index.html#bike/-293.9/810.2/3.141593). The aerials establish the long block, while the stairs and their runs are estimated from the slope. At all eight entrances the existing jamb collision boundaries now follow the exposed sides of the stair down to the pavement. The clear width between them remains 1.98 m.
+
+In desktop Chromium and mobile WebKit, walking east from (−296.6, 814.77) used to lift the player by 42.6 cm in one 50 ms update. The same approach now stops beside the stair with less than 1 mm of height change per update. Approaching from (−293.9, 813.5), the walk up to the landing and back still peaks at 12.9 cm per update. The change adds no geometry or collision segments.

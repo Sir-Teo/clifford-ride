@@ -64,12 +64,35 @@ test('Paired continuous roofs, one pale headhouse and four lit stair stacks apie
       for(let j=0;j<B.nv;j++)check(B.P[3*j],B.P[3*j+2]);
     }
     for(let i=0;i<piers.length;i+=2){
-      const x=(piers[i][0]+piers[i+1][0])/2,z=(piers[i][1]+piers[i+1][1])/2+.265;
+      const x=(piers[i][0]+piers[i+1][0])/2;
+      const z=p[0][1]-(x-p[0][0])*.5/61.7;
       let previous=lo;
       for(let j=1;j<96;j++){
         const Z=z-.02*j,y=ground(x,Z)+kangyiInfillLift(x,Z,ground);
         assert.ok(Math.abs(y-previous)<.18);
         previous=y;
+      }
+    }
+  }
+});
+
+test('the eight entrances block lateral jumps at the stair edges while leaving the treads clear',()=>{
+  for(const b of bars){
+    const {parts,piers}=build(b);
+    const flights=new Map();
+    for(const [,x,,z,w,,d] of parts){
+      if(w!==2.64)continue;
+      const run=flights.get(x)??[Infinity,-Infinity];
+      flights.set(x,[Math.min(run[0],z-d/2),Math.max(run[1],z+d/2)]);
+    }
+    assert.equal(flights.size,4);
+    for(const [x,[start,end]] of flights){
+      const pair=piers.filter(([X])=>Math.abs(X-x)<1.32);
+      assert.equal(pair.length,2);
+      for(const [X,Z,w,d,yaw] of pair){
+        const z=Z+(X-x)*Math.tan(yaw);
+        assert.ok(Math.abs(z-d/2-start)<.001&&z+d/2>=end);
+        assert.ok(Math.abs(X-x)+w/2>=1.3&&Math.abs(X-x)-w/2>.98);
       }
     }
   }
