@@ -80,9 +80,15 @@ function booth(W){
   const p=(u,h,v)=>[x+u,y+h,z+v];
   const part=(u,h,v,w,H,d,c=cream,m='plain',a=0)=>box(m,...p(u,h,v),w,H,d,c,a);
   part(0,-.31,0,1.864,.398,1.711,'#a9a293');solid(x,z,1.628,1.58);
+  const casing=buf('plain',x,z);
+  // Two separate flags follow the sloping apron outside the doorway.
+  const pad=(u,v)=>[x+u,ground(x+u,z+v)+.14,z+v];
+  for(const a of [-.911,.01]){
+    const b=a+.901;
+    casing.quad(pad(a,.85),pad(a,1.69),pad(b,1.69),pad(b,.85),up,uv,[.633,.601,.526]);
+  }
   // The west sash overlaps the fixed pane, leaving an opening at the
   // north end. Raised rails continue round the back behind the desk.
-  const casing=buf('plain',x,z);
   function front(rear,u,h,w,H,d,col){
     const q=(a,b)=>rear?p(-a,b,-d):p(-d,b,a);
     casing.quad(q(u,h),q(u+w,h),q(u+w,h+H),q(u,h+H),rear?[0,0,-1]:[-1,0,0],uv,col);
@@ -109,7 +115,6 @@ function booth(W){
       part(.742,.982,-.258,.043,1.118,.552,'#4a5954','metal');
       part(.736,.947,.006,.092,1.185,.057);
     }
-    if(a>0)for(const h of [.19,.63])part(.793,h,0,.044,.065,1.384);
   }
   part(0,.07,-.699,1.46,2.359,.088,'#b0a99d');
   part(0,.963,-.699,1.167,1.16,.112,'#536568','metal');
@@ -128,6 +133,8 @@ function booth(W){
     const q=(a,b)=>p(U+a*C+d*S,b,V-a*S+d*C);
     casing.quad(q(-w,h),q(w,h),q(w,H),q(-w,H),[S,0,C],uv,col);
   }
+  // The east strips sit against the opaque lower panel.
+  for(const h of [.19,.63])panel(0,0,1,0,.692,h,h+.065,.801,[.872,.814,.697]);
   // The open door exposes both sides of the framed pane.
   for(const side of [-1,1]){
     panel(u,v,s*side,c*side,.307,1.065,2.015,.036,[.363,.317,.24]);
@@ -138,12 +145,14 @@ function booth(W){
   part(0,2.464,0,1.877,.097,1.788);
   const rim=[.69,.665,.598];
   const corners=[[-1,1],[1,1],[1,-1],[-1,-1]];
+  const peak=corners.map(([a,b])=>p(.065*a,2.781,.021*b));
   for(let k=0;k<4;k++){
     const P=(i,t)=>{const [a,b]=corners[(i+4)%4];return p(a*(.938-.257*t),2.561+t*.158,b*(.894-.257*t))};
     const [a,b]=corners[k],[A,B]=corners[(k+1)%4];
     casing.quad(P(k,0),P(k+1,0),P(k+1,1),P(k,1),[(a+A)*.26,.851,(b+B)*.26],uv,rim);
+    casing.quad(P(k,1),P(k+1,1),peak[(k+1)%4],peak[k],[(a+A)*.05,.995,(b+B)*.05],uv,rim);
   }
-  part(0,2.716,0,1.39,.047,1.312);
+  casing.quad(...peak,up,uv,rim);
   panel(-.483,.778,0,1,.161,2.181,2.393,0,[.303,.03,.016]);
   panel(-.123,.778,0,1,.064,2.266,2.351,0,[.072,.051,.032]);
   for(const [i,n] of [5,6].entries())
