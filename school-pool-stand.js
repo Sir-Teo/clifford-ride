@@ -1,3 +1,9 @@
+// Shared water bounds and block centres for the stand and map.
+export const X=345.8,Z=-261,w=25,d=50,lanes=8,pitch=2.5;
+// The Open Day photo and the overhead view both show eight T marks.
+// From the south deck the block numbers decrease towards the stand.
+export const laneX=i=>X+(w-pitch*lanes)/2+(i+.5)*pitch;
+
 // The two interior stair strips in the CA flight (01:39.7) meet the
 // water-side rail. Leave a level walk behind the last seating row.
 export const front=375,back=386,north=-257,south=-216,seatRows=15,seatRise=.37,step=.69;

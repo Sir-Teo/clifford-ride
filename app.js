@@ -1,3 +1,5 @@
+import {drawPool} from './school-pool-map.js';
+import {miniRoadPaths,miniOutline} from './mini-paths.js';
 import {sportsMap} from './school-sports-map.js';
 import {drawGateFive,drawCrossing} from './gate-five-map.js';
 import {tianhuCurveBay} from './tianhu-curve.js';
@@ -3184,23 +3186,12 @@ function localStreetName(r,x){
   }
   return D.bqu?fulinName(r,x):r.n;
 }
-// The road index uses 24 m cells. Crossing a cell boundary changes the
-// set of nearby segments. Rotating within it only changes the transform.
-let miniSports;
-const miniRoads=new Set(),academyTops=W.tops.filter(t=>t.academy);
-let miniX,miniZ,miniKey='';
+let miniSports,miniKey='';
+const miniRoads=miniRoadPaths(roadH),academyTops=W.tops.filter(t=>t.academy);
 function streetMini(school,guide){
-  const i=Math.floor(player.x/24),j=Math.floor(player.z/24);
-  if(i!==miniX||j!==miniZ){
-    miniX=i;miniZ=j;
-    miniRoads.clear();
-    for(let x=-7;x<=7;x++)for(let z=-7;z<=7;z++)
-      for(const segment of roadH.get((i+x)*24,(j+z)*24,emptyContacts))miniRoads.add(segment);
-  }
   mini.save();mini.clearRect(0,0,264,264);mini.beginPath();mini.arc(132,132,132,0,7);mini.clip();mini.fillStyle='#26362f';mini.fillRect(0,0,264,264);mini.translate(132,150);mini.rotate(-player.h);mini.scale(.95,.95);mini.translate(-player.x,-player.z);
-  mini.fillStyle='#4a8fa6';for(const w of W.waters)if(player.x>w.b[0]-170&&player.x<w.b[1]+170&&player.z>w.b[2]-170&&player.z<w.b[3]+170){mini.beginPath();
-    for(const ring of [w.o,...w.h]){ring.forEach((p,i)=>mini[i?'lineTo':'moveTo'](...p));mini.closePath()}
-    mini.fill('evenodd')}
+  mini.fillStyle='#4a8fa6';for(const w of W.waters)if(player.x>w.b[0]-170&&player.x<w.b[1]+170&&player.z>w.b[2]-170&&player.z<w.b[3]+170)
+    mini.fill(miniOutline(w),'evenodd');
   if(Math.abs(player.x-270)<200&&Math.abs(player.z-766)<240){
     mini.beginPath();
     for(const [x,z] of lakeRoute)mini.lineTo(x,z);
@@ -3229,7 +3220,10 @@ function streetMini(school,guide){
   }
   springGuide?.draw(mini,player.x,player.z);
   if(D.qiTurn)drawQingyi(mini,player.x,player.z);
-  mini.lineCap='round';mini.strokeStyle='#dfe5dc';for(const[a,b,r]of miniRoads){mini.lineWidth=r.c<8?Math.max(3,(r.widths?laneWidth((a[0]+b[0])/2):r.w)*.8):1.5;mini.beginPath();mini.moveTo(...a);mini.lineTo(...b);mini.stroke()}
+  mini.lineCap='round';mini.strokeStyle='#dfe5dc';
+  for(const [width,path] of miniRoads(player.x,player.z)){
+    mini.lineWidth=width;mini.stroke(path);
+  }
   if(player.tunnel){
     mini.beginPath();
     for(const [x,z] of W.tunnel.link.p)mini.lineTo(x,z);
@@ -3237,14 +3231,12 @@ function streetMini(school,guide){
   }
   if(school){
     mini.fillStyle='#a6c9b3';
-    for(const {p} of academyTops){
-      mini.beginPath();for(const [x,z] of p)mini.lineTo(x,z);mini.fill('evenodd');
-    }
+    for(const roof of academyTops)mini.fill(miniOutline(roof),'evenodd');
     if(Math.abs(player.x-324)<234&&Math.abs(player.z+448)<293){
       miniSports??=sportsMap(D);
       miniSports?.draw(mini,.95);
     }
-    mini.fillStyle='#62bfdd';mini.fillRect(345.8,-261,25,50);
+    if(Math.abs(player.x-365)<184&&Math.abs(player.z+235)<194)drawPool(mini,.95);
   }
   if(D.academy&&Math.abs(player.x-286)<214&&Math.abs(player.z+340)<216){
     drawGateFive(mini,.95);drawCrossing(mini,.95);

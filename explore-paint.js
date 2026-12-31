@@ -1,3 +1,4 @@
+import {drawPool,isSchoolPool} from './school-pool-map.js';
 import {sportsMap} from './school-sports-map.js';
 import {drawGateFive,drawCrossing} from './gate-five-map.js';
 import {at,pts} from './road-surface.js';
@@ -33,9 +34,10 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
   const icons=Object.fromEntries(Object.entries(symbols).map(([key,[color,path]])=>[key,[color,new Path2D(path)]]));
   const zones=D.zones.map(([,,,r])=>shape(pts(r)));
   const greens=D.estate.map(r=>shape(pts(r)));
-  const sports=sportsMap(D);
+  const sports=sportsMap(D),pool=D.pools.find(isSchoolPool);
   const areas=[];
   for(const [i,[k,r]] of D.areas.entries()){
+    if(pool&&k===4&&r[0]===3718&&r[1]===-2081)continue;
     if(sports&&(i>=67&&i<=83||i===10&&r[0]===2604||i===13&&r[0]===2718))continue;
     areas.push({...shape(pts(r)),color:palette[k]});
   }
@@ -153,6 +155,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
       g.fillStyle='#e2ddd2';g.strokeStyle='#c8c2b5';g.lineWidth=.8/s;
       for(const a of shown){g.fill(a.path);if(s>.85)g.stroke(a.path)}
     }
+    if(pool&&s>=.9&&visible({l:341,r:389,t:-269,b:-200}))drawPool(g,s);
     if(selected?.type==='building'){
       const roof=blocks[selected.id];
       g.fillStyle='#ec916a';g.strokeStyle='#a84924';g.lineWidth=1.7/s;

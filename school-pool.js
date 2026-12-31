@@ -1,4 +1,4 @@
-import {front as left,back,north,south,seatRows,seatRise as rise,step,aisles,banks,half} from './school-pool-stand.js';
+import {X,Z,w,d,lanes,pitch,laneX,front as left,back,north,south,seatRows,seatRise as rise,step,aisles,banks,half} from './school-pool-stand.js';
 import {poolWalls,poolTrees} from './academy-site.js';
 import {walkingJoints} from './academy-paving.js';
 // The long white strip in the overhead view is an open spectator stand.
@@ -6,13 +6,8 @@ import {walkingJoints} from './academy-paving.js';
 // in the two reciprocal pool photographs linked in docs/academy.md.
 import {MeshStandardMaterial,Vector2} from './lib/three.module.min.js';
 
-const X=345.8,Z=-261,w=25,d=50;
 const cream='#e8e1d2',steel='#438787',silk='#9ca8a8';
 const poolY=g=>g(359,-236)+.125;
-// The Open Day photo and the overhead view both show eight T marks.
-// From the south deck the block numbers decrease towards the stand.
-const lanes=8,pitch=2.5,sideMargin=(w-pitch*lanes)/2;
-const laneX=i=>X+sideMargin+(i+.5)*pitch;
 
 function poolTiles(g,width){
   // Keep 100 × 200 tiles. Three texels per tile in full align each
