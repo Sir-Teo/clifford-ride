@@ -168,11 +168,16 @@ function wheel(rect,x,z,sign){
 
 function games({box,cyl,bar,rect}){
   for(const x of courts)for(const z of rows){
-    const edge=(i,h=0)=>[x+(i-4)*3.05/4,1.524+.026*((i-4)/4)**2+h,z];
+    const edge=(i,h=0,v=0)=>[x+(i-4)*3.05/4,1.524+.026*((i-4)/4)**2+h,z+v];
     for(let i=0;i<8;i++){
       rect('gymThread',[edge(i,-.76),edge(i+1,-.76),edge(i+1,-.035),edge(i,-.035)],
         [0,0,1],'#172325',[[0,0],[42,0],[42,40],[0,40]]);
-      box(x+(i-3.5)*3.05/4,edge(i+.5,-.036)[1],z,.765,.038,.014,'#fffde7');
+      // Fold the white tape over the cord. The two hems follow the
+      // net's sag exactly, including the joints nearest each post.
+      const a=edge(i,0,.006),b=edge(i+1,0,.006),c=edge(i+1,0,-.006),d=edge(i,0,-.006);
+      rect('plain',[a,b,c,d],[0,1,0],'#fffde7');
+      rect('plain',[a,edge(i,-.035,.006),edge(i+1,-.035,.006),b],[0,0,1],'#fffde7');
+      rect('plain',[c,edge(i+1,-.035,-.006),edge(i,-.035,-.006),d],[0,0,-1],'#fffde7');
     }
     for(const s of [-1,1]){
       const u=x+3.05*s;

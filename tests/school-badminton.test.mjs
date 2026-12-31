@@ -38,7 +38,7 @@ for(const compact of [true,false])test('the hall fits inside 5773 and releases a
     for(const a of Object.values(g.attributes))assert.ok(a.array.every(Number.isFinite));
     tris+=g.index.count/3;
   }
-  assert.ok(pixels*4<1024*1024&&tris<40000);
+  assert.ok(pixels*4<1024*1024&&tris<38500);
   // From the tramline, the pale wall above the flags' end bays
   // overhangs the service doors. Check both returns and ceiling runs.
   const ray=new Raycaster(),front=new Vector3(0,0,1),up=new Vector3(0,1,0);
@@ -62,6 +62,21 @@ for(const compact of [true,false])test('the hall fits inside 5773 and releases a
     assert.ok(close(positions.getX(i+29)-positions.getX(i),6.1));
     assert.ok(close(positions.getY(i+3),34.4+1.55-.035));
     assert.ok(close(positions.getY(i+19),34.4+1.524-.035));
+  }
+  // Both faces of the folded tape must cover the mesh right up to
+  // the segment joints. The old horizontal bars left gaps at the ends.
+  for(let i=0;i<32;i+=4){
+    const a=new Vector3().fromBufferAttribute(positions,i+3);
+    const b=new Vector3().fromBufferAttribute(positions,i+2);
+    for(const t of [.08,.92]){
+      const p=a.clone().lerp(b,t);
+      for(const side of [-1,1]){
+        ray.set(new Vector3(p.x,p.y+.001,p.z+.05*side),new Vector3(0,0,-side));
+        assert.ok(close(ray.intersectObjects(meshes,false)[0]?.distance,.044));
+      }
+      ray.set(new Vector3(p.x,p.y+.05,p.z),new Vector3(0,-1,0));
+      assert.ok(close(ray.intersectObjects(meshes,false)[0]?.distance,.015));
+    }
   }
   const floor=meshes.find(m=>m.material.map?.image.width===512).geometry.boundingBox;
   assert.ok(close((floor.max.x-floor.min.x)*(floor.max.z-floor.min.z),2000));
