@@ -66,3 +66,25 @@ test('two striped barrier arms block the private lanes behind the parking sign',
     assert.equal(boxes.filter(([,u,,v,,,,paint])=>paint==='#bd3727'&&Math.abs(u-x)<w/2&&Math.abs(v-z)<.05).length,6);
   }
 });
+
+test('the paired ribs carry square tile courses around all four faces and share the court post',()=>{
+  const ribs=quads.filter(([m,,,,d])=>m==='schoolTile'&&d[1]>deck+1.7);
+  assert.equal(ribs.length,19*2*4);
+  for(const [,a,b,c,,n,uv] of ribs){
+    const dx=b[0]-a[0],dz=b[2]-a[2],w=Math.hypot(dx,dz);
+    assert.ok(Math.abs(dx*n[2]-dz*n[0]-w)<1e-8);
+    assert.ok(Math.abs(Math.abs(uv[1][0]-uv[0][0])-w*2)<1e-8);
+    assert.ok(Math.abs(uv[2][1]-(c[1]-deck+.133)*2)<1e-8);
+  }
+  const posts=boxes.filter(([m,,,z,w])=>m==='metal'&&z===-580.095&&w===.042);
+  assert.equal(posts.length,67);
+  assert.deepEqual(posts.filter(([,x])=>x===355.9).map(b=>b[5]),[1.82]);
+});
+
+test('the merged sill and reveal leave the first three court bays solid',()=>{
+  for(const colour of ['#212525','#97968a']){
+    const spans=boxes.filter(b=>b[7]===colour).map(([,x,,,w])=>
+      [x-w/2,x+w/2].map(v=>Math.round(v*100)));
+    assert.deepEqual(spans,[[25125,35590],[37615,39640]]);
+  }
+});

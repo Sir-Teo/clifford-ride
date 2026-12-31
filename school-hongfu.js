@@ -29,10 +29,12 @@ function tiledScreen({mats,cv,tx,buf,lin,ground,box},deck){
   map.wrapS=map.wrapT=RepeatWrapping;
   mats.schoolTile=new MeshStandardMaterial({map,roughness:.75,vertexColors:true});
   const top=deck+1.39,lip=deck-.133,sill=deck-1.04;
-  const tile=(a,b,lo,hi,z,tint)=>{
-    const uv=(x,y)=>[x*.81,(y-lip)*.81];
-    buf('schoolTile',a,z).quad([b,lo,z],[a,lo,z],[a,hi,z],[b,hi,z],[0,0,-1],
-      [uv(b,lo),uv(a,lo),uv(a,hi),uv(b,hi)],lin(tint),0,[.76,.76,1,1]);
+  // Align the small square courses across the face and the rib returns.
+  const tile=(a,b,lo,hi,z,tint,Z=z)=>{
+    const u=a===b?z:a,v=a===b?Z:b,uv=(x,y)=>[x*2,(y-lip)*2];
+    buf('schoolTile',a,z).quad([b,lo,Z],[a,lo,z],[a,hi,z],[b,hi,Z],
+      [Math.sign(Z-z),0,Math.sign(a-b)],
+      [uv(v,lo),uv(u,lo),uv(u,hi),uv(v,hi)],lin(tint),0,[.76,.76,1,1]);
   };
   const pale='#e2e1d9',white='#eeece5',steel='#464d51';
   const block=(a,b,y,Y,z,depth,c,m='plain')=>box(m,(a+b)/2,y,z,b-a,Y-y,depth,c);
@@ -42,6 +44,10 @@ function tiledScreen({mats,cv,tx,buf,lin,ground,box},deck){
     const court=start>355,w=(stop-start)/n;
     block(start,stop,lip,top,-580.10,.39,pale);
     block(start,stop,top,top+.067,-580.1,.46,white);
+    // The continuous shadow and sill pass behind the paired ribs.
+    const vent=court?start+3*w:start;
+    block(vent,stop,sill,lip,-580.09,.162,'#212525','metal');
+    block(vent,stop,sill,sill+.06,-580.16,.22,'#97968a');
     for(let i=0;i<n;i++){
       const a=start+i*w,b=a+w,x=(a+b)/2;
       const low=Math.min(ground(a,-580),ground(b,-580))-.24;
@@ -53,8 +59,6 @@ function tiledScreen({mats,cv,tx,buf,lin,ground,box},deck){
         // A dark reveal, soffit and narrow vertical divisions sit in
         // shadow below the continuous projecting band of tiles.
         block(a,b,low,sill,-580.065,.224,'#aaa8a1');
-        block(a,b,sill,lip,-580.09,.162,'#212525','metal');
-        block(a,b,sill,sill+.06,-580.16,.22,'#97968a');
         for(let k=1;k<5;k++)box('metal',a+w*k/5,sill,-580.184,.038,lip-sill,.043,steel);
         if(i<7)for(let k=1;k<7;k++)
           block(a,b,sill+k*.128,sill+k*.128+.026,-580.214,.062,'#515455','metal');
@@ -62,9 +66,11 @@ function tiledScreen({mats,cv,tx,buf,lin,ground,box},deck){
       if(!court||i>=3){
         box('plain',a,low,-580.24,.49,top-low,.19,'#9e9f98');
         for(const side of [-1,1]){
-          const X=a+side*.162;
-          box('plain',X,low,-580.361,.201,top+.354-low,.43,white);
-          tile(X-.1,X+.1,low,top+.354,-580.58,white);
+          const X=a+side*.162,L=X-.1,R=X+.1,H=top+.354;
+          tile(L,R,low,H,-580.58,white);
+          tile(R,L,low,H,-580.146,white);
+          tile(L,L,low,H,-580.146,white,-580.58);
+          tile(R,R,low,H,-580.58,white,-580.146);
           box('white',X,top+.354,-580.361,.212,.025,.446,pale);
         }
       }
@@ -80,7 +86,8 @@ function tiledScreen({mats,cv,tx,buf,lin,ground,box},deck){
         }
       }
     }
-    for(let j=0;j<=n*3;j++){
+    // At the join the taller court post already carries both rails.
+    for(let j=0;j<n*3+Number(court);j++){
       const x=start+(stop-start)*j/(3*n);
       box('metal',x,top,-580.095,.042,court?1.82:.74,.047,steel);
     }
