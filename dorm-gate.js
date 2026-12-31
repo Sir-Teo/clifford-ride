@@ -27,21 +27,25 @@ export function dormPlant(t){
 
 function paving(W){
   const {buf,ground,lin}=W,light=lin('#d6d2c8'),paint=lin('#ddd8bb');
-  function quad(m,x,X,z,Z,c,y=0,dx=0){
-    const v=[[x,z],[x+dx,Z],[X+dx,Z],[X,z]];
-    buf(m,x,z).quad(...v.map(([a,b])=>[a,ground(a,b)+y,b]),up,v.map(([a,b])=>[a*.21,b*.21]),c);
-  }
-  // The diagonal flags at the mart already cover the final 1.55 m.
-  for(const [a,b,z] of [[251.6,394.9,76.64],[394.9,411.4,78.19]]){
-    for(let x=a;x<b;x+=2)for(let v=z;v<84.18;v+=1.88)
-      quad('lane',x,Math.min(b,x+2),v,Math.min(84.18,v+1.88),light,.143);
+  // Share the shoulder grid up to the mart, whose flags cover the
+  // first 1.55 m. Keep a common row there and avoid a 2 cm kerb sliver.
+  const lane=buf('lane',325,80),depths=[76.64,78.19,80,82,84.18],prev=[];
+  for(let x=251.6;;x=Math.min(x+2,x<394.9?394.9:411.4)){
+    for(let i=x>394.9?1:0;i<depths.length;i++){
+      const z=depths[i],j=prev[i];
+      const k=lane.v(x,ground(x,z)+.143,z,0,1,0,x*.21,z*.21,...light);
+      if(j!==undefined&&i>(x>394.9?1:0))lane.tri(j-1,j,k,j-1,k,k-1);
+      prev[i]=k;
+    }
+    if(x===411.4)break;
   }
   for(const [x,n] of [[262.875,15],[337.525,14]]){
     for(let i=0;i<=n;i++){
       const a=x+i*3.65-1.95;
       for(let j=0;j<3;j++){
         const X=a+1.3*j,z=77.24+1.53*j;
-        quad('plain',X,X+.076,z,z+1.53,paint,.155,1.3);
+        const v=[[X,z],[X+1.3,z+1.53],[X+1.376,z+1.53],[X+.076,z]];
+        buf('plain',X,z).quad(...v.map(([a,b])=>[a,ground(a,b)+.155,b]),up,v.map(([a,b])=>[a*.21,b*.21]),paint);
       }
     }
   }
@@ -53,7 +57,10 @@ function paving(W){
     const x=321.75+i*.8125,X=x+.8125;
     walk([[x,dormWalkStart(x)],[x,72.4],[X,72.4],[X,dormWalkStart(X)]]);
   }
-  walk([[319.66,72.4],[319.66,76.64],[330.34,76.64],[330.34,72.4]]);
+  // Follow both bends of the low walls instead of paving behind them.
+  const [[d,a],[e,b]]=gateReturn;
+  walk([[325-d,a],[325-e,b],[325+e,b],[325+d,a]]);
+  walk([[325-e,b],[319.66,76.64],[330.34,76.64],[325+e,b]]);
 }
 
 // Use the existing alpha-tested ironwork on the long boundary. The

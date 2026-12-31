@@ -6,6 +6,7 @@ import {seg} from '../navigation.js';
 import {dormGate,dormPlant} from '../dorm-gate.js';
 import {dormFront,dormGateLift} from '../college-road.js';
 import {dormCourtLift} from '../dorm-court.js';
+import {gateReturn} from '../dorm-plan.js';
 
 W.setData(data);W.prepRoads();
 const {roads,ground,D}=W,r=roads[4],cut=W.kerbCuts(D.bays);
@@ -98,6 +99,32 @@ test('diagonal stalls stay on the school shoulder and keep the pedestrian strip 
     assert.ok(x>251.5&&x<411.5&&z>76.6&&z<84.2);
     assert.ok(Math.abs(y-ground(x,z)-.143)<.0001);
   }
+});
+
+test('gate paving follows both masonry bends and the graded shoulder stops at the mart flags',()=>{
+  const {lane,pave}=B;
+  assert.ok(lane.nv+pave.nv<=441&&lane.ni+pave.ni<=650*3);
+  for(const [d,z] of gateReturn.slice(0,2))for(const sign of [-1,1]){
+    const x=325+sign*d;
+    assert.ok(pave.P.subarray(0,pave.nv*3).some((v,i)=>i%3===0&&
+      Math.abs(v-x)<.0001&&Math.abs(pave.P[i+2]-z)<.0001));
+  }
+  let area=0;
+  for(const {P,I,ni} of [lane,pave])for(let i=0;i<ni;i+=3){
+    const [a,b,c]=Array.from(I.subarray(i,i+3),j=>3*j);
+    const size=((P[b+2]-P[a+2])*(P[c]-P[a])-(P[b]-P[a])*(P[c+2]-P[a+2]))/2;
+    assert.ok(size>.4);
+    const [x,y,z]=[0,1,2].map(k=>(P[a+k]+P[b+k]+P[c+k])/3);
+    if(P===lane.P){
+      area+=size;
+      assert.ok(x<394.9||z>=78.19);
+    }else if(z>72.4){
+      const [[d,l],[e,r]]=z<74.25?gateReturn:gateReturn.slice(1);
+      assert.ok(Math.abs(x-325)<d+(e-d)*(z-l)/(r-l));
+    }
+    if(z>72.4)assert.ok(Math.abs(y-ground(x,z)-.143)<.014);
+  }
+  assert.ok(Math.abs(area-((411.4-251.6)*7.54-(411.4-394.9)*1.55))<.01);
 });
 
 test('square shoulders flare above the gate fittings and keep the original pier footprints',()=>{
