@@ -78,7 +78,6 @@ function capture(){
       for(const i of [-1,1])for(const j of [-1,1])
         inside(x+i*w*.5*Math.cos(a)+j*l*.5*Math.sin(a),z+j*l*.5*Math.cos(a)-i*w*.5*Math.sin(a));
       if(m==='shoreStone')panels.push([x,y,z]);
-      if(c==='#bdbbb1')slats.push([x,y,z]);
       if(c==='#262626')assert.ok(Math.abs(brickLocal(x,z)[0]-mid)<.0001);
       tris+=12;
     },
@@ -93,6 +92,7 @@ function capture(){
       const pts=[a,b,c,d],v=q=>new T.Vector3(...q);
       for(const [x,y,z]of pts){inside(x,z);assert.ok(Number.isFinite(y)&&y<t.top)}
       for(const [q,r]of [[b,c],[c,d]])assert.ok(v(q).sub(v(a)).cross(v(r).sub(v(a))).dot(v(n))>1e-10,[a,n].join());
+      if(Math.abs(a[1]-b[1])<1e-8&&Math.abs(brickLocal(a[0],a[2])[0]+15.254)<1e-6)slats.push({a,b,c,d,n});
       if(n[1]===1&&pts.every(([x,y,z])=>y-ground(x,z)<.16)){
         for(const [x,,z]of pts)assert.ok(!W.inside(p,x,z));
         tiles.push(...a,...b,...c,...c,...d,...a);
@@ -104,9 +104,23 @@ function capture(){
   return {items,fits,walls,panels,slats,grille,tiles};
 }
 
+test('the pale shutter folds meet continuously behind the side guides',()=>{
+  const {slats}=capture();
+  assert.equal(slats.length,46);
+  slats.sort((l,r)=>l.a[1]-r.a[1]);
+  for(const [i,{a,b,c,d,n}] of slats.entries()){
+    assert.ok(Math.abs(Math.hypot(...n)-1)<1e-7);
+    assert.ok(i%2?n[1]>0:n[1]<0);
+    for(const point of [a,b,c,d]){
+      const [u,v]=brickLocal(point[0],point[2]);
+      assert.ok(u< -12.41&&u> -15.26&&v>11.06&&v<11.12);
+    }
+    if(i)assert.ok(a.every((x,j)=>Math.abs(slats[i-1].d[j]-x)<1e-7));
+  }
+});
+
 test('the diagonal grille sits between the porch piers above the scooter deck',()=>{
-  const {items,fits,grille,slats,panels}=capture();
-  assert.equal(slats.length,23);
+  const {items,fits,grille,panels}=capture();
   assert.equal(panels.length,2);
   assert.equal(fits.length,6);
   assert.ok(fits.every(([k,x,y,z])=>k===3&&y-ground(x,z)>5));

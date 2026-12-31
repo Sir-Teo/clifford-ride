@@ -7,7 +7,7 @@ const uv=[[0,0],[1,0],[1,1],[0,1]],up=[0,1,0];
 const base=19.19,floor=19.42,grille=-8.701;
 const lime=[.61,.804,.114],green=[.203,.448,.115],leaf=[.142,.331,.071];
 
-function threshold({ground,walls,buf},block){
+function threshold({ground,walls,buf,details,Buf},block){
   // One shutter and a dark, closed aperture. Preserve the small
   // existing fall towards the door and soften the lip at the road.
   const g=ground(...p(mid,end))+.067;
@@ -16,7 +16,18 @@ function threshold({ground,walls,buf},block){
   block(mid,11.156,g+2.184,2.047,.059,.117,'#948f84');
   walls.push([...p(mid-half,end),...p(mid+half,end)]);
   block(-13.833,11.204,18.431,2.903,2.509,.166,'#646662');
-  for(let j=0;j<23;j++)block(-13.833,11.088,18.475+j*.106,2.842,.088,.087,'#bdbbb1');
+  // Continuous folded curtain under the cap. The short underside of
+  // each fold catches less light. Keep the trim in the near batch.
+  const centre=p(-13.833,11.088),shutter=details?.batch('plain',...centre,Buf)??buf('plain',...centre);
+  const point=(u,d,y)=>{const [x,z]=p(u,d);return [x,y,z]};
+  for(const u of [-15.28,-12.386])block(u,11.09,18.45,.058,2.44,.094,'#88877e');
+  for(const [dy,d,h,D,c] of [[0,11.098,.022,11.07,[.282,.271,.242]],[.022,11.07,.084,11.098,[.509,.497,.44]]]){
+    const l=Math.hypot(h,D-d),n=[Math.sin(yaw)*h/l,(D-d)/l,Math.cos(yaw)*h/l];
+    for(let j=0;j<23;j++){
+      const y=18.452+j*.106+dy;
+      shutter.quad(point(-15.254,d,y),point(-12.412,d,y),point(-12.412,D,y+h),point(-15.254,D,y+h),n,uv,c);
+    }
+  }
   block(-13.833,11.115,20.89,3.02,.118,.341,'#ded8c8');
   const surface=buf('plain',...p(mid,6));
   const plane=(u,i)=>{
