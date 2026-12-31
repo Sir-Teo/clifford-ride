@@ -37,7 +37,8 @@ test('both street names and the Chinese address find the same pavement bookmark'
 test('choose a dry landing for the pool, an aisle for seats and a court start above the garage',()=>{
   for(const [x,z,id] of [[357,-241,'pool'],[382,-231,'stand'],[387,-210,'poolwing'],
     [360,-193,'theatre'],[357,-199,'theatre'],[347,-339,'sideline'],[380,-368,'southcourts'],
-    [304,-476,'field'],[261,-507,'track'],[256,-458,'bleachers'],[353,-510,'jump'],
+    [276,-550,'northbend'],[265,-529,'startline'],[305,-562,'skipping'],
+    [330,-541,'goal'],[353,-530,'sandpit'],[305,-497,'midfield'],[304,-476,'field'],[261,-507,'track'],[256,-458,'bleachers'],[353,-510,'jump'],
     [391,-565,'tennis'],[376,-427,'volleyball'],[387,-503,'courts'],[262,-277,'coaches'],
     [262,-217,'west'],[303,-239,'upperyard'],[301,-321,'international']]){
     assert.equal(campusMapStart(x,z)?.id,id,[x,z].join());

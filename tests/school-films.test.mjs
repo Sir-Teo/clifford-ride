@@ -25,13 +25,13 @@ test('each film cut has an elapsed source time, fixed eye and nearby walking sta
     ['#plaza2019',120,304.5,-309,'international'],
     ['#grad2019',203,293.25,-301,'international'],
     ['#sideline2019',235,395.82,-339.31,'sideline'],
-    ['#north2019',42,276,-555,'field'],
-    ['#pitch2019',70,260,-529,'bleachers'],
-    ['#skipping2019',157,300,-557,'field'],
-    ['#twin2019',161,335.14,-543.9,'field'],
-    ['#sports2019',218,309,-501,'bleachers'],
+    ['#north2019',42,276,-555,'northbend'],
+    ['#pitch2019',70,260,-529,'startline'],
+    ['#skipping2019',157,300,-557,'skipping'],
+    ['#twin2019',161,335.14,-543.9,'goal'],
+    ['#sports2019',218,309,-501,'midfield'],
     ['#tents2019',302,358.53,-475.8,'tents'],
-    ['#jump2019',335,354.86,-532.75,'jump'],
+    ['#jump2019',335,354.86,-532.75,'sandpit'],
     ['#buses2022',145,238,-315,'coaches'],
     ['#buswest2023',76,231,-598.15,'xueyuan'],
     ['#busone2023',374,242.1,-589.3,'xueyuan']
@@ -49,7 +49,11 @@ test('each film cut has an elapsed source time, fixed eye and nearby walking sta
     const target=landmarkViews[hash][2];
     assert.equal(target,id==='xueyuan'?'#xueyuan':'#campus/'+id);
     const stop=groundStart(target)||rideStart(target);
-    assert.ok(Math.hypot(x-stop.x,z-stop.z)<67);
+    if(video==='BV1CJ41127ms'){
+      const {yaw}=landmarkLook(hash,()=>30);
+      assert.ok(Math.hypot(x-stop.x,z-stop.z)<.8,hash);
+      assert.ok(Math.cos(yaw+stop.h)>.99,hash);
+    }else assert.ok(Math.hypot(x-stop.x,z-stop.z)<67);
   }
 });
 

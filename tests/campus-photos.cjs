@@ -174,6 +174,21 @@ const apple=!!process.env.WEBKIT,shots=process.env.SHOTS;
     assert.equal(await fleet(),true);
     assert.equal(await coach(),false);
     assert.ok(Math.abs((await crossBay())-bumper)<.01);
+    const {groundStart}=await import('../campus-grounds.js');
+    const {schoolFilmViews}=await import('../photo-views.js');
+    for(const id of ['pitch','north','skipping','twin','jump','sports']){
+      const hash='#'+id+'2019',start=schoolFilmViews[hash][2],b=groundStart(start);
+      await p.click('#bMap');
+      await draw('overhead-'+id);
+      await p.click('#bPlaces');
+      await p.click('#photoViews');
+      await p.selectOption('#gardenFacing',hash);
+      await p.click('#gardenRide');
+      const a=await draw('walk-'+id);
+      assert.equal(new URL(p.url()).hash,start);
+      assert.ok(Math.hypot(a.x-b.x,a.z-b.z)<.01&&Math.abs(a.y-27.57)<.02,id);
+      assert.ok(await p.evaluate(h=>Math.cos(ride.player.h-h)>.9999,b.h),id);
+    }
     assert.deepEqual(errors,[]);
     console.log(apple?'WebKit':'Chromium','map search, twenty-two school and street views, film links, athletics deck, Gate 5 and bus yard transition passed');
   }finally{await browser.close()}

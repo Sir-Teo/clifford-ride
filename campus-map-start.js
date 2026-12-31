@@ -15,8 +15,15 @@ export function campusMapStart(x,z){
   if(z<=-405){
     if(inside(355.9,-580,396.4,-406.5))
       return at(z< -555?'tennis':z> -432?'volleyball':x<362?'tents':'courts');
+    if(inside(350,-536,355.9,-524))return at('sandpit');
     if(inside(352,-534,355.5,-424))return at('jump');
     if(inside(253.48,-549,257.23,-433))return at('bleachers');
+    // Keep the outside lanes near the north goal on the same bend.
+    if(inside(258,-560,352,-543)||Math.hypot(x-305.5,z+531.5)<=46.5&&z< -543)
+      return at(x<288?'northbend':x<322?'skipping':'goal');
+    if(inside(258,-543,272,-516))return at('startline');
+    if(inside(322,-543,348,-535))return at('goal');
+    if(inside(292,-507,326,-491.5))return at('midfield');
     if(inside(273.5,-544,337.5,-439))return at('field');
     if(Math.hypot(x-305.5,Math.max(-531.5-z,0,z+451.5))<=46.5||
       inside(259,-560,352,-423))return at(z> -430?'bend':'track');

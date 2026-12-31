@@ -68,6 +68,16 @@ export function campusWalks(){
   link('field','bleachers',[305.5,-491.5],'field');
   link('bend',[284.9,-426],'bend',[329.02,-414.5],[329.02,-426]);
   link('jump',[350.35,-426],'jump');
+  // Round the north goal outside its net. Branch off beside the pit
+  // to avoid the two boards at the head of the jump runways.
+  link('startline',[262.7,-491.5],'startline');
+  link('northbend','startline','northbend','skipping');
+  link('skipping','field',[295,-538],[295,-550],'skipping');
+  link('goal','skipping','goal',[350.75,-534]);
+  link('sandpit',[350.75,-534],'sandpit');
+  link('jump',[350.75,-534],[350.75,-501],'jump');
+  link('midfield',[305.5,-491.5],'midfield','field');
+  link('midfield','midfield',[350.75,-501]);
   link('volleyball',[352.5,-410],[367.2,-410],'volleyball');
   link('courts','volleyball',[360.7,-414.4],[360.7,-425],[366,-425],[366,-476.1],[366,-485],'courts');
   link('tents','tents',[366,-476.1]);

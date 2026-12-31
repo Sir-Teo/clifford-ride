@@ -19,13 +19,15 @@ test('all four corners of every painted court select its sport, including the sh
 
 test('track end straights, bends, pitch corners and runway have distinct approaches',()=>{
   for(const x of [259.1,259+8*laneWidth-.1,352-8*laneWidth+.1,351.9]){
-    lands(x,-559.9,'track');
+    lands(x,-559.9,x<305.5?'northbend':'goal');
     lands(x,-423.1,'bend');
   }
-  lands(305.5,-577.9,'track');
+  lands(305.5,-577.9,'skipping');
   lands(305.5,-405.1,'bend');
-  for(const x of [273.5,337.5])for(const z of [-544,-439])lands(x,z,'field');
-  lands(352.1,-533.9,'jump');
+  lands(273.5,-544,'northbend');
+  lands(337.5,-544,'goal');
+  for(const x of [273.5,337.5])lands(x,-439,'field');
+  lands(352.1,-533.9,'sandpit');
   lands(355.4,-424.1,'jump');
 });
 

@@ -1,6 +1,6 @@
 # On foot at Clifford School · 祈福英语实验学校
 
-The [43 walking starts](../campus-grounds.js) cover the school on 学院路 inside 祈福新邨. The [school's address](https://cliffordschool.org/zh/contact-us/) and the [Bilingual Elementary facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) identify the shared campus. The separate 祈福新邨学校 does not supply any of these locations.
+The [49 walking starts](../campus-grounds.js) cover the school on 学院路 inside 祈福新邨. The [school's address](https://cliffordschool.org/zh/contact-us/) and the [Bilingual Elementary facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) identify the shared campus. The separate 祈福新邨学校 does not supply any of these locations.
 
 The starting points and directions are choices for the game. The accompanying room lists group related destinations. See the [walking routes](school-tour.md) for their connections in the game. They give no information about actual room assignments, entrances open to visitors or routes through the buildings. In particular, the walk from the lawn up two steps into a Lower Elementary classroom uses an estimated doorway and a classroom arrangement created for play.
 
@@ -9,6 +9,12 @@ The starting points and directions are choices for the game. The accompanying ro
 [Compare 20 outdoor shots with the films](school-bilibili.md). Press **Play** or drag the slider in the [drone ascent](https://teozeng.dev/clifford-ride/#rise2019) to see the roof and the lightwell. Choose **Walk nearby** in the [graduation plaza](https://teozeng.dev/clifford-ride/#plaza2019) view to face north toward the International Building. The [2022 school bus walk](https://teozeng.dev/clifford-ride/#campus/coaches) begins at the north end of the west yard. Follow the [walk past the buses](academy-west.md#through-the-bus-yard) to the main gate and return beside the classroom windows. From the [trackside stands](https://teozeng.dev/clifford-ride/#campus/bleachers), face the two white booths. The [sports day shelters](https://teozeng.dev/clifford-ride/#campus/tents) line the apron beside the basketball courts. Use **Walk nearby** in the [2018 roof view](https://teozeng.dev/clifford-ride/#roof2018) to start beside the pool.
 
 Choose **Walk nearby** in the [graduation sideline view](../index.html#sideline2019) to face west on the [court walk](../index.html#campus/sideline). The [03:55 shot](https://www.bilibili.com/video/BV1w4411K7jb/?t=235) shows the hedge on the left and courts on the right. The game places the walker on the open tile strip between them. To start on the playing surface, choose [South basketball courts](../index.html#campus/southcourts).
+
+### Around the north goal
+
+From the [start line](../index.html#campus/startline) follow the lanes north. Turn past the [bend](../index.html#campus/northbend) to the [skipping area](../index.html#campus/skipping). The short route back to the pitch passes west of the goal net. Continue east [behind the goal](../index.html#campus/goal) for the [long jump pit](../index.html#campus/sandpit). Return along the runways and turn west onto the pitch to [look across at the stands](../index.html#campus/midfield).
+
+The [2019 sports day film](https://www.bilibili.com/video/BV1CJ41127ms/?t=68) at 01:08.7, 01:09.9 and 01:10.3 shows the starting blocks and boards across the lanes. The [祈福新邨 account photograph](https://q9.itc.cn/images01/20260319/1c71309a00e34157ba7ecd25b03ef050.jpeg) puts the large hall beyond the opposite goal. The [field opening report](https://www.sohu.com/a/382721668_120197020) lists the jump facilities. The [other camera angles](school-bilibili.md) guide the route around temporary equipment. The paths and camera coordinates are estimates. The sand pit landing sits 76 cm west of the recreated camera for clearance.
 
 ## Four photographs
 
@@ -56,7 +62,7 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 At 1.3 pixels per metre or closer, tap the school grounds to preview a nearby 3D walking start. The marker shows the landing and its straight-line distance from the tap. The selection boundaries are estimates for picking a start. A short distance across a fence or pool does not imply a walking route.
 
-Search for `#campus/stand`, `祈福英校篮球场步道` or `Clifford School Running track` to select a landing directly. Room and photo selections keep their own starts. Choose **2D walk** to start on the same spot as the 3D walker at all 43 outdoor landmarks. Switch straight to **3D walk** to keep the selected view, or move first to continue from your new position and heading.
+Search for `#campus/stand`, `祈福英校篮球场步道` or `Clifford School Running track` to select a landing directly. Room and photo selections keep their own starts. Choose **2D walk** to start on the same spot as the 3D walker at all 49 outdoor landmarks. Switch straight to **3D walk** to keep the selected view, or move first to continue from your new position and heading.
 
 ### Walking lines through the school
 
