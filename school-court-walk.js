@@ -3,15 +3,8 @@
 import {walkingJoints} from './academy-paving.js';
 import {clippedHedge} from './street-hedge.js';
 import {courtEdge} from './school-court-edge.js';
-export const sideline=-341.34;
-
-// Preserve the surveyed end with the basket and three-point arc. The
-// older area polygons include the margin and path in the practice strip.
-export function paintedCourt(q){
-  if(!q.half)return q;
-  const far=q.z-q.d/2,edge=sideline-.78;
-  return {...q,z:(edge+far)/2,d:edge-far};
-}
+import {sideline} from './school-sports-layout.js';
+export {paintedCourt,sideline} from './school-sports-layout.js';
 
 const white='#efeee8',post='#dae2e1',uv=[[0,0],[1,0],[1,1],[0,1]];
 
@@ -77,9 +70,9 @@ function bins({box,solid,buf,lin},x,y){
   box('metal',x,y+.962,z,1.11,.084,.472,frame);
   // At 08:42.85 and 08:43.25 the centre strip catches two pale
   // highlights under the hood. Interpret the lower glint as a latch.
-  const face=(u,h,d,w,t,c,shade)=>{
+  const face=(u,h,d,w,t,c,shade=0)=>{
     const p=(a,b)=>[u+a,y+b,z-d];
-    B.quad(p(w,h),p(-w,h),p(-w,h+t),p(w,h+t),[0,0,-1],uv,lin(c),undefined,shade);
+    B.quad(p(w,h),p(-w,h),p(-w,h+t),p(w,h+t),[0,0,-1],uv,lin(c),65535,shade);
   };
   face(x,.784,.209,.047,.059,'#dfded4');
   face(x,.876,.209,.042,.042,'#989797');
@@ -92,7 +85,7 @@ function bins({box,solid,buf,lin},x,y){
       const c=j%2?'#a2482d':'#b95135',v=[.78,.94,.46,.36];
       face(u+j*.083,.153,.216,.04,.56,c,v);
       const p=(a,h)=>[x+s*.538,y+h,z+j*.067-s*a];
-      B.quad(p(-.032,.153),p(.032,.153),p(.032,.713),p(-.032,.713),[s,0,0],uv,lin(c),undefined,v);
+      B.quad(p(-.032,.153),p(.032,.153),p(.032,.713),p(-.032,.713),[s,0,0],uv,lin(c),65535,v);
     }
     const rim=(a,b)=>[u+a,y+.765,z+b];
     B.quad(rim(-.18,.14),rim(.18,.14),rim(.18,-.14),rim(-.18,-.14),[0,1,0],uv,lin('#100f11'));

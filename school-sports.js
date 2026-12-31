@@ -9,30 +9,14 @@ import {plantBend} from './school-bend.js';
 import {sportsDay,shadeShelters} from './school-sports-day.js';
 import {skippingStation,shadeStation} from './school-skipping.js';
 import {sportsPanels,westField,shadeWestField,standBins} from './school-sports-panels.js';
-import {paintedCourt,sideline} from './school-court-walk.js';
+import {sportsLayout,paintedCourt,sideline,laneWidth} from './school-sports-layout.js';
 import {northBend,returnWalks} from './school-north-bend.js';
 
 const PI=Math.PI, white='#f1f0e7', steel='#282f34', green='#187365';
-const legacy=[['track',259,-578,352,-405],['courts',358,-580,395,-412],['courts',341,-388,392,-339]];
-
-// Take ownership of the three legacy patches together, only on the matching
-// map. Keep the original area centres and dimensions, rectifying slight skew.
 export function schoolSportsPlan(data){
-  const old=legacy.map(t=>data?.sport?.find(a=>a.length===5&&t.every((v,i)=>a[i]===v)));
-  if(old.some(r=>!r))return;
-  const courts=[];
-  let hash=0;
-  for(let i=67;i<=83;i++){
-    const [k,p,kind]=data.areas?.[i]||[];
-    if(k!==2||p?.length!==8||kind!==(i===83?'tennis':i===73||i===74?'volleyball':'basketball'))return;
-    for(const n of p)hash=Math.imul(hash,31)+n|0;
-    const [x,z,X,Z]=[0,1,0,1].map((axis,j)=>{
-      const v=p.filter((_,index)=>index%2===axis);
-      return (j<2?Math.min(...v):Math.max(...v))/10;
-    });
-    courts.push({x:(x+X)/2,z:(z+Z)/2,w:X-x,d:Z-z,kind,east:i>=73,half:i>=70&&i<=72});
-  }
-  if(hash!==1778527675)return;
+  const layout=sportsLayout(data);
+  if(!layout)return;
+  const {old,courts}=layout;
   // Both the rendered fittings and the walking clearances use these
   // dimensions. Keep them off the global bike collision layer below.
   const goals=[],masts=[];
@@ -206,8 +190,6 @@ export function trackPaint(surface,env){
   m.customProgramCacheKey=()=>key+'-track-paint';
 }
 
-// 400 m measured 30 cm out from the kerb on a 93 x 173 m oval.
-const laneWidth=(46.5+.30-(400-2*80)/(2*PI))/8;
 
 export function pitch(g,w,d){
   // Fit a 400 m inner measuring line (30 cm from the kerb) to the existing oval.

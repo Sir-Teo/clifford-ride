@@ -1,3 +1,4 @@
+import {sportsMap} from './school-sports-map.js';
 import {drawGateFive,drawCrossing} from './gate-five-map.js';
 import {tianhuCurveBay} from './tianhu-curve.js';
 import {westApproach as atWestTurn,westOpposingTurn,westYield} from './west-turn.js';
@@ -3185,6 +3186,7 @@ function localStreetName(r,x){
 }
 // The road index uses 24 m cells. Crossing a cell boundary changes the
 // set of nearby segments. Rotating within it only changes the transform.
+let miniSports;
 const miniRoads=new Set(),academyTops=W.tops.filter(t=>t.academy);
 let miniX,miniZ,miniKey='';
 function streetMini(school,guide){
@@ -3238,7 +3240,10 @@ function streetMini(school,guide){
     for(const {p} of academyTops){
       mini.beginPath();for(const [x,z] of p)mini.lineTo(x,z);mini.fill('evenodd');
     }
-    mini.fillStyle='#528061';mini.fillRect(259,-578,93,173);
+    if(Math.abs(player.x-324)<234&&Math.abs(player.z+448)<293){
+      miniSports??=sportsMap(D);
+      miniSports?.draw(mini,.95);
+    }
     mini.fillStyle='#62bfdd';mini.fillRect(345.8,-261,25,50);
   }
   if(D.academy&&Math.abs(player.x-286)<214&&Math.abs(player.z+340)<216){

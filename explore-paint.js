@@ -1,3 +1,4 @@
+import {sportsMap} from './school-sports-map.js';
 import {drawGateFive,drawCrossing} from './gate-five-map.js';
 import {at,pts} from './road-surface.js';
 import {streetName} from './explore-places.js';
@@ -32,7 +33,12 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
   const icons=Object.fromEntries(Object.entries(symbols).map(([key,[color,path]])=>[key,[color,new Path2D(path)]]));
   const zones=D.zones.map(([,,,r])=>shape(pts(r)));
   const greens=D.estate.map(r=>shape(pts(r)));
-  const areas=D.areas.map(([k,r])=>({...shape(pts(r)),color:palette[k]}));
+  const sports=sportsMap(D);
+  const areas=[];
+  for(const [i,[k,r]] of D.areas.entries()){
+    if(sports&&(i>=67&&i<=83||i===10&&r[0]===2604||i===13&&r[0]===2718))continue;
+    areas.push({...shape(pts(r)),color:palette[k]});
+  }
   const water=D.water.map(([,ring,holes])=>{
     const a=shape(pts(ring));
     for(const hole of holes||[])a.path.addPath(shape(pts(hole)).path);
@@ -104,7 +110,9 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     g.fillStyle='#e2ebd6';for(const a of greens)g.fill(a.path);
     g.fillStyle='#f5f2e8';for(const a of zones)if(visible(a))g.fill(a.path);
     for(const a of areas)if(visible(a)){g.fillStyle=a.color;g.fill(a.path)}
-    for(const [kind,u,v,a,b] of D.sport){
+    for(const patch of D.sport){
+      if(sports?.old.includes(patch))continue;
+      const [kind,u,v,a,b]=patch;
       if(a+3<left||u-3>right||b+3<top||v-3>bottom)continue;
       const track=kind==='track';
       g.beginPath();g.roundRect(u,v,a-u,b-v,track?Math.min(a-u,b-v)/2:2);
@@ -133,6 +141,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
         g.fill();
       }
     }
+    if(sports&&visible({l:250,r:397,t:-580,b:-315}))sports.draw(g,s);
     drawPlans(g,s,visible,false);
     const gate=s>=.9&&visible({l:232,r:339,t:-396,b:-284});
     if(gate)drawGateFive(g,s);
