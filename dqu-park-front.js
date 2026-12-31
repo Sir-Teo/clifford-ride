@@ -39,18 +39,29 @@ export const parkWing=(id,sign)=>openings[id][sign<0?0:1];
 
 // Globe with separate rings, metal cap, suspension wire and short tassel.
 function hangingLight(f,s,y,d){
-  const {beam,point,emit,n}=f,gold=[.864,.418,.051];
-  beam(s-.009,s+.009,y+.177,y+.336,d-.011,d+.011,dark,'metal');
+  const {beam,point,emit,n,pane,side}=f,gold=[.864,.418,.051];
+  // Crossed faces meet the front beam above and the collars below.
+  function cord(a,b,r,c){
+    pane(s-r,s+r,y+a,y+b,d,c,'metal');
+    side(s,y+a,y+b,d-r,d+r,c,false,'metal');
+  }
+  cord(.177,.36,.009,dark);
   for(const dir of [-1,1])beam(s-.069,s+.069,y+.158*dir-.022,y+.158*dir+.022,d-.064,d+.064,gold,'metal');
-  beam(s-.017,s+.017,y-.373,y-.158,d-.021,d+.021,[.66,.041,.012],'metal');
-  const p=(u,v)=>point(s+.196*Math.cos(u)*Math.cos(v),y+.166*Math.sin(v),d+.196*Math.sin(u)*Math.cos(v));
+  cord(-.373,-.158,.018,[.66,.041,.012]);
+  const p=(u,v)=>point(s+.228*Math.cos(u)*Math.cos(v),y+.161*Math.sin(v),d+.228*Math.sin(u)*Math.cos(v));
   for(let i=0;i<12;i++){
     const a=i*Math.PI/6,b=(i+1)*Math.PI/6,m=(a+b)/2;
     for(let j=-2;j<2;j++){
-      const v=j*.61,V=v+.61,w=(v+V)/2;
+      const v=j*.65,V=v+.65,w=Math.atan(.228/.161*Math.tan((v+V)/2));
       const u=Math.cos(m)*Math.cos(w),h=Math.sin(m)*Math.cos(w);
-      emit('plain',p(a,v),p(b,v),p(b,V),p(a,V),[n[2]*u+n[0]*h,Math.sin(w),-n[0]*u+n[2]*h],
-        i%2?[.7,.027,.014]:[.875,.052,.014],uv);
+      const normal=[n[2]*u+n[0]*h,Math.sin(w),-n[0]*u+n[2]*h];
+      const A=p(a,v),B=p(a,V),C=p(b,V),D=p(b,v);
+      emit('plain',A,B,C,D,normal,i%2?[.7,.027,.014]:[.875,.052,.014],uv);
+      // Two gold patches high on the street side. The marks are illegible.
+      if(!j&&(i===2||i===3)){
+        const mark=(x,y)=>A.map((t,k)=>((1-x)*t+x*D[k])*(1-y)+((1-x)*B[k]+x*C[k])*y+.003*normal[k]);
+        emit('plain',mark(.5,.1),mark(.17,.5),mark(.5,.9),mark(.83,.5),normal,gold,uv);
+      }
     }
   }
 }
@@ -66,7 +77,7 @@ function dryingStand(f,s,y,rail){
     beam(u-.024,u+.024,h-.097,h-.034,1.34,d,steel,'metal');
   for(const u of [l+.13,r-.13])
     beam(u-.028,u+.028,y-.46,h-.048,rail-.028,rail+.028,steel,'metal');
-  for(const k of [-1,1])hangingLight(f,s+k*1.28,h-.397,d-.099);
+  for(const k of [-1,1])hangingLight(f,s+k*1.28,h-.397,d-.03);
   const top=h+1.32;
   for(const z of [1.55,2.12]){
     for(const k of [-1,1]){

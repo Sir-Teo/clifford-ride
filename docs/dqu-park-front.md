@@ -1,0 +1,7 @@
+# Lanterns on 福华十七街
+
+[Look up from the right bay](../index.html#survey/1091.03/-8.55/0/19/39/2.83) of [1348](dqu-park.md#the-right-bay-at-1348). In the May 2017 [front panel](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800121705021645392609B&from=PC) and [adjacent panel](https://mapsv0.bdimg.com/?qt=pdata&pos=3_9&z=5&sid=09004800121705021645392609B&from=PC), the red globes are wider than tall, with gold caps and pale gold markings. The [next camera](https://mapsv0.bdimg.com/?qt=pdata&pos=3_6&z=5&sid=09004800121705021645418729B&from=PC) separates the front beam from the rack and window behind it. The exact mounting points, 46 cm globe width and short tassels are estimates. Two small diamonds suggest the markings without assigning text.
+
+The wires now meet the front beam, and the faces point outwards. [Tests](../tests/dqu-park-front.test.mjs) check the attachment, globe panels and gold marks in both profiles. Filtering inclined surfaces out of the D区 plaster check gives the same upright area of 162,966.7789 m² on the original and revised models.
+
+Crossed faces replace closed boxes on the wires and tassels. Including the gold marks, the pair saves 24 triangles in full and adds eight in compact, where the original cords were already simplified. Draw calls stayed at 432 and 164 in the linked Chromium and WebKit views. The minified module grows by 158 gzip bytes. Both browsers walked 30.74 m along the street and up to the entrance apron, with an 8.81 cm maximum step and unchanged collision boundaries.

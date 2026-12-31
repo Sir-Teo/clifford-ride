@@ -75,16 +75,17 @@ test('D meshes have finite, bounded geometry and supported stair heads on every 
 test('continuous D plaster strips preserve the original upright panel area',()=>{
   let area=0,tall=0,triangles=0;
   for(const t of plans){
-    const {P,nv,ni}=model(t).bins.get('plain');
+    const {P,N,nv,ni}=model(t).bins.get('plain');
     triangles+=ni/3;
     for(let i=0;i<nv*3;i+=12){
       const w=Math.hypot(P[i+3]-P[i],P[i+5]-P[i+2]),h=P[i+10]-P[i+1];
-      if(w>0&&h>0)area+=w*h;
+      // The same batch includes sloping faces on the 1348 lanterns.
+      if(N[i/3*4+1]===0&&w>0&&h>0)area+=w*h;
       if(Math.abs(P[i+1]-t.base)<.001&&h>9.29)tall++;
     }
   }
-  // Same metric measured on the floor-by-floor mesh before joining.
-  assert.ok(Math.abs(area-162967.3724)<.02);
+  // Both versions of the lanterns give this upright-only baseline.
+  assert.ok(Math.abs(area-162966.7789)<.02);
   assert.equal(tall,5084);
   assert.ok(triangles<297000);
 });
