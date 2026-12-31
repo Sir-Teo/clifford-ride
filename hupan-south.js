@@ -11,7 +11,7 @@ export function southApronPlan(data){
 const uv=[[0,0],[0,1],[1,1],[1,0]];
 const iron='#363838',trim='#f7f5eb';
 export function hupanSouth(W){
-  const {D,roads,ground,buf,lin,solid,box,cyl}=W;
+  const {D,roads,ground,buf,lin,solid,box}=W;
   const house=D.hupan?.sites.find(s=>s.front<0&&s.index===31);
   if(!house||roads[10]?.p[0].join()!=='164.6,870.1')return [];
   const apron=buf('white',164.6,863);
@@ -93,9 +93,26 @@ export function hupanSouth(W){
   // Hydrant on the east bank behind the kerb.
   const x=169.28,z=863.75,y=ground(x,z),red='#ad3327';
   solid(x,z,.36,.36);
-  cyl('metal',x,y-.05,z,.123,.88,red,9);
-  for(const h of [.16,.66,.85])cyl('metal',x,y+h,z,.16,.05,red,9);
-  cyl('metal',x,y+.9,z,.15,.12,red,9,.04);
+  // The red crown rounds over the broad collar in the two road views.
+  // Join it directly to the barrel, closing the former 2 cm daylight gap.
+  const body=buf('metal',x,z),paint=lin(red);
+  let prev;
+  for(const [h,r,ny] of [[-.05,.123,0],[.15,.159,-.25],[.21,.159,.25],
+    [.23,.123,0],[.626,.123,0],[.69,.148,0],[.826,.148,0],
+    [.846,.173,-.22],[.896,.173,.31],[.98,.105,.79]]){
+    const row=body.nv,n=Math.sqrt(1-ny*ny);
+    for(let i=0;i<8;i++){
+      const c=Math.cos(i*Math.PI/4),s=Math.sin(i*Math.PI/4);
+      body.v(x+r*c,y+h,z+r*s,c*n,ny,s*n,0,0,...paint);
+      if(prev!==undefined){
+        const j=(i+1)%8;
+        body.tri(prev+i,row+i,row+j,prev+i,row+j,prev+j);
+      }
+    }
+    prev=row;
+  }
+  const top=body.v(x,y+1.02,z,0,1,0,0,0,...paint);
+  for(let i=0;i<8;i++)body.tri(prev+i,top,prev+(i+1)%8);
   box('metal',x,y+.61,z,.46,.145,.145,red);
   for(const u of [-1,1])box('metal',x+.218*u,y+.59,z,.04,.19,.19,'#682f26');
   for(const [x,z,w] of [[154.6,858.4,9.5],[179.6,859.55,16.8]]){
