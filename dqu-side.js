@@ -120,12 +120,15 @@ export function dquSide(edge,{bi,lo,base,buf,fits,rng,lin},floors=4,funing=false
     const theta=i*Math.PI/3,q=.052*Math.cos(theta);
     return point(a+q,h+q*turn,.098+.052*Math.sin(theta));
   });
-  const bends=[pipe(u,lo,0),pipe(u,base+.31,0),pipe(u,y,1),pipe(s,y,1),pipe(s,cap-.07,0)];
+  // A mirrored service wall turns the other way. Reverse the mitre
+  // slope and the vertical component of the short run's normals together.
+  const turn=Math.sign(u-s);
+  const bends=[pipe(u,lo,0),pipe(u,y,turn),pipe(s,y,turn),pipe(s,cap-.07,0)];
   for(let j=1;j<bends.length;j++){
-    const bottom=bends[j-1],top=bends[j],flat=j===3;
+    const bottom=bends[j-1],top=bends[j],flat=j===2;
     for(let i=0;i<6;i++){
       const k=(i+1)%6,a=(i+.5)*Math.PI/3,m=Math.cos(a),v=Math.sin(a);
-      const normal=flat?[n[0]*v,m,n[2]*v]:[dx*m+n[0]*v,0,dz*m+n[2]*v];
+      const normal=flat?[n[0]*v,m*turn,n[2]*v]:[dx*m+n[0]*v,0,dz*m+n[2]*v];
       metal.quad(bottom[k],bottom[i],top[i],top[k],normal,uv,j===1?dark:light);
     }
   }
@@ -136,6 +139,7 @@ export function dquSide(edge,{bi,lo,base,buf,fits,rng,lin},floors=4,funing=false
     face(metal,s-.078,s+.078,h,h+.05,.154,steel);
     face(metal,s-.135,s-.04,h,h+.05,.047,steel);
   }
-  face(metal,u-.077,u+.077,base+.23,base+.36,.154,lin('#c49946'));
-  face(metal,u+.036,u+.13,base+.33,base+.39,.163,steel);
+  // Yellow sleeve and short red handle below it, as on 福宁路.
+  face(metal,u-.058,u+.058,base+.204,base+.374,.154,lin('#d9a238'));
+  face(metal,u+.024,u+.116,base+.139,base+.191,.148,lin('#9f3024'));
 }
