@@ -8,9 +8,9 @@ import {cquCars,cquTrees} from '../cqu-parking.js';
 
 W.setData(data);
 W.prepRoads();
-const {D,ground}=W,lamps=[],stops=[],batches={};
+const {D,ground}=W,lamps=[],stops=[],bins=[],batches={};
 const plants=cquLinks({...W,canopyLamps:lamps,buf:m=>batches[m]??=new W.Buf(),
-  solid:(...a)=>stops.push(a),box(){},cyl(){},put(){},at(){}});
+  solid:(...a)=>stops.push(a),box:(m,...p)=>{if(Math.abs(p[2]+333.11)<.3&&Math.abs(p[0]-533.62)<.91&&m==='white')bins.push(p)},cyl(){},put(){},at(){}});
 const runs=[[519.04,693,694],[518.73,694,695],[518.94,695,696],[519.72,696,697]];
 function axis(id,x){
   const r=W.roads[id],i=r.p.findIndex(p=>p[0]>x);
@@ -69,6 +69,23 @@ test('corner slabs match the walking height and leave all five carriageways open
       assert(W.roadGap(x+a*w/2,z+b*d/2)>.05);
     assert(Math.abs(y+h-ground(x,z)-.145)<1e-6);
     assert.equal(cquLift(x,z,D.cqu.sites,ground),.145);
+  }
+});
+
+test('Eighth Street keeps one lid and two recessed mouths within the original pad',()=>{
+  const y=ground(533.62,-333.11)+.123;
+  const surface=(x,z)=>Math.max(...bins.filter(([a,,b,w,,d])=>
+    Math.abs(a-x)<w/2&&Math.abs(b-z)<d/2).map(([,h,,,H])=>h+H-y));
+  assert.ok(surface(533.005,-333.11)>.89);
+  for(const x of [533.62,534.235]){
+    const floor=surface(x,-333.11);
+    assert.ok(Math.abs(floor-.704)<1e-6);
+    for(const [u,v] of [[.26,0],[-.26,0],[0,.285],[0,-.285]])
+      assert.ok(Math.abs(surface(x+u,-333.11+v)-floor-.164)<1e-6);
+  }
+  for(const [x,,z,w,,d] of bins){
+    assert.ok(Math.abs(x-533.62)+w/2<=.901);
+    assert.ok(Math.abs(z+333.11)+d/2<=.31);
   }
 });
 

@@ -63,11 +63,20 @@ function bins({ground,box,solid},x,z,colours,open=1){
   for(const [i,ch] of [...colours].entries()){
     const u=x+(i-1)*.615,y=base,c=ch==='k'?dark:blue;
     box('metal',u,y-.03,z,.433,.136,.484,'#212427');
-    box('white',u,y+.085,z,.505,.715,.549,c);
-    for(const sign of [-1,1])box('white',u+sign*.187,y+.142,z,.024,.61,.564,c);
-    box('white',u,y+.79,z,.57,.078,.616,c);
-    if(i>=3-open)box('white',u,y+.866,z,.487,.009,.535,'#101a25');
-    else box('white',u,y+.865,z,.343,.031,.15,c);
+    const raised=i>=3-open;
+    box('white',u,y+.085,z,.505,raised?.61:.715,.549,c);
+    if(raised){
+      // 八街, tile 4_5. The open rims show the dark inside walls.
+      // Keep the recess inside the original lid and pad footprint.
+      box('white',u,y+.694,z,.492,.01,.538,'#101a25');
+      for(const s of [-1,1]){
+        box('white',u+s*.261,y+.688,z,.048,.18,.616,c);
+        box('white',u,y+.688,z+s*.285,.474,.18,.046,c);
+      }
+    }else{
+      box('white',u,y+.79,z,.57,.078,.616,c);
+      box('white',u,y+.865,z,.343,.031,.15,c);
+    }
   }
   solid(x,z,1.8,.62);
 }
