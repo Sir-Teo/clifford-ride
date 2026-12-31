@@ -72,6 +72,15 @@ export function martFinish({mats,cv,tx,rng,night,buf,lin,compact},X,Y,Z){
     rect(335,720,249,174,'#c4521a');
     label('e 栈',461,779,'bold 61px sans-serif','#fff2ca');
     label('智能快递柜',461,851,'bold 26px sans-serif','#fff2d2');
+    // Four rows of barrel tiles fit beneath the locker sign. The gutter
+    // keeps the shelf and mosaic colours outside the filtered roof edge.
+    for(let j=0;j<4;j++)for(let i=0;i<59;i++){
+      const x=i*10,y=904+j*29;
+      rect(x,y,10,29,['#934831','#874431','#984e36'][Math.floor(r()*3)]);
+      rect(x+2,y,3,29,'#ffbb8740');
+      rect(x+7,y,3,29,'#39181061');
+      rect(x,y,10,5,'#38170f75');
+    }
     const map=tx(canvas);
     mats.martFront=new MeshStandardMaterial({map,side:DoubleSide,vertexColors:true,roughness:.55});
     mats.martGlass=new MeshStandardMaterial({map,side:DoubleSide,vertexColors:true,roughness:.24,

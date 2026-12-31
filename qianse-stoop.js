@@ -12,14 +12,18 @@ export function martFurniture(e,{X,y,Z,block,print}){
   block(U,2.847,V,.037,.117,.044,steel,'metal');
   put('metal',new CylinderGeometry(.505,.505,.089,36),at(X-V,y+H,Z+U,0,Math.PI/2),chalk);
   const r=buf('martFront',X,Z),white=lin('#f8efda');
-  for(const hand of [-1,1])for(let i=0;i<36;i++){
+  for(const hand of [-1,1]){
     const start=r.v(X-V,y+H,Z+U+hand*.046,0,0,hand,160/1024,1-683/1024,...white);
-    for(const a of [i*Math.PI/18,(i+1)*Math.PI/18]){
+    for(let i=0;i<36;i++){
+      const a=i*Math.PI/18;
       const x=Math.cos(a),h=Math.sin(a);
       r.v(X-V+x*.502,y+H+h*.502,Z+U+hand*.046,0,0,hand,
         (160+hand*x*151)/1024,1-(683-h*151)/1024,...white);
     }
-    r.tri(start,start+1,start+2);
+    for(let i=0;i<36;i++){
+      const a=start+1+i,b=start+1+(i+1)%36;
+      if(hand>0)r.tri(start,a,b);else r.tri(start,b,a);
+    }
   }
   // Cluster of four lower frosted globes with a fifth above the centre.
   if(!e.mats.martPearl){

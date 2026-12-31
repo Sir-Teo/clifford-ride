@@ -191,7 +191,7 @@ export function qianseMart(env){
       }
     }
   }
-  hipRoof(env,block,X,y,Z,L,D);
+  hipRoof(env,block,print,X,y,Z,L,D);
   martFurniture(env,{X,y,Z,block,print});
   // The street is 20 mm higher than the service lane where the same
   // carrier is mounted on the 18th Street scooter.
@@ -199,34 +199,45 @@ export function qianseMart(env){
 }
 
 // A shallow, tiled hip with two long trapezoids and two triangular ends.
-// Each overlapping row has its own drip edge and a staggered barrel profile.
-function hipRoof({buf,lin,beam,V},block,X,y,Z,L,D){
+// The triangular ends run from the outer eaves to the ends of the ridge.
+function hipRoof({buf,beam,V},block,print,X,y,Z,L,D){
   const over=.55,A=D/2+over,B=L/2+over,H=1.04;
   const top=y+3.19;
   block(L/2,2.99,-D/2,2*B,.199,2*A,'#ddd8cc','plain');
   block(L/2,2.95,-D/2,2*B+.03,.04,2*A+.03,'#988f83');
-  const tile=buf('white',X,Z);
+  const tile=buf('martFront',X,Z),m=H/A,l=Math.hypot(1,m);
   for(let side=0;side<4;side++){
-    const front=side%2===0,s=side<2?1:-1;
+    const front=side%2===0,s=side<2?1:-1,R=front?B:A;
     const point=(t,u,h)=>[X+D/2+s*(front?A*(t-1):u),top+H*t+h,
-      Z+L/2+s*(front?u:A*(1-t))];
+      Z+L/2+s*(front?u:B-A*t)];
+    // Continue the small white tiles around the fascia under the drip.
+    const span=2*R/Math.ceil(2*R/1.68);
+    for(let u=-R;u<R-.01;u+=span){
+      const [x,,z]=point(0,u,0);
+      print(z-Z+(front?0:s*.004),2.99,X-x+(front?s*.004:0),front?s*span:0,
+        front?0:-s*span,.199,[604,583,span*239,44],'#fffdf8');
+    }
+    const normal=front?[-s*m/l,1/l,0]:[0,1/l,s*m/l];
+    // Keep a scalloped silhouette at the eaves. Higher courses share
+    // a straight joint so mismatched barrel counts cannot leave holes.
     for(let j=0;j<15;j++){
-      const a=j/15,b=(j+1)/15,half=(front?B:A)-a*A;
-      const next=Math.max(.0001,half-A/15),n=2*Math.ceil(half/.154);
-      const m=H/A,l=Math.hypot(1,m);
-      const normal=front?[-s*m/l,1/l,0]:[0,1/l,s*m/l];
+      const a=j/15,b=(j+1)/15,half=R-a*A,next=R-b*A;
+      const n=j?1:2*Math.round(R/.154),row=904+29*(j%4);
       for(let i=0;i<=n;i++){
-        const f=2*i/n-1,u=half*f,v=next*f,h=i%2?.022:0;
-        const base=lin('#96533c'),light=(i%2?.76:.91)+.18*Math.sin(j*31+Math.floor(i/2)*2.49);
-        for(const [p,k] of [[point(a,u,h-.006),.38],[point(a,u,h+.039),1],[point(b,v,h),.75]]){
-          const q=tile.v(...p,...normal,0,0,...base.map(c=>c*k*light));
-          if(i&&k!==.38)tile.tri(q-4,q-3,q,q-4,q,q-1);
-        }
+        const f=2*i/n-1,u=half*f,v=next*f,h=!j&&i%2?.022:0;
+        const vertex=(t,w,H,T,k)=>tile.v(...point(t,w,H),...normal,
+          (295+w*65)/1024,1-(row+T)/1024,k,k,k);
+        vertex(a,u,h-.006,26,.36);
+        const q=vertex(a,u,h+.039,26,1);
+        if(!i||next>0)vertex(b,v,0,2,.86);
+        if(!i)continue;
+        tile.tri(q-4,q-1,q,q-4,q,q-3,q-3,q,q-2);
+        if(next>0)tile.tri(q-2,q,q+1);
       }
     }
     if(front)for(const hand of [-1,1]){
       beam('white',V(...point(0,hand*B,.046)),V(...point(1,hand*(B-A),.052)),.111,.081,'#b76b49');
     }
   }
-  block(L/2,4.241,-D/2,L-D+.13,.088,.158,'#a25b40');
+  block(L/2,4.222,-D/2,L-D+.13,.107,.158,'#a25b40');
 }

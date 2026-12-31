@@ -28,7 +28,7 @@ test('the 2017 shop faces 绿怡东路 and the park route runs behind it',()=>{
     assert.ok(a-w/2>103.55);
     for(const [X,Z] of parkRoute)assert.ok(Math.abs(X-a)>w/2+1.2||Math.abs(Z-b)>d/2+1.2);
   }
-  assert.ok(buffers.white.nv>4500&&buffers.white.nv<10000);
+  assert.ok(buffers.white.nv+buffers.martFront.nv<=1900);
   for(const b of Object.values(buffers)){
     assert.ok(b.P.subarray(0,b.nv*3).every(Number.isFinite));
     assert.ok(b.I.subarray(0,b.ni).every(i=>i<b.nv));
@@ -141,5 +141,48 @@ test('the tile grid wraps down both treads and the lantern rests on its bracket'
   // unchanged globe, sign and roof beam helpers mocked above.
   const cost=boxes.length*12+cylinders.reduce((n,c)=>n+4*(c[7]??14),0)+
     Object.values(buffers).reduce((n,b)=>n+b.ni/3,0);
-  assert.ok(cost<=11568,cost);
+  assert.ok(cost<=5274,cost);
+});
+
+test('fifteen clay courses cover the whole hip with a tiled fascia and no pinholes',()=>{
+  const {P,U,N,I,ni}=buffers.martFront;
+  const {x,z,depth,length}=martSite,y=W.ground(x,z)+.43;
+  const courses=Array.from({length:4},()=>new Map());
+  let area=0,fascia=0;
+  for(let i=0;i<ni;i+=3){
+    const [a,b,c]=I.subarray(i,i+3);
+    if(P[3*a+1]<y+2.98)continue;
+    if(!N[4*a+1]){
+      if(Math.abs(P[3*a+1]-y-2.99)<.001)fascia++;
+      continue;
+    }
+    const dx=j=>P[3*j]-P[3*a],dz=j=>P[3*j+2]-P[3*a+2];
+    const projected=(dz(b)*dx(c)-dx(b)*dz(c))*.5;
+    assert.ok(projected>=-1e-7);
+    area+=projected;
+    for(const j of [a,b,c]){
+      const u=U[2*j]*1024,v=(1-U[2*j+1])*1024;
+      assert.ok(u>8&&u<588&&v>=906&&v<=1017);
+      const side=N[4*j]<0?0:N[4*j+2]>0?1:N[4*j]>0?2:3;
+      const d=side%2?length/2+.55-Math.abs(P[3*j+2]-z-length/2):
+        depth/2+.55-Math.abs(P[3*j]-x-depth/2);
+      const t=d/(depth/2+.55),row=Math.round(t*15);
+      assert.ok(Math.abs(t-row/15)<.0001);
+      // Every corner must lie on the shared hip or inside its own face.
+      const half=(side%2?depth:length)/2+.55-d;
+      const offset=side%2?P[3*j]-x-depth/2:P[3*j+2]-z-length/2;
+      assert.ok(Math.abs(offset)<half+.0001);
+      if(Math.abs(Math.abs(offset)-half)>.0001||row===15)continue;
+      const key=2*row+Number(offset>0);
+      const heights=courses[side].get(key)??new Set();
+      heights.add(Math.round(1000*(P[3*j+1]-y-3.19-t*1.04)));
+      courses[side].set(key,heights);
+    }
+  }
+  assert.equal(fascia,44);
+  // At both ends, a lip starts 6 mm below the preceding course and
+  // ends 39 mm above it. The first row instead meets the fascia.
+  for(const side of courses)for(let i=0;i<30;i++)
+    assert.deepEqual(side.get(i),new Set(i<2?[-6,39]:[-6,0,39]));
+  assert.ok(Math.abs(area-(length+1.1)*(depth+1.1))<.001);
 });
