@@ -63,3 +63,19 @@ test('the two Fuyin Road shops share a searchable roof and the correct street ap
   assert.deepEqual(map.footprints[shop.id],fuyinRing);
   assert.deepEqual([shop.x,shop.z],[399.5,59.65]);
 });
+
+test('packed samples retain signed jumps, old snapshots and full-precision coordinates across the history boundary',()=>{
+  const old={delta:1,D:{trees:[14,-7,-46,2]},terrain:{nx:2,h:[1,1,1,-3]},footprints:[[[1.2,2],[35,-124]]]};
+  assert.deepEqual(unpackMap(old),{D:{trees:[14,-7,-32,-5]},terrain:{nx:2,h:[1,2,4,2]},footprints:[[[1.2,2],[1.55,.76]]]});
+  const point=[-21.273454321,48.135411229];
+  const ring=Array.from({length:512},(_,i)=>i?[i-250,7]:point);
+  const source={D:{trees:[-2300,2000,2350,-1999,2350,-1999]},terrain:{nx:2,h:[1000,-1010,-132,706]},
+    footprints:[ring,[point,[21.75,0],point]]};
+  const packed=JSON.parse(packMap(source));
+  assert.deepEqual(packed.footprints[1].slice(0,2),[1001024,1001024]);
+  assert.deepEqual(unpackMap(packed),source);
+  const damaged=JSON.parse(packMap(source));
+  damaged.footprints[0][0]=1000001;
+  assert.throws(()=>unpackMap(damaged),/reference/);
+  assert.throws(()=>unpackMap({delta:2,D:{trees:'?' }}),/Incomplete/);
+});
