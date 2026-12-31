@@ -195,6 +195,11 @@ function planting(W,kit,r){
       return [x+c*(rx+e)*(1+.1*c-(h>9?.29:0)*Math.exp(-s*s*16))+s*skew+bow*(s*s-.45),y,z+s*(rz+e)];
     };
     const n=48;
+    // Index the soil as one fan. Only the rim needs separate tile seams.
+    const soil=W.buf('plain'),earth=W.lin('#443528');
+    const vertex=p=>soil.v(...p,0,1,0,0,0,...earth);
+    const centre=vertex([x,.399,z]);
+    for(let j=0;j<n;j++)vertex(point(2*pi*j/n,-.129,.399));
     let distance=0;
     for(let j=0;j<n;j++){
       const a=2*pi*j/n,b=2*pi*(j+1)/n;
@@ -212,7 +217,7 @@ function planting(W,kit,r){
       tile(0,0,.51,'#d3b8a4');
       tile(-.135,.39,.51,'#ae876a',-1);
       rim(0,-.135,.51,'#e8ceb7');
-      q('plain',[point(a,-.129,.399),point(b,-.129,.399),[x,.399,z],[x,.399,z]],[0,1,0],'#443528');
+      soil.tri(centre,centre+1+(j+1)%n,centre+1+j);
       const side=x>0?-1:1;
       if(Math.cos((a+b)/2)*side>.608){
         rim(0,.34,.421,'#e2c7ae');
@@ -381,11 +386,17 @@ function architecture(W,{q,fern},r){
     }
   }
 
-  // Paired framed displays remain abstract at this distance.
-  for(const x of [-6.55,-5.49,5.56,6.61]){
-    box('plain',x,1.04,-11.96,.78,.91,.066,'#957047');
-    panel('plain',x,1.13,-11.916,.61,.734,0,'#eee6d0');
-    for(let j=0;j<5;j++)panel('plain',x,1.313+.081*j,-11.91,.36,.026,0,'#a9805d');
+  // The covered corner photo shows pale mounts, red shapes and a warm
+  // dado. Repeat the visible pair on the far side of the entrance.
+  for(const u of [-6,6]){
+    panel('plain',u,0,-11.987,5.99,.71,0,'#967962');
+    for(const s of [-1,1]){
+      const x=u+s*1.264;
+      box('plain',x,1.133,-11.96,.563,.622,.066,'#60483b');
+      panel('plain',x,1.185,-11.916,.461,.518,0,'#ecd9bd');
+      panel('plain',x,1.253,-11.91,.329,.375,0,s<0?'#a55f4b':'#bd7967');
+      panel('plain',x+s*.064,1.398,-11.905,.152,s<0?.138:.218,0,'#ddb296');
+    }
   }
   // Shallow pitch on the translucent canopy over the corner of the walk.
   for(let i=0;i<8;i++){

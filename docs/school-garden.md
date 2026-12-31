@@ -19,4 +19,12 @@ The [walking checks](../tests/school-garden.test.mjs) cover the doorway, a strai
 
 From the lawn, look up beneath an open pane, then move along the hedge until the sash is edge-on. The [covered corner photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i545f9b6ca7e6afca/version/1789630139/image.jpg) shows the slender straight edges of the projecting frame and a dark space behind it. The [graduation pan](https://www.bilibili.com/video/BV1w4411K7jb/?t=205) at 03:25.7 and 03:26.9 shows similar projecting lower rails in the other court. The square frame sections, sill depth and shade inside the opening are estimates. The dark surface behind each sash stands in for an unseen room.
 
-Only the eight tilted panes have a separate inner face. The vertical frames use four flat sides with open ends and the narrow stems under the hedge have three sides. The garden uses 21,044 triangles in either quality mode, down from 21,584.
+Only the eight tilted panes have a separate inner face. The vertical frames use four flat sides with open ends and the narrow stems under the hedge have three sides.
+
+## Beneath the high window
+
+Look left of the doorway in the covered corner photograph. Two small dark frames sit near opposite ends of the high window. Pale borders surround reddish patches above a brown band along the wall. The contents are indistinct, so the reconstruction uses simple coloured shapes. Frame sizes and a matching pair across the entrance are estimates.
+
+The [CA corridor at 01:23.2–01:24.2](https://www.bilibili.com/video/BV1ft411Q7r5/?t=83) shows a glazed passage and a teal door. Those frames and the [elementary event reports](wechat-sources.md#division-and-event-searches) leave the location of this particular garden uncertain.
+
+The simpler pictures and shared soil vertices in all three planters bring the garden from 21,044 to 20,880 triangles in both graphics modes. The eight batches and texture sizes stay the same.

@@ -16,9 +16,19 @@ for(const compact of [true,false])test('Garden entrance and return paths, compac
     },compact);
     const floor=room.floors[0],meshes=room.scene.children.filter(m=>m.isMesh);
     assert.ok(meshes.length<=8);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<21100);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.attributes.position.count,0)<36000);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<20900);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.attributes.position.count,0)<35600);
     const hit=(a,b,len)=>new Raycaster(new Vector3(...a),new Vector3(...b),0,len).intersectObjects(meshes,false)[0];
+    // Clear wall between the two pictures beneath each high window.
+    for(const u of [-6,6]){
+      const depth=x=>hit([x,1.43,-11.6],[0,0,-1],.5).distance;
+      assert.ok(depth(u)>.39);
+      for(const s of [-1,1]){
+        const x=u+1.264*s;
+        assert.ok(depth(x)<.32);
+        assert.ok(floor.safe(x,-11.55));
+      }
+    }
     // The shaded recess and both faces of each projecting vent are
     // visible from the garden before enabling backfaces for collisions.
     for(const j of [6,7,12,15])for(const y of [2.1,5.64]){
