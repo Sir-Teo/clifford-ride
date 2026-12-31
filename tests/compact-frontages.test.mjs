@@ -3,6 +3,7 @@ import test from 'node:test';
 import * as W from '../world.js';
 import {compactBlocks} from '../compact-blocks.js';
 import {compactStreets} from '../compact-streets.js';
+import {bquAprons,bquApproaches,bquGate,fulinEntrance} from '../bqu-gardens.js';
 import {cquAprons,cquGate,cquApproaches} from '../cqu-gardens.js';
 import {frontage,frontageIndex} from '../compact-frontages.js';
 import {hujingCompactRoof} from '../hujing-apron.js';
@@ -180,14 +181,17 @@ test('the entire compact export including gate panels and garage bays stays with
     assert.ok(U.subarray(0,nv*2).every(Number.isFinite));
     assert.ok(I.subarray(0,ni).every(i=>i<nv));
   }
-  // The second leaf uses one quad released by each hidden C landing.
-  // Keep the previous block ceiling for everything else, and verify the
-  // combined cost drops by at least 4,700 vertices from 418,612.
-  const aprons={};
-  cquAprons({...W,buf:k=>aprons[k]??=new W.Buf()},D.cqu.sites);
+  // Each second leaf replaces one of three quads saved at a hidden
+  // landing. Include all three districts' paving in the same budget.
+  // Before the A/B changes, blocks and approaches used 506,488 vertices.
+  const aprons={},env={...W,buf:k=>aprons[k]??=new W.Buf()};
+  bquAprons(env,D.aqu.sites);
+  bquAprons(env,D.bqu.sites);
+  cquAprons(env,D.cqu.sites);
   const combined=vertices+Object.values(aprons).reduce((sum,b)=>sum+b.nv,0);
-  assert.ok(vertices-4*D.cqu.sites.length<350000,vertices+' block vertices');
-  assert.ok(combined<=413912,combined+' block and apron vertices');
+  const split=1035+738-2+590,piers=758+163;
+  assert.ok(vertices-4*(split+piers)<350000,vertices+' block vertices');
+  assert.ok(combined<=495800,combined+' block and apron vertices');
   assert.ok(bytes<=3*1024*1024,bytes);
   const {U,C,I,ni}=cells.compactHome;
   const switches=[0,0,0,0];
@@ -322,4 +326,47 @@ test('all 590 compact C approaches have two inward leaves and a clear path to th
     count++;
   }
   assert.equal(count,590);
+});
+
+test('compact A and B ironwork clears the slope and leaves the two custom entrances alone',()=>{
+  const match=frontageIndex(D,roofs),counts={aqu:0,bqu:0},piers=new Set();
+  let paired=0;
+  for(const t of roofs){
+    const row=match(t);
+    if(!row||!(row.kind in counts))continue;
+    const {kind,s}=row,{u,v,half}=bquGate(s),walls=[],b=new W.Buf(),cover=new W.Buf();
+    frontage(row,t,b,cover,{...W,walls});
+    if(kind==='bqu'&&fulinEntrance(s)){
+      assert.equal(walls.length+b.ni+cover.ni,0);
+      continue;
+    }
+    const {surface}=bquApproaches(D[kind].sites,W.ground).entries[s.index];
+    if(s.width<7&&(u>0||s.first)){
+      const [x,z,X,Z]=walls[2],pair=u>0&&!s.last;
+      assert.ok(Math.abs(X-x-(pair?.42:.21))<.00001);
+      assert.ok(Math.abs(Z-z-(X-x)*s.slope)<.00001);
+      const key=[x.toFixed(2),z.toFixed(2)].join();
+      assert.ok(!piers.has(key));
+      piers.add(key);
+      if(pair)paired++;
+    }
+    for(const [i,side] of [-1,1].entries()){
+      const [x,z,X,Z]=walls[i],centre=s.x+u;
+      assert.ok((x-centre)*side>=half-1e-6&&Math.abs(x-s.x)<=s.width/2+1e-6);
+      assert.ok(Math.abs(X-centre-side*.71)<1e-6);
+      assert.ok(Math.abs((Z-z-s.slope*(X-x))*s.side+.71)<1e-6);
+      const j=i*12,h=b.P[j+1],H=b.P[j+7];
+      assert.ok((b.P[j+5]-b.P[j+2])*(H-h)*side>0);
+      const edge=u+side*half,base=Math.max(surface(edge,v),surface(edge,v-.71))+.08;
+      assert.ok(Math.abs(Math.min(h,H)-base)<.0001);
+      for(let k=1;k<cover.nv*3;k+=3)assert.ok(cover.P[k]>Math.max(h,H)+.05);
+    }
+    for(let i=0;i<=14;i++)for(const [a,b,c,d] of walls){
+      const z=s.z+s.slope*u+s.side*(v+.3-.08*i);
+      assert.ok(seg(s.x+u,z,[a,b],[c,d])[0]>.65);
+    }
+    counts[kind]++;
+  }
+  assert.deepEqual(counts,{aqu:1035,bqu:736});
+  assert.deepEqual([paired,piers.size-paired],[758,163]);
 });

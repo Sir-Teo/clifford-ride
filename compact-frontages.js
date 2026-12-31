@@ -5,7 +5,7 @@ import {gateLights,lampID,lampUV} from './compact-lanterns.js';
 import {villas} from './garden-lane.js';
 import {gardenRowGateX,gardenRowGateHalf,gardenApronRun} from './garden-row-frontage.js';
 import {bquDoor} from './bqu-site.js';
-import {bquGate,fulinEntrance,terraceGarden} from './bqu-gardens.js';
+import {bquApproaches,bquGate,fulinEntrance,terraceGarden} from './bqu-gardens.js';
 import {streetRelief} from './cqu-compact.js';
 import {cquGate,cquApproaches} from './cqu-gardens.js';
 import {hujingGate} from './hujing-gardens.js';
@@ -140,12 +140,6 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps,roadGap,D}
     const [u,U]=spans[style].map(i=>i/512);
     const y=base??ground(...a)-.11,Y=base??ground(...b)-.11;
     const id=style==='gate'?lampID(a[0],a[1],kind==='hujing'):undefined;
-    // Match the two bits in the emissive sheet. Position the light on
-    // the switched jamb, well clear of the middle of the passage.
-    if(canopyLamps&&style==='gate'&&(kind==='aqu'||kind==='bqu')){
-      for(const [bit,f] of [[1,.075],[2,.925]])if(id&bit)
-        canopyLamps.push({x:a[0]+(b[0]-a[0])*f,z:a[1]+(b[1]-a[1])*f,h:height*.74-.11});
-    }
     B.quad(at(a,y),at(b,Y),at(b,Y+height),at(a,y+height),n,
       [[u,.756],[U,.756],[U,.995],[u,.995]],finish,id,[.56,.57,.99,.98]);
     if(base==null&&style!=='gate'&&style!=='garage'&&kind!=='equ')sharePost(B);
@@ -272,25 +266,45 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps,roadGap,D}
   const {u=0,v:d,half}=lake?hujingGate(s):shared?cquGate(s):bquGate(s);
   const form=!lake&&!shared&&terraceGarden(s),screen=form==='screen',open=form==='open';
   const a=s.width/2,n=[-s.slope*v,0,v],height=lake?2.03:shared&&s.pitched?1.53:open?1.65:2.24;
-  // On the narrow mirrored A/B plans the last 21 cm is the gate pier.
-  // Include that strip in the gate instead of squeezing another wall into it.
+  // Keep the old outside corners for the return walls and light seeds.
   const start=point(u-half+a<.36?-a:u-half,d),end=point(a-u-half<.36?a:u+half,d);
-  if(shared){
-    // C区 has a paved approach through the shared stair gate. Fold each
-    // half of the ironwork inward, leaving both lights at the hinges.
-    const id=lampID(...start),{surface}=cquApproaches(D.cqu.sites,ground).entries[s.index];
+  let canopy=-Infinity;
+  if(!lake){
+    // The paths already run through the gates. Reuse the two halves of
+    // the ironwork and keep the switched lights on their respective hinges.
+    const id=lampID(...start),paths=shared?cquApproaches:bquApproaches;
+    const {entries}=paths(D[kind].sites,ground),{surface}=entries[s.index];
+    const back=d-(shared?.96:.71);
     for(const sign of [-1,1]){
-      const x=sign*half,hinge=point(x,d),tip=point(x,d-.96);
-      const y=Math.max(surface(x,d),surface(x,d-.96))+.08;
-      const top=y+height-.32,left=sign<0;
+      const edge=u+sign*half;
+      const y=Math.max(surface(edge,d),surface(edge,back))+.08,top=y+height-.32;
+      canopy=Math.max(canopy,top+.13);
+      const left=sign<0,hinge=point(edge,d),tip=point(u+sign*(shared?half:.71),back);
       const a=left?hinge:tip,b=left?tip:hinge;
-      const u=(left?1:47)/512,U=(left?49:95)/512;
+      const dx=(b[0]-a[0])*v,dz=(b[1]-a[1])*v,len=Math.hypot(dx,dz);
+      const t=(left?1:47)/512,T=(left?49:95)/512;
       const h=v>0?y:top,H=v>0?top:y,l=v>0?.76:.973,L=v>0?.973:.76;
-      B.quad(at(a,h),at(b,h),at(b,H),at(a,H),[-sign,0,0],
-        [[u,l],[U,l],[U,L],[u,L]],wall,id,v>0?[.56,.56,1,1]:[1,1,.56,.56]);
+      B.quad(at(a,h),at(b,h),at(b,H),at(a,H),[-dz/len,0,dx/len],
+        [[t,l],[T,l],[T,L],[t,L]],wall,id,v>0?[.56,.56,1,1]:[1,1,.56,.56]);
       walls?.push([...hinge,...tip]);
       if(canopyLamps&&(id&(left?1:2)))canopyLamps.push({
         x:hinge[0],z:hinge[1]-v*.14,h:y-ground(...hinge)+(top-y)*.8});
+    }
+    // The western house supplies the single tiled pier between two
+    // mirrored doors. A row end keeps only its own 21 cm return.
+    if(!shared&&s.width<7&&(u>0||s.first)){
+      const pair=u>0&&!s.last,x=u>0?a:-a;
+      const l=point(x-(u>0?.21:0),d),r=point(x+(pair||u<0?.21:0),d);
+      const y=ground(...point(x,d))-.16;
+      let h=canopy;
+      if(pair){
+        const next=entries[s.index+1],edge=next.centre-half;
+        const floor=Math.max(next.surface(edge,d),next.surface(edge,back));
+        h=Math.max(h,floor+(terraceGarden(next.s)==='open'?1.54:2.13));
+      }
+      B.quad(at(l,y),at(r,y),at(r,h),at(l,h),n,
+        [[98/512,.756],[108/512,.756],[108/512,.995],[98/512,.995]],wall,0,[.57,.57,1,1]);
+      walls?.push([...l,...r]);
     }
   }else panel(start,end,n,'gate',height);
   const style=lake?'glass':screen?'blocks':shared||open||s.seed%3===1?'rail':'blocks';
@@ -309,8 +323,7 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps,roadGap,D}
   }
   // Short clay awnings alternate with converted open doorways.
   if(!lake&&!open&&s.seed%6===0&&!(shared&&streetRelief(s))){
-    const y=height-.11;
-    const p=(a,z,h)=>at(point(a,d+z),ground(...point(a,d))+y+h);
+    const p=(a,z,h)=>at(point(a,d+z),canopy+h);
     R.quad(p(u-half,-.32,.074),p(u+half,-.32,.074),p(u+half,.33,-.077),p(u-half,.33,-.077),
       [0,.974,v*.226],[[0,.5],[1,.5],[1,0],[0,0]],lin('#bb7050'));
   }
