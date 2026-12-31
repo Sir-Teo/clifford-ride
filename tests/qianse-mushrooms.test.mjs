@@ -80,7 +80,7 @@ test('the booth, parasol, bicycle and scooter stay behind the through footway',(
       assert.ok(x>105.22&&z< -238.9&&z> -241&&h>y-.012&&h<y+1.12);
     }
   }
-  assert.equal(beams.filter(([,a,b,,,c])=>c==='#bf3c24').length,2*28+18+1);
+  assert.ok(beams.some(([,a,b,,,c])=>c==='#bf3c24'&&a[1]-b[1]>.2));
   assert.ok(distance(105.49,-272.72)>.64);
 });
 
@@ -103,5 +103,26 @@ test('only planted beds occupy the new decks, keeping the trunks clear of both r
         assert.equal(k,2);close(y,deck,.104);
       }else assert.ok(!y||Math.abs(y-deck)>.104);
     }
+  }
+});
+
+test('the bicycle has two closed treads, contrasting rims and a smaller mesh than the box wheels',()=>{
+  const {P,C,nv,ni}=cells.metal;
+  const front=-240.491,rear=-239.469;
+  assert.ok(ni/3+12*beams.length<1500);
+  for(const z of [front,rear]){
+    const angles=new Set();
+    const y=W.ground(106.09,-239.98)+.251+.327;
+    let rim=0;
+    for(let i=0;i<nv;i++){
+      const dy=P[i*3+1]-y,dz=P[i*3+2]-z,r=Math.hypot(dy,dz);
+      if(Math.abs(r-.327)<.0001)angles.add((32+Math.round(Math.atan2(dy,dz)*16/Math.PI))%32);
+      if(Math.abs(r-.263)<.0001){
+        assert.ok(z===front?C[i*4+1]>.9*C[i*4]:C[i*4+1]<.2*C[i*4]);
+        rim++;
+      }
+    }
+    assert.equal(angles.size,32);
+    assert.equal(rim,64);
   }
 });

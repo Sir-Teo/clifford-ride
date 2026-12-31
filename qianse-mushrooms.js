@@ -191,28 +191,55 @@ function booth({box,cyl,solid,ground,buf,lin}){
   solid(a+.271,b,.798,.87);
 }
 
-function cycle({beam,box,cyl,solid,ground,V}){
+function cycle({beam,box,cyl,solid,ground,V,buf,lin}){
   const x=106.09,z=-239.98,h=ground(x,z)+.251;
   const red='#bf3c24',black='#272626',silver='#d3d4c9';
-  const point=([u,v,w=0])=>V(x+v*.059+w,h+v,z+u);
-  const rod=(p,q,w,c)=>beam('metal',point(p),point(q),w,w,c);
+  const point=([u,v,w=0])=>[x+v*.059+w,h+v,z+u];
+  const rod=(p,q,w,c)=>beam('metal',V(...point(p)),V(...point(q)),w,w,c);
   const front=[-.511,.327],rear=[.511,.327],crank=[.07,.269];
+  // Sweep continuous strips in the close metal batch. The street view
+  // shows a bright front rim, red rear rim and longer rear mudguard.
+  const wheel=buf('metal',x,z),uv=[[0,0],[1,0],[1,1],[0,1]];
   for(const p of [front,rear]){
-    const circle=(i,r)=>[p[0]+r*Math.cos(i*Math.PI/14),p[1]+r*Math.sin(i*Math.PI/14)];
-    for(let i=0;i<28;i++){
-      rod(circle(i,.302),circle(i+1,.302),.044,black);
-      rod(circle(i,.275),circle(i+1,.275),.018,red);
-      if(i%3===0)rod(circle(i,.265),p,.007,silver);
-      if(i>2&&i<12)rod(circle(i,.345),circle(i+1,.345),.024,silver);
+    const rim=lin(p===front?silver:red),rubber=lin(black);
+    const circle=(i,r,w=0)=>[p[0]+r*Math.cos(i*Math.PI/16),p[1]+r*Math.sin(i*Math.PI/16),w];
+    for(let i=0;i<32;i++){
+      const a=(i+.5)*Math.PI/16,n=[0,Math.sin(a),Math.cos(a)];
+      const band=(r,w,c)=>wheel.quad(point(circle(i,r,-w)),point(circle(i,r,w)),
+        point(circle(i+1,r,w)),point(circle(i+1,r,-w)),n,uv,c);
+      band(.327,.021,rubber);
+      for(const side of [-1,1]){
+        const j=side<0?i:i+1,k=2*i+1-j;
+        const edge=(t,r,w)=>point(circle(t,r,side*w));
+        wheel.quad(edge(j,.327,.021),edge(k,.327,.021),edge(k,.282,0),edge(j,.282,0),
+          [side,-side*.059,0],uv,rubber);
+      }
+      wheel.quad(point(circle(i,.282)),point(circle(i+1,.282)),point(circle(i+1,.263)),
+        point(circle(i,.263)),[-1,.059,0],uv,rim);
+      if(i%2===0)rod(circle(i,.27),p,.005,silver);
+      if(i>=(p===front?4:1)&&i<13)band(.35,.031,lin(silver));
     }
+    rod([...p,-.044],[...p,.044],.033,silver);
   }
-  rod(front,[-.343,.781],.045,silver);rod([-.363,.724],[-.082,.37],.057,red);
-  rod([-.082,.37],[.109,.39],.045,silver);rod(crank,[.211,.837],.028,silver);
-  rod(crank,rear,.036,black);rod(rear,[.182,.681],.031,silver);
+  rod(front,[-.343,.781],.035,silver);
+  rod([-.363,.724],[-.166,.49],.057,red);
+  const tube=[[-.166,.49],[-.09,.442],[.007,.431],[.094,.448],[.13,.475]];
+  for(let i=1;i<tube.length;i++)rod(tube[i-1],tube[i],.037,silver);
+  rod([-.154,.497],crank,.018,silver);
+  rod(crank,[.211,.837],.028,silver);
+  rod(crank,rear,.036,silver);rod(rear,[.172,.681],.031,silver);
+  for(const s of [-1,1]){
+    const pedal=[.07+.093*s,.269+.107*s,.066*s];
+    rod(crank,pedal,.019,silver);
+    rod(pedal,[pedal[0],pedal[1],.14*s],.028,black);
+    rod([-.268,1.063,.15*s],[-.227,1.066,.261*s],.03,black);
+  }
   box('plain',x+.047,h+.811,z+.187,.148,.048,.217,black);
   rod([-.342,.763],[-.268,1.063],.027,silver);
-  rod([-.268,1.063,-.258],[-.268,1.063,.258],.029,black);
+  rod([-.268,1.063,-.15],[-.268,1.063,.15],.023,silver);
   for(const s of [-1,1]){
+    rod([-.36,.71],[-.398,.72,.12*s],.014,black);
+    rod([-.398,.72,.12*s],[-.664,.72,.12*s],.009,red);
     rod([-.398,.824,.13*s],[-.678,.824,.13*s],.019,red);
     rod([-.398,.631,.109*s],[-.647,.631,.109*s],.019,red);
     for(let j=0;j<6;j++)rod([-.398-.056*j,.824,.13*s],[-.398-.05*j,.631,.109*s],.009,red);

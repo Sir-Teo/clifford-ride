@@ -65,3 +65,7 @@ Run `node --test tests/qianse-paths.test.mjs tests/garden-mini.test.mjs` for the
 The [street views](luyi-east-parking.md) and [garden frames](qianse-frames.md) inform three entrances. The pink tile alcove and four-step recess end at their rear walls. The lattice gate opens onto a loop with a short link between the two tree seats. Reach the three shelters from the inner garden walk. The clear widths and short grass approaches from the [animal trail](park-walk.md) to the two small spotted roofs are inferred.
 
 The plan marks all four spotted roofs at their model positions. At the two larger roofs by the round plaza, the striped parasol and red bicycle stops face street-level landmarks from below the retaining walls. These are viewing points. The routes do not climb onto the terraces.
+
+### Bicycle at the southern wall
+
+The [side view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705030938288039B&from=PC) and [next camera looking back](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705030938301969B&from=PC) show a bright front rim, a red rear rim, a low curved silver frame, a red basket and a long rear mudguard. The lean, spoke count, grip bends, basket wires and pedal positions are estimates. The wheels use continuous strips in the existing close-range metal batch.
