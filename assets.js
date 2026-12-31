@@ -8,7 +8,7 @@ import {fitRider} from './scooter-rider.js';
 import {scooterModel} from './life.js';
 import {plateSheet} from './fittings.js';
 import {fetchAsset,loadImage} from './loading.js';
-import {packedModels,loadModel} from './model-pack.js';
+import {packedModels,loadModel,peopleSource} from './model-pack.js';
 
 async function pic(file,srgb=true) {
   const texture=new T.Texture(await loadImage('./models/'+file));
@@ -149,14 +149,12 @@ const HEAD_DEPTH=`attribute vec4 sj,sw;attribute vec3 iF;uniform highp sampler2D
 void bone(){R0=R1=R2=vec4(0.);int y=int((iF.z<.5?iF.x:iF.y)+.5);for(int i=0;i<4;i++){float w=sw[i];if(w<.004)continue;int b=int(sj[i]+.5)*3;R0+=w*texelFetch(bones,ivec2(b,y),0);R1+=w*texelFetch(bones,ivec2(b+1,y),0);R2+=w*texelFetch(bones,ivec2(b+2,y),0);}}
 vec3 bp(vec3 p){vec4 q=vec4(p,1.);return vec3(dot(R0,q),dot(R1,q),dot(R2,q));}
 `;
-export async function loadPeople(S,few,cap=24,scan=true) {
-  const readPart=name=>fetchAsset('./models/people-'+name+'.bin',r=>r.arrayBuffer());
-  const [h,base,extra]=await Promise.all([
-    fetchAsset('./models/people-index.json',r=>r.json()),
-    readPart('base'),
-    few?null:readPart('extra').catch(error=>{console.warn('Using six avatars',error);return null})
+export async function loadPeople(S,few,cap=24,scan=true,readPeople=peopleSource()) {
+  const [{h,b:base},extra]=await Promise.all([
+    readPeople(),
+    few?null:fetchAsset('./models/people-extra.bin',r=>r.arrayBuffer())
+      .catch(error=>{console.warn('Using six avatars',error);return null})
   ]);
-  if (base.byteLength!==h.sizes[0]) throw new Error('Incomplete avatar pack');
   const parts=[base,extra?.byteLength===h.sizes[1]?extra:null];
   // Leave the procedural crowd in place until both the geometry and its textures are usable.
   const who=await Promise.all(h.who.filter(w=>parts[w.part]).map(async w=>{

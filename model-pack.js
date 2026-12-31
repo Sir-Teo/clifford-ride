@@ -21,3 +21,22 @@ export async function readModel(response){
   }
   return {h,b,size:end-size};
 }
+
+// One lazy reader per game. In full mode the walker and the crowd use
+// typed views of the same immutable buffer, even when they start together.
+export function peopleSource(compact=false){
+  let pending;
+  async function read(){
+    if(compact&&packedModels)return loadModel('walker');
+    const [h,b]=await Promise.all([
+      fetchAsset('./models/people-index.json',r=>r.json()),
+      fetchAsset('./models/people-base.bin',r=>r.arrayBuffer())
+    ]);
+    if(b.byteLength!==h.sizes[0])throw Error('Incomplete avatar pack');
+    return {h,b,size:b.byteLength};
+  }
+  return ()=>pending??=read().catch(error=>{
+    pending=null;
+    throw error;
+  });
+}

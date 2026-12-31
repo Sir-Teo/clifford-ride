@@ -3,8 +3,8 @@
 // The player owns a single skeleton so Three's depth pass sees the same
 // pose as the camera. See models/ROCKETBOX-LICENSE.txt.
 import * as T from './lib/three.module.min.js';
-import {fetchAsset,loadImage} from './loading.js';
-import {packedModels,loadModel} from './model-pack.js';
+import {loadImage} from './loading.js';
+import {peopleSource} from './model-pack.js';
 import {merge} from './models.js';
 import {walkProfile,walkFrame} from './walk.js';
 
@@ -12,12 +12,9 @@ const count=22,scale=.94,tau=2*Math.PI;
 const actor='male_adult_06',clamp=x=>Math.min(1,Math.max(0,x));
 const smooth=x=>x*x*(3-2*x);
 
-async function loadAdult(compact){
+async function loadAdult(readPeople){
   const [{h,b:bytes,size},photo,normal]=await Promise.all([
-    compact&&packedModels?loadModel('walker'):Promise.all([
-      fetchAsset('./models/people-index.json',r=>r.json()),
-      fetchAsset('./models/people-base.bin',r=>r.arrayBuffer())
-    ]).then(([h,b])=>({h,b,size:b.byteLength})),
+    readPeople(),
     loadImage('./models/'+actor+'.webp'),loadImage('./models/'+actor+'_n.jpg')
   ]);
   const w=h.who.find(p=>p.name===actor);
@@ -243,7 +240,7 @@ function shadow(){
   return mesh;
 }
 
-export function createWalker(W,ready=()=>true,compact=false){
+export function createWalker(W,ready=()=>true,readPeople=peopleSource()){
   const root=new T.Group(),rig=new T.Group(),body=proxy(),bag=satchel(),shade=shadow();
   root.name="Walker";
   const bones=Array.from({length:count},()=>new T.Bone());
@@ -281,7 +278,7 @@ export function createWalker(W,ready=()=>true,compact=false){
     if(!rig.visible)return;
     if(!started&&ready()&&typeof Image!=='undefined'){
       started=true;
-      loadAdult(compact).then(next=>{
+      loadAdult(readPeople).then(next=>{
         if(closed){free(next.mesh,next.mat);return}
         free(body.geometry,body.material);
         model=next;body.geometry=next.mesh;body.material=next.mat;

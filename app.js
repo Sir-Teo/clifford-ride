@@ -420,6 +420,7 @@ import {driver,drivingWater,schoolDrive} from './player-drive.js';
 import {dashboard} from './player-dashboard.js';
 import {directions} from './school-directions.js';
 import {createWalker} from './foot-avatar.js';
+import {peopleSource} from './model-pack.js';
 import {followCamera,locomotion,stickAxes} from './third-person.js';
 import {createDeck} from './campus-deck.js';
 import {standLook} from './school-track-stand.js';
@@ -2089,7 +2090,8 @@ function ensureSchool(){
 const player={x:0,z:0,h:0,v:0,y:0,dist:0,dx:0,dz:0,on:null};
 let mode='air',look={x:0,y:0},placed=false,run=false,zoom=1;
 let readyToDress=false;
-const avatar=createWalker(W,()=>readyToDress,compact);
+const readPeople=peopleSource(compact);
+const avatar=createWalker(W,()=>readyToDress,readPeople);
 S.add(avatar.root);
 for(const root of [avatar.root,sun,hemi])root.traverse(o=>{o.layers.enable(teachingLayer);o.layers.enable(secondaryLayer);o.layers.enable(recreationLayer);o.layers.enable(passageLayer);o.layers.enable(southLayer)});
 const currentRoom=()=>(player.z< -300?door?.wing.location(player):null)||door?.teaching(player.z,player.x).location(player);
@@ -3827,7 +3829,7 @@ performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.as
         graphics.clear();
       }
       // Keep the first usable view independent of the optional avatar pack.
-      if(!compact)loadPeople(S,touch,24,!!CARS.trim).then(p=>life.dress(p)).catch(e=>console.warn('Using the plain figures',e));
+      if(!compact)loadPeople(S,touch,24,!!CARS.trim,readPeople).then(p=>life.dress(p)).catch(e=>console.warn('Using the plain figures',e));
     },750);
   },30);
 };

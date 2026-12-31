@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
 import {packVehicles,packWalker} from '../tools/pages/models.mjs';
-import {readModel} from '../model-pack.js';
+import {readModel,peopleSource} from '../model-pack.js';
 
 for(const id of ['cars','scooter'])test(id+' keeps both meshes and every packed attribute',async()=>{
   const source=readFileSync(new URL('../models/'+id+'.json',import.meta.url));
@@ -55,4 +55,20 @@ test('the compact walker preserves the detailed mesh, skin and both clip endpoin
     assert.ok(w.anim[1]>=(i+n+1)*stride);
     compare([w.anim[0]+i*stride*2,(n+1)*stride],[source.anim[0]+i*stride*2,(n+1)*stride],2);
   }
+});
+
+test('player and crowd share one lazy buffer and can recover after a partial download',async t=>{
+  const read=peopleSource();
+  const requests=[];
+  t.mock.method(globalThis,'fetch',async path=>{
+    requests.push(path);
+    return path.endsWith('.json')?Response.json({sizes:[4]}):new Response(new Uint8Array(requests.length===2?1:4));
+  });
+  assert.deepEqual(requests,[]);
+  await assert.rejects(read(),/Incomplete avatar pack/);
+  const [player,crowd]=await Promise.all([read(),read()]);
+  assert.equal(player.b,crowd.b);
+  assert.equal((await read()).b,player.b);
+  assert.equal(requests.length,4);
+  assert.notEqual((await peopleSource()()).b,player.b);
 });
