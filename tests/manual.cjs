@@ -150,7 +150,7 @@ async function test() {
     // Exercise the real traffic loop after the UI checks. Put a queued car
     // behind the bike, then remove the obstruction for long enough to release.
     const lights=await page.evaluate(()=>{
-      const {S,veh,bike,tick}=ride;
+      const {S,veh,bike,tick,R,cam}=ride;
       const scooters=S.getObjectByName('Moving scooters');
       const sedan=S.getObjectByName('Player sedan');
       if(!sedan?.geometry.attributes.brake||sedan.visible)throw Error('Expected separate hidden player car');
@@ -162,17 +162,28 @@ async function test() {
         const moving=veh.filter(v=>v.bus&&v.k===k).length;
         return Array.from(m.geometry.attributes.brake.array.slice(moving));
       });
-      const count=meshes.reduce((n,m)=>n+m.count,0)-parked.flat().length;
       const vehicles=veh.length,car=veh[0],lamp=meshes[0].geometry.attributes.brake;
       veh.length=1; // Isolate the signal from unrelated moving traffic.
       car.r??=bike.on.r;
       car.d=car.r.len/2;
+      // The display batch copies its visible rows just before rendering.
+      // Cover the whole estate so the first simulated car stays in row 0
+      // while the lane solver pulls its synthetic position onto the road.
+      const overview=cam.clone();
+      overview.position.set(0,4000,0);
+      overview.lookAt(0,0,0);
+      overview.fov=90;overview.aspect=1;overview.far=6000;
+      overview.updateProjectionMatrix();
+      overview.updateMatrixWorld();
       const samples=[];
       for(let i=0;i<10;i++){
         Object.assign(car,{x:bike.x,z:bike.z-(i<2?5:30),h:0,v:i===0?6:0});
         tick(.05);
-        samples.push(lamp.getX(0));
+        S.onBeforeRender(R,S,overview);
+        if(meshes[0].count!==meshes[0].instanceMatrix.count)throw Error('Traffic rows culled');
+        samples.push(lamp.getX(car.i));
       }
+      const count=meshes.reduce((n,m)=>n+m.count,0)-parked.flat().length;
       return {count,parked,vehicles,samples,carDraws:meshes.length-buses.length,scooters:scooters.count,helmets:S.getObjectByName('Rider helmets').count};
     });
     assert.deepEqual(lights.parked,[[0,0],[0]]);
