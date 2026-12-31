@@ -41,6 +41,10 @@ Start on the [pink path](https://teozeng.dev/clifford-ride/#campus/dormpath) and
 
 The game places a 2.4 m wide [passage](../dorm-passage.js) between the projecting window bays at x 272.7. Its north end borrows the colour of the pink path. The white mosaic walls and green doors follow the ground floor in Photo 3. The side doors are closed. The [school gallery](https://www.cliffordelementarybilingual.com/facilities/) and [boarding photos](wechat-sources.md) leave the connection between the two photos unresolved. Its location, length, six light fittings and door spacing are game design choices.
 
+[Look at the first door on the west wall](../index.html#survey/273.25/-9.52/217/-12/74/1.47). At [00:19–00:21 in the CA film](https://www.bilibili.com/video/BV1ft411Q7r5/?t=19), a silver kick plate runs across each green door between dark red jambs. At 00:20.4 the plate meets the lower corner of the leaf. These frames show a teaching corridor. The dormitory borrows the finish and estimates the plate height at 18 cm.
+
+The west wall and its doors now face the aisle so both sides receive light on their inner surfaces. Omitting the concealed ends and tops of the six ceiling beams reduces the [passage](../tests/dorm-passage.test.mjs) from 454 to 434 triangles including all eight plates. The light positions and clear path stay the same.
+
 The compact model draws the outer wall and three inner perimeters separately. This covers three narrow cuts used to trace the roof outline and keeps the wall panels out of the passage. The full model opens the passage in the two internal panels it crosses. [Tests](../tests/school-south.test.mjs) check the jambs, headroom and both directions of the outline. The [in-game walk](../tests/campus-walk.cjs) crosses each junction twice on the same visit.
 
 ## The tiled light well
