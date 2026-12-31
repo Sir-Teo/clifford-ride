@@ -19,8 +19,12 @@ export {northPoint};
 
 export const mews=[[.356,14.01,-8.49],[16.45,28.05,8.49],[15.58,59.99,-8.49],
   [63.12,69.33,-8.49],[70.155,88.6,8.49],[202.9,211.43,-8.49],[213.78,222.58,-8.49]];
+// One space for the covered cart at 13, and one vacant at the bend
+// past 16. The painted boundaries and vehicle centres share this pitch.
+export const bayCounts=[5,4,16,2,6,3,3];
+export const bayPitch=i=>i===1?(25.41-mews[i][0])/3:(mews[i][1]-mews[i][0])/bayCounts[i];
 export const fronts=[
-  [7.41,12.924,17.91],[39.14,69.62,15.28],[81.31,122.58,-5.81],
+  [7.41,12.924,17.91],[39.14,69.62,15.28],[59.99,63.12,-4.58],[81.31,122.58,-5.81],
   [96.33,119.13,10.735,7.289],[173.34,198.38,9.42],
   [198.38,222.27,5.869]
 ];
@@ -101,8 +105,8 @@ export function northPlan(D){
     [[silver,4],[white],[silver]]
   ];
   for(const [i,row] of rows.entries()){
-    const [a,b,d]=mews[i],end=i===1?25.41:b;
-    row.forEach(([c,m],j)=>add(a+(end-a)*(j+.5)/row.length+(i===0&&j===0?.22:i===2&&j===5?-.17:0),Math.sign(d)*5.67,c,m));
+    const [a,,d]=mews[i],width=bayPitch(i);
+    row.forEach(([c,m],j)=>add(a+width*(j+.5)+(i===0&&j===0?.22:i===2&&j===5?-.17:0),Math.sign(d)*5.67,c,m));
   }
   add(45.21,4.48,white,0,1);add(64.79,4.58,white,0,-1);
   for(const [s,c,m,d] of [[89.45,grey,0,1],[95.31,dark,0,-1],[104.2,white,0,-1],

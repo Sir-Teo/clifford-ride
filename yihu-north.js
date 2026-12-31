@@ -1,13 +1,14 @@
 // Street-facing gardens north of 12座, May 2017. The towers use the same
 // canopy and bowed balconies as 12. Each garden follows its own kerb.
-import {northPoint as at,northRoof,mews,curb,reach,breaks,crossings} from './yihu-north-plan.js';
+import {northPoint as at,northRoof,mews,bayCounts,bayPitch,curb,reach,breaks,crossings} from './yihu-north-plan.js';
+import {grassBlock} from './shan-pavers.js';
 import {globe} from './lakeside-verge.js';
 import {crest} from './yihu-one-garden.js';
 import {serviceHouse} from './yihu-utility.js';
 import {trike} from './yihu-utility-court.js';
 
 const up=[0,1,0],uv=[[0,0],[1,0],[1,1],[0,1]],iron='#282825';
-function groundPatch({ground,buf},compact){
+function groundPatch({ground,buf,mats},compact){
   const point=(x,z,h)=>[x,ground(x,z)+h,z];
   // Split at every change of tangent. The offset of the far edge
   // varies along 15 where the tower and carriageway diverge.
@@ -34,16 +35,41 @@ function groundPatch({ground,buf},compact){
     }
   }
   const line=d=>s=>at(s,d);
+  mats.shanPaver??=grassBlock();
   for(const r of curb){
-    const [a,b,d]=r,grass=mews.includes(r),back=s=>at(s,reach(r,s));
-    tile(a,b,d<0?back:line(2.682),d<0?line(-2.682):back,grass?[.321,.317,.266]:[.397,.389,.365]);
-    if(!grass)continue;
-    const P=buf('plain',...at((a+b)/2,d*.663));
-    for(let j=0;j<16;j++)for(let k=0;a+k*.349+.43<b;k++){
-      const t=a+k*.349+.194+(j%2)*.102,w=Math.sign(d)*(2.97+j*.349);
-      const p=(u,v)=>point(...at(t+u,w+v),.127);
-      P.quad(p(-.124,0),p(0,-.121),p(.124,0),p(0,.121),up,uv,
-        (j+k*2)%5?[.113,.131,.054]:[.139,.102,.058]);
+    const [a,b,d]=r,lot=mews.indexOf(r),back=s=>at(s,reach(r,s));
+    const p=d<0?back:line(2.682),q=d<0?line(-2.682):back;
+    if(lot<0){
+      tile(a,b,p,q,[.397,.389,.365]);
+      continue;
+    }
+    // The turf openings end at narrow red strips. Keep an empty bay
+    // beside the two cars at the bend and the cart space opposite 13.
+    const count=bayCounts[lot],width=bayPitch(lot);
+    const B=buf('shanPaver',...at((a+b)/2,d*.663));
+    // The bank at the service house crosses two steep terrain seams.
+    // The last pair of rows also dips towards the fence at z=680.
+    const steps=lot===3||lot===4?13:lot>=5?8:5;
+    const section=s=>{
+      const [x,z]=p(s),[X,Z]=q(s);
+      return Array.from({length:steps+1},(_,j)=>point(x+(X-x)*j/steps,z+(Z-z)*j/steps,.12));
+    };
+    let last=section(a);
+    for(let i=0;i<count;i++){
+      const l=a+i*width+(i?.06:0),h=i<count-1?a+(i+1)*width-.06:b;
+      const cols=Math.ceil((h-l)*steps/5.81);
+      const stops=Array.from({length:cols+1},(_,j)=>l+(h-l)*j/cols);
+      stops.push(...breaks.filter(s=>s>l&&s<h));
+      stops.sort((u,v)=>u-v);
+      for(const [k,s] of stops.entries()){
+        if(!i&&!k)continue;
+        const next=section(s),u=t=>(9+10*(t-l)/(h-l))/28;
+        for(let j=0;j<steps;j++){
+          const tex=uv.map(([x,y])=>[k?u(stops[k-1+x]):.25,(23+20*(j+y)/steps)/48]);
+          B.quad(last[j],next[j],next[j+1],last[j+1],up,tex,k?[.59,.628,.542]:[.67,.276,.214]);
+        }
+        last=next;
+      }
     }
   }
   tile(...crossings,line(-2.783),line(2.783),[.975,.965,.95],'yihuBond',.164);
@@ -127,11 +153,17 @@ function details(W,items){
     for(let j=0;j<7;j++)cyl('metal',x,y+.114+j*.102,z,.044,.103,j%2?'#b92e26':'#eeeae3',8);
     solid(x,z,.202,.202);
   }
-  for(let i=0;i<4;i++){
-    const [x,z]=at(60.214+i*.693,-3.731),y=ground(x,z)+.071;
-    box('plain',x,y,z,.519,.823,.561,'#284f8c',1.802);
-    box('plain',x,y+.82,z,.573,.097,.609,'#295487',1.802);
-    solid(x,z,.536,.617,1.802);
+  // The two views from opposite ends show a second, staggered row.
+  for(const [s,d,dark] of [[60.29,4.11],[60.95,4.16],[61.61,4.11],[62.32,4.12,true],
+    [60.88,3.39],[61.55,3.37],[62.18,3.41]]){
+    const [x,z]=at(s,-d),y=ground(x,z)+.12,a=s>61.88?1.98:1.802;
+    const lid=dark?'#35383c':'#295696';
+    box('metal',x,y+.008,z,.476,.789,.515,dark?'#212832':'#244786',a);
+    box('metal',x,y+.793,z,.536,.065,.572,lid,a);
+    box('metal',x,y+.857,z,.433,.044,.414,lid,a);
+    for(const sign of [-1,1])box('metal',x+sign*.236*Math.cos(a)-.178*Math.sin(a),y-.005,
+      z-sign*.236*Math.sin(a)-.178*Math.cos(a),.068,.151,.158,iron,a);
+    solid(x,z,.539,.572,a);
   }
   trike(W,at(26.627,5.747),1.443,'#548786');
   trike(W,at(55.41,8.859),2.994,'#225646');

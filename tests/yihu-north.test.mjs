@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {Mesh,Scene} from '../lib/three.module.min.js';
+import {parkingHeights} from '../parking-pose.js';
 import * as W from '../world.js';
 import raw from '../data/world.json' with {type:'json'};
 import roofs from '../data/compact.json' with {type:'json'};
@@ -8,7 +10,7 @@ import {shoreEntries} from '../shore-towers.js';
 import {clearLobbyApproaches} from '../tower-entry.js';
 import {yihuOneWall} from '../yihu-one-plan.js';
 import {oneTower} from '../yihu-one.js';
-import {northTower,northPlan,northRing,northRoof,northLift,northCut,northPoint,northClear} from '../yihu-north-plan.js';
+import {northFrame,bayPitch,bayCounts,mews,northTower,northPlan,northRing,northRoof,northLift,northCut,northPoint,northClear} from '../yihu-north-plan.js';
 import {northGrade} from '../yihu-north-grade.js';
 import {yihuNorth} from '../yihu-north.js';
 import {roadIndex,blocksTravelLane,segmentDistance} from '../navigation.js';
@@ -152,4 +154,61 @@ for(const compact of [true,false])test('visors, planted islands, covered carts a
   }
   for(const t of towers)oneTower({...site,buf:()=>({quad(){}})},t,[]);
   assert.equal(visors,33);
+});
+
+test('seven grass courts carry the tyres between red strips, with the west end open',()=>{
+  const cells=new W.Buf(),mats={},bins=[],edges=new Map();
+  const strips=new Set();
+  yihuNorth({...W,mats,walls:[],tops:[],cyl(){},solid(){},ball(){},
+    box(m,x,y,z,w,h,d,c){
+      if(w===.476&&d===.515)bins.push([x,z,c]);
+    },
+    buf:m=>({quad(a,b,c,d,n,uv,col){
+      if(m!=='shanPaver')return;
+      if(col[1]===.276){
+        const [t]=northFrame.station(a[0],a[2],-12,20);
+        strips.add(Math.round(t*1000+1e-6));
+      }
+      for(const [i,p] of [a,b,c,d].entries()){
+        const [u,v]=uv[i];
+        assert.ok(u>.1&&u<.9&&v>0&&v<1);
+        const key=p.join();
+        edges.set(key,(edges.get(key)||0)+1);
+      }
+      cells.quad(a,b,c,d,n,uv,col);
+    }})},false);
+  assert.equal(strips.size,32);
+  assert.ok(cells.ni/3<3200);
+  assert.equal([...edges.values()].filter(v=>v===1).length,4*mews.length);
+  assert.equal(bins.length,7);
+  assert.equal(bins.filter(t=>t[2]==='#212832').length,1);
+  for(const [x,z] of bins)assert.equal(northLift(x,z),.12);
+  const X=[],Z=[],scene=new Scene();
+  scene.add(new Mesh(cells.geo(),mats.shanPaver));
+  const occupied=mews.map(()=>new Set());
+  for(const {x,z,s} of cars.slice(0,37)){
+    const [station,d]=northFrame.station(x,z,-12,20);
+    const lot=mews.findIndex(([a,b,h])=>station>=a&&station<=b&&d*h>0);
+    assert.ok(lot>=0);
+    const i=Math.floor((station-mews[lot][0])/bayPitch(lot));
+    assert.ok(i>=0&&i<bayCounts[lot]&&!occupied[lot].has(i));
+    occupied[lot].add(i);
+    for(const u of [-.82,.82])for(const v of [-1.35,1.35]){
+      const [A,B]=point(x,z,s,u,v);
+      X.push(A);Z.push(B);
+      const [t]=northFrame.station(A,B,-12,20);
+      assert.ok(Math.abs(t-(mews[lot][0]+(i+.5)*bayPitch(lot)))<bayPitch(lot)/2-.06);
+    }
+  }
+  assert.deepEqual([...occupied[5]],[0,1]);
+  // Include the steep terrain seams between wheels and the vacant bay.
+  for(const [a,b,d] of mews)for(let s=a+.1;s<b-.1;s+=.17)for(let v=2.85;v<8.4;v+=.16){
+    const [x,z]=northPoint(s,v*Math.sign(d));
+    X.push(x);Z.push(z);
+  }
+  const heights=parkingHeights(X,Z,scene,mats,ground);
+  for(const [i,y] of heights.entries()){
+    const diff=y-ground(X[i],Z[i])-.12;
+    assert.ok(Math.abs(diff)<.025,[i,diff].join());
+  }
 });
