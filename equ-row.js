@@ -174,9 +174,10 @@ function build(env,s,rows,i){
     strip(Math.min(U,X),Math.max(U,X),lip,foot,2.54,white);
     const p=(U+X)/2;
     block(p,2.21,lip+.031,core-jamb,.082,.17,sand);
-    block(p,1.675,lip+.079,.106,.218,.124,'#f2ddb0','white');
-    block(p,1.891,lip+.079,.15,.068,.162,iron,'metal');
-    block(p,1.573,lip+.063,.075,.102,.088,iron,'metal');
+    // The paired lanterns have dark housings against the jambs.
+    // Keep both the case and its inset light in the instanced trim.
+    block(p,1.573,lip+.074,.15,.386,.148,iron,'metal');
+    block(p,1.675,lip+.154,.099,.198,.012,'#f2ddb0','white');
   }
   for(const d of hands){
     const u=door+d*jamb/2;

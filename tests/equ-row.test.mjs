@@ -13,7 +13,7 @@ const near=(x,y)=>Math.abs(x-y)<1e-6;
 function inspect(s){
   const co=Math.cos(s.a),si=Math.sin(s.a),w=s.w/s.n,b=s.d/2;
   const local=([x,y,z])=>[(x-s.x)*co+(z-s.z)*si,y,((z-s.z)*co-(x-s.x)*si)*s.side];
-  const doors=rowDoors(s,W.ground),rooms=[],fits=[],glass=[],feet=[];
+  const doors=rowDoors(s,W.ground),rooms=[],fits=[],glass=[],lights=[],cases=[],feet=[];
   let tris=0,curves=0;
   const arches=[];
   let area=0,facets=0;
@@ -52,6 +52,15 @@ function inspect(s){
   const box=(m,X,y,Z,W,H,D,c,angle)=>{
     tris+=12;
     const [u,,v]=local([X,y,Z]);
+    if(m==='white'){
+      assert.ok(near(v-D/2,b-.065+.148)&&near(v+D/2,b+.095));
+      assert.ok(W<.15&&H<.386);
+      lights.push([u,y]);
+    }
+    if(m==='metal'&&near(H,.386)){
+      assert.ok(near(v-D/2,b-.065)&&near(D,.148)&&near(W,.15));
+      cases.push([u,y]);
+    }
     assert.ok(Math.min(W,H,D)>0&&near(angle,-s.a));
     assert.ok(Math.abs(u)+W/2<=s.w/2+.001&&v+D/2<=b+.3&&v-D/2>=-b-.13);
     for(const door of doors)if(v+D/2>b-.5&&y<door.base+2.12&&y+H>door.base+.01)
@@ -71,9 +80,16 @@ function inspect(s){
   }
   assert.ok(near(area,reference));
   assert.equal(doors.length,s.n);
+  assert.equal(lights.length,2*s.n);
+  assert.equal(cases.length,lights.length);
   for(const [i,d] of doors.entries()){
     const left=w*i-s.w/2;
     assert.ok(near(d.v*s.side,b-.65)&&d.u>left+.8&&d.u<left+w-.8);
+    for(const side of [-1,1]){
+      const lamp=d.u+side*(s.k==='V'?.77:1.01);
+      assert.ok(cases.some(([u,y])=>near(u,lamp)&&near(y,d.base+1.573)));
+      assert.ok(lights.some(([u,y])=>near(u,lamp)&&near(y,d.base+1.675)));
+    }
     assert.equal(glass.filter(([u,y,v])=>Math.abs(u-d.u)<.5&&near(y,d.base+.33)&&near(v,b-.637)).length,2);
     if(s.k==='V')assert.ok(near(d.u,left+(i%2 ? .87:w-.87)));
     else assert.ok(near(d.u,left+w/2));
