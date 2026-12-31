@@ -6,7 +6,7 @@ import {makeSchoolRoom} from './school-room.js';
 import {walkLevels,stairHeight} from './school-walk.js';
 import {landings} from './school-landings.js';
 import {doorFor} from './school-entries.js';
-import {entries,threshold} from './school-south-plan.js';
+import {entries,threshold,theatreBounds} from './school-south-plan.js';
 
 export const southLayer=5;
 export function southRooms(scene,ground,compact){
@@ -14,7 +14,7 @@ export function southRooms(scene,ground,compact){
   // East dorm has only 9.9 m to its courtyard. Fit the table rows
   // inside the surveyed bay without moving the outer wall or garden.
   for(const [id,x,z,w,lo,hi,ceiling,scale=1] of [
-    ['theatre',348.205,-155.39,6.205,0,14.516,3.996],
+    ['theatre',...theatreBounds],
     ['boarding',entries.boarding.x-2.84,42.5,2.84,-3.24,3.24,3.207],
     ['cafeteria',346+5.9*.8,45,5.9,0,10.44,3.48,.8]
   ]){

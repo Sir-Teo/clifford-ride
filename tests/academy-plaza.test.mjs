@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
+import {Ray,Vector3} from '../lib/three.module.min.js';
+import {adminEntry,threshold} from '../school-south-plan.js';
 import * as W from '../world.js';
 import {clippedLawns} from '../academy-lawn.js';
 import {academyWall,academyLift} from '../academy-site.js';
@@ -190,6 +192,37 @@ test('Administration cheek walls follow the steps and leave a clear approach bet
   }
   assert.ok(solids.some(t=>centre(t)&&t.x>339&&t.x<339.3&&t.w>=steps[0].w-.001));
   assert.ok(!solids.some(t=>t.x>330&&t.x<339&&Math.abs(t.z-z)<1.1));
+});
+
+test('the theatre stays open at the landing and hides the outdoors beyond the room',()=>{
+  const {x,z}=adminEntry,y=threshold(adminEntry,W.ground),b=cells.plain;
+  const faces=[];
+  for(let i=0;i<b.nv;i+=4){
+    if(b.P[i*3]<x-.33||b.P[i*3]>355)continue;
+    faces.push(Array.from({length:4},(_,j)=>new Vector3().fromArray(b.P,3*(i+j))));
+  }
+  function distance(origin,dir){
+    const ray=new Ray(origin,dir.normalize()),hit=new Vector3();
+    let nearest=Infinity;
+    for(const [a,b,c,d] of faces){
+      if(ray.intersectTriangle(a,b,c,true,hit)||ray.intersectTriangle(a,c,d,true,hit))
+        nearest=Math.min(nearest,origin.distanceTo(hit));
+    }
+    return nearest;
+  }
+  for(const dx of [-.315,-.01]){
+    const down=distance(new Vector3(x+dx,y+1,z),new Vector3(0,-1,0));
+    assert.ok(Math.abs(down-1)<.001);
+  }
+  // From the threshold, look toward each of the five room surfaces.
+  const eye=new Vector3(x-.1,y+1.5,z);
+  for(const [dir,expected] of [
+    [[1,0,0],12.51],[[1,1,0],2.496*Math.SQRT2],[[1,-1,0],1.5*Math.SQRT2],
+    [[1,0,-1],2.11*Math.SQRT2],[[.5,0,1],12.406*Math.hypot(.5,1)]
+  ]){
+    const d=distance(eye,new Vector3(...dir));
+    assert.ok(d>expected&&d<expected+.08,[dir,d,expected]);
+  }
 });
 
 test('support collisions and tree trunks leave the dropoff and all pedestrian approaches clear',()=>{

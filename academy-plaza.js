@@ -6,6 +6,7 @@ import {galleryPair,galleryTiles,galleryFittings,lawnArcade} from './academy-gal
 import {upperPortal,upperReception} from './upper-entry.js';
 import {forecourt} from './academy-forecourt.js';
 import {walkAxis} from './academy-drive-grade.js';
+import {theatreBounds} from './school-south-plan.js';
 const X=307.65,Z=-152.45,PI=Math.PI;
 const treeX=20.97,treeNorth=21.24,treeSouth=19.93;
 // The Administration portal sits slightly north of the axis. Shorten
@@ -443,6 +444,22 @@ function administrationStair(W,F,depth,count){
     strip(h,v,h,v-.035,[0,1,0],cap);
     strip(h,v-.035,h,v-.228,[0,1,0],tone);
   }
+  // Spend the buried landing faces on an open liner for views where
+  // the walkable theatre is unloaded. Stay behind its finished surfaces.
+  strip(1.8,-depth+.32,1.8,-depth,[0,1,0],W.lin(stone));
+  const [,z,half,,length,height]=theatreBounds;
+  const section=d=>{
+    const l=z-F.z-.04,r=l+length+.08,h=1.8+height+.04;
+    return [point(l,1.76,d),point(r,1.76,d),point(r,h,d),point(l,h,d)];
+  };
+  const near=section(-depth),far=section(-depth-2*half-.04);
+  const timber=W.lin('#967051'),tile=W.lin('#858982');
+  const normals=[[0,1,0],[0,0,-1],[0,-1,0],[0,0,1]];
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4;
+    B.quad(near[i],near[j],far[j],far[i],normals[i],uv,i?timber:tile,undefined,[.65,.65,.4,.4]);
+  }
+  B.quad(...far,[-1,0,0],uv,timber,undefined,[.36,.36,.58,.58]);
   for(const s of [-1,1]){
     const l=s*1.153,r=s*1.341;
     for(const u of [l,r]){
@@ -697,7 +714,6 @@ function portal(W,id,x,z,nx,nz,depth){
         block(s*.803,1.795,-depth+.175,.066,2.36,.374,'#793c39');
       }
       block(0,4.125,-depth+.175,1.67,.115,.374,'#793c39');
-      block(0,-.066,-depth+.12,2.34,1.866,.4,stone);
       administrationStair(W,F,depth,stairs);
     }else{
       lowerLanding(F,depth,clear);

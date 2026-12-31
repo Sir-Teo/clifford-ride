@@ -4,6 +4,8 @@ const length=Math.hypot(69,.4);
 export const westDorm={x:305.2-.4*(57.4-42.5)/69,z:42.5,nx:69/length,nz:-.4/length,reach:4.18};
 export const eastDorm={x:345.8,z:46,nx:-1,nz:0,reach:3.84};
 export const adminEntry={x:342,z:-153.28};
+// Centre x, front z, half-width, near and far z offsets, ceiling.
+export const theatreBounds=[348.205,-155.39,6.205,0,14.516,3.996];
 export const entries={boarding:westDorm,cafeteria:eastDorm,theatre:adminEntry};
 export const doorsByBlock={765:eastDorm,766:westDorm,5777:adminEntry};
 // A game connection from the pink path through the unbroken bay west
