@@ -51,7 +51,6 @@ export function equPaths(sites,ground,roads){
     index.put(Math.min(x,b[0])-extra,Math.min(z,b[1])-extra,
       Math.max(x,b[0])+extra,Math.max(z,b[1])+extra,walk);
   }
-  const alleys=new Map();
   for(const s of sites){
     if(s.side){
       for(const {u,v,base} of rowDoors(s,ground)){
@@ -75,9 +74,8 @@ export function equPaths(sites,ground,roads){
         const u=(mid-s.x)/Math.cos(s.a);
         const [X,Z]=equPoint(s,u,v);
         add(s,[x,z],[X-side*.67,Z],.81,y);
-        const key=s.tag+'/'+mid.toFixed(2);
-        if(!alleys.has(key)){
-          alleys.set(key,s);
+        // Keep both spurs. Only the west wing lays a shared passage.
+        if(!other||side>0){
           // The east end of 20th and 23rd stops at the back lane.
           // Follow the outside wall before turning towards the road.
           const ends=s.road.map((i,j)=>{

@@ -87,3 +87,22 @@ test('trees and clipped hedges keep the steps, kerbs and parking clear',()=>{
   }
   assert.ok(counts[0]>75&&counts[1]>50&&counts[2]>800,counts.join('/'));
 });
+
+test('adjacent wings share one strip of paving and keep both entrance spurs',()=>{
+  const alleys=paths.walks.filter(w=>!w.n&&!w.road);
+  assert.equal(alleys.length,31);
+  for(const [i,w] of alleys.entries()){
+    const mid=w.point(w.length/2);
+    for(const other of alleys.slice(i+1))
+      assert.ok(seg(...mid,other.a,other.b)[0]>w.half+other.half);
+  }
+  // Opposing door calculations straddle a centimetre rounding boundary.
+  for(const [west,east,x] of [[42,43,359.925],[45,46,482.725]]){
+    const [shared]=alleys.filter(w=>Math.abs(w.a[0]-x)<.1);
+    assert.equal(shared.site,west);
+    for(const site of [west,east]){
+      const spur=paths.walks.find(w=>w.n&&w.site===site&&Math.abs(w.b[0]-x)<1);
+      assert.ok(seg(...spur.b,shared.a,shared.b)[0]<shared.half);
+    }
+  }
+});
