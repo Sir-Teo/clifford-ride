@@ -91,5 +91,5 @@ test('hatch lids, weathered concrete and replacement sheets stay low, with suppo
   assert.equal(hatches.length,71);
   assert.equal(sheets.length,25);
   assert.ok([466,470,474,799].every(id=>sheets.includes(id)));
-  assert.ok(tris<21000);
+  assert.ok(tris<=18432);
 });

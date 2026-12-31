@@ -24,3 +24,11 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 ## Looking down the street
 
 The trees visible between roofs in both overheads form bands of shade along the lanes. The [canopy model](../qinglu-canopy.js) retains street trees, varies their height according to the space beside the nearest wall and adds trunks in the larger openings. The mature crown widths and the positions of individual trunks are estimates. On [十街](https://teozeng.dev/clifford-ride/#lvyi), look for paths that turn slightly near the lane to pass between the shrubs. The [entry notes](luyi-site.md) cover clearances across the district.
+
+## Compact views over the terraces
+
+[Look south across the narrow pair](../index.html?quality=compact#survey/-60.4/-253/180/-19/66/17) and [compare the wider recessed frontage](../index.html?quality=compact#survey/79/-253/180/-12/66/14). The [elevated photograph](https://img13.jiwu.com/xqablum/20/201805/015/158391_m.jpg) shows a short orange tiled slope above the central balconies, leaving the square wings pale. The precise pitch and colour remain estimates. The two halves follow the surveyed footprint, even where the front edges are slightly skewed.
+
+The compact renderer uses the same 136 recessed spans and 212 partial spans as the full model. The [geometry checks](../tests/luyi-compact.test.mjs) compare the partial spans directly against the full mesh, follow the recessed corners and check both slopes against the street direction. The 25 sheet covers and 71 small caps remain in place.
+
+Sharing the coping corners and using the existing roof texture brings compact roof vertices from 11,568 to 11,056. Closing the new slopes increases roof triangles from 6,192 to 8,008. Six 390 × 844 WebKit views held at 259, 255, 206, 325, 61 and 116 draw calls, with 576–1,608 more triangles submitted per view. In full detail the builder omits the covered tops of supports and cap bases, reducing its own triangle count from 19,010 to 18,432. These counts exclude the full renderer's separate wall trim.

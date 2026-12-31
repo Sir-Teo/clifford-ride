@@ -67,24 +67,33 @@ const tint=(c,v)=>c.map(k=>k*v);
 const at=([x,z],h)=>[x,h,z];
 const unit=(a,b)=>{const x=b[0]-a[0],z=b[1]-a[1],r=Math.hypot(x,z);return [x/r,z/r]};
 
-function slab(Q,x,z,w,d,y,Y,c,underSlope=0){
+function slab(Q,x,z,w,d,y,Y,c,underSlope=0,covered=false){
   const h=Y-y,X=x+w,Z=z+d,H=Y-underSlope*d;
   Q.quad([x,y,Z],[X,y,Z],[X,H,Z],[x,H,Z],[0,0,1],uv(w,h),c);
   Q.quad([X,y,z],[x,y,z],[x,Y,z],[X,Y,z],[0,0,-1],uv(w,h),c);
   Q.quad([x,y,z],[x,y,Z],[x,H,Z],[x,Y,z],[-1,0,0],uv(d,h),c);
   Q.quad([X,y,Z],[X,y,z],[X,Y,z],[X,H,Z],[1,0,0],uv(d,h),c);
-  if(!underSlope)Q.quad([x,Y,Z],[X,Y,Z],[X,Y,z],[x,Y,z],up,uv(w,d),c);
+  if(!underSlope&&!covered)Q.quad([x,Y,Z],[X,Y,Z],[X,Y,z],[x,Y,z],up,uv(w,d),c);
 }
 
 // A central sloping hood on the two plans with a straight outer wall.
 // The other two plans use the recessed bay handled in qingluTrim.
-function hood({Q,buf,cx,cz},a,b,y,side){
+function hood({Q,buf,cx,cz,compact,lin},a,b,y,side,recess=false){
   const [ux,uz]=unit(a,b),L=Math.hypot(b[0]-a[0],b[1]-a[1]);
-  const width=L>8?6.78:2.5,first=side*ux>0?L-width:0,last=first+width;
+  const width=recess?L:L>8?6.78:2.5,first=side*ux>0?L-width:0,last=first+width;
   const P=(s,h,d)=>[a[0]+ux*s-uz*d,y+h,a[1]+uz*s+ux*d];
   const slope=Math.hypot(1.1,.665);
-  buf('tile',cx,cz).quad(P(first,-.035,.1),P(last,-.035,.1),P(last,.63,-1),P(first,.63,-1),
-    [-uz*.665/slope,1.1/slope,ux*.665/slope],uv(width/2.18,.68),[.41,.38,.37]);
+  const k=Q.nv,sheet=compact?Q:buf('tile',cx,cz);
+  sheet.quad(P(first,-.035,.1),P(last,-.035,.1),P(last,.63,-1),P(first,.63,-1),
+    [-uz*.665/slope,1.1/slope,ux*.665/slope],uv(width/2.18,.68),compact?lin('#d77955'):[.41,.38,.37]);
+  if(compact){
+    // Use the plaster texel behind the tile. Close both ends with the
+    // existing corners, insetting the feet to separate opposing cheeks.
+    Q.quad(P(last-.016,0,-1),P(first+.016,0,-1),P(first,.63,-1),P(last,.63,-1),
+      [uz,0,-ux],[[.15,.15],[.15,.15],[.15,.15],[.15,.15]],pale);
+    Q.tri(k,k+6,k+5,k+1,k+4,k+7);
+    return;
+  }
   Q.quad(P(last,0,-1),P(first,0,-1),P(first,.63,-1),P(last,.63,-1),
     [uz,0,-ux],uv(width/3,.22),edge);
   for(const sign of [-1,1]){
@@ -139,7 +148,7 @@ function shade(Q,p,y,south,c,hatchSide,compact){
     slab(Q,l+.08,t-.07,r-l-.16,.14,tie,h(t-.07),iron,slope);
     const bays=Math.ceil((r-l)/3.65);
     for(let i=0;i<=bays;i++)
-      slab(Q,l+.14+i*(r-l-.38)/bays,t-.05,.1,.1,y,tie,edge);
+      slab(Q,l+.14+i*(r-l-.38)/bays,t-.05,.1,.1,y,tie,edge,0,true);
   }
 }
 
@@ -168,7 +177,16 @@ export function lvyiRoof(detail){
     const det=u*t-s*w;
     return [x-(d*s-e*u)/det,z-(d*t-e*w)/det];
   });
-  const Y=y+.118;
+  const Y=y+.118,rim=compact?[]:null;
+  // Reuse both mitre vertices. No strip reaches the point where the
+  // clay meets the centre seam, so leave those corners out entirely.
+  function corner(i){
+    if(rim[i]!==undefined)return rim[i];
+    const k=Q.nv;
+    for(const [x,z] of [p[i],inner[i]])Q.v(x,y+.018,z,0,1,0,.15,.15,...pale);
+    rim[i]=k;
+    return k;
+  }
   for(let i=0;i<n;i++){
     const j=(i+1)%n,a=p[i],b=p[j],A=inner[i],B=inner[j],[u,w]=dirs[i];
     const L=Math.hypot(b[0]-a[0],b[1]-a[1]);
@@ -179,22 +197,26 @@ export function lvyiRoof(detail){
           slab(Q,x-.62,z-.62,1.24,1.24,y,y+.31,pale);
           continue;
         }
-        slab(Q,x-.55,z-.56,1.1,1.12,y,y+.24,edge);
+        slab(Q,x-.55,z-.56,1.1,1.12,y,y+.24,edge,0,true);
         slab(Q,x-.65,z-.65,1.3,1.3,y+.24,y+.34,pale);
       }
       continue;
     }
+    const partial=n===6&&site.span<12&&L>6&&u*(south?1:-1)>.95;
     if(compact){
-      // One pale strip follows the recessed outline. The low inner
-      // and outer verticals are below a pixel at typical street range.
-      Q.quad(at(a,y+.018),at(b,y+.018),at(B,y+.018),at(A,y+.018),up,uv(.15,.15),pale);
+      // The full renderer supplies recessed tiles with the elevation.
+      // In compact mode the tile replaces the coping across that recess.
+      const recess=lvyiEave(p,i);
+      if(recess||partial)hood(detail,a,b,y,side,recess);
+      if(recess)continue;
+      const l=corner(i),r=corner(j);
+      Q.tri(l,r,r+1,l,r+1,l+1);
       continue;
     }
     Q.quad(at(a,y),at(b,y),at(b,Y),at(a,Y),[-w,0,u],uv(L/3,.05),edge);
     Q.quad(at(B,y),at(A,y),at(A,Y),at(B,Y),[w,0,-u],uv(L/3,.05),edge);
     Q.quad(at(a,Y),at(b,Y),at(B,Y),at(A,Y),up,uv(L/3,.08),pale);
-    if(p.length===6&&site.span<12&&L>6&&u*(south?1:-1)>.95)
-      hood(detail,a,b,y,side);
+    if(partial)hood(detail,a,b,y,side);
   }
   if(shades.has(bi))shade(Q,p,y,south,lin(shades.get(bi)),caps.has(mate)?side:0,compact);
   return true;
