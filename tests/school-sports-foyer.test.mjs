@@ -22,7 +22,21 @@ for(const compact of [true,false])test('Recreation Center kit and five clear rou
     assert.ok(sheets.some(image=>image.width===640&&image.height===608));
     for(const word of ['COUGARS','26','08','BADMINTON'])assert.ok(words.includes(word),word);
     const count=meshes.reduce((n,m)=>n+m.geometry.index.count/3,0);
-    assert.ok(count<5400,String(count));
+    assert.ok(count<4700,String(count));
+    // Sight through each neckline from both directions. The shoulder
+    // straps sit below the hanger, and each hem folds out at the centre.
+    for(let i=0;i<5;i++){
+      const y=.96+i%2*.036,z=-5.386-.078*i;
+      for(const side of [-1,1]){
+        const hit=(x,h)=>new Raycaster(new Vector3(-1.87+x,y+h,z+side*.038),
+          new Vector3(0,0,-side),0,.07).intersectObjects(meshes,false)[0]?.point.z;
+        assert.equal(hit(0,.588),undefined);
+        for(const s of [-1,1]){
+          assert.ok(Math.abs(hit(s*.11,.588)-z)<.004);
+          assert.ok(hit(0,.035)-hit(s*.17,.035)>.025);
+        }
+      }
+    }
     // The ball rests in the middle pan. Check both outer seats from
     // above so that a flipped or missing triangle cannot expose the rail.
     const height=z=>new Raycaster(new Vector3(1.994,1,z),new Vector3(0,-1,0),0,.6)

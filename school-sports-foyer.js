@@ -47,16 +47,13 @@ function kit(g){
 
 // Two folds meet at the V neck. Taper the side seams towards the
 // hangers and leave an opening between each strap and the rail.
-function singlet(W,i,z){
-  const cloth=W.buf('bulletin');
-  const point=([u,v])=>[-1.832-.055*Math.abs(u),.889+v*.686,z-u*.43];
-  const paint=([u,v])=>[(544+64*i+60*u)/640,(2+124*v)/608];
+function singlet(draw){
   for(const s of [-1,1]){
     const row=[[0,.51],[.67,.476],[.83,.341],[1,.374]];
     for(let j=1;j<row.length;j++){
       const [y,a]=row[j-1],[h,b]=row[j];
       const q=[[0,y],[a*s,y],[b*s,h],[j===3?.142*s:0,h]];
-      cloth.quad(...q.map(point),[1,0,0],q.map(paint),[1,1,1],undefined,[1,.77,.77,1]);
+      draw(q);
     }
   }
 }
@@ -146,15 +143,24 @@ export function sportsFoyer(W,extra){
     const v=z+.434-.49*i;
     metal(-1.87,1.61,v,.02,.132,.019,silver);
     for(const s of [-1,1])plain(-1.87,1.565,v+.105*s,.022,.025,.23,navy,0,s*.337);
-    singlet(W,i,v);
+    const cloth=W.buf('bulletin');
+    const point=([u,h])=>[-1.832-.055*Math.abs(u),.889+h*.686,v-u*.43];
+    const paint=([u,v])=>[(544+64*i+60*u)/640,(2+124*v)/608];
+    singlet(q=>cloth.quad(...q.map(point),[1,0,0],q.map(paint),[1,1,1],undefined,[1,.77,.77,1]));
   }
   const bibs=['#d64831','#ffe436','#aecc2f','#3e9744','#246d42'];
   for(const [i,c] of bibs.entries()){
     const v=z-.356-.078*i,y=.96+i%2*.036;
     metal(-1.87,y+.612,v,.018,.154,.018,silver);
     metal(-1.87,y+.604,v,.308,.014,.013,navy);
-    plain(-1.87,y,v,.386,.508,.025,c,-.061);
-    for(const s of [-1,1])plain(-1.87+.11*s,y+.505,v,.071,.114,.027,c,-.061);
+    // The stacked bibs hang across the rail. Each fold is visible
+    // from the entrance and from the court hallway on the way back.
+    const cloth=W.buf('plain'),colour=W.lin(c);
+    const point=([u,h])=>[-1.87+u*.38,y+.619*h,v+.025*(1-h)*(1-3*Math.abs(u))];
+    singlet(q=>{
+      const p=q.map(point);
+      for(const s of [-1,1])cloth.quad(...p,[0,0,s],q,colour,undefined,[1,.74,.74,1]);
+    });
   }
 
   // Three connected lime seats with a gap between back and seat.
