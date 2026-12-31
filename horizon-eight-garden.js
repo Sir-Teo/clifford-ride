@@ -15,20 +15,23 @@ function walk({ground,buf}){
   // Split the paving at each crossband. The diamond bond turns with
   // the bend and narrow darker stones frame both edges.
   const stops=[2.256,4.5,...bars.flatMap(d=>[d,d+.164]),depth];
+  const row=d=>cols.map(u=>pos(u,d));
+  const foot=([x,y,z])=>[x,y-.52,z];
+  let prev=row(stops[0]);
   for(let k=1;k<stops.length;k++){
     const start=stops[k-1],end=stops[k],n=Math.ceil((end-start)/(start<26?1.22:.746));
     for(let j=0;j<n;j++){
-      const d=start+(end-start)*j/n,D=start+(end-start)*(j+1)/n;
+      const d=start+(end-start)*j/n,D=start+(end-start)*(j+1)/n,next=row(D);
       for(let i=1;i<cols.length;i++){
         const a=cols[i-1],b=cols[i],q=[[a,d],[b,d],[b,D],[a,D]];
         const h=bars.includes(start)||i===1||i===6?line:[.69,.603,.54];
-        tile.quad(...q.map(([u,r])=>pos(u,r)),up,q.map(([u,r])=>[(u+r)*.297,(r-u)*.297]),h);
+        tile.quad(prev[i-1],prev[i],next[i],next[i-1],up,q.map(([u,r])=>[(u+r)*.297,(r-u)*.297]),h);
       }
-      for(const u of [-half,half]){
-        const a=pos(u,d),b=pos(u,D),s=Math.sign(u),l=Math.hypot(a[0]-b[0],a[2]-b[2]);
-        rim.quad(a,b,pos(u,D,-.52),pos(u,d,-.52),
-          [s*(a[2]-b[2])/l,0,s*(b[0]-a[0])/l],uv,line);
+      for(const [a,b] of [[prev[0],next[0]],[next[6],prev[6]]]){
+        const l=Math.hypot(a[0]-b[0],a[2]-b[2]);
+        rim.quad(a,b,foot(b),foot(a),[(b[2]-a[2])/l,0,(a[0]-b[0])/l],uv,line);
       }
+      prev=next;
     }
   }
   // Panel outlines just in front of the posts.
@@ -79,7 +82,7 @@ function corners({ground,buf}){
 }
 
 // Red riser beside the wall and low planting round the inside turn.
-function plants({box,ground,cyl,solid,walls,beam,V}){
+function plants({box,ground,cyl,solid,walls,beam,V,buf}){
   const bed=[];
   const tree=(p,k,s,c)=>{
     const [x,z]=p;
@@ -108,12 +111,31 @@ function plants({box,ground,cyl,solid,walls,beam,V}){
   cyl('metal',x,h+1.12,z,.063,.097,'#903126',8);
   box('metal',x,h+1.102,z,.263,.073,.073,'#ab4137',.826);
   solid(x,z,.104,.104);
-  for(let j=0;j<16;j++){
-    const a=23.88+j*1.099,[u,v]=trail(4.147,a),[U,V]=trail(4.147,a+1.099);
-    const X=(u+U)/2,Z=(v+V)/2;
-    box('hedge',X,ground(X,Z)-.148,Z,Math.hypot(U-u,V-v)+.092,1.101,.717,
-      [.765,.845,.587],Math.atan2(v-V,U-u));
-    walls.push([u,v,U,V]);
+  // One clipped crown follows the bend. Share each cross section so
+  // adjacent lengths meet without exposing box ends on the downhill side.
+  const centres=Array.from({length:17},(_,i)=>trail(4.147,23.88+i*1.099));
+  const hedge=buf('hedge',...centres[0]),tint=[.765,.845,.587];
+  const side=(a,b,s=0,t=.717)=>{
+    const x=b[0]-a[0],z=b[2]-a[2],l=Math.hypot(x,z);
+    const low=([x,y,z])=>[x,y-1.101,z];
+    hedge.quad(low(a),low(b),b,a,[-z/l,0,x/l],
+      [[s,0],[t,0],[t,1],[s,1]],tint,undefined,[.58,.58,1,1]);
+  };
+  let last;
+  for(const [i,[x,z]] of centres.entries()){
+    const [a,b]=centres[Math.max(0,i-1)],[c,d]=centres[Math.min(16,i+1)];
+    const k=.3585/Math.hypot(c-a,d-b),h=ground(x,z)+.953;
+    const l=[x+(d-b)*k,h,z-(c-a)*k],r=[2*x-l[0],h,2*z-l[2]];
+    if(!i)side(l,r);
+    else{
+      const [L,R]=last;
+      walls.push([...centres[i-1],x,z]);
+      side(l,L,i,i-1);
+      side(R,r,i-1,i);
+      hedge.quad(L,R,r,l,up,[[0,i-1],[.717,i-1],[.717,i],[0,i]],tint);
+    }
+    if(i===16)side(r,l);
+    last=[l,r];
   }
   return bed;
 }

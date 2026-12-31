@@ -1,0 +1,9 @@
+# 天湖居 8座 · Hedge at the garden bend
+
+[Look down the path](../index.html#survey/1406.77/413.09/329/-9/72/1.77) after the [five posts](horizon-eight-path.md). Baidu’s 2 May 2017 [view back from 241](https://mapsv0.bdimg.com/?qt=pdata&pos=3_9&z=5&sid=09004800121705021700222499B&from=PC) shows the clipped hedge on the right following the path into shade. The [lower panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800121705021700222499B&from=PC) connects it to the crossbands at the approach. Compare the [adjacent view](https://map.baidu.com/@12618075.25,2610884.23,19z#panoid=09004800121705021700242519B&panotype=street&heading=343) for the near wall and garden edge. The distance around the bend, 72 cm hedge width and 95 cm height are estimates. The route still ends where the photographs lose sight of the path.
+
+The game terrain drops 43 cm along the hedge. The [garden mesh](../horizon-eight-garden.js) now joins the crown across all 16 collision segments so no overlapping ends show through as the ground falls. The pavement reuses adjacent rows without changing the height function, tile joints or post positions. The [geometry check](../tests/horizon-eight-garden.test.mjs) verifies continuity, winding and collision coordinates. The existing [path checks](../tests/horizon-eight-path.test.mjs) sample the four gaps between posts.
+
+For the garden alone the change reduces triangles from 1,408 to 1,316 and terrain queries from 1,859 to 692 during construction. The module grows 394 bytes at gzip level 9 and uses the same hedge and paving materials.
+
+The [79.27 m walk](../tests/horizon-eight-garden-walk.cjs) goes through the gap to the right of the centre post, follows the bend and returns through the same gap. The largest change in a single tick was 1.37 cm in both full Chromium and compact touch WebKit.
