@@ -38,3 +38,11 @@ SELECT='^19$' QUALITY=full node tools/estate-rides.cjs
 ```
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
+## Main house opposite 12座
+
+The [west doors](https://mapsv0.bdimg.com/?qt=pdata&pos=3_6&z=5&sid=09004800121705021553062809B&from=PC) show louvres immediately below the stone lintel and small square tiles around the upper windows. The [adjacent corner view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800121705021553036499B&from=PC) shows the same courses continuing around the tiled band above the stone piers.
+
+[Look up beside the first door](../index.html#survey/721.12/882.5/105/29/60/1.68). Both door grilles now reach the lintel. Their blade counts and the 62.5 mm ceramic repeat are estimates. The existing eight-tile sheet follows a common height datum around the corner. Each pier spans the full space between openings, including the narrower strips beside the doors.
+
+Combining eight pairs of stone boxes offsets the added blades. The main house saves 56 triangles in compact and 44 in full. The same pier construction saves 72 triangles on the related northern house. The standalone minified module adds 128 bytes gzipped. Desktop Chromium and touch WebKit followed the west wall around the parked scooter to the north return and back, 24.14 m in both runs. The thresholds, collision lines and pavement remain unchanged.

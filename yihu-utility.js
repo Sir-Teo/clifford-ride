@@ -9,6 +9,7 @@ export function serviceHouse(W,roof,index,compact){
   const [[a,b],,[A,B]]=p,x=(a+A)/2,z=(b+B)/2;
   const len=i=>Math.hypot(p[(i+1)%4][0]-p[i][0],p[(i+1)%4][1]-p[i][1]);
   const yaw=Math.atan2(b-p[3][1],p[3][0]-a),belt=top-4.08;
+  const sheet=index===1&&W.buf('schoolTile',x,z),start=sheet.nv;
   W.tops.push(roof);
   W.box('schoolTile',x,lo,z,len(3)-.359,top-lo-.34,len(0)-.359,tile,yaw);
   W.box('plain',x,top-.395,z,len(3)-.14,.085,len(0)-.14,'#989584',yaw);
@@ -45,7 +46,10 @@ export function serviceHouse(W,roof,index,compact){
       box(s,level-.395,.111,w+.169,.405,.579,'#bdb7a7','plain');
       metal(s,level,-.141,w,h,.056,white?'#e3e0d9':'#777367');
       if(!white){
-        for(const y of [level+.061,level+h*.635])vent(s,y,w-.094,.338*h,-.093,pair);
+        vent(s,level+.061,w-.094,.338*h,-.093,pair);
+        // The grille above each main door continues to the stone lintel.
+        const y=level+h*.635;
+        vent(s,y,w-.094,index===1?belt-.465-.036-y:.338*h,-.093,pair);
       }
       if(pair)metal(s,level,-.058,.037,h,.051,white?'#a8a196':dark);
       const latch=s+(pair?0:.357*w);
@@ -72,12 +76,17 @@ export function serviceHouse(W,roof,index,compact){
       // Six west bays with two double doors. The four north bays all
       // contain paired vents. Both elevations return around the corner.
       const n=index===3?(i===0?5:3):i===0?6:4,w=L/n;
+      let edge=0;
       for(let j=0;j<n;j++){
         const opening=index===3?j===1:i===0&&(j===1||j===4);
         const s=(j+.5)*w,width=opening?1.888:1.765;
         const [x,,z]=at(s,0,.17),y=W.ground(x,z);
         stone(s,belt-.465,width,.465);
-        for(const sign of [-1,1])stone(s+sign*(w+width)/4,lo,(w-width)/2,height);
+        // Carry one stone pier between adjacent openings, including
+        // the wider door bays. The narrow tiled strip stays in front.
+        const left=s-width/2;
+        stone((edge+left)/2,lo,left-edge,height);
+        edge=s+width/2;
         if(opening)door(s,width-.062);
         else{
           vent(s,y+.479,.938,.935);
@@ -98,6 +107,7 @@ export function serviceHouse(W,roof,index,compact){
           box(s-w/2,belt+.317,-.065,1.18,top-belt-.683,.157);
         }
       }
+      stone((edge+L)/2,lo,L-edge,height);
     }else if(index===0&&i===0){
       // The downhill west face has a solid white pair, a tall grille,
       // and a narrow service leaf with its own tiled visor.
@@ -124,6 +134,13 @@ export function serviceHouse(W,roof,index,compact){
       }
       for(const q of [L*.23,L*.69])upper(q,1.104);
     }
+  }
+  // The main house is axis-aligned. Anchor its eight-tile repeats at
+  // the corner and belt so the narrow pilasters share the wall courses.
+  if(sheet.U)for(let j=start;j<sheet.nv;j++){
+    const i=3*j,X=sheet.P[i]-a,Z=sheet.P[i+2]-b;
+    sheet.U[2*j]=2*(sheet.N[4*j]?Z:X);
+    sheet.U[2*j+1]=2*(sheet.N[4*j+1]?Z:sheet.P[i+1]-belt);
   }
 }
 export function yihuUtility(W,compact){

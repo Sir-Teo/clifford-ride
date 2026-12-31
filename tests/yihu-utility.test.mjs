@@ -7,7 +7,7 @@ import {roadIndex,blocksTravelLane,segmentDistance} from '../navigation.js';
 import {mapFootprints} from '../ride-charts.js';
 import {obstructedParking} from '../parking-clearance.js';
 import {utilityRings,utilityRoofs,utilityPlan,utilityClear,utilityLift,utilityCut,yardPoint} from '../yihu-utility-plan.js';
-import {yihuUtility} from '../yihu-utility.js';
+import {serviceHouse,yihuUtility} from '../yihu-utility.js';
 
 W.setData(raw);W.prepRoads();
 const {D,roads,ground}=W,estate=W.pts(raw.estate[0]),{roadH}=roadIndex(roads);
@@ -122,4 +122,31 @@ for(const compact of [true,false])test('stone reveals, inclined louvres, yard fi
       assert.ok(!occupied(X,Z));clear(X,Z,.02);
     }
   }
+});
+
+test('the main west and north piers share fine tile courses across their returns',async()=>{
+  const {compactSite}=await import('../landmarks.js');
+  const site=compactSite({add(){}}),roof=utilityRoofs(ground)[1],belt=roof.top-4.08;
+  const tile=site.buf('schoolTile',725.55,879.18),piers=[],grilles=[];
+  const prior=tile.v(720,12,875,1,0,0,.125,.25,1,1,1);
+  serviceHouse({...site,tops:[],walls:[],ball(){},box(m,x,y,z,w,h,d,c,a){
+    if(m==='shoreStone'&&y===roof.lo&&w<2)piers.push(w);
+    if(m==='metal'&&c==='#403d38'&&w>1.8&&h>1.5)grilles.push(y+h);
+    if(m==='schoolTile')site.box(m,x,y,z,w,h,d,c,a);
+  }},roof,1,true);
+  assert.equal(grilles.length,2);
+  assert.ok(grilles.every(y=>Math.abs(y-belt+.465)<1e-6));
+  assert.equal(piers.length,7+5);
+  assert.ok(Math.abs(piers.reduce((a,b)=>a+b,0)+8*1.765+2*1.888-31)<1e-6);
+  assert.deepEqual(Array.from(tile.U.slice(prior*2,prior*2+2)),[.125,.25]);
+  let faces=0;
+  for(let j=prior+1;j<tile.nv;j+=4){
+    if(tile.N[j*4+1])continue;
+    const [x,y,z,X,,Z]=tile.P.subarray(j*3,j*3+6);
+    assert.ok(Math.abs(tile.U[j*2+1]/2+belt-y)<.00001);
+    const repeat=Math.abs(tile.U[j*2]-tile.U[j*2+2]);
+    assert.ok(Math.abs(Math.hypot(X-x,Z-z)-repeat*8*.0625)<.00001);
+    faces++;
+  }
+  assert.ok(faces>100);
 });
