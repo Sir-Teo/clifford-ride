@@ -24,32 +24,39 @@ export function endScreens({box,fits,buf,lin},{n,north,south},edge){
     const t=d*(j/10-.5);
     box('metal',x-.024,y,z+t,.046,h+t*.142+.026,.042,trim);
   }
-  // The two photographed leaf outlines on 20 are flat strips welded
-  // onto the front of the grille. Keep them in its existing metal batch.
-  if(n===20){
-    const b=buf('metal',x,z),c=lin(trim),uv=[[0,0],[1,0],[1,1],[0,1]];
-    const point=(u,v)=>[x+.005,y+v,z+u];
-    for(const mid of [-.32,.64])for(const side of [-1,1]){
-      const p=(u,v)=>point(mid+side*u,v);
-      for(const [u,v,U,V] of [[0,.26,.092,.397],[.092,.397,.085,.497],
-        [.085,.497,0,.615],[0,.26,.122,.337],[.122,.337,.32,.35]]){
-        const a=side*(V-v),q=side*(u-U),r=.016/Math.hypot(a,q);
-        b.quad(p(u-a*r,v-q*r),p(U-a*r,V-q*r),p(U+a*r,V+q*r),p(u+a*r,v+q*r),
-          [1,0,0],uv,c);
-      }
-    }
-    // Dark recess beneath the pale infill at the southern end.
-    const recess=(u,v)=>[x-.073,y+v,z+u];
-    b.quad(recess(1.58,.105),recess(.69,.105),recess(.69,.422),recess(1.58,.422),
-      [1,0,0],uv,lin('#454843'));
-  }
   if(open){
     box('metal',x-.056,y+.676,z,.052,.04,d,trim);
     for(const Z of [z-.55,z+.55]){
       box('plain',x-.49,y,Z,.66,.106,1.052,pale);
       fits.push([3,x-.728,y+.456,Z,Math.PI/2,1,1,[.72,.73,.7]]);
     }
-  }else{
-    box('metal',x-.132,y-.247,z,.055,h+.247,d,n===18?'#494345':'#a0aaa0',0,-.142);
+    return;
+  }
+  // Only the top follows the roof. The sill meets the level wall cap.
+  const b=buf('metal',x,z),c=lin(trim),uv=[[0,0],[1,0],[1,1],[0,1]];
+  const p=(u,v,w=-.105)=>[x+w,y+v,z+u];
+  const top=u=>p(u,h+.026+u*.142);
+  const front=[1,0,0],infill=lin(n===18?'#494345':'#a0aaa0');
+  const a=n===20?.69:d/2,r=d/2;
+  b.quad(p(a,0),p(-r,0),top(-r),top(a),front,uv,infill);
+  // The two photographed leaf outlines on 20 are flat strips welded
+  // onto the front of the grille. Keep them in its existing metal batch.
+  if(n===20){
+    for(const mid of [-.32,.64])for(const side of [-1,1]){
+      const leaf=(u,v)=>p(mid+side*u,v,.005);
+      for(const [u,v,U,V] of [[0,.26,.092,.397],[.092,.397,.085,.497],
+        [.085,.497,0,.615],[0,.26,.122,.337],[.122,.337,.32,.35]]){
+        const a=side*(V-v),q=side*(u-U),r=.016/Math.hypot(a,q);
+        b.quad(leaf(u-a*r,v-q*r),leaf(U-a*r,V-q*r),leaf(U+a*r,V+q*r),leaf(u+a*r,v+q*r),
+          [1,0,0],uv,c);
+      }
+    }
+    // The southern opening sits behind the panel, under a short return.
+    const t=.422,w=-.209;
+    b.quad(p(r,t),p(a,t),top(a),top(r),front,uv,infill);
+    b.quad(p(r,t,w),p(a,t,w),p(a,t),p(r,t),[0,-1,0],uv,c);
+    b.quad(p(a,0,w),p(a,0),p(a,t),p(a,t,w),[0,0,1],uv,c);
+    b.quad(p(r,0,w),p(a,0,w),p(a,t,w),p(r,t,w),front,uv,lin('#454843'));
+    b.quad(p(r,.682,.005),p(-r,.682,.005),p(-r,.718,.005),p(r,.718,.005),front,uv,c);
   }
 }

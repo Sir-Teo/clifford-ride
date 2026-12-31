@@ -1,0 +1,7 @@
+# Sloping C区 screens beside 福华路
+
+[Look west at strip 20](../index.html#survey/601/235.17/270/22/32/1.76). The 2 May 2017 [south camera](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800121705021547499169B&from=PC) shows a horizontal rail above two leaf outlines. The dark rectangle below the pale sheet sits at the southern end, left in this view. The [opposite angle](https://mapsv0.bdimg.com/?qt=pdata&pos=3_14&z=5&sid=09004800121705021547485659B&from=PC) confirms the contrast. Compare the [two exposed fans on 19](https://mapsv0.bdimg.com/?qt=pdata&pos=3_1&z=5&sid=09004800121705021547433599B&from=PC) and the [darker panel on 18](https://mapsv0.bdimg.com/?qt=pdata&pos=3_14&z=5&sid=09004800121705021547352979B&from=PC).
+
+The tilted rectangular sheets on 18 and 20 produced uneven lower edges and left part of the opening uncovered. Both now follow the level sill below and the sloping roof above. The dark rectangle on 20 is interpreted as a shallow recess. The 10.4 cm setback and rail dimensions are estimates. The [geometry checks](../tests/cqu-end-screens.test.mjs) cover the ends of the panels, the recess, ornaments and open fan bay.
+
+The two replacements together save 12 triangles. The linked view held at 92 draw calls on full Chromium and 51 on compact WebKit. The minified module grew by 101 gzip bytes. Neither the [footway](fuhua-courts.md) nor collision boundaries changed. On the outer pavement at X 597.48, both profiles covered Z 136 to 252.1 and back in 232.2 m with a 10.5 cm maximum step.
