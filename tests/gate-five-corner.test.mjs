@@ -10,7 +10,7 @@ W.setData(data);
 W.prepRoads();
 for(const compact of [true,false])test('Gate 5 corner from the zebra to the wicket, compact='+compact,()=>{
   const ground=W.ground,solids=[],wheels=[],flags=[],bridge=[],noop=()=>{};
-  const lenses=[],guards=[],grille=[];
+  const lenses=[],guards=[],grille=[],notice=[],backs=[];
   const site={...W,compact,box:noop,cyl:noop,ball:noop,sign:noop,fence:noop,
     beam(m,a,b,w,h){
       if(a.x===253.2&&b.x===a.x&&Math.abs(a.z+303.24)<.75)grille.push({a,b,h});
@@ -18,6 +18,7 @@ for(const compact of [true,false])test('Gate 5 corner from the zebra to the wick
     at:(...p)=>p,V:(...p)=>new Vector3(...p),solid:(...p)=>solids.push(p),
     put:(m,g,p,c,trim)=>{
       if(g.parameters.radiusTop===.096)wheels.push(p);
+      if(g.parameters.radiusTop===.106&&p[0]>252.9&&p[0]<253)backs.push(g);
       if(m!=='gateOpal'&&g.type!=='TorusGeometry')return;
       const [x,y,z,ry,rx,rz,s]=p,rot=new Euler(rx,ry,rz,'YXZ');
       const bounds=new Box3(),a=new Vector3(),scale=new Vector3(...s);
@@ -32,7 +33,8 @@ for(const compact of [true,false])test('Gate 5 corner from the zebra to the wick
       }
     },
     mats:{wicketPaving:{},white:{},gateOpal:{},vergeSprays:{}},cv:noop,tx:noop,
-    buf:m=>({quad(a,b,c,d,n){
+    buf:(m,x,z)=>({quad(a,b,c,d,n){
+      if(m==='white'&&x===253.2&&z===-304.21&&a[0]<x-.22)notice.push([a,b,c,d,n]);
       if(m==='wicketPaving'&&[a,b,c,d].some(q=>q[2]>-302.5))flags.push(a,b,c,d);
       if(m==='pave'&&n[1]===1&&a[0]===245.46)bridge.push(a,b,c,d);
     }})};
@@ -52,6 +54,18 @@ for(const compact of [true,false])test('Gate 5 corner from the zebra to the wick
     }
     assert.equal(corners,4);
     assert.equal(edges,4);
+  }
+  assert.equal(backs.length,3);
+  assert.ok(backs.every(g=>g.index.count/3<=64));
+  const [[lo,,hi],...rows]=notice;
+  assert.ok(rows.length>3&&rows.length<=10);
+  assert.ok(hi[1]<ground(253.2,-304.21)+.148+1.773-.348/2,'below the number');
+  for(const [a,b,c,d,n] of rows){
+    assert.deepEqual(n,[-1,0,0]);
+    for(const [x,y,z] of [a,b,c,d]){
+      assert.ok(x<lo[0]&&x>=253.2-.225,'in front of the panel, within the post');
+      assert.ok(y>lo[1]&&y<hi[1]&&z>lo[2]&&z<hi[2]);
+    }
   }
   assert.equal(lenses.length,3);
   for(const lens of lenses){

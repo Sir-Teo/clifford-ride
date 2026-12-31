@@ -58,7 +58,7 @@ function bulkhead(W,x,y,z,lens,guard){
     m.emissive.setHex(0xffedbf);m.emissiveIntensity=0;
     night.push([m,1.69]);
   }
-  put('metal',new CylinderGeometry(.106,.106,.04,20),at(x-.017,y,z,Math.PI/2,Math.PI/2),iron);
+  put('metal',new CylinderGeometry(.106,.106,.04,16),at(x-.017,y,z,Math.PI/2,Math.PI/2),iron);
   const half=Math.PI/2;
   // Rotate the hemisphere's pole towards 学院路. The mounting plate
   // hides the back. Two horizontal wires cross the central upright in
@@ -99,8 +99,19 @@ function pier(W,x,z,numbered,lens,guard){
       undefined,j<2?[.57,.57,.83,.83]:undefined);
   }
   bulkhead(W,x-.22,y+2.046,z,lens,guard);
-  if(numbered)W.sign('',x-.225,y+1.773,z,-Math.PI/2,.348,.348,
-    {streetPlate:true,pixelsPerMetre:376,glow:.145,draw:blueFive});
+  if(numbered){
+    W.sign('',x-.225,y+1.773,z,-Math.PI/2,.348,.348,
+      {streetPlate:true,pixelsPerMetre:376,glow:.145,draw:blueFive});
+    // The pale rectangle below ⑤ has faint rows but no legible wording.
+    // Keep the ink on the pier face, inside its original collision outline.
+    const strip=(h,H,w,d,c)=>{
+      const p=(v,t)=>[x-d,y+h+t,z+v];
+      B.quad(p(-w,0),p(w,0),p(w,H),p(-w,H),[-1,0,0],uv,c);
+    };
+    strip(1.104,.47,.169,.2225,W.lin('#ebdcd2'));
+    const ink=W.lin('#c9b7ad');
+    for(let j=0;j<9;j++)strip(1.15+j*.045,j===8?.012:.006,j===8?.092:.14-j%3*.012,.2245,ink);
+  }
   W.solid(x,z,.45,.45);
 }
 
