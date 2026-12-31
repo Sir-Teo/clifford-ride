@@ -213,7 +213,7 @@ function elevation(W,t,faces){
     }
     block(0,2.32,.228,6.19,.084,.39,white,'metal');
     block(0,.088,.11,2.08,.009,.24,silver,'metal');
-    block(0,3.03,1.06,37.32,.24,2.21,shade);
+    block(0,3.03,1.13,37.32,1.67,2.34,white);
     // BV1w4411K7jb 03:35.59. Two rows of three-strip fittings.
     // Each pair shares a single baked light at its midpoint.
     for(const u of [-2.72,2.72]){
@@ -228,9 +228,9 @@ function elevation(W,t,faces){
       const [X,Y,Z]=P(u,3,1.19);
       W.canopyLamps?.push({x:X,z:Z,h:Y-W.ground(X,Z)});
     }
-    block(0,3.25,1.07,37.32,1.36,2.23,white);
-    block(0,4.59,1.08,37.49,.15,2.36,shade);
-    block(0,3.12,1.14,12.08,1.61,2.33,white);
+    // CIS showcase 00:03.21, graduation 03:36. The two returns stand
+    // proud of the sign. Both courses stop against their inner faces.
+    for(const y of [3.04,3.49])block(0,y,2.37,8.84,.128,.16,white);
     // Two sloping halves of the gable and separate cap flashing.
     for(const side of [-1,1]){
       const a=side<0?-6.04:0,b=a+6.04;
@@ -243,16 +243,18 @@ function elevation(W,t,faces){
       face.quad(P(a,line(a)+.13,2.36),P(b,line(b)+.13,2.36),
         P(b,line(b)+.13,1.94),P(a,line(a)+.13,1.94),[side*.25*c,.97,-side*.25*s],uv,W.lin(shade));
       // Square raised diamonds to either side of the bilingual pediment.
+      block(side*11.54,3.035,2.43,14.24,1.58,.32,white);
+      block(side*11.57,4.615,2.448,14.36,.15,.414,shade);
       const u=side*7.2;
       for(let i=0;i<4;i++){
         const corners=[[-.54,-.54],[.54,-.54],[.54,.54],[-.54,.54]];
         const k=face.nv;
-        for(const [v,h,d] of [[...corners[i],2.19],[...corners[(i+1)%4],2.19],[0,0,2.57]])
+        for(const [v,h,d] of [[...corners[i],2.58],[...corners[(i+1)%4],2.58],[0,0,2.96]])
           face.v(...P(u+v,3.94+h,d),...n,v,h,...W.lin([stone,shade,white,'#e4e4db'][i]));
         face.tri(k,k+1,k+2);
       }
     }
-    W.sign(['国 际 楼','INTERNATIONAL'],...P(0,4.24,2.35),yaw,5.83,1.54,
+    W.sign(['国          际          楼','INTERNATIONAL'],...P(0,4.36,2.35),yaw,5.83,1.42,
       {fg:'#242b30',serif:true,glow:.3});
     W.sign('',...P(0,5.53,2.35),yaw,1.03,1.03,{draw:crest,glow:.26});
   }

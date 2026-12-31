@@ -187,3 +187,19 @@ test('the four International canopy grilles share two night lights',()=>{
       assert.equal(strips.filter(([u,v])=>Math.abs(u-x)<.01&&Math.abs(v-z-sign*.54)<.16).length,3);
   }
 });
+
+test('the recessed International inscription clears both ledges between the canopy returns',()=>{
+  const {boxes,signs,t}=international;
+  const label=signs.find(o=>o.text.includes('INTERNATIONAL'));
+  const ledges=boxes.filter(b=>b.x===label.x&&b.z+b.d/2>label.z&&b.y>=t.lo+3&&b.y<label.y);
+  assert.equal(ledges.length,2);
+  assert.ok(ledges[0].y+ledges[0].h<ledges[1].y);
+  for(const b of ledges){
+    assert.ok(b.y+b.h<label.y-label.h/2&&b.w>label.w);
+    for(const side of [-1,1]){
+      const end=label.x+side*b.w/2;
+      assert.ok(boxes.some(r=>Math.abs(r.x-side*r.w/2-end)<.001&&r.y<=b.y&&
+        r.y+r.h>label.y&&r.z+r.d/2>b.z+b.d/2&&r.z-r.d/2<b.z));
+    }
+  }
+});
