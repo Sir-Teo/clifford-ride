@@ -232,7 +232,7 @@ function readingGroup({box,cyl,beam,V,plane},b,shadow){
   for(let k=0;k<24;k++){
     const a=k*pi/12;
     for(const r of [.219,.17,.085])
-      beam('metal',point(a,r,-.171),point(a+pi/12,r,-.171),.005,.005,trim);
+      beam('metal',point(a,r,-.171),point(a+pi/12,r,-.171),.005,.005,trim,true);
     beam('metal',point(a,.028,-.188),point(a,.219,-.171),.004,.005,trim);
   }
   b(X,.945,Z-.188,.076,.074,.022,pearl);
@@ -304,7 +304,8 @@ export function makeClassroom(W){
         shadow(t,Z,.43,.38);
         for(const v of [-1,1]){
           const off=Z+v*.156;
-          b(t,.024,off,.417,.044,.043,steel);
+          // Both ends of the T foot sit inside the black plugs.
+          box('plain',t,.024,off,.043,.044,.417,steel,pi/2,0,0,true);
           b(t,.044,off,.044,.374,.044,steel);
           for(const k of [-1,1])b(t+k*.207,.014,off,.029,.055,.049,ink);
         }
@@ -312,8 +313,14 @@ export function makeClassroom(W){
         b(t,.451,Z,.387,.027,.37,'#525153');
         box('plain',t+s*.194,.46,Z,.055,.353,.375,'#313339',0,0,-s*.1);
         if(a*s>0){
-          b(t+s*.231,.54,Z,.061,.176,.266,c);
-          b(t+s*.268,.589,Z,.013,.016,.251,trim);
+          // A sheet shows above the V of the black slip cover. Keep the
+          // fold parallel to the lip, with a pink example by the door.
+          const page=W.buf('plain'),k=page.nv,col=W.lin(x<0&&s<0?'#ef9eb4':c);
+          const pt=(u,y,l=1)=>page.v(t+s*(.22+.18*(y-.58)),y,Z+s*u,s*.984,-.177,0,0,0,
+            col[0]*l,col[1]*l,col[2]*l);
+          pt(0,.58);pt(-.107,.62);pt(-.107,.714,.8);pt(.107,.714,.8);pt(.107,.62);
+          pt(-.107,.731,1.25);pt(.107,.731,1.25);
+          page.tri(k,k+1,k+4,k+1,k+2,k+3,k+1,k+3,k+4,k+2,k+5,k+6,k+2,k+6,k+3);
         }
       }
     }
