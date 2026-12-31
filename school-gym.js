@@ -293,8 +293,16 @@ function wall(W,x,z,angle){
   function glass(u,y,w,h,n,k,lit=true){
     box(u,y,.042,w+.13,h+.13,.083,'#bec6ca');
     box(u,y+.05,.11,w,h,.056,lit?'#e3fbff':'#567885',lit?'glow':'metal');
-    for(let i=0;i<=n;i++)box(u-w/2+i*w/n,y,.16,.036,h+.097,.082,'#a3acad','metal');
-    for(let j=0;j<=k;j++)box(u,y+.03+h*j/k,.165,w+.092,.039,.095,'#a6aeae','metal');
+    // Mullions meet the sill and header. The intermediate bars end
+    // inside the two jambs, including on the rotated end walls.
+    const trim=lit?'#a3acad':'#39484e';
+    for(let i=0;i<=n;i++){
+      const [X,Z]=p(u-w/2+i*w/n,.166);
+      W.box('metal',X,y+.05+h/2-.049,Z,.036,.098,h,trim,angle,-Math.PI/2,0,true);
+    }
+    const [X,Z]=p(u,.165);
+    for(let j=1;j<k;j++)W.box('metal',X,y+.03+h*j/k,Z,.095,.039,w,trim,angle+Math.PI/2,0,0,true);
+    for(const v of [0,h])box(u,y+.03+v,.165,w+.092,.039,.095,trim,'metal');
     box(u,y-.034,.119,w+.19,.092,.315,'#dadcd7');
   }
   return {box,pads,print,door,glass};
@@ -375,7 +383,10 @@ function envelope(W){
         door(15.52*s,1.53);
       }
       glass(0,5.17,3.57,2.47,4,3,false);
-      for(const s of [-1,1])W.panel('plain',s*.415,5.26,depth-.143,.73,1.63,Math.PI,'#739aaf');
+      // Blue light crosses the lower panes above the scoreboard.
+      const pane=(x,h)=>[x,h,depth-.144];
+      W.buf('metal').quad(pane(1.21,5.32),pane(-.31,5.32),pane(-.31,6.59),pane(1.21,6.84),
+        [0,0,-1],[[0,0],[1,0],[1,1],[0,1]],W.lin('#81c2dd'),undefined,[.9,.38,.49,1.13]);
       glass(0,8.47,4.7,2.47,4,3);
       box(0,3.79,.125,2.45,.978,.221,'#27292c','metal');
       box(0,3.86,.243,2.31,.838,.035,'#171a1d','metal');

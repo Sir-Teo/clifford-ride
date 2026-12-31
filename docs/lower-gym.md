@@ -27,10 +27,16 @@ The [2018 film at 01:52](https://www.bilibili.com/video/BV1ft411Q7r5/?t=112) cut
 
 [新快报’s report on the seventh elementary football league](https://www.xkb.com.cn/articleDetail/371193) gives the event theme 足球梦·少年行. The football posters in the passage use that title. Their designs and placement are original to the game.
 
+## Viewing window
+
+Look above the black display at the right edge of the school’s court-level photo. A dark grid crosses a bright blue patch in the window. In the game a single shaded panel behind the bars represents reflected light. Its shape, brightness and position are estimates and stay fixed as you move. The September event image faces the other end of the court. The adjacent CA film frames at 01:53–01:55 show the other gym, so the doorway and display in those frames do not establish the shape of this window.
+
+The bars meet inside the surrounding frames. Removing the concealed ends and replacing two reflection panels with one saves 362 triangles across the room. The module grew by 220 bytes with gzip -9. View 1 kept 13 draw calls on touch WebKit and 17 on desktop Chromium.
+
 ## Walking and rendering
 
 The [round trip from the lawn](../tests/lower-gym-walk.cjs) crosses the Lower Elementary entrance steps, gallery, atrium and gym threshold to the right pier and back. The walking surface blends the approach into the fixed porch and passes through the centre of the first tread. Each rise spans 30 cm of travel. The visible steps are unchanged. At 50 ms per tick, Chromium and touch WebKit each covered 186.66 m with a maximum height change of 14.54 cm.
 
 The floor spans 33.1 by 22.8 m. The doorway is 1.89 m wide by 2.4 m high at local x = 0 and z = 11.4. The court turns half a revolution in the game so this opening faces north. The [checks](../tests/school-gym.test.mjs) cover the opening at ankle and eye level, the lintel, padding, side recesses, routes from all five views and the path to both baskets.
 
-Both graphics modes use eight room batches and 18,988 triangles. The speaker and marker add 14 triangles and share existing materials. The seams use flat panels. Roof braces meet their chords without hidden end faces. The five local textures total 364,801 pixels before mipmaps, including a 4 × 64 mask that keeps the court lines legible at shallow angles.
+Both graphics modes use eight room batches and 18,626 triangles. The speaker and marker add 14 triangles and share existing materials. The seams use flat panels. Roof braces meet their chords without hidden end faces. The five local textures total 364,801 pixels before mipmaps, including a 4 × 64 mask that keeps the court lines legible at shallow angles.

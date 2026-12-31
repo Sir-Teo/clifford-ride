@@ -33,6 +33,12 @@ for(const compact of [true,false])test('Lower gym doorway, storage clearance and
       for(const x of [1.31,1.91,2.51])assert.ok(Math.abs(hit(x*s,1.55)-11.27)<.01);
       assert.ok(hit(3.42*s,1.6)>11.21&&hit(3.42*s,4.21)<10.27);
     }
+    // The sloping reflection spans two panes behind the dark frame.
+    for(const x of [0,.8925])assert.ok(Math.abs(hit(x,6.43)-11.185)<.001);
+    for(const x of [.45,1.04])assert.ok(Math.abs(hit(x,6.43)-11.256)<.001);
+    assert.ok(Math.abs(hit(.45,6.78)-11.262)<.001);
+    assert.ok(Math.abs(hit(1.04,6.78)-11.256)<.001);
+    assert.ok(Math.abs(hit(.45,6.04)-11.1875)<.001);
     // Walk from the actual sill margin across the centre circle to
     // the stage, then out to both ends and back past the benches.
     const p={x:0,z:11.16};
@@ -68,7 +74,7 @@ for(const compact of [true,false])test('Lower gym doorway, storage clearance and
       assert.ok(Math.abs(x)<.62&&z>=11.05,'Missed the exit near '+[x,z]);
     }
     assert.equal(gymExit(0,10.8),undefined);
-    assert.ok(meshes.length===8&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<19000);
+    assert.ok(meshes.length===8&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<18700);
   }finally{
     room?.dispose();
     if(saved)globalThis.document=saved;else delete globalThis.document;
