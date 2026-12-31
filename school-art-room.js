@@ -94,6 +94,13 @@ export function artwork(W){
         const x=rnd()*184,y=rnd()*158,c=['#0a8e84','#465279','#669c89','#253d58','#b28840','#c04c52'][(i+j)%6];
         for(let k=0;k<14;k++)spot(x+22*rnd(),y+15*rnd(),rnd()*6,c+(k%2?'7e':'b8'));
       }
+      // On the nearest upright lid at 13:41, green gathers in the upper
+      // corner and darker paint is dragged sideways near the fold.
+      if(i===1)for(let j=0;j<24;j++){
+        const t=j*2.4;
+        spot(34+j*Math.cos(t),32+j*Math.sin(t),8,'#09806588');
+        stroke(35+j,103+j*.83,104+18*Math.sin(t),104+j*.91,2,'#212c3e9c');
+      }
       g.restore();
     }
     clip(216,482,552,125);rect(0,0,552,125,'#b38152');
@@ -198,8 +205,10 @@ function rinseTray(W,x,y,z,i){
     b(x+s*.094,y+.055,z,.011,.008,d+.02,col);
     b(x,y+.055,z+s*.133,w+.02,.008,.011,col);
   }
-  for(let k=0;k<9;k++)
-    b(x-.094,y+.026+.019*Math.cos(k),z+.114*Math.sin(k*1.9),.005,.017,.018,paint[(i+k)%8],0,k);
+  // Wrap a strip of the same residue flush against the tilted tray wall.
+  const side=(s,t)=>[x-.09-.006*t,y+.009+.043*t,z+s*.123];
+  W.buf('studioArt').quad(side(-1,0),side(1,0),side(1,1),side(-1,1),
+    [-.99,-.14,0],uv(218+184*i,378,180,32),W.lin(pearl));
   if(i===2)return;
   // The stained lid is propped open behind the shallow mixing tray.
   const u=x+.051,v=y+.047;
@@ -240,7 +249,7 @@ export function washCounter(W){
     for(let i=0;i<count;i++)tap(W,a+(i+.5)*d/count);
     for(let i=0;i<17;i++){
       const u=a+.071+(d-.136)*((i*17)%37)/37;
-      W.box('plain',4.43+.029*Math.cos(i),.836,u,.003+i%4*.002,.001,.008,paint[i%3+1],i*1.9);
+      W.plane('plain',4.43+.029*Math.cos(i),.837,u,.003+i%4*.002,.008,paint[i%3+1]);
     }
     // Narrow ledge for the mixing cups, mounted behind the curved taps.
     for(let i=0;i<2;i++){
