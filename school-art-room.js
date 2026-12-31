@@ -364,7 +364,7 @@ export function easelWall(W,pin){
 export function drawingTable(W,x,z){
   const {box,beam,V,plane,cyl}=W;
   const b=(u,y,v,...p)=>box('plain',x+u,y,z+v,...p);
-  const rod=(a,c,w,t)=>beam('plain',V(x+a[0],a[1],z+a[2]),V(x+c[0],c[1],z+c[2]),w,w,t);
+  const rod=(a,c,w,t,open)=>beam('plain',V(x+a[0],a[1],z+a[2]),V(x+c[0],c[1],z+c[2]),w,w,t,open);
   const black='#252935';
   // Laptop and stylus tablet, with the cord resting between them.
   b(-.543,.802,-.256,.385,.013,.25,ink);
@@ -380,12 +380,12 @@ export function drawingTable(W,x,z){
   W.buf('studioArt').quad([x-.706,.823,z+.305],[x-.318,.823,z+.305],
     [x-.318,1.043,z+.34],[x-.706,1.043,z+.34],[0,.156,-.988],sea,W.lin(pearl));
   const cable=t=>[-.351+.202*Math.sin(t*pi),.807,-.256+.431*t];
-  for(let i=0;i<14;i++)rod(cable(i/14),cable((i+1)/14),.005,black);
+  for(let i=0;i<14;i++)rod(cable(i/14),cable((i+1)/14),.005,black,true);
   // Water bottle and pots, a box of pencils, plus a partly painted panel.
-  for(const [y,r,h,col] of [[.802,.045,.196,'#34aa88'],[.977,.048,.027,'#177662'],[1.004,.041,.028,'#7ed0a3']])
-    cyl('plain',x-.024,y,z+.249,r,h,col,14);
+  for(const [y,r,h,col,caps] of [[.802,.045,.196,'#34aa88',1],[.977,.048,.027,'#177662',3],[1.004,.041,.028,'#7ed0a3',2]])
+    cyl('plain',x-.024,y,z+.249,r,h,col,14,r,caps);
   for(const s of [-1,1]){
-    cyl('plain',x+.036,.803,z-.293+s*.052,.041,.061,s>0?'#3874a9':pearl,12);
+    cyl('plain',x+.036,.803,z-.293+s*.052,.041,.061,s>0?'#3874a9':pearl,12,.041,1);
     cyl('plain',x+.036,.864,z-.293+s*.052,.044,.016,s>0?ink:steel,12);
   }
   b(.331,.802,.117,.521,.021,.421,porcelain);
@@ -398,13 +398,16 @@ export function drawingTable(W,x,z){
   }
   basket(W,x+.682,.802,z-.304,'#f1a9a4');
   tray(W,x+.793,.802,z+.148,'#ebdb83');
-  for(let i=0;i<4;i++){
-    const u=.793+.057*(i%2-.5),v=.148+(i<2?.046:-.046),col=paint[i];
-    const d=i<2?1:-1,h=.826+i*.011;
+  // At 14:30–14:32 the orange and mint grips lie at different
+  // angles in the yellow tray. Leave the joined loop segments uncapped.
+  for(const [i,col] of ['#eb7329','#3eb99d',paint[3],ink].entries()){
+    const h=.816+i*.008,a=[.36,-.14,.63,-.42][i]+(i<2?0:pi);
+    const c=Math.cos(a),s=Math.sin(a);
+    const point=(u,v)=>[.793+.065*(i%2-.5)+c*u+s*v,h,.148-s*u+c*v];
     for(const k of [-1,1]){
-      const p=t=>[u+k*.013+.012*Math.sin(t),h,v+d*(.062+.019*Math.cos(t))];
-      for(let j=0;j<10;j++)rod(p(j*pi/5),p((j+1)*pi/5),.006,col);
-      rod([u+k*.013,h,v+d*.048],[u-k*.012,h,v-d*.046],.008,steel);
+      const p=t=>point(k*.013+.012*Math.sin(t),.062+.019*Math.cos(t));
+      for(let j=0;j<10;j++)rod(p(j*pi/5),p((j+1)*pi/5),.006,col,true);
+      rod(point(k*.013,.048),point(-k*.012,-.046),.008,steel);
     }
   }
 }

@@ -33,6 +33,13 @@ for(const compact of [true,false])test(id+' studio doorway, table aisles and ret
       }
     }
     if(id==='art'){
+      // In the yellow tray the two bright grips cross the sight line
+      // at different angles and sit just above the tray floor.
+      const tray=(x,z)=>new Raycaster(new Vector3(x,1,z),new Vector3(0,-1,0),0,.25)
+        .intersectObjects(meshes,false)[0].point.y;
+      assert.ok(Math.abs(tray(-1.1705,3.6254)-.819)<.0001);
+      assert.ok(Math.abs(tray(-1.109,3.6128)-.827)<.0001);
+      assert.ok(Math.abs(tray(-1.16,3.68)-.812)<.0001);
       // The centre of each dish is below its lip. The water and stone
       // must both clear the palette and the two lower rails of the rack.
       for(const [x,z] of [[1.95,6.3],[-1.95,9.2]]){
@@ -71,7 +78,7 @@ for(const compact of [true,false])test(id+' studio doorway, table aisles and ret
       assert.ok(x<=-4.79&&Math.abs(z-1.46)<.42,'Missed sill from '+[u,v]);
     }
     assert.equal(meshes.length,8);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<(id==='art'?34000:25000));
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<(id==='art'?33020:25000));
   }finally{
     room?.dispose();
     if(saved)globalThis.document=saved;else delete globalThis.document;
