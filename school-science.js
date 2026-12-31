@@ -395,8 +395,10 @@ function cabinets(W,b){
     for(const s of [-1,1]){
       b(x+s*(w-.039)/2,y+.031,z/2,.039,h-.062,z,c,'metal');
       b(x,y+(s<0?.009:h-.041),z/2,w-.062,.032,z,c,'metal');
-      W.box('glow',x+s*(w/2-.046),y+.051,z-.046,.014,h-.102,.034,hi);
-      W.box('glow',x,y+(s<0?.043:h-.065),z-.046,w-.096,.018,.034,hi);
+      // Keep the luminous rim just behind the certificate. The old
+      // strips sat inside the metal backing on all four shallow cases.
+      W.panel('glow',x+s*(w/2-.049),y+.051,z-.012,.018,h-.102,0,hi);
+      W.panel('glow',x,y+(s<0?.041:h-.059),z-.012,w-.116,.018,0,hi);
       for(const t of [-1,1]){
         const u=x+s*(w/2-.058),v=y+(t>0?h-.056:.056);
         W.beam('metal',W.V(u+.036*s,v,z-.017),W.V(u,v+.036*t,z-.017),.038,.041,c);

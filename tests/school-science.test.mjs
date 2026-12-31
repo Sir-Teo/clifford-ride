@@ -29,6 +29,14 @@ for(const compact of [true,false])test('Science Lab passage, medals and exit bea
       for(const x of [-2.67,-1.83,-.99])for(const y of [.12,1.6,2.39])assert.ok(ray(x,y)>.86);
       for(const [x,y] of [[-2.71,1.6],[-.95,1.6],[-1.83,2.43]])assert.ok(ray(x,y)<.48);
     }
+    // The luminous strips of the shallow and deep cases face the
+    // gallery through glass, with no metal backing in front of them.
+    const opaque=meshes.filter(m=>!m.material.transparent);
+    for(const [x,y,z] of [[.323,2,.09],[.786,1.741,.09],[1.559,2,.15],[2.043,1.736,.15]]){
+      const hit=new Raycaster(new Vector3(x,y,.3),new Vector3(0,0,-1))
+        .intersectObjects(opaque,false)[0];
+      assert.ok(Math.abs(hit.point.z-z)<.0001&&hit.object.material.isMeshBasicMaterial);
+    }
     // The two trailing camera offsets must clear the glass doors and
     // their pull handles in either direction as well as the outer jambs.
     for(let z=-1.9;z<6.77;z+=.02){
@@ -63,6 +71,6 @@ for(const compact of [true,false])test('Science Lab passage, medals and exit bea
     }
     assert.equal(medals,26*4);
     assert.ok(meshes.length<=14&&pixels<=(compact?2179840:2671360));
-    assert.ok(triangles<=(compact?27300:28000));
+    assert.ok(triangles<=(compact?27050:27770));
   }finally{room.dispose()}
 });
