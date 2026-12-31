@@ -14,6 +14,12 @@ Intersecting sight lines from the two closest cameras gives a mouth roughly 6.3 
 
 The [model](../yihu-garage.js) crosses the drain near (641.1, 743.0) and runs 27.6 m at a bearing of 174° to (644.0, 770.4). The [slope](../yihu-garage-plan.js) drops from 23.86 to 19.44 m on the centre line. The grade eases in over the first 3 m, holds at 18% and eases out over the last 3 m. The street crossfall fades over the first 18 m. These elevations, the precise alignment, heights of walls and opening, rib spacing and planting are estimates. The photos provide no reliable layout for the garage beyond the portal.
 
+## Two-post notice at the drain
+
+The [front view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_13&z=5&sid=09004800121705021601287069B&from=PC) shows a thin pale line inside a blue rim, two rows of light markings and a generous gap between them. The [side view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021601306979B&from=PC) puts it directly in front of the louvred enclosure. The [model close-up](../index.html#survey/643.9/740/158/-8/47/1.57) retains the two posts and estimates a 0.90 × 0.58 m panel from the front proportions. Seven groups of strokes per line suggest the spacing. They do not transcribe the text.
+
+One blue panel and 74 flat paint rectangles replace 44 boxes, reducing the board from 528 to 160 triangles. The standalone minified module adds 98 bytes gzipped. No additional textures or materials are needed. The [walk check](../tests/yihu-link-walk.cjs) covers 128 m including the descent and return in desktop Chromium and touch WebKit.
+
 ## Checks
 
 The [terrain cut](../hongfu-cut.js) only opens the rectangle under the two walls, ramp and lintel. It preserves the original elevation grid, terrain outside the cut and the existing tunnel ramps. All re-triangulated terrain vertices for the garage, all rendered corners and the two banks of greenery sit within both the 祈福新邨 perimeter and the 倚湖湾 district. The private drive and garage do not add navigation edges.

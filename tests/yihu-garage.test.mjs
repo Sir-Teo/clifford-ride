@@ -109,3 +109,28 @@ for(const compact of [true,false])test('the rendered floor follows both wheel tr
   }
   for(const {x,z} of items)assert.equal(onGarage(x,z,.8),false);
 });
+
+test('the two rows of paint and inset border face the approach and fit the blue board',()=>{
+  const [X,Z]=p(3.914,.139),[x,z]=p(3.914,-.861);
+  const front=new T.Vector3(x-X,0,z-Z),marks=[];
+  let board;
+  yihuGarage({ground,walls:[],box(m,x,y,z,w,h,d,c){
+    if(c==='#143a6f')board={y,w,h};
+  },buf:()=>({quad(a,b,c,d,n){
+    if(front.dot(new T.Vector3(...n))>.999&&Math.hypot(a[0]-X,a[2]-Z)<.46)
+      marks.push([a,b,c,d].map(q=>new T.Vector3(...q)));
+  }})},[],false);
+  assert.equal(marks.length,4+2*7*5);
+  const origin=new T.Vector3(X,board.y,Z);
+  for(const [a,b,c,d] of marks){
+    assert.ok(b.clone().sub(a).cross(d.clone().sub(a)).dot(front)>0);
+    for(const v of [a,b,c,d]){
+      v.sub(origin);
+      assert.ok(Math.abs(front.dot(v))<1e-7);
+      assert.ok(Math.hypot(v.x,v.z)<board.w/2&&v.y>0&&v.y<board.h);
+    }
+  }
+  const strokes=marks.filter(([a,,c])=>a.distanceTo(c)<.1);
+  for(const side of [-1,1])
+    assert.equal(strokes.filter(([a])=>side*(a.y-board.h/2)>.05).length,35);
+});

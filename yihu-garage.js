@@ -71,13 +71,23 @@ export function yihuGarage({ground,buf,box,walls},items,compact){
   walls.push([...at(w+.17,.213),...at(4.423,.824)],[...at(4.423,.824),...at(4.423,2.19)],
     [...at(4.423,2.19),...at(w+.17,2.19)]);
   for(const u of [3.565,4.26])part(u,.192,h-.114,.041,.054,1.406,'#544635','metal');
-  part(3.914,.178,h+.903,.899,.066,.514,'#ebe6d7');
-  part(3.914,.134,h+.921,.856,.028,.477,'#143a6f');
-  for(const y of [1.044,1.233])for(let i=0;i<7;i++){
-    const x=3.595+i*.106;
-    part(x,.114,h+y,.076,.017,.014,'#bfceda');
-    part(x+.011,.114,h+y-.025,.017,.017,.063,'#bfceda');
-    part(x-.009,.114,h+y-.028,.049,.017,.012,'#bfceda');
+  // The white rule sits inside a narrow blue rim. Keep the two
+  // rows as flat, separated strokes rather than guessing the wording.
+  part(3.914,.178,h+.871,.899,.066,.578,'#143a6f');
+  function mark(x,y,width,height){
+    const a=x-width/2,b=x+width/2,s=.139;
+    panel([point(a,s,h+y),point(a,s,h+y+height),point(b,s,h+y+height),point(b,s,h+y)],front,[.521,.617,.701]);
+  }
+  for(const y of [.887,1.416])mark(3.914,y,.867,.017);
+  for(const x of [3.489,4.339])mark(x,.904,.017,.512);
+  for(const y of [1.004,1.226])for(let i=0;i<7;i++){
+    const x=3.575+i*.113;
+    const k=i+(y>1.1?3:0);
+    mark(x-.032,y+.014,.013,.075);
+    mark(x+.013,y+.075,.057,.013);
+    mark(x+.013,y+.045,k%2?.04:.061,.012);
+    mark(x+.013,y+.013,k%3?.057:.033,.012);
+    mark(x+(k%2?.032:.01),y+.025,.012,.02);
   }
   // The hedges in the street views follow the outer lips. Replace
   // the short generated rows that would otherwise cross the floor.
