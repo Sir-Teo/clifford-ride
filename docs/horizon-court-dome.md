@@ -1,0 +1,7 @@
+# 天湖居 · Stonework below the dome
+
+[Look up from the approach](../index.html#survey/1251.68/251.24/53/13/57/1.75). Baidu’s [direct view](https://mapsv0.bdimg.com/?qt=pdata&pos=1_3&z=4&sid=09004800121705021658265299B&from=PC) of 2 May 2017 shows the shallow green-blue dome, projecting dark rafters and pale bands around the rectangular openings. The [adjacent view](https://mapsv0.bdimg.com/?qt=pdata&pos=1_4&z=4&sid=09004800121705021658246089B&from=PC) shows how the lower band meets the capitals. The [court plan](horizon-court.md#the-garden) retains eight columns. The widths of the uprights and rafter ends, 32 openings and 20 roof sectors are estimates.
+
+The [model](../horizon-court.js) now joins the two bands at mitres, removing hidden ends and overlapping surfaces. Each tier of roof panels catches light at its own slope. The [dome test](../tests/horizon-court-dome.test.mjs) checks the closed rings and compares the lighting normals with each triangle. The street approach samples one level for all five rises and the semicircular inlay. A zero-height face at the width change has been removed. The walk and collisions are unchanged.
+
+Excluding the separate garage, the build falls from 6,754 to 6,496 triangles and from 92 to five terrain queries. The source grows 424 bytes at gzip level 9. The dome uses the same three local stone, glazing and metal materials. The 18.11 m return walk from the pavement to the centre passes the bollards, all five rises and the two front columns.

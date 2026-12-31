@@ -10,8 +10,7 @@ const D=Math.hypot(x0-X,z0-Z),cx=(x0-X)/D,cz=(z0-Z)/D;
 const direction=Math.atan2(cz,cx),tau=Math.PI*2,up=[0,1,0];
 const point=(r,a)=>[X+r*Math.cos(a),Z+r*Math.sin(a)];
 const walkway=(r,u)=>[X+cx*r-cz*u,Z+cz*r+cx*u];
-function level(r,ground){
-  const apron=ground(x0,z0)+.196;
+function level(r,apron){
   if(r>=6.46)return apron;
   if(r>=6.164)return apron+.124;
   if(r>=3.13)return apron+.248;
@@ -23,14 +22,14 @@ export function arbourFloor(x,z,ground){
   if(x<1249||x>1264||z<240||z>254)return;
   const u=(z-Z)*cx-(x-X)*cz,r=(x-X)*cx+(z-Z)*cz;
   const radius=Math.hypot(x-X,z-Z);
-  if(radius<=5.236)return level(radius,ground);
-  if(r<=D+.152&&r>4.7&&Math.abs(u)<=(r>=D-1.157?1.711:1.113))return level(r,ground);
+  if(radius<=5.236)return level(radius,ground(x0,z0)+.196);
+  if(r<=D+.152&&r>4.7&&Math.abs(u)<=(r>=D-1.157?1.711:1.113))return level(r,ground(x0,z0)+.196);
 }
 
 export function westCourt(W){
   const {ground,buf,solid,cyl,box,beam,V}=W,items=[];
   westGarage(W,items);
-  const Y=level(0,ground),pave=buf('pave',X,Z),stone=buf('plain',X,Z);
+  const apron=ground(x0,z0)+.196,Y=level(0,apron),pave=buf('pave',X,Z),stone=buf('plain',X,Z);
   const quartz=[.662,.61,.534],charcoal=[.187,.179,.16],rim=[.355,.346,.318];
   const block='#c1ac8c',base='#e1d6bc',metal='#45433a';
   const paved=(v,c,n=up,M=pave)=>M.quad(...v,n,v.map(([x,y,z])=>[x*.79,z*.79]),c);
@@ -38,8 +37,8 @@ export function westCourt(W){
   // Two low risers from the approach and three darker treads under
   // the front arch. The raised flower bed supports the return path.
   for(const [s,t,w] of [[4.92,6.164,1.113],[6.164,6.46,1.113],[6.46,D-1.157,1.113],[D-1.157,D+.152,1.711]]){
-    const y=level((s+t)/2,ground);
-    if(s>5.23)paved([pt(s,-w,y),pt(s,w,y),pt(s,w,level(s-.01,ground)),pt(s,-w,level(s-.01,ground))],rim,[cx,0,cz]);
+    const y=level((s+t)/2,apron),above=level(s-.01,apron);
+    if(above>y)paved([pt(s,-w,y),pt(s,-w,above),pt(s,w,above),pt(s,w,y)],rim,[cx,0,cz]);
     paved([pt(s,-w,y-.005),pt(s,w,y-.005),pt(t,w,y-.005),pt(t,-w,y-.005)],s===6.164?rim:quartz);
     for(const k of [-1,1]){
       const side=(r,h)=>pt(r,k*w,h);
@@ -63,7 +62,7 @@ export function westCourt(W){
     const at=k=>point(5.221,direction+k*tau/48);
     W.walls.push([...at(j),...at(j+1)]);
   }
-  for(const r of [3.13,2.81,2.49])annulus(r-.352,r,level(r-.17,ground),charcoal,.169);
+  for(const r of [3.13,2.81,2.49])annulus(r-.352,r,level(r-.17,apron),charcoal,.169);
   cyl('plain',X,Y-.182,Z,2.21,.182,'#9b907e',48);
 
   // Eight round columns support a perforated stone band. Short dark
@@ -82,29 +81,53 @@ export function westCourt(W){
       W.walls.push([x,z,u,v]);
     }
   }
-  const course=(i,n,r,h,w,H,l,c)=>{
-    const a=direction+i*tau/n,[x,z]=point(r,a);
-    box('plain',x,Y+h,z,w,H,l,c,Math.PI/2-a);
+  // The pale courses run continuously over the columns. Centre each
+  // facet on a pier and meet the next at a mitre, without box end caps.
+  const turn=tau/32,scale=1/Math.cos(turn/2);
+  const band=(h,H,w)=>{
+    const section=a=>{
+      const r=(2.032-w/2)*scale,R=(2.032+w/2)*scale;
+      return [ring(r,a,Y+h),ring(R,a,Y+h),ring(R,a,Y+h+H),ring(r,a,Y+h+H)];
+    };
+    let left=section(direction-turn/2);
+    for(let i=0;i<32;i++){
+      const a=direction+i*turn,right=section(a+turn/2),c=Math.cos(a),s=Math.sin(a);
+      const normals=[[0,-1,0],[c,0,s],up,[-c,0,-s]];
+      for(let j=0;j<4;j++){
+        const k=(j+1)%4;
+        stone.quad(left[j],left[k],right[k],right[j],normals[j],
+          [[0,0],[0,j%2?H:w],[.4,j%2?H:w],[.4,0]],quartz);
+      }
+      left=right;
+    }
   };
+  band(2.738,.12,.348);
+  band(3.174,.103,.374);
   for(let i=0;i<32;i++){
-    course(i,32,2.032,2.738,.427,.12,.348,base);
-    course(i,32,2.032,2.855,.116,.319,.281,block);
-    course(i,32,2.032,3.174,.44,.103,.374,base);
-    course(i,32,1.998,3.272,.117,.147,1.058,'#634f40');
+    const a=direction+i*turn;
+    const course=(r,h,w,H,l,c)=>{
+      const [x,z]=point(r,a);
+      box('plain',x,Y+h,z,w,H,l,c,Math.PI/2-a);
+    };
+    course(2.032,2.855,.161,.319,.281,base);
+    course(1.998,3.272,.142,.147,1.058,'#634f40');
   }
   const roof=buf('foyer',X,Z);
+  // The ribs rise steeply from the rafters and flatten near the crown.
+  const profile=Array.from({length:5},(_,k)=>[1.932*Math.cos(k*.38),Y+3.296+1.056*Math.sin(k*.38)]);
   for(let i=0;i<20;i++)for(let j=0;j<4;j++){
     const a=i*tau/20,b=(i+1)*tau/20;
-    const skin=(angle,k)=>ring(1.932*Math.cos(k*.38),angle,Y+3.296+1.056*Math.sin(k*.38));
-    const v=[skin(a,j),skin(a,j+1),skin(b,j+1),skin(b,j)];
-    const n=[Math.cos(a)*.541,.814,Math.sin(a)*.541];
+    const [r,h]=profile[j],[R,H]=profile[j+1];
+    const v=[ring(r,a,h),ring(R,a,H),ring(R,b,H),ring(r,b,h)];
+    const dr=(r-R)*Math.cos(tau/40),dh=H-h,l=Math.hypot(dr,dh),t=(a+b)/2;
+    const n=[Math.cos(t)*dh/l,dr/l,Math.sin(t)*dh/l];
     paved(v,[.089,.203,.198],n,roof);
     beam('metal',V(...v[0]),V(...v[1]),.036,.031,metal);
   }
   cyl('metal',X,Y+4.337,Z,.137,.093,metal,12,.05);
 
   for(const k of [-1,1]){
-    const [x,z]=walkway(D-.138,k*1.564),y=level(D,ground);
+    const [x,z]=walkway(D-.138,k*1.564),y=apron;
     cyl('plain',x,y-.03,z,.183,.397,'#e8e5dc',12);
     cyl('plain',x,y+.367,z,.189,.034,'#f6f3ed',12);
     solid(x,z,.382,.382);
@@ -126,7 +149,7 @@ export function westCourt(W){
   // The white bollards straddle a half-round dark inlay.
   for(let j=0;j<18;j++){
     const U=i=>Math.PI*i/18;
-    const v=(r,i)=>pt(D-r*Math.sin(U(i)),r*Math.cos(U(i)),level(D,ground)+.008);
+    const v=(r,i)=>pt(D-r*Math.sin(U(i)),r*Math.cos(U(i)),apron+.008);
     paved([v(.823,j),v(.892,j),v(.892,j+1),v(.823,j+1)],charcoal);
   }
   for(let j=0;j<14;j++){
