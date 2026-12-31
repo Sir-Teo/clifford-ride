@@ -118,3 +118,32 @@ export function loopFleet(rows,flag,pos=yiyunPoint){
   }
   return {cars,paint};
 }
+
+// Map walks only. The private drive ends at the bend beside 6栋.
+// At the shuttle bay pass south of the low rail, then between it and
+// the bins. Keep this module independent of the 3D pool renderer.
+export function yiyunWalks(){
+  const route=(w,p)=>({p:p.map(([x,z])=>[Math.round(x*100)/100,Math.round(z*100)/100]),
+    w,c:8,foot:true,yiyun:true});
+  const west=route(3.18,[[-1147.2,465],[-1145.3,477],[-1146.1,489],[-1142.7,498],
+    [-1139,507],[-1136.3,518.46],[-1135.2,533],[-1133.8,547],[-1129.2,559],[-1129.2,574]]);
+  const bridge=route(1.6,[yiyunPoint(744.9,0),yiyunPoint(744.9,-6.1),yiyunPoint(749.64,-6.1),
+    [-1103.09,508.95],[-1109.36,510.43],[-1129.94,516.57],west.p[5]]);
+  const drive=route(4.8,[...[0,-29,-35,-40,-45,-50].map(t=>yiyunPoint(driveCentre(t),t)),
+    [-1092,653.66],[-1102,654.44],[-1119.4,654.44],[-1131,650.91],[-1144,646.78]]);
+  return [drive,bridge,west];
+}
+
+// Match the rounded map centrelines at landing time, without admitting
+// nearby water, hedges or parked bays. This is not a vehicle surface.
+let mapWalks;
+export function yiyunOnWalk(x,z){
+  if(x< -1148||x> -1036||z<464||z>656)return false;
+  mapWalks??=yiyunWalks();
+  for(const {p} of mapWalks)for(let i=1;i<p.length;i++){
+    const [a,b]=p[i-1],u=p[i][0]-a,v=p[i][1]-b;
+    const t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v)));
+    if((x-a-u*t)**2+(z-b-v*t)**2<.04)return true;
+  }
+  return false;
+}
