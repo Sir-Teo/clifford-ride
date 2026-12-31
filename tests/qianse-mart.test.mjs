@@ -47,6 +47,24 @@ test('two window bays, a recessed door, five frosted globes and a parcel termina
   const doors=boxes.filter(([m,x,y,z,w,h,d])=>Math.abs(d-.395)<.001&&w===.06);
   assert.equal(doors.length,90);
 });
+test('side windows clear the tiles and face both walks, with a frame at each end',()=>{
+  const {x,z,length}=martSite,{P,N,nv}=buffers.martGlass;
+  for(const s of [-1,1]){
+    const wall=s<0?z:z+length;
+    let panes=0;
+    for(let i=0;i<nv;i+=4){
+      if(Math.abs(P[i*3+2]-wall)>.1)continue;
+      assert.equal(N[i*4+2],127*s);
+      assert.ok(Math.abs((P[i*3+2]-wall)*s-.027)<.0001);
+      panes++;
+    }
+    assert.equal(panes,3);
+    const frames=boxes.filter(([m,X,,Z,w,h])=>m==='metal'&&Math.abs(Z-wall)<.02&&h===2.2&&w===.043);
+    assert.equal(frames.length,4);
+    for(const [i,f] of frames.entries())assert.ok(Math.abs(f[1]-x-.28-i*1.12)<.0001);
+  }
+});
+
 test('parked scooter row leaves the travel lane open and the tile roof clear of trunks',()=>{
   const {nearRoad}=roadIndex(W.roads);
   const items=data.items.map(([x,z,k])=>({x:x/10,z:z/10,k}));
@@ -123,5 +141,5 @@ test('the tile grid wraps down both treads and the lantern rests on its bracket'
   // unchanged globe, sign and roof beam helpers mocked above.
   const cost=boxes.length*12+cylinders.reduce((n,c)=>n+4*(c[7]??14),0)+
     Object.values(buffers).reduce((n,b)=>n+b.ni/3,0);
-  assert.ok(cost<=12000,cost);
+  assert.ok(cost<=11568,cost);
 });

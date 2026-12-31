@@ -109,8 +109,8 @@ export function qianseMart(env){
   block(L/2,-1,-D/2+.75,L,.954,D+1.5,'#b0a18a','plain');
   // The north view shows the tile joints turning down the two steps.
   // Lay strips on the exposed faces only, aligned with the landing.
-  const grout=env.buf('white',X,Z),ink=env.lin('#75604e');
-  const seam=(a,b,v,h,V,H)=>grout.quad(
+  const relief=env.buf('white',X,Z),ink=env.lin('#75604e');
+  const seam=(a,b,v,h,V,H)=>relief.quad(
     [X-v,y+h,Z+a],[X-v,y+h,Z+b],[X-V,y+H,Z+b],[X-V,y+H,Z+a],
     h===H?[0,1,0]:[-1,0,0],[[0,0],[1,0],[1,1],[0,1]],ink);
   for(let i=0;i<2;i++){
@@ -167,20 +167,28 @@ export function qianseMart(env){
   print(2.60,1.344,.014,.435,0,.49,[338,527,245,166],'#ffffff');
   print(3.14,1.344,.014,.324,0,.39,[679,50,279,324],'#d5d2af');
   print(5.39,1.344,.014,.342,0,.328,[339,528,245,164],'#ffffff');
-  // Side glazing, a pair of condensers and their slotted screens.
+  // Give the glass a small reveal above the tile face. Reverse the
+  // north run so the shelves face the passage, with a jamb at each end.
+  const vent=env.lin('#474744');
   for(const s of [-1,1]){
     const u=s<0?-.015:L+.015;
     for(let i=0;i<4;i++)
       print(u,0,-.035-1.5*i,0,-1.5,3,[604,526,353,481],'#ada998');
-    for(let j=0;j<3;j++){
-      print(u,.35,-.28-j*1.12,0,-1.12,2.18,[338*j+5,5,325,502],'#a3a998',true);
-      block(u,.35,-.28-j*1.12,.057,2.2,.043,dark,'metal');
+    for(let j=0;j<4;j++){
+      const v=-.28-j*1.12;
+      if(j<3)print(u+s*.012,.35,s<0?v-1.12:v,0,-s*1.12,2.18,[338*j+5,5,325,502],'#a3a998',true);
+      block(u,.35,v,.057,2.2,.043,dark,'metal');
     }
     for(const h of [.35,2.51])block(u,h,-1.96,.063,.062,3.43,dark,'metal');
     for(const d of [4.14,5.22]){
       block(u+s*.16,1,-d,.327,.73,.876,'#a19c92');
-      for(let i=0;i<11;i++)
-        block(u+s*.334,1.054+i*.056,-d,.028,.033,.759,'#474744','metal');
+      // Only the dark opening of each slot is exposed on the casing.
+      const p=(j,h)=>[X+d+j*s*.3795,y+h,Z+u+s*.327];
+      for(let i=0;i<11;i++){
+        const h=1.054+i*.056;
+        relief.quad(p(-1,h),p(1,h),p(1,h+.033),p(-1,h+.033),[0,0,s],
+          [[0,0],[1,0],[1,1],[0,1]],vent);
+      }
     }
   }
   hipRoof(env,block,X,y,Z,L,D);
