@@ -7,13 +7,17 @@ require('./drive-fixture.cjs')('bike/111.68/-75/0',[async(page,quality)=>{
   const result=await page.evaluate(async paths=>{
     const {at}=await import('./road-surface.js');
     const {player:b,land,tick,render,R,blocked,clearFoot}=ride;
-    let samples=0,starts=0;
+    let samples=0,starts=0,treePaths=0;
     for(const r of paths){
+      // At the lattice court a seat and a tree pinch the same turn.
+      // Keep the full mapped width clear, including the outside of bends.
+      const treePath=r.p[0][1]>-168&&r.p[0][1]<-157;
+      if(treePath)treePaths++;
       // Sample the lamp bases, stair rails and gateposts more densely
       // than the landing checks. A 1 m stride can miss a narrow post.
       for(let d=r.inset;d<=r.len-r.inset;d+=.03){
         const [x,z]=at(r,d);
-        if(blocked(x,z)||!clearFoot(x,z,.46))throw Error('Obstruction at '+[x,z]);
+        if(blocked(x,z)||!clearFoot(x,z,.46+(treePath?r.w/2:0)))throw Error('Obstruction at '+[x,z]);
         samples++;
       }
       for(let d=r.inset;d<=r.len-r.inset;d++){
@@ -31,8 +35,9 @@ require('./drive-fixture.cjs')('bike/111.68/-75/0',[async(page,quality)=>{
       }
     }
     render();
-    return {samples,starts,gl:R.getContext().getError()};
+    return {samples,starts,treePaths,gl:R.getContext().getError()};
   },paths);
   assert.equal(result.gl,0);
+  assert.equal(result.treePaths,3);
   console.log(quality,result);
 }]);
