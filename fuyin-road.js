@@ -58,24 +58,36 @@ function endWalls(W,items){
 function canopy({box,buf,lin,solid,ground},x,z,y){
   const a=pitch/2,rise=.68,h=y+2.73,roof=buf('tile',x,z);
   const foot=ground(x,z)+.27;
-  box('plain',x,foot-.56,z,1.12,.91,1.12,stone);
+  // Straight columns meet the shaded underside of the tiled fascia.
+  // Close only the four visible sides between each slab and its support.
+  const wall=buf('plain',x,z);
+  const sides=(r,b,t,col,lo,hi)=>{
+    const u=2*r/3,v=(t-b)/3;
+    for(const [c,s] of [[1,0],[0,1],[-1,0],[0,-1]]){
+      const p=(d,Y)=>[x+r*c-s*d,Y,z+r*s+c*d];
+      wall.quad(p(-r,b),p(-r,t),p(r,t),p(r,b),[c,0,s],
+        [[0,0],[0,v],[u,v],[u,0]],lin(col),undefined,[lo,hi,hi,lo]);
+    }
+  };
+  sides(.56,foot-.56,foot+.35,stone,.85,.57);
   box('plain',x,foot+.35,z,1.31,.11,1.31,ivory);
-  box('plain',x,foot+.46,z,.41,y+1.79-foot,.41,ivory);
+  sides(.205,foot+.46,y+2.35,ivory,.96,.52);
   solid(x,z,1.31,1.31);
-  box('plain',x,y+2.21,z,.59,.17,.59,stone);
   const v=(i,b,p)=>{
     const angle=i*Math.PI/2,c=Math.cos(angle),s=Math.sin(angle);
     return [x+c*b-s*p,h+rise*(1-b/a),z+s*b+c*p];
   };
-  const length=Math.hypot(a,rise);
+  // Split each tile face at the hip strips. All five triangles share
+  // the same slope and texture scale, with no raised ends at the eaves.
+  const length=Math.hypot(a,rise),tile=lin('#c69d92'),trim=lin('#9a624e');
   for(let i=0;i<4;i++){
     const t=i*Math.PI/2,n=[Math.cos(t)*rise/length,a/length,Math.sin(t)*rise/length];
-    const c=lin('#c69d92');
-    roof.tri(roof.v(...v(i,a,a),...n,0,0,...c),roof.v(...v(i,a,-a),...n,1.77,0,...c),
-      roof.v(x,h+rise,z,...n,.885,.99,...c));
-    box('plain',x+Math.cos(t+Math.PI/4)*a/Math.SQRT2,h+rise*.5-.016,
-      z+Math.sin(t+Math.PI/4)*a/Math.SQRT2,.073,.081,Math.hypot(a,a,rise),
-      '#9a624e',Math.PI/4-t,Math.atan2(rise,a*Math.SQRT2));
+    const point=(b,p,c)=>roof.v(...v(i,b,p),...n,.885*(1-p/a),.99*(1-b/a),...c);
+    const w=.042;
+    roof.tri(point(a,a-w,tile),point(a,w-a,tile),point(w,0,tile));
+    const tip=point(0,0,trim),inner=point(w,0,trim);
+    const l=point(a,a,trim),u=point(a,a-w,trim),r=point(a,-a,trim),m=point(a,w-a,trim);
+    roof.tri(tip,l,u,tip,u,inner,tip,inner,m,tip,m,r);
   }
 }
 
@@ -158,8 +170,13 @@ function curbside(W,items){
     strip.quad(...p,[0,1,0],p.map(([x,,z])=>[x*.76,z*.76]),[.83,.81,.78]);
   }
   const x=stopX,z=stopZ,y=ground(x,z)+.273;
-  box('plain',x,y+2.35,z,pitch,.34,5*pitch,ivory);
-  box('plain',x,y+2.685,z,pitch+.11,.053,5*pitch,'#b8af9f');
+  box('plain',x,y+2.35,z,pitch,.38,5*pitch,'#dddcd6');
+  const joint=buf('plain',x,z);
+  for(const k of [-1.5,-.5,.5,1.5]){
+    const p=(h,d)=>[x+pitch/2+.004,y+h,z+pitch*k+d];
+    joint.quad(p(2.35,-.01),p(2.73,-.01),p(2.73,.01),p(2.35,.01),
+      [1,0,0],[[0,0],[0,1],[1,1],[1,0]],lin('#948e83'));
+  }
   for(let k=-2;k<=2;k++)canopy(W,x,z+pitch*k,y);
   // Red at the railings, charcoal and blue out in front of the planting.
   bed(W,409.34,251.01,252.36,1.04,.63);

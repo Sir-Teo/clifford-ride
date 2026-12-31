@@ -60,7 +60,7 @@ The [two pavement lines](../tools/pages/fuyin-walks.mjs) use the road survey and
 
 ### South end of the 翠湖居 shelter
 
-Compare the [blue bin and planting](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800121705021607522159B&from=PC) with the [adjacent bin pair and seat](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021607522159B&from=PC) in the May 2017 street view. The blue and charcoal bins stand in front of low planting. The red one sits farther back towards the fence, beside the first seat. The offsets and hedge depth are estimates. The [upper view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_9&z=5&sid=09004800121705021607522159B&from=PC) shows the pale fascia continuing beneath distinct tiled peaks. The game uses one fascia and lip across the five roofs, with four triangles meeting at each peak. [View from the road](../index.html#survey/416.3/250/275/-1/62/1.75).
+Compare the [blue bin and planting](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800121705021607522159B&from=PC) with the [adjacent bin pair and seat](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021607522159B&from=PC) in the May 2017 street view. The blue and charcoal bins stand in front of low planting. The red one sits farther back towards the fence, beside the first seat. The offsets and hedge depth are estimates. The [upper view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_9&z=5&sid=09004800121705021607522159B&from=PC) shows the pale fascia continuing beneath distinct tiled peaks. One continuous fascia runs below the five peaks. [View from the road](../index.html#survey/416.3/250/275/-1/62/1.75).
 
 ### Reading the stop on the map
 
@@ -77,3 +77,9 @@ The mapped path and pedestrians hold that offset south past the last bin before 
 The two map walks turn around eleven generated seats or bin pairs and one tree near the northern end. The west lamp near station 656 m and the generated bench beside it left less room than the walker needs. That one bench is omitted after the random selection so later street furniture keeps its positions. The bends and the furniture are gameplay estimates. The photographic evidence above concerns the bus stop.
 
 On the [north approach](../index.html#explore/419.78/-507.1/12) the gap between a tree and the hedge allows the player centre to move 13 cm either side of the line. The adjoining map strips allow 22 cm either side. Both profiles use the same paths. The [map loop](../tests/campus-map-start.test.mjs) follows both pavements between the two zebra crossings. The [3D check](../tests/campus-paths.cjs) samples the centre and both edges at intervals of at most 10 cm for collisions and displaced starts.
+
+### Roof and column joints at 翠湖居
+
+Compare the [hip tiles](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800121705021607522159B&from=PC), [joint below the valley](https://mapsv0.bdimg.com/?qt=pdata&pos=3_9&z=5&sid=09004800121705021607522159B&from=PC) and [straight columns at the south end](https://mapsv0.bdimg.com/?qt=pdata&pos=3_10&z=5&sid=09004800121705021607503859B&from=PC) with the [view across the road](../index.html#survey/415.4/250/282/1/60/1.62). The bus obscures part of the row. Repeating the same joint across five bays, the widths of the hip tiles and seams, and the shading are estimates.
+
+The hips share the roof slopes and the columns meet the underside of the fascia directly. Removing the projecting beams, column caps and hidden faces saves 264 triangles across the shelter. The tiles reuse the existing texture.

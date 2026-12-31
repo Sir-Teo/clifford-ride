@@ -126,14 +126,35 @@ for(const mode of ['compact','full']){
     const seats=solids.filter(([,,w])=>w===1.31);
     assert.equal(seats.length,5);
     const tile=buffers.tile;
-    assert.equal(tile.nv,5*4*3);
-    assert.equal(tile.ni,5*4*3);
+    const fascia=boxes.find(([m,,,,w,,d])=>m==='plain'&&w===2.73&&d===5*w);
+    const soffit=fascia[2],eaves=soffit+fascia[5];
+    assert.equal(tile.nv,5*4*9);
+    assert.equal(tile.ni,5*4*5*3);
     for(const [j,[x,z]] of seats.entries()){
-      for(let i=0;i<4;i++){
-        const apex=(j*4+i)*9+6;
-        assert.ok(Math.abs(tile.P[apex]-x)<.001&&Math.abs(tile.P[apex+2]-z)<.001);
-        assert.ok(Math.abs(tile.P[apex+1]-tile.P[apex-2]-.68)<.001);
+      // Project each hip onto the plan. The trim must stop at the eaves
+      // without covering the tile twice or leaving a slot at the peak.
+      const vertex=i=>tile.P.subarray(3*tile.I[i],3*tile.I[i]+3);
+      let area=0,peak=0;
+      for(let i=j*60;i<(j+1)*60;i+=3){
+        const [a,h,b]=vertex(i),[c,,d]=vertex(i+1),[u,,v]=vertex(i+2);
+        const w=Math.max(Math.abs(a-x),Math.abs(b-z));
+        assert.ok(w<=1.3651&&Math.abs(h-eaves-.68*(1-w/1.365))<.0001);
+        peak=Math.max(peak,h);
+        const twice=(b-d)*(u-a)+(c-a)*(v-b);
+        assert.ok(twice<0);
+        area-=twice/2;
       }
+      assert.ok(Math.abs(area-2.73**2)<.0002);
+      assert.ok(Math.abs(peak-eaves-.68)<.0001);
+      let contact=0;
+      const q=buffers.plain;
+      for(let i=0;i<q.nv;i++){
+        const [a,h,b]=q.P.subarray(i*3,i*3+3);
+        if(Math.abs(Math.abs(a-x)-.205)>.0001||Math.abs(Math.abs(b-z)-.205)>.0001)continue;
+        assert.ok(Math.abs(h-soffit)<.0001||Math.abs(h-W.ground(x,z)-.73)<.0001);
+        contact++;
+      }
+      assert.equal(contact,16);
     }
     assert.equal(solids.filter(([,z])=>z>227&&z<260).length,11);
     const pair=solids.filter(([,z])=>z>260);
