@@ -736,12 +736,17 @@ function westStand(env,y){
     standFace(env,'plain',c,[x,y+v,a],[x,y+v,b],[x,y+v+h,b],[x,y+v+h,a]);
   };
   strip('#e06d53',256.572,3.809,8.82,.552);
-  for(const [t,c] of [[-3.04,'#e9c14f'],[-1.01,'#cc4c78'],[1.01,'#578bb4'],[3.04,'#cc5955']]){
-    box('metal',255.27,y+3.244,z+t,4.09,.071,.075,'#8c928d');
-    const p=(u,h,v)=>[253.86+v,y+h,z+t+u],k=.039*t;
-    const a=p(.113,3.289,0),b=p(-.113,3.289,0),d=p(.079+k,2.706,.05),e=p(-.116+k,2.652,-.02);
-    standFace(env,'plain',c,b,a,d,e);
-    standFace(env,'plain',c,a,b,e,d);
+  // 03:24.44, reading left to right from the pitch. The slim T rails
+  // and each folded tail use the existing double-sided materials.
+  for(const [t,c] of [[4.03,'#5285ab'],[2.37,'#d5786a'],[.65,'#578bb4'],[-1.13,'#cc4c78'],[-3.04,'#e9c14f']]){
+    const p=(u,h,v=0)=>[253.86+v,y+h,z+t+u],k=.039*t;
+    const rail=(u,h,v,H)=>standFace(env,'metal','#8c928d',p(u,h,-.635),p(u,h,3.455),
+      p(v,H,3.455),p(v,H,-.635));
+    rail(0,3.244,0,3.31);
+    rail(-.038,3.244,.038,3.244);
+    const a=p(0,3.244,.035),b=p(k,2.69,.07);
+    standFace(env,'white',c,p(-.113,3.244),a,b,p(-.116+k,2.652,-.02));
+    standFace(env,'white',c,a,p(.113,3.244),p(.079+k,2.706,.018),b);
   }
   // Dark 9 by 5 m active area above a deeper boxed base. Its two posts
   // still land on the original blocked points in campus-deck.js.
