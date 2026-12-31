@@ -51,3 +51,13 @@ Inspect the game’s [three discs](../index.html#survey/102.79/-512.4/28/3/63/1.
 [Look across the inlay](../index.html#survey/109.5/-258.3/84/-6/72/1.75). Two residents follow adjacent rings on the flat stone court at a shared angular speed. The [shop passage](qianse-mart.md#a-passage-into-the-garden) has a separate visitor who turns within the paved opening. The [May 2017 view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030938397699B&from=PC) shows a person in the gap beside the tiled wall. The court pair, pace, clothing, schedule and paths are illustrative. No real person is modelled.
 
 [Route checks](../tests/qianse-people.test.mjs) cover both turns and the pair's 96 cm spacing. The [player walk](../tests/qianse-people.cjs) covers 75.76 m from the street through the passage to the court. The same walker completed it in Chromium and touch WebKit. The close view above added two calls in each profile, with 2,298 extra triangles on compact and 4,432 on full. All three residents share the existing animated models.
+
+## Walking map and entrances
+
+The [walking map](../qianse-paths.js) follows the garden side of [绿怡东路](luyi-east-parking.md) from the play terraces to the northern gate. The line is sampled from the existing pavement in half-metre steps at build time. Only the bends and ends are stored. Small deviations beside the lamps, gatepost and railing ends allow for the player's landing clearance. The garden uses the street pavement between disconnected entrances. There is no assumed shortcut through the planted sections.
+
+The [animal court and brick walk](park-walk.md) continue past the [mart passage](qianse-mart.md) into the north fan of the round plaza. The west approach threads the gap between the third and fourth columns from the north. The ring follows the 7.55 m stone course. Farther south, the paths reach the [woodland seat](qianse-rest.md), [rock garden stairs](qianse-cascade.md), [slide](qianse-slide.md) and [sun arch](qianse-sun.md).
+
+These are routes through the model. The clear widths, search stops, stair markings and connections obscured by trees are estimates. The map uses a single symbol for a group of steps. The 3D walk retains each individual tread. The east pavement shares the road line at minimap scale.
+
+Run `node --test tests/qianse-paths.test.mjs tests/garden-mini.test.mjs` for the map and `node tests/qianse-paths.cjs` against the local source server for the desktop and mobile clearance, landing and location checks.

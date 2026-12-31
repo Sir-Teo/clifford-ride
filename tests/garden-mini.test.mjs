@@ -56,7 +56,7 @@ test('nearby park and lake paths are cached on first use across turns and return
   assert.deepEqual(show(0,2500),[]);
   assert.equal(count,initial);
   const park=show(114,-420);
-  assert.equal(park.reduce((n,[p,,w])=>n+(w===2?p.points.length:0),0),619);
+  assert.equal(park.reduce((n,[p,,w])=>n+(w===4.2&&p.points.length>150?p.points.length:0),0),619);
   const cached=count;
   for(let i=0;i<50;i++)assert.equal(show(114+i/10,-420)[0][0],park[0][0]);
   assert.equal(count,cached);
@@ -108,4 +108,17 @@ test('nearby matching strokes share one cached path with separate subpaths',()=>
   assert.equal(new Set(visible.map(row=>row[3])).size,1);
   assert.equal(show(119,1410)[0][3],visible[0][3]);
   assert.equal(show(650,1400).length,0);
+});
+
+test('the rotating map follows the garden stair approaches and the round plaza',()=>{
+  const show=radar();
+  for(const {p} of map.walks.filter(r=>r.park&&r.p.length<100)){
+    const paths=show(...p[0]);
+    assert.ok(paths.some(([line,,width])=>width>=4.2&&
+      JSON.stringify(line.points.map(q=>q.map(v=>Math.round(v*100)/100)))===JSON.stringify(p)),p[0].join());
+  }
+  const plaza=show(120,-256.8);
+  const base=plaza.findIndex(([p,ink])=>ink==='#aa8861'&&inside(p.points,120,-256.8));
+  const loop=plaza.findIndex(([p,,w])=>w>0&&p.points.length===25&&inside(p.points,120,-256.8));
+  assert.ok(base>=0&&loop>base);
 });

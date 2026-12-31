@@ -16,6 +16,9 @@ import {kornvillePoolRing} from '../../kornville-pool.js';
 import {courtPools} from '../../shan-court.js';
 import {springPaths} from '../../shan-walk-map.js';
 import {walkLinks} from '../../haiqing-walk.js';
+import {eastPavement,qianseLinks} from '../../qianse-paths.js';
+import {plazaOutline} from '../../qianse.js';
+import {columns} from '../../qianse-court.js';
 import {frameRings} from '../../qianse-frames.js';
 import {parkRoute,parkBranch,parkCentre,parkCourtEdge} from '../../park-walk.js';
 import {tortoise,rabbit} from '../../park-animals.js';
@@ -93,7 +96,7 @@ function sitePlans(){
     // Match the three oval beds and the bench beside the southern path.
     for(const [x,z,w,d,,colour] of lawnBeds)
       add(colour==='#ff5177'?'flowers':'pad',oval(x,z,w,d).filter((_,i)=>i%3===0));
-    add('shelter',[[657,-544.29],[659,-544.29],[659,-543.71],[657,-543.71]]);
+    add('bench',[[657,-544.29],[659,-544.29],[659,-543.71],[657,-543.71]]);
   }
   if(world.D.huoli){
     const {decks,island}=huoliGateMap;
@@ -148,6 +151,27 @@ function sitePlans(){
     add('pad',oval(x,z,w,d));
     add(model===tortoise?'tortoise':'rabbit',oval(x,z,w*.59,d*.6));
   }
+  add('court',plazaOutline().filter((_,i)=>i%2===0||i===9||i===31||i===65));
+  add('roundel',oval(120,-256.8,3.12,3.12));
+  add('mast',oval(120,-256.8,.75,.75).filter((_,i)=>i%3===0));
+  for(const [x,z] of columns)add('mast',oval(x,z,.35,.35).filter((_,i)=>i%4===0));
+  add('mast',oval(109.72,-76.98,1.443,1.443).filter((_,i)=>i%3===0));
+  // The two long sides give the walking direction of each stair symbol.
+  // The narrow stair passes between the pool and the eight seating tiers.
+  const foot=116.89,top=foot+24*.347;
+  add('court',[[107.12,-21.5],[112.6,-21.5],[112.6,-6.47],[foot,-6.47],
+    [top,-8.08],[top,-16.9],[128.55,-16.9],[128.55,4.7],[112.6,4.7],[112.6,8.6],[107.12,8.6]]);
+  add('pool',[[112.6,-16.9],[top,-16.9],[top,-8.08],[121.05,-6.87],[foot,-6.47],[112.6,-6.47]]);
+  add('gate',[[125.33,-12.64],[126.08,-12.64],[126.08,-8.3],[125.33,-8.3]]);
+  add('steps',[[foot,-6.47],[top,-8.08],[top,4.7],[foot,4.7]]);
+  add('steps',[[117.25,67.15],[119.51,67.15],[119.51,69.61],[117.25,69.61]]);
+  add('steps',[[122.24,67.15],[123.27,67.15],[123.27,69.61],[122.24,69.61]]);
+  add('court',[[117.25,67.15],[124.26,67.15],[124.26,69.61],[117.25,69.61]]);
+  add('gate',[[124.26,67.15],[124.74,67.15],[124.74,69.61],[124.26,69.61]]);
+  add('court',[[112.19,27.86],[118.8,27.86],[118.8,29.61],[114.15,29.61],[114.15,32.86],[112.19,32.86]]);
+  add('steps',[[112.19,29.61],[112.19,32.86],[114.15,32.86],[114.15,29.61]]);
+  add('court',[[111.62,32.86],[120.28,32.86],[120.28,41.06],[127.67,41.06],
+    [127.67,51.94],[114.06,51.94],[111.62,45.477]]);
   for(const ring of frameRings)add('shelter',ring);
   if(world.D.qiEntry)add('gate',entryRoof);
   return details;
@@ -233,6 +257,14 @@ export function snapshot(){
   walks.push(...villaWalks(D));
   const alleys=D.equ&&equPaths(D.equ.sites,world.ground,world.roads).walks;
   walks.push(...gardenLinks(D,alleys),...lakeLinks());
+  function parkLink(w,inset,p,zh,en,stop){
+    walks.push({...walk(p,w),park:true,foot:true,inset,stop,title:zh?[zh,en]:undefined});
+  }
+  const pavement=eastPavement(world.roads[580]);
+  if(pavement.length){
+    qianseLinks(parkLink);
+    parkLink(.8,.5,pavement,'绿怡东路步道','Lüyi East footway');
+  }
   // Cross the kerbs but keep selectable starts on the paving.
   walks[1].p.unshift([237.84,697]);
   walks[1].inset=5.5;

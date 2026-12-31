@@ -1,6 +1,6 @@
 import {villaName} from './villa-streets.js';
 import {mapBike} from './map-bike.js';
-import {streetName,districtName} from './explore-places.js';
+import {streetName,districtName,walkArea} from './explore-places.js';
 
 // Register input only during a walk. Keep the original IDs and public API
 // so bookmarks, map recovery and changes of mode share the same controls.
@@ -25,7 +25,8 @@ export function cycleControls($,world,lookup,t,follow){
     if(n&&lastName!==n){lastName=n;english=streetName(n)}
     const {villa,garden,title}=walker.road;
     let name;
-    if(walker.road.shore)name=title?t(title[1],title[0]):t('Clifford Lake','祈福湖');
+    const area=walkArea(walker.road);
+    if(area)name=title?t(title[1],title[0]):t(area[1],area[0]);
     else if(garden&&title)name=t(title[1].replace(' Road gate',' gate'),title[0]);
     else if(garden==='绿怡南路')name=t('Palm walk','棕榈步道');
     else if(villa||garden)name=t(districtName(villa||garden)+' · Garden walk',(villa||garden)+' · 花园步道');

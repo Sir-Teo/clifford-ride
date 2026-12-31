@@ -4,6 +4,15 @@
 const X=120,Z=-256.8,STEP=Math.PI/32;
 const court=9.65,walk=14.65,apron=16.8;
 
+// The changes of radius at the ends of the fan are square steps.
+export function plazaOutline(){
+  const arc=(a,b,r)=>Array.from({length:b-a+1},(_,j)=>{
+    const t=(a+j)*STEP;
+    return [X-r*Math.sin(t),Z-r*Math.cos(t)];
+  });
+  return [...arc(-1,8,apron),...arc(8,29,walk),...arc(29,63,court)];
+}
+
 export function inQiansePlaza(x,z){
   const u=X-x,v=Z-z;
   if(Math.abs(u)>17.2||Math.abs(v)>17.2)return false;

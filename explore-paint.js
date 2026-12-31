@@ -57,13 +57,29 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     .sort((a,b)=>b.road.c-a.road.c||a.road.len-b.road.len);
   const blocks=footprints.map(p=>shape(p));
   const detailInk={sand:'#efdcb6',court:'#ebe2d5',deck:'#e8cfab',sail:'#fffdf3',fold:'#eae6d6',mast:'#a29475',gate:'#425956',
-    flowers:'#dc8a93',pool:'#93d4e1',roundel:'#f6ecd6',shelter:'#b7b79d',pad:'#a5c3ae',tortoise:'#418e7b',rabbit:'#fffcef'};
-  const plans=(D.sitePlans||[]).map(([kind,ring])=>({...shape(ring),kind,above:!['deck','court','pool','sand'].includes(kind)}));
+    flowers:'#dc8a93',pool:'#93d4e1',roundel:'#f6ecd6',shelter:'#b7b79d',bench:'#b7b79d',pad:'#a5c3ae',tortoise:'#418e7b',rabbit:'#fffcef'};
+  const plans=(D.sitePlans||[]).map(([kind,ring])=>{
+    const plan=shape(ring);
+    if(kind==='steps'){
+      // Cache transverse lines at symbol scale, about one per metre.
+      const [[x,z],[u,v],[U,V],[X,Z]]=ring;
+      const n=Math.max(2,Math.round(Math.hypot(u-x,v-z)));
+      for(let i=1;i<n;i++){
+        plan.path.moveTo(x+(u-x)*i/n,z+(v-z)*i/n);
+        plan.path.lineTo(X+(U-X)*i/n,Z+(V-Z)*i/n);
+      }
+    }
+    return {...plan,kind,above:!['deck','court','pool','sand'].includes(kind)};
+  });
   function drawPlans(g,s,visible,above){
     if(s<.9)return;
     for(const plan of plans){
       const {kind,path}=plan;
       if(above!==plan.above||!visible(plan))continue;
+      if(kind==='steps'){
+        if(s>=2){g.strokeStyle='#8b775c99';g.lineWidth=.8/s;g.stroke(path)}
+        continue;
+      }
       if(kind==='boundary'){
         g.strokeStyle='#fffdf3';g.lineWidth=1.25/s;g.stroke(path);
         continue;

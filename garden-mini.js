@@ -7,6 +7,8 @@ import {binfenWalks} from './binfen-walk.js';
 import {banshanWalks} from './banshan-garden.js';
 import {yiyunWalks} from './yiyun-parking.js';
 import {walkLinks} from './haiqing-walk.js';
+import {qianseLinks} from './qianse-paths.js';
+import {plazaOutline} from './qianse.js';
 import {parkRoute,parkBranch} from './park-walk.js';
 import {lakeRoute,westApproach} from './lake-walk.js';
 import {plazaPoint,reflectingRim} from './lake-plaza.js';
@@ -48,17 +50,19 @@ export function gardenMini(D,tops,mall,villas=villaWalks(D)){
   // Lay the court below the entire tile of approach paths.
   add(sandOutline,'#aa8861');
   add([[384,860],[384,869.8]],sand,4.2);
-  const shore=(_w,_inset,p)=>add(p,sand,4.2);
-  northLinks(shore);
-  southLinks(shore);
+  const footway=(_w,_inset,p)=>add(p,sand,4.2);
+  northLinks(footway);
+  southLinks(footway);
   dockLinks((w,_inset,p)=>add(p,w<1?'#bb9e7d':sand,w<1?3:4.2));
   add([[268.5,398.3]],'#4a8fa6',0,8.92);
   add(reflectingRim.map(([d,u])=>plazaPoint(d,u)),'#4a8fa6');
   add([[237.84,697],...lakeRoute],sand,4.2);
   add([[237.75,762.6],...westApproach],sand,4.2);
   add([[283,768]],sand,0,6.65);
-  add(parkRoute,sand,2);
-  add(parkBranch,sand,2);
+  add(plazaOutline(),'#aa8861');
+  add(parkRoute,sand,4.2);
+  add(parkBranch,sand,4.2);
+  qianseLinks(footway);
   // A 4.2 m stroke remains a little over one CSS pixel on the phone HUD.
   function walks(lines){
     for(const {p,w} of lines)add(p,sand,Math.max(4.2,w));

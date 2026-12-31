@@ -2656,6 +2656,15 @@ function shoreFoot(x,z){
   return lakeShadeFoot(x,z)||sandCourt(x,z)||x>=329.7&&x<=334&&Math.abs(z-835.55)<=.76||
     z>=425&&nearRoad(x,z,shoreTrail)?.e<=0;
 }
+// The east footway of 绿怡东路 connects the separate park entrances.
+// Stay on its side of the street and retain vehicle and obstacle checks.
+function qianseFoot(x,z){
+  if(x<98||x>131||z< -592||z>84)return false;
+  if(inQiansePlaza(x,z)||playFloor(x,z)!=null||atShade&&(cascadeFloor(x,z)!=null||sunFloor(x,z)!=null))return true;
+  const n=nearRoad(x,z,r=>r.i===580);
+  if(!n||x<n.x||n.e>=1.7)return false;
+  return n.e>=-.4||Math.abs(z+563.75)<.8||Math.abs(z-44.1)<.7||Math.abs(z-68.38)<.8;
+}
 function land(x,z,h){
   // In the air view a tap carries no heading. Look along the private
   // passage and leave explicit headings from the map untouched.
@@ -2667,7 +2676,7 @@ function land(x,z,h){
     }
   }
   const paved=D.equ&&equGateLift(x,z)>0||parkPaving(x,z)||onMartLink(x,z)||lakePath(x,z)||D.academy&&yardLanding(x,z);
-  const court=(onVillaWalk(x,z)||shoreFoot(x,z)||D.mingdu&&mingduCourtDrive(x,z)||D.yiyunCourt&&yiyunOnWalk(x,z)||
+  const court=(onVillaWalk(x,z)||shoreFoot(x,z)||qianseFoot(x,z)||D.mingdu&&mingduCourtDrive(x,z)||D.yiyunCourt&&yiyunOnWalk(x,z)||
     mall&&wonderCourtLift(x,z)>0||D.huoli&&(gateLift(x,z)>0||onHuoliBridge(x,z)))&&streetFoot(x,z,h??Math.PI);
   const start=court||(paved?{x,z,h:h??Math.PI}:springGuide?.start(x,z,h)??landing(x,z,h));
   if(start)placePlayer(start);
@@ -3045,7 +3054,7 @@ function streetFoot(x,z,h){
   if(D.waterClub&&x>675&&x<790&&z> -862&&z< -763&&
       (W.inside(gardenDeck,x,z)||W.inside(channelDeck,x,z)))return;
   if(!(nearRoad(x,z,rideable)?.e<2.4||lakePath(x,z)||surf(x,z)-ground(x,z)>.035||
-       qingyiFoot(x,z)||luyiFoot(x,z)||shoreFoot(x,z)||gardenLawn(x,z)||ninthLawn(x,z)||
+       qingyiFoot(x,z)||luyiFoot(x,z)||shoreFoot(x,z)||qianseFoot(x,z)||gardenLawn(x,z)||ninthLawn(x,z)||
        D.yiyunCourt&&yiyunOnWalk(x,z)||
        D.mingjia&&mingjiaVerge(x,z)))return;
   return {x,z,h,precise:true};
@@ -3284,6 +3293,22 @@ function streetMini(school,guide){
   if(guide)drawTrail(mini,player,guide,.95);
   if(!player.tunnel&&finds)for(const l of finds.list)if(l.t<2&&!l.o&&!finds.got.has(l.id)&&Math.hypot(l.x-player.x,l.z-player.z)<165){mini.fillStyle=l.t?'#8fd0e6':'#ffc14d';mini.beginPath();mini.arc(l.x,l.z,6.5,0,7);mini.fill()}mini.restore();
 }
+function qianseName(x,z,n,zh){
+  if(x<102||x>131||z< -592||z>84)return;
+  if(inQiansePlaza(x,z))return x<110.5?(zh?'柱廊':'Colonnade'):(zh?'圆广场':'Round plaza');
+  if(onMartLink(x,z))return zh?'便利店旁':'Mart passage';
+  if(playFloor(x,z)!=null)return zh?'滑梯平台':'Slide platform';
+  if(atShade&&sunFloor(x,z)!=null)return zh?'太阳门':'Sun arch';
+  if(atShade&&cascadeFloor(x,z)!=null)return zh?'假山石阶':'Rock garden stairs';
+  if(parkPaving(x,z)){
+    if(z> -85)return zh?'林间凉亭':'Woodland shelter';
+    if(z> -529&&z< -479)return zh?'龟兔竞赛场':'Tortoise and rabbit';
+    if(z> -378&&z< -333)return zh?'砖径':'Brick walk';
+    if(z> -431&&z< -378)return zh?'长廊步道':'Shelter walk';
+    return zh?'花园步道':'Garden walk';
+  }
+  if(n?.r.i===580&&n.e>0&&n.e<1.6&&x>n.x)return zh?'绿怡东路步道':'Lüyi East footway';
+}
 function shoreName(x,z,n,zh){
   if(x<237||x>596||z<370||z>871)return;
   if(z<445){
@@ -3378,6 +3403,8 @@ function hud(){
     [nm,t]=lang==='zh'?['钟福广场',aisle?'西侧通道':'停车场']:['Zhongfu Plaza',aisle?'West service lane':'Car park'];
   }else if(n?.r.i===717&&n.e<.5){
     [nm,t]=lang==='zh'?['烧烤园入口桥','祈福湖']:['BBQ Garden bridge','Clifford Lake'];
+  }else if((nm=qianseName(x,z,n,lang==='zh'))){
+    t=lang==='zh'?'千色园':'Qianse Garden';
   }else if(lake&&(nm=shoreName(x,z,n,lang==='zh'))){
     t=lang==='zh'?'祈福湖':'Clifford Lake';
   }else if(D.shore&&x>1296&&x<1319&&z>181&&z<213.6){
