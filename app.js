@@ -35,6 +35,7 @@ import {ninthLawn} from './shan-ninth-verge.js';
 import {gardenBed,bedTree,gardenLawn} from './qingyi-garden-bed.js';
 import {qingyiFoot} from './qingyi-circle.js';
 import {kangyiWalk} from './kangyi-foot.js';
+import {cuiyiWalks} from './cuiyi-paths.js';
 import {luyiWalks} from './luyi-paths.js';
 import {luyiFoot} from './luyi-west.js';
 import {lakeShadeFoot} from './lake-north-trail.js';
@@ -2637,23 +2638,23 @@ function pick(x,y){
 }
 // ---------- moves between map and street
 // A tap midway down a shortcut must not snap to a parallel villa road.
-const villaLines=villaWalks(D),gardenLines=gardenLinks(D,equGround?.walks),luyiLines=luyiWalks(D);
+const villaLines=villaWalks(D),gardenLines=gardenLinks(D,equGround?.walks),rowLines=luyiWalks(D).concat(cuiyiWalks(D,W.roads));
 function onVillaWalk(x,z){
   if(z< -577||z>331||x<245||x>1068)return false;
   return walkAt(z>0?gardenLines:villaLines,x,z);
 }
 // Group short approaches by street depth so movement only tests nearby gates.
-const luyiBands=new Map();
-for(const line of luyiLines){
+const rowBands=new Map();
+for(const line of rowLines){
   const z=line.p.map(p=>p[1]),half=line.w/2,end=Math.floor((Math.max(...z)+half)/16);
   for(let i=Math.floor((Math.min(...z)-half)/16);i<=end;i++){
-    if(!luyiBands.has(i))luyiBands.set(i,[]);
-    luyiBands.get(i).push(line);
+    if(!rowBands.has(i))rowBands.set(i,[]);
+    rowBands.get(i).push(line);
   }
 }
-function luyiWalkAt(x,z){
-  if(x< -116||x>101)return;
-  const lines=luyiBands.get(Math.floor(z/16));
+function rowWalkAt(x,z){
+  if(x< -132||x>101)return;
+  const lines=rowBands.get(Math.floor(z/16));
   return lines&&walkAt(lines,x,z);
 }
 function walkAt(lines,x,z){
@@ -2695,7 +2696,7 @@ function land(x,z,h){
     }
   }
   const paved=D.equ&&equGateLift(x,z)>0||parkPaving(x,z)||onMartLink(x,z)||lakePath(x,z)||D.academy&&yardLanding(x,z);
-  const court=(onVillaWalk(x,z)||luyiWalkAt(x,z)||shoreFoot(x,z)||qianseFoot(x,z)||D.mingdu&&mingduCourtDrive(x,z)||D.yiyunCourt&&yiyunOnWalk(x,z)||
+  const court=(onVillaWalk(x,z)||rowWalkAt(x,z)||shoreFoot(x,z)||qianseFoot(x,z)||D.mingdu&&mingduCourtDrive(x,z)||D.yiyunCourt&&yiyunOnWalk(x,z)||
     mall&&wonderCourtLift(x,z)>0||D.huoli&&(gateLift(x,z)>0||onHuoliBridge(x,z)))&&streetFoot(x,z,h??Math.PI);
   const start=court||(paved?{x,z,h:h??Math.PI}:springGuide?.start(x,z,h)??landing(x,z,h));
   if(start)placePlayer(start);
@@ -3073,7 +3074,7 @@ function streetFoot(x,z,h){
   if(D.waterClub&&x>675&&x<790&&z> -862&&z< -763&&
       (W.inside(gardenDeck,x,z)||W.inside(channelDeck,x,z)))return;
   if(!(nearRoad(x,z,rideable)?.e<2.4||lakePath(x,z)||surf(x,z)-ground(x,z)>.035||
-       qingyiFoot(x,z)||luyiFoot(x,z)||luyiWalkAt(x,z)||shoreFoot(x,z)||qianseFoot(x,z)||gardenLawn(x,z)||ninthLawn(x,z)||
+       qingyiFoot(x,z)||luyiFoot(x,z)||rowWalkAt(x,z)||shoreFoot(x,z)||qianseFoot(x,z)||gardenLawn(x,z)||ninthLawn(x,z)||
        D.yiyunCourt&&yiyunOnWalk(x,z)||
        D.mingjia&&mingjiaVerge(x,z)))return;
   return {x,z,h,precise:true};
@@ -3262,7 +3263,7 @@ function hudStreet(r,x){
   return translatedStreet;
 }
 let miniSports,miniKey='';
-const drawGardens=gardenMini(D,W.tops,mall,villaLines.concat(gardenLines,luyiLines));
+const drawGardens=gardenMini(D,W.tops,mall,villaLines.concat(gardenLines,rowLines));
 const miniRoads=miniRoadPaths(roadH),academyTops=W.tops.filter(t=>t.academy);
 function streetMini(school,guide){
   mini.save();mini.clearRect(0,0,264,264);mini.beginPath();mini.arc(132,132,132,0,7);mini.clip();mini.fillStyle='#26362f';mini.fillRect(0,0,264,264);mini.translate(132,150);mini.rotate(-player.h);mini.scale(.95,.95);mini.translate(-player.x,-player.z);
@@ -3391,7 +3392,7 @@ function hud(){
     : qingyiPassageAt(x,z)?.street||qingyiPadStreet(W.roads,x,z));
   const frontage=frontageName(n,x,z,lang,W.metroSite,terminal,D.office);
   const haiqing=D.haiqing&&haiqingPlace(n,lang);
-  const rowWalk=!driving.active&&luyiWalkAt(x,z);
+  const rowWalk=!driving.active&&rowWalkAt(x,z);
   let nm,t;
   if(player.tunnel){
     nm=lang==='zh'?'鸿福隧道':'Hongfu Tunnel';
@@ -3479,7 +3480,7 @@ function hud(){
     [nm,t]=lang==='zh'?['青怡居','六街花园']:['Qingyi','6th St garden'];
   }else if(rowWalk&&(!rowWalk.one||n?.e>0)){
     t=walkTitle(rowWalk)[lang==='zh'?0:1];
-    nm=lang==='zh'?'绿怡居':'Lüyi';
+    nm=rowWalk.cuiyi?(lang==='zh'?'翠怡居':'Cuiyi'):(lang==='zh'?'绿怡居':'Lüyi');
   }else if(D.luyiNine&&z<=39&&firstStopLift(x,z)){
     [nm,t]=lang==='zh'?['绿怡居','一街凉亭']:['Lüyi','1st Street shelter'];
   }else if(luyiFoot(x,z)){

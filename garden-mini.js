@@ -65,7 +65,7 @@ export function gardenMini(D,tops,mall,villas=villaWalks(D)){
   qianseLinks(footway);
   // A 4.2 m stroke remains a little over one CSS pixel on the phone HUD.
   function walks(lines){
-    for(const {p,w,luyi,one} of lines)add(p,sand,luyi&&one?2:Math.max(4.2,w));
+    for(const {p,w,luyi,cuiyi,one} of lines)add(p,sand,(luyi&&one||cuiyi)?2:Math.max(4.2,w));
   }
   if(D.huoli)walks(huoliWalks());
   if(D.banshan)walks(banshanWalks());

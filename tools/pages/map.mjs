@@ -21,6 +21,7 @@ import {firstCourt} from '../../luyi-one.js';
 import {nineCourt} from '../../luyi-nine.js';
 import {tenthCourt} from '../../luyi-courts.js';
 import {eastBay,tenthFrame} from '../../luyi-ten-frame.js';
+import {cuiyiWalks} from '../../cuiyi-paths.js';
 import {luyiWalks} from '../../luyi-paths.js';
 import {eastPavement,qianseLinks} from '../../qianse-paths.js';
 import {plazaOutline} from '../../qianse.js';
@@ -79,15 +80,15 @@ function viewpoints(){
 
 // Plan symbols at walking scale. Keep the walkable surfaces distinct
 // from selectable building footprints and from the fixed road network.
-function sitePlans(){
+function sitePlans(walks){
   const details=[];
   function add(kind,points){
     details.push([kind,points.map(pair=>pair.map(n=>Math.round(n*100)/100))]);
   }
   const oval=(x,z,w,d)=>Array.from({length:24},(_,i)=>
     [x+w*Math.cos(Math.PI*i/12),z+d*Math.sin(Math.PI*i/12)]);
+  const rect=(ink,x,z,w,d)=>add(ink,[[x-w,z-d],[x+w,z-d],[x+w,z+d],[x-w,z+d]]);
   if(world.D.luyiNine){
-    const rect=(ink,x,z,w,d)=>add(ink,[[x-w,z-d],[x+w,z-d],[x+w,z+d],[x-w,z+d]]);
     // Use the actual screen openings. The Ninth Street axes in the
     // parking survey can differ from the door centres by several cm.
     const jambs=[];
@@ -112,6 +113,35 @@ function sitePlans(){
     for(const [x,z] of [[-89.84,29.83],[-77.84,32.99]]){
       rect('bench',x,z,.246,.9645);
       for(const dz of [-1.407,1.407])add('pad',oval(x,z+dz,.43,.43).filter((_,i)=>i%4===0));
+    }
+  }
+  if(world.D.cuiyiWalk){
+    // The paired blocks have wider gateposts than the lower garden rows.
+    // No. 25 and two south stairs on Seventeenth have no separate posts.
+    const posts=[];
+    for(const {cuiyi,one,p} of walks){
+      if(!cuiyi||!one)continue;
+      const [x,z]=p[1];
+      if(cuiyi===15&&x===-98||cuiyi===17&&z> -555&&x< -20)continue;
+      let mid=z,half=1.54;
+      if(cuiyi===17){
+        if(x<0){mid+=z> -555?-.3:.3;half=1.65}
+        else if(z< -555){mid=x>70?-562.116:-562.204;half=1.683}
+        if(x===-46.2)for(const side of [-1,1])rect('gate',x+side*1.38,-559.386,.215,.37);
+      }
+      posts.push([x-half,mid],[x+half,mid]);
+    }
+    if(posts.length)add('jambs',posts);
+    if(world.D.cuiyiStop){
+      rect('court',-122.77,-293.4,1.23,1.743);
+      rect('gate',-122.61,-293.4,.761,1.72);
+    }
+    if(world.D.sixteen&&world.D.cuiyiEast){
+      // The chute descends west and the stair faces the stepping stones.
+      rect('sand',59.235,-466.62,2.745,1.76);
+      rect('slide',57.93,-466.62,1.01,.37);
+      rect('stair',60.674,-466.62,.71,.38);
+      rect('slide',59.45,-466.62,.798,.798);
     }
   }
   if(world.D.aqu&&world.D.bqu){
@@ -299,7 +329,7 @@ export function snapshot(){
     qianseLinks(parkLink);
     parkLink(.8,.5,pavement,'绿怡东路步道','Lüyi East footway');
   }
-  walks.push(...luyiWalks(D));
+  walks.push(...luyiWalks(D),...cuiyiWalks(D,world.roads));
   // Cross the kerbs but keep selectable starts on the paving.
   walks[1].p.unshift([237.84,697]);
   walks[1].inset=5.5;
@@ -307,7 +337,7 @@ export function snapshot(){
   walks[2].inset=5;
   return {
     walks,
-    D:{zones:D.zones,areas:D.areas,pois:D.pois,estate:D.estate,buildings,trees,views:viewpoints(),sitePlans:sitePlans(),
+    D:{zones:D.zones,areas:D.areas,pois:D.pois,estate:D.estate,buildings,trees,views:viewpoints(),sitePlans:sitePlans(walks),
       sport:D.sport,pools:D.pools,floorsByRoof,water:D.water,breeze:{pools:D.breeze?.pools},huoli:{pools:D.huoli?.pools},
       mingwang:!!D.mingwang,oldYard:!!D.oldYard},
     pins:mapPlaces(D,world.roads),layout,footprints:mapFootprints(world),

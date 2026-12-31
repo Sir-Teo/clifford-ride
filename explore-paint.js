@@ -62,9 +62,11 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
   // Batch two-point gate approaches by row and width. Keep the individual
   // walks in the navigation index for picking and directions.
   const paths=[],gates=new Map();
-  for(const r of places.labelRoads.filter(r=>r.i!==713&&r.i!==718).concat(mapRoads.slice(roads.length))){
-    if(r.luyi&&r.one){
-      const key=r.luyi+':'+r.w;
+  const walks=mapRoads.slice(roads.length),trails=new Set([713,718]);
+  for(const w of walks)if(w.cuiyi>=575&&w.cuiyi<=579&&!w.one)trails.add(w.cuiyi);
+  for(const r of places.labelRoads.filter(r=>!trails.has(r.i)).concat(walks)){
+    if((r.luyi||r.cuiyi)&&r.one){
+      const key=(r.luyi||r.cuiyi)+':'+r.w;
       if(!gates.has(key))gates.set(key,{road:r,p:[]});
       gates.get(key).p.push(...r.p);
     }else paths.push({...shape(r.p,false),road:r,name:r.n&&streetName(r.n)});
@@ -72,7 +74,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
   for(const {road,p} of gates.values())paths.push({...shape(p,false,'pairs'),road});
   paths.sort((a,b)=>b.road.c-a.road.c||a.road.len-b.road.len);
   const blocks=footprints.map(p=>shape(p));
-  const detailInk={lantern:'#c75136',sand:'#efdcb6',court:'#ebe2d5',deck:'#e8cfab',sail:'#fffdf3',fold:'#eae6d6',mast:'#a29475',gate:'#425956',
+  const detailInk={slide:'#6398bc',stair:'#dfaa57',lantern:'#c75136',sand:'#efdcb6',court:'#ebe2d5',deck:'#e8cfab',sail:'#fffdf3',fold:'#eae6d6',mast:'#a29475',gate:'#425956',
     flowers:'#dc8a93',pool:'#93d4e1',roundel:'#f6ecd6',shelter:'#b7b79d',bench:'#b7b79d',pad:'#a5c3ae',tortoise:'#418e7b',rabbit:'#fffcef'};
   const plans=(D.sitePlans||[]).map(([kind,ring])=>{
     const plan=shape(ring,true,kind);
@@ -296,7 +298,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     if(selected?.r){
       g.strokeStyle='#198672';g.lineWidth=Math.max(3/s,selected.r.w*.52);
       const r=selected.r;
-      if(r.luyi&&r.one){
+      if((r.luyi||r.cuiyi)&&r.one){
         g.beginPath();g.moveTo(...r.p[0]);g.lineTo(...r.p[1]);g.stroke();
       }else g.stroke(paths.find(a=>a.road===r).path);
     }

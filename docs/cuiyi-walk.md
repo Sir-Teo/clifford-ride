@@ -84,3 +84,15 @@ The two raised crowns follow the existing clipped rows at the ends of buildings 
 The [player walk](../tests/luyi-scooter-walk.cjs) crosses the old obstruction, returns to the opening and turns west into 578. Chromium and touch WebKit both completed 50.32 m in 206 steps with a maximum rise or fall of 2.60 cm. Southbound traffic eases away from the scooter before reaching its canopy. The [bus clearance checks](../tests/luyi-east-parking.test.mjs) include the two cars just north of this garden in their final positions after accounting for the speed table.
 
 The [pedestrian check](../tests/luyi-east-people.cjs) follows the west pavement from 401 to 681 m along road 580 and back. It samples a walker who continues past crossings and both people in a stationary conversation at 7 cm intervals. In each browser, all 24,006 positions cleared the building and 32 cm radius contact checks. These are isolated placements. Simultaneous encounters with moving vehicles or the player can displace a pedestrian.
+
+## Walking map and the northern connections
+
+The [walking map](../cuiyi-paths.js) follows the original junctions of 575–579. The five descriptions identify each path by the street immediately south of it. They are navigation labels for the game. Motor vehicles still use the original road graph.
+
+* On [576](cuiyi-east.md) the walking line bends around the north side of the obstacle near metre 149. The two extra points follow the [pedestrian diversion](../cuiyi-bypass.js). The junctions and underlying survey stay fixed.
+* The [stepping stones](../cuiyi-stepping.js) connect 575 to 576 through the parking gap at x 62.04 on Sixteenth. The play frame beside the southern end has stairs on the east, a blue roof and a chute to the west. The exact spacing, shape of the roof and colours are estimates.
+* From 579 the western pavement continues past the [northbound shelter](cuiyi-stop.md) to Twelfth. The shorter side paths mark the western landing and the eastern wall. The eastern route stops 85 cm before the end of the paving for clearance.
+
+The 75 street approaches follow [Eleventh](luyi-nine.md), [Twelfth and Thirteenth](cuiyi-south.md), [Fifteenth](cuiyi-fifteen.md), [Sixteenth](cuiyi-sixteen.md) and [Seventeenth](cuiyi-seventeen-front.md). There are 72 pairs of gate markers. No. 25 on Fifteenth and the two western stairs south of Seventeenth have no separate pair. The [tiled arch](hedge-walk.md) uses an illustrative photograph whose precise location is unknown. Widths and stopping points are estimates for the game. The paths end outside the homes.
+
+Run `node --test tests/cuiyi-paths.test.mjs` for map geometry, search and travel in both directions. With a local source server, `node tests/cuiyi-gardens-walk.cjs` and `WEBKIT=1 node tests/cuiyi-gardens-walk.cjs` take the same walker through the five gardens, the play area crossing and the shelter.

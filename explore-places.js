@@ -15,12 +15,12 @@ const neighbourhoods={
   祈福缤纷汇:'Binfenhui',祈福名都:'Mingdu','祈福·半山臻品':'Banshan Zhenpin','祈福·名望天下':'Mingwang Tianxia'
 };
 export const districtName=zh=>neighbourhoods[zh]||zh;
-const lakeNames=['祈福湖','Clifford Lake'],parkNames=['千色园','Qianse Garden'],luyiNames=['绿怡居','Lüyi'];
-export const walkArea=r=>r?.park?parkNames:r?.shore?lakeNames:r?.luyi?luyiNames:null;
+const lakeNames=['祈福湖','Clifford Lake'],parkNames=['千色园','Qianse Garden'],luyiNames=['绿怡居','Lüyi'],cuiyiNames=['翠怡居','Cuiyi'];
+export const walkArea=r=>r?.park?parkNames:r?.shore?lakeNames:r?.luyi?luyiNames:r?.cuiyi?cuiyiNames:null;
 // Road 4 serves the six shared gates along 绿怡南路.
-const entries=[null,...['一','二','三','南','五','六','七','八','九','十','十一'].map((n,i)=>
+const entries=[null,...['一','二','三','南','五','六','七','八','九','十','十一','十二','十三',null,'十五','十六','十七'].map((n,i)=>
   i===3?['南路院门','South Rd entrance']:[n+'街院门',(i+1)+(['st','nd','rd'][i]||'th')+' St entrance'])];
-export const walkTitle=r=>r?.title||entries[r?.luyi]||null;
+export const walkTitle=r=>r?.title||entries[r?.luyi||r?.cuiyi]||null;
 const streets={
   千色园:'Qianse Garden',
   豪景西路:'Haojing West Road',倚湖路:'Yihu Road',倚湖街:'Yihu Street',青怡路:'Qingyi Road',
@@ -288,7 +288,7 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
     const [x,z]=at(r,r.len*(r.stop??.5)),[zh,en]=r.title;
     const area=walkArea(r);
     add({zh:area[0]+' · '+zh,en:area[1]+' · '+en,x,z,type:'street',r,caption:{zh,en},
-      alias:r.luyi?'绿怡'+zh:undefined});
+      alias:r.luyi||r.cuiyi<100?'绿怡'+zh:undefined});
   }
   const rank=p=>p.type==='ground'?4:p.type==='room'?3:p.type==='view'?2:p.type==='photo'?1:0;
   const labels=all.filter(p=>p.pr!=null).sort((a,b)=>a.pr-b.pr);

@@ -58,6 +58,7 @@ export function cuiyiFifteenSite(D){
 }
 const north=[-98,-73.9,-45.8,-17.45,13.7,45.8,77.8];
 const south=[-102,-74.35,-46.15,-17.8,13.4,45.45,77.5];
+export {north as fifteenNorth,south as fifteenSouth};
 const left=-121,right=92.78;
 export function fifteenEdge(x){
   const bay=6.45-1.32*Math.min(1,Math.max(0,(x+22)/18));

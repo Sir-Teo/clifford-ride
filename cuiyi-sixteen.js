@@ -56,6 +56,7 @@ export function compactSixteen(W,tops){
 }
 
 const south=[-101.3,-73.6,-45.35,-17.05,14.15,46.2,62.04,78.25];
+export {gates as sixteenNorth,south as sixteenSouth};
 const left=-115,right=87;
 function edge(x){
   const bay=6.36-.98*Math.min(1,Math.max(0,(x+22)/18));
