@@ -144,10 +144,28 @@ export function lakesideVerge(W){
   paint(W);
   northVerge(W);
   westVerge(W);
+  // Three ochre bands sit above a long black heel. Keep sharp colour
+  // seams but close only the exposed top of the eight-sided shaft.
+  const rim=Array.from({length:8},(_,j)=>[Math.cos(j*Math.PI/4),Math.sin(j*Math.PI/4)]);
+  const black=W.lin(dark),yellow=W.lin(ochre);
   const post=(x,z)=>{
     const y=ground(x,z)+.139;
     cyl('metal',x,y,z,.097,.047,dark,8);
-    for(let j=0;j<6;j++)cyl('plain',x,y+.047+j*.137,z,.054,.138,j%2?dark:ochre,8);
+    const B=W.details?.batch('plain',x,z,W.Buf)??W.buf('plain',x,z);
+    let h=.047;
+    for(const [j,H] of [.227,.339,.451,.563,.675,.787,.87].entries()){
+      const k=B.nv,col=j%2?yellow:black;
+      for(const [a,b] of rim)for(const t of [h,H])
+        B.v(x+.054*a,y+t,z+.054*b,a,0,b,0,0,...col);
+      for(let i=0;i<16;i+=2){
+        const a=k+i,b=k+(i+2)%16;
+        B.tri(a,a+1,b);B.tri(b,a+1,b+1);
+      }
+      h=H;
+    }
+    const k=B.nv;
+    for(const [a,b] of rim)B.v(x+.054*a,y+h,z+.054*b,0,1,0,0,0,...black);
+    for(let i=1;i<7;i++)B.tri(k,k+i+1,k+i);
     solid(x,z,.132,.132);
   };
   for(const a of [-10.59,-5.68,-2.84,2.92])post(...sidePoint(a,2.98));
@@ -188,12 +206,18 @@ export function lakesideVerge(W){
   solid(x,z,.12,.12);
   // Lightweight wire panels sit on thin steel posts. The black gate
   // leaves fold back along the fence, leaving the central opening free.
-  function panel(a,b,A,B){
+  function panel(a,b,A,B,braced=false){
     const [X,Z]=sidePoint(a,b),[U,T]=sidePoint(A,B),Y=ground(X,Z),H=ground(U,T);
     const point=(t,h)=>V(X+(U-X)*t,Y+(H-Y)*t+h,Z+(T-Z)*t);
     const steel='#334d3b';
     beam('metal',point(0,.07),point(0,1.96),.073,.073,steel);
     for(const h of [.19,.95,1.87])beam('metal',point(0,h),point(1,h),.039,.039,steel);
+    if(braced){
+      // Pale kerb and a braced half-panel to the right of the drain.
+      beam('plain',point(0,.154),point(1,.154),.19,.218,'#d2cabb');
+      beam('metal',point(.49,.24),point(.49,1.87),.056,.056,steel);
+      beam('metal',point(.37,1.87),point(.67,.24),.052,.052,steel);
+    }
     const count=Math.ceil(Math.hypot(A-a,B-b)/.17);
     for(let k=1;k<=count;k++){
       const t=k/count;
@@ -201,7 +225,7 @@ export function lakesideVerge(W){
     }
     W.walls.push([X,Z,U,T]);
   }
-  panel(-12.8,5.6,-10.1,5.6);panel(-5.75,5.6,-2.54,5.6);
+  panel(-12.8,5.6,-10.1,5.6);panel(-5.75,5.6,-2.54,5.6,true);
   for(let j=0;j<4;j++){
     const a=-12.8+j*2.565,b=5.6+j*2.6625;
     panel(a,16.25,a+2.565,16.25);

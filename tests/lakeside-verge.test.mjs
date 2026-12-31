@@ -11,9 +11,13 @@ W.setData(data);
 W.prepRoads();
 const {D,roads}=W,estate=W.pts(D.estate[0]);
 const boxes=[],walls=[],solids=[],signs=[],balls=[],mesh={userData:{}};
-const items=lakesideVerge({...W,walls,V:(...a)=>new Vector3(...a),buf:()=>new W.Buf(),
+const posts=new W.Buf(),front=[];
+const items=lakesideVerge({...W,walls,V:(...a)=>new Vector3(...a),
+  buf:m=>m==='plain'?posts:new W.Buf(),
   solid:(...p)=>solids.push(p),sign:(...p)=>signs.push(p),box:(...p)=>boxes.push(p),
-  ball:(...p)=>balls.push(p),beam(){},patch:()=>mesh,cyl(){}});
+  ball:(...p)=>balls.push(p),beam(m,a,b,w,h){
+    if(h===.218||h===.052||h===.056)front.push([a,b,w]);
+  },patch:()=>mesh,cyl(){}});
 const cars=D.items.filter(t=>t[2]===4);
 
 test('the kindergarten and 7座 parking rows leave a continuous riding lane',()=>{
@@ -70,5 +74,38 @@ test('all 15 scooters fit their paved court and the two-way gate stays open',()=
     assert.ok(W.inside(estate,x,z)&&W.roadGap(x,z)>2);
     for(const [a,b,c,d] of walls)assert.ok(segmentDistance(x,z,[a,b],[c,d])>.84);
     assert.ok(Math.hypot(x-sidePoint(-7.93,11)[0],z-sidePoint(-7.93,11)[1])>3);
+  }
+});
+
+test('each gate post carries three yellow bands over a dark foot and one exposed cap',()=>{
+  const {P,N,I,C,nv,ni}=posts;
+  const centres=solids.filter(([,,w])=>w===.132);
+  assert.equal(centres.length,10);
+  assert.equal(nv,10*120);
+  assert.equal(ni,10*118*3);
+  const point=i=>new Vector3().fromArray(P,i*3);
+  for(const [j,[x,z]] of centres.entries()){
+    const y=W.ground(x,z)+.139,start=j*120;
+    for(let i=start;i<start+120;i++){
+      const p=point(i);
+      assert.ok(Math.abs(Math.hypot(p.x-x,p.z-z)-.054)<.0001);
+      assert.equal(C[4*i]>10000,Math.floor((i-start)/16)%2===1&&i<start+112);
+      if(i>=start+112)assert.ok(Math.abs(p.y-y-.87)<.0001);
+      else if(i>=start+16&&i%2===0)assert.equal(p.y,P[(i-15)*3+1]);
+    }
+  }
+  for(let i=0;i<ni;i+=3){
+    const a=point(I[i]),b=point(I[i+1]),c=point(I[i+2]);
+    assert.ok(b.sub(a).cross(c.sub(a)).dot(new Vector3().fromArray(N,I[i]*4))>0);
+  }
+});
+
+test('the raised kerb and brace stop beside the scooter gate drain',()=>{
+  const left=sidePoint(-5.75,5.6),right=sidePoint(-2.54,5.6);
+  assert.equal(front.length,3);
+  for(const [a,b,w] of front)for(const {x,z} of [a,b]){
+    assert.ok(segmentDistance(x,z,left,right)<1e-6);
+    const [X,Z]=sidePoint(-7.93,5.6);
+    assert.ok(Math.hypot(x-X,z-Z)-w/2>2);
   }
 });
