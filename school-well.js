@@ -408,10 +408,14 @@ function lifts(W,y,opening){
     for(const s of [-1,1])b(x+s*.633,y,-15.697,.043,2.408,.082,silver);
     b(x,y+2.368,-15.697,1.31,.062,.082,'#bcbcb6');
     b(x,y+.01,-14.961,liftPadWidth,.009,.773,teal);
-    b(x,y+.021,-14.66,1.346,.012,.041,'#f1bf6c');
+    W.plane('plain',x,y+.033,-14.66,1.346,.041,'#f1bf6c');
     for(const s of [-1,1])b(x+.106*s,y+.024,-14.94,.302,.008,.047,'#ffe0a1',-s*.51);
     W.panel('boards',x,y+2.54,-15.846,1.224,.337,0,cream,uv(y?.501:.001,.741,.497,.126));
   }
+  // Two dark pictures flank the cars in the 03:32 pullback. Crop
+  // abstract colour from the poster atlas without the invented titles.
+  W.panel('boards',-7.59,y+1.54,-15.929,.184,.257,0,'#cebdcd',uv(.806,.419,.184,.19));
+  W.panel('boards',-3.904,y+1.502,-15.929,.181,.294,0,'#8f9d98',uv(.206,.426,.184,.199));
   // Paired red car indicators and a corkboard immediately to their left.
   const controls=-5.605,cork=-5.995;
   b(controls,y+.978,-15.854,.248,.369,.063,silver);

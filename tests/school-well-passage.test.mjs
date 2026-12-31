@@ -44,6 +44,15 @@ for(const compact of [false,true])test('Open south gallery, fifth-floor doorway 
     for(const z of [-4.32,4.32])assert.ok(hit(1.63,z,d));
     assert.ok(hit(14.4+2.38,-13.22,d));
   }
+  // Both landings share the lobby atlas. The small outer pictures
+  // end above the printed titles, outside the brushed-steel returns.
+  for(const y of [0,14.4])for(const x of [-7.59,-3.904]){
+    const ray=new Raycaster(new Vector3(x,y+1.62,-15.4),new Vector3(0,0,-1),0,.6);
+    const [picture]=ray.intersectObjects(meshes,false);
+    assert.ok(Math.abs(picture.point.z+15.929)<.001);
+    assert.equal(picture.object.material.map.image.width,768);
+    assert.ok(picture.uv.y>.36&&picture.uv.y<.6);
+  }
   for(const pad of [-6.77,-4.66]){
     walk(court.floors[0],-8.6,0,[-5.75,0],[-5.75,-14.2],[pad,-14.2],[pad,-15.39]);
     walk(court.floors[1],-8.6,-13.22,[-5.75,-13.22],[pad,-13.22],[pad,-15.39]);
