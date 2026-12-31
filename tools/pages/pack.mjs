@@ -2,6 +2,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import * as world from '../../world.js';
 import {snapshot} from './map.mjs';
+import {packVehicles} from './vehicles.mjs';
 import {unpackItems} from '../../survey-items.js';
 import assert from 'node:assert/strict';
 
@@ -31,3 +32,10 @@ writeFileSync(join(folder,'world.json'),JSON.stringify({...data,items:packItems(
 world.setData(data);
 world.prepRoads();
 writeFileSync(join(folder,'map.json'),JSON.stringify(snapshot()));
+
+for(const id of ['cars','scooter']){
+  const model=JSON.parse(readFileSync(new URL('../../models/'+id+'.json',import.meta.url)));
+  const file=await packVehicles(model);
+  writeFileSync(join(folder,id+'.bin'),file);
+  console.log(id,file.length,'bytes');
+}
