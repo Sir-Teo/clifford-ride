@@ -14,8 +14,8 @@ function passage(W){
   const b=(...args)=>W.box('plain',...args);
   b(0,-.116,0,2.54,.12,10.22,'#e1dacd');
   b(0,3.21,0,2.57,.144,10.2,'#f4f2ef');
-  for(let i=-7;i<=7;i++)b(0,.004,.67*i,2.5,.002,.008,'#b5ad9f');
-  for(const x of [-.63,0,.63])b(x,.004,0,.008,.002,10.2,'#b5ad9f');
+  for(let i=-7;i<=7;i++)W.plane('plain',0,.006,.67*i,2.5,.008,'#b5ad9f');
+  for(const x of [-.63,0,.63])W.plane('plain',x,.006,0,.008,10.2,'#b5ad9f');
   const wall=(s,a,c)=>{
     b(s*1.274,0,(a+c)/2,.143,3.23,c-a,'#edece7');
     b(s*1.194,.012,(a+c)/2,.037,.94,c-a,'#bea48c');
@@ -138,10 +138,13 @@ export function cisRooms(S,compact,height,layer){
   function update(x,z,i,t,rainfall){
     time=t;rain=rainfall;
     const here=at(x,z,i);
+    // Only warm the last metre before a studio or the fifth-floor lift
+    // threshold. Longer views load through visible() on the same frame,
+    // and pass() can still acquire a floor before the camera turns.
     for(const r of pieces){
       if(r===here||r===front&&!i&&Math.abs(x-X)<6.8&&z< -317&&z> -342||
-         r===court&&(here===front||here===link||!i&&Math.abs(x-X)<3.5&&z< -320&&z> -331.55)||r===link&&i===4&&x<295&&z< -327||
-         r.id&&r===studios[i]&&Math.abs(x-290)<3.3&&Math.abs(z-doorFor(r.id).z)<3.5)prepare(r);
+         r===court&&(here===front||here===link&&z<join+1.1||!i&&Math.abs(x-X)<3.5&&z< -320&&z> -331.55)||r===link&&i===4&&x<295&&z< -327||
+         r===studios[i]&&Math.abs(x-r.sill)<1.1&&Math.abs(z-(r.z-r.entry))<1.2)prepare(r);
       else if(r.model&&(z> -316||z< -352||x<266||x>340||
         (r===court?i!==0&&i!==4:i!==r.i)))release(r);
     }

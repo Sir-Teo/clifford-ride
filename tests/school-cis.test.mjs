@@ -1,14 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Scene,PerspectiveCamera,Raycaster,Vector3} from '../lib/three.module.min.js';
+import {Scene,Frustum,Matrix4,PerspectiveCamera,Raycaster,Vector3} from '../lib/three.module.min.js';
 import {schoolDoor} from '../school-door.js';
 import {doorFor,names} from '../school-entries.js';
+import {cisRooms} from '../school-cis.js';
 import {steps} from '../international-plan.js';
 
 const label=id=>names(id).slice(0,2).join(' · ');
 const X=304.5,aisle=-329.25,rail=-327.98,link=291.28;
 const caps={
-  lobby:[5,4000],well:[11,24000],passage:[3,800],shelves:[9,37000],
+  lobby:[5,4000],well:[11,24000],passage:[3,550],shelves:[9,37000],
   drama:[13,14000],art:[8,34000],maker:[8,25000]
 };
 const extra={lobby:'International lobby · 国际楼大堂',passage:'Library passage · 图书馆走廊'};
@@ -186,5 +187,39 @@ for(const compact of [true,false])test('CIS south doors to the garden, both lift
     assert.equal(o.parent,null,o.name);
     assert.equal(o.children.length,0,o.name);
     for(const map of maps)assert.equal(map.image.width+map.image.height,0,o.name+' released texture');
+  }
+});
+
+for(const compact of [true,false])test('CIS west studios load on a sightline or a crossing, compact='+compact,t=>{
+  const prev=globalThis.document,gradient={addColorStop(){}};
+  const ctx=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},
+    {get:(o,k)=>o[k]??(()=>{})});
+  globalThis.document={createElement:()=>({getContext:()=>ctx})};
+  t.after(()=>{if(prev)globalThis.document=prev;else delete globalThis.document});
+  const scene=new Scene(),height=i=>33+3.6*i,rooms=cisRooms(scene,compact,height,1);
+  const cam=new PerspectiveCamera(60,1.6,.1,300),view=new Frustum(),matrix=new Matrix4();
+  for(const id of ['maker','art','drama','shelves']){
+    const {z,storey:i}=doorFor(id),x=i===4?link:291.4;
+    const studio=()=>scene.getObjectByName(label(id));
+    const face=side=>{
+      rooms.update(x,z,i,0,0);
+      cam.position.set(x,height(i)+1.62,z);
+      cam.lookAt(x+side,cam.position.y,z);cam.updateMatrixWorld();
+      view.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
+      rooms.visible(x,z,i,view,false);
+    };
+    face(1);
+    assert.ok(!studio(),id+' behind the camera');
+    assert.ok(!scene.getObjectByName(label('well')),'outside the lift sightline');
+    face(-1);
+    const visible=studio();
+    assert.ok(visible?.visible,id+' across the sill');
+    face(1);face(-1);
+    assert.ok(studio()===visible,'reuse across quick turns');
+    rooms.update(210,0,i,0,0);
+    assert.ok(!studio());
+    rooms.update(290.4,z,i,0,0);
+    assert.ok(studio(),id+' ready before walking through backwards');
+    rooms.update(210,0,i,0,0);
   }
 });
