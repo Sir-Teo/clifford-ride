@@ -87,7 +87,7 @@ test('east-west soffit fins stay above the road and align with pale bands on bot
     assert.ok(X-x>5.9&&Y===y&&Z===z);
     // Less than half a pitch, retaining a dark reveal between slats.
     const width=fins.P[3*(k+2)+2]-z;
-    assert.ok(width>.115&&width<.15);
+    assert.ok(width>.087&&width<.09);
     if(!runs.has(y))runs.set(y,[]);
     runs.get(y).push(z);
   }
@@ -97,7 +97,10 @@ test('east-west soffit fins stay above the road and align with pale bands on bot
     assert.equal(bands.length,7);
     for(let i=1;i<bands.length;i++){
       const a=bands[i-1][3],b=bands[i][3];
-      assert.equal(zs.filter(z=>z>a&&z<b).length,14);
+      const slats=zs.filter(z=>z>a&&z<b);
+      assert.equal(slats.length,21);
+      const left=slats[0]-a-.285,right=b-.285-slats.at(-1)-.44*(b-a-.57)/21;
+      assert.ok(left>.05&&Math.abs(left-right)<.0001);
     }
   }
   const [lower,upper]=runs.keys();
@@ -105,11 +108,21 @@ test('east-west soffit fins stay above the road and align with pale bands on bot
 });
 
 test('two glazed bands face each approach, leaving a clear slot beneath the canopy',()=>{
-  const ribbons=new Map();
+  const ribbons=new Map(),joints=new Set();
+  for(let k=0;k<fins.nv;k+=4){
+    if(!fins.N[k*4])continue;
+    const [x,y,a,,,b]=fins.P.slice(3*k,3*k+6);
+    assert.ok(Math.abs(Math.abs(a-b)-.034)<.0001);
+    assert.ok((a-b)*fins.N[k*4]>0);
+    joints.add([x,y,Math.min(a,b),Math.max(a,b)].join());
+  }
+  assert.equal(joints.size,84);
   for(let k=0;k<glass.nv;k+=4){
-    const [x,y,z,,,end,,top]=glass.P.slice(3*k,3*k+9);
+    const [x,y,a,,,b,,top]=glass.P.slice(3*k,3*k+9);
+    const z=Math.min(a,b),end=Math.max(a,b);
     const side=Math.sign(x-679.75);
     assert.equal(glass.N[k*4],127*side);
+    assert.ok((a-b)*(top-y)*side>0);
     // Both approaches should carry a cool horizon gradient within each
     // pane. Windings differ but the low edge is always the first pair.
     for(const offset of [0,1]){
@@ -118,7 +131,7 @@ test('two glazed bands face each approach, leaving a clear slot beneath the cano
       assert.ok(glass.C[hi+2]>glass.C[lo+2]*1.8&&glass.C[hi+2]<32768);
     }
     const key=side+','+y;
-    if(ribbons.has(key))assert.equal(ribbons.get(key),z);
+    if(ribbons.has(key))assert.ok(joints.delete([x,y,ribbons.get(key),z].join()));
     else assert.ok(Math.abs(z+918.6)<.001);
     ribbons.set(key,end);
     assert.ok(top<38.85||y>40.2);
@@ -126,6 +139,7 @@ test('two glazed bands face each approach, leaving a clear slot beneath the cano
     assert.ok(!boxes.some(([,X,Y,Z,w,h,d])=>Math.abs((z+end)/2-Z)<d/2&&
       (y+top)/2>Y&&(y+top)/2<Y+h&&side*(X-x)+w/2>=0));
   }
+  assert.equal(joints.size,0);
   assert.equal(ribbons.size,4);
   assert.ok([...ribbons.values()].every(z=>z>-883));
   assert.ok(!boxes.some(([m])=>m==='lobbyGlass'));

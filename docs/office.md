@@ -30,6 +30,12 @@ The [entrance A photograph](https://img.peerwu.xyz/media/variants/v1/b75d93e35c8
 
 The [bridge model](../office-link.js) keeps the centre line at x = 679.75 m. The two rows of 22 panels on each side, the spacing of the slats and the shape of the supports are estimates. The blue-grey panels and thin bronze fins follow the views from either side.
 
+### Looking along the glass
+
+[Face west from the hotel side](../index.html#survey/690.9/-907.07/270/25/66/1.7) or [east from the crossing](../index.html#survey/668.6/-907.07/90/25/66/1.42). In the westbound panorama, compare the [left side](https://mapsv0.bdimg.com/?qt=pdata&pos=3_11&z=5&sid=09004800122101261333364655A&from=PC) and [right side](https://mapsv0.bdimg.com/?qt=pdata&pos=3_12&z=5&sid=09004800122101261333364655A&from=PC). About 21 thin bronze slats fit between successive pale strips beneath the lower glazing. The same spacing above the opening and the 34 mm flush window joints are estimates. The [geometry checks](../tests/office-link.test.mjs) match each joint to both panes and verify that the face winding agrees with the lighting normal on both approaches.
+
+The January 2021 [paving beside the entrance](https://mapsv0.bdimg.com/?qt=pdata&pos=4_13&z=5&sid=09004800122101261333382785A&from=PC) and [barrier arm](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800122101261333382785A&from=PC) show open paving across the driveway. A generated bench interrupted the desktop footway at x ≈ 679.62. Removing it clears the same 87.91 m walk in both profiles, passing the north support, crossing the zebra and returning on the club side. The bridge remains a visual link above the road.
+
 ## Convention centre and crossing
 
 The [photograph next to the span](https://map.baidu.com/@12617264.25,2612336.46,19z#panoid=09004800122101261333400795A&panotype=street&heading=355&pitch=0&l=19&tn=B_NORMAL_MAP) shows gold 祈福会展中心 lettering, the English name, a separate A, a cream counter and recessed doors under glass. The [next station west](https://map.baidu.com/@12617255.63,2612336.54,19z#panoid=09004800122101261333411545A&panotype=street&heading=0&pitch=0&l=19&tn=B_NORMAL_MAP) shows a second opening, a single palm, a black lamp and a low band of yellow-green foliage. The [third station](https://map.baidu.com/@12617243.44,2612336.79,19z#panoid=09004800122101261333429425A&panotype=street&heading=25&pitch=0&l=19&tn=B_NORMAL_MAP) looks past the zebra towards the blue poster and the wayfinding panel.
@@ -43,6 +49,8 @@ The three stations span about 19 m after adjusting map units for latitude. Using
 ```sh
 node --test tests/office-*.test.mjs
 CHROMIUM_PATH=/usr/bin/chromium node tests/garden-ride.cjs '#office'
+node tests/office-link-walk.cjs
+WEBKIT=1 node tests/office-link-walk.cjs
 ```
 
 The tests check the source outline, unchanged road coordinates, ground clearance, the connected wall and roof surfaces, door fittings, fountain geometry, planting, bridge supports and camera timing.

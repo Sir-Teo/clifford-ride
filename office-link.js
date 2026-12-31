@@ -52,14 +52,16 @@ function abutment(W,z){
 function soffit(W,y){
   const batch=W.buf('metal',cx,piers[0]),uv=[[0,0],[1,0],[1,1],[0,1]];
   const shade=W.lin('#513f30'),gold=W.lin('#977955');
-  const pitch=(piers[1]-piers[0])/6,band=.57,step=(pitch-band)/14;
+  // The clear bay in the westbound view (364655A, 3_11–12) has
+  // about 21 narrow slats. Keep equal reveals at the two bands.
+  const pitch=(piers[1]-piers[0])/6,band=.57,count=21,step=(pitch-band)/count;
   const edge=(s,z,h)=>[cx+s*2.97,y+h,z];
   for(let i=0;i<=6;i++){
     const z=piers[0]+pitch*i;
     W.box('white',cx,y,z,5.96,.101,band,trim);
     if(i===6)break;
-    for(let j=0;j<14;j++){
-      const a=z+band/2+j*step,b=a+.44*step;
+    for(let j=0;j<count;j++){
+      const a=z+band/2+(j+.28)*step,b=a+.44*step;
       batch.quad(edge(-1,a,0),edge(1,a,0),edge(1,b,0),edge(-1,b,0),[0,-1,0],uv,gold);
       batch.quad(edge(-1,b,0),edge(1,b,0),edge(1,b,.102),edge(-1,b,.102),[0,0,1],uv,shade);
       batch.quad(edge(1,a,0),edge(-1,a,0),edge(-1,a,.102),edge(1,a,.102),[0,0,-1],uv,shade);
@@ -71,19 +73,24 @@ function soffit(W,y){
 // uninterrupted glazed ribbons. Vary the reflection across adjacent
 // panels and leave the gap between the balustrade and canopy open.
 function glazing(W,side,L,lo,hi){
-  const glass=W.buf('foyer',cx,north),x=cx+side*3.079;
-  const bays=22,step=L/bays,upper=lo>2;
-  // Baidu 382785, looking west. The ribbons reflect cool sky at the
-  // top and fall into the shade of the wings along the lower edge.
-  const tint=upper?[.13,.155,.39]:[.18,.225,.55];
+  const glass=W.buf('foyer',cx,north),joint=W.buf('metal',cx,north);
+  const x=cx+side*3.079,bays=22,step=L/bays,seam=.034,ink=W.lin(dark);
+  const tint=lo>2?[.13,.155,.39]:[.18,.225,.55],n=[side,0,0];
+  const point=(a,h)=>[x,deck+h,a];
+  // Start at the south edge on the east elevation. Double-sided glass
+  // flips the light normal on back faces, so both exteriors must face out.
+  function strip(buf,a,b,uv,color,shade){
+    const [z,Z]=side>0?[b,a]:[a,b];
+    buf.quad(point(z,lo),point(Z,lo),point(Z,hi),point(z,hi),n,uv,color,undefined,shade);
+  }
   for(let i=0;i<bays;i++){
     const z=north+i*step,Z=z+step;
     const u=.5+.19*Math.cos(i*.64),v=u+side*.29;
     const uv=[[u,.08],[v,.08],[v,.92],[u,.92]];
-    const point=(a,h)=>[x,deck+h,a];
-    glass.quad(point(z,lo),point(Z,lo),point(Z,hi),point(z,hi),[side,0,0],uv,
-      tint.map(c=>c*(.92+.08*Math.sin(1.74*i))),undefined,[.41,.41,1,1]);
-    if(i)W.box('metal',x,deck+lo,z,.04,hi-lo,.034,dark);
+    // Flush dark joints replace the narrow boxes intersecting each pane.
+    if(i)strip(joint,z-seam/2,z+seam/2,uv,ink);
+    strip(glass,i?z+seam/2:z,i===bays-1?Z:Z-seam/2,uv,
+      tint.map(c=>c*(.92+.08*Math.sin(1.74*i))),[.41,.41,1,1]);
   }
 }
 
