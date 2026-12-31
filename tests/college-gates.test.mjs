@@ -199,9 +199,10 @@ test('booth 28, yellow grid, hedge and concertina gate leave both travel lines c
 });
 
 test('the two markers sit on the west table and the parked row leaves the villa lane open',()=>{
-  const blocks=[],feet=[],shade=[];
+  const blocks=[],feet=[],shade=[],panels=[];
   const items=sixteenApproach({roads,ground,lin:W.lin,solid:(...p)=>blocks.push(p),
-    buf:()=>({quad(){}}),box:(mat,x,y,z,w)=>{if(w===.35)feet.push([x,y,z])},
+    buf:(_,x,z)=>({quad(...q){panels.push({x,z,points:q.slice(0,4)})}}),
+    box:(mat,x,y,z,w)=>{if(w===.35)feet.push([x,y,z])},
     cyl:(mat,...p)=>{if(mat==='white')shade.push(p)}});
   const table=tables.find(t=>t.r===main&&t.d===184.5);
   assert.equal(feet.length,2);
@@ -212,7 +213,15 @@ test('the two markers sit on the west table and the parked row leaves the villa 
     assert.ok(blocks.some(([a,b,w,d])=>x===a&&z===b&&w===.35&&d===w));
   }
   const [bike,covered,saloon]=items;
-  const [a,,b,r]=shade[0];
+  const [a,top,b,crown]=shade[0];
+  const cloth=panels.filter(p=>p.x===a&&p.z===b).flatMap(p=>p.points);
+  const radius=([x,,z])=>Math.hypot(x-a,z-b),r=Math.max(...cloth.map(radius));
+  assert.ok(Math.abs(r-1.14)<1e-8);
+  // All eight shoulder panels meet the crown and each pleat drops between ribs.
+  assert.equal(cloth.filter(p=>p[1]===top&&Math.abs(radius(p)-crown)<1e-8).length,16);
+  const hem=cloth.filter(p=>p[1]<ground(a,b)+1.6);
+  assert.equal(hem.length,32);
+  assert.equal(hem.filter(p=>p[1]<ground(a,b)+1.5&&radius(p)<r-.03).length,16);
   assert.ok(Math.hypot(bike.x-a,bike.z-b)<r&&bike.x>a+.4&&bike.x<229.2);
   assert.ok(Math.hypot(a-228.47,b+400.41)>r+1.55);
   assert.ok(covered.silverCover&&saloon.x+5<covered.x);

@@ -7,3 +7,11 @@ The [southern approach](https://mapsv0.bdimg.com/?qt=pdata&pos=4_3&z=5&sid=09004
 The four bolt heads, arm angle, band spacing and dimensions are estimates. The cabinet moves 16 cm west to accommodate the clamp while keeping the eastern collision edge at x = 232.605. The [return walk](../tests/estate-sixteen.cjs) passes at x = 232.97. The opposite arm stays in its original position.
 
 The continuous rail and flat tape on both sides of both arms replace 32 boxes with nine boxes and 32 quads, including the new fittings. This saves 212 triangles and uses the existing trim materials. The minified module grew by 236 bytes under gzip with esbuild 0.25.12.
+
+## The grey parasol behind the hedge
+
+[Look southwest over the hedge](../index.html#survey/233.3/-405.5/248/0/32/1.8). In the [May 2017 approach](https://mapsv0.bdimg.com/?qt=pdata&pos=4_13&z=5&sid=09004800011705030930158549B&from=PC) the rose parasol sits beside the booth. Follow its edge into the [next tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800011705030930158549B&from=PC) to find a smaller grey canopy above the scooter mirrors. Light catches folds below its sloping panels. The eight ribs, fabric colours and 7 cm drop between ribs are estimates. The print is too blurred to reproduce.
+
+The [2022 flight at 02:31, 02:34 and 02:37](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=151) establishes the tree belt between the villa rows and school track. The [school profile and secondary Open House references](wechat-sources.md#division-and-event-searches) give no close view of this residential entrance. The parasol records the 2017 street scene and may have been temporary.
+
+An open ring of panels replaces the lower capped cylinder, leaving the underside visible. A five-sided pole and the folded hem bring the parasol from 108 to 100 triangles. At the linked view draw calls held at 654 in full Chromium and 359 in compact WebKit. The minified module grew 73 bytes under gzip with esbuild 0.28.2. It reuses the existing materials and collision footprint.
