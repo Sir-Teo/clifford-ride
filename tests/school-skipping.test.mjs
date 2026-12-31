@@ -25,7 +25,7 @@ test('both canopy peaks line up with the football markings in the 02:41 end-line
   check(north.x+20.16,level,north.z,389,294);
   check(north.x+9.16,level,north.z+5.5,211,230);
   const peaks=[];
-  skippingStation({mats:{},beam(){},cyl(){},box(m,x,y,z,w,h){
+  skippingStation({mats:{},lin,buf:()=>new Buf(false),beam(){},cyl(){},box(m,x,y,z,w,h){
     if(y>level+2.9)peaks.push([x,y+h,z]);
   }},level);
   assert.equal(peaks.length,2);
@@ -60,11 +60,13 @@ test('two canopies run along the north goal line with clear space behind the net
 });
 
 test('the posts, desks and stools match their masks while both ropes lie flat on the deck',()=>{
-  const cloth=new Buf(false),ropes=[],bottles=[];
+  const cloth=new Buf(false),ink=new Buf(false),ropes=[],bottles=[],legs=[],feet=[];
   let desks=0;
-  skippingStation({mats:{white:true},buf:()=>cloth,lin,
+  skippingStation({mats:{white:true},buf:m=>m==='white'?cloth:ink,lin,
     box(m,x,y,z,w,h,d){
       if(w===1.48&&d===.64)desks++;
+      if(m==='metal'&&d>.53&&w<.08)feet.push({x,y,z,h,d});
+      if(m==='metal'&&h>.6&&h<.7)legs.push({x,y,z,h});
       if(y>level+1.85)return;
       for(const s of [-1,1])for(const t of [-1,1]){
         const X=x+s*w/2,Z=z+t*d/2;
@@ -82,6 +84,22 @@ test('the posts, desks and stools match their masks while both ropes lie flat on
       if(y===level+.764&&x>306)bottles.push({x,z,r});
     }},level);
   assert.equal(desks,2);
+  assert.equal(feet.length,4);
+  assert.equal(legs.length,4);
+  for(const foot of feet){
+    const leg=legs.find(p=>p.x===foot.x&&p.z===foot.z);
+    assert.equal(foot.y,level);
+    assert.equal(foot.y+foot.h,leg.y);
+    assert.ok(Math.abs(leg.y+leg.h-level-.704)<1e-6);
+    assert.ok(foot.d<.64&&Math.abs(foot.z+549.27)<.001);
+  }
+  // Each clipboard has seven printed lines, inside the paper edges.
+  assert.equal(ink.ni,2*7*6);
+  for(let i=0;i<ink.nv;i++){
+    const [x,h,z]=ink.P.subarray(3*i,3*i+3);
+    assert.ok(Math.abs(x-(x<305?303.993:307.125))<.109);
+    assert.ok(Math.abs(z+549.27)<.151&&Math.abs(h-level-.785)<.00001);
+  }
   // Looking south, the spare lies below the bottles on the left.
   assert.equal(bottles.length,2);
   const [a,b]=bottles;

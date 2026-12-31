@@ -51,22 +51,28 @@ function stool(env,x,y,Z,n){
   }
 }
 
-function desk({box,cyl},x,y,i){
+function desk({box,cyl,buf,lin},x,y,i){
   const top=y+.764;
   for(const s of [-1,1]){
     const X=x+s*.635;
-    for(const t of [-1,1])box('metal',X,y,deskZ+t*.238,.043,.704,.043,iron);
-    box('metal',X,y+.176,deskZ,.036,.032,.488,iron);
+    // 02:35.6–02:37.5, pale T foot beside the spare rope.
+    box('metal',X,y,deskZ,.062,.038,.541,'#898683');
+    box('metal',X,y+.038,deskZ,.053,.666,.062,'#98948d');
     box('plain',x,y+.584,deskZ+s*.274,1.36,.123,.029,'#aa8b75');
   }
-  box('metal',x,y+.176,deskZ,1.28,.032,.038,iron);
+  box('metal',x,y+.251,deskZ,1.28,.023,.03,'#898683');
   box('plain',x,y+.704,deskZ,1.48,.06,.64,'#d4b293');
   // A few sheets on a clipboard and a pen.
   const u=x+(i?.245:-.127);
   box('plain',u,top,deskZ,.246,.012,.323,'#935c3d');
   box('white',u,top+.012,deskZ,.218,.007,.302,white);
   box('metal',u,top+.019,deskZ-.135,.092,.007,.029,iron);
-  for(let j=0;j<7;j++)box('plain',u,top+.019,deskZ-.095+j*.032,.18,.002,.003,'#7e95a9');
+  const ink=buf('plain',u,deskZ),rule=(a,b)=>[u+a,top+.021,deskZ+b];
+  for(let j=0;j<7;j++){
+    const v=-.095+j*.032;
+    ink.quad(rule(-.09,v),rule(-.09,v+.003),rule(.09,v+.003),rule(.09,v),
+      [0,1,0],[[0,0],[0,1],[1,1],[1,0]],lin('#7e95a9'));
+  }
   box('plain',u+.158,top,deskZ,.013,.012,.152,'#345497');
   // A pair of bottles catches the light above the near leg at 02:35–37.
   for(const offset of i?[.501,.624]:[-.568]){
