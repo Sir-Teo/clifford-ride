@@ -46,3 +46,9 @@ Watch the [pullback at 03:31–03:32](https://www.bilibili.com/video/BV1w4411K7j
 Walk up either arrow to change floors. You arrive outside that same car facing the gallery. Walking up to the call panel between the cars leaves you on the current floor. On the ground floor, follow the middle of the aisle past the planters before turning towards the class display.
 
 The two landings add 204 triangles together. The lift view still uses 18 draws in full quality and 17 in compact, with 21 textures in each. The [campus walk](../tests/campus-walk.cjs) checks the centre wall, both doors and the turn into the library passage.
+
+### Between the benches
+
+At [03:33.18](https://www.bilibili.com/video/BV1w4411K7jb/?t=213) look along the horizontal bar in the high windows and down to the umbrella at the near end of the lockers. A few frames later, the camera passes the tiled column and the first pot. The [reverse angle at 14:40](https://www.bilibili.com/video/BV1w4411K7jb/?t=880) shows the shrubs silhouetted against the parapet. The [gallery](../index.html#school/well/3) estimates the folds of the umbrella, the shape of the dark seat ends and the leaf clusters. Small strokes stand in for unreadable labels. The [2026 programme](https://www.sohu.com/a/998368717_121293471) confirms the International exhibits but does not locate the filmed lockers.
+
+The [walking check](../tests/campus-walk.cjs) now continues from the lift past both planters to the far corner, then returns along the locker side to the library. Flat window bars on the distant floors offset the added close-up geometry. In both quality settings the gallery camera went from 26,074 to 26,025 triangles, with 19 draws and 22 textures.

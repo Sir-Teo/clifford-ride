@@ -75,8 +75,18 @@ function paint(W,r,onlyLobby=false){
       const x=j*85.33;
       rect(g,'#e2ddca',x+1,0,83,510);
       rect(g,'#c2bca9',x+2,0,3,508);
-      rect(g,'#fffdf4',x+30,18,30,12);
-      g.font='8px sans-serif';g.fillStyle='#624938';g.fillText(String(510+j),x+37,27);
+      // No repeated room numbers. The slips in the pullback are faint.
+      rect(g,'#f5f0de',x+30,18,30,12);
+      for(let k=0;k<3;k++)rect(g,'#a69d88',x+38+5*k,21,2+k%2,6);
+      rect(g,'#fffbed',x+81,3,2,502);
+      rect(g,'#857f70',x+2,501,80,2);
+      for(const t of [53,434]){
+        rect(g,'#817866',x+81,t,4,17);
+        rect(g,'#e8ddc4',x+82,t+1,2,14);
+      }
+      // A dark nick in the enamel above one inset pull, 14:50.
+      if(j===3)for(let k=0;k<8;k++)
+        rect(g,k%2?'#745141':'#8a6b55',x+12-k*.36,139+k,2+2*Math.sin(k*.44),1.5);
       rect(g,'#928c82',x+9,233,23,27);
       rect(g,'#cfcbc2',x+11,235,20,23);
       rect(g,'#534937',x+16,243,11,8);
@@ -254,7 +264,20 @@ function lockers(W,x,y,z,yaw=pi/2){
   for(const d of [-1,1])W.panel('locker',x+s*.258+d*.952*c,y+.032,z+c*.258-d*.952*s,1.895,1.887,yaw);
   const X=x-s*.208,Z=z-c*.208;
   b(X,y+2.483,Z,3.828,.551,.061,'#47545c',yaw);
-  for(let j=-3;j<=3;j++)b(X+s*.035+.615*j*c,y+2.487,Z+c*.035-.615*j*s,.036,.543,.031,'#929592',yaw);
+  // Thin transom stiles can share the glass backing on the upper
+  // unwalkable floors. Keep their projecting edges beside the walker.
+  const near=y===0||y===14.4;
+  for(let j=-3;j<=3;j++){
+    const u=X+s*.035+.615*j*c,v=Z+c*.035-.615*j*s;
+    if(near)b(u,y+2.487,v,.036,.543,.031,'#929592',yaw);
+    else W.panel('plain',u,y+2.487,v,.036,.543,yaw,'#929592');
+  }
+  W.panel('plain',X+s*.039,y+2.844,Z+c*.039,3.828,.022,yaw,'#959c98');
+  if(near){
+    W.panel('plain',x+s*.26,y+.009,z+c*.26,3.818,.025,yaw,'#665745');
+    for(const d of [-1,0,1])
+      b(x+s*.277+d*.959*c,y+1.917,z+c*.277-d*.959*s,.012,.054,.017,'#928e83',yaw);
+  }
   if(y===14.4&&s>.9)for(let k=0;k<12;k++){
     const u=z+1.791-.317*k;
     b(x+.278,y+.973,u,.059,.016,.034,'#665d52');
@@ -275,7 +298,9 @@ function bench(W,y,z){
   W.plane('shade',-4.46,y+.004,z,.947,2.477);
   for(const u of [-.802,.802]){
     b(-4.46,y,z+u,.51,.419,.054,'#20222a');
-    W.cyl('metal',-4.46,y+.346,z+u,.155,.083,'#20222a',8);
+    // The rounded end is visible above the slats at 03:33.7.
+    const p=i=>W.V(-4.46+.14*Math.cos(i*pi/6),y+.39+.114*Math.sin(i*pi/6),z+u);
+    for(let j=0;j<6;j++)W.beam('plain',p(j),p(j+1),.036,.034,'#241f24',true);
   }
   for(let i=0;i<5;i++)b(-4.66+.1*i,y+.398,z,.089,.042,1.589,i%2?'#854230':'#a05334');
 }
@@ -293,6 +318,28 @@ function shrub(W,x,y,z,r,scale=1,white=false){
       const p=(u,v)=>[x+v*h*Math.sin(a)+u*Math.cos(a),y+.21+v*(t-.21),z+v*h*Math.cos(a)-u*Math.sin(a)];
       leaves.quad(p(0,0),p(-.043,.46),p(0,1),p(.043,.47),
         [Math.sin(a),.38,Math.cos(a)],uv(0,0,1,1),W.lin(i%2?'#396231':'#4f7e42'));
+    }
+    return;
+  }
+  if(!white){
+    // The reverse angle at 14:40 shows the dark interior under a
+    // clipped crown. Drooping tips break its outline beside the pots.
+    W.cyl('plain',x,y+.393*scale,z,.212*scale,.012,'#382718',10,.212*scale,2);
+    W.cyl('plain',x,y+.4*scale,z,.042*scale,.53*scale,'#60422e',6,.022*scale,0);
+    // A dark inner mass keeps the bright wall from showing through
+    // front-facing leaves when seen lengthwise along the gallery.
+    W.cyl('plain',x,y+.573*scale,z,.212*scale,.49*scale,'#1c3c23',8,.355*scale,3);
+    const count=scale>1?208:136;
+    for(let i=0;i<count;i++){
+      const a=i*2.4,sa=Math.sin(a),ca=Math.cos(a),v=r(),reach=.26+.22*r();
+      const top=v>.72,h=top?reach*(1-v)/.28:reach;
+      const base=top?1.068+.11*r():.638+.61*v;
+      const drop=top?-.04+.19*r():.09+.16*r();
+      const point=(u,t)=>[x+scale*((h+.148*t)*sa+u*ca),
+        y+scale*(base+.077*t-(drop+.077)*t*t),z+scale*((h+.148*t)*ca-u*sa)];
+      const shade=['#194229','#315b2b','#375e27','#204b2e','#416c35'][i%5];
+      leaves.quad(point(0,-.37),point(-.066,.36),point(0,1),point(.066,.32),
+        [sa*.8,.6,ca*.8],uv(0,0,1,1),W.lin(top&&i%3===0?'#648b3e':shade));
     }
     return;
   }
@@ -446,8 +493,16 @@ function gallery(W,r,n,connected){
   }
   if(active&&(n||!connected)){
     // A folded umbrella leans against the end panel at 03:33.
-    W.cyl('plain',-7.236,y,-.121,.024,.664,'#11243c',9,.127);
-    b(-7.236,y+.63,-.121,.026,.229,.027,'#1e242d');
+    const stick='#191925';
+    b(-7.236,y,-.121,.022,.856,.022,stick);
+    W.cyl('plain',-7.236,y+.089,-.121,.021,.503,'#11243c',9,.142,0);
+    W.cyl('plain',-7.236,y+.592,-.121,.142,.083,'#1d2e44',9,.038,2);
+    W.cyl('plain',-7.236,y+.426,-.121,.108,.049,stick,9,.12,0);
+    for(let j=0;j<9;j++){
+      const a=j*2*pi/9;
+      W.beam('plain',W.V(-7.236+.109*Math.cos(a),y+.478,-.121+.109*Math.sin(a)),
+        W.V(-7.236+.145*Math.cos(a),y+.588,-.121+.145*Math.sin(a)),.019,.016,j%2?'#314459':'#233147',true);
+    }
     for(let j=0;j<9;j++){
       const p=k=>W.V(-7.17-.066*Math.cos(k*pi/9),y+.858+.077*Math.sin(k*pi/9),-.121);
       W.beam('plain',p(j),p(j+1),.026,.026,'#151929');

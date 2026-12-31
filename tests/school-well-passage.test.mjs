@@ -49,6 +49,17 @@ for(const compact of [false,true])test('Open south gallery, fifth-floor doorway 
     walk(court.floors[1],-8.6,-13.22,[-5.75,-13.22],[pad,-13.22],[pad,-15.39]);
   }
   walk(court.floors[1],-5.75,-14.2,[-5.75,11.34],[0,11.34],[-5.75,11.34],[-5.75,-13.22],[-8.6,-13.22]);
+  // The clipped crowns leave the walking line and a second lane
+  // beside the lockers. Keep the umbrella, plants and seats solid.
+  const gallery=court.floors[1];
+  walk(gallery,-6.49,11.34,[-6.49,-12],[-5.75,-12],[-5.75,11.34]);
+  for(const [x,z] of [[-7.236,-.121],[-4.762,2.638],[-4.762,-2.946],[-4.46,6.918],[-4.46,-7.39]])
+    assert.ok(!gallery.safe(x,z),'fixture '+[x,z]);
+  // The raised loops stand proud of both ends of each timber seat.
+  for(const centre of [-7.39,6.918])for(const d of [-1,1]){
+    const ray=new Raycaster(new Vector3(-4.46,14.9,centre+d*.74),new Vector3(0,0,d),0,.1);
+    assert.ok(ray.intersectObjects(meshes,false).length);
+  }
   walk(lobby.floors[0],0,16.53,[0,12.12],[0,14.55],[-3.76,14.55],[3.76,14.55]);
   for(const x of [-3.12,3.12])
     walk(lobby.floors[0],0,12.47,[x,12.47],[x,9.96],[x,12.47],[0,12.47]);

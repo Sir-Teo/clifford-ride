@@ -533,6 +533,14 @@ const walk=2.2,sprint=5.4;
         $('lensClose').click();tick(.016);
         across(291.28,-343.01,'well');
       }
+      // Follow the fifth-floor locker gallery past both pots. Return
+      // beside the lockers to the library opening without changing scenes.
+      across(313.31,-343.01,'well');
+      render();
+      if(Math.abs(b.y-base-14.4)>.05||R.getContext().getError())throw Error('Locker gallery');
+      across(315.84,-343.01,'well');
+      across(315.84,-342.46,'well');
+      across(291.28,-342.46,'well');
       across(291.28,-338);across(291.28,-334.25);
       internationalRoom(284.3,-334.25,'shelves',4);
       across(291.28,-334.25);across(291.28,-329.26);
