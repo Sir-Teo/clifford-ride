@@ -41,14 +41,18 @@ export function lakeviewRow(){
 // Keep the original instance slots outside this strip. The little
 // motorbikes face the wall, leaving a passage past the guard window.
 export function lakeviewAccess(items){
-  for(let i=items.length-1;i>=0;i--){
-    const {x,z,k}=items[i];
+  let w=0;
+  for(let i=0;i<items.length;i++){
+    let item=items[i];
+    const {x,z,k}=item;
     // The alternating lamp row places this lamp opposite its 2017 position.
-    if(k===3&&x===111.2&&z===150.5)items[i]={...items[i],x:120.04,z:154.02,s:-Math.PI};
+    if(k===3&&x===111.2&&z===150.5)item={...item,x:120.04,z:154.02,s:-Math.PI};
     if(k!==3&&(x>120.8&&x<135&&z>=109&&z<159||
       x>107.45&&x<112&&z>=117&&z<=141.4||
-      x>122&&x<125.5&&z>=848&&z<852))items.splice(i,1);
+      x>122&&x<125.5&&z>=848&&z<852))continue;
+    items[w++]=item;
   }
+  items.length=w;
   for(let i=0;i<13;i++){
     const x=110.27+.124*Math.sin(i*4),z=121.89+1.42*i;
     items.push({x,z,k:5,s:-1.28+.2*Math.sin(i*7),c:[[.039,.042,.048],[.31,.02,.025],[.052,.078,.106]][i%3]});

@@ -32,11 +32,13 @@ export function martGround(x,z,ground){
 export function martAccess(items){
   // Replace trees and parallel parking only within the historical
   // projection. The lamp to the north and the avenue row stay put.
-  for(let i=items.length-1;i>=0;i--){
-    const {x,z,k}=items[i];
-    if(k!==3&&z>=40.5&&z<78.84&&x>394.28&&x<(k===4?413.7:411.35))
-      items.splice(i,1);
+  let w=0;
+  for(let i=0;i<items.length;i++){
+    const item=items[i],{x,z,k}=item;
+    if(k!==3&&z>=40.5&&z<78.84&&x>394.28&&x<(k===4?413.7:411.35))continue;
+    items[w++]=item;
   }
+  items.length=w;
   const light=[.83,.81,.77];
   for(const [i,parkModel,c] of [[0,1,light],[6,5,light],[7,3,[.15,.10,.085]],
     [8,6,[.50,.51,.47]],[9,0,light],[11,2,light]]){

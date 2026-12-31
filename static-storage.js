@@ -18,8 +18,10 @@ export function resizeStorage(a,length){
 // every live batch. On the copy fallback, slower growth would keep many
 // more superseded arrays alive until the next garbage collection.
 export function nextCapacity(current,required,tight=false){
-  const stride=tight&&ArrayBuffer.prototype.transferToFixedLength?32:192;
-  const step=current<2048?current:Math.ceil(current/1024)*stride;
+  if(!tight&&current<8192)return Math.max(required,current*2);
+  if(tight&&current>=2048&&ArrayBuffer.prototype.transferToFixedLength)
+    return Math.max(required,current+Math.floor(current*0.048));
+  const step=current<2048?current:Math.ceil(current/1024)*224;
   return Math.max(required,current+step);
 }
 
