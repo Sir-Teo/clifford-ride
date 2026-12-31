@@ -11,6 +11,10 @@ const bay=[[3.061,0],[3.518,.612],[5.148,.612],[5.606,0]];
 const slot=3.063,pier=7.677;
 const westOpenings=[[1.317,.456],[4.097,1.274],[6.976,1.228]];
 const openings=[[1.144,1.508],[3.015,.352],[4.372,1.046],[6.881,1.289]];
+// On the garage side of 7座 one pale sill runs under the screen
+// and the casement on each side of it, ending just outside both frames.
+const sillLeft=openings[2][0]-openings[2][1]/2-.06;
+const sillRight=openings[3][0]+openings[3][1]/2+.06;
 // The front arcade and angled bays stand 6.2 m above the shared base.
 export const sevenDatum=19.05;
 export function wingElevation({buf,lin},p,i,base,flip){
@@ -39,6 +43,7 @@ export function wingElevation({buf,lin},p,i,base,flip){
 // narrow openings breaks the flat white wall facing the garden at 8.
 export function sevenWall(W,p,i,base,top,compact,part=i,flip=false){
   const {x,z,L,pt,normal,window,panel,flat,orient}=wingElevation(W,p,i,base,flip);
+  const linked=sevenFace(p,i)==='screen';
   const high=top-base,crown=high-7.6,first=5*3.1;
   const sill=Math.min(W.ground(x,z),W.ground(...p[i+1]))-base-.44;
   if(part===7){
@@ -73,11 +78,12 @@ export function sevenWall(W,p,i,base,top,compact,part=i,flip=false){
     function sash(u,w){
       const a=u-w*.5,b=u+w*.5;
       panel(a,b,h+.794,h+2.362,.044,glass,window);
-      panel(a-.069,b+.069,h+.702,h+.794,.112,belt);
+      if(!linked||u<sillLeft)panel(a-.069,b+.069,h+.702,h+.794,.112,belt);
     }
     if(part===9)sash(slot,.341);
     if(part===8){
       for(const q of openings)sash(...q);
+      if(linked)panel(sillLeft,sillRight,h+.702,h+.794,.112,belt);
       panel(5.13,6.091,h+.754,h+2.381,.076,'#a1a19a');
     }
     if(part===7){
@@ -103,7 +109,7 @@ export function sevenDetail(W,p){
 }
 
 export function wingDetail(W,p,i,base,part,flip,{opening,pipes=[2.254,2.459],projecting}={}){
-  const {lin,box,fits}=W;
+  const {lin,box,fits}=W,linked=sevenFace(p,i)==='screen';
   const {L,a,b,pt,panel,plain,window,flat,n,orient}=wingElevation(W,p,i,base,flip);
   const angle=Math.atan2(-b,a),beam=(u,y,d,w,h,l,c,m='plain')=>box(m,...pt(u,y,d),w,h,l,c,angle);
   const ac=(u,h,d)=>{
@@ -119,7 +125,7 @@ export function wingDetail(W,p,i,base,part,flip,{opening,pipes=[2.254,2.459],pro
     panel(l,r,y,H,.067,glass,window);
     if(!slit)panel(u-.02,u+.02,y,H,.107,iron);
     panel(l,r,H-(slit?.72:.284),H-(slit?.679:.238),.111,iron);
-    beam(u,y-.092,.085,w+.117,.081,.207,belt);
+    if(!linked||u<sillLeft)beam(u,y-.092,.085,w+.117,.081,.207,belt);
   };
   if(part===7){
     // Turn the stone arcade behind the front pier. Keep the recessed
@@ -166,6 +172,7 @@ export function wingDetail(W,p,i,base,part,flip,{opening,pipes=[2.254,2.459],pro
     for(let j=1;j<5;j++){
       const h=j===1?2.097:j*3.1;
       for(const [u,w] of projecting?westOpenings:openings)sash(u,w,h,w<.46);
+      if(linked)beam((sillLeft+sillRight)/2,h+.618,.125,sillRight-sillLeft,.081,.25,belt);
       const l=projecting?4.923:5.11,r=projecting?6.252:6.061,y=h+.721;
       if(projecting){
         for(const u of [l-.037,r+.037])beam(u,y-.082,.195,.077,1.787,.361,belt);

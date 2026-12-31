@@ -114,7 +114,8 @@ for(const mobile of [false,true])test('both window families meet the crown, comp
       const joint=court?2:0;
       assert.equal(crowns,garage?5:court*2);
       assert.equal(cells,mobile?(garage?13:court*6):0);
-      assert.equal(tris,(mobile?24:486)*(court||1)+joint+(garage?(mobile?30:538):0));
+      const sharedSills=garage&&name==='7座'&&!mobile?10*2:0;
+      assert.equal(tris,(mobile?24:486)*(court||1)+joint+(garage?(mobile?30:538):0)-sharedSills);
     }else if(['10座','11座','12座','13座'].includes(name)){
       const groups=2;
       assert.equal(crowns,name==='10座'?7:name==='13座'?6:5);

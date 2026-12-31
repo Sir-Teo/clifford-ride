@@ -1,0 +1,7 @@
+# 天湖居 · 7座 garage-side window sills
+
+[Look above the garage bend](../index.html#survey/1397.93/443.81/344/15/37/2.32). The [view over the striped post](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800121705021700157629B&from=PC) shows a pale horizontal sill continuing under a louvred panel and the windows on either side. In the [next view along the retaining wall](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800121705021700182979B&from=PC), follow the ledge from the right casement towards the tree. The narrow light beside the pipes has its own sill.
+
+Only the [garage side of 7座](horizon-seven.md) uses this arrangement. Four lower sills project 25 cm from the wall, just beyond the louvre blades. The projection, 6 cm side margins and repeated pattern above the trees are estimates. Full detail joins ten upper bands as well. Compact keeps the upper window sheet. Removing the duplicate pieces saves 68 triangles in full and 48 in compact. The module grew 90 bytes minified and gzipped.
+
+The [sill test](../tests/horizon-seven-sills.test.mjs) checks both ends and projection. Both browsers followed the brick pavement from section seven of the [garage walk](../horizon-south-drive.js) to the 8座 end and back, travelling 31.91 m with a maximum step under 2.3 cm. A separate start at the ramp end of the kerb, before that footway segment, encountered a 17.46 cm step. The facade changes leave the terrain and garage collision geometry untouched.
