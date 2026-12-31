@@ -2089,7 +2089,7 @@ function ensureSchool(){
 const player={x:0,z:0,h:0,v:0,y:0,dist:0,dx:0,dz:0,on:null};
 let mode='air',look={x:0,y:0},placed=false,run=false,zoom=1;
 let readyToDress=false;
-const avatar=createWalker(W,()=>readyToDress);
+const avatar=createWalker(W,()=>readyToDress,compact);
 S.add(avatar.root);
 for(const root of [avatar.root,sun,hemi])root.traverse(o=>{o.layers.enable(teachingLayer);o.layers.enable(secondaryLayer);o.layers.enable(recreationLayer);o.layers.enable(passageLayer);o.layers.enable(southLayer)});
 const currentRoom=()=>(player.z< -300?door?.wing.location(player):null)||door?.teaching(player.z,player.x).location(player);

@@ -41,7 +41,7 @@ Run `node tools/school-cost.mjs` to compare both graphics profiles, or pass spec
 
 The Pages job reports estimated gzip bytes for each starting view. Run `node tools/pages/size.mjs build-meta.json` after the workflow’s esbuild command to compare locally. Each row includes shared JavaScript once. The estimates exclude HTML, map data, textures, models and audio. The campus walk checks when the browser actually requests the school bundle.
 
-The Pages packer also prints the compressed vehicle file sizes. It stores differences between successive triangle indices and checks every decoded byte against the source models. Serve these binary files as ordinary bytes. The browser handles gzip inside the game. Source runs and browsers without `DecompressionStream` use the original JSON files.
+The Pages packer also prints the compressed model file sizes. It stores differences between successive triangle indices and checks every decoded byte against the source models. Serve these binary files as ordinary bytes. The browser handles gzip inside the game. Compact mode loads the walker with the walk and idle clips. Full mode shares the original pack with the crowd. Source runs and browsers without `DecompressionStream` use the original model files.
 
 [Build the offline file](../README.md#run-locally) in `dist/`. Run `RIDE_HTML=dist/clifford-offline.html node tests/manual.cjs` to test it with networking disabled.
 

@@ -8,7 +8,7 @@ import {fitRider} from './scooter-rider.js';
 import {scooterModel} from './life.js';
 import {plateSheet} from './fittings.js';
 import {fetchAsset,loadImage} from './loading.js';
-import {readVehicles} from './vehicle-pack.js';
+import {packedModels,loadModel} from './model-pack.js';
 
 async function pic(file,srgb=true) {
   const texture=new T.Texture(await loadImage('./models/'+file));
@@ -19,10 +19,7 @@ async function pic(file,srgb=true) {
   return texture;
 }
 async function pack(f) {
-  if(typeof PACKED_SURVEY!=='undefined'&&PACKED_SURVEY&&typeof DecompressionStream==='function'){
-    const url=new URL('./'+f+'.bin'+new URL(import.meta.url).search,import.meta.url);
-    return fetchAsset(url,readVehicles);
-  }
+  if(packedModels)return loadModel(f);
   const j=await fetchAsset('./models/'+f+'.json',r=>r.json());
   const s=atob(j.data),b=new Uint8Array(s.length);
   for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);

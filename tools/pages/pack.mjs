@@ -2,7 +2,7 @@ import {readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
 import * as world from '../../world.js';
 import {snapshot} from './map.mjs';
-import {packVehicles} from './vehicles.mjs';
+import {packVehicles,packWalker} from './models.mjs';
 import {unpackItems} from '../../survey-items.js';
 import assert from 'node:assert/strict';
 
@@ -39,3 +39,9 @@ for(const id of ['cars','scooter']){
   writeFileSync(join(folder,id+'.bin'),file);
   console.log(id,file.length,'bytes');
 }
+
+const walker=await packWalker(
+  JSON.parse(readFileSync(new URL('../../models/people-index.json',import.meta.url))),
+  readFileSync(new URL('../../models/people-base.bin',import.meta.url)));
+writeFileSync(join(folder,'walker.bin'),walker);
+console.log('walker',walker.length,'bytes');

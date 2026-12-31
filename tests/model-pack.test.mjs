@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {gzipSync} from 'node:zlib';
+import {packVehicles,packWalker} from '../tools/pages/models.mjs';
+import {readModel} from '../model-pack.js';
+
+for(const id of ['cars','scooter'])test(id+' keeps both meshes and every packed attribute',async()=>{
+  const source=readFileSync(new URL('../models/'+id+'.json',import.meta.url));
+  const model=JSON.parse(source);
+  const file=await packVehicles(model);
+  assert.ok(file.length<gzipSync(source).length);
+  const {h,b}=await readModel(new Response(file));
+  const expected=Buffer.from(model.data,'base64');
+  assert.deepEqual(h,model.head);
+  assert.equal(h.cars.length,id==='cars'?8:1);
+  for(const {geo} of h.cars){
+    assert.equal(geo.lod.length,2);
+    for(const [offset,count] of geo.lod){
+      assert.deepEqual(new Uint16Array(b,offset,count),
+        new Uint16Array(expected.buffer,expected.byteOffset+offset,count));
+    }
+  }
+  assert.deepEqual(Buffer.from(b,0,expected.length),expected);
+  await assert.rejects(readModel(new Response(file.subarray(0,-10))));
+});
+
+test('the compact walker preserves the detailed mesh, skin and both clip endpoints',async()=>{
+  const index=JSON.parse(readFileSync(new URL('../models/people-index.json',import.meta.url)));
+  const base=readFileSync(new URL('../models/people-base.bin',import.meta.url));
+  const file=await packWalker(index,base);
+  const {h,b,size}=await readModel(new Response(file));
+  assert.equal(h.who.length,1);
+  const [w]=h.who,source=index.who.find(p=>p.name==='male_adult_06');
+  assert.equal(w.name,source.name);
+  assert.equal(h.bones,index.bones);
+  assert.equal(h.dur.idle,index.dur.idle);
+  assert.equal(w.step,source.step);
+  assert.equal(size,h.sizes[0]);
+  assert.ok(file.length<gzipSync(base).length/4);
+  const compare=([offset,count],[start,n],width=1)=>{
+    assert.equal(count,n);
+    assert.deepEqual(Buffer.from(b,offset,count*width),base.subarray(start,start+n*width));
+  };
+  for(const key of ['n','s','mn'])assert.deepEqual(w.geo[key],source.geo[key]);
+  for(const key of ['p','nn','u'])compare(w.geo[key],source.geo[key],key==='nn'?1:2);
+  assert.equal(w.geo.lod.length,1);
+  compare(w.geo.lod[0],source.geo.lod[0],2);
+  compare(w.j,source.j);
+  compare(w.w,source.w);
+  const stride=h.bones*12;
+  for(const clip of ['walk','idle']){
+    assert.deepEqual(h.clips[clip],index.clips[clip]);
+    const [i,n]=h.clips[clip];
+    assert.ok(w.anim[1]>=(i+n+1)*stride);
+    compare([w.anim[0]+i*stride*2,(n+1)*stride],[source.anim[0]+i*stride*2,(n+1)*stride],2);
+  }
+});
