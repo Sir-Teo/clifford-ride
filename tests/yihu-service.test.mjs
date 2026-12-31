@@ -74,7 +74,7 @@ for(const compact of [true,false])test((compact?'compact':'full')+' louvred leav
     box:(m,x,y,z,w,h,d,c)=>{
       assert.ok(w>0&&h>0&&d>0&&Number.isFinite(y));
       for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])check(x+u,z+v);
-      boxes.push({x,z,c});
+      boxes.push({x,z,w,c});
     },solid:(x,z)=>{
       assert.ok(W.roadGap(x,z)>.25);
       if(z===922.985)posts.push(x);
@@ -99,6 +99,26 @@ for(const compact of [true,false])test((compact?'compact':'full')+' louvred leav
     assert.ok(W.roadGap(x,z)>.51&&!serviceRings.some(p=>W.inside(p,x,z)));
   }
   assert.ok(cells.metal.nv>2100);
+  // The two grilles interrupt the stone courses. No buff facing
+  // should show through the dark gaps between their inclined slats.
+  const {P,N,nv}=cells.plain,base=tops[0].lo+.72;
+  const panel=boxes.filter(t=>t.c==='#958d7e');
+  assert.equal(panel.length,4);
+  const rows=new Map();
+  let faces=0;
+  for(let i=0;i<nv;i+=4){
+    const [x,y,z]=P.subarray(i*3,i*3+3),[X,Y]=P.subarray(i*3+6,i*3+8);
+    if(Math.abs(z-912.9125)>.0001)continue;
+    assert.ok(x<X&&y<Y&&N[i*4+2]===127);
+    assert.ok(panel.some(t=>x>=t.x-t.w/2&&X<=t.x+t.w/2));
+    for(const centre of [327.42,330.39]){
+      assert.ok(Y<=base+1.869||y>=base+3.086||X<=centre-.5||x>=centre+.5);
+    }
+    if(X<328.41&&Y<=base+1.869)rows.set(y,(rows.get(y)||0)+1);
+    faces++;
+  }
+  assert.equal(faces,94);
+  assert.deepEqual([...rows.values()],[4,5,4,5,4,5]);
   for(const b of Object.values(cells)){
     assert.ok(b.I.subarray(0,b.ni).every(i=>i<b.nv));
     assert.ok(b.P.subarray(0,b.nv*3).every(Number.isFinite));

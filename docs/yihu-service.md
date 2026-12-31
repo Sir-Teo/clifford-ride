@@ -32,3 +32,9 @@ Run `node tests/lake-aisle-drive.cjs` on a local source build. The [departure te
 | 5 | (573.37, 836.02) | 11.43 m |
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The game includes no panorama or aerial image tiles.
+
+## Stonework beneath the long hood
+
+[Look straight across the hedge](../index.html#survey/328.91/917.42/0/1/64/1.87). The 2 May 2017 [view from the west](https://mapsv0.bdimg.com/?qt=pdata&pos=2_0&z=4&sid=09004800121705021554391619B&from=PC) shows buff stones of different widths around a high grille beside the double doors. The [next view](https://mapsv0.bdimg.com/?qt=pdata&pos=2_7&z=4&sid=09004800121705021554371689B&from=PC) resolves the offset joints below the vent and the narrow return at the door. The model estimates the course heights, joint spacing and shades. Both recesses now stay dark between the slats.
+
+The north wall uses 94 individual stone faces on four recessed panels in place of 108 solid blocks. This saves 1,060 triangles per profile. The source grows 340 bytes at gzip level 9. Materials, roof traces and collision boundaries are unchanged. The [17.8 m walk](../tests/yihu-service-walk.cjs) follows the frontage in both directions between the doors and the clipped planting.

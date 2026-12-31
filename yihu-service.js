@@ -119,14 +119,32 @@ export function frontage(W,roof,south,compact,seven=false){
     }
     for(const [x,w] of [[318,.8],[320.62,.79],[323.55,.846],[326.356,.576],[334.79,.319],
       [337.52,.881],[340.54,.896],[343.344,.512]])box(x,-.53,-.164,w,4.4,.325);
-    for(const [x,w] of [[326.66,1.696],[328.355,.046],[329.59,1.567],[332.625,.414],[334.26,.463]]){
-      const n=Math.ceil(w/.432);
-      for(let i=0;i<n;i++)for(let j=0;j<9;j++){
-        const X=x+w*(i+.5)/n;
-        box(X,j*.355,-.17,w/n-.004,.351,.165,stones[(i*5+j*2+Math.floor(x))%6],'plain');
+    // Stagger the buff facing below each grille. One recessed backing
+    // per panel closes the joints, leaving the dark vent backs exposed.
+    const face=W.buf('plain',mid,z),tones=stones.map(W.lin);
+    function courses(l,r,b,t,rows){
+      const count=Math.ceil((r-l)/.5);
+      for(let j=0;j<rows;j++){
+        const n=count+(count>1&&j%2?1:0),h=(t-b)/rows;
+        const at=(i,k)=>[l+(r-l)*i/n+.003,base+b+(j+k)*h+.003,z-.0875];
+        for(let i=0;i<n;i++){
+          const a=at(i,0),c=at(i+1,1);
+          c[0]-=.006;c[1]-=.006;
+          face.quad(a,[c[0],a[1],a[2]],c,[a[0],c[1],a[2]],[0,0,1],uv,
+            tones[(i*5+j*2+Math.floor(l))%6]);
+        }
       }
     }
-    for(const x of [327.42,330.39])vent(x,.89,1.913,1.116);
+    for(const [l,r,x] of [[326.66,328.401,327.42],[329.59,331.157,330.39],
+      [332.625,333.039],[334.26,334.723]]){
+      box((l+r)/2,0,-.19,r-l,3.15,.139,'#958d7e','plain');
+      if(x){
+        courses(l,r,0,1.869,6);
+        for(const [a,b] of [[l,x-.5],[x+.5,r]])courses(a,b,1.869,3.15,4);
+        courses(x-.5,x+.5,3.086,3.15,1);
+        vent(x,.89,1.913,1.116);
+      }else courses(l,r,0,3.15,10);
+    }
     for(const x of [320.59,323.56,326.32,334.82,337.59,340.56]){
       box(x,.01,-.082,.325,3.903,.176,stones[1],'plain');
       box(x,3.883,.027,.425,.22,.115);
