@@ -27,12 +27,16 @@ test('96 narrow frontages keep closed split gates and their hedges inside separa
     assert.ok(half>1.03&&half<1.51);
     assert.ok(walls.some(([a,b,c,d])=>b===edge&&d===edge&&a===gate-half&&c===gate+half));
     assert.ok(boxes.length*12+quads.length*2<=600,v.seed);
-    const piers=boxes.filter(b=>b.mat==='plain'&&b.h>1.44);
+    const piers=boxes.filter(b=>b.mat==='plain'&&b.c==='#a7a193');
     assert.equal(piers.length,2);
-    finishes.add(piers[0].c);
     for(const s of [-1,1]){
       const pier=piers.find(p=>(p.x-gate)*s>0);
-      near(pier.x-s*pier.w/2,gate+s*half);
+      const width=pier.w-.049;
+      near(pier.x-s*width/2,gate+s*half);
+      const faces=quads.filter(q=>q.mat==='plain'&&q.p.every(([x,,z])=>
+        Math.abs(x-pier.x)<.22&&Math.abs(z-edge)<.22));
+      assert.equal(faces.length,4);
+      finishes.add(faces[0].color.join());
       assert.ok(boxes.some(b=>b.mat==='hedge'&&(b.x-gate)*s>half+b.w/2));
       assert.ok(walls.some(([a,b,c,d])=>a===c&&b===edge&&front*(d-z)>0&&s*(a-x)>width/2));
       const bars=quads.filter(q=>q.mat==='metal'&&q.p[2][1]-q.p[0][1]>.65&&q.n[2]===front);
@@ -109,4 +113,40 @@ test('adjacent halves of a southern garden share one wall and meet the unrecesse
       for(const q of path)for(const [x,,z] of q.p)assert.ok(W.roadGap(x,z)>.09);
     }
   }
+});
+
+test('pier bases meet the grade and all shaft faces close against the coping',()=>{
+  let posts=0,panels=0;
+  for(const v of villas)for(const g of v.quarters??(v.rowPlan?[v]:[])){
+    const {boxes,quads,gate}=render({...g,p:v.p});
+    for(const base of boxes.filter(b=>b.c==='#a7a193')){
+      posts++;
+      const cap=boxes.find(b=>b.mat==='white'&&b.x===base.x&&b.z===base.z);
+      const r=(base.w-.049)/2;
+      near(cap.w,2*r+.093);
+      for(const i of [-1,1])for(const j of [-1,1])
+        assert.ok(base.y<W.ground(base.x+i*base.w/2,base.z+j*base.d/2));
+      for(const [dx,dz] of [[1,0],[0,1],[-1,0],[0,-1]]){
+        const face=quads.find(({mat,p,n})=>mat==='plain'&&n[0]===dx&&n[2]===dz&&
+          p.every(([x,,z])=>Math.abs(x-base.x)<=r+.0001&&Math.abs(z-base.z)<=r+.0001));
+        assert.ok(face);
+        for(const [i,[x,y,z]] of face.p.entries()){
+          near((x-base.x)*dx+(z-base.z)*dz,r);
+          near(y,i<2?base.y+base.h:cap.y);
+        }
+      }
+      const panel=quads.find(({mat,p})=>mat==='metal'&&Math.abs(p[2][1]-p[0][1]-.54)<1e-6&&
+        Math.abs(p[0][0]-base.x)<r);
+      if(panel){
+        panels++;
+        assert.ok((base.x-gate)*g.front>0);
+        for(const [x,y,z] of panel.p){
+          near((z-base.z)*g.front,r+.004);
+          assert.ok(Math.abs(x-base.x)<r&&y>base.y+base.h&&y<cap.y);
+        }
+      }
+    }
+  }
+  assert.equal(posts,416);
+  assert.equal(panels,24);
 });

@@ -1,7 +1,7 @@
 // Garden rows outside 18th Street. These variations illustrate local finishes,
 // not measured gate locations. Share the gate dimensions with the kerb pass.
 import {ninthPorch,ninthSpray} from './garden-ninth.js';
-function doorX(v){
+export function doorX(v){
   const {mirror=1,jamb=.66}=v.rowPlan??{};
   return v.x+v.front*mirror*(jamb-1.18)/2;
 }
@@ -138,8 +138,14 @@ export function gardenRowFrontage({ground,box,buf,walls,roadGap,lin},v,base){
             [left+.241,bottom+.489],[left,bottom+.489]],[.91+.22*t,.82+.2*t,.64]);
       }
     }
-    box('plain',u,y-.17,edge,pier,high+.17,pier,stone);
-    box('plain',u,y-.104,edge,pier+.049,.423,pier+.049,trim);
+    // The plinth must reach the same footing as the original shaft
+    // on the downhill side. Its top and the coping close the four faces.
+    box('plain',u,y-.17,edge,pier+.049,.489,pier+.049,trim);
+    const faceUV=[[0,.163],[pier/3,.163],[pier/3,(high+.17)/3],[0,(high+.17)/3]];
+    for(const [dx,dz] of [[1,0],[0,1],[-1,0],[0,-1]]){
+      const p=(t,h)=>[u+(dx+t*dz)*pier/2,y+h,edge+(dz-t*dx)*pier/2];
+      masonry.quad(p(-1,.319),p(1,.319),p(1,high),p(-1,high),[dx,0,dz],faceUV,stoneRGB);
+    }
     box('white',u,y+high,edge,pier+.093,.088,pier+.093,top);
     if(globe){
       // Opaque opal sphere seated on the coping. Closed with three quads
@@ -164,6 +170,12 @@ export function gardenRowFrontage({ground,box,buf,walls,roadGap,lin},v,base){
       box('metal',u,y+high+.299,edge,.211,.049,.211,metal);
     }
     if(s===front){
+      // A dark service panel below the bell on the globe-light example
+      // in docs/garden-terraces.md. Its placement here is illustrative.
+      if(globe){
+        const p=(t,h)=>[u+t*front*pier*.34,y+h,edge+front*(pier/2+.004)];
+        bars.quad(p(-1,.44),p(1,.44),p(1,.98),p(-1,.98),out,uv,lin('#4f514c'));
+      }
       fence(u,1.03,-pier*.5-.019,.135,.213,.04);
       fence(u,1.078,-pier*.5-.047,.057,.046,.017,handle);
     }
