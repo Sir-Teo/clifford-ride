@@ -14,13 +14,14 @@ const walk=2.2,sprint=5.4;
   try{
     const p=await browser.newPage({viewport:apple?{width:375,height:812}:{width:1200,height:740},
       hasTouch:apple,reducedMotion:'reduce'});
-    const errors=[],interiors=[];
+    const errors=[],interiors=[],failed=[];
+    p.on('requestfailed',r=>failed.push([r.url(),r.failure()?.errorText]));
     p.on('request',r=>{
       if(/\/school-interior-bundle(?:-[\w-]+)?\.js$/.test(new URL(r.url()).pathname))interiors.push(r.url());
     });
     p.setDefaultTimeout(120000);
     p.on('pageerror',e=>errors.push(e.message));
-    p.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|THREE/.test(m.text()))errors.push(m.text().slice(0,210))});
+    p.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|THREE|Game startup failed/.test(m.text()))errors.push(m.text().slice(0,210))});
     await p.addInitScript(()=>{
       const frame=requestAnimationFrame;
       window.requestAnimationFrame=fn=>{
@@ -29,7 +30,9 @@ const walk=2.2,sprint=5.4;
       };
     });
     await p.goto(url.href,{waitUntil:'domcontentloaded'});
-    await p.waitForSelector('#load',{state:'detached'});
+    await p.waitForSelector('#load:not(.failed)',{state:'detached'});
+    if(await p.locator('#load.failed').count())
+      throw Error('Campus startup failed '+JSON.stringify({errors,failed:failed.slice(0,5)}));
     const snap=async name=>{
       if(!out)return;
       mkdirSync(out,{recursive:true});
