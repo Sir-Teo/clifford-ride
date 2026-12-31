@@ -14,11 +14,11 @@ for(const compact of [false,true])test('east court gate, two-sided lookout and w
   courtEdge({compact,ground:W.ground,lin:W.lin,solid:(...b)=>hits.push(b),
     box:(m,x,y,z,w,h,d)=>boxes.push({m,x,y,z,w,h,d}),
     buf:m=>({quad(...q){
-      assert.ok(m==='metal'||m==='foyer');
+      assert.ok(m==='metal'||m==='foyer'||m==='plain');
       assert.ok(q.flat(2).every(a=>a===undefined||Number.isFinite(a)));
-      quads.push({m,points:q.slice(0,4),n:q[4]});
+      quads.push({m,points:q.slice(0,4),n:q[4],shade:q[8]});
     }})});
-  assert.ok(boxes.length*12+quads.length*2<=842);
+  assert.ok(boxes.length*12+quads.length*2<=(compact?838:826));
   const hut=quads.filter(q=>q.points[0][0]<404);
   // Both sides render, but reversed faces invert the reflected light.
   for(const {points:[a,b,,d],n} of hut){
@@ -42,6 +42,18 @@ for(const compact of [false,true])test('east court gate, two-sided lookout and w
   const door=hut.filter(q=>q.m==='foyer'&&q.n[0]===-1&&q.points[0][2]<-337.4);
   assert.equal(door.length,1);
   assert.ok(door[0].points.every(p=>p[2]>canopy[0].points[0][2]&&p[2]<canopy.at(-1).points[2][2]));
+  const frame=hut.find(q=>q.points[0][0]===400.743);
+  const sill=boxes.find(b=>b.x===400.71);
+  assert.ok(sill.z-sill.d/2>frame.points[1][2]+.01);
+  const walls=hut.filter(q=>q.m==='plain');
+  const slab=boxes.find(b=>b.w===2.32),roof=boxes.find(b=>b.w===2.4);
+  assert.equal(walls.length,4);
+  for(const {points:[a,b,c,d],shade} of walls){
+    assert.ok(Math.abs(a[1]-slab.y-slab.h)<1e-6&&b[1]===a[1]);
+    assert.ok(c[1]===roof.y&&d[1]===c[1]);
+    assert.ok(shade[0]>shade[3]&&shade[1]>shade[2]);
+    assert.ok(walls.some(w=>w.points[0].every((v,i)=>v===b[i])));
+  }
   for(const k of [0,2]){
     const front=quads.filter(q=>q.n[k]===-1&&q.points[0][0]<404&&q.points[0][2-k]>(k?400:-337.4));
     const glass=front.filter(q=>q.m==='foyer');

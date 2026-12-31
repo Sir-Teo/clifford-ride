@@ -5,7 +5,15 @@ function lookout({box,solid,ground,buf,lin}){
   const cream='#ede9d6',rim='#aaa993',shade='#555d55';
   const uv=[[0,0],[1,0],[1,1],[0,1]];
   box('plain',x,y-.11,z,2.32,.265,3.2,'#757569');
-  box('plain',x,y+.155,z,2.1,2.26,3.05,cream);
+  // The slab and roof close the shell. Fade the upper wall into the
+  // shadow below the projecting fascia, strongest under the west hood.
+  const wall=buf('plain',x,z),paint=lin(cream);
+  for(const [u,v] of [[-1,0],[0,-1],[1,0],[0,1]]){
+    const p=(s,h)=>[x+1.05*(u+v*s),y+h,z+1.525*(v-u*s)];
+    const top=u<0?.54:.7,w=(u?3.05:2.1)/3,h=2.26/3;
+    wall.quad(p(-1,.155),p(1,.155),p(1,2.415),p(-1,2.415),[u,0,v],
+      [[0,0],[w,0],[w,h],[0,h]],paint,undefined,[1,1,top,top]);
+  }
   box('metal',x,y+2.415,z,2.4,.09,3.37,shade);
   box('plain',x,y+2.505,z,2.58,.137,3.55,'#e7e4d9');
   solid(x,z,2.32,3.2);
@@ -21,7 +29,8 @@ function lookout({box,solid,ground,buf,lin}){
     face('foyer',1.091,2.001,west?'#4e6463':'#566968');
     for(const h of [.314,.662])face('metal',h,h+.197,'#e2e0d2');
   }
-  box('plain',400.71,y+1.034,z+.48,.189,.061,1.88,rim);
+  // Leave the end of the sill clear of the door jamb.
+  box('plain',400.71,y+1.034,z+.48,.189,.061,1.84,rim);
   box('plain',x,y+1.034,z-1.575,1.837,.061,.167,rim);
   const door=z-.91,metal=buf('metal',x,z);
   const panel=(m,u,h,H,w,c)=>{
