@@ -4,6 +4,14 @@ import {seventeenthEnd} from './bqu-seventeenth.js';
 import {fulinWalkAxes as axes} from './bqu-site.js';
 const half=.82,shear=.0034;
 const centre=z=>692.05+shear*(z+85);
+// Extend the same paving axis to the centre of each crossing.
+const crossing=(axis,sign)=>(axis.z(centre(0))+sign*axis.offset)/(1-shear*axis.slope);
+export function fulinLine(){
+  return axes.map(axis=>{
+    const z=crossing(axis,0);
+    return [+centre(z).toFixed(3),+z.toFixed(3)];
+  });
+}
 export function fulinPathLift(x,z){
   if(x<690.8||x>693.5||z< -124||z> -6||Math.abs(x-centre(z))>half+1e-6)return 0;
   for(let i=0;i<axes.length-1;i++)if(z>=axes[i].z(x)+axes[i].offset-1e-6&&
@@ -19,8 +27,7 @@ export function fulinPath({ground,buf,lin,walls,box}){
     const north=axes[i],south=axes[i+1];
     // Intersect the path centre with each surveyed street edge. Project
     // the transverse joints so all four paving corners meet the asphalt.
-    const edge=(axis,sign)=>(axis.z(centre(0))+sign*axis.offset)/(1-shear*axis.slope);
-    const a=edge(north,1),b=edge(south,-1);
+    const a=crossing(north,1),b=crossing(south,-1);
     function point(x,z,h){
       const slope=north.slope+(south.slope-north.slope)*(z-a)/(b-a);
       const v=z+slope*x/(1-shear*slope),u=centre(v)+x;

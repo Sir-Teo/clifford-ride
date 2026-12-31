@@ -353,6 +353,8 @@ import {nineteenthLift,nineteenthVerge} from './nineteenth-garden.js';
 import {sixthLanding} from './fulin-walk.js';
 import {portalParking,eastPortalBlocked} from './east-portals.js';
 import {bquLift} from './bqu-gardens.js';
+import {villaWalks} from './garden-paths.js';
+import {linkLift as cquLinkLift} from './cqu-links.js';
 import {fulinPathLift} from './bqu-walk.js';
 import {cquCars,cquTrees,cquBlocked} from './cqu-parking.js';
 import {cquLift} from './cqu-gardens.js';
@@ -2625,6 +2627,14 @@ function pick(x,y){
   }
 }
 // ---------- moves between map and street
+// A tap midway down a shortcut must not snap to a parallel villa road.
+const villaLines=villaWalks(D);
+function onVillaWalk(x,z){
+  if(x<517||x>1068||z< -577||z>0)return false;
+  for(const {p,w} of villaLines)
+    for(let i=1;i<p.length;i++)if(segmentDistance(x,z,p[i-1],p[i])<=w/2)return true;
+  return false;
+}
 function land(x,z,h){
   // In the air view a tap carries no heading. Look along the private
   // passage and leave explicit headings from the map untouched.
@@ -2636,7 +2646,7 @@ function land(x,z,h){
     }
   }
   const paved=D.equ&&equGateLift(x,z)>0||parkPaving(x,z)||onMartLink(x,z)||lakePath(x,z)||D.academy&&yardLanding(x,z);
-  const court=(D.mingdu&&mingduCourtDrive(x,z)||D.yiyunCourt&&yiyunOnWalk(x,z)||
+  const court=(onVillaWalk(x,z)||D.mingdu&&mingduCourtDrive(x,z)||D.yiyunCourt&&yiyunOnWalk(x,z)||
     mall&&wonderCourtLift(x,z)>0||D.huoli&&(gateLift(x,z)>0||onHuoliBridge(x,z)))&&streetFoot(x,z,h??Math.PI);
   const start=court||(paved?{x,z,h:h??Math.PI}:springGuide?.start(x,z,h)??landing(x,z,h));
   if(start)placePlayer(start);
@@ -3203,7 +3213,7 @@ function hudStreet(r,x){
   return translatedStreet;
 }
 let miniSports,miniKey='';
-const drawGardens=gardenMini(D,W.tops,mall);
+const drawGardens=gardenMini(D,W.tops,mall,villaLines);
 const miniRoads=miniRoadPaths(roadH),academyTops=W.tops.filter(t=>t.academy);
 function streetMini(school,guide){
   mini.save();mini.clearRect(0,0,264,264);mini.beginPath();mini.arc(132,132,132,0,7);mini.clip();mini.fillStyle='#26362f';mini.fillRect(0,0,264,264);mini.translate(132,150);mini.rotate(-player.h);mini.scale(.95,.95);mini.translate(-player.x,-player.z);
@@ -3337,6 +3347,10 @@ function hud(){
       ['Kangyi · Diewu',gate?'Clifford Avenue gate':circle?'Fountain circle':z>484&&x> -230?'Poolside':'Towards Qingyi Road'];
   }else if(D.kangyiInfill&&kangyiInfillLift(x,z,ground)>0){
     [nm,t]=lang==='zh'?['康怡居','花园步道']:['Kangyi','Garden walk'];
+  }else if(D.aqu&&(lawnLift(x,z)||aquPassageLift(x,z))){
+    [nm,t]=lang==='zh'?['A区','花园步道']:['Zone A','Garden walk'];
+  }else if(D.cqu&&cquLinkLift(x,z)){
+    [nm,t]=lang==='zh'?['C区','花园步道']:['Zone C','Garden walk'];
   }else if(D.bqu&&fulinPathLift(x,z)>0){
     [nm,t]=lang==='zh'?['B区','花园步道']:['Zone B','Garden walk'];
   }else if(D.xiaofeng&&xiaofengLift(x,z,ground)>0){

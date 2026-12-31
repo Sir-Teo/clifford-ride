@@ -1,4 +1,6 @@
 // Keep the rotating HUD and the street map on the same walking lines.
+import {fulinLine} from './bqu-walk.js';
+import {links} from './cqu-links.js';
 import {huoliMap} from './huoli-lake.js';
 import {huoliGateMap} from './huoli-gate.js';
 import {mingduMap} from './mingdu-court.js';
@@ -43,5 +45,34 @@ export function mingduWalks(){
     }
   }
   walks.push({mingdu:true,foot:true,c:8,w:4,p:[[-607.3,-129.1],[-607.3,-197],[-619,-196]]});
+  return walks;
+}
+
+// Walking lines only. Keep junctions on the street centrelines, including
+// the slight shifts between the four tiled C区 links at the kerbs.
+export function villaWalks(D){
+  const walks=[];
+  function line(villa,w,p,title){
+    const r={villa,w,p,foot:true,c:8};
+    if(title)r.title=title;
+    walks.push(r);
+  }
+  if(D.aqu){
+    const n=-552.8,s=-541.8;
+    line('A区',1.6,[[675.34,-575.59],[675.34,-533.98]],['一街至二街','1st to 2nd']);
+    // Join short crossbars to their turns so every leg has a walk start.
+    line('A区',1.6,[[653,n],[634.8,n],[634.8,s],[670.6,s]],['二街花园','2nd Street garden']);
+    line('A区',1.6,[[653,s],[653,n],[675.34,n]]);
+    line('A区',1.6,[[670.6,n],[670.6,s],[675.34,s]]);
+    line('A区',1.72,[[1066.84,-86.69],[1066.84,-45.83]],['十五街至十六街','15th to 16th']);
+  }
+  if(D.bqu)line('B区',1.64,fulinLine(),['十三街至十七街','13th to 17th']);
+  if(D.cqu){
+    const p=links.flatMap(([x,a,b])=>[[x,a],[x,b]]);
+    p[0][1]=-575.18;
+    p.at(-1)[1]=-411.84;
+    // Bin pads narrow the usable part of the 1.7 m paving at the kerbs.
+    line('C区',1.2,p,['一街至六街','1st to 6th']);
+  }
   return walks;
 }

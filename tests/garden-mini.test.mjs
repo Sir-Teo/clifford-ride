@@ -19,7 +19,7 @@ test.before(()=>{globalThis.Path2D=Path});
 test.after(()=>{if(before)globalThis.Path2D=before;else delete globalThis.Path2D});
 
 function radar(){
-  const draw=gardenMini({...map.D,banshan:true,yiyunCourt:true,mingdu:true,haiqingWalk:true},tops,true);
+  const draw=gardenMini({...map.D,aqu:true,bqu:true,cqu:true,banshan:true,yiyunCourt:true,mingdu:true,haiqingWalk:true},tops,true);
   return (x,z)=>{
     const paths=[];
     draw({fill(p){paths.push([p,this.fillStyle])},stroke(p){paths.push([p,this.strokeStyle,this.lineWidth])}},x,z);
@@ -28,8 +28,8 @@ function radar(){
 }
 test('every new walking line matches the street map centreline, including bends and dead ends',()=>{
   const show=radar();
-  const walks=map.walks.filter(r=>r.huoli||r.mingdu||r.yiyun||r.banshan||r.binfen);
-  assert.equal(walks.length,27);
+  const walks=map.walks.filter(r=>r.villa||r.huoli||r.mingdu||r.yiyun||r.banshan||r.binfen);
+  assert.equal(walks.length,34);
   for(const {p} of walks){
     const same=([path,ink,w])=>w>=4.2&&ink==='#dfc6a5'&&JSON.stringify(path.points)===JSON.stringify(p);
     const [path]=show(...p[0]).find(same);

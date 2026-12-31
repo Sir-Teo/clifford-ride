@@ -46,15 +46,19 @@ function bed({ground,buf,lin,walls},x,z,w,d,h,c){
   }
 }
 
+export const lawnBeds=[
+  [649.3,-547.4,2,1.86,.9,'#608344'],
+  [658.25,-548.1,2.96,2.28,.49,'#ff5177'],
+  [664.73,-548.1,3.49,2.72,.56,'#bfdb54'],
+];
+
 export function aquLawn(W){
   const {ground,buf,box,solid,cyl,lin,put,at,canopyLamps}=W;
   const p=buf('pave',658,-548),t=lin('#d5c3a6');
   // Use the same terrain triangles as the walker across the lawn.
   for(const [a,b,l,r] of paving)
     paveCourt(W,[[a,l],[a,r],[b,r],[b,l]],.067,t,.56,p);
-  bed(W,649.3,-547.4,2,1.86,.9,'#608344');
-  bed(W,658.25,-548.1,2.96,2.28,.49,'#ff5177');
-  bed(W,664.73,-548.1,3.49,2.72,.56,'#bfdb54');
+  for(const row of lawnBeds)bed(W,...row);
 
   const seat=ground(658,-544);
   box('plain',658,seat+.33,-544,1.98,.11,.57,'#ece8da');

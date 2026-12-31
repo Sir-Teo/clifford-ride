@@ -8,6 +8,7 @@ import {drawGateFive,drawCrossing} from './gate-five-map.js';
 import {at,pts} from './road-surface.js';
 import {streetName} from './explore-places.js';
 
+const anchors=[.5,.25,.75,.1,.9];
 const symbols={
   hospital:['#c44b53','M0 -5V5M-5 0H5'],
   park:['#318960','M0 -6L-4 0H-2L-5 3H5L2 0H4ZM0 3V6'],
@@ -56,7 +57,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     .sort((a,b)=>b.road.c-a.road.c||a.road.len-b.road.len);
   const blocks=footprints.map(p=>shape(p));
   const detailInk={court:'#ebe2d5',deck:'#e8cfab',sail:'#fffdf3',fold:'#eae6d6',mast:'#a29475',gate:'#425956',
-    pool:'#93d4e1',roundel:'#f6ecd6',shelter:'#b7b79d',pad:'#a5c3ae',tortoise:'#418e7b',rabbit:'#fffcef'};
+    flowers:'#dc8a93',pool:'#93d4e1',roundel:'#f6ecd6',shelter:'#b7b79d',pad:'#a5c3ae',tortoise:'#418e7b',rabbit:'#fffcef'};
   const plans=(D.sitePlans||[]).map(([kind,ring])=>({...shape(ring),kind,above:!['deck','court','pool'].includes(kind)}));
   function drawPlans(g,s,visible,above){
     if(s<.9)return;
@@ -309,8 +310,13 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
         if(!r.n||used.has(r.n)||r.c>=7&&s<1.25||r.c>=5&&s<.45)continue;
         const word=lang==='zh'?r.n:name,dw=width(word)/2+5;
         if(r.len*s<dw*2)continue;
-        for(const fraction of [.5,.25,.75,.1,.9]){
-          const d=r.len*fraction,[u,v,tx,tz]=at(r,d),a=X(u),b=Z(v);
+        // A narrow viewport can sit between all five fixed anchors.
+        // Project the centre onto straight villa rows at walking scale.
+        const project=s>=3&&r.source&&r.p.length===2;
+        for(let i=0;i<(project?6:5);i++){
+          const d=i<5?r.len*anchors[i]:r.len*(x-r.p[0][0])/(r.p[1][0]-r.p[0][0]);
+          if(i===5&&(d<dw/s||d>r.len-dw/s))continue;
+          const [u,v,tx,tz]=at(r,d),a=X(u),b=Z(v);
           const dx=Math.abs(tx)*dw+7,dy=Math.abs(tz)*dw+7;
           if(!reserve(a-dx,b-dy,a+dx,b+dy))continue;
           g.save();g.translate(a,b);g.rotate(Math.atan2(tz,tx)+(tx<0?Math.PI:0));

@@ -1,6 +1,6 @@
 import {villaName} from './villa-streets.js';
 import {mapBike} from './map-bike.js';
-import {streetName} from './explore-places.js';
+import {streetName,districtName} from './explore-places.js';
 
 // Register input only during a walk. Keep the original IDs and public API
 // so bookmarks, map recovery and changes of mode share the same controls.
@@ -23,7 +23,8 @@ export function cycleControls($,world,lookup,t,follow){
   function stats(){
     const n=villaName(walker.road,walker.x);
     if(n&&lastName!==n){lastName=n;english=streetName(n)}
-    const name=n?t(english,n):t('Clifford Estates','祈福新邨');
+    const zone=walker.road.villa;
+    const name=zone?t(districtName(zone)+' · Garden walk',zone+' · 花园步道'):n?t(english,n):t('Clifford Estates','祈福新邨');
     if($('locName').textContent!==name)$('locName').textContent=$('locName').title=name;
     const distance=walker.dist<1000?Math.floor(walker.dist)+t(' m',' 米'):(walker.dist/1000).toFixed(2)+t(' km',' 公里');
     const stats=walker.dist===0?

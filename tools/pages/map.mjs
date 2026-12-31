@@ -1,3 +1,4 @@
+import {lawnBeds} from '../../aqu-lawn.js';
 import {amenityRoofs} from '../../estate-annexes.js';
 import {collegeBlockFits} from '../../college-verges.js';
 import {hujingCourts} from '../../hujing-courts.js';
@@ -32,7 +33,7 @@ import {isWonderland} from '../../architecture.js';
 import {binfenWalks} from '../../binfen-walk.js';
 import {banshanWalks} from '../../banshan-garden.js';
 import {yiyunWalks} from '../../yiyun-parking.js';
-import {huoliWalks,mingduWalks,lakeDecks,strip} from '../../garden-paths.js';
+import {villaWalks,huoliWalks,mingduWalks,lakeDecks,strip} from '../../garden-paths.js';
 import {huoliGateMap} from '../../huoli-gate.js';
 import {qingyiWalks} from '../../qingyi-lanes.js';
 import {qingyiLowId} from '../../qingyi-site.js';
@@ -69,6 +70,12 @@ function sitePlans(){
   }
   const oval=(x,z,w,d)=>Array.from({length:24},(_,i)=>
     [x+w*Math.cos(Math.PI*i/12),z+d*Math.sin(Math.PI*i/12)]);
+  if(world.D.aqu){
+    // Match the three oval beds and the bench beside the southern path.
+    for(const [x,z,w,d,,colour] of lawnBeds)
+      add(colour==='#ff5177'?'flowers':'pad',oval(x,z,w,d).filter((_,i)=>i%3===0));
+    add('shelter',[[657,-544.29],[659,-544.29],[659,-543.71],[657,-543.71]]);
+  }
   if(world.D.huoli){
     const {decks,island}=huoliGateMap;
     add('court',decks[1].filter((_,i)=>i%2===0));
@@ -195,6 +202,7 @@ export function snapshot(){
   if(D.yiyunCourt)walks.push(...yiyunWalks());
   if(D.huoli)walks.push(...huoliWalks());
   if(D.mingdu)walks.push(...mingduWalks());
+  walks.push(...villaWalks(D));
   return {
     walks,
     D:{zones:D.zones,areas:D.areas,pois:D.pois,estate:D.estate,buildings,trees,views:viewpoints(),sitePlans:sitePlans(),

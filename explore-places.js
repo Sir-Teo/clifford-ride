@@ -237,6 +237,12 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
     const [x,z]=at(r,r.len/2),zone=district(x,z);
     add({zh:r.n+'（'+zone+'）',en:streetName(r.n)+' · '+districtName(zone),x,z,type:'street',r});
   }
+  for(const r of mapRoads)if(r.villa&&r.title){
+    // The middle of the C walk is a road crossing. Start on the first tiled link.
+    const [x,z]=at(r,(r.villa==='C区'?r.L[1]:r.len)/2);
+    add({zh:r.villa+' · '+r.title[0],en:districtName(r.villa)+' · '+r.title[1],
+      alias:r.villa+'花园步道 '+districtName(r.villa)+' Garden walk',x,z,type:'street',r});
+  }
   const rank=p=>p.type==='ground'?4:p.type==='room'?3:p.type==='view'?2:p.type==='photo'?1:0;
   const labels=all.filter(p=>p.pr!=null).sort((a,b)=>a.pr-b.pr);
   function search(query){

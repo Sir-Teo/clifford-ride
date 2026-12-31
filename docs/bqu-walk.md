@@ -34,3 +34,13 @@ Run `node tests/seventeenth-departures.cjs` with Playwright and `RIDE_URL` set t
 [Look up the path from Sixteenth](../index.html#survey/692.6/-44.6/9/-12/65/1.78). In the 2 May 2017 panorama the [north-facing panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021650327799B&from=PC) places a clipped hedge between the walk and white wall. [One panel down](https://mapsv0.bdimg.com/?qt=pdata&pos=5_0&z=5&sid=09004800121705021650327799B&from=PC) the blue lid stands open on the right of the paving. The [adjoining panel](https://mapsv0.bdimg.com/?qt=pdata&pos=5_1&z=5&sid=09004800121705021650327799B&from=PC) shows the charcoal lid beside it. The [opposite opening](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021650327799B&from=PC) has a tricycle and a railing. Both bins are on the north side of the street. The lid angles and hinge heights are estimated. Loose bags and branches from that day are omitted to keep the route clear.
 
 Two dark inset faces add four triangles. The view above stayed at 952 calls in desktop Chromium and 416 in compact WebKit. The walk from Thirteenth to Seventeenth and back covered 244.40 m in both browsers.
+
+## Find the garden walks on the map
+
+Search for **花园步道** or **Garden walk** and pick the district. The five results cover about 482 m of paths and crossings. These are descriptive search names. The [map and rotating minimap](../garden-paths.js) use the same lines, while the vehicle network keeps the original streets.
+
+- [A区](ac-unmatched.md) has the link from First to Second, the garden loop and its shorter cross paths, and the passage from Fifteenth to Sixteenth. The three beds and bench use the same positions as the [modeled lawn](../aqu-lawn.js).
+- [B区](../index.html#explore/692.118/-65.048/6) follows the planted path through the gaps between terrace rows. The slight diagonal matches the paving. The search result sits between Fifteenth and Sixteenth.
+- [C区](cqu-links.md) joins the four tiled links from First to Sixth. The map line shifts at the crossings to follow the next opening. The modeled paving is 1.7 m wide. A 1.2 m walking corridor leaves room for the player beside the bin pads. The search result starts on the first link since the midpoint of the whole walk falls on Third Street.
+
+The widths, garden arrangement and continuation between visible entrances are estimates. The [two-way walk test](../tests/villa-walk-map.test.mjs) checks the paths against existing paving and street edges. The [3D test](../tests/villa-walk-land.cjs) checks that choosing a spot on a path keeps the player there.

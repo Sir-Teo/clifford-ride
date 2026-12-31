@@ -4,7 +4,7 @@ import {SphereGeometry} from './lib/three.module.min.js';
 import {cuiyiHydrant} from './cuiyi-east.js';
 import {clippedHedge} from './street-hedge.js';
 
-const links=[
+export const links=[
   [519.04,-572.29,-536.35],
   [518.73,-530.53,-495.83],
   [518.94,-490.03,-455.23],

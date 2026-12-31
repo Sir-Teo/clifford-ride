@@ -1,6 +1,6 @@
 // Build only the paths that come within range of the rotating street map.
 // The 132 px disc is offset 18 px from the player at .95 px per metre.
-import {huoliWalks,mingduWalks,lakeDecks} from './garden-paths.js';
+import {villaWalks,huoliWalks,mingduWalks,lakeDecks} from './garden-paths.js';
 import {huoliGateMap} from './huoli-gate.js';
 import {binfenWalks} from './binfen-walk.js';
 import {banshanWalks} from './banshan-garden.js';
@@ -11,7 +11,7 @@ import {lakeRoute,westApproach} from './lake-walk.js';
 import {plazaPoint} from './lake-plaza.js';
 import {pierPoint,dockRows,dockEnd,shortDock} from './lake-pier.js';
 
-export function gardenMini(D,tops,mall){
+export function gardenMini(D,tops,mall,villas=villaWalks(D)){
   const layers=[];
   function add(p,ink,w=0,radius=0){
     let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
@@ -49,6 +49,7 @@ export function gardenMini(D,tops,mall){
   if(D.mingdu)walks(mingduWalks());
   if(D.haiqingWalk)walks(walkLinks());
   if(mall)walks(binfenWalks());
+  walks(villas);
 
   let lastX,lastZ;
   const visible=[];

@@ -84,7 +84,7 @@ test('map and 3D landings agree on all through walks and avoid the poles at the 
 
 test('bilingual search separates repeated east and west plate numbers and starts the map bike',()=>{
   const places=catalogue(map,baked.pins);
-  const named=places.all.filter(p=>p.r?.foot&&!p.r.qingyi);
+  const named=places.all.filter(p=>p.r&&inSpring(p.r));
   assert.equal(named.length,12);
   for(const text of ['山泉居三街','Shanquan 3','Spring Garden 3rd Street','山泉居九街','Shanquan 9','Spring Garden 9th Street']){
     const rows=places.search(text).filter(p=>p.type==='street');
