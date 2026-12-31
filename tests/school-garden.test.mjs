@@ -16,9 +16,29 @@ for(const compact of [true,false])test('Garden entrance and return paths, compac
     },compact);
     const floor=room.floors[0],meshes=room.scene.children.filter(m=>m.isMesh);
     assert.ok(meshes.length<=8);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<=20840);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.attributes.position.count,0)<=35426);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<=20660);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.attributes.position.count,0)<=34837);
     const hit=(a,b,len)=>new Raycaster(new Vector3(...a),new Vector3(...b),0,len).intersectObjects(meshes,false)[0];
+    // Sight down each raised line. Both used to run into the hedge,
+    // and the one beside the seat passed through the planter wall.
+    const rows=new Map();
+    for(const mesh of meshes){
+      const p=mesh.geometry.attributes.position;
+      for(let i=0;i<p.count;i++){
+        const x=p.getX(i),z=p.getZ(i);
+        if(x>-2.5||z< -4||Math.abs(p.getY(i)-.023)>.00001)continue;
+        const top=hit([x,.58,z],[0,-1,0],.6);
+        assert.ok(Math.abs(top.point.y-.023)<.001,'clear turf at '+[x,z]);
+        if(!rows.has(z))rows.set(z,[]);
+        rows.get(z).push(x);
+      }
+    }
+    assert.equal(rows.size,29);
+    assert.equal([...rows.values()].filter(a=>a.length===2).length,16);
+    for(const xs of rows.values())if(xs.length===2)assert.ok(Math.abs(xs[0]-xs[1])>.25);
+    const lamp=y=>hit([-5.4,y,7.6],[-1,0,0],.3).object.material;
+    assert.ok(lamp(.27).isMeshBasicMaterial);
+    for(const y of [.24,.30])assert.ok(!lamp(y).isMeshBasicMaterial);
     // At the high window above the hedge the short rail crosses the
     // three dark panes only. Sample between the upright bars.
     for(let i=0;i<6;i++){

@@ -137,7 +137,7 @@ function gardenKit(W,r){
       }
     }
   }
-  return {q,stem,tree,fern};
+  return {q,tree,fern};
 }
 
 // Smoothly widen the central paving at the classroom and gallery doors.
@@ -184,7 +184,7 @@ function paths({buf,lin}){
 }
 
 function planting(W,kit,r){
-  const {q,tree,fern,stem}=kit;
+  const {q,tree,fern}=kit;
   for(const [x,z,rx,rz,bow,skew,h] of beds){
     // A bowed planter, raised rim, dark soil, then a curved lip for
     // sitting on the path side. Follow each segment's tangent for the tiles.
@@ -245,14 +245,24 @@ function planting(W,kit,r){
     }
     tree(x,z,h);
   }
-  // Two thin lines visible in the turf near the circular bay.
-  for(const t of [0,.53]){
-    const p=k=>W.V(-5.14+t+.46*Math.sin(k*.32),.014,8.26-k*.42);
-    for(let k=0;k<23;k++)stem(p(k),p(k+1),.016,.016,'#343728',4);
+  // The two lines draw together beside the bowed seat, then split
+  // across the turf. Sink the strip edges and both ends into the lawn.
+  const turf=W.buf('plain'),edge=W.lin('#343728'),ridge=W.lin('#767e74');
+  // One line disappears beneath the bay hedge. The longer one runs
+  // back towards the smaller bed by the gallery.
+  for(const [end,bay] of [[17,true],[30,false]])for(let i=0;i<=end;i++){
+    const t=pi*i/20,z=8.26-.387*i,u=Math.max(0,(i-15)/15);
+    const x=bay?-5.31+.63*Math.sin(t)
+      :-4.17-.32*Math.sin(2*t)-.37*Math.sin(pi*u)+1.22*u*u;
+    for(let j=-1;j<=1;j++){
+      const top=!j&&i>0&&i<end;
+      const k=turf.v(x+j*.016,top?.023:-.002,z,j*.8,j?.6:1,0,0,0,...(j?edge:ridge));
+      if(i&&j>-1)turf.tri(k-4,k-3,k,k-4,k,k-1);
+    }
   }
   for(const [x,z] of [[-5.64,7.6],[-5.83,-5.91],[4.97,4.14],[4.18,-6.24]]){
-    W.cyl('metal',x,0,z,.073,.232,'#232f28',8,.073,2);
-    W.cyl('glow',x,.223,z,.058,.069,'#ddd9c2',8,.058,0);
+    W.cyl('metal',x,0,z,.073,.253,'#232f28',8,.073,2);
+    W.cyl('glow',x,.253,z,.058,.034,'#ddd9c2',8,.058,0);
     W.cyl('metal',x,.287,z,.091,.027,'#414641',8,.074);
   }
 }
