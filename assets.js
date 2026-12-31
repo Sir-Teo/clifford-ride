@@ -158,11 +158,17 @@ export async function loadPeople(S,few,cap=24,scan=true,readPeople=peopleSource(
       .catch(error=>{console.warn('Using six avatars',error);return null})
   ]);
   const parts=[base,extra?.size===h.sizes[1]?extra.b:null];
-  // Leave the procedural crowd in place until both the geometry and its textures are usable.
-  const who=await Promise.all(h.who.filter(w=>parts[w.part]).map(async w=>{
-    const [map,normalMap]=await Promise.all([pic(w.name+'.webp'),pic(w.name+'_n.jpg',false)]);
-    return {w,map,normalMap};
+  // A missing texture should cost only that character. The assignment
+  // loop needs both adult groups before it can replace the plain figures.
+  const loaded=await Promise.all(h.who.filter(w=>parts[w.part]).map(async w=>{
+    try{
+      const [map,normalMap]=await Promise.all([pic(w.name+'.webp'),pic(w.name+'_n.jpg',false)]);
+      return {w,map,normalMap};
+    }catch(error){console.warn('Skipping avatar',w.name,error)}
   }));
+  const who=loaded.filter(Boolean);
+  if(!who.some(({w})=>w.f)||!who.some(({w})=>!w.f&&!/child/.test(w.name)))
+    throw Error('Missing adult avatars');
   return {clips:h.clips,dur:h.dur,who:who.map(({w,map,normalMap})=>{
     const a={b:parts[w.part]};
     const j=new T.BufferAttribute(new Uint8Array(a.b,...w.j),4),ww=new T.BufferAttribute(new Uint8Array(a.b,...w.w),4,true),tx=new T.DataTexture(new Uint16Array(a.b,...w.anim),h.bones*3,h.frames,T.RGBAFormat,T.HalfFloatType);tx.needsUpdate=true;

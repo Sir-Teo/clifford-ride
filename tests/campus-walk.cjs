@@ -21,7 +21,7 @@ const walk=2.2,sprint=5.4;
         if(/^(cars|scooter|walker|people-base|people-extra|people-index)\.(bin|json)$/.test(file))models.push(file);
       });
       p.on('console',m=>{
-        if(/Using the built-in (cars|scooters|walker)|Using the plain figures|Using six avatars/.test(m.text()))errors.push(m.text());
+        if(/Using the built-in (cars|scooters|walker)|Using the plain figures|Using six avatars|Skipping avatar/.test(m.text()))errors.push(m.text());
       });
     }
     p.on('requestfailed',r=>failed.push([r.url(),r.failure()?.errorText]));
@@ -83,7 +83,9 @@ const walk=2.2,sprint=5.4;
       await p.waitForFunction(full=>{
         const walker=ride.S.getObjectByName('Walker').getObjectByProperty('isSkinnedMesh',true);
         return !!walker.material.normalMap&&(!full||ride.S.children.filter(o=>o.geometry?.attributes?.sj).length===26);
-      },full,{timeout:30000});
+      },full,{timeout:30000}).catch(cause=>{
+        throw Error('Model loading failed '+JSON.stringify({models,errors,failed:failed.slice(0,5)}),{cause});
+      });
       assert.deepEqual(models.sort(),full?
         ['cars.bin','people-base.bin','people-extra.bin','scooter.bin']:['cars.bin','walker.bin']);
     }
