@@ -25,15 +25,11 @@ export function forkLift(u,d){
   if(u<16.69||u>25.586||d< -21.94||d>link)return 0;
   for(const b of walks){
     if(d>b.a||d<b.A)continue;
-    let t=(b.a-d)/(b.a-b.A);
-    if(b.step){
-      // Invert the single skewed quadrilateral on the 13座 branch.
-      for(let i=0;i<6;i++){
-        const l=across(b,t,0),r=across(b,t,1),k=Math.max(0,Math.min(1,(u-l)/(r-l)));
-        t=(b.a-d)/(b.a-b.A-k*b.step);
-      }
-    }
-    if(t<=1&&u>=across(b,t,0)&&u<=across(b,t,1))return height(b,d);
+    // Each arm is convex. Clip directly against the oblique 13座 sill
+    // and use the actual length of each side for its own edge.
+    if(b.step&&(d-b.A)*(b.R-b.L)<(u-b.L)*b.step-1e-9)continue;
+    const t=(b.a-d)/(b.a-b.A),T=b.step?(b.a-d)/(b.a-b.A-b.step):t;
+    if(u>=mix(b.l,b.L,t)-1e-9&&u<=mix(b.r,b.R,T)+1e-9)return height(b,d);
   }
   return 0;
 }
@@ -79,23 +75,28 @@ export function forkGarden({buf,lin,ground,walls,cyl},e,items){
     walls.push([a[0],a[2],p[0],p[2]]);
   }
   for(const [i,b] of walks.entries()){
-    const kCount=i===0?8:4,threshold=i===1?23:i===3?5:b.n;
-    const tile=(t,k)=>{
-      const [u,d]=branchPoint(b,t,k/kCount);
+    const count=i===0?8:i===2?3:4,threshold=i===1?23:i===3?5:b.n;
+    // Wider pale flags on the narrow centre strip. Vary the internal
+    // joints without changing the grass edges or either retaining wall.
+    const row=j=>Array.from({length:count+1},(_,k)=>{
+      const shift=i===2&&k&&k<count ? .052*Math.sin(7*j+11*k) : 0;
+      const [u,d]=branchPoint(b,j/b.n,k/count+shift);
       return v(u,d,height(b,d));
-    };
+    });
+    let prev=row(0);
     for(let j=0;j<b.n;j++){
-      const t=j/b.n,T=(j+1)/b.n;
-      for(let k=0;k<kCount;k++){
+      const next=row(j+1);
+      for(let k=0;k<count;k++){
         const tint=(k+j)%3===0?'#c4b79e':(k+j)%3===1?'#c7bea8':'#c2b599';
-        face(tile(t,k),tile(t,k+1),tile(T,k+1),tile(T,k),up,tint);
+        face(prev[k],prev[k+1],next[k+1],next[k],up,tint);
       }
-      if(j>=threshold)for(const k of [0,1])border(b,k,t,T,j===threshold);
+      if(j>=threshold)for(const k of [0,1])border(b,k,j/b.n,(j+1)/b.n,j===threshold);
       else{
-        skirt(tile(T,0),tile(t,0));
-        skirt(tile(t,kCount),tile(T,kCount));
+        skirt(next[0],prev[0]);
+        skirt(prev[count],next[count]);
       }
-      if(j+1===b.n&&i)skirt(tile(1,kCount),tile(1,0));
+      if(j+1===b.n&&i)skirt(next[count],next[0]);
+      prev=next;
     }
   }
   function lamp(u,d){

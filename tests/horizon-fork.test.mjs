@@ -20,7 +20,7 @@ const e=blocks.find(t=>t.name==='12座').lobby;
 const point=(u,d)=>[e.x+u*e.dx-d*e.dz,e.z+u*e.dz+d*e.dx];
 
 function build(){
-  let tris=0,lights=0;
+  let tris=0,lights=0,samples=0;
   const walls=[],items=[],deck=[];
   function inside(x,z){
     assert.ok(W.inside(zone,x,z)&&W.inside(estate,x,z));
@@ -47,7 +47,7 @@ function build(){
     }
     tris+=4*n;
   }
-  forkGarden({ground,lin,buf,cyl,walls},e,items);
+  forkGarden({ground(x,z){samples++;return ground(x,z)},lin,buf,cyl,walls},e,items);
   for(const {x,z,lift} of items){
     inside(x,z);
     if(lift>2)continue; // canopy
@@ -56,7 +56,8 @@ function build(){
   }
   assert.equal(lights,2);
   assert.equal(walls.length,48);
-  assert.ok(tris<2050);
+  assert.ok(tris<1900,tris);
+  assert.ok(samples<1200,samples);
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(deck,3));
   const mesh=new T.Mesh(g),ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
@@ -90,6 +91,23 @@ test('all three branches share the street approach, clear the lamps and support 
     for(const offset of [-.005,.005])assert.equal(forkLift(u,d+offset),.044);
     const [U,D]=branchPoint(b,1);
     assert.equal(forkLift(U,D-.113),0);
+  }
+});
+
+test('the 13座 incline ends on its diagonal sill and follows both sides independently',()=>{
+  const b=walks[3];
+  for(let i=1;i<100;i++){
+    const t=i/100;
+    const [u,d]=branchPoint(b,1,t);
+    assert.equal(forkLift(u,d),.044);
+    assert.equal(forkLift(u,d-.00001),0);
+    for(const side of [0,1]){
+      const [x,z]=branchPoint(b,t,side);
+      assert.equal(forkLift(x,z),.044);
+      const sign=side?1:-1;
+      assert.equal(forkLift(x-sign*.001,z),.044);
+      assert.equal(forkLift(x+sign*.001,z),0);
+    }
   }
 });
 
