@@ -6,6 +6,7 @@ import {walkFloor} from './school-walk.js';
 import {releasePaint} from './static-paint.js';
 import {releasePixels} from './texture-copies.js';
 import {Buf,lin} from './mesh-buffer.js';
+import {compactAttributes,dropUploadedArray} from './static-storage.js';
 
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 const V=(...p)=>new T.Vector3(...p);
@@ -143,13 +144,16 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     // Indoor stock Three materials read normalized colours directly.
     for(let i=0;i<b.nv*4;i+=4)for(let k=i;k<i+3;k++)b.C[k]=Math.min(65535,2*b.C[k]);
     const mesh=new T.Mesh(b.geo(!!material.map),material);
+    // Reuse the estate's normalized atlas packing. Keep linear colours
+    // at full precision and leave repeating coordinates outside [0,1] alone.
+    if(material.map)compactAttributes(mesh.geometry,false);
     // A two-byte corner attribute gives casework its narrow edge highlight
     // without highlighting the triangulation of textiles or curved surfaces.
     if((edges[m]?.length||openEdges[m]?.length)&&!material.map){
       const g=mesh.geometry,c=new Uint8Array(2*g.attributes.position.count);
       for(const i of edges[m])c.set(corners,2*i);
       for(const i of openEdges[m])c.set(sideCorners,2*i);
-      g.setAttribute('uv',new T.BufferAttribute(c,2));
+      g.setAttribute('uv',new T.BufferAttribute(c,2).onUpload(dropUploadedArray));
     }
     meshes.push(mesh);
     scene.add(mesh);

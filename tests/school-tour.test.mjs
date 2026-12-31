@@ -98,7 +98,14 @@ for(const [name,,,draw,views] of schoolRooms)for(const compact of [true,false]){
         assert.equal(new Raycaster(pos,v,0,.095).intersectObjects(meshes,false).length,0,[name,x,y,z,i].join());
       }
     }
-    // Simulate the first upload. Indoor maps do not share mutable sources.
+    // Simulate first upload after the walk mask and all ray checks. The
+    // immutable corner highlights should release their CPU copy too.
+    for(const {geometry:{attributes:{uv}}} of meshes)if(uv){
+      assert.ok(uv.array.length>0);
+      uv.onUploadCallback();
+      assert.equal(uv.array.byteLength,0,name);
+    }
+    // Indoor maps do not share mutable sources.
     for(const texture of resources)if(texture.isCanvasTexture||texture.isData3DTexture){
       assert.equal(typeof texture.onUpdate,'function',name);
       texture.onUpdate(texture);

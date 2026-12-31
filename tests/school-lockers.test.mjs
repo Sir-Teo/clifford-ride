@@ -21,7 +21,10 @@ for(const compact of [true,false])test('locker gallery in '+(compact?'compact':'
     }
     const sheets=meshes.filter(m=>m.material.map?.image.width===512);
     assert.equal(sheets.length,1);
-    assert.ok(sheets[0].geometry.attributes.uv.array.every(t=>t>=0&&t<=1));
+    const uv=sheets[0].geometry.attributes.uv;
+    assert.ok(uv.normalized&&uv.array instanceof Uint16Array);
+    for(let i=0;i<uv.count;i++)
+      assert.ok(uv.getX(i)>=0&&uv.getX(i)<=1&&uv.getY(i)>=0&&uv.getY(i)<=1);
     for(let i=534;i<=545;i++)assert.ok(labels.includes(String(i)));
 
     const {safe,clear}=gallery.floors[0];
