@@ -26,7 +26,7 @@ test('all six park zebras reach both pavements and the yellow crossing reaches t
   const east=world.mapRoads.find(r=>r.title?.[0]==='绿怡东路步道');
   const crossings=ways.filter(r=>r.p.length===2);
   assert.equal(crossings.length,stripeSites.length);
-  assert.equal(raw.D.sitePlans.filter(([k])=>k==='zebra').length,6);
+  assert.equal(raw.D.sitePlans.filter(([k,p])=>k==='zebra'&&gap(p[0],east)<15).length,6);
   assert.equal(raw.D.sitePlans.filter(([k])=>k==='yellowBars').length,1);
   for(const r of crossings){
     if(r.verge===8)assert.ok(gap(r.p[1],line(8))<.2);

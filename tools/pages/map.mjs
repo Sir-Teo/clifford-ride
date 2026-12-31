@@ -1,5 +1,7 @@
 import {lawnBeds} from '../../aqu-lawn.js';
 import {amenityRoofs} from '../../estate-annexes.js';
+import {zebraCrossings} from '../../tactile.js';
+import {schoolStreet,southRoad,collegeStripe} from '../../college-road.js';
 import {collegeBlockFits} from '../../college-verges.js';
 import {hujingCourts} from '../../hujing-courts.js';
 import {ridgeClear} from '../../ridge-court.js';
@@ -119,16 +121,18 @@ function sitePlans(walks){
       for(const dz of [-1.407,1.407])add('pad',oval(x,z+dz,.43,.43).filter((_,i)=>i%4===0));
     }
   }
+  // Match the 3D zebra-paint.js stencil in the local road frame.
+  function stripes(road,d,length){
+    const [x,z,u,v]=world.at(road,d),half=road.w/2;
+    const point=(o,k)=>[x-v*o+u*k,z+u*o+v*k];
+    const bars=[];
+    for(let o=-half+.55;o<half-.3;o+=.95)bars.push(point(o,-length/2),point(o,length/2));
+    add(road.i===8?'yellowBars':'zebra',bars);
+  }
   if(world.D.cuiyiWalk){
-    // Stripe ends, in the same road frame as zebra-paint.js.
     for(const [i,d] of stripeSites){
       const road=world.roads[i],length=luyiStripe(road,d);
-      if(!length)continue;
-      const [x,z,u,v]=world.at(road,d),half=road.w/2;
-      const point=(o,k)=>[x-v*o+u*k,z+u*o+v*k];
-      const bars=[];
-      for(let o=-half+.55;o<half-.3;o+=.95)bars.push(point(o,-length/2),point(o,length/2));
-      add(i===8?'yellowBars':'zebra',bars);
+      if(length)stripes(road,d,length);
     }
     // Two rolled canopies and their freestanding notice cases.
     for(const [x,z] of avenueStops){
@@ -294,6 +298,12 @@ function sitePlans(walks){
   rect('cycle',106.14,-239.98,.224,.82);
   for(const ring of frameRings)add('shelter',ring);
   if(world.D.qiEntry)add('gate',entryRoof);
+  const school=world.roads[192],south=world.roads[4];
+  if(world.D.academy&&schoolStreet(school)){
+    // Gate 5 already has its own painted apron in gate-five-map.js.
+    for(const d of zebraCrossings(world.roads).get(school))if(d!==291.5)stripes(school,d,3.2);
+    if(southRoad(south))stripes(south,collegeStripe,3.2);
+  }
   return details;
 }
 

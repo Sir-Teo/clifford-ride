@@ -103,3 +103,19 @@ test('the pavement links cross on all three painted zebras and stop on each side
     assert.ok(Math.abs(walker.z-z)<.41&&Math.abs(walker.z-72.4)>.5,walker.z);
   }
 });
+
+test('the northern, garden and South Road stripes match the road heading and 3D stencil',async()=>{
+  const {at}=await import('../road-surface.js');
+  const {roads}=restoreMap(data);
+  const paint=data.D.sitePlans.filter(([k,p])=>k==='zebra'&&p[0][0]>230);
+  assert.equal(paint.length,3); // Gate 5 is painted separately.
+  for(const [i,d,n] of [[192,10.5,11],[192,468.5,11],[4,340.1,10]]){
+    const [x,z,u,v]=at(roads[i],d);
+    const [,bars]=paint.find(([,p])=>Math.hypot(p[0][0]-x,p[0][1]-z)<6);
+    assert.equal(bars.length,n*2);
+    bars.forEach(([a,b],j)=>{
+      const offset=.55-roads[i].w/2+.95*Math.floor(j/2),end=j%2?1.6:-1.6;
+      assert.ok(Math.hypot(a-x+v*offset-u*end,b-z-u*offset-v*end)<.008,d);
+    });
+  }
+});
