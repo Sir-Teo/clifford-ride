@@ -13,7 +13,7 @@ export function southClearing(x,z,pad=0){
     (x>333.95-pad&&x<=340&&z>830-pad&&z<841+pad);
 }
 
-function garden({beam,ground,walls,V,items,solid,rng,buf,lin}){
+function garden({beam,ground,walls,V,items,solid,rng,buf,lin,details,Buf}){
   const rand=rng(9383),top=ground(cx,cz)+.75;
   // One mitred rim around the pale surface. The narrow dark return is
   // visible against the far edge in the May 2017 view from 环湖西路.
@@ -62,7 +62,7 @@ function garden({beam,ground,walls,V,items,solid,rng,buf,lin}){
     // of the post height. Share the rings instead of stacking caps.
     const y=ground(x,z),iron=lin('#303438'),glass=lin('#f7e5b4');
     function profile(mat,rings,col){
-      const b=buf(mat,x,z),n=8;
+      const b=details?details.batch(mat,x,z,Buf,false):buf(mat,x,z),n=8;
       let prev;
       for(const [h,r,ny] of rings){
         const start=b.nv,k=Math.sqrt(1-ny*ny);

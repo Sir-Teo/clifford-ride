@@ -9,9 +9,9 @@ import {rideStart} from '../ride-starts.js';
 import {photoNames,gardenNames,northViews,lakeViews,landmarkLook} from '../photo-views.js';
 
 W.setData(data);
-function draw(compact){
+function draw(compact,details){
   const rim=new W.Buf(),lamps=[];
-  const site={compact,rim,lamps,buf:(m,x,z)=>{
+  const site={compact,details,Buf:W.Buf,rim,lamps,buf:(m,x,z)=>{
     if(m==='plain')return rim;
     const mesh=new W.Buf();
     lamps.push({m,x,z,mesh});
@@ -145,4 +145,16 @@ test('the three garden lamps have round globes seated on the shafts without hidd
       assert.ok(b.sub(a).cross(c.sub(a)).dot(new Vector3().fromArray(N,I[j]*4))>0);
     }
   }
+});
+
+test('the garden uses the existing distance batches for all three lamps',()=>{
+  const fittings=[];
+  const {lamps}=draw(true,{batch(m,x,z,Buf,uv){
+    assert.equal(uv,false);
+    fittings.push([x,z,m]);
+    return new Buf(uv);
+  }});
+  assert.equal(lamps.length,0);
+  assert.deepEqual(fittings,[[246.6,821.45],[256.3,818.73],[271,817.42]]
+    .flatMap(([x,z])=>[[x,z,'metal'],[x,z,'white']]));
 });
