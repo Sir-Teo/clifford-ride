@@ -70,7 +70,7 @@ On 2 May 2017 the [first gatepost](https://mapsv0.bdimg.com/?qt=pdata&pos=4_13&z
 
 The [full view](../index.html#survey/744/-494/0/-5/72/1.7) uses one of these finials in place of a generated lamp and attaches a blue box beside it. The road alignment and north frontage locate this example approximately. The individual house, dimensions and materials are inferred. The model keeps the open garden approach and uses the existing metal and stone batches. Compact retains the simplified frontage.
 
-[Walk the upper streets](../tests/upper-funing.cjs) from the east section of First via 福宁路, Third, 福临路 and Second. Cross before the lamp on the return to First. Both browsers covered 993.70 m with a maximum step of 12.01 cm. The pedestrian offsets follow the clearance between the game vehicles and road centre. They do not mark dedicated sidewalks. The outer approach to the fork brings walkers in by 75 cm to pass the signposts.
+[Walk the upper streets](../tests/upper-funing.cjs) from the east section of First via 福宁路, Third, 福临路 and Second. The former return paused in the middle of 福宁路 and then cut diagonally across a moving car in the full scene. Cross to the south edge of First in one movement, continue west for 3 m, then cross First at right angles. This is a suggested route in the game. Both browsers covered 997.91 m with a maximum step of 12.01 cm. The pedestrian offsets follow the clearance between the game vehicles and road centre. They do not mark dedicated sidewalks. The outer approach to the fork brings walkers in by 75 cm to pass the signposts.
 
 ## Second Street garden furniture
 
