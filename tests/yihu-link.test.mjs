@@ -99,7 +99,7 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
   let digits=0,boards=0,numerals=0,arrow=0;
   const [sx,sz]=drive.point(29.7,4.42);
   const [mx,mz]=drive.point(9.071,6.372),pages=[0,0],posts=[];
-  const heads=[0,0,0],sashes=[],returns=[];
+  const heads=[0,0,0],sashes=[],returns=[],panes=[];
   const discs=[[698.91,742.02,-1.463],[646.038,730.362,2.08],[...upper.point(140.168,-3.438),.528]];
   const faces=new Map(discs.map(p=>[p,0]));
   const walls=[],solids=[];
@@ -119,6 +119,13 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
       for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])
         inside(x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a));
     },buf:m=>({quad(a,b,c,d,n,uv,col){
+      // Check each face of the open door against the 31 mm half-depth.
+      if(m==='plain'&&Math.hypot(a[0]-kiosk[0],a[2]-kiosk[1])<1.8&&Math.abs(n[0])>.9&&Math.abs(n[2])>.3){
+        const offsets=[a,b,c,d].map(([x,,z])=>(x-kiosk[0]-.417)*n[0]+(z-kiosk[1]-.76)*n[2]);
+        assert.ok(offsets.every(v=>v>.031&&Math.abs(v-offsets[0])<1e-6));
+        assert.ok((b[0]-a[0])*n[2]-(b[2]-a[2])*n[0]>0);
+        panes.push(Math.round(offsets[0]*1000)*Math.sign(n[0]));
+      }
       // Two distinct display windows with flat print within the collision depth.
       if(m==='metal'&&Math.hypot(a[0]-mx,a[2]-mz)<2){
         const side=(a[0]-mx)*n[2]-(a[2]-mz)*n[0]>0?1:0;
@@ -181,6 +188,7 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
   assert.equal(numerals,17);
   assert.equal(arrow,3);
   assert.ok(solids.some(([x,z])=>x===sx&&z===sz));
+  assert.deepEqual(panes.sort((a,b)=>a-b),[-42,-36,36,42]);
   assert.ok(digits>20&&boards===1&&walls.length===15);
   assert.ok(solids.some(([x,z,w])=>x===kiosk[0]&&z===kiosk[1]&&w===1.628));
   for(const {x,z} of items)clear(x,z,.17);

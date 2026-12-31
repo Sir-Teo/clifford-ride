@@ -70,3 +70,11 @@ The [geometry checks](../tests/yihu-link.test.mjs) verify clearance from the pol
 
 The collision rectangle stays fixed. The [walk test](../tests/yihu-link-walk.cjs) now steps off the brick crossing to face the cases before continuing to the garage. Both profiles covered 128.01 m with a maximum step of 4.86 cm. Replacing the box-built sheets and print with 57 flat faces and splitting the centre post saves 43 boxes overall. The minified module grew by 271 gzip bytes with no additional images.
 The linked view drew 258 fewer triangles in each profile. The flat faces cost one extra draw call, reaching 656 in full Chromium and 250 in compact WebKit.
+
+## Door and plaques at booth 56
+
+[Look through the doorway](../index.html#survey/704/736.58/12/-4/68/1.56). The May 2017 [left edge of the lintel](https://mapsv0.bdimg.com/?qt=pdata&pos=3_5&z=5&sid=09004800121705021552312359B&from=PC) and [next tile](https://mapsv0.bdimg.com/?qt=pdata&pos=3_6&z=5&sid=09004800121705021552312359B&from=PC) show a broad red plate and a small dark one beside 56. The [lower tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_6&z=5&sid=09004800121705021552312359B&from=PC) shows two dark hinges and the frame around the upper pane. A tree obscures part of the door. The reverse face, dimensions and colours are estimates. The plate text is unreadable.
+
+The two faces of the pane, frame, hinges and plates use eight quads in the window casing batch. They replace two boxes, saving eight triangles. The fixed open door retains its collision line. The [walk from the garage](../tests/yihu-booth-walk.cjs) turns back at the threshold on the booth side of the parked car. Chromium and compact WebKit both covered 130.81 m with a maximum step of 4.23 cm.
+
+In compact WebKit, grouping these faces with the metal fittings caused the close doorway view to draw 2,514 extra triangles. With the casing batch, the same view drew 400,036 triangles in 257 calls, down eight triangles at unchanged call count. Full Chromium also saved eight triangles with 755 calls.

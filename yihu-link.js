@@ -123,21 +123,31 @@ function booth(W){
   part(-.57,.085,.701,.253,2.125,.1);
   part(.546,.085,.701,.303,2.125,.1);
   const yaw=-1.163,c=Math.cos(yaw),s=Math.sin(yaw),u=.417+.385*c,v=.76-.385*s;
-  part(u,.11,v,.773,2.003,.062,'#e4dfd1','plain',yaw);
-  part(u+.035*s,1.104,v+.035*c,.6,.902,.025,'#45605f','metal',yaw);
+  part(u,.11,v,.773,2.003,.062,'#e4dfd1','metal',yaw);
+  function panel(U,V,S,C,w,h,H,d,col){
+    const q=(a,b)=>p(U+a*C+d*S,b,V-a*S+d*C);
+    casing.quad(q(-w,h),q(w,h),q(w,H),q(-w,H),[S,0,C],uv,col);
+  }
+  // The open door exposes both sides of the framed pane.
+  for(const side of [-1,1]){
+    panel(u,v,s*side,c*side,.307,1.065,2.015,.036,[.363,.317,.24]);
+    panel(u,v,s*side,c*side,.278,1.101,1.982,.042,[.061,.117,.113]);
+  }
+  for(const h of [.31,1.852])panel(.406,.802,0,1,.022,h,h+.124,0,[.089,.06,.042]);
   walls.push([x+.405,z+.756,x+u+.385*c,z+v-.385*s]);
   part(0,2.464,0,1.877,.097,1.788);
-  const batch=buf('plain',x,z),rim=[.69,.665,.598];
+  const rim=[.69,.665,.598];
   const corners=[[-1,1],[1,1],[1,-1],[-1,-1]];
   for(let k=0;k<4;k++){
     const P=(i,t)=>{const [a,b]=corners[(i+4)%4];return p(a*(.938-.257*t),2.561+t*.158,b*(.894-.257*t))};
     const [a,b]=corners[k],[A,B]=corners[(k+1)%4];
-    batch.quad(P(k,0),P(k+1,0),P(k+1,1),P(k,1),[(a+A)*.26,.851,(b+B)*.26],uv,rim);
+    casing.quad(P(k,0),P(k+1,0),P(k+1,1),P(k,1),[(a+A)*.26,.851,(b+B)*.26],uv,rim);
   }
   part(0,2.716,0,1.39,.047,1.312);
-  part(-.411,2.213,.776,.214,.194,.016,'#943121');
+  panel(-.483,.778,0,1,.161,2.181,2.393,0,[.303,.03,.016]);
+  panel(-.123,.778,0,1,.064,2.266,2.351,0,[.072,.051,.032]);
   for(const [i,n] of [5,6].entries())
-    digit(batch,n,(a,b)=>p(.125+(i-.5)*.155+a*.197,2.307+b*.192,.781),[.399,.029,.019]);
+    digit(casing,n,(a,b)=>p(.125+(i-.5)*.155+a*.197,2.307+b*.192,.781),[.399,.029,.019]);
 }
 
 function roadKit(W,items,compact){
