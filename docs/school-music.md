@@ -20,11 +20,15 @@ The [classroom film notes](school-film.md) compare the other three views with th
 
 The [2019 graduation film at 08:54–08:56](https://www.bilibili.com/video/BV1w4411K7jb/?t=534) also shows a black speaker and trailing cables in a different classroom. It gives no evidence for the location or layout of this room.
 
+In the [Grade 3 close-up at 00:37.3–00:38.5](https://cliffordschool.org/wp-content/uploads/2024/11/clifford-international-school-guangzhou-china-grade-3-music-2024.mp4#t=37,39), look behind the microphone at the right speaker. A thin olive border frames a rippled dark surface. The grille weave and small round mark below the upper cone interpret that pattern. The model assumes a matching left speaker.
+
+Both grilles share a strip of the existing screen texture. The laptop meters now use 260 pixels across instead of 320. Flat grille faces and shared vertices at the cone and knob centres save 272 triangles and 776 vertices in each graphics mode. The room now uses 19,377 triangles in 11 meshes.
+
 ## Blue cupboard
 
 In [view 3](../index.html#school/music/3), compare the cupboard with the left side of the [elementary class photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i5a7fe5b06525a5c5/version/1789630139/image.jpg). Three bright decorations and a yellow disc sit high on the blue panel. Below them, a round red object with a pale top sits beside pale yellow and pink baskets. Red and green shapes rise above the rims. The pinwheels, drum, basket slots and individual contents interpret indistinct details. The photograph does not identify particular instruments.
 
-The decorations reuse the existing display texture. Flat basket slots and grouped contents replace individual sticks and mallet heads. Both graphics modes use 19,649 triangles and 33,960 vertices in the room, saving 356 triangles and 398 vertices.
+The decorations reuse the existing display texture. Flat basket slots and grouped contents replace individual sticks and mallet heads. That cupboard revision saved 356 triangles and 398 vertices in both graphics modes.
 
 ## Teaching desk beneath the window
 

@@ -17,7 +17,17 @@ for(const compact of [true,false])test('Lower Elementary music room, compact='+c
     },compact);
     const floor=room.floors[0],meshes=room.scene.children.filter(m=>m.isMesh);
     assert.equal(musicViews.length,9);
-    assert.ok(meshes.length<=11&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<19700);
+    assert.ok(meshes.length<=11&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<19400);
+    // Look at both speakers from the rug. The centres close above the
+    // grille and the grille samples the strip beside the laptop meters.
+    for(const x of [-3.043,-1.845]){
+      const front=(u,y)=>new Raycaster(new Vector3(x+u,y,7),new Vector3(0,0,1),0,.2)
+        .intersectObjects(meshes,false)[0];
+      const grille=front(.087,1.116);
+      assert.ok(grille.uv.x>.82&&grille.uv.y<.36);
+      assert.equal(grille.object.material.map.image.width,320);
+      for(const y of [1.053,1.192])assert.ok(grille.point.z-front(.0006,y).point.z>.019);
+    }
     for(const m of meshes)m.material.side=DoubleSide;
     const hit=(p,d,l)=>new Raycaster(new Vector3(...p),new Vector3(...d),0,l).intersectObjects(meshes,false)[0];
     const opening=(y,z)=>hit([-4.55,y,z],[1,0,0],.8);

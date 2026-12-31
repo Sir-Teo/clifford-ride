@@ -10,6 +10,16 @@ function turned(W,x,y,z,sections,material='metal',n=sections[0][0]<.018?10:18){
   const b=W.buf(material);
   for(let k=1;k<sections.length;k++){
     const [r,a]=sections[k-1],[R,d,c]=sections[k],len=Math.hypot(r-R,d-a);
+    // Close the tiny central pinholes with one shared fan per end.
+    if(R<=.002){
+      const col=W.lin(c),center=b.v(x,y,z-d,0,0,-1,0,0,...col);
+      for(let j=0;j<n;j++){
+        const t=j*2*pi/n,u=Math.sin(t),v=Math.cos(t);
+        b.v(x+r*u,y+r*v,z-a,u*(d-a)/len,v*(d-a)/len,(R-r)/len,0,0,...col);
+        b.tri(center,center+1+j,center+1+(j+1)%n);
+      }
+      continue;
+    }
     for(let j=0;j<n;j++){
       const u=j*2*pi/n,v=u+2*pi/n,t=(u+v)/2;
       const p=(a,r,d)=>[x+r*Math.sin(a),y+r*Math.cos(a),z-d];
@@ -139,7 +149,6 @@ function desk(W,b,shadow){
     b(u,.805,z+.196,.212,.151,.226,'#74747c');
     b(u,.838,z+.08,.053,.015,.013,ink);
     b(u,.956,z+.196,.211,.306,.226,'#5a6436');
-    b(u,.962,z+.084,.202,.293,.013,'#252931');
     for(const [h,r] of [[1.053,.076],[1.192,.039]]){
       turned(W,u,h,z+.077,[[r,0],[r,.007,ebony],[r*.86,.013,frame],[r*.72,.013,ink],
         [r*.36,.004,'#463e3e'],[r*.28,.012,ebony],[.002,.021,frame]]);
@@ -149,7 +158,7 @@ function desk(W,b,shadow){
   for(const s of [-1,1])turned(W,x+s*.322,.883,z+.117,[[.069,0],[.065,.005,frame],
     [.06,.006,pearl],[.029,.002,trim],[.022,.011,ebony],[0,.016,ink]]);
   b(x,.957,z+.27,.82,.489,.052,ebony);
-  // Share one image between the desktop timeline and laptop meters.
+  // Share one image between the desktop, laptop and both speakers.
   art('mixDisplay',320,252,g=>{
     g.fillStyle='#192137';g.fillRect(0,0,320,252);
     g.fillStyle=steel;g.fillRect(0,0,320,8);
@@ -168,7 +177,7 @@ function desk(W,b,shadow){
       g.beginPath();g.arc(X,Y,9,0,2*pi);g.fillStyle=ink;g.fill();
       g.fillStyle=steel;g.fillRect(X-4+(k*7+j*3)%8,Y-8,2,4);
     }
-    g.translate(0,161);g.scale(320/384,91/216);
+    g.save();g.translate(0,161);g.scale(260/384,91/216);
     const w=384,h=216;
     g.fillStyle='#192137';g.fillRect(0,0,w,h);
     g.fillStyle='#405e70';g.fillRect(0,0,w,18);
@@ -182,14 +191,28 @@ function desk(W,b,shadow){
         g.fillStyle=k>15?'#ba6749':'#51c0ab';g.fillRect(x+21,184-k*7,7,5);
       }
     }
+    g.restore();
+    // 00:37.3–38.5. Thin green reveal and rippled grille around the cones.
+    g.fillStyle='#1b1c1d';g.fillRect(262,161,58,91);
+    g.fillStyle='#b7be70';g.fillRect(265,164,52,85);
+    g.fillStyle='#2f312a';g.fillRect(266,165,50,83);
+    g.strokeStyle='#494837';g.beginPath();
+    for(let k=0;k<27;k++){
+      g.moveTo(266,167+k*3);
+      for(let j=1;j<=16;j++)g.lineTo(266+j*3,167+k*3+1.7*Math.sin(j*1.2+k*.56));
+    }
+    g.stroke();
+    g.fillStyle=ink;g.beginPath();g.arc(276,193,4,0,pi*2);g.fill();
   },true);
+  for(const s of [-1,1])panel('mixDisplay',x+s*.599,.962,z+.077,.202,.293,pi,pearl,
+    [[.822,0],[1,0],[1,.36],[.822,.36]]);
   panel('mixDisplay',x,.985,z+.242,.774,.437,pi,pearl,[[0,.37],[1,.37],[1,1],[0,1]]);
   b(x,.805,z-.144,.385,.019,.26,'#abb0b9');
   b(x,.826,z-.216,.149,.003,.084,'#969da4');
   for(let j=0;j<5;j++)for(let i=0;i<12;i++)W.plane('plain',x+(i-5.5)*.027,.826,z-.062-j*.023,.024,.019,frame);
   box('plain',x,.825,z-.012,.381,.236,.013,ebony,0,.214);
   const p=(u,v)=>[x-u,.946+v*Math.cos(.214),z-.023+v*Math.sin(.214)];
-  W.buf('mixDisplay').quad(p(-.178,-.102),p(.178,-.102),p(.178,.102),p(-.178,.102),[0,.212,-.977],[[0,0],[1,0],[1,.36],[0,.36]],W.lin(pearl));
+  W.buf('mixDisplay').quad(p(-.178,-.102),p(.178,-.102),p(.178,.102),p(-.178,.102),[0,.212,-.977],[[0,0],[.8125,0],[.8125,.36],[0,.36]],W.lin(pearl));
   // Red interface and cabled headphones, matching the window-side rig.
   b(x+.467,.806,z-.133,.233,.056,.144,'#a43448');
   for(let j=0;j<4;j++)turned(W,x+.402+j*.04,.831,z-.205,[[.014,0],[.014,.018,ink],[.001,.018,steel]]);
