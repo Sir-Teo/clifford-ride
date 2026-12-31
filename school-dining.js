@@ -185,14 +185,18 @@ function tumbler({buf,lin},x,z){
 }
 
 function tables(W){
-  const {box,plane}=W;
+  const {box,plane,beam,V}=W;
   for(const [j,[x,z]] of tops.entries()){
-    const v=1-j/8,V=v-.125;
+    const v=1-j/8,low=v-.125;
     box('plain',x,.736,z,.8,.036,6.48,'#bb9571');
-    plane('ash',x,.774,z,.8,6.48,'#fffafa',[[1,V],[1,v],[0,v],[0,V]]);
+    plane('ash',x,.774,z,.8,6.48,'#fffafa',[[1,low],[1,v],[0,v],[0,low]]);
     for(const s of sides){
       box('metal',x+.32*s,.681,z,.043,.057,6.383,dark);
-      for(const k of [-1,0,1])box('metal',x+.317*s,.008,z+3.13*k,.043,.687,.046,dark);
+      // The legs meet the floor and the long rails. Both ends are hidden.
+      for(const k of [-1,0,1]){
+        const X=x+.32*s,Z=z+3.13*k;
+        beam('metal',V(X,0,Z),V(X,.695,Z),.043,.046,dark,true);
+      }
     }
     for(let i=0;i<4;i++)tumbler(W,x,cupZ(z,i));
   }
@@ -412,7 +416,7 @@ function headphones({buf,lin,beam,V,cyl,box}){
 
 // The high windows and white columns continue behind the warming
 // cabinets. Trays can be collected from the end beside the water taps.
-function service({box,beam,V,cyl}){
+function service({box,beam,V,cyl,buf,lin}){
   const m=(...p)=>box('metal',...p);
   for(const [i,z] of [4.316,15.05].entries()){
     const x=-7.066;
@@ -431,9 +435,14 @@ function service({box,beam,V,cyl}){
       m(x,.973,Z,.019,.021,.156,frame);
     }
     for(const u of [-1.635,0,1.635])for(const s of sides)
-      beam('metal',V(x+s*.432,.875,z+u),V(x+s*.287,1.403,z+u),.031,.03,frame);
+      beam('metal',V(x+s*.432,.875,z+u),V(x+s*.287,1.403,z+u),.031,.03,steel,true);
     m(x,1.392,z,.696,.046,3.369,'#b5c2c8');
-    for(const s of sides)m(x,1.127,z+1.634*s,.646,.449,.027,'#9a9e9e');
+    // 04:02.6–04:03.4. The dark end narrows between the bright rails.
+    for(const s of sides){
+      const Z=z+1.635*s;
+      buf('shell').quad([x-.43,.881,Z],[x+.43,.881,Z],[x+.287,1.396,Z],
+        [x-.287,1.396,Z],[0,0,1],uv,lin('#777876'),undefined,[1,1,.69,.69]);
+    }
     for(let j=0;j<7;j++)cyl('plain',x,1.439+j*.027,z-.84+i,.143,.037,ivory,10,.163,2);
     for(let j=0;j<9;j++)m(x,.88+j*.024,z+(i?-1.891:1.891),.4,.018,.297,steel);
   }

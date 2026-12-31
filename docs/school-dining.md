@@ -57,4 +57,10 @@ Flat luminous panels and grille strips replace solid blocks. The hangers meet th
 
 Look just right of the red indicator in [view 4](../index.html#school/dining/4). At [04:42.3–04:42.7](https://www.bilibili.com/video/BV1CJ41127ms/?t=282), the pan brings the carton into view above the black table braces. A pale face adjoins the brown face, which carries three light marks narrowing toward the base. Their sizes and the folds over the rim are estimates. No lettering is clear enough to identify the contents.
 
-The four flaps share the two-sided material used by the loose sheets. Thin vents and the omission of hidden faces on the drains, pipe and table legs bring the hall to 31,490 triangles in eight batches. The [tests](../tests/school-dining.test.mjs) check the three widths, the flap and the clear approach from the centre aisle.
+The four flaps share the two-sided material used by the loose sheets. The [tests](../tests/school-dining.test.mjs) check the three widths, the flap and the clear approach from the centre aisle.
+
+### Serving counters from the cross aisle
+
+From the [drinking station](../index.html#school/dining/4), turn toward the end of either counter. Compare the [sports day pan at 04:02.6, 04:03 and 04:03.4](https://www.bilibili.com/video/BV1CJ41127ms/?t=242). To the left of the white column, a dark panel widens toward the worktop between two bright sloping rails. The school’s [fixed-seat photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i0fa644f2625093c9/version/1789630139/image.jpg) also shows a sloped end. Its printed grid stays in the [other cafeteria](../index.html#school/cafeteria/1). The model repeats the taper at all four ends. The 86 cm base and 57 cm top are estimates.
+
+Thin two-sided panels replace the rectangular blocks. The rail ends fit inside the worktop and canopy. All 48 table legs now meet the floor and their upper rails, so those ends can also stay open. Both modes save 280 triangles and 560 vertices, bringing the room to 31,210 triangles in eight batches. The aisle widths and collision boundaries are unchanged.

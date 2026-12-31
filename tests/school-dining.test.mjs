@@ -23,7 +23,17 @@ for(const compact of [true,false])test('sports day dining room, compact='+compac
     const f=floors[0],meshes=scene.children.filter(o=>o.isMesh);
     assert.equal(diningViews.length,6);
     assert.ok(meshes.length<=8);
-    assert.ok(meshes.reduce((s,m)=>s+m.geometry.index.count/3,0)<31500);
+    assert.ok(meshes.reduce((s,m)=>s+m.geometry.index.count/3,0)<=31210);
+    // From either end the dark panel spreads to meet the sloping rails.
+    for(const z of [4.316,15.05])for(const s of [-1,1]){
+      const end=(x,y)=>new Raycaster(new Vector3(-7.066+x,y,z+s*1.72),
+        new Vector3(0,0,-s),0,.15).intersectObjects(meshes,false)[0];
+      for(const x of [-.35,.35]){
+        assert.ok(end(x,.96));
+        assert.ok(!end(x,1.32));
+      }
+      assert.ok(end(0,1.32));
+    }
     const atlas=meshes.find(m=>m.material.map?.image.labels?.join('').includes('文明用餐'));
     assert.ok(atlas&&atlas.material.map.image.labels.includes('牛奶'));
     assert.ok(atlas.material.map.image.labels.join('').includes('按需取餐'));
