@@ -66,7 +66,9 @@ export function cuiyiWalks(D,roads){
       .map(z=>[steppingX(z),z]);
     link(598,.74,.4,p,'十六街汀步','16th St stone path',.88);
   }
-  if(D.cuiyiStop)link(595,.9,.5,[[-124.55,-279.1],[-124.55,-307.3]],'大道候车亭','Avenue shelter',.505);
+  // The avenue pavement already joins Twelfth to 579. Turn between
+  // the two end frames and face into the shelter on arrival.
+  if(D.cuiyiStop)link(595,.9,.15,[[-123.77,-293.4],[-122.48,-293.4]],'大道候车亭','Avenue shelter',.48);
   link(579,.83,.4,[[-112.28,-287],[-112.28,-272]],'西侧平台','West landing',.29);
   link(579,1,.4,[[88.26,-280.51],[88.26,-284.55]],'东侧小径','East side path',.55);
   return lines;

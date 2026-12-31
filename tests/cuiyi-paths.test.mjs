@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import raw from '../data/map.json' with {type:'json'};
 import {restoreMap} from '../map-snapshot.js';
-import {roadIndex,rideable} from '../navigation.js';
+import {roadIndex,rideable,segmentDistance} from '../navigation.js';
 import {mapBike} from '../map-bike.js';
 import {ridePoint} from '../explore-position.js';
 import {catalogue,walkTitle} from '../explore-places.js';
@@ -62,4 +62,21 @@ test('named stops are searchable in both languages and start clear of the main r
     const {x,z}=ridePoint(world.mapRoads,place.x,place.z,r);
     assert.ok(nearRoad(x,z,rideable).r===r,label);
   }
+});
+
+test('the Avenue shelter opens from the footway and lands facing into the covered waiting area',async()=>{
+  const {stopLift}=await import('../cuiyi-stop.js');
+  const r=paths.find(r=>r.cuiyi===595),[turn,end]=r.p;
+  const avenue=world.mapRoads.find(r=>r.verge===8&&r.p.length>2);
+  assert.ok(avenue.p.some((b,i,p)=>i&&segmentDistance(...turn,p[i-1],b)<.01));
+  const p=catalogue(world,raw.pins).search('大道候车亭')[0];
+  const {x,z,h}=ridePoint(world.mapRoads,p.x,p.z,r);
+  assert.ok(stopLift(x,z)>0&&stopLift(...end)>0);
+  assert.ok(Math.sin(h)>.99&&x<end[0]);
+  const contains=(kind,x,z)=>raw.D.sitePlans.some(([key,ring])=>key===kind&&
+    x>ring[0][0]&&x<ring[2][0]&&z>ring[0][1]&&z<ring[2][1]);
+  assert.ok(contains('busRoof',x,z));
+  assert.ok(contains('mast',-123.42,-295.81));
+  assert.ok(contains('bench',-122.04,-289.49));
+  assert.ok(contains('busRoof',-110.73,28.44));
 });

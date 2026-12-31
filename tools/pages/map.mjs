@@ -110,7 +110,7 @@ function sitePlans(walks){
       }
     }
     if(jambs.length)add('jambs',jambs);
-    rect('gate',-110.73,28.44,1.96,.76);
+    rect('busRoof',-110.73,28.44,1.96,.76);
     rect('mast',-108.01,28.44,.735,.0775);
     for(const x of [-115.16,-112.29,-109.24])rect('mast',x,31.83,.1875,.1875);
     for(const [x,z] of [[-89.84,29.83],[-77.84,32.99]]){
@@ -155,7 +155,9 @@ function sitePlans(walks){
     if(posts.length)add('jambs',posts);
     if(world.D.cuiyiStop){
       rect('court',-122.77,-293.4,1.23,1.743);
-      rect('gate',-122.61,-293.4,.761,1.72);
+      rect('busRoof',-122.61,-293.4,.761,1.72);
+      rect('mast',-123.42,-295.81,.095,.756);
+      rect('bench',-122.04,-289.49,.24,.962);
     }
     if(world.D.sixteen&&world.D.cuiyiEast){
       // The chute descends west and the stair faces the stepping stones.
