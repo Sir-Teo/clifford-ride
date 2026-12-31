@@ -97,12 +97,12 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
   function hit(x,y){
     return hits.find(([l,t,r,b])=>x>=l&&x<=r&&y>=t&&y<=b)?.[4];
   }
-  function bounds({x,z,s},w,h){
+  function bounds({x,z,s},w,h,roads=paths){
     // Keep complete crowns at each edge, even at the closest zoom.
     const margin=Math.max(10/s,7),dx=w/(2*s)+margin,dz=h/(2*s)+margin;
     const left=x-dx,right=x+dx,top=z-dz,bottom=z+dz;
     const visible=a=>a.r>=left&&a.l<=right&&a.t<=bottom&&a.b>=top;
-    return {left,right,top,bottom,visible,active:paths.filter(a=>visible(a)&&(a.road.c<=7||s>.42))};
+    return {left,right,top,bottom,visible,active:roads.filter(a=>visible(a)&&(a.road.c<=7||s>.42))};
   }
   function terrain(g,view,w,h,ratio,selected){
     const {x,z,s}=view;
@@ -226,7 +226,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     if(moving&&sheet){
       let dx=Math.round((sheet.x-x)*s*ratio),dz=Math.round((sheet.z-z)*s*ratio);
       if(sheet.s!==s||Math.abs(dx)>pad||Math.abs(dz)>pad){
-        terrain(sheet.context,view,w+2*pad/ratio,h+2*pad/ratio,ratio);
+        sheet.roads=terrain(sheet.context,view,w+2*pad/ratio,h+2*pad/ratio,ratio);
         sheet.x=x;sheet.z=z;sheet.s=s;
         dx=dz=0;
       }
@@ -237,7 +237,9 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
       g.setTransform(ratio,0,0,ratio,0,0);
       clearTimeout(releaseTimer);
       releaseTimer=setTimeout(release,420);
-      active=bounds(view,w,h).active;
+      // The cached gutter already contains every road visible on screen.
+      // Cull just that subset as labels move, preserving their draw order.
+      active=bounds(view,w,h,sheet.roads).active;
     }else active=terrain(g,view,w,h,ratio,selected);
     g.save();
     g.translate(X(0),Z(0));g.scale(s,s);
