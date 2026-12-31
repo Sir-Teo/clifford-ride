@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {RedFormat} from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {Buf} from '../world.js';
@@ -54,11 +55,41 @@ test('paving light follows the actual patch coordinates and fades beyond the lan
   const {width,height,data}=map.image;
   assert.equal(width,192);
   assert.equal(height,216);
-  const glow=(x,z)=>data[4*((743-z)*4*width+(x-683)*4)];
+  const glow=(x,z)=>data[(743-z)*4*width+(x-683)*4];
   assert.ok(glow(700,703)>glow(702,703)&&glow(702,703)>0);
   assert.equal(glow(708,703),0);
   assert.equal(glow(700,729),0);
   map.dispose();
+});
+
+test('one brightness byte per texel keeps edge falloff and overlapping lamps',()=>{
+  const lamps=[[683,34,743],[713.26,32,715.24],[713.61,34,715.05],[731,34,689]];
+  const map=courtMap(lamps,()=>31);
+  const {width,height,data}=map.image;
+  assert.equal(map.format,RedFormat);
+  assert.equal(data.byteLength,width*height);
+  for(let j=0;j<height;j++)for(let i=0;i<width;i++){
+    let level=0;
+    for(const [x,y,z] of lamps){
+      const r2=(683+(i+.5)/4-x)**2+(743-(j+.5)/4-z)**2,h=Math.max(1.6,y-31);
+      if(r2<44)level+=Math.round(1152*h*(1-r2/44)**2/(h*h+r2)**1.5);
+    }
+    assert.equal(data[j*width+i],Math.min(255,level));
+  }
+  map.dispose();
+});
+
+test('all six courtyard globes have smooth outward normals and a clear crown',()=>{
+  const {P,N,nv,ni}=batches.schoolLamp;
+  assert.equal(ni,6*120*3);
+  for(let k=0;k<nv;k+=nv/6){
+    const x=P[3*k],y=P[3*k+1]-.178,z=P[3*k+2];
+    for(let i=k;i<k+nv/6;i++){
+      const dx=P[3*i]-x,dy=P[3*i+1]-y,dz=P[3*i+2]-z;
+      assert.ok(Math.abs(Math.hypot(dx,dy,dz)-.178)<.0001);
+      assert.ok(dx*N[4*i]+dy*N[4*i+1]+dz*N[4*i+2]>22.4);
+    }
+  }
 });
 
 test('each shore bookmark opens its own view with a route back to dry ground',()=>{

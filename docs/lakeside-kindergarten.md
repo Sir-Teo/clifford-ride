@@ -54,3 +54,9 @@ The [game view](../index.html#survey/714.5/701/0/-27/76/4.2) keeps the pool fill
 The exposed drain uses 76 flat slats in the existing nearby trim batch. The old 169 boxes cost 2,028 triangles. The visible slats and paired grip marks together use 236. No additional texture is downloaded. The [return walk](../tests/lakeside-pool-walk.cjs) runs 116.45 m from the gate around the north side of the garden bed to the stair and far end of the pool. The largest step was 8.15 cm in full Chromium and compact WebKit.
 
 The same courtyard connects the [playground shades](lakeside-play.md), [classroom windows](lakeside-facade.md) and [covered track](lakeside-track.md).
+
+## Lamps beside the pool
+
+In the [school photograph](https://image.jimcdn.com/app/cms/image/transf/dimension=960x10000:format=jpg/path/s2dc9dce23e8db94c/image/ia460237c250364cf/version/1457581515/image.jpg) the lamp is just beyond the umbrella, near the end of the pickets. Dark arms support a pale globe with an exposed top. The [pool corner](../index.html#survey/709.7/694.3/302/9/60/2.01) uses that relationship to place the post. The exact offset, four arms, matching lamps elsewhere in the yard and light intensity at night are inferred.
+
+The six globes use one sphere template. Each globe and its cradle use 144 triangles in place of 336 for six stacked cylinders and a cap. The courtyard light texture stores a single brightness channel. At 192 by 216 pixels this saves 124,416 bytes of texel data, with a warm tint applied in the existing shader. The [lighting tests](../tests/lakeside-details.test.mjs) compare the falloff at every texel for overlapping lights and boundary cases.
