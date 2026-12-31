@@ -43,3 +43,13 @@ The [yellow buses in the 2017 panorama](https://map.baidu.com/@12616785.6,261157
 The two playing surfaces previously followed the steep terrain between the school and 学院路. Each now rests at the level of the school grounds on the east, with a retaining edge on the downhill side. The levels, railings, colours and widths are estimates. The [tests](../tests/academy-west.test.mjs) compare the riding height to both surfaces, check the path beneath the arcade and measure support clearance from the roads. The geometry does not establish public access.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Photos and aerials remain with their respective publishers.
+
+## The two yards on the street map
+
+[Upper Elementary](../index.html#explore/264/-244/5) has a bus aisle on the side closer to 学院路 and a narrow walkway next to the classrooms. The two ramps at the north end connect to Gate 5. At the south end both paths reach the drop-off loop. On the opposite side of the loop, [Lower Elementary](../index.html#explore/264/-87/6) has two marked pitches and a covered walk with [ten skylights](academy-arcade.md).
+
+Compare 02:24.7 and 02:25.2 in the [2022 flyover](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=144). Four yellow roofs form a row along the classroom side. The fifth sits closer to the street. The [bus model](school-buses.md) estimates their positions and dimensions. The [division search notes](wechat-sources.md#division-and-event-searches) and dated aerials above explain the choice of markings for the two yards.
+
+The [shared layout](../academy-west-plan.js) checks both original survey records before replacing the generic sports symbols. The street map shows five coaches. The rotating minimap follows the single coach when walking from the 2019 graduation view. It skips the thinner lines and skylights. The [map tests](../tests/academy-west-map.test.mjs) check coach footprints against collisions, the opening between pitches and both rows of planting.
+
+Both level surfaces now use four vertices each. Previously the 3 m terrain grids used 174 vertices at the bus yard and 144 at the pitches. Only two triangles were drawn for the buses already. The pitches drop from 230 triangles to two. [Surface tests](../tests/bus-yard-surface.test.mjs) check the absolute heights, bounds and texture corners. Slopes on the approaching walks keep their original geometry.

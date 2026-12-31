@@ -4,7 +4,8 @@
 import {lowerWestY as y} from './academy-site.js';
 import {vergeSprays,vergeFan} from './xueyuan-planting.js';
 
-export const walkX=274.17,firstBay=-124.215,bays=20,pitch=74.02/bays;
+import {walkX,firstBay,bays,pitch} from './academy-west-plan.js';
+export {walkX,firstBay,bays,pitch};
 const beamY=y+3.984;
 export const lampY=beamY-.083;
 const x=walkX,side=1.56,cream='#eee5d7',up=[0,1,0],uv=[[0,0],[1,0],[1,1],[0,1]];

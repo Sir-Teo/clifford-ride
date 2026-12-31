@@ -1,3 +1,4 @@
+import {westYards} from './academy-west-plan.js';
 import {rampLevel,gateWalkLift} from './school-apron.js';
 import {fieldGate,fieldApproachY} from './school-garage.js';
 // Clifford School, east of 学院路. Distances in game metres. The source
@@ -78,9 +79,7 @@ export function academyModel(d){
   buildings[5775][1]=6;
   buildings[5775][5]=2;
   const pools=d.pools.map(p=>p[0]===346&&p[1]===-262?[345.8,-261,370.8,-211]:p);
-  const [lanes,pitch]=d.sport?.slice(5,7)??[];
-  const west=lanes?.join()==='tennis,257.5,-286,272.5,-202'&&
-    pitch?.join()==='courts,256,-120,270,-53'?new Set([lanes,pitch]):null;
+  const west=westYards(d.sport);
   return {...d,buildings,pools,academy:{old,pools:d.pools,west}};
 }
 

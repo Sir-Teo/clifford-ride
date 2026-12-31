@@ -1,3 +1,4 @@
+import {drawWestYards} from './academy-west-map.js';
 import {drawEntrance} from './academy-entrance-map.js';
 import {drawPool} from './school-pool-map.js';
 import {miniRoadPaths,miniOutline} from './mini-paths.js';
@@ -3222,6 +3223,7 @@ function streetMini(school,guide){
   springGuide?.draw(mini,player.x,player.z);
   if(D.qiTurn)drawQingyi(mini,player.x,player.z);
   if(D.academy&&Math.abs(player.x-294)<208&&Math.abs(player.z+213)<255)drawEntrance(mini,.95);
+  if(fleet&&Math.abs(player.x-266)<173&&Math.abs(player.z+178)<285)drawWestYards(mini,.95,graduationWalk);
   mini.lineCap='round';mini.strokeStyle='#dfe5dc';
   for(const [width,path] of miniRoads(player.x,player.z)){
     mini.lineWidth=width;mini.stroke(path);

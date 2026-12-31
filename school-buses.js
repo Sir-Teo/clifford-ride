@@ -4,10 +4,8 @@ import * as T from './lib/three.module.min.js';
 import {upperWestY} from './academy-site.js';
 import {Buf,lin} from './mesh-buffer.js';
 
-export const busBays=[[269.43,-267.45],[269.6,-251.53],[269.36,-235.59],
-  [269.5,-212.31],[265.51,-244.43]];
-const halfWidth=1.24,halfLength=5.6;
-const graduationBay=[[269.43,-279.45]];
+import {busBays,graduationBay,halfWidth,halfLength} from './academy-west-plan.js';
+export {busBays};
 
 function occupied(bays,x,z,r){
   if(x<263||x>272||z< -286||z> -205)return false;

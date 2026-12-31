@@ -1,3 +1,5 @@
+import {westYards} from './academy-west-plan.js';
+import {drawWestYards} from './academy-west-map.js';
 import {drawEntrance} from './academy-entrance-map.js';
 import {drawPool,isSchoolPool} from './school-pool-map.js';
 import {sportsMap} from './school-sports-map.js';
@@ -37,6 +39,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
   const greens=D.estate.map(r=>shape(pts(r)));
   const sports=sportsMap(D),pool=D.pools.find(isSchoolPool);
   const drive=roads[409],mainGate=drive?.w===5.5&&drive.p[0][0]===239.4&&drive.p.at(-1)[1]===-180.4;
+  const yards=mainGate&&westYards(D.sport);
   const areas=[];
   for(const [i,[k,r]] of D.areas.entries()){
     if(pool&&k===4&&r[0]===3718&&r[1]===-2081)continue;
@@ -115,7 +118,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     g.fillStyle='#f5f2e8';for(const a of zones)if(visible(a))g.fill(a.path);
     for(const a of areas)if(visible(a)){g.fillStyle=a.color;g.fill(a.path)}
     for(const patch of D.sport){
-      if(sports?.old.includes(patch))continue;
+      if(sports?.old.includes(patch)||yards&&yards.has(patch))continue;
       const [kind,u,v,a,b]=patch;
       if(a+3<left||u-3>right||b+3<top||v-3>bottom)continue;
       const track=kind==='track';
@@ -147,6 +150,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     }
     const entrance=mainGate&&s>=.9&&visible({l:246,r:342,t:-307,b:-119});
     if(entrance)drawEntrance(g,s);
+    if(yards&&visible({l:253,r:278,t:-303,b:-53}))drawWestYards(g,s);
     if(sports&&visible({l:250,r:397,t:-580,b:-315}))sports.draw(g,s);
     drawPlans(g,s,visible,false);
     const gate=s>=.9&&visible({l:232,r:339,t:-396,b:-284});

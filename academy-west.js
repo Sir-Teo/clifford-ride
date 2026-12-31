@@ -1,3 +1,4 @@
+import {pitchCentres,pitchHalf} from './academy-west-plan.js';
 // Clifford School façades and play surfaces west of the two Elementary
 // buildings. For photo dates and inferred dimensions see docs/academy-west.md.
 import {westArcade} from './academy-arcade.js';
@@ -172,8 +173,8 @@ function football(g,w,d){
   // outside the 2025 pitch markings is an estimated join between uses.
   g.fillStyle='#ad5744';g.fillRect(0,0,w,d);
   g.strokeStyle='#d4ded4';g.lineWidth=.098;
-  const mid=w/2,h=13.12;
-  for(const z of [14.96,52.75]){
+  const mid=w/2,h=pitchHalf;
+  for(const z of pitchCentres){
     for(let i=0;i<10;i++){
       g.fillStyle=i%2?'#286448':'#2b684d';
       g.fillRect(.62,z-14+i*2.8,w-1.24,2.91);
