@@ -45,7 +45,15 @@ test('the lawn stool has splayed feet, low crossbars and an open grip',()=>{
   const faces=[],rails=[];
   forecourt({ground:()=>-.113,buf:()=>({quad:(...q)=>faces.push(q)}),lin:W.lin,
     box(m,x,y){if(Math.abs(x-seat.x)<.3)rails.push(y)},solid(){},cyl(){}});
-  assert.equal(rails.filter(y=>y<.1).length,4);
+  assert.equal(rails.length,4);
+  assert.ok(rails.every(y=>y>.08&&y<.1));
+  const profile=faces.filter(([a,b,c,d,n])=>Math.abs(n[1])>.1&&Math.abs(n[1])<.9);
+  assert.equal(profile.length,8);
+  assert.equal(profile.filter(q=>q[4][1]>0).length,4);
+  for(const [a,b,c,d,n] of profile){
+    const edge=new Vector3(...c).sub(new Vector3(...b));
+    close(edge.dot(new Vector3(...n)),0);
+  }
   const legs=faces.filter(([a])=>a[1]===0);
   assert.equal(legs.length,16);
   const radius=i=>Math.max(...legs.map(q=>Math.abs(q[i][0]-seat.x)));
@@ -58,7 +66,7 @@ test('the lawn stool has splayed feet, low crossbars and an open grip',()=>{
   const grip=faces.filter(([a,b])=>[a,b].every(p=>
     Math.abs(p[0]-seat.x)<.07&&Math.abs(p[2]-seat.z)<.02));
   assert.equal(grip.length,4);
-  assert.ok(faces.length*2+rails.length*12<=160);
+  assert.ok(faces.length*2+rails.length*12<=128);
 });
 
 test('CA flyover and low shot retain the film landmarks in the uncropped 852 × 480 frame',()=>{
