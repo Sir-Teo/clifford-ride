@@ -19,18 +19,24 @@ export function fernPaving({ground,buf,walls,box}){
       const toe=([x,y,z])=>[x,y-.293,z];
       stone.quad(a,b,toe(b),toe(a),[z/l,0,-x/l],uv,edge);
     };
-    const cuts=i=>[-half,.093-half,-.26+.092*Math.sin(i*6.71),.243+.094*Math.cos(i*17.31),half-.093,half];
+    // Sample each paving corner once. The narrow transverse stone
+    // joints meet the continuous edge strips just before a row ends.
+    const row=i=>[-half,.093-half,-.26+.092*Math.sin(i*6.71),
+      .243+.094*Math.cos(i*17.31),half-.093,half].map(t=>surface(rows[i],t));
+    let a=row(0);
     for(let i=1;i<rows.length;i++){
-      const A=rows[i-1],B=rows[i],a=cuts(i-1),b=cuts(i);
+      const b=row(i),joint=i%12===0;
+      const cut=joint?b.map((p,k)=>p.map((v,j)=>v+.26*(a[k][j]-v))):b;
       for(let k=0;k<5;k++){
-        const c=k===0||k===4||i%12===0?edge:paving[(Math.imul(i,41)+k*13)%5];
-        stone.quad(surface(A,a[k]),surface(A,a[k+1]),surface(B,b[k+1]),surface(B,b[k]),up,uv,c);
+        const rim=k===0||k===4,q=rim?b:cut;
+        stone.quad(a[k],a[k+1],q[k+1],q[k],up,uv,rim?edge:paving[(i*41+k*13)%5]);
       }
-      skirt(surface(B,-half),surface(A,-half));
-      skirt(surface(A,half),surface(B,half));
+      if(joint)stone.quad(cut[1],cut[4],b[4],b[1],up,uv,edge);
+      skirt(b[0],a[0]);
+      skirt(a[5],b[5]);
+      a=b;
     }
-    const end=rows.at(-1);
-    if(end.h<.19)skirt(surface(end,half),surface(end,-half));
+    if(rows.at(-1).h<.19)skirt(a[5],a[0]);
   }
   // A single riser at the 3座 colonnade. The ring itself stays closed.
   const {p:[x,z],u,v,left,right}=stepArm.rows.at(-1);
