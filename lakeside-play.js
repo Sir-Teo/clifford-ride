@@ -158,37 +158,69 @@ export function climbingFrame(W){
 // In the more recent facilities photograph a small playhouse and a
 // toddler slide flank the approach. Leave the central blue route clear.
 export function playhouse(W){
-  const pink='#f0abd2',violet='#985297';
-  const x=716.97,z=711.81;
+  const pink='#f0abd2',violet='#b77fc7',aqua='#82cce3';
+  const x=716.97,z=711.81,mesh=W.buf('schoolChute',x,z);
+  // Thin moulded panels use the slide's two-sided finish.
+  function panel(a,b,c,d,col){
+    const [u,v,w]=b.map((q,i)=>q-a[i]),[U,V,Z]=d.map((q,i)=>q-a[i]);
+    const n=[v*Z-w*V,w*U-u*Z,u*V-v*U],len=Math.hypot(...n);
+    mesh.quad(a,b,c,d,n.map(q=>q/len),uv,W.lin(col));
+  }
+  function arch(X,Z,r,y,h,top,col){
+    const p=(i,edge)=>{
+      const t=i*Math.PI/6;
+      return [X,deck+(edge?top:y+h*Math.sin(t)),Z+r*Math.cos(t)];
+    };
+    for(let i=0;i<6;i++)panel(p(i,0),p(i+1,0),p(i+1,1),p(i,1),col);
+  }
   for(const s of [-1,1]){
     for(const u of [-1,1]){
       const a=x+.679*s,b=z+.663*u;
-      W.cyl('white',a,deck,b,.218,1.03,pink,10);
-      W.cyl('white',a,deck+1.03,b,.256,.12,violet,10);
-      W.cyl('white',a,deck+1.15,b,.294,.51,s===u?violet:pink,10,.025);
+      W.cyl('white',a,deck,b,.218,1.12,pink,8);
+      W.cyl('white',a,deck+1.12,b,.256,.368,violet,8,.074);
+      W.cyl('white',a,deck+1.488,b,.074,.172,aqua,6,.027);
     }
-    box(W,x,0,z+.64*s,1.24,1.06,.126,pink);
-    box(W,x-.7,.014,z+.488*s,.105,.94,.24,pink);
-    box(W,x-.7,.9,z,.114,.24,1.15,pink);
-    for(const H of [.83,1.08])box(W,x,H,z+.64*s,1.24,.052,.17,violet);
-    for(const a of [-.275,.275])box(W,x+a,.48,z+.71*s,.289,.31,.04,violet);
+    box(W,x,0,z+.64*s,1.04,1.14,.126,pink);
+    box(W,x-.7,0,z+.43*s,.105,1.14,.164,pink);
+    box(W,x,.868,z+.64*s,1.04,.052,.17,violet);
+    for(const a of [-.23,.23])box(W,x+a,.48,z+.714*s,.289,.31,.04,aqua);
   }
-  W.cyl('white',x,deck+1.138,z,.997,.61,pink,8,.24);
-  W.cyl('white',x,deck+1.717,z,.203,.47,violet,8,.032);
+  arch(x-.753,z,.35,.688,.319,1.14,pink);
+  box(W,x+.68,0,z,.098,1.14,1.02,violet);
+  W.cyl('white',x,deck+1.14,z,.81,.595,pink,8,.24);
+  W.cyl('white',x,deck+1.735,z,.203,.452,violet,8,.032);
   W.solid(x,z,1.86,1.84);
 
-  const a=716.45,b=723.3;
+  // One deck joins the blue climbing ramp to the teal chute.
+  const a=716.45,b=723.3,cream='#dedcd0';
+  box(W,a,.738,b,.9,.082,2.42,'#dbb459');
+  box(W,a,.008,b,.812,.73,.914,'#ad303e');
+  for(let i=-2;i<=2;i++)box(W,a-.394,.82,b+i*.172,.049,.49,.044,cream);
+  box(W,a-.394,1.31,b,.062,.061,.928,cream);
   for(const s of [-1,1]){
-    const t=b+s*.65;
-    box(W,a,.6,t,.86,.147,1.19,'#3b96b0');
+    const t=b+s*.833,blue=s<0,body=blue?'#65adf1':'#289da9';
     for(const q of [-1,1]){
-      box(W,a+q*.36,.012,t,.127,1.39,.919,'#dad8c2');
-      box(W,a+q*.43,.947,t,.028,.28,.426,'#51726d');
+      const side=t+q*.33;
+      box(W,a,0,side,.862,.738,.091,blue?'#adafb5':body);
+      box(W,a,.82,side,.846,.749,.082,blue?gold:cream);
+      W.box('white',a,deck+1.69,t+q*.201,.985,.075,.402/Math.cos(.37),red,0,q*.37);
     }
-    W.cyl('white',a,deck+1.39,t,.81,.31,red,8,.1);
-    for(const side of [-1,0,1])
-      W.box('white',a-1.037,deck+.358,t+side*.31,1.52,side?.175:.063,side?.089:.64,
-        side?'#2b8bb7':'#67bdd7',0,0,.47);
+    if(!blue)arch(a-.423,t,.292,1.21,.285,1.567,cream);
+    const point=(i,k)=>{
+      const f=i/6,y=.04+.78*(blue?f*(2-f):f*f*(3-2*f));
+      return [a-1.85+1.4*f,deck+y+(Math.abs(k)===2 ? .103 : 0),t+Math.sign(k)*(Math.abs(k)===2 ? .278 : .213)];
+    };
+    for(let i=0;i<6;i++){
+      for(const [l,r] of [[-2,-1],[-1,1],[1,2]])
+        panel(point(i,l),point(i,r),point(i+1,r),point(i+1,l),l===-1?body:blue?'#468bc8':'#208593');
+      if(blue){
+        const grip=(f,u)=>{
+          const A=point(i,1),B=point(i+1,1);
+          return [A[0]+f*(B[0]-A[0]),A[1]+f*(B[1]-A[1])+.006,t+u+(i%2 ? .061 : -.061)];
+        };
+        panel(grip(.27,0),grip(.5,.092),grip(.73,0),grip(.5,-.092),'#357fbb');
+      }
+    }
   }
   W.solid(a-.713,b,2.41,2.52);
 }
