@@ -35,6 +35,8 @@ test('choose a dry landing for the pool, an aisle for seats and a court start ab
 
 test('gatehouses, the upper walk and Gate 5 paving stay connected to their approaches',()=>{
   for(const [x,z,id] of [[252.5,-187,'northgate'],[252.5,-122,'southgate'],
-    [307.65,-185,'upper'],[334,-296,'high'],[286,-307,'high'],[295,-304,'high'],[246,-299,'wicket']])
+    [307.65,-185,'upper'],[334,-296,'high'],[286,-307,'high'],[295,-304,'high'],[246,-299,'wicket'],
+    [253.2,-302.27,'gatefive'],[263.64,-315.93,'gatefive'],[258.48,-301.66,'gatefive'],
+    [262.15,-301.8,'gatefive']])
     assert.equal(campusMapStart(x,z)?.id,id,[x,z].join());
 });

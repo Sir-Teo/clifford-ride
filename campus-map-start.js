@@ -32,7 +32,8 @@ export function campusMapStart(x,z){
   if(inside(338.5,-336,396.5,-279.5))return at(z< -326?'sideline':'high');
   if(inside(334.6,-390.15,339.53,-327))return at(z< -354?'sports':'sideline');
   if(inside(245.3,-302.5,248,-297))return at('wicket');
-  if(inside(245.3,-315,281,-302.5))return at('gatefive');
+  // The apron trees and the south pier extend past the kerb.
+  if(inside(245.3,-315,281,-302.5)||inside(252.75,-317.2,265,-300.4))return at('gatefive');
   if(inside(281,-327,338.5,-309))return at(z< -312?'international':'high');
   if(inside(281,-309,338.5,-306.45)||inside(331,-306.45,338.5,-289.5)||
     inside(303,-306.45,311,-284)||inside(285.4,-306.45,328.1,-293)&&
@@ -44,8 +45,8 @@ export function campusMapStart(x,z){
     return at('theatre');
   if(inside(341.5,-204.32,383,-200.5))return at(x<345.4?'pool':'poolwing');
   if(inside(263,-302.5,267,-286)||inside(274,-306.45,276.6,-286))return at('coaches');
-  if(inside(263,-202,267,-181)||inside(274,-202,276.6,-173))return at('west');
-  if(inside(257.5,-286,277.13,-202))return at(z< -244?'coaches':'west');
+  if(inside(263,-202,267,-181)||inside(272.5,-202,276.61,-194.68)||inside(274,-202,276.6,-173))return at('west');
+  if(inside(257.5,-286,277.13,-202)||inside(253.625,-254.24,255.935,-249.96))return at(z< -244?'coaches':'west');
   if(inside(335.4,-268.5,342.2,-204.32))return at('pool');
   if(inside(277.2,-291.5,335.4,-188))return at(z< -272?'high':z> -202?'upper':'upperyard');
   if(inside(339,-184,381,-133)||inside(361,theatreBack(x),380,-184))return at('admin');
