@@ -229,7 +229,7 @@ function corner(W,x,z,angle=0){
     const [X,Z]=xy(u,v);W.box(m,X,y,Z,w,h,d,col,angle+rot);
   };
   const point=(u,y,v)=>{const [X,Z]=xy(u,v);return W.V(X,y,Z)};
-  const rod=(u,y,v,U,Y,V,w,col)=>W.beam('metal',point(u,y,v),point(U,Y,V),w,w,col);
+  const rod=(u,y,v,U,Y,V,w,col,open=false)=>W.beam('metal',point(u,y,v),point(U,Y,V),w,w,col,open);
   const post=(u,y,v,r,h,col,n=8,m='plain')=>{const [X,Z]=xy(u,v);W.cyl(m,X,y,Z,r,h,col,n)};
   const paper=(u,y,v,w,h,t,rot=0,m='seasons')=>{
     const [X,Z]=xy(u,v),a=angle+rot;
@@ -248,15 +248,17 @@ function chair(W,shadow,x,z,a,kid=false){
   for(const s of [-1,1]){
     const u=s*.144;
     if(kid){
-      rod(u,.339,.149,u,.754,.185,.037,tube);
-      if(s>0)b(0,.713,.18,.324,.041,.041,c);
-      b(s*.059,.462,.168,.032,.251,.034,c);
+      // The low blue backs by the door turn in at both shoulders.
+      rod(u,.339,.149,u,.696,.18,.037,c);
+      rod(s*.149,.682,.18,s*.091,.739,.185,.037,c);
+      if(s>0)b(0,.716,.185,.208,.037,.037,c);
+      b(s*.059,.462,.171,.032,.259,.034,c);
     }else{
       rod(u,.283,.078,u,.654,.179,.019,tube);
       b(u,.482,.127,.022,.171,.023,tube);
     }
     for(const d of [-1,1]){
-      rod(u,.335,.093*d,u+.018*s,.032,.139*d,kid?.04:.022,tube);
+      rod(u,.335,.093*d,u+.018*s,.032,.139*d,kid?.04:.022,tube,!kid);
       b(u+.018*s,.008,.14*d,.041,.033,.052,kid?tube:shale);
       shadow(...xy(u+.018*s,.14*d),.115,.096,.63);
     }
@@ -266,7 +268,10 @@ function chair(W,shadow,x,z,a,kid=false){
   else{
     b(0,.531,.184,.343,.174,.032,c);
     b(0,.56,.202,.319,.135,.01,'#eae6dc');
-    for(const s of [-1,1])b(s*.131,.607,.21,.011,.01,.007,steel);
+    for(const s of [-1,1]){
+      const [X,Z]=xy(s*.131,.214);
+      W.panel('plain',X,.607,Z,.011,.01,a,steel);
+    }
   }
 }
 

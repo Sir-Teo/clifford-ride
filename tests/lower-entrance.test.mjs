@@ -20,6 +20,19 @@ for(const compact of [true,false]){
       const open=draw===makeOpenLowerRoom;
       const walls=scene.children.filter(m=>m.isMesh);
       for(const m of walls)m.material.side=DoubleSide;
+      // Look from the rug through each low back. The shoulders narrow
+      // below the crown, with daylight between the two central slats.
+      for(let i=0;i<5;i++){
+        const z=(open?2.37:2.289)+i*.419;
+        const hit=(u,y)=>new Raycaster(new Vector3(-4.15,y,z+u),new Vector3(-1,0,0),0,.16)
+          .intersectObjects(walls,false).length>0;
+        assert.ok(hit(0,.734)&&!hit(0,.62));
+        for(const d of [-1,1]){
+          assert.ok(hit(.12*d,.71)&&!hit(.15*d,.74));
+          assert.ok(hit(.059*d,.62));
+        }
+      }
+      assert.ok(walls.reduce((sum,m)=>sum+m.geometry.index.count/3,0)<20500);
       const clear=(z,y)=>!new Raycaster(new Vector3(-5.04,y,z),new Vector3(1,0,0),0,.52)
         .intersectObjects(walls,false).length;
       for(const z of [.811,1.46,2.109])for(const y of [.05,1.36,2.399])assert.equal(clear(z,y),open,[z,y].join());

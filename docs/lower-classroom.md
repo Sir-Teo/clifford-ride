@@ -8,4 +8,8 @@ The bilingual elementary [facilities page](https://www.cliffordelementarybilingu
 
 The room combines these references. Its proportions, four table groups, exact seating, equipment placement, clock and screen position, and the arrangement of the partially unseen walls are estimates. Worksheets, artwork, charts and the projected lesson are original drawings. No photographs or pupils are embedded and no room number is assigned.
 
-Five views share 10 calls and 20,050 triangles. Seven local canvas textures total 3,470,848 pixels in full mode and 1,728,256 in compact mode. The rug and the curtain folds use small textures, and contact shadows reuse the tiled floor canvas. Both profiles passed the room geometry, viewpoint clearance and disposal tests. All ten renders were checked in Chrome, including narrow portrait views.
+## Chairs beside the door
+
+Walk in from the [Lower Elementary steps](https://teozeng.dev/clifford-ride/#campus/lower) and turn back from the rug. The facilities photo shows the pale blue backs narrowing at the shoulders. The slat spacing and five-chair count are estimates. The [April 2025 lesson](primary-events.md#april-2025-classroom-details) shows green seats in another setup. The [division and event guide](wechat-sources.md#division-and-event-searches) distinguishes the elementary programme from campus events. In the [CA film at 01:48.7 and 01:49.3](https://www.bilibili.com/video/BV1ft411Q7r5/?t=108), the white entrance and colonnade locate the outdoor approach only.
+
+The 24 table chairs use flush fasteners and omit the leg ends buried in seats and foot pads. With the new blue chair profiles, both quality settings save 744 triangles and 1,488 vertices. The walkable room now uses 20,104 triangles and the closed room uses 20,386, each in ten meshes. The minified gzip module grew by 35 bytes. The seven local canvas textures and walking boundaries are unchanged.
