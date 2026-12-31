@@ -212,7 +212,10 @@ function entrance({s,gate,at,post,quad,face,surface,collision}){
 
 // Small hanging pots on the street face of the rails, as on 十一街.
 // Place uneven groups over a few bars, leaving the plaques clear.
-function baskets({s,gate,quad,post,pots},u,U,y,Y,add){
+function baskets({s,gate,quad,pots},u,U,y,Y,add){
+  // The compact fence sits flush with the tiled wall. Keep the leaves
+  // inside the same 24 cm setback when the pot moves out to meet it.
+  const rail=add?gate-.12:gate,reach=add?1:.68;
   const close=photographedStreet(s);
   if(pots()>(close?s.road===686?.78:.55:.19))return;
   const count=pots()<.45?2:3;
@@ -222,28 +225,40 @@ function baskets({s,gate,quad,post,pots},u,U,y,Y,add){
   for(let j=0;j<count;j++){
     const k=(start+j*step)/span,x=mix(u,U,k);
     const top=mix(y,Y,k)+.975,h=top-.058-.18*pots();
-    const a=.092+.026*pots(),v=gate-.008;
+    const a=.092+.026*pots(),v=rail+.112;
     const finish=pots()<.74?'#a86549':'#605b49';
-    post(x,gate-.094,.031,.076,h-.06,top,iron,'metal');
-    // Flared pot and a small patch of soil between the shoots.
-    const at=(i,d,b)=>[x+d*Math.cos(i*Math.PI/3),b,v+d*Math.sin(i*Math.PI/3)];
+    // The 十一街 close-up shows fine hangers and dark pot bases.
+    // Two straps reach from the rim to the horizontal rail.
+    for(const side of [-1,1]){
+      const X=x+side*a;
+      quad('metal',[[X-.007,h,v],[X+.007,h,v],[x+.007,top,rail],[x-.007,top,rail]],iron);
+    }
+    // Mirror the ring on the north-facing gardens so the underside
+    // faces down and the planting surface faces up on both rows.
+    const at=(i,top)=>{
+      const d=top?a:a*.66,t=i*Math.PI/3;
+      return [x+d*Math.cos(t),top?h:h-.175,v+s.side*d*Math.sin(t)];
+    };
     for(let i=0;i<6;i++)quad('plain',[
-      at(i,a*.66,h-.175),at(i,a,h),at(i+1,a,h),at(i+1,a*.66,h-.175)
-    ],finish,undefined,[.62,1,1,.62]);
-    for(const i of [0,3])quad('plain',[3,2,1,0].map(j=>at(i+j,a,h)),'#4f4031');
+      at(i,0),at(i,1),at(i+1,1),at(i+1,0)
+    ],finish,undefined,[.48,1,1,.48]);
+    for(const i of [0,3]){
+      quad('plain',[3,2,1,0].map(j=>at(i+j,1)),'#4f4031');
+      quad('plain',[0,1,2,3].map(j=>at(i+j,0)),'#493328');
+    }
     const size=.202+.079*pots(),flower=flowers&&pots()<.68,angle=pots()*Math.PI*2;
-    add(x,h-.04,v,size,false,angle);
+    add?.(x,h-.04,v,size,false,angle);
     // Reuse the balcony shoot atlas for individual stems and blossoms.
     for(let i=0;i<4;i++){
       const t=angle+i*2.4,dx=Math.cos(t),dz=Math.sin(t);
-      const leaf=(w,d,b)=>[x+dx*d-dz*w,h+b,v+dz*d+dx*w];
+      const leaf=(w,d,b)=>[x+dx*d-dz*w,h+b,v+(dz*d+dx*w)*reach];
       const trail=close&&i===3;
       const b=size*(trail?-1.22:1.15+.27*Math.sin(t));
       const tile=flower&&i<2?j%4:4+(j+i)%4;
       const uv=strip(1).map(([u,v])=>[(tile%4+.012+.976*u)/4,1-((tile>>2)+.99-.98*v)/2]);
       const w=close?.128:.09;
-      if(trail)quad('dquFoliage',[[x-w,h,v+.084],[x+w,h,v+.084],[x+w+.028,h+b,v+.18],
-        [x-w+.028,h+b,v+.18]],'#d0d8b9',uv);
+      if(trail)quad('dquFoliage',[[x-w,h,v+.084],[x+w,h,v+.084],[x+w+.028,h+b,v+.18*reach],
+        [x-w+.028,h+b,v+.18*reach]],'#d0d8b9',uv);
       else quad('dquFoliage',[leaf(-w,0,-.006),leaf(w,0,-.006),leaf(w,.13,b),leaf(-w,.13,b)],'#ffffff',uv);
     }
   }
@@ -401,7 +416,7 @@ export function cquStreetDetails(env,sites){
     for(const side of [-1,1]){
       const u=side*1.56,U=side*e.s.width/2;
       const high=x=>local.at(x,e.gate)+.86;
-      if(photographedStreet(e.s))baskets(local,u,U,high(u),high(U),()=>{});
+      if(photographedStreet(e.s))baskets(local,u,U,high(u),high(U));
       hedge(local,side);
     }
   }
