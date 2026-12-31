@@ -514,21 +514,33 @@ const TX={en:{load:'Opening the estate',build:'Building the streets',map:'Map',r
 let lang='en';try{if(localStorage.getItem('ride-lang')==='zh')lang='zh'}catch{}
 const L=k=>TX[lang][k];$('loadT').textContent=L('load');
 // ---------- load
-import {unpackItems} from './survey-items.js';
+import {readSurvey} from './survey-items.js';
+import {unpackOutlines} from './compact-outlines.js';
 const packed=typeof PACKED_SURVEY!=='undefined'&&PACKED_SURVEY;
-const worldURL=packed?new URL('./world.json'+new URL(import.meta.url).search,import.meta.url).href:'./data/world.json';
+const binarySurvey=packed&&typeof DecompressionStream==='function'&&typeof TransformStream==='function';
+const bundleURL=file=>new URL('./'+file+new URL(import.meta.url).search,import.meta.url).href;
+const worldURL=binarySurvey?bundleURL('world.bin'):'./data/world.json';
 async function readMap(response) {
   if (!response.body||typeof TextDecoder==='undefined') return response.json();
+  const total=Number(response.headers.get('content-length')) || (binarySurvey?588298:3656176);
+  let received=0;
+  function progress(value){
+    received+=value.length;
+    $('bar').firstChild.style.width=Math.min(60,received/total*60)+'%';
+  }
+  if(binarySurvey){
+    const body=response.body.pipeThrough(new TransformStream({
+      transform(chunk,controller){progress(chunk);controller.enqueue(chunk)}
+    }));
+    return readSurvey(body);
+  }
   const reader=response.body.getReader(), decoder=new TextDecoder();
   const chunks=[];
-  const total=Number(response.headers.get('content-length')) || (packed?2485175:3656176);
-  let received=0;
   for (;;) {
     const {done,value}=await reader.read();
     if (done) break;
     chunks.push(decoder.decode(value,{stream:true}));
-    received+=value.length;
-    $('bar').firstChild.style.width=Math.min(60,received/total*60)+'%';
+    progress(value);
   }
   chunks.push(decoder.decode());
   return JSON.parse(chunks.join(''));
@@ -622,10 +634,10 @@ let outlines,PHOTO,streetGlass;
 try {
   [D,outlines,[PHOTO,streetGlass]]=await Promise.all([
     fetchAsset(worldURL,readMap,45000),
-    compact?fetchAsset('./data/compact.json',r=>r.json(),45000):null,
+    compact?fetchAsset(packed?bundleURL('compact.json'):'./data/compact.json',r=>r.json(),45000):null,
     loadSurfaces()
   ]);
-  if(packed)D.items=unpackItems(D.items);
+  if(packed&&compact)outlines=unpackOutlines(outlines,D.buildings);
   W.setData(D);
   D=W.D;
 } catch (error) {

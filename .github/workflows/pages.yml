@@ -23,7 +23,7 @@ jobs:
         with:
           node-version: 24
       - name: Check packed map, visibility and mesh equivalence
-        run: node --test tests/model-pack.test.mjs tests/map-snapshot.test.mjs tests/instance-view.test.mjs tests/mesh-merge.test.mjs tests/graphics.test.mjs
+        run: node --test tests/survey-pack.test.mjs tests/compact-outlines.test.mjs tests/model-pack.test.mjs tests/map-snapshot.test.mjs tests/instance-view.test.mjs tests/mesh-merge.test.mjs tests/graphics.test.mjs
       - name: Collect map, ride and ambient audio
         run: |
           mkdir site

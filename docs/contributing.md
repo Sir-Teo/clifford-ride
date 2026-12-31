@@ -41,6 +41,8 @@ Run `node tools/school-cost.mjs` to compare both graphics profiles, or pass spec
 
 The Pages job reports estimated gzip bytes for each starting view. Run `node tools/pages/size.mjs build-meta.json` after the workflow’s esbuild command to compare locally. Each row includes shared JavaScript once. The estimates exclude HTML, map data, textures, models and audio. The campus walk checks when the browser actually requests the school bundle.
 
+The Pages build stores the 3D survey in `world.bin`. Elevations use differences between neighbouring slopes. Road and building coordinates restart at each path. Compact devices also receive `compact.json`, which reuses survey outlines and repeated roof shapes. Decode these outlines before `W.setData` adjusts the world. Browsers without streaming decompression load `data/world.json` instead. The separate street map keeps its own JSON snapshot. The build round-trips each representation before publishing.
+
 The Pages packer also prints the compressed model file sizes. It stores differences between successive triangle indices and animation frames, then checks every decoded byte against the source models. Serve these binary files as ordinary bytes. The browser handles gzip inside the game. Compact mode loads the walker with the walk and idle clips. Full mode shares the original pack with the crowd. Source runs and browsers without `DecompressionStream` use the original model files.
 
 To check the packaged game on a local server, point `RIDE_URL` at the built site and run `PACKED_MODELS=1 QUALITY=full node tests/campus-walk.cjs` and `PACKED_MODELS=1 WEBKIT=1 node tests/campus-walk.cjs`. The checks count each model request, wait for the detailed walker and verify both mesh levels for all 13 people in full mode.
