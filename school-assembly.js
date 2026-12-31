@@ -221,9 +221,12 @@ export function seats({box,buf,lin,compact},material='plain',offset=0){
   };
   for(const row of chairZ)for(const s of [-1,1])for(const u of chairX){
     const x=s*u,z=row-offset;
-    box(material,x,.411,z,.465,.049,.442,blue);
-    shell.quad([x-.22,.412,z+.232],[x+.22,.412,z+.232],[x+.22,.453,z+.232],
-      [x-.22,.453,z+.232],[0,0,1],uv,edge);
+    // The dark edge is the seat itself, flush with the two sides.
+    box(material,x,.411,z,.465,.049,.442,blue,0,0,0,true);
+    for(const d of [-1,1]){
+      const a=x-.2325*d,b=x+.2325*d,v=z+.221*d;
+      shell.quad([a,.411,v],[b,.411,v],[b,.46,v],[a,.46,v],[0,0,d],uv,d>0?edge:face);
+    }
     box(material,x,.439,z+.195,.42,.269,.036,blue,0,.092);
     shell.quad([x-.1625,.71,z+.1915],[x+.1625,.71,z+.1915],[x+.1625,.71,z+.2265],
       [x-.1625,.71,z+.2265],[0,1,0],uv,rail);

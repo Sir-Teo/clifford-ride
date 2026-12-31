@@ -27,3 +27,9 @@ The 12.41 × 14.52 m extent, 4 m ceiling, 32 desks, 90 observer seats, five tier
 The remaining views show the [paired desks](../index.html#school/theatre/3), [folding seats](../index.html#school/theatre/4), [rear aisle](../index.html#school/theatre/5) and [teaching platform](../index.html#school/theatre/6).
 
 The estimated rise between tiers is 14.4 cm. The [walking checks](../tests/school-theatre-room.test.mjs) cover the door edges, the stairs in both directions and the route back from all six photo positions.
+
+## Low chair braces
+
+In the foreground of the [school photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i370c3003318df27b/version/1789630139/image.jpg) a low cream bar links the two uprights below a ribbed blue seat. The bar height of 11.2 cm and the shape of the blue foot caps are estimates. The graduation film and Upper Elementary event photos above show other seating layouts.
+
+[Look under the paired desks](../index.html#school/theatre/3). The 32 chair braces and the existing desk bars end inside the uprights. Omitting buried ends on those bars, posts and desk feet saves 640 triangles and 1,280 vertices overall in each profile. The room keeps its 15 batches. The source module grew by 122 gzip bytes.

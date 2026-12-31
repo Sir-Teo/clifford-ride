@@ -207,7 +207,7 @@ function auditorium(W,b){
 }
 
 function furniture(W,b){
-  const {art,box,panel,mats,compact}=W;
+  const {art,beam,V,panel,mats,compact}=W;
   const lower='#83a7d0',upper='#a3bfe3',leg='#efe3c5';
   // Butterfly-shaped chair backs have a punched centre slot and small
   // finger holes in each wing. Cut out both faces from one tiny material.
@@ -254,15 +254,19 @@ function furniture(W,b){
     moulding(W,x,.694,z+.233,.658,.466,.044,.03,'writing',upper);
     b(x,.522,z,.607,.126,.411,lower);
     b(x,.542,z+.21,.535,.081,.011,'#466691');
-    b(x,.104,z,.485,.033,.037,leg);
+    // Low cream stretchers join the two uprights on both frames in
+    // the school's photo. The posts and feet conceal the beam ends.
+    beam('plain',V(x-.239,.12,z),V(x+.239,.12,z),.037,.033,leg,true);
+    beam('plain',V(x-.152,.112,t),V(x+.152,.112,t),.032,.03,leg,true);
     for(const s of [-1,1]){
       const a=x+s*.239;
-      box('metal',a,.018,z,.044,.514,.054,leg);
-      b(a,.011,z,.061,.046,.466,leg);
+      beam('metal',V(a,.018,z),V(a,.532,z),.044,.054,leg,true);
+      beam('plain',V(a,.027,z-.214),V(a,.027,z+.214),.061,.036,leg,true);
       b(a,.483,z,.041,.046,.341,leg);
       b(x+s*.309,.556,z+.117,.032,.051,.061,leg);
       for(const v of [-1,1])b(a,0,z+v*.214,.064,.046,.046,'#819ab9');
-      b(x+s*.152,.01,t,.04,.358,.049,leg);
+      const u=x+s*.152;
+      beam('plain',V(u,.01,t),V(u,.368,t),.04,.049,leg,true);
       b(x+s*.152,.008,t,.047,.039,.371,leg);
       if(!compact){
         b(a,.203,z,.047,.09,.057,'#decfae');

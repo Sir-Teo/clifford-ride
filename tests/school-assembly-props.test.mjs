@@ -65,6 +65,9 @@ for(const compact of [true,false]){
           assert.ok(!floor.safe(x,z));
           ray.far=.37;
           assert.equal(view(x,.736,z).length,0);
+          const lip=view(x+.09,.424,z);
+          assert.equal(lip.length,1);
+          assert.ok(Math.abs(lip[0].point.z-z-.221)<.00001);
           for(const y of [.655,.81])assert.ok(view(x,y,z).length);
           ray.far=.7;
           for(const d of [-1,1])assert.equal(view(x+.183*d,.211,z).length,2);

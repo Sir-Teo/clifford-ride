@@ -14,6 +14,12 @@ The [2023 open day account](https://h5.zexiao100.com/school/1118/news/14913/) pl
 
 ## Rendering across the court
 
-The [near model](../school-assembly.js) shares vertices along the chair backs and leaf ridges. Only the exposed surfaces of the legs, bottles and pots are drawn. Compact mode also combines the straight sections of the pleats. From across the court, the [distant model](../school-stage.js) draws the stage fittings in one batch of 972 triangles. It keeps both full-resolution displays from the active graphics profile. At that distance the chair backs, seats and legs share the same batch and add 1,512 triangles. Close up, the renderer skips rows behind the camera while the walking surface always uses the detailed chairs. The stage and chairs together save six draw calls and up to 25,688 triangles in full mode or 19,906 in compact mode when viewed from across the court.
+The [near model](../school-assembly.js) shares vertices along the chair backs and leaf ridges. Only the exposed surfaces of the legs, bottles and pots are drawn. Compact mode also combines the straight sections of the pleats. From across the court, the [distant model](../school-stage.js) draws the stage fittings in one batch of 972 triangles. It keeps both full-resolution displays from the active graphics profile. At that distance the chair backs, seats and legs share the same batch and add 1,512 triangles. Close up, the renderer skips rows behind the camera while the walking surface always uses the detailed chairs. The stage and chairs together save six draw calls and up to 25,520 triangles in full mode or 19,738 in compact mode when viewed from across the court.
 
 Run `node --test tests/school-assembly-props.test.mjs tests/school-assembly.test.mjs` to check the place cards, bottle tops, chair openings, walking paths, sightlines and drawing costs in both graphics modes.
+
+## Rear edge of the audience seats
+
+The [Grade 7 photograph](https://www.125school.com/Uploads/Ueditor/image/20200805/1596610416583096.png) shows the blue chairs across the timber floor. The [CA pan at 01:54.4, 01:55.1 and 01:56.4](https://www.bilibili.com/video/BV1ft411Q7r5/?t=114) shows the court in sporting use. Neither resolves the seat edge profile. The darker rear edge is an estimate.
+
+At close range a separate strip stood 11 mm behind each seat. The colour now sits on the rear face, level with both sides. This saves 168 triangles and 336 vertices across 84 chairs in either profile. The source module grew by 65 gzip bytes. The aisle and handhold checks include a ray through each seat edge to catch detached strips.

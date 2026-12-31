@@ -18,13 +18,18 @@ for(const compact of [true,false])test('Presentation Theatre west door and stepp
     },compact,walkLevels('theatre'));
     const meshes=room.scene.children.filter(m=>m.isMesh);
     assert.ok(meshes.length<=15);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<(compact?28700:31000));
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<(compact?28050:30350));
     const pixels=meshes.map(m=>m.material.map?.image).filter(Boolean);
     assert.ok(pixels.reduce((n,t)=>n+t.width*t.height,0)<=(compact?1328704:2165312));
     for(const m of meshes)m.material.side=DoubleSide;
     const ray=(x,y,z,d,t)=>new Raycaster(new Vector3(x,y,z),new Vector3(...d),0,t)
       .intersectObjects(meshes,false)[0];
     const entry=(y,z)=>ray(-6.5,y,z,[1,0,0],.66);
+    for(const x of [.737,1.411]){
+      const brace=y=>ray(x,y,3.41,[0,0,1],.35);
+      assert.ok(Math.abs(brace(.112).point.z-3.625)<.001);
+      assert.ok(!brace(.07)&&!brace(.15));
+    }
     // Sight along the slim gap beside a folded seat. The shared upright
     // and the pivot still have their full depth with the closed ends gone.
     for(const s of [-1,1]){
