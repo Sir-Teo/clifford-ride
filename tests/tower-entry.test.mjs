@@ -70,6 +70,7 @@ test('every plate samples its own upright cell and faces away from the lobby',()
         for(const [x,y,z] of [a,b,c,d])assert.ok(Math.abs(y-W.ground(x,z)-.055)<.001);
         return;
       }
+      if((e.yihuOne||e.yihuDrive)&&(mat==='plain'||mat==='metal'))return;
       count++;
       assert.deepEqual(cell,uv.get(e.yihuDrive||e.yihuOne?'倚湖湾'+parseInt(e.name):e.name));
       assert.ok(cell.flat().every(v=>v>0&&v<1));

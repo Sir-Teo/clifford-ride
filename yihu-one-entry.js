@@ -1,3 +1,5 @@
+import {lin} from './mesh-buffer.js';
+
 // Street lobbies of 倚湖湾 1–16. Recess the broad treads on the
 // narrow forecourts so the bottom riser meets the mapped footprint.
 export const doorInset=e=>e.yihuDrive&&e.yihuDrive!==1126?1.78:0;
@@ -6,14 +8,25 @@ export function oneDoor(e,box,buf,uv){
   const inset=doorInset(e),y=e.yihuDrive?e.y+.104:e.base;
   const p=(s,h,d)=>[x+dx*s-dz*(d-inset),y+h,z+dz*s+dx*(d-inset)];
   const b=(m,s,h,d,w,H,D,c)=>box(m,...p(s,h,d),w,H,D,c,angle);
-  // Three broad treads and a darker threshold under the recessed doors.
+  // The front view of 1座 shows a dark edge above each pale riser.
+  // Fit the three exposed runs together without stacked boxes.
+  const stone=buf('plain',x,z),edge=buf('metal',x,z),front=[-dz,0,dx];
+  const rise=e.yihuDrive>=1129?1.022:.54,w=3.28;
+  const rect=(u,v)=>[[0,0],[u,0],[u,v],[0,v]];
   for(let i=0;i<3;i++){
-    const d=1.98-i*.33;
-    const rise=e.yihuDrive>=1129?1.022:.54;
-    b('plain',0,-rise,d/2,6.56,rise+i*.105,d,i===2?'#ae9582':'#837261');
-    b('metal',0,i*.105-.041,d,6.56,.032,.039,'#634e40');
+    const d=1.98-i*.33,r=i===2?0:d-.33,h=i*.105,low=i?h-.105:-rise;
+    const tint=lin(i===2?'#ae9582':'#837261');
+    stone.quad(p(-w,h,d),p(w,h,d),p(w,h,r),p(-w,h,r),[0,1,0],rect(6.56/3,(d-r)/3),tint);
+    const face=(B,l,H,c)=>B.quad(p(-w,l,d),p(w,l,d),p(w,H,d),p(-w,H,d),front,rect(6.56/3,(H-l)/3),c);
+    face(stone,low,h-.032,lin('#ae9989'));
+    face(edge,h-.032,h,lin('#503c31'));
+    for(const s of [-1,1]){
+      const a=s>0?d:r,q=s>0?r:d;
+      stone.quad(p(s*w,-rise,a),p(s*w,-rise,q),p(s*w,h,q),p(s*w,h,a),
+        [s*dx,0,s*dz],rect((d-r)/3,(rise+h)/3),tint);
+    }
   }
-  b('plain',0,.216,.711,2.63,.018,.936,'#762e25');
+  b('plain',0,.21,.711,2.63,.018,.936,'#762e25');
   for(const s of [-1,1]){
     b('lobbyGlass',s*.58,.21,.047,1.12,2.51,.086,'#89a4a3');
     b('foyer',s*2.03,.21,.029,1.712,2.51,.055,'#445758');
