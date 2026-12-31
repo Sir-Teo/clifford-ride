@@ -10,21 +10,22 @@ W.prepRoads();
 const tops=[765,766].map(academy=>({academy,p:W.pts(W.D.buildings[academy][4])}));
 function build(tops){
   const q=new W.Buf(),rects=[],patches=[];
+  let samples=0;
   const ctx=new Proxy({},{
     get:(_,key)=>(...v)=>{
       assert.ok(v.every(n=>typeof n==='boolean'||Number.isFinite(n)));
       if(key==='fillRect')rects.push(v);
     }
   });
-  const trees=makeDormCourt({...W,tops,buf:()=>q,
+  const trees=makeDormCourt({...W,tops,buf:()=>q,ground:(x,z)=>{samples++;return W.ground(x,z)},
     patch(x,z,u,v,px,draw,lift){
       patches.push([x,z,u,v,px,lift]);
       draw(ctx,u-x,v-z);
     }
   });
-  return {trees,q,patches,rects};
+  return {trees,q,patches,rects,samples};
 }
-const {trees,q,patches,rects}=build(tops);
+const {trees,q,patches,rects,samples}=build(tops);
 
 test('the garden requires both dormitories and uses one graded surface below both sets of steps',()=>{
   for(const t of tops)assert.deepEqual(makeDormCourt({tops:[t]}),[]);
@@ -114,5 +115,33 @@ test('the cropped texture retains a transparent margin around both curves, the o
     const x=l+(r-l)*i/500,z=t+(b-t)*i/500;
     for(const d of [l+.1,r-.1])assert.equal(dormCourtLift(d,z),0);
     for(const d of [t+.1,b-.1])assert.equal(dormCourtLift(x,d),0);
+  }
+});
+
+test('each bed shares a shaded centre under its own trunk and closes under the straight kerb',()=>{
+  assert.ok(samples<=460&&q.ni/3<=1244);
+  const trunks=trees.filter(t=>t.k===0&&t.lift);
+  assert.equal(trunks.length,2);
+  for(const {x,z} of trunks){
+    const centre=Array.from({length:q.nv},(_,i)=>i).find(i=>
+      Math.hypot(q.P[3*i]-x,q.P[3*i+2]-z)<.0001);
+    assert.ok(Math.abs(q.P[3*centre+1]-W.ground(x,z)-dormCourtLift(x,z))<.00001);
+    const boundary=new Map();
+    for(let i=0;i<q.ni;i+=3){
+      const [a,b,c]=q.I.subarray(i,i+3);
+      if(a!==centre)continue;
+      assert.ok(q.C[4*b]>q.C[4*a]);
+      assert.ok(!boundary.has(b));
+      boundary.set(b,c);
+    }
+    assert.equal(boundary.size,24);
+    const start=boundary.keys().next().value;
+    let i=start;
+    do{
+      const next=boundary.get(i);
+      assert.ok(boundary.delete(i));
+      i=next;
+    }while(i!==start);
+    assert.equal(boundary.size,0);
   }
 });

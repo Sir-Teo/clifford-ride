@@ -1,0 +1,9 @@
+# The two tree beds in the dormitory garden
+
+[Look into the north bed](../index.html#survey/326.7/38.2/306/-30/58/1.84) or [walk from the west dormitory](../index.html#campus/dorms). In the [2 April 2025 aerial](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227765/427187) and [adjoining tile](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227766/427187), two dark tree crowns sit inside a pale oval between the dormitories. The [original placement notes](academy-dorms.md#the-garden-between-the-dormitories) describe the uncertainty under the trees.
+
+The [graduation film at 03:28–03:30](https://www.bilibili.com/video/BV1w4411K7jb/?t=208) passes a clipped hedge and palms on a covered walk beside a court. The [school account photo](https://5b0988e595225.cdn.sohucs.com/images/20190908/0d13246b3e034424a7ed5e31d4649c17.jpeg) shows the dormitory interior. Neither resolves the oval planting. The [division notes](wechat-sources.md#search-by-division-and-event) distinguish other courtyards used for school events. The bed outlines, trunk offsets, soil colour and shading are estimates.
+
+The soil now darkens towards each tree. A single fan of 24 triangles meets the trunk and continues under the curved stones and straight return. Adjacent kerbstones reuse the same ground heights. The edging and soil together use 1,244 triangles and 456 terrain samples, down from 1,288 and 2,576. The module grew by 78 bytes under gzip -9. The north bed close-up held at 411 draws in desktop Chromium and 105 in compact WebKit.
+
+Both profiles completed a 132.5 m walk across the two approach paths, around both trees and back to the start with no WebGL errors. The [courtyard tests](../tests/dorm-court.test.mjs) check both shaded centres, complete soil boundaries, paving heights and clearance between the landings.

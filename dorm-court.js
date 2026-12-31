@@ -159,13 +159,18 @@ function edging({ground,buf,lin}){
   const stone=['#e1d8c1','#d4c9b2','#d8cfb9','#dbd3c2'].map(c=>lin(c));
   const skirt=lin('#a29987');
   function course(pair,n,h){
-    const p=([x,z],y)=>[x,ground(x,z)+y,z];
+    // Adjacent stone tops and their returns all meet at the same grade.
+    const row=i=>pair(i/n).map(([x,z])=>[x,z,ground(x,z)]);
+    const p=([x,z,g],y)=>[x,g+y,z];
     const side=(a,b)=>{
       const dx=b[0]-a[0],dz=b[1]-a[1],l=Math.hypot(dx,dz);
       q.quad(p(a,-.027),p(b,-.027),p(b,h),p(a,h),[-dz/l,0,dx/l],uv,skirt);
     };
+    let prev=row(0);
     for(let i=0;i<n;i++){
-      let [a,b]=pair(i/n),[c,d]=pair((i+1)/n);
+      const next=row(i+1);
+      let [a,b]=prev,[c,d]=next;
+      prev=next;
       const flip=(b[1]-a[1])*(c[0]-a[0])<(b[0]-a[0])*(c[1]-a[1]);
       if(flip)[a,b,c,d]=[c,d,a,b];
       q.quad(p(a,h),p(b,h),p(d,h),p(c,h),up,uv,stone[(i*7+Math.floor(i/3))%4]);
@@ -192,23 +197,24 @@ function edging({ground,buf,lin}){
       course(t=>[[x,a+(b-a)*t],[x-.3*s,a+(b-a)*t]],Math.ceil((b-a)/.79),.079);
     }
   }
-  for(const {z,s} of beds){
+  for(const {z,s,tree} of beds){
     curve(z,s,radius,.29,.209,23);
     course(t=>{
       const x=X+(2*t-1)*(radius-.29);
       return [[x,z],[x,z+s*.28]];
     },11,.209);
-    // Backfill rises just below the coping. A shallow radial falloff
-    // darkens the root collar without adding a transparent shadow plane.
+    // Shade the soil towards the actual trunk, offset from the centre of
+    // the curved kerb. Return under the straight coping to close the fan.
     const r=radius-.235;
-    for(let j=0;j<23;j++){
-      const bed=(i,t,h)=>{
-        const a=PI*i/23,x=X+t*r*Math.cos(a),v=z+s*(.12+t*r*Math.sin(a));
-        return [x,ground(x,v)+h,v];
-      };
-      const l=s>0?j:j+1,m=s>0?j+1:j;
-      const corners=[bed(l,.014,.139),bed(m,.014,.139),bed(m,1,.13),bed(l,1,.13)];
-      q.quad(...corners,up,corners.map(([a,,b])=>[(a-X)*.4,(b-z)*.4]),lin('#665746'));
+    const soil=(x,v,c)=>q.v(x,ground(x,v)+.139-.009*Math.hypot(x-X,v-z)/radius,
+      v,0,1,0,(x-X)*.4,(v-z)*.4,...c);
+    const trunk=soil(...tree,lin('#3e382d')),earth=lin('#736049');
+    for(let j=0;j<=23;j++){
+      const a=PI*j/23;
+      const i=soil(X+r*Math.cos(a),z+s*(.12+r*Math.sin(a)),earth);
+      const next=j===23?trunk+1:i+1;
+      if(s>0)q.tri(trunk,next,i);
+      else q.tri(trunk,i,next);
     }
   }
 }
