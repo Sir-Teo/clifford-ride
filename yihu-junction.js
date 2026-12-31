@@ -1,6 +1,12 @@
 // Ring Road at the south-west corner of the lake. See docs/yihu-junction.md.
 import * as T from './lib/three.module.min.js';
 
+import {stripedPost,binWheel} from './yihu-posts.js';
+
+function small({details,Buf,buf},mat,x,z){
+  return details?details.batch(mat,x,z,Buf,mat==='plain'):buf(mat,x,z);
+}
+
 export function yihuCorner(roads){
   const [a,b,c]=[5,621,330].map(i=>roads[i]);
   return a?.n==='环湖南路'&&a.w===9&&a.p[2]?.join()==='227.9,870.1'&&
@@ -144,28 +150,29 @@ export function booth({ground,box,solid},x,z){
   part(0,0,2.65,1.68,1.63,.079,'#d8caa9');
 }
 
-function alley({ground,box,solid,cyl,sign,buf,lin}){
+function alley(site){
+  const {ground,box,solid,cyl,sign,buf,lin}=site;
   const ink='#24302f',chalk='#f1edda';
-  // Keep the two painted directions separate from the bollards.
-  // Offset the flexible row slightly to leave the centreline route clear.
+  // Keep a clear riding line alongside the striped posts.
   const x=228.55;
   for(let j=0;j<5;j++){
     const z=885.1+5.72*j,y=ground(x,z)+.13;
-    cyl('plain',x,y,z,.162,.058,ink,9);
-    for(let i=0;i<5;i++)cyl('metal',x,y+.058+.095*i,z,.051,.095,i%2?'#ffc33a':ink,10);
+    box('plain',x,y,z,.324,.088,.324,'#635837');
+    stripedPost(small(site,'metal',x,z),x,y+.088,z,.051,.095,lin(ink),lin('#ffc33a'));
   }
   const roadInk=buf('plain',x,896);
-  const stripe=(u,z,w,d,col)=>{
-    const p=[[u-w/2,z-d/2],[u-w/2,z+d/2],[u+w/2,z+d/2],[u+w/2,z-d/2]]
+  function stripe(u,z,w,d,end=w){
+    const p=[[u-w/2,z],[u-end/2,z+d],[u+end/2,z+d],[u+w/2,z]]
       .map(([a,b])=>[a,ground(a,b)+.144,b]);
-    roadInk.quad(...p,[0,1,0],p.map(([a,,b])=>[a,b]),lin(col));
-  };
+    roadInk.quad(...p,[0,1,0],p.map(([a,,b])=>[a,b]),lin(chalk));
+  }
   for(let i=0;i<6;i++)for(let j=0;j<6;j++)
-    stripe(x,881.07+5.72*i+.45*j,.113,.45,chalk);
+    stripe(x,880.845+5.72*i+.45*j,.113,.45);
   for(const s of [-1,1]){
-    const X=227.9+s*1.33,z=902.9;
-    for(let j=0;j<12;j++)stripe(X,z+j*.16,.125,.16,chalk);
-    for(let j=0;j<10;j++)stripe(X,z+.88-s*(1.01+j*.069),.69-j*.059,.069,chalk);
+    const X=227.9+s*1.33,z=902.82;
+    for(let j=0;j<6;j++)stripe(X,z+j*.32,.125,.32);
+    if(s>0)stripe(X,z-.69,.024,.69,.69);
+    else stripe(X,z+1.92,.69,.69,.024);
   }
   // The alley-facing case has a broad teal header, a pale rain hood
   // and a pink notice at the south end. The text is unresolved.
@@ -213,7 +220,8 @@ function alley({ground,box,solid,cyl,sign,buf,lin}){
 
 
 // White striped cones, hydrant and pair of blue bins mark the turn.
-function cornerKit({ground,box,cyl,solid}){
+function cornerKit(site){
+  const {ground,box,cyl,solid,lin}=site;
   const x=231.4,z=862.4,y=ground(x,z);
   cyl('metal',x,y,z,.138,.5,'#ad2c26',12);
   cyl('metal',x,y+.46,z,.217,.117,'#bc372b',12,.13);
@@ -222,18 +230,41 @@ function cornerKit({ground,box,cyl,solid}){
   solid(x,z,.42,.36);
   for(const x of [231.32,232.02]){
     const z=864.51,y=ground(x,z)+.235;
-    box('plain',x,y,z,.525,.758,.527,'#295997');
-    box('plain',x,y+.744,z,.57,.075,.57,'#396daf');
-    box('plain',x,y+.49,z+.277,.166,.103,.024,'#b3cace');
-    box('plain',x,y+.603,z+.27,.281,.054,.02,'#1a2939');
-    for(const s of [-1,1])cyl('plain',x+s*.19,y-.055,z-.19,.074,.13,'#272626',7);
+    const blue='#295997',mesh=small(site,'plain',x,z);
+    box('plain',x,y,z,.525,.57,.527,blue);
+    box('plain',x,y+.57,z,.49,.01,.49,'#142c53');
+    for(const s of [-1,1]){
+      box('plain',x+s*.249,y+.57,z,.027,.205,.527,blue);
+      box('plain',x,y+.57,z+s*.249,.47,.205,.029,blue);
+      binWheel(mesh,x+s*.265,y+.029,z-.204,lin('#272626'));
+    }
+    // Lid folded back on the grass side of the hinge.
+    box('plain',x,y+.541,z-.41,.55,.052,.545,'#396daf',0,-1.01);
     solid(x,z,.57,.57);
   }
   for(const [X,Z] of [[232.38,864.91],[243.1,864.88],[225.03,876.67],[230.75,876.72]]){
     const Y=ground(X,Z)+.24;
     box('plain',X,Y-.04,Z,.324,.067,.324,'#1d2330');
-    for(let i=0;i<5;i++)
-      cyl('plain',X,Y+.027+i*.103,Z,.139-i*.021,.103,i%2?'#ebeadc':'#263447',10,.118-i*.021);
+    const mesh=small(site,'plain',X,Z),uv=[[0,0],[1,0],[1,1],[0,1]];
+    // Square pylons with diagonal bands running around the taper.
+    const corners=[[1,1],[1,-1],[-1,-1],[-1,1]];
+    function ring(i){
+      return corners.map(([u,v])=>{
+        const h=i*.103+(i&&i<5?u*v*.044:0),r=.127-.168*h;
+        return [X+u*r,Y+.027+h,Z+v*r];
+      });
+    }
+    const navy=lin('#263447'),white=lin('#ebeadc');
+    let a=ring(0);
+    for(let i=1;i<=5;i++){
+      const b=ring(i);
+      for(let j=0;j<4;j++){
+        const k=(j+1)%4,[u,v]=corners[j],[t,w]=corners[k];
+        mesh.quad(a[j],a[k],b[k],b[j],[(u+t)*.493,.166,(v+w)*.493],uv,i%2?navy:white);
+      }
+      a=b;
+    }
+    mesh.quad(...a,[0,1,0],uv,navy);
   }
 }
 

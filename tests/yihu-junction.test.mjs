@@ -10,8 +10,8 @@ import {zebraCrossings} from '../tactile.js';
 W.setData(source);
 W.prepRoads();
 const {nearRoad}=roadIndex(W.roads),crossings=zebraCrossings(W.roads);
-const mats={},buffers={},solids=[],items=[],signs=[];
-yihuJunction({...W,mats,items,buf:key=>buffers[key]??=new W.Buf(),
+const trim={},mats={},buffers={},solids=[],items=[],signs=[];
+yihuJunction({...W,mats,items,details:{batch:key=>trim[key]??=new W.Buf()},buf:key=>buffers[key]??=new W.Buf(),
   box:(m,x,y,z,w,h,d)=>assert.ok(Number.isFinite(x+y+z)&&w>0&&h>0&&d>0),
   cyl:(m,x,y,z,r,h)=>assert.ok(Number.isFinite(x+y+z)&&r>0&&h>0),
   solid:(...p)=>solids.push(p),
@@ -109,4 +109,45 @@ test('notice sheets face the alley inside the teal frame, pink sheet to the sout
   }
   assert.equal(sheets,6);
   assert.equal(pink,1);
+});
+
+test('striped fittings have outward faces, one top per marker and no hidden band caps',()=>{
+  const {plain,metal}=trim;
+  // Five octagonal posts, four square cones, four wheels. All reuse
+  // the existing plain and metal distance batches at runtime.
+  assert.equal(metal.ni/3,5*86);
+  let cones=0,wheels=0,tops=0;
+  for(const {P,N,I,ni} of [plain,metal]){
+    for(let j=0;j<ni;j+=3){
+      const [a,b,c]=Array.from(I.slice(j,j+3),i=>3*i);
+      if(P===plain.P){
+        if(P[a]>231&&P[a]<232.4&&P[a+2]<864.5)wheels++;
+        else cones++;
+      }
+      const n=I[j]*4;
+      if(N[n+1]===127)tops++;
+      const x=P[b]-P[a],y=P[b+1]-P[a+1],z=P[b+2]-P[a+2];
+      const u=P[c]-P[a],v=P[c+1]-P[a+1],w=P[c+2]-P[a+2];
+      assert.ok((y*w-z*v)*N[n]+(z*u-x*w)*N[n+1]+(x*v-y*u)*N[n+2]>0);
+    }
+  }
+  assert.equal(cones,4*42);
+  assert.equal(wheels,4*28);
+  assert.equal(tops,5*6+4*2);
+});
+
+test('painted arrowheads taper in opposite directions on the two sides of the alley',()=>{
+  const {P,nv}=buffers.plain;
+  const tips=[];
+  for(let i=0;i<nv*3;i+=3){
+    const [x,y,z]=P.slice(i,i+3);
+    if(z<902||z>906||Math.abs(x-228.55)<.1)continue;
+    assert.ok(Math.abs(y-W.ground(x,z)-.144)<.0001);
+    if(z<902.8||z>904.75)tips.push([x,z]);
+  }
+  assert.equal(tips.length,4);
+  for(const [x,z] of tips){
+    assert.ok(Math.abs(Math.abs(x-227.9)-1.33)<.013);
+    assert.equal(x>227.9,z<902.8);
+  }
 });

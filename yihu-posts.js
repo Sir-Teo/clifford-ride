@@ -17,6 +17,25 @@ function cap(mesh,ring,paint,n=up){
     mesh.quad(ring[0],ring[i],ring[i+1],ring[i+2],n,uv,paint);
 }
 
+export function stripedPost(mesh,x,y,z,radius,step,dark,gold){
+  const ring=h=>octagon.map(([u,v])=>[x+radius*u,y+h,z+radius*v]);
+  let a=ring(0);
+  for(let i=1;i<=5;i++){
+    const b=ring(i*step);
+    band(mesh,a,b,i%2?dark:gold);
+    a=b;
+  }
+  cap(mesh,a,dark);
+}
+
+export function binWheel(mesh,x,y,z,dark){
+  const rim=d=>octagon.map(([u,v])=>[x+d,y+.084*u,z+.084*v]);
+  const a=rim(-.025),b=rim(.025);
+  band(mesh,b,a,dark,normals.map(([u,,v])=>[0,u,v]));
+  cap(mesh,a,dark,[-1,0,0]);
+  cap(mesh,b.reverse(),dark,[1,0,0]);
+}
+
 export function driveFittings(W){
   const {ground,box,solid,cyl,lin}=W;
   const metal=(x,z)=>W.details?W.details.batch('metal',x,z,W.Buf,false):W.buf('metal',x,z);
@@ -45,14 +64,7 @@ export function driveFittings(W){
       const [x,z]=frame.point(s,d),y=ground(x,z),mesh=metal(x,z);
       box('metal',x,y+.052,z,.265,.186,.265,'#a29c83');
       // The five bands meet at shared heights with only one exposed lid.
-      const ring=h=>octagon.map(([u,v])=>[x+.052*u,y+h,z+.052*v]);
-      let a=ring(.238);
-      for(let i=1;i<=5;i++){
-        const b=ring(.238+i*.111);
-        band(mesh,a,b,i%2?dark:gold);
-        a=b;
-      }
-      cap(mesh,a,dark);
+      stripedPost(mesh,x,y+.238,z,.052,.111,dark,gold);
       solid(x,z,.173,.173);
       if(prev&&rope)chain(prev,x,y,z);
       prev=[x,y,z];
