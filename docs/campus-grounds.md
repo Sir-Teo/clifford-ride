@@ -56,7 +56,15 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 At 1.3 pixels per metre or closer, tap the school grounds to preview a nearby 3D walking start. The marker shows the landing and its straight-line distance from the tap. The selection boundaries are estimates for picking a start. A short distance across a fence or pool does not imply a walking route.
 
-Search for `#campus/stand`, `祈福英校篮球场步道` or `Clifford School Running track` to select a landing directly. Room and photo selections keep their own starts. The 2D ride still starts on a road.
+Search for `#campus/stand`, `祈福英校篮球场步道` or `Clifford School Running track` to select a landing directly. Room and photo selections keep their own starts. Choose **2D walk** to start on the same spot as the 3D walker at all 43 outdoor landmarks. Switch straight to **3D walk** to keep the selected view, or move first to continue from your new position and heading.
+
+### Walking lines through the school
+
+The [walking lines](../tools/pages/campus-walks.mjs) follow the reconstructed passages. From the [pedestrian gate](../index.html?quality=explore#explore/248.46/-303.23/6) turn north behind the booth, then east to the small plaza. The [International Open Day programme](https://www.sohu.com/a/998368717_121293471) connects Gate 5 to the International Building. Adjacent frames in the [graduation pan at 01:59–02:01](https://www.bilibili.com/video/BV1w4411K7jb/?t=119) show the pale and rose paving and the long drain in front of the doors. The event directions and view identify the approach. The exact turns and the 80 cm width on the map are gameplay estimates.
+
+The athletics walk climbs the southeast ramp onto the garage roof. The garage entrance stays at street level. The [Secondary courtyard](school-tour.md#which-courtyard-is-visible-today) has a separate loop around the badminton courts. The surrounding classrooms block a direct route from Upper Elementary in the model. Select the courtyard to begin there.
+
+The [2D checks](../tests/campus-map-start.test.mjs) cover the outdoor starts and both directions of each walk. The [3D checks](../tests/campus-paths.cjs) sample both edges and the centre of each line and walk each route out and back. The [packed browser check](../tests/campus-map-walk.cjs) covers the grandstand, a moving handoff along the court sideline and the dormitory garden.
 
 The [court walk](court-sideline.md) uses the tiled sideline visible in the [2019 graduation film at 03:55](https://www.bilibili.com/video/BV1w4411K7jb/?t=235). The [pool map](school-pool-map.md) explains the raised grandstand and deck. Both use existing scene geometry and load no footage.
 

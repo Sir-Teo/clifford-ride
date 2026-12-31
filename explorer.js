@@ -82,9 +82,8 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
       settle();
       closeSearch();
       if(!start)return;
-      // The 2D walker follows the road graph. A 3D campus landing
-      // can be on a raised deck with no matching street beneath it.
-      const rider=cycle.start(position||(campus?streetStart()||start:start));
+      // Outdoor school landings now have matching paths on the map.
+      const rider=cycle.start(position||start);
       if(!rider)return;
       beforeWalk={view,selected,start,campus};
       view={x:rider.x,z:rider.z,s:Math.max(view.s,6)};

@@ -29,21 +29,36 @@ const phone=!!process.env.WEBKIT;
       await p.tap('#exploreLang');
       assert.equal(await p.textContent('#locName'),stop.zh);
       await p.tap('#exploreLang');
-      if(id==='stand'){
+      if(id==='stand'||id==='sideline'){
         await p.tap('#mapCycle');
         await p.waitForSelector('#bikeAim');
-        await p.tap('#mapCycle');
-        await p.waitForSelector('#bikeAim',{state:'hidden'});
+        const [,X,Z]=new URL(p.url()).hash.split('/');
+        assert.ok(Math.hypot(X-stop.x,Z-stop.z)<.01,id);
         assert.equal(await p.textContent('#locName'),stop.en);
+        if(id==='stand'){
+          await p.tap('#mapCycle');
+          await p.waitForSelector('#bikeAim',{state:'hidden'});
+          assert.equal(await p.textContent('#locName'),stop.en);
+        }else{
+          await p.keyboard.down('ArrowLeft');
+          await p.waitForFunction(()=>document.querySelector('#locDetail').textContent.includes('m/s'));
+          await p.waitForTimeout(300);
+          await p.keyboard.up('ArrowLeft');
+        }
       }
       await p.tap('#rideHere');
       await p.waitForFunction(()=>window.ride&&!document.querySelector('#load'));
-      assert.equal(new URL(p.url()).hash,'#campus/'+id);
+      const hash=new URL(p.url()).hash;
+      if(id==='sideline')assert.ok(hash.startsWith('#bike/'));
+      else assert.equal(hash,'#campus/'+id);
       const [a,b,h,gl]=await p.evaluate(()=>{
         ride.tick(.05);ride.render();
         return [ride.player.x,ride.player.z,ride.player.y,ride.R.getContext().getError()];
       });
-      assert.ok(Math.hypot(a-stop.x,b-stop.z)<.03,[a,b,id]);
+      if(id==='sideline'){
+        const [,X,Z]=hash.split('/');
+        assert.ok(a<stop.x-.1&&Math.abs(b-stop.z)<.03&&Math.hypot(X-a,Z-b)<.01);
+      }else assert.ok(Math.hypot(a-stop.x,b-stop.z)<.03,[a,b,id]);
       if(id==='stand')assert.ok(h>37&&h<38,h);
       assert.equal(gl,0);
       console.log(id,a,b,h);

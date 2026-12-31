@@ -1,0 +1,68 @@
+// School walk centre lines in estate metres. Reuse named outdoor landings
+// and the passages exercised by tests/campus-walk.cjs.
+import {campusStops} from '../../campus-grounds.js';
+
+export function campusWalks(){
+  const lines=[];
+  function link(campus,...points){
+    const p=points.map(point=>{
+      if(typeof point!=='string')return point;
+      const {x,z}=campusStops.find(s=>s.id===point);
+      return [x,z];
+    });
+    lines.push({campus,p,w:.8,c:8,foot:true,inset:.14});
+  }
+  // 学院路, the pedestrian gate and the tiled approach to 小广场.
+  link('wicket',[233.48,-391],[233.4,-355],[233.51,-298.8],[247.1,-298.8],[247.1,-303.23],'wicket',[258.13,-303.23],[258.13,-307.75]);
+  link('gatefive',[239.8,-307.75],'gatefive',[258.13,-307.75],[281,-307.75]);
+  link('high',[281,-307.75],[304.5,-307.75],[306.8,-307.75],'high');
+  link('international',[304.5,-307.75],'international',[304.5,-326.5]);
+  link('sports',[254.67,-307.75],[254.67,-373.95],'sports');
+  link('coaches',[265,-307.75],[265,-282],'coaches',[262,-276],[262,-225.1]);
+  link('west',[262,-225.1],'west',[265,-209.4],[265,-179.15],[270.3,-174.9],[275.4,-169.6]);
+  link('arcade',[275.4,-307.75],[275.4,-154.4],[275.4,-152.95],[274.17,-122.21],'arcade');
+  link('northgate',[239.8,-179.65],'northgate',[265,-179.15]);
+  link('southgate',[239.8,-129.7],'southgate',[274.47,-129.7]);
+
+  // Gate 1, the two teaching wings and the forecourt.
+  link('gate',[240,-154.4],[252.06,-154.39],[259.35,-153.9],'gate',[264.36,-154.46],[268.08,-154.48],[275.4,-152.95],[277.75,-152.45]);
+  link('courtyard',[277.75,-152.45],'courtyard',[307.65,-152.45]);
+  link('lower',[307.65,-152.45],'lower',[307.65,-114]);
+  link('upper',[307.65,-152.45],'upper',[307.65,-201.42]);
+  link('kick','kick','upper');
+  // The model encloses this courtyard. Do not cut through the classroom wall.
+  link('upperyard','upperyard',[312.1,-232.6],[312.1,-243.1],[306.28,-243.1],[306.28,-232.6],[300.45,-232.6],[300.45,-243.1],[301,-247.64],[311.55,-247.64],'upperyard');
+  link('loweryard',[307.65,-114],[307.65,-91.05],'loweryard');
+  link('admin',[307.65,-152.45],'admin',[337.25,-153.28],[340.65,-153.28]);
+  link('theatre',[337.25,-153.28],[337.25,-190],[339.2,-190],[339.2,-198.6],'theatre');
+  link('pool',[339.2,-198.6],[339.2,-267.45],[373.55,-267.45],[373.55,-208.02],'pool');
+  link('poolwing','poolwing',[373.55,-208.02]);
+  link('stand',[373.55,-225.5],[385.15,-225.5],[385.15,-247.5],'stand',[373.55,-247.5]);
+
+  // West arcade, dormitories and kindergarten court.
+  link('pitches','pitches',[263.5,-90],[274.17,-90]);
+  link('skylights','arcade',[274.17,-90],'skylights',[274.17,-53],[274.17,-26.72],[273.29,-23.92],[271.37,-21.12],[269.44,-18.32],[268.56,-15.52],[268.56,-14.56]);
+  link('dormpath',[268.56,-14.56],'dormpath',[320.96,-14.56],[320.96,-1.6]);
+  link('lightwell',[272.7,-14.56],[272.7,21.53],'lightwell',[291.89,21.53]);
+  link('kindergarten',[320.96,-1.6],[352,-1.6],[352,-9.4],[362.45,-9.4],'kindergarten',[362.45,-51.35],[346.5,-51.35],[346.5,-35.1],[362.45,-35.1]);
+  link('dorms',[320.96,-1.6],[320.96,21.97],[323.28,21.98],[325,24.89],[325,29.8],[318.25,33.99],[318.25,42.5],'dorms');
+  link('eastdorm','dorms','eastdorm');
+  link('garden','dorms','garden',[325,55.3],'eastdorm');
+  link('gardengate',[325,55.3],'gardengate',[325,71.4]);
+
+  // Courts and ramp to the field above the garage.
+  link('sideline',[304.5,-319.2],[336.96,-319.2],[336.96,-339.35],'sideline');
+  link('southcourts',[376.8,-339.35],'southcourts');
+  link('sports',[254.67,-373.95],[254.67,-400.5],[260.52,-399.03],[337.55,-399.03],[337.55,-396.8],[352.5,-396.8],[352.5,-410],[350.35,-410],[350.35,-426]);
+  link('track',[350.35,-426],[262.7,-426],'track');
+  link('bleachers','track',[262.7,-491.5],'bleachers');
+  link('field','bleachers',[305.5,-491.5],'field');
+  link('bend',[284.9,-426],'bend',[329.02,-414.5],[329.02,-426]);
+  link('jump',[350.35,-426],'jump');
+  link('volleyball',[352.5,-410],[367.2,-410],'volleyball');
+  link('courts','volleyball',[360.7,-414.4],[360.7,-425],[366,-425],[366,-476.1],[366,-485],'courts');
+  link('tents','tents',[366,-476.1]);
+  link('tennis','courts',[374,-485],[374,-565.2],'tennis');
+  link('garage',[239.8,-425.7],'garage',[250.5,-425.7]);
+  return lines;
+}

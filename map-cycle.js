@@ -1,3 +1,4 @@
+import {campusMapStart} from './campus-map-start.js';
 import {avenueLabel} from './luyi-crossings.js';
 import {villaName} from './villa-streets.js';
 import {mapBike} from './map-bike.js';
@@ -28,7 +29,10 @@ export function cycleControls($,world,lookup,t,follow){
     let name;
     const area=walkArea(walker.road);
     const stop=walker.road.verge===8&&avenueLabel(walker.x,walker.z);
-    if(stop)name=t(stop[1],stop[0]);
+    if(walker.road.campus||walker.road.i===409){
+      const site=campusMapStart(walker.x,walker.z);
+      name=site?t(site.en,site.zh):t('Clifford School','祈福英校');
+    }else if(stop)name=t(stop[1],stop[0]);
     else if(area)name=title?t(title[1],title[0]):t(area[1],area[0]);
     else if(garden&&title)name=t(title[1].replace(' Road gate',' gate'),title[0]);
     else if(garden==='绿怡南路')name=t('Palm walk','棕榈步道');

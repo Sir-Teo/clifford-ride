@@ -40,3 +40,34 @@ test('gatehouses, the upper walk and Gate 5 paving stay connected to their appro
     [262.15,-301.8,'gatefive']])
     assert.equal(campusMapStart(x,z)?.id,id,[x,z].join());
 });
+
+test('2D school walks retain every outdoor landing and stay off the driving graph',async()=>{
+  const {roadIndex,segmentDistance}=await import('../navigation.js');
+  const {mapBike}=await import('../map-bike.js');
+  const world=restoreMap(data),{nearRoad}=roadIndex(world.mapRoads);
+  const paths=world.mapRoads.filter(r=>r.campus);
+  for(const site of campusStops){
+    const {x,z,h}=mapBike(world,nearRoad,site);
+    assert.deepEqual([x,z,h],[site.x,site.z,site.h],site.id);
+    assert.ok(paths.some(r=>r.campus===site.id&&r.p.some(([a,b])=>a===x&&b===z)),site.id);
+  }
+  for(const r of paths){
+    assert.ok(r.foot&&!world.roads.includes(r));
+    for(const p of [r.p,r.p.slice().reverse()]){
+      const walker=mapBike(world,nearRoad,{x:p[0][0],z:p[0][1],h:0});
+      for(const [x,z] of p.slice(1)){
+        const dx=x-walker.x,dz=z-walker.z;
+        walker.step(Math.hypot(dx,dz)/1.8,1,0,Math.atan2(dx,-dz));
+        assert.ok(Math.hypot(x-walker.x,z-walker.z)<.001,r.campus);
+      }
+    }
+  }
+  // Both gates and the garage open onto Academy Road. The badminton
+  // court is a separate loop surrounded by the secondary block.
+  const meets=(a,b)=>a.p.some(([x,z])=>b.p.some((q,i)=>i&&segmentDistance(x,z,b.p[i-1],q)<.05));
+  const connected=new Set([world.roads[192]]);
+  for(const a of connected)for(const b of paths)if(!connected.has(b)&&
+    (meets(a,b)||meets(b,a)||a.i===192&&b.p.some(([x,z])=>a.p.some((q,i)=>
+      i&&segmentDistance(x,z,a.p[i-1],q)<a.w/2))))connected.add(b);
+  assert.deepEqual(paths.filter(r=>!connected.has(r)).map(r=>r.campus),['upperyard']);
+});

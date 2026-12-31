@@ -61,11 +61,14 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
   });
   // Batch two-point gate approaches by row and width. Keep the individual
   // walks in the navigation index for picking and directions.
-  const paths=[],gates=new Map();
+  const paths=[],gates=new Map(),campusWalk=new Path2D();
   const walks=mapRoads.slice(roads.length),trails=new Set([713,718]);
   for(const w of walks)if(w.cuiyi>=575&&w.cuiyi<=579&&!w.one)trails.add(w.cuiyi);
   for(const r of places.labelRoads.filter(r=>!trails.has(r.i)).concat(walks)){
-    if((r.luyi||r.cuiyi)&&r.one){
+    if(r.campus){
+      campusWalk.moveTo(...r.p[0]);
+      for(let i=1;i<r.p.length;i++)campusWalk.lineTo(...r.p[i]);
+    }else if((r.luyi||r.cuiyi)&&r.one){
       const key=(r.luyi||r.cuiyi)+':'+r.w;
       if(!gates.has(key))gates.set(key,{road:r,p:[]});
       gates.get(key).p.push(...r.p);
@@ -264,6 +267,10 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
         g.lineWidth=Math.max(1/s,r.w*.72);g.stroke(path);
       }
     }
+    // One fine stroke keeps the court markings and paving visible.
+    if(s>=1.6&&visible({l:232,r:397,t:-566,b:72})){
+      g.strokeStyle='#9a754c88';g.lineWidth=Math.max(1/s,.2);g.stroke(campusWalk);
+    }
     drawPlans(g,s,visible,true);
     if(gate)drawCrossing(g,s);
     g.restore();
@@ -333,8 +340,10 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     if(selected?.r){
       g.strokeStyle='#198672';g.lineWidth=Math.max(3/s,selected.r.w*.52);
       const r=selected.r;
-      if((r.luyi||r.cuiyi)&&r.one){
-        g.beginPath();g.moveTo(...r.p[0]);g.lineTo(...r.p[1]);g.stroke();
+      if(r.campus||(r.luyi||r.cuiyi)&&r.one){
+        g.beginPath();g.moveTo(...r.p[0]);
+        for(let i=1;i<r.p.length;i++)g.lineTo(...r.p[i]);
+        g.stroke();
       }else g.stroke(paths.find(a=>a.road===r).path);
     }
     g.restore();

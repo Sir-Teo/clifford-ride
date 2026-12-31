@@ -5,6 +5,7 @@ import {hujingCourts} from '../../hujing-courts.js';
 import {ridgeClear} from '../../ridge-court.js';
 import {strandEdge} from '../../ridge-garden.js';
 import {ridgePools,roundCourt} from '../../ridge-court-plan.js';
+import {campusWalks} from './campus-walks.mjs';
 import {kangyiAddresses} from './kangyi.mjs';
 import {entryRoof} from '../../qingyi-entry.js';
 // Bake only what the WebGL-free planner draws or queries. Run after grading
@@ -385,6 +386,7 @@ export function snapshot(){
     parkLink(.8,.5,pavement,'绿怡东路步道','Lüyi East footway');
   }
   walks.push(...luyiWalks(D),...cuiyiWalks(D,world.roads),...rowWays(D,world.roads));
+  if(D.academy)walks.push(...campusWalks());
   // Cross the kerbs but keep selectable starts on the paving.
   walks[1].p.unshift([237.84,697]);
   walks[1].inset=5.5;
