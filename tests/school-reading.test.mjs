@@ -62,6 +62,26 @@ for(const compact of [true,false]){
     visit(0,10);
     assert.equal(scene.children.length,1,'no side rooms retained outdoors');
   }));
+  test('The solid return hides the calligraphy suite until the east turn, compact='+compact,()=>run(compact,(scene,hall)=>{
+    const camera=new PerspectiveCamera(65,1,.05,60);
+    const art=()=>scene.getObjectByName(names('calligraphy').slice(0,2).join(' · '));
+    const look=(x,z)=>{
+      const eye=point(x,z);
+      hall.update(eye.x,eye.z,eye.y,0,0);
+      camera.position.copy(eye);camera.lookAt(point(20,-23.2));
+      hall.enclosed(camera);
+    };
+    look(14.7,hallMouth);
+    look(17,-6.1);
+    assert.ok(!art(),'no calligraphy build behind the robotics wall');
+    look(20,hallMouth);
+    const suite=art();
+    assert.ok(suite?.visible,'the open passage reveals the suite');
+    look(14.7,hallMouth);
+    assert.equal(suite.visible,false,'return hides the same suite on the way out');
+    look(20,-21);
+    assert.ok(art()===suite&&suite.visible,'reuse through the turn');
+  }));
   test('Oblique views through the two openings reveal the library and robot lab, compact='+compact,()=>run(compact,(scene,hall)=>{
     const camera=new PerspectiveCamera(44,1,.05,100);
     const main=scene.getObjectByName.bind(scene,'Upper Elementary · 高年级教学楼');

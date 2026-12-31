@@ -10,6 +10,11 @@ import {makeCalligraphy,calligraphyViews} from './school-calligraphy.js';
 import {readingHall,readingDoors,inReadingHall,hallMouth} from './school-reading-hall.js';
 
 const halfTurn=Math.PI/2;
+// The return beside robotics starts at x=18.46, z=−10.36. Even from
+// the window edge (z=−6), the ray from x=17 to the right jamb at
+// (21,−23.2) crosses that wall at x=18.01. Leave the clearance for
+// camera motion and use the same conservative cutoff for both passes.
+const artTurn=17;
 const spaces={
   stacks:[makeStacks,stackViews,5.4,10.56,3.56],
   computers:[makeComputers,computerViews,4.8,8.7,1.38],
@@ -90,7 +95,7 @@ export function readingWalk(X,y,Z,mount,release,place,body){
       if(!d.model){
         // Approach the first door, then the far end of this wing. A
         // diagonal view through the opening may request a room sooner.
-        if(!d.bounds(u,v)&&!(v< -4.5&&v> -10.36&&side>(d.art?13:Math.abs(d.x)>17?10:2.3)||
+        if(!d.bounds(u,v)&&!(v< -4.5&&v> -10.36&&side>(d.art?artTurn:Math.abs(d.x)>17?10:2.3)||
           d.art&&u>=18.46&&v< -9.5))continue;
       }else if(!d.bounds(u,v)&&(v>1.8||side< -3.6||!d.art&&v< -21.6||d.art&&u<9)){
         release(d.model);d.model=null;continue;
@@ -137,7 +142,7 @@ export function readingWalk(X,y,Z,mount,release,place,body){
       let show=d===here;
       if(!here&&seeHall&&v>d.z-.08&&view.intersectsBox(d.window)){
         const s=Math.sign(d.x);
-        if(s*u>2.38)show=!d.art||u>13.7;
+        if(s*u>2.38)show=!d.art||u>artTurn;
         else if(onAxis&&!d.art&&view.intersectsBox(mouths[s<0?0:1])){
           const span=Math.abs(d.x)-s*u,delta=(2.4-s*u)*(d.z-v);
           show=v+delta/(span-.91)<hallMouth+.91&&v+delta/(span+.91)>hallMouth-.91;
