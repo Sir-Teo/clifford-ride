@@ -206,21 +206,36 @@ function approach({ground,walls,box,buf},run){
     const u=mid+half*(k/2-1),d=stop+(end(u)-stop)*j/n;
     return pt(u,d,H??lift(u,d));
   };
+  const row=j=>[0,1,2,3,4].map(k=>top(k,j));
+  let prev=row(0);
   for(let j=0;j<n;j++){
+    const next=row(j+1);
     for(let k=0;k<4;k++){
       const tone=.346+Math.sin(j*37+k*142)*.024;
-      plain.quad(top(k,j),top(k,j+1),top(k+1,j+1),top(k+1,j),up,uv,[tone,tone-.037,tone-.078]);
+      plain.quad(prev[k],next[k],next[k+1],prev[k+1],up,uv,[tone,tone-.037,tone-.078]);
     }
-    wall(top(0,j+1),top(0,j),top(0,j,-.108),top(0,j+1,-.108),[.302,.272,.231]);
-    wall(top(4,j),top(4,j+1),top(4,j+1,-.108),top(4,j,-.108),[.302,.272,.231]);
+    wall(next[0],prev[0],top(0,j,-.108),top(0,j+1,-.108),[.302,.272,.231]);
+    wall(prev[4],next[4],top(4,j+1,-.108),top(4,j,-.108),[.302,.272,.231]);
+    prev=next;
   }
   if(run===upper){
-    const count=6,start=ground(...p(mid,stop))+.191;
+    const count=6,start=ground(...p(mid,stop))+.191,pitch=stop/count;
+    const l=mid-half,r=mid+half,stone=[.418,.332,.22],dark=[.08,.072,.062];
+    const at=(u,d,y)=>{const [x,z]=p(u,d);return [x,y,z]};
+    // The front view shows a grey lip and a vertical joint below it.
+    // Only the exposed risers and two cheeks need faces below the treads.
+    let last=start-.531;
     for(let j=0;j<count;j++){
       const h=start+(base-.031-start)*(j+1)/count,d=stop*(count-j)/count;
-      block(mid,start-.531,d/2-.02,half*2,h-start+.531,d+.04,'#ad9c81');
-      block(mid,h-.027,d-.131,half*2+.022,.027,.285,'#d1c0a7');
-      block(mid,h-.047,d+.006,half*2,.018,.009,'#5a4b39');
+      const back=j===count-1?-.04:d-pitch,H=h-.027;
+      block(mid,H,(d+back)/2,half*2+.022,.027,d-back,'#d1c0a7');
+      wall(at(r,d,H),at(l,d,H),at(l,d,last),at(r,d,last),stone);
+      for(const [u,a,b] of [[r,back,d],[l,d,back]])
+        wall(at(u,a,H),at(u,b,H),at(u,b,start-.531),at(u,a,start-.531),stone);
+      wall(at(r,d+.006,h),at(l,d+.006,h),at(l,d+.006,H-.017),at(r,d+.006,H-.017),dark);
+      wall(at(mid+.008,d+.004,H),at(mid-.008,d+.004,H),
+        at(mid-.008,d+.004,last),at(mid+.008,d+.004,last),dark);
+      last=h;
     }
     walls.push([...p(mid-half,stop),...p(mid+half,stop)]);
     return;

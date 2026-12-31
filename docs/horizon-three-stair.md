@@ -1,0 +1,7 @@
+# 天湖居 3座 · Arcade stair
+
+[Face the stair from the brick walk](../index.html#survey/1257.05/351.14/101/-8/64/1.74). The 2 May 2017 [close view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800121705021658488199B&from=PC) shows a dark lip above a pale riser with a vertical joint. [Behind the foliage](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021658488199B&from=PC) the steps are obscured. The [view from the south](https://mapsv0.bdimg.com/?qt=pdata&pos=2_3&z=4&sid=09004800121705021658508019B&from=PC) helps distinguish this route to the stone piers from the sloping concrete path.
+
+The six rises still fit the [existing arcade height](horizon-three.md#fit-and-estimates). Their count, the repeated dark edge and centred joints are estimates. Each tread now spans the full pitch. The previous 285 mm treads left about 30 mm of the supporting blocks visible behind each one. The [model](../horizon-three.js) keeps only the exposed riser and side faces beneath them. The stair foot remains the limit of the upper walk. The other path still ends before the closed opening.
+
+The garden build uses 3,418 triangles instead of 3,502. Sharing adjacent paving rows reduces terrain samples from 1,261 to 701 without changing path heights or collision. The source grows by 311 bytes at gzip level 9, with no new materials. The [stair test](../tests/horizon-three-stair.test.mjs) checks the pitch, joint fit and geometry cost alongside the [site tests](../tests/horizon-three.test.mjs).
