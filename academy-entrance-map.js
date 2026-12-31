@@ -1,8 +1,7 @@
 // Gate 1 and the Administration forecourt. See docs/forecourt-film.md.
-import {walkAxis,gateLanding,schoolGatehouses,piers,mast,entryPalms} from './academy-entrance-plan.js';
+import {walkAxis,gateLanding,schoolGatehouses,piers,mast,entryPalms,X,Z,galleryPair,tileEdge} from './academy-entrance-plan.js';
 
-const X=307.65,Z=-152.45;
-let stone,turf,columns,rings,tiles,palms;
+let stone,turf,columns,rings,tiles,palms,galleries,posts;
 function prepare(){
   stone=new Path2D();
   turf=new Path2D();
@@ -53,6 +52,16 @@ export function drawEntrance(g,s){
   g.fillStyle='#b37262';g.fillRect(mast.x-1.8,mast.z-2.35,3.25,4.7);
   if(s<1.5)return;
   if(!tiles){
+    galleries=new Path2D();posts=new Path2D();
+    for(const side of [-1,1])for(const south of [false,true]){
+      galleries.moveTo(...tileEdge(side,-.125,-.41,south));
+      for(let i=0;i<=7;i++)galleries.lineTo(...tileEdge(side,i,-.41,south));
+      for(let i=7;i>=0;i--)galleries.lineTo(...tileEdge(side,i,3.11,south));
+      galleries.lineTo(...tileEdge(side,-.125,3.11,south));galleries.closePath();
+      for(let i=0;i<7;i++)for(const [x,z] of galleryPair(side,i,south)){
+        posts.moveTo(x+.235,z);posts.arc(x,z,.235,0,2*Math.PI);
+      }
+    }
     palms=new Path2D();
     for(const [x,z] of entryPalms){
       palms.moveTo(x+1.2,z);palms.arc(x,z,1.2,0,2*Math.PI);
@@ -70,6 +79,8 @@ export function drawEntrance(g,s){
       }
     }
   }
+  g.fillStyle='#cfb695';g.fill(galleries);
+  g.fillStyle='#625c52';g.fill(posts);
   g.fillStyle='#cb967b';g.fill(tiles);
   g.lineWidth=.26;g.strokeStyle='#c79679';g.stroke(rings);
   g.lineWidth=.16;g.strokeStyle='#7f995f';g.stroke(turf);

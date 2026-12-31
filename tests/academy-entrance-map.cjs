@@ -9,7 +9,8 @@ const assert=require('node:assert/strict');
     const page=await b.newPage();
     const plan='data:text/javascript;base64,'+readFileSync(require.resolve('../academy-entrance-plan.js'),'base64');
     const src=readFileSync(require.resolve('../academy-entrance-map.js'),'utf8').replace('./academy-entrance-plan.js',plan);
-    const result=await page.evaluate(async src=>{
+    const result=await page.evaluate(async ([src,plan])=>{
+      const {galleryPair}=await import(plan);
       const {drawEntrance}=await import(src);
       const g=document.createElement('canvas').getContext('2d');
       const fills=[];
@@ -30,8 +31,20 @@ const assert=require('node:assert/strict');
       for(let z=-306;z<-174;z++)if(!inside(stone,275.3,z))throw Error('Gap on the bus walk');
       const simple=fills.length;
       drawEntrance(g,5);
+      const [walk,piers]=fills.slice(simple+3);
+      for(const side of [-1,1])for(const south of [false,true]){
+        for(let i=0;i<7;i++){
+          const [a,b]=galleryPair(side,i,south);
+          for(const p of [a,b])assertPoint(p);
+          function assertPoint(p){
+            if(!inside(piers,...p)||!inside(walk,...p))throw Error('Missing gallery column '+p);
+          }
+          const x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;
+          if(!inside(walk,x,z)||inside(piers,x,z))throw Error('Blocked gallery '+x+','+z);
+        }
+      }
       return [simple,fills.length-simple,stone===fills[simple]];
-    },'data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
-    assert.deepEqual(result,[3,5,true]);
+    },['data:text/javascript;base64,'+Buffer.from(src).toString('base64'),plan]);
+    assert.deepEqual(result,[3,7,true]);
   }finally{await b.close()}
 })();

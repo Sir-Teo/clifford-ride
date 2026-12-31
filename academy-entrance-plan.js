@@ -7,3 +7,19 @@ export const piers=[4.08,8.14,12.19,15.31,16.31,18.73];
 export const mast={x:267.97,z:-153.49,top:9.73};
 export const entryPalms=[[268.21,-157.72,3.72],[267.91,-161.66,4.39],[268.18,-165.78,4.31],
     [268.17,-149.51,3.88],[267.82,-146.02,4.35],[268.11,-143.46,4.12]];
+
+// The Lower Elementary front is closer to the lawn. Its two walks
+// return into the side bays, leaving the middle approach at grade.
+export const X=307.65,Z=-152.45,hi=1.205;
+const lo=(s,south)=>south?.44:s<0?.4:.422;
+export const endX=south=>south?7.26:7.92;
+export const start=south=>south?19.55:21.14;
+export const angle=(s,i,south)=>lo(s,south)+(hi-lo(s,south))*i/6;
+export const position=(s,i,d,south)=>{
+  const a=angle(s,i,south);
+  return [X+s*(23.81+d)*Math.cos(a),Z+(south?20.96+d:-23.42-d)*Math.sin(a)];
+};
+export const galleryPair=(s,i,south)=>[0,2.7].map(d=>position(s,i,d,south));
+
+export const tileEdge=(s,i,d,south)=>i===7?[X+s*endX(south),Z+(south?1:-1)*(start(south)+(d+.41)*1.125)]
+  :position(s,i,d,south);

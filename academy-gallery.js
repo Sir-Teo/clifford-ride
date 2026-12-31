@@ -1,18 +1,8 @@
 import {clippedHedge} from './street-hedge.js';
 import {hydrant} from './lakeview-verges.js';
 
-// The Lower Elementary front is closer to the lawn. Its two walks
-// return into the side bays, leaving the middle approach at grade.
-const X=307.65,Z=-152.45,hi=1.205;
-const lo=(s,south)=>south?.44:s<0?.4:.422;
-const endX=south=>south?7.26:7.92;
-const start=south=>south?19.55:21.14;
-const angle=(s,i,south)=>lo(s,south)+(hi-lo(s,south))*i/6;
-const position=(s,i,d,south)=>{
-  const a=angle(s,i,south);
-  return [X+s*(23.81+d)*Math.cos(a),Z+(south?20.96+d:-23.42-d)*Math.sin(a)];
-};
-export const galleryPair=(s,i,south)=>[0,2.7].map(d=>position(s,i,d,south));
+import {X,Z,hi,endX,start,angle,position,galleryPair,tileEdge} from './academy-entrance-plan.js';
+export {galleryPair};
 
 // Smooth the step over a single stride. On the last metre, join the
 // elliptical run to the same 36 tile courses that cross the porch.
@@ -47,8 +37,7 @@ export function galleryTiles(W,s,south){
   }
   sections.push(6,7);
   const point=(i,d)=>{
-    const [x,z]=i===7?[X+s*endX(south),Z+(south?1:-1)*(start(south)+(d+.41)*1.125)]
-      :position(s,i,d,south);
+    const [x,z]=tileEdge(s,i,d,south);
     return [x,W.ground(x,z)+.224,z];
   };
   const light=(i,j)=>{
