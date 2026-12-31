@@ -31,3 +31,9 @@ The 2019, 2022 and 2025 tiles above show the pale widening next to the roof. The
 The roof uses the same map drawing as the tiled bus shelters. The new path, roof and terrace add 196 gzip bytes to the map data. In 3D, nine shared rows cut the paving from 160 to 54 vertices with the same 80 triangles and light sampling positions. Both paving borders face up and the ceiling faces down.
 
 The [round trip](../tests/estate-east-pavilion.cjs) starts at the bend north of the entrance. Chromium and mobile WebKit covered 38.86 m with a maximum height change of 9.4 mm per step. The [landing checks](../tests/lake-links.cjs) verify the label inside the pavilion and back on the path.
+
+## Eaves and columns
+
+[Look down the terrace](../index.html#survey/556/700.8/296/-13/62/4.5) and follow the pale band below the tiles around the corners. The 2017, 2019, 2022 and 2025 tiles above show pale surfaces around the roof. They cannot separate the edge of the roof from the paving in every view. The 62 mm painted strip, flared capitals and bevels on the column bases are interpretations.
+
+The eight sides now meet at mitred corners. Each column runs from below the sloping paving to the underside of the roof, with no internal caps at the seven joins. Together these changes remove 416 triangles and 1,312 vertices in either quality setting. They add 379 bytes to the gzipped source module, with no new materials or textures. The [geometry checks](../tests/lake-lookout.test.mjs) compare joint positions and face directions in both settings.

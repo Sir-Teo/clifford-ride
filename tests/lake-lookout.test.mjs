@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import {Vector3} from '../lib/three.module.min.js';
-import {lookoutPoint,lookoutFloor,lakeLookout} from '../lake-lookout.js';
+import {lookoutPoint,lookoutFloor,lakeLookout,roofRadius} from '../lake-lookout.js';
 import {seg} from '../navigation.js';
 import map from '../data/map.json' with {type:'json'};
 import data from '../data/world.json' with {type:'json'};
@@ -52,13 +52,35 @@ for(const compact of [true,false])test((compact?'compact':'full')+' retains the 
   assert.equal(flags.nv,1+9*6);
   assert.equal(flags.ni,8*5*6);
   // Back faces reverse the lighting even when both sides are drawn.
-  for(const batch of [flags,cells.lakeStone]){
+  for(const batch of [flags,cells.lakeStone,cells.lakeIvory]){
     const at=i=>new Vector3().fromArray(batch.P,3*batch.I[i]);
     for(let i=0;i<batch.ni;i+=3){
       const a=at(i),b=at(i+1),c=at(i+2);
       const n=new Vector3().fromArray(batch.N,4*batch.I[i]);
       assert.ok(b.sub(a).cross(c.sub(a)).dot(n)>0,'winding at '+a.toArray());
     }
+  }
+  // At every radial joint the top of one band touches the next.
+  const rings=columns.map(()=>new Map()),lip=new Map();
+  const eave=lookoutFloor(550.2,697.8)+3.12;
+  for(const {P,nv} of [cells.lakeStone,cells.lakeIvory]){
+    for(let i=0;i<nv;i++){
+      const [x,y,z]=P.subarray(3*i,3*i+3);
+      const key=[x,y,z].join();
+      if(Math.abs(Math.hypot(x-550.2,z-697.8)-roofRadius)<.001&&
+         (Math.abs(y-eave-.04)<.001||Math.abs(y-eave-.102)<.001)){
+        lip.set(key,(lip.get(key)||0)+1);
+      }
+      const j=columns.findIndex(([u,v])=>Math.hypot(x-u,z-v)<.321);
+      if(j<0||y>eave+.091||Math.abs(y-lookoutFloor(x,z)-.012)<.001)continue;
+      rings[j].set(key,(rings[j].get(key)||0)+1);
+    }
+  }
+  assert.equal(lip.size,16);
+  for(const count of lip.values())assert.equal(count,4,'two bays meet above and below the seam');
+  for(const ring of rings){
+    assert.equal(ring.size,9*8);
+    assert.equal([...ring.values()].filter(n=>n===2).length,7*8);
   }
   assert.equal(flags.C[3],1203);
   let peak=0;

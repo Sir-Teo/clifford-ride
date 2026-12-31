@@ -114,16 +114,37 @@ function shelter(site,lamps){
   };
   const skin=buf('plain',X,Z),uv=[[0,0],[1,0],[1,1],[0,1]];
   const tile=['#b05136','#b95739','#c26242','#ab4b32'].map(lin);
+  const ivory=buf('white',X,Z),plaster=lin(cream),sand=lin(base);
+  // The foot is set into the paving and the head meets the soffit.
+  // Join matching rings without closing each piece inside the shaft.
+  function column(x,y,z){
+    let a=y-.02,r=.32;
+    function band(b,h,R,col){
+      const slope=(r-R)/(h-a),k=1/Math.hypot(1,slope),start=b.nv;
+      for(let j=0;j<8;j++){
+        const u=Math.cos(j*step),v=Math.sin(j*step);
+        b.v(x+r*u,a,z+r*v,k*u,k*slope,k*v,0,0,...col);
+        b.v(x+R*u,h,z+R*v,k*u,k*slope,k*v,0,1,...col);
+        const m=start+2*j,n=j===7?start:m+2;
+        b.tri(m,m+1,n+1,m,n+1,n);
+      }
+      a=h;r=R;
+    }
+    band(skin,y+.11,.32,sand);
+    band(skin,y+.16,.28,sand);
+    band(ivory,y+.39,.186,plaster);
+    band(ivory,eave-.41,.151,plaster);
+    band(ivory,eave-.38,.203,plaster);
+    band(skin,eave-.17,.301,sand);
+    band(ivory,eave-.13,.32,plaster);
+    band(ivory,eave+.09,.32,plaster);
+  }
   const courses=compact?5:10;
   const height=r=>.22+1.67*(1-r/roofRadius)**1.48;
   for(let i=0;i<8;i++){
     const {x,z}=point(i,2.74),y=lookoutFloor(x,z);
     solid(x,z,.49,.49,turn);
-    cyl('plain',x,y-.02,z,.32,.17,base,8);
-    cyl('white',x,y+.15,z,.28,.24,cream,8,.21);
-    cyl('white',x,y+.39,z,.186,eave-.77-y,cream,12,.151);
-    cyl('plain',x,eave-.38,z,.203,.21,base,8,.301);
-    cyl('white',x,eave-.17,z,.32,.2,cream,8);
+    column(x,y,z);
     for(const dir of [-1,1])
       beam('plain',point(i,2.74,-.73),point(i+dir*.32,2.56,-.1),.115,.144,wood);
     beam('plain',point(i,2.74),point(i+1,2.74),.34,.256,wood);
@@ -132,10 +153,15 @@ function shelter(site,lamps){
     cyl('metal',lamp.x,lamp.y-.025,lamp.z,.132,.051,'#73583d',12);
     cyl(site.mats?.lakeDownlight?'lakeDownlight':'white',lamp.x,lamp.y-.044,lamp.z,.11,.023,'#ffecd3',12);
     beam('plain',point(i,.16),point(i,3.52),.123,.16,wood);
-    beam('plain',point(i,3.58,.131),point(i+1,3.58,.131),.117,.183,'#823e2a');
     const a=(i+1)*step-turn,nx=Math.cos(a),nz=Math.sin(a);
-    skin.quad(point(i,.08,.09).toArray(),point(i,3.58,.09).toArray(),
-      point(i+1,3.58,.09).toArray(),point(i+1,.08,.09).toArray(),[0,-1,0],uv,lin('#ae7953'));
+    // Mitre the fascia at each hip. The last strip meets the tile lip.
+    const strip=(r,h,R,H,n,col)=>skin.quad(point(i,r,h).toArray(),point(i,R,H).toArray(),
+      point(i+1,R,H).toArray(),point(i+1,r,h).toArray(),n,uv,lin(col));
+    strip(.08,.09,3.52,.09,[0,-1,0],'#ae7953');
+    strip(3.52,.09,3.52,.04,[-nx,0,-nz],'#823e2a');
+    strip(3.52,.04,roofRadius,.04,[0,-1,0],'#823e2a');
+    strip(roofRadius,.04,roofRadius,.102,[nx,0,nz],'#f0cb91');
+    strip(roofRadius,.102,roofRadius,height(roofRadius)-.042,[nx,0,nz],'#823e2a');
     for(let j=0;j<courses;j++){
       const r=.21+(roofRadius-.21)*j/courses,R=.21+(roofRadius-.21)*(j+1)/courses;
       const f=(height(r)-height(R))/((R-r)*Math.cos(step/2)),k=1/Math.hypot(f,1);
