@@ -29,3 +29,11 @@ The leaf tips now end in a single triangle. The compact renderer also uses fewer
 [Face the railing](../index.html#survey/-201.9/-285.7/161/-6/62/1.52). The garden photograph shows dark vertical bars and a narrow patterned band near the top. The spacing, collars and diamond shapes remain estimates. Two intersecting strips now form each upright and collar. The existing double-sided metal material shows each diamond from both the lawn and patio with one face. The four spans retain 60 bars, 56 collars and 28 diamonds. The stone base, railing collision and walk are unchanged.
 
 At this camera, submitted triangles dropped from 4,554,695 to 4,551,697 in full Chromium and from 467,562 to 466,564 in compact WebKit. Draw calls held at 923 and 293 respectively. These are single-frame counts including shadow passes.
+
+## Lamp collar and bedding joints
+
+[Look down at the light](../index.html#survey/-206.35/-286.95/115/-28/39/1.45). The [garden photograph](https://pic1.ajkimg.com/m/c4734d64769747bca6d68def6274c431/1200x900.jpg) shows a narrow projecting collar above the dark ribs and a smooth domed cap. The collar's 224 mm diameter and 23 mm height are estimates. The [other gallery view](https://pic1.ajkimg.com/m/02ff567df36da9e29ec6b45b3c97f17f/1200x900.jpg) shows irregular flags with visible joints. The joint texture now continues across the pad. Sharing the bedding corners reduces that layer from 240 vertices to 78 without changing the slope or walking height.
+
+The cap and collar use 182 triangles, down from 396 for the previous sphere. The minified, gzipped module grew by 131 bytes. Both browsers completed the 17.27 m walk to the pad and back and the 75.72 m play tower route with no WebGL errors. The maximum steps were 2.85 cm and 6.01 cm respectively.
+
+At the close view, keeping the neighbouring playground build fixed, Chromium drew 62,320 triangles in 59 calls and mobile WebKit drew 46,182 in 39 calls. Each saved 214 triangles with unchanged draw counts.

@@ -9,9 +9,9 @@ W.setData(data);
 W.prepRoads();
 const estate=W.pts(data.estate[0]),district=W.pts(data.zones[6][3]);
 const roofs=[409,419,422,424].map(i=>W.pts(data.buildings[i][4]));
-const mesh={},props=[],solids=[];
+const mesh={},props=[],solids=[],domes=[];
 const note=(...a)=>props.push(a);
-const site={...W,buf:m=>mesh[m]??=new W.Buf(),solid:(...a)=>solids.push(a),box:note,cyl:note,ball:note};
+const site={...W,buf:m=>mesh[m]??=new W.Buf(),solid:(...a)=>solids.push(a),box:note,cyl:note,at:(...p)=>p,put:(...p)=>domes.push(p)};
 gardenBed({...site,D:{...W.D,avenuePalms:undefined}});
 assert.equal(solids.length+props.length,0);
 gardenBed(site);
@@ -36,13 +36,29 @@ test('the lamp, fence, planting and flagstones lie in the lawn between 六街 an
   assert.ok(rings.every((p,i)=>!i||p[2]>rings[i-1][2]));
 });
 
+test('the garden lamp dome meets the tapered collar above the last rib',()=>{
+  const [m,dome,[x,y,z,,,,scale],,trim]=domes[0];
+  assert.equal(m,'metal');
+  assert.ok(trim);
+  const rim=props.find(p=>p[4]===.112);
+  assert.deepEqual([x,z],marker);
+  assert.ok(Math.abs(rim[2]+rim[5]-y)<1e-6);
+  assert.ok(rim[2]<props.filter(p=>p[4]===.104).at(-1)[2]+.018);
+  dome.computeBoundingBox();
+  const {min,max}=dome.boundingBox;
+  assert.ok(Math.abs(min.y)<1e-6&&max.x<=rim[8]);
+  assert.ok(Math.abs(y+max.y*scale[1]-W.ground(x,z)-.468)<.001);
+  assert.equal(dome.index.count/3,126);
+});
+
 test('the pad has narrow joints and no unsupported seams on the slope',()=>{
   const m=mesh.pave;
-  assert.ok(m.nv>4*60);
+  const bedding=6*13;
+  assert.equal(new Set(m.I.slice(0,360)).size,bedding);
   for(let i=0;i<m.nv;i++){
     const [x,y,z]=m.P.subarray(3*i,3*i+3),h=y-W.ground(x,z);
-    assert.ok(Math.abs(h-(i<240?.033:.041))<.00001);
-    if(i>=240)assert.equal(gardenPlayLift(x,z),.041);
+    assert.ok(Math.abs(h-(i<bedding?.033:.041))<.00001);
+    if(i>=bedding)assert.equal(gardenPlayLift(x,z),.041);
   }
   for(let j=0;j<m.ni;j+=3){
     const [a,b,c]=m.I.subarray(j,j+3);

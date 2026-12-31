@@ -1,5 +1,7 @@
 // The garden behind 六街2栋. See docs/qingyi-garden-bed.md for
 // the view east from the stone paving and the limits of the fit.
+import {SphereGeometry} from './lib/three.module.min.js';
+
 const path=[-209.84,-205.48,-289.13,-287.54];
 const up=[0,1,0],uv=[[0,0],[0,1],[1,1],[1,0]];
 const tree=[-199.02,-288.56];
@@ -36,9 +38,14 @@ function stones({ground,buf,lin,rng}){
   }));
   // Fit the bedding locally. One flat sheet pokes above the stone
   // faces where this part of the garden changes slope.
-  for(let i=0;i<12;i++)for(let j=0;j<5;j++){
-    const cell=[points[j][i],points[j+1][i],points[j+1][i+1],points[j][i+1]];
-    m.quad(...cell.map(([a,b])=>height(a,b,.033)),up,uv,grout);
+  // Each bedding corner belongs to up to four flags. Keep one UV
+  // across the pad so the texture no longer restarts in every joint.
+  const base=m.nv;
+  for(const row of points)for(const [u,v] of row)
+    m.v(...height(u,v,.033),...up,u*.52,v*.52,...grout);
+  for(let j=0;j<5;j++)for(let i=0;i<12;i++){
+    const k=base+j*13+i;
+    m.tri(k,k+13,k+14,k,k+14,k+1);
   }
   function flag(poly){
     const [a,b]=poly.reduce(([s,t],[u,v])=>[s+u/poly.length,t+v/poly.length],[0,0]);
@@ -57,12 +64,16 @@ function stones({ground,buf,lin,rng}){
   }
 }
 
-function lamp({cyl,ball,ground,solid}){
+function lamp({cyl,put,at,ground,solid}){
   const [x,z]=marker,y=ground(x,z),dark='#282b29';
   cyl('metal',x,y-.036,z,.064,.166,dark,12);
   cyl('metal',x,y+.097,z,.086,.283,'#454641',14);
   for(let j=0;j<9;j++)cyl('metal',x,y+.106+j*.031,z,.104,.018,dark,14,.101);
-  ball('metal',x,y+.377,z,.099,dark,.92);
+  // The photograph shows a projecting collar below the dark dome.
+  // Its skirt meets the last rib. The buried lower hemisphere is omitted.
+  cyl('metal',x,y+.36,z,.112,.023,'#494a45',14,.101);
+  put('metal',new SphereGeometry(.099,14,5,0,2*Math.PI,0,Math.PI/2),
+    at(x,y+.383,z,0,0,0,[1,.86,1]),dark,true);
   solid(x,z,.189,.189);
 }
 
