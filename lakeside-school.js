@@ -20,20 +20,47 @@ function facade(W,[x,z],[X,Z]){
   }
   return {w,box,face,P,yaw};
 }
-function lights(f,u,y,w,h,id,cage=false){
-  const {box,face}=f,cols=cage?3:Math.round(w/.88);
+function lights(f,u,y,w,h,id){
+  const {box,face}=f,cols=Math.round(w/.88);
   face(u,y-.067,.024,w+.145,h+.147,ink);
   face(u,y,.051,w,h,id%3?'#6996a0':'#577e86',id);
   face(u,y+h*.69,.074,w,.067,white);
   for(let i=0;i<=cols;i++)face(u+w*(i/cols-.5),y,.08,.063,h,white);
-  box(u,y-.145,.127,w+.256,.125,.31,cage?sky:grey);
-  if(!cage)return;
-  // Projecting blue surrounds, opening lights and the protective grilles.
-  box(u,y+h,.18,w+.31,.126,.44,sky);
-  for(const s of [-1,1])box(u+s*(w/2+.097),y-.138,.157,.149,h+.178,.39,sky);
-  for(let i=0;i<=7;i++)face(u+w*(i/7-.5),y,.371,.029,h,white);
-  box(u,y+.615,.352,w+.12,.047,.05,white);
-  for(let i=0;i<4;i++)face(u-.61+.38*i,y+.026,.13,.19,.27,[lemon,rose,sky,lemon][(i+id)%4]);
+  box(u,y-.145,.127,w+.256,.125,.31,grey);
+}
+// Both projecting rooms face west. The history photo shows short guards
+// and two white side lights swinging out above them (docs/lakeside-facade.md).
+function blueBay(W,{face,P},u,y,id){
+  const h=2.21,r=.905,bar=.815,depth=.4;
+  const [x,,z]=P(u,y,0),b=W.buf('plain',x,z);
+  const p=(a,t,v)=>P(u+a,y+t,v);
+  // Four-sided hollow surround, without embedded backs or overlapping ends.
+  for(const s of [-1,1]){
+    face(u+s*(r+.075),y,depth,.15,h,sky);
+    face(u,y+(s<0?-.15:h),depth,2*r+.3,.15,sky);
+    for(const outer of [false,true]){
+      const e=outer?.15:0,a=s*(r+e),lo=-e,hi=h+e,t=s<0?lo:hi;
+      const n=outer?s:-s,c=W.lin(sky),v=n>0?depth:0,V=depth-v;
+      b.quad(p(a,lo,v),p(a,lo,V),p(a,hi,V),p(a,hi,v),[0,0,n],uv,c);
+      b.quad(p(-r-e,t,V),p(-r-e,t,v),p(r+e,t,v),p(r+e,t,V),[0,n,0],uv,c);
+    }
+  }
+  face(u,y,.051,2*r,h,'#577e86',id);
+  face(u,y+bar,.351,2*r,.054,white);
+  for(let i=1;i<13;i++)face(u+r*(i/6.5-1),y,.346,.028,bar,white);
+  for(let i=0;i<4;i++)face(u-.61+.38*i,y+.14,.13,.19,.27,[lemon,rose,sky,lemon][(i+id)%4]);
+  for(const s of [-1,1]){
+    face(u+s*.344,y,.08,.056,h,white);
+    // Narrow upper casements hinge at the jambs. Reuse the double-sided
+    // plaster batch for the four strips around each clear opening.
+    const edge=(a,t)=>p(s*(r-a*.47),t,.38+a*.31);
+    const length=Math.hypot(.47,.31);
+    const strip=(a,t,A,T)=>b.quad(edge(a,t),edge(A,t),edge(A,T),edge(a,T),
+      [.47*s/length,0,-.31/length],uv,W.lin(white));
+    strip(0,.87,.08,h);
+    strip(.92,.87,1,h);
+    for(const t of [.87,h-.05])strip(.08,t,.92,t+.05);
+  }
 }
 function entrance(W,f){
   const {w,face,box,P,yaw}=f,u=w/2;
@@ -127,7 +154,7 @@ function wall(W,j){
       }
       for(let a=0;a<n;a++){
         const u=(a+.5)*w/n,id=wallSeed(22016+j,k,a);
-        const h=end&&k?2.21:2.37;
+        const h=2.37;
         if(track&&a>1&&a<11){
           // Yellow returns framing the windows behind the sports day line-up.
           const span=w/n-.32;
@@ -138,7 +165,8 @@ function wall(W,j){
           for(let l=0;l<12;l++)face(u+(l-5.5)*(w/n-.7)/12,y+.74,.16,.032,.791,white);
           box(u,y+1.49,.174,w/n-.615,.063,.056,white,'metal');
         }
-        lights(f,u,y+.74,end&&k?1.81:w/n-.66,h,id,!!(end&&k));
+        if(end&&k)blueBay(W,f,u,y+.74,id);
+        else lights(f,u,y+.74,w/n-.66,h,id);
         if(!end&&court&&a%3===0)box(u-w/(2*n)+.082,y,.094,.16,3.45,.21,lemon);
       }
     }
