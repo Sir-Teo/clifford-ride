@@ -208,7 +208,7 @@ test('eight lanes on a 400 m oval surround six netted goal frames',()=>{
   }
 });
 
-test('both sides of the court tape follow the mesh across the middle of all three nets',()=>{
+test('single sheets of court tape follow the mesh across the middle of all three nets',()=>{
   const courts=schoolSportsPlan(W.D).courts.filter(q=>q.kind!=='basketball');
   assert.equal(courts.length,3);
   for(const {kind,x,z,w,d} of courts){
@@ -227,11 +227,11 @@ test('both sides of the court tape follow the mesh across the middle of all thre
       assert.ok(Number.isInteger(uv[1][0]*8));
       const same=(p,q)=>p.every((v,i)=>v===q[i]);
       const tape=stand.filter(([m,p,q,r,t])=>m==='white'&&(same(t,a)&&same(r,b)||same(p,a)&&same(q,b)));
-      assert.equal(tape.length,2);
+      assert.equal(tape.length,1);
       const [,u,v]=tape[0];
       const height=t=>deck+(tennis?.915+.155*t*t:2.4+.03*t*t);
       assert.ok(Math.abs(u[1]-height(j/2-1))<1e-6&&Math.abs(v[1]-height((j-1)/2))<1e-6);
-      assert.equal(tape[0][5][2-axis],-tape[1][5][2-axis]);
+      assert.equal(Math.abs(tape[0][5][2-axis]),1);
     }
   }
 });
@@ -308,9 +308,9 @@ test('one east-facing 9 by 5 display and six mast arrays share a night material'
     });
     assert.ok(aim[0]<aim[1]);
     const heads=stand.filter(([,a])=>Math.abs(a[0]-x)<1&&Math.abs(a[2]-z)<2&&a[1]>y+23);
-    assert.equal(heads.length,90);
+    assert.equal(heads.length,80);
     const shell=heads.filter(([m])=>m==='metal');
-    assert.equal(shell.length,70);
+    assert.equal(shell.length,60);
     for(const [,a,b,c,d] of shell)assert.ok(trimPanel(a,b,c,d));
   }
   assert.equal(night.length,1);assert.equal(night[0][0],mats.schoolFlood);
@@ -411,9 +411,24 @@ test('the 08:39 pair has an open trestle opposite a single bent post, with both 
       const panels=nets.filter(([,a])=>close(a[1],y+3.05)&&
         close(Math.hypot(a[0]-x,a[2]-ring),.225));
       assert.equal(panels.length,12);
-      for(const [,,,c] of panels){
-        assert.ok(close(c[1],y+2.67));
-        assert.ok(close(Math.hypot(c[0]-x,c[2]-ring),.123));
+      for(const [,,,c,d] of panels){
+        assert.ok(close(c[1],y+(half?2.89:2.67)));
+        assert.ok(close(Math.hypot(c[0]-x,c[2]-ring),half?.151:.123));
+        if(half){
+          const lower=nets.find(([,a,b])=>a.every((u,i)=>close(u,d[i]))&&b.every((u,i)=>close(u,c[i])));
+          assert.ok(lower&&close(lower[3][1],y+2.67));
+          assert.ok(close(Math.hypot(lower[3][0]-x,lower[3][2]-ring),.123));
+          assert.ok(lower[7][0]>lower[7][1]*4);
+        }
+      }
+      if(half)assert.ok(stand.some(([m,a,b])=>m==='metal'&&close(a[2],line)&&
+        close(b[2],line)&&close(a[1],y+2.565)&&close(b[1],y+3.035)));
+      if(east||half){
+        const tube=stand.filter(([m,a])=>m==='metal'&&close(a[1],y-.01)&&
+          close(Math.hypot(a[0]-x,a[2]-post),east?.087:.106));
+        const paired=east&&Math.abs(x-370.225)<.1&&Math.abs(line+462.6)<1;
+        assert.equal(tube.length,paired?0:half?8:6);
+        for(const [,a,,,,n] of tube)assert.ok((a[0]-x)*n[0]+(a[2]-post)*n[2]>0);
       }
     }
   }

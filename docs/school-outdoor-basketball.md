@@ -16,8 +16,14 @@ The [sports-day view at 02:00.55](https://www.bilibili.com/video/BV1CJ41127ms/?t
 
 Look through the tents on the left at [05:29.55](https://www.bilibili.com/video/BV1CJ41127ms/?t=329). A single mint-green upright carries two opposed backboards. Thin stays form a W over the shared beam. The [earlier pan at 05:16](https://www.bilibili.com/video/BV1CJ41127ms/?t=316) shows their position relative to the nearer key. The model uses the pair just south of the shelter row at x 370.225, z −462.6. The exact bay, ground anchors and bracket sizes are estimates. Other east supports keep their previous shape.
 
+## Practice net and brace
+
+At [08:39.48](https://www.bilibili.com/video/BV1w4411K7jb/?t=519), look inside the bend for a short vertical stay joining the diagonal to the arm. Beneath the ring, pale loops narrow into darker red cord. The next frames show the same basket as the camera turns. The [south practice courts](../index.html#campus/southcourts) repeat these details on three baskets. The knot count, the transition 16 cm below the rim and the placement of the stay are estimates. The distant east baskets in the [祈福新邨 field view](https://q9.itc.cn/images01/20260319/1c71309a00e34157ba7ecd25b03ef050.jpeg) give no clear evidence of cord colours there.
+
+Desktop Chromium and touch WebKit walked from the long courts past the practice baskets and back. Both showed the brace and two net colours. The slimmer east tubes use six sides, saving 168 triangles. The new details add 84. Single sheets on the [court tape](school-court-nets.md) and [floodlight hoods](school-field-lights.md) save another 144. The module grew by 132 bytes with gzip -9.
+
 ## Fit and cost
 
 The [basket builder](../school-sports.js) keeps the original backboard planes, 3.05 m rim height and walking clearances. The shared post stands midway between the two original feet. The dimensions of braces, feet, frame sections and markings are estimates. The practice keys and outer arcs are shorter along the length of the court to fit between the fixed hoop and the half-disc beside the tiled route. The restricted arc stays centred on the rim.
 
-The 25 baskets use 4,788 triangles in total, down from 8,400. Each practice basket uses 180, each south full-court basket 204 and each single east basket 192. The shared east pair uses 336 triangles together. The clear panels share the existing mesh texture and material with the nets. The [court tests](../tests/school-sports.test.mjs) check the frame legs, backboard positions and tapered nets. The [sideline checks](../tests/academy-forecourt.test.mjs) cover the walking route.
+The 25 baskets use 4,704 triangles in total, down from 8,400. Each practice basket uses 208, each south full-court basket 204 and each single east basket 180. The shared east pair uses 336 triangles together. The clear panels share the existing mesh texture and material with the nets. The [court tests](../tests/school-sports.test.mjs) check the frame legs, backboard positions and tapered nets. The [sideline checks](../tests/academy-forecourt.test.mjs) cover the walking route.
