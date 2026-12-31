@@ -6,7 +6,7 @@ import {academyLift} from '../academy-site.js';
 import {campusStart,nearestStop} from '../campus-guide.js';
 import {lin} from '../mesh-buffer.js';
 
-const walls=[],boxes=[],blocks=[],steps=[],risers=[],shades=[];
+const walls=[],boxes=[],blocks=[],steps=[],risers=[],shades=[],grilles=[];
 let triangles=0;
 makeSchoolPool({
   walls,lin,ground:()=>-.125,patch(){},waterMat:{normalMap:{}},mats:{},tx:c=>c,
@@ -17,8 +17,10 @@ makeSchoolPool({
   },
   solid(...rect){blocks.push(rect)},
   cyl(m,x,y,z,r,h,c,n){if(x>374.6)triangles+=4*n},
-  buf:()=>({quad(a,b,c,d,n,uv,color,seed,shade){
+  buf:m=>({quad(a,b,c,d,n,uv,color,seed,shade){
     if(a[0]>374.6)triangles+=2;
+    if(m==='metal'&&Math.abs(a[0]-back+.21)<.01&&a[1]>seatRows*seatRise)
+      grilles.push([a,b,c,d]);
     if(a[0]>372&&a[0]<373&&a[1]===3.4)shades.push({a,b,c,d,n});
     if(a[0]>=front-step/2&&n[0]===-1&&shade)risers.push({a,b,c,shade});
     if(a[0]>=front-step/2&&a[0]<back&&n[1]===1&&Math.abs(c[0]-a[0]-step/2)<1e-6)
@@ -62,7 +64,7 @@ test('both pool stairs meet the deck, the half treads and the rear passage',()=>
     assert.ok(a[2]<b[2]&&b[1]<c[1]);
     assert.ok(shade[0]<shade[3]&&shade[1]<shade[2]);
   }
-  assert.ok(triangles<6000,triangles);
+  assert.ok(triangles<5500,triangles);
 });
 
 test('three continuous pool rail curbs follow the barriers without narrowing the stair openings',()=>{
@@ -132,5 +134,26 @@ test('the two folded observation shades have continuous pleats clear of the deck
       near(Math.hypot(...n),1);
     }
     assert.ok(clear(373.45,z));
+  }
+});
+
+test('all four rear grilles meet their rails or jambs without narrowing the landing',()=>{
+  const top=seatRows*seatRise;
+  for(let i=1;i<5;i++){
+    const mid=north+(south-north)*i/5;
+    const bars=grilles.filter(([a])=>Math.abs(a[2]-mid)<.75);
+    assert.equal(bars.length,20);
+    for(const side of [-1,1]){
+      const set=bars.filter(([a])=>(a[0]-back+.21)*side>0);
+      assert.equal(set.length,10);
+      for(const [a,b,c,d] of set){
+        near(d[1]-a[1],side*(d[2]-a[2]));
+        for(const [x,h,z] of [a,b,c,d]){
+          assert.ok(x>back-.32&&x<back);
+          assert.ok(Math.abs(z-mid)>=.71||Math.abs(h-top-.37)>.27);
+        }
+      }
+    }
+    assert.ok(clear(385.15,mid)&&!clear(back-.2,mid));
   }
 });

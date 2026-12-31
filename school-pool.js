@@ -262,8 +262,14 @@ function bleachers(W,y){
     if(j){
       const mid=z-span/2;
       W.cyl('metal',back-.19,y+top,mid,.029,2.63,silk,7,.018);
-      for(let k=0;k<7;k++)for(const s of [-1,1])
-        W.box('metal',back-.21,y+top+.353,mid+(k-3)*.18,.018,.024,.678,steel,0,s*1.048);
+      // Clip the diamond mesh to the rails and white jambs. Separate
+      // the two runs of double-sided metal strips at the crossings.
+      const grille=W.buf('metal',back-.21,mid),colour=W.lin(steel);
+      for(let k=-9;k<=9;k+=2)for(const s of [-1,1]){
+        const u=k*.1,a=Math.max(-.294,-.726-u),b=Math.min(.294,.726-u);
+        const p=(v,w)=>[back-.21+s*.008,y+top+.37+v,mid+s*(u+v)+w];
+        grille.quad(p(a,-.015),p(a,.015),p(b,.015),p(b,-.015),[-1,0,0],uv,colour);
+      }
       box(back-.21,top+.063,mid,.063,.046,1.46,steel,'metal');
       box(back-.21,top+.656,mid,.063,.046,1.46,steel,'metal');
     }
