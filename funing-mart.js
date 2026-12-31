@@ -97,15 +97,19 @@ function shopWindows(e,y){
         [3+338*((j+k)%3),43,330,466],'#e9eadf',true);
       body(-.403,3.036,v-d/6,.78,.049,.114,'#f9e7aa',lamps);
     }
+    // Both views show low white sills under the side panes flanking
+    // a clear centre. Keep the blue bands on those fixed panes.
     for(let k=0;k<=(door?4:3);k++){
+      if(door&&k===2)continue;
       const v=a+k*d/(door?4:3);
       body(-.141,door?0:.3,v,.13,door?3.421:3.122,.054,'#444038','metal');
     }
     for(const h of [door?.016:.265,2.319,3.173])body(-.143,h,z,.146,.059,d,'#494539','metal');
     if(!door)body(-.395,0,z,.749,.317,d,trim);
     if(door)for(const side of [-1,1]){
-      body(.012,.756,z+side*.134,.069,.66,.05,'#d4d1b9','metal');
-      body(-.029,1.209,z+side*.485,.051,.081,.773,'#177a9c');
+      const v=z+side*3*d/8;
+      body(-.142,0,v,.274,.317,d/4,white);
+      body(-.137,1.209,v,.032,.081,d/4,'#177a9c');
     }
   }
   const piers=[43.62,46.98,50.46,53.94,57.42,59.95,63.68];
@@ -118,14 +122,20 @@ function shopWindows(e,y){
   }
   for(let j=1;j<=3;j++)bay(piers[j]+.169,piers[j+1]-.169,j,j===1);
   bay(60.107,63.57,0,true);
+  // Render the face markings on the existing plain batch.
+  function stripe(x,h,z,d,H,c){
+    const p=(a,b)=>[east+x,y+h+b,z+a];
+    e.buf('plain',east,z).quad(p(0,0),p(0,H),p(d,H),p(d,0),[1,0,0],
+      [[0,0],[0,1],[1,1],[1,0]],e.lin(c));
+  }
   for(const [a,b] of [[43.78,46.86],[57.56,59.84]]){
     body(-.65,0,(a+b)/2,1.294,3.477,b-a);
-    for(let j=1;j<6;j++)body(0,j*.551,(a+b)/2,.017,.018,b-a,trim);
+    for(let j=1;j<6;j++)stripe(.006,j*.551,a,b-a,.018,trim);
   }
   for(const [j,z] of [58.19,59.19].entries()){
     body(.03,1.109,z,.076,1.316,.917,'#d9d3c3');
     body(.083,1.18,z,.038,1.17,.802,j?'#739454':'#497980');
-    for(let k=0;k<3;k++)body(.111,1.337+.168*k,z,.023,.049,.48-.06*k,'#f6deb2');
+    for(let k=0;k<3;k++)stripe(.109,1.337+.168*k,z-.24+.03*k,.48-.06*k,.049,'#f6deb2');
   }
   body(.123,3.146,61.824,.283,1.281,3.44,'#124a70');
   sign('',east+.279,y+3.785,61.824,Math.PI/2,3.43,1.281,

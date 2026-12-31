@@ -123,6 +123,24 @@ for(const compact of [true,false]){
     }
   });
 
+  test('both doorways have paired low sills and a clear centre, compact='+compact,()=>{
+    const y=frontLevel(ground);
+    for(const [a,b] of [[47.149,50.291],[60.107,63.57]]){
+      const z=(a+b)/2;
+      const front=boxes.filter(([,x,Y,Z,w,h,d])=>x+w/2>east-.21&&x-w/2<east&&
+        Y<y+2.3&&Y+h>y+.09&&Z-d/2<b&&Z+d/2>a);
+      assert.ok(front.every(([,,,Z,,,d])=>Math.abs(Z-z)-d/2>.75));
+      const sills=front.filter(t=>t[7]==='#f2f0e9'&&t[5]===.317);
+      assert.equal(sills.length,2);
+      const bands=front.filter(t=>t[7]==='#177a9c');
+      assert.equal(bands.length,2);
+      for(const [,x,Y,Z,w,,d] of sills){
+        assert.equal(Y,y);
+        assert.ok(bands.some(t=>t[3]===Z&&t[6]===d&&Math.abs(t[1]-x)<w/2));
+      }
+    }
+  });
+
   test('raised sale card stays between the feet and left of the entry mat, compact='+compact,()=>{
     const X=east+.779,Y=frontLevel(ground),Z=63.338;
     const legs=boxes.filter(b=>b[1]===X&&b[2]===Y&&b[6]===.025);
