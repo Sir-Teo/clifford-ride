@@ -108,10 +108,13 @@ function lantern({box,cyl},x,y,z){
 
 // Faceted sprays with a raised centre vein, shared by the clay urns
 // and the trailing shoots on the front edge of the canopy.
-function leaf(W,x,y,z,a,h,r,w,c){
+function leaf(W,x,y,z,a,h,r,w,c,side=1){
   const dx=Math.cos(a),dz=Math.sin(a),p=(t,v,b)=>[x+t*r*dx-v*w*dz,y+t*h+b,z+t*r*dz+v*w*dx];
-  const points=[p(0,0,0),p(.46,-1,.024),p(1,0,0),p(.46,1,.024)];
-  W.buf('hedge',x,z).quad(...points,up,[[0,0],[.2,0],[.2,.3],[0,.3]],c);
+  // Face the single-sided foliage towards daylight. Alternate the hanging
+  // leaves to keep their undersides visible on the walk out.
+  const points=[p(0,0,0),p(.46,side,-.012),p(1,0,0),p(.46,-side,-.012)];
+  const l=side/Math.hypot(h,r),n=[-dx*h*l,r*l,-dz*h*l];
+  W.buf('hedge',x,z).quad(...points,n,[[0,0],[.2,0],[.2,.3],[0,.3]],c,undefined,[.65,.8,1,.74]);
 }
 function pot(W,x,z,compact){
   const h=W.ground(x,z);
@@ -151,12 +154,19 @@ function arch(W,compact,mid=axis(224.8)){
     const length=.085+.19*random();
     box('hedge',226.25+random()*.055,y+2.765-length,z,.167,length+.058,.163,'#768745');
   }
+  // Cross two narrow double-sided strips through each trailing spray.
+  const vine=W.buf('plain',226.35,mid),bark=W.lin('#564b29');
   for(let i=0;i<(compact?54:91);i++){
     const z=mid+(random()-.5)*4.1,length=.21+random()*.31+(Math.abs(z-mid)>1.05?.46:0);
     const x=226.31+random()*.072;
-    box('plain',x,y+2.909-length,z,.012,length,.012,'#564b29');
+    const top=y+2.93,foot=top-length;
+    for(const s of [-1,1]){
+      const a=[x-.006,foot,z-.006*s],b=[x+.006,foot,z+.006*s];
+      vine.quad(a,b,[b[0],top,b[2]],[a[0],top,a[2]],[-s*Math.SQRT1_2,0,Math.SQRT1_2],
+        [[0,0],[.006,0],[.006,length/3],[0,length/3]],bark);
+    }
     for(let j=0;j<5;j++)leaf(W,x,y+2.93-length*j/4,z,(j%2?1:-1)*.78,-.103,.131,.053,
-      j%2?[.8,.99,.4]:[.5,.72,.29]);
+      j%2?[.8,.99,.4]:[.5,.72,.29],j%2?-1:1);
   }
 }
 

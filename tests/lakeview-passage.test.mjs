@@ -153,7 +153,7 @@ test('fieldstone and raised path edges face outward, with the tile grid on grade
       walls++;
     }
     if(!p.every(([x,,z])=>Math.abs(z-697-.9*(237.8-x)/51.2)<1.455))return;
-    if(n[2]){
+    if(Math.abs(n[2])===1){
       assert.ok(n[2]*(b[0]-a[0])*(c[1]-a[1])>0);
       edges++;
     }else if(n[1]===1){
@@ -169,4 +169,29 @@ test('fieldstone and raised path edges face outward, with the tile grid on grade
   }
   lakeviewPassage({...W,buf:m=>m==='hedge'?{quad(){}}:{quad},box(){},cyl(){},solid(){},sign(){}},true);
   assert.deepEqual({walls,edges,surfaces,short,long},{walls:10,edges:12,surfaces:6,short:42,long:50});
+});
+
+for(const compact of [true,false])test('pergola vines face both ways and touch their stems, compact='+compact,()=>{
+  const stems=[],leaves=[];
+  const buf=m=>({quad(a,b,c,d,n,uv,col,seed,shade){
+    if(a[0]<226.29||a[0]>226.4)return;
+    const vine=m==='plain'&&Math.abs(n[0])===Math.SQRT1_2;
+    if(!vine&&!(m==='hedge'&&shade?.[0]===.65))return;
+    const u=new T.Vector3(...b).sub(new T.Vector3(...a));
+    const v=new T.Vector3(...d).sub(new T.Vector3(...a));
+    assert.ok(u.cross(v).normalize().dot(new T.Vector3(...n))>.95);
+    if(vine)stems.push([(a[0]+b[0])/2,a[1],(a[2]+b[2])/2,c[1]]);
+    else leaves.push([a,n[1]]);
+  }});
+  lakeviewPassage({...W,buf,box(){},cyl(){},solid(){},sign(){}},compact);
+  assert.equal(stems.length,3*(compact?54:91)*2);
+  for(let i=0;i<stems.length;i+=2){
+    const [x,y,z,top]=stems[i];
+    assert.deepEqual(stems[i],stems[i+1]);
+    const spray=leaves.filter(([[u,,v]])=>Math.abs(x-u)+Math.abs(z-v)<1e-6);
+    assert.equal(spray.length,5);
+    assert.equal(spray.filter(([,h])=>h>0).length,3);
+    assert.equal(spray[0][0][1],top);
+    assert.equal(spray.at(-1)[0][1],y);
+  }
 });

@@ -29,3 +29,11 @@ Run `node --test tests/lakeview-passage.test.mjs tests/hupan-paths.test.mjs test
 The paving now follows the two changes in width and the terrain break at x 230. The 42 cross joints remain visible. Running the lengthwise joints through each flat section reduces the path mesh from 1,212 to 220 triangles in both profiles. The source module grew by 139 bytes with gzip at level 9, with no new textures or materials.
 
 The [passage checks](../tests/lakeview-passage.test.mjs) compare the mesh against the terrain and verify the direction of both stone faces and path edges. Desktop Chromium and mobile WebKit covered 39.87 m from the road through the gate to x 216 and back, with a maximum height change of 1.23 cm per simulation step.
+
+## Trailing vines seen from the street
+
+[Stand in front of the pergola](../index.html#survey/229/697.18/270/5/65/1.65). In the [upper entrance view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800121705021605583559B&from=PC), fine shoots hang well below a dense line of foliage. The [lower panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021605583559B&from=PC) shows spreading leaves above the ridged urn beside the left pier. The [approach from the south](https://mapsv0.bdimg.com/?qt=pdata&pos=3_7&z=5&sid=09004800121705021605570639B&from=PC) shows palms and the garden wall. These May 2017 views do not resolve individual stems. Shoot lengths, leaf angles and the repeated planting at the two northern pergolas are estimates.
+
+Previously the single-sided leaves faced down and their normals pointed straight up. The urns now show the upper surfaces of the leaves. The hanging sprays alternate between upper and lower surfaces so they show from both directions. Each stem meets the first and last leaf. Two crossed strips replace each closed box, reusing the existing double-sided material. The [tests](../tests/lakeview-passage.test.mjs) check all three pergolas.
+
+Across the three entrances, the stems save 2,184 triangles and 4,368 vertices in full mode and 1,296 triangles and 2,592 vertices in compact. The module grew by 292 bytes with gzip level 9. No new textures or changes to the path or collisions were needed.
