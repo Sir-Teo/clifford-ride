@@ -98,3 +98,30 @@ test('the side passage clears planting and reaches the park path at its own heig
   assert.ok(parkRoute.some(([u,v])=>Math.hypot(u-119.24,v-z)<1.1));
   assert.equal(boxes.filter(q=>q[7]==='#674d3f').length,13);
 });
+
+test('the tile grid wraps down both treads and the lantern rests on its bracket',()=>{
+  const {x,z}=martSite,y=W.ground(x,z)+.43,{P,nv}=buffers.white;
+  // Each of the 23 transverse joints appears on the landing and both
+  // steps, at the same distance along the shop front.
+  for(const [v,h] of [[1.51,0],[1.838,-.158],[2.153,-.316]]){
+    const joints=[];
+    for(let i=0;i<nv*3;i+=3)
+      if(Math.abs(P[i]-x+v)<.0001&&Math.abs(P[i+1]-y-h-.002)<.0001)
+        joints.push(P[i+2]-z);
+    assert.equal(joints.length,46);
+    for(let i=0;i<23;i++)assert.ok(Math.abs((joints[2*i]+joints[2*i+1])/2-(i+1)*.315)<.0001);
+  }
+  const arm=boxes.find(([m,X,,Z])=>m==='metal'&&Math.abs(Z-z-3.34)<.001&&Math.abs(X-x+.125)<.001);
+  const lamp=cylinders.filter(([m,X,,Z])=>m==='metal'&&Math.abs(Z-z-3.34)<.001&&Math.abs(X-x+.215)<.001);
+  assert.equal(lamp.length,3);
+  let top=arm[2]+arm[5];
+  for(const c of lamp){
+    assert.ok(c[2]<=top+.0001);
+    top=c[2]+c[5];
+  }
+  // This subset had 12,550 triangles before the grout change. Excludes
+  // unchanged globe, sign and roof beam helpers mocked above.
+  const cost=boxes.length*12+cylinders.reduce((n,c)=>n+4*(c[7]??14),0)+
+    Object.values(buffers).reduce((n,b)=>n+b.ni/3,0);
+  assert.ok(cost<=12000,cost);
+});

@@ -107,15 +107,24 @@ export function qianseMart(env){
   // The pavement falls to the south. The two risers and the shop floor
   // remain level. A narrow slot stays open down the north side.
   block(L/2,-1,-D/2+.75,L,.954,D+1.5,'#b0a18a','plain');
+  // The north view shows the tile joints turning down the two steps.
+  // Lay strips on the exposed faces only, aligned with the landing.
+  const grout=env.buf('white',X,Z),ink=env.lin('#75604e');
+  const seam=(a,b,v,h,V,H)=>grout.quad(
+    [X-v,y+h,Z+a],[X-v,y+h,Z+b],[X-V,y+H,Z+b],[X-V,y+H,Z+a],
+    h===H?[0,1,0]:[-1,0,0],[[0,0],[1,0],[1,1],[0,1]],ink);
   for(let i=0;i<2;i++){
     const v=1.65+i*run,H=-rise*(1+i);
     block(L/2,-1,v,L,.99+H,.318,'#94816f','plain');
     block(L/2,H-.032,v+.013,L,.032,.35,'#b7a695');
-    for(let u=.3;u<L;u+=.317)block(u,H-.155,v+.16,.008,.152,.005,'#635b4c');
+    for(let u=run;u<L-.01;u+=run){
+      seam(u-.004,u+.004,v+.188,H+.002,v-.158,H+.002);
+      seam(u-.004,u+.004,v+.162,H-rise,v+.162,H-.032);
+    }
   }
   block(L/2,-.045,.75,L,.045,1.52,'#a89682','pave');
-  for(let u=.29;u<L;u+=.317)block(u,-.003,.75,.007,.007,1.5,'#756a61');
-  for(let v=.30;v<1.5;v+=.30)block(L/2,-.003,v,L,.007,.007,'#716354');
+  for(let u=run;u<L-.01;u+=run)seam(u-.004,u+.004,1.51,.002,0,.002);
+  for(let v=.30;v<1.5;v+=.30)seam(0,L,v+.004,.003,v-.004,.003);
   // The old footprint covered both steps. Stop at the glazing, the
   // projecting leaf and the machines instead. Leave the red mat open.
   solid(X+D/2,Z+L/2,D,L);

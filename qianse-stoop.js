@@ -39,9 +39,14 @@ export function martFurniture(e,{X,y,Z,block,print}){
     ball('martPearl',x,dh,z,.179,'#dddcd8');
   }
   solid(lx,lz,.143,.143);
-  block(3.507,2.153,.125,.072,.373,.181,steel,'metal');
-  block(3.507,2.263,.208,.189,.228,.163,steel,'metal');
-  block(3.507,2.284,.216,.147,.184,.174,brass);
+  // Dark wall lantern over the notices. Carry the case on the arm,
+  // with a projecting cap and the two front edges framing the glass.
+  const post=Z+3.34;
+  block(3.34,2.025,.125,.072,.055,.28,steel,'metal');
+  cyl('metal',X-.215,y+2.07,post,.048,.062,steel,6,.119);
+  cyl('metal',X-.215,y+2.132,post,.104,.192,'#72624c',6,.114);
+  cyl('metal',X-.215,y+2.324,post,.151,.098,steel,6,.027);
+  for(const side of [-1,1])block(3.34+side*.053,2.13,.31,.014,.196,.021,steel,'metal');
   // The edge of the wall north of the door is broken by a walk into
   // the garden. Leave clearance between that walk and the entrance.
   block(-4.39,-1,1.25,5.27,1.54,.26,'#b9b5a3','plain');
