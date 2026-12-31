@@ -290,8 +290,8 @@ function row(W,sign){
       const a=x+s*w*.242,b=x+s*.059;
       block(a,.033,2.477,w*.482-gap,h-.066,.029,'#c4bcb2');
       block(b,h*.52,2.455,.02,.099,.019,'#655f5b','metal');
-      block(b+s*.008,h*.526,2.443,.011,.09,.013,steel,'metal');
-      front('plain',b,h*.505,2.436,.009,.065,'#554b42');
+      front('metal',b+s*.004,h*.526,2.445,.011,.09,steel);
+      front('plain',b,h*.505,2.444,.009,.065,'#554b42');
       front('metal',b,h*.417,2.448,.028,.022,'#ada89a');
       front('plain',b,h*.417+.005,2.447,.017,.009,'#393634');
       tab(a,h-.129,2.459,s>0?id:id+1,.043);
@@ -370,10 +370,17 @@ function windowWall(W){
   // Narrow pleats at the rail fan out into the scalloped hem.
   const b=W.buf('plain'),cotton=lin('#99b6d6');
   for(const z of [-2.38,.608,2.38]){
+    // In the 2021 window photograph only the right curtain pools
+    // on the tall cupboards. Gather its outer pleats over the sill.
     const point=(i,v)=>{
       const wave=Math.cos(i*pi*.65),t=i/15-.5;
+      if(z<0&&v<=0){
+        const u=.5+.5*wave;
+        return v===0?[-2.508+.038*u,1.018+.065*(t+.5)+.021*wave,z+t*.463]:
+          [-2.459+.029*u,.954+.014*u,z+.026+t*.574];
+      }
       return [-2.466+wave*(.044-.031*v),
-        .76+v*2.171+(1-v)*(.019*wave+.035*Math.sin(i*.52)+(z<0?.261:0)),
+        .76+v*2.171+(1-v)*(.019*wave+.035*Math.sin(i*.52)),
         z+t*(.457-.148*v)+(1-v)*.133*(z<0?-1:z>1?1:0)+.021*Math.sin(i*.47+v)];
     };
     const tone=i=>.77+.225*Math.cos(i*.65*pi-.4);
@@ -381,6 +388,8 @@ function windowWall(W){
       const l=tone(i),r=tone(i+1);
       b.quad(point(i+1,0),point(i,0),point(i,1),point(i+1,1),[1,0,0],unit,cotton,
         undefined,[r*.92,l*.92,l,r]);
+      if(z<0)b.quad(point(i+1,-1),point(i,-1),point(i,0),point(i+1,0),[.8,.6,0],unit,cotton,
+        undefined,[r*.63,l*.63,l,r]);
     }
   }
   box('plain',-2.526,.057,0,.292,1.88,.532,'#e0e4e6');

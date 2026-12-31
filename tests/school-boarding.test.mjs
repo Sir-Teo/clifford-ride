@@ -24,7 +24,7 @@ for(const compact of [true,false])test('Six beds, east sill and west dormitory s
     const sheet=material.map?.image;
     if(sheet)pixels+=sheet.width*sheet.height;
   }
-  assert.ok(meshes.length<=7&&triangles<8410&&vertices<9000);
+  assert.ok(meshes.length<=7&&triangles<8320&&vertices<8600);
   assert.ok(pixels<=(compact?1001000:1132000));
   const print=meshes.find(m=>m.material.map?.image.labels.length);
   assert.deepEqual(print.material.map.image.labels,['1','2','3','4','5','6']);
@@ -79,6 +79,13 @@ for(const compact of [true,false])test('Six beds, east sill and west dormitory s
   assert.ok(ray(-2.34,.48,-.66,-1,.15));
   assert.equal(ray(-2.34,.75,-.66,-1,.15),0);
   assert.ok(ray(-2.34,.75,-1.55,-1,.15));
+  // The gathered hem rests just above the .952 m cupboard top.
+  // Its edge comes forward but stays behind the last bed.
+  for(const z of [-2.49,-2.27]){
+    assert.ok(ray(-2.34,.974,z,-1,.16));
+    assert.equal(ray(-2.34,.974,z,-1,.076),0);
+    assert.equal(ray(-2.34,.953,z,-1,.16),0);
+  }
 
   // Read left to right from the aisle. Each tab uses a different
   // part of the same number sheet as the bed ends.
