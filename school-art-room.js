@@ -146,12 +146,14 @@ export function artwork(W){
 // and scissors to remain visible through the tinted plastic lattice.
 function tray(W,x,y,z,c,w=.27,d=.39){
   const box=(...p)=>W.box('plain',...p);
-  box(x,y,z,w,.01,d,c);
+  // The solid floor meets the first perforation row. Sink the open
+  // crossbar ends into the two long rails.
+  box(x,y,z,w+.006,.01,d+.006,c);
   for(const s of [-1,1]){
-    for(let i=0;i<5;i++){
+    for(let i=1;i<5;i++){
       const t=y+.022*i,h=i===4?.012:.005;
       box(x+s*w/2,t,z,h,h,d+.01,c);
-      box(x,t,z+s*d/2,w,h,h,c);
+      box(x,t,z+s*d/2,h,h,w,c,pi/2,0,0,true);
     }
     for(const [n,a,b] of [[12,w,0],[18,d,1]]){
       for(let i=0;i<n;i++){
@@ -388,8 +390,10 @@ export function drawingTable(W,x,z){
   b(-.512,.812,.334,.411,.241,.014,ink,0,.155);
   W.buf('studioArt').quad([x-.706,.823,z+.305],[x-.318,.823,z+.305],
     [x-.318,1.043,z+.34],[x-.706,1.043,z+.34],[0,.156,-.988],sea,W.lin(pearl));
-  const cable=t=>[-.351+.202*Math.sin(t*pi),.807,-.256+.431*t];
-  for(let i=0;i<14;i++)rod(cable(i/14),cable((i+1)/14),.005,black,true);
+  // At 03:03 the slack crosses itself on the way past the blue jar.
+  const cable=t=>[-.353+.041*t+.298*Math.sin(t*pi),.805+(t>.79&&t<.89?.005:0),
+    -.256+.411*t+.152*Math.sin(2*pi*t)];
+  for(let i=0;i<24;i++)rod(cable(i/24),cable((i+1)/24),.005,black,true);
   // Water bottle and pots, a box of pencils, plus a partly painted panel.
   for(const [y,r,h,col,caps] of [[.802,.045,.196,'#34aa88',1],[.977,.048,.027,'#177662',3],[1.004,.041,.028,'#7ed0a3',2]])
     cyl('plain',x-.024,y,z+.249,r,h,col,14,r,caps);
@@ -397,6 +401,7 @@ export function drawingTable(W,x,z){
     cyl('plain',x+.036,.803,z-.293+s*.052,.041,.061,s>0?'#3874a9':pearl,12,.041,1);
     cyl('plain',x+.036,.864,z-.293+s*.052,.044,.016,s>0?ink:steel,12);
   }
+  W.panel('plain',x-.006,.811,z-.241,.032,.046,-pi/2,pearl);
   b(.331,.802,.117,.521,.021,.421,porcelain);
   plane('studioArt',x+.331,.824,z+.117,.521,.421,pearl,sea);
   b(.317,.802,-.317,.231,.023,.282,porcelain);

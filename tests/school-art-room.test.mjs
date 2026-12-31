@@ -4,7 +4,7 @@ import {Raycaster,Vector3} from '../lib/three.module.min.js';
 import {makeSchoolRoom} from '../school-room.js';
 import {makeArt} from '../school-studios.js';
 
-for(const compact of [true,false])test('Paint residue follows the six sloping tray fronts, compact='+compact,()=>{
+for(const compact of [true,false])test('Drawing table cable and six sloping paint trays, compact='+compact,()=>{
   const old=globalThis.document,grad={addColorStop(){}};
   const ctx=new Proxy({createLinearGradient:()=>grad,createRadialGradient:()=>grad},
     {get:(o,k)=>o[k]??(()=>{})});
@@ -14,7 +14,16 @@ for(const compact of [true,false])test('Paint residue follows the six sloping tr
     room=makeSchoolRoom(makeArt,compact);
     const meshes=room.scene.children.filter(m=>m.isMesh);
     assert.equal(meshes.length,8);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<32100);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<31900);
+    // Both sides of the loop and the raised crossing above the first table.
+    const cable=(u,v)=>new Raycaster(new Vector3(-1.95+u,.9,3.4+v),new Vector3(0,-1,0),0,.12)
+      .intersectObjects(meshes,false)[0].point.y;
+    assert.ok(cable(-.081,.013)>.806&&cable(-.088,-.112)>.806);
+    assert.ok(cable(-.17,-.045)>.811);
+    assert.ok(cable(-.106,-.044)<.804);
+    const label=new Raycaster(new Vector3(-2.08,.83,3.159),new Vector3(1,0,0),0,.13)
+      .intersectObjects(meshes,false)[0];
+    assert.ok(Math.abs(label.point.x+1.956)<.0001);
     for(const [a,b] of [[2.41,3.723],[7.572,9.268]]){
       for(const [i,z] of [a+.424,a+.91,b+.161].entries()){
         const x=i===2?4.687:4.711,y=i===2?.836:.86;
