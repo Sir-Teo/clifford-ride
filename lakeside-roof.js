@@ -89,39 +89,50 @@ function canopy(W){
 function deck(W){
   const sheet=W.buf('plain',728,714),start=sheet.nv;
   for(const [x,z] of plan)sheet.v(x,roof,z,0,1,0,x/4,z/4,...W.lin('#374e70'));
-  for(const tri of ShapeUtils.triangulateShape(plan.map(p=>new Vector2(...p)),[]))sheet.tri(...tri.map(i=>start+i));
+  for(const tri of ShapeUtils.triangulateShape(plan.map(p=>new Vector2(...p)),[]))sheet.tri(start+tri[0],start+tri[2],start+tri[1]);
   // Blue interlocking tiles and a thin white line along the open edge.
   // Group the seams with the slab so they persist on the distant roof.
-  const mark=(x,z,w,d,c)=>{
+  const mark=(x,z,w,d,c,h=.007)=>{
     const i=sheet.nv;
     for(const [u,v] of [[0,0],[w,0],[w,d],[0,d]])
-      sheet.v(x+u,roof+.007,z+v,0,1,0,u,v,...W.lin(c));
-    sheet.tri(i,i+1,i+2,i,i+2,i+3);
+      sheet.v(x+u,roof+h,z+v,0,1,0,u,v,...W.lin(c));
+    sheet.tri(i,i+2,i+1,i,i+3,i+2);
   };
   for(let x=729;x<753;x++)mark(x,680,.012,62.7,'#2d405e');
   for(let z=681;z<743;z++)mark(728,z,24.76,.012,'#2d405e');
-  mark(728.04,687,.049,53,'#c4ced2');
-  mark(751.11,700.51,.053,40.3,'#c4ced2');
+  mark(728.04,687,.049,53,'#c4ced2',.013);
+  mark(751.11,700.51,.053,40.3,'#c4ced2',.013);
   // A low chain-link screen protects the blue play strip at the perimeter.
   const guard=W.buf('rail',752,715);
-  for(const [x,z,X,Z] of [[752.85,700,752.85,742.85],[752.85,742.85,728.25,742.85]]){
-    const d=Math.hypot(x-X,z-Z),panes=Math.ceil(d/2.4);
-    for(let i=0;i<panes;i++){
-      const q=(j,h)=>[x+(X-x)*j/panes,roof+h,z+(Z-z)*j/panes];
-      guard.quad(q(i,.48),q(i+1,.48),q(i+1,2.08),q(i,2.08),
-        [(Z-z)/d,0,(x-X)/d],[[0,0],[3.4,0],[3.4,1],[0,1]],W.lin('#b4c0c6'));
-    }
+  for(const [x,z,X,Z,h] of [[752.85,700,752.85,742.85,.48],[752.85,742.85,728.25,742.85,.48],
+    [749.68,686.92,749.68,700.06,1.56]]){
+    const reps=Math.hypot(x-X,z-Z)/2.4*3.4;
+    guard.quad([x,roof+h,z],[X,roof+h,Z],[X,roof+h+1.6,Z],[x,roof+h+1.6,z],
+      [z===Z?0:-1,0,x===X?0:-1],[[0,0],[reps,0],[reps,1],[0,1]],W.lin('#b4c0c6'));
   }
+  // Round fan grilles behind the vertical bars, beneath a raised mesh
+  // screen. The facilities photo resolves the faces but not the backs.
+  const bar=W.lin(grey);
+  W.box('plain',750.91,roof,693.49,2.57,.24,13.14,'#9a9b99');
+  W.box('plain',750.91,roof+1.42,693.49,2.57,.14,13.14,white);
   for(let i=0;i<6;i++){
     const z=688+i*2.19;
-    W.box('plain',750.91,roof,z,2.57,.24,2.19,'#9a9b99');
     W.box('metal',751.11,roof+.24,z,1.37,1.18,1.91,'#c5c9c8');
-    W.box('metal',750.41,roof+.31,z,.041,1.02,1.71,'#4e5759');
-    for(let j=0;j<13;j++)W.box('metal',750.382,roof+.31,z+(j-6)*.132,.034,1.02,.038,grey);
-    W.box('metal',749.68,roof+.21,z-1.08,.074,1.613,.074,white);
+    const k=sheet.nv;
+    for(let j=0;j<16;j++){
+      const a=j*Math.PI/8;
+      sheet.v(750.414,roof+.83+.447*Math.sin(a),z+.447*Math.cos(a),-1,0,0,0,0,.077,.088,.092);
+      if(j>1)sheet.tri(k,k+j-1,k+j);
+    }
+    for(let j=-7;j<=7;j++){
+      const l=sheet.nv;
+      for(const t of [-.014,.014])for(const h of [.24,1.42])
+        sheet.v(749.68,roof+h,z+j*.146+t,-1,0,0,0,0,...bar);
+      sheet.tri(l,l+2,l+3,l,l+3,l+1);
+    }
   }
-  for(let i=0;i<4;i++)W.box('metal',749.68,roof+.32+.49*i,693.49,.052,.052,13.18,white);
-  W.box('metal',749.68,roof+.21,700.05,.074,1.613,.074,white);
+  for(let i=0;i<=6;i++)W.box('metal',749.68,roof+1.56,686.92+i*2.19,.074,1.6,.074,white);
+  for(const h of [1.56,3.11])W.box('metal',749.68,roof+h,693.49,.052,.052,13.18,white);
   W.box('plain',726.82,roof-.18,717,2.38,.25,14,white);
   for(const z of [710.6,723.4])W.box('plain',728,roof+.02,z,3.7,1.25,1.12,grey);
 }

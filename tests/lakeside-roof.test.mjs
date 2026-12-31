@@ -78,3 +78,34 @@ test('the continuous turf and lane markings face up and clear the supporting sla
     }
   }
 });
+
+test('the rooftop slab and seam lines face up while the screened fans face the deck',()=>{
+  const {plain,rail}=batches;
+  const area=(B,i,a,b)=>{
+    const [j,k,l]=B.I.subarray(i,i+3).map(n=>3*n),p=B.P;
+    return (p[k+a]-p[j+a])*(p[l+b]-p[j+b])-(p[k+b]-p[j+b])*(p[l+a]-p[j+a]);
+  };
+  let paint=0,first=-1,faces=0;
+  for(let i=0;i<plain.ni;i+=3){
+    const y0=plain.P[plain.I[i]*3+1];
+    if(y0<y-.01)continue;
+    if(plain.N[plain.I[i]*4]===-127){
+      if(first<0)first=plain.I[i];
+      assert.ok(area(plain,i,1,2)<0);
+      faces++;continue;
+    }
+    assert.ok(area(plain,i,2,0)>0);
+    if(y0>y+.01)paint++;
+  }
+  assert.equal(paint,4);
+  assert.equal(rail.ni,18);
+  assert.equal(faces,6*(14+15*2));
+  for(let i=0;i<6;i++){
+    const z=688+i*2.19;
+    for(let j=0;j<16;j++){
+      const [X,Y,Z]=plain.P.subarray(3*(first+76*i+j),3*(first+76*i+j+1));
+      assert.ok(X>749.68&&X<750.425);
+      assert.ok(Math.abs(Math.hypot(Y-y-.83,Z-z)-.447)<.0001);
+    }
+  }
+});
