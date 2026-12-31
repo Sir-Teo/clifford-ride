@@ -112,9 +112,16 @@ test('a half-round pool projects between two square shoulders and ends at a rais
   // an air gap and the visible wall continues under the waterline.
   for(const start of [head+8,head+20]){
     const [d,u,y]=local(start),[,v,h]=local(start+2);
-    assert.ok(d<11.837&&d>11.83&&Math.abs(u)<slabs[0][4]/2&&Math.abs(v)>1.8);
+    assert.ok(d<11.837&&d>11.83&&Math.min(Math.abs(u),Math.abs(v))<slabs[0][4]/2&&Math.max(Math.abs(u),Math.abs(v))>1.8);
     assert.ok(y<0&&Math.abs(h-.635)<.001);
     assert.ok(stone.C[start*4]>stone.C[(start+2)*4]);
+    // Check both triangles on all three faces before Buf.orient().
+    const vertex=i=>new Vector3().fromArray(stone.P,3*i);
+    for(let j=start*1.5;j<start*1.5+18;j+=3){
+      const [a,b,c]=stone.I.subarray(j,j+3);
+      const n=new Vector3().fromArray(stone.N,4*a);
+      assert.ok(vertex(b).sub(vertex(a)).cross(vertex(c).sub(vertex(a))).dot(n)>0);
+    }
   }
   for(let side=0;side<2;side++){
     const start=stone.nv-64+side*32;

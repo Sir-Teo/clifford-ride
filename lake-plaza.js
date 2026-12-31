@@ -208,8 +208,10 @@ function reflectingPool({buf,mats,walls,lin,box,cyl},level){
   const wing=lin('#ad927c');
   for(const s of [-1,1]){
     const a=.728*s,b=1.835*s;
-    const wall=(d,u,D,U,n)=>facing(face(d,u,-.06),face(D,U,-.06),
-      face(D,U,.635),face(d,u,.635),wing,n,[1,1,.64,.64]);
+    const wall=(d,u,D,U,n)=>{
+      if(s<0)[d,u,D,U]=[D,U,d,u];
+      facing(face(d,u,-.06),face(D,U,-.06),face(D,U,.635),face(d,u,.635),wing,n,[1,1,.64,.64]);
+    };
     wall(11.833,a,11.833,b,[k,0,k]);
     wall(11,b,11,a,[-k,0,-k]);
     wall(11.833,b,11,b,[s*k,0,-s*k]);
