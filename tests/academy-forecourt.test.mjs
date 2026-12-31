@@ -18,7 +18,7 @@ const close=(a,b,epsilon=.001)=>assert.ok(Math.abs(a-b)<epsilon,[a,b].join());
 test('the flag hoist stays on the taper and the stone plinth carries the walker',()=>{
   const {x,z}=mast,ground=W.ground,base=ground(x,z)+.304;
   const solids=[],poles=[];
-  forecourt({ground,box(){},cyl:(...v)=>poles.push(v),solid:(...v)=>solids.push(v)});
+  forecourt({ground,buf:()=>({quad(){}}),lin:W.lin,box(){},cyl:(...v)=>poles.push(v),solid:(...v)=>solids.push(v)});
   assert.deepEqual(solids.map(([x,z])=>[x,z]),[[x,z],[seat.x,seat.z]]);
   close(Math.max(...poles.map(([,x,y,z,r,h])=>y+h)),ground(x,z)+mast.top,.07);
   for(const dx of [-1,0,1])for(const dz of [-2,0,2])close(surface(x+dx,z+dz),base);
@@ -39,6 +39,26 @@ test('the flag hoist stays on the taper and the stone plinth carries the walker'
     assert.ok(clothPoint(.6,1,t)[1]<clothPoint(.6,0,t)[1]-1.27);
   }
   assert.ok(Math.abs(clothPoint(1,0,0)[2]-clothPoint(1,0,2)[2])>.46);
+});
+
+test('the lawn stool has splayed feet, low crossbars and an open grip',()=>{
+  const faces=[],rails=[];
+  forecourt({ground:()=>-.113,buf:()=>({quad:(...q)=>faces.push(q)}),lin:W.lin,
+    box(m,x,y){if(Math.abs(x-seat.x)<.3)rails.push(y)},solid(){},cyl(){}});
+  assert.equal(rails.filter(y=>y<.1).length,4);
+  const legs=faces.filter(([a])=>a[1]===0);
+  assert.equal(legs.length,16);
+  const radius=i=>Math.max(...legs.map(q=>Math.abs(q[i][0]-seat.x)));
+  assert.ok(radius(0)>.19&&radius(2)<.18);
+  for(const [a,b,c,,n] of faces){
+    const ab=new Vector3().fromArray(b).sub(new Vector3().fromArray(a));
+    const ac=new Vector3().fromArray(c).sub(new Vector3().fromArray(a));
+    assert.ok(ab.cross(ac).dot(new Vector3().fromArray(n))>0);
+  }
+  const grip=faces.filter(([a,b])=>[a,b].every(p=>
+    Math.abs(p[0]-seat.x)<.07&&Math.abs(p[2]-seat.z)<.02));
+  assert.equal(grip.length,4);
+  assert.ok(faces.length*2+rails.length*12<=160);
 });
 
 test('CA flyover and low shot retain the film landmarks in the uncropped 852 × 480 frame',()=>{

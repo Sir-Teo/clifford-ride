@@ -14,7 +14,7 @@ export function platformLift(x,z,g){
   return .116+edge*(g(mast.x,mast.z)+deck-g(x,z)-.116);
 }
 
-export function forecourt({box,cyl,ground,solid}){
+export function forecourt({box,cyl,ground,solid,buf,lin}){
   const {x,z,top}=mast,h=ground(x,z),y=h+deck;
   // Two pink stone returns separated by the brass-coloured cover.
   box('plain',x,y-.493,z,2.81,.459,4.61,'#874d49');
@@ -43,21 +43,35 @@ export function forecourt({box,cyl,ground,solid}){
     box('plain',x+1.25,bed+.222,Z,.674,.026,1.033,'#c78a76');
   }
   solid(x,z,.299,.299);
-  // The low blue stackable stool in the 01:46 shot stands beside the
-  // grass. Tapered splayed legs, open sides and a recessed seat grip.
   const {x:u,z:v}=seat,b=ground(u,v)+.113;
-  const blue='#4064aa';
-  for(const a of [-1,1]){
-    for(const c of [-1,1]){
-      box('plain',u+.157*a,b,v+.157*c,.056,.409,.056,blue,0,-.082*c,.082*a);
-      box('plain',u+.174*a,b,v+.174*c,.061,.018,.061,'#24426d');
-    }
-    for(const [y,h,w,t] of [[.332,.081,.284,.141],[.111,.024,.326,.165]]){
-      box('plain',u+t*a,b+y,v,.023,h,w,blue);
-      box('plain',u,b+y,v+t*a,w,h,.023,blue);
+  // 01:45.8–01:46.2 shows a low crossbar and feet wider apart
+  // than the seat. The exact taper and through-grip are inferred.
+  const B=buf('white',u,v),blue=lin('#5789df'),uv=[[0,0],[1,0],[1,1],[0,1]];
+  const ring=(a,c,w,d,h)=>[[-1,1],[1,1],[1,-1],[-1,-1]].map(([i,j])=>[u+a+w*i,b+h,v+c+d*j]);
+  const normals=[[0,0,1],[1,0,0],[0,0,-1],[-1,0,0]];
+  // Ends of the legs are embedded in the tile and seat.
+  function sides(low,high,shade,inward=false){
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4;
+      B.quad(low[i],low[j],high[j],high[i],normals[inward?(i+2)%4:i],uv,blue,undefined,shade);
     }
   }
-  box('plain',u,b+.407,v,.364,.039,.364,'#5583c5');
-  box('plain',u,b+.447,v,.106,.002,.023,'#203763');
+  for(const a of [-1,1]){
+    for(const c of [-1,1])sides(ring(.179*a,.179*c,.024,.024,0),
+      ring(.14*a,.14*c,.034,.034,.409),[.6,.73,1,.88]);
+    for(const [y,h,w,t] of [[.353,.059,.284,.141],[.086,.034,.326,.17]]){
+      box('white',u+t*a,b+y,v,.031,h,w,'#4975c4');
+      box('white',u,b+y,v+t*a,w,h,.031,'#4975c4');
+    }
+  }
+  const rim=h=>ring(0,0,.182,.182,h),grip=h=>ring(0,0,.063,.017,h);
+  const topEdge=rim(.446),bottom=rim(.407),hole=grip(.446),under=grip(.407);
+  sides(bottom,topEdge,[.63,.63,1,1]);
+  sides(hole,under,[.42,.42,.17,.17],true);
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4;
+    B.quad(topEdge[i],topEdge[j],hole[j],hole[i],[0,1,0],uv,blue);
+    B.quad(bottom[j],bottom[i],under[i],under[j],[0,-1,0],uv,blue);
+  }
   solid(u,v,.36,.36);
 }
