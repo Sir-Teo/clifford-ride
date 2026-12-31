@@ -108,7 +108,7 @@ test('the school and Fuyin Road stripes match the road heading and 3D stencil',a
   const {at}=await import('../road-surface.js');
   const {roads}=restoreMap(data);
   const paint=data.D.sitePlans.filter(([k,p])=>k==='zebra'&&p[0][0]>230);
-  assert.equal(paint.length,5); // Gate 5 is painted separately.
+  assert.equal(paint.length,6); // Gate 5 is painted separately.
   for(const [i,d,n] of [[192,10.5,11],[192,468.5,11],[4,340.1,10],[9,9.5,9],[9,roads[9].len-9.5,9]]){
     const [x,z,u,v]=at(roads[i],d);
     const [,bars]=paint.find(([,p])=>Math.hypot(p[0][0]-x,p[0][1]-z)<6);

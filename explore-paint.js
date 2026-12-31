@@ -154,6 +154,9 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
   // Every roof has its own polygon. The model has numbers for some
   // entrances only, so never infer an address from a drawing order.
   function roofAt(x,z){
+    // Both flights and the glazed shaft share the same ground approach.
+    if(x>=355.17&&x<=364.73&&z>=-587.34&&z<=-581.72)
+      return places.all.find(p=>p.start==='#hongfubridge');
     g.save();
     g.resetTransform();
     let result;
@@ -268,7 +271,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
       }
     }
     // One fine stroke keeps the court markings and paving visible.
-    if(s>=1.6&&visible({l:231,r:423,t:-587,b:362})){
+    if(s>=1.6&&visible({l:231,r:423,t:-592,b:362})){
       g.strokeStyle='#9a754c88';g.lineWidth=Math.max(1/s,.2);g.stroke(campusWalk);
     }
     drawPlans(g,s,visible,true);

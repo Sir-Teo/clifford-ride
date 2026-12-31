@@ -45,3 +45,9 @@ The dimensions describe the game world. Terrain samples set the deck heights. Tr
 Run `node --test tests/wonderland-bridges.test.mjs tests/water-club.test.mjs tests/club-bridge-walk.test.mjs`. These checks cover both wall joins, the trusses and steps, the ornament and sign artwork, lighting changes and the scenery list. Road samples below the decks give over 6 m of headroom at the clubhouse and over 5 m on 鸿福路. All seven collision rectangles for piers and stairs clear the mapped roads and buildings.
 
 With Playwright and a local server, run `RIDE_URL=http://127.0.0.1:8794/ node tests/estate-club.cjs` and repeat with `WEBKIT=1`. Both profiles walked 94.59 m around the island, down both sides of the shelter and onto the clock landing, with less than 3 cm of vertical movement per tick.
+
+## School pavement on the street map
+
+The southern footway now connects the northern 学院路 zebra to the 福荫路 zebra. The line turns along the road edge around the [corner kiosk](college-verges.md), passes the tiled field screen and follows the eleven short stripes across the [private drive](school-garage.md). The clearances are estimates from the game. The [Bus 1 return at 06:14](https://www.bilibili.com/video/BV19h4y1D7Ha/?t=374) locates the bridge beyond the kiosk. The [flyover at 02:56–03:00](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=176) shows the bend of the track and the adjoining road. The [sports day frames around 01:09](https://www.bilibili.com/video/BV1CJ41127ms/?t=69) and [school publications](wechat-sources.md) provide field context only.
+
+Tap either flight or the glazed shaft to start west of the pier. The 2D line ends at the lower approach. Continue in 3D to climb the two flights above the road. The [browser check](../tests/hongfu-bridge-map.cjs) enters from the map, rises onto the deck and walks back to the starting pavement.

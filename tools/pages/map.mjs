@@ -304,6 +304,21 @@ function sitePlans(walks){
     // Gate 5 already has its own painted apron in gate-five-map.js.
     const crossings=zebraCrossings(world.roads),fuyin=world.roads[9];
     for(const d of crossings.get(fuyin))stripes(fuyin,d,3.2);
+    // The folded stair sits between the Hongfu pavement and the track.
+    // Keep the bridge over the traffic separate from ground level.
+    add('court',[[350.66,-587],[352.16,-587],[352.16,-583.67],[355.17,-583.67],
+      [355.17,-586.6],[361.9,-586.6],[361.9,-581.85],[350.66,-581.85]]);
+    for(const z of [-584.76,-582.76])
+      add('steps',[[355.17,z-.915],[360.22,z-.915],[360.22,z+.915],[355.17,z+.915]]);
+    rect('gate',353,-585.6,.705,.585);
+    rect('shelter',363.315,-584.53,1.415,2.81);
+    rect('gate',249.266,-584.68,.784,.756);
+    const bars=[];
+    for(let i=0;i<11;i++){
+      const x=397.43+.8*i,z=-595.9+(413.5-x)*4.9/111.1+4.5*Math.hypot(1,4.9/111.1)+.73;
+      bars.push([x,z],[x,z+1.247]);
+    }
+    add('zebra',bars);
     // Shop terrace, entrance and the return through the hedge.
     // Cover the original canopy symbols only where the shop was built.
     add('court',[[394.9,41.76],[411.25,41.76],[411.25,78.19],[399.27,78.19],

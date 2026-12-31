@@ -18,8 +18,8 @@ const neighbourhoods={
 };
 export const districtName=zh=>neighbourhoods[zh]||zh;
 const lakeNames=['祈福湖','Clifford Lake'],parkNames=['千色园','Qianse Garden'],luyiNames=['绿怡居','Lüyi'],cuiyiNames=['翠怡居','Cuiyi'];
-const fuyinRoad=['福荫路','Fuyin Road'],academyRoad=['学院路','Xueyuan Road'],southRoad=['绿怡南路','Lüyi South Road'];
-export const walkArea=r=>r?.campus==='xueyuan'?academyRoad:r?.campus==='luyisouth'?southRoad:r?.campus==='fuyin'?fuyinRoad:
+const hongfuRoad=['鸿福路','Hongfu Road'],fuyinRoad=['福荫路','Fuyin Road'],academyRoad=['学院路','Xueyuan Road'],southRoad=['绿怡南路','Lüyi South Road'];
+export const walkArea=r=>r?.campus==='xueyuan'?academyRoad:r?.campus==='luyisouth'?southRoad:r?.campus==='fuyin'?fuyinRoad:r?.campus==='hongfu'?hongfuRoad:
   r?.park?parkNames:r?.shore?lakeNames:r?.luyi?luyiNames:r?.cuiyi?cuiyiNames:null;
 // Road 4 serves the six shared gates along 绿怡南路.
 const entries=[null,...['一','二','三','南','五','六','七','八','九','十','十一','十二','十三',null,'十五','十六','十七'].map((n,i)=>

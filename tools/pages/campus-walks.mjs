@@ -1,5 +1,6 @@
 // School walk centre lines in estate metres. Reuse named outdoor landings
 // and the passages exercised by tests/campus-walk.cjs.
+import {rideStart} from '../../ride-starts.js';
 import {streetStops} from '../../campus-street.js';
 import {campusStops} from '../../campus-grounds.js';
 
@@ -96,5 +97,19 @@ export function campusWalks(){
   const gate=link('luyisouth',apron,[325,74.35]);
   gate.title=['祈福英校2号门外','School Gate 2 exterior'];
   gate.stop=.4;
+  // Follow the Hongfu kerb around the corner kiosk. The upper bridge
+  // is entered on foot from the west side of the pier in 3D.
+  const {x,z}=rideStart('#hongfubridge'),pier=[x,z];
+  const stairs=link('hongfu',pier,[351.4,-582.76],[354.28,-582.76]);
+  stairs.title=['天桥南梯','South bridge stairs'];
+  stairs.stop=.32;
+  const left=[396.55,-589.3],right=[406.1,-589.72];
+  link('hongfu',[246.83,-579.79],[246.32,-586.74],[251.9,-586.74],[256,-584.73],
+    [276,-584.73],[302.4,-585.25],pier,[360,-587.78],left);
+  // Stay across the eleven white bars, outside the garage barriers.
+  const drive=link('hongfu',left,right);
+  drive.title=['学校北车道斑马线','North garage crossing'];
+  drive.stop=.04;
+  link('hongfu',right,[407.1,-589.48],[409.38,-589.48],[409.38,-588.05],[408.49,-586.38]);
   return lines;
 }
