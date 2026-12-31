@@ -263,7 +263,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
       g.fillStyle='#e2ddd2';g.strokeStyle='#c8c2b5';g.lineWidth=.8/s;
       for(const a of shown){g.fill(a.path);if(s>.85)g.stroke(a.path)}
     }
-    if(yards&&s>=.9&&visible({l:260,r:368,t:-55,b:77}))drawDormWalk(g,s);
+    if(yards&&s>=.9&&visible({l:260,r:368,t:-55,b:83}))drawDormWalk(g,s);
     if(pool&&s>=.9&&visible({l:341,r:389,t:-269,b:-184}))drawPool(g,s);
     if(selected?.type==='building'){
       const roof=blocks[selected.id];

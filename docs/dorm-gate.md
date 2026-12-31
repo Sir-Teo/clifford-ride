@@ -21,3 +21,11 @@ The tests check both detailed wheel meshes on the graded shoulder, both lamps, t
 [Stand at the numbered pier](../index.html#survey/320.8/79/330/9/64/1.7). Above the dark round fitting the shaft steps inward, then flares out beneath a thin, wider slab. Check the left and right returns above against the [next view east](https://mapsv0.bdimg.com/?qt=pdata&pos=4_6&z=5&sid=09004800011705030953556779B&from=PC). The narrower fence piers repeat the profile. The neck height, overhang and depth of the round fitting are estimates. The [graduation walk at 03:28–03:30](https://www.bilibili.com/video/BV1w4411K7jb/?t=208) shows the covered path, and the [公众号 boarding references](wechat-sources.md) show the rooms. Neither resolves the roadside gate. Primary Open Day and International parent meeting searches gave no closer angle.
 
 A shared half sphere and four sloping faces replace a whole sphere at each of 35 piers. That saves 420 triangles across the frontage and adds about 198 gzip bytes to the module. The close view held at 724 draw calls in desktop Chromium and 238 in compact WebKit. Both walked 53.1 m from the road to the closed gate, past both outer piers and back. The 0.397 m and 0.295 m square collision footprints stay fixed.
+
+## Choosing a side on the map
+
+[Centre the map on ②](../index.html#explore/325/72.4/12). Select the angled wall or the pavement outside to face north from [绿怡南路](../index.html#bike/325/79.516/0). Select the straight bar or the path leading from the oval to face south from [the garden](../index.html#campus/gardengate). The gates stay closed. The two routes end on opposite sides of the bars.
+
+The 2017 street views above show the recessed entrance, four main piers and the centre joint. The map and model share the estimated bends of the two walls. The drawing widens the four pier symbols for legibility. The public landing uses the same point as a search for **School Gate 2 exterior** or **祈福英校2号门外**. On desktop Chromium and mobile WebKit the two walks stopped about 40 cm either side of the gate line.
+
+The model keeps one centre upright at the joint and omits eight uprights buried in piers, saving 108 triangles. Both maps reuse the same cached entrance drawing. No extra texture or network request is needed.

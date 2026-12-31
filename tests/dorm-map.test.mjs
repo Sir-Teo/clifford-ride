@@ -40,9 +40,14 @@ test('street map and minimap reuse the walkable dormitory loop and both covered 
   assert.equal(rearWalkLift(x,z),kindergartenLift(x,z));
   assert.ok(kindergartenLift(x,z));
   for(const [a,b,w,h] of small.fills[1].boxes)assert.ok(rearWalkLift(a+w/2,b+h/2));
-  assert.equal(large.fills.at(-1).arcs.length,4);
+  const [trees,apron,piers]=large.fills.slice(-3);
+  assert.equal(trees.arcs.length,4);
+  assert.equal(piers.boxes.length,4);
+  assert.equal(apron,small.fills.at(-2));
+  assert.deepEqual(apron.points.slice(0,6),[[319.55,76.53],[320.42,74.25],[321.5,72.4],
+    [328.5,72.4],[329.58,74.25],[330.45,76.53]]);
   // Each tree and its half-round bed must wind in the same direction.
-  for(const i of [0,2])assert.equal(large.fills.at(-1).arcs[i][5],large.fills.at(-1).arcs[i+1][5]);
+  for(const i of [0,2])assert.equal(trees.arcs[i][5],trees.arcs[i+1][5]);
   // The play equipment appears only at walking zoom, leaving the
   // perimeter and the covered approach unobstructed.
   for(const [x,z] of [[351.42,-43.83],[354.52,-43.83],[351.42,-40.2],[357.8,-43.83],[351.42,-46.1]]){

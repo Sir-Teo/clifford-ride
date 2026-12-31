@@ -1,7 +1,7 @@
-import {playFrame,westTower,eastTower,towerZ,X,R,N,S,PI,beds,radius,path,ties,walkHalf,paving} from './dorm-plan.js';
+import {gateReturn,gateStreet,playFrame,westTower,eastTower,towerZ,X,R,N,S,PI,beds,radius,path,ties,walkHalf,paving} from './dorm-plan.js';
 
 // Build once on first approach, in metres for both rotating and street maps.
-let court,trees,bend,pink,links,under,pad;
+let court,trees,bend,pink,links,under,pad,apron,returns,piers;
 function prepare(){
   court=new Path2D();trees=new Path2D();bend=new Path2D();
   pink=new Path2D();links=new Path2D();under=new Path2D();
@@ -11,6 +11,15 @@ function prepare(){
   court.rect(305.12,38.63,4.18,7.74);court.rect(309.3,40.57,.93,3.86);
   court.rect(341.96,42.13,3.84,7.74);court.rect(341.03,44.07,.93,3.86);
   court.rect(321.75,64.39,6.5,8.01);
+  apron=new Path2D();returns=new Path2D();piers=new Path2D();
+  for(const side of [-1,1]){
+    const points=gateReturn.map(([d,z])=>[X+side*d,z]);
+    returns.moveTo(...points[0]);
+    for(const p of points.slice(1))returns.lineTo(...p);
+    for(const [x,z] of [points[0],points[2]])piers.rect(x-.36,z-.36,.72,.72);
+    for(const p of side<0?points.slice().reverse():points)apron.lineTo(...p);
+  }
+  apron.lineTo(X+5.45,gateStreet.road);apron.lineTo(X-5.45,gateStreet.road);apron.closePath();
   for(const {z,s,tree:[x,y]} of beds){
     trees.moveTo(X+radius,z);trees.arc(X,z,radius,0,PI,s<0);trees.closePath();
     trees.moveTo(x+3,y);trees.arc(x,y,3,0,s*2*PI,s<0);
@@ -51,6 +60,9 @@ export function drawDormWalk(g,s){
     g.fillStyle='#ffda57';
     for(const x of [westTower,eastTower])g.fillRect(x-1,towerZ-1,2,2);
   }
+  g.fillStyle='#d9cbb8';g.fill(apron);
+  g.lineWidth=.35;g.strokeStyle='#746f64';g.stroke(returns);
+  g.fillStyle='#575b54';g.fill(piers);
   g.strokeStyle='#786655';g.lineCap='butt';g.lineWidth=1.3;g.setLineDash([2,1]);g.stroke(under);
   g.fillStyle='#464e49';g.fillRect(260.82,-16.31,.6,3.5);g.fillRect(321.75,72.09,6.5,.62);
   g.restore();

@@ -26,7 +26,7 @@ const {D:{sport,areas}}=require('../data/map.json');
       const c=document.querySelector('canvas'),g=c.getContext('2d',{willReadFrequently:true});
       const results=[];
       for(const [draw,x,z,w,h] of [[drawEntrance,245,-192,100,75],[drawGateFive,245,-330,100,85],
-        [drawWestYards,250,-305,32,260],[drawDormWalk,255,-60,120,140],
+        [drawWestYards,250,-305,32,260],[drawDormWalk,255,-60,120,144],
         [drawAtrium,287,-351,35,21],[drawPool,335,-275,60,100],[sportsMap(data).draw,245,-585,159,275]]){
         c.width=w*10;c.height=h*10;
         g.setTransform(10,0,0,10,-10*x,-10*z);

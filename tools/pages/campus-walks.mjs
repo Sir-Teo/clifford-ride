@@ -1,3 +1,4 @@
+import {gateStreet} from '../../dorm-plan.js';
 import {groundRooms} from '../../international-ground.js';
 // School walk centre lines in estate metres. Reuse named outdoor landings
 // and the passages exercised by tests/campus-walk.cjs.
@@ -141,11 +142,11 @@ export function campusWalks(){
     [246.32,95.4],[245.3,97.8],street('cuihu'),[245,259.3],street('lakeside'),[244.7,349]);
   // Keep the public side of the closed garden gate separate from the
   // dormitory walk. The pavement runs behind the diagonal parking bays.
-  const apron=[325,82.96];
+  const apron=[325,gateStreet.road];
   link('luyisouth',[248.5,82],[253,82.96],apron,[398.68,82.96],[406,82.75],[408.4,83.38],[411.3,83.38],[415.8,82.96]);
-  const gate=link('luyisouth',apron,[325,74.35]);
-  gate.title=['祈福英校2号门外','School Gate 2 exterior'];
-  gate.stop=.4;
+  const gate=link('luyisouth',apron,[325,gateStreet.end]);
+  gate.title=gateStreet.label;
+  gate.stop=gateStreet.stop;
   // Follow the Hongfu kerb around the corner kiosk. The upper bridge
   // is entered on foot from the west side of the pier in 3D.
   const {x,z}=rideStart('#hongfubridge'),pier=[x,z];

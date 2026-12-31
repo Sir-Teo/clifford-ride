@@ -1,6 +1,7 @@
 // Clifford School, south garden ② on 绿怡南路. See docs/dorm-gate.md.
 // The cars, gate and fence share the same drop to the kerb in both tiers.
 import {CylinderGeometry,SphereGeometry} from './lib/three.module.min.js';
+import {gateReturn} from './dorm-plan.js';
 import {clippedHedge} from './street-hedge.js';
 import {dormFront,dormGateLift,dormWalkStart} from './college-road.js';
 
@@ -71,7 +72,10 @@ function fence(W,x,z,X,Z,sill=.57,leaf=false){
     [(z-Z)/n,0,(X-x)/n],[[0,0],[n*.89,0],[n*.89,1],[0,1]],lin(iron));
   if(leaf){
     for(const h of [.237,.826,1.946,2.154])bar(h,.039,.067,iron,'metal');
-    for(let i=0;i<=2;i++)box('metal',x+i*(X-x)/2,a+.22,z+i*(Z-z)/2,.054,1.986,.079,iron,ry);
+    // End stiles are buried inside the masonry. Both centre leaves
+    // meet at one exposed upright, shared at the garden axis.
+    box('metal',u,(a+b)/2+.22,v,.054,1.986,.079,iron,ry);
+    if(X===325&&x<X)box('metal',X,b+.22,Z,.054,1.986,.079,iron,ry);
   }
   solid(u,v,n,.227,ry);
 }
@@ -111,12 +115,12 @@ function frontage(W){
   fence(W,390.27,75.64,394.71,76.42,.195,true);
   pier(W,394.71,76.42);
   for(const s of [-1,1]){
-    const x=325+s*5.45,X=325+s*3.5;
-    pier(W,x,76.53,true);pier(W,X,72.4,true);
-    fence(W,325+s*8.35,75.64,x,76.53,.196,true);
-    fence(W,x,76.53,x-s*.87,74.25,.66);
-    fence(W,x-s*.87,74.25,X,72.4,.66);
-    fence(W,X,72.4,325,72.4,.21,true);
+    const [[X,Z],[u,v],[x,z]]=gateReturn.map(([d,h])=>[325+s*d,h]);
+    pier(W,x,z,true);pier(W,X,Z,true);
+    fence(W,325+s*8.35,75.64,x,z,.196,true);
+    fence(W,x,z,u,v,.66);
+    fence(W,u,v,X,Z,.66);
+    fence(W,X,Z,325,Z,.21,true);
   }
   const y=ground(325,72.4);
   for(const [x,h,w,d,c] of [[321.98,1.66,.247,.284,ivory],[327.18,1.75,.375,.211,'#d6c989'],

@@ -9,9 +9,9 @@ import {dormCourtLift} from '../dorm-court.js';
 
 W.setData(data);W.prepRoads();
 const {roads,ground,D}=W,r=roads[4],cut=W.kerbCuts(D.bays);
-const walls=[],signs=[],fixtures=[],B={},noop=()=>{};
+const walls=[],signs=[],fixtures=[],stiles=[],B={};
 const cars=dormGate({...W,solid:(...p)=>walls.push(p),buf:m=>B[m]??=new W.Buf(),
-  box:noop,put:(m,g,p)=>fixtures.push({m,g,p}),at:(...p)=>p,sign:(...p)=>signs.push(p)});
+  box(m,x,y,z,w,h){if(m==='metal'&&w===.054&&h===1.986)stiles.push([x,z])},put:(m,g,p)=>fixtures.push({m,g,p}),at:(...p)=>p,sign:(...p)=>signs.push(p)});
 const ring=W.pts(D.estate[0]);
 function inside(x,z){
   assert.ok(W.inside(ring,x,z)&&Math.min(...ring.map((a,i)=>seg(x,z,a,ring[(i+1)%ring.length])[0]))>260);
@@ -25,6 +25,8 @@ test('dorm gate ② and the closed leaves line up with the school garden across 
   assert.equal(label,'2');assert.ok(x<320&&z>76&&yaw===0&&y>ground(x,z)+1.78);
   assert.ok(walls.some(([X,Z,w])=>X===323.25&&Z===72.4&&w===3.5));
   assert.ok(walls.some(([X,Z,w])=>X===326.75&&Z===72.4&&w===3.5));
+  assert.equal(stiles.length,6);
+  assert.deepEqual(stiles.filter(([,z])=>z===72.4).map(([x])=>x),[323.25,325,326.75]);
   assert.ok(B.rail.nv>=4*36);
   for(const [x,z,w,d,a=0] of walls){
     for(const i of [-.5,.5])for(const j of [-.5,.5]){

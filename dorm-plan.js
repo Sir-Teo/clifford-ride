@@ -1,5 +1,8 @@
 // South garden and the kindergarten approach. See docs/rear-walk.md.
 export const X=325,R=13.4,N=40.3,S=51.4,PI=Math.PI;
+// Closed garden gate. Offsets mirror the two returns about the garden axis.
+export const gateReturn=[[3.5,72.4],[4.58,74.25],[5.45,76.53]];
+export const gateStreet={label:['祈福英校2号门外','School Gate 2 exterior'],road:82.96,end:74.35,stop:.4};
 export const beds=[{z:38.8,s:-1,tree:[324.45,36.42]},{z:50.6,s:1,tree:[325.1,53.16]}];
 export const radius=4.82;
 export const path=[[310.72,42.5],[308.5,35.15],[311.48,26.22],[318.92,22.53],

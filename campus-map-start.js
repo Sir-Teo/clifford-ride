@@ -4,6 +4,7 @@ import {campusStops,groundStart} from './campus-grounds.js';
 import {poolStop,theatreLeft,theatreRight,theatreBack,theatreFront} from './school-pool-stand.js';
 import {groundRooms} from './international-ground.js';
 import {viewHash} from './explore-position.js';
+import {gateStreet} from './dorm-plan.js';
 import {sideline} from './school-sports-layout.js';
 
 // The lobby opens the existing room tour. On the gallery, retain the
@@ -16,10 +17,15 @@ export const atriumStops=[
   spot('eastwell','East gallery','中庭东廊',318.85,-348.85,Math.PI)
 ];
 
+const {label:[zh,en],road,end,stop}=gateStreet;
+const exterior=spot('gate2',en,zh,325,road+(end-road)*stop,0);
 const notices={...groundStart('#xueyuan/notices'),start:'#xueyuan/notices'};
 
 export function campusMapStart(x,z){
-  if(x<245||x>405||z< -580||z>72.71)return;
+  // Keep the closed leaves on the courtyard side. The angled returns
+  // and the paved approach lead to the separate street bookmark.
+  if(z>72.71)return z<=road&&Math.abs(x-325)<=Math.min(5.9,3.95+.55*(z-72.4))?exterior:undefined;
+  if(x<245||x>405||z< -580)return;
   const at=id=>groundStart('#campus/'+id);
   const inside=(l,t,r,b)=>x>=l&&x<=r&&z>=t&&z<=b;
   // A short radius also selects the garage ramp and pedestrian wicket.
@@ -105,7 +111,7 @@ export function campusMapStart(x,z){
   if(inside(264,18.4,301,28.7)||inside(271.5,-13.6,273.9,18.4))return at('lightwell');
   if(inside(259.9,-11.3,305.2,57.4))return at('dorms');
   if(inside(345.8,27.1,391,59.1))return at('eastdorm');
-  if(inside(321.75,64.39,328.25,72.71))return at('gardengate');
+  if(inside(321.75,64.39,328.25,72.71)||inside(321.1,72.04,328.9,72.71))return at('gardengate');
   if(inside(305.1,38.63,315,46.37))return at('dorms');
   if(inside(336.23,42.13,345.8,49.87))return at('eastdorm');
   if(Math.hypot(x-325,Math.max(40.3-z,0,z-51.4))<=13.400001)return at('garden');

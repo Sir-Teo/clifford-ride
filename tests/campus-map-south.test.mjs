@@ -36,7 +36,11 @@ test('both dormitory links and the entire curved garden approach are selectable 
   lands(...ties[0],'dorms');
   lands(...ties[1],'eastdorm');
   lands(325,71,'gardengate');
-  assert.equal(campusMapStart(325,74),undefined);
+  const outside=campusMapStart(325,74);
+  assert.equal(outside.start,'#bike/325.000/79.516/0.00000');
+  assert.equal(outside.en,'School Gate 2 exterior');
+  for(const x of [319.55,330.45])assert.equal(campusMapStart(x,76.53),outside);
+  for(const [x,z] of [[319,74],[331,76],[325,83.1],[325,89]])assert.equal(campusMapStart(x,z),undefined);
   // Sample the two cubic curves drawn by dorm-map, including the turn off the pink walk.
   for(const i of [0,3])for(let n=0;n<=20;n++){
     const t=n/20,u=1-t;
@@ -56,7 +60,7 @@ test('the painted gate bars include their outer edges but leave the streets beyo
   for(const x of [321.76,328.24]){
     lands(x,64.4,'gardengate');
     lands(x,72.7,'gardengate');
-    assert.equal(campusMapStart(x,72.72),undefined);
+    assert.equal(campusMapStart(x,72.72).id,'gate2');
   }
   for(const z of [-16.3,-12.82])lands(260.83,z,'dormpath');
   lands(260.25,-14.56,'dormpath'); // Round cap of the 1.92 m stroke.
