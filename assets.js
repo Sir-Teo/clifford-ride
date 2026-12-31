@@ -140,7 +140,11 @@ export async function loadCars(lite=false,detail=true,street=null) {
 }
 // ---------- people: bone matrices for every frame sit in a small picture that the graphics card reads
 const HEAD=`attribute vec4 sj,sw;attribute vec3 iF;uniform highp sampler2D bones;vec4 R0,R1,R2;
-void bone(){R0=R1=R2=vec4(0.);for(int i=0;i<4;i++){float w=sw[i];if(w<.004)continue;int b=int(sj[i]+.5)*3;for(int f=0;f<2;f++){float k=w*(f==0?1.-iF.z:iF.z);int y=int((f==0?iF.x:iF.y)+.5);R0+=k*texelFetch(bones,ivec2(b,y),0);R1+=k*texelFetch(bones,ivec2(b+1,y),0);R2+=k*texelFetch(bones,ivec2(b+2,y),0);}}}
+void bone(){R0=R1=R2=vec4(0.);int y0=int(iF.x+.5);bool blend=iF.z>.001;int y1=blend?int(iF.y+.5):y0;float w0=1.-iF.z,w1=iF.z;for(int i=0;i<4;i++){float w=sw[i];if(w<.004)continue;int b=int(sj[i]+.5)*3;float k=w*w0;R0+=k*texelFetch(bones,ivec2(b,y0),0);R1+=k*texelFetch(bones,ivec2(b+1,y0),0);R2+=k*texelFetch(bones,ivec2(b+2,y0),0);if(blend){float k1=w*w1;R0+=k1*texelFetch(bones,ivec2(b,y1),0);R1+=k1*texelFetch(bones,ivec2(b+1,y1),0);R2+=k1*texelFetch(bones,ivec2(b+2,y1),0);}}}
+vec3 bp(vec3 p){vec4 q=vec4(p,1.);return vec3(dot(R0,q),dot(R1,q),dot(R2,q));}
+`;
+const HEAD_DEPTH=`attribute vec4 sj,sw;attribute vec3 iF;uniform highp sampler2D bones;vec4 R0,R1,R2;
+void bone(){R0=R1=R2=vec4(0.);int y=int((iF.z<.5?iF.x:iF.y)+.5);for(int i=0;i<4;i++){float w=sw[i];if(w<.004)continue;int b=int(sj[i]+.5)*3;R0+=w*texelFetch(bones,ivec2(b,y),0);R1+=w*texelFetch(bones,ivec2(b+1,y),0);R2+=w*texelFetch(bones,ivec2(b+2,y),0);}}
 vec3 bp(vec3 p){vec4 q=vec4(p,1.);return vec3(dot(R0,q),dot(R1,q),dot(R2,q));}
 `;
 export async function loadPeople(S,few,cap=24,scan=true) {
@@ -162,8 +166,8 @@ export async function loadPeople(S,few,cap=24,scan=true) {
     const j=new T.BufferAttribute(new Uint8Array(a.b,...w.j),4),ww=new T.BufferAttribute(new Uint8Array(a.b,...w.w),4,true),tx=new T.DataTexture(new Uint16Array(a.b,...w.anim),h.bones*3,h.frames,T.RGBAFormat,T.HalfFloatType);tx.needsUpdate=true;
     const m=new T.MeshStandardMaterial({map,normalMap,roughness:.8,envMapIntensity:.8,side:T.DoubleSide,alphaTest:.42}),d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});
     m.onBeforeCompile=s=>{s.uniforms.bones={value:tx};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD).replace('#include <beginnormal_vertex>','bone();vec3 objectNormal=vec3(dot(R0.xyz,normal),dot(R1.xyz,normal),dot(R2.xyz,normal));').replace('#include <begin_vertex>','vec3 transformed=bp(position);')};m.customProgramCacheKey=()=>'folk';
-    d.onBeforeCompile=s=>{s.uniforms.bones={value:tx};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD).replace('#include <begin_vertex>','bone();vec3 transformed=bp(position);')};d.customProgramCacheKey=()=>'folkd';
-    const lod=geos(a,w.geo).map(g=>{g.setAttribute('sj',j);g.setAttribute('sw',ww);const iF=new T.InstancedBufferAttribute(new Float32Array(cap*3),3);iF.setUsage(T.DynamicDrawUsage);g.setAttribute('iF',iF);const e=new T.InstancedMesh(g,m,cap);e.customDepthMaterial=d;e.castShadow=e.receiveShadow=true;e.frustumCulled=false;e.count=0;S.add(e);return{m:e,iF}});
+    d.onBeforeCompile=s=>{s.uniforms.bones={value:tx};s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD_DEPTH).replace('#include <begin_vertex>','bone();vec3 transformed=bp(position);')};d.customProgramCacheKey=()=>'folkd';
+    const lod=geos(a,w.geo).map(g=>{g.setAttribute('sj',j);g.setAttribute('sw',ww);const iF=new T.InstancedBufferAttribute(new Float32Array(cap*3),3);iF.setUsage(T.DynamicDrawUsage);g.setAttribute('iF',iF);const e=new T.InstancedMesh(g,m,cap);e.customDepthMaterial=d;e.castShadow=e.receiveShadow=true;e.frustumCulled=false;e.matrixAutoUpdate=false;e.count=0;S.add(e);return{m:e,iF}});
     const kid=/child/.test(w.name);
     const fit=kid?null:fitRider(lod[0].m.geometry,tx.image.data,h.clips.ride[0],h.bones,w.f,scan);
     return{f:w.f,kid,step:w.step,lod,fit}})}}

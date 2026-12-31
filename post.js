@@ -17,8 +17,8 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
   const main=rt({depthBuffer:true,samples});main.depthTexture=new T.DepthTexture(4,4,T.UnsignedIntType);
   const mask={type:T.UnsignedByteType,format:T.RedFormat};
   const ao=rt(mask),ao2=rt(mask),N=compact?0:5,dn=[...Array(N)].map(()=>rt()),up=[...Array(Math.max(0,N-1))].map(()=>rt());
-  const DEP=`uniform sampler2D dep;uniform vec2 nf,tn;float lz(vec2 p){float d=texture2D(dep,p).r;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}vec3 vp(vec2 p){vec2 sz=vec2(textureSize(dep,0));p=(floor(p*sz+.25)+.5)/sz;float z=lz(p);return vec3((p*2.-1.)*tn*z,-z);}`;
-  const U={dep:main.depthTexture,nf:new T.Vector2(),tn:new T.Vector2()};
+  const DEP=`uniform sampler2D dep;uniform vec2 nf,tn,depSize,invDepSize;float lz(vec2 p){float d=texture2D(dep,p).r;return nf.x*nf.y/(nf.y-d*(nf.y-nf.x));}vec3 vp(vec2 p){p=(floor(p*depSize+.25)+.5)*invDepSize;float z=lz(p);return vec3((p*2.-1.)*tn*z,-z);}`;
+  const U={dep:main.depthTexture,nf:new T.Vector2(),tn:new T.Vector2(),depSize:new T.Vector2(4,4),invDepSize:new T.Vector2(.25,.25)};
   // Allocate the extra half-resolution target on the first wet ride.
   const shafts=rt(mask),origin=new T.Vector2();
   const scatter=mat('uniform sampler2D dep;'+shaftMask,{dep:main.depthTexture,origin});
@@ -27,12 +27,14 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
   const mAO=mat(DEP+`uniform vec2 px;void main(){vec3 p=vp(u);if(-p.z>260.){gl_FragColor=vec4(1.);return;}
     vec3 r=vp(u+vec2(px.x,0.))-p,l=p-vp(u-vec2(px.x,0.)),t=vp(u+vec2(0.,px.y))-p,b=p-vp(u-vec2(0.,px.y));vec3 dx=abs(r.z)<abs(l.z)?r:l,dy=abs(t.z)<abs(b.z)?t:b,n=normalize(cross(dx,dy));
     float rad=clamp(-p.z*.12,.16,1.5),a=fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584))))*6.283,s=0.;
-    for(int i=0;i<${taps};i++){float k=(float(i)+.5)/${taps}.,g=a+float(i)*2.4;vec2 o=vec2(cos(g),sin(g))*k*rad/(-p.z*tn);vec2 su=u+o*.5;if(su.x<0.||su.y<0.||su.x>1.||su.y>1.)continue;vec3 d=vp(su)-p;float m=length(d)+1e-4;s+=max(0.,dot(n,d)/m-.14)*(1.-smoothstep(rad*.3,rad*1.6,m));}
+    vec2 dir=vec2(cos(a),sin(a)),scale=.5*rad/(-p.z*tn);
+    const mat2 rot=mat2(-0.7373937,0.6754632,-0.6754632,-0.7373937);
+    for(int i=0;i<${taps};i++){float k=(float(i)+.5)/${taps}.;vec2 su=u+dir*(k*scale);dir=rot*dir;if(su.x<0.||su.y<0.||su.x>1.||su.y>1.)continue;vec3 d=vp(su)-p;float m=length(d)+1e-4;s+=max(0.,dot(n,d)/m-.14)*(1.-smoothstep(rad*.3,rad*1.6,m));}
     float v=clamp(1.-s/${taps}.*2.85,0.,1.);gl_FragColor=vec4(v,0.,0.,1.);}`,{...U,px:new T.Vector2()});
   const mBl=mat(DEP+`uniform sampler2D t;uniform vec2 d;void main(){float z=lz(u),s=0.,w=0.;for(int i=-3;i<=3;i++){vec2 p=u+d*float(i);float k=exp(-abs(lz(p)-z)/(z*.03+.02))*(1.-abs(float(i))*.2);s+=texture2D(t,p).r*k;w+=k;}gl_FragColor=vec4(s/w,0.,0.,1.);}`,{...U,t:null,d:new T.Vector2()});
   const mDn=mat(`uniform sampler2D t;uniform vec2 d;uniform float th;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);vec3 s=min(texture2D(t,u+o*d).rgb,vec3(18.));c+=s;}c*=.25;float l=max(c.r,max(c.g,c.b));if(th>0.)c*=smoothstep(th,th*2.5,l);gl_FragColor=vec4(c,1.);}`,{t:null,d:new T.Vector2(),th:0});
   const mUp=mat(`uniform sampler2D t,b;uniform vec2 d;void main(){vec3 c=vec3(0.);for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++)c+=texture2D(t,u+vec2(x,y)*d).rgb*(x==0?2.:1.)*(y==0?2.:1.);gl_FragColor=vec4(c/16.+texture2D(b,u).rgb,1.);}`,{t:null,b:null,d:new T.Vector2()});
-  const mOut=mat(DEP+`uniform sampler2D t,aot,bl,reflections,shafts;uniform float dayAir,shaftWeight;uniform bool showers,filterGlints;uniform float ex,aoK,hz,sat,con,asp,aerial;uniform vec3 sv,glow,lift;uniform mat3 toW;
+  const mOut=mat(DEP+`uniform sampler2D t,aot,bl,reflections,shafts;uniform float dayAir,shaftWeight,bloomK;uniform bool showers,filterGlints;uniform float ex,aoK,hz,sat,con,asp,aerial;uniform vec3 sv,glow,lift;uniform mat3 toW;
     ${lakeMirror}
     ${streetShade}
     ${campusGrade}
@@ -41,7 +43,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
     // compressed luminance. Keep broad boundaries and text edges sharp.
     vec3 compressLight(vec3 c){return c/(1.+dot(c,vec3(.3,.6,.1)));}
     vec3 resolveGlints(vec3 rgb,float haze){
-      vec2 d=1./vec2(textureSize(t,0));
+      vec2 d=invDepSize;
       vec3 a=compressLight(texture2D(t,u+vec2(d.x,0.)).rgb);
       vec3 b=compressLight(texture2D(t,u-vec2(d.x,0.)).rgb);
       vec3 c=compressLight(texture2D(t,u+vec2(0.,d.y)).rgb);
@@ -58,14 +60,15 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
     }
     void main(){vec4 scene=texture2D(t,u);float z=lz(u);
     float distanceHaze=aerial*smoothstep(174.,520.,z)*(1.-smoothstep(1050.,1850.,z));
-    #ifdef COMPACT
     vec3 c=scene.rgb;
-    if(filterGlints)c=resolveGlints(c,distanceHaze);
+    #ifdef COMPACT
+    if(filterGlints&&z<1850.)c=resolveGlints(c,distanceHaze);
     #else
-    vec3 c=resolveGlints(scene.rgb,distanceHaze);
+    if(z<1850.)c=resolveGlints(c,distanceHaze);
     #endif
     c*=1.-distanceHaze*(.10+.16*smoothstep(.24,1.5,dot(c,vec3(.3,.6,.1))));
-    if(scene.a<-.79)c=lakeImage(c,scene.a,z);
+    vec3 ray=vec3((u*2.-1.)*tn,-1.);
+    if(scene.a<-.79)c=lakeImage(c,scene.a,z,ray);
     #ifndef COMPACT
     if(showers&&scene.a>=0.&&scene.a<.99){
       vec2 d=vec2(0.,1.4/float(textureSize(reflections,0).y));
@@ -73,32 +76,42 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
       c+=(r.rgb-c*r.a)*(1.-scene.a);
     }
     #endif
-    float a=mix(1.,texture2D(aot,u).r,aoK*(1.-smoothstep(120.,260.,z)));float l=dot(c,vec3(.3,.6,.1));a=mix(a,1.,smoothstep(.5,2.2,l)*.55);c*=mix(vec3(a),pow(vec3(a),vec3(.86,.95,1.1)),.6);
+    float l=dot(c,vec3(.3,.6,.1));
+    if(aoK>0.&&z<260.){
+      float a=mix(1.,texture2D(aot,u).r,aoK*(1.-smoothstep(120.,260.,z)));
+      a=mix(a,1.,smoothstep(.5,2.2,l)*.55);
+      if(a<.999)c*=mix(vec3(a),pow(vec3(a),vec3(.86,.95,1.1)),.6);
+    }
     // Open roofs stay bright. Under the eaves, cut diffuse skylight,
     // retaining the highlights of sunlit glass, lamps and the wet road.
-    float shade=streetShadow(z)*(1.-smoothstep(.46,1.72,l));
-    c*=1.-vec3(.34,.30,.235)*shade;
-    c=schoolLight(c,z);
-    vec3 v=normalize(vec3((u*2.-1.)*tn,-1.));float m=max(dot(v,sv),0.);float d=1.-exp(-min(z,2500.)*hz);c+=glow*(pow(m,5.)*.22+pow(m,24.)*.25+.018)*d;
+    if(z<600.){
+      vec3 worldPos=streetEye+toW*ray*z;
+      float shade=streetShadow(worldPos,z)*(1.-smoothstep(.46,1.72,l));
+      c*=1.-vec3(.34,.30,.235)*shade;
+      c=schoolLight(c,worldPos,z);
+    }
+    vec3 v=normalize(ray);float m=max(dot(v,sv),0.);float m2=m*m,m4=m2*m2,m5=m4*m,m8=m4*m4,m24=m8*m8*m8;
+    float d=1.-exp(-min(z,2500.)*hz);c+=glow*(m5*.22+m24*.25+.018)*d;
     #ifndef COMPACT
-    c+=texture2D(bl,u).rgb*.05;
+    if(bloomK>0.)c+=texture2D(bl,u).rgb*bloomK;
     #endif
     // Street-level extinction. Keep sky, map and night exposures independent.
     if(dayAir>0.){
       float air=dayAir*(1.-exp(-max(z-3.,0.)*.00165))*(1.-smoothstep(320.,950.,z));
-      vec3 veil=mix(vec3(.33,.42,.52),vec3(.73,.58,.39),m*m*m);
+      vec3 veil=mix(vec3(.33,.42,.52),vec3(.73,.58,.39),m2*m);
       c=mix(c,veil,air*.77);
-      if(shaftWeight>0.){
+      if(shaftWeight>0.&&m>.1){
         float light=texture2D(shafts,u).r;
         float path=1.-exp(-max(z-1.,0.)*.058);
-        float lobe=.32*pow(m,10.)+.58*pow(m,64.)+1.6*pow(m,590.);
+        float m10=m5*m5,m64=m8*m8;m64*=m64;m64*=m64;
+        float lobe=.32*m10+.58*m64+1.6*pow(m,590.);
         c+=vec3(1.,.69,.37)*shaftWeight*light*light*lobe*path;
       }
     }
     c*=ex;vec2 q=(u-.5)*vec2(min(asp,1.5),1.);c*=1.-dot(q,q)*.42;c=aces(c*1.35);
     float g=dot(c,vec3(.3,.59,.11));c=mix(vec3(g),c,sat);c=mix(c,c*c*(3.-2.*c),con);c+=lift*(1.-g)*(1.-g);
     c=mix(12.92*c,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));c+=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5)*.004;gl_FragColor=vec4(c,1.);}`,
-    {...U,dayAir:0,shaftWeight:0,shafts:null,filterGlints:false,showers:false,reflections:null,t:main.texture,aot:ao.texture,bl:up[0]?.texture??null,ex:1,aerial:0,aoK:.95,hz:.0016,sat:.96,con:.18,asp:1,sv:new T.Vector3(),glow:new T.Color(),lift:new T.Vector3(.005,.005,.006),lakeUp:new T.Vector3(),toW:new T.Matrix3(),campusLight:null,campusDay:0,campusNight:0,streetSky:null,streetEye:new T.Vector3()});
+    {...U,dayAir:0,shaftWeight:0,bloomK:.05,shafts:null,filterGlints:false,showers:false,reflections:null,t:main.texture,aot:ao.texture,bl:up[0]?.texture??null,ex:1,aerial:0,aoK:.95,hz:.0016,sat:.96,con:.18,asp:1,sv:new T.Vector3(),glow:new T.Color(),lift:new T.Vector3(.005,.005,.006),lakeUp:new T.Vector3(),toW:new T.Matrix3(),campusLight:null,campusDay:0,campusNight:0,streetSky:null,streetEye:new T.Vector3()});
   if(compact)mOut.defines.COMPACT=1;
   const pass=(m,t)=>{q.material=m;R.setRenderTarget(t);R.render(S,C)},v2=new T.Vector2();
   const occlusion=()=>{
@@ -119,7 +132,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
       tex.needsUpdate=true;
       mOut.uniforms.streetSky.value=tex;
     },
-    size(){R.getDrawingBufferSize(v2);const{x,y}=v2;main.setSize(x,y);for(const t of[ao,ao2])t.setSize(Math.max(1,Math.floor(x/(compact?3:2))),Math.max(1,Math.floor(y/(compact?3:2))));let w=x,h=y;for(let i=0;i<N;i++){w=Math.max(2,w>>1);h=Math.max(2,h>>1);dn[i].setSize(w,h);up[i]?.setSize(w,h)}},
+    size(){R.getDrawingBufferSize(v2);const{x,y}=v2;main.setSize(x,y);U.depSize.set(x,y);U.invDepSize.set(1/Math.max(1,x),1/Math.max(1,y));for(const t of[ao,ao2])t.setSize(Math.max(1,Math.floor(x/(compact?3:2))),Math.max(1,Math.floor(y/(compact?3:2))));let w=x,h=y;for(let i=0;i<N;i++){w=Math.max(2,w>>1);h=Math.max(2,h>>1);dn[i].setSize(w,h);up[i]?.setSize(w,h)}},
     render(scene,sun,enclosed=false){const auto=R.info.autoReset;R.info.autoReset=false;R.info.reset();R.setRenderTarget(main);R.render(scene,cam);
       // All passes share these vectors. Use the actual projection, including
       // optical zoom, when reconstructing view-space depth and reflections.
@@ -130,6 +143,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
       // colour grading and occlusion, skip the nine outdoor bloom passes.
       const o=mOut.uniforms,rain=o.showers.value,n=enclosed?0:N;
       o.bl.value=enclosed?null:up[0]?.texture??null;
+      o.bloomK.value=enclosed?0:.05;
       if(enclosed)o.showers.value=false;
       if(!compact&&o.showers.value){
         const scale=low?3:2;
@@ -138,7 +152,8 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
         pass(reflection,sheen);
         mOut.uniforms.reflections.value=sheen.texture;
       }
-      if(this.ao)occlusion();
+      const runAO=this.ao&&!(cam.position.y>420&&cam.near>5);
+      if(runAO)occlusion();
       let src=main;for(let i=0;i<n;i++){mDn.uniforms.t.value=src.texture;mDn.uniforms.d.value.set(.5/src.width,.5/src.height);mDn.uniforms.th.value=i?0:1.6;pass(mDn,dn[i]);src=dn[i]}
       let u=dn[n-1];for(let i=n-2;i>=0;i--){mUp.uniforms.t.value=u.texture;mUp.uniforms.b.value=dn[i].texture;mUp.uniforms.d.value.set(1/u.width,1/u.height);pass(mUp,up[i]);u=up[i]}
       o.toW.value.setFromMatrix4(cam.matrixWorld);
@@ -153,7 +168,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low?2:4}={}){
         o.shafts.value=shafts.texture;
       }
       const strength=o.aoK.value;
-      if(!this.ao)o.aoK.value=0;
+      if(!runAO)o.aoK.value=0;
       pass(mOut,null);
       o.aoK.value=strength;
       o.showers.value=rain;

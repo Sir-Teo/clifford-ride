@@ -66,11 +66,13 @@ const wetSurface=lookout=>`
     roughnessFactor=mix(roughnessFactor,.54-.13*depth-.32*pool+min(.055,.4*grain),film);
     normal=normalize(mix(normal,nonPerturbedNormal,film*(.28+.68*pool)));
     // Suppress subpixel rings at a distance and on grazing surfaces.
-    vec2 footprint=fwidth(p);
-    float visible=1.-smoothstep(.009,.035,max(footprint.x,footprint.y));
-    if(visible*pool*rainImpact>0.){
-      vec2 ripple=splashSlope(p)*(.13*pool*film*visible*rainImpact);
-      normal=normalize(normal+mat3(viewMatrix)*vec3(ripple.x,0.,ripple.y));
+    if(pool*rainImpact>0.){
+      vec2 footprint=fwidth(p);
+      float visible=1.-smoothstep(.009,.035,max(footprint.x,footprint.y));
+      if(visible>0.){
+        vec2 ripple=splashSlope(p)*(.13*pool*film*visible*rainImpact);
+        normal=normalize(normal+mat3(viewMatrix)*vec3(ripple.x,0.,ripple.y));
+      }
     }
   }
 `;

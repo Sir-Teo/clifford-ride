@@ -13,7 +13,7 @@ export function wetReflections(touch){
     vec3 p=vp(u);
     float z=-p.z;
     if(z>54.||z<.5)return;
-    vec2 px=1./vec2(textureSize(dep,0));
+    vec2 px=invDepSize;
     vec3 dx=vp(u+vec2(px.x,0.))-p,dy=vp(u+vec2(0.,px.y))-p;
     vec3 normal=normalize(cross(dx,dy));
     if(dot(normal,upView)<.86)return;
@@ -27,7 +27,9 @@ export function wetReflections(touch){
     vec3 end=p+ray*44.;
     vec2 uv0=.5+.5*p.xy/(z*tn);
     vec2 span=.5+.5*end.xy/(-end.z*tn)-uv0;
-    float strength=mix(.068,.56,pow(1.-grazing,3.))*(1.-smoothstep(25.,54.,z));
+    float g1=1.-grazing;
+    float strength=mix(.068,.56,g1*g1*g1)*(1.-smoothstep(25.,54.,z));
+    float invZ=1./z,invEnd=-1./end.z;
     float prev=0.;
     const int steps=${touch?14:22};
     for(int i=1;i<=steps;i++){
@@ -35,19 +37,19 @@ export function wetReflections(touch){
       vec2 screen=uv0+span*s;
       if(min(min(screen.x,screen.y),min(1.-screen.x,1.-screen.y))<.001)break;
       float surface=lz(screen);
-      float depth=1./mix(1./z,-1./end.z,s);
+      float depth=1./mix(invZ,invEnd,s);
       if(surface<depth-.012){
         // A foreground silhouette has no visible back face to trace.
         if(surface<z-.04)break;
         float lo=prev,hi=s;
         for(int j=0;j<4;j++){
           float mid=(lo+hi)*.5;
-          float diff=1./mix(1./z,-1./end.z,mid)-lz(uv0+span*mid);
+          float diff=1./mix(invZ,invEnd,mid)-lz(uv0+span*mid);
           if(diff>0.)hi=mid;else lo=mid;
         }
         vec2 hit=uv0+span*hi;
         float hz=lz(hit);
-        float err=1./mix(1./z,-1./end.z,hi)-hz;
+        float err=1./mix(invZ,invEnd,hi)-hz;
         float edge=min(min(hit.x,hit.y),min(1.-hit.x,1.-hit.y));
         float fade=smoothstep(0.,.06,edge)*(1.-smoothstep(.06,.32+hz*.035,err));
         vec3 colour=texture2D(street,hit).rgb;

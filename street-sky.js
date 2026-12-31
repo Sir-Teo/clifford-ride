@@ -56,9 +56,7 @@ export function streetSky(compact){
 export const streetShade=`
   uniform sampler2D streetSky;
   uniform vec3 streetEye;
-  float streetShadow(float depth){
-    if(depth>=600.)return 0.;
-    vec3 world=streetEye+toW*vec3((u*2.-1.)*tn,-1.)*depth;
+  float streetShadow(vec3 world,float depth){
     vec2 p=world.xz/vec2(${spanX}.,${spanZ}.)+.5;
     if(any(lessThan(p,vec2(0.)))||any(greaterThan(p,vec2(1.))))return 0.;
     vec2 walls=texture2D(streetSky,p).rg;

@@ -85,9 +85,8 @@ export function lightCampus(out,baked){
 export const campusGrade=`
   uniform sampler2D campusLight;
   uniform float campusDay,campusNight;
-  vec3 schoolLight(vec3 c,float z){
+  vec3 schoolLight(vec3 c,vec3 p,float z){
     if(campusDay+campusNight<=0.||z>180.)return c;
-    vec3 p=streetEye+toW*vec3((u*2.-1.)*tn,-1.)*z;
     vec2 uv=(p.xz-vec2(${x0}.,${z0}.))/vec2(${width/2}.,${height/2}.);
     if(any(lessThanEqual(uv,vec2(0.)))||any(greaterThanEqual(uv,vec2(1.))))return c;
     vec4 mask=texture2D(campusLight,uv);

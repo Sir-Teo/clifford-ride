@@ -5,8 +5,7 @@ export const lakeMirror=`
   uniform vec3 lakeUp;
   vec2 lakeProject(vec3 q){return .5-.5*q.xy/(q.z*tn);}
 
-  vec3 lakeImage(vec3 base,float tag,float depth){
-    vec3 v=vec3((u*2.-1.)*tn,-1.);
+  vec3 lakeImage(vec3 base,float tag,float depth,vec3 v){
     float pitch=-dot(lakeUp,v);
     float height=pitch*depth;
     if(height<.01||height>22.||pitch>.52)return base;
@@ -53,11 +52,12 @@ export const lakeMirror=`
     valid*=1.-smoothstep(.12,.65,abs(front-z)/max(z,front));
     valid*=1.-smoothstep(6.,22.,height);
     valid*=1.-smoothstep(.26,.52,pitch);
-    vec2 blur=vec2(.66,1.31)/vec2(textureSize(t,0));
+    vec2 blur=vec2(.66,1.31)*invDepSize;
     vec3 scene=.46*texture2D(t,hit).rgb+
       .27*(texture2D(t,hit-blur).rgb+texture2D(t,hit+blur).rgb);
     scene=min(scene,vec3(3.));
-    float grazing=.035+.965*pow(1.-pitch/length(v),5.);
+    float f1=1.-pitch/length(v),f2=f1*f1;
+    float grazing=.035+.965*f2*f2*f1;
     // The olive bed contributes between the reflected columns. Keep
     // some of the water material's specular highlights and night glow.
     // Beyond the foot of the towers, shallow rays cross the hazy

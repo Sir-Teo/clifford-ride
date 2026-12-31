@@ -498,13 +498,15 @@ T.ShaderChunk.fog_pars_fragment='#ifdef USE_FOG\nuniform vec3 fogColor;varying f
 T.ShaderChunk.fog_fragment=`
 #ifdef USE_FOG
   float fogFactor=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);
-  vec2 fe=smoothstep(vec2(1750.,1330.),vec2(2330.,1840.),abs(vFW));
-  // The overview hides the outer terrain. At riding height, retain the
-  // colour of the foreground and taper the last section of road instead.
-  float distanceToEdge=min(2350.-abs(vFW.x),min(1860.-vFW.y,1900.+vFW.y));
-  float fringe=(1.-smoothstep(0.,24.,distanceToEdge))*smoothstep(1.5,18.,vFogDepth);
-  float fade=max(smoothstep(75.,236.,cameraPosition.y),smoothstep(14.,165.,vFogDepth));
-  fogFactor=max(fogFactor,max(fringe,fade*(1.-(1.-fe.x)*(1.-fe.y))));
+  if(abs(vFW.x)>1750.||abs(vFW.y)>1330.){
+    vec2 fe=smoothstep(vec2(1750.,1330.),vec2(2330.,1840.),abs(vFW));
+    // The overview hides the outer terrain. At riding height, retain the
+    // colour of the foreground and taper the last section of road instead.
+    float distanceToEdge=min(2350.-abs(vFW.x),min(1860.-vFW.y,1900.+vFW.y));
+    float fringe=(1.-smoothstep(0.,24.,distanceToEdge))*smoothstep(1.5,18.,vFogDepth);
+    float fade=max(smoothstep(75.,236.,cameraPosition.y),smoothstep(14.,165.,vFogDepth));
+    fogFactor=max(fogFactor,max(fringe,fade*(1.-(1.-fe.x)*(1.-fe.y))));
+  }
   gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,fogFactor);
 #endif`;
 const $=i=>document.getElementById(i),{clamp,ground,rng}=W,touch=matchMedia('(pointer:coarse)').matches,calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -523,17 +525,18 @@ const worldURL=packed?new URL('./world.json'+new URL(import.meta.url).search,imp
 async function readMap(response) {
   if (!response.body||typeof TextDecoder==='undefined') return response.json();
   const reader=response.body.getReader(), decoder=new TextDecoder();
-  let json="";
-  const total=Number(response.headers.get('content-length')) || 3656176;
+  const chunks=[];
+  const total=Number(response.headers.get('content-length')) || (packed?2485175:3656176);
   let received=0;
   for (;;) {
     const {done,value}=await reader.read();
     if (done) break;
-    json+=decoder.decode(value,{stream:true});
+    chunks.push(decoder.decode(value,{stream:true}));
     received+=value.length;
     $('bar').firstChild.style.width=Math.min(60,received/total*60)+'%';
   }
-  return JSON.parse(json+decoder.decode());
+  chunks.push(decoder.decode());
+  return JSON.parse(chunks.join(''));
 }
 // Check WebGL before downloading the whole map.
 ensureRoundRect();
@@ -570,6 +573,19 @@ const reduced=touch||compact;
 // The west-lit afternoon views have a much thinner cloud deck than the
 // morning ride. Load just one daytime hemisphere, also used for reflections.
 const fieldLight=()=>location.hash==='#schoolside'||location.hash==='#schoolfield';
+const streetGlassPromise=loadImage('./tex/garden-street.webp').then(image=>{
+  const t=new T.Texture(image);
+  t.wrapS=T.RepeatWrapping;
+  t.needsUpdate=true;
+  return t;
+}).catch(error=>{
+  console.warn('Using the sky alone for parked car reflections',error);
+  return null;
+});
+// Start optional vehicle downloads in parallel with the map and textures.
+// Retain the no-download fleet for data saver and graphics recovery.
+const vehicles=streetGlassPromise.then(glass=>
+  loadCars(compact,!navigator.connection?.saveData&&hdr&&!graphics.interrupted,glass));
 async function loadSurfaces(){
   return Promise.all([
     Promise.all([fieldLight()?'sky_cirrus':'sky_day','sky_dusk'].map(async name=>{
@@ -586,15 +602,7 @@ async function loadSurfaces(){
         return null;
       }
     })),
-    loadImage('./tex/garden-street.webp').then(image=>{
-      const t=new T.Texture(image);
-      t.wrapS=T.RepeatWrapping;
-      t.needsUpdate=true;
-      return t;
-    }).catch(error=>{
-      console.warn('Using the sky alone for parked car reflections',error);
-      return null;
-    }),
+    streetGlassPromise,
     loadImage('./tex/garden-plates.png').then(setGardenPlates).catch(error=>{
       console.warn('Using local fonts for 18th Street signs',error);
     }),
@@ -611,7 +619,7 @@ async function loadSurfaces(){
       console.warn('Using the sky alone in the 绿怡南路 mirror',error);
     }),
     W.loadTextures(reduced,compact),
-    compact?null:Promise.race([document.fonts?.load('700 40px "Noto Sans SC"','祈福新村医院学校').catch(()=>0),new Promise(r=>setTimeout(r,2500))])
+    compact?null:Promise.race([document.fonts?.load('700 40px "Noto Sans SC"','祈福新村医院学校').catch(()=>0),new Promise(r=>setTimeout(r,450))])
   ]);
 }
 let outlines,PHOTO,streetGlass;
@@ -872,9 +880,6 @@ function setRain(on){
   if(on)audio();
 }
 // ---------- world
-// Start optional downloads while the procedural world is being built.
-// Retain the no-download fleet for data saver and graphics recovery.
-const vehicles=loadCars(compact,!navigator.connection?.saveData&&hdr&&!graphics.interrupted,streetGlass);
 await step(62);W.makeMaterials({compact,tight:graphics.mobileSafari});await step(68);const terrain=W.makeTerrain(compact);W.mats.terrain=terrain.material;const terrainGroup=terrainTiles(terrain);
 S.add(terrainGroup);registerRidge(S,terrainGroup,terrain.geometry);
 lowlandPlane(S,SU);
