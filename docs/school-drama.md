@@ -1,0 +1,7 @@
+# Fringe Festival counter
+
+In [view 6](../index.html#school/drama/6), look along the cupboards under the Canada display. The [school's Fringe Festival photo](https://cliffordschool.org/wp-content/uploads/2023/05/clifford-international-school-panyu-guangzhou-fringe-festival-event-1-scaled.jpg) shows the red rim inside the green basket and a dark horizontal slot above each pale cupboard pull. The [school showcase at 00:29.5–00:30.8](https://cliffordschool.org/wp-content/uploads/2025/03/clifford-international-school-showcase-banner.mp4#t=29.5) shows a similar pale turquoise basket in a presenter's hands. Its square openings help interpret the side pattern. The hole count, sizes and four folders inside are estimates.
+
+The [International graduation film at 03:31](https://www.bilibili.com/video/BV1w4411K7jb/?t=211) shows pale desks facing a chalkboard before cutting to the lifts. Those frames do not establish which room hosted the festival. The [祈福新邨 programme](https://www.sohu.com/a/998368717_121293471) describes a separate International Open Day. The [Fringe Festival](https://cliffordschool.org/student-life/school-events/) photo remains the reference for this arrangement.
+
+Three sides of the basket sample a grid painted in the bottom margin of the existing Canada sheet. Flat dark slots and pale lips replace solid cupboard handles. Both profiles save 76 triangles across the nine pulls and basket, with the same walking boundary and texture count.

@@ -188,6 +188,7 @@ export function makeDrama(W){
   p(0,.704,.046,6.03,2.174,.086,'#be905c');
   art('canada',768,256,(g,w,h)=>{
     g.fillStyle='#b88e5c';g.fillRect(0,0,w,h);
+    g.save();g.scale(1,212/256);
     g.textAlign='center';
     // Photo 7 shows individual letter sheets and hand-drawn heads.
     // The characters here are fictional cut-outs.
@@ -211,8 +212,14 @@ export function makeDrama(W){
       g.fillStyle=ink;
       for(let i=0;i<5;i++)g.fillRect(x+6,93+i*7,33+(j+i)%8,2);
     }
+    g.restore();
+    // Reserve a narrow strip for the counter basket's square vents.
+    g.fillStyle='#269957';g.fillRect(0,214,172,42);
+    g.fillStyle='#135c39';
+    for(let j=0;j<5;j++)for(let i=0;i<22;i++)
+      g.fillRect(6+i*7+(i<11?0:10),218+j*7,4,5);
   });
-  panel('canada',0,.77,.096,5.97,2.068);
+  panel('canada',0,.77,.096,5.97,2.068,0,pearl,[[0,.172],[1,.172],[1,1],[0,1]]);
   bookcase(W,3.817,.308,1.122,2.08,5,2);
   screen(W,shadow,-2.13,.756,8,.575,true);
   screen(W,shadow,-3.43,1.109,3,.486);
@@ -235,19 +242,24 @@ export function makeDrama(W){
   for(let i=0;i<9;i++){
     const z=3.772+.527*i;
     p(-4.203,.107,z,.051,.719,.52,pearl);
-    p(-4.173,.69,z,.014,.041,.192,steel);
+    // The recessed pulls read as a dark slot above a pale lip.
+    panel('plain',-4.175,.711,z,.192,.066,pi/2,'#565251');
+    panel('plain',-4.173,.71,z,.177,.044,pi/2,trim);
   }
   p(-4.426,.892,6.84,.426,.015,.605,steel);
   p(-4.426,.908,6.84,.363,.005,.535,'#63727a');
   box('metal',-4.652,.897,6.84,.032,.293,.032,steel);
   box('metal',-4.568,1.165,6.84,.204,.025,.028,steel);
   box('metal',-4.482,1.093,6.84,.026,.088,.026,steel);
-  // The counter in the festival photograph has a basket of folders,
-  // a yellow tote with dark webbing and a pair of pump bottles.
-  for(const [z,c,h] of [[5.48,'#ca3a3a',.017],[5.49,'#369a68',.042]]){
-    p(-4.473,.891+h,z,.322,.077,.439,c);
-    p(-4.473,.956+h,z,.339,.015,.452,c);
-  }
+  // Fringe photo 1 shows a red rim nested inside the green basket.
+  // The side vents also show on a similar basket in Showcase 00:30.
+  p(-4.473,.89,5.48,.322,.112,.439,'#269957');
+  p(-4.473,1.002,5.48,.339,.015,.452,'#369a68');
+  p(-4.473,1.017,5.48,.319,.012,.438,'#af393d');
+  W.plane('plain',-4.473,1.03,5.48,.294,.409,'#632c29');
+  const vents=[[.003,.005],[.222,.005],[.222,.16],[.003,.16]];
+  panel('canada',-4.309,.893,5.48,.432,.108,pi/2,pearl,vents);
+  for(const s of [-1,1])panel('canada',-4.473,.893,5.48+s*.222,.317,.108,s<0?pi:0,pearl,vents);
   for(let i=0;i<4;i++)p(-4.54+i*.049,.981,5.476,.023,.14-.009*i,.326,paint[i],0,0,.12);
   p(-4.479,.892,4.727,.24,.296,.343,'#f4c130');
   for(const s of [-1,1]){
