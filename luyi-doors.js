@@ -48,9 +48,14 @@ export function luyiDoors(tops,{ground,box,buf}){
     for(let j=0;j<8;j++)
       plain.quad(arch(j,.61,front+.012),arch(j,.73,front+.012),
         arch(j+1,.73,front+.012),arch(j+1,.61,front+.012),n,uv,pale);
-    for(let j=0;j<4;j++)
-      glass.quad(arch(8-j,.632,front-.055),arch(j,.632,front-.055),
-        arch(j+1,.632,front-.055),arch(7-j,.632,front-.055),n,uv,green);
+    // One fanlight. Sample the upper wash of lobbyLight above the doors
+    // so the night texture doesn't repeat a whole lobby in every strip.
+    const pane=glass.nv;
+    for(let j=0;j<=8;j++){
+      const a=j*Math.PI/8;
+      glass.v(...arch(j,.632,front-.055),...n,.5+.3*Math.cos(a),.85+.14*Math.sin(a),...green);
+      if(j>1)glass.tri(pane,pane+j-1,pane+j);
+    }
 
     const tile=buf('tile',x,z);
     for(const side of [-1,1]){

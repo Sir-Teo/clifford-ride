@@ -11,13 +11,28 @@ W.prepRoads();
 test('348 terrace doors have 322 gables, fanlights and terrain-following approaches',()=>{
   const tops=[...luyiSiteIndex(d,W).values()].map(luyi=>({luyi}));
   tops.push({}, {luyi:{type:'pair',door:{}}});
-  const boxes=[],faces=[],vertices=[],triangles=[];
+  const boxes=[],faces=[],vertices=[],triangles=[],panes=[];
   const buf=m=>({get nv(){return vertices.length},quad:(...args)=>faces.push([m,...args]),
-    v:(...args)=>vertices.push(args),tri:(...args)=>triangles.push(args)});
+    v:(...args)=>{
+      if(m==='lobbyGlass')panes.push(args);
+      vertices.push(args);
+    },tri:(...args)=>triangles.push(args)});
   luyiDoors(tops,{ground:W.ground,box:(...args)=>boxes.push(args),buf});
   assert.equal(boxes.filter(([m])=>m==='lobbyGlass').length,348);
   assert.equal(faces.filter(([m])=>m==='tile').length,322*2);
-  assert.equal(faces.filter(([m])=>m==='lobbyGlass').length,322*4);
+  assert.equal(panes.length,322*9);
+  assert.equal(triangles.length,322*(7+3)); // pane and pediment
+  for(let i=0;i<panes.length;i+=9){
+    const [right,left]=[panes[i],panes[i+8]],rise=panes[i+4][1]-right[1];
+    const width=Math.hypot(right[0]-left[0],right[2]-left[2]);
+    assert.ok(Math.abs(rise-.465*width)<1e-6);
+    for(const [x,y,z,,,,u,v] of panes.slice(i,i+9)){
+      // Continuous planar projection inside the wash above the lobby doors.
+      const offset=Math.hypot(x-left[0],z-left[2])/width;
+      assert.ok(Math.abs(u-(.2+.6*offset))<1e-6);
+      assert.ok(Math.abs(v-(.85+.14*(y-right[1])/rise))<1e-6);
+    }
+  }
   for(const [,x,y,z,w,h,d,,angle] of boxes){
     assert.ok([x,y,z,w,h,d,angle].every(Number.isFinite)&&w>0&&h>0&&d>0);
     for(const s of [-w/2,w/2])for(const t of [-d/2,d/2])
