@@ -10,9 +10,10 @@ const dist=(A,B)=>Math.hypot(A[0]-B[0],A[1]-B[1],A[2]-B[2]);
 function check({rowPlan,front,width,depth}){
   const a=width/2-.12,b=depth/2-.12,k=rowPlan.jamb,high=9.48,h=high+.097;
   const P=(x,y,z)=>[x*front*rowPlan.mirror,y,z*front];
-  const vertices=[],faces=[],caps=[],trim=[];
+  const vertices=[],faces=[],caps=[],trim=[],edges=[];
   const tile={get nv(){return vertices.length},v(...v){vertices.push(v)},tri(...t){faces.push(t)}};
-  gardenRowRoof({a,b,k,high,block:(...v)=>trim.push(v),P,N:P,tile,
+  const ceramic={get nv(){return trim.length},v(...v){trim.push(v)},tri(...t){edges.push(t)}};
+  gardenRowRoof({a,b,k,high,ceramic,lin:c=>[c],P,N:P,tile,
     ridge:(A,B)=>caps.push(key(P(...A),P(...B))),red:rowPlan.red,rowPlan});
   const seams=new Map();
   let area=0;
@@ -33,10 +34,24 @@ function check({rowPlan,front,width,depth}){
   const H=h+rowPlan.rise,L=-a-.476,R=a+.476,D=-b-.476,F=b+.476,J=.77,K=k-.37;
   const footprint=(R-L)*(J-D)+(R-K)*(F-J);
   near(area,footprint);
-  for(const y of [h-.1,h-.02]){
-    const slabs=trim.filter(([,lo,,,height])=>lo<y&&lo+height>y);
-    near(slabs.reduce((s,[,,,w,,d])=>s+w*d,0),footprint);
+  assert.equal(trim.length,54);
+  assert.equal(edges.length,28);
+  const areas={bottom:0,'#f7f6ef':0,'#994634':0};
+  for(const t of edges){
+    const [a,b,c]=t.map(i=>trim[i]);
+    const [x,y,z]=b.map((v,i)=>v-a[i]),[X,Y,Z]=c.map((v,i)=>v-a[i]);
+    const cross=[y*Z-z*Y,z*X-x*Z,x*Y-y*X],length=Math.hypot(...cross);
+    for(const v of [a,b,c]){
+      for(let i=0;i<3;i++)near(v[i+3],cross[i]/length);
+      assert.equal(v[8],a[8]);
+      if(a[4]===-1)near(v[1],h-.135);
+    }
+    areas[a[4]===-1?'bottom':a[8]]+=length/2;
   }
+  const perimeter=2*(R-L+F-D);
+  near(areas.bottom,footprint);
+  near(areas['#f7f6ef'],perimeter*.086);
+  near(areas['#994634'],perimeter*.049);
   const corners=[[L,D],[R,D],[R,F],[K,F],[K,J],[L,J]].map(([x,z])=>P(x,h,z));
   const eaves=corners.map((p,i)=>key(p,corners[(i+1)%6]));
   assert.deepEqual([...seams].filter(([,n])=>n===1).map(([edge])=>edge).sort(),eaves.sort());

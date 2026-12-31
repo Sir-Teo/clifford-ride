@@ -1,6 +1,6 @@
 // One tiled hip roof over both arms of the third storey. The shorter
 // span either meets the main ridge or keeps the same pitch and drops.
-export function gardenRowRoof({a,b,k,high,block,P,N,tile,ridge,red,rowPlan,matchPitch=false}){
+export function gardenRowRoof({a,b,k,high,ceramic,lin,P,N,tile,ridge,red,rowPlan,matchPitch=false}){
   const h=high+.097,rise=rowPlan.rise,H=h+rise;
   const left=-a-.476,right=a+.476,rear=-b-.476,front=b+.476;
   const jamb=k-.37,court=.4+.37;
@@ -14,16 +14,29 @@ export function gardenRowRoof({a,b,k,high,block,P,N,tile,ridge,red,rowPlan,match
   const west=[left+rearRun,H,elbow[2]],tip=[right-wingRun,level,front-wingRun];
   const joint=matchPitch?[tip[0],level,court-wingRun]:elbow;
 
-  // L-shaped soffit and flush clay fascia, split across the inside corner.
-  if(block)for(const [x,z,Z] of [[left,rear,court],[jamb,court,front]]){
-    const u=(x+right)/2,v=(z+Z)/2;
-    block(u,h-.135,v,right-x,.086,Z-z,'#f7f6ef','white');
-    block(u,h-.049,v,right-x,.049,Z-z,'#994634','white');
-  }
-
   // Eaves wind counterclockwise in (u,v). In 3D with y up this order
   // would give downward normals unless the villa is mirrored.
   const X=N(1,0,0),Z=N(0,0,1),mirror=X[0]*Z[2]<X[2]*Z[0];
+  const rim=[A,B,C,D,E,F];
+  // Only the underside and six outer edges show below the tile.
+  // Follow the notch without closing off the terrace.
+  if(ceramic){
+    const white=lin('#f7f6ef'),clay=lin('#994634'),base=ceramic.nv;
+    const tri=(a,b,c)=>mirror?ceramic.tri(a,c,b):ceramic.tri(a,b,c);
+    for(const [x,,z] of rim)ceramic.v(...P(x,h-.135,z),0,-1,0,0,0,...white);
+    tri(base,base+1,base+4);tri(base,base+4,base+5);
+    tri(base+1,base+2,base+3);tri(base+1,base+3,base+4);
+    for(const [i,[x,,z]] of rim.entries()){
+      const [X,,Z]=rim[(i+1)%6],l=Math.hypot(X-x,Z-z);
+      const n=N((Z-z)/l,0,(x-X)/l);
+      for(const [lo,hi,c] of [[h-.135,h-.049,white],[h-.049,h,clay]]){
+        const t=ceramic.nv;
+        for(const p of [[x,lo,z],[x,hi,z],[X,hi,Z],[X,lo,Z]])
+          ceramic.v(...P(...p),...n,0,0,...c);
+        tri(t,t+1,t+2);tri(t,t+2,t+3);
+      }
+    }
+  }
   function slope(run,A,B,...peaks){
     const length=Math.hypot(B[0]-A[0],B[2]-A[2]);
     const dx=(B[0]-A[0])/length,dz=(B[2]-A[2])/length;
@@ -52,5 +65,5 @@ export function gardenRowRoof({a,b,k,high,block,P,N,tile,ridge,red,rowPlan,match
     ridge(west,elbow);ridge(joint,tip);
     if(matchPitch)ridge(elbow,joint);
   }
-  return [A,B,C,D,E,F];
+  return rim;
 }

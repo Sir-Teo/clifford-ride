@@ -528,7 +528,7 @@ export function gardenVilla({x,z,width,depth,front,base,lo,box,buf,lin,rng,seed,
   if(design){
     if(rowPlan?.arch)porchArch({entry,f,fh,block,P,N,buf,x,z,lin});
     if(serviceWing)gardenService({a,fh,block,P,N,x,z,lin,buf,foundation});
-    gardenRowRoof({a,b,k,high,block,P,N,tile,ridge,red,rowPlan:design,matchPitch:!!street});
+    gardenRowRoof({a,b,k,high,ceramic,lin,P,N,tile,ridge,red,rowPlan:design,matchPitch:!!street});
     return;
   }
   hip(-a-.476,a+.476,-b-.476,f+.483,high+.097,2.15);
