@@ -28,6 +28,12 @@ for(const compact of [true,false])test('Lower Elementary music room, compact='+c
     assert.ok(opening(2.47,1.46));
     assert.ok(hit([-2.671,1.039,6.64],[0,0,1],.19),'desktop microphone');
     assert.ok(hit([2.225,.8,7.351],[0,-1,0],.16),'drum head');
+    // Look across the rug. Daylight passes under the middle panel,
+    // while the two pedestal fronts reach down beside the opening.
+    const desk=(y,z)=>hit([1.92,y,z],[1,0,0],1);
+    assert.ok(!desk(.25,5.53));
+    for(const z of [5.044,6.016])assert.ok(desk(.08,z));
+    assert.ok(desk(.69,5.53).distance<desk(.45,5.53).distance-.03);
     const p={x:-4.52,z:1.46};
     floor.move(p,5.52,0);
     assert.ok(Math.abs(p.x-1)<.001,'straight across the rug from the corridor');

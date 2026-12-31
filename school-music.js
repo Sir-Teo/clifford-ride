@@ -181,14 +181,19 @@ function workDesk(W,b,shadow){
   const {box,cyl}=W,x=2.496,z=5.53;
   shadow(x,z,.805,1.462);
   b(x,.739,z,.766,.061,1.397,'#e5e3da');
-  b(x-.339,.171,z,.043,.577,1.336,'#c3c7c5');
+  // The class photo shows daylight between two pedestals, with a
+  // short silver strip just below the top, facing the rug.
+  b(x-.339,.309,z,.043,.437,.72,'#c3c7c5');
+  box('metal',x-.379,.676,z,.049,.036,.535,chrome);
   for(const k of [-1,1]){
     b(x,.009,z+.662*k,.689,.74,.06,'#c3c6c1');
     b(x,.01,z+.662*k,.691,.047,.065,steel);
   }
   b(x-.402,.736,z,.022,.042,1.391,steel);
-  b(x,.106,z-.497,.606,.603,.279,trim);
-  b(x-.362,.108,z-.486,.043,.614,.328,'#bdc0b9');
+  for(const side of [-1,1]){
+    b(x,.012,z+side*.497,.669,.727,.293,trim);
+    b(x-.362,.012,z+side*.486,.043,.727,.328,'#bdc0b9');
+  }
   // The two round fittings on the drawer face look out across the rug.
   const front=W.buf('plain');
   for(const y of [.221,.659]){
@@ -206,12 +211,13 @@ function workDesk(W,b,shadow){
   b(x-.081,1.015,z-.46,.025,.021,.285,'#cf5043');
   b(x-.112,.804,z+.171,.322,.038,.323,'#86624f');
   b(x-.115,.84,z+.174,.305,.007,.312,paper);
-  for(let j=0;j<4;j++)box('plain',x-.121,.849+j*.005,z+.133,.277,.005,.231,paper,.021*j);
+  b(x-.121,.847,z+.133,.277,.017,.231,paper);
+  b(x-.121,.864,z+.133,.277,.005,.231,paper,.063);
   b(x-.164,.869,z+.208,.041,.023,.059,'#414445');
   b(x-.027,.872,z+.093,.176,.013,.013,'#48759b',-.28);
   plant(W,x+.139,.801,z+.476,.355);
-  cyl('plain',x-.201,.801,z-.171,.052,.106,paint[7],9);
-  for(let j=-2;j<=2;j++)cyl('plain',x-.202+j*.013,.875,z-.172,.006,.119+.014*Math.cos(j),paint[j+3],6);
+  cyl('plain',x-.201,.8,z-.171,.052,.107,paint[7],9,.052,2);
+  for(let j=-2;j<=2;j++)cyl('plain',x-.202+j*.013,.875,z-.172,.006,.119+.014*Math.cos(j),paint[j+3],6,.006,2);
   // Smaller white work table and the low chair by the left wall.
   const u=3.185,v=1.027;
   shadow(u,v,.911,1.604,.32);

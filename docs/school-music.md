@@ -19,3 +19,9 @@ The [classroom film notes](school-film.md) compare the other three views with th
 - [01:29](https://cliffordschool.org/wp-content/uploads/2024/11/clifford-international-school-guangzhou-china-grade-3-music-2024.mp4#t=89) shows the peg holes, rounded mallet heads and red grips on the [barred instruments](../index.html#school/music/7).
 
 The [2019 graduation film at 08:54–08:56](https://www.bilibili.com/video/BV1w4411K7jb/?t=534) also shows a black speaker and trailing cables in a different classroom. It gives no evidence for the location or layout of this room.
+
+## Teaching desk beneath the window
+
+[Look across the rug](../index.html#school/music/1). In the [Bilingual Elementary class photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i5a7fe5b06525a5c5/version/1789630139/image.jpg), daylight shows between two grey pedestals. Both round fittings are on the left. A short silver strip sits below the desktop between the supports. The panel height, depth of the supports and strip profile are estimates. The [CA film at 00:17–00:19](https://www.bilibili.com/video/BV1ft411Q7r5/?t=17) shows a tiled passage and an open door. Neither those frames nor [the 公众号 division and event references](wechat-sources.md#division-and-event-searches) and primary arts festival and Open Day searches establish the room's precise location.
+
+Consolidating the paper stack below its loose sheet and omitting the hidden ends of the pencils and cup saves 27 triangles after the desk changes. The module gains 79 gzip bytes. The rug view stayed at 14 draw calls in desktop Chromium and mobile WebKit. Both walked 93.68 m from Lower Elementary through the passage into the music room and back.
