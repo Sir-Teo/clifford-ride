@@ -15,3 +15,9 @@ A ground projection with an assumed camera height of 2.45 m gives the approximat
 The exact grade of the service path, shape of the returns, pier spacing and finish, nine vehicles, stall pitch and planting are estimates. The sign and posts are visual approximations. The underlying roads, route graph, roof outline and starting points stay in place.
 
 The tests check both detailed wheel meshes on the graded shoulder, both lamps, the ties to the garden and shop paving, the closed leaves and the separation from moving traffic. Browser checks cover stations 345–523 on road 4 and 258–345 on road 9 in both directions, on centre and at ±0.69 m. All 24 rides finished without retries across compact and full, with maximum measured deviation of 0.02 m.
+
+## Pier caps beside ②
+
+[Stand at the numbered pier](../index.html#survey/320.8/79/330/9/64/1.7). Above the dark round fitting the shaft steps inward, then flares out beneath a thin, wider slab. Check the left and right returns above against the [next view east](https://mapsv0.bdimg.com/?qt=pdata&pos=4_6&z=5&sid=09004800011705030953556779B&from=PC). The narrower fence piers repeat the profile. The neck height, overhang and depth of the round fitting are estimates. The [graduation walk at 03:28–03:30](https://www.bilibili.com/video/BV1w4411K7jb/?t=208) shows the covered path, and the [公众号 boarding references](wechat-sources.md) show the rooms. Neither resolves the roadside gate. Primary Open Day and International parent meeting searches gave no closer angle.
+
+A shared half sphere and four sloping faces replace a whole sphere at each of 35 piers. That saves 420 triangles across the frontage and adds about 198 gzip bytes to the module. The close view held at 724 draw calls in desktop Chromium and 238 in compact WebKit. Both walked 53.1 m from the road to the closed gate, past both outer piers and back. The 0.397 m and 0.295 m square collision footprints stay fixed.

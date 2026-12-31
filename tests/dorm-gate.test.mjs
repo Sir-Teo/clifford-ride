@@ -9,9 +9,9 @@ import {dormCourtLift} from '../dorm-court.js';
 
 W.setData(data);W.prepRoads();
 const {roads,ground,D}=W,r=roads[4],cut=W.kerbCuts(D.bays);
-const walls=[],signs=[],B={},noop=()=>{};
+const walls=[],signs=[],fixtures=[],B={},noop=()=>{};
 const cars=dormGate({...W,solid:(...p)=>walls.push(p),buf:m=>B[m]??=new W.Buf(),
-  box:noop,put:noop,at:noop,sign:(...p)=>signs.push(p)});
+  box:noop,put:(m,g,p)=>fixtures.push({m,g,p}),at:(...p)=>p,sign:(...p)=>signs.push(p)});
 const ring=W.pts(D.estate[0]);
 function inside(x,z){
   assert.ok(W.inside(ring,x,z)&&Math.min(...ring.map((a,i)=>seg(x,z,a,ring[(i+1)%ring.length])[0]))>260);
@@ -54,5 +54,22 @@ test('diagonal stalls stay on the school shoulder and keep the pedestrian strip 
     const [x,y,z]=B.lane.P.slice(i*3,i*3+3);
     assert.ok(x>251.5&&x<411.5&&z>76.6&&z<84.2);
     assert.ok(Math.abs(y-ground(x,z)-.143)<.0001);
+  }
+});
+
+test('square shoulders flare above the gate fittings and keep the original pier footprints',()=>{
+  const shoulders=fixtures.filter(f=>f.m==='plain');
+  const fittings=fixtures.filter(({g})=>g.type==='SphereGeometry');
+  assert.equal(shoulders.length,35);
+  assert.equal(fittings.length,shoulders.length);
+  assert.equal(new Set(fittings.map(f=>f.g)).size,1);
+  for(const {g,p:[x,y,z]} of shoulders){
+    const [,,w]=walls.find(([u,v,w,d])=>u===x&&v===z&&w===d);
+    assert.equal(w,(z===72.4||z===76.53) ? .397 : .295);
+    const {radiusTop,radiusBottom,height}=g.parameters;
+    assert.ok(radiusTop*Math.SQRT2>w&&radiusBottom*Math.SQRT2<w);
+    assert.ok(Math.abs(y+height/2-ground(x,z)-2.45)<1e-6);
+    const fitting=fittings.find(({p:[u,h,v]})=>u===x&&h<y&&v===z+w/2);
+    assert.ok(fitting&&g.index.count+fitting.g.index.count<56*3);
   }
 });

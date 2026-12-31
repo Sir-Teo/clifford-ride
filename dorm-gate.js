@@ -76,12 +76,19 @@ function fence(W,x,z,X,Z,sill=.57,leaf=false){
   solid(u,v,n,.227,ry);
 }
 
+// The number sits below a round fitting on the street face. Only its
+// outer half shows. Both pier sizes have a neck and a flared square cap.
+const dome=new SphereGeometry(.089,6,4,0,Math.PI);
+const flare=w=>new CylinderGeometry((w+.22)*Math.SQRT1_2,(w-.1)*Math.SQRT1_2,.103,4,1,true)
+  .rotateY(Math.PI/4);
+const smallCap=flare(.295),gateCap=flare(.397);
 function pier(W,x,z,large=false){
   const h=W.ground(x,z),w=large?.397:.295;
-  W.box('plain',x,h-.12,z,w,2.53,w,ivory);
-  W.box('plain',x,h+2.34,z,w+.09,.092,w+.09,cap);
-  W.box('plain',x,h+2.432,z,w+.25,.083,w+.25,ivory);
-  W.put('metal',new SphereGeometry(.089,7,5),W.at(x,h+2.146,z+w/2),'#605747');
+  W.box('plain',x,h-.12,z,w,2.39,w,ivory);
+  W.box('plain',x,h+2.27,z,w-.1,.077,w-.1,cap);
+  W.put('plain',large?gateCap:smallCap,W.at(x,h+2.3985,z),cap);
+  W.box('plain',x,h+2.45,z,w+.37,.065,w+.37,ivory);
+  W.put('metal',dome,W.at(x,h+2.146,z+w/2),'#605747');
   W.solid(x,z,w,w);
 }
 
