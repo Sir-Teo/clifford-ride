@@ -44,8 +44,14 @@ export function makeComputers(W){
     g.fillStyle=trim;g.fillRect(296,14,9,3);
     g.beginPath();g.arc(300,56,11,0,2*pi);
     g.lineWidth=6;g.strokeStyle='#abc578';g.stroke();
+    // The lower margin holds the paired louvres and narrow pull.
+    g.fillStyle=desk;g.fillRect(280,72,40,40);
+    g.fillStyle='#96a39f';
+    for(const u of [288,303])for(let y=77;y<108;y+=3)g.fillRect(u,y,12,1);
+    g.fillStyle=ink;g.fillRect(284,80,2,8);
   });
   const back=[[.88125,80/112],[.99375,80/112],[.99375,110/112],[.88125,110/112]];
+  const vents=[[.88125,2/112],[.99375,2/112],[.99375,38/112],[.88125,38/112]];
   const keyboard=[[0,0],[.875,0],[.875,1],[0,1]];
   const ring=[[.8875,5/14],[.9875,5/14],[.9875,9/14],[.8875,9/14]];
   for(const row of [0,1,2,3]){
@@ -56,13 +62,15 @@ export function makeComputers(W){
       const open=row===0&&s>0;
       b(x,.687,z,.834,.046,.664,open?'#d59f61':desk);
       b(x,.657,z+.313,.82,.04,.035,edge);
-      b(x,.175,z-.263,.759,.494,.061,desk);
-      b(x-.372,.014,z,.066,.684,.577,desk);
-      b(x+.306,.012,z,.204,.682,.577,desk);
+      // The class photo shows daylight above the lower crosspiece.
+      // The open ends of both rails sit inside the side supports.
+      for(const [y,h] of [[.157,.185],[.591,.104]])
+        b(x-.067,y,z-.252,.061,h,.563,desk,pi/2,0,0,true);
+      b(x-.372,0,z,.066,.698,.577,desk);
+      b(x+.306,0,z,.204,.694,.577,desk);
       b(x+.308,.125,z+.294,.161,.415,.028,'#394149');
       panel('plain',x+.308,.472,z+.31,.105,.019,0,steel);
-      // Thin ventilation slots are flush with each individual cabinet.
-      for(let k=0;k<5;k++)panel('plain',x+.41,.27+k*.043,z,.323,.019,pi/2,'#8f9e96');
+      panel('keys',x+.306,.137,z-.291,.196,.424,pi,pearl,vents);
       // A tapered pedestal, foot, separate monitor lip and asset label.
       const Z=z-.122;
       if(open)foldingConsole(W,b,x,Z);

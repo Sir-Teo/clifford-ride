@@ -4,7 +4,7 @@ import {Raycaster,Vector3} from '../lib/three.module.min.js';
 import {makeSchoolRoom} from '../school-room.js';
 import {makeComputers} from '../school-computers.js';
 
-for(const compact of [true,false])test('Elementary headsets and rear monitor labels share the keyboard sheet, compact='+compact,()=>{
+for(const compact of [true,false])test('Elementary cabinets, headsets and monitor labels share the keyboard sheet, compact='+compact,()=>{
   const old=globalThis.document,gradient={addColorStop(){}};
   const g=new Proxy({createLinearGradient:()=>gradient},{get:(o,k)=>o[k]??(()=>{})});
   globalThis.document={createElement:()=>({getContext:()=>g})};
@@ -14,7 +14,7 @@ for(const compact of [true,false])test('Elementary headsets and rear monitor lab
     const meshes=room.scene.children.filter(m=>m.isMesh);
     const sheet=meshes.find(m=>m.material.map?.image.width===320);
     assert.equal(sheet.material.map.image.height,112);
-    assert.equal(sheet.geometry.index.count/6,32+19*2+28);
+    assert.equal(sheet.geometry.index.count/6,32+19*2+28+32);
     // First left desk. Both cup centres should sample the same dark inset,
     // while the keyboard ends before the painted ring begins.
     const hit=(x,z)=>new Raycaster(new Vector3(x,.8,z),new Vector3(0,-1,0),0,.08)
@@ -32,8 +32,18 @@ for(const compact of [true,false])test('Elementary headsets and rear monitor lab
       assert.equal(face.object,sheet);
       assert.ok(Math.abs(face.uv.x*320-300)<.1&&Math.abs((1-face.uv.y)*112-v)<.1);
     }
+    // From the monitor backs, the cabinet vents face the aisle and
+    // the rails define an open slot through each desk, including row one.
+    for(const x of [-.956,.956])for(const z of [2,3.5,5,6.5]){
+      const rear=(u,y)=>new Raycaster(new Vector3(x+u,y,z-.4),new Vector3(0,0,1),0,.75)
+        .intersectObjects(meshes,false)[0];
+      const vent=rear(.306,.349);
+      assert.equal(vent.object,sheet);
+      assert.ok(Math.abs(vent.uv.x*320-300)<.01&&Math.abs(vent.uv.y*112-20)<.01);
+      assert.ok(rear(0,.25)&&!rear(0,.452)&&rear(0,.613));
+    }
     assert.equal(meshes.length,10);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<17680);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<17550);
   }finally{
     room?.dispose();
     if(old===undefined)delete globalThis.document;else globalThis.document=old;
