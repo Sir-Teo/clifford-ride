@@ -1,0 +1,50 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import raw from '../data/map.json' with {type:'json'};
+import {restoreMap} from '../map-snapshot.js';
+import {catalogue} from '../explore-places.js';
+import {ridePoint} from '../explore-position.js';
+import {roadIndex,rideable} from '../navigation.js';
+import {mapBike} from '../map-bike.js';
+import {pierHeight,pierTop} from '../lake-pier.js';
+import {lakeShadeFoot} from '../lake-north-trail.js';
+import {sandCourt} from '../lake-south.js';
+
+const world=restoreMap(raw),{roads,mapRoads}=world;
+const {nearRoad}=roadIndex(mapRoads),links=mapRoads.filter(r=>r.shore);
+test('lake walks share the survey and stay outside the driving graph',()=>{
+  for(const i of [713,718]){
+    assert.ok(!rideable(roads[i]));
+    const path=links.find(r=>r.p===roads[i].p);
+    assert.equal(path.L,roads[i].L);
+  }
+  assert.equal(links.length,20);
+  for(const r of links){
+    assert.ok(r.foot&&rideable(r)&&!roads.includes(r));
+    for(const p of [r.p,r.p.slice().reverse()]){
+      const [x,z]=p[0],walker=mapBike(world,nearRoad,{x,z,h:0});
+      assert.equal(ridePoint(mapRoads,x,z,r).r,r);
+      for(const [X,Z] of p.slice(1)){
+        const d=Math.hypot(X-walker.x,Z-walker.z);
+        walker.step(d/1.8,1,0,Math.atan2(X-walker.x,walker.z-Z));
+        assert.ok(Math.hypot(X-walker.x,Z-walker.z)<.001,[X,Z].join());
+      }
+    }
+  }
+});
+
+test('both languages land on the named lake surface and preserve the jetty bookmark',()=>{
+  const places=catalogue(world,raw.pins);
+  const arrivals=new Map();
+  for(const r of links.filter(r=>r.title)){
+    for(const term of r.title)assert.equal(places.search(term)[0]?.r===r,true,term);
+    const p=places.search(r.title[0])[0],{x,z}=ridePoint(mapRoads,p.x,p.z,r);
+    arrivals.set(r.title[1],[x,z]);
+  }
+  assert.equal(arrivals.size,16);
+  assert.ok(sandCourt(...arrivals.get('Sand volleyball')));
+  assert.ok(lakeShadeFoot(...arrivals.get('North shore shelter')));
+  assert.ok(pierHeight(...arrivals.get('Boat slips'))<pierTop);
+  assert.equal(pierHeight(...arrivals.get('Boat jetty')),pierTop);
+  assert.equal(places.search('游船码头')[0].start,'#lakepier');
+});

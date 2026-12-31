@@ -103,3 +103,11 @@ The [model](../lake-sails.js) keeps both peak positions. The rail and paving ris
 Run `node --test tests/lake-sails.test.mjs tests/lake-view.test.mjs tests/lake-bank.test.mjs` for the ride line, entrance, water boundary, materials and fit to the photo. In both graphics modes a straight ride reached (384, 799.845) after 64.44 m and stopped at the rail.
 
 On full Chromium at 960 × 540 with a fresh shadow pass, the second view at (236, 800) fell from 4,126,624 to 4,125,700 triangles at 752 calls. The next view from (238, 814) fell by 2,200 at 1,354 calls. The first view varied across loads even after 60 simulation ticks. At (237, 793) it increased by 110,462 triangles with 18 fewer calls, including differences in instance draws. No frame rate gain is assumed.
+
+## Walking map and street handoff
+
+The [map](../map-snapshot.js) reuses surveyed paths 713 and 718 for the east and west banks. The [connecting lines](../tools/pages/lake-links.mjs) follow the existing game surfaces at the [shelter](lake-north-trail.md), [north pool](lake-fountain.md), [gallery](lake-gallery.md), [plaza](lake-plaza.md) and docks. The short landing joins the first floating dock. The narrow mooring fingers remain outside the walking surface.
+
+The sand outline follows the south clearing. The volleyball fittings, the lines of travel around the net, the crossing under the pavilion and the last few metres under the north shelter are inferred. Path widths and start offsets reflect game clearance. The grove path stops at the taper because the connection through the trees to 718 is uncertain.
+
+Run `node --test tests/lake-links.test.mjs` for map movement, search and bookmark checks. With the local source server running, `node tests/lake-links.cjs` checks landings and the HUD after successive jumps in both browser profiles.

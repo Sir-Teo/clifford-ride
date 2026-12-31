@@ -138,7 +138,12 @@ import {southClearing,sandCourt} from './lake-south.js';
 import {northPaving,northFloor} from './lake-north.js';
 import {islandShelter} from './lake-island.js';
 import {lookoutFloor} from './lake-lookout.js';
-import {onPier,pierHeight} from './lake-pier.js';
+import {sailApproach} from './lake-sails.js';
+import {ringEntry} from './lake-ring-entry.js';
+import {ringWalk} from './lake-ring-walk.js';
+import {southFan} from './lake-forecourt.js';
+import {galleryLift} from './lake-gallery.js';
+import {onPier,pierHeight,pierTop} from './lake-pier.js';
 import {onLakePlaza,lakePlazaLift} from './lake-plaza.js';
 import {lakeWalk,lakeFloor,lakePaving,lakePlants,bankLimits,bankFloor} from './lake-walk.js';
 import {hedgeLift,hedgeWalk,hedgeBlocked} from './hedge-walk.js';
@@ -2270,6 +2275,9 @@ function afternoonWalk(on){
 const pace=locomotion();
 let walkDistance=0;
 function snap(resumeDeck=false){
+  // Refresh the distance too. A jump from a dock to the bank can
+  // leave the same nearest road ID in the minimap cache.
+  player.on=player.tunnel?{r:W.tunnel.link,e:0}:nearRoad(player.x,player.z);
   if(skywalk&&!resumeDeck)skywalk.active=false;
   // The west stands overlap the garage. Only a walker already on the
   // deck can resume there without using the entrance again.
@@ -2641,6 +2649,13 @@ function onVillaWalk(x,z){
   }
   return false;
 }
+const shoreTrail=r=>r.i===713||r.i===718;
+function shoreFoot(x,z){
+  if(!lake||x<243||x>582||z<389||z>871)return false;
+  // The short crossing under the pavilion ends at the sand apron.
+  return lakeShadeFoot(x,z)||sandCourt(x,z)||x>=329.7&&x<=334&&Math.abs(z-835.55)<=.76||
+    z>=425&&nearRoad(x,z,shoreTrail)?.e<=0;
+}
 function land(x,z,h){
   // In the air view a tap carries no heading. Look along the private
   // passage and leave explicit headings from the map untouched.
@@ -2652,7 +2667,7 @@ function land(x,z,h){
     }
   }
   const paved=D.equ&&equGateLift(x,z)>0||parkPaving(x,z)||onMartLink(x,z)||lakePath(x,z)||D.academy&&yardLanding(x,z);
-  const court=(onVillaWalk(x,z)||D.mingdu&&mingduCourtDrive(x,z)||D.yiyunCourt&&yiyunOnWalk(x,z)||
+  const court=(onVillaWalk(x,z)||shoreFoot(x,z)||D.mingdu&&mingduCourtDrive(x,z)||D.yiyunCourt&&yiyunOnWalk(x,z)||
     mall&&wonderCourtLift(x,z)>0||D.huoli&&(gateLift(x,z)>0||onHuoliBridge(x,z)))&&streetFoot(x,z,h??Math.PI);
   const start=court||(paved?{x,z,h:h??Math.PI}:springGuide?.start(x,z,h)??landing(x,z,h));
   if(start)placePlayer(start);
@@ -3030,7 +3045,7 @@ function streetFoot(x,z,h){
   if(D.waterClub&&x>675&&x<790&&z> -862&&z< -763&&
       (W.inside(gardenDeck,x,z)||W.inside(channelDeck,x,z)))return;
   if(!(nearRoad(x,z,rideable)?.e<2.4||lakePath(x,z)||surf(x,z)-ground(x,z)>.035||
-       qingyiFoot(x,z)||luyiFoot(x,z)||lakeShadeFoot(x,z)||gardenLawn(x,z)||ninthLawn(x,z)||
+       qingyiFoot(x,z)||luyiFoot(x,z)||shoreFoot(x,z)||gardenLawn(x,z)||ninthLawn(x,z)||
        D.yiyunCourt&&yiyunOnWalk(x,z)||
        D.mingjia&&mingjiaVerge(x,z)))return;
   return {x,z,h,precise:true};
@@ -3269,6 +3284,33 @@ function streetMini(school,guide){
   if(guide)drawTrail(mini,player,guide,.95);
   if(!player.tunnel&&finds)for(const l of finds.list)if(l.t<2&&!l.o&&!finds.got.has(l.id)&&Math.hypot(l.x-player.x,l.z-player.z)<165){mini.fillStyle=l.t?'#8fd0e6':'#ffc14d';mini.beginPath();mini.arc(l.x,l.z,6.5,0,7);mini.fill()}mini.restore();
 }
+function shoreName(x,z,n,zh){
+  if(x<237||x>596||z<370||z>871)return;
+  if(z<445){
+    if(lakeShadeFoot(x,z))return zh?'北岸凉亭':'North shore shelter';
+    if(fountainPaving(x,z)){
+      if(z>407)return zh?'林间小径':'Grove path';
+      if(z<387.5)return zh?'水池入口':'Pool entrance';
+      return zh?'北岸水池':'North shore pool';
+    }
+    if(northPaving(x,z))return x>380&&z>399?(zh?'北岸观景台':'North overlook'):(zh?'北岸步道':'North shore walk');
+  }
+  if(z>748){
+    const top=pierHeight(x,z);
+    if(x>517&&top!=null)return top<pierTop?(zh?'游船泊位':'Boat slips'):(zh?'游船码头':'Boat jetty');
+    if(onLakePlaza(x,z))return zh?'水池广场':'Reflecting pool';
+    if(sandCourt(x,z))return zh?'沙滩排球场':'Sand volleyball';
+    if(sailApproach(x,z)||top!=null)return zh?'双帆亭步道':'Twin Sails walk';
+    if(southFan(x,z))return zh?'南岸小广场':'South forecourt';
+    if(galleryLift(x,z)>0)return zh?'南岸长廊':'South shore gallery';
+    if(ringEntry(x,z))return zh?'南岸岔口':'South shore fork';
+    if(ringWalk(x,z))return zh?'西南入口':'Southwest entrance';
+  }
+  if(n?.e<.5){
+    if(n.r.i===718)return zh?'西岸步道':'West shore walk';
+    if(n.r.i===713)return zh?'东岸步道':'East shore walk';
+  }
+}
 function hud(){
   const room=currentRoom();
   if(room){
@@ -3336,8 +3378,8 @@ function hud(){
     [nm,t]=lang==='zh'?['钟福广场',aisle?'西侧通道':'停车场']:['Zhongfu Plaza',aisle?'West service lane':'Car park'];
   }else if(n?.r.i===717&&n.e<.5){
     [nm,t]=lang==='zh'?['烧烤园入口桥','祈福湖']:['BBQ Garden bridge','Clifford Lake'];
-  }else if(n?.r.i===713&&n.e<.5&&z>601&&z<675){
-    [nm,t]=lang==='zh'?['东岸步道','祈福湖']:['East shore walk','Clifford Lake'];
+  }else if(lake&&(nm=shoreName(x,z,n,lang==='zh'))){
+    t=lang==='zh'?'祈福湖':'Clifford Lake';
   }else if(D.shore&&x>1296&&x<1319&&z>181&&z<213.6){
     // The glass atrium sits outside the tower polygon and closer
     // to the Elite Kindergarten pin than to the centre of Tianhu.
@@ -3390,8 +3432,6 @@ function hud(){
     [nm,t]=lang==='zh'?['青怡居','六街花园']:['Qingyi','6th St garden'];
   }else if(luyiFoot(x,z)){
     [nm,t]=lang==='zh'?['绿怡居','林下长椅']:['Lüyi','Garden seats'];
-  }else if(lakeShadeFoot(x,z)){
-    [nm,t]=lang==='zh'?['祈福湖','北岸凉亭']:['Clifford Lake','North shore shelter'];
   }else if(ninthLawn(x,z)){
     [nm,t]=lang==='zh'?['山泉居','九街']:['Spring Garden','9th St'];
   }else if(qingyiStreet){

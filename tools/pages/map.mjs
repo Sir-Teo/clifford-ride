@@ -21,6 +21,9 @@ import {parkRoute,parkBranch,parkCentre,parkCourtEdge} from '../../park-walk.js'
 import {tortoise,rabbit} from '../../park-animals.js';
 import {sailRim} from '../../lake-view.js';
 import {sailMasts} from '../../lake-lighting.js';
+import {pierPoint,dockRows,dockHalfWidth,dockEnd,shortDock} from '../../lake-pier.js';
+import {reflectingRim,plazaPoint} from '../../lake-plaza.js';
+import {lakeLinks} from './lake-links.mjs';
 import {lakeRoute,westApproach} from '../../lake-walk.js';
 import {westParkPlan} from '../../west-park-plan.js';
 import {hallName,doorPoint} from '../../haiqing-hall-plan.js';
@@ -114,6 +117,9 @@ function sitePlans(){
     for(const p of courtPools())add('pool',p);
   }
   const [promenade,crossing,pier]=lakeDecks();
+  add('sand',[[333.95,830],[340,830],[340,826],[371.1,826],[371.1,845.1],[340,845.1],[340,841],[333.95,841]]);
+  add('boundary',[[347.8,831.55],[363.8,831.55],[363.8,839.55],[347.8,839.55]]);
+  add('gate',[[355.69,830.55],[355.91,830.55],[355.91,840.55],[355.69,840.55]]);
   add('deck',promenade);
   add('deck',crossing);
   for(const [x,z] of sailMasts){
@@ -125,6 +131,12 @@ function sitePlans(){
     add('fold',[[x,z],...rim.slice(0,10)]);
     add('mast',oval(x,z,.43,.43));
   }
+  add('pool',oval(268.5,398.3,8.92,8.92));
+  add('pool',reflectingRim.map(([d,u])=>plazaPoint(d,u)));
+  for(const row of dockRows)
+    add('deck',strip([dockEnd(row),18.05],(t,side)=>pierPoint(row+side*dockHalfWidth,t)));
+  const [a,b,l,r]=shortDock;
+  add('deck',strip([a,b],(s,side)=>pierPoint(s,side<0?l:r)));
   add('deck',pier);
   const half=COURT.width/2;
   add('court',strip([0,-COURT.depth],(v,side)=>courtPoint(side*half,v)));
@@ -219,7 +231,12 @@ export function snapshot(){
   if(D.mingdu)walks.push(...mingduWalks());
   walks.push(...villaWalks(D));
   const alleys=D.equ&&equPaths(D.equ.sites,world.ground,world.roads).walks;
-  walks.push(...gardenLinks(D,alleys));
+  walks.push(...gardenLinks(D,alleys),...lakeLinks());
+  // Cross the kerbs but keep selectable starts on the paving.
+  walks[1].p.unshift([237.84,697]);
+  walks[1].inset=5.5;
+  walks[2].p.unshift([237.75,762.6]);
+  walks[2].inset=5;
   return {
     walks,
     D:{zones:D.zones,areas:D.areas,pois:D.pois,estate:D.estate,buildings,trees,views:viewpoints(),sitePlans:sitePlans(),

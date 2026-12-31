@@ -25,7 +25,8 @@ export function cycleControls($,world,lookup,t,follow){
     if(n&&lastName!==n){lastName=n;english=streetName(n)}
     const {villa,garden,title}=walker.road;
     let name;
-    if(garden&&title)name=t(title[1].replace(' Road gate',' gate'),title[0]);
+    if(walker.road.shore)name=title?t(title[1],title[0]):t('Clifford Lake','祈福湖');
+    else if(garden&&title)name=t(title[1].replace(' Road gate',' gate'),title[0]);
     else if(garden==='绿怡南路')name=t('Palm walk','棕榈步道');
     else if(villa||garden)name=t(districtName(villa||garden)+' · Garden walk',(villa||garden)+' · 花园步道');
     else name=n?t(english,n):t('Clifford Estates','祈福新邨');

@@ -53,17 +53,21 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     for(const hole of holes||[])a.path.addPath(shape(pts(hole)).path);
     return a;
   });
-  const paths=places.labelRoads.concat(mapRoads.slice(roads.length)).map(r=>({...shape(r.p,false),road:r,name:r.n&&streetName(r.n)}))
+  const paths=places.labelRoads.filter(r=>r.i!==713&&r.i!==718).concat(mapRoads.slice(roads.length)).map(r=>({...shape(r.p,false),road:r,name:r.n&&streetName(r.n)}))
     .sort((a,b)=>b.road.c-a.road.c||a.road.len-b.road.len);
   const blocks=footprints.map(p=>shape(p));
-  const detailInk={court:'#ebe2d5',deck:'#e8cfab',sail:'#fffdf3',fold:'#eae6d6',mast:'#a29475',gate:'#425956',
+  const detailInk={sand:'#efdcb6',court:'#ebe2d5',deck:'#e8cfab',sail:'#fffdf3',fold:'#eae6d6',mast:'#a29475',gate:'#425956',
     flowers:'#dc8a93',pool:'#93d4e1',roundel:'#f6ecd6',shelter:'#b7b79d',pad:'#a5c3ae',tortoise:'#418e7b',rabbit:'#fffcef'};
-  const plans=(D.sitePlans||[]).map(([kind,ring])=>({...shape(ring),kind,above:!['deck','court','pool'].includes(kind)}));
+  const plans=(D.sitePlans||[]).map(([kind,ring])=>({...shape(ring),kind,above:!['deck','court','pool','sand'].includes(kind)}));
   function drawPlans(g,s,visible,above){
     if(s<.9)return;
     for(const plan of plans){
       const {kind,path}=plan;
       if(above!==plan.above||!visible(plan))continue;
+      if(kind==='boundary'){
+        g.strokeStyle='#fffdf3';g.lineWidth=1.25/s;g.stroke(path);
+        continue;
+      }
       g.fillStyle=detailInk[kind];g.fill(path);
       if(kind==='fold'||kind==='mast')continue;
       g.strokeStyle=above?'#576e6366':'#ac956e91';g.lineWidth=.8/s;g.stroke(path);

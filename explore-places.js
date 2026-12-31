@@ -277,6 +277,10 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
       caption:{zh:r.title[0],en:r.title[1].replace(' Road gate',' gate')},
       alias:r.garden==='E区'?'翠湖居 '+r.title[0]+' '+r.title[1]:'第十九街棕榈步道 19th Street palm walk'});
   }
+  for(const r of mapRoads)if(r.shore&&r.title){
+    const [x,z]=at(r,r.len*(r.stop??.5)),[zh,en]=r.title;
+    add({zh:'祈福湖 · '+zh,en:'Clifford Lake · '+en,x,z,type:'street',r,caption:{zh,en}});
+  }
   const rank=p=>p.type==='ground'?4:p.type==='room'?3:p.type==='view'?2:p.type==='photo'?1:0;
   const labels=all.filter(p=>p.pr!=null).sort((a,b)=>a.pr-b.pr);
   function search(query){

@@ -112,7 +112,8 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
   function describe(){
     const {x,z}=view;
     const nearby=district(x,z),road=start?.r?.n?villaName(start.r,start.x):'';
-    const name=lang()==='en'?streetName(road):road;
+    const shore=start?.r?.shore,labels=start?.r?.title;
+    const name=shore?(labels?t(labels[1],labels[0]):t('Clifford Lake','祈福湖')):lang()==='en'?streetName(road):road;
     const title=campus?.[lang()]||selected?.[lang()]||name||nearby||t('Clifford Estates','祈福新邨');
     const distance=start?Math.round(Math.hypot(start.x-x,start.z-z)):0;
     const detail=campus?t('3D start · '+distance+' m away','三维起点距此 '+distance+' 米'):distance>8?t('Walk starts '+distance+' m away','步行起点距此 '+distance+' 米'):
@@ -126,7 +127,8 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     const note=selected?.sharedNumber?t('Shared number','两栋楼同号'):
       selected?.approach&&floors?t('~'+floors+' floors','约 '+floors+' 层'):
       selected?.approximate?t('Approx. location','位置为估计'):floors?floors+t(floors===1?' floor':' floors',' 层'):null;
-    const area=selected?.r?.garden?(lang()==='zh'?selected.r.garden:districtName(streetName(selected.r.garden))):
+    const area=shore&&labels&&(!selected||selected.r?.shore)?t('Clifford Lake','祈福湖'):
+      selected?.r?.garden?(lang()==='zh'?selected.r.garden:districtName(streetName(selected.r.garden))):
       selected&&road&&title!==name?name:nearby!==title?nearby:'';
     const unit=selected?.sharedNumber?t(' m',' 米'):t(' m to start',' 米至起点');
     $('locDetail').textContent=note?[note,distance>8?distance+unit:area].filter(Boolean).join(' · '):

@@ -29,5 +29,11 @@ export function restoreMap({D,roads,walks=[],footprints,layout,terrain,box,cause
       L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));
     r.len=L[L.length-1];
   }
+  // Reuse the surveyed trails and their distance tables without
+  // promoting either trail into the vehicle graph.
+  for(const [i,w,zh,en] of [[713,.8,'东岸步道','East shore walk'],[718,1.5,'西岸步道','West shore walk']]){
+    const r=roads[i];
+    if(r?.c===9)mapRoads.push({p:r.p,L:r.L,len:r.len,c:8,w,foot:true,shore:true,title:[zh,en]});
+  }
   return {D,box,roads,mapRoads,footprints,layout,pts};
 }

@@ -125,6 +125,7 @@ function paving({buf,ground,lin},level){
 // rectangle so the water never spans either reentrant corner.
 const arc=Array.from({length:13},(_,i)=>[27.1+1.33*Math.sin(i*Math.PI/12),-1.33*Math.cos(i*Math.PI/12)]);
 const outline=[[10.95,-1.86],[27.1,-1.86],...arc,[27.1,1.86],[10.95,1.86]];
+export {outline as reflectingRim};
 function reflectingPool({buf,mats,walls,lin,box,cyl},level){
   const h=level+.46;
   if(waterMat){
