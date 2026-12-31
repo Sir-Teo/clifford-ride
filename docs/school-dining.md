@@ -45,4 +45,10 @@ The [tests](../tests/school-dining.test.mjs) check the opening from floor trim t
 
 Walk along the gap between the window chairs and the piers. In [03:41.6–03:42.6](https://www.bilibili.com/video/BV1CJ41127ms/?t=222) the diagonal stays meet a projecting rail above the lower panes. The game uses a tilted middle sash with a catch and two short stays. The hinge arrangement, angles and choice of one nearly closed sash are inferred. The [04:03 pan](https://www.bilibili.com/video/BV1CJ41127ms/?t=243) shows cooler and warmer panes either side of a pier along the opposite wall. The game alternates those tints behind dark upper strips.
 
-The moving camera sees the sash edges separately from the fixed glass. Both share one daylight texture and only the fixed panel contributes to the lighting calculation. The room uses 31,772 triangles in eight batches. The aisle tests trace all 20 sashes at three heights in both profiles.
+The moving camera sees the sash edges separately from the fixed glass. Both share one daylight texture and only the fixed panel contributes to the lighting calculation. The aisle tests trace all 20 sashes at three heights in both profiles.
+
+### Blue fixtures over the far tables
+
+Follow the window table toward the far wall in [view 1](../index.html#school/dining/1). In the [sports day pan](https://www.bilibili.com/video/BV1CJ41127ms/?t=222) at 03:41.6, 03:42.4 and 03:43.3, a pale cyan strip sits between a grey hood and a darker bottom edge. A second fixture appears across the room. The thin grille bars, depth of the rail and hangers are estimates. Neither the film nor the [division and event sources](wechat-sources.md#division-and-event-searches) establish their function.
+
+Flat luminous panels and grille strips replace solid blocks. The hangers meet the hood and ceiling. Both profiles now use 31,664 triangles in eight batches, saving 108 triangles without adding lights or textures.

@@ -23,12 +23,23 @@ for(const compact of [true,false])test('sports day dining room, compact='+compac
     const f=floors[0],meshes=scene.children.filter(o=>o.isMesh);
     assert.equal(diningViews.length,6);
     assert.ok(meshes.length<=8);
-    assert.ok(meshes.reduce((s,m)=>s+m.geometry.index.count/3,0)<32000);
+    assert.ok(meshes.reduce((s,m)=>s+m.geometry.index.count/3,0)<31700);
     const atlas=meshes.find(m=>m.material.map?.image.labels?.join('').includes('文明用餐'));
     assert.ok(atlas&&atlas.material.map.image.labels.includes('牛奶'));
     assert.ok(atlas.material.map.image.labels.join('').includes('按需取餐'));
     const {width,height}=atlas.material.map.image;
     assert.ok(width*height<=(compact?512*384:768*576));
+    // 03:42. Both blue fixtures have a bright core behind fine bars,
+    // with a projecting lower rail and two hangers up to the ceiling.
+    for(const x of [4.21,-3.453]){
+      const front=(y,dx=0)=>new Raycaster(new Vector3(x+dx,y,.5),new Vector3(0,0,-1))
+        .intersectObjects(meshes,false)[0];
+      assert.ok(front(2.21).object.material.isMeshBasicMaterial);
+      assert.ok(front(2.21).point.z>front(2.32).point.z);
+      assert.ok(front(2.202).point.z>front(2.21).point.z);
+      assert.ok(front(2.03).point.z>front(2.202).point.z);
+      for(const dx of [-.3,.3])for(const y of [2.47,3.41])assert.ok(front(y,dx).point.z>.09);
+    }
     // Photo 3. Look up each aisle to distinguish louvres, recessed
     // return, outlet, rim and the ceiling beyond the cassette.
     for(const x of [-3.65,3.65])for(const z of [2.72,7.9,13.1]){

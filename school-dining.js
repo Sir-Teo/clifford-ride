@@ -201,7 +201,7 @@ function tables(W){
 
 // Original illustrations for the indistinct food posters. One atlas also
 // holds the framed column messages and the unbranded red milk carton.
-function notices({art,box,panel,compact}){
+function notices({art,box,panel,beam,V,compact}){
   const captions=['珍惜粮食','文明用餐','节约用水','保持整洁'];
   const replies=['按需取餐','安静有序','点滴珍贵','餐后清理'];
   art('notices',compact?512:768,compact?384:576,(g,w,h)=>{
@@ -285,11 +285,15 @@ function notices({art,box,panel,compact}){
   }
   for(const [i,z] of [3.87,10.73,11.967,15.42].entries())image(-7.705,1.351,z,1.043,.771,pi/2,i%2);
   for(const [x,i] of [[-.34,1],[-4.896,0]])image(x,1.468,.047,1.478,1.098,0,i);
+  // At 03:42 the bright centre sits between a grey hood and a much
+  // darker lower rail. The fine grille pattern is an approximation.
   for(const x of [4.21,-3.453]){
     box('plain',x,1.985,.095,.924,.476,.189,frame);
-    box('glow',x,2.035,.193,.836,.345,.026,'#80dfed');
-    for(let k=0;k<5;k++)box('metal',x,2.071+k*.07,.215,.874,.017,.031,steel);
-    for(const s of sides)box('metal',x+.3*s,2.456,.083,.019,.964,.025,steel);
+    box('metal',x,1.985,.192,.924,.076,.053,'#374f5a');
+    panel('glow',x,2.062,.196,.856,.285,0,'#80dfed');
+    panel('glow',x,2.11,.2,.817,.178,0,'#cff8ff');
+    for(let k=0;k<5;k++)panel('metal',x,2.091+k*.054,.207,.874,.008,0,steel);
+    for(const s of sides)beam('metal',V(x+.3*s,2.456,.083),V(x+.3*s,3.42,.083),.019,.025,steel,true);
   }
 }
 
