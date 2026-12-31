@@ -1,6 +1,6 @@
 // A flared gravel path and five shallow risers lead up to a chained
 // garden court. Exact extents beyond the trees remain uncertain.
-import {linkPoint,heading,pads,stair,foot,top,deck,pathWidth,stairY,stepCars,lawnStone} from './shan-steps-plan.js';
+import {linkPoint,heading,pads,stair,foot,top,deck,pathWidth,stairY,stepCars,lawnStone,stoneRise} from './shan-steps-plan.js';
 import {makeTipper,truckD,truckT,axles} from './shan-tipper.js';
 
 const stone='#a09b8c',border='#8d928f',sand='#ccac81',iron='#48463d';
@@ -152,7 +152,7 @@ function lawnCrossing({slab,ground}){
   for(let i=0;i<16;i++){
     const ring=(a,b)=>[[-a,-b],[a,-b],[a,b],[-a,b]].map(([d,t])=>{
       const [x,z]=lawnStone(.6*i+d,t);
-      return [x,ground(x,z)+.022,z];
+      return [x,ground(x,z)+stoneRise,z];
     });
     const edge=ring(.21,.53),core=ring(.126,.444);
     slab(core.slice(),i%3?'#5d5955':'#686462','plain');

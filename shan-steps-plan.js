@@ -8,6 +8,7 @@ export const pads=[[7.38,13.15,-1],[21.06,32.73,-1],[15.96,28.78,1]];
 export const stair=17.7,foot=22.655,top=23.37;
 // Lawn between the two streets at the foot of the diagonal.
 const dx=Math.cos(.25),dz=-Math.sin(.25);
+export const stoneRise=.022;
 export const lawnStone=(d,t)=>[-1165.55+dx*d-dz*t,132.51+dz*d+dx*t];
 function onStones(x,z,m){
   x+=1165.55;z-=132.51;
@@ -50,6 +51,8 @@ export function stepClear({x,z,k,s=1}){
 }
 
 export function stepLift(x,z,ground){
+  // A shoe spans the 18 cm grass joints between the stepping stones.
+  if(x> -1166&&x< -1156&&z>129&&z<134&&onStones(x,z,0))return stoneRise;
   if(x< -1193||x> -1165||z<112||z>146)return 0;
   const [d,t]=linkFrame(x,z);
   if(pads.some(([a,b,s])=>d>=a&&d<=b&&t*s>=2.75&&t*s<=5.83))return .142;

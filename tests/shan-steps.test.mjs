@@ -4,7 +4,7 @@ import * as T from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {makeShanSteps} from '../shan-steps.js';
-import {stepCars,linkPoint,linkFrame,stepClear,stepCut,stepLift,stair,foot,top} from '../shan-steps-plan.js';
+import {stepCars,linkPoint,linkFrame,stepClear,stepCut,stepLift,lawnStone,stair,foot,top} from '../shan-steps-plan.js';
 import {axles,truckD,truckT} from '../shan-tipper.js';
 import {shanBlocked,shanGardens,shanLift} from '../shan-gardens.js';
 import {poles} from '../shan-forks.js';
@@ -121,4 +121,14 @@ test('the lawn crossing fits the fork between the kerb, trunks and no-entry pole
     for(const [X,Z] of poles)assert.ok(Math.hypot(x-X,z-Z)>.28);
     for(const t of covers)assert.ok(Math.hypot(t.x-x,t.z-z)>(t.k===2?t.s*.5:.34));
   }
+});
+
+test('the walking surface follows all sixteen stones and spans the narrow grass joints',()=>{
+  const lift=(d,t)=>shanLift(...lawnStone(d,t),roof,ground);
+  for(const t of [-.52,0,.52]){
+    for(let i=0;i<=90;i++)assert.equal(lift(i/10,t),.022);
+    assert.equal(lift(-.25,t),0);
+    assert.equal(lift(9.25,t),0);
+  }
+  for(const t of [-.55,.55])for(let i=0;i<16;i++)assert.equal(lift(.6*i,t),0);
 });
