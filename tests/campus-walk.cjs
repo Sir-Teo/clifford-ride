@@ -510,10 +510,13 @@ const walk=2.2,sprint=5.4;
       across(304.5,-331.6,'well');across(301.4,-331.6,'well');
       across(301.4,-335,'well');across(301.4,-339.32,'well');
       internationalRoom(301.4,-343.01,'well',0);
-      // Check the return trip in the same cab before leaving on 5F.
-      for(const i of [4,0,4]){
-        across(289.27,-343.01,'well',true);
-        if(Math.hypot(b.x-290.3,b.z+343,b.y-base-3.6*i)>.05||Math.sin(b.h)<.98)
+      // The call panel between the cars should never change floors.
+      across(289.27,-343.01,'well');
+      across(290.3,-343.01,'well');
+      for(const [i,z] of [[4,-342.21],[0,-342.21],[4,-343.79]]){
+        across(290.3,z,'well');
+        across(289.27,z,'well',true);
+        if(Math.hypot(b.x-290.3,b.z-z,b.y-base-3.6*i)>.05||Math.sin(b.h)<.98)
           throw Error('Lift landing '+[b.x,b.y,b.z,b.h]);
         $('openLens').click();tick(.016);
         const lens=ride.cam.position;

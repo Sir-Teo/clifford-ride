@@ -38,3 +38,11 @@ The [2019 film at 03:34](https://www.bilibili.com/video/BV1w4411K7jb/?t=214) sho
 The [programme repost](https://www.sohu.com/a/998368717_121293471) credited to 祈福新闻中心 links the Gate 5 approach to the International programme. Its photos carry the 祈福新邨 watermark. The [division and event notes](wechat-sources.md#division-and-event-searches) explain the date difference. The 2019 view omits temporary open-day furnishings.
 
 The glass tint shares the existing portrait texture. Flat grout strips replace boxes in the entry floor. The desktop and compact display views each took 26 draws and 60,422 triangles locally, a saving of 192 triangles with the added trim.
+
+### At the twin lifts
+
+Watch the [pullback at 03:31–03:32](https://www.bilibili.com/video/BV1w4411K7jb/?t=211) one frame at a time. A thin bright line crosses both leaves of the nearer car. As the second car comes into view, two blue sheets hang below the edge of the brown board, to the left of the red indicators. The [lift view](../index.html#school/well/4) keeps those sheets below the cork. Their markings, the pins, the depth of the steel returns and the grooves in the sill are estimates. The light stripe is painted into the existing brushed steel texture.
+
+Walk up either arrow to change floors. You arrive outside that same car facing the gallery. Walking up to the call panel between the cars leaves you on the current floor. On the ground floor, follow the middle of the aisle past the planters before turning towards the class display.
+
+The two landings add 204 triangles together. The lift view still uses 18 draws in full quality and 17 in compact, with 21 textures in each. The [campus walk](../tests/campus-walk.cjs) checks the centre wall, both doors and the turn into the library passage.

@@ -53,7 +53,7 @@ for(const compact of [true,false])test('CIS south doors to the garden, both lift
         assert.equal(b.y,wing.height(liftTo));
         assert.equal(wing.storey(b),liftTo);
         assert.deepEqual([b.dx,b.dz,b.h],[0,0,Math.PI/2]);
-        assert.ok(Math.hypot(b.x-290.3,b.z+343.001)<.01);
+        assert.ok(Math.hypot(b.x-290.3,b.z-z)<.01);
         sync();
         assert.equal(door.pass(b.x,b.z,null,b.y),true);
         assert.equal(wing.location(b).id,'well');
@@ -147,6 +147,8 @@ for(const compact of [true,false])test('CIS south doors to the garden, both lift
     assert.ok(look(b.x,b.z,0));
     assert.ok(court.visible);
     walk(290.3,b.z);
+    walk(289.27,b.z); // straight into the call panel, no floor change
+    walk(290.3,b.z);
     walk(b.x,car);
     assert.equal(wing.lift({...b,x:289.3,dx:.04}),undefined,'walking away');
     walk(289.27,b.z,4);
@@ -155,6 +157,7 @@ for(const compact of [true,false])test('CIS south doors to the garden, both lift
     if(side===-1){
       walk(290.3,-343.79);
       walk(289.27,b.z,0);
+      walk(291.28,-343.01); // rejoin the aisle before passing the planters
       walk(X+3.1,-343.01);
       walk(b.x,-331.68);
       walk(X,b.z);

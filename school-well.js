@@ -8,6 +8,8 @@ export const wellViews=[
   [0,1.54,16.525,0,-3,65,{widen:.08}],
   [-4.57,1.57,.07,90,46,53,{widen:.31}]
 ];
+// Local gallery coordinates shared with the walk triggers in school-cis.
+export const liftCars=[-6.83,-4.672],liftPadWidth=1.365;
 const pi=Math.PI,cream='#e9e6db',silver='#a3a7a4',teal='#087972',tan='#bfa48b';
 const box=W=>(...a)=>W.box('plain',...a);
 const uv=(u,v,w,h)=>[[u,1-v-h],[u+w,1-v-h],[u+w,1-v],[u,1-v]];
@@ -121,7 +123,20 @@ function paint(W,r,onlyLobby=false){
     for(const [k,c] of [[0,'#878887'],[.25,'#b6b5a9'],[.36,'#f8faf4'],[.45,'#b6bcc4'],[.52,'#707987'],[.57,'#a5a7aa'],[.68,'#eff4f0'],[1,'#757669']])a.addColorStop(k,c);
     rect(g,a,0,0,320,512);
     for(let k=0;k<1500;k++)rect(g,k%3?'#eeeade15':'#3d4f4717',r()*320,r()*512,54*r(),.66);
+    // 03:31.8–03:32.1. Broad light across brushed steel, with a thin
+    // bright stripe running through the darker reflection. Bake the
+    // returned jambs' shadows and sill tracks into the same door map.
+    const edge=g.createLinearGradient(0,0,320,0);
+    for(const [k,c] of [[0,'#25212299'],[.07,'#35334212'],[.48,'#fff9ef18'],
+      [.5,'#3f343480'],[.52,'#feeada12'],[.93,'#1e253415'],[1,'#201c2199']])edge.addColorStop(k,c);
+    rect(g,edge,0,0,320,512);
+    for(const [y,h,c] of [[0,6,'#211d1f66'],[6,9,'#221f201a'],[171,8,'#fffef772'],
+      [232,4,'#fafcffbb'],[236,2,'#34314855'],[496,16,'#2e25272a']])rect(g,c,0,y,320,h);
     rect(g,'#292f30',157,0,4,512);rect(g,'#e0e0d7',161,0,2,512);
+    for(const y of [502,507]){
+      rect(g,'#dddcd6',0,y,320,2);
+      rect(g,'#4f5150',0,y+2,320,3);
+    }
   });
   art('boards',onlyLobby?512:768,onlyLobby?200:768,g=>{
     const colors=['#e37444','#22847f','#346aa5','#cc9c3f','#494980'];
@@ -339,24 +354,36 @@ function lifts(W,y,opening){
   const b=box(W);
   b(-5.632,y,-15.996,4.61,3.421,.118,cream);
   b(-5.632,y,-15.911,4.61,1.047,.075,tan);
-  for(const d of [-1,1]){
-    const x=-5.751+d*1.079;
+  for(const x of liftCars){
     b(x,y,-15.81,1.308,2.43,.178,'#5d6261');
     W.panel('lift',x,y+.02,-15.712,1.222,2.347);
-    print(W,-5.642+d*.136,y+1.474,-15.876,d<0?1:3,0,.245);
-    b(x,y+.01,-14.961,1.365,.009,.773,teal);
+    // Recess the steel between two narrow satin returns.
+    for(const s of [-1,1])b(x+s*.633,y,-15.697,.043,2.408,.082,silver);
+    b(x,y+2.368,-15.697,1.31,.062,.082,'#bcbcb6');
+    b(x,y+.01,-14.961,liftPadWidth,.009,.773,teal);
     b(x,y+.021,-14.66,1.346,.012,.041,'#f1bf6c');
     for(const s of [-1,1])b(x+.106*s,y+.024,-14.94,.302,.008,.047,'#ffe0a1',-s*.51);
     W.panel('boards',x,y+2.54,-15.846,1.224,.337,0,cream,uv(y?.501:.001,.741,.497,.126));
   }
   // Paired red car indicators and a corkboard immediately to their left.
-  b(-5.75,y+.978,-15.854,.234,.159,.063,silver);
+  const controls=-5.605,cork=-5.995;
+  b(controls,y+.978,-15.854,.248,.369,.063,silver);
+  for(const d of [-1,1])print(W,controls+d*.124,y+1.4,-15.871,d<0?1:3,0,.215);
   for(const d of [-1,1]){
-    W.panel('details',-5.75+d*.064,y+1.158,-15.858,.102,.154,0,'#ffffff',uv(y?.737:.606,.677,.119,.313));
-    b(-5.75+d*.051,y+1.048,-15.814,.032,.032,.024,'#464d53');
+    W.panel('details',controls+d*.064,y+1.158,-15.815,.102,.154,0,'#ffffff',uv(y?.737:.606,.677,.119,.313));
+    b(controls+d*.051,y+1.048,-15.814,.032,.032,.024,'#464d53');
   }
-  b(-6.024,y+.949,-15.867,.296,.963,.042,'#834e32');
-  for(let i=0;i<3;i++)W.panel('plain',-6.024,y+.976+.307*i,-15.84,.253,.265,0,[cream,'#9cb3ca','#c4d9de'][i]);
+  // Two blue sheets hang below the cork. Colours and arrangement
+  // follow the pullback, the contents and pin positions are inferred.
+  b(cork,y+1.134,-15.867,.342,.658,.042,'#834e32');
+  for(const [x,t,w,h,c] of [[-.077,1.48,.152,.243,cream],[.083,1.691,.126,.058,'#efd976'],
+    [-.077,1.191,.132,.226,'#e6e8f0'],[.077,1.183,.145,.18,'#edbfba'],
+    [-.078,1.009,.14,.157,'#91cef0'],[.079,1.018,.141,.164,'#7bbce5']]){
+    W.panel('plain',cork+x,y+t,-15.837,w,h,0,c);
+    W.panel('plain',cork+x,y+t+h-.019,-15.833,.019,.014,0,'#bd4540');
+    if(t<1.1)for(let i=0;i<3;i++)
+      W.panel('plain',cork+x,y+t+.04+i*.028,-15.833,.101,.008,0,'#446596');
+  }
   b(-3.68,y,-14.696,.18,3.4,2.526,cream);
   b(-3.68,y,-14.696,.191,1.035,2.526,tan);
   b(-3.787,y+.965,-14.841,.11,1.264,1.789,'#c49c59');

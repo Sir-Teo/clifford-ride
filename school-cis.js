@@ -2,7 +2,7 @@
 // east along the long side of the planted court, not into the building.
 import {Box3,Group,Vector3} from './lib/three.module.min.js';
 import {makeSchoolRoom} from './school-room.js';
-import {makeCisLobby,makeWell,wellViews} from './school-well.js';
+import {makeCisLobby,makeWell,wellViews,liftCars,liftPadWidth} from './school-well.js';
 import {makeShelves,shelfViews} from './school-shelves.js';
 import {makeArt,makeMaker,artViews,makerViews} from './school-studios.js';
 import {makeDrama,dramaViews} from './school-drama.js';
@@ -182,11 +182,14 @@ export function cisRooms(S,compact,height,layer){
     if(well)b.guide=returnWay;
     return place;
   }
-  // Two lift pads share the same destination. Keep the door and the
-  // walker's position aligned when changing levels in the same scene.
+  // Keep the wall between the cars inert and exit in front of the
+  // same door, facing back along the gallery.
   function lift(p){
-    if(p.x>=X-15.13||p.x<X-16.04||p.dx>=0||Math.abs((Z-p.z)/scale+5.75)>=1.826)return;
-    Object.assign(p,{x:X-14.2,z:Z+5.75*scale,y:height(p.y>height(2)?0:4),h:half,dx:0,dz:0});
+    if(p.x>=X-15.13||p.x<X-16.04||p.dx>=0)return;
+    const u=(Z-p.z)/scale;
+    const car=liftCars.find(x=>Math.abs(x-u)<liftPadWidth/2);
+    if(car===undefined)return;
+    Object.assign(p,{x:X-14.2,z:Z-car*scale,y:height(p.y>height(2)?0:4),h:half,dx:0,dz:0});
     return p;
   }
   function aperture(x,z,w,d,i){

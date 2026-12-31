@@ -75,7 +75,8 @@ for(const compact of [true,false])test('International lightwell, lift round trip
           assert.equal(b.dx,0);
           assert.equal(b.dz,0);
           assert.equal(wing.location(b).id,'well');
-          assert.ok(at(-5.75,b.y-base,-14.2).distanceTo(new Vector3(b.x,b.y,b.z))<.001);
+          const landing=at(z> -343?-6.83:-4.672,b.y-base,-14.2);
+          assert.ok(landing.distanceTo(new Vector3(b.x,b.y,b.z))<.001);
           return;
         }
       }
@@ -88,6 +89,13 @@ for(const compact of [true,false])test('International lightwell, lift round trip
       assert.equal(wing.location(b).id,'well');
     }
     lighting();
+    // Check the margins in local coordinates. A single wide trigger
+    // can pass both centre-line walks but catch the intervening wall.
+    for(const car of [-6.83,-4.672])for(const side of [-1,1]){
+      const approach=offset=>({...at(car+side*offset,0,-15.2),dx:-.07});
+      assert.ok(wing.lift(approach(.66)));
+      assert.equal(wing.lift(approach(.71)),undefined);
+    }
     local(-5.75,-14.2);
     local(-6.77,-14.2);local(-6.77,-15.39,'lift');
     assert.equal(b.y,base+14.4);
