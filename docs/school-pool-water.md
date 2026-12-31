@@ -7,3 +7,11 @@ The [March 2025 Open Day photograph](https://q3.itc.cn/images01/20250304/aac14e7
 The [reverse gallery view](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/id483b4e696d9815f/version/1789630139/image.jpg) shows almost still water. The [school archive](https://cliffordschool.org/wp-content/uploads/2023/02/outdoor-swimming-pool-clifford-international-school-panyu-guangzhou-china.jpg) shows short ripples by the [ladder](https://teozeng.dev/clifford-ride/#survey/344.41/-239.85/136/-11/58/1.85), where a smaller pair of rails drops into the water. The model uses the existing moving water texture for the ripples and varies the apparent width of the submerged wall with viewing angle. The wall depth, tile size, platform dimensions, ladder positions and numbering at the far end are estimates. See [sports grounds](school-sports.md) for the pool placement.
 
 Run `node --test tests/school-pool-water.test.mjs tests/academy-site.test.mjs tests/compact-grounds.test.mjs` to check the grip and ladder joints, lane numbers, deck access and pool boundaries. The water, coping, platforms and ladders use 6,922 triangles in compact mode and 7,402 in full. The stand and deck are counted separately.
+
+## Tile and drain sampling
+
+The [CIS archive](https://cliffordschool.org/wp-content/uploads/2023/02/outdoor-swimming-pool-clifford-international-school-panyu-guangzhou-china.jpg) shows the paired rose courses running out from the blue edge by the ladder. Compare the three [CA views](https://www.bilibili.com/video/BV1ft411Q7r5/?t=99) at 01:39.40, 01:39.65 and 01:39.90 for the lane ends and the relative widths of the side margins. Individual grate openings and tile dimensions are estimates.
+
+At three pixels per metre, the compact deck has only 0.39 pixels per grate opening and divider. Two strips now represent the average slot coverage, retaining the paired rose courses beneath them. This cuts the one-time deck paint from 1,210 to 392 rectangle fills. Full mode keeps the individual slots.
+
+The pool floor still has 100 by 200 tiles. Full mode uses exactly three texels per tile, keeping the joints evenly spaced and cutting the base RGBA image from 2,097,152 to 720,000 bytes. Compact keeps its 128 by 256 image. The dark T marks and lane lines remain in the water shader.

@@ -8,12 +8,18 @@ import {northernSite} from '../north-landmarks.js';
 // Exercise the same short metal trim filter as the compact world builder.
 function build(compact){
   const boxes=[],cylinders=[],solids=[],labels=[];
-  const pen={scale(){},fillText(){},fillRect(){}};
+  const deck=[],floor=[];
+  const pen={scale(){},fillText(){},fillRect(...p){
+    if(this.fillStyle==='#0b507e2a')floor.push(p);
+  }};
   let triangles=0;
   const local=(x,z)=>x>345&&x<371.6&&z>-261.8&&z<-210.2;
   const W={
-    ground:()=>-.125,lin,patch(){},walls:[],mats:{},waterMat:{normalMap:{}},tx:c=>c,
-    cv:(w,h)=>[{width:w,height:h},pen],
+    ground:()=>-.125,lin,walls:[],mats:{},waterMat:{normalMap:{}},tx:c=>c,
+    patch(x,z,X,Z,px,draw){
+      draw({clearRect(){},fillRect(...p){deck.push([this.fillStyle,...p])}},X-x,Z-z);
+    },
+    cv:(w,h)=>[{width:compact?w/4:w,height:compact?h/4:h},pen],
     solid(...a){if(local(a[0],a[1]))solids.push(a)},
     box(m,x,y,z,w,h,d,col,angle=0){
       if(!local(x,z))return;
@@ -31,8 +37,33 @@ function build(compact){
     }})
   };
   makeSchoolPool(compact?{...W,box:northernSite(W).box,compact}:W);
-  return {triangles,boxes,cylinders,solids,labels};
+  return {triangles,boxes,cylinders,solids,labels,deck,floor,map:W.mats.lapWater.map};
 }
+
+test('compact deck keeps the rose courses and averages subpixel drain slots',()=>{
+  const full=build(false),compact=build(true);
+  const stripes=surface=>surface.deck.filter(([color])=>color==='#bd8a81');
+  assert.ok(stripes(full).length>0);
+  assert.deepEqual(stripes(compact),stripes(full));
+  assert.ok(compact.deck.length<400);
+  for(const x of [3,30.45]){
+    const slots=full.deck.filter(([color,u])=>color==='#776e60'&&x===u);
+    const band=compact.deck.find(([color,u])=>color==='#776e6052'&&x===u);
+    const area=slots.reduce((sum,[,,,w,d])=>sum+w*d,0);
+    assert.ok(Math.abs(band[3]*band[4]*(0x52/255)/area-1)<.01);
+  }
+  for(const {floor,map} of [full,compact]){
+    assert.equal(map.height,2*map.width);
+    assert.equal(map.width,map===full.map?300:128);
+    const width=map===full.map?map.width:map.width*4;
+    const vertical=floor.filter(([,z,,d])=>z===0&&d===width*2);
+    const horizontal=floor.filter(([x,,w])=>x===0&&w===width);
+    assert.equal(vertical.length,100);
+    assert.equal(horizontal.length,200);
+    for(const [i,[x]] of vertical.entries())assert.ok(Math.abs(x/width-i/100)<1e-6);
+    for(const [i,[,z]] of horizontal.entries())assert.ok(Math.abs(z/width-i/100)<1e-6);
+  }
+});
 
 for(const compact of [true,false])test('Pool grips, treads and wall band stay attached, compact='+compact,()=>{
   const {triangles,boxes,cylinders,solids,labels}=build(compact);

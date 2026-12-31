@@ -14,17 +14,19 @@ const poolY=g=>g(359,-236)+.125;
 const lanes=8,pitch=2.5,sideMargin=(w-pitch*lanes)/2;
 const laneX=i=>X+sideMargin+(i+.5)*pitch;
 
-function poolTiles(g){
-  // Pale blue mosaic with darker joints and a falloff below the coping.
-  // Quarter-scale canvases keep the same joints in the same places.
-  g.fillStyle='#299aca';g.fillRect(0,0,512,1024);
+function poolTiles(g,width){
+  // Keep 100 × 200 tiles. Three texels per tile in full align each
+  // joint to the same pixel phase. Compact keeps the original spacing.
+  const depth=2*width,tile=width/100,seam=width*.54/512;
+  g.fillStyle='#299aca';g.fillRect(0,0,width,depth);
   g.fillStyle='#0b507e2a';
-  for(let i=0;i<100;i++)g.fillRect(i*5.12,0,.54,1024);
-  for(let i=0;i<200;i++)g.fillRect(0,i*5.12,512,.54);
+  for(let i=0;i<100;i++)g.fillRect(i*tile,0,seam,depth);
+  for(let i=0;i<200;i++)g.fillRect(0,i*tile,width,seam);
   g.fillStyle='#0437740e';
-  for(let a=1;a<=29;a+=3){
-    g.fillRect(0,0,a,1024);g.fillRect(512-a,0,a,1024);
-    g.fillRect(a,0,512-2*a,a);g.fillRect(a,1024-a,512-2*a,a);
+  for(let i=1;i<=29;i+=3){
+    const a=i*width/512;
+    g.fillRect(0,0,a,depth);g.fillRect(width-a,0,a,depth);
+    g.fillRect(a,0,width-2*a,a);g.fillRect(a,depth-a,width-2*a,a);
   }
 }
 
@@ -174,8 +176,9 @@ export function poolReflection(m){
 
 function competitionPool(W,y){
   if(W.mats&&!W.mats.lapWater){
-    const [c,g]=W.cv(512,1024);
-    poolTiles(g);
+    const width=W.compact?512:300; // compact site scales canvases by ¼
+    const [c,g]=W.cv(width,width*2);
+    poolTiles(g,width);
     const [strip,q]=W.cv(48*lanes,40);
     q.fillStyle='#eae4d4';q.fillRect(0,0,48*lanes,40);
     q.fillStyle='#172534';q.font='bold 39px sans-serif';q.textAlign='center';
@@ -411,8 +414,12 @@ export function makeSchoolPool(W){
     }
     g.fillStyle='#7ca3b1';
     g.fillRect(X-341.5-.66,Z+268.5-.634,26.32,51.268);
-    for(const x of [3,30.45])for(let z=5.8;z<59;z+=.13){
-      g.fillStyle='#776e60';g.fillRect(x,z,.32,.042);
+    // Compact draws only .39 pixels per grate pitch. Average the
+    // .042/.13 slot coverage to avoid aliasing against the rose courses.
+    g.fillStyle=W.compact?'#776e6052':'#776e60';
+    for(const x of [3,30.45]){
+      if(W.compact)g.fillRect(x,5.8,.32,53.2);
+      else for(let z=5.8;z<59;z+=.13)g.fillRect(x,z,.32,.042);
     }
     // The pavement uses a depth bias. Cut out the water and a few
     // centimetres under the coping to avoid paving over distant lanes.
