@@ -114,7 +114,10 @@ function printLesson(g,id){
   }else{
     rect(0,824,410,200,paper);
     text(205,887,id==='light'?'PASSPORT':'SCIENCE',44,navy);
-    for(let j=0;j<6;j++)rect(47,911+j*16,192+j*37%124,5,'#658ea0');
+    if(id==='light'){
+      for(let j=0;j<7;j++)rect(65+j*41,904,37,7,hues[j]);
+      text(205,983,'HERE!',58,navy);
+    }else for(let j=0;j<6;j++)rect(47,911+j*16,192+j*37%124,5,'#658ea0');
   }
   for(let i=0;i<6;i++){
     const x=413+i*102;
@@ -167,7 +170,7 @@ export function makeLesson(W,d){
     b(k*3.197,2.584,.083,.183,.364,.156,ink);
     b(k*3.197,2.601,.164,.151,.31,.016,'#242933');
     for(let i=0;i<6;i++)b(X-.659+i*.256,.864,.239,.134,.02,.029,paint[i]);
-    for(let i=0;i<9;i++)b(X-.681+i*.172,2.29,.197,.145,.111,.019,hues[(i+3)%7]);
+    for(let i=0;i<9;i++)panel('plain',X-.681+i*.172,2.29,.19,.145,.111,0,hues[(i+3)%7]);
     if(math)panel('lesson',k*.871,.147,.186,1.62,.6,0,pearl,worksheet);
   }
   // A clock with a raised painted rim and two hands.
@@ -225,11 +228,12 @@ export function makeLesson(W,d){
     const h=height,frame='#abb1b2',y=h-.159;
     shadow(x,z,.94,.71);
     b(x,y,z,.709,.12,.446,steel);
-    b(x,y+.024,z+k*.226,.62,.082,.014,'#586466');
+    panel('plain',x,y+.024,z+k*.227,.62,.082,k===1?0:pi,'#586466');
     for(const j of [-1,1]){
       const u=x+j*.345;
       b(u,.056,z,.058,h-.069,.087,frame);
-      b(u,.023,z,.069,.053,.513,frame);
+      // The dark shoes cover both ends of this runner.
+      b(u,.014,z,.069,.052,.513,frame,0,0,0,true);
       for(const n of [-1,1])b(u,.005,z+n*.231,.073,.062,.064,ink);
     }
     b(x,h-.045,z,.892,.047,.582,desk);
@@ -267,7 +271,7 @@ export function makeLesson(W,d){
   for(let j=0;j<4;j++)for(let i=0;i<8;i++){
     const u=sx+(i-3.5)*.114,h=.29+.094*Math.cos(17*i+8*j);
     b(u,.082+j*.543,.406,.105,h,.231,paint[(i+j)%8]);
-    b(u,.125+j*.543,.525,.079,.068,.014,pearl);
+    panel('plain',u,.125+j*.543,.525,.079,.068,0,pearl);
   }
   b(3.155,0,1.145,1.44,.719,.651,'#a3a6a5');
   b(3.155,.719,1.145,1.529,.059,.737,'#c29972');
@@ -300,13 +304,26 @@ export function makeLesson(W,d){
     cyl('plain',4.052,.864,1.544,.084,.122,'#5686bb',12,.163);
     cyl('plain',4.052,.984,1.544,.164,.264,'#759ec5',12);
     for(const y of [1.014,1.101,1.209])cyl('plain',4.052,y,1.544,.172,.023,'#a9c7de',12);
-    // Mint basket and individually slotted science passports.
-    for(let j=0;j<7;j++)b(2.82,.783,1.017+j*.042,.298,.226,.029,j%2?paper:'#acdedb',0,.082);
+    // Showcase 00:27–29. The raised collection slip, perforated mint
+    // basket and orange lid are visible together. Placement is inferred.
+    const cx=2.976,mint='#59c9af';
+    b(2.568,.778,1.14,.306,.21,.371,paper);
+    b(2.568,.982,1.14,.319,.051,.382,'#e97735');
+    panel('plain',2.568,.947,1.334,.052,.082,0,'#f1bc42');
+    for(let j=0;j<2;j++)panel('plain',2.568,.955+j*.036,1.336,.05,.013,0,ink);
+    b(cx,.779,1.14,.437,.024,.328,tub);
+    for(let j=0;j<6;j++)
+      b(cx+.009*(j%3),.802,1.045+j*.037,.298,.136+j*.007,.013,j%2?paper:'#acdedb',0,.082);
+    b(cx,.802,1.018,.314,.324,.007,paper);
+    panel('lesson',cx,.963,1.023,.306,.157,0,pearl,worksheet);
     for(const k of [-1,1]){
-      b(2.82,.781,1.14+k*.16,.437,.062,.024,tub);
-      b(2.82,.92,1.14+k*.16,.439,.026,.034,tub);
-      b(2.82+k*.212,.781,1.14,.023,.159,.331,tub);
-      for(let j=0;j<9;j++)b(2.64+.045*j,.831,1.14+k*.16,.018,.098,.026,tub);
+      const z=1.14+k*.16;
+      b(cx,.79,z,.437,.034,.024,mint);
+      b(cx,.913,z,.449,.024,.034,mint);
+      b(cx+k*.212,.79,1.14,.018,.132,.327,tub);
+      b(cx+k*.212,.913,1.14,.028,.024,.32,mint,0,0,0,true);
+      for(let j=0;j<2;j++)b(cx,.849+j*.031,z,.417,.008,.014,mint);
+      for(let j=-6;j<=6;j++)b(cx+j*.031,.823,z,.009,.093,.012,mint);
     }
   }else{
     // A small freestanding place-value demonstration frame at the board.

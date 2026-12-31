@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Scene,PerspectiveCamera} from '../lib/three.module.min.js';
+import {Scene,PerspectiveCamera,Raycaster,Vector3} from '../lib/three.module.min.js';
 import {internationalWalk} from '../school-international.js';
 import {campusStart} from '../campus-guide.js';
 import {floors,showcaseStops,frontX,frontZ,depth,doorZ,lessons,upperLessons,steps,studioDoors,internationalDoorWall} from '../international-plan.js';
@@ -61,6 +61,25 @@ for(const compact of [true,false])test('International classrooms share one conti
     const court=scene.getObjectByName('International atrium · 国际楼中庭');
     const classrooms=initial.filter(g=>/^\d/.test(g.name));
     assert.equal(classrooms.length,4);
+    // Ground-floor teaching rooms share the same desks. Measure the
+    // actual typed attributes, including the smaller atlas coordinates.
+    let classBytes=0,classTriangles=0;
+    for(const room of classrooms){
+      assert.ok(room.children.length<=7);
+      for(const {geometry:g} of room.children){
+        classTriangles+=g.index.count/3;
+        classBytes+=g.index.array.byteLength;
+        for(const a of Object.values(g.attributes))classBytes+=a.array.byteLength;
+      }
+    }
+    assert.ok(classBytes<2900000&&classTriangles<51000,[classBytes,classTriangles].join());
+    const light=classrooms.find(g=>g.name.startsWith('104 '));
+    light.updateMatrixWorld(true);
+    const top=(x,z)=>new Raycaster(light.localToWorld(new Vector3(x,1.3,z)),new Vector3(0,-1,0))
+      .intersectObjects(light.children,false)[0].point.y-light.position.y;
+    assert.ok(Math.abs(top(2.568,1.14)-1.033)<.001,'paper box lid');
+    assert.ok(Math.abs(top(2.976,1.018)-1.126)<.001,'collection card above the basket');
+    assert.ok(Math.abs(top(2.976,1.30)-.937)<.001,'basket rim');
     // The halls and four original rooms retain their existing budget.
     // The connected lobby and atrium are measured in school-cis.
     let meshes=0,triangles=0;

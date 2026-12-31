@@ -33,6 +33,10 @@ The driving test follows the Gate 5 route. The campus walk checks the paths and 
 | Playback without WebGL | `node tests/map-ride.cjs` |
 | Draw calls and triangles with drawing suppressed | `node tests/render-submissions.cjs` |
 
+### School rendering costs
+
+Run `node tools/school-cost.mjs` to compare both graphics profiles, or pass specific directory names and room numbers with `node tools/school-cost.mjs well shelves 104 105`. The CSV counts each selected model once. Geometry bytes include indices and vertex attributes, including the separately reported UV bytes. Canvas pixels cover the base level of the room artwork. Shared galleries, light volumes, mipmaps and the outdoor world are outside these totals. Use the browser walk to check what the renderer actually draws from a particular doorway.
+
 ## Build and publish
 
 [Build the offline file](../README.md#run-locally) in `dist/`. Run `RIDE_HTML=dist/clifford-offline.html node tests/manual.cjs` to test it with networking disabled.
