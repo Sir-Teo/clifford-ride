@@ -20,6 +20,31 @@ function fixtures(run){
   finally{if(previous)globalThis.document=previous;else delete globalThis.document}
 }
 
+test('the overview drops indoor meshes once and leaves the return route intact',()=>fixtures(()=>{
+  const scene=new Scene(),site=schoolDoor(scene,()=>33,true,33);
+  const body={x:304.5,z:-329.25,y:33.09};
+  const update=(x,z,h)=>site.update(x,z,0,0,h,body);
+  update(body.x,body.z,body.y+1.62);
+  const initial=scene.children.slice();
+  assert.ok(initial.some(g=>g.name.startsWith('104 ')));
+  update(body.x,body.z,130);
+  assert.equal(scene.children.length,0);
+  for(const g of initial)assert.equal(g.children.length,0);
+  for(const [x,z] of [[307,-121],[304,-328],[352,45],[268,-385]]) {
+    update(x,z,130);
+    assert.equal(scene.children.length,0);
+  }
+  update(body.x,body.z,body.y+1.62);
+  assert.deepEqual(scene.children.map(g=>g.name),initial.map(g=>g.name));
+  assert.ok(site.pass(body.x,body.z,null,body.y));
+  update(-1115,651,35);
+  assert.equal(scene.children.length,0);
+  update(schoolStart.x,schoolStart.z,35);
+  assert.ok(scene.children.some(g=>g.name.startsWith('Lower Elementary')));
+  update(0,0,35);
+  assert.equal(scene.children.length,0);
+}));
+
 test('every directory entry can be reached without the directory',()=>{
   const destinations=['lower'];
   for(const d of entrances){

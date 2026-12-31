@@ -429,7 +429,7 @@ import {walkCamera} from './walk-camera.js';
 import {streetStop} from './campus-street.js';
 import {campusStart,nearestStop,campusGuide,campusFrame} from './campus-guide.js';
 import {southStart,linkX,linkFront,linkBack,linkHalf} from './school-south-plan.js';
-import {doorFor,entrances,names,openRooms} from './school-entries.js';
+import {doorFor,entrances,names,nearSchool,openRooms} from './school-entries.js';
 import {drawTrail} from './school-trail-map.js';
 import {trailGuide} from './school-trail.js';
 import {galleryMap} from './school-gallery-map.js';
@@ -2069,7 +2069,6 @@ const busBlocked=(x,z,r)=>fleet&&busContact(x,z,r,graduationWalk);
 const lawn=D.academy&&lawnPlay(S,ground,surf);
 let graduationWalk=false,schoolRetryAt=0;
 let door=null,schoolRooms=null,exitCompass=null,lowerCameras=null,schoolPromise=null;
-const nearSchool=(x,z)=>x>140&&x<520&&z> -530&&z<230;
 function ensureSchool(){
   if(!D.academy)return Promise.resolve(null);
   if(door)return Promise.resolve(door);

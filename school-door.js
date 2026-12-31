@@ -9,7 +9,7 @@ import {teachingLayer,internationalWalk} from './school-international.js';
 import {makeOpenLowerRoom} from './school-lower-room.js';
 import {passageX,passageZ,makePassage,passageRooms} from './school-passage.js';
 import {passageWalk,passageLayer} from './school-passage-walk.js';
-import {roomDoors} from './school-entries.js';
+import {nearSchool,roomDoors} from './school-entries.js';
 import {makeSchoolRoom} from './school-room.js';
 
 export const schoolStart={x:307.65,z:-142.1,h:Math.PI};
@@ -27,7 +27,15 @@ export function schoolDoor(S,ground,compact,internationalBase){
   const south=southRooms(S,ground,compact);
   const teaching=(z,x)=>x!=null&&(z>35||x>337&&z>=-156&&z< -140)?south:z< -351.4?sports:z< -245?high:z< -155?upper:lower;
   const wing=internationalWalk(S,ground,compact,internationalBase);
+  let idle=false;
   function update(x,z,time,rain,eye,body){
+    // Above the roofline, run the same unload pass as leaving campus.
+    // The estate origin is outside every interior's retention radius.
+    if(eye>floor+40||!nearSchool(x,z)){
+      if(idle)return;
+      idle=true;
+      x=z=0;
+    }else idle=false;
     south.update(x,z,time,rain);
     lower.update(x,z,time,rain,eye);
     sports.update(x,z,eye,time,rain);

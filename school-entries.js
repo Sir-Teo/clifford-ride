@@ -14,6 +14,8 @@ import {highX,highZ} from './secondary-stair.js';
 import {entries as southDoors} from './school-south-plan.js';
 import {upperX,upperZ} from './upper-entry.js';
 
+export const nearSchool=(x,z)=>x>140&&x<520&&z> -530&&z<230;
+
 const east=Math.PI/2,west=-east;
 export const foyers={
   upper:['Upper Elementary','小学高年级部','classroom','stacks','robotics','calligraphy','computers'],
