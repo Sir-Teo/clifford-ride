@@ -45,19 +45,23 @@ test('the four table centres, both wheel tracks and the open centre are free of 
 });
 
 function build(){
-  const rail=[],stops=new W.Buf(),lines=[],posts=[],labels=[],boxes=[],materials=new Map();
+  const domes=[],covers=[],rail=[],stops=new W.Buf(),lines=[],posts=[],labels=[],boxes=[],materials=new Map();
   const site={roads,ground,lin:W.lin,V:(...p)=>new T.Vector3(...p),at:(...p)=>p,
-    put:(m,g,p)=>boxes.push(p),beam(m,a,b,w,h,c){
+    put(m,g,p){
+      boxes.push(p);
+      if(g.type==='SphereGeometry')domes.push([g,p]);
+    },beam(m,a,b,w,h,c){
       if(a.z===93.68)rail.push({a,b,c});
     },ball(){},cyl:(m,...p)=>boxes.push(p),box:(m,...p)=>boxes.push(p),
     solid:(...p)=>posts.push(p),sign:(...p)=>labels.push(p),buf(m,x,z){
+      if(m==='iron')return {quad(...p){covers.push(p.slice(0,4))}};
       if(m==='plain'&&x===251&&z===93)return {quad(...p){lines.push(p.slice(0,4))}};
       if(m==='plain'&&x>245)return stops;
       if(!materials.has(m))materials.set(m,new W.Buf());
       return materials.get(m);
     }};
   assert.ok(collegeCorner(site));
-  return {lines,posts,labels,boxes,rail,stops};
+  return {lines,posts,labels,boxes,rail,stops,covers,domes};
 }
 test('the gate, sign brackets and edge posts preserve the side drive and both walking approaches',()=>{
   const {posts,labels,boxes}=build();
@@ -92,9 +96,41 @@ test('the east-facing 20 and garden desk stay on the divider beside the side lan
   assert.ok(boxes.some(([x,y,z,w])=>x>229&&x<231&&z<81&&w>.5&&y-ground(x,z)>6));
 });
 
+test('the camera dome fits the open underside of the white housing',()=>{
+  const {domes,boxes}=build();
+  assert.equal(domes.length,1);
+  const [[g,[x,y,z,,,,scale]]]=domes;
+  const housing=boxes.find(([a,,b,r])=>a===x&&b===z&&r===.141);
+  assert.ok(housing&&y>housing[1]&&y-housing[1]<.01);
+  assert.ok(g.index.count/3<=108);
+  const pos=g.attributes.position;
+  let min=0;
+  for(let i=0;i<pos.count;i++){
+    assert.ok(pos.getY(i)<1e-6&&Math.hypot(pos.getX(i),pos.getZ(i))<housing[3]);
+    min=Math.min(min,pos.getY(i)*scale[1]);
+  }
+  assert.ok(Math.abs(min+.114)<.001);
+});
+
 test('yellow hatching remains above the sloping road and short of the zebra and table',()=>{
-  const {lines}=build();
-  assert.equal(lines.length,48);
+  const {lines,covers}=build();
+  assert.equal(lines.length,32);
+  assert.equal(covers.length,2);
+  for(const rect of covers)for(const [x,,z] of rect)
+    assert.ok(x>250.1&&x<256.9&&z>85&&z<89);
+  for(const side of [-1,1]){
+    const diagonals=lines.filter(([a,,c])=>(a[2]-89)*side>0&&Math.abs(c[2]-a[2])>.5);
+    assert.equal(diagonals.length,8);
+    for(let i=0;i<8;i+=2){
+      const [a,,b]=diagonals[i],[c,,d]=diagonals[i+1];
+      assert.ok((a[2]-b[2])*(c[2]-d[2])<0);
+      assert.ok(Math.abs(a[0]+b[0]-c[0]-d[0])<.001);
+    }
+  }
+  for(const [a,b,c] of [...lines,...covers]){
+    const u=new T.Vector3(...b).sub(new T.Vector3(...a));
+    assert.ok(u.cross(new T.Vector3(...c).sub(new T.Vector3(...a))).y>0);
+  }
   W.makeRoads(D.bays);
   const {P,I,ni}=W.buf('lane',...main.p[0]),faces=[];
   for(let i=0;i<ni;i+=3){
@@ -102,7 +138,7 @@ test('yellow hatching remains above the sloping road and short of the zebra and 
     faces.push([0,1,2].map(j=>new T.Vector3().fromArray(P,3*I[i+j])));
   }
   const ray=new T.Ray(new T.Vector3(),new T.Vector3(0,-1,0)),q=new T.Vector3();
-  for(const rect of lines)for(const [x,y,z] of rect){
+  for(const rect of [...lines,...covers])for(const [x,y,z] of rect){
     assert.ok(x>250.1&&x<256.92&&inside(x,z));
     ray.origin.set(x,y,z);
     assert.ok(faces.some(t=>ray.intersectTriangle(...t,false,q)&&y-q.y<.034));

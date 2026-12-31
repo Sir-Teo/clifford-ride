@@ -9,6 +9,9 @@ export const schoolStreet=r=>collegeRoad(r)&&!r.one&&
   r.p[0]?.join()==='240.4,-590.3'&&r.p[3]?.join()==='239.5,-180.4'&&
   r.p[4]?.join()==='239.4,-128.1'&&r.p.at(-1)?.join()==='238.3,369.9';
 
+export const collegeJunction=roads=>southRoad(roads[4])&&collegeRoad(roads[192])&&
+  roads[635]?.p[0].join()==='222.8,89.1';
+
 export function collegeGap(r,d,length){
   // The open intersection spans the side drive, too. Stop both lines
   // before the painted triangles and resume after the far teeth.

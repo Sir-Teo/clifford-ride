@@ -1,7 +1,7 @@
 // Yellow hatching and short black posts on the residential side of
 // 学院路 / 绿怡南路. See docs/college-road.md for photo locations.
-import {CylinderGeometry} from './lib/three.module.min.js';
-import {southRoad,collegeRoad} from './college-road.js';
+import {CylinderGeometry,SphereGeometry} from './lib/three.module.min.js';
+import {collegeJunction} from './college-road.js';
 import {noEntry} from './garden-traffic.js';
 import {meadowsSign} from './sixteen-sign.js';
 import {speed20} from './aqu-corner.js';
@@ -41,19 +41,28 @@ function drum({ground,buf,lin,solid,V},x,z){
 
 function verge(W){
   const {buf,lin,ground,box,cyl,solid}=W;
-  const B=buf('plain',251,93),paint=lin('#d8a336');
-  const line=(a,b,c,d,w)=>{
-    const n=w/2/Math.hypot(c-a,d-b),dx=n*(b-d),dz=n*(c-a);
+  // Two dark covers by the north end of the zebra, before the table.
+  const iron=buf('iron',252,88);
+  for(const [x,z] of [[250.94,87.97],[252.72,87.86]]){
+    const p=(u,v)=>[u,grade(ground,u,v)+.012,v];
+    iron.quad(p(x-.42,z-.42),p(x-.42,z+.42),p(x+.42,z+.42),p(x+.42,z-.42),up,uv,[.8,.8,.8]);
+  }
+  const B=buf('plain',251,93);
+  const line=(a,b,c,d,w,paint)=>{
+    const n=-w/2/Math.hypot(c-a,d-b),dx=n*(b-d),dz=n*(c-a);
     const p=(x,z)=>[x,grade(ground,x,z)+.014,z];
     B.quad(p(a+dx,b+dz),p(a-dx,b-dz),p(c-dx,d-dz),p(c+dx,d+dz),up,uv,paint);
   };
   // The two interrupted edge strips leave all ten zebra bars unobstructed.
   for(const k of [-1,1]){
     const z=89.09+k*4.84,Z=z-k*.64;
-    const x=250.43,X=256.71;
-    for(const v of [z,Z])for(let i=0;i<8;i++)
-      line(x+(X-x)*i/8,v,x+(X-x)*(i+1)/8,v,.059);
-    for(let i=0;i<8;i++)line(x+(X-x)*i/8,z,x+(X-x)*(i+1)/8,Z,.062);
+    const x=250.43,step=(256.71-x)/4,paint=lin(k>0?'#d8a336':'#bca570');
+    for(let i=0;i<4;i++){
+      const a=x+i*step,b=a+step;
+      for(const v of [z,Z])line(a,v,b,v,.059,paint);
+      line(a,z,b,Z,.062,paint);
+      line(a,Z,b,z,.062,paint);
+    }
     for(const u of [245.55,251.07,256.5])drum(W,u,z-k*.23);
   }
   drum(W,245.96,93.72);
@@ -71,7 +80,9 @@ function verge(W){
   box('metal',x,y+3.303,Z,.286,.443,.214,steel);
   cyl('metal',x-1.086,y+4.713,Z,.043,.255,ivory,8);
   cyl('plain',x-1.086,y+4.566,Z,.141,.178,ivory,10,.087);
-  W.ball('metal',x-1.086,y+4.564,Z,.134,'#313f45',.85);
+  // The metal skirt hides the upper half. Seat the glass just inside it.
+  W.put('metal',new SphereGeometry(.134,12,5,0,2*pi,pi/2,pi/2),
+    W.at(x-1.086,y+4.57,Z,0,0,0,[1,.85,1]),'#313f45',true);
   solid(x,Z,.17,.17);
 }
 
@@ -188,8 +199,7 @@ function booth(W){
 }
 
 export function collegeCorner(W){
-  const {roads}=W;
-  if(!southRoad(roads[4])||!collegeRoad(roads[192])||roads[635]?.p[0].join()!=='222.8,89.1')return false;
+  if(!collegeJunction(W.roads))return false;
   verge(W);
   plates(W);
   booth(W);

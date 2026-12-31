@@ -136,7 +136,7 @@ import {junctionSignals} from './fuhua-signals.js';
 import {inJunction} from './fuhua-junction.js';
 import {fuhuaVerge} from './fuhua-verge.js';
 import {fuhuaKerb,fuhuaPaving} from './fuhua-paving.js';
-import {schoolVerge,schoolParking,gardenGates,dormFront,dormApron} from './college-road.js';
+import {collegeJunction,collegeStripe,schoolVerge,schoolParking,gardenGates,dormFront,dormApron} from './college-road.js';
 import {xueyuanSite} from './school-approach.js';
 import {xueyuanCrossing} from './xueyuan-crossing.js';
 import {xueyuanPlanter} from './xueyuan-planter.js';
@@ -749,6 +749,8 @@ function streets(compact=false){
       if(W.D.shan&&(q.i===12&&d<30||q.i===13&&d>97&&d<98||q.i===22&&(d>240||d>61&&d<126)))continue;
       // The northbound walk places the first 青怡路 lid on the right.
       if(W.D.qiNorth&&q.i===77&&d<45)continue;
+      // The paired covers beside the zebra are placed by collegeCorner.
+      if(q.i===4&&Math.abs(d-collegeStripe)<2&&collegeJunction(RD))continue;
       if(fork&&d>80&&d<100)continue;
       if(bend&&(d>525&&d<550||d>655&&d<670))continue;
       slab('iron',a[0]-a[3]*o,a[1]+a[2]*o,a[2],a[3],.78,.78,y+.012,UV,[.8,.8,.8]);
