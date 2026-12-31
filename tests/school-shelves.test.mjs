@@ -50,8 +50,19 @@ for(const compact of [true,false])test('International library sweep, book detail
       assert.equal(hit.object,cards);
       assert.equal(Math.floor(hit.uv.x*4),2);
     }
+    // The four readers sit on the rug or tabletop. The stripe at
+    // the gutter and the text lie on the same inclined sheet.
+    for(const [x,z,y] of [[-.35,6.19,.01],[1.3,5.58,.01],[-5.12,6.561,.743],[5.12,6.561,.743]]){
+      for(const s of [-1,1]){
+        const page=(u,v)=>new Raycaster(new Vector3(x+s*u,y+.09,z+v),new Vector3(0,-1,0),0,.09)
+          .intersectObjects(meshes,false)[0].point.y;
+        assert.ok(Math.abs(page(.1,.011)-y-.0382)<.0001);
+        assert.ok(Math.abs(page(.1,.011)-page(.012,.011)-.088*Math.tan(.12))<.0001);
+        assert.ok(page(.1,.011)>page(.1,.017)+.0005);
+      }
+    }
     assert.equal(meshes.length,9);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<=35310);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<=34530);
     // The punched blue bookend in views 1 and 2 has an opening through
     // to the pink book's jacket, above the projecting foot.
     const stop=(x,y)=>new Raycaster(new Vector3(x,y,2.72),new Vector3(0,0,-1))

@@ -329,30 +329,39 @@ function reading(W,block,shadow,r){
       uv.map(([u,v])=>[(i+.012+.976*u)/4,.013+.27*v]));
   }
   // Reading tables. Small open books sit on the blue rug and table tops.
+  const rise=Math.tan(.12);
+  // Rotating local Z upright leaves both ends inside the floor and seat.
+  const leg=(x,z,w,h)=>block(x,(h-w)/2,z,w,w,h,steel,0,pi/2,0,true);
   function spread(x,y,z){
     for(const s of sides){
       box('plain',x+s*.1,y,z,.204,.009,.261,royal,0,0,s*.12);
       box('plain',x+s*.1,y+.009,z,.198,.016,.254,pearl,0,0,s*.12);
-      for(let i=0;i<7;i++)
-        box('plain',x+s*.105,y+.025,z+.011+.013*i,.139,.002,.003,steel,0,0,s*.12);
-      box('plain',x+s*.101,y+.025,z-.056,.14,.003,.09,s>0?'#c69851':'#83b4ab',0,0,s*.12);
+      // Flat ink follows the tilted page. The 2026 photo shows a
+      // turquoise spine and a yellow panel on the right-hand cover.
+      const mark=(u,v,w,d,c)=>{
+        const pt=(a,b)=>[x+s*.1+a,y+.026+s*rise*a,z+b];
+        W.buf('plain').quad(pt(u,v+d),pt(u+w,v+d),pt(u+w,v),pt(u,v),[-s*.12,.993,0],uv,W.lin(c));
+      };
+      for(let i=0;i<7;i++)mark(-.07,.01+.013*i,.14,.003,steel);
+      mark(-.07,-.101,.14,.09,s>0?'#e7bf48':'#83b4ab');
+      mark(-s*.088-.007,-.124,.014,.248,'#159698');
     }
   }
-  spread(-.35,.026,6.19);spread(1.3,.026,5.58);
+  spread(-.35,.0222,6.19);spread(1.3,.0222,5.58);
   for(const s of sides){
     const x=s*5.12,z=6.22;
     shadow(x,z,1.17,1.97,.25);
     block(x,.659,z,1.093,.06,1.91,aluminium);
     block(x,.719,z,1.102,.024,1.927,pearl);
-    spread(x,.758,z+.341);
+    spread(x,.7552,z+.341);
     for(const u of sides)for(const v of sides){
-      block(x+u*.49,.012,z+v*.896,.077,.657,.077,steel);
+      leg(x+u*.49,z+v*.896,.077,.669);
       const X=x+u*.769,Z=z+v*.44;
       shadow(X,Z,.46,.46);
       block(X,.395,Z,.43,.047,.444,ink);
       block(X+u*.21,.411,Z,.043,.39,.425,ink);
       for(const a of sides)for(const b of sides)
-        block(X+a*.184,0,Z+b*.181,.023,.398,.023,steel);
+        leg(X+a*.184,Z+b*.181,.023,.398);
     }
   }
   // Pale mullions and an indistinct glazed partition beyond the tables.

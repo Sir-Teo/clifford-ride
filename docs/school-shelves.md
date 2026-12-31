@@ -26,7 +26,13 @@ In [03:25.29–03:25.37](https://www.bilibili.com/video/BV1w4411K7jb/?t=205), tw
 
 The [International programme’s campus guide](https://cliffordschool.org/zh/about-us/our-campus/) describes two libraries serving elementary and secondary students. The game combines different dates. The sources do not establish whether the blue shelves and the steel ranges ever shared one room. The film sequence suggests an International library, although no room sign confirms the location. The fifth-floor connection, 1.54 × 2.36 m opening, 14.4 × 8 m room, 1.96 m range spacing, glazing, cabinet counts and precise angles are estimates. The [room model](../school-shelves.js) draws the studies and book covers locally. The paired spines borrow the visible Language lettering. Other titles, shelf letters, ticket numbers and the pale jacket behind the bookend are illustrative. No film frames, photographs or audio are stored in the game.
 
-The [aisle tests](../tests/school-shelves.test.mjs) check the view through the bookend, the position of each Language spine at two heights and all four blue headers from the rug. The shelf boards, dividers and plinths stop inside solid end panels, so their hidden ends are omitted. The stacked books keep four page edges and omit the two faces inside the covers. Both profiles use 35,310 triangles, nine drawing batches and the same 2,670,592 canvas pixels for the room.
+The [aisle tests](../tests/school-shelves.test.mjs) check the view through the bookend, the position of each Language spine at two heights and all four blue headers from the rug. The shelf boards, dividers and plinths stop inside solid end panels, so their hidden ends are omitted. The stacked books keep four page edges and omit the two faces inside the covers. Both profiles use nine drawing batches and the same 2,670,592 canvas pixels for the room.
+
+## Books on the rug
+
+From the cross aisle, walk onto the blue rug facing the shelving and look down. The foreground book in the [2026 programme photograph](https://q6.itc.cn/images01/20260319/e50e99e8f9cf4e9fb6ffe02bad4d93d9.jpeg) has a turquoise spine and a yellow cover panel. The four open books borrow these colours for the inside fold and illustrations. Their contents, angles and positions are estimates. The [division notes](wechat-sources.md#division-and-event-searches) link the blue shelves to the International programme. The [graduation sweep at 03:23.75 and 03:23.95](https://www.bilibili.com/video/BV1w4411K7jb/?t=203) shows flat books along the steel ranges but leaves the reading area out of frame.
+
+The printed lines follow the slope of each page. The covers now meet the rug or tabletop at the spine and the table legs reach the floor. Flat print and open leg ends save 784 triangles and 1,568 vertices, leaving 34,526 triangles and 69,052 vertices. The minified gzip module grew by 108 bytes.
 
 ## From the lift landing
 
