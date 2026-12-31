@@ -95,10 +95,10 @@ function plants(){
 
 function paving({patch,rng}){
   const random=rng(765766);
-  // This footprint needs 912 × 1176 texels. Use one graded patch for
+  // This footprint needs 816 × 1080 texels. Use one graded patch for
   // all the walks so their junctions never overlap or flicker.
-  const mesh=patch(306,19,344,68,24,g=>{
-    g.save();g.translate(-306,-19);
+  const mesh=patch(308,20,342,65,24,g=>{
+    g.save();g.translate(-308,-20);
     const walk=()=>{
       const [p,u,v,q,a,b,c]=path;
       g.beginPath();g.moveTo(...p);g.bezierCurveTo(...u,...v,...q);
@@ -153,7 +153,7 @@ function paving({patch,rng}){
     }
     g.restore();
   },walkY);
-  walkingJoints(mesh,38,49,.92,.58,true);
+  walkingJoints(mesh,34,45,.92,.58,true);
 }
 
 // Low segmented granite. Top and side faces follow the local slope.

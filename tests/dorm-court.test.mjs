@@ -105,3 +105,14 @@ test('two broadleaf crowns stay in the oval and the old scatter is cleared witho
   assert.ok(!dormCourtBlocked({x:325,z:43,k:3}));
   assert.ok(!dormCourtBlocked({x:343,z:63,k:1}));
 });
+
+test('the cropped texture retains a transparent margin around both curves, the oval and the landings',()=>{
+  const [l,t,r,b,px]=patches[0];
+  assert.ok((r-l)*(b-t)*px**2<=881280);
+  // Sample every boundary at the resolution of the pavement mask or finer.
+  for(let i=0;i<=500;i++){
+    const x=l+(r-l)*i/500,z=t+(b-t)*i/500;
+    for(const d of [l+.1,r-.1])assert.equal(dormCourtLift(d,z),0);
+    for(const d of [t+.1,b-.1])assert.equal(dormCourtLift(x,d),0);
+  }
+});
