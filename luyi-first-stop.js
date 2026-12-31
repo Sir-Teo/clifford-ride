@@ -101,7 +101,10 @@ function canopy(W){
     mesh.quad(roof(-1.94,b,-.04),roof(-1.94,a,-.04),roof(1.94,a,-.04),roof(1.94,b,-.04),[0,-1/m,-s/m],uv,bottom);
     for(const d of [-1.94,-1.698,0,1.698,1.94]){
       mesh.quad(roof(d-.026,a,.008),roof(d-.026,b,.008),roof(d+.026,b,.008),roof(d+.026,a,.008),[0,1/m,s/m],uv,silver);
-      if(Math.abs(d)===1.94)mesh.quad(roof(d,a,-.067),roof(d,b,-.067),roof(d,b,.02),roof(d,a,.02),[Math.sign(d),0,0],uv,silver);
+      if(Math.abs(d)===1.94){
+        const [u,v]=d<0?[a,b]:[b,a];
+        mesh.quad(roof(d,u,-.067),roof(d,v,-.067),roof(d,v,.02),roof(d,u,.02),[Math.sign(d),0,0],uv,silver);
+      }
     }
   }
 
@@ -133,10 +136,21 @@ function canopy(W){
     card(.235,1.667-.089*j,.326,.026,'#988392',.067);
   }
   solid(X,z,1.47,.114);
+  // Two yellow bands above a flared foot. Only the black tip needs
+  // a closed top. Match the eight sides of its cylinder at each joint.
+  const gold=lin('#d5a82e'),black=lin('#30302d');
   for(const x of [-115.16,-112.29,-109.24]){
     const z=31.83,y=ground(x,z)+lip(z);
     box('metal',x,y-.091,z,.375,.196,.375,'#46443d',.21);
-    for(let j=0;j<6;j++)cyl('metal',x,y+.104+.131*j,z,.058,.132,j%2?'#30302d':'#d5a82e',8);
+    const ring=(i,h,r=.058)=>[x+r*Math.sin(i*Math.PI/4),y+h,z+r*Math.cos(i*Math.PI/4)];
+    for(let i=0;i<8;i++){
+      const a=(i+.5)*Math.PI/4,n=[Math.sin(a),0,Math.cos(a)];
+      mesh.quad(ring(i,.105,.102),ring(i+1,.105,.102),ring(i+1,.188),ring(i,.188),
+        [n[0]*.9,.44,n[2]*.9],uv,silver);
+      for(const [l,h,c] of [[.188,.394,gold],[.394,.55,black],[.55,.732,gold]])
+        mesh.quad(ring(i,l),ring(i+1,l),ring(i+1,h),ring(i,h),n,uv,c);
+    }
+    cyl('metal',x,y+.732,z,.058,.159,'#30302d',8);
     solid(x,z,.369,.369);
   }
 }

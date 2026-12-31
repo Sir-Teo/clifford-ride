@@ -113,3 +113,29 @@ test('the four upright posts reach the curved roof and the sleeves meet the gras
     assert.ok(sleeve[2]<W.ground(x,z)&&sleeve[2]+sleeve[5]>W.ground(x,z));
   }
 });
+
+test('both curved end fascias face out and the weighted posts carry two yellow bands',()=>{
+  const {P,N,C,I,ni}=mesh.metal;
+  const ends=[0,0],feet=posts.filter(p=>p[2]===.369);
+  const gold=W.lin('#d5a82e').map(c=>Math.floor(c*32768));
+  let sides=0,yellow=0;
+  for(let j=0;j<ni;j+=3){
+    const i=I[j],u=3*i,v=3*I[j+1],w=3*I[j+2],x=P[u],z=P[u+2];
+    if(Math.abs(Math.abs(x+110.73)-1.94)<.0001&&Math.abs(N[i*4])===127){
+      const sign=Math.sign(x+110.73);
+      const normal=(P[v+1]-P[u+1])*(P[w+2]-z)-(P[w+1]-P[u+1])*(P[v+2]-z);
+      assert.ok(normal*sign>0&&N[i*4]*sign>0);
+      ends[sign>0?1:0]++;
+    }
+    if(!feet.some(([a,b])=>Math.hypot(x-a,z-b)<.103))continue;
+    sides++;
+    if(gold.every((c,k)=>C[i*4+k]===c))yellow++;
+  }
+  assert.deepEqual(ends,[24,24]);
+  assert.equal(yellow,3*2*8*2);
+  const caps=boxes.filter(b=>b[4]===.058&&b[3]===31.83);
+  assert.equal(caps.length,3);
+  for(const [,x,y,z,,h] of caps)assert.ok(Math.abs(y+h-W.ground(x,z)-firstStopLift(x,z)-.891)<1e-6);
+  // Previously 18 closed eight-sided cylinders, 576 triangles.
+  assert.equal(sides+caps.reduce((n,b)=>n+4*b[7],0),288);
+});
