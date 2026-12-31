@@ -39,7 +39,7 @@ test('dorm windows sit outside the source walls and each fold faces outward',()=
       }
     }
   }
-  assert.ok(triangles<13180,'keep below the two old facades');
+  assert.ok(triangles<=12736,'keep the two dorm facades within budget');
 });
 
 test('paired opening fanlights, stepped returns and a clear cafeteria landing',()=>{
@@ -62,6 +62,20 @@ test('paired opening fanlights, stepped returns and a clear cafeteria landing',(
     if(b.x>=345.8||b.y>se.lo+2.31||b.y+b.h<se.lo+.16)continue;
     assert.ok(Math.abs(b.z-46)-b.w/2>.71,'central path past the open door');
   }
+});
+
+test('each fanlight grille has six sloping blades with shaded upper edges',()=>{
+  const {P,N,C,nv}=se.cells.white,grilles=new Map();
+  for(let i=0;i<nv;i+=4){
+    if(N[i*4+1]!==76)continue;
+    const [x,y,z]=P.subarray(i*3,i*3+3);
+    if(y<se.lo+4.68||y>se.lo+5.28)continue;
+    const [X,Y,Z]=P.subarray(i*3+9,i*3+12);
+    assert.ok(Math.abs(Y-y-.072)<.001&&Math.abs(Math.hypot(X-x,Z-z)-.054)<.001);
+    assert.ok(C[4*i]>C[4*i+12]);
+    grilles.set(z,(grilles.get(z)||0)+1);
+  }
+  assert.deepEqual([...grilles.values()],[6,6,6,6]);
 });
 
 test('south-facing sunshades follow the projecting tips on all four and five room levels',()=>{

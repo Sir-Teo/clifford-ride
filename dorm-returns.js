@@ -16,11 +16,27 @@ function fanlights(F,u,open){
     const k=Math.hypot(...normal);
     W.buf('white',a[0],a[2]).quad(a,b,c,d,normal.map(v=>v/k),UV,
       W.lin(i?'#546767':'#51676e'),undefined,[.73,.73,1,1]);
-    box(l+.308,4.647,.674+lean,.678,.054,.064,edge);
-    if(open)box(l+.308,4.612,.67,.614,.034,.03,reveal);
+    if(open){
+      box(l+.308,4.647,.674+lean,.678,.054,.064,edge,'metal');
+      panel(l+.308,4.612,.685,.614,.034,reveal);
+      // The dark opening in the gallery has a pale frame that tilts
+      // with the glass. Keep the side rails on that same slope.
+      for(const v of [l,r]){
+        const p=(w,h)=>point(v+w,h,.673+lean*(5.36-h)/.687);
+        W.buf('metal',a[0],a[2]).quad(p(-.016,4.69),p(.016,4.69),p(.016,5.36),p(-.016,5.36),
+          normal.map(v=>v/k),UV,W.lin(edge));
+      }
+    }else panel(l+.308,4.647,.706,.678,.054,edge,'metal');
   }
-  for(let j=0;j<6;j++)panel(u+.692,4.684+j*.118,.672,.55,.065,edge);
-  for(const v of [-.343,.331])panel(u+v,4.65,.675,.043,.75,edge);
+  // Estimate the tilt of the six pale blades beside the two lights.
+  for(let j=0;j<6;j++){
+    const h=4.684+j*.118;
+    const p=(w,t)=>point(u+.676+w,h+.072*t,.703-.054*t);
+    const a=p(-.326,0);
+    W.buf('white',a[0],a[2]).quad(a,p(.326,0),p(.326,1),p(-.326,1),
+      [.8*Math.sin(F.angle),.6,.8*Math.cos(F.angle)],UV,W.lin(edge),undefined,[1,1,.47,.47]);
+  }
+  for(const v of [-.993,-.343,.331,1.015])panel(u+v,4.65,.708,.043,.75,edge,'metal');
   box(u,5.381,.663,2.116,.067,.128,edge);
 }
 
