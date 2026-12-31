@@ -246,7 +246,7 @@ function sitePlans(walks){
   const [sx,sz,sw,sd]=tileShade;
   rect('tileSun',sx,sz-sd/2,sw,sd/2);
   rect('tileShade',sx,sz+sd/2,sw,sd/2);
-  add('court',strip([-16.45,6,16,22.78],(v,side)=>galleryStation(galleryRow(v)[side<0?0:1],v)));
+  add('court',strip([-16.45,6,16,18,20,22.78],(v,side)=>galleryStation(galleryRow(v)[side<0?0:1],v)));
   const [back,front,width]=galleryRoof;
   for(const side of [-1,1])
     add(side<0?'awningSun':'awningShade',strip([back,front],(v,t)=>galleryPoint(t<0?0:side*width,v)));

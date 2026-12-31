@@ -15,16 +15,16 @@ const road=W.roads[5],distance=(x,z,r)=>Math.min(...r.p.slice(1).map((b,i)=>segm
 const fittings=()=>data.items.filter(([x,z])=>x>5100&&x<5900&&z>8050&&z<8700)
   .map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}));
 function draw(){
-  const walls=[],buffers={},signs=[],posts=[],noop=()=>{};
+  const walls=[],edges=[],buffers={},signs=[],posts=[],noop=()=>{};
   let boxes=0;
-  lakeGallery({...W,mats:{},put:noop,at:noop,cyl:noop,V:(...a)=>new Vector3(...a),
+  lakeGallery({...W,walls:edges,mats:{},put:noop,at:noop,cyl:noop,V:(...a)=>new Vector3(...a),
     box:(m,x,y,z,w,h)=>{boxes++;if(w===.142)posts.push([x,y+h,z])},beam:()=>boxes++,solid:(...a)=>walls.push(a),sign:(...a)=>signs.push(a),
     buf:m=>buffers[m]??=new W.Buf()});
-  return {walls,buffers,boxes,signs,posts};
+  return {edges,walls,buffers,boxes,signs,posts};
 }
 
 test('three lines on the brick ramp join 713 to the north footway of 环湖南路',()=>{
-  const items=fittings(),{walls}=draw();
+  const items=fittings(),{walls,edges}=draw();
   galleryVerge(items);
   for(const u of [-.85,0,.85]){
     let prev;
@@ -42,6 +42,7 @@ test('three lines on the brick ramp join 713 to the north footway of 环湖南�
         assert.ok(Math.abs(dx*Math.cos(a)-dz*Math.sin(a))>w/2+.3||
           Math.abs(dx*Math.sin(a)+dz*Math.cos(a))>d/2+.3);
       }
+      for(const e of edges)assert.ok(segmentDistance(x,z,e,e.slice(2))>.3);
       for(const t of items)if(t.k!==2)assert.ok(Math.hypot(t.x-x,t.z-z)>(t.k===4?2.55:.51));
     }
   }
@@ -71,8 +72,8 @@ test('both parking rows face the bend and clear the public walk and all tree tru
 test('the double-sided gable spans three pairs of columns above the shop walk',()=>{
   const {buffers:{plain,pave},walls,boxes,signs}=draw();
   assert.equal(plain.ni,12);
-  assert.equal(pave.nv,18*7+(31+24)*3);
-  assert.equal(pave.ni,(17*4+53*2)*6);
+  assert.equal(pave.nv,18*7+(31+24)*3+110);
+  assert.equal(pave.ni,(17*4+53*2)*6+300);
   assert.equal(walls.filter(w=>w[2]===.16).length,6);
   assert.ok(boxes<80&&pave.ni<1500);
   assert.ok(signs.some(([text])=>text.join('')==='老朋茶餐厅'));
@@ -80,9 +81,21 @@ test('the double-sided gable spans three pairs of columns above the shop walk',(
     const [x,y,z]=plain.P.subarray(i,i+3);
     assert.ok(y-lakeFloor(x,z,W.ground,17)>2.65);
   }
-  for(let i=0;i<pave.ni;i+=3){
+  for(let i=0;i<pave.ni-300;i+=3){
     const [a,b,c]=pave.I.subarray(i,i+3).map(v=>3*v),p=pave.P;
     assert.ok((p[b+2]-p[a+2])*(p[c]-p[a])>(p[b]-p[a])*(p[c+2]-p[a+2]));
+  }
+});
+
+test('the east return stays on the same bricks on the map and underfoot',()=>{
+  const {buffers:{pave}}=draw();
+  const [,ring]=map.D.sitePlans.find(([k,p])=>k==='court'&&W.inside(p,556.647,850.3352));
+  for(const [x,z] of ring){
+    assert.ok(Array.from({length:18*7},(_,i)=>i*3).some(j=>Math.hypot(x-pave.P[j],z-pave.P[j+2])<.008));
+  }
+  for(const [x,z] of [[556.24,850.122],[556.647,850.3352],[557.5606,850.2406]]){
+    assert.ok(W.inside(ring,x,z));
+    assert.equal(galleryLift(x,z),.279);
   }
 });
 
@@ -143,11 +156,10 @@ test('compact scooters follow the sloped brick triangles in the car contact pass
 });
 
 test('both gallery boards face the road above the hedge, with the arrow on the west',()=>{
-  const {buffers:{metal},walls}=draw();
-  const hedges=walls.filter(w=>w[2]===1.6);
+  const {buffers:{metal,hedge}}=draw();
   for(let i=0;i<27;i++){
     const [x,y,z]=metal.P.subarray(i*3,i*3+3);
-    const [X,Z]=hedges[i<15?2:3];
+    const j=(i<15?2:3)*34*3,X=hedge.P[j],Z=hedge.P[j+2];
     assert.ok(Math.hypot(x-X,z-Z)<.45);
     assert.ok(y-W.ground(X,Z)>1.32&&y-W.ground(X,Z)<2.55);
   }
@@ -156,27 +168,30 @@ test('both gallery boards face the road above the hedge, with the arrow on the w
   assert.ok(a.sub(tip).cross(b.sub(tip)).z>0);
 });
 
-test('rounded islands stay inside the five hedge stops and follow the slope',()=>{
-  const {buffers:{hedge,white},walls}=draw();
-  const beds=walls.filter(w=>w[2]===1.6);
-  assert.equal(beds.length,5);
+test('the walk follows the visible kerb around every rounded hedge end',()=>{
+  const {buffers:{hedge,pave},edges}=draw();
+  assert.equal(edges.length,50);
   assert.equal(hedge.nv,5*34);
-  assert.equal(white.nv,5*22);
-  assert.equal((hedge.ni+white.ni)/3,250);
-  for(const [j,[x,z,w,d,a]] of beds.entries()){
+  assert.equal(hedge.ni/3,150);
+  for(let j=0;j<5;j++){
+    const centre=j*34*3,x=hedge.P[centre],z=hedge.P[centre+2];
+    const ring=edges.slice(j*10,j*10+10);
     for(let i=0;i<=10;i++){
-      const p=3*(34*j+1+3*i),q=3*(22*j+2*i);
+      const p=centre+3+3*i*3,q=3*(pave.nv-110+22*j+2*i);
       const [X,h,Z]=hedge.P.subarray(p,p+3);
-      const u=(X-x)*Math.cos(a)-(Z-z)*Math.sin(a);
-      const v=(X-x)*Math.sin(a)+(Z-z)*Math.cos(a);
-      assert.ok(Math.abs(Math.hypot(u,Math.max(0,Math.abs(v)-(d-w)/2))-w/2)<.001);
+      const [a,b,c,d]=ring[i%10];
+      assert.ok(Math.hypot(a-X,b-Z)<.0001);
+      assert.deepEqual([c,d],ring[(i+1)%10].slice(0,2));
+      const r=Math.hypot(a-x,b-z);
+      assert.ok(r<2.771&&r>2.12);
+      assert.ok(Math.abs(Math.hypot(c-a,d-b)-(i%5===4?3.94:1.6*Math.sin(Math.PI/8)))<1e-6);
       assert.ok(Math.abs(h-W.ground(X,Z)-.85)<.001);
-      assert.deepEqual(hedge.P.subarray(p+3,p+6),white.P.subarray(q,q+3));
-      assert.ok(white.P[q+4]<W.ground(X,Z));
-      assert.ok(white.P[q+1]-W.ground(X,Z)>galleryLift(X,Z)+.08);
+      assert.deepEqual(hedge.P.subarray(p+3,p+6),pave.P.subarray(q,q+3));
+      assert.ok(pave.P[q+4]<W.ground(X,Z));
+      assert.ok(pave.P[q+1]-W.ground(X,Z)>galleryLift(X,Z)+.08);
     }
   }
-  for(const b of [hedge,white])for(let i=0;i<b.ni;i+=3){
+  for(const b of [hedge,pave])for(let i=b===hedge?0:b.ni-300;i<b.ni;i+=3){
     const p=j=>new Vector3().fromArray(b.P,b.I[i+j]*3);
     const n=p(1).sub(p(0)).cross(p(2).sub(p(0))).normalize();
     assert.ok(n.dot(new Vector3().fromArray(b.N,b.I[i]*4).normalize())>.9);

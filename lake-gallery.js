@@ -12,15 +12,17 @@ const kerb=kerbFrame([[515.1,869.7],[528.8,867.6],[542.2,864],[555,858.8],
 const bays=[[6,36],[49,72]],bed=.218;
 const rise=v=>.121+.158*Math.max(0,Math.min(1,(v-12)/8));
 const spread=v=>Math.min(1,Math.max(0,(v-6)/10));
+// The east corner widens around the roadside tip of the sign bed.
+const eastEdge=(v,t)=>2.68+2.1*t+1.95*Math.max(0,Math.min(1,(v-18)/2));
 export function galleryRow(v){
   const t=spread(v);
-  return [-2.68-1.64*t,2.68+2.1*t];
+  return [-2.68-1.64*t,eastEdge(v,t)];
 }
 export const galleryStation=(u,v)=>point(u,v< -16?v-.27*u:v>22?v-.28*u:v);
 function inside(u,v,pad){
   const t=spread(v);
   return v>=-16.45-.27*u-pad&&v<=22.78-.28*u+pad&&
-    u>=-2.68-1.64*t-pad&&u<=2.68+2.1*t+pad;
+    u>=-2.68-1.64*t-pad&&u<=eastEdge(v,t)+pad;
 }
 export function galleryLift(x,z){
   if(x<515||x>580||z<812||z>864)return 0;
@@ -226,12 +228,13 @@ export function lakeGallery(site){
     }});
   // Rounded ends beneath the two boards, continued along the car bays.
   // Share each outline between the clipped leaves and the low kerb.
-  const leaves=buf('hedge',548,831),base=buf('white',548,831);
+  const leaves=buf('hedge',548,831);
   const green=lin('#abd36d'),grey=lin('#a8a59b');
   for(const d of [17,28.7,37.2,47.85,59]){
     const r=kerb.span(d),yaw=Math.atan2(-r.v,r.u);
     const [x,z]=kerb.point(d,9.48);
     const centre=leaves.v(x,ground(x,z)+.85,z,0,1,0,0,0,...green);
+    let prevX,prevZ;
     for(let i=0;i<=10;i++){
       const t=(i%5)*Math.PI/4,side=i%10<5?1:-1;
       const a=side*Math.cos(t),b=side*Math.sin(t);
@@ -241,14 +244,15 @@ export function lakeGallery(site){
       const k=leaves.v(u,h+.85,v,nx,0,nz,U,.22,...green);
       leaves.v(u,h+.37,v,nx,0,nz,U,0,...green);
       leaves.v(u,h+.85,v,0,1,0,(u-x)/2.5,(v-z)/2.5,...green);
-      const m=base.v(u,h+.37,v,nx,0,nz,0,0,...grey);
-      base.v(u,h-.06,v,nx,0,nz,0,0,...grey);
+      const m=pave.v(u,h+.37,v,nx,0,nz,U,.25,...grey);
+      pave.v(u,h-.06,v,nx,0,nz,U,0,...grey);
       if(i){
+        site.walls.push([prevX,prevZ,u,v]);
         leaves.tri(k-3,k-2,k,k,k-2,k+1,centre,k-1,k+2);
-        base.tri(m-2,m-1,m,m,m-1,m+1);
+        pave.tri(m-2,m-1,m,m,m-1,m+1);
       }
+      prevX=u;prevZ=v;
     }
-    solid(x,z,1.6,5.54,yaw);
     if(d===37.2||d===47.85){
       lamp(...kerb.point(d,15.18));
       courtBoard(site,d,yaw);

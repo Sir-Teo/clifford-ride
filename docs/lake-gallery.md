@@ -51,8 +51,14 @@ The [estate walk](../tests/estate-lake.cjs) covers 1,405 m from 湖景路, inclu
 
 [Face the western board from the road](../index.html#survey/553/857/323/-14/71/2.18). The [2 May 2017 west view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800121705021600152409B&from=PC) shows a low kerb curving around the planting beside a white car. In the [next view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021600196789B&from=PC), the brick path continues between the cars and shop displays. The [east angle](https://mapsv0.bdimg.com/?qt=pdata&pos=4_6&z=5&sid=09004800121705021600227329B&from=PC) shows the rounded end below a freestanding board.
 
-The 80 cm end radius, kerb height and continuation of this profile across all five islands are estimates. The kerbs follow the slope and stand about 8 cm above the highest section of brick paving. Each island stays inside its existing rectangular collision boundary. Consequently a walker still has to clear the original corners.
+The 80 cm end radius, kerb height and continuation of this profile across all five islands are estimates. The kerbs follow the slope and stand about 8 cm above the highest section of brick paving.
 
-The islands use 280 vertices and 250 triangles in place of 600 vertices and 300 triangles. They reuse the hedge and white materials. The minified and gzipped module grew by 223 bytes.
+The kerbs and leaves use 280 vertices and 250 triangles in place of 600 vertices and 300 triangles. The game uses the ten visible edges around each island for contact, adding 30 short collision segments across the five beds. This lets a walker turn close to the signs without catching an invisible corner.
 
-At the linked pose, the full scene submitted 142 more triangles in desktop Chromium and 124 more in compact WebKit despite the reduction in model geometry. Calls stayed at 1,099 and 426 respectively. Both profiles completed the 59-turn lake walk with 2.55 cm maximum step height through the gallery and no WebGL errors.
+### Walking around the signs
+
+The brick fan originally ended short of the eastern bed. Passing its curved end caused a 23.1 cm drop in one simulation step. The last two metres of the approach now widen by an estimated 1.95 m on that side. The same outline feeds the [map](../tools/pages/map.mjs), [3D paving and walking surface](../lake-gallery.js). The street views show the continuous paving but the hedge obscures the exact join.
+
+The [corner walk](../tests/lake-gallery-corners.cjs) passes 40 cm outside the two rounded ends. The player covers 23.88 m in 150 steps, with a maximum step height of 1.27 cm on both desktop Chromium and compact WebKit.
+
+Using the existing paving material for the kerb keeps its triangles with the approach. At the western board view above, changing only the gallery module reduced the submitted count by 192 triangles on desktop and 174 on mobile compared with the white kerbs. Both are 50 triangles below the original box hedges. Draw calls stayed at 1,099 and 426 respectively. The source module grew by 83 gzip bytes and the map by 27.
