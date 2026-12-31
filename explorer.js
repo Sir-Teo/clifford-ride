@@ -126,7 +126,8 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     const note=selected?.sharedNumber?t('Shared number','两栋楼同号'):
       selected?.approach&&floors?t('~'+floors+' floors','约 '+floors+' 层'):
       selected?.approximate?t('Approx. location','位置为估计'):floors?floors+t(floors===1?' floor':' floors',' 层'):null;
-    const area=selected&&road&&title!==name?name:nearby!==title?nearby:'';
+    const area=selected?.r?.garden?(lang()==='zh'?selected.r.garden:districtName(streetName(selected.r.garden))):
+      selected&&road&&title!==name?name:nearby!==title?nearby:'';
     const unit=selected?.sharedNumber?t(' m',' 米'):t(' m to start',' 米至起点');
     $('locDetail').textContent=note?[note,distance>8?distance+unit:area].filter(Boolean).join(' · '):
       campus||distance>8?detail:area||detail;

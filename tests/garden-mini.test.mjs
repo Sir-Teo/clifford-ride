@@ -18,8 +18,8 @@ const before=globalThis.Path2D;
 test.before(()=>{globalThis.Path2D=Path});
 test.after(()=>{if(before)globalThis.Path2D=before;else delete globalThis.Path2D});
 
-function radar(){
-  const draw=gardenMini({...map.D,aqu:true,bqu:true,cqu:true,banshan:true,yiyunCourt:true,mingdu:true,haiqingWalk:true},tops,true);
+function radar(paths){
+  const draw=gardenMini({...map.D,aqu:true,bqu:true,cqu:true,banshan:true,yiyunCourt:true,mingdu:true,haiqingWalk:true},tops,true,paths);
   return (x,z)=>{
     const paths=[];
     draw({fill(p){paths.push([p,this.fillStyle])},stroke(p){paths.push([p,this.strokeStyle,this.lineWidth])}},x,z);
@@ -64,4 +64,15 @@ test('nearby park and lake paths are cached on first use across turns and return
   show(114,-420);
   assert.equal(count,loaded);
   assert.ok(show(384,842).some(([p])=>p.closed&&p.points[0].join()==='376.35,798.7'));
+});
+
+test('Cuihu passages and the palm walk share their map traces with the rotating HUD',()=>{
+  const paths=map.walks.filter(r=>r.garden),show=radar(paths);
+  for(const {p} of paths){
+    const hit=show(...p[0]).find(([line])=>JSON.stringify(line.points)===JSON.stringify(p));
+    assert.ok(hit);
+    assert.equal(hit[1],'#dfc6a5');
+  }
+  const basin=show(735,136).find(([line,ink])=>ink==='#4a8fa6'&&line.points.length===16);
+  assert.ok(basin[0].closed&&inside(basin[0].points,735.33,135.57));
 });

@@ -23,3 +23,9 @@ In a separate browser check, the bike started on the carriageway, facing south a
 The [west view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800121705021653327009B&from=PC) catches someone walking past the garden. The [east view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021653340329B&from=PC) shows two people by a side bed. The game uses a daytime pair and one walker on the centre path. These are illustrative routines. The 2017 images do not establish a route to the basin or the time visitors stay.
 
 The [walking test](../tests/luyi-south-walk.cjs) crosses 绿怡南路 at 福临路, turns into the eastern opening, reaches the near rim of the basin and leaves through the western opening. The [crowd test](../tests/luyi-east-people.cjs) samples the whole garden circuit and both passing sides and checks the standing pair against the live collision model.
+
+## Finding the palm walk
+
+Search **棕榈步道** or **Palm walk**. The start faces the basin. The two entrances curve around the planted crescent before joining a single walk that stops at the near rim. The map uses the same geometry as the 3D beds and pool. The rotating minimap includes the pool so the end of the walk remains visible.
+
+The name describes the planting. The district polygons leave this part of the avenue unassigned, so the walking display uses 绿怡南路. The separate [D区 Nineteenth Street plate](dqu-courts.md) stands farther east.

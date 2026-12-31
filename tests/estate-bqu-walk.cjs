@@ -7,7 +7,7 @@ const stations=[-123.47,-102,-88.17,-85.45,-82.67,-68,-47.37,-44.6,-41.87,-24,-6
 const leg=(z,dx)=>{
   const x=692.05+.0034*(z+85)+dx;
   if(z===-102||z===-68||z===-24)return [[x,z,z===-68,['Zone B','Garden walk']]];
-  if(z===-85.45||z===-44.6)return [[x,z,true,[z===-85.45?'福临十五街':'福临十六街','祈福新邨B区']]];
+  if(z===-85.45||z===-44.6)return [[x,z,true,[z===-85.45?'Fulin 15th Street':'Fulin 16th Street','Zone B']]];
   return [[x,z-.05],[x,z+.05]];
 };
 const out=stations.flatMap(z=>leg(z,0));

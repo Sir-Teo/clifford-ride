@@ -5,13 +5,14 @@ const bands=[[0,1.08,'#897058'],[1.08,1.31,'#b59879'],[1.31,3.66,'#ddc5a4'],
   [3.66,3.88,'#9e765d'],[3.88,4.49,'#dbc3a4']];
 // Paving surrounds the leafy island. A narrower connection runs west to
 // the shared path beside the last pair of broad wings.
-const lanes=[
+export const lanes=[
   [372.4,149.4,377.25,151.52],[377.25,148.32,394.98,152.83],
   // Shared parking apron between the alley and the brick return.
   [373.06,151.52,377.25,168.84],
   [377.25,152.83,383.13,168.84],[390.08,152.83,394.98,168.84],
   [377.25,168.84,394.98,173.31]
 ];
+export const courtRoundel=[cx,cz,4.49,4.49];
 export function eastCourtLift(x,z){
   if(x<322||x>395||z<148||z>302)return 0;
   if((x-cx)**2+(z-cz)**2<4.49**2)return .17;

@@ -65,5 +65,5 @@ export function makeEqu(env,sites){
   const cars=equCars(sites,ground,roads,paths),parking=paving(env,cars);
   const plants=equGardens(sites,ground,roads,cars,paths);
   drawEquHedges(env,sites,paths,cars);
-  return {items:[...cars,...plants],lift:(x,z)=>Math.max(paths.lift(x,z),parking(x,z))};
+  return {walks:paths.walks,items:[...cars,...plants],lift:(x,z)=>Math.max(paths.lift(x,z),parking(x,z))};
 }

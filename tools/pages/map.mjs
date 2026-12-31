@@ -33,7 +33,10 @@ import {isWonderland} from '../../architecture.js';
 import {binfenWalks} from '../../binfen-walk.js';
 import {banshanWalks} from '../../banshan-garden.js';
 import {yiyunWalks} from '../../yiyun-parking.js';
-import {villaWalks,huoliWalks,mingduWalks,lakeDecks,strip} from '../../garden-paths.js';
+import {equPaths} from '../../equ-paths.js';
+import {lanes,courtRoundel} from '../../equ-east-court.js';
+import {bedEdge,palmBeds,palmBasin} from '../../nineteenth-garden.js';
+import {gardenLinks,villaWalks,huoliWalks,mingduWalks,lakeDecks,strip} from '../../garden-paths.js';
 import {huoliGateMap} from '../../huoli-gate.js';
 import {qingyiWalks} from '../../qingyi-lanes.js';
 import {qingyiLowId} from '../../qingyi-site.js';
@@ -70,6 +73,18 @@ function sitePlans(){
   }
   const oval=(x,z,w,d)=>Array.from({length:24},(_,i)=>
     [x+w*Math.cos(Math.PI*i/12),z+d*Math.sin(Math.PI*i/12)]);
+  if(world.D.aqu&&world.D.bqu){
+    add('pool',oval(...palmBasin));
+    palmBeds((path,half,colour)=>{
+      const ring=strip(path.map((_,i)=>i),(i,side)=>bedEdge(path,i,side*half));
+      add(colour[2]>.5&&colour[1]<.2?'flowers':'pad',ring);
+    });
+  }
+  if(world.D.equ){
+    add('roundel',oval(...courtRoundel).filter((_,i)=>i%2===0));
+    for(const [l,n,r,s] of lanes)add('court',[[l,n],[r,n],[r,s],[l,s]]);
+    add('pad',[[383.13,152.83],[390.08,152.83],[390.08,168.84],[383.13,168.84]]);
+  }
   if(world.D.aqu){
     // Match the three oval beds and the bench beside the southern path.
     for(const [x,z,w,d,,colour] of lawnBeds)
@@ -203,6 +218,8 @@ export function snapshot(){
   if(D.huoli)walks.push(...huoliWalks());
   if(D.mingdu)walks.push(...mingduWalks());
   walks.push(...villaWalks(D));
+  const alleys=D.equ&&equPaths(D.equ.sites,world.ground,world.roads).walks;
+  walks.push(...gardenLinks(D,alleys));
   return {
     walks,
     D:{zones:D.zones,areas:D.areas,pois:D.pois,estate:D.estate,buildings,trees,views:viewpoints(),sitePlans:sitePlans(),

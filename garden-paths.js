@@ -1,4 +1,5 @@
 // Keep the rotating HUD and the street map on the same walking lines.
+import {palmPoint} from './nineteenth-garden.js';
 import {fulinLine} from './bqu-walk.js';
 import {links} from './cqu-links.js';
 import {huoliMap} from './huoli-lake.js';
@@ -75,4 +76,41 @@ export function villaWalks(D){
     line('C区',1.2,p,['一街至六街','1st to 6th']);
   }
   return walks;
+}
+
+export function gardenLinks(D,alleys){
+  const links=[];
+  function line(garden,w,p,title,inset){
+    const r={garden,w,p,foot:true,c:8};
+    if(title)r.title=title;
+    if(inset)r.inset=inset;
+    links.push(r);
+  }
+  if(D.aqu&&D.bqu){
+    const bend=[[7,0],[7,8.25],[6.5,10.37],[5.4,12],[3.92,13.16],[1.53,15.78],[0,18]];
+    for(const side of [-1,1])line('绿怡南路',1.48,bend.map(([u,d])=>palmPoint(u*side,d)));
+    line('绿怡南路',3.52,[palmPoint(0,18),palmPoint(0,44.32)],['棕榈步道','Palm walk']);
+  }
+  if(!D.equ||!alleys)return links;
+  line('E区',3.2,[[397.6,218.94],[400.32,218.94],[405,222.45],[416.24,222.45]],
+    ['翠湖二十二路入口','Cuihu 22nd Road gate'],6.25);
+  line('E区',1.6,[[397.76,150.4],[372.4,150.4]],['翠湖东庭','Cuihu east court']);
+  line('E区',1.6,[[397.71,171],[380,171],[380,159.83],[372.4,159.83]]);
+  line('E区',1.6,[[392,150.4],[392,171]]);
+  // Only through passages. Exclude stairs and short individual door spurs.
+  // Adjacent buildings can report the same walk a centimetre apart.
+  const round=p=>p.map(n=>+n.toFixed(2));
+  let last=-Infinity;
+  for(const a of alleys){
+    if(a.n||a.road||a.half!==.76||Math.abs(a.a[0]-last)<.02)continue;
+    last=a.a[0];
+    const north=a.a[1]<100;
+    const p=[round(a.point(north?-7.1:-2.87)),round(a.point(a.length+2.87))];
+    // The two eastern passages turn around the last wall to the back lane.
+    if(a.site===29)p.splice(1,1,round(a.b),[397.8,134.3]);
+    if(a.site===39)p.splice(0,1,[397.5,259.7],round(a.a));
+    // Reduce the clear width beside the west boundary of the terraces.
+    line('E区',last<248?.8:1.2,p,null,north?7.3:undefined);
+  }
+  return links;
 }

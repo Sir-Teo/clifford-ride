@@ -2,6 +2,11 @@
 // d runs south in metres, measured from the sloping street centreline.
 import {CircleGeometry} from './lib/three.module.min.js';
 const centre=734.9;
+export const palmBasin=[735.33,135.57,5.92,3.22];
+export function palmPoint(u,d){
+  const x=centre+u;
+  return [x,axis(x)+d];
+}
 const axis=x=>88.8-(x-603.2)*6.2/254.9;
 const core=(x,d,p=0)=>Math.abs(x-centre)<13+p&&d>6.89-p&&d<59+p&&
   (d<19+p||d>37.5-p||Math.abs(x-centre)<5.86+p);
@@ -137,6 +142,23 @@ function gardenNotice({ground,box,buf,lin}){
   stroke(-.096,-.319,.096,-.447,.012,.028,white);
 }
 
+export function bedEdge(path,i,s,project=palmPoint,h){
+  const [x,z]=path[i],[a,b]=path[Math.max(0,i-1)],[c,d]=path[Math.min(path.length-1,i+1)];
+  const l=Math.hypot(c-a,d-b);
+  return project(x+(d-b)*s/l,z-(c-a)*s/l,h);
+}
+
+export function palmBeds(strip){
+  strip([[-4.52,9.17],[-3.09,10.46],[-1.63,11.08],[0,11.29],[1.63,11.08],[3.09,10.46],[4.52,9.17]],
+    1.28,[1.87,1.51,.23],.84,[[0,11.1,1.89]]);
+  for(const s of [-1,1]){
+    strip([[9.6,8.65],[8.98,10.73],[7.67,12.79],[5.61,14.42]].map(([x,d])=>[x*s,d]),
+      1.07,[.86,.145,.53],.88,[[s*9.2,9.94,1.54],[s*6.37,13.53,1.32]]);
+    strip([[3.18*s,19.23],[3.18*s,25.6],[3.18*s,31.3],[3.18*s,37.27]],
+      1.42,[1.22,1.09,.61],.58,[20.51,25.36,30.01,35.49].map(d=>[s*3.18,d,1.56]));
+  }
+}
+
 // A pale fan with an inset crescent and two curling side beds, then a
 // narrower walk between two strips of planting. The water stays level.
 export function nineteenthGarden(W){
@@ -146,7 +168,7 @@ export function nineteenthGarden(W){
   apron(W);
   gardenNotice(W);
   const P=(u,d,h=0)=>{
-    const x=centre+u,z=axis(x)+d;
+    const [x,z]=palmPoint(u,d);
     return [x,ground(x,z)+rise(d)+h,z];
   };
   const bed=buf('plain',centre,96),pave=buf('pave',centre,106);
@@ -169,11 +191,7 @@ export function nineteenthGarden(W){
   // Follow the same survey outline for walls, foliage and collision.
   function strip(path,half,col,height,balls=[]){
     const leaf=buf('hedge',centre,101);
-    const side=(i,s,h)=>{
-      const [x,z]=path[i],[a,b]=path[Math.max(0,i-1)],[c,d]=path[Math.min(path.length-1,i+1)];
-      const l=Math.hypot(c-a,d-b);
-      return P(x+(d-b)*s/l,z-(c-a)*s/l,h);
-    };
+    const side=(i,s,h)=>bedEdge(path,i,s,P,h);
     for(let i=0;i<path.length-1;i++){
       for(const s of [-1,1]){
         const v=s*half;
@@ -202,16 +220,9 @@ export function nineteenthGarden(W){
       plants.push({x,y,z,k:2,s,stretch:.97,c:[.72,.88,.57],azimuth:d});
     }
   }
-  strip([[-4.52,9.17],[-3.09,10.46],[-1.63,11.08],[0,11.29],[1.63,11.08],[3.09,10.46],[4.52,9.17]],
-    1.28,[1.87,1.51,.23],.84,[[0,11.1,1.89]]);
-  for(const s of [-1,1]){
-    strip([[9.6,8.65],[8.98,10.73],[7.67,12.79],[5.61,14.42]].map(([x,d])=>[x*s,d]),
-      1.07,[.86,.145,.53],.88,[[s*9.2,9.94,1.54],[s*6.37,13.53,1.32]]);
-    strip([[3.18*s,19.23],[3.18*s,25.6],[3.18*s,31.3],[3.18*s,37.27]],
-      1.42,[1.22,1.09,.61],.58,[20.51,25.36,30.01,35.49].map(d=>[s*3.18,d,1.56]));
-  }
+  palmBeds(strip);
 
-  const x=735.33,z=135.57,h=ground(x,z)+.586,n=compact?32:60;
+  const [x,z,w,d]=palmBasin,h=ground(x,z)+.586,n=compact?32:60;
   const Q=(i,w,y)=>{
     const a=i*Math.PI*2/n;
     return [x+(5.88+w)*Math.cos(a),h+y,z+(3.2+w)*Math.sin(a)];
@@ -223,6 +234,6 @@ export function nineteenthGarden(W){
     top(bed,[Q(i,0,0),Q(i+1,0,0),b,a],i%5?cool:pale);
     walls.push([a[0],a[2],b[0],b[2]]);
   }
-  water(new CircleGeometry(1,n).rotateX(-Math.PI/2).scale(5.92,1,3.22),x,h-.098,z);
+  water(new CircleGeometry(1,n).rotateX(-Math.PI/2).scale(w,1,d),x,h-.098,z);
   return plants;
 }

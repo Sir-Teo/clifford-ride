@@ -312,9 +312,11 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
         if(r.len*s<dw*2)continue;
         // A narrow viewport can sit between all five fixed anchors.
         // Project the centre onto straight villa rows at walking scale.
-        const project=s>=3&&r.source&&r.p.length===2;
+        const palm=r.i===4&&r.p[5]?.[0]===603.2&&x>603.2&&x<858.1;
+        const project=s>=3&&(palm||r.source&&r.p.length===2);
         for(let i=0;i<(project?6:5);i++){
-          const d=i<5?r.len*anchors[i]:r.len*(x-r.p[0][0])/(r.p[1][0]-r.p[0][0]);
+          const d=i<5?r.len*anchors[i]:palm?r.L[5]+(x-603.2)*(r.L[6]-r.L[5])/254.9:
+            r.len*(x-r.p[0][0])/(r.p[1][0]-r.p[0][0]);
           if(i===5&&(d<dw/s||d>r.len-dw/s))continue;
           const [u,v,tx,tz]=at(r,d),a=X(u),b=Z(v);
           const dx=Math.abs(tx)*dw+7,dy=Math.abs(tz)*dw+7;

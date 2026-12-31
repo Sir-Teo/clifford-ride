@@ -79,7 +79,7 @@ function eastCourts(env,sites){
     }
     return h;
   };
-  return {items:[...cars,...plants],lift};
+  return {walks:paths.walks,items:[...cars,...plants],lift};
 }
 
 // The western garages are low on the southern rise. Keep the drive

@@ -270,6 +270,13 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
         alias:word+' Street D区'+number+'街 '+(number==='十九'?'绿怡南路':'')});
     }
   }
+  for(const r of mapRoads)if(r.garden&&r.title){
+    // Face the basin on arrival, avoiding a heading flip at exactly halfway.
+    const [x,z]=at(r,r.len*(r.garden==='绿怡南路'?.46:.5)),en=districtName(streetName(r.garden));
+    add({zh:r.garden+' · '+r.title[0],en:en+' · '+r.title[1],x,z,type:'street',r,
+      caption:{zh:r.title[0],en:r.title[1].replace(' Road gate',' gate')},
+      alias:r.garden==='E区'?'翠湖居 '+r.title[0]+' '+r.title[1]:'第十九街棕榈步道 19th Street palm walk'});
+  }
   const rank=p=>p.type==='ground'?4:p.type==='room'?3:p.type==='view'?2:p.type==='photo'?1:0;
   const labels=all.filter(p=>p.pr!=null).sort((a,b)=>a.pr-b.pr);
   function search(query){

@@ -353,7 +353,7 @@ import {nineteenthLift,nineteenthVerge} from './nineteenth-garden.js';
 import {sixthLanding} from './fulin-walk.js';
 import {portalParking,eastPortalBlocked} from './east-portals.js';
 import {bquLift} from './bqu-gardens.js';
-import {villaWalks} from './garden-paths.js';
+import {gardenLinks,villaWalks} from './garden-paths.js';
 import {linkLift as cquLinkLift} from './cqu-links.js';
 import {fulinPathLift} from './bqu-walk.js';
 import {cquCars,cquTrees,cquBlocked} from './cqu-parking.js';
@@ -2628,11 +2628,17 @@ function pick(x,y){
 }
 // ---------- moves between map and street
 // A tap midway down a shortcut must not snap to a parallel villa road.
-const villaLines=villaWalks(D);
+const villaLines=villaWalks(D),gardenLines=gardenLinks(D,equGround?.walks);
 function onVillaWalk(x,z){
-  if(x<517||x>1068||z< -577||z>0)return false;
-  for(const {p,w} of villaLines)
-    for(let i=1;i<p.length;i++)if(segmentDistance(x,z,p[i-1],p[i])<=w/2)return true;
+  if(z< -577||z>331||x<245||x>1068)return false;
+  for(const {p,w} of z>0?gardenLines:villaLines){
+    const half=w/2;
+    for(let i=1;i<p.length;i++){
+      const a=p[i-1],b=p[i];
+      if(x<Math.min(a[0],b[0])-half||x>Math.max(a[0],b[0])+half)continue;
+      if(segmentDistance(x,z,a,b)<=half)return true;
+    }
+  }
   return false;
 }
 function land(x,z,h){
@@ -3213,7 +3219,7 @@ function hudStreet(r,x){
   return translatedStreet;
 }
 let miniSports,miniKey='';
-const drawGardens=gardenMini(D,W.tops,mall,villaLines);
+const drawGardens=gardenMini(D,W.tops,mall,villaLines.concat(gardenLines));
 const miniRoads=miniRoadPaths(roadH),academyTops=W.tops.filter(t=>t.academy);
 function streetMini(school,guide){
   mini.save();mini.clearRect(0,0,264,264);mini.beginPath();mini.arc(132,132,132,0,7);mini.clip();mini.fillStyle='#26362f';mini.fillRect(0,0,264,264);mini.translate(132,150);mini.rotate(-player.h);mini.scale(.95,.95);mini.translate(-player.x,-player.z);
@@ -3347,6 +3353,12 @@ function hud(){
       ['Kangyi · Diewu',gate?'Clifford Avenue gate':circle?'Fountain circle':z>484&&x> -230?'Poolside':'Towards Qingyi Road'];
   }else if(D.kangyiInfill&&kangyiInfillLift(x,z,ground)>0){
     [nm,t]=lang==='zh'?['康怡居','花园步道']:['Kangyi','Garden walk'];
+  }else if(D.aqu&&D.bqu&&nineteenthLift(x,z)>0){
+    [nm,t]=lang==='zh'?['绿怡南路','棕榈步道']:['Lüyi South Road','Palm walk'];
+  }else if(D.equ&&equGateLift(x,z)>0){
+    [nm,t]=lang==='zh'?['E区','翠湖二十二路入口']:['Zone E','Cuihu 22nd Road gate'];
+  }else if(D.equ&&x>245&&x<545&&z>93&&z<331&&(!n||n.e>0)&&onVillaWalk(x,z)){
+    [nm,t]=lang==='zh'?['E区 · 翠湖居','花园步道']:['Zone E · Cuihu','Garden walk'];
   }else if(D.aqu&&(lawnLift(x,z)||aquPassageLift(x,z))){
     [nm,t]=lang==='zh'?['A区','花园步道']:['Zone A','Garden walk'];
   }else if(D.cqu&&cquLinkLift(x,z)){

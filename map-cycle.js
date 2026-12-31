@@ -23,8 +23,12 @@ export function cycleControls($,world,lookup,t,follow){
   function stats(){
     const n=villaName(walker.road,walker.x);
     if(n&&lastName!==n){lastName=n;english=streetName(n)}
-    const zone=walker.road.villa;
-    const name=zone?t(districtName(zone)+' · Garden walk',zone+' · 花园步道'):n?t(english,n):t('Clifford Estates','祈福新邨');
+    const {villa,garden,title}=walker.road;
+    let name;
+    if(garden&&title)name=t(title[1].replace(' Road gate',' gate'),title[0]);
+    else if(garden==='绿怡南路')name=t('Palm walk','棕榈步道');
+    else if(villa||garden)name=t(districtName(villa||garden)+' · Garden walk',(villa||garden)+' · 花园步道');
+    else name=n?t(english,n):t('Clifford Estates','祈福新邨');
     if($('locName').textContent!==name)$('locName').textContent=$('locName').title=name;
     const distance=walker.dist<1000?Math.floor(walker.dist)+t(' m',' 米'):(walker.dist/1000).toFixed(2)+t(' km',' 公里');
     const stats=walker.dist===0?

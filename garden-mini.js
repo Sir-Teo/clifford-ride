@@ -1,6 +1,7 @@
 // Build only the paths that come within range of the rotating street map.
 // The 132 px disc is offset 18 px from the player at .95 px per metre.
 import {villaWalks,huoliWalks,mingduWalks,lakeDecks} from './garden-paths.js';
+import {palmBasin} from './nineteenth-garden.js';
 import {huoliGateMap} from './huoli-gate.js';
 import {binfenWalks} from './binfen-walk.js';
 import {banshanWalks} from './banshan-garden.js';
@@ -50,6 +51,10 @@ export function gardenMini(D,tops,mall,villas=villaWalks(D)){
   if(D.haiqingWalk)walks(walkLinks());
   if(mall)walks(binfenWalks());
   walks(villas);
+  if(D.aqu&&D.bqu){
+    const [x,z,w,d]=palmBasin;
+    add(Array.from({length:16},(_,i)=>[x+w*Math.cos(i*Math.PI/8),z+d*Math.sin(i*Math.PI/8)]),'#4a8fa6');
+  }
 
   let lastX,lastZ;
   const visible=[];

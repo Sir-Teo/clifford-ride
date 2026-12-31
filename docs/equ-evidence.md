@@ -59,3 +59,11 @@ In Chromium at `#survey/183/133/0/11/64/3.2`, switching only the row module redu
 [Look up beside 湖景径](../index.html#survey/151.9/218.3/170/21/70/4.15). The [E区 walk-up photograph](https://img7.jiwu.com/xiaoqupic/20/0191/191623_m.jpg) shows three pale panes tilting out from a narrow dark opening between plaster ribs. The bottom edges project toward the street. A short pale piece caps the glazing. The adjacent stair repeats this arrangement. The allocation to W3 and type B, including the first two stairs on W4, remains an interpretation. The photograph does not establish the address, opening angles, dimensions or exact colours.
 
 In both graphics modes each tilted pane shares its lower rail with the frame. Three visible faces form each rib. With the head included the [stair detail](../tests/equ-row.test.mjs) uses 40 triangles instead of 50 per glazed stair. The [53.38 m walk](../tests/equ-stair-walk.cjs) turns off 湖景径 onto 翠湖二十二路 and approaches the west stair before returning. Both Chromium and touch WebKit passed with a maximum step of 5.31 cm and no GL errors.
+
+## The walking map
+
+Search for **翠湖二十二路入口** to reach the [gate from 福荫路](equ-belts.md). **翠湖东庭** is a descriptive search label for the brick court beside the last pair of wings, based on the [court and roundel evidence](estate-southern-gaps.md). The paving shapes, passage widths and planting positions are estimates. The court name does not identify an official entrance or define a boundary between E区 and 翠湖居.
+
+The [map lines](../garden-paths.js) use the same [paving](../equ-paths.js) as the 3D walk. The 35 connections include the gate, three paths around the court and 31 passages between blocks. The two outer passages turn around the last wall. Where adjacent wings supply the same paving the map uses a single centreline. The narrower western openings allow a clear 0.8 m corridor on the map. The other shared passages use 1.2 m inside the 1.52 m paving. None continues through private doorways or through the southern T blocks to the lake.
+
+The [walking test](../tests/villa-walk-map.test.mjs) travels in both directions on the 2D map. The [landing test](../tests/villa-walk-land.cjs) checks three points per segment against both 3D profiles. The vehicle network stays on the surveyed roads.

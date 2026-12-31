@@ -55,3 +55,32 @@ test('all five bilingual search results start on a footpath clear of street cros
     assert.ok(paved(p.x,p.z));
   }
 });
+
+test('Cuihu and the palm garden have two-way map paths, separate from vehicle routing',()=>{
+  const links=world.mapRoads.filter(r=>r.garden);
+  assert.equal(links.filter(r=>r.garden==='E区').length,35);
+  assert.equal(links.filter(r=>r.garden==='绿怡南路').length,3);
+  const starts=new Set();
+  for(const r of links){
+    assert.ok(r.c===8&&r.foot&&r.len>15&&!world.roads.includes(r));
+    const id=r.p[0].map(n=>n.toFixed(1)).join();
+    assert.ok(!starts.has(id),id);
+    starts.add(id);
+    for(const points of [r.p,[...r.p].reverse()]){
+      const [x,z]=points[0],walker=mapBike(world,nearRoad,{x,z,h:0});
+      for(const [X,Z] of points.slice(1)){
+        const d=Math.hypot(X-walker.x,Z-walker.z);
+        walker.step(d/1.8,1,0,Math.atan2(X-walker.x,walker.z-Z));
+        assert.ok(Math.hypot(X-walker.x,Z-walker.z)<.001,[id,X,Z].join());
+      }
+    }
+  }
+  const places=catalogue(world,snapshot.pins);
+  for(const [zh,en] of [['棕榈步道','Palm walk'],['翠湖二十二路入口','Cuihu 22nd Road gate'],['翠湖东庭','Cuihu east court']]){
+    const p=places.search(zh)[0];
+    assert.equal(places.search(en)[0],p);
+    const start=ridePoint(world.mapRoads,p.x,p.z,p.r);
+    assert.ok(Math.hypot(start.x-p.x,start.z-p.z)<.001);
+    if(zh==='棕榈步道')assert.ok(Math.cos(start.h)<-.99);
+  }
+});
