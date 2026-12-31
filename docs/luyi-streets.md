@@ -18,6 +18,12 @@ On 3 May 2017 the Baidu car passed a [white SUV at the west end](https://map.bai
 
 [The supplied phone pan](garden-lane.md) establishes the positions of the foreground cars, corner villa, signs and two covers. The two more distant cars at x 200.23 and 182.63 m now sit 17.3 and 16.6 cm closer to the north kerb respectively, at a shallower angle. Those clearances are estimates. The carriageway, the white coupé, dark green SUV, saloon, hump and camera path retain their fitted positions.
 
+## 绿怡居 · Gate approaches
+
+The [walking lines](../luyi-paths.js) start at the local street axis. Only the final coordinates are rounded to centimetres. This keeps the [bin clearance on Seventh](luyi-seven.md), the [offset ramp on Eighth](luyi-eight.md) and the staggered arches on [Tenth](luyi-ten.md). The approach lengths are game estimates. The lawn, garden seats and [bend on Ninth](luyi-nine.md) use separate routes.
+
+The [map check](../tests/luyi-paths.test.mjs) compares all 322 gate approaches and three other walks with their 3D landing data, including the positions of all 12 named stops. The shared gate calculation avoids copying the points into a second set of arrays. It saves 307 bytes in the standalone module at gzip level 9. No terrain or street mesh changed.
+
 ## Checks
 
 The [geometry tests](../tests/luyi-streets.test.mjs) sample both sides of the three streets inside the estate boundary, verify shared entrance layouts, check every outside tyre on the south shoulder and measure the two westbound parking clearances. Run them alongside the garden projection, navigation and 绿怡居 tests. In both graphics modes [the ride check](../tools/estate-rides.cjs) completed the three roads in both directions at its regular 65 cm riding offset without retrying.

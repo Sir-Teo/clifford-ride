@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import raw from '../data/map.json' with {type:'json'};
+import {luyiWalks} from '../luyi-paths.js';
 import {restoreMap} from '../map-snapshot.js';
 import {roadIndex,rideable} from '../navigation.js';
 import {mapBike} from '../map-bike.js';
@@ -9,6 +10,13 @@ import {catalogue,walkTitle} from '../explore-places.js';
 
 const world=restoreMap(raw),paths=world.mapRoads.filter(r=>r.luyi);
 const {nearRoad}=roadIndex(world.mapRoads);
+test('the 3D landing checks use exactly the published garden lines and stop positions',()=>{
+  const live=luyiWalks({luyiNine:true});
+  const published=paths.map(({L,len,...line})=>line);
+  assert.deepEqual(JSON.parse(JSON.stringify(live)),published);
+  assert.deepEqual(luyiWalks({}),[]);
+});
+
 test('all fitted garden rows have a separate approach for every matched pair of posts',()=>{
   const gates=paths.filter(r=>r.one),posts=raw.D.sitePlans.find(([kind])=>kind==='jambs')[1];
   assert.equal(posts.length,644);
