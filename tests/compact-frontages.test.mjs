@@ -3,7 +3,8 @@ import test from 'node:test';
 import * as W from '../world.js';
 import {compactBlocks} from '../compact-blocks.js';
 import {compactStreets} from '../compact-streets.js';
-import {frontageIndex} from '../compact-frontages.js';
+import {cquAprons,cquGate,cquApproaches} from '../cqu-gardens.js';
+import {frontage,frontageIndex} from '../compact-frontages.js';
 import {hujingCompactRoof} from '../hujing-apron.js';
 import {rideStart} from '../ride-starts.js';
 import {seg} from '../navigation.js';
@@ -179,7 +180,14 @@ test('the entire compact export including gate panels and garage bays stays with
     assert.ok(U.subarray(0,nv*2).every(Number.isFinite));
     assert.ok(I.subarray(0,ni).every(i=>i<nv));
   }
-  assert.ok(vertices<350000,vertices+' vertices');
+  // The second leaf uses one quad released by each hidden C landing.
+  // Keep the previous block ceiling for everything else, and verify the
+  // combined cost drops by at least 4,700 vertices from 418,612.
+  const aprons={};
+  cquAprons({...W,buf:k=>aprons[k]??=new W.Buf()},D.cqu.sites);
+  const combined=vertices+Object.values(aprons).reduce((sum,b)=>sum+b.nv,0);
+  assert.ok(vertices-4*D.cqu.sites.length<350000,vertices+' block vertices');
+  assert.ok(combined<=413912,combined+' block and apron vertices');
   assert.ok(bytes<=3*1024*1024,bytes);
   const {U,C,I,ni}=cells.compactHome;
   const switches=[0,0,0,0];
@@ -283,4 +291,35 @@ test('shared garden posts preserve every packed triangle corner in the compact h
         assert.fail(name+' changed at index '+j+' channel '+c);
     }
   }
+});
+
+test('all 590 compact C approaches have two inward leaves and a clear path to the stair',()=>{
+  const match=frontageIndex(D,roofs),{entries}=cquApproaches(D.cqu.sites,W.ground);
+  let count=0;
+  for(const t of roofs){
+    const row=match(t);
+    if(row?.kind!=='cqu')continue;
+    const {s}=row,{v,half}=cquGate(s),walls=[],canopyLamps=[],b=new W.Buf();
+    frontage(row,t,b,new W.Buf(),{...W,walls,canopyLamps});
+    const {surface}=entries[s.index];
+    for(const [i,side] of [-1,1].entries()){
+      const u=side*half,x=s.x+u,z=s.z+s.slope*u+s.side*v;
+      assert.deepEqual(walls[i],[x,z,x,s.z+s.slope*u+s.side*(v-.96)]);
+      const j=i*4;
+      assert.equal(b.N[4*j],-side*127);
+      const [a,h,p,X,H,P]=b.P.slice(3*j,3*j+6);
+      assert.ok(Math.abs(a-x)<.0001&&a===X&&h===H);
+      assert.ok((P-p)*(b.P[3*j+7]-h)*side>0);
+      const y=Math.min(h,b.P[3*j+7]);
+      assert.ok(Math.abs(y-Math.max(surface(u,v),surface(u,v-.96))-.08)<.0001);
+    }
+    for(const {x,z} of canopyLamps){
+      assert.ok(Math.abs(Math.abs(x-s.x)-half)<.001);
+      assert.ok(Math.abs(s.side*(z-s.z-s.slope*(x-s.x))-v+.14)<.001);
+    }
+    for(let d=11.4;d<=v+.5;d+=.1)for(const [a,b,c,e] of walls)
+      assert.ok(seg(s.x,s.z+s.side*d,[a,b],[c,e])[0]>=half-.001);
+    count++;
+  }
+  assert.equal(count,590);
 });

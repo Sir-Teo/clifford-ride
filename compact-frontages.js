@@ -7,7 +7,7 @@ import {gardenRowGateX,gardenRowGateHalf,gardenApronRun} from './garden-row-fron
 import {bquDoor} from './bqu-site.js';
 import {bquGate,fulinEntrance,terraceGarden} from './bqu-gardens.js';
 import {streetRelief} from './cqu-compact.js';
-import {cquGate} from './cqu-gardens.js';
+import {cquGate,cquApproaches} from './cqu-gardens.js';
 import {hujingGate} from './hujing-gardens.js';
 import {rowDoors} from './equ-row.js';
 import {terraceFences,glazedVerge} from './equ-gardens.js';
@@ -130,7 +130,7 @@ function sharePost(B){
   B.nv=next;
 }
 
-export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps,roadGap}){
+export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps,roadGap,D}){
   const wall=lin(kind==='hujing'?'#e9f6ff':'#f7f6ed'),v=s.side,step=lin('#e3d9c5');
   const point=(u,d)=>[s.x+u,s.z+s.slope*u+v*d];
   const at=([x,z],h)=>[x,h,z];
@@ -142,7 +142,7 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps,roadGap}){
     const id=style==='gate'?lampID(a[0],a[1],kind==='hujing'):undefined;
     // Match the two bits in the emissive sheet. Position the light on
     // the switched jamb, well clear of the middle of the passage.
-    if(canopyLamps&&style==='gate'&&(kind==='aqu'||kind==='bqu'||kind==='cqu')){
+    if(canopyLamps&&style==='gate'&&(kind==='aqu'||kind==='bqu')){
       for(const [bit,f] of [[1,.075],[2,.925]])if(id&bit)
         canopyLamps.push({x:a[0]+(b[0]-a[0])*f,z:a[1]+(b[1]-a[1])*f,h:height*.74-.11});
     }
@@ -275,7 +275,24 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps,roadGap}){
   // On the narrow mirrored A/B plans the last 21 cm is the gate pier.
   // Include that strip in the gate instead of squeezing another wall into it.
   const start=point(u-half+a<.36?-a:u-half,d),end=point(a-u-half<.36?a:u+half,d);
-  panel(start,end,n,'gate',height);
+  if(shared){
+    // C区 has a paved approach through the shared stair gate. Fold each
+    // half of the ironwork inward, leaving both lights at the hinges.
+    const id=lampID(...start),{surface}=cquApproaches(D.cqu.sites,ground).entries[s.index];
+    for(const sign of [-1,1]){
+      const x=sign*half,hinge=point(x,d),tip=point(x,d-.96);
+      const y=Math.max(surface(x,d),surface(x,d-.96))+.08;
+      const top=y+height-.32,left=sign<0;
+      const a=left?hinge:tip,b=left?tip:hinge;
+      const u=(left?1:47)/512,U=(left?49:95)/512;
+      const h=v>0?y:top,H=v>0?top:y,l=v>0?.76:.973,L=v>0?.973:.76;
+      B.quad(at(a,h),at(b,h),at(b,H),at(a,H),[-sign,0,0],
+        [[u,l],[U,l],[U,L],[u,L]],wall,id,v>0?[.56,.56,1,1]:[1,1,.56,.56]);
+      walls?.push([...hinge,...tip]);
+      if(canopyLamps&&(id&(left?1:2)))canopyLamps.push({
+        x:hinge[0],z:hinge[1]-v*.14,h:y-ground(...hinge)+(top-y)*.8});
+    }
+  }else panel(start,end,n,'gate',height);
   const style=lake?'glass':screen?'blocks':shared||open||s.seed%3===1?'rail':'blocks';
   const fenceHeight=screen?2.21:height-.32;
   for(const sign of [-1,1]){

@@ -44,7 +44,7 @@ function approach(s,ground){
   return {s,start,end,steps,surface,gate:cquGate(s).v};
 }
 
-function approaches(sites,ground){
+export function cquApproaches(sites,ground){
   const cached=cache.get(sites);
   if(cached?.ground===ground)return cached;
   const grid=spatialHash(12),entries=[];
@@ -63,7 +63,7 @@ function approaches(sites,ground){
 export function cquLift(x,z,sites,ground){
   if(!sites?.length)return 0;
   if(z< -405&&landingLift(x,z))return .145;
-  for(const {s,surface,gate} of approaches(sites,ground).grid.get(x,z)){
+  for(const {s,surface,gate} of cquApproaches(sites,ground).grid.get(x,z)){
     const u=x-s.x,v=(z-s.z-u*s.slope)*s.side;
     if(Math.abs(u)>s.width/2+1e-6||v<door-1e-6||v>limit(s,u)+1e-6)continue;
     if(Math.abs(u)<=half+1e-6)return Math.max(0,surface(u,v)-ground(x,z));
@@ -379,7 +379,7 @@ function garden(entry,side,plants){
 // entrances. A ramp through the stair nosings matches the wheel surface.
 export function cquAprons(env,sites){
   if(!sites?.length)return;
-  for(const e of approaches(sites,env.ground).entries){
+  for(const e of cquApproaches(sites,env.ground).entries){
     if(env.roads[e.s.road]?.i!==e.s.road)continue;
     path(kit(env,e),true);
   }
@@ -413,7 +413,7 @@ function fifthGarden({s,gate,at,quad,post,face}){
 
 export function cquStreetDetails(env,sites){
   if(!sites?.length)return;
-  for(const e of approaches(sites,env.ground).entries){
+  for(const e of cquApproaches(sites,env.ground).entries){
     if(env.roads[e.s.road]?.i!==e.s.road)continue;
     const local=kit(env,e);
     if(e.s.index===95&&e.s.road===696)fifthGarden(local);
@@ -433,7 +433,7 @@ export function makeCquGardens(env,sites){
   if(!sites?.length)return [];
   finishes(env);
   const plants=[];
-  for(const e of approaches(sites,env.ground).entries){
+  for(const e of cquApproaches(sites,env.ground).entries){
     const local=kit(env,e);
     if(e.s.index===95&&e.s.road===696)fifthGarden(local);
     path(local);
