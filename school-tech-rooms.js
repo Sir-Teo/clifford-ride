@@ -1,5 +1,6 @@
 // 4F Showcase. The numbered activities come from the March 2026 programme.
 // The desk fittings combine photographs from different years. See docs/school-tech-rooms.md.
+import {CatmullRomCurve3} from './lib/three.module.min.js';
 import {width,depth,doorZ} from './international-plan.js';
 import {roomShell,ink,steel,pearl,trim,pi,paint} from './school-fittings.js';
 import {blueCurtain} from './school-secondary.js';
@@ -341,7 +342,11 @@ function codingBenches(W,b){
     W.panel('coding',x,1.006,9.473,.698,.42,pi,chalk,uv(s>0?515:2,2,507,315,320));
     b(x,.867,9.342,.49,.02,.153,ink);
     b(x-.354,.867,9.337,.055,.026,.083,graphite);
-    for(let i=0;i<5;i++)for(let j=-7;j<=7;j++)b(x+.031*j,.888,9.289+i*.026,.026,.004,.021,steel);
+    // Only the top of each recessed key is visible from walking height.
+    for(let i=0;i<5;i++)for(let j=-7;j<=7;j++){
+      if(!i&&j&&Math.abs(j)<4)continue;
+      W.plane('plain',x+.031*j,.889,9.289+i*.026,i||j ? .026 : .212,.021,steel);
+    }
   }
 }
 
@@ -505,16 +510,19 @@ function electrostatic(W,b,x,z){
 // red fan and loose leads are visible in the 2026 programme photograph.
 function snapKit(W,b,x,z){
   const {cyl,plane}=W;
-  const board='#9bb3cc';
-  b(x,.778,z,.731,.018,.508,board);
+  // The programme shows clear square plinths catching the window light.
+  // Approximate them with pale pads and uncapped undersides, no alpha pass.
+  b(x,.778,z,.731,.018,.508,'#adbdd4');
+  const bars=[[-2.5,1,4,1,blue],[2,1,5,1,red],[-4,-.5,1,2,teal],[4,-.5,1,2,teal],
+    [-2.5,-2,4,1,blue],[2,-2,5,1,red]];
+  for(const [a,d,w,h,c] of bars)b(x+a*.064,.804,z+d*.064,.064*w-.019,.018,.064*h-.019,c);
   for(let i=-5;i<=5;i++)for(let j=-3;j<=3;j++){
     const u=x+i*.064,v=z+j*.064;
-    cyl('metal',u,.796,v,.013,.008,alloy,6);
+    const linked=bars.some(([a,d,w,h])=>Math.abs(i-a)<w/2&&Math.abs(j-d)<h/2);
+    if(!linked)plane('plain',u,.797,v,.037,.037,'#dceaf2');
+    cyl('metal',u,.796,v,.015,linked ? .035 : .009,linked?steel:alloy,6,.01,2);
   }
-  for(const [a,d,w,h,c] of [[-3,1,4,1,blue],[2,1,5,1,red],[4,0,1,2,teal],[-4,-.5,1,3,teal],[-2,-2,4,1,blue],[2,-2,4,1,red]]){
-    b(x+a*.064,.804,z+d*.064,.064*w-.019,.018,.064*h-.019,c);
-  }
-  cyl('metal',x+.129,.805,z-.128,.047,.068,alloy,14);
+  cyl('metal',x+.129,.822,z-.128,.047,.051,alloy,14,.044,2);
   cyl('plain',x+.129,.873,z-.128,.021,.039,red,10);
   for(let j=0;j<3;j++){
     const a=2*pi*j/3;
@@ -522,20 +530,28 @@ function snapKit(W,b,x,z){
   }
   const rim=Array.from({length:25},(_,j)=>[x+.129+.109*Math.sin(j*pi/12),.897,z-.128+.109*Math.cos(j*pi/12)]);
   tube(W,rim,.004,red,6,red);
-  b(x-.154,.803,z-.081,.154,.053,.11,graphite);
-  for(const s of [-1,1])tube(W,[[x-.133,.846,z-.057+s*.012],[x-.096,.852,z+.099],
-    [x-.069,.81,z+.206+s*.05],[x+.037,.826,z+.176+s*.04],[x+.069,.854,z+.061*s],[x+.113,.856,z-.097]],.004,s<0?navy:ink,5);
-  // Partitioned tray with spare wires and switch blocks.
-  b(x-.742,.777,z-.153,.555,.178,.419,trim);
-  b(x-.742,.955,z-.153,.519,.005,.384,alloy);
+  b(x-.154,.822,z-.081,.154,.034,.11,graphite);
+  // A pair of slack leads drapes over the near edge in the March 2026
+  // photo. The bends and terminal positions are illustrative.
+  for(const s of [-1,1]){
+    cyl('metal',x-.108,.856,z-.081+s*.029,.011,.009,alloy,8,.009,2);
+    const path=[[-.108,.864,-.081+s*.029],[-.147,.894,.034],[-.153,.852,.177],
+      [-.126,.816,.25],[-.071,.789,.337+s*.037],[.01,.788,.36+s*.04],
+      [.068,.811,.263],[.045,.858,.156],[.007,.891,.11],[-.028,.877,.134],
+      [-.019,.846,.199],[.044,.839,.174],[.109,.854,.063],[.129,.841,-.108]];
+    const cable=new CatmullRomCurve3(path.map(([u,y,v],i)=>W.V(x+u+s*.023*Math.sin(i*.63),y,z+v)));
+    tube(W,cable.getPoints(39).map(p=>p.toArray()),.003,ink,5);
+  }
+  // Recess the parts and carry the white lip round all four sides.
+  b(x-.742,.777,z-.153,.555,.13,.419,trim);
+  b(x-.742,.907,z-.153,.519,.005,.384,alloy);
   for(let j=0;j<6;j++){
     const u=x-.9+.159*(j%3),v=z-.236+.164*Math.floor(j/3);
-    b(u,.96,v,.126,.036,.073,paint[j]);
-    for(const s of [-1,1])cyl('metal',u+.041*s,.996,v,.017,.011,steel,8);
-    b(u+.078,.959,v,.014,.036,.168,pearl);
+    b(u,.912,v,.126,.036,.073,paint[j]);
+    for(const s of [-1,1])cyl('metal',u+.041*s,.948,v,.017,.011,steel,8,.014,2);
   }
-  b(x-.741,.959,z-.154,.523,.038,.014,pearl);
-  b(x-.741,.959,z-.357,.551,.038,.022,pearl);
+  for(const u of [-1.008,-.821,-.662,-.476])b(x+u,.907,z-.153,.018,.075,.409,pearl);
+  for(const d of [-.352,-.154,.046])b(x-.742,.907,z+d,.549,.075,.018,pearl);
   plane('lab',x+.653,.78,z-.17,.363,.463,pearl,card(0));
 }
 function rover(W,b,x,z){

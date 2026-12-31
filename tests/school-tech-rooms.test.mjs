@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {Raycaster,Vector3} from '../lib/three.module.min.js';
 import {makeSchoolRoom} from '../school-room.js';
 import {makeTechRoom} from '../school-tech-rooms.js';
 import {depth,doorZ,width} from '../international-plan.js';
@@ -46,6 +47,22 @@ for(const compact of [true,false])for(const id of ['heart','computing','robots']
       for(const label of labels)assert.ok(titles.includes(label),label);
       const triangles=meshes.reduce((n,m)=>n+m.geometry.index.count/3,0);
       assert.ok(meshes.length<=8&&triangles<25000,[meshes.length,triangles].join(' '));
+      if(id==='robots'){
+        assert.ok(meshes.length<=7&&triangles<16500,'408 geometry budget');
+        // The fan bench has a low perimeter of unused snaps, raised
+        // terminals on the links and a compartment lip above spare parts.
+        const top=(u,v)=>new Raycaster(new Vector3(-1.97+u,1.25,3.176+v),new Vector3(0,-1,0))
+          .intersectObjects(meshes,false)[0].point.y;
+        for(const [x,z,y] of [[-.32,-.192,.805],[-.256,.064,.831],[.129,-.128,.912],
+          [-.9,-.236,.948],[-.859,-.236,.959],[-.821,-.236,.982],[-.9,-.17,.912]])
+          assert.ok(Math.abs(top(x,z)-y)<.001,'snap kit '+[x,z,y]);
+        // Both loose leads cross the tabletop past the edge of the board.
+        for(const offset of [.314,.405]){
+          let height=0;
+          for(let i=-5;i<=5;i++)height=Math.max(height,top(-.04,offset+i*.003));
+          assert.ok(height>.779&&height<.8,'loose lead '+[offset,height]);
+        }
+      }
       for(const {geometry:g} of meshes){
         for(const attr of Object.values(g.attributes))assert.ok(attr.array.every(Number.isFinite));
         assert.ok(g.index.array.every(i=>i<g.attributes.position.count));
