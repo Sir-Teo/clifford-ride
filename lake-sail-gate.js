@@ -30,29 +30,36 @@ function lamp({cyl,box,mats,buf},x,y,z,dx,dz,warm){
   const light=mats.lakeDownlight?'lakeDownlight':'white',tone=warm?'#f3dca1':'#f1eee3';
   box('metal',x+.374*dx,y-.349,z+.374*dz,.135,.21,.135,metal);
   box('metal',x+.54*dx,y-.269,z+.54*dz,dx?.265:.044,.044,dz?.265:.044,metal);
-  cyl('metal',U,y-.267,V,.04,.126,metal,6);
+  cyl('metal',U,y-.267,V,.045,.122,metal,4);
   // Join the lamp bands at their rims. Only the neck and crown close
   // the shell. Four flat straps follow the slope of the lower lens.
   const glass=buf(light,U,V),iron=buf('metal',U,V),dark=lin(metal),lit=lin(tone);
   const point=(i,r,h)=>[U+r*Math.cos(i*Math.PI/4),y+h,V+r*Math.sin(i*Math.PI/4)];
+  // The pale globes in the two street views have a continuous highlight.
+  // Share the two rings of each lens and use radial normals at the seams.
   for(let i=0;i<8;i++){
-    const a=(i+.5)*Math.PI/4,c=Math.cos(a),s=Math.sin(a);
-    function band(B,r,h,R,H,colour){
-      const l=Math.hypot(H-h,r-R),k=(H-h)/l;
-      B.quad(point(i,r,h),point(i,R,H),point(i+1,R,H),point(i+1,r,h),
-        [c*k,(r-R)/l,s*k],uv,colour);
+    const u=Math.cos(i*Math.PI/4),v=Math.sin(i*Math.PI/4),k=glass.nv;
+    for(const [r,h] of [[.104,-.106],[.154,-.016],[.154,.016],[.076,.125]]){
+      const l=Math.hypot(r,h);
+      glass.v(U+r*u,y+h,V+r*v,r*u/l,h/l,r*v/l,0,0,...lit);
     }
-    band(iron,.035,-.145,.104,-.106,dark);
-    band(glass,.104,-.106,.154,-.016,lit);
-    band(iron,.154,-.016,.154,.016,dark);
-    band(glass,.154,.016,.076,.125,lit);
+    const j=i===7?k-28:k+4;
+    glass.tri(k,k+1,j+1,k,j+1,j,k+2,k+3,j+3,k+2,j+3,j+2);
+    const a=(i+.5)*Math.PI/4,c=Math.cos(a),s=Math.sin(a);
+    function band(r,h,R,H){
+      const l=Math.hypot(H-h,r-R),k=(H-h)/l;
+      iron.quad(point(i,r,h),point(i,R,H),point(i+1,R,H),point(i+1,r,h),
+        [c*k,(r-R)/l,s*k],uv,dark);
+    }
+    band(.031,-.145,.104,-.106);
+    band(.154,-.016,.154,.016);
     if(i%2===0){
       const p=(r,h,d)=>[U+c*r-s*d,y+h,V+s*r+c*d];
       iron.quad(p(.1,-.108,-.014),p(.15,-.015,-.014),p(.15,-.015,.014),p(.1,-.108,.014),
         [.88*c,-.47,.88*s],uv,dark);
     }
   }
-  cyl('metal',U,y+.124,V,.077,.022,metal,6,.048);
+  cyl('metal',U,y+.125,V,.076,.022,metal,8,.048);
 }
 
 export function sailGate(site,floor){
