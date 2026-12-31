@@ -595,8 +595,17 @@ function northPorch(W,F,clear){
 }
 
 function beamLamp(W,[x,y,z],nz){
-  for(let i=0;i<3;i++)W.box('metal',x,y-.117,z,.135,.234,.072-i*.005,'#383532',0,0,i*PI/3);
-  W.box('metal',x,y-.058,z+.039*nz,.116,.116,.013,'#bcb296',0,0,PI/4);
+  // The lower porch shows dark round fittings at 01:50.4–01:51.6
+  // in the CA film. Estimate a bevel and pale centre on both porches.
+  const B=W.buf('white',x,z),rim=W.lin('#383532'),lens=W.lin('#d2c5a4');
+  const p=(i,r=.074,d=.046)=>[x+nz*r*Math.cos(i*PI/4),y+r*Math.sin(i*PI/4),z+nz*d];
+  for(let i=0;i<8;i++){
+    const j=i+1,t=(i+.5)*PI/4,c=nz*Math.cos(t),s=Math.sin(t);
+    B.quad(p(i,.121,-.036),p(j,.121,-.036),p(j,.121,.024),p(i,.121,.024),[c,s,0],uv,rim);
+    B.quad(p(i,.121,.024),p(j,.121,.024),p(j),p(i),[.424*c,.424*s,.906*nz],uv,rim,
+      undefined,[1.4,1.4,.61,.61]);
+    if(i%2===0)B.quad(p(i,0),p(i),p(j),p(j+1),[0,0,nz],uv,lens,undefined,[1,.67,.67,.67]);
+  }
 }
 
 // Close the gap under the pediment. A lower beam visible through the

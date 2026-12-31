@@ -239,19 +239,36 @@ test('north walk climbs a single step and passes between the two tiled columns',
   for(let z=-178;z< -173;z+=.05)assert.ok(Math.abs(lift(z)-lift(z+.05))<.014);
 });
 
-test('the recessed north beam carries a lawn-facing lamp clear of the aisle',()=>{
-  const beam=parts.find(p=>p.x===307.65&&Math.abs(p.z+177.2)<.001&&p.w===7.36);
-  assert.ok(beam&&beam.y-W.ground(beam.x,-174.15)-.224>3.6);
-  const face=beam.z+beam.d/2;
-  const fittings=parts.filter(p=>p.m==='metal'&&p.x===beam.x&&p.z>face&&p.z<face+.1);
-  const rim=fittings.filter(p=>p.w===.135),lens=fittings.find(p=>p.w===.116);
-  assert.equal(rim.length,3);
-  const trims=parts.filter(p=>p.x===beam.x&&p.w===beam.w&&p.z>face&&p.z<face+.03);
-  assert.equal(trims.length,2);
-  for(const p of rim){
-    assert.ok(trims.every(t=>t.z-t.d/2<face&&t.y+t.h<p.y-.018));
-    assert.ok(p.z-p.d/2<face&&p.y>beam.y&&p.y+p.h<beam.y+beam.h);
-    assert.ok(lens.z-lens.d/2<rim[0].z+rim[0].d/2&&lens.z+lens.d/2>p.z+p.d/2);
+test('round lamps sit against both recessed beams and face the lawn',()=>{
+  const {P,N,nv}=cells.white;
+  for(const nz of [1,-1]){
+    const north=nz===1;
+    const beam=parts.find(p=>p.x===307.65&&Math.abs(p.z-(north?-177.2:-130.92))<.001&&
+      p.w===(north?7.36:7.338));
+    assert.ok(beam&&beam.y-W.ground(beam.x,north?-174.15:-132.36)-.224>3.6);
+    const face=beam.z+nz*beam.d/2;
+    for(const u of north?[0]:[-2.65,0,2.65]){
+      let sides=0,bevel=0,lens=0;
+      const cx=beam.x+u;
+      for(let i=0;i<nv;i+=4){
+        const x=P[i*3],y=P[i*3+1],z=P[i*3+2];
+        if(Math.abs(x-cx)>.125||Math.abs(z-face)>.08||y<=beam.y||y>=beam.y+beam.h)continue;
+        const depth=(z-face)*nz;
+        if(depth<0){
+          assert.ok((P[i*3+8]-face)*nz>0);
+          sides++;
+        }else if(N[i*4+2]===127*nz){
+          assert.ok(depth>.06&&Math.abs(x-cx)<.001);
+          lens++;
+        }else bevel++;
+      }
+      assert.deepEqual([sides,bevel,lens],[8,8,4]);
+    }
+    if(north){
+      const trims=parts.filter(p=>p.x===beam.x&&p.w===beam.w&&p.z>face&&p.z<face+.03);
+      assert.equal(trims.length,2);
+      assert.ok(trims.every(t=>t.z-t.d/2<face&&t.y+t.h<beam.y+.315));
+    }
   }
 });
 
