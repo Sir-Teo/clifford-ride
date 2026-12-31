@@ -17,12 +17,13 @@ const {ground,D,roads}=W,west=D.academy.west,road=roads[409];
 const {roadH}=roadIndex(roads);
 const lift=(x,z)=>academyLift(x,z,ground,null,null,west);
 const floor=(x,z)=>ground(x,z)+(collegeApron(x,z)?.148:Math.max(lift(x,z),roadLift(roadH,x,z,W.roadY)));
-const walls=[],paving=[],beds=[];
+const walls=[],paving=[],beds=[],rims=[];
 const solid=(x,z,w,d)=>walls.push([x,z,w,d]);
 busWalk({ground,lin:W.lin,solid,box(m,x,y,z,w,h,d){
-  if(x>272.5&&m==='plain'&&y<upperWestY)beds.push([x,y,z,w,h,d]);
-},buf:m=>({quad(a,b,c,d){
+  if(x>272.5&&m==='plain')rims.push([x,y,z,w,h,d]);
+},buf:m=>({quad(a,b,c,d,n,uv,col,seed,shade){
   if(m==='pave')paving.push([a,b,c,d]);
+  if(m==='plain'&&a[0]>272.5)beds.push({a,b,c,d,n,shade});
 }})},upperWestY,solid);
 
 // Find the north edge of the road from the survey polyline, including
@@ -91,11 +92,16 @@ test('the two through lanes and cross paths clear the caps, planted beds and tra
 });
 
 test('the tiled planter bases meet the slope beyond the south end of the yard',()=>{
-  assert.ok(beds.some(([x,y,z])=>z> -202));
-  for(const [x,y,z,w,h,d] of beds){
-    for(const a of [x-w/2,x+w/2])for(const b of [z-d/2,z+d/2]){
-      const top=floor(a,b);
-      assert.ok(y<=top&&y+h>top,[a,b,y,top]);
-    }
+  assert.equal(rims.length,16);
+  assert.equal(beds.length,4*rims.length);
+  assert.ok(beds.some(({a})=>a[2]> -202));
+  for(const {a,b,c,d,n,shade} of beds){
+    const [x,y,z]=a;
+    assert.ok(y<=floor(x,z)&&d[1]>floor(x,z));
+    assert.ok(b[1]<=floor(b[0],b[2])&&c[1]>floor(b[0],b[2]));
+    assert.ok((b[0]-x)*n[2]-(b[2]-z)*n[0]>0);
+    assert.ok(shade[0]>shade[3]&&shade[1]>shade[2]);
+    assert.ok(rims.some(([u,v,t,w,,depth])=>[c,d].every(([X,Y,Z])=>
+      Math.abs(X-u)<w/2&&Math.abs(Z-t)<depth/2&&Y===v)));
   }
 });

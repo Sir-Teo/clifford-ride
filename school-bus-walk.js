@@ -97,13 +97,23 @@ export function busWalk(W,y,cap){
     approach(W,y,z===-286);
     pavement(W,z===-286);
   }
-  box('pave',274.815,y-.196,-244,4.63,.196,84,'#d4cdc0');
+  box('pave',274.815,y-.196,-244,4.63,.196,84,'#ded8ca');
   const site={...W,ground:()=>y};
+  const beds=W.buf('plain',275,-244),tint=W.lin(stone);
+  // The coping covers the top, and the base stays below the walkway
+  // even at the southern turn. Shade the reveal under the pale lip.
+  function face(x,z,X,Z,n){
+    const low=y-.242,high=y+.179,u=Math.hypot(X-x,Z-z)/3;
+    beds.quad([x,low,z],[X,low,Z],[X,high,Z],[x,high,z],n,
+      [[0,0],[u,0],[u,.14],[0,.14]],tint,undefined,[.91,.91,.56,.56]);
+  }
   for(let i=0;i<8;i++){
     const z=-269+10*i;
     for(const [x,w,d,h] of [[273.61,1.45,7.63,.57],[276.24,.73,8.64,.89]]){
       // The southernmost bed extends past the flat yard onto the slope.
-      box('plain',x,y-.242,z,w,.421,d,stone);
+      const l=x-w/2,r=x+w/2,a=z-d/2,b=z+d/2;
+      face(l,a,l,b,[-1,0,0]);face(r,b,r,a,[1,0,0]);
+      face(r,a,l,a,[0,0,-1]);face(l,b,r,b,[0,0,1]);
       box('plain',x,y+.179,z,w+.047,.061,d+.048,rim);
       clippedHedge(site,()=>x,z-d/2+.065,z+d/2-.065,w-.127,h+.025,
         i%3?[.49,.71,.31]:[.55,.77,.36],.23);

@@ -9,3 +9,9 @@ The [2017 street view](https://map.baidu.com/@12616785.58,2611603.85,19z#panoid=
 Between the fence and the yard, the [flyover at 02:21–02:29](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=141) shows a turquoise rectangle with pale crosspieces. The April 2022 aerial places it west of the middle coach. The [same stretch in May 2017](https://map.baidu.com/@12616785.56,2611629.52,19z#panoid=09004800011705030930432379B&panotype=street&heading=90&pitch=-1&l=19&tn=B_NORMAL_MAP) appears open, and the turquoise colour is absent in 2025. The [model](../school-bus-shade.js) interprets the visible 2.4 × 4.3 m section as a canopy on four posts. Its height, supports and exact position are estimates. Its purpose and any continuation under the trees remain uncertain.
 
 The [surface tests](../tests/bus-yard-surface.test.mjs) check both quality modes for level paving, paint clear of the bus bodies and continuity of the three long stripes. The flat surface uses two triangles. Paint and retaining panels share the existing wall material.
+
+## The walk beside the classrooms
+
+[Look north between the beds](../index.html#survey/275.13/-264/355/-20/60/1.45). In the [2022 flight](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=148), compare 02:27.75, 02:28.25 and 02:28.75. The pale surface continues between the green strips and turns towards the coaches through gaps in the planting. The path colour, tiled bases, pale coping and shade below each lip are estimates. The existing slope and openings stay in place.
+
+Each of the 16 bases has four visible sides. The coping covers its top and the pavement hides its bottom, saving 64 triangles across the two rows. The [approach test](../tests/school-bus-walk.test.mjs) checks that every face reaches the ground and meets the coping, including at the southern turn.
