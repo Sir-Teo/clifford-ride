@@ -141,3 +141,37 @@ test('only the west garden of 1178 carries the drying canopy, clear of the door 
     assert.ok(y-W.ground(u,v)>1.14);
   }
 });
+
+test('clipped shoulders face the road and all five hedges wind outwards',()=>{
+  const beds=[];
+  nurseryEnds({...W,walls:[],box(){},buf:(m,x)=>{
+    const bed=new W.Buf();
+    beds.push({x,bed});
+    return bed;
+  }});
+  assert.equal(beds.length,5);
+  let triangles=0;
+  for(const {x,bed:{P,N,I,ni,nv}} of beds){
+    triangles+=ni/3;
+    const xs=Array.from({length:nv},(_,i)=>P[i*3]);
+    // On the kindergarten side the planting surrounds the tree row.
+    if(x===1182.6){
+      assert.ok(Math.min(...xs)<1177.9);
+      assert.ok(Math.max(...xs)>1182);
+    }
+    let shoulders=0;
+    for(let i=0;i<ni;i+=3){
+      const k=I[i],a=3*k,b=3*I[i+1],c=3*I[i+2];
+      const [u,v,w]=[0,1,2].map(j=>P[b+j]-P[a+j]);
+      const [r,s,t]=[0,1,2].map(j=>P[c+j]-P[a+j]);
+      const [nx,ny,nz]=N.subarray(4*k,4*k+3);
+      assert.ok(nx*(v*t-w*s)+ny*(w*r-u*t)+nz*(u*s-v*r)>0,[x,i]);
+      if(nx&&ny>0){
+        assert.ok(nx*(1170-x)>0);
+        shoulders++;
+      }
+    }
+    assert.ok(shoulders>0);
+  }
+  assert.ok(triangles<=960);
+});

@@ -71,23 +71,35 @@ export function nurseryEnds({D,box,ground,buf,walls}){
     walls.push([x,a,x,b]);
     // A low clipped bed lies behind the two-metre sidewalk, even where
     // the west ends sit much closer to the pavement than their neighbours.
-    const bed=buf('hedge',x,z),wide=x<1163?1.452:x<1180?1.592:2.569;
-    const steps=Math.ceil((end-start)/.64);
-    const pt=(i,j)=>{
-      const Z=start+(end-start)*i/steps,X=x+sign*(.123+(wide-.123)*j);
-      return [X,ground(X,Z)+.346+j*.041+.038*Math.cos(i*1.531),Z];
+    const bed=buf('hedge',x,z),wide=x<1163?1.452:x<1180?1.592:start>180?4.86:2.569;
+    // A clipped shoulder catches light on the street side. Mirror the
+    // winding as well as the normals on the east side of 福宁路.
+    const steps=Math.ceil((end-start)/1.08);
+    const panel=(a,b,c,d,n,span=.52,tint=[.39,.52,.278])=>{
+      bed.quad(...(sign>0?[a,b,c,d]:[b,a,d,c]),n,[[0,0],[1,0],[1,span],[0,span]],tint);
     };
-    const edge=(p,q,n)=>{
-      const low=([X,y,Z])=>[X,y-.55,Z];
-      bed.quad(low(p),low(q),q,p,n,[[0,0],[1,0],[1,.75],[0,.75]],[.39,.52,.278]);
-    };
-    for(let i=0;i<steps;i++){
-      const a=pt(i,0),b=pt(i+1,0),c=pt(i+1,1),d=pt(i,1);
-      const v=wide*.58;
-      bed.quad(a,b,c,d,[0,1,0],[[0,0],[.71,0],[.71,v],[0,v]],[.57,.678,.406]);
-      edge(c,d,[sign,0,0]);edge(a,b,[-sign,0,0]);
-      if(!i)edge(d,a,[0,0,-1]);
-      if(i===steps-1)edge(b,c,[0,0,1]);
+    let prev;
+    for(let i=0;i<=steps;i++){
+      const Z=start+(end-start)*i/steps,h=.346+.038*Math.cos(i*1.531);
+      const pt=(r,y)=>{
+        const X=x+sign*r;
+        return [X,ground(X,Z)+y,Z];
+      };
+      const a=pt(.123,h),b=pt(wide-.16,h+.041),c=pt(wide,h-.098);
+      const d=pt(wide,-.13),e=pt(.123,-.13);
+      if(prev){
+        const [A,B,C,D,E]=prev;
+        panel(A,a,b,B,[0,1,0],wide*.81,[.57,.678,.406]);
+        panel(B,b,c,C,[sign*.656,.755,0],.2,[.48,.6,.33]);
+        panel(d,D,C,c,[sign,0,0]);
+        panel(E,e,a,A,[-sign,0,0]);
+      }
+      if(!i||i===steps){
+        const n=[0,0,i?1:-1],f=pt(wide-.16,-.13);
+        if(i){panel(e,f,b,a,n);panel(f,d,c,b,n,.19)}
+        else {panel(f,e,a,b,n);panel(d,f,b,c,n,.19)}
+      }
+      prev=[a,b,c,d,e];
     }
   }
 }

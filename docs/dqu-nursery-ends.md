@@ -1,0 +1,7 @@
+# The planted edge opposite 新邨精英幼儿园
+
+[Look across the eastern pavement on 福宁路](../index.html#survey/1176/201/131/-12/62/1.55). In Baidu’s 2 May 2017 view [south of the entrance](https://mapsv0.bdimg.com/?qt=pdata&pos=2_3&z=4&sid=09004800121705021713538199B&from=PC) and the [next panel](https://mapsv0.bdimg.com/?qt=pdata&pos=2_4&z=4&sid=09004800121705021713538199B&from=PC), the clipped bed extends around the trunks towards the kerb. Compare the [middle pair](https://mapsv0.bdimg.com/?qt=pdata&pos=2_4&z=4&sid=09004800121705021713432819B&from=PC) and the [narrower northern strip](https://mapsv0.bdimg.com/?qt=pdata&pos=2_3&z=4&sid=09004800121705021713353519B&from=PC). See the [terrace notes](dqu-nursery.md) for the adjoining streets.
+
+The southern planting now reaches the existing tree row. Its 4.86 m setback from the wall to the outer edge and the 16 cm sloping shoulders on all five hedges are estimates. Both graphics profiles keep the in-game pavement, wall positions and collision geometry. The eastern faces now wind outwards, like those on the west.
+
+The [tests](../tests/dqu-nursery.test.mjs) check each triangle against its normal and keep the hedges more than 2.13 m beyond the road. Wider spacing along the beds reduces them from 1,178 to 960 triangles, using the same hedge material. The compressed source grew by 188 bytes with gzip -9. A 36 m return walk on the east pavement from Z 186 to 204 at X 1176.62 completed in full Chromium and compact touch WebKit. The maximum height change including the approach was 6.05 cm.
