@@ -18,7 +18,7 @@ const phone=!!process.env.WEBKIT;
       window.requestAnimationFrame=fn=>fn.name==='frame'?0:raf(fn);
     });
     const {campusStops}=await import('../campus-grounds.js');
-    for(const [x,z,id] of [[381,-239,'stand'],[389,-339.35,'sideline']]){
+    for(const [x,z,id] of [[381,-239,'stand'],[389,-339.35,'sideline'],[325,45,'garden']]){
       const stop=campusStops.find(s=>s.id===id);
       url.hash='explore/'+(x-10)+'/'+z+'/6';
       await p.goto(url.href);

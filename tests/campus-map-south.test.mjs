@@ -41,3 +41,20 @@ test('both dormitory links and the entire curved garden approach are selectable 
     assert.ok(campusMapStart(x,z),`missed garden path at ${x}, ${z}`);
   }
 });
+
+test('the dormitory links stop at the oval and leave its centre selectable',()=>{
+  for(const x of [322,325,328])for(const z of [42.5,46])lands(x,z,'garden');
+  for(const [i,[x,z]] of ties.entries())lands(x+4.81,z,i?'eastdorm':'dorms');
+});
+
+test('the painted gate bars include their outer edges but leave the streets beyond free',()=>{
+  // dorm-map draws two dark bars across the path ends, wider than the paving.
+  for(const x of [321.76,328.24]){
+    lands(x,64.4,'gardengate');
+    lands(x,72.7,'gardengate');
+    assert.equal(campusMapStart(x,72.72),undefined);
+  }
+  for(const z of [-16.3,-12.82])lands(260.83,z,'dormpath');
+  lands(260.25,-14.56,'dormpath'); // Round cap of the 1.92 m stroke.
+  assert.equal(campusMapStart(260,-14.56),undefined);
+});

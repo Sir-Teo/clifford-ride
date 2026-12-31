@@ -59,3 +59,9 @@ At 1.3 pixels per metre or closer, tap the school grounds to preview a nearby 3D
 Search for `#campus/stand`, `祈福英校篮球场步道` or `Clifford School Running track` to select a landing directly. Room and photo selections keep their own starts. The 2D ride still starts on a road.
 
 The [court walk](court-sideline.md) uses the tiled sideline visible in the [2019 graduation film at 03:55](https://www.bilibili.com/video/BV1w4411K7jb/?t=235). The [pool map](school-pool-map.md) explains the raised grandstand and deck. Both use existing scene geometry and load no footage.
+
+### Edges of the walking areas
+
+The [Gate 5 paving](gate-five-map.md) widens into the secondary plaza. The tap region approximates the flare with a quadratic curve and includes the turn towards the [gym and courts](school-sports-map.md). Both gatehouses at [Gate 1](academy-entrance-map.md) lead to their respective driveways. The two outer edges of the south pool deck select the pool and poolside wing. The angled wall separates the theatre from Administration.
+
+At the [dormitory garden](rear-walk.md), the two dorm links end near the rim of the oval. Tap the centre to enter the garden, or the bar across the southern walk to approach the closed gate. Small margins around the painted paths make narrow ends easier to tap. These choices follow the existing reconstruction and add no new building assignments.
