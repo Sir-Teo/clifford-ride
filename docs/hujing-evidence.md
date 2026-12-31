@@ -66,3 +66,11 @@ The 366 entrances describe the reconstruction. Individual addresses and stair as
 The exported cars overhung both 21 and 619. At x −135.5 z 478.25 the default sedan had no clear line at any sampled offset. Eight parked vehicles now occupy spare positions in the same rows on the existing 2.9 m pitch. This also removes the stray painted diagonal bay at x −141 z 485.4. Parking positions are estimates. The median's existing planted separator remains between the lanes, so the total paved width is still approximate. No vehicle models, textures or additional instances were needed.
 
 Desktop Chromium and touch WebKit both drove 27.07 m west on 21 and 26.19 m east on 619 across the median with traffic paused. All eight cars had a clear reverse path out of their stalls for the full 5.96 m sampled. The [parking tests](../tests/hujing-parking.test.mjs) check the active rows against both road edges after applying the same travel-lane filter used by the game.
+
+## Walking in from 湖景二街
+
+[Face the shaded approaches](../index.html?quality=compact#survey/84.46/813.627/0/-5/68/1.62). The [Kfang lane photograph](https://image2.kfangcdn.com/prod/garden/4c4f7e83d92f45178295a6b568020a68.jpg-f800x600w) shows clipped hedges and white tiled walls. It does not establish the position of each gate. Both graphics profiles use the same inferred opening, 1.81 m across with each leaf turned 84 cm inward. The compact lower rails follow the driveway slope with 8.5 cm of clearance. The stair doors stay closed.
+
+The [clearance check](../tests/hujing-gate-clearance.cjs) samples a walker of radius 38 cm at 16 positions per entrance, stopping 40 cm from the stair wall. This matters especially at the nine shallow approaches on 湖景一街. The [walking route](../tests/hujing-gate-walk.cjs) covers five gates across the two streets. Shortening hidden driveway sides saves two quads per approach, covering the extra quad for the second leaf with 732 fewer triangles overall in compact mode.
+
+See the [rendering comparison](hujing-visibility.md) for the full-detail terraces.

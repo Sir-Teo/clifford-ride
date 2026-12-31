@@ -6,6 +6,7 @@ import {compactStreets} from '../compact-streets.js';
 import {bquAprons,bquApproaches,bquGate,fulinEntrance} from '../bqu-gardens.js';
 import {cquAprons,cquGate,cquApproaches} from '../cqu-gardens.js';
 import {frontage,frontageIndex} from '../compact-frontages.js';
+import {hujingAprons,hujingPaths,hujingGate} from '../hujing-gardens.js';
 import {hujingCompactRoof} from '../hujing-apron.js';
 import {rideStart} from '../ride-starts.js';
 import {seg} from '../navigation.js';
@@ -181,17 +182,18 @@ test('the entire compact export including gate panels and garage bays stays with
     assert.ok(U.subarray(0,nv*2).every(Number.isFinite));
     assert.ok(I.subarray(0,ni).every(i=>i<nv));
   }
-  // Each second leaf replaces one of three quads saved at a hidden
-  // landing. Include all three districts' paving in the same budget.
-  // Before the A/B changes, blocks and approaches used 506,488 vertices.
+  // Count openings and paving together. Splitting the Lake View leaves
+  // adds one quad per gate and shorter returns remove two from each path.
+  // Blocks plus all four districts' approaches previously used 523,172 vertices.
   const aprons={},env={...W,buf:k=>aprons[k]??=new W.Buf()};
   bquAprons(env,D.aqu.sites);
   bquAprons(env,D.bqu.sites);
   cquAprons(env,D.cqu.sites);
+  hujingAprons(env,D.hujing.sites);
   const combined=vertices+Object.values(aprons).reduce((sum,b)=>sum+b.nv,0);
-  const split=1035+738-2+590,piers=758+163;
+  const split=1035+738-2+590+366,piers=758+163;
   assert.ok(vertices-4*(split+piers)<350000,vertices+' block vertices');
-  assert.ok(combined<=495800,combined+' block and apron vertices');
+  assert.ok(combined<=521710,combined+' block and apron vertices');
   assert.ok(bytes<=3*1024*1024,bytes);
   const {U,C,I,ni}=cells.compactHome;
   const switches=[0,0,0,0];
@@ -369,4 +371,35 @@ test('compact A and B ironwork clears the slope and leaves the two custom entran
   }
   assert.deepEqual(counts,{aqu:1035,bqu:736});
   assert.deepEqual([paired,piers.size-paired],[758,163]);
+});
+
+test('Lake View leaves follow the sloping sill edges and preserve the paired light switches',()=>{
+  const match=frontageIndex(D,roofs),{entries}=hujingPaths(D.hujing.sites,W.ground);
+  let count=0,tight=0;
+  for(const t of roofs){
+    const row=match(t);
+    if(row?.kind!=='hujing')continue;
+    const {s}=row,{v}=hujingGate(s),{surface}=entries[s.index];
+    const walls=[],b=new W.Buf();
+    frontage(row,t,b,new W.Buf(),{...W,walls});
+    for(const [i,side] of [-1,1].entries()){
+      const u=.905*side,x=s.x+u,z=s.z+s.slope*u;
+      assert.deepEqual(walls[i],[x,z+s.side*v,x,z+s.side*(v-.84)]);
+      for(let j=i*4;j<i*4+4;j++){
+        const [X,y,Z]=b.P.slice(3*j,3*j+3);
+        const depth=Math.abs(Z-(z+s.side*v))<.0001?v:v-.84;
+        assert.ok(Math.hypot(X-x,Z-z-s.side*depth)<.0001);
+        assert.equal(b.N[4*j],-side*127);
+        const expected=b.U[2*j+1]<.9?surface(u,depth)+.085:s.base+1.85;
+        assert.ok(Math.abs(y-expected)<.0001);
+        assert.equal(b.C[4*j+3],b.C[3]);
+      }
+    }
+    assert.ok([0,3].includes(b.C[3]&3));
+    for(let i=0;i<=10;i++)for(const [a,b,c,d] of walls)
+      assert.ok(seg(s.x,s.z+s.side*(v-.084*i),[a,b],[c,d])[0]>.9);
+    count++;
+    if(s.road===647)tight++;
+  }
+  assert.deepEqual([count,tight],[366,9]);
 });

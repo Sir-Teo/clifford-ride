@@ -8,7 +8,7 @@ import {bquDoor} from './bqu-site.js';
 import {bquApproaches,bquGate,fulinEntrance,terraceGarden} from './bqu-gardens.js';
 import {streetRelief} from './cqu-compact.js';
 import {cquGate,cquApproaches} from './cqu-gardens.js';
-import {hujingGate} from './hujing-gardens.js';
+import {hujingGate,hujingPaths} from './hujing-gardens.js';
 import {rowDoors} from './equ-row.js';
 import {terraceFences,glazedVerge} from './equ-gardens.js';
 import {equPoint} from './equ-site.js';
@@ -139,7 +139,7 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps,roadGap,D}
   function panel(a,b,n,style,height,base,finish=wall){
     const [u,U]=spans[style].map(i=>i/512);
     const y=base??ground(...a)-.11,Y=base??ground(...b)-.11;
-    const id=style==='gate'?lampID(a[0],a[1],kind==='hujing'):undefined;
+    const id=style==='gate'?lampID(a[0],a[1]):undefined;
     B.quad(at(a,y),at(b,Y),at(b,Y+height),at(a,y+height),n,
       [[u,.756],[U,.756],[U,.995],[u,.995]],finish,id,[.56,.57,.99,.98]);
     if(base==null&&style!=='gate'&&style!=='garage'&&kind!=='equ')sharePost(B);
@@ -269,44 +269,47 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps,roadGap,D}
   // Keep the old outside corners for the return walls and light seeds.
   const start=point(u-half+a<.36?-a:u-half,d),end=point(a-u-half<.36?a:u+half,d);
   let canopy=-Infinity;
-  if(!lake){
-    // The paths already run through the gates. Reuse the two halves of
-    // the ironwork and keep the switched lights on their respective hinges.
-    const id=lampID(...start),paths=shared?cquApproaches:bquApproaches;
-    const {entries}=paths(D[kind].sites,ground),{surface}=entries[s.index];
-    const back=d-(shared?.96:.71);
-    for(const sign of [-1,1]){
-      const edge=u+sign*half;
-      const y=Math.max(surface(edge,d),surface(edge,back))+.08,top=y+height-.32;
-      canopy=Math.max(canopy,top+.13);
-      const left=sign<0,hinge=point(edge,d),tip=point(u+sign*(shared?half:.71),back);
-      const a=left?hinge:tip,b=left?tip:hinge;
-      const dx=(b[0]-a[0])*v,dz=(b[1]-a[1])*v,len=Math.hypot(dx,dz);
-      const t=(left?1:47)/512,T=(left?49:95)/512;
-      const h=v>0?y:top,H=v>0?top:y,l=v>0?.76:.973,L=v>0?.973:.76;
-      B.quad(at(a,h),at(b,h),at(b,H),at(a,H),[-dz/len,0,dx/len],
-        [[t,l],[T,l],[T,L],[t,L]],wall,id,v>0?[.56,.56,1,1]:[1,1,.56,.56]);
-      walls?.push([...hinge,...tip]);
-      if(canopyLamps&&(id&(left?1:2)))canopyLamps.push({
-        x:hinge[0],z:hinge[1]-v*.14,h:y-ground(...hinge)+(top-y)*.8});
+  // The paths already run through the gates. Reuse the two halves of
+  // the ironwork and keep the switched lights on their respective hinges.
+  const id=lampID(...start,lake),paths=lake?hujingPaths:shared?cquApproaches:bquApproaches;
+  const {entries}=paths(D[kind].sites,ground),{surface}=entries[s.index];
+  const back=d-(lake?.84:shared?.96:.71);
+  for(const sign of [-1,1]){
+    // Lake View has a short sill. The bottom rail follows the ramp
+    // while the upper edge stays level with the full stair door.
+    const edge=u+sign*(lake?.905:half);
+    const frontY=surface(edge,d),backY=surface(edge,back);
+    const y=lake?frontY+.085:Math.max(frontY,backY)+.08;
+    const Y=lake?backY+.085:y,top=lake?s.base+1.85:y+height-.32;
+    canopy=Math.max(canopy,top+.13);
+    const left=sign<0,hinge=point(edge,d),tip=point(lake||shared?edge:u+sign*.71,back);
+    const a=left?hinge:tip,b=left?tip:hinge;
+    const dx=(b[0]-a[0])*v,dz=(b[1]-a[1])*v,len=Math.hypot(dx,dz);
+    const t=(left?1:47)/512,T=(left?49:95)/512;
+    const h=left?y:Y,H=left?Y:y;
+    const l=v>0?.76:.973,L=v>0?.973:.76;
+    B.quad(at(a,v>0?h:top),at(b,v>0?H:top),at(b,v>0?top:H),at(a,v>0?top:h),
+      [-dz/len,0,dx/len],[[t,l],[T,l],[T,L],[t,L]],wall,id,v>0?[.56,.56,1,1]:[1,1,.56,.56]);
+    walls?.push([...hinge,...tip]);
+    if(!lake&&canopyLamps&&(id&(left?1:2)))canopyLamps.push({
+      x:hinge[0],z:hinge[1]-v*.14,h:y-ground(...hinge)+(top-y)*.8});
+  }
+  // The western house supplies the single tiled pier between two
+  // mirrored doors. A row end keeps only its own 21 cm return.
+  if(!shared&&s.width<7&&(u>0||s.first)){
+    const pair=u>0&&!s.last,x=u>0?a:-a;
+    const l=point(x-(u>0?.21:0),d),r=point(x+(pair||u<0?.21:0),d);
+    const y=ground(...point(x,d))-.16;
+    let h=canopy;
+    if(pair){
+      const next=entries[s.index+1],edge=next.centre-half;
+      const floor=Math.max(next.surface(edge,d),next.surface(edge,back));
+      h=Math.max(h,floor+(terraceGarden(next.s)==='open'?1.54:2.13));
     }
-    // The western house supplies the single tiled pier between two
-    // mirrored doors. A row end keeps only its own 21 cm return.
-    if(!shared&&s.width<7&&(u>0||s.first)){
-      const pair=u>0&&!s.last,x=u>0?a:-a;
-      const l=point(x-(u>0?.21:0),d),r=point(x+(pair||u<0?.21:0),d);
-      const y=ground(...point(x,d))-.16;
-      let h=canopy;
-      if(pair){
-        const next=entries[s.index+1],edge=next.centre-half;
-        const floor=Math.max(next.surface(edge,d),next.surface(edge,back));
-        h=Math.max(h,floor+(terraceGarden(next.s)==='open'?1.54:2.13));
-      }
-      B.quad(at(l,y),at(r,y),at(r,h),at(l,h),n,
-        [[98/512,.756],[108/512,.756],[108/512,.995],[98/512,.995]],wall,0,[.57,.57,1,1]);
-      walls?.push([...l,...r]);
-    }
-  }else panel(start,end,n,'gate',height);
+    B.quad(at(l,y),at(r,y),at(r,h),at(l,h),n,
+      [[98/512,.756],[108/512,.756],[108/512,.995],[98/512,.995]],wall,0,[.57,.57,1,1]);
+    walls?.push([...l,...r]);
+  }
   const style=lake?'glass':screen?'blocks':shared||open||s.seed%3===1?'rail':'blocks';
   const fenceHeight=screen?2.21:height-.32;
   for(const sign of [-1,1]){
