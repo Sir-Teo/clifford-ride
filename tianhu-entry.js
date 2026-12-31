@@ -68,7 +68,7 @@ function marker({ground,cv,tx,buf,mats,box,lin,walls,night,compact}){
 
 // The aerial resolves a turquoise ring and a much paler centre in the
 // island. Keep the water horizontal despite the fall across the circle.
-function basin({ground,buf,walls,cyl,lin}){
+function basin({ground,buf,walls,cyl,lin,compact}){
   const n=64;
   const y=Math.max(...Array.from({length:n},(_,i)=>ground(...edge(i*tau/n))))+.036;
   const b=buf('plain',X,Z),pool=buf('yueWater',X,Z);
@@ -76,6 +76,18 @@ function basin({ground,buf,walls,cyl,lin}){
   const profile=[[5.18,-1.81],[5.18,-.057,0],[5.24,-.057,1],[5.24,.112,2],
     [5.21,.143,3],[4.917,.143,2],[4.883,.108,3],[4.883,-.109,4]];
   const hues=['#8e8979','#675954','#d4c7ac','#eee6cd','#497573'].map(lin);
+  // Only the annulus outside the raised pool is visible.
+  for(const [r,R,col] of [[2.4,4.35,'#4d9693'],[4.35,4.93,'#357676']]){
+    const start=pool.nv,c=lin(col);
+    for(let i=0;i<n;i++)for(const d of [r,R]){
+      const [x,h,z]=P(tau*i/n,d,0);
+      pool.v(x,h,z,0,1,0,x*.33,z*.33,...c);
+    }
+    for(let i=0;i<n;i++){
+      const a=start+i*2,k=start+(i+1)%n*2;
+      pool.tri(a,k,k+1,a,k+1,a+1);
+    }
+  }
   for(let i=0;i<n;i++){
     const a=tau*i/n,B=tau*(i+1)/n,t=(a+B)/2;
     walls.push([...edge(a),...edge(B)]);
@@ -86,53 +98,76 @@ function basin({ground,buf,walls,cyl,lin}){
       const s=1-(i%5)*.021;
       b.quad(...q,normal,q.map(([x,y,z])=>[(x+y)*.71,(y+z)*.57]),hues[j],undefined,[s,s,s,s]);
     }
-    for(const [r,R,col] of [[.411,2.32,'#afccc2'],[2.32,4.35,'#4d9693'],[4.35,4.93,'#357676']]){
-      const q=[P(a,r,0),P(B,r,0),P(B,R,0),P(a,R,0)];
-      pool.quad(...q,[0,1,0],q.map(([x,,z])=>[x*.33,z*.33]),lin(col));
+  }
+  // The steps visible between the stone pots in the May 2017 panorama
+  // end inside the pots. Leave out the hidden sectors and internal caps.
+  const facets=compact?3:5,water=lin('#78bcbf');
+  const upper=(x,z)=>pool.v(x,y+.685,z,0,1,0,x*.33,z*.33,...water);
+  const centre=upper(X,Z),count=4*(facets+1);
+  for(let j=0;j<count;j++)pool.tri(centre,centre+1+(j+1)%count,centre+1+j);
+  const face=lin('#383939'),lip=lin('#777567'),wet=lin('#395a55');
+  for(let i=0;i<4;i++){
+    const angle=j=>i*tau/4+.20+(tau/4-.40)*j/facets;
+    for(let k=0;k<10;k++){
+      const r=2.46-.027*k,h=.0685*k,H=h+.0685;
+      for(let j=0;j<=facets;j++){
+        const a=angle(j),c=Math.cos(a),s=Math.sin(a),v=b.nv;
+        const point=(d,l,n,m,t)=>b.v(X+d*c,y+l,Z+d*s,c*n,m,s*n,j*.57,l,...t);
+        if(k===9)upper(X+r*c,Z+r*s);
+        point(r,k?h:-.05,1,0,face);
+        point(r,H,1,0,Math.abs(j-facets/2)<1?wet:face);
+        if(k<9){
+          point(r,H,0,1,lip);
+          point(r-.027,H,0,1,wet);
+        }
+        if(j){
+          const u=v-(k<9?4:2);
+          b.tri(u,u+1,v,v,u+1,v+1);
+          if(k<9)b.tri(u+2,u+3,v+2,v+2,u+3,v+3);
+        }
+      }
     }
   }
-  // May 2017, Baidu 09004800121705021703387669B. The arcs fall
-  // inwards from dark nozzles on the lip of the smaller upper pool.
-  cyl('plain',X,y-.05,Z,2.46,.71,'#454544',32,2.23);
-  for(let j=0;j<4;j++)cyl('metal',X,y+.12+.16*j,Z,2.45-.052*j,.046,'#898574',32);
-  cyl('metal',X,y+.66,Z,2.21,.025,'#7cc2ce',32);
   const leaves=buf('hedge',X,Z);
   for(let i=0;i<4;i++){
     const a=i*tau/4,x=X+Math.cos(a)*2.56,z=Z+Math.sin(a)*2.56;
     cyl('plain',x,y-.05,z,.58,.8,'#bcab87',12,.71);
-    cyl('plain',x,y+.75,z,.75,.09,'#ded6bb',12);
-    cyl('plain',x,y+.84,z,.64,.063,'#434d28',12);
+    cyl('plain',x,y+.75,z,.75,.09,'#b3a48a',12);
     // Cycad fronds arch out of the four stone planters.
     for(let j=0;j<24;j++){
-      const t=a+j*2.4,c=Math.cos(t),s=Math.sin(t),h=.94+(j%5)*.21;
+      const t=a+j*2.4,c=Math.cos(t),s=Math.sin(t),h=.54+(j%5)*.23;
       const p=(r,H,d)=>[x+c*r-s*d,y+H,z+s*r+c*d];
-      const w=.093+.029*Math.sin(t*7),r=1.13-.064*(j%5);
-      const arc=[p(.1,.89,-.05),p(.1,.89,.05),p(.55,h+.37,w),p(.55,h+.37,-w)];
-      for(const q of [arc,[arc[3],arc[2],p(r,h,.01),p(r,h,-.01)]]){
-        leaves.quad(...q,[.6*c,.8,.6*s],[[0,0],[.5,1],[1,0],[.5,-1]],lin(j%3?'#487535':'#85a350'));
-      }
+      const w=.078+.021*Math.sin(t*7),r=1.06-.099*(j%5);
+      const v=leaves.nv,col=lin(j%3?'#407238':'#799637');
+      for(const d of [-1,1])leaves.v(...p(.12,.825,d*.048),-c*.8,.6,-s*.8,0,d,...col);
+      for(const d of [-1,1])leaves.v(...p(r*.69,1.23+.12*(j%5),d*w),0,1,0,.62,d,...col);
+      leaves.v(...p(r,h,0),c*.8,.6,s*.8,1,0,...col);
+      leaves.tri(v,v+1,v+2,v+2,v+1,v+3,v+2,v+3,v+4);
     }
   }
   // Share the club spray shader and its clock. The first UV component
   // is elapsed flight time, including descent to the receiving pool.
   const spray=buf('clubCornerJet',X,Z),tint=lin('#ddfaff');
-  for(let j=0;j<36;j++){
-    const fan=j<20,outer=j>=28,t=fan?(j+.5)*tau/20:(j+.5)*tau/8;
+  for(let j=0;j<44;j++){
+    const fan=j<20,outer=j>=28,t=fan?Math.floor(j/5)*tau/4+.29+(j%5)*(tau/4-.58)/4:(j+.5)*tau/(outer?16:8);
     const c=Math.cos(t),s=Math.sin(t);
-    const r=fan?2.13:outer?4.14:.06,span=fan?-1.66:outer?.18:.34;
+    const r=fan?2.13:outer?4.14:.06,span=fan?-1.66:outer?.054:.34;
     const v=fan?4.44:outer?2.51:6.68+.29*Math.sin(j*3.9);
     const rise=fan?.14:0;
     if(fan)cyl('metal',X+r*c,y+.68,Z+r*s,.032,.15,'#524d3e',5);
     const flight=(v+Math.sqrt(v*v+19.62*rise))/9.81;
     const p=(u,d)=>{
-      const w=d*(fan?.03:outer?.067:.086)*(1+u*.41),a=r+span*u,b=u*flight;
+      // The low outer bubblers narrow at the crest.
+      const w=d*(outer?.021+.19*(u-.5)**2:(fan?.03:.048)*(1+u*.41));
+      const a=r+span*u,b=u*flight;
       return [X+a*c-s*w,y+(outer?0:.685)+rise+v*b-4.905*b*b,Z+a*s+c*w];
     };
-    const n=outer?4:9;
-    for(let i=0;i<n;i++){
-      const l=i/n,u=(i+1)/n;
-      spray.quad(p(l,-1),p(l,1),p(u,1),p(u,-1),[0,1,0],
-        [[l*flight,j],[l*flight,j+.73],[u*flight,j+.73],[u*flight,j]],tint);
+    const n=outer?4:compact?7:9;
+    for(let i=0;i<=n;i++){
+      const u=i/n,a=spray.nv;
+      spray.v(...p(u,-1),0,1,0,u*flight,j,...tint);
+      spray.v(...p(u,1),0,1,0,u*flight,j+.73,...tint);
+      if(i)spray.tri(a-2,a-1,a+1,a-2,a+1,a);
     }
   }
 
@@ -146,14 +181,17 @@ function basin({ground,buf,walls,cyl,lin}){
     return [top(5.22),top(r),top(6.9),q(7,base+.42),q(7,base-.14)];
   };
   const greens=['#c7de60','#62923e','#548637','#477931'].map(lin);
+  const first=bed(0);
+  let A=first;
   for(let i=0;i<n;i++){
-    const a=tau*i/n,d=tau*(i+1)/n,A=bed(a),B=bed(d);
+    const a=tau*i/n,d=tau*(i+1)/n,B=i===n-1?first:bed(d);
     walls.push([A[3][0],A[3][2],B[3][0],B[3][2]]);
     for(let j=0;j<4;j++){
       const q=[A[j],B[j],B[j+1],A[j+1]],t=(a+d)/2,h=(j<2?0:j-1)*tau/8;
       leaves.quad(...q,[Math.cos(t)*Math.sin(h),Math.cos(h),Math.sin(t)*Math.sin(h)],
         q.map(([x,y,z])=>[x+y,z+y]),greens[j]);
     }
+    A=B;
   }
 }
 

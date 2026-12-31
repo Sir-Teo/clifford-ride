@@ -11,12 +11,12 @@ W.setData(data);
 W.prepRoads();
 
 function court(compact){
-  const walls=[],night=[],mats={},batches={},labels=[];
+  const walls=[],night=[],mats={},batches={},labels=[],cylinders=[];
   const noop=()=>{};
   const canvas=new Proxy({fillText:t=>labels.push(t)},{get:(obj,key)=>obj[key]??noop});
-  horizonCourt({...W,compact,walls,night,mats,box:noop,cyl:noop,
+  horizonCourt({...W,compact,walls,night,mats,box:noop,cyl:(...args)=>cylinders.push(args),
     buf:m=>batches[m]??=new W.Buf(),cv:(width,height)=>[{width,height},canvas],tx:c=>new Texture(c)});
-  return {walls,night,mats,batches,labels};
+  return {walls,night,mats,batches,labels,cylinders};
 }
 
 for(const compact of [true,false])test('the Horizon sign on 687 and basin on 240 fit their beds in '+(compact?'compact':'full'),()=>{
@@ -27,14 +27,16 @@ for(const compact of [true,false])test('the Horizon sign on 687 and basin on 240
     assert.ok(horizonBed(x,z));
   }
   const water=batches.yueWater;
-  assert.equal(water.nv,64*3*4);
+  assert.equal(water.nv,64*4+(compact?17:25));
   for(let i=0;i<water.nv;i++){
     const [x,y,z]=water.P.subarray(i*3,i*3+3);
-    assert.equal(y,water.P[1]);
+    const r=Math.hypot(x-1307.48,z-189.54);
+    assert.ok(r<=2.231||r>=2.399);
+    assert.ok(Math.abs(y-water.P[1]-(r<2.3?.685:0))<.00001);
     assert.ok(y>W.ground(x,z)+.02);
   }
   const jets=batches.clubCornerJet;
-  assert.equal(jets.nv,(28*9+8*4)*4);
+  assert.equal(jets.nv,(28*(compact?8:10)+16*5)*2);
   const peaks=[0,0,0];
   for(let i=0;i<jets.nv;i++){
     const [x,y,z]=jets.P.subarray(i*3,i*3+3),r=Math.hypot(x-1307.48,z-189.54);
@@ -146,4 +148,78 @@ test('Tianhu garden light stays behind the chain and gravel follows the slope',(
   }
   assert.equal(stones,240);
   assert.ok(offsets.size>140,'gravel should not line up in rows');
+});
+
+for(const compact of [false,true])test('fountain nozzles clear the planters and jets return to their pools in '+(compact?'compact':'full'),()=>{
+  const {batches,cylinders}=court(compact);
+  const jets=batches.clubCornerJet,water=batches.yueWater,base=water.P[1];
+  const pots=cylinders.filter(([,x,y,z,r])=>r===.75);
+  const nozzles=cylinders.filter(([,x,y,z,r])=>r===.032);
+  assert.equal(pots.length,4);
+  assert.equal(nozzles.length,20);
+  // Each sector ends inside a planter and the upper disk meets every
+  // top edge. The outer water must reach under the lowest straight chord.
+  const {plain}=batches,top=new Set();
+  for(let i=0;i<plain.nv*3;i+=3){
+    const [x,y,z]=plain.P.subarray(i,i+3);
+    if(Math.abs(y-base-.685)<.00001)top.add([x,z].join());
+  }
+  const rim=[];
+  for(let i=0;i<water.nv*3;i+=3){
+    const [x,y,z]=water.P.subarray(i,i+3);
+    const r=Math.hypot(x-1307.48,z-189.54);
+    if(y>base+.6&&r>1){
+      assert.ok(top.has([x,z].join()));
+      rim.push([x-1307.48,z-189.54]);
+    }
+  }
+  assert.equal(rim.length,compact?16:24);
+  for(let i=0;i<rim.length;i++){
+    const [x,z]=rim[i],[a,b]=rim[(i+1)%rim.length];
+    const minRadius=Math.hypot(x+a,z+b)*.5*2.46/2.217;
+    if((i+1)%(rim.length/4))assert.ok(minRadius>2.4);
+    else{
+      // The ends are behind the planter even at the inradius of its
+      // compact decagon, at both the upper and lower waterlines.
+      assert.ok(pots.some(([,u,,w])=>[[x,z],[a,b]].every(([dx,dz])=>
+        Math.hypot(1307.48+dx-u,189.54+dz-w)<.69*Math.cos(Math.PI/10)&&
+        Math.hypot(1307.48+dx*2.46/2.217-u,189.54+dz*2.46/2.217-w)<.58*Math.cos(Math.PI/10))));
+    }
+  }
+  const between=i=>{
+    const p=i*3;
+    return [0,1,2].map(d=>(jets.P[p+d]+jets.P[p+d+3])*.5);
+  };
+  let v=0;
+  for(let j=0;j<44;j++){
+    const [x,y,z]=between(v),outer=j>=28;
+    const level=base+(outer?0:.685);
+    if(j<20){
+      const [,a,h,b,r,H]=nozzles[j];
+      assert.ok(Math.hypot(a-x,b-z)<.001&&y>=h&&y<=h+H);
+      for(const [,u,,w,R] of pots)assert.ok(Math.hypot(a-u,b-w)>R+r);
+    }else assert.ok(Math.abs(y-level)<.001);
+    let time=-1;
+    do{
+      const t=jets.U[v*2];
+      assert.ok(t>time);
+      assert.equal(jets.U[v*2+2],t);
+      assert.equal(jets.U[v*2+1],j);
+      time=t;
+      v+=2;
+    }while(v<jets.nv&&jets.U[v*2+1]===j);
+    const [a,h,b]=between(v-2),radius=Math.hypot(a-1307.48,b-189.54);
+    assert.ok(Math.abs(h-level)<.001);
+    assert.ok(outer?radius>2.4&&radius<4.88:radius<.5);
+  }
+  assert.equal(v,jets.nv);
+  for(const mesh of [water,jets]){
+    for(let i=0;i<mesh.ni;i+=3){
+      const [a,b,c]=mesh.I.subarray(i,i+3);
+      assert.ok(a<mesh.nv&&b<mesh.nv&&c<mesh.nv);
+      const side=k=>[0,1,2].map(d=>mesh.P[k*3+d]-mesh.P[a*3+d]);
+      const [x,y,z]=side(b),[u,v,w]=side(c);
+      assert.ok(Math.hypot(y*w-z*v,z*u-x*w,x*v-y*u)>1e-7);
+    }
+  }
 });
