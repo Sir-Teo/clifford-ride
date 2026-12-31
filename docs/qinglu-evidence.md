@@ -47,3 +47,9 @@ These are useful four-storey references with **moderate** location confidence. T
 - The guide counts 164 buildings in 青怡居. [Lianjia](https://news.lianjia.com/gz/xiaoqu/2110343238599347.html) gives 163 and 3,260 homes. [Fang](https://www.fang.com/xiaoqu/gz-2811513404/) gives 173 and 3,538. For 绿怡居, [Lianjia](https://news.lianjia.com/gz/xiaoqu/2110343238599349.html) gives 288 and 1,607, while [Fang](https://www.fang.com/xiaoqu/gz-2811513546/) gives 350 and 1,382. The exact number of dwellings represented by one exported section is uncertain.
 
 No source checked provides surveyed heights in metres, exact balcony projections or a roof plan. These observations support local visual estimates. Source photographs remain with the publishers. Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.
+
+## Finding the two neighbourhoods on the street map
+
+Search for **翠怡居** or **Cuiyi** to start on [绿怡十三街](../index.html#explore/-15.30/-374/2). For **绿怡居**, **Lüyi** or **Luyi**, start on [绿怡六街](../index.html#explore/-13.81/-84.90/2). Both labels use the midpoint of a through street, so the map can hand off to the normal street start. **绿怡花园** remains a separate villa neighbourhood.
+
+The map follows the bends of 绿怡十一街 between the two groups. This is an inferred divider for navigation within the shared outline. The [map checks](../tests/neighbourhood-map.test.mjs) verify the centres of the 148 northern and 348 southern sections against the original survey indices. The street network, building footprints and imported boundary remain unchanged.

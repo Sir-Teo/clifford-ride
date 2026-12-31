@@ -4,7 +4,18 @@ import {at,pts} from './road-surface.js';
 import {districts,rideStart} from './ride-starts.js';
 import {photoStops} from './explore-photos.js';
 
+// English map names follow the ride directory. Retain the imported names
+// outside Clifford and the Chinese names used for district lookups.
+const neighbourhoods={
+  A区:'Zone A',B区:'Zone B',C区:'Zone C',D区:'Zone D',E区:'Zone E',
+  康怡雅园:'Kornville',海晴居:'Haiqing',山泉居:'Spring Garden',活力花园:'Huoli Garden',活力花园二期:'Huoli Garden II',
+  青怡居:'Qingyi',康怡居:'Kangyi',湖景居:'Lake View',天湖居:'Tianhu',湖畔豪庭:'Hupan',倚湖湾:'Yihuwan',
+  绿怡花园:'Lüyi Garden',绿怡居:'Lüyi',翠怡居:'Cuiyi',迎风阁:'The Breeze',倚云居:'Rainbow Court',
+  祈福缤纷汇:'Binfenhui',祈福名都:'Mingdu','祈福·半山臻品':'Banshan Zhenpin','祈福·名望天下':'Mingwang Tianxia'
+};
+export const districtName=zh=>neighbourhoods[zh]||zh;
 const streets={
+  豪景西路:'Haojing West Road',倚湖路:'Yihu Road',倚湖街:'Yihu Street',青怡路:'Qingyi Road',
   康怡径:'Kangyi Path',双帆亭步道:'Twin Sails Walk',祈福大道:'Clifford Avenue',绿怡南路:'Lüyi South Road',市广路:'Shiguang Road',福荫路:'Fuyin Road',
   鸿福路:'Hongfu Road',福宁路:'Funing Road',福怡路:'Fuyi Road',福华路:'Fuhua Road',福临路:'Fulin Road',
   学院路:'Xueyuan Road',学艺路:'Xueyi Road',绿怡东路:'Lüyi East Road',耀福街:'Yaofu Street',
@@ -12,7 +23,7 @@ const streets={
   毓秀东路:'Yuxiu East Road',毓秀西路:'Yuxiu West Road',金山大道西:'Jinshan Avenue West',
   新光快速路:'Xinguang Expressway',广台高速:'Guangtai Expressway',祈福天湖路:'Tianhu Road'
 };
-const prefixes={山泉居:'Spring Garden',绿怡花园:'Lüyi',绿怡:'Lüyi',福临:'Fulin',福祥:'Fuxiang',福华:'Fuhua',湖景:'Hujing',
+const prefixes={海晴:'Haiqing',祈福天湖:'Tianhu',山泉居:'Spring Garden',绿怡花园:'Lüyi',绿怡:'Lüyi',福临:'Fulin',福祥:'Fuxiang',福华:'Fuhua',湖景:'Hujing',
   蝶舞:'Diewu',康怡:'Kangyi',青怡:'Qingyi',翠湖:'Cuihu',天湖:'Tianhu',倚湖湾:'Yihuwan'};
 function digits(s){
   return s.replace(/[一二三四五六七八九十]+/g,v=>{
@@ -44,7 +55,7 @@ function icon(n,type){
   return type;
 }
 export function catalogue({D,roads,mapRoads=roads,box},pins){
-  const all=[],seen=new Set();
+  const all=[],seen=new Set(),addresses=new Map();
   function add(p){
     if(!p.zh||p.x<box[0]||p.x>box[1]||p.z<box[2]||p.z>box[3])return;
     const id=p.zh+'|'+p.x+'|'+p.z;
@@ -62,17 +73,24 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
     p.photo||=nearbyPhoto[p.start];
     p.icon=p.type==='view'?'camera':icon(p.zh,p.type==='photo'?'poi':p.type);
     all.push(p);
+    if(p.type==='zone'&&p.en!==p.zh)addresses.set(normalize(p.en),p);
   }
   for(const p of pins)add({...p,type:'poi',pr:p.zh==='千色园'?-1:p.pr});
   for(const [zh,en,x,z] of D.pois)add({zh,en,x,z,type:'poi',pr:3});
-  for(const [name,x,z] of D.zones){
+  let cuiyi;
+  for(let [name,x,z] of D.zones){
     const zh=name.replace(/^祈福新[村邨]/,'');
-    add({zh,x,z,alias:name,type:'zone',pr:4});
+    // Zone 34 spans two neighbourhoods. Use the middle of a through
+    // street on each side of Eleventh. See docs/qinglu-evidence.md.
+    if(zh==='绿怡居'&&roads[594]?.n==='绿怡十一街'&&roads[591]?.n==='绿怡六街'&&roads[596]?.n==='绿怡十三街'){
+      [x,z]=at(roads[591],roads[591].len/2);
+      cuiyi=at(roads[596],roads[596].len/2);
+    }
+    add({zh,en:districtName(zh),x,z,alias:name,type:'zone',pr:4});
   }
   const street=new Map();
   const qingyi=new Map(mapRoads.filter(r=>r.qingyi).map(r=>[r.n,r]));
-  const district=qingyi.size?districtNames(D.zones):null;
-  const addresses=new Map();
+  const district=qingyi.size?districtNames(D.zones,roads):null;
   for(const r of roads)if(r.n&&(!street.has(r.n)||street.get(r.n).len<r.len))street.set(r.n,r);
   for(const [zh,r] of street){
     const [x,z]=at(r,r.len/2);
@@ -97,7 +115,12 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
   }
   for(const [,,entries] of districts)for(const [id,en,zh] of entries){
     const start='#'+id,p=rideStart(start);
-    if(p)add({zh,en,x:p.x,z:p.z,type:'ride',start});
+    if(p){
+      const ride={zh,en,x:p.x,z:p.z,type:'ride',start};
+      add(ride);
+      // Preserve exact English bookmarks when a road or zone shares the name.
+      if(ride.key&&(en===districtName(zh)||en===streetName(zh)))addresses.set(normalize(en),ride);
+    }
   }
   for(const [zh,x,z,floors,id,access,approach,turnAround] of D.buildings){
     const villa=zh==='绿怡花园十八街2号',mart=zh==='福荫路 · 便利店';
@@ -180,6 +203,7 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
     const start='#campus/'+id;
     add({type:'ground',x,z,en,zh,start,alias:start+' Clifford School '+en+' 祈福英校'+zh});
   }
+  if(cuiyi)add({zh:'翠怡居',en:districtName('翠怡居'),x:cuiyi[0],z:cuiyi[1],alias:'祈福新邨翠怡居',type:'zone',pr:4});
   const rank=p=>p.type==='ground'?4:p.type==='room'?3:p.type==='view'?2:p.type==='photo'?1:0;
   const labels=all.filter(p=>p.pr!=null).sort((a,b)=>a.pr-b.pr);
   function search(query){
@@ -197,7 +221,8 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
   return {search,labels,all,cameras,school};
 }
 
-export function districtNames(zones){
+export function districtNames(zones,roads){
+  const edge=roads?.[594]?.n==='绿怡十一街'&&roads[594].p;
   const rings=zones.map(([n,,,r])=>[n,pts(r)]);
   return (x,z)=>{
     for(const [n,ring] of rings){
@@ -205,6 +230,12 @@ export function districtNames(zones){
       for(let i=0,j=ring.length-1;i<ring.length;j=i++){
         const [a,b]=ring[i],[c,d]=ring[j];
         if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)inside=!inside;
+      }
+      if(inside&&edge&&n==='祈福新邨绿怡居'){
+        for(let i=1;i<edge.length;i++){
+          const [l,a]=edge[i-1],[r,b]=edge[i];
+          if(x<=r||i===edge.length-1)return z<a+(b-a)*Math.max(0,Math.min(1,(x-l)/(r-l)))?'翠怡居':'绿怡居';
+        }
       }
       if(inside)return n.replace(/^祈福新[村邨]/,'');
     }

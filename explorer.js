@@ -1,6 +1,6 @@
 import {campusMapStart} from './campus-map-start.js';
 import {cycleControls} from './map-cycle.js';
-import {catalogue,districtNames,streetName} from './explore-places.js';
+import {catalogue,districtName,districtNames,streetName} from './explore-places.js';
 import {mapPainter} from './explore-paint.js';
 import {visitScene,parsePosition,ridePoint,transformView,viewHash} from './explore-position.js';
 import {groundStart} from './campus-grounds.js';
@@ -8,7 +8,8 @@ import {rideStart} from './ride-starts.js';
 
 export function startExplorer($,world,pins,lang,toggle,plan,lookup){
   const {roads,box,D}=world,canvas=$('view'),search=$('mapSearch'),matches=$('matches');
-  const places=catalogue(world,pins),district=districtNames(D.zones);
+  const places=catalogue(world,pins),lookupDistrict=districtNames(D.zones,roads);
+  const district=(x,z)=>{const zh=lookupDistrict(x,z);return lang()==='en'?districtName(zh):zh};
   const painter=mapPainter(canvas,world,places);
   window.addEventListener('pagehide',painter.release);
   document.addEventListener('visibilitychange',()=>{if(document.hidden)painter.release()});
