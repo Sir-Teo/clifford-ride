@@ -31,7 +31,7 @@ export const lakeClub=path([[-8.3,-16.2],[6,-16.2],[7.3,-11.24],
 const outline=(p,u,v,w,d)=>[p(u-w/2,v-d/2),p(u+w/2,v-d/2),p(u+w/2,v+d/2),p(u-w/2,v+d/2)];
 
 const apron=outline(club,-.6,.4,18.4,36.6);
-const junior=outline(frame(1355.85,352.075,.31),0,0,12,8);
+const play=frame(1355.85,352.075,.31),junior=outline(play,0,0,12,8);
 const step=outline(lookout,-7.15,0,2.3,9.6);
 const landing=outline(lookout,-10.15,8.1,2.86,2.4);
 
@@ -242,25 +242,31 @@ function terrace(e){
     wall(A,B);
     for(let j=0;j<18;j++)block(u,.19*(j+1),4.155-.49*j,.043,1,.043,iron,'metal');
   }
-  // Mini play court on the planted peninsula, seen from the towers.
-  const t=frame(1355.85,352.075,.31);
-  for(let i=0;i<12;i++)for(let j=0;j<8;j++){
-    const [x,z]=t(i-5.5,j-3.5);
-    box('plain',x,h+.02,z,.999,.047,.999,(i+j)%2?'#6f6964':'#565a58',-.31);
-  }
+  // Tianhu balcony, November 2013. The continuous dark mat sits inside
+  // the rotated terrace even at its western end. See docs/lake-courts.md.
+  const t=play,blue='#295287';
+  solid(round(round(outline(t,0,0,11.4,7.6))),h+.035,'#42434b','plain');
   const [x,z]=t(-1,0);
   for(const u of [-.94,.94])for(const v of [-.94,.94]){
     const [X,Z]=t(u-1,v);
     cyl('metal',X,h,Z,.064,3.05,'#bc593c',7);
   }
-  cyl('white',x,h+2.98,z,1.55,.81,'#c65745',8,.07);
+  cyl('white',x,h+2.98,z,1.55,.55,'#b88767',8,.94);
+  cyl('white',x,h+3.53,z,.94,.26,'#d3a780',8,.07);
   box('plain',x,h+1.16,z,2,.15,2,'#d99d39',-.31);
-  for(const u of [-.86,.86])bar(t(-1,u),t(0,u),h+2.13,.114,.91,'#e3a741');
-  bar(t(0,0),t(3.3,0),h+1.24,1.1,.135,'#3f9891','plain',h+.19);
-  for(const d of [-1,1])bar(t(0,d*.53),t(3.3,d*.53),h+1.35,.107,.24,'#339790','plain',h+.3);
+  for(const u of [-.94,.94])bar(t(-1.94,u),t(-.06,u),h+1.76,.114,.91,'#e3a741');
+  bar(t(0,0),t(3.3,0),h+1.24,1.1,.135,'#c03d39','plain',h+.095);
+  for(const d of [-1,1])bar(t(0,d*.53),t(3.3,d*.53),h+1.35,.107,.24,'#e75449','plain',h+.205);
   for(let j=0;j<6;j++){
     const [X,Z]=t(-2.12-.3*j,0);
-    box('metal',X,h+.09,Z,.303,1.11-.174*j,1.21,'#528771',-.31);
+    box('metal',X,h+.035,Z,.303,1.165-.174*j,1.21,blue,-.31);
+  }
+  for(const v of [-.57,.57]){
+    for(const [u,y] of [[-2.12,1.2],[-3.62,.33]]){
+      const [X,Z]=t(u,v);
+      box('metal',X,h+y,Z,.065,.72,.065,blue,-.31);
+    }
+    bar(t(-2.12,v),t(-3.62,v),h+1.92,.07,.07,blue,'metal',h+1.05);
   }
   wall(t(-3.6,0),t(3,0));
 }

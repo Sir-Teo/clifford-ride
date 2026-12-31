@@ -9,7 +9,7 @@ W.prepRoads();
 const mesh={},walls=[],tops=[],boxes=[];
 const plants=makeLakeCourts({ground:W.ground,lin:W.lin,walls,tops,mats:{},
   buf:m=>mesh[m]??=new W.Buf(),
-  box:(m,x,y,z,w,h,d)=>boxes.push([x,y,z,w,h,d]),
+  box:(m,x,y,z,w,h,d,c,ry,rx,rz)=>boxes.push([x,y,z,w,h,d,rz??0]),
   cyl:(m,x,y,z,r,h)=>boxes.push([x,y,z,r,h,r])});
 
 test('The two pool surfaces are horizontal, above terrain and within their raised paving',()=>{
@@ -37,7 +37,7 @@ test('The two pool surfaces are horizontal, above terrain and within their raise
   assert.equal(tops.length,1);
   assert.deepEqual(tops[0].p,lakeClub);
   assert.ok(tops[0].lakeClub&&tops[0].floors===2&&tops[0].top>tops[0].lo+7);
-  assert.ok(boxes.every(b=>b.every(Number.isFinite)&&Math.min(...b.slice(3))>0));
+  assert.ok(boxes.every(b=>b.every(Number.isFinite)&&Math.min(...b.slice(3,6))>0));
   assert.ok(walls.every(w=>w.every(Number.isFinite)));
 });
 
@@ -73,4 +73,27 @@ test('The planted fringe stays out of the pools and access decks',()=>{
     assert.equal(lakeLift(x,z,W.ground),0);
   }
   for(const [x,z,k] of data.items)if(k>=3)assert.ok(!lakeBlocked({x:x/10,z:z/10,k}));
+});
+
+test('the Tianhu slide and stair meet one mat entirely supported by the raised terrace',()=>{
+  const {P,nv,ni}=mesh.plain;
+  assert.equal(nv,16);
+  assert.equal(ni/3,14);
+  const floor=P[1],play=boxes.filter(([x,,z])=>Math.hypot(x-1355.85,z-352.075)<5);
+  for(let j=0;j<nv;j++){
+    const [x,y,z]=P.subarray(j*3,j*3+3),g=W.ground(x,z);
+    assert.equal(y,floor);
+    assert.ok(Math.abs(y-g-lakeLift(x,z,W.ground)-.035)<.00001);
+    assert.ok(!W.inside(lakePools[0],x,z));
+  }
+  const stairs=play.filter(([,,,w])=>w===.303);
+  assert.equal(stairs.length,6);
+  for(const [,y] of stairs)assert.ok(Math.abs(y-floor)<.00001);
+  const [,base,,,height]=play.find(([,,,w,,d])=>w===2&&d===2);
+  const panels=play.filter(([,,,,h])=>h===.91);
+  assert.equal(panels.length,2);
+  for(const [,y,,,h] of panels)assert.ok(y<=base+height&&y+h>base+height+.85);
+  const [,y,,w,h,,tilt]=play.find(([,,,,h,d])=>h===.135&&d===1.1);
+  const end=y+h/2+w/2*Math.sin(tilt)-h/2*Math.cos(tilt);
+  assert.ok(end<=floor&&end>=floor-.01);
 });
