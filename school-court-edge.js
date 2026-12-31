@@ -65,12 +65,23 @@ export function courtEdge(W){
     const inset=gate?2:1;
     for(let j=inset;j<=n-inset;j++){
       const v=a+j*(b-a)/n;
-      bar(v-.022,v+.022,gate?.105:.47,gate?2.39:2.16);
+      // The two centre bars are the wider meeting edges of the leaves.
+      // Carry the same grade through them as through the horizontal rails.
+      if(gate&&Math.abs(v+345)<.12){
+        const u=-345+Math.sign(v+345)*.066;
+        bar(u-.048,u+.048,.095,2.405);
+      }else if(b===-348&&j===n-5){
+        // Pale disc beside the north pier at 08:39.73. No legible marking.
+        bar(v-.026,v+.026,.47,2.82);
+        const h=y+slope*(v-a)+2.82,tint=lin('#d4d7ca');
+        const p=k=>[x-.018,h+.34*Math.sin(k*Math.PI/8),v+.34*Math.cos(k*Math.PI/8)];
+        const light=k=>.72-.21*Math.cos(k*Math.PI/8)+.09*Math.sin(k*Math.PI/8);
+        for(let k=1;k<15;k+=2)
+          B.quad(p(0),p(k),p(k+1),p(k+2),[-1,0,0],uv,tint,undefined,[light(0),light(k),light(k+1),light(k+2)]);
+      }else bar(v-.022,v+.022,gate?.105:.47,gate?2.39:2.16);
     }
     for(const h of gate?[.11,.88,2.1,2.28]:[.47,1.69,2.02])
       bar(a,b,h,h+.063,dark,x-.009);
-    if(gate)for(const side of [-1,1])
-      box('metal',x,y+.095,-345+side*.066,.115,2.31,.096,iron);
   }
   solid(x,-356.8,.4,62.79);
 }

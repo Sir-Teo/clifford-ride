@@ -13,3 +13,11 @@ Look beside the flat roof in the three film frames above. A pale curved edge pro
 The door frame, face and glass now sit against the solid hut wall. These three panels save 30 triangles and the shade uses 24. The paired windows and bands face outwards on both walls so the two halves catch light consistently. The whole gate and hut use 840 triangles in full mode and 852 in compact mode, which supplies its own end post. The module grew by 292 bytes with gzip -9 and uses the existing metal and glass batches.
 
 The [gate test](../tests/school-court-edge.test.mjs) checks the curved seams and more than 2.05 m of headroom along the lip. Desktop Chromium and touch WebKit completed the walk from the [sideline](../index.html#campus/sideline) to the lookout, past the gate and back across the basketball courts. The collision boundaries stayed fixed.
+
+## Beside the north gatepost
+
+[Face the north post](../index.html#survey/401.66/-348.4/75/8/48/1.51). In the [graduation film](https://www.bilibili.com/video/BV1w4411K7jb/?t=519) at 08:39.48, 08:39.73 and 08:40.15 a pale disc stands just left of the tall pier. Compare the wider court at 08:40.80. The [祈福新邨 account view](https://q9.itc.cn/images01/20260319/1c71309a00e34157ba7ecd25b03ef050.jpeg) shows the other courts beside the track. It does not identify this fitting. The 68 cm diameter, 2.82 m centre height and attachment to one fence bar are estimates. Its function and any lettering are unclear.
+
+The two wider bars where the gate leaves meet follow the grade of the horizontal rails. They replace the boxed uprights and the two narrow bars concealed inside them. Including the disc, the gate, fence and hut use 830 triangles in full mode and 842 in compact, saving ten in each. The module grew by 293 bytes with gzip -9 and uses the existing fence material. The [geometry test](../tests/school-court-edge.test.mjs) checks the attachment, rim and gate slope.
+
+Desktop Chromium and touch WebKit completed a 77.02 m loop from the [court walk](../index.html#campus/sideline) to the hut, across the courts and back to the tiles. The largest change in height was 4.72 cm. The closed gate and sideline retain their original collision boundaries.

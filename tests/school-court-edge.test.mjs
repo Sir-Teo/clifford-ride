@@ -18,7 +18,7 @@ for(const compact of [false,true])test('east court gate, two-sided lookout and w
       assert.ok(q.flat(2).every(a=>a===undefined||Number.isFinite(a)));
       quads.push({m,points:q.slice(0,4),n:q[4]});
     }})});
-  assert.ok(boxes.length*12+quads.length*2<854);
+  assert.ok(boxes.length*12+quads.length*2<=842);
   const hut=quads.filter(q=>q.points[0][0]<404);
   // Both sides render, but reversed faces invert the reflected light.
   for(const {points:[a,b,,d],n} of hut){
@@ -68,6 +68,26 @@ for(const compact of [false,true])test('east court gate, two-sided lookout and w
     }
     for(const [a,b] of trees)
       assert.ok(Math.hypot(Math.max(0,Math.abs(x-a/10)-w/2),Math.max(0,Math.abs(z-b/10)-d/2))>.8);
+  }
+  // The pale disc sits on the extended bar and faces the court. Count
+  // the complete rim, including the vertices opposite the fan origin.
+  const disc=quads.filter(q=>q.points[0][0]===405-.018);
+  const rim=disc.flatMap(q=>q.points);
+  assert.equal(new Set(rim.map(p=>p.join())).size,16);
+  const z=(Math.min(...rim.map(p=>p[2]))+Math.max(...rim.map(p=>p[2])))/2;
+  const stem=quads.find(({points:[a,b]})=>a[0]===405&&Math.abs((a[2]+b[2])/2-z)<.001);
+  const h=(stem.points[2][1]+stem.points[3][1])/2;
+  assert.ok(z<-349&&z>-350);
+  for(const [x,y,u] of rim){
+    assert.ok(Math.abs(Math.hypot(u-z,y-h)-.34)<.001);
+    assert.ok(y>W.ground(x,u)+2.43);
+  }
+  const centre=quads.filter(({points:[a,b]})=>a[0]===405&&Math.abs((a[2]+b[2])/2+345)<.13);
+  assert.equal(centre.length,2);
+  for(const {points:[a,b,c,d]} of centre){
+    assert.ok(Math.abs(b[2]-a[2]-.096)<1e-6);
+    const slope=(W.ground(405,-342)-W.ground(405,-348))/6;
+    for(const p of [c,d])assert.ok(Math.abs(p[1]-W.ground(405,-348)-slope*(p[2]+348)-2.405)<1e-6);
   }
   const blocked=(u,v)=>hits.some(([x,z,w,d])=>Math.abs(u-x)<w/2+.31&&Math.abs(v-z)<d/2+.31);
   for(let x=392;x<=400.3;x+=.1)assert.ok(!blocked(x,-339.35));
