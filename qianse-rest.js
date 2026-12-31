@@ -30,38 +30,48 @@ function apron({buf,ground}){
 }
 
 export function gardenRest(W){
-  const {ground,cyl,box,solid,walls,beam,V}=W;
+  const {ground,box,solid,walls,beam,V}=W;
   apron(W);
   const y=ground(x,z)+.097;
-  const post=(h,d,H,c,n=12,t=d)=>cyl('metal',x,y+h,z,d,H,c,n,t);
-  // Pale concrete post, dark red seat and a narrow metal edge.
-  post(-.077,.188,2.676,'#e3e0cf');
-  post(.312,.25,.094,'#817768',10,.379);
-  post(.397,.596,.047,'#693529');
-  post(.444,.624,.068,'#914534');
-  post(.512,.218,.04,'#bbb9a8');
+  // Trace the visible profile from the post to the seat and back.
+  // The dark lower edge flares into the red rim. Keep the centre
+  // open where the pale post continues up to the roof.
+  const metal=W.buf('metal',x,z),pole='#e3e0cf',red='#914534';
+  let radius=.188,level=-.077;
+  for(const [R,H,tint] of [[.188,.312,pole],[.379,.397,'#817768'],
+    [.596,.397,'#693529'],[.624,.444,'#693529'],[.624,.512,red],
+    [.218,.512,red],[.188,.552,'#bbb9a8'],[.188,2.48,pole],[.312,2.57,'#cbc9b8']]){
+    const L=Math.hypot(H-level,R-radius),k=(H-level)/L,ny=(radius-R)/L;
+    const c=W.lin(tint),start=metal.nv;
+    for(let i=0;i<12;i++){
+      const a=i*Math.PI/6,u=Math.cos(a),v=Math.sin(a),j=start+i*2,b=start+(i+1)%12*2;
+      metal.v(x+u*radius,y+level,z+v*radius,u*k,ny,v*k,0,0,...c);
+      metal.v(x+u*R,y+H,z+v*R,u*k,ny,v*k,0,0,...c);
+      metal.tri(j,j+1,b+1,j,b+1,b);
+    }
+    radius=R;level=H;
+  }
   const at=(i,d)=>[x+d*Math.cos(i*Math.PI/4),z+d*Math.sin(i*Math.PI/4)];
   for(let i=0;i<8;i++)walls.push([...at(i,.628),...at(i+1,.628)]);
   // A shallow faceted cap with pale trim visible between the palms.
-  post(2.48,.212,.1,'#cbc9b8',10,.312);
   // The pale fascia projects over a darker underside. Join the courses
   // edge to edge instead of stacking three capped solids.
-  const roof=W.buf('metal',x,z),uv=[[0,0],[0,1],[1,1],[1,0]];
+  const uv=[[0,0],[0,1],[1,1],[1,0]];
   const point=(i,r,h)=>[x+r*Math.cos(i*Math.PI/4),y+h,z+r*Math.sin(i*Math.PI/4)];
-  const start=roof.nv;
-  for(let i=0;i<8;i++)roof.v(...point(i,1.36,2.57),0,-1,0,0,0,...W.lin('#b8b4a3'));
-  for(let i=1;i<7;i++)roof.tri(start,start+i,start+i+1);
+  const start=metal.nv;
+  for(let i=0;i<8;i++)metal.v(...point(i,1.36,2.57),0,-1,0,0,0,...W.lin('#b8b4a3'));
+  for(let i=1;i<7;i++)metal.tri(start,start+i,start+i+1);
   let r=1.36,h=2.57;
   for(const [R,H,tint] of [[1.45,2.596,'#8f8a7c'],[1.45,2.665,'#dedbcb'],
     [1.431,2.69,'#9e998b'],[0,2.93,'#787568']]){
     const slope=(r-R)*Math.cos(Math.PI/8)/(H-h),l=Math.hypot(1,slope),c=W.lin(tint);
     for(let i=0;i<8;i++){
       const a=(i+.5)*Math.PI/4,n=[Math.cos(a)/l,slope/l,Math.sin(a)/l];
-      if(R)roof.quad(point(i,r,h),point(i,R,H),point(i+1,R,H),point(i+1,r,h),n,uv,c);
+      if(R)metal.quad(point(i,r,h),point(i,R,H),point(i+1,R,H),point(i+1,r,h),n,uv,c);
       else{
-        const j=roof.nv;
-        for(const p of [point(i,r,h),[x,y+H,z],point(i+1,r,h)])roof.v(...p,...n,0,0,...c);
-        roof.tri(j,j+1,j+2);
+        const j=metal.nv;
+        for(const p of [point(i,r,h),[x,y+H,z],point(i+1,r,h)])metal.v(...p,...n,0,0,...c);
+        metal.tri(j,j+1,j+2);
       }
     }
     r=R;h=H;

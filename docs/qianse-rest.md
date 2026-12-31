@@ -12,10 +12,16 @@ The [Esri Wayback tile](https://wayback.maptiles.arcgis.com/arcgis/rest/services
 
 ## Walk and cost
 
-The [clearance checks](../tests/qianse-rest.test.mjs) cover the shared paving edge, seat collision, bearings and 571 triangles in the existing material batches. No photographs or extra textures are bundled. Desktop Chromium and phone WebKit followed the same 106 m return walk from the opening, circling the seat and continuing to the board. Neither run hit an obstacle or WebGL error. The largest foot-height change was just under 1 cm.
+The [clearance checks](../tests/qianse-rest.test.mjs) cover the shared paving edge, seat collision, bearings and 515 triangles in the existing material batches. No photographs or extra textures are bundled. Desktop Chromium and phone WebKit followed the same 106 m return walk from the opening, circling the seat and continuing to the board. Neither run hit an obstacle or WebGL error. The largest foot-height change was just under 1 cm.
 
 ## Projecting roof edge
 
 [Look up from the path](../index.html#survey/111.68/-73.4/331/0/56/1.63). Above the [seat and white vehicle](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030938008079B&from=PC), the [higher panel](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030938008079B&from=PC) separates a narrow pale band from the darker underside of the roof. The [second camera beside the palm](https://mapsv0.bdimg.com/?qt=pdata&pos=3_2&z=5&sid=09004800011705030938021089B&from=PC) shows the band continuing around the corner. The 9 cm projection, bevels and 6.9 cm band height are estimates.
 
 The fascia and the roof now meet at shared edges. Removing the faces hidden between the old stacked sections brings the canopy from 96 to 62 triangles. The seat, board, collision and path remain unchanged. The source module grew by 383 gzip bytes and reuses the existing metal batch.
+
+## Seat around the post
+
+[Look down from the east path](../index.html#survey/111.5/-75.8/304/-22/44/1.46). The [May 2017 street view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030938008079B&from=PC) shows a dark red seat and a narrow pale support below. The white vehicle hides the foot. The bevel under the seat, collar and flared support are estimates. The 62.4 cm seat radius, height and collision outline stay unchanged.
+
+A single mesh follows the post up through the red rim to the roof. Replacing six capped cylinders reduces this part from 272 to 216 triangles and from 432 to 216 vertices before packing. The standalone module grows by 173 bytes at gzip level 9. The [walk from Fifth Street](../tests/estate-woods.cjs) covered 195.39 m in each profile with a maximum step of 7.32 cm.
