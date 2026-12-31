@@ -44,6 +44,12 @@ The three stations span about 19 m after adjusting map units for latitude. Using
 
 [Look into the entrance](../index.html#convention) and turn around to see the [club windows](../index.html#clubnorth) and [western fountain](../index.html#clubwest). The glass reflects a static capture of this 3D street. The shader moves the reflected view with the camera and fades it after sunset. Passing vehicles and people have no live reflection. To refresh it after a change across the road, run `node tools/garden-reflections.cjs http://127.0.0.1:8000/ --office` with a local server on port 8000.
 
+### Walking across 迎福路
+
+[Stand on the crossing facing the convention centre](../index.html#survey/656.85/-906/0/-22/70/1.55). Compare the [paint at the end of the zebra](https://mapsv0.bdimg.com/?qt=pdata&pos=4_13&z=5&sid=09004800122101261333411545A&from=PC) with the [kerb by the doors](https://mapsv0.bdimg.com/?qt=pdata&pos=4_2&z=5&sid=09004800122101261333429425A&from=PC). The January 2021 views show a visible lip. Its height and the exact profile of the footway are uncertain. The model slopes down 9 cm over 1.93 m, leaving a 2 cm change in walking height at the road. The 3.36 m centre and two 84 cm side slopes follow the widths used at the club end.
+
+The [landing tests](../tests/office-landing.test.mjs) sample both rendered pavements and the walking surface across the width of the crossing. The [bridge walk](../tests/office-link-walk.cjs) now returns the same way, covering 175.81 m in 680 updates. The largest single change in height fell from 6.87 cm on the original outbound trip to 3.77 cm over the round trip in both Chromium and mobile WebKit. The desktop warning strip follows the paving. Compact mode keeps its existing plain tiles.
+
 ## Checks
 
 ```sh
