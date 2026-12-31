@@ -2,6 +2,12 @@
 
 Current work covers Clifford Estates only. The older map inventory includes surrounding parcels. Those are retained for reference and excluded from the work queue. The estate outline cuts across the private 祈福名都 parking drive, so both rows are tracked with the same development. 学院路 and the school retain their [separate film review](school-bilibili.md) and [public account sources](wechat-sources.md). The [street index](estate-survey.md) describes how to regenerate the geometry and local camera inventory.
 
+## Following the garden paths on the rotating minimap
+
+The [minimap](../garden-mini.js) follows the same 27 walking lines as the street map in [活力花园](huoli-garden.md), [祈福名都](mingdu-court-drive.md), [倚云居](yiyun-street.md), [半山臻品](banshan-evidence.md) and [祈福缤纷汇](binfen-walk.md). Turn on the [倚云居 bridge](../index.html#bike/-1136.3/518.46/0) to see the two pools on either side. The two passages at 海晴居 and the flared approach to 双帆亭 also appear on the minimap.
+
+Muted green shapes mark the footprints of the 95 numbered towers. Sand-coloured strokes show walking routes. Narrow paths are drawn wider for phone screens, so the stroke width does not measure the space available to a vehicle. The [shape test](../tests/garden-mini.test.mjs) compares the lines and roofs, checks their estate location and verifies reuse of the 千色园 and 祈福湖 paths. The [browser test](../tests/yiyun-mini.cjs) samples the crossing and both pools while turning.
+
 ## 湖景一街 and 二十六街
 
 * Follow the [planted median](hujing-median.md) past the crossing and walk to the [rear parking court](lakeview-south.md). Six cars can leave via the west opening. The bay count and exact markings are estimated from the aerial.

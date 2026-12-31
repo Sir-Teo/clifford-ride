@@ -18,10 +18,8 @@ import {walkLinks} from '../../haiqing-walk.js';
 import {frameRings} from '../../qianse-frames.js';
 import {parkRoute,parkBranch,parkCentre,parkCourtEdge} from '../../park-walk.js';
 import {tortoise,rabbit} from '../../park-animals.js';
-import {sailSections} from '../../lake-sails.js';
 import {sailRim} from '../../lake-view.js';
 import {sailMasts} from '../../lake-lighting.js';
-import {pierPoint,pierAxis,pierTip} from '../../lake-pier.js';
 import {lakeRoute,westApproach} from '../../lake-walk.js';
 import {westParkPlan} from '../../west-park-plan.js';
 import {hallName,doorPoint} from '../../haiqing-hall-plan.js';
@@ -34,9 +32,8 @@ import {isWonderland} from '../../architecture.js';
 import {binfenWalks} from '../../binfen-walk.js';
 import {banshanWalks} from '../../banshan-garden.js';
 import {yiyunWalks} from '../../yiyun-parking.js';
-import {huoliMap} from '../../huoli-lake.js';
+import {huoliWalks,mingduWalks,lakeDecks,strip} from '../../garden-paths.js';
 import {huoliGateMap} from '../../huoli-gate.js';
-import {mingduMap} from '../../mingdu-court.js';
 import {qingyiWalks} from '../../qingyi-lanes.js';
 import {qingyiLowId} from '../../qingyi-site.js';
 import {louvredEnd} from '../../diewu-site.js';
@@ -70,7 +67,6 @@ function sitePlans(){
   function add(kind,points){
     details.push([kind,points.map(pair=>pair.map(n=>Math.round(n*100)/100))]);
   }
-  const strip=(rows,edge)=>[...rows.map(r=>edge(r,-1)),...rows.map(r=>edge(r,1)).reverse()];
   const oval=(x,z,w,d)=>Array.from({length:24},(_,i)=>
     [x+w*Math.cos(Math.PI*i/12),z+d*Math.sin(Math.PI*i/12)]);
   if(world.D.huoli){
@@ -95,8 +91,9 @@ function sitePlans(){
     add('pad',oval(...circle,2.16,2.16));
     for(const p of courtPools())add('pool',p);
   }
-  add('deck',strip(sailSections,([z,w],side)=>[384+side*w,z]));
-  add('deck',[[371.1,840],[396,840],[396,843],[371.1,843]]);
+  const [promenade,crossing,pier]=lakeDecks();
+  add('deck',promenade);
+  add('deck',crossing);
   for(const [x,z] of sailMasts){
     const rim=Array.from({length:24},(_,j)=>{
       const [u,,v]=sailRim(x,z,0,Math.PI*j/12);
@@ -106,8 +103,7 @@ function sitePlans(){
     add('fold',[[x,z],...rim.slice(0,10)]);
     add('mast',oval(x,z,.43,.43));
   }
-  add('deck',strip([[-14,6.175],[-1.65,6.175],[-1.65,3.32],[3.76,3.32],[3.76,2.5],[pierTip,2.5]],
-    ([s,w],side)=>pierPoint(s,(w>6?-.8:pierAxis)+side*w)));
+  add('deck',pier);
   const half=COURT.width/2;
   add('court',strip([0,-COURT.depth],(v,side)=>courtPoint(side*half,v)));
   add('gate',strip([.17,-.17],(v,side)=>courtPoint(side*2.17,v)));
@@ -197,31 +193,8 @@ export function snapshot(){
   if(isWonderland(D.buildings[925]))walks.push(...binfenWalks());
   if(D.banshan)walks.push(...banshanWalks());
   if(D.yiyunCourt)walks.push(...yiyunWalks());
-  if(D.huoli){
-    // Follow the open east half of the gate. The opposite barrier is down.
-    const link=(p,inset)=>walks.push({huoli:true,foot:true,c:8,w:2.8,p,inset});
-    const {tracks}=huoliMap,[[,west],[,east]]=huoliGateMap.tracks;
-    link([[42,-597.75],[42,-613],[45,-622],[45,-629],[42,-633],[37,-635],
-      ...tracks.map(([p])=>p),tracks.at(-1)[1]]);
-    // These level spurs have clear ends beside the two tower gardens.
-    link([west,[30,-622],[29,-626],[30,-630],[33,-633],[37,-635]],.5);
-    link([[45,-622],east],.5);
-    link([[30,-622],[33,-619],[37.5,-617.5],[42,-619],[45,-622]]);
-  }
-  if(D.mingdu){
-    // The east opening passes the fountain and rejoins road 20.
-    // Follow the tested drive through the gate, keeping cars off the 2D walks.
-    let lane;
-    for(const [a,b,half] of mingduMap.paths){
-      if(half<=2)continue;
-      if(lane?.p.at(-1)===a&&lane.w===2*half)lane.p.push(b);
-      else{
-        lane={mingdu:true,foot:true,c:8,w:2*half,p:[a,b]};
-        walks.push(lane);
-      }
-    }
-    walks.push({mingdu:true,foot:true,c:8,w:4,p:[[-607.3,-129.1],[-607.3,-197],[-619,-196]]});
-  }
+  if(D.huoli)walks.push(...huoliWalks());
+  if(D.mingdu)walks.push(...mingduWalks());
   return {
     walks,
     D:{zones:D.zones,areas:D.areas,pois:D.pois,estate:D.estate,buildings,trees,views:viewpoints(),sitePlans:sitePlans(),

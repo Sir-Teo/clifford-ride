@@ -138,11 +138,11 @@ import {southClearing,sandCourt} from './lake-south.js';
 import {northPaving,northFloor} from './lake-north.js';
 import {islandShelter} from './lake-island.js';
 import {lookoutFloor} from './lake-lookout.js';
-import {onPier,pierPoint,pierAxis,pierHeight,pierTip,dockRows} from './lake-pier.js';
-import {onLakePlaza,lakePlazaLift,plazaPoint} from './lake-plaza.js';
-import {lakeWalk,lakeFloor,lakePaving,lakeRoute,westApproach,lakePlants,bankLimits,bankFloor} from './lake-walk.js';
+import {onPier,pierHeight} from './lake-pier.js';
+import {onLakePlaza,lakePlazaLift} from './lake-plaza.js';
+import {lakeWalk,lakeFloor,lakePaving,lakePlants,bankLimits,bankFloor} from './lake-walk.js';
 import {hedgeLift,hedgeWalk,hedgeBlocked} from './hedge-walk.js';
-import {parkWalk,parkCanopy,parkPlants,parkPaving,parkRoute,parkBranch,parkLift,parkCentre} from './park-walk.js';
+import {parkWalk,parkCanopy,parkPlants,parkPaving,parkLift} from './park-walk.js';
 import {filmSources,setFilmSource} from './school-film-links.js';
 import {photoNames,photoLook,landmarkViews,landmarkLook,photoDaylight,cloudCover,gardenNames} from './photo-views.js';
 import {ensureRoundRect} from './canvas-compat.js';
@@ -491,6 +491,7 @@ import {photoStops,mapEye} from './explore-photos.js';
 import {moveTo,parsePosition,viewHash} from './explore-position.js';
 import {rideStart} from './ride-starts.js';
 import {roadFollower} from './follower.js';
+import {gardenMini} from './garden-mini.js';
 import {mapControls} from './controls.js';
 import {spatialHash,segmentDistance,roadLift,parkedAvoidance,rideable,roadIndex,mapPlaces,blocksTravelLane,queueSpeed,vehicleContact,crossingAhead,besideVehicle,narrowLaneTarget,facadeOffset,constrainBike} from './navigation.js';
 // everything melts into haze at the edge of the mapped area
@@ -3193,37 +3194,13 @@ function localStreetName(r,x){
   return D.bqu?fulinName(r,x):r.n;
 }
 let miniSports,miniKey='';
+const drawGardens=gardenMini(D,W.tops,mall);
 const miniRoads=miniRoadPaths(roadH),academyTops=W.tops.filter(t=>t.academy);
 function streetMini(school,guide){
   mini.save();mini.clearRect(0,0,264,264);mini.beginPath();mini.arc(132,132,132,0,7);mini.clip();mini.fillStyle='#26362f';mini.fillRect(0,0,264,264);mini.translate(132,150);mini.rotate(-player.h);mini.scale(.95,.95);mini.translate(-player.x,-player.z);
   mini.fillStyle='#4a8fa6';for(const w of W.waters)if(player.x>w.b[0]-170&&player.x<w.b[1]+170&&player.z>w.b[2]-170&&player.z<w.b[3]+170)
     mini.fill(miniOutline(w),'evenodd');
-  if(Math.abs(player.x-270)<200&&Math.abs(player.z-766)<240){
-    mini.beginPath();
-    for(const [x,z] of lakeRoute)mini.lineTo(x,z);
-    mini.moveTo(...westApproach[0]);
-    for(const [x,z] of westApproach)mini.lineTo(x,z);
-    mini.lineWidth=2.7;mini.strokeStyle='#dfc6a5';mini.stroke();
-    mini.beginPath();mini.arc(283,768,6.65,0,Math.PI*2);mini.fillStyle='#dfc6a5';mini.fill();
-  }
-  if(Math.abs(player.x-553)<215&&Math.abs(player.z-789)<220){
-    mini.beginPath();mini.moveTo(...plazaPoint(40,0));mini.lineTo(...pierPoint(pierTip,pierAxis));
-    mini.lineWidth=5;mini.strokeStyle='#dfc6a5';mini.stroke();
-    mini.beginPath();
-    for(const s of dockRows){
-      mini.moveTo(...pierPoint(s,s===dockRows[0]?-23:-18));
-      mini.lineTo(...pierPoint(s,18));
-    }
-    mini.lineWidth=1.8;mini.strokeStyle='#a48d73';mini.stroke();
-  }
-  if(Math.abs(player.x-parkCentre[0])<175&&player.z>parkRoute[0][1]-175&&player.z<parkRoute.at(-1)[1]+175){
-    mini.beginPath();
-    for(const line of [parkRoute,parkBranch]){
-      mini.moveTo(...line[0]);
-      for(const [x,z] of line)mini.lineTo(x,z);
-    }
-    mini.lineWidth=2;mini.strokeStyle='#dfc6a5';mini.stroke();
-  }
+  drawGardens(mini,player.x,player.z);
   springGuide?.draw(mini,player.x,player.z);
   if(D.qiTurn)drawQingyi(mini,player.x,player.z);
   if(D.academy&&Math.abs(player.x-294)<208&&Math.abs(player.z+213)<255)drawEntrance(mini,.95);
