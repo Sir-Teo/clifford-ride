@@ -2,8 +2,8 @@
 // terrace behind the island follows the wall. The outermost paving and
 // parked vehicles follow the road instead. See docs/yihu-rise.md.
 import {risePoint as at,riseLots,aprons,footpath} from './yihu-rise-plan.js';
-import {booth} from './yihu-junction.js';
-import {crest,digit} from './yihu-one-garden.js';
+import {guardHouse,stripedPosts} from './yihu-east.js';
+import {crest} from './yihu-one-garden.js';
 import {globe} from './lakeside-verge.js';
 
 const up=[0,1,0],iron='#2a2928',uv=[[0,0],[1,0],[1,1],[0,1]];
@@ -16,10 +16,16 @@ function paving({ground,buf}){
     const B=buf(m,...at((a+b)/2,(c+d)/2));
     const cols=Math.ceil((b-a)/.85),rows=Math.ceil((d-c)/.85);
     const p=(i,j)=>point(a+(b-a)*i/cols,c+(d-c)*j/rows,h);
-    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
-      const q=[p(i,j),p(i+1,j),p(i+1,j+1),p(i,j+1)];
-      const u=q.map(([x,,z])=>m==='yihuBond'?[(x+z)/4.66,(z-x)/4.66]:[x*.65,z*.65]);
-      B.quad(...q,up,u,col);
+    const row=j=>Array.from({length:cols+1},(_,i)=>p(i,j));
+    let low=row(0);
+    for(let j=1;j<=rows;j++){
+      const high=row(j);
+      for(let i=0;i<cols;i++){
+        const q=[low[i],low[i+1],high[i+1],high[i]];
+        const u=q.map(([x,,z])=>m==='yihuBond'?[(x+z)/4.66,(z-x)/4.66]:[x*.65,z*.65]);
+        B.quad(...q,up,u,col);
+      }
+      low=high;
     }
   };
   for(const [a,b,d] of [...aprons,footpath])tile(a,b,2.68,d,[.379,.358,.342]);
@@ -35,6 +41,19 @@ function paving({ground,buf}){
         (i+3*j)%4?[.115,.126,.044]:[.154,.115,.072]);
     }
   }
+  // Small rectangular castings with paired rows of slots.
+  for(const [s,d] of [[100.24,3.067],[151.46,5.82]]){
+    const B=buf('metal',...at(s,d));
+    function plate(u,v,w,h,t,col){
+      const p=(a,b)=>point(s+a,d+b,t);
+      B.quad(p(u,v),p(u+w,v),p(u+w,v+h),p(u,v+h),up,uv,col);
+    }
+    plate(-.264,-.184,.528,.368,.132,[.147,.142,.133]);
+    for(let i=0;i<5;i++)for(const v of [-.139,.022])
+      plate(-.216+i*.093,v,.054,.115,.137,[.013,.012,.01]);
+  }
+  const lid=(u,v)=>point(149.7+u,4.19+v,.132);
+  buf('iron',...at(149.7,4.19)).quad(lid(-.41,-.41),lid(.41,-.41),lid(.41,.41),lid(-.41,.41),up,uv,[.73,.71,.69]);
   tile(142.32,157.55,-2.769,2.787,[.961,.961,.961],'yihuBond',.164);
 }
 
@@ -84,43 +103,33 @@ function island(W,items,s,n,width,d,yaw){
   }
 }
 
-function gate(W){
-  const {ground,buf,box,cyl}=W;
-  const [x,z]=at(98.32,4.256),y=ground(x,z);
-  booth(W,x,z);
-  // Red 57 above the two road-facing panes, and a small roof beacon.
-  const B=buf('plain',x,z);
-  for(const [i,k] of [5,7].entries())digit(B,k,(u,v)=>[x+(i-.5)*.171+.203*u,y+2.328+.19*v,z+.756],[.428,.04,.022]);
-  cyl('metal',x,y+2.727,z,.095,.109,'#a13328',9);
-  // The door on the east return stands ajar in the photograph.
-  box('plain',x+1.148,y+.162,z+.446,.803,2.123,.058,'#eee9d8',.48);
-  box('metal',x+1.169,y+1.16,z+.486,.63,.992,.036,'#62706d',.48);
-  W.walls.push([x+.796,z+.626,x+1.511,z+.271]);
-}
-
 function fittings(W,items){
   const {box,cyl,solid,ground}=W;
   for(const [s,d] of [[40.42,6.14],[70.77,5.98],[96.939,7.62],[128.254,5.983],
     [143.03,5.9],[154.2,5.64],[178.69,6.94],[206.36,9.214]])globe(W,...at(s,d));
-  for(const s of [147.18,149.05,150.92]){
+  for(const s of [146.875,148.325,149.775,151.225]){
     const [x,z]=at(s,5.27),y=ground(x,z);
     cyl('metal',x,y+.117,z,.051,.922,'#7c7873',9);
     cyl('metal',x,y+1.039,z,.056,.047,'#cfc9c1',9);
     solid(x,z,.132,.132);
   }
-  for(const s of [139.61,140.28]){
+  for(const [s,small] of [[139.61,false],[140.36,true],[140.95,false]]){
     const [x,z]=at(s,3.548),y=ground(x,z);
-    box('plain',x,y+.071,z,.571,.798,.58,'#1e478b',.201);
-    box('plain',x,y+.856,z,.611,.093,.626,'#234f9b',.201);
-    solid(x,z,.591,.617);
+    const w=small?.467:.571,h=small?.744:.813;
+    const blue=small?'#343742':'#2956a4';
+    box('metal',x,y-.018,z,w,h+.089,w,small?'#292e39':'#1e478b',.201);
+    box('metal',x,y+h+.069,z,w+.037,.063,w+.037,blue,.201);
+    box('metal',x,y+h+.132,z,w-.073,.042,w-.098,blue,.201);
+    solid(x,z,w+.02,w+.02,.201);
   }
+  const post=stripedPosts(W);
   for(const [s,d] of [[49.45,3.342],[61.52,3.492],[107.46,3.56],[119.245,3.61],
     [126.091,4.1],[186.7,3.871],[199.75,3.218]]){
     const [x,z]=at(s,d),y=ground(x,z)+.116;
     box('metal',x,y,z,.293,.048,.293,iron);
     if(s===126.091){
       for(let j=0;j<5;j++)cyl('plain',x,y+.048+j*.103,z,.139-j*.021,.103,j%2?'#ecebe3':'#263951',8,.118-j*.021);
-    }else for(let j=0;j<6;j++)cyl('metal',x,y+.048+j*.116,z,.048,.117,j%2?'#efbf20':iron,8);
+    }else post(x,y+.048,z,'plain');
     solid(x,z,.149,.149);
   }
   for(const [a,b,d] of [[41.3,45.82,7.67],[66.09,69.74,7.776],[99.5,107.61,7.48],
@@ -149,7 +158,7 @@ export function yihuRise(W){
   island(W,items,55.93,10,10.21,4.067,.06);
   island(W,items,113.29,11,10.36,4.058,.12);
   island(W,items,195.54,12,9.92,4.167,.909);
-  gate(W);
+  guardHouse(W,...at(98.32,4.256),57);
   fittings(W,items);
   return items;
 }

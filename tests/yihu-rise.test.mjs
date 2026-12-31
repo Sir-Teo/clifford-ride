@@ -84,21 +84,28 @@ test('all 26 cars survive post and lobby clearance and fit the court paving on t
 
 for(const compact of [true,false])test('angled visors, palms, guard 57 and the open garden turn, compact='+compact,()=>{
   const walls=[],visor=[],bands=new Map(),models=[];
-  let turn=false,letters=0,gold=0,e;
+  const [bx,bz]=risePoint(98.32,4.256),posts=[],bins=[],plates=[],drains=[];
+  let turn=false,gold=0,e,door,slip,lid;
   const site={...W,compact,walls,cyl(){},ball(){},solid:(x,z,w,d)=>{
+    if(turn&&w===.132)posts.push([x,z]);
     inside(x,z);clear(x,z,Math.max(w,d)/2);
     assert.ok(W.roadGap(x,z)>.21);
   },box:(m,x,y,z,w,h,d,c,a=0)=>{
     assert.ok(Number.isFinite(x+y+z+w+h+d)&&w>0&&h>0&&d>0);
     if(w===.094&&h===.222)visor.push([x+Math.sin(a)*d/2,z+Math.cos(a)*d/2]);
-    if(w===1.52&&h===2.35)models.push([x,z]);
+    if(w===1.52&&h===2.33)models.push([x,z]);
+    if(turn&&w===.716&&h===.907)door=[x,z,a,w];
+    if(turn&&m==='metal'&&w===d&&w>.45&&w<.6&&h>.7)bins.push([x,z,w,c]);
     for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])
       inside(x+Math.cos(a)*u+Math.sin(a)*v,z-Math.sin(a)*u+Math.cos(a)*v);
   },buf:m=>({quad(a,b,c,d,n,uv,col){
     assert.ok(uv.flat().every(Number.isFinite));
     for(const [x,y,z] of [a,b,c,d]){inside(x,z);assert.ok(Number.isFinite(y))}
     if(turn){
-      if(col[0]===.428)letters++;
+      if(col[0]===.386)plates.push([a,b,c,d]);
+      if(col[0]===.514)slip=a;
+      if(m==='metal'&&col[0]===.147)drains.push([a,b,c,d]);
+      if(m==='iron')lid=[a,b,c,d];
       if(col[0]===.965)gold++;
       const u=b.map((v,i)=>v-a[i]),v=c.map((w,i)=>w-a[i]);
       const norm=u.map((_,i)=>u[(i+1)%3]*v[(i+2)%3]-u[(i+2)%3]*v[(i+1)%3]);
@@ -116,7 +123,23 @@ for(const compact of [true,false])test('angled visors, palms, guard 57 and the o
   }
   turn=true;
   const items=yihuRise(site);
-  assert.ok(letters>12&&gold>30);
+  assert.ok(gold>30);
+  assert.equal(plates.length,1+10+4);
+  for(const [i,plate] of plates.entries())for(const [x,y,z] of plate){
+    assert.ok((i?x<bx:x>bx)&&z>bz+.74&&y>W.ground(bx,bz)+2.16);
+  }
+  assert.ok(slip[0]>bx&&slip[2]>bz+.769);
+  const [X,Z,yaw,width]=door;
+  assert.ok(walls.some(([a,b,c,d])=>Math.abs((a+c)/2-X)<1e-6&&Math.abs((b+d)/2-Z)<1e-6&&
+    Math.abs(c-a-width*Math.cos(yaw))<1e-6&&Math.abs(b-d-width*Math.sin(yaw))<1e-6));
+  assert.deepEqual(bins.map(b=>b[3]),['#1e478b','#292e39','#1e478b']);
+  assert.equal(posts.length,4);
+  for(let i=1;i<4;i++)assert.ok(Math.hypot(posts[i][0]-posts[i-1][0],posts[i][1]-posts[i-1][1])>1.2);
+  assert.equal(drains.length,2);
+  for(const [x,y,z] of [...drains.flat(),...lid]){
+    assert.equal(riseLift(x,z),.12);
+    assert.ok(Math.abs(y-W.ground(x,z)-.132)<1e-6);
+  }
   assert.equal(models.length,1);
   assert.equal(visor.length,33);
   assert.equal(items.filter(t=>t.k===1).length,6);
