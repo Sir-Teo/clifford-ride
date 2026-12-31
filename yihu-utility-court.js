@@ -114,14 +114,25 @@ function fittings(W){
     for(let j=0;j<6;j++)cyl('metal',x,y+j*.132,z,.048,.133,j%2?'#efbb22':iron,8);
     solid(x,z,.113,.113);
   }
+  // Viewed from the road, the uphill (left) bin bears the large pale mark.
+  const yaw=1.084,C=Math.cos(yaw),S=Math.sin(yaw);
   for(let i=0;i<5;i++){
-    const [x,z]=at(208.45+i*.628,3.552),y=ground(x,z)+.112;
-    const c=i===0||i===2?'#292d2f':'#284e88';
-    box('plain',x,y+.068,z,.501,.792,.539,c,1.084);
-    box('plain',x,y+.856,z,.569,.105,.604,c,1.084);
-    box('metal',x+.183,y+.966,z+.097,.294,.034,.071,iron,1.084);
-    box('plain',x-.246,y+.54,z-.13,.175,.134,.026,'#bdb99f',1.084);
-    solid(x,z,.528,.59,1.084);
+    const [x,z]=at(208.45+i*.628,3.552),y=ground(x,z)+.12;
+    const c=i===4||i===2?'#292d2f':'#284e88';
+    // Sink the skirt into the sloping paving. The raised panel sits on the lid.
+    box('plain',x,y-.046,z,.501,.902,.539,c,yaw);
+    box('plain',x,y+.856,z,.569,.069,.604,c,yaw);
+    box('plain',x,y+.925,z,.394,.036,.411,c,yaw);
+    if(i===4){
+      const Q=W.buf('plain',x,z),n=[-S,0,-C],ink=[.49,.48,.421];
+      const p=(u,h)=>[x+u*C-.274*S,y+h,z-u*S-.274*C];
+      for(const h of [.39,.691])
+        Q.quad(p(-.15,h),p(-.15,h+.052),p(.15,h+.052),p(.15,h),n,uv,ink);
+      const corner=(i,r)=>p(r*Math.sin(i*2*Math.PI/3),.54+r*Math.cos(i*2*Math.PI/3));
+      for(let j=0;j<3;j++)
+        Q.quad(corner(j,.134),corner(j+1,.134),corner(j+1,.071),corner(j,.071),n,uv,ink);
+    }
+    solid(x,z,.528,.59,yaw);
   }
   const [x,z]=at(202.08,5.853),y=ground(x,z),angle=.911-Math.PI;
   box('metal',x,y+.566,z,.945,.628,.047,'#cfcbc4',angle);

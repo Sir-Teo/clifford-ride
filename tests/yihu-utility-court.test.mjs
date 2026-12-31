@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {Vector3} from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
-import {trike} from '../yihu-utility-court.js';
+import {trike,utilityCourt} from '../yihu-utility-court.js';
 import {yardPoint} from '../yihu-utility-plan.js';
 import {northPoint} from '../yihu-north-plan.js';
 
@@ -38,3 +38,40 @@ for(const [p,a,cover] of [[yardPoint(196.55,4.328),2.48],
     assert.deepEqual(glass.map(q=>q.size),[8,8]);
   });
 }
+
+test('the five bins meet the incline, with the large pale triangle at the uphill end',()=>{
+  const bins=[],marks=[],solids=[];
+  utilityCourt({ground:W.ground,sign(){},cyl(){},ball(){},
+    box(m,x,y,z,w,h,d,c,a){
+      if(c==='#292d2f'||c==='#284e88')bins.push({x,y,z,w,h,d,c,a});
+    },
+    solid(x,z,w,d,a){if(w===.528)solids.push([x,z,w,d,a])},
+    buf:()=>({quad(a,b,c,d,n,uv,col){
+      if(col[0]===.49)marks.push({a,b,c,d,n});
+    }})
+  });
+  assert.equal(bins.length,15);
+  assert.equal(solids.length,5);
+  for(let i=0;i<5;i++){
+    const [{x,y,z,w,h,d,c,a},lid,top]=bins.slice(3*i);
+    assert.deepEqual([x,z],yardPoint(208.45+i*.628,3.552));
+    assert.deepEqual(solids[i],[x,z,.528,.59,a]);
+    assert.equal(c,[2,4].includes(i)?'#292d2f':'#284e88');
+    assert.ok(lid.w>w&&lid.d>d&&top.w<w&&top.d<d);
+    assert.ok(Math.abs(lid.y-y-h)<1e-6&&Math.abs(top.y-lid.y-lid.h)<1e-6);
+    for(const u of [-w/2,w/2])for(const v of [-d/2,d/2]){
+      const X=x+u*Math.cos(a)+v*Math.sin(a),Z=z-u*Math.sin(a)+v*Math.cos(a);
+      const depth=W.ground(X,Z)+.12-y;
+      assert.ok(depth>=0&&depth<.1,depth);
+    }
+  }
+  const {x,y,z,a:yaw}=bins[12];
+  assert.equal(marks.length,5);
+  for(const {a,b,c,d,n} of marks){
+    assert.ok(n[0]<0&&n[2]<0);
+    for(const [X,Y,Z] of [a,b,c,d]){
+      assert.ok(Math.abs((X-x)*Math.sin(yaw)+(Z-z)*Math.cos(yaw)+.274)<1e-6);
+      assert.ok(Y>y&&Y<bins[13].y);
+    }
+  }
+});
