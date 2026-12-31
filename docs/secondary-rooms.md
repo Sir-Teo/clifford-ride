@@ -48,6 +48,12 @@ Each fold now has one upright. The horizontal rails omit their buried ends. The 
 
 The [equipment trolley](https://teozeng.dev/clifford-ride/#school/robotics/2) follows the [closer photograph](https://cdn.xkb.com.cn/webpic/W0202312/W020231214/W020231214626449159155.png). Look for light tracks, upright sensor heads, paired circular openings, cables, steel shelves and rows of upright storage boxes. The front rows show four robots across. The depth of the lower shelf, total robot count, table spacing, rear storage and board designs are estimates. The practice route and tablet interface are drawn for the scene. The source does not distinguish the exact room used for this activity from the school's other maker facilities.
 
+### Workstation drawers
+
+From the centre aisle turn toward the windows between the two rows of worktables. In the [Grades 3–6 photograph](https://cdn.xkb.com.cn/webpic/W0202312/W020231214626448198132.png), the far table shows two shallow drawers above a deeper drawer. A shelf runs beneath the green top and a second rail sits near the floor. The model repeats that corner at each station. Shelf depth, pull size and use of the lower rail as a footrest are estimates. The [CA approach at 00:10.1 and 00:11.3](https://www.bilibili.com/video/BV1ft411Q7r5/?t=10) shows the school exterior. The [division and event notes](wechat-sources.md#division-and-event-searches) separate this elementary activity from International programme exhibits. Neither establishes the precise room.
+
+The drawer fronts now touch the pedestals. Flat pull details and open rail ends inside the supports save 192 triangles and 384 vertices overall. Both profiles use 23,888 triangles in 12 meshes. The minified gzip module grew by 104 bytes without new textures.
+
 ### Bicycle exhibit · 自行车科创作品
 
 The [fifth robotics view](https://teozeng.dev/clifford-ride/#school/robotics/5) faces the rear left worktable. The white bicycle stands above a silver display base, beside a tablet and line-following mat.

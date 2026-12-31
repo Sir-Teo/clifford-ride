@@ -231,11 +231,17 @@ function station(W,shadow,x,z,index){
       mesh.tri(centre,face[i-1],face[i],underside,bottom[i],bottom[i-1]);
       mesh.quad([A,.729,B],[C,.729,D],[C,.759,D],[A,.759,B],[(B-D)/n,0,(C-A)/n],[[0,0],[1,0],[1,1],[0,1]],col);
     }
-    q(.705,.012,.705,.39,.716,.398,'#aed055');
-    q(0,.022,.611,1.281,.658,.034,'#bedb70');
-    for(let i=0;i<3;i++){
-      q(.703,.056+i*.216,.922,.378,.211,.025,lime);
-      q(.703,.187+i*.216,.939,.102,.016,.027,steel,'metal');
+    q(.705,0,.705,.39,.73,.398,'#aed055');
+    // The far workstation shows a shelf below the top and a low
+    // footrest. Both span the gap between adjacent drawer pedestals.
+    for(const [y,d,h,w] of [[.022,.611,.658,.034],[.574,.715,.026,.202],[.128,.68,.023,.135]])
+      box('plain',x+u*d,y,z+v*d,w,h,1.05,'#bedb70',a+pi/2,0,0,true);
+    // Two shallow drawers above a deeper one, with small lime pulls.
+    for(const [y,h] of [[.062,.296],[.365,.174],[.546,.174]]){
+      q(.705,y,.915,.378,h,.025,lime);
+      const X=x+v*.705,Z=z-u*.705;
+      W.panel('plain',X+u*.93,y+h*.54,Z+v*.93,.079,.022,a,'#91a546');
+      W.panel('plain',X+u*.932,y+h*.54+.009,Z+v*.932,.079,.014,a,'#d3e788');
     }
     const d=1.042+.046*Math.sin(index+j);
     shadow(x+u*d,z+v*d,.439,.387,.49);

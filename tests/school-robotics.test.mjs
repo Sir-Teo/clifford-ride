@@ -61,8 +61,18 @@ for(const compact of [true,false])test('all four robotics stations retain the pr
     }
     assert.equal(flats,22*2*2*2);
     assert.equal(curves,22*2*8*2);
+    // Look into each chair bay from beside the sled frame. The two
+    // shelves leave open space and the shallow drawers meet their base.
+    for(const x of [-2.097,2.097])for(const z of [3.318,7.022]){
+      const face=(u,y)=>new Raycaster(new Vector3(x+u,y,z+1),new Vector3(0,0,-1),0,.5)
+        .intersectObjects(meshes,false)[0].point.z-z;
+      for(const [y,d] of [[.139,.7475],[.44,.628],[.585,.816]])
+        assert.ok(Math.abs(face(.31,y)-d)<.0001);
+      for(const y of [.237,.474,.655])assert.ok(Math.abs(face(.705,y)-.932)<.0001);
+      assert.ok(face(.705,.275)>.926&&face(.705,.361)<.905);
+    }
     assert.ok(meshes.length<=12);
-    assert.ok(meshes.reduce((n,o)=>n+o.geometry.index.count/3,0)<24100);
+    assert.ok(meshes.reduce((n,o)=>n+o.geometry.index.count/3,0)<23900);
     for(let z=2.61;z<8.82;z+=.051)assert.ok(floor.safe(0,z));
     for(let x=-3.6;x<3.65;x+=.042)assert.ok(floor.safe(x,5.16));
     assert.ok(floor.safe(-.625,5.441));
