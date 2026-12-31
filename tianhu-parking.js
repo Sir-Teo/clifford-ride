@@ -47,24 +47,35 @@ export function tianhuParking({ground,buf,lin},items){
     const z=axis(x)+side*d;
     return [x,ground(x,z)+h,z];
   };
-  function flat(b,l,r,a,d,h,col){
-    const v=[p(l,a,lift(a)+h),p(r,a,lift(a)+h),p(r,d,lift(d)+h),p(l,d,lift(d)+h)];
-    if(side>0)v.reverse();
-    b.quad(...v,[0,1,0],v.map(([x,,z])=>[x*.32,z*.32]),col);
-  }
   const uv=[[0,0],[1,0],[1,1],[0,1]];
   for(const [left,n,pitch,sign] of groups){
     side=sign;
     const right=left+n*pitch;
     for(let i=0;i<=n;i++){
       const a=left+pitch*i,x=Math.max(left,Math.min(a-.04,right-.08));
-      flat(paint,x,x+.08,7.36,12.55,.019,white);
-      if(i===n)break;
-      flat(floor,a,a+pitch,7.1,depth,0,grey);
-      floor.quad(p(a+pitch,depth,-.02),p(a,depth,-.02),p(a,depth),p(a+pitch,depth),[0,0,side],uv,grey);
+      // The worn dividers sit just above the apron, short of both edges.
+      const line=[7.36,12.55].flatMap((d,j)=>{
+        const h=lift(d)+.009;
+        return j?[p(x+.08,d,h),p(x,d,h)]:[p(x,d,h),p(x+.08,d,h)];
+      });
+      if(side>0)line.reverse();
+      paint.quad(...line,[0,1,0],line.map(([x,,z])=>[x*.32,z*.32]),white);
+
+      // Share the two top corners between spaces. Keep the planted
+      // edge separate so it has a sharp normal and continuous texture.
+      const near=p(a,7.1),far=p(a,depth),k=floor.nv;
+      for(const q of side>0?[far,near]:[near,far])
+        floor.v(...q,0,1,0,q[0]*.32,q[2]*.32,...grey);
+      floor.v(...p(a,depth,-.02),0,0,side,a*.32,0,...grey);
+      floor.v(...far,0,0,side,a*.32,1,...grey);
+      if(i){
+        floor.tri(k-4,k,k+1,k-4,k+1,k-3);
+        if(side>0)floor.tri(k+2,k-1,k-2,k+2,k+3,k-1);
+        else floor.tri(k+2,k-2,k-1,k+2,k-1,k+3);
+      }
     }
     for(const x of [left,right]){
-      const [a,b]=x===left?[depth,7.1]:[7.1,depth];
+      const [a,b]=(x===left)===(side<0)?[depth,7.1]:[7.1,depth];
       floor.quad(p(x,a,-.02),p(x,b,-.02),p(x,b),p(x,a),[x===left?-1:1,0,0],uv,grey);
     }
   }

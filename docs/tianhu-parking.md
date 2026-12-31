@@ -1,0 +1,7 @@
+# Parking at the eastern end of 第十九街
+
+[Look across the road](../index.html#survey/1279/76/154/-7/74/2.3) near 祈福天湖路. In the May 2017 Baidu [view beside the van](https://mapsv0.bdimg.com/?qt=pdata&pos=2_1&z=4&sid=09004800121705021656582739B&from=PC), pale dividers run across a continuous concrete apron. The [next panel](https://mapsv0.bdimg.com/?qt=pdata&pos=2_2&z=4&sid=09004800121705021656582739B&from=PC) shows a similar row opposite. The [view back from the junction](https://mapsv0.bdimg.com/?qt=pdata&pos=2_1&z=4&sid=09004800121705021657018659B&from=PC) locates the row beside the yellow crossing. The [three groups of bays](tianhu.md#keeping-the-bend-clear-of-parked-cars), spacing and divider widths are estimates.
+
+The dividers now sit 9 mm above the modelled grade, down from 19 mm. This small offset keeps the paint visible over the uneven slabs. Adjacent bays share their concrete corners. The upright edge behind the cars keeps separate normals and a continuous texture. The [mesh test](../tests/tianhu-bay-mesh.test.mjs) checks the outward faces, 185.46 m² projected footprint and paint height.
+
+The parking mesh uses 152 vertices, down from 192, and still draws 96 triangles. The minified module grew 84 bytes gzipped. Both desktop Chromium and mobile WebKit completed the [13 departures](../tests/tianhu-parking.cjs) with moving traffic paused, walking 101.61 m and driving 92.68 m in each profile.
