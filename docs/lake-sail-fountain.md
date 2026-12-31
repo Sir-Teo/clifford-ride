@@ -12,4 +12,10 @@ The centreline crosses panorama columns near 8.98, 8.21 and 7.6 of 16, west to e
 
 The [focused tests](../tests/lake-sail-fountain.test.mjs) check both profiles, basin contact with sloping ground, bowl sizes, trunk clearance and three travel lines in each direction. A 28-leg out-and-back walk from the gate to the deck via both ends of the cross-path passed in desktop Chromium and compact 390 × 844 WebKit, with a maximum step of 4.6 cm and no WebGL errors.
 
-The module is 1,172 bytes gzipped. The shared stone batch takes 1,608 mesh triangles plus four boxes. At the hedge view above in 1032 × 632 Chromium, a forced shadow update added 3,312 triangles in each profile. Calls held at 1,234 compact and 1,517 full.
+The original fountain used 1,608 mesh triangles plus four boxes. At the hedge view above in 1032 × 632 Chromium, a forced shadow update added 3,312 triangles in each profile. Calls held at 1,234 compact and 1,517 full.
+
+## Looking up from the cross-path
+
+[Face the upper bowl from the junction](../index.html#survey/384/841.5/47/0/38/1.72). At the right edge of the west tile, a short pale cylinder projects above the bowl, with a wider band beneath it. The centre and east angles place the same upright against the distant roof and dark trees. The flat cap, the two collars and the 29 cm cap diameter are estimates. The model keeps the same overall height.
+
+A shared fan closes the top without the collapsed triangles at the old tip. A twelve-sided foot beneath the lower bowl saves enough faces for the extra mouldings. The stone mesh now has 1,588 triangles plus the four unchanged boxes. From this junction, Chromium and mobile WebKit both drew 20 fewer triangles with draw calls unchanged at 481 and 226 respectively. The minified and gzipped module grew from 907 to 977 bytes. No assets or obstacles changed.

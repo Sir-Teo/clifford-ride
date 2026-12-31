@@ -37,6 +37,23 @@ test('the two bowls sit on a stepped plinth above a level, embedded basin',()=>{
   assert.ok(bottom>24&&lower>.83&&upper>.4&&upper<.42&&Math.abs(height-2.869)<.001);
 });
 
+test('flat crown has a continuous, upward facing cap with no collapsed triangles',()=>{
+  const {mesh:{P,I,ni}}=draw(false);
+  let area=0;
+  for(let i=0;i<ni;i+=3){
+    const a=3*I[i],b=3*I[i+1],c=3*I[i+2];
+    const u=P[b]-P[a],v=P[b+1]-P[a+1],w=P[b+2]-P[a+2];
+    const U=P[c]-P[a],V=P[c+1]-P[a+1],Z=P[c+2]-P[a+2];
+    const up=w*U-u*Z;
+    assert.ok(Math.hypot(v*Z-w*V,up,u*V-v*U)>1e-7);
+    if(P[a+1]-y>2.868&&v===0&&V===0){
+      assert.ok(up>0);
+      area+=up/2;
+    }
+  }
+  assert.ok(area>.059&&area<.062);
+});
+
 test('trunks clear the basin and the solid edge leaves both paths open',()=>{
   const {solids}=draw(false);
   const pass=(u,v)=>solids.every(([a,b,w,d])=>Math.abs(u-a)>=w/2+.6||Math.abs(v-b)>=d/2+.6);

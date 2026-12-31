@@ -24,6 +24,7 @@ export function sailFountain({ground,buf,box,solid,mats}){
       }
       p=q;
     }
+    return p;
   }
   const terra=[.22,.106,.066],rim=[.433,.338,.256];
   turn(28,[[2.54,-.16],[2.54,.28,terra],[2.6,.31,rim],[2.6,.373,terra],
@@ -31,18 +32,24 @@ export function sailFountain({ground,buf,box,solid,mats}){
   for(const [h,w,t,c] of [[.15,2.23,.47,'#885039'],[.62,2.31,.066,'#bb8c68'],
     [.686,2.05,.229,'#704132'],[.915,2.12,.045,'#c8a17d']])
     box('plain',x,y+h,z,w,t,w,c);
-  turn(16,[[.4,.95],[.4,1.06,stone],[.327,1.1,lip],[.24,1.29,shade],
+  turn(12,[[.4,.95],[.4,1.06,stone],[.327,1.1,lip],[.24,1.29,shade],
     [.351,1.41,stone],[.305,1.49,lip],[.305,1.57,stone]]);
   function cup(h,s,n){
-    turn(n,[[.3,0],[.55,.081,shade],[.83,.34,stone,.069],[.84,.415,lip,.069],
+    turn(n,[[.287,0],[.55,.081,shade],[.83,.34,stone,.069],[.84,.415,lip,.069],
       [.75,.429,lip,.069],[.49,.18,stone],[.103,.146,shade]]
       .map(([r,b,c,d=0])=>[r*s,h+s*b,c,s*d]));
   }
   cup(1.56,1,48);
   turn(12,[[.23,1.68],[.23,1.84,stone],[.139,2.04,lip],[.2,2.15,stone],[.156,2.234,shade]]);
   cup(2.22,.49,24);
-  turn(12,[[.128,2.28],[.118,2.64,stone],[.084,2.666,lip],
-    [.114,2.768,stone],[.07,2.844,lip],[0,2.869,stone]]);
+  // The west panorama resolves a short barrel between two projecting
+  // collars. Finish its flat top with one fan, sharing the edge vertices.
+  const top=turn(10,[[.128,2.28],[.105,2.604,stone],[.167,2.619,lip],
+    [.167,2.651,stone],[.122,2.658,shade],[.122,2.812,stone],
+    [.143,2.819,lip],[.143,2.869,stone]]);
+  const k=B.nv;
+  for(const p of top)B.v(...p,0,1,0,0,0,...lip);
+  for(let i=2;i<top.length;i++)B.tri(k,k+i,k+i-1);
   solid(x,z,3.94,3.94);
   for(const s of [-1,1]){
     solid(x+s*2.22,z,.65,2.48);
