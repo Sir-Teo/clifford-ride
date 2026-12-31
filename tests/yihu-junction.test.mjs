@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {RedFormat} from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import source from '../data/world.json' with {type:'json'};
 import {yihuCorner,yihuJunction,yihuBrickLift,yihuVerge} from '../yihu-junction.js';
@@ -42,7 +43,14 @@ test('three brick runs meet without overlapping, sit on the grade and avoid cros
   }
   assert.ok(Math.abs(total-(30.8*9+10.9*9+4.8*5.5))<.01);
   assert.equal(mats.yihuBond.map.image.width,512);
-  assert.notEqual(mats.yihuBond.map,mats.yihuBond.bumpMap);
+  const {map,bumpMap}=mats.yihuBond;
+  assert.notEqual(map,bumpMap);
+  assert.equal(bumpMap.format,RedFormat);
+  assert.equal(bumpMap.image.data.byteLength,512*512);
+  assert.equal(map.image.data.byteLength,4*512*512);
+  // Both halves of the first paver share the same height across x=16.
+  const row=bumpMap.image.data.subarray(8*512,9*512);
+  assert.ok(row[0]<60&&row[15]>160&&row[16]>160&&row[31]<60);
 });
 
 test('the old angled bays no longer occupy the noticeboard and the entry remains open',()=>{
@@ -55,4 +63,25 @@ test('the old angled bays no longer occupy the noticeboard and the entry remains
     assert.ok(p.e>Math.hypot(w,d)/2);
   }
   for(const {x,z} of items)assert.ok(nearRoad(x,z,r=>r.c<=7).e>.55);
+});
+
+test('the access covers follow the brick surface without a raised walking edge',()=>{
+  const {P,nv}=buffers.plain;
+  let rails=0,plates=0;
+  for(let i=0;i<nv;i+=4){
+    const corners=Array.from({length:4},(_,j)=>P.slice(3*(i+j),3*(i+j+1)));
+    if(!corners.every(([x,,z])=>x>225.13&&x<230.67&&z>875.19&&z<876.01))continue;
+    const widths=[0,2].map(axis=>{
+      const values=corners.map(p=>p[axis]);
+      return Math.max(...values)-Math.min(...values);
+    });
+    if(Math.min(...widths)<.02)rails++;
+    else plates++;
+    for(const [x,y,z] of corners){
+      const gap=y-W.ground(x,z)-yihuBrickLift(x,z);
+      assert.ok(gap>.008&&gap<.01);
+    }
+  }
+  assert.equal(rails,31);
+  assert.equal(plates,40);
 });

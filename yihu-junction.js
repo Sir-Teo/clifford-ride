@@ -12,7 +12,8 @@ export function yihuCorner(roads){
 // from the same brick, including across the edge of the repeating tile.
 export function herringbone(rng){
   const size=512,n=32,pitch=size/n,random=rng(36806);
-  const chip=new Uint8Array(size*size*4),relief=new Uint8Array(chip.length);
+  // The bump shader samples only red. Keep the colour image in sRGB.
+  const chip=new Uint8Array(size*size*4),relief=new Uint8Array(size*size);
   const tone=Array.from({length:n*n},()=>[random()*.25+.865,random()*11-6]);
   for(let j=0;j<size;j++)for(let i=0;i<size;i++){
     const x=Math.floor(i/pitch),y=Math.floor(j/pitch),q=(x+y)%4;
@@ -25,11 +26,10 @@ export function herringbone(rng){
     chip[k+1]=(90-r*.41)*v*edge+grit;
     chip[k+2]=(80-r*.44)*v*edge+grit;
     chip[k+3]=255;
-    relief[k]=relief[k+1]=relief[k+2]=(d<1?36:d<2?152:183)+grit;
-    relief[k+3]=255;
+    relief[j*size+i]=(d<1?36:d<2?152:183)+grit;
   }
-  function map(pixels){
-    const m=new T.DataTexture(pixels,size,size);
+  function map(pixels,format){
+    const m=new T.DataTexture(pixels,size,size,format);
     m.magFilter=T.LinearFilter;m.minFilter=T.LinearMipmapLinearFilter;
     m.wrapS=m.wrapT=T.RepeatWrapping;
     m.generateMipmaps=true;m.anisotropy=8;m.needsUpdate=true;
@@ -37,7 +37,7 @@ export function herringbone(rng){
   }
   const brick=map(chip);
   brick.colorSpace=T.SRGBColorSpace;
-  return new T.MeshStandardMaterial({map:brick,bumpMap:map(relief),bumpScale:.004,
+  return new T.MeshStandardMaterial({map:brick,bumpMap:map(relief,T.RedFormat),bumpScale:.004,
     roughness:.91,vertexColors:true});
 }
 
@@ -77,19 +77,50 @@ export function layBrick({ground,buf,mats,rng},rects=apron){
   if(!mats.yihuBond)mats.yihuBond=herringbone(rng);
   const [x,X,z,Z]=rects[0],batch=buf('yihuBond',(x+X)/2,(z+Z)/2);
   for(const [l,r,a,b] of rects){
-    const cols=Math.ceil(r-l),rows=Math.ceil(b-a);
-    const point=(i,j)=>{
+    const span=rects===apron?1.2:1;
+    const cols=Math.ceil((r-l)/span),rows=Math.ceil((b-a)/span);
+    // Share the colour and grade across seams between paving panels.
+    const column=i=>Array.from({length:rows+1},(_,j)=>{
       const x=l+(r-l)*i/cols,z=a+(b-a)*j/rows;
-      return [x,ground(x,z)+yihuBrickHeight(x,z),z];
-    };
-    for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){
-      const q=[point(i,j),point(i,j+1),point(i+1,j+1),point(i+1,j)];
-      const [x,,z]=q[0],t=.94+.044*Math.sin(x*.66+z*.37)+.033*Math.cos(z*2.61-x);
-      batch.quad(...q,[0,1,0],q.map(([x,,z])=>[(x+z)/4.66,(z-x)/4.66]),[t,t,t]);
+      return {p:[x,ground(x,z)+yihuBrickHeight(x,z),z],uv:[(x+z)/4.66,(z-x)/4.66],
+        tone:.94+.044*Math.sin(x*.66+z*.37)+.033*Math.cos(z*2.61-x)};
+    });
+    let left=column(0);
+    for(let i=1;i<=cols;i++){
+      const right=column(i);
+      for(let j=0;j<rows;j++){
+        const q=[left[j],left[j+1],right[j+1],right[j]];
+        batch.quad(...q.map(v=>v.p),[0,1,0],q.map(v=>v.uv),[1,1,1],undefined,q.map(v=>v.tone));
+      }
+      left=right;
     }
   }
 }
 
+// The brickwork continues inside the access covers across the alley.
+// Only their steel rims and corner plates sit above the paving.
+function covers({buf,ground,lin}){
+  const B=buf('plain',227.9,875.6),edge=lin('#696764'),plate=lin('#aaa8a1');
+  const at=(x,z)=>[x,ground(x,z)+yihuBrickHeight(x,z)+.009,z];
+  const strip=(x,z,w,d)=>B.quad(at(x,z),at(x,z+d),at(x+w,z+d),at(x+w,z),
+    [0,1,0],[[0,0],[0,d],[w,d],[w,0]],edge);
+  for(let i=0;i<=10;i++){
+    const x=225.16+.548*i;
+    strip(x-.009,875.2,.018,.8);
+    if(i===10)break;
+    for(const s of [1,-1]){
+      const z=s>0?875.2:876;
+      strip(x+.009,z+(s<0?-.018:0),.53,.018);
+      for(const t of [1,-1]){
+        const u=x+(t>0?.009:.539),v=z+s*.018;
+        // Clip the inside corner so the plates share the near-detail
+        // batch and disappear with their frames in distant views.
+        B.quad(at(u,v+s*.016),at(u,v+s*.13),at(u+t*.13,v),at(u+t*.016,v),
+          [0,1,0],[[0,.016],[0,.13],[.13,0],[.016,0]],plate);
+      }
+    }
+  }
+}
 
 // The cream booth stands on the park side, inside the palm border.
 export function booth({ground,box,solid},x,z){
@@ -196,6 +227,7 @@ function cornerKit({ground,box,cyl,solid}){
 
 export function yihuJunction(site){
   layBrick(site);
+  covers(site);
   booth(site,246.81,859.49);
   cornerKit(site);
   alley(site);
