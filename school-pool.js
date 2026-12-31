@@ -380,6 +380,33 @@ function poolEquipment(W,y){
   }
 }
 
+// The water cutout is transparent. Skip every triangle wholly inside
+// it, leaving the original graded edge and UVs under the coping.
+export function trimDeck({index,attributes}){
+  const p=attributes.position,ids=index.array,used=new Uint16Array(p.count);
+  const wet=i=>p.getX(i)>X&&p.getX(i)<X+w&&p.getZ(i)>Z&&p.getZ(i)<Z+d;
+  let n=0;
+  for(let i=0;i<ids.length;i+=3){
+    if(wet(ids[i])&&wet(ids[i+1])&&wet(ids[i+2]))continue;
+    for(let j=i;j<i+3;j++){
+      used[ids[j]]=1;
+      ids[n++]=ids[j];
+    }
+  }
+  const streams=Object.values(attributes);
+  let count=0;
+  for(let i=0;i<used.length;i++)if(used[i]){
+    if(i!==count)for(const a of streams)a.copyAt(count,a,i);
+    used[i]=count++;
+  }
+  for(const a of streams){
+    a.array=a.array.subarray(0,count*a.itemSize);
+    a.count=count;
+  }
+  for(let i=0;i<n;i++)ids[i]=used[ids[i]];
+  index.array=ids.subarray(0,n);index.count=n;
+}
+
 export function makeSchoolPool(W){
   const y=poolY(W.ground);
   const deck=W.patch(341.5,-268.5,389,-200.5,16,(g,w,d)=>{
@@ -420,6 +447,7 @@ export function makeSchoolPool(W){
     // centimetres under the coping to avoid paving over distant lanes.
     g.clearRect(X-341.5-.1,Z+268.5-.1,25.2,50.2);
   },.079);
+  if(deck?.geometry)trimDeck(deck.geometry);
   walkingJoints(deck,47.5,68,.125,.125);
   competitionPool(W,y);bleachers(W,y);poolEquipment(W,y);
   for(const [x,z,dx,dz,n]of poolWalls){
