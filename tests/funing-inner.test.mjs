@@ -97,7 +97,23 @@ for(const compact of [true,false])test('plates, shoulder and pavement ramps alig
   try{
     W.roads.splice(0,W.roads.length,roads[48]);
     W.makeRoads([],compact);
+    const deck=W.buf('lane',971,-440),kerb=W.buf('kerb',971,-440);
+    const [start,index,edge,side]=[deck.nv,deck.ni,kerb.nv,kerb.ni];
     const items=innerFuning(site);
+    // The existing material batches may already contain road vertices.
+    // No face can index an earlier road or the following paved returns.
+    assert.equal(deck.nv-start,54*8);
+    assert.equal(deck.ni-index,53*7*6);
+    for(const [b,v,i,width] of [[deck,start,index,8],[kerb,edge,side,6]]){
+      const count=width===8?7:3;
+      const indices=b.I.subarray(i,i+53*count*6);
+      assert.equal(new Set(indices).size,54*width);
+      assert.ok(indices.every(k=>k>=v&&k<v+54*width));
+      for(let j=0;j<indices.length;j+=6){
+        const [a,b,c,d,e,f]=indices.subarray(j,j+6);
+        assert.ok(b-a===width&&c===b+1&&a===d&&e===c&&f===a+1);
+      }
+    }
     assert.ok(furniture.some(([x,z])=>x===952.02&&z===-457.19));
     assert.ok(items.every(p=>inside(p.x,p.z)&&p.z> -467));
     assert.ok(furniture.every(([x,z])=>inside(x,z)&&nearRoad(x,z,r=>r.c<8).e>.6));

@@ -14,17 +14,23 @@ function hardstanding({buf,lin,ground}){
   };
   const deck=buf('lane',971,-440),kerb=buf('kerb',971,-440);
   const n=Math.ceil((innerEnd-innerStart)/.88);
-  for(let i=0;i<n;i++){
-    const a=innerStart+(innerEnd-innerStart)*i/n,b=innerStart+(innerEnd-innerStart)*(i+1)/n;
-    const uv=[[0,a/3],[0,b/3],[.36,b/3],[.36,a/3]];
-    // Keep tyre contacts close to the underlying terrain on both profiles.
-    for(let j=0;j<7;j++){
-      const t=4.19+.83*j,T=t+.83,h=j?.151:.143;
-      deck.quad(P(a,t,h),P(b,t,h),P(b,T,.151),P(a,T,.151),up,uv,grey);
+  // One concrete apron across the row. Keep the tyre sampling grid
+  // and its diagonals, sharing eight points at each station.
+  for(let i=0;i<=n;i++){
+    const d=innerStart+(innerEnd-innerStart)*i/n;
+    for(let j=0;j<=7;j++){
+      const k=deck.v(...P(d,4.19+.83*j,j?.151:.143),...up,j*.36,d/3,...grey);
+      if(i&&j)deck.tri(k-9,k-1,k,k-9,k,k-8);
     }
-    kerb.quad(P(a,10,.135),P(b,10,.135),P(b,10,.251),P(a,10,.251),[-.93,0,.367],uv,grey);
-    kerb.quad(P(a,10,.251),P(b,10,.251),P(b,10.96,.251),P(a,10.96,.251),up,uv,cap);
-    kerb.quad(P(a,10.96,.251),P(b,10.96,.251),P(b,10.96,-.055),P(a,10.96,-.055),[.93,0,-.367],uv,grey);
+    // Keep separate normals at the two sharp edges of the kerb.
+    const edge=(t,h,T,H,normal,color)=>{
+      const k=kerb.v(...P(d,t,h),...normal,0,d/3,...color);
+      kerb.v(...P(d,T,H),...normal,.36,d/3,...color);
+      if(i)kerb.tri(k-6,k,k+1,k-6,k+1,k-5);
+    };
+    edge(10,.135,10,.251,[-.93,0,.367],grey);
+    edge(10,.251,10.96,.251,up,cap);
+    edge(10.96,.251,10.96,-.055,[.93,0,-.367],grey);
   }
   // Join both pavements behind the parked vehicles and wrap the bins.
   const uv0=[[0,0],[0,1],[1,1],[1,0]];
