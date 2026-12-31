@@ -122,6 +122,12 @@ for(const compact of [true,false])test('One walker crosses the dormitory portico
     ['cafeteria',341.05,[[347.88,46],[347.88,54.66]]]
   ]){
     const entry=entries[id],{x,z}=entry,y=threshold(entry,W.ground),dir=id==='boarding'?-1:1;
+    // Each position is within the old 25 m load radius but behind an
+    // unbroken wall. The room becomes visible on the garden approach.
+    const behind={theatre:[359,-135],boarding:[291,60],cafeteria:[359,24]}[id];
+    const name=names(id).slice(0,2).join(' · ');
+    south.update(...behind,0,0);
+    assert.equal(scene.getObjectByName(name),undefined,id+' deferred');
     assert.equal(openRooms[id],'south');
     near(doorFor(id).x,x,.001);near(doorFor(id).z,z);
     // Move between the outdoor start points. Reuse the same walker and
@@ -129,9 +135,15 @@ for(const compact of [true,false])test('One walker crosses the dormitory portico
     Object.assign(b,{x:start,z,h:dir*Math.PI/2,y,dx:0,dz:0});
     b.y=level();
     sync();
-    const group=scene.getObjectByName(names(id).slice(0,2).join(' · '));
+    const group=scene.getObjectByName(name);
     assert.ok(group,id+' mounted');
     near(group.position.y,y);
+    assert.ok(group.visible);
+    south.update(...behind,2,1);
+    south.restore();
+    assert.ok(!group.visible,id+' hidden from behind');
+    sync();
+    assert.ok(group.visible&&group===scene.getObjectByName(name),id+' reuses the room on return');
     loaded.push([group,group.children.flatMap(m=>m.material.map?[m.material.map]:[])]);
     const arrival=south.arrival(null,false,id);
     assert.equal(south.location(arrival).id,id);

@@ -42,8 +42,13 @@ export function southRooms(scene,ground,compact){
   function update(x,z,time,rain){
     for(const r of list){
       const dist=(x-r.x)**2+(z-r.z)**2;
+      if(!r.model&&dist>25**2)continue;
+      // The survey wall has a single opening, facing the garden or
+      // the Administration steps. From behind it the side streets see
+      // only masonry. Leave a metre around the jamb for the chase camera.
+      r.hidden=(x-r.d.x)*r.dir>1&&!inside(x,z);
       if(!r.model){
-        if(dist>25**2)continue;
+        if(r.hidden)continue;
         r.model=makeSchoolRoom(r.draw,compact,walkLevels(r.id));
         const g=r.group=new Group();
         g.name=r.place.labels.join(' · ');
@@ -55,7 +60,12 @@ export function southRooms(scene,ground,compact){
       if(dist>38**2){
         scene.remove(r.group);r.group.clear();r.model.dispose();
         r.group=r.model=null;
-      }else r.model.setSky(time,rain);
+      }else{
+        // Retain the existing unload radius so turning round the corner
+        // never rebuilds a room simply because it slipped out of sight.
+        r.group.visible=!r.hidden;
+        if(!r.hidden)r.model.setSky(time,rain);
+      }
     }
   }
   function level(x,z,feet){
@@ -128,7 +138,7 @@ export function southRooms(scene,ground,compact){
   function restore(){
     for(const m of hidden)m.visible=true;
     hidden.length=0;
-    for(const r of list)if(r.group)r.group.visible=true;
+    for(const r of list)if(r.group)r.group.visible=!r.hidden;
   }
   return {inside,pass,location,arrival,cover,update,branches,level,depth,layer:southLayer,enclosed,street,restore};
 }
