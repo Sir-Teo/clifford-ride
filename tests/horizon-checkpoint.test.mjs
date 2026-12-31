@@ -26,11 +26,19 @@ test('South checkpoint sits inside the estate, clear of both pavements and road 
       for(let i=0;i<p.count;i++)check(p.getX(i)+mat.elements[12],p.getZ(i)+mat.elements[14]);
       triangles+=p.count/3;
     }});
-  for(const {P,nv,ni} of Object.values(batches)){
+  for(const {P,nv,ni,I,N} of Object.values(batches)){
+    for(let j=0;j<ni;j+=3){
+      const [a,b,c]=I.subarray(j,j+3);
+      assert.ok(a<nv&&b<nv&&c<nv);
+      const delta=k=>[0,1,2].map(d=>P[k*3+d]-P[a*3+d]);
+      const [x,y,z]=delta(b),[u,v,w]=delta(c);
+      const [i,l,m]=N.subarray(a*4,a*4+3);
+      assert.ok((y*w-z*v)*i+(z*u-x*w)*l+(x*v-y*u)*m>0,[a,b,c].join());
+    }
     for(let j=0;j<nv;j++)check(P[3*j],P[3*j+2]);
     triangles+=ni/3;
   }
-  assert.ok(triangles<=640,triangles);
+  assert.ok(triangles<=588,triangles);
   assert.equal(stops,9);
 });
 
@@ -58,4 +66,38 @@ test('Only the surveyed road pair gets the booth and its four relocated plants',
   const moved=raw.items.map(checkpointTree).filter(Boolean);
   assert.equal(moved.length,4);
   for(const row of moved)assert.ok(D.items.some(t=>t.join()===row.join()),row.join());
+});
+
+test('the four canopy corners close and each gold diamond has a clear centre',()=>{
+  const angle=Math.atan2(32.3,73.1),c=Math.cos(angle),s=Math.sin(angle);
+  const noop=()=>{},faces=[],bars=[];
+  southCheckpoint({D,ground,lin,box:noop,solid:noop,put:noop,buf:m=>({
+    quad(a,b,e,f,n,uv,col){
+      const points=[a,b,e,f].map(([x,y,z])=>[(x-1384.9)*c-(z-450.1)*s,y,(x-1384.9)*s+(z-450.1)*c]);
+      if(m==='plain')faces.push(points);
+      else bars.push({points,col});
+    }
+  })});
+  assert.equal(faces.length,12);
+  for(let i=0;i<faces.length;i++){
+    const [a,b,e,f]=faces[i],next=faces[i-i%4+(i+1)%4];
+    assert.deepEqual(a,next[1]);
+    assert.deepEqual(f,next[2]);
+    assert.ok(e[1]>b[1]);
+    if(i>=4){
+      assert.deepEqual(a,faces[i-4][3]);
+      assert.deepEqual(b,faces[i-4][2]);
+    }
+  }
+  for(const [centre,d] of [[-7.69,9.18],[10.07,9.97]]){
+    const leaf=bars.filter(({points})=>Math.abs(points[0][2]-d)<.04);
+    const gold=leaf.filter(({col})=>col[0]===lin('#d3a04a')[0]);
+    assert.equal(gold.length,4);
+    const height=gold.flatMap(q=>q.points).reduce((h,p)=>h+p[1]/16,0);
+    for(const {points,col} of leaf){
+      if(col[0]!==lin('#302b30')[0])continue;
+      assert.ok([[0,centre],[1,height]].some(([i,v])=>
+        points.every(p=>p[i]<v-.25)||points.every(p=>p[i]>v+.25)));
+    }
+  }
 });

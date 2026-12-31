@@ -11,4 +11,12 @@ The booth sits 9.97 m along 242 and 7.29 m east of its centreline, just beyond t
 
 Check [the approach](../index.html#survey/1388.4/449.4/148/-4/68/2.24) or [the door](../index.html#survey/1390/449/141/1/45/2.16). Chromium and touch WebKit each covered 133.68 m past the garage, across both ways and along both pavements in 543 controller steps. Maximum height change was 0.115 m or less. Four existing plants moved.
 
-The booth and gate use 632 triangles, including 20 for the door and knob in the existing metal batch. Both approach views were checked in compact and full Chromium. The door leaves all nine collision shapes unchanged. Run `node --test tests/horizon-checkpoint.test.mjs` to check clearance, estate containment, door orientation, plant relocation and budget.
+The earlier booth and gate used 632 triangles, including 20 for the door and knob in the existing metal batch. Both approach views were checked in compact and full Chromium. The door leaves all nine collision shapes unchanged. Run `node --test tests/horizon-checkpoint.test.mjs` to check clearance, estate containment, door orientation, plant relocation and budget.
+
+## Grille, service window and roof
+
+The diagonal panorama resolves the [inset grille](https://mapsv0.bdimg.com/?qt=pdata&pos=4_2&z=5&sid=09004800121705021700182979B&from=PC) and [booth corner](https://mapsv0.bdimg.com/?qt=pdata&pos=3_2&z=5&sid=09004800121705021700182979B&from=PC). The large black bars form eight bays across and four high. Both centre bars stop at the gold diamond. The game repeats this on the opposite retracted leaf. Fine upright count, bar widths and diamond size are estimates. The small decoration inside the diamond is indistinct. The service window has a pale transom beside the door. The cap flares on both visible sides. Three short slopes approximate that curve around all four corners.
+
+The [pavement walk](../tests/horizon-checkpoint-walk.cjs) runs from station 5 to 26 m and back on each side of road 242. The geometry test checks the joints around the canopy, the empty centre of each grille and the direction of the faces. Each striped post uses a continuous black upright with two yellow sleeves. Together the checkpoint parts use 588 triangles and retain the same nine collision shapes.
+
+Five camera positions around the checkpoint compared with 62b191a4 saved 36–134 triangles in full Chromium and 32–56 in compact WebKit with no change in draw calls. Including the nearby garden changes, the eleven minified JavaScript bundles grew by a combined 162 bytes at gzip level 9.

@@ -42,7 +42,6 @@ export function southCheckpoint(W){
   cabin(-1,0,1.04,.065,1.04,.053,pale);
   cabin(0,-1.13,1.04,.071,1.04,.069,pale);
   cabin(0,0,2.65,2.21,.148,2.43,rim);
-  cabin(0,0,2.78,2.19,.304,3.08,pale);
   cabin(0,0,3.105,2.98,.127,3.17,pale);
   const b=buf('plain',...point(U,D)),tex=[[0,0],[1,0],[1,1],[0,1]];
   // From 241 the door is to the left of the service window. Keep the
@@ -57,16 +56,22 @@ export function southCheckpoint(W){
   panel(.42,1.205,.125,.646,.787,'#c3ced3');
   panel(.42,1.205,1.011,.646,.972,'#87a49f');
   cabin(.736,-1.224,.928,.07,.072,.071,iron,'metal');
-  for(const k of [-1,1]){
-    const p=(t,h)=>pos(U+t,D+k*1.55,y+h);
-    for(let j=-4;j<4;j++){
-      const h=t=>2.77+.336*(t/4)**2;
-      b.quad(p(j*.36,h(j)),p((j+1)*.36,h(j+1)),p((j+1)*.36,3.12),p(j*.36,3.12),
-        [s*k,0,c*k],tex,lin('#eee8d9'));
-    }
-    const q=(u,d,h)=>pos(U+k*u,D+d,y+h);
-    b.quad(q(1.093,-1.55,2.77),q(1.093,1.55,2.77),q(1.45,1.55,3.11),q(1.45,-1.55,3.11),
-      [k*c*.68,-.73,-k*s*.68],tex,lin(rim));
+  // Slim transom over the service pane, below the heavier sill bands.
+  panel(-.464,1.13,1.756,.868,.037,'#c2c9c5');
+  panel(-.464,1.13,1.116,.868,.05,'#d3d5ce');
+  // The diagonal panorama shows the hollow curve returning around
+  // the corner. Run each section to the next mitre, on all four sides.
+  const eaves=[[1.09,1.20,2.78],[1.25,1.36,2.832],[1.39,1.50,2.935],[1.48,1.58,3.105]];
+  const shade=lin('#ded6c5');
+  const corner=(i,j)=>{
+    const [w,l,h]=eaves[i];
+    return pos(U+(j===0||j===3?-w:w),D+(j<2?-l:l),y+h);
+  };
+  for(let i=1;i<eaves.length;i++)for(let j=0;j<4;j++){
+    const [w,l,h]=eaves[i],[prevW,prevL,H]=eaves[i-1],r=j%2?w-prevW:l-prevL;
+    const f=1/Math.hypot(r,h-H),a=angle-j*Math.PI/2,k=(j+1)%4;
+    b.quad(corner(i-1,k),corner(i-1,j),corner(i,j),corner(i,k),
+      [-Math.sin(a)*(h-H)*f,-r*f,-Math.cos(a)*(h-H)*f],tex,shade);
   }
 
   // Each retracted leaf has a square grid, finer uprights and a
@@ -82,16 +87,27 @@ export function southCheckpoint(W){
     function bar(a,h,t,H,w,depth,col=iron){
       const m=w*.5/Math.hypot(t-a,H-h),x=(h-H)*m,z=(t-a)*m;
       const p=(r,y,f)=>pos(r+f*x,d+depth,v+y+f*z);
-      leaf.quad(p(a,h,-1),p(t,H,-1),p(t,H,1),p(a,h,1),[-s,0,-c],tex,lin(col));
+      leaf.quad(p(a,h,1),p(t,H,1),p(t,H,-1),p(a,h,-1),[-s,0,-c],tex,lin(col));
     }
-    for(let j=0;j<=14;j++){
-      const a=lo+(hi-lo)*j/14;
-      bar(a,0,a,2.27,j%2?.016:.051,0);
+    // The heavier inset grille has eight by four bays. The two centre
+    // bars stop at the diamond opening. Fine uprights link the inset to the frame.
+    const step=(hi-lo)/10,left=u-4*step,right=u+4*step;
+    for(let j=-5;j<=5;j++){
+      const x=u+j*step;
+      if(j)bar(x,0,x,2.27,Math.abs(j)===5?.068:.017,0);
+      if(j&&Math.abs(j)<5)bar(x,.45,x,1.81,.065,-.012);
     }
-    for(let j=0;j<=4;j++)bar(lo,.299+j*.419,hi,.299+j*.419,.069,-.008);
     for(const h of [.032,2.25])bar(lo,h,hi,h,.066,-.008);
+    for(const dir of [-1,1]){
+      for(const k of [1,2]){
+        const h=1.13+dir*k*.34;
+        bar(left,h,right,h,.065,-.021);
+      }
+      bar(u,1.13+dir*.34,u,1.13+dir*.68,.065,-.012);
+      bar(u+dir*step,1.13,u+dir*4*step,1.13,.065,-.021);
+    }
     for(const dir of [-1,1])for(const t of [-1,1])
-      bar(u+.325*dir,1.13,u,1.13+.33*t,.046,-.033,'#d3a04a');
+      bar(u+step*dir,1.13,u,1.13+.34*t,.035,-.033,'#d3a04a');
   }
   // The low lime hedge and cut-back corners leave both pavements open.
   for(const [d,w] of [[6.93,1.42],[7.98,1.91]]){
@@ -104,6 +120,8 @@ export function southCheckpoint(W){
     const d=u<0?7.37:6.46,h=level(u,d);
     block(u,d,h-.091,.236,.227,.236,rim);
     stop(u,d,.236,.236);
-    for(let j=0;j<5;j++)block(u,d,h+.132+j*.152,.091,.152,.091,j%2?'#efb322':iron,'metal');
+    // Two reflective sleeves around one continuous black upright.
+    block(u,d,h+.132,.091,.76,.091,iron,'metal');
+    for(const j of [1,3])block(u,d,h+.132+j*.152,.099,.152,.099,'#efb322','metal');
   }
 }
