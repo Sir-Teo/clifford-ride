@@ -54,7 +54,7 @@ test('east additions fit the existing slab and advertised height, leaving other 
     if(!quads.length&&!boxes.length)untouched++;
   }
   assert.ok(untouched>16);
-  assert.ok(triangles<9000,triangles);
+  assert.ok(triangles<=7248,triangles);
 });
 
 test('stairs meet the existing hatch and the barrel lights clear its glazing bars',()=>{
@@ -77,12 +77,36 @@ test('stairs meet the existing hatch and the barrel lights clear its glazing bar
     for(const {p,n} of panels){
       assert.ok(n[1]>.84);
       for(const [u,y,v] of p){
-        near(Math.abs(u-x),1.404);
+        near(Math.abs(u-x),1.367);
         assert.ok(y>10.299&&Math.abs(v-z)<1.118);
       }
     }
   }
   assert.equal(lights,6);
+});
+
+test('both beveled rims join the curved glass to uniformly tinted ends and close at the curb',()=>{
+  for(const {site,quads} of roofs){
+    if(!quads.some(q=>q.m==='foyer'))continue;
+    const x=-site.width*.189,z=site.depth*.256;
+    const covers=(p,a)=>p.some(q=>q.every((v,i)=>Math.abs(v-a[i])<1e-6));
+    for(const s of [-1,1]){
+      const ends=quads.filter(q=>q.p.every(([u])=>Math.abs(u-x-s*1.404)<1e-6));
+      assert.equal(ends.length,8);
+      for(const {p,col,n} of ends){
+        assert.deepEqual(col,ends[0].col);
+        near(n[2],-s);
+        for(const [u,y,v] of p){
+          if(y<deck+.56){near(y,deck+.558);continue}
+          const join=[x+s*1.367,y+.038,v];
+          assert.ok(quads.some(q=>q.m==='foyer'&&covers(q.p,join)));
+          const rim=quads.filter(q=>q.n[1]>.5&&covers(q.p,join)&&covers(q.p,[u,y,v]));
+          assert.ok(rim.length);
+          if(Math.abs(v-z)>1.115)assert.ok(quads.some(q=>Math.abs(q.n[0])>.99&&covers(q.p,join)));
+        }
+      }
+    }
+  }
 });
 
 test('solar collectors face south and the two planted roofs have distinct foliage',()=>{

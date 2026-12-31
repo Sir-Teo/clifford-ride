@@ -1,0 +1,7 @@
+# 湖畔豪庭 curved rooflights
+
+[Look northwest at the rooflight beside the two tanks](../index.html?quality=full#survey/181.7/500.3/312/-18/47/12.5). The right edge of this [看房网 photograph](https://image4.kfangcdn.com/prod/garden/a9f3425181bf49eeb917f024a9cc0858.jpg-f800x600w) shows a low grey-blue arch with a pale border. The [view across the other row](https://image1.kfangcdn.com/prod/garden/f94cbb1135cc412cb852ae34434aaf2a.jpg-f800x600w) and the [flight notes for 01:16–01:20](hupan.md) help distinguish raised roof fittings from the lower garden terraces. The low photograph gives the clearest end profile. Its angle leaves the exact finish uncertain.
+
+The six barrel rooflights in full quality now use a continuous tinted end with a pale rim. The 37 mm bevel, 38 mm drop, folded sills and repetition across these roofs are estimates. Each sill meets the glazing and sits directly on the raised curb. Replacing two closed bars per light with these surfaces reduces [roof additions](../hupan-roofs.js) from 7,320 to 7,248 triangles. The compressed module grew by 160 bytes with gzip -9. Materials, maximum height, collision and compact geometry are unchanged.
+
+The [roof tests](../tests/hupan-roofs.test.mjs) check the joins on both ends, outward normals and clearance above the existing flat bars. Full Chromium and full and compact touch WebKit completed a 50 m return walk from the [garden crossing](../index.html#hupangap) to 豪景西路 with a maximum height change of 6.89 cm.

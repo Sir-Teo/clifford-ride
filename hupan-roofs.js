@@ -36,20 +36,28 @@ export function hupanRoof({quad,block,rng},site){
   // spring line clears all three flat glazing bars beneath the crown.
   if(vaults.includes(i)){
     const arc=(u,j,h=0)=>P(sx+u,.645+.383*(1-((j-4)/4)**2)+h,sz+(j-4)*.279);
+    const end=(s,j)=>arc(s*1.404,j,-.038);
     for(let j=0;j<8;j++){
-      quad('foyer',[arc(-1.404,j),arc(-1.404,j+1),arc(1.404,j+1),arc(1.404,j)],'#a4c9c7');
-      for(const u of [-1.404,0,1.404]){
-        sheet([arc(u-.031,j,.006),arc(u-.031,j+1,.006),
-          arc(u+.031,j+1,.006),arc(u+.031,j,.006)],pale);
-      }
+      const strip=(a,b,c,m='metal')=>quad(m,[a(j),a(j+1),b(j+1),b(j)],c);
+      strip(k=>arc(-1.367,k),k=>arc(1.367,k),'#a4c9c7','foyer');
+      strip(k=>arc(-.031,k,.006),k=>arc(.031,k,.006),pale);
+      // The outer strips fold down onto the tinted end panels.
+      strip(k=>end(-1,k),k=>arc(-1.367,k),pale);
+      strip(k=>arc(1.367,k),k=>end(1,k),pale);
     }
     for(const side of [-1,1]){
-      metal(sx,.558,sz+side*1.116,2.898,.116,.085,pale);
-      const u=side*1.404;
+      const bottom=k=>P(sx+side*1.404,.558,sz+(k-4)*.279);
       for(let j=0;j<8;j++){
-        const bottom=k=>P(sx+u,.555,sz+(k-4)*.279);
-        const face=[bottom(j),arc(u,j),arc(u,j+1),bottom(j+1)];
-        sheet(side>0?face:face.reverse(),j===3||j===4?'#aec3c2':pale);
+        const face=[bottom(j),end(side,j),end(side,j+1),bottom(j+1)];
+        sheet(side>0?face:face.reverse(),'#abc4c4');
+      }
+      // Fold the sill directly into the glazing, open against the curb.
+      const lip=u=>P(sx+u,.558,sz+side*1.116),j=4+side*4;
+      const sill=[lip(-1.367),lip(1.367),arc(1.367,j),arc(-1.367,j)];
+      sheet(side>0?sill:sill.reverse(),pale);
+      for(const s of [-1,1]){
+        const corner=[lip(s*1.367),lip(s*1.404),end(s,j),arc(s*1.367,j)];
+        sheet(s===side?corner:corner.reverse(),pale);
       }
     }
   }
