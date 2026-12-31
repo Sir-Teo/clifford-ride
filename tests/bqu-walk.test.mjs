@@ -36,7 +36,7 @@ test('six ends meet the numbered streets and keep A and B house entrances indepe
 });
 
 test('three lines traverse the clipped beds and both bin groups without touching a car or a wall',()=>{
-  assert.ok(panels.length*2+boxes.length*12<2070);
+  assert.ok(panels.length*2+boxes.length*12<=1880);
   assert.equal(trees.length,18);
   const cars=bquCars().filter(t=>Math.abs(t.x-692)<8);
   for(const s of [-.47,0,.47]){
@@ -57,8 +57,10 @@ test('three lines traverse the clipped beds and both bin groups without touching
 
 test('three bins flank the walk opposite the pitched cover on Seventeenth',()=>{
   const group=boxes.filter(([,x,,z])=>x>688&&x<698&&z> -10);
-  assert.equal(group.length,52);
-  assert.ok(panels.length*2+(boxes.length-group.length)*12<1350);
+  const panes=panels.filter(([m,p])=>m==='metal'&&p[0][0]>694&&p[0][2]>-10);
+  assert.equal(panes.length,12);
+  assert.ok(group.length*12+panes.length*2<=552);
+  assert.ok((panels.length-panes.length)*2+(boxes.length-group.length)*12<1350);
   const bins=group.filter(a=>a[4]===.59);
   assert.deepEqual(bins.map(a=>a[7]),['#215793','#31383c','#215793']);
   for(const [,x,,z,w,,d] of bins){
@@ -69,6 +71,20 @@ test('three bins flank the walk opposite the pitched cover on Seventeenth',()=>{
   assert.equal(roof.length,2);
   assert.ok(roof[0][10]>.4&&roof[0][10]===-roof[1][10]);
   assert.ok(roof[0][1]>694);
+});
+
+test('the two pulls at Seventeenth meet the closed metal doors on both brackets',()=>{
+  const leaf=boxes.find(([m,x,,z,w])=>m==='metal'&&x===695.81&&z===-8.23&&w===2.98);
+  const pulls=boxes.filter(([,x,,,w,h])=>x>695&&w===.027&&h===.353);
+  assert.equal(pulls.length,2);
+  for(const [,x,y,z,w,h,d] of pulls){
+    const mounts=boxes.filter(([,u,,,width])=>u===x&&width===.037);
+    assert.equal(mounts.length,2);
+    for(const [,,Y,Z,W,H,D] of mounts){
+      assert.ok(Y>y&&Y+H<y+h&&W>=w);
+      assert.ok(Z-D/2<leaf[3]+leaf[6]/2&&Z+D/2>z-d/2);
+    }
+  }
 });
 
 test('both Sixteenth lids tilt back from the rim, clear of the garden walk',()=>{

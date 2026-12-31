@@ -113,6 +113,6 @@ export function fulinPath({ground,buf,lin,walls,box}){
     for(const u of [-.21,.21])box('metal',x+u,y-.026,z-.19,.082,.16,.137,'#2c2d29');
     walls.push([x-.29,z,x+.29,z]);
   }
-  seventeenthEnd({ground,box,walls});
+  seventeenthEnd({ground,box,walls,buf,lin});
   return plants;
 }

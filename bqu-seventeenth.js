@@ -1,6 +1,6 @@
 // Facing north on Seventeenth, the three wheelie bins stand to the left
 // of the walk. The private metal doors on the right stay closed.
-export function seventeenthEnd({ground,box,walls}){
+export function seventeenthEnd({ground,box,walls,buf,lin}){
   const blue='#215793',ink='#31383c',steel='#aca69a',frame='#594f3d';
   for(const [i,col] of [blue,ink,blue].entries()){
     const x=688.47+i*.723,z=-7.28-.026*i,g=ground(x,z);
@@ -18,15 +18,21 @@ export function seventeenthEnd({ground,box,walls}){
   panel(0,-.087,.194,3.09,.159,2.149,'#a67861','kerb');
   panel(0,.058,0,2*half,2.14,.101,steel);
   walls.push([x-half,z,x+half,z]);
+  // The exposed steel between the twelve reflective panels forms the
+  // grid. The lower panels pick up the warm colour of the tiled step.
+  const metal=buf('metal',x,z),tones=['#ad8372','#919394','#b4bdc1'].map(c=>lin(c));
   for(const side of [-1,1]){
-    const u=side*.75;
     panel(side*half,-.103,0,.195,2.754,.304,'#d7d1bf','plain');
-    panel(u,.25,.063,1.187,1.72,.028,'#969fa0');
-    panel(u,.251,.087,.043,1.724,.044,steel);
-    for(let i=0;i<4;i++)panel(u,.245+i*.561,.087,1.216,.046,.044,steel);
-    panel(side*.175,.856,.122,.037,.353,.053,frame);
+    for(const u of [.49,1.069])for(let i=0;i<3;i++){
+      const p=(a,b)=>[x+side*u+a,y+.285+i*.561+b,z+.055];
+      metal.quad(p(-.269,0),p(.269,0),p(.269,.515),p(-.269,.515),
+        [0,0,1],[[0,0],[1,0],[1,1],[0,1]],tones[i],undefined,[.71,.89,1,.94]);
+    }
+    // Each pull stands off the centre stile on two short brackets.
+    panel(side*.175,.856,.122,.027,.353,.032,steel);
+    for(const h of [.883,1.152])panel(side*.175,h,.083,.037,.03,.078,frame);
   }
-  panel(0,.064,.083,.028,2.124,.018,frame);
+  panel(0,.064,.053,.015,2.124,.018,frame);
   // Two sloping light panels sit on top of brown triangular steel frames.
   const rise=.686,span=1.595,len=Math.hypot(span,rise),tilt=Math.atan2(rise,span);
   for(const s of [-1,1]){
