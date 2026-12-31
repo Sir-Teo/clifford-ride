@@ -10,7 +10,8 @@ import {photoNames,gardenNames,northViews,lakeViews,landmarkLook} from '../photo
 
 W.setData(data);
 function draw(compact){
-  const site={compact,ground:W.ground,rng:W.rng,items:[],walls:[],posts:[],beams:[],
+  const rim=new W.Buf();
+  const site={compact,rim,buf:()=>rim,lin:W.lin,ground:W.ground,rng:W.rng,items:[],walls:[],posts:[],beams:[],
     V:(...v)=>new Vector3(...v),cyl(){},
     solid(x,z){site.posts.push([x,z])},
     beam(m,a,b,w,h){
@@ -22,7 +23,7 @@ function draw(compact){
 }
 
 test('the level ring has seven diagonal strips, an unbroken rim and an outer hedge',()=>{
-  const {walls,items,beams,posts}=draw(true);
+  const {walls,items,beams,posts,rim:{P,nv}}=draw(true);
   assert.equal(walls.length,49);
   for(let i=0;i<48;i++){
     const [x,z,X,Z]=walls[i];
@@ -32,12 +33,18 @@ test('the level ring has seven diagonal strips, an unbroken rim and an outer hed
     assert.ok(!sandCourt(x,z));
   }
   const bands=new Set();
-  const top=beams[1].a.y;
-  for(let i=0;i<48;i++){
-    assert.equal(beams[2*i+1].a.y,top);
-    assert.ok(top>W.ground(walls[i][0],walls[i][1]));
+  const top=W.ground(261.28,837.42)+.75;
+  let rim=0;
+  for(let i=0;i<nv;i++){
+    const [x,y,z]=P.subarray(3*i,3*i+3);
+    if(Math.abs(Math.hypot(x-261.28,z-837.42)-8.91)<.001){
+      assert.ok(Math.abs(y-top-.04)<.00001);
+      assert.ok(top>W.ground(x,z));
+      rim++;
+    }
   }
-  for(const {a,b} of beams.slice(96,103)){
+  assert.equal(rim,48*4);
+  for(const {a,b} of beams.slice(0,7)){
     for(const {x,y,z} of [a,b]){
       assert.ok(Math.hypot(x-261.28,z-837.42)<8.74);
       assert.ok(y>top);
@@ -92,5 +99,24 @@ test('all model views have distinct links, an eye above the shore or water and a
     const y=W.ground(x,z)+focus+Math.sin(p)*d;
     assert.ok(y>W.ground(X,Z)+1.1&&(!W.inWater(X,Z)||y>19.41),id);
     assert.ok(fov>=35&&fov<=70);
+  }
+});
+
+test('the round garden has a continuous top, lip and fascia down to the buried edge',()=>{
+  for(const compact of [true,false]){
+    const {P,I,N,ni}=draw(compact).rim,edges=new Map();
+    assert.equal(ni/3,624);
+    for(let i=0;i<ni;i+=3){
+      const points=Array.from(I.subarray(i,i+3),j=>new Vector3().fromArray(P,j*3));
+      const [a,b,c]=points;
+      const normal=b.clone().sub(a).cross(c.clone().sub(a)).normalize();
+      assert.ok(normal.dot(new Vector3().fromArray(N,I[i]*4))>126);
+      for(let j=0;j<3;j++){
+        const p=points[j],q=points[(j+1)%3],x=p.toArray().join(),y=q.toArray().join();
+        if(!edges.delete(y+'/'+x))edges.set(x+'/'+y,p);
+      }
+    }
+    assert.equal(edges.size,48);
+    for(const {x,y,z} of edges.values())assert.ok(y<W.ground(x,z));
   }
 });

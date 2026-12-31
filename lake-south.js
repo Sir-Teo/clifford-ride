@@ -13,22 +13,34 @@ export function southClearing(x,z,pad=0){
     (x>333.95-pad&&x<=340&&z>830-pad&&z<841+pad);
 }
 
-function garden({beam,ground,walls,V,items,cyl,solid,rng}){
+function garden({beam,ground,walls,V,items,cyl,solid,rng,buf,lin}){
   const rand=rng(9383),top=ground(cx,cz)+.75;
-  // A dark, level fascia. The ground falls on the west side, exposing
-  // more of the vertical face there. Preserve the original footprint.
-  const circle=(i,y)=>{
-    const a=i*Math.PI/24;
-    return V(cx+radius*Math.cos(a),y,cz+radius*Math.sin(a));
-  };
+  // One mitred rim around the pale surface. The narrow dark return is
+  // visible against the far edge in the May 2017 view from 环湖西路.
+  const mesh=buf('plain',cx,cz),up=[0,1,0],fill=lin('#b9a18f');
+  const surface=top-.021,centre=mesh.v(cx,surface,cz,...up,0,0,...fill);
+  const ring=Array.from({length:48},(_,i)=>{
+    const a=i*Math.PI/24,u=Math.cos(a),v=Math.sin(a);
+    const x=cx+radius*u,z=cz+radius*v;
+    const p=(r,y)=>[x+u*r,y,z+v*r];
+    const foot=ground(x,z)-.09,end=p(-.17,surface);
+    mesh.v(...end,...up,u*3,v*3,...fill);
+    return {x,z,row:[p(.14,foot),p(.14,top-.04),p(.17,top+.04),
+      p(-.1,top+.04),p(-.1,top+.092),p(-.17,top+.092),end]};
+  });
+  const shades=['#333336','#71635c','#c4ac98','#62554f','#766860','#524947'].map(lin);
   for(let i=0;i<48;i++){
-    const A=circle(i,top),B=circle(i+1,top);
-    const h=top-Math.min(ground(A.x,A.z),ground(B.x,B.z))+.09;
-    beam('plain',circle(i,top-h/2),circle(i+1,top-h/2),.29,h,i%3?'#3c3939':'#45403f');
-    beam('plain',A,B,.34,.079,'#84746c');
-    walls.push([A.x,A.z,B.x,B.z]);
+    const j=(i+1)%48,{x,z,row:a}=ring[i],{x:X,z:Z,row:b}=ring[j];
+    walls.push([x,z,X,Z]);
+    mesh.tri(centre,centre+j+1,centre+i+1);
+    const dx=X-x,dz=Z-z,len=Math.hypot(dx,dz),out=[dz/len,0,-dx/len];
+    for(let m=0;m<6;m++){
+      const points=[a[m],a[m+1],b[m+1],b[m]];
+      const n=m===2||m===4?up:m===5?[-out[0],0,-out[2]]:
+        m===1?[out[0]*.937,-.351,out[2]*.937]:out;
+      mesh.quad(...points,n,points.map(([u,y,v])=>[(u+v)/3,(u-v+y)/3]),shades[m]);
+    }
   }
-  cyl('plain',cx,top-.24,cz,radius,.219,'#b9a18f',48);
   // The diagonal lines are visible from above. Their profile is an estimate.
   for(let j=-3;j<=3;j++){
     const u=j*1.86,len=Math.sqrt((radius-.26)**2-u*u);
