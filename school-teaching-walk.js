@@ -183,18 +183,27 @@ export function teachingWalk(S,ground,compact,layer){
     if(branch.visible(view,x-X,z-Z,space.group)||!view.intersectsBox(opening))return true;
     return depth>10.68&&Math.abs(x-X)*10.2>.77*depth+1.08*(depth-10.2);
   }
-  // Look south through the silver doors. The classroom and reading hall
-  // live on their own layer. Only the street needs this narrower frustum.
+  // The two entrances look in opposite directions. Only the street
+  // needs the narrower view through the open doors.
   const outside=new Frustum(),axes=new Matrix4(),hidden=[];
   function street({x,y:h,z}){
-    const distance=front-z;
-    if(high||distance<1)return;
-    axes.set(-1,0,0,x, 0,1,0,-h, 0,0,-1,z, 0,0,0,1);
-    const u=x-X;
-    matrix.makePerspective(u-1.03,u+1.03,base+2.61-h,base-.06-h,distance,2300);
+    const distance=(front-z)*sign,u=(x-X)*sign;
+    if(distance<(high?2.5:1))return;
+    let far=2300;
+    if(high){
+      // The International facade spans x=274..334.6, 43 m north.
+      // Keep its entire rear court. Leave the view unrestricted by
+      // the threshold, on the stairs or when a corner or roof is visible.
+      const scale=43/distance,centre=X+u*scale,radius=1.03*(1+scale);
+      if(distance>4.9||Math.abs(u)>2.34||h<=base||h>base+3.12||
+        centre-radius<275||centre+radius>333||2.61+(base+2.61-h)*scale>16)return;
+      far=distance+95;
+    }
+    axes.set(-sign,0,0,x*sign, 0,1,0,-h, 0,0,-sign,z*sign, 0,0,0,1);
+    matrix.makePerspective(u-1.03,u+1.03,base+2.61-h,base-.06-h,distance,far);
     outside.setFromProjectionMatrix(matrix.multiply(axes));
     for(const m of S.children){
-      if(!m.visible||!m.isMesh||m.isInstancedMesh||!m.frustumCulled||m.layers.isEnabled(layer))continue;
+      if(high&&m.castShadow||!m.visible||!m.isMesh||m.isInstancedMesh||!m.frustumCulled||m.layers.isEnabled(layer))continue;
       if(!outside.intersectsObject(m)){hidden.push(m);m.visible=false}
     }
     return outside;

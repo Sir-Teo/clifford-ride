@@ -377,6 +377,17 @@ for(const compact of [true,false])test('Secondary connects the two stair runs, c
   const camera=new PerspectiveCamera(60,16/9,.08,500);
   camera.position.set(highX,base+1.6,highZ+2.5);
   assert.equal(hall.enclosed(camera),false,'look out at the plaza');
+  const street=(u,h,d)=>hall.street(new Vector3(highX+u,base+h,highZ+d));
+  const visible=street(.6,1.57,3.7);
+  for(const u of [-1.01,1.01])for(const h of [0,2.41]){
+    assert.ok(visible.containsPoint(new Vector3(highX+u,base+h,highZ-.001)),'clear jamb');
+  }
+  assert.ok(visible.containsPoint(new Vector3(304.5,34,-350.4)),'opposite court');
+  assert.ok(!visible.containsPoint(new Vector3(304.5,34,-488)),'behind the school');
+  hall.restore();
+  for(const args of [[0,1.57,1.5],[0,1.57,2.6],[1.75,1.57,3.5],[0,5.2,4],[-3,2,4],[0,2,5.2]]){
+    assert.equal(street(...args),undefined,'unrestricted near steps, roof or corners');
+  }
   camera.rotation.y=Math.PI;
   assert.equal(hall.enclosed(camera),true,'face the divider');
   camera.rotation.y=0;

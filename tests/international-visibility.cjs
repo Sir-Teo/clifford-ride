@@ -1,4 +1,4 @@
-// Compare the International Building doorway with an unrestricted estate pass.
+// Compare the International or Secondary (SECONDARY=1) doorway with an unrestricted estate pass.
 // Run against the local source server, then repeat with WEBKIT=1.
 const {chromium,webkit}=require('playwright');
 const assert=require('node:assert/strict');
@@ -8,7 +8,8 @@ async function run(){
   assert(['127.0.0.1','localhost','[::1]'].includes(url.hostname));
   const phone=!!process.env.WEBKIT,quality=phone?'compact':'full';
   url.searchParams.set('quality',quality);
-  url.hash='school/well';
+  const high=!!process.env.SECONDARY;
+  url.hash=high?'school/secondary':'school/well';
   const browser=await (phone?webkit:chromium).launch(phone?{}:{
     executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader','--ignore-gpu-blocklist']
   });
@@ -25,7 +26,8 @@ async function run(){
     });
     await p.route('**/app.js',async route=>{
       const res=await route.fetch(),source=await res.text();
-      const body=source.replace('=door.wing.street(cam.position);','=window.unrestricted?null:door.wing.street(cam.position);');
+      const target=high?'=section.street?.':'=door.wing.street(';
+      const body=source.replace(target,'=window.unrestricted?null:'+target.slice(1));
       assert.notEqual(body,source);
       await route.fulfill({response:res,body});
     });
@@ -33,13 +35,16 @@ async function run(){
     await p.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:120000});
     assert.equal(await p.evaluate(()=>ride.quality),quality);
     // The offset 0.6 m east catches the opening in the opposite facade.
-    const cases=[[0,4],[0,4.68],[0,2.6],[.6,3.7],[-.65,4],[-2,3],[0,1.5],[4.5,3],[0,4,2]];
-    for(const [offset,depth,time=0] of cases){
-      const stats=await p.evaluate(([offset,depth,time])=>{
+    const cases=high?[[0,4],[0,4.68],[0,2.6,0,false],[.6,3.7],[-.65,4],[-2,3,0,false],[0,1.5],[1.75,3.5,0,false],[0,4,2]]:
+      [[0,4],[0,4.68],[0,2.6],[.6,3.7],[-.65,4],[-2,3],[0,1.5],[4.5,3],[0,4,2]];
+    for(const [offset,depth,time=0,crop=depth>=2.5] of cases){
+      const stats=await p.evaluate(([offset,depth,time,high])=>{
         if(time){ride.setTime(time);ride.tick(.05)}
         const {cam,R,PO,player}=ride;
-        cam.position.set(304.5+offset,player.y+1.57,-327-depth);
-        cam.lookAt(304.5,player.y+1.38,-327);
+        const [x,z,sign]=high?[306.75,-284,1]:[304.5,-327,-1];
+        const floor=high?33.045:player.y;
+        cam.position.set(x+offset,floor+1.57,z+sign*depth);
+        cam.lookAt(x,floor+1.38,z);
         const gl=R.getContext(),w=gl.drawingBufferWidth,h=gl.drawingBufferHeight;
         const render=PO.render,mask=cam.layers.mask;
         function frame(full){
@@ -66,14 +71,14 @@ async function run(){
         }
         return {offset,depth,time,base:a.triangles,actual:b.triangles,calls:[a.calls,b.calls],
           cropped:b.cropped,changed,max,gl:gl.getError()};
-      },[offset,depth,time]);
+      },[offset,depth,time,high]);
       console.log(quality,JSON.stringify(stats));
       assert.equal(stats.gl,0);
-      assert.equal(stats.cropped,depth>=2.5);
+      assert.equal(stats.cropped,crop);
       assert.equal(stats.changed,0,'doorway view differs from the full estate');
-      if(depth>=2.5&&Math.abs(offset)<1){
-        assert.ok(stats.actual<stats.base*.72,'excess triangles outside the lobby');
-        assert.ok(stats.calls[1]<stats.calls[0]*.85,'excess batches outside the lobby');
+      if(crop&&Math.abs(offset)<1){
+        assert.ok(stats.actual<stats.base*(high?.86:.72),'excess triangles outside the lobby');
+        assert.ok(stats.calls[1]<stats.calls[0]*(high?.7:.85),'excess batches outside the lobby');
       }
       if(process.env.SHOTS)await p.screenshot({path:process.env.SHOTS+'/'+quality+offset+'-'+depth+'-'+time+'.jpg'});
     }

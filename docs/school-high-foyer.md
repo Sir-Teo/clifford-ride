@@ -26,3 +26,9 @@ The film does not establish that these scenes share a hallway. The [model](../sc
 ## Checks
 
 The [stair model](../secondary-stair.js) shares the exterior coordinates with the [corridor](../school-teaching-walk.js). The corridor and classroom load at the threshold. The landing hides the exterior behind the central wall. The [entry tests](../tests/school-entries.test.mjs) compare the height underfoot with all 22 tread surfaces, check both directions and verify all four side-room returns. The [browser walk](../tests/campus-walk.cjs) starts at booth 28, crosses at Gate 5, visits 105, crosses the square, climbs to the gallery, visits all five rooms and comes back down.
+
+## Looking north across the square
+
+The open pair of doors frames the International Building. From the lower lobby the game uses the two jambs, sill and lintel to limit the outdoor geometry it draws. The 43 m separation and the bounds of the opposite facade come from the game map. The 16 m roof guard and 95 m viewing distance beyond the doors are rendering margins. The game keeps the full view near the sill and whenever a sight line might clear the roof or a corner. Objects that cast shadows stay available to the shadow pass.
+
+Run the [doorway comparison](../tests/international-visibility.cjs) with `SECONDARY=1` and repeat with `WEBKIT=1`. It checks nine views including a night view and turns to either side. At 4 m inside the lobby, facing straight out in daylight, desktop Chromium drew 306 batches instead of 535 and compact WebKit drew 84 instead of 167. The comparison reads back every colour channel against the unrestricted scene. No extra textures or models are needed.
