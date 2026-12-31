@@ -13,6 +13,20 @@ export function firstDetails(W){
   const at=(u,y,d)=>pt(mid+u,y,d);
   const ink='#3d3631';
   const bar=(A,B,t,c=ink)=>beam('metal',V(...at(...A)),V(...at(...B)),t,t,c);
+  // The door grilles above the main steps have rings crossing the
+  // eight spokes of horizon-west's transoms. Leave the side panel angular.
+  const ring=W.buf('metal',...p[9]);
+  for(const s of [-1,1]){
+    const start=ring.nv;
+    for(let i=0;i<20;i++){
+      const t=i*Math.PI/10,j=start+2*i;
+      for(const r of [.502,.539])
+        ring.v(...at(1.883*s+r*Math.cos(t),.327+3.386+r*Math.sin(t),.147),
+          -b,0,a,0,0,.038,.031,.022);
+      if(i)ring.tri(j-2,j-1,j+1,j-2,j+1,j);
+    }
+    ring.tri(start+38,start+39,start+1,start+38,start+1,start);
+  }
   // Closed lattice above the south landing with a nested tilted square.
   const pin=(x,y)=>[8.685+x,2.106+y,-2.383];
   for(const s of [-1,1]){
@@ -28,7 +42,12 @@ export function firstDetails(W){
     for(const u of [-1.299,0,1.299])bar(rail(u,0),rail(u,1.039),.041);
     for(const i of [-.653,.653])for(const s of [-1,1]){
       const arc=k=>rail(i+(k-4)*.161,.571+s*.364*Math.sin(k*Math.PI/4));
-      for(let k=0;k<8;k++)bar(arc(k),arc(k+1),.018);
+      // Points 3, 4 and 5 lie on the same diagonal through the crossing.
+      for(let k=0;k<8;){
+        const next=k===3?5:k+1;
+        bar(arc(k),arc(next),.018);
+        k=next;
+      }
     }
   }
   // Small boxed bed beside the scooters inside the north arcade.
