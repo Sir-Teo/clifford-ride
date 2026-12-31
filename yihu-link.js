@@ -1,12 +1,13 @@
 // Private two-way drive between the low brick crossing and booth 56.
 // See docs/yihu-link.md for the two Baidu camera passes.
+import {driveFittings} from './yihu-posts.js';
 import {yihuGarage} from './yihu-garage.js';
 import {drive,gardenWalk,gardenLength,lower,upper,driveLots,upperLots,driveEdge,kiosk,fork,apron,mouth} from './yihu-link-plan.js';
 import {digit} from './yihu-one-garden.js';
 import {globe,schoolSign} from './lakeside-verge.js';
 
 const up=[0,1,0],chalk=[.749,.733,.708],slab=[.403,.383,.358],maroon=[.945,.937,.912];
-const dark='#272628',cream='#ede6d7',mustard='#e8b134',uv=[[0,0],[1,0],[1,1],[0,1]];
+const dark='#272628',cream='#ede6d7',uv=[[0,0],[1,0],[1,1],[0,1]];
 const lerp=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
 
 function pavement({ground,buf},compact){
@@ -160,7 +161,7 @@ function booth(W){
 }
 
 function roadKit(W,items,compact){
-  const {ground,box,beam,cyl,solid,V,sign}=W;
+  const {ground,box,cyl,solid,sign}=W;
   // The two red-rimmed mirrors face opposite approaches to the blind turns.
   function pole(x,z,h,c=dark){
     const y=ground(x,z);
@@ -216,35 +217,7 @@ function roadKit(W,items,compact){
   const [X,Z]=upper.point(140.168,-3.438),Y=pole(X,Z,2.22);
   disc(X,Z,Y+2.335,.528,.372,[.608,.028,.017],[.336,.349,.344]);
   box('plain',X+.053,Y+2.275,Z+.091,.558,.118,.026,'#f2eddf',.528);
-  const posts=(frame,stations,d,rope=true)=>{
-    let prev;
-    for(const s of stations){
-      const [x,z]=frame.point(s,d),y=ground(x,z);
-      cyl('metal',x,y+.061,z,.137,.141,dark,8);
-      for(let i=0;i<5;i++)cyl('metal',x,y+.2+i*.103,z,.052,.104,i%2?dark:mustard,9);
-      solid(x,z,.173,.173);
-      if(prev&&rope){
-        const [X,Y,Z]=prev,p=t=>V(x+(X-x)*t,y+(Y-y)*t+.635-.436*t*(1-t),z+(Z-z)*t);
-        for(let j=0;j<7;j++)beam('plain',p(j/7),p((j+1)/7),.016,.016,j%3?'#eee4d2':'#ba452a');
-        W.walls.push([X,Z,x,z]);
-      }
-      prev=[x,y,z];
-    }
-  };
-  posts(drive,[29.93,33.773,37.6,41.8],3.25);
-  posts(drive,[51.213,54.53],3.397);
-  posts(drive,[65.09,67.611],3.627);
-  posts(drive,[29.16,31.932,34.231],-3.276);
-  posts(drive,[10.34,13.36],-3.785);
-  posts(upper,[137.58,139.097],-3.19,false);
-  // The bollards give cyclists access to the path beside the white van.
-  for(let k=0;k<5;k++){
-    const [x,z]=drive.point(43.475,-4.127-1.28*k);pole(x,z,.862,'#a3a298');
-  }
-  const [H,J]=drive.point(34.045,4.624),h=ground(H,J);
-  cyl('metal',H,h,J,.156,.693,'#af2e1c',8);
-  cyl('metal',H,h+.668,J,.231,.095,'#d84023',9);
-  box('metal',H,h+.427,J,.547,.139,.155,'#a82814');solid(H,J,.421,.344);
+  driveFittings(W);
   const [A,B]=upper.point(124.07,3.598),g=ground(A,B);
   cyl('metal',A,g+.061,B,.287,.792,'#b5a479',12);
   cyl('metal',A,g+.844,B,.249,.014,dark,12);
