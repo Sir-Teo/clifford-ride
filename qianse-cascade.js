@@ -131,7 +131,7 @@ function rocks({buf,rng,lin}){
 }
 
 function rockery(W){
-  const {box,walls,solid,cyl,beam,V}=W;
+  const {box,walls,solid,beam,V}=W;
   const stone=rocks(W);
   const block=(x,X,z,Z,h,c)=>box('plain',(x+X)/2,y-.81,(z+Z)/2,X-x,h+.81,Z-z,c);
   block(112.6,foot,-16.9,-6.47,.032,'#738672');
@@ -192,14 +192,43 @@ function rockery(W){
   solid(X,Z,.95,4.45);
   const posts=[[113,-16.9],[112.86,-15.3],[112.77,-13.59],[112.73,-11.83],
     [112.77,-10.19],[113,-8.67],[113.71,-7.51]];
+  // The chain enters the dark band below the short, flat-topped cap.
+  // Each band meets the next on one ring. Only the crown needs a lid.
+  const tan=W.lin('#c39868'),cap=W.lin('#d5b685'),dark=W.lin('#594733');
   for(const [i,[x,z]] of posts.entries()){
-    cyl('plain',x,y+.024,z,.117,.352,'#c39868',10,.092);
-    cyl('metal',x,y+.325,z,.103,.043,'#5b4937',10);
-    cyl('plain',x,y+.368,z,.11,.053,'#d5b685',10,.064);
+    const stone=W.details?.batch('plain',x,z,W.Buf)??W.buf('plain',x,z);
+    const metal=W.details?.batch('metal',x,z,W.Buf,false)??W.buf('metal',x,z);
+    let r=.117,h=.024;
+    function band(q,R,H,c){
+      const start=q.nv,slope=(r-R)/(H-h),k=1/Math.hypot(1,slope);
+      for(let j=0;j<8;j++){
+        const X=Math.cos(j*Math.PI/4),Z=Math.sin(j*Math.PI/4);
+        const a=start+2*j,b=start+2*((j+1)%8);
+        q.v(x+r*X,y+h,z+r*Z,k*X,k*slope,k*Z,0,0,...c);
+        q.v(x+R*X,y+H,z+R*Z,k*X,k*slope,k*Z,0,1,...c);
+        q.tri(a,a+1,b+1,a,b+1,b);
+      }
+      r=R;h=H;
+    }
+    band(stone,.104,.072,tan);
+    band(stone,.098,.29,tan);
+    band(metal,.103,.33,dark);
+    band(stone,.101,.397,cap);
+    band(stone,.079,.421,cap);
+    const start=stone.nv;
+    for(let j=0;j<8;j++){
+      const a=j*Math.PI/4;
+      stone.v(x+r*Math.cos(a),y+h,z+r*Math.sin(a),0,1,0,0,0,...cap);
+      if(j>=2)stone.tri(start,start+j,start+j-1);
+    }
     if(!i)continue;
-    const [u,v]=posts[i-1];
-    const p=t=>V(u+t*(x-u),y+.324-.49*t*(1-t),v+t*(z-v));
-    for(let j=0;j<6;j++)beam('metal',p(j/6),p((j+1)/6),.018,.017,'#9b896c');
+    const [u,v]=posts[i-1],length=Math.hypot(x-u,z-v);
+    // Measure sag across the exposed span, burying both tips in the bands.
+    const p=j=>{
+      const t=j/6,f=t+.09*(1-2*t)/length;
+      return V(u+f*(x-u),y+.31-.30*(length-.18)*t*(1-t),v+f*(z-v));
+    };
+    for(let j=0;j<6;j++)beam('metal',p(j),p(j+1),.018,.017,'#846a4e');
     walls.push([u,v,x,z]);
   }
   walls.push([113,-16.9,top,-16.9],[113.71,-7.51,foot,-6.47]);

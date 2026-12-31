@@ -27,3 +27,9 @@ The upper level sits 4.2 m above the central path in the game. The 24 steps, eig
 [Look down from the pavement](../index.html#survey/105.13/-12.49/90/-18/81/1.72). The [centre panorama](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705030937492379B&from=PC) shows two square outlines with paving continuing through the centres. One lies near the car and one near the chain. The [north angle](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705030937506329B&from=PC) and [opposite wall end](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030937492379B&from=PC) show narrow pale strips running down the tile. Their function, spacing and sizes remain uncertain. The model follows the sloped paving with eight flat strips and leaves the crossing width unchanged.
 
 The [walk check](../tests/qianse-cascade-walk.cjs) starts on the pavement, passes the first outline and crosses the second, turns towards the stair, passes behind the panel and retraces the route to the street.
+
+## Chain beside the basin
+
+[Look along the chain](../index.html#survey/111.97/-10.62/66/-21/60/1.42). The [left](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705030937492379B&from=PC) and [right](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030937492379B&from=PC) panels of the 3 May panorama show a dark band below a short pale cap. The chain dips between the bands. The cap bevel, 31 cm attachment height and sag of 7.5% of the exposed span are estimates. The six spans have the same collision lines as before.
+
+Each post uses eight sides and one flat lid. Removing the internal caps reduces the seven posts from 840 to 602 triangles. The close view uses the existing stone and metal batches. The source grew by 441 gzip bytes. The [walk](../tests/qianse-cascade-walk.cjs) covered 76.68 m including both directions on the stair in desktop Chromium and touch WebKit.

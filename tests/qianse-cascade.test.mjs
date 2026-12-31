@@ -9,9 +9,10 @@ import {cascadeFloor,cascadeGarden,cascadeVerge} from '../qianse-cascade.js';
 
 W.setData(data);W.prepRoads();
 const estate=W.pts(W.D.estate[0]),{nearRoad}=roadIndex(W.roads);
-const walls=[],boxes=[],beams=[],posts=[],cells={},noop=()=>{};
+const walls=[],boxes=[],beams=[],trim={},cells={},noop=()=>{};
 const site={...W,walls,box:(...b)=>boxes.push(b),V:(...p)=>p,beam:(...b)=>beams.push(b),
-  buf:m=>cells[m]??=new W.Buf(),cyl:(...c)=>posts.push(c),solid(x,z,w,d){
+  buf:m=>cells[m]??=new W.Buf(),cyl:noop,
+  details:{batch:(m,x,z,B,uv)=>trim[m]??=new B(uv)},solid(x,z,w,d){
     const u=x-w/2,v=x+w/2,a=z-d/2,b=z+d/2;
     walls.push([u,a,v,a],[v,a,v,b],[v,b,u,b],[u,b,u,a]);
   }};
@@ -97,8 +98,6 @@ test('fine paving follows the wheel surface, and trees, chain posts and screen l
       for(const t of plants)if(!t.k)assert.ok(Math.hypot(u-t.x,v-t.z)>.98);
     }
   }
-  assert.equal(posts.filter(([m,,,,r])=>m==='plain'&&r===.117).length,7);
-  assert.equal(beams.filter(([m,,,w])=>m==='metal'&&w===.018).length,36);
   assert.equal(boxes.filter(([m])=>m==='foyer').length,1);
   for(const q of Object.values(cells))assert.ok(q.P.every(Number.isFinite)&&q.nv>0);
 });
@@ -117,5 +116,35 @@ test('both paving outlines follow the entrance slope without a raised collision 
       count++;
     }
     assert.equal(count,16);
+  }
+});
+
+test('the six hanging chains enter the seven metal collars and clear the basin',()=>{
+  const chain=beams.filter(([m,,,w])=>m==='metal'&&w===.018);
+  assert.equal(chain.length,36);
+  const {plain,metal}=trim;
+  assert.equal((plain.ni+metal.ni)/3,7*86);
+  assert.equal(metal.nv,7*16);
+  const centres=[];
+  for(let i=0;i<7;i++){
+    const x=(metal.P[48*i]+metal.P[48*i+24])/2,z=metal.P[48*i+2];
+    centres.push([x,z]);
+    for(let j=0;j<16;j++)close(metal.P[48*i+3*j+1],26.64+(j%2?.33:.29));
+    const base=plain.P.slice(i*216,i*216+3);
+    close(base[0]-x,.117);
+    assert.ok(base[1]<26.672,'foot enters basin');
+  }
+  for(let i=0;i<6;i++){
+    const span=chain.slice(i*6,i*6+6);
+    const [x,z]=centres[i],[u,v]=centres[i+1];
+    const wall=rockWalls.find(([a,b])=>Math.hypot(x-a,z-b)<.0001);
+    close(wall[2],u);close(wall[3],v);
+    for(const [p,a,b] of [[span[0][1],x,z],[span[5][2],u,v]]){
+      close(p[1],26.95);
+      close(Math.hypot(p[0]-a,p[2]-b),.09);
+    }
+    for(let j=1;j<6;j++)assert.deepEqual(span[j-1][2],span[j][1]);
+    const low=span[2][2][1];
+    assert.ok(low>26.8&&low<26.87);
   }
 });
