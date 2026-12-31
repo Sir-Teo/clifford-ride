@@ -40,3 +40,9 @@ The dining hall opens onto the upper corridor from the [Secondary studies lobby]
 The [model](../school-dining.js) fits eight long dining tables with 144 seats and a separate service table and chair into an estimated 15.5 × 18.5 m room. The 1.76 m opening, the floor and its connection to Secondary are estimates. The film does not establish which building housed the room.
 
 The [tests](../tests/school-dining.test.mjs) check the opening from floor trim to lintel, table details, drinking station and return bearings from all six viewpoints in both graphics modes. The column notices and carton share one texture. Omitting covered faces on the chair legs and stacked dishes keeps the room below 32,000 triangles in eight batches.
+
+### From the window aisle
+
+Walk along the gap between the window chairs and the piers. In [03:41.6–03:42.6](https://www.bilibili.com/video/BV1CJ41127ms/?t=222) the diagonal stays meet a projecting rail above the lower panes. The game uses a tilted middle sash with a catch and two short stays. The hinge arrangement, angles and choice of one nearly closed sash are inferred. The [04:03 pan](https://www.bilibili.com/video/BV1CJ41127ms/?t=243) shows cooler and warmer panes either side of a pier along the opposite wall. The game alternates those tints behind dark upper strips.
+
+The moving camera sees the sash edges separately from the fixed glass. Both share one daylight texture and only the fixed panel contributes to the lighting calculation. The room uses 31,772 triangles in eight batches. The aisle tests trace all 20 sashes at three heights in both profiles.

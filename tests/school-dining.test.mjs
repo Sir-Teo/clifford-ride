@@ -38,6 +38,18 @@ for(const compact of [true,false])test('sports day dining room, compact='+compac
         assert.ok(Math.abs(up(u,v)-y)<.001);
       assert.ok(f.safe(x,z));
     }
+    // 03:42. Trace each tilted pane independently of the bright backing.
+    // A low ray clears the sash and its stays to reach the fixed glass.
+    const east=(y,z)=>new Raycaster(new Vector3(6.31,y,z),new Vector3(1,0,0))
+      .intersectObjects(meshes,false)[0].point.x;
+    for(let i=0;i<20;i++){
+      const z=1.85+3.7*Math.floor(i/4)+.74*(i%4-1.5);
+      assert.ok(f.safe(6.31,z));
+      assert.ok(Math.abs(east(1.13,z)-7.727)<.001);
+      const low=east(1.8,z),high=east(2.32,z);
+      assert.ok(low<high&&high<7.63);
+      assert.ok(i===13?low>7.57:low<7.45);
+    }
     // Photo 3, left of the tiled pier. Six nested shells sit outside
     // the serving aisle. A vertical line crosses each seat exactly once.
     const stack=new Raycaster(new Vector3(-7.33,1.49,7.117),new Vector3(0,-1,0))

@@ -507,7 +507,10 @@ function shell({box,beam,panel,V,buf,lin}){
     b(s*7.737,0,9.25,.041,.12,18.5,frame);
     b(s*4.315,0,18.483,6.87,.12,.041,frame);
   }
-  // The lower leaves tip away from the windowsill on two slim stays.
+  // 03:41.6–03:42.6. The projecting rails and diagonal stays are up at
+  // the middle transom, with a clear band of glazing down to the sill.
+  // Infer the opening angles and latch shape. The backing panel remains
+  // the sole daylight source so an open sash cannot double the lighting.
   for(const [i,z] of bays.entries()){
     panel('daylight',7.727,.82,z,2.96,2.472,-pi/2);
     b(7.561,3.259,z,.354,.062,3.014,'#6e777a');
@@ -515,20 +518,28 @@ function shell({box,beam,panel,V,buf,lin}){
     for(let j=-2;j<=2;j++)b(7.676,.8,z+j*.74,.09,2.494,.044,frame);
     for(const y of [.807,1.624,2.428,3.272])b(7.671,y,z,.094,.045,2.988,frame);
     for(const j of [-1.5,-.5,.5,1.5]){
-      const u=z+j*.74,k=i===3&&j===-.5?.05:.237;
+      const u=z+j*.74,swing=i===3&&j===-.5?.05:.237;
+      const lip=7.63-swing,base=2.436-Math.sqrt(.755**2-swing**2);
+      const point=(s,top)=>[top?7.63:lip,top?2.436:base,u+s*.327];
       for(const s of sides){
         const v=u+.327*s;
-        beam('metal',V(7.613,1.617,v),V(7.613-k,.891,v),.027,.031,frame);
-        beam('metal',V(7.62,.863,v),V(7.613-k*.63,1.177,v),.016,.016,dark);
+        beam('metal',V(...point(s,1)),V(...point(s,0)),.027,.031,frame,true);
+        beam('metal',V(7.64,1.348,v+s*.022),V(lip,base,v+s*.022),.022,.018,'#586972',true);
+        b(7.624,1.316,v+s*.022,.037,.082,.034,steel);
       }
-      b(7.613-k,.876,u,.044,.041,.69,frame);
-      b(7.585-k,.898,u,.035,.031,.103,dark);
+      const slope=swing/.755;
+      buf('daylight').quad(point(-1,0),point(1,0),point(1,1),point(-1,1),
+        [-Math.sqrt(1-slope*slope),slope,0],uv,lin('#cde2f3'),undefined,[.92,.92,1,1]);
+      b(lip,base-.021,u,.055,.045,.701,frame);
+      b(lip-.035,base-.015,u,.028,.031,.116,steel);
+      b(lip-.055,base-.046,u,.018,.075,.027,dark);
     }
     // High interior windows above the service side.
-    panel('daylight',-7.724,2.191,z,2.63,.834,pi/2,'#c2c0b4');
+    // Across the pier at 04:03 the two high lights differ in colour.
+    panel('daylight',-7.724,2.191,z,2.63,.834,pi/2,i%2?'#aac2d2':'#d7cab5');
     for(const k of [-1,0,1])b(-7.663,2.16,z+k*1.315,.11,.893,.045,frame);
     for(const y of [2.155,3.015])b(-7.67,y,z,.117,.041,2.682,frame);
-    panel('plain',-7.665,2.901,z,2.63,.043,pi/2,frame);
+    panel('plain',-7.706,2.915,z,2.63,.103,pi/2,'#454848');
     if(i===4)continue;
     b(7.538,0,z+1.85,.424,3.42,.57,ivory);
     b(7.49,3.165,z+1.85,.521,.255,.66,'#eeece3');
