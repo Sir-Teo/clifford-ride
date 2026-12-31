@@ -5,7 +5,7 @@ import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import map from '../data/map.json' with {type:'json'};
 import {yihuBendSite,bendGarden} from '../yihu-bend.js';
-import {atBend,bendLift,bendRoof,bendRing,approach,enclosure} from '../yihu-bend-plan.js';
+import {atBend,bendLift,bendRoof,bendRing,approach,enclosure,east} from '../yihu-bend-plan.js';
 import {segmentDistance} from '../navigation.js';
 import {mapFootprints} from '../ride-charts.js';
 
@@ -33,12 +33,13 @@ test('the narrow roof at 倚湖湾 is inside both the neighbourhood and estate',
 });
 
 for(const compact of [true,false])test((compact?'compact':'full')+' louvres, door vents, lamps and wall stay within the estate and clear of the rider',()=>{
-  const boxes=[],solids=[],walls=[],tops=[],signs=[],cells={};
+  const boxes=[],solids=[],walls=[],tops=[],signs=[],cells={},plates=[];
   const part=(m,x,y,z,w,h,d,c,angle=0)=>{
     assert.ok(w>0&&h>0&&d>0&&Number.isFinite(y));
     for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])
       inside(x+u*Math.cos(angle)+v*Math.sin(angle),z-u*Math.sin(angle)+v*Math.cos(angle));
     boxes.push([x,z,w,h,d,c]);
+    if(c==='#dd9e30')plates.push({x,y,z,w,h,d});
   };
   const site={...W,walls,tops,mats:{},buf:m=>cells[m]??=new W.Buf(),box:part,
     sign:(...args)=>signs.push(args),solid:(...q)=>solids.push(q),
@@ -47,7 +48,26 @@ for(const compact of [true,false])test((compact?'compact':'full')+' louvres, doo
   yihuBendSite(site,compact);
   assert.deepEqual(tops,[bendRoof(W.ground)]);
   assert.equal(signs.length,1);
-  assert.equal(boxes.filter(b=>b[5]==='#dd9e30').length,6);
+  assert.equal(plates.length,6);
+  const {P,N,nv}=cells.plain;
+  for(const {x,y,z,w,h,d} of plates){
+    assert.ok(x-w/2<=east+.005&&x+w/2>east+.005);
+    assert.ok(h/d>.84&&h/d<1.1);
+    let marks=0;
+    for(let i=0;i<nv;i+=4){
+      const [X,Y,Z]=P.subarray(i*3,i*3+3);
+      if(Math.abs(Z-z)>d/2||Y<y||Y>y+h)continue;
+      assert.ok(X>x+w/2&&X<x+w/2+.006&&N[i*4]===127);
+      assert.ok(P[(i+2)*3+1]<y+h&&P[(i+2)*3+2]<z+d/2);
+      marks++;
+    }
+    assert.equal(marks,13);
+  }
+  const blades=cells.metal;
+  const light=W.lin('#b5b1a3')[0]*32768;
+  let lower=0;
+  for(let i=0;i<blades.nv;i+=4)if(blades.C[i*4]>=light-1)lower++;
+  assert.equal(lower,120);
   assert.ok(cells.metal.nv>1400);
   for(const b of Object.values(cells)){
     for(let i=0;i<b.nv;i++)inside(b.P[3*i],b.P[3*i+2]);

@@ -37,20 +37,29 @@ function building(W,compact){
     const box=(a,y,b,w,h,d,c=ivory,m='schoolTile')=>{
       const [x,,z]=point(a,y,b);block(x,y,z,front?d:w,h,front?w:d,c,m);
     };
-    function slats(a,y,b,w,h,n){
+    function slats(a,y,b,w,h,n,light=false){
       const step=h/n,B=W.buf('metal',east,north),N=front?[.861,.509,0]:[0,.509,-.861];
+      const main=W.lin(light?'#b5b1a3':rail),accent=W.lin(light?'#c7c2b3':'#787364');
       box(a,y,b-.045,w,h,.04,shadow,'plain');
       for(let j=0;j<n;j++){
         const H=y+step*j;
         const q=[point(a+w/2,H,b+.031),point(a-w/2,H,b+.031),
           point(a-w/2,H+step*.73,b-.012),point(a+w/2,H+step*.73,b-.012)];
         if(!front)q.reverse();
-        B.quad(...q,N,[[0,0],[1,0],[1,1],[0,1]],W.lin(j%3?rail:'#787364'));
+        B.quad(...q,N,[[0,0],[1,0],[1,1],[0,1]],j%3?main:accent);
       }
     }
     return {point,box,slats};
   }
   const F=face(true),{box,slats}=F;
+  // Flat ink on the yellow plates, facing the service walk. The small
+  // lower marks are split into two groups, not legible text.
+  const print=W.buf('plain',east,north),ink=W.lin('#493623');
+  function mark(u,y,w,h){
+    const at=(s,t)=>F.point(u+s,y+t,.046);
+    print.quad(at(0,0),at(0,h),at(w,h),at(w,0),[1,0,0],
+      [[0,0],[0,1],[1,1],[1,0]],ink);
+  }
   // The long visor terminates beyond the small pair at the north end.
   box(length/2,3.623,.312,length-.69,.177,1.139,'#e2dfd1');
   box(length/2,3.578,.741,length-.67,.053,.176,joint);
@@ -67,7 +76,7 @@ function building(W,compact){
     for(const s of [-1,1]){
       const centre=a+s*w*.248,d=w*.485;
       box(centre,.057,-.013,d,3.533,.036,'#737061','metal');
-      slats(centre,.112,.061,d-.073,.958,10);
+      slats(centre,.112,.061,d-.073,.958,10,true);
       slats(centre,2.071,.061,d-.073,1.032,11);
       slats(centre,3.181,.061,d-.073,.342,4);
       for(const h of [.069,1.094,2.014,3.113,3.55])box(centre,h,.062,d,.044,.039,bronze,'metal');
@@ -76,13 +85,16 @@ function building(W,compact){
     box(a,1.494,.142,.459,.045,.065,rail,'metal');
     box(a,1.399,.143,.065,.133,.065,shadow,'metal');
     box(a+.037,1.369,.18,.087,.103,.069,'#989282','metal');
-    // Yellow warning plates with a small abstract symbol. The short
-    // character strokes are intentionally illegible at riding distance.
+    // Nearly square plate just above the latch, dark label opposite.
     const x=a+Math.min(.39,w*.23);
-    box(x,1.508,.04,.56,.419,.038,'#dd9e30','plain');
-    for(let l=0;l<3;l++)for(let k=0;k<5;k++)
-      box(x+(k-2)*.079,1.595+l*.103,.064,k===2?.063:.049,.026+(k%2)*.02,.01,bronze,'plain');
-    box(a-w*.253,1.824,.048,.359,.081,.026,shadow,'plain');
+    box(x,1.51,.022,.56,.48,.038,'#dd9e30','plain');
+    for(let k=0;k<5;k++){
+      mark(x+.138-k*.067,1.884,.05,k%2?.049:.057);
+      mark(x+.116-k*.069,1.739,.054,.061);
+    }
+    mark(x+.019,1.563,.208,.027);
+    for(const y of [1.554,1.594])mark(x-.222,y,.183,.019);
+    box(a-w*.253,1.875,.014,.359,.081,.026,shadow,'plain');
     // Recessed air inlets in two rows. The horizontal ledges shade
     // each bank and continue over the pilasters between doors.
     for(const y of [4.34,5.996]){
