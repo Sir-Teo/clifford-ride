@@ -545,14 +545,15 @@ class BuildingBatch extends Buf{
   }
 }
 export function buf(m,x,z){
-  const k=m+'|'+Math.floor(x/CH)+'|'+Math.floor(z/CH);
+  const cx=Math.floor(x/CH),cz=Math.floor(z/CH);
+  const k=m+'|'+cx+'|'+cz;
   let b=cells.get(k);
   if(!b){
     // Only these two built-in materials are guaranteed to be solid
     // during construction. Other batches may acquire a shader or map.
     const useUV=!(m==='white'||m==='metal'||m==='shopProduce')||!solidColour(mats[m]);
     b=details&&trimMaterials.has(m)?new BuildingBatch(useUV):new Buf(useUV);
-    b.m=m;
+    b.m=m;b.cx=cx;b.cz=cz;
     cells.set(k,b);
   }
   return b;
@@ -2232,7 +2233,31 @@ export function flush(scene){
     'paint','iron','laneIron','crack','poolWater','lakePave','yzLanding','kyPavers','shanPebbles',
     'lakeTurf','gateGrass','schoolPool','yzPool','clubWater','haiqingRound','yueBasin',
     'yueShallows','pondMirror','poolImage','northPool']);
+  // Combine sparse opaque 500 m cells into 1000 m super-cells while keeping
+  // vertex counts <= 50,000 so indices stay 16-bit even after ramp cuts.
+  const groups=new Map(),batches=[];
   for(const b of cells.values()){
+    if(!b.ni)continue;
+    const material=mats[b.m];
+    if(material.transparent||b.nv>50000){batches.push(b);continue;}
+    const key=b.m+'|'+(b.cx>>1)+'|'+(b.cz>>1)+'|'+(b.U?1:0);
+    let list=groups.get(key);
+    if(!list)groups.set(key,list=[]);
+    list.push(b);
+  }
+  for(const list of groups.values()){
+    if(list.length===1){batches.push(list[0]);continue;}
+    list.sort((a,b)=>b.nv-a.nv);
+    const bins=[];
+    for(const b of list){
+      let dst=null;
+      for(const cand of bins)if(cand.nv+b.nv<=50000){dst=cand;break;}
+      if(dst)dst.append(b);
+      else bins.push(b);
+    }
+    for(const b of bins)batches.push(b);
+  }
+  for(const b of batches){
     if(!b.ni)continue;
     const material=mats[b.m];
     const m=new T.Mesh(b.geo(prepareBatch(material)),material);

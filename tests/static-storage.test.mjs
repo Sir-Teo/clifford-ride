@@ -68,7 +68,7 @@ test('uniform solid meshes omit UVs even on repeated material use while custom s
   W.mats.customTest.onBeforeCompile=shader=>{shader.vertexShader+='\n// uv'};
   W.mats.mappedTest=W.mats.white.clone();
   W.mats.mappedTest.normalMap=new T.Texture();
-  for(const k of ['white','customTest','mappedTest'])for(const x of [0,512]){
+  for(const k of ['white','customTest','mappedTest'])for(const x of [0,1024]){
     const b=W.buf(k,x,0);
     assert.equal(!!b.U,k!=='white');
     emit(b);
@@ -77,6 +77,14 @@ test('uniform solid meshes omit UVs even on repeated material use while custom s
   assert.equal(scene.children.length,6);
   for(const m of scene.children)
     assert.equal(!!m.geometry.attributes.uv,m.material!==W.mats.white);
+  const merged=new T.Scene();
+  for(const k of ['white','customTest','mappedTest'])for(const x of [0,512])emit(W.buf(k,x,0));
+  W.flush(merged);
+  assert.equal(merged.children.length,3);
+  for(const m of merged.children){
+    assert.equal(m.geometry.attributes.position.count,8);
+    assert.equal(!!m.geometry.attributes.uv,m.material!==W.mats.white);
+  }
 });
 
 test('static trim releases its CPU copies after upload and still supports revisiting',()=>{

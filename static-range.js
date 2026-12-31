@@ -110,6 +110,9 @@ const groundFinish=new Set(['kerb','hedge','pave','lane']);
 const markings=new Set(['paint','laneIron','iron','flatpaint']);
 const smallTrim=new Set(['crack','flowerRail','walkupIron','cultureTrim','huoliCarving',
   'kyLight','kyGlobe','martPearl','cloth','crossRail','walkIron','hongfuInterior']);
+// At high map altitude (>420 m, near >5 m) sub-pixel leaves, cracks,
+// produce stalls and iron grates are invisible; skip their draws cleanly.
+const overviewSkip=new Set([...fineLeaves,...closeFoliage,...smallTrim,'shopProduce','iron','laneIron']);
 
 export function staticRange(mesh,name,work,compact=false) {
   collectWalls(mesh,name);
@@ -121,6 +124,7 @@ export function staticRange(mesh,name,work,compact=false) {
     smallTrim.has(name)?(compact?390:610):
     markings.has(name)?780:
     groundFinish.has(name)?(compact?800:1050):0;
+  const skipHigh=overviewSkip.has(name);
   // Tiny fixtures without distance reach keep Three's default sphere test.
   // Skip the index sort below 2k triangles, or where blending depends on primitive order.
   if(count<300&&!reach)return;
@@ -130,7 +134,7 @@ export function staticRange(mesh,name,work,compact=false) {
   // A per-batch wall shortlist pays off on large split draws. Keep
   // compact and close trim on the direct test for their shorter scans.
   if(!compact&&parts&&count>gap&&parts.length>=24)parts.filterWalls=true;
-  bindRange(mesh,bounds,parts,count,reach);
+  bindRange(mesh,bounds,parts,count,reach,skipHigh);
 }
 
 // Trim tiles are only 125 m across. Group each four successive Hilbert
@@ -204,7 +208,7 @@ export function enableStaticSpans(renderer){
   };
 }
 
-function bindRange(mesh,bounds,parts,count,reach=0){
+function bindRange(mesh,bounds,parts,count,reach=0,skipHigh=false){
   const {geometry}=mesh;
   const cuts=parts&&parts.at(-1).end-parts[0].start>gap?[]:null;
   // Reuse the groups even as the camera moves between disjoint spans.
@@ -259,6 +263,13 @@ function bindRange(mesh,bounds,parts,count,reach=0){
   // six frustum planes once per camera pass, including shadow passes.
   let staticId;
   function draw(renderer,scene,camera){
+    if(skipHigh&&scene&&camera.isPerspectiveCamera&&camera.position.y>420&&camera.near>5){
+      if(cuts)cuts.length=0;
+      selected=-1;
+      if(mesh.isInstancedMesh)mesh.count=0;
+      else geometry.setDrawRange(0,0);
+      return;
+    }
     const isId=staticId??(mesh.matrixAutoUpdate?mesh.matrixWorld.equals(identity):(staticId=mesh.matrixWorld.equals(identity)));
     // Keep shadow and overview passes independent of the street lens.
     eye=reach&&camera.isPerspectiveCamera&&camera.near<1&&isId

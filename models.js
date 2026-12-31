@@ -55,7 +55,8 @@ export const wind={value:0},carLight={value:0};
 // One brake signal per moving instance. Reuse the existing lamp surfaces
 // so a queue of braking cars costs no extra meshes, lights or draw calls.
 export function brakeLamps(material,mask,indicator='0.'){
-  const prepare=material.onBeforeCompile,key=material.customProgramCacheKey();
+  const prepare=material.onBeforeCompile;
+  const key=material.customProgramCacheKey===T.Material.prototype.customProgramCacheKey?'':material.customProgramCacheKey();
   material.onBeforeCompile=(shader,renderer)=>{
     prepare.call(material,shader,renderer);
     shader.vertexShader='attribute float brake; attribute vec3 turn; varying vec3 vLamps;\n'+shader.vertexShader

@@ -85,6 +85,8 @@ function leaves({mats,rng}){
 // Fine grit, joints packed with soil and transverse scuffs from the
 // garden edge. Use only on the footway's own concrete material.
 function wornFlags(m){
+  m.shareKey='hedge-flags';
+  m.customProgramCacheKey=()=>'hedge-flags';
   m.onBeforeCompile=s=>{
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 hedgeXZ;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\nhedgeXZ=position.xz;');

@@ -90,6 +90,7 @@ export function scooterTrim(){
   const m=new T.MeshStandardMaterial({map:registrations(),vertexColors:true,roughness:.38,metalness:.18});
   // Parked instances compact their visible list. Pick by position there
   // and by stable scooter ID for moving bikes. Ignore body paint on trim.
+  m.customProgramCacheKey=()=>'scooter-trim';
   m.onBeforeCompile=s=>{
     s.vertexShader=s.vertexShader
       .replace('#include <common>',`

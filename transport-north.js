@@ -12,6 +12,8 @@ export function stationGlass(night){
   const m=new MeshStandardMaterial({vertexColors:true,side:DoubleSide,
     roughness:.215,metalness:.19,emissive:0xffffff,emissiveIntensity:0});
   night?.push([m,.36]);
+  m.shareKey='station-glass';
+  m.customProgramCacheKey=()=>'station-glass';
   m.onBeforeCompile=s=>{
     const vars='varying vec3 stationPos; varying vec3 stationNormal; varying vec2 sectionUV;\n';
     s.vertexShader=vars+s.vertexShader.replace('#include <begin_vertex>',`
@@ -356,6 +358,8 @@ function eventBanner(g,w,h){
 function enamel(night){
   const m=new MeshStandardMaterial({vertexColors:true,roughness:.447,metalness:.04,
     side:DoubleSide,emissive:0xffffff,emissiveIntensity:0});
+  m.shareKey='station-enamel';
+  m.customProgramCacheKey=()=>'station-enamel';
   m.onBeforeCompile=s=>{
     s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>',
       '#include <color_fragment>\n totalEmissiveRadiance*=diffuseColor.rgb;');

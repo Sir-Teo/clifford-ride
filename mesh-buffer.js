@@ -48,6 +48,24 @@ export class Buf{
     if(this.ni+6>this.ci||this.nv>=65536&&this.I.BYTES_PER_ELEMENT===2)
       this.indexRoom(6,this.nv>=65536);
     const I=this.I,q=this.ni;I[q]=I[q+3]=k;I[q+1]=k+1;I[q+2]=I[q+4]=k+2;I[q+5]=k+3;this.ni+=6}
+  append(other){
+    const n=other.nv,m=other.ni;
+    if(!m)return;
+    const off=this.nv;
+    this.room(n);
+    this.P.set(other.P.subarray(0,n*3),off*3);
+    this.N.set(other.N.subarray(0,n*4),off*4);
+    if(this.U&&other.U)this.U.set(other.U.subarray(0,n*2),off*2);
+    this.C.set(other.C.subarray(0,n*4),off*4);
+    this.nv=off+n;
+    const wide=this.nv>=65535||other.I.BYTES_PER_ELEMENT===4;
+    if((wide&&this.I.BYTES_PER_ELEMENT===2)||this.ni+m>this.ci)this.indexRoom(m,wide);
+    const dst=this.I,src=other.I,base=this.ni;
+    for(let i=0;i<m;i++)dst[base+i]=src[i]+off;
+    this.ni=base+m;
+    other.P=other.N=other.U=other.C=other.I=null;
+    other.nv=other.ni=0;
+  }
   // make every triangle's winding agree with its stored normal
   orient(){const{P:p,N:n,I:i}=this;for(let k=0;k<this.ni;k+=3){const a=i[k]*3,b=i[k+1]*3,c=i[k+2]*3,m=i[k]*4,x1=p[b]-p[a],y1=p[b+1]-p[a+1],z1=p[b+2]-p[a+2],x2=p[c]-p[a],y2=p[c+1]-p[a+1],z2=p[c+2]-p[a+2];
     if((y1*z2-z1*y2)*n[m]+(z1*x2-x1*z2)*n[m+1]+(x1*y2-y1*x2)*n[m+2]<0){const t=i[k+1];i[k+1]=i[k+2];i[k+2]=t}}}

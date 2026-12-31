@@ -41,7 +41,8 @@ function measure(geometry){
 }
 
 export function rotateWheels(material,local){
-  const prepare=material.onBeforeCompile,key=material.customProgramCacheKey();
+  const prepare=material.onBeforeCompile;
+  const key=material.customProgramCacheKey===T.Material.prototype.customProgramCacheKey?'':material.customProgramCacheKey();
   material.onBeforeCompile=(shader,renderer)=>{
     prepare.call(material,shader,renderer);
     if(local)Object.assign(shader.uniforms,local);

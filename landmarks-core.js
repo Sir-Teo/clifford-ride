@@ -262,11 +262,8 @@ function sign(text,x,y,z,ry,w,h,o={}){
   const q=new T.Mesh(SIGN_GEO,entry.m);
   q.position.set(x,y,z);q.rotation.y=ry;q.scale.set(w,h,1);
   staticMeshes.push(q);
-  const maxDim=Math.max(w,h);
-  if(maxDim<4.5){
-    const r=Math.max(180,140*maxDim);
-    smallSigns.push({m:q,r2:r*r});
-  }
+  const r=Math.max(180,120*Math.min(w,h)+60*Math.max(w,h));
+  smallSigns.push({m:q,r2:r*r});
   S.add(q);return q}
 // nearest outside wall of a building near (x,z), looking toward (dx,dz)
 function face(x,z,dx,dz,far=60){let b=null;for(const t of tops)for(let i=0;i<t.p.length;i++){const a=t.p[i],e=t.p[(i+1)%t.p.length],mxx=(a[0]+e[0])/2,mz=(a[1]+e[1])/2,d=Math.hypot(mxx-x,mz-z);if(d>far)continue;const L=Math.hypot(e[0]-a[0],e[1]-a[1]);if(L<3)continue;let nx=-(e[1]-a[1])/L,nz=(e[0]-a[0])/L;const f=nx*dx+nz*dz;if(f<.7)continue;const sc=d-L*.35;if((!b||sc<b.sc)&&!inBld(mxx+nx*1.2,mz+nz*1.2))b={sc,x:mxx+nx*.12,z:mz+nz*.12,nx,nz,L,top:t.top,lo:t.shop?ground(mxx,mz)+.15:t.lo,ry:Math.atan2(nx,nz)}}return b}

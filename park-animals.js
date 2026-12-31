@@ -94,7 +94,11 @@ export function animals({buf,mats,ground,lin,rng,walls},X,Z){
     mats.scutes.map=shellPaint(512,random);
     mats.scutes.roughness=.59;
     // Surface wear should continue over UV seams and the separate castings.
-    for(const m of [mat,mats.scutes])m.onBeforeCompile=s=>{
+    const wearKey=`park-animal-${X.toFixed(1)}-${Z.toFixed(1)}`;
+    for(const m of [mat,mats.scutes]){
+      m.shareKey=wearKey;
+      m.customProgramCacheKey=()=>wearKey;
+      m.onBeforeCompile=s=>{
       s.vertexShader=s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 castPoint;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>\ncastPoint=position-vec3(${X.toFixed(3)},${Math.round(ground(X,Z))}.,${Z.toFixed(3)});`);
       s.fragmentShader=s.fragmentShader.replace('#include <common>', `#include <common>
@@ -116,6 +120,7 @@ export function animals({buf,mats,ground,lin,rng,walls},X,Z){
         // Wear cuts through the face paint as well as the shell texture.
         float exposed=smoothstep(.755,.866,flake)*smoothstep(.06,.19,diffuseColor.g);
         diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.57,.51,.45),.91*exposed);`);
+      };
     }
   }
   // Merge smooth meshes directly into two existing visibility cells.

@@ -8,6 +8,8 @@ function glass({mats,night}){
   const m=mats.estatesPane=new MeshStandardMaterial({vertexColors:true,
     roughness:.27,metalness:.38,emissive:0xffffff,emissiveIntensity:0});
   night.push([m,.86]);
+  m.shareKey='estates-pane';
+  m.customProgramCacheKey=()=>'estates-pane';
   m.onBeforeCompile=s=>{
     // Each pane group carries one fixed seed. Use it for the blind height,
     // tint and evening light so they stay put when changing quality.

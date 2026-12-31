@@ -142,6 +142,7 @@ export function riderHelmets(n){
   pieces.push([new T.BoxGeometry(.071,.009,.018).translate(0,-.154,.047),null,black]);
   pieces.push([new T.SphereGeometry(1,24,6).scale(.112,.009,.075).rotateX(.145).translate(0,.048,.112),null,black]);
   const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.33,side:T.DoubleSide});
+  m.customProgramCacheKey=()=>'scooter-helmet';
   m.onBeforeCompile=s=>s.vertexShader=s.vertexShader.replace('#include <color_vertex>',
     'vColor=color; if(color.r>.99)vColor*=instanceColor;');
   const helmets=new T.InstancedMesh(merge(pieces),m,n);

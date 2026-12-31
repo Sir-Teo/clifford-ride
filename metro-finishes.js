@@ -72,6 +72,8 @@ export function metroBFinish(mats,night){
     roughness:.37,emissive:'#e5efe8',emissiveIntensity:0});
   // Preserve the different reflectance of the magenta frames, steel
   // fittings and dark rubber where light reaches them from the soffit.
+  mats.metroSteel.shareKey='metro-steel';
+  mats.metroSteel.customProgramCacheKey=()=>'metro-steel';
   mats.metroSteel.onBeforeCompile=s=>{
     s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',
       '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=diffuseColor.rgb;');

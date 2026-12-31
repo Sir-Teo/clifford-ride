@@ -56,6 +56,8 @@ export function slabVertices(b,p,y,col,s){
 
 export function roofMaterial(){
   const m=new T.MeshLambertMaterial({map:finishSheet(),vertexColors:true,side:T.DoubleSide});
+  m.shareKey='compact-roof';
+  m.customProgramCacheKey=()=>'compact-roof';
   m.onBeforeCompile=s=>{
     const header='#include <common>\nvarying vec4 vStair;';
     s.vertexShader=s.vertexShader.replace('#include <common>',header).replace('#include <uv_vertex>',`#include <uv_vertex>

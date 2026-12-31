@@ -92,7 +92,10 @@ void pose(inout vec3 p,inout vec3 n){float ph=iA.x,am=iA.y,sit=iA.z,el=iA.w,o=(p
 const time={value:0};
 function posed(){const m=new T.MeshStandardMaterial({roughness:.82,envMapIntensity:.7,side:T.DoubleSide}),d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide});
   m.onBeforeCompile=s=>{s.uniforms.life=time;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD).replace('#include <beginnormal_vertex>','vec3 lp=position,objectNormal=normal;pose(lp,objectNormal);'+COL).replace('#include <begin_vertex>','vec3 transformed=lp;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vC;').replace('#include <color_fragment>','diffuseColor.rgb=vC;')};
-  d.onBeforeCompile=s=>{s.uniforms.life=time;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD).replace('#include <begin_vertex>','vec3 transformed=position,ln=vec3(0.,1.,0.);pose(transformed,ln);vC=ln;')};return[m,d]}
+  m.customProgramCacheKey=()=>'walker-pose';
+  d.onBeforeCompile=s=>{s.uniforms.life=time;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+HEAD).replace('#include <begin_vertex>','vec3 transformed=position,ln=vec3(0.,1.,0.);pose(transformed,ln);vC=ln;')};
+  d.customProgramCacheKey=()=>'walker-pose-depth';
+  return[m,d]}
 export function scooterModel(compact=false){const b=(x,y,z)=>new T.BoxGeometry(x,y,z),c=(r,h,n=10)=>new T.CylinderGeometry(r,r,h,n),o=(n=14)=>new T.SphereGeometry(1,compact?8:n,compact?6:10),L=[],q=(g,m,k)=>L.push([g,m,k]);
   for(const z of[.62,-.56]){q(new T.TorusGeometry(.185,.05,compact?5:8,compact?14:22),M(0,.235,z,0,PI/2),'#131415');q(c(.13,.06,14),M(0,.235,z,0,0,PI/2),'#4c5053')}
   q(b(.3,.05,.5),M(0,.31,.12),'#1c1e1f');q(b(.32,.1,.46),M(0,.25,.12),'#fff');q(o(),M(0,.52,-.38,.12,0,0,.165,.2,.42),'#fff');q(o(),M(0,.78,-.22,.04,0,0,.15,.075,.38),'#17181a');

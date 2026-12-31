@@ -148,6 +148,7 @@ const stack=`
 
 export function compactRooms(m,high){
   m.shareKey=high?'compact-tower-rooms':'compact-home-rooms';
+  m.customProgramCacheKey=()=>m.shareKey;
   m.onBeforeCompile=s=>{
     if(high)s.fragmentShader=s.fragmentShader
       .replace('#include <map_fragment>',stack)

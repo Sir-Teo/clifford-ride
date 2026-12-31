@@ -195,6 +195,7 @@ function finish({mats,cv,tx,rng}){
       diffuseColor*=vec4(image,garden.a);
     `);
   };
+  if(courtImage)layer.customProgramCacheKey=()=>'no2-canopy';
   mats.no2Canopy=layer;
 }
 

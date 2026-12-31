@@ -17,6 +17,7 @@ export function gardenWater(tops=[],islands=[]){
   const heights=blocks.map(t=>t.top);
   const m=new T.MeshStandardMaterial({map:poolField(),roughness:.21,metalness:.035,envMapIntensity:.55});
   m.defines={GARDEN_BLOCKS:blocks.length,GARDEN_FEET:islands.length};
+  m.customProgramCacheKey=()=>'huoli-water';
   m.onBeforeCompile=s=>{
     s.uniforms.poolTime=waterTime;
     s.uniforms.gardenFeet={value:islands.map(([x,z,r])=>new T.Vector3(x,z,r))};
