@@ -23,6 +23,17 @@ export function insideWalk(r){
     knots.push([r.L[i],x+(v+b)*k,z-(u+a)*k]);
     u=a;v=b;
   }
+  // The concave corner cuts three road chords almost in half. Space the
+  // turns by foot distance between the long straights, keeping both ends
+  // tied to the survey. Store each incoming length for the animation loop.
+  const start=knots[12][0],span=knots[17][0]-start;
+  let length=0;
+  for(let i=1;i<knots.length;i++){
+    const [,x,z]=knots[i-1],p=knots[i];
+    p[3]=Math.hypot(p[1]-x,p[2]-z);
+    if(i>12&&i<=17)length+=p[3];
+  }
+  for(let i=13;i<17;i++)knots[i][0]=knots[i-1][0]+knots[i][3]*span/length;
   return knots;
 }
 
@@ -32,7 +43,7 @@ export function insidePoint(knots,d,dir){
     const i=(a+b)>>1;
     if(knots[i][0]<d)a=i;else b=i;
   }
-  const [s,x,z]=knots[a],[t,X,Z]=knots[b],k=(d-s)/(t-s),dx=X-x,dz=Z-z;
-  const f=dir/Math.hypot(dx,dz);
+  const [s,x,z]=knots[a],[t,X,Z,length]=knots[b],k=(d-s)/(t-s),dx=X-x,dz=Z-z;
+  const f=dir/(length??Math.hypot(dx,dz));
   return [x+dx*k,z+dz*k,dx*f,dz*f];
 }

@@ -29,3 +29,22 @@ test('inner pavement stays continuous inside Clifford across every bend',()=>{
   }
   assert(distance>430&&distance<470);
 });
+
+test('the north turn keeps an even walking pace between the two survey anchors',()=>{
+  const knots=insideWalk(road);
+  assert.equal(knots[12][0],road.L[11]);
+  assert.equal(knots[17][0],road.L[16]);
+  let distance=0;
+  for(let i=12;i<17;i++)distance+=Math.hypot(knots[i+1][1]-knots[i][1],knots[i+1][2]-knots[i][2]);
+  const step=.1*distance/(road.L[16]-road.L[11]);
+  assert(step>.09&&step<.1);
+  for(const dir of [-1,1])for(let i=12;i<17;i++){
+    const [a,x,z]=knots[i],[b,X,Z]=knots[i+1];
+    const s=(a+b)/2;
+    const [u,v,tx,tz]=insidePoint(knots,s,dir);
+    const [U,V]=insidePoint(knots,s+dir*.1,dir);
+    assert(Math.hypot(u-(x+X)/2,v-(z+Z)/2)<1e-8);
+    assert(Math.abs(Math.hypot(U-u,V-v)-step)<1e-8);
+    assert(Math.abs((U-u)*tx+(V-v)*tz-step)<1e-8);
+  }
+});
