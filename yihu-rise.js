@@ -71,8 +71,9 @@ function island(W,items,s,n,width,d,yaw){
     });
   }
   let left=section(0);
-  for(let i=0;i<28;i++){
-    const right=section(i+1);
+  // Retain the tight end curves. The long sides need fewer sections.
+  for(let i=0;i<28;){
+    const next=i+(i>=4&&i<24?2:1),right=section(next);
     for(const k of [0,9])walls.push([left[k][0],left[k][2],right[k][0],right[k][2]]);
     for(let j=0;j<9;j++){
       const a=left[j],b=left[j+1],L=Math.hypot(a[0]-b[0],a[2]-b[2]);
@@ -80,9 +81,9 @@ function island(W,items,s,n,width,d,yaw){
       const normal=[H*Math.sin(yaw)/r,L/r,H*Math.cos(yaw)/r];
       const u=i*.244,v=j*.224;
       (j<2||j>6?planter:hedge).quad(a,right[j],right[j+1],b,normal,
-        [[u,v],[u+.244,v],[u+.244,v+.224],[u,v+.224]],cols[j]);
+        [[u,v],[next*.244,v],[next*.244,v+.224],[u,v+.224]],cols[j]);
     }
-    left=right;
+    left=right;i=next;
   }
   if(n===11)for(const side of [-1,1])for(let j=0;j<5;j++){
     const [x,z]=at(s+side*(2.01+.54*j),d-.162);
@@ -119,13 +120,31 @@ function fittings(W,items){
     solid(x,z,w+.02,w+.02,.201);
   }
   const post=stripedPosts(W);
+  // Four linked weights along the 12座 island. Leave both turns free.
+  let prev;
   for(const [s,d] of [[49.45,3.342],[61.52,3.492],[107.46,3.56],[119.245,3.61],
-    [126.091,4.1],[186.7,3.871],[199.75,3.218]]){
+    [126.091,4.1],[186.7,3.871],
+    [190.78,3.218],[193.77,3.218],[196.76,3.218],[199.75,3.218]]){
     const [x,z]=at(s,d),y=ground(x,z)+.116;
     box('metal',x,y,z,.293,.048,.293,iron);
     if(s===126.091){
       for(let j=0;j<5;j++)cyl('plain',x,y+.048+j*.103,z,.139-j*.021,.103,j%2?'#ecebe3':'#263951',8,.118-j*.021);
-    }else post(x,y+.048,z,'plain');
+    }else if(s<190)post(x,y+.048,z,'plain');
+    else{
+      post(x,y+.048,z,'rope');
+      if(prev){
+        const [X,Y,Z]=prev,B=W.buf('metal',x,z),col=[.534,.523,.499];
+        const L=Math.hypot(x-X,z-Z),a=(Z-z)/L,b=(x-X)/L;
+        const q=(t,h,o)=>[X+(x-X)*t+a*o,Y+(y-Y)*t+.63-.57*t*(1-t)+h,Z+(z-Z)*t+b*o];
+        for(let k=0;k<6;k++){
+          const l=k/6,r=(k+1)/6;
+          B.quad(q(l,-.012,0),q(r,-.012,0),q(r,.012,0),q(l,.012,0),[a,0,b],uv,col);
+          B.quad(q(l,0,.012),q(r,0,.012),q(r,0,-.012),q(l,0,-.012),up,uv,col);
+        }
+        W.walls.push([X,Z,x,z]);
+      }
+      prev=[x,y,z];
+    }
     solid(x,z,.149,.149);
   }
   for(const [a,b,d] of [[41.3,45.82,7.67],[66.09,69.74,7.776],[99.5,107.61,7.48],
