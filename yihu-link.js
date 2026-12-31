@@ -1,5 +1,6 @@
 // Private two-way drive between the low brick crossing and booth 56.
 // See docs/yihu-link.md for the two Baidu camera passes.
+import {driveMirror} from './yihu-mirror.js';
 import {driveFittings} from './yihu-posts.js';
 import {yihuGarage} from './yihu-garage.js';
 import {drive,gardenWalk,gardenLength,lower,upper,driveLots,upperLots,driveEdge,kiosk,fork,apron,mouth} from './yihu-link-plan.js';
@@ -165,11 +166,10 @@ function roadKit(W,items,compact){
   // The two red-rimmed mirrors face opposite approaches to the blind turns.
   function pole(x,z,h,c=dark){
     const y=ground(x,z);
-    cyl('metal',x,y+.046,z,.049,h,c,9);
+    cyl('metal',x,y-.04,z,.049,h+.086,c,9);
     solid(x,z,.132,.132);return y;
   }
-  // Keep the casing just ahead of the 49 mm radius pole. The old
-  // centred discs let the post show through both mirrors and the sign.
+  // Keep the traffic sign casings just ahead of the 49 mm radius pole.
   function disc(x,z,y,a,r,colour,back,inset,paint){
     const batch=W.buf('plain',x,z),c=Math.cos(a),s=Math.sin(a);
     const ring=(d,R)=>Array.from({length:24},(_,i)=>{
@@ -191,7 +191,7 @@ function roadKit(W,items,compact){
   }
   for(const [x,z,a] of [[698.91,742.02,-1.463],[646.038,730.362,2.08]]){
     const y=pole(x,z,2.228,'#3e7f73');
-    disc(x,z,y+2.082,a,.428,[.391,.031,.019],[.493,.174,.151],.381,[.209,.267,.246]);
+    driveMirror(W.buf('metal',x,z),x,y+2.082,z,a);
   }
   // The 2017 eastbound view puts a red 20 above a blue arrow. The
   // reverse view shows two dark discs just beyond the last parked car.
@@ -212,15 +212,31 @@ function roadKit(W,items,compact){
     }
   }
   const [x,z]=upper.point(124.926,3.591),y=pole(x,z,3.19);
-  box('metal',x-.525,y+3.103,z,1.146,.071,.062,dark,.434);
-  sign('',x-.539,y+2.56,z+.296,.434,1.079,1.079,{draw:schoolSign,pixelsPerMetre:compact?93:148,glow:.04});
+  // Align the backing and the crossbar with the face in the sign's local frame.
+  const c=Math.cos(.434),s=Math.sin(.434);
+  box('metal',x-.57*c,y+3.103,z+.57*s,1.146,.071,.062,dark,.434);
+  box('metal',x-.592*c,y+2.02,z+.592*s,1.079,1.079,.046,'#545955',.434);
+  sign('',x-.592*c+.026*s,y+2.56,z+.592*s+.026*c,.434,1.079,1.079,{draw:schoolSign,pixelsPerMetre:compact?93:148,glow:.04});
   const [X,Z]=upper.point(140.168,-3.438),Y=pole(X,Z,2.22);
   disc(X,Z,Y+2.335,.528,.372,[.608,.028,.017],[.336,.349,.344]);
   box('plain',X+.053,Y+2.275,Z+.091,.558,.118,.026,'#f2eddf',.528);
   driveFittings(W);
   const [A,B]=upper.point(124.07,3.598),g=ground(A,B);
-  cyl('metal',A,g+.061,B,.287,.792,'#b5a479',12);
-  cyl('metal',A,g+.844,B,.249,.014,dark,12);
+  // Open bin beside the school warning. The inner wall ends at a
+  // recessed liner. The outer shell meets the ground without a base cap.
+  const bin=W.buf('metal',A,B),sand=W.lin('#b5a479'),inside=W.lin('#393532');
+  const ring=(r,h)=>Array.from({length:12},(_,i)=>{
+    const a=i*Math.PI/6;
+    return [A+r*Math.sin(a),g+h,B+r*Math.cos(a)];
+  });
+  const bottom=ring(.27,-.04),rim=ring(.287,.853),lip=ring(.25,.853),liner=ring(.25,.693);
+  for(let i=0;i<12;i++){
+    const j=(i+1)%12,t=(i+.5)*Math.PI/6,u=Math.sin(t),v=Math.cos(t);
+    bin.quad(bottom[i],bottom[j],rim[j],rim[i],[u,-.021,v],uv,sand);
+    bin.quad(rim[i],rim[j],lip[j],lip[i],up,uv,[.61,.56,.41]);
+    bin.quad(lip[i],lip[j],liner[j],liner[i],[-u,0,-v],uv,inside);
+  }
+  for(let i=1;i<10;i+=2)bin.quad(liner[0],liner[i],liner[i+1],liner[i+2],up,uv,inside);
   solid(A,B,.519,.519);
   for(const [frame,a,b] of [[drive,17.896,6.646],[drive,27.551,6.047],[drive,31.953,-5.417],
     [drive,43.199,3.725],[drive,51.673,-4.514],[drive,58.768,6.696],[drive,66.499,5.263],

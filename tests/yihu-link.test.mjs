@@ -101,7 +101,8 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
   const [mx,mz]=drive.point(9.071,6.372),pages=[0,0],posts=[];
   const heads=[0,0,0],sashes=[],returns=[],panes=[];
   const discs=[[698.91,742.02,-1.463],[646.038,730.362,2.08],[...upper.point(140.168,-3.438),.528]];
-  const faces=new Map(discs.map(p=>[p,0]));
+  const mirrors=discs.slice(0,2).map(([x,z])=>({x,z,b:new W.Buf(false)}));
+  let signFaces=0;
   const walls=[],solids=[];
   const part=(m,x,y,z)=>{assert.ok(Number.isFinite(y));inside(x,z)};
   const site={...W,walls,sign(...a){part(...a);boards++},cyl:part,ball:part,V:(...p)=>p,beam(){},
@@ -118,7 +119,7 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
       }
       for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])
         inside(x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a));
-    },buf:m=>({quad(a,b,c,d,n,uv,col){
+    },buf:(m,x,z)=>mirrors.find(q=>m==='metal'&&q.x===x&&q.z===z)?.b??({quad(a,b,c,d,n,uv,col){
       // Check each face of the open door against the 31 mm half-depth.
       if(m==='plain'&&Math.hypot(a[0]-kiosk[0],a[2]-kiosk[1])<1.8&&Math.abs(n[0])>.9&&Math.abs(n[2])>.3){
         const offsets=[a,b,c,d].map(([x,,z])=>(x-kiosk[0]-.417)*n[0]+(z-kiosk[1]-.76)*n[2]);
@@ -135,14 +136,13 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
           assert.ok(u>.341&&u<1.641&&depth>.0555&&depth<.09);
         }
       }
-      // The two mirrors and the school-side disc used to intersect
-      // their 49 mm poles. Include the edge and rear casing in the check.
-      if([.391,.493,.209,.608,.336].includes(col[0]))for(const pole of discs){
-        const [x,z,yaw]=pole;
-        if(Math.hypot(a[0]-x,a[2]-z)>.5)continue;
-        for(const [u,,v] of [a,b,c,d])
-          assert.ok((u-x)*Math.sin(yaw)+(v-z)*Math.cos(yaw)>.049);
-        faces.set(pole,faces.get(pole)+1);
+      if([.608,.336].includes(col[0])){
+        const [x,z,yaw]=discs[2];
+        if(Math.hypot(a[0]-x,a[2]-z)<.5){
+          for(const [u,,v] of [a,b,c,d])
+            assert.ok((u-x)*Math.sin(yaw)+(v-z)*Math.cos(yaw)>.049);
+          signFaces++;
+        }
       }
       if(m==='plain'&&col[0]===.749&&col[1]===.733){
         const q=drive.station(a[0],a[2],-2,2);
@@ -175,7 +175,29 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
       assert.ok(n.reduce((sum,x,i)=>sum+x*norm[i],0)>0,m+' '+a.join());
     }})};
   const items=yihuLink(site,compact);
-  assert.deepEqual([...faces.values()],[57,57,46]); // 24 sides, 11 quads per filled face.
+  assert.equal(signFaces,46);
+  // Mirrors now have indexed curved faces. Check every vertex, including
+  // the back, against the pole and check the crown projects past the glass.
+  for(const [x,z,yaw] of discs.slice(0,2)){
+    const mirror=mirrors.find(q=>q.x===x&&q.z===z).b;
+    assert.ok(mirror);
+    const {P,N,I,nv,ni}=mirror;
+    for(let t=0;t<ni;t+=3){
+      const [a,b,c]=Array.from(I.slice(t,t+3));
+      const ab=[0,1,2].map(i=>P[3*b+i]-P[3*a+i]);
+      const ac=[0,1,2].map(i=>P[3*c+i]-P[3*a+i]);
+      const cross=ab.map((_,i)=>ab[(i+1)%3]*ac[(i+2)%3]-ab[(i+2)%3]*ac[(i+1)%3]);
+      assert.ok(cross.reduce((sum,d,i)=>sum+d*N[4*a+i],0)>0);
+    }
+    let depth=0;
+    for(let i=0;i<nv;i++){
+      const d=(P[3*i]-x)*Math.sin(yaw)+(P[3*i+2]-z)*Math.cos(yaw);
+      assert.ok(d>.049);
+      depth=Math.max(depth,d);
+      part('metal',P[3*i],P[3*i+1],P[3*i+2]);
+    }
+    assert.ok(depth>.24&&depth<.26&&ni===134*3);
+  }
   for(const count of heads)assert.ok(count>=1&&count<=3);
   // The west pane overlaps the fixed glass, exposing the north end.
   assert.equal(sashes.length,2);
@@ -207,4 +229,36 @@ test('the garden walk meets the van apron and stays inside 倚湖湾 on both sid
     clear(x,z);
     assert.equal(linkLift(x,z),.128);
   }
+});
+
+test('the fork warning sits on its backing and the litter bin has an open mouth',()=>{
+  const [A,B]=upper.point(124.07,3.598),g=ground(A,B);
+  const bin=new W.Buf(false),noop=()=>{};
+  let front,back,posts=0;
+  yihuLink({...W,walls:[],beam:noop,solid:noop,ball:noop,
+    cyl:(m,x,y,z,r,h)=>{
+      if(m==='metal'&&r===.049&&h>2){
+        assert.ok(y<ground(x,z));
+        posts++;
+      }
+    },V:(...p)=>p,
+    sign:(...args)=>{front=args},
+    box:(m,...p)=>{if(m==='metal'&&p[3]===1.079&&p[4]===1.079)back=p},
+    buf:(m,x,z)=>m==='metal'&&x===A&&z===B?bin:new W.Buf(false)},true);
+  assert.equal(posts,5);
+  const [,x,y,z,a,w,h]=front,[X,Y,Z,width,height,d,,angle]=back;
+  assert.deepEqual([a,w,h],[angle,width,height]);
+  assert.ok(Math.abs(y-Y-height/2)<.001);
+  assert.ok(Math.abs((x-X)*Math.cos(a)-(z-Z)*Math.sin(a))<.001);
+  assert.ok(Math.abs((x-X)*Math.sin(a)+(z-Z)*Math.cos(a)-d/2-.003)<.001);
+  const heights=[];
+  let feet=0;
+  for(let i=0;i<bin.nv;i++){
+    const [u,v,t]=bin.P.subarray(3*i,3*i+3);
+    if(v<ground(u,t))feet++;
+    if(bin.N[4*i+1]===127&&Math.hypot(u-A,t-B)<.26)heights.push(v-g);
+  }
+  assert.ok(Math.abs(Math.max(...heights)-Math.min(...heights)-.16)<.001);
+  assert.equal(feet,24);
+  assert.ok(bin.ni<96*3);
 });

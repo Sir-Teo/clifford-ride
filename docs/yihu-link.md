@@ -60,9 +60,9 @@ The game uses a roughly 13 m strip at the apron height, turning into the garden.
 
 ## Mirror and sign casings
 
-[Look back at the mirror by the garage](../index.html#survey/650/734/313/5/55/1.8) or [toward the fork](../index.html#survey/693/739/117/4/58/1.85). The 2017 mirror, reverse and school-road views above locate the two mirrors and the no-entry sign. Their poles previously projected through the faces. The casings now sit ahead of the poles with a continuous edge. The 36 mm casing depth and mount offsets are estimates. Both mirrors retain their fixed tint.
+[Look back at the mirror by the garage](../index.html#survey/650/734/313/5/55/1.8) or [toward the fork](../index.html#survey/693/739/117/4/58/1.85). The 2017 mirror, reverse and school-road views above locate the two mirrors and the no-entry sign. Their poles previously projected through the faces. The casings now sit ahead of the poles with a continuous edge. The 36 mm casing depth and mount offsets are estimates. The [curved faces](#curved-mirrors-and-the-school-warning) below supersede the original fixed tint.
 
-The [geometry checks](../tests/yihu-link.test.mjs) verify clearance from the poles and outward face directions. Filling the 24-sided discs from a rim vertex closes the central holes. Together the two mirrors and three signs use 526 triangles for their discs and edges, down from 624. The module grew by 187 bytes with gzip level 9 and uses the same materials. Full Chromium walked 99.15 m from the signs to the ramp and back. Compact WebKit covered 122.27 m along the drive to the fork and back, with a maximum step of 4.26 cm.
+The [geometry checks](../tests/yihu-link.test.mjs) verify clearance from the poles and outward face directions. In the original pass, filling the 24-sided discs from a rim vertex closed the central holes. Together the two mirrors and three signs then used 526 triangles for their discs and edges, down from 624. The module grew by 187 bytes with gzip level 9 and uses the same materials. Full Chromium walked 99.15 m from the signs to the ramp and back. Compact WebKit covered 122.27 m along the drive to the fork and back, with a maximum step of 4.26 cm.
 
 ## Notice cases beside the brick crossing
 
@@ -86,3 +86,13 @@ In compact WebKit, grouping these faces with the metal fittings caused the close
 The post spacing, plate dimensions, cover positions and hydrant profile are estimates. The far post is upright in the model. Both covers follow the existing sloping apron with no change to walking height. The eight chains use crossed strips and keep their original collision lines. Each striped shaft has a single top cap. The [fittings tests](../tests/yihu-posts.test.mjs) check the six posts against the path through the centre and verify both covers and the chain ends.
 
 The [garden walk](../tests/yihu-garden-walk.cjs) covered 41.26 m out and back through the centre opening in full Chromium and compact WebKit. The maximum height change was 5.24 cm. The [booth walk](../tests/yihu-booth-walk.cjs) covered 130.81 m from the garage to [booth 56](yihu-booth.md) and back in each browser.
+
+## Curved mirrors and the school warning
+
+The [garage mirror](../index.html#survey/648/730/260/8/55/1.8) appears across the join between the [upper](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800121705021601287069B&from=PC) and [lower](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021601287069B&from=PC) panels of the May 2017 panorama. The red hood projects furthest above the centre of the glass. At the [other fork](../index.html#survey/696/742/90/8/55/1.67), the [view from the drive](https://mapsv0.bdimg.com/?qt=pdata&pos=4_13&z=5&sid=09004800121705021602452749B&from=PC) shows a similar mirror on a green pole.
+
+Both use the existing metal finish. The curved normals respond to the sky as the camera moves. No vehicles or buildings are reflected. The 79 cm radius of curvature, hood projection, support height and shading are estimates. Each mirror uses 119 vertices instead of 228 and adds 20 triangles for the curvature and hood. The [link tests](../tests/yihu-link.test.mjs) check triangle winding, clearance from the pole and visor depth.
+
+From the street, [look back at the school warning](../index.html#survey/701/747.5/332/10/63/1.71). The [front](https://mapsv0.bdimg.com/?qt=pdata&pos=3_13&z=5&sid=09004800121705021602452749B&from=PC) establishes the black frame and lettering. The thickness and rear finish are inferred. The [side view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800121705021602482509B&from=PC) shows a pale open bin and loose rubbish. The model keeps a single upright bin, with an inset liner and raised rim. It omits the loose rubbish. The five sign and mirror posts and the bin now extend into the sloped ground.
+
+The [north walk](../tests/yihu-north-link-walk.cjs) passes this fork and follows the path from 13座 to the kindergarten doors and back out past 16座. It covered 267.05 m in both full Chromium and compact touch WebKit, with a maximum step of 3.11 cm.

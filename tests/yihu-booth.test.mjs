@@ -9,7 +9,7 @@ W.setData(raw);W.prepRoads();
 const [X,Z]=kiosk,base=W.ground(X,Z)+.119;
 const faces=[],noop=()=>{};
 yihuLink({...W,walls:[],box:noop,beam:noop,ball:noop,cyl:noop,solid:noop,sign:noop,V:(...p)=>p,
-  buf:(m,x,z)=>({quad(a,b,c,d,n){
+  buf:(m,x,z)=>m==='metal'?new W.Buf(false):({quad(a,b,c,d,n){
     if(m==='plain'&&x===X&&z===Z&&n[1]>.8)faces.push([a,b,c,d]);
   }})},false);
 
