@@ -100,6 +100,23 @@ for(const compact of [true,false])test((compact?'compact':'full')+' shows eight 
     ends[+(x>560)]++;
   }
   assert.deepEqual(ends,[116,102]);
+  // The two arch undersides must close exactly onto the tiled lower
+  // edge and reach the glazing without breaking the 62.5 mm repeat.
+  const tile=cells.schoolTile,plain=cells.plain;
+  assert.equal(tile.nv,(compact?12:20)*4*2);
+  const point=(b,i)=>Array.from(b.P.subarray(i*3,i*3+3));
+  const span=(a,b)=>Math.hypot(...a.map((x,i)=>x-b[i]));
+  let joint=0;
+  for(let i=0;i<plain.nv;i+=4){
+    if(plain.N[i*4+1]>-80)continue;
+    assert.deepEqual(point(plain,i+3),point(tile,joint));
+    assert.deepEqual(point(plain,i+2),point(tile,joint+1));
+    assert.ok(Math.abs(span(point(plain,i),point(plain,i+3))-Math.hypot(.174,.052))<.0001);
+    const du=Math.abs(tile.U[2*joint]-tile.U[2*joint+2]);
+    assert.ok(Math.abs(span(point(tile,joint+2),point(tile,joint+3))-.5*du)<.0001);
+    joint+=4;
+  }
+  assert.equal(joint,tile.nv);
   const scooters=items.filter(t=>t.k===5);
   assert.equal(scooters.filter(t=>t.x>=575).length,2);
   assert.equal(scooters.length,3);

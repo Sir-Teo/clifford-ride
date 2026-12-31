@@ -135,13 +135,19 @@ function row(W,compact){
       part(mid,head,-.108,w,1.928,.101,'#42332d','plain');
       for(let j=-1;j<=1;j++)trim(mid+j*w*.24,head,-.044,.036,.968,.042,rim);
       trim(mid,base-.026,-.037,w,.04,.039,rim);
-      const p=(t,dy)=>at(mid-t,base+dy,.116);
+      // One flat span per shoulder. Carry the ceramic grid across
+      // the arch and close the dark underside back to the transom.
+      const p=(t,dy,v=.116)=>at(mid-t,base+dy,v);
+      const n=compact?10:18,t=j=>j<0?-w/2:j>n?w/2:R*(2*j/n-1);
       const f=t=>.498*Math.max(0,1-(t/R)**2);
-      const n=compact?18:36;
-      for(let j=0;j<n;j++){
-        const a=w*(j/n-.5),b=w*((j+1)/n-.5);
-        B.quad(p(a,f(a)),p(b,f(b)),p(b,1.604),p(a,1.604),N,uv,W.lin(cream));
-        B.quad(p(a,f(a)-.052),p(b,f(b)-.052),p(b,f(b)),p(a,f(a)),N,uv,W.lin(rim));
+      const white=W.lin(cream),wood=W.lin(rim),H=top-1.06-base;
+      for(let j=-1;j<=n;j++){
+        const a=t(j),b=t(j+1),A=f(a),D=f(b),slope=(D-A)/(b-a);
+        tile.quad(p(a,A),p(b,D),p(b,H),p(a,H),N,
+          [[a/3,A/3],[b/3,D/3],[b/3,H/3],[a/3,H/3]],white);
+        const bevel=.052/.174,d=Math.hypot(1,slope,bevel);
+        B.quad(p(a,A-.052,-.058),p(b,D-.052,-.058),p(b,D),p(a,A),
+          [(slope*N[2]+bevel*N[0])/d,-1/d,(bevel*N[2]-slope*N[0])/d],uv,wood);
       }
       if(i===6)trim(mid,head-.145,.045,w*.753,.051,.016,'#b82d1e');
     }else if(i===4||i===5){
