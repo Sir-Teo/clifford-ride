@@ -132,6 +132,13 @@ function galleries(W,Y){
           panel(u+1.951,1.368,.136,.147,.058,'#243749');
           panel(u+1.951,1.271,.136,.129,.077,white);
           panel(u+1.951,1.28,.142,.068,.043,'#88aabd');
+          // Red indicator and pale box left of the brown door, February 2024.
+          const v=u-3.323;
+          panel(v,2.059,.12,.18,.239,steel);
+          panel(v,2.077,.128,.158,.21,white);
+          panel(v,2.146,.134,.071,.079,ink);
+          panel(v,2.298,.128,.119,.034,ink);
+          panel(v,2.332,.134,.097,.092,'#bf3137');
           continue;
         }
         glass(u+(b?0:.43),y+.846,d,w,1.912,b?3:6);
@@ -197,7 +204,10 @@ function galleries(W,Y){
         // parapet. Retain the four outside faces in the same batch.
         const rails=W.buf('metal',x,z),colour=W.lin(steel);
         for(let i=0;i<n;i++){
-          const [a,h,b]=P((i+.5)*L/n,y+.845,out);
+          const t=(i+.5)*L/n;
+          // Two uprights fall entirely inside the broad awards piers.
+          if(front&&y===step&&Math.abs(Math.abs(t-L/2)-2.69)<.423-.024)continue;
+          const [a,h,b]=P(t,y+.845,out);
           for(const [u,v] of [[0,1],[1,0],[0,-1],[-1,0]]){
             const pt=(s,k)=>[a+.024*(u+s*v),h+k,b+.024*(v-s*u)];
             rails.quad(pt(-1,0),pt(1,0),pt(1,.263),pt(-1,.263),[u,0,v],uv,colour);

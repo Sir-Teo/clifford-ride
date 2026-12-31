@@ -8,6 +8,10 @@ In [祈福新闻中心’s 21 February 2024 report](https://www.eol.cn/guangdong
 
 The [2021 portrait](https://www.125school.com/Uploads/Ueditor/image/20210428/1619601736395246.jpg) shows the same window rhythm, yellow edge and tricycle. The [wider shot](https://www.125school.com/Uploads/Ueditor/image/20210428/1619601724719981.jpg) shows the awards podium between broad white piers. This supports aligning the podium and tricycle under one frame. The model combines the earlier sports equipment with the clearer architectural view. It omits the seasonal decorations.
 
+[Look beside the brown door](../index.html#survey/349.75/-52.24/16/14/47/1.6). In both February photographs a red fixture sits above a pale box with a dark inset, just outside the door frame. The model estimates its dimensions and leaves its purpose unspecified. Adjacent graduation frames at [03:28.3–03:28.95](https://www.bilibili.com/video/BV1w4411K7jb/?t=208) show round columns and railings along another arcade. The fixture placement comes from the kindergarten photographs alone.
+
+Five faces use the existing wall material. Removing the two railing posts entirely concealed in the square piers saves six triangles overall. The [courtyard tests](../tests/school-kindergarten.test.mjs) count 7,006 triangles in full and 7,014 in compact, excluding the ground patch and sign.
+
 ## What remains uncertain
 
 The [2025 invitation](https://guangdong.eol.cn/gdjc/202504/t20250410_2663151.shtml) places the kindergarten inside 祈福英语实验学校. The [Esri overhead view](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227764/427187) shows a blue courtyard, a curved western edge and two yellow peaks on a dark round pad. Compare the [Bilibili campus aerial at 02:15](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=135) and the [glazed passage at 03:28](https://www.bilibili.com/video/BV1w4411K7jb/?t=208) for context. Neither identifies this wall.

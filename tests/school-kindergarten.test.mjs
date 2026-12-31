@@ -90,7 +90,7 @@ for(const compact of [false,true]){
       assert.ok(new Set(heights).size>=12,'swept profile');
     }
     const tris=boxes.length*12+posts.reduce((s,c)=>s+4*c[7],0)+planes.length*2+ni/3;
-    assert.ok(tris>0&&tris<=7020,'geometry excluding ground patch and sign '+tris);
+    assert.ok(tris>0&&tris<=(compact?7014:7006),'geometry excluding ground patch and sign '+tris);
   });
 }
 
@@ -137,6 +137,13 @@ test('the red awards stand fits under the gallery with the doorway, toy display 
     assert.equal(pots.length,2);
     const frame=boxes.filter(([,x,y,z,w])=>z===-55+1.158&&w===.846);
     assert.equal(frame.length,2);
+    // The pale box and red indicator are outside the left door jamb.
+    const fixture=planes.filter(([m,a,b])=>m==='plain'&&a[0]>350.27&&b[0]<350.48&&
+      a[2]>-54.9&&a[2]<-54.85);
+    assert.equal(fixture.length,5);
+    const [,base,,top]=fixture[0],[,lamp,,cap]=fixture[4];
+    assert.ok(lamp[1]>=top[1]&&lamp[0]>base[0]&&cap[0]<top[0]);
+    assert.ok(cap[0]<353.7-2.57-1.014/2);
     const pane=planes.find(([m,a,b])=>m==='foyer'&&a[2]===-55+.115&&Math.abs(b[0]-a[0]-3.586)<.001);
     assert.ok(pane&&Math.abs((pane[1][0]+pane[2][0])/2-first[1])<.001);
     // The picture and two plates sit outside the glass and inside the
