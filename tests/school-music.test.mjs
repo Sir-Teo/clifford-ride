@@ -17,7 +17,7 @@ for(const compact of [true,false])test('Lower Elementary music room, compact='+c
     },compact);
     const floor=room.floors[0],meshes=room.scene.children.filter(m=>m.isMesh);
     assert.equal(musicViews.length,9);
-    assert.ok(meshes.length<=11&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<21200);
+    assert.ok(meshes.length<=11&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<19700);
     for(const m of meshes)m.material.side=DoubleSide;
     const hit=(p,d,l)=>new Raycaster(new Vector3(...p),new Vector3(...d),0,l).intersectObjects(meshes,false)[0];
     const opening=(y,z)=>hit([-4.55,y,z],[1,0,0],.8);
@@ -28,6 +28,16 @@ for(const compact of [true,false])test('Lower Elementary music room, compact='+c
     assert.ok(opening(2.47,1.46));
     assert.ok(hit([-2.671,1.039,6.64],[0,0,1],.19),'desktop microphone');
     assert.ok(hit([2.225,.8,7.351],[0,-1,0],.16),'drum head');
+    // Across the blue cupboard from left to right, the red drum widens
+    // toward the pale rim, then two baskets have contents above the lip.
+    const height=z=>hit([3.315,1.25,z],[0,-1,0],.5).point.y;
+    assert.ok(Math.abs(height(2.428)-1.007)<.001);
+    const side=y=>hit([2.99,y,2.428],[1,0,0],.45).point.x;
+    assert.ok(side(.995)<side(.87)-.03);
+    for(const z of [2.847,3.22]){
+      assert.ok(height(z)>1.01);
+      assert.ok(Math.abs(height(z+.125)-.967)<.001);
+    }
     // Look across the rug. Daylight passes under the middle panel,
     // while the two pedestal fronts reach down beside the opening.
     const desk=(y,z)=>hit([1.92,y,z],[1,0,0],1);

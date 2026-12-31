@@ -20,6 +20,12 @@ The [classroom film notes](school-film.md) compare the other three views with th
 
 The [2019 graduation film at 08:54–08:56](https://www.bilibili.com/video/BV1w4411K7jb/?t=534) also shows a black speaker and trailing cables in a different classroom. It gives no evidence for the location or layout of this room.
 
+## Blue cupboard
+
+In [view 3](../index.html#school/music/3), compare the cupboard with the left side of the [elementary class photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i5a7fe5b06525a5c5/version/1789630139/image.jpg). Three bright decorations and a yellow disc sit high on the blue panel. Below them, a round red object with a pale top sits beside pale yellow and pink baskets. Red and green shapes rise above the rims. The pinwheels, drum, basket slots and individual contents interpret indistinct details. The photograph does not identify particular instruments.
+
+The decorations reuse the existing display texture. Flat basket slots and grouped contents replace individual sticks and mallet heads. Both graphics modes use 19,649 triangles and 33,960 vertices in the room, saving 356 triangles and 398 vertices.
+
 ## Teaching desk beneath the window
 
 [Look across the rug](../index.html#school/music/1). In the [Bilingual Elementary class photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i5a7fe5b06525a5c5/version/1789630139/image.jpg), daylight shows between two grey pedestals. Both round fittings are on the left. A short silver strip sits below the desktop between the supports. The panel height, depth of the supports and strip profile are estimates. The [CA film at 00:17–00:19](https://www.bilibili.com/video/BV1ft411Q7r5/?t=17) shows a tiled passage and an open door. Neither those frames nor [the 公众号 division and event references](wechat-sources.md#division-and-event-searches) and primary arts festival and Open Day searches establish the room's precise location.

@@ -98,7 +98,7 @@ function piano({box,cyl,beam,V},b,shadow){
   b(X,.51,z-.197,.492,.031,.086,black);
 }
 
-function display({art,panel,cyl},b,shadow){
+function display({art,panel,plane,cyl},b,shadow){
   const x=3.367,z=2.951;
   shadow(x,z,.536,1.494);
   b(x,.018,z,.491,.79,1.513,blue);
@@ -114,8 +114,9 @@ function display({art,panel,cyl},b,shadow){
     const grad=g.createLinearGradient(0,0,0,h);
     grad.addColorStop(0,'#479cbd');grad.addColorStop(1,'#387da2');
     g.fillStyle=grad;g.fillRect(0,0,w,h);
-    for(let i=0;i<5;i++){
-      const x=73+i*92,y=63+16*Math.sin(3*i+1),r=39+5*Math.cos(i);
+    g.fillStyle='#e8ce83';g.beginPath();g.arc(471,65,30,0,2*pi);g.fill();
+    for(let i=0;i<3;i++){
+      const x=82+i*132,y=63+16*Math.sin(3*i+1),r=47+5*Math.cos(i);
       g.save();g.translate(x,y);
       g.strokeStyle='#e6efd3';g.lineWidth=1.8;
       g.beginPath();g.moveTo(0,-59);g.lineTo(0,161+i%3*19);g.stroke();
@@ -138,15 +139,21 @@ function display({art,panel,cyl},b,shadow){
     }
   });
   panel('pinwheels',x+.175,.834,z,1.513,1.008,-pi/2);
-  for(let j=0;j<3;j++){
-    const Z=z-.507+j*.461,c=['#cc4337','#f5dc85','#e2a7b7'][j];
-    b(x-.052,.835,Z,.292,.137,.378,c);
-    b(x-.052,.965,Z,.316,.033,.409,c);
-    b(x-.052,.998,Z,.265,.004,.357,['#803b32','#c0993f','#a87189'][j]);
-    for(let k=0;k<5;k++){
-      const Y=1.051+.031*Math.sin(k+j);
-      cyl('metal',x-.092+.02*(k%2),.971,Z+.052*(k-2),.007,Y-.971,steel,6,.007,0);
-      cyl('plain',x-.092+.02*(k%2),Y,Z+.052*(k-2),.019,.049,paint[k+j],8,.031);
+  // The pale rim on the round red object suggests a drum. Two slotted
+  // baskets hold separate red and green clusters in the class photo.
+  const u=x-.052;
+  cyl('plain',u,.834,z-.523,.124,.154,'#b93239',14,.163,0);
+  cyl('plain',u,.988,z-.523,.171,.019,'#f2d7a8',14,.171,3);
+  for(let j=0;j<2;j++){
+    const Z=z-.104+j*.373,c=j?'#e2a7b7':'#efdb9a',shade=j?'#a87189':'#af8b48';
+    b(u,.834,Z,.277,.112,.337,c);
+    b(u,.944,Z,.302,.022,.359,c);
+    plane('plain',u,.967,Z,.254,.311,shade);
+    for(let k=-4;k<=4;k++)panel('plain',u-.14,.857,Z+.034*k,.015,.068,-pi/2,shade);
+    for(let k=-1;k<=1;k++){
+      const Y=.998+.035*Math.cos(k*2+j);
+      cyl('plain',u+.065*k,.966,Z+.064*k,.044,Y-.95,j?'#56954d':'#b52631',8,.058,0);
+      cyl('plain',u+.065*k,Y+.016,Z+.064*k,.058,.039,j?'#8abf62':'#df4046',8,.026,2);
     }
   }
 }
