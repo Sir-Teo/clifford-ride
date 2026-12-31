@@ -215,7 +215,7 @@ import {qianseMart,martVerge,martFloor,onMartLink} from './qianse-mart.js';
 import {lakeviewPassage,passageLift} from './lakeview-passage.js';
 import {lakeviewEast} from './lakeview-east.js';
 import {lakeviewAccess} from './lakeview-parking.js';
-import {stopX,stopZ,pitch} from './fuyin-stop.js';
+import {stopX,stopZ,pitch,stopOffset} from './fuyin-stop.js';
 import {fuyinWindow} from './fuyin-window.js';
 import {fuyinMart,martAccess,martGround} from './fuyin-mart.js';
 import {gardenCrossings,gardenSteps} from './qianse-crossings.js';
@@ -2705,6 +2705,17 @@ function land(x,z,h){
     }
   }
   const paved=D.equ&&equGateLift(x,z)>0||parkPaving(x,z)||onMartLink(x,z)||lakePath(x,z)||D.academy&&yardLanding(x,z);
+  // A tap on the 福荫路 pavement should stay on that side of the street.
+  // Use the usual collision checks and leave carriageway taps to landing().
+  const verge=D.cqu&&D.equ&&x>405&&x<425&&nearRoad(x,z,rideable);
+  if(verge&&verge.r.i===9&&verge.e>=.46){
+    const heading=h??Math.atan2(verge.tx,-verge.tz);
+    let foot=verge.e<=1.75&&streetFoot(x,z,heading);
+    // A roof or bin tap belongs on the same clear strip as the map walk.
+    if(!foot&&Math.abs(x-stopX)<=pitch/2&&z>=stopZ-2.5*pitch&&z<=252.38)
+      foot=streetFoot(verge.x-stopOffset,z,heading);
+    if(foot)return placePlayer(foot);
+  }
   const court=(onVillaWalk(x,z)||rowWalkAt(x,z)||shoreFoot(x,z)||qianseFoot(x,z)||D.mingdu&&mingduCourtDrive(x,z)||D.yiyunCourt&&yiyunOnWalk(x,z)||
     mall&&wonderCourtLift(x,z)>0||D.huoli&&(gateLift(x,z)>0||onHuoliBridge(x,z)))&&streetFoot(x,z,h??Math.PI);
   const start=court||(paved?{x,z,h:h??Math.PI}:springGuide?.start(x,z,h)??landing(x,z,h));

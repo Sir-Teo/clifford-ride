@@ -25,6 +25,7 @@ export function gardenWalk(z,side){
 
 // Measured in the local frame of the hillside parking. Space the turns
 // by distance travelled so no one sprints sideways across the forecourt.
+import {stopOffset} from './fuyin-stop.js';
 import {innerPoint} from './funing-inner-plan.js';
 import {insidePoint} from './tianhu-footway.js';
 export const hillside=[[35,5.4],[40.85,5.4],[41.7,7.4],[42.8,10.65],[43.56,11.38],
@@ -69,7 +70,7 @@ export function upperFuning(road,d,side){
 // Each narrowing has a short taper at both ends. Keep the same pair
 // spacing along the shared lanes and beside the avenue posts.
 const fuhua=lane(5.7);
-const westFuyin=[[74.8,77,lane(4.95)],[125,135,lane(5.15)],
+const westFuyin=[[74.8,77,lane(4.95)],[117,135,lane(stopOffset)],
   [291,311,lane(4.08)],[323,330,lane(4.05)]];
 const eastFuyin=[[875.4,879.4,lane(5.95)]];
 const westFuhua=[[376,380,lane(5.47)],[539,543,lane(4.98)]];

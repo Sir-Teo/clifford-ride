@@ -19,14 +19,13 @@ export function fuyinWalks(road){
       let {offset}=cquWalk(9,Math.max(12,d),sign);
       if(sign<0&&d===286.94)offset=4.48; // turn east of the bins
       else if(sign<0&&d===288)offset=3.75;
-      else if(sign<0&&d>=122&&d<=135)offset=5.15;
       else if(sign<0&&(d>=291&&d<=311||d>=323&&d<=330))offset=3.66;
       else if(offset===5.4)offset=5.8;
       return [x-v*sign*offset,z+u*sign*offset].map(n=>Math.round(n*100)/100);
     });
     return {points,index:d=>ds.indexOf(d)};
   }
-  const west=side(-1,[71.8,74.8,77,80,118,122,135,138,286.94,288,291,311,314,315.94,320,323,330,333,955]);
+  const west=side(-1,[71.8,74.8,77,80,117,122,135,138,286.94,288,291,311,314,315.94,320,323,330,333,955]);
   const east=side(1,[872.4,875.4,879.4,882.4]).points;
   const p=west.points,a=west.index(122),b=west.index(135);
   path(p.slice(0,a+1));

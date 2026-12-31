@@ -65,3 +65,9 @@ Compare the [blue bin and planting](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z
 ### Reading the stop on the map
 
 [Zoom in on the stop](../index.html#explore/406/242/12). The five terracotta squares use the roof pitch from the street model. The two tones distinguish the four sloping faces and do not indicate material changes. The thin marks in the northern bed are the three noticeboards. The walking line runs along the road side of the columns. The small riding map reduces the entire shelter to one strip at the same position. Other bus shelters retain their own symbols.
+
+### Landing on the pavement
+
+On 福荫路, a clear tap 0.46–1.75 m beyond the carriageway edge keeps the selected side and any supplied heading. These are clearance margins inside the game's 2.1 m pavement. Tapping a seat or bin from the aerial view uses the strip on the road side of the shelter after the same collision checks. The stop and bin positions follow the street views above. The 5.15 m offset from the road centre is a gameplay measurement.
+
+The mapped path and pedestrians hold that offset south past the last bin before turning back towards the hedge. [Start next to the blue bin](../index.html#explore/411.23/251.98/12). The two regressions in `tests/fuyin-landing.cjs` and `tests/fuyin-stop-walk.cjs` cover both pavement choices, the five seats, all three bins and the walk through the junction.

@@ -8,6 +8,7 @@ import {equBlocked,equCars} from '../equ-parking.js';
 import {equGardens} from '../equ-gardens.js';
 import {equPaths} from '../equ-paths.js';
 import {northernSite} from '../north-landmarks.js';
+import {fuyinWalks} from '../tools/pages/fuyin-walks.mjs';
 import {fuyinRoad} from '../fuyin-road.js';
 
 W.setData(data);
@@ -101,6 +102,23 @@ for(const mode of ['compact','full']){
         marks++;
       }
       assert.equal(marks,16);
+    }
+  });
+
+  test(mode+' · map walkers and passing pairs clear the outer bin lids',()=>{
+    const road=W.roads[9],west=fuyinWalks(road)[0].p;
+    const lids=boxes.filter(([,x,,z,w])=>w===.542&&x>410&&z>251&&z<253);
+    assert.equal(lids.length,2);
+    for(const [,x,,z,w,,depth] of lids){
+      for(const Z of [z-depth/2,z,z+depth/2]){
+        const i=west.findIndex(([,v])=>v<=Z);
+        const [[a,b],[u,v]]=west.slice(i-1,i+1);
+        const mapX=a+(u-a)*(Z-b)/(v-b);
+        const d=nearRoad(mapX,Z).at,{offset,turn}=cquWalk(9,d,-1);
+        const [X,,tx,tz]=W.at(road,d);
+        const inner=X+tz*(offset+turn)-Math.abs(tx)*.42;
+        assert.ok(Math.min(inner,mapX-.4)>x+w/2+.25);
+      }
     }
   });
 
