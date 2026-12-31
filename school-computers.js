@@ -31,9 +31,14 @@ export function makeComputers(W){
     g.fillStyle='#61646b';
     for(let i=0;i<15;i++)for(let j=0;j<5;j++){
       if(j===4&&i>3&&i<10)continue;
-      g.fillRect(i*21+5,6+j*21,j===4&&i===3?142:17,16);
+      g.fillRect(i*18+7,6+j*21,j===4&&i===3?123:15,16);
     }
+    // Use the margin for the pale earcup ring and its dark centre.
+    g.beginPath();g.arc(300,56,11,0,2*pi);
+    g.lineWidth=6;g.strokeStyle='#abc578';g.stroke();
   });
+  const keyboard=[[0,0],[.875,0],[.875,1],[0,1]];
+  const ring=[[.8875,5/14],[.9875,5/14],[.9875,9/14],[.8875,9/14]];
   for(const row of [0,1,2,3]){
     const z=2+row*1.5;
     for(const s of [-1,1])for(let j=0;j<4;j++){
@@ -69,7 +74,7 @@ export function makeComputers(W){
         for(let k=0;k<6;k++)panel('plain',x-.117+.042*k,1.083,Z-.061,.025,.006,pi,pc);
       }
       b(x-.03,.734,z+.105,.351,.018,.121,pc);
-      plane('keys',x-.03,.754,z+.105,.343,.118);
+      plane('keys',x-.03,.754,z+.105,.343,.118,'#ffffff',keyboard);
       b(x+.251,.734,z+.142,.154,.006,.19,'#5b6b76');
       b(x+.25,.74,z+.139,.055,.022,.087,pc);
       for(const k of [-1,1])b(x+.25+k*.013,.76,z+.119,.024,.009,.045,ink,0,-.132);
@@ -84,8 +89,10 @@ export function makeComputers(W){
           const p=i=>V(X+.072*Math.cos(i*pi/8),.749,z-.087*Math.sin(i*pi/8));
           beam('plain',p(k),p(k+1),.013,.018,pc,true);
         }
-        for(const a of [-1,1])cyl('plain',X+a*.067,.734,z,.032,.043,pc,8,.027,2);
-        cyl('plain',X+.067,.777,z,.021,.004,'#abc578',8,.021,2);
+        for(const a of [-1,1]){
+          cyl('plain',X+a*.067,.734,z,.032,.043,pc,8,.027,2);
+          plane('keys',X+a*.067,.778,z,.035,.035,'#ffffff',ring);
+        }
         const mic=V(X-.036,.743,z+.081);
         beam('plain',V(X+.067,.758,z+.01),mic,.006,.006,pc,true);
         b(mic.x,.735,mic.z,.033,.016,.017,pc,.43);
