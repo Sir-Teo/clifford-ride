@@ -83,7 +83,16 @@ function graphics(g,food){
       }
       g.fillStyle=blue;g.beginPath();g.moveTo(28,650);g.lineTo(105,622);
       g.lineTo(88,721);g.closePath();g.fill();
-      for(let j=0;j<9;j++)fill(122,629+j*11,55+j*21%43,3,paint[(j+2)%8]);
+      // Illustrated fold-out and ingredient key, without student text.
+      for(let j=0;j<7;j++)fill(37+j*6,654+j*6,52-j*6,2,'#81add4');
+      type(171,645,'INGREDIENTS',14,'#b55134',98);
+      fill(123,649,96,2,'#b55134');
+      for(let j=0;j<3;j++){
+        const x=137+32*j;
+        dot(x,675,11,['#edbf63','#7d994a','#e4ab96'][j]);
+        fill(x-9,693,18,2,ink);
+      }
+      for(let j=0;j<3;j++)fill(122,706+j*9,55+j*21%43,3,paint[(j+2)%8]);
       for(let j=0;j<4;j++)fill(22,747+j*13,128+j*19,4,ink);
       continue;
     }
@@ -188,16 +197,53 @@ export function makeShowcase(W,d){
   }
 }
 
+// CIS Showcase 01:34–01:35, before the camera closes in on the yellow
+// board. The steel bowls curve inward at the foot, with most of the
+// rim visible above the salad. The adjacent cups sit in rows in front
+// of a black handled pot. Fill levels and the number of cups are inferred.
+// Share vertices along the rings, except at the lip and the fill line.
+// The table hides the bases, so neither vessel needs a bottom cap.
+const circle=n=>Array.from({length:n},(_,i)=>[Math.cos(2*pi*i/n),Math.sin(2*pi*i/n)]);
+const bowlRim=circle(16),cupRim=circle(9);
+function vessel(W,x,y,z,bowl){
+  const b=W.buf(bowl?'metal':'plain'),points=bowl?bowlRim:cupRim,n=points.length;
+  const ring=(r,h,angle,tint)=>{
+    const start=b.nv,c=W.lin(tint),ny=Math.cos(angle),radial=Math.sin(angle);
+    for(const [u,v] of points){
+      b.v(x+r*u,y+h,z+r*v,u*radial,ny,v*radial,0,0,...c);
+    }
+    return start;
+  };
+  const join=(a,c)=>{
+    for(let i=0;i<n;i++){
+      const j=(i+1)%n;
+      b.tri(a+i,a+j,c+i,c+i,a+j,c+j);
+    }
+  };
+  const r=bowl?.234:.056,h=bowl?.19:.114,depth=bowl?.067:.022;
+  const base=ring(bowl?.092:.039,0,bowl?2.65:1.72,bowl?'#8d7a71':trim);
+  const rim=ring(r,h,1.72,bowl?'#deded4':paper);
+  if(bowl){
+    const middle=ring(.196,.075,2.11,'#a4a4ab');
+    join(base,middle);join(middle,rim);
+  }else join(base,rim);
+  const inner=bowl?.224:.051,floor=bowl?.19:.048;
+  join(ring(r,h,0,paper),ring(inner,h,0,paper));
+  join(ring(inner,h,-1.38,bowl?steel:pearl),ring(floor,h-depth,bowl?-.95:-1.44,bowl?'#817b70':trim));
+  const fill=ring(floor,h-depth,0,bowl?'#c6ae75':'#d5c2a1');
+  for(let i=1;i<n-1;i++)b.tri(fill,fill+i,fill+i+1);
+}
+
 // Both gingham patterns and all the folded hems use a single batch.
 function recipes(W,b,bench){
   const {art,cyl,beam,V,panel,plane}=W;
   const top=.796;
-  art('gingham',512,320,g=>{
-    g.fillStyle=paper;g.fillRect(0,0,512,320);g.globalAlpha=.57;
+  art('gingham',256,160,g=>{
+    g.fillStyle=paper;g.fillRect(0,0,256,160);g.globalAlpha=.57;
     for(const [i,tint] of ['#d8374a','#57a886'].entries()){
       g.fillStyle=tint;
-      for(let j=0;j<16;j++)g.fillRect(32*j,i*160,16,160);
-      for(let j=0;j<5;j++)g.fillRect(0,i*160+32*j,512,16);
+      for(let j=0;j<32;j++)g.fillRect(8*j,i*80,4,80);
+      for(let j=0;j<10;j++)g.fillRect(0,i*80+8*j,256,4);
     }
   });
   for(const [i,x] of [-2.114,2.114,-2.114,2.114].entries()){
@@ -214,9 +260,14 @@ function recipes(W,b,bench){
     b(u,top,z-.24,.749,1.064,.054,paint[i]);
     panel('display',u,top+.026,z-.209,.679,1.023,0,pearl,card(i));
     panel('display',u,top+.029,z-.272,.669,1.011,pi,pearl,card(i));
-    b(u,top+.765,z-.235,.034,.575,.023,steel);
+    if(i!==0)b(u,top+.765,z-.235,.034,.575,.023,steel);
     if(i===0){
-      for(let j=0;j<3;j++)b(u+.118,top+1.175+j*.058,z-.238,.228,.058,.018,[ochre,red,ink][j]);
+      // The close-up shows the German tricolour attached to the top
+      // left edge, and a smaller matching sample tucked at the foot.
+      for(let j=0;j<3;j++){
+        b(u-.222,top+1.063+j*.05,z-.238,.228,.05,.018,[ochre,red,ink][j]);
+        b(u-.279,top+.021+j*.035,z-.204,.118,.035,.012,[ochre,red,ink][j]);
+      }
     }
     b(u,top,z+.288,.227,.141,.018,paper);
     panel('display',u,top+.006,z+.299,.212,.13,0,pearl,strip(i));
@@ -224,27 +275,28 @@ function recipes(W,b,bench){
       // Rolled rims, recessed steel interiors, spoons and diced potato.
       for(let j=0;j<2;j++){
         const a=x-side*(.085+j*.612);
-        cyl('metal',a,top,z,.107,.172,'#a9adaf',20,.233);
-        cyl('metal',a,top+.173,z,.24,.017,'#e7e5dc',20);
-        cyl('plain',a,top+.191,z,.218,.004,'#777c72',20);
-        for(let n=0;n<24;n++){
-          const r=.027*Math.sqrt(n),t=n*2.4;
-          b(a+r*Math.cos(t),top+.194+(n%3)*.009,z+r*Math.sin(t),.051,.033,.039,n%5?'#efcb7d':'#8baf5a',t,.12);
+        vessel(W,a,top,z,true);
+        for(let n=0;n<19;n++){
+          const r=.036*Math.sqrt(n),t=n*2.4;
+          b(a+r*Math.cos(t),top+.117+n%3*.004,z+r*Math.sin(t),.057,.035,.044,n%5?'#efcb7d':'#8baf5a',t,.12);
         }
-        beam('metal',V(a-side*.026,top+.214,z+.021),V(a-side*.229,top+.431,z-.119),.021,.009,steel);
+        if(j){
+          beam('metal',V(a,top+.162,z),V(a-side*.229,top+.391,z-.119),.024,.012,steel);
+          cyl('plain',a,top+.146,z,.042,.023,'#85af5a',10,.057,2);
+        }
       }
     }else{
       // Insulated pot, sample cups and the propped tablet in the film.
       cyl('plain',x,top,z,.16,.286,ink,14);
       cyl('metal',x,top+.285,z,.179,.023,steel,14);
       cyl('plain',x,top+.305,z,.055,.038,ink,12);
+      for(const s of [-1,1])b(x+.18*s,top+.216,z,.086,.052,.087,ink,0,0,-s*.24);
       for(let j=0;j<15;j++){
         const a=x-side*(.295+(j%5)*.125),v=z-.123+.156*Math.floor(j/5);
-        cyl('plain',a,top,v,.039,.114,paper,9,.056);
-        cyl('plain',a,top+.115,v,.048,.002,'#d5c2a1',9);
+        vessel(W,a,top,v,false);
       }
-      b(x-side*.96,top,z+.05,.299,.207,.026,ink);
-      panel('display',x-side*.96,top+.014,z+.065,.268,.169,0,paper,screen);
+      b(x-side*1.049,top,z+.05,.299,.207,.026,ink);
+      panel('display',x-side*1.049,top+.014,z+.065,.268,.169,0,paper,screen);
     }
   }
 }
