@@ -59,6 +59,28 @@ for(const compact of [true,false]){
     visit(X,-90);
     for(const id of Object.keys(passageWidth))assert.ok(!scene.getObjectByName(label(id)));
   }));
+  test('return to the classroom sheds hidden side rooms and retains a diagonal view, compact='+compact,()=>run(compact,(door,scene)=>{
+    const camera=new PerspectiveCamera(60,1.6,.05,300);
+    const look=(x,z,tz)=>{
+      door.update(x,z,0,0,y+1.62);
+      camera.position.set(x,y+1.62,z);camera.lookAt(X,y+1.62,tz);
+      door.lower.enclosed(camera);
+      door.lower.restore();
+    };
+    const room=id=>scene.getObjectByName(label(id));
+    for(const z of [-99.57,-105.1,-112.77,-115])look(X,z,-127);
+    const visited=['music','library','clinic'].map(room);
+    assert.ok(visited.every(r=>r&&!r.visible));
+    look(X,-120,-127);
+    assert.ok(visited.every(r=>!r.parent&&!r.children.length));
+    look(X-1.36,-120,-115.5);
+    const library=room('library');
+    assert.ok(library?.visible);
+    for(let i=0;i<4;i++){
+      look(X-1.36,-120,-115.5);
+      assert.equal(room('library'),library);
+    }
+  }));
   test('Lower Elementary keeps the right end of the passage visible, compact='+compact,()=>run(compact,(door,scene)=>{
     const camera=new PerspectiveCamera(52,1.5,.05,1000),lower=door.lower;
     const aim=(x,z,tx,tz)=>{

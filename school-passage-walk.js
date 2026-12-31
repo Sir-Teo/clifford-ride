@@ -81,13 +81,15 @@ export function passageWalk(S,y,compact,base=y-.27){
   function update(x,z,time,rain,eye=y+1.62){
     sky=time;wet=rain;
     courts.update(x,z,eye);
-    const walk=eye<y+6&&z< -95.4&&x<324&&inside(x,z);
+    // Give both ends of the passage a camera-length buffer. Once the
+    // walker returns to the classroom, only a diagonal through the
+    // doorway needs any of the three furnished rooms to stay resident.
+    const away=z<Z-2.4||z> -93;
+    const walk=!away&&eye<y+6&&z< -95.4&&x<324&&inside(x,z);
     if(!resident&&!walk)return;
     for(const r of rooms){
       const d=Math.abs(z-r.z),u=(x-X)*r.side,here=r.contains(x,z);
-      // A long diagonal look can expose the last door from the
-      // classroom. Avoid disposing and rebuilding that room every frame.
-      if(!walk&&(eye>y+9||z< -127||z> -93&&!r.seen||z> -40||Math.abs(x-X)>15)){
+      if(!walk&&(eye>y+9||z< -127||away&&!r.seen||z> -40||Math.abs(x-X)>15)){
         release(r);
       }else if(r.model||walk&&(here||d<2.6&&u>-.44&&u<=2.34))prepare(r);
     }
@@ -177,7 +179,7 @@ export function passageWalk(S,y,compact,base=y-.27){
         }
       }
       // A gap between the piers can still frame an open classroom.
-      r.seen=!!show&&!!court;
+      r.seen=!!show&&(inClass||!!court);
       if(show)prepare(r);
       if(r.group)r.group.visible=show;
     }
