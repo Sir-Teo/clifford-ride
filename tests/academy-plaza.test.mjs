@@ -34,6 +34,22 @@ const env={...W,tops,buf:m=>cells[m]??=new W.Buf(),
 };
 const trees=makeAcademyPlaza(env);
 
+test('the coping closes each lawn with matching mitres and upward-facing tops',()=>{
+  const loops=[],turf=new W.Buf();
+  let samples=0;
+  clippedLawns({ground:(x,z)=>{samples++;return W.ground(x,z)},lin:W.lin,
+    buf:m=>m==='academyTurf'?turf:{quad:(a,b,c,d,n)=>{if(n[1]===1)loops.push([a,b,c,d])}}});
+  assert.ok(samples<=1650);
+  assert.equal(loops.length,4*68);
+  for(let i=0;i<loops.length;i++){
+    const [a,b,c,d]=loops[i],next=loops[i%68===67?i-67:i+1];
+    assert.deepEqual(c,next[1]);
+    assert.deepEqual(d,next[0]);
+    assert.ok((b[2]-a[2])*(d[0]-a[0])>(b[0]-a[0])*(d[2]-a[2]));
+    assert.ok(Math.abs(a[1]-W.ground(a[0],a[2])-.251)<1e-6);
+  }
+});
+
 test('the four lawn grids and the round bed share vertices and close the last ring',()=>{
   const turf=new W.Buf(),rim=new W.Buf();
   clippedLawns({ground:W.ground,lin:W.lin,buf:m=>m==='academyTurf'?turf:rim});

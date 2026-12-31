@@ -20,16 +20,24 @@ export function clippedLawns({buf,ground,lin}){
     return k;
   }
   const fill=(a,b,c,d)=>turf.tri(a,b,c,a,c,d);
-  function coping(u,v){
-    const dx=v[0]-u[0],dz=v[1]-u[1],L=Math.hypot(dx,dz),n=[-dz/L,0,dx/L];
-    const pieces=Math.max(1,Math.round(L/.93));
-    const q=(t,k,h)=>at([u[0]+dx*t+n[0]*k,u[1]+dz*t+n[2]*k],h);
-    for(let i=0;i<pieces;i++){
-      const a=(i+.009)/pieces,b=(i+.991)/pieces;
-      const col=edges[Math.abs(Math.floor(17*u[0]+9*u[1])+i)%5];
-      for(const [h,H,w,W,N] of [[.08,.251,-.064,-.064,n.map(t=>-t)],[.251,.251,-.064,.064,up],[.251,.08,.064,.064,n]]){
-        rim.quad(q(a,w,h),q(b,w,h),q(b,W,H),q(a,W,H),N,[[0,0],[L,0],[L,.16],[0,.16]],
-          col,undefined,[h<.1?.25:1,h<.1?.25:1,H<.1?.25:1,H<.1?.25:1]);
+  // Offset both sides of each joint along the angle bisector, so the
+  // straight stones meet the arcs without the old open triangular gaps.
+  function coping(loop){
+    const normals=loop.map(([x,z],i)=>{
+      const [X,Z]=loop[(i+1)%loop.length],l=Math.hypot(X-x,Z-z);
+      return [(z-Z)/l,0,(X-x)/l];
+    });
+    const sections=loop.map(([x,z],i)=>{
+      const n=normals[i],p=normals.at(i-1),w=.064/(1+n[0]*p[0]+n[2]*p[2]);
+      const side=d=>at([x+d*w*(n[0]+p[0]),z+d*w*(n[2]+p[2])],.251);
+      const l=side(-1),r=side(1),foot=([x,y,z])=>[x,y-.171,z];
+      return [foot(l),l,r,foot(r)];
+    });
+    for(const [i,b] of sections.entries()){
+      const a=sections.at(i-1),n=normals.at(i-1),col=edges[i%5];
+      for(const [j,N] of [n.map(v=>-v),up,n].entries()){
+        const u=j===0?.32:1,v=j===2?.32:1;
+        rim.quad(a[j],a[j+1],b[j+1],b[j],N,[[0,0],[0,.16],[1,.16],[1,0]],col,undefined,[u,v,v,u]);
       }
     }
   }
@@ -47,9 +55,10 @@ export function clippedLawns({buf,ground,lin}){
       const next=row(j+1);
       for(let k=1;k<radii.length;k++)fill(prev[k-1],next[k-1],next[k],prev[k]);
       prev=next;
-      for(const t of [0,1])coping(bed(j,t),bed(j+1,t));
-      if(!j||j===23){const i=j?24:0;coping(bed(i,0),bed(i,1))}
     }
+    const arc=t=>Array.from({length:25},(_,i)=>bed(i,t));
+    const line=i=>Array.from({length:9},(_,j)=>bed(i,(j+1)/10));
+    coping([...arc(0),...line(24),...arc(1).reverse(),...line(0).reverse()]);
   }
   const y=ground(X,Z)+.287,centre=vertex([X,y,Z],1);
   const ring=(r,f)=>Array.from({length:80},(_,i)=>
