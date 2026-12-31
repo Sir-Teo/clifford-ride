@@ -24,6 +24,23 @@ for(const compact of [true,false])test('International library sweep, book detail
     assert.equal(pictures.geometry.index.count,5*6);
     const bindings=meshes.find(m=>m.material.map?.image.width===1024&&m.material.map.image.height===384);
     assert.ok(bindings.geometry.index.count>3000*6);
+    // The punched blue bookend in views 1 and 2 has an opening through
+    // to the pink book's jacket, above the projecting foot.
+    const stop=(x,y)=>new Raycaster(new Vector3(x,y,2.72),new Vector3(0,0,-1))
+      .intersectObjects(meshes,false)[0].distance;
+    const slot=stop(4.75,1.19);
+    assert.ok(slot>stop(4.675,1.19)+.007&&slot>stop(4.75,1.29)+.007);
+    assert.ok(slot>stop(4.75,1.134)+.06);
+    // At two heights across the close-up the two spines lean together
+    // while preserving their order, with no overlap at the red edge.
+    for(const h of [.04,.19]){
+      for(const [z,title] of [[1.318,1],[1.358,10]]){
+        const eye=new Vector3(2.1,1.132+h,z-.17*h);
+        const hit=new Raycaster(eye,new Vector3(1,0,0)).intersectObjects(meshes,false)[0];
+        assert.equal(hit.object,bindings);
+        assert.equal(Math.floor(hit.uv.x*16),title);
+      }
+    }
     assert.equal(shelfViews.length,7);
     assert.deepEqual(Object.values(roomFilms.shelves).map(v=>v[1]),[203,203,204,204,205,730]);
     const door=studioDoors.find(d=>d.id==='shelves');

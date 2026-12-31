@@ -87,14 +87,25 @@ function books({art,lin,buf},r){
     bindings.forEach((c,i)=>{
       const x=i*64;
       g.fillStyle=c;g.fillRect(x,0,64,384);
-      const foil=i===6?ink:i%3?'#f7e6ad':pearl;
+      const language=i===1||i===10;
+      const foil=i===6||i===10?ink:i%3?'#f7e6ad':pearl;
       g.fillStyle=foil;
       g.fillRect(x+3,13,58,3);g.fillRect(x+4,21,56,1);
       g.save();g.translate(x+23,36);g.rotate(pi/2);
-      g.font='bold 21px serif';
-      g.fillText(['Rivers','Language','Poetry','Atlas','Orchards','Sunset','Design','Science'][i%8],0,0);
+      if(language){
+        g.font='bold 13px sans-serif';g.fillText('Elements of',23,-18);
+        g.font='bold 34px sans-serif';g.fillText('Language',22,14);
+      }else{
+        g.font='bold 21px serif';
+        g.fillText(['Rivers','Language','Poetry','Atlas','Orchards','Sunset','Design','Science'][i%8],0,0);
+      }
       g.restore();
-      for(let t=0;t<4;t++)g.fillRect(x+44,36+36*t,2+r()*5,20+r()*13);
+      for(let t=0;t<4;t++){
+        const w=2+r()*5,h=20+r()*13;
+        if(!language)g.fillRect(x+44,36+36*t,w,h);
+      }
+      if(i===10){g.fillStyle='#922c39';g.fillRect(x,0,8,384)}
+      g.fillStyle=foil;
       g.fillRect(x+17,248,30,3);
       const shade=g.createLinearGradient(x,0,x+64,0);
       for(const [u,v] of [[0,'#00071299'],[.17,'#ffffff44'],[.49,'#ffffff08'],[.83,'#000c1738'],[1,'#14121ba5']])
@@ -122,6 +133,9 @@ function books({art,lin,buf},r){
 
 function ranges(W,block,shadow,r){
   const book=books(W,r);
+  // 12:09–10. The two Language volumes lean together, with a narrow red
+  // edge before the tan binding. The surrounding order and angle are a fit.
+  const languageRow=[6,7,13,13,0,1,10,8,15,4,2];
   const flat=(x,y,z,w,d,n)=>{
     for(let j=0;j<n;j++){
       const a=r()*.21-.105,c=bindings[Math.floor(16*r())];
@@ -170,24 +184,42 @@ function ranges(W,block,shadow,r){
           continue;
         }
         const lean=r()>.6?.083:0,span=.681+.14*r()-(r()<.15?.29:0)-lean;
-        let u=0,prev;
+        const close=tall&&i===4&&s===-1&&j===3&&b===1;
+        const blue=!tall&&i===5&&s===-1&&j===3;
+        const scale=blue?.88:1;
+        let u=0,prev,index=0;
         while(u<span-.024){
           const w=Math.min(.022+.028*r(),span-u),height=.201+.093*r();
-          const language=tall&&i===4&&s===-1&&j===3&&b===1&&u>.2&&u<.29;
+          // Keep the seeded draws for the other shelves independent of
+          // these two hand-set sections of the original book sequence.
+          const fixed=close&&u>.2&&u<.29;
           const yellow=!tall&&i===2&&s===1&&j===3&&u>.43&&u<.485;
-          const k=language?1:yellow?5:Math.floor(16*r());
-          const front=.241+.031*r(),d=.147+.074*r(),tilt=u>span*.65&&!(open&&j===3)?lean*height/.31:0;
+          const pick=fixed||yellow?5:Math.floor(16*r());
+          const k=close?(languageRow[index++]??pick):pick;
+          const front=.241+.031*r(),d=.147+.074*r();
+          const tilt=close?-.17*height:u>span*.65&&!(open&&j===3)&&!blue?lean*height/.31:0;
           if(open&&j===3)W.panel('plain',x+front-d,y,Z+u+w/2,w+.003,height,-pi/2,'#d1b897');
           // Where two upright volumes touch, keep only the exposed
           // cover faces. Leave all the faces on a leaning volume.
           const straight=prev&&!prev.tilt&&!tilt;
           if(prev)book(...prev.args,prev.left,!straight||front<prev.front||height<prev.height);
           const left=!straight||front>prev.front||height>prev.height;
-          prev={front,height,tilt,left,args:[x+s*front,y,Z+u,s,w+(tilt?0:.003),height,d,tilt,k]};
+          const start=Z+u*scale+(close?.038:0),width=(w+(tilt?0:.003))*scale;
+          prev={front,height,tilt,left,args:[x+s*front,y,start,s,width,height,d,tilt,k]};
           u+=w+.003;
         }
         if(prev)book(...prev.args,prev.left,true);
-        if(!lean&&u<.7){
+        if(blue){
+          // 03:23.72–93. As the camera passes the pink book, the pale
+          // jacket is visible through the foot of the blue steel bookend.
+          const X=x-.15,z=Z+u*scale+.029,c='#1452b3';
+          block(X-.01,y,z-.018,.213,.248,.022,'#c42b65');
+          W.panel('plain',X-.118,y+.032,z-.018,.022,.04,-pi/2,pearl);
+          W.panel('plain',X-.01,y+.011,z-.005,.19,.199,0,'#eee4d3');
+          block(X,y,z+.033,.206,.005,.074,c);
+          block(X,y+.126,z,.204,.095,.008,c);
+          for(const a of sides)block(X+a*.077,y+.005,z,.05,.121,.008,c);
+        }else if(!lean&&u<.7){
           const col=j%2?'#245487':steel;
           block(x+s*.141,y,Z+u,.218,.175,.008,col);
           block(x+s*.141,y,Z+u+.044,.22,.009,.098,col);
