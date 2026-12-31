@@ -4,9 +4,9 @@
 const trim='#e8e1d2',alloy='#b6b9b4',shadow='#676965';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 
-export function makeDormRoofs({box,buf,lin},t){
+export function makeDormRoofs({box,buf,lin,compact},t){
   if(t.academy!==765&&t.academy!==766)return;
-  const deck=t.top-.95;
+  let deck=t.top-.95;
   const block=(x,z,w,d,y,h,col,m='plain')=>box(m,x,deck+y,z,w,h,d,col);
   function cap(l,r,a,b,tint){
     const x=(l+r)/2,z=(a+b)/2,w=r-l,d=b-a;
@@ -64,20 +64,25 @@ export function makeDormRoofs({box,buf,lin},t){
     cap(260.89,269.15,z-10.18,z+10.18,[.79,.6,.58]);
     cap(296.4,304.29,z-10.18,z+10.18,[.86,.67,.66]);
   }
+  // Compact fills the roof to parapet height. Start the rack feet
+  // on that slab so it cannot swallow the lower half of the collectors.
+  if(compact)deck=t.top;
   // Sun-facing collector banks. The repeated bands are visible overhead,
   // the frames, tilt and silver headers are a plausible interpretation.
   function rack(l,r,z,count){
     const mid=(r+l)/2,w=r-l,y=deck+1.26,d=1.95,fall=.83;
     const c=d/Math.hypot(d,fall),s=fall/d*c;
     const frame=buf('metal',mid,z);
-    const strip=(a,b,lift,col)=>frame.quad([a,y+lift,z],[a,y-fall+lift,z+d],
-      [b,y-fall+lift,z+d],[b,y+lift,z],[0,c,s],uv,lin(col));
-    strip(l,r,0,shadow);
+    const strip=(a,b,lift,col,shade)=>frame.quad([a,y+lift,z],[a,y-fall+lift,z+d],
+      [b,y-fall+lift,z+d],[b,y+lift,z],[0,c,s],uv,lin(col),undefined,shade);
+    // One silver backing shows through the paired leaves. Broad joints
+    // read from overhead, with a finer seam between each pair up close.
+    strip(l,r,0,alloy,[.8,.56,.56,.8]);
     for(let i=0;i<count;i++){
       const x=l+w*i/count,X=l+w*(i+1)/count;
-      strip(x+.073,X-.073,.035,i%3?'#3e515b':'#445c63');
-      strip(x-.03,x+.03,.065,alloy);
-      strip((x+X)/2-.015,(x+X)/2+.015,.058,'#748589');
+      const m=(x+X)/2,col=i%3?'#3e515b':'#445c63';
+      strip(x+.073,m-.015,.035,col,[.82,.56,.78,1]);
+      strip(m+.015,X-.073,.035,col,[1,.78,.56,.82]);
     }
     block(mid,z,w+.1,.21,1.21,.19,alloy,'metal');
     block(mid,z+d,w+.1,.08,.36,.12,alloy,'metal');
