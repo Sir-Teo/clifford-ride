@@ -767,9 +767,9 @@ function westStand(env,y){
   // The sports day band has deeper red ends. The lettering cannot
   // be read. Keep the coloured tails high at the rear of the opening.
   box('metal',256.47,y+3.75,z,.186,.684,9.87,'#ba3943');
-  const strip=(c,x,v,w,h)=>{
+  const strip=(c,x,v,w,h,shade)=>{
     const a=z+w/2,b=z-w/2;
-    standFace(env,'plain',c,[x,y+v,a],[x,y+v,b],[x,y+v+h,b],[x,y+v+h,a]);
+    standFace(env,shade?'white':'plain',c,[x,y+v,a],[x,y+v,b],[x,y+v+h,b],[x,y+v+h,a],shade);
   };
   strip('#e06d53',256.572,3.809,8.82,.552);
   // 03:24.44, reading left to right from the pitch. The slim T rails
@@ -788,10 +788,17 @@ function westStand(env,y){
   // still land on the original blocked points in campus-deck.js.
   for(const Z of [-494.6,-488.4])box('metal',252.8,y-.05,Z,.33,bottom+.47,.41,steel);
   box('metal',display.x,y+bottom,z,.6,height,9.42,steel);
-  box('white',253.24,y+bottom+.21,z,.072,5,9,'#101417');
+  // Pink Shirt Day 01:53. The unlit panel catches light low on its face.
+  strip('#181c20',253.218,bottom+.21,9,5,[1,1,.44,.44]);
   strip('#677079',253.237,bottom+.06,9.39,.048);
   box('metal',252.943,y+bottom+height,z,.721,.078,9.559,'#747b7c');
-  for(let j=0;j<7;j++)box('metal',252.56,y+bottom+.065,-496+j*1.5,.12,5.28,.085,'#394147');
+  // Double-sided webs and flanges retain the silhouette from 学院路.
+  for(let j=-3;j<=3;j++){
+    const p=(x,u,h)=>[x,y+bottom+h,z+j*1.5+u];
+    const rib=(x,u,X,v)=>standFace(env,'metal','#394147',p(x,u,.065),p(X,v,.065),p(X,v,5.345),p(x,u,5.345));
+    rib(252.5,0,252.61,0);
+    rib(252.5,-.0425,252.5,.0425);
+  }
 }
 
 function jumpPits(env,y,surface){

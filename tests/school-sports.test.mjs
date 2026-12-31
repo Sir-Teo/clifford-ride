@@ -14,12 +14,12 @@ import {makeSchoolSports,roadMast,courtPaint,schoolSportsPlan,jumpSurface} from 
 
 W.setData(data);W.prepRoads();
 const deck=schoolDeckHeight(W.ground);
-const mats={},night=[],walls=[],boxes=[],poles=[],nets=[],pennants=[],beams=[],patches=[];
+const mats={},night=[],walls=[],boxes=[],poles=[],nets=[],westTrim=[],beams=[],patches=[];
 const stand=[];
 const env={ground:W.ground,lin:W.lin,mats,night,walls,
   box:(...a)=>boxes.push(a),cyl:(...a)=>poles.push(a),beam:(...a)=>beams.push(a),
   buf:(m,x)=>({quad:(...a)=>{
-    const faces=m==='white'&&x<254?pennants:m==='schoolCord'?nets:stand;
+    const faces=m==='white'&&x<254?westTrim:m==='schoolCord'?nets:stand;
     faces.push([m,...a]);
   }}),cv:()=>[{}, {fillRect(){}}],tx:c=>c,
   patch(x,z,X,Z,res,draw,lift){
@@ -92,7 +92,7 @@ test('white stand booths flank the display and the pennants stay behind the top 
     assert.equal(booth-side*2.25,-491.5+side*4.5);
     const pair=boxes.filter(([m,X,,Z,,,d])=>m==='metal'&&X===x+w/2&&Math.abs(Z-booth)<2.25&&d>1);
     assert.equal(pair.length,2);
-    const flags=pennants.filter(([,a])=>a[2]>=start&&a[2]<=end);
+    const flags=westTrim.filter(([,a])=>a[2]>=start&&a[2]<=end);
     assert.ok(flags.length>=40&&flags.length%2===0);
     const colours=new Set();
     for(const [,a,b,c,d,n,,rgb] of flags){
@@ -287,8 +287,11 @@ test('full-size nets dip behind a level crossbar with matching roof and back sea
 
 const mastLenses=(x,z)=>stand.filter(([m,a])=>m==='schoolFlood'&&Math.abs(a[0]-x)<1&&Math.abs(a[2]-z)<2);
 test('one east-facing 9 by 5 display and six mast arrays share a night material',()=>{
-  const panels=boxes.filter(([, , , , ,h,d])=>h===5&&d===9);
-  assert.equal(panels.length,1);assert.ok(panels[0][1]>252.91);
+  const panels=westTrim.filter(([m,a,b,c])=>m==='white'&&a[2]-b[2]===9&&Math.abs(c[1]-b[1]-5)<1e-6);
+  assert.equal(panels.length,1);
+  const [,a,b,c,d,n]=panels[0];
+  assert.ok(a[0]>252.91&&n[0]===1&&a[1]===b[1]&&c[1]===d[1]);
+  assert.equal((a[2]+b[2])/2,-491.5);
   const masts=poles.filter(([, , , , ,h])=>h>17);
   assert.equal(masts.length,6);
   for(const [,x,y,z] of masts){

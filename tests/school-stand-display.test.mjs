@@ -8,15 +8,29 @@ import {makeSchoolSports} from '../school-sports.js';
 W.setData(data);W.prepRoads();
 const deck=schoolDeckHeight(W.ground),near=(a,b)=>Math.abs(a-b)<1e-5;
 for(const compact of [false,true])test('west stand cover, screen and folded tails clear the centre crossing, compact='+compact,()=>{
-  const boxes=[],faces=[],noop=()=>{},centre=(x,z)=>x>252.5&&x<257.5&&Math.abs(z+491.5)<8.99;
+  const boxes=[],faces=[],noop=()=>{},centre=(x,z)=>x>=252.5&&x<257.5&&Math.abs(z+491.5)<8.99;
   makeSchoolSports({compact,ground:W.ground,lin:W.lin,walls:[],mats:{},night:[],beam:noop,cyl:noop,speck:noop,
     cv:()=>[{}, {fillRect:noop,strokeRect:noop,fillText:noop}],tx:c=>c,
     patch:()=>({geometry:{attributes:{position:{count:0}},computeBoundingSphere:noop}}),
     buf:m=>({quad:(a,b,c,d,n,uv,col,seed,shade)=>{if(centre(a[0],a[2]))faces.push({m,a,b,c,d,n,shade,col})}}),
     box:(m,x,y,z,w,h,d)=>{if(centre(x,z))boxes.push({x,y:y-deck,z,w,h,d})}},W.D);
   const middle=boxes.filter(b=>near(b.z,-491.5));
-  const screen=middle.find(b=>b.d===9&&b.h===5),roof=middle.find(b=>b.w>4&&b.d>8);
-  assert.ok(roof&&screen&&screen.y>roof.y+roof.h&&screen.y-roof.y<1);
+  const roof=middle.find(b=>b.w>4&&b.d>8),casework=middle.find(b=>b.d===9.42);
+  const screen=faces.find(f=>near(f.a[2]-f.b[2],9)&&near(f.c[1]-f.b[1],5));
+  const base=screen.a[1]-deck;
+  assert.ok(base>roof.y+roof.h&&base-roof.y<1);
+  const offset=screen.a[0]-casework.x-casework.w/2;
+  assert.ok(offset>.005&&offset<.015);
+  assert.ok(screen.shade[0]>screen.shade[3]&&screen.shade[1]>screen.shade[2]);
+  const ribs=faces.filter(f=>f.m==='metal'&&f.a[0]===252.5);
+  assert.equal(ribs.length,14);
+  for(const {a,b,c} of ribs){
+    assert.ok(a[1]-deck>casework.y&&c[1]-deck<casework.y+casework.h);
+    if(a[0]!==b[0]){
+      assert.ok(near(b[0],casework.x-casework.w/2));
+      assert.ok(ribs.some(r=>near(r.a[0],r.b[0])&&near((r.a[2]+r.b[2])/2,a[2])));
+    }
+  }
   assert.ok(middle.every(b=>b.y>3.21));
   assert.equal(boxes.filter(b=>near(b.x,257.225)&&b.h>1.4&&b.d>1).length,4);
   const panes=faces.filter(f=>near(f.a[0],257.259)&&near(f.a[1],deck+1.399));

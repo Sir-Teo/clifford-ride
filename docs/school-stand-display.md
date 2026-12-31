@@ -13,3 +13,9 @@ The [model](../school-sports.js) combines both occasions. The depth of the cover
 In [the 03:24.44 frame](https://www.bilibili.com/video/BV1CJ41127ms/?t=204), a narrow blue tail hangs at the left end beside the flagpole. Moving right, the next four appear salmon, blue, pink and yellow. Compare 03:26.62 as the foreground obscures the left end. The [公众号 division and event references](wechat-sources.md#division-and-event-searches) and secondary sports day and International Open Day searches yielded no clearer attachment view. The later Pink Shirt Day shot establishes the canopy. The folds and mounting on its underside are estimates.
 
 Two double-sided faces meet along each fold, and two more form each support. Five tails and rails now take 40 triangles, down from 64 for four. The module adds 112 gzip bytes. Desktop Chromium and mobile WebKit both walked 37.5 m from the bleachers stop under the display and back. The post locations and collision geometry are unchanged.
+
+## Display face and rear supports
+
+In the school's Pink Shirt Day closing shot at 01:53 and 01:54 the display is dark with a slightly lighter lower edge. The earlier [sports day view at 03:24](https://www.bilibili.com/video/BV1CJ41127ms/?t=204) shows the booth roofs and the passage before the display appears in the later footage. Neither view establishes how the back was built. The shading strength, the 8 mm projection from the casing and the T sections on the seven rear braces are estimates.
+
+The school’s 9 × 5 m display now uses one shaded face on its existing housing. The face and seven braces together take 30 triangles instead of 96, using existing materials. The crossing from the trackside stands stop to the posts and back is 37.5 m. Desktop Chrome and mobile WebKit both completed it in one scene.
