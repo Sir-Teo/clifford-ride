@@ -394,18 +394,23 @@ function stageEquipment(W){
   const {box,cyl,beam,V}=W;
   const steelBox=(x,y,z,w,h,d,c=steel)=>box('metal',x,y,z,w,h,d,c);
   const metal=(x,y,z,X,Y,Z,w,c=steel)=>beam('metal',V(x,y,z),V(X,Y,Z),w,w,c);
-  // Nine sections of the removable stage, with a recessed dark apron.
-  for(let i=-4;i<=4;i++){
-    const x=1.18*i;
-    box('plain',x,.697,-10.084,1.174,.092,2.48,i%3===0?'#cab29b':'#d3bea5');
-    steelBox(x,.672,-8.847,1.174,.045,.043);
-    box('plain',x,.029,-9.12,1.175,.66,.127,'#383c37');
+  // Three broad panels face the court. The transverse joint separates
+  // the lighter front row from the shorter spans against the mural.
+  for(const x of [-3.54,0,3.54]){
+    box('plain',x,.697,-9.254,3.534,.092,.82,'#d3bea5');
     for(const s of [-1,1]){
-      metal(x+.541*s,.072,-8.912,x+.075*s,.674,-8.934,.022);
-      steelBox(x+.556*s,.007,-8.904,.089,.039,.091,'#1c2627');
+      const u=x+s*.885;
+      box('plain',u,.697,-10.497,1.764,.092,1.654,Math.abs(u)>3.54?'#b99c84':'#cab29b');
     }
-    for(const s of [-1,1])steelBox(x+.556*s,0,-8.91,.051,.68,.049);
-    steelBox(x,.128,-8.923,1.1,.062,.036);
+    steelBox(x,.672,-8.847,3.534,.045,.043);
+    box('plain',x,.029,-9.12,3.535,.66,.127,'#383c37');
+    for(const s of [-1,1]){
+      const leg=x+1.696*s;
+      metal(leg,.159,-8.912,x+.873*s,.701,-8.934,.022,'#53595a');
+      steelBox(leg,.007,-8.904,.089,.039,.091,'#1c2627');
+      steelBox(leg,0,-8.91,.051,.703,.049,'#53595a');
+    }
+    steelBox(x,.128,-8.923,3.39,.062,.036,'#53595a');
   }
   for(const s of [-1,1]){
     const x=5.88*s;

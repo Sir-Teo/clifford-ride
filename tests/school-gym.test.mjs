@@ -48,6 +48,15 @@ for(const compact of [true,false])test('Lower gym doorway, storage clearance and
       assert.ok(!floor.safe(15*s,0)&&!floor.safe(8.38*s,9.54));
     }
     assert.ok(!floor.safe(0,-9.12));
+    // The deck joints are staggered across the two rows.
+    const deck=(x,z)=>new Raycaster(new Vector3(x,1.1,z),new Vector3(0,-1,0),0,.34)
+      .intersectObjects(meshes,false)[0]?.point.y;
+    for(const x of [-3.54,0,3.54]){
+      assert.ok(Math.abs(deck(x,-9.25)-.789)<.001);
+      assert.equal(deck(x,-10.5),undefined);
+      for(const s of [-1,1])assert.ok(Math.abs(deck(x+s*.885,-10.5)-.789)<.001);
+    }
+    for(const x of [-1.77,1.77])assert.equal(deck(x,-9.25),undefined);
     const starts=[...gymViews.map(([x,,z])=>[x,z]),[-15,-8],[15,-8],
       [1.55,10.93],[-13,-10.6],[15.7,10.61],[-3.41,10.74],[9.06,-10.83],[7.17,-9.88]];
     for(let [x,z] of starts){
@@ -59,7 +68,7 @@ for(const compact of [true,false])test('Lower gym doorway, storage clearance and
       assert.ok(Math.abs(x)<.62&&z>=11.05,'Missed the exit near '+[x,z]);
     }
     assert.equal(gymExit(0,10.8),undefined);
-    assert.ok(meshes.length===8&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<20000);
+    assert.ok(meshes.length===8&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<19000);
   }finally{
     room?.dispose();
     if(saved)globalThis.document=saved;else delete globalThis.document;
