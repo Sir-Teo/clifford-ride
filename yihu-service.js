@@ -79,6 +79,22 @@ export function frontage(W,roof,south,compact,seven=false){
     blades(x,y,w,H,Math.round(H*9));
     if(south)part(x,y,.013,.032,H,.041,bronze);
   }
+  // Stagger the buff facing below each grille. One recessed backing
+  // per panel closes the joints, leaving the dark vent backs exposed.
+  const face=W.buf('plain',mid,z),tones=stones.map(W.lin);
+  function courses(l,r,b,t,rows){
+    const count=Math.ceil((r-l)/.5);
+    for(let j=0;j<rows;j++){
+      const n=count+(count>1&&j%2?1:0),h=(t-b)/rows;
+      const at=(i,k)=>[l+(r-l)*i/n+.003,base+b+(j+k)*h+.003,z-.0875];
+      for(let i=0;i<n;i++){
+        const a=at(i,0),c=at(i+1,1);
+        c[0]-=.006;c[1]-=.006;
+        face.quad(a,[c[0],a[1],a[2]],c,[a[0],c[1],a[2]],[0,0,1],uv,
+          tones[(i*5+j*2+Math.floor(l))%6]);
+      }
+    }
+  }
   if(seven){
     // The seven-bay variant has a broad stone panel with two vents
     // between the left-hand pairs and a narrow leaf beside the bins.
@@ -98,10 +114,19 @@ export function frontage(W,roof,south,compact,seven=false){
     }
     box(443.535,3.551,.093,13.443,.162,.762);
     box(443.535,3.714,-.115,13.443,h-3.714,.256);
-    for(let j=0;j<12;j++)for(let k=0;k<15;k++)
-      box(439.465+k*.439,-.478+j*.335,-.162,.434,.331,.151,stones[(j*7+k*5)%6],'plain');
-    for(const x of [440.178,444.961])vent(x,.964,2.014,1.048);
-    for(const [x,w] of [[444.626,9.19],[448.301,.473],[449.872,.485]])
+    // The long panel stops at the outer edges of the two grille
+    // frames. Carry the offset stone joints between and above them.
+    const l=439.17,r=446.05;
+    courses(l,r,-.478,1.97,8);
+    courses(l,r,3.119,3.548,2);
+    let edge=l;
+    for(const x of [440.178,444.961]){
+      courses(edge,x-.538,1.97,3.119,4);
+      vent(x,.964,2.014,1.048);
+      edge=x+.538;
+    }
+    courses(edge,r,1.97,3.119,4);
+    for(const [x,w] of [[444.195,10.05],[448.301,.473],[449.872,.485]])
       box(x,-1.41,-.201,w,4.947,.081,'#d9c4a2','plain');
     box(mid,h-.176,-.413,len,.174,.816);
   }else if(!south){
@@ -119,22 +144,6 @@ export function frontage(W,roof,south,compact,seven=false){
     }
     for(const [x,w] of [[318,.8],[320.62,.79],[323.55,.846],[326.356,.576],[334.79,.319],
       [337.52,.881],[340.54,.896],[343.344,.512]])box(x,-.53,-.164,w,4.4,.325);
-    // Stagger the buff facing below each grille. One recessed backing
-    // per panel closes the joints, leaving the dark vent backs exposed.
-    const face=W.buf('plain',mid,z),tones=stones.map(W.lin);
-    function courses(l,r,b,t,rows){
-      const count=Math.ceil((r-l)/.5);
-      for(let j=0;j<rows;j++){
-        const n=count+(count>1&&j%2?1:0),h=(t-b)/rows;
-        const at=(i,k)=>[l+(r-l)*i/n+.003,base+b+(j+k)*h+.003,z-.0875];
-        for(let i=0;i<n;i++){
-          const a=at(i,0),c=at(i+1,1);
-          c[0]-=.006;c[1]-=.006;
-          face.quad(a,[c[0],a[1],a[2]],c,[a[0],c[1],a[2]],[0,0,1],uv,
-            tones[(i*5+j*2+Math.floor(l))%6]);
-        }
-      }
-    }
     for(const [l,r,x] of [[326.66,328.401,327.42],[329.59,331.157,330.39],
       [332.625,333.039],[334.26,334.723]]){
       box((l+r)/2,0,-.19,r-l,3.15,.139,'#958d7e','plain');

@@ -4,7 +4,8 @@ import * as W from '../world.js';
 import world from '../data/world.json' with {type:'json'};
 import map from '../data/map.json' with {type:'json'};
 import {serviceRings,servicePlan,serviceLift,serviceRoofs,serviceClear} from '../yihu-service-plan.js';
-import {yihuService} from '../yihu-service.js';
+import {yihuService,frontage} from '../yihu-service.js';
+import {sevenRoof} from '../yihu-east-plan.js';
 import {yihuMarks} from '../road-markings.js';
 import {speedHumps} from '../speed-humps.js';
 import {mapFootprints} from '../ride-charts.js';
@@ -143,5 +144,31 @@ test('the centre dashes skip the rubber strip and the yellow edge stops at the v
       if(m==='paint')assert.ok(Math.max(...X)<strip.x-.45||Math.min(...X)>strip.x+.45);
       else assert.ok(Math.min(...X)>341.67||Math.max(...X)<335.05);
     }
+  }
+});
+
+test('the stone panel between 7 and 8 leaves both grille recesses clear',()=>{
+  const roof=sevenRoof(ground),base=roof.lo+1.72,z=roof.p[1][1];
+  for(const compact of [true,false]){
+    const openings=[];
+    let count=0,tris=0;
+    frontage({...W,tops:[],walls:[],box(m,x,y,Z,w,h,d,c){
+      tris+=12;
+      if(m==='metal'&&c==='#282621'&&w===.964)openings.push([x,Z+d/2]);
+      if(m==='plain'&&x>439&&x<446&&y<base+3.12&&y+h>base+1.97)
+        assert.ok(Z+d/2<z-.108);
+    },buf:m=>({quad(a,b,c,d,n){
+      tris+=2;
+      if(m!=='plain')return;
+      const [x,y,Z]=a,[X,Y]=c;
+      assert.ok(x<X&&y<Y&&n[2]===1&&Z>z-.092);
+      for(const u of [440.178,444.961])
+        assert.ok(X<=u-.538||x>=u+.538||Y<=base+1.97||y>=base+3.119);
+      count++;
+    }})},roof,false,compact,true);
+    assert.deepEqual(openings.map(([x])=>x),[440.178,444.961]);
+    for(const [,Z] of openings)assert.ok(Math.abs(Z-z+.092)<1e-7);
+    assert.equal(count,193);
+    assert.ok(tris<=(compact?3926:4038));
   }
 });
