@@ -332,13 +332,18 @@ function easel(W,z,drawing){
       panel(s*.246,v,.033,.074,.106,'#ffefd0');
   }else{
     panel(0,y,w,h,.1,pearl,sunset);
-    // A folded white tag hangs from the shelf edge.
-    W.box('plain',x-.04,.404,z-.262,.009,.181,.143,porcelain,0,.159,-.094);
+    // 09:09.65. One corner catches on the ledge, with a dark
+    // triangular fold just below the angled top edge.
+    W.box('plain',x+.048,.368,z-.262,.008,.204,.106,porcelain,0,-.43);
+    const tag=W.buf('plain'),k=tag.nv;
+    for(const [v,h] of [[-.278,.567],[-.332,.512],[-.346,.537]])
+      tag.v(x+.054,h,z+v,1,0,0,0,0,...W.lin(ink));
+    tag.tri(k,k+1,k+2);
   }
   const clamp=drawing?1.755:1.837;
   W.box('plain',x-slope*clamp+.058,clamp,z,.174,.054,.117,wood);
   W.box('metal',x-slope*clamp+.149,clamp+.011,z,.026,.033,.034,ink);
-  for(let i=0;i<18;i++)W.box('plain',x-.013,y-.012,z+.509*Math.sin(i*6.72),.011,.008,.022,paint[i%8]);
+  for(let i=0;i<18;i++)W.panel('plain',x-slope*y+.142,y-.021,z+.509*Math.sin(i*6.72),.022,.008,pi/2,paint[i%8]);
 }
 
 export function easelWall(W,pin){
