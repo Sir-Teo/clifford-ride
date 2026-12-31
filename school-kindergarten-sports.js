@@ -18,8 +18,11 @@ export function sportsToys(W,lift){
   }
   for(const s of [-1,1]){
     wheel(s*.19,-.232,.097,.053,gold);
+    // The forks meet the low centre of the handlebar. Its two ends
+    // sweep up to the dark grips in the race and awards photographs.
     box(s*.058,.123,.218,.025,.406,.033,gold);
-    box(s*.16,.565,.218,.132,.033,.037,rubber);
+    W.box('plain',X+s*.103,Y+.53,z+.218,.122,.027,.033,gold,0,0,s*.53);
+    box(s*.187,.563,.218,.078,.033,.037,rubber);
     box(s*.091,.104+Math.min(0,.054*s),.218,.014,.076,.014,rubber);
     box(s*.125,.114+.054*s,.218,.069,.032,.093,rubber);
     wheel(-.87+.103*s,-.154,.065,.045,pink);
@@ -31,7 +34,7 @@ export function sportsToys(W,lift){
   box(0,.15,-.136,.055,.155,.043,gold);
   box(0,.304,-.135,.213,.042,.177,rubber);
   box(0,.328,-.225,.21,.129,.036,gold);
-  box(0,.568,.218,.277,.034,.036,gold);
+  box(0,.508,.218,.132,.028,.036,gold);
   box(0,.412,.218,.155,.125,.03,gold);
   // The front plate has a dark roundel and the number one.
   const badge=(u,h,d)=>[X+u,Y+h,z+.233+d];
@@ -54,11 +57,18 @@ export function sportsToys(W,lift){
       const a=2*j*Math.PI/slices,b=(k-2)*Math.PI/4;
       return [X+u+r*Math.cos(b)*Math.sin(a),Y+r+r*Math.sin(b),z+v+r*Math.cos(b)*Math.cos(a)];
     };
-    for(let j=0;j<slices;j++)for(let k=0;k<4;k++){
-      const a=(j+.5)*2*Math.PI/slices,b=(k-1.5)*Math.PI/4;
-      quad(pt(j,k),pt(j+1,k),pt(j+1,k+1),pt(j,k+1),
-        [Math.cos(b)*Math.sin(a),Math.sin(b),Math.cos(b)*Math.cos(a)],c);
+    const normal=(j,k)=>{
+      const a=2*j*Math.PI/slices,b=(k-2)*Math.PI/4;
+      return [Math.cos(b)*Math.sin(a),Math.sin(b),Math.cos(b)*Math.cos(a)];
+    };
+    // Pair neighbouring polar triangles along the quad diagonal. No
+    // duplicated pole or zero-area triangle at either end of the ball.
+    for(let j=0;j<slices;j+=2){
+      quad(pt(0,0),pt(j+2,1),pt(j+1,1),pt(j,1),normal(j+1,.5),c);
+      quad(pt(0,4),pt(j,3),pt(j+1,3),pt(j+2,3),normal(j+1,3.5),c);
     }
+    for(let j=0;j<slices;j++)for(let k=1;k<3;k++)
+      quad(pt(j,k),pt(j+1,k),pt(j+1,k+1),pt(j,k+1),normal(j+.5,k+.5),c);
     if(c===green)return;
     // Dark seams on the basketballs, fitted to the low-poly facets.
     for(let j=0;j<slices;j++){
@@ -67,9 +77,8 @@ export function sportsToys(W,lift){
         [Math.sin(a),0,Math.cos(a)],'#492929');
     }
     for(const j of [0,4])for(let k=0;k<4;k++){
-      const a=2*j*Math.PI/slices,b=(k-1.5)*Math.PI/4;
-      quad(pt(j-.05,k),pt(j+.05,k),pt(j+.05,k+1),pt(j-.05,k+1),
-        [Math.cos(b)*Math.sin(a),Math.sin(b),Math.cos(b)*Math.cos(a)],'#492929');
+      const lo=Math.max(k,.05),hi=Math.min(k+1,3.95);
+      quad(pt(j-.05,lo),pt(j+.05,lo),pt(j+.05,hi),pt(j-.05,hi),normal(j,k+.5),'#492929');
     }
   }
   ball(.843,-.074,.222,green,12);
