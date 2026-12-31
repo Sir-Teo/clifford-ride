@@ -62,6 +62,30 @@ for(const mode of ['compact','full']){
     }
   });
 
+  test(mode+' · three paper layouts face the 福荫路 walk inside the existing frames',()=>{
+    const {P,N,C,nv}=buffers.white;
+    const frames=solids.filter(([x,,w])=>x===409.78&&w===.12);
+    assert.equal(frames.length,3);
+    const sheets=[0,0,0],purple=[];
+    for(let i=0;i<nv;i+=4){
+      const x=P[i*3],z=P[i*3+2];
+      if(x<409.84||x>409.87||z<229||z>235)continue;
+      const n=frames.findIndex(([,Z])=>Math.abs(z-Z)<.73);
+      assert.ok(n>=0);
+      const [X,Z]=frames[n],y=W.ground(X,Z);
+      for(let k=i;k<i+4;k++){
+        assert.equal(N[4*k],127);
+        assert.ok(P[k*3]===x&&Math.abs(P[k*3+2]-Z)<.73);
+        assert.ok(P[k*3+1]>y+.794&&P[k*3+1]<y+1.808);
+      }
+      sheets[n]++;
+      if(C[4*i]>C[4*i+1]&&C[4*i+2]>C[4*i+1])purple.push(n);
+    }
+    assert.deepEqual(purple,[1]);
+    assert.equal(new Set(sheets).size,3);
+    assert.ok(sheets.every(count=>count>0&&count<40));
+  });
+
   test(mode+' · five separate hips shelter the bench slabs above a continuous, sloping walk',()=>{
     const seats=solids.filter(([,,w])=>w===1.31);
     assert.equal(seats.length,5);

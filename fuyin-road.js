@@ -79,20 +79,34 @@ function canopy({box,buf,lin,solid,ground},x,z,y){
   }
 }
 
-function notices({ground,box,solid},x,z,i){
+function notices({ground,box,solid,buf,lin},x,z,i){
   const y=ground(x,z),w=1.56;
   for(const dz of [-.717,.717])box('metal',x,y-.13,z+dz,.044,1.97,.045,'#94938b');
   box('metal',x,y+.74,z,.069,1.11,w,'#bbb9ac');
   box('plain',x+.044,y+.794,z,.031,1.014,w-.1,'#777e79');
   solid(x,z,.12,w);
-  const paper=['#e2ded1','#bfced7','#dbd5c7','#dfdfa7','#b0b5b2','#e6dfc6'];
-  for(let j=0;j<8;j++){
-    const zz=z+((j%4)-1.5)*.34,Y=y+.835+Math.floor(j/4)*.46;
-    box('plain',x+.068,Y,zz,.022,.426,.327,paper[(i+5*j)%paper.length]);
-    box('plain',x+.082,Y+.314,zz,.009,.036,.236,j%3?'#748586':'#ad6051');
-    if((i+j)%5===0)continue;
-    for(let k=0;k<4;k++)
-      box('plain',x+.082,Y+.069+k*.055,zz,.009,.013,.188+k*.014,'#93928b');
+  // Facing west, north is on the right. The middle case has overlapping
+  // purple and green posters. Only part of the south case clears the bus.
+  const face=buf('white',x,z),uv=[[0,0],[1,0],[1,1],[0,1]];
+  const sheet=(u,v,d,h,tint,layer=0)=>{
+    const point=(a,b)=>[x+.063+layer*.004,y+.83+b,z+.70-a];
+    face.quad(point(u,v),point(u+d,v),point(u+d,v+h),point(u,v+h),
+      [1,0,0],uv,lin(tint));
+  };
+  const pale='#dce2e6',green='#a9c7a1';
+  if(i===1){
+    sheet(0,.27,.62,.67,'#794873');
+    sheet(.56,.38,.61,.56,green,1);
+    sheet(.31,.34,.36,.51,'#c3d6a5',2);
+    for(let k=0;k<4;k++)sheet(.36,.46+k*.086,.25-.02*k,.03,'#65866b',3);
+  }else if(!i)sheet(0,0,1.4,.23,'#8db792');
+  for(let j=0;j<4;j++){
+    if(i===1&&j<2)continue;
+    const u=.01+j*.35,h=i===1?.34:.86-j%2*.12,v=i===1?.01:.93-h;
+    sheet(u,v,.332,h,j%2?pale:'#cbd7e2',3);
+    sheet(u+.036,v+h-.08,.245,.026,'#87969c',4);
+    for(let k=0;k<(i===1?3:7);k++)
+      sheet(u+.023,v+h-.14-k*.063,.279-.022*(k%3),.012,'#a3b0ba',4);
   }
 }
 
