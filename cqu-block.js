@@ -424,12 +424,14 @@ function terrace(k,s,rnd){
   // inside the pale upstand. Keep one continuous texture across it.
   const seed=wallSeed(s.seed,34);
   const color=terraceColour(s);
-  const X=[-a,.64-a,a-.64,a],Z=[0,.57,recess-.57,recess];
-  for(let i=0;i<3;i++)for(let j=0;j<3;j++){
-    const rect=[[i,j],[i,j+1],[i+1,j+1],[i+1,j]];
-    const p=rect.map(([u,v])=>[X[u],top,Z[v]]);
-    const shade=rect.map(([u,v])=>u*v===0||u===3||v===3 ? .35 : 1);
-    panel('lane',p,color,p.map(([x,,v])=>[v/4.8+(seed%29)/29,x/4.8]),undefined,shade);
+  // Four mitred margins share their inner corners with the centre.
+  const slab=(x,v)=>[[-x,top,v],[-x,top,recess-v],[x,top,recess-v],[x,top,v]];
+  const outer=slab(a,0),inner=slab(a-.64,.57);
+  const pave=(p,shade)=>panel('lane',p,color,p.map(([x,,v])=>[v/4.8+(seed%29)/29,x/4.8]),undefined,shade);
+  pave(inner);
+  for(let i=0;i<4;i++){
+    const j=(i+1)%4;
+    pave([outer[i],outer[j],inner[j],inner[i]],[.35,.35,1,1]);
   }
   // Square hatch above the stair, usually nearer the street on the
   // broadest rows. Each canopy covers just one side of a stair.
@@ -441,8 +443,8 @@ function terrace(k,s,rnd){
   const ring=(i,d,h)=>[(i>1?1:-1)*(half+d),curb+h,z+((i+1)%4<2?-1:1)*(half+d-.056)];
   for(let i=0;i<4;i++){
     const j=(i+1)%4;
-    panel('metal',[ring(i,.047,0),ring(i,.047,.07),ring(j,.047,.07),ring(j,.047,0)],shadow);
-    panel('metal',[ring(i,.047,.07),ring(i,0,.016),ring(j,0,.016),ring(j,.047,.07)],steel);
+    panel('metal',[ring(i,.047,0),ring(j,.047,0),ring(j,.047,.07),ring(i,.047,.07)],shadow);
+    panel('metal',[ring(i,.047,.07),ring(j,.047,.07),ring(j,0,.016),ring(i,0,.016)],silver,one,undefined,[1,1,.44,.44]);
   }
   const pane=['#585c5a','#464742','#566364','#75766d','#393d39'][(seed>>4)%5];
   panel('metal',[0,1,2,3].map(i=>ring(i,0,.016)),pane,one,undefined,[.51,.85,1,.68]);

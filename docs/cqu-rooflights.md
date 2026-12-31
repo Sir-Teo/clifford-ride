@@ -1,0 +1,7 @@
+# C区 stair hatches on the broad terraces
+
+[Look across the western end of strip 10](../index.html?quality=full#survey/439.21/-165.51/2/-47/61/32). On the southern row, three small dark squares sit inside pale borders. Across the rear passage the two broad pale covers help locate the same group in [Wayback 13192](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227762/427188) and [12718](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/12718/19/227762/427188). Compare [the adjacent tile north](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/13192/19/227761/427188) and the [terrace survey](cqu-terraces.md).
+
+The full model now lights the outside and sloping inside edge of each hatch from the correct side. The silver finish, dark recessed panel and 7 cm lip are estimates. The compact profile retains its surface treatment. Neither profile changes hatch positions.
+
+Four mitred margins and a central panel preserve the continuous deck texture. Across 498 flat roofs this reduces the deck surfaces from 8,964 to 4,980 triangles. The compressed renderer grew by 27 bytes with gzip -9. The [roof checks](../tests/cqu-roofs.test.mjs) verify the area, texture seams and rim normals. Full Chromium and compact touch WebKit completed a 60.1 m return walk on 福华十二街 below these roofs, with peak height change 1.02 cm.
