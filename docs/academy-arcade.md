@@ -1,0 +1,5 @@
+# Daylight on the Lower Elementary walk
+
+[Look up between the tiled columns](../index.html#survey/274.17/-59.8/0/38/57/1.71). In the [graduation film at 03:28.90 and 03:29.48](https://www.bilibili.com/video/BV1w4411K7jb/?t=208), the bright inner wall of a circular opening passes overhead. Two darker fittings separate successive openings. [Photo 1 and the aerial](academy-west.md#the-colonnade-at-eye-level) guide the placement of this walk. The film's railing differs from the planting in the photograph, so the exact stretch of walkway remains uncertain.
+
+The [model](../academy-arcade.js) estimates how the light fades down the opening and across the projecting lip using vertex colours. All ten openings remain clear. The roof panels share two long outside edges. Omitting the hidden faces between panels and behind the ceiling saves 496 triangles in both graphics profiles without another texture. The [geometry checks](../tests/academy-arcade.test.mjs) compare the roof area with the footprint less the ten polygonal openings.

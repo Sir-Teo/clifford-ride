@@ -17,7 +17,10 @@ function soffit(W,X,Y,Z,w,d){
   W.buf('white',X,Z).quad(p(-1,-1),p(1,-1),p(1,1),p(-1,1),[0,-1,0],uv,bounce);
 }
 function slab(W,X,Z,w,d){
-  W.box('white',X,bottom,Z,w,top-bottom,d,cream);
+  // Adjacent panels meet at the bays and the two end caps close the
+  // run. Only the roof and warm underside are exposed between beams.
+  const p=(u,v)=>[X+w*u/2,top,Z+d*v/2];
+  W.buf('white',X,Z).quad(p(-1,-1),p(-1,1),p(1,1),p(1,-1),up,uv,W.lin(cream));
   soffit(W,X,bottom,Z,w,d);
 }
 
@@ -87,16 +90,18 @@ function skylight(W,z){
   };
   for(let i=0;i<n;i++){
     const a=(i+.5)*2*Math.PI/n,c=Math.cos(a),s=Math.sin(a);
-    const ring=(h,k,r,R,normal,col,reverse=false)=>{
+    const ring=(h,k,r,R,normal,col,reverse=false,shade)=>{
       const p=point(i,h,r),q=point(i+1,h,r),u=point(i+1,k,R),v=point(i,k,R);
-      if(reverse)B.quad(q,p,v,u,normal,uv,col);
-      else B.quad(p,q,u,v,normal,uv,col);
+      if(reverse)B.quad(q,p,v,u,normal,uv,col,undefined,shade);
+      else B.quad(p,q,u,v,normal,uv,col,undefined,shade);
     };
     ring(top,top,hole,null,up,roof);
+    // 03:28.90–03:29.48 shows daylight fading down the inner wall.
+    // Keep the light on the round lip, clear of the square panel seams.
     ring(bottom-.006,bottom-.006,.557,null,[0,-1,0],bounce,true);
-    ring(lip,lip,hole,.557,[0,-1,0],bounce,true);
-    ring(lip,top,hole,hole,[-c,0,-s],rim);
-    ring(lip,bottom,.557,.557,[c,0,s],tint,true);
+    ring(lip,lip,hole,.557,[0,-1,0],bounce,true,[1,1,.78,.78]);
+    ring(lip,top,hole,hole,[-c,0,-s],rim,false,[.8,.8,1.46,1.46]);
+    ring(lip,bottom,.557,.557,[c,0,s],tint,true,[1,1,.66,.66]);
   }
   for(const s of [-1,1]){
     slab(W,x+s*1.29,z,1.14,1.44);
@@ -230,6 +235,10 @@ export function westArcade(W){
   drops(W);
   arcadeBins(W);
   for(const s of [-1,1]){
+    // One continuous edge closes the slab above each side beam.
+    const p=(i,h)=>[x+s*1.86,h,firstBay+i*bays*pitch];
+    const a=s<0?0:1,b=1-a;
+    W.buf('white',x,-87.205).quad(p(a,bottom),p(b,bottom),p(b,top),p(a,top),[s,0,0],uv,W.lin(cream));
     box('white',x+s*1.696,beamY,-87.205,.478,.564,74.79,beamFace);
     soffit(W,x+s*1.696,beamY,-87.205,.478,74.79);
     box('white',x+s*1.926,top-.116,-87.205,.135,.214,74.86,'#faf4ea');

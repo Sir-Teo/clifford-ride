@@ -49,6 +49,31 @@ test('each deep skylight has a continuous open bore in both profiles',()=>{
   }
 });
 
+test('the arcade roof covers every bay except the ten shaded openings',()=>{
+  for(const compact of [true,false]){
+    let roof=0,edges=0,walls=0;
+    westArcade({compact,lin,ground:()=>lowerWestY,box(){},solid(){},cyl(){},
+      buf:m=>({quad(a,b,c,d,n,uv,col,seed,shade){
+        if(m!=='white')return;
+        // The colour buffer stores each linear channel in units of 1/32768.
+        if(shade)assert.ok(Math.max(...col)*Math.max(...shade)<2);
+        if(n[1]===1){
+          const area=(p,q)=>(p[2]-a[2])*(q[0]-a[0])-(p[0]-a[0])*(q[2]-a[2]);
+          roof+=(area(b,c)+area(c,d))/2;
+        }
+        if(Math.abs(b[2]-a[2])>74)edges++;
+        if(c[1]-a[1]>.3&&Math.abs(a[0]-walkX)<.45){
+          assert.ok(shade[2]>shade[0]);
+          walls++;
+        }
+      }})});
+    const n=compact?24:32,hole=n*.445**2*Math.sin(2*Math.PI/n)/2;
+    assert.ok(Math.abs(roof-(bays*pitch*3.72-10*hole))<1e-6);
+    assert.equal(edges,2);
+    assert.equal(walls,10*n);
+  }
+});
+
 test('Photo 1 shows the near columns, first skylight and the two lamps between openings',()=>{
   const {x,z,h,photo}=groundStart('#campus/skylights');
   const cam=new PerspectiveCamera(62,photo.aspect,.1,300);
@@ -90,7 +115,7 @@ test('both planted rows, ten roof openings and dorm through walk use the existin
       cv(w,h){sizes.push(w*h);return [{},g]},tx(){},speck(){},cyl(...p){tris+=4*p[7]},
       buf(){return {quad(){tris+=2}}}};
     westArcade(site);
-    assert.ok(tris>19000&&tris<(compact?22000:23000),String(tris));
+    assert.ok(tris>19000&&tris<(compact?19200:20600),String(tris));
     assert.equal(sizes.length,2);
     assert.ok(sizes[0]+sizes[1]<=640000);
     tris=0;
