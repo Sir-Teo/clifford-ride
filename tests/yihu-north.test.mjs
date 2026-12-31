@@ -119,7 +119,7 @@ test('the parking bank at 16 is constrained to twelve interior terrain samples a
 
 for(const compact of [true,false])test('visors, planted islands, covered carts and service doors, compact='+compact,()=>{
   let visors=0,plates=0,carts=0,curbs=0,lenses=0,bars=0;
-  const walls=[],tops=[];
+  const walls=[],tops=[],shafts=[],panes=[];
   const part=(m,x,y,z)=>{inside(x,z);assert.ok(Number.isFinite(y))};
   const site={...W,compact,tops,walls,cyl:part,ball:part,solid:(x,z,w,d,a=0)=>{
     if(w===1.257)carts++;
@@ -131,7 +131,11 @@ for(const compact of [true,false])test('visors, planted islands, covered carts a
     for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])inside(...point(x,z,a,u,v));
   },buf:m=>({quad(a,b,c,d,n,uv,rgb){
     if(m==='plain'&&rgb?.[0]===.195&&rgb[1]===.181)curbs++;
-    if(m==='shoreLens'&&rgb?.[0]===1&&rgb[1]===.716)lenses++;
+    if(m==='shoreLens'&&rgb?.[0]===1&&rgb[1]===.716){
+      lenses++;
+      panes.push([a,b]);
+    }
+    if(m==='metal'&&Math.abs(c[1]-a[1]-.324)<1e-8)shafts.push([d,c]);
     if(m==='metal'&&rgb?.[0]===.022&&rgb[1]===.021&&Math.abs(c[1]-a[1]-.134)<1e-8)bars++;
     assert.ok(uv.flat().every(Number.isFinite));
     for(const [x,y,z] of [a,b,c,d])part(m,x,y,z);
@@ -145,6 +149,16 @@ for(const compact of [true,false])test('visors, planted islands, covered carts a
   // Two curved sides and two end faces per bed. Each of six lights
   // has an eight-pane lens with four dark vertical strips.
   assert.deepEqual([curbs,lenses,bars],[3*(24*2+2),6*8,6*4]);
+  assert.deepEqual(shafts,panes,'lamp body and lens share every edge');
+  const plants=items.filter(t=>t.k===2&&t.lift===.213&&t.z<710);
+  assert.equal(plants.length,11);
+  const shrubs=plants.filter(t=>t.s>1);
+  assert.equal(shrubs.length,2);
+  for(const [i,{x,z}] of shrubs.entries()){
+    const [s,d]=northFrame.station(x,z,3,5);
+    assert.ok(i?s>190&&s<190.8:s>180.7&&s<181.6);
+    assert.ok(d>4.1&&d<4.5);
+  }
   assert.equal(plates,2);assert.equal(carts,2);
   assert.equal(items.filter(t=>t.k===5).length,7);
   assert.equal(items.filter(t=>t.k===1).length,6);

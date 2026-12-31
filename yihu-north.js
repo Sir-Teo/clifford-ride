@@ -104,7 +104,9 @@ function garden(W,items,s,d,n,half,yaw){
     side(b[5],a[5],a[4],b[4]);
     for(const j of [1,2,3]){
       const q=[a[j],b[j],b[j+1],a[j+1]];
-      if(j===2)bed.quad(...q,up,q.map(([x,,z])=>[x*.73,z*.73]),green);
+      // The west tip of the 16座 bed has a worn patch past the lamp.
+      if(j===2)bed.quad(...q,up,q.map(([x,,z])=>[x*.73,z*.73]),
+        n===16&&k>=21?[.91,.58,.314]:green);
       else curb.quad(...q,up,uv,rim);
     }
     a=b;
@@ -116,20 +118,30 @@ function garden(W,items,s,d,n,half,yaw){
     items.push({x,z,k:1,s:.984,stretch:1.06,lift:.244,azimuth:s+sign});
     const [X,Z]=at(s+sign*half*.807,d-.272),y=ground(X,Z);
     // Dark low path lights with a divided pale lens and tapered cap.
-    cyl('metal',X,y+.237,Z,.087,.304,iron,8);
+    // The body meets the lens on the same octagon. No caps inside the light or bed.
     const lamp=buf('shoreLens',X,Z),bars=buf('metal',X,Z);
-    const pane=(B,a,w,r,c)=>{
+    const pane=(B,a,w,r,c,lo=.541,hi=.675)=>{
       const v=(t,h)=>[X+r*Math.cos(t),y+h,Z+r*Math.sin(t)];
-      B.quad(v(a+w,.541),v(a-w,.541),v(a-w,.675),v(a+w,.675),
+      B.quad(v(a+w,lo),v(a-w,lo),v(a-w,hi),v(a+w,hi),
         [Math.cos(a),0,Math.sin(a)],uv,c);
     };
-    for(let j=0;j<8;j++)pane(lamp,j*Math.PI/4,Math.PI/8,.084,[1,.716,.382]);
+    for(let j=0;j<8;j++){
+      pane(bars,j*Math.PI/4,Math.PI/8,.084,[.022,.021,.018],.217,.541);
+      pane(lamp,j*Math.PI/4,Math.PI/8,.084,[1,.716,.382]);
+    }
     for(let j=0;j<4;j++)pane(bars,j*Math.PI/2,.108,.083,[.022,.021,.018]);
     cyl('metal',X,y+.675,Z,.091,.061,iron,8,.062);
   }
   // Pale silver-green tufted grasses at 15. Smaller lime hedges under
   // the stepped markers at 13 and 16 leave the black plates visible.
   for(let k=-5;k<=5;k++){
+    // At 16 only the centre is lime. Darker clipped shrubs stand
+    // between each palm and its lamp, set back from the road.
+    if(n===16&&Math.abs(k)===5){
+      const [x,z]=at(s+k*.919,d+.264);
+      items.push({x,z,k:2,lift:.213,s:1.02,c:[.568,.744,.357]});
+      continue;
+    }
     // At 13 the lime border turns in around the ends of the marker.
     const [x,z]=at(s+k*(n===13?.427:.492),d-(n===13?.789-.54*(k/5)**8:.526));
     items.push({x,z,k:2,lift:.213,s:.739+.048*Math.sin(5*k),
