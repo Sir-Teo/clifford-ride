@@ -10,8 +10,13 @@ import {photoNames,gardenNames,northViews,lakeViews,landmarkLook} from '../photo
 
 W.setData(data);
 function draw(compact){
-  const rim=new W.Buf();
-  const site={compact,rim,buf:()=>rim,lin:W.lin,ground:W.ground,rng:W.rng,items:[],walls:[],posts:[],beams:[],
+  const rim=new W.Buf(),lamps=[];
+  const site={compact,rim,lamps,buf:(m,x,z)=>{
+    if(m==='plain')return rim;
+    const mesh=new W.Buf();
+    lamps.push({m,x,z,mesh});
+    return mesh;
+  },lin:W.lin,ground:W.ground,rng:W.rng,items:[],walls:[],posts:[],beams:[],
     V:(...v)=>new Vector3(...v),cyl(){},
     solid(x,z){site.posts.push([x,z])},
     beam(m,a,b,w,h){
@@ -118,5 +123,26 @@ test('the round garden has a continuous top, lip and fascia down to the buried e
     }
     assert.equal(edges.size,48);
     for(const {x,y,z} of edges.values())assert.ok(y<W.ground(x,z));
+  }
+});
+
+test('the three garden lamps have round globes seated on the shafts without hidden caps',()=>{
+  const {lamps,posts}=draw(true);
+  assert.equal(lamps.length,6);
+  for(let i=0;i<3;i++){
+    const {mesh:shaft,x,z}=lamps[i*2],globe=lamps[i*2+1].mesh;
+    assert.deepEqual([x,z],posts[i]);
+    assert.equal(shaft.nv+globe.nv,81);
+    assert.equal((shaft.ni+globe.ni)/3,136);
+    assert.deepEqual(shaft.P.slice(96,120),globe.P.slice(0,24));
+    const centre=new Vector3(x,W.ground(x,z)+2.496,z);
+    for(let j=0;j<globe.nv;j++){
+      const p=new Vector3().fromArray(globe.P,3*j);
+      assert.ok(Math.abs(p.distanceTo(centre)-.17)<.002);
+    }
+    for(const {P,I,N,ni} of [shaft,globe])for(let j=0;j<ni;j+=3){
+      const [a,b,c]=Array.from(I.slice(j,j+3),k=>new Vector3().fromArray(P,k*3));
+      assert.ok(b.sub(a).cross(c.sub(a)).dot(new Vector3().fromArray(N,I[j]*4))>0);
+    }
   }
 });

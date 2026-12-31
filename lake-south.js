@@ -13,7 +13,7 @@ export function southClearing(x,z,pad=0){
     (x>333.95-pad&&x<=340&&z>830-pad&&z<841+pad);
 }
 
-function garden({beam,ground,walls,V,items,cyl,solid,rng,buf,lin}){
+function garden({beam,ground,walls,V,items,solid,rng,buf,lin}){
   const rand=rng(9383),top=ground(cx,cz)+.75;
   // One mitred rim around the pale surface. The narrow dark return is
   // visible against the far edge in the May 2017 view from 环湖西路.
@@ -58,12 +58,30 @@ function garden({beam,ground,walls,V,items,cyl,solid,rng,buf,lin}){
     shrub(cx+r*Math.cos(a),cz+r*Math.sin(a));
   }
   for(const [x,z] of [[246.6,821.45],[256.3,818.73],[271,817.42]]){
-    const y=ground(x,z),dark='#373c3b';
-    cyl('metal',x,y,z,.138,.19,dark,8,.102);
-    cyl('metal',x,y+.19,z,.064,1.08,dark,8);
-    cyl('metal',x,y+1.27,z,.077,.11,dark,8,.149);
-    cyl('white',x,y+1.38,z,.108,.13,'#f7edd5',8,.173);
-    cyl('white',x,y+1.51,z,.173,.16,'#f7edd5',8,.055);
+    // The May view shows a narrow neck and a globe about one eighth
+    // of the post height. Share the rings instead of stacking caps.
+    const y=ground(x,z),iron=lin('#303438'),glass=lin('#f7e5b4');
+    function profile(mat,rings,col){
+      const b=buf(mat,x,z),n=8;
+      let prev;
+      for(const [h,r,ny] of rings){
+        const start=b.nv,k=Math.sqrt(1-ny*ny);
+        for(let i=0;i<(r?n:1);i++){
+          const a=i*Math.PI*2/n,u=Math.cos(a),v=Math.sin(a);
+          b.v(x+r*u,y+h,z+r*v,u*k,ny,v*k,0,0,...col);
+        }
+        if(prev!=null)for(let i=0;i<n;i++){
+          const j=(i+1)%n;
+          b.tri(prev+i,r?start+i:start,prev+j);
+          if(r)b.tri(prev+j,start+i,start+j);
+        }
+        prev=start;
+      }
+    }
+    profile('metal',[[-.065,.098,0],[.47,.092,.13],[.56,.042,.2],
+      [2.25,.042,0],[2.36,.102,-.45]],iron);
+    profile('white',[[2.36,.102,-.8],[2.425,.155,-.42],[2.496,.17,0],
+      [2.581,.147,.5],[2.643,.085,.866],[2.666,0,1]],glass);
     solid(x,z,.24,.24);
   }
 }
