@@ -163,14 +163,13 @@ function booth(W){
   for(const [u,v] of [[-1,0],[0,1],[0,-1]]){
     const point=(a,h,d)=>[x+v*a+u*(.93+d),y+h,z-u*a+v*(.992+d)];
     const trim=(a,h,w,H,d,t,colour)=>box('metal',...point(a,h,d),v?w:t,H,v?t:w,colour);
-    trim(0,.876,1.433,1.29,.012,.031,iron);
-    for(const a of [-.689,0,.689])trim(a,.892,.045,1.261,.056,.055,iron);
-    for(const h of [.892,1.853,2.117])trim(0,h,1.417,.043,.056,.055,iron);
-    for(const a of [-.676,.006])for(const [h,H] of [[.918,1.87],[1.871,2.128]]){
-      const p=(A,b)=>point(A,b,.032);
-      glass.quad(p(a,h),p(a+.671,h),p(a+.671,H),p(a,H),[u,0,v],
-        [[.04,.09],[.65,.09],[.65,.99],[.04,.99]],[.139,.255,.275]);
-    }
+    // One reflection across the sash and transom. Seat the bars into
+    // the booth wall, with the horizontal rails proud at the joints.
+    for(const a of [-.689,0,.689])trim(a,.892,.045,1.261,.033,.082,iron);
+    for(const h of [.892,1.853,2.117])trim(0,h,1.417,.043,.039,.092,iron);
+    const p=(a,h)=>point(a,h,.032);
+    glass.quad(p(-.689,.91),p(.689,.91),p(.689,2.14),p(-.689,2.14),[u,0,v],
+      [[.04,.09],[.95,.09],[.95,.99],[.04,.99]],[.139,.255,.275]);
     trim(0,.815,1.541,.077,.085,.212,steel);
     trim(0,.794,1.379,.028,.084,.196,iron);
   }

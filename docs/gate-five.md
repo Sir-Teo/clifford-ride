@@ -51,3 +51,9 @@ The three lamps reuse one hemisphere and one curved wire template. Omitting the 
 The print uses the existing white material and sits within the pier clearance. Matching the three lamp backs to the 16-sided lenses saves 48 triangles, offsetting 20 for the panel. At the linked view, full Chromium drew 28 fewer triangles and compact WebKit drew 12 fewer. Draw calls held at 509 and 180 respectively. The minified module grew 121 bytes under gzip with esbuild 0.28.2.
 
 From [Gate 5 on foot](../index.html#campus/wicket), the walking check passed the numbered pier, turned behind the booth and continued to x = 273 before returning. Both browsers covered 58.11 m in 232 steps with a maximum height change of 2.37 cm.
+
+## Booth windows from the wicket
+
+[Look across the counter](../index.html#survey/253.94/-303.69/67/-5/67/1.59). The 2024 school traffic photo above shows dark glazing against a pale booth under the canopy. The 2017 street view and adjacent International graduation frames at 02:01.8, 02:02.3 and 02:03.2 help locate the approach but do not resolve the joinery. The three glazed sides, transom heights and projecting rails are estimates.
+
+Each window now carries one continuous reflection behind the raised bars. Previously the diagonal highlight restarted four times, including in the shallow upper panes. Seating the bars directly against the wall eliminates three backing boxes. The three windows together save 54 triangles at this view in desktop Chromium and mobile WebKit with unchanged draw calls. The module shrank by 44 bytes after minification and gzip. The booth footprint and collision bounds are unchanged.

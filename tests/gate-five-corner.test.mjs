@@ -10,7 +10,7 @@ W.setData(data);
 W.prepRoads();
 for(const compact of [true,false])test('Gate 5 corner from the zebra to the wicket, compact='+compact,()=>{
   const ground=W.ground,solids=[],wheels=[],flags=[],bridge=[],noop=()=>{};
-  const lenses=[],guards=[],grille=[],notice=[],backs=[];
+  const panes=[],lenses=[],guards=[],grille=[],notice=[],backs=[];
   const site={...W,compact,box:noop,cyl:noop,ball:noop,sign:noop,fence:noop,
     beam(m,a,b,w,h){
       if(a.x===253.2&&b.x===a.x&&Math.abs(a.z+303.24)<.75)grille.push({a,b,h});
@@ -34,11 +34,19 @@ for(const compact of [true,false])test('Gate 5 corner from the zebra to the wick
     },
     mats:{wicketPaving:{},white:{},gateOpal:{},vergeSprays:{}},cv:noop,tx:noop,
     buf:(m,x,z)=>({quad(a,b,c,d,n){
+      if(m==='foyer'&&x===256.21&&z===-304.921)panes.push({a,b,c,n});
       if(m==='white'&&x===253.2&&z===-304.21&&a[0]<x-.22)notice.push([a,b,c,d,n]);
       if(m==='wicketPaving'&&[a,b,c,d].some(q=>q[2]>-302.5))flags.push(a,b,c,d);
       if(m==='pave'&&n[1]===1&&a[0]===245.46)bridge.push(a,b,c,d);
     }})};
   assert.ok(collegeGates(site));
+  assert.equal(panes.length,3,'one continuous reflection per booth window');
+  assert.deepEqual(panes.map(({n})=>n[0]+','+n[2]).sort(),['-1,0','0,-1','0,1']);
+  for(const {a,b,c,n} of panes){
+    assert.ok(Math.abs(Math.hypot(a[0]-b[0],a[2]-b[2])-1.378)<1e-6);
+    assert.ok(Math.abs(c[1]-b[1]-1.23)<1e-6);
+    assert.ok((b[0]-a[0])*n[2]-(b[2]-a[2])*n[0]>0,'exterior faces');
+  }
   assert.ok(grille.length*12<=576);
   for(const z of [-303.668,-303.24,-302.812]){
     const y=ground(253.2,-303.24)+.148+2.145;
