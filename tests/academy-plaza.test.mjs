@@ -154,20 +154,33 @@ test('glazing follows the curved wall and the two square fronts',()=>{
 
 test('Administration cheek walls follow the steps and leave a clear approach between the shrubs',()=>{
   const z=-153.28,centre=t=>Math.abs(t.z-z)<.001;
-  const steps=parts.filter(t=>centre(t)&&t.x>339&&t.m==='plain'&&t.w>2&&t.d<.25&&t.h<2)
-    .sort((a,b)=>a.x-b.x);
-  assert.equal(steps.length,11);
-  const caps=[],b=cells.plain;
+  const steps=[],caps=[],b=cells.plain;
   for(let i=0;i<b.nv;i+=4){
+    const k=i*3,x=b.P[k];
+    if(x>339&&x<341.68&&b.N[i*4]===-127&&b.N[(i+4)*4]===-127&&Math.abs(b.P[k+2]-z+1.16)<.001){
+      // Four successive quads, each 12 coordinates. Compare the far
+      // corner of the riser, pale front, pale top and remaining tread.
+      const w=b.P[k+5]-b.P[k+2],y=b.P[k+19];
+      assert.ok(Math.abs(y-b.P[k+7]-.024)<.001);
+      assert.ok(Math.abs(w-2.32)<.001);
+      assert.equal(b.N[(i+12)*4+1],127);
+      assert.equal(b.N[(i+8)*4+1],127);
+      assert.ok(Math.abs(b.P[k+30]-x-.035)<.001);
+      assert.ok(Math.abs(b.P[k+42]-x-.228)<.001);
+      assert.equal(b.P[k+43],y);
+      assert.equal(b.P[k+31],y);
+      steps.push({x:x+.114,y,w});
+    }
     if(b.P[i*3]<338||b.N[i*4]>=0||b.N[i*4+1]<=0)continue;
     caps.push(Array.from({length:4},(_,j)=>Array.from(b.P.subarray(3*(i+j),3*(i+j+1)))));
   }
+  assert.equal(steps.length,11);
   assert.equal(caps.length,2);
   for(const [i,s] of [-1,1].entries()){
     const [[x,y],[,,u],[X,Y]]=caps[i];
     assert.ok((u-z)*s>1.16&&x<steps[0].x&&X>steps.at(-1).x&&X<342);
     for(const t of steps){
-      const height=y+(Y-y)*(t.x-x)/(X-x)-t.y-t.h;
+      const height=y+(Y-y)*(t.x-x)/(X-x)-t.y;
       assert.ok(height>.76&&height<.96,[t.x,height]);
     }
     const pots=parts.filter(p=>p.x>330&&p.x<335&&p.w>.8&&p.w<1&&
@@ -175,7 +188,7 @@ test('Administration cheek walls follow the steps and leave a clear approach bet
     assert.equal(pots.length,1);
     assert.ok(solids.some(p=>p.x===pots[0].x&&p.z===pots[0].z&&p.w>.9));
   }
-  assert.ok(solids.some(t=>centre(t)&&t.x>339&&t.x<339.3&&t.w>=steps[0].w));
+  assert.ok(solids.some(t=>centre(t)&&t.x>339&&t.x<339.3&&t.w>=steps[0].w-.001));
   assert.ok(!solids.some(t=>t.x>330&&t.x<339&&Math.abs(t.z-z)<1.1));
 });
 

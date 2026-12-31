@@ -431,6 +431,18 @@ function administrationStair(W,F,depth,count){
   const low=.936,high=low+(foot-top)*.163/.228;
   const B=W.buf('plain',F.x-depth*F.nx,F.z),slope=Math.atan2(high-low,foot-top);
   const wall=W.lin('#ecece7'),cap=W.lin('#fbfaf0');
+  // The sloped walls cover the ends. Split the pale front edge out
+  // of the tread itself so it stays visible when looking down.
+  const strip=(h,v,H,V,n,c)=>B.quad(point(-1.16,h,v),point(1.16,h,v),
+    point(1.16,H,V),point(-1.16,H,V),n,uv,c);
+  for(let j=0;j<count;j++){
+    const v=foot-j*.228,h=.17+j*.163;
+    const tone=W.lin(j<3?'#b5a991':j<6?'#c4b79e':'#d0c4aa');
+    strip(j?h-.163:-.09,v,h-.024,v,[-1,0,0],tone);
+    strip(h-.024,v,h,v,[-1,0,0],cap);
+    strip(h,v,h,v-.035,[0,1,0],cap);
+    strip(h,v-.035,h,v-.228,[0,1,0],tone);
+  }
   for(const s of [-1,1]){
     const l=s*1.153,r=s*1.341;
     for(const u of [l,r]){
@@ -685,15 +697,15 @@ function portal(W,id,x,z,nx,nz,depth){
         block(s*.803,1.795,-depth+.175,.066,2.36,.374,'#793c39');
       }
       block(0,4.125,-depth+.175,1.67,.115,.374,'#793c39');
-      block(0,-.066,-depth+.139,2.34,1.865,.423,stone);
+      block(0,-.066,-depth+.12,2.34,1.866,.4,stone);
       administrationStair(W,F,depth,stairs);
-    }else lowerLanding(F,depth,clear);
-    for(let j=0;j<stairs;j++){
-      const v=-depth+.435+(stairs-1-j)*.228;
-      const tone=admin?(j<3?'#b5a991':j<6?'#c4b79e':'#d0c4aa'):stone;
-      const h=!admin&&j===1?landing+.09:.26+j*.163;
-      block(0,-.09,v,admin?2.32:3.72,h,.24,tone);
-      block(0,j*.163+.145,v+.105,admin?2.32:3.72,.024,.063,white,'white');
+    }else{
+      lowerLanding(F,depth,clear);
+      for(let j=0;j<stairs;j++){
+        const v=-depth+.435+(stairs-1-j)*.228;
+        block(0,-.09,v,3.72,j===1?landing+.09:.26,.24,stone);
+        block(0,j*.163+.145,v+.105,3.72,.024,.063,white,'white');
+      }
     }
     const [sx,,sz]=F.point(0,0,-depth+.32+stairs*.228);
     W.solid(sx,sz,admin?2.32:3.72,.16,F.yaw);
