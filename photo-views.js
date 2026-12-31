@@ -96,7 +96,7 @@ export const hongfuViews={
   '#courtlink':['Mingwang · Shopping court','祈福名望天下 · 商街连廊','#mingwang'],
   '#foodstreet':['Wonderland · Clifford Food Street','祈福缤纷世界 · 祈福食街','#hongfutunnel'],
   '#mallcorner':['Wonderland · West corner','祈福缤纷世界 · 西侧转角','#hongfutunnel'],
-  '#schoolgate':['Clifford School · North entrance','祈福英语实验学校 · 北入口','#hongfutunnel'],
+  '#schoolgate':['Clifford School · North entrance','祈福英语实验学校 · 北入口','#northgarage'],
   '#wonderpark':['Wonderland · Wonder Park','祈福缤纷世界 · 动感乐园','#wonderland'],
   '#grandtunnel':['Grand Tunnel · West entrance','鸿福隧道 · 西入口','#hongfutunnel'],
   '#tunnelbend':['Grand Tunnel · Bend','鸿福隧道 · 弯道','#hongfutunnel']

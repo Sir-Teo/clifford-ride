@@ -39,7 +39,7 @@ test('all named street starts appear once in the bilingual district picker',()=>
       seen.add(id);
     }
   }
-  assert.deepEqual(seen,new Set([...streets,'kywalk','lakebend','peakdrive','peakreturn','palmbank','firecourt','seventh','springbridge','hongfubridge','clubdrive','mingduentry','estatesdrive','yuxiuentry','carelane','tenniscourt','hoopcourt','yuxianfield','coveredwalk','shelters','depotlane','huoliwalk','yardride','schoolcourt','lakewalk','brickride','parkride','kindergate','playride','hupangap','northbank','southcourt','sailwalk','westbank','lakeplaza','lakepier']));
+  assert.deepEqual(seen,new Set([...streets,'kywalk','lakebend','peakdrive','peakreturn','palmbank','firecourt','seventh','springbridge','hongfubridge','northgarage','clubdrive','mingduentry','estatesdrive','yuxiuentry','carelane','tenniscourt','hoopcourt','yuxianfield','coveredwalk','shelters','depotlane','huoliwalk','yardride','schoolcourt','lakewalk','brickride','parkride','kindergate','playride','hupangap','northbank','southcourt','sailwalk','westbank','lakeplaza','lakepier']));
 });
 
 test('the Fuhua start tracks the southbound arrow past both pedestrian refuges',()=>{

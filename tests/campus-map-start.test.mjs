@@ -137,3 +137,26 @@ test('the Fuyin shop opens at the mat and the Cuihu stop falls beside the middle
     assert.ok(Math.hypot(point.x-walker.x,point.z-walker.z)<.01);
   }
 });
+
+test('Hongfu photo, crossing and stair approaches stay on the school side',async()=>{
+  const {rideStart}=await import('../ride-starts.js');
+  const {mapBike}=await import('../map-bike.js');
+  const {roadIndex}=await import('../navigation.js');
+  const world=restoreMap(data),places=catalogue(world,data.pins);
+  const {nearRoad}=roadIndex(world.mapRoads);
+  const photo=places.cameras.get('#schoolgate');
+  assert.equal(photo.start,'#northgarage');
+  for(const hash of [photo.start,'#hongfubridge']){
+    const p=rideStart(hash),walker=mapBike(world,nearRoad,p);
+    assert.equal(walker.road.campus,'hongfu');
+    assert.deepEqual([walker.x,walker.z,walker.h],[p.x,p.z,p.h]);
+  }
+  const gate=rideStart(photo.start);
+  assert.ok(Math.hypot(gate.x-photo.x,gate.z-photo.z)<7);
+  const [,bars]=data.D.sitePlans.find(([k,p])=>k==='zebra'&&p[0][0]>396&&p[0][1]<-589);
+  assert.equal(bars.length,22);
+  for(let i=0;i<bars.length;i+=2){
+    assert.ok(Math.abs(bars[i][0]-397.43-.4*i)<.01);
+    assert.ok(Math.abs(bars[i+1][1]-bars[i][1]-1.247)<.01);
+  }
+});

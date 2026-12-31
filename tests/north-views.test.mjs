@@ -149,7 +149,7 @@ test('Mingwang and Hongfu references hold the street eye above the road through 
     ['#courtlink',729,-617,0,9,51,'#mingwang'],
     ['#foodstreet',304.9,-602.1,0,14,58,'#hongfutunnel'],
     ['#mallcorner',278,-600,336,10,58,'#hongfutunnel'],
-    ['#schoolgate',400,-595,184,2,63,'#hongfutunnel'],
+    ['#schoolgate',400,-595,184,2,63,'#northgarage'],
     ['#wonderpark',477,-607.9,0,14,66,'#wonderland']
   ];
   assert.deepEqual(Object.keys(hongfuViews),[...shots.map(s=>s[0]),'#grandtunnel','#tunnelbend']);

@@ -311,8 +311,14 @@ function sitePlans(walks){
     for(const z of [-584.76,-582.76])
       add('steps',[[355.17,z-.915],[360.22,z-.915],[360.22,z+.915],[355.17,z+.915]]);
     rect('gate',353,-585.6,.705,.585);
-    rect('shelter',363.315,-584.53,1.415,2.81);
+    rect('shaft',363.315,-584.53,1.415,2.81);
     rect('gate',249.266,-584.68,.784,.756);
+    // Stop at the reader islands on the street side of the barriers.
+    add('court',[[396.55,-590.65],[406.1,-591.07],[406.1,-583.42],[396.55,-583.42]]);
+    for(const x of [397.72,401.71]){
+      rect('mast',x,-585.45,.305,2.03);
+      rect('gate',x+1.93,-586.94,1.77,.09);
+    }
     const bars=[];
     for(let i=0;i<11;i++){
       const x=397.43+.8*i,z=-595.9+(413.5-x)*4.9/111.1+4.5*Math.hypot(1,4.9/111.1)+.73;
