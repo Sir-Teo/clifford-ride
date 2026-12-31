@@ -6,6 +6,7 @@ import {lessonDoor} from './school-lessons.js';
 import {blueCurtain,studySet} from './school-secondary.js';
 
 const navy='#153563',blue='#2755b4',red='#c33537',paper='#fffdf4',ochre='#f8c950';
+const magnets=[blue,'#cd6037',red,'#966eb8'];
 const uv=(x,y,w,h)=>[[x,y+h],[x+w,y+h],[x+w,y],[x,y]].map(([u,v])=>[u/1024,1-v/1024]);
 const screen=uv(0,0,766,434),pennant=uv(768,0,256,352);
 const card=i=>uv(i*242,448,240,366),strip=i=>uv(i*126,828,123,186);
@@ -59,6 +60,12 @@ function graphics(g,food){
   }
   type(896,205,food?'龙':'PRESS',38,paper);
   fill(768,328,256,24,ochre);
+  // The four round magnets at 01:33 occupy the narrow margin beside
+  // the last exhibit card. Their small interior marks are illustrative.
+  for(const [i,c] of magnets.entries()){
+    const y=476+i*56;
+    dot(996,y,22,c);dot(996,y,16,navy);dot(996,y,11,c);dot(990,y-6,4,paper);
+  }
   const titles=food?[['GERMAN','POTATO','SALAD'],['Recipe','Process','Writing'],['GREEK','PITA','BREAD'],['SPICE','&','RICE']]:
     [['WHO','WHAT','WHEN'],['WHERE','WHY','HOW'],['ON','THE','AIR'],['EDIT','AND','CHECK']];
   for(let i=0;i<4;i++){
@@ -124,15 +131,24 @@ export function makeShowcase(W,d){
   b(0,.895,.212,2.857,1.614,.105,ink);
   panel('display',0,.936,.27,2.766,1.549,0,paper,screen);
   for(let i=0;i<8;i++)panel('display',(i-3.5)*.289,.226,.037,.247,.39,0,paper,strip(i));
-  for(let k=0;k<32;k++)b((k-15.5)*.205,2.372,.165,.185,.055,.023,paint[k%8]);
+  // The screen covers the middle of the trim. Keep both exposed runs.
+  for(let k=0;k<32;k++)if(k<9||k>22)
+    panel('plain',(k-15.5)*.205,2.372,.176,.185,.055,0,paint[k%8]);
   for(let i=0;i<4;i++){
     const x=-2.762+i%2*.866,y=2.045-.421*Math.floor(i/2);
-    b(x,y,.167,.638,.094,.018,paint[i]);
-    b(x+.301,y-.041,.184,.166,.17,.019,paint[i]);
-    b(x+.301,y-.005,.206,.098,.104,.009,paper);
+    panel('plain',x,y,.173,.638,.094,0,magnets[i]);
+    // Clip to the disc so the unlit artwork leaves no bright square
+    // around each magnet when the marker board is in shade.
+    const disc=W.buf('display'),start=disc.nv;
+    for(let j=0;j<12;j++){
+      const a=j*pi/6,c=Math.cos(a),s=Math.sin(a);
+      disc.v(x+.301+.091*c,y+.047+.091*s,.179,0,0,1,
+        (996+21*c)/1024,1-(476+i*56-21*s)/1024,1,1,1);
+      if(j>1)disc.tri(start,start+j-1,start+j);
+    }
   }
   if(food)panel('display',2.354,1.899,.166,1.582,.553,0,paper,uv(768,354,256,90));
-  for(let i=0;i<6;i++)b(2.254,(food?1.742:2.107)-i*.127,.162,1.157-i%3*.16,.018,.017,i===0?navy:steel);
+  for(let i=0;i<6;i++)panel('plain',2.254,(food?1.742:2.107)-i*.127,.171,1.157-i%3*.16,.018,0,i===0?navy:steel);
   for(const k of [-1,1]){
     b(3.345*k,2.64,.114,.198,.392,.201,steel);
     b(3.345*k,2.662,.22,.173,.342,.016,'#626669');
