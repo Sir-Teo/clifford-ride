@@ -198,13 +198,14 @@ async function run(browser,quality){
   }
   await page.click('#bMap');
   await render('overview',60);
+  const {groundStart}=await import('../campus-grounds.js');
   const {rideStart}=await import('../ride-starts.js');
   for(const [hash,[,,start]] of Object.entries({...lakeViews,...shoreViews,...xueyuanViews,...hongfuDetailViews,...squareViews,...villaViews,...eastViews,...westViews,...hillViews,...southViews})){
     await page.click('#bPlaces');
     await page.click('#photoViews');
     await select.selectOption(hash);
     await page.click('#gardenRide');
-    const expected=rideStart(start);
+    const expected=groundStart(start)||rideStart(start);
     const entry=await render('ride-'+hash.slice(1));
     assert.equal(entry.mode,'ride');
     // The road placement pass may move a street start sideways into

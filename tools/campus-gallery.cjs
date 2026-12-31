@@ -86,7 +86,7 @@ const assert=require('node:assert/strict');
           avatar.visible=true;
           if(section==='indoors')$('lensClose').click();
         }
-        return canvas.toDataURL('image/webp',.76);
+        return canvas.toDataURL('image/webp',section==='xueyuan'?.60:.76);
       },section);
       assert.deepEqual(errors,[]);
       assert.ok(sheet.startsWith('data:image/webp;base64,'));

@@ -55,7 +55,7 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact',shots=pr
       return ids;
     };
     const streets=await checkTab('xueyuan');
-    assert.equal(streets.length,17);
+    assert.equal(streets.length,19);
     await snap('street-guide');
     await p.click('#showcase');
     const showcase=await checkTab('showcase');
@@ -149,6 +149,20 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact',shots=pr
     assert.ok(back.x===home.x&&back.z===home.z&&back.h===home.h&&back.zoom===home.zoom);
     assert.ok(await p.isVisible('#hud'));
     await snap('after-rain');
+    const {groundStart}=await import('../campus-grounds.js');
+    for(const [photo,id] of [['garageexit','outbound'],['xueyuanentry','canopy'],['ticketwindow','window']]){
+      await p.click('#bMap');
+      await tick(60);
+      await p.click('#bPlaces');
+      await p.click('#photoViews');
+      await p.selectOption('#gardenFacing','#'+photo);
+      await tick(60);
+      await p.click('#gardenRide');
+      const a=await tick(30),hash='#xueyuan/'+id,b=groundStart(hash);
+      assert.equal(new URL(p.url()).hash,hash);
+      assert.ok(Math.hypot(a.x-b.x,a.z-b.z)<.01&&Math.cos(a.h-b.h)>.9999,photo);
+      assert.equal(a.err,0);
+    }
     assert.deepEqual(failures,[]);
     console.log(apple?'WebKit':quality,streets.length,'street walks and',showcase.length,'Open Day starts, all directory frames, five camera presets, photo export and return passed');
   }finally{await browser.close()}

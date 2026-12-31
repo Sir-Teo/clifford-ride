@@ -160,3 +160,18 @@ test('Hongfu photo, crossing and stair approaches stay on the school side',async
     assert.ok(Math.abs(bars[i+1][1]-bars[i][1]-1.247)<.01);
   }
 });
+
+test('garage photos land beside the matching ramp or ticket island on the west pavement',()=>{
+  const places=catalogue(restoreMap(data),data.pins);
+  for(const [photo,id] of [['garageexit','outbound'],['xueyuanentry','canopy'],['ticketwindow','window']]){
+    const {x,z,start}=places.cameras.get('#'+photo);
+    assert.equal(start,'#xueyuan/'+id);
+    const p=groundStart(start);
+    assert.ok(p.x<235&&Math.hypot(x-p.x,z-p.z)<8.2);
+  }
+  const gates=data.D.sitePlans.filter(([k])=>k==='gate').map(([,p])=>p);
+  const arms=gates.filter(p=>p[0][0]===254.16);
+  assert.deepEqual(arms.map(p=>Math.round((p[0][1]+p[2][1])/2)),[-535,-436,-426]);
+  const booth=gates.find(p=>p[0][0]===239.57);
+  assert.deepEqual(booth[2],[240.95,-521.77]);
+});

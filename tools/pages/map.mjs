@@ -1,3 +1,4 @@
+import {garageOpenings} from '../../school-garage.js';
 import {lawnBeds} from '../../aqu-lawn.js';
 import {amenityRoofs} from '../../estate-annexes.js';
 import {zebraCrossings} from '../../tactile.js';
@@ -304,6 +305,19 @@ function sitePlans(walks){
     // Gate 5 already has its own painted apron in gate-five-map.js.
     const crossings=zebraCrossings(world.roads),fuyin=world.roads[9];
     for(const d of crossings.get(fuyin))stripes(fuyin,d,3.2);
+    // Two lanes share the south apron. The exit farther north has one arm.
+    for(const [a,b] of garageOpenings){
+      const mid=(a+b)/2,single=b-a<16;
+      rect('court',250.05,mid,4.2,(b-a)/2-.1);
+      for(const z of single?[mid]:[mid-5.3,mid+5.3])
+        rect('gate',254.25,z-.03,.09,3.605);
+      for(const z of single?[a+.38,b-.38]:[a+.38,mid,b-.38])
+        rect('mast',251.88,z,2.37,.26);
+    }
+    // Mark only the solid parts of the canopy so both lanes stay visible.
+    rect('gate',240.26,-523.45,.69,1.68);
+    for(const x of [229.66,249.16])for(const z of [-525.55,-521.35])
+      rect('mast',x,z,.39,.39);
     // The folded stair sits between the Hongfu pavement and the track.
     // Keep the bridge over the traffic separate from ground level.
     add('court',[[350.66,-587],[352.16,-587],[352.16,-583.67],[355.17,-583.67],

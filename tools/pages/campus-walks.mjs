@@ -83,7 +83,7 @@ export function campusWalks(){
   zebra.title=['花园斑马线','Garden zebra crossing'];
   link('xueyuan',street('hongfu'),[234.3,-579.81],[246.83,-579.79],[246.77,-506],
     [246.19,-463],[247,-447],[246.3,-425.7],street('sixteen'));
-  link('xueyuan',street('hongfu'),street('canopy'),street('parked'),street('booth28'),
+  link('xueyuan',street('hongfu'),street('outbound'),street('canopy'),street('window'),street('parked'),street('booth28'),
     [234.04,-394.66],[234.04,-393],street('recreation'),street('gatecrossing'),street('facade'),west,
     street('verge'),street('luyinan'),[232.3,176],street('palms'),[232.45,297.2],[232.22,329.9],[232.2,349]);
   // At 绿怡南路 cross on the ten painted bars and pass inside the camera post.

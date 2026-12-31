@@ -20,7 +20,7 @@ Five outdoor starts offer a preset angle if you open the camera before walking o
 
 ## Evidence and interpretation
 
-The [road notes](xueyuan-road.md) identify the imagery behind the 960 m corridor. The [campus guide](campus-grounds.md) and [exterior notes](academy-exteriors.md) distinguish photographed features from fitted shapes. The 17 street starts and 40 grounds starts are camera choices. The entrance through Lower Elementary is a gameplay connection. The 28 room scenes, 15 Open Day classroom starts and their links do not establish a complete floor plan.
+The [road notes](xueyuan-road.md) identify the imagery behind the 960 m corridor. The [campus guide](campus-grounds.md) and [exterior notes](academy-exteriors.md) distinguish photographed features from fitted shapes. The 19 street starts and 43 grounds starts are camera choices. The entrance through Lower Elementary is a gameplay connection. The 28 room scenes, 15 Open Day classroom starts and their links do not establish a complete floor plan.
 
 The afternoon light, window brightness, lamp colours, windfall and people are artistic choices. The game uses the modeled tree positions for leaf motion and shade. The covered walk and portico lights follow the modeled soffits. A small light map extends warm spill onto paving and cooler light across the athletics deck. No measurements of nighttime illumination were available. The walkers follow the centre paving, covered walk and lanes on the raised track. Their paths and appearance are fictional.
 

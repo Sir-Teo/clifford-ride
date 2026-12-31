@@ -154,9 +154,9 @@ export const shoreViews={
   '#tianhubow':['Tianhu · Curved glazing','天湖居 · 弧形玻璃幕墙','#tianhu']
 };
 export const xueyuanViews={
-  '#xueyuanentry':['Xueyuan · Entrance','学院路 · 入口','#xueyuan'],
-  '#ticketwindow':['Xueyuan · Parking booth','学院路 · 岗亭','#xueyuan'],
-  '#garageexit':['Xueyuan · North garage exit','学院路 · 车库北出口','#xueyuan'],
+  '#xueyuanentry':['Xueyuan · Entrance','学院路 · 入口','#xueyuan/canopy'],
+  '#ticketwindow':['Xueyuan · Parking booth','学院路 · 岗亭','#xueyuan/window'],
+  '#garageexit':['Xueyuan · North garage exit','学院路 · 车库北出口','#xueyuan/outbound'],
   '#southbend':['Clifford School · South bend','祈福英语实验学校 · 南弯道','#campus/field'],
   '#gatefivefront':['Xueyuan · Gate 5','学院路 · 5号门','#campus/wicket'],
   '#administration':['Clifford School · Administration','祈福英语实验学校 · 行政楼','#schoolcourt'],

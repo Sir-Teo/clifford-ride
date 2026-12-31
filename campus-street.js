@@ -3,7 +3,9 @@
 // Keep them off both traffic lanes and clear of the divider.
 export const streetStops=[
   ['hongfu','Hongfu crossing','鸿福路口',233.4,-568,164],
+  ['outbound','Garage exit view','车库出口对面',233.81,-545.6,122],
   ['canopy','Entrance canopy','北侧门廊',234.04,-532.65,167],
+  ['window','Ticket window','收费窗',233.97,-524.6,100],
   ['parked','Garage approach','车库外侧',233.8,-505,169],
   ['sixteen','16th Street','十六街',246.3,-404,247],
   ['booth28','Booth 28','28号岗亭',233.68,-395.35,323],
