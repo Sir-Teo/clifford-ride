@@ -29,3 +29,9 @@ The 100 rows beside the path share 37 shaded vertices per row. All 3,564 squares
 Looking across the lake at [the hedge](../index.html#survey/280/741/95/-16/75/1.8), the before and after captures were byte-identical within each profile. Chromium retained 525 draws and 2,017,730 triangles. Touch WebKit retained 195 draws and 475,311 triangles. In a separate buffer comparison, reading positions, UVs, colours and normals in triangle order gave identical sequences. No changes to the inferred shore or the reference photo alignment were needed.
 
 The [planting checks](../tests/lake-planting.test.mjs) verify the grid coordinates, UVs and triangle indices. The [327.29 m round trip](../tests/lake-west-walk.cjs) follows the bank in both directions from the northern entry past the hedge and the lookout crossing to the southern kerb.
+
+## Looking down at the crossing
+
+The two Esri tiles above show the approach widening west of the red roof, where the north–south path meets the clearing. The model retains that outline and the existing grade. The imagery cannot resolve individual lamps. The eleven inferred lenses used to face the ground, so their single-sided material disappeared when viewed from above. The [approach](../lake-approach.js) now faces the lenses, paving and edge strips upward and the retaining walls outward. The [mesh test](../tests/lake-approach.test.mjs) compares all 6,136 triangle orientations with their normals. Previously 5,056 disagreed.
+
+Sharing five vertices per section on the cross path keeps its 1,216 triangles and reduces its vertex count from 2,432 to 765. This avoids 53,344 bytes of vertex attributes before packing, 2,275 floor calls and 996 direct ground samples per build. The standalone source adds 172 bytes gzipped. Walking from [the west entrance](../index.html#westbank) to (281.72, 768) and back in desktop Chromium and touch WebKit covered 76.75 m with a maximum step of 2.39 cm.

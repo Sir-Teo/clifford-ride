@@ -87,22 +87,24 @@ export function paveApproach({buf,lin,ground},floor,sources){
     // Darker near the foot, brighter along the exposed stone coping.
     const x=a[2]-b[2],z=b[0]-a[0],d=Math.hypot(x,z)||1;
     const low=([x,,z])=>[x,ground(x,z)-.04,z];
-    kerb.quad(low(a),low(b),b,a,[sign*x/d,0,sign*z/d],
-      [low(a),low(b),b,a].map(([x,y,z])=>[x+z,y*1.8]),lip,undefined,[.37,.42,.77,.81]);
+    const side=[low(a),low(b),b,a],shade=[.37,.42,.77,.81];
+    if(sign<0){side.reverse();shade.reverse()}
+    kerb.quad(...side,[sign*x/d,0,sign*z/d],side.map(([x,y,z])=>[x+z,y*1.8]),lip,undefined,shade);
   }
   // Cross path cover underneath the fan. End 1 cm above the original
   // 2 m footpath so there is no coplanar surface at either join.
-  const cross=(z,t)=>{
-    const x=trail(z)+width(z)*t;
-    return [x,floor(x,z)-.004,z];
-  };
-  for(let i=0;i<(end-start)*4;i++){
-    const a=start+i/4,b=a+.25;
-    for(let j=0;j<4;j++){
-      const u=j*.5-1,v=u+.5;
-      flat(pave,[cross(a,u),cross(a,v),cross(b,v),cross(b,u)],pavers[2]);
+  // Share five vertices per row. Keep the same diagonals and face the sky.
+  let prior;
+  for(let i=0;i<=(end-start)*4;i++){
+    const z=start+i/4,row=[];
+    for(let j=0;j<=4;j++){
+      const x=trail(z)+width(z)*(j*.5-1),y=floor(x,z)-.004;
+      row.push([x,y,z]);
+      const k=pave.v(x,y,z,...up,.43*x,.43*z,...pavers[2]);
+      if(i&&j)pave.tri(k-6,k,k-5,k-6,k-1,k);
     }
-    for(const k of [-1,1])retaining(cross(a,k),cross(b,k),-k);
+    if(prior)for(const j of [0,4])retaining(prior[j],row[j],j?-1:1);
+    prior=row;
   }
   const stations=[left];
   for(let i=1;i<outline.length;i++){
@@ -114,7 +116,11 @@ export function paveApproach({buf,lin,ground},floor,sources){
   const point=(x,z,dy=0)=>[x,floor(x,z)+dy+.008-.021*ease(x,274.6,275.4),z];
   for(let i=1;i<stations.length;i++){
     const a=stations[i-1],b=stations[i];
-    const panel=(p,q,tint,batch=kerb,shade)=>flat(batch,[p(a),p(b),q(b),q(a)],tint,shade);
+    const panel=(p,q,tint,batch=kerb,shade)=>{
+      const A=p(a),B=p(b),C=q(b),D=q(a);
+      if(D[2]>A[2])flat(batch,[A,D,C,B],tint,shade&&[shade[0],shade[3],shade[2],shade[1]]);
+      else flat(batch,[A,B,C,D],tint,shade);
+    };
     for(const dir of [-1,1]){
       const at=(x,w=0,h=0)=>point(x,edges(x)[dir>0?1:0]-dir*w,h);
       const band=w=>x=>at(x,w);
@@ -137,8 +143,8 @@ export function paveApproach({buf,lin,ground},floor,sources){
   for(const [x,dir] of [[246,1],[249,-1],[252,1],[255,-1],[258.5,1],
     [261.6,-1],[264.5,1],[266.4,-1],[268.56,1],[271.42,-1],[274.1,1]]){
     const p=(a,b,y)=>point(x+a,edges(x+a)[dir>0?1:0]-dir*.119+b,y);
-    const plate=(batch,a,b,y,tint)=>flat(batch,[p(-a,-b,y),p(a,-b,y),
-      p(a,b,y),p(-a,b,y)],tint);
+    const plate=(batch,a,b,y,tint)=>flat(batch,[p(-a,-b,y),p(-a,b,y),
+      p(a,b,y),p(a,-b,y)],tint);
     plate(kerb,.124,.071,.012,grout);
     plate(lens,.089,.042,.018,lin('#f4deab'));
     sources.push(p(0,0,.067));
