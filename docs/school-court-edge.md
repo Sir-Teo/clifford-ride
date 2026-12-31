@@ -1,0 +1,7 @@
+# The lookout beside the east court gate
+
+[Look back at the hut](../index.html#survey/401.65/-341.59/177/-1/58/1.42) from the gate end of the [basketball sideline](court-sideline.md). Two dark windows face the courts above a projecting sill. Below them, two rows of lighter panels flank a narrow central strip.
+
+In the [2019 graduation film](https://www.bilibili.com/video/BV1w4411K7jb/?t=519), follow the hut between the trees and classroom screen at 08:39.48, 08:39.73 and 08:40.15. The pale divider continues below the glazing. The [model](../school-court-edge.js) estimates the panel depth with shading and repeats the pattern around the less visible door side. The footage does not establish the panel material or function.
+
+The cream wall itself divides the glass. Removing the backs and sides of the window boxes and two bars inside the gateposts saves 28 triangles after adding the panels. The [checks](../tests/school-court-edge.test.mjs) cover both faces, the clear approach and the closed gate.

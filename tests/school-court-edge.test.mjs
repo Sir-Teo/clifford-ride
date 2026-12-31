@@ -13,13 +13,25 @@ for(const compact of [false,true])test('east court gate, two-sided lookout and w
   courtEdge({compact,ground:W.ground,lin:W.lin,solid:(...b)=>hits.push(b),
     box:(m,x,y,z,w,h,d)=>boxes.push({m,x,y,z,w,h,d}),
     buf:m=>({quad(...q){
-      assert.equal(m,'metal');
-      assert.ok(q.flat(2).every(Number.isFinite));
-      quads.push(q);
+      assert.ok(m==='metal'||m==='foyer');
+      assert.ok(q.flat(2).every(a=>a===undefined||Number.isFinite(a)));
+      quads.push({m,points:q.slice(0,4),n:q[4]});
     }})});
-  assert.ok(boxes.length*12+quads.length*2<1000);
-  assert.ok(boxes.some(o=>o.m==='foyer'&&o.x<401&&o.d>1.6));
-  assert.ok(boxes.some(o=>o.m==='foyer'&&o.z< -338&&o.w>1.6));
+  assert.ok(boxes.length*12+quads.length*2<972);
+  for(const k of [0,2]){
+    const front=quads.filter(q=>q.n[k]===-1&&q.points[0][0]<404);
+    const glass=front.filter(q=>q.m==='foyer');
+    assert.equal(glass.length,2);
+    for(const {points:[a,b]} of glass){
+      assert.ok(Math.abs(a[2-k]-b[2-k])>.78);
+      const below=front.filter(({points:[p,q,r]})=>p[2-k]===a[2-k]&&q[2-k]===b[2-k]&&r[1]<a[1]);
+      assert.equal(below.length,2);
+    }
+  }
+  for(const {points:[a,b]} of quads){
+    if(a[0]===405&&a[2]>-348&&b[2]<-342)
+      assert.ok(a[2]>=-348+.296&&b[2]<=-342-.296);
+  }
   assert.deepEqual(boxes.filter(o=>o.h>2.65).map(o=>o.z),[-348,-342]);
   assert.ok(quads.length>200);
   assert.ok(trees.some(([x,z])=>x===4015&&z===-3428));
