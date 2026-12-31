@@ -61,18 +61,21 @@ function desk({box,cyl},x,y,i){
   }
   box('metal',x,y+.176,deskZ,1.28,.032,.038,iron);
   box('plain',x,y+.704,deskZ,1.48,.06,.64,'#d4b293');
-  // A few sheets on a clipboard, a pen and a reusable bottle.
+  // A few sheets on a clipboard and a pen.
   const u=x+(i?.245:-.127);
   box('plain',u,top,deskZ,.246,.012,.323,'#935c3d');
   box('white',u,top+.012,deskZ,.218,.007,.302,white);
   box('metal',u,top+.019,deskZ-.135,.092,.007,.029,iron);
   for(let j=0;j<7;j++)box('plain',u,top+.019,deskZ-.095+j*.032,.18,.002,.003,'#7e95a9');
   box('plain',u+.158,top,deskZ,.013,.012,.152,'#345497');
-  const X=x+(i?.533:-.568),Z=deskZ-.087;
-  cyl('plain',X,top,Z,.048,.187,'#679abc',10);
-  cyl('plain',X,top+.06,Z,.049,.068,white,10);
-  cyl('plain',X,top+.187,Z,.048,.036,'#93bbcd',10,.023);
-  cyl('plain',X,top+.223,Z,.023,.026,blue,10);
+  // A pair of bottles catches the light above the near leg at 02:35–37.
+  for(const offset of i?[.501,.624]:[-.568]){
+    const X=x+offset,Z=deskZ-(offset>.6?.124:.087);
+    cyl('plain',X,top,Z,.048,.187,'#96b2bf',6);
+    cyl('plain',X,top+.06,Z,.049,.068,white,6);
+    cyl('plain',X,top+.187,Z,.048,.036,'#c8d7db',6,.023);
+    cyl('plain',X,top+.223,Z,.023,.026,i?'#934850':blue,6);
+  }
 }
 
 // Lay the long team rope down between rounds, with one end curling
@@ -91,17 +94,18 @@ export function skippingStation(env,y){
     desk(env,x,y,i);
   });
   for(const [x,Z,n] of stools)stool(env,x,y,Z,n);
-  const spareZ=z-1.16;
-  const spare=[[306.09,spareZ-.22]];
-  for(let j=0;j<=32;j++){
+  // The two handles point toward the east tent post beside the desk.
+  const spareZ=z-1.21;
+  const spare=[[307.74,spareZ-.127]];
+  for(let j=0;j<=24;j++){
     const a=j*Math.PI/8;
-    spare.push([306.305+.261*Math.sin(a)+.003*j,spareZ-.135*Math.cos(a),.0004*j]);
+    spare.push([307.46-.23*Math.sin(a)+.002*j,spareZ-.10*Math.cos(a),.0004*j]);
   }
-  spare.push([306.598,spareZ-.243]);
+  spare.push([307.735,spareZ+.075]);
   rope(env,y,spare);
   const loose=[[307.86,-553.21]];
-  for(let j=0;j<=32;j++){
-    const t=j/32;
+  for(let j=0;j<=24;j++){
+    const t=j/24;
     loose.push([307.67-4.37*t,-553.16+.88*Math.sin(t*3.4)+.125*Math.sin(t*9)]);
   }
   loose.push([303.12,-553.49]);

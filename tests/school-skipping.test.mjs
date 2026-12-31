@@ -60,7 +60,7 @@ test('two canopies run along the north goal line with clear space behind the net
 });
 
 test('the posts, desks and stools match their masks while both ropes lie flat on the deck',()=>{
-  const cloth=new Buf(false),ropes=[];
+  const cloth=new Buf(false),ropes=[],bottles=[];
   let desks=0;
   skippingStation({mats:{white:true},buf:()=>cloth,lin,
     box(m,x,y,z,w,h,d){
@@ -78,8 +78,20 @@ test('the posts, desks and stools match their masks while both ropes lie flat on
         assert.ok(deck.safe(x,z));
       }
       ropes.push([a,b]);
-    },cyl(){}},level);
+    },cyl(m,x,y,z,r){
+      if(y===level+.764&&x>306)bottles.push({x,z,r});
+    }},level);
   assert.equal(desks,2);
+  // Looking south, the spare lies below the bottles on the left.
+  assert.equal(bottles.length,2);
+  const [a,b]=bottles;
+  assert.ok(Math.hypot(a.x-b.x,a.z-b.z)>a.r+b.r);
+  for(const {x,z,r} of bottles){
+    assert.ok(x-r>307.3&&x+r<307.62&&Math.abs(z+549.27)+r<.32);
+  }
+  const coil=ropes.filter(([a])=>a.z>-551);
+  assert.ok(coil.every(pair=>pair.every(p=>p.x>307.15&&p.x<307.8&&p.z<-550)));
+  assert.ok(coil[0][0].distanceTo(coil.at(-1)[1])>.15);
   assert.equal(ropes.filter(([a],i)=>!i||!a.equals(ropes[i-1][1])).length,2);
   assert.ok(ropes.some(([a])=>a.z<-552)&&ropes.some(([a])=>a.z>-551));
   assert.ok(cloth.nv>0);

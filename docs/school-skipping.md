@@ -5,3 +5,13 @@
 [Look west along the goal line](https://teozeng.dev/clifford-ride/#twin2019) at [02:41](https://www.bilibili.com/video/BV1CJ41127ms/?t=161). The striped pitch is on the left, the red surface on the right and the west stand beyond the net. The two roofs almost overlap. This places the pair parallel to the north goal line, just beyond the green run-off. The [projection test](../tests/school-skipping.test.mjs) checks the peaks and two field corners within four pixels of the 853 × 480 frame. These points helped fit the view, so the dimensions and camera position remain approximate.
 
 Walk around either post, between the net and the tents, or across the loose rope. The stools and desks block the walker. The cloth and braces also keep the trailing camera out of the roof.
+
+## Beside the east desk
+
+[Look down from the red infield](../index.html#survey/307.45/-551.72/185/-31/49/2.96). In the [02:35–02:37 sequence](https://www.bilibili.com/video/BV1CJ41127ms/?t=155), a small group of bottles catches the light above the desk leg on the viewer’s left. A loose coil with pale bands lies below. The clearest gaps occur near 02:35.6 and 02:36.1. Looking south, that side is east. The game puts the spare beside the leg and clear of the tent post. The two bottles, cap colours, rope turns and handle angles are estimates.
+
+The [02:41 reverse view](https://www.bilibili.com/video/BV1CJ41127ms/?t=161) fixes the tents relative to the goal. The [school field photo and 05:02 canopy comparison](school-sports.md#between-the-planters-and-basketball-courts) distinguish the court apron from this infield. The [programme and event guide](wechat-sources.md#division-and-event-searches) gives no reason to assign the desks to a particular division or treat them as permanent.
+
+From the football field the walking check passed around the net, crossed the loose rope, reached the coil and returned behind the tents. Full Chromium and compact WebKit each covered 113.08 m in 445 steps without a height change. The collision masks are unchanged. The six-sided bottles and shorter rope meshes save 224 triangles in total. The minified module grew 22 bytes under gzip with esbuild 0.28.2.
+
+At the linked desk view, draw calls held at 109 in full and 63 in compact. Both profiles rendered 224 fewer triangles.
