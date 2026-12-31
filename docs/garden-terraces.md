@@ -31,3 +31,11 @@ On the [十八街 ride](https://teozeng.dev/clifford-ride/#ride18), watch for th
 On eleven exposed ends the lower balcony turns the corner at the eastern wall. A recessed pair of doors opens onto the side deck above the solid ground floor, facing a long return of diamond ironwork. The [school view](https://teozeng.dev/clifford-ride/#schoolside) also shows the backs of alternating rows. The uneven window sizes, small service lights, condenser brackets, plant pots and exact positions of the piers there are illustrative.
 
 Run `node --test tests/garden-*.test.mjs` to check both orientations, roof geometry, gate clearances, terrace rails, approach paths and the balcony view.
+
+## Through the garden gates in compact mode
+
+[Look towards a deep setback](../index.html?quality=compact#survey/185.41/-456.95/178/-6/68/1.63) and [compare the short climb on 九街](../index.html?quality=compact#survey/147.7/-121.25/176/-14/68/1.6). The [lawn photograph](https://pic1.ajkimg.com/display/ajk/179fe70c41895d8d5844cd075b2c686b/800x600.jpg) shows pale paving inside the iron gate and a low border alongside the grass. The lengths, taper and door offsets are estimates based on the modelled plots. The private gates remain closed.
+
+The compact paths previously ended two metres inside the gate. The 14 paths on 九街 now meet the lowest stair. The other 194 reach the house wall on the same centre line as the detailed entrance. Compact mode simplifies these private approaches to a single sloping surface. The [garden tests](../tests/garden-sixth.test.mjs) sample the triangles against the terrain and the [porch test](../tests/garden-ninth.test.mjs) checks both paving corners against each bottom tread.
+
+The apron and path share their two gate vertices and the existing weathered concrete texture. Each pair of adjoining gardens shares one internal wall, removing 56 overlapping surfaces. Together these changes save 640 vertices and 112 triangles in compact mode. Five mobile WebKit views used the same number of draw calls as before. The [944.79 m walk](../tests/garden-row-walk.cjs) visits the 62 gates along 六街 through 九街 and returns via the west lane.

@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {frontage} from '../compact-frontages.js';
 import {villas} from '../garden-lane.js';
 import {onNinth,ninthPorch} from '../garden-ninth.js';
 import {gardenRowGateX,gardenRowGateHalf} from '../garden-row-frontage.js';
@@ -65,4 +66,18 @@ test('compact returns, landings and flowering shrubs remain inside the garden li
     for(const q of quads)for(const p of q.p)check(...p);
   }
   assert.ok(triangles<9500,triangles);
+});
+
+test('compact garden paving tucks under each bottom tread without showing through',()=>{
+  for(const {g,boxes} of entrances(true)){
+    const path=new W.Buf();
+    frontage({kind:'garden',s:g},{},new W.Buf(),path,W);
+    const step=boxes.filter(b=>b.w===1.694).at(-1);
+    for(const i of [12,15]){
+      const [x,y,z]=path.P.slice(i,i+3);
+      assert.ok(Math.abs(Math.abs(x-step.x)-step.w/2)<.0001);
+      assert.ok(Math.abs(z-step.z)<step.d/2);
+      assert.ok(y>step.y&&y<step.y+step.h-.003,String(g.seed));
+    }
+  }
 });

@@ -3,7 +3,8 @@
 import {wallSeed} from './architecture.js';
 import {gateLights,lampID,lampUV} from './compact-lanterns.js';
 import {villas} from './garden-lane.js';
-import {gardenRowGateX,gardenRowGateHalf,gardenApronRun} from './garden-row-frontage.js';
+import {onNinth} from './garden-ninth.js';
+import {doorX as gardenDoor,gardenRowGateX,gardenRowGateHalf,gardenApronRun} from './garden-row-frontage.js';
 import {bquDoor} from './bqu-site.js';
 import {bquApproaches,bquGate,fulinEntrance,terraceGarden} from './bqu-gardens.js';
 import {streetRelief} from './cqu-compact.js';
@@ -246,18 +247,23 @@ export function frontage({kind,s},t,B,R,{ground,lin,walls,canopyLamps,roadGap,D}
       panel([x-h,z],[x+h,z],n,'gate',1.83);
       for(const [a,b] of [[l,x-h],[x+h,r]])panel([a,z],[b,z],n,'rail',1.68);
       for(const sign of [-1,1]){
+        // The western quarter already supplies the shared partition.
+        if(g.partition===1&&sign===-1)continue;
         const X=sign===1?r:l;
         panel([X,z],[X,g.z+f*(g.depth/2-.24)],[sign,0,0],'blocks',1.21);
       }
-      const run=gardenApronRun(x,z,roadGap);
-      const point=(side,d,span,H)=>{
-        const u=x+side*span,v=z+f*d;
-        return [u,ground(u,v)+H,v];
+      // The paired gates stay closed. Beyond them the concrete tapers
+      // to the door recess, or to the existing bottom tread on 九街.
+      const run=gardenApronRun(x,z,roadGap),k=R.nv;
+      const pair=(u,v,w,H=.078)=>{
+        for(const X of [u-f*w,u+f*w])R.v(X,ground(X,v)+H,v,0,1,0,256,0,...step);
       };
-      const a=point(-f,0,h,.078),b=point(f,0,h,.078);
-      const uv=[[0,0],[1,0],[1,1],[0,1]];
-      R.quad(point(-f,run,h+.16,.13),point(f,run,h+.16,.13),b,a,[0,1,0],uv,step);
-      R.quad(a,b,point(f,-2,h,.078),point(-f,-2,h,.078),[0,1,0],uv,step);
+      pair(x,z+f*run,h+.16,.13);
+      pair(x,z,h);
+      // Tuck the last few centimetres beneath the 1.694 m wide tread.
+      if(onNinth(g))pair(gardenDoor(g),z-f*1.96,.847,.024);
+      else pair(gardenDoor(g),g.z+f*(g.depth/2-(g.partition?0:2.2)),.811);
+      R.tri(k,k+1,k+3,k,k+3,k+2,k+2,k+3,k+5,k+2,k+5,k+4);
     }
     return;
   }
