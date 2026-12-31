@@ -34,7 +34,16 @@ async function audit(phone){
       const rail=safeStart({x:300,z:-579.7,h:0},true);
       if(!deck.safe(rail.x,rail.z)||Math.hypot(rail.x-300,rail.z+579.7)>2)
         throw Error('Trapped at '+JSON.stringify(rail));
-      const counts={rail,tested:0,exact:0,offset:0,bank:0,publicSide:0,other:[],unsafe:[]};
+      const approaches=new Map([
+        ['1118.98,209.92',[1164.62,188.4]],['1124.55,211.87',[1164.62,188.4]],
+        ['-173.65,-288.85',[-183,-284.7]],['-201.9,-285.7',[-200.78,-289.88]],
+        ['-307,-242.6',[-295,-242.6]],['901,-537',[894.45,-537]],
+        ['401.66,-348.4',[400.36,-341.01]],['502.1,828',[500.39,823.3]],
+        ['573,-1052',[571.39,-1070.43]],['452,-922',[454.57,-914.95]],
+        ['757.2,-821.3',[785.4,-791]],['757.2,-837.8',[785.4,-791]]
+      ]);
+      const publicEyes=new Set();
+      const counts={rail,approaches:[],tested:0,exact:0,offset:0,bank:0,publicSide:0,other:[],unsafe:[]};
       for(const hash of hashes){
         const [x,z,,,f,h]=hash.slice(8).split('/').map(Number),point=siteLook(hash);
         if(!point||!f||h>8||!W.inside(estate,x,z))continue;
@@ -45,19 +54,25 @@ async function audit(phone){
         const upper=deck.contains(a,b)&&a>258.5;
         if(upper?!deck.safe(a,b):!clearFoot(a,b,.3)||blocked(a,b)||W.inWater(a,b)&&!onPier(a,b))
           counts.unsafe.push(hash);
-        if(dist<.001)counts.exact++;
+        const approach=approaches.get([x,z].join());
+        if(approach){
+          if(a!==approach[0]||b!==approach[1]||!W.inside(estate,a,b))throw Error('Guide '+[x,z,a,b]);
+          counts.approaches.push(pos);
+        }else if(dist<.001)counts.exact++;
         else if(dist<=4.001)counts.offset++;
         else if(a===785.4&&b===-791)counts.bank++;
         else if((a===-499.6&&Math.abs(b-z)<=3&&x>=-512&&x<=-506&&z>=367&&z<=461)||
-                (a===-174.1&&b===491.85&&x===-171&&z===502))counts.publicSide++;
+                (a===-174.1&&b===491.85&&x===-171&&z===502))publicEyes.add([x,z].join());
         else throw Error('Unexpected offset '+hash);
       }
+      counts.publicSide=publicEyes.size;
       return counts;
     },hashes);
     console.log(phone?'compact':'full',report);
     assert.deepEqual(report.unsafe,[]);
     assert.ok(report.exact>1000&&report.bank>=3);
     assert.equal(report.publicSide,5);
+    assert.equal(report.approaches.length,12);
     assert.deepEqual(report.other,[]);
     const press=id=>phone?p.tap('#'+id):p.click('#'+id);
     const tick=()=>p.evaluate(()=>{
@@ -98,13 +113,25 @@ async function audit(phone){
       await p.evaluate(([x,z])=>ride.placePlayer({x,z,h:0,precise:true}),[x,z]);
       await tick();
       for(const expected of [en,zh]){
-        const label=await p.locator('#zone').textContent();
+        const label=await p.locator(x===353.4?'#street':'#zone').textContent();
         console.log(x,z,label);
         assert.equal(label,expected);
         await p.evaluate(()=>document.getElementById('bLang').click());
         await tick();
       }
     }
+    // Check the first stride facing the subject, keeping real collisions on.
+    const strides=await p.evaluate(spots=>spots.map(spot=>{
+      const {placePlayer,player:b,tick,key}=ride;
+      placePlayer(spot);
+      for(let i=0;i<14;i++)tick(.05);
+      if(Math.hypot(b.x-spot.x,b.z-spot.z)>.01)throw Error('Displaced start '+[b.x,b.z]);
+      key.w=1;
+      for(let i=0;i<12;i++)tick(.05);
+      key.w=0;
+      return Math.hypot(b.x-spot.x,b.z-spot.z);
+    }),report.approaches);
+    assert.ok(strides.every(d=>d>1.1),JSON.stringify(strides));
     assert.deepEqual(errors,[]);
   }finally{await browser.close()}
 }

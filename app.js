@@ -3115,6 +3115,15 @@ function nearbyFoot(x,z,h,deckOnly=false){
     }
   }
 }
+// Guide cameras behind fences, beyond planting or above an unwalkable surface.
+// Keep the original view. Walk starts on a checked approach facing the subject.
+const guideApproaches=[
+  [1118.98,209.92,1164.62,188.4,-90],[1124.55,211.87,1164.62,188.4,-90],
+  [-173.65,-288.85,-183,-284.7,-42],[-201.9,-285.7,-200.78,-289.88,161],
+  [-307,-242.6,-295,-242.6,270],[901,-537,894.45,-537,21],
+  [401.66,-348.4,400.36,-341.01,32],[502.1,828,500.39,823.3,0],
+  [573,-1052,571.39,-1070.43,150],[452,-922,454.57,-914.95,0]
+];
 function surveyFoot(point,y){
   const eye=mapEye(point);
   if(y-ground(eye.x,eye.z)>8.01)return;
@@ -3127,12 +3136,17 @@ function surveyFoot(point,y){
   }
   // The photographed sightline sits above the canal. Its dry east
   // bank has the same view of the sign and both pairs of lamps.
-  if(D.waterClub&&Math.abs(eye.z+791)<9&&W.inside(channelDeck,eye.x,eye.z)){
+  const upperCanal=Math.abs(eye.x-757.2)<.01&&
+    (Math.abs(eye.z+821.3)<.01||Math.abs(eye.z+837.8)<.01);
+  if(D.waterClub&&(upperCanal||Math.abs(eye.z+791)<9&&W.inside(channelDeck,eye.x,eye.z))){
     if(clearFoot(785.4,-791,.46)&&!blocked(785.4,-791))return {x:785.4,z:-791,h:-1.73};
     return;
   }
-  if(!deck.contains(eye.x,eye.z)||y>deck.height(eye.x,eye.z))
-    return nearbyFoot(eye.x,eye.z,-point.yaw);
+  if(deck.contains(eye.x,eye.z)&&y<=deck.height(eye.x,eye.z))return;
+  const near=nearbyFoot(eye.x,eye.z,-point.yaw);
+  if(near)return near;
+  for(const [a,b,x,z,bearing] of guideApproaches)
+    if(Math.abs(eye.x-a)<.01&&Math.abs(eye.z-b)<.01)return streetFoot(x,z,bearing*Math.PI/180);
 }
 $('bRideHere').onclick=()=>{
   if(fly||paused||mode!=='air')return;

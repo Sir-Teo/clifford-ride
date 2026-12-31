@@ -1252,3 +1252,13 @@ The [July 2024 hospital visitor map](https://www.clifford-hospital.org/vancheerf
 The [scene check](../tests/landmark-items.cjs) found an unobstructed approach to each restored car in desktop Chromium and mobile WebKit. It also checks the hospital palms, residential trees, lamp and metro planting in the final spatial index. A desktop comparison retained the coordinates, models and paint of all 8,491 previously parked cars. The game completed the 4,541 m [福华路 walk](../tests/fuhua-rows-walk.cjs), 1,207 m [福临路 walk](../tests/fulin-walk.cjs), 38 [C区 departures](../tests/cqu-departures.cjs) and 12 [hospital aisle departures](../tests/hospital-aisle-drive.cjs) in both browsers.
 
 In the [hospital gate view](../index.html#hospitalgate) the desktop draw count held at 677. Submitted triangles rose from 3,386,964 to 3,398,488. The four runtime modules grew by 98 gzip bytes combined, using the existing geometry and textures.
+
+### From guide cameras to walking paths
+
+The guide keeps its photographic viewpoints. In twelve views the normal four-metre search did not find a walking surface. The chosen starts and headings are gameplay estimates based on the following modelled approaches.
+
+* From the two [upper canal views](club-canal-lights.md), Walk uses the same dry eastern bank as the lower canal photographs. Both [Elite play strip views](elite-kindergarten.md) open on the 福宁路 footway outside the closed gate.
+* At 青怡居, start beside the [play tower](qingyi-play.md), on the [garden lawn](qingyi-garden-bed.md) or on the east side of the [kettle fountain ring](qingyi-circle.md). The [Mingjia mural](mingjia-evidence.md) uses the approach from road 268.
+* The [court post](school-court-edge.md) uses the sideline south of the fitting. The [lake lawn](lake-forecourt.md) uses path 713. At Wonderland, use the northern approach to the [silver basin](wonderland-basin.md) or the south edge of the [flower court](wonderland-model.md).
+
+The [placement audit](../tests/survey-walk.cjs) checks these twelve starts against obstacles and the estate outline, then walks forward for 0.6 seconds from each. It counts the two lenses at one 康怡雅园 camera as separate views of one pavement start. The north shore shelter shows the place name above the lake name, as on the other lake walks.
