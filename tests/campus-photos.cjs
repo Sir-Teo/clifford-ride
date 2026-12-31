@@ -66,6 +66,7 @@ const apple=!!process.env.WEBKIT,shots=process.env.SHOTS;
     await p.click('#mapPhoto');
     const coach=()=>p.evaluate(()=>!!ride.S.getObjectByName('Clifford school bus · 2019')?.visible);
     const fleet=()=>p.evaluate(()=>!!ride.S.getObjectByName('Clifford school buses · 2022')?.visible);
+    const gable=new Map();
     for(const [id,x,z,video,t] of [
       ['grad2019',293.25,-301,'BV1w4411K7jb',203],
       ['rise2019',304.5,-295,'BV1w4411K7jb',86],
@@ -91,6 +92,14 @@ const apple=!!process.env.WEBKIT,shots=process.env.SHOTS;
       if(id!=='grad2019')await p.selectOption('#gardenFacing','#'+id);
       const photo=await draw(id);
       assert.ok(Math.hypot(photo.eye[0]-x,photo.eye[2]-z)<.01,id);
+      // Distance culling used to reactivate both versions of the north sign.
+      const labels=await p.evaluate(()=>ride.S.children.filter(m=>m.isMesh&&m.scale.x===5.76&&
+        m.position.z> -174&&m.position.z< -173).map(m=>m.material.uuid));
+      assert.equal(labels.length,1,id);
+      const historical=id.endsWith('2018');
+      if(!gable.has(historical))gable.set(historical,labels[0]);
+      assert.equal(labels[0],gable.get(historical),id);
+      if(gable.size===2)assert.notEqual(gable.get(true),gable.get(false));
       assert.equal(await p.isVisible('#panControls'),id==='rise2019'||id==='plaza2019');
       if(id==='plaza2019'){
         assert.equal(await p.getAttribute('#panTime','max'),'16');

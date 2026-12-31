@@ -260,6 +260,7 @@ function sign(text,x,y,z,ry,w,h,o={}){
     entry={t,m};
     if(key)signCache.set(key,entry);
   }
+  if(o.materialOnly)return entry.m;
   const q=new T.Mesh(SIGN_GEO,entry.m);
   q.position.set(x,y,z);q.rotation.y=ry;q.scale.set(w,h,1);
   staticMeshes.push(q);

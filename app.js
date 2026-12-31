@@ -2912,7 +2912,7 @@ function schoolShortcut(){
   if(schoolButton.hidden!==hide)schoolButton.hidden=hide;
 }
 function ui(){
-  setPlaza2018(['#plaza2018','#flag2018','#play2018','#stool2018','#palms2018'].includes(stopHash));
+  setPlaza2018(stopHash?.endsWith('2018'));
   if(stopHash==='#play2018')lawn?.reset();
   document.body.classList.remove('clearPhoto');
   const air=mode==='air',garden=(atGarden||!!stopHash)&&air&&!fly;

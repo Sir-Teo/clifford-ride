@@ -17,15 +17,12 @@ const white='#edece7',stone='#d6cdb9',shade='#bcbcb4',teal='#568988',alloy='#b3b
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 const lowerFront=-132.36,landing=.334,doorHeight=2.4,opening=.75;
 const lowerShaft=2.12,lowerInset=.83;
-// Each profile creates its own sign meshes. Let the film route swap
-// just the two different words without rebuilding any plaza geometry.
+// Distance culling controls mesh visibility. Keep one surface per label
+// and change only its material when the historical view is selected.
 let film2018=false,northSigns=[];
 export function setPlaza2018(enabled){
   film2018=!!enabled;
-  for(const [today,film] of northSigns){
-    today.visible=!film2018;
-    film.visible=film2018;
-  }
+  for(const [sign,today,film] of northSigns)sign.material=film2018?film:today;
 }
 // The surveyed wall runs at a slight angle to the portico. Split at
 // world x, so the classroom jambs align on both sides of the masonry.
@@ -399,12 +396,13 @@ function pediment(W,F,admin,h,r){
   const north=nz===1;
   if(north)northSigns=[];
   const label=(text,alt,...position)=>{
-    const primary=W.sign(text,...position);
-    if(north&&alt&&primary?.isMesh)northSigns.push([primary,W.sign(alt,...position)]);
+    const primary=W.sign(text,...position,opts);
+    if(north&&alt&&primary?.isMesh)
+      northSigns.push([primary,primary.material,W.sign(alt,...position,{...opts,materialOnly:true})]);
   };
   for(const s of [-1,1])label(admin?(s<0?'行 政':'大 楼'):(s<0?'小':'学'),s<0?'中':null,
-    ...point((admin?1.1:.96)*s,h+.76,.676),yaw,admin?1.31:.81,admin?.574:.67,opts);
-  label(admin?'ADMINISTRATION':'ELEMENTARY','SECONDARY',...point(0,h+(admin?.115:-.09),.692),yaw,admin?4.4:5.76,admin?.531:.675,opts);
+    ...point((admin?1.1:.96)*s,h+.76,.676),yaw,admin?1.31:.81,admin?.574:.67);
+  label(admin?'ADMINISTRATION':'ELEMENTARY','SECONDARY',...point(0,h+(admin?.115:-.09),.692),yaw,admin?4.4:5.76,admin?.531:.675);
   if(north)setPlaza2018(film2018);
 }
 

@@ -275,16 +275,23 @@ test('round lamps sit against both recessed beams and face the lawn',()=>{
 test('2018 film and school gallery each show one name on the north gable',()=>{
   const signs=[],noop=()=>{};
   const make=()=>makeAcademyPlaza({...env,box:noop,solid:noop,patch:noop,cyl:noop,
-    buf:m=>m==='academyTurf'?new W.Buf():{quad:noop},sign:(s,x,y,z)=>{
-      const mesh={s,isMesh:true,visible:true};
+    buf:m=>m==='academyTurf'?new W.Buf():{quad:noop},sign:(s,x,y,z,yaw,w,h,opts)=>{
+      if(opts?.materialOnly)return {s};
+      const mesh={material:{s},isMesh:true,visible:true};
       if(s&&z< -173&&z> -174)signs.push(mesh);
       return mesh;
     }});
-  const visible=()=>signs.filter(p=>p.visible).map(p=>p.s);
+  const visible=()=>{
+    assert.equal(signs.length,3);
+    return signs.filter(p=>p.visible).map(p=>p.material.s);
+  };
   try{
     make();
     assert.deepEqual(visible(),['小','学','ELEMENTARY']);
+    for(const p of signs)p.visible=false;
     setPlaza2018(true);
+    assert.deepEqual(visible(),[]);
+    for(const p of signs)p.visible=true;
     assert.deepEqual(visible(),['中','学','SECONDARY']);
     signs.length=0;make();
     assert.deepEqual(visible(),['中','学','SECONDARY']);
