@@ -17,7 +17,7 @@ for(const compact of [true,false])test('Lower Elementary music room, compact='+c
     },compact);
     const floor=room.floors[0],meshes=room.scene.children.filter(m=>m.isMesh);
     assert.equal(musicViews.length,9);
-    assert.ok(meshes.length<=11&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<19400);
+    assert.ok(meshes.length<=11&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<19200);
     // Look at both speakers from the rug. The centres close above the
     // grille and the grille samples the strip beside the laptop meters.
     for(const x of [-3.043,-1.845]){
@@ -27,6 +27,14 @@ for(const compact of [true,false])test('Lower Elementary music room, compact='+c
       assert.ok(grille.uv.x>.82&&grille.uv.y<.36);
       assert.equal(grille.object.material.map.image.width,320);
       for(const y of [1.053,1.192])assert.ok(grille.point.z-front(.0006,y).point.z>.019);
+    }
+    // The pleats face the rug, stop at the sill and widen below the rail.
+    for(const z of [4.953,7.133]){
+      const fold=(u,y)=>new Raycaster(new Vector3(3.61,y,z+u),new Vector3(1,0,0),0,.15)
+        .intersectObjects(meshes,false)[0];
+      assert.ok(!fold(0,.77)&&fold(0,.91));
+      assert.ok(fold(.164,1)&&!fold(.164,3));
+      assert.ok(fold(.021,1.2).distance>fold(0,1.2).distance+.04);
     }
     for(const m of meshes)m.material.side=DoubleSide;
     const hit=(p,d,l)=>new Raycaster(new Vector3(...p),new Vector3(...d),0,l).intersectObjects(meshes,false)[0];

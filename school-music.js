@@ -282,10 +282,16 @@ function curtains(W,b){
   b(3.869,.834,6.047,.302,.098,2.288,trim);
   b(3.985,1.559,6.031,.079,.062,2.215,steel);
   b(3.716,3.136,6.041,.068,.039,2.604,steel);
+  // In the class photo the pleats fan out to a hem at the sill.
+  // Share both edges of each fold, including at the gathered rail.
+  const m=W.buf('plain');
   for(const side of [-1,1]){
-    for(let j=0;j<12;j++){
-      const z=6.043+side*(.942+.027*j),x=3.693+.039*Math.cos(j*2.18);
-      b(x,.116,z,.089,3.019,.036,j%3===1?'#95b4c8':'#b4c8d5',.25*Math.sin(j));
+    for(let j=0;j<=16;j++){
+      const t=j/16-.5,z=6.043+side*1.09,k=m.nv;
+      const c=W.lin(j%2?'#95b4c8':'#c2d4e0'),d=j%2?.028:-.028;
+      m.v(3.687+d,.856+d*.29,z+t*.36,-1,0,0,0,0,...c);
+      m.v(3.716+d*.66,3.14,z+t*.297,-1,0,0,0,0,...c);
+      if(j)m.tri(k-2,k,k+1,k-2,k+1,k-1);
     }
   }
 }
