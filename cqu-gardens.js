@@ -72,7 +72,7 @@ export function cquLift(x,z,sites,ground){
   return linkLift(x,z);
 }
 
-function finishes({mats,cv,tx,roads}){
+export function gardenIron({mats,cv,tx}){
   if(mats.cquIron)return;
   // Open bars with the narrow row of iron rings at the foot and
   // lance-shaped finials. Repeated texture keeps the slim bars legible.
@@ -93,6 +93,12 @@ function finishes({mats,cv,tx,roads}){
   // Each fence is a single sheet, so a second back-face pass is redundant.
   mats.cquIron=new MeshStandardMaterial({map:bars,vertexColors:true,roughness:.53,
     alphaTest:.125,transparent:true,depthWrite:false,side:DoubleSide,forceSinglePass:true});
+}
+
+function finishes(env){
+  const {mats,cv,tx,roads}=env;
+  gardenIron(env);
+  if(mats.cquPlate)return;
   const [canvas,p]=cv(768,720);
   p.textAlign='center';p.textBaseline='middle';
   for(const [i,id] of cquRoads.entries()){

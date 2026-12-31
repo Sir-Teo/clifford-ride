@@ -26,7 +26,7 @@ for(const compact of [false,true])test('closed rail pots face out on both rows i
       else{sides++;assert.ok(n[1]<0&&n[1]>-.3)}
     }});
     const build=compact?cquStreetDetails:makeCquGardens;
-    build({...W,mats:{cquIron:true},walls:[],buf,lin:x=>x},[s]);
+    build({...W,mats:{cquPlate:true,cquIron:true},walls:[],buf,lin:x=>x},[s]);
   }
   assert.equal(rows.size,2);
   assert.equal(tops,compact?448:1192);

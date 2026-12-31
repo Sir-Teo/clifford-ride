@@ -1,5 +1,6 @@
 // Clipped verges along the E terraces and palm-lined courts near the lake.
 import {MeshStandardMaterial,DoubleSide} from './lib/three.module.min.js';
+import {gardenIron} from './cqu-gardens.js';
 import {eastCourtTrees} from './equ-east-court.js';
 import {equPoint} from './equ-site.js';
 import {seg,spatialHash} from './navigation.js';
@@ -89,25 +90,24 @@ export function terraceFences(s,doors){
 // Glazed infill on the walk-up type with the full-height stair window.
 export const glazedVerge=s=>s.k==='B'||s.tag==='W3';
 
-export function drawTerraceFences({ground,box,walls,buf,lin,mats},s,doors){
+export function drawTerraceFences(env,s,doors){
+  const {ground,box,walls,buf,lin,mats}=env,glazed=glazedVerge(s);
+  if(!glazed)gardenIron(env);
   const white='#eeeae0',edge='#d5d1c5',iron='#343438',dark=lin(iron);
   const c=Math.cos(s.a),t=Math.sin(s.a),uv=[[0,0],[0,1],[1,1],[1,0]];
   for(const {l,r,d,last} of terraceFences(s,doors)){
     const [x,z]=equPoint(s,(l+r)/2,d),a=equPoint(s,l,d),b=equPoint(s,r,d);
     const y=Math.max(ground(...a),ground(...b)),h=y+.567;
     const foot=Math.min(ground(...a),ground(...b))-.13;
-    const B=buf('metal',x,z);
     walls.push([...a,...b]);
     box('plain',x,foot,z,r-l,h-foot,.174,white,-s.a);
     box('plain',x,h,z,r-l,.06,.218,edge,-s.a);
-    const glazed=glazedVerge(s);
-    for(const v of glazed?[.084]:[.144,.914])
-      box('metal',x,h+v,z,r-l,.037,.039,iron,-s.a);
     for(const [X,Z] of last?[a,b]:[a]){
       box('plain',X,foot,Z,.211,h-foot+1.09,.22,white,-s.a);
       box('plain',X,h+1.09,Z,.254,.076,.257,edge,-s.a);
     }
     if(glazed){
+      box('metal',x,h+.084,z,r-l,.037,.039,iron,-s.a);
       const [X,Z]=a,[U,V]=b,n=[-t*s.side,0,c*s.side];
       mats.equGlass??=new MeshStandardMaterial({vertexColors:true,transparent:true,opacity:.48,
         roughness:.24,depthWrite:false,side:DoubleSide,forceSinglePass:true});
@@ -117,15 +117,17 @@ export function drawTerraceFences({ground,box,walls,buf,lin,mats},s,doors){
       box('metal',x,h+.956,z,r-l,.025,.045,'#607472',-s.a);
       continue;
     }
-    const count=Math.max(2,Math.round((r-l-.19)/.142));
-    for(let i=0;i<count;i++){
-      const [X,Z]=equPoint(s,l+.095+(r-l-.19)*(i+.5)/count,d);
-      // Crossed pickets retain a thin silhouette down the length of the lane.
-      for(const [dx,dz] of [[c,t],[-t,c]]){
-        const p=(u,v)=>[X+dx*u,h+v,Z+dz*u],normal=[-dz,0,dx];
-        B.quad(p(-.012,.047),p(-.012,1.02),p(.012,1.02),p(.012,.047),normal,uv,dark);
-        B.quad(p(-.033,1.017),p(-.004,1.105),p(.004,1.105),p(.033,1.017),normal,uv,dark);
-      }
-    }
+    // The photographed rings sit in a narrow band above the coping.
+    // Fit whole pairs between posts and give the rings their own scale.
+    const B=buf('cquIron',x,z),width=r-l-.19,pairs=Math.max(1,Math.round(width/.284));
+    const n=[-t*s.side,0,c*s.side],p=(u,y)=>[x+c*u*width,h+y,z+t*u*width];
+    const ring=.06+width/pairs*58/128;
+    // Keep a solid rail for edge-on views, centred on pixels 29–34.
+    const rail=1.105-(1.105-ring)*31.5/198;
+    box('metal',x,h+rail-.0185,z,r-l,.037,.039,iron,-s.a);
+    const band=(lo,hi,v,V)=>B.quad(p(-.5,lo),p(.5,lo),p(.5,hi),p(-.5,hi),n,
+      [[0,v],[pairs,v],[pairs,V],[0,V]],dark);
+    band(.06,ring,0,58/256);
+    band(ring,1.105,58/256,1);
   }
 }

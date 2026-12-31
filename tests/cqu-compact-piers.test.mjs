@@ -22,7 +22,7 @@ test('compact blue plaques match the full stair piers and the back faces close t
       if(p.every(([u,,t])=>close(t,v-.48))&&n[2]*s.side<-.99)backs.push(...p);
       if(n[1]>.99&&p.some(([,,t])=>close(t,v-.48)))tops.push(...p);
     }});
-    const env={...W,buf,lin:c=>c,walls:[],mats:{cquIron:true,bquTile:true}};
+    const env={...W,buf,lin:c=>c,walls:[],mats:{cquPlate:true,cquIron:true,bquTile:true}};
     makeCquGardens(env,[s]);
     cquStreetDetails(env,[s]);
     for(const points of [backs,tops,full,compact])assert.equal(points.length,8,s.index);

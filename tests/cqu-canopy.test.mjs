@@ -54,7 +54,7 @@ test('rail pots have their own bearings, greenery and stems within the parked ca
   const ground=()=>0;
   let sprays=0;
   const pots=makeCquGardens({
-    ground,lin,rng,walls:[],mats:{cquIron:true},buf:m=>({quad(a,b,c,d){
+    ground,lin,rng,walls:[],mats:{cquPlate:true,cquIron:true},buf:m=>({quad(a,b,c,d){
       if(m!=='dquFoliage')return;
       sprays++;
       for(const [x,,z] of [a,b,c,d]){
