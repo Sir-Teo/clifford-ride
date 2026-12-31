@@ -67,13 +67,14 @@ test('pool windows sit below one eave and the recessed grilles clear the surveye
 
 function roof(compact){
   const boxes=[],round=[],faces=[],mats={white:{clone:()=>({})}};
-  const ctx=new Proxy({createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??(()=>{})});
+  let fills=0;
+  const ctx=new Proxy({fillRect(){fills++},createRadialGradient:()=>({addColorStop(){}})},{get:(o,k)=>o[k]??(()=>{})});
   teachingRoof({compact,lin:W.lin,mats,cv:(w,h)=>[{width:w,height:h},ctx],tx:c=>c,
     box:(m,x,y,z,w,h,d)=>boxes.push({m,x,y,z,w,h,d}),
-    cyl:(m,x,y,z,r,h)=>round.push({m,x,y,z,r,h,w:2*r,d:2*r}),
+    cyl:(m,x,y,z,r,h,c,n)=>round.push({m,x,y,z,r,h,n,w:2*r,d:2*r}),
     buf:m=>({quad:(a,b,c,d,n,uv)=>faces.push({m,a,b,c,d,n,uv})})
   },{top});
-  return {boxes,round,faces,map:mats.courtRoof.map};
+  return {boxes,round,faces,map:mats.courtRoof.map,fills};
 }
 
 test('the paired roof rows and circular cap line up in the CA aerial at 01:39.57',()=>{
@@ -134,5 +135,22 @@ for(const compact of [true,false])test('court stays open and roof equipment meet
     assert.equal(panels.length,2);
     assert.equal(panels.filter(f=>f.uv[0][0]<.5).length,1);
     assert.ok(panels[0].n.every((n,i)=>n===-panels[1].n[i]));
+  }
+});
+
+test('the roof reuses the fan artwork for all 80 side hatches without extra boxes',()=>{
+  for(const compact of [true,false]){
+    const {boxes,round,faces,fills}=roof(compact);
+    const hatches=faces.filter(f=>!f.n[1]&&f.uv.every(([u,v])=>u>.39&&u<.49&&v<.5));
+    assert.equal(hatches.length,80);
+    for(const {a,b,c,n} of hatches){
+      const edge=p=>new Vector3(...p).sub(new Vector3(...a));
+      assert.ok(edge(b).cross(edge(c)).dot(new Vector3(...n))>.24);
+    }
+    // Mirror compactGrounds' cylinder segment limits.
+    const triangles=12*boxes.length+2*faces.length+round.reduce((sum,{r,n})=>
+      sum+4*(compact?Math.min(n,r>.4?16:7):n),0);
+    assert.ok(triangles<(compact?3350:4800),triangles);
+    assert.ok(fills<(compact?3200:11000),fills);
   }
 });

@@ -1,7 +1,7 @@
 // Looking north at the teaching block in the CA film at 01:39.57.
 // Only the rooftop fittings live here. The six storeys, two courts
 // and pool are registered to the surveyed footprint in academy-site.
-const ivory='#f6f5ec',grey='#b7b7ad',alloy='#c3c6c4',cool='#858e90',coal='#444541';
+const ivory='#f6f5ec',grey='#b7b7ad',alloy='#c3c6c4',cool='#858e90';
 const sides=[-1,1],up=[0,1,0];
 // The two top quadrants are weathered bitumen and pale concrete.
 // The bottom two are the fan guard and the coil on the opposite side.
@@ -28,7 +28,10 @@ function surfaces({cv,tx,mats,compact}){
       t.addColorStop(0,r()>.43?'#403d3721':'#fff8e71f');t.addColorStop(1,'#726d6700');
       g.fillStyle=t;g.fillRect(x-d,y-d,2*d,2*d);
     }
-    for(let i=0;i<5200;i++)rect(512*r(),512*r(),1+r()*5,.7+r()*2,r()>.5?'#281b1622':'#fff9e21c');
+    // Match the fleck density per texel on the smaller sheet.
+    const scale=compact?2:1;
+    for(let i=0;i<5200/(scale*scale);i++)
+      rect(512*r(),512*r(),scale*(1+r()*5),scale*(.7+r()*2),r()>.5?'#281b1622':'#fff9e21c');
     g.restore();
   }
   rect(0,512,512,512,'#e9e7d9');
@@ -83,8 +86,9 @@ export function teachingRoof(W,t){
     box(x,deck-.06,z,w-1.31,y-deck-.25,d-1.53,'#b4b1a6');
     box(x,y-.4,z,w-.26,.132,d-.26,grey);
     box(x,y-.28,z,w,.28,d,ivory,'white');
-    box(x,y,z,w-.17,.057,d-.17,coal);
-    face(x,y+.078,z,w-.29,d-.29,0,Math.abs(Math.floor(z/10))%4);
+    // The dark felt finishes inside the pale perimeter in the CA pass.
+    // Lay it on the white slab without another enclosed roof box.
+    face(x,y+.021,z,w-.29,d-.29,0,Math.abs(Math.floor(z/10))%4);
   }
   // The courtyard is flanked by ten shaded roof bays. The remaining
   // four square projections are over the corner stairs.
@@ -113,6 +117,8 @@ export function teachingRoof(W,t){
 
   // Most of the units face down the wings, with a rear grille on the
   // north face and a single fan behind the south guard.
+  // Reuse the service label and louvres beside the fan on the same sheet.
+  const hatch=[[.391,.028],[.481,.028],[.481,.488],[.391,.488]],panel=W.lin('#c1c8c8');
   function condenser(x,z,s,across=true){
     const y=deck+.186,h=1.056,w=1.133,d=.517;
     box(x,y,z,across?w:d,h,across?d:w,'#edeadf','white');
@@ -122,7 +128,10 @@ export function teachingRoof(W,t){
       W.buf(sheet,x,z).quad(point(-.514,.063),point(.514,.063),point(.514,.993),point(-.514,.993),
         [across?0:sign,0,across?sign:0],crops[sign===s?2:3],white);
     }
-    if(!W.compact)box(x+(across?.565:0),y+.143,z+(across?0:.566),across?.068:.372,.673,across?.37:.068,cool,'metal');
+    const edge=w/2+.012;
+    const side=(u,v)=>[x+(across?edge:u),y+v,z+(across?-u:edge)];
+    W.buf(sheet,x,z).quad(side(-.186,.143),side(.186,.143),side(.186,.816),side(-.186,.816),
+      across?[1,0,0]:[0,0,1],hatch,panel);
   }
   for(const s of sides){
     const x=s<0?282.74:330.01;
