@@ -142,6 +142,7 @@ function westGlass(){
       diffuseColor.rgb+=vec3(.79,.46,.15)*lobby*light*(1.-smoothstep(.024,.081,fz));
     `);
   };
+  m.customProgramCacheKey=()=>'water-club-west-glass';
   return m;
 }
 

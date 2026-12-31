@@ -57,6 +57,7 @@ export function litHospital(site){
       totalEmissiveRadiance*=diffuseColor.rgb*warm;
     `);
   };
+  stone.customProgramCacheKey=()=>'hospital-clinic-stone';
   // Retain small details in the common trim batches. Large pieces and
   // panels use the same stone finish, including the edges of the canopy.
   const box=(m,x,y,z,w,h,d,...rest)=>site.box(

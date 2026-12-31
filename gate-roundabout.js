@@ -85,6 +85,7 @@ function blades(rng){
       diffuseColor.rgb*=contact*(.68+.33*grassShade)*max(.25,1.+v*.37+w*.47+dirt*.23);
     `);
   };
+  material.customProgramCacheKey=()=>'gate-roundabout-grass';
   return material;
 }
 

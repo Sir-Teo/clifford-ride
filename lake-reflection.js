@@ -185,5 +185,6 @@ export function lakeReflection(source,items,ground,level,tops=[],night=[]){
       #endif
     `);
   };
+  lake.customProgramCacheKey=()=>'lake-reflection';
   return lake;
 }

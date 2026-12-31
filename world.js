@@ -2230,16 +2230,21 @@ export function flush(scene){
   const pack=(g,m)=>packBatch(g,m,work);
   const unshadowed=new Set(['gardenCoil','no2Acrylic','no2Canopy','schoolCord','clubMesh',
     'clubSpray','yzSpray','clubGlass','officeLED','flatpaint','road','lane','hupanRoad','pave',
-    'paint','iron','laneIron','crack','poolWater','lakePave','yzLanding','kyPavers','shanPebbles',
+    'kerb','paint','iron','laneIron','crack','poolWater','lakePave','yzLanding','kyPavers','shanPebbles',
     'lakeTurf','gateGrass','schoolPool','yzPool','clubWater','haiqingRound','yueBasin',
-    'yueShallows','pondMirror','poolImage','northPool']);
-  // Combine sparse opaque 500 m cells into 1000 m super-cells while keeping
+    'yueShallows','pondMirror','poolImage','northPool',
+    'gardenLeaf','gardenSpray','qianseLeaves','kettleLeaves','vergeSprays','dquFoliage','lakeLeaves','walkBlade',
+    'blockNumber','qingyiNumber','dquPane','foyer','clinicHall','shopProduce']);
+  const unshadowedMats=new Set();
+  for(const name of unshadowed)if(mats[name])unshadowedMats.add(mats[name]);
+  // Combine sparse 500 m cells into 1000 m super-cells while keeping
   // vertex counts <= 50,000 so indices stay 16-bit even after ramp cuts.
+  // Transparent decals with depthWrite=false (e.g. cracks) don't need per-cell depth sorting.
   const groups=new Map(),batches=[];
   for(const b of cells.values()){
     if(!b.ni)continue;
     const material=mats[b.m];
-    if(material.transparent||b.nv>50000){batches.push(b);continue;}
+    if((material.transparent&&material.depthWrite!==false)||b.nv>50000){batches.push(b);continue;}
     const key=b.m+'|'+(b.cx>>1)+'|'+(b.cz>>1)+'|'+(b.U?1:0);
     let list=groups.get(key);
     if(!list)groups.set(key,list=[]);
@@ -2266,7 +2271,7 @@ export function flush(scene){
       if(overCut(min.x,max.x,min.z,max.z))cutRamps(m.geometry,tunnel);
     }
     pack(m.geometry,material);
-    m.castShadow=!unshadowed.has(b.m)&&(!material.transparent||material.shadowSide!=null);
+    m.castShadow=!unshadowed.has(b.m)&&!unshadowedMats.has(material)&&(!material.transparent||material.shadowSide!=null);
     m.receiveShadow=true;
     staticRange(m,b.m,work,lightStorage);
     m.matrixAutoUpdate=false;
@@ -2281,9 +2286,32 @@ export function makeWater(scene,trees=D.items){
   const r=rng(9),[c,g]=cv(256),im=g.createImageData(256,256),w=[];for(let i=0;i<22;i++)w.push([(r()*12-6)|0,(r()*12-6)|0,r()*7,.4+r()]);
   for(let y=0;y<256;y++)for(let x=0;x<256;x++){let v=0;for(const q of w)v+=Math.sin((x*q[0]+y*q[1])/256*Math.PI*2+q[2])*q[3];const i=(y*256+x)*4;im.data[i]=im.data[i+1]=im.data[i+2]=128+v*9;im.data[i+3]=255}g.putImageData(im,0,0);
   waterMat=new T.MeshStandardMaterial({color:0x26382a,roughness:.08,metalness:.2,normalMap:normalFrom(c,2.5,true),normalScale:new T.Vector2(.35,.35),envMapIntensity:1.3});
-  for(const[lv,ring,holes,name]of D.water){const o=pts(ring),h=holes.map(pts),V=a=>a.map(q=>new T.Vector2(q[0],q[1])),f=T.ShapeUtils.triangulateShape(V(o),h.map(V)),all=[...o,...h.flat()],b=new Buf();for(const q of all)b.v(q[0],lv/100,q[1],0,1,0,q[0]/14,q[1]/14,1,1,1);for(const t of f)b.tri(...t);const mat=name==='祈福湖'?lakeReflection(waterMat,trees,ground,lv/100,tops,night):waterMat;
-    const m=new T.Mesh(b.geo(),mat);m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m);
-    waters.push({o,h,y:lv/100,b:[Math.min(...o.map(q=>q[0])),Math.max(...o.map(q=>q[0])),Math.min(...o.map(q=>q[1])),Math.max(...o.map(q=>q[1]))]})}
+  const shared=new Buf();
+  for(const[lv,ring,holes,name]of D.water){
+    const o=pts(ring),h=holes.map(pts),V=a=>a.map(q=>new T.Vector2(q[0],q[1])),f=T.ShapeUtils.triangulateShape(V(o),h.map(V)),all=[...o,...h.flat()];
+    const y=lv/100;
+    if(name==='祈福湖'){
+      const b=new Buf();
+      for(const q of all)b.v(q[0],y,q[1],0,1,0,q[0]/14,q[1]/14,1,1,1);
+      for(const t of f)b.tri(t[0],t[1],t[2]);
+      const mat=lakeReflection(waterMat,trees,ground,y,tops,night);
+      const m=new T.Mesh(b.geo(),mat);m.receiveShadow=true;m.matrixAutoUpdate=false;scene.add(m);
+    }else{
+      const base=shared.nv;
+      shared.room(all.length);
+      for(const q of all)shared.v(q[0],y,q[1],0,1,0,q[0]/14,q[1]/14,1,1,1);
+      for(const t of f)shared.tri(base+t[0],base+t[1],base+t[2]);
+    }
+    let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity;
+    for(let i=0;i<o.length;i++){const qx=o[i][0],qz=o[i][1];if(qx<x0)x0=qx;if(qx>x1)x1=qx;if(qz<z0)z0=qz;if(qz>z1)z1=qz}
+    waters.push({o,h,y,b:[x0,x1,z0,z1]});
+  }
+  if(shared.ni){
+    const m=new T.Mesh(shared.geo(),waterMat);
+    m.receiveShadow=true;m.matrixAutoUpdate=false;
+    staticRange(m,'water',[],lightStorage);
+    scene.add(m);
+  }
   waterAt=waterIndex(waters,inside);
 }
 export let waterAt=()=>null;

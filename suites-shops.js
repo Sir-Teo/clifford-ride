@@ -60,6 +60,7 @@ function displayGlass({mats,cv,tx,night}){
     s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',
       '#include <emissivemap_fragment>\ntotalEmissiveRadiance*=diffuseColor.rgb;');
   };
+  board.customProgramCacheKey=()=>'emissive-diffuse';
   night.push([m,.74,.08],[board,.43,0]);
 }
 

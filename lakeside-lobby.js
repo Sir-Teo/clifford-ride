@@ -13,6 +13,7 @@ export function classroomLobby(W){
     s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',
       '#include <emissivemap_fragment>\n totalEmissiveRadiance*=diffuseColor.rgb;');
   };
+  inside.customProgramCacheKey=()=>'emissive-diffuse';
   night.push([inside,.37,.18]);
   const block=(x,y,z,d,h,w,col,m='schoolInside')=>W.box(m,x+728,y+base,z+717,d,h,w,col);
   const trim='#b8b6af',wall='#e4e6df',mint='#a5b7ac',wood='#d7ba92';

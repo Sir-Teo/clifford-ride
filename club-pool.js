@@ -175,6 +175,7 @@ function jets({mats,buf,lin}){
           diffuseColor.rgb*=.95+flow*.42;
         }`);
     };
+    m.customProgramCacheKey=()=>'club-pool-spray';
   }
   const b=buf('clubSpray',706,-805),col=lin('#cff7ff');
   // Each tiny elongated octahedron follows its own parabolic arc.

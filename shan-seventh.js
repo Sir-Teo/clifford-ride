@@ -74,6 +74,7 @@ export function seventhMaterials({cv,tx,mats,waterMat},bridgeX){
       diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.35,.35,.31),reflection*(.16+.43*gloss));
     `);
   };
+  mats.shanPebbles.customProgramCacheKey=()=>'shan-seventh-pebbles';
 }
 
 export function seventhShade(plants){

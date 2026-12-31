@@ -47,6 +47,7 @@ function reflectStreet(W){
         }
         #include <opaque_fragment>`);
     };
+    mat.customProgramCacheKey=()=>'office-street-reflection';
   }
 }
 

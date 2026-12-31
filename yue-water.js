@@ -57,6 +57,7 @@ export function yueSurfaces({mats,night,waterMat},island){
       diffuseColor.rgb=mix(diffuseColor.rgb,image,glaze);
     `);
   };
+  pond.customProgramCacheKey=()=>'yue-water-shallows';
 
   // The individual parabolic streams feed a ring of spreading wavelets.
   const pool=mats.yueBasin=new MeshStandardMaterial({...water,roughness:.133,
@@ -84,6 +85,7 @@ export function yueSurfaces({mats,night,waterMat},island){
         diffuseColor.rgb*=1.-smoothstep(3.04,3.53,length(p))*.51;
       `);
   };
+  pool.customProgramCacheKey=()=>'yue-water-basin';
   jet.onBeforeCompile=s=>{
     s.uniforms.jetSeconds=waterTime;
     s.vertexShader='varying float vJet;\n'+s.vertexShader.replace('#include <begin_vertex>',
@@ -96,4 +98,5 @@ export function yueSurfaces({mats,night,waterMat},island){
         if(vJet>1.37 && splash<-.50)discard;
       `);
   };
+  jet.customProgramCacheKey=()=>'yue-water-jet';
 }

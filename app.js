@@ -508,7 +508,7 @@ import {mapControls} from './controls.js';
 import {spatialHash,segmentDistance,roadLift,parkedAvoidance,rideable,roadIndex,mapPlaces,blocksTravelLane,queueSpeed,vehicleContact,crossingAhead,besideVehicle,narrowLaneTarget,facadeOffset,constrainBike} from './navigation.js';
 // everything melts into haze at the edge of the mapped area
 T.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying float vFogDepth;varying vec2 vFW;\n#endif';
-T.ShaderChunk.fog_vertex='#ifdef USE_FOG\nvFogDepth=-mvPosition.z;vFW=(cameraPosition+transpose(mat3(viewMatrix))*mvPosition.xyz).xz;\n#endif';
+T.ShaderChunk.fog_vertex='#ifdef USE_FOG\nvFogDepth=-mvPosition.z;vFW=cameraPosition.xz+vec2(dot(viewMatrix[0].xyz,mvPosition.xyz),dot(viewMatrix[2].xyz,mvPosition.xyz));\n#endif';
 T.ShaderChunk.fog_pars_fragment='#ifdef USE_FOG\nuniform vec3 fogColor;varying float vFogDepth;varying vec2 vFW;uniform float fogDensity;\n#endif';
 T.ShaderChunk.fog_fragment=`
 #ifdef USE_FOG
@@ -3873,7 +3873,7 @@ function tick(dt,elapsed=dt){
     PO.out.con.value+=.057*air;
     PO.out.ex.value*=1-.26*PO.out.aerial.value;
   }
-  W.details.update(cam,compact?100:230);
+  W.details.update(cam,compact?100:165);
   updateSigns(cam);
   // The outer relief is completely inside the atmospheric fade on the map.
   relief.visible=c.y<380;
@@ -3912,9 +3912,10 @@ function tick(dt,elapsed=dt){
     // between refreshes. Refresh immediately after a jump, pan or light change.
     const x=player.x-Math.sin(a)*38,z=player.z-Math.cos(a)*38;
     shadowAge+=dt;
-    R.shadowMap.autoUpdate=!compact;
-    if(!compact||shK!=='street'||sun.shadow.needsUpdate||shadowAge>=1/15||
-        Math.abs(x-sun.target.position.x)>3||Math.abs(z-sun.target.position.z)>3){
+    R.shadowMap.autoUpdate=false;
+    const stepLim=compact?3:.75,rate=compact?1/15:1/24;
+    if(shK!=='street'||sun.shadow.needsUpdate||shadowAge>=rate||
+        Math.abs(x-sun.target.position.x)>stepLim||Math.abs(z-sun.target.position.z)>stepLim){
       light(x,z,player.y,68,420);
       shK='street';shadowAge=0;
       R.shadowMap.needsUpdate=true;

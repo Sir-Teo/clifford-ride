@@ -263,7 +263,7 @@ function bindRange(mesh,bounds,parts,count,reach=0,skipHigh=false){
   // six frustum planes once per camera pass, including shadow passes.
   let staticId;
   function draw(renderer,scene,camera){
-    if(skipHigh&&scene&&camera.isPerspectiveCamera&&camera.position.y>420&&camera.near>5){
+    if(skipHigh&&(scene?camera.isPerspectiveCamera&&camera.position.y>420&&camera.near>5:camera.isOrthographicCamera&&camera.right>200)){
       if(cuts)cuts.length=0;
       selected=-1;
       if(mesh.isInstancedMesh)mesh.count=0;
