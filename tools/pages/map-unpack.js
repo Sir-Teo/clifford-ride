@@ -20,6 +20,13 @@ function samples(text){
   return values;
 }
 
+function offsets(ring){
+  for(let i=1;i<ring.length;i++)for(let axis=0;axis<2;axis++){
+    const offset=ring[i][axis];
+    if(Number.isInteger(offset))ring[i][axis]=(Math.round(ring[i-1][axis]*100)+offset)/100;
+  }
+}
+
 function expand(map){
   map.D.trees=samples(map.D.trees);
   map.terrain.h=samples(map.terrain.h);
@@ -32,7 +39,11 @@ function expand(map){
     let x;
     for(let j=0;j<coords.length;j++){
       let v=coords[j];
-      if(v>=1e6){
+      if(map.delta===3&&v>1900000){
+        const prior=map.footprints[i-1],k=j>>1,axis=j%2;
+        if(!k||!prior?.[k]||!Number.isInteger(v)||v>=2100000)throw Error('Invalid map translation');
+        v=prior[k][axis]+(ring[0][axis]-prior[0][axis])+(v-2000000)/2**48;
+      }else if(v>=1e6){
         const distance=v-1e6;
         if(!Number.isInteger(distance)||distance<1||distance>1024||distance>cursor)throw Error('Invalid map reference');
         v=recent[(cursor-distance)&1023];
@@ -41,6 +52,7 @@ function expand(map){
       if(j%2)ring.push([x,v]);
       else x=v;
     }
+    offsets(ring);
     map.footprints[i]=ring;
   }
 }
@@ -49,17 +61,12 @@ function expand(map){
 // older deployments are still usable during cache updates.
 export function unpackMap(map){
   if(map.delta===undefined)return map;
-  if(map.delta===2)expand(map);
-  else if(map.delta!==1)throw Error('Unknown street map format');
+  if(map.delta===2||map.delta===3)expand(map);
+  else if(map.delta===1)map.footprints.forEach(offsets);
+  else throw Error('Unknown street map format');
   delete map.delta;
   accumulate(map.D.trees,2);
   accumulate(map.terrain.h,map.terrain.nx);
   accumulate(map.terrain.h,1);
-  for(const ring of map.footprints){
-    for(let i=1;i<ring.length;i++)for(let axis=0;axis<2;axis++){
-      const offset=ring[i][axis];
-      if(Number.isInteger(offset))ring[i][axis]=(Math.round(ring[i-1][axis]*100)+offset)/100;
-    }
-  }
   return map;
 }

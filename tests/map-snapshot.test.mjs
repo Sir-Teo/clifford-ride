@@ -79,3 +79,20 @@ test('packed samples retain signed jumps, old snapshots and full-precision coord
   assert.throws(()=>unpackMap(damaged),/reference/);
   assert.throws(()=>unpackMap({delta:2,D:{trees:'?' }}),/Incomplete/);
 });
+
+test('translated outlines preserve rounding on both axes and references to restored corners',()=>{
+  const a=[11.234567890123,12.345678901234];
+  const b=[a[0]+10+2**-46,a[1]-4-2**-47];
+  const map={D:{trees:[]},terrain:{nx:1,h:[]},footprints:[
+    [[10,10],a,[13,11]],[[20,6],b,[23,7]],[[35,8],b,[38,9]]
+  ]};
+  const packed=JSON.parse(packMap(map));
+  assert.deepEqual(packed.footprints[1].slice(2,4),[2000004,1999998]);
+  assert.deepEqual(packed.footprints[2].slice(2,4),[1000006,1000006]);
+  const broken=structuredClone(packed);
+  broken.footprints[0][2]=2000000;
+  assert.throws(()=>unpackMap(broken),/translation/);
+  assert.deepEqual(unpackMap(packed),map);
+  const legacy={delta:2,D:{trees:''},terrain:{nx:1,h:''},footprints:[[10,10,123,-234]]};
+  assert.deepEqual(unpackMap(legacy).footprints,[[[10,10],[11.23,7.66]]]);
+});

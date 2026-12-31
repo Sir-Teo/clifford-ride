@@ -23,7 +23,7 @@ function digits(values){
 export function packMap(snapshot){
   const json=JSON.stringify(snapshot);
   const map=JSON.parse(json);
-  map.delta=2;
+  map.delta=3;
   difference(map.D.trees,2);
   difference(map.terrain.h,1);
   difference(map.terrain.h,map.terrain.nx);
@@ -33,7 +33,8 @@ export function packMap(snapshot){
   // Reserve larger numbers for references to recent unrounded values.
   const recent=new Map();
   let cursor=0;
-  map.footprints=map.footprints.map(ring=>{
+  map.footprints=map.footprints.map((ring,index,rings)=>{
+    const prior=rings[index-1];
     const coords=[];
     for(let i=0;i<ring.length;i++)for(let axis=0;axis<2;axis++){
       const value=ring[i][axis],cm=Math.round(value*100);
@@ -43,6 +44,14 @@ export function packMap(snapshot){
         const previous=recent.get(token);
         recent.set(token,cursor);
         if(previous!==undefined&&cursor-previous<=1024)token=1e6+cursor-previous;
+        // Adjacent blocks often use the same plan, translated by the
+        // distance between first corners. Keep exact rounding differences.
+        else if(i&&prior?.[i]){
+          const predicted=prior[i][axis]+(ring[0][axis]-prior[0][axis]);
+          const error=(value-predicted)*2**48;
+          if(Number.isInteger(error)&&Math.abs(error)<100000&&predicted+error/2**48===value)
+            token=2000000+error;
+        }
       }
       coords.push(token);
       cursor++;
