@@ -291,3 +291,25 @@ for(const compact of [true,false])test('all four flights, classroom aisles and r
     globalThis.document=prev;
   }
 });
+
+test('the International doorway keeps the opposite entrance, far sill and oblique plaza views',()=>{
+  const wing=internationalWalk(new Scene(),()=>32,false,33);
+  const at=(dx,d,h=1.57)=>wing.street(new Vector3(entranceX+dx,33.09+h,entranceZ-d));
+  for(const [x,d,h] of [[0,2.49],[0,8.1],[9,4],[30,4],[0,4,3.6],[0,4,-.01]])
+    assert.equal(at(x,d,h),undefined);
+  for(const x of [-.6,0,.6]){
+    const cone=at(x,4);
+    for(const u of [-1.04,1.04])for(const h of [0,2.23]){
+      const corner=new Vector3(entranceX+u,33.09+h,entranceZ+.001);
+      assert.ok(cone.containsPoint(corner));
+    }
+    assert.ok(cone.containsPoint(new Vector3(306.75,34,-284)));
+    assert.ok(cone.containsPoint(new Vector3(307.65,34,-188)));
+    assert.ok(!cone.containsPoint(new Vector3(entranceX,34,0)));
+  }
+  for(const x of [-4,4]){
+    const cone=at(x,3);
+    assert.ok(cone.containsPoint(new Vector3(entranceX-x*100,34,entranceZ+300)));
+  }
+  assert.ok(at(0,3,.6).containsPoint(new Vector3(entranceX,34,0)));
+});

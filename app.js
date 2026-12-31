@@ -3779,7 +3779,10 @@ function renderWorld(){
   else if(teaching){
     if(section===door.lower)cam.layers.enable(passageLayer);
     cam.userData.streetView=section.street?.(cam.position,cam);
-  }else cam.layers.enable(teachingLayer);
+  }else{
+    cam.layers.enable(teachingLayer);
+    cam.userData.streetView=door.wing.street(cam.position);
+  }
   try{
     if(teaching)section.reflect?.(R,cam);
     PO.render(S,sdir,enclosed);

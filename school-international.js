@@ -243,6 +243,24 @@ export function internationalWalk(S,ground,compact,base){
     const t=(x-classX)/(x-frontX);
     return Math.abs(z+(frontZ-z)*t-d.z)>.82+t*1.22;
   }
+  // The fixed panes have opaque backing. From the central ground-floor
+  // gallery, only the open pair of doors reveals the grounds to the south.
+  // Keep the normal outdoor view near the sill and by the east return.
+  const outside=new Frustum(),lens=new Matrix4();
+  function street({x,y:h,z}){
+    const distance=entranceZ-z,u=x-entranceX;
+    if(distance<2.5||distance>8||Math.abs(u)>8||h<=y||h>=y+3.18)return;
+    m.set(-1,0,0,x, 0,1,0,-h, 0,0,-1,z, 0,0,0,1);
+    // The recessed secondary entrance is 43 m across the plaza.
+    // Keep the entire teaching block, including the doors at its far
+    // end. From off centre, the compact entry reveals that second sill.
+    // If the sightline clears a corner or the roof, keep the full range.
+    const scale=43/distance,centre=entranceX-u*scale,radius=1.2*(1+scale);
+    const short=centre-radius>281&&centre+radius<332&&
+      lintel+.13+(y+lintel+.13-h)*scale<17;
+    return outside.setFromProjectionMatrix(lens.makePerspective(
+      u-1.2,u+1.2,y+lintel+.13-h,y-.09-h,distance,short?distance+162:2300).multiply(m));
+  }
   // Translate only at the boundary. Door tests and floor masks inside
   // the hall run in the same local axes used by the builders.
   const along=x=>frontZ+(x-entranceX);
@@ -260,6 +278,6 @@ export function internationalWalk(S,ground,compact,base){
     exitLine:(x,z,i,d)=>lessonExit(lessonFloor(i,d),x,z,entranceX+(d.z-frontZ)),
     location:p=>cis.location(p,nearest(p.y)),
     arrival:cis.arrival,branches:cis.branches,lift:cis.lift,
-    height,storey,above,enclosed,showRooms
+    height,storey,above,enclosed,street,showRooms
   };
 }
