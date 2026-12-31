@@ -118,7 +118,9 @@ function schoolBus(){
   roof=skin(roof,ring(3.125,.98,-4.04,5.44,.16),gold);
   cap(roof,yellow);
   // Low yellow equipment pack and two flush hatches, as seen from the air.
-  cap(skin(ring(3.124,.92,-.95,2.81,.16),ring(3.29,.81,-.74,2.65,.11),yellow),gold);
+  // The street view shows daylight on a rounded cover above a dark seam.
+  const mount=skin(ring(3.124,.895,-.918,2.78,.14),ring(3.17,.93,-.95,2.81,.16),steel);
+  cap(skin(mount,ring(3.29,.81,-.74,2.65,.11),yellow),gold);
   const top=plane((x,z,t)=>[x,t,z],true);
   for(const z of [-2.98,4.05])top(-.47,z,.47,z+.7,0xedaa32,3.133);
   for(let j=0;j<5;j++)top(-.57,1.77+j*.123,.57,1.813+j*.123,0xeab454,3.298);
@@ -148,10 +150,10 @@ function schoolBus(){
     for(const z of axles){
       side(z-.57,.35,z+.57,.5,ink,.009);
       const arc=(i,r)=>[s*1.225,.5+r*Math.sin(i*Math.PI/8),z+r*Math.cos(i*Math.PI/8)];
-      for(let i=0;i<8;i++){
-        face(amber,arc(i,.615),arc(i+1,.615),arc(i+1,.57),arc(i,.57),s>0);
-        face(ink,arc(i,.57),arc(i+1,.57),arc(i+1,.451),arc(i,.451),s>0);
-      }
+      // Fade the lip into the wheel well on one strip. The tyre edge
+      // meets the dark end of the strip, just inside its 0.5 m radius.
+      for(let i=0;i<8;i++)
+        face(amber,arc(i,.615),arc(i+1,.615),arc(i+1,.48),arc(i,.48),s>0,[1,1,.026,.026]);
     }
     const y=s<0?1.27:1.62;
     end(-1.036,y,1.036,2.759,ink,.008);

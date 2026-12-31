@@ -38,7 +38,30 @@ test('the projecting bonnet clears the windscreen and only the high mirrors over
   }
 });
 
-test('2019 and 2022 share three texture-free batches under 1,000 triangles per bus',()=>{
+test('the equipment cover sits above a recessed seam and all four arches meet the tyres',()=>{
+  const [shell]=loadBus(schoolBusYard);
+  const p=shell.geometry.attributes.position;
+  for(const side of [-1,1]){
+    const seam=new Map(),arches=[new Set(),new Set()];
+    for(let i=0;i<p.count;i++){
+      const x=p.getX(i)*side,y=p.getY(i),z=p.getZ(i);
+      if(x<0)continue;
+      if(y>3.12&&x>.8&&x<.95)seam.set(y.toFixed(3),Math.max(x,seam.get(y.toFixed(3))||0));
+      if(Math.abs(x-1.225)>.001)continue;
+      for(const [j,axle] of [-4.52,3.05].entries()){
+        const r=Math.hypot(y-.5,z-axle);
+        if(r<.5){
+          assert.ok(r<=.5*Math.cos(Math.PI/12));
+          arches[j].add(z);
+        }
+      }
+    }
+    assert.ok(seam.get('3.124')<seam.get('3.170')&&seam.get('3.290')<seam.get('3.170'));
+    for(const arc of arches)assert.equal(arc.size,9);
+  }
+});
+
+test('2019 and 2022 share three texture-free batches under 940 triangles per bus',()=>{
   const yard=loadBus(schoolBusYard),single=loadBus(graduationBus);
   assert.deepEqual(yard.map(m=>m.count),[5,20,5]);
   assert.deepEqual(single.map(m=>m.count),[1,4,1]);
@@ -56,5 +79,5 @@ test('2019 and 2022 share three texture-free batches under 1,000 triangles per b
       assert.ok(b.sub(a).cross(c.sub(a)).dot(normal)>1e-7,'outward, non-degenerate face');
     }
   }
-  assert.ok(triangles<1000);
+  assert.ok(triangles<940);
 });

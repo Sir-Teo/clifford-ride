@@ -10,9 +10,13 @@ From the [west bus lanes](https://teozeng.dev/clifford-ride/#campus/coaches), lo
 
 The two years share a representative model. The 11.2 m by 2.48 m parking footprint, 1.4 m bonnet projection, 3.30 m overall height, exact window count, roof fittings, wheel spacing, door, grille and lamps are estimates. No plate characters, operator markings or model names were legible.
 
+From the [aisle beside the front wheel](../index.html#survey/264.1/-272.6/125/2/63/1.54), look along the top of the yellow window surround. The low equipment housing has a darker lower edge in the [next street view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_7&z=5&sid=09004800011705030930467459B&from=PC). Compare 02:24.50, 02:25.00 and 02:25.50 in the flight above for its position on the roof. The depth of the recess and shading inside the wheel arches are inferred.
+
 ## Rendering cost
 
-[The model](../school-buses.js) shares its body, wheel and soft ground shadow between years. A complete bus uses 978 triangles, down from 2,768. At full detail the five bays require 4,890 triangles across three instanced draws, previously 13,840. The painted faces and shadow falloff use vertex colours. No image files or texture maps are needed. [The geometry checks](../tests/school-bus-body.test.mjs) cover wheel contact, bonnet depth, high mirrors, shared geometry and triangle cost.
+[The model](../school-buses.js) shares its body, wheel and soft ground shadow between years. A complete bus uses 930 triangles, down from 2,768. At full detail the five bays require 4,650 triangles across three instanced draws, previously 13,840. The painted faces and shadow falloff use vertex colours. No image files or texture maps are needed. [The geometry checks](../tests/school-bus-body.test.mjs) cover wheel contact, bonnet depth, high mirrors, shared geometry and triangle cost.
+
+Adding the recessed seam costs 16 triangles per bus. A single shaded strip at each wheel opening saves 64. Together these changes reduce the five detailed bodies by 240 triangles and the shared geometry buffers by 2,592 bytes. Wheel contact and walking clearance stay the same.
 
 On a normal approach, the distant view draws five simple bodies and roofs in one call, using 300 triangles in total. Within 151 m the detailed buses take over. They stay visible until the camera retreats past 174 m to avoid switching repeatedly near the threshold. The [fleet tests](../tests/school-yard-fleet.test.mjs) cover both years, overhead views and walking clearance.
 
