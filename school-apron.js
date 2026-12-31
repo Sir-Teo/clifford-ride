@@ -143,19 +143,27 @@ function switchback(W,y){
 }
 
 function treads(W,y){
+  const stone=W.buf('plain',261,gymDoorZ);
+  const face=(a,b,c,d,n,col,scale=3,shade)=>stone.quad(a,b,c,d,n,
+    [a,b,c,d].map(([x,h,z])=>[(n[0]?z:x)/scale,h/3]),W.lin(col),undefined,shade);
   for(let i=0;i<9;i++){
     const x=topTread-i*step,h=y+(9-i)*riser,w=i===0?265-topTread+step/2:step;
     W.box('plain',x+(w-step)/2,y-.131,gymDoorZ,w+.001,h-y+.131,12.644,'#cac5b8');
     W.box('plain',x-step/2+.018,h-.027,gymDoorZ,.045,.026,12.626,ivory);
-    // Dark shallow channels at the tile joints of each riser.
-    for(let j=-10;j<=10;j++)W.box('plain',x-step/2-.003,h-.137,gymDoorZ+j*.595,.008,.108,.009,'#9c958a');
+    // A single tiled face per riser. Stretch the existing grout pattern
+    // across the width and shade the recess below the projecting edge.
+    const p=(s,v)=>[x-step/2-.003,h-v,gymDoorZ+s*6.32];
+    face(p(-1,.14),p(1,.14),p(1,.027),p(-1,.027),[-1,0,0],'#b8b2a7',9,[.88,.88,.62,.62]);
   }
   for(const side of [-1,1]){
     const z=gymDoorZ+side*6.53,x=topTread-8.5*step;
     const w=side<0?2.484:2.82,rise=w*riser/step;
-    for(let i=0;i<14;i++){
-      const q=(i+.5)/14;
-      W.box('plain',x+q*w,y-.173,z,w/14+.001,1.05+rise*q,.374,'#e4e0d4');
+    // The cap follows a continuous slope from the forecourt.
+    const p=(t,s,top)=>[x+t*w,y+(top ? .877+rise*t : -.173),z+s*.187];
+    for(const s of [-1,1]){
+      const a=s<0?1:0,b=1-a;
+      face(p(a,s),p(b,s),p(b,s,1),p(a,s,1),[0,0,s],'#e4e0d4');
+      face(p(a,-s),p(a,s),p(a,s,1),p(a,-s,1),[-s,0,0],ivory);
     }
     W.box('white',x+w/2,y+.833+rise/2,z,Math.hypot(w,rise)+.03,.108,.402,ivory,0,0,Math.atan2(rise,w));
     W.solid(x+w/2,z,w,.395);

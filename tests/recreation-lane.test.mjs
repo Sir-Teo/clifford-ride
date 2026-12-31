@@ -79,3 +79,25 @@ test('the round covers follow the sloping apron and the three grates cross the p
   assert.equal(grates,3*2);
   assert.equal(covers,6*(16+7)*4);
 });
+
+test('nine shaded risers span the entrance between two continuously sloped stair walls',()=>{
+  const {P,N,C,nv}=court(false).buffers.plain;
+  let risers=0,sides=0;
+  for(let i=0;i<nv;i+=4){
+    const [x,,z,X,,Z,,h]=P.subarray(i*3,i*3+9);
+    if(x<259.5||x>263||X>263||z< -381||z> -367)continue;
+    if(Z-z>12){
+      assert.equal(N[i*4],-127);
+      assert.ok(C[i*4]>C[(i+2)*4]);
+      assert.ok(Math.abs(h+.027-surface(x+.1675,-373.95))<.001);
+      risers++;
+    }
+    if(Math.abs(X-x)>2.4&&Math.abs(N[i*4+2])===127){
+      const slope=(P[i*3+7]-P[i*3+10])/(X-x);
+      assert.ok(Math.abs(slope-.14/.329)<.001);
+      sides++;
+    }
+  }
+  assert.equal(risers,9);
+  assert.equal(sides,4);
+});

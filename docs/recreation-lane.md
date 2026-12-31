@@ -11,3 +11,9 @@ Enter through the [wicket](https://teozeng.dev/clifford-ride/#campus/wicket), tu
 The model connects 36.5 m of formerly grass-covered ground. The width, taper into the gate, edge planting, grade, number and spacing of drains and placement of seven scooters in two groups are estimates. The images do not resolve all the vehicle types. Both modes reuse the street's concrete, scooter models and foliage. The shading under the scooters is part of the paving mesh. The passage stays open along the railings and on the building side.
 
 Run `node --test tests/recreation-lane.test.mjs tests/academy-site.test.mjs tests/college-gates.test.mjs` to check the paving levels, foot clearance, scooter tyre contact, drain heights and the stair and ramp approaches.
+
+## Entrance steps
+
+In the [school entrance photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i7434e4ec6b7af7a6/version/1789630139/image.jpg), the wall beside the ramp rises smoothly with the stairs. Narrow tile joints and a dark line beneath each tread run across the front. The [graduation flight at 01:29–01:31](https://www.bilibili.com/video/BV1w4411K7jb/?t=89) shows the vaulted hall emerging beyond the International Building. The flight leaves the steps hidden. Their position on the west wall, dimensions, joint spacing and shadow depth are estimates.
+
+The [model](../school-apron.js) uses the existing tile texture on nine shaded risers and four upright faces under each sloping cap. These replace 189 small joint boxes and 28 wall segments, saving 2,570 triangles at full detail. The module grew by 215 bytes with gzip -9. In desktop Chromium and touch WebKit the [walk from the forecourt](../index.html#campus/sports) went up both ramp flights, through the doors to the lobby and down the stairs. The largest height change per 25 ms simulation tick was 9.5 cm in both profiles.
