@@ -118,24 +118,30 @@ export function hujingShelter(W){
   for(const s of [-1,1]){
     // Fold the roof edge down and tie the two uprights at each end.
     const i=s*3,v=s*1.53;
-    roof.quad(p(i,-1.72),p(i,1.72),p(i,1.72,-.1),p(i,-1.72,-.1),[s,0,0],uv,rim);
+    roof.quad(p(i,-s*1.72),p(i,s*1.72),p(i,s*1.72,-.1),p(i,-s*1.72,-.1),[s,0,0],uv,rim);
     const bar=(u,h)=>[x+u,y+h,z+v];
-    roof.quad(bar(-.4,1.94),bar(.4,1.94),bar(.4,2.01),bar(-.4,2.01),[0,0,s],uv,rim);
+    roof.quad(bar(-s*.4,1.94),bar(s*.4,1.94),bar(s*.4,2.01),bar(-s*.4,2.01),[0,0,s],uv,rim);
   }
-  for(let i=-3;i<3;i++){
-    const q=[p(i,-1.72),p(i,1.72),p(i+1,1.72),p(i+1,-1.72)];
-    const a=Math.atan((arc(i)[1]-arc(i+1)[1])/(.97/3));
-    const n=[Math.sin(a),Math.cos(a),0];
-    roof.quad(...q,n,uv,top);
-    roof.quad(p(i+1,-1.72,-.045),p(i+1,1.72,-.045),p(i,1.72,-.045),p(i,-1.72,-.045),
-      n.map(v=>-v),uv,base);
-    for(const d of [-.56,.56])
-      roof.quad(p(i,d-.021,.01),p(i,d+.021,.01),p(i+1,d+.021,.01),p(i+1,d-.021,.01),n,uv,rim);
-    for(const s of [-1,1]){
-      const v=s*1.72;
-      const edge=[p(i,v),p(i,v,-.1),p(i+1,v,-.1),p(i+1,v)];
-      if(s<0)edge.reverse();
-      roof.quad(...edge,[0,0,s],uv,rim);
+  // Share the arc samples and shade the roll continuously. Only the
+  // skins need to remain visible beyond the close-detail range.
+  const trim=W.details?.batch('metal',x,z,W.Buf,false)??roof;
+  function strip(B,a,b,c,face=0,dir=1){
+    let l,r;
+    for(let i=-3;i<=3;i++){
+      const t=Math.atan(.7*i/(3*.97));
+      const n=face?[0,0,face]:[dir*Math.sin(t),dir*Math.cos(t),0];
+      const vertex=f=>B.v(...f(i),...n,0,0,...c);
+      const u=vertex(a),v=vertex(b);
+      if(i>-3)B.tri(l,r,v,l,v,u);
+      l=u;r=v;
     }
+  }
+  strip(roof,i=>p(i,-1.72),i=>p(i,1.72),top);
+  strip(roof,i=>p(i,1.72,-.045),i=>p(i,-1.72,-.045),base,0,-1);
+  for(const d of [-.56,.56])
+    strip(trim,i=>p(i,d-.021,.01),i=>p(i,d+.021,.01),rim);
+  for(const s of [-1,1]){
+    const v=s*1.72;
+    strip(trim,i=>p(i,v,s<0?-.1:0),i=>p(i,v,s<0?0:-.1),rim,s);
   }
 }

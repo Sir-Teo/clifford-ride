@@ -99,3 +99,24 @@ test('both end ties meet the posts and the centre sheet overlaps the blue backin
   assert.ok(has(paper,-.791,.919,-2.161)&&has(paper,-.791,1.445,-1.696));
   for(const s of [-1,1])assert.ok(has(paper,-.786,1.567,-2+s*.67));
 });
+
+test('the rolled canopy shares its crown and every frame face winds outward',()=>{
+  const {P,N,I,nv,ni}=metal,base=W.ground(-79,127)+.14;
+  const crown=[];
+  for(let i=0;i<nv;i++){
+    const [x,y,z]=P.slice(i*3,i*3+3);
+    if(Math.abs(x+79)<1&&Math.abs(z-127)<1.73&&y-base>2.17&&N[4*i+1]){
+      crown.push(i);
+      const slope=.7*(x+79)/.97**2;
+      assert.ok(Math.abs(N[4*i]-slope*N[4*i+1])<1);
+    }
+  }
+  assert.equal(crown.length,4*7*2); // Two skins and two seams.
+  for(let j=0;j<ni;j+=3){
+    const [a,b,c]=I.slice(j,j+3);
+    if(Math.abs(P[3*a]+79)>1)continue;
+    const delta=k=>[0,1,2].map(i=>P[3*k+i]-P[3*a+i]);
+    const [x,y,z]=delta(b),[u,v,w]=delta(c);
+    assert.ok((y*w-z*v)*N[4*a]+(z*u-x*w)*N[4*a+1]+(x*v-y*u)*N[4*a+2]>0);
+  }
+});
