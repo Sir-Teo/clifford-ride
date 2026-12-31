@@ -503,7 +503,8 @@ function courtKit(env,q,y){
   }
 }
 
-function flood({box,cyl},x,y,z,face){
+function flood(env,x,y,z,face){
+  const {box,cyl}=env;
   // The lamps stand about half the field-to-mast distance above the
   // deck in the school's end-on view. Keep the two rows at the same
   // spacing and raise the whole bracket rather than scaling the lamps.
@@ -517,9 +518,23 @@ function flood({box,cyl},x,y,z,face){
     box('metal',x,y+dy,z,.18,.145,3.47,steel);
     box('metal',x-face*.62,y+dy,z,.044,.045,3.6,steel);
     for(let i=-2;i<=2;i++){
-      box('metal',x+face*.22,y+dy-.19,z+i*.7,.29,.56,.57,steel);
-      box('schoolFlood',x+face*.38,y+dy-.15,z+i*.7,.04,.46,.47,white);
-      box('metal',x+face*.34,y+dy+.37,z+i*.7,.31,.036,.57,steel);
+      // Pale hoods and divided lenses in the school field photo.
+      // Aim the lower row nearer the stand and the upper one farther out.
+      const tilt=dy<17?.57:.35,c=Math.cos(tilt),s=Math.sin(tilt);
+      const p=(u,h,v=.151)=>[x+face*(.22+c*v+s*h),y+dy+.09+c*h-s*v,z+i*.7-face*u];
+      const corners=[[-.285,-.28],[.285,-.28],[.285,.28],[-.285,.28]];
+      const front=corners.map(([u,h])=>p(u,h,.145)),rear=corners.map(([u,h])=>p(u,h,-.145));
+      standFace(env,'metal',steel,...front);
+      for(const j of [0,1,3]){
+        const k=(j+1)%4;
+        standFace(env,'metal',steel,front[j],rear[j],rear[k],front[k]);
+      }
+      standFace(env,'metal',steel,...rear.reverse());
+      for(const a of [-.236,.016])standFace(env,'schoolFlood',white,
+        p(a,-.23),p(a+.22,-.23),p(a+.22,.23),p(a,.23));
+      const hood=[p(-.285,.28,.29),p(.285,.28,.29),p(.285,.28,-.145),p(-.285,.28,-.145)];
+      standFace(env,'metal','#b3bdbd',...hood);
+      standFace(env,'metal',steel,...hood.reverse());
     }
   }
   for(const d of [-1.78,0,1.78])box('metal',x-face*.62,y+16.65,z+d,.044,1.05,.044,steel);

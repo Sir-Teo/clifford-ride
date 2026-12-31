@@ -18,7 +18,7 @@ const stand=[];
 const env={ground:W.ground,lin:W.lin,mats,night,walls,
   box:(...a)=>boxes.push(a),cyl:(...a)=>poles.push(a),beam:(...a)=>beams.push(a),
   buf:(m,x)=>({quad:(...a)=>{
-    const faces=m==='white'&&x<254?pennants:m==='plain'||m==='white'||m==='metal'?stand:nets;
+    const faces=m==='white'&&x<254?pennants:m==='schoolCord'?nets:stand;
     faces.push([m,...a]);
   }}),cv:()=>[{}, {fillRect(){}}],tx:c=>c,
   patch(x,z,X,Z,res,draw,lift){
@@ -220,6 +220,7 @@ test('full-size nets dip behind a level crossbar with matching roof and back sea
   }
 });
 
+const mastLenses=(x,z)=>stand.filter(([m,a])=>m==='schoolFlood'&&Math.abs(a[0]-x)<1&&Math.abs(a[2]-z)<2);
 test('one east-facing 9 by 5 display and six mast arrays share a night material',()=>{
   const panels=boxes.filter(([, , , , ,h,d])=>h===5&&d===9);
   assert.equal(panels.length,1);assert.ok(panels[0][1]>252.91);
@@ -227,10 +228,21 @@ test('one east-facing 9 by 5 display and six mast arrays share a night material'
   assert.equal(masts.length,6);
   for(const [,x,y,z] of masts){
     assert.ok(Math.abs(y-deck)<.05);
-    const lamps=boxes.filter(([m,X,Y,Z])=>m==='schoolFlood'&&Math.abs(X-x)<1&&Math.abs(Z-z)<2&&Y>y+15);
-    assert.equal(lamps.length,10);
-    assert.equal(new Set(lamps.map(b=>b[2])).size,2);
-    assert.ok(lamps.every(([,X])=>Math.abs(X-305.5)<Math.abs(x-305.5)));
+    const lamps=mastLenses(x,z);
+    assert.equal(lamps.length,20); // Two lenses under each of ten hoods.
+    const rows=[...new Set(lamps.map(([,a])=>a[1]))].sort((a,b)=>a-b);
+    assert.equal(rows.length,2);
+    const aim=rows.map(h=>{
+      const row=lamps.filter(([,a])=>a[1]===h);
+      assert.equal(row.length,10);
+      for(const [,a,,,,n] of row){
+        assert.ok(a[1]>y+23&&n[0]*(305.5-x)>0&&n[1]<0);
+        assert.ok(Math.abs(a[0]-305.5)<Math.abs(x-305.5));
+      }
+      return row[0][5][1];
+    });
+    assert.ok(aim[0]<aim[1]);
+    assert.equal(stand.filter(([,a])=>Math.abs(a[0]-x)<1&&Math.abs(a[2]-z)<2&&a[1]>y+23).length,90);
   }
   assert.equal(night.length,1);assert.equal(night[0][0],mats.schoolFlood);
 });
@@ -293,8 +305,8 @@ test('west lights rise behind the risers and frame the two views across the pitc
     camera.position.set(x+Math.sin(yaw)*Math.cos(p)*d,y+Math.sin(p)*d,z+Math.cos(yaw)*Math.cos(p)*d);
     camera.lookAt(x,y,z);camera.updateMatrixWorld();
     const [,X,,Z]=west[index];
-    const lights=boxes.filter(([m,a,,b])=>m==='schoolFlood'&&Math.abs(X-a)<1&&Math.abs(Z-b)<2);
-    const height=lights.reduce((sum,b)=>sum+b[2]+b[5]/2,0)/lights.length;
+    const lights=mastLenses(X,Z);
+    const height=lights.reduce((sum,[,a,,c])=>sum+(a[1]+c[1])/2,0)/lights.length;
     const q=new Vector3(X,height,Z).project(camera);
     assert.ok(Math.hypot((1+q.x)*640-u,(1-q.y)*480-v)<24);
   }
