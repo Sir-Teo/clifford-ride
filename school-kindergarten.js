@@ -1,5 +1,6 @@
 // Eastern court of the lower school. The aerial resolves the bow, blue
 // surface, circular pad and equipment footprint. See docs/kindergarten.md.
+import {playFrame,westTower as left,eastTower as right,towerZ as z} from './dorm-plan.js';
 import {sportsToys,awardsBay} from './school-kindergarten-sports.js';
 const lift=.081,west=343,east=364.4,north=-55,south=-32;
 const white='#f3f1e8',stone='#d7d2c8',teal='#28a2ae',steel='#c1cbca',ink='#344d58';
@@ -236,7 +237,7 @@ function play(W,y){
       m.tri(i,i+1,k+1,i,k+1,k);
     }
   }
-  const z=-43.83,left=351.42,right=354.52,deck=1.31;
+  const deck=1.31;
   for(const X of [left,right]){
     box(X,deck-.128,z,1.633,.129,1.634,ink);
     for(const i of [-1,1])for(const j of [-1,1]){
@@ -267,7 +268,6 @@ function play(W,y){
   for(const j of [-1,1])rail(352.97,z+j*.592,true,red);
   rail(left-.748,z,false,blue);
   for(const j of [-1,1])rail(right,z+j*.745,true,blue);
-  W.solid(352.97,z,4.773,1.74);
   const section=[[-.493,.042],[-.487,.258],[-.395,.315],[-.311,.243],[-.268,.051],
     [0,.017],[.268,.051],[.311,.243],[.395,.315],[.487,.258],[.493,.042],[.368,-.07],[-.368,-.07]];
   function slide(x,v,side,len){
@@ -298,10 +298,9 @@ function play(W,y){
       sheet(q[a],q[b],q[c],q[d],gold);
     const X=side?x+len-.23:x,V=side?v:v+len-.23;
     box(X,.014,V,side?.128:.57,.24,side?.57:.128,post);
-    W.solid(side?x+len/2:x,side?v:v+len/2,side?len:1.1,side?1.1:len);
   }
-  slide(left,z+.755,false,3.071);
-  slide(right+.755,z,true,2.766);
+  slide(left,z+.755,false,playFrame[1][3]);
+  slide(right+.755,z,true,playFrame[2][2]);
   // Low, open access stair on the back of the first platform.
   for(let i=1;i<=7;i++)box(left,i*deck/8-.078,z-2.618+i*.246,1.16,.078,.253,i%2?gold:amber);
   for(const s of [-1,1]){
@@ -309,7 +308,7 @@ function play(W,y){
     for(const h of [-.124,.638])box(a,deck/2+h,z-1.684,.079,.096,2.277,post,0,-.614);
     for(let i=0;i<4;i++)cyl(a,deck*(i+.4)/4-.11,z-2.423+i*.476,.041,.83,post,6);
   }
-  W.solid(left,z-1.683,1.207,1.85);
+  for(const footprint of playFrame)W.solid(...footprint);
 }
 
 export function makeKindergarten(W){

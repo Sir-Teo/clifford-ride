@@ -18,3 +18,13 @@ export const paving=[
   [353.6,-7.8,364.4,3.2,'clay'],
   [350.4,3.2,367.6,13.8,'sand']
 ];
+
+// Same footprints for the bridge, south slide, east slide and access stair
+// in the walking collisions and the high-zoom street map.
+export const westTower=351.42,eastTower=354.52,towerZ=-43.83;
+export const playFrame=[
+  [(westTower+eastTower)/2,towerZ,4.773,1.74],
+  [westTower,towerZ+.755+3.071/2,1.1,3.071],
+  [eastTower+.755+2.766/2,towerZ,2.766,1.1],
+  [westTower,towerZ-1.683,1.207,1.85]
+];

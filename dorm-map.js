@@ -1,4 +1,4 @@
-import {X,R,N,S,PI,beds,radius,path,ties,walkHalf,paving} from './dorm-plan.js';
+import {playFrame,westTower,eastTower,towerZ,X,R,N,S,PI,beds,radius,path,ties,walkHalf,paving} from './dorm-plan.js';
 
 // Build once on first approach, in metres for both rotating and street maps.
 let court,trees,bend,pink,links,under,pad;
@@ -46,6 +46,10 @@ export function drawDormWalk(g,s){
     g.strokeStyle='#ffede0';g.lineWidth=1.28;g.stroke(pink);
     g.strokeStyle='#f5cf72';g.lineWidth=.36;g.strokeRect(344.25,-53.75,18.9,20.5);
     g.fillStyle='#668d64';g.fill(trees);
+    g.fillStyle='#db933d';
+    for(const [x,z,w,d] of playFrame)g.fillRect(x-w/2,z-d/2,w,d);
+    g.fillStyle='#ffda57';
+    for(const x of [westTower,eastTower])g.fillRect(x-1,towerZ-1,2,2);
   }
   g.strokeStyle='#786655';g.lineCap='butt';g.lineWidth=1.3;g.setLineDash([2,1]);g.stroke(under);
   g.fillStyle='#464e49';g.fillRect(260.82,-16.31,.6,3.5);g.fillRect(321.75,72.09,6.5,.62);

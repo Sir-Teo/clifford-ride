@@ -43,5 +43,12 @@ test('street map and minimap reuse the walkable dormitory loop and both covered 
   assert.equal(large.fills.at(-1).arcs.length,4);
   // Each tree and its half-round bed must wind in the same direction.
   for(const i of [0,2])assert.equal(large.fills.at(-1).arcs[i][5],large.fills.at(-1).arcs[i+1][5]);
+  // The play equipment appears only at walking zoom, leaving the
+  // perimeter and the covered approach unobstructed.
+  for(const [x,z] of [[351.42,-43.83],[354.52,-43.83],[351.42,-40.2],[357.8,-43.83],[351.42,-46.1]]){
+    const contains=([a,b,w,h])=>x>=a&&x<=a+w&&z>=b&&z<=b+h;
+    assert.ok(large.rects.filter(contains).length>small.rects.filter(contains).length);
+  }
+  assert.equal(large.rects.filter(([x,z,w,h])=>w===2&&h===2).length,2);
   assert.ok(small.rects.some(([x,z])=>x===321.75&&z>72));
 });
