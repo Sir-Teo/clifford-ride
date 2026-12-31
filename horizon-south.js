@@ -108,9 +108,9 @@ function balconies({buf,box},e){
       panel(u,u,s>0?rim(u):.02,s>0?.02:rim(u),y+.12,y+1.112,rail,guard);
       for(const k of [5.798,9.153]){
         const x=k*s,outline=[[-1.227,0],[-.808,.682],[.808,.682],[1.227,0]];
+        const seed=id(f,Math.round(x));
         for(let j=0;j<3;j++){
           const [l,d]=outline[j],[r,D]=outline[j+1];
-          const seed=id(f,Math.round(x));
           panel(x+l,x+r,d,D,y-.167,y+.739,ivory);
           panel(x+l,x+r,d,D,y+.739,y+2.933,j===1?glass:[.096,.157,.161],pane,seed);
           if(f===2)slab(x+l,x+r,d,D,y-.167,false);
@@ -150,6 +150,16 @@ export function southCourt(W,e,items,scooters){
       [[0,0],[0,1],[1,1],[1,0]],dark);
   }
 
+  // A separate blue plate sits just below the horizontal stone joint.
+  // None of its lettering is clear in the views from the street.
+  const band=(w,h,H,d,c)=>{
+    const y=e.y+.327+h;
+    detail.quad(P(-w,y,d),P(w,y,d),P(w,y+H,d),P(-w,y+H,d),
+      [-e.dz,0,e.dx],[[0,0],[1,0],[1,1],[0,1]],lin(c));
+  };
+  for(const h of [1.792,2.626])band(.74,h,.016,.009,'#8b7862');
+  band(.165,1.636,.131,.022,'#21396b');
+
   const tile=buf('plain',e.x,e.z);
   for(const p of e.paths){
     const steps=Math.ceil((Math.max(...p.edge)-p.d)/.77),cols=p.edge.length-1;
@@ -165,24 +175,36 @@ export function southCourt(W,e,items,scooters){
         const d=p.d+(end(p,u)-p.d)*f;
         return P(u,at(u,d)+.067,d);
       };
-      for(let i=1;i<U.length;i++)for(let j=1;j<F.length;j++){
-        const u=U[i-1],v=U[i],f=F[j-1],g=F[j];
-        const border=link?j===F.length-1||j===1&&u>=-12.898:cross?j===1&&(v<=l||u>=L&&v<=r||u>=R)||
-          j===F.length-1&&(v<=18.041||u>=19.604):i===1||i===U.length-1;
-        const pts=[pt(u,f),pt(u,g),pt(v,g),pt(v,f)];
-        tile.quad(...pts,[0,1,0],pts.map(([x,,z])=>[x*.517,z*.517]),
-          border?slate:clay[(i+j)%2]);
+      let prev=F.map(f=>pt(U[0],f));
+      for(let i=1;i<U.length;i++){
+        const u=U[i-1],v=U[i],next=F.map(f=>pt(v,f));
+        for(let j=1;j<F.length;j++){
+          const border=link?j===F.length-1||j===1&&u>=-12.898:cross?j===1&&(v<=l||u>=L&&v<=r||u>=R)||
+            j===F.length-1&&(v<=18.041||u>=19.604):i===1||i===U.length-1;
+          const pts=[prev[j-1],prev[j],next[j],next[j-1]];
+          tile.quad(...pts,[0,1,0],pts.map(([x,,z])=>[x*.517,z*.517]),
+            border?slate:clay[(i+j)%2]);
+        }
+        prev=next;
       }
       continue;
     }
-    function vertex(i,j){
-      const u=p.a+(p.b-p.a)*i/cols,d=p.d+(p.edge[i]-p.d)*j/steps;
-      return P(u,at(u,d)+.067,d);
+    function row(i){
+      const u=p.a+(p.b-p.a)*i/cols;
+      return Array.from({length:steps+1},(_,j)=>{
+        const d=p.d+(p.edge[i]-p.d)*j/steps;
+        return P(u,at(u,d)+.067,d);
+      });
     }
-    for(let i=0;i<cols;i++)for(let j=0;j<steps;j++){
-      const pts=[vertex(i,j),vertex(i+1,j),vertex(i+1,j+1),vertex(i,j+1)];
-      const c=(i+j)%3?'#c7bfa8':'#b6b29d';
-      tile.quad(...pts,[0,1,0],pts.map(([x,,z])=>[x*.517,z*.517]),lin(c));
+    let prev=row(0);
+    for(let i=0;i<cols;i++){
+      const next=row(i+1);
+      for(let j=0;j<steps;j++){
+        const pts=[prev[j],next[j],next[j+1],prev[j+1]];
+        const c=(i+j)%3?'#c7bfa8':'#b6b29d';
+        tile.quad(...pts,[0,1,0],pts.map(([x,,z])=>[x*.517,z*.517]),lin(c));
+      }
+      prev=next;
     }
   }
   const plant=(u,d,k,s)=>{
