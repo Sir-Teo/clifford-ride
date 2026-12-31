@@ -1,5 +1,6 @@
 // The villa fence, wicket opposite Clifford School and the two shoulders
 // beside the sports fields. See docs/academy-front.md for source tiles.
+import {CylinderGeometry,SphereGeometry,TorusGeometry} from './lib/three.module.min.js';
 import {vanAxles,vanPail} from './xueyuan-van.js';
 import {wireHedge,discs} from './college-gates.js';
 import {schoolParking,schoolVerge} from './college-road.js';
@@ -170,16 +171,22 @@ function wicket(W){
   const {ground,box,solid,buf,lin}=W;
   const x=231.52,z=-128.4,y=ground(x,z)+.092;
   const bar=(h,v,w,H,L,c=ivory)=>box('metal',x,y+h,z+v,w,H,L,c);
+  // A white tube curves over the square leaf. Its open ends meet at
+  // the two bends, clear of the hinge barrels on the north stile.
+  const bend=new TorusGeometry(.095,.03,8,4,Math.PI/2);
+  const tube=L=>new CylinderGeometry(.03,.03,L,8,1,true),post=tube(2.204);
   for(const d of [-1,1]){
-    bar(-.15,.661*d,.091,2.328,.059);
+    W.put('metal',post,W.at(x,y+.952,z+.661*d),ivory,true);
+    W.put('metal',bend,W.at(x,y+2.054,z+.566*d,-d*Math.PI/2),ivory,true);
     bar(.02,.578*d,.051,2.048,.064);
   }
   for(const h of [.019,.287,.566,2.012])bar(h,0,.051,.083,1.145);
-  bar(2.12,0,.095,.059,1.365);
+  W.put('metal',tube(1.132),W.at(x,y+2.149,z,0,Math.PI/2),ivory,true);
+  for(const h of [.334,1.784])W.cyl('metal',x+.014,y+h,z-.619,.021,.097,steel,7);
   bar(.646,0,.051,.304,1.139);
   bar(.949,.362,.051,1.063,.421);
   bar(.963,.553,.091,.238,.056,steel);
-  W.ball('metal',x+.067,y+1.046,z+.554,.045,steel);
+  W.put('metal',new SphereGeometry(.033,8,5),W.at(x+.057,y+1.046,z+.554),steel,true);
   const mesh=buf(W.mats?.clubMesh?'clubMesh':'rail',x,z);
   mesh.quad([x,y,z-.57],[x,y,z+.57],[x,y+2.026,z+.57],[x,y+2.026,z-.57],
     [1,0,0],[[0,0],[3,0],[3,5],[0,5]],lin(steel));

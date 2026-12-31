@@ -38,11 +38,21 @@ test('both rows of triangles straddle the crossing without rubber ridges or cent
 });
 
 test('the school shoulders and the closed garden door sit inside the estate and clear the footways',()=>{
-  const walls=[],rails=[],labels=[],estate=W.pts(D.estate[0]),other=new W.Buf(),noop=()=>{};
+  const frame=[],walls=[],rails=[],labels=[],estate=W.pts(D.estate[0]),other=new W.Buf(),noop=()=>{};
   const cars=academyFront({...W,box:noop,cyl:noop,ball:noop,beam:noop,V:(...p)=>new T.Vector3(...p),
-    solid:(...p)=>walls.push(p),fence:p=>rails.push(p),buf:()=>other,put:noop,at:noop,sign:(...p)=>labels.push(p)});
+    solid:(...p)=>walls.push(p),fence:p=>rails.push(p),buf:()=>other,at:(...a)=>a,
+    put:(m,g,p)=>{if(p[0]===231.52&&Math.abs(p[2]+128.4)<.7)frame.push([g,p])},sign:(...p)=>labels.push(p)});
   assert.deepEqual(rails.map(p=>p.map(q=>q[0])),Array(2).fill([250.5,253.25,253.25,250.5]));
   assert.ok(walls.some(([x,z,w,d])=>x===231.52&&z===-128.4&&d>1.3));
+  const header=frame.find(([,p])=>p[2]===-128.4);
+  const bends=frame.filter(([g])=>g.type==='TorusGeometry');
+  assert.equal(bends.length,2);
+  for(const [{parameters:{radius}},[,y,z,yaw]] of bends){
+    const post=frame.find(([g,p])=>g.type==='CylinderGeometry'&&Math.abs(p[2]-z+radius*Math.sin(yaw))<1e-8);
+    assert.ok(post&&Math.abs(post[1][1]+post[0].parameters.height/2-y)<1e-8);
+    assert.ok(Math.abs(y+radius-header[1][1])<1e-8);
+    assert.ok(Math.abs(Math.abs(z+128.4)-header[0].parameters.height/2)<1e-8);
+  }
   for(const mid of [-359,-231])assert.ok(walls.some(([x,z,w,d])=>x===253.25&&z===mid&&d===68));
   assert.equal(labels.length,11);
   for(const [x,z,w,d] of walls){

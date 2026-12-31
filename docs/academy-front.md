@@ -18,3 +18,11 @@ The exact bay limits, car mix, plant spacing, barrier dimensions and the assignm
 With 261 crossings the previous triangle-by-triangle clipping took 18,074 triangles. The new paint pass clips a whole parallelogram if opposite edges agree within 0.01 mm along all three axes. Bends, changes of grade and red crossing beds retain the triangle pass. The test map now needs 16,792 triangles with a maximum measured height residual below 0.008 mm.
 
 Browser checks covered 192 south of 十三街, 409, 635 and the eight signed side streets. All 132 rides completed without retries in compact and full mode at the centre and ±0.69 m in both directions.
+
+## White wicket opposite the school
+
+[Face the wicket](../index.html#survey/233.6/-128.1/262/-14/62/1.65). In the [close street view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030931033079B&from=PC) the square door sits inside a white frame with curved upper corners. Two dark fittings appear on the [opposite edge](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705030931033079B&from=PC) from the handle. The [next panorama](https://mapsv0.bdimg.com/?qt=pdata&pos=4_2&z=5&sid=09004800011705030931045789B&from=PC) shows the frame above the hedge. The round section, 95 mm bend radius and interpretation of the fittings as hinges are estimates.
+
+The [Lüyi aerial at 02:31–02:34](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=151) and [公众号 Open Day plan](https://q4.itc.cn/images01/20250304/41814bdaf0394439bb3c6cb609a79ae2.jpeg) help orient the school and villa rows. The [division notes](wechat-sources.md#division-and-event-searches) and primary Open Day and International experience-day searches gave no close-up of the residential fence.
+
+The outer frame, hinges and handle use 296 triangles together, down from 432 for the previous frame and knob. The module gains 245 gzip bytes. Draw calls held at 727 in desktop Chromium and 366 in mobile WebKit. Both walked 39.8 m from the carriageway, past the gate in both directions and back. The closed gate retains its collision footprint.
