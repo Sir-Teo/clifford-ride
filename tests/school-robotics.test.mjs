@@ -39,6 +39,20 @@ for(const compact of [true,false])test('all four robotics stations retain the pr
     const meshes=room.scene.children.filter(o=>o.isMesh),floor=room.floors[0];
     const mats=meshes.find(o=>o.material.map?.image.height===416);
     assert.equal(mats.geometry.index.count,4*6);
+    // The bottom left corner of the sensor sheet holds the cleats.
+    // Each tread uses two flat runs and two four-facet curves.
+    const sensor=meshes.find(o=>o.material.map?.image.width===256&&o.material.map.image.height===96);
+    const {index,attributes:{uv}}=sensor.geometry;
+    let flats=0,curves=0;
+    for(let i=0;i<index.count;i+=3){
+      const ids=[index.getX(i),index.getX(i+1),index.getX(i+2)];
+      if(!ids.every(k=>uv.getY(k)<.32&&uv.getX(k)<.5))continue;
+      const u=ids.map(k=>uv.getX(k)*256),span=Math.round(Math.max(...u)-Math.min(...u));
+      if(span===121)flats++;
+      else {assert.equal(span,22);curves++}
+    }
+    assert.equal(flats,22*2*2*2);
+    assert.equal(curves,22*2*8*2);
     assert.ok(meshes.length<=12);
     assert.ok(meshes.reduce((n,o)=>n+o.geometry.index.count/3,0)<40000);
     for(let z=2.61;z<8.82;z+=.051)assert.ok(floor.safe(0,z));

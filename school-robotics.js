@@ -108,8 +108,8 @@ const crop=(x,y,w,h)=>[tex(x,y+h),tex(x+w,y+h),tex(x+w,y),tex(x,y)];
 function tread(W,point,u,tall,c,s){
   const B=W.buf('sensor'),body=W.lin(tall?pearl:'#41464d'),rim=W.lin(pearl);
   const edge=[];
-  for(const k of [-1,1])for(let i=0;i<=5;i++){
-    const a=i*pi/5;
+  for(const k of [-1,1])for(let i=0;i<=4;i++){
+    const a=i*pi/4;
     edge.push([.035-.031*k*Math.cos(a),k*(.057+.031*Math.sin(a))]);
   }
   for(const j of [-1,1]){
@@ -117,16 +117,22 @@ function tread(W,point,u,tall,c,s){
     for(const [y,z] of edge){
       const p=point(u+j*.015,y,z);
       B.v(p.x,p.y,p.z,c*j,0,-s*j,...tex(172+455*z,17-475*(y-.035)),...rim);
-      if(B.nv-start>2)B.tri(start,B.nv-2,B.nv-1);
+      // The ring runs clockwise from +X. Reverse the outer fan so
+      // both embossed side plates face out, including on turned kits.
+      if(B.nv-start>2){
+        if(j<0)B.tri(start,B.nv-2,B.nv-1);
+        else B.tri(start,B.nv-1,B.nv-2);
+      }
     }
   }
   for(let i=0;i<edge.length;i++){
     const a=edge[i],d=edge[(i+1)%edge.length];
     const y=d[1]-a[1],z=a[0]-d[0],r=Math.hypot(y,z);
     const p=(j,[h,b])=>point(u+j*.015,h,b).toArray();
-    const t=(i%6)*11;
-    B.quad(p(-1,a),p(-1,d),p(1,d),p(1,a),[-s*z/r,-y/r,-c*z/r],
-      i%6===5?crop(2,67,121,27):crop(2+t,67,11,27),body);
+    // Two cleats per curved facet approach the spacing on the flats.
+    const t=i%5;
+    B.quad(p(1,a),p(1,d),p(-1,d),p(-1,a),[-s*z/r,-y/r,-c*z/r],
+      t===4?crop(2,67,121,27):crop(2+t*22,67,22,27),body);
   }
 }
 
