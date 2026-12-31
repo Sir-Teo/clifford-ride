@@ -52,7 +52,8 @@ function prints(g){
 
 function column(W,z){
   const x=4.307,r=.312;
-  W.cyl('plain',x,.852,z,r,2.426,pearl,40);
+  // The raised tile rim encloses the lower cap.
+  W.cyl('plain',x,.852,z,r,2.426,pearl,40,r,2);
   W.cyl('plain',x,.838,z,r+.009,.02,'#dfccb4',40);
   // One pair of tiles per facet. The back half is embedded in the wall.
   for(let i=-6;i<6;i++){
@@ -105,7 +106,14 @@ function lockers(W){
         m(3.862,.868,l,.019,.035,.041,i%3?'#cca047':steel);
         f(l,.879,.006,.007,ink,.056);
       }
-      if(i===6||i===2||i===11){
+      // 14:57, the enamel chip on 540 angles up from the left seam.
+      if(i===6){
+        const b=W.buf('plain'),v=b.nv,c=W.lin('#563f32');
+        for(const [a,h] of [[-.14,1.25],[-.119,1.26],[-.115,1.296],[-.137,1.272]])
+          b.v(3.905,h,u+a,-1,0,0,0,0,...c);
+        b.tri(v,v+1,v+2,v,v+2,v+3);
+      }
+      if(i===2||i===11){
         f(u+.137,.46+.07*i,.009,.019,shadow);
         f(u+.13,.458+.07*i,.009,.008,'#825443');
       }

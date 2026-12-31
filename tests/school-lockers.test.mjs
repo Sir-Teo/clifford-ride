@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {Raycaster,Vector3} from '../lib/three.module.min.js';
 import {makeInternationalHall} from '../school-international-hall.js';
 import {makeSchoolRoom} from '../school-room.js';
 import {floors,lastFloor,frontZ} from '../international-plan.js';
@@ -27,6 +28,13 @@ for(const compact of [true,false])test('locker gallery in '+(compact?'compact':'
       assert.ok(uv.getX(i)>=0&&uv.getX(i)<=1&&uv.getY(i)>=0&&uv.getY(i)<=1);
     for(let i=534;i<=545;i++)assert.ok(labels.includes(String(i)));
 
+    // Sample the chip above 540's pull from the aisle. The higher
+    // tip is nearer the centre of the door. Its neighbours are intact.
+    const face=(z,y)=>new Raycaster(new Vector3(3.77,y,z),new Vector3(1,0,0),0,.2)
+      .intersectObjects(meshes,false)[0]?.point.x;
+    for(const [z,y,x] of [[16.282,1.263,3.905],[16.294,1.284,3.905],
+      [16.282,1.284,3.907],[16.598,1.263,3.907]])
+      assert.ok(Math.abs(face(z,y)-x)<.0001,String([z,y,face(z,y)]));
     const {safe,clear}=gallery.floors[0];
     // Clear sight line to the chairs, clear turns at 510 and the stairs.
     for(const [x,z] of [[1.24,15.97],[1.41,15.31],[2.21,19.59],[3.14,14.7]]){
