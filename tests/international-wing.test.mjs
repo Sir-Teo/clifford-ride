@@ -223,3 +223,28 @@ test('the recessed International inscription clears both ledges between the cano
     }
   }
 });
+
+test('condenser feet meet the roof and entrance canopy, with the narrow vents facing the plaza',()=>{
+  const {t,boxes,cells:{metal:{P,N,nv}}}=international;
+  const cabinets=boxes.filter(b=>b.w===.374&&b.d===.93&&b.h===.69);
+  const feet=boxes.filter(b=>b.w===.41&&b.d===.149&&b.h===.11);
+  assert.equal(cabinets.length,28);
+  assert.equal(feet.length,56);
+  for(const {x,y,z} of cabinets){
+    const supports=feet.filter(b=>b.x===x&&Math.abs(b.z-z)<.4);
+    assert.equal(supports.length,2);
+    for(const b of supports){
+      assert.ok(Math.abs(b.y+b.h-y)<1e-6);
+      assert.ok(Math.abs(b.y-(z> -327?t.lo+4.7:t.top+.063))<1e-6);
+    }
+    let front=0;
+    for(let i=0;i<nv;i+=4){
+      const k=i*3;
+      if(Math.abs(P[k]+.139-x)<.0001&&Math.abs(P[k+2]-z-.469)<.0001){
+        assert.ok(N[4*i+2]>0&&Math.abs(P[k+3]-x-.139)<.0001);
+        front++;
+      }
+    }
+    assert.equal(front,1);
+  }
+});

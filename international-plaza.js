@@ -8,12 +8,19 @@ import {entranceX as axis,entranceZ as front} from './international-axis.js';
 
 const plaster='#ebebe3',coping='#a7aaa4',returnWall='#dbdcd6',rust='#823834';
 function condenser(W,x,y,z,side){
-  const block=(u,h,d,w,b,l,c)=>W.box('metal',x+u*side,y+h,z+d,w,b,l,c);
-  block(0,0,0,.41,.11,1.04,'#777973');
-  block(0,.11,0,.374,.69,.93,plaster);
-  block(.189,.185,.079,.019,.54,.59,'#484e4d');
-  for(let j=-2;j<=2;j++)block(.202,.187,.08+j*.106,.011,.535,.022,'#929691');
-  block(0,.187,.467,.27,.075,.012,coping);
+  // 01:27.28. The dark opening wraps onto the short end under a
+  // pale cap. Grille strips sit just proud of the shaded backing.
+  for(const d of [-.332,.332])W.box('metal',x,y,z+d,.41,.11,.149,'#777973');
+  W.box('metal',x,y+.11,z,.374,.69,.93,plaster);
+  const B=W.buf('metal',x,z),uv=[[0,0],[1,0],[1,1],[0,1]];
+  function vent(u,v,w,c,end=false){
+    const p=(k,h)=>end?[x+k,y+h,z+u]:[x+u*side,y+h,z+v-k*side];
+    B.quad(p(-w,.176),p(w,.176),p(w,.743),p(-w,.743),
+      end?[0,0,1]:[side,0,0],uv,W.lin(c),0,[.48,.48,1,1]);
+  }
+  vent(.19,.079,.337,'#333939');
+  for(let j=-2;j<=2;j++)vent(.196,.079+j*.11,.008,'#878e8b');
+  vent(.469,0,.139,'#353c3c',true);
 }
 
 export function finishInternational(W,t){
@@ -48,11 +55,11 @@ export function finishInternational(W,t){
     for(const a of [-1,1])box(x-side*4.74,1.31,-328.21+a*.28,.078,1.1,.071);
     rim(axis+side*29.95,-338.75,.194,23,.77);
     // The outer edges of the penthouses are screened from the gym.
-    for(let j=0;j<4;j++)condenser(W,axis+side*25.79,t.top+.069,-340-j*1.41,-side);
+    for(let j=0;j<4;j++)condenser(W,axis+side*25.79,t.top+.063,-340-j*1.41,-side);
     for(const u of [1.47,7.35,7.97,11.23,11.93,14.52])
-      condenser(W,axis+side*u,t.top+.069,-330.33,-side);
+      condenser(W,axis+side*u,t.top+.063,-330.33,-side);
     for(const u of [8.17,8.82,11.86,12.49])
-      condenser(W,axis+side*u,t.lo+4.75,front+1.32,-side);
+      condenser(W,axis+side*u,t.lo+4.7,front+1.32,-side);
     const pipe=axis+side*17.58;
     box(pipe,.37,-343.42,.112,.116,12.82,rust,'metal');
     for(let i=0;i<=4;i++)box(pipe,.064,-337.19-i*3,.175,.31,.16,coping);
