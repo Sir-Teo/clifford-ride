@@ -35,8 +35,16 @@ test('the high screen faces the court, with an open approach under its east cano
   const bins=hits.filter(([,z])=>z< -338.2);
   assert.equal(bins.length,2);
   for(const [x,z] of bins){
-    const slats=quads.filter(({m,q:[a]})=>m==='plain'&&Math.abs(a[0]-x)<.56&&a[2]<z);
+    const faces=quads.filter(({m,q:[a]})=>m==='white'&&Math.abs(a[0]-x)<.56&&Math.abs(a[2]-z)<.24);
+    assert.equal(faces.filter(({q})=>q[4][1]===1).length,2);
+    const slats=faces.filter(({q})=>q[8]&&q[4][2]===-1);
     assert.equal(slats.length,10);
+    for(const s of [-1,1]){
+      const sides=faces.filter(({q})=>q[4][0]===s);
+      assert.equal(sides.length,5);
+      for(const {q:[a,b]} of sides)assert.ok((a[2]-b[2])*s>0);
+    }
+    assert.equal(faces.filter(({q:[a]})=>a[1]>.76&&Math.abs(a[0]-x)<.06).length,2);
   }
   assert.ok(quads.some(({m,q:[a]})=>m==='hedge'&&a[0]>352&&a[0]<355));
   const leaves=quads.filter(({m})=>m==='vergeSprays');
@@ -44,5 +52,5 @@ test('the high screen faces the court, with an open approach under its east cano
   // The eighth argument fills the alpha channel. Zero made the
   // entire planting disappear at the material's alpha threshold.
   for(const {q} of leaves)assert.equal(q[7],undefined);
-  assert.ok(boxes.length*12+quads.length*2<=2350);
+  assert.ok(boxes.length*12+quads.length*2<=2170);
 });

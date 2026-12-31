@@ -70,21 +70,34 @@ function planting(W,y){
 // The reverse angle at 08:42 resolves two reddish slatted fronts under a
 // shared dark cover and pale square labels. No text is legible.
 function bins({box,solid,buf,lin},x,y){
-  const z=-338.456,frame='#30292a',B=buf('plain',x,z);
+  const z=-338.456,frame='#30292a',B=buf('white',x,z);
   box('metal',x,y,z,.901,.122,.374,frame);
   box('metal',x,y+.111,z,1.066,.651,.421,frame);
   box('metal',x,y+.757,z,.125,.207,.407,frame);
   box('metal',x,y+.962,z,1.11,.084,.472,frame);
+  // At 08:42.85 and 08:43.25 the centre strip catches two pale
+  // highlights under the hood. Interpret the lower glint as a latch.
+  const face=(u,h,d,w,t,c,shade)=>{
+    const p=(a,b)=>[u+a,y+b,z-d];
+    B.quad(p(w,h),p(-w,h),p(-w,h+t),p(w,h+t),[0,0,-1],uv,lin(c),undefined,shade);
+  };
+  face(x,.784,.209,.047,.059,'#dfded4');
+  face(x,.876,.209,.042,.042,'#989797');
+  face(x,.299,.217,.013,.113,'#a89279');
+  face(x,.391,.22,.023,.035,'#d4c8b7');
   for(const s of [-1,1]){
     const u=x+s*.28;
     box('metal',x+s*.51,y+.753,z,.044,.219,.383,frame);
-    box('plain',x+s*.532,y+.169,z,.024,.545,.341,'#843123');
     for(let j=-2;j<=2;j++){
-      const p=(a,h)=>[u+j*.083+a,y+h,z-.216];
-      B.quad(p(.04,.153),p(-.04,.153),p(-.04,.713),p(.04,.713),[0,0,-1],uv,lin(j%2?'#a2482d':'#b95135'));
+      const c=j%2?'#a2482d':'#b95135',v=[.78,.94,.46,.36];
+      face(u+j*.083,.153,.216,.04,.56,c,v);
+      const p=(a,h)=>[x+s*.538,y+h,z+j*.067-s*a];
+      B.quad(p(-.032,.153),p(.032,.153),p(.032,.713),p(-.032,.713),[s,0,0],uv,lin(c),undefined,v);
     }
-    box('white',u,y+.392,z-.228,.183,.218,.018,s>0?'#eef0ef':'#b8dce4');
-    box('plain',u,y+.55,z-.24,.104,.023,.011,'#7c7471');
+    const rim=(a,b)=>[u+a,y+.765,z+b];
+    B.quad(rim(-.18,.14),rim(.18,.14),rim(.18,-.14),rim(-.18,-.14),[0,1,0],uv,lin('#100f11'));
+    face(u,.392,.221,.092,.218,s>0?'#eef0ef':'#b8dce4');
+    face(u,.55,.225,.052,.023,'#7c7471');
   }
   solid(x,z,1.11,.472);
 }

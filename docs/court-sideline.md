@@ -6,7 +6,9 @@ The [opposite view at 08:40.8–08:45.6](https://www.bilibili.com/video/BV1w4411
 
 The [model](../school-court-walk.js) estimates a 50 m hedge, a 3.24 m raised screen and one recessed doorway. The tile size, hatch positions, dark bottle, fabric folds and exact bin locations are interpretations. Two bin units appear in the game. The film does not establish how many stood there at once.
 
-The [geometry check](../tests/court-sideline.test.mjs) covers the screen, planting and door approach. The [walking check](../tests/academy-forecourt.test.mjs) follows the path past the practice courts. The fittings use 2,228 triangles with foliage, down from 3,288. Paving uses the shared tile shader and a 496 × 38 colour map at full detail.
+[Look under the shared hood](https://teozeng.dev/clifford-ride/#survey/377.92/-340.54/153/-22/48/1.46). At [08:42.85 and 08:43.25](https://www.bilibili.com/video/BV1w4411K7jb/?t=522), two pale marks appear on the divider above a smaller glint. The model interprets these as two plates and a latch. The dark openings, five slats on each side and shading under the hood are estimates. The labels use the same flat material as the plates to keep the paving grid off the bin.
+
+The [geometry check](../tests/court-sideline.test.mjs) covers the screen, planting and door approach. The [walking check](../tests/academy-forecourt.test.mjs) follows the path past the practice courts. The fittings use 2,164 triangles with foliage, down from 2,228 before replacing the boxed bin trim with single faces. Paving uses the shared tile shader and a 496 × 38 colour map at full detail.
 
 The [reverse shot at 08:39–08:43](https://www.bilibili.com/video/BV1w4411K7jb/?t=519) also shows a cream hut with broad dark windows beside the pale gateposts. In the [east boundary model](../school-court-edge.js), the door faces the path and the windows turn the corner towards the courts. The 2.1 × 3.05 m hut, 6 m gate span, closed leaves and 62.4 m run of fencing are estimates fitted around the surveyed trees. Only the portion visible through the trees is established by the film.
 
