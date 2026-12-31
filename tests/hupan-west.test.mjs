@@ -152,3 +152,32 @@ test('the rear bow stays clear of the pool and each stair or sloped walk reaches
   }
   assert.ok(steps&&ramps);
 });
+
+test('both west lanterns meet their jambs and close around the flared panes',()=>{
+  for(const site of western){
+    const {boxes,layers}=build(site,hupanWest);
+    for(const side of [-1,1]){
+      const u=hupanWestDoor(site)+side*(site.width*.146-.127);
+      const x=site.facade+.136,y=site.base+1.945,z=site.z+u;
+      const arm=boxes.find(p=>near(p.u,u)&&near(p.h,.042)&&near(p.y,1.889));
+      assert.ok(arm&&arm.v-arm.d/2<site.depth/2&&site.x+arm.v+arm.d/2>x);
+      const edges=new Set();
+      for(const {P,I,ni,N} of [layers.metal,layers.white]){
+        let faces=0;
+        for(let i=0;i<ni;i+=3){
+          const k=I[i];
+          if(Math.abs(P[3*k]-x)>.103||Math.abs(P[3*k+2]-z)>.103||Math.abs(P[3*k+1]-y-.13)>.211)continue;
+          const [a,b,c]=[k,I[i+1],I[i+2]].map(j=>P.subarray(j*3,j*3+3));
+          const [l,m,n]=b.map((t,j)=>t-a[j]),[p,q,r]=c.map((t,j)=>t-a[j]);
+          assert.ok((m*r-n*q)*N[4*k]+(n*p-l*r)*N[4*k+1]+(l*q-m*p)*N[4*k+2]>0);
+          for(const [v,w] of [[a,b],[b,c],[c,a]]){
+            if(!edges.delete(w+'>'+v))edges.add(v+'>'+w);
+          }
+          faces++;
+        }
+        assert.equal(faces,8);
+      }
+      assert.equal(edges.size,0);
+    }
+  }
+});

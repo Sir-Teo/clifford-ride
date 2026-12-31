@@ -38,9 +38,25 @@ export function hupanWest(env,site){
     }
   }
   function lantern(u,y,v){
-    metal(u,y-.065,v,.187,.064,.19,charcoal);
-    flat(u,y,v,.135,.239,.146,'#ffefd2');
-    metal(u,y+.239,v,.214,.054,.206,charcoal);
+    // The street photo shows a pointed hood and a narrow wall arm
+    // above the blue plate. Match the opposite jamb by analogy.
+    const body=env.buf('metal',site.x,site.z),glass=env.buf('white',site.x,site.z);
+    const dark=env.lin(charcoal),light=env.lin('#ffefd2');
+    const p=(s,h,t)=>env.point(u+s,y+h,v+.062+t);
+    metal(u,y-.056,v-.005,.048,.042,.199,charcoal);
+    for(const [x,z] of [[1,0],[0,1],[-1,0],[0,-1]]){
+      const corner=(r,h,s)=>p((z+s*x)*r,h,(x-s*z)*r);
+      const l=corner(.066,0,-1),r=corner(.066,0,1);
+      const L=corner(.102,.202,-1),R=corner(.102,.202,1);
+      glass.quad(l,L,R,r,[.985*x,-.176,.985*z],[[0,0],[0,1],[1,1],[1,0]],light);
+      const cap=(a,b,h,ny)=>{
+        const n=Math.hypot(1,ny),i=body.nv;
+        for(const pt of [a,p(0,h,0),b])body.v(...pt,x/n,ny/n,z/n,0,0,...dark);
+        body.tri(i,i+1,i+2);
+      };
+      cap(r,l,-.08,-.066/.08);
+      cap(L,R,.337,.102/.135);
+    }
   }
 
   // Recess the entrance behind two jambs so the flush landing remains
