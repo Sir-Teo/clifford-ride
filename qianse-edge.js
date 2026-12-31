@@ -183,7 +183,7 @@ export function gardenWall(W){
 
 // The double lattice is open in the centre. Trim every diagonal to
 // the rails so none project into the footway.
-function latticeEntrance({ground,box,buf,solid,walls,cyl,beam,V}){
+function latticeEntrance({ground,box,buf,solid,walls,cyl,beam,V,lin}){
   const z=-162.9,x=eastKerb(z)+.71,base=ground(x,z)+.186;
   const brass='#a08347';
   for(const s of [-1,1]){
@@ -213,14 +213,27 @@ function latticeEntrance({ground,box,buf,solid,walls,cyl,beam,V}){
     pave.quad(...pts,[0,1,0],pts.map(([X,,Z])=>[.343*X,.343*Z]),
       j===0||j===7?[.79,.62,.55]:[1.35,1.08,.93]);
   }
-  // Raised planter and a continuous circular sitting edge around
-  // the mature tree centred at (112,-162.9).
-  // A second ring is visible behind the first from both sides of the zebra.
+  // See docs/qianse-tree-seats.md. The thin stone cap projects over
+  // a shaded drum. Share vertices around each band and leave the
+  // underside of the drum and the centre behind the planting open.
+  const stone=buf('plain',112,z);
   for(const u of [112,118.5]){
     const y=ground(u,z);
-    cyl('plain',u,y-.12,z,1.83,.53,'#857669',32);
-    cyl('plain',u,y+.41,z,1.945,.166,'#bdac98',32);
-    cyl('hedge',u,y+.577,z,1.394,.46,[.85,1,.71],24,1.26);
+    function band(r,h,R,H,ny,inner,outer=inner){
+      const a=lin(inner),b=lin(outer),start=stone.nv;
+      for(let i=0;i<32;i++){
+        const s=Math.sin(i*Math.PI/16),c=Math.cos(i*Math.PI/16);
+        const nx=ny?0:s,nz=ny?0:c,k=start+i*2,j=start+(i+1)%32*2;
+        stone.v(u+r*s,y+h,z+r*c,nx,ny,nz,r*s,r*c+h,...a);
+        stone.v(u+R*s,y+H,z+R*c,nx,ny,nz,R*s,R*c+H,...b);
+        stone.tri(k,j,j+1,k,j+1,k+1);
+      }
+    }
+    band(1.83,-.12,1.83,.493,0,'#998d7e','#695a49');
+    band(1.83,.493,1.945,.493,-1,'#594738');
+    band(1.945,.493,1.945,.576,0,'#967960','#cdbca4');
+    band(1.945,.576,1.34,.576,1,'#c9baa5','#928673');
+    cyl('hedge',u,y+.574,z,1.394,u===112?.114:.246,[.85,1,.71],16,1.26);
     const pt=a=>[u+1.925*Math.sin(a),z+1.925*Math.cos(a)];
     for(let i=0;i<20;i++)walls.push([...pt(i*Math.PI/10),...pt((i+1)*Math.PI/10)]);
   }
