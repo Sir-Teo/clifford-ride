@@ -7,7 +7,8 @@ import {ridePoint} from '../explore-position.js';
 import {roadIndex,rideable} from '../navigation.js';
 import {mapBike} from '../map-bike.js';
 import {pierHeight,pierTop} from '../lake-pier.js';
-import {lakeShadeFoot} from '../lake-north-trail.js';
+import {shades} from '../lake-north.js';
+import {tileShade,lakeShadeFoot} from '../lake-north-trail.js';
 import {sandCourt} from '../lake-south.js';
 
 const world=restoreMap(raw),{roads,mapRoads}=world;
@@ -47,4 +48,15 @@ test('both languages land on the named lake surface and preserve the jetty bookm
   assert.ok(pierHeight(...arrivals.get('Boat slips'))<pierTop);
   assert.equal(pierHeight(...arrivals.get('Boat jetty')),pierTop);
   assert.equal(places.search('游船码头')[0].start,'#lakepier');
+});
+
+test('tapping north shore roofs starts on the walk clear of the columns',()=>{
+  for(const [u,v] of shades){
+    const {x,z,r}=ridePoint(mapRoads,u,v);
+    assert.equal(r.title[0],'北岸观景台');
+    for(const [a,b] of shades)assert.ok(Math.hypot(x-a,z-b)>1.03);
+  }
+  const [u,v]=tileShade,{x,z,r}=ridePoint(mapRoads,u,v);
+  assert.equal(r.title[0],'北岸凉亭');
+  assert.ok(Math.hypot(x-u,z-v)<.01);
 });

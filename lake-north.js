@@ -113,7 +113,8 @@ function terrace({buf,ground,lin,items},floor){
   }
 }
 
-const shades=[[384.15,400.69],[390.8,399.9],[386.2,406.48]];
+export {east as northEntrance,west as northTerrace,path as northPath};
+export const shadeRadius=3.01,shades=[[384.15,400.69],[390.8,399.9],[386.2,406.48]];
 function pavilion({cyl,solid,buf,lin},floor){
   // May 2017. Three separate shallow metal discs, each carried by
   // one cream tiled drum flaring into a collar below a silver cone.
@@ -123,12 +124,22 @@ function pavilion({cyl,solid,buf,lin},floor){
     cyl('plain',x,y-.09,z,.63,.22,sand,16);
     cyl('white',x,y+.11,z,.565,2.36,ivory,16);
     cyl('plain',x,y+2.46,z,.56,.43,'#e5dac0',16,.84);
-    cyl('metal',x,eave-.13,z,3.01,.155,'#a0765f',32);
     cyl('metal',x,eave+.57,z,.43,.14,'#ad8465',16,.26);
     const stone=buf('plain',x,z),metal=buf('metal',x,z);
     const joint=lin('#b7aa91'),rib=lin('#edf2ee'),seam=lin('#7f6754');
     const skin=['#bacacb','#ced7d5','#bccacc','#d1d7d5'].map(lin);
     const point=(a,r,h)=>[x+r*Math.cos(a),eave+h,z+r*Math.sin(a)];
+    // The silver skin closes the roof. Share the copper rim vertices
+    // between sectors, with a separate flat, lighter underside.
+    const base=metal.nv,edge=lin('#a0765f'),soffit=lin('#cfb899');
+    for(let i=0;i<32;i++){
+      const a=i*tau/32,j=base+3*i,k=base+3*((i+1)%32);
+      for(const h of [-.13,.021])
+        metal.v(...point(a,shadeRadius,h),Math.cos(a),0,Math.sin(a),0,0,...edge);
+      metal.v(...point(a,shadeRadius,-.13),0,-1,0,0,0,...soffit);
+      metal.tri(j,j+1,k,k,j+1,k+1);
+      if(i>0&&i<31)metal.tri(base+2,j+2,k+2);
+    }
     // Keep the roof surfaces with the permanent geometry when trim fades.
     function panel(B,a,b,r,h,R,H,col){
       const i=B.nv,m=(a+b)/2,s=(h-H)/(R-r),n=1/Math.hypot(1,s);
@@ -138,7 +149,7 @@ function pavilion({cyl,solid,buf,lin},floor){
     }
     for(let i=0;i<32;i++){
       const a=i*tau/32,b=(i+1)*tau/32;
-      panel(metal,a,b,.32,.62,2.99,.021,skin[(i>>1)%4]);
+      panel(metal,a,b,.32,.62,shadeRadius,.021,skin[(i>>1)%4]);
       if(i%2)continue;
       panel(metal,a-.006,a+.006,.39,.628,2.99,.036,rib);
       const quad=(A,B,l,h)=>{

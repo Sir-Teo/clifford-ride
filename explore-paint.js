@@ -101,12 +101,12 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
   for(const {road,p} of gates.values())paths.push({...shape(p,false,'pairs'),road});
   paths.sort((a,b)=>b.road.c-a.road.c||a.road.len-b.road.len);
   const blocks=footprints.map(p=>shape(p));
-  const detailInk={shaft:'#9ac7c9',mat:'#873332',bank:'#c7d6ac',mushroom:'#cd5c55',parasol:'#b53f46',cycle:'#bc382a',busRoof:'#648b83',hipRoof:'#bf6c53',notice:'#405b56',slide:'#6398bc',stair:'#dfaa57',lantern:'#c75136',sand:'#efdcb6',court:'#ebe2d5',deck:'#e8cfab',sail:'#fffdf3',fold:'#eae6d6',mast:'#a29475',gate:'#425956',
+  const detailInk={shaft:'#9ac7c9',mat:'#873332',bank:'#c7d6ac',mushroom:'#cd5c55',parasol:'#b53f46',cycle:'#bc382a',busRoof:'#648b83',hipRoof:'#bf6c53',tileSun:'#e59873ce',tileShade:'#af523bcc',silver:'#9eb5b6cf',notice:'#405b56',slide:'#6398bc',stair:'#dfaa57',lantern:'#c75136',sand:'#efdcb6',court:'#ebe2d5',deck:'#e8cfab',sail:'#fffdf3',fold:'#eae6d6',mast:'#a29475',gate:'#425956',
     flowers:'#dc8a93',pool:'#93d4e1',roundel:'#f6ecd6',shelter:'#b7b79d',bench:'#b7b79d',pad:'#a5c3ae',tortoise:'#418e7b',rabbit:'#fffcef'};
   const plans=(D.sitePlans||[]).map(([kind,ring])=>{
     const bars=kind==='zebra'||kind==='yellowBars';
     const plan=shape(ring,!bars,bars?'pairs':kind);
-    if(kind==='mushroom'||kind==='parasol'||kind==='hipRoof'){
+    if(kind==='mushroom'||kind==='parasol'||kind==='hipRoof'||kind==='silver'){
       // Cache the highlighted roof faces or canopy pattern once.
       const trim=plan.trim=new Path2D(),x=(plan.l+plan.r)/2,z=(plan.t+plan.b)/2,r=plan.r-x;
       if(kind!=='mushroom'){
@@ -159,9 +159,9 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
         continue;
       }
       g.fillStyle=detailInk[kind];g.fill(path);
-      if(plan.trim&&s>=2){g.fillStyle=kind==='hipRoof'?'#e59873':'#fff5d9';g.fill(plan.trim)}
+      if(plan.trim&&s>=2){g.fillStyle=kind==='hipRoof'?'#e59873':kind==='silver'?'#e6efeb9c':'#fff5d9';g.fill(plan.trim)}
       if(kind==='fold'||kind==='mast')continue;
-      g.strokeStyle=above?'#576e6366':'#ac956e91';g.lineWidth=.8/s;g.stroke(path);
+      g.strokeStyle=kind==='silver'?'#a0765f':above?'#576e6366':'#ac956e91';g.lineWidth=.8/s;g.stroke(path);
     }
   }
   // Group the survey by column so a street-level redraw only visits

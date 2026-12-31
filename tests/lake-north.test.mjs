@@ -4,7 +4,9 @@ import {Vector3} from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {rideStart} from '../ride-starts.js';
-import {northShore,northFloor,northPaving} from '../lake-north.js';
+import {northShore,northFloor,northPaving,shadeRadius,shades} from '../lake-north.js';
+import {tileShade} from '../lake-north-trail.js';
+import map from '../data/map.json' with {type:'json'};
 import {seg} from '../navigation.js';
 import {trimPanel} from '../detail.js';
 
@@ -61,18 +63,63 @@ test('the three independent silver roofs survive distance trimming with clear pa
   }
   const {batches,pillars}=render(false,DistantMetal);
   const {P,nv}=batches.metal;
-  assert.equal(nv,3*48*4);
+  assert.equal(nv,3*(48*4+32*3));
+  assert.equal(batches.metal.ni/3,3*(48*2+32*2+30));
   for(const [u,v] of pillars){
     const y=floor(u,v)+2.93,inside=new Set(),outside=new Set();
     for(let i=0;i<nv*3;i+=3){
       const x=P[i]-u,z=P[i+2]-v,r=Math.hypot(x,z),h=P[i+1]-y;
       const sector=Math.round(Math.atan2(z,x)*16/Math.PI);
       if(r<.38&&h>.6)inside.add(sector);
-      if(r>2.98&&r<3&&h>.018)outside.add(sector);
+      if(Math.abs(r-shadeRadius)<.001&&Math.abs(h-.021)<.001)outside.add(sector);
     }
     assert.ok(inside.size>=32&&outside.size>=32);
     for(const [a,b] of pillars)if(a!==u)assert.ok(Math.hypot(a-u,b-v)>6.02);
     for(let i=0;i<32;i++)assert.ok(northPaving(u+2.87*Math.cos(i*Math.PI/16),v+2.87*Math.sin(i*Math.PI/16)));
+  }
+});
+
+test('each silver rim closes against the roof and the underside faces down',()=>{
+  const {batches:{metal:B}}=render(false);
+  for(const [j,[x,z]] of shades.entries()){
+    const base=j*(48*4+32*3),start=j*(48*2+32*2+30)*3;
+    const y=floor(x,z)+2.93;
+    let underside=0;
+    for(let i=start;i<start+94*3;i+=3){
+      const [a,b,c]=B.I.subarray(i,i+3);
+      assert.ok([a,b,c].every(k=>k>=base&&k<base+96));
+      if(B.N[a*4+1]!==-127)continue;
+      for(const k of [a,b,c])assert.ok(Math.abs(B.P[3*k+1]-y+.13)<.001);
+      const dx=k=>B.P[k*3]-B.P[a*3],dz=k=>B.P[k*3+2]-B.P[a*3+2];
+      assert.ok(dx(b)*dz(c)-dz(b)*dx(c)>0);
+      underside++;
+    }
+    assert.equal(underside,30);
+    for(let i=0;i<32;i++){
+      const k=3*(base+3*i+1);
+      assert.ok(Math.abs(Math.hypot(B.P[k]-x,B.P[k+2]-z)-shadeRadius)<.001);
+      assert.ok(Math.abs(B.P[k+1]-y-.021)<.001);
+      // A raised rib follows every even panel.
+      const skin=3*(base+96+4*(i+Math.ceil(i/2))+3);
+      assert.deepEqual(B.P.subarray(k,k+3),B.P.subarray(skin,skin+3));
+    }
+  }
+});
+
+test('the street map follows the three canopy rims and both pitches of the red shelter',()=>{
+  const plans=kind=>map.D.sitePlans.filter(([k])=>k===kind).map(([,p])=>p);
+  const rims=plans('silver');
+  assert.equal(rims.length,3);
+  for(const [i,[x,z]] of shades.entries()){
+    assert.ok(rims[i].every(([u,v])=>Math.abs(Math.hypot(u-x,v-z)-shadeRadius)<.008));
+    assert.ok(plans('mast').some(p=>W.inside(p,x,z)));
+    assert.ok(plans('court').some(p=>W.inside(p,x,z)));
+  }
+  const [x,z,a,b]=tileShade;
+  for(const [i,k] of ['tileSun','tileShade'].entries()){
+    const v=z+(i-1)*b;
+    const corners=[[x-a,v],[x+a,v],[x+a,v+b],[x-a,v+b]];
+    assert.deepEqual(plans(k),[corners.map(pair=>pair.map(n=>Math.round(n*100)/100))]);
   }
 });
 

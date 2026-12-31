@@ -42,6 +42,8 @@ import {sailMasts} from '../../lake-lighting.js';
 import {pierPoint,dockRows,dockHalfWidth,dockEnd,shortDock} from '../../lake-pier.js';
 import {reflectingRim,plazaPoint} from '../../lake-plaza.js';
 import {sandOutline} from '../../lake-south-links.js';
+import {northEntrance,northTerrace,northPath,shades,shadeRadius} from '../../lake-north.js';
+import {tileShade,northTrail} from '../../lake-north-trail.js';
 import {lakeLinks} from './lake-links.mjs';
 import {lakeRoute,westApproach} from '../../lake-walk.js';
 import {westParkPlan} from '../../west-park-plan.js';
@@ -94,8 +96,8 @@ function sitePlans(walks){
   function add(kind,points){
     details.push([kind,points.map(pair=>pair.map(n=>Math.round(n*100)/100))]);
   }
-  const oval=(x,z,w,d)=>Array.from({length:24},(_,i)=>
-    [x+w*Math.cos(Math.PI*i/12),z+d*Math.sin(Math.PI*i/12)]);
+  const oval=(x,z,w,d,n=24)=>Array.from({length:n},(_,i)=>
+    [x+w*Math.cos(2*Math.PI*i/n),z+d*Math.sin(2*Math.PI*i/n)]);
   const rect=(ink,x,z,w,d)=>add(ink,[[x-w,z-d],[x+w,z-d],[x+w,z+d],[x-w,z+d]]);
   if(world.D.luyiNine){
     // Use the actual screen openings. The Ninth Street axes in the
@@ -230,6 +232,18 @@ function sitePlans(walks){
     add('fold',[[x,z],...rim.slice(0,10)]);
     add('mast',oval(x,z,.43,.43));
   }
+  // The two clearings run across the slope. Their connecting walk
+  // uses the opposite axis. Keep the white route visible over the paving.
+  for(const rows of [northEntrance,northTerrace])
+    add('court',strip(rows,([z,l,r],s)=>[s<0?l:r,z]));
+  add('court',strip([...northTrail,...northPath.slice(1)],([x,l,r],s)=>[x,s<0?l:r]));
+  for(const [x,z] of shades){
+    add('silver',oval(x,z,shadeRadius,shadeRadius,16));
+    add('mast',oval(x,z,.43,.43,8));
+  }
+  const [sx,sz,sw,sd]=tileShade;
+  rect('tileSun',sx,sz-sd/2,sw,sd/2);
+  rect('tileShade',sx,sz+sd/2,sw,sd/2);
   add('pool',oval(268.5,398.3,8.92,8.92));
   add('pool',reflectingRim.map(([d,u])=>plazaPoint(d,u)));
   for(const row of dockRows)

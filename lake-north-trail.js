@@ -53,12 +53,13 @@ export function northLink({buf,lin,ground},floor){
   }
 }
 
+export const tileShade=[348.96,395.92,2.18,1.04];
 // Two round posts below a narrow terracotta gable. Modelled as open
 // furniture, with continuous paving between the posts and past the shade.
 export function trailShade({buf,lin,box,walls,beam,V},floor){
-  const x=348.96,z=395.92,y=floor(x,z)+2.29;
+  const [x,z,a,b]=tileShade,y=floor(x,z)+2.29;
   const cream='#efe6ce',terra='#b65839',sill='#b9aa8f';
-  const tile=buf('tile',x,z),gable=buf('plain',x,z),a=2.18,b=1.04,h=.74;
+  const tile=buf('tile',x,z),gable=buf('plain',x,z),h=.74;
   const point=(u,v,d=0)=>[x+u,y+d,z+v];
   for(const s of [-1,1]){
     const X=x+1.31*s,Y=floor(X,z);

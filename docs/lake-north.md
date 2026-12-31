@@ -45,3 +45,11 @@ The [junction view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_11&z=5&sid=09004800
 Compare the [left half of the direction board](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800121705021607237959B&from=PC) with its [right edge](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800121705021607237959B&from=PC). The [game view](../index.html#survey/408.15/375.1/180/1/42/1.7) approximates the landscape, pale vertical shape, white rows and ochre line above the arrow. The printed shapes and colours are estimates. The diagram on the adjacent timber plan now uses a single front panel. Together these changes save eight triangles in both graphics profiles.
 
 The [walk test](../tests/fuyin-lake-walk.cjs) crosses from the east pavement and reaches the rail before returning. The [map test](../tests/campus-map-start.test.mjs) follows the west pavement from the garage crossing to the same rail in both directions.
+
+## Finding the shelters from the map
+
+The [three silver roofs](../index.html#explore/384/402/12) and the [red gable](../index.html#explore/349/396/12) use the same centres and dimensions as the 3D shelters. The paving outlines follow the modelled terrace edges and connecting walk. The roof fills let the route show through. Tapping a silver roof selects the overlook walk clear of its column. The red roof leads to the gap between the two supports.
+
+The 2017 views above show reflective panels over a narrow warm rim. The [view farther west](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021607147909B&from=PC) shows the red tiled shelter. Roof sizes, underside colour and the exact paving edges under trees are estimates. The light sectors on the map indicate reflections, not a count of panels. The images do not establish a continuous upper path through the trees, so the map keeps the existing trail alignment.
+
+The silver panels meet the rim directly. Sharing the edge vertices and removing the covered cap saves 34 triangles per roof in both detail levels. The map reuses the existing cached canopy drawing and adds no image files.
