@@ -45,16 +45,19 @@ test('the four table centres, both wheel tracks and the open centre are free of 
 });
 
 function build(){
-  const lines=[],posts=[],labels=[],boxes=[],materials=new Map();
+  const rail=[],stops=new W.Buf(),lines=[],posts=[],labels=[],boxes=[],materials=new Map();
   const site={roads,ground,lin:W.lin,V:(...p)=>new T.Vector3(...p),at:(...p)=>p,
-    put:(m,g,p)=>boxes.push(p),beam(){},ball(){},cyl:(m,...p)=>boxes.push(p),box:(m,...p)=>boxes.push(p),
+    put:(m,g,p)=>boxes.push(p),beam(m,a,b,w,h,c){
+      if(a.z===93.68)rail.push({a,b,c});
+    },ball(){},cyl:(m,...p)=>boxes.push(p),box:(m,...p)=>boxes.push(p),
     solid:(...p)=>posts.push(p),sign:(...p)=>labels.push(p),buf(m,x,z){
       if(m==='plain'&&x===251&&z===93)return {quad(...p){lines.push(p.slice(0,4))}};
+      if(m==='plain'&&x>245)return stops;
       if(!materials.has(m))materials.set(m,new W.Buf());
       return materials.get(m);
     }};
   assert.ok(collegeCorner(site));
-  return {lines,posts,labels,boxes};
+  return {lines,posts,labels,boxes,rail,stops};
 }
 test('the gate, sign brackets and edge posts preserve the side drive and both walking approaches',()=>{
   const {posts,labels,boxes}=build();
@@ -103,5 +106,21 @@ test('yellow hatching remains above the sloping road and short of the zebra and 
     assert.ok(x>250.1&&x<256.92&&inside(x,z));
     ray.origin.set(x,y,z);
     assert.ok(faces.some(t=>ray.intersectTriangle(...t,false,q)&&y-q.y<.034));
+  }
+});
+
+test('the short rail enters the yellow caps and leaves the zebra clear',()=>{
+  const {rail,stops,posts}=build();
+  assert.equal(stops.ni,8*17*6); // four bands and one top per stop
+  assert.equal(rail.length,7);
+  for(const [i,{a,b,c}] of rail.entries()){
+    assert.equal(c,i%2?'#272929':'#efb527');
+    if(i)assert.ok(a.distanceTo(rail[i-1].b)<1e-8);
+    assert.ok(a.x>250.53&&b.x>a.x);
+  }
+  for(const {x,y,z} of [rail[0].a,rail.at(-1).b]){
+    const [u,v]=posts.find(([u,v])=>Math.hypot(x-u,z-v)<.1);
+    const h=y-ground(u,v)-.15;
+    assert.ok(h>.392&&h<.516);
   }
 });

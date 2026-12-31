@@ -22,3 +22,11 @@ The panorama stations and local map coordinates disagree by a few metres. Projec
 Table centres fit the existing straight mesh cells. Two generated cars move along the same kerbs to leave the crossing and north table clear. Object sizes, pad and hedge outlines, pole spacing and exact parking positions are estimates. The adjoining buildings and survey alignments are unchanged.
 
 [Focused tests](../tests/college-road.test.mjs) cover both wheel tracks at every table, pedestrian approaches, object clearance and paint heights on the road triangles. The local ride diagnostic sampled both directions on each of the three arms of the road network at offsets of −0.69, 0 and +0.69 m in both modes. All 36 local passes completed on the first attempt. In the longer whole-road check, 192 uses the existing guided retry at the school island near z−523, over 600 m from the rebuilt junction.
+
+## South kerb rail
+
+[Stand beside the hatching](../index.html#survey/249/91/120/-12/64/1.7). Look down on the south side in both May 2017 views above. The reverse view shows the straight black bases, yellow shoulders and narrower square tops between the crossing and speed table. The tube enters high on the stops, with yellow at both ends. Seven equal paint lengths and a 42.5 cm tube centre above the road are estimates. The stop centres and crossing gap stay fixed.
+
+The [Lüyi flight at 02:31–02:34](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=151) and [公众号 Open Day plan](https://q4.itc.cn/images01/20250304/41814bdaf0394439bb3c6cb609a79ae2.jpeg) establish the school frontage farther north. Neither resolves this residential kerb. The [division and event references](wechat-sources.md#division-and-event-searches) and searches for primary Open Day and International parent meetings gave no closer view.
+
+Eight stops now use 34 triangles each, with one exposed top and no internal caps. Including the seven rail sections, the total falls from 572 to 356 triangles. The module grows by about 190 gzip bytes and uses the existing materials. Desktop Chromium and mobile WebKit both walked the zebra at x248.5 from z89.1 to 95.1, back to 82.9 and home with no lateral drift.

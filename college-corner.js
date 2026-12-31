@@ -20,12 +20,23 @@ export function collegeVerge(t){
   if(t.x===231.1&&t.z===96.6){t.x=229.85;t.z=98.76;t.s=.8}
 }
 
-function drum({ground,cyl,solid},x,z){
-  const y=grade(ground,x,z);
-  for(const [h,r,H,R,c] of [[-.04,.254,.172,.219,black],[.132,.219,.101,.201,gold],
-    [.233,.201,.159,.211,black],[.392,.211,.124,.211,gold]])
-    cyl('plain',x,y+h,z,r,H,c,4,R);
-  solid(x,z,.357,.357,pi/4);
+// The yellow shoulder steps in from a square foot. Share each ring
+// between bands so the only horizontal face is the exposed top.
+function drum({ground,buf,lin,solid,V},x,z){
+  const y=grade(ground,x,z),B=buf('plain',x,z);
+  const ring=(r,h)=>[[x-r,y+h,z+r],[x+r,y+h,z+r],[x+r,y+h,z-r],[x-r,y+h,z-r]];
+  let a=ring(.178,-.04);
+  for(const [r,h,c] of [[.178,.132,black],[.141,.233,gold],[.141,.392,black],[.141,.516,gold]]){
+    const b=ring(r,h),paint=lin(c);
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4,o=V(...a[i]);
+      const n=V(...a[j]).sub(o).cross(V(...b[i]).sub(o)).normalize();
+      B.quad(a[i],a[j],b[j],b[i],n.toArray(),uv,paint);
+    }
+    a=b;
+  }
+  B.quad(...a,up,uv,lin(gold));
+  solid(x,z,.356,.356);
 }
 
 function verge(W){
@@ -48,10 +59,10 @@ function verge(W){
   drum(W,245.96,93.72);
   drum(W,251.52,93.72);
   // Low black and yellow rail between the end stops, broken at the zebra.
-  const z=93.68,h=x=>grade(ground,x,z)+.318;
-  for(let i=0;i<5;i++){
-    const x=251.57+i*.98;
-    W.beam('metal',W.V(x,h(x),z),W.V(x+.98,h(x+.98),z),.052,.052,i%2?gold:black);
+  const z=93.68,h=x=>grade(ground,x,z)+.425;
+  for(let i=0;i<7;i++){
+    const x=251.57+i*.7;
+    W.beam('metal',W.V(x,h(x),z),W.V(x+.7,h(x+.7),z),.052,.052,i%2?black:gold);
   }
   // The west-facing dome projects from the white post on the SE corner.
   const x=245.43,Z=95.54,y=ground(x,Z);
