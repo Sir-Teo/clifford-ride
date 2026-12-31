@@ -349,11 +349,15 @@ function poolEquipment(W,y){
       const a=j%2?1:-1;
       W.box('metal',x,y+3.44+j*.403,z+.142*a,.034,.032,.31,'#7c8283');
     }
-    for(const h of [11.92,13.64]){
-      W.box('metal',x,y+h,z,.128,.126,3.12,steel);
+    // Three narrow arms in the elevated school view. Keep the flush
+    // lenses and their backing bars together even beyond detail range.
+    const lamp=W.buf(W.mats?.schoolFlood?'schoolFlood':'metal',x,z);
+    for(const h of [11.36,12.91,14.46]){
+      W.box('plain',x,y+h-.095,z,.16,.19,2.82,silk,0,0,Math.atan2(.6,.8));
       for(const s of [-1,1]){
-        W.box('metal',x-.11,y+h+.116,z+s*1.4,.41,.215,.34,'#707878',0,0,.67);
-        W.box(W.mats?.schoolFlood?'schoolFlood':'metal',x-.282,y+h-.018,z+s*1.4,.029,.188,.315,'#e8e7da',0,0,.67);
+        const p=(t,u)=>[x-.068-.6*t,y+h-.051+.8*t,z+s*1.17+u];
+        lamp.quad(p(-.08,-.19),p(-.08,.19),p(.08,.19),p(.08,-.19),
+          [-.8,-.6,0],[[0,0],[1,0],[1,1],[0,1]],W.lin('#e8e7da'));
       }
     }
   }

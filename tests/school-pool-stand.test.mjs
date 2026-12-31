@@ -6,18 +6,20 @@ import {academyLift} from '../academy-site.js';
 import {campusStart,nearestStop} from '../campus-guide.js';
 import {lin} from '../mesh-buffer.js';
 
-const walls=[],boxes=[],blocks=[],steps=[],risers=[],shades=[],grilles=[];
+const walls=[],boxes=[],blocks=[],steps=[],risers=[],shades=[],grilles=[],arms=[],lenses=[];
 let triangles=0;
 makeSchoolPool({
-  walls,lin,ground:()=>-.125,patch(){},waterMat:{normalMap:{}},mats:{},tx:c=>c,
+  walls,lin,ground:()=>-.125,patch(){},waterMat:{normalMap:{}},mats:{schoolFlood:{}},tx:c=>c,
   cv:(w,h)=>[{width:w,height:h},{fillText(){},fillRect(){}}],
-  box(m,x,y,z,w,h,d){
+  box(m,x,y,z,w,h,d,color,ry,rx,rz){
+    if(x===374.46&&d>1)arms.push({x,y:y+h/2,z,w,h,d,rz});
     if(x<374.6)return;
     boxes.push({x,y,z,w,h,d});triangles+=12;
   },
   solid(...rect){blocks.push(rect)},
   cyl(m,x,y,z,r,h,c,n){if(x>374.6)triangles+=4*n},
   buf:m=>({quad(a,b,c,d,n,uv,color,seed,shade){
+    if(m==='schoolFlood')lenses.push({corners:[a,b,c,d],n});
     if(a[0]>374.6)triangles+=2;
     if(m==='metal'&&Math.abs(a[0]-back+.21)<.01&&a[1]>seatRows*seatRise)
       grilles.push([a,b,c,d]);
@@ -155,5 +157,27 @@ test('all four rear grilles meet their rails or jambs without narrowing the land
       }
     }
     assert.ok(clear(385.15,mid)&&!clear(back-.2,mid));
+  }
+});
+
+test('both pool masts carry three crossbars with paired lenses aimed down over the water',()=>{
+  assert.equal(lenses.length,12);
+  assert.equal(arms.length,6);
+  for(const z of [-257.63,-215.43]){
+    const bars=arms.filter(b=>b.z===z);
+    assert.equal(bars.length,3);
+    assert.ok(bars[2].y-bars[0].y>3);
+    for(const bar of bars)for(const side of [-1,1]){
+      const matches=lenses.filter(({corners:[[x,y,u]]})=>
+        Math.abs(y-bar.y)<.25&&Math.abs(u-z)<bar.d/2&&(u-z)*side>0);
+      assert.equal(matches.length,1);
+      const [{corners,n}]=matches;
+      const c=Math.cos(bar.rz),s=Math.sin(bar.rz);
+      near(n[0],-c);near(n[1],-s);
+      for(const [x,y,u] of corners){
+        near((bar.x-x)*c+(bar.y-y)*s,bar.w/2+.005);
+        assert.ok(Math.abs((y-bar.y)*c-(x-bar.x)*s)<bar.h/2&&Math.abs(u-z)<bar.d/2);
+      }
+    }
   }
 });
