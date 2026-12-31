@@ -37,6 +37,22 @@ for(const compact of [true,false])test('Science Lab passage, medals and exit bea
         .intersectObjects(opaque,false)[0];
       assert.ok(Math.abs(hit.point.z-z)<.0001&&hit.object.material.isMeshBasicMaterial);
     }
+    // Sight straight at the model house above its blue platform.
+    // The arch narrows toward the crown, exposing the blocks on both sides.
+    const house=(x,y)=>new Raycaster(new Vector3(-1.242+x,y,-5.4),new Vector3(0,0,-1),0,.4)
+      .intersectObjects(meshes,false)[0]?.point.z;
+    for(const s of [-1,1]){
+      assert.ok(Math.abs(house(s*.06,1.4)+5.683)<.0001);
+      assert.ok(Math.abs(house(s*.02,1.52)+5.683)<.0001);
+      assert.ok(Math.abs(house(s*.057,1.52)+5.6855)<.0001);
+    }
+    // Clear the open leaf before turning towards the model at the back.
+    const walker={x:-1.83,z:2};
+    for(const [x,z] of [[-1.83,-1.5],[-1.31,-1.5],[-1.31,-5.03],[-1.31,-1.5],[-1.83,-1.5],[-1.83,2]]){
+      const n=Math.ceil(Math.hypot(x-walker.x,z-walker.z)/.07);
+      for(let k=n;k>0;k--)floor.move(walker,(x-walker.x)/k,(z-walker.z)/k);
+      assert.ok(Math.hypot(x-walker.x,z-walker.z)<.001);
+    }
     // The two trailing camera offsets must clear the glass doors and
     // their pull handles in either direction as well as the outer jambs.
     for(let z=-1.9;z<6.77;z+=.02){
@@ -71,6 +87,6 @@ for(const compact of [true,false])test('Science Lab passage, medals and exit bea
     }
     assert.equal(medals,26*4);
     assert.ok(meshes.length<=14&&pixels<=(compact?2179840:2671360));
-    assert.ok(triangles<=(compact?27050:27770));
+    assert.ok(triangles<=(compact?26725:27445));
   }finally{room.dispose()}
 });

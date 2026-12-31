@@ -5,7 +5,7 @@ const honey='#eeba64',red='#a4262c',leaf='#518545';
 export function scienceWorkshop(W){
   const b=(...args)=>W.box('plain',...args);
   const m=(...args)=>W.box('metal',...args);
-  const bar=(x,y,z,X,Y,Z,t,c)=>W.beam('plain',W.V(x,y,z),W.V(X,Y,Z),t,t,c);
+  const bar=(x,y,z,X,Y,Z,t,c,open)=>W.beam('plain',W.V(x,y,z),W.V(X,Y,Z),t,t,c,open);
   const disc=(x,y,z,r,h,c,n=16,r1=r)=>W.cyl('plain',x,y,z,r,h,c,n,r1);
   // The small props sit below the spacing of the room's light samples.
   // Share a single soft contact spot across all the work surfaces.
@@ -115,8 +115,16 @@ export function scienceWorkshop(W){
         ['#dba052','#eab468','#f0c875'][(i+s+2)%3]);
     }
   }
-  b(u,1.371,v+.213,.136,.108,.008,ink);
-  for(let j=0;j<9;j++)b(u,1.478+j*.007,v+.213,.136*Math.sqrt(1-(j/9)**2),.008,.008,ink);
+  // The dark opening has straight jambs and a semicircular head.
+  // Fan the outline from the lower left, just clear of the block faces.
+  const arch=W.buf('plain'),col=W.lin(ink);
+  const point=(x,y)=>arch.v(u+x,y,v+.214,0,0,1,0,0,...col);
+  const sill=point(-.068,1.371);
+  let last=point(.068,1.371);
+  for(let j=0;j<=12;j++){
+    const t=j*pi/12,next=point(.068*Math.cos(t),1.466+.068*Math.sin(t));
+    arch.tri(sill,last,next);last=next;
+  }
   disc(u,1.668,v,.373,.132,'#74716a',8,.066);
   disc(u,1.8,v,.067,.017,ink,8);
   bar(u,1.811,v,u-.046,2.039,v,.011,wood);
@@ -140,9 +148,9 @@ export function scienceWorkshop(W){
     const a=j*pi/9,b=a+pi/9;
     for(const s of [-1,1]){
       bar(...guard(a,.037,s*.068),...guard(a,.189,s*.023),.003,ink);
-      bar(...guard(a,.189,s*.023),...guard(b,.189,s*.023),.005,ink);
+      bar(...guard(a,.189,s*.023),...guard(b,.189,s*.023),.005,ink,true);
     }
-    bar(...guard(a,.189,.023),...guard(a,.189,-.023),.003,ink);
+    bar(...guard(a,.189,.023),...guard(a,.189,-.023),.003,ink,true);
   }
   // Green work mat with two long tools. The nearest model and many
   // loose components are visible in the close-up of the student bench.
