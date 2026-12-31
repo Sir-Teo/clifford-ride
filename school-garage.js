@@ -345,22 +345,23 @@ export function schoolCanopy({ground,box,walls}){
     steel(mid,.075,z,w-.64,.46,.183,cream);
     steel(mid,.535,z,w-.64,.06,.392,aluminium);
   }
-  // Warm ceiling panels and square gridded luminaires above the approaches.
+  // Continuous bays with five transverse joints. The darker centre
+  // joint is visible across the booth approach in the 2017 panorama.
   steel(mid,.642,z0,w-.16,.092,d-.16,joint);
-  const pitch=(w-.24)/20;
+  const pitch=(w-.24)/20,row=(d-.24)/6;
   for(let i=0;i<20;i++){
     const x=west+.12+pitch*(i+.5);
-    for(let j=0;j<6;j++){
-      const z=north+.12+(j+.5)*(d-.24)/6;
-      steel(x,.595,z,pitch-.018,.047,(d-.24)/6-.017,i%3?cream:'#e5e2d8');
-      if((i===4||i===8||i===12||i===16)&&(j===1||j===4)){
-        steel(x,.539,z,.621,.056,.621,joint);
-        box('white',x,soffit+.538,z,.57,.014,.57,'#fffbe3');
-        for(let k=-2;k<=2;k++){
-          steel(x+.096*k,.522,z,.013,.018,.57,joint);
-          steel(x,.521,z+.096*k,.57,.018,.013,joint);
-        }
-      }
+    steel(x,.595,z0,pitch-.014,.047,d-.24,i%3?cream:'#e5e2d8');
+  }
+  for(let j=-2;j<=2;j++)steel(mid,.59,z0+j*row,w-.24,.006,j?.012:.023,joint);
+  // Three broad reflector rows behind finer transverse louvres.
+  for(const i of [4,8,12,16]){
+    const x=west+.12+pitch*(i+.5);
+    for(const z of [z0-1.5*row,z0+1.5*row]){
+      steel(x,.539,z,.621,.056,.621,joint);
+      box('white',x,soffit+.537,z,.57,.014,.57,'#fffbe3');
+      for(let k=-3;k<=3;k++)steel(x+.07125*k,.522,z,.009,.018,.57,joint);
+      for(const s of [-1,1])steel(x,.518,z+.095*s,.57,.022,.026,joint);
     }
   }
   // Low two-way fall with raised seams, fascia and a folded drip edge.

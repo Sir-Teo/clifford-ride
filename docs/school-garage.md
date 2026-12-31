@@ -26,6 +26,14 @@ The [southbound approach](https://map.baidu.com/@12616811.2,2611933.44,19z#panoi
 
 [The model](../school-garage.js) spans about 21.5 by 6.3 m. Its narrow central island separates the southbound and northbound lanes. The arms stay raised so bikes can pass. The clearance, island width, materials and colours are estimates. The ride keeps both pavements open, with the first pair of supports just inside the boundary on the street side of the fence. [The tests](../tests/school-canopy.test.mjs) sweep the bike and bus paths under the roof and check map starts near the island.
 
+### Ceiling above the southbound lane
+
+[Look up beside the booth](../index.html#survey/237.68/-524.73/158/40/75/1.7). In the [2022 flyover at 01:15](https://www.bilibili.com/video/BV1nP4y1F7Xw/?t=75), follow the pale roof and red panel through 01:16 and 01:18 beside the scoreboard and track. The [公众号 · 祈福新邨 Open Day map](https://q4.itc.cn/images01/20250304/41814bdaf0394439bb3c6cb609a79ae2.jpeg) places Gate 5 beside the sports building farther south. Its gate photos describe a different entrance.
+
+The adjacent [left](https://mapsv0.bdimg.com/?qt=pdata&pos=2_12&z=5&sid=09004800011705030929446799B&from=PC) and [right](https://mapsv0.bdimg.com/?qt=pdata&pos=2_13&z=5&sid=09004800011705030929446799B&from=PC) tiles in the May 2017 panorama show a heavier centre joint and fine louvres across broader rows of reflectors. A [second light](https://mapsv0.bdimg.com/?qt=pdata&pos=3_14&z=5&sid=09004800011705030929446799B&from=PC) repeats the pattern. The three rows, eight divisions, panel spacing and joint widths are estimates.
+
+Twenty continuous bays and five transverse joints replace 120 ceiling panels. Including the revised grilles, both browsers drew 1,236 fewer triangles. Draw calls stayed at 180 in touch WebKit and 368 in desktop Chromium. The module grew by 77 bytes gzip. The walker covered 40.7 m through both lanes around the island in each browser with no WebGL errors.
+
 ### The southbound ticket window
 
 Approach the gate on [学院路](https://teozeng.dev/clifford-ride/#xueyuan) with the garage on your left. The [28 December 2022 view towards 十八街](https://map.baidu.com/@12616786.34,2611934.24,19z#panoid=09004800122212280820449686P&panotype=street&heading=178&pitch=-4&l=19&tn=B_NORMAL_MAP) shows a straight white arrow, raised white roof frames with sloping members and lettering on the red banner. [One position closer to the island](https://map.baidu.com/@12616789.74,2611930.48,19z#panoid=09004800122212280820464996P&panotype=street&heading=169&pitch=-1&l=19&tn=B_NORMAL_MAP), a narrow evergreen rises behind the black and yellow kerb. [Turning towards the exit](https://map.baidu.com/@12616789.74,2611930.48,19z#panoid=09004800122212280820464996P&panotype=street&heading=65&pitch=0&l=19&tn=B_NORMAL_MAP) reveals paired circular red signs above the railing.

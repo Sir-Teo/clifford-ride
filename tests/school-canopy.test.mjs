@@ -48,6 +48,23 @@ test('the open roof covers the aerial outline with clear height above both lanes
   assert.ok(checked>20);
 });
 
+test('continuous soffit bays span six courses and the louvres fit inside each reflector',()=>{
+  const near=(a,b)=>Math.abs(a-b)<1e-6;
+  const bays=parts.filter(p=>near(p.s-p.n,6.06)&&near(p.t-p.b,.047));
+  const joints=parts.filter(p=>near(p.r-p.l,21.26)&&near(p.t-p.b,.006));
+  assert.equal(bays.length,20);
+  assert.equal(joints.length,5);
+  assert.ok(joints.every(p=>p.n>bays[0].n&&p.s<bays[0].s&&p.b<bays[0].b&&p.t>bays[0].b));
+  const lights=parts.filter(p=>near(p.r-p.l,.621)&&near(p.s-p.n,.621));
+  assert.equal(lights.length,8);
+  for(const q of lights){
+    const bars=parts.filter(p=>p.l>q.l&&p.r<q.r&&p.n>q.n&&p.s<q.s&&p.b<q.b&&p.t>q.b-.003);
+    assert.equal(bars.filter(p=>near(p.r-p.l,.009)).length,7);
+    assert.equal(bars.filter(p=>near(p.s-p.n,.026)).length,2);
+    assert.ok(!joints.some(p=>p.n<q.s&&p.s>q.n));
+  }
+});
+
 test('support collisions stay outside footways, parking, villa fence and garage openings',()=>{
   const posts=parts.filter(p=>p.b<W.ground(p.x,p.z)&&p.r-p.l>.77&&p.r-p.l<.79);
   assert.equal(posts.length,4);
