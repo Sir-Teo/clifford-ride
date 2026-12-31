@@ -1,3 +1,4 @@
+import {atriumStops,lobby} from './campus-map-start.js';
 import {groundRooms} from './international-ground.js';
 import {streetStops} from './campus-street.js';
 import {avenueStops} from './luyi-crossings.js';
@@ -235,12 +236,12 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
       add({en,zh,x,z,start,photo,type:'view',pr:5,alias:photo+' '+area+' '+areaZh});
   }
   const cameras=new Map(all.filter(p=>p.type==='photo'||p.type==='view').map(p=>[p.photo,p]));
-  // Search-only destinations share the existing campus pin. They must not
-  // add room coordinates, street labels or ride starts to the survey.
+  // Only a room with a mapped ground entrance can leave the school pin.
   const school=all.find(p=>p.start==='#walkschool'&&p.zh==='祈福英语实验学校');
   if(school)for(const [id,en,zh,aliases] of schoolDirectory){
     const alias=aliases.split(' ').map(word=>(/[a-z]/i.test(word)?'Clifford School ':'祈福英校')+word).join(' ');
-    add({type:'room',x:school.x,z:school.z,en:'Clifford School · '+en,zh:'祈福英校 · '+zh,
+    const look=id==='well'?lobby:undefined;
+    add({type:'room',x:look?.x??school.x,z:look?.z??school.z,look,en:'Clifford School · '+en,zh:'祈福英校 · '+zh,
       tour:'#school/'+id,alias:'#school/'+id+' 祈福英语实验学校'+zh+' '+aliases+' '+alias});
   }
   // Search-only outdoor walks use the existing directory. Do not add
@@ -253,7 +254,7 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
     const start='#xueyuan/'+id;
     add({type:'ground',x,z,en,zh,start,alias:start+' Xueyuan Road '+en+' College Road '+en+' 学院路'+zh});
   }
-  if(school)for(const look of groundRooms){
+  if(school)for(const look of [...groundRooms,...atriumStops]){
     const {en,zh,x,z,start}=look;
     add({type:'ground',x,z,en,zh,start,look,alias:start+' Clifford School '+en+' 国际楼'+zh});
   }

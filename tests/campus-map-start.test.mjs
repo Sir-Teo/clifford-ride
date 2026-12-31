@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {streetStops} from '../campus-street.js';
 import {campusStops,groundStart} from '../campus-grounds.js';
-import {campusMapStart} from '../campus-map-start.js';
+import {campusMapStart,lobby,atriumStops} from '../campus-map-start.js';
 import {catalogue} from '../explore-places.js';
 import {restoreMap} from '../map-snapshot.js';
 import data from '../data/map.json' with {type:'json'};
@@ -201,5 +201,22 @@ test('the Open Day gallery shares its four classroom aisles and doors with the s
     const path=data.walks.find(r=>r.campus===id);
     assert.deepEqual(path.p,[[door,-329.26],[door,z],[x,z]]);
   }
-  assert.equal(campusMapStart(304.5,-338).id,'international');
+  assert.equal(campusMapStart(304.5,-338).id,'hedges');
+});
+
+test('atrium searches and taps start on a walkable gallery beside the hedges',async()=>{
+  const {mapBike}=await import('../map-bike.js');
+  const {roadIndex}=await import('../navigation.js');
+  const world=restoreMap(data),places=catalogue(world,data.pins);
+  const {nearRoad}=roadIndex(world.mapRoads);
+  assert.equal(campusMapStart(304.5,-347.21).id,'hedges');
+  for(const stop of [lobby,...atriumStops]){
+    const {x,z,h,en,zh}=stop;
+    assert.equal(campusMapStart(x,z),stop);
+    for(const query of [stop.start,'Clifford School '+en,zh]){
+      assert.equal(places.search(query)[0]?.look,stop,query);
+    }
+    const walker=mapBike(world,nearRoad,stop);
+    assert.deepEqual([walker.x,walker.z,walker.h],[x,z,h]);
+  }
 });

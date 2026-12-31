@@ -43,6 +43,19 @@ export function campusWalks(){
   link('international',doors[0],doors[1],[304.5,hall],doors[2],doors[3],[333.43,hall],
     [333.43,-339.35],[336.96,-339.35]);
   for(const r of groundRooms)link(r.id,[r.door,hall],[r.door,r.z],[r.x,r.z]);
+  // Two narrow passages around the display, both tested 20 cm off axis.
+  // Stop at the waiting line on the east side of the lift triggers.
+  const well=(...p)=>{link('well',...p).w=.4};
+  const aisle=-342.67;
+  well([304.5,hall],[304.5,-331.68],[304.5,-331.75]);
+  well([301.5,-331.75],[304.5,-331.75],[307.5,-331.75]);
+  for(const x of [301.5,307.5])well([x,-331.75],[x,-338.7],[x,aisle]);
+  well([301.5,-338.7],[304.5,-338.7],[307.5,-338.7]);
+  well([304.5,-338.7],[304.5,aisle]);
+  well([290.3,-342.21],[290.3,aisle],[290.3,-343.79]);
+  well([290.3,aisle],[292.92,aisle],[301.5,aisle],[304.5,aisle],[307.5,aisle],[315.84,aisle],[318.85,aisle]);
+  well([292.92,aisle],[292.92,-349.12]);
+  well([315.84,aisle],[315.84,-348.85],[318.85,-348.85],[318.85,aisle]);
   link('sports',[254.67,-307.75],[254.67,-373.95],'sports');
   link('coaches',[265,-307.75],[265,-282],'coaches',[262,-276],[262,-225.1]);
   link('west',[262,-225.1],'west',[265,-209.4],[265,-179.15],[270.3,-174.9],[275.4,-169.6]);

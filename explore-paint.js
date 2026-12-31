@@ -1,3 +1,4 @@
+import {drawAtrium} from './international-atrium.js';
 import {groundRooms} from './international-ground.js';
 import {drawDormWalk} from './dorm-map.js';
 import {westYards} from './academy-west-plan.js';
@@ -18,6 +19,7 @@ function drawGroundFloor(g,s){
   g.fillRect(303.49,-327,2.02,2.18);
   g.fillRect(332.33,-340.62,2.27,12.62);
   g.fillRect(334.6,-340.5,3.25,2.3);
+  drawAtrium(g);
   g.fillStyle='#ac8857';
   for(let i=0;i<8;i++)g.fillRect(332.44,-337.47+i*.59,2.04,.13);
   g.textAlign='center';g.textBaseline='middle';g.font='600 '+Math.min(3.6,12/s)+'px sans-serif';

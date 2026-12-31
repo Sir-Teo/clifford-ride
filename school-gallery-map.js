@@ -1,6 +1,7 @@
 // Same coordinates as the collision plan, including the step opening and
 // all room-specific depths. Keep the door numbers upright while turning.
 import {frontX,frontZ,classX,width,depth,doorZ,hallEnd,westEnd,floors,lastFloor,steps,studioDoors} from './international-plan.js';
+import {drawAtrium} from './international-atrium.js';
 import {toGallery} from './international-axis.js';
 import {drawTrail} from './school-trail-map.js';
 
@@ -15,6 +16,9 @@ export function galleryMap(g,player,i,guide){
   g.beginPath();g.arc(132,132,132,0,Math.PI*2);g.clip();
   g.fillStyle='#233a35';g.fillRect(0,0,264,264);
   g.translate(132,150);g.rotate(-player.h);g.scale(scale,scale);
+  if(!i&&player.z< -315){
+    g.save();g.translate(-player.x,-player.z);drawAtrium(g);g.restore();
+  }
   // Only the floor plan uses gallery coordinates. The trail comes from
   // the outdoor map and crosses the threshold in campus coordinates.
   g.save();g.rotate(-Math.PI/2);g.translate(-x,-z);
@@ -27,7 +31,6 @@ export function galleryMap(g,player,i,guide){
     rect(frontX+5.72,frontZ+27.94,4.75,2.04,gold);
     for(let n=1;n<8;n++)rect(frontX+5.72+n*4.75/8,frontZ+27.94,.12,2.04,wall);
     rect(frontX+11.2,frontZ+30.1,2.3,3.25,entry);
-    rect(classX,frontZ-4.3,9.8,8.6,floor);
   }else if(i===lastFloor){
     rect(classX,frontZ-14.45,9.9,2.46,floor);
     rect(frontX+2.8,frontZ-28.95,8,14.15,'#9bcbb9');
@@ -76,9 +79,7 @@ export function galleryMap(g,player,i,guide){
     g.fill();g.stroke();g.restore();
   }
   g.restore();
-  if(guide){
-    g.translate(-player.x,-player.z);
-    drawTrail(g,player,guide,scale);
-  }
+  g.translate(-player.x,-player.z);
+  if(guide)drawTrail(g,player,guide,scale);
   g.restore();
 }

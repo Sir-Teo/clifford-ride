@@ -172,7 +172,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
   function choose(p){
     closeSearch();search.value='';
     selected=p;
-    const zoom=p.type==='ground'||p.type==='building'||p.type==='photo'||p.type==='view'?5:p.type==='zone'?1.3:p.type==='street'?2.7:1.7;
+    const zoom=(p.tour&&p.look)||p.type==='ground'||p.type==='building'||p.type==='photo'||p.type==='view'?5:p.type==='zone'?1.3:p.type==='street'?2.7:1.7;
     let scale=Math.max(view.s,zoom);
     // Frame the dry walking entrance with its landmark, even for a camera
     // beyond the shore. Don't change zoom during manual exploration.
@@ -242,6 +242,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
       const origin=bike?beforeWalk:{campus,selected};
       if(!bike||bike.dist<=.01){
         if(origin.campus)return open3D(origin.campus.start||'#campus/'+origin.campus.id);
+        if(origin.selected?.tour&&origin.selected.look)return open3D(origin.selected.tour);
         if(origin.selected?.type==='ground'||groundStart(origin.selected?.start))return open3D(origin.selected.start);
       }
       if(pos)open3D(viewHash('bike',pos.x,pos.z,pos.h));

@@ -3,7 +3,18 @@
 import {campusStops,groundStart} from './campus-grounds.js';
 import {poolStop,theatreLeft,theatreRight,theatreBack,theatreFront} from './school-pool-stand.js';
 import {groundRooms} from './international-ground.js';
+import {viewHash} from './explore-position.js';
 import {sideline} from './school-sports-layout.js';
+
+// The lobby opens the existing room tour. On the gallery, retain the
+// actual ground position and keep the player off the automatic lift pads.
+export const lobby={id:'well',en:'International atrium',zh:'国际楼中庭',x:304.5,z:-331.68,h:0,start:'#school/well'};
+const spot=(id,en,zh,x,z,h)=>({id,en,zh,x,z,h,start:viewHash('bike',x,z,h)});
+export const atriumStops=[
+  spot('lifts','Twin lifts','双电梯',290.3,-342.21,-Math.PI/2),
+  spot('hedges','Atrium garden','中庭花园',304.5,-342.67,0),
+  spot('eastwell','East gallery','中庭东廊',318.85,-348.85,Math.PI)
+];
 
 export function campusMapStart(x,z){
   if(x<245||x>405||z< -580||z>72.71)return;
@@ -36,6 +47,9 @@ export function campusMapStart(x,z){
   if(inside(338.75,sideline,400.76,-336.53)||inside(400.65,-338.54,402.97,-335.34))return at('sideline');
   if(inside(339.53,-388,395.69,sideline))return at('southcourts');
   if(inside(253,-397.4,334.6,-350.5))return at('sports');
+  if(inside(287.5,-350.14,321.5,-341.5))
+    return atriumStops[x<294.5?0:x>314.5?2:1];
+  if(inside(300.2,-341.5,308.8,-331.49))return z< -337?atriumStops[1]:lobby;
   if(z>=-341.25&&z<=-331.65){
     for(const r of groundRooms)if(x>=r.left&&x<=r.right)return r;
   }
