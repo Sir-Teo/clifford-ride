@@ -76,10 +76,24 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact';
       to(290.45,-333.12);to(290.45,-332.4);
       if(!trail.textContent.includes('Return to the gallery'))throw Error(trail.textContent);
       to(290.45,-329.26);
+      // Returning from the east door must start up the short flight.
+      to(304.5,-329.26);to(304.5,-319.2);to(324,-319.2);
+      if(!trail.textContent.includes('Across the plaza'))throw Error(trail.textContent);
+      to(336.96,-319.2);to(336.96,-332);
+      if(!trail.textContent.includes('Court walk'))throw Error(trail.textContent);
+      to(336.96,-339.35);to(395.82,-339.35);
+      if(!trail.textContent.includes('East stairs'))throw Error(trail.textContent);
+      to(333.43,-339.35);to(333.43,-329.26);
       for(let floor=1;floor<=4;floor++){
         to(320.9,-329.26);to(320.9,-327.98);
         to(330.1,-327.98);to(330.1,-329.26);
         if(Math.abs(b.y-base-3.6*floor)>.06)throw Error('Wrong landing '+[floor,b.x,b.y,b.z]);
+        if(floor<4){
+          // The west end is over 30 m from the next stair. An indoor
+          // detour should not trip the outdoor route cancellation limit.
+          to(291,-329.26);
+          if(!trail.textContent.includes('Stairs up'))throw Error(trail.textContent);
+        }
         render();
         if(R.getContext().getError())throw Error('Rendering floor '+(floor+1));
       }

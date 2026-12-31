@@ -123,3 +123,15 @@ test('a library detour returns through the passage before turning towards 502 or
     }
   }
 });
+
+test('the two plaza approaches lead to the front steps or the inside turn at the east court',()=>{
+  const plaza=B(316,-319.2),side=B(336.96,-329.26),far=B(395.82,-339.35);
+  const street=at(B(233.51,-298.8));
+  assert.deepEqual(at(plaza).line.slice(1,4),[[304.5,-319.2],[304.5,-327],[304.5,-329.26]]);
+  assert.deepEqual(at(side).line.slice(1,4),[[336.96,-339.35],[333.43,-339.35],[333.43,-329.26]]);
+  assert.deepEqual(at(far).line.slice(1,3),[[333.43,-339.35],[333.43,-329.26]]);
+  assert.match(trailGuide(goal,far,wing,'zh').text,/东梯/);
+  assert.match(trailGuide(goal,side,wing,'zh').text,/篮球场步道/);
+  assert.deepEqual(at(B(233.51,-298.8)),street);
+  assert.match(at(B(304.5,-319.2)).text,/Enter the building/);
+});
