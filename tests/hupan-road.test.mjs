@@ -3,13 +3,15 @@ import assert from 'node:assert/strict';
 import * as T from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
-import {hupanRoad} from '../hupan-road.js';
+import {parkingHeights} from '../parking-pose.js';
+import {hupanRoad,onHupanPaving} from '../hupan-road.js';
 
 W.setData(data);
 W.prepRoads();
 W.makeRoads();
 const road=W.roads.find(r=>r.n==='豪景西路');
 const source=W.buf('lane',...road.p[0]);
+const before=source.I.slice(0,source.ni);
 const lane=new T.MeshStandardMaterial(),mats={lane};
 const batch=new W.Buf();
 const buf=(m,x,z)=>{
@@ -23,7 +25,7 @@ test('the inlay follows every triangle of the 507 m straight and leaves both jun
   const coords=new Map();
   for(let i=0;i<source.nv;i++)coords.set([source.P[i*3],source.P[i*3+2]].join(),i);
   const original=new Set();
-  for(let i=0;i<source.ni;i+=3)original.add(source.I.subarray(i,i+3).join());
+  for(let i=0;i<before.length;i+=3)original.add(before.subarray(i,i+3).join());
   const [X,Z,tx,tz]=W.at(road,0),ids=[];
   const near=(x,y)=>assert.ok(Math.abs(x-y)<.0001,[x,y]);
   assert.equal(batch.nv,680);
@@ -36,14 +38,18 @@ test('the inlay follows every triangle of the 507 m straight and leaves both jun
     near(batch.U[2*i],.5+u/road.w);
     near(batch.U[2*i+1],(d-9)*92/507);
     ids.push(coords.get([x,z].join()));
-    near(y,source.P[3*ids.at(-1)+1]+.004);
+    assert.equal(y,source.P[3*ids.at(-1)+1]);
     low=Math.min(low,y);high=Math.max(high,y);
   }
   assert.ok(high-low>5);
   for(let i=0;i<batch.ni;i+=3){
     const tri=Array.from(batch.I.subarray(i,i+3),j=>ids[j]);
-    assert.ok(original.has(tri.join()));
+    assert.ok(original.delete(tri.join()));
   }
+  assert.equal(batch.ni+source.ni,before.length);
+  const remaining=[];
+  for(let i=0;i<source.ni;i+=3)remaining.push(source.I.subarray(i,i+3).join());
+  assert.deepEqual(remaining,[...original]);
 });
 
 test('worn paving keeps two distinct brick courses, a continuous seam and grey corners',()=>{
@@ -85,7 +91,8 @@ test('paint wear samples stone across repeats without importing rain twice',()=>
   const mats={lane};
   let prepared=0;
   lane.onBeforeCompile=()=>prepared++;
-  hupanRoad({buf,mats,rng:W.rng,roads:W.roads});
+  const fresh={...source,I:before.slice(),ni:before.length},surface=new W.Buf();
+  hupanRoad({buf:m=>m==='lane'?fresh:surface,mats,rng:W.rng,roads:W.roads});
   // Weather later wraps every road surface separately.
   lane.onBeforeCompile=()=>assert.fail('ran a second rain hook');
   const shader={uniforms:{},fragmentShader:'#include <metalnessmap_fragment>'};
@@ -94,4 +101,23 @@ test('paint wear samples stone across repeats without importing rain twice',()=>
   assert.equal(shader.uniforms.driveStone.value,stone);
   assert.match(shader.fragmentShader,/texture2D\(driveStone,p\*/);
   assert.match(shader.fragmentShader,/scuffed\*seam/);
+});
+
+test('tyre support matches the original lane across the inlay and its ends',()=>{
+  const mesh=(material,b,I)=>({isMesh:true,material,geometry:{
+    index:{array:I},attributes:{position:{array:b.P}}}});
+  const X=[],Z=[];
+  for(let i=5;i<=519;i++)for(const offset of [-2.6,0,2.6]){
+    const [x,z,tx,tz]=W.at(road,i);
+    X.push(x-tz*offset);
+    Z.push(z+tx*offset);
+  }
+  const heights=(...children)=>parkingHeights(X,Z,{children},mats,W.ground);
+  const original=heights(mesh(lane,source,before));
+  const actual=heights(mesh(lane,source,source.I.subarray(0,source.ni)),
+    mesh(mats.hupanRoad,batch,batch.I.subarray(0,batch.ni)));
+  assert.deepEqual(actual,original);
+  assert.ok(!onHupanPaving(road,8.99)&&onHupanPaving(road,9));
+  assert.ok(onHupanPaving(road,516)&&!onHupanPaving(road,516.01));
+  assert.ok(!onHupanPaving(W.roads[5],50));
 });

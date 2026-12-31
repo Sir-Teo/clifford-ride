@@ -34,6 +34,7 @@ export function parkingHeights(X,Z,scene,mats,ground,maxRise=.5){
   }
   const base=Y.slice();
   const surfaces=new Set([mats.road,mats.lane,mats.pave,mats.kerb]);
+  if(mats.hupanRoad)surfaces.add(mats.hupanRoad);
   if(mats.westPaver)surfaces.add(mats.westPaver);
   if(mats.shanPaver)surfaces.add(mats.shanPaver);
   for(const mesh of scene.children){

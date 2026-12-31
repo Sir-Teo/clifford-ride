@@ -80,12 +80,12 @@ function paving(rng,lane){
           float coarse=texture2D(driveStone,p*.34).g;
           float fines=texture2D(driveStone,p.yx*1.75).g;
           float chip=.39*wn(p*1.42)+.24*wn(p*7.7)+.18*wn(p*.146)+
-                     .26*(coarse+fines)+.12*tyre;
+                     .26*(coarse+fines)+.21*tyre;
           float scuffed=smoothstep(.59,.735,chip)*.79;
           vec3 concrete=vec3(1.01,.973,.89)*clamp(.62*coarse+.38*fines,.1,.43);
           float seam=smoothstep(.006,.024,crossDist);
           diffuseColor.rgb=mix(diffuseColor.rgb,concrete,scuffed*seam);
-          diffuseColor.rgb*=.77+.47*clamp(fines,.06,.69)-.13*tyre
+          diffuseColor.rgb*=.77+.47*clamp(fines,.06,.69)-.07*tyre
              -.26*smoothstep(2.3,2.8,crossDist);
           roughnessFactor=clamp(roughnessFactor-.16*tyre+.035*chip,.59,1.);
         }`);
@@ -95,19 +95,21 @@ function paving(rng,lane){
   return mat;
 }
 
+const start=9,endOf=road=>Math.floor((road.L[1]-4)/3)*3;
+export const onHupanPaving=(road,d)=>road.n==='豪景西路'&&d>=start&&d<=endOf(road);
+
 export function hupanRoad({buf,mats,rng,roads}){
   const road=roads.find(r=>r.n==='豪景西路');
   if(!road)return;
   // Keep clear of 环湖南路 and the turn towards 学院路. The road ribbon
   // is sampled every three metres. End at complete rows of vertices.
   const [[X,Z],[x1,z1]]=road.p,len=road.L[1],tx=(x1-X)/len,tz=(z1-Z)/len;
-  const start=9,end=Math.floor((len-4)/3)*3;
+  const end=endOf(road);
   if(end-start<road.w)return;
   const repeats=Math.round((end-start)/road.w);
-  // Reuse the actual terrain triangles, including the diagonal through
-  // each rectangle. Four millimetres leaves the iron covers and patches
-  // drawn by streets() above this layer even on the southern descent.
-  const {P,I,nv,ni}=buf('lane',X,Z);
+  // Move complete lane triangles to the patterned surface, preserving
+  // their exact grade and the shared endpoints at the two junctions.
+  const lane=buf('lane',X,Z),{P,I,nv,ni}=lane;
   const ids=new Int32Array(nv).fill(-1);
   let batch;
   for(let i=0;i<nv;i++){
@@ -121,14 +123,26 @@ export function hupanRoad({buf,mats,rng,roads}){
     if(ids[i]>=0)return ids[i];
     const x=P[3*i]-X,z=P[3*i+2]-Z;
     const d=x*tx+z*tz,u=z*tx-x*tz;
-    return ids[i]=batch.v(P[3*i],P[3*i+1]+.004,P[3*i+2],0,1,0,
+    return ids[i]=batch.v(P[3*i],P[3*i+1],P[3*i+2],0,1,0,
       .5+u/road.w,(d-start)*repeats/(end-start),1,1,1);
   }
+  // Leave shared vertices in place. Compact runs of retained indices
+  // without changing the order of neighbouring streets or parked bays.
+  let from=0,to=0;
   for(let i=0;i<ni;i+=3){
     const a=I[i],b=I[i+1],c=I[i+2];
     if(ids[a]===-1||ids[b]===-1||ids[c]===-1)continue;
     batch??=buf('hupanRoad',X,Z);
     batch.tri(copy(a),copy(b),copy(c));
+    if(i>from){
+      if(to!==from)I.copyWithin(to,from,i);
+      to+=i-from;
+    }
+    from=i+3;
   }
-  if(batch)mats.hupanRoad=paving(rng,mats.lane);
+  if(batch){
+    I.copyWithin(to,from,ni);
+    lane.ni=to+ni-from;
+    mats.hupanRoad=paving(rng,mats.lane);
+  }
 }

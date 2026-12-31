@@ -5,6 +5,7 @@ import {straightAhead,speed20} from './aqu-corner.js';
 import {atTianhu} from './tianhu-footway.js';
 import {funingHatch} from './funing-mart-court.js';
 import {funingPave} from './funing-mart-plan.js';
+import {onHupanPaving} from './hupan-road.js';
 import {southBayCut} from './lakeview-south.js';
 import {circleCut} from './avenue-circle-bays.js';
 import {qiTenthLift} from './qingyi-tenth.js';
@@ -763,6 +764,9 @@ function streets(compact=false){
       // No. 2 has its own slab repairs. Still consume the random width
       // so removing the spot beneath the hump cannot alter later streets.
       const width=s*(k===2?1.4+r():1);
+      // The villa discs wear through to concrete along the wheel tracks.
+      // Keep fine cracks and stains but omit rectangular asphalt repairs.
+      if(k===2&&W.D.hupan&&onHupanPaving(q,station))continue;
       if(q.i===628&&q.n==='绿怡花园十八街'&&station>=69)continue;
       slab('crack',a[0]-a[3]*o,a[1]+a[2]*o,tx,tz,width,s,y+.008,[[u+.01,v+.01],[u+.49,v+.01],[u+.49,v+.49],[u+.01,v+.49]],[1,1,1])}
     if(!compact&&q.s&&q.len>60&&q.c<7)for(let d=22+r()*20;d<q.len-15;d+=48+r()*30){const a=W.at(q,d),s=r()<.5?-1:1,o=s*(q.w/2+1.85),x=a[0]-a[3]*o,z=a[1]+a[2]*o;if(inBld(x,z)||roadGap(x,z)<1.4)continue;const g=ground(x,z)+W.roadY(q.c)+.1,ry=Math.atan2(a[3]*s,-a[2]*s),L=(u,v)=>[x+Math.cos(ry)*u+Math.sin(ry)*v,z-Math.sin(ry)*u+Math.cos(ry)*v];
