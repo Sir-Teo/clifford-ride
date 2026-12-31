@@ -70,3 +70,9 @@ The [surface check](../tests/cuiyi-walk.test.mjs) samples the walking line every
 The [north end beside 576](https://mapsv0.bdimg.com/?qt=pdata&pos=4_2&z=5&sid=09004800011705030946031639B&from=PC) has a red field and a cooler panel visible beyond the bench. The [Seventh Street end](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705030956351569B&from=PC) and [adjoining view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_2&z=5&sid=09004800011705030956351569B&from=PC) show lighter green paper panels. Cross-check the reverse views in the table above. Heading colors and the shapes inside the metal frames are approximate.
 
 The uprights now meet the inside of the rolled cover. Each sign fills the gap between the posts with a single double-sided sheet assembled from adjoining strips. Omitting the separate lower bar, four short post caps and the solid panel boxes saves 64 triangles per shelter. The bench and passenger positions stay fixed.
+
+### Sixth Street booth
+
+The [front and north panes](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030956323049B&from=PC) show a dark sliding sash, a paper notice in the left pane and two lower panels. Compare the [south side](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800011705030956303319B&from=PC) with its [upper frame](https://mapsv0.bdimg.com/?qt=pdata&pos=3_14&z=5&sid=09004800011705030956303319B&from=PC). The open windowed door faces the garden. Its hinge position, opening angle, handle and the obscured rear pane are inferred. The booth remains closed to entry. The new door has its own collision edge outside the avenue walking line.
+
+The shell uses the existing solid paint material. Flat panels and window sheets replace narrow boxes. The booth including the door and handle uses 120 fewer triangles than the four identical window frames and their plaque and paper.

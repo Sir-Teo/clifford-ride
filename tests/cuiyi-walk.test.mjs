@@ -426,3 +426,19 @@ test('the four end sheets meet the uprights and each post reaches the rolled roo
     }
   }
 });
+
+test('the Sixth Street door opens into the garden with a solid frame and a clear upper pane',()=>{
+  const s=site();
+  luyiStops(s);
+  const door=s.posts.find(([,,w,d])=>w===.83&&d===.049);
+  const [x,z,w,d,yaw]=door;
+  const leaf=s.boxes.filter(([m,,,,,,depth,,a])=>m==='white'&&a===yaw&&depth===d);
+  assert.equal(leaf.length,4);
+  const y=W.ground(-121.2,-87.52)+.08;
+  assert.ok(leaf.filter(([,,,,width])=>width===w).every(([,,Y,,,h])=>Y+h<=y+1.021||Y>=y+2));
+  for(const u of [-w/2,w/2]){
+    const X=x+u*Math.cos(yaw),Z=z-u*Math.sin(yaw);
+    assert.ok(X>-121&&Z>-87.52&&W.roadGap(X,Z)>2);
+    assert.ok(W.inside(estate,X,Z));
+  }
+});

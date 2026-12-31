@@ -98,25 +98,50 @@ function shelter(W,x,z,north){
 }
 
 // Cream prefabricated booth beside Sixth Street. A corner faces the
-// camera. Each face has two sliding panes and recessed panels below.
-function booth({box,ground,solid}){
+// camera. The windowed door opens toward the garden on the south side.
+function booth({box,ground,solid,buf,lin}){
   const x=-121.2,z=-87.52,y=ground(x,z)+.08,a=.53;
   const shell='#dfddc6',frame='#e9e9dc';
   box('plain',x,y-.23,z,1.36,.258,1.36,'#989383',a);
-  box('plain',x,y,z,1.27,2.42,1.27,shell,a);
+  box('white',x,y,z,1.27,2.42,1.27,shell,a);
   box('metal',x,y+2.4,z,1.43,.11,1.43,trim,a);
-  box('plain',x,y+2.48,z,1.46,.047,1.46,frame,a);
+  box('white',x,y+2.48,z,1.46,.047,1.46,frame,a);
+  const face=buf('white',x,z);
   for(let j=0;j<4;j++){
     const turn=a+j*Math.PI/2,S=Math.sin(turn),C=Math.cos(turn);
-    const at=(u,v,h,w,t,l,col)=>box('plain',x+u*C+v*S,y+h,z+v*C-u*S,w,t,l,col,turn);
+    const at=(u,v,h,w,t,l,col)=>box('white',x+u*C+v*S,y+h,z+v*C-u*S,w,t,l,col,turn);
+    const sheet=(u,v,h,w,t,c)=>{
+      const p=(d,k)=>[x+(u+d)*C+v*S,y+h+k,z+v*C-(u+d)*S];
+      face.quad(p(-w/2,0),p(w/2,0),p(w/2,t),p(-w/2,t),[S,0,C],uv,lin(c));
+    };
+    if(!j){
+      // Hinge at the east jamb. The upper opening in the door is clear.
+      at(0,.648,.07,.94,2.1,.044,frame);
+      sheet(0,.674,.07,.83,2.025,'#363631');
+      const angle=a+1.32,X=x+.415*C+.676*S,Z=z+.676*C-.415*S;
+      const leaf=(u,h,w,t)=>box('white',X-u*Math.cos(angle),y+h,Z+u*Math.sin(angle),w,t,.049,frame,angle);
+      leaf(.415,.08,.83,.94);
+      for(const u of [.044,.786])leaf(u,1.02,.088,.982);
+      leaf(.415,2.002,.83,.09);
+      box('metal',X-.748*Math.cos(angle),y+.918,Z+.748*Math.sin(angle),.037,.136,.104,steel,angle);
+      solid(X-.415*Math.cos(angle),Z+.415*Math.sin(angle),.83,.049,angle);
+      continue;
+    }
     at(0,.643,.19,1.05,1.93,.04,frame);
-    for(const h of [.236,.598])at(0,.667,h,.96,.318,.016,'#c3c4ae');
-    for(const d of [-1,1])at(d*.243,.67,1.027,.455,1.014,.021,'#30444b');
+    for(const h of [.236,.598]){
+      sheet(0,.668,h,.96,.318,'#b8b69d');
+      sheet(0,.672,h+.024,.916,.28,shell);
+    }
+    for(const d of [-1,1]){
+      sheet(d*.243,.667,1.027,.455,1.014,'#7c817d');
+      sheet(d*.243,.672,1.057,.408,.954,d<0?'#455258':'#273339');
+    }
     at(0,.673,1.021,.034,1.059,.035,trim);
     at(0,.66,.949,1.03,.064,.098,frame);
     if(j===3){
-      at(0,.643,2.168,.32,.163,.024,'#a8473d');
-      at(-.233,.685,1.38,.248,.373,.014,'#cdc4b3');
+      sheet(0,.644,2.168,.32,.163,'#a8473d');
+      sheet(-.233,.679,1.38,.248,.373,'#cdc4b3');
+      for(const h of [1.45,1.5,1.68])sheet(-.233,.683,h,.184,.021,'#8e7770');
     }
   }
   solid(x,z,1.29,1.29,a);
