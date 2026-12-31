@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import * as T from '../lib/three.module.min.js';
-import {seg,roadIndex} from '../navigation.js';
+import map from '../data/map.json' with {type:'json'};
+import {seg,roadIndex,roadLift} from '../navigation.js';
 import {zebraCrossings,warningStrip} from '../tactile.js';
 import {speedHumps,humpField} from '../speed-humps.js';
 import {laneMarks} from '../road-markings.js';
@@ -25,6 +26,26 @@ test('both roads meet at the interior junction, with a single zebra on the east 
   assert.ok(!zebraCrossings(roads.with(192,{...north,w:10})).get(main).includes(collegeStripe));
   assert.equal(collegeCorner({roads:roads.with(635,null)}),false);
   for(const k of [-1,1])assert.ok(warningStrip(main,collegeStripe,k,W.kerbCuts(D.bays),()=>false));
+});
+
+test('the school-side walk turns on the pavement and meets the Gate 2 path at the zebra',()=>{
+  const {roadH}=roadIndex(roads);
+  const [cx,cz]=W.at(main,collegeStripe);
+  const branch=map.walks.find(r=>r.campus==='luyisouth'&&r.p[0][0]<250);
+  const path=map.walks.find(r=>r.campus==='xueyuan'&&r.p.some(([x,z])=>
+    Math.abs(x-cx)<.01&&Math.abs(z-cz)<main.w));
+  const start=path.p.findIndex(([x,z])=>x>244&&z>=56);
+  const turn=path.p.findIndex(([x,z])=>x===branch.p[0][0]&&z===branch.p[0][1]);
+  assert.ok(start>0&&turn>start);
+  assert.ok(Math.abs(path.p[turn+1][0]-cx)<.01&&path.p[turn+1][1]>cz+main.w/2);
+  const points=[...path.p.slice(start,turn+1),branch.p[1]];
+  for(let i=1;i<points.length;i++){
+    const [x,z]=points[i-1],[X,Z]=points[i],len=Math.hypot(X-x,Z-z),n=Math.ceil(len/.05);
+    for(let j=0;j<=n;j++)for(const offset of [-path.w/2,0,path.w/2]){
+      const a=x+(X-x)*j/n+(Z-z)*offset/len,b=z+(Z-z)*j/n-(X-x)*offset/len;
+      assert.equal(roadLift(roadH,a,b,W.roadY),W.roadY(5)+.11,[a,b].join());
+    }
+  }
 });
 
 test('the four table centres, both wheel tracks and the open centre are free of crossing paint',()=>{

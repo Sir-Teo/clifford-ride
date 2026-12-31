@@ -137,13 +137,15 @@ export function campusWalks(){
     [234.04,-394.66],[234.04,-393],street('recreation'),street('gatecrossing'),street('facade'),west,
     street('verge'),street('luyinan'),[232.3,176],street('palms'),[232.45,297.2],[232.22,329.9],[232.2,349]);
   // At 绿怡南路 cross on the ten painted bars and pass inside the camera post.
+  const northKerb=[248.5,82.96];
   link('xueyuan',street('sixteen'),eastZebra,street('schoolwall'),street('rail'),gateCorner,street('notices'),east,
-    street('crossing'),street('scooters'),[245.57,0],[246.65,74],[248.5,82],[248.5,95.1],
+    street('crossing'),street('scooters'),[245.57,0],[245.47,56],
+    [245.85,65.65],[245.17,71.35],[245.3,82.96],northKerb,[248.5,95.1],
     [246.32,95.4],[245.3,97.8],street('cuihu'),[245,259.3],street('lakeside'),[244.7,349]);
   // Keep the public side of the closed garden gate separate from the
   // dormitory walk. The pavement runs behind the diagonal parking bays.
   const apron=[325,gateStreet.road];
-  link('luyisouth',[248.5,82],[253,82.96],apron,[398.68,82.96],[406,82.75],[408.4,83.38],[411.3,83.38],[415.8,82.96]);
+  link('luyisouth',northKerb,[253,82.96],apron,[398.68,82.96],[406,82.75],[408.4,83.38],[411.3,83.38],[415.8,82.96]);
   const gate=link('luyisouth',apron,[325,gateStreet.end]);
   gate.title=gateStreet.label;
   gate.stop=gateStreet.stop;

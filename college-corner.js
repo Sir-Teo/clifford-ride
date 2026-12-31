@@ -90,7 +90,7 @@ function plates(W){
   const {ground,cyl,solid,sign,box}=W;
   meadowsSign(W,[231.93,95.76],1.79,'学院路');
   meadowsSign(W,[246.34,80.51],-1.83,'学院路');
-  for(const [x,z,a] of [[245.53,74.56,0],[232.16,108.51,pi]]){
+  for(const [x,z,a] of [[246.28,74.56,0],[232.16,108.51,pi]]){
     const y=ground(x,z);
     cyl('metal',x,y+.14,z,.042,2.657,green,9);
     box('metal',x,y+1.732,z,.408,.205,.033,green,a);
