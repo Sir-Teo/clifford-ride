@@ -92,13 +92,24 @@ function sheet(g,id){
       for(let j=0;j<4;j++)for(let k=0;k<4;k++){
         const x=64*j,y=384+k*64;
         rect(x,y,1,64,'#708a88');rect(x,y,64,1,'#708a88');
+        // Faint registration marks on the practice sheets are inferred.
+        for(let t=6;t<64;t+=9){
+          rect(x+t,y+32,5,1,'#43565542');rect(x+32,y+t,1,5,'#43565542');
+        }
         if(4*k+j<=3+i*3)type(x+31,y+52,53,glyphs[i],ink,60,'serif');
       }
     }else{
       // Display boards in the film alternate yellow and charcoal paper.
       const bg=cafe?(i%2?'#292f3b':'#ffe996'):c,fg=cafe&&i%2===0?ink:paper;
       rect(0,0,256,384,bg);
-      type(128,34,20,cafe?'GLOBAL ISSUES':'PEACEKEEPING',fg);
+      // 01:25–27, Showcase film. Cut-out letters, a globe for the
+      // O and paper clippings on the easels. The four topics are inferred.
+      if(cafe){
+        type(36,34,20,'GL',fg,27);type(133,34,20,'BAL ISSUES',fg,107);
+        dot(64,27,11,blue);
+        path([[57,21],[68,19],[66,25],[71,27],[65,36],[61,28],[55,26]],'#a1ca70');
+        for(let j=0;j<3;j++)dot(195+j*17,26+6*Math.sin(j+i),7,[red,teal,gold][j]);
+      }else type(128,34,20,'PEACEKEEPING',fg);
       type(128,86,43,(cafe?topics:roles)[i],fg,233);
       rect(13,100,230,135,'#b7dfef');dot(186,140,28,'#f3c753');
       if(cafe){
@@ -135,10 +146,16 @@ function sheet(g,id){
         rect(x,303,111,65,paper);
         for(let j=0;j<5;j++)rect(x+7,312+11*j,55+(k*31+i*3+j*23)%43,4,ink);
       }
+      if(cafe){
+        for(const x of [47,179]){
+          g.save();g.translate(x,300);g.rotate(x===47?-.18:.1);
+          rect(0,0,33,9,'#e2d0a4ce');g.restore();
+        }
+      }
       rect(0,384,256,256,paper);
       rect(0,384,256,63,c);
       type(128,430,39,(cafe?foods:roles)[i],paper);
-            const lines=cafe?[
+      const lines=cafe?[
         ['Un croissant,','s’il vous plaît.','牛角包'],
         ['Deux macarons,','merci !','马卡龙'],
         ['Un café','au lait.','牛奶咖啡'],
@@ -165,9 +182,18 @@ function classroom(W,b,shadow,id){
     b(k*2.412,.839,.158,1.713,1.772,.048,paper);
     b(k*1.53,.844,.195,.055,1.815,.081,'#ac8651');
     b(0,1.693+k*.921,.173,6.689,.072,.145,'#aa8a56');
+    // Rounded caps in two loose clusters beside the upper track. One
+    // shaded fan per magnet replaces two intersecting square blocks.
+    const caps=W.buf('plain'),colours=[2,1,4,3,0,2,6,4,3,2];
     for(let j=0;j<10;j++){
-      const x=k*(1.648+.06*Math.sin(j*2)),y=2.52-.032*j;
-      for(let a=0;a<2;a++)b(x,y,.196,.047,.047,.028,paint[(j+2)%8],0,0,a*pi/4);
+      const x=k*(1.604+.056*(j%3)+.009*Math.sin(j+k)),y=2.552-.057*Math.floor(j/3)+.008*Math.cos(j*2);
+      const c=W.lin(paint[colours[j]]),start=caps.nv;
+      caps.v(x,y,.206,0,0,1,0,0,...c);
+      for(let i=0;i<8;i++){
+        const a=i*pi/4,u=Math.cos(a),v=Math.sin(a);
+        caps.v(x+.024*u,y+.024*v,.182,.8*u,.8*v,.6,0,0,...c);
+        caps.tri(start,start+i+1,start+(i+1)%8+1);
+      }
     }
     panel('display',k*2.43,1.126,.19,.777,1.17,0,paper,poster(k<0?0:1));
     b(k*3.552,2.339,.132,.235,.409,.226,ink);
@@ -176,6 +202,11 @@ function classroom(W,b,shadow,id){
   }
   b(0,.872,.137,2.968,1.658,.05,'#292a31');
   panel('display',0,.92,.168,2.878,1.557,0,'#ffffff',screen);
+  // A blue status light, dark header and brass channel pulls are
+  // visible in the 2023 classroom shot. Their dimensions are inferred.
+  b(1.251,.888,.165,.03,.011,.006,'#338eff');
+  b(0,2.543,.15,2.897,.052,.023,'#26282d');
+  for(const k of [-1,1])b(k*1.53,1.561,.237,.021,.161,.008,dark);
   box('metal',0,.767,.254,6.582,.044,.185,steel);
   for(let j=0;j<4;j++)b(-.48+j*.305,.813,.276,.192,.024,.021,paint[j]);
   b(4.438,3.118,4.875,.054,.043,9.426,steel);
@@ -309,14 +340,14 @@ function cafeRoom(W,b,shadow){
   });
   const top=.796;
   function cup(x,z){
-    cyl('plain',x,top,z,.099,.015,paper,14);
-    cyl('plain',x,top+.015,z,.044,.106,pearl,14,.066);
-    cyl('plain',x,top+.121,z,.059,.002,'#69351b',14);
+    cyl('plain',x,top,z,.099,.015,paper,14,.099,2);
+    cyl('plain',x,top+.015,z,.044,.106,pearl,14,.066,2);
+    cyl('plain',x,top+.121,z,.059,.002,'#69351b',14,.059,2);
     for(let j=0;j<6;j++){
       const a=j*pi/6,q=t=>V(x+.053+.038*Math.sin(t),top+.07+.032*Math.cos(t),z);
       beam('plain',q(a),q(a+pi/6),.011,.011,paper);
     }
-    cyl('plain',x-.017,top+.124,z,.022,.002,'#e1b37b',8);
+    cyl('plain',x-.017,top+.124,z,.022,.002,'#e1b37b',8,.022,2);
   }
   for(const s of [-1,1]){
     const x=s*1.837,z=7.866,w=2.392;
@@ -345,8 +376,8 @@ function cafeRoom(W,b,shadow){
       // Paired macaron shells, lighter filling and taper into the crown.
       for(let j=0;j<5;j++)for(let k=0;k<4;k++){
         const a=x-.155+j*.219,v=z-.262+k*.177,col=['#c77686','#8da156','#db9947','#b4826f'][(j+k)%4];
-        cyl('plain',a,top+.037,v,.062,.038,col,9,.078);
-        cyl('plain',a,top+.075,v,.071,.018,paper,9);
+        cyl('plain',a,top+.037,v,.062,.038,col,9,.078,2);
+        cyl('plain',a,top+.075,v,.071,.018,paper,9,.071,0);
         cyl('plain',a,top+.093,v,.078,.039,col,9,.061);
       }
     }
@@ -358,7 +389,7 @@ function cafeRoom(W,b,shadow){
       cyl('metal',X,.017,Z,.313,.054,ink,16,.247);
       cyl('metal',X,.06,Z,.061,.679,steel,10);
       cyl('plain',X,.738,Z,.498,.055,oak,28);
-      cyl('plain',X,.792,Z,.488,.004,paper,28);
+      cyl('plain',X,.792,Z,.488,.004,paper,28,.488,2);
       plane('display',X+.158,top+.003,Z,.204,.204,pearl,note(j+(s>0?2:0)));
       cup(X-.168,Z+.011);
       for(const k of [-1,1]){
@@ -484,10 +515,13 @@ function peaceRoom(W,b,shadow){
     }
     // A small blue water bottle on either end of each row.
     const u=X+s*1.15;
-    cyl('plain',u,.793,Z-.146,.046,.179,'#94ccdd',10);
-    cyl('plain',u,.976,Z-.146,.046,.051,'#81b4d2',10,.021);
-    cyl('plain',u,1.027,Z-.146,.021,.023,navy,10);
-    cyl('plain',u,.842,Z-.146,.048,.074,pearl,10);
+    // The classroom photo shows a blue wrap with a narrow white band.
+    // Joined rings have no internal caps.
+    cyl('plain',u,.793,Z-.146,.046,.183,'#94ccdd',10,.046,0);
+    cyl('plain',u,.976,Z-.146,.046,.051,'#81b4d2',10,.021,0);
+    cyl('plain',u,1.027,Z-.146,.021,.023,navy,10,.021,2);
+    cyl('plain',u,.842,Z-.146,.048,.074,blue,10,.048,0);
+    cyl('plain',u,.887,Z-.146,.049,.014,pearl,10,.049,0);
   }
 }
 
@@ -504,7 +538,10 @@ function writing(W,b,shadow,x,z,n){
     plane('display',u,y+.014,z+.126,.607,.607,paper,note((n+(k>0?1:0))%4));
     // Black inkstone, brush on the rest and a narrow brass paperweight.
     b(u+.361,y+.013,z-.099,.129,.027,.157,ink);
-    b(u+.361,y+.041,z-.093,.107,.002,.123,'#17171d');
+    // The shallow round well sits in a rectangular inkstone. A paler
+    // patch at the back suggests reflected light from the windows.
+    cyl('plain',u+.361,y+.04,z-.093,.052,.003,'#17171d',12,.052,2);
+    b(u+.361,y+.043,z-.124,.044,.001,.004,'#515364');
     b(u+.358,y+.013,z+.258,.076,.024,.028,dark);
     b(u+.356,y+.039,z+.25,.016,.016,.303,oak,.108);
     b(u+.335,y+.041,z+.083,.018,.013,.053,ink,.108);
@@ -517,9 +554,9 @@ function writing(W,b,shadow,x,z,n){
     panel('display',u+.05,y+.063,z-.511,.201,.279,pi,paper,poster((n+(k>0?1:0))%4));
     // Round basin with a flattened lip and a darker pool in the middle.
     const a=u-.367,v=z-.397;
-    cyl('plain',a,y,v,.068,.061,'#4498a5',12,.118);
-    cyl('plain',a,y+.061,v,.118,.048,'#7cc4cb',12,.104);
-    cyl('plain',a,y+.109,v,.091,.003,'#275965',12);
+    cyl('plain',a,y,v,.068,.061,'#4498a5',12,.118,0);
+    cyl('plain',a,y+.061,v,.118,.048,'#7cc4cb',12,.104,2);
+    cyl('plain',a,y+.109,v,.091,.003,'#275965',12,.091,2);
   }
   const v=z-.131;
   b(x,y,v,.388,.029,.179,dark);
@@ -608,11 +645,11 @@ function cultureRoom(W,b,shadow){
   // Cylindrical lanterns, folded paper and tassels over the back tables.
   for(const s of [-1,1])for(const j of [-1,1]){
     const x=s*2.033+j*.743,z=6.887;
-    cyl('plain',x,2.766,z,.013,.524,dark,7);
-    cyl('plain',x,2.311,z,.152,.102,red,12,.218);
-    cyl('plain',x,2.412,z,.218,.232,'#f27045',12);
-    cyl('plain',x,2.642,z,.218,.104,red,12,.151);
-    for(let i=0;i<6;i++)cyl('plain',x,2.427+i*.04,z,.219,.013,red,12);
+    cyl('plain',x,2.766,z,.013,.524,dark,7,.013,0);
+    cyl('plain',x,2.311,z,.152,.102,red,12,.218,0);
+    cyl('plain',x,2.412,z,.218,.232,'#f27045',12,.218,0);
+    cyl('plain',x,2.642,z,.218,.104,red,12,.151,0);
+    for(let i=0;i<6;i++)cyl('plain',x,2.427+i*.04,z,.219,.013,red,12,.219,0);
     for(const h of [2.292,2.745])cyl('metal',x,h,z,.153,.026,gold,12);
     cyl('plain',x,2.129,z,.044,.181,gold,7,.016);
   }
