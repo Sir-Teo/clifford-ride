@@ -11,11 +11,19 @@ W.setData(data);
 W.prepRoads();
 const {D,roads}=W,estate=W.pts(D.estate[0]);
 const boxes=[],walls=[],solids=[],signs=[],balls=[],mesh={userData:{}};
-const posts=new W.Buf(),front=[];
+const posts=new W.Buf(),front=[],poles=[],wires=[];
+class Metal extends W.Buf{
+  quad(a,b,c,d,n,...rest){
+    wires.push({a,b,c,d,n});
+    super.quad(a,b,c,d,n,...rest);
+  }
+}
+const metal=new Metal(false);
 const items=lakesideVerge({...W,walls,V:(...a)=>new Vector3(...a),
-  buf:m=>m==='plain'?posts:new W.Buf(),
+  buf:m=>m==='plain'?posts:m==='metal'?metal:new W.Buf(),
   solid:(...p)=>solids.push(p),sign:(...p)=>signs.push(p),box:(...p)=>boxes.push(p),
   ball:(...p)=>balls.push(p),beam(m,a,b,w,h){
+    if(h===.073)poles.push(a);
     if(h===.218||h===.052||h===.056)front.push([a,b,w]);
   },patch:()=>mesh,cyl(){}});
 const cars=D.items.filter(t=>t[2]===4);
@@ -108,4 +116,29 @@ test('the raised kerb and brace stop beside the scooter gate drain',()=>{
     const [X,Z]=sidePoint(-7.93,5.6);
     assert.ok(Math.hypot(x-X,z-Z)-w/2>2);
   }
+});
+
+test('the scooter screen follows the sloping rails with one post per joint and jamb',()=>{
+  const panels=walls.slice(-14);
+  assert.equal(poles.length,15);
+  for(const [x,z,X,Z] of panels){
+    for(const [u,v] of [[x,z],[X,Z]])
+      assert.equal(poles.filter(p=>Math.hypot(p.x-u,p.z-v)<1e-6).length,1);
+    const length=Math.hypot(X-x,Z-z);
+    const lift=([a,y,b])=>y-W.ground(x,z)-(W.ground(X,Z)-W.ground(x,z))*Math.hypot(a-x,b-z)/length;
+    const on=([a,,b])=>segmentDistance(a,b,[x,z],[X,Z])<1e-6;
+    let rising=0,falling=0;
+    for(const {a,b,c,d,n} of wires)if(on(a)&&on(b)){
+      for(const p of [a,b,c,d])assert.ok(on(p)&&lift(p)>=.18&&lift(p)<=1.88);
+      const slope=(lift(b)-lift(a))/Math.hypot(a[0]-b[0],a[2]-b[2]);
+      assert.ok(Math.abs(Math.abs(slope)-1)<1e-6);
+      if(slope>0)rising++;else falling++;
+      assert.ok((a[2]-b[2])*n[0]+(b[0]-a[0])*n[2]>0);
+    }
+    assert.ok(rising>20&&rising===falling);
+  }
+  assert.ok(wires.length*2+poles.length*12<=1520);
+  const brace=front.find(([,,w])=>w===.052)[0];
+  const [x,z]=sidePoint(-5.75,5.6);
+  assert.ok(Math.hypot(brace.x-x,brace.z-z)<1e-6);
 });

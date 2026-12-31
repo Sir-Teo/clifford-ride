@@ -204,31 +204,40 @@ export function lakesideVerge(W){
   box('metal',X,y+2.83,Z,1.11,.065,.06,dark,a);
   W.sign('',X,y+2.31,Z+.044,a,1.02,1.02,{draw:schoolSign,glow:.05,pixelsPerMetre:240});
   solid(x,z,.12,.12);
-  // Lightweight wire panels sit on thin steel posts. The black gate
-  // leaves fold back along the fence, leaving the central opening free.
-  function panel(a,b,A,B,braced=false){
+  // The scooter gate has diamond wire on a steel frame. Clip two sets
+  // of sloping strips at the rails. Both sides share the metal material.
+  const wire=W.lin(green),uv=[[0,0],[1,0],[1,1],[0,1]];
+  function panel(a,b,A,B,braced=false,posts=[0]){
     const [X,Z]=sidePoint(a,b),[U,T]=sidePoint(A,B),Y=ground(X,Z),H=ground(U,T);
     const point=(t,h)=>V(X+(U-X)*t,Y+(H-Y)*t+h,Z+(T-Z)*t);
     const steel='#334d3b';
-    beam('metal',point(0,.07),point(0,1.96),.073,.073,steel);
+    for(const i of posts)beam('metal',point(i,.07),point(i,1.96),.073,.073,steel);
     for(const h of [.19,.95,1.87])beam('metal',point(0,h),point(1,h),.039,.039,steel);
     if(braced){
       // Pale kerb and a braced half-panel to the right of the drain.
       beam('plain',point(0,.154),point(1,.154),.19,.218,'#d2cabb');
       beam('metal',point(.49,.24),point(.49,1.87),.056,.056,steel);
-      beam('metal',point(.37,1.87),point(.67,.24),.052,.052,steel);
+      beam('metal',point(0,1.87),point(.61,.24),.052,.052,steel);
     }
-    const count=Math.ceil(Math.hypot(A-a,B-b)/.17);
-    for(let k=1;k<=count;k++){
-      const t=k/count;
-      beam('metal',point(t,.18),point(t,1.86),.018,.018,green);
+    const w=Math.hypot(A-a,B-b),n=[(Z-T)/w,0,(U-X)/w],mesh=W.buf('metal',X,Z);
+    const edge=(d,h)=>{
+      const t=d/w;
+      return [X+t*(U-X),Y+t*(H-Y)+h,Z+t*(T-Z)];
+    };
+    const count=Math.ceil((w+1.68)/.18);
+    for(let k=1;k<count;k++){
+      const start=k*(w+1.68)/count-1.68,l=Math.max(0,start),r=Math.min(w,start+1.68);
+      for(const s of [-1,1]){
+        const low=1.022+s*(l-start-.84),high=low+s*(r-l);
+        mesh.quad(edge(l,low),edge(r,high),edge(r,high+.016),edge(l,low+.016),n,uv,wire);
+      }
     }
     W.walls.push([X,Z,U,T]);
   }
-  panel(-12.8,5.6,-10.1,5.6);panel(-5.75,5.6,-2.54,5.6,true);
+  panel(-12.8,5.6,-10.1,5.6,false,[1]);panel(-5.75,5.6,-2.54,5.6,true);
   for(let j=0;j<4;j++){
     const a=-12.8+j*2.565,b=5.6+j*2.6625;
-    panel(a,16.25,a+2.565,16.25);
+    panel(a,16.25,a+2.565,16.25,false,j===3?[0,1]:[0]);
     for(const x of [-12.8,-2.54])panel(x,b,x,b+2.6625);
   }
   // Low planting under the panels bordering the service entrance.
