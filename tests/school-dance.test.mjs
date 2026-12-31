@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
-import {makeDance,mirrorEye} from '../school-dance.js';
+import {PerspectiveCamera,Raycaster,Vector3} from '../lib/three.module.min.js';
+import {makeDance,makeStudio,mirrorEye} from '../school-dance.js';
 import {makeSchoolRoom} from '../school-room.js';
 
 test('the reflection stays registered to the glass across the floor and at the edge of the door',()=>{
@@ -26,14 +26,30 @@ test('the reflection stays registered to the glass across the floor and at the e
   }
 });
 
-function studio(compact){
+function studio(compact,draw=makeDance){
   const before=globalThis.document,gradient={addColorStop(){}};
   const g=new Proxy({createLinearGradient:()=>gradient,createRadialGradient:()=>gradient},
     {get:(o,k)=>o[k]??(()=>{})});
   globalThis.document={createElement:()=>({getContext:()=>g})};
-  try{return makeSchoolRoom(makeDance,compact)}
+  try{return makeSchoolRoom(draw,compact)}
   finally{if(before)globalThis.document=before;else delete globalThis.document}
 }
+
+for(const compact of [true,false])test('Folded ties stay against both curtain edges, compact='+compact,()=>{
+  const room=studio(compact,makeStudio);
+  try{
+    const meshes=room.scene.children.filter(m=>m.isMesh);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<12400);
+    // The centre seam is directly behind the barre. Check both sides
+    // of each tie from the studio floor before the mirror pass.
+    const depth=(x,y)=>new Raycaster(new Vector3(18.7,y,-2.53-x),new Vector3(1,0,0),0,.65)
+      .intersectObjects(meshes,false)[0].point.x-2.67;
+    for(const y of [1.26,1.56,1.86,2.17,2.68])for(const x of [-.024,.024]){
+      assert.ok(depth(x,y)>16.27&&depth(x,y)<16.326);
+      assert.ok(depth(x,y)<depth(x,y+.11));
+    }
+  }finally{room.dispose()}
+});
 
 for(const compact of [true,false])test('mirror draws only while visible, recovers and releases its target, compact='+compact,()=>{
   const {scene,dispose}=studio(compact);

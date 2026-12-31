@@ -20,6 +20,12 @@ In the [08:08–08:10 sequence](https://www.bilibili.com/video/BV1w4411K7jb/?t=4
 
 A [2018 school profile](https://gz.xdf.cn/study/lxzx/201803/8398570.html) lists a dance studio among the facilities, and the [International School’s own profile](https://cliffordschool.org/zh/2026/10/clifford-school-international-school-profile/) includes dance in the arts programme. Neither locates the room. The film gives no measured plan or floor number. The [model](../school-dance.js) estimates an 11.6 × 16.5 m floor, seven mirror panels and a doorway off the Recreation Center lobby. The right side of the room is partly obscured. The cream seating, [upright piano and stool](https://teozeng.dev/clifford-ride/#school/dance/5) are interpretations of that space. The window scenery, colours, small fittings and pages on the stand are original designs.
 
+## Along the curtain
+
+Walk to the barre in front of the dark curtains and look just above it. In the [07:57.5–07:59 sequence](https://www.bilibili.com/video/BV1w4411K7jb/?t=477), several short pale strips cross one vertical join. The highest strip is more widely separated from the others. The game interprets these as ties, folding each side back against a pleat. Their construction and the repetition of five ties across the other joins are estimates. The [programme and event references](wechat-sources.md#division-and-event-searches) do not establish a permanent layout for the studio.
+
+Each curtain now uses three vertical spans between the rail and the flared hem. The ties use two faces each. The studio alone uses 12,322 triangles in seven batches, saving 572 triangles and 1,144 vertices per full draw, including when seen in the mirror. No extra textures are needed.
+
 ## How the reflection works
 
 The camera behind the glass sits as far from the mirror as the viewer. It renders through the four edges of the glass so that the reflected floor meets the real floor as the viewer moves. The mirror skips the extra render when out of view or when the camera is still in the foyer behind the glass. The [tests](../tests/school-dance.test.mjs) compare projected points with their expected positions on the glass, check recovery from a failed draw and verify that walking back down the steps releases the reflection texture.

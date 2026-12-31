@@ -185,22 +185,35 @@ function ceiling({box,cyl}){
 }
 
 function curtain({box,buf,lin}){
-  // Full-depth pleats, a short kick gap and paired ties at each panel join.
+  // Full-depth pleats and the kick gap. Three vertical spans retain the
+  // sweep of each fold from the rail to the slightly flared hem.
   const cloth=buf('plain'),uv=[[0,0],[1,0],[1,1],[0,1]];
   box('metal',0,3.279,16.29,11.32,.05,.128,steel);
+  let previous;
   for(let i=0;i<6;i++){
     const start=-5.55+1.85*i;
     const point=(k,j)=>{
-      const s=k/36,u=j/4,a=k*pi/3+.21*Math.sin(j+i);
+      const s=k/36,u=j/3,a=k*pi/3+.21*Math.sin(4*u+i);
       return [start+.013+1.823*s+.044*(1-u)*(s-.5),
         .18+3.112*u+.026*Math.cos(s*2*pi+i)*(1-u),16.276+.077*Math.cos(a)+.034*Math.sin(4*s+i)*(1-u)];
     };
-    for(let k=0;k<36;k++)for(let j=0;j<4;j++){
+    for(let k=0;k<36;k++)for(let j=0;j<3;j++){
       const a=point(k,j),b=point(k+1,j),c=point(k+1,j+1),d=point(k,j+1);
       const u=b[2]-a[2],v=a[0]-b[0],l=Math.hypot(u,v);
       cloth.quad(b,a,d,c,[u/l,0,v/l],uv,lin(k%6<3?'#24242c':'#343338'));
     }
-    if(i)for(const y of [.93,1.56,2.19,2.82])box('plain',start,y,16.165,.133,.027,.027,'#aa9882');
+    // At 07:57.5 the short tabs bunch above the barre. Lay them over
+    // the recessed seam, following the adjacent folds at each height.
+    const edge=(s,y)=>{
+      const sample=s>0?point:previous,t=s>0?1:35;
+      const j=(y-.18)/3.112*3,k=Math.floor(j);
+      const a=sample(t,k),b=sample(t,k+1),f=(y-a[1])/(b[1]-a[1]);
+      return [a[0]+(b[0]-a[0])*f,y,a[2]+(b[2]-a[2])*f-.005];
+    };
+    if(i)for(const y of [1.24,1.54,1.84,2.15,2.66])for(const s of [-1,1])
+      cloth.quad([start,y,16.296],edge(s,y-.009*s),edge(s,y+.043-.009*s),
+        [start,y+.043,16.296],[-.48*s,0,-.88],uv,lin('#aa9882'));
+    previous=point;
   }
 }
 
