@@ -22,7 +22,8 @@ test('only the mapped school gets two separate display cases facing 学院路',(
   const art=[];
   for(const [text,x,y,z,yaw,w,h,opt] of labels.slice(0,2)){
     assert.equal(text,'');
-    assert.equal(yaw,-Math.PI/2);
+    assert.ok(Math.sin(yaw)<-.9);
+    assert.ok(Math.cos(yaw)*(z<-123.189?-1:1)>.25);
     assert.ok(x>247&&x<248&&z>-125&&z<-121.4&&y-ground(x,z)>1.4);
     assert.ok(w>1.2&&h>.9);
     const colors=new Set();
@@ -44,6 +45,22 @@ test('only the mapped school gets two separate display cases facing 学院路',(
     assert.ok(x-w/2>246.55);
     for(const a of [-1,1])for(const b of [-1,1]){
       assert.ok(seg(x+a*w/2,z+b*d/2,drive.p[0],drive.p[1])[0]>drive.w/2+.55);
+    }
+  }
+});
+
+test('both display faces follow their frames and stay inside the planted edge',()=>{
+  const cases=boxes.filter(([m,,,,w])=>m==='metal'&&w===.087);
+  assert.equal(cases.length,2);
+  for(const [i,[,x,,z,w,,depth,,yaw]] of cases.entries()){
+    const [,X,,Z,angle,width]=labels[i],c=Math.cos(yaw),s=Math.sin(yaw);
+    assert.ok(Math.abs(angle-yaw+Math.PI/2)<1e-8);
+    assert.ok(Math.abs((X-x)*s+(Z-z)*c)<1e-8&&width<depth);
+    assert.ok((x-X)*c-(z-Z)*s>w/2);
+    for(const side of [-1,1]){
+      const u=x+side*s*depth/2,v=z+side*c*depth/2;
+      assert.ok(Math.hypot((u-248.16)/1.18,(v+123.189)/1.727)<1);
+      assert.ok(Math.hypot(u-247.54,v+123.189)>.15);
     }
   }
 });

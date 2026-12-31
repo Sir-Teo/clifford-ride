@@ -77,17 +77,20 @@ function display({ground,box,cyl,sign,solid,buf,lin}){
   solid(X,Z,2.029,2.251);
   for(const d of [-1,1]){
     solid(X,Z+d*1.352,1.433,.519);
-    const z=Z+d*.823;
-    box('metal',x,y+.975,z,.087,1.064,1.417,dark);
-    box('metal',x-.038,y+1.002,z,.028,1.013,1.356,metal);
-    for(const s of [-1,1]){
-      const u=z+s*.577;
-      cyl('metal',x+.052,y-.044,u,.031,2.104,metal,7);
-      box('metal',x-.058,y+(s>0?1.989:1.023),z,.043,.023,1.346,cream);
-      box('metal',x-.064,y+1.325,z+s*.686,.036,.121,.025,metal);
+    // From the southern end of the crossing the sheet case is square
+    // to the camera while the blue one recedes behind the pole.
+    const z=Z+d*.823,yaw=d*.35,c=Math.cos(yaw),s=Math.sin(yaw);
+    const pos=(u,h,v=0)=>[x+c*u+s*v,y+h,z-s*u+c*v];
+    const frame=(u,h,v,w,H,D,tint)=>box('metal',...pos(u,h,v),w,H,D,tint,yaw);
+    frame(0,.975,0,.087,1.064,1.417,dark);
+    frame(-.038,1.002,0,.028,1.013,1.356,metal);
+    for(const side of [-1,1]){
+      frame(.052,-.044,side*.642,.055,2.104,.055,metal);
+      frame(-.058,side>0?1.989:1.023,0,.043,.023,1.346,cream);
+      frame(-.064,1.325,side*.686,.036,.121,.025,metal);
     }
-    box('metal',x-.01,y+2.037,z,.139,.043,1.467,metal);
-    sign('',x-.061,y+1.508,z,-Math.PI/2,1.302,.934,
+    frame(-.01,2.037,0,.139,.043,1.467,metal);
+    sign('',...pos(-.061,1.508),yaw-Math.PI/2,1.302,.934,
       {draw:(g,w,h)=>panelArt(g,w,h,d<0),bg:cream,pixelsPerMetre:99,glow:.064});
   }
   cyl('metal',x-.11,y-.045,Z,.073,4.72,'#707877',10,.055);
