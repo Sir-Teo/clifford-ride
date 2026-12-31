@@ -83,6 +83,22 @@ for(const compact of [false,true]){
       assert.equal(+chars.join(''),numbers[i]);
     }
     for(const b of Object.values(batches))for(let i=0;i<b.nv;i++)inside(b.P[i*3],b.P[i*3+2]);
+    // The down-facing lens stays centred in front of the digits,
+    // including on the two entrances turned with the road.
+    const lens=batches.shoreLens;
+    assert.ok(!boxes.some(b=>b.m==='shoreLens'));
+    for(const d of doors){
+      const x=d.x+.805*Math.sin(d.a),z=d.z-.805*Math.cos(d.a);
+      const rim=new Set();
+      for(let i=0;i<lens.nv;i++){
+        const [X,Y,Z]=lens.P.subarray(3*i,3*i+3);
+        if(Math.abs(Y-d.base-2.486)>.001||Math.hypot(X-x,Z-z)>.2)continue;
+        assert.ok(Math.abs(Math.hypot(X-x,Z-z)-.093)<.001);
+        assert.ok(lens.N[i*4+1]<0);
+        if(lens.N[i*4+1]===-127)rim.add(X+','+Z);
+      }
+      assert.equal(rim.size,8,String(d.number));
+    }
     const paths=shorePaths(sites,ground,roads);
     items.push(...shoreGardens(env,sites,paths));
     assert.ok(items.some(t=>t.k===1&&Math.abs(t.x-218.4)<.5&&t.z>923&&t.z<926));

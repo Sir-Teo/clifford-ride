@@ -25,6 +25,12 @@ The [centre of the long block](https://map.baidu.com/@12616770.55,2610354.3,19z#
 * The [nine secondary garden stairs](../yihu-frontage.js) have shorter railings, individual doors, treads fitted to the slope and gaps in the hedge. Their exact widths, tread counts and door finishes are estimates. Trees, flowers, laundry, private grilles and air conditioners may have changed since the photographs. Other secondary entrances may be hidden by planting.
 * The two graphics profiles share the same geometry, planter locations and number layout. One strip of ten brass digits covers all entrances, using 140 × 21 pixels in compact and 320 × 48 in full. No imagery is embedded in the game.
 
+## Canopy lights
+
+[Stand under the canopy at 27](../index.html#survey/354.55/923.4/180/12/50/1.65). The [oblique view at 27](https://mapsv0.bdimg.com/?qt=pdata&pos=3_10&z=5&sid=09004800121705021554316829B&from=PC) and [frontal view at 29](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800121705021554216709B&from=PC) show a round dark rim and pale shallow shade directly over the gold numerals. The eight-sided profile approximates the curve. Its 36.6 cm diameter, depth and repetition across all fourteen stair entrances are estimates.
+
+One lamp per canopy now uses the existing night material. Removing the second overlapping square fixture and flattening the recessed door panels saves 532 triangles across the seven roofs. The landing widths, intercom positions and gold number layout stay fixed. The 60.20 m walk to entrances 27 and 28 and back to 倚湖路 passed in full Chromium and compact mobile WebKit.
+
 ## Checks
 
 [Regression tests](../tests/yihu-stairs.test.mjs) check the 14 numbers in street-reading order, including the rotated eastern pair, the removal of the middle landing, the nine garden steps and their plant clearances. The building rings stay at least 8.62 m inside the first estate polygon and 1.14 m inside the 倚湖湾 zone. The tests check rendered wall corners and façade vertices against both boundaries. The minimum margins refer to the original outlines.

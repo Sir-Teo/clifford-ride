@@ -68,11 +68,26 @@ function brass({mats,cv,tx,night,compact}){
   night.push([m,.69]);
 }
 
+// The round shade under the tiled canopy has a dark projecting rim.
+// Three quads close the underside, with no hidden caps against the roof.
+function porchLight({quad},v){
+  const ring=(r,y)=>Array.from({length:8},(_,i)=>
+    [r*Math.cos(i*Math.PI/4),y,v-.805+r*Math.sin(i*Math.PI/4)]);
+  const top=ring(.183,2.57),lip=ring(.158,2.54),base=ring(.093,2.486),glass='#f7eed6';
+  for(let i=0;i<8;i++){
+    const j=(i+1)%8;
+    quad('metal',[top[i],top[j],lip[j],lip[i]],'#4b463c');
+    quad('shoreLens',[lip[i],lip[j],base[j],base[i]],glass);
+  }
+  for(let i=1;i<7;i+=2)quad('shoreLens',[base[0],base[i],base[i+1],base[i+2]],glass);
+}
+
 function lobby(e,v,number){
   const {block}=e;
-  block(0,0,v-.056,2.3,2.56,.115,'#292722','metal');
-  block(0,2.073,v-.129,2.32,.481,.086,'#373533','metal');
-  block(0,2.063,v-.142,1.83,.027,.087,'#958875','metal');
+  // Only the front of the recess shows between the tiled piers.
+  strip(e,1.15,v-.114,-1.15,v-.114,0,2.56,'#292722');
+  strip(e,1.16,v-.172,-1.16,v-.172,2.073,2.554,'#373533');
+  strip(e,.915,v-.186,-.915,v-.186,2.063,2.09,'#958875');
   for(const [i,d] of [...String(number)].entries()){
     const u=.246-i*.246,l=(Number(d)*32+1)/320,r=l+30/320;
     // Faces north. The reader's left is east on this side of 倚湖路.
@@ -91,10 +106,10 @@ function lobby(e,v,number){
     block(k*1.43,0,v-.177,.083,2.55,.087,shadow);
   }
   block(-.985,1.11,v-.144,.132,.291,.036,'#8d9391','metal');
-  block(-.985,1.27,v-.167,.089,.081,.017,'#20342f','metal');
+  strip(e,-.941,v-.176,-1.029,v-.176,1.27,1.351,'#20342f');
   block(0,2.57,v-.706,2.95,.151,1.435,tile,'schoolTile');
   block(0,2.717,v-.711,3.008,.036,1.462,'#cec8b9');
-  block(0,2.53,v-.805,.28,.04,.28,'#f8f2d8','white');
+  porchLight(e,v);
   block(0,0,v-.705,1.99,.024,1.415,'#4a413b');
   block(0,.023,v-.705,1.64,.012,1.14,'#c6ac94','pave');
 }

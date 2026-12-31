@@ -56,13 +56,11 @@ export function yihuTerraces(env,s,items){
     const e=hupanEnv(env,{x:s.x+c*u,z:s.z+t*u,base,seed,fx:-t,fz:c});
     const {block,quad}=e;
     frontage(e,doors[i],seed);
-    // Inset black stone rectangle and flush light under the canopy.
+    // Inset black stone rectangle. The canopy light belongs to the lobby.
     for(const sign of [-1,1]){
       block(.613*sign,.035,v-.704,.057,.006,.895,'#51473c','metal');
       block(0,.035,v-.704+sign*.418,1.225,.006,.059,'#51473c','metal');
     }
-    block(0,2.491,v-.806,.339,.037,.339,'#443d33','metal');
-    block(0,2.483,v-.806,.258,.008,.258,'#f8eacc','shoreLens');
     block(.967,1.05,v-.153,.135,.39,.037,'#a29a88','metal');
     for(const h of [1.093,1.275])block(.967,h,v-.177,.108,.105,.021,'#373936','metal');
     if(number===32){
