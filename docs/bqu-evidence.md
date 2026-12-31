@@ -50,3 +50,9 @@ The source photographs span several years. No flight by [Andy](bilibili-referenc
 The full model has 997 arched openings in A区 and 820 in B区. Each keeps its existing 18 facets under the curved lintel, including the individual normals and darkening toward the recessed side. Above each curve, two triangle fans share the crown. This reduces the planar section from 72 vertices and 36 triangles to 21 vertices and 19 triangles. Across both districts the model saves 92,667 vertices and 30,889 triangles before packing. No survey positions or inferred opening sizes changed.
 
 The [arch checks](../tests/bqu-block.test.mjs) compare every sample, projected area, winding, normal and seeded mosaic coordinate against the previous geometry. From [Third Street](../index.html#survey/740/-493/0/14/80/2.7), full Chromium retained 632 draw calls and fell from 1,801,476 to 1,799,827 visible triangles. The compact frontage uses its own geometry. WebKit stayed at 330 calls and 568,299 triangles with identical screenshots. The [three garden links](../tests/estate-bqu-walk.cjs) still supported the 246.93 m walk in both profiles.
+
+## Street names across the villa districts
+
+Search, the painted map and the walking labels use the same [street sections](../villa-streets.js). On 11th Street the name changes from 福华 in [C区](cqu-evidence.md) to 福临 at 福华路, then to 福祥 at 福临路. The breakpoints follow the model’s junctions. The photographs support individual signs, including those on [8th and 10th Streets in A区](aqu-evidence.md). Extending the prefixes to the other parallel rows is an inference. On 17th and 18th Streets the eastern stretch keeps the imported 福华 name in [D区](dqu-evidence.md). The two 福华 stretches have separate search results.
+
+Garden walk, promenade and bridge labels describe the modeled surfaces. Their boundaries follow the paving and deck outlines and are approximate.

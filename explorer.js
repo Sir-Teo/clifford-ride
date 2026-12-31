@@ -1,3 +1,4 @@
+import {villaName} from './villa-streets.js';
 import {campusMapStart} from './campus-map-start.js';
 import {cycleControls} from './map-cycle.js';
 import {catalogue,districtName,streetName} from './explore-places.js';
@@ -110,7 +111,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
   }
   function describe(){
     const {x,z}=view;
-    const nearby=district(x,z),road=start?.r?.n||'';
+    const nearby=district(x,z),road=start?.r?.n?villaName(start.r,start.x):'';
     const name=lang()==='en'?streetName(road):road;
     const title=campus?.[lang()]||selected?.[lang()]||name||nearby||t('Clifford Estates','祈福新邨');
     const distance=start?Math.round(Math.hypot(start.x-x,start.z-z)):0;
@@ -132,7 +133,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
   }
   function streetStart(){
     const [x,z]=selected?.approach||[view.x,view.z];
-    return ridePoint(world.mapRoads||roads,x,z,selected?.entrance||selected?.r,selected?.turnAround);
+    return ridePoint(world.mapRoads||roads,x,z,selected?.entrance||selected?.r?.source||selected?.r,selected?.turnAround);
   }
   function settle(){
     clearTimeout(settleTimer);settleTimer=0;

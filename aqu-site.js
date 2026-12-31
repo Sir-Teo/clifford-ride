@@ -2,30 +2,9 @@
 // local segments of the prepared streets, including inserted junctions.
 import {sceneBuildings} from './hupan-site.js';
 
-const survey=[
-  [693,600.7,-575.4,755.6,-575.8],
-  [672,619.3,-533.8,803.3,-534.4],
-  [692,670.5,-493.4,897.5,-494.2],
-  [691,721.6,-453,961.1,-453.8],
-  [690,772.7,-412.7,977.1,-413.4],
-  [174,823.8,-372.3,983.8,-372.8],
-  [251,856.5,-330.6,1107.1,-331.5],
-  [703,856.9,-289.8,1129.6,-290.7],
-  [259,857,-249.1,1132.5,-250],
-  [261,857.2,-208.3,1120.2,-209.2],
-  [702,857.3,-167.5,1107.6,-168.4],
-  [701,857.4,-126.8,1108.4,-127.6],
-  [700,857.5,-86,1130,-86.9],
-  [699,857.7,-45.2,1158.7,-46.1],
-];
-export const aquRoads=survey.map(([i])=>i);
-// Some map features cross several districts. Only change the name and
-// kerb profile on the portion between this district's two intersections.
-const stretches=new Map(survey.map(([id,x,,X])=>[id,[x,id===174?999.8:X]]));
-export function aquStreet(id,x){
-  const range=stretches.get(id);
-  return !!range&&x>=range[0]&&x<=range[1];
-}
+import {survey,aquRoads,aquStreet} from './villa-streets.js';
+export {aquRoads,aquStreet};
+
 const axes=survey.map(([i,x,z,X,Z])=>{
   const slope=(Z-z)/(X-x);
   return {i,slope,z:u=>z+slope*(u-x),offset:2.75*Math.hypot(1,slope)};

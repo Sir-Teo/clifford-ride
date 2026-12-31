@@ -1,14 +1,11 @@
-import {aquStreet} from './aqu-site.js';
 import {at} from './world.js';
 import {itinerary} from './routing.js';
 
 export const aquSpeed=2.08;
 export const aquSigns=[[8,866.68,-326.62],[10,1118.43,-254.03]];
 
-// The same through street also has local names in C and B.
-export function fuxiangName(r,x){
-  return r?.n&&aquStreet(r.i,x)?r.n.replace(/^福华/,'福祥'):r?.n;
-}
+import {fuxiangName} from './villa-streets.js';
+export {fuxiangName};
 
 // Ride into the A section of 8th Street from the west. The photographed
 // no-entry sign at the far end of 10th faces the opposite direction.

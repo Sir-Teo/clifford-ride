@@ -3,13 +3,8 @@ import {itinerary} from './routing.js';
 
 export const bquSpeed=2.12;
 
-// Imagery shows 福临十一街 on this stretch of the continuous 11th Street
-// axis. The shared map name 福华十一街 is correct in C区, further west.
-export function fulinName(r,x){
-  if(!r?.n||!r.p?.[2]||x<r.p[1][0]||x>r.p[2][0])return r?.n;
-  return [174,251,703,259,261,702,701,700,699,258,709].includes(r.i)
-    ?r.n.replace(/^福华/,'福临'):r.n;
-}
+import {fulinName} from './villa-streets.js';
+export {fulinName};
 
 export function bquTrip(roads){
   const start=roads[251],link=roads[698],end=roads[261];

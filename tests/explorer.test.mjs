@@ -74,3 +74,25 @@ test('driving links share the world bounds and preserve the pickup direction',()
   for(const hash of ['#drive','#drive///','#drive/40000/0/2','#drive/0/0/NaN','#drive/1/2/3/4'])
     assert.equal(parsePosition(hash,box),null);
 });
+
+test('local street searches and highlights preserve the continuous villa roads',()=>{
+  const parts=places.labelRoads.filter(r=>r.source);
+  assert.equal(parts.filter(r=>r.n.startsWith('福祥')).length,14);
+  assert.equal(parts.filter(r=>r.n.startsWith('福临')).length,11);
+  for(const r of parts){
+    assert.equal(roads[r.i],r.source);
+    assert.equal(r.L[0],0);
+    assert.equal(r.L.at(-1),r.len);
+    assert.equal(r.L.length,r.p.length);
+    assert.ok(places.search(r.n).some(p=>p.r===r));
+  }
+  for(const [prefix,x,zone] of [['福华',508.45,'C区'],['福临',729.65,'B区'],['福祥',988.7,'A区']]){
+    const name=prefix+'十一街',p=places.search(name)[0];
+    assert.equal(p,places.search(streetName(name))[0]);
+    assert.ok(Math.abs(p.x-x)<.001);
+    assert.equal(places.district(p.x,p.z),zone);
+    assert.equal(p.r.source,roads[261]);
+  }
+  assert.equal(roads[261].n,'福华十一街');
+  assert.equal(roads[261].p.length,4);
+});

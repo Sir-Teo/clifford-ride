@@ -76,6 +76,20 @@ const root=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     assert.equal(await p.locator('#tripFrom option').count(),20);
     await p.tap('#closePlan');
     await p.tap('#exploreLang');
+    for(const [query,title,zone] of [
+      ['福华十一街','Fuhua 11th Street','Zone C'],
+      ['福临十一街','Fulin 11th Street','Zone B'],
+      ['福祥十一街','Fuxiang 11th Street','Zone A']
+    ]){
+      await p.fill('#mapSearch',query);
+      await p.keyboard.press('Enter');
+      assert.equal(await p.textContent('#locName'),title);
+      assert.equal(await p.textContent('#locDetail'),zone);
+      await p.tap('#mapCycle');
+      await p.waitForSelector('#bikeAim');
+      assert.equal(await p.textContent('#locName'),title);
+      await p.tap('#mapCycle');await moved();
+    }
     // Preserve the row in a narrow map card, including both copies
     // of the disputed number. Each walk starts beside its own path.
     for(const [name,label,x,z] of [

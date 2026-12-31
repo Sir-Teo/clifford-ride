@@ -1,3 +1,4 @@
+import {villaName} from './villa-streets.js';
 import {mapBike} from './map-bike.js';
 import {streetName} from './explore-places.js';
 
@@ -18,9 +19,11 @@ export function cycleControls($,world,lookup,t,follow){
     $('rideHere').setAttribute('aria-label',active?t('3D walk','三维步行'):t('Walk from here in 3D','从这里开始三维步行'));
     if(active)stats();
   }
+  let lastName,english;
   function stats(){
-    const n=walker.road.n;
-    const name=n?t(streetName(n),n):t('Clifford Estates','祈福新邨');
+    const n=villaName(walker.road,walker.x);
+    if(n&&lastName!==n){lastName=n;english=streetName(n)}
+    const name=n?t(english,n):t('Clifford Estates','祈福新邨');
     if($('locName').textContent!==name)$('locName').textContent=$('locName').title=name;
     const distance=walker.dist<1000?Math.floor(walker.dist)+t(' m',' 米'):(walker.dist/1000).toFixed(2)+t(' km',' 公里');
     const stats=walker.dist===0?

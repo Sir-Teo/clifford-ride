@@ -1,3 +1,4 @@
+import {labelSections} from './villa-streets.js';
 import {campusStops} from './campus-grounds.js';
 import {schoolDirectory} from './school-directory.js';
 import {at,pts} from './road-surface.js';
@@ -73,6 +74,7 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
     p.photo||=nearbyPhoto[p.start];
     p.icon=p.type==='view'?'camera':icon(p.zh,p.type==='photo'?'poi':p.type);
     all.push(p);
+    if(p.type==='street'&&p.r.source)addresses.set(normalize(p.zh),p);
     if(p.type==='zone'&&p.en!==p.zh)addresses.set(normalize(p.en),p);
   }
   for(const p of pins)add({...p,type:'poi',pr:p.zh==='千色园'?-1:p.pr});
@@ -91,13 +93,22 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
   const street=new Map();
   const qingyi=new Map(mapRoads.filter(r=>r.qingyi).map(r=>[r.n,r]));
   const district=districtNames(D.zones,roads);
-  for(const r of roads)if(r.n&&(!street.has(r.n)||street.get(r.n).len<r.len))street.set(r.n,r);
-  for(const [zh,r] of street){
+  // Preserve existing catalogue order for history entries.
+  for(const r of roads)if(r.n)street.set(r.n,null);
+  const original=street.size,labelRoads=roads.flatMap(labelSections);
+  for(const r of labelRoads)if(r.n){
+    const best=street.get(r.n);
+    if(!best||best.len<r.len)street.set(r.n,r);
+  }
+  function addStreet([zh,r]){
+    if(!r)return;
     const [x,z]=at(r,r.len/2);
     const east=qingyi.has(zh);
     add({zh:zh+(east?'（东）':''),en:streetName(zh)+(east?' · East':''),x,z,type:'street',r,
       alias:east?'青怡居'+zh.slice(2):undefined});
   }
+  const entries=[...street];
+  entries.slice(0,original).forEach(addStreet);
   // Several oval signs carry the same number on the two sides of
   // Spring Garden. Keep each approach searchable at its own position.
   const walks=mapRoads.filter(r=>r.foot&&r.n);
@@ -219,6 +230,13 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
     add({type:'ground',x,z,en,zh,start,alias:start+' Clifford School '+en+' 祈福英校'+zh});
   }
   if(cuiyi)add({zh:'翠怡居',en:districtName('翠怡居'),x:cuiyi[0],z:cuiyi[1],alias:'祈福新邨翠怡居',type:'zone',pr:4});
+  entries.slice(original).forEach(addStreet);
+  // The B section separates two 福华 stretches on 17th and 18th.
+  // Keep the longer D section and offer the western C section too.
+  for(const r of labelRoads)if(r.source&&r.n===r.source.n&&street.get(r.n)!==r){
+    const [x,z]=at(r,r.len/2),zone=district(x,z);
+    add({zh:r.n+'（'+zone+'）',en:streetName(r.n)+' · '+districtName(zone),x,z,type:'street',r});
+  }
   const rank=p=>p.type==='ground'?4:p.type==='room'?3:p.type==='view'?2:p.type==='photo'?1:0;
   const labels=all.filter(p=>p.pr!=null).sort((a,b)=>a.pr-b.pr);
   function search(query){
@@ -233,26 +251,31 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
       rank(a)-rank(b)||
       Number(!a.key.startsWith(key))-Number(!b.key.startsWith(key))).slice(0,40);
   }
-  return {search,labels,all,cameras,school,district};
+  return {search,labels,all,cameras,school,district,labelRoads};
 }
 
 export function districtNames(zones,roads){
   const edge=roads?.[594]?.n==='绿怡十一街'&&roads[594].p;
-  const rings=zones.map(([n,,,r])=>[n,pts(r)]);
+  const rings=zones.map(([name,,,r])=>{
+    const ring=pts(r),xs=ring.map(p=>p[0]),zs=ring.map(p=>p[1]);
+    return {n:name.replace(/^祈福新[村邨]/,''),ring,left:Math.min(...xs),right:Math.max(...xs),
+      top:Math.min(...zs),bottom:Math.max(...zs)};
+  });
   return (x,z)=>{
-    for(const [n,ring] of rings){
+    for(const {n,ring,left,right,top,bottom} of rings){
+      if(x<left||x>right||z<top||z>bottom)continue;
       let inside=false;
       for(let i=0,j=ring.length-1;i<ring.length;j=i++){
         const [a,b]=ring[i],[c,d]=ring[j];
         if((b>z)!==(d>z)&&x<(c-a)*(z-b)/(d-b)+a)inside=!inside;
       }
-      if(inside&&edge&&n==='祈福新邨绿怡居'){
+      if(inside&&edge&&n==='绿怡居'){
         for(let i=1;i<edge.length;i++){
           const [l,a]=edge[i-1],[r,b]=edge[i];
           if(x<=r||i===edge.length-1)return z<a+(b-a)*Math.max(0,Math.min(1,(x-l)/(r-l)))?'翠怡居':'绿怡居';
         }
       }
-      if(inside)return n.replace(/^祈福新[村邨]/,'');
+      if(inside)return n;
     }
     return '';
   };

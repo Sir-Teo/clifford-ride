@@ -94,6 +94,7 @@ const southern=circle(-1105.3,562.5,5.25);
 const half=1.78,shift=.55;
 const bridge=[[-10.9,-half+shift],[0,-half+shift],[0,-half-shift],[10.9,-half-shift],
   [10.9,half-shift],[0,half-shift],[0,half+shift],[-10.9,half+shift]].map(q=>crossing(...q));
+export const onYiyunBridge=(x,z)=>on(bridge,x,z);
 const gazebos=[
   {p:frame(-1009,326,.04),a:.04,dir:1,i:0},
   {p:frame(-1120.7,532,-.075),a:-.075,dir:-1,i:2}

@@ -331,7 +331,7 @@ import {huoliLook} from './huoli-ride.js';
 import {huoliLift,huoliBlocked,onHuoliBridge} from './huoli-lake.js';
 import {blocksHuoliGate,gatePlants,gateLift} from './huoli-gate.js';
 import {atBreezeCorner,cornerLift} from './breeze-junction.js';
-import {breezeLift,breezeBlocked} from './breeze-pools.js';
+import {breezeLift,breezeBlocked,onYiyunBridge} from './breeze-pools.js';
 import {funingCut,funingLift,funingLip} from './funing-verge.js';
 import {schoolGround} from './yuxian-site.js';
 import {yuxianDrive} from './yuxian-yard.js';
@@ -368,7 +368,7 @@ import {shopLift as lakeviewShopLift} from './hujing-shop-plan.js';
 import {courtHeight,hujingCourtDetails} from './hujing-courts.js';
 import {shanApproachLift as apartmentApproachLift} from './shan-approach.js';
 import {springMap} from './shan-walk-map.js';
-import {streetName} from './explore-places.js';
+import {streetName,districtNames,districtName} from './explore-places.js';
 import {shanGardens,shanBlocked,shanLift} from './shan-gardens.js';
 import {bendPlanting} from './shan-bend.js';
 import {fittedCovers} from './shan-sunshade.js';
@@ -3182,7 +3182,7 @@ function pause(v) {
 const tap=(id,f)=>$(id).onclick=e=>{f();if(e.detail)$(id).blur()};tap('bDrive',()=>{audio();toggleDrive()});
 $('drivePedals').addEventListener('pointerdown',audio);
 tap('bMap',()=>mode==='air'?back():toAir());tap('bTime',()=>setTime((time+1)%3));tap('bRain',()=>setRain(!weather.enabled));tap('bRun',()=>{run=!run;$('bRun').setAttribute('aria-pressed',run)});tap('bLang',()=>{lang=lang==='en'?'zh':'en';try{localStorage.setItem('ride-lang',lang)}catch{}words()});tap('bPause',()=>pause(true));tap('resume',()=>pause(false));tap('sound',()=>{snd=!snd;if(!snd&&AC){AC.close();AC=passing=engine=showerSound=ambient=null}words()});
-const mini=$('mini').getContext('2d'),ZP=D.zones.map(z=>[z[0],W.pts(z[3])]).filter(z=>z[1].length>2);let mt=0,hudK='';
+const mini=$('mini').getContext('2d'),zoneAt=districtNames(D.zones,W.roads);let mt=0,hudK='';
 function localStreetName(r,x){
   // The survey names only the northbound half of this divided avenue.
   if(D.avenueApproach&&r.i===7&&!r.n)return lang==='zh'?'祈福大道':streetName('祈福大道');
@@ -3192,6 +3192,16 @@ function localStreetName(r,x){
     if(name!==r.n)return name;
   }
   return D.bqu?fulinName(r,x):r.n;
+}
+let lastStreet,translatedStreet;
+function hudStreet(r,x){
+  const name=localStreetName(r,x);
+  if(!name||lang==='zh')return name;
+  if(name!==lastStreet){
+    lastStreet=name;
+    translatedStreet=streetName(name);
+  }
+  return translatedStreet;
 }
 let miniSports,miniKey='';
 const drawGardens=gardenMini(D,W.tops,mall);
@@ -3290,6 +3300,20 @@ function hud(){
     [nm,t]=lang==='zh'?['祈福缤纷世界','迎福路 · 落客区']:['Clifford Wonderland','Yingfu Road · Drop-off'];
   }else if(mall&&foodLane(x,z)){
     [nm,t]=lang==='zh'?['祈福食街','鸿福路 · 落客区']:['Food Street','Hongfu Road · Drop-off'];
+  }else if(mall&&z>=-755.8&&westCourtLift(x,z)>0){
+    [nm,t]=lang==='zh'?['祈福缤纷汇','祈福食街 · 3号门']:['Binfenhui','Food Street · Gate 3'];
+  }else if(mall&&wonderCourtLift(x,z)>0){
+    const garage=x<470.3;
+    [nm,t]=lang==='zh'?['祈福缤纷汇',garage?'鸿福路B':'动感乐园']:['Binfenhui',garage?'Hongfu Road B':'Wonder Park'];
+  }else if(D.huoli&&onHuoliBridge(x,z)){
+    [nm,t]=lang==='zh'?['活力花园','水上步道']:['Huoli Garden','Footbridge'];
+  }else if(D.huoli&&(gateLift(x,z)>0||z>=-602.76&&z<=-601.75&&Math.abs(x-42)<=1.4)){
+    // The map starts on the east approach a metre before the raised paving.
+    nm=lang==='zh'?'活力花园':'Huoli Garden';
+    if(z>=-616.9)t=lang==='zh'?'南门':'South gate';
+    else if(Math.hypot(x-37.5,z+626)<11.75)t=lang==='zh'?'花园环岛':'Garden circle';
+    else if(z< -636)t=lang==='zh'?'滨水步道':'Promenade';
+    else t=lang==='zh'?'花园步道':'Garden walk';
   }else if(D.avenuePalms&&eightLift(x,z)||D.avenueApproach&&southAvenueLift(x,z)){
     [nm,t]=lang==='zh'?['祈福大道','路边停车位']:['Clifford Avenue','Kerbside parking'];
   }else if(D.zhongfu&&zhongfuApron(x,z)){
@@ -3318,8 +3342,13 @@ function hud(){
     [nm,t]=lang==='zh'?['B区','花园步道']:['Zone B','Garden walk'];
   }else if(D.xiaofeng&&xiaofengLift(x,z,ground)>0){
     [nm,t]=lang==='zh'?['晓峰园','山坡车道']:['Xiaofeng','Hillside drive'];
+  }else if(D.banshan&&(banshanLift(x,z,ground)>0||hillsideLift(hillDoors,x,z,ground)>0)){
+    [nm,t]=lang==='zh'?['祈福·半山臻品','花园步道']:['Banshan Zhenpin','Garden walk'];
   }else if(D.yiyunCourt&&yiyunDrive(x,z)){
-    [nm,t]=lang==='zh'?['倚云居','出口经129号岗亭']:['Yiyun','Exit via booth 129'];
+    [nm,t]=lang==='zh'?['倚云居','出口经129号岗亭']:['Rainbow Court','Exit via booth 129'];
+  }else if(D.yiyunCourt&&z>454&&z<591&&(breezeLift(x,z,ground)>0||(!n||n.e>0)&&yiyunOnWalk(x,z))){
+    const bridge=onYiyunBridge(x,z);
+    [nm,t]=lang==='zh'?['倚云居',bridge?'花园木桥':'花园步道']:['Rainbow Court',bridge?'Garden bridge':'Garden walk'];
   }else if(D.yuxiu&&yuxiuDrive(x,z)){
     [nm,t]=lang==='zh'?['毓秀小学','下坡往晋景路']:['Yuxiu Primary','Downhill to Jinjing Road'];
   }else if(D.yuxian&&yuxianDrive(x,z)){
@@ -3335,7 +3364,7 @@ function hud(){
   }else if(gardenLawn(x,z)){
     [nm,t]=lang==='zh'?['青怡居','六街花园']:['Qingyi','6th St garden'];
   }else if(luyiFoot(x,z)){
-    [nm,t]=lang==='zh'?['绿怡居','林下长椅']:['Luyi','Garden seats'];
+    [nm,t]=lang==='zh'?['绿怡居','林下长椅']:['Lüyi','Garden seats'];
   }else if(lakeShadeFoot(x,z)){
     [nm,t]=lang==='zh'?['祈福湖','北岸凉亭']:['Clifford Lake','North shore shelter'];
   }else if(ninthLawn(x,z)){
@@ -3357,13 +3386,13 @@ function hud(){
     [nm,t]=haiqing;
   }else if(frontage){
     [nm,t]=frontage;
-    if(n.r.n)nm=localStreetName(n.r,x);
+    if(n.r.n)nm=hudStreet(n.r,x);
   }else{
     nm=lakePaving(x,z)?(lang==='zh'?'祈福湖畔':'Clifford Lake'):
       parkPaving(x,z)||onMartLink(x,z)||inQiansePlaza(x,z)?(lang==='zh'?'千色园':'Qianse Garden'):
-      n&&n.e<3?(localStreetName(n.r,x)||L('path')):L('grass');
-    const zone=ZP.find(q=>W.inside(q[1],x,z));
-    t=zone?zone[0]:'';
+      n&&n.e<3?(hudStreet(n.r,x)||L('path')):L('grass');
+    const zone=zoneAt(x,z);
+    t=lang==='zh'?zone:districtName(zone);
     if(!zone){
       let nearest=null;
       for(const p of D.pois){

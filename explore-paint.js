@@ -52,7 +52,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     for(const hole of holes||[])a.path.addPath(shape(pts(hole)).path);
     return a;
   });
-  const paths=mapRoads.map(r=>({...shape(r.p,false),road:r,name:r.n&&streetName(r.n)}))
+  const paths=places.labelRoads.concat(mapRoads.slice(roads.length)).map(r=>({...shape(r.p,false),road:r,name:r.n&&streetName(r.n)}))
     .sort((a,b)=>b.road.c-a.road.c||a.road.len-b.road.len);
   const blocks=footprints.map(p=>shape(p));
   const detailInk={court:'#ebe2d5',deck:'#e8cfab',sail:'#fffdf3',fold:'#eae6d6',mast:'#a29475',gate:'#425956',
