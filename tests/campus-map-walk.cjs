@@ -20,7 +20,9 @@ const phone=!!process.env.WEBKIT;
     const {campusStops}=await import('../campus-grounds.js');
     const deck=[[265,-529,'startline'],[276,-550,'northbend'],[305,-562,'skipping'],
       [330,-541,'goal'],[353,-530,'sandpit'],[305,-497,'midfield']];
-    for(const [x,z,id] of [...deck,[381,-239,'stand'],[389,-339.35,'sideline'],[325,45,'garden']]){
+    const plaza=[[248,-155,'portico'],[295,-151,'stool'],[316,-159,'twinpalms'],
+      [301,-159,'gable'],[307.65,-155,'upperfront'],[307.65,-161.25,'lowerfront']];
+    for(const [x,z,id] of [...plaza,...deck,[381,-239,'stand'],[389,-339.35,'sideline'],[325,45,'garden']]){
       const stop=campusStops.find(s=>s.id===id);
       url.hash='explore/'+(x-10)+'/'+z+'/6';
       await p.goto(url.href);
@@ -37,8 +39,8 @@ const phone=!!process.env.WEBKIT;
         const [,X,Z]=new URL(p.url()).hash.split('/');
         assert.ok(Math.hypot(X-stop.x,Z-stop.z)<.01,id);
         assert.equal(await p.textContent('#locName'),stop.en);
-        // campus-photos.cjs exercises the six corresponding 3D starts.
-        if(z< -400){await p.goto('about:blank');continue}
+        // campus-photos.cjs exercises the corresponding 3D starts.
+        if(id!=='stand'&&id!=='sideline'){await p.goto('about:blank');continue}
         if(id==='stand'){
           await p.tap('#mapCycle');
           await p.waitForSelector('#bikeAim',{state:'hidden'});

@@ -34,10 +34,19 @@ export function campusWalks(){
   link('southgate',[239.8,-129.7],'southgate',[274.47,-129.7]);
 
   // Gate 1, the two teaching wings and the forecourt.
-  link('gate',[240,-154.4],[252.06,-154.39],[259.35,-153.9],'gate',[264.36,-154.46],[268.08,-154.48],[275.4,-152.95],[277.75,-152.45]);
+  const gateCorner=[245.9,-154.39];
+  link('portico',[240,-154.4],gateCorner,'portico',[252.06,-154.39]);
+  link('gate',[252.06,-154.39],[259.35,-153.9],'gate',[264.36,-154.46],[268.08,-154.48],[275.4,-152.95],[277.75,-152.45]);
   link('courtyard',[277.75,-152.45],'courtyard',[307.65,-152.45]);
   link('lower',[307.65,-152.45],'lower',[307.65,-114]);
-  link('upper',[307.65,-152.45],'upper',[307.65,-201.42]);
+  link('upperfront',[307.65,-152.45],'upperfront');
+  link('lowerfront','upperfront','lowerfront','upper');
+  link('upper','upper',[307.65,-201.42]);
+  // CA film angles across the lawn, with a return past Administration.
+  link('stool','courtyard','stool','lower');
+  link('gable','stool','gable','kick');
+  link('twinpalms','upperfront','twinpalms','admin');
+  link('gable','gable','upperfront');
   link('kick','kick','upper');
   // The model encloses this courtyard. Do not cut through the classroom wall.
   link('upperyard','upperyard',[312.1,-232.6],[312.1,-243.1],[306.28,-243.1],[306.28,-232.6],[300.45,-232.6],[300.45,-243.1],[301,-247.64],[311.55,-247.64],'upperyard');
@@ -97,7 +106,7 @@ export function campusWalks(){
     [234.04,-394.66],[234.04,-393],street('recreation'),street('gatecrossing'),street('facade'),west,
     street('verge'),street('luyinan'),[232.3,176],street('palms'),[232.45,297.2],[232.22,329.9],[232.2,349]);
   // At 绿怡南路 cross on the ten painted bars and pass inside the camera post.
-  link('xueyuan',street('sixteen'),eastZebra,street('schoolwall'),street('rail'),east,
+  link('xueyuan',street('sixteen'),eastZebra,street('schoolwall'),street('rail'),gateCorner,east,
     street('crossing'),street('scooters'),[245.57,0],[246.65,74],[248.5,82],[248.5,95.1],
     [246.32,95.4],[245.3,97.8],street('cuihu'),[245,259.3],street('lakeside'),[244.7,349]);
   // Keep the public side of the closed garden gate separate from the

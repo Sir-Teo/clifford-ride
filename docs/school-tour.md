@@ -4,7 +4,7 @@
 
 Use **WASD** or the touch stick to move. Drag or use the arrow keys to look around. Near a school entrance or lobby door, the label gives the room name, direction and distance. Aim at the opening and walk forward. Follow the compass through the open doors to retrace your steps. In Upper Elementary, follow the arrow through the open doors to the lawn. In Lower Elementary the arrow takes you back to the reading passage. Follow the hall north through the classroom to the lawn.
 
-Tap the minimap or press **E** to choose from [49 campus starts](campus-grounds.md), 30 rooms and courtyards, [15 Open Day classrooms](school-open-day.md) and [19 stops on 学院路](campus-art.md).
+Tap the minimap or press **E** to choose from [55 campus starts](campus-grounds.md), 30 rooms and courtyards, [15 Open Day classrooms](school-open-day.md) and [19 stops on 学院路](campus-art.md).
 
 ## Walking routes in the game
 

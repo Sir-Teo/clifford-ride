@@ -12,6 +12,10 @@ function lands(x,z,id){
 }
 
 test('main lawn taps distinguish the approaches and the football from the two school wings',()=>{
+  lands(248,-155,'portico');
+  lands(295,-151,'stool');
+  lands(316,-159,'twinpalms');
+  lands(301,-159,'gable');
   lands(gateLanding.end,gateLanding.z,'gate');
   lands(X-17,Z,'courtyard');
   lands(X+18,Z,'admin');

@@ -38,7 +38,7 @@ const assert=require('node:assert/strict');
         const {showcaseStops}=await import('./international-plan.js');
         const ids=section==='showcase'?showcaseStops.map(s=>s.id):section==='indoors'?schoolDirectory.map(s=>s[0]):
           (section==='grounds'?campusStops:streetStops).map(s=>s.id);
-        const w=288,h=162,canvas=document.createElement('canvas');
+        const w=256,h=144,canvas=document.createElement('canvas');
         canvas.width=w*5;canvas.height=h*Math.ceil(ids.length/5);
         const ctx=canvas.getContext('2d',{alpha:false});
         ctx.imageSmoothingQuality='high';
@@ -86,7 +86,7 @@ const assert=require('node:assert/strict');
           avatar.visible=true;
           if(section==='indoors')$('lensClose').click();
         }
-        return canvas.toDataURL('image/webp',section==='grounds'?.54:section==='xueyuan'?.60:.76);
+        return canvas.toDataURL('image/webp',section==='grounds'?.56:section==='xueyuan'?.62:.66);
       },section);
       assert.deepEqual(errors,[]);
       assert.ok(sheet.startsWith('data:image/webp;base64,'));

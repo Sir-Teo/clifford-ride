@@ -10,6 +10,8 @@ Tap the minimap or press **E** on 学院路 or inside the school. Pick a thumbna
 | [Covered walk](https://teozeng.dev/clifford-ride/?time=night#campus/arcade) to the pitches | Twenty-one dome lights follow the crossbeams between the columns. Try the [pool](https://teozeng.dev/clifford-ride/#campus/pool) and [track](https://teozeng.dev/clifford-ride/?time=night#campus/track) in cooler light. |
 | [The zebra](https://teozeng.dev/clifford-ride/#xueyuan/crossing) to [the lake approach](https://teozeng.dev/clifford-ride/#xueyuan/lakeside) | The planting changes from hedge and tree beds to palms. Look west from the [翠湖居 junction](https://teozeng.dev/clifford-ride/#xueyuan/cuihu) at the staggered house fronts. |
 
+The directory loads one WebP sheet per tab. Each preview uses 256 × 144 pixels. [Rebuild the sheets](../tools/campus-gallery.cjs) after changing the order of the starts. The [directory check](../tests/campus-art.cjs) verifies the sheet dimensions and the position of each frame on desktop and mobile.
+
 ## Camera
 
 On foot, indoors or outside, tap the camera icon or press **P**. Drag or use the arrows to aim. Use **+** and **−** or the scroll wheel to change magnification. Tap the time and rain controls or press **T** and **R**. The shutter or **Enter** saves the rendered view as a PNG at the current drawing resolution. The picture stays on the device. **Esc**, **P** or **×** returns to the previous walking direction. Time and weather carry over.
@@ -20,7 +22,7 @@ Five outdoor starts offer a preset angle if you open the camera before walking o
 
 ## Evidence and interpretation
 
-The [road notes](xueyuan-road.md) identify the imagery behind the 960 m corridor. The [campus guide](campus-grounds.md) and [exterior notes](academy-exteriors.md) distinguish photographed features from fitted shapes. The 19 street starts and 49 grounds starts are camera choices. The entrance through Lower Elementary is a gameplay connection. The 28 room scenes, 15 Open Day classroom starts and their links do not establish a complete floor plan.
+The [road notes](xueyuan-road.md) identify the imagery behind the 960 m corridor. The [campus guide](campus-grounds.md) and [exterior notes](academy-exteriors.md) distinguish photographed features from fitted shapes. The 19 street starts and 55 grounds starts are camera choices. The entrance through Lower Elementary is a gameplay connection. The 28 room scenes, 15 Open Day classroom starts and their links do not establish a complete floor plan.
 
 The afternoon light, window brightness, lamp colours, windfall and people are artistic choices. The game uses the modeled tree positions for leaf motion and shade. The covered walk and portico lights follow the modeled soffits. A small light map extends warm spill onto paving and cooler light across the athletics deck. No measurements of nighttime illumination were available. The walkers follow the centre paving, covered walk and lanes on the raised track. Their paths and appearance are fictional.
 

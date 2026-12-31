@@ -386,13 +386,19 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
       const word=p[lang],zone=p.type==='zone';
       g.font='600 '+(zone?13:p.pr<=0?15:13)+'px '+font;
       const dw=width(word)/2+5;
-      if(!reserve(a-dw,b-(zone?13:16),a+dw,b+(zone?13:34),p))continue;
+      // Keep the tiled path through Gate 1 clear of both captions.
+      const above=s>=3&&(p===places.school||p.photo==='#upperschool');
+      if(above){
+        if(!reserve(a-dw,b-34,a+dw,b+16))continue;
+        // Only the icon and text capture taps, leaving the path beside them selectable.
+        hits.push([a-dw,b-34,a+dw,b-11,p],[a-16,b-16,a+16,b+16,p]);
+      }else if(!reserve(a-dw,b-(zone?13:16),a+dw,b+(zone?13:34),p))continue;
       if(zone){label(word,'#62756b',a,b);continue}
       const [color,icon]=icons[p.icon];
       g.save();g.translate(a,b);g.beginPath();g.arc(0,0,11,0,Math.PI*2);
       g.fillStyle=color;g.fill();g.lineWidth=2;g.strokeStyle='white';g.stroke();
       g.lineWidth=p.icon==='hospital'?3:1.65;g.stroke(icon);g.restore();
-      label(word,color,a,b+22,3.8);
+      label(word,color,a,b+(above?-22:22),3.8);
     }
     if(s>.20){
       const used=new Set();

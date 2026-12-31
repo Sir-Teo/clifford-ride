@@ -160,8 +160,8 @@ export const xueyuanViews={
   '#southbend':['Clifford School · South bend','祈福英语实验学校 · 南弯道','#campus/field'],
   '#gatefivefront':['Xueyuan · Gate 5','学院路 · 5号门','#campus/wicket'],
   '#administration':['Clifford School · Administration','祈福英语实验学校 · 行政楼','#schoolcourt'],
-  '#upperschool':['Clifford School · Upper Elementary','祈福英语实验学校 · 小学高年级部','#schoolcourt'],
-  '#lowerschool':['Clifford School · Lower Elementary','祈福英语实验学校 · 小学低年级部','#schoolcourt'],
+  '#upperschool':['Clifford School · Upper Elementary','祈福英语实验学校 · 小学高年级部','#campus/upperfront'],
+  '#lowerschool':['Clifford School · Lower Elementary','祈福英语实验学校 · 小学低年级部','#campus/lowerfront'],
   '#arcadeyard':['Lower Elementary · Galleries','小学低年级部 · 回廊','#yardride'],
   '#suvturn':['18th Street · Parked SUV','十八街 · 转角车位','#turn18'],
   '#gateiron':['18th Street · Iron gate','十八街 · 庭院铁门','#turn18'],
@@ -172,11 +172,11 @@ export const xueyuanViews={
 export {filmSources} from './school-film-links.js';
 // The dates label the sources. See docs/school-bilibili.md for placement limits.
 export const schoolFilmViews={
-  '#flag2018':['CA · Gate 1 flyover','CA · 飞越正门','#campus/courtyard'],
-  '#plaza2018':['CA · Secondary 2018','CA · 中学楼 2018','#campus/upper'],
+  '#flag2018':['CA · Gate 1 flyover','CA · 飞越正门','#campus/portico'],
+  '#plaza2018':['CA · Secondary 2018','CA · 中学楼 2018','#campus/gable'],
   '#roof2018':['CA · Above the pool 2018','CA · 教学楼与泳池 2018','#campus/pool'],
-  '#palms2018':['CA · Twin palms','CA · 花架双椰','#campus/courtyard'],
-  '#stool2018':['CA · Blue stool','CA · 广场蓝凳','#campus/upper'],
+  '#palms2018':['CA · Twin palms','CA · 花架双椰','#campus/twinpalms'],
+  '#stool2018':['CA · Blue stool','CA · 广场蓝凳','#campus/stool'],
   '#play2018':['CA · Football on the lawn','CA · 草坪足球','#campus/kick'],
   '#rise2019':['Drone ascent · International 2019','国际楼 · 无人机升空 2019','#campus/international'],
   '#plaza2019':['Small Plaza · 360° turn 2019','小广场 · 360° 环视 2019','#campus/international'],

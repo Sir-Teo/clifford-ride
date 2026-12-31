@@ -51,7 +51,7 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact',shots=pr
           new Set(tiles.map(b=>b.firstChild.style.backgroundPosition)).size];
       });
       const ids=await p.locator('#campusList button').evaluateAll(bs=>bs.map(b=>b.dataset.site));
-      assert.deepEqual(preview,[1440,162*Math.ceil(ids.length/5),true,ids.length]);
+      assert.deepEqual(preview,[1280,144*Math.ceil(ids.length/5),true,ids.length]);
       return ids;
     };
     const streets=await checkTab('xueyuan');
@@ -149,6 +149,14 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact',shots=pr
     assert.ok(back.x===home.x&&back.z===home.z&&back.h===home.h&&back.zoom===home.zoom);
     assert.ok(await p.isVisible('#hud'));
     await snap('after-rain');
+    await p.click('#campusButton');
+    await p.click('#grounds');
+    await p.click('[data-site="portico"]');
+    await tick(30);
+    await p.click('#campusButton');
+    assert.equal(await p.getAttribute('#grounds','aria-pressed'),'true');
+    assert.equal(await p.locator('#campusList button').first().getAttribute('data-site'),'portico');
+    await p.click('#campusClose');
     const {groundStart}=await import('../campus-grounds.js');
     for(const [photo,id] of [['garageexit','outbound'],['xueyuanentry','canopy'],['ticketwindow','window']]){
       await p.click('#bMap');

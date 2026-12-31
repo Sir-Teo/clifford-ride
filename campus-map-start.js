@@ -58,9 +58,13 @@ export function campusMapStart(x,z){
   if(inside(277.2,-291.5,335.4,-188))return at(z< -272?'high':z> -202?'upper':'upperyard');
   if(inside(339,-184,381,-133)||inside(361,theatreBack(x),380,-184))return at('admin');
   if(inside(299.65,-186.45,315.65,-179.45))return at('upper');
+  if(inside(245,-158,250.48,-150.6))return at('portico');
   if(inside(246.8,-182,278,-126)||inside(250.3,-189.5,254.7,-119.5))return at(z< -168?'northgate':z> -139?'southgate':'gate');
   if(inside(278,-179.45,342,-125.45)){
     if(x>317)return at('admin');
+    if(inside(294,-153,301,-147))return at('stool');
+    if(inside(311,-164,317,-156))return at('twinpalms');
+    if(inside(300,-161,305,-155))return at('gable');
     if(x<297)return at('courtyard');
     if(z< -158&&x<306)return at('kick');
     return at(z< -152.45?'upper':'lower');
