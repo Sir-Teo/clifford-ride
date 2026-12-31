@@ -16,7 +16,7 @@ W.prepRoads();
 const {shan}=W.D;
 const guide=springMap(shan,W.ground),paths=springPaths(shan,W.ground);
 const map=restoreMap(structuredClone(baked)),{nearRoad}=roadIndex(map.mapRoads);
-const walks=map.mapRoads.filter(r=>r.foot&&!r.qingyi);
+const walks=map.mapRoads.filter(r=>r.foot&&!r.qingyi&&!r.mingdu);
 const limits=[raw.estate[0],raw.zones[4][3]].map(W.pts);
 const floor=(x,z)=>shanLift(x,z,shan.sites,W.ground);
 const road=roadIndex(map.roads);
@@ -31,7 +31,7 @@ test('Spring Garden walks are baked only for the map rider and both boundaries c
   assert.deepEqual(springPaths(null),[]);
   assert.equal(springMap(null),null);
   assert.equal(guide.start(0,0),undefined);
-  assert.deepEqual(paths,baked.walks.filter(p=>p.foot&&!p.qingyi));
+  assert.deepEqual(paths,baked.walks.filter(p=>p.foot&&!p.qingyi&&!p.mingdu));
   assert.equal(paths.length,64);
   assert.equal(map.roads.some(r=>r.foot),false);
   assert.equal(walks.filter(r=>r.spur).length,46);

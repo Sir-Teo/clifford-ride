@@ -2635,7 +2635,8 @@ function land(x,z,h){
     }
   }
   const paved=D.equ&&equGateLift(x,z)>0||parkPaving(x,z)||onMartLink(x,z)||lakePath(x,z)||D.academy&&yardLanding(x,z);
-  const start=paved?{x,z,h:h??Math.PI}:springGuide?.start(x,z,h)??landing(x,z,h);
+  const court=D.mingdu&&mingduCourtDrive(x,z)&&streetFoot(x,z,h??Math.PI);
+  const start=court||(paved?{x,z,h:h??Math.PI}:springGuide?.start(x,z,h)??landing(x,z,h));
   if(start)placePlayer(start);
 }
 function safeStart(start,fromLink=false){

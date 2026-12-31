@@ -30,6 +30,7 @@ import {fuyinRing} from '../../fuyin-mart-plan.js';
 import {villas,COURT,courtPoint} from '../../garden-lane.js';
 import {mapPlans,mapFootprints,layout} from '../../ride-charts.js';
 import {dquSiteIndex} from '../../dqu-site.js';
+import {mingduMap} from '../../mingdu-court.js';
 import {qingyiWalks} from '../../qingyi-lanes.js';
 import {qingyiLowId} from '../../qingyi-site.js';
 import {louvredEnd} from '../../diewu-site.js';
@@ -182,6 +183,20 @@ export function snapshot(){
   walks.push(walk(parkBranch,1.62,'千色园'));
   if(D.shan)walks.push(...springPaths(D.shan,world.ground));
   if(D.qiTurn)walks.push(...qingyiWalks());
+  if(D.mingdu){
+    // The east opening passes the fountain and rejoins road 20.
+    // Follow the tested drive through the gate, keeping cars off the 2D walks.
+    let lane;
+    for(const [a,b,half] of mingduMap.paths){
+      if(half<=2)continue;
+      if(lane?.p.at(-1)===a&&lane.w===2*half)lane.p.push(b);
+      else{
+        lane={mingdu:true,foot:true,c:8,w:2*half,p:[a,b]};
+        walks.push(lane);
+      }
+    }
+    walks.push({mingdu:true,foot:true,c:8,w:4,p:[[-607.3,-129.1],[-607.3,-197],[-619,-196]]});
+  }
   return {
     walks,
     D:{zones:D.zones,areas:D.areas,pois:D.pois,estate:D.estate,buildings,trees,views:viewpoints(),sitePlans:sitePlans(),

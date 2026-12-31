@@ -41,3 +41,20 @@ test('local English road names keep the existing ride bookmarks and leave neighb
   assert.equal(streetName('兴学路'),'兴学路');
   assert.equal(districtName('锦绣生态园'),'锦绣生态园');
 });
+
+test('all 95 tower numbers retain their roof and are unambiguous by neighbourhood',()=>{
+  const towers=map.D.buildings.filter(([zh])=>/^\d+[座栋]$/.test(zh));
+  assert.equal(towers.length,95);
+  const areas=new Set();
+  for(const [number,x,z,,id] of towers){
+    const area=district(x,z),en=districtName(area),n=parseInt(number);
+    areas.add(area);
+    const p=places.search(area+number)[0];
+    assert.equal(p.id,id);
+    assert.equal(places.search(area.replace(/^祈福·?/,'')+number)[0],p);
+    assert.equal(places.search(en+' Tower '+n)[0],p);
+    assert.equal(places.search(en+' '+n)[0],p);
+    assert.deepEqual(p.short,{zh:number,en:String(n)});
+  }
+  assert.equal(areas.size,9);
+});

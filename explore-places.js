@@ -90,7 +90,7 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
   }
   const street=new Map();
   const qingyi=new Map(mapRoads.filter(r=>r.qingyi).map(r=>[r.n,r]));
-  const district=qingyi.size?districtNames(D.zones,roads):null;
+  const district=districtNames(D.zones,roads);
   for(const r of roads)if(r.n&&(!street.has(r.n)||street.get(r.n).len<r.len))street.set(r.n,r);
   for(const [zh,r] of street){
     const [x,z]=at(r,r.len/2);
@@ -131,6 +131,21 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
     // Other districts reuse these short addresses. Resolve only Qingyi
     // rows, including the west arm that stops at the kettle fountain.
     const match=district&&zh.match(/^([一二三五六七八九十]街)(\d+)栋$/);
+    // Bare tower numbers repeat across the estate. Keep the map label
+    // short while identifying the neighbourhood in the search and dock.
+    const tower=zh.match(/^(\d+)[座栋]$/);
+    if(tower){
+      const area=district(x,z),name=neighbourhoods[area];
+      if(name){
+        const num=tower[1],local=area.replace(/^祈福·?/,'');
+        building.zh=area+zh;
+        building.en=name+' · Tower '+num;
+        building.short={zh,en:num};
+        building.alias=local+zh+' '+name+' '+num;
+        for(const text of [building.zh,local+zh,building.en,name+' '+num])
+          addresses.set(normalize(text),building);
+      }
+    }
     if(match&&district(x,z)==='青怡居'){
       const [,row,num]=match,n='青怡'+row,walk=qingyi.get(n);
       if(walk){
@@ -218,7 +233,7 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
       rank(a)-rank(b)||
       Number(!a.key.startsWith(key))-Number(!b.key.startsWith(key))).slice(0,40);
   }
-  return {search,labels,all,cameras,school};
+  return {search,labels,all,cameras,school,district};
 }
 
 export function districtNames(zones,roads){

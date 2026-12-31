@@ -25,3 +25,11 @@ Run `node --test tests/mingdu*.test.mjs` to check the [strip and exclusion bound
 The [west aerial](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227761/427172) and [adjacent view](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227761/427173) show nose-in parking along the diagonal beside the star and moon court. The outline used by the broader map survey cuts across this driveway. The 15 western cars join the same internal drive as the 12 eastern cars and use the same gate onto 晋福路. The steering test straightens the rack while stopped before following the long diagonal. Exact steering inputs are specific to the game's model.
 
 The March 2019 parking photograph above shows pale concrete and a curved black and yellow rubber strip. The two strips in the game use a 5 cm rise with short ramps and a flat crown, with wheel support following that profile. Their dimensions and positions are estimates. The two surfaces and end faces use 200 triangles in place of 384 for the former boxes. The broad lanes use the existing road material and the garden walks keep their tiled paving.
+
+## Finding a tower from the street map
+
+Search for **祈福名都7栋**, **名都7栋** or **Mingdu 7**. The [rear lane](../index.html#explore/-671.03/-296.77/4) follows the parking row about 36 metres from the centre of the building. The old nearest street was 133 metres away on the opposite side of the court boundary.
+
+The [street map export](../tools/pages/map.mjs) takes four broad lanes directly from the [courtyard model](../mingdu-court.js). The link through the east side of the gate follows the [driving check](../tests/mingdu-court-drive.cjs) beside the fountain. Its centreline and width are estimates. These links support free walking on the map and leave the vehicle and fixed-stop route graphs unchanged.
+
+The [address check](../tests/neighbourhood-map.test.mjs) pairs each of 95 existing numbered roofs with its neighbourhood in the estate survey. English results use the local map name followed by the tower number. A tower search selects the original roof and a nearby street or courtyard path. The start indicates where to begin walking and does not identify a specific lobby. The [browser check](../tests/qingyi-addresses.cjs) tests movement from those starts with moving traffic removed.
