@@ -40,7 +40,11 @@ export function drawTrail(g,player,guide,scale){
       const len=Math.hypot(dx,dz);
       if(!len)continue;
       const t=Math.min(1,ahead/len);
-      arrow=[u+dx*t,v+dz*t,Math.atan2(dx,-dz)];
+      // Two close turns at the court stairs can bring the next leg
+      // back under the walker. Keep the last unobscured turn instead.
+      const X=u+dx*t,Z=v+dz*t;
+      if(arrow&&X*X+Z*Z<31*31&&arrow[0]**2+arrow[1]**2>=31*31)break;
+      arrow=[X,Z,Math.atan2(dx,-dz)];
       if(len>=ahead+11)break;
       ahead=Math.max(11,ahead-len);
     }

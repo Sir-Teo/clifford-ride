@@ -28,7 +28,7 @@ test('an absent trail leaves the map untouched and repeated positions give one t
 });
 
 test('the turn marker faces down the outgoing leg and is drawn at constant pixel size',()=>{
-  for(const scale of [.95,8.25]){
+  for(const scale of [.95,4.25,8.25]){
     const events=draw({line:[[10,12],[10,9],[10,9],[120,9]],goal:false},scale);
     assert.deepEqual(events('rotate'),[[Math.PI/2]]);
     assert.deepEqual(events('moveTo').at(-1),[0,-15]);
@@ -73,4 +73,11 @@ test('the route crosses door 105 on the rotated gallery map, with upright labels
     assert.ok(labels.every(([,a])=>Math.abs(a)<1e-9));
     assert.equal(stack.length,0);
   }
+});
+
+test('the turn into the east stairs stays outside the player marker',()=>{
+  const events=draw({line:[[10,12],[10,4.65],[6.47,4.65],[6.47,14.74]]},4.25);
+  const [x,z]=events('translate').at(-1);
+  assert.ok(Math.hypot(x,z)>31);
+  assert.deepEqual(events('rotate'),[[-Math.PI/2]]);
 });

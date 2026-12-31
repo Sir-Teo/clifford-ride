@@ -3274,7 +3274,10 @@ let miniSports,miniKey='';
 const drawGardens=gardenMini(D,W.tops,mall,villaLines.concat(gardenLines,rowLines));
 const miniRoads=miniRoadPaths(roadH),academyTops=W.tops.filter(t=>t.academy);
 function streetMini(school,guide){
-  mini.save();mini.clearRect(0,0,264,264);mini.beginPath();mini.arc(132,132,132,0,7);mini.clip();mini.fillStyle='#26362f';mini.fillRect(0,0,264,264);mini.translate(132,150);mini.rotate(-player.h);mini.scale(.95,.95);mini.translate(-player.x,-player.z);
+  // During the school walk show the next bend, keeping the lightweight
+  // campus outlines and the same screen size for street symbols.
+  const zoom=guide?4.25:.95,unit=.95/zoom;
+  mini.save();mini.clearRect(0,0,264,264);mini.beginPath();mini.arc(132,132,132,0,7);mini.clip();mini.fillStyle='#26362f';mini.fillRect(0,0,264,264);mini.translate(132,150);mini.rotate(-player.h);mini.scale(zoom,zoom);mini.translate(-player.x,-player.z);
   mini.fillStyle='#4a8fa6';for(const w of W.waters)if(player.x>w.b[0]-170&&player.x<w.b[1]+170&&player.z>w.b[2]-170&&player.z<w.b[3]+170)
     mini.fill(miniOutline(w),'evenodd');
   drawGardens(mini,player.x,player.z);
@@ -3305,21 +3308,22 @@ function streetMini(school,guide){
     drawGateFive(mini,.95);drawCrossing(mini,.95);
   }
   if(school){
-    mini.fillStyle='#64e6ca';mini.strokeStyle='#15493d';mini.lineWidth=2;
+    mini.fillStyle='#64e6ca';mini.strokeStyle='#15493d';mini.lineWidth=2*unit;
     const mark=(x,z)=>{
-      mini.fillRect(x-5,z-5,10,10);mini.strokeRect(x-5,z-5,10,10);
+      const r=5*unit;
+      mini.fillRect(x-r,z-r,2*r,2*r);mini.strokeRect(x-r,z-r,2*r,2*r);
     };
     mark(entranceX,entranceZ);
     mark(schoolStart.x,-125.1);mark(schoolStart.x,-95.4);
     for(const d of entrances)if(!d.inside)mark(d.x,d.z);
   }
   if(driving.car&&!driving.active){
-    mini.save();mini.translate(driving.car.x,driving.car.z);mini.rotate(driving.car.h);
+    mini.save();mini.translate(driving.car.x,driving.car.z);mini.rotate(driving.car.h);mini.scale(unit,unit);
     mini.fillStyle='#00b9a7';mini.strokeStyle='#f7ffff';mini.lineWidth=2;
     mini.fillRect(-4,-7,8,14);mini.strokeRect(-4,-7,8,14);mini.restore();
   }
-  if(guide)drawTrail(mini,player,guide,.95);
-  if(!player.tunnel&&finds)for(const l of finds.list)if(l.t<2&&!l.o&&!finds.got.has(l.id)&&Math.hypot(l.x-player.x,l.z-player.z)<165){mini.fillStyle=l.t?'#8fd0e6':'#ffc14d';mini.beginPath();mini.arc(l.x,l.z,6.5,0,7);mini.fill()}mini.restore();
+  if(guide)drawTrail(mini,player,guide,zoom);
+  if(!player.tunnel&&finds)for(const l of finds.list)if(l.t<2&&!l.o&&!finds.got.has(l.id)&&Math.hypot(l.x-player.x,l.z-player.z)<165){mini.fillStyle=l.t?'#8fd0e6':'#ffc14d';mini.beginPath();mini.arc(l.x,l.z,6.5*unit,0,7);mini.fill()}mini.restore();
 }
 function qianseName(x,z,n,zh){
   if(x<102||x>131||z< -592||z>84)return;
