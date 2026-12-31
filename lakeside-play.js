@@ -73,11 +73,49 @@ function upright(W,x,z,h,c){
   }
 }
 
+// The two toothed shades and the red saucer share a moulded rim.
+// Keep one outline per face, including the valleys between teeth.
+function shade(W,x,y,z,colour){
+  const mesh=W.buf('schoolChute',x,z),saucer=colour===red,n=saucer?20:40;
+  const paint=W.lin(colour),dark=paint.map(q=>q*.63);
+  function face(x,y,z,n,r,dir,c){
+    const start=mesh.nv,points=[];
+    for(let i=0;i<n;i++){
+      const a=tau*i/n,R=r(i);
+      const p=[x+R*Math.sin(a),y,z+R*Math.cos(a)];
+      points.push(p);
+      mesh.v(...p,0,dir,0,0,0,...c);
+    }
+    const centre=mesh.nv;
+    mesh.v(x,y,z,0,dir,0,0,0,...c);
+    for(let i=0;i<n;i++){
+      const a=start+i,b=start+(i+1)%n;
+      if(dir>0)mesh.tri(centre,a,b);
+      else mesh.tri(centre,b,a);
+    }
+    return points;
+  }
+  const radius=i=>i%4<2 ? .865 : .721;
+  const low=face(x,y,z,n,saucer?()=>.59:radius,-1,dark);
+  const high=face(x,y+.109,z,n,saucer?()=>.842:radius,1,paint);
+  for(let i=0;i<n;i++){
+    const j=(i+1)%n,a=low[i],b=low[j];
+    const dx=b[0]-a[0],dz=b[2]-a[2],h=saucer?-2.31*Math.hypot(dx,dz):0;
+    const L=Math.hypot(dx,h,dz);
+    mesh.quad(a,b,high[j],high[i],[-dz/L,h/L,dx/L],uv,paint);
+  }
+  const count=saucer?4:6;
+  for(let i=0;i<count;i++){
+    const a=tau*i/count;
+    face(x+.415*Math.sin(a),y-.009,z+.415*Math.cos(a),8,()=>.133,-1,paint);
+  }
+}
+
 export function climbingFrame(W){
   W.mats.schoolChute??=new MeshStandardMaterial({vertexColors:true,roughness:.36,side:DoubleSide});
   const z=705.34,blue=W.lin(navy);
   for(const [j,x] of [699.67,702.42,705.17,707.92,710.23].entries()){
-    const h=j===4?2.12:1.10,paint=j%2?gold:red;
+    const h=j===4?2.12:1.10;
     box(W,x,h,z,1.38,.118,1.38,steel);
     for(const s of [-1,1])for(const q of [-1,1]){
       const a=x+s*.625,b=z+q*.625,H=h+1.37;
@@ -87,12 +125,8 @@ export function climbingFrame(W){
     }
     if(j<3)tunnel(W,x+1.37,h+.68,z,j===1?gold:red);
     if(j===1||j===3||j===4){
-      W.cyl('white',x,deck+h,z-.12,.061,2.49,navy,10);
-      W.cyl('white',x,deck+h+2.36,z-.12,.686,.088,j===4?royal:paint,18);
-      for(let k=0;k<8;k++){
-        const a=k*Math.PI/4;
-        W.cyl('white',x+.57*Math.cos(a),deck+h+2.36,z-.12+.57*Math.sin(a),.298,.092,j===4?royal:paint,8);
-      }
+      W.cyl('white',x,deck+h,z-.12,.061,2.46,navy,10);
+      shade(W,x,deck+h+2.36,z-.12,j===4?royal:j===3?gold:red);
     }
     for(const s of [-1,1]){
       if(s===1&&j<4)continue;

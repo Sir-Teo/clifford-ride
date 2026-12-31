@@ -1,0 +1,7 @@
+# Front playground at 祈福倚湖湾幼儿园
+
+[Look across the court](../index.html#survey/706/714/0/11/75/1.65). The school's [Front Playground photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/s2dc9dce23e8db94c/image/i1718b1dcdfc91011/version/1457581514/image.jpg) shows a red saucer over the lower end of the frame, a yellow toothed shade near the ladder and a taller blue one beside the spiral slide. Small coloured circles break up the darker undersides. The [view through the gate](https://image.jimcdn.com/app/cms/image/transf/none/path/s2dc9dce23e8db94c/image/i058d6676f567e8ab/version/1522303858/image.jpg) places the red shade on the approach side and the blue slide farther into the court. Both appear in the [school's facilities gallery](https://www.cliffordipkindergarten.com/english/our-school/facilities/).
+
+The three main shade shapes follow those views. Their dimensions, tooth profiles and number of underside circles are estimates. The model simplifies smaller attachments above the red shade. The platforms, ground contacts, spiral and walking clearances stay in place.
+
+The shades now share the slide material and use 528 triangles, down from 984 for the overlapping cylinders. The [mesh test](../tests/lakeside-play.test.mjs) checks winding, colours, outlines and mast heights. Desktop Chromium and mobile WebKit both completed the 60.91 m return walk from [the gate](../index.html#kindergate), turning right inside the entrance and passing the ladders and spiral. The largest vertical step was 2.65 cm.
