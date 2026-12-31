@@ -349,9 +349,18 @@ test('the 50 metre water plane, start blocks and stepped stand share mapped foot
     for(let i=0;i<8;i++)assert.ok(starts.some(q=>close(q[1],x+3.75+2.5*i)));
   }
   const stand=ring(5779);
-  const frontRail=f.boxes.filter(([m,x,,z,w,h])=>m==='metal'&&x>374.5&&x<375&&z>=-257&&z<=-216&&w<.1&&h>1);
-  assert.equal(frontRail.length,37);
-  for(const [,px,py,pz] of frontRail)assert.ok(py<=W.ground(px,pz)+lift+.005);
+  // Each of the 37 posts now meets the deck through a foot and a curb.
+  const rail=f.boxes.filter(([,x,,z])=>x>374.5&&x<375&&z>=-257&&z<=-216);
+  const posts=rail.filter(([m,,,,w,h])=>m==='metal'&&w<.1&&h>.8);
+  assert.equal(posts.length,37);
+  for(const [,px,py,pz,,height] of posts){
+    const deck=W.ground(px,pz)+lift;
+    const foot=rail.find(([m,x,,z,,,d])=>m==='plain'&&d<.2&&close(x,px)&&close(z,pz));
+    assert.ok(foot&&Math.abs(foot[2]+foot[5]-py)<.005);
+    const curb=rail.find(([m,x,,z,,,d])=>m==='plain'&&close(x,px)&&d>1&&Math.abs(z-pz)<=d/2);
+    assert.ok(curb&&close(curb[2]+curb[5],foot[2]));
+    assert.ok(curb[2]<=deck+.005&&py+height>deck+1);
+  }
   const steps=f.boxes.filter(([,x0,y0,z0,w,h,d])=>W.inside(stand,x0,z0)&&y0<y&&d>=40&&w<1.4&&h>.6);
   assert.equal(steps.length,15);
   assert.ok(steps.at(-1)[5]>steps[0][5]+5);
