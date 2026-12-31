@@ -1,5 +1,6 @@
 // 2017 street views from the junction of 福荫路 and 第十九街.
 // Positive x faces the ride. The two shopfronts share one roof.
+import {SphereGeometry} from './lib/three.module.min.js';
 import {clippedHedge} from './street-hedge.js';
 import {fuyinRing} from './fuyin-mart-plan.js';
 import {primeBoard} from './funing-mart.js';
@@ -93,6 +94,13 @@ function forecourt(W,y){
   }
 }
 
+// Printed cards and fine lines present only their east faces to the terrace.
+function poster(W,x,y,z,w,h,c){
+  const p=(u,v)=>[x,y+v,z-u];
+  W.buf('plain',x,z).quad(p(-w/2,0),p(w/2,0),p(w/2,h),p(-w/2,h),
+    [1,0,0],[[0,0],[w/3,0],[w/3,h/3],[0,h/3]],W.lin(c));
+}
+
 function sandwich(W,y){
   const {box,sign,cyl,solid}=W;
   for(const [i,z] of [45.33,50.08].entries()){
@@ -105,7 +113,7 @@ function sandwich(W,y){
     for(const k of [-1,1]){
       box('martPearl',X-.47,y+2.34,z+k*.96,.086,.036,1.54,'#d6c98b');
       for(let j=0;j<3;j++){
-        box('plain',X-.81,y+1.35,z+k*(.41+j*.635),.06,.46,.57,
+        poster(W,X-.845,y+1.35,z+k*(.41+j*.635),.57,.46,
           ['#8b4939','#b9b29a','#728450'][j]);
       }
     }
@@ -114,7 +122,7 @@ function sandwich(W,y){
     if(!i)for(let k=0;k<4;k++){
       const Z=43.85+k*.97;
       box('plain',X-.101,y+.19,Z,.035,1.41,.88,['#819f90','#9d8ca0','#95878c','#9d997b'][k]);
-      for(let j=0;j<4;j++)box('plain',X-.079,y+.84+j*.125,Z,.019,.061,.606,'#dedaca');
+      for(let j=0;j<4;j++)poster(W,X-.0805,y+.84+j*.125,Z,.606,.061,'#dedaca');
     }
   }
   // Rail over the small terrace on the north side. Leave the
@@ -135,7 +143,7 @@ function sandwich(W,y){
 }
 
 export function fuyinMart(W){
-  const {ground,box,solid,sign,tops,mats,buf,cyl,ball}=W;
+  const {ground,box,solid,sign,tops,mats,buf,cyl}=W;
   const y=level(ground),roof=fuyinRoof(ground);
   tops.push(roof);
   solid((back+X)/2,(north+south)/2,X-back,south-north);
@@ -162,7 +170,12 @@ export function fuyinMart(W){
     slab(403.75,.01,(a+b)/2,.47,.391,b-a,trim);
     for(let j=0;j<3;j++){
       const L=a+.16+(b-a-.32)*j/3,R=a+.16+(b-a-.32)*(j+1)/3;
-      print(R,.401,.135,L-R,0,2.81,[((j+i)%3)*338+3,4,331,501],'#e4e6dd',true);
+      // A blue backing fills the pane next to the ride, with a dark
+      // transom at waist height. Leave the adjacent shelves visible.
+      if(i===0&&j===2){
+        slab(X-.135,.401,(L+R)/2,.018,2.81,R-L,'#225481','metal');
+        slab(X-.09,1.24,(L+R)/2,.073,.043,R-L,bronze,'metal');
+      }else print(R,.401,.135,L-R,0,2.81,[((j+i)%3)*338+3,4,331,501],'#e4e6dd',true);
       slab(X-.09,.38,L,.083,2.85,.054,bronze,'metal');
     }
     slab(X-.092,2.46,(a+b)/2,.073,.043,b-a,bronze,'metal');
@@ -178,19 +191,18 @@ export function fuyinMart(W){
     const d=i?1:-1;
     slab(404.62,3.35,z,1.25,.047,.055,bronze,'metal');
     const B=buf('martFront',404.8,z);
+    // Both sides of each sector use the same rim and centre vertices.
+    const start=B.v(404.89,y+3.07,z,0,0,d,160/1024,1-683/1024,1,1,1);
     for(let k=0;k<24;k++){
-      const start=B.v(404.89,y+3.07,z,0,0,d,160/1024,1-683/1024,1,1,1);
-      for(const j of [k,k+1]){
-        const a=j*Math.PI/12,u=Math.cos(a),v=Math.sin(a);
-        B.v(404.89+d*.409*u,y+3.07+.409*v,z,0,0,d,(160+150*u)/1024,1-(683-150*v)/1024,1,1,1);
-      }
-      B.tri(start,start+1,start+2);
+      const a=k*Math.PI/12,u=Math.cos(a),v=Math.sin(a);
+      B.v(404.89+d*.409*u,y+3.07+.409*v,z,0,0,d,(160+150*u)/1024,1-(683-150*v)/1024,1,1,1);
     }
+    for(let k=0;k<24;k++)B.tri(start,start+1+k,start+1+(k+1)%24);
   }
   for(const [z,c] of [[74.06,'#306546'],[75.35,'#377e8a']]){
     slab(404.132,.92,z,.052,1.17,.83,trim,'metal');
     slab(404.17,1.011,z,.03,1.01,.72,c,'plain');
-    for(let k=0;k<5;k++)slab(404.199,1.17+k*.161,z,.031,.05,.49,pale,'plain');
+    for(let k=0;k<5;k++)poster(W,404.188,y+1.17+k*.161,z,.49,.05,pale);
   }
   // The head-on view resolves the three coloured letters and the
   // separate yellow band. Reuse the sister shop's lettering in one draw.
@@ -213,10 +225,24 @@ export function fuyinMart(W){
   const Y=ground(407.64,57.85)+.277;
   cyl('metal',407.64,Y+.62,57.85,.016,1.37,trim);
   cyl('plain',407.64,Y+1.94,57.85,.847,.308,'#9753bd',9,.041);
-  cyl('plain',404.92,y,60.39,.34,.295,'#385879',12);
-  ball('plain',404.92,y+.557,60.39,.351,'#e2b621');
-  ball('plain',404.92,y+.962,60.39,.267,'#b63928');
-  solid(404.92,60.39,.66,.66);
+  // The children's ride sits tight against the blue panel at the pier.
+  // Reuse one rounded shell for its body, red cowling and blue lamp.
+  const x=404.47,z=60.39,shell=new SphereGeometry(1,10,6);
+  const oval=(u,h,w,H,d,c)=>W.put('plain',shell,W.at(x+u,y+h,z,0,0,0,[w,H,d]),c,true);
+  slab(x,.004,z,.5,.168,.79,'#244767','metal');
+  slab(x,.172,z,.58,.084,.9,'#428ca5');
+  oval(0,.461,.276,.293,.416,'#f0be22');
+  slab(x-.132,.703,z,.27,.081,.386,bronze,'metal');
+  slab(x-.234,.688,z,.072,.243,.402,'#a52d24');
+  oval(.098,.863,.193,.237,.273,'#be3427');
+  oval(.098,1.105,.061,.089,.068,'#2586bf');
+  slab(x-.089,.902,z,.031,.031,.58,bronze,'metal');
+  for(const d of [-1,1]){
+    slab(x-.089,.892,z+d*.32,.052,.052,.13,'#34628c','metal');
+    slab(x+.254,.32,z+d*.174,.052,.117,.155,'#77ae49');
+  }
+  slab(x+.278,.434,z,.02,.093,.121,bronze,'metal');
+  solid(x,z,.59,.9);
 }
 
 // The reverse view from 绿怡南路 separates the dark awning over the

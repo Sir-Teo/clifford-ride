@@ -14,9 +14,10 @@ const noop=()=>{},g=new Proxy({createLinearGradient:()=>({addColorStop:noop})},
 
 for(const compact of [true,false]){
   const profile=compact?'compact':'full';
-  const tops=[],buffers={},signs=[],solids=[],night=[],mats={},boxes=[];
+  const tops=[],buffers={},signs=[],solids=[],night=[],mats={},boxes=[],shells=[];
   fuyinMart({...W,compact,tops,night,mats,cv:()=>[{},g],tx:()=>null,
-    buf:m=>buffers[m]??=new W.Buf(),box:(...p)=>boxes.push(p),ball:noop,
+    buf:(m,x)=>buffers[m==='plain'&&x<405?'posters':m]??=new W.Buf(),box:(...p)=>boxes.push(p),at:(...args)=>args,
+    put:(m,g,pos,c,trim)=>shells.push({g,pos,trim}),
     sign:(...p)=>signs.push(p),solid:(...p)=>solids.push(p),cyl:noop});
 
   test(profile+' · two east-facing retailers occupy a single surveyed outline',()=>{
@@ -24,7 +25,18 @@ for(const compact of [true,false]){
     assert.deepEqual(tops[0].p,fuyinRing);
     assert.deepEqual(signs.map(p=>p[0]),['赛百味','SUBWAY','']);
     assert.ok(signs.every(([,x,,,a])=>x>404.1&&a===Math.PI/2));
-    assert.equal(buffers.martGlass.nv,4*(12+1));
+    assert.equal(buffers.martGlass.nv,4*(11+1));
+    const backing=boxes.filter(b=>b[7]==='#225481');
+    assert.equal(backing.length,1);
+    assert.ok(backing[0][3]>59&&backing[0][3]<60.39);
+    assert.equal(buffers.martFront.nv,2*25+6*4);
+    const cards=buffers.posters;
+    assert.equal(cards.ni,(12+16+10)*6);
+    for(let i=0;i<cards.nv;i+=4){
+      const a=3*i;
+      assert.ok(cards.P[a]===cards.P[a+3]&&cards.P[a+2]>cards.P[a+5]&&cards.P[a+1]<cards.P[a+7]);
+      assert.ok(cards.N[4*i]>125);
+    }
     assert.equal(buffers.martFront.ni,24*3*2+6*6);
     for(const b of Object.values(buffers)){
       assert.ok(b.P.subarray(0,b.nv*3).every(Number.isFinite));
@@ -33,6 +45,20 @@ for(const compact of [true,false]){
     assert.equal(Math.max(...boxes.map(([,x,y,z,w,h])=>y+h)).toFixed(3),tops[0].top.toFixed(3));
     for(const [x,z,w,d] of solids)for(const s of [-1,1])for(const t of [-1,1])
       assert.ok(nearRoad(x+s*w/2,z+t*d/2).e>1);
+  });
+
+  test(profile+' · the ride sits under the pier and leaves a clear strip on the raised terrace',()=>{
+    const [x,z,w,d]=solids.find(([,z])=>z===60.39);
+    assert.ok(x-w/2>404.1&&x+w/2+.46<405.26);
+    assert.equal(shells.length,3);
+    assert.equal(new Set(shells.map(s=>s.g)).size,1);
+    for(const {g,pos,trim} of shells){
+      const [u,,v,,,,[a,,b]]=pos;
+      assert.ok(trim&&g.index.count<=300);
+      assert.ok(Math.abs(u-x)+a<=w/2&&Math.abs(v-z)+b<=d/2);
+    }
+    for(const edge of [405.26,405.86])
+      assert.equal(martGround(edge,z,W.ground)+W.ground(edge,z),W.ground(404.1,55)+.49);
   });
 
   test(profile+' · the blue shop name and yellow subtitle share one face above the mat',()=>{

@@ -150,6 +150,20 @@ test('the Fuyin shop opens at the mat and the Cuihu stop falls beside the middle
   }
 });
 
+test('Gate 2 reaches the Fuyin mat through the hedge without entering a parking bay',async()=>{
+  const {roadIndex}=await import('../navigation.js');
+  const {mapBike}=await import('../map-bike.js');
+  const world=restoreMap(data),{nearRoad}=roadIndex(world.mapRoads);
+  const route=[[325,82.96],[398.68,82.96],[398.68,77.5],[405,77.5],[405,73],
+    [405,62.25],[405.56,61.08],[405.56,59.72],[405.46,59.31],[405.46,55.4],[404.86,54.38]];
+  const walker=mapBike(world,nearRoad,{x:325,z:82.96,h:Math.PI/2});
+  for(const [x,z] of [...route.slice(1),...route.slice(0,-1).reverse()]){
+    const dx=x-walker.x,dz=z-walker.z;
+    walker.step(Math.hypot(dx,dz)/1.8,1,0,Math.atan2(dx,-dz));
+    assert.ok(Math.hypot(walker.x-x,walker.z-z)<.001,'missed '+[x,z]);
+  }
+});
+
 test('Hongfu photo, crossing and stair approaches stay on the school side',async()=>{
   const {rideStart}=await import('../ride-starts.js');
   const {mapBike}=await import('../map-bike.js');

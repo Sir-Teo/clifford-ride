@@ -1,5 +1,5 @@
 // 福荫路 runs north from the lake. Keep the footways in road 9's frame,
-// with a clear 80 cm strip past lamps, bus seats and the shop parking.
+// with an 80 cm strip past lamps and bus seats, narrower beside the ride.
 import {at} from '../../road-surface.js';
 import {cquWalk} from '../../funing-walk.js';
 
@@ -39,6 +39,9 @@ export function fuyinWalks(road){
   path([p.at(-1),east.at(-1)]);
   // Enter between the scooters, turn on the mat and follow the windows.
   path([p[west.index(315.94)],[406.46,54.38],[404.86,54.38],[405.46,55.4],[405.46,59.31]]);
+  // Stay on the terrace along the glass. The ride leaves a narrower
+  // landing between the pier and the drop to the parked cars.
+  path([[405.46,59.31],[405.56,59.72],[405.56,61.08],[405,62.25],[405,73]]).w=.6;
   path([[398.68,82.96],[398.68,77.5],[405,77.5],[405,73]]);
   return paths;
 }
