@@ -19,9 +19,19 @@ function corners(x,z,w,d,a=0){
     inside(x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a));
 }
 const V=(...q)=>new T.Vector3(...q),walls=[],plants=[],paving=[],stones=[];
+const posts=[],rails=[];
 let triangles=0;
 const site={...W,walls,V,
-  box(m,x,y,z,w,h,d,c,a){triangles+=12;corners(x,z,w,d,a)},
+  box(m,x,y,z,w,h,d,c,a,pitch=0){
+    triangles+=12;
+    corners(x,z,w,d,a);
+    if(m!=='metal')return;
+    if(!pitch)posts.push(V(x,y+h,z));
+    else {
+      const matrix=new T.Matrix4().makeRotationFromEuler(new T.Euler(pitch,a,0,'YXZ')).setPosition(x,y+h/2,z);
+      rails.push(new T.Line3(...[-d/2,d/2].map(t=>V(0,0,t).applyMatrix4(matrix))));
+    }
+  },
   cyl(m,x,y,z,r,h,c,n,R=r){
     triangles+=n*4;
     const d=2*Math.max(r,R);
@@ -54,7 +64,7 @@ const gap=(x,z)=>Math.min(...walls.map(w=>segmentDistance(x,z,w.slice(0,2),w.sli
 test('the two side openings, both edges of 241 and the 1座 garden remain in Tianhu',()=>{
   assert.equal(stones.length,12);
   assert.equal(walls.length,5);
-  assert.ok(triangles<2350,triangles);
+  assert.ok(triangles<2120,triangles);
   for(const {x,z}of plants)inside(x,z);
   for(const [x,z,X,Z]of walls)for(let j=0;j<=60;j++)inside(x+(X-x)*j/60,z+(Z-z)*j/60);
   for(let s=88;s<=128;s+=.0625){
@@ -66,6 +76,22 @@ test('the two side openings, both edges of 241 and the 1座 garden remain in Tia
   }
   flagstones({D:{buildings:D.buildings.with(1148,null)}});
   flagstones({D:{buildings:D.buildings.with(1148,D.buildings[1150])},pts});
+});
+
+test('the graded handrail and short return meet all nine posts without stepped joints',()=>{
+  assert.equal(posts.length,9);
+  assert.equal(rails.length,3);
+  const lower=rails.reduce((a,b)=>a.distance()>b.distance()?a:b);
+  assert.ok(lower&&Math.abs(lower.start.y-lower.end.y)>.3);
+  const touches=(r,p)=>r.closestPointToPoint(p,true,V()).distanceTo(p)<.002;
+  for(const [i,p] of posts.entries()){
+    const [x,z]=foot(-11.85,-3.234-.562*i);
+    assert.ok(Math.hypot(x-p.x,z-p.z)<1e-7);
+    assert.ok(rails.some(r=>touches(r,p)));
+    assert.ok(touches(lower,V(x,p.y-(i?.186:.095),z)));
+  }
+  const bend=rails.find(r=>r.distance()<.2),top=rails.find(r=>r!==lower&&r!==bend);
+  assert.ok(bend.start.distanceTo(top.end)<.02);
 });
 
 test('the fork meets the lowered brick edge at s=105.85 and lands below the arbour stairs',()=>{

@@ -24,7 +24,7 @@ function stones(stone){
     const a=joint(i,A,B),b=joint(i+1,B,C);
     for(let k=0;k<5;k++)stone.quad(a[k],a[k+1],b[k+1],b[k],up,uv,
       k===0&&rim||k===4?grey:warm[(i*3+k*2)%5]);
-    tip(B(-half),A(-half));tip(A(half),B(half));
+    tip(b[0],a[0]);tip(a[5],b[5]);
   }
   return {tip,strip};
 }
@@ -96,17 +96,23 @@ function southWalk({buf,ground,walls,cyl}){
   }
 }
 function garden({ground,box,walls},plants){
-  // Dark handrail alongside the path along the north wing.
-  const at=(d,y,w,h,l)=>box('metal',...place(d,y),w,h,l,'#485045',angle);
-  function place(d,y){
-    const [x,z]=foot(-11.85,d);return [x,ground(x,z)+y,z];
-  }
+  // One continuous grade across the nine uprights. Turn the top rail
+  // down into the first post at the planted fork.
+  const at=t=>foot(-11.85,-3.234-t),length=8*.562,ink='#393e37';
+  const start=ground(...at(0)),slope=(ground(...at(length))-start)/length;
   for(let i=0;i<=8;i++){
-    const d=-3.234-i*.562;
-    at(d,.004,.042,.635,.039);
-    if(i<8)for(const h of [.244,.585])at(d-.281,h,.038,.049,.568);
+    const t=i*.562,[x,z]=at(t),y=ground(x,z)-.034;
+    box('metal',x,y,z,.042,start+slope*t+(i?.617:.526)-y,.039,ink,angle);
   }
-  walls.push([...foot(-11.85,-3.234),...foot(-11.85,-7.73)]);
+  function rail(a,b,h,H){
+    const [x,z]=at((a+b)/2),y=start+slope*a+h,Y=start+slope*b+H;
+    box('metal',x,(y+Y)/2-.02,z,.038,.04,Math.hypot(b-a,Y-y)+.018,
+      ink,angle,Math.atan2(Y-y,b-a));
+  }
+  rail(0,length,.431,.431);
+  rail(0,.098,.526,.617);
+  rail(.098,length,.617,.617);
+  walls.push([...at(0),...at(length)]);
   const lime=[1.935,2.199,.718],dark=[.476,.763,.341];
   function shrub(u,d,s,c=dark){
     const [x,z]=foot(u,d);
