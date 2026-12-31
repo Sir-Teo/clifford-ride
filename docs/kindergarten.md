@@ -30,6 +30,12 @@ The [2024 return-to-school views](experimental-court.md) support placing the pod
 
 ## Checks
 
-The surface follows the terrain at +81 mm and meets the passage at z = −32. The last east pier returns to the jamb so the walk at x = 362.45 stays open. The focused tests sample three passage lines and the perimeter, check both upper windows, slide profiles and equipment obstacles, and cap geometry below 7,500 triangles before the sign and ground patch. The floor uses one 428 × 460 procedural drawing at full quality. No photographs or film frames ship with the scene.
+The surface follows the terrain at +81 mm and meets the passage at z = −32. The last east pier returns to the jamb so the walk at x = 362.45 stays open. The focused tests sample three passage lines and the perimeter, check both upper windows, slide profiles and equipment obstacles, and cap geometry at or below 7,070 triangles before the sign and ground patch. The floor uses one 428 × 460 procedural drawing at full quality. No photographs or film frames ship with the scene.
 
-The [fixture checks](../tests/school-kindergarten.test.mjs) count 7,364 triangles in compact and 7,356 in full before the ground patch and sign. The [walking test](../tests/school-kindergarten-walk.cjs) covers the passage to the rear garden and the circuit around the slides. The [2024 comparison](experimental-court.md) records both browser runs.
+The [fixture checks](../tests/school-kindergarten.test.mjs) count 7,070 triangles in compact and 7,062 in full before the ground patch and sign. The [walking test](../tests/school-kindergarten-walk.cjs) covers the passage to the rear garden and the circuit around the slides. The [2024 comparison](experimental-court.md) records both browser runs.
+
+## Following the slides
+
+[Look back from the southern edge](../index.html#survey/355.1/-37.48/341/-3/70/1.86). Compare the two peaks with the reflected roofs in the awards photographs above. The circular pad and relative positions follow the aerial. The flared chutes, bridge, stair and the direction of each exit are inferred. The adjacent 03:28.72 and 03:28.90 graduation frames show a palm-lined corridor outside another yard and give no reliable view of this equipment.
+
+The two slide surfaces keep their twelve intervals. Each longitudinal strip shares vertices along its length, with a separate normal on either side of a crease. This takes 676 vertices instead of 1,248 before the two end caps. The five-sided rail uprights and eight-sided posts meet closed beams or the ground at both ends. The stair shadow now shares the existing floor texture. See the [window display](kindergarten-display.md) and [tricycle](kindergarten-tricycle.md) for the two photographic comparisons.

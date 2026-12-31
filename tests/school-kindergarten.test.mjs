@@ -10,15 +10,16 @@ W.prepRoads();
 const shell=W.pts(W.D.buildings[767][4]);
 function model(compact){
   const solids=[],boxes=[],posts=[],planes=[],pads=[],rings=[],signs=[];
+  const indexed=new W.Buf();
   makeKindergarten({compact,lin:W.lin,ground:W.ground,
     solid:(...a)=>solids.push(a),box:(...a)=>boxes.push(a),cyl:(...a)=>posts.push(a),
-    sign:(...a)=>signs.push(a),buf:m=>({quad:(...q)=>planes.push([m,...q])}),
+    sign:(...a)=>signs.push(a),buf:m=>({v:indexed.v.bind(indexed),tri:indexed.tri.bind(indexed),get nv(){return indexed.nv},quad:(...q)=>planes.push([m,...q])}),
     patch(x,z,X,Z,px,draw,lift){
       pads.push([x,z,X,Z,px,lift]);
       draw({fillRect(){},fill(){},beginPath(){},ellipse(){},
         arc:(u,v,r)=>rings.push([x+u,z+v,r])},X-x,Z-z);
     }});
-  return {solids,boxes,posts,planes,pads,rings,signs};
+  return {solids,boxes,posts,planes,pads,rings,signs,indexed};
 }
 function clear(x,z,solids){
   return solids.every(([X,Z,w,d,yaw=0])=>{
@@ -27,7 +28,7 @@ function clear(x,z,solids){
   });
 }
 for(const compact of [false,true]){
-  const {solids,boxes,posts,planes,pads,rings,signs}=model(compact);
+  const {solids,boxes,posts,planes,pads,rings,signs,indexed}=model(compact);
   const mode=compact?'compact':'full';
   test(mode+' court opens into the real rear walk with two occupied storeys above',()=>{
     assert.equal(kindergartenLift(362.45,-31.99),0);
@@ -65,18 +66,31 @@ for(const compact of [false,true]){
     for(const [m,a,b,c,d,n] of planes){
       assert.ok([...a,...b,...c,...d].every(Number.isFinite));
       assert.ok(Math.abs(1-Math.hypot(...n))<1e-6);
-      if(m!=='plain'||n[1]<.55)continue;
-      for(const [x,h,z] of [a,b,c,d]){
-        if(Math.abs(x-351.42)<.01&&z> -43.08)chutes[0].push(h-y);
-        if(Math.abs(z+43.83)<.01&&x>355.27)chutes[1].push(h-y);
-      }
+    }
+    const {P,N,I,ni,nv}=indexed;
+    assert.equal(nv,8*16+35*10+2*13*13*2);
+    assert.equal(ni,3*(8*16+35*10+2*13*12*2));
+    for(let i=0;i<nv;i++){
+      const [x,h,z]=P.subarray(3*i,3*i+3);
+      const [u,v,w]=N.subarray(4*i,4*i+3);
+      assert.ok(Math.abs(Math.hypot(u,v,w)-127)<1);
+      if(v<70)continue;
+      if(Math.abs(x-351.42)<.01&&z> -43.08)chutes[0].push(h-y);
+      if(Math.abs(z+43.83)<.01&&x>355.27)chutes[1].push(h-y);
+    }
+    for(let i=0;i<ni;i+=3){
+      const [a,b,c]=I.subarray(i,i+3);
+      assert.ok(a<nv&&b<nv&&c<nv);
+      const delta=j=>[0,1,2].map(k=>P[3*j+k]-P[3*a+k]);
+      const [x,y,z]=delta(b),[u,v,w]=delta(c);
+      for(const j of [a,b,c])assert.ok((y*w-z*v)*N[4*j]+(z*u-x*w)*N[4*j+1]+(x*v-y*u)*N[4*j+2]>0);
     }
     for(const heights of chutes){
       assert.ok(Math.min(...heights)<.36&&Math.max(...heights)>1.37);
       assert.ok(new Set(heights).size>=12,'swept profile');
     }
-    const tris=boxes.length*12+posts.reduce((s,c)=>s+4*c[7],0)+planes.length*2;
-    assert.ok(tris>0&&tris<7500,'geometry excluding ground patch and sign '+tris);
+    const tris=boxes.length*12+posts.reduce((s,c)=>s+4*c[7],0)+planes.length*2+ni/3;
+    assert.ok(tris>0&&tris<=7070,'geometry excluding ground patch and sign '+tris);
   });
 }
 

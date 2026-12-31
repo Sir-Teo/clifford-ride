@@ -49,10 +49,11 @@ function pad(g,w,d){
     g.beginPath();g.ellipse(8.39+i*1.5,3.39,.077,.077,0,0,Math.PI*2);g.fill();
   }
   // Soft contact shadows keep the platforms legible in flat light.
-  for(const [x,z,r,h] of [[9.8,11.2,3.84,1.37],[8.45,13.48,.96,2.18],[13.28,11.25,1.9,.7]]){
-    for(let i=1;i<9;i++){
-      g.beginPath();g.ellipse(x,z,r*i/8,h*i/8,0,0,Math.PI*2);
-      g.fillStyle='#271b2733';g.fill();
+  g.fillStyle='#271b273d';
+  for(const [x,z,r,h] of [[9.97,11.17,2.97,1.27],[8.42,13.48,.72,1.94],[13.66,11.17,1.75,.72],[8.42,9.49,.82,1.22]]){
+    for(let i=1;i<=6;i++){
+      g.beginPath();g.ellipse(x,z,r*i/6,h*i/6,0,0,Math.PI*2);
+      g.fill();
     }
   }
 }
@@ -91,7 +92,7 @@ function galleries(W,Y){
           for(const b of [0,.916])leaf(-.061,b,.061,b+.085,steel);
         }
       }else for(let k=1;k<n;k++)panel(u+w*(k/n-.5),y,d+.016,.052,h,steel);
-      for(const f of n===5?[.25,.5,.75]:[.335,.695])panel(u,y+f*h,d+.025,w,.052,steel);
+      for(const f of front&&y<step?[.25,.5,.75]:[.335,.695])panel(u,y+f*h,d+.025,w,.052,steel);
     };
     // In plan the three-storey bow projects into the west of the yard.
     if(bow){
@@ -132,12 +133,17 @@ function galleries(W,Y){
           panel(v,y+.997,.121,.465,1.295,'#324f54');
           panel(v+.427,y+.844,.127,.055,.326,steel);
         }
-        if(!j&&!b){
-          const colours=['#e6ae42','#bc6255','#63a69e','#91af69'];
-          for(let k=0;k<6;k++){
-            const v=u+.43+(k-2.5)*w/6;
-            panel(v,y+.904,d+.034,w/6-.076,.468,colours[(k+i)%4]);
-            panel(v,y+.935,d+.041,w/6-.151,.287,'#f1e5c9');
+        if(!j&&!b&&(!front||i===2)){
+          // The 2024 dragon dance shows two rows of pale sheets in the
+          // right bay and clear glass at left. Other walls are inferred.
+          for(let r=0;r<(front?2:1);r++){
+            const h=y+.924+r*.478;
+            if(front)panel(u+.43,h+.284,d+.037,w,.053,ink,'metal');
+            for(let k=0;k<6;k++){
+              const v=u+.43+(k-2.5)*w/6;
+              panel(v,h,d+.049,.248,.322,k%2?'#f1ede1':'#d9e6ed','white');
+              if(front)panel(v,h+.304,d+.055,.048,.041,steel,'metal');
+            }
           }
         }
       }
@@ -210,18 +216,32 @@ function play(W,y){
   const box=(x,h,z,w,H,d,c,...angles)=>W.box('plain',x,y+h,z,w,H,d,c,...angles);
   const cyl=(x,h,z,r,H,c,n=8,R=r)=>W.cyl('plain',x,y+h,z,r,H,c,n,R);
   const mesh=W.buf('plain',353,-43);
-  function sheet(a,b,c,d,col){
+  function normal(a,b,d){
     const U=b.map((x,i)=>x-a[i]),V=d.map((x,i)=>x-a[i]);
     const n=U.map((_,i)=>U[(i+1)%3]*V[(i+2)%3]-V[(i+1)%3]*U[(i+2)%3]);
     const l=Math.hypot(...n);
-    mesh.quad(a,b,c,d,n.map(k=>k/l),uv,W.lin(col));
+    return n.map(k=>k/l);
+  }
+  function sheet(a,b,c,d,col){
+    mesh.quad(a,b,c,d,normal(a,b,d),uv,W.lin(col));
+  }
+  // Stay in the close-detail tiles even when emitting indexed strips.
+  const trim=(x,z)=>W.details?.batch('plain',x,z,W.Buf)??mesh;
+  function upright(x,z,h,H,r,count,col){
+    const m=trim(x,z),base=m.nv,c=W.lin(col);
+    for(let j=0;j<count;j++){
+      const a=j*2*Math.PI/count,u=Math.cos(a),v=Math.sin(a);
+      for(const t of [h,H])m.v(x+r*u,y+t,z+r*v,u,0,v,0,0,...c);
+      const i=base+2*j,k=base+2*((j+1)%count);
+      m.tri(i,i+1,k+1,i,k+1,k);
+    }
   }
   const z=-43.83,left=351.42,right=354.52,deck=1.31;
   for(const X of [left,right]){
     box(X,deck-.128,z,1.633,.129,1.634,ink);
     for(const i of [-1,1])for(const j of [-1,1]){
       const x=X+.759*i,v=z+.763*j;
-      cyl(x,-.022,v,.078,2.987,post);
+      upright(x,v,-.022,2.965,.078,8,post);
       for(const h of [.02,deck-.138,deck+.926])cyl(x,h,v,.102,.128,amber,6);
     }
     // Faceted projecting eaves, alternating shallow and steep pitches.
@@ -241,11 +261,8 @@ function play(W,y){
     for(const h of [deck+.06,deck+.887])
       box(x,h,v,across?1.548:.079,.082,across?.079:1.548,c);
     // The uprights meet closed rails, so their end caps are hidden.
-    for(let i=-3;i<=3;i++){
-      const pt=(j,h)=>[x+(across?i*.19:0)+.028*Math.cos(j*Math.PI/3),
-        y+deck+h,v+(across?0:i*.19)+.028*Math.sin(j*Math.PI/3)];
-      for(let j=0;j<6;j++)sheet(pt(j,.13),pt(j,.892),pt(j+1,.892),pt(j+1,.13),c);
-    }
+    for(let i=-3;i<=3;i++)upright(x+(across?i*.19:0),v+(across?0:i*.19),
+      deck+.13,deck+.892,.028,5,c);
   }
   for(const j of [-1,1])rail(352.97,z+j*.592,true,red);
   rail(left-.748,z,false,blue);
@@ -261,15 +278,20 @@ function play(W,y){
         return side?[x+a,H,v+w]:[x-w,H,v+a];
       });
     }
-    let q=row(0);
-    for(let i=1;i<=12;i++){
-      const p=row(i/12);
-      for(let k=0;k<q.length;k++){
-        const j=(k+1)%q.length;
-        sheet(q[k],q[j],p[j],p[k],k<2||k>7?amber:gold);
+    // Share each pair of vertices along the run. The centred tangent
+    // smooths the slope without rounding the creases across the trough.
+    const m=trim(x,v),rows=Array.from({length:13},(_,i)=>row(i/12));
+    for(let k=0;k<section.length;k++){
+      const j=(k+1)%section.length,col=W.lin(k<2||k>7?amber:gold);
+      for(let i=0;i<rows.length;i++){
+        const a=rows[i][k],b=rows[i][j],base=m.nv;
+        const lo=rows[Math.max(0,i-1)][k],hi=rows[Math.min(12,i+1)][k];
+        const n=normal(a,b,hi.map((h,l)=>h-lo[l]+a[l]));
+        for(const p of [a,b])m.v(...p,...n,0,0,...col);
+        if(i)m.tri(base-2,base-1,base+1,base-2,base+1,base);
       }
-      q=p;
     }
+    const q=rows.at(-1);
     // Close the flared ends, following the trough rather than spanning it.
     q.push(q[12].map((v,i)=>(v+q[11][i])/2));
     for(const [a,b,c,d] of [[0,1,2,3],[0,3,4,12],[12,4,5,13],[13,5,6,11],[6,7,10,11],[7,8,9,10]])
