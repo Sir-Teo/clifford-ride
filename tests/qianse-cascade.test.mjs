@@ -9,9 +9,9 @@ import {cascadeFloor,cascadeGarden,cascadeVerge} from '../qianse-cascade.js';
 
 W.setData(data);W.prepRoads();
 const estate=W.pts(W.D.estate[0]),{nearRoad}=roadIndex(W.roads);
-const walls=[],boxes=[],beams=[],trim={},cells={},noop=()=>{};
+const stones=new W.Buf(),walls=[],boxes=[],beams=[],trim={},cells={},noop=()=>{};
 const site={...W,walls,box:(...b)=>boxes.push(b),V:(...p)=>p,beam:(...b)=>beams.push(b),
-  buf:m=>cells[m]??=new W.Buf(),cyl:noop,
+  buf:(m,x,z)=>x===117&&z===-11?stones:cells[m]??=new W.Buf(),cyl:noop,
   details:{batch:(m,x,z,B,uv)=>trim[m]??=new B(uv)},solid(x,z,w,d){
     const u=x-w/2,v=x+w/2,a=z-d/2,b=z+d/2;
     walls.push([u,a,v,a],[v,a,v,b],[v,b,u,b],[u,b,u,a]);
@@ -146,5 +146,21 @@ test('the six hanging chains enter the seven metal collars and clear the basin',
     for(let j=1;j<6;j++)assert.deepEqual(span[j-1][2],span[j][1]);
     const low=span[2][2][1];
     assert.ok(low>26.8&&low<26.87);
+  }
+});
+
+test('every open rock base is buried in a shelf or the sloping basin liner',()=>{
+  assert.equal(stones.nv,61*21);
+  assert.equal(stones.ni,61*33*3);
+  for(let i=0;i<stones.nv;i+=3){
+    const [x,y,z]=stones.P.subarray(i*3,i*3+3);
+    const t=(x-116.89)/(.347*24);
+    let support=t>=0&&t<=1&&z>=-14.2&&z<=-6.47-1.61*t*t?26.805+.192*t:0;
+    for(const [m,u,h,v,w,H,d] of boxes){
+      if(m==='plain'&&Math.abs(x-u)<=w/2&&Math.abs(z-v)<=d/2)
+        support=Math.max(support,h+H);
+    }
+    assert.ok(y<=support,'exposed underside at '+[x,y,z]);
+    assert.ok(stones.C[i*4]<stones.C[(i+2)*4],'shade at foot');
   }
 });

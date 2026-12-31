@@ -33,3 +33,9 @@ The [walk check](../tests/qianse-cascade-walk.cjs) starts on the pavement, passe
 [Look along the chain](../index.html#survey/111.97/-10.62/66/-21/60/1.42). The [left](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705030937492379B&from=PC) and [right](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030937492379B&from=PC) panels of the 3 May panorama show a dark band below a short pale cap. The chain dips between the bands. The cap bevel, 31 cm attachment height and sag of 7.5% of the exposed span are estimates. The six spans have the same collision lines as before.
 
 Each post uses eight sides and one flat lid. Removing the internal caps reduces the seven posts from 840 to 602 triangles. The close view uses the existing stone and metal batches. The source grew by 441 gzip bytes. The [walk](../tests/qianse-cascade-walk.cjs) covered 76.68 m including both directions on the stair in desktop Chromium and touch WebKit.
+
+## Looking down from the rail
+
+The [upper centre view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030937492379B&from=PC) and [adjoining panel](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705030937492379B&from=PC) show warm stones at different heights against the green shelving. Their precise outlines and the darker shading near the base are inferred.
+
+Previously, 22 lower vertices on 11 rocks extended beyond the supporting surfaces. The narrow last row now limits rock size to the shelf width. The stones by the stairs follow the fall of the green liner. All 427 lower vertices on the 61 rocks sit inside the supporting geometry, verified by the [cascade tests](../tests/qianse-cascade.test.mjs). The adjustment adds no triangles, textures or draw calls.

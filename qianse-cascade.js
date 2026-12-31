@@ -119,7 +119,9 @@ function rocks({buf,rng,lin}){
         const d=r*(j===0?.94:j===1?1:.63)*(.78+random()*.41);
         const H=(j===0?-.33:j===1?.36:.82)+random()*.22;
         const l=Math.hypot(1,H);
-        q.v(x+s*d,y+h+H*r*ry,z+c*d*.84,s/l,H/l,c/l,0,0,...tint);
+        const shade=j===0?.52:j===1?.89:1;
+        q.v(x+s*d,y+h+H*r*ry,z+c*d*.84,s/l,H/l,c/l,0,0,
+          tint[0]*shade,tint[1]*shade,tint[2]*shade);
       }
     }
     for(let i=0;i<7;i++){
@@ -164,24 +166,30 @@ function rockery(W){
   const rng=W.rng(183),pools=[-14.2,-12.37,-10.64,-9.24,-8.33];
   for(let i=0;i<4;i++){
     const z=pools[i],Z=pools[i+1],first=[114.31,115.49,114.72,114.88][i];
+    // A shelf can stand several metres above its neighbour. Keep the
+    // open bottom ring inside the shelf, including the narrow last row.
+    const place=(x,h,v,r)=>{
+      r=Math.min(r,(Z-z)*.49);
+      stone(x,h,Math.max(z+r,Math.min(Z-r,v)),r);
+    };
     for(let j=0;j<6;j++){
       const dx=(top-first)/6,x=first+j*dx;
       const h=.45+j*.62+.36*rng();
       block(x,x+dx,z,Z,h,(i+j)%2?'#606e60':'#596259');
       box('plain',x+.057,y+h-.024,(z+Z)*.5,.125,.049,Z-z,'#858875');
       const t=z+(Z-z)*(.28+.42*rng());
-      if(rng()<.8)stone(x+.47,h,t,.27+.27*rng());
-      if(rng()<.77)stone(x+.96,h,t+.31,.16+.16*rng());
-      if(rng()<.51)stone(x+.7,h,t-.46,.13+.14*rng());
+      if(rng()<.8)place(x+.57,h,t,.27+.27*rng());
+      if(rng()<.77)place(x+.96,h,t+.31,.16+.16*rng());
+      if(rng()<.51)place(x+.7,h,t-.46,.13+.14*rng());
     }
   }
   for(let i=0;i<13;i++){
-    const t=i/13,x=foot+t*(top-foot);
-    stone(x,.16+.2*t,rail(t)-.32,.22+rng()*.31);
+    const t=(i+.75)/13,x=foot+t*(top-foot),r=.22+rng()*.31;
+    stone(x,.157+.192*t,rail(t)-r*1.12,r);
   }
   for(const [x,z,r] of [[113.82,-7.33,.45],[114.21,-7.22,.52],[114.68,-7.36,.34],
     [114.04,-10.16,.57],[113.79,-11.39,.24],[113.88,-13.73,.34],[113.66,-14.17,.44],
-    [114.37,-14.49,.28],[114.1,-14.86,.16],[113.71,-16.19,.21]])stone(x,.056,z,r);
+    [114.37,-14.49,.28],[114.1,-14.86,.16],[113.71,-16.19,.21]])stone(x,.032,z,r);
   // Keep the reflective panel empty. Sightlines through the foliage
   // do not resolve a title, relief or text.
   const X=125.68,Z=-10.47;
