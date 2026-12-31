@@ -54,23 +54,42 @@ export function trike(W,[x,z]=at(196.55,4.328),a=2.48,cover){
     box(0,-1.05,.604,1.112,.041,1.35,cover);
     box(0,-1.074,1.288,.94,.012,.539,'#7f9189');
   }
+  const Q=W.buf('metal',x,z);
   for(const t of [-1,1]){
     if(cover)box(t*.56,-.77,.894,.043,.573,1.058,cover);
     for(const v of [-1.021,.61])box(.546*t,v,.499,.045,.042,1.476,iron);
     box(.391*t,-.111,2.167,.021,1.287,.025,'#463d2e');
     box(.474*t,-1.18,.672,.142,.036,.103,'#b22c16');
     box(.081*t,.838,.218,.046,.073,.658,'#948977');
-    box(.615*t,.628,1.327,.17,.032,.028,'#878578');
+    // The small round mirror is on a rising stem. Angle the flat glass
+    // back towards the rider and close the dark housing on the road side.
+    W.box('metal',...pos(.617*t,.636,1.397),.20,.021,.022,iron,a,pitch,t*.711);
+    const ring=(r,d)=>Array.from({length:8},(_,i)=>{
+      const u=r*Math.cos(i*Math.PI/4);
+      return pos(.696*t+u,d-t*.25*u,1.469+r*Math.sin(i*Math.PI/4));
+    });
+    const face=ring(.068,.618),back=ring(.083,.669),dark=[.051,.047,.042];
+    const panel=(a,b,c,d,col=dark)=>{
+      const [u,v,w]=b.map((q,i)=>q-a[i]),[U,V,W]=c.map((q,i)=>q-a[i]);
+      const n=[v*W-w*V,w*U-u*W,u*V-v*U],l=Math.hypot(...n);
+      Q.quad(a,b,c,d,n.map(q=>q/l),uv,col);
+    };
+    for(let i=0;i<8;i++){
+      const j=(i+1)%8;
+      panel(face[i],face[j],back[j],back[i]);
+    }
+    for(let i=1;i<7;i+=2){
+      panel(back[0],back[i],back[i+1],back[i+2]);
+      panel(face[0],face[i+2],face[i+1],face[i],[.35,.416,.421]);
+    }
     box(.557*t,-.631,.826,.093,1.119,.038,'#aa9d7b');
     box(.601*t,-.788,.582,.044,.623,.037,'#373831');
     box(.535*t,-.18,1.053,.048,.75,.044,iron);
     box(.535*t,.182,.496,.043,.046,.581,iron);
-    W.ball('metal',...pos(.696*t,.644,1.326),.083,'#86806e');
   }
   box(0,.822,.779,.291,.309,.159,'#e4d6b6');
   box(0,1.112,.382,.536,.062,.106,'#a5a395');
   // The lateral wheel axes are in the local u direction.
-  const Q=W.buf('metal',x,z);
   for(const [u,v] of [[-.534,-.769],[.534,-.769],[0,.882]]){
     const point=(d,r,j)=>pos(u+d,v+r*Math.sin(j),.269+r*Math.cos(j));
     for(let k=0;k<12;k++){
