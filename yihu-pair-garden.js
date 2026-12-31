@@ -72,24 +72,34 @@ export function blooms({ground,box,ball,walls,buf,lin},x,z,trim=false){
   walls.push([x-.334,z,x+.334,z]);
 }
 
+// Populated only when the matching 6座 garden is built.
+export let pairRampFloor;
 function ramp(W,t){
-  const {buf,box,ground,walls}=W,X=347.41,Z=913.719,end=916.791;
+  const {buf,ground,walls}=W,X=347.41,Z=913.719,end=916.791;
   const B=buf('plain',X,Z),uv=[[0,0],[1,0],[1,1],[0,1]],top=t.lobby.y+.314;
   const low=ground(X,end)+.125,turn=low+(top-low)*.377;
   // The return rises from the level corner to the doors. Follow its
   // slopes with the rails, keeping the opening on the side of the stairs.
+  const lip=352.486,run=.33;
   const p=(x,y,z)=>[x,y,z],left=X-.637,right=X+.637,back=Z-.625,front=Z+.625;
   const up=[0,1,0],dark=[.028,.026,.024],edge=[.242,.196,.147];
   B.quad(p(left,turn,back),p(left,turn,front),p(right,turn,front),p(right,turn,back),up,uv,lane);
-  B.quad(p(right,turn,back),p(right,turn,front),p(352.486,top,front),p(352.486,top,back),up,uv,lane);
+  B.quad(p(right,turn,back),p(right,turn,front),p(lip,top,front),p(lip,top,back),up,uv,lane);
   B.quad(p(left,turn,front),p(left,low,end),p(right,low,end),p(right,turn,front),up,uv,lane);
-  function rail(a,b,count){
+  function rail(a,b,count,skipStart=false){
     const [x,y,z]=a,[u,v,w]=b,len=Math.hypot(u-x,w-z),dx=(u-x)/len,dz=(w-z)/len;
     const point=(t,h,r=0)=>p(x+t*(u-x)+dz*r,y+t*(v-y)+h,z+t*(w-z)-dx*r);
     walls.push([x,z,u,w]);
     B.quad(point(0,-.99),point(0,0),point(1,0),point(1,-.99),[dz,0,-dx],uv,edge);
-    for(let i=0;i<=count;i++)box('metal',...point(i/count,-.017),.044,.898,.044,iron);
-    for(const h of [.224,.832]){
+    // Crossed strips keep the slim posts visible from both approaches.
+    for(let i=skipStart?1:0;i<=count;i++){
+      const [X,Y,Z]=point(i/count,0);
+      for(const [a,b] of [[.022,0],[0,.022]]){
+        const q=(s,h)=>p(X+s*a,Y+h,Z+s*b);
+        B.quad(q(-1,0),q(1,0),q(1,.879),q(-1,.879),[-b/.022,0,a/.022],uv,dark);
+      }
+    }
+    for(const h of [.224,.589,.832]){
       for(const r of [-1,1]){
         const q=[point(0,h,r*.025),point(0,h+.047,r*.025),point(1,h+.047,r*.025),point(1,h,r*.025)];
         if(r<0)q.reverse();
@@ -99,11 +109,35 @@ function ramp(W,t){
     }
   }
   rail(p(left,low,end),p(left,turn,front),6);
-  rail(p(left,turn,front),p(left,turn,back),3);
-  rail(p(right,turn,front),p(right,low,end),6);
-  rail(p(351.583,top-.095,front),p(right,turn,front),10);
-  B.quad(p(352.486,top-.99,front),p(352.486,top,front),p(351.583,top-.095,front),
-    p(351.583,top-1.08,front),[0,0,1],uv,edge);
+  rail(p(left,turn,front),p(left,turn,back),3,true);
+  // Both rails follow the same sloping deck up to the stair opening.
+  rail(p(left,turn,back),p(right,turn,back),3,true);
+  rail(p(right,turn,back),p(351.583,turn+(top-turn)*(351.583-right)/(lip-right),back),10,true);
+  rail(p(right,turn,front),p(right,low,end),6,true);
+  rail(p(lip,top,front),p(right,turn,front),12);
+  // The entrance photo shows three dark nosings. Fit the side return
+  // to the paved court without extending into the hedge approach.
+  const drop=(top-ground(lip+3*run,Z)-.12)/4;
+  for(let i=0;i<3;i++){
+    const x=lip+i*run,y=top-drop*(i+1),u=x+run;
+    B.quad(p(x,y,front),p(u,y,front),p(u,y,back),p(x,y,back),up,uv,lane);
+    B.quad(p(x,y-.8,front),p(u,y-.8,front),p(u,y,front),p(x,y,front),[0,0,1],uv,edge);
+    B.quad(p(x,y,front),p(x,y,back),p(x,y+drop,back),p(x,y+drop,front),[1,0,0],uv,dark);
+  }
+  const toe=lip+3*run;
+  B.quad(p(toe,top-1,front),p(toe,top-1,back),p(toe,top-3*drop,back),p(toe,top-3*drop,front),[1,0,0],uv,dark);
+  walls.push([lip,front,toe,front]);
+  const {x:cx,z:cz}=t.lobby;
+  pairRampFloor=(x,z)=>{
+    if(x<left||x>=toe||z<back||z>end||z>front&&x>right){
+      if(Math.abs(x-cx)<=11.55&&z>=cz-.13&&z<=917.16)return ground(x,z)+.12;
+      return;
+    }
+    if(z>front)return turn+(low-turn)*(z-front)/(end-front);
+    if(x<=right)return turn;
+    if(x<=lip)return turn+(top-turn)*(x-right)/(lip-right);
+    return top-drop*(1+Math.floor((x-lip)/run));
+  };
   blooms(W,349.19,916.307,true);
 }
 

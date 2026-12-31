@@ -137,6 +137,7 @@ import {serviceClear,serviceLift} from './yihu-service-plan.js';
 import {yihuService} from './yihu-service.js';
 import {atBend,bendClear,bendLift} from './yihu-bend-plan.js';
 import {yihuBendSite,bendGarden} from './yihu-bend.js';
+import {pairRampFloor} from './yihu-pair-garden.js';
 import {yihuCorner,yihuVerge,yihuBrickLift} from './yihu-junction.js';
 import {courtEntryLift,southLakeEntry} from './lake-access.js';
 import {southClearing,sandCourt} from './lake-south.js';
@@ -1258,6 +1259,7 @@ const surf=(x,z)=>{
   // The parking entry and school turning head replace the raised kerb.
   if(atYueStop){const h=boardingLift(x,z);if(h)return ground(x,z)+h}
   if(atYueStop&&(yueParking(x,z)||yueThroat(x,z)))return ground(x,z)+.126;
+  if(x>344&&x<368&&z>912&&z<918&&pairRampFloor){const y=pairRampFloor(x,z);if(y!=null)return y}
   if(D.yihuEast&&eastLift(x,z))return ground(x,z)+.12;
   if(D.fuyiCourt){const h=fuyiCourtLift(x,z);if(h)return ground(x,z)+h}
   if(D.kornvilleEntry?.islandCars){const h=islandLift(x,z);if(h)return ground(x,z)+h}
