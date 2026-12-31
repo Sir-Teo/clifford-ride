@@ -1,3 +1,4 @@
+import {campusMapStart} from './campus-map-start.js';
 import {cycleControls} from './map-cycle.js';
 import {catalogue,districtNames,streetName} from './explore-places.js';
 import {mapPainter} from './explore-paint.js';
@@ -59,7 +60,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     open3D(target);
   };
   const pointers=new Map();
-  let beforeWalk,moving=false;
+  let beforeWalk,campus,moving=false;
   const cycle=cycleControls($,world,lookup,t,(rider,store)=>{
     const changed=view.x!==rider.x||view.z!==rider.z;
     view.x=rider.x;view.z=rider.z;
@@ -79,9 +80,11 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
       settle();
       closeSearch();
       if(!start)return;
-      const rider=cycle.start(position||start);
+      // The 2D walker follows the road graph. A 3D campus landing
+      // can be on a raised deck with no matching street beneath it.
+      const rider=cycle.start(position||(campus?streetStart()||start:start));
       if(!rider)return;
-      beforeWalk={view,selected,start};
+      beforeWalk={view,selected,start,campus};
       view={x:rider.x,z:rider.z,s:Math.max(view.s,6)};
       selected=start=null;
       pointers.clear();canvas.classList.remove('panning');
@@ -95,7 +98,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     if(drawId)return;
     drawId=requestAnimationFrame(()=>{
       drawId=0;
-      painter.paint(view,lang(),selected,start,!!pointers.size||!!settleTimer||moving,cycle.rider?.trail);
+      painter.paint(view,lang(),selected,start,!!pointers.size||!!settleTimer||moving,cycle.rider?.trail,campus);
     });
   }
   function save(){
@@ -108,30 +111,35 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     const {x,z}=view;
     const nearby=district(x,z),road=start?.r?.n||'';
     const name=lang()==='en'?streetName(road):road;
-    const title=selected?.[lang()]||name||nearby||t('Clifford Estates','祈福新邨');
+    const title=campus?.[lang()]||selected?.[lang()]||name||nearby||t('Clifford Estates','祈福新邨');
     const distance=start?Math.round(Math.hypot(start.x-x,start.z-z)):0;
-    const detail=distance>8?t('Walk starts '+distance+' m away','步行起点距此 '+distance+' 米'):
+    const detail=campus?t('3D start · '+distance+' m away','三维起点距此 '+distance+' 米'):distance>8?t('Walk starts '+distance+' m away','步行起点距此 '+distance+' 米'):
       t('Panyu, Guangzhou','广州 · 番禺');
     photo.hidden=!(selected?.photo||selected?.tour);
     photo.querySelector('span').textContent=selected?.photo==='#pan18'?t('Panorama','全景转拍'):t('View scene','查看实景');
     photo.title=photo.textContent;
     $('locName').textContent=selected?.caption?.[lang()]||title;
     $('locName').title=title;
-    const floors=selected?.floors;
+    const floors=campus?null:selected?.floors;
     const note=selected?.sharedNumber?t('Shared number','两栋楼同号'):
       selected?.approach&&floors?t('~'+floors+' floors','约 '+floors+' 层'):
       selected?.approximate?t('Approx. location','位置为估计'):floors?floors+t(floors===1?' floor':' floors',' 层'):null;
     const area=selected&&road&&title!==name?name:nearby!==title?nearby:'';
     const unit=selected?.sharedNumber?t(' m',' 米'):t(' m to start',' 米至起点');
     $('locDetail').textContent=note?[note,distance>8?distance+unit:area].filter(Boolean).join(' · '):
-      distance>8?detail:area||detail;
+      campus||distance>8?detail:area||detail;
+  }
+  function streetStart(){
+    const [x,z]=selected?.approach||[view.x,view.z];
+    return ridePoint(world.mapRoads||roads,x,z,selected?.entrance||selected?.r,selected?.turnAround);
   }
   function settle(){
     clearTimeout(settleTimer);settleTimer=0;
     if(cycle.rider){cycle.label();save();draw();return}
-    const [x,z]=selected?.approach||[view.x,view.z];
-    start=groundStart(selected?.start)||rideStart(selected?.start)||
-      ridePoint(world.mapRoads||roads,x,z,selected?.entrance||selected?.r,selected?.turnAround);
+    const free=!selected||selected.type==='building'&&!selected.key;
+    campus=places.school&&free&&view.s>=1.3&&mapRecovery!=='no-webgl'?
+      campusMapStart(view.x,view.z):null;
+    start=campus||groundStart(selected?.start)||rideStart(selected?.start)||streetStart();
     $('rideHere').disabled=!start;
     describe();save();draw();
   }
@@ -160,7 +168,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
   function choose(p){
     closeSearch();search.value='';
     selected=p;
-    const zoom=p.type==='building'||p.type==='photo'||p.type==='view'?5:p.type==='zone'?1.3:p.type==='street'?2.7:1.7;
+    const zoom=p.type==='ground'||p.type==='building'||p.type==='photo'||p.type==='view'?5:p.type==='zone'?1.3:p.type==='street'?2.7:1.7;
     let scale=Math.max(view.s,zoom);
     // Frame the dry walking entrance with its landmark, even for a camera
     // beyond the shore. Don't change zoom during manual exploration.
@@ -227,7 +235,11 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     if(ride){
       const bike=cycle.rider;
       const pos=bike?(bike.dist>.01?bike:beforeWalk.start):start;
-      if(!bike&&groundStart(selected?.start))return open3D(selected.start);
+      const origin=bike?beforeWalk:{campus,selected};
+      if(!bike||bike.dist<=.01){
+        if(origin.campus)return open3D('#campus/'+origin.campus.id);
+        if(groundStart(origin.selected?.start))return open3D(origin.selected.start);
+      }
       if(pos)open3D(viewHash('bike',pos.x,pos.z,pos.h));
     }else open3D(viewHash('air',view.x,view.z,innerHeight*.73/view.s));
   }

@@ -1,3 +1,4 @@
+import {campusStops} from './campus-grounds.js';
 import {schoolDirectory} from './school-directory.js';
 import {at,pts} from './road-surface.js';
 import {districts,rideStart} from './ride-starts.js';
@@ -173,7 +174,13 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
     add({type:'room',x:school.x,z:school.z,en:'Clifford School · '+en,zh:'祈福英校 · '+zh,
       tour:'#school/'+id,alias:'#school/'+id+' 祈福英语实验学校'+zh+' '+aliases+' '+alias});
   }
-  const rank=p=>p.type==='room'?3:p.type==='view'?2:p.type==='photo'?1:0;
+  // Search-only outdoor walks use the existing directory. Do not add
+  // another layer of symbols over the school or reorder saved entries.
+  if(school)for(const {id,en,zh,x,z} of campusStops){
+    const start='#campus/'+id;
+    add({type:'ground',x,z,en,zh,start,alias:start+' Clifford School '+en+' 祈福英校'+zh});
+  }
+  const rank=p=>p.type==='ground'?4:p.type==='room'?3:p.type==='view'?2:p.type==='photo'?1:0;
   const labels=all.filter(p=>p.pr!=null).sort((a,b)=>a.pr-b.pr);
   function search(query){
     const key=normalize(query);
@@ -181,12 +188,13 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
     const address=addresses.get(key);
     return all.filter(p=>p.key.includes(key)).sort((a,b)=>
       Number(b===address)-Number(a===address)||
+      Number(b.type==='ground'&&b.start===key)-Number(a.type==='ground'&&a.start===key)||
       Number(b.tour===key)-Number(a.tour===key)||
       Number(b.photo===key&&cameras.get(key)===b)-Number(a.photo===key&&cameras.get(key)===a)||
       rank(a)-rank(b)||
       Number(!a.key.startsWith(key))-Number(!b.key.startsWith(key))).slice(0,40);
   }
-  return {search,labels,all,cameras};
+  return {search,labels,all,cameras,school};
 }
 
 export function districtNames(zones){

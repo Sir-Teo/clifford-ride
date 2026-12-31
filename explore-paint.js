@@ -200,7 +200,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     sheet.canvas.width=sheet.canvas.height=0;
     sheet=null;
   }
-  function paint(view,lang,selected,start,dragging,trail){
+  function paint(view,lang,selected,start,dragging,trail,campus){
     const {x,z,s}=view,w=canvas.clientWidth,h=canvas.clientHeight;
     if(!w||!h)return;
     const ratio=Math.min(devicePixelRatio||1,2,Math.sqrt(2500000/(w*h)));
@@ -330,7 +330,9 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
       const a=X(start.x),b=Z(start.z);
       if(Math.hypot(cx-a,cy-b)<13)return;
       g.save();
-      {
+      // A campus landing can be across water or behind a wall. The
+      // heading marker locates the start without implying a shortcut.
+      if(!campus){
         g.beginPath();g.moveTo(cx,cy);g.lineTo(a,b);
         g.strokeStyle='#0e544a';g.lineWidth=2;g.setLineDash([2,5]);g.stroke();g.setLineDash([]);
       }

@@ -51,3 +51,11 @@ The [view over the field](https://teozeng.dev/clifford-ride/#southbend) faces th
 Coordinates use the same metre grid as [the estate](../world.js). Heading increases clockwise from north. The turn from Gate 5 is at (304.5, −307.75), with the International entrance due north at (304.5, −327). The Recreation Center walk begins at (257.55, −373.95). The starts lie inside the estate boundary and outside the [building rings](../academy-site.js), including the open space within each elementary courtyard. The playing fields over the garage use the [raised deck](../school-garage.js) elevation. The level west grounds, poolside path and south garden each have their own surface heights.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. The school photographs, Baidu views and Esri imagery remain with their publishers. No photographic or map tiles are included here.
+
+## Starting from the street map
+
+At 1.3 pixels per metre or closer, tap the school grounds to preview a nearby 3D walking start. The marker shows the landing and its straight-line distance from the tap. The selection boundaries are estimates for picking a start. A short distance across a fence or pool does not imply a walking route.
+
+Search for `#campus/stand`, `祈福英校篮球场步道` or `Clifford School Running track` to select a landing directly. Room and photo selections keep their own starts. The 2D ride still starts on a road.
+
+The [court walk](court-sideline.md) uses the tiled sideline visible in the [2019 graduation film at 03:55](https://www.bilibili.com/video/BV1w4411K7jb/?t=235). The [pool map](school-pool-map.md) explains the raised grandstand and deck. Both use existing scene geometry and load no footage.
