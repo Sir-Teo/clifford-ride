@@ -18,37 +18,44 @@ function paving({ground,buf}){
     const low=([x,y,z])=>[x,y-.394,z];
     edge.quad(a,b,low(b),low(a),[dz/n,0,-dx/n],uv,line);
   };
+  // Reuse the surveyed cross-section at each shared row of pavers.
+  let row=cols.map(u=>pt(u,stops[0]));
   for(let i=1;i<stops.length;i++){
     const a=stops[i-1],b=stops[i],n=Math.ceil((b-a)/.88);
     for(let j=0;j<n;j++){
       const d=a+(b-a)*j/n,D=a+(b-a)*(j+1)/n;
-      const link=a>=join-span&&a<join+span;
+      const link=a>=join-span&&a<join+span,next=cols.map(u=>pt(u,D));
       for(let k=1;k<cols.length;k++){
         const l=cols[k-1],r=cols[k],q=[[l,d],[r,d],[r,D],[l,D]];
         const c=bars.includes(a)?line:k===1||k===6&&!link?rim:stone;
-        tile.quad(...q.map(([u,h])=>pt(u,h)),up,q.map(([u,d])=>[(u+d)*.303,(d-u)*.303]),c);
-        if(D===depth)skirt(pt(l,D),pt(r,D));
+        tile.quad(row[k-1],row[k],next[k],next[k-1],up,q.map(([u,d])=>[(u+d)*.303,(d-u)*.303]),c);
+        if(D===depth)skirt(next[k-1],next[k]);
       }
-      skirt(pt(-half,d),pt(-half,D));
-      if(!link)skirt(pt(half,D),pt(half,d));
+      skirt(row[0],next[0]);
+      if(!link)skirt(next[6],row[6]);
+      row=next;
     }
   }
-  // Two square service covers beside the first set of hanging lights.
+  // The diagonal pavers continue through both square inspection covers.
   for(const m of [5.819,7.621]){
-    for(const [w,h,c]of [[.48,.013,line],[.45,.019,[.332,.308,.251]]]){
-      const l=2.749-w,r=l+w*2;
-      edge.quad(pt(l,m-w,h),pt(r,m-w,h),pt(r,m+w,h),pt(l,m+w,h),up,uv,c);
+    const ring=w=>[-1,1].flatMap(i=>[pt(2.749-i*w,m+i*w,.012),pt(2.749+i*w,m+i*w,.012)]);
+    const outer=ring(.48),inner=ring(.454);
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4;
+      edge.quad(outer[j],outer[i],inner[i],inner[j],up,uv,line);
     }
   }
-  const side=(i,l)=>tip(ground,branch(i/steps,l),sideRise(i/steps));
-  const borders=[-span,.122-span,0,span-.122,span];
-  for(let i=0;i<steps;i++){
-    for(let j=1;j<borders.length;j++){
-      const l=borders[j-1],r=borders[j],q=[side(i,l),side(i+1,l),side(i+1,r),side(i,r)];
-      tile.quad(...q,up,q.map(([x,,z])=>[(x-1280)*.493,(z-384)*.493]),j===1||j===4?rim:stone);
+  const side=t=>[-span,.122-span,span-.122,span].map(l=>tip(ground,branch(t,l),sideRise(t)));
+  row=side(0);
+  for(let i=1;i<=steps;i++){
+    const next=side(i/steps);
+    for(let j=1;j<4;j++){
+      const q=[row[j-1],next[j-1],next[j],row[j]];
+      tile.quad(...q,up,q.map(([x,,z])=>[(x-1280)*.493,(z-384)*.493]),j===2?stone:rim);
     }
-    skirt(side(i+1,-span),side(i,-span));
-    skirt(side(i,span),side(i+1,span));
+    skirt(next[0],row[0]);
+    skirt(row[3],next[3]);
+    row=next;
   }
 }
 

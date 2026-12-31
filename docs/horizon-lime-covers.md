@@ -1,0 +1,7 @@
+# The two square covers by the 5座 garden lamp
+
+The [approach](https://mapsv0.bdimg.com/?qt=pdata&pos=2_4&z=4&sid=09004800121705021659402949B&from=PC) shows both frames along the right edge of the [five-post walk](horizon-lime.md). The closer [diagonal courses](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021659402949B&from=PC) and [adjacent square outlines](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800121705021659402949B&from=PC) appear to share the same paving. The [next camera](https://mapsv0.bdimg.com/?qt=pdata&pos=4_6&z=5&sid=09004800121705021659422279B&from=PC) puts the frames inside the cord beside the dark lamp. These are Baidu views from 2 May 2017.
+
+The rims now leave the paving visible inside each square. The 96 cm width, 26 mm rim and continuity of the joints are estimates. A small rendering offset prevents overlap with the surface. Pedestrians still use the original paving height.
+
+Sharing the terrain samples where rows meet and removing the middle split in the narrow branch reduces calls to the ground sampler during garden construction from 2,004 to 507. The garden uses 3,328 triangles including the new rims, down from 3,392. The [site test](../tests/horizon-lime.test.mjs) compares the paving against wheel heights across all four post gaps and both bends in the side path. A 64.97 m round trip through the rightmost gap, over both covers and around to the 5座 concrete approach passed in desktop Chromium and mobile WebKit with a maximum height change of 1.51 cm per tick.

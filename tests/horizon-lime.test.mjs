@@ -21,12 +21,13 @@ function inside(x,z,walk=true){
   if(walk)assert.ok(towers.every(t=>!W.inside(t,x,z)),[x,z].join());
 }
 const walls=[],posts=[],paving=[];
-let supports=0,triangles=0;
+const frames=[];
+let supports=0,triangles=0,samples=0;
 function corners(x,z,w,d,a=0){
   return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>
     [x+i*w*.5*Math.cos(a)+j*d*.5*Math.sin(a),z-i*w*.5*Math.sin(a)+j*d*.5*Math.cos(a)]);
 }
-const site={...W,walls,V:(...a)=>new T.Vector3(...a),
+const site={...W,walls,ground(x,z){samples++;return ground(x,z)},V:(...a)=>new T.Vector3(...a),
   solid(x,z,w,d,a){
     const q=corners(x,z,w,d,a);
     for(const [i,p] of q.entries())walls.push([...p,...q[(i+1)%q.length]]);
@@ -55,6 +56,7 @@ const site={...W,walls,V:(...a)=>new T.Vector3(...a),
       for(const [r,s]of [[b,c],[c,d]])
         assert.ok(v(r).sub(v(a)).cross(v(s).sub(v(a))).dot(v(n))>1e-10,[a,n].join());
       triangles+=2;
+      if(m==='plain'&&n[1]===1)frames.push(a,b,c,d);
       if(m==='pave')paving.push(...a,...b,...c,...a,...c,...d);
 
     }
@@ -67,7 +69,8 @@ const groundItems=D.items.filter(([x,z,k])=>k<=2&&x>12600&&x<12980&&z>3640&&z<40
 test('five posts between the two lamp stands leave four gaps inside the residential gate',()=>{
   assert.equal(posts.length,5);
   assert.equal(supports,2);
-  assert.ok(triangles<3400,String(triangles));
+  assert.ok(triangles<=3330,String(triangles));
+  assert.ok(samples<525,String(samples));
   for(const [j,[x,y,z]]of posts.entries()){
     const [a,d]=local(x,z);
     assert.ok(Math.abs(a-(j-2)*separation)<1e-6&&Math.abs(d-postsAt)<1e-6);
@@ -99,6 +102,15 @@ test('both sides of the turn support the rider without passing through trees, po
   g.setAttribute('position',new T.Float32BufferAttribute(paving,3));
   g.setIndex(Array.from({length:paving.length/3},(_,i)=>i));
   scene.add(new T.Mesh(g,mats.lane));
+  // Both frames expose the diagonal paving and sit just above its triangles.
+  assert.equal(frames.length,32);
+  const y=parkingHeights(frames.map(q=>q[0]),frames.map(q=>q[2]),scene,mats,ground);
+  for(const [i,[x,h,z]] of frames.entries()){
+    const [u,d]=local(x,z),m=d<6.7?5.819:7.621;
+    const a=Math.abs(u-2.749),b=Math.abs(d-m);
+    assert.ok(a>.45&&a<.481&&Math.abs(a-b)<1e-6);
+    assert.ok(h-y[i]>.001&&h-y[i]<.022,String(h-y[i]));
+  }
   const beds=[],blocks=[];
   fiveGarden({...W,walls:blocks,fits:[],V:(...p)=>new T.Vector3(...p),buf:()=>({quad(){}}),
     box(){},beam(){},cyl(){},solid(x,z,w,d){blocks.push([x-w/2,z-d/2,x+w/2,z+d/2])}},beds);
