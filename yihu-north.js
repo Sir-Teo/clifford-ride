@@ -56,36 +56,56 @@ function garden(W,items,s,d,n,half,yaw){
   const rim=[.344,.32,.264],green=[.766,.878,.476];
   const slice=k=>{
     const t=-Math.cos(Math.PI*k/24),w=(n===13?1.355:.891)*Math.sqrt(Math.max(.036,1-t**6));
-    return [[-w,.061],[-w,.249],[.145-w,.249],[w-.145,.249],[w,.249],[w,.06]].map(([v,h])=>{
+    const top=v=>{
       const [x,z]=at(s+t*half,d+v);
-      return [x,ground(x,z)+h,z];
-    });
+      return [x,ground(x,z)+.249,z];
+    };
+    const low=([x,y,z])=>[x,y-.189,z],l=top(-w),r=top(w);
+    return [low(l),l,top(.145-w),top(w-.145),r,low(r)];
+  };
+  // Carry the dark kerb around both ends. The face normal follows
+  // each short chord, particularly where the bed turns back sharply.
+  const side=(a,b,c,e)=>{
+    const x=b[0]-a[0],z=b[2]-a[2],l=Math.hypot(x,z);
+    curb.quad(a,b,c,e,[-z/l,0,x/l],uv,[.195,.181,.159]);
   };
   let a=slice(0);
+  side(a[5],a[0],a[1],a[4]);
   for(let k=1;k<=24;k++){
     const b=slice(k);
     for(const i of [0,5])walls.push([a[i][0],a[i][2],b[i][0],b[i][2]]);
-    for(let j=0;j<5;j++){
-      const c=j===2?bed:curb;
-      const dot=j===0?1:j===4?-1:0;
-      const normal=dot?[dot*Math.sin(yaw),0,dot*Math.cos(yaw)]:up;
-      c.quad(a[j],b[j],b[j+1],a[j+1],normal,uv,j===2?green:rim);
+    side(a[0],b[0],b[1],a[1]);
+    side(b[5],a[5],a[4],b[4]);
+    for(const j of [1,2,3]){
+      const q=[a[j],b[j],b[j+1],a[j+1]];
+      if(j===2)bed.quad(...q,up,q.map(([x,,z])=>[x*.73,z*.73]),green);
+      else curb.quad(...q,up,uv,rim);
     }
     a=b;
   }
+  side(a[0],a[5],a[4],a[1]);
   crest(W,...at(s,d-.068),n,yaw);
   for(const sign of [-1,1]){
     const [x,z]=at(s+sign*half*.682,d+.19);
     items.push({x,z,k:1,s:.984,stretch:1.06,lift:.244,azimuth:s+sign});
     const [X,Z]=at(s+sign*half*.807,d-.272),y=ground(X,Z);
-    cyl('metal',X,y+.237,Z,.087,.304,iron,9);
-    cyl('shoreLens',X,y+.541,Z,.084,.134,'#ffdca6',9);
-    cyl('metal',X,y+.675,Z,.091,.061,iron,9);
+    // Dark low path lights with a divided pale lens and tapered cap.
+    cyl('metal',X,y+.237,Z,.087,.304,iron,8);
+    const lamp=buf('shoreLens',X,Z),bars=buf('metal',X,Z);
+    const pane=(B,a,w,r,c)=>{
+      const v=(t,h)=>[X+r*Math.cos(t),y+h,Z+r*Math.sin(t)];
+      B.quad(v(a+w,.541),v(a-w,.541),v(a-w,.675),v(a+w,.675),
+        [Math.cos(a),0,Math.sin(a)],uv,c);
+    };
+    for(let j=0;j<8;j++)pane(lamp,j*Math.PI/4,Math.PI/8,.084,[1,.716,.382]);
+    for(let j=0;j<4;j++)pane(bars,j*Math.PI/2,.108,.083,[.022,.021,.018]);
+    cyl('metal',X,y+.675,Z,.091,.061,iron,8,.062);
   }
   // Pale silver-green tufted grasses at 15. Smaller lime hedges under
   // the stepped markers at 13 and 16 leave the black plates visible.
   for(let k=-5;k<=5;k++){
-    const [x,z]=at(s+k*.492,d-(n===13?.789:.526));
+    // At 13 the lime border turns in around the ends of the marker.
+    const [x,z]=at(s+k*(n===13?.427:.492),d-(n===13?.789-.54*(k/5)**8:.526));
     items.push({x,z,k:2,lift:.213,s:.739+.048*Math.sin(5*k),
       c:n===15?[1.411,1.174,.932]:[.927,1.101,.456]});
   }

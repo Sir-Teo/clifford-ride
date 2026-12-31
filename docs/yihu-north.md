@@ -16,6 +16,12 @@ The Baidu panoramas from 2 May 2017 establish the numbering, the directions the 
 | [16 approach](https://map.baidu.com/@12617270.04,2610593.85,19z#panoid=09004800121705021552200479B&panotype=street), [front](https://map.baidu.com/@12617259.82,2610601.62,19z#panoid=09004800121705021552172659B&panotype=street) | A narrow planted island beneath palms, a stepped white marker, a plaque and the number on the left pier. The red vehicle and purple cover seen close to the lane are omitted to preserve clearance. |
 | [Turn](https://map.baidu.com/@12617251.3,2610605.97,19z#panoid=09004800121705021552152179B&panotype=street), [first group](https://map.baidu.com/@12617242.77,2610608.75,19z#panoid=09004800121705021552132969B&panotype=street), [second group](https://map.baidu.com/@12617233.41,2610609.0,19z#panoid=09004800121705021552112849B&panotype=street) | Cars perpendicular to the outer kerb in two groups and parallel to the inner kerb along the descending bend. |
 
+## At the 13座 marker
+
+The [front panel](https://mapsv0.bdimg.com/?qt=pdata&pos=2_7&z=4&sid=09004800121705021552476879B&from=PC) shows the lime hedge turning around the white marker. The [next angle](https://mapsv0.bdimg.com/?qt=pdata&pos=2_6&z=4&sid=09004800121705021552461969B&from=PC) places a capped dark light inside the curved kerb. Compare the pale divided lens with the [light at 15](https://mapsv0.bdimg.com/?qt=pdata&pos=2_0&z=4&sid=09004800121705021552362919B&from=PC). The hedge returns, four strips around each lens and two lights per bed, especially the repetition at 16, are estimates.
+
+In the [street view in the game](../index.html#survey/733/810.2/321/2/68/1.71), the grass texture runs continuously to both closed ends. The kerb faces follow the bend. Sharing terrain heights and dropping internal lens caps saves 150 height samples and 108 triangles across all three beds in each profile. The module grows by 435 bytes compressed with gzip at level 9 and uses existing materials. The [24.83 m return walk](../tests/yihu-north-walk.cjs) stays on the road side of the marker and turns before the parked car. The car blocks a direct turn behind the island.
+
 ## How the ground plan fits
 
 The entrance faces use the existing 30-storey tower rings. Each lies inside both 祈福新邨 and its 倚湖湾 district, at least 39 m from the estate boundary. The street photos support the entrance treatment. The upper floors, balcony spacing, canopy depths, sign dimensions, colours and individual plant positions are estimates. The lobby numbers share the existing texture sheet.
