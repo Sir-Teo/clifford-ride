@@ -7,7 +7,7 @@ import data from '../data/world.json' with {type:'json'};
 import {onLakePlaza} from '../lake-plaza.js';
 import {landingWalk} from '../lake-climb.js';
 import {landing,landingLights} from '../lake-landing.js';
-import {pierPoint,pierAxis,pierTop,pierStation,onPier} from '../lake-pier.js';
+import {pierPoint,pierAxis,pierTop,pierHeight,pierStation,onPier} from '../lake-pier.js';
 
 const level=18.31,deck=level+pierTop;
 const near=(a,b)=>assert.ok(Math.abs(a-b)<.0001,`${a} ≠ ${b}`);
@@ -40,6 +40,28 @@ test('twelve collidable pedestals leave a level route from the plaza all the way
       const [a,b]=pierStation(x,z);
       return yaw===Math.PI/4&&Math.abs(s-a)<=d/2+.001&&Math.abs(t-b)<=w/2+.001;
     }));
+  }
+});
+
+test('both side flights follow the exposed stone and return smoothly to the plaza',()=>{
+  const steps=pavilion().boxes.filter(([,x,y,z,w,h,d])=>h===.14&&d===8.9);
+  assert.equal(steps.length,3);
+  for(const side of [-1,1]){
+    const floor=(s,u)=>pierHeight(...pierPoint(s,-.8+side*u));
+    for(const [,x,y,z,w,h] of steps){
+      const [s]=pierStation(x,z),u=w/2-.145;
+      near(level+floor(s,u),y+h);
+      near(floor(-11,u),pierTop);
+    }
+    near(floor(-7.825,6.17),pierTop-.28);
+    assert.equal(floor(-7.825,6.18),undefined);
+    for(let s=-11;s< -10;s+=.025)for(let u=5.32;u<6.16;u+=.02){
+      for(const angle of [0,.46,.86,Math.PI/2]){
+        const v=u+.27*Math.sin(angle);
+        if(v>6.17)continue;
+        assert.ok(Math.abs(floor(s,u)-floor(s+.27*Math.cos(angle),v))<.14001);
+      }
+    }
   }
 });
 

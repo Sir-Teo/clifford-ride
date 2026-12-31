@@ -19,9 +19,17 @@ export function pierHeight(x,z,pad=0){
   if(x>=376.35-pad&&x<=391.65+pad&&z>=798.7-pad&&z<=807.25+pad)return pierTop;
   if(x<517-pad||x>573+pad||z<749-pad||z>806+pad)return;
   const [s,t]=pierStation(x,z);
-  if(s>=-14-pad&&s<=pierTip+pad&&(
-    s<=-1.65+pad&&Math.abs(t+.8)<=6.175+pad||
-    Math.abs(t-pierAxis)<=(s<3.76+pad?3.32:2.5)+pad))return pierTop;
+  if(s>=-14-pad&&s<=pierTip+pad){
+    if(s<=-1.65+pad&&Math.abs(t+.8)<=6.175+pad){
+      // lake-landing.js narrows each 14 cm step by 29 cm per side.
+      // Ease the full-width return over two 27 cm strides where it
+      // meets both steps at once, including on a diagonal approach.
+      const u=Math.abs(t+.8);
+      const drop=u>5.885?.28:u>5.595?.14:0;
+      return pierTop-Math.min(drop,Math.max(0,s+10.82)*.28/.54);
+    }
+    if(Math.abs(t-pierAxis)<=(s<3.76+pad?3.32:2.5)+pad)return pierTop;
+  }
   const [a,b,l,r]=shortDock;
   if(s>=a-pad&&s<=b+pad&&t>=l-pad&&t<=r+pad)return dockTop;
   for(const row of dockRows)if(Math.abs(s-row)<=dockHalfWidth+pad&&t>=dockEnd(row)-pad&&t<=18.05+pad)

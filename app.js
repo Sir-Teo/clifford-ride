@@ -3401,8 +3401,9 @@ function shoreName(x,z,n,zh){
   if(z>748){
     const top=pierHeight(x,z);
     if(x>517&&top!=null){
+      if((zh||top<pierTop)&&pierStation(x,z)[0]<-1.65)return zh?'游船码头':'Boat jetty';
       if(top<pierTop)return zh?'游船泊位':'Boat slips';
-      return zh?(pierStation(x,z)[0]<-1.65?'游船码头':'栈桥步道'):'Boat jetty';
+      return zh?'栈桥步道':'Boat jetty';
     }
     if(onLakePlaza(x,z)){
       const [d,u]=plazaStation(x,z);
