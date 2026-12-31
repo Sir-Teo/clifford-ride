@@ -36,7 +36,16 @@ test('North entrance mirror, direction board and two path notices stay west of t
   assert.equal(buffers.shadeMirror.ni/3,80);
   assert.ok(mats.shadeMirror.metalness>.9);
   const B=buffers.plain;
-  assert.equal(B.ni/3,28+2*(10+2+13));
+  assert.equal(B.ni/3,30+2*(10+2+13));
+  // Sky, reflection, two banks and the pale feature use three depths.
+  const layers=[];
+  for(let i=0;i<B.nv;i+=4){
+    const [x,y,z]=B.P.subarray(3*i,3*i+3);
+    if(Math.abs(x-408.15)>.51||Math.abs(z-378.45)>.06||y-W.ground(408.15,378.45)<2)continue;
+    layers.push(Math.round((378.45-z)*1000));
+    for(let j=i;j<i+4;j++)assert.ok(B.P[3*j+1]<W.ground(408.15,378.45)+2.43);
+  }
+  assert.deepEqual(layers,[42,46,50,50,50]);
   const notices=walls.filter(([x,z])=>z>380);
   assert.equal(notices.length,2);
   for(const [u,z,U] of notices){

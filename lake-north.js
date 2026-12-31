@@ -167,13 +167,14 @@ function parkPlan({ground,box,walls,lin,buf}){
     block(u,2.038,.146,.043,.166,bronze);
   }
   block(0,.681,1.24,1.22,.108,'#845536');
-  block(0,.795,1.151,.914,.125,ivory);
   walls.push([x-.715,z,x+.715,z]);
   const mark=(l,r,L,R,b,t,d,c)=>{
     const P=(u,h)=>[x-u,y+h,z-d];
     B.quad(P(l,b),P(r,b),P(R,t),P(L,t),[0,0,-1],[[0,0],[1,0],[1,1],[0,1]],lin(c));
   };
   const swatch=(a,h,w,H,d,c)=>mark(a,a+w,a,a+w,h,h+H,d,c);
+  // The printed panel sits on the timber backing. Only its front shows.
+  swatch(-.5755,.795,1.151,.914,.062,ivory);
   swatch(-.285,.832,.82,.831,.067,'#8cae6b');
   const edge=[[409,324,488],[454,283,499],[539,285,501],[556,283,522],
     [690,287,534],[744,285,572],[787,295,568],[810,329,534]];
@@ -268,13 +269,20 @@ export function lakeDirections(site){
   box('metal',x,y-.18,z,.077,2.13,.077,'#3d4044');
   box('plain',x,y+1.19,z,1.02,1.24,.068,'#192d50');
   const B=buf('plain',x,z),uv=[[0,0],[0,1],[1,1],[1,0]];
-  function strip(a,b,w,h,c,tilt=0){
-    const p=(u,v)=>[x-u,y+v,z-.042];
+  function strip(a,b,w,h,c,tilt=0,d=.042){
+    const p=(u,v)=>[x-u,y+v,z-d];
     B.quad(p(a,b),p(a+w,b+tilt),p(a+w,b+h+tilt),p(a,b+h),[0,0,-1],uv,lin(c));
   }
-  strip(-.411,2.029,.822,.299,'#bad0cc');
-  strip(-.409,2.028,.386,.178,'#457255');
-  for(const b of [1.678,1.816,1.954])for(const a of [-.392,-.126,.14])strip(a,b,.219,.047,ivory);
+  // Sky, low green banks and a pale vertical feature above the arrow.
+  // Keep the picture inside the top edge and off the navy backing.
+  strip(-.411,2.046,.822,.299,'#bad0cc');
+  strip(-.411,2.046,.822,.078,'#547e84',0,.046);
+  strip(-.411,2.112,.416,.116,'#355840',.026,.05);
+  strip(.128,2.094,.283,.101,'#284b39',-.024,.05);
+  strip(.039,2.086,.061,.168,ivory,0,.05);
+  strip(-.411,1.931,.822,.063,ivory);
+  for(const b of [1.704,1.814])for(const a of [-.362,.031])strip(a,b,.331,.042,ivory);
+  for(const a of [-.368,.022])strip(a,1.578,.343,.035,'#c99865');
   strip(-.21,1.385,.49,.056,'#edb163');
   for(const s of [-1,1])strip(-.27,1.386,.146,.052,'#edb163',s*.115);
 }

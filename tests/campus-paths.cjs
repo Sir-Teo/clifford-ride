@@ -9,8 +9,8 @@ require('./drive-fixture.cjs')('bike/247/-303.23/1.57',[async(page,quality)=>{
     const landing=(x,z,h,campus)=>{
       // A link can retain its coordinates even when a bin or tree
       // would push the walker sideways on the first movement step.
-      if(campus==='fuyin'&&(blocked(x,z)||!clearFoot(x,z,.31)))
-        throw Error('Fuyin path obstructed at '+[x,z]);
+      if((campus==='fuyin'||campus==='hongfu')&&(blocked(x,z)||!clearFoot(x,z,.31)))
+        throw Error(campus+' path obstructed at '+[x,z]);
       const p=safeStart({x,z,h},true);
       if(Math.hypot(x-p.x,z-p.z)>.01)throw Error('Campus landing moved at '+[x,z]);
       samples++;

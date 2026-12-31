@@ -162,18 +162,13 @@ test('the Fuyin shop opens at the mat and the Cuihu stop falls beside the middle
   }
 });
 
-test('both 福荫路 pavements form a continuous walking loop between the two zebras',async()=>{
+const westFuyin=r=>r.campus==='fuyin'&&r.p[0][1]>r.p.at(-1)[1]&&
+  r.p.every(([x])=>x>406&&x<414);
+async function walkMapRoute(route){
   const {roadIndex}=await import('../navigation.js');
   const {mapBike}=await import('../map-bike.js');
   const world=restoreMap(data),{nearRoad}=roadIndex(world.mapRoads);
-  const lines=data.walks.filter(r=>r.campus==='fuyin');
-  const west=lines.filter(r=>r.p.every(([x])=>x>406&&x<414));
-  const east=lines.filter(r=>r.p.every(([x])=>x>418));
-  const crossings=lines.filter(r=>r.p[0][0]<414&&r.p.at(-1)[0]>418);
-  assert.equal(crossings.length,2);
-  const [south,north]=crossings;
-  const route=[...west.map(r=>r.p),north.p,...east.reverse().map(r=>r.p.toReversed()),south.p.toReversed()];
-  const [x,z]=south.p[0],walker=mapBike(world,nearRoad,{x,z,h:0});
+  const [x,z]=route[0][0],walker=mapBike(world,nearRoad,{x,z,h:0});
   for(const path of route){
     assert.ok(Math.hypot(walker.x-path[0][0],walker.z-path[0][1])<.001);
     for(const [X,Z] of path.slice(1)){
@@ -182,7 +177,31 @@ test('both 福荫路 pavements form a continuous walking loop between the two ze
       assert.ok(Math.hypot(walker.x-X,walker.z-Z)<.001,'missed '+[X,Z]);
     }
   }
-  assert.ok(walker.dist>1910&&walker.dist<1930);
+  return walker.dist;
+}
+
+test('both 福荫路 pavements form a continuous walking loop between the two zebras',async()=>{
+  const lines=data.walks.filter(r=>r.campus==='fuyin');
+  const west=lines.filter(westFuyin);
+  const east=lines.filter(r=>r.p.every(([x])=>x>418));
+  const crossings=lines.filter(r=>r.p[0][0]<414&&r.p.at(-1)[0]>418);
+  assert.equal(crossings.length,2);
+  const [south,north]=crossings;
+  const route=[...west.map(r=>r.p),north.p,...east.reverse().map(r=>r.p.toReversed()),south.p.toReversed()];
+  const distance=await walkMapRoute(route);
+  assert.ok(distance>1910&&distance<1930);
+});
+
+test('the west pavement connects the garage crossing to the north shore in both directions',async()=>{
+  const garage=data.walks.find(r=>r.title?.[0]==='学校北车道斑马线');
+  const shore=data.walks.find(r=>r.title?.[0]==='北岸观景台');
+  const routes=data.walks.filter(r=>r.campus==='fuyin'||r.campus==='hongfu');
+  const corner=routes.find(r=>r.p[0].join()===garage.p.at(-1).join());
+  const link=routes.find(r=>r.p.at(-1).join()===shore.p[0].join());
+  const west=routes.filter(westFuyin);
+  const route=[garage.p,corner.p,...west.reverse().map(r=>r.p.toReversed()),link.p,shore.p];
+  const distance=await walkMapRoute([...route,...route.toReversed().map(p=>p.toReversed())]);
+  assert.ok(distance>2000&&distance<2100);
 });
 
 test('Gate 2 reaches the Fuyin mat through the hedge without entering a parking bay',async()=>{

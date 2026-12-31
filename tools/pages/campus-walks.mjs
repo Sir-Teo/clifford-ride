@@ -154,12 +154,13 @@ export function campusWalks(){
   stairs.title=['天桥南梯','South bridge stairs'];
   stairs.stop=.32;
   const left=[396.55,-589.3],right=[406.1,-589.72];
-  link('hongfu',[246.83,-579.79],[246.32,-586.74],[251.9,-586.74],[256,-584.73],
-    [276,-584.73],[302.4,-585.25],pier,[360,-587.78],left);
+  link('hongfu',[246.83,-579.79],[246.32,-586.74],[251.9,-586.74],[256,-584.89],
+    [267.9,-584.96],[276,-584.86],[302.4,-585.25],[346.5,-587],pier,
+    [354.1,-588.28],[363.8,-588.28],left).w=.64;
   // Stay across the eleven white bars, outside the garage barriers.
   const drive=link('hongfu',left,right);
   drive.title=['学校北车道斑马线','North garage crossing'];
   drive.stop=.04;
-  link('hongfu',right,[407.1,-589.48],[409.38,-589.48],[409.38,-588.05],[408.49,-586.38]);
+  link('hongfu',right,[407.1,-589.66],[409.38,-589.66],[409.38,-588.05],[408.49,-586.38]).w=.64;
   return lines;
 }

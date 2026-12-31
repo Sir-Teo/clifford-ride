@@ -48,6 +48,9 @@ export function fuyinWalks(road){
   path(east.slice(end)).w=.44;
   path([p[0],east[0]]);
   path([p.at(-1),east.at(-1)]);
+  // Round the west tree into the existing North Lake Road junction.
+  // Meet the north shore path at its first point, before the dropped kerb.
+  path([p[0],[411.1,364.42],[413.55,370.29]]).w=.6;
   // Enter between the scooters, turn on the mat and follow the windows.
   path([p[west.index(315.94)],[406.46,54.38],[404.86,54.38],[405.46,55.4],[405.46,59.31]]);
   // Stay on the terrace along the glass. The ride leaves a narrower
