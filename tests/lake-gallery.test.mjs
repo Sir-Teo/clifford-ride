@@ -156,6 +156,33 @@ test('both gallery boards face the road above the hedge, with the arrow on the w
   assert.ok(a.sub(tip).cross(b.sub(tip)).z>0);
 });
 
+test('rounded islands stay inside the five hedge stops and follow the slope',()=>{
+  const {buffers:{hedge,white},walls}=draw();
+  const beds=walls.filter(w=>w[2]===1.6);
+  assert.equal(beds.length,5);
+  assert.equal(hedge.nv,5*34);
+  assert.equal(white.nv,5*22);
+  assert.equal((hedge.ni+white.ni)/3,250);
+  for(const [j,[x,z,w,d,a]] of beds.entries()){
+    for(let i=0;i<=10;i++){
+      const p=3*(34*j+1+3*i),q=3*(22*j+2*i);
+      const [X,h,Z]=hedge.P.subarray(p,p+3);
+      const u=(X-x)*Math.cos(a)-(Z-z)*Math.sin(a);
+      const v=(X-x)*Math.sin(a)+(Z-z)*Math.cos(a);
+      assert.ok(Math.abs(Math.hypot(u,Math.max(0,Math.abs(v)-(d-w)/2))-w/2)<.001);
+      assert.ok(Math.abs(h-W.ground(X,Z)-.85)<.001);
+      assert.deepEqual(hedge.P.subarray(p+3,p+6),white.P.subarray(q,q+3));
+      assert.ok(white.P[q+4]<W.ground(X,Z));
+      assert.ok(white.P[q+1]-W.ground(X,Z)>galleryLift(X,Z)+.08);
+    }
+  }
+  for(const b of [hedge,white])for(let i=0;i<b.ni;i+=3){
+    const p=j=>new Vector3().fromArray(b.P,b.I[i+j]*3);
+    const n=p(1).sub(p(0)).cross(p(2).sub(p(0))).normalize();
+    assert.ok(n.dot(new Vector3().fromArray(b.N,b.I[i]*4).normalize())>.9);
+  }
+});
+
 test('display stands stay on the west side of the covered walk before the scooters',()=>{
   const {buffers:{metal},walls}=draw();
   const items=fittings();

@@ -224,13 +224,30 @@ export function lakeGallery(site){
       g.font='bold '+.47*w+'px sans-serif';
       for(const [j,t] of title.entries())g.fillText(t,.5*w,(.32+.139*j)*h);
     }});
+  // Rounded ends beneath the two boards, continued along the car bays.
+  // Share each outline between the clipped leaves and the low kerb.
+  const leaves=buf('hedge',548,831),base=buf('white',548,831);
+  const green=lin('#abd36d'),grey=lin('#a8a59b');
   for(const d of [17,28.7,37.2,47.85,59]){
     const r=kerb.span(d),yaw=Math.atan2(-r.v,r.u);
-    for(let j=0;j<5;j++){
-      const [x,z]=kerb.point(d,7.34+j*1.09);
-      box('hedge',x,ground(x,z)-.06,z,1.62,.91,1.23,'#7f9f4b',yaw);
-    }
     const [x,z]=kerb.point(d,9.48);
+    const centre=leaves.v(x,ground(x,z)+.85,z,0,1,0,0,0,...green);
+    for(let i=0;i<=10;i++){
+      const t=(i%5)*Math.PI/4,side=i%10<5?1:-1;
+      const a=side*Math.cos(t),b=side*Math.sin(t);
+      const nx=r.u*a+r.v*b,nz=r.v*a-r.u*b;
+      const u=x+side*1.97*r.v+.8*nx,v=z-side*1.97*r.u+.8*nz,h=ground(u,v);
+      const U=Math.floor(i/5)*2.5+i%5*.25;
+      const k=leaves.v(u,h+.85,v,nx,0,nz,U,.22,...green);
+      leaves.v(u,h+.37,v,nx,0,nz,U,0,...green);
+      leaves.v(u,h+.85,v,0,1,0,(u-x)/2.5,(v-z)/2.5,...green);
+      const m=base.v(u,h+.37,v,nx,0,nz,0,0,...grey);
+      base.v(u,h-.06,v,nx,0,nz,0,0,...grey);
+      if(i){
+        leaves.tri(k-3,k-2,k,k,k-2,k+1,centre,k-1,k+2);
+        base.tri(m-2,m-1,m,m,m-1,m+1);
+      }
+    }
     solid(x,z,1.6,5.54,yaw);
     if(d===37.2||d===47.85){
       lamp(...kerb.point(d,15.18));

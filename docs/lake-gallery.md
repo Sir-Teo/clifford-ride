@@ -46,3 +46,13 @@ The model uses fourteen bays to put a rib over the centre posts. Spacing, channe
 The sheet now uses the existing double-sided finish once per pitch. Open channels and shared pavement rows keep the denser framing inexpensive. Paving uses 291 vertices, down from 696, with the same triangles and scooter tyre contacts. The approach and underside views each drew 28 fewer triangles with unchanged draw calls in both browser profiles. The packed street map grew by 25 gzip bytes in code and 104 in data.
 
 The [estate walk](../tests/estate-lake.cjs) covers 1,405 m from 湖景路, including the gallery in both directions. The largest height change per step in the gallery was 2.55 cm in desktop Chromium and mobile WebKit.
+
+## Rounded hedge islands at the approach
+
+[Face the western board from the road](../index.html#survey/553/857/323/-14/71/2.18). The [2 May 2017 west view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800121705021600152409B&from=PC) shows a low kerb curving around the planting beside a white car. In the [next view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021600196789B&from=PC), the brick path continues between the cars and shop displays. The [east angle](https://mapsv0.bdimg.com/?qt=pdata&pos=4_6&z=5&sid=09004800121705021600227329B&from=PC) shows the rounded end below a freestanding board.
+
+The 80 cm end radius, kerb height and continuation of this profile across all five islands are estimates. The kerbs follow the slope and stand about 8 cm above the highest section of brick paving. Each island stays inside its existing rectangular collision boundary. Consequently a walker still has to clear the original corners.
+
+The islands use 280 vertices and 250 triangles in place of 600 vertices and 300 triangles. They reuse the hedge and white materials. The minified and gzipped module grew by 223 bytes.
+
+At the linked pose, the full scene submitted 142 more triangles in desktop Chromium and 124 more in compact WebKit despite the reduction in model geometry. Calls stayed at 1,099 and 426 respectively. Both profiles completed the 59-turn lake walk with 2.55 cm maximum step height through the gallery and no WebGL errors.
