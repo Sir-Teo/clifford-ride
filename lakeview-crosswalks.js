@@ -1,41 +1,53 @@
 // The two west mouths of the 湖畔豪庭 passages on 湖景路. Both have
 // two steel posts and outboard reflectors. See docs/lakeview-crosswalks.md.
 // Paint sits on the west faces, with no hidden sides or backs.
-function mark(W,x,y,z,w,h,c,slope=0){
-  const pt=(u,v)=>[x,y+u*slope+v,z+u];
+function mark(W,x,y,z,w,h,c){
+  const pt=(u,v)=>[x,y+v,z+u];
   W.buf('plain',x,z).quad(pt(-w/2,-h/2),pt(w/2,-h/2),pt(w/2,h/2),pt(-w/2,h/2),
     [-1,0,0],[[0,0],[1,0],[1,1],[0,1]],W.lin(c));
 }
 
 function disc(W,x,z,dog){
   const y=W.ground(x,z)+1.12,r=dog?.191:.222;
-  W.cyl('metal',x+.034,y-1.22,z,.022,1.16,'#3e4043',7);
-  W.walls.push([x+.034,z-.034,x+.034,z+.034]);
-  const b=W.buf('plain',x,z);
-  function face(offset,radius,color,side){
-    const tint=W.lin(color),point=(a,k)=>b.v(x+offset,y+k*Math.sin(a),z+k*Math.cos(a),side,0,0,0,0,...tint);
-    const i=point(0,0);
-    let j=point(0,radius);
-    for(let k=1;k<=20;k++){
-      const next=point(-side*k*Math.PI/10,radius);
-      b.tri(i,j,next);
-      j=next;
+  const pole=x+.029;
+  W.cyl('metal',pole,y-1.22,z,.022,1.16,'#3e4043',7);
+  W.walls.push([pole,z-.034,pole,z+.034]);
+  // Paint and rim share an untextured batch so the plaster grid
+  // never crosses the white enamel. Seat the rear face on the pole.
+  const b=W.buf('white',x,z),red=W.lin('#aa2926'),back=W.lin('#68716e'),ivory=W.lin('#f4eede');
+  const n=20,start=b.nv;
+  for(let i=0;i<n;i++){
+    const a=i*2*Math.PI/n,u=Math.cos(a),v=Math.sin(a);
+    for(const side of [-1,1]){
+      const X=x+side*.009;
+      b.v(X,y+r*v,z+r*u,side,0,0,0,0,...(side<0?red:back));
+      b.v(X,y+r*v,z+r*u,0,v,u,0,0,...back);
     }
+    const k=start+4*i,j=start+4*((i+1)%n);
+    b.tri(k+1,k+3,j+3,k+1,j+3,j+1);
+    if(i>1)b.tri(start,k-4,k,start+2,k+2,k-2);
   }
-  face(.009,r,'#68716e',1);
-  face(-.009,r,'#aa2926',-1);
-  const bar=(u,v,w,h,c)=>mark(W,x-.021,y+v,z+u,w,h,c);
+  function paint(d,c,points){
+    const k=b.nv;
+    for(const [u,v] of points)b.v(x-d,y+v,z+u,-1,0,0,0,0,...c);
+    for(let i=2;i<points.length;i++)b.tri(k,k+i-1,k+i);
+  }
   if(!dog){
-    bar(0,0,.343,.078,'#fff8ea');
+    paint(.012,ivory,[[-.17,-.039],[.17,-.039],[.17,.039],[-.17,.039]]);
     return;
   }
-  face(-.012,r-.027,'#f4eede',-1);
-  const ink='#322f30';
-  bar(0,0,.162,.068,ink);
-  bar(-.092,.041,.061,.056,ink);
-  for(const u of [-.061,.061])bar(u,-.053,.018,.076,ink);
-  // Red slash in front of the animal silhouette.
-  mark(W,x-.031,y,z,.242,.045,'#a62124',-1);
+  paint(.012,ivory,Array.from({length:n},(_,i)=>{
+    const a=i*2*Math.PI/n;
+    return [(r-.027)*Math.cos(a),(r-.027)*Math.sin(a)];
+  }));
+  // Raised tail on the left, muzzle facing the path.
+  const ink=W.lin('#292729'),dogPart=p=>paint(.015,ink,p);
+  dogPart([[-.078,.032],[.054,.033],[.063,-.038],[-.07,-.024]]);
+  dogPart([[.019,.011],[.048,.081],[.078,.082],[.066,-.02]]);
+  dogPart([[.043,.077],[.057,.099],[.085,.099],[.091,.078],[.119,.064],[.113,.042]]);
+  dogPart([[-.064,.004],[-.116,.052],[-.111,.084],[-.049,.024]]);
+  for(const s of [-1,1])dogPart([[s*.031,-.016],[s*.059,-.015],[s*.063,-.1],[s*.04,-.1]]);
+  paint(.018,red,[[-.14,.11],[-.11,.14],[.14,-.11],[.11,-.14]]);
 }
 
 // The five paint bands share a shaft. Only the exposed top needs a lid.
@@ -70,11 +82,9 @@ export function lakeviewCrosswalks(W){
       reflector(W,X,h,Z);
       W.walls.push([X,Z-.062,X,Z+.062]);
       // Set the two tiers back from the clear strip used by walkers.
-      for(let i=0;i<3;i++){
-        const v=z+side*(1.81+i*.77),u=x+1.53;
-        W.box('hedge',u,W.ground(u,v)-.241,v,1.19,1.89+.124*Math.sin(i+id),.78,'#9eae87');
-        W.box('hedge',x+.34,W.ground(x+.34,v)-.154,v,.768,.653,.78,'#bfce97');
-      }
+      const v=z+side*2.58,u=x+1.53;
+      W.box('hedge',u,W.ground(u,v)-.241,v,1.19,1.89,2.32,'#9eae87');
+      W.box('hedge',x+.34,W.ground(x+.34,v)-.154,v,.768,.653,2.32,'#bfce97');
     }
     disc(W,x+1.42,z+1.207,false);
     if(id===719){
