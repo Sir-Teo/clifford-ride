@@ -9,9 +9,12 @@ import {dormCourtLift} from '../dorm-court.js';
 
 W.setData(data);W.prepRoads();
 const {roads,ground,D}=W,r=roads[4],cut=W.kerbCuts(D.bays);
-const walls=[],signs=[],fixtures=[],stiles=[],B={};
+const walls=[],signs=[],fixtures=[],stiles=[],notices=[],B={};
 const cars=dormGate({...W,solid:(...p)=>walls.push(p),buf:m=>B[m]??=new W.Buf(),
-  box(m,x,y,z,w,h){if(m==='metal'&&w===.054&&h===1.986)stiles.push([x,z])},put:(m,g,p)=>fixtures.push({m,g,p}),at:(...p)=>p,sign:(...p)=>signs.push(p)});
+  box(m,x,y,z,w,h,d){
+    if(m==='metal'&&w===.054&&h===1.986)stiles.push([x,z]);
+    if(m==='metal'&&w>.2&&w<.5&&z>72.3&&z<72.5)notices.push([x,y,z,w,h,d]);
+  },put:(m,g,p)=>fixtures.push({m,g,p}),at:(...p)=>p,sign:(...p)=>signs.push(p)});
 const ring=W.pts(D.estate[0]);
 function inside(x,z){
   assert.ok(W.inside(ring,x,z)&&Math.min(...ring.map((a,i)=>seg(x,z,a,ring[(i+1)%ring.length])[0]))>260);
@@ -37,6 +40,26 @@ test('dorm gate ② and the closed leaves line up with the school garden across 
   assert.ok(Math.abs(dormGateLift(325,64.81)-dormCourtLift(325,64.79))<.01);
   for(let z=64.81;z<84;z+=.1)assert.ok(dormGateLift(325,z)>.07);
   for(const p of [[325,89],[325,60],[404,78],[415,79],[238,81]])assert.equal(dormGateLift(...p),0);
+});
+
+test('all three notices meet the bars and stay inside the closed gate footprint',()=>{
+  assert.equal(notices.length,3);
+  const {P,nv,ni}=B.metal;
+  assert.equal(ni,9*6);
+  for(const [x,y,z,w,h,d] of notices){
+    const [,axis,,depth]=walls.find(([u,v,width])=>v===72.4&&Math.abs(u-x)<width/2);
+    assert.ok(z-d/2<=axis&&z+d/2>axis+.067/2);
+    let count=0,band=false;
+    for(let i=0;i<nv*3;i+=12){
+      if(Math.abs(P[i]-x)>w/2)continue;
+      count++;
+      assert.ok(P[i+3]<x+w/2&&P[i+1]>y&&P[i+7]<y+h);
+      assert.ok(P[i+2]>z+d/2&&P[i+2]<axis+depth/2);
+      if(P[i+7]-P[i+1]>.07)band=true;
+    }
+    assert.equal(count,3);
+    assert.equal(band,x===327.93);
+  }
 });
 
 test('diagonal stalls stay on the school shoulder and keep the pedestrian strip and both lamps',()=>{

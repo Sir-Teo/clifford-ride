@@ -122,11 +122,19 @@ function frontage(W){
     fence(W,u,v,X,Z,.66);
     fence(W,X,Z,325,Z,.21,true);
   }
-  const y=ground(325,72.4);
+  // In the 2017 street view the blue placard has a pale lower strip.
+  // Seat each backing against the grille at z 72.4 and clear the rails.
+  const face=W.buf('metal',325,72.4),Z=72.438;
   for(const [x,h,w,d,c] of [[321.98,1.66,.247,.284,ivory],[327.18,1.75,.375,.211,'#d6c989'],
     [327.93,1.53,.416,.471,'#3d5c85']]){
-    box('metal',x,y+h,72.455,w,d,.032,c);
-    for(let i=1;i<4;i++)box('plain',x,y+h+i*d*.193,72.474,w*.7,.013,.009,i===1?iron:cap);
+    const y=ground(x,72.4)+h;
+    box('metal',x,y,72.417,w,d,.038,c);
+    for(let i=1;i<4;i++){
+      const band=i===1&&x>327.5,l=x-w*(band?.47:.35),r=2*x-l;
+      const b=y+i*d*.193,t=b+(band?.071:.013);
+      face.quad([l,b,Z],[r,b,Z],[r,t,Z],[l,t,Z],[0,0,1],[[0,0],[1,0],[1,1],[0,1]],
+        W.lin(band?ivory:i===1?iron:cap));
+    }
   }
   const X=319.55,Y=ground(X,76.53)+1.829;
   for(const [r,z,c] of [[.162,76.738,'#1b4065'],[.135,76.751,ivory]])

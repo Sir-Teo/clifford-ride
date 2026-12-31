@@ -22,6 +22,12 @@ The tests check both detailed wheel meshes on the graded shoulder, both lamps, t
 
 A shared half sphere and four sloping faces replace a whole sphere at each of 35 piers. That saves 420 triangles across the frontage and adds about 198 gzip bytes to the module. The close view held at 724 draw calls in desktop Chromium and 238 in compact WebKit. Both walked 53.1 m from the road to the closed gate, past both outer piers and back. The 0.397 m and 0.295 m square collision footprints stay fixed.
 
+## Notices on the closed leaves
+
+[Stand outside the right leaf](../index.html#survey/327.55/75.6/0/3/58/1.45). In the [May 2017 panorama](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030953499919B&from=PC) a smaller pale notice hangs beside a taller blue one with a light band low on its face. The [adjacent view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800011705030953499919B&from=PC) shows the smaller board near the left pier. The markings are estimates. No words are legible. The school photos and graduation film above provide context for the grounds only.
+
+The three boards now meet the bars. Their backs previously stood 39 mm away from the grille. The [gate tests](../tests/dorm-gate.test.mjs) check contact with the grille and clearance inside the closed gate boundary. Flat marks in the existing metal batch replace nine solid strips and save 90 triangles.
+
 ## Choosing a side on the map
 
 [Centre the map on ②](../index.html#explore/325/72.4/12). Select the angled wall or the pavement outside to face north from [绿怡南路](../index.html#bike/325/79.516/0). Select the straight bar or the path leading from the oval to face south from [the garden](../index.html#campus/gardengate). The gates stay closed. The two routes end on opposite sides of the bars.
