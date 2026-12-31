@@ -110,16 +110,19 @@ function customBody(vehicle,body){
   group.position.set(0,0,0);group.quaternion.identity();group.scale.setScalar(1);
   const bounds=new T.Box3().setFromObject(group);
   const rubber=group.children.find(m=>m.material.name==='rubber').geometry;
-  const p=rubber.attributes.position,[start,end]=rubber.userData.wheelRange;
-  const foot=new T.Box3(),v=new T.Vector3();
-  let top=0;
-  for(let i=start;i<end;i++){
-    top=Math.max(top,p.getY(i));
-    if(p.getY(i)<.0001&&p.getX(i)>0)foot.expandByPoint(v.fromBufferAttribute(p,i));
+  let axles=rubber.userData.axles;
+  if(!axles){
+    const p=rubber.attributes.position,[start,end]=rubber.userData.wheelRange;
+    const foot=new T.Box3(),v=new T.Vector3();
+    let top=0;
+    for(let i=start;i<end;i++){
+      top=Math.max(top,p.getY(i));
+      if(p.getY(i)<.0001&&p.getX(i)>0)foot.expandByPoint(v.fromBufferAttribute(p,i));
+    }
+    axles=foot.isEmpty()?undefined:{
+      front:foot.max.z,rear:-foot.min.z,radius:top/2,half:(foot.max.x+foot.min.x)/2
+    };
   }
-  const axles=foot.isEmpty()?undefined:{
-    front:foot.max.z,rear:-foot.min.z,radius:top/2,half:(foot.max.x+foot.min.x)/2
-  };
   const signals={value:new T.Vector3()};
   for(const mesh of group.children)if(['red','lamp'].includes(mesh.material.name))
     mesh.material=lensMaterial(mesh.material,signals);

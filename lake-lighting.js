@@ -22,6 +22,7 @@ export function lightShelters(site,level,draw){
   const white=mats.lakeIvory=mats.white.clone();
   const plaster=mats.lakeStone=mats.plain.clone();
   plaster.onBeforeCompile=mats.plain.onBeforeCompile;
+  plaster.customProgramCacheKey=mats.plain.customProgramCacheKey;
   const glass=mats.lakeDownlight=mats.white.clone();
   glass.emissive.set(0xffdcaa);
   glass.emissiveIntensity=0;

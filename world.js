@@ -597,7 +597,11 @@ function rooms(m,home,bay){const f0=m.onBeforeCompile;m.onBeforeCompile=s=>{f0(s
     ${home?roomLayers:''}
     ${home?`{float tc=.2/max(-dot(d,n),.06);vec2 wc=f+g*tc;float h3=wh(id*.311+bs+7.1),h4=wh(id*.173+bs+1.9),cw=mix(.24,.44,h3),on=0.;if(h4<.72)on=step(.5-cw,abs(wc.x-.5));else if(h4<.9)on=step(mix(.35,.62,h3),wc.y);
       if(tc<t&&on>.5){vec3 cc=h2<.3?vec3(.86,.8,.68):h2<.55?vec3(.62,.68,.72):h2<.75?vec3(.74,.55,.5):h2<.9?vec3(.9,.89,.85):vec3(.42,.5,.42);float pl=h4<.72?.74+.26*sin(wc.x*95.+sin(wc.y*3.+h*9.)*1.2):.8+.2*step(.35,fract(wc.y*22.));c=cc*pl*1.25;z=.08;}}`:''}
-    c*=mix(1.,.28,z)*(.75+.5*h);totalEmissiveRadiance=mix(totalEmissiveRadiance,totalEmissiveRadiance*c*c*3.4+c*roomL*(.5+.5*(1.-smoothstep(0.,1.,z))),k);}}`)};return m}
+    c*=mix(1.,.28,z)*(.75+.5*h);totalEmissiveRadiance=mix(totalEmissiveRadiance,totalEmissiveRadiance*c*c*3.4+c*roomL*(.5+.5*(1.-smoothstep(0.,1.,z))),k);}}`)};
+  const rk='rooms-'+(home?'h':'n')+(bay?'b':'');
+  const prev=m.customProgramCacheKey;
+  m.customProgramCacheKey=prev===T.Material.prototype.customProgramCacheKey?()=>rk:()=>prev.call(m)+'-'+rk;
+  return m}
 // further window layouts for the same zones, so that neighbouring rows differ; phones keep one layout each to save memory
 const LITE=typeof matchMedia==='function'&&matchMedia('(pointer:coarse)').matches,ALSO=LITE?{}:{old:['old','old2','old3'],mid:['mid','mid2']};
 const PLASTER={};
@@ -2225,7 +2229,9 @@ export function flush(scene){
   const pack=(g,m)=>packBatch(g,m,work);
   const unshadowed=new Set(['gardenCoil','no2Acrylic','no2Canopy','schoolCord','clubMesh',
     'clubSpray','yzSpray','clubGlass','officeLED','flatpaint','road','lane','hupanRoad','pave',
-    'paint','iron','laneIron','crack','poolWater']);
+    'paint','iron','laneIron','crack','poolWater','lakePave','yzLanding','kyPavers','shanPebbles',
+    'lakeTurf','gateGrass','schoolPool','yzPool','clubWater','haiqingRound','yueBasin',
+    'yueShallows','pondMirror','poolImage','northPool']);
   for(const b of cells.values()){
     if(!b.ni)continue;
     const material=mats[b.m];

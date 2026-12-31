@@ -210,6 +210,7 @@ function upperRooms(night){
       totalEmissiveRadiance*=vec3(1.,.80,.47)*(strip+.032+.024*interior)*falloff;
     `);
   };
+  m.customProgramCacheKey=()=>'store-upper';
   return m;
 }
 
@@ -259,6 +260,7 @@ export function retailMaterials({mats,cv,tx,night,rng}){
         totalEmissiveRadiance*=room*falloff*(1.-flank);
       `);
     };
+    m.customProgramCacheKey=()=>'street-window';
   }
   if(!mats.redCourse){
     const [c,g]=cv(512,512);

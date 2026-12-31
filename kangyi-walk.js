@@ -46,6 +46,8 @@ function porous(mats){
       diffuseColor.rgb*=1.-.42*smoothstep(.454-aa*.6,.462+aa*.6,edge);
     `);
   };
+  const baseKey=Object.hasOwn(mats.pave,'customProgramCacheKey')?mats.pave.customProgramCacheKey():'pave';
+  mat.customProgramCacheKey=()=>baseKey+'-ky-pavers';
 }
 
 export function gardenWalk({ground,buf,lin,mats,walls,box}){

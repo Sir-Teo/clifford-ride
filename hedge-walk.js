@@ -140,6 +140,7 @@ export function hedgeWalk(W){
     wornFlags(mats.hedgeFlags);
     mats.hedgePost=mats.plain.clone();
     mats.hedgePost.onBeforeCompile=mats.plain.onBeforeCompile;
+    mats.hedgePost.customProgramCacheKey=mats.plain.customProgramCacheKey;
     mats.hedgeGlobe=new T.MeshStandardMaterial({color:0xfff2d9,emissive:0xffdaa0,emissiveIntensity:0});
     night.push([mats.hedgeGlobe,1.83]);
     gardenReceiver(mats.hedgePost,night,.68);

@@ -19,7 +19,9 @@ export function bakeGardenLight(batch,sources,first=0){
 }
 
 export function gardenReceiver(material,night,strength){
-  const prepare=material.onBeforeCompile,key=material.customProgramCacheKey();
+  const prepare=material.onBeforeCompile;
+  const hasKey=Object.hasOwn(material,'customProgramCacheKey');
+  const base=hasKey?material.customProgramCacheKey():Object.hasOwn(material,'onBeforeCompile')?material.customProgramCacheKey():'stock';
   material.emissive.set(0xffcc87);
   material.emissiveIntensity=0;
   night.push([material,strength]);
@@ -30,5 +32,5 @@ export function gardenReceiver(material,night,strength){
        totalEmissiveRadiance*=vColor.a*diffuseColor.rgb;
        diffuseColor.a=opacity;`);
   };
-  material.customProgramCacheKey=()=>key+'-garden-light';
+  material.customProgramCacheKey=()=>base+'-garden-light';
 }

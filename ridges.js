@@ -3,6 +3,7 @@
 // ridges move past one another as the eye moves across the map.
 import * as T from './lib/three.module.min.js';
 import {staticRange} from './static-range.js';
+import {dropUploadedArray} from './static-storage.js';
 import {ridgeRows,ridgeStep} from './data/ridges.js';
 import {coverCodes,coverBase64} from './data/landcover.js';
 
@@ -169,8 +170,11 @@ export function distantRidges(scene,sky){
   mesh.name='Distant hills';
   mesh.renderOrder=999;
   mesh.geometry.computeBoundingBox();
+  mesh.geometry.computeBoundingSphere();
   mesh.matrixAutoUpdate=false;
   staticRange(mesh);
+  for(const a of Object.values(mesh.geometry.attributes))a.onUpload(dropUploadedArray);
+  if(mesh.geometry.index)mesh.geometry.index.onUpload(dropUploadedArray);
   scene.add(mesh);
   return mesh;
 }

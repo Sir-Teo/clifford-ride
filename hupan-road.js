@@ -56,13 +56,17 @@ function paving(rng,lane){
   const mat=new T.MeshStandardMaterial({map,normalMap:lane?.normalMap??null,roughness:.92,
     polygonOffset:true,polygonOffsetFactor:-.35,polygonOffsetUnits:-1});
   // Share the lane's world-space weathering to vary successive circles.
-  if(lane)mat.onBeforeCompile=lane.onBeforeCompile;
+  if(lane){
+    mat.onBeforeCompile=lane.onBeforeCompile;
+    mat.customProgramCacheKey=lane.customProgramCacheKey;
+  }
   if(lane?.map){
     // The Kfang photograph has a continuous irregular strip of
     // worn concrete across successive red and ochre courses. Sample
     // the estate aggregate in world space so wear does not tile with
     // the motif and never breaks the scored joints beneath the paint.
     const prepare=lane.onBeforeCompile;
+    const baseKey=Object.hasOwn(lane,'customProgramCacheKey')?lane.customProgramCacheKey():'stock';
     mat.onBeforeCompile=shader=>{
       prepare(shader);
       shader.uniforms.driveStone={value:lane.map};
@@ -86,6 +90,7 @@ function paving(rng,lane){
           roughnessFactor=clamp(roughnessFactor-.16*tyre+.035*chip,.59,1.);
         }`);
     };
+    mat.customProgramCacheKey=()=>baseKey+'-hupan-drive';
   }
   return mat;
 }

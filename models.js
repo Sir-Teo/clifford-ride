@@ -79,9 +79,9 @@ export function brakeLamps(material,mask,indicator='0.'){
 export function tintPaint(m,moving){
   const f=m.onBeforeCompile;
   // Keep bodies with custom wheel cutouts separate from stock paint.
-  const stock=f===T.Material.prototype.onBeforeCompile&&
-    m.customProgramCacheKey===T.Material.prototype.customProgramCacheKey;
-  const key='tint'+!!moving+m.type+(stock?'':m.uuid);
+  const hasKey=m.customProgramCacheKey!==T.Material.prototype.customProgramCacheKey;
+  const stock=f===T.Material.prototype.onBeforeCompile&&!hasKey;
+  const key='tint'+!!moving+m.type+(hasKey?'-'+m.customProgramCacheKey():stock?'':m.uuid);
   m.onBeforeCompile=s=>{f(s);s.uniforms.carL=moving?carLight:{value:0};s.vertexShader=s.vertexShader.replace('#include <color_vertex>','vColor=color;\n#ifdef USE_INSTANCING_COLOR\nif(min(color.r,min(color.g,color.b))>.99)vColor*=instanceColor;\n#endif');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float carL;').replace('#include <emissivemap_fragment>','if(vColor.r>.4&&vColor.g<.02&&vColor.b<.02)totalEmissiveRadiance+=vec3(1.,.03,.02)*(.12+carL*.6);if(vColor.b>.97&&vColor.r<.8)totalEmissiveRadiance+=vec3(1.,.93,.8)*carL*2.2;')};m.customProgramCacheKey=()=>key;
   return moving?brakeLamps(m,'vColor.r>.4 && vColor.g<.02 && vColor.b<.02 ? 1. : 0.',
@@ -109,7 +109,7 @@ function leafMat(draw,opt={},S=512){const c=document.createElement('canvas');c.w
      .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
      #if NUM_DIR_LIGHTS > 0
      {float back=pow(saturate(dot(-geometryViewDir,directLight.direction)*.6+.4),4.);reflectedLight.directDiffuse+=directLight.color*diffuseColor.rgb*vec3(1.,1.15,.3)*(back*.42+.05);}
-     #endif`)};return m}
+     #endif`)};m.customProgramCacheKey=()=>'leaf-wind';return m}
 const card=(p,n,s,q,shade,bend=0,warmth=0)=>{
   const g=new T.PlaneGeometry(s,s);
   if(bend){
@@ -150,6 +150,7 @@ function barkMaterial(){
       #endif
     `);
   };
+  material.customProgramCacheKey=()=>'bark-phase';
   return material;
 }
 export function treeModels(compact=false){
@@ -272,7 +273,7 @@ export function treeModels(compact=false){
     shrub:[[shrub,bush]]
   };
 }
-const releaseGeo=g=>{for(const a of Object.values(g.attributes))a.onUpload(dropUploadedArray);if(g.index)g.index.onUpload(dropUploadedArray);return g};
+const releaseGeo=g=>{g.computeBoundingBox();g.computeBoundingSphere();for(const a of Object.values(g.attributes))a.onUpload(dropUploadedArray);if(g.index)g.index.onUpload(dropUploadedArray);return g};
 // grass tufts and fallen leaves, scattered around the rider
 export function litterModels(){
   const r=rng(41),P=[],N=[],C=[],I=[];for(let b=0;b<13;b++){const a=r()*6.28,d=Math.sqrt(r())*.24,x=Math.cos(a)*d,z=Math.sin(a)*d,h=.035+r()*.06,w=.0045+r()*.0035,t=r()*6.28,lx=Math.cos(t),lz=Math.sin(t),be=.02+r()*.06,k=P.length/3;for(let s=0;s<3;s++){const q=s/2,ww=w*(1-q*.92),cx=x+lx*be*q*q,cz=z+lz*be*q*q;P.push(cx-lz*ww,h*q,cz+lx*ww,cx+lz*ww,h*q,cz-lx*ww);for(let j=0;j<2;j++){N.push(lx*.25,1,lz*.25);const c=.28+q*.64;C.push(c*.84,c,c*1.07)}}I.push(k,k+1,k+2,k+1,k+3,k+2,k+2,k+3,k+4,k+3,k+5,k+4)}
@@ -365,7 +366,7 @@ export function carModel(){
   const nn=g=>{const n=X(g);return n},mg=(list)=>{const P=[],N=[],C=[];for(const g of list){const h=nn(g);if(g.index){const c=h.attributes.color.array;for(let i=0;i<c.length;i+=9)for(let k=3;k<9;k++)c[i+k]=c[i+k%3]}P.push(...h.attributes.position.array);N.push(...h.attributes.normal.array);C.push(...h.attributes.color.array)}const o=new T.BufferGeometry();o.setAttribute('position',new T.Float32BufferAttribute(P,3));o.setAttribute('normal',new T.Float32BufferAttribute(N,3));o.setAttribute('color',new T.Float32BufferAttribute(C,3));return o};
   const paint=mg([body,glass,merge(bits)]);const W=[];for(const x of[-1,1])for(const z of[-1.36,1.38]){W.push([cyl(.385,.385,.05,28),M(x*.68,.35,z,0,0,Math.PI/2),'#060606'],[new T.TorusGeometry(.265,.07,8,24),M(x*.765,.33,z,0,Math.PI/2),'#17181a'],[cyl(.2,.2,.1,20),M(x*.775,.33,z,0,0,Math.PI/2),'#6d7174'],[cyl(.05,.05,.12,10),M(x*.782,.33,z,0,0,Math.PI/2),'#2b2d2f']);for(let i=0;i<5;i++)W.push([box(.02,.17,.045),M(x*.83,.33+Math.cos(i*1.257)*.105,z+Math.sin(i*1.257)*.105,i*1.257,0,0),'#b9bdc0'])}W.push([box(1.6,.2,3.9),M(0,.25,0),'#08090a']);
   const paintM=mv=>{const pm=new T.MeshPhysicalMaterial({vertexColors:true,roughness:.32,metalness:.05,clearcoat:1,clearcoatRoughness:.04,side:T.DoubleSide});
-  pm.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 oP;').replace('#include <begin_vertex>','#include <begin_vertex>\noP=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 oP;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(abs(oP.x)>.55&&min(distance(oP.zy,vec2(-1.36,.34)),distance(oP.zy,vec2(1.38,.34)))<.375)discard;')};return tintPaint(pm,mv)};
+  pm.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 oP;').replace('#include <begin_vertex>','#include <begin_vertex>\noP=position;');s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 oP;').replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(abs(oP.x)>.55&&min(distance(oP.zy,vec2(-1.36,.34)),distance(oP.zy,vec2(1.38,.34)))<.375)discard;')};pm.customProgramCacheKey=()=>'car-arch';return tintPaint(pm,mv)};
   return{g:paint,m:paintM(false),mv:paintM(true),w:merge(W),wm:tintPaint(new T.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.2}))}}
 import {busSide,busEnds,busWheel,busTrim,busGlass} from './bus-detail.js';
 // a city bus (red 312) or the estate's own white and teal bus, painted on one sheet
@@ -495,6 +496,7 @@ export function busModel(city,compact=false){
     `);
     busGlass(shader);
   };
+  paint.customProgramCacheKey=()=>'bus-lamps';
   // Use the packed cars' wheel tag for tyres, hubs and fasteners. The
   // wheel wells and other fixed trim stay in this same draw call.
   const w=merge([...rolling,...K]);

@@ -269,6 +269,7 @@ export function lakeWalk(W,level,bounds){
     for(const [name,key] of [['lakeKerb','kerb'],['lakePave','pave']]){
       const material=mats[name]=mats[key].clone();
       material.onBeforeCompile=mats[key].onBeforeCompile;
+      material.customProgramCacheKey=mats[key].customProgramCacheKey;
       gardenReceiver(material,night,.82);
     }
     mats.lakeLens=new T.MeshStandardMaterial({vertexColors:true,emissive:0xffdc9f,emissiveIntensity:0});

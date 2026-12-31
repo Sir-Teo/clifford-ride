@@ -25,7 +25,9 @@ export function lightCourt(surface,night,masts,height,strength){
   material.emissive.set(0xfff8ef);
   material.emissiveIntensity=0;
   night.push([material,strength]);
-  const prepare=material.onBeforeCompile,key=material.customProgramCacheKey();
+  const prepare=material.onBeforeCompile;
+  const hasKey=Object.hasOwn(material,'customProgramCacheKey');
+  const key=hasKey?material.customProgramCacheKey():Object.hasOwn(material,'onBeforeCompile')?material.customProgramCacheKey():'stock';
   material.onBeforeCompile=(s,r)=>{
     prepare.call(material,s,r);
     s.vertexShader='attribute float courtBeam; varying float vCourtBeam;\n'+s.vertexShader

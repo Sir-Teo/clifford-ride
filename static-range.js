@@ -115,17 +115,18 @@ export function staticRange(mesh,name,work,compact=false) {
   collectWalls(mesh,name);
   const {geometry,material}=mesh;
   const count=geometry.index.count;
-  // Small fixtures keep Three's default sphere test. Skip the index sort
-  // below 2k triangles, or where blending depends on primitive order.
-  if(count<3000)return;
-  const bounds=geometry.boundingBox.clone().expandByScalar(.01);
-  const parts=material.transparent || count<6000?null:partition(geometry,work,0,compact&&count>90000);
   const reach=fineLeaves.has(name)?(compact?170:212):
     closeFoliage.has(name)?(compact?255:510):
     name==='shopProduce'?445:
     smallTrim.has(name)?(compact?390:610):
     markings.has(name)?780:
     groundFinish.has(name)?(compact?800:1050):0;
+  // Tiny fixtures without distance reach keep Three's default sphere test.
+  // Skip the index sort below 2k triangles, or where blending depends on primitive order.
+  if(count<300&&!reach)return;
+  if(!geometry.boundingBox)geometry.computeBoundingBox();
+  const bounds=geometry.boundingBox.clone().expandByScalar(.01);
+  const parts=material.transparent || count<6000?null:partition(geometry,work,0,compact&&count>90000);
   // A per-batch wall shortlist pays off on large split draws. Keep
   // compact and close trim on the direct test for their shorter scans.
   if(!compact&&parts&&count>gap&&parts.length>=24)parts.filterWalls=true;
@@ -146,7 +147,7 @@ export function trimRange(mesh,work){
     return;
   }
   const g=mesh.geometry,count=g.index.count;
-  if(count<3000||mesh.material.transparent)return;
+  if(count<300||mesh.material.transparent)return;
   const parts=count>=6000?partition(g,work,2):null;
   bindRange(mesh,g.boundingBox.clone().expandByScalar(.01),parts,count);
 }
@@ -278,7 +279,7 @@ function bindRange(mesh,bounds,parts,count,reach=0){
     }
     // Shadow passes write their own ranges. Doorways have an additional
     // changing frustum and instance counts are restored after each draw.
-    if(parts&&scene&&camera.isPerspectiveCamera&&!camera.userData?.streetView){
+    if(!mesh.isInstancedMesh&&scene&&camera.isPerspectiveCamera&&!camera.userData?.streetView){
       const distance=eye?limit:0;
       if(selected===revision&&previousLimit===distance)return;
       previousLimit=distance;

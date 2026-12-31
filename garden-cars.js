@@ -10,6 +10,7 @@ import * as T from './lib/three.module.min.js';
 import {garden4x4} from './garden-4x4.js';
 import {glc350} from './glc.js';
 import {qx80} from './qx80.js';
+import {dropUploadedArray} from './static-storage.js';
 
 // The vehicle root is on the tyre contact plane. Keep the world matrix
 // shared with the collision pose and with the distant car silhouettes.
@@ -149,6 +150,7 @@ export function gardenCar(model,street=null){
       if(key!=='glass')material.defines.GARDEN_LACQUER=1;
       if(key==='paint')material.defines.GARDEN_DARK_COAT=1;
       material.onBeforeCompile=glazing(street,row);
+      material.customProgramCacheKey=()=>'garden-glazing';
     }
     // Road dust on the large tyres catches the light on the shoulders.
     if(model==='green4x4'){
@@ -177,17 +179,39 @@ export function gardenCar(model,street=null){
     }
     const geo=new T.BufferGeometry();
     if(rollAt<size)geo.userData.wheelRange=[rollAt,steerAt];
-    geo.setAttribute('position',new T.BufferAttribute(position,3));
-    geo.setAttribute('normal',new T.BufferAttribute(normal,3));
+    const posAttr=new T.BufferAttribute(position,3);
+    const normAttr=new T.BufferAttribute(normal,3);
+    geo.setAttribute('position',posAttr);
+    geo.setAttribute('normal',normAttr);
+    if(key==='rubber'&&rollAt<steerAt){
+      const foot=new T.Box3(),v=new T.Vector3();
+      let top=0;
+      for(let i=rollAt;i<steerAt;i++){
+        const y=posAttr.getY(i);
+        top=Math.max(top,y);
+        if(y<.0001&&posAttr.getX(i)>0)foot.expandByPoint(v.fromBufferAttribute(posAttr,i));
+      }
+      if(!foot.isEmpty())geo.userData.axles={
+        front:foot.max.z,rear:-foot.min.z,radius:top/2,half:(foot.max.x+foot.min.x)/2
+      };
+    }
     const bluePlate=key==='plate'&&['saloon','roadster','flatbed','darkPickup','lemonHatch'].includes(model);
     if(vehiclePlateSheet&&(bluePlate||model==='green4x4'&&key==='greenPlate')){
-      geo.setAttribute('uv',plateUV(position,key==='greenPlate',model==='lemonHatch'));
+      const uvAttr=plateUV(position,key==='greenPlate',model==='lemonHatch');
+      uvAttr.onUpload(dropUploadedArray);
+      geo.setAttribute('uv',uvAttr);
       material.map=vehiclePlateSheet;
       material.color.setHex(0xffffff);
       material.metalness=.025;
     }
+    geo.computeBoundingBox();
+    geo.computeBoundingSphere();
+    posAttr.onUpload(dropUploadedArray);
+    normAttr.onUpload(dropUploadedArray);
     const mesh=new T.Mesh(geo,material);
     mesh.castShadow=mesh.receiveShadow=true;
+    mesh.updateMatrix();
+    mesh.matrixAutoUpdate=false;
     root.add(mesh);
   }
   return root;

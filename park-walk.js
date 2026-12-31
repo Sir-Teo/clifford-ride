@@ -242,6 +242,7 @@ export function parkWalk(W){
     mats.qianseLeaves=mats.white.clone();
     mats.walkPlaster=mats.plain.clone();
     mats.walkPlaster.onBeforeCompile=mats.plain.onBeforeCompile;
+    mats.walkPlaster.customProgramCacheKey=mats.plain.customProgramCacheKey;
     mats.walkIron=mats.metal.clone();
     const texture=parkAggregate(rng);
     parkFinish(mats.parkStone,texture,parkCentre,true);

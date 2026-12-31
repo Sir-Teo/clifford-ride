@@ -289,9 +289,21 @@ function paintSign(text,w,h,o,density){
   o.draw?.(g,c.width,c.height);
   return c;
 }
-const SIGN_GEO=(()=>{const g=new T.PlaneGeometry(1,1);for(const a of Object.values(g.attributes))a.onUpload(dropUploadedArray);if(g.index)g.index.onUpload(dropUploadedArray);return g})();
-const signCache=new Map(),staticMeshes=[];
-const freezeStatic=()=>{for(const m of staticMeshes){m.updateMatrix();m.matrixAutoUpdate=false}staticMeshes.length=0};
+const SIGN_GEO=(()=>{const g=new T.PlaneGeometry(1,1);g.computeBoundingBox();g.computeBoundingSphere();for(const a of Object.values(g.attributes))a.onUpload(dropUploadedArray);if(g.index)g.index.onUpload(dropUploadedArray);return g})();
+const signCache=new Map(),staticMeshes=[],smallSigns=[];
+export const freezeStatic=()=>{for(const m of staticMeshes){m.updateMatrix();m.matrixAutoUpdate=false}staticMeshes.length=0};
+let signX=NaN,signY=NaN,signZ=NaN,signZoom=-1;
+export function updateSigns(camera){
+  const zoom=Math.max(1,camera.projectionMatrix.elements[5]/1.7);
+  const {x,y,z}=camera.position;
+  if(zoom===signZoom&&(x-signX)**2+(y-signY)**2+(z-signZ)**2<4)return;
+  signX=x;signY=y;signZ=z;signZoom=zoom;
+  const z2=zoom*zoom;
+  for(let i=0;i<smallSigns.length;i++){
+    const s=smallSigns[i],p=s.m.position,dx=p.x-x,dy=p.y-y,dz=p.z-z;
+    s.m.visible=dx*dx+dy*dy+dz*dz<s.r2*z2;
+  }
+}
 function sign(text,x,y,z,ry,w,h,o={}){
   // The same texture supplies the backing and the light at night. Wait for
   // the first visible frame, then keep only its GPU copy for the ride.
@@ -305,8 +317,9 @@ function sign(text,x,y,z,ry,w,h,o={}){
     // A wall sign across town is often just a few pixels. Upload a small
     // copy for the skyline, replacing it once as the rider approaches.
     m.onBeforeRender=(_renderer,_scene,camera,_geometry,object)=>{
-      const p=camera.position,op=object.position;
-      const distant=(p.x-op.x)**2+(p.z-op.z)**2+(p.y-op.y)**2>175**2;
+      const p=camera.position,op=object?.position;
+      const sx=op?op.x:x,sy=op?op.y:y,sz=op?op.z:z;
+      const distant=(p.x-sx)**2+(p.z-sz)**2+(p.y-sy)**2>175**2;
       if(t.image){
         if(distant)return;
         t.dispose();
@@ -323,6 +336,11 @@ function sign(text,x,y,z,ry,w,h,o={}){
   const q=new T.Mesh(SIGN_GEO,entry.m);
   q.position.set(x,y,z);q.rotation.y=ry;q.scale.set(w,h,1);
   staticMeshes.push(q);
+  const maxDim=Math.max(w,h);
+  if(maxDim<4.5){
+    const r=Math.max(180,140*maxDim);
+    smallSigns.push({m:q,r2:r*r});
+  }
   S.add(q);return q}
 // nearest outside wall of a building near (x,z), looking toward (dx,dz)
 function face(x,z,dx,dz,far=60){let b=null;for(const t of tops)for(let i=0;i<t.p.length;i++){const a=t.p[i],e=t.p[(i+1)%t.p.length],mxx=(a[0]+e[0])/2,mz=(a[1]+e[1])/2,d=Math.hypot(mxx-x,mz-z);if(d>far)continue;const L=Math.hypot(e[0]-a[0],e[1]-a[1]);if(L<3)continue;let nx=-(e[1]-a[1])/L,nz=(e[0]-a[0])/L;const f=nx*dx+nz*dz;if(f<.7)continue;const sc=d-L*.35;if((!b||sc<b.sc)&&!inBld(mxx+nx*1.2,mz+nz*1.2))b={sc,x:mxx+nx*.12,z:mz+nz*.12,nx,nz,L,top:t.top,lo:t.shop?ground(mxx,mz)+.15:t.lo,ry:Math.atan2(nx,nz)}}return b}
@@ -347,6 +365,7 @@ function patch(x0,z0,x1,z1,px,draw,yo=.06,rough=.9,cutGrass=true){
     k.width=k.height=1;
   }
   const G=new T.PlaneGeometry(w,d,Math.ceil(w/3),Math.ceil(d/3)).rotateX(-PI/2),p=G.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)+(x0+x1)/2,z=p.getZ(i)+(z0+z1)/2;p.setXYZ(i,x,ground(x,z)+yo,z)}
+  G.computeBoundingBox();G.computeBoundingSphere();
   for(const attr of Object.values(G.attributes))attr.onUpload(dropUploadedArray);
   if(G.index)G.index.onUpload(dropUploadedArray);
   const m=new T.Mesh(G,new T.MeshStandardMaterial({map:tx(c),roughness:rough,transparent:true,alphaTest:.02,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
@@ -387,7 +406,7 @@ let spray;function fountain(x,z,R,tiers=3){const y=ground(x,z)+.1;put('plain',ne
   const addPart=(geo,ox,oy,oz,ry)=>{const p=geo.attributes.position,c=Math.cos(ry),s=Math.sin(ry),base=pos.length/3;for(let i=0;i<p.count;i++){const px=p.getX(i),py=p.getY(i),pz=p.getZ(i);pos.push(ox+px*c+pz*s,oy+py,oz-px*s+pz*c)}const ix=geo.index.array;for(let i=0;i<ix.length;i++)idx.push(base+ix[i])};
   for(let i=0;i<12;i++){const a=i/12*2*PI;addPart(arc,Math.cos(a)*R*.62,y+.35,Math.sin(a)*R*.62,-a)}
   addPart(jet,0,h+1,0,0);
-  const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(pos,3).onUpload(dropUploadedArray));sg.setIndex(idx);sg.index.onUpload(dropUploadedArray);
+  const sg=new T.BufferGeometry();sg.setAttribute('position',new T.Float32BufferAttribute(pos,3).onUpload(dropUploadedArray));sg.setIndex(idx);sg.computeBoundingBox();sg.computeBoundingSphere();sg.index.onUpload(dropUploadedArray);
   const sm=new T.Mesh(sg,spray);sm.position.set(x,0,z);staticMeshes.push(sm);S.add(sm)}
 const hip=(x,y,z,w,d,h,ry=0,c='#ffffff')=>{const g=new T.ConeGeometry(Math.SQRT1_2,1,4,1).rotateY(PI/4),u=g.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*(w+d)/2.2,u.getY(i)*Math.hypot(w/2,h)/2.2);put('tile',g,at(x,y+h/2,z,ry,0,0,[w,h,d]),c)};
 // arched pavilion with a tiled roof

@@ -114,6 +114,7 @@ function displays({cv,mats,tx,night,rng}){
   }
   const m=mats.zhongfuWindow=mats.streetWindow.clone();
   m.map=tx(canvas);m.onBeforeCompile=mats.streetWindow.onBeforeCompile;
+  m.customProgramCacheKey=mats.streetWindow.customProgramCacheKey;
   night.push([m,.81,.2]);m.emissiveIntensity=.2;
 }
 

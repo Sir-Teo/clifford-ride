@@ -163,6 +163,13 @@ function finish(concrete){
 `;
 }
 
+function chainKey(material,tag){
+  const hasKey=Object.hasOwn(material,'customProgramCacheKey');
+  const base=hasKey?material.customProgramCacheKey():Object.hasOwn(material,'onBeforeCompile')?material.customProgramCacheKey():'';
+  const k=base?base+'-'+tag:tag;
+  material.customProgramCacheKey=()=>k;
+}
+
 export function roadWear(material,concrete){
   const prepare=material.onBeforeCompile;
   material.onBeforeCompile=shader=>{
@@ -173,6 +180,7 @@ export function roadWear(material,concrete){
     shader.fragmentShader=varying+shader.fragmentShader.replace('#include <metalnessmap_fragment>',
       '#include <metalnessmap_fragment>\n'+finish(concrete));
   };
+  chainKey(material,concrete?'road-wear-c':'road-wear-a');
   return material;
 }
 
@@ -188,6 +196,7 @@ export function wornPaint(material,aggregate){
       diffuseColor.rgb*=.49+.55*smoothstep(.028,.121,chip);
     `);
   };
+  material.customProgramCacheKey=()=>'worn-paint';
   return material;
 }
 
@@ -253,6 +262,7 @@ export function kerbWear(material){
       }
     `);
   };
+  chainKey(material,'kerb-wear');
   return material;
 }
 
@@ -355,6 +365,7 @@ export function walkWear(material){
       }
     `);
   };
+  chainKey(material,'walk-wear');
   return material;
 }
 

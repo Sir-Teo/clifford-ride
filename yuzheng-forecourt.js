@@ -77,6 +77,7 @@ export function makeYuzhengForecourt({buf,mats,rng,walls,night},{B,base}){
   if(mats?.pave&&night){
     const m=mats.yzLanding=mats.pave.clone();
     m.onBeforeCompile=mats.pave.onBeforeCompile;
+    m.customProgramCacheKey=mats.pave.customProgramCacheKey;
     gardenReceiver(m,night,1.82);
   }
   top('pave',west,-60,east,north,0,terracotta);

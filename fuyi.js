@@ -376,6 +376,7 @@ function stock(W){
   }
   const m=mats.fuyiDisplay=mats.streetWindow.clone();
   m.map=tx(canvas);m.onBeforeCompile=mats.streetWindow.onBeforeCompile;
+  m.customProgramCacheKey=mats.streetWindow.customProgramCacheKey;
   night.push([m,.88,.24]);m.emissiveIntensity=.24;
 }
 

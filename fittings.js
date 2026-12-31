@@ -33,6 +33,8 @@ function build(){
     for(const [name,values] of [['position',P],['normal',N],['color',C]])
       g.setAttribute(name,new T.Float32BufferAttribute(values,3).onUpload(dropUploadedArray));
     g.setIndex(I);
+    g.computeBoundingBox();
+    g.computeBoundingSphere();
     g.index.onUpload(dropUploadedArray);
     return g;
   };

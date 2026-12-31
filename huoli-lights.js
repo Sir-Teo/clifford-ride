@@ -18,6 +18,7 @@ export function receivers(e,source,name,lamps,gain){
   if(!night||!mats?.[source])return {batch:(x,z)=>buf(source,x,z),bake(){}};
   const original=mats[source],m=mats[name]=original.clone();
   m.onBeforeCompile=original.onBeforeCompile;
+  m.customProgramCacheKey=original.customProgramCacheKey;
   gardenReceiver(m,night,gain);
   const parts=new Set();
   return {batch(x,z){
