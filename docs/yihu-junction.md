@@ -21,3 +21,9 @@ The [view through the palms](https://map.baidu.com/@12616872.14,2610408.19,19z#p
 The wider paving panels at this corner save 200 triangles. The frames and plates use 142. The [crossing test](../tests/yihu-junction-walk.cjs) takes the 83.4 m return route to 环湖西路. Comparing five cameras in desktop Chromium and compact WebKit, draw counts held steady. At the alley view above the full profile submitted 62 fewer triangles and compact submitted 158 fewer.
 
 The junction, paired drives and east turns now share colour and height at adjoining panel edges. Their brick grids take 1,034 ground samples instead of 3,744, with a further 284 for the metalwork. The 512 × 512 bump map uses one byte per pixel instead of four, saving 768 KiB of staging memory. All height samples and the sRGB colour texture matched the previous generator byte for byte.
+
+## Noticeboard on the west corner
+
+[Look west from the alley](../index.html#survey/228/880.95/268/-4/60/1.65). The May 2017 [front view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021556151789B&from=PC) shows a broad teal border, green backing and a pink notice on the left. The [next view along the drive](https://mapsv0.bdimg.com/?qt=pdata&pos=2_3&z=4&sid=09004800121705021556181759B&from=PC) confirms the projecting pale rain hood, dark supports and the pink sheet at the south end. The six paper shapes and line lengths are estimates. The lettering is indistinct, so the marks only suggest lines of print.
+
+The recessed papers use flat faces in the existing untextured material. The case, hood, posts and notices total 160 triangles, down from 360. Both post footprints are unchanged. Desktop Chromium and mobile WebKit completed the 83.4 m return walk between the alley and 环湖西路, with a maximum vertical step of 2.74 cm.

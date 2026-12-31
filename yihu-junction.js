@@ -167,20 +167,32 @@ function alley({ground,box,solid,cyl,sign,buf,lin}){
     for(let j=0;j<12;j++)stripe(X,z+j*.16,.125,.16,chalk);
     for(let j=0;j<10;j++)stripe(X,z+.88-s*(1.01+j*.069),.69-j*.059,.069,chalk);
   }
-  // Recessed green noticeboard inside the turn.
-  const X=223.68,Z=881.1,y=ground(X,Z);
+  // The alley-facing case has a broad teal header, a pale rain hood
+  // and a pink notice at the south end. The text is unresolved.
+  const X=223.68,Z=881.1,y=ground(X,Z),frame='#242d2a';
   for(const s of [-1,1]){
-    box('metal',X,y-.13,Z+s*1.04,.118,2.2,.118,'#28584a');
+    box('metal',X,y-.13,Z+s*1.04,.118,2.269,.118,frame);
     solid(X,Z+s*1.04,.121,.121);
   }
-  box('metal',X,y+.55,Z,.143,1.39,2.07,'#295744');
-  box('metal',X,y+1.93,Z,.76,.12,2.54,'#1e4438');
-  box('metal',X,y+2.05,Z,.54,.066,2.46,'#476854');
-  box('plain',X+.074,y+.625,Z,.037,1.225,1.88,'#b7d5d4');
-  for(let i=0;i<3;i++){
-    const z=Z+(i-1)*.58;
-    box('plain',X+.099,y+.735,z,.018,.849,.519,'#f5edd8');
-    for(let j=0;j<7;j++)box('plain',X+.111,y+.912+j*.084,z,.011,.026,.419,j===6?'#ab7065':'#85878a');
+  box('metal',X,y+.55,Z,.143,1.39,2.07,frame);
+  box('metal',X,y+2.13,Z,.76,.069,2.54,'#dddace');
+  const paper=buf('white',X,Z),rim='#32787d';
+  for(const s of [-1,1])box('metal',X+.095,y+.679,Z+s*.927,.059,1.045,.12,rim);
+  box('metal',X+.095,y+1.724,Z,.059,.184,1.974,rim);
+  box('metal',X+.095,y+.583,Z,.059,.096,1.974,rim);
+  const sheet=(u,h,w,H,c,offset=.084)=>{
+    const point=(u,h)=>[X+offset,y+h,Z-u];
+    paper.quad(point(u,h),point(u+w,h),point(u+w,h+H),point(u,h+H),
+      [1,0,0],[[0,0],[w,0],[w,H],[0,H]],lin(c));
+  };
+  sheet(-.867,.679,1.734,1.045,'#8eaf88',.077);
+  sheet(-.867,.681,.216,.312,'#ebe5d8');
+  sheet(.609,1.416,.253,.301,'#dedfda');
+  for(const [u,h,w,H,n,c] of [[-.862,1,.32,.715,8,'#da9b95'],[-.534,.75,.551,.963,9,'#e4e6df'],
+    [.028,1.101,.559,.612,5,'#e4e3dc'],[.028,.748,.818,.338,3,'#dadfdf']]){
+    sheet(u,h,w,H,c);
+    for(let j=0;j<n;j++)sheet(u+.034,h+H*(.13+j*.77/n),w*(j? .78+.06*Math.sin(j*4):.55),.012,
+      u<-.8?'#a26a67':'#a1abab',.092);
   }
   // Red speed disc above a blue no-parking plate at the alley mouth.
   const pole=231.54,Y=ground(pole,878);

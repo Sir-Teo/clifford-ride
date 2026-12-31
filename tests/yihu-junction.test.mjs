@@ -85,3 +85,28 @@ test('the access covers follow the brick surface without a raised walking edge',
   assert.equal(rails,31);
   assert.equal(plates,40);
 });
+
+test('notice sheets face the alley inside the teal frame, pink sheet to the south',()=>{
+  const {P,C,N,ni,nv}=buffers.white,y=W.ground(223.68,881.1);
+  let sheets=0,pink=0;
+  assert.ok(ni/3<=64);
+  for(let i=0;i<nv;i+=4){
+    const j=3*i;
+    if(Math.abs(P[j]-223.764)<.001){
+      sheets++;
+      if(C[i*4]>C[i*4+1]*1.5){
+        pink++;
+        assert.ok(P[j+5]>881.6);
+      }
+    }
+    assert.ok(P[j+2]>P[j+5]&&P[j+7]>P[j+1]);
+    for(let k=i;k<i+4;k++){
+      const [x,h,z]=P.slice(k*3,k*3+3);
+      assert.equal(N[k*4],127);
+      assert.ok(x>223.752&&x<223.804);
+      assert.ok(h-y>.678&&h-y<1.725&&Math.abs(z-881.1)<.868);
+    }
+  }
+  assert.equal(sheets,6);
+  assert.equal(pink,1);
+});
