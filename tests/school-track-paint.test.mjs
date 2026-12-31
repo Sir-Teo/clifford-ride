@@ -22,7 +22,7 @@ function paint(){
 test('Track wear stays on the west rubber and concentrates near the sprint start',()=>{
   const {marks,radii,fills}=paint();
   assert.deepEqual(marks,paint().marks);
-  assert.ok(fills<26000,fills);
+  assert.ok(fills<20000,fills);
   const lane=radii[0]-radii[1],lanes=Array(8).fill(0);
   let start=0;
   for(const [x,z,w,d] of marks){

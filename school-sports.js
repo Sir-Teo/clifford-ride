@@ -239,15 +239,16 @@ export function pitch(g,w,d){
   // The red north infield starts just behind the net at the skipping event.
   const runoff=55.75;
   g.fillStyle='#354921';g.fillRect(-38,-runoff,76,d/2+runoff);
-  for(let i=0;i<20;i++){
-    g.fillStyle=i%2?'#314e20':'#4c6023';
-    g.fillRect(-36,-52.5+i*5.25,72,5.26);
-  }
+  // The south-bend photograph puts a light course across the goal
+  // area line and a dark one across the penalty area line.
+  g.fillStyle='#314e20';g.fillRect(-36,-52.5,72,105);
+  g.fillStyle='#4c6023';
+  for(let z=-50;z<50;z+=8)g.fillRect(-36,z,72,4);
   // Fine fibres, slight roll seams and wear concentrated in the goal
   // mouths. Bake the pattern once so it cannot crawl across the turf.
-  for(const [ink,n] of [['#16281227',8500],['#c2d57826',9000]]){
+  for(const [ink,n] of [['#16281227',5800],['#c2d57826',6200]]){
     g.fillStyle=ink;
-    for(let i=0;i<n;i++)g.fillRect(-36+72*rand(),-runoff+rand()*(d/2+runoff),.12+rand()*.21,.087+rand()*.076);
+    for(let i=0;i<n;i++)g.fillRect(-36+72*rand(),-runoff+rand()*(d/2+runoff),.15+rand()*.245,.105+rand()*.09);
   }
   g.fillStyle='#14311714';
   for(let x=-32;x<=32;x+=4)g.fillRect(x,-runoff,.115,d/2+runoff);

@@ -44,6 +44,15 @@ test('southward field photograph aligns with the goal and the penalty area',()=>
     const q=new Vector3(goal.x+w,deck,goal.z+dz).project(camera);
     assert.ok(Math.hypot((q.x+1)*540-u,(1-q.y)*391-v)<5);
   }
+  // In the 1080 × 782 account photo ten transitions are visible from
+  // the goal towards midfield. Project the actual canvas rectangles.
+  const light=patches[0].paints.filter(([, ,w,d])=>w===72&&d===4);
+  assert.equal(light.length,13);
+  const edges=light.flatMap(([,z,,d])=>[z,z+d]).reverse();
+  for(const [i,v] of [435,451,471,493,519,548,582,623,671,731].entries()){
+    const p=new Vector3(goal.x,deck,-491.5+edges[i]).project(camera);
+    assert.ok(Math.abs((1-p.y)*391-v)<5);
+  }
 });
 
 test('three takeoff boards face two landings between lane eight and the divider',()=>{
