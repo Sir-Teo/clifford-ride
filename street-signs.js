@@ -64,6 +64,10 @@ export function bladeAxis(tx,tz){
   return {angle:Math.atan2(-tz*sign,tx*sign),eastWest};
 }
 
+// Inferred setbacks from 福临路. Negative distances mark the north
+// verge. Eighth already has a photographed pair of signs.
+const fuxiangPosts={174:-13,703:9,259:14,261:-9,702:11,701:10,700:7,699:-11};
+
 export function signSites(roads,index,streetName=r=>r.n){
   const sites=[],bend=firstBend(roads);
   for(const r of roads){
@@ -85,7 +89,28 @@ export function signSites(roads,index,streetName=r=>r.n){
         sites.push({x,z,name:streetName(r,x),meadows:true,...bladeAxis(1,0)});
       continue;
     }
+    // These villa roads cross several districts. The measured corner
+    // clearances apply only where the local street naming is active.
+    if(r.w===5.5&&r.n.startsWith('福华')&&r.n.endsWith('街')&&r.p.length>=3){
+      function corner(k,along,offset,prefix){
+        if(!r.p[k+1])return;
+        const [x,z,tx,tz]=at(r,r.L[k]+along);
+        const name=streetName(r,x);
+        if(!name.startsWith(prefix))return;
+        const X=x-tz*offset,Z=z+tx*offset;
+        if(index.get(X,Z).some(([a,b,q])=>q.c<8&&seg(X,Z,a,b)[0]<q.w/2+.5))return;
+        sites.push({x:X,z:Z,name,corner:true,...bladeAxis(tx,tz)});
+      }
+      // Keep the photographed pair and yield post on 福临十一街.
+      // Move Eighth toward the kerb to clear the overhanging canopy.
+      if(r.i===251)corner(1,9.1,-3.46,'福临');
+      else if(r.i!==261)corner(1,r.i===174?9.1:8.5,r.i===702?-4.12:4.12,'福临');
+      const d=fuxiangPosts[r.i];
+      if(d)corner(2,Math.abs(d),Math.sign(d)*3.75,'福祥');
+    }
     for(const end of [false,true]){
+      // Tenth's east end has a blue plate beside a no-entry disc.
+      if(end&&r.i===259&&streetName(r,r.p.at(-1)[0])==='福祥十街')continue;
       if(!end&&(plate||bend&&r.i===580))continue;
       // Only the no-entry disc stands on the shaded west verge.
       if(r.i===597&&!end&&isFifteenStreet(r))continue;
@@ -210,7 +235,7 @@ export function streetSigns(scene,roads,index,streetName,compact=false){
   // A flared foot, two collars and a tapered post in one shared profile.
   const profile=[[.092,0],[.092,.07],[.067,.09],[.055,.42],[.062,.43],[.062,.47],
     [.041,.49],[.035,2.31],[.054,2.32],[.054,2.37],[.04,2.39],[.04,2.46]];
-  const poles=new T.InstancedMesh(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),10),
+  const poles=new T.InstancedMesh(new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),8),
     new T.MeshStandardMaterial({color:0x9aa1a3,metalness:.6,roughness:.4}),sites.length);
   poles.count=0;poles.castShadow=true;poles.matrixAutoUpdate=false;group.matrixAutoUpdate=false;scene.add(group,poles);
   function material({name,eastWest}){
@@ -222,29 +247,35 @@ export function streetSigns(scene,roads,index,streetName,compact=false){
     }
     return materials.get(key);
   }
+  // Allow a short return trip without repainting full-quality plates.
+  const used=new Set();
   let sx=Infinity,sz=Infinity;
   return (x,z)=>{
-    if(Math.hypot(x-sx,z-sz)<20)return;
+    if((x-sx)**2+(z-sz)**2<400)return;
     sx=x;sz=z;group.clear();poles.count=0;
     // Keep the canvas and GPU texture only while a nearby sign needs them.
     // Both ends of a street can share one material.
-    const used=compact?new Set():null;
+    used.clear();
     for(const s of sites){
-      if(Math.hypot(s.x-x,s.z-z)>=130){
-        if(compact)s.mesh=null;
+      const d2=(s.x-x)**2+(s.z-z)**2;
+      // Only the nearest villa junctions are visible between terraces.
+      if(d2>=(s.corner?76**2:130**2)){
+        if(compact||d2>=180**2)s.mesh=null;
+        else if(s.mesh)used.add(s.mesh.material);
         continue;
       }
       const y=ground(s.x,s.z);
       poles.setMatrixAt(poles.count++,matrix.makeTranslation(s.x,y,s.z));
       if(!s.mesh){
         const m=s.mesh=new T.Mesh(blade,material(s));
-        m.castShadow=true;m.position.set(s.x,y+2.68,s.z);m.rotation.y=s.angle;
+        m.position.set(s.x,y+2.68,s.z);m.rotation.y=s.angle;
         m.updateMatrix();m.matrixAutoUpdate=false;
       }
+      s.mesh.castShadow=d2<48**2;
       group.add(s.mesh);
-      used?.add(s.mesh.material);
+      used.add(s.mesh.material);
     }
-    if(compact)for(const [key,m] of materials){
+    for(const [key,m] of materials){
       if(used.has(m))continue;
       materials.delete(key);
       m.map.dispose();

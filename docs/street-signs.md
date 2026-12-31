@@ -2,13 +2,21 @@
 
 The [street signs](../street-signs.js) use Guangzhou’s blue ground and white lettering on both east–west and north–south streets. [Nansha District Civil Affairs](https://www.gzns.gov.cn/zfxxgkml/gzsnsqmzj/zwdt/content/post_11027135.html) explains the citywide sign guidance. Its [photographs](https://www.gzns.gov.cn/img/1/1697/1697577/11027135.png) show Chinese names, a second line in uppercase pinyin and a compass point in Chinese and Latin letters at either end. These are examples from another Guangzhou district. The placement, dimensions, colour values and post profiles in Panyu are illustrative.
 
-Of 428 street-name sites, 409 use the standard blue plate. It runs parallel to the local street segment. The two faces swap compass ends so that west stays west when the rider crosses the street. Curved streets use the closest cardinal axis at the post. These posts share one instanced metal profile. Only nearby plates are built.
+With local district names enabled, 426 of 446 street-name sites use the standard blue plate. It runs parallel to the local street segment. The two faces swap compass ends so that west stays west when the rider crosses the street. Curved streets use the closest cardinal axis at the post. These posts share one instanced metal profile. Only nearby plates are built.
 
 The [shop beside 湖景二十六街](hujing-shop.md) has a small turquoise 26 plate at its northwestern corner. The adjacent red disc faces the roundabout. The English line on the plate is inferred from the estate’s bilingual signs.
 
 Both faces now read the same 336 × 104 pixels. The back swaps two 30 × 72 patches around the compass labels. The street name, pinyin, rim, dividers and each letter remain upright. For every ten distinct blue plates, the renderer allocates 1,397,760 fewer bytes of canvas space with the same lettering resolution. The test covers every pixel of each face and checks that the labels change sides exactly once.
 
-On standard plates the exported name is primary. The second line uses hand-entered Mandarin readings and separates street types such as LU, JIE and DADAO. Numbered rows use digits following [the national geographical name spelling rules, item 7](https://www.moe.gov.cn/ewebeditor/uploadfile/2015/01/12/20150112161950748.pdf). The readings are game transcriptions. Of the exported sites, 398 have a known reading. For the remaining 30, including a route code with a parenthesised name, the game keeps the map text alone.
+On standard plates the exported name is primary. The second line uses hand-entered Mandarin readings and separates street types such as LU, JIE and DADAO. Numbered rows use digits following [the national geographical name spelling rules, item 7](https://www.moe.gov.cn/ewebeditor/uploadfile/2015/01/12/20150112161950748.pdf). The readings are game transcriptions. Of these sites, 416 have a known reading. For the remaining 30, including a route code with a parenthesised name, the game keeps the map text alone.
+
+## The villa junctions at 福华路 and 福临路
+
+The imported roads continue through several neighbourhoods. The standard plates at the two ends missed the middle stretch. Ten additional 福临 plates stand east of 福华路 and eight 福祥 plates east of 福临路. Their names follow the [local street sections](bqu-evidence.md#street-names-across-the-villa-districts). Their positions and blue plate designs are inferred. Setbacks and the choice of verge leave room for the modeled gates, planting and parked cars.
+
+The photographed [B区 11th Street pair](bqu-evidence.md) and [A区 8th and 10th Street corners](aqu-evidence.md) retain their own signs. The generic eastern 10th Street plate moved to the western junction to avoid a duplicate beside the no-entry disc. The language setting only translates the HUD. The physical plates retain their Chinese names and pinyin.
+
+The new junction signs load within 76 m at each refresh. Other standard signs keep their 130 m range. Both modes share the same eight-sided metal post, with 176 triangles per instance. The blades cast shadows within 48 m. Compact mode releases unused textures immediately on refresh. Full mode keeps previously visited plates within 180 m for short return trips.
 
 ## 绿怡一街 and 绿怡南路
 

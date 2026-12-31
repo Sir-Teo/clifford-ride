@@ -1,3 +1,4 @@
+import {villaName} from '../villa-streets.js';
 import {fuxiangName} from '../aqu-ride.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -152,7 +153,25 @@ test('the green MEADOWS 16 sign and yield replace only the east blue marker',()=
   }
 });
 
-test('compact rides release out-of-range sign canvases and rebuild them on return',t=>{
+test('villa approaches follow the local rows and leave photographed corners clear',()=>{
+  W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url))));
+  W.prepRoads();
+  const {roadH,nearRoad}=roadIndex(W.roads);
+  const sites=signSites(W.roads,roadH,villaName),added=sites.filter(s=>s.corner);
+  assert.equal(added.length,18);
+  assert.equal(new Set(added.map(s=>s.name)).size,18);
+  assert.equal(added.filter(s=>s.name.startsWith('福临')).length,10);
+  for(const s of added){
+    const {r,e}=nearRoad(s.x,s.z,r=>r.c<8);
+    assert.ok(e>(r.i===251?.7:.95)&&e<1.4);
+    assert.equal(s.name,villaName(r,s.x));
+    assert.ok(s.eastWest&&pinyin(s.name));
+  }
+  for(const [x,z] of [[614.72,-203.12],[866.68,-326.62],[1118.43,-254.03]])
+    assert.ok(!sites.some(s=>Math.hypot(s.x-x,s.z-z)<13));
+});
+
+for(const compact of [true,false])test((compact?'compact':'full')+' rides release distant signs and rebuild them on return',t=>{
   W.setData(JSON.parse(readFileSync(new URL('../data/world.json',import.meta.url))));
   W.prepRoads();
   const {roadH}=roadIndex(W.roads);
@@ -162,14 +181,17 @@ test('compact rides release out-of-range sign canvases and rebuild them on retur
   const saved=globalThis.document;
   t.after(()=>{if(saved===undefined)delete globalThis.document;else globalThis.document=saved});
   globalThis.document={createElement:()=>({getContext:()=>ctx})};
-  let signs;
-  const refresh=streetSigns({add(group){signs=group}},W.roads,roadH,undefined,true);
+  let signs,poles;
+  const refresh=streetSigns({add(group,posts){signs=group;poles=posts}},W.roads,roadH,villaName,compact);
+  assert.equal(poles.geometry.index.count/3,176);
   refresh(x,z);
   const {material}=signs.children[0];
   let released=0;
   material.map.addEventListener('dispose',()=>released++);
   refresh(x+25,z);
   assert.equal(released,0);
+  refresh(x+150,z);
+  assert.equal(released,compact?1:0);
   refresh(x+10000,z);
   assert.equal(released,1);
   assert.equal(material.map.image.width,1);

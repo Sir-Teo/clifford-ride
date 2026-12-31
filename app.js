@@ -3185,8 +3185,7 @@ tap('bMap',()=>mode==='air'?back():toAir());tap('bTime',()=>setTime((time+1)%3))
 const mini=$('mini').getContext('2d'),zoneAt=districtNames(D.zones,W.roads);let mt=0,hudK='';
 function localStreetName(r,x){
   // The survey names only the northbound half of this divided avenue.
-  if(D.avenueApproach&&r.i===7&&!r.n)return lang==='zh'?'祈福大道':streetName('祈福大道');
-  if(r.i===622&&r.n==='湖景路'&&lang==='en')return 'Hujing Road';
+  if(D.avenueApproach&&r.i===7&&!r.n)return '祈福大道';
   if(D.aqu){
     const name=fuxiangName(r,x);
     if(name!==r.n)return name;
