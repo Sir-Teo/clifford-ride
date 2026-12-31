@@ -1,6 +1,6 @@
 // The narrow lintel, letters on pins and quadrant window are taken from
 // the school's own gate photograph. Sizes are relative to the opening.
-import {angle,gatePoint} from './lakeside-site.js';
+import {angle,gatePoint,lakesideLift} from './lakeside-site.js';
 import {DataTexture,DoubleSide,LinearFilter,LinearMipmapLinearFilter,
   MeshStandardMaterial,RepeatWrapping} from './lib/three.module.min.js';
 
@@ -79,22 +79,32 @@ export function schoolGate(W){
     box(u,-.52,.32,.24,4.56,.42,stone);
     solid(u,.32,.24,.42);
   }
-  // Two sliders parked behind the jambs, including rollers and keeper.
+  // The closed gate in the facilities photo and on 倚湖路 has a long
+  // clear slot above each kick rail. Park both leaves behind the jambs.
   for(const side of [-1,1]){
     const u=side*2.13;
     for(let i=0;i<=22;i++){
-      const t=u+side*i*.169,edge=i%11===0;
-      box(t,-.24,-.13,edge?.071:.033,3.24,edge?.1:.035,bars,'metal');
+      const t=u+side*i*.169,edge=i%11===0,slot=!edge&&i>4&&i<18;
+      const bottom=slot?1.04:.32;
+      box(t,bottom,-.13,edge?.071:.033,3-bottom,edge?.1:.035,bars,'metal');
+      if(slot)box(t,.32,-.13,.033,.55,.035,bars,'metal');
     }
-    for(const y of [.1,.26,.74,1.26,1.78,2.3,2.86,2.98])
+    for(const y of [.32,.84,1.04,1.58,2.29,2.94])
       box(u+side*1.86,y,-.13,3.76,.044,.06,bars,'metal');
+    // Short guides below the leading stile reach the sloping apron.
+    const q=gatePoint(u,-.13),foot=W.ground(...q)+lakesideLift(...q)-base;
+    box(u,foot,-.13,.072,.34-foot,.1,bars,'metal');
     box(u,1.07,-.052,.112,.39,.055,'#49545c','metal');
     solid(u+side*1.89,-.13,3.84,.135);
     for(let i=0;i<9;i++){
       const t=side*(7.16+i*.29),y=W.ground(...gatePoint(t,-1.17))-base;
       box(t,y-.1,-1.17,.054,2.07,.052,bars,'metal');
-      for(const h of [.32,1.66])box(t,y+h,-1.17,.31,.057,.06,bars,'metal');
     }
+    // One sloping rail between the end posts replaces nine short spans.
+    const [x,z]=gatePoint(side*8.32,-1.17);
+    const low=W.ground(...gatePoint(side*7.16,-1.17)),high=W.ground(...gatePoint(side*9.48,-1.17));
+    for(const h of [.32,1.66])W.box('metal',x,(low+high)/2+h,z,2.63,.057,.06,
+      bars,angle,0,side*Math.atan2(high-low,2.32));
     W.walls.push([...gatePoint(side*6.96,-1.17),...gatePoint(side*9.43,-1.17)]);
   }
   // Right-hand brick screen with three deep vertical slots.
