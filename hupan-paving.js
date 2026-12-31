@@ -7,35 +7,68 @@ export function apronSurface({point,quad,lin,buf},site){
   const faces=site.apronFaces=[];
   const batch=buf('pave',site.x,site.z);
   const ca=parked?Math.cos(parked.s):1,sa=parked?Math.sin(parked.s):0;
+  // Skip whole faces where the rotated shadow darkens the paving
+  // by less than 0.15 percent. Keep their two contact triangles.
+  function outside(p,q,r,s){
+    let left=true,right=true,front=true,back=true;
+    for(const [x,,z] of [p,q,r,s]){
+      const dx=x-parked.x,dz=z-parked.z;
+      const side=dx*ca-dz*sa,along=dx*sa+dz*ca;
+      left&&=side< -1.65;
+      right&&=side>1.65;
+      front&&=along>3.1;
+      back&&=along< -3.1;
+    }
+    return left||right||front||back;
+  }
   function shade(x,z){
     const dx=x-parked.x,dz=z-parked.z;
     const side=dx*ca-dz*sa,along=dx*sa+dz*ca;
     return 1-.88*Math.exp(-((side/1.035)**4+(along/2.19)**6));
   }
-  function triangle([a,b,c],rgb){
-    const u=b.map((n,i)=>n-a[i]),v=c.map((n,i)=>n-a[i]);
-    const n=Math.ceil(Math.max(Math.hypot(...u),Math.hypot(...v))/ .35);
-    // A barycentric grid retains the original diagonal and the height
-    // at every wheel. Darkening lives in vertex colour, with no extra
-    // mesh projecting beyond the car on a steep drive.
-    for(let i=0;i<=n;i++)for(let j=0;j<=n-i;j++){
-      const [x,y,z]=a.map((p,k)=>p+(u[k]*i+v[k]*j)/n);
-      const m=shade(x,z),f=site.front;
-      const t=batch.v(x,y,z,0,1,0,(z-site.z)*f*.4,(x-site.x)*f*.4,
-        rgb[0]*m,rgb[1]*m,rgb[2]*m);
-      if(!i)continue;
-      const prev=t-(n-i+2);
-      batch.tri(prev,prev+1,t);
-      if(j)batch.tri(prev,t-1,t);
+  const spacing=.25;
+  // Start at the end of the original diagonal opposite the short
+  // edge. Both halves take the same number of steps along the diagonal,
+  // while the number across each row follows its actual width.
+  function triangle(a,b,c,n,rgb){
+    const u=b.map((p,k)=>p-a[k]),v=c.map((p,k)=>p-b[k]);
+    const width=Math.min(n,Math.ceil(Math.hypot(...v)/spacing));
+    let prev,count=0;
+    for(let i=0;i<=n;i++){
+      const m=Math.ceil(i*width/n),row=batch.nv,s=i/n;
+      for(let j=0;j<=m;j++){
+        const t=m?j/m:0;
+        const x=a[0]+s*(u[0]+t*v[0]),y=a[1]+s*(u[1]+t*v[1]),z=a[2]+s*(u[2]+t*v[2]);
+        const h=shade(x,z),f=site.front;
+        batch.v(x,y,z,0,1,0,(z-site.z)*f*.4,(x-site.x)*f*.4,
+          rgb[0]*h,rgb[1]*h,rgb[2]*h);
+      }
+      // Advance the nearer row end first to avoid long, slanted edges.
+      for(let j=0,k=0;j<count||k<m;){
+        if(k===m||j<count&&(j+1)*m<=(k+1)*count){
+          batch.tri(prev+j,row+k,prev+j+1);
+          j++;
+        }else{
+          batch.tri(prev+j,row+k,row+k+1);
+          k++;
+        }
+      }
+      prev=row;
+      count=m;
     }
   }
   return (points,c)=>{
     const [a,b,d,e]=points.map(p=>point(...p)),pair=[[a,b,d],[a,d,e]];
     faces.push(...pair);
-    const near=parked&&Math.min(a[2],e[2])<parked.z+3.2&&Math.max(a[2],e[2])>parked.z-3.2;
-    if(near){
-      const rgb=lin(c);
-      for(const p of pair)triangle(p,rgb);
+    if(parked&&!outside(a,b,d,e)){
+      const rgb=lin(c),n=Math.ceil(Math.hypot(d[0]-a[0],d[1]-a[1],d[2]-a[2])/spacing);
+      if(Math.abs(b[0]-a[0])>Math.abs(e[2]-a[2])){
+        triangle(a,d,b,n,rgb);
+        triangle(d,a,e,n,rgb);
+      }else{
+        triangle(d,b,a,n,rgb);
+        triangle(a,e,d,n,rgb);
+      }
     }else quad('pave',points,c,points.map(([u,,v])=>[u*.4,v*.4]));
   };
 }

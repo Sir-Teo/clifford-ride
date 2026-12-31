@@ -6,7 +6,7 @@ import data from '../data/world.json' with {type:'json'};
 import pack from '../models/cars.json' with {type:'json'};
 import {footprint,parkedModel,parkingHeights,poseParkedCars} from '../parking-pose.js';
 import {hupanSites,fitHupan,laneX} from '../hupan-site.js';
-import {apronHeight} from '../hupan-paving.js';
+import {apronHeight,apronSurface} from '../hupan-paving.js';
 import {makeHupan} from '../hupan.js';
 import {hupanTrees} from '../hupan-trees.js';
 import {hupanCars} from '../hupan-cars.js';
@@ -127,4 +127,46 @@ test('the compact street supports the same 176 tyre contacts and includes the te
     assert.ok(heights[i]-W.ground(p.x,p.z)>.1,JSON.stringify(p));
     assert.ok(Math.abs(heights[i]-p.y)<.035,JSON.stringify(p));
   }
+});
+
+test('parked driveway strips preserve both contact planes and the soft edges of the shadow',()=>{
+  const mesh=new W.Buf();
+  const area=([x,,z],[u,,v],[a,,b])=>Math.abs((u-x)*(b-z)-(a-x)*(v-z))/2;
+  const point=k=>mesh.P.subarray(3*k,3*k+3);
+  const white=[1,1,1];
+  let total=0,error=0,peak=0;
+  for(const {hupan:s} of tops){
+    const [car]=hupanCars([s]);
+    if(!car)continue;
+    const ca=Math.cos(car.s),sa=Math.sin(car.s);
+    // Replay the measured drive corners in white to isolate the baked shade.
+    const draw=apronSurface({point:(...p)=>p,buf:()=>mesh,lin:()=>white,
+      quad:(m,p,c,uv)=>mesh.quad(...p,[0,1,0],uv,white)},{...s});
+    for(let i=0;i<s.apronFaces.length;i+=2){
+      const a=s.apronFaces[i],b=s.apronFaces[i+1],first=mesh.ni;
+      draw([...a,b[2]]);
+      let covered=0;
+      for(let j=first;j<mesh.ni;j+=3){
+        const [k,l,m]=mesh.I.subarray(j,j+3),p=point(k),q=point(l),r=point(m);
+        const weight=area(p,q,r);
+        assert.ok(weight>1e-9);
+        covered+=weight;
+        const x=(p[0]+q[0]+r[0])/3,z=(p[2]+q[2]+r[2])/3;
+        const y=(p[1]+q[1]+r[1])/3;
+        peak=Math.max(peak,Math.abs(apronHeight([s],x,z)-y));
+        const dx=x-car.x,dz=z-car.z;
+        const side=dx*ca-dz*sa,along=dx*sa+dz*ca;
+        const target=1-.88*Math.exp(-((side/1.035)**4+(along/2.19)**6));
+        const tone=(mesh.C[k*4]+mesh.C[l*4]+mesh.C[m*4])/(3*32768);
+        assert.ok(Math.abs(tone-target)<.023);
+        total+=weight;
+        error+=weight*(tone-target)**2;
+      }
+      assert.ok(Math.abs(covered-area(...a)-area(...b))<.001);
+    }
+  }
+  // Allow sub-millimetre rounding of Float32 coordinates on steep strips.
+  assert.ok(peak<.0002);
+  assert.ok(Math.sqrt(error/total)<.0055);
+  assert.ok(mesh.ni/3<67000&&mesh.nv<46000);
 });

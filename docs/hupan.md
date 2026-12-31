@@ -88,3 +88,13 @@ The [lamp check](../tests/hupan-south.test.mjs) counts 268 triangles per fixture
 The [southern view](../index.html#survey/164.6/869/0/-38/67/5) shows where the garden tracks meet the north pavement of 环湖南路. The visible pavement already drops beside the garden. The walking surface now descends over an estimated 1.4 m on either side to meet the existing 5.5 m lane. The road and its opposite pavement retain their heights.
 
 The [1,405 m walk](../tests/estate-lake.cjs) in desktop Chromium and mobile WebKit recorded a maximum step here of 3.04 cm, down from 10.80 cm. This change adds 140 gzip bytes to navigation and no geometry or textures.
+
+## Driveway shadows along 豪景西路
+
+Compare the [western garages](../index.html?quality=full#survey/164.3/400/270/-12/58/1.6) and the [opposite row](../index.html?quality=full#survey/164.5/486.1/57/-10/58/1.45) with the [street photograph](https://image4.kfangcdn.com/prod/garden/97f1b313b7854d488922af4614ede1ca.jpg-f800x600w). Cars stand between the patterned road and the garage fronts. The 44 positions, soft shadow widths and darkness are estimates.
+
+In full detail each parking strip keeps its two original sloping planes. Within the shadow, rows share a 25 cm target spacing along the diagonal and use fewer points as they narrow. Outside the car's rotated shadow bounds the darkest possible change is below 0.15%, so those panels use the two original triangles. Shadows still use vertex colour. The compact street retains its separate paving.
+
+The [driveway checks](../tests/hupan-cars.test.mjs) replay the 44 occupied drives and check the projected area of each strip, the contact height and the shadow at triangle centres. The surfaces went from 99,482 triangles and 63,556 vertices to 65,750 and 45,278 respectively. Sampling the centre and three other interior points per triangle gave an area-weighted root mean square error of 0.00432 against the shading function, down from 0.00483 on a scale of zero to one. The 176 tyre contacts passed in both profiles.
+
+In five matched street views, desktop Chromium submitted 6,374 to 24,318 fewer triangles per view. Compact WebKit submitted the same triangle counts as before. Draw counts stayed fixed in both browsers.
