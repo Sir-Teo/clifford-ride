@@ -18,7 +18,12 @@ const site={
 };
 const signals=junctionController(W.roads);
 crossingPaving(site);
-const planting=junctionEdges(site),fenceMarks=buffers.metal.ni;
+const planting=junctionEdges(site);
+let fenceMarks=0;
+for(let i=0;i<buffers.metal.nv*3;i+=12){
+  const x=buffers.metal.P[i];
+  if(x>611&&x<614)fenceMarks+=6;
+}
 junctionSignals(site,signals);
 const paintLength=buffers.flatpaint.nv;
 fuhuaPaving(site,true);
@@ -254,4 +259,55 @@ test('the palm aisle covers sit between the bay stripes and fence, and the longe
   assert.equal(lids.length,2);
   assert.equal(frame.length,17);
   assert.equal(leaves.length,8);
+});
+
+for(const compact of [false,true])test('square office dividers and crossing reflectors have only exterior faces, compact='+compact,()=>{
+  const markers=new Map(),n=compact?6:8;
+  junctionEdges({...site,compact,box(){},solid(){},walls:[],buf:(name,x,z)=>{
+    const b=new W.Buf();
+    if(name==='metal'&&(x>640||x===596.42))markers.set([x,z],b);
+    return b;
+  }});
+  let cones=0,posts=0,refuges=0;
+  for(const [[x,z],{P,N,ni,nv}] of markers){
+    if(z===-916.5||z===-891.88){
+      refuges++;
+      let rows=0;
+      assert.ok(ni/3<108);
+      for(let i=0;i<nv;i+=4){
+        if(N[4*i+1]!==127)continue;
+        const start=z+(rows++-4.5)*.486;
+        for(let k=0;k<4;k++){
+          const [X,Y,Z]=P.subarray(3*(i+k),3*(i+k+1));
+          assert.ok(Math.abs(Z-start-(k===1||k===2?.486:0))<.00005);
+          assert.ok(Math.abs(Y-W.ground(X,Z)-junctionLevel(Z)-.11)<.00001);
+        }
+      }
+      assert.equal(rows,9);
+      continue;
+    }
+    const square=x>640,sides=square?4:n;
+    if(square){
+      cones++;
+      assert.equal(z,officeAxis(x));
+      assert.ok(x<655||x>658.45);
+    }else posts++;
+    const base=W.ground(x,z)+(square?.187:junctionLevel(z)+.175);
+    const top=base+(square?.577:.691);
+    assert.equal(ni/3,14*sides+sides-2);
+    for(let i=0;i<nv;i+=4){
+      const j=3*i;
+      if(N[4*i+1]===127){
+        for(let k=0;k<4;k++)assert.ok(Math.abs(P[j+3*k+1]-top)<.00001);
+      }else{
+        const band=Math.floor(i/(4*sides));
+        const rise=Math.abs(P[j+4]-P[j+7]);
+        assert.ok(Math.abs(rise-(square&&band>=1&&band<=4?.076:0))<.00001);
+        assert.ok(P[j+1]>=base-.00001&&P[j+4]>P[j+1]);
+      }
+    }
+  }
+  assert.equal(refuges,2);
+  assert.equal(cones,12);
+  assert.equal(posts,4);
 });

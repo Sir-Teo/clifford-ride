@@ -132,17 +132,60 @@ export function crossingPaving(W){
     stripe(x+v*1.7,-903.49,x+v*1.7,-902.81,.1);
 }
 
+// A continuous skin with one top face. The office sleeves have
+// diagonal bands around square corners. The crossing posts are round.
+function marker(W,x,y,z,square){
+  const b=W.buf('metal',x,z),n=square?4:W.compact?6:8;
+  const dark=[.019,.018,.021],white=[.83,.836,.78];
+  const body=square?[.009,.095,.072]:[.49,.064,.032];
+  const levels=square?[0,.097,.19,.251,.346,.407,.5,.577]:
+    [0,.294,.36,.428,.494,.562,.628,.691];
+  const ring=j=>Array.from({length:n},(_,k)=>{
+    const a=(k+.5)*2*Math.PI/n;
+    const h=levels[j]+(square&&j>1&&j<6?(k%2?.038:-.038):0);
+    const r=square?.161-.193*h:.041;
+    return [x+r*Math.cos(a),y+h,z+r*Math.sin(a)];
+  });
+  let lo=ring(0);
+  for(let j=1;j<levels.length;j++){
+    const hi=ring(j);
+    const color=square?(j===1||j===7?dark:j%2?white:body):j%2?body:white;
+    for(let k=0;k<n;k++){
+      const m=(k+1)%n,a=m*2*Math.PI/n;
+      b.quad(lo[k],hi[k],hi[m],lo[m],[Math.cos(a)*(square?.991:1),square?.135:0,Math.sin(a)*(square?.991:1)],uv,color);
+    }
+    lo=hi;
+  }
+  for(let i=1;i<n-1;i+=2)b.quad(lo[0],lo[i+2],lo[i+1],lo[i],up,uv,square?dark:body);
+}
+
 function refuge(W,x,z){
   // Black and yellow modular refuge with two flexible reflector posts.
+  const b=W.buf('metal',x,z),dark=W.lin('#26252a'),yellow=W.lin('#ebc749');
+  // Share the elevation at each seam. Only the outer modules have
+  // diagonal yellow marks on the kerb faces beside the reflectors.
+  const p=(s,t,h=.11)=>{
+    const X=x+s*.263,Z=z+t*.486;
+    return [X,W.ground(X,Z)+junctionLevel(Z)+h,Z];
+  };
   for(let i=-4;i<=4;i++){
-    const a=z+i*.486,y=W.ground(x,a)+junctionLevel(a);
-    W.box('metal',x,y-.043,a,.526,.153,.487,i%2?'#ebc749':'#26252a');
+    const a=i-.5,c=i+.5,tone=i%2?yellow:dark;
+    b.quad(p(-1,a),p(-1,c),p(1,c),p(1,a),up,uv,tone);
+    for(const s of [-1,1]){
+      const n=Math.abs(i)===4?7:1;
+      const edge=(j,h)=>p(s,i+s*(j/n-.5)+(j&&j<n?h*.6*Math.sign(i):0),h);
+      for(let j=0;j<n;j++)b.quad(edge(j,-.043),edge(j,.11),edge(j+1,.11),edge(j+1,-.043),
+        [s,0,0],uv,j%2?yellow:tone);
+    }
+  }
+  for(const s of [-1,1]){
+    const t=s*4.5;
+    b.quad(p(-s,t,-.043),p(s,t,-.043),p(s,t),p(-s,t),[0,0,s],uv,dark);
   }
   for(const s of [-1,1]){
     const a=z+s*1.85,y=W.ground(x,a)+junctionLevel(a)+.104;
     W.cyl('metal',x,y,a,.121,.071,'#292527',9);
-    for(let i=0;i<7;i++)
-      W.cyl('metal',x,y+.071+i*.095,a,.055,.095,i%2?'#ebe9d5':'#d8542d',9,.054);
+    marker(W,x,y+.071,a,false);
   }
   W.solid(x,z,.526,4.37);
 }
@@ -203,8 +246,7 @@ export function junctionEdges(W){
   for(const x of [641.9,647.05,652.2,662,667.2,672.37,677.58,682.71,687.86,693.04,698.22,703.42]){
     const z=officeAxis(x),y=W.ground(x,z)+.151;
     W.box('metal',x,y-.02,z,.303,.056,.303,'#252628');
-    for(let i=0;i<5;i++)
-      W.cyl('metal',x,y+.036+i*.104,z,.122-i*.019,.104,i%2?'#ebeadb':'#15534a',8,.103-i*.019);
+    marker(W,x,y+.036,z,true);
   }
   return plants;
 }
