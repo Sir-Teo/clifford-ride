@@ -16,6 +16,8 @@ export const atriumStops=[
   spot('eastwell','East gallery','中庭东廊',318.85,-348.85,Math.PI)
 ];
 
+const notices={...groundStart('#xueyuan/notices'),start:'#xueyuan/notices'};
+
 export function campusMapStart(x,z){
   if(x<245||x>405||z< -580||z>72.71)return;
   const at=id=>groundStart('#campus/'+id);
@@ -78,6 +80,7 @@ export function campusMapStart(x,z){
   if(inside(277.2,-291.5,335.4,-188))return at(z< -272?'high':z> -202?'upper':'upperyard');
   if(inside(339,-184,381,-133)||inside(361,theatreBack(x),380,-184))return at('admin');
   if(inside(299.65,-186.45,315.65,-179.45))return at('upper');
+  if(inside(245.5,-125,249.5,-121.4))return notices;
   if(inside(245,-158,250.48,-150.6))return at('portico');
   if(inside(246.8,-182,278,-126)||inside(250.3,-189.5,254.7,-119.5))return at(z< -168?'northgate':z> -139?'southgate':'gate');
   if(inside(278,-179.45,342,-125.45)){

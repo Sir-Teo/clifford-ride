@@ -1,5 +1,5 @@
 // Gate 1 and the Administration forecourt. See docs/forecourt-film.md.
-import {walkAxis,gateLanding,schoolGatehouses,piers,mast,entryPalms,X,Z,galleryPair,tileEdge} from './academy-entrance-plan.js';
+import {walkAxis,noticeBed,gateLanding,schoolGatehouses,piers,mast,entryPalms,X,Z,galleryPair,tileEdge} from './academy-entrance-plan.js';
 
 let stone,turf,columns,rings,tiles,palms,galleries,posts;
 function prepare(){
@@ -9,6 +9,7 @@ function prepare(){
   rings=new Path2D();
   const {x,north,south,width,depth}=schoolGatehouses;
   for(const z of [north,south])columns.rect(x-width/2,z-depth/2,width,depth);
+  turf.ellipse(noticeBed.x,noticeBed.z,1.18,1.727,0,0,7);
   const g=gateLanding;
   stone.rect(g.x,g.z-g.half,g.end-g.x,2*g.half);
   stone.moveTo(246.8,walkAxis(246.8)-1.74);
@@ -51,6 +52,14 @@ export function drawEntrance(g,s){
   g.fillStyle='#778886';g.fill(columns);
   g.fillStyle='#b37262';g.fillRect(mast.x-1.8,mast.z-2.35,3.25,4.7);
   if(s<1.5)return;
+  // Fan the blue and cream cases out from the pole beside the zebra.
+  if(s>=4){
+    const z=noticeBed.z;
+    g.lineWidth=.38;
+    g.strokeStyle='#3685ad';g.beginPath();g.moveTo(247.4,z-1.5);g.lineTo(247.9,z-.17);g.stroke();
+    g.strokeStyle='#fff7de';g.beginPath();g.moveTo(247.4,z+1.5);g.lineTo(247.9,z+.17);g.stroke();
+    g.fillStyle='#445657';g.fillRect(247.34,z-.2,.4,.4);
+  }
   if(!tiles){
     galleries=new Path2D();posts=new Path2D();
     for(const side of [-1,1])for(const south of [false,true]){

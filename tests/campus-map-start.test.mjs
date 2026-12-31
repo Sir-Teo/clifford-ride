@@ -21,6 +21,17 @@ test('every outdoor start is searchable in both languages without adding labels 
   }
 });
 
+test('both notice cases lead to the same east-facing pavement start',()=>{
+  const start='#xueyuan/notices';
+  for(const z of [-124.01,-122.37]){
+    const p=campusMapStart(247.65,z);
+    assert.equal(p.start,start);
+    assert.deepEqual(p,{...groundStart(start),start});
+    assert.equal(p.h,Math.PI/2);
+    assert.ok(p.x<246.98);
+  }
+});
+
 test('both street names and the Chinese address find the same pavement bookmark',()=>{
   const places=catalogue(restoreMap(data),data.pins);
   for(const p of streetStops){

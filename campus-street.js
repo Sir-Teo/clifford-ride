@@ -14,6 +14,7 @@ export const streetStops=[
   ['schoolwall','School wall','校园围墙',245.9,-244,150],
   ['rail','West railings','西侧围栏',245.89,-239.7,99],
   ['facade','Clifford School','祈福英语实验学校',232.9,-155.4,85],
+  ['notices','School notice boards','学校公告栏',245.9,-123.189,90],
   ['crossing','Garden crossing','绿怡花园路口',245.9,-114,336],
   ['scooters','Scooter bay','电动车位',245.8,-94.92,93],
   ['verge','Tree walk','林荫步道',233,-33,183],

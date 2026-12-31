@@ -3289,6 +3289,14 @@ function streetMini(school,guide){
   for(const [width,path] of miniRoads(player.x,player.z)){
     mini.lineWidth=width;mini.stroke(path);
   }
+  if(D.academy&&Math.abs(player.x-239.39)<172&&Math.abs(player.z+121.8)<172){
+    // Road 192 at 468.5 m. Only the walking zoom resolves individual bars.
+    mini.fillStyle='#758481';mini.fillRect(233.89,-123.4,11,3.2);
+    if(guide){
+      mini.fillStyle='#fffefa';
+      for(let i=0;i<11;i++)mini.fillRect(244.09-i*.95,-123.4,.5,3.2);
+    }
+  }
   if(player.tunnel){
     mini.beginPath();
     for(const [x,z] of W.tunnel.link.p)mini.lineTo(x,z);

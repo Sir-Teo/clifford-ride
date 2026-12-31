@@ -136,7 +136,7 @@ export function campusWalks(){
     [234.04,-394.66],[234.04,-393],street('recreation'),street('gatecrossing'),street('facade'),west,
     street('verge'),street('luyinan'),[232.3,176],street('palms'),[232.45,297.2],[232.22,329.9],[232.2,349]);
   // At 绿怡南路 cross on the ten painted bars and pass inside the camera post.
-  link('xueyuan',street('sixteen'),eastZebra,street('schoolwall'),street('rail'),gateCorner,east,
+  link('xueyuan',street('sixteen'),eastZebra,street('schoolwall'),street('rail'),gateCorner,street('notices'),east,
     street('crossing'),street('scooters'),[245.57,0],[246.65,74],[248.5,82],[248.5,95.1],
     [246.32,95.4],[245.3,97.8],street('cuihu'),[245,259.3],street('lakeside'),[244.7,349]);
   // Keep the public side of the closed garden gate separate from the
