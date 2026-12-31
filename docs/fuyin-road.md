@@ -49,3 +49,11 @@ The sign and hydrant view measured 869 to 870 draws in Chromium and 305 to 307 i
 The [geometry checks](../tests/fuyin-road.test.mjs) keep the paper inside the existing frames. Flat sheets and lines take 180 triangles in place of 1,536, using the existing smooth white material. The minified module grew by 141 bytes under gzip with esbuild 0.28.2. The 59.62 m pavement check passed the seats and boards in both directions on full Chromium and compact WebKit. Each took 246 steps with a maximum vertical change of 8 mm.
 
 At the linked view, the smooth paper removes the plaster grid that showed through the drawings. Full Chromium went from 739 to 740 draw calls and compact WebKit from 308 to 307. These are whole-view measurements. The triangle saving above counts only the noticeboard paper and markings.
+
+## Walking from the school corner to the lake
+
+Search **福荫路 · 便利店** or **Fuyin Road · Convenience store**. The building marker stays at the roof centre. The walk starts facing west between the scooters at the [shop entrance](fuyin-mart.md). The [southern window bays](https://mapsv0.bdimg.com/?qt=pdata&pos=2_4&z=4&sid=09004800121705021608407789B&from=PC) and [view toward the mat](https://mapsv0.bdimg.com/?qt=pdata&pos=2_5&z=4&sid=09004800121705021608432519B&from=PC) show separate rows of vehicles. The south return meets the existing [school pavement on 绿怡南路](xueyuan-road.md#crossing-to-the-school-and-the-outside-of-gate-②) beside the hedge. The through walk turns east of the bins.
+
+Search **翠湖居巴士站** or **Cuihu bus stop** to start beside the centre canopy. Compare the [end of the planting](https://mapsv0.bdimg.com/?qt=pdata&pos=2_4&z=4&sid=09004800121705021607503859B&from=PC) and [shelter columns](https://mapsv0.bdimg.com/?qt=pdata&pos=2_5&z=4&sid=09004800121705021607503859B&from=PC). The five roof symbols follow the estimated spacing of the 3D shelters.
+
+The [two pavement lines](../tools/pages/fuyin-walks.mjs) use the road survey and the existing C区 pedestrian turns. The 80 cm playable strips, lamp clearances and parking detours are estimates within the game. Both ends cross on the existing zebras. The [packed map checks](../tests/academy-street-map.cjs) verify the switch to 3D and the [walking checks](../tests/campus-paths.cjs) cover both directions and sample the edges.

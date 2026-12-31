@@ -18,7 +18,9 @@ const {chromium,webkit}=require('playwright');
     url.searchParams.set('quality','explore');
     for(const [en,zh,x,z,h] of [
       ['Garden zebra crossing','花园斑马线',233.19,-121.82,Math.PI/2],
-      ['School Gate 2 exterior','祈福英校2号门外',325,79.516,0]
+      ['School Gate 2 exterior','祈福英校2号门外',325,79.516,0],
+      ['Cuihu bus stop','翠湖居巴士站',411.188,243.455,0],
+      ['Fuyin Road · Convenience store','福荫路 · 便利店',406.46,54.38,-Math.PI/2]
     ]){
       await p.goto(url.href);
       await p.waitForSelector('#load',{state:'detached'});

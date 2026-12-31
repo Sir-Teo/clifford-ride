@@ -104,12 +104,12 @@ test('the pavement links cross on all three painted zebras and stop on each side
   }
 });
 
-test('the northern, garden and South Road stripes match the road heading and 3D stencil',async()=>{
+test('the school and Fuyin Road stripes match the road heading and 3D stencil',async()=>{
   const {at}=await import('../road-surface.js');
   const {roads}=restoreMap(data);
   const paint=data.D.sitePlans.filter(([k,p])=>k==='zebra'&&p[0][0]>230);
-  assert.equal(paint.length,3); // Gate 5 is painted separately.
-  for(const [i,d,n] of [[192,10.5,11],[192,468.5,11],[4,340.1,10]]){
+  assert.equal(paint.length,5); // Gate 5 is painted separately.
+  for(const [i,d,n] of [[192,10.5,11],[192,468.5,11],[4,340.1,10],[9,9.5,9],[9,roads[9].len-9.5,9]]){
     const [x,z,u,v]=at(roads[i],d);
     const [,bars]=paint.find(([,p])=>Math.hypot(p[0][0]-x,p[0][1]-z)<6);
     assert.equal(bars.length,n*2);
@@ -117,5 +117,23 @@ test('the northern, garden and South Road stripes match the road heading and 3D 
       const offset=.55-roads[i].w/2+.95*Math.floor(j/2),end=j%2?1.6:-1.6;
       assert.ok(Math.hypot(a-x+v*offset-u*end,b-z-u*offset-v*end)<.008,d);
     });
+  }
+});
+
+test('the Fuyin shop opens at the mat and the Cuihu stop falls beside the middle canopy',async()=>{
+  const {roadIndex}=await import('../navigation.js');
+  const {mapBike}=await import('../map-bike.js');
+  const world=restoreMap(data),places=catalogue(world,data.pins);
+  const {nearRoad}=roadIndex(world.mapRoads);
+  const shop=places.search('福荫路 · 便利店')[0],bus=places.search('Cuihu bus stop')[0];
+  assert.equal(places.search('翠湖居巴士站')[0],bus);
+  assert.deepEqual(shop.look,{x:406.46,z:54.38,h:-Math.PI/2});
+  assert.ok(Math.abs(bus.z-243.45)<.01);
+  const roofs=data.D.sitePlans.filter(([k,p])=>k==='busRoof'&&Math.abs(p[0][0]-408.5)<.02);
+  assert.equal(roofs.length,5);
+  for(const point of [shop.look,bus]){
+    const walker=mapBike(world,nearRoad,point);
+    assert.equal(walker.road.campus,'fuyin');
+    assert.ok(Math.hypot(point.x-walker.x,point.z-walker.z)<.01);
   }
 });

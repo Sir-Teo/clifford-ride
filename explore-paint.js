@@ -268,7 +268,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
       }
     }
     // One fine stroke keeps the court markings and paving visible.
-    if(s>=1.6&&visible({l:231,r:417,t:-581,b:350})){
+    if(s>=1.6&&visible({l:231,r:423,t:-587,b:362})){
       g.strokeStyle='#9a754c88';g.lineWidth=Math.max(1/s,.2);g.stroke(campusWalk);
     }
     drawPlans(g,s,visible,true);

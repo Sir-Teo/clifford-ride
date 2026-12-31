@@ -39,6 +39,6 @@ require('./drive-fixture.cjs')('bike/247/-303.23/1.57',[async(page,quality)=>{
     return {distance,samples,step,gl:R.getContext().getError()};
   },paths);
   console.log(quality,result);
-  assert.ok(result.distance>9100&&result.samples>138000&&result.step<.22);
+  assert.ok(result.distance>13000&&result.samples>196000&&result.step<.22);
   assert.equal(result.gl,0);
 }]);

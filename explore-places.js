@@ -18,8 +18,8 @@ const neighbourhoods={
 };
 export const districtName=zh=>neighbourhoods[zh]||zh;
 const lakeNames=['祈福湖','Clifford Lake'],parkNames=['千色园','Qianse Garden'],luyiNames=['绿怡居','Lüyi'],cuiyiNames=['翠怡居','Cuiyi'];
-const academyRoad=['学院路','Xueyuan Road'],southRoad=['绿怡南路','Lüyi South Road'];
-export const walkArea=r=>r?.campus==='xueyuan'?academyRoad:r?.campus==='luyisouth'?southRoad:
+const fuyinRoad=['福荫路','Fuyin Road'],academyRoad=['学院路','Xueyuan Road'],southRoad=['绿怡南路','Lüyi South Road'];
+export const walkArea=r=>r?.campus==='xueyuan'?academyRoad:r?.campus==='luyisouth'?southRoad:r?.campus==='fuyin'?fuyinRoad:
   r?.park?parkNames:r?.shore?lakeNames:r?.luyi?luyiNames:r?.cuiyi?cuiyiNames:null;
 // Road 4 serves the six shared gates along 绿怡南路.
 const entries=[null,...['一','二','三','南','五','六','七','八','九','十','十一','十二','十三',null,'十五','十六','十七'].map((n,i)=>
@@ -215,6 +215,7 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
       building.alias='Haiqing Clubhouse';
       building.entrance=roads[455];
     }
+    if(mart)building.look={x:406.46,z:54.38,h:-Math.PI/2};
     if(villa){
       building.photo='#no2';
       building.start='#turn18';

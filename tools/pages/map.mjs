@@ -7,6 +7,7 @@ import {hujingCourts} from '../../hujing-courts.js';
 import {ridgeClear} from '../../ridge-court.js';
 import {strandEdge} from '../../ridge-garden.js';
 import {ridgePools,roundCourt} from '../../ridge-court-plan.js';
+import {fuyinWalks} from './fuyin-walks.mjs';
 import {campusWalks} from './campus-walks.mjs';
 import {kangyiAddresses} from './kangyi.mjs';
 import {entryRoof} from '../../qingyi-entry.js';
@@ -301,7 +302,11 @@ function sitePlans(walks){
   const school=world.roads[192],south=world.roads[4];
   if(world.D.academy&&schoolStreet(school)){
     // Gate 5 already has its own painted apron in gate-five-map.js.
-    for(const d of zebraCrossings(world.roads).get(school))if(d!==291.5)stripes(school,d,3.2);
+    const crossings=zebraCrossings(world.roads),fuyin=world.roads[9];
+    for(const d of crossings.get(fuyin))stripes(fuyin,d,3.2);
+    // The five canopy modules share a 2.73 m pitch at the Cuihu stop.
+    for(let k=-2;k<=2;k++)rect('busRoof',409.86,243.45+k*2.73,1.365,1.365);
+    for(const d of crossings.get(school))if(d!==291.5)stripes(school,d,3.2);
     if(southRoad(south))stripes(south,collegeStripe,3.2);
   }
   return details;
@@ -396,7 +401,7 @@ export function snapshot(){
     parkLink(.8,.5,pavement,'绿怡东路步道','Lüyi East footway');
   }
   walks.push(...luyiWalks(D),...cuiyiWalks(D,world.roads),...rowWays(D,world.roads));
-  if(D.academy)walks.push(...campusWalks());
+  if(D.academy)walks.push(...campusWalks(),...fuyinWalks(world.roads[9]));
   // Cross the kerbs but keep selectable starts on the paving.
   walks[1].p.unshift([237.84,697]);
   walks[1].inset=5.5;
