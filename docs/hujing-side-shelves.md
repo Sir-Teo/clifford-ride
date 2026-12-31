@@ -1,0 +1,7 @@
+# 湖景居 · Side shelves and hanging drains
+
+[Look west at the end of the 十二街 row](../index.html?quality=full#survey/112/504/273/0/42/5). The [Kfang street corner](https://image5.kfangcdn.com/prod/garden/a54ed7fc25fc4f5c95a3b3766c5c5d47.jpg-f800x600w) shows pale paired shelves with a dark line looping under one condenser. The [oblique photograph](https://image3.kfangcdn.com/prod/garden/74972f56b9a1430784d933d96bfa9300.jpg-f800x600w) and adjoining Baidu [front](https://mapsv0.bdimg.com/?qt=pdata&pos=0_1&z=3&sid=09004800011705030935327229B&from=PC) and [end](https://mapsv0.bdimg.com/?qt=pdata&pos=0_2&z=3&sid=09004800011705030935327229B&from=PC) views distinguish this stack from the second one in the service gap.
+
+The model interprets the loop as a drain. Its dimensions, repetition and exact attachment points are estimates. A narrow flat strip faces out from each gable and turns past the lip. It can look thin from the side. Each shelf now meets the wall without a buried rear face.
+
+The [geometry test](../tests/hujing-side-shelves.test.mjs) covers 2,720 shelves and 734 loops. In full quality, removing one face per shelf and adding two bends per loop saves 2,504 triangles. Draw calls held at 581 in the linked view. The minified module grew by 98 gzip bytes. The compact profile keeps its own simplified shelves. Chromium and mobile WebKit each completed the [74.70 m walk on 湖景路 and 十五街](../tests/hujing-fifteen-walk.cjs) with a maximum step of 10.94 cm.

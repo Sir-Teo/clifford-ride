@@ -230,8 +230,17 @@ function balcony(k,a,y,seed,frame,r){
 // rear panel reaches the end of the run, beside the stack of trays.
 function services(k,s,a,free,r,env){
   const {hand,window,face,block,point}=k;
-  const wing=.92*a,pipe=a*.56,edge=free?wing+.28:0;
+  const wing=.92*a,pipe=a*.56,edge=wing+.565;
   const grey='#c1c3be';
+  // Both ledges return to the sloping wall. Omit the buried back.
+  function ledge(y,Y){
+    const l=5.525,r=6.685;
+    k.flat(wing,edge,l,r,Y,stone);
+    k.flat(wing,edge,l,r,y,shadow,'plain',true);
+    face(edge,r,edge,l,y,Y,stone,'plain');
+    face(edge,l,wing,l,y,Y,stone,'plain');
+    face(wing,r,edge,r,y,Y,stone,'plain');
+  }
   block(pipe,k.foot,-.056,.084,12.68-k.foot,.088,grey,'metal');
   for(let j=0;j<4;j++){
     const y=3*j,seed=wallSeed(s.seed,hand+7,j);
@@ -244,22 +253,25 @@ function services(k,s,a,free,r,env){
     const shelf=y+1.44;
     window(wing,4.63,y+.48,.869,1.97,1,seed+4,2);
     face(a,4.05,a,.008,y+.44,y+.458,'#b5b6ae','white');
-    block(edge,shelf-.093,6.105,.57,.093,1.16,stone);
-    block(edge,shelf+.743,6.105,.57,.092,1.16,stone);
+    ledge(shelf-.093,shelf);
+    ledge(shelf+.743,shelf+.835);
     if(!j||r()<.29)continue;
     const tint=r()<.56?[.83,.84,.79]:[.92,.90,.85];
     if(env.fits)env.fits.push([3,...point(wing+.018,shelf+.352,6.105),
       k.angle+hand*Math.PI/2,1,1,tint]);
     else block(wing+.205,shelf+.034,6.105,.34,.59,.837,tint,'white');
-    // Thin bent condensate line returning to the wall beside the unit.
-    const tube=(v,h,V,H)=>{
-      const p=(x,z,Y)=>[wing+x,shelf+Y,z];
-      k.sheet('metal',[p(.105,v,h),p(.105,V,H),p(.133,V,H),p(.133,v,h)],iron);
-    };
-    tube(6.47,.24,6.65,.18);
-    tube(6.65,.18,6.67,-.37);
-    tube(6.67,-.37,6.41,-.54);
-    tube(6.41,-.54,6.12,-.31);
+    // Face the hanging loop out along the gable. The bend clears the
+    // front lip and the lower run meets the short wall return.
+    const p=(v,h)=>[wing+.119,shelf+h,v];
+    let outer=p(6.47,.253),inner=p(6.47,.227);
+    for(const [u,v] of [
+      [p(6.742,.155),p(6.715,.137)],[p(6.742,-.28),p(6.715,-.269)],
+      [p(6.622,-.483),p(6.603,-.458)],[p(6.434,-.554),p(6.434,-.525)],
+      [p(6.246,-.483),p(6.265,-.458)],[p(6.115,-.331),p(6.115,-.3)]
+    ]){
+      k.sheet('metal',[outer,u,v,inner],iron);
+      outer=u;inner=v;
+    }
     face(wing,6.115,wing+.13,6.115,shelf-.331,shelf-.3,iron,'metal');
   }
   if(!free)return;
