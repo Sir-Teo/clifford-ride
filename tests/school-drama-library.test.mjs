@@ -39,6 +39,18 @@ for(const [name,draw,views,exit,x,z,budget,batches,corners] of spaces)
         assert.ok(hit([.62,1.18,2.16],[1,0,0],.38));
         assert.ok(!hit([.62,1.3,2.16],[1,0,0],.38));
       }else{
+        // Sample between strings, then on the centre string. The wood
+        // arches across the instrument and the string slopes both ways.
+        const height=(u,v)=>hit([-2.73+u,.85,3.2+v],[0,-1,0],.2).point.y;
+        for(const s of [-1,1]){
+          assert.ok(height(.51,.007)-height(.51,.133*s)>.018,'curved soundboard');
+          assert.ok(height(0,0)-height(.59*s,0)>.023,'raised bridge');
+          assert.ok(height(.59*s,0)-height(.59*s,.007)>.02,'clear of the deck');
+        }
+        const hem=(x,y)=>hit([x,y,2.24],[0,0,-1],.23);
+        assert.ok(hem(2.807,.62),'front cloth');
+        assert.ok(!hem(2.807,.43),'open below the hem');
+        assert.ok(hem(2.467,.43),'hanging corner');
         assert.ok(hit([-4.14,1.05,4.72],[-1,0,0],.29),'tote');
         assert.ok(hit([-4.38,1.18,6.2],[-1,0,0],.24),'pump');
       }

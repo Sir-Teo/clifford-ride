@@ -45,7 +45,7 @@ function mats(W){
       g.fillStyle=i===1&&j===0?'#317ec3':['#343541','#272936'][(i+j)%2];
       g.fillRect(X,Y,140,140);
       for(let k=0;k<7;k++){
-        if(j===0)g.fillRect(X+k*20,Y+139,10,6);
+        if(j>0)g.fillRect(X+k*20,Y-5,10,6);
         if(i>0)g.fillRect(X-5,Y+k*20,8,10);
       }
     }
@@ -73,17 +73,73 @@ function zither(W,shadow,x,z){
     }
     p(x+.56*s,.574,z,.053,.045,.372,walnut);
   }
-  p(x,.619,z,1.58,.074,.341,walnut);
-  p(x,.679,z,1.534,.021,.308,'#965e3f');
-  for(const s of [-1,1]){
-    p(x+.685*s,.695,z,.179,.047,.341,walnut);
-    p(x+.634*s,.734,z,.006,.014,.338,'#e8bc6e');
+  // Festival photo 5 resolves arched ends with gold trim, pale strings
+  // descending to both rails and thin dark bridges. The crown, spacing
+  // and colour sequence are estimates. Keep everything in the plain batch.
+  const b=W.buf('plain'),gold=W.lin('#eac483'),rose=W.lin('#462727');
+  const timber=W.lin(walnut),deck=W.lin('#995f45'),strings=['#619c7c','#f4e7cc'].map(W.lin);
+  const uv=[[0,0],[1,0],[1,1],[0,1]];
+  const face=(a,c,d,e,n,colour)=>b.quad(a,c,d,e,n,uv,colour);
+  const crown=t=>.699+.033*(1-t*t);
+  p(x,.619,z,1.58,.08,.341,walnut);
+  for(let j=-4;j<4;j++){
+    const a=j/4,h=(j+1)/4,normal=[0,1,.19*(a+h)];
+    const point=(u,t,y=0)=>[x+u,crown(t)+y,z+.17*t];
+    const strip=(u,v,y,c)=>face(point(u,a,y),point(v,a,y),point(v,h,y),point(u,h,y),normal,c);
+    strip(-.65,.65,0,deck);
+    for(const s of [-1,1]){
+      const edge=.79*s;
+      strip(.65*s,edge,0,rose);
+      strip(.767*s,.774*s,.001,gold);
+      face(point(edge,a),point(edge,h),[x+edge,.699,z+.17*h],[x+edge,.699,z+.17*a],[s,0,0],timber);
+      // Dark raised rail with a light saddle spanning the curved deck.
+      face(point(.65*s,a),point(.65*s,h),point(.65*s,h,.022),point(.65*s,a,.022),[-s,0,0],rose);
+      strip(.65*s,.665*s,.022,gold);
+      face(point(.665*s,a,.022),point(.665*s,h,.022),point(.665*s,h),point(.665*s,a),[s,0,0],rose);
+    }
+  }
+  for(const s of [-1,1])for(const t of [-1,1]){
+    W.panel('plain',x+.6575*s,.699,z+.17*t,.015,.022,t<0?pi:0,'#eac483');
   }
   for(let i=0;i<21;i++){
     const u=x-.285+i*.029+.022*Math.sin(i),v=z+(i-10)*.014;
-    p(u,.697,v,.043,.044,.011,walnut);
-    p(u,.734,v,.013,.013,.011,trim);
-    W.plane('plain',x,.748,v,1.253,.002,i%5?'#ead8b7':'#5c9169');
+    const y=crown((v-z)/.17),top=y+.053;
+    for(const s of [-1,1]){
+      const low=z=>[u+.024*s,y-.002,z],high=z=>[u+.006*s,top,z];
+      const a=v-.005,h=v+.005;
+      face(low(a),low(h),high(h),high(a),[s,.35,0],rose);
+      const end=v+s*.005;
+      face(low(end),high(end),[u-.006*s,top,end],[u-.024*s,y-.002,end],[0,0,s],timber);
+      const tail=x+.658*s,colour=strings[i%5?1:0];
+      face([tail,y+.023,v-.001],[tail,y+.023,v+.001],
+        [u,top+.001,v+.001],[u,top+.001,v-.001],[0,1,0],colour);
+    }
+    W.plane('plain',u,top,v,.012,.01,trim);
+  }
+}
+
+// The rose cloth in photo 5 hangs unevenly, gathering at the corners.
+// Model both faces of each fold so the uncovered desk remains visible
+// beneath the short front hem from the screen side.
+function tablecloth(W,x,z){
+  const cloth=W.buf('plain'),uv=[[0,0],[1,0],[1,1],[0,1]];
+  const red=W.lin('#af163c'),lining=W.lin('#741f36');
+  for(const s of [-1,1])for(const side of [false,true]){
+    const w=side?.254:.368,d=side?.368:.254;
+    const point=(u,top)=>{
+      const t=u/w,fold=Math.sin(3*pi*t);
+      const out=s*(d+(top?0:.022+.017*fold)),along=u+(top?0:.022*t);
+      const y=top?.766:side?.14+.077*t*(1-t*t)+.009*fold:.52-.38*t**6+.018*fold;
+      return side?[x+out,y,z+along]:[x+along,y,z+out];
+    };
+    let a=point(-w,true),b=point(-w,false);
+    for(let j=1;j<=12;j++){
+      const u=w*(j/6-1),c=point(u,false),e=point(u,true);
+      const n=side?[s,0,0]:[0,0,s],dark=.72+.25*Math.sin(j*pi/2);
+      cloth.quad(a,b,c,e,n,uv,red,undefined,[1,dark,dark,1]);
+      cloth.quad(e,c,b,a,n.map(k=>-k),uv,lining);
+      a=e;b=c;
+    }
   }
 }
 
@@ -133,11 +189,20 @@ export function makeDrama(W){
   art('canada',768,256,(g,w,h)=>{
     g.fillStyle='#b88e5c';g.fillRect(0,0,w,h);
     g.textAlign='center';
-    [...'C A N A D A'].forEach((c,i)=>{
-      const x=62+64*i;
+    // Photo 7 shows individual letter sheets and hand-drawn heads.
+    // The characters here are fictional cut-outs.
+    [...'CANADIAN'].forEach((c,i)=>{
+      const x=69+90*i;
       g.fillStyle='#fffdf1';g.fillRect(x-24,19,48,47);
       g.fillStyle=ink;g.font='bold 38px serif';g.fillText(c,x,55);
-      g.fillStyle=paint[i%8];g.beginPath();g.arc(x,18,13,0,2*pi);g.fill();
+      g.fillStyle='#caab76';g.fillRect(x-6,15,12,7);
+      const face=x+44;
+      g.fillStyle=pearl;g.fillRect(face-15,37,30,27);
+      g.fillStyle=paint[i];g.beginPath();g.arc(face,31,16,0,2*pi);g.fill();
+      g.fillStyle='#ffebd2';g.beginPath();g.arc(face,36,12,0,2*pi);g.fill();
+      g.fillStyle=ink;
+      for(const s of [-1,1])g.fillRect(face+s*5,33,2,3);
+      g.fillRect(face-3,41,7,1);
     });
     for(let j=0;j<13;j++){
       const x=7+j*58;
@@ -158,7 +223,7 @@ export function makeDrama(W){
   cyl('plain',-3.552,.268,1.087,.017,1.246,'#9b6a3d',8);
   studySet(W,shadow,2.807,1.78,{chair:false});
   p(2.807,.752,1.78,.736,.014,.508,'#9f233e');
-  for(const s of [-1,1])p(2.807+s*.354,.072,1.78,.024,.686,.505,'#8d2433');
+  tablecloth(W,2.807,1.78);
   cyl('plain',2.809,.771,1.793,.215,.015,ink,24);
   cyl('plain',2.809,.786,1.793,.14,.318,'#29293a',24,.003);
   cyl('plain',2.809,.802,1.793,.145,.047,'#704690',24,.122);
