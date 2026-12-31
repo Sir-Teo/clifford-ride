@@ -36,6 +36,8 @@ import {gardenBed,bedTree,gardenLawn} from './qingyi-garden-bed.js';
 import {qingyiFoot} from './qingyi-circle.js';
 import {kangyiWalk} from './kangyi-foot.js';
 import {cuiyiWalks} from './cuiyi-paths.js';
+import {avenueLabel} from './luyi-crossings.js';
+import {rowWays} from './row-ways.js';
 import {luyiWalks} from './luyi-paths.js';
 import {luyiFoot} from './luyi-west.js';
 import {lakeShadeFoot} from './lake-north-trail.js';
@@ -2638,24 +2640,26 @@ function pick(x,y){
 }
 // ---------- moves between map and street
 // A tap midway down a shortcut must not snap to a parallel villa road.
-const villaLines=villaWalks(D),gardenLines=gardenLinks(D,equGround?.walks),rowLines=luyiWalks(D).concat(cuiyiWalks(D,W.roads));
+const villaLines=villaWalks(D),gardenLines=gardenLinks(D,equGround?.walks),rowLines=luyiWalks(D).concat(cuiyiWalks(D,W.roads),rowWays(D,W.roads));
 function onVillaWalk(x,z){
   if(z< -577||z>331||x<245||x>1068)return false;
   return walkAt(z>0?gardenLines:villaLines,x,z);
 }
-// Group short approaches by street depth so movement only tests nearby gates.
-const rowBands=new Map();
+// Index segments independently. A point on a long avenue only needs
+// the local kerb and gates, including at the two garden junctions.
+const rowGrid=spatialHash(16);
 for(const line of rowLines){
-  const z=line.p.map(p=>p[1]),half=line.w/2,end=Math.floor((Math.max(...z)+half)/16);
-  for(let i=Math.floor((Math.min(...z)-half)/16);i<=end;i++){
-    if(!rowBands.has(i))rowBands.set(i,[]);
-    rowBands.get(i).push(line);
+  const {p,w}=line,h=w/2;
+  for(let i=1;i<p.length;i++){
+    const a=p[i-1],b=p[i];
+    rowGrid.put(Math.min(a[0],b[0])-h,Math.min(a[1],b[1])-h,
+      Math.max(a[0],b[0])+h,Math.max(a[1],b[1])+h,{line,a,b});
   }
 }
 function rowWalkAt(x,z){
-  if(x< -132||x>101)return;
-  const lines=rowBands.get(Math.floor(z/16));
-  return lines&&walkAt(lines,x,z);
+  if(x< -136||x>116||z< -600||z>91)return;
+  for(const {line,a,b} of rowGrid.get(x,z,emptyContacts))
+    if(segmentDistance(x,z,a,b)<=line.w/2)return line;
 }
 function walkAt(lines,x,z){
   for(const line of lines){
@@ -3393,6 +3397,7 @@ function hud(){
   const frontage=frontageName(n,x,z,lang,W.metroSite,terminal,D.office);
   const haiqing=D.haiqing&&haiqingPlace(n,lang);
   const rowWalk=!driving.active&&rowWalkAt(x,z);
+  const stopName=rowWalk?.verge===8&&avenueLabel(x,z);
   let nm,t;
   if(player.tunnel){
     nm=lang==='zh'?'鸿福隧道':'Hongfu Tunnel';
@@ -3478,7 +3483,10 @@ function hud(){
     [nm,t]=lang==='zh'?['青怡居','茶壶喷泉']:['Qingyi','Kettle fountain'];
   }else if(gardenLawn(x,z)){
     [nm,t]=lang==='zh'?['青怡居','六街花园']:['Qingyi','6th St garden'];
-  }else if(rowWalk&&(!rowWalk.one||n?.e>0)){
+  }else if(stopName){
+    nm=lang==='zh'?'祈福大道':'Clifford Avenue';
+    t=stopName[lang==='zh'?0:1];
+  }else if(rowWalk&&!rowWalk.verge&&(!rowWalk.one||n?.e>0)){
     t=walkTitle(rowWalk)[lang==='zh'?0:1];
     nm=rowWalk.cuiyi?(lang==='zh'?'翠怡居':'Cuiyi'):(lang==='zh'?'绿怡居':'Lüyi');
   }else if(D.luyiNine&&z<=39&&firstStopLift(x,z)){

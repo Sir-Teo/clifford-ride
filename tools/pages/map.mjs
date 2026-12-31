@@ -22,6 +22,8 @@ import {nineCourt} from '../../luyi-nine.js';
 import {tenthCourt} from '../../luyi-courts.js';
 import {eastBay,tenthFrame} from '../../luyi-ten-frame.js';
 import {cuiyiWalks} from '../../cuiyi-paths.js';
+import {luyiStripe,stripeSites,avenueStops} from '../../luyi-crossings.js';
+import {rowWays} from '../../row-ways.js';
 import {luyiWalks} from '../../luyi-paths.js';
 import {eastPavement,qianseLinks} from '../../qianse-paths.js';
 import {plazaOutline} from '../../qianse.js';
@@ -116,6 +118,24 @@ function sitePlans(walks){
     }
   }
   if(world.D.cuiyiWalk){
+    // Stripe ends, in the same road frame as zebra-paint.js.
+    for(const [i,d] of stripeSites){
+      const road=world.roads[i],length=luyiStripe(road,d);
+      if(!length)continue;
+      const [x,z,u,v]=world.at(road,d),half=road.w/2;
+      const point=(o,k)=>[x-v*o+u*k,z+u*o+v*k];
+      const bars=[];
+      for(let o=-half+.55;o<half-.3;o+=.95)bars.push(point(o,-length/2),point(o,length/2));
+      add(i===8?'yellowBars':'zebra',bars);
+    }
+    // Two rolled canopies and their freestanding notice cases.
+    for(const [x,z] of avenueStops){
+      rect('busRoof',x,z,1,1.94);
+      rect('mast',x-.45,z+2.86,.14,.76);
+    }
+    for(const [x,z] of [[-120.78,-108.25],[-116.9,-72.6]])rect('bench',x,z,.2725,1.05);
+    const c=Math.cos(.53)*.73,s=Math.sin(.53)*.73;
+    add('bench',[[c+s,c-s],[c-s,-s-c],[-c-s,s-c],[s-c,s+c]].map(([x,z])=>[x-121.2,z-87.52]));
     // The paired blocks have wider gateposts than the lower garden rows.
     // No. 25 and two south stairs on Seventeenth have no separate posts.
     const posts=[];
@@ -329,7 +349,7 @@ export function snapshot(){
     qianseLinks(parkLink);
     parkLink(.8,.5,pavement,'绿怡东路步道','Lüyi East footway');
   }
-  walks.push(...luyiWalks(D),...cuiyiWalks(D,world.roads));
+  walks.push(...luyiWalks(D),...cuiyiWalks(D,world.roads),...rowWays(D,world.roads));
   // Cross the kerbs but keep selectable starts on the paving.
   walks[1].p.unshift([237.84,697]);
   walks[1].inset=5.5;

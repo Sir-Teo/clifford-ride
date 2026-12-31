@@ -1,4 +1,5 @@
 // Rolled shelters along 祈福大道. See docs/luyi-stops.md and docs/cuiyi-stop.md.
+import {avenueStops} from './luyi-crossings.js';
 import {cuiyiHydrant,clippedRows} from './cuiyi-east.js';
 
 const steel='#b4babc',trim='#757f83',uv=[[0,0],[1,0],[1,1],[0,1]];
@@ -178,10 +179,11 @@ function shelterPaving({ground,buf,lin}){
 
 export function luyiStops(W){
   shelterPaving(W);
-  shelter(W,-123.69,-458.62,true);
+  const [[x,z],[u,v]]=avenueStops;
+  shelter(W,x,z,true);
   bin(W,-124.11,-460.85,.216);
   hedge(W);
-  shelter(W,-122.34,-100.25,false);
+  shelter(W,u,v,false);
   bin(W,-122.62,-96.13,.26);
   roots(W);
   seat(W,-120.78,-108.25);

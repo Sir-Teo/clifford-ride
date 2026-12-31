@@ -1,3 +1,4 @@
+import {avenueLabel} from './luyi-crossings.js';
 import {villaName} from './villa-streets.js';
 import {mapBike} from './map-bike.js';
 import {streetName,districtName,walkArea,walkTitle} from './explore-places.js';
@@ -26,7 +27,9 @@ export function cycleControls($,world,lookup,t,follow){
     const {villa,garden}=walker.road,title=walkTitle(walker.road);
     let name;
     const area=walkArea(walker.road);
-    if(area)name=title?t(title[1],title[0]):t(area[1],area[0]);
+    const stop=walker.road.verge===8&&avenueLabel(walker.x,walker.z);
+    if(stop)name=t(stop[1],stop[0]);
+    else if(area)name=title?t(title[1],title[0]):t(area[1],area[0]);
     else if(garden&&title)name=t(title[1].replace(' Road gate',' gate'),title[0]);
     else if(garden==='绿怡南路')name=t('Palm walk','棕榈步道');
     else if(villa||garden)name=t(districtName(villa||garden)+' · Garden walk',(villa||garden)+' · 花园步道');

@@ -15,10 +15,21 @@ export function luyiStripe(r,d){
   return 0;
 }
 
+export const stripeSites=[[8,144.5],[580,36.85],[580,103.15],
+    [580,254.56],[580,329.58],[580,502.14],[580,613.79]];
 export function luyiCrossings(roads,crossings){
-  for(const [i,d] of [[8,144.5],[580,36.85],[580,103.15],
-    [580,254.56],[580,329.58],[580,502.14],[580,613.79]]){
+  for(const [i,d] of stripeSites){
     const r=roads[i],marks=crossings.get(r);
     if(marks&&luyiStripe(r,d))crossings.set(r,[...marks,d].sort((a,b)=>a-b));
   }
+}
+
+// Rolled shelters, from north to south. The footway passes behind the seats.
+export const avenueStops=[
+  [-123.69,-458.62,['十五街北候车亭','15th St north stop']],
+  [-122.34,-100.25,['七街候车亭','7th St bus stop']]
+];
+export function avenueLabel(x,z){
+  if(x< -125||x> -120)return;
+  for(const [u,v,title] of avenueStops)if(Math.abs(z-v)<2&&Math.abs(x-u)<1.8)return title;
 }

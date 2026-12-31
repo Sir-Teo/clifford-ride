@@ -74,10 +74,11 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
   for(const {road,p} of gates.values())paths.push({...shape(p,false,'pairs'),road});
   paths.sort((a,b)=>b.road.c-a.road.c||a.road.len-b.road.len);
   const blocks=footprints.map(p=>shape(p));
-  const detailInk={slide:'#6398bc',stair:'#dfaa57',lantern:'#c75136',sand:'#efdcb6',court:'#ebe2d5',deck:'#e8cfab',sail:'#fffdf3',fold:'#eae6d6',mast:'#a29475',gate:'#425956',
+  const detailInk={busRoof:'#648b83',slide:'#6398bc',stair:'#dfaa57',lantern:'#c75136',sand:'#efdcb6',court:'#ebe2d5',deck:'#e8cfab',sail:'#fffdf3',fold:'#eae6d6',mast:'#a29475',gate:'#425956',
     flowers:'#dc8a93',pool:'#93d4e1',roundel:'#f6ecd6',shelter:'#b7b79d',bench:'#b7b79d',pad:'#a5c3ae',tortoise:'#418e7b',rabbit:'#fffcef'};
   const plans=(D.sitePlans||[]).map(([kind,ring])=>{
-    const plan=shape(ring,true,kind);
+    const bars=kind==='zebra'||kind==='yellowBars';
+    const plan=shape(ring,!bars,bars?'pairs':kind);
     if(kind==='steps'){
       // Cache transverse lines at symbol scale, about one per metre.
       const [[x,z],[u,v],[U,V],[X,Z]]=ring;
@@ -94,6 +95,14 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     for(const plan of plans){
       const {kind,path}=plan;
       if(above!==plan.above||!visible(plan))continue;
+      if(kind==='zebra'||kind==='yellowBars'){
+        if(s>=2){
+          g.lineCap='butt';g.lineWidth=.45;
+          g.strokeStyle=kind==='zebra'?'#9eaaa3':'#d69c38';g.stroke(path);
+          g.lineCap='round';
+        }
+        continue;
+      }
       if(kind==='jambs'){
         if(s>=2){g.fillStyle='#817764';g.fill(path)}
         continue;
@@ -216,6 +225,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     }
     for(const edge of [true,false]){
       for(const {path,road:r} of active){
+        if(r.verge)continue;
         const trail=r.c>=9,major=r.c<=3;
         if(edge&&trail)continue;
         // At walking scale the courtyard paving already traces the
@@ -227,6 +237,14 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
         if(trail)g.setLineDash([3/s,4/s]);
         g.stroke(path);
         if(trail)g.setLineDash([]);
+      }
+    }
+    // At walking scale show the clear side of each row inside the lane.
+    // The seven transverse links have their own painted bars.
+    if(s>=1.6){
+      g.strokeStyle='#dbc9a8';
+      for(const {path,road:r} of active)if(r.verge&&r.p.length>2){
+        g.lineWidth=Math.max(1/s,r.w*.72);g.stroke(path);
       }
     }
     drawPlans(g,s,visible,true);
@@ -352,7 +370,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
       g.font='500 12px '+font;
       for(let i=active.length-1;i>=0;i--){
         const {road:r,name}=active[i];
-        if(!r.n||used.has(r.n)||r.c>=7&&s<1.25||r.c>=5&&s<.45)continue;
+        if(r.verge||!r.n||used.has(r.n)||r.c>=7&&s<1.25||r.c>=5&&s<.45)continue;
         const word=lang==='zh'?r.n:name,dw=width(word)/2+5;
         if(r.len*s<dw*2)continue;
         // A narrow viewport can sit between all five fixed anchors.

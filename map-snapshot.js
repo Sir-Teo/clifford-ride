@@ -24,6 +24,7 @@ export function restoreMap({D,roads,walks=[],footprints,layout,terrain,box,cause
   // Keep the exact road vertices. Distances are cheap to reconstruct locally.
   const mapRoads=roads.concat(walks);
   for(const r of mapRoads){
+    if(r.verge)r.n=roads[r.verge].n;
     const p=r.p,L=r.L=[0];
     for(let i=1;i<p.length;i++)
       L.push(L[i-1]+Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]));

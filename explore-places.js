@@ -1,3 +1,4 @@
+import {avenueStops} from './luyi-crossings.js';
 import {labelSections} from './villa-streets.js';
 import {campusStops} from './campus-grounds.js';
 import {schoolDirectory} from './school-directory.js';
@@ -125,7 +126,7 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
   entries.slice(0,original).forEach(addStreet);
   // Several oval signs carry the same number on the two sides of
   // Spring Garden. Keep each approach searchable at its own position.
-  const walks=mapRoads.filter(r=>r.foot&&r.n);
+  const walks=mapRoads.filter(r=>r.foot&&r.n&&!r.verge);
   for(const r of walks){
     const [x,z]=at(r,r.len/2),en=streetName(r.n);
     const pair=r.qingyi?street.get(r.n):walks.find(t=>t!==r&&t.n===r.n);
@@ -289,6 +290,13 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
     const area=walkArea(r);
     add({zh:area[0]+' · '+zh,en:area[1]+' · '+en,x,z,type:'street',r,caption:{zh,en},
       alias:r.luyi||r.cuiyi<100?'绿怡'+zh:undefined});
+  }
+  const avenue=mapRoads.find(r=>r.verge===8&&r.p.length>2);
+  if(avenue)for(const [,z,[zh,en]] of avenueStops){
+    const i=avenue.p.findIndex(p=>p[1]<=z);
+    if(i<=0)continue;
+    const [a,b]=avenue.p[i-1],[u,v]=avenue.p[i],x=a+(z-b)*(u-a)/(v-b);
+    add({zh,en,x,z,type:'street',r:avenue,alias:'祈福大道 绿怡'+zh});
   }
   const rank=p=>p.type==='ground'?4:p.type==='room'?3:p.type==='view'?2:p.type==='photo'?1:0;
   const labels=all.filter(p=>p.pr!=null).sort((a,b)=>a.pr-b.pr);
