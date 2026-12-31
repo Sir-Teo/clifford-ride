@@ -53,6 +53,8 @@ for(const compact of [true,false])test('International classrooms share one conti
         assert.ok(wing.pass(X,Z,h+1.74),['camera',X,Z,h].join(' '));
       }
     };
+    wing.update(entranceX,entranceZ+47,0,0);
+    assert.deepEqual(scene.children.map(g=>g.name),['International · 国际楼']);
     wing.update(304.5,-323.5,0,0);
     assert.equal(scene.children.length,8);
     const [hall,...initial]=scene.children;
@@ -253,6 +255,10 @@ for(const compact of [true,false])test('all four flights, classroom aisles and r
         cam.position.set(body.x,body.y+1.6,s.z);
         cam.lookAt(body.x+7*Math.sin(s.h),body.y+1.4,s.z-7*Math.cos(s.h));
         assert.ok(wing.enclosed(cam));
+        if(s.id==='201'){
+          const resident=scene.children.filter(g=>/^\d/.test(g.name));
+          assert.deepEqual(resident.map(g=>g.name.split(' ')[0]).sort(),['201','204','210']);
+        }
         const rooms=scene.children.filter(g=>g.visible&&/^\d/.test(g.name));
         assert.equal(rooms.length,1);
         const active=rooms[0];
@@ -271,7 +277,10 @@ for(const compact of [true,false])test('all four flights, classroom aisles and r
     assert.equal(wing.pass(a+1.1,railZ,null,body.y),false,'top guard');
     move(a,hallZ);
     for(let i=floors.length-2;i>=0;i--){
-      move(b,hallZ);move(b,railZ);move(a,railZ);move(a,hallZ);
+      move(b,hallZ);
+      for(const d of floors[i])assert.ok(scene.children.some(g=>g.name.startsWith(d.no+' ')),
+        'rebuild before descending to '+d.no);
+      move(b,railZ);move(a,railZ);move(a,hallZ);
       assert.equal(wing.storey(body),i);
     }
     move(entranceX,hallZ);move(entranceX,entranceZ);

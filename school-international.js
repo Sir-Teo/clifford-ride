@@ -93,13 +93,17 @@ export function internationalWalk(S,ground,compact,base){
     for(const [i,level] of levels.entries())for(const [j,p] of level.entries()){
       const diff=i-current;
       let near=false;
-      if(i===0&&(!j||!current))near=dist<63-6*j;
+      if(i===0&&(!j||!current))near=dist<(j?44-3*j:63);
       else if(!diff)near=true;
       else if(diff===1)near=j?approach<18-3*j:dist<33;
       else if(diff===-1)near=!j||descent<18-2*j;
       if(!p.room&&near)mount(p,i);
       if(!p.room)continue;
-      if(p!==hall&&Math.abs(diff)>1)release(p);
+      // Only the stair opening exposes classrooms on a different floor.
+      // Leave a buffer beyond both prefetch zones for brief reversals.
+      const farFromSteps=diff===1&&approach>23||diff===-1&&descent>23;
+      const unusedClass=p.lesson&&(farFromSteps||i===0&&dist>55);
+      if(p!==hall&&(Math.abs(diff)>1||unusedClass))release(p);
       else p.room.setSky(time,rain);
     }
     // The upper atrium cameras are four storeys above the walker.
