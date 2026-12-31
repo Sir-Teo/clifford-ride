@@ -152,15 +152,17 @@ function ranges(W,block,shadow,r){
     // extension is only just above the camera in the lateral sweep.
     for(const [base,n,tiers,col] of [[.12,2,6,grey],[1.95,1,4,green]]){
       const tall=n===2,depth=n*.9,z=base+depth/2,h=.124+tiers*.336;
-      block(x,.004,z,.52,.103,depth,line);
+      // Each run terminates inside the two solid end plates.
+      const run=(y,w,t,c)=>W.box('plain',x,y,z,w,t,depth,c,0,0,0,true);
+      run(.004,.52,.103,line);
       const open=!tall&&i===3;
-      block(x,.08,z,.019,h-.113-(open?.336:0),depth,line);
+      run(.08,.019,h-.113-(open?.336:0),line);
       for(let b=0;b<=n;b++){
         const Z=base+b*.9;
         block(x,0,Z,.574,h,.034,col);
         if(b===n)for(const s of sides)block(x+s*.216,.014,Z+.019,.021,h-.033,.011,col);
       }
-      for(let j=0;j<=tiers;j++)block(x,.093+j*.336,z,.567,.031,depth,col);
+      for(let j=0;j<=tiers;j++)run(.093+j*.336,.567,.031,col);
       block(x,h,z,.604,.022,depth+.064,col);
       for(const s of sides)for(let b=0;b<n;b++)for(let j=0;j<tiers;j++){
         const y=.124+j*.336,Z=base+b*.9+.034;
@@ -291,7 +293,9 @@ function reading(W,block,shadow,r){
   }
   for(let i=0;i<6;i++){
     const x=pitch*(i-2.5);
-    label(x+.3,1.404,2.139,pi/2,i);label(x-.3,1.404,2.139,-pi/2,i+1);
+    label(x+.305,1.4,2.139,pi/2,i);label(x-.305,1.4,2.139,-pi/2,i+1);
+    // 03:25.29–37. A second card hangs below the first row of spines.
+    if(i===1)label(x-.287,1.042,2.139,-pi/2,i+1);
   }
   // Powder-coated uprights, open top bays and white classification cards.
   for(let i=0;i<4;i++){

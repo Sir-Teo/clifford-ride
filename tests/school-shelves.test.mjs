@@ -27,7 +27,7 @@ for(const compact of [true,false])test('International library sweep, book detail
     // The wide reading-area headers and the small aisle cards share a
     // single sheet. Check the surface visible from the carpet.
     const cards=meshes.find(m=>m.material.map?.image.width===512&&m.material.map.image.height===96);
-    assert.equal(cards.geometry.index.count,16*6);
+    assert.equal(cards.geometry.index.count,17*6);
     for(let i=0;i<4;i++){
       const x=-3.08+i*1.97;
       const aim=dx=>new Raycaster(new Vector3(x+dx,2.01,6.5),new Vector3(0,0,1))
@@ -42,8 +42,16 @@ for(const compact of [true,false])test('International library sweep, book detail
         assert.ok(frame.distance>label.distance&&frame.distance-label.distance<.01);
       }
     }
+    // At the red landscape end, a second card hangs below the books.
+    // The upper strip must clear even the projecting edge of the cap.
+    for(const y of [1.484,1.112]){
+      const hit=new Raycaster(new Vector3(-3.92,y,2.139),new Vector3(1,0,0))
+        .intersectObjects(meshes,false)[0];
+      assert.equal(hit.object,cards);
+      assert.equal(Math.floor(hit.uv.x*4),2);
+    }
     assert.equal(meshes.length,9);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<=35700);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<=35310);
     // The punched blue bookend in views 1 and 2 has an opening through
     // to the pink book's jacket, above the projecting foot.
     const stop=(x,y)=>new Raycaster(new Vector3(x,y,2.72),new Vector3(0,0,-1))
