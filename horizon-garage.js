@@ -34,25 +34,29 @@ export function garageShell(W,{C,S,yaw,p,w,L,rail,height},exit){
 
   for(const k of [-1,1]){
     const u=k*w,outer=k*(w+.342),n=[-k*C,0,k*S],back=[k*C,0,-k*S];
-    const y=d=>top+(floor(u,0)+.605-top)*(1-d/L);
-    const foot=d=>Math.min(floor(u,d),ground(...p(outer,d)))-.28;
+    const sill=floor(u,0),y=d=>top+(sill+.605-top)*(1-d/L);
+    const foot=(d,h)=>Math.min(h,ground(...p(outer,d)))-.28;
     const A=(d,h)=>pt(u,d,h),B=(d,h)=>pt(outer,d,h);
     walls.push([...p(k*rail,0),...p(k*rail,L+.176)]);
+    // Adjacent panels share their terrain and ramp samples.
+    let h=sill,base=foot(0,h);
+    const first=base;
     for(let i=0;i<24;i++){
-      const d=i*.9,D=d+.9,a=y(d),b=y(D),h=floor(u,d),H=floor(u,D);
+      const d=i*.9,D=(i+1)*.9,a=y(d),b=y(D),H=floor(u,D),next=foot(D,H);
       const face=(base,end,A0,B0,c)=>panel([A(d,base),A(D,end),A(D,B0),A(d,A0)],n,c,k<0);
-      face(foot(d),foot(D),h+.102,H+.102,stain);
+      face(base,next,h+.102,H+.102,stain);
       face(h+.102,H+.102,a,b,i%5?plaster:[.682,.677,.638]);
       face(a,b,a+.088,b+.088,concrete);
-      panel([B(d,foot(d)),B(D,foot(D)),B(D,b+.088),B(d,a+.088)],back,plaster,k>0);
+      panel([B(d,base),B(D,next),B(D,b+.088),B(d,a+.088)],back,plaster,k>0);
       panel([A(d,a+.088),A(D,b+.088),B(D,b+.088),B(d,a+.088)],up,concrete,k<0);
       if(i%4===1){
         const span=Math.min(a-h-.16,.224+.47*Math.abs(Math.sin(i*7))),v=u-k*.013;
         const r=(s,t)=>pt(v,s,t);
         panel([r(d,h),r(d+.098,h),r(d+.067,h+span),r(d+.021,h+.78*span)],n,[.313,.325,.26],k<0);
       }
+      h=H;base=next;
     }
-    panel([A(0,foot(0)),A(0,y(0)+.088),B(0,y(0)+.088),B(0,foot(0))],front,plaster,k<0);
+    panel([A(0,first),A(0,y(0)+.088),B(0,y(0)+.088),B(0,first)],front,plaster,k<0);
     // Angled white rails and horizontal wires over the deeper half.
     const v=u+k*.162;
     for(let j=0;j<=11;j++){
@@ -89,28 +93,39 @@ export function garageShell(W,{C,S,yaw,p,w,L,rail,height},exit){
 export function westGarage(W,items){
   const {ground,walls}=W;
   const {drivePoint:p,driveHeight:height,half:w,L}=west;
-  const {piece,deck,pt,front,floor,top,bottom,panel,line,lane}=garageShell(W,{...west,p,height,w},false);
+  const {piece,deck,pt,front,floor,top,bottom,panel,lane}=garageShell(W,{...west,p,height,w},false);
   // Form the widened apron with two wings. The metal drain is in
   // front of both wall ends. The street itself keeps the old grade.
   for(let i=0;i<6;i++)for(let j=0;j<8;j++){
     const a=-4.74+1.185*j;
     deck(a,a+1.185,-3.46*(6-i)/6,-3.46*(5-i)/6,0,[.568,.545,.496],lane);
   }
-  deck(-w,w,-.48,-.016,.007,[.154,.162,.159]);
-  for(let i=-32;i<=32;i++)deck(i*.094-.017,i*.094+.017,-.464,-.027,.012,[.393,.386,.368]);
-  for(let j=0;j<16;j++){
-    const point=(r,i)=>{const a=Math.PI*i/8,u=-1.446+r*Math.cos(a),d=1.716+r*Math.sin(a);
-      return pt(u,d,floor(u,d)+.014)};
-    panel([point(.034,j),point(.034,j+1),point(.335,j+1),point(.335,j)],up,[.162,.151,.127]);
-    panel([point(.337,j),point(.337,j+1),point(.383,j+1),point(.383,j)],up,concrete);
-  }
-  // The six circles and dark centre plate are visible on the lintel.
-  // Leave their small lettering and speed limits unspecified.
+  // Dark slots between the two metal edges. The crossfall at this
+  // entrance follows the local street grade, including the centre.
+  deck(-w,w,-.48,-.016,.007,[.24,.23,.219]);
+  for(let i=-32;i<=32;i++)deck(i*.094-.021,i*.094+.021,-.422,-.074,.014,[.042,.041,.039]);
+
+  // Pair adjacent fan triangles. Every disc includes its centre.
+  const disc=(at,n,col,normal=front)=>{
+    const centre=at(0,0),ring=Array.from({length:n},(_,i)=>{
+      const a=i*2*Math.PI/n;
+      return at(Math.cos(a),Math.sin(a));
+    });
+    for(let j=0;j<n;j+=2)panel([centre,ring[(j+2)%n],ring[j+1],ring[j]],normal,col);
+  };
+  const lid=(u,d,h)=>pt(u,d,floor(u,d)+h);
+  const cover=(r,h)=>(a,b)=>lid(-1.446+r*a,1.716+r*b,h);
+  disc(cover(.383,.014),16,concrete,up);
+  disc(cover(.335,.022),16,[.104,.096,.079],up);
+  for(const u of [-1.64,-1.252])deck(u-.037,u+.037,1.701,1.731,.029,[.033,.029,.025]);
+
+  // Six circular faces and the centre plate. Leave unreadable symbols
+  // and limits unspecified. The blue face is solid in the front view.
   for(let i=0;i<6;i++){
     const x=i<3?-1.646+i*.511:.624+(i-3)*.511;
-    const ring=(j,r)=>pt(x+r*Math.cos(j*Math.PI/8),L-.024,bottom+2.99+r*Math.sin(j*Math.PI/8));
-    for(let j=0;j<16;j++)panel([ring(j,.172),ring(j+1,.172),ring(j+1,.232),ring(j,.232)],front,
-      i===5?navy:[.301,.039,.033]);
+    const ring=(r,d)=>(a,b)=>pt(x+r*a,L-d,bottom+2.99+r*b);
+    disc(ring(.232,.024),16,i===5?navy:[.301,.039,.033]);
+    if(i!==5)disc(ring(.174,.031),12,chalk);
   }
   piece(0,L-.021,bottom+2.755,.603,.038,.472,'#333841');
 
@@ -118,13 +133,22 @@ export function westGarage(W,items){
   const a=-3.693,d=-.36,y=ground(...p(a,d));
   piece(a,d,y-.163,.061,.069,2.489,'#d5d2cb','metal');
   walls.push([...p(a-.069,d),...p(a+.069,d)]);
-  piece(a,d,y+1.746,.528,.056,.648,'#174788','metal');
-  const ink=(u,h,width,height)=>piece(a+u,d-.037,y+h,width,.013,height,'#f4f3ed');
-  ink(.111,1.917,.051,.382);
-  for(const h of [2.061,2.249])ink(.036,h,.188,.046);
-  ink(-.067,2.081,.042,.159);
-  ink(-.013,1.845,.288,.037);
-  for(const k of [-1,1])line([a+.145,d-.041,y+1.862],[a+.042,d-.041,y+1.862+k*.093],.034,'#f4f3ed');
+  // Put the whole plate beyond the front of the post. The pole
+  // previously projected through the letter and the arrow.
+  piece(a,d-.065,y+1.746,.528,.056,.648,'#174788','metal');
+  const enamel=W.buf('metal',...p(a,d));
+  const white=q=>enamel.quad(...q,front,uv,chalk);
+  const mark=(u,h)=>pt(a+u,d-.099,y+h);
+  const ink=(l,r,b,t)=>white([mark(r,b),mark(l,b),mark(l,t),mark(r,t)]);
+  ink(.085,.137,1.81,2.317);
+  for(const h of [2.023,2.265])ink(-.018,.085,h,h+.052);
+  const loop=(j,r)=>mark(-.018-r*Math.cos(j),2.17+r*Math.sin(j));
+  for(let i=-3;i<3;i++){
+    const l=i*Math.PI/6,r=(i+1)*Math.PI/6;
+    white([loop(l,.095),loop(l,.147),loop(r,.147),loop(r,.095)]);
+  }
+  ink(-.156,.018,1.854,1.893);
+  white([mark(-.052,1.958),mark(.052,1.854),mark(-.006,1.854),mark(-.11,1.958)]);
   const plant=(u,d,k,s,c,y)=>{const [x,z]=p(u,d);items.push({x,z,k,s,c,y,azimuth:u+d})};
   // The clipped hedge follows the top edge rather than the lower DEM
   // samples beside it. Keep its cut face outside the sloping lane.
