@@ -51,5 +51,16 @@ export function poolside({buf,lin,walls},s){
       const x=a+.37+.4*i;
       plate(x,c+2.28,x+.12,c+3.94,h+.061,lin(i<3?'#9ccce5':'#619cd0'));
     }
+    // 03:18 in BV1bR4y1w7YC. The pale rail returns to the coping,
+    // then slopes into the water along the south side of the treads.
+    const rail=lin('#e6eced'),z=c+3.99;
+    const p=(x,y,k)=>[a+x,h+y+.021*k,z+.025*k];
+    const leg=(x,y,X,Y)=>{
+      const m=(y-Y)/(X-x),q=Math.hypot(m,1,.84);
+      b.quad(p(x,y,-1),p(x,y,1),p(X,Y,1),p(X,Y,-1),[m/q,1/q,-.84/q],uv,rail);
+    };
+    leg(.05,.033,.2,.76);
+    leg(.2,.76,.43,.76);
+    leg(.43,.76,2.87,.033);
   }
 }

@@ -24,9 +24,10 @@ test('south of 716 the rectangular pool leaves the north bank free and the next 
   assert.ok(!inside(217,1)&&inside(217,-4));
 });
 
-test('both shades clear the water, crowns and cross path, with only tread paint over water',()=>{
+test('both shades clear the water, crowns and cross path, with the step rail inside the basin',()=>{
   const mesh=new W.Buf(),walls=[];
   let treads=0;
+  const rail=[];
   for(const s of sites){
     const w=walls.length,v=mesh.nv;
     poolside({buf:m=>{assert.equal(m,'plain');return mesh},lin:W.lin,walls},s);
@@ -46,11 +47,27 @@ test('both shades clear the water, crowns and cross path, with only tread paint 
       const h=y-s.base-s.deck;
       assert.ok(x>s.back+4&&x<s.outer&&Math.abs(z-s.z)<s.pitch/2-.5&&h>-.001&&h<2.8);
       if(s.pool&&W.inside(s.pool.p,x,z)){
+        const [a,c]=s.pool.bounds;
+        if(z>c+3.95){
+          assert.ok(z<c+4.02&&x>a&&x<a+2.9);
+          rail.push([x-a,h]);
+          continue;
+        }
         assert.ok(h>.05&&h<.07);
         treads++;
       }
     }
   }
   assert.equal(treads,28);
+  assert.equal(rail.length,12);
+  // The deck end intersects both coping heights. The free end crosses
+  // the water plane beyond the last painted tread.
+  for(const [x,h] of rail){
+    if(x<.16)assert.ok(h<.058);
+    else if(x<.5)assert.ok(h>.73&&h<.79);
+    else assert.ok(x>2.8&&Math.abs(h-.033)<.022);
+  }
+  assert.ok(rail.some(([x,h])=>x>2.8&&h<.033));
+  assert.ok(rail.some(([x])=>x<.16));
   assert.ok(mesh.ni/3<200);
 });

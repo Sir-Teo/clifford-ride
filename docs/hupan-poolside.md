@@ -1,0 +1,7 @@
+# 湖畔豪庭 pool steps
+
+[Look towards the house from above the water](../index.html#survey/209/473/237/-17/48/3.4). This is the second garden south of [passage 716](hupan.md#three-gardens-south-of-path-716). In the 24 May 2022 Bilibili flight, [03:17.8](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=197.8) places the rectangular basin beside the two grey shade panels. Across [03:17.9](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=197.9), [03:18.1](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=198.1) and [03:18.4](https://www.bilibili.com/video/BV1bR4y1w7YC/?t=198.4), a pale line descends from a bend at the deck beside the left ends of the stripes.
+
+The model interprets this as a handrail beside submerged steps. The 76 cm rise, short return and point of entry into the water are estimates. Three narrow double-sided faces share the existing material. At grazing angles the rail can appear thinner than a round tube. The [fit checks](../tests/hupan-poolside.test.mjs) keep the rail inside the existing basin boundary, clear of the painted treads and seated in both versions of the coping.
+
+The rail adds six triangles, 12 vertices and 131 minified gzip bytes. The linked view held at 453 draw calls in desktop Chromium and 132 in compact WebKit. The 310.79 m public walk through 715 and 716 to the pavement opposite the pool and back passed on both profiles. The largest step was 2.38 cm. The private pool and garden walls retain their original collision boundaries.
