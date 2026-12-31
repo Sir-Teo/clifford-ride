@@ -2481,7 +2481,7 @@ $('gardenRide').onclick=()=>{
       stopHash==='#brickwalk'?'#brickride':stopHash==='#tortoise'?'#parkride':landmarkViews[stopHash]?.[2];
     // Keep the selected direction when stepping out of the 360° turn.
     const square=stopHash==='#plaza2019';
-    if(square)placePlayer({id:'plaza2019',x:304.5,z:-309,h:-plazaTurn(panSeconds)});
+    if(square)placePlayer({...campusStart(start),id:'plaza2019',h:-plazaTurn(panSeconds)});
     else if(start)placePlayer(rideStart(start)||campusStart(start));
     else land(sitePreset.x,sitePreset.z,-sitePreset.yaw);
     if(fly){

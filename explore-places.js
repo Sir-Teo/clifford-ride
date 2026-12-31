@@ -1,3 +1,4 @@
+import {groundRooms} from './international-ground.js';
 import {streetStops} from './campus-street.js';
 import {avenueStops} from './luyi-crossings.js';
 import {labelSections} from './villa-streets.js';
@@ -251,6 +252,10 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
   if(school)for(const {id,en,zh,x,z} of streetStops){
     const start='#xueyuan/'+id;
     add({type:'ground',x,z,en,zh,start,alias:start+' Xueyuan Road '+en+' College Road '+en+' 学院路'+zh});
+  }
+  if(school)for(const look of groundRooms){
+    const {en,zh,x,z,start}=look;
+    add({type:'ground',x,z,en,zh,start,look,alias:start+' Clifford School '+en+' 国际楼'+zh});
   }
   if(cuiyi)add({zh:'翠怡居',en:districtName('翠怡居'),x:cuiyi[0],z:cuiyi[1],alias:'祈福新邨翠怡居',type:'zone',pr:4});
   entries.slice(original).forEach(addStreet);

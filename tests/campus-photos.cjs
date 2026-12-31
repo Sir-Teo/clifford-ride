@@ -177,7 +177,7 @@ const apple=!!process.env.WEBKIT,shots=process.env.SHOTS;
     const {groundStart}=await import('../campus-grounds.js');
     const {landmarkViews}=await import('../photo-views.js');
     for(const id of ['pitch2019','north2019','skipping2019','twin2019','jump2019','sports2019',
-      'flag2018','plaza2018','palms2018','stool2018','upperschool','lowerschool']){
+      'rise2019','grad2019','flag2018','plaza2018','palms2018','stool2018','upperschool','lowerschool']){
       const hash='#'+id,start=landmarkViews[hash][2],b=groundStart(start);
       await p.click('#bMap');
       await draw('overhead-'+id);
@@ -188,7 +188,7 @@ const apple=!!process.env.WEBKIT,shots=process.env.SHOTS;
       const a=await draw('walk-'+id);
       assert.equal(new URL(p.url()).hash,start);
       assert.ok(Math.hypot(a.x-b.x,a.z-b.z)<.01,id);
-      if(id.endsWith('2019'))assert.ok(Math.abs(a.y-27.57)<.02,id);
+      if(b.z< -400)assert.ok(Math.abs(a.y-27.57)<.02,id);
       assert.ok(await p.evaluate(h=>Math.cos(ride.player.h-h)>.9999,b.h),id);
     }
     assert.deepEqual(errors,[]);

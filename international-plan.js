@@ -1,16 +1,11 @@
 // The south entrance follows the existing gable on 5774. Classroom labels
 // follow the CIS film and March 2026 programme. Order, spacing and wing assignment are inferred.
 import {courtDoor,courtSill} from './school-court-stair.js';
-import {frontX,frontZ,entranceX,entranceZ,campusPose} from './international-axis.js';
+import {frontX,frontZ,entranceX,entranceZ} from './international-axis.js';
+import {lessons,lessonStart,classX,hallEnd} from './international-ground.js';
 export {frontX,frontZ};
 export const landing=.09,lintel=2.23;
-export const hallEnd=[-14.55,27.83],classX=343.15,width=9.6,depth=9.75,doorZ=1.46;
-export const lessons=[
-  {id:'light',z:frontZ-24.32,no:104,grade:'4A',en:'Light',zh:'光与色彩'},
-  {id:'senses',z:frontZ-14.05,no:105,grade:'1',en:'Five senses',zh:'五感科学'},
-  {id:'boats',z:frontZ+10.27,depth:9.3,no:106,grade:'2',en:'Boat challenge',zh:'造船挑战'},
-  {id:'geometry',z:frontZ+19.94,depth:9.3,no:108,grade:'5B',en:'Geometry & model cars',zh:'几何与模型车'}
-];
+export {lessons,hallEnd,width,depth,classX,doorZ} from './international-ground.js';
 // Room activities follow the 2026 programme. Placement of the stairs
 // and the order along each gallery are inferred within the shell.
 export const upperLessons=[
@@ -31,14 +26,7 @@ export const floors=[lessons,upperLessons,[
   {id:'culture',z:frontZ+10.27,no:510,plate:'Mandarin',en:'Chinese culture',zh:'中国文化体验'}
 ]];
 export const lastFloor=floors.length-1;
-const frontViews=new Set([104,105,108,407,503]);
-export const showcaseStops=floors.flatMap((rooms,storey)=>rooms.map(d=>campusPose({
-  // Stand far enough into the central aisle for a full chase camera.
-  // Face the teaching wall for the lessons led from the front.
-  id:String(d.no),en:d.en,zh:d.zh,storey,x:classX+width/2,
-  z:d.z+(frontViews.has(d.no)?4.85:1.84),
-  h:frontViews.has(d.no)?0:Math.PI
-})));
+export const showcaseStops=floors.flatMap((rooms,i)=>rooms.map(r=>lessonStart(r,i)));
 export const steps={begin:17.4,end:24.6,edge:1.76,rise:3.6,count:22};
 export function stairRise(v){
   return steps.rise*Math.max(0,Math.min(1,(v-steps.begin)/(steps.end-steps.begin)));

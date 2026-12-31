@@ -50,7 +50,7 @@ test('choose a dry landing for the pool, an aisle for seats and a court start ab
 
 test('gatehouses, the upper walk and Gate 5 paving stay connected to their approaches',()=>{
   for(const [x,z,id] of [[252.5,-187,'northgate'],[252.5,-122,'southgate'],
-    [307.65,-185,'upper'],[334,-296,'high'],[286,-307,'high'],[295,-304,'high'],[246,-299,'wicket'],
+    [307.65,-185,'upper'],[334,-296,'high'],[286,-307,'high'],[295,-304,'graduation'],[306,-296,'ascent'],[304,-309,'square'],[246,-299,'wicket'],
     [253.2,-302.27,'gatefive'],[263.64,-315.93,'gatefive'],[258.48,-301.66,'gatefive'],
     [262.15,-301.8,'gatefive']])
     assert.equal(campusMapStart(x,z)?.id,id,[x,z].join());
@@ -175,4 +175,31 @@ test('garage photos land beside the matching ramp or ticket island on the west p
   assert.deepEqual(arms.map(p=>Math.round((p[0][1]+p[2][1])/2)),[-535,-436,-426]);
   const booth=gates.find(p=>p[0][0]===239.57);
   assert.deepEqual(booth[2],[240.95,-521.77]);
+});
+
+
+test('the Open Day gallery shares its four classroom aisles and doors with the street map',async()=>{
+  const {groundRooms}=await import('../international-ground.js');
+  const {showcaseStops}=await import('../international-plan.js');
+  const {mapBike}=await import('../map-bike.js');
+  const {roadIndex}=await import('../navigation.js');
+  const world=restoreMap(data),places=catalogue(world,data.pins);
+  const {nearRoad}=roadIndex(world.mapRoads);
+  assert.deepEqual(groundRooms.map(r=>r.id),['104','105','106','108']);
+  for(const room of groundRooms){
+    const {id,x,z,h,start,door,left,right}=room;
+    const source=showcaseStops.find(s=>s.id===id);
+    assert.deepEqual([x,z,h],[source.x,source.z,source.h]);
+    for(const u of [left+.1,right-.1])assert.equal(campusMapStart(u,-338),room);
+    for(const query of [start,'国际楼'+id,'Clifford School '+id]){
+      const item=places.search(query)[0];
+      assert.equal(item.start,start,query);
+      assert.equal(item.look,room);
+    }
+    const walker=mapBike(world,nearRoad,room);
+    assert.deepEqual([walker.x,walker.z,walker.h],[x,z,h]);
+    const path=data.walks.find(r=>r.campus===id);
+    assert.deepEqual(path.p,[[door,-329.26],[door,z],[x,z]]);
+  }
+  assert.equal(campusMapStart(304.5,-338).id,'international');
 });

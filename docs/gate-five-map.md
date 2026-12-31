@@ -7,3 +7,11 @@ The [open day programme](https://www.sohu.com/a/998368717_121293471) connects Ga
 The [map drawing](../gate-five-map.js) follows the reconstructed [gate](../gate-five.js), [east walk](../school-apron.js) and [plaza](../international-plaza.js). Their dimensions are estimates. The map simplifies the kerb, crossing stripes, tree crowns and step edges for readability. The paving outlines describe the game world and do not establish public access.
 
 The street map draws paving below roofs and the crossing over the road. The rotating minimap uses the same cached outlines and skips the fine pattern. The [browser check](../tests/gate-five-map.cjs) samples the walking line through the gate and past the hedges in both views.
+
+## Across the plaza and through the hall
+
+The [Gate 5 photograph credited to 祈福新闻中心](https://www.eol.cn/guangdong/gdjc/202402/W020240221648550764428.jpg) places the small gate beside the yellow markings. Follow the walk east to the [plaza](../index.html#campus/square). The 2019 film shows the two clipped trees flanking the entrance at [01:26–01:26.5](https://www.bilibili.com/video/BV1w4411K7jb/?t=86). Compare the rose checks and long drain at [01:59.5–02:02](https://www.bilibili.com/video/BV1w4411K7jb/?t=119) with the pots and doors at [03:35.48](https://www.bilibili.com/video/BV1w4411K7jb/?t=215). The walking map shows the ten crowns and the clear passage between the middle pair.
+
+The [ascent start](../index.html#campus/ascent) is on the south approach. The [graduation start](../index.html#campus/graduation) looks north from the western flare, two metres north of the reconstructed low camera at [03:23–03:23.6](https://www.bilibili.com/video/BV1w4411K7jb/?t=203). This keeps the walker on paving. The camera positions and the outline of the flare are estimates.
+
+At [walking scale](../index.html?quality=explore#explore/304.5/-333/7), take the central doors through to the [Open Day rooms](school-open-day.md). The east end of the hall leads down the short stair to the court sideline. The corridor bypasses the display in front of the lightwell. The [祈福新邨 programme photograph](https://q9.itc.cn/images01/20260319/5a3d7352a39243a6a24748c57dd9469d.jpeg) shows the guidance display. Neither this image nor the graduation film establishes the room order or the stair geometry. The map follows the game's estimated interior.

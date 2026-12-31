@@ -39,6 +39,9 @@ export const campusStops=[
   // The Open Day map labels this end of the complex 中学楼. See the
   // Upper Elementary gallery for the lettering at the opposite end.
   {id:'high',en:'Secondary plaza',zh:'中学楼 · 小广场',x:306.8,z:-310.4,h:south,rooms:['secondary','ca','lab','science','dining','computers']},
+  {id:'ascent',en:'South end of the plaza',zh:'小广场南端',x:304.5,z:-295,h:north,rooms:['secondary','ca']},
+  {id:'square',en:'Small Plaza',zh:'小广场中心',x:304.5,z:-309,h:north,rooms:['art','drama','music']},
+  {id:'graduation',en:'Graduation view',zh:'毕业季取景处',x:293.25,z:-303,h:1.5*Math.PI/180,rooms:['drama','maker']},
   {id:'international',en:'International Building',zh:'国际楼',x:304.5,z:-313.6,h:north,rooms:['drama','art','maker','well','shelves','lab','music']},
   {id:'sports',en:'Recreation Center',zh:'体艺综合楼',x:257.55,z:-373.95,h:east,rooms:['hall','arena','fitness','stage','dance','gym']},
   {id:'theatre',en:'Theatre forecourt',zh:'剧场前庭',x:355.8,z:-198.6,h:3.83,rooms:['theatre','stage','music']},

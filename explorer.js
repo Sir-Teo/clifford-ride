@@ -241,8 +241,8 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
       const pos=bike?(bike.dist>.01?bike:beforeWalk.start):start;
       const origin=bike?beforeWalk:{campus,selected};
       if(!bike||bike.dist<=.01){
-        if(origin.campus)return open3D('#campus/'+origin.campus.id);
-        if(groundStart(origin.selected?.start))return open3D(origin.selected.start);
+        if(origin.campus)return open3D(origin.campus.start||'#campus/'+origin.campus.id);
+        if(origin.selected?.type==='ground'||groundStart(origin.selected?.start))return open3D(origin.selected.start);
       }
       if(pos)open3D(viewHash('bike',pos.x,pos.z,pos.h));
     }else open3D(viewHash('air',view.x,view.z,innerHeight*.73/view.s));

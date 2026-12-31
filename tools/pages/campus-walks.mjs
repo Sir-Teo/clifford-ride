@@ -1,3 +1,4 @@
+import {groundRooms} from '../../international-ground.js';
 // School walk centre lines in estate metres. Reuse named outdoor landings
 // and the passages exercised by tests/campus-walk.cjs.
 import {rideStart} from '../../ride-starts.js';
@@ -24,8 +25,24 @@ export function campusWalks(){
   // 学院路, the pedestrian gate and the tiled approach to 小广场.
   link('wicket',street('gatecrossing'),eastZebra,[247.1,-298.8],[247.1,-303.23],'wicket',[258.13,-303.23],[258.13,-307.75]);
   link('gatefive',[239.8,-307.75],'gatefive',[258.13,-307.75],[281,-307.75]);
-  link('high',[281,-307.75],[304.5,-307.75],[306.8,-307.75],'high');
-  link('international',[304.5,-307.75],'international',[304.5,-326.5]);
+  // Keep the western shot on the flared paving and pass behind the pots.
+  link('graduation',[281,-307.75],[293.25,-307.75],'graduation',[304.5,-303]);
+  link('square',[293.25,-307.75],[304.5,-307.75],'square','international');
+  link('ascent',[304.5,-307.75],[304.5,-303],'ascent',[306.8,-295],[306.8,-285.25]);
+  link('high',[304.5,-307.75],[306.8,-307.75],'high');
+  link('high',[306.8,-307.75],[306.8,-295]);
+  link('international','international',[304.5,-319.2],[304.5,-323],[304.5,-326.5]);
+  link('international',[293.25,-307.75],[293.25,-319.2],[293.25,-323],[304.5,-323],
+    [318.48,-323],[334,-323],[334,-319.2],[334,-307.75],[334,-291]);
+  link('international',[306.8,-307.75],[318.48,-307.75],[334,-307.75]);
+  // Enter the ground-floor gallery, turn into the classroom aisles or
+  // descend the short stair to the east court. Leave the lightwell clear.
+  const hall=-329.26;
+  link('international',[304.5,-326.5],[304.5,hall]);
+  const doors=groundRooms.map(r=>[r.door,hall]);
+  link('international',doors[0],doors[1],[304.5,hall],doors[2],doors[3],[333.43,hall],
+    [333.43,-339.35],[336.96,-339.35]);
+  for(const r of groundRooms)link(r.id,[r.door,hall],[r.door,r.z],[r.x,r.z]);
   link('sports',[254.67,-307.75],[254.67,-373.95],'sports');
   link('coaches',[265,-307.75],[265,-282],'coaches',[262,-276],[262,-225.1]);
   link('west',[262,-225.1],'west',[265,-209.4],[265,-179.15],[270.3,-174.9],[275.4,-169.6]);

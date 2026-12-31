@@ -21,9 +21,9 @@ test('each film cut has an elapsed source time, fixed eye and nearby walking sta
     ['#palms2018',102,314,-160,'twinpalms'],
     ['#stool2018',106,297.3,-150.18,'stool'],
     ['#play2018',109,302.955,-164.03,'kick'],
-    ['#rise2019',86,304.5,-295,'international'],
-    ['#plaza2019',120,304.5,-309,'international'],
-    ['#grad2019',203,293.25,-301,'international'],
+    ['#rise2019',86,304.5,-295,'ascent'],
+    ['#plaza2019',120,304.5,-309,'square'],
+    ['#grad2019',203,293.25,-301,'graduation'],
     ['#sideline2019',235,395.82,-339.31,'sideline'],
     ['#north2019',42,276,-555,'northbend'],
     ['#pitch2019',70,260,-529,'startline'],
@@ -53,6 +53,9 @@ test('each film cut has an elapsed source time, fixed eye and nearby walking sta
       const {yaw}=landmarkLook(hash,()=>30);
       assert.ok(Math.hypot(x-stop.x,z-stop.z)<.8,hash);
       assert.ok(Math.cos(yaw+stop.h)>.99,hash);
+    }else if(['#rise2019','#grad2019','#plaza2019'].includes(hash)){
+      assert.ok(Math.hypot(x-stop.x,z-stop.z)<=2,hash);
+      assert.ok(Math.cos(landmarkLook(hash,()=>30).yaw+stop.h)>.9999,hash);
     }else if(hash.endsWith('2018')&&id!=='pool'){
       assert.ok(Math.hypot(x-stop.x,z-stop.z)<4,hash);
       assert.ok(Math.cos(landmarkLook(hash,()=>30).yaw+stop.h)>.97,hash);

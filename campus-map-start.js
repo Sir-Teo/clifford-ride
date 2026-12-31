@@ -2,6 +2,7 @@
 // or on the garage below the track. Coordinates follow the painted plans.
 import {campusStops,groundStart} from './campus-grounds.js';
 import {poolStop,theatreLeft,theatreRight,theatreBack,theatreFront} from './school-pool-stand.js';
+import {groundRooms} from './international-ground.js';
 import {sideline} from './school-sports-layout.js';
 
 export function campusMapStart(x,z){
@@ -35,12 +36,17 @@ export function campusMapStart(x,z){
   if(inside(338.75,sideline,400.76,-336.53)||inside(400.65,-338.54,402.97,-335.34))return at('sideline');
   if(inside(339.53,-388,395.69,sideline))return at('southcourts');
   if(inside(253,-397.4,334.6,-350.5))return at('sports');
+  if(z>=-341.25&&z<=-331.65){
+    for(const r of groundRooms)if(x>=r.left&&x<=r.right)return r;
+  }
   if(inside(274,-350.4,334.6,-327))return at('international');
   if(inside(338.5,-336,396.5,-279.5))return at(z< -326?'sideline':'high');
   if(inside(334.6,-390.15,339.53,-327))return at(z< -354?'sports':'sideline');
   if(inside(245.3,-302.5,248,-297))return at('wicket');
   // The apron trees and the south pier extend past the kerb.
   if(inside(245.3,-315,281,-302.5)||inside(252.75,-317.2,265,-300.4))return at('gatefive');
+  if(inside(290,-306.45,297,-302.5))return at('graduation');
+  if(inside(303.07,-301,310.43,-293))return at('ascent');
   if(inside(281,-327,338.5,-309))return at(z< -312?'international':'high');
   if(inside(281,-309,338.5,-306.45)||inside(331,-306.45,338.5,-289.5)||
     inside(303,-306.45,311,-284)||inside(285.4,-306.45,328.1,-293)&&

@@ -1,3 +1,4 @@
+import {groundRooms} from './international-ground.js';
 import {drawDormWalk} from './dorm-map.js';
 import {westYards} from './academy-west-plan.js';
 import {drawWestYards} from './academy-west-map.js';
@@ -7,6 +8,32 @@ import {sportsMap} from './school-sports-map.js';
 import {drawGateFive,drawCrossing} from './gate-five-map.js';
 import {at,pts} from './road-surface.js';
 import {streetName} from './explore-places.js';
+
+// A cutaway at walking scale. Room sides and door centres share the
+// ground-floor collision plan. The open lightwell separates 105 and 106.
+function drawGroundFloor(g,s){
+  g.save();
+  g.fillStyle='#eadfbd';
+  g.fillRect(277.16,-331.65,55.17,4.65);
+  g.fillRect(303.49,-327,2.02,2.18);
+  g.fillRect(332.33,-340.62,2.27,12.62);
+  g.fillRect(334.6,-340.5,3.25,2.3);
+  g.fillStyle='#ac8857';
+  for(let i=0;i<8;i++)g.fillRect(332.44,-337.47+i*.59,2.04,.13);
+  g.textAlign='center';g.textBaseline='middle';g.font='600 '+Math.min(3.6,12/s)+'px sans-serif';
+  for(const {left,right,door,id} of groundRooms){
+    g.fillStyle='#9bcbb9';g.fillRect(left,-341.25,right-left,9.6);
+    g.fillStyle='#415e56';g.fillRect(left,-331.99,right-left,.53);
+    g.fillStyle='#eadfbd';g.fillRect(door-.75,-336.65,1.5,5.25);
+    if(s>=4){g.fillStyle='#234e43';g.fillText(id,(left+right)/2,-339)}
+  }
+  g.fillStyle='#588e67';g.beginPath();
+  for(const side of [-1,1])for(const d of [4.04,6.85,9.71,12.58,15.46]){
+    const x=304.5+side*d,z=d===4.04?-325.18:-324.93;
+    g.moveTo(x+.42,z);g.arc(x,z,.42,0,2*Math.PI);
+  }
+  g.fill();g.restore();
+}
 
 const anchors=[.5,.25,.75,.1,.9];
 const symbols={
@@ -270,6 +297,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
         g.lineWidth=Math.max(1/s,r.w*.72);g.stroke(path);
       }
     }
+    if(gate&&places.school&&s>=2)drawGroundFloor(g,s);
     // One fine stroke keeps the court markings and paving visible.
     if(s>=1.6&&visible({l:231,r:423,t:-592,b:362})){
       g.strokeStyle='#9a754c88';g.lineWidth=Math.max(1/s,.2);g.stroke(campusWalk);

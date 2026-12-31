@@ -8,6 +8,10 @@ From the [International entrance](https://teozeng.dev/clifford-ride/#campus/inte
 
 Tap the minimap or press **E** and choose **Open Day** or **开放日** to start in any of the rooms. Each thumbnail comes from the 3D model. You can walk out through the open door and down the stairs to 学院路. The gold pointer on the minimap points towards the stairs. Look for the gold up arrow and green down arrow at the two ends. To see the displays from eye level, tap the camera or press **P**.
 
+On the [street map](../index.html?quality=explore#explore/304.5/-333/7), zoom in to see the four ground-floor rooms. Tap a room, or search for **国际楼105**, **Clifford School 105** or **#showcase/105**. Choose **2D walk** to follow the aisle into the corridor. Switch to **3D walk** before moving to keep the room bookmark, or after moving to keep your current position and heading. Use the 3D stairs for the upper floors.
+
+The [map checks](../tests/international-map.cjs) compare the starts on desktop and mobile. The [ground-floor plan](../international-ground.js) uses the game’s estimated room positions and the same doors as the 3D guide.
+
 | Floor | Rooms | References and modelling notes |
 | --- | --- | --- |
 | 1F | [104 · Light](https://teozeng.dev/clifford-ride/#showcase/104), [105 · Five senses](https://teozeng.dev/clifford-ride/#showcase/105), [106 · Boats](https://teozeng.dev/clifford-ride/#showcase/106), [108 · Model cars](https://teozeng.dev/clifford-ride/#showcase/108) | [Entrance and classes](school-film.md#walk-through-the-showcase-classrooms) |
