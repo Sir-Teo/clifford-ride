@@ -69,6 +69,13 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact';
       for(let i=0;i<6;i++)step(.05);
       const base=b.y;
       key.w=1;
+      // Leave the main aisle in 105 and follow the gap behind the desks.
+      to(290.45,-329.26);to(290.45,-336.45);to(294.05,-336.45);to(294.05,-332.4);
+      if(!trail.textContent.includes('Find the door'))throw Error(trail.textContent);
+      to(291.36,-332.37);to(291.36,-333.06);to(291.3,-333.06);to(291.3,-333.12);
+      to(290.45,-333.12);to(290.45,-332.4);
+      if(!trail.textContent.includes('Return to the gallery'))throw Error(trail.textContent);
+      to(290.45,-329.26);
       for(let floor=1;floor<=4;floor++){
         to(320.9,-329.26);to(320.9,-327.98);
         to(330.1,-327.98);to(330.1,-329.26);

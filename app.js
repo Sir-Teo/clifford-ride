@@ -3389,7 +3389,7 @@ function hud(){
   $('trail').hidden=!guide;
   if(guide&&$('trail').textContent!==guide.text)$('trail').textContent=guide.text;
   $('campusButton').hidden=!school&&!street&&!guide;
-  if(door?.wing.inside(player.x,player.z))galleryMap(mini,player,door.wing.storey(player),guide);
+  if(door?.wing.inside(player.x,player.z))galleryMap(mini,player,door.wing.storey(player),guide,door.wing);
   else streetMini(school,guide);
   mini.fillStyle='#ff6a3d';mini.strokeStyle='#fff';mini.lineWidth=3;mini.beginPath();mini.moveTo(132,134);mini.lineTo(144,164);mini.lineTo(132,157);mini.lineTo(120,164);mini.closePath();mini.fill();mini.stroke();
   const a=-player.h-Math.PI/2;mini.fillStyle='#fff';mini.font='600 22px Outfit,sans-serif';mini.textAlign='center';mini.textBaseline='middle';mini.fillText(lang==='zh'?'北':'N',132+Math.cos(a)*112,132+Math.sin(a)*112);

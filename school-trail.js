@@ -1,6 +1,6 @@
 // An optional walk in the model. Follow the same narrow openings used
 // by the walking tests. No steering or teleporting between waypoints.
-import {frontX,frontZ,classX,width,steps,floors,lastFloor,showcaseStops,doorZ,depth} from './international-plan.js';
+import {frontX,frontZ,classX,steps,floors,lastFloor,showcaseStops} from './international-plan.js';
 import {entranceX,entranceZ,toCampus,toGallery} from './international-axis.js';
 import {streetStops} from './campus-street.js';
 
@@ -45,11 +45,11 @@ export function trailGuide(target,body,wing,lang){
     line.push([p.x,p.z,en,cn]);
   };
   if(lesson){
-    // A wrong classroom is a cul-de-sac. Return via its open door.
-    const aisle=classX+width/2;
-    add(aisle,lesson.z-doorZ+(lesson.depth??depth)-.5);
-    add(aisle,lesson.z,'Find the door','走向教室门');
-    add(hall,lesson.z,'Return to the gallery','回到长廊');
+    const path=wing.exitLine(x,z,floor,lesson);
+    if(!path)return;
+    const [u,v]=path[1];
+    const instruction=path.length===2?(zh?'回到长廊':'Return to the gallery'):(zh?'走向教室门':'Find the door');
+    return {line:path,goal:false,text:cue(u,v,instruction)};
   }else if(climbing){
     add(rail,up?foot:top);
   }else if(!floor){
@@ -63,25 +63,23 @@ export function trailGuide(target,body,wing,lang){
     add(rail,up||goal?top:foot);
     add(hall,up||goal?top:foot,'Around the rail','绕过扶手');
   }
-  if(!lesson){
-    if(goal){
-      if(line.at(-1)[0]!==toCampus(hall,room.z).x)add(hall,room.z,'Along the gallery','沿长廊走');
-      add(toGallery(target.x,target.z).x,room.z,'Through the door','走进教室');
-    }else{
-      if(!climbing){
-        add(hall,up?foot:top,up?'Stairs up':'Stairs down',up?'前往上行楼梯':'前往下行楼梯');
-        add(rail,up?foot:top,'Around the rail','绕过扶手');
-      }
-      const next=floor+(up?2:1);
-      add(rail,up?top:foot,(up?'Up to ':'Down to ')+next+'F',(up?'上':'下')+'到'+next+'楼');
+  if(goal){
+    if(line.at(-1)[0]!==toCampus(hall,room.z).x)add(hall,room.z,'Along the gallery','沿长廊走');
+    add(toGallery(target.x,target.z).x,room.z,'Through the door','走进教室');
+  }else{
+    if(!climbing){
+      add(hall,up?foot:top,up?'Stairs up':'Stairs down',up?'前往上行楼梯':'前往下行楼梯');
+      add(rail,up?foot:top,'Around the rail','绕过扶手');
     }
+    const next=floor+(up?2:1);
+    add(rail,up?top:foot,(up?'Up to ':'Down to ')+next+'F',(up?'上':'下')+'到'+next+'楼');
   }
   // Project onto the polyline and trim everything behind the player.
   // On a landing the two lanes run only 1.28 m apart, so remove the
   // parallel stair segment from consideration until we reach its end.
   let best=Infinity,n=1,X,Z;
   for(let j=1;j<line.length;j++){
-    if(!climbing&&!goal&&!lesson&&j===line.length-1&&Math.abs(local.z-(up?foot:top))>1.1)continue;
+    if(!climbing&&!goal&&j===line.length-1&&Math.abs(local.z-(up?foot:top))>1.1)continue;
     const [a,b]=line[j-1],dx=line[j][0]-a,dz=line[j][1]-b;
     const t=Math.max(0,Math.min(1,((x-a)*dx+(z-b)*dz)/(dx*dx+dz*dz||1)));
     const u=a+t*dx,v=b+t*dz,d=Math.hypot(x-u,z-v);
@@ -92,10 +90,14 @@ export function trailGuide(target,body,wing,lang){
   if(n<line.length-1&&range(n)<.29)n++;
   const path=[[X,Z],...line.slice(n).map(([u,v])=>[u,v])];
   const back=best>(wing.inside(x,z)?3:6);
-  const [u,v]=back?path[0]:path[1],distance=Math.hypot(u-x,v-z);
-  const bearing=Math.atan2(u-x,z-v)-h;
-  const arrow=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(bearing*4/Math.PI)%8+8)%8];
+  const [u,v]=back?path[0]:path[1];
   const instruction=back?(zh?'回到路线':'Back to the route'):line[n][zh?3:2];
-  const metres=Math.max(1,Math.round(distance))+(zh?' 米':' m');
-  return {line:path,goal:goal&&!lesson,text:arrow+' '+target.id+' · '+instruction+' · '+metres};
+  return {line:path,goal,text:cue(u,v,instruction)};
+
+  function cue(u,v,instruction){
+    const bearing=Math.atan2(u-x,z-v)-h;
+    const arrow=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(bearing*4/Math.PI)%8+8)%8];
+    const metres=Math.max(1,Math.round(Math.hypot(u-x,v-z)))+(zh?' 米':' m');
+    return arrow+' '+target.id+' · '+instruction+' · '+metres;
+  }
 }

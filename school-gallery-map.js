@@ -7,8 +7,30 @@ import {drawTrail} from './school-trail-map.js';
 
 const floor='#eadfbd',wall='#344843',entry='#68ebc9',gold='#f9bc57';
 const scale=8.25;
-export function galleryMap(g,player,i,guide){
+// Shade the occupied rows only in the current classroom. Sample once
+// at minimap resolution and let the floor release the path with its mesh.
+function rows(mask,r){
+  if(mask.rows)return mask.rows;
+  const path=new Path2D(),left=r.z-doorZ;
+  for(let z=.6;z<(r.depth??depth)-.4;z+=.4){
+    let start;
+    for(let x=.6;x<width;x+=.4){
+      if(x<width-.4&&!mask.safe(x-width/2,z))start??=x;
+      else if(start){
+        path.rect(classX+start-.2,left+z-.2,x-start,.4);
+        start=undefined;
+      }
+    }
+  }
+  return mask.rows=path;
+}
+export function galleryMap(g,player,i,guide,wing){
   const {x,z}=toGallery(player.x,player.z),h=player.h+Math.PI/2,rooms=floors[i];
+  const lesson=x>classX-.15&&wing?.lessonAt(player.x,i);
+  if(lesson&&!guide){
+    const line=wing.exitLine(player.x,player.z,i,lesson);
+    if(line)guide={line};
+  }
   const finish=guide?.goal&&guide.line?.at(-1);
   const target=finish&&toGallery(...finish);
   g.save();
@@ -54,6 +76,12 @@ export function galleryMap(g,player,i,guide){
     rect(classX-.56,r.z-.77,1.28,1.54,entry);
     // Door threshold and a short path into the room.
     rect(classX+.337,r.z-.75,width*.52,1.5,floor);
+    if(r===lesson&&!guide?.goal){
+      const mask=wing.lessonFloor(i,r);
+      if(mask){g.fillStyle='#54897d';g.fill(rows(mask,r))}
+      // The HUD already names this room. Keep its exit line clear.
+      continue;
+    }
     // Leave a gap between all three digits and the gold end marker,
     // including when the route approaches the door from the south.
     const marked=target&&Math.abs(target.z-r.z)<.1;
@@ -78,7 +106,7 @@ export function galleryMap(g,player,i,guide){
   // bearing to the stairs from the library would cross Room 502.
   const passage=upper&&player.x<292.6&&player.z< -331.48;
   const dx=frontX+.98-x,dz=bottom+(upper?run+1:-1)-z;
-  if(!guide&&!passage&&Math.hypot(dx,dz)>13&&!(z>=bottom&&z<=bottom+run&&x<frontX+steps.edge)){
+  if(!guide&&!lesson&&!passage&&Math.hypot(dx,dz)>13&&!(z>=bottom&&z<=bottom+run&&x<frontX+steps.edge)){
     g.save();g.translate(x,z);g.rotate(Math.atan2(dx,-dz));
     g.translate(0,-Math.min(10.8,Math.hypot(dx,dz)));
     g.fillStyle=gold;g.strokeStyle=wall;g.lineWidth=.29;

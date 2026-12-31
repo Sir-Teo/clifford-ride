@@ -4,6 +4,7 @@ import {frontX,frontZ,classX,doorZ,depth,width,hallEnd,westEnd,floors,lastFloor,
 import {toCampus,toGallery,entranceX,entranceZ} from './international-axis.js';
 import {courtDoor,courtSill,courtVisible,passage,passageClear,passageFloor} from './school-court-stair.js';
 import {cisRooms} from './school-cis.js';
+import {lessonExit} from './school-lesson-exit.js';
 import {makeSchoolRoom} from './school-room.js';
 import {makeInternationalHall} from './school-international-hall.js';
 import {makeBridges} from './school-bridges.js';
@@ -246,6 +247,7 @@ export function internationalWalk(S,ground,compact,base){
   // the hall run in the same local axes used by the builders.
   const along=x=>frontZ+(x-entranceX);
   const into=z=>frontX+(entranceZ-z);
+  const lessonFloor=(i,d)=>levels[i].find(p=>p.lesson===d).room?.floors[0];
   return {
     inside:(x,z)=>inside(into(z),along(x)),
     update:(x,z,time,rain,eye,body,otherLamps)=>update(into(z),along(x),time,rain,eye,body,otherLamps),
@@ -254,6 +256,8 @@ export function internationalWalk(S,ground,compact,base){
     onSteps:(x,z)=>onSteps(into(z),along(x)),
     flightAt:(x,feet)=>flightAt(along(x),feet),
     lessonAt:(x,i)=>lessonAt(along(x),i),
+    lessonFloor,
+    exitLine:(x,z,i,d)=>lessonExit(lessonFloor(i,d),x,z,entranceX+(d.z-frontZ)),
     location:p=>cis.location(p,nearest(p.y)),
     arrival:cis.arrival,branches:cis.branches,lift:cis.lift,
     height,storey,above,enclosed,showRooms
