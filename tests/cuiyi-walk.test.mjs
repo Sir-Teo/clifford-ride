@@ -442,3 +442,32 @@ test('the Sixth Street door opens into the garden with a solid frame and a clear
     assert.ok(W.inside(estate,X,Z));
   }
 });
+
+test('the west pavilion trim turns all four corners above the open walk to the seat',()=>{
+  const s=site(),x=-98.9,z=-336.07,y=W.ground(x,z);
+  cuiyiWalk(s,false);
+  const near=(u,v)=>Math.abs(u-x)<2.5&&Math.abs(v-z)<2.5;
+  const around=mesh=>{
+    const quads=[];
+    for(let i=0;i<mesh.nv*3;i+=12){
+      const p=mesh.P;
+      if(near(p[i],p[i+2])&&p[i+1]>y+2.6)
+        quads.push([0,3,6,9].map(k=>Array.from(p.subarray(i+k,i+k+3))));
+    }
+    return quads;
+  };
+  const trim=around(s.mesh.plain),tiles=around(s.mesh.tile);
+  assert.equal(trim.length,8);
+  for(let i=0;i<8;i++){
+    const [a,b,c]=trim[i];
+    assert.deepEqual(b,trim[(i+2)%8][0]);
+    if(i%2===0)assert.deepEqual(c,trim[i+1][1]);
+    assert.ok(a[1]>=y+2.71&&c[1]<y+2.89);
+  }
+  const boxes=s.boxes.filter(([,u,,v])=>near(u,v));
+  assert.ok(boxes.length*12+(trim.length+tiles.length)*2<=468);
+  for(let v=-339.9;v<=-335.6;v+=.1){
+    for(const [u,V,w,d] of s.posts)
+      assert.ok(Math.abs(x-u)>w/2+.46||Math.abs(v-V)>d/2+.46);
+  }
+});

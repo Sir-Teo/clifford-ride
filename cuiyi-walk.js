@@ -158,7 +158,6 @@ function pavilion({ground,lin,box,buf,solid}){
     }
     for(const [a,b,w,d] of [[x,z+1.71*i,4.35,.18],[x+1.79*i,z,.18,4.21]]){
       box('plain',a,y+2.57,b,w,.19,d,timber);
-      box('plain',a,y+2.69,b,w+.08,.08,d+.08,'#ca9052');
     }
   }
   // Leave the front open towards the curve. A low timber seat closes
@@ -166,11 +165,16 @@ function pavilion({ground,lin,box,buf,solid}){
   for(const s of [-1,1])box('plain',x+s*1.43,y-.16,z+1.43,.14,.623,.37,posts);
   for(const t of [1.28,1.44,1.6])box('plain',x,y+.44,z+t,3.39,.075,.145,timber);
   solid(x,z+1.44,3.39,.46);
-  box('plain',x,y+2.74,z,4.88,.13,4.88,'#63422d');
-  const roof=buf('tile',x,z),cap=lin('#434c4d'),eave=lin('#333f43');
+  box('plain',x,y+2.715,z,4.88,.145,4.88,'#63422d');
+  const trim=buf('plain',x,z),roof=buf('tile',x,z),cap=lin('#344e5c'),eave=lin('#2a424d');
   for(let k=0;k<4;k++){
     const a=k*Math.PI/2,c=Math.cos(a),s=Math.sin(a);
     const p=(u,v,h)=>[x+c*u+s*v,y+h,z+c*v-s*u];
+    // The pale band follows the outside edge of the roof in both
+    // avenue views. The slab backs the two strips all the way round.
+    const r=2.446;
+    for(const [l,h,col] of [[2.715,2.774,'#dba363'],[2.774,2.856,timber]])
+      trim.quad(p(-r,r,l),p(r,r,l),p(r,r,h),p(-r,r,h),[s,0,c],uv,lin(col),undefined,[1,1,.58,.58]);
     for(let j=0;j<8;j++){
       const b=2.49-.3*j,t=b-.313,h=2.89+.118*j;
       roof.quad(p(-b,b,h),p(b,b,h),p(t,t,h+.146),p(-t,t,h+.146),
