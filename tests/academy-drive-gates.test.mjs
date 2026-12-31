@@ -20,6 +20,20 @@ function gap(x,z,[a,b,w,d,yaw=0]){
   return Math.hypot(Math.max(0,Math.abs(c*u-s*v)-w/2),Math.max(0,Math.abs(s*u+c*v)-d/2));
 }
 
+test('both tiled passages follow the ground creases including the north booth corner',()=>{
+  const X=[],Z=[];
+  for(const [a,b] of [[-184.49,-174.58],[-134.32,-124.51]]){
+    for(let i=0;i<144;i++)for(let j=0;a+j*.04<b;j++){
+      const x=249.33+i*.04,z=a+j*.04;
+      if(driveWalk(x,z)){X.push(x);Z.push(z)}
+    }
+  }
+  const Y=parkingHeights(X,Z,scene,{pave},ground);
+  for(let i=0;i<Y.length;i++)assert.ok(Math.abs(Y[i]-ground(X[i],Z[i])-lift)<.005,
+    'paving at '+[X[i],Z[i]]);
+  assert.ok(scene.children[0].geometry.index.count/3<=136);
+});
+
 test('both pairs of hinged leaves follow the kerbs without narrowing either turn',()=>{
   const leaves=solids.filter(([, ,w])=>w>2.8);
   assert.equal(leaves.length,4);

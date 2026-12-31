@@ -6,6 +6,12 @@ Baidu’s street views from 3 May 2017 show the vehicle gates closed. At the nor
 
 The [model](../academy-drive-gates.js) swings the leaves inward along the two different kerb angles. This keeps the whole 5.5 m drive and both booth passages open in the game. The south passage guides the less distinct north one. The 2.91 m leaves, pier dimensions, hinges, tile limits and small fittings are estimates. The plates carry no invented wording. Both profiles use the existing paving, white and metal materials. The [clearance checks](../tests/academy-drive-gates.test.mjs) follow the drive, walk both narrow passages and compare wheel contact with the rendered tiles.
 
+## Walking beside the booths
+
+The [south passage](../index.html#survey/249.74/-125.32/90/-29/65/1.44) follows the square paving visible beside the booth in the 2017 street photograph. In the model the north passage crosses changes in ground slope near the last gate wheel. The tile mesh now follows those changes, including the diagonal across the outer border. The slope comes from the game terrain. The photographs do not give surveyed levels.
+
+The [surface check](../tests/academy-drive-gates.test.mjs) compares rendered triangles with the walking height at 27,215 points spaced 4 cm apart. The largest sampled difference fell from 23.8 mm to 3.9 mm. The four strips use 136 triangles instead of 376 with no change to the walkway boundaries, textures or road.
+
 ## Looking up from the booth passage
 
 Compare the [left pier](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800011705030930535759B&from=PC) with the [opposite pier in the adjoining tile](https://mapsv0.bdimg.com/?qt=pdata&pos=3_9&z=5&sid=09004800011705030930535759B&from=PC). Both widen above the round fitting to support a thin projecting slab. The [lower view of the north booth](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030930535759B&from=PC) shows the plain shaft below the disc. The blue plate is visible at the south booth only.

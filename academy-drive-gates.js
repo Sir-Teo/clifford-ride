@@ -22,9 +22,14 @@ export function driveWalk(x,z){
 // A thin tile border against the kerb and the short square-tiled walk
 // past the booth. The southern apron already reaches the umbrella.
 function paving(W,arm,side,lift){
-  const a=start(arm,side),n=Math.ceil((stop-a)/.72),out=W.buf('pave',X,arm.z);
+  // Align the sections with the ground grid crease at x=254. The
+  // north booth also crosses z=-184. Its diagonal crease x+z=70
+  // meets the inner edge of the border near x=254.41 and the outside at 254.5.
+  const a=start(arm,side),north=arm.dir===-1&&side===-1;
+  const xs=north?[a,254,254.41,254.5,stop]:[a,254,stop],n=xs.length-1,out=W.buf('pave',X,arm.z);
   const point=(j,t,h=lift)=>{
-    const x=a+(stop-a)*j/n,z=kerb(arm,x,side)*(1-t)+outer(arm,side)*t;
+    const x=xs[j],z=t===.52&&north?-184:
+      kerb(arm,x,side)*(1-t)+outer(arm,side)*t;
     return [x,W.ground(x,z)+h,z];
   };
   const tile=(q,c,N=up)=>out.quad(...q,N,q.map(([u,y,v])=>[u*.59,(v-y)*.59]),W.lin(c));
