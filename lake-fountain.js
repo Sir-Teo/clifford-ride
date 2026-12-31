@@ -19,7 +19,12 @@ function basin({buf,mats,ground,lin,cyl,walls},level){
     [9.29,.026,0],[9.29,.149,2],[9.268,.174,4],[8.944,.174,3],
     [8.92,.152,4],[8.92,.044,2],[8.96,.044,5],[8.96,-.085,6]];
   const waterTint=[.71,.95,1.03,.96,.81,.51];
-  const radii=[.72,1.24,4.4,7.92,8.77,8.98];
+  const radii=[.89,1.24,4.4,7.92,8.77,8.98];
+  const start=pool.nv;
+  for(const [i,r] of radii.entries())for(let j=0;j<n;j++){
+    const [u,v]=at(tau*j/n,r),c=waterTint[i];
+    pool.v(u,h,v,0,1,0,u/2.94,v/2.94,c,c,c);
+  }
   for(let j=0;j<n;j++){
     const a=tau*j/n,b=tau*(j+1)/n,m=(a+b)/2;
     walls.push([...at(a,9.29),...at(b,9.29)]);
@@ -40,9 +45,8 @@ function basin({buf,mats,ground,lin,cyl,walls},level){
     joint(8.944,.176,9.268,.176,up);
     // Darker at the skirt of the centre fitting and inside the coping.
     for(let i=1;i<radii.length;i++){
-      const r=radii[i-1],R=radii[i],c=waterTint[i-1],C=waterTint[i];
-      const q=[ring(a,r,h),ring(b,r,h),ring(b,R,h),ring(a,R,h)];
-      pool.quad(...q,up,q.map(([u,,v])=>[u/2.94,v/2.94]),[1,1,1],undefined,[c,c,C,C]);
+      const k=start+(i-1)*n,l=k+j,r=k+(j+1)%n;
+      pool.tri(l,r,r+n,l,r+n,l+n);
     }
   }
   // A low dark fitting within the roughly two-metre central mark.
@@ -92,16 +96,21 @@ function court({buf,ground,lin,items}){
   const path=buf('pave',x,z);
   const colour=['#c1a887','#ecd6ad','#b59876','#c39478','#d7ac88','#ccb28c'].map(lin);
   const P=([u,v],lift)=>[u,ground(u,v)+lift,v];
-  const panel=(q,index,tone=1)=>{
-    path.quad(...q,up,q.map(([u,,v])=>[u*.79,v*.79]),colour[index],undefined,[tone,tone,tone,tone]);
+  const panel=(q,index,tone=1,inner=tone)=>{
+    path.quad(...q,up,q.map(([u,,v])=>[u*.79,v*.79]),colour[index],undefined,[inner,inner,tone,tone]);
   };
   const bands=[9.16,9.47,9.58,10.91,11.04,11.21];
+  // Fade the contact shadow from under the retaining wall across
+  // the first course. Adjacent sectors share the same ground samples.
+  const spoke=j=>bands.map(r=>P(at(tau*j/n,r),.065));
+  const first=spoke(0);
+  let left=first;
   for(let j=0;j<n;j++){
-    const a=tau*j/n,b=tau*(j+1)/n;
+    const right=j+1===n?first:spoke(j+1),tone=1-(j%5)*.015;
     for(let i=1;i<bands.length;i++){
-      const r=bands[i-1],R=bands[i];
-      panel([at(a,r),at(b,r),at(b,R),at(a,R)].map(p=>P(p,.065)),[0,2,1,0,2,5][i],1-(j%5)*.015);
+      panel([left[i-1],right[i-1],right[i],left[i]],[0,2,1,0,2,5][i],tone,i===1?tone*.36:tone);
     }
+    left=right;
   }
   function section(a,b,t){
     const u=a[0]+(b[0]-a[0])*t,v=a[1]+(b[1]-a[1])*t,w=a[2]+(b[2]-a[2])*t;
@@ -109,9 +118,11 @@ function court({buf,ground,lin,items}){
   }
   for(const stations of [entry,trail])for(let j=1;j<stations.length;j++){
     const a=stations[j-1],b=stations[j],count=Math.ceil(b[1]-a[1]);
+    let q=section(a,b,0);
     for(let i=0;i<count;i++){
-      const q=section(a,b,i/count),p=section(a,b,(i+1)/count);
+      const p=section(a,b,(i+1)/count);
       for(let k=0;k<3;k++)panel([q[k],p[k],p[k+1],q[k+1]],stations===entry?(k===1?5:2):(k===1?3:4),1-(i%3)*.023);
+      q=p;
     }
   }
   for(const d of [-1,1]){

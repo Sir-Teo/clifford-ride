@@ -23,3 +23,9 @@ The [second angle on the small board](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1
 [Look south at the notice](../index.html#survey/276.05/379.45/180/-2/58/1.56). On 2 May 2017 the [eastern camera](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021607032359B&from=PC) and [western camera](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800121705021607012199B&from=PC) both show a tall ring to the left of two groups of print. Short strokes stand in for the unreadable text. The support now meets the back of the plate, clearing the lower line that it previously covered. Its 55 mm setback is fitted to the model.
 
 The existing texture, panel count and collision line are unchanged. Before and after the change the linked view submitted 1,928,548 triangles in 432 calls in desktop Chromium and 485,699 in 179 calls in compact WebKit. The source module grew by 102 bytes gzipped.
+
+### Stone edge and tile rings
+
+[Look down at the south wall](../index.html#survey/268.5/408.56/0/-32/65/1.4). The two adjacent imagery tiles above show a warm strip around the pale water. The precise joint spacing, the shade under the wall and the darkening where the water meets the centre fitting are estimates. The first paving course carries the shadow in its vertex colours. It fades to the original paving colour at 9.47 m from the centre.
+
+The six water rings share 480 vertices during construction, down from 1,600. The inner ring ends just inside the fitting. The outer ring extends under the coping. Reusing the paving sections brings the [pool fixture](../tests/lake-fountain.test.mjs) from 2,220 terrain samples to 932. The minified module grew by 79 gzip bytes. Four matching views from the north entrance, southwest approach, south wall and overhead kept identical triangle and draw counts in each browser. The [88.67 m circuit](../tests/lake-pool-entry.cjs) had a maximum height change of 2.49 cm per tick on desktop Chromium and touch WebKit.

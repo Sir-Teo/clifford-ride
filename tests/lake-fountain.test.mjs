@@ -11,10 +11,11 @@ const radius=(x,z)=>Math.hypot(x-268.5,z-398.3);
 
 function draw(compact){
   const walls=[],fittings=[],items=[],batches={};
-  fountainCourt({...W,compact,items,walls,mats:{},cyl:(...a)=>fittings.push(a),
+  let samples=0;
+  fountainCourt({...W,ground:(x,z)=>{samples++;return W.ground(x,z)},compact,items,walls,mats:{},cyl:(...a)=>fittings.push(a),
     buf:name=>batches[name]??=new W.Buf()},level);
   const points=({P,nv})=>Array.from({length:nv},(_,i)=>[P[i*3],P[i*3+1],P[i*3+2]]);
-  return {walls,fittings,items,water:points(batches.northPool),paving:points(batches.pave),batches};
+  return {walls,fittings,items,samples,water:points(batches.northPool),paving:points(batches.pave),batches};
 }
 
 test('the north basin stays level above the entire slope, with a small low central fitting',()=>{
@@ -37,6 +38,44 @@ test('the north basin stays level above the entire slope, with a small low centr
       assert.ok(b.I.subarray(0,b.ni).every(i=>i<b.nv));
     }
     assert.ok(vertices<8500);
+  }
+});
+
+test('the pool rings close across the last sector and the paving darkens at the wall',()=>{
+  for(const compact of [true,false]){
+    const {water,batches:{northPool:b,pave},samples,fittings}=draw(compact);
+    assert.ok(samples<1000);
+    assert.equal(water.length,480);
+    const edges=new Map();
+    for(let i=0;i<b.ni;i+=3){
+      const tri=b.I.slice(i,i+3);
+      for(let j=0;j<3;j++){
+        const a=tri[j],c=tri[(j+1)%3];
+        assert.notEqual(a,c);
+        const key=Math.min(a,c)*water.length+Math.max(a,c);
+        edges.set(key,(edges.get(key)||0)+1);
+      }
+    }
+    const [, ,y,,r,h,,segments,top]=fittings[0];
+    const skirt=(r+(top-r)*(water[0][1]-y)/h)*Math.cos(Math.PI/segments);
+    let inner=0,outer=0;
+    for(const [key,count] of edges){
+      if(count===2)continue;
+      assert.equal(count,1);
+      const radii=[Math.floor(key/water.length),key%water.length].map(i=>radius(water[i][0],water[i][2]));
+      if(Math.max(...radii)<skirt)inner++;
+      else {assert.ok(Math.min(...radii)>8.96);outer++}
+    }
+    assert.equal(inner,80);
+    assert.equal(outer,80);
+    let shaded=0;
+    for(let i=0;i<pave.nv;i+=4){
+      const r=radius(pave.P[3*i],pave.P[3*i+2]);
+      if(Math.abs(r-9.16)>.001)continue;
+      assert.ok(pave.C[4*i]<pave.C[4*(i+3)]);
+      shaded++;
+    }
+    assert.equal(shaded,80);
   }
 });
 
