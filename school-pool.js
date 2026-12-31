@@ -271,14 +271,17 @@ function bleachers(W,y){
   const front=left-.11,paint='#428678';
   for(const [l,r] of banks){
     const count=Math.round((r-l)/1.12);
-    W.solid(front,(l+r)/2,.16,r-l);
+    // The Open Day and CIS views show a low continuous curb below
+    // the pale post bases. Keep its ends flush with the stair openings.
+    const mid=(l+r)/2;
+    W.solid(front,mid,.16,r-l);
+    box(front,-.094,mid,.16,.301,r-l,'#948c81');
     for(let j=0;j<=count;j++){
-      const z=l+(r-l)*j/count;
-      box(front,-.051,z,.083,1.21,.078,paint,'metal');
-      box(front,-.094,z,.166,.227,.168,'#a29a8a');
-      box(front,.133,z,.116,.038,.123,silk,'metal');
+      const z=l+.07+(r-l-.14)*j/count;
+      box(front,.207,z,.138,.145,.14,cream);
+      box(front,.35,z,.083,.809,.078,paint,'metal');
     }
-    for(const h of [.325,.523,.721,.918,1.12])box(front,h,(l+r)/2,.058,.056,r-l,paint,'metal');
+    for(const h of [.445,.614,.783,.952,1.12])box(front,h,mid,.058,.056,r-l-.14,paint,'metal');
   }
   for(const z of [north+.094,south-.094]){
     W.solid(380.5,z,11,.19);

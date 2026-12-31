@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {front,back,north,south,seatRows,seatRise,step,aisles,standLift,standCamera,standPitch} from '../school-pool-stand.js';
+import {front,back,north,south,seatRows,seatRise,step,aisles,banks,standLift,standCamera,standPitch} from '../school-pool-stand.js';
 import {makeSchoolPool} from '../school-pool.js';
 import {academyLift} from '../academy-site.js';
 import {campusStart,nearestStop} from '../campus-guide.js';
@@ -61,7 +61,21 @@ test('both pool stairs meet the deck, the half treads and the rear passage',()=>
     assert.ok(a[2]<b[2]&&b[1]<c[1]);
     assert.ok(shade[0]<shade[3]&&shade[1]<shade[2]);
   }
-  assert.ok(triangles<6400,triangles);
+  assert.ok(triangles<6000,triangles);
+});
+
+test('three continuous pool rail curbs follow the barriers without narrowing the stair openings',()=>{
+  const rail=boxes.filter(b=>b.x===front-.11);
+  const curbs=rail.filter(b=>b.y<0&&b.d>1);
+  assert.equal(curbs.length,banks.length);
+  for(const [i,[l,r]] of banks.entries()){
+    const curb=curbs[i];
+    near(curb.z-curb.d/2,l);near(curb.z+curb.d/2,r);
+    const feet=rail.filter(b=>b.z>l&&b.z<r&&b.h<.2&&b.d<.2);
+    assert.ok(feet.length>2);
+    for(const foot of feet)near(foot.y,curb.y+curb.h);
+  }
+  for(const b of rail)assert.ok(banks.some(([l,r])=>b.z-b.d/2>=l-.001&&b.z+b.d/2<=r+.001));
 });
 
 test('all 15 tiers are reachable from both stairs and guarded at the sides',()=>{
