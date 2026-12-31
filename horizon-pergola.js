@@ -24,17 +24,32 @@ function paving({buf,lin,walls,ground}){
     return p(q,deck(...q));
   };
   const bands=[.477,2.631,2.817,4.456,radius];
-  for(let i=0;i<count;i++){
-    for(let j=1;j<bands.length;j++){
-      const a=bands[j-1],b=bands[j];
-      const points=[ring(i,a),ring(i+1,a),ring(i+1,b),ring(i,b)];
-      const c=j===2?'#836451':j===4?'#a7866e':i%4===0?'#ceae94':'#c9a98f';
-      tile.quad(...points,up,points.map(([x,,z])=>[.72*x,.72*z]),lin(c));
+  const tones=['#987b66','#a99484','#c9b69d','#d2c2ad','#b6997f'].map(lin);
+  const rows=Array.from({length:count},(_,i)=>bands.map(r=>ring(i,r)));
+  // Share the two radial sides until the stone colour changes.
+  for(let j=1;j<bands.length;j++){
+    let prev=-1;
+    for(let i=0;i<count;i++){
+      const a=rows[i],b=rows[(i+1)%count];
+      const tone=j===2?0:j===4?1:i%4===0?3:2;
+      const pair=row=>{
+        for(const k of [j-1,j]){
+          const [x,y,z]=row[k];
+          tile.v(x,y,z,0,1,0,.72*x,.72*z,...tones[tone]);
+        }
+      };
+      if(prev!==tone)pair(a);
+      const v=tile.nv;
+      pair(b);
+      tile.tri(v-2,v,v+1,v-2,v+1,v-1);
+      prev=tone;
     }
-    if(!(i>=36&&i<40))edge(ring(i+1,radius),ring(i,radius));
   }
-  for(let i=0;i<count;i+=2)
-    batch.quad(ring(i+2,bands[0]),ring(i+1,bands[0]),ring(i,bands[0]),ring(i,0),up,uv,lin('#a77f62'));
+  const centre=ring(0,0);
+  for(let i=0;i<count;i++){
+    if(i<36||i>=40)edge(rows[(i+1)%count][4],rows[i][4]);
+    if(!(i%2))batch.quad(rows[(i+2)%count][0],rows[i+1][0],rows[i][0],centre,up,uv,tones[4]);
+  }
   // A short line of separate stepping stones disappears into the trees.
   for(const j of steps.keys()){
     const at=(u,d)=>{
@@ -49,7 +64,8 @@ function paving({buf,lin,walls,ground}){
   for(const [n,way] of [patioWay,towerWay].entries()){
     // Lower the two mouths at the road, meeting the brick pavement
     // exactly at the first section of each of the diverging paths.
-    const path=(i,t)=>wayPoint(way,i,t/slices,ground),last=way.length-1;
+    const grid=way.map((_,i)=>Array.from({length:slices+1},(_,t)=>wayPoint(way,i,t/slices,ground)));
+    const path=(i,t)=>grid[i][t],last=way.length-1;
     const mouth=mouthStops(walk.gaps[n]);
     const start=(i,t)=>{
       const [x,z]=verge(mouth[i],2.563+.815*t);
@@ -92,19 +108,29 @@ function paving({buf,lin,walls,ground}){
   }
 }
 
-function canopy({box,cyl,solid,beam,V,ground},plants){
+function canopy({box,cyl,solid,beam,V,ground,buf,lin,compact},plants){
   const tan='#c8ab82',warm='#ac8864',radius=4.093;
   const p=(j,r=radius)=>circle(-.633+j*.556,r);
   const y=14.349+3.219;
+  // One turned profile per capital. The lower and upper ends sit
+  // inside the shaft and the square block respectively.
+  const B=buf('plain',1466,353),sides=compact?6:12;
+  const rings=[[-.583,.145,base],[-.575,.224,stone],[-.496,.224,cap],
+    [-.393,.184,base],[-.31,.208,stone],[-.143,.236,stone],[-.116,.253,cap],[-.056,.253,cap]]
+    .map(([h,r,c])=>[h,r,lin(c)]);
   for(let i=0;i<=4;i++){
     const [x,z]=p(i),h=deck(x,z),ry=angle+.633-i*.556;
     box('plain',x,h-.096,z,.602,.547,.602,stone,ry);
     box('plain',x,h+.434,z,.699,.127,.699,base,ry);
     box('plain',x,h+.552,z,.714,.055,.714,cap,ry);
     cyl('plain',x,h+.591,z,.192,y-h-.65,tan,12,.171);
-    for(const [v,r,H,R] of [[.583,.225,.112,.225],[.482,.23,.147,.185],
-      [.354,.188,.05,.205],[.305,.208,.183,.238],[.13,.235,.08,.277]])
-      cyl('plain',x,y-v,z,r,H,stone,12,R);
+    const start=B.nv;
+    for(let j=0;j<sides;j++){
+      const a=j*2*Math.PI/sides,c=Math.cos(a),s=Math.sin(a);
+      for(const [h,r,tint] of rings)B.v(x+r*c,y+h,z+r*s,c,0,s,r*c,h,...tint);
+      const u=start+j*rings.length,v=start+(j+1)%sides*rings.length;
+      for(let k=1;k<rings.length;k++)B.tri(u+k-1,u+k,v+k,v+k,v+k-1,u+k-1);
+    }
     box('plain',x,y-.073,z,.513,.141,.513,cap,ry);
     solid(x,z,.645,.645,ry);
   }
@@ -112,6 +138,8 @@ function canopy({box,cyl,solid,beam,V,ground},plants){
     beam('plain',V(a[0],y+v,a[1]),V(b[0],y+v,b[1]),w,h,c);
   }
   for(let i=0;i<4;i++){
+    // The lower tie is visible against the white wall behind the circle.
+    rail(p(i),p(i+1),-.494,.158,.176,warm);
     for(const r of [3.102,4.998]){
       rail(p(i-.049,r),p(i+1.049,r),.236,.166,.224,warm);
       rail(p(i-.049,r),p(i+1.049,r),.333,.178,.038,cap);
@@ -121,8 +149,8 @@ function canopy({box,cyl,solid,beam,V,ground},plants){
   for(let i=0;i<=4;i++)rail(p(i,2.941),p(i,5.17),.071,.198,.198,base);
   // Vine cover remains patchy, leaving the front run of rafters clear.
   for(let i=0;i<13;i++)for(const r of [3.35,4.12,4.817]){
-    const [x,z]=p(i*.193+.079,r);
-    plants.push({x,z,k:2,c:[.413,.674,.235],s:.795,lift:y+.361-ground(x,z),
+    const [x,z]=p(i*.193+.079+.064*Math.sin(i*r),r+.13*Math.cos(i+r));
+    plants.push({x,z,k:2,c:[.413,.674,.235],s:.83+.17*Math.sin(i*2.35+r),lift:y+.253+.116*Math.sin(3*i+r)-ground(x,z),
       stretch:.885,azimuth:i*.72});
   }
 }
@@ -166,11 +194,26 @@ function clipped({ground,buf,walls},points,width=.636,height=.759){
   }
 }
 
-function hydrant({box,cyl,solid,ground}){
+function hydrant({buf,lin,cyl,solid,ground}){
   const [x,z]=plaza(-8.783,8.286),y=ground(x,z);
-  for(const [h,r,H] of [[-.07,.163,.137],[.061,.093,.597],[.635,.142,.119],[.754,.104,.126]])
-    cyl('metal',x,y+h,z,r,H,'#b83129',8);
-  box('metal',x,y+.463,z,.387,.139,.147,'#c84032',angle);
+  const B=buf('plain',x,z),red=lin('#b83129'),cap=lin('#8d2921');
+  cyl('metal',x,y-.07,z,.155,.14,'#9e3026',8,.128);
+  cyl('metal',x,y+.063,z,.093,.651,'#b83129',8);
+  cyl('metal',x,y+.684,z,.121,.102,'#c84032',8,.066);
+  cyl('metal',x,y+.78,z,.046,.057,'#493934',6);
+  // The transverse fitting has a dark cap on each side.
+  const c=Math.cos(angle),s=Math.sin(angle),start=B.nv;
+  for(let j=0;j<8;j++){
+    const a=Math.PI*j/4,u=Math.cos(a),v=Math.sin(a);
+    for(const side of [-1,1]){
+      const r=.195*side;
+      B.v(x+c*r+s*u*.079,y+.588+.079*v,z-s*r+c*u*.079,s*u,v,c*u,u,v,...red);
+      B.v(x+c*r+s*u*.079,y+.588+.079*v,z-s*r+c*u*.079,c*side,0,-s*side,u,v,...cap);
+    }
+    const k=start+4*j,l=start+4*((j+1)%8);
+    B.tri(k,k+2,l+2,k,l+2,l);
+    if(j&&j<7)B.tri(start+1,k+1,l+1,start+3,l+3,k+3);
+  }
   solid(x,z,.367,.279,angle);
 }
 

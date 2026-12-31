@@ -41,7 +41,9 @@ function mirror({ground,solid,cyl,lin,buf}){
   for(let i=0;i<=22;i++){
     const a=i*Math.PI/11,u=Math.cos(a),v=Math.sin(a);
     for(const [j,[r,d,col]] of ring.entries()){
-      const n=j<=2?Math.sqrt(1-3.9*r*r):j===5?0:j<5?1:-1,k=j<=2?1.97*r:j===5?1:0;
+      // The outer red lip turns from the front face onto the side.
+      const k=j<=2?1.97*r:j===4?Math.SQRT1_2:j===5?1:0;
+      const n=(j>5?-1:1)*Math.sqrt(1-k*k);
       const id=B.v(x+c*u*r+s*d,y+1.843+v*r,z-s*u*r+c*d,
         c*u*k+s*n,k*v,c*n-s*u*k,0,0,...lin(col));
       if(i&&j)B.tri(id-9,id-8,id,id-9,id,id-1);

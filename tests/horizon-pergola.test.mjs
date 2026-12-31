@@ -21,9 +21,10 @@ function inside(x,z){
   assert.ok(W.inside(zone,x,z)&&W.inside(estate,x,z),[x,z].join());
   assert.ok(towers.every(t=>!W.inside(t,x,z)),[x,z].join());
 }
-function build(){
+function build(compact=false){
   const columns=[],plants=[],walls=[],floors=[],seats=[];
   let triangles=0,rails=0,hedges=0;
+  const ties=[],batches={};
   function box(m,x,y,z,w,h,d,c,a=0){
     const point=(i,j)=>[x+i*w*Math.cos(a)/2+j*d*Math.sin(a)/2,z-i*w*Math.sin(a)/2+j*d*Math.cos(a)/2];
     const p=[point(-1,-1),point(-1,1),point(1,1),point(1,-1)];
@@ -49,27 +50,33 @@ function build(){
   function beam(m,a,b,w,h){
     inside(a.x,a.z);inside(b.x,b.z);
     if(w===.131&&h===.155)rails++;
+    if(w===.158&&h===.176)ties.push([a,b]);
     triangles+=12;
   }
-  const buf=m=>({
-    quad(a,b,c,d,n){
-      for(const [x,y,z] of [a,b,c,d]){
-        inside(x,z);
-        assert.ok(Number.isFinite(y));
-      }
-      for(const [q,r] of [[b,c],[c,d]])
-        assert.ok(V(...q).sub(V(...a)).cross(V(...r).sub(V(...a))).dot(V(...n))>1e-9);
-      if(m==='hedge')hedges++;
-      if(n[1]===1&&m!=='hedge')floors.push(...a,...b,...c,...a,...c,...d);
-      triangles+=2;
-    },
-    v(x,y,z){inside(x,z);return 0},tri(...a){triangles+=a.length/3}
-  });
-  pergolaGarden({...W,walls,box,cyl,solid,beam,buf,V},plants);
+  const buf=m=>batches[m]??=new W.Buf();
+  pergolaGarden({...W,compact,walls,box,cyl,solid,beam,buf,V},plants);
+  batches.metal.orient();
+  for(const [m,{nv,ni,P,I,N}] of Object.entries(batches)){
+    if(m==='hedge')hedges=ni/6;
+    triangles+=ni/3;
+    for(let i=0;i<nv;i++){
+      inside(P[3*i],P[3*i+2]);
+      assert.ok(Number.isFinite(P[3*i+1]));
+    }
+    for(let i=0;i<ni;i+=3){
+      const [a,b,c]=I.subarray(i,i+3);
+      assert.ok(a<nv&&b<nv&&c<nv);
+      const vec=k=>V(...P.subarray(k*3,k*3+3));
+      const normal=V(...N.subarray(a*4,a*4+3));
+      const A=vec(a),B=vec(b),C=vec(c);
+      assert.ok(B.clone().sub(A).cross(C.clone().sub(A)).dot(normal)>1e-9,m);
+      if(normal.y===127&&m!=='hedge'&&m!=='metal')floors.push(...A,...B,...C);
+    }
+  }
   const g=new T.BufferGeometry();
   g.setAttribute('position',new T.Float32BufferAttribute(floors,3));
   const mesh=new T.Mesh(g),ray=new T.Raycaster(V(0,55,0),V(0,-1,0));
-  return {columns,plants,walls,triangles,rails,seats,hedges,floor(x,z){
+  return {columns,plants,walls,triangles,rails,seats,hedges,ties,batches,floor(x,z){
     ray.ray.origin.set(x,55,z);
     return ray.intersectObject(mesh)[0]?.point.y;
   }};
@@ -135,4 +142,18 @@ test('the surface reaches the pergola and the dark side door with both approache
   assert.ok(Math.abs(site.floor(x,z)-14.349)<.001);
   const [X,Z]=towerWay[3][1];
   assert.ok(Math.abs(ground(X,Z)+parkLift(X,Z,ground)-15.359)<.001);
+});
+
+test('the lower timber connects all five columns and leaves the terrace open',()=>{
+  for(const {columns,ties,batches} of [site,build(true)]){
+    assert.equal(ties.length,4);
+    for(const [i,[a,b]] of ties.entries()){
+      for(const [p,[x,z]] of [[a,columns[i]],[b,columns[i+1]]]){
+        assert.ok(Math.hypot(p.x-x,p.z-z)<.001);
+        assert.ok(p.y-.088-deck(x,z)>2.2);
+      }
+    }
+    assert.equal(batches.pave.ni,64*4*6);
+    assert.ok(batches.pave.nv<=644);
+  }
 });
