@@ -258,10 +258,22 @@ function service(W){
       metal(x,.916,z+.002,1.171,.008,.011,ink);
     }
   }
+  // Thin bright rims on the top shelf in the facilities photograph.
+  // A shared fan hollows each dish without a second solid cap.
+  const dishes=buf('plain'),rim=lin(pearl),inside=lin('#d8d4c9');
   for(const [i,z] of [4.137,4.876,5.55,6.1,6.81].entries()){
     const u=x-.18+.061*Math.cos(i*5.1);
-    cyl('plain',u,top,z,.111,.027,pearl,18,.165,2);
-    cyl('plain',u,top+.027,z,.143,.002,'#dfdcd6',18,.141,2);
+    cyl('plain',u,top,z,.111,.027,pearl,18,.165,0);
+    const centre=dishes.v(u,top+.006,z,0,1,0,0,0,...inside);
+    for(let j=0;j<18;j++){
+      const a=j*pi/9,c=Math.cos(a),s=Math.sin(a);
+      for(const r of [.165,.143])dishes.v(u+r*c,top+.027,z+r*s,0,1,0,0,0,...rim);
+      dishes.v(u+.143*c,top+.027,z+.143*s,-.145*c,.989,-.145*s,0,0,...inside);
+    }
+    for(let j=0;j<18;j++){
+      const a=centre+1+j*3,b=centre+1+(j+1)%18*3;
+      dishes.tri(a,a+1,b,b,a+1,b+1,a+2,centre,b+2);
+    }
   }
 }
 

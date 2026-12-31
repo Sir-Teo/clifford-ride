@@ -44,6 +44,18 @@ for(const compact of [true,false])test('Cafeteria door, window aisle and serving
       assert.ok(height(.038,.021)>.97);
     }
     assert.ok(!floor.safe(-4.613,4.81)&&!floor.safe(-2.93,1.87));
+    // The serving dishes have a hollow centre and a level rim. Check
+    // the closing segment as well as the two sides facing the aisles.
+    for(const [i,z] of [4.137,4.876,5.55,6.1,6.81].entries()){
+      const x=-4.793+.061*Math.cos(i*5.1);
+      const top=(dx,dz)=>new Raycaster(new Vector3(x+dx,1.7,z+dz),new Vector3(0,-1,0),0,.3)
+        .intersectObjects(meshes,false)[0].point.y;
+      for(const s of [-1,1]){
+        assert.ok(Math.abs(top(.154*s,-.009)-1.474)<.0001);
+        assert.ok(Math.abs(top(.002*s,.001)-1.453)<.001);
+        assert.ok(Math.abs(top(.173*s,0)-1.447)<.0001);
+      }
+    }
     const p={x:-5.62,z:1};
     function walk(x,z){
       const n=Math.ceil(Math.hypot(x-p.x,z-p.z)/.108);
@@ -65,7 +77,7 @@ for(const compact of [true,false])test('Cafeteria door, window aisle and serving
       assert.ok(x<=-5.55&&Math.abs(z-1)<=.4);
     }
     assert.equal(meshes.length,8);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<14750);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<14650);
     const pixels=meshes.reduce((n,m)=>{
       const img=m.material.map?.image;
       return n+(img?img.width*img.height:0);
