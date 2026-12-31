@@ -1,6 +1,6 @@
 // East end of 倚湖湾, photographed from 倚湖路 and the 8/9 drive.
 import {frontage,bins} from './yihu-service.js';
-import {eastBrick,booth} from './yihu-junction.js';
+import {eastBrick} from './yihu-junction.js';
 import {yards,lots,eastEdge,sevenRoof} from './yihu-east-plan.js';
 import {crest,digit} from './yihu-one-garden.js';
 import {blooms} from './yihu-pair-garden.js';
@@ -128,6 +128,48 @@ function eastDoors(W,items){
     items.push({k:0,x,z,s:.562,crown:0,lift:.084});
 }
 
+// Booth 58 at the brick crossing. The street-facing sash slides to the
+// left, and the open door projects past the west corner at the back.
+function guardHouse({ground,buf,box,solid,walls}){
+  const x=505.671,z=924.796,y=ground(x,z),B=buf('plain',x,z),glass=buf('metal',x,z);
+  const cream='#e8e0ce',trim=[.983,.927,.847],red=[.386,.022,.012];
+  const part=(u,h,v,w,H,d,c=cream)=>box('plain',x+u,y+h,z+v,w,H,d,c);
+  solid(x,z,1.62,1.54);
+  part(0,-.24,0,1.71,.37,1.63,'#978e83');
+  part(0,.12,0,1.52,2.33,1.48);
+  for(const [a,b] of [[0,-1],[-1,0],[1,0],[0,1]]){
+    const front=b===-1,d=b?.749:.769,N=[a,0,b];
+    const p=(u,h,v)=>[x+b*u+a*v,y+h,z-a*u+b*v];
+    function face(u,h,w,H,v,col=trim,batch=B){
+      batch.quad(p(u,h,v),p(u+w,h,v),p(u+w,h+H,v),p(u,h+H,v),N,uv,col);
+    }
+    for(const u of [-.636,.584])face(u,.19,.052,1.977,d);
+    for(const h of [.19,.53,.868,2.117])face(-.584,h,1.168,.05,d);
+    for(const h of [.24,.58])face(-.582,h,1.164,.287,d,[.627,.574,.487]);
+    face(-.584,.918,1.168,1.199,d,[.037,.048,.047],glass);
+    face(-.532,.955,.491,1.122,d+.007,[.061,.106,.119],glass);
+    const u=front?-.363:-.024;
+    face(u,.94,.559,1.15,d+.014,[.649,.643,.611]);
+    face(u+.039,.99,.481,1.05,d+.02,[.082,.129,.138],glass);
+    if(front){
+      face(-.331,2.195,.311,.23,d,red);
+      for(let i=0;i<4;i++)face(-.305,2.226+i*.049,.248,.01,d+.005,[.734,.39,.327]);
+      for(const [i,n] of [5,8].entries())
+        digit(B,n,(s,t)=>p(.109+i*.158+s*.198,2.313+t*.191,d),red,N);
+    }
+    const q=(s,t)=>p(s*(.93-.264*t),2.525+.128*t,.93-.264*t);
+    B.quad(q(-1,0),q(1,0),q(1,1),q(-1,1),[a*.436,.9,b*.436],uv,trim);
+  }
+  part(0,2.45,0,1.86,.075,1.86);
+  part(0,2.65,0,1.337,.043,1.337);
+  part(0,2.692,-.284,.114,.163,.114,'#ad271c');
+  part(-1.102,.161,.695,.716,.907,.059);
+  for(const u of [-1.42,-.784])part(u,1.068,.695,.08,1.164,.059);
+  part(-1.102,2.232,.695,.716,.117,.059);
+  part(-1.371,.941,.695,.064,.063,.121,iron);
+  walls.push([x-.752,z+.695,x-1.46,z+.695]);
+}
+
 function alley(W,items){
   const {ground,box,cyl,solid,walls}=W;
   speedDisc(W,504.635,914.912);
@@ -138,39 +180,73 @@ function alley(W,items){
   for(const x of [493.54,496.14]){
     const z=875.866,y=ground(x,z);
     for(const s of [-1,1])box('metal',x+s*.811,y-.145,z,.072,2.11,.071,iron);
-    box('metal',x,y+.825,z,1.949,1.058,.105,'#154639');
-    box('plain',x,y+.917,z-.068,1.784,.876,.056,'#aebfbe');
-    for(let i=0;i<4;i++)box('plain',x-.64+.415*i,y+1.043,z-.114,.345,.585,.045,i===0?'#86aba8':'#e5dbbd');
-    box('metal',x,y+1.889,z,2.091,.127,.568,'#214635');
+    box('metal',x,y+.765,z,1.949,1.112,.105,iron);
+    box('metal',x,y+1.951,z,2.43,.088,.649,'#d9d6cc');
+    const paper=W.buf('metal',x,z);
+    function sheet(u,h,w,H,d,c){
+      const p=(a,b)=>[x-a,y+b,z-d];
+      paper.quad(p(u,h),p(u+w,h),p(u+w,h+H),p(u,h+H),[0,0,-1],uv,c);
+    }
+    sheet(-.895,.807,1.79,1.029,.059,[.034,.184,.221]);
+    sheet(-.813,.902,1.626,.756,.067,[.462,.544,.538]);
+    if(x>495){
+      for(let i=0;i<6;i++)sheet(-.761+i*.255,.939,.249,.679,.074,[.56,.63,.62]);
+      for(let j=0;j<9;j++)sheet(-.726,1.494-.062*j,1.452,.008,.08,[.359,.428,.401]);
+    }else{
+      sheet(-.808,1.551,1.597,.102,.074,[.326,.043,.035]);
+      for(let i=0;i<12;i++)sheet(-.769+i%4*.39,.937+Math.floor(i/4)*.206,.342,.158,.074,
+        [[.194,.264,.24],[.386,.212,.194],[.619,.614,.519],[.274,.352,.385]][(i+Math.floor(i/4))%4]);
+    }
     walls.push([x-.947,z,x+.947,z]);
   }
   // Keep the ropes at the west edge of the through lane, clear of both
   // bicycle tracks. The chain ends at the opening to the parking courts.
   const B=W.buf('metal',499,887),x=498.301;
+  // Continuous sleeves avoid the buried end caps of six stacked cylinders.
+  const ring=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4)]);
+  const normals=ring.map((_,i)=>[Math.cos((i+.5)*Math.PI/4),0,Math.sin((i+.5)*Math.PI/4)]);
+  const dark=W.lin(iron),yellow=W.lin('#d4a735'),amber=W.lin('#e8ac2c');
+  function post(x,y,z,rope){
+    const bands=rope?[amber,dark]:[dark,yellow];
+    const r=rope?.053:.047,h=rope?.108:.116,P=W.buf('metal',x,z);
+    function row(t){
+      return ring.map(([a,b])=>[x+a*r,y+t,z+b*r]);
+    }
+    let lower=row(0);
+    for(let k=0;k<6;k++){
+      const upper=row((k+1)*h),c=bands[k%2];
+      for(let i=0;i<8;i++){
+        const j=(i+1)%8;
+        P.quad(lower[i],upper[i],upper[j],lower[j],normals[i],uv,c);
+      }
+      lower=upper;
+    }
+    if(rope)for(let i=1;i<7;i+=2)P.quad(lower[0],lower[i+2],lower[i+1],lower[i],[0,1,0],uv,dark);
+    else cyl('metal',x,y+.696,z,.054,.032,'#c8c6b2',8);
+  }
   for(let i=0;i<=7;i++){
     const z=876.681+3.262*i,y=ground(x,z);
     box('plain',x,y+.041,z,.266,.074,.276,'#45423e');
-    for(let k=0;k<6;k++)cyl('metal',x,y+.113+k*.108,z,.053,.112,k%2?iron:'#e8ac2c',8);
+    post(x,y+.113,z,true);
     solid(x,z,.189,.198);
     if(!i)continue;
-    const p=(t,h)=>{
-      const a=z-3.262*t;
-      return [x,ground(x,a)+.693-.472*t*(1-t)+h,a];
+    // Metal renders both sides. Share the end of each stripe with
+    // the next, sampling the sloping ground once at each joint.
+    const join=t=>{
+      const a=z-3.262*t,h=ground(x,a)+.693-.472*t*(1-t);
+      return [[x,h,a],[x,h+.031,a]];
     };
-    for(let j=0;j<10;j++){
-      const q=[p(j/10,0),p((j+1)/10,0),p((j+1)/10,.031),p(j/10,.031)];
-      B.quad(...q,[1,0,0],uv,j%2?[.756,.658,.567]:[.617,.108,.072]);
-      B.quad(...q.reverse(),[-1,0,0],uv,[.718,.664,.607]);
+    let left=join(0);
+    for(let j=1;j<=10;j++){
+      const right=join(j/10);
+      B.quad(left[0],right[0],right[1],left[1],[1,0,0],uv,j%2?[.617,.108,.072]:[.756,.658,.567]);
+      left=right;
     }
     walls.push([x,z,x,z-3.262]);
   }
   for(const x of [497.446,507.933])for(let i=0;i<18;i++)
     items.push({k:2,x,z:878.23+i*1.275,s:1.17,c:i%3?[.451,.684,.225]:[.437,.175,.184]});
-  // Small glazed guard booth across 倚湖路, in front of the trees.
-  booth(W,505.671,924.796);
-  const guard=W.buf('plain',505.67,924.8),base=ground(505.671,924.796)+.541;
-  for(const [x,n] of [[505.82,5],[505.52,8]])
-    digit(guard,n,(u,v)=>[x-u*.336,base+v*.336,924.043],[.61,.021,.015],[0,0,-1]);
+  guardHouse(W);
   for(const [a,b] of [[502.64,504.48],[506.764,508.503]])
     shrubs(items,a,b,924.213,1.168);
   for(const x of [503.618,520.426,525.67,532.363,539.99,434.74,442.86,449.233])
@@ -179,8 +255,7 @@ function alley(W,items){
     const z=a<500?923.096:923.203;
     for(let i=0;i<=n;i++){
       const x=a+i*2.8,y=ground(x,z)+.121;
-      for(let j=0;j<6;j++)cyl('metal',x,y+j*.116,z,.047,.118,j%2?'#d4a735':iron,8);
-      cyl('metal',x,y+.688,z,.054,.04,'#c8c6b2',8);
+      post(x,y,z,false);
       solid(x,z,.104,.104);
     }
     for(const u of [a+1.4,a+7*2.8+1.4]){

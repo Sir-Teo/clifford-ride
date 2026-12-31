@@ -95,9 +95,33 @@ test('the kerbs, the 33 parked vehicles and the eight modules on the approach to
 
 for(const compact of [true,false])test((compact?'compact':'full')+' keeps the palms, canopies and vented doors clear of vehicles',()=>{
   const cells={},walls=[],tops=[],visors=[],boxes=[];
+  const lintel=[],sleeves=[],ropes=[],cases=[[],[]];
+  class Panels extends W.Buf{
+    constructor(m){super();this.material=m}
+    quad(a,b,c,d,n,uv,col,...rest){
+      if(this.material==='plain'&&col[0]===.386&&Math.abs(a[2]-924.047)<.001){
+        assert.equal(n[2],-1);
+        lintel.push([a,b,c,d]);
+      }
+      if(this.material==='metal'&&a[0]>492.5&&a[0]<497.1&&Math.abs(a[2]-875.866)<.09){
+        const i=Number(a[0]>495),x=i?496.14:493.54;
+        for(const [X,Y,Z] of [a,b,c,d]){
+          assert.ok(Math.abs(X-x)<.947&&Z<875.866-.0525&&n[2]===-1);
+          assert.ok(Y-ground(x,875.866)>.765&&Y-ground(x,875.866)<1.877);
+        }
+        cases[i].push(col);
+      }
+      if(this.material==='metal'){
+        if(a[0]===498.301&&b[0]===498.301&&a[2]!==b[2])ropes.push([a,b,c,d]);
+        if(Math.abs(a[0]-498.301)<.055&&a[2]>876&&a[2]<900&&a[2]===b[2]&&b[1]>a[1]&&n[1]===0)
+          sleeves.push([a,b,c,d]);
+      }
+      super.quad(a,b,c,d,n,uv,col,...rest);
+    }
+  }
   const part=(_,x,y,z)=>{check(x,z);assert.ok(Number.isFinite(y))};
   const site={...W,compact,tops,walls,mats:{yihuBond:{}},cyl:part,ball:part,
-    buf:m=>cells[m]??=new W.Buf(),solid:(x,z,w,d)=>{
+    buf:m=>cells[m]??=new Panels(m),solid:(x,z,w,d)=>{
       check(x,z);clear(x,z,w,d);assert.ok(W.roadGap(x,z)>.19);
     },box:(m,x,y,z,w,h,d,c)=>{
       part(m,x,y,z);
@@ -108,6 +132,23 @@ for(const compact of [true,false])test((compact?'compact':'full')+' keeps the pa
   for(const t of towers)oneTower(site,t,[]);
   const items=yihuEast(site,compact);
   assert.deepEqual(tops,[sevenRoof(ground)]);
+  // Notice, 5 and 8 must be above the top rail and below the roof.
+  assert.equal(lintel.length,1+10+13);
+  for(const [x,y] of lintel.flat()){
+    const h=y-ground(505.671,924.796);
+    assert.ok(x>505.2&&x<506.2&&h>2.167&&h<2.45);
+  }
+  assert.ok(walls.some(([x,z,X,Z])=>z===Z&&Math.abs(z-925.491)<.001&&x-X>.7));
+  assert.deepEqual(cases.map(q=>q.length),[15,17]);
+  assert.equal(sleeves.length,8*6*8);
+  assert.equal(ropes.length,70);
+  for(const [i,[a,b,c,d]] of ropes.entries()){
+    assert.ok(a[2]>b[2]&&c[1]>b[1]&&d[1]>a[1]);
+    if(i%10){
+      assert.deepEqual(ropes[i-1][1],a);
+      assert.deepEqual(ropes[i-1][2],d);
+    }
+  }
   assert.equal(boxes.filter(b=>b.c==='#eba925').length,7);
   assert.equal(items.filter(t=>t.k===1).length,6);
   assert.equal(items.filter(t=>t.k===5).length,11);
