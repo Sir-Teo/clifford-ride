@@ -17,8 +17,10 @@ const neighbourhoods={
 export const districtName=zh=>neighbourhoods[zh]||zh;
 const lakeNames=['祈福湖','Clifford Lake'],parkNames=['千色园','Qianse Garden'],luyiNames=['绿怡居','Lüyi'];
 export const walkArea=r=>r?.park?parkNames:r?.shore?lakeNames:r?.luyi?luyiNames:null;
-const ninthEntry=['九街院门','9th St entrance'],tenthEntry=['十街院门','10th St entrance'];
-export const walkTitle=r=>r?.title||(r?.luyi===9?ninthEntry:r?.luyi===10?tenthEntry:null);
+// Road 4 serves the six shared gates along 绿怡南路.
+const entries=[null,...['一','二','三','南','五','六','七','八','九','十','十一'].map((n,i)=>
+  i===3?['南路院门','South Rd entrance']:[n+'街院门',(i+1)+(['st','nd','rd'][i]||'th')+' St entrance'])];
+export const walkTitle=r=>r?.title||entries[r?.luyi]||null;
 const streets={
   千色园:'Qianse Garden',
   豪景西路:'Haojing West Road',倚湖路:'Yihu Road',倚湖街:'Yihu Street',青怡路:'Qingyi Road',

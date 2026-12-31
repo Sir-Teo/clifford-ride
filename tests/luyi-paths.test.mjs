@@ -5,20 +5,21 @@ import {restoreMap} from '../map-snapshot.js';
 import {roadIndex,rideable} from '../navigation.js';
 import {mapBike} from '../map-bike.js';
 import {ridePoint} from '../explore-position.js';
-import {catalogue} from '../explore-places.js';
+import {catalogue,walkTitle} from '../explore-places.js';
 
 const world=restoreMap(raw),paths=world.mapRoads.filter(r=>r.luyi);
 const {nearRoad}=roadIndex(world.mapRoads);
-test('both garden rows have a separate approach for every matched pair of posts',()=>{
+test('all fitted garden rows have a separate approach for every matched pair of posts',()=>{
   const gates=paths.filter(r=>r.one),posts=raw.D.sitePlans.find(([kind])=>kind==='jambs')[1];
-  assert.equal(posts.length,120);
-  assert.equal(gates.length,60);
+  assert.equal(posts.length,644);
+  assert.equal(gates.length,322);
   const remaining=new Set(gates);
   for(let i=0;i<posts.length;i+=2){
     const [a,z]=posts[i],[b,Z]=posts[i+1],x=(a+b)/2;
     assert.equal(z,Z);
-    const r=gates.find(({p:[[X,u],[,v]]})=>Math.abs(X-x)<.1&&Math.abs(v-z)<2.2&&Math.sign(z-u)===Math.sign(v-u));
+    const r=gates.find(({p:[[X,u],[,v]]})=>Math.abs(X-x)<(X===-71.88||X===87.54?.3:.1)&&Math.abs(v-z)<2.2&&Math.sign(z-u)===Math.sign(v-u));
     assert.ok(remaining.delete(r),[x,z].join());
+    assert.ok(walkTitle(r)?.every(Boolean));
     const start=ridePoint(paths,...r.p[1],r);
     assert.ok(Math.cos(start.h)*(r.p[1][1]-r.p[0][1])<0);
   }
@@ -28,7 +29,7 @@ test('both garden rows have a separate approach for every matched pair of posts'
 });
 
 test('all entrances and both sides of the lawn connect to the map without changing the driving graph',()=>{
-  assert.equal(paths.length,63);
+  assert.equal(paths.length,325);
   for(const r of paths){
     assert.ok(r.foot&&rideable(r)&&!world.roads.includes(r));
     for(const p of [r.p,r.p.slice().reverse()]){
@@ -46,7 +47,7 @@ test('all entrances and both sides of the lawn connect to the map without changi
 test('named stops are searchable in both languages and start clear of the main road',()=>{
   const places=catalogue(world,raw.pins);
   const stops=paths.filter(r=>r.title);
-  assert.equal(stops.length,5);
+  assert.equal(stops.length,12);
   for(const r of stops)for(const label of r.title){
     const place=places.search(label)[0];
     assert.ok(place.r===r,label);

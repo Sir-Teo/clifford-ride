@@ -20,12 +20,17 @@ const symbols={
   poi:['#386863','M-4 5V-5L5 -2L-4 1'],
   zone:['#637979','M-4 5V-4H2V5M2 0H5V5M-1 -2V-1M-1 2V3']
 };
-function shape(p,closed=true,jambs=false){
+function shape(p,closed=true,kind){
   const path=new Path2D();
   let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
+  let start=true;
   for(const [x,z] of p){
-    if(jambs)path.rect(x-.21,z-.35,.42,.7);
-    else path.lineTo(x,z);
+    if(kind==='jambs')path.rect(x-.21,z-.35,.42,.7);
+    else if(kind==='pairs'){
+      if(start)path.moveTo(x,z);
+      else path.lineTo(x,z);
+      start=!start;
+    }else path.lineTo(x,z);
     if(x<l)l=x;if(x>r)r=x;if(z<t)t=z;if(z>b)b=z;
   }
   if(closed)path.closePath();
@@ -54,13 +59,23 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     for(const hole of holes||[])a.path.addPath(shape(pts(hole)).path);
     return a;
   });
-  const paths=places.labelRoads.filter(r=>r.i!==713&&r.i!==718).concat(mapRoads.slice(roads.length)).map(r=>({...shape(r.p,false),road:r,name:r.n&&streetName(r.n)}))
-    .sort((a,b)=>b.road.c-a.road.c||a.road.len-b.road.len);
+  // Batch two-point gate approaches by row and width. Keep the individual
+  // walks in the navigation index for picking and directions.
+  const paths=[],gates=new Map();
+  for(const r of places.labelRoads.filter(r=>r.i!==713&&r.i!==718).concat(mapRoads.slice(roads.length))){
+    if(r.luyi&&r.one){
+      const key=r.luyi+':'+r.w;
+      if(!gates.has(key))gates.set(key,{road:r,p:[]});
+      gates.get(key).p.push(...r.p);
+    }else paths.push({...shape(r.p,false),road:r,name:r.n&&streetName(r.n)});
+  }
+  for(const {road,p} of gates.values())paths.push({...shape(p,false,'pairs'),road});
+  paths.sort((a,b)=>b.road.c-a.road.c||a.road.len-b.road.len);
   const blocks=footprints.map(p=>shape(p));
   const detailInk={lantern:'#c75136',sand:'#efdcb6',court:'#ebe2d5',deck:'#e8cfab',sail:'#fffdf3',fold:'#eae6d6',mast:'#a29475',gate:'#425956',
     flowers:'#dc8a93',pool:'#93d4e1',roundel:'#f6ecd6',shelter:'#b7b79d',bench:'#b7b79d',pad:'#a5c3ae',tortoise:'#418e7b',rabbit:'#fffcef'};
   const plans=(D.sitePlans||[]).map(([kind,ring])=>{
-    const plan=shape(ring,true,kind==='jambs');
+    const plan=shape(ring,true,kind);
     if(kind==='steps'){
       // Cache transverse lines at symbol scale, about one per metre.
       const [[x,z],[u,v],[U,V],[X,Z]]=ring;
@@ -280,7 +295,10 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     }
     if(selected?.r){
       g.strokeStyle='#198672';g.lineWidth=Math.max(3/s,selected.r.w*.52);
-      g.stroke(paths.find(a=>a.road===selected.r).path);
+      const r=selected.r;
+      if(r.luyi&&r.one){
+        g.beginPath();g.moveTo(...r.p[0]);g.lineTo(...r.p[1]);g.stroke();
+      }else g.stroke(paths.find(a=>a.road===r).path);
     }
     g.restore();
     g.textBaseline='middle';g.textAlign='center';g.lineJoin='round';

@@ -2642,9 +2642,19 @@ function onVillaWalk(x,z){
   if(z< -577||z>331||x<245||x>1068)return false;
   return walkAt(z>0?gardenLines:villaLines,x,z);
 }
+// Group short approaches by street depth so movement only tests nearby gates.
+const luyiBands=new Map();
+for(const line of luyiLines){
+  const z=line.p.map(p=>p[1]),half=line.w/2,end=Math.floor((Math.max(...z)+half)/16);
+  for(let i=Math.floor((Math.min(...z)-half)/16);i<=end;i++){
+    if(!luyiBands.has(i))luyiBands.set(i,[]);
+    luyiBands.get(i).push(line);
+  }
+}
 function luyiWalkAt(x,z){
-  if(x< -116||x>101||z< -224||z>58||z> -165&&z<15)return;
-  return walkAt(luyiLines,x,z);
+  if(x< -116||x>101)return;
+  const lines=luyiBands.get(Math.floor(z/16));
+  return lines&&walkAt(lines,x,z);
 }
 function walkAt(lines,x,z){
   for(const line of lines){
@@ -3381,7 +3391,7 @@ function hud(){
     : qingyiPassageAt(x,z)?.street||qingyiPadStreet(W.roads,x,z));
   const frontage=frontageName(n,x,z,lang,W.metroSite,terminal,D.office);
   const haiqing=D.haiqing&&haiqingPlace(n,lang);
-  const rowWalk=!driving.active&&z< -165&&luyiWalkAt(x,z);
+  const rowWalk=!driving.active&&luyiWalkAt(x,z);
   let nm,t;
   if(player.tunnel){
     nm=lang==='zh'?'鸿福隧道':'Hongfu Tunnel';

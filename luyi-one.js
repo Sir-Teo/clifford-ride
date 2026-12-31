@@ -7,7 +7,7 @@ import {courtProfile,courtShoulder} from './cuiyi-shoulder.js';
 import {rowGardens} from './luyi-courts.js';
 import {southWing,endGarden} from './luyi-seven.js';
 
-const first=courtProfile(585,'绿怡一街',firstStreet([-1015,582,1061,485]),
+export const first=courtProfile(585,'绿怡一街',firstStreet([-1015,582,1061,485]),
   [-59.25,-49.3,-35.55,-22.35,-13.43,-.15,12.1,22.05,42.47,60.13,71.08,88.73],
   [-57.1,-46.2,-32.15,-22.2,-9.95,0,12.25,22.15,43.47,61.13,75.65,86.15],[],4.7);
 // Leave the narrow section behind the angled car for its tail. Keep the
@@ -16,7 +16,7 @@ first.left=-72;
 first.right=95;
 first.edge=x=>Math.min(4.69+Math.max(0,Math.min(.97,(x-66)*.35)),2.33+1.16*Math.min(x+72,95-x));
 first.drains=[-67.8,-38.8,-16.3,6.1,32.3,55.3,81.2];
-const road=x=>89+(x+91.6)*.2/207;
+export const southAxis=x=>89+(x+91.6)*.2/207;
 
 export function firstLift(x,z){
   if(x<first.left||x>first.right||z<50||z>56)return 0;
@@ -24,7 +24,7 @@ export function firstLift(x,z){
   return d>=2.24&&d<=first.edge(x)?.13:0;
 }
 export function firstCut(x,z,i){
-  if(i===4)return z<road(x)&&seams.some(u=>Math.abs(x-u)<1.32);
+  if(i===4)return z<southAxis(x)&&seams.some(u=>Math.abs(x-u)<1.32);
   return i===585&&x>=first.left&&x<=first.right&&
     (z>first.axis(x)||first.north.some(u=>Math.abs(x-u)<1.23));
 }
@@ -123,7 +123,7 @@ export function pairWalk(pad,c,ground){
   const turn=c.z-3.091;
   path(e.x-.803,e.x+.803,e.z+e.run-.105,turn);
   path(...(c.partner?[x+.862,e.x+.803]:[e.x-.803,x-.862]),turn,turn+1.32);
-  if(!c.partner)path(x-.862,x+.862,turn,road(x)-4.95);
+  if(!c.partner)path(x-.862,x+.862,turn,southAxis(x)-4.95);
 }
 
 const white=[.842,.863,.845],silver=[.49,.496,.521],ink=[.018,.019,.021],
@@ -161,11 +161,11 @@ export function firstGardens(W,rows){
     const z=first.axis(x)+first.edge(x)+.524;
     items.push({x,z,k:0,s:.903,crown:1,azimuth:x,stretch:1.16,c:[.78,.912,.745]});
   }
-  items.push({x:15.1,z:road(15)-4.05,s:-.86,k:5,c:ink});
+  items.push({x:15.1,z:southAxis(15)-4.05,s:-.86,k:5,c:ink});
   for(const [x,parkModel,c] of laneCars)
     items.push({x,z:first.axis(x)+(x>80?3.8:3.36),s:x>90?-1.211:x>80?-1.344:1.579,k:4,parkModel,c});
   for(const [x,parkModel,c] of northCars)
-    items.push({x,z:road(x)-3.764,s:Math.PI/2-.001,k:4,parkModel,c});
+    items.push({x,z:southAxis(x)-3.764,s:Math.PI/2-.001,k:4,parkModel,c});
   return items;
 }
 

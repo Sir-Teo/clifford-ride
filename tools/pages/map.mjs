@@ -17,6 +17,7 @@ import {courtPools} from '../../shan-court.js';
 import {springPaths} from '../../shan-walk-map.js';
 import {walkLinks} from '../../haiqing-walk.js';
 import {luyiSiteIndex} from '../../luyi-site.js';
+import {firstCourt} from '../../luyi-one.js';
 import {nineCourt} from '../../luyi-nine.js';
 import {tenthCourt} from '../../luyi-courts.js';
 import {eastBay,tenthFrame} from '../../luyi-ten-frame.js';
@@ -91,8 +92,7 @@ function sitePlans(){
     // parking survey can differ from the door centres by several cm.
     const jambs=[];
     for(const l of luyiSiteIndex(world.D,world).values()){
-      if(l.roadIndex!==592&&l.roadIndex!==593)continue;
-      const c=(l.roadIndex===592?nineCourt:tenthCourt)(l,world.ground);
+      const c=firstCourt(l,world.ground)??nineCourt(l,world.ground)??tenthCourt(l,world.ground);
       if(!c||c.partner)continue;
       const k=c.scale||1,z=c.z-c.e.nz*(c.short?.56:c.e.run-.05)*k/2;
       jambs.push([c.x-.91*k,z],[c.x+.91*k,z]);

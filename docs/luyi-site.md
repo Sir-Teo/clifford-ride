@@ -34,3 +34,9 @@ The [walking map](../luyi-paths.js) connects Second Street to First Street throu
 The approach from 绿怡东路 follows the bend opposite the [green 9 plate](luyi-nine.md). The forty short approaches on Ninth and twenty on [Tenth](luyi-ten.md) use the fitted rows. The two sides are staggered. Each map start faces the gate, and walkers can turn around at any point. The small marks on either side of each opening follow the 3D jambs. Two enlarged red marks show the [lanterns at the east end](luyi-ten-east.md).
 
 The lengths, clear widths and stopping points are estimates for walking through the game. Where the entrance narrows, the route ends in front of the screen. The map does not establish access to individual homes. Check the geometry with `node --test tests/luyi-paths.test.mjs` and run `node tests/luyi-paths.cjs` against the local source server for landing and HUD checks in both browser profiles.
+
+### Matching the other rows
+
+The walking map includes all 322 fitted garden entrances. [First Street and South Road](luyi-one.md) have 24 individual gates and six shared entrances respectively. On [Second and Third](luyi-three.md) the bamboo blind and green awning mark opposite sides of the streets. On [Fifth and Sixth](luyi-six.md) the longer approaches switch sides with the parking. On [Seventh](luyi-seven.md) a path passes east of a blue bin. At the [Eighth Street bend](luyi-eight.md) the path follows the narrow ramp west of the gate centre. On [Eleventh](luyi-nine.md) only the south side belongs to these garden rows.
+
+The map uses road 4 for the six South Road approaches. The other row keys refer to street numbers. Positions along the modelled gates, including the two small lateral offsets and the places to pause for a view, are inferred for game clearance. The original street network and vehicle routing stay in place.
