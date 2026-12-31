@@ -133,8 +133,8 @@ function trophies(W,z){
   // Recessed plinth, lockable base cupboards, brass stems and varied
   // cup profiles reflected in the warm, pale backs of three shelves.
   b(.28,0,z,.43,.15,3.83,'#604837');
-  b(.31,.15,z,.53,2.51,3.91,oak);
-  b(.576,.695,z,.015,1.887,3.8,'#eddbb9');
+  b(.31,.15,z,.53,.55,3.91,oak);
+  b(.147,.695,z,.156,1.887,3.8,'#eddbb9');
   for(let k=0;k<4;k++){
     const u=z+(k-1.5)*.951;
     b(.598,.162,u,.054,.49,.938,'#e1c295');
@@ -146,14 +146,17 @@ function trophies(W,z){
     b(.473,.64,u,.493,1.98,.041,oak);
     box('metal',.72,.71,u,.021,1.864,.023,steel);
   }
-  for(let j=0;j<3;j++)for(let i=0;i<8;i++){
-    const u=z+(i-3.5)*.475,y=.712+j*.64,h=.117+.033*((i*5+j*11)%4),metal=(i+j)%3?'#daaa42':'#c2ced0';
-    b(.605,y,u,.175,.063,.192,'#493429');
-    b(.696,y+.009,u,.006,.043,.134,gold);
-    cyl('metal',.609,y+.063,u,.067,h,metal,8,.019);
-    cyl('metal',.609,y+h+.056,u,.046,.169,metal,10,.128);
-    cyl('metal',.609,y+h+.223,u,.132,.021,metal,10);
-    for(const s of [-1,1])b(.609,y+h+.083,u+s*.121,.022,.145,.024,metal,0,s*.63);
+  // Showcase 00:20.32–20.65. Tall individual awards above the denser
+  // shelves. Keep the cups inside the reveal, clear of the backing.
+  for(let j=0;j<3;j++)for(let i=0;i<(j===2?4:8);i++){
+    const u=z+(j===2?(i-1.5)*.95:(i-3.5)*.475),y=.712+j*.64;
+    const h=(j===2?.181:.117)+.033*((i*5+j*11)%4),metal=(i+j)%3?'#daaa42':'#c2ced0';
+    b(.47,y,u,.175,.063,.192,'#493429');
+    W.panel('plain',.56,y+.009,u,.134,.043,pi/2,gold);
+    cyl('metal',.47,y+.063,u,.067,h,metal,8,.019,0);
+    cyl('metal',.47,y+h+.056,u,.046,.169,metal,10,.128,1);
+    cyl('metal',.47,y+h+.223,u,.132,.021,metal,10);
+    for(const s of [-1,1])b(.47,y+h+.083,u+s*.102,.022,.145,.024,metal,0,s*.51);
   }
   for(let i=0;i<4;i++){
     box('glow',.617,2.549,z+(i-1.5)*.95,.077,.017,.88,'#fff2cc');
