@@ -95,13 +95,27 @@ test('a half-round pool projects between two square shoulders and ends at a rais
   }
   assert.ok(Math.abs(area-(3.72*(27.1-10.95)+6*1.33**2*Math.sin(Math.PI/12)))<.002);
   walls.forEach((w,i)=>assert.deepEqual(w.slice(2),walls[(i+1)%walls.length].slice(0,2)));
-  assert.equal(slabs.length,7);
+  assert.equal(slabs.length,5);
   // Each wing has one flat panel, one tile support and six diamonds.
   const stone=batches.plain,k=Math.SQRT1_2;
   const local=i=>{
     const [x,y,z]=stone.P.subarray(i*3,i*3+3);
     return [(x+z-1357)*k,(x-z+233)*k,y-level-.46];
   };
+  const head=stone.nv-96;
+  for(let j=0;j<8;j++){
+    const [d,u,y]=local(head+j);
+    assert.ok(Math.abs(d-(j<4?12.167:12.413))<.0001);
+    assert.ok(Math.abs(u)<.18&&y>.865&&y<1.14);
+  }
+  // Look across each wing. Its inner end meets the pier without
+  // an air gap and the visible wall continues under the waterline.
+  for(const start of [head+8,head+20]){
+    const [d,u,y]=local(start),[,v,h]=local(start+2);
+    assert.ok(d<11.837&&d>11.83&&Math.abs(u)<slabs[0][4]/2&&Math.abs(v)>1.8);
+    assert.ok(y<0&&Math.abs(h-.635)<.001);
+    assert.ok(stone.C[start*4]>stone.C[(start+2)*4]);
+  }
   for(let side=0;side<2;side++){
     const start=stone.nv-64+side*32;
     for(let j=0;j<32;j++){

@@ -197,10 +197,24 @@ function reflectingPool({buf,mats,walls,lin,box,cyl},level){
     const [x,z]=plazaPoint(d,u);
     return [x,h+y,z];
   };
-  const facing=(a,b,c,d,col)=>stone.quad(a,b,c,d,[k,0,k],[[0,0],[1,0],[1,1],[0,1]],col);
+  const facing=(a,b,c,d,col,n=[k,0,k],shade)=>stone.quad(a,b,c,d,n,[[0,0],[1,0],[1,1],[0,1]],col,undefined,shade);
   const tile=lin('#44779a'),diamond=lin('#c3dfde'),panel=lin('#457974');
+  // A light centre inset above the lip and a narrow dark recess on it.
+  facing(face(12.167,-.165,.91),face(12.167,.165,.91),
+    face(12.167,.165,1.135),face(12.167,-.165,1.135),lin('#d6cab6'));
+  facing(face(12.413,-.074,.866),face(12.413,.074,.866),
+    face(12.413,.074,.951),face(12.413,-.074,.951),lin('#544c40'));
+  // Run both wings into the pier. Only three faces show below the cap.
+  const wing=lin('#ad927c');
+  for(const s of [-1,1]){
+    const a=.728*s,b=1.835*s;
+    const wall=(d,u,D,U,n)=>facing(face(d,u,-.06),face(D,U,-.06),
+      face(D,U,.635),face(d,u,.635),wing,n,[1,1,.64,.64]);
+    wall(11.833,a,11.833,b,[k,0,k]);
+    wall(11,b,11,a,[-k,0,-k]);
+    wall(11.833,b,11,b,[s*k,0,-s*k]);
+  }
   for(const side of [-1,1]){
-    slab(11.42,side*1.29,.21,1.09,.425,.835,'#ad927c');
     slab(11.42,side*1.29,.635,1.14,.08,.95,'#e2d0ba');
     const u=side*.44;
     facing(face(12.167,u-.255,.919),face(12.167,u+.255,.919),
