@@ -37,3 +37,9 @@ All 30 slabs retain their walking heights. The [test](../tests/cuiyi-stop.test.m
 Search for **大道候车亭** or **Avenue shelter** on the walking map. The [arrival point](../index.html#bike/-123.151/-293.4/1.5708) is on the raised waiting area facing east between the timetable frames. The main avenue footway already connects Twelfth Street to garden 579. The short turn replaces a second line that placed the walker in the carriageway. The precise turn and camera angle follow the unobstructed space in the model.
 
 The map shows the curved canopy in the same teal as the three other shelters. The notice case sits north of the roof, the bench to its south. The [five-garden walk](../tests/cuiyi-gardens-walk.cjs) now follows the avenue footway to the new turn, steps inside the shelter, then doubles back to continue towards 579.
+
+## Bin beside the bench
+
+The [near view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030945357449B&from=PC) shows a dark blue-grey hood and a pale label with a triangular mark. The [reverse view between the uprights](https://mapsv0.bdimg.com/?qt=pdata&pos=4_2&z=5&sid=09004800011705030945372189B&from=PC) helps distinguish the hood from the shaded leaves behind it. The two slopes of the crown and 72 mm recess below its edge are estimates. The label and collision box stay in place.
+
+The bin shares the existing metal batch. Its shell has 148 triangles, down from 184 across four capped cylinders. Only the buried base is open. The module grew by 281 bytes with gzip -9. Looking from X −123.25, Z −290.30, draw calls held at 849 in desktop Chromium and 275 in mobile WebKit. Both completed the [44.50 m return walk](../tests/cuiyi-stop.cjs) with a maximum height step below 2 cm.

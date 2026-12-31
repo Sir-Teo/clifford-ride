@@ -9,9 +9,10 @@ import {laneMarks} from '../road-markings.js';
 W.setData(data);
 W.prepRoads();
 const estate=W.pts(W.D.estate[0]);
-const boxes=[],frames=[],mesh={},notices=[];
+const boxes=[],frames=[],mesh={},binShell=new W.Buf(),notices=[];
 const record=(...args)=>boxes.push(args);
-cuiyiStop({...W,box:record,cyl:record,buf:m=>mesh[m]??=new W.Buf(),
+cuiyiStop({...W,box:record,cyl:record,buf:(m,x,z)=>
+  m==='metal'&&z> -291.4?binShell:(mesh[m]??=new W.Buf()),
   solid:(...args)=>frames.push(args),sign:(...args)=>notices.push(args)});
 
 test('the shelter belongs to the avenue just south of 绿怡十二街 and stays inside Qifu',()=>{
@@ -23,7 +24,7 @@ test('the shelter belongs to the avenue just south of 绿怡十二街 and stays 
     assert.ok(Number.isFinite(y)&&W.inside(estate,x,z));
     assert.ok(x>=-124&&x< -121&&z> -297&&z< -288);
   }
-  for(const b of Object.values(mesh))for(let i=0;i<b.nv;i++){
+  for(const b of [...Object.values(mesh),binShell])for(let i=0;i<b.nv;i++){
     const [x,y,z]=b.P.subarray(3*i,3*i+3);
     assert.ok(W.inside(estate,x,z)&&Number.isFinite(y));
   }
@@ -104,7 +105,7 @@ test('both ends have legible fields from the waiting area and street, with no so
   const counts=[0,0,0,0];
   let bin=0,papers=0;
   assert.ok(ni/3<175);
-  assert.equal(boxes.filter(([m])=>m==='white').length,1); // only the bin opening
+  assert.equal(boxes.filter(([m])=>m==='white').length,0);
   for(let i=0;i<nv;i+=4){
     const [x,,z]=P.subarray(3*i,3*i+3),nx=N[4*i],nz=N[4*i+2];
     if(nx===-127){
@@ -120,4 +121,30 @@ test('both ends have legible fields from the waiting area and street, with no so
   assert.deepEqual(counts,[18,18,18,18]);
   assert.equal(bin,5);
   assert.equal(papers,6);
+});
+
+test('the bin hood overhangs a recessed mouth with no internal caps',()=>{
+  const [a,b,w,d]=frames.at(-1),h=W.ground(a,b),{P,I,ni}=binShell;
+  assert.deepEqual([a,b,w,d],[-121.83,-290.98,.444,.444]);
+  const section=new Map(),edges=new Set();
+  const key=i=>{
+    const [x,y,z]=P.subarray(i*3,i*3+3);
+    const v=Math.round((y-h)*1000),r=Math.round(Math.hypot(x-a,z-b)*1000);
+    if(!section.has(v))section.set(v,new Set());
+    section.get(v).add(r);
+    return [v,x,z].join(',');
+  };
+  assert.equal(ni/3,148);
+  for(let i=0;i<ni;i+=3){
+    const points=Array.from(I.subarray(i,i+3),key);
+    for(let j=0;j<3;j++){
+      const x=points[j],y=points[(j+1)%3];
+      if(!edges.delete(y+'/'+x))edges.add(x+'/'+y);
+    }
+  }
+  assert.deepEqual(section.get(700),new Set([231,154]));
+  assert.deepEqual(section.get(806),new Set([154,226]));
+  assert.deepEqual(section.get(915),new Set([106]));
+  assert.equal(edges.size,10);
+  for(const edge of edges)assert.match(edge,/^-40,.*\/-40,/);
 });

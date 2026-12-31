@@ -138,7 +138,7 @@ function notices(W){
 }
 
 function bench(W){
-  const {box,solid,ground,cyl}=W;
+  const {box,solid,ground}=W;
   const x=-122.04,z=-289.49,y=ground(x,z)+.26;
   for(const s of [-1,1])box('plain',x,y-.31,z+s*.679,.373,.683,.163,'#807767');
   box('plain',x,y+.37,z,.48,.079,1.923,'#c1baaf');
@@ -151,10 +151,22 @@ function bench(W){
       up,uv,[.83,.81,.76]);
   }
   const a=-121.83,b=-290.98,h=ground(a,b);
-  cyl('metal',a,h-.04,b,.175,.681,'#29463f',12,.221);
-  cyl('metal',a,h+.641,b,.231,.062,'#182b2c',12);
-  cyl('white',a,h+.692,b,.13,.154,'#121c1e',10);
-  cyl('metal',a,h+.824,b,.226,.091,'#293739',12,.178);
+  // Continuous rim, recessed mouth and rounded hood. Leave the buried base open.
+  const shell=W.buf('metal',a,b),n=10;
+  let r=.175,v=-.04;
+  for(const [R,V,c] of [[.221,.641,'#29463f'],[.231,.7,'#182b2c'],[.154,.7,'#334846'],
+    [.154,.806,'#10191a'],[.226,.806,'#172025'],[.201,.873,'#35404e'],[.106,.915,'#46505b']]){
+    const k=shell.nv,len=Math.hypot(V-v,r-R),tint=W.lin(c);
+    for(let i=0;i<n;i++){
+      const t=i*2*Math.PI/n,x=Math.cos(t),z=Math.sin(t),j=k+2*i,l=k+2*((i+1)%n);
+      for(const [radius,y] of [[r,v],[R,V]])
+        shell.v(a+x*radius,h+y,b+z*radius,x*(V-v)/len,(r-R)/len,z*(V-v)/len,0,0,...tint);
+      shell.tri(j,j+1,l,l,j+1,l+1);
+    }
+    r=R;v=V;
+  }
+  const top=shell.nv-2*n+1;
+  for(let i=1;i<n-1;i++)shell.tri(top,top+2*i+2,top+2*i);
   const label=printFace(W,a,h,b,-1,0);
   label(0,.268,.181,.201,'#d7d4bd',.223);
   label(0,.28,.172,.041,'#ab4d3b',.231);
