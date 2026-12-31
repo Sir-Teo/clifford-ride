@@ -1,0 +1,7 @@
+# 天湖居 · Palm strip lights
+
+[Look across the clipped hedge](../index.html#survey/1311.55/93.75/131/-17/66/1.78) beside the [Horizon stone](tianhu.md). Baidu’s 2 May 2017 [west side](https://mapsv0.bdimg.com/?qt=pdata&pos=2_3&z=4&sid=09004800121705021657042469B&from=PC) shows a dark cap and narrow band above a pale diffuser. The [adjacent trunk](https://mapsv0.bdimg.com/?qt=pdata&pos=2_4&z=4&sid=09004800121705021657042469B&from=PC) and the [view back from the east](https://mapsv0.bdimg.com/?qt=pdata&pos=2_3&z=4&sid=09004800121705021704202149B&from=PC) put lights along the two margins of the burgundy planting. [Farther along the strip](https://mapsv0.bdimg.com/?qt=pdata&pos=2_5&z=4&sid=09004800121705021657042469B&from=PC), green leaves interrupt the red band between palms.
+
+The two fittings sit about 69 cm above grade inside the existing hedge. Their alignment as a pair, dimensions and the placement of the green break between the first two palms are estimates. The pale inserts reuse the white material. No new light sources, textures or collision edges are needed.
+
+Five pointed leaves per rosette, the break in the planting and single triangles at the rounded ends reduce the [strip](../tianhu-verge.js) from 1,744 to 1,608 triangles including both fittings. Reusing the sampled sections cuts terrain queries from 726 to 410. The source grows 335 bytes at gzip level 9. The [geometry test](../tests/tianhu-verge.test.mjs) checks the lights and raw face winding. The [walk](../tests/tianhu-approach.cjs) links the marker view to the fountain and first street.
