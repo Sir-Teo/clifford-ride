@@ -69,22 +69,26 @@ function sweeper({buf,box,cyl,ground,solid,lin}){
   part(-.148,.728,0,.094,.46,.477,black,.13);
   part(.456,.783,0,.04,.279,.048,black,.37);
   part(.402,1.034,0,.079,.042,.371,tyre);
-  part(.221,1.678,0,1.369,.063,1.097,yellow);
-  part(.235,1.736,0,1.215,.027,.965,'#efb641');
+  // Both views show the canopy extending over the hopper. The two
+  // crossbars are clearest from behind at the avenue junction.
+  part(.018,1.678,0,1.85,.063,1.097,yellow);
+  part(.018,1.736,0,1.74,.027,.965,'#efb641');
+  for(const h of [1.302,1.541])part(-.642,h,0,.026,.032,.356,'#a7a598');
   part(-1.047,.228,0,.082,.104,.975,tyre);
   part(-1.036,.407,0,.021,.144,.289,rim);
   part(.963,.346,0,.083,.061,.978,shade);
   for(const side of [-1,1]){
+    part(-.642,1.103,.178*side,.032,.575,.032,rim);
+    part(.018,1.763,.356*side,1.696,.014,.023,yellow);
     part(-.276,.969,.459*side,.036,.723,.036,black);
     part(.783,.731,.491*side,.033,.962,.033,black,.154);
     part(-.622,.477,.514*side,.521,.332,.021,black);
-    for(let i=0;i<5;i++)part(-.622,.497+.057*i,.527*side,.462,.013,.01,rim);
-    part(-.204,.626,.519*side,.056,.222,.013,'#aa4018',-.23);
+    for(const u of [-.29,-.199])part(u,.526,.519*side,.032,.222,.013,'#aa4018',-.23);
     part(-1.031,.528,.376*side,.026,.19,.082,'#b13c2f');
     part(.959,.419,.364*side,.021,.088,.145,'#dacad0');
     for(const u of [-.653,.615])wheel(u,side);
-    part(-1.033,.752,.257*side,.022,.062,.342,'#b14227');
-    part(-1.049,.762,.252*side,.014,.043,.127,'#eddfcc');
+    part(-1.033,.774,.212*side,.022,.062,.424,'#b14227');
+    part(-1.049,.774,.11*side,.014,.062,.18,'#eddfcc');
     // Paired rotary brushes on outboard arms.
     const [X,,Z]=p(1.087,0,.433*side),Y=ground(X,Z)+.13;
     part(.998,.166,.415*side,.317,.046,.068,rim);

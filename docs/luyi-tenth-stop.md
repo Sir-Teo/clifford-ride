@@ -15,3 +15,9 @@ The [western frame](https://map.baidu.com/@12616401.02,2611592.48,19z#panoid=090
 The sweeper was in service during the survey. In the [game view](../index.html#survey/-122/-214/125/-5/62/2.35), it stands empty on the parking apron beside the white car. The machine’s size, parking position, bin pad, hedge outlines, sign backing, lettering style and angles are modelled estimates. The two brush heads and the four tyres follow the apron grade. The number plates and operator are omitted.
 
 [Approach tests](../tests/luyi-tenth-stop.test.mjs) check the two facing plates, the estate boundary, four tyre contacts, the two brushes, cycling clearances and the changed speed strip. Both directions completed the 593, 580 and 8 rides in compact and full mode.
+
+### Sweeper canopy
+
+[Look back along the apron](../index.html#survey/-119.35/-214/112/-10/53/1.97). The [rear view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_6&z=5&sid=09004800011705030945212699B&from=PC) shows two crossbars below the canopy and a red and white strip above the rear lights. The [next position](https://mapsv0.bdimg.com/?qt=pdata&pos=4_11&z=5&sid=09004800011705030945192809B&from=PC) shows the roof ribs, two angled red marks and a dark side panel. The model estimates the roof length at 1.85 m and places the rear uprights on the hopper lid. The dark panel reads as a single surface at this distance, so the model omits the earlier raised slats.
+
+The change saved 24 triangles at the apron and added 116 bytes to the gzip-compressed module. Draw calls held at 672 in desktop Chromium and 231 in touch WebKit. Both passed the 40.08 m walk around the western bend and back with no WebGL errors.

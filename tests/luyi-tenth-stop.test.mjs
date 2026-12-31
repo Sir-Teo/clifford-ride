@@ -64,6 +64,29 @@ test('the west shoulder supports all four wheels and two brushes beside the whit
   assert.equal(contacts.length,4);
 });
 
+test('the rear canopy frame spans the hopper lid and meets the roof',()=>{
+  const parts=boxes.filter(([m,x])=>m==='metal'&&x> -117.5&&x< -114.65);
+  const lid=parts.find(b=>b[4]===.419),roof=parts.find(b=>b[6]===1.097);
+  const uprights=parts.filter(b=>b[4]===.032&&b[6]===.032);
+  const bars=parts.filter(b=>b[7]==='#a7a598');
+  assert.equal(uprights.length,2);
+  assert.equal(bars.length,2);
+  for(const [,x,y,z,w,H] of uprights){
+    assert.ok(Math.abs(y-lid[2]-lid[5])<1e-6);
+    assert.ok(Math.abs(y+H-roof[2])<1e-6);
+    for(const [,X,,Z,W,,D,,a] of [lid,roof]){
+      const u=(x-X)*Math.cos(a)-(z-Z)*Math.sin(a);
+      const v=(x-X)*Math.sin(a)+(z-Z)*Math.cos(a);
+      assert.ok(2*Math.abs(u)+w<W&&2*Math.abs(v)+w<D);
+    }
+    for(const [,X,Y,Z,,height,d] of bars){
+      assert.ok(Y>y&&Y+height<y+H);
+      assert.ok(Math.abs(Math.hypot(X-x,Z-z)-d/2)<1e-6);
+    }
+  }
+  assert.ok(parts.length<=44);
+});
+
 test('signals, bins and planting leave the two approaches inside the estate and open for bikes',()=>{
   assert.equal(posts.filter(a=>a[2]===.62&&a[3]===.55).length,2);
   for(const [x,z] of posts)assert.ok(W.inside(ring,x,z)&&W.roadGap(x,z)>.5);
