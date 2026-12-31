@@ -3489,6 +3489,8 @@ function hud(){
     [nm,t]=lang==='zh'?['康怡居','花园步道']:['Kangyi','Garden walk'];
   }else if(D.aqu&&D.bqu&&nineteenthLift(x,z)>0){
     [nm,t]=lang==='zh'?['绿怡南路','棕榈步道']:['Lüyi South Road','Palm walk'];
+  }else if(D.cqu&&D.equ&&!driving.active&&x>=stopX-pitch/2&&x<=stopX+pitch/2+.36&&Math.abs(z-stopZ)<=2.5*pitch){
+    [nm,t]=lang==='zh'?['福荫路','翠湖居巴士站']:['Fuyin Road','Cuihu bus stop'];
   }else if(D.equ&&equGateLift(x,z)>0){
     [nm,t]=lang==='zh'?['E区','翠湖二十二路入口']:['Zone E','Cuihu 22nd Road gate'];
   }else if(D.equ&&x>245&&x<545&&z>93&&z<331&&(!n||n.e>0)&&onVillaWalk(x,z)){

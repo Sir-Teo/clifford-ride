@@ -18,4 +18,18 @@ require('./drive-fixture.cjs')('bike/411.188/243.455/0',[async p=>{
     assert.ok(x>411.13&&x<411.26&&Math.abs(Z-z)<.01&&Math.abs(h)<.01,JSON.stringify([x,Z,h]));
   }
   assert.ok(road[0]>417&&road[0]<420);
+  const labels=await p.evaluate(()=>{
+    function read(x,z){
+      ride.hop(x,z,0);
+      for(let i=0;i<8;i++)ride.tick(.05);
+      return ['street','zone'].map(id=>document.getElementById(id).textContent);
+    }
+    const bays=Array.from({length:5},(_,i)=>read(409.86,243.45+(i-2)*2.73));
+    const outside=[read(411.188,235),read(411.188,251.98),read(421.6,243.45)];
+    document.getElementById('bLang').click();
+    return {bays,outside,zh:read(411.188,243.455)};
+  });
+  for(const label of labels.bays)assert.deepEqual(label,['Fuyin Road','Cuihu bus stop']);
+  for(const label of labels.outside)assert.deepEqual(label,['Fuyin Road','']);
+  assert.deepEqual(labels.zh,['福荫路','翠湖居巴士站']);
 }]);
