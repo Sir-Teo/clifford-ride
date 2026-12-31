@@ -29,3 +29,9 @@ The lid covers the four tapered faces, and the two thin labels replace boxes. In
 The hedge follows the garden wall without changing the collision line. The canopy uses a double-sided metal sheet and flat ribs, keeping solid sections at the rims. The [walk to the raised strip and back](../tests/hujing-fifteen-walk.cjs) took 296 steps over 74.70 m in both Chromium and mobile WebKit. Maximum height change was 10.94 cm with zero WebGL errors.
 
 With the surrounding streets held constant the corner saves 16 triangles in each view. Draw calls stayed at 1,245 on Chromium and 1,261 on mobile WebKit.
+
+## Bicycle below the white tiles
+
+[Look towards the bicycle](../index.html#survey/110.9/438.51/270/-18/49/.97). The [front half](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800011705030935443049B&from=PC) and [adjoining tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030935443049B&from=PC) show a low dark frame, curved guards and a carrier above the rear wheel. The [south view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_10&z=5&sid=09004800011705030935417359B&from=PC) places the handlebars beside the blue bins. The bicycle was present on 3 May 2017. Its finish, saddle, 68 mm guard width and 13 mm gap above each tyre are estimates.
+
+The [shared step-through](../cuiyi-south-details.js) keeps both tyre contacts on the sloping verge. Six thin faces per guard follow the wheel and lean with the frame. The [corner test](../tests/hujing-fifteen.test.mjs) counts 1,434 triangles on desktop and 1,444 on mobile, saving 120 per profile. The source module grew by 261 gzip bytes. Looking west from the bicycle's street side, draw calls remained at 710 in Chromium and 155 in compact WebKit. Both completed the [74.70 m return walk](../tests/hujing-fifteen-walk.cjs) in 296 steps with a maximum height change of 10.94 cm and no WebGL errors.

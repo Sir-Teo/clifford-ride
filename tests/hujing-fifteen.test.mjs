@@ -12,16 +12,16 @@ W.setData(data);
 W.prepRoads();
 const r=W.roads[669],{roadH}=roadIndex(W.roads);
 function build(compact){
-  const solids=[],signs=[],mesh={};
+  const solids=[],signs=[],mesh={},boxes=[];
   let triangles=0;
-  fifteenCorner({...W,box:()=>triangles+=12,cyl:(m,x,y,z,R,h,c,n)=>triangles+=4*n,
+  fifteenCorner({...W,box:(...args)=>{boxes.push(args);triangles+=12},cyl:(m,x,y,z,R,h,c,n)=>triangles+=4*n,
     solid:(x,z,w,d,a=0)=>solids.push(a?[x,z,d,w]:[x,z,w,d]),
     sign:(...args)=>{signs.push(args);triangles+=2},buf:m=>mesh[m]??=new W.Buf()},compact);
   for(const b of Object.values(mesh)){
     triangles+=b.ni/3;
     assert.ok(b.P.subarray(0,b.nv*3).every(Number.isFinite));
   }
-  return {solids,signs,mesh,triangles};
+  return {solids,signs,mesh,triangles,boxes};
 }
 const normal=build(false),phone=build(true);
 
@@ -114,5 +114,30 @@ test('the return hedge steps up beside the corner beneath the sloped canopy',()=
     }
     assert.equal(rails,8);
     assert.ok(triangles<=1564);
+  }
+});
+
+test('the step-through has a rear rack and two guards clear of both graded tyres',()=>{
+  for(const {mesh:{metal},boxes,triangles} of [normal,phone]){
+    const X=109.109,Z=438.51;
+    assert.ok(triangles<=1444);
+    assert.ok(boxes.some(([,x,,z,w,h,d])=>x<X&&Math.abs(z-Z+.595)<.001&&
+      w===.423&&h===.031&&d===.153));
+    for(const hub of [Z-.563,Z+.563]){
+      let contacts=0,guards=0;
+      for(let i=0;i<metal.nv;i++){
+        const [x,y,z]=metal.P.subarray(3*i,3*i+3);
+        if(Math.abs(x-X)>.16)continue;
+        const height=y-W.ground(X,z);
+        const r=Math.hypot(z-hub,height-.329);
+        if(Math.abs(r-.329)<.0001&&Math.abs(height)<.0001)contacts++;
+        if(Math.abs(r-.342)>.0001)continue;
+        assert.ok(height>.45);
+        assert.ok(Math.abs(Math.abs(x-X+.01+.124*height)-.034)<.0001);
+        guards++;
+      }
+      assert.ok(contacts>0);
+      assert.equal(guards,24);
+    }
   }
 });

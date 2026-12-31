@@ -66,7 +66,21 @@ export function fifteenCorner(W,compact){
   // Bike leans west against the wall. Rotate the ground sampler too
   // so both tyres sit on the verge at their own elevation.
   const bx=109.109,bz=438.51;
-  bicycle({...W,ground:u=>ground(bx,bz+u-bx)},bx,bz,-Math.PI/2);
+  bicycle({...W,ground:u=>ground(bx,bz+u-bx)},bx,bz,-Math.PI/2,false,W.lin('#36443f'));
+  // A pale mudguard follows each tyre under the rear rack and front fork.
+  // Match the lean and the 16-sided tread of the step-through frame.
+  const guards=W.buf('metal',bx,bz),silver=W.lin('#9c9991');
+  for(const hub of [-.563,.563]){
+    const rim=(a,d)=>{
+      const z=bz+hub+.342*Math.cos(a),h=.329+.342*Math.sin(a);
+      return [bx-.01-.124*h-d,ground(bx,z)+h,z];
+    };
+    for(let i=1;i<7;i++){
+      const a=i*Math.PI/8,b=(i+1)*Math.PI/8,t=(a+b)/2;
+      guards.quad(rim(a,-.034),rim(b,-.034),rim(b,.034),rim(a,.034),
+        [0,Math.sin(t),Math.cos(t)],[[0,0],[0,1],[1,1],[1,0]],silver);
+    }
+  }
   for(const [i,c] of ['#134b91','#446794'].entries()){
     const u=109.935,v=440.527-i*.658,h=ground(u,v);
     // The south camera looks straight at both labels. Taper the sides
