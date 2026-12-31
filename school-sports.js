@@ -776,9 +776,17 @@ function westStand(env,y){
   // Keep the overhead band below the board and above the camera path.
   const {z,bottom,height}=display;
   // The closing pan of Pink Shirt Day connects the pale booth fascias.
-  box('plain',255.29,y+3.31,z,4.16,.18,8.985,'#b4b2a6');
-  box('white',257.319,y+3.24,z,.211,.17,8.67,white);
-  box('white',257.282,y+3.49,z,.137,.108,8.792,white);
+  // Seat both lips on the recessed core. The ends butt directly
+  // against each booth's matching roof course, so omit the end caps.
+  box('plain',255.25,y+3.31,z,4.09,.18,8.88,'#b4b2a6');
+  for(const [h,H,X,d] of [[3.24,3.41,257.435,8.64],[3.49,3.598,257.35,8.79]]){
+    const lip=(x,l,u,v)=>standFace(env,'white',white,[x,y+l,z-d/2],[u,y+v,z-d/2],
+      [u,y+v,z+d/2],[x,y+l,z+d/2]);
+    lip(h<3.31?257.213:257.295,h,X,h);
+    lip(X,h,X,H);
+    lip(X,H,h<3.31?257.295:257.213,H);
+    lip(257.213,h<3.31?3.31:H,257.213,h);
+  }
   // The sports day band has deeper red ends. The lettering cannot
   // be read. Keep the coloured tails high at the rear of the opening.
   box('metal',256.47,y+3.75,z,.186,.684,9.87,'#ba3943');

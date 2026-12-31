@@ -16,6 +16,18 @@ for(const compact of [false,true])test('west stand cover, screen and folded tail
     box:(m,x,y,z,w,h,d)=>{if(centre(x,z))boxes.push({x,y:y-deck,z,w,h,d})}},W.D);
   const middle=boxes.filter(b=>near(b.z,-491.5));
   const roof=middle.find(b=>b.w>4&&b.d>8),casework=middle.find(b=>b.d===9.42);
+  // The front courses meet the booth fascias end to end. The upper
+  // lip sits directly on the roof and the lower one covers its edge.
+  const lips=faces.filter(f=>f.m==='white'&&f.a[0]>257.3&&f.n[0]>.99&&f.d[2]-f.a[2]>8);
+  assert.equal(lips.length,2);
+  for(const {a,b,d} of lips){
+    const fascia=boxes.filter(t=>near(t.y,a[1]-deck)&&near(t.y+t.h,b[1]-deck)&&near(t.x+t.w/2,a[0]));
+    assert.equal(fascia.length,2);
+    assert.ok(fascia.some(t=>near(t.z+t.d/2,a[2])));
+    assert.ok(fascia.some(t=>near(t.z-t.d/2,d[2])));
+  }
+  assert.ok(near(lips[1].a[1]-deck,roof.y+roof.h));
+  assert.ok(lips[0].a[1]-deck<roof.y&&lips[0].b[1]-deck>roof.y);
   const screen=faces.find(f=>near(f.a[2]-f.b[2],9)&&near(f.c[1]-f.b[1],5));
   const base=screen.a[1]-deck;
   assert.ok(base>roof.y+roof.h&&base-roof.y<1);
