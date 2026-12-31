@@ -6,6 +6,15 @@ export function sportsToys(W,lift){
   const batch=W.buf('plain',X,z),uv=[[0,0],[1,0],[1,1],[0,1]];
   const quad=(a,b,c,d,n,t)=>batch.quad(a,b,c,d,n,uv,W.lin(t));
   const box=(u,y,v,w,h,d,c)=>W.box('plain',X+u,Y+y,z+v,w,h,d,c);
+  // Uprights terminate inside their fittings, so only the sides show.
+  function stem(u,v,lo,hi,w,d,c,top=w){
+    const p=(s,t,h)=>[X+u+s*(h===hi?top:w)/2,Y+h,z+v+t*d/2];
+    const tilt=Math.atan((top-w)/2/(hi-lo));
+    for(const s of [-1,1]){
+      quad(p(-s,s,lo),p(s,s,lo),p(s,s,hi),p(-s,s,hi),[0,0,s],c);
+      quad(p(s,s,lo),p(s,-s,lo),p(s,-s,hi),p(s,s,hi),[s*Math.cos(tilt),-Math.sin(tilt),0],c);
+    }
+  }
   // Narrow tires and bright flat hubs. All six wheels share one batch.
   function wheel(u,v,r,w,col){
     const pt=(j,s)=>[X+u+s*w/2,Y+r+r*Math.cos(j*Math.PI/4),z+v+r*Math.sin(j*Math.PI/4)];
@@ -20,18 +29,19 @@ export function sportsToys(W,lift){
     wheel(s*.19,-.232,.097,.053,gold);
     // The forks meet the low centre of the handlebar. Its two ends
     // sweep up to the dark grips in the race and awards photographs.
-    box(s*.058,.123,.218,.025,.406,.033,gold);
+    stem(s*.053,.218,.136,.522,.025,.033,gold);
     W.box('plain',X+s*.103,Y+.53,z+.218,.122,.027,.033,gold,0,0,s*.53);
     box(s*.187,.563,.218,.078,.033,.037,rubber);
-    box(s*.091,.104+Math.min(0,.054*s),.218,.014,.076,.014,rubber);
-    box(s*.125,.114+.054*s,.218,.069,.032,.093,rubber);
+    const pedal=.136+.054*s;
+    stem(s*.09,.218,Math.min(.136,pedal),Math.max(.136,pedal),.014,.014,rubber);
+    box(s*.118,pedal-.016,.218,.072,.032,.093,rubber);
     wheel(-.87+.103*s,-.154,.065,.045,pink);
   }
   wheel(0,.218,.136,.065,gold);
-  box(0,.114,.218,.194,.021,.023,'#908b81');
+  box(0,.125,.218,.194,.022,.034,'#908b81');
   box(0,.08,-.232,.382,.037,.051,gold);
   box(0,.11,-.007,.042,.06,.469,gold);
-  box(0,.15,-.136,.055,.155,.043,gold);
+  stem(0,-.136,.15,.315,.041,.043,gold);
   box(0,.304,-.135,.213,.042,.177,rubber);
   box(0,.328,-.225,.21,.129,.036,gold);
   box(0,.508,.218,.132,.028,.036,gold);
@@ -48,7 +58,9 @@ export function sportsToys(W,lift){
   W.solid(X,z,.46,.71);
   wheel(-.87,.194,.076,.04,pink);
   box(-.87,.081,.008,.176,.037,.422,pink);
-  box(-.87,.08,.194,.029,.52,.031,'#e0d7ce');
+  // Pink flared collar under the grips in the awards window photo.
+  stem(-.87,.194,.095,.504,.029,.031,'#e0d7ce');
+  stem(-.87,.194,.504,.592,.029,.031,pink,.14);
   box(-.87,.58,.194,.35,.036,.041,pink);
   W.solid(X-.87,z,.327,.51);
 

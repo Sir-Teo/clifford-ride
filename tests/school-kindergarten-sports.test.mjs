@@ -21,7 +21,23 @@ test('the hopper and both basketballs have outward triangles through both poles'
       assert.ok(edge(u).cross(edge(v)).dot(new Vector3(...n))>1e-8);
     }
   }
-  assert.ok(triangles<740);
+  assert.ok(triangles<=722);
+});
+
+test('the pink scooter collar flares from the shaft into the handlebar',()=>{
+  const bar=boxes.find(([,,,,w])=>w===.35);
+  const collar=faces.filter(([a,,,,,,c])=>c==='#ed438d'&&a[1]>.5);
+  assert.equal(collar.length,4);
+  const shaft=faces.filter(([,,,,,,c])=>c==='#e0d7ce');
+  assert.equal(shaft.length,4);
+  for(const [i,[a,b,c,d,n]] of collar.entries()){
+    assert.deepEqual(a,shaft[i][3]);
+    assert.deepEqual(b,shaft[i][2]);
+    assert.ok(c[1]>bar[2]&&c[1]<bar[2]+bar[5]);
+    assert.ok(Math.abs(d[0]-bar[1])>Math.abs(a[0]-bar[1])&&Math.abs(d[0]-bar[1])<bar[4]/2);
+    const edge=p=>new Vector3(...p).sub(new Vector3(...a));
+    assert.ok(edge(b).cross(edge(d)).normalize().dot(new Vector3(...n))>.999);
+  }
 });
 
 test('the tricycle fork joins the centre bar and both grips rise inside the wheel footprint',()=>{

@@ -109,7 +109,8 @@ test('the awards photo equipment fits below the five-pane window off the perimet
     assert.equal(cups.length,2);
     const tread=planes.filter(([m,a])=>m==='plain'&&a[0]>352.38&&a[0]<353.7&&
       a[2]> -53.6&&a[2]< -52.82&&a[1]<34.1);
-    const rims=tread.filter(([,a,b,c,d,n])=>Math.abs(n[0])===1);
+    // Wheel fans start at the top of the rim, unlike the upright stems.
+    const rims=tread.filter(([,a,b,c,d,n])=>Math.abs(n[0])===1&&a[1]>b[1]&&a[1]>d[1]);
     assert.equal(rims.length,6*2*3);
     const hinged=planes.filter(([m,,,,,n])=>m==='foyer'&&n[1]>.3&&n[2]>.9);
     assert.equal(hinged.length,2);
