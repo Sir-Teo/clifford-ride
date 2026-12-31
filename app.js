@@ -3047,7 +3047,8 @@ function endTrail(){
 }
 async function startCampus(site){
   if(fly||paused||!D.academy)return;
-  await ensureSchool();
+  // Once loaded, apply directory actions in the same input tick.
+  if(!door)await ensureSchool();
   if(fly||paused||!door)return;
   menu.closePlaces();audio();
   bookmark(site.target?'#walkto/'+site.target.id:site.id==='lower'?'#walkschool':(site.storey!=null?'#showcase/':site.rooms?'#campus/':'#xueyuan/')+site.id);
@@ -3059,7 +3060,7 @@ async function visitRoom(id,shot=0){
   // A directory shortcut puts the walker at the same door as a visit
   // on foot. Return through that doorway to continue around campus.
   if(id!=='lower'&&!openRooms[id])return;
-  await ensureSchool();
+  if(!door)await ensureSchool();
   if(!door)return;
   resetInput();
   const start=id==='lower'?{...schoolStart,z:-123.94}:door[openRooms[id]].arrival(null,0,id,shot);
