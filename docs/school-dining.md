@@ -51,4 +51,10 @@ The moving camera sees the sash edges separately from the fixed glass. Both shar
 
 Follow the window table toward the far wall in [view 1](../index.html#school/dining/1). In the [sports day pan](https://www.bilibili.com/video/BV1CJ41127ms/?t=222) at 03:41.6, 03:42.4 and 03:43.3, a pale cyan strip sits between a grey hood and a darker bottom edge. A second fixture appears across the room. The thin grille bars, depth of the rail and hangers are estimates. Neither the film nor the [division and event sources](wechat-sources.md#division-and-event-searches) establish their function.
 
-Flat luminous panels and grille strips replace solid blocks. The hangers meet the hood and ceiling. Both profiles now use 31,664 triangles in eight batches, saving 108 triangles without adding lights or textures.
+Flat luminous panels and grille strips replace solid blocks. The hangers meet the hood and ceiling. Both profiles save 108 triangles without adding lights or textures.
+
+### Carton beside the water taps
+
+Look just right of the red indicator in [view 4](../index.html#school/dining/4). At [04:42.3–04:42.7](https://www.bilibili.com/video/BV1CJ41127ms/?t=282), the pan brings the carton into view above the black table braces. A pale face adjoins the brown face, which carries three light marks narrowing toward the base. Their sizes and the folds over the rim are estimates. No lettering is clear enough to identify the contents.
+
+The four flaps share the two-sided material used by the loose sheets. Thin vents and the omission of hidden faces on the drains, pipe and table legs bring the hall to 31,490 triangles in eight batches. The [tests](../tests/school-dining.test.mjs) check the three widths, the flap and the clear approach from the centre aisle.

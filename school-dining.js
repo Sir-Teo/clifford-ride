@@ -297,7 +297,7 @@ function notices({art,box,panel,beam,V,compact}){
   }
 }
 
-function drinkingWater({box,cyl}){
+function drinkingWater({box,cyl,panel}){
   const x=-7.437,z=10.713;
   const m=(...p)=>box('metal',...p);
   m(x,.011,z,.58,.754,1.109,steel);
@@ -309,31 +309,38 @@ function drinkingWater({box,cyl}){
     m(x-.011,1.041,Z,.236,.034,.04,frame);
     cyl('metal',x+.094,.961,Z,.026,.097,steel,9);
     m(x-.025,1.065,Z,.079,.042,.052,'#276580');
-    cyl('metal',x+.096,.796,Z,.083,.014,'#374040',12);
+    cyl('metal',x+.096,.796,Z,.083,.014,'#374040',12,.083,2);
   }
   m(x+.302,.514,z,.035,.181,.296,dark);
   box('glow',x+.323,.567,z,.012,.082,.099,'#ef493a');
-  for(let i=0;i<6;i++)m(x+.294,.11+i*.034,z,.024,.015,.486,frame);
-  cyl('plain',-7.64,0,z+.669,.026,3.42,'#307ea2',8);
+  for(let i=0;i<6;i++)panel('metal',x+.306,.11+i*.034,z,.486,.015,pi/2,frame);
+  cyl('plain',-7.64,0,z+.669,.026,3.42,'#307ea2',8,.026,0);
 }
 
 // At 04:42 the pan continues past the three taps. A braced side table
 // holds an open carton. Treat the pale shapes over its rim as paper.
-function sideTable({box,beam,V,buf,lin,panel}){
+function sideTable({box,beam,V,buf,lin,panel,plane}){
   const x=standX,z=standZ;
   box('plain',x,.74,z,.644,.033,.97,'#dfc39c');
   for(const s of sides)for(const t of sides){
     const X=x+s*.267,Z=z+t*.41;
-    box('metal',X,0,Z,.037,.74,.043,dark);
+    beam('metal',V(X,0,Z),V(X,.74,Z),.037,.043,dark,true);
     beam('metal',V(X,.542,Z),V(X,.74,Z-t*.182),.025,.028,dark);
   }
   const u=x+.046,v=z+.164;
   box('plain',u,.773,v,.282,.219,.294,'#a67d50');
-  box('plain',u,.992,v,.263,.006,.276,'#624a35');
+  plane('plain',u,.994,v,.263,.276,'#624a35');
+  // At 04:42.44 three pale marks narrow down the brown face. The
+  // adjacent face is largely pale. Keep these as unlettered patches.
+  for(let i=0;i<3;i++)panel('plain',u+.143,.786+i*.059,v,.061+i*.043,.042,pi/2,ivory);
+  panel('plain',u,.779,v-.149,.239,.202,pi,'#dedbd4');
+  // Open leaves are thin, like the sheets folded over them.
+  const flap=buf('shell');
   for(const s of sides){
-    box('plain',u+.166*s,.982,v,.006,.082,.291,'#ca9c68',0,0,-s*.68);
-    box('plain',u,.989,v+s*.157,.281,.123,.007,'#b28b60',0,s*.16);
-    panel('plain',u+.143,.852+s*.019,v,s<0?.079:.131,.012,pi/2,ivory);
+    const end=(k,t)=>[u+s*(.141+.051*t),.992+.064*t,v+k*.146];
+    const side=(k,t)=>[u+k*.14,.992+.12*t,v+s*(.147+.02*t)];
+    flap.quad(end(-1,0),end(1,0),end(1,1),end(-1,1),[s*.78,-.62,0],uv,lin('#ca9c68'));
+    flap.quad(side(-1,0),side(1,0),side(1,1),side(-1,1),[0,-.164,s*.986],uv,lin('#b28b60'));
   }
   // Fold four loose sheets over the lip at different heights.
   for(let i=0;i<4;i++){

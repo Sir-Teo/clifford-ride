@@ -23,7 +23,7 @@ for(const compact of [true,false])test('sports day dining room, compact='+compac
     const f=floors[0],meshes=scene.children.filter(o=>o.isMesh);
     assert.equal(diningViews.length,6);
     assert.ok(meshes.length<=8);
-    assert.ok(meshes.reduce((s,m)=>s+m.geometry.index.count/3,0)<31700);
+    assert.ok(meshes.reduce((s,m)=>s+m.geometry.index.count/3,0)<31500);
     const atlas=meshes.find(m=>m.material.map?.image.labels?.join('').includes('文明用餐'));
     assert.ok(atlas&&atlas.material.map.image.labels.includes('牛奶'));
     assert.ok(atlas.material.map.image.labels.join('').includes('按需取餐'));
@@ -116,6 +116,15 @@ for(const compact of [true,false])test('sports day dining room, compact='+compac
     const carton=hit(579,290).point,desk=hit(620,325).point;
     assert.ok(Math.abs(carton.z-9.66)<.1&&carton.y>desk.y+.12);
     assert.ok(Math.abs(desk.y-.773)<.005);
+    // The 04:42 carton has a narrower pale mark in each successive row
+    // down the front. The open flap projects beyond the body at the top.
+    const face=(y,dz=0)=>new Raycaster(new Vector3(-6.79,y,9.663+dz),new Vector3(-1,0,0))
+      .intersectObjects(meshes,false)[0].point.x;
+    for(const [i,w] of [.061,.104,.147].entries()){
+      const y=.807+.059*i;
+      assert.ok(face(y,w/2-.006)>face(y,w/2+.006)+.001);
+    }
+    assert.ok(face(1.041,.12)>face(.857,.12)+.03);
     assert.ok(!f.safe(-7.3,9.5)&&!f.safe(-7.3,8.81));
     for(let i=0;i<42;i++)assert.ok(f.safe(-6.31,8.34+i*.07));
 
