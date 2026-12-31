@@ -4,7 +4,7 @@ import {Raycaster,Vector3} from '../lib/three.module.min.js';
 import {makeSchoolRoom} from '../school-room.js';
 import {makeComputers} from '../school-computers.js';
 
-for(const compact of [true,false])test('Elementary earcups share the keyboard sheet, compact='+compact,()=>{
+for(const compact of [true,false])test('Elementary headsets and rear monitor labels share the keyboard sheet, compact='+compact,()=>{
   const old=globalThis.document,gradient={addColorStop(){}};
   const g=new Proxy({createLinearGradient:()=>gradient},{get:(o,k)=>o[k]??(()=>{})});
   globalThis.document={createElement:()=>({getContext:()=>g})};
@@ -14,7 +14,7 @@ for(const compact of [true,false])test('Elementary earcups share the keyboard sh
     const meshes=room.scene.children.filter(m=>m.isMesh);
     const sheet=meshes.find(m=>m.material.map?.image.width===320);
     assert.equal(sheet.material.map.image.height,112);
-    assert.equal(sheet.geometry.index.count/6,32+19*2);
+    assert.equal(sheet.geometry.index.count/6,32+19*2+28);
     // First left desk. Both cup centres should sample the same dark inset,
     // while the keyboard ends before the painted ring begins.
     const hit=(x,z)=>new Raycaster(new Vector3(x,.8,z),new Vector3(0,-1,0),0,.08)
@@ -24,8 +24,16 @@ for(const compact of [true,false])test('Elementary earcups share the keyboard sh
       assert.ok(Math.abs(uv.x*320-300)<1&&Math.abs(uv.y*112-56)<1);
     }
     assert.ok(hit(-.956-.03+.171,2.105).x*320<=281);
+    // The 28 conventional monitors use the top of the same margin.
+    // The bright band and upper grille must clear the housing and stem.
+    for(const [y,v] of [[.972,24.5],[1.02,15.5],[1.084,3.5]]){
+      const face=new Raycaster(new Vector3(-.956,y,1.7),new Vector3(0,0,1),0,.2)
+        .intersectObjects(meshes,false)[0];
+      assert.equal(face.object,sheet);
+      assert.ok(Math.abs(face.uv.x*320-300)<.1&&Math.abs((1-face.uv.y)*112-v)<.1);
+    }
     assert.equal(meshes.length,10);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<18000);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<17680);
   }finally{
     room?.dispose();
     if(old===undefined)delete globalThis.document;else globalThis.document=old;

@@ -33,10 +33,19 @@ export function makeComputers(W){
       if(j===4&&i>3&&i<10)continue;
       g.fillRect(i*18+7,6+j*21,j===4&&i===3?123:15,16);
     }
-    // Use the margin for the pale earcup ring and its dark centre.
+    // The monitor backs show a grey inventory plate with a pale band.
+    // Pack this and the grille above the earcup ring in the margin.
+    g.fillStyle=ink;g.fillRect(280,0,40,35);
+    g.fillStyle=pc;
+    for(let i=0;i<6;i++)g.fillRect(284+6*i,3,4,1);
+    g.fillStyle='#687178';g.fillRect(293,8,14,19);
+    g.fillStyle=steel;
+    for(const y of [10,21,24])g.fillRect(295,y,10,1);
+    g.fillStyle=trim;g.fillRect(296,14,9,3);
     g.beginPath();g.arc(300,56,11,0,2*pi);
     g.lineWidth=6;g.strokeStyle='#abc578';g.stroke();
   });
+  const back=[[.88125,80/112],[.99375,80/112],[.99375,110/112],[.88125,110/112]];
   const keyboard=[[0,0],[.875,0],[.875,1],[0,1]];
   const ring=[[.8875,5/14],[.9875,5/14],[.9875,9/14],[.8875,9/14]];
   for(const row of [0,1,2,3]){
@@ -59,10 +68,10 @@ export function makeComputers(W){
       if(open)foldingConsole(W,b,x,Z);
       else{
         b(x,.736,Z,.247,.019,.17,pc);
-        b(x,.748,Z-.047,.069,.263,.061,pc);
+        b(x,.748,Z-.047,.069,.206,.061,pc);
         b(x,.869,Z,.472,.305,.044,pc);
         b(x,.917,Z-.036,.293,.195,.045,ink);
-        panel('plain',x,1.008,Z-.061,.113,.041,pi,trim);
+        panel('keys',x,.932,Z-.061,.253,.16,pi,pearl,back);
         panel('plain',x,1.128,Z-.024,.068,.021,pi,steel);
         panel(row===2&&j%2?'maze':(row+j)%3===1?'logic':'screen',x,.893,Z+.024,.433,.258);
         panel('glow',x+.202,.879,Z+.026,.012,.007,0,'#71ddba');
@@ -71,7 +80,7 @@ export function makeComputers(W){
         const cable=[V(x-.069,.928,Z-.058),V(x-.087,.806,Z-.123),
           V(x-.119,.743,Z-.149),V(x-.105,.737,Z-.123)];
         for(let k=1;k<cable.length;k++)beam('plain',cable[k-1],cable[k],.006,.006,pc,true);
-        for(let k=0;k<6;k++)panel('plain',x-.117+.042*k,1.083,Z-.061,.025,.006,pi,pc);
+        panel('plain',x-.069,.918,Z-.062,.031,.024,pi,'#31547a');
       }
       b(x-.03,.734,z+.105,.351,.018,.121,pc);
       plane('keys',x-.03,.754,z+.105,.343,.118,'#ffffff',keyboard);
