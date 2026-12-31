@@ -24,12 +24,23 @@ function kit(g){
   for(const [i,c,ink] of [[0,blue,'#f5f7ff'],[1,yellow,navy]]){
     const x=512+64*i;
     g.fillStyle=c;g.fillRect(x,0,64,128);
+    // The athletics photos show outlined numbers, dark shoulder inserts
+    // and side stripes. Keep the lettering illustrative on both shirts.
+    for(const side of [-1,1]){
+      g.save();g.translate(x+32,0);g.scale(side,1);
+      g.fillStyle=navy;
+      g.beginPath();g.moveTo(12,0);g.lineTo(32,0);g.lineTo(32,23);g.lineTo(21,9);g.fill();
+      g.fillStyle=ink;g.fillRect(23,46,1.5,70);
+      g.restore();
+    }
     g.fillStyle=navy;
     for(const u of [0,57])g.fillRect(x+u,0,7,128);
     g.fillRect(x,117,64,5);
     g.beginPath();g.moveTo(x+17,0);g.lineTo(x+32,19);g.lineTo(x+47,0);g.fill();
     g.fillStyle=ink;g.font='bold 12px sans-serif';g.fillText('CLIFFORD',x+32,43,43);
-    g.font='900 45px sans-serif';g.fillText(i?'08':'26',x+32,88,41);
+    g.font='900 45px sans-serif';g.strokeStyle=i?'#fff4c4':navy;g.lineWidth=5;
+    g.strokeText(i?'08':'26',x+32,88,41);
+    g.fillText(i?'08':'26',x+32,88,41);
   }
   g.restore();
 }
@@ -68,6 +79,45 @@ function volleyball(W,z){
       if(j>0)b.tri(i,i+9,i+10);
       if(j<7)b.tri(i,i+10,i+1);
     }
+  }
+}
+
+// The athletics sideline has separate lime seats on a shared silver frame.
+// Infer a scooped pan, bowed back and rolled edges from that silhouette.
+// Each closed profile runs around the cross section in the XY plane.
+// Sweep it across the width, drawing the two corners in at each end.
+function seatShell(W,z,back){
+  const b=W.buf('plain'),colour=W.lin(back?'#b9de44':'#a9d535');
+  const profile=back?[
+    [2.106,.573],[2.112,.554],[2.143,.56],[2.169,.875],[2.161,.901],
+    [2.139,.907],[2.128,.891],[2.107,.699]
+  ]:[
+    [1.74,.446],[1.747,.424],[2.135,.424],[2.152,.446],[2.143,.477],
+    [2.114,.484],[1.994,.482],[1.79,.496],[1.755,.489]
+  ];
+  const n=profile.length,start=b.nv,columns=[-1,-.95,-.77,0,.77,.95,1];
+  for(const u of columns){
+    const round=Math.max(0,Math.abs(u)-.77);
+    const scale=1-round*round*4;
+    for(let j=0;j<n;j++){
+      const [x,y]=profile[j], [ax,ay]=profile[(j+n-1)%n], [bx,by]=profile[(j+1)%n];
+      const dx=by-ay,dy=ax-bx,dz=(back?.34*dx:-.25*dy)*u;
+      const length=Math.hypot(dx,dy,dz);
+      const X=back?x-.038*u*u:1.95+(x-1.95)*scale;
+      const Y=back?.73+(y-.73)*scale:y+.028*u*u;
+      const k=b.v(X,Y,z+u*(back?.224:.237),dx/length,dy/length,dz/length,0,0,...colour);
+      if(u!==-1){
+        const next=j===n-1?k+1-n:k+1;
+        b.tri(k-n,next-n,k);b.tri(k,next-n,next);
+      }
+    }
+  }
+  for(const end of [start,start+(columns.length-1)*n]){
+    // Give each cap a true side normal so winding correction cannot
+    // turn the end inside out when the shell curves toward its centre.
+    const side=end===start?-1:1;
+    const centre=b.v(back?2.095:1.95,back?.73:.482,z+side*(back?.224:.237),0,0,side,0,0,...colour);
+    for(let j=0;j<n;j++)b.tri(centre,end+j,end+(j+1)%n);
   }
 }
 
@@ -114,9 +164,11 @@ export function sportsFoyer(W,extra){
   }
   metal(1.98,.357,z,.071,.067,1.43,'#596368');
   for(const v of [z-.535,z,z+.535]){
-    plain(1.958,.42,v,.439,.062,.474,'#a9d535');
-    for(const s of [-1,1])metal(2.123,.456,v+.166*s,.027,.225,.025,silver);
-    plain(2.149,.548,v,.054,.355,.45,'#b9de44',0,0,-.119);
+    seatShell(W,v,false);seatShell(W,v,true);
+    for(const s of [-1,1]){
+      metal(1.997,.418,v+.156*s,.293,.037,.027,silver);
+      metal(2.113,.434,v+.156*s,.023,.209,.025,silver);
+    }
   }
   volleyball(W,z);
   for(const x of [-1.875,1.963])plane('plain',x,.009,z,.38,1.52,'#c3bca8');

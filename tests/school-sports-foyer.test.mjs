@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {Raycaster,Vector3} from '../lib/three.module.min.js';
 import {makeSchoolRoom} from '../school-room.js';
 import {foyerDoors,doorstep,makeFoyer} from '../school-entries.js';
 
@@ -22,6 +23,21 @@ for(const compact of [true,false])test('Recreation Center kit and five clear rou
     for(const word of ['COUGARS','26','08','BADMINTON'])assert.ok(words.includes(word),word);
     const count=meshes.reduce((n,m)=>n+m.geometry.index.count/3,0);
     assert.ok(count<5400,String(count));
+    // The ball rests in the middle pan. Check both outer seats from
+    // above so that a flipped or missing triangle cannot expose the rail.
+    const height=z=>new Raycaster(new Vector3(1.994,1,z),new Vector3(0,-1,0),0,.6)
+      .intersectObjects(meshes,false)[0].point.y;
+    for(const side of [-1,1]){
+      const z=-5.03+side*.535;
+      for(const [x,y,width] of [[1.95,.48,.237],[2.095,.72,.224]]){
+        const ray=new Raycaster(new Vector3(x,y,z+side*.26),new Vector3(0,0,-side),0,.06);
+        assert.ok(Math.abs(ray.intersectObjects(meshes,false)[0].distance-(.26-width))<.001);
+      }
+      assert.ok(Math.abs(height(z)-.482)<.001);
+      assert.ok(height(z+.18)>height(z)+.014);
+      assert.ok(height(z-.18)>height(z)+.014);
+    }
+    assert.ok(Math.abs(height(-5.03)-(.482+.212))<.005);
     const [floor]=room.floors;
     assert.equal(floor.safe(-1.87,-5.03),false,'kit rail');
     assert.equal(floor.safe(1.98,-5.03),false,'three-seat bench');
