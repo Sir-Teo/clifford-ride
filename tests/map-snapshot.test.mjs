@@ -118,3 +118,16 @@ test('metric lines keep exact bends, unrounded survey points and floating grade 
   const previous={delta:3,D:{trees:''},roads:source.roads,terrain:{nx:1,h:'',grades:[1,.5]},footprints:[]};
   assert.deepEqual(unpackMap(previous).roads,source.roads);
 });
+
+test('the Fuyin forecourt covers the old tree row and keeps the mat between the scooter bays',()=>{
+  const symbol=type=>baked.D.sitePlans.find(([kind,p])=>kind===type&&p[0][0]>390&&p[0][1]>40&&p[0][1]<80)[1];
+  const mat=symbol('mat'),court=symbol('court'),lines=symbol('boundary');
+  assert.deepEqual(court.slice(0,3),[[394.9,41.76],[411.25,41.76],[411.25,78.19]]);
+  assert.equal(mat[0][0],404.1);
+  assert.ok(mat[1][0]<405.9&&mat[0][1]<54.38&&mat[2][1]>54.38);
+  assert.equal(lines.length,39);
+  for(let j=0;j<=12;j++){
+    const z=Number((43.26+2.89*j).toFixed(2));
+    assert.deepEqual(lines.slice(3*j,3*j+3),[[411.2,z],[405.9,z],[411.2,z]]);
+  }
+});

@@ -304,6 +304,21 @@ function sitePlans(walks){
     // Gate 5 already has its own painted apron in gate-five-map.js.
     const crossings=zebraCrossings(world.roads),fuyin=world.roads[9];
     for(const d of crossings.get(fuyin))stripes(fuyin,d,3.2);
+    // Shop terrace, entrance and the return through the hedge.
+    // Cover the original canopy symbols only where the shop was built.
+    add('court',[[394.9,41.76],[411.25,41.76],[411.25,78.19],[399.27,78.19],
+      [399.27,81.72],[398.09,81.72],[398.09,78.19],[394.9,78.19]]);
+    // The mat extends inside the doors. Expose only the part on the terrace.
+    const face=fuyinRing[1][0],edge=404.38+1.39/2;
+    rect('mat',(face+edge)/2,54.38,(edge-face)/2,1.085);
+    // Trace all twelve bay outlines in one stroke. Follow the kerb back
+    // from the last bay to close the path without a diagonal across it.
+    const bays=[];
+    for(let j=0;j<=12;j++){
+      const z=43.26+2.89*j;
+      bays.push([411.2,z],[405.9,z],[411.2,z]);
+    }
+    add('boundary',bays);
     // The five canopy modules share a 2.73 m pitch at the Cuihu stop.
     for(let k=-2;k<=2;k++)rect('busRoof',409.86,243.45+k*2.73,1.365,1.365);
     for(const d of crossings.get(school))if(d!==291.5)stripes(school,d,3.2);
