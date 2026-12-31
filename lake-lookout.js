@@ -169,11 +169,24 @@ function shelter(site,lamps){
       skin.quad(P(i,r,-.041),P(i+1,r,-.041),P(i+1,R),P(i,R),[nx*f*k,k,nz*f*k],uv,tile[(i+3*j)%4]);
       skin.quad(P(i,R),P(i+1,R),P(i+1,R,-.042),P(i,R,-.042),[nx,0,nz],uv,lin('#873e2b'));
     }
-    // Raised hip caps follow the sweep of the eaves.
-    for(let j=0;j<5;j++){
-      const r=.21+(roofRadius-.21)*j/5,R=.21+(roofRadius-.21)*(j+1)/5;
-      beam('plain',point(i,r,height(r)+.046),point(i,R,height(R)+.046),.114,.109,'#cf7652');
+    // Fold each hip over both adjoining pitches. Sink the edges below
+    // the tile laps and close only the exposed end above the fascia.
+    const cap=lin('#cf7652');
+    function face(a,b,c,d){
+      const n=b.clone().sub(a).cross(d.clone().sub(a)).normalize();
+      skin.quad(a.toArray(),b.toArray(),c.toArray(),d.toArray(),n.toArray(),uv,cap);
     }
+    let last;
+    for(let j=0;j<=5;j++){
+      const r=.21+(roofRadius-.21)*j/5;
+      const row=[-.104,-.038,.038,.104].map(t=>{
+        const h=height(r)+(Math.abs(t)<.05?.098:-.061);
+        return point(i,r,h).lerp(point(i+Math.sign(t),r,h),Math.abs(t)/r);
+      });
+      if(last)for(let k=0;k<3;k++)face(last[k],last[k+1],row[k+1],row[k]);
+      last=row;
+    }
+    face(...last);
   }
   cyl('plain',X,eave+.015,Z,.275,.17,wood,12);
   cyl('plain',X,eave+1.68,Z,.32,.25,'#a3482d',12,.17);

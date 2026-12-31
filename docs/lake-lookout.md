@@ -37,3 +37,11 @@ The [round trip](../tests/estate-east-pavilion.cjs) starts at the bend north of 
 [Look down the terrace](../index.html#survey/556/700.8/296/-13/62/4.5) and follow the pale band below the tiles around the corners. The 2017, 2019, 2022 and 2025 tiles above show pale surfaces around the roof. They cannot separate the edge of the roof from the paving in every view. The 62 mm painted strip, flared capitals and bevels on the column bases are interpretations.
 
 The eight sides now meet at mitred corners. Each column runs from below the sloping paving to the underside of the roof, with no internal caps at the seven joins. Together these changes remove 416 triangles and 1,312 vertices in either quality setting. They add 379 bytes to the gzipped source module, with no new materials or textures. The [geometry checks](../tests/lake-lookout.test.mjs) compare joint positions and face directions in both settings.
+
+## Caps along the roof corners
+
+[Look across the roof from the path](../index.html#survey/556/700.8/296/-17/62/6.64). The 2019, 2022 and 2025 aerials above show a warm red roof with a lighter edge and a compact polygonal outline. They do not resolve individual tile joints. The eight raised caps, their 16 cm overall width and the narrow flat crest are estimates.
+
+The previous five separate beams on each corner left horizontal joints and exposed their undersides above the sloping tiles. Each cap now folds over both slopes, with a continuous crest from the finial to the eave. The two edges extend below the tile laps. Only the outer end needs a closing face. The [geometry check](../tests/lake-lookout.test.mjs) counts matching vertices at every join in both profiles.
+
+All eight caps use 256 triangles and 512 vertices, down from 480 triangles and 960 vertices. The minified, gzipped module grew by 150 bytes. The linked view drew 224 fewer triangles in both browsers with calls unchanged at 839 in desktop Chromium and 362 in mobile WebKit. Both walked 38.86 m from path 713 and back with a maximum step of 9.4 mm and no WebGL errors.

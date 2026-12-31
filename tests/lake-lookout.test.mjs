@@ -76,6 +76,21 @@ for(const compact of [true,false])test((compact?'compact':'full')+' retains the 
       rings[j].set(key,(rings[j].get(key)||0)+1);
     }
   }
+  // A hip has six cross-sections, three exposed strips and one eave
+  // cap. Check the coincident vertices at each bend in both profiles.
+  const stone=cells.lakeStone,cap=W.lin('#cf7652').map(v=>Math.floor(v*32768));
+  const corners=new Map();
+  let capVertices=0;
+  for(let i=0;i<stone.nv;i++){
+    if(!cap.every((v,j)=>stone.C[i*4+j]===v))continue;
+    const [x,y,z]=stone.P.subarray(i*3,i*3+3),key=[x,y,z].join();
+    assert.ok(y>eave+.15&&Math.hypot(x-550.2,z-697.8)<=roofRadius);
+    corners.set(key,(corners.get(key)||0)+1);
+    capVertices++;
+  }
+  assert.equal(capVertices,8*(5*3+1)*4);
+  assert.equal(corners.size,8*6*4);
+  assert.equal([...corners.values()].filter(n=>n===1).length,8*2,'only the hidden ends at the finial');
   assert.equal(lip.size,16);
   for(const count of lip.values())assert.equal(count,4,'two bays meet above and below the seam');
   for(const ring of rings){
