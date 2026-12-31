@@ -120,8 +120,8 @@ function wicket(W,x,z){
   for(const s of [-1,1])box('metal',x+1.393,y+1.033,z-.079+.046*s,.136,.031,.049,steel);
   W.solid(x+.908,z-.079,1.38,.097);
 
-  // Keep an eight-petal frieze between the two piers when the small
-  // gate is folded inward. Open squares alternate with the rosettes.
+  // 20 Feb 2024, 07:25. Eight spokes run from an open centre to
+  // the edges and corners of alternate panels above the passage.
   const Z=-303.24,Y=ground(x,Z)+.148;
   for(const h of [2.02,2.229])box('metal',x,Y+h,Z,.071,.042,1.53,iron);
   for(let i=-3;i<=4;i++){
@@ -129,12 +129,10 @@ function wicket(W,x,z){
     box('metal',x,Y+2.055,v-.107,.039,.18,.023,iron);
     if(i%2||i===4)continue;
     for(let j=0;j<8;j++){
-      const a=j*Math.PI/4;
-      const p=(r,t)=>V(x,Y+2.145+r*Math.cos(a)-t*Math.sin(a),v+r*Math.sin(a)+t*Math.cos(a));
-      for(const s of [-1,1]){
-        beam('metal',p(.012,0),p(.057,s*.018),.014,.011,iron);
-        beam('metal',p(.057,s*.018),p(.104,0),.014,.011,iron);
-      }
+      const a=j*Math.PI/4,c=Math.cos(a),s=Math.sin(a);
+      const p=(r,t=0)=>V(x,Y+2.145+r*c-t*s,v+r*s+t*c);
+      beam('metal',p(.034,-.017),p(.034,.017),j%2?.028:.026,.016,iron);
+      beam('metal',p(.034),p(j%2?.133:j%4?.101:.09),.021,.019,iron);
     }
   }
 }

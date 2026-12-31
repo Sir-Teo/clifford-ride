@@ -10,8 +10,11 @@ W.setData(data);
 W.prepRoads();
 for(const compact of [true,false])test('Gate 5 corner from the zebra to the wicket, compact='+compact,()=>{
   const ground=W.ground,solids=[],wheels=[],flags=[],bridge=[],noop=()=>{};
-  const lenses=[],guards=[];
-  const site={...W,compact,box:noop,cyl:noop,ball:noop,beam:noop,sign:noop,fence:noop,
+  const lenses=[],guards=[],grille=[];
+  const site={...W,compact,box:noop,cyl:noop,ball:noop,sign:noop,fence:noop,
+    beam(m,a,b,w,h){
+      if(a.x===253.2&&b.x===a.x&&Math.abs(a.z+303.24)<.75)grille.push({a,b,h});
+    },
     at:(...p)=>p,V:(...p)=>new Vector3(...p),solid:(...p)=>solids.push(p),
     put:(m,g,p,c,trim)=>{
       if(g.parameters.radiusTop===.096)wheels.push(p);
@@ -34,6 +37,22 @@ for(const compact of [true,false])test('Gate 5 corner from the zebra to the wick
       if(m==='pave'&&n[1]===1&&a[0]===245.46)bridge.push(a,b,c,d);
     }})};
   assert.ok(collegeGates(site));
+  assert.ok(grille.length*12<=576);
+  for(const z of [-303.668,-303.24,-302.812]){
+    const y=ground(253.2,-303.24)+.148+2.145;
+    const bars=grille.filter(({a})=>Math.abs(a.z-z)<.107);
+    assert.equal(bars.length,16);
+    let corners=0,edges=0;
+    for(const {a,b,h} of bars){
+      const middle=a.clone().lerp(b,.5);
+      assert.ok(Math.hypot(middle.y-y,middle.z-z)-h/2>.02,'open centre');
+      const dz=Math.abs(b.z-z),dy=Math.abs(b.y-y);
+      if(dz>.09&&dy>.08)corners++;
+      else if(dz>.09||dy>.08)edges++;
+    }
+    assert.equal(corners,4);
+    assert.equal(edges,4);
+  }
   assert.equal(lenses.length,3);
   for(const lens of lenses){
     const wires=guards.filter(a=>a.z===lens.z).sort((a,b)=>a.y-b.y);
