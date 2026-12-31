@@ -64,8 +64,7 @@ function paving(W){
   }
   return court;
 }
-function play(W){
-  climbingFrame(W);playhouse(W);
+export function splashPool(W){
   // A tiled splash pool with a white picket fence below the north windows.
   const [[a,b],,[A,B]]=plunge,u=(a+A)/2,v=(b+B)/2;
   const w=A-a,d=B-b,steel='#a9afb1';
@@ -85,32 +84,53 @@ function play(W){
     W.box('schoolTile',u,floor+.176,v+side*(d/2+.071),w+.29,.16,.15,'#97ccd3');
     W.box('schoolTile',u+side*(w/2+.08),floor+.176,v,.17,.16,d,'#97ccd3');
   }
-  // Entrance treads, two rails and the narrow grate above the overflow.
+  // The shallow bay ends at the inner rail. Only the upper treads
+  // rise above the filled pool's waterline.
+  const lip=a+1.61;
+  W.box('schoolTile',a+.805,floor+.19,v-.76,1.61,.113,d-1.52,'#8bcbd8');
+  W.box('schoolTile',lip,floor+.19,v-.76,.115,.16,d-1.52,'#a1d6df');
   for(let i=0;i<4;i++)
-    W.box('schoolTile',a+.154+i*.306,floor+.198,v,.306,.209-i*.056,1.7,'#99d6df');
-  for(const side of [-1,1]){
-    const z=v+side*.855;
-    for(let j=0;j<2;j++)W.cyl('metal',a+j*1.07,floor+.195,z,.025,.87-.165*j,steel,8);
-    W.box('metal',a+.535,floor+.956,z,1.14,.045,.045,steel,0,0,-.153);
+    W.box('schoolTile',a+.2+i*.4,floor+.195,B-.76,.4,.197-i*.052,1.52,'#99d6df');
+  for(const z of [B-1.52,B-.025]){
+    for(let j=0;j<2;j++)W.cyl('metal',a+.17+j*1.38,floor+.195,z,.025,.93-.23*j,steel,8);
+    W.box('metal',a+.86,floor+.988,z,1.55,.045,.045,steel,0,0,-Math.atan(1/6));
   }
-  W.box('white',u,floor+.197,B+.226,w,.047,.175,'#725e50');
-  for(let i=0;i<169;i++)W.box('metal',a+.039+i*w/169,floor+.242,B+.226,.045,.02,.177,steel);
-  W.box('hedge',u+1,floor+.026,B+.81,w-2,.49,.84,[.97,.94,.52]);
+  // A single dark channel supports the slats. Only their tops show.
+  W.box('white',u,floor+.194,B+.254,w,.06,.212,'#594e43');
+  const trim=W.details?W.details.batch('white',u,B,W.Buf,false):W.buf('white',u,B);
+  const uv=[[0,1],[1,1],[1,0],[0,0]];
+  function strip(x,z,y,width,depth,color){
+    trim.quad(...uv.map(([i,j])=>[x+(i-.5)*width,floor+y,z+(j-.5)*depth]),[0,1,0],uv,color);
+  }
+  for(let i=93;i<169;i++)strip(a+(i+.5)*w/169,B+.254,.259,.045,.212,[.56,.55,.52]);
+  // Foam boards laid over the coping, with paired recessed grips.
+  for(let i=0;i<21;i++){
+    const x=a+.23+i*.338;
+    W.box('white',x,floor+.26,B+.18,.313,.033,.437,white);
+    for(const side of [-1,1])strip(x+side*.069,B+.218,.301,.082,.028,[.19,.18,.15]);
+  }
+  W.box('schoolTile',u,floor-.09,B+.607,w,.29,.49,'#cdbca9');
+  W.box('hedge',u+1,floor+.026,B+1.177,w-2,.371,.68,[.97,.94,.52]);
+  W.box('hedge',u+1,floor+.04,B+.943,w-2,.402,.224,[1.12,.46,.37]);
+  W.box('hedge',u,floor+.12,b-.48,w,.59,.29,[.8,.78,.56]);
   for(let i=0;i<=64;i++){
     const x=a+i*w/64;
     W.box('white',x,floor+.224,b-.225,.086,.713,.058,white);
-    W.cyl('white',x,floor+.927,b-.225,.055,.073,white,5,.01);
+    W.cyl('white',x,floor+.927,b-.225,.055,.073,white,5,0);
   }
   for(const h of [.36,.774])W.box('white',u,floor+h,b-.223,w,.07,.089,white);
-  for(const z of [b+.44,B-.44]){
-    W.cyl('metal',a-.73,floor,z,.046,2.24,'#524c43',9);
-    W.cyl('plain',a-.73,floor+2.19,z,1.067,.39,'#867267',10,.139);
-  }
-  W.solid(u,v+.36,w+.64,d+1.45);
+  for(let i=0;i<=4;i++)
+    W.box('white',a+i*w/4,floor+.195,b-.183,.116,.87,.109,white);
+  const x=a-.73,z=b+1.14;
+  W.cyl('metal',x,floor,z,.046,2.39,'#524c43',9);
+  W.cyl('plain',x,floor+2.18,z,1.067,.13,'#483a46',10,1.067);
+  W.cyl('plain',x,floor+2.31,z,1.067,.29,'#807480',10,.139);
+  W.solid(x,z,.1,.1);
+  W.solid(u,v+.46,w+.64,d+2.12);
 }
 export function makeSchoolGrounds(W){
   const court=paving(W);
-  schoolGate(W);play(W);
+  schoolGate(W);climbingFrame(W);playhouse(W);splashPool(W);
   const lower=[[753,743],[756,743],[756,668],[723,668],[695,668],[691,676],[691,690],gatePoint(-9.43,-1.17)];
   const upper=[[774,649],[772,654],[772,728],[785,728]];
   W.fence(lower,1.86,4);
