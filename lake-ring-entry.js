@@ -115,18 +115,27 @@ function cones({box,ground,buf,solid,lin}){
 export function ringFurniture(site){
   const {box,cyl,solid,ground}=site;
   for(const [x,z] of [[282.59,861.57],[282.67,862.37]]){
-    const y=ground(x,z)+entryRise(z);
-    box('plain',x,y,z,.571,.879,.648,'#246591');
-    // The southern bin is open with its lid folded behind it.
-    box('plain',x,y+.865,z,.621,.059,.69,'#326a9c');
-    if(z>862){
-      box('plain',x,y+.921,z,.531,.012,.601,'#101f37');
-      box('plain',x+.345,y+.317,z,.063,.608,.676,'#285481');
-    }else{
-      box('plain',x,y+.924,z,.516,.043,.596,'#396997');
-      box('plain',x-.328,y+.896,z,.092,.039,.38,'#192934');
+    const y=ground(x,z)+entryRise(z)+.011,B=site.buf('plain',x,z);
+    const open=z>862,uv=[[0,0],[1,0],[1,1],[0,1]];
+    const wall=site.lin('#246591'),rim=site.lin('#427bab'),inside=site.lin('#163860');
+    // The body narrows to the wheel axle. Leave the open rim hollow.
+    const ring=(w,d,h)=>[[x+w,y+h,z+d],[x+w,y+h,z-d],[x-w,y+h,z-d],[x-w,y+h,z+d]];
+    const base=ring(.239,.274,-.012),top=ring(.305,.342,.924);
+    const lip=ring(.268,.30,.924),bottom=ring(.251,.284,.594);
+    for(const [j,u,v] of [[0,1,0],[1,0,-1],[2,-1,0],[3,0,1]]){
+      const k=(j+1)%4;
+      B.quad(base[j],base[k],top[k],top[j],[u,-.075,v],uv,wall,undefined,[.57,.57,1,1]);
+      B.quad(top[j],top[k],lip[k],lip[j],[0,1,0],uv,rim);
+      if(open)B.quad(lip[j],lip[k],bottom[k],bottom[j],[-u,.05,-v],uv,inside,undefined,[1,1,.38,.38]);
     }
-    for(const s of [-1,1])box('plain',x+.192,y-.01,z+s*.298,.121,.139,.087,'#212428');
+    if(open){
+      box('plain',x,y+.582,z,.502,.012,.568,'#101f37');
+      box('plain',x+.386,y+.308,z,.052,.619,.676,'#285481',0,0,.253);
+    }else{
+      box('plain',x,y+.924,z,.579,.043,.638,'#396997');
+      box('plain',x-.317,y+.896,z,.092,.039,.38,'#192934');
+    }
+    for(const s of [-1,1])box('plain',x+.192,y-.01,z+s*.278,.121,.139,.087,'#212428');
     solid(x,z,.66,.68);
   }
   // Low green markers, a blue parking plate and striped cones frame
@@ -194,12 +203,25 @@ function firePaving({ground,buf,lin}){
   }
   // Paired fields of triangular yellow and black markings.
   const panel=buf('lane',280,879),ink=lin('#302f2b'),yellow=lin('#edb537');
-  const point=(x,z)=>[x,ground(x,z)+fireWalk(x,z)+.014,z];
-  for(let k=0;k<2;k++)for(let j=0;j<6;j++){
-    const x=278.15+j*.585,z=878.64+.54*k;
-    const a=point(x,z),b=point(x,z+.54),c=point(x+.585,z+.54),d=point(x+.585,z),m=point(x+.2925,z+.54);
-    const tri=(u,v,w,col)=>panel.quad(u,v,w,w,[0,1,0],[[0,0],[0,1],[1,1],[1,1]],col);
-    tri(a,b,m,ink);tri(a,m,d,yellow);tri(d,m,c,ink);
+  // Eight yellow points face the road in each row. Sample each
+  // boundary once, including the shared seam across the two rows.
+  const paintRow=k=>Array.from({length:17},(_,i)=>{
+    if(k===2&&i%2)return;
+    const x=278.09+i*.23,z=878.47+k*.655;
+    const y=ground(x,z)+fireWalk(x,z)+.014;
+    const vertex=c=>panel.v(x,y,z,0,1,0,x-278,z-878,...c);
+    return [vertex(ink),k||i%2?vertex(yellow):null];
+  });
+  let near=paintRow(0);
+  for(let k=1;k<=2;k++){
+    const far=paintRow(k);
+    for(let j=0;j<16;j+=2){
+      const l=near[j],r=near[j+2],m=near[j+1],a=far[j],b=far[j+2];
+      panel.tri(l[0],a[0],m[0]);
+      panel.tri(m[1],a[1],b[1]);
+      panel.tri(m[0],b[0],r[0]);
+    }
+    near=far;
   }
 }
 function fireMouth(W){

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
-import {fireWalk,ringEntry,ringFurniture,moveRingVerge} from '../lake-ring-entry.js';
+import {entryRise,fireWalk,ringEntry,ringFurniture,moveRingVerge,paveRingEntry} from '../lake-ring-entry.js';
 import {lakeFloor,lakePaving} from '../lake-walk.js';
 W.setData(data);
 W.prepRoads();
@@ -32,6 +32,12 @@ test('the apron has two distinct lids, diagonal cone bands and a clear walk behi
   ringFurniture({ground:W.ground,lin:W.lin,buf:m=>buffers[m]??=new W.Buf(),
     box:(...q)=>boxes.push(q),cyl(){},solid:(...q)=>solids.push(q)});
   const {white,hedge}=buffers;
+  const floor=boxes.find(q=>q[7]==='#101f37');
+  const lid=boxes.find(q=>q[7]==='#285481');
+  const rim=W.ground(floor[1],floor[3])+entryRise(floor[3])+.935;
+  assert.ok(Math.abs(lid[2]+(1+Math.cos(lid[10]))*lid[5]/2-rim)<.01);
+  assert.ok(Math.abs(lid[1]-Math.sin(lid[10])*lid[5]/2-floor[1]-.305)<.01);
+  assert.ok(floor[2]+floor[5]<rim-.32);
   assert.ok(white.ni/3<=144&&hedge.ni/3<=40);
   assert.equal(boxes.filter(([,,,,,,,c])=>c==='#101f37').length,1);
   assert.equal(boxes.filter(([,,,,,,,c])=>c==='#396997').length,1);
@@ -52,7 +58,7 @@ test('the apron has two distinct lids, diagonal cone bands and a clear walk behi
 
 test('the western marker is narrower with a high numeral and the car nose clears the plate',()=>{
   const panels={},obstacles=[],plates=[];
-  ringFurniture({ground:W.ground,lin:W.lin,buf:m=>panels[m]??=new W.Buf(),
+  ringFurniture({ground:W.ground,lin:W.lin,buf:(m,x,z)=>panels[m==='plain'&&(z===861.57||z===862.37)?'bins':m]??=new W.Buf(),
     box:(...a)=>plates.push(a),solid:(...a)=>obstacles.push(a),cyl(){}});
   const [west,east]=plates.filter(a=>a[5]===.42);
   assert.ok(west[4]<east[4]);
@@ -96,4 +102,31 @@ test('the fire passage joins both roads inside the estate with the centre pair o
     }
     assert.ok(width>=2.3);
   }
+});
+
+test('both rows point toward the ring road with no collapsed triangles or bare gaps',()=>{
+  const lane=new W.Buf(),other=new W.Buf();
+  paveRingEntry({ground:W.ground,lin:W.lin,buf:m=>m==='lane'?lane:other});
+  const {P,I,C,ni,nv}=lane;
+  assert.equal(ni/3,48);
+  assert.ok(nv<=80);
+  const rows=[0,0];
+  let area=0;
+  for(let i=0;i<ni;i+=3){
+    const [a,b,c]=Array.from(I.slice(i,i+3),k=>P.slice(3*k,3*k+3));
+    const A=((b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]))/2;
+    assert.ok(A>.07);
+    area+=A;
+    for(const [x,y,z] of [a,b,c]){
+      assert.ok(fireWalk(x,z)>0);
+      assert.ok(Math.abs(y-W.ground(x,z)-fireWalk(x,z)-.014)<.0001);
+    }
+    if(C[4*I[i]]>16000){
+      assert.ok(a[2]<b[2]&&b[2]===c[2]);
+      assert.ok(Math.abs(a[0]-(b[0]+c[0])/2)<.0001);
+      rows[Number(a[2]>879)]++;
+    }
+  }
+  assert.deepEqual(rows,[8,8]);
+  assert.ok(Math.abs(area-3.68*1.31)<.001);
 });
