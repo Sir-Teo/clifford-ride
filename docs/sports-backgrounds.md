@@ -12,6 +12,12 @@ The [2018 cohort’s sports day film](https://www.bilibili.com/video/BV1CJ41127m
 
 The [five roadside trees](../academy-front.js) below the sign keep their positions. Their smaller crowns preserve the view from the track. From [鸿福路](https://teozeng.dev/clifford-ride/#survey/302/-591/181/3/68/1.68), the model keeps the [later exterior wall and fencing](school-garage.md#the-wall-and-private-entrance-on-鸿福路) behind the field rail. The [corner rails](../tests/school-garage.test.mjs) end where the wall starts, and the [bin](../tests/school-north-bin.test.mjs) fits entirely inside the planting strip.
 
+### The stepped parapet
+
+[Face the piers beside the bin](../index.html#survey/298.35/-575.55/342/-6/42/2.56). In the [01:16.95–01:17.70 pan](https://www.bilibili.com/video/BV1CJ41127ms/?t=77), watch the gap between the two pale blocks as the runner moves past. At 01:17.45 the raised sill is clear. The handrail on either side rests on pairs of narrow uprights. The [公众号 field view](https://q9.itc.cn/images01/20260319/1c71309a00e34157ba7ecd25b03ef050.jpeg) looks toward the opposite bend and does not resolve these details.
+
+The model repeats the stepped shape at 13 joins. The 31 cm pier width, 18 cm sill rise and 26 mm uprights are estimates. Each upright uses two crossed strips of the existing metal material. The 140 uprights and new sills together take 716 triangles, down from 1,680 for the previous uprights alone. The source module grew 219 bytes under gzip -9. The [join checks](../tests/school-north-bin.test.mjs) include the rails at both garage corners. Desktop Chromium and mobile WebKit each followed the west return path, crossed the north bend to the east return and walked back.
+
 ## Across the straight
 
 [Look east over the start](https://teozeng.dev/clifford-ride/#pitch2019). The [sprint at 01:09–01:13](https://www.bilibili.com/video/BV1CJ41127ms/?t=69) shows paired lines, short tapered marks and colourful signs just inside the drain. The bridge and towers are on the left, the distant blue tents on the right. The red surface turning into turf behind the first boards helps place this group near the tangent. The [six signs](school-sports-panels.md) use the legible Chinese slogans and English captions. The small runner illustrations are original drawings. Most of the small print is indistinct. Colours, wording, sequence and the gap between groups are interpretations.

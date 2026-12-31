@@ -155,10 +155,22 @@ export function northBend(W,y){
   for(let i=1;i<=14;i++){
     const x=northWall.left+(i-.5)*bay;
     box('plain',x,y-.05,z,bay,1.015,.162,ivory);
-    for(const d of [-1,1])box('plain',x+d*(bay/2-.139),y+.96,z,.19,.435,.213,ivory);
-    box('metal',x,y+1.221,z,bay-.25,.046,.054,silver);
-    for(let j=-2;j<=2;j++)for(const d of [-.036,.036])
-      box('metal',x+j*1.13+d,y+.96,z,.035,.263,.036,silver);
+    // At 01:17.45 the pale sill rises between the two broad piers.
+    for(const d of [-1,1]){
+      const end=i===1&&d<0||i===14&&d>0;
+      box('plain',x+d*(bay/2-(end?.154:.264)),y+.96,z,.31,.514,.26,ivory);
+    }
+    if(i>1)box('plain',x-bay/2,y+.96,z,.22,.178,.226,ivory);
+    box('metal',x,y+1.221,z,bay-.58,.046,.054,silver);
+    // Cross two strips of the double-sided metal for each slim upright.
+    const rail=W.buf('metal',x,z),tint=W.lin(silver);
+    for(let j=-2;j<=2;j++)for(const d of [-.036,.036]){
+      const u=x+j*1.13+d;
+      for(const [a,b] of [[1,0],[0,1]]){
+        const p=(s,h)=>[u+.013*s*a,y+h,z+.013*s*b];
+        rail.quad(p(-1,.96),p(1,.96),p(1,1.223),p(-1,1.223),[-b,0,a],[[0,0],[1,0],[1,1],[0,1]],tint);
+      }
+    }
     if(i===7)twinBin(W,x,y);
     if(!leafy)continue;
     const hedge=(u,w)=>border(W,u,y-.032,borderZ,w,.18,[.254,.054,.053],true);
