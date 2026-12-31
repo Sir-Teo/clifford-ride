@@ -195,7 +195,7 @@ export function makeClinic(W){
         hardware(x+a*.49,.931,z+s*.022,.009,.009,.01,'#383e43');
         hardware(x+a*.467,.799,z,.038,.028,.039,'#373b3b');
         hardware(x+a*.442,.789,z,.017,.048,.023,ink);
-        rod(x+a*.49,.058,z,.019,.014,silver);
+        rod(x+a*.49,.058,z,.019,.014,silver,2); // lower cap inside the rubber foot
         rod(x+a*.49,.511,z,.026,.065);
       }
       hardware(x,.934,z,.988,.028,.023,silver);
@@ -227,12 +227,16 @@ export function makeClinic(W){
   shade(-1.08,.422,.56,.485);
   hardware(-1.08,0,.422,.479,.082,.43,'#727982');
   hardware(-1.08,.08,.422,.526,.759,.481,silver);
-  for(let i=0;i<3;i++){
-    hardware(-1.08,.112+i*.238,.67,.495,.222,.028,'#c8cbcc');
-    hardware(-1.08,.276+i*.238,.704,.145,.025,.029,'#6a7278');
-    hardware(-1.08,.292+i*.238,.718,.145,.009,.008,pearl);
-    for(const a of [-1,1])hardware(-1.08+a*.066,.26+i*.238,.692,.021,.045,.027,steel);
+  // The shallow top drawer has a centred pull. The pale label is
+  // just below the second break, near the left edge of the bottom drawer.
+  for(const [y,h] of [[.112,.279],[.407,.279],[.702,.108]]){
+    const u=y+h/2;
+    hardware(-1.08,y,.67,.495,h,.028,'#c8cbcc');
+    hardware(-1.08,u,.704,.145,.025,.029,'#6a7278');
+    panel('plain',-1.08,u+.016,.719,.145,.009,0,pearl);
+    for(const a of [-1,1])hardware(-1.08+a*.066,u-.016,.692,.021,.045,.027,steel);
   }
+  panel('plain',-1.25,.335,.685,.065,.043,0,pearl);
   hardware(-1.08,.827,.423,.575,.031,.509,trim);
   linen(W,-1.083,.863,.44,.253,.066,.153,.71,'#dbac78');
   // Two stacked cartons below the window bed, coloured packets above.

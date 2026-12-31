@@ -30,6 +30,10 @@ for(const compact of [true,false])test('clinic threshold, sight lines and both b
       for(const x of [.57,1.41,2.25])for(const y of [.11,1.6,2.39])assert.ok(ray(x,y,z,d)>.85);
       for(const [x,y] of [[.52,1.6],[2.3,1.6],[1.41,2.46]])assert.ok(ray(x,y,z,d)<.46);
     }
+    // Cabinet front seen from the gap between beds. Two breaks below
+    // the shallow drawer, then a label on the left of the lower face.
+    for(const [y,z] of [[.75,.684],[.694,.6625],[.6,.684],[.399,.6625],[.356,.685],[.3,.684]])
+      assert.ok(Math.abs(1-ray(-1.25,y,1,-1)-z)<.0002,'cabinet at '+y);
     // Keep a raised footboard with an open gap above the low rail.
     for(const x of [-1.937,-.247]){
       assert.ok(ray(x-.31,.18,2.45,-1)<.2);
@@ -72,6 +76,6 @@ for(const compact of [true,false])test('clinic threshold, sight lines and both b
       vertices+=m.geometry.attributes.position.count;
     }
     assert.ok(meshes.length<=7&&pixels<=622592);
-    assert.ok(triangles<=(compact?8400:10300)&&vertices<=(compact?10900:13200));
+    assert.ok(triangles<=(compact?8300:10190)&&vertices<=(compact?10750:13010));
   }finally{room.dispose()}
 });
