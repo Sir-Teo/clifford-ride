@@ -27,8 +27,14 @@ The 2023 group photograph shows teal doors near the corners, pairs of bins and p
 
 From the northern door, turn right into the [passage to the fourth-floor stairs](school-sports-stair.md). From the southern door, turn left into the [spring concert](school-stage.md). Behind the chairs on the timber floor, follow the centre line to [Photo 4](school-assembly.md). The stage displays the alumni event in the game. The school entrance photograph records a different backdrop on the same end wall. The [Lower Elementary gym](lower-gym.md) is in a different building. The model does not establish a real route between floors.
 
+## Chairs by the wall
+
+At the right edge of the school gallery photo, blue chair backs rise in a shallow curve above the stacked seats beside the yellow basket. White chairs break up the row. The Grade 7 welcome photo confirms blue chairs in the hall. The CA film at 01:53–01:55 pans toward the opposite wall, so the stack heights and the slope of the shoulders follow the gallery view by eye.
+
+Each stack keeps its individual seat edges and shares one tilted back with a raised centre. The change saves 950 triangles across the 19 positions. The module grew by 197 bytes with gzip -9 and uses the same materials. In desktop Chromium and mobile WebKit, the walk from the lobby to the aisle, stage and both exits kept the same scene and returned no WebGL errors.
+
 ## Verification
 
 Run `node --test tests/school-{arena,assembly,badminton,landings,tour}.test.mjs` for the clearances and resource checks. In both graphics modes the arena test walks to all five viewpoints and back. It checks the four backboards and bases, both doorways, the cart and bins, the angle of the speakers, the corner window and the shared scoreboard texture.
 
-The court structure uses 23,699 triangles, including the perimeter chairs, lamps and nets. With the 84 audience chairs the court uses nine mesh batches and 32,771 triangles in compact mode or 35,123 in full. The [assembly fittings](school-assembly.md) share the floor and use a lighter version when viewed from across the court. Compact mode uses a 512 × 576 wood texture and full mode uses 768 × 864.
+The court structure uses 22,749 triangles, including the perimeter chairs, lamps and nets. With the 84 audience chairs the court uses nine mesh batches and 31,821 triangles in compact mode or 34,173 in full. The [assembly fittings](school-assembly.md) share the floor and use a lighter version when viewed from across the court. Compact mode uses a 512 × 576 wood texture and full mode uses 768 × 864.

@@ -22,7 +22,7 @@ for(const compact of [true,false])test('Recreation Center photos and both courts
     const triangles=meshes.reduce((n,m)=>n+m.geometry.index.count/3,0);
     assert.ok(triangles<39000,triangles);
     const court=meshes.filter(m=>m.material.name!=='chairs').reduce((n,m)=>n+m.geometry.index.count/3,0);
-    assert.ok(court<=24320,court);
+    assert.ok(court<22800,court);
     assert.ok(meshes.length<=9);
     const images=new Set();
     for(const {material:m} of meshes)for(const t of [m.map,m.alphaMap])if(t)images.add(t.image);
@@ -48,6 +48,14 @@ for(const compact of [true,false])test('Recreation Center photos and both courts
     // sheet as the board, with their UVs outside its printed digits.
     const first=(x,y,z,dx,dy,dz)=>new Raycaster(new Vector3(x,y,z),new Vector3(dx,dy,dz),0,5)
       .intersectObjects(meshes,false)[0];
+    // The sloped shoulders meet the high centre of each back. Sample
+    // a four-seat blue stack and a lone white chair from the side aisle.
+    for(const [z,h] of [[3.94,1.066],[-11.38,.844]]){
+      const crown=d=>1.5-first(17.31,1.5,z+d,0,-1,0).distance;
+      assert.ok(Math.abs(crown(0)-h)<.002);
+      for(const s of [-1,1])assert.ok(Math.abs(crown(s*.16)-(h-.039))<.002);
+      assert.ok(floor.safe(15.45,z)&&!floor.safe(17.1,z));
+    }
     const board=first(0,5.4,18.2,0,0,1);
     assert.equal(board.object.material.map.image.width,384);
     assert.ok(board.uv.y>.25);

@@ -291,12 +291,20 @@ function seat(W,z,i){
     const h=.428+j*.074;
     box('plain',x-.005,h,z,.494,.051,.447,colour);
     W.panel('plain',x-.2545,h-.019,z,.432,.024,-Math.PI/2,lip);
-    // The side frame covers the ends of the overlapping back shells.
-    box('plain',x+.198+j*.018,h+.018,z,.015,.346,.403,colour,0,0,-.089,true);
-    box('plain',x+.217+j*.018,h+.35,z,.024,.068,.398,colour,0,0,-.089,true);
   }
+  // Only the upper back rises above the nested seats. A shallow crown
+  // rounds the shoulders against the pale wall in the gallery photo.
+  const h=.428+(n-1)*.074;
+  const face=(a,b,c,d,n)=>W.buf('plain').quad(a,b,c,d,n,[[0,0],[1,0],[1,1],[0,1]],W.lin(colour));
+  const p=(s,t,y,w)=>[x+.172+y*.09+s*.017,h+y,z+t*w];
+  const base=(s,t)=>p(s,t,.045,.201),edge=(s,t)=>p(s,t,.344,.201),top=(s,t)=>p(s,t,.416,.112);
+  face(top(-1,-1),top(-1,1),top(1,1),top(1,-1),[0,1,0]);
   for(const s of [-1,1]){
-    box('plain',x+.2+n*.018,.46+(n-1)*.074,z+s*.211,.049,.393,.038,lip,0,0,-.09);
+    const normal=[s*.996,-s*.09,0];
+    face(base(s,s),base(s,-s),edge(s,-s),edge(s,s),normal);
+    face(edge(s,s),edge(s,-s),top(s,-s),top(s,s),normal);
+    face(edge(s,s),top(s,s),top(-s,s),edge(-s,s),[0,.778,.629*s]);
+    box('plain',x+.188,h+.028,z+s*.211,.049,.316,.038,lip,0,0,-.09);
     box('plain',x+.12,.455,z+s*.205,.221,.063+n*.074,.039,colour);
   }
 }
