@@ -39,21 +39,23 @@ export function courtPassage(W){
       W.lin('#dfdcd4'),undefined,[.53,.53,.82,.82]);
     for(const [h,d,c] of [[.01,.14,'#726957'],[.98,.056,'#839389'],[2.71,.044,'#e2dcd0']])
       plain.quad(p(u*.99,A,h),p(u*.99,B,h),p(u*.99,B,h+d),p(u*.99,A,h+d),normal,uv(1,1),W.lin(c));
-    // Narrow green panels, a dark glazed transom and brass lever.
+    // Narrow green panels, a dark glazed transom and pale handle.
     for(let i=0;i<4;i++){
       const z=a+3.64+L*i/4;
-      const sheet=(l,h,d,w,c)=>{
-        const t=s*(r-d),q=z-s*w/2,Q=z+s*w/2;
-        plain.quad(p(t,q,l),p(t,Q,l),p(t,Q,h),p(t,q,h),normal,uv(1,1),W.lin(c));
+      const sheet=(l,h,d,w,c,offset=0,shade)=>{
+        const t=s*(r-d),q=z+offset-s*w/2,Q=z+offset+s*w/2;
+        plain.quad(p(t,q,l),p(t,Q,l),p(t,Q,h),p(t,q,h),normal,uv(1,1),W.lin(c),undefined,shade);
       };
       // Borrow the dark red surround and bright kick plate from the
       // teaching corridor at 00:19–21 in the 2018 CA film.
       sheet(0,2.57,.024,1.33,'#693634');
       sheet(.015,2.06,.036,1.19,'#1c5d4c');
+      // Narrow pane beside the lock in the opening leaf at 00:21.15.
+      sheet(1.123,1.843,.043,.166,'#98b9bb',.242,[.58,.65,1.22,1.1]);
       sheet(.022,.198,.041,1.176,'#bbbec1');
       sheet(2.16,2.48,.036,1.175,'#5e7c79');
       sheet(2.16,2.48,.041,.053,'#243530');
-      box(u*.952,1,z+.412,.056,.042,.177,'#d5b886','metal');
+      box(u*.952,1,z+.412,.056,.042,.177,'#c5c5bd','metal');
     }
   }
   for(const z of linkLights){
@@ -62,9 +64,14 @@ export function courtPassage(W){
     const q=(s,t,h=0)=>[x+s*r,y+h,z+t*.122];
     plain.quad(q(-1,-1),q(1,-1),q(1,1),q(-1,1),[0,-1,0],uv(1,1),c);
     for(const s of [-1,1])plain.quad(q(-s,s),q(s,s),q(s,s,.137),q(-s,s,.137),[0,0,s],uv(1,1),c);
-    box(0,2.865,z,1.062,.051,.187,'#fff2d1','white');
-    const tip=(s,d)=>[x+s*.497,base(z)+2.86,z+d*.073];
+    // Seat the diffuser in the crossbeam with four sloping edges.
+    const tip=(s,d)=>[x+s*.497,y-.052,z+d*.073];
+    const rim=(s,d)=>[x+s*.531,y,z+d*.094];
     plain.quad(tip(-1,-1),tip(1,-1),tip(1,1),tip(-1,1),[0,-1,0],uv(1,1),[1.99,1.94,1.87]);
+    for(const s of [-1,1]){
+      plain.quad(tip(-s,s),tip(s,s),rim(s,s),rim(-s,s),[0,-.374,s*.927],uv(1,1),c);
+      plain.quad(tip(s,s),tip(s,-s),rim(s,-s),rim(s,s),[s*.837,-.547,0],uv(1,1),c);
+    }
   }
   for(const [z,s] of [[a,-1],[b,1]]){
     for(const u of [-1,1])box(u*r,-.06,z+s*.046,.169,3.19,.275,'#ebe8da','dormTile');
