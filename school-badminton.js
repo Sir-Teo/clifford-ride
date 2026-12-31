@@ -386,9 +386,27 @@ function shell({box,rect}){
       for(const [h,H] of [[.92,2.32],[4.81,2.32],[8.7,2.32],[12.05,1.31]]){
         box(x,h-.095,z+.106,6.14,H+.186,.17,silver,'metal');
         box(x,h,z+.192,5.97,H,.039,'#d3f4fe','gymWindow');
-        box(x,h-.12,z+.32,6.13,.113,.49,'#c1bab0');
-        for(let j=-3;j<=3;j++)box(x+j*.746,h,z+.236,.04,H,.05,'#849999','metal');
-        for(const a of H>2?[.31,.69]:[.5])box(x,h+a*H,z+.241,6,.041,.062,'#83989b','metal');
+        box(x,h-.12,z+.32,6.13,.12,.49,'#c1bab0');
+        // Transoms meet both piers and return into the glass backing.
+        function rail(v,w,col){
+          const face=(a,d,c,e,n)=>rect('metal',[[x-3.02,a,d],[x+3.02,a,d],[x+3.02,c,e],[x-3.02,c,e]],n,col);
+          const b=z+.19,f=z+.272;
+          face(v,b,v,f,[0,-1,0]);face(v,f,v+w,f,[0,0,1]);face(v+w,f,v+w,b,[0,1,0]);
+        }
+        rail(h+H,.061,silver);
+        const rails=H>2?[.31,.69]:[.5];
+        for(const a of rails)rail(h+a*H,.041,'#83989b');
+        // The glass, sill and header close three sides of each upright.
+        // Dark joints are visible across the middle rows in the CIS photo.
+        for(let j=-3;j<=3;j++){
+          const u=x+j*.746,l=u-.02,r=u+.02,f=z+.261,b=z+.211;
+          const face=(a,d,c,e,n)=>rect('metal',[[a,h,d],[c,h,e],[c,h+H,e],[a,h+H,d]],n,'#849999');
+          face(l,b,l,f,[-1,0,0]);face(l,f,r,f,[0,0,1]);face(r,f,r,b,[1,0,0]);
+          for(const a of rails){
+            const v=h+a*H+.02,t=z+.275;
+            rect('metal',[[u-.052,v-.04,t],[u+.052,v-.04,t],[u+.052,v+.04,t],[u-.052,v+.04,t]],[0,0,1],coal);
+          }
+        }
       }
     }
     // Flush return around each upper light and the fascia hiding

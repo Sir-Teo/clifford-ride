@@ -38,13 +38,25 @@ for(const compact of [true,false])test('the hall fits inside 5773 and releases a
     for(const a of Object.values(g.attributes))assert.ok(a.array.every(Number.isFinite));
     tris+=g.index.count/3;
   }
-  assert.ok(pixels*4<1024*1024&&tris<38500);
+  assert.ok(pixels*4<1024*1024&&tris<38250);
   // From the tramline, the pale wall above the flags' end bays
   // overhangs the service doors. Check both returns and ceiling runs.
   const ray=new Raycaster(),front=new Vector3(0,0,1),up=new Vector3(0,1,0);
   function hit(x,h,z,dir=front){
     ray.set(new Vector3(299.8+x,34.4+h,-376.6+z),dir);
     return ray.intersectObjects(meshes,false)[0].point;
+  }
+  // Sight towards the glass, upright, transom and joint in each bay.
+  const north=new Vector3(0,0,-1);
+  for(const x of [-11.65,0,11.65]){
+    const depth=(u,y)=>hit(x+u,y,-18,north).z+396.6;
+    assert.ok(close(depth(.18,1.31),.2115));
+    assert.ok(close(depth(0,1.31),.261));
+    for(const a of [.31,.69]){
+      const h=.92+a*2.32+.02;
+      assert.ok(close(depth(.18,h),.272));
+      assert.ok(close(depth(0,h),.275));
+    }
   }
   const wall=hit(0,5.2,16).z,doors=hit(0,1.5,16).z;
   assert.ok(doors-wall>.8&&doors-wall<1.2);
