@@ -2,7 +2,7 @@
 // The reference does not show the layout beyond the first lintel.
 import {garagePoint as at,rampHeight,rampHalf as w,rampYaw,rail,rampLength as L} from './yihu-garage-plan.js';
 
-const uv=[[0,0],[1,0],[1,1],[0,1]],up=[0,1,0];
+const uv=[[0,0],[1,0],[1,1],[0,1]];
 const plaster=[.734,.717,.679],cap=[.228,.189,.128],shadow=[.238,.215,.177];
 const S=Math.sin(rampYaw),C=Math.cos(rampYaw),front=[-S,0,-C];
 const point=(u,s,y)=>{
@@ -17,7 +17,7 @@ export function yihuGarage({ground,buf,box,walls},items,compact){
   const part=(u,s,y,a,d,h,c,m='plain')=>box(m,...point(u,s,y),a,h,d,c,rampYaw);
   // The two downhill walls start at different levels on the crossfall.
   // Keep the caps above the rising verge and level at the lintel.
-  const head=(u,s)=>top+(floor(u,0)+.826-top)*Math.min(1,(L-s)/(L-9));
+  const knee=9;
   const panel=(p,n,c,flip=false)=>paint.quad(...(flip?p.reverse():p),n,uv,c);
   function deck(u,v,s,t,h,c,batch=paint){
     const corners=[[u,s],[u,t],[v,t],[v,s]];
@@ -40,23 +40,34 @@ export function yihuGarage({ground,buf,box,walls},items,compact){
   for(const dir of [-1,1]){
     const u=dir*w,ext=dir*(w+.348),inner=[-dir*C,0,dir*S],outer=[dir*C,0,-dir*S];
     const A=(s,h)=>point(u,s,h),B=(s,h)=>point(ext,s,h);
-    const foot=(s)=>Math.min(floor(u,s),ground(...at(ext,s)))-.267;
+    const start=floor(u,0),rise=start+.826-top;
+    const head=s=>top+rise*Math.min(1,(L-s)/(L-knee));
+    const foot=(s,y)=>Math.min(y,ground(...at(ext,s)))-.267;
     walls.push([...at(rail*dir,0),...at(rail*dir,L+.165)]);
-    for(let i=0;i<23;i++){
-      const s=i*1.2,t=s+1.2,a=head(u,s),b=head(u,t),y=floor(u,s),Y=floor(u,t);
+    const end=foot(0,start);
+    let s0=0,y0=start,f0=end;
+    for(let i=1;i<=23;i++){
+      const t=i===8?knee:i*1.2,Y=floor(u,t),f=foot(t,Y),a=head(s0),b=head(t);
       const face=(base,end,high,highEnd,col)=>
-        panel([A(s,base),A(t,end),A(t,highEnd),A(s,high)],inner,col,dir<0);
-      face(foot(s),foot(t),y+.129,Y+.129,shadow);
-      face(y+.129,Y+.129,y+.222,Y+.222,[.493,.451,.391]);
-      face(y+.222,Y+.222,a,b,plaster);
-      face(a,b,a+.115,b+.115,cap);
-      panel([B(s,foot(s)),B(t,foot(t)),B(t,b),B(s,a)],outer,plaster,dir>0);
-      panel([B(s,a),B(t,b),B(t,b+.115),B(s,a+.115)],outer,cap,dir>0);
-      panel([A(s,a+.115),A(t,b+.115),B(t,b+.115),B(s,a+.115)],up,cap,dir<0);
+        panel([A(s0,base),A(t,end),A(t,highEnd),A(s0,high)],inner,col,dir<0);
+      face(f0,f,y0+.129,Y+.129,shadow);
+      face(y0+.129,Y+.129,y0+.222,Y+.222,[.493,.451,.391]);
+      face(y0+.222,Y+.222,a,b,plaster);
+      panel([B(s0,f0),B(t,f),B(t,b),B(s0,a)],outer,plaster,dir>0);
+      s0=t;y0=Y;f0=f;
     }
-    const y=head(u,0);
-    panel([A(0,foot(0)),A(0,y),B(0,y),B(0,foot(0))],front,plaster,dir<0);
-    panel([A(0,y),A(0,y+.115),B(0,y+.115),B(0,y)],front,cap,dir<0);
+    // The coping projects over both faces. Only its change of grade needs a join.
+    const I=(s,y)=>point(u-dir*.045,s,y),O=(s,y)=>point(ext+dir*.045,s,y);
+    for(const [s,t] of [[0,knee],[knee,L]]){
+      const a=head(s),b=head(t),k=(a-b)/(t-s),g=1/Math.hypot(1,k);
+      panel([I(s,a),I(t,b),I(t,b+.115),I(s,a+.115)],inner,cap,dir<0);
+      panel([O(s,a),O(t,b),O(t,b+.115),O(s,a+.115)],outer,cap,dir>0);
+      panel([I(s,a+.115),I(t,b+.115),O(t,b+.115),O(s,a+.115)],[k*S*g,g,k*C*g],cap,dir<0);
+      panel([I(s,a),I(t,b),O(t,b),O(s,a)],[-k*S*g,-g,-k*C*g],shadow,dir>0);
+    }
+    const y=head(0);
+    panel([A(0,end),A(0,y),B(0,y),B(0,end)],front,plaster,dir<0);
+    panel([I(0,y),I(0,y+.115),O(0,y+.115),O(0,y)],front,cap,dir<0);
     // Different proportions of the blue notices on the two walls.
     const d=dir>0?.684:.331,s=dir>0?4.691:8.852;
     part(u-dir*.019,s,floor(u,s)+.601,.046,d,.486,'#1c3e74');

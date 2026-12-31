@@ -20,6 +20,12 @@ The [front view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_13&z=5&sid=09004800121
 
 One blue panel and 74 flat paint rectangles replace 44 boxes, reducing the board from 528 to 160 triangles. The standalone minified module adds 98 bytes gzipped. No additional textures or materials are needed. The [walk check](../tests/yihu-link-walk.cjs) covers 128 m including the descent and return in desktop Chromium and touch WebKit.
 
+## Retaining wall coping
+
+The [downhill detail](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800121705021601287069B&from=PC) shows a dark line under the brown cap. The [next camera](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021601306979B&from=PC) shows the edge projecting past the white wall beside the drain. The model estimates 45 mm of projection on each face and a level first 9 m before the cap slopes to the lintel. The contact walls, drain and wheel surface stay in place.
+
+Two spans per wall replace 23 short pieces. Facing the undersides downward and matching the top normals to the slope costs no extra material. The garage saves 244 triangles in each profile and sharing adjacent wall samples saves 792 ground queries at construction. The unminified module grows by 228 bytes gzipped.
+
 ## Checks
 
 The [terrain cut](../hongfu-cut.js) only opens the rectangle under the two walls, ramp and lintel. It preserves the original elevation grid, terrain outside the cut and the existing tunnel ramps. All re-triangulated terrain vertices for the garage, all rendered corners and the two banks of greenery sit within both the 祈福新邨 perimeter and the 倚湖湾 district. The private drive and garage do not add navigation edges.

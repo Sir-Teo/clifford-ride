@@ -134,3 +134,19 @@ test('the two rows of paint and inset border face the approach and fit the blue 
   for(const side of [-1,1])
     assert.equal(strokes.filter(([a])=>side*(a.y-board.h/2)>.05).length,35);
 });
+
+test('both overhanging caps meet at the grade break and expose the shaded underside',()=>{
+  const [X,Z]=p(0,0),[x,z]=p(0,1),spans=[];
+  const local=([a,h,b])=>[Math.abs((a-X)*(z-Z)-(b-Z)*(x-X)),(a-X)*(x-X)+(b-Z)*(z-Z),h];
+  yihuGarage({ground,walls:[],box(){},buf:()=>({quad(a,b,c,d,n){
+    if(Math.abs(n[1])<.98||Math.hypot(c[0]-a[0],c[2]-a[2])<8)return;
+    const [A,B,D]=[a,b,d].map(v=>new T.Vector3(...v));
+    assert.ok(B.sub(A).cross(D.sub(A)).normalize().dot(new T.Vector3(...n))>.99999);
+    const pts=[a,b,c,d].map(local);
+    const us=pts.map(q=>q[0]),ss=pts.map(q=>q[1]);
+    assert.ok(Math.abs(Math.min(...us)-3.035)<1e-6&&Math.abs(Math.max(...us)-3.473)<1e-6);
+    spans.push([Math.min(...ss),Math.max(...ss),Math.sign(n[1])].map(v=>Math.round(v*10)/10||0));
+  }})},[],false);
+  const half=[[0,9,1],[0,9,-1],[9,L,1],[9,L,-1]];
+  assert.deepEqual(spans.sort(),half.concat(half).sort());
+});
