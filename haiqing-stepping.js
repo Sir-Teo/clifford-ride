@@ -47,6 +47,12 @@ export function gardenOpening({ground,buf,mats,lin},r){
     quad(q,c);
     return q;
   };
+  // The top runs counterclockwise. Reverse its edge for the outside face.
+  function side(a,b,y,v,c){
+    stone.quad(b,a,p(a[0],a[2],y),p(b[0],b[2],y),
+      [Math.sign(a[2]-b[2]),0,Math.sign(b[0]-a[0])],
+      [[0,0],[1,0],[1,v],[0,v]],lin(c));
+  }
   const half=(south-north)/2;
   for(let bay=0;bay<2;bay++){
     const point=(i,j)=>{
@@ -68,9 +74,7 @@ export function gardenOpening({ground,buf,mats,lin},r){
   for(let j=0;j<8;j++){
     const z=north+j*half/4,Z=z+half/4;
     const q=patch(lip,edge,z,Z,()=>.133,j%2?'#a29c8b':'#989487');
-    const Q=q[2],R=q[3];
-    stone.quad(Q,R,p(R[0],R[2],-.056),p(Q[0],Q[2],-.056),[1,0,0],
-      [[0,0],[1,0],[1,.24],[0,.24]],lin('#766e59'));
+    side(q[2],q[3],-.056,.24,'#766e59');
   }
   // A short turf bed meets the flush nose of the paved path. The full
   // 2.4 m walking width also remains available either side of the slabs.
@@ -92,11 +96,7 @@ export function gardenOpening({ground,buf,mats,lin},r){
   for(let i=0;i<10;i++){
     const [x,z,w,d]=slab(i);
     const q=patch(x-w,x+w,z-d,z+d,top,tones[i%4]);
-    for(let j=0;j<4;j++){
-      const a=q[j],b=q[(j+1)%4];
-      stone.quad(a,b,p(b[0],b[2],-.024),p(a[0],a[2],-.024),[0,1,0],
-        [[0,0],[1,0],[1,.12],[0,.12]],lin('#807865'));
-    }
+    for(let j=0;j<4;j++)side(q[j],q[(j+1)%4],-.024,.12,'#807865');
   }
 
   // Two circular covers, one in each surface. A rectangular inspection
@@ -106,7 +106,8 @@ export function gardenOpening({ground,buf,mats,lin},r){
     const at=(i,d,H)=>p(x+d*Math.cos(i*Math.PI/10),z+d*Math.sin(i*Math.PI/10),y+H);
     for(let j=0;j<20;j++){
       quad([at(j,r-.046,0),at(j+1,r-.046,0),at(j+1,r,0),at(j,r,0)],'#817862',metal);
-      quad([at(j,.005,.002),at(j+1,.005,.002),at(j+1,r-.046,.002),at(j,r-.046,.002)],j<10?'#514f46':'#565449',metal);
+      if(j%2===0)quad([p(x,z,y+.002),at(j+2,r-.046,.002),at(j+1,r-.046,.002),at(j,r-.046,.002)],
+        j<10?'#514f46':'#565449',metal);
     }
     for(let j=-3;j<=3;j++){
       const u=j*r*.196,d=Math.sqrt((r-.084)**2-u*u);

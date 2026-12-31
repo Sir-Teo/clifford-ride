@@ -115,3 +115,33 @@ for(const compact of [true,false])test('parked wheels and three rider lines meet
   const H=parkingHeights(tyres.map(p=>p.x),tyres.map(p=>p.z),scene,materials,ground);
   for(const [i,p] of tyres.entries())assert.ok(Math.abs(p.y-H[i])<(i<4*a.length?.004:.032),[p.x,p.z,H[i]-p.y].join());
 });
+
+test('the kerb and all ten stepping stones have outward faces and both inspection lids are closed',()=>{
+  const cells={};
+  gardenOpening({...W,mats:{metal:true,hedge:true},buf:k=>cells[k]??=new W.Buf()},walk);
+  const {P,N,I,ni}=cells.pave;
+  let edges=0;
+  for(let j=0;j<ni;j+=3){
+    const face=[0,1,2].map(i=>new T.Vector3().fromArray(P,3*I[j+i]));
+    const n=new T.Triangle(...face).getNormal(new T.Vector3());
+    if(Math.abs(n.y)>.01)continue;
+    const normal=new T.Vector3().fromArray(N,4*I[j]).normalize();
+    assert.ok(n.dot(normal)>.999);
+    if(face[0].x< -780.13)assert.ok(n.x>.99);
+    else{
+      const west=-779.848;
+      const i=Math.round((face[0].x-west)/.53);
+      const centre=new T.Vector3(west+i*.53,0,276.196+Math.sin(i*.263)*.466);
+      assert.ok(face[0].sub(centre).dot(n)>.17);
+    }
+    edges++;
+  }
+  assert.equal(edges,96);
+  const lid=cells.metal;
+  assert.equal(lid.ni/3,120);
+  for(const [x,z] of [[-781.106,277.484],[-779.139,277.75]]){
+    const ray=new T.Ray(new T.Vector3(x,90,z),new T.Vector3(0,-1,0));
+    assert.ok(Array.from({length:lid.ni/3},(_,j)=>ray.intersectTriangle(
+      ...[0,1,2].map(i=>new T.Vector3().fromArray(lid.P,3*lid.I[3*j+i])),true,new T.Vector3())).some(Boolean));
+  }
+});
