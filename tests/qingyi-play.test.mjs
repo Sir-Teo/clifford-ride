@@ -57,7 +57,22 @@ test('the tower, fencing and all fitted trees stay in Qifu and off the buildings
   const m=bs.metal;
   let crown=0;
   for(let i=0;i<m.nv;i++)if(m.P[3*i+1]>W.ground(-184.53,-288.16)+2.5)crown++;
-  assert.equal(crown,24*6*4);
+  assert.equal(crown,(24*5+12)*4);
+});
+
+test('the yellow cap has a closed underside all the way to the centre',()=>{
+  const {P,I,N,ni}=bs.metal;
+  const x=-184.53,z=-288.16,h=W.ground(x,z)+gardenPlayLift(x,z)+2.53;
+  let area=0,count=0;
+  for(let i=0;i<ni;i+=3){
+    const [a,b,c]=Array.from(I.subarray(i,i+3),k=>new T.Vector3().fromArray(P,k*3));
+    if(![a,b,c].every(v=>Math.abs(v.y-h)<.00001))continue;
+    assert.equal(N[4*I[i]+1],-127);
+    area-=b.sub(a).cross(c.sub(a)).y/2;
+    count++;
+  }
+  assert.equal(count,24);
+  assert.ok(Math.abs(area-12*1.025**2*Math.sin(Math.PI/12))<.0001);
 });
 
 test('the pale pad follows the lawn and the metal slide runs down to the north',()=>{

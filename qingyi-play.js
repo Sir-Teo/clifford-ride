@@ -59,7 +59,10 @@ function canopy({cyl,ball,buf,lin},h){
       const n=[dy*Math.cos(t)/l,dr/l,dy*Math.sin(t)/l];
       batch.quad(p(s,a),p(e,a),p(e,b),p(s,b),n,uv,skin[i===1?0:j%3===0?1:i===5?3:2]);
     }
-    batch.quad(p(edges[0],a),p(edges[0],b),p([.04,2.53],b),p([.04,2.53],a),[0,-1,0],uv,skin[0]);
+    // Two sectors share a centre vertex. Close the underside so the
+    // bright inside of the yellow cap cannot show through the hub.
+    if(j%2===0)batch.quad([X,h+2.53,Z],p(edges[0],a),p(edges[0],b),
+      p(edges[0],a+Math.PI/6),[0,-1,0],uv,skin[0]);
   }
   cyl('metal',X,h+3.131,Z,.087,.077,'#e29921',12);
   ball('metal',X,h+3.207,Z,.086,yellow,.76);
