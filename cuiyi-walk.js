@@ -144,8 +144,14 @@ function thresholds({ground,lin,buf}){
   }
 }
 
+const pavilionX=-98.9,pavilionZ=-336.07;
+export function atCuiyiPavilion(x,z){
+  // Include the short approach between the front posts and the bend.
+  return Math.abs(x-pavilionX)<=2.44&&z<=pavilionZ+2.44&&
+    (z>=pavilionZ-2.44||z>=pavilionZ-3.9&&Math.abs(x-pavilionX)<1.61);
+}
 function pavilion({ground,lin,box,buf,solid}){
-  const x=-98.9,z=-336.07,y=ground(x,z);
+  const x=pavilionX,z=pavilionZ,y=ground(x,z);
   const posts='#6a3824',timber='#91532f';
   for(const i of [-1,1]){
     for(const j of [-1,1]){

@@ -180,7 +180,7 @@ import {firstPlant,tenthLift} from './luyi-streets.js';
 import {nineteenthCorner} from './east-nineteenth-corner.js';
 import {dquStreet,atDquCourt,compactDquLift} from './dqu-street.js';
 import {stopTrees} from './cuiyi-stop.js';
-import {cuiyiWalk,cuiyiWalkLift} from './cuiyi-walk.js';
+import {cuiyiWalk,cuiyiWalkLift,atCuiyiPavilion} from './cuiyi-walk.js';
 import {luyiNine,atNineDoor,nineLift} from './luyi-nine.js';
 import {cuiyiSouth,atCuiyiSouthDoor,cuiyiSouthLift} from './cuiyi-south.js';
 import {cuiyiFifteen,fifteenLift,atFifteenDoor} from './cuiyi-fifteen.js';
@@ -3528,6 +3528,8 @@ function hud(){
   }else if(rowWalk&&!rowWalk.park&&!rowWalk.verge&&(!rowWalk.one||n?.e>0)){
     t=walkTitle(rowWalk)[lang==='zh'?0:1];
     nm=rowWalk.cuiyi?(lang==='zh'?'翠怡居':'Cuiyi'):(lang==='zh'?'绿怡居':'Lüyi');
+  }else if(D.cuiyiWalk&&!driving.active&&atCuiyiPavilion(x,z)){
+    [nm,t]=lang==='zh'?['翠怡居','十二街凉亭']:['Cuiyi','12th St pavilion'];
   }else if(D.luyiNine&&z<=39&&firstStopLift(x,z)){
     [nm,t]=lang==='zh'?['绿怡居','一街凉亭']:['Lüyi','1st Street shelter'];
   }else if(luyiFoot(x,z)){
