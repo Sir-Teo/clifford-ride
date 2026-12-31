@@ -101,7 +101,7 @@ export function galleryFittings(W,top){
   fixture(0,-1.158,.305,.079,.016,.014,iron);
 }
 
-function southFittings({box,ground},top){
+function southFittings({box,ground,buf,lin},top){
   // A narrow return beneath the Elementary roof picks up each outer
   // rail. The inner rails already meet the square piers at the front.
   const cap=ground(X,-132.36)+.13+4.49;
@@ -119,11 +119,19 @@ function southFittings({box,ground},top){
   front(.355,.068,3.33,.105,.384,'#eee7d7');
   front(.061,.265,.25,.164,.102,'#898578');
   front(.085,.327,.21,.109,.033,'#f5e6cc');
-  // The low reverse view also shows dark points under the west beam.
+  // CA 01:49–01:52 and the 2025 Open Day view. Centre the tapered
+  // fittings on the straight beams, not on the arc outside each chord.
+  const rim=lin('#625d55'),face=lin('#f8eccf'),uv=[[0,0],[1,0],[1,1],[0,1]];
   for(let i=1;i<6;i++){
-    const [[x,z]]=galleryPair(-1,i+.53,true);
-    box('white',x,top-.064,z,.125,.082,.125,'#544e42');
-    box('white',x,top-.089,z,.086,.027,.086,'#f8eccf');
+    const [[a,b]]=galleryPair(-1,i,true),[[c,d]]=galleryPair(-1,i+1,true);
+    const x=(a+c)/2,z=(b+d)/2,B=buf('white',x,z);
+    const p=(j,r=.047,h=-.089)=>[x+r*Math.cos(j*Math.PI/3),top+h,z+r*Math.sin(j*Math.PI/3)];
+    for(let j=0;j<6;j++){
+      const t=(j+.5)*Math.PI/3;
+      B.quad(p(j,.078,0),p(j+1,.078,0),p(j+1),p(j),
+        [.957*Math.cos(t),-.289,.957*Math.sin(t)],uv,rim);
+    }
+    for(const j of [1,4])B.quad(p(j-1),p(j),p(j+1),p(j+2),[0,-1,0],uv,face);
   }
 }
 

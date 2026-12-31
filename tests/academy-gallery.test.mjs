@@ -3,13 +3,34 @@ import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {academyLift} from '../academy-site.js';
-import {galleryPair,galleryTiles} from '../academy-gallery.js';
+import {galleryPair,galleryTiles,galleryFittings} from '../academy-gallery.js';
 import {galleryGarden} from '../academy-lawn.js';
 
 W.setData(data);
 W.prepRoads();
 const lift=(x,z)=>academyLift(x,z,W.ground);
 const close=(x,y,epsilon=.0001)=>assert.ok(Math.abs(x-y)<epsilon,x+' vs '+y);
+
+test('the five west fittings sit under straight beam spans and have closed lower faces',()=>{
+  const top=W.ground(307.65,-152.45)+3.63,faces=[];
+  galleryFittings({...W,box(){},buf:()=>({quad:(...args)=>faces.push(args)})},top);
+  assert.equal(faces.length*2,80);
+  for(let i=1;i<6;i++){
+    const [[a,b]]=galleryPair(-1,i,true),[[c,d]]=galleryPair(-1,i+1,true);
+    const x=(a+c)/2,z=(b+d)/2;
+    const group=faces.filter(([[u,,v]])=>Math.hypot(x-u,z-v)<.1);
+    assert.equal(group.length,8);
+    const rim=new Set(),base=new Set();
+    for(const [A,B,C,D,n] of group)for(const [u,h,v] of [A,B,C,D]){
+      assert.ok(h<=top&&h>top-.1);
+      if(n[1]===-1)base.add([u,h,v].join());
+      else if(h<top)rim.add([u,h,v].join());
+      else close(Math.hypot(x-u,z-v),.078);
+    }
+    assert.equal(rim.size,6);
+    assert.deepEqual(base,rim);
+  }
+});
 
 test('Lower Elementary gallery risers follow the walking step without covering the drain',()=>{
   for(const s of [-1,1]){
