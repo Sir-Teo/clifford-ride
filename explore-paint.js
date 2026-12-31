@@ -74,11 +74,27 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
   for(const {road,p} of gates.values())paths.push({...shape(p,false,'pairs'),road});
   paths.sort((a,b)=>b.road.c-a.road.c||a.road.len-b.road.len);
   const blocks=footprints.map(p=>shape(p));
-  const detailInk={busRoof:'#648b83',slide:'#6398bc',stair:'#dfaa57',lantern:'#c75136',sand:'#efdcb6',court:'#ebe2d5',deck:'#e8cfab',sail:'#fffdf3',fold:'#eae6d6',mast:'#a29475',gate:'#425956',
+  const detailInk={bank:'#c7d6ac',mushroom:'#cd5c55',parasol:'#b53f46',cycle:'#bc382a',busRoof:'#648b83',slide:'#6398bc',stair:'#dfaa57',lantern:'#c75136',sand:'#efdcb6',court:'#ebe2d5',deck:'#e8cfab',sail:'#fffdf3',fold:'#eae6d6',mast:'#a29475',gate:'#425956',
     flowers:'#dc8a93',pool:'#93d4e1',roundel:'#f6ecd6',shelter:'#b7b79d',bench:'#b7b79d',pad:'#a5c3ae',tortoise:'#418e7b',rabbit:'#fffcef'};
   const plans=(D.sitePlans||[]).map(([kind,ring])=>{
     const bars=kind==='zebra'||kind==='yellowBars';
     const plan=shape(ring,!bars,bars?'pairs':kind);
+    if(kind==='mushroom'||kind==='parasol'){
+      // Cache one cream overlay for each spotted dome or striped canopy.
+      const trim=plan.trim=new Path2D(),x=(plan.l+plan.r)/2,z=(plan.t+plan.b)/2,r=plan.r-x;
+      if(kind==='parasol'){
+        for(let j=1;j<8;j+=2){
+          trim.moveTo(x,z);trim.lineTo(...ring[j]);trim.lineTo(...ring[(j+1)%8]);
+        }
+      }else{
+        const count=r<2?5:8;
+        for(let j=0;j<count;j++){
+          const a=2*Math.PI*j/count,u=x+r*.64*Math.cos(a),v=z+r*.64*Math.sin(a);
+          trim.moveTo(u+.23,v);trim.arc(u,v,.23,0,2*Math.PI);
+        }
+        trim.moveTo(x+.3,z);trim.arc(x,z,.3,0,2*Math.PI);
+      }
+    }
     if(kind==='steps'){
       // Cache transverse lines at symbol scale, about one per metre.
       const [[x,z],[u,v],[U,V],[X,Z]]=ring;
@@ -88,7 +104,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
         plan.path.lineTo(X+(U-X)*i/n,Z+(V-Z)*i/n);
       }
     }
-    return {...plan,kind,above:!['deck','court','pool','sand'].includes(kind)};
+    return {...plan,kind,above:!['deck','court','pool','sand','bank','shelter'].includes(kind)};
   });
   function drawPlans(g,s,visible,above){
     if(s<.9)return;
@@ -116,6 +132,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
         continue;
       }
       g.fillStyle=detailInk[kind];g.fill(path);
+      if(plan.trim&&s>=2){g.fillStyle='#fff5d9';g.fill(plan.trim)}
       if(kind==='fold'||kind==='mast')continue;
       g.strokeStyle=above?'#576e6366':'#ac956e91';g.lineWidth=.8/s;g.stroke(path);
     }

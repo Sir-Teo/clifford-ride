@@ -4,7 +4,7 @@
 import {inside} from './world.js';
 import {MeshStandardMaterial,RepeatWrapping,ShapeUtils,Vector2} from './lib/three.module.min.js';
 
-const sites=[
+export const mushroomSites=[
   {x:114.78,z:-276.44,r:2.69,deck:28.51,edge:[
     [105.99,-264.31],[106.29,-267],[106.57,-269.5],[106.77,-270.72],
     [106.21,-271.43],[106.13,-273.89],[106.68,-275.51],[107.64,-276.79],
@@ -229,7 +229,7 @@ function cycle({beam,box,cyl,solid,ground,V}){
 
 export function mushroomGarden(W){
   fieldstones(W);paveRecess(W);
-  for(const site of sites){terrace(W,site);mushroom(W,site)}
+  for(const site of mushroomSites){terrace(W,site);mushroom(W,site)}
   booth(W);cycle(W);
 }
 
@@ -265,10 +265,10 @@ export function mushroomPlants(items,ground){
   let bed=0;
   for(const t of items){
     if(t.k>2||t.x<104||t.x>119||t.z< -280||t.z> -234.2)continue;
-    if(t.k===2&&inside(sites[0].edge,t.x,t.z)){
+    if(t.k===2&&inside(mushroomSites[0].edge,t.x,t.z)){
       const i=bed++;
       t.x=110.31+i%4*.61;t.z=-278.1+Math.floor(i/4)*.72;
-      t.s=.655+.041*Math.sin(i);t.y=sites[0].deck-.083;
+      t.s=.655+.041*Math.sin(i);t.y=mushroomSites[0].deck-.083;
       continue;
     }
     const entry=moves.find(([u,v])=>t.x===u&&t.z===v);
@@ -276,10 +276,10 @@ export function mushroomPlants(items,ground){
       t.x=entry[2];t.z=entry[3];t.s=entry[4];continue;
     }
     if(t.k===2&&t.x===106.7){
-      t.x=108.96;t.z=-277.24+(t.z+276.1)*.224;t.s=.66;t.y=sites[0].deck-.09;
+      t.x=108.96;t.z=-277.24+(t.z+276.1)*.224;t.s=.66;t.y=mushroomSites[0].deck-.09;
     }
     if(t.k===2&&t.x===106.6){
-      t.x=106.86;t.z=-244.31+(t.z+244.8)*.78;t.s=.59;t.y=sites[1].deck-.08;
+      t.x=106.86;t.z=-244.31+(t.z+244.8)*.78;t.s=.59;t.y=mushroomSites[1].deck-.08;
     }
     if(t.k===1&&t.x>=105.4&&t.x<=107&&Math.abs(t.z+256.8)<10){
       t.x-=t.z< -256?.87:t.x>106.5?.72:.39;t.s*=.81;t.growth=1.34;

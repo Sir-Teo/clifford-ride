@@ -37,6 +37,7 @@ import {qingyiFoot} from './qingyi-circle.js';
 import {kangyiWalk} from './kangyi-foot.js';
 import {cuiyiWalks} from './cuiyi-paths.js';
 import {avenueLabel} from './luyi-crossings.js';
+import {parkBranches} from './qianse-paths.js';
 import {rowWays} from './row-ways.js';
 import {luyiWalks} from './luyi-paths.js';
 import {luyiFoot} from './luyi-west.js';
@@ -2648,7 +2649,7 @@ function onVillaWalk(x,z){
 // Index segments independently. A point on a long avenue only needs
 // the local kerb and gates, including at the two garden junctions.
 const rowGrid=spatialHash(16);
-for(const line of rowLines){
+function indexWalk(line){
   const {p,w}=line,h=w/2;
   for(let i=1;i<p.length;i++){
     const a=p[i-1],b=p[i];
@@ -2656,8 +2657,11 @@ for(const line of rowLines){
       Math.max(a[0],b[0])+h,Math.max(a[1],b[1])+h,{line,a,b});
   }
 }
+// A narrow viewing bay can overlap the painted end of a crossing.
+if(atShade)parkBranches((w,inset,p,zh,en)=>indexWalk({p,w,park:true,title:zh&&[zh,en]}));
+for(const line of rowLines)indexWalk(line);
 function rowWalkAt(x,z){
-  if(x< -136||x>116||z< -600||z>91)return;
+  if(x< -136||x>131||z< -600||z>91)return;
   for(const {line,a,b} of rowGrid.get(x,z,emptyContacts))
     if(segmentDistance(x,z,a,b)<=line.w/2)return line;
 }
@@ -3429,6 +3433,9 @@ function hud(){
     [nm,t]=lang==='zh'?['钟福广场',aisle?'西侧通道':'停车场']:['Zhongfu Plaza',aisle?'West service lane':'Car park'];
   }else if(n?.r.i===717&&n.e<.5){
     [nm,t]=lang==='zh'?['烧烤园入口桥','祈福湖']:['BBQ Garden bridge','Clifford Lake'];
+  }else if(rowWalk?.park&&rowWalk.title){
+    nm=rowWalk.title[lang==='zh'?0:1];
+    t=lang==='zh'?'千色园':'Qianse Garden';
   }else if((nm=qianseName(x,z,n,lang==='zh'))){
     t=lang==='zh'?'千色园':'Qianse Garden';
   }else if(lake&&(nm=shoreName(x,z,n,lang==='zh'))){
@@ -3486,7 +3493,7 @@ function hud(){
   }else if(stopName){
     nm=lang==='zh'?'祈福大道':'Clifford Avenue';
     t=stopName[lang==='zh'?0:1];
-  }else if(rowWalk&&!rowWalk.verge&&(!rowWalk.one||n?.e>0)){
+  }else if(rowWalk&&!rowWalk.park&&!rowWalk.verge&&(!rowWalk.one||n?.e>0)){
     t=walkTitle(rowWalk)[lang==='zh'?0:1];
     nm=rowWalk.cuiyi?(lang==='zh'?'翠怡居':'Cuiyi'):(lang==='zh'?'绿怡居':'Lüyi');
   }else if(D.luyiNine&&z<=39&&firstStopLift(x,z)){

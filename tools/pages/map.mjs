@@ -27,6 +27,7 @@ import {rowWays} from '../../row-ways.js';
 import {luyiWalks} from '../../luyi-paths.js';
 import {eastPavement,qianseLinks} from '../../qianse-paths.js';
 import {plazaOutline} from '../../qianse.js';
+import {mushroomSites} from '../../qianse-mushrooms.js';
 import {columns} from '../../qianse-court.js';
 import {frameRings} from '../../qianse-frames.js';
 import {parkRoute,parkBranch,parkCentre,parkCourtEdge} from '../../park-walk.js';
@@ -256,6 +257,38 @@ function sitePlans(walks){
   add('steps',[[112.19,29.61],[112.19,32.86],[114.15,32.86],[114.15,29.61]]);
   add('court',[[111.62,32.86],[120.28,32.86],[120.28,41.06],[127.67,41.06],
     [127.67,51.94],[114.06,51.94],[111.62,45.477]]);
+  // Short returns flank the pink and grey flags at the crossing.
+  rect('flowers',106.36,-520.85,.857,3.57);
+  rect('gate',107.22,-520.85,.1,3.57);
+  for(const z of [-524.42,-517.28])rect('gate',106.45,z,.775,.1);
+  rect('mast',105.28,-517.94,.247,.242);
+  for(const [x,z,r] of [[122.27,-512.56,1.65],[110.27,-485.24,1.57]]){
+    add('court',oval(x,z,2.22,2.22).filter((_,i)=>i%2===0));
+    add('mushroom',oval(x,z,r,r).filter((_,i)=>i%2===0));
+  }
+  rect('court',106.0855,-412.415,.8285,5.385);
+  add('steps',[[105.257,-410.06],[105.257,-408.68],[106.914,-408.68],[106.914,-410.06]]);
+  // Tile returns bound the recess. The five-globe lamp stands just north.
+  rect('gate',106.19,-417.8,.84,.13);
+  rect('gate',107.02,-412.415,.1,5.385);
+  rect('gate',105.35,-408.545,.13,1.515);
+  add('mast',oval(104.92,-418.56,.64,.64).filter((_,i)=>i%3===0));
+  rect('gate',106.0855,-406.77,.8285,.26);
+  const z=-162.9;
+  add('court',[[106.17,-164.9],[109.15,-164.9],[109.15,-166.9],[122.56,-166.9],
+    [122.56,-158.9],[109.15,-158.9],[109.15,-160.9],[106.17,-160.9]]);
+  for(const side of [-1,1])rect('gate',107.29,z+side*3.99,.05,1.69);
+  for(const x of [112,118.5]){
+    add('bench',oval(x,z,1.945,1.945).filter((_,i)=>i%2===0));
+    add('pad',oval(x,z,1.394,1.394).filter((_,i)=>i%2===0));
+  }
+  for(const {x,z,r,edge} of mushroomSites){
+    add('bank',edge);
+    add('mushroom',oval(x,z,r,r));
+  }
+  rect('bench',104.95,-268.97,.7,.77);
+  add('parasol',oval(104.94,-275.39,1.045,1.045).filter((_,i)=>i%3===0));
+  rect('cycle',106.14,-239.98,.224,.82);
   for(const ring of frameRings)add('shelter',ring);
   if(world.D.qiEntry)add('gate',entryRoof);
   return details;
@@ -341,8 +374,8 @@ export function snapshot(){
   walks.push(...villaWalks(D));
   const alleys=D.equ&&equPaths(D.equ.sites,world.ground,world.roads).walks;
   walks.push(...gardenLinks(D,alleys),...lakeLinks());
-  function parkLink(w,inset,p,zh,en,stop){
-    walks.push({...walk(p,w),park:true,foot:true,inset,stop,title:zh?[zh,en]:undefined});
+  function parkLink(w,inset,p,zh,en,stop,one){
+    walks.push({...walk(p,w),park:true,foot:true,one,inset,stop,title:zh?[zh,en]:undefined});
   }
   const pavement=eastPavement(world.roads[580]);
   if(pavement.length){

@@ -59,4 +59,53 @@ export function qianseLinks(link){
   link(2.04,.5,[[111.68,-41.47],[111.68,-21.5],[111.3,-12.45]]);
   link(1.8,4.8,[[100.5,-38.51],[106.58,-38.51],[111.68,-41.47],[111.68,-76.98],[111.68,-82.9]],
     '林间凉亭','Woodland shelter',.89);
+  parkBranches(link);
+}
+
+// The two terraces have retaining walls. Follow the widened paving
+// beside the parasol and bicycle, stopping below the spotted roofs.
+export function parkBranches(link){
+  northLinks(link);
+  stairLinks(link);
+  latticeLinks(link);
+  link(.54,.12,[[104.18,-273.49],[104.45,-273.49],[104.65,-274.38]],'条纹阳伞','Striped parasol',.52,1);
+  link(.72,.12,[[104.58,-237.6],[104.93,-238.39]],'红自行车','Red bicycle',.58,1);
+}
+
+// The pink bay has a closed rear wall. Enter from the zebra opposite
+// path 575. Reach both mushroom shades separately from the animal walk.
+// These short lines across the grass are inferred, not paved aisles.
+// See docs/qianse.md and docs/park-walk.md.
+function northLinks(link){
+  link(.72,.2,[[104.62,-522.88],[106.36,-522.88],[106.36,-518.3]],
+    '粉砖凹台','Pink tile alcove',.48);
+  link(.8,.2,[[114.38,-513],[121.06,-512.56]],'北蘑菇亭','N. mushroom shade',.89,1);
+  link(.8,.2,[[113.35,-485],[111.5,-485.24]],'南蘑菇亭','S. mushroom shade',.81,1);
+}
+
+// Station 502.14 on 绿怡东路. Turn south in the recess and stop before
+// the hedge. The shelters open from the garden, beyond a continuous wall.
+// See docs/luyi-east-parking.md and docs/qianse-frames.md.
+function stairLinks(link){
+  link(.54,.3,[[104.03,-411.23],[106.08,-411.23],[106.08,-407.85]],
+    '四级台阶','Four steps',.52);
+  for(const [x,z,u,v,end,zh,en] of [
+    [118.71,-422.61,123.58,-424.97,111.7,'北长廊','North shelter'],
+    [119.18,-400.02,123.93,-402.2,112.64,'中长廊','Middle shelter']
+  ]){
+    link(1.48,.5,[[u,v],[x,v],[x,z],[end,z]],zh,en,.68);
+    link(1.48,.5,[[x,v],[x,z-7.4]]);
+    link(1.48,.5,[[x,z],[x,z+7.4]]);
+  }
+  link(1.38,.5,[[118.07,-370.8],[110.79,-370.75]],'南凉亭','South shelter',.53);
+  link(1.38,.5,[[114.21,-372.81],[114.21,-363.5]]);
+}
+
+// Station 254.56 on 绿怡东路. Enter between the screens, then follow
+// the tiled strip around the circular seats. See docs/luyi-east-parking.md.
+function latticeLinks(link){
+  link(1.2,.3,[[105.44,-163.76],[109.4,-163.76],[109.95,-165.9],[121.5,-165.9],[121.5,-162.9]],
+    '花格门','Lattice gate',.12);
+  link(1.2,.3,[[109.4,-163.76],[109.4,-161.5],[110,-159.9],[119.7,-159.9],[121.5,-161.95],[121.5,-162.9]]);
+  link(1.6,.3,[[115.25,-165.9],[115.25,-159.9]],'环树座椅','Tree seats',.5);
 }

@@ -61,3 +61,7 @@ The [animal court and brick walk](park-walk.md) continue past the [mart passage]
 These are routes through the model. The clear widths, search stops, stair markings and connections obscured by trees are estimates. The map uses a single symbol for a group of steps. The 3D walk retains each individual tread. The east pavement shares the road line at minimap scale.
 
 Run `node --test tests/qianse-paths.test.mjs tests/garden-mini.test.mjs` for the map and `node tests/qianse-paths.cjs` against the local source server for the desktop and mobile clearance, landing and location checks.
+
+The [street views](luyi-east-parking.md) and [garden frames](qianse-frames.md) inform three entrances. The pink tile alcove and four-step recess end at their rear walls. The lattice gate opens onto a loop with a short link between the two tree seats. Reach the three shelters from the inner garden walk. The clear widths and short grass approaches from the [animal trail](park-walk.md) to the two small spotted roofs are inferred.
+
+The plan marks all four spotted roofs at their model positions. At the two larger roofs by the round plaza, the striped parasol and red bicycle stops face street-level landmarks from below the retaining walls. These are viewing points. The routes do not climb onto the terraces.
