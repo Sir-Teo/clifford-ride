@@ -47,6 +47,7 @@ import {lakeRoute,westApproach} from '../../lake-walk.js';
 import {westParkPlan} from '../../west-park-plan.js';
 import {hallName,doorPoint} from '../../haiqing-hall-plan.js';
 import {eastPlans} from '../../lakeview-east-plan.js';
+import {stopX,stopZ,pitch,boardX,boardZ} from '../../fuyin-stop.js';
 import {fuyinRing} from '../../fuyin-mart-plan.js';
 import {villas,COURT,courtPoint} from '../../garden-lane.js';
 import {mapPlans,mapFootprints,layout} from '../../ride-charts.js';
@@ -354,8 +355,16 @@ function sitePlans(walks){
       bays.push([411.2,z],[405.9,z],[411.2,z]);
     }
     add('boundary',bays);
-    // The five canopy modules share a 2.73 m pitch at the Cuihu stop.
-    for(let k=-2;k<=2;k++)rect('busRoof',409.86,243.45+k*2.73,1.365,1.365);
+    // The boards stand in the planted bed just north of the clay hips.
+    rect('bank',409.84,231.23,.73,4.23);
+    rect('court',409.375,243.92,.845,8.46);
+    rect('bank',409.84,254.16,.73,1.78);
+    for(let i=0;i<3;i++)rect('notice',boardX,boardZ(i),.06,.78);
+    // Round each shared eave once on the map's centimetre grid.
+    const left=stopX-pitch/2,right=stopX+pitch/2;
+    const eave=k=>stopZ+(k-2.5)*pitch;
+    for(let k=0;k<5;k++)add('hipRoof',[[left,eave(k)],[right,eave(k)],
+      [right,eave(k+1)],[left,eave(k+1)]]);
     for(const d of crossings.get(school))if(d!==291.5)stripes(school,d,3.2);
     if(southRoad(south))stripes(south,collegeStripe,3.2);
   }

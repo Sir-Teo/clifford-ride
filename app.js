@@ -215,6 +215,7 @@ import {qianseMart,martVerge,martFloor,onMartLink} from './qianse-mart.js';
 import {lakeviewPassage,passageLift} from './lakeview-passage.js';
 import {lakeviewEast} from './lakeview-east.js';
 import {lakeviewAccess} from './lakeview-parking.js';
+import {stopX,stopZ,pitch} from './fuyin-stop.js';
 import {fuyinWindow} from './fuyin-window.js';
 import {fuyinMart,martAccess,martGround} from './fuyin-mart.js';
 import {gardenCrossings,gardenSteps} from './qianse-crossings.js';
@@ -3288,6 +3289,10 @@ function streetMini(school,guide){
   mini.lineCap='round';mini.strokeStyle='#dfe5dc';
   for(const [width,path] of miniRoads(player.x,player.z)){
     mini.lineWidth=width;mini.stroke(path);
+  }
+  if(D.cqu&&D.equ&&Math.abs(player.x-stopX)<170&&Math.abs(player.z-stopZ)<170){
+    mini.fillStyle='#e59873';
+    mini.fillRect(stopX-pitch/2,stopZ-2.5*pitch,pitch,5*pitch);
   }
   if(D.academy&&Math.abs(player.x-239.39)<172&&Math.abs(player.z+121.8)<172){
     // Road 192 at 468.5 m. Only the walking zoom resolves individual bars.

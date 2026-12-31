@@ -3,6 +3,7 @@
 // See docs/fuyin-road.md for the street views and fitting assumptions.
 import {cuiyiHydrant} from './cuiyi-east.js';
 import {equGate} from './equ-twenty-two.js';
+import {stopX,stopZ,pitch,boardX,boardZ} from './fuyin-stop.js';
 import {clippedHedge} from './street-hedge.js';
 
 const stone='#d0cbc0',ivory='#efede6',iron='#35413d';
@@ -55,7 +56,7 @@ function endWalls(W,items){
 // Painted corners, narrow raised lips and a square seat around each
 // support. The roof cheeks reuse the clay texture of the nearby houses.
 function canopy({box,buf,lin,solid,ground},x,z,y){
-  const a=1.365,rise=.68,h=y+2.73,roof=buf('tile',x,z);
+  const a=pitch/2,rise=.68,h=y+2.73,roof=buf('tile',x,z);
   const foot=ground(x,z)+.27;
   box('plain',x,foot-.56,z,1.12,.91,1.12,stone);
   box('plain',x,foot+.35,z,1.31,.11,1.31,ivory);
@@ -134,7 +135,7 @@ function curbside(W,items){
   }
   bed(W,409.84,227,235.46,1.46,.61);
   bed(W,409.84,252.38,255.94,1.46,.63);
-  for(let i=0;i<3;i++)notices(W,409.78,230.11+1.79*i,i);
+  for(let i=0;i<3;i++)notices(W,boardX,boardZ(i),i);
 
   // Facing the approach from the terminal. The hydrant is set
   // behind the south post on the planted side of the turn.
@@ -156,10 +157,10 @@ function curbside(W,items){
     const p=[point(408.53,a),point(408.53,b),point(410.22,b),point(410.22,a)];
     strip.quad(...p,[0,1,0],p.map(([x,,z])=>[x*.76,z*.76]),[.83,.81,.78]);
   }
-  const x=409.86,z=243.45,y=ground(x,z)+.273;
-  box('plain',x,y+2.35,z,2.73,.34,13.65,ivory);
-  box('plain',x,y+2.685,z,2.84,.053,13.65,'#b8af9f');
-  for(let k=-2;k<=2;k++)canopy(W,x,z+2.73*k,y);
+  const x=stopX,z=stopZ,y=ground(x,z)+.273;
+  box('plain',x,y+2.35,z,pitch,.34,5*pitch,ivory);
+  box('plain',x,y+2.685,z,pitch+.11,.053,5*pitch,'#b8af9f');
+  for(let k=-2;k<=2;k++)canopy(W,x,z+pitch*k,y);
   // Red at the railings, charcoal and blue out in front of the planting.
   bed(W,409.34,251.01,252.36,1.04,.63);
   for(const [X,Z,c] of [[409.24,250.56,'#962e36'],[410.25,251.37,'#34383d'],[410.25,251.98,'#1a4e91']]){

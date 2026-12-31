@@ -61,3 +61,7 @@ The [two pavement lines](../tools/pages/fuyin-walks.mjs) use the road survey and
 ### South end of the 翠湖居 shelter
 
 Compare the [blue bin and planting](https://mapsv0.bdimg.com/?qt=pdata&pos=4_7&z=5&sid=09004800121705021607522159B&from=PC) with the [adjacent bin pair and seat](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021607522159B&from=PC) in the May 2017 street view. The blue and charcoal bins stand in front of low planting. The red one sits farther back towards the fence, beside the first seat. The offsets and hedge depth are estimates. The [upper view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_9&z=5&sid=09004800121705021607522159B&from=PC) shows the pale fascia continuing beneath distinct tiled peaks. The game uses one fascia and lip across the five roofs, with four triangles meeting at each peak. [View from the road](../index.html#survey/416.3/250/275/-1/62/1.75).
+
+### Reading the stop on the map
+
+[Zoom in on the stop](../index.html#explore/406/242/12). The five terracotta squares use the roof pitch from the street model. The two tones distinguish the four sloping faces and do not indicate material changes. The thin marks in the northern bed are the three noticeboards. The walking line runs along the road side of the columns. The small riding map reduces the entire shelter to one strip at the same position. Other bus shelters retain their own symbols.

@@ -141,8 +141,20 @@ test('the Fuyin shop opens at the mat and the Cuihu stop falls beside the middle
   assert.equal(places.search('翠湖居巴士站')[0],bus);
   assert.deepEqual(shop.look,{x:406.46,z:54.38,h:-Math.PI/2});
   assert.ok(Math.abs(bus.z-243.45)<.01);
-  const roofs=data.D.sitePlans.filter(([k,p])=>k==='busRoof'&&Math.abs(p[0][0]-408.5)<.02);
+  const {stopX,stopZ,pitch,boardX,boardZ}=await import('../fuyin-stop.js');
+  const roofs=data.D.sitePlans.filter(([k])=>k==='hipRoof');
   assert.equal(roofs.length,5);
+  for(const [i,[,[[x,z],,[u,v]]]] of roofs.entries()){
+    assert.ok(Math.abs((x+u)/2-stopX)<.01&&Math.abs((z+v)/2-stopZ-(i-2)*pitch)<.01);
+    assert.ok(Math.abs(u-x-pitch)<.011&&Math.abs(v-z-pitch)<.011);
+    if(i)assert.equal(z,roofs[i-1][1][2][1]);
+  }
+  const boards=data.D.sitePlans.filter(([k])=>k==='notice');
+  assert.equal(boards.length,3);
+  for(const [i,[,[[x,z],,[u,v]]]] of boards.entries()){
+    assert.ok(Math.abs((x+u)/2-boardX)<.01&&Math.abs((z+v)/2-boardZ(i))<.01);
+    assert.ok(u<bus.x-.6&&v<roofs[0][1][0][1]);
+  }
   for(const point of [shop.look,bus]){
     const walker=mapBike(world,nearRoad,point);
     assert.equal(walker.road.campus,'fuyin');
