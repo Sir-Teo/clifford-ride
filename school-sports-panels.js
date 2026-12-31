@@ -260,6 +260,25 @@ export function shadeWestField(g){
   g.restore();
 }
 
+// Two flat forks hold each wheel clear of the underside. Start half
+// a facet around so the lowest tread sits flat on the turf.
+function caster({buf,lin},x,y,z){
+  const b=buf('metal',x,z),uv=[[0,0],[1,0],[1,1],[0,1]];
+  const r=.098,h=r*Math.cos(Math.PI/8),tyre=lin('#242632');
+  const rim=(j,s)=>[x+s*.042,y+h+r*Math.cos((j+.5)*Math.PI/4),z+r*Math.sin((j+.5)*Math.PI/4)];
+  for(let j=0;j<8;j++){
+    const a=(j+1)*Math.PI/4;
+    b.quad(rim(j,-1),rim(j+1,-1),rim(j+1,1),rim(j,1),[0,Math.cos(a),Math.sin(a)],uv,tyre);
+  }
+  for(const s of [-1,1]){
+    const n=[s,0,0];
+    for(let j=1;j<7;j+=2)b.quad(rim(0,s),rim(s*j,s),rim(s*(j+1),s),rim(s*(j+2),s),n,uv,tyre);
+    const p=(u,v,d=.045)=>[x+s*d,y+v,z+s*u];
+    b.quad(p(.029,h-.023),p(-.029,h-.023),p(-.051,.21),p(.051,.21),n,uv,lin('#a7aba8'));
+    b.quad(p(.016,h-.016,.048),p(-.016,h-.016,.048),p(-.016,h+.016,.048),p(.016,h+.016,.048),n,uv,lin('#494e56'));
+  }
+}
+
 // The west touchline pan at 02:59 reveals cones and a low blue trolley.
 export function westField(W,y){
   flag(W,y);
@@ -276,12 +295,7 @@ export function westField(W,y){
   box('plain',x,y+.319,z,.69,.023,1.386,'#3e7da7');
   for(const s of [-1,1]){
     const X=x+s*.262;
-    for(const t of [-1,1]){
-      const Z=z+.533*t;
-      box('metal',X,y+.078,Z,.113,.132,.091,steel);
-      for(const a of [0,.785])box('plain',X,y+.009,Z,.092-a*.008,.166,.166,rubber,0,a);
-      box('metal',X,y+.067,Z,.121,.052,.052,steel);
-    }
+    for(const t of [-1,1])caster(W,X,y,z+.533*t);
     bar(W,[X,y+.238,z-.678],[X,y+1.061,z-.763],.04,steel);
   }
   box('metal',x,y+1.042,z-.763,.569,.044,.044,rubber);

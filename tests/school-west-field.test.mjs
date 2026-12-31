@@ -11,12 +11,17 @@ import {westField} from '../school-sports-panels.js';
 W.setData(data);
 W.prepRoads();
 const deck=createDeck(W),level=schoolDeckHeight(W.ground);
-const quads=[],pieces=[];
+const quads=[],pieces=[],casters=[];
 westField({
   box:(m,x,y,z,w,h,d)=>pieces.push([x,y,z,w,d]),
   cyl:(m,x,y,z,r)=>pieces.push([x,y,z,2*r,2*r]),
   beam:(m,a,b)=>{for(const p of [a,b])pieces.push([...p.toArray(),.04,.04])},
   lin:W.lin,buf:m=>{
+    if(m==='metal'){
+      const wheel=[];
+      casters.push(wheel);
+      return {quad:(...q)=>wheel.push(q)};
+    }
     assert.equal(m,'white');
     return {quad:(...q)=>quads.push(q)};
   }
@@ -49,4 +54,26 @@ test('deck masks protect the cart and markers with open routes on both sides',()
     for(let x=252.1;x<=273;x+=.1)for(const z of [-490.5,-491.5,-492.5])assert.ok(clear(x,z),[x,z]);
     for(let x=267;x<271;x+=.1)for(const z of [-487.9,-453,-448])assert.ok(clear(x,z),[x,z]);
   }
+});
+
+test('four trolley tyres meet the turf on flat treads inside the existing deck masks',()=>{
+  assert.equal(casters.length,4);
+  const centres=new Set();
+  for(const wheel of casters){
+    assert.equal(wheel.length,18);
+    const tyre=wheel.slice(0,8),base=tyre.filter(q=>q.slice(0,4).every(p=>Math.abs(p[1]-level)<1e-6));
+    assert.equal(base.length,1);
+    const [a,,c]=base[0];
+    centres.add([(a[0]+c[0])/2,(a[2]+c[2])/2].join());
+    for(const [a,b,c,d,n] of wheel){
+      const edge=p=>new Vector3(...p).sub(new Vector3(...a));
+      assert.ok(edge(b).cross(edge(d)).normalize().dot(new Vector3(...n))>.999);
+      for(const [x,y,z] of [a,b,c,d]){
+        assert.ok(y>=level-1e-6&&y<=level+.21);
+        assert.ok(!deck.safe(x,z)&&!deck.clear(x,z));
+      }
+    }
+    assert.equal(wheel.filter(q=>q[2][1]>=level+.203).length,2);
+  }
+  assert.equal(centres.size,4);
 });
