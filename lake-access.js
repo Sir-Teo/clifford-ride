@@ -1,5 +1,7 @@
 // South court and the two red roofs visible from 环湖南路. See
 // docs/lake-access.md for the May 2017 views and the limits of the fit.
+import {kerbstone} from './road-wear.js';
+import {grassBlock} from './shan-pavers.js';
 import {bakeGardenLight} from './garden-lighting.js';
 import {SphereGeometry} from './lib/three.module.min.js';
 
@@ -92,14 +94,30 @@ function shelters(site,lights){
   }
 }
 
+const centre=z=>329.2+.7*(870.2-z)/47.4;
+const rise=z=>.114+.022*Math.max(0,Math.min(1,(830-z)/3))+
+  .04*Math.max(0,Math.min(1,(z-862)/3.64));
+const half=1.435,back=860.16,front=865.61,lip=865.46,gutter=866.13;
+export function courtEntryLift(x,z){
+  if(z<815.209||z>gutter+.001||x<324||x>340)return 0;
+  if(z<823.93)return x>=326.439&&x<=333.361?rise(z):0;
+  if(x>=334.079&&x<=339.821&&z>=830.799&&z<=840.301)return .114;
+  if(z>=834.369&&z<=836.731&&x>=centre(z)&&x<=334.08)return .114;
+  if(z>=lip-.001&&x>=westBay-half-.001&&x<=eastBay+half+.001)return .164;
+  const offset=x-centre(z),gap=Math.abs(offset)-1.22;
+  if(gap<=.001)return rise(z);
+  if(z<back-.001||z>front+.001)return 0;
+  const edge=Math.abs(x-entry)-(eastBay-entry-half);
+  if(edge>2*half+.001)return 0;
+  if(edge>=-.001)return .15;
+  if(z<863.649)return 0;
+  return .15+(rise(z)-.15)*edge/(edge-gap);
+}
+
 // The pale flagstones meet the original footpath, including the straight
 // ride from the western branch through the side shelter towards the net.
 function paving({ground},stone){
-  // Carry the north landing above the 718 bend, including its crown
-  // where the branches meet, then blend into the level approach.
-  const y=z=>.114+.022*Math.max(0,Math.min(1,(830-z)/3))+
-    .04*Math.max(0,Math.min(1,(z-862)/3.64));
-  const point=(x,z)=>[x,ground(x,z)+y(z),z];
+  const point=(x,z)=>[x,ground(x,z)+rise(z),z];
   function course(x,X,z,Z,col){
     const p=[point(x,z),point(x,Z),point(X,Z),point(X,z)];
     stone.quad(...p,[0,1,0],p.map(([u,,v])=>[u*.68,v*.68]),col);
@@ -114,7 +132,6 @@ function paving({ground},stone){
   terrace(326.44,333.36,815.21,823.93);
   terrace(334.08,339.82,830.8,840.3);
   // Follow the 70 cm drift of path 718 between the roof and the street.
-  const centre=z=>329.2+.7*(870.2-z)/47.4;
   const cols=[-1.22,-.944,.944,1.22];
   for(const [start,stop] of [[823.93,834.37],[834.37,836.73],[836.73,865.65]]){
     for(let z=start;z<stop;z+=1.19){
@@ -155,6 +172,24 @@ export function shoreLamp({cyl,solid,beam,V,mats,put,at,ground},lights){
   }
 }
 
+// The grass block tile already includes the two dotted paint lines.
+function grassBay({buf,ground,mats},x){
+  mats.shanPaver??=grassBlock();
+  const point=(u,z,h=.15)=>[u,ground(u,z)+h,z];
+  const l=x-half,r=x+half;
+  const p=[point(l,back),point(l,front),point(r,front),point(r,back)];
+  const uv=[[0,0],[0,1],[1,1],[1,0]];
+  buf('shanPaver',x,back).quad(...p,[0,1,0],uv,[.84,.88,.81]);
+  const edge=buf('plain',x,back),down=([u,y,z])=>[u,y-.21,z];
+  for(const [a,b,n] of [[0,1,[-1,0,0]],[2,3,[1,0,0]]])
+    edge.quad(p[a],down(p[a]),down(p[b]),p[b],n,uv,[.31,.29,.23]);
+  // Return the two narrow strips of pavement to the sloping flagstones.
+  const row=z=>x<entry?[point(r,z),point(centre(z)-1.22,z,rise(z))]:
+    [point(centre(z)+1.22,z,rise(z)),point(l,z)];
+  const [a,b]=row(863.65),[c,d]=row(front),q=[a,c,d,b];
+  buf('pave',x,front).quad(...q,[0,1,0],q.map(([u,,v])=>[u*.45,v*.45]),[.64,.63,.58]);
+}
+
 function entrance(site,lights){
   const {ground,box,solid,items}=site,lamp=shoreLamp(site,lights);
   lamp(335.68,861.35,true);
@@ -164,9 +199,7 @@ function entrance(site,lights){
     const y=ground(x,862.86);
     // The line of pale dots and clipped palm beds come
     // from the parked-car side of the 2017 panorama.
-    box('pave',x,y-.065,862.86,2.87,.215,5.40,'#9b9e80');
-    for(const s of [-1,1])for(let i=0;i<10;i++)
-      box('white',x+s*1.346,y+.15,860.43+.542*i,.112,.009,.105,'#f3eee1');
+    grassBay(site,x);
     box('hedge',x,y-.064,859.72,3.07,.821,.91,'#93a958');
     const u=x+Math.sign(x-entry)*2.06;
     box('hedge',u,y-.056,862.25,1.21,.764,4.67,'#8c9e53');
@@ -174,6 +207,15 @@ function entrance(site,lights){
     for(let j=0;j<3;j++)
       box('plain',u,y+.17+j*.134,865.24,.515,.134,.36,j===1?'#332e2b':'#e0ae32');
     solid(u,865.24,.51,.36);
+  }
+  // A continuous lip separates the grass blocks from the short stones
+  // across the gutter. The kerb shader draws the joints in one strip.
+  const kerb=site.buf('kerb',entry,front);
+  for(const [z,Z,count,tone] of [[lip,front,1,.53],[front,gutter,22,.62]]){
+    const point=(x,v)=>[x,ground(x,v)+.164,v];
+    const a=westBay-half,b=eastBay+half;
+    kerb.quad(point(a,z),point(a,Z),point(b,Z),point(b,z),[0,1,0],
+      [[0,.15],[0,.33],[count,.33],[count,.15]],[tone,tone,tone*.94],kerbstone);
   }
   if(items)items.push({x:eastBay,z:862.85,s:0,k:4,parkModel:1,lakeBay:true,c:[.12,.145,.17]});
 }

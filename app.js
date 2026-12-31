@@ -138,7 +138,7 @@ import {yihuService} from './yihu-service.js';
 import {atBend,bendClear,bendLift} from './yihu-bend-plan.js';
 import {yihuBendSite,bendGarden} from './yihu-bend.js';
 import {yihuCorner,yihuVerge,yihuBrickLift} from './yihu-junction.js';
-import {southLakeEntry} from './lake-access.js';
+import {courtEntryLift,southLakeEntry} from './lake-access.js';
 import {southClearing,sandCourt} from './lake-south.js';
 import {northPaving,northFloor} from './lake-north.js';
 import {islandShelter} from './lake-island.js';
@@ -1351,7 +1351,8 @@ const surf=(x,z)=>{
   }
   const villa=villaPath(x,z);
   if(villa!=null)return villa;
-  if(lake&&(sandCourt(x,z)||fountainPaving(x,z)))return ground(x,z)+.06;
+  if(lake&&sandCourt(x,z))return ground(x,z)+(courtEntryLift(x,z)||.06);
+  if(lake&&fountainPaving(x,z))return ground(x,z)+.06;
   if(atYihuCorner){
     const h=yihuBrickLift(x,z);
     if(h)return ground(x,z)+h;

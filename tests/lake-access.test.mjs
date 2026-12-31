@@ -86,3 +86,32 @@ test('four west-facing pavilion shades stay on their piers above the crossing',(
     assert.ok(y-W.ground(x,z)-.114>2.1&&y+h<W.ground(x,z)+2.83);
   }
 });
+
+test('both grass grids, pavement returns and pavilion paths support wheels and feet on the same slope',async()=>{
+  const {lakePaving,lakeFloor}=await import('../lake-walk.js');
+  const grid=meshes.shanPaver;
+  assert.equal(grid.ni,12);
+  assert.ok(mats.shanPaver.map.isDataTexture);
+  for(const start of [0,8])
+    assert.deepEqual([...grid.U.slice(start,start+8)],[0,0,0,1,1,1,1,0]);
+  const kerb=meshes.kerb;
+  assert.equal(kerb.U[12],22);
+  for(const mesh of [grid,meshes.pave,kerb,meshes.lakePave]){
+    if(mesh!==meshes.lakePave)assert.equal(mesh.ni,12);
+    for(let i=0;i<mesh.ni;i+=3){
+      const [a,b,c]=Array.from(mesh.I.slice(i,i+3),j=>mesh.P.slice(3*j,3*j+3));
+      for(let u=0;u<=20;u++)for(let v=0;v<=20-u;v++){
+        const [x,y,z]=Array.from(a,(w,j)=>w+((b[j]-w)*u+(c[j]-w)*v)/20);
+        assert.ok(lakePaving(x,z),[x,z].join());
+        if(mesh!==kerb&&z>=865.46)continue; // covered by the stone lip
+        assert.ok(Math.abs(lakeFloor(x,z,W.ground,0)-y)<.008,[x,y,z].join());
+      }
+    }
+  }
+  for(let i=0;i<420;i++){
+    const [x,z]=W.at(W.roads[718],4.6+i*.099);
+    assert.ok(lakePaving(x,z)&&lakeFloor(x,z,W.ground,0)-W.ground(x,z)>.11,[x,z].join());
+  }
+  for(const x of [323.9,327.6,330.9,335.1])assert.ok(!lakePaving(x,861));
+  assert.ok(!lakePaving(325.73,866.2));
+});
