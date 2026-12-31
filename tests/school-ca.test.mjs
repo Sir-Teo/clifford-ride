@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PerspectiveCamera,Raycaster} from '../lib/three.module.min.js';
+import {PerspectiveCamera,Raycaster,Vector3} from '../lib/three.module.min.js';
 import {makeSchoolRoom} from '../school-room.js';
 import {makeCA,caViews} from '../school-ca.js';
 import {walkingStart} from '../school-walk.js';
@@ -22,6 +22,17 @@ for(const compact of [true,false])test('CA study views and routes from the teal 
   try{
     const meshes=scene.children.filter(m=>m.isMesh);
     assert.ok(meshes.length<=10&&meshes.reduce((s,o)=>s+o.geometry.index.count/3,0)<18000);
+    // Look along the counter from the aisle. The blue box must clear
+    // the folds at x=-4.42 and stay behind the counter edge at -4.1185.
+    const ray=new Raycaster(new Vector3(-3.95,1,7.636),new Vector3(-1,0,0));
+    const hit=y=>{
+      ray.ray.origin.y=y;
+      return ray.intersectObjects(meshes,false)[0].point.x;
+    };
+    const lid=hit(1.08),base=hit(1);
+    assert.ok(lid< -4.1185&&lid>base&&base> -4.42);
+    ray.ray.origin.z=7.2;
+    assert.ok(Math.abs(hit(.52)+4.121)<.001,'flush cupboard door');
     const has=t=>meshes.find(m=>m.material.map?.image.text.includes(t));
     const cards=has('Berkeley'),lesson=has('Rates of change');
     assert.ok(cards&&lesson&&cards!==lesson&&has('IELTS')===cards);

@@ -37,14 +37,18 @@ function room(W){
   const shadow=(x,z,...args)=>shell.shadow(-x,depth-z,...args);
   const b=(...p)=>box('plain',...p);
   // Cabinet wall and tall cooling unit in the corner at 00:23.
-  b(-4.45,.04,4.236,.547,.787,7.426,cream);
+  b(-4.424,.04,4.236,.6,.787,7.426,rail);
   shadow(-4.45,4.236,.63,7.61);
   b(-4.436,.824,4.236,.635,.062,7.474,pearl);
   for(let i=0;i<15;i++){
     const z=.776+.494*i;
-    b(-4.149,.092,z,.055,.706,.484,'#ebdfc5');
-    box('metal',-4.114,.698,z,.031,.036,.118,rail);
+    panel('plain',-4.121,.092,z,.484,.706,pi/2,'#ebdfc5');
+    box('metal',-4.11,.698,z+(i%2?-.15:.15),.031,.036,.118,rail);
   }
+  // Blue rectangle by the cooler at 00:23.2. Keep the estimated
+  // lidded box ahead of the curtain folds and inside the counter lip.
+  b(-4.268,.886,7.636,.246,.181,.407,'#418ca6');
+  b(-4.268,1.067,7.636,.268,.034,.429,'#84cfdf');
   const z=8.491;
   b(-4.388,0,z,.565,2.145,.747,cream);
   b(-4.091,1.612,z,.045,.449,.678,ink);

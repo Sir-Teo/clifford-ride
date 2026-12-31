@@ -16,3 +16,9 @@ Press **P** and use the chevrons to compare all nine angles. Closing the camera 
 - The [front of the room](https://teozeng.dev/clifford-ride/#school/ca/7) uses the dark green sliding boards, screen and graph in the [lesson at 01:03](https://www.bilibili.com/video/BV1ft411Q7r5/?t=63). The film cuts between several classes, including one with a whiteboard on pale lavender backing. The green board could be in another room.
 
 The [room](../school-ca.js) uses procedural drawings and the shared room lighting. Run `node --test tests/school-ca.test.mjs tests/school-landings.test.mjs tests/school-tour.test.mjs` to check the sightlines, routes from the exit, rendering budgets and cleanup in both graphics modes.
+
+## Window counter beside the cooler
+
+In [view 2](../index.html#school/ca/2), look just below the curtains by the tall cooler. In the [2018 CA film](https://www.bilibili.com/video/BV1ft411Q7r5/?t=22), a blue rectangle on the counter stays in place at 00:22.6, 00:23.2 and 00:23.8 as the camera pans towards the shelving. The lighter upper edge suggests a lid. Its purpose, the 43 cm width and the cupboard pull spacing are estimates. The [programme and event notes](secondary-events.md) distinguish this classroom from the discussion area. The [account search](wechat-sources.md#division-and-event-searches) gives no additional identification for the object.
+
+The cupboard fronts now share a solid carcass with flush panels. Even with the new box, the classroom uses 126 fewer triangles. Walking up the Secondary stairs, crossing the sill, returning to the gallery and entering again gave unchanged draw counts on desktop Chromium and mobile WebKit. The minified, gzipped module grew by 73 bytes with no extra assets.
