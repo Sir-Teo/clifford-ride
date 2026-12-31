@@ -195,3 +195,22 @@ test('the mosaic is shared and the same seed reproduces all fittings and room ID
     assert.deepEqual(inspect(s),inspect(s));
   }
 });
+
+test('a single opaque back joins the two flats without covering the service court',()=>{
+  for(const s of sites){
+    let backs=0;
+    const buf=m=>({quad(a,b,c,d,n,uv){
+      if(m!=='hujingTile'||Math.abs(a[1]-c[1])<11.99)return;
+      const p=[a,b,c,d];
+      if(!p.every(([x,,z])=>close(z,s.z+(x-s.x)*s.slope)))return;
+      const xs=p.map(([x])=>x-s.x),ys=p.map(([,y])=>y-s.base);
+      assert.ok(close(Math.min(...xs),-s.width/2)&&close(Math.max(...xs),s.width/2));
+      assert.ok(close(Math.min(...ys),0)&&close(Math.max(...ys),12));
+      assert.ok(n[2]*s.side<-.99);
+      assert.ok(close(Math.max(...uv.map(([u])=>u))*3.2,s.width));
+      backs++;
+    }});
+    hujingBlock({...W,box(){},mats,fits:[],buf},s);
+    assert.equal(backs,1);
+  }
+});

@@ -314,7 +314,8 @@ function half(k,s,env,c){
   facade(l,bed,u,bed);
   facade(u,bed,u,4.05);
   facade(u,4.05,a,4.05);
-  facade(a,0,0,0);
+  // One opaque tiled back spans both flats along the service court.
+  if(hand>0)facade(a,0,-a,0);
   if(free)facade(a,4.05,a,0);
   else{
     // A shared wall is exposed only above the lower neighbour. At

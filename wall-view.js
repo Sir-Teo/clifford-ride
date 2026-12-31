@@ -5,7 +5,7 @@ import * as T from './lib/three.module.min.js';
 
 const solid=new Set(['plain','white','metal','kerb','compactRoof','compactTower','retail','indus',
   'school','dormTile','hosp','civic','hi','apt','bay','city','villa','tower','village','old','old2','old3',
-  'mid','mid2','bquTile']);
+  'mid','mid2','bquTile','hujingTile']);
 const scenes=new WeakMap(),identity=new T.Matrix4();
 const cell=112,limit=40;
 function fixed(mesh){

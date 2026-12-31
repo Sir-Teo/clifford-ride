@@ -333,3 +333,13 @@ test('bearing lists preserve the full wall test through wraparound and camera tu
   camera.near=2;
   assert.equal(view().length,0);
 });
+
+test('the Lake View tile can screen scenery through either face only while opaque',()=>{
+  for(const reverse of [false,true]){
+    const {mesh,view}=wall({type:'hujingTile',material:{side:T.DoubleSide},reverse});
+    assert.ok(hidden(volume(0,0,-12),view()));
+    assert.equal(hidden(volume(0,0,-4),view()),false);
+    mesh.material.transparent=true;
+    assert.equal(view().length,0);
+  }
+});
