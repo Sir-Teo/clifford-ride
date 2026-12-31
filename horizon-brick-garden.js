@@ -1,34 +1,33 @@
 // Street-side arcade and brick garden between 5座 and 6座.
 // Observation angles and estimated dimensions in docs/horizon-brick.md.
-import {brickPoint as p,brickYaw as yaw,brickFace,brickY,curve,pads,width,slate} from './horizon-brick.js';
+import {brickPoint as p,brickYaw as yaw,brickFace,brickY,curve,pads,width,clay,slate} from './horizon-brick.js';
 import {wingDetail} from './horizon-seven.js';
 
 const up=[0,1,0],uv=[[0,0],[1,0],[1,1],[0,1]];
 const leaf=[.167,.386,.089],bright=[.537,.791,.129];
 
 function paving({ground,buf}){
-  const tile=buf('plain',...p(18,2)),bond=buf('yihuBond',...p(18,2)),red=[1.68,1.21,1.18];
+  const tile=buf('plain',...p(18,2));
   const pt=([u,d])=>{
     const [x,z]=p(u,d);
-    return {pos:[x,ground(x,z)+.067,z],tex:[(u+d)/4.66,(d-u)/4.66]};
+    return [x,ground(x,z)+.067,z];
   };
-  // Keep the diagonal bond continuous across the curve and scooter pads.
-  // The two charcoal edge courses follow the existing path outline.
-  const clay=(...q)=>bond.quad(...q.map(t=>t.pos),up,q.map(t=>t.tex),red);
+  // Match the cross walk's local clay shades. Extending the textured
+  // street batch into this court keeps it visible from the checkpoint.
   // Retain the centreline on the cambered return towards 6座.
   const row=t=>[width,width-.116,0,.116-width,-width].map(w=>pt(t(w)));
   let a=row(curve[0]);
   for(let i=1;i<curve.length;i++){
     const b=row(curve[i]);
-    for(const j of [0,3])tile.quad(a[j].pos,a[j+1].pos,b[j+1].pos,b[j].pos,up,uv,slate);
-    for(const j of [1,2])clay(a[j],a[j+1],b[j+1],b[j]);
+    for(let j=0;j<4;j++)tile.quad(a[j],a[j+1],b[j+1],b[j],up,uv,
+      j===0||j===3?slate:clay[(i+j)%3]);
     a=b;
   }
   for(const [l,r,start,end]of pads){
     let A=pt([l,start]),B=pt([r,start]);
     for(let j=1;j<=6;j++){
       const d=start+(end-start)*j/6,L=pt([l,d]),R=pt([r,d]);
-      clay(A,B,R,L);
+      tile.quad(A,B,R,L,up,uv,clay[(j-1)%3]);
       A=L;B=R;
     }
   }
