@@ -19,9 +19,8 @@ export function ringWalk(x,z,pad=0){
   if(z<814-pad||z>831+pad||x<edges[0][0]-pad||x>edges.at(-1)[0]+pad)return false;
   let i=1;
   while(i<edges.length-1&&edges[i][0]<x)i++;
-  const a=edges[i-1][0],b=edges[i][0];
-  const [,l,r]=cross(i,Math.max(0,Math.min(1,(x-a)/(b-a))));
-  return z>=l-pad&&z<=r+pad;
+  const a=edges[i-1],b=edges[i],t=Math.max(0,Math.min(1,(x-a[0])/(b[0]-a[0])));
+  return z>=a[1]+(b[1]-a[1])*t-pad&&z<=a[2]+(b[2]-a[2])*t+pad;
 }
 
 // The ramp starts at the .15 m roadway and meets the existing .26 m
@@ -31,9 +30,14 @@ export function ringRamp(x,z){
 }
 
 export function paveRingWalk({buf,lin,ground},floor){
-  const brick=lin('#dda58f'),stone=lin('#999488');
+  const brick=lin('#dda58f'),stone=lin('#999488'),edge=lin('#b88976');
   // Keep the facing just above the surveyed through paths at both forks.
-  const row=([x,n,s])=>[n,n+.16,(n+s)/2,s-.16,s].map(z=>[x,floor(x,z)+.009,z]);
+  const row=([x,n,s])=>{
+    const at=z=>[x,floor(x,z)+.009,z],l=at(n+.16),r=at(s-.16),mid=(n+s)/2;
+    // Meet the unsplit brick at both ends with a straight seam.
+    const split=x===247||x===256?[x,(l[1]+r[1])/2,mid]:x>247&&x<256?at(mid):null;
+    return [at(n),l,split,r,at(s)];
+  };
   let a=row(edges[0]);
   for(let i=1;i<edges.length;i++){
     // The short descent after the pavement crest curves much faster
@@ -42,13 +46,17 @@ export function paveRingWalk({buf,lin,ground},floor){
     for(let k=1;k<=count;k++){
       const b=row(cross(i,k/count));
       const [x,,z]=a[0];
-      for(let j=0;j<4;j++){
-        const points=[a[j],a[j+1],b[j+1],b[j]],trim=j===0||j===3||i===3;
-        buf(trim?'kerb':'pave',x,z).quad(...points,[0,1,0],
-          points.map(([u,,v])=>[u*.79,v*.64]),trim?stone:brick);
+      // The narrow brown border follows both verges. Keep the grey
+      // strip across the ramp and split the brick over the uneven grade.
+      for(let j=0;j<4;){
+        const end=j===1&&(!a[2]||!b[2])?3:j+1,trim=j===0||j===3;
+        const points=[a[j],a[end],b[end],b[j]];
+        j=end;
+        buf(trim||i===3?'kerb':'pave',x,z).quad(...points,[0,1,0],
+          points.map(([u,,v])=>[u*.79,v*.64]),i===3?stone:trim?edge:brick);
       }
       for(const j of [0,4]){
-        const p=j?b[j]:a[j],q=j?a[j]:b[j];
+        const p=j?a[j]:b[j],q=j?b[j]:a[j];
         const low=([u,,v])=>[u,ground(u,v)-.04,v];
         const dx=q[0]-p[0],dz=q[2]-p[2],d=Math.hypot(dx,dz);
         buf('kerb',x,z).quad(p,low(p),low(q),q,[-dz/d,0,dx/d],

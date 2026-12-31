@@ -48,7 +48,7 @@ test('the west ramp overlaps the sloping road edge and follows the curved crest'
   }
   const mesh=new W.Buf();
   paveRingWalk({ground:W.ground,lin:W.lin,buf:()=>mesh},floor);
-  assert.ok(mesh.ni/3<=252);
+  assert.ok(mesh.ni/3<=220);
   for(let i=0;i<mesh.ni;i+=3){
     if(!mesh.N[4*mesh.I[i]+1])continue;
     const [A,B,C]=Array.from(mesh.I.subarray(i,i+3),k=>mesh.P.subarray(3*k,3*k+3));
@@ -57,4 +57,26 @@ test('the west ramp overlaps the sloping road edge and follows the curved crest'
       assert.ok(Math.abs(y-floor(x,z)-.009)<.0051,[x,y,z].join());
     }
   }
+});
+
+test('the two kerb returns face outwards and the grey strip crosses both brick margins',()=>{
+  let facing=0,border=0,strip=0,samples=0;
+  paveRingWalk({ground:W.ground,lin:c=>c,buf:()=>({quad(a,b,c,d,n,uv,col){
+    if(n[1]){
+      if(col==='#b88976')border++;
+      if(col==='#999488'){
+        assert.equal(a[0],247);
+        assert.equal(d[0],247.32);
+        strip++;
+      }
+      return;
+    }
+    const x=(a[0]+d[0])/2,z=(a[2]+d[2])/2;
+    assert.ok(ringWalk(x-.02*n[0],z-.02*n[2]));
+    assert.ok(!ringWalk(x+.02*n[0],z+.02*n[2]));
+    assert.ok((b[1]-a[1])*((c[2]-a[2])*n[0]-(c[0]-a[0])*n[2])>0);
+    facing++;
+  }})},(x,z)=>{samples++;return floor(x,z)});
+  assert.deepEqual([facing,border,strip],[42,40,4]);
+  assert.ok(samples<=92);
 });

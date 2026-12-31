@@ -46,6 +46,12 @@ On the [90.43 m return walk](../tests/lake-ring-walk.cjs), the east edge of road
 
 The [brick surface](../lake-ring-walk.js) now uses shorter panels just after the crest and longer ones on the flatter fork, keeping the transverse strip seen in the 2017 panorama. The approach dropped from 444 to 252 triangles. Sampled deviation from the intended facing above the walk fell from 13.6 mm to under 5.1 mm. Desktop Chromium and touch WebKit completed all 364 steps with a maximum height change of 2.02 cm and no visible lateral drift.
 
+#### Edges of the palm walk
+
+[Look along the north edge](../index.html#survey/239.44/824.99/91/-15/70/1.77). The [close Baidu panel](https://mapsv0.bdimg.com/?qt=pdata&pos=2_0&z=4&sid=09004800121705021605347539B&from=PC) shows a narrow brown border at the grass, with a darker strip crossing the warm paving. The [adjacent panel](https://mapsv0.bdimg.com/?qt=pdata&pos=2_7&z=4&sid=09004800121705021605347539B&from=PC) follows that border towards the bend. The [next angle](https://mapsv0.bdimg.com/?qt=pdata&pos=2_0&z=4&sid=09004800121705021605372109B&from=PC) distinguishes the pale side path beyond the planting. Widths of 16 cm along the margins and 32 cm across the ramp are estimates. The brick pattern uses the existing paving texture.
+
+Both kerb faces now point into the verges. The [surface test](../tests/lake-ring-walk.test.mjs) checks all 42 side faces against the walk boundary. Only the section between game x = 247 and 256 needs an extra row of points down the middle. This reduces the approach from 252 triangles and 110 floor samples to 220 triangles and 92 samples. A 64-division check of every top triangle kept the maximum error below 5.1 mm. The standalone module grows 224 bytes under Node gzip at level 9.
+
 ### Sand court
 
 The [sand clearing](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227777/427187) and [eastern edge](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227777/427188) show a rectangular ochre clearing with a reddish apron and a rounded end on the east. The sand reaches from around x = 340 to 371. A narrower strip connects it to the path on the west. The entrance faces east from the path.
