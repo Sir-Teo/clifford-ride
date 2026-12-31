@@ -7,7 +7,8 @@ require('./drive-fixture.cjs')('bike/329.71/835.55/1.57',[async(p,quality)=>{
     for(const [x,z,label] of [
       [332.71,835.55],[351.327,392.461,'North shore shelter'],
       [353.463,842.4,'Sand volleyball'],[536.085,786.648,'Boat slips'],
-      [555.568,810.238,'East shore walk'],[276.173,714.565,'West shore walk']
+      [555.568,810.238,'East shore walk'],[550.2,697.8,'East bank pavilion'],
+      [555.37,693.97,'East shore walk'],[276.173,714.565,'West shore walk']
     ]){
       land(x,z,0);
       for(let j=0;j<46;j++)tick(.05);

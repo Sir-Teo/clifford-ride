@@ -21,3 +21,13 @@ In the latest tile the roof is close to pixel (102, 51), measured from the top l
 The [model](../lake-lookout.js) follows the fall along path 713. The pavement and the wheel height share the same cross sections. The outer coping meets the path and the handrail returns at station 358.6 m, leaving the entry bay clear. The coarse terrain falls almost six metres below the terrace on its lake side. The masonry fills that difference. Downlights use the existing lakeside materials and affect only the new vertices.
 
 Run `node --test tests/lake-lookout.test.mjs` for the floor, ground, roof supports and lights. With the game served locally, `node tests/lake-pier.cjs` pedals through the opening both ways in compact rain at night and full daylight.
+
+## From the map to the rail
+
+Search for **东岸观景亭** or **East bank pavilion**, or [tap the roof](../index.html#explore/550.2/697.8/12). Before this link, the roof centre selected a point 6.43 m away on path 713. The walking map and rotating minimap now share a line from 713 through the open rail, between the columns and out to the southeast end of the terrace. The HUD uses the terrace floor boundary to switch back to the east shore walk.
+
+The 2019, 2022 and 2025 tiles above show the pale widening next to the roof. The 1.24 m route width, turn between the columns and stopping point short of the rail follow the reconstructed clearances. These are game directions. The name describes the landmark and is not verified signage.
+
+The roof uses the same map drawing as the tiled bus shelters. The new path, roof and terrace add 196 gzip bytes to the map data. In 3D, nine shared rows cut the paving from 160 to 54 vertices with the same 80 triangles and light sampling positions. Both paving borders face up and the ceiling faces down.
+
+The [round trip](../tests/estate-east-pavilion.cjs) starts at the bend north of the entrance. Chromium and mobile WebKit covered 38.86 m with a maximum height change of 9.4 mm per step. The [landing checks](../tests/lake-links.cjs) verify the label inside the pavilion and back on the path.

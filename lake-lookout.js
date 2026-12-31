@@ -7,9 +7,14 @@ const X=550.2,Z=697.8,L=Math.hypot(10.3,13.9),c=13.9/L,s=10.3/L;
 const step=Math.PI/4,turn=Math.atan2(s,c);
 export const lookoutPoint=(u,v)=>[X+c*u+s*v,Z-s*u+c*v];
 // Row ends sit on the 24 cm wide coping just outside the main path.
-const join=14.3*c-8.5*s-1.12;
+const axis=14.3*c-8.5*s,join=axis-1.12;
+export const lookoutName=['东岸观景亭','East bank pavilion'];
+export const lookoutWalk=()=>[[axis,0],[0,0],[0,3.8],[2.14,6.1],[2.14,10.2]]
+  .map(([u,v])=>lookoutPoint(u,v));
+export const roofRadius=3.62;
 const edge=[[-4,-1.66,1.66],[-1.66,-4,4],[-1,-4,join],[1.66,-4,join],
   [4,-1.66,join],[5.8,.14,join],[8.7,.14,join],[10.9,.14,4.18],[11.7,.94,3.38]];
+export {edge as lookoutEdge};
 const grade=v=>24.217-.0105*v;
 
 export function lookoutFloor(x,z,margin=0){
@@ -70,16 +75,18 @@ function landing({buf,lin,ground,walls,beam,box,V}){
       [.59,.058,.06,'#eddcc3'],[.89,.113,.095,'#79513b']])
       beam('plain',point(a,h),point(b,h),w,H,k);
   }
-  for(let i=1;i<edge.length;i++){
-    const [a,l,r]=edge[i-1],[b,L,R]=edge[i];
-    const q=[[l,a],[L,b],[R,b],[r,a]];
-    for(let j=0;j<5;j++){
-      const row=i=>[[l+i*(r-l)/5,a],[L+i*(R-L)/5,b]];
-      const tile=[...row(j),...row(j+1).reverse()];
-      flags.quad(...tile.map(t=>p(...t)),up,tile.map(([u,v])=>[u*.39,v*.39]),lin('#dfcaa8'));
+  // Share each row between adjacent paving strips, including the light samples.
+  const paving=lin('#dfcaa8');
+  for(const [i,[b,L,R]] of edge.entries()){
+    for(let j=0;j<=5;j++){
+      const u=L+j*(R-L)/5;
+      const k=flags.v(...p(u,b),...up,u*.39,b*.39,...paving);
+      if(i&&j)flags.tri(k-7,k-1,k,k-7,k,k-6);
     }
+    if(!i)continue;
+    const [a,l,r]=edge[i-1],q=[[l,a],[L,b],[R,b],[r,a]];
     for(const t of [0,1]){
-      const A=l+(r-l)*t,B=L+(R-L)*t,off=t?-.16:.16;
+      const A=t?r-.16:l,B=t?R-.16:L,off=.16;
       stone.quad(p(A,a,.009),p(B,b,.009),p(B+off,b,.009),p(A+off,a,.009),up,uv,rim);
     }
     if(i===1)side(q[0],q[3]);
@@ -108,7 +115,7 @@ function shelter(site,lamps){
   const skin=buf('plain',X,Z),uv=[[0,0],[1,0],[1,1],[0,1]];
   const tile=['#b05136','#b95739','#c26242','#ab4b32'].map(lin);
   const courses=compact?5:10;
-  const height=r=>.22+1.67*(1-r/3.62)**1.48;
+  const height=r=>.22+1.67*(1-r/roofRadius)**1.48;
   for(let i=0;i<8;i++){
     const {x,z}=point(i,2.74),y=lookoutFloor(x,z);
     solid(x,z,.49,.49,turn);
@@ -127,10 +134,10 @@ function shelter(site,lamps){
     beam('plain',point(i,.16),point(i,3.52),.123,.16,wood);
     beam('plain',point(i,3.58,.131),point(i+1,3.58,.131),.117,.183,'#823e2a');
     const a=(i+1)*step-turn,nx=Math.cos(a),nz=Math.sin(a);
-    skin.quad(point(i,.08,.09).toArray(),point(i+1,.08,.09).toArray(),
-      point(i+1,3.58,.09).toArray(),point(i,3.58,.09).toArray(),[0,-1,0],uv,lin('#ae7953'));
+    skin.quad(point(i,.08,.09).toArray(),point(i,3.58,.09).toArray(),
+      point(i+1,3.58,.09).toArray(),point(i+1,.08,.09).toArray(),[0,-1,0],uv,lin('#ae7953'));
     for(let j=0;j<courses;j++){
-      const r=.21+3.41*j/courses,R=.21+3.41*(j+1)/courses;
+      const r=.21+(roofRadius-.21)*j/courses,R=.21+(roofRadius-.21)*(j+1)/courses;
       const f=(height(r)-height(R))/((R-r)*Math.cos(step/2)),k=1/Math.hypot(f,1);
       const P=(i,r,h=0)=>point(i,r,h+height(r)).toArray();
       skin.quad(P(i,r,-.041),P(i+1,r,-.041),P(i+1,R),P(i,R),[nx*f*k,k,nz*f*k],uv,tile[(i+3*j)%4]);
@@ -138,7 +145,7 @@ function shelter(site,lamps){
     }
     // Raised hip caps follow the sweep of the eaves.
     for(let j=0;j<5;j++){
-      const r=.21+3.41*j/5,R=.21+3.41*(j+1)/5;
+      const r=.21+(roofRadius-.21)*j/5,R=.21+(roofRadius-.21)*(j+1)/5;
       beam('plain',point(i,r,height(r)+.046),point(i,R,height(R)+.046),.114,.109,'#cf7652');
     }
   }

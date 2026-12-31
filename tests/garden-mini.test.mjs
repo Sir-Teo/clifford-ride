@@ -84,7 +84,7 @@ test('lake routes follow the full map around the basins and net, including both 
   const show=radar();
   const rounded=p=>p.map(pair=>pair.map(v=>Math.round(v*100)/100));
   const links=map.walks.filter(r=>r.shore);
-  assert.equal(links.length,18);
+  assert.equal(links.length,19);
   for(const {p,w} of links){
     const match=show(...p[0]).find(([line,,width])=>width>=3&&
       JSON.stringify(rounded(line.points))===JSON.stringify(p));

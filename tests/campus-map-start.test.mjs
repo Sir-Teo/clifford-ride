@@ -142,7 +142,7 @@ test('the Fuyin shop opens at the mat and the Cuihu stop falls beside the middle
   assert.deepEqual(shop.look,{x:406.46,z:54.38,h:-Math.PI/2});
   assert.ok(Math.abs(bus.z-243.45)<.01);
   const {stopX,stopZ,pitch,boardX,boardZ}=await import('../fuyin-stop.js');
-  const roofs=data.D.sitePlans.filter(([k])=>k==='hipRoof');
+  const roofs=data.D.sitePlans.filter(([k,[[x,z]]])=>k==='hipRoof'&&Math.hypot(x-stopX,z-stopZ)<3*pitch);
   assert.equal(roofs.length,5);
   for(const [i,[,[[x,z],,[u,v]]]] of roofs.entries()){
     assert.ok(Math.abs((x+u)/2-stopX)<.01&&Math.abs((z+v)/2-stopZ-(i-2)*pitch)<.01);

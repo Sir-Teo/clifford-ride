@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import {Vector3} from '../lib/three.module.min.js';
 import {lookoutPoint,lookoutFloor,lakeLookout} from '../lake-lookout.js';
+import {seg} from '../navigation.js';
+import map from '../data/map.json' with {type:'json'};
 import data from '../data/world.json' with {type:'json'};
 
 W.setData(data);
@@ -36,6 +38,9 @@ for(const compact of [true,false])test((compact?'compact':'full')+' retains the 
   lakeLookout({compact,buf,lin:W.lin,ground:W.ground,walls,mats,V:(...t)=>new Vector3(...t),
     beam(){},box(){},solid:(x,z)=>columns.push([x,z]),
     cyl:(m,x,y,z)=>{if(m==='lakeDownlight')lights.push([x,y,z])}});
+  const walk=map.walks.find(r=>r.title?.[0]==='东岸观景亭');
+  for(const [x,z] of columns)for(let i=1;i<walk.p.length;i++)
+    assert.ok(seg(x,z,walk.p[i-1],walk.p[i])[0]>walk.w/2+.32);
   assert.equal(columns.length,8);
   assert.equal(lights.length,8);
   for(const [x,z] of columns)assert.ok(Math.abs(Math.hypot(x-550.2,z-697.8)-2.74)<.001);
@@ -44,6 +49,17 @@ for(const compact of [true,false])test((compact?'compact':'full')+' retains the 
   for(const batch of Object.values(cells))
     assert.ok(batch.P.subarray(0,3*batch.nv).every(Number.isFinite));
   const flags=cells.lakePave;
+  assert.equal(flags.nv,1+9*6);
+  assert.equal(flags.ni,8*5*6);
+  // Back faces reverse the lighting even when both sides are drawn.
+  for(const batch of [flags,cells.lakeStone]){
+    const at=i=>new Vector3().fromArray(batch.P,3*batch.I[i]);
+    for(let i=0;i<batch.ni;i+=3){
+      const a=at(i),b=at(i+1),c=at(i+2);
+      const n=new Vector3().fromArray(batch.N,4*batch.I[i]);
+      assert.ok(b.sub(a).cross(c.sub(a)).dot(n)>0,'winding at '+a.toArray());
+    }
+  }
   assert.equal(flags.C[3],1203);
   let peak=0;
   for(let i=1;i<flags.nv;i++){

@@ -142,7 +142,7 @@ import {southLakeEntry} from './lake-access.js';
 import {southClearing,sandCourt} from './lake-south.js';
 import {northPaving,northFloor} from './lake-north.js';
 import {islandShelter} from './lake-island.js';
-import {lookoutFloor} from './lake-lookout.js';
+import {lookoutFloor,lookoutName} from './lake-lookout.js';
 import {sailApproach} from './lake-sails.js';
 import {ringEntry} from './lake-ring-entry.js';
 import {ringWalk} from './lake-ring-walk.js';
@@ -3377,6 +3377,7 @@ function shoreName(x,z,n,zh){
     }
     if(northPaving(x,z))return x>380&&z>399?(zh?'北岸观景台':'North overlook'):(zh?'北岸步道':'North shore walk');
   }
+  if(lookoutFloor(x,z)!=null)return lookoutName[zh?0:1];
   if(z>748){
     const top=pierHeight(x,z);
     if(x>517&&top!=null)return top<pierTop?(zh?'游船泊位':'Boat slips'):(zh?'游船码头':'Boat jetty');

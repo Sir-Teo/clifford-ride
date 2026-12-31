@@ -44,6 +44,7 @@ import {reflectingRim,plazaPoint} from '../../lake-plaza.js';
 import {sandOutline} from '../../lake-south-links.js';
 import {northEntrance,northTerrace,northPath,shades,shadeRadius} from '../../lake-north.js';
 import {tileShade,northTrail} from '../../lake-north-trail.js';
+import {lookoutPoint,lookoutEdge,roofRadius} from '../../lake-lookout.js';
 import {lakeLinks} from './lake-links.mjs';
 import {lakeRoute,westApproach} from '../../lake-walk.js';
 import {westParkPlan} from '../../west-park-plan.js';
@@ -244,6 +245,11 @@ function sitePlans(walks){
   const [sx,sz,sw,sd]=tileShade;
   rect('tileSun',sx,sz-sd/2,sw,sd/2);
   rect('tileShade',sx,sz+sd/2,sw,sd/2);
+  add('court',strip(lookoutEdge,([v,l,r],side)=>lookoutPoint(side<0?l:r,v)));
+  add('hipRoof',Array.from({length:8},(_,i)=>{
+    const a=(i+.5)*Math.PI/4;
+    return lookoutPoint(roofRadius*Math.cos(a),roofRadius*Math.sin(a));
+  }));
   add('pool',oval(268.5,398.3,8.92,8.92));
   add('pool',reflectingRim.map(([d,u])=>plazaPoint(d,u)));
   for(const row of dockRows)
