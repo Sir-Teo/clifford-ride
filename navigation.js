@@ -101,7 +101,8 @@ export function roadLift(roadH,x,z,height){
        z<Math.min(a[1],b[1])-reach||z>Math.max(a[1],b[1])+reach)continue;
     const d=segmentDistance(x,z,a,b,r.widths?projection:null);
     const half=(r.widths?laneWidth(projection[1]):r.w)/2;
-    if(d<half){
+    // Include the landward coping where the forecourt lawn meets 713.
+    if(d<half||r.i===713&&x>494&&x<506&&z>823&&d<half+.24){
       deck=Math.max(deck,height(r.c));
       if((r.i===715||r.i===719)&&x>119&&x<125.4&&thresholdDrop(z)){
         entry=true;

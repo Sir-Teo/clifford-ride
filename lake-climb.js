@@ -1,3 +1,5 @@
+import {refine} from './yiyun-basin.js';
+
 // South and east paths of 祈福湖. The 12 m terrain cells include both
 // the bottom of the bank and its upper lip, making two metres of paving
 // tip sideways by up to 1.48 m. Keep the paving along the upper bank.
@@ -22,10 +24,21 @@ export function landingWalk(points){
   return p;
 }
 
+// The crest of a 12 m cell sits immediately behind the coping. Blend
+// the grass into it without changing the water side or the path grade.
+export function forecourtBank(grid,ground){
+  return refine(grid,494,812,7,13,(x,z,h)=>{
+    if(z!==822&&z!==824)return h;
+    // Keep the low western corner beneath the projecting coping.
+    if(x===496&&z===822)return h;
+    return ground(x,822)+(z===822?.043:.096);
+  },null,null,2);
+}
+
 export function lakeClimb(points){
   if(!isLakeClimb(points))return;
   points=landingWalk(points);
-  return (x,z,y)=>{
+  return (x,z,y,bank)=>{
     // Hold the level stretch behind the landing while the same 12 m
     // cells slope down to the water. Blend back beyond the kerbs.
     if(y<18.45&&x>548&&z>792&&z<814){
@@ -43,6 +56,7 @@ export function lakeClimb(points){
     while(along?points[k][0]<x:points[k][1]>z)k++;
     const [a,b]=points[k-1],[u,v]=points[k];
     const offset=((z-b)*(u-a)-(x-a)*(v-b))/Math.hypot(u-a,v-b);
+    if(bank&&offset>1.24&&x>494&&x<506&&z<826)y+=bank.offset(x,z);
     // Carry the upper lip down the brick ramp between the two roofs.
     // The other bank and both edges of 713 keep the original profile.
     const ramp=offset>0&&x>541&&x<551?Math.min(1,(x-541)/2,(551-x)/2):0;

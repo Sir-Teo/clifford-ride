@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
+import {grid} from '../road-surface.js';
+import {roadIndex,roadLift} from '../navigation.js';
 import {lakePaving,lakeFloor} from '../lake-walk.js';
 import {fanPlants,southFan,lakeForecourt} from '../lake-forecourt.js';
 
@@ -62,7 +64,16 @@ test('the ring road forecourt keeps the turning space and tree gap clear',()=>{
     if(y<W.ground(x,z))continue;
     assert.ok(Math.abs(y-lakeFloor(x,z,W.ground,18.31))<.012,[x,y,z].join());
   }
-  assert.ok(mesh.ni<900);
+  // Check the interior of every new triangle, including the ground
+  // gradient change two metres into the bricks.
+  for(let i=0;i<mesh.ni;i+=3){
+    const [a,b,c]=mesh.I.subarray(i,i+3);
+    if(mesh.N[a*4+1]!==127)continue;
+    const [x,y,z]=[0,1,2].map(k=>(mesh.P[a*3+k]+mesh.P[b*3+k]+mesh.P[c*3+k])/3);
+    if(z<852)assert.ok(Math.abs(y-lakeFloor(x,z,W.ground,18.31))<.012,[x,y,z]);
+  }
+  assert.equal(mesh.nv,9*11+8*8);
+  assert.equal(mesh.ni,8*10*6);
   assert.ok(!lakePaving(502,838));
   assert.equal(W.roads[623].p[0][0],501.3);
 });
@@ -88,6 +99,35 @@ test('daytime conversation and crossing stay on the south apron, away from the s
       assert(southFan(u,v,-.35));
       assert(v>859.52+1.55&&u<510.68-1);
       for(const q of [a,b])assert(Math.hypot(u-q.x,v-q.z)>1);
+    }
+  }
+});
+
+test('the grass meets the landward coping without covering path 713 or moving the shoreline',()=>{
+  const {fanBank}=W.terr,{roadH}=roadIndex(W.roads);
+  const turf=(x,z)=>grid(x,z)+fanBank.offset(x,z);
+  const height=(x,z)=>lakePaving(x,z)?lakeFloor(x,z,W.ground,18.31)
+    :W.ground(x,z)+roadLift(roadH,x,z,W.roadY);
+  assert.equal(fanBank.indices/3,140);
+  const [,a,b]=W.roads[713].p;
+  for(let i=0;i<=240;i++){
+    const x=494+i/20,z=a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);
+    for(let j=-20;j<=24;j++){
+      const v=z+j*.05;
+      assert.ok(turf(x,v)<W.ground(x,v)+.09,[x,v]);
+    }
+    for(const v of [812,818,820,826,830,836])assert.equal(turf(x,v),grid(x,v));
+  }
+  // The far end stays unpaved. Sample both sides of the clear tree gap
+  // at a full sprint step, including the two material changes.
+  for(const x of [500.8,501.3,502.1,502.9,503.4]){
+    for(let i=0;i<1500;i++){
+      const z=822+i*.02;
+      if(z>823.5&&z<845.9){
+        assert.ok(!lakePaving(x,z));
+        assert.ok(Math.abs(turf(x,z)-height(x,z))<.003);
+      }
+      assert.ok(Math.abs(height(x,z)-height(x,z+.27))<.045,[x,z]);
     }
   }
 });

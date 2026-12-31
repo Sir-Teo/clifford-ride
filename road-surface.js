@@ -2,7 +2,7 @@
 import {edgeHeight} from './terrain-edge.js';
 import {reservoirGrade} from './reservoir-grade.js';
 import {crossingGrade} from './crossing-grade.js';
-import {lakeClimb} from './lake-climb.js';
+import {lakeClimb,forecourtBank} from './lake-climb.js';
 
 let terr,box,climb,bands;
 const band=x=>Math.floor((x-box[0])/16);
@@ -34,13 +34,15 @@ export function setSurface(terrain,bounds,causeways,path){
       }
     }
   }
+  if(climb&&terr.step===12&&box[0]===-2350&&box[2]===-1900)
+    terr.fanBank=forecourtBank(grid,ground);
 }
 export const clamp=(v,a,b)=>v<a?a:v>b?b:v;
 export function ground(x,z){
   let y=grid(x,z);
   // Combined extent of the local corrections in patched() below.
   if(x> -1330&&x< -70&&z> -568&&z<596)y=patched(x,z,y);
-  if(climb&&x>=394&&x<585&&z>=605&&z<826)y=climb(x,z,y);
+  if(climb&&x>=394&&x<585&&z>=605&&z<826)y=climb(x,z,y,terr.fanBank);
   const row=bands[band(x)];
   return row?raised(row,x,z,y):y;
 }

@@ -4,7 +4,8 @@ import {clippedHedge} from './street-hedge.js';
 import {shoreLamp} from './lake-access.js';
 import {bakeGardenLight} from './garden-lighting.js';
 
-const rows=[[846,500,504.2],[852,500,504.2],[856.4,499.8,504.4],
+// Split the narrow end at the terrain grid line to keep feet on the bricks.
+const rows=[[846,500,504.2],[848,500,504.2],[852,500,504.2],[856.4,499.8,504.4],
   [857.6,498.6,505.6],[858.3,492.2,510.1],[859.3,491.3,511.1],
   [863.6,491.3,511.1],[865.1,492.8,509.6]];
 export function southFan(x,z,pad=.001){
@@ -14,7 +15,8 @@ export function southFan(x,z,pad=.001){
   const [a,l,r]=rows[i-1],[b,L,R]=rows[i],t=Math.max(0,Math.min(1,(z-a)/(b-a)));
   return x>=l+(L-l)*t-pad&&x<=r+(R-r)*t+pad;
 }
-export const fanLift=z=>.114+.164*Math.max(0,Math.min(1,(z-859.3)/3.85));
+// Ease the last row of brick down to the lawn.
+export const fanLift=z=>z<852?.012+.017*(z-846):.114+.164*Math.max(0,Math.min(1,(z-859.3)/3.85));
 
 export function fanPlants(items){
   for(const t of items){
@@ -76,24 +78,28 @@ export function lakeForecourt(site){
   const brick=lin('#d8b7ab'),edge=lin('#b9978d'),side=lin('#aa9486');
   const point=(x,z)=>[x,ground(x,z)+fanLift(z)+.01,z];
   const low=([x,,z])=>[x,ground(x,z)-.06,z];
-  const row=([z,l,r])=>{
-    const a=[l,l+.16];
-    for(let j=1;j<8;j++)a.push(l+.16+(r-l-.32)*j/8);
-    return [...a,r-.16,r].map(x=>point(x,z));
-  };
-  let p=row(rows[0]);
-  for(let i=1;i<rows.length;i++){
-    const q=row(rows[i]);
-    for(let j=1;j<q.length;j++){
-      const pts=[p[j-1],q[j-1],q[j],p[j]];
-      mesh.quad(...pts,[0,1,0],pts.map(([x,,z])=>[(x+z)*.53,(z-x)*.53]),
-        j===1||j===q.length-1?edge:brick);
+  // Share the six central panels and their baked light samples.
+  // Separate the two edge strips to retain the darker border.
+  let prev,L,R;
+  for(const [z,l,r] of rows){
+    const A=point(l,z),B=point(r,z),row=mesh.nv;
+    const vertex=([x,y,z],tint)=>mesh.v(x,y,z,0,1,0,(x+z)*.53,(z-x)*.53,...tint);
+    vertex(A,edge);
+    vertex(point(l+.16,z),edge);
+    for(let j=0;j<=6;j++)vertex(point(l+.16+(r-l-.32)*j/6,z),brick);
+    vertex(point(r-.16,z),edge);
+    vertex(B,edge);
+    if(prev!=null){
+      for(let j=0;j<10;j++){
+        if(j===1||j===8)continue;
+        const a=prev+j,b=row+j;
+        mesh.tri(a,b,b+1,a,b+1,a+1);
+      }
+      const uv=[[0,0],[1,0],[1,.3],[0,.3]];
+      mesh.quad(A,L,low(L),low(A),[-1,0,0],uv,side);
+      mesh.quad(R,B,low(B),low(R),[1,0,0],uv,side);
     }
-    for(const j of [0,q.length-1]){
-      const a=j?p[j]:q[j],b=j?q[j]:p[j];
-      mesh.quad(a,b,low(b),low(a),[j?1:-1,0,0],[[0,0],[1,0],[1,.3],[0,.3]],side);
-    }
-    p=q;
+    prev=row;L=A;R=B;
   }
   if(live)bakeGardenLight(mesh,lights,start);
 
