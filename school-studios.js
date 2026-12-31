@@ -228,15 +228,24 @@ function studio(W,maker){
   // different heights over the same diffuse glass as the teaching rooms.
   // The thin grid is flush with the ceiling. Only its downward face
   // is visible from the studios, so avoid 35 closed boxes per room.
-  const seam=(x,z,w,d,y)=>{
+  const seam=(x,z,w,d,y,c='#c7cacb')=>{
     const p=(u,v)=>[x+u*w/2,y,z+v*d/2];
-    W.buf('plain').quad(p(-1,-1),p(1,-1),p(1,1),p(-1,1),[0,-1,0],uv,W.lin('#c7cacb'));
+    W.buf('plain').quad(p(-1,-1),p(1,-1),p(1,1),p(-1,1),[0,-1,0],uv,W.lin(c));
   };
   for(let j=1;j<17;j++)seam(j*.6-5.1,5.9,.012,11.8,3.492);
   for(let j=1;j<20;j++)seam(0,.59*j,10.2,.013,3.491);
   for(const x of [-1.8,1.8])for(const z of [2.065,9.735]){
-    b(x,3.46,z,.528,.038,.523,'#babbb5');
-    for(let j=0;j<8;j++)b(x,3.455,z-.207+.059*j,.474,.009,.022,graphite);
+    // BV1w4411K7jb 01:39–01:41. A broad intake with a narrow
+    // outlet on each side. Only the undersides face the aisles.
+    b(x,3.46,z,.91,.038,.91,'#e0dfd6');
+    seam(x,z,.563,.563,3.456,'#a3a299');
+    for(let j=-4;j<=4;j++)seam(x,z+j*.059,.541,.009,3.453,'#93948e');
+    for(const s of [-1,1]){
+      seam(x+s*.358,z,.043,.596,3.456,graphite);
+      seam(x,z+s*.358,.596,.043,3.456,graphite);
+      seam(x+s*.38,z,.031,.596,3.452,trim);
+      seam(x,z+s*.38,.596,.031,3.452,trim);
+    }
   }
   for(let j=0;j<5;j++){
     const z=.43+(j+.5)*2.188,h=.64+.245*(j*7%4);

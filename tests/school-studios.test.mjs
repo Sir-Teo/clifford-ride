@@ -21,6 +21,17 @@ for(const compact of [true,false])test(id+' studio doorway, table aisles and ret
       for(const z of [.68,2.24])assert.ok(hit(y,z));
     }
     assert.ok(hit(2.37,1.46));
+    // From below, the four perimeter outlets, pale lips and central
+    // grille must face the room and remain clear of the light fittings.
+    for(const x of [-1.8,1.8])for(const z of [2.065,9.735]){
+      const ceiling=(u,v)=>new Raycaster(new Vector3(x+u,3.1,z+v),new Vector3(0,1,0),0,.4)
+        .intersectObjects(meshes,false)[0].point.y;
+      assert.ok(Math.abs(ceiling(0,0)-3.453)<.001);
+      for(const [a,b] of [[0,1],[0,-1],[1,0],[-1,0]]){
+        assert.ok(Math.abs(ceiling(.35*a,.35*b)-3.456)<.001);
+        assert.ok(Math.abs(ceiling(.38*a,.38*b)-3.452)<.001);
+      }
+    }
     if(id==='art'){
       // The centre of each dish is below its lip. The water and stone
       // must both clear the palette and the two lower rails of the rack.
