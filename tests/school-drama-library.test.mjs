@@ -6,7 +6,7 @@ import {makeDrama,dramaViews,dramaExit} from '../school-drama.js';
 import {makeShelves,shelfViews,shelvesExit} from '../school-shelves.js';
 
 const spaces=[
-  ['drama',makeDrama,dramaViews,dramaExit,-4.8,2.36,13000,13,
+  ['drama',makeDrama,dramaViews,dramaExit,-4.8,2.36,12610,13,
     [[-4.04,8.86],[1.59,8.86],[3.81,1.68],[2.56,6.4],[-1.03,5.82]]],
   ['library',makeShelves,shelfViews,shelvesExit,-7.2,4.45,36000,9,
     [[-6.55,7.58],[6.56,7.6],[4.22,7.43],[-4.25,7.57],[1.96,.58],[-3.92,.58]]]
@@ -39,6 +39,17 @@ for(const [name,draw,views,exit,x,z,budget,batches,corners] of spaces)
         assert.ok(hit([.62,1.18,2.16],[1,0,0],.38));
         assert.ok(!hit([.62,1.3,2.16],[1,0,0],.38));
       }else{
+        // Each woven leaf meets the shared upright and clears the floor.
+        const dx=.575*Math.cos(.41),dz=.575*Math.sin(.41);
+        for(let i=0;i<=8;i++){
+          const X=-2.13+i*dx,Z=.756+(i%2)*dz;
+          const upright=hit([X,.022,Z+.08],[0,0,-1],.12);
+          assert.ok(Math.abs(upright.point.z-Z-.017)<.0001);
+          if(i===8)break;
+          const leaf=y=>hit([X+dx/2,y,1.05],[0,0,-1],.25);
+          assert.ok(!leaf(.022)&&leaf(.052)&&leaf(1.85));
+          assert.equal(leaf(.98).object.material.map.image.width,192);
+        }
         // Sample between strings, then on the centre string. The wood
         // arches across the instrument and the string slopes both ways.
         const height=(u,v)=>hit([-2.73+u,.85,3.2+v],[0,-1,0],.2).point.y;

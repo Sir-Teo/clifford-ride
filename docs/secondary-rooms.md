@@ -36,6 +36,12 @@ In the [2019 graduation film at 03:30–03:31](https://www.bilibili.com/video/BV
 
 In [view 6](../index.html#school/drama/6) look for the yellow bag with black handles, nested red and green trays and small pump bottles by the sink. The counter photograph shows their colours and order. The contents, dimensions, 1.54 × 2.36 m opening and fourth-floor location are estimates. The [walking checks](../tests/school-drama-library.test.mjs) follow the aisle past the audience seats and the tripod legs at the back.
 
+### Woven screen beside the foam mats
+
+Look behind the desk in [Fringe Festival photo 7](https://cliffordschool.org/wp-content/uploads/2023/05/clifford-international-school-panyu-guangzhou-fringe-festival-event-7-scaled.jpg). The lighter screen stands just above the floor, separate from the darker screen beside it. In [photo 3](https://cliffordschool.org/wp-content/uploads/2023/05/clifford-international-school-panyu-guangzhou-fringe-festival-event-3-scaled.jpg), the right edge shows broad woven strips and slim vertical joints. The weave spacing, shared uprights and brass hinge positions are estimates. In the [graduation film at 03:30.95, 03:31.08 and 03:31.24](https://www.bilibili.com/video/BV1w4411K7jb/?t=210), the desks and blue curtain come into view. The temporary set follows the festival photographs. The [programme and event notes](wechat-sources.md#division-and-event-searches) distinguish the International classrooms from the CA programme.
+
+Each fold now has one upright. The horizontal rails omit their buried ends. The room saves 264 triangles and 528 vertices, leaving 12,602 triangles in 13 batches. The woven panels reuse their 192 × 384 sheet. The minified gzip module grew by 65 bytes.
+
 ## Elementary robotics · 机器人教室
 
 [Inspect the line-following exercise](https://teozeng.dev/clifford-ride/#school/robotics/3). A [14 December 2023 report in 新快报](https://www.xkb.com.cn/articleDetail/274387) describes AI, robotics and programming activities for Grades 3–6. Its [lesson photograph](https://cdn.xkb.com.cn/webpic/W0202312/W020231214626448198132.png) shows pale green segmented worktops with cut-outs for the chairs, chrome sled frames, black seat pads, drawer pedestals, a practice board with a dark looping line, tablets with white stands and low blue tracked robots.

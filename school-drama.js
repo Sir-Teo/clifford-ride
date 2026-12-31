@@ -16,11 +16,17 @@ function screen(W,shadow,x,z,n,w,rattan=false){
   const name=rattan?'rush':'cane';
   if(!W.mats[name])art(name,192,384,(g,a,b)=>{
     g.fillStyle=rattan?'#ba8750':'#dfb578';g.fillRect(0,0,a,b);
-    const step=rattan?5:3;
-    for(let j=0;j<b;j+=step)for(let i=0;i<a;i+=step){
-      const up=(i+j)%(2*step)===0;
-      g.fillStyle=up?'#fff3bc4d':'#774b332b';g.fillRect(i,j,step-1,step-1);
-      g.fillStyle=up?'#76542d59':'#f5dfab8f';g.fillRect(i,j,up?step:1,up?1:step);
+    // Broad alternating strips in Fringe 3. Compensate for the
+    // tall panels so each crossing looks square on the screen.
+    const w=rattan?14:3,h=rattan?9:3;
+    for(let j=0;j<b;j+=h)for(let i=0;i<a;i+=w){
+      const up=(i/w+j/h)%2===0;
+      g.fillStyle=up?'#fff3bc4d':'#774b332b';g.fillRect(i,j,w-1,h-1);
+      g.fillStyle=up?'#76542d59':'#f5dfab8f';g.fillRect(i,j,up?w:1,up?1:h);
+      if(rattan){
+        g.fillStyle='#69402277';g.fillRect(i+w-2,j,2,h);
+        g.fillStyle='#ffefa937';g.fillRect(i+2,j+2,up?1:w-3,up?h-2:1);
+      }
     }
   });
   const edge=rattan?'#8a6339':'#302626',tilt=.41,dx=w*Math.cos(tilt),dz=w*Math.sin(tilt);
@@ -31,11 +37,13 @@ function screen(W,shadow,x,z,n,w,rattan=false){
     for(const s of [-1,1]){
       const a=s<0?ang:ang+pi;
       panel(name,X+.011*Math.sin(a),.063,Z+.011*Math.cos(a),w,1.793,a);
-      box('plain',X,.941+s*.898,Z,w,.024,.029,edge,ang);
-      box('plain',X+s*dx/2,0,Z-s*w*Math.sin(ang)/2,.026,1.866,.029,edge,ang);
+      box('plain',X,.941+s*.898,Z,.029,.024,w,edge,ang+pi/2,0,0,true);
     }
+    // Both leaves meet one upright at the fold.
+    box('plain',u,0,z+(i%2)*dz,.034,1.866,.034,edge);
     if(i)for(const y of [.28,1.54])box('metal',u,y,z+(i%2)*dz,.041,.067,.031,'#bf9555');
   }
+  box('plain',x+n*dx,0,z+(n%2)*dz,.034,1.866,.034,edge);
 }
 
 function mats(W){
