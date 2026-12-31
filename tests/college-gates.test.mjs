@@ -121,7 +121,7 @@ test('booth 28 has four sliding sashes and a desk clear of the adjoining street'
 });
 
 for(const compact of [true,false])test('Gate 5 lamps, blue ⑤ and sheltered booth in '+(compact?'compact':'full'),()=>{
-  const {labels,posts,windows,night,lenses,rafters}=model(compact);
+  const {labels,posts,windows,night,lenses,rafters,positions}=model(compact);
   assert.equal(night.length,1);
   assert.deepEqual(lenses.map(p=>p[2]),[-315,-304.21,-302.27]);
   const plate=labels.filter(t=>t[7].draw&&t[1]>250);
@@ -133,7 +133,16 @@ for(const compact of [true,false])test('Gate 5 lamps, blue ⑤ and sheltered boo
     fillText:t=>digits.push(t)},128,128);
   assert.equal(arcs.length,1);
   assert.deepEqual(digits,['5']);
-  assert.equal(windows.filter(([[x]])=>x>255).length,12);
+  // One glass sheet per face. The centre bar and transom divide it into four lights.
+  const sheets=windows.filter(([[x]])=>x>255);
+  assert.equal(sheets.length,3);
+  for(const [a,b,c] of sheets){
+    const X=(a[0]+b[0])/2,Z=(a[2]+b[2])/2;
+    const frame=positions.filter(([x,,z])=>Math.hypot(x-X,z-Z)<.72);
+    assert.equal(frame.filter(([,,,w,h,d])=>h===1.261&&Math.min(w,d)===.045).length,3);
+    assert.equal(frame.filter(([,,,w,h,d])=>h===.043&&Math.max(w,d)===1.417).length,3);
+    assert.ok(Math.abs(c[1]-a[1]-1.23)<1e-6);
+  }
   assert.ok(posts.some(([x,z,w,d])=>x>256&&x<257&&z< -304.5&&w>1.8&&d>2));
   assert.equal(rafters.filter(p=>p[3]<.1).length,5);
   assert.equal(rafters.filter(p=>p[5]<.1).length,5);
