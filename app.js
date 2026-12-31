@@ -2707,12 +2707,16 @@ function land(x,z,h){
     }
   }
   const paved=D.equ&&equGateLift(x,z)>0||parkPaving(x,z)||onMartLink(x,z)||lakePath(x,z)||D.academy&&yardLanding(x,z);
-  // A tap on the 福荫路 pavement should stay on that side of the street.
+  // Keep taps on the chosen pavement at the school turn and on 福荫路.
   // Use the usual collision checks and leave carriageway taps to landing().
-  const verge=D.cqu&&D.equ&&x>405&&x<425&&nearRoad(x,z,rideable);
-  if(verge&&verge.r.i===9&&verge.e>=.46){
+  const bend=college&&x>244&&x<254&&z>=56&&z<98;
+  const verge=(bend||D.cqu&&D.equ&&x>405&&x<425)&&nearRoad(x,z,rideable);
+  if(verge&&verge.e>=.46&&(bend?verge.r.i===192||verge.r.i===4:verge.r.i===9)){
     const heading=h??Math.atan2(verge.tx,-verge.tz);
     let foot=verge.e<=1.75&&streetFoot(x,z,heading);
+    // A bench and two posts line the outer edge of the north approach.
+    if(!foot&&bend&&verge.r.i===192&&verge.e<=2.1&&z>=71.35&&z<=82)
+      foot=streetFoot(245.3,z,heading);
     // A roof or bin tap belongs on the same clear strip as the map walk.
     if(!foot&&Math.abs(x-stopX)<=pitch/2&&z>=stopZ-2.5*pitch&&z<=252.38)
       foot=streetFoot(verge.x-stopOffset,z,heading);
