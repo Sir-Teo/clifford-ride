@@ -199,6 +199,34 @@ test('eight lanes on a 400 m oval surround six netted goal frames',()=>{
   }
 });
 
+test('both sides of the court tape follow the mesh across the middle of all three nets',()=>{
+  const courts=schoolSportsPlan(W.D).courts.filter(q=>q.kind!=='basketball');
+  assert.equal(courts.length,3);
+  for(const {kind,x,z,w,d} of courts){
+    const tennis=kind==='tennis',axis=tennis?2:0,center=tennis?z:x;
+    const onNet=a=>tennis?a[0]===x:a[2]===z;
+    const mesh=nets.filter(([,a])=>onNet(a));
+    assert.equal(mesh.length,4);
+    const l=tennis?d/2+.5:w/2+.6;
+    for(const end of [center-l,center+l]){
+      assert.ok(boxes.some(([m,X,Y,Z,width,,depth])=>m==='metal'&&Y===deck&&width===.092&&depth===.092&&
+        onNet([X,Y,Z])&&[X,Y,Z][axis]===end));
+    }
+    for(const [j,[,a,b,c,e,,uv]] of mesh.entries()){
+      assert.ok(Math.abs(a[axis]-center-(j-2)*l/2)<1e-6);
+      if(j){assert.deepEqual(a,mesh[j-1][2]);assert.deepEqual(e,mesh[j-1][3])}
+      assert.ok(Number.isInteger(uv[1][0]*8));
+      const same=(p,q)=>p.every((v,i)=>v===q[i]);
+      const tape=stand.filter(([m,p,q,r,t])=>m==='white'&&(same(t,a)&&same(r,b)||same(p,a)&&same(q,b)));
+      assert.equal(tape.length,2);
+      const [,u,v]=tape[0];
+      const height=t=>deck+(tennis?.915+.155*t*t:2.4+.03*t*t);
+      assert.ok(Math.abs(u[1]-height(j/2-1))<1e-6&&Math.abs(v[1]-height((j-1)/2))<1e-6);
+      assert.equal(tape[0][5][2-axis],-tape[1][5][2-axis]);
+    }
+  }
+});
+
 test('full-size nets dip behind a level crossbar with matching roof and back seams',()=>{
   for(const {x,z,dz,h,half,d} of schoolSportsPlan(W.D).goals.filter(g=>g.dz)){
     const seam=z+dz*d*.52;

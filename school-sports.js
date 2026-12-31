@@ -495,11 +495,18 @@ function courtKit(env,q,y){
   }
   const tennis=kind==='tennis',l=netHalf(q),h=tennis?1.07:2.43;
   const p=(u,v)=>[x+(tennis?0:u),y+v,z+(tennis?u:0)];
-  for(const u of [-l,l])env.cyl('metal',...p(u,0),.046,h+.095,green,8);
-  for(const u of [-l,l]){
-    const mid=tennis?.915:h-.03;
-    rod(env,p(u,h),p(0,mid),.047);
-    net(env,p(u,h),p(0,mid),p(0,tennis?.04:mid-1),p(u,tennis?.04:h-1),'#314541',tennis?.06:.1);
+  for(const u of [-l,l])env.box('metal',...p(u,0),.092,h+.095,.092,green);
+  // Four equal spans keep the knots aligned through the dip. Each
+  // repeat of the existing cord texture has eight openings.
+  const top=t=>h-(tennis?.155:.03)*(1-t*t);
+  const band=tennis?.055:.07,grid=tennis?[7,2]:[3.5,1.25];
+  for(let j=-2;j<2;j++){
+    const a=j/2,b=a+.5,A=top(a),B=top(b);
+    const left=p(a*l,A-band),right=p(b*l,B-band);
+    const tape=[p(a*l,A),p(b*l,B),right,left];
+    standFace(env,'white',white,...tape);
+    standFace(env,'white',white,...tape.reverse());
+    net(env,left,right,p(b*l,tennis?.04:B-1),p(a*l,tennis?.04:A-1),'#314541',.1,grid);
   }
 }
 
