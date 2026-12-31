@@ -14,7 +14,16 @@ const walk=2.2,sprint=5.4;
   try{
     const p=await browser.newPage({viewport:apple?{width:375,height:812}:{width:1200,height:740},
       hasTouch:apple,reducedMotion:'reduce'});
-    const errors=[],interiors=[],failed=[];
+    const errors=[],interiors=[],failed=[],models=[];
+    if(process.env.PACKED_MODELS){
+      p.on('request',r=>{
+        const file=new URL(r.url()).pathname.split('/').pop();
+        if(/^(cars|scooter|walker|people-base|people-extra|people-index)\.(bin|json)$/.test(file))models.push(file);
+      });
+      p.on('console',m=>{
+        if(/Using the built-in (cars|scooters|walker)|Using the plain figures|Using six avatars/.test(m.text()))errors.push(m.text());
+      });
+    }
     p.on('requestfailed',r=>failed.push([r.url(),r.failure()?.errorText]));
     p.on('request',r=>{
       if(/\/school-interior-bundle(?:-[\w-]+)?\.js$/.test(new URL(r.url()).pathname))interiors.push(r.url());
@@ -69,6 +78,15 @@ const walk=2.2,sprint=5.4;
     assert.equal(new URL(p.url()).hash,'#walkschool');
     assert.ok(await p.isVisible('#campusButton'));
     assert.equal(await p.locator('#rideSchool,#photoSchool,#placeSchool').count(),0);
+    if(process.env.PACKED_MODELS){
+      const full=await p.evaluate(()=>ride.quality==='full');
+      await p.waitForFunction(full=>{
+        const walker=ride.S.getObjectByName('Walker').getObjectByProperty('isSkinnedMesh',true);
+        return !!walker.material.normalMap&&(!full||ride.S.children.filter(o=>o.geometry?.attributes?.sj).length===26);
+      },full,{timeout:30000});
+      assert.deepEqual(models.sort(),full?
+        ['cars.bin','people-base.bin','people-extra.bin','scooter.bin']:['cars.bin','walker.bin']);
+    }
     await snap('lawn');
     await p.keyboard.down('w');
     const launch=await tick(1);

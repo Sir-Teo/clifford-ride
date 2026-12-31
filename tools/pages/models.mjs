@@ -6,12 +6,27 @@ export function packVehicles({head,data}){
   return packModel(head,Buffer.from(data,'base64'));
 }
 
-async function packModel(head,source){
+export async function packModel(head,source){
   const bytes=Buffer.from(source);
   // Successive indices often refer to neighbouring vertices. Encode
   // differences modulo 65536, restarting at each level of detail.
-  for(const {geo} of head.cars??head.who){
-    assert.ok(geo.n<65536,'Vehicle pack requires 16-bit indices');
+  for(const {geo,anim,part} of head.cars??head.who){
+    if(head.part!=null&&part!==head.part)continue;
+    if(anim){
+      // Keep each matrix component's low and high bytes together across
+      // frames. Work on the half-float bit patterns without rounding.
+      const [start,n]=anim,stride=head.bones*12;
+      assert.equal(n%stride,0);
+      const values=new Uint16Array(source.buffer,source.byteOffset+start,n);
+      let next=start;
+      for(let j=0;j<stride;j++)for(let i=j;i<n;i+=stride){
+        const delta=values[i]-(i<stride?0:values[i-stride]);
+        bytes[next]=delta;
+        bytes[next+n]=delta>>8;
+        next++;
+      }
+    }
+    assert.ok(geo.n<65536,'Model pack requires 16-bit indices');
     for(const [offset,count] of geo.lod){
       const indices=new Uint16Array(bytes.buffer,bytes.byteOffset+offset,count);
       for(let i=count-1;i>0;i--)indices[i]-=indices[i-1];

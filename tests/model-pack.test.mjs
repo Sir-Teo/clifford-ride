@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {gzipSync} from 'node:zlib';
-import {packVehicles,packWalker} from '../tools/pages/models.mjs';
+import {packModel,packVehicles,packWalker} from '../tools/pages/models.mjs';
 import {readModel,peopleSource} from '../model-pack.js';
 
 for(const id of ['cars','scooter'])test(id+' keeps both meshes and every packed attribute',async()=>{
@@ -71,4 +71,15 @@ test('player and crowd share one lazy buffer and can recover after a partial dow
   assert.equal((await read()).b,player.b);
   assert.equal(requests.length,4);
   assert.notEqual((await peopleSource()()).b,player.b);
+});
+
+for(const [part,id] of ['base','extra'].entries())test('all '+id+' crowd poses and meshes round-trip exactly',async()=>{
+  const index=JSON.parse(readFileSync(new URL('../models/people-index.json',import.meta.url)));
+  const src=readFileSync(new URL('../models/people-'+id+'.bin',import.meta.url));
+  const file=await packModel({...index,part},src);
+  const {h,b,size}=await readModel(new Response(file));
+  assert.equal(size,index.sizes[part]);
+  assert.deepEqual(h.who,index.who);
+  assert.deepEqual(Buffer.from(b,0,size),src);
+  assert.ok(file.length<gzipSync(src).length);
 });

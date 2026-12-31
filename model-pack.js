@@ -13,7 +13,22 @@ export async function readModel(response){
   const b=await new Response(stream).arrayBuffer();
   const end=b.byteLength-4,size=new DataView(b).getUint32(end,true);
   const h=JSON.parse(new TextDecoder().decode(new Uint8Array(b,end-size,size)));
-  for(const {geo} of h.cars??h.who){
+  let scratch;
+  for(const {geo,anim,part} of h.cars??h.who){
+    if(h.part!=null&&part!==h.part)continue;
+    if(anim){
+      // Reuse one temporary array across all actors. Reconstruct the
+      // original half-float words before creating GPU texture views.
+      const [start,n]=anim,stride=h.bones*12;
+      const bytes=new Uint8Array(b,start,n*2);
+      if(!scratch||scratch.length<n)scratch=new Uint16Array(n);
+      let k=0;
+      for(let j=0;j<stride;j++){
+        let word=0;
+        for(let i=j;i<n;i+=stride,k++)scratch[i]=word+=bytes[k]|bytes[k+n]<<8;
+      }
+      new Uint16Array(b,start,n).set(scratch.subarray(0,n));
+    }
     for(const [offset,count] of geo.lod){
       const indices=new Uint16Array(b,offset,count);
       for(let i=1;i<count;i++)indices[i]+=indices[i-1];
@@ -27,7 +42,7 @@ export async function readModel(response){
 export function peopleSource(compact=false){
   let pending;
   async function read(){
-    if(compact&&packedModels)return loadModel('walker');
+    if(packedModels)return loadModel(compact?'walker':'people-base');
     const [h,b]=await Promise.all([
       fetchAsset('./models/people-index.json',r=>r.json()),
       fetchAsset('./models/people-base.bin',r=>r.arrayBuffer())

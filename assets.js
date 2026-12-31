@@ -150,12 +150,14 @@ void bone(){R0=R1=R2=vec4(0.);int y=int((iF.z<.5?iF.x:iF.y)+.5);for(int i=0;i<4;
 vec3 bp(vec3 p){vec4 q=vec4(p,1.);return vec3(dot(R0,q),dot(R1,q),dot(R2,q));}
 `;
 export async function loadPeople(S,few,cap=24,scan=true,readPeople=peopleSource()) {
+  const readExtra=()=>packedModels?loadModel('people-extra'):
+    fetchAsset('./models/people-extra.bin',r=>r.arrayBuffer()).then(b=>({b,size:b.byteLength}));
   const [{h,b:base},extra]=await Promise.all([
     readPeople(),
-    few?null:fetchAsset('./models/people-extra.bin',r=>r.arrayBuffer())
+    few?null:readExtra()
       .catch(error=>{console.warn('Using six avatars',error);return null})
   ]);
-  const parts=[base,extra?.byteLength===h.sizes[1]?extra:null];
+  const parts=[base,extra?.size===h.sizes[1]?extra.b:null];
   // Leave the procedural crowd in place until both the geometry and its textures are usable.
   const who=await Promise.all(h.who.filter(w=>parts[w.part]).map(async w=>{
     const [map,normalMap]=await Promise.all([pic(w.name+'.webp'),pic(w.name+'_n.jpg',false)]);
