@@ -10,7 +10,7 @@ The reconstruction uses Baidu street photographs taken on 3 May 2017 and a close
 
 [教育在线, 21 February 2024](https://www.eol.cn/guangdong/gdjc/202402/t20240221_2559117.shtml) credits 祈福新闻中心 for its report on the first day back. A section on managing school traffic around 学院路 and other streets includes a [front view of Gate 5 at 07:25 on 20 February](https://www.eol.cn/guangdong/gdjc/202402/W020240221648550764428.jpg). The blue ⑤ identifies this entrance. The public article is the source here. Its publication on a WeChat account could not be verified.
 
-The photo resolves the circular fitting on the numbered pier as a caged lamp. Thin pale courses run across the pier, with a blush-coloured band under the projecting cap. The small iron gate has alternating open squares and eight-petal rosettes above its bars. A white booth with dark glazing sits behind a canopy with a rectangular steel grid under its roof. Warm square tiles inside the wicket meet larger grey flags outside. Alongside them, a transverse yellow line ends the crosshatching short of the gate on a grey concrete apron.
+The photo resolves the circular fitting on the numbered pier as a caged lamp. [Look closely above the ⑤](../index.html#survey/251.94/-304.42/102/1/35/2.1). Two horizontal bands cross an upright guard over the opal glass. The curve, spacing and little mounting tabs on the sides are estimates. Switch to night to see the silhouette against the lit lens. Thin pale courses run across the pier, with a blush-coloured band under the projecting cap. The small iron gate has alternating open squares and eight-petal rosettes above its bars. A white booth with dark glazing sits behind a canopy with a rectangular steel grid under its roof. Warm square tiles inside the wicket meet larger grey flags outside. Alongside them, a transverse yellow line ends the crosshatching short of the gate on a grey concrete apron.
 
 ## What the street photographs show
 
@@ -30,9 +30,12 @@ Six existing trees move to the edges of the drive. Five low planted beds leave g
 
 The earlier street adjustment left a 26% slope just inside the gate. Four working terrain heights at x 266 and 278, z −316 and −304, now interpolate between the unchanged levels at x 254 and 290. The maximum rise per metre across the centre of the walk falls from 26.2 cm to 8.7 cm. This is a modelling correction. The photos give a sightline but no measured slope. The map snapshot records the four overrides and the source terrain is unchanged.
 
+The three lamps reuse one hemisphere and one curved wire template. Omitting the glass inside the piers and joining the wire segments removes 252 triangles overall, including the new mounting tabs. The existing night material lights the glass without additional light sources.
+
 ## Repeating the checks
 
 * [Walk from Gate 5](https://teozeng.dev/clifford-ride/#campus/gatefive) to the [turn at 小广场](../index.html#survey/304.5/-307.75/0/5/64/1.84). Compare the views [from the apron](../index.html#survey/246.4/-307.75/90/-2/64/1.84) and [looking back](../index.html#survey/272/-308/269/-6/67/1.84). For booth 28, look [past the hedge](../index.html#survey/234/-403/224/-12/71/1.84) or [across 十六街](../index.html#survey/237/-391/297/-13/65/2.25).
 * Compare the [front view](../index.html#survey/248.3/-306.5/91/0/58/1.42) with the 2024 image, step up to the [numbered pier](../index.html#survey/250/-305/94/-5/68/1.84) or [turn back under the canopy](../index.html#survey/258.16/-303.23/281/-5/68/1.72).
+* [Wicket checks](../tests/gate-five-corner.test.mjs) cover lamp orientation, guard spacing, paving and the turn from the zebra.
 * `tests/college-gates.test.mjs` checks the lamps, ⑤, canopy, sashes, crosshatching, trees, barriers, collision clearance through both openings and the turn beyond the shade roof. `tests/xueyuan-planting.test.mjs` checks the foliage and paving textures in both renderers. `tests/xueyuan-south.test.mjs` compares the old and new grade along four lines across the drive.
 * The [guided walking test](../tests/school-trail.cjs) goes south from booth 28, crosses the zebra and enters the pedestrian gate at z = −303.23. It turns behind the shade roof at x = 258.125, follows the path east to (304.5, −307.75) and turns north to the doors at (304.5, −327). The [driving test](../tests/driving.cjs) follows the walk to 105 and back to the parked car.

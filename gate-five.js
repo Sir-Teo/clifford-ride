@@ -1,7 +1,7 @@
 // Along 学院路 at 5号门. Compare the street tiles in docs/gate-five.md.
 // The leaves are wheeled north for the modelled Open Day. The narrower
 // south entrance is also open, with its pickets folded against the fence.
-import {CylinderGeometry,SphereGeometry,RepeatWrapping} from './lib/three.module.min.js';
+import {CylinderGeometry,SphereGeometry,TorusGeometry,RepeatWrapping} from './lib/three.module.min.js';
 import {topiary} from './xueyuan-planting.js';
 import {gateCorner} from './college-road.js';
 import {walkU} from './road-wear.js';
@@ -51,23 +51,23 @@ export function diagonalCone(W,x,z,colour,base=.148){
 
 // The February 2024 photograph resolves the old dark circles as caged
 // lamps. Keep their opal lenses lit at dusk without adding point lights.
-function bulkhead(W,x,y,z){
-  const {mats,night,put,at,V,beam}=W;
+function bulkhead(W,x,y,z,lens,guard){
+  const {mats,night,put,at}=W;
   if(mats?.white&&night&&!mats.gateOpal){
     const m=mats.gateOpal=mats.white.clone();
     m.emissive.setHex(0xffedbf);m.emissiveIntensity=0;
     night.push([m,1.69]);
   }
   put('metal',new CylinderGeometry(.106,.106,.04,20),at(x-.017,y,z,Math.PI/2,Math.PI/2),iron);
-  put(mats?.gateOpal?'gateOpal':'white',new SphereGeometry(.094,14,10),
-    at(x-.034,y,z,0,0,0,[.761,1,1]),'#e1dfd3');
-  // Two hoops meet over the centre of the curved lens.
-  for(const cross of [false,true]){
-    const node=i=>{
-      const t=i*Math.PI/8,d=.097*Math.cos(t);
-      return V(x-.034-.078*Math.sin(t),y+(cross?0:d),z+(cross?d:0));
-    };
-    for(let i=0;i<8;i++)beam('metal',node(i),node(i+1),.009,.009,iron);
+  const half=Math.PI/2;
+  // Rotate the hemisphere's pole towards 学院路. The mounting plate
+  // hides the back. Two horizontal wires cross the central upright in
+  // the 2024 photo. Their spacing and the two side lugs are estimates.
+  put(mats?.gateOpal?'gateOpal':'white',lens,at(x-.034,y,z,0,0,half,[1,.761,1]),'#e1dfd3');
+  put('metal',guard,at(x-.036,y,z,0,0,half,[1,.8,1]),iron,true);
+  for(const side of [-1,1]){
+    put('metal',guard,at(x-.036,y+.038*side,z,0,half,half,[.925,.74,1]),iron,true);
+    W.box('metal',x-.021,y-.012,z+side*.108,.028,.024,.021,iron);
   }
 }
 
@@ -80,7 +80,7 @@ function blueFive(g,w,h){
   g.textAlign='center';g.textBaseline='middle';g.fillText('5',64,70);
 }
 
-function pier(W,x,z,numbered){
+function pier(W,x,z,numbered,lens,guard){
   const y=W.ground(x,z)+.148;
   const p=(h,w,d,c)=>W.box('plain',x,y+h,z,w,d,w,c);
   p(-.264,.434,2.599,ivory);
@@ -98,7 +98,7 @@ function pier(W,x,z,numbered){
     B.quad(pt(lo,-.202),pt(lo,.202),pt(hi,.202),pt(hi,-.202),[-1,0,0],uv,tint,
       undefined,j<2?[.57,.57,.83,.83]:undefined);
   }
-  bulkhead(W,x-.22,y+2.046,z);
+  bulkhead(W,x-.22,y+2.046,z,lens,guard);
   if(numbered)W.sign('',x-.225,y+1.773,z,-Math.PI/2,.348,.348,
     {streetPlate:true,pixelsPerMetre:376,glow:.145,draw:blueFive});
   W.solid(x,z,.45,.45);
@@ -341,7 +341,9 @@ function bin(W){
 }
 
 export function gateFive(W,x){
-  for(const z of [-315,-304.21,-302.27])pier(W,x,z,z===-304.21);
+  const lens=new SphereGeometry(.094,16,5,0,Math.PI*2,0,Math.PI/2);
+  const guard=new TorusGeometry(.098,.0055,4,8,Math.PI);
+  for(const z of [-315,-304.21,-302.27])pier(W,x,z,z===-304.21,lens,guard);
   wicket(W,x,-302.51);
   booth(W);
   border(W,255.15,261.28,-313.75,1.79,.148);
