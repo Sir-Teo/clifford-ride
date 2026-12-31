@@ -275,3 +275,43 @@ test('moving batches share one projection until the lens, pose or shadow pass ch
     assert.equal(builds,5);
   }finally{T.Frustum.prototype.setFromProjectionMatrix=original}
 });
+
+test('stretched crowns have tighter bounds and retain every wind-padded corner under rotation and shear',()=>{
+  const data=source([[0,0]]);
+  const g=new T.BoxGeometry(4,8,2).translate(.5,3.5,-.75);
+  const mesh=new T.InstancedMesh(g,new T.MeshBasicMaterial(),1);
+  mesh.instanceColor=new T.InstancedBufferAttribute(new Float32Array(3),3);
+  const layer=instanceView(data,[mesh],1,true);
+  const padding=.02+.015*7.5;
+  const box=g.boundingBox.clone().expandByScalar(padding);
+  const centre=box.getCenter(new T.Vector3());
+  const plane=(n,p)=>({planes:Array(6).fill(new T.Plane(n,-n.dot(p)))});
+  for(const shear of [0,.42,-.3]){
+    const m=new T.Matrix4().makeRotationFromEuler(new T.Euler(.37,.42,-.9))
+      .scale(new T.Vector3(.45,2,.68)).setPosition(129,14,-600);
+    m.elements[4]+=shear;
+    m.elements[9]-=shear*.57;
+    data.m=new Float32Array(m.elements);
+    layer.reset();layer.add(0);
+    const c=centre.clone().applyMatrix4(m);
+    const n=new T.Vector3(1,0,0);
+    // The old largest-scale sphere reached past this plane.
+    const outside=plane(n,c.clone().addScaledVector(n,8.9));
+    if(!shear){
+      layer.draw(outside,outside);
+      assert.equal(mesh.count,0);
+    }
+    for(let bits=0;bits<8;bits++){
+      const p=new T.Vector3(...['x','y','z'].map((a,i)=>(bits&(1<<i)?box.max:box.min)[a])).applyMatrix4(m);
+      const tangent=plane(p.clone().sub(c).normalize(),p);
+      layer.draw(tangent,outside);
+      mesh.onBeforeRender();
+      assert.equal(mesh.count,1);
+      mesh.onAfterRender();
+      layer.draw(outside,tangent);
+      mesh.onBeforeShadow();
+      assert.equal(mesh.count,1);
+      mesh.onAfterShadow();
+    }
+  }
+});

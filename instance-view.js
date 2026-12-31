@@ -13,8 +13,6 @@ function behind(walls,x,y,z,r){
   return hidden(box,walls);
 }
 
-const transform=new T.Matrix4(),world=new T.Sphere();
-
 // Match Three's sphere test on the packed band directly. Leave the planes
 // in double precision so a grazing crown or a lamp post cannot flicker.
 function inView(planes,x,y,z,cut){
@@ -72,7 +70,9 @@ export function instanceView(source,meshes,limit,cast){
   }
   // Cover wind displacement in the leaf shader, including stretched trees.
   const extent=Math.max(Math.abs(shape.min.y),Math.abs(shape.max.y));
-  const bound=shape.expandByScalar(.02+.015*extent).getBoundingSphere(new T.Sphere());
+  shape.expandByScalar(.02+.015*extent);
+  const {x,y,z}=shape.getCenter(new T.Vector3());
+  const half=shape.getSize(new T.Vector3()).multiplyScalar(.5);
   const rows=new Uint32Array(limit),uploaded=new Int32Array(limit).fill(-1);
   const spheres=new Float32Array(limit*4);
   const {instanceMatrix,instanceColor}=meshes[0];
@@ -104,9 +104,18 @@ export function instanceView(source,meshes,limit,cast){
   function reset(){size=0}
   function add(i){
     rows[size]=i;
-    world.copy(bound).applyMatrix4(transform.fromArray(source.m,16*i));
-    world.center.toArray(spheres,size*4);
-    spheres[size*4+3]=world.radius+.01;
+    // Transform the padded box directly from the packed affine matrix.
+    // A tall tree can stretch vertically without widening its whole crown.
+    const m=source.m,j=i*16,k=size*4;
+    spheres[k]=x*m[j]+y*m[j+4]+z*m[j+8]+m[j+12];
+    spheres[k+1]=x*m[j+1]+y*m[j+5]+z*m[j+9]+m[j+13];
+    spheres[k+2]=x*m[j+2]+y*m[j+6]+z*m[j+10]+m[j+14];
+    const a=m[j]*half.x,b=m[j+1]*half.x,c=m[j+2]*half.x;
+    const d=m[j+4]*half.y,e=m[j+5]*half.y,f=m[j+6]*half.y;
+    const g=m[j+8]*half.z,h=m[j+9]*half.z,l=m[j+10]*half.z;
+    // Bound all eight signed sums of the half axes, even under shear.
+    const cross=Math.abs(a*d+b*e+c*f)+Math.abs(a*g+b*h+c*l)+Math.abs(d*g+e*h+f*l);
+    spheres[k+3]=Math.sqrt(a*a+b*b+c*c+d*d+e*e+f*f+g*g+h*h+l*l+2*cross)+.01;
     size++;
   }
   function draw(view,shadow,walls){
