@@ -1,6 +1,7 @@
 // Looking south in the 祈福新邨 field photograph, two light frames
 // flank the tightest part of the curve. The east one meets the small
 // roof beside the crossover. See docs/school-sports.md.
+import {clippedHedge} from './street-hedge.js';
 import {creeper,vineSprig} from './academy-lawn.js';
 
 // Keep the two rows of feet separate in the upstairs collision mask.
@@ -53,11 +54,14 @@ export function plantBend(W,y){
       box('white',x,y+.349,z,w,.082,d,ivory);
       box('plain',x,y+.431,z,w-.148,.012,d-.143,'#574b31');
       if(!leafy)continue;
-      const n=Math.ceil(w/.58);
+      // The 祈福新邨 view shows a dark, level edge below taller clumps.
+      // Anchor to the deck and stop short of the two entry gaps.
+      clippedHedge({ground:()=>y,buf:W.buf},()=>z,x-w/2+.09,x+w/2-.09,
+        .686,.87,[.69,.81,.51],.431,true);
+      const n=Math.floor(w/1.94);
       for(let i=0;i<n;i++){
-        const u=x+w*((i+.5)/n-.5);
-        creeper(W,u,y+.413,z,.46,.33+rand()*.32,.433,rand);
-        if(rand()<.22)creeper(W,u+.126,y+.42,z+.089,.51,.75+rand()*.43,.46,rand);
+        const u=x+(w-2.46)*(n===1?0:i/(n-1)-.5)+.2*rand()-.1;
+        creeper(W,u,y+.68,z+.09,.53,.36+rand()*.48,.32,rand);
       }
     }
   }
