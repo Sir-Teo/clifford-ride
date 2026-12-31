@@ -120,12 +120,16 @@ export function atriumGarden({buf,lin,ground,walls,cyl},e,items,scooters){
   // The bottom course extends down to the slope beneath the paving.
   function rock(s,d,r,h,bottom){
     const [x,z]=p(s,d);
-    const ring=(scale,y,turn)=>[0,1,2,3,4,5].map(i=>{
-      const a=turn+i*Math.PI/3,R=scale*r*(1+.147*Math.sin(s+2*i));
-      return [x+R*Math.cos(a),y,z-R*.843*Math.sin(a)];
-    });
-    const a=ring(.92,ground(x,z)-.129,d),b=ring(1,bottom+h*.646,d+.106);
-    const top=ring(.665,bottom+h,d+.229);
+    // Two sloping faces share an off-level ridge through corners 0 and 3.
+    // Keep the foot buried even where the paving bridges the grass bank.
+    const foot=[],top=[],low=ground(x,z)-.129;
+    for(let i=0;i<6;i++){
+      const a=i*Math.PI/3,R=1+.147*Math.sin(s+2*i);
+      const u=r*R*Math.cos(d+a),v=-r*R*.843*Math.sin(d+a);
+      foot.push([x+u,low,z+v]);
+      const drop=R*(.109*Math.cos(a)+.419*Math.abs(Math.sin(a)));
+      top.push([x+.758*u,bottom+h*(.89-drop),z+.758*v]);
+    }
     const facet=(a,b,c,d,col)=>{
       const [u,v,w]=b.map((x,i)=>x-a[i]),[U,V,W]=d.map((x,i)=>x-a[i]);
       const n=[v*W-w*V,w*U-u*W,u*V-v*U],l=Math.hypot(...n);
@@ -133,11 +137,10 @@ export function atriumGarden({buf,lin,ground,walls,cyl},e,items,scooters){
     };
     for(let i=0;i<6;i++){
       const j=(i+1)%6;
-      facet(a[i],a[j],b[j],b[i],'#72685c');
-      facet(b[i],b[j],top[j],top[i],i%2?'#897e6f':'#998f80');
+      facet(foot[i],foot[j],top[j],top[i],i%2?'#665f57':'#766f63');
     }
-    base.quad(top[0],top[1],top[2],top[3],up,uv,lin('#a29886'));
-    base.quad(top[3],top[4],top[5],top[0],up,uv,lin('#978e7f'));
+    facet(top[0],top[1],top[2],top[3],'#948d7e');
+    facet(top[3],top[4],top[5],top[0],'#80796b');
     walls.push([x-r*.7,z,x+r*.7,z]);
   }
   for(const [s,d,r,h] of [[699.706,9.692,.365,.324],[700.286,9.727,.399,.219],

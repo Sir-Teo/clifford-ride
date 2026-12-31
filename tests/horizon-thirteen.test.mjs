@@ -27,6 +27,7 @@ function inside(x,z){
 }
 function build(){
   const walls=[],items=[],scooters=[],pave=new W.Buf(),lamps=[],trees=[];
+  const crowns=[];
   let triangles=0;
   const buf=m=>({quad(a,b,c,d,n,uv,rgb){
     triangles+=2;
@@ -38,6 +39,7 @@ function build(){
     for(const [q,r] of [[b,c],[c,d]])
       assert.ok(v(q).sub(v(a)).cross(v(r).sub(v(a))).dot(v(n))>1e-8);
     if(m==='pave')pave.quad(a,b,c,d,n,uv,rgb);
+    else if(n[1]>.7&&n[1]<1)crowns.push([a,b,c,d,n]);
   }});
   function cyl(m,x,y,z,r,h,c,n){
     assert.ok(Number.isFinite(y+h));
@@ -54,16 +56,32 @@ function build(){
   assert.equal(lamps.length,1);
   assert.equal(trees.length,5);
   assert.equal(scooters.length,1);
-  assert.ok(triangles<800);
+  assert.ok(triangles<730, String(triangles));
   const geometry=new T.BufferGeometry();
   geometry.setAttribute('position',new T.BufferAttribute(pave.P.slice(0,pave.nv*3),3));
   geometry.setIndex(new T.BufferAttribute(pave.I.slice(0,pave.ni),1));
   const mesh=new T.Mesh(geometry),ray=new T.Raycaster(new T.Vector3(),new T.Vector3(0,-1,0));
-  return {mesh,walls,scooter:scooters[0],level(x,z){
+  return {mesh,walls,crowns,scooter:scooters[0],level(x,z){
     ray.ray.origin.set(x,55,z);
     return ray.intersectObject(mesh)[0]?.point.y;
   }};
 }
+
+test('six fieldstones have paired sloping faces that close along a tilted ridge',()=>{
+  const {crowns}=build();
+  assert.equal(crowns.length,12);
+  for(let i=0;i<crowns.length;i+=2){
+    const [a,,,d,n]=crowns[i],[A,,,D,N]=crowns[i+1];
+    assert.deepEqual(a,D);
+    assert.deepEqual(d,A);
+    assert.ok(Math.abs(a[1]-d[1])>.03);
+    assert.ok(new T.Vector3(...n).dot(new T.Vector3(...N))<.95);
+    for(const [q,,r,,normal] of crowns.slice(i,i+2)){
+      const v=new T.Vector3(...r).sub(new T.Vector3(...q));
+      assert.ok(Math.abs(v.dot(new T.Vector3(...normal)))<1e-7);
+    }
+  }
+});
 
 test('gold scooter has both tyres on the apron above the sloping ground',()=>{
   const {scooter:t,mesh}=build();
