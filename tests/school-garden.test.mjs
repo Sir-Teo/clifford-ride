@@ -16,9 +16,17 @@ for(const compact of [true,false])test('Garden entrance and return paths, compac
     },compact);
     const floor=room.floors[0],meshes=room.scene.children.filter(m=>m.isMesh);
     assert.ok(meshes.length<=8);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<20900);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.attributes.position.count,0)<35600);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<=20840);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.attributes.position.count,0)<=35426);
     const hit=(a,b,len)=>new Raycaster(new Vector3(...a),new Vector3(...b),0,len).intersectObjects(meshes,false)[0];
+    // At the high window above the hedge the short rail crosses the
+    // three dark panes only. Sample between the upright bars.
+    for(let i=0;i<6;i++){
+      const z=3+(i-2.5)*3.976/6;
+      const window=y=>hit([8.7,y,z],[1,0,0],.32);
+      assert.equal(!!window(2.42).object.material.map,i>=3);
+      assert.ok(Math.abs(window(2.63).point.x-(i<3?8.981:8.953))<.001);
+    }
     // Clear wall between the two pictures beneath each high window.
     for(const u of [-6,6]){
       const depth=x=>hit([x,1.43,-11.6],[0,0,-1],.5).distance;

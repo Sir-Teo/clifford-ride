@@ -27,4 +27,10 @@ Look left of the doorway in the covered corner photograph. Two small dark frames
 
 The [CA corridor at 01:23.2–01:24.2](https://www.bilibili.com/video/BV1ft411Q7r5/?t=83) shows a glazed passage and a teal door. Those frames and the [elementary event reports](wechat-sources.md#division-and-event-searches) leave the location of this particular garden uncertain.
 
-The simpler pictures and shared soil vertices in all three planters bring the garden from 21,044 to 20,880 triangles in both graphics modes. The eight batches and texture sizes stay the same.
+The simpler pictures and shared soil vertices in all three planters saved 164 triangles in both graphics modes.
+
+## Six panes above the hedge
+
+Look toward the right edge of [view 1](../index.html#school/garden/1) in landscape. In the [covered corner photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i545f9b6ca7e6afca/version/1789630139/image.jpg), the high window over the clipped hedge has three pale panes beside three dark ones. A short horizontal rail crosses the dark half near the top. The model estimates the rail height and tints. The photograph does not establish whether any panes are open. The [graduation pan at 03:25.7–03:27.1](https://www.bilibili.com/video/BV1w4411K7jb/?t=205) shows the other court, so the projecting sashes there do not determine this window's shape.
+
+Sharing vertices across the curved roof and omitting the concealed bases of the canopy posts more than covers the new rail. The garden now uses 20,838 triangles in eight batches, saving 42 triangles and 82 vertices. The module adds 210 gzip bytes. The textures and paths are unchanged.

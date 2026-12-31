@@ -265,7 +265,13 @@ function architecture(W,{q,fern},r){
     const block=(u,y,d,w,h,depth,col,m='plain')=>box(m,...p(u,y,d),w,h,depth,col,yaw);
     const wall=(u,y,d,w,h,col,m='plain')=>panel(m,...p(u,y,d),w,h,yaw,col);
     const window=(u,y,d,width,tall,k)=>{
-      wall(u,y,d,width,tall,'#eee9df','gardenGlass');
+      // In the covered-corner photograph three pale lights adjoin
+      // three dark ones beneath a narrow rail, above the right hedge.
+      if(x===9&&u===3&&y<H){
+        wall(u-width/4,y,d,width/2,tall,'#a2a79f');
+        wall(u+width/4,y,d,width/2,tall,'#686f71','gardenGlass');
+        wall(u+width/4,y+tall-.154,d+.028,width/2,.041,sash);
+      }else wall(u,y,d,width,tall,'#eee9df','gardenGlass');
       for(let j=0;j<=k;j++)wall(u+width*(j/k-.5),y,d+.022,.054,tall,sash);
       for(const a of [0,1])wall(u,y+a*tall,d+.028,width+.081,.052,sash);
       if(y<H)block(u,y-.089,d+.052,width+.14,.089,.153,shadow);
@@ -341,6 +347,11 @@ function architecture(W,{q,fern},r){
 
   // The centre row on the round bay has several outward-tilting vents.
   const bay=(t,h,r=3.52)=>[-8.98+r*Math.cos(t),h,.4+r*Math.sin(t)];
+  // Consecutive roof wedges share the centre and arc vertices.
+  const roof=W.buf('plain'),paint=W.lin(ivory);
+  const vertex=p=>roof.v(...p,0,1,0,0,0,...paint);
+  const centre=vertex([-8.98,11.91,.4]);
+  let last=vertex(bay(-pi/2,11.91));
   for(let j=0;j<22;j++){
     const a=pi*(j/22-.5),b=pi*((j+1)/22-.5),u=(a+b)/2;
     const n=[Math.cos(u),0,Math.sin(u)];
@@ -377,7 +388,9 @@ function architecture(W,{q,fern},r){
           W.beam('metal',l,r,.052,.052,sash,l!==left);
       }
     }
-    q('plain',[bay(a,11.91),bay(b,11.91),[-8.98,11.91,.4],[-8.98,11.91,.4]],[0,1,0],ivory);
+    const next=vertex(bay(b,11.91));
+    roof.tri(centre,next,last);
+    last=next;
     face(0,.63,'#9cb081','gardenGrass',4.18);
     q('gardenGrass',[bay(a,.63),bay(b,.63),bay(b,.63,4.18),bay(a,.63,4.18)],[0,1,0],'#b2cc81');
     for(let i=0;i<9;i++){
@@ -407,7 +420,7 @@ function architecture(W,{q,fern},r){
     q('frost',[p(x,6.84),p(x,12),p(x+1,12),p(x+1,6.84)],[0,.998,-.061],'#e0ecea');
   }
   for(const z of [6.84,9.41,11.96])box('metal',4.5,3.158+.061*(z-9.41),z,7.06,.138,.108,'#737a76');
-  for(const x of [1.04,7.98])cyl('metal',x,0,6.84,.068,3.12,'#737b78');
+  for(const x of [1.04,7.98])cyl('metal',x,0,6.84,.068,3.12,'#737b78',12,.068,2);
 }
 
 export function makeSchoolGarden(W){
