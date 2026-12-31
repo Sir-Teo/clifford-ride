@@ -134,18 +134,31 @@ function seats(env,y,z,i){
     }
     box('white',X,y+.401,Z,.416,.044,.446,plastic);
     box('white',X+.206,y+.625,Z,.041,.177,.438,plastic);
+    // Flat zipper tape and shipping labels share the chair trim batch.
+    const label=(d,h,w,H,c)=>{
+      const p=(u,v)=>[X-d,y+h+v,Z+u];
+      env.buf('white',X,Z).quad(p(-w/2,0),p(w/2,0),p(w/2,H),p(-w/2,H),
+        [-1,0,0],[[0,0],[1,0],[1,1],[0,1]],env.lin(c));
+    };
     const n=(13*i+3*j+s+12)%9;
     if(n<4){
       const c=['#cc773d','#295067','#374053','#d3a338'][n];
       box('white',X+.05,y+.445,Z,.204,.311,.304,c);
       box('white',X+.066,y+.756,Z,.149,.056,.237,c);
       box('white',X-.077,y+.463,Z,.072,.162,.246,iron);
-      box('white',X-.114,y+.585,Z,.011,.012,.214,c);
+      label(.118,.585,.214,.012,c);
       for(const t of ends)strut(env,[X+.042,y+.807,Z+t*.068],[X+.042,y+.86,Z],.018,iron);
     }else if(n===5){
       box('plain',X,y+.445,Z,.32,.23,.397,'#c39a6a');
       box('white',X,y+.676,Z,.32,.006,.044,'#ebcc99');
-      box('white',X-.162,y+.517,Z,.005,.09,.132,paper);
+      label(.164,.517,.132,.09,paper);
+      // BV1CJ41127ms 05:01.9–05:02.6. Two red tubs sit above the
+      // carton by the aisle. Their contents and lettering are unclear.
+      if(i===3)for(const t of ends){
+        const u=X+.041*t,v=Z+.106*t;
+        cyl('plain',u,y+.675,v,.056,.086,'#9f3541',7,.073);
+        cyl('plain',u,y+.761,v,.077,.013,paper,7);
+      }
     }else if(n===7){
       cyl('plain',X,y+.445,Z,.044,.198,'#86bac3',8);
       cyl('plain',X,y+.52,Z,.045,.063,paper,8);

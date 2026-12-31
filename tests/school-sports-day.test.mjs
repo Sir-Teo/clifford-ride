@@ -28,7 +28,8 @@ test('the planter aisle and four-metre crossover stay clear of sports day equipm
 test('frames, seats and cloth clear the painted court and stay on the deck',()=>{
   const court=schoolSportsPlan(data).courts.find(q=>q.east&&q.x<375&&q.z===-477.75);
   const edge=court.x-court.w/2;
-  const y=deck.height(361,-476),cloth=new Buf(false);
+  const y=deck.height(361,-476),cloth=new Buf(false),labels=new Buf(false);
+  const cartons=[],cups=[];
   let seats=0,roofs=0;
   sportsDayBlocks((x,z,w,d,high)=>{
     assert.ok(x+w/2<edge&&x-w/2>357.86);
@@ -36,17 +37,33 @@ test('frames, seats and cloth clear the painted court and stay on the deck',()=>
     if(high)roofs++;
     else assert.ok(!deck.safe(x,z));
   });
-  sportsDay({mats:{white:true},lin,buf:()=>cloth,
-    box:(m,x,h,z,w,H)=>{
+  sportsDay({mats:{white:true},lin,buf:(m,x)=>x===361.07?cloth:labels,
+    box:(m,x,h,z,w,H,d,c)=>{
       assert.ok(x+w/2<edge&&h>=y);
       if(H===.044){seats++;assert.ok(!deck.safe(x,z))}
-    },cyl:()=>{},beam:()=>{}},y);
+      if(c==='#c39a6a')cartons.push({x,h:h+H,z,w,d});
+    },cyl:(m,x,h,z,r,H,c,n,top)=>{
+      if(c==='#9f3541'||H===.013)cups.push({x,h,z,r,H,top});
+    },beam:()=>{}},y);
   assert.equal(roofs,7);
   assert.equal(seats,42);
   assert.ok(cloth.ni>7*4*6);
   for(let i=0;i<cloth.nv;i++){
     const [x,h,z]=cloth.P.subarray(3*i,3*i+3);
     assert.ok(h>y+2&&h<y+3.1&&x<edge&&!deck.clear(x,z));
+  }
+  for(let i=0;i<labels.nv;i++){
+    const [x,h,z]=labels.P.subarray(3*i,3*i+3);
+    assert.ok(h>y+.44&&h<y+.68&&!deck.safe(x,z)&&!deck.clear(x,z));
+  }
+  assert.equal(cups.length,4);
+  const carton=cartons.find(c=>c.z===-479.5&&c.x<361);
+  for(const i of [0,2]){
+    const cup=cups[i],lid=cups[i+1];
+    assert.ok(Math.abs(cup.h-carton.h)<1e-6);
+    assert.ok(Math.abs(cup.x-carton.x)+lid.r<carton.w/2);
+    assert.ok(Math.abs(cup.z-carton.z)+lid.r<carton.d/2);
+    assert.ok(lid.r>cup.top&&Math.abs(lid.h-cup.h-cup.H)<1e-6);
   }
 });
 
