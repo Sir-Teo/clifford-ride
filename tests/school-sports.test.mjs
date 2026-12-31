@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {trimPanel} from '../detail.js';
 import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
 import {gardenLook,gardenView,portraitBalcony} from '../garden-lane.js';
 import data from '../data/world.json' with {type:'json'};
@@ -242,7 +243,11 @@ test('one east-facing 9 by 5 display and six mast arrays share a night material'
       return row[0][5][1];
     });
     assert.ok(aim[0]<aim[1]);
-    assert.equal(stand.filter(([,a])=>Math.abs(a[0]-x)<1&&Math.abs(a[2]-z)<2&&a[1]>y+23).length,90);
+    const heads=stand.filter(([,a])=>Math.abs(a[0]-x)<1&&Math.abs(a[2]-z)<2&&a[1]>y+23);
+    assert.equal(heads.length,90);
+    const shell=heads.filter(([m])=>m==='metal');
+    assert.equal(shell.length,70);
+    for(const [,a,b,c,d] of shell)assert.ok(trimPanel(a,b,c,d));
   }
   assert.equal(night.length,1);assert.equal(night[0][0],mats.schoolFlood);
 });
