@@ -144,3 +144,30 @@ test('Seventh Street pressed panels and offset roof beacon stay inside the exist
   assert.ok(X<x&&Z>z&&Math.max(Math.abs(X-x),Math.abs(Z-z))+r<.693);
   assert.ok(Y>y+2.36&&Y+H<y+2.52);
 });
+
+test('eight southern C footway ends descend to grade clear of both vehicle lanes',()=>{
+  const ends=[];
+  const pave=new W.Buf();
+  fuhuaFronts({...W,details:null,walls:[],fits:[],buf:m=>m==='pave'?pave:new W.Buf(),
+    box(){},sign(){},cyl(){}});
+  for(let i=0;i<pave.nv;i+=4){
+    if(pave.N[i*4+1]<120||Math.abs(pave.N[i*4+2])<15)continue;
+    const p=Array.from({length:4},(_,j)=>Array.from(pave.P.slice((i+j)*3,(i+j)*3+3)));
+    if(p[0][2]<136||p[0][0]>598)continue;
+    for(const [j,[x,y,z]] of p.entries()){
+      assert.ok(Math.abs(y-W.ground(x,z)-(j<2?0:.26))<.001);
+      assert.ok(nearRoad(x,z).e>1.5);
+    }
+    ends.push(p[3][2]);
+  }
+  assert.equal(ends.length,8);
+  for(const {side,n,a,b,axis} of rows)for(const [z,sign] of [[a,-1],[b,1]]){
+    const tapered=side<0&&n>=18;
+    if(tapered)assert.ok(ends.some(v=>Math.abs(v-z)<.001));
+    for(let i=1;i<=18;i++){
+      const Z=z+sign*i/10;
+      const actual=lift(axis(Z)+side*6.82,Z);
+      assert.ok(Math.abs(actual-(tapered?.26*Math.max(0,1-i/17):0))<1e-6);
+    }
+  }
+});

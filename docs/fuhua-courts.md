@@ -41,3 +41,9 @@ The [2022](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imager
 The [court model](../fuhua-courts.js) joins 19 pairs of C house ends and 11 pairs of B ends to the side streets. The first and eleventh C rows fall well short of the carriageway. The 126 tree positions, 31 condensers, stepped wall heights, planting, sign lettering, rail dimensions and table positions are estimates. The two graphics profiles use the same collision segments, gates and walk height. The [clipped hedge](../street-hedge.js) also follows the slopes on [福荫路](fuyin-road.md).
 
 Run `node --test tests/fuhua-courts.test.mjs tests/fuyin-road.test.mjs tests/speed-humps.test.mjs` to check the road clearances, tree and lamp spacing, fitted condensers, walk surfaces and the location of both wheel contacts.
+
+## Southern C区 pavement ends
+
+[Look down at the end of strip 20](../index.html#survey/596.85/252/0/-32/68/1.64). Following the narrow drainage strip beside the [end screens](cqu-end-screens.md) exposed a 20.5 cm drop in a single walking update. The main pavement continues on the road side. At both ends of strips 18–21 the garden-side paving now descends to ground level over 1.7 m, leaving more than 1.5 m to the nearest vehicle lane. These short slopes are inferred for continuity. The street views do not establish the shape of the paving at each wall end.
+
+The [geometry check](../tests/fuhua-courts.test.mjs) samples the eight slopes at 10 cm intervals and checks that other rows retain their ends. Each slope reuses the old end face with one new quad to close the garden edge. The [walk](../tests/fuhua-south-walk.cjs) follows X 597.21 between Z 136 and 252.1 in both directions. Desktop Chromium and compact WebKit each covered 232.2 m with zero drift, a maximum step of 10.5 cm and no WebGL errors.

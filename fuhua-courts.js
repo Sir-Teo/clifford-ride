@@ -31,7 +31,9 @@ export function fuhuaCourts({D,roads}){
       if(j<=0||r.p[j-1][1]<b)continue;
       const [u,v]=r.p[j],[U,V]=r.p[j-1];
       const axis=z=>u+(U-u)*(z-v)/(V-v);
-      out.push({side,n:north.n,a,b,x,X,north,south,axis});
+      // Taper the exposed ends of the narrow strip beside the southern C walls.
+      const taper=west&&north.n>=18?1.7:0;
+      out.push({side,n:north.n,a,b,x,X,north,south,axis,taper});
     }
   }
   return out;
@@ -42,17 +44,20 @@ const setback=side=>side<0?7.32:7.55;
 export function fuhuaWalk(W){
   const runs=fuhuaCourts(W);
   return (x,z)=>{
-    if(x<593||x>612||z< -529||z>292)return 0;
-    for(const {a,b,axis,side} of runs)if(z>=a&&z<=b){
+    if(x<593||x>612||z< -529||z>293)return 0;
+    for(const {a,b,axis,side,taper} of runs)if(z>=a-taper&&z<=b+taper){
       const d=side*(x-axis(z));
-      if(d>=6.58&&d<=setback(side))return .26;
+      if(d>=6.58&&d<=setback(side)){
+        if(z>=a&&z<=b)return .26;
+        return .26*Math.max(0,1-Math.max(a-z,z-b)/taper);
+      }
     }
     return 0;
   };
 }
 
 function pavement(W,run){
-  const {axis,side,n,a,b}=run;
+  const {axis,side,n,a,b,taper}=run;
   const centre=z=>axis(z)+side*5.06;
   clippedHedge(W,centre,a+.2,b-.2,.7,.684+.033*Math.cos(n*2.43),W.lin('#d0e3c8'),.12);
   W.walls.push([centre(a+.2),a+.2,centre(b-.2),b-.2]);
@@ -75,8 +80,15 @@ function pavement(W,run){
   }
   for(const [z,d] of [[a,-1],[b,1]]){
     const l=d===side?6.59:outer,r=d===side?outer:6.59;
-    B.quad(point(z,l,0),point(z,r,0),point(z,r),point(z,l),[0,0,d],
-      [[0,0],[.27,0],[.27,.1],[0,.1]],W.lin('#8b8d89'));
+    const end=z+d*taper,len=Math.hypot(taper,.26),t=len*.38;
+    B.quad(point(end,l,0),point(end,r,0),point(z,r),point(z,l),[0,taper/len,d*.26/len],
+      [[0,0],[.27,0],[.27,t],[0,t]],W.lin('#8b8d89'));
+    if(taper){
+      // The road kerb closes the inner edge. Return the garden edge below grade.
+      const [u,v]=d>0?[z,end]:[end,z];
+      B.quad(point(u,outer,-.04),point(v,outer,-.04),point(v,outer,v===z?.26:0),
+        point(u,outer,u===z?.26:0),[-1,0,0],[[0,0],[t,0],[t,.1],[0,.1]],W.lin('#808584'));
+    }
   }
 }
 
