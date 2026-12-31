@@ -108,48 +108,84 @@ function notices(g){
     g.fillRect(x,187-h,11,h);
     g.fillStyle='#ffebba';g.fillRect(x+2,190-h,7,3);g.fillRect(x+3,178,5,6);
   }
+  // The pan at 00:22–24 separates the open cases from the certificates.
+  // Pack the upright lids below the paper so both surfaces can move
+  // apart in perspective without a new texture.
   for(let i=0;i<4;i++){
     const x=384+96*i;
-    g.fillStyle='#439941';g.fillRect(x+4,10,87,128);
-    g.fillStyle=i%2?'#fffafa':'#fff1be';g.fillRect(x+8,13,79,125);
-    g.fillStyle='#ae5630';g.font='bold 8px sans-serif';g.fillText(i%2?'AWARD':'INVENTION',x+47,26);
-    g.fillStyle='#7a695a';
-    for(let k=0;k<14;k++)g.fillRect(x+14,35+k*6,45+17*Math.sin(k*5),1.2);
-    g.fillStyle='#efe7d6';g.fillRect(x+51,72,44,63);
-    g.fillStyle='#af4332';g.fillRect(x+56,79,33,3);
+    g.fillStyle=i?'#449644':'#bd5b77';g.fillRect(x+5,5,86,115);
+    g.fillStyle=i%2?'#fffafa':'#fff0be';g.fillRect(x+11,6,74,113);
+    g.fillStyle='#ae5630';g.font='bold 8px sans-serif';g.fillText(i%2?'AWARD':'INVENTION',x+48,18);
+    g.fillStyle='#786a60';
+    for(let k=0;k<14;k++)g.fillRect(x+15,23+k*5,45+17*Math.sin(k*5),k%4?1:1.9);
+    g.save();g.translate(x+72,86);g.rotate(i%2?.046:-.059);
+    g.fillStyle='#47352542';g.fillRect(-23,-29,44,63);
+    g.fillStyle='#fffbef';g.fillRect(-22,-31,44,63);
+    g.fillStyle='#435990';g.fillRect(-15,-26,30,2);
+    g.fillStyle='#af4332';g.fillRect(-6,-19,12,3);
     g.fillStyle='#4e5151';
-    for(const j of [54,92])for(const k of [75,132])g.fillRect(x+j,k,2.5,2.5);
-    for(let k=0;k<9;k++)g.fillRect(x+57,86+k*4,30-k%3*3,1);
-    const u=x+29;
-    for(let k=0;k<3;k++){
-      g.beginPath();g.strokeStyle=['#d23c26','#4e9582','#346baa'][k];g.lineWidth=4;
-      g.ellipse(u+33+7*k,148+k*4,19,8,.24*k,0,2*Math.PI);g.stroke();
+    for(const j of [-19,19])for(const k of [-28,29])g.fillRect(j-1,k-1,2.5,2.5);
+    for(let k=0;k<9;k++)g.fillRect(-16,-12+k*4,30-k%3*3,1);
+    g.restore();
+
+    // Lower gold disc inside a much larger clear capsule. The star ring
+    // and folded striped neckband are visible on the left at 00:23.
+    const u=x+25,star=i===0;
+    g.fillStyle='#251722';g.fillRect(x,124,50,68);
+    const disc=(r,y,c)=>{
+      g.beginPath();g.fillStyle=c;g.arc(u,y,r,0,2*Math.PI);g.fill();
+    };
+    const rim=g.createLinearGradient(x,139,x+46,169);
+    for(const [t,c] of [[0,'#958d89'],[.3,'#fff7e1'],[.55,'#796c65'],[1,'#eee6ed']])rim.addColorStop(t,c);
+    g.fillStyle='#b4a497';g.fillRect(u-5,130,10,7);
+    disc(23,157,rim);disc(21,157,star?'#821f20':i===1?'#334568':'#382f30');
+    if(star)for(let j=-2;j<=2;j++){
+      g.fillStyle=j%2?'#f2be4a':'#bc3127';g.fillRect(u+j*5-2,141,5,8);
     }
-    g.fillStyle='#711a20';g.fillRect(u-24,107,48,73);
-    g.fillStyle='#321e25';g.fillRect(u-21,111,42,62);
-    for(const [r,c] of [[18,'#fff7c6'],[16,'#a47b53'],[14,i%2?'#a0aeba':'#f3bb54'],[10,'#d7a551']]){
-      g.beginPath();g.fillStyle=c;g.arc(u,138,r,0,2*Math.PI);g.fill();
+    const y=star?161:165;
+    disc(13,y,'#ba792f');disc(12,y,'#ffdc87');disc(10,y,'#e4ab47');
+    g.fillStyle='#8e5528';g.font='bold 10px serif';g.fillText('★',u,y+3);
+    if(star)for(let k=0;k<8;k++){
+      const a=k*Math.PI/4;
+      g.fillRect(u+8*Math.cos(a)-1,y+8*Math.sin(a)-1,2,2);
     }
-    g.fillStyle='#8e6037';g.font='bold 12px serif';g.fillText('★',u,142);
   }
   g.restore();
 }
 
-function cabinet({box,panel}){
+function cabinet({box,panel,plane,buf,lin}){
   const block=(x,y,z,w,h,d,c)=>box('plain',x,y,z,w,h,d,c);
   block(-4.71,1.063,-10.008,1.89,.97,.1,'#8f613f');
   panel('projects',-4.71,1.095,-9.95,1.824,.906,0,ivory,[[0,0],[.5,0],[.5,.249],[0,.249]]);
   block(5.15,.727,-9.996,2.61,1.35,.115,'#a47646');
-  panel('projects',5.15,.794,-9.93,2.49,1.228,0,ivory,[[.501,0],[1,0],[1,.249],[.501,.249]]);
+  panel('projects',5.15,.794,-9.93,2.49,1.228,0,ivory,[[.501,.091],[.999,.091],[.999,.249],[.501,.249]]);
   for(const s of [-1,1]){
     block(5.15+1.274*s,.745,-9.849,.064,1.306,.331,'#d5b080');
     block(5.15,s<0?.714:2.018,-9.85,2.63,.068,.381,'#86583f');
   }
+  plane('glow',5.15,.784,-9.804,2.48,.275,'#fff6da');
   box('glow',5.15,2,-9.764,2.46,.02,.072,'#fff0b4');
   for(let i=0;i<4;i++){
-    const x=4.09+i*.6225;
+    // Case spacing and cabinet location beside robotics are inferred.
+    const x=4.09+i*.6225,u=384+96*i;
+    const lid=[[2,3],[48,3],[48,65],[2,65]].map(([s,t])=>[(u+s)/768,t/768]);
     block(x,.783,-9.835,.303,.045,.211,'#831f1b');
-    block(x,.829,-9.833,.272,.006,.173,'#321e25');
+    plane('plain',x,.83,-9.822,.272,.166,'#321e25');
+    block(x,.828,-9.89,.303,.372,.039,i?'#9e2520':'#571921');
+    panel('projects',x,.833,-9.868,.278,.35,0,ivory,lid);
+    // The coloured band rises off the illuminated shelf and doubles
+    // back behind the medal. Share the two edge vertices at each fold.
+    const band=buf('glow'),h=i%2?.116:.085;
+    const folds=[
+      [.13,.30,-.07,'#9d1932'],[.18,.168,.01,'#e44122'],[.22,.02,.05,'#f69421'],
+      [.31,.00,.06,'#d73928'],[.395,.022,.04,'#8d1751'],[.417,h,0,'#224297'],
+      [.37,h+.038,-.04,'#077d65'],[.27,.065,-.06,'#bea920'],[.14,.043,-.07,'#b92c31']
+    ];
+    for(const [j,[a,b,c,colour]] of folds.entries()){
+      const k=band.nv;
+      for(const dy of [0,.036])band.v(x+a,.785+b+dy,-9.805+c,0,0,1,0,0,...lin(colour));
+      if(j)band.tri(k-2,k,k+1,k-2,k+1,k-1);
+    }
   }
 }
 
