@@ -156,7 +156,8 @@ function lantern({cyl,beam,V},x,z,h){
   cyl('glow',x,y,z,.159,.098,body,8,.246,0);
   for(const d of [.088,.12,.156,.504,.539,.574])cyl('plain',x,y+d,z,.252,.008,ebony,8);
   cyl('plain',x,y-.011,z,.163,.021,dark,8);
-  cyl('glow',x,y-.015,z,.106,.008,'#fff4c2',8);
+  // The downlight fills about a third of the dark octagonal base.
+  cyl('glow',x,y-.015,z,.05,.008,'#fff4c2',8,.05,1);
   for(let i=0;i<8;i++){
     const a=i*pi/4,p=(r,d)=>V(x+r*Math.cos(a),y+d,z+r*Math.sin(a));
     beam('plain',p(.153,.671),p(.249,.58),.011,.011,dark,true);
@@ -219,10 +220,11 @@ function shell(W,b){
         b(1.741*d,ceiling-.081,z+1.711*k,3.002,.083,.099,ebony);
       }
     }
+    // Both upper caps sit inside the ceiling or the metal bezel.
     for(let i=0;i<8;i++){
       const z=depth*(i+.5)/8;
-      cyl('metal',d*3.764,ceiling-.029,z,.06,.03,gold,8);
-      cyl('glow',d*3.764,ceiling-.031,z,.044,.009,'#fffae2',8);
+      cyl('metal',d*3.764,ceiling-.029,z,.06,.03,gold,8,.06,1);
+      cyl('glow',d*3.764,ceiling-.031,z,.044,.009,'#fffae2',8,.044,1);
     }
     const x=d*1.926;
     b(x,.481,depth-.074,3.307,2.671,.127,gold);

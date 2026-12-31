@@ -28,6 +28,14 @@ for(const compact of [true,false])test('walk from the hall through 孟丽红国�
     for(const m of meshes)m.material.side=DoubleSide;
     const ray=(x,y,z,d)=>new Raycaster(new Vector3(x,y,z),new Vector3(0,0,d))
       .intersectObjects(meshes,false)[0];
+    // A small white downlight sits inside a much wider octagonal base.
+    for(const x of [-1.741,1.741])for(const z of [2.086,6.489]){
+      const up=d=>new Raycaster(new Vector3(x+d,2.3,z),new Vector3(0,1,0))
+        .intersectObjects(meshes,false)[0];
+      assert.ok(Math.abs(up(.04).point.y-2.411)<.0001);
+      assert.ok(Math.abs(up(.07).point.y-2.415)<.0001);
+      assert.notEqual(up(.04).object,up(.07).object);
+    }
     // Check jambs, head and the full opening from either side. A thin
     // header or reverse panel can be missed by a floor-only check.
     for(const d of [-1,1]){
@@ -72,6 +80,6 @@ for(const compact of [true,false])test('walk from the hall through 孟丽红国�
       return n+(img?img.width*img.height:0);
     },0);
     assert.ok(meshes.length<=15&&pixels<=(compact?1921024:2775040));
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<(compact?28000:29000));
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<(compact?27120:27990));
   }finally{room.dispose()}
 });
