@@ -5,6 +5,7 @@ import {pierTop} from './lake-pier.js';
 const k=Math.SQRT1_2;
 export const plazaPoint=(d,u)=>[562+(d+u)*k,795+(d-u)*k];
 const local=(x,z)=>[(x+z-1357)*k,(x-z+233)*k];
+export {local as plazaStation};
 const clamp=t=>Math.min(1,Math.max(0,t));
 
 // The square roof and the jetty share a frame rotated 45 degrees.
@@ -143,13 +144,15 @@ function reflectingPool({buf,mats,walls,lin,box,cyl},level){
     const [X,Z]=points[(i+1)%count],len=Math.hypot(X-x,Z-z);
     return [(z-Z)/len,(X-x)/len];
   });
+  const colours=['#806c5a','#ae9179','#ccb8a2','#e1d6c5','#315267','#56483f'].map(lin);
+  // The dark projecting foot disappears into the rising plaza at the arch.
+  // Stay inside the upper lip and carry the blue lining just below the water.
+  const profile=[[.215,-.52],[.215,-.217,5],[.17,-.186,0],[.17,.15,0],
+    [.221,.15,1],[.221,.229,2],[-.206,.229,3],[-.206,.15,2],[-.206,-.04,4]];
   const edges=points.map(([x,z],i)=>{
     const [a,b]=normals[(i+count-1)%count],[u,v]=normals[i],w=1+a*u+b*v;
-    return (r,y=0)=>[x+r*(a+u)/w,h+y,z+r*(b+v)/w];
+    return profile.map(([r,y])=>[x+r*(a+u)/w,h+y,z+r*(b+v)/w]);
   });
-  const colours=['#806c5a','#ae9179','#ccb8a2','#e1d6c5','#315267'].map(lin);
-  const profile=[[.17,-.86],[.17,.15,0],[.221,.15,1],[.221,.21,2],
-    [.20,.229,3],[-.206,.229,3],[-.206,.15,2],[-.165,.15,4],[-.165,-.26,4]];
   const vertex=([x,z])=>B.v(x,h,z,0,1,0,x/4,z/4,1,1,1);
   const first=B.nv;
   for(const i of [0,1,count-2,count-1])vertex(points[i]);
@@ -163,23 +166,23 @@ function reflectingPool({buf,mats,walls,lin,box,cyl},level){
   for(let i=0;i<count;i++){
     const j=(i+1)%count;
     const start=edges[i],end=edges[j],[u,v]=normals[i];
-    const [a,,b]=start(.221),[A,,E]=end(.221);
+    const [a,,b]=start[4],[A,,E]=end[4];
     walls.push([a,b,A,E]);
 
-    for(let m=1;m<profile.length;m++){
+    for(let m=i===count-1?3:1;m<profile.length;m++){
       const [r,y]=profile[m-1],[R,Y,id]=profile[m];
       // Only the upper face shows the individual capstones.
-      const pieces=m===5&&(i===0||i===count-2)?14:1;
+      const pieces=m===6&&(i===0||i===count-2)?14:1;
       const len=Math.hypot(R-r,Y-y),w=(Y-y)/len;
       const normal=[u*w,(r-R)/len,v*w];
-      const p=start(r,y),q=start(R,Y),P=end(r,y),Q=end(R,Y);
+      const p=start[m-1],q=start[m],P=end[m-1],Q=end[m];
       const at=(p,q,t)=>p.map((x,i)=>x+(q[i]-x)*t);
       for(let k=0;k<pieces;k++){
-        const tint=pieces===1?1:1-.045*((i+k)%3);
-        const points=[at(p,P,k/pieces),at(p,P,(k+1)/pieces),
+        const tint=1-.045*((i+k)%3);
+        const points=pieces===1?[p,P,Q,q]:[at(p,P,k/pieces),at(p,P,(k+1)/pieces),
           at(q,Q,(k+1)/pieces),at(q,Q,k/pieces)];
         stone.quad(...points,normal,points.map(([x,y,z])=>[(x+z)*.61,y+x-z]),
-          colours[id],undefined,[tint,tint,tint,tint]);
+          colours[id],undefined,m===3?[1,1,.65,.65]:pieces===1?undefined:[tint,tint,tint,tint]);
       }
     }
   }

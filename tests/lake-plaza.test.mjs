@@ -4,7 +4,7 @@ import * as W from '../world.js';
 import {seg} from '../navigation.js';
 import {Vector3} from '../lib/three.module.min.js';
 import data from '../data/world.json' with {type:'json'};
-import {lakePlaza,onLakePlaza,plazaPoint,lakePlazaLift} from '../lake-plaza.js';
+import {lakePlaza,onLakePlaza,plazaPoint,plazaStation,lakePlazaLift} from '../lake-plaza.js';
 import {lakePromenade} from '../lake-view.js';
 import {onPier,pierTop,pierStation} from '../lake-pier.js';
 
@@ -185,4 +185,30 @@ test('shared paving rows keep the panel diagonals and sharp edge bands',()=>{
     assert.equal(colours.size,4);
     assert.equal(used.size,pave.nv);
   }
+});
+
+test('the stepped foot follows the pool inside every collision edge and ends below the arch paving',()=>{
+  const batches={},walls=[];
+  lakePlaza({...W,mats:{},walls,buf:m=>batches[m]??=new W.Buf(),box(){},cyl(){}},level);
+  const {P,nv,ni}=batches.plain;
+  assert.equal(ni/3,720);
+  const foot=[];
+  for(let i=0;i<nv;i+=4){
+    const [x,y,z,X,Y,Z]=P.subarray(3*i,3*i+6);
+    if(Math.abs(y-level-.46+.52)>.0001)continue;
+    const [a,b,c,d]=walls[foot.length],len=Math.hypot(c-a,d-b);
+    for(const [u,v] of [[x,z],[X,Z]]){
+      // Signed distance from the coping, positive towards the water.
+      assert.ok(Math.abs(((v-b)*(a-c)+(u-a)*(d-b))/len-.006)<.0001);
+      const [station,offset]=plazaStation(u,v),[U,V]=plazaPoint(station,offset);
+      assert.ok(Math.hypot(U-u,V-v)<1e-9);
+      const floor=W.ground(u,v)+lakePlazaLift(u,v,W.ground,level);
+      assert.ok(floor>y);
+      if(station>26)assert.ok(floor<level+.46-.217);
+      else assert.ok(floor>level+.46-.186);
+    }
+    assert.equal(Y,y);
+    foot.push([x,z]);
+  }
+  assert.equal(foot.length,walls.length-1);
 });
