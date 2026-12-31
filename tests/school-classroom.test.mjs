@@ -13,7 +13,15 @@ for(const compact of [true,false])test('Upper Elementary chair cover by the door
   const room=makeSchoolRoom(makeClassroom,compact);
   t.after(()=>room.dispose());
   const meshes=room.scene.children.filter(m=>m.isMesh);
-  assert.ok(meshes.length<=14&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<24400);
+  assert.ok(meshes.length<=14&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<23300);
+  // Both ends of the low stretcher meet posts that reach the seat.
+  const frame=(u,y)=>new Raycaster(new Vector3(1.356+u,y,-11),new Vector3(0,0,-1),0,.4)
+    .intersectObjects(meshes,false).length>0;
+  for(const u of [0,-.132,.132]){
+    assert.ok(frame(u,.165));
+    assert.ok(!frame(u,.12)&&!frame(u,.21));
+  }
+  for(const u of [-.156,.156])assert.ok(frame(u,.165)&&frame(u,.42));
   // At the V the middle of the sheet is exposed, but the sides show
   // only black cloth. Higher up, both corners of the fold are visible.
   const front=(u,y)=>new Raycaster(new Vector3(1.356+u,y,-10.9),new Vector3(0,0,-1),0,.4)

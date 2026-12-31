@@ -6,4 +6,10 @@ The [bilingual elementary facilities photograph](https://image.jimcdn.com/app/cm
 
 The [CA film at 00:19–00:21](https://www.bilibili.com/video/BV1ft411Q7r5/?t=19) shows the teal leaf, burgundy surround and silver kick plate in another division. Those frames support the doorway finishes only.
 
-The [model](../school-classroom.js) uses seven shared vertices for each folded sheet. The chair feet terminate inside the plugs, and the guard rings on the pedestal fan omit end faces where their segments meet. The [checks](../tests/school-classroom.test.mjs) compare the exposed centre and covered edges from the aisle. The classroom and foyer together use 24,358 triangles and 46,260 vertices across 14 batches in both profiles.
+The [model](../school-classroom.js) uses seven shared vertices for each folded sheet. The chair feet terminate inside the plugs, and the guard rings on the pedestal fan omit end faces where their segments meet. The [checks](../tests/school-classroom.test.mjs) compare the exposed centre and covered edges from the aisle.
+
+## Below the seat
+
+Under the pink pocket, a narrow brace joins the two pale uprights. The same view shows the rounded black table legs, also visible in the Grades 4–6 photograph. The model repeats the brace on all 36 chairs and approximates each leg with a smooth six-sided tube. Brace height and leg diameter are estimates. The uprights now meet the seats and the legs reach the floor.
+
+The chair joints and basket slats omit buried end faces. Together with the new legs and braces, this saves 1,152 triangles and 2,880 vertices. The classroom and foyer use 23,206 triangles and 43,380 vertices in 14 batches on either setting. The minified gzip module grew by 56 bytes. There are no additional textures.

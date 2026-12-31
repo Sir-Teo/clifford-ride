@@ -238,14 +238,20 @@ function readingGroup({box,cyl,beam,V,plane},b,shadow){
   b(X,.945,Z-.188,.076,.074,.022,pearl);
 }
 
+// A vertical box joined at both ends. Rotate local Z onto Y so that
+// the buried faces are omitted at the basket rails and chair seats.
+function upright(b,x,y,z,w,h,d,c){
+  b(x,y+(h-d)/2,z,w,d,h,c,0,pi/2,0,true);
+}
+
 function basket(b,x,z){
   const rim='#dfac7b';
-  b(x,.75,z,.192,.017,.321,rim);
+  b(x,.75,z,.203,.017,.331,rim);
   for(const s of [-1,1]){
     b(x+s*.099,.842,z,.016,.012,.341,rim);
     b(x,.842,z+s*.162,.201,.012,.015,rim);
-    for(let j=-7;j<=7;j++)b(x+s*.097,.762,z+j*.022,.006,.082,.008,'#edc793');
-    for(let j=-4;j<=4;j++)b(x+j*.022,.762,z+s*.161,.007,.082,.007,'#edc793');
+    for(let j=-7;j<=7;j++)upright(b,x+s*.097,.762,z+j*.022,.006,.082,.008,'#edc793');
+    for(let j=-4;j<=4;j++)upright(b,x+j*.022,.762,z+s*.161,.007,.082,.007,'#edc793');
   }
   for(let i=0;i<5;i++){
     b(x,.767+i*.014,z,.136,.014,.236,paint[(i+2)%8],.07*i);
@@ -288,7 +294,7 @@ export function makeClassroom(W){
       const X=x+s*.308;
       b(X,.69,z,.611,.025,1.939,ink);
       b(X,.715,z,.611,.032,1.933,'#e9e5d9');
-      for(const a of [-1,1])for(const c of [-1,1])box('metal',X+a*.252,.013,z+c*.899,.046,.695,.046,ink);
+      for(const a of [-1,1])for(const c of [-1,1])cyl('metal',X+a*.252,0,z+c*.899,.026,.708,ink,6,.026,0);
       for(const a of [-1,0,1]){
         const Z=z+a*.634,c=paint[(Math.round(z*13+x*6+s+a)+24)%8];
         b(X,.75,Z,.36,.024,.283,c);
@@ -306,9 +312,11 @@ export function makeClassroom(W){
           const off=Z+v*.156;
           // Both ends of the T foot sit inside the black plugs.
           box('plain',t,.024,off,.043,.044,.417,steel,pi/2,0,0,true);
-          b(t,.044,off,.044,.374,.044,steel);
+          upright(b,t,.044,off,.042,.385,.044,steel);
           for(const k of [-1,1])b(t+k*.207,.014,off,.029,.055,.049,ink);
         }
+        // A low stretcher is visible below the pink pocket.
+        b(t,.155,Z,.019,.02,.312,steel,0,0,0,true);
         b(t,.421,Z,.398,.029,.377,wood);
         b(t,.451,Z,.387,.027,.37,'#525153');
         box('plain',t+s*.194,.46,Z,.055,.353,.375,'#313339',0,0,-s*.1);
