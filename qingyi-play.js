@@ -46,26 +46,28 @@ function matting({ground,buf,lin}){
   }
 }
 
-function canopy({cyl,ball,buf,lin},h){
-  // Eight radial ribs under a curved yellow cap. The short return at
-  // the eave is visible from the street below the crown.
-  const batch=buf('metal',X,Z),skin=['#ed9d20','#f9b92c',yellow,'#ffd555'].map(lin);
-  const edges=[[1.025,2.53],[1.04,2.614],[.928,2.764],[.65,2.97],[.312,3.106],[.076,3.16]];
-  const p=([r,y],a)=>[X+r*Math.cos(a),h+y,Z+r*Math.sin(a)];
-  for(let j=0;j<24;j++){
-    const a=j*Math.PI/12,b=a+Math.PI/12,t=(a+b)/2;
-    for(let i=1;i<edges.length;i++){
-      const s=edges[i-1],e=edges[i],dr=s[0]-e[0],dy=e[1]-s[1],l=Math.hypot(dr,dy);
-      const n=[dy*Math.cos(t)/l,dr/l,dy*Math.sin(t)/l];
-      batch.quad(p(s,a),p(e,a),p(e,b),p(s,b),n,uv,skin[i===1?0:j%3===0?1:i===5?3:2]);
+function canopy({buf,lin},h){
+  // The avenue views show a curved yellow crown above a darker eave.
+  // Radius, height and normal elevation in degrees. Blend the shoulder
+  // into the peak, keeping the underside sharp at the lip.
+  const roof=buf('metal',X,Z),hem=lin('#ed9d20'),cap=lin(yellow),tip=lin('#ffd555');
+  const rings=[[1.025,2.53,-10,hem],[1.04,2.614,8,hem],[1.019,2.665,29,cap],
+    [.92,2.798,42,cap],[.7,2.994,55,cap],[.35,3.177,68,cap],[.13,3.25,79,tip]];
+  const base=roof.v(X,h+2.53,Z,0,-1,0,0,0,...hem);
+  const peak=roof.v(X,h+3.263,Z,0,1,0,0,0,...tip);
+  const stride=rings.length+1;
+  for(let i=0;i<24;i++){
+    const t=i*Math.PI/12,x=Math.cos(t),z=Math.sin(t);
+    const a=roof.v(X+1.025*x,h+2.53,Z+1.025*z,0,-1,0,0,0,...hem);
+    const b=peak+1+stride*((i+1)%24);
+    for(const [r,y,angle,c] of rings){
+      const tilt=angle*Math.PI/180,f=Math.cos(tilt);
+      roof.v(X+x*r,h+y,Z+z*r,x*f,Math.sin(tilt),z*f,0,0,...c);
     }
-    // Two sectors share a centre vertex. Close the underside so the
-    // bright inside of the yellow cap cannot show through the hub.
-    if(j%2===0)batch.quad([X,h+2.53,Z],p(edges[0],a),p(edges[0],b),
-      p(edges[0],a+Math.PI/6),[0,-1,0],uv,skin[0]);
+    roof.tri(base,a,b);
+    for(let j=2;j<stride;j++)roof.tri(a+j-1,a+j,b+j,b+j,b+j-1,a+j-1);
+    roof.tri(a+stride-1,peak,b+stride-1);
   }
-  cyl('metal',X,h+3.131,Z,.087,.077,'#e29921',12);
-  ball('metal',X,h+3.207,Z,.086,yellow,.76);
 }
 
 function chute(W,h){

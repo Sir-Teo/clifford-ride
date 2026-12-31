@@ -45,3 +45,9 @@ The child's 4.2 m straights run along the east side. The [clearance check](../te
 ## Under the yellow canopy
 
 [Look up from the garden side](../index.html#survey/-187.12/-288.16/90/12/44/1.26). The street views establish the yellow roof but leave its underside hidden. The model assumes a solid underside. An unintended 8 cm opening at the centre exposed the brighter interior of the cap. Twelve pairs of triangles now meet at the centre, covering the entire 24-sided outline with 24 triangles instead of 48. The roof silhouette, post positions and walking clearances are unchanged.
+
+## Yellow roof above the play tower
+
+[Look up at the slide from the avenue side](../index.html#survey/-179/-286/292/1/41/1.71). The 3 May 2017 views [near the crossing](https://mapsv0.bdimg.com/?qt=pdata&pos=3_1&z=5&sid=09004800011705030947046659B&from=PC), [at the speed table](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030947027329B&from=PC) and [one camera north](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800011705030947003189B&from=PC) show a yellow crown curving down to a darker rim. Branches obscure the peak. The [garden photograph](https://pic1.ajkimg.com/m/c4734d64769747bca6d68def6274c431/1200x900.jpg) helps locate the stair side but leaves the roof hidden. The smooth shoulder and rounded peak at 3.263 m above the pad are estimates. None of these views clearly resolves a separate knob.
+
+The shell now closes at a single point and shares vertices around seven rings. Removing the overlapping sphere and cylinder brings the crown from 708 to 336 triangles, and saves 16 bytes under gzip -9 for the module. At the avenue-side position above, compact WebKit submitted 363,147 triangles instead of 363,519 across the same 150 draws. Desktop Chromium held at 510 draws during concurrent garden edits. Both completed the [75.72 m walk](../tests/qingyi-play-walk.cjs) with a maximum step below 6.01 cm and no WebGL errors.

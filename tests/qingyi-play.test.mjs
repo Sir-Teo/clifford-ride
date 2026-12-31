@@ -57,7 +57,31 @@ test('the tower, fencing and all fitted trees stay in Qifu and off the buildings
   const m=bs.metal;
   let crown=0;
   for(let i=0;i<m.nv;i++)if(m.P[3*i+1]>W.ground(-184.53,-288.16)+2.5)crown++;
-  assert.equal(crown,(24*5+12)*4);
+  assert.equal(crown,24*8+2);
+});
+
+test('the yellow crown closes at a single peak with no seams or internal faces',()=>{
+  const {P,N,I,ni}=bs.metal,edges=new Map(),tips=new Set();
+  const h=W.ground(-184.53,-288.16)+.071;
+  let count=0;
+  for(let i=0;i<ni;i+=3){
+    const tri=I.subarray(i,i+3);
+    if(P[3*tri[0]+1]<h+2.5)continue;
+    const points=Array.from(tri,j=>new T.Vector3().fromArray(P,3*j));
+    const [a,b,c]=points;
+    const n=b.clone().sub(a).cross(c.clone().sub(a)).normalize();
+    for(let j=0;j<3;j++){
+      const p=points[j],q=points[(j+1)%3];
+      if(p.y>h+3.26)tips.add(tri[j]);
+      assert.ok(n.dot(new T.Vector3().fromArray(N,4*tri[j]))>100);
+      const edge=[p.toArray().join(),q.toArray().join()].sort().join('/');
+      edges.set(edge,(edges.get(edge)||0)+1);
+    }
+    count++;
+  }
+  assert.equal(count,336);
+  assert.equal(tips.size,1);
+  for(const [edge,n] of edges)assert.equal(n,2,edge);
 });
 
 test('the yellow cap has a closed underside all the way to the centre',()=>{
