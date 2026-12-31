@@ -70,9 +70,22 @@ function passage(W,top){
     cyl('metal',364.26,y,-10.09,.092,.051,grey,8);
     for(const z of [-12.57,-14.71]){
       box('white',364.31,y,z,.2,1.17,1.25,shell);
-      box('metal',364.2,y+.09,z,.046,1,1.09,'#546b72');
-      box('white',364.15,y+.097,z,.05,1,.046,shell);
-      box('white',364.15,y+.719,z,.05,.052,1.1,shell);
+      // 03:30.03–03:30.15. The lower left light projects from the wall.
+      // Leave the pale backing exposed between the four panes.
+      const quad=(l,r,b,t,col,slope=0,d=0)=>{
+        const p=(u,v)=>[364.2-d+(v-.559)*slope,y+v,z+u],n=Math.hypot(1,slope);
+        W.buf('metal',364.2,z).quad(p(l,b),p(r,b),p(r,t),p(l,t),
+          [-1/n,slope/n,0],[[0,0],[1,0],[1,1],[0,1]],W.lin(col));
+      };
+      const open=y===35.59&&z===-12.57;
+      for(const a of [-.545,.023]){
+        quad(a,a+.522,.612,1.09,'#70838c');
+        quad(a,a+.522,.09,.559,open&&a<0?'#243037':'#546b72');
+      }
+      if(open){
+        quad(-.545,-.023,.09,.559,shell,.32,.006);
+        quad(-.51,-.058,.126,.53,'#6e8089',.32,.01);
+      }
       box('plain',364.14,y,z,.38,.072,1.29,'#cbcbc0');
     }
   }

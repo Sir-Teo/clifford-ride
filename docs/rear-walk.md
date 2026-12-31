@@ -52,3 +52,11 @@ The [shared plan](../dorm-plan.js) supplies the garden curves, landings, two tre
 [Look up beside the easels](../index.html#survey/337/-1.61/42/28/69/1.52). In the [CA film at 01:45](https://www.bilibili.com/video/BV1ft411Q7r5/?t=105), follow the white beam from the nearest round post towards the Secondary entrance. At 01:45.26 and 01:45.88, leaves spill over the edge in uneven lengths. This is the main lawn. The beam planting on the easel side of the rear walk is an interpretation of that detail. The aerial views do not show the underside of this shelter.
 
 The leaves use two existing silhouettes from the 学院路 planting sheet. The ten shafts retain nine sides and share vertices along their length. Their ends fit inside the feet and beams. Removing the hidden caps saves 180 triangles, of which the trailing leaves use 124. The [geometry checks](../tests/school-rear-walk.test.mjs) cover the post positions, attachment to the beam and clearance under the leaves.
+
+## Open pane at the passage entrance
+
+[Look right on the approach to the kindergarten](../index.html#survey/361.31/-10.57/52/13/52/1.64). In the [2019 graduation film at 03:30](https://www.bilibili.com/video/BV1w4411K7jb/?t=210), watch the white return wall at the left edge. At 03:30.03 the lower left pane projects beneath the horizontal bar, exposing a dark triangle at the side. At 03:30.10 and 03:30.15 the second window comes into view. Both have four panes with the horizontal bar near mid-height.
+
+The [school activity photographs](kindergarten-events.md) help distinguish the campuses. The [2021 sports photographs](kindergarten.md#the-two-roofs-in-the-glass) show the court from inside. Neither establishes this particular approach. The model borrows the opening pattern from the filmed covered walk. Its location, the 15 cm projection and the repetition on the upper floors are estimates.
+
+The pale frame now shows through gaps between four flat panes. Those panes replace three solid boxes at each opening. Including the tilted frame and its glass, the rear walk drops from 3,532 to 3,368 triangles and saves 328 vertices in both profiles. The source module grew by 233 gzip bytes. The new surfaces share the existing metal batch and stay over the sill, outside the passage.

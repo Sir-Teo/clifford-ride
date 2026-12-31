@@ -56,7 +56,20 @@ test('the bridge covers only the passage and each lamp has a corresponding baked
     assert.ok(posts.some(([m,X,y,Z])=>m==='white'&&x===X&&Math.abs(z-Z)<.01&&Math.abs(W.ground(x,z)+h-y)<.01));
   }
   const triangles=shafts.ni/3+boxes.length*12+quads.length*2+posts.reduce((n,p)=>n+4*p[7],0);
-  assert.ok(triangles<3540,triangles+' triangles');
+  assert.ok(triangles<=3368,triangles+' triangles');
+});
+
+test('one lower pane tilts out above the sill beside the kindergarten approach',()=>{
+  const panes=quads.filter(([m,a])=>m==='metal'&&a[0]>364&&a[2]>-16&&a[2]<-11);
+  assert.equal(panes.length,6*4+2);
+  const tilted=panes.filter(([,a,b,c])=>a[0]<c[0]);
+  assert.equal(tilted.length,2);
+  for(const [,a,b,c,d,n] of tilted){
+    assert.ok(a[2]<b[2]&&b[2]<-12.57&&a[2]>-13.12);
+    assert.ok(a[1]>35.59+.072&&d[1]<36.16);
+    assert.ok(a[0]>363.95&&c[0]<364.2&&c[0]-a[0]>.12);
+    assert.ok(n[0]<0&&n[1]>0&&Math.abs((c[0]-b[0])*n[0]+(c[1]-b[1])*n[1])<1e-6);
+  }
 });
 
 test('three open paint pots and two brushes remain on the grass, clear of the chair and tiled path',()=>{
