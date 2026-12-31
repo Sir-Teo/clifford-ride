@@ -1,0 +1,9 @@
+# 倚湖湾幼儿园 · Through the portico doors
+
+[Look through the glass](../index.html#survey/726.1/717.51/86/-4/68/1.69) or [walk across the play court](../index.html#playride). The existing walk ends at the doors.
+
+The [kindergarten facilities gallery](https://www.cliffordipkindergarten.com/english/our-school/facilities/) shows two different play spaces. In the [view with coloured storage bins](https://image.jimcdn.com/app/cms/image/transf/dimension=780x10000:format=jpg/path/s2dc9dce23e8db94c/image/i20cbd1a3d4dc24c5/version/1522304786/image.jpg), pale risers on the left and a wooden slide on the right meet a raised play deck. A timber screen flanks the opening over dark green recesses. The [reading space](https://image.jimcdn.com/app/cms/image/transf/dimension=780x10000:format=jpg/path/s2dc9dce23e8db94c/image/ia518315def4f2a03/version/1522305101/image.jpg) has a separate side stair, bookshelves and white balusters. The model follows the first view. The [open-day photographs](kindergarten-events.md) help identify the campus and outdoor court. They do not establish which room lies behind these doors.
+
+Placement, the ten rises over 1.44 m, screen spacing, five bands of wood colour and the storage arrangement are estimates. The simplified screen omits the diagonal decoration. Only the exposed faces of the steps, slide and bin fronts are drawn. The [lobby](../lakeside-lobby.js) goes from 686 to 382 source triangles with the existing materials and no new assets. The module grows by 548 bytes using Node gzip at level 9.
+
+The [geometry test](../tests/lakeside-lobby.test.mjs) checks face orientation, height, the shared landing and the triangle budget. The 55.84 m walk from the play court via (721, 717) to (727, 717) and back passed in full Chromium and compact mobile WebKit. The lobby remains scenery.
