@@ -60,30 +60,39 @@ function paving({ground,buf,box}){
   for(let i=-6;i<=6;i++)box('metal',x+i*.056,y+.021,z-i*.0034,.033,.009,.514,'#807b74',.06);
 }
 
-function patio({box,ground,walls,solid,cyl},items){
+function patio({box,ground,walls,solid,cyl,buf,lin},items){
   // Criss-cross timber screen runs under the café windows and returns
   // along the outside of the wine terrace.
   function lattice(x,z,n,w,a){
     const c=Math.cos(a),s=Math.sin(a);
     const p=u=>[x+u*c,z-u*s];
+    const B=buf('plain',x,z),col=lin(white),cells=Math.round(w/.115),pitch=w/cells;
     for(let j=0;j<=n;j++){
       const [X,Z]=p(j*w);
       box('plain',X,ground(X,Z)+.222,Z,.071,.814,.073,white,a);
       if(j===n)continue;
       const [u,v]=p((j+.5)*w),y=ground(u,v)+.267;
-      for(const [h,k] of [[.022,.067],[.597,.133]])box('plain',u,y+h,v,w+.017,k,.093,white,a);
-      for(let i=0;i<8;i++){
-        const [l,r]=p((j+(i+.5)/8)*w);
-        for(const b of [-1,1])box('plain',l,y+.027,r,w/26,.627,.031,white,a,0,b*.428);
+      for(const [h,k] of [[.117,.036],[.597,.133]])box('plain',u,y+h,v,w+.017,k,.093,white,a);
+      // Four pitches per diagonal. Clip the outer diamonds into the
+      // posts and keep the two directions on separate planes.
+      for(let i=-3;i<cells;i++)for(const side of [-1,1]){
+        const d=.018+.007*side;
+        const point=(k,r)=>{
+          const t=side*(k-cells/2)*pitch+r;
+          return [u+t*c+d*s,y+.143+(k-i)*.116,v-t*s+d*c];
+        };
+        const l=Math.max(0,i),h=Math.min(cells,i+4);
+        B.quad(point(l,-.017),point(l,.017),point(h,.017),point(h,-.017),[s,0,c],uv,col);
       }
-      box('hedge',u-.151*s,y+.119,v-.151*c,w,.679,.297,'#455527',a);
+      box('hedge',u-.151*s,y+.16,v-.151*c,w,.638,.297,'#455527',a);
       walls.push([X,Z,...p((j+1)*w)]);
     }
   }
   // The planter divides two short runs. Keep the eastern end off the door mat.
   lattice(...shopPoint(27.19,.832),1,.83,yaw);
   lattice(...shopPoint(25.68,.832),3,1.04,yaw);
-  lattice(544.61,928.1,2,1.24,Math.PI/2);
+  // Face west past the bins, keeping the foliage on the table side.
+  lattice(544.61,925.62,2,1.24,-Math.PI/2);
   for(const u of [4.38,8.57,13.2,22.16,26.03,29.61]){
     const [x,z]=shopPoint(u,.622),y=ground(x,z)+.229;
     cyl('plain',x,y,z,.206,.436,'#904b31',10,.307);
