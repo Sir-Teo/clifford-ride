@@ -62,8 +62,6 @@ function canopy({box,buf,lin,solid,ground},x,z,y){
   box('plain',x,foot+.46,z,.41,y+1.79-foot,.41,ivory);
   solid(x,z,1.31,1.31);
   box('plain',x,y+2.21,z,.59,.17,.59,stone);
-  box('plain',x,y+2.35,z,2*a,.34,2*a,ivory);
-  box('plain',x,y+2.685,z,2*a+.11,.053,2*a,'#b8af9f');
   const v=(i,b,p)=>{
     const angle=i*Math.PI/2,c=Math.cos(angle),s=Math.sin(angle);
     return [x+c*b-s*p,h+rise*(1-b/a),z+s*b+c*p];
@@ -71,8 +69,9 @@ function canopy({box,buf,lin,solid,ground},x,z,y){
   const length=Math.hypot(a,rise);
   for(let i=0;i<4;i++){
     const t=i*Math.PI/2,n=[Math.cos(t)*rise/length,a/length,Math.sin(t)*rise/length];
-    roof.quad(v(i,a,a),v(i,a,-a),v(i,.021,-.021),v(i,.021,.021),n,
-      [[0,0],[1.77,0],[.9,.99],[.87,.99]],lin('#c69d92'));
+    const c=lin('#c69d92');
+    roof.tri(roof.v(...v(i,a,a),...n,0,0,...c),roof.v(...v(i,a,-a),...n,1.77,0,...c),
+      roof.v(x,h+rise,z,...n,.885,.99,...c));
     box('plain',x+Math.cos(t+Math.PI/4)*a/Math.SQRT2,h+rise*.5-.016,
       z+Math.sin(t+Math.PI/4)*a/Math.SQRT2,.073,.081,Math.hypot(a,a,rise),
       '#9a624e',Math.PI/4-t,Math.atan2(rise,a*Math.SQRT2));
@@ -158,16 +157,23 @@ function curbside(W,items){
     strip.quad(...p,[0,1,0],p.map(([x,,z])=>[x*.76,z*.76]),[.83,.81,.78]);
   }
   const x=409.86,z=243.45,y=ground(x,z)+.273;
+  box('plain',x,y+2.35,z,2.73,.34,13.65,ivory);
+  box('plain',x,y+2.685,z,2.84,.053,13.65,'#b8af9f');
   for(let k=-2;k<=2;k++)canopy(W,x,z+2.73*k,y);
-  for(const [i,c] of ['#962e36','#3c4c42','#1a4e91'].entries()){
-    const X=409.83+.08*Math.sin(i*4),Z=250.74+i*.613,Y=ground(X,Z)+.27;
+  // Red at the railings, charcoal and blue out in front of the planting.
+  bed(W,409.34,251.01,252.36,1.04,.63);
+  for(const [X,Z,c] of [[409.24,250.56,'#962e36'],[410.25,251.37,'#34383d'],[410.25,251.98,'#1a4e91']]){
+    const Y=ground(X,Z)+.27;
     box('metal',X,Y,Z,.413,.061,.412,'#353837');
     box('plain',X,Y+.06,Z,.48,.794,.47,c);
     box('plain',X,Y+.854,Z,.542,.053,.527,c);
     box('plain',X,Y+.907,Z,.482,.037,.412,c);
-    box('plain',X+.249,Y+.721,Z,.032,.085,.287,'#24292b');
-    box('plain',X+.242,Y+.497,Z,.024,.139,.123,'#d5d1b8');
-    for(const k of [-1,1])box('plain',X+.242,Y+.426+k*.023,Z,.024,.013,.178,ivory);
+    const face=buf('plain',X,Z),p=(u,v)=>[X+.243,Y+v,Z-u];
+    const mark=(y,r,h,tint)=>face.quad(p(-r,y),p(r,y),p(r,y+h),p(-r,y+h),
+      [1,0,0],[[0,0],[1,0],[1,1],[0,1]],lin(tint));
+    mark(.721,.144,.085,'#24292b');
+    mark(.497,.062,.139,'#d5d1b8');
+    for(const k of [-1,1])mark(.426+k*.023,.089,.013,ivory);
     solid(X,Z,.48,.47);
   }
 }

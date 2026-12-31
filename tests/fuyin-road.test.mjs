@@ -86,10 +86,37 @@ for(const mode of ['compact','full']){
     assert.ok(sheets.every(count=>count>0&&count<40));
   });
 
+  test(mode+' · one bin by the railings and two beside the hedge leave the walk open',()=>{
+    const bins=solids.filter(([,,w,d])=>w===.48&&d===.47);
+    assert.equal(bins.length,3);
+    const [[x,z],[X,Z],[u,v]]=bins;
+    assert.ok(x+.9<X&&X===u&&z<Z&&Z+.53<v);
+    const {P,N,nv}=buffers.plain;
+    for(const [x,z] of bins){
+      assert.ok(x+.271<411.18-.6);
+      let marks=0;
+      for(let i=0;i<nv;i++){
+        if(Math.abs(P[3*i]-x-.243)>.001||Math.abs(P[3*i+2]-z)>.15)continue;
+        assert.equal(N[4*i],127);
+        marks++;
+      }
+      assert.equal(marks,16);
+    }
+  });
+
   test(mode+' · five separate hips shelter the bench slabs above a continuous, sloping walk',()=>{
     const seats=solids.filter(([,,w])=>w===1.31);
     assert.equal(seats.length,5);
-    assert.equal(buffers.tile.nv,5*4*4);
+    const tile=buffers.tile;
+    assert.equal(tile.nv,5*4*3);
+    assert.equal(tile.ni,5*4*3);
+    for(const [j,[x,z]] of seats.entries()){
+      for(let i=0;i<4;i++){
+        const apex=(j*4+i)*9+6;
+        assert.ok(Math.abs(tile.P[apex]-x)<.001&&Math.abs(tile.P[apex+2]-z)<.001);
+        assert.ok(Math.abs(tile.P[apex+1]-tile.P[apex-2]-.68)<.001);
+      }
+    }
     assert.equal(solids.filter(([,z])=>z>227&&z<260).length,11);
     const pair=solids.filter(([,z])=>z>260);
     assert.deepEqual(pair.map(a=>a.slice(0,2)),[[409.36,261.62],[408.99,262.54]]);
