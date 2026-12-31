@@ -141,12 +141,15 @@ function timetable(W,crop,rooms){
     rect(u+.009,y-.009,.467,.451,'#a8b9c4',.04);
     rect(u,y,.467,.451,'#c3e4ef',.046);
     panel('exhibit',x+.052,y+.089,z-u,.37,.241,pi/2,pearl,crop(i*255,0,252,222));
-    for(const k of [-1,1]){
-      const a=u+.166*k,b=y+.386;
+    // The school photo shows a high central magnet on each sheet
+    // and a contrasting lower one on the first pair.
+    const magnet=(a,b,c)=>{
       dot(a+.006,b-.01,.032,'#8c9999',.051);
-      dot(a,b,.03,paints[(2*i+(k<0?1:0))%6],.056);
+      dot(a,b,.03,c,.056);
       dot(a-.007,b+.009,.008,pearl,.059,6);
-    }
+    };
+    magnet(u+.045,y+.406,paints[[1,0,5,3][i]]);
+    if(i<2)magnet(u+(i?.041:-.037),y+.046,paints[3-i]);
   }
   box('metal',x+.064,.695,z,.102,.026,1.217,steel);
   for(let i=0;i<3;i++)box('plain',x+.087,.726,z-.35+i*.136,.019,.017,.106,paints[i]);

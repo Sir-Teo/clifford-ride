@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {Vector3,Raycaster} from '../lib/three.module.min.js';
 import {makeSchoolRoom} from '../school-room.js';
 import {makeInternationalHall} from '../school-international-hall.js';
 import {welcomeHall} from '../school-welcome.js';
@@ -36,6 +37,16 @@ for(const compact of [true,false])test('hall keeps both sides of the entrance wa
       const {position,uv}=m.geometry.attributes;
       assert.ok(position.array.every(Number.isFinite));
       if(uv)assert.ok(uv.array.every(Number.isFinite));
+    }
+    // From the centre of the hall, the high magnets clear each room
+    // plate. Only the first two sheets have a contrasting lower magnet.
+    const face=(u,y)=>new Raycaster(new Vector3(1,y,-2.73-u),new Vector3(-1,0,0),0,.5)
+      .intersectObjects(meshes,false)[0].point.x;
+    for(let i=0;i<4;i++){
+      const u=(i%2-.5)*.536,y=1.32-Math.floor(i/2)*.507;
+      assert.ok(Math.abs(face(u+.045,y+.406)-.636)<.0001);
+      assert.ok(Math.abs(face(u,y+.18)-.632)<.0001);
+      assert.ok(Math.abs(face(u+(i%2?.041:-.037),y+.046)-(i<2?.636:.626))<.0001);
     }
     const floor=room.floors[0];
     // The route runs between the two fixtures. The booth tables and
