@@ -6,10 +6,6 @@ const up=[0,1,0],uv=[[0,0],[1,0],[1,1],[0,1]];
 
 export function shadeWalk({buf,ground}){
   const tile=buf('pave',...bend.point(232,3)),stone=buf('plain',...bend.point(232,3));
-  const pt=(s,d,h)=>{
-    const [x,z]=bend.point(s,d);
-    return [x,ground(x,z)+h,z];
-  };
   // The ends of each ribbon follow the exact adjoining pavement edges.
   const line=s=>()=>s,at=(i,a=0)=>d=>cuts[i](d)+a;
   const stops=[
@@ -25,21 +21,27 @@ export function shadeWalk({buf,ground}){
     const A=row[j-1],B=row[j],n=Math.ceil((B(3)-A(3))/.484);
     // Share each transverse row. Keep both heights at the kerb seam
     // and the break in slope where the 5座 ramp meets the walk.
-    const section=i=>[near,2.474,2.474,2.563,far].map((d,k)=>{
-      const s=A(d)+(B(d)-A(d))*i/n,h=step(s,k===2?d+1e-7:d);
-      return {v:pt(s,d,h),uv:[s*.667,d*.667],h};
-    });
+    const section=i=>{
+      const row=[];
+      for(const d of [near,2.474,2.563,3.046,far]){
+        const s=A(d)+(B(d)-A(d))*i/n,[x,z]=bend.point(s,d),y=ground(x,z);
+        const add=h=>row.push({v:[x,y+h,z],uv:[s*.667,d*.667],h});
+        add(step(s,d));
+        if(d===2.474)add(step(s,d+1e-7));
+      }
+      return row;
+    };
     const low=({v:[x,y,z],h})=>[x,y-h-.071,z];
     let a=section(0);
     for(let i=1;i<=n;i++){
       const b=section(i);
-      for(const k of [0,2,3]){
+      for(const k of [0,2,3,4]){
         const q=[a[k],b[k],b[k+1],a[k+1]];
         (k?tile:stone).quad(...q.map(t=>t.v),up,q.map(t=>t.uv),
           k?[.476,.368,.312]:[.468,.444,.398]);
       }
       skirt(b[0].v,a[0].v,low(a[0]),low(b[0]));
-      skirt(a[4].v,b[4].v,low(b[4]),low(a[4]));
+      skirt(a[5].v,b[5].v,low(b[5]),low(a[5]));
       if(a[1].h>.15||b[1].h>.15)skirt(a[1].v,b[1].v,b[2].v,a[2].v);
       a=b;
     }

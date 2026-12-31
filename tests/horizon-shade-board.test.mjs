@@ -33,5 +33,7 @@ test('both parking faces have a swept field with the pale marks clear of the pai
       assert.ok(gap>.003&&gap<.005);
     }
   }
-  assert.ok(samples<=1055&&tris<=2286);
+  assert.ok(samples<=1055);
+  // Keep the intermediate crossfall row to preserve the pavement batch bounds.
+  assert.ok(tris<=2472);
 });
