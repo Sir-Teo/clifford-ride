@@ -1,6 +1,6 @@
 # Basketball beside the south court walk
 
-From [the court walk](../index.html#campus/southcourts), look west toward the four tall teal bays in the [03:55 graduation shot](https://www.bilibili.com/video/BV1w4411K7jb/?t=235). Turn toward the paired baselines. The backs of two different baskets face each other across the narrow red strip.
+From [the court walk](../index.html#campus/sideline), look west toward the four tall teal bays in the [03:55 graduation shot](https://www.bilibili.com/video/BV1w4411K7jb/?t=235). Turn toward the paired baselines. The backs of two different baskets face each other across the narrow red strip.
 
 ## Reading the two directions
 

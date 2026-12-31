@@ -10,6 +10,7 @@ import {upperWestY} from '../academy-site.js';
 import {nearestStop} from '../campus-guide.js';
 import {groundStart} from '../campus-grounds.js';
 import {rideStart} from '../ride-starts.js';
+import {sideline,binZ} from '../school-sports-layout.js';
 import {mapEye} from '../explore-photos.js';
 
 test('each film cut has an elapsed source time, fixed eye and nearby walking start',()=>{
@@ -23,7 +24,7 @@ test('each film cut has an elapsed source time, fixed eye and nearby walking sta
     ['#rise2019',86,304.5,-295,'international'],
     ['#plaza2019',120,304.5,-309,'international'],
     ['#grad2019',203,293.25,-301,'international'],
-    ['#sideline2019',235,395.82,-339.31,'southcourts'],
+    ['#sideline2019',235,395.82,-339.31,'sideline'],
     ['#north2019',42,276,-555,'field'],
     ['#pitch2019',70,260,-529,'bleachers'],
     ['#skipping2019',157,300,-557,'field'],
@@ -50,6 +51,15 @@ test('each film cut has an elapsed source time, fixed eye and nearby walking sta
     const stop=groundStart(target)||rideStart(target);
     assert.ok(Math.hypot(x-stop.x,z-stop.z)<67);
   }
+});
+
+test('Court walk faces west from the graduation view with room to pass the bins',()=>{
+  const eye=mapEye(landmarkLook('#sideline2019',()=>30));
+  const {x,z,h}=groundStart('#campus/sideline');
+  assert.equal(nearestStop(x,z).id,'sideline');
+  assert.ok(Math.hypot(x-eye.x,z-eye.z)<.05);
+  assert.ok(Math.sin(h)<-.999);
+  assert.ok(z>sideline+.5&&z<binZ-.5);
 });
 
 test('the west yard has a free aisle beside all five school buses',()=>{

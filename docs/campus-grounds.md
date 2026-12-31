@@ -1,12 +1,14 @@
 # On foot at Clifford School · 祈福英语实验学校
 
-The [42 walking starts](../campus-grounds.js) cover the school on 学院路 inside 祈福新邨. The [school's address](https://cliffordschool.org/zh/contact-us/) and the [Bilingual Elementary facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) identify the shared campus. The separate 祈福新邨学校 does not supply any of these locations.
+The [43 walking starts](../campus-grounds.js) cover the school on 学院路 inside 祈福新邨. The [school's address](https://cliffordschool.org/zh/contact-us/) and the [Bilingual Elementary facilities gallery](https://www.cliffordelementarybilingual.com/facilities/) identify the shared campus. The separate 祈福新邨学校 does not supply any of these locations.
 
 The starting points and directions are choices for the game. The accompanying room lists group related destinations. See the [walking routes](school-tour.md) for their connections in the game. They give no information about actual room assignments, entrances open to visitors or routes through the buildings. In particular, the walk from the lawn up two steps into a Lower Elementary classroom uses an estimated doorway and a classroom arrangement created for play.
 
 ## School films
 
 [Compare 20 outdoor shots with the films](school-bilibili.md). Press **Play** or drag the slider in the [drone ascent](https://teozeng.dev/clifford-ride/#rise2019) to see the roof and the lightwell. Choose **Walk nearby** in the [graduation plaza](https://teozeng.dev/clifford-ride/#plaza2019) view to face north toward the International Building. The [2022 school bus walk](https://teozeng.dev/clifford-ride/#campus/coaches) begins at the north end of the west yard. Follow the [walk past the buses](academy-west.md#through-the-bus-yard) to the main gate and return beside the classroom windows. From the [trackside stands](https://teozeng.dev/clifford-ride/#campus/bleachers), face the two white booths. The [sports day shelters](https://teozeng.dev/clifford-ride/#campus/tents) line the apron beside the basketball courts. Use **Walk nearby** in the [2018 roof view](https://teozeng.dev/clifford-ride/#roof2018) to start beside the pool.
+
+Choose **Walk nearby** in the [graduation sideline view](../index.html#sideline2019) to face west on the [court walk](../index.html#campus/sideline). The [03:55 shot](https://www.bilibili.com/video/BV1w4411K7jb/?t=235) shows the hedge on the left and courts on the right. The game places the walker on the open tile strip between them. To start on the playing surface, choose [South basketball courts](../index.html#campus/southcourts).
 
 ## Four photographs
 

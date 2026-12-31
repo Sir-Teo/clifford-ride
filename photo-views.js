@@ -181,7 +181,7 @@ export const schoolFilmViews={
   '#rise2019':['Drone ascent · International 2019','国际楼 · 无人机升空 2019','#campus/international'],
   '#plaza2019':['Small Plaza · 360° turn 2019','小广场 · 360° 环视 2019','#campus/international'],
   '#grad2019':['Graduation · International 2019','毕业季 · 国际楼 2019','#campus/international'],
-  '#sideline2019':['Graduation · Court walk','毕业季 · 球场步道','#campus/southcourts'],
+  '#sideline2019':['Graduation · Court walk','毕业季 · 球场步道','#campus/sideline'],
   '#north2019':['Sports day · North bend','运动会 · 北弯道','#campus/field'],
   '#pitch2019':['Sports day · Start line','运动会 · 起跑线','#campus/bleachers'],
   '#skipping2019':['Sports day · Skipping ropes','运动会 · 跳绳区','#campus/field'],

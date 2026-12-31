@@ -48,6 +48,7 @@ export const campusStops=[
   {id:'tennis',en:'Tennis court',zh:'网球场',x:369.2,z:-565.2,h:east,rooms:['hall','fitness']},
   {id:'volleyball',en:'Volleyball courts',zh:'排球场',x:367.2,z:-414.4,h:north,rooms:['hall','fitness']},
   {id:'southcourts',en:'South basketball courts',zh:'南侧篮球场',x:376.8,z:-361.5,h:4.416,rooms:['gym','hall']},
+  {id:'sideline',en:'Court walk',zh:'篮球场步道',x:395.82,z:-339.35,h:west,rooms:['hall','gym']},
   {id:'garage',en:'Garage entrance',zh:'车库出入口',x:247.3,z:-425.7,h:east,rooms:['hall','fitness']},
 
   {id:'dormpath',en:'Pink tile path',zh:'宿舍楼外小径',x:281.6,z:-14.56,h:267*Math.PI/180,photo:{aspect:.75,tilt:.023,zoom:.806},rooms:['boarding','garden']},
