@@ -1,27 +1,33 @@
 // The narrow lintel, letters on pins and quadrant window are taken from
 // the school's own gate photograph. Sizes are relative to the opening.
 import {angle,gatePoint,lakesideLift} from './lakeside-site.js';
-import {DataTexture,DoubleSide,LinearFilter,LinearMipmapLinearFilter,
+import {DataTexture,RedFormat,DoubleSide,LinearFilter,LinearMipmapLinearFilter,
   MeshStandardMaterial,RepeatWrapping} from './lib/three.module.min.js';
 
 const brick='#a34a3e',stone='#efede8',blue='#183f79',bars='#1d292e';
 function porcelain(rng,bond){
   // The landmark boxes map one repeat to 3 metres on each face.
   const size=384,w=bond?32:12,h=bond?12:12,r=rng(bond?406:604);
-  const pixels=new Uint8Array(size*size*4);
+  const pixels=new Uint8Array(size*size);
   const shades=Array.from({length:size*size/(w*h)},()=>.73+.25*r());
   for(let y=0;y<size;y++)for(let x=0;x<size;x++){
     const row=Math.floor(y/h),u=(x+(bond&&row%2?w/2:0))%size;
     const grout=y%h===0||u%w===0,fade=shades[row*size/w+Math.floor(u/w)];
     const c=grout?(bond?.51:.61):fade+(r()-.5)*.046;
-    const k=(y*size+x)*4;
-    pixels[k]=255*c;pixels[k+1]=255*c;pixels[k+2]=255*c;pixels[k+3]=255;
+    pixels[y*size+x]=255*c;
   }
-  const map=new DataTexture(pixels,size,size);
+  const map=new DataTexture(pixels,size,size,RedFormat);
   map.wrapS=map.wrapT=RepeatWrapping;map.magFilter=LinearFilter;
   map.minFilter=LinearMipmapLinearFilter;map.generateMipmaps=true;
   map.anisotropy=4;map.needsUpdate=true;
-  return new MeshStandardMaterial({map,vertexColors:true,side:DoubleSide,roughness:.76});
+  const tile=new MeshStandardMaterial({map,vertexColors:true,side:DoubleSide,roughness:.76});
+  // The tile and grout differ only in brightness. Vertex colours supply the tint.
+  tile.onBeforeCompile=shader=>{
+    shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',
+      'diffuseColor.rgb*=texture2D(map,vMapUv).r;');
+  };
+  tile.customProgramCacheKey=()=>'lakeside-porcelain';
+  return tile;
 }
 export function schoolMaterials({rng,mats,night}){
   const glass=mats.schoolLamp=new MeshStandardMaterial({vertexColors:true,emissive:0xffe7ad,emissiveIntensity:0});

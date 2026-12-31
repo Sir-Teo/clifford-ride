@@ -134,3 +134,33 @@ test('twenty nine-sided posts retain the deck and cap heights in their own detai
     }
   }
 });
+
+test('porcelain uses a single channel with staggered brick and straight tile joints',()=>{
+  for(const [m,w,offset] of [[mats.schoolBrick,32,16],[mats.schoolTile,12,0]]){
+    const {data,width,height}=m.map.image;
+    assert.equal(m.map.format,RedFormat);
+    assert.equal(data.length,width*height);
+    const grout=data[0];
+    for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+      const stagger=Math.floor(y/12)%2*offset;
+      assert.equal(data[y*width+x]===grout,y%12===0||(x+stagger)%w===0);
+    }
+    const shader={fragmentShader:'#include <map_fragment>\n#include <emissivemap_fragment>'};
+    m.onBeforeCompile(shader);
+    assert.match(shader.fragmentShader,/texture2D\(map,vMapUv\).r/);
+    assert.match(shader.fragmentShader,/vColor.a\*diffuseColor.rgb/);
+  }
+});
+
+test('the portico has an uninterrupted lit surface from the piers to the doormat',()=>{
+  const {P,N,C,nv}=batches.schoolBrick,points=[];
+  for(let i=0;i<nv;i++){
+    if(Math.abs(P[3*i+1]-campusFloor-.056)>.0001||P[3*i]<720)continue;
+    assert.equal(N[4*i+1],127);
+    assert.ok(C[4*i+3]>0&&C[4*i+3]<65535);
+    if(Math.abs(P[3*i+2]-717)<.001)points.push([P[3*i],C[4*i+3]]);
+  }
+  assert.equal(points.length,7);
+  assert.ok(points[0][0]>727.9&&points[6][0]<720.7);
+  assert.ok(points[0][1]>points[6][1]);
+});

@@ -105,7 +105,14 @@ function entrance(W,f){
   W.sign('全英文国际教育部',...P(u,base+2.766,7.512),yaw,4.4,.331,ink);
   // Canopy soffit and glazed vestibule set deep behind the two tiled piers.
   box(u,base+2.92,4.39,5.22,.1,5.2,white);
-  box(u,base+.02,3.71,5.09,.036,7.31,'#ac9c8a','pave');
+  // Carry both soffit lights and the transom glow across the threshold.
+  // Shared vertices sample the baked light between the four corners.
+  const stones=W.buf('schoolBrick',724,717),stone=W.lin('#cbb9a2');
+  for(let j=0;j<=6;j++)for(let i=0;i<=4;i++){
+    const a=5.09*(i/4-.5),d=.055+7.31*j/6;
+    const k=stones.v(...P(u+a,base+.056,d),0,1,0,a/6,d/6,...stone);
+    if(i&&j)stones.tri(k-6,k-1,k,k-6,k,k-5);
+  }
   box(u,base,1.82,2.62,.087,1.18,'#543d39');
   for(const a of [-1.21,1.21])box(u+a,base+2.879,5.77,.226,.057,.226,'#fff2c7','schoolLamp');
 }
