@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {PerspectiveCamera,Vector3} from '../lib/three.module.min.js';
+import {PerspectiveCamera,Raycaster,Vector3} from '../lib/three.module.min.js';
 import {projectBike} from '../school-project-bike.js';
 import {makeSchoolRoom} from '../school-room.js';
 import {makeRobotics,roboticsViews} from '../school-robotics.js';
@@ -42,6 +42,14 @@ for(const compact of [true,false])test('all four robotics stations retain the pr
     // The bottom left corner of the sensor sheet holds the cleats.
     // Each tread uses two flat runs and two four-facet curves.
     const sensor=meshes.find(o=>o.material.map?.image.width===256&&o.material.map.image.height===96);
+    // The dark fitting and silver ends on both front rows should face
+    // the aisle below the head, just proud of the blue chassis.
+    for(const y of [.798,1.121])for(const x of [-.336,-.112,.112,.336]){
+      const hit=new Raycaster(new Vector3(x,y,1.8),new Vector3(0,0,-1),0,.25)
+        .intersectObjects(meshes,false)[0];
+      assert.ok(hit?.object===sensor&&Math.abs(hit.point.z-1.576)<.0001);
+      assert.ok(hit.uv.y<.15&&hit.uv.x>.5);
+    }
     const {index,attributes:{uv}}=sensor.geometry;
     let flats=0,curves=0;
     for(let i=0;i<index.count;i+=3){
@@ -54,7 +62,7 @@ for(const compact of [true,false])test('all four robotics stations retain the pr
     assert.equal(flats,22*2*2*2);
     assert.equal(curves,22*2*8*2);
     assert.ok(meshes.length<=12);
-    assert.ok(meshes.reduce((n,o)=>n+o.geometry.index.count/3,0)<40000);
+    assert.ok(meshes.reduce((n,o)=>n+o.geometry.index.count/3,0)<24100);
     for(let z=2.61;z<8.82;z+=.051)assert.ok(floor.safe(0,z));
     for(let x=-3.6;x<3.65;x+=.042)assert.ok(floor.safe(x,5.16));
     assert.ok(floor.safe(-.625,5.441));

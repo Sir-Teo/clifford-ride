@@ -86,6 +86,9 @@ function materials(W){
       g.fillStyle=ink;g.fillRect(4+11*j,65,2.5,31);
       g.fillStyle='#b5bbc1';g.fillRect(7+11*j,65,1,31);
     }
+    // Silver surround and dark centre of the low front fitting.
+    g.fillStyle=steel;g.fillRect(130,82,83,14);
+    g.fillStyle=ink;g.fillRect(147,84,49,10);
     // Stacked equipment visible through upright frosted cases.
     g.fillStyle='#d6d8dc';g.fillRect(216,0,40,96);
     for(let i=0;i<2;i++){
@@ -143,7 +146,10 @@ function robot(W,x,y,z,tall,heading=0){
   part(0,.024,0,.13,.037,.167,azure);
   part(0,.056,-.019,.106,.018,.138,'#183453');
   const h=tall||.071;
-  if(tall)W.plane('sensor',x+.037,y+.075,z+.021,.028,.026,pearl,crop(148,43,49,37));
+  if(tall){
+    W.plane('sensor',x+.037,y+.075,z+.021,.028,.026,pearl,crop(148,43,49,37));
+    W.panel('sensor',x,y+.026,z+.084,.061,.014,0,pearl,crop(131,83,81,12));
+  }
   for(const sign of [-1,1]){
     tread(W,point,sign*.078,tall,c,s);
     const cable=tall?
@@ -154,11 +160,12 @@ function robot(W,x,y,z,tall,heading=0){
     for(let i=1;i<cable.length;i++)W.beam('plain',cable[i-1],cable[i],.0035,.0035,sign>0?trim:ink,true);
     part(.026*sign,.074,-.022,.017,.009,.036,alloy);
     part(.034*sign,.073,-.064,.014,.024,.012,azure);
-    if(tall)part(.019*sign,.058,.054,.009,h-.037,.023,alloy);
+    if(tall)W.beam('plain',point(.019*sign,.058,.054),point(.019*sign,h+.021,.068),.009,.021,alloy,true);
   }
   if(!tall)part(0,.058,.054,.045,h-.037,.023,azure);
   part(0,h,.068,.072,.038,.022,azure);
-  part(0,h+.001,.084,.069,.034,.021,steel);
+  // The blue carrier and the sensor panel close both ends of the housing.
+  W.box('plain',...point(0,h+.001,.084).toArray(),.069,.034,.022,steel,heading,0,0,true);
   W.panel('sensor',...point(0,h+.001,.095).toArray(),.069,.034,heading,pearl,crop(1,1,126,62));
   part(0,.079,-.012,.027,.006,.027,black);
 }
