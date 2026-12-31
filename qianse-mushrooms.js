@@ -26,6 +26,7 @@ export const mushroomSites=[
 function fieldstones({mats,cv,tx,rng}){
   if(mats.parkRubble)return;
   const [canvas,g]=cv(256,128),rand=rng(5284);
+  g.save();g.scale(1,88/128);
   g.fillStyle='#d2cebe';g.fillRect(0,0,256,128);
   const points=[],stones=['#867263','#72635a','#756d68','#867569','#716f65','#856e5d','#817d77'];
   for(let i=0;i<16;i++)for(let j=-1;j<9;j++){
@@ -57,6 +58,23 @@ function fieldstones({mats,cv,tx,rng}){
   for(let i=0;i<6600;i++){
     g.fillStyle=rand()<.5?'#ece3d92c':'#21190e2c';g.fillRect(rand()*256,rand()*128,rand()*3,.47+rand());
   }
+  // Reserve the lower strip of the same image for the two fan-paved
+  // bays. Stagger each course by half a fan and wrap the ends in U.
+  g.restore();
+  g.fillStyle='#b19274';g.fillRect(0,88,256,40);
+  g.lineWidth=.52;
+  for(let row=0;row<4;row++)for(let x=(row%2)*16;x<=272;x+=32){
+    const y=104+11*row;
+    for(let r=16;r>0;r-=4){
+      const count=r/2;
+      for(let j=0;j<count;j++){
+        const a=Math.PI*(1+j/count),b=a+Math.PI/count;
+        g.beginPath();g.arc(x,y,r,a,b);g.arc(x,y,r-4,b,a,true);g.closePath();
+        g.fillStyle=rand()<.25?'#bc8968':rand()<.5?'#cba385':'#dbb694';
+        g.fill();g.strokeStyle='#876d57';g.stroke();
+      }
+    }
+  }
   const map=tx(canvas);map.wrapS=RepeatWrapping;
   mats.parkRubble=new MeshStandardMaterial({map,vertexColors:true,roughness:1});
 }
@@ -72,10 +90,10 @@ function terrace({buf,box,walls,ground},{x,z,edge,deck}){
     const normal=[s*(d-b)/len,0,s*(a-c)/len],angle=Math.atan2(c-a,d-b);
     const X=(a+c)/2,Z=(b+d)/2;
     walls.push([a,b,c,d]);
-    const side=(mat,h,H,scale,L,T)=>mat.quad([a,h,b],[c,h,d],[c,H,d],[a,H,b],normal,
-      [[start*scale,0],[(start+len)*scale,0],[(start+len)*scale,1],[start*scale,1]],
+    const side=(mat,h,H,scale,L,T,v=0)=>mat.quad([a,h,b],[c,h,d],[c,H,d],[a,H,b],normal,
+      [[start*scale,v],[(start+len)*scale,v],[(start+len)*scale,1],[start*scale,1]],
       [1,1,1],undefined,[L,L,T,T]);
-    side(lower,deck-4.37,deck-1.46,.213,.49,1.02);
+    side(lower,deck-4.37,deck-1.46,.213,.49,1.02,43/128);
     side(upper,deck-1.46,deck,.344,.77,.98);
     box('plain',X,deck-1.50,Z,.053,.063,len+.023,'#a39883',angle);
     box('plain',X,deck-.018,Z,.112,.078,len+.046,'#ada58f',angle);
@@ -153,7 +171,7 @@ export function spottedCap({buf,lin},x,y,z,r,shade=false){
 // The two-pane booth, parasol and bench are free-standing along the
 // north shoulder. The tiny paper in the left sash cannot be read.
 function booth({box,cyl,solid,ground,buf,lin}){
-  const x=104.95,z=-268.97,y=ground(x,z)+.255,ivory='#efe2bc',chalk='#f5f2e7',dark='#303439';
+  const x=104.95,z=-268.97,y=ground(x,z)+recessLift,ivory='#efe2bc',chalk='#f5f2e7',dark='#303439';
   const block=(u,h,v,w,H,d,c)=>box('white',x+u,y+h,z+v,w,H,d,c);
   block(0,-.238,0,1.34,2.459,1.46,ivory);
   block(0,2.221,0,1.56,.116,1.67,'#bbaa8c');
@@ -173,7 +191,7 @@ function booth({box,cyl,solid,ground,buf,lin}){
   cyl('metal',x-.46,y+2.398,z-.43,.061,.14,'#ad3027',10,.049);
   block(-.688,2.112,-.073,.032,.018,1.16,'#4e4533');
   solid(x,z,1.403,1.54);
-  const a=104.94,b=-275.39,h=ground(a,b)+.255,canopy=buf('white',a,b);
+  const a=104.94,b=-275.39,h=ground(a,b)+recessLift,canopy=buf('white',a,b);
   cyl('metal',a,h-.172,b,.026,2.43,'#cec9b8',8);
   cyl('plain',a,h-.094,b,.184,.176,'#c0af95');
   const pt=(q,r,H)=>[a+r*Math.cos(q),h+H,b+r*Math.sin(q)];
@@ -192,7 +210,7 @@ function booth({box,cyl,solid,ground,buf,lin}){
 }
 
 function cycle({beam,box,cyl,solid,ground,V,buf,lin}){
-  const x=106.09,z=-239.98,h=ground(x,z)+.251;
+  const x=106.09,z=-239.98,h=ground(x,z)+recessLift;
   const red='#bf3c24',black='#272626',silver='#d3d4c9';
   const point=([u,v,w=0])=>[x+v*.059+w,h+v,z+u];
   const rod=(p,q,w,c)=>beam('metal',V(...point(p)),V(...point(q)),w,w,c);
@@ -260,20 +278,24 @@ export function mushroomGarden(W){
   booth(W);cycle(W);
 }
 
+// Clear the road's 26 cm pavement in both profiles.
+export const recessLift=.278;
 const widening=[[105.09,106.89,-276.76,-267.65],[105.74,106.62,-242.43,-237.66]];
 export function courtRecess(x,z){
   return widening.some(([a,b,c,d])=>x>=a&&x<=b&&z>=c&&z<=d);
 }
 function paveRecess({buf,ground}){
   for(const [a,b,c,d] of widening){
+    const fans=buf('parkRubble',a,c);
     const cells=Math.ceil((d-c)/1.5),p=buf('pave',a,c);
     for(let i=0;i<cells;i++){
       const l=c+(d-c)*i/cells,r=c+(d-c)*(i+1)/cells;
-      const quad=[[a,l],[b,l],[b,r],[a,r]].map(([x,z])=>[x,ground(x,z)+.251,z]);
-      p.quad(...quad,[0,1,0],quad.map(([x,,z])=>[x*.688,z*.688]),[1.34,1.11,.94]);
+      const quad=[[a,l],[a,r],[b,r],[b,l]].map(([x,z])=>[x,ground(x,z)+recessLift,z]);
+      fans.quad(...quad,[0,1,0],quad.map(([x,,z])=>[(z-c)/8,(37-19*(x-a))/128]),
+        [1,1,1],undefined,[1,1,.52,.52]);
     }
     for(const z of [c,d]){
-      p.quad([a,ground(a,z),z],[b,ground(b,z),z],[b,ground(b,z)+.251,z],[a,ground(a,z)+.251,z],
+      p.quad([a,ground(a,z),z],[b,ground(b,z),z],[b,ground(b,z)+recessLift,z],[a,ground(a,z)+recessLift,z],
         [0,0,z===c?-1:1],[[0,0],[1,0],[1,.2],[0,.2]],[1.03,.95,.88]);
     }
   }
@@ -319,5 +341,5 @@ export function mushroomPlants(items,ground){
     items.push({x,z,k:1,s,azimuth:a,stretch:1.04,c:[.94,.96,.76]},
       {x,z,k:2,s:.64,azimuth:a,stretch:.81,c:[.81,1,.74]});
   }
-  items.push({k:5,x:105.49,z:-272.72,y:ground(105.49,-272.72)+.251,s:3.04,c:[.075,.019,.015]});
+  items.push({k:5,x:105.49,z:-272.72,y:ground(105.49,-272.72)+recessLift,s:3.04,c:[.075,.019,.015]});
 }

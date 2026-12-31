@@ -69,3 +69,5 @@ The plan marks all four spotted roofs at their model positions. At the two large
 ### Bicycle at the southern wall
 
 The [side view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705030938288039B&from=PC) and [next camera looking back](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800011705030938301969B&from=PC) show a bright front rim, a red rear rim, a low curved silver frame, a red basket and a long rear mudguard. The lean, spoke count, grip bends, basket wires and pedal positions are estimates. The wheels use continuous strips in the existing close-range metal batch.
+
+The [booth and scooter bay](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800011705030938349269B&from=PC) and bicycle view both show warm fan paving against straight grey pavement slabs. The model estimates the fan spacing and color mix. Both recesses share a strip of the existing fieldstone texture. The walking surface and parked vehicles follow the paving height, 18 mm above the street pavement to prevent overlapping surfaces.

@@ -2,7 +2,7 @@ import {onShadePad,shadeDeck} from './qianse-playcourt.js';
 // Small fixtures along the park side of 绿怡东路. Measurements and
 // camera IDs are in docs/luyi-east-parking.md.
 import {gardenLantern} from './qianse-edge.js';
-import {courtRecess} from './qianse-mushrooms.js';
+import {courtRecess,recessLift} from './qianse-mushrooms.js';
 import {northRecess,recessFloor} from './qianse-recess.js';
 import {familySign} from './qianse-sun.js';
 
@@ -12,7 +12,7 @@ export function gardenSteps(x,z,ground){
   if(z< -517)return recessFloor(x,z,ground);
   if(z< -480)return onShadePad(x,z)?ground(x,z)+shadeDeck:undefined;
   if(x<104.89||x>122.58||z< -417.8||z> -158.9)return;
-  if(courtRecess(x,z))return ground(x,z)+.251;
+  if(courtRecess(x,z))return ground(x,z)+recessLift;
   if(z>=-166.9&&x>=106.17&&(x>=109.15||Math.abs(z+162.9)<=2))
     return ground(x,z)+.104;
   if(x<left||x>right||z>end)return;

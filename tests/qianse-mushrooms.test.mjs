@@ -10,7 +10,7 @@ import {martVerge} from '../qianse-mart.js';
 import {qianseGrove} from '../qianse-grove.js';
 import {inQiansePlaza} from '../qianse.js';
 import {gardenSteps} from '../qianse-crossings.js';
-import {mushroomGarden} from '../qianse-mushrooms.js';
+import {mushroomGarden,recessLift} from '../qianse-mushrooms.js';
 
 W.setData(data);W.prepRoads();
 const estate=W.pts(W.D.estate[0]),{nearRoad}=roadIndex(W.roads);
@@ -45,7 +45,20 @@ test('both raised plinths stop outside the court and park walk and rejoin the ea
 test('two circular spotted caps and continuous curved walls use one small shared stone texture',()=>{
   assert.deepEqual(canvases,[131072]);
   assert.equal(cells.parkTiles.ni,36*6);
-  assert.equal(cells.parkRubble.ni,36*6);
+  const {ni,nv,N,P,U}=cells.parkRubble;
+  assert.equal(ni,(36+7+4)*6);
+  // The wall and paving sample separate strips of one image, with
+  // room at the seam for linear filtering.
+  let paving=0;
+  for(let i=0;i<nv;i++){
+    const v=U[2*i+1];
+    if(N[4*i+1]===127){
+      assert.ok(v>.01&&v<.30);
+      close(P[3*i+1],W.ground(P[3*i],P[3*i+2])+recessLift,.001);
+      paving++;
+    }else assert.ok(v>.33&&v<=1);
+  }
+  assert.equal(paving,11*4);
   assert.ok(cells.hedge.ni>900);
   for(const b of Object.values(cells)){
     assert.ok(b.nv>0&&b.ni>0&&b.P.every(Number.isFinite)&&b.U.every(Number.isFinite));
@@ -112,7 +125,7 @@ test('the bicycle has two closed treads, contrasting rims and a smaller mesh tha
   assert.ok(ni/3+12*beams.length<1500);
   for(const z of [front,rear]){
     const angles=new Set();
-    const y=W.ground(106.09,-239.98)+.251+.327;
+    const y=W.ground(106.09,-239.98)+recessLift+.327;
     let rim=0;
     for(let i=0;i<nv;i++){
       const dy=P[i*3+1]-y,dz=P[i*3+2]-z,r=Math.hypot(dy,dz);
