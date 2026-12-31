@@ -58,10 +58,11 @@ export function crossingPaving(W){
   };
   for(let i=0;i<7;i++){
     const x=586.12+5.41*i;
-    for(let j=0;j<14;j++)slab(road,x,-911.6+j*1.23,.025,1.23,.004,[.24,.236,.223]);
+    for(let j=0;j<7;j++)slab(road,x,-910.985+j*2.46,.025,2.46,.005,[.24,.236,.223]);
   }
-  for(let i=0;i<34;i++)slab(road,585.74+1.16*i,-903.41,1.16,.029,.005,[.246,.232,.215]);
-  for(const [x,z,d] of [[588.8,-906.7,.83],[591.21,-906.68,.77],[605.06,-909.72,.87],
+  for(let i=0;i<17;i++)slab(road,586.32+2.32*i,-903.41,2.32,.029,.006,[.246,.232,.215]);
+  for(const [x,z,d] of [[609.64,-950.03,.76],[611.14,-949.55,.79],
+    [588.8,-906.7,.83],[591.21,-906.68,.77],[605.06,-909.72,.87],
     [607.69,-909.72,.74],[603.02,-898.81,.9],[610.11,-898.51,.77],[620.22,-901.03,.91]]){
     slab(iron,x,z,d,d,.012,[.87,.86,.83]);
   }
@@ -69,6 +70,15 @@ export function crossingPaving(W){
     const z=x<600?-911.24:-900.36;
     slab(road,x,z,1.347,.899,.007,[.19,.18,.158]);
     for(let i=-1;i<=1;i++)slab(road,x+.438*i,z,.408,.833,.012,[.4,.404,.411]);
+  }
+  // Keep the joints edge to edge. Thin dark lines break into dashes
+  // at phone resolution, so use a wider, softer bevel.
+  const rim=[.221,.211,.209];
+  for(const x of [610.605,612.875])slab(road,x,-946.42,.05,2.916,.012,rim);
+  for(let i=0;i<=8;i++){
+    const z=-947.836+i*.354,t=.359+.013*(i%3);
+    slab(road,611.74,z,2.22,.084,.012,[.267,.258,.252]);
+    if(i<8)slab(road,611.74,z+.177,2.22,.27,.012,[t,t,t*1.025]);
   }
   const [e,w,n,s]=approaches;
   const side=(x,dir)=>{

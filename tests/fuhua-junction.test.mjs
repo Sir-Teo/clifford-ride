@@ -212,3 +212,46 @@ test('the painted median continues east and the southern crossing falls to its d
     }
   }
 });
+
+test('the palm aisle covers sit between the bay stripes and fence, and the longer cuts follow the grade',()=>{
+  const cuts=[],leaves=[],lids=[],frame=[];
+  for(const key of ['lane','iron']){
+    const {P,nv}=buffers[key];
+    for(let i=0;i<nv*3;i+=12){
+      const [x,y,z,,,Z,X,Y]=P.subarray(i,i+8);
+      const w=X-x,d=Z-z;
+      if(key==='lane'&&(Math.abs(w-.025)<.001||Math.abs(d-.029)<.001)){
+        cuts.push(i);
+        for(const t of [.25,.5,.75]){
+          const h=y+(Y-y)*t-W.ground(x+w*t,z+d*t)-junctionLevel(z+d*t);
+          assert.ok(h>.001&&h<.01,[x,z,h].join());
+        }
+      }
+      if(z< -951||z> -944||x<609||X>613)continue;
+      if(key==='iron'){
+        lids.push(x);
+        for(const bay of [-952.43,-946.99])for(const side of [-1,1]){
+          const line=a=>bay+side*1.37+(a-607.58)/Math.tan(-1.2);
+          const gap=segmentDistance((x+X)/2,(z+Z)/2,[604.89,line(604.89)],[610.09,line(610.09)],[]);
+          assert.ok(gap>w/2+.053);
+        }
+      }
+      if(key==='lane'&&Math.abs(w-2.22)<.001){
+        if(frame.length)assert.ok(Math.abs(frame.at(-1)-z)<.0001);
+        frame.push(Z);
+        if(frame.length%2){
+          assert.ok(Math.abs(d-.084)<.001);
+          continue;
+        }
+        assert.ok(Math.abs(d-.27)<.001);
+        assert.ok(x>610.09&&X<613.31-.16);
+        assert.ok(!leaves.length||leaves.at(-1)<z);
+        leaves.push(Z);
+      }
+    }
+  }
+  assert.equal(cuts.length,66);
+  assert.equal(lids.length,2);
+  assert.equal(frame.length,17);
+  assert.equal(leaves.length,8);
+});
