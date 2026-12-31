@@ -1,0 +1,7 @@
+# 福宁路 · Parking lane covers
+
+[Look down from the parking lane](../index.html#survey/1183.38/210.23/0/-36/58/1.62). The [first cover](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800121705021714013179B&from=PC) and [neighbouring panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_2&z=5&sid=09004800121705021714013179B&from=PC) show two dark circular rims and a finer grid on the faces beside the parking row on 2 May 2017. The [adjacent Baidu panorama](https://map.baidu.com/@12617807.96,2611128.12,19z#panoid=09004800121705021713583529B&panotype=street&heading=45&pitch=-15&l=19&tn=B_NORMAL_MAP) locates the [drain and hydrant](funing-road.md#drain-and-speed-strip-at-the-parking-lane) near the lane entrance. The 624 mm diameter, spacing, seven bars each way and orientation are estimates. The centre markings are indistinct.
+
+The modelled lane falls 44 mm from west to east across either cover. The old flat rim began 12 mm above the centre height, leaving its underside exposed downhill and part of its edge buried uphill. Both rims now follow the asphalt at 5 mm above it. Two shallow discs and crossed strips per cover use the existing metal batch. Together they take 112 triangles in place of 376. The source module grows by 181 bytes at gzip level 9. The walk surface and collisions stay unchanged.
+
+The [geometry check](../tests/funing-verge.test.mjs) measures clearances, pattern fit and winding. The [walking check](../tests/funing-bay-walk.cjs) crosses the drain and goes both ways over the speed strip beside the covers.

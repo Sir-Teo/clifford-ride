@@ -140,12 +140,6 @@ export function funingVerge({ground,box,cyl,sign,solid,buf,lin,patch}){
   for(const X of [u-.68,u+.68])box('white',X,H-.65,v,.154,.65,.475,stone);
   box('white',u,H,v,2.02,.124,.536,'#e4e2da');
   solid(u,v,2.02,.536);
-  for(const [x,z] of [[1182.7,208.15],[1184.05,208.25]]){
-    const h=ground(x,z)+.17;
-    cyl('metal',x,h,z,.312,.014,iron,16);
-    cyl('plain',x,h+.014,z,.28,.006,'#666765',16);
-    for(let j=-2;j<=2;j++)box('metal',x,h+.02,z+j*.076,.38,.004,.014,iron);
-  }
   // Follow the cross slope and share the existing metal batch.
   const trim=buf('metal',humpX,humpZ),uv=[[0,0],[0,1],[1,1],[1,0]];
   function panel(x,z,w,d,h,c,n=0){
@@ -162,6 +156,23 @@ export function funingVerge({ground,box,cyl,sign,solid,buf,lin,patch}){
   panel(1179.26,205.81,1.06,.52,.01,iron);
   for(const x of [1179.3,1179.81])for(let j=0;j<6;j++)
     panel(x,205.85+j*.075,.47,.048,.016,'#242627');
+  // The lane falls 44 mm across each cover. Follow it with shallow
+  // faces so the uphill rim doesn't sink and the downhill edge sits flat.
+  for(const [x,z] of [[1182.7,208.15],[1184.05,208.25]]){
+    for(const [r,h,c] of [[.312,.005,iron],[.28,.009,'#737573']]){
+      const k=trim.nv,rgb=lin(c);
+      for(let i=0;i<16;i++){
+        const a=i*Math.PI/8,u=x+r*Math.cos(a),v=z-r*Math.sin(a);
+        trim.v(u,ground(u,v)+.158+h,v,0,1,0,0,0,...rgb);
+        if(i>1)trim.tri(k,k+i-1,k+i);
+      }
+    }
+    for(let i=-3;i<=3;i++){
+      const d=i*.065,l=Math.sqrt(.268**2-d*d);
+      panel(x-l,z+d-.006,l*2,.012,.013,iron);
+      panel(x+d-.006,z-l,.012,l*2,.016,iron);
+    }
+  }
   return funingItems();
 }
 

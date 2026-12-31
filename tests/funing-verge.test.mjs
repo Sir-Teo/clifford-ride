@@ -36,11 +36,28 @@ test('both asphalt extensions follow the hill and the old street plate keeps the
   funingVerge({buf:m=>m==='pave'?kerb:m==='plain'?ends:m==='metal'?trim:b,ground:W.ground,lin:W.lin,box:noop,solid:noop,cyl:noop,patch:noop,
     sign:(text,x,y,z,ry,w,h,opt)=>opt.draw(pen,312,128)});
   assert.ok(letters.join('').includes('福宁路SERENITY ROAD'));
-  assert.equal(trim.nv,(20*3+13)*4);
-  for(let i=0;i<trim.nv;i++){
+  const covers=(20*3+13)*4;
+  assert.equal(trim.nv,covers+2*(32+14*4));
+  for(let i=0;i<covers;i++){
     const [x,y,z]=trim.P.subarray(i*3,i*3+3);
     const skin=i<240?.004:i<244?.01:.016;
     assert.ok(funingCut(x,z)&&Math.abs(y-W.ground(x,z)-funingLift(x,z)-skin)<.001);
+  }
+  // Each rim stays just above the lane on both sides of its crossfall.
+  for(const [k,[u,v]] of [[1182.7,208.15],[1184.05,208.25]].entries()){
+    for(let j=0;j<88;j++){
+      const p=3*(covers+k*88+j),[x,y,z]=trim.P.subarray(p,p+3);
+      const radius=Math.hypot(x-u,z-v);
+      if(j<32)assert.ok(Math.abs(radius-(j<16?.312:.28))<.0001);
+      else assert.ok(radius<.275);
+      const lift=j<16?.005:j<32?.009:j%8<4?.013:.016;
+      assert.ok(Math.abs(y-W.ground(x,z)-funingLift(x,z)-lift)<.0001);
+    }
+  }
+  assert.equal(trim.ni,covers*1.5+112*3);
+  for(let i=covers*1.5;i<trim.ni;i+=3){
+    const [a,b,c]=Array.from(trim.I.subarray(i,i+3),j=>3*j),p=trim.P;
+    assert.ok((p[b+2]-p[a+2])*(p[c]-p[a])>(p[b]-p[a])*(p[c+2]-p[a+2]));
   }
   assert.equal(funingLift(1185.18,212),.198);
   assert.equal(funingLift(1185.18,208),.158);
