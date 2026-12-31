@@ -16,4 +16,10 @@ The [CA film at 00:19–00:21](https://www.bilibili.com/video/BV1ft411Q7r5/?t=19
 
 All five camera views remain in place. Two look from above or very close to the beds. The walking path begins on the floor and stays clear of the bedposts. The [room tests](../tests/school-clinic.test.mjs) check both sides of the doorway, the trailing camera, the bed aisles and the return bearings in both profiles.
 
-The fabric meshes share vertices around each fold. The drawer pulls use flat highlights and the bedpost collars omit the faces buried in the rubber feet. The full room has 10,178 triangles and 13,001 vertices, down from 12,706 and 21,444. Compact has 8,290 triangles and 10,737 vertices, down from 10,066 and 16,164. Both retain seven material batches and 622,592 canvas pixels. The game uses original geometry and generated surfaces.
+The fabric meshes share vertices around each fold. The drawer pulls use flat highlights and the bedpost collars omit the faces buried in the rubber feet. The full room has 10,066 triangles and 12,833 vertices, down from 12,706 and 21,444. Compact has 8,178 triangles and 10,569 vertices, down from 10,066 and 16,164. Both retain seven material batches and 622,592 canvas pixels. The game uses original geometry and generated surfaces.
+
+## Clamps and rubber feet
+
+In the gallery photograph above, look just below the right footboard rail. A short stem ends in a dark grip that widens towards the mattress. The headboard repeats that profile. The black sleeves at the bottom reach the tiles. The model repeats the fitting on all eight posts. The 50 mm grip height and 60 mm sleeve height are estimates. The adjacent CA frames at 00:19–00:23 and the [elementary event notes](wechat-sources.md#division-and-event-searches) give campus context only.
+
+The sleeves previously ended 14 mm above the floor. Bringing them down to the tile hides their lower caps. The stems and upper rails also end inside other fittings. Omitting those faces saves 112 triangles and 168 vertices per profile. The source module grew by 253 gzip bytes. The route between the beds and the return to the reading passage are unchanged.

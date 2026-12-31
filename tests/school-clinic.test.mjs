@@ -39,6 +39,13 @@ for(const compact of [true,false])test('clinic threshold, sight lines and both b
       assert.ok(ray(x-.31,.18,2.45,-1)<.2);
       assert.ok(ray(x-.31,.81,2.45,-1)>.5);
       assert.ok(ray(x,.81,2.45,-1)<.2);
+      for(const end of [-1,1])for(const side of [-1,1]){
+        const post=x+side*.49,z=1.255+end*1.124;
+        const front=(offset,h)=>.1-ray(post-side*offset,h,z,-end);
+        assert.ok(Math.abs(front(0,.005)-.022)<.0001,'rubber foot at floor level');
+        assert.ok(Math.abs(front(.036,.813)-.012)<.0001,'narrow end of clamp');
+        assert.ok(front(.036,.833)<0&&front(.054,.833)>.011,'grip widens towards mattress');
+      }
     }
     for(let z=2.62;z<5.99;z+=.02){
       assert.ok(floor.safe(1.41,z),'walking at '+z);
@@ -76,6 +83,6 @@ for(const compact of [true,false])test('clinic threshold, sight lines and both b
       vertices+=m.geometry.attributes.position.count;
     }
     assert.ok(meshes.length<=7&&pixels<=622592);
-    assert.ok(triangles<=(compact?8300:10190)&&vertices<=(compact?10750:13010));
+    assert.ok(triangles<=(compact?8180:10068)&&vertices<=(compact?10573:12837));
   }finally{room.dispose()}
 });

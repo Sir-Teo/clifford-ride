@@ -165,6 +165,18 @@ export function makeClinic(W){
     g.fillStyle=edge;g.fillRect(0,0,w,h);
     g.strokeStyle='#d8d5d0';g.lineWidth=2;g.strokeRect(4,4,w-8,h-8);
   });
+  // The dark knobs flare towards the mattress. A short square stem
+  // joins each paddle to its post, with both ends inside the fittings.
+  function clamp(x,z,s){
+    beam('metal',V(x,.813,z),V(x+s*.034,.813,z),.013,.014,'#373b3b',true);
+    const mesh=W.buf('metal'),colour=W.lin(ink),uv=[[0,0],[1,0],[1,1],[0,1]];
+    const p=(i,u,v)=>[x+s*(.032+.025*i),.813+u*(.009+.016*i),z+.012*v];
+    for(const t of [-1,1]){
+      mesh.quad(p(0,-1,t),p(1,-1,t),p(1,1,t),p(0,1,t),[0,0,t],uv,colour);
+      mesh.quad(p(0,t,-1),p(1,t,-1),p(1,t,1),p(0,t,1),[-s*.539,t*.842,0],uv,colour);
+    }
+    for(const i of [0,1])mesh.quad(p(i,-1,-1),p(i,1,-1),p(i,1,1),p(i,-1,1),[i?s:-s,0,0],uv,colour);
+  }
   const bed=(x,seed)=>{
     shade(x,1.296,.934,2.003);
     b(x,.465,1.255,.957,.094,1.994,'#929898');
@@ -187,18 +199,17 @@ export function makeClinic(W){
       const z=1.255+s*1.024;
       for(const a of [-1,1]){
         rod(x+a*.49,0,z,.017,1.072,silver,0);
-        rod(x+a*.49,.014,z,.022,.046,ink);
+        rod(x+a*.49,0,z,.022,.06,ink,2);
         rod(x+a*.49,1.049,z,.024,.031,silver,1);
         cyl('metal',x+a*.49,1.079,z,.024,.016,pearl,8,.014,2);
         rod(x+a*.49,1.036,z,.018,.012,'#68747b',0);
         rod(x+a*.49,.914,z,.022,.057,'#7e888b');
         hardware(x+a*.49,.931,z+s*.022,.009,.009,.01,'#383e43');
-        hardware(x+a*.467,.799,z,.038,.028,.039,'#373b3b');
-        hardware(x+a*.442,.789,z,.017,.048,.023,ink);
+        clamp(x+a*.49,z,-a);
         rod(x+a*.49,.058,z,.019,.014,silver,2); // lower cap inside the rubber foot
         rod(x+a*.49,.511,z,.026,.065);
       }
-      hardware(x,.934,z,.988,.028,.023,silver);
+      beam('metal',V(x-.49,.948,z),V(x+.49,.948,z),.023,.028,silver,true);
       if(s<0)for(let i=-2;i<=2;i++)rod(x+.167*i,.544,z,.009,.395,silver,0);
       else{
         // One central upright on the footboard, a low stretcher and
