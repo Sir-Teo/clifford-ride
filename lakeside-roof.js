@@ -8,19 +8,23 @@ const track=campusFloor-.16;
 function sprint(W){
   const turf=W.buf('plain',720,675),paint=W.buf('white',720,675);
   // Keep all the small painted strokes in the same batch as the motif.
-  function face(mesh,points,h,col,k=1){
-    const base=mesh.nv,rgb=W.lin(col).map(c=>k*c);
-    for(const [x,z] of points)mesh.v(x,track+h,z,0,1,0,x*.86,z*.86,...rgb);
-    for(let j=2;j<points.length;j++)mesh.tri(base,base+j-1,base+j);
+  function face(points,h,col){
+    const base=paint.nv,rgb=W.lin(col);
+    for(const [x,z] of points)paint.v(x,track+h,z,0,1,0,x*.86,z*.86,...rgb);
+    for(let j=2;j<points.length;j++)paint.tri(base+j-1,base,base+j);
   }
   function rect(x,z,w,d,h,c=white){
-    face(paint,[[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]],h,c);
+    face([[x-w/2,z-d/2],[x+w/2,z-d/2],[x+w/2,z+d/2],[x-w/2,z+d/2]],h,c);
   }
-  W.box('plain',720,track+.005,675.45,46,.059,8.31,'#345d35');
-  for(let i=0;i<46;i++)for(let j=0;j<8;j++){
-    const x=697+i,z=671.295+j*8.31/8,d=8.31/8;
-    face(turf,[[x,z],[x+1,z],[x+1,z+d],[x,z+d]],.064,'#467e47',
-      (.95+.044*Math.sin(i*1.26+j*2.1))*(j===0||j===7?.83:1));
+  // Keep the tuft shading continuous across the lanes. The slab ends
+  // below the grass so it cannot flicker through at grazing angles.
+  W.box('plain',720,track+.005,675.45,46,.048,8.31,'#345d35');
+  const rgb=W.lin('#467e47');
+  for(let i=0;i<=23;i++)for(let j=0;j<=8;j++){
+    const x=697+2*i,z=671.295+j*8.31/8;
+    const k=(.95+.044*Math.sin(i*2.52+j*2.1))*(j===0||j===8?.83:1);
+    const a=turf.v(x,track+.064,z,0,1,0,x*.86,z*.86,rgb[0]*k,rgb[1]*k,rgb[2]*k);
+    if(i&&j)turf.tri(a-10,a-9,a,a-10,a,a-1);
   }
   for(let i=0;i<=lanes;i++)rect(720,edge+i*pitch,43,.052,.075);
   for(const x of [701.12,732.33,733.58,736.7,738.11])rect(x,mid,.054,5.7,.076);
@@ -39,8 +43,8 @@ function sprint(W){
   const seq=['#cf183f','#edb824','#1fa261','#1256be'];
   const p=(k,r)=>[717.63+r*Math.cos(k*Math.PI/10),mid+r*Math.sin(k*Math.PI/10)];
   for(let i=0;i<20;i++){
-    face(paint,[p(i,0),p(i,2.68),p(i+1,2.68)],.085,seq[i%4]);
-    face(paint,[p(i,2.68),p(i,2.72),p(i+1,2.72),p(i+1,2.68)],.084,'#3c6645');
+    face([p(i,0),p(i,2.68),p(i+1,2.68)],.085,seq[i%4]);
+    face([p(i,2.68),p(i,2.72),p(i+1,2.72),p(i+1,2.68)],.084,'#3c6645');
   }
   // Wall-side exercise pad and cones at the outer edge of the track.
   W.box('plain',715,track+.065,672.11,4.81,.16,.86,'#339048');
@@ -58,12 +62,13 @@ function canopy(W){
   for(let i=0;i<9;i++){
     const x=697.36+i*5.66;
     for(const z of [671.6,679.35]){
-      steel(x,.066-rise,z,.16,3.52+rise,.16);
+      // The market view resolves round posts on square green plinths.
+      W.cyl('metal',x,track+.244,z,.113,3.402+rise,white,8);
       W.solid(x,z,.36,.36);
-      W.cyl('plain',x,track+.064,z,.254,.184,'#3b713d',12);
+      W.box('plain',x,track+.064,z,.48,.184,.48,'#3b713d');
       steel(x,3.06,z,.236,.26,.236);
       if(!i)continue;
-      for(let j=0;j<8;j++)steel(x-5.66+(j+.5)*5.66/8,3.387,z,
+      for(let j=0;j<8;j++)steel(x-5.66+(j+.5)*5.66/8,3.406,z,
         .825,.039,.045,0,(j%2?1:-1)*.536);
     }
     for(const h of [3.17,3.61])steel(x,h,675.5,.094,.075,8.31);
@@ -72,8 +77,13 @@ function canopy(W){
       W.box('plain',x+(j+.5)*.805,track+.26,671.6,.022,2.911+rise,.022,'#a18c66');
     }
   }
-  for(const z of [671.6,679.35])steel(720,3.17,z,46,.088,.1);
-  for(let i=0;i<13;i++)steel(720,3.68,671.41+i*.68,46,.071,.073);
+  // Both longitudinal chords meet the webs in the plane of the posts.
+  // The eleven intermediate purlins still rest on the transverse trusses.
+  for(const z of [671.6,679.35]){
+    steel(720,3.17,z,46,.088,.1);
+    steel(720,3.61,z,46,.075,.1);
+  }
+  for(let i=1;i<12;i++)steel(720,3.68,671.6+i*7.75/12,46,.071,.073);
 }
 
 function deck(W){
