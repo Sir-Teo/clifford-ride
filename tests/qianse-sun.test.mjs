@@ -68,7 +68,7 @@ test('the arches have deep returns and the art and stairs stay clear of the stre
   assert.ok(x>124.2&&y>30.6&&z===68.38&&a===-Math.PI/2&&w>2&&H>1);
   assert.equal(o.draw.name,'sun');
   assert.equal(signs.at(-1).at(-1).draw.name,'family');
-  assert.ok(B.plain.nv>=3*20*12&&B.parkTiles.nv>150);
+  assert.ok(B.parkTiles.nv>150);
   for(const b of Object.values(B))assert.ok(b.P.every(Number.isFinite));
   const t=W.D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100})),before=t.map(o=>({...o}));
   sunPlants(t,W.ground);
@@ -78,4 +78,23 @@ test('the arches have deep returns and the art and stairs stay clear of the stre
     if(q.k<2&&Math.abs(q.z-z)<4.8)assert.ok(q.x<119||q.x>129.5);
     if(q.k<=2)assert.equal(sunFloor(q.x,q.z),undefined);
   }
+});
+
+test('the pointed crowns have mirrored colour bands and the triangular panels share a plane',()=>{
+  const {plain,white}=B;
+  const bands=[];
+  for(let i=0;i<plain.nv;i+=4){
+    const [x,y,z]=plain.P.subarray(3*i,3*i+3);
+    if(Math.abs(x-124.25)<.001&&y>31.48)bands.push([z,...plain.C.subarray(4*i,4*i+3)]);
+  }
+  assert.equal(bands.length,6);
+  for(let i=0;i<3;i++){
+    const [z,...left]=bands[i],[Z,...right]=bands[i+3];
+    assert.ok(Math.abs(z+Z+.48-2*68.38)<.001);
+    assert.deepEqual(left,right);
+  }
+  assert.equal(new Set(bands.slice(0,3).map(v=>v.slice(1).join())).size,3);
+  assert.equal(white.ni,2*4*2*3);
+  for(let i=0;i<white.nv;i++)assert.equal(white.P[i*3],white.P[0]);
+  assert.ok(plain.ni+white.ni<=280*3);
 });

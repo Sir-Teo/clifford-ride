@@ -35,17 +35,27 @@ function arch({buf,lin,box},v,r,H,rise,pointed){
     box('plain',front+.23,h,u,.56,H,rim,pointed?cream:sky);
     box('plain',front+.203,h+.002,u,.079,.076,.089,'#ae966e');
   }
-  for(let i=0;i<20;i++){
-    const p=j=>{
-      const t=(j-10)/10;
-      const y=H+rise*Math.sqrt((1-Math.abs(t))*(pointed?1+.22*Math.abs(t):1+Math.abs(t)));
-      return [at(r*t,y),at(r*t,y,D),at((r+rim)*t,y+rim),at((r+rim)*t,Y-h)];
-    };
-    const [a,b,c,d]=p(i),[A,B1,C,D1]=p(i+1);
+  // Space the returns by angle so the curve meets the uprights smoothly.
+  const p=j=>{
+    const t=Math.sin((j-7)*Math.PI/14);
+    const y=H+rise*Math.sqrt((1-Math.abs(t))*(pointed?1+.22*Math.abs(t):1+Math.abs(t)));
+    return [at(r*t,y),at(r*t,y,D),at((r+rim)*t,y+rim),at((r+rim)*t,Y-h)];
+  };
+  let prev=p(0);
+  for(let i=1;i<=14;i++){
+    const [a,b,c,d]=prev;
+    prev=p(i);
+    const [A,B1,C,D1]=prev;
     const n=[0,a[2]-A[2],A[1]-a[1]],l=Math.hypot(...n);
     edge(a,A,B1,b,n.map(f=>f/l),cream);
     edge(a,A,C,c,[-1,0,0],pointed?cream:sky);
     edge(c,C,D1,d,[-1,0,0],color);
+  }
+  // The strip over the right point is visible between the palms.
+  // Repeat its colour order from the centre out on the obscured left.
+  if(pointed)for(const [i,tint] of [yellow,red,'#287f68'].entries()){
+    const s=Math.sign(v-Z),a=s*(i-1)*.48-.24,b=a+.48;
+    edge(at(a,3.61,x-.01),at(b,3.61,x-.01),at(b,3.73,x-.01),at(a,3.73,x-.01),[-1,0,0],tint);
   }
   box('plain',front+.3,Y-.018,v,.615,.085,2*r+.19,pointed?teal:sky);
 }
@@ -65,7 +75,7 @@ function sun(g,w,h){
 
 // Only isolated letters and figures can be read behind the palms.
 function tiles(cells){
-  const colors=[sky,'#287f68',yellow,red];
+  const colors=[sky,'#287f68',yellow,red,cream];
   return (g,w,h)=>{
     g.scale(w/200,h/400);
     g.font='bold 78px sans-serif';g.textAlign='center';g.textBaseline='middle';
@@ -89,18 +99,18 @@ function alphabet(W){
     const b=W.buf('white',front,v);
     for(let i=0;i<4;i++){
       const p=b.nv;
-      for(const [z,y] of [[-.283,0],[.283,0],[.283,.486],[-.283,.486]])
+      for(const [z,y] of [[-.283,0],[.283,0],[-.283,.486]])
         b.v(front-.046,h+.282+i*.486+y,v+s*z,-1,0,0,0,0,...W.lin(yellow));
       const q=b.nv;
       for(const [z,y] of [[-.283,.486],[.283,0],[.283,.486]])
-        b.v(front-.051,h+.282+i*.486+y,v+s*z,-1,0,0,0,0,...W.lin(red));
-      if(s>0)b.tri(p,p+1,p+2,p,p+2,p+3,q,q+1,q+2);
-      else b.tri(p,p+2,p+1,p,p+3,p+2,q,q+2,q+1);
+        b.v(front-.046,h+.282+i*.486+y,v+s*z,-1,0,0,0,0,...W.lin(red));
+      if(s>0)b.tri(p,p+1,p+2,q,q+1,q+2);
+      else b.tri(p,p+2,p+1,q,q+2,q+1);
     }
     const cells=s<0?[['',1,cream],['',0,cream],['',2,red],['2',0,yellow],
       ['',1,cream],['A',0,cream],['',2,red],['4',3,yellow]]:
       [['',0,cream],['6',1,cream],['7',0,yellow],['E',2,red],
-        ['V',0,cream],['8',1,yellow],['',3,yellow],['0',2,teal]];
+        ['V',0,cream],['8',1,yellow],['',3,yellow],['0',4,'#287f68']];
     const z=Z+s*3.383;
     box('plain',front+.412,h,z,.65,3.15,1.565,cream);
     sign('',front+.076,h+1.572,z,-Math.PI/2,1.561,3.133,{bg:cream,draw:tiles(cells),glow:.02,pixelsPerMetre:80});

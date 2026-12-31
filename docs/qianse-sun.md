@@ -17,3 +17,11 @@ The 3 May 2017 Baidu sequence gives three distinct views of the same artwork.
 The model uses estimated footprint and colour, with the stair centre at z68.38 and the front face at x124.26. The nearby photographs place the centre between x123 and 126 when projected from camera height 2.32 m. Palm fronds obscure the tops and outer cells. Unreadable cells retain colour without new labels. The recessed backs, rail dimensions, rear construction, spacing of trees and seven plus three risers are approximations. The artwork is drawn locally. No panorama or tile downloads are required to play.
 
 The bike can approach from either end of the street and climb the 2.46 m wide stair to the landing. The wheel surface uses the same ten rises of 16.7 cm as the rendered treads. The [focused checks](../tests/qianse-sun.test.mjs) cover landing and tread heights, clearance along the three riding lines, the two adjoining zebras, tree coverage and the separate older terrace. Chromium checks covered both directions at offsets −0.69, 0 and +0.69 m in both modes, 12 stair passes and 72 adjoining street passes without a retry.
+
+## Painted trim above the stair
+
+The [north approach](https://mapsv0.bdimg.com/?qt=pdata&pos=3_1&z=5&sid=09004800011705030936502329B&from=PC) shows a short band of colour over the right point and a green zero on a pale square below the eight. The [next view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030936487619B&from=PC) places the band just above the cream border. The three colours and band height are estimates. The left crown repeats the right one in reverse because palm leaves hide it.
+
+The curves now use shorter horizontal intervals near the uprights. The red and yellow triangles meet at one diagonal on each panel. This saves 104 triangles and 200 vertices across the screen, including the new bands. The compact upper landing view went from 641,183 to 641,079 triangles in 298 calls. The standalone module grew by 189 bytes gzip. The sign atlas, stair heights and collision boundaries are unchanged.
+
+Both desktop Chromium and touch WebKit climbed the two flights and returned 15.96 m in total per browser, with a maximum step of 16.7 cm and no WebGL errors.
