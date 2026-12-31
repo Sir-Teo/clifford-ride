@@ -99,6 +99,8 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
   let digits=0,boards=0,numerals=0,arrow=0;
   const [sx,sz]=drive.point(29.7,4.42);
   const heads=[0,0,0],sashes=[],returns=[];
+  const discs=[[698.91,742.02,-1.463],[646.038,730.362,2.08],[...upper.point(140.168,-3.438),.528]];
+  const faces=new Map(discs.map(p=>[p,0]));
   const walls=[],solids=[];
   const part=(m,x,y,z)=>{assert.ok(Number.isFinite(y));inside(x,z)};
   const site={...W,walls,sign(...a){part(...a);boards++},cyl:part,ball:part,V:(...p)=>p,beam(){},
@@ -115,6 +117,15 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
       for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])
         inside(x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a));
     },buf:m=>({quad(a,b,c,d,n,uv,col){
+      // The two mirrors and the school-side disc used to intersect
+      // their 49 mm poles. Include the edge and rear casing in the check.
+      if([.391,.493,.209,.608,.336].includes(col[0]))for(const pole of discs){
+        const [x,z,yaw]=pole;
+        if(Math.hypot(a[0]-x,a[2]-z)>.5)continue;
+        for(const [u,,v] of [a,b,c,d])
+          assert.ok((u-x)*Math.sin(yaw)+(v-z)*Math.cos(yaw)>.049);
+        faces.set(pole,faces.get(pole)+1);
+      }
       if(m==='plain'&&col[0]===.749&&col[1]===.733){
         const q=drive.station(a[0],a[2],-2,2);
         if(q&&Math.abs(q[1])>.5){
@@ -146,6 +157,7 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
       assert.ok(n.reduce((sum,x,i)=>sum+x*norm[i],0)>0,m+' '+a.join());
     }})};
   const items=yihuLink(site,compact);
+  assert.deepEqual([...faces.values()],[57,57,46]); // 24 sides, 11 quads per filled face.
   for(const count of heads)assert.ok(count>=1&&count<=3);
   // The west pane overlaps the fixed glass, exposing the north end.
   assert.equal(sashes.length,2);

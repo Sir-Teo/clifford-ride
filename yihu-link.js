@@ -148,18 +148,30 @@ function roadKit(W,items,compact){
     cyl('metal',x,y+.046,z,.049,h,c,9);
     solid(x,z,.132,.132);return y;
   }
-  function disc(x,z,y,a,r,colour,base){
+  // Keep the casing just ahead of the 49 mm radius pole. The old
+  // centred discs let the post show through both mirrors and the sign.
+  function disc(x,z,y,a,r,colour,back,inset,paint){
     const batch=W.buf('plain',x,z),c=Math.cos(a),s=Math.sin(a);
-    for(let j=0;j<24;j++){
-      const p=(k,d)=>[x+c*d*Math.cos(k*Math.PI/12),y+d*Math.sin(k*Math.PI/12),z-s*d*Math.cos(k*Math.PI/12)];
-      batch.quad(p(j,.002),p(j,r),p(j+1,r),p(j+1,.002),[s,0,c],uv,colour);
+    const ring=(d,R)=>Array.from({length:24},(_,i)=>{
+      const u=R*Math.cos(i*Math.PI/12);
+      return [x+c*u+s*d,y+R*Math.sin(i*Math.PI/12),z-s*u+c*d];
+    });
+    // A solid 24-sided face takes eleven quads, with no hole at the hub.
+    function face(p,k,col){
+      for(let i=1;i<22;i+=2)batch.quad(p[0],p[i],p[i+1],p[i+2],[k*s,0,k*c],uv,col);
     }
-    if(base)disc(x+.012*s,z+.012*c,y,a,r-.047,[.209,.267,.246]);
+    const front=ring(.086,r),rear=ring(.05,r);
+    face(front,1,colour);
+    for(let i=0;i<24;i++){
+      const j=(i+1)%24,t=(i+.5)*Math.PI/12;
+      batch.quad(front[i],rear[i],rear[j],front[j],[c*Math.cos(t),Math.sin(t),-s*Math.cos(t)],uv,back);
+    }
+    face(rear.reverse(),-1,back);
+    if(inset)face(ring(.102,inset),1,paint);
   }
   for(const [x,z,a] of [[698.91,742.02,-1.463],[646.038,730.362,2.08]]){
     const y=pole(x,z,2.228,'#3e7f73');
-    disc(x,z,y+2.082,a,.428,[.391,.031,.019],true);
-    disc(x-.038*Math.sin(a),z-.038*Math.cos(a),y+2.082,a+Math.PI,.428,[.493,.174,.151]);
+    disc(x,z,y+2.082,a,.428,[.391,.031,.019],[.493,.174,.151],.381,[.209,.267,.246]);
   }
   // The 2017 eastbound view puts a red 20 above a blue arrow. The
   // reverse view shows two dark discs just beyond the last parked car.
@@ -168,11 +180,9 @@ function roadKit(W,items,compact){
     const c=Math.cos(a),s=Math.sin(a),n=[s,0,c],b=W.buf('plain',x,z);
     const p=(u,h,d=.119)=>[x+c*u+s*d,y+h,z-s*u+c*d];
     const ink=[.016,.018,.022],white=[.92,.91,.89];
-    for(const h of [2.068,2.803]){
-      disc(x+.063*s,z+.063*c,y+h,a+Math.PI,.345,[.117,.169,.163]);
-      disc(x+.086*s,z+.086*c,y+h,a,.345,h<2.5?[.014,.084,.391]:[.515,.022,.018]);
-    }
-    disc(x+.102*s,z+.102*c,y+2.803,a,.293,white);
+    const back=[.117,.169,.163];
+    disc(x,z,y+2.068,a,.345,[.014,.084,.391],back);
+    disc(x,z,y+2.803,a,.345,[.515,.022,.018],back,.293,white);
     for(const [i,num] of [2,0].entries())
       digit(b,num,(u,v)=>p((i-.5)*.182+u*.212,2.803+v*.315),ink,n);
     b.quad(p(-.03,1.872),p(.03,1.872),p(.03,2.207),p(-.03,2.207),n,uv,white);
@@ -185,9 +195,8 @@ function roadKit(W,items,compact){
   box('metal',x-.525,y+3.103,z,1.146,.071,.062,dark,.434);
   sign('',x-.539,y+2.56,z+.296,.434,1.079,1.079,{draw:schoolSign,pixelsPerMetre:compact?93:148,glow:.04});
   const [X,Z]=upper.point(140.168,-3.438),Y=pole(X,Z,2.22);
-  disc(X,Z,Y+2.335,.528,.372,[.608,.028,.017]);
-  disc(X-.024,Z-.042,Y+2.335,.528+Math.PI,.368,[.336,.349,.344]);
-  box('plain',X+.015,Y+2.275,Z+.028,.558,.118,.026,'#f2eddf',.528);
+  disc(X,Z,Y+2.335,.528,.372,[.608,.028,.017],[.336,.349,.344]);
+  box('plain',X+.053,Y+2.275,Z+.091,.558,.118,.026,'#f2eddf',.528);
   const posts=(frame,stations,d,rope=true)=>{
     let prev;
     for(const s of stations){
