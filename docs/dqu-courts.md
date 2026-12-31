@@ -45,3 +45,9 @@ The 2 May 2017 Baidu view shows a [covered bicycle](https://mapsv0.bdimg.com/?qt
 The [step and pipework tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021706357559B&from=PC) from 2 May 2017 shows two horizontal pipes with green fittings and a white loop beside the tiled post. The [adjacent tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800121705021706357559B&from=PC) shows the planting continuing behind the blue two-wheeler. The model interprets the fittings as meters. Their dimensions, the hose shape, the 69 cm break in the hedge and the match to footprint 1399 are estimates.
 
 [Look south from 十八街](../index.html#survey/885/39/184/-7/75/1.58). The fittings reuse the existing metal batch. Arched entries now use the same flat centre strip as the southern grilles, keeping all D区 entrances within the existing triangle budget. From (885.9, 36), a walk straight to the door at z 43.7 and back covered 15.4 m on both profiles. The largest step was 10.71 cm.
+
+## Finding the green signs
+
+Search for **D区第十七街**, **D区第十八街** or **D区第十九街**. The 3D start faces the corresponding plate. These positions and headings are chosen for visibility. The lamp in front of the first sign moved 2.4 m south along the same verge to clear the lettering. [Nineteenth](dqu-evidence.md) is a local plate name. The road retains 绿怡南路 in the map and directions.
+
+C区 and D区 have distinct search results on Twentieth and Twenty-first. In [E区 and 翠湖居](equ-evidence.md) the two stretches of 翠湖二十五路 are labelled east and west in search. Road names stay unchanged when looking up the alternative 街 spelling.

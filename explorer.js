@@ -141,7 +141,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
     const free=!selected||selected.type==='building'&&!selected.key;
     campus=places.school&&free&&view.s>=1.3&&mapRecovery!=='no-webgl'?
       campusMapStart(view.x,view.z):null;
-    start=campus||groundStart(selected?.start)||rideStart(selected?.start)||streetStart();
+    start=campus||selected?.look||groundStart(selected?.start)||rideStart(selected?.start)||streetStart();
     $('rideHere').disabled=!start;
     describe();save();draw();
   }

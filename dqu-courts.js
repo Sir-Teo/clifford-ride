@@ -45,6 +45,8 @@ export function dquCourts(D){
   const cars=[],parallel=[];
   const items=D.items.map(row=>{
     const [x,z,k,a]=row,p=stall.get(x);
+    // Keep the Fulin Road lamp on its verge, clear of the 17th Street plate.
+    if(k===3&&x===8625&&z===-8)return [x,16,k,a];
     if(k===0&&z>=-83&&z<=-81&&north.has(x))return [north.get(x),-84,k,a];
     if(k===0&&z>=400&&z<=402&&south.has(x))return [south.get(x),403,k,a];
     // Clear the existing hump and the photographed gate of 1340.

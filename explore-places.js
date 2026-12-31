@@ -55,6 +55,11 @@ function icon(n,type){
   if(/缤纷世界|市场/.test(n))return 'market';
   return type;
 }
+// Older addresses use 街 for the numbered roads in 翠湖居.
+function cuihuAliases(n){
+  const row=n.slice(2,-1);
+  return '翠湖居'+row+'路 翠湖居'+row+'街 翠湖'+row+'街';
+}
 export function catalogue({D,roads,mapRoads=roads,box},pins){
   const all=[],seen=new Set(),addresses=new Map();
   function add(p){
@@ -103,9 +108,11 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
   function addStreet([zh,r]){
     if(!r)return;
     const [x,z]=at(r,r.len/2);
-    const east=qingyi.has(zh);
+    const east=qingyi.has(zh)||r.i===677&&zh==='翠湖二十五路';
+    const alias=qingyi.has(zh)?'青怡居'+zh.slice(2):zh.startsWith('翠湖')&&zh.endsWith('路')
+      ?cuihuAliases(zh)+(r.i===677?' 翠湖二十五路东 Cuihu 25 East':''):undefined;
     add({zh:zh+(east?'（东）':''),en:streetName(zh)+(east?' · East':''),x,z,type:'street',r,
-      alias:east?'青怡居'+zh.slice(2):undefined});
+      alias});
   }
   const entries=[...street];
   entries.slice(0,original).forEach(addStreet);
@@ -242,6 +249,26 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
     const [x,z]=at(r,(r.villa==='C区'?r.L[1]:r.len)/2);
     add({zh:r.villa+' · '+r.title[0],en:districtName(r.villa)+' · '+r.title[1],
       alias:r.villa+'花园步道 '+districtName(r.villa)+' Garden walk',x,z,type:'street',r});
+  }
+  // Disconnected stretches with the same imported name. Retain the
+  // existing primary matches and append the other street entrances.
+  for(const [id,zh,zone] of [[684,'福华二十街','C区'],[706,'福华二十一街','D区'],[651,'翠湖二十五路','西']]){
+    const r=roads[id];
+    if(r?.n!==zh||r===street.get(zh))continue;
+    const [x,z]=at(r,r.len/2),en=streetName(zh),west=zone==='西';
+    add({zh:zh+'（'+zone+'）',en:en+' · '+(west?'West':districtName(zone)),x,z,type:'street',r,
+      alias:west?cuihuAliases(zh)+' 翠湖二十五路西 Cuihu 25 West':zone+zh+' '+districtName(zone)+' '+en});
+  }
+  // The green D plates use local numbers. Nineteenth stands beside
+  // 绿怡南路, whose imported name stays on the map and in directions.
+  if(roads[4]?.n==='绿怡南路'&&roads[258]?.n==='福华十七街'&&roads[709]?.n==='福华十八街'){
+    for(const [number,word,x,z,h] of [
+      ['十七','Seventeenth',858,-1.8,1.75],['十八','Eighteenth',858,38.1,1.96],['十九','Nineteenth',880.43,85,Math.PI]
+    ]){
+      const zh='第'+number+'街',en=digits(number)+'th Street';
+      add({zh:'D区 · '+zh+'路牌',en:'Zone D · '+en+' sign',x,z,type:'view',look:{x,z,h},
+        alias:word+' Street D区'+number+'街 '+(number==='十九'?'绿怡南路':'')});
+    }
   }
   const rank=p=>p.type==='ground'?4:p.type==='room'?3:p.type==='view'?2:p.type==='photo'?1:0;
   const labels=all.filter(p=>p.pr!=null).sort((a,b)=>a.pr-b.pr);

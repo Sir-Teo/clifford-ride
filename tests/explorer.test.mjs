@@ -96,3 +96,20 @@ test('local street searches and highlights preserve the continuous villa roads',
   assert.equal(roads[261].n,'福华十一街');
   assert.equal(roads[261].p.length,4);
 });
+
+test('Cuihu aliases and separate numbered streets preserve both entrances',()=>{
+  for(const [key,i] of [['翠湖居二十六街',678],['翠湖居二十六路',678],['翠湖25路东',677],
+    ['Cuihu 25th Road East',677],['Cuihu 25 West',651],['翠湖二十五路西',651],
+    ['C区福华二十街',684],['Zone D Fuhua 21st Street',706]]){
+    const p=places.search(key)[0];
+    assert.equal(p.r,roads[i],key);
+    assert.equal(ridePoint(roads,p.x,p.z,p.r).r,p.r);
+  }
+  assert.deepEqual(places.search('翠湖居二十五街').map(p=>p.r.i),[677,651]);
+  for(const [n,x,z] of [[17,863.69,-.71],[18,863.76,40.34],[19,880.43,94.97]]){
+    const p=places.search('D区第'+n+'街')[0];
+    assert.equal(places.search('Zone D '+n+'th Street')[0],p);
+    assert.ok(Math.abs(Math.atan2(x-p.x,p.z-z)-p.look.h)<.02);
+  }
+  assert.equal(roads[4].n,'绿怡南路');
+});
