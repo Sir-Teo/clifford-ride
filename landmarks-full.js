@@ -115,6 +115,7 @@ import {kangyiPool} from './kangyi-pool.js';
 import {_core,_setState,_setScene,_addStatic,compactSite,freezeStatic,makeDquDoors,makeGarden,inBld,roadGap,schoolGatehouses,canopyLamps,SHOPS,CROSS,PLANTS,GATES} from './landmarks-core.js';
 const {ground,buf,lin,rng,mats,night,walls,tops,inside}=W;
 const {put,at,box,cyl,pyr,ball,beam,solid,cv,tx,FONT,sign,face,fence,patch,speck,hedge,water,pool,pond,blob,hip,pavilion,gate,schoolGoal,hoop,schoolGarden,hospital,northernApproaches,metro,lake,streets,goldScreen,RB,WH,V,C,PI}=_core;
+let lakeItems=[];
 // pools, channel and ornaments of the garden zones: outlines from aerial pictures, looks from photographs
 function gardens(){
   if(!W.D.haiqing){
@@ -461,7 +462,8 @@ function fronts(){const car=new Set();for(const[X,Z,k]of W.D.items)if(k===4)car.
       else if(G>1.35){const k=.5+r()*.16;box('hedge',h[0],ground(h[0],h[1])-.12,h[1],l+.02,.7+r()*.08,.5,[k,k,k*.9],ry)}}}}
 // zebra crossings, manhole covers, benches and bins
 export function makeLandmarks(scene){
-  let lakeItems=[],westItems=[],estatesPlants=[],clubPlants=[],mingjiaTrees=[],yuxiuTrees=[],hilltopTrees=[],equGround=null,shoreGround=null,breezeTrees=[],huoliTrees=[],mingduTrees=[],banshanTrees=[],hupanPlants=[],kangyiPlants=[],haiqingPlants=[],yuePlants=[],shanPlants=[],hujingPlants=[],cquPlants=[],bquPlants=[],aquPlants=[],blocksDquPath=()=>false,blocksQingyiPath=()=>false;
+  lakeItems=[];
+  let westItems=[],estatesPlants=[],clubPlants=[],mingjiaTrees=[],yuxiuTrees=[],hilltopTrees=[],equGround=null,shoreGround=null,breezeTrees=[],huoliTrees=[],mingduTrees=[],banshanTrees=[],hupanPlants=[],kangyiPlants=[],haiqingPlants=[],yuePlants=[],shanPlants=[],hujingPlants=[],cquPlants=[],bquPlants=[],aquPlants=[],blocksDquPath=()=>false,blocksQingyiPath=()=>false;
   _setScene(scene);
   diewuEnds(compactSite(scene));
   qingyiLows(compactSite(scene));
