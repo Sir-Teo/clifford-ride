@@ -12,9 +12,15 @@ The two years share a representative model. The 11.2 m by 2.48 m parking footpri
 
 From the [aisle beside the front wheel](../index.html#survey/264.1/-272.6/125/2/63/1.54), look along the top of the yellow window surround. The low equipment housing has a darker lower edge in the [next street view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_7&z=5&sid=09004800011705030930467459B&from=PC). Compare 02:24.50, 02:25.00 and 02:25.50 in the flight above for its position on the roof. The depth of the recess and shading inside the wheel arches are inferred.
 
+## Divided side windows
+
+[Look across the aisle](../index.html#survey/264.1/-272.6/125/7/63/1.54) at the dark band between the yellow rails. The two 2017 street positions above show narrow upper panes and dark divisions through the trees. The graduation pan at 02:03.12 and 02:03.84 confirms the colour bands. The 2022 frames at 02:24.70, 02:25 and 02:25.20 establish the roof arrangement. Neither film nor the [Upper Elementary event notes](wechat-sources.md#division-and-event-searches) resolve the individual sliding panes. Their alternating spacing, muted blue tint and 5 mm recess at the joints are estimates.
+
+The lower pane now stops below the upper pane. A narrow gap between them exposes the dark frame, as does the gap between the two halves of a slider. Removing the extra layers saves 30 triangles per coach and 1,620 bytes in the shared mesh buffers. The source module grew by 38 gzip bytes. The mirror and wheel clearances are unchanged.
+
 ## Rendering cost
 
-[The model](../school-buses.js) shares its body, wheel and soft ground shadow between years. A complete bus uses 930 triangles, down from 2,768. At full detail the five bays require 4,650 triangles across three instanced draws, previously 13,840. The painted faces and shadow falloff use vertex colours. No image files or texture maps are needed. [The geometry checks](../tests/school-bus-body.test.mjs) cover wheel contact, bonnet depth, high mirrors, shared geometry and triangle cost.
+[The model](../school-buses.js) shares its body, wheel and soft ground shadow between years. A complete bus uses 900 triangles, down from 2,768. At full detail the five bays require 4,500 triangles across three instanced draws, previously 13,840. The painted faces and shadow falloff use vertex colours. No image files or texture maps are needed. [The geometry checks](../tests/school-bus-body.test.mjs) cover wheel contact, bonnet depth, high mirrors, window joints, shared geometry and triangle cost.
 
 Adding the recessed seam costs 16 triangles per bus. A single shaded strip at each wheel opening saves 64. Together these changes reduce the five detailed bodies by 240 triangles and the shared geometry buffers by 2,592 bytes. Wheel contact and walking clearance stay the same.
 

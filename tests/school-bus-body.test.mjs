@@ -61,7 +61,27 @@ test('the equipment cover sits above a recessed seam and all four arches meet th
   }
 });
 
-test('2019 and 2022 share three texture-free batches under 940 triangles per bus',()=>{
+test('the side transoms and sliding vents expose the recessed frame on both sides',()=>{
+  const [shell]=loadBus(schoolBusYard);
+  const p=shell.geometry.attributes.position;
+  for(const s of [-1,1]){
+    const depth=(y,z)=>{
+      let outer=0;
+      for(let i=0;i<p.count;i+=4){
+        const x=s*p.getX(i);
+        if(x>outer&&p.getY(i)<y&&p.getY(i+2)>y&&p.getZ(i)<z&&p.getZ(i+2)>z)outer=x;
+      }
+      return outer;
+    };
+    // The second bay has a sliding vent, the third has one fixed pane.
+    const frame=depth(2.41,-2.17),glass=depth(2.2,-2.17);
+    assert.ok(frame>1.21&&frame<glass);
+    assert.equal(depth(2.5,-2.17),frame);
+    for(const z of [-2.22,-2.12,-1.006])assert.equal(depth(2.5,z),glass);
+  }
+});
+
+test('2019 and 2022 share three texture-free batches within 900 triangles per bus',()=>{
   const yard=loadBus(schoolBusYard),single=loadBus(graduationBus);
   assert.deepEqual(yard.map(m=>m.count),[5,20,5]);
   assert.deepEqual(single.map(m=>m.count),[1,4,1]);
@@ -79,5 +99,5 @@ test('2019 and 2022 share three texture-free batches under 940 triangles per bus
       assert.ok(b.sub(a).cross(c.sub(a)).dot(normal)>1e-7,'outward, non-degenerate face');
     }
   }
-  assert.ok(triangles<940);
+  assert.ok(triangles<=900);
 });

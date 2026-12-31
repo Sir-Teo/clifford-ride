@@ -130,15 +130,15 @@ function schoolBus(){
   for(const s of [-1,1]){
     const side=plane((z,y,t)=>[s*(1.21+t),y,z],s>0);
     const end=s>0?back:plane((x,y,t)=>[x,y,-4.18-t],true);
-    // Continuous upper glazing with alternating sliding vents.
+    // The street panorama shows dark divided glazing below the yellow
+    // roof. Leave the recessed frame visible between panes and sliders.
     side(-3.995,1.64,5.38,2.761,ink,.006);
     for(let j=0;j<8;j++){
       if(j===0&&s>0)continue;
       const a=-3.935+j*1.164;
-      side(a,1.697,a+1.107,2.706,glass,.011,tint);
-      side(a,2.43,a+1.107,2.706,sky,.016,tint);
-      side(a,2.39,a+1.107,2.43,ink,.019);
-      if(j%2)side(a+.58,2.42,a+.616,2.706,ink,.02);
+      side(a,1.697,a+1.107,2.39,glass,.011,tint);
+      side(a,2.43,a+(j%2?.58:1.107),2.706,0x455e69,.011,tint);
+      if(j%2)side(a+.616,2.43,a+1.107,2.706,glass,.011,tint);
     }
     const start=s>0?-2.72:-4;
     side(start,1.345,5.38,1.466,rubber,.008);
