@@ -123,17 +123,31 @@ function alphabet(W){
   solid(front+.49,Z,1.15,8.38);
 }
 
-function stairs({box,solid,beam,V}){
+function stairs({box,solid,beam,V,buf}){
+  // A continuous tiled profile from shoulder to shoulder. Keep the
+  // narrow tread edging flush with the same surface used by sunFloor.
+  const shoulder=half+.112,wall=.217,span=shoulder-wall/2;
+  const tile=buf('pave',front,Z);
+  const strip=(x,y,X,Y,c)=>{
+    const a=Z-span,b=Z+span,u=(x+y)/3,v=(X+Y)/3;
+    tile.quad([x,y,a],[x,y,b],[X,Y,b],[X,Y,a],x===X?[-1,0,0]:[0,1,0],
+      [[a/3,u],[b/3,u],[b/3,v],[a/3,v]],c);
+  };
+  let last=25.69;
   for(const {x,w,y,riser} of steps){
-    box('pave',x+w/2,25.69,Z,w,y-25.69,half*2,[1.17,1.04,.97]);
-    if(riser)box('plain',x+.035,y,Z,.063,.009,half*2,'#bea88c');
+    if(riser){
+      strip(x,last,x,y,[.93,.8,.72]);
+      strip(x,y,x+.063,y,[1,.87,.72]);
+    }
+    strip(riser?x+.063:x,y,x+w,y,[1.17,1.04,.97]);
+    last=y;
   }
   // Shoulder walls and slim rails. Both landings stay clear.
   for(const s of [-1,1]){
-    const z=Z+s*(half+.112);
+    const z=Z+s*shoulder;
     for(const [a,b,H] of [[117.25,119.511,28.15],[119.511,front,28.34]]){
-      box('plain',(a+b)/2,25.68,z,b-a,H-25.68,.217,'#d3c7b2');
-      solid((a+b)/2,z,b-a,.217);
+      box('plain',(a+b)/2,25.68,z,b-a,H-25.68,wall,'#d3c7b2');
+      solid((a+b)/2,z,b-a,wall);
     }
     const rail=Z+s*(half-.083);
     for(const i of [0,3,6]){

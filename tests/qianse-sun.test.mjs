@@ -44,19 +44,32 @@ test('the stepped play terrace stays within the gardens, clear of the road and b
 });
 
 test('the 7 + 3 treads and landings match the ride heights and have a clear centre',()=>{
-  const slabs=boxes.filter(([m,x])=>m==='pave'&&x<124.26);
-  assert.equal(slabs.length,12);
-  let last=26.217;
-  for(const [i,[,x,y,z,w,H]] of slabs.entries()){
-    const expected=last+([7,11].includes(i)?0:.167);
-    assert.ok(Math.abs(y+H-expected)<1e-6);
-    for(const side of [-.69,0,.69])for(const dx of [-w*.49,0,w*.49]){
-      assert.ok(Math.abs(sunFloor(x+dx,z+side)-expected)<1e-6);
-      if(x+dx<123.69)assert.ok(walls.every(([a,b,c,d])=>seg(x+dx,z+side,[a,b],[c,d])[0]>.45));
+  const {P,N,ni,nv}=B.pave;
+  const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-5,`${a} != ${b}`);
+  assert.equal(ni,64*3);
+  let X=117.25,Y=25.69,risers=0,nosings=0,treads=0;
+  for(let i=0;i<nv;i+=4){
+    const [x,y,z]=P.subarray(i*3,i*3+3);
+    near(x,X);near(y,Y);near(z,68.38-1.2335);
+    X=P[i*3+6];Y=P[i*3+7];
+    near(P[i*3+8],68.38+1.2335);
+    if(x===X){
+      assert.equal(N[i*4],-127);
+      near(Y,26.217+.167*++risers);
+      continue;
     }
-    last=expected;
+    assert.equal(N[i*4+1],127);
+    near(y,Y);
+    if(X-x<.1){near(X-x,.063);nosings++}
+    else treads++;
+    for(const side of [-.69,0,.69])for(const k of [.01,.5,.99]){
+      const u=x+(X-x)*k,v=68.38+side;
+      near(sunFloor(u,v),y);
+      if(u<123.69)assert.ok(walls.every(([a,b,c,d])=>seg(u,v,[a,b],[c,d])[0]>.45));
+    }
   }
-  assert.ok(Math.abs(last-27.887)<1e-6);
+  assert.deepEqual([risers,nosings,treads],[10,10,12]);
+  near(X,124.26);near(Y,27.887);
   assert.equal(sunFloor(124.3,68.38),undefined);
   assert.equal(sunFloor(119,70.15),undefined);
   assert.equal(sunFloor(117.24,68.38),undefined);

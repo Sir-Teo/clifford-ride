@@ -25,3 +25,9 @@ The [north approach](https://mapsv0.bdimg.com/?qt=pdata&pos=3_1&z=5&sid=09004800
 The curves now use shorter horizontal intervals near the uprights. The red and yellow triangles meet at one diagonal on each panel. This saves 104 triangles and 200 vertices across the screen, including the new bands. The compact upper landing view went from 641,183 to 641,079 triangles in 298 calls. The standalone module grew by 189 bytes gzip. The sign atlas, stair heights and collision boundaries are unchanged.
 
 Both desktop Chromium and touch WebKit climbed the two flights and returned 15.96 m in total per browser, with a maximum step of 16.7 cm and no WebGL errors.
+
+## Tile joints at the Sun steps
+
+[Below the artwork](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800011705030936487619B&from=PC), look between the two rails. The warm risers show upright joints under pale edges. The [tile immediately above](https://mapsv0.bdimg.com/?qt=pdata&pos=3_0&z=5&sid=09004800011705030936487619B&from=PC) and [approach from the north](https://mapsv0.bdimg.com/?qt=pdata&pos=3_1&z=5&sid=09004800011705030936502329B&from=PC) confirm the pointed arch and right-hand alphabet panel. People and parked vehicles obscure much of the lower flight. Joint spacing, tint and the 63 mm nosing width are estimates.
+
+The tile courses now line up across both flights and landings, meeting the shoulder walls on both sides. The nosings lie flush with the walking surface. Drawing only the exposed stair profile takes 64 triangles in place of 264. At the [foot of the steps](../index.html#survey/115.5/68.31/90/7/70/2.32) both profiles saved 200 triangles with unchanged draw calls. The module grew by 118 bytes minified and gzipped. The [310 m return walk](../tests/garden-qianse-walk.cjs) reached the top landing in desktop Chromium and mobile WebKit with a maximum step of 16.7 cm.
