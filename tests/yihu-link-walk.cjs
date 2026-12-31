@@ -28,7 +28,9 @@ async function check(page,quality){
     const {garagePoint}=await import('./yihu-garage-plan.js');
     const {drive}=await import('./yihu-link-plan.js');
     const sign=drive.point(29.7,4.42);
-    go(641,737);inspect(...sign);
+    go(641,737);go(...drive.point(9,0));go(...drive.point(9,3.6));
+    inspect(...drive.point(9.071,6.372));
+    go(...drive.point(9,0));go(641,737);inspect(...sign);
     go(...drive.point(30,0));go(...drive.point(37,0));inspect(...sign);
     go(...drive.point(30,0));go(641,737);
     go(...garagePoint(0,.25));go(...garagePoint(0,26.5));inspect(...garagePoint(0,28));
@@ -40,6 +42,6 @@ async function check(page,quality){
     delete r.photo;
   }
   console.log(quality,result);
-  assert.ok(result.distance>90&&result.step<.19);
+  assert.ok(result.distance>127&&result.step<.19);
 }
 require('./drive-fixture.cjs')('bike/641/737/1.57',[check]);

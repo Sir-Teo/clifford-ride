@@ -98,6 +98,7 @@ test('all eleven parked vehicles clear the through lane, gates and one another',
 for(const compact of [true,false])test('booth 56, mirrors, chains and planting leave the junction open, compact='+compact,()=>{
   let digits=0,boards=0,numerals=0,arrow=0;
   const [sx,sz]=drive.point(29.7,4.42);
+  const [mx,mz]=drive.point(9.071,6.372),pages=[0,0],posts=[];
   const heads=[0,0,0],sashes=[],returns=[];
   const discs=[[698.91,742.02,-1.463],[646.038,730.362,2.08],[...upper.point(140.168,-3.438),.528]];
   const faces=new Map(discs.map(p=>[p,0]));
@@ -110,6 +111,7 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
         clear(x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a));
     },box:(m,x,y,z,w,h,d,c,a=0)=>{
       assert.ok(Number.isFinite(y)&&w>0&&h>0&&d>0);
+      if(m==='metal'&&Math.hypot(x-mx,z-mz)<2&&h>2)posts.push([x,z]);
       if(m==='metal'&&Math.abs(x-kiosk[0])<.8&&Math.abs(z-kiosk[1])<.8&&h>1){
         if(x<kiosk[0]-.7)sashes.push([x,z,d]);
         if(z<kiosk[1]-.66)returns.push([z,d]);
@@ -117,6 +119,15 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
       for(const u of [-w/2,w/2])for(const v of [-d/2,d/2])
         inside(x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a));
     },buf:m=>({quad(a,b,c,d,n,uv,col){
+      // Two distinct display windows with flat print within the collision depth.
+      if(m==='metal'&&Math.hypot(a[0]-mx,a[2]-mz)<2){
+        const side=(a[0]-mx)*n[2]-(a[2]-mz)*n[0]>0?1:0;
+        pages[side]++;
+        for(const [x,,z] of [a,b,c,d]){
+          const u=((x-mx)*n[2]-(z-mz)*n[0])*(side?1:-1),depth=(x-mx)*n[0]+(z-mz)*n[2];
+          assert.ok(u>.341&&u<1.641&&depth>.0555&&depth<.09);
+        }
+      }
       // The two mirrors and the school-side disc used to intersect
       // their 49 mm poles. Include the edge and rear casing in the check.
       if([.391,.493,.209,.608,.336].includes(col[0]))for(const pole of discs){
@@ -165,6 +176,8 @@ for(const compact of [true,false])test('booth 56, mirrors, chains and planting l
   assert.ok(b<a&&Z-Wd/2>kiosk[1]-.25&&Z+Wd/2>z-w/2);
   assert.equal(returns.length,1);
   assert.ok(returns[0][0]-returns[0][1]/2<kiosk[1]-.743);
+  assert.equal(posts.length,4);
+  assert.deepEqual(pages,[35,22]);
   assert.equal(numerals,17);
   assert.equal(arrow,3);
   assert.ok(solids.some(([x,z])=>x===sx&&z===sz));

@@ -257,20 +257,34 @@ export function yihuLink(W,compact){
 
 // The two green notice cases at the lake end share a white hood. Their
 // sheets are visible at street level but the fine print is unreadable.
-function notices({ground,box,solid}){
+function notices({ground,box,solid,buf,lin}){
   const [x,z]=drive.point(9.071,6.372),y=ground(x,z),yaw=-.583;
   const part=(u,h,d,w,H,D,c)=>box('metal',x+u*Math.cos(yaw)+d*Math.sin(yaw),y+h,
     z-u*Math.sin(yaw)+d*Math.cos(yaw),w,H,D,c,yaw);
-  for(const u of [-1.752,0,1.752])part(u,-.16,0,.096,2.466,.109,'#263c32');
-  for(const s of [-1,1]){
-    const u=s*.875;
-    part(u,.74,0,1.77,1.376,.111,'#175b50');
-    part(u,.857,.064,1.591,1.116,.039,'#aaced6');
-    for(const a of [-.53,-.114,.421]){
-      part(u+a,1.042,.092,.381,.73,.028,'#f4f4ef');
-      part(u+a,1.642,.111,.345,.065,.024,s*a>0?'#458394':'#ac5752');
-      for(let i=0;i<5;i++)part(u+a,1.129+i*.106,.111,.288,.029,.019,'#7c8582');
-    }
+  const B=buf('metal',x,z),S=Math.sin(yaw),C=Math.cos(yaw);
+  // Paper and printed panels lie on the case face, in three thin layers.
+  function sheet(u,h,w,H,c,d=.064){
+    const p=(v,k)=>[x+v*C+d*S,y+k,z-v*S+d*C],a=u-w/2,b=u+w/2;
+    B.quad(p(a,h),p(b,h),p(b,h+H),p(a,h+H),[S,0,C],uv,lin(c));
+  }
+  for(const u of [-.991,.991]){
+    for(const a of [-.758,.758])part(u+a,-.16,0,.096,2.466,.109,'#263c32');
+    part(u,.74,0,1.444,1.376,.111,'#398490');
+    sheet(u,.821,1.298,1.096,u<0?'#8cbea9':'#876d56');
+  }
+  for(let i=0;i<5;i++){
+    const u=-1.508+i*.257;
+    const h=i===2?1.126:i===1?1.214:1.27;
+    sheet(u,h,.25,1.908-h,i?'#dce6ee':'#e3b7ad',.069);
+    for(let j=0;j<5;j++)sheet(u,1.823-j*.073,j===4?.117:.187,.014,'#919996',.074);
+    if(i!==1)sheet(u,.84,.225,i===2?.27:.396,'#e6eded',.069);
+  }
+  sheet(.733,.83,.774,1.071,cream,.069);
+  for(const u of [1.3,1.536])sheet(u,1.51,u<1.4?.263:.15,.324,'#dce6dc',.069);
+  for(let i=0;i<9;i++){
+    const u=.497+i%3*.236,h=.986+Math.floor(i/3)*.311;
+    sheet(u,h,.207,.166,['#7f948a','#c7876a','#b5ad61','#a3afc2'][i%4],.074);
+    sheet(u,h-.047,.179,.018,'#92928a',.074);
   }
   part(0,2.21,0,3.97,.136,.899,cream);solid(x,z,3.55,.18,yaw);
 }
