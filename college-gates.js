@@ -177,29 +177,51 @@ function sixteen(W){
   for(let i=0;i<4;i++)
     box('metal',231.494,pole+3.491+.035*i,-402.212,.013,.014,.139,'#828073');
   // Inbound arm up, outward arm lowered towards the southern traffic cone.
-  const u=232.42,Z=-398.02,H=ground(u,Z)+.13;
+  const u=232.26,Z=-398.02,H=ground(u,Z)+.13;
   box('metal',u,H-.105,Z,.37,1.214,.402,yellow);
   box('metal',u,H+1.104,Z,.31,.07,.337,yellow);
   box('metal',u,H-.112,Z,.431,.078,.46,'#77673c');
+  // The south face has a small label. The taller checker faces north.
+  // Compare the reverse approaches in docs/booth-28.md.
   box('metal',u,H+.833,Z+.204,.249,.092,.013,ivory);
   for(let i=-1;i<=1;i++)box('metal',u+i*.069,H+.846,Z+.212,.043,.067,.007,red);
-  W.put('metal',new CylinderGeometry(.117,.117,.113,12),W.at(u-.206,H+.901,Z,pi/2,pi/2),ink);
-  solid(u,Z,.37,.402);
-  for(let i=0;i<10;i++){
-    const v=Z+i*.04;
-    box('metal',u-.259,H+.814+i*.399,v,.083,.402,.096,ivory,0,.1);
-    box('metal',u-.215,H+.92+i*.399,v,.011,.176,.083,red,0,.1);
+  box('metal',u,H+.609,Z-.204,.178,.422,.013,ivory);
+  for(const side of [-1,1])
+    box('metal',u+side*.044,H+.715+side*.105,Z-.212,.088,.21,.007,red);
+  W.put('metal',new CylinderGeometry(.117,.117,.113,12),W.at(u+.206,H+.901,Z,pi/2,pi/2),ink);
+  // Include the clamp, keeping the previous east limit of the footway.
+  solid(u+.08,Z,.53,.402);
+  // Single raised arm with the yellow clamp facing 学院路.
+  // Rotate about the hub so the bands stay on both faces of the rail.
+  const arm=(x,h,w,l,d,c)=>box('metal',u+x,H+.901+h*Math.cos(.1)-l/2,
+    Z+h*Math.sin(.1),w,l,d,c,0,.1);
+  arm(.259,1.91,.083,4,.102,ivory);
+  arm(.313,.055,.035,.32,.142,yellow);
+  for(const h of [-.066,.176])for(const side of [-1,1])
+    box('metal',u+.335,H+.89+h,Z+.1*h+side*.043,.016,.022,.022,'#72532b');
+  // Flat reflective tape shares the existing white trim with the parasol.
+  const tape=W.buf('white',u,Z),scarlet=W.lin(red);
+  function bands(x,y,z,w,h,d,angle){
+    const c=Math.cos(angle),s=Math.sin(angle);
+    for(const side of [-1,1]){
+      const p=(a,b)=>[x+side*w,y+a*c-b*s,z+a*s+b*c];
+      const r=side*d;
+      tape.quad(p(-h,r),p(-h,-r),p(h,-r),p(h,r),[side,0,0],uv,scarlet);
+    }
   }
-  const v=-391.29,g=ground(u,v);
-  cyl('metal',u,g-.063,v,.09,1.122,red,8);
-  box('metal',u,g+.96,v-1.25,.088,.102,2.68,ivory);
-  for(let i=0;i<6;i++)for(const k of [-1,1])
-    box('metal',u+k*.045,g+.976,v-.147-.445*i,.009,.073,.156,red);
-  const leg=ground(u,v-2.51);
-  box('metal',u,leg+.033,v-2.51,.127,.052,.131,ink);
-  cyl('metal',u,leg+.085,v-2.51,.028,g+.875-leg,red,7);
-  cyl('metal',u,leg+.085,v-2.51,.029,.46,ink,7);
-  solid(u,v-1.25,.155,2.68);
+  for(let i=0;i<10;i++){
+    const h=.34+i*.378;
+    bands(u+.259,H+.901+h*Math.cos(.1),Z+h*Math.sin(.1),.046,.081,.042,.1);
+  }
+  const post=232.42,v=-391.29,g=ground(post,v);
+  cyl('metal',post,g-.063,v,.09,1.122,red,8);
+  box('metal',post,g+.96,v-1.25,.088,.102,2.68,ivory);
+  for(let i=0;i<6;i++)bands(post,g+1.012,v-.147-.445*i,.049,.0365,.078,0);
+  const leg=ground(post,v-2.51);
+  box('metal',post,leg+.033,v-2.51,.127,.052,.131,ink);
+  cyl('metal',post,leg+.085,v-2.51,.028,g+.875-leg,red,7);
+  cyl('metal',post,leg+.085,v-2.51,.029,.46,ink,7);
+  solid(post,v-1.25,.155,2.68);
   diagonalCone(W,232.88,-393.74,'#172844',.124);
   discs(W,217.96,-399.06);
 }

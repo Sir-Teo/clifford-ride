@@ -65,7 +65,7 @@ test('both painted tables have wheel contact and both zebra ends keep their rais
 
 function model(compact=false){
   const labels=[],posts=[],fences=[],positions=[],grid=[],windows=[];
-  const night=[],lenses=[],rafters=[];
+  const night=[],lenses=[],rafters=[],bands=[];
   const part=(mat,...p)=>positions.push(p);
   const site={roads,ground,lin:W.lin,compact,night,cyl:part,ball:part,
     mats:{clubMesh:{},white:new T.MeshStandardMaterial()},
@@ -79,14 +79,36 @@ function model(compact=false){
       if(mat==='gateOpal')lenses.push(p);
     },at:(...p)=>p,
     fence:p=>fences.push(p),sign:(...p)=>labels.push(p),V:(...p)=>new T.Vector3(...p),
-    beam:(mat,a,b)=>positions.push(a.toArray(),b.toArray()),buf:mat=>({quad(...p){
+    beam:(mat,a,b)=>positions.push(a.toArray(),b.toArray()),buf:(mat,x,z)=>({quad(...p){
+      if(mat==='white'&&x===232.26&&z===-398.02)bands.push(p);
       positions.push(...p.slice(0,4));
       if(mat==='plain')grid.push(...p.slice(0,4));
       if(mat==='foyer')windows.push(p.slice(0,4));
     }})};
   assert.ok(collegeGates(site));
-  return {labels,posts,fences,positions,grid,windows,night,lenses,rafters};
+  return {labels,posts,fences,positions,grid,windows,night,lenses,rafters,bands};
 }
+
+test('booth 28 has one continuous raised arm and outward-facing tape on both barriers',()=>{
+  for(const compact of [true,false]){
+    const {positions,bands,posts}=model(compact);
+    const [x,,width]=posts.find(([,z])=>z===-398.02);
+    assert.ok(x+width/2<232.97-.36);
+    assert.ok(x+width/2>=232.26+.343);
+    const arm=positions.filter(([x,,,w,h])=>x===232.26+.259&&w===.083&&h===4);
+    assert.equal(arm.length,1);
+    assert.equal(bands.length,32);
+    for(const side of [-1,1]){
+      const faces=bands.filter(p=>p[4][0]===side);
+      assert.equal(faces.filter(([[,,z]])=>z< -397).length,10);
+      assert.equal(faces.filter(([[,,z]])=>z> -395).length,6);
+      for(const [a,b,c,d] of faces){
+        assert.ok(side*((b[1]-a[1])*(d[2]-a[2])-(b[2]-a[2])*(d[1]-a[1]))>0);
+        assert.ok([a,b,c,d].every(([x])=>x===a[0]));
+      }
+    }
+  }
+});
 
 test('booth 28 has four sliding sashes and a desk clear of the adjoining street',()=>{
   const {posts,windows:glass}=model(),windows=glass.filter(([[x]])=>x<240);
