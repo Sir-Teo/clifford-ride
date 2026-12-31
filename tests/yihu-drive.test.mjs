@@ -84,7 +84,7 @@ for(const compact of [true,false])test('four lights per balcony, supported tyres
       inside(x+i*Math.cos(a)+j*Math.sin(a),z-i*Math.sin(a)+j*Math.cos(a));
   };
   for(const t of towers){
-    const panels=[new Map(),new Map()];
+    const panels=[new Map(),new Map()],lights=[[],[]];
     let faces=0;
     const buf=m=>({quad(a,b,c,d,n,uv){
       ++faces;
@@ -93,6 +93,14 @@ for(const compact of [true,false])test('four lights per balcony, supported tyres
       for(const [x,y,z] of [a,b,c,d]){
         inside(x,z);
         assert.ok(y<=t.top+.001);
+      }
+      if((m==='shoreLens'||m==='metal')&&Math.abs(a[2]-916.41)<.09&&Math.abs(Math.abs(a[0]-t.lobby.x)-2.19)<.09){
+        const side=Number(a[0]>t.lobby.x),x=t.lobby.x+(side?2.19:-2.19);
+        const [X,Y,Z]=b.map((v,i)=>v-a[i]),[u,v,w]=c.map((v,i)=>v-a[i]);
+        const dot=(Y*w-Z*v)*n[0]+(Z*u-X*w)*n[1]+(X*v-Y*u)*n[2];
+        assert.ok(dot>0&&Math.abs(Math.hypot(...n)-1)<1e-6);
+        assert.ok(n[1]>=0&&n[0]*(a[0]-x)+n[2]*(a[2]-916.41)>=0);
+        lights[side].push([m,Math.round(1000*(a[1]-ground(x,916.41)))]);
       }
       if(m==='lane'&&n[1]>.99)pads.push([a,b,c,d].map(([x,,z])=>[x,z]));
       if(m==='foyer'&&a[1]>t.lo+6&&b[0]-a[0]>1.4){
@@ -103,6 +111,12 @@ for(const compact of [true,false])test('four lights per balcony, supported tyres
     const check=(_,x,y,z)=>inside(x,z);
     oneTower({...W,compact,buf,box,ball:check,cyl:check,walls},t,items);
     assert.ok(faces<7650);
+    for(const lamp of lights){
+      assert.equal(lamp.length,43);
+      const panes=lamp.filter(([m])=>m==='shoreLens');
+      for(const y of [401,636])assert.equal(panes.filter(([,h])=>h===y).length,8);
+      assert.equal(lamp.filter(([,h])=>h===748).length,3);
+    }
     for(const row of panels)assert.deepEqual([...row.values()],Array(28).fill(4));
   }
   for(const [x,z,X,Z] of walls){

@@ -28,3 +28,9 @@ SELECT='^(19|330)$' QUALITY=full node tools/estate-rides.cjs
 ```
 
 Map geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Reference imagery linked for comparison only.
+
+## Low lights beside the entrance markers
+
+The two views on either side of the bronze 3 show a dark rounded hood and a narrow pale band above the main diffuser. The [west light](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800121705021554536729B&from=PC) rises above the clipped bed. The [east light](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800121705021554536729B&from=PC) shows the separating dark ring against a white car. The [next camera](https://mapsv0.bdimg.com/?qt=pdata&pos=4_13&z=5&sid=09004800121705021554522399B&from=PC) places the low bed behind the chained posts. The [view at 2座](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021555071979B&from=PC) is partly obstructed. Using the same fixture there, a 75 cm overall height, the lens proportions and illumination at night are estimates.
+
+Each light now uses 86 triangles in the existing metal and night lens materials. Omitting the concealed stem and internal caps saves 40 triangles across the four lights. Sharing adjacent planting sections saves 340 ground samples across the two beds. The source module adds 368 bytes gzipped. A walk from (251.75, 920) across the lobby side of the 3座 island to (262.15, 920) and back covered 42.64 m in desktop Chromium and mobile WebKit with a maximum step of 10.16 cm. The walk boundaries are unchanged.

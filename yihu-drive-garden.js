@@ -36,8 +36,28 @@ export function chain({ground,cyl,box,walls,buf},a,b,z,red=false,reverse=false){
   walls.push([a,z,b,z]);
 }
 
+// The 3座 views show a narrow second window below the domed black hood.
+// Both lenses use the existing night material. The lower edge sits in the bed.
+function bedLight({buf,lin,ground},x,z){
+  const body=buf('metal',x,z),glass=buf('shoreLens',x,z),y=ground(x,z);
+  const dark=lin(iron),light=lin('#fcf3c2');
+  const ring=(h,r)=>Array.from({length:8},(_,i)=>[x+r*Math.cos(i*Math.PI/4),y+h,z+r*Math.sin(i*Math.PI/4)]);
+  let lower=ring(.401,.083);
+  for(const [h,r,lens] of [[.615,.083,true],[.636,.083],[.66,.083,true],[.712,.071],[.748,.034]]){
+    const upper=ring(h,r);
+    const k=(lower[0][0]-upper[0][0])*Math.cos(Math.PI/8)/(upper[0][1]-lower[0][1]),g=1/Math.hypot(1,k);
+    for(let i=0;i<8;i++){
+      const j=(i+1)%8,a=(i+.5)*Math.PI/4;
+      (lens?glass:body).quad(lower[i],upper[i],upper[j],lower[j],
+        [g*Math.cos(a),g*k,g*Math.sin(a)],uv,lens?light:dark);
+    }
+    lower=upper;
+  }
+  for(let i=1;i<7;i+=2)body.quad(lower[0],lower[i+2],lower[i+1],lower[i],up,uv,dark);
+}
+
 function drop(W,t,items){
-  const {ground,buf,box,cyl,walls,ball}=W,{x,z,yihuDrive}=t.lobby,third=yihuDrive===1127;
+  const {ground,buf,box,walls,ball}=W,{x,z,yihuDrive}=t.lobby,third=yihuDrive===1127;
   const edge=third?917.16:917.112;
   patch(W,x,(edge+z-.095)/2,23.26,edge-z+.095,[.383,.342,.302]);
   patch(W,x,edge-.242,23.26,.197,kerb,'plain',.128);
@@ -50,8 +70,9 @@ function drop(W,t,items){
   const front=third?[1.69,.148,.369]:[1.17,1.15,.411],leaf=third?[.606,.403,.258]:[.532,.81,.443];
   const section=[[-.588,.092],[-.588,.221],[-.501,.221],[-.471,.538],
     [.052,.571],[.095,.436],[.498,.423],[.509,.221],[.588,.221],[.588,.092]];
+  let left=section.map(r=>q(0,...r));
   for(let j=0;j<18;j++){
-    const left=section.map(r=>q(j,...r)),right=section.map(r=>q(j+1,...r));
+    const right=section.map(r=>q(j+1,...r));
     for(let k=0;k<9;k++){
       const p=[left[k],left[k+1],right[k+1],right[k]];
       const d=section[k+1][0]-section[k][0],h=section[k+1][1]-section[k][1],w=Math.hypot(d,h);
@@ -60,13 +81,11 @@ function drop(W,t,items){
         p.map(([u,,v],i)=>[u*.57,(k+(i===1||i===2?1:0))*.21+v*.27]),stone?kerb:k<5?leaf:front);
     }
     for(const k of [0,9])walls.push([left[k][0],left[k][2],right[k][0],right[k][2]]);
+    left=right;
   }
   crest(W,x,916.124,third?3:2);
   for(const s of [-1,1]){
-    const u=x+2.19*s,v=916.41,y=ground(u,v);
-    cyl('metal',u,y+.22,v,.08,.389,iron,8);
-    cyl('shoreLens',u,y+.609,v,.067,.086,'#fcf3c2',8);
-    cyl('metal',u,y+.694,v,.099,.041,iron,8);
+    bedLight(W,x+2.19*s,916.41);
     if(third){
       const U=x+3.648*s;
       ball('hedge',U,ground(U,916.09)+.647,916.09,.472,'#617739',1.24);
