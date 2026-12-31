@@ -14,14 +14,14 @@ sportsToys({
 
 test('the hopper and both basketballs have outward triangles through both poles',()=>{
   const points=faces.filter(([a])=>a[0]>354);
-  assert.equal(points.length,(12+8+8)*3+2*16);
+  assert.equal(points.length,(12+8+8)*3+2*16+2);
   for(const [a,b,c,d,n] of points){
     const edge=p=>new Vector3().fromArray(p).sub(new Vector3().fromArray(a));
     for(const [u,v] of [[b,c],[c,d]]){
       assert.ok(edge(u).cross(edge(v)).dot(new Vector3(...n))>1e-8);
     }
   }
-  assert.ok(triangles<750);
+  assert.ok(triangles<740);
 });
 
 test('the tricycle fork joins the centre bar and both grips rise inside the wheel footprint',()=>{
@@ -37,4 +37,22 @@ test('the tricycle fork joins the centre bar and both grips rise inside the whee
     }
     assert.ok(Math.abs(grip[1]-centre[1])+grip[4]/2<.23);
   }
+});
+
+test('the hopper grips start inside the ball and diverge above the two colour patches',()=>{
+  const x=353.45+.843,z=-53.304;
+  const grips=boxes.filter(([,u,,v])=>Math.abs(u-x)<.2&&Math.abs(v-z)<.01);
+  assert.equal(grips.length,2);
+  for(const [,u,h,,w,H,,,,,angle] of grips){
+    const foot=u+H/2*Math.sin(angle),tip=u-H/2*Math.sin(angle);
+    assert.ok(Math.hypot(foot-x,h+H/2*(1-Math.cos(angle))-.222)<.222);
+    assert.ok(Math.abs(tip-x)>Math.abs(foot-x)+.02);
+    assert.ok(Math.abs(tip-x)+w/2<.215);
+  }
+  const print=faces.filter(([a,,,,,,c])=>a[0]>354&&(c==='#ffc215'||c==='#ed4233'));
+  assert.equal(print.length,2);
+  assert.deepEqual(print[0][2],print[1][1]);
+  assert.deepEqual(print[0][3],print[1][0]);
+  for(const panel of print)for(const [u,h,v] of panel.slice(0,4))
+    assert.ok(h>.37&&h<.44&&v>z&&Math.abs(u-x)<.065);
 });

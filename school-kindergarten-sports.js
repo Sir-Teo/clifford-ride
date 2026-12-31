@@ -69,7 +69,14 @@ export function sportsToys(W,lift){
     }
     for(let j=0;j<slices;j++)for(let k=1;k<3;k++)
       quad(pt(j,k),pt(j+1,k),pt(j+1,k+1),pt(j,k+1),normal(j+.5,k+.5),c);
-    if(c===green)return;
+    if(c===green){
+      // The print is unreadable. Follow the two front facets to keep
+      // the colour patches just outside the ball even at the crease.
+      const top=pt(0,4),patch=(j,t)=>pt(j,3).map((v,i)=>top[i]+(v-top[i])*t+(i===1?.002:0));
+      for(const j of [-1,0])quad(patch(j,.24),patch(j,.78),patch(j+1,.78),patch(j+1,.24),
+        normal(j+.5,3.5),j?gold:'#ed4233');
+      return;
+    }
     // Dark seams on the basketballs, fitted to the low-poly facets.
     for(let j=0;j<slices;j++){
       const a=(j+.5)*2*Math.PI/slices;
@@ -82,8 +89,8 @@ export function sportsToys(W,lift){
     }
   }
   ball(.843,-.074,.222,green,12);
-  for(const s of [-1,1])box(.843+s*.051,.423,-.074,.034,.127,.034,green);
-  box(.843,.53,-.074,.122,.029,.033,green);
+  // Separate, slightly splayed grips on the 羊角球 in the awards photo.
+  for(const s of [-1,1])W.box('plain',X+.843+s*.059,Y+.404,z-.074,.026,.138,.026,green,0,0,-s*.17);
   W.solid(X+.843,z-.074,.43,.43);
   // A pair of green step cups sits between the ball and the hopper.
   for(const u of [1.344,1.492])W.cyl('plain',X+u,Y,z-.083,.059,.093,'#63d889',6,.04);

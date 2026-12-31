@@ -4,4 +4,11 @@
 
 The grip angle, width and height are visual estimates. The fork now meets the centre bar. Each rising end joins its grip within the existing collision footprint.
 
-The green hopper and two basketballs keep the same outlines. Joining adjacent triangles at each pole eliminates 56 zero-area triangles, leaving room for the two bent handlebar ends. Together the toys now use 746 triangles, down from 778. The [geometry tests](../tests/school-kindergarten-sports.test.mjs) check the pole faces and handlebar joints.
+The green hopper and two basketballs keep the same outlines. Joining adjacent triangles at each pole eliminates 56 zero-area triangles, leaving room for the two bent handlebar ends. This brought the toys from 778 triangles to 746. The [geometry tests](../tests/school-kindergarten-sports.test.mjs) check the pole faces and handlebar joints.
+
+
+## Two grips on the green hopper
+
+[Look between the tricycle and the green cups](../index.html#survey/354.56/-52.27/346/-32/44/1.04). The [sports report](https://www.125school.com/xuexiao259/huodong/4781.html) lists 跳羊角球. In the [school’s group photograph](https://www.125school.com/Uploads/Ueditor/image/20210428/1619601736395246.jpg), two narrow green grips rise separately above a red and yellow print. The [preceding awards view](https://www.125school.com/Uploads/Ueditor/image/20210428/1619601724719981.jpg) gives the gallery context. The adjacent [03:28.75 and 03:29.00 graduation film frames](https://www.bilibili.com/video/BV1w4411K7jb/?t=208) show a different tiled passage. They do not establish where the toys stood.
+
+The grip angles and spacing are estimates. Two coloured panels follow the ball surface without attempting to reconstruct the unreadable design. Removing the bar joining the grips saves twelve triangles and the print uses four. The toys now use 738 triangles and the same material and collision footprints.
