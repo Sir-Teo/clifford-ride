@@ -663,10 +663,10 @@ function metro(compact=false){
   }
 }
 // ---------- the lake
-function lake(wl=W.waters.find(w=>inside(w.o,300,600)),compact=false){
+function lake(wl=W.waters.find(w=>inside(w.o,300,600)),compact=false,items=lakeItems){
   if(!wl)return;
   const lv=wl.y;
-  const site={ground,box,beam,V,buf,cyl,solid,mats,night,items:lakeItems};
+  const site={ground,box,beam,V,buf,cyl,solid,mats,night,items};
   lakePromenade(site,lv);
   lakeRecreation({...site,hoop,compact,sign,rng,lin,put,at,inBld,roadGap,water,pool,walls,pavilion,hip,speck,patch},lv);
   if(yihuCorner(W.roads))yihuJunction({...site,sign,rng,lin});

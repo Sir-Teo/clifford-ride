@@ -1665,6 +1665,11 @@ for(const match of [t=>t.vehicle==='coveredPickup',t=>t.cornerHatch]){
   if(i>=0)types[4].push(types[4].splice(i,1)[0]);
 }
 types[4].push(...bendParking(W.roads[580]));
+// Keep the existing make indices when restoring the second lake car.
+if(!compact){
+  const i=types[4].findIndex(t=>t.lakeBay);
+  if(i>=0)types[4].push(types[4].splice(i,1)[0]);
+}
 // Keep the original paint sequence and make indices when removing a
 // redundant car where a generated row overlaps a perpendicular bay.
 let skipped=0;

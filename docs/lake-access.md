@@ -17,3 +17,11 @@ Run `node --test tests/lake-access.test.mjs tests/lake-recreation.test.mjs` to c
 ## Visitors under the long roof
 
 The [May 2017 view through the piers](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021557291609B&from=PC) shows people at the raised edge. The [adjacent tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800121705021557291609B&from=PC) shows a visitor in red at the sand. The [scene](../index.html#survey/336.2/834.4/167/-2/73/1.7) uses two standing neighbours talking beside the seat and another visitor beyond the pavilion. Poses, head count and exact positions are inferred. The [clearance test](../tests/lake-pavilion-people.test.mjs) checks the raised edges and the 2.36 m passage. The [walk](../tests/lake-pavilion-walk.cjs) passes between the piers in both directions.
+
+## Keeping the two shorelines consistent
+
+The full renderer passed an old item list into the lake builder and replaced it at the end of the build. The missing objects included the eastern car at 718, three scooters by the [forecourt](lake-forecourt.md), 295 trees, three palms and 584 shrubs. These are counts of model instances. The [view across the parked row](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021557291609B&from=PC) supports a planted edge and outward-facing cars. The precise planting and choice of vehicles remain inferred.
+
+Both renderers now keep the lake builder's objects. The full renderer assigns local headings and heights to plants that lack them, and appends the restored vehicle after assigning the other parking positions. This keeps the existing white car west of the entrance. The [departure check](../tests/lake-access-drive.cjs) uses the in-game car doors and steering, verifies the landing tree and three scooters, and drives each car onto road 5.
+
+At [the south entrance](../index.html#survey/329.3/869/0/-26/84/4), before updating the paving, the same desktop probe went from 7,706,453 to 7,745,012 submitted triangles with 1,077 calls. Compact stayed at 2,009,436 triangles and 574 calls. The four modules added 267 gzip bytes combined. The [lake walk](../tests/estate-lake.cjs) completed 1,405 m in each renderer with no WebGL errors.

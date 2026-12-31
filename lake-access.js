@@ -175,7 +175,7 @@ function entrance(site,lights){
       box('plain',u,y+.17+j*.134,865.24,.515,.134,.36,j===1?'#332e2b':'#e0ae32');
     solid(u,865.24,.51,.36);
   }
-  if(items)items.push({x:eastBay,z:862.85,s:0,k:4,c:[.12,.145,.17]});
+  if(items)items.push({x:eastBay,z:862.85,s:0,k:4,parkModel:1,lakeBay:true,c:[.12,.145,.17]});
 }
 
 export function lakeAccess(site){

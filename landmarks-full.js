@@ -599,7 +599,20 @@ export function makeLandmarks(scene){
   }
   for(const t of tops)if(t.lake==='yihu')lakeCanopy(t,box);
   M('sport');schoolGarage({box,buf,ground,lin,walls,cv,tx,mats,night,items:lakeItems});
-  schoolCanopy({ground,box,walls});cliffordSchool(site,sports);M('school');if(!W.D.estatesSchool)estateSchool();hospital(site);M('hospital');northEast(site);M('ne');metro();lake();M('lake');
+  schoolCanopy({ground,box,walls});cliffordSchool(site,sports);M('school');if(!W.D.estatesSchool)estateSchool();hospital(site);M('hospital');northEast(site);M('ne');metro();
+  // The full build publishes its own list. Keep restored planting out
+  // of the random sequence used for trees and car paint across the estate.
+  const start=lakeItems.length;
+  lake(undefined,false,lakeItems);
+  for(let i=start;i<lakeItems.length;i++){
+    const t=lakeItems[i];
+    if(t.k<3){
+      t.azimuth??=t.x*3.51+t.z;
+      if(t.k<2)t.stretch??=(1+.1*Math.sin(t.z*2.31))*(t.growth??1);
+      t.c??=[.72,.84,.54];
+    }
+  }
+  M('lake');
   laundryFront({tops,ground,box,buf,cyl,beam,V,lin,mats,items:lakeItems});
   if(!W.D.cultureClub){const f=face(665,-460,0,1,30);f&&sign('阳光会所 SUNSHINE CLUB',f.x,f.top-1.6,f.z,f.ry,20,2,{fg:'#c8501a',glow:1.2})}
   _setState({lakeItems,westItems,estatesPlants,clubPlants,mingjiaTrees,yuxiuTrees,hilltopTrees,equGround,shoreGround,breezeTrees,huoliTrees,mingduTrees,banshanTrees,hupanPlants,kangyiPlants,haiqingPlants,yuePlants,shanPlants,hujingPlants,cquPlants,bquPlants,aquPlants,blocksDquPath,blocksQingyiPath});
