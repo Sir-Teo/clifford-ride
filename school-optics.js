@@ -49,7 +49,7 @@ function illustrations(W){
 function microscope(W,x,z){
   const dark='#202326',blue='#a4b8d1',base=.895;
   const block=(a,h,d,w,l,t,c=pearl)=>W.box('plain',x+a,base+h,z+d,w,l,t,c);
-  const ring=(h,r,l,c,q=r)=>W.cyl('plain',x,base+h,z,r,l,c,12,q);
+  const ring=(h,r,l,c,q=r,caps=0)=>W.cyl('plain',x,base+h,z,r,l,c,12,q,caps);
   const pin=(a,h,d,b,k,t,r,c)=>{
     const B=W.buf('plain'),col=W.lin(c),p=W.V(x+a,base+h,z+d),v=W.V(b,k,t);
     const n=v.clone().normalize(),u=W.V(0,0,1).cross(n);
@@ -78,21 +78,24 @@ function microscope(W,x,z){
   block(.079,.32,0,.116,.005,.055,blue);
   pin(.11,.136,.021,0,0,.047,.026,dark);
   pin(.11,.136,.068,0,0,.003,.013,steel);
-  ring(.056,.024,.026,dark,.019);
+  ring(.056,.024,.026,dark,.019,2);
   block(.009,.138,0,.162,.019,.131,dark);
   block(0,.157,0,.05,.003,.1,'#a4cec6');
   for(const s of [-1,1])block(.016*s,.16,0,.006,.004,.086,steel);
-  ring(.181,.014,.05,steel);
-  ring(.174,.013,.019,ink);
+  // A narrow gold band separates the dark tip from the silver barrel.
+  ring(.174,.014,.009,ink,.014,1);
+  ring(.183,.014,.004,'#dfb951');
+  ring(.187,.014,.044,steel);
   for(const s of [-1,1]){
     pin(.018*s,.244,0,.022*s,-.039,0,.013,steel);
     pin(.04*s,.205,0,.005*s,-.009,0,.012,dark);
   }
-  ring(.23,.044,.021,dark,.038);
+  ring(.23,.044,.021,dark,.038,3);
   ring(.25,.036,.04,pearl,.045);
-  ring(.29,.049,.012,trim);
-  ring(.302,.047,.024,pearl,.04);
-  ring(.326,.04,.017,pearl,.023);
+  ring(.29,.049,.012,trim,.049,3);
+  ring(.302,.047,.021,pearl,.042);
+  ring(.323,.042,.017,pearl,.029);
+  ring(.34,.029,.01,pearl,.011,2);
   pin(0,.316,0,-.112,.072,.04,.017,dark);
   pin(-.105,.383,.037,-.02,.013,.007,.019,ink);
 }
@@ -111,7 +114,7 @@ export function makeLab(W){
       b(x+s*.311,.116,10.342,.605,2.045,.06,'#dce3df');
       b(x+s*.311,1.031,10.303,.543,1.067,.033,'#728b8c');
       for(const y of [1.06,1.56]){
-        b(x+s*.311,y,10.282,.547,.028,.076,steel);
+        b(x+s*.311,y,10.237,.547,.028,.179,steel);
         for(let k=-1;k<=1;k++){
           const X=x+s*.311+k*.158,h=.131+.046*((k+j+3)%4);
           W.cyl('plain',X,y+.028,10.208,.058,h,'#aac8c8',8,.051,0);
@@ -152,19 +155,20 @@ export function makeLab(W){
     b(x,.897,z-.104,2.47,.061,.119,steel);
     for(const d of [-1,1])b(x+d,.893,z-.104,.155,.041,.253,ink);
     for(let i=0;i<61;i++)W.plane('plain',x+(i-30)*.04,.96,z-.089,.004,i%5?.031:.078,pearl);
-    for(const X of [x-1,x-.21+j*.142,x+1.03]){
+    const lens=x-.21+j*.142;
+    for(const X of [x-1,lens,x+1.03]){
       b(X,.943,z-.104,.158,.065,.146,ink);
-      W.cyl('metal',X,1.008,z-.104,.018,.236,rim,8);
+      // Stop the middle post inside the lower rim, clear of the aperture.
+      W.cyl('metal',X,1,z-.104,.016,X===lens?.139:.244,rim,8,.016,0);
       b(X+.06,.964,z-.012,.023,.023,.063,teal);
     }
     b(x-1,1.112,z-.104,.326,.221,.235,'#557885');
     for(let i=0;i<6;i++)W.panel('plain',x-1.11+i*.039,1.201,z+.016,.017,.088,0,ink);
     b(x-.828,1.162,z-.104,.045,.117,.109,pearl);
     b(x+1.03,1.069,z-.104,.034,.35,.418,pearl);
-    const X=x-.21+j*.142;
     for(let i=0;i<16;i++){
       const a=i*pi/8;
-      W.box('plain',X,1.221+Math.sin(a)*.105,z-.104+Math.cos(a)*.105,.038,.047,.014,ink,0,-a);
+      W.box('plain',lens,1.221+Math.sin(a)*.105,z-.104+Math.cos(a)*.105,.038,.047,.014,ink,0,-a);
     }
     W.plane('lens',x+.63,.897,z+.223,.228,.327);
     b(x+.79,.899,z+.226,.013,.014,.202,spectrum[j]);

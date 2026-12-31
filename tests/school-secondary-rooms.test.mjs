@@ -8,7 +8,7 @@ import {makeSecondary,secondaryViews,secondaryExit,readingBoard} from '../school
 for(const compact of [true,false]){
   for(const [build,views,turn,door,batches,tris] of [
     [makeSecondary,secondaryViews,secondaryExit,1.51,12,30000],
-    [makeLab,labViews,labExit,3.46,7,16000]
+    [makeLab,labViews,labExit,3.46,7,15350]
   ])test(build.name+' has a clear door and return aisles, compact='+compact,()=>{
     const old=globalThis.document,grad={addColorStop(){}};
     const g=new Proxy({createLinearGradient:()=>grad},{get:(o,k)=>o[k]??(()=>{})});
@@ -44,6 +44,18 @@ for(const compact of [true,false]){
         // the other side is still present at the same height as before.
         for(const i of [-1,0,1])assert.ok(ray([-2.23+i*.954,1.4,2.139],[0,-1,0],.2));
         assert.ok(ray([2.23,1.4,1.946],[0,-1,0],.45));
+        // Each carrier reaches its lower rim while leaving the lens clear.
+        for(const x of [-2.23,2.23])for(let j=x<0?1:0;j<3;j++){
+          const z=(j?2.23+j*2.86:2.05)-.104;
+          const through=y=>ray([x-.31+j*.142,y,z],[1,0,0],.2);
+          for(const y of [1.131,1.139,1.349])assert.ok(through(y));
+          for(const y of [1.16,1.23])assert.ok(!through(y));
+        }
+        // The shelves reach under the front of every jar.
+        for(const y of [1.06,1.56])for(const s of [-1,1]){
+          const shelf=ray([s*.311,y-.04,10.156],[0,1,0],.05);
+          assert.ok(shelf&&Math.abs(shelf.point.y-y)<.0001);
+        }
       }
       const starts=reading?[[-3.93,7.24],[1.25,5.57],[2.5,8.52]]:[[-4.15,5.33],[4.16,8.23],[2.9,6.83]];
       for(const [x,,z] of views){
