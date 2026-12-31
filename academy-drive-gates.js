@@ -39,14 +39,14 @@ function paving(W,arm,side,lift){
 }
 
 // Face-on fitting on the pier and a thinner iron hub in each castor.
-function wheel(W,x,y,z,r){
+function wheel(W,x,y,z,r,pier=false){
   const B=W.buf('white',x,z),ring=W.lin(iron),hub=W.lin('#968868');
   const p=(j,d,t)=>[x+t,y+r*d*Math.sin(j*Math.PI/6),z+r*d*Math.cos(j*Math.PI/6)];
   for(let j=0;j<12;j++){
     const t=(j+.5)*Math.PI/6;
     B.quad(p(j,1,-.024),p(j+1,1,-.024),p(j+1,1,.024),p(j,1,.024),
       [0,Math.sin(t),Math.cos(t)],uv,ring);
-    for(const s of [-1,1]){
+    for(const s of pier?[-1]:[-1,1]){
       const a=s*.024;
       B.quad(p(j,1,a),p(j+1,1,a),p(j+1,.44,a),p(j,.44,a),[s,0,0],uv,ring);
       if(j<5)B.quad(...[0,2*j+1,2*j+2,2*j+3].map(i=>p(i,.44,a)),[s,0,0],uv,hub);
@@ -91,10 +91,17 @@ export function driveGates(W){
     const z=line(arm,X,s,3.09),y=W.ground(X,z)+lift;
     paving(W,arm,s,lift);
     W.box('white',X,y-.39,z,.367,2.776,.361,ivory);
-    W.box('white',X,y+2.383,z,.415,.09,.405,cap);
-    W.box('white',X,y+2.47,z,.49,.104,.48,ivory);
+    // Both north views show a flared shoulder under the thin cap.
+    // Only the four sloping faces are exposed between shaft and slab.
+    const shoulder=W.buf('white',X,z);
+    for(const [a,b] of [[1,0],[0,1],[-1,0],[0,-1]]){
+      const corner=(s,h,r)=>[X+(a-s*b)*r,y+h,z+(b+s*a)*(r-.003)];
+      shoulder.quad(corner(-1,2.386,.1835),corner(1,2.386,.1835),
+        corner(1,2.506,.2735),corner(-1,2.506,.2735),[.8*a,-.6,.8*b],uv,W.lin(cap));
+    }
+    W.box('white',X,y+2.506,z,.605,.068,.599,ivory);
     W.solid(X,z,.367,.361);
-    wheel(W,X-.202,y+2.002,z,.119);
+    wheel(W,X-.202,y+2.002,z,.119,true);
     leaf(W,arm,s,lift);
     if(s!==arm.dir){
       const a=z+.18*s,b=arm.end-.282*s,d=Math.abs(b-a);
@@ -103,9 +110,8 @@ export function driveGates(W){
       for(let i=0;i<=n;i++)W.box('metal',X,y+.174,a+(b-a)*i/n,.031,1.853,.031,iron);
       W.solid(X,(a+b)/2,.08,d);
     }else{
-      // Small dark-blue plate below the round fitting and a bronze
-      // plaque on the booth column. Wording is indistinct in the views.
-      W.box('metal',X-.19,y+1.56,z,.022,.267,.186,'#245082');
+      // Only the south pier shows a blue plate below the fitting.
+      if(s>0)W.box('metal',X-.19,y+1.56,z,.022,.267,.186,'#245082');
       const q=arm.booth+s*.229,H=W.ground(250.2,q);
       W.box('metal',249.986,H+1.335,q,.046,.332,.248,'#88734c');
       for(let i=0;i<3;i++)

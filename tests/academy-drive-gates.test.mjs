@@ -63,3 +63,24 @@ test('the paths between both booths and the piers give the walker a paved throug
   for(let i=0;i<Y.length;i++)assert.ok(Math.abs(Y[i]-ground(X[i],Z[i])-lift)<.015);
   for(const z of [north,south,-154.45])assert.equal(driveWalk(x,z),false);
 });
+
+test('four tapered shoulders meet the pier caps and only the south booth pier carries a blue plate',()=>{
+  const caps=boxes.filter(([m,x,,,w])=>m==='white'&&x===251.5&&w>.55);
+  assert.equal(caps.length,4);
+  const {P,N,nv,ni}=mesh.white;
+  for(const [,x,y,z,w,,d] of caps){
+    let corners=0;
+    for(let j=0;j<nv;j++){
+      if(N[j*4+1]>=0||Math.abs(P[j*3+1]-y)>.001||Math.abs(P[j*3+2]-z)>d/2)continue;
+      const dx=Math.abs(P[j*3]-x),dz=Math.abs(P[j*3+2]-z);
+      assert.ok(dx>.25&&dx<w/2&&dz>.25&&dz<d/2);
+      corners++;
+    }
+    assert.equal(corners,8);
+  }
+  const plates=boxes.filter(b=>b[7]==='#245082');
+  assert.equal(plates.length,1);
+  assert.ok(plates[0][3]>-126&&plates[0][3]<-125);
+  // Four complete castors, four wall-mounted discs and sixteen slopes.
+  assert.equal(ni/3,4*(92+58+8));
+});
