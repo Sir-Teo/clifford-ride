@@ -27,7 +27,7 @@ async function run(){
       const {ground}=await import('./world.js');
       const {player:b,tick,key,R,S}=ride;
       const walker=S.getObjectByName('Walker');
-      let maxStep=0,peak,turns=0,distance=0,gateStep=0,villaStep=0,grassStep=0,linkStep=0,drift=0;
+      let maxStep=0,peak,turns=0,distance=0,gateStep=0,forkStep=0,villaStep=0,grassStep=0,linkStep=0,drift=0;
       function walk([x,z],onLink){
         const X=b.x,Z=b.z,length=Math.hypot(x-X,z-Z);
         distance+=length;
@@ -44,6 +44,8 @@ async function run(){
             gateStep=Math.max(gateStep,step);
           if(b.x>158&&b.x<170&&(Math.abs(b.z-442)<2||Math.abs(b.z-696)<2))
             villaStep=Math.max(villaStep,step);
+          if(b.x>159&&b.x<170&&Math.abs(b.z-864.6)<1)
+            forkStep=Math.max(forkStep,step);
           if(b.x>501&&b.x<503&&b.z>822&&b.z<852)grassStep=Math.max(grassStep,step);
           if(step>maxStep){maxStep=step;peak=[b.x,b.z]}
           if(onLink){
@@ -92,13 +94,14 @@ async function run(){
       }
       key.w=key.shift=0;
       ride.render();
-      return {turns,distance,maxStep,peak,villaStep,gateStep,grassStep,linkStep,drift,gl:R.getContext().getError(),same:!!walker&&walker===S.getObjectByName('Walker')};
+      return {turns,distance,maxStep,peak,forkStep,villaStep,gateStep,grassStep,linkStep,drift,gl:R.getContext().getError(),same:!!walker&&walker===S.getObjectByName('Walker')};
     });
     assert.deepEqual(errors,[]);
     assert.equal(result.turns,59);
     assert.ok(result.distance>1400&&result.same&&result.maxStep<.165,JSON.stringify(result));
     assert.ok(result.gateStep>0&&result.gateStep<.045,JSON.stringify(result));
     assert.ok(result.villaStep>0&&result.villaStep<.045,JSON.stringify(result));
+    assert.ok(result.forkStep>0&&result.forkStep<.045,JSON.stringify(result));
     assert.ok(result.grassStep>0&&result.grassStep<.045,JSON.stringify(result));
     assert.equal(result.gl,0);
     console.log(phone?'WebKit':'Chromium',result);

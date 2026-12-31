@@ -82,3 +82,9 @@ Each slab now uses one face. Including the grate, this costs eight more triangle
 [Face the west lamp](../index.html#survey/163/867.2/337/8/58/1.82). The [upper half of the 2 May 2017 Baidu panorama](https://mapsv0.bdimg.com/?qt=pdata&pos=3_15&z=5&sid=09004800121705021555531779B&from=PC) shows black supports around the lower part of the white globe and a narrow hoop above its widest point. The [lower half](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800121705021555531779B&from=PC) shows a tall, straight sleeve on a stepped foot at the branch beside the red vehicle. The [adjacent tile](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021555531779B&from=PC) places the fork on the right. Four evenly spaced supports, the dimensions and the matching fixture at the opposite side are estimates.
 
 The [lamp check](../tests/hupan-south.test.mjs) counts 268 triangles per fixture against the earlier 288. The shell and post share the existing white and metal batches. From this angle desktop Chromium submitted 172 fewer triangles at unchanged draw count. Compact WebKit submitted 144 more triangles and one fewer call. The module grew by 422 bytes under gzip. The paths and post collision footprints are unchanged.
+
+### Walking across the fork
+
+The [southern view](../index.html#survey/164.6/869/0/-38/67/5) shows where the garden tracks meet the north pavement of 环湖南路. The visible pavement already drops beside the garden. The walking surface now descends over an estimated 1.4 m on either side to meet the existing 5.5 m lane. The road and its opposite pavement retain their heights.
+
+The [1,405 m walk](../tests/estate-lake.cjs) in desktop Chromium and mobile WebKit recorded a maximum step here of 3.04 cm, down from 10.80 cm. This change adds 140 gzip bytes to navigation and no geometry or textures.

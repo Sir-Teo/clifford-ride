@@ -109,7 +109,11 @@ export function roadLift(roadH,x,z,height){
         walk=Math.max(walk,.156);
       }
     }else if(r.s&&(villa?villaPaved(villa,d-half):d<half+2.1)){
-      walk=Math.max(walk,height(r.c)+.11-(x>119&&lakeviewStreet(r)?thresholdDrop(z):clubZebraRoad(r)?clubZebraDrop(x,z):z<849&&stationRoad(r)?stationDrop(x):0));
+      // The north pavement of 环湖南路 drops to the forked lawn at
+      // 豪景西路. Follow both lowered shoulders to the 5.5 m lane.
+      if(r.i===5&&z<865.61&&x>160.45&&x<168.75){
+        walk=Math.max(walk,.13+.13*clamp((Math.abs(x-164.6)-2.75)/1.4,0,1));
+      }else walk=Math.max(walk,height(r.c)+.11-(x>119&&lakeviewStreet(r)?thresholdDrop(z):clubZebraRoad(r)?clubZebraDrop(x,z):z<849&&stationRoad(r)?stationDrop(x):0));
       if(r.i===449||r.i===725)entry=true;
     }
   }

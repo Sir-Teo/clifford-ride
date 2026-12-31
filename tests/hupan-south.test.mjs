@@ -63,3 +63,21 @@ test('both southern globes have a raised hoop and four ribs within the original 
     assert.ok(shell.every(({points})=>points.every(([x,,z])=>Math.hypot(x,z)<.265)));
   }
 });
+
+test('both pavement shoulders descend to the lawn without lowering the opposite pavement',async()=>{
+  const {roadIndex,roadLift}=await import('../navigation.js');
+  const {roadH}=roadIndex(W.roads);
+  const lift=(x,z)=>roadLift(roadH,x,z,W.roadY);
+  for(const z of [863.6,864.5,865.5])for(const side of [-1,1]){
+    let last=lift(164.6,z);
+    assert.equal(last,.13);
+    for(let i=1;i<=50;i++){
+      const h=lift(164.6+side*i/10,z);
+      assert.ok(h>=last&&h-last<.011,[i,z,h,last]);
+      last=h;
+    }
+    assert.equal(last,.26);
+  }
+  assert.equal(lift(164.6,875.4),.26);
+  assert.equal(lift(164.6,869),.15);
+});
