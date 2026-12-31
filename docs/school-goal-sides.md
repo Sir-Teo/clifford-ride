@@ -1,0 +1,7 @@
+# South goal side netting
+
+From the [football field](../index.html#campus/field), walk south and turn around the left or right post. The [school field photograph](https://cliffordschool.org/wp-content/uploads/2023/05/campus-soccer-field-clifford-international-school-guangzhou-panyu-china-scaled.jpg) shows a white ground frame turning at the two rear corners. The mesh has small, regular openings beside the uprights. Compare the [祈福新邨 view from the other end](https://q9.itc.cn/images01/20260319/1c71309a00e34157ba7ecd25b03ef050.jpeg) with the [rear cord](school-sports.md#the-rear-goal-cord). At [02:40–02:41 in the sports day film](https://www.bilibili.com/video/BV1CJ41127ms/?t=160) the far goal is visible just before the cut. The photographs give the clearer view of the frame.
+
+The model fits ten mesh openings along each full-size roof edge and 24 down the back. The shorter top edge of the side panel uses fewer openings than the bottom, so the strands run vertically beside the post. The knot count, mitred corners and use of this construction on the smaller practice frames are estimates.
+
+Three open-bottom rails share two corners on each goal. Their ends meet the posts. Across six frames the rails use 108 triangles, down from 216. The existing net texture and collision limits stay fixed. The module grew by 203 bytes with gzip -9. [Tests](../tests/school-sports.test.mjs) check the corner joins and mesh spacing. Desktop Chromium and touch WebKit walked to the south goal mouth, behind the net and back onto the field.

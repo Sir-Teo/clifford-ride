@@ -236,6 +236,33 @@ test('both sides of the court tape follow the mesh across the middle of all thre
   }
 });
 
+test('the goal mesh follows the sloping sides and meets a continuous three-sided base',()=>{
+  for(const {x,z,dx,dz,half,d,h} of schoolSportsPlan(W.D).goals){
+    const along=([X,,Z])=>dx*(X-x)+dz*(Z-z);
+    const across=([X,,Z])=>dx*(Z-z)-dz*(X-x);
+    const inside=p=>Math.abs(across(p))<half+.03&&along(p)>=0&&along(p)<d+.03;
+    const rails=stand.filter(([m,a])=>m==='metal'&&inside(a)&&a[1]<=deck+.05);
+    assert.equal(rails.length,9);
+    const top=rails.filter(([,,,,,n])=>n[1]>.999);
+    assert.equal(top.length,3);
+    for(let i=1;i<3;i++){
+      assert.deepEqual(top[i-1][2],top[i][1]);
+      assert.deepEqual(top[i-1][3],top[i][4]);
+    }
+    const sides=nets.filter(([,a])=>inside(a)&&along(a)===0&&a[1]===deck);
+    assert.equal(sides.length,2);
+    for(const [,,b,c,,,uv] of sides){
+      assert.ok(Math.abs(uv[2][0]/uv[1][0]-along(c)/along(b))<1e-6);
+      const joins=nets.filter(([,p,q,r,t])=>across(p)!==across(q)&&
+        [r,t].some(v=>v.every((value,i)=>Math.abs(value-c[i])<1e-6)));
+      assert.equal(joins.length,2);
+      for(const [,p,,,,,texture] of joins){
+        assert.equal(p[1]===deck+h?uv[2][0]:uv[2][1],texture[2][1]);
+      }
+    }
+  }
+});
+
 test('full-size nets dip behind a level crossbar with matching roof and back seams',()=>{
   for(const {x,z,dz,h,half,d} of schoolSportsPlan(W.D).goals.filter(g=>g.dz)){
     const seam=z+dz*d*.52;

@@ -359,7 +359,7 @@ function net({buf,lin},a,b,c,d,color=white,pitch=.108,grid){
   const A=new Vector3(...a),U=new Vector3(...b).sub(A),V=new Vector3(...d).sub(A);
   const w=grid?.[0]??U.length()/(8*pitch),h=grid?.[1]??V.length()/(8*pitch);
   buf('schoolCord',a[0],a[2]).quad(a,b,c,d,U.cross(V).normalize().toArray(),
-    [[0,0],[w,0],[w,h],[0,h]],lin(color));
+    [[0,0],[w,0],[grid?.[2]??w,h],[0,h]],lin(color));
 }
 function rod({beam},a,b,size,color=white){
   beam('metal',new Vector3(...a),new Vector3(...b),size,size,color);
@@ -367,14 +367,24 @@ function rod({beam},a,b,size,color=white){
 
 function goal(env,y,{x,z,dx,dz,half,h,d,r}){
   const p=(u,v,H)=>[x+dx*v-dz*u,y+H,z+dz*v+dx*u];
+  // The ground frame turns at two mitred corners. Its open ends
+  // terminate in the posts and its underside rests on the turf.
+  const rail=(w,H)=>[p(half+w,0,H),p(half+w,d+w,H),p(-half-w,d+w,H),p(-half-w,0,H)];
+  const section=[rail(.026,0),rail(.026,.045),rail(-.026,.045),rail(-.026,0)];
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++){
+    const a=section[i],b=section[i+1];
+    standFace(env,'metal',white,a[j],a[j+1],b[j+1],b[j]);
+  }
+  // The side mesh narrows towards the roof. Share its row count
+  // with the rear and keep each vertical strand straight.
+  const rows=dz?3:2.25,depth=dz?1.25:1;
   for(const side of [-half,half]){
     const a=p(side,0,0),b=p(side,d,0),c=p(side,d*.52,h),e=p(side,0,h);
     env.cyl('white',...a,r,h,white,dz?10:8);
-    rod(env,a,b,.055);rod(env,b,c,.041);rod(env,c,e,.044);
-    net(env,a,b,c,e);
+    rod(env,b,c,.041);rod(env,c,e,.044);
+    net(env,a,b,c,e,white,.108,[depth/.52,rows,depth]);
   }
-  for(const [v,H,w] of [[0,h,r*2],[d,.022,.048]])
-    rod(env,p(-half,v,H),p(half,v,H),w);
+  rod(env,p(-half,0,h),p(half,0,h),r*2);
   // The south goal's rear cord dips between the braces. Keep the
   // crossbar level and share the same knots across the roof and back.
   if(!dz)rod(env,p(-half,d*.52,h),p(half,d*.52,h),.042);
@@ -384,8 +394,8 @@ function goal(env,y,{x,z,dx,dz,half,h,d,r}){
     const a=2*i/n-1,b=2*(i+1)/n-1,A=knot(a),B=knot(b);
     // Sixteen cells per section. Keep the vertical count constant
     // across sections even where the top seam drops towards the turf.
-    net(env,p(a*half,d,0),p(b*half,d,0),B,A,white,.108,dz?[2,3]:null);
-    net(env,p(a*half,0,h),p(b*half,0,h),B,A,white,.108,dz?[2,1.25]:null);
+    net(env,p(a*half,d,0),p(b*half,d,0),B,A,white,.108,[dz?2:5.5,rows]);
+    net(env,p(a*half,0,h),p(b*half,0,h),B,A,white,.108,[dz?2:5.5,depth]);
     if(dz)for(const [v,H] of [[-.032,0],[0,-.032]]){
       const hem=([X,Y,Z])=>[X,Y+H,Z+dz*v];
       standFace(env,'metal',white,A,B,hem(B),hem(A));
