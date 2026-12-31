@@ -93,3 +93,32 @@ for(const compact of [true,false])test('paired balconies, railings, clear ramp a
     for(const [a,b,c,f] of walls)assert.ok(segmentDistance(x,z,[a,b],[c,f])>.85);
   }
 });
+
+test('the 1座 passage grate follows grade and the lid stays inside the mouth',async()=>{
+  const {oneGarden}=await import('../yihu-one-garden.js');
+  const metal=[],lane=[],walls=[];
+  let samples=0;
+  oneGarden({...W,walls,cyl(){},box(){},ground(...p){samples++;return W.ground(...p)},
+    buf:m=>({quad(a,b,c,d){
+      if(a[0]>137)return;
+      if(m==='metal')metal.push([a,b,c,d]);
+      if(m==='lane')lane.push([a,b,c,d]);
+    }})},[]);
+  assert.ok(samples<1300);
+  assert.equal(metal.length,34);
+  const footprint=face=>face.map(([x,,z])=>[x,z]);
+  const rise=([x,y,z])=>y-W.ground(x,z);
+  const [back,...grate]=metal;
+  for(const [i,strip] of grate.entries()){
+    for(const p of strip)assert.ok(rise(p)>.11&&rise(p)<.119);
+    const [a,b,c]=strip;
+    assert.ok((b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2])>0);
+    if(i)assert.ok(a[0]>grate[i-1][1][0]);
+  }
+  assert.deepEqual(footprint(grate[0])[0],footprint(back)[0]);
+  assert.deepEqual(footprint(grate.at(-1))[2],footprint(back)[2]);
+  const covers=lane.filter(q=>rise(q[0])>.125);
+  assert.equal(covers.length,2);
+  for(const face of covers)for(const [x,z] of footprint(face))
+    assert.ok(W.inside(footprint(lane[0]),x,z));
+});

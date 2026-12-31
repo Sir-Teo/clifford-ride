@@ -96,9 +96,9 @@ export function oneGarden(W,items){
     [.328,.64],[.414,.435],[.846,.412],[.876,.224],[.923,.224],[.923,.077]];
   const colours=[border,border,[.528,.622,.39],[.619,.706,.428],[.653,.783,.449],
     [.749,.798,.415],[1.19,1.011,.438],[1.035,.962,.385],border,border];
-  for(let j=0;j<20;j++){
-    const a=151.4-radius*Math.cos(j*Math.PI/20),b=151.4-radius*Math.cos((j+1)*Math.PI/20);
-    const left=rows.map(q=>bed(a,...q)),right=rows.map(q=>bed(b,...q));
+  let a=151.4-radius,left=rows.map(q=>bed(a,...q));
+  for(let j=1;j<=20;j++){
+    const b=151.4-radius*Math.cos(j*Math.PI/20),right=rows.map(q=>bed(b,...q));
     for(let i=0;i<10;i++){
       const q=[left[i],left[i+1],right[i+1],right[i]];
       const d=rows[i+1][0]-rows[i][0],h=rows[i+1][1]-rows[i][1],s=Math.hypot(d,h);
@@ -106,6 +106,7 @@ export function oneGarden(W,items){
         [[a*.5,i*.26],[a*.5,(i+1)*.26],[b*.5,(i+1)*.26],[b*.5,i*.26]],colours[i]);
     }
     for(const i of [0,10])walls.push([left[i][0],left[i][2],right[i][0],right[i][2]]);
+    a=b;left=right;
   }
   crest(W,151.4,915.842);
   for(const [x,z] of [[138.17,912.14],[139.15,911.38],[139.18,910.52],
@@ -147,7 +148,23 @@ export function oneGarden(W,items){
     const [x,z]=ramp(s,d);
     box(m,x,ground(x,z)+h,z,w,H,D,c,.209);
   };
-  for(let j=-13;j<=13;j++)beam(j*.07,.492,.046,.235,.102,.021,'metal','#392f29');
+  // A dark transverse drain below the tiled cheeks and a flush
+  // inspection cover beside the bend. The road-side pad is 23 mm higher.
+  const cover=(r,h,c)=>pad([[-r,0],[0,-r],[r,0],[0,r]].map(([a,b])=>ramp(.269+a,-.87+b)),c,h);
+  cover(.465,.127,[.117,.106,.092]);
+  cover(.428,.132,[.526,.505,.47]);
+  const grate=buf('metal',134.87,909.19);
+  // Share the four corner heights across all slats. The separate
+  // dark sheet is visible between them even at a shallow angle.
+  const corners=[.342,.642].map(d=>[-.96,.96].map(s=>{
+    const [x,z]=ramp(s,d);
+    return [x,ground(x,z)+.105,z];
+  }));
+  const edge=(i,t,h)=>corners[i][0].map((v,k)=>v+(corners[i][1][k]-v)*t+(k===1?h:0));
+  const strip=(l,r,h,c)=>grate.quad(edge(0,l,h),edge(0,r,h),edge(1,r,h),edge(1,l,h),up,uv,c);
+  strip(0,1,0,[.012,.011,.01]);
+  for(let j=0;j<=32;j++)strip(Math.max(0,j-.14)/32,Math.min(32,j+.14)/32,.009,[.102,.087,.068]);
+  pad([ramp(-.96,.642),ramp(.96,.642),ramp(.96,.748),ramp(-.96,.748)],border,.108);
   for(const s of [-.912,.912]){
     walls.push([...ramp(s,.981),...ramp(s,6.346)]);
     for(let i=0;i<5;i++){

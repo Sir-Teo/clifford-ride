@@ -31,3 +31,11 @@ SELECT='^19$' QUALITY=full node tools/estate-rides.cjs
 ```
 
 Map geometry © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL. Imagery is linked for comparison only.
+
+## Drain at the railed path
+
+The [2 May 2017 front view](https://mapsv0.bdimg.com/?qt=pdata&pos=2_7&z=4&sid=09004800121705021555257559B&from=PC) shows a dark transverse grate, a shallow lip before the white rails and a square cover on the right. In the [adjacent side view](https://mapsv0.bdimg.com/?qt=pdata&pos=2_0&z=4&sid=09004800121705021555271869B&from=PC), the grate ends before the planting and spans the path.
+
+[Look down the path](../index.html#survey/135.31/912.7/352/-25/67/1.71). The 1.92 × 0.30 m drain, bar spacing and 66 cm cover are estimates. The cover sits within the paved mouth. The drain strips share a sloping backing and use the existing metal material. The route and its rail boundaries are unchanged.
+
+The [garden test](../tests/yihu-one.test.mjs) checks the cover corners, grate height and upward faces. Counting the garden, marker and path together, geometry drops from 2,578 to 2,328 triangles. Reusing the drain corners and adjacent hedge sections reduces terrain samples from 1,503 to 1,283. Node gzip at level 9 adds 401 bytes to the module. The walk from (135.47, 912.02) to (133.74, 903.85) and back covers 16.69 m.
