@@ -36,3 +36,13 @@ Both posts fit inside the existing hedge collisions. The [walk](../tests/estate-
 The stands use two boxes and 18 coloured quads in the existing metal batch. The geometry test checks that both footprints stay on the brick surface at least 1.72 m west of the passage centre and clear of the scooters.
 
 At the approach above, matched runs added 60 visible triangles in each profile, with draw counts unchanged at 1,958 in full and 831 in compact. The full view varied by 968 triangles in an earlier run. Both browsers completed all 59 turns in the 1,405.43 m lake walk with a 2.54 cm maximum step through the passage.
+
+## The covered walk
+
+The [front view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800121705021600196789B&from=PC) shows a thin tie running along each slope under the closely spaced ribs. The [lower strip](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021600196789B&from=PC) shows the brick approach and clear aisle. The [oblique view from the west](https://mapsv0.bdimg.com/?qt=pdata&pos=3_9&z=5&sid=09004800121705021600152409B&from=PC) separates the light canopy from the tiled roof. Neither the small hanging sign nor the distant end is clear enough to identify.
+
+The model uses fourteen bays to put a rib over the centre posts. Spacing, channel profiles, tie positions and height are estimates. Lowering the canopy 14 cm clears the southwest corner of the east shop roof. The [map](../index.html#explore/548/831/9) uses the same two roof pitches and flared paving edges. Tapping either pitch selects the centre aisle.
+
+The sheet now uses the existing double-sided finish once per pitch. Open channels and shared pavement rows keep the denser framing inexpensive. Paving uses 291 vertices, down from 696, with the same triangles and scooter tyre contacts. The approach and underside views each drew 28 fewer triangles with unchanged draw calls in both browser profiles. The packed street map grew by 25 gzip bytes in code and 104 in data.
+
+The [estate walk](../tests/estate-lake.cjs) covers 1,405 m from 湖景路, including the gallery in both directions. The largest height change per step in the gallery was 2.55 cm in desktop Chromium and mobile WebKit.

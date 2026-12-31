@@ -45,6 +45,7 @@ import {sandOutline} from '../../lake-south-links.js';
 import {northEntrance,northTerrace,northPath,shades,shadeRadius} from '../../lake-north.js';
 import {tileShade,northTrail} from '../../lake-north-trail.js';
 import {lookoutPoint,lookoutEdge,roofRadius} from '../../lake-lookout.js';
+import {galleryPoint,galleryRoof,galleryRow,galleryStation} from '../../lake-gallery.js';
 import {lakeLinks} from './lake-links.mjs';
 import {lakeRoute,westApproach} from '../../lake-walk.js';
 import {westParkPlan} from '../../west-park-plan.js';
@@ -245,6 +246,10 @@ function sitePlans(walks){
   const [sx,sz,sw,sd]=tileShade;
   rect('tileSun',sx,sz-sd/2,sw,sd/2);
   rect('tileShade',sx,sz+sd/2,sw,sd/2);
+  add('court',strip([-16.45,6,16,22.78],(v,side)=>galleryStation(galleryRow(v)[side<0?0:1],v)));
+  const [back,front,width]=galleryRoof;
+  for(const side of [-1,1])
+    add(side<0?'awningSun':'awningShade',strip([back,front],(v,t)=>galleryPoint(t<0?0:side*width,v)));
   add('court',strip(lookoutEdge,([v,l,r],side)=>lookoutPoint(side<0?l:r,v)));
   add('hipRoof',Array.from({length:8},(_,i)=>{
     const a=(i+.5)*Math.PI/4;

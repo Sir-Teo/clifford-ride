@@ -7,6 +7,7 @@ import {ridePoint} from '../explore-position.js';
 import {roadIndex,rideable} from '../navigation.js';
 import {mapBike} from '../map-bike.js';
 import {pierHeight,pierTop} from '../lake-pier.js';
+import {galleryLift} from '../lake-gallery.js';
 import {lookoutPoint,lookoutFloor} from '../lake-lookout.js';
 import {shades} from '../lake-north.js';
 import {tileShade,lakeShadeFoot} from '../lake-north-trail.js';
@@ -71,4 +72,14 @@ test('the east roof selects the centre bay and the mapped walk follows the terra
   assert.equal(roof[1].length,8);
   for(const [u,v] of roof[1])assert.ok(Math.abs(Math.hypot(u-x,v-z)-3.62)<.008);
   for(const p of start.r.p.slice(1))assert.ok(lookoutFloor(...p));
+});
+
+test('both halves of the gallery roof select the clear aisle between the shops',()=>{
+  for(const face of ['awningSun','awningShade']){
+    const [,[[u,v],,[a,b]]]=raw.D.sitePlans.find(([kind])=>kind===face);
+    const {x,z,r}=ridePoint(mapRoads,(u+a)/2,(v+b)/2);
+    assert.equal(r.title[0],'南岸长廊');
+    assert.ok(galleryLift(x,z)>0);
+    assert.ok(Math.hypot(x-547.99,z-828.53)<.02);
+  }
 });

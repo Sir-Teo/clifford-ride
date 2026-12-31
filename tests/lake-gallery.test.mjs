@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {Vector3,Matrix4,Mesh,Scene,MeshBasicMaterial,BufferGeometry,BufferAttribute} from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
+import map from '../data/map.json' with {type:'json'};
+import {lakeSites} from '../estate-annexes.js';
 import {galleryLift,galleryVerge,lakeGallery} from '../lake-gallery.js';
 import {lakeFloor,lakePaving} from '../lake-walk.js';
 import {segmentDistance} from '../navigation.js';
@@ -13,12 +15,12 @@ const road=W.roads[5],distance=(x,z,r)=>Math.min(...r.p.slice(1).map((b,i)=>segm
 const fittings=()=>data.items.filter(([x,z])=>x>5100&&x<5900&&z>8050&&z<8700)
   .map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}));
 function draw(){
-  const walls=[],buffers={},signs=[],noop=()=>{};
+  const walls=[],buffers={},signs=[],posts=[],noop=()=>{};
   let boxes=0;
   lakeGallery({...W,mats:{},put:noop,at:noop,cyl:noop,V:(...a)=>new Vector3(...a),
-    box:()=>boxes++,beam:()=>boxes++,solid:(...a)=>walls.push(a),sign:(...a)=>signs.push(a),
+    box:(m,x,y,z,w,h)=>{boxes++;if(w===.142)posts.push([x,y+h,z])},beam:()=>boxes++,solid:(...a)=>walls.push(a),sign:(...a)=>signs.push(a),
     buf:m=>buffers[m]??=new W.Buf()});
-  return {walls,buffers,boxes,signs};
+  return {walls,buffers,boxes,signs,posts};
 }
 
 test('three lines on the brick ramp join 713 to the north footway of 环湖南路',()=>{
@@ -68,7 +70,9 @@ test('both parking rows face the bend and clear the public walk and all tree tru
 
 test('the double-sided gable spans three pairs of columns above the shop walk',()=>{
   const {buffers:{plain,pave},walls,boxes,signs}=draw();
-  assert.equal(plain.ni,24);
+  assert.equal(plain.ni,12);
+  assert.equal(pave.nv,18*7+(31+24)*3);
+  assert.equal(pave.ni,(17*4+53*2)*6);
   assert.equal(walls.filter(w=>w[2]===.16).length,6);
   assert.ok(boxes<80&&pave.ni<1500);
   assert.ok(signs.some(([text])=>text.join('')==='老朋茶餐厅'));
@@ -79,6 +83,40 @@ test('the double-sided gable spans three pairs of columns above the shop walk',(
   for(let i=0;i<pave.ni;i+=3){
     const [a,b,c]=pave.I.subarray(i,i+3).map(v=>3*v),p=pave.P;
     assert.ok((p[b+2]-p[a+2])*(p[c]-p[a])>(p[b]-p[a])*(p[c+2]-p[a+2]));
+  }
+});
+
+test('the mapped awning fits the two pitches and clears the east tiled roof',()=>{
+  const {buffers:{plain,metal},posts}=draw();
+  const plans=map.D.sitePlans.filter(([k])=>k==='awningSun'||k==='awningShade');
+  assert.equal(plans.length,2);
+  for(let j=0;j<8;j++){
+    const [x,,z]=plain.P.subarray(j*3,j*3+3);
+    assert.ok(plans[j>>2][1].some(([u,v])=>Math.hypot(u-x,v-z)<.008));
+  }
+  // The southwest corner of the east shop used to pierce the sheet.
+  const [x,z,w,d,a]=lakeSites.find(([x])=>x===555);
+  const X=x-(w/2+1.2)*Math.cos(a)+(d/2+1.2)*Math.sin(a);
+  const Z=z+(w/2+1.2)*Math.sin(a)+(d/2+1.2)*Math.cos(a);
+  assert.ok(W.inside(plans[1][1],X,Z));
+  const at=i=>new Vector3().fromArray(plain.P,i*3);
+  const A=at(4),n=at(5).sub(A).cross(at(6).sub(A)).normalize();
+  assert.ok(n.y>.9);
+  assert.ok(new Vector3(X,W.ground(x,z)+3.82,Z).sub(A).dot(n)>.025);
+  // All six post tops enter the framing without piercing the sheet.
+  assert.equal(posts.length,6);
+  for(const [x,y,z] of posts){
+    const i=W.inside(plans[0][1],x,z)?0:4;
+    const a=at(i),normal=at(i+1).sub(a).cross(at(i+2).sub(a)).normalize();
+    const gap=a.sub(new Vector3(x,y,z)).dot(normal);
+    assert.ok(gap>.028&&gap<.06);
+  }
+  // Three open faces per rib. Check the sides and underside on both slopes.
+  assert.equal(metal.nv,27+16+56+26*12);
+  for(let j=99;j<metal.nv;j+=4){
+    const p=i=>new Vector3().fromArray(metal.P,(j+i)*3);
+    const normal=new Vector3().fromArray(metal.N,j*4);
+    assert.ok(p(1).sub(p(0)).cross(p(2).sub(p(0))).normalize().dot(normal)>126);
   }
 });
 
@@ -107,7 +145,6 @@ test('compact scooters follow the sloped brick triangles in the car contact pass
 test('both gallery boards face the road above the hedge, with the arrow on the west',()=>{
   const {buffers:{metal},walls}=draw();
   const hedges=walls.filter(w=>w[2]===1.6);
-  assert.equal(metal.nv,27+16+56);
   for(let i=0;i<27;i++){
     const [x,y,z]=metal.P.subarray(i*3,i*3+3);
     const [X,Z]=hedges[i<15?2:3];

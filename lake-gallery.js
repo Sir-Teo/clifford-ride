@@ -5,11 +5,18 @@ import {shoreLamp} from './lake-access.js';
 
 const a=.153,c=Math.cos(a),s=Math.sin(a);
 const point=(u,v)=>[548.38+c*u+s*v,831+c*v-s*u];
+export {point as galleryPoint};
+export const galleryRoof=[-10,5,2.94];
 const kerb=kerbFrame([[515.1,869.7],[528.8,867.6],[542.2,864],[555,858.8],
   [567.2,852.2],[578.5,844.2],[588.7,834.9],[597.9,824.6]]);
 const bays=[[6,36],[49,72]],bed=.218;
 const rise=v=>.121+.158*Math.max(0,Math.min(1,(v-12)/8));
 const spread=v=>Math.min(1,Math.max(0,(v-6)/10));
+export function galleryRow(v){
+  const t=spread(v);
+  return [-2.68-1.64*t,2.68+2.1*t];
+}
+export const galleryStation=(u,v)=>point(u,v< -16?v-.27*u:v>22?v-.28*u:v);
 function inside(u,v,pad){
   const t=spread(v);
   return v>=-16.45-.27*u-pad&&v<=22.78-.28*u+pad&&
@@ -169,30 +176,31 @@ function shopDisplays({ground,box,buf,lin,solid}){
 export function lakeGallery(site){
   const {ground,buf,lin,box,beam,V,solid}=site;
   const pave=buf('pave',548,831),brick=lin('#ebc5b9'),edge=lin('#c7968b');
-  const at=(x,z,h)=>[x,ground(x,z)+h,z];
-  function strip(back,front,color){
-    for(let j=1;j<back.length;j++){
-      const p=[back[j-1],front[j-1],front[j],back[j]];
-      pave.quad(...p,[0,1,0],p.map(([x,,z])=>[(x+z)*.57,(z-x)*.57]),color||((j===1||j===back.length-1)?edge:brick));
+  // Share paving vertices along the slope. Only the two brick colour
+  // breaks need separate vertices at the same point.
+  function vertex([x,z],h,color){
+    return pave.v(x,ground(x,z)+h,z,0,1,0,(x+z)*.57,(z-x)*.57,...color);
+  }
+  function strip(back,front,lanes){
+    for(const i of lanes){
+      const a=back+i,b=front+i;
+      pave.tri(a,b,b+1,a,b+1,a+1);
     }
   }
   let last;
   for(const v of [-16.45,-15.2,-14,-11,-8,-5,-2,1,4,6,8,10,12,14,16,18,20,22.78]){
-    const t=spread(v),l=-2.68-1.64*t,r=2.68+2.1*t;
-    const row=[l,l+.21,(l+r)/2,r-.21,r].map(u=>{
-      const h=v< -16?v-.27*u:v>22?v-.28*u:v;
-      return at(...point(u,h),rise(h)+.009);
-    });
-    if(last)strip(last,row);
+    const [l,r]=galleryRow(v),row=pave.nv;
+    for(const [i,u] of [l,l+.21,l+.21,(l+r)/2,r-.21,r-.21,r].entries())
+      vertex(galleryStation(u,v),rise(v)+.009,i<2||i>4?edge:brick);
+    if(last!=null)strip(last,row,[0,2,3,5]);
     last=row;
   }
   const grass=lin('#999c84');
   for(const [l,r] of bays){
-    let prev;
-    for(let i=l;i<=r;i++){
-      const row=[12.42,9.5,6.55].map(d=>at(...kerb.point(i,d),bed));
-      if(prev)strip(row,prev,grass);
-      prev=row;
+    for(let i=r;i>=l;i--){
+      const row=pave.nv;
+      for(const d of [12.42,9.5,6.55])vertex(kerb.point(i,d),bed,grass);
+      if(i<r)strip(row-3,row,[0,1]);
     }
   }
 
@@ -230,29 +238,39 @@ export function lakeGallery(site){
     }
   }
 
+  shopDisplays(site);
+
   // A double-sided shallow gable, open from the pavement to the lake.
-  const roof=buf('plain',548,831),y=ground(548,831)+3.65,ochre='#b4883c';
+  const roof=buf('plain',548,831),y=ground(548,831)+3.51,ochre='#b4883c';
   const pt=(u,v,h)=>{const [x,z]=point(u,v);return [x,y+h,z]};
   const bar=(p,q,w)=>beam('metal',V(...p),V(...q),w,w,ochre);
-  const b=-10,f=5,w=2.94;
+  const [b,f,w]=galleryRoof,frame=buf('metal',548,831),gold=lin(ochre);
+  const uv=[[0,0],[1,0],[1,1],[0,1]];
   bar(pt(0,b,1.2),pt(0,f,1.2),.12);
   for(const side of [-1,1]){
     const u=side*w,p=[pt(0,b,1.2),pt(0,f,1.2),pt(u,f,0),pt(u,b,0)];
     if(side<0)p.reverse();
-    for(const dir of [1,-1]){
-      roof.quad(...p,[dir*side*c*.378,dir*.926,-dir*side*s*.378],[[0,0],[1,0],[1,1],[0,1]],lin(dir>0?'#ecd38c':'#f3d995'));
-      p.reverse();
-    }
+    // The plaster material already draws both sides. Keep a single
+    // sheet below the east shop tiles and run the ties beneath the ribs.
+    const n=[side*c*.378,.926,-side*s*.378];
+    roof.quad(...p,n,uv,lin('#f3d995'));
     bar(pt(u,b,0),pt(u,f,0),.13);
-    for(let i=0;i<=10;i++){
-      const v=b+i*1.5;
-      bar(pt(0,v,1.18),pt(u,v,-.02),i===10?.134:.072);
+    bar(pt(u*.46,b,.542),pt(u*.46,f,.542),.061);
+    for(const v of [b,f])bar(pt(0,v,1.18),pt(u,v,-.02),.134);
+    // Open channels meet the ridge and eave bars at both ends.
+    // An even number of bays puts a rib over the middle pair of posts.
+    for(let i=1;i<14;i++){
+      const v=b+(f-b)*i/14;
+      const rib=(d,h)=>[pt(0,v+d,1.2+h),pt(u,v+d,h)];
+      const [A,B]=rib(-.04,0),[C,D]=rib(-.04,-.09);
+      const [E,F]=rib(.04,-.09),[G,H]=rib(.04,0);
+      for(const [face,normal] of [[[A,B,D,C],[-s,0,-c]],[[C,D,F,E],n.map(t=>-t)],[[E,F,H,G],[s,0,c]]])
+        frame.quad(...(side<0?face.reverse():face),normal,uv,gold);
     }
-    for(const v of [b,-2.5,f]){
+    for(const v of [b,(b+f)/2,f]){
       const [x,z]=point(side*2.58,v),g=ground(x,z);
-      box('metal',x,g,z,.142,y+.17-g,.142,ochre,a);
+      box('metal',x,g,z,.142,y+.114-g,.142,ochre,a);
       solid(x,z,.16,.16,a);
     }
   }
-  shopDisplays(site);
 }
