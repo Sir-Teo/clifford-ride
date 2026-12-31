@@ -1,0 +1,7 @@
+# 天湖居 5–6座 · Herringbone paving
+
+[Turn into the garden](../index.html#survey/1315.36/410.22/21/-25/69/1.78) beside the burgundy scooter. In Baidu’s 2 May 2017 [front view](https://mapsv0.bdimg.com/?qt=pdata&pos=2_4&z=4&sid=09004800121705021659542669B&from=PC) the red pavers meet at right angles inside charcoal borders. The [next view towards 6座](https://mapsv0.bdimg.com/?qt=pdata&pos=2_4&z=4&sid=09004800121705021659567979B&from=PC) shows the pattern on the approach and dark grey treads at the arcade. The tread colour on the opposite side, bond angle, brick dimensions and continuation around the obscured [tree island](horizon-brick.md) are estimates.
+
+The curved branch and scooter pads now use the existing herringbone material with a single pattern aligned to the garden. The [mesh](../horizon-brick-garden.js) reuses successive rows while retaining centreline samples on the turn. The [surface test](../tests/horizon-brick-garden.test.mjs) checks brick alignment and the 67 mm walking offset. Maximum sampled deviation stayed under 4.8 mm. The two narrow pads no longer need a centre seam. The straight cross path, walking heights and collision lines are unchanged.
+
+The garden build drops from 4,696 to 4,672 triangles and from 848 to 279 terrain queries. The module grows by 136 bytes at gzip level 9. No new textures are needed. The [walking route](../tests/horizon-brick-garden-walk.cjs) passes both outlets and turns around the tree in both directions.

@@ -1,28 +1,36 @@
 // Street-side arcade and brick garden between 5座 and 6座.
 // Observation angles and estimated dimensions in docs/horizon-brick.md.
-import {brickPoint as p,brickYaw as yaw,brickFace,brickY,curve,pads,width,clay,slate} from './horizon-brick.js';
+import {brickPoint as p,brickYaw as yaw,brickFace,brickY,curve,pads,width,slate} from './horizon-brick.js';
 import {wingDetail} from './horizon-seven.js';
 
 const up=[0,1,0],uv=[[0,0],[1,0],[1,1],[0,1]];
 const leaf=[.167,.386,.089],bright=[.537,.791,.129];
 
 function paving({ground,buf}){
-  const tile=buf('plain',...p(18,2));
+  const tile=buf('plain',...p(18,2)),bond=buf('yihuBond',...p(18,2)),red=[1.68,1.21,1.18];
   const pt=([u,d])=>{
     const [x,z]=p(u,d);
-    return [x,ground(x,z)+.067,z];
+    return {pos:[x,ground(x,z)+.067,z],tex:[(u+d)/4.66,(d-u)/4.66]};
   };
-  // Two charcoal edge courses roll around the curved path. Its ends
-  // sit flush with the earlier straight red walk and its step to 241.
-  const cols=[width,width-.116,0,.116-width,-width];
-  for(let i=1;i<curve.length;i++)for(let j=1;j<cols.length;j++){
-    const a=cols[j-1],b=cols[j],t=curve[i-1],T=curve[i];
-    const c=j===1||j===4?slate:clay[(i+2*j)%3];
-    tile.quad(pt(t(a)),pt(t(b)),pt(T(b)),pt(T(a)),up,uv,c);
+  // Keep the diagonal bond continuous across the curve and scooter pads.
+  // The two charcoal edge courses follow the existing path outline.
+  const clay=(...q)=>bond.quad(...q.map(t=>t.pos),up,q.map(t=>t.tex),red);
+  // Retain the centreline on the cambered return towards 6座.
+  const row=t=>[width,width-.116,0,.116-width,-width].map(w=>pt(t(w)));
+  let a=row(curve[0]);
+  for(let i=1;i<curve.length;i++){
+    const b=row(curve[i]);
+    for(const j of [0,3])tile.quad(a[j].pos,a[j+1].pos,b[j+1].pos,b[j].pos,up,uv,slate);
+    for(const j of [1,2])clay(a[j],a[j+1],b[j+1],b[j]);
+    a=b;
   }
-  for(const [l,r,a,b]of pads)for(let j=0;j<6;j++)for(let i=0;i<2;i++){
-    const P=(u,d)=>pt([l+(r-l)*u/2,a+(b-a)*d/6]);
-    tile.quad(P(i,j),P(i+1,j),P(i+1,j+1),P(i,j+1),up,uv,clay[(i+j)%3]);
+  for(const [l,r,start,end]of pads){
+    let A=pt([l,start]),B=pt([r,start]);
+    for(let j=1;j<=6;j++){
+      const d=start+(end-start)*j/6,L=pt([l,d]),R=pt([r,d]);
+      clay(A,B,R,L);
+      A=L;B=R;
+    }
   }
 }
 
@@ -37,7 +45,7 @@ function steps(W,items){
     for(let j=0;j<2;j++){
       const top=g+(h-g)*(j+1)/3;
       block(u,-.446+.308*j,18.836,1.868,top-18.836,.31,'#8e8374');
-      block(u,-.458+.308*j,top,1.891,.032,.332,'#cec2ae');
+      block(u,-.458+.308*j,top,1.891,.032,.332,'#605c56');
     }
     walls.push([...p(u-.937,-.593),...p(u+.937,-.593)]);
     // Dark returns and a narrow vent under the side arcade.
