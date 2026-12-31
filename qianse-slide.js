@@ -20,39 +20,51 @@ export function chute(t){
 }
 
 function tube({buf,lin,cyl,solid,beam,V}){
-  const shell=buf('white',124,48),segments=72,sides=18;
+  const shell=buf('white',124,48),sides=18;
   // One circular section curls down and opens into a shallower
   // trough. Build both faces at the lip and roll the end over.
-  function ring(t,r,colour){
+  function ring(t,r,colour,end=false){
     const [x,y,z,a]=chute(t),[X,Y,Z]=chute(t+.001),[x0,y0,z0]=chute(t-.001);
     const pitch=Math.atan2(Y-y0,Math.hypot(X-x0,Z-z0)),c=Math.cos(a),s=Math.sin(a);
     const l=Math.cos(pitch),m=Math.sin(pitch),base=shell.nv;
     const p=Math.max(0,t-8);
     const opening=Math.PI*(1-.435*Math.min(1,p*1.85)-.106*p);
-    const w=r*(1+.07*p),v=r*(1-.66*p*p*(3-2*p));
+    const w=r*(1+.07*p),v=r*(1-.66*p*p*(3-2*p)),rise=.132*p*p;
     for(let i=0;i<=sides;i++){
       const angle=(2*i/sides-1)*opening,d=Math.sin(angle),h=-Math.cos(angle);
-      const A=d*v,B=h*w,L=Math.hypot(A,B);
-      shell.v(x+c*d*w+s*m*h*v,y+l*h*v,z+s*d*w-c*m*h*v,
-        (A*c+B*s*m)/L,B*l/L,(A*s-B*c*m)/L,i/sides,t,...colour);
+      // The southern view shows raised cheeks as the yellow trough
+      // flattens. Keep its centre line and the runout on the old deck.
+      const F=h*v+rise*d*d;
+      const A=d*(v-2*rise*h),B=h*w,L=Math.hypot(A,B);
+      shell.v(x+c*d*w+s*m*F,y+l*F,z+s*d*w-c*m*F,
+        end?0:(A*c+B*s*m)/L,end?m:B*l/L,end?l:(A*s-B*c*m)/L,i/sides,t,...colour);
     }
     return base;
   }
   function join(a,b){
     for(let k=0;k<sides;k++)shell.tri(a+k,b+k,b+k+1,a+k,b+k+1,a+k+1);
   }
-  for(let i=0;i<segments;i++){
-    const t=i/8,u=t+.125;
-    const colour=lin(t>=8?gold:t<=.25||t>=7||Math.abs(t-2.5)<.32||Math.abs(t-5.25)<.29?blue:sand);
-    const left=ring(t,.436,colour),right=ring(u,.436,colour);
+  // Share each ring until the sleeve colour changes. The straight
+  // entry needs just one span either side of the first colour break.
+  let prev,right,inner;
+  for(let t=0;t<9;){
+    const u=t<.375?.375:t<1?1:t>=7&&t<8?t+.25:t+.125;
+    const tint=t>=8?gold:t<.375||t>=7||Math.abs(t-2.5)<.32||Math.abs(t-5.25)<.29?blue:sand;
+    const colour=lin(tint),left=tint===prev?right:ring(t,.436,colour);
+    right=ring(u,.436,colour);
     join(left,right);
     if(t>=8){
-      const a=ring(t,.397,colour),b=ring(u,.397,colour);
+      const a=inner??ring(t,.397,colour),b=ring(u,.397,colour);
       join(b,a);
       for(const k of [0,sides])shell.tri(a+k,b+k,right+k,a+k,right+k,left+k);
-      if(u===9)join(b,right);
+      inner=b;
     }
+    t=u;prev=tint;
   }
+  // The two end faces need their own normals, perpendicular to the
+  // flanks. Otherwise adjacent lip triangles alternate light and dark.
+  const yellow=lin(gold);
+  for(const t of [8,9])join(ring(t,.436,yellow,true),ring(t,.397,yellow,true));
   for(const t of [.16,.375,2.25,2.875,4.03,5,5.63,7,8]){
     const colour=lin(t===8?gold:blue);
     let a=ring(t-.021,.432,colour);

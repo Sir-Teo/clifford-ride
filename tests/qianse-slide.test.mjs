@@ -50,7 +50,29 @@ test('the single descending tube has a continuous return, rolled lip and a clear
   }
   const tube=new W.Buf();
   playSlide({...site,buf:()=>tube,box:noop,solid:noop});
-  assert.ok(tube.nv>2500&&tube.ni>8500);
+  assert.ok(tube.nv<=2300&&tube.ni>8500&&tube.ni/3<=3600);
+  // The straight reaches and each interior sample of the bend have
+  // shared rings. The opening and lip each have two distinct skins.
+  const section=t=>Array.from({length:tube.nv},(_,i)=>i).filter(i=>tube.U[i*2+1]===t);
+  assert.equal(section(3.5).length,19);
+  assert.equal(section(8.5).length,38);
+  const lip=section(9).filter(i=>tube.N[4*i+2]<120);
+  assert.equal(lip.length,38);
+  for(const i of [0,19]){
+    const h=j=>tube.P[lip[i+j]*3+1]-playFloor(125,50);
+    assert.ok(h(9)>.04&&h(9)<.065);
+    assert.ok(h(0)>.29&&h(0)<.32&&Math.abs(h(0)-h(18))<.001);
+    for(let j=0;j<9;j++)assert.ok(h(j)>h(j+1)&&h(18-j)>h(17-j));
+  }
+  for(const t of [8,9]){
+    let closed=0;
+    for(let k=0;k<tube.ni;k+=3)
+      if(tube.I.subarray(k,k+3).every(i=>tube.U[i*2+1]===t)){
+        assert.ok(tube.I.subarray(k,k+3).every(i=>tube.N[4*i+2]>=120));
+        closed++;
+      }
+    assert.equal(closed,36);
+  }
   const x=[],z=[],heights=[];
   for(let i=0;i<tube.nv;i++){
     const [u,h,v]=tube.P.subarray(i*3,i*3+3);
