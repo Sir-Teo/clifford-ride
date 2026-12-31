@@ -108,7 +108,7 @@ function kit({ground,buf,lin,walls,rng,mats},entry){
   return {...entry,grade,quad,solid,face,collision,random,screen:mats.yueGuard?'yueGuard':'metal'};
 }
 
-function driveway({s,grade,quad,steps,start,end,surface}){
+function driveway({s,grade,quad,steps,start,end,surface},compact=false){
   const gate=gateLine(s),a=s.width/2;
   // Unmarked concrete verge. Avoid a second surface below the stair.
   for(const sign of [-1,1]){
@@ -132,11 +132,13 @@ function driveway({s,grade,quad,steps,start,end,surface}){
     const edge=u=>[u,join?surface(u,limit(s,u)):H,join?limit(s,u):V];
     const p=[[-half,h,v],edge(-half),edge(half),[half,h,v]];
     quad('pave',p,c,p.map(([u,,v])=>[u*.61,v*.61]));
-    returnWall(p[0],p[1]);returnWall(p[2],p[3]);
+    if(!compact){returnWall(p[0],p[1]);returnWall(p[2],p[3])}
     if(join)returnWall(p[1],p[2]);
+    return p;
   }
+  if(compact)steps=0;
   const startY=surface(0,start),endY=surface(0,end);
-  tread(door,start,startY,startY,'#beb9ad');
+  const sill=tread(door,start,startY,startY,'#beb9ad');
   if(!steps)tread(start,end,startY,endY,'#d5cdbc');
   for(let i=0;i<steps;i++){
     const v=mix(start,end,i/steps),V=mix(start,end,(i+1)/steps);
@@ -144,7 +146,20 @@ function driveway({s,grade,quad,steps,start,end,surface}){
     tread(v,V,top,top,'#e0d5bf');
     quad('plain',[[-half,h,lip],[half,h,lip],[half,H,lip],[-half,H,lip]],'#a8a093');
   }
-  tread(end,0,endY,0,'#b4b0a3',true);
+  const kerb=tread(end,0,endY,0,'#b4b0a3',true);
+  // The compact wall meets the exposed landing at 8.22 m. Keep all
+  // four upper corners per side but join the buried edge in one span.
+  if(compact)for(const [i,j] of [[0,1],[3,2]]){
+    const a=sill[i],b=sill[j],c=kerb[i],d=kerb[j];
+    const y=Math.min(...[a,b,c,d].map(p=>foot(p)[1]));
+    const base=[a[0],y,a[2]],toe=[d[0],y,d[2]];
+    const panel=p=>{
+      if(a[0]*s.side>0)p=[p[0],p[3],p[2],p[1]];
+      quad('plain',p,stone,p.map(([,h,v])=>[v*.52,h*.52]));
+    };
+    panel([toe,b,a,base]);
+    panel([toe,d,c,b]);
+  }
 }
 
 function entrance({s,grade,solid,face,quad,collision,surface}){
@@ -261,7 +276,7 @@ export function hujingAprons(env,sites){
   if(!sites?.length)return;
   for(const e of paths(sites,env.ground).entries){
     if(env.roads[e.s.road]?.i!==e.s.road)continue;
-    driveway({...kit(env,e),steps:0});
+    driveway(kit(env,e),true);
   }
 }
 
@@ -284,3 +299,5 @@ export function makeHujingGardens(env,sites){
   }
   return plants;
 }
+
+export {paths as hujingPaths};
