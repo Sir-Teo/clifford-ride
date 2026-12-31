@@ -175,15 +175,15 @@ function elevation(W,t,faces){
       block(side*3.75,.09,.102,1.28,3,.192,white);
       block(side*8.2,-2,.79,.88,6.24,1.68,white);
       W.solid(x+side*8.2,z+.79,.88,1.68);
-      // Clipped potted crowns beneath the long white canopy, CIS 00:03.
+      // BV1w4411K7jb 03:35.48. Foliage covers the rims. A pale foot
+      // shows under the right pot. Both inner pots sit on the lower tread.
       for(const [j,u] of [4.04,6.85,9.71,12.58,15.46].entries()){
-        const v=side*u;
-        const [X,,Z]=P(v,0,2.067),y=W.ground(X,Z)+(j?.046:.172);
-        W.cyl('plain',X,y,Z,.294,.57,'#9d5944',9,.396);
-        W.cyl('plain',X,y+.50,Z,.42,.1,'#ae7158',9);
-        W.cyl('plain',X,y+.585,Z,.338,.031,'#423b29',9);
-        W.cyl('plain',X,y+.62,Z,.062,.42,'#644d39',7);
-        W.ball('hedge',X,y+1.29,Z,.723+j%2*.043,[.53,.94,.58],1.02);
+        const [X,,Z]=P(side*u,0,j?2.067:1.82);
+        const y=j?W.ground(X,Z)+.045:t.lo-.012;
+        const foot=!j&&side>0?.043:0;
+        if(foot)W.cyl('plain',X,y,Z,.257,foot,white,10);
+        W.cyl('plain',X,y+foot,Z,.225,.493,'#963f37',10,.263);
+        W.ball('hedge',X,y+1.045,Z,.762+j%2*.034,[.53,.94,.58],.83);
         W.solid(X,Z,.8,.8);
       }
     }

@@ -12,7 +12,7 @@ function build(academy,make){
   const p=Array.from({length:raw.length/2},(_,i)=>[raw[2*i]/10,raw[2*i+1]/10]);
   const lo=Math.max(...p.map(([x,z])=>W.ground(x,z)))+.25;
   const t={p,lo,top:lo+floors*3.6+1,academy,floors};
-  const canopyLamps=[],boxes=[],signs=[],collisions=[],cells={},patches=[];
+  const canopyLamps=[],boxes=[],signs=[],collisions=[],cells={},patches=[],pots=[],crowns=[];
   const buf=m=>cells[m]??=new W.Buf();
   function footprint(x,z,w,d,yaw=0){
     const a=Math.abs(Math.cos(yaw)),b=Math.abs(Math.sin(yaw));
@@ -25,12 +25,32 @@ function build(academy,make){
     },
     sign(text,x,y,z,ry,w,h,o){signs.push({text,x,y,z,ry,w,h,o})},
     patch(x,z,X,Z,scale,draw,height){patches.push({x,z,X,Z,height,draw})},
-    cyl(){},ball(){},solid(...args){collisions.push(footprint(...args))}
+    cyl(m,x,y,z,r,h,col,n,top=r){pots.push({x,y,z,r,h,n,top})},
+    ball(m,x,y,z,r,col,sy){crowns.push({x,y,z,r,sy})},
+    solid(...args){collisions.push(footprint(...args))}
   },t);
-  return {t,canopyLamps,boxes,signs,collisions,cells,patches};
+  return {t,canopyLamps,boxes,signs,collisions,cells,patches,pots,crowns};
 }
 const teaching=build(5775,makeTeachingWing);
 const international=build(5774,makeInternationalWing);
+
+test('the low clipped crowns cover the pot rims and both inner bases fit on the lower tread',()=>{
+  const {boxes,pots,crowns,collisions}=international;
+  const tread=boxes.find(b=>b.w===9.81&&b.h===.042);
+  assert.equal(crowns.length,10);
+  assert.equal(crowns.filter(c=>Math.abs(c.x-tread.x)<tread.w/2).length,2);
+  assert.ok(pots.reduce((sum,p)=>sum+4*p.n,0)<=440);
+  for(const {x,z,y,r,sy} of crowns){
+    const parts=pots.filter(p=>p.x===x&&p.z===z);
+    const base=parts[0],rim=parts.at(-1);
+    assert.ok(collisions.some(c=>c.x===x&&c.z===z));
+    assert.ok(sy<1&&Math.hypot(rim.top,(y-rim.y-rim.h)/sy)<r);
+    if(Math.abs(x-tread.x)>tread.w/2)continue;
+    assert.equal(parts.length,x>tread.x?2:1);
+    assert.ok(Math.abs(base.y-tread.y-tread.h)<1e-6);
+    assert.ok(Math.abs(z-tread.z)+base.r<tread.d/2);
+  }
+});
 // The court sits below the pool apron used by the other three elevations.
 const courtFloor=W.ground(368,-336.6)+.085;
 const courtStep=(teaching.t.top-courtFloor-1.21)/6;
