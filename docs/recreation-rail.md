@@ -13,3 +13,9 @@ The [February 2024 close view of nearby Gate 5](https://www.eol.cn/guangdong/gdj
 The two-sided petals share the existing metal batches. The plinth follows the terrain between piers. Three trunks move into the planted side of the boundary to clear the plinth and keep the footway continuous. The two short returns follow the original collision line.
 
 Run `node --test tests/recreation-rail.test.mjs tests/academy-front.test.mjs tests/school-west-rail.test.mjs` for both graphics profiles, the spacing of all 128 flowers, clearance behind the parked vehicles and the adjoining school frontage.
+
+## Looking up from the footway
+
+Compare the two piers below the windows in [tile 3_8](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800011705030930234409B&from=PC) with the next piers under the entrance in [tile 3_9](https://mapsv0.bdimg.com/?qt=pdata&pos=3_9&z=5&sid=09004800011705030930234409B&from=PC). A narrow shadow separates the projecting square slab from the slope below it. The clearest cap spans roughly a fifth of the distance between piers. The [side view](https://mapsv0.bdimg.com/?qt=pdata&pos=3_7&z=5&sid=09004800011705030930262229B&from=PC) shows the same detail along the rise.
+
+The estimated 818 mm slab projects 59 mm past each edge of the shoulder. The shared profile carries over to the second row by the coach parking. The base and shaft now have only the four exposed sides. This removes eight triangles per pier across the two rows, including the four returns.

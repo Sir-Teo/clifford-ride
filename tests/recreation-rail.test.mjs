@@ -10,11 +10,27 @@ W.setData(data);
 W.prepRoads();
 
 for(const compact of [true,false])test('Recreation Center grille clears its rear path, compact='+compact,()=>{
-  const buffers={},walls=[],frames=[],discs=[],noop=()=>{};
+  const buffers={},walls=[],frames=[],discs=[],caps=[],noop=()=>{};
   schoolRail({...W,compact,buf:m=>buffers[m]??=new W.Buf(false),V:(...p)=>new Vector3(...p),
     at:noop,put:(m,g)=>{if(g.type==='CylinderGeometry')discs.push(g)},
     solid:(...p)=>walls.push(p),beam:(m,a,b,w)=>{if(m==='metal'&&w===.064&&b.z>a.z)frames.push([a,b])},
-    box:noop},-393,-325,true);
+    box:(m,x,y,z,w,h)=>{if(m==='white'&&w>.7)caps.push({x,y,z,w,h})}},-393,-325,true);
+  const {P,N,ni,nv}=buffers.white;
+  assert.equal(caps.length,38);
+  assert.equal(ni/3,19*3*4*2,'four exposed sides on each base, shaft and shoulder');
+  for(const {x,y,z,w,h} of caps.filter(c=>c.h>.07)){
+    const top=caps.find(c=>c.x===x&&c.z===z&&Math.abs(c.y-y-h)<.001);
+    assert.ok(top&&top.w<w);
+    const corners=[];
+    for(let i=0;i<nv;i++){
+      if(N[4*i+1]>=0||Math.abs(P[3*i+1]-y)>.001||Math.abs(P[3*i+2]-z)>.5)continue;
+      const dx=Math.abs(P[3*i]-x),dz=Math.abs(P[3*i+2]-z);
+      if(dx>.5)continue;
+      assert.ok(Math.abs(dx-dz)<.001&&w/2-dx>.05&&dx>.32);
+      corners.push(i);
+    }
+    assert.equal(corners.length,8);
+  }
   assert.equal(discs.length,19);
   assert.equal(frames.length,64);
   assert.deepEqual(Object.keys(buffers).sort(),['hedge','metal','white']);

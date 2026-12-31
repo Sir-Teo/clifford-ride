@@ -34,18 +34,20 @@ const bezel=new RingGeometry(.107,.124,16);
 function pier(W,x,z){
   const y=W.ground(x,z);
   const course=(h,w,H,col)=>W.box('white',x,y+h,z,w,H,w,col);
-  course(-.125,.492,.47,trim);
   course(.345,.52,.057,pearl);
-  course(.402,.445,1.837,pearl);
-  // A shallow splay carries the oversailing square cap.
-  const B=W.buf('white',x,z);
+  // Adjacent Recreation Center views show a broad projecting slab
+  // over a narrower splay. The base and shaft ends are concealed.
+  const B=W.buf('white',x,z),base=W.lin(trim),shaft=W.lin(pearl);
+  const uv=[[0,0],[1,0],[1,1],[0,1]];
   for(const [u,v] of [[1,0],[0,1],[-1,0],[0,-1]]){
     const p=(w,h,s)=>[x+w*(u-s*v),y+h,z+w*(v+s*u)];
-    B.quad(p(.2225,2.239,-1),p(.2225,2.239,1),p(.32,2.365,1),p(.32,2.365,-1),
-      [u*.791,-.612,v*.791],[[0,0],[1,0],[1,1],[0,1]],W.lin(trim));
+    const side=(w,h,r,H,n,col)=>B.quad(p(w,h,-1),p(w,h,1),p(r,H,1),p(r,H,-1),n,uv,col);
+    side(.246,-.125,.246,.345,[u,0,v],base);
+    side(.2225,.402,.2225,2.214,[u,0,v],shaft);
+    side(.2225,2.214,.35,2.365,[u*.764,-.645,v*.764],base);
   }
-  course(2.365,.641,.081,pearl);
-  course(2.446,.568,.036,trim);
+  course(2.365,.818,.081,pearl);
+  course(2.446,.746,.036,trim);
   // A dark circle stands out high on each light pier. Its internal
   // design is unresolved in the panoramas. Use a simple cast rosette.
   const h=y+1.933;
