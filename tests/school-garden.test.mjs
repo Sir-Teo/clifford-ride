@@ -16,10 +16,21 @@ for(const compact of [true,false])test('Garden entrance and return paths, compac
     },compact);
     const floor=room.floors[0],meshes=room.scene.children.filter(m=>m.isMesh);
     assert.ok(meshes.length<=8);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<22000);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.attributes.position.count,0)<36500);
-    for(const m of meshes)m.material.side=DoubleSide;
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<21100);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.attributes.position.count,0)<36000);
     const hit=(a,b,len)=>new Raycaster(new Vector3(...a),new Vector3(...b),0,len).intersectObjects(meshes,false)[0];
+    // The shaded recess and both faces of each projecting vent are
+    // visible from the garden before enabling backfaces for collisions.
+    for(const j of [6,7,12,15])for(const y of [2.1,5.64]){
+      const a=Math.PI*((j+.5)/22-.5),c=Math.cos(a),s=Math.sin(a);
+      const from=[-8.98+3.59*c,y,.4+3.59*s];
+      const pane=hit(from,[c,0,s],.32),recess=hit(from,[-c,0,-s],.14);
+      assert.ok(pane?.object.material.map&&pane.distance>.12);
+      assert.ok(recess&&!recess.object.material.map);
+      const sill=hit([from[0],y-.08,from[2]],[0,-1,0],.1);
+      assert.ok(sill&&sill.face.normal.y>.99);
+    }
+    for(const m of meshes)m.material.side=DoubleSide;
     const wall=(x,y)=>hit([x,y,-12.36],[0,0,1],.8);
     for(const y of [.04,1.57,2.45]){
       for(const x of [-.87,0,.87])assert.ok(!wall(x,y),'clear opening '+[x,y]);

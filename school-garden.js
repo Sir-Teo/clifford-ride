@@ -325,7 +325,8 @@ function architecture(W,{q,fern},r){
       if(x<0&&Math.abs(j)<3.51)continue;
       const h=.66+r()*.22;
       block(j,.07,.51,1.036,h-.055,.664,'#afd194','gardenGrass');
-      for(let k=-1;k<2;k++)cyl('plain',...p(j+k*.318,0,.535),.029,.29,'#483e2f',5,.029,0);
+      // Only the bottom seven centimetres show under the hedge.
+      for(let k=-1;k<2;k++)cyl('plain',...p(j+k*.318,0,.535),.029,.08,'#483e2f',3,.029,0);
       for(let k=0;k<9;k++){
         const b=W.V(...p(j+r()-.49,h-.075,.46));
         fern(b,yaw+pi*r(),.332,.21,.25+r()*.17,'#abc89c');
@@ -344,19 +345,31 @@ function architecture(W,{q,fern},r){
     face(0,1.29,'#eeece8');
     for(let k=0;k<3;k++){
       const h=1.29+H*k;
-      face(h,1.879,'#e7e4d8','gardenGlass');
+      const open=(j===6||j===7||j===12||j===15)&&k<2;
+      if(open){
+        // The lifted sash reveals a dark gap above the fixed light.
+        // Split at both rails so no second reflection fills the opening.
+        face(h,.64,'#e7e4d8','gardenGlass');
+        face(h+.64,.8,'#1d2b2c');
+        face(h+1.44,.439,'#e7e4d8','gardenGlass');
+        q('metal',[bay(a,h+.665),bay(b,h+.665),bay(b,h+.665,3.608),bay(a,h+.665,3.608)],
+          [0,1,0],sash);
+      }else face(h,1.879,'#e7e4d8','gardenGlass');
       face(h+1.879,H-1.879,ivory);
       face(h+.616,.055,sash,'metal',3.56);
       face(h+1.41,.055,sash,'metal',3.56);
       face(h-.018,.089,shadow,'metal',3.56);
-      cyl('metal',...bay(a,h,3.548),.046,1.893,sash,6,.046,0);
-      if((j===6||j===7||j===12||j===15)&&k<2){
+      // Square-edged mullions follow the bay. Rotate the open beam
+      // ends vertically and bury them in the sill and header.
+      box('metal',...bay(a,h+.91,3.548),.09,.068,1.893,sash,-a,pi/2,0,true);
+      if(open){
         const left=W.V(...bay(a,h+.712,3.84)),right=W.V(...bay(b,h+.712,3.84));
         const top=W.V(...bay(a,h+1.422,3.57)),end=W.V(...bay(b,h+1.422,3.57));
-        q('gardenGlass',[left,right,end,top].map(p=>p.toArray()),
-          [n[0]*.935,.355,n[2]*.935],'#fdffec');
+        const pane=[left,right,end,top].map(p=>p.toArray()),normal=[n[0]*.935,.355,n[2]*.935];
+        q('gardenGlass',pane,normal,'#fdffec');
+        q('gardenGlass',pane,normal.map(v=>-v),'#abbab4');
         for(const [l,r] of [[top,left],[left,right],[right,end]])
-          W.beam('metal',l,r,.052,.052,sash,true);
+          W.beam('metal',l,r,.052,.052,sash,l!==left);
       }
     }
     q('plain',[bay(a,11.91),bay(b,11.91),[-8.98,11.91,.4],[-8.98,11.91,.4]],[0,1,0],ivory);

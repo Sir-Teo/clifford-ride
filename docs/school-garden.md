@@ -14,3 +14,9 @@ In the [2019 graduation film at 03:25.7–03:27.1](https://www.bilibili.com/vide
 The photographs give no reliable date, site position or dimensions. The connection to the reading passage, the 18 × 24 m footprint, gallery count, precise locations of the opening panes, glazing divisions and 1.76 × 2.46 m doorway are estimates. The [outdoor sports deck](school-tour.md) keeps its mapped location.
 
 The [walking checks](../tests/school-garden.test.mjs) cover the doorway, a straight route between the seats and compass returns from all six views and the narrower paths behind the planters. Each quality mode uses eight draw calls. The turf and tiled path share vertices within each surface.
+
+## At the curved windows
+
+From the lawn, look up beneath an open pane, then move along the hedge until the sash is edge-on. The [covered corner photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i545f9b6ca7e6afca/version/1789630139/image.jpg) shows the slender straight edges of the projecting frame and a dark space behind it. The [graduation pan](https://www.bilibili.com/video/BV1w4411K7jb/?t=205) at 03:25.7 and 03:26.9 shows similar projecting lower rails in the other court. The square frame sections, sill depth and shade inside the opening are estimates. The dark surface behind each sash stands in for an unseen room.
+
+Only the eight tilted panes have a separate inner face. The vertical frames use four flat sides with open ends and the narrow stems under the hedge have three sides. The garden uses 21,044 triangles in either quality mode, down from 21,584.
