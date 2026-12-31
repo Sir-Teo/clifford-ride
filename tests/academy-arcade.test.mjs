@@ -19,7 +19,7 @@ function arcade(compact){
     buf:(m,x,z)=>({quad(a,b,c,d,n){
       if(m!=='white')return;
       if(x<walkX-1.8)cords.push([a,b,c,d]);
-      if(x===walkX&&n[1]===0&&c[1]-a[1]>.3)rims.push([z,a,b,c,d]);
+      if(x===walkX&&n[1]===0&&c[1]-a[1]>.3&&Math.abs(a[0]-walkX)<.45)rims.push([z,a,b,c,d]);
     }})});
   return {lamps,cords,rims};
 }
@@ -46,6 +46,29 @@ test('each deep skylight has a continuous open bore in both profiles',()=>{
     assert.equal(rims.length,10*(compact?24:32));
     for(const [z,...q] of rims)for(const [x,,v] of q)
       assert.ok(Math.abs(Math.hypot(x-walkX,v-z)-.445)<1e-6);
+  }
+});
+
+test('crossbeams meet the ceiling and side beams with a lighter centre under each lamp',()=>{
+  for(const compact of [true,false]){
+    const beams=new Map();
+    westArcade({compact,lin,ground:()=>lowerWestY,box(){},solid(){},cyl(){},
+      buf:(m,x,z)=>({quad(a,b,c,d,n,uv,col,seed,shade){
+        if(m!=='white'||x!==walkX||Math.abs(a[1]-lowerWestY-3.987)>.00001)return;
+        if(!beams.has(z))beams.set(z,[]);
+        beams.get(z).push(n.join());
+        for(const [i,p] of [a,b,c,d].entries()){
+          const side=Math.abs(p[0]-walkX),high=p[1]>a[1];
+          assert.ok(side===0||Math.abs(side-1.457)<.00001);
+          assert.ok(Math.abs(Math.abs(p[2]-z)-.2675)<.00001);
+          if(high)assert.ok(Math.abs(p[1]-lowerWestY-4.336)<.00001);
+          const shaded=n[1]?side>0:high;
+          assert.equal(shade[i],shaded?.72:1);
+        }
+      }})});
+    assert.equal(beams.size,bays+1);
+    for(let i=0;i<=bays;i++)assert.deepEqual(beams.get(firstBay+i*pitch).sort(),
+      ['0,-1,0','0,-1,0','0,0,-1','0,0,1']);
   }
 });
 
@@ -115,7 +138,7 @@ test('both planted rows, ten roof openings and dorm through walk use the existin
       cv(w,h){sizes.push(w*h);return [{},g]},tx(){},speck(){},cyl(...p){tris+=4*p[7]},
       buf(){return {quad(){tris+=2}}}};
     westArcade(site);
-    assert.ok(tris>19000&&tris<(compact?19200:20600),String(tris));
+    assert.ok(tris>18900&&tris<=(compact?18990:20462),String(tris));
     assert.equal(sizes.length,2);
     assert.ok(sizes[0]+sizes[1]<=640000);
     tris=0;

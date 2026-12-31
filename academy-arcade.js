@@ -125,6 +125,23 @@ function border(W,s,a,b){
   }
 }
 
+// The crossbeams darken where they meet the side beams. The film at
+// 03:29.22 and 03:29.75 shows the dome against the lighter middle.
+// Only the two vertical faces and the underside are exposed.
+function crossbeam(W,z){
+  const b=W.buf('white',x,z),paint=W.lin(beamFace);
+  const half=1.696-.478/2,low=beamY+.003;
+  const point=(u,s,h=low)=>[x+u,h,z+s*.2675];
+  for(const s of [-1,1]){
+    const a=-s*half,d=s*half;
+    b.quad(point(a,s),point(d,s),point(d,s,bottom-.006),point(a,s,bottom-.006),
+      [0,0,s],uv,paint,undefined,[1,1,.72,.72]);
+    const l=Math.min(0,d),r=Math.max(0,d);
+    b.quad(point(l,-1),point(r,-1),point(r,1),point(l,1),[0,-1,0],uv,bounce,
+      undefined,s<0?[.72,1,1,.72]:[1,.72,.72,1]);
+  }
+}
+
 function dome(W,z){
   // The near edge of the crossbeam carries the fitting, just clear
   // of the next skylight when looking along the ceiling in Photo 1.
@@ -257,8 +274,7 @@ export function westArcade(W){
       cyl('pierTiles',X,y-.004,z,.218,beamY-y+.04,s<0?'#fffbef':'#c4c0bf',W.compact?16:20);
       solid(X,z,.436,.436);
     }
-    box('white',x,beamY+.009,z,3.531,.382,.535,beamFace);
-    soffit(W,x,beamY+.009,z,2.92,.535);
+    crossbeam(W,z);
     dome(W,z+.145);
     if(i===bays)continue;
     const centre=z+pitch/2;
