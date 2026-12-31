@@ -23,6 +23,16 @@ for(const compact of [true,false])test('Cafeteria door, window aisle and serving
     assert.ok(hit(-5.04,2.351,1)>-5.9);
     // The raised sash projects into the room, leaving an open slot beneath it.
     assert.ok(hit(5,1,7.42,1)<5.72&&hit(5,.899,7.42,1)>5.86);
+    // Sweep both sides of each window hanger from the screen rim to
+    // the central drop rod. The wall behind the fixture is at x=5.9.
+    for(const z of [2.717,8.336]){
+      for(const s of [-1,1])for(let i=0;i<=61;i++){
+        const u=i*.004,y=u<.172?3.233+.03*u/.172:3.263-.116*(u-.172)/.072;
+        assert.ok(hit(5,y,z+s*u,1)<5.64,'hanger at '+[z,s,u]);
+      }
+      for(let k=-6;k<=6;k++)assert.ok(Math.abs(hit(5,2.9,z+k*.037,1)-5.553)<.0001);
+      for(let k=1;k<5;k++)assert.ok(Math.abs(hit(5,2.728+k*.066,z,1)-5.551)<.0001);
+    }
     // Look between the flared slips. Each tumbler has a complete level lip
     // and an inset centre above the worktop, including the closing segment.
     for(const x of [-2.367,-.544,1.279,3.102])for(let i=0;i<5;i++){
@@ -55,7 +65,7 @@ for(const compact of [true,false])test('Cafeteria door, window aisle and serving
       assert.ok(x<=-5.55&&Math.abs(z-1)<=.4);
     }
     assert.equal(meshes.length,8);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<14900);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<14750);
     const pixels=meshes.reduce((n,m)=>{
       const img=m.material.map?.image;
       return n+(img?img.width*img.height:0);

@@ -4,4 +4,10 @@ The [fifth view](../index.html#school/cafeteria/5) looks along the fixed seats. 
 
 Two folded slips of unequal height approximate the fan. The material, number of slips and dimensions are inferred. The [division and event notes](wechat-sources.md#division-and-event-searches) and [March 2025 open day programme](https://www.sohu.com/a/866681099_121293471) do not resolve the cafeteria's location.
 
-Each holder keeps twelve reflective facets around a shared ring of vertices. A shaded recess below the paper replaces the separate inner wall and base. The 20 holders save 440 triangles and 1,420 vertices in both profiles. The room now draws 14,846 triangles in eight batches with the existing textures.
+Each holder keeps twelve reflective facets around a shared ring of vertices. A shaded recess below the paper replaces the separate inner wall and base. The 20 holders save 440 triangles and 1,420 vertices in both profiles.
+
+## Screens above the window aisle
+
+From the [serving counter](../index.html#school/cafeteria/1), look above the floor units. The [school photograph](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/i0fa644f2625093c9/version/1789630139/image.jpg) shows a fine grid on the nearest screen. On the far wall, two short arms rise from the corners and dip toward a central suspension rod. The model repeats this outline on all three screens. The number of bars, hanger dimensions and connections are estimates. The [sports day sequence at 04:02.6–04:03.4](https://www.bilibili.com/video/BV1CJ41127ms/?t=243) shows high windows above a serving line in the other dining room and gives no evidence for the function of these screens.
+
+The braces now meet the side rails and the ceiling rods. Flat grille bars replace solid strips. Both modes save 114 triangles and 228 vertices, bringing the cafeteria to 14,732 triangles in eight batches with the existing textures. The [aisle checks](../tests/school-cafeteria.test.mjs) trace both window hangers and the grid below.

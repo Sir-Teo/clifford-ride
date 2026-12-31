@@ -290,12 +290,18 @@ function air(W){
     const block=(u,y,d,w,h,l,col)=>box('plain',...pt(u,y,d).toArray(),w,h,l,col,a);
     block(0,2.693,0,.588,.417,.251,'#c4c0b6');
     block(0,2.728,.122,.532,.331,.027,'#585957');
-    for(let k=0;k<8;k++)block(0,2.733+.043*k,.141,.532,.012,.024,'#8e8b81');
+    // The far fixture in the gallery has a fine grid and a shallow
+    // dip between the hanger shoulders. Keep the bars on the screen.
+    const grille=(u,y,d,w,h,c)=>panel('plain',...pt(u,y,d).toArray(),w,h,a,c);
+    for(let k=-6;k<=6;k++)grille(k*.037,2.728,.137,.006,.331,'#76736b');
+    for(let k=1;k<5;k++)grille(0,2.722+k*.066,.139,.532,.012,'#8e8b81');
     for(const d of sides){
       block(d*.244,2.667,.144,.025,.491,.016,steel);
-      beam('metal',pt(d*.244,3.144,.074),pt(d*.094,3.289,.074),.014,.014,steel);
+      const shoulder=pt(d*.172,3.263,.102);
+      beam('metal',pt(d*.244,3.147,.144),shoulder,.014,.014,steel);
+      beam('metal',shoulder,pt(0,3.233,.074),.014,.014,steel);
     }
-    block(0,3.274,.071,.019,.206,.019,steel);
+    block(0,3.224,.074,.019,.256,.019,steel);
   }
 }
 
