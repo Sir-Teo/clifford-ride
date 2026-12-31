@@ -4,7 +4,7 @@ import {drawEntrance} from './academy-entrance-map.js';
 import {drawPool} from './school-pool-map.js';
 import {miniRoadPaths,miniOutline} from './mini-paths.js';
 import {sportsMap} from './school-sports-map.js';
-import {drawGateFive,drawCrossing} from './gate-five-map.js';
+import {drawGateFive,drawCrossing,drawPlazaEntry} from './gate-five-map.js';
 import {tianhuCurveBay} from './tianhu-curve.js';
 import {westApproach as atWestTurn,westOpposingTurn,westYield} from './west-turn.js';
 import {haiqingYield} from './haiqing-merge.js';
@@ -3305,7 +3305,8 @@ function streetMini(school,guide){
     if(Math.abs(player.x-365)<184&&Math.abs(player.z+235)<194)drawPool(mini,.95);
   }
   if(D.academy&&Math.abs(player.x-286)<214&&Math.abs(player.z+340)<216){
-    drawGateFive(mini,.95);drawCrossing(mini,.95);
+    drawGateFive(mini,.95);drawCrossing(mini,zoom);
+    if(guide&&Math.abs(player.x-304.5)<54&&Math.abs(player.z+326)<39)drawPlazaEntry(mini);
   }
   if(school){
     mini.fillStyle='#64e6ca';mini.strokeStyle='#15493d';mini.lineWidth=2*unit;

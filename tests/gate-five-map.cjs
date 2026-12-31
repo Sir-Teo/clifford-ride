@@ -8,7 +8,7 @@ const {readFileSync}=require('node:fs');
     const page=await browser.newPage();
     const source=readFileSync(require.resolve('../gate-five-map.js'),'base64');
     const results=await page.evaluate(async source=>{
-      const {drawGateFive,drawCrossing}=await import('data:text/javascript;base64,'+source);
+      const {drawGateFive,drawCrossing,drawPlazaEntry}=await import('data:text/javascript;base64,'+source);
       const g=document.createElement('canvas').getContext('2d');
       const paths=[],bars=[];
       g.fill=p=>paths.push(p);
@@ -30,6 +30,17 @@ const {readFileSync}=require('node:fs');
           }
         }
         result.push([paths.length,bars.length]);
+      }
+      drawPlazaEntry(g);
+      const pots=paths.at(-1);
+      drawPlazaEntry(g);
+      if(paths.at(-1)!==pots)throw Error('Repeated plaza paint rebuilt the pots');
+      for(const side of [-1,1]){
+        for(const d of [4.04,6.85,9.71,12.58,15.46]){
+          const x=304.5+d*side;
+          if(!g.isPointInPath(pots,x,d===4.04?-325.18:-324.93)||
+             g.isPointInPath(pots,x,-323))throw Error('Plaza pot clearance '+x);
+        }
       }
       return result;
     },source);

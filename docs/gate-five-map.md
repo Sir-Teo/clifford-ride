@@ -15,3 +15,11 @@ The [Gate 5 photograph credited to 祈福新闻中心](https://www.eol.cn/guangd
 The [ascent start](../index.html#campus/ascent) is on the south approach. The [graduation start](../index.html#campus/graduation) looks north from the western flare, two metres north of the reconstructed low camera at [03:23–03:23.6](https://www.bilibili.com/video/BV1w4411K7jb/?t=203). This keeps the walker on paving. The camera positions and the outline of the flare are estimates.
 
 At [walking scale](../index.html?quality=explore#explore/304.5/-333/7), take the central doors through to the [Open Day rooms](school-open-day.md). The east end of the hall leads down the short stair to the court sideline. The corridor bypasses the display in front of the lightwell. The [祈福新邨 programme photograph](https://q9.itc.cn/images01/20260319/5a3d7352a39243a6a24748c57dd9469d.jpeg) shows the guidance display. Neither this image nor the graduation film establishes the room order or the stair geometry. The map follows the game's estimated interior.
+
+## Rejoining the Open Day route
+
+The [walk from Booth 28](../index.html#walkto/510) still uses the zebra crossing and the pedestrian gate. If you are already on the wide lane, follow it east past the numbered pier and booth. Both lanes meet beyond the canopy. The [2024 gate photograph](https://www.eol.cn/guangdong/gdjc/202402/W020240221648550764428.jpg) shows the ⑤ pier separating the openings. Lane widths and the turn beyond the booth follow the game's [Gate 5 reconstruction](gate-five.md).
+
+From the east side walk north along the building at the edge of the plaza, then turn west across the paving. Close to the entrance, the guide turns towards the centre before reaching the pots. Compare the [drain at 02:00](https://www.bilibili.com/video/BV1w4411K7jb/?t=120) and the [doorway at 03:35](https://www.bilibili.com/video/BV1w4411K7jb/?t=215). The in-game approach lines, spacing of the ten shrubs and positions of the two waiting benches are estimates.
+
+The street map and guided minimap share the cached shrub outlines. The [walking test](../tests/gate-five-guide.cjs) follows the next suggested waypoint from 18 positions to the lobby. The [map test](../tests/gate-five-map.cjs) checks the opening through the gate and the clear line in front of the pots.

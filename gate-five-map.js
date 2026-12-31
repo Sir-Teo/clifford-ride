@@ -1,5 +1,5 @@
 // Shared by the street atlas and rotating minimap. See docs/gate-five-map.md.
-let paving,beds,stone,checks,crowns;
+let paving,beds,stone,checks,crowns,pots;
 export function drawGateFive(g,s){
   if(!paving){
     // Grey apron, dropped kerb, east walk and the flared south plaza.
@@ -34,7 +34,6 @@ export function drawGateFive(g,s){
   g.fillStyle='#c78e74';
   for(const z of [-310.55,-306.72])g.fillRect(267,z,14,.27);
   g.fillStyle='#958f84';g.fillRect(281,-320.47,57.5,.38);
-  for(const z of [-326.5,-326])g.fillRect(301,z,7,.21);
   g.fillStyle='#588e67';g.fill(crowns);
 }
 
@@ -43,4 +42,20 @@ export function drawCrossing(g,s){
   if(s<2)return;
   g.fillStyle='#fffefa';
   for(let i=0;i<10;i++)g.fillRect(234.8+i*1.04,-300.24,.55,2.88);
+}
+
+// The inner pair stands on the lower step. Keep the centre clear for
+// the doors and the two low benches behind the outer pots.
+export function drawPlazaEntry(g){
+  if(!pots){
+    pots=new Path2D();
+    for(const side of [-1,1])for(const d of [4.04,6.85,9.71,12.58,15.46]){
+      const x=304.5+side*d,z=d===4.04?-325.18:-324.93;
+      pots.moveTo(x+.42,z);pots.arc(x,z,.42,0,2*Math.PI);
+    }
+  }
+  g.fillStyle='#958f84';
+  for(const z of [-326.5,-326])g.fillRect(301,z,7,.21);
+  for(const side of [-1,1])g.fillRect(303.505+side*13.98,-326.125,1.99,.53);
+  g.fillStyle='#588e67';g.fill(pots);
 }

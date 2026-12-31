@@ -57,8 +57,13 @@ export function trailGuide(target,body,wing,lang){
   // The two marked approaches around the east side of the building.
   const court=x>=334.6&&x<=396.2&&Math.abs(z+339.35)<.78;
   const corner=Math.abs(x-336.96)<.45&&z>=-339.35&&z<=-318.75;
-  const plaza=x>entranceX+.45&&x<=336.96&&!corner&&Math.abs(z+319.2)<.45;
-  const direct=inside||court||corner||plaza;
+  // The wide gate and the wicket share the same canopy, but a pier
+  // and the booth separate them. Stay on the entry lane until clear.
+  const wide=x>=239.4&&x<258.125&&Math.abs(z+307.75)<.85;
+  const eastWalk=Math.abs(x-334)<.5&&z> -307.25&&z<=-290.5;
+  const plaza=!corner&&x>=281&&x<=336.96&&Math.abs(x-entranceX)>.45&&
+    (z>=-323.45&&z< -308.2||x>entranceX&&z>=-308.2&&z<=-307.25||eastWalk);
+  const direct=inside||court||corner||plaza||wide;
   const end=up?foot:top;
   const atDoor=direct&&goal&&Math.abs(local.z-room.z)<.19&&local.x>=hall-.18;
   const entering=direct&&!goal&&Math.abs(local.x-rail)<.2&&
@@ -68,8 +73,12 @@ export function trailGuide(target,body,wing,lang){
   if(!direct){
     line.push(...street);
     add(hall,frontZ,'Into the lobby','进入大堂');
-  }else if(plaza){
-    line.push([entranceX,-319.2,'Across the plaza','穿过小广场'],street.at(-1).slice());
+  }else if(wide||plaza){
+    if(wide)line.push([258.125,-307.75,'Through Gate 5','穿过5号门']);
+    if(eastWalk)line.push([334,-307.75,'To the plaza','前往小广场']);
+    // Approach the central steps from in front of the two rows of pots.
+    const lane=z< -321?-323:z< -313?-319.2:-307.75;
+    line.push([entranceX,lane,'Across the plaza','穿过小广场'],street.at(-1).slice());
     add(hall,frontZ,'Into the lobby','进入大堂');
   }else if(!climbing&&!atDoor&&!atRail&&!entering){
     if(corner||!floor&&x>332.33&&offLane){

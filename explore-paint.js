@@ -6,7 +6,7 @@ import {drawWestYards} from './academy-west-map.js';
 import {drawEntrance} from './academy-entrance-map.js';
 import {drawPool,isSchoolPool} from './school-pool-map.js';
 import {sportsMap} from './school-sports-map.js';
-import {drawGateFive,drawCrossing} from './gate-five-map.js';
+import {drawGateFive,drawCrossing,drawPlazaEntry} from './gate-five-map.js';
 import {at,pts} from './road-surface.js';
 import {streetName} from './explore-places.js';
 
@@ -29,12 +29,7 @@ function drawGroundFloor(g,s){
     g.fillStyle='#eadfbd';g.fillRect(door-.75,-336.65,1.5,5.25);
     if(s>=4){g.fillStyle='#234e43';g.fillText(id,(left+right)/2,-339)}
   }
-  g.fillStyle='#588e67';g.beginPath();
-  for(const side of [-1,1])for(const d of [4.04,6.85,9.71,12.58,15.46]){
-    const x=304.5+side*d,z=d===4.04?-325.18:-324.93;
-    g.moveTo(x+.42,z);g.arc(x,z,.42,0,2*Math.PI);
-  }
-  g.fill();g.restore();
+  drawPlazaEntry(g);g.restore();
 }
 
 const anchors=[.5,.25,.75,.1,.9];

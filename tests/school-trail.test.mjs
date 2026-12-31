@@ -135,3 +135,18 @@ test('the two plaza approaches lead to the front steps or the inside turn at the
   assert.deepEqual(at(B(233.51,-298.8)),street);
   assert.match(at(B(304.5,-319.2)).text,/Enter the building/);
 });
+
+test('Gate 5 lanes remain separate until the canopy and the plaza walk stays in front of the pots',()=>{
+  for(const x of [241.57,246.87,252.75,256.21]){
+    const path=at(B(x,-307.75));
+    assert.deepEqual(path.line.slice(1,3),[[258.125,-307.75],[304.5,-307.75]]);
+    assert.match(path.text,/Through Gate 5/);
+  }
+  assert.deepEqual(at(B(252.75,-303.23)).line.slice(1,3),[[258.125,-303.23],[258.125,-307.75]]);
+  for(const x of [293.25,298.875,310.49,318.48,334]){
+    const path=at(B(x,-323));
+    assert.deepEqual(path.line.slice(1,3),[[304.5,-323],[304.5,-327]]);
+    assert.match(trailGuide(goal,B(x,-323),wing,'zh').text,/穿过小广场/);
+  }
+  assert.deepEqual(at(B(334,-291)).line.slice(1,3),[[334,-307.75],[304.5,-307.75]]);
+});
