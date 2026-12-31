@@ -1,3 +1,4 @@
+import {schoolGatehouses} from './academy-entrance-plan.js';
 import {tianhuBayLift} from './tianhu-parking.js';
 import {mingjiaBayLift} from './mingjia-parking.js';
 import {straightAhead,speed20} from './aqu-corner.js';
@@ -379,7 +380,7 @@ function schoolGoal(x,y,z,dx,dz,w,h){
 function hoop(x,z,ry){const y=ground(x,z),s=Math.sin(ry),c=Math.cos(ry);cyl('metal',x,y,z,.09,3.1,'#2d5a8c',8);beam('metal',V(x,y+3,z),V(x+s*1.1,y+3.2,z+c*1.1),.1,.1,'#2d5a8c');box('white',x+s*1.2,y+2.9,z+c*1.2,1.8,1.05,.06,WH,ry);put('metal',new T.TorusGeometry(.23,.02,6,14).rotateX(PI/2),at(x+s*1.5,y+3.05,z+c*1.5),'#d8552b');walls.push([x-.1,z,x+.1,z])}
 // Estimated gatehouse positions. The two arms of the service loop are
 // asymmetric about the school gate. Keep the booths outside both lanes.
-export const schoolGatehouses={x:252.5,north:-187,south:-122,width:4.4,depth:5};
+export {schoolGatehouses};
 // Move conflicting plants toward the fence ends. Keep their order and
 // count, so the seeded colours, traffic and street scenes remain stable.
 export function clearSchoolRoofs(items){

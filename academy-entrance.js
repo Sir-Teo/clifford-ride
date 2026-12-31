@@ -1,14 +1,13 @@
 // Main Clifford School entrance on 学院路. Cameras and placement notes
 // in docs/academy-entrance.md. Local x looks into the school, +z is south.
 import {at as roadAt,roadCell} from './road-surface.js';
-import {walkAxis,gateLanding} from './academy-drive-grade.js';
+import {walkAxis,gateLanding,piers} from './academy-entrance-plan.js';
 import {schoolBorder,schoolPalms,topiary} from './xueyuan-planting.js';
 import {driveGates} from './academy-drive-gates.js';
 
 const x=251.5,z=gateLanding.z,white='#f0efea',edge='#cccac3',trim='#e6e3d9',dark='#343435';
 const uv=[[0,0],[1,0],[1,1],[0,1]],up=[0,1,0];
 const both=[-1,1];
-const piers=[4.08,8.14,12.19,15.31,16.31,18.73];
 
 // Original book and ribbon drawing. The film resolves the blue loops,
 // fanned leaves and scalloped rim, but not the small print on the ribbon.

@@ -1,3 +1,4 @@
+import {drawEntrance} from './academy-entrance-map.js';
 import {drawPool,isSchoolPool} from './school-pool-map.js';
 import {sportsMap} from './school-sports-map.js';
 import {drawGateFive,drawCrossing} from './gate-five-map.js';
@@ -35,6 +36,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
   const zones=D.zones.map(([,,,r])=>shape(pts(r)));
   const greens=D.estate.map(r=>shape(pts(r)));
   const sports=sportsMap(D),pool=D.pools.find(isSchoolPool);
+  const drive=roads[409],mainGate=drive?.w===5.5&&drive.p[0][0]===239.4&&drive.p.at(-1)[1]===-180.4;
   const areas=[];
   for(const [i,[k,r]] of D.areas.entries()){
     if(pool&&k===4&&r[0]===3718&&r[1]===-2081)continue;
@@ -143,6 +145,8 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
         g.fill();
       }
     }
+    const entrance=mainGate&&s>=.9&&visible({l:246,r:342,t:-307,b:-119});
+    if(entrance)drawEntrance(g,s);
     if(sports&&visible({l:250,r:397,t:-580,b:-315}))sports.draw(g,s);
     drawPlans(g,s,visible,false);
     const gate=s>=.9&&visible({l:232,r:339,t:-396,b:-284});
@@ -165,6 +169,9 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
       for(const {path,road:r} of active){
         const trail=r.c>=9,major=r.c<=3;
         if(edge&&trail)continue;
+        // At walking scale the courtyard paving already traces the
+        // circular walk and its four spokes. Keep them in the road index.
+        if(entrance&&trail&&(r.i===408||r.i>=581&&r.i<=584))continue;
         const wide=Math.max(r.w*s,major?5:r.c<=5?3.4:r.c<8?1.75:1);
         g.strokeStyle=edge?(major?'#d7ae66':'#cbc9bb'):major?'#ffdf94':trail?'#ad9782':'#fffefa';
         g.lineWidth=(wide+(edge?1.55:0))/s;

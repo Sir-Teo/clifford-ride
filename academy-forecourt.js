@@ -1,6 +1,7 @@
+import {mast} from './academy-entrance-plan.js';
 // The CA film crosses the flag at 00:02–00:05 and returns to the
 // tiled walks at 01:46. Details of the low plinth are estimates.
-export const mast={x:267.97,z:-153.49,top:9.73};
+export {mast};
 export const flagBeds=[-156.61,-150.55];
 const deck=.304;
 export const seat={x:298.82,z:-155.28};

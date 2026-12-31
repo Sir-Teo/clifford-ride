@@ -1,3 +1,4 @@
+import {entryPalms} from './academy-entrance-plan.js';
 // 学院路. See docs/xueyuan-road.md for the photographs and the limits
 // of the planting fit. One atlas for the whole avenue, no moving sprites.
 import {FrontSide} from './lib/three.module.min.js';
@@ -232,9 +233,7 @@ export function schoolBorder(W,z,dir){
 // palms outside. Vary the rise, reach and droop of the different tiers.
 export function schoolPalms(W){
   const leafy=atlas(W);
-  const trees=[[268.21,-157.72,3.72],[267.91,-161.66,4.39],[268.18,-165.78,4.31],
-    [268.17,-149.51,3.88],[267.82,-146.02,4.35],[268.11,-143.46,4.12]];
-  for(const [x,z,h] of trees){
+  for(const [x,z,h] of entryPalms){
     const y=W.ground(x,z)+.083;
     W.solid(x,z,.54,.54);
     W.cyl('plain',x,y,z,.297,.62,'#655641',10,.219);

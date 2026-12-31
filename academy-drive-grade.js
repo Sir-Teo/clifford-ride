@@ -23,6 +23,4 @@ export function academyDriveGrade(data,{step,nx,H},bounds){
   return true;
 }
 
-export const walkAxis=x=>-154.45+1.95*(x-251.5)/24.88;
-// The open grass blocks give way to a wider tiled landing under the gate.
-export const gateLanding={x:250.48,end:254.16,z:-154.45,half:3.86};
+export {walkAxis,gateLanding} from './academy-entrance-plan.js';
