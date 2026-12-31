@@ -4,18 +4,22 @@ import {laneWidth} from './kornville-lane.js';
 // subpath, so grouping widths cannot join separate cul-de-sacs.
 export function miniRoadPaths(index){
   const groups=new Map(),seen=new Set(),empty=[];
+  const stride=index.padding*2>=24?2:1;
   let cellX,cellZ;
   return (x,z)=>{
     const i=Math.floor(x/24),j=Math.floor(z/24);
     if(i===cellX&&j===cellZ)return groups;
     cellX=i;cellZ=j;
     groups.clear();seen.clear();
-    for(let u=i-7;u<=i+7;u++)for(let v=j-7;v<=j+7;v++){
+    // roadIndex pads every segment by 22 m at each end of both axes.
+    // Each box spans at least two 24 m cells per axis. Sampling alternate
+    // cells, including both edges, hits even boxes clipped to one edge cell.
+    for(let u=i-7;u<=i+7;u+=stride)for(let v=j-7;v<=j+7;v+=stride){
       for(const segment of index.get(u*24,v*24,empty)){
         if(seen.has(segment))continue;
         seen.add(segment);
         const [a,b,r]=segment;
-        const w=r.c<8?Math.max(3,(r.widths?laneWidth((a[0]+b[0])/2):r.w)*.8):1.5;
+        const w=r.c<8?Math.max(3,(r.widths?laneWidth((a[0]+b[0])/2):r.w)*.8):r.i===713||r.i===718?3:1.5;
         let path=groups.get(w);
         if(!path)groups.set(w,path=new Path2D());
         path.moveTo(a[0],a[1]);path.lineTo(b[0],b[1]);

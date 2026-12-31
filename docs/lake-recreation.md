@@ -111,3 +111,9 @@ The [map](../map-snapshot.js) reuses surveyed paths 713 and 718 for the east and
 The sand outline follows the south clearing. The volleyball fittings, the lines of travel around the net, the crossing under the pavilion and the last few metres under the north shelter are inferred. Path widths and start offsets reflect game clearance. The grove path stops at the taper because the connection through the trees to 718 is uncertain.
 
 Run `node --test tests/lake-links.test.mjs` for map movement, search and bookmark checks. With the local source server running, `node tests/lake-links.cjs` checks landings and the HUD after successive jumps in both browser profiles.
+
+### Rotating minimap
+
+The walking map and minimap use the same [north bank](../lake-north-links.js), [south bank](../lake-south-links.js) and [dock](../lake-dock-links.js) lines. At phone scale the paths use wider strokes so the loop around the net, the two pool aisles and the landing remain visible. The water follows the existing rim. These display widths do not change clearance in the game.
+
+The minimap caches nearby strokes in 144 m tiles. Its road search samples alternate cells of the padded road index, including the outer rows and columns. Run `node --test tests/garden-mini.test.mjs tests/mini-paths.test.mjs` to check the paths, layer order and coverage against a full grid scan.

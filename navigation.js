@@ -214,11 +214,12 @@ export function withinRoadDistance(roads,x,z,radius) {
 }
 
 export function roadIndex(roads) {
-  const roadH=spatialHash(24);
+  const roadH=spatialHash(24),pad=22;
+  roadH.padding=pad;
   for(const r of roads) for(let k=1;k<r.p.length;k++){
     const a=r.p[k-1], b=r.p[k];
-    roadH.put(Math.min(a[0],b[0])-22,Math.min(a[1],b[1])-22,
-              Math.max(a[0],b[0])+22,Math.max(a[1],b[1])+22,[a,b,r,k]);
+    roadH.put(Math.min(a[0],b[0])-pad,Math.min(a[1],b[1])-pad,
+              Math.max(a[0],b[0])+pad,Math.max(a[1],b[1])+pad,[a,b,r,k]);
   }
   const all=()=>true;
   function nearRoad(x,z,ok=all) {

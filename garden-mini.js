@@ -9,34 +9,53 @@ import {yiyunWalks} from './yiyun-parking.js';
 import {walkLinks} from './haiqing-walk.js';
 import {parkRoute,parkBranch} from './park-walk.js';
 import {lakeRoute,westApproach} from './lake-walk.js';
-import {plazaPoint} from './lake-plaza.js';
-import {pierPoint,dockRows,dockEnd,shortDock} from './lake-pier.js';
+import {plazaPoint,reflectingRim} from './lake-plaza.js';
+import {northLinks} from './lake-north-links.js';
+import {southLinks,sandOutline} from './lake-south-links.js';
+import {dockLinks} from './lake-dock-links.js';
 
 export function gardenMini(D,tops,mall,villas=villaWalks(D)){
-  const layers=[];
+  const layers=[],tiles=new Map();
+  // Group like strokes and consistently wound tower roofs in local tiles.
+  // Each subpath starts with moveTo so openings remain gaps on the HUD.
+  const roofInk='#577366';
   function add(p,ink,w=0,radius=0){
     let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
     for(const [x,z] of p){
       if(x<l)l=x;if(x>r)r=x;if(z<t)t=z;if(z>b)b=z;
     }
-    layers.push({p,ink,w,radius,l:l-radius,r:r+radius,t:t-radius,b:b+radius});
+    const key=(w||ink===roofInk)&&[ink,w,Math.floor(l/144),Math.floor(t/144)].join();
+    const layer=key&&tiles.get(key);
+    if(layer){
+      layer.lines.push(p);
+      layer.l=Math.min(layer.l,l);layer.r=Math.max(layer.r,r);
+      layer.t=Math.min(layer.t,t);layer.b=Math.max(layer.b,b);
+    }else{
+      const a={lines:[p],ink,w,radius,l:l-radius,r:r+radius,t:t-radius,b:b+radius};
+      layers.push(a);
+      if(key)tiles.set(key,a);
+    }
   }
   for(const district of [D.huoli,D.breeze])
     if(district)for(const p of district.pools)add(p,'#4a8fa6');
-  for(const roof of tops)if(/^\d+[座栋]$/.test(roof.name))add(roof.p,'#577366');
+  for(const roof of tops)if(/^\d+[座栋]$/.test(roof.name))add(roof.p,roofInk);
   if(D.huoli){
     add(huoliGateMap.decks[1],'#a48d73');
     add(huoliGateMap.island,'#597f54');
   }
   const sand='#dfc6a5';
   for(const p of lakeDecks())add(p,sand);
-  add([[384,860],[384,869.8]],sand,3);
-  add([plazaPoint(40,0),plazaPoint(5,0)],sand,5);
-  for(const s of dockRows)add([pierPoint(s,dockEnd(s)),pierPoint(s,18)],'#a48d73',1.8);
-  const [a,b,l,r]=shortDock;
-  add([pierPoint(a,l),pierPoint(b,l),pierPoint(b,r),pierPoint(a,r)],'#a48d73');
-  add(lakeRoute,sand,2.7);
-  add(westApproach,sand,4);
+  // Lay the court below the entire tile of approach paths.
+  add(sandOutline,'#aa8861');
+  add([[384,860],[384,869.8]],sand,4.2);
+  const shore=(_w,_inset,p)=>add(p,sand,4.2);
+  northLinks(shore);
+  southLinks(shore);
+  dockLinks((w,_inset,p)=>add(p,w<1?'#bb9e7d':sand,w<1?3:4.2));
+  add([[268.5,398.3]],'#4a8fa6',0,8.92);
+  add(reflectingRim.map(([d,u])=>plazaPoint(d,u)),'#4a8fa6');
+  add([[237.84,697],...lakeRoute],sand,4.2);
+  add([[237.75,762.6],...westApproach],sand,4.2);
   add([[283,768]],sand,0,6.65);
   add(parkRoute,sand,2);
   add(parkBranch,sand,2);
@@ -68,10 +87,13 @@ export function gardenMini(D,tops,mall,villas=villaWalks(D)){
         if(a.l>i*24+174||a.r<i*24-174||a.t>j*24+174||a.b<j*24-174)continue;
         if(!a.path){
           const path=a.path=new Path2D();
-          if(a.radius)path.arc(...a.p[0],a.radius,0,Math.PI*2);
-          else path.moveTo(...a.p[0]);
-          for(let k=1;k<a.p.length;k++)path.lineTo(...a.p[k]);
-          if(!a.w)path.closePath();
+          for(const p of a.lines){
+            if(a.radius)path.arc(...p[0],a.radius,0,Math.PI*2);
+            else path.moveTo(...p[0]);
+            for(let k=1;k<p.length;k++)path.lineTo(...p[k]);
+            if(!a.w)path.closePath();
+          }
+          a.lines=null;
         }
         visible.push(a);
       }

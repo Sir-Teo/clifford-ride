@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {spatialHash} from '../navigation.js';
+import {roadIndex,spatialHash} from '../navigation.js';
 import {laneWidth} from '../kornville-lane.js';
 import {miniRoadPaths,miniOutline} from '../mini-paths.js';
 import {drawPool,isSchoolPool} from '../school-pool-map.js';
@@ -71,4 +71,26 @@ test('pool markings align with all starting blocks and both stair aisles remain 
     assert.ok(Math.abs(x+width/2-laneX(i))<1e-6);
     for(const [u,,w] of blocks.ops.slice(i*2,i*2+2))assert.ok(Math.abs(u+w/2-laneX(i))<1e-6);
   }
+});
+
+test('64 lookups cover the full 15 by 15 road window at every sampled estate junction',()=>{
+  const {roadH}=roadIndex(baked.roads);
+  let calls=0;
+  const paths=miniRoadPaths({...roadH,get(...args){calls++;return roadH.get(...args)}});
+  const segmentKey=(a,b)=>a.join()+':'+b.join();
+  const visited=new Set();
+  for(const r of baked.roads){
+    const [x,z]=r.p[0],i=Math.floor(x/24),j=Math.floor(z/24);
+    if(visited.has(i+','+j))continue;
+    visited.add(i+','+j);
+    const want=new Set(),got=new Set();
+    for(let u=i-7;u<=i+7;u++)for(let v=j-7;v<=j+7;v++)
+      for(const [a,b] of roadH.get(u*24,v*24))want.add(segmentKey(a,b));
+    calls=0;
+    for(const {ops} of paths(x,z).values())for(let k=0;k<ops.length;k+=2)
+      got.add(segmentKey(ops[k].slice(1),ops[k+1].slice(1)));
+    assert.equal(calls,64);
+    assert.deepEqual(got,want);
+  }
+  assert.ok(visited.size>300);
 });

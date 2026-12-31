@@ -23,6 +23,7 @@ import {sailRim} from '../../lake-view.js';
 import {sailMasts} from '../../lake-lighting.js';
 import {pierPoint,dockRows,dockHalfWidth,dockEnd,shortDock} from '../../lake-pier.js';
 import {reflectingRim,plazaPoint} from '../../lake-plaza.js';
+import {sandOutline} from '../../lake-south-links.js';
 import {lakeLinks} from './lake-links.mjs';
 import {lakeRoute,westApproach} from '../../lake-walk.js';
 import {westParkPlan} from '../../west-park-plan.js';
@@ -117,7 +118,7 @@ function sitePlans(){
     for(const p of courtPools())add('pool',p);
   }
   const [promenade,crossing,pier]=lakeDecks();
-  add('sand',[[333.95,830],[340,830],[340,826],[371.1,826],[371.1,845.1],[340,845.1],[340,841],[333.95,841]]);
+  add('sand',sandOutline);
   add('boundary',[[347.8,831.55],[363.8,831.55],[363.8,839.55],[347.8,839.55]]);
   add('gate',[[355.69,830.55],[355.91,830.55],[355.91,840.55],[355.69,840.55]]);
   add('deck',promenade);

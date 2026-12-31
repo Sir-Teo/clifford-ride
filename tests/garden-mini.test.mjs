@@ -7,12 +7,12 @@ import tops from '../data/compact.json' with {type:'json'};
 
 let count=0;
 class Path {
-  points=[];
+  parts=[];
   constructor(){count++}
-  moveTo(...p){this.points.push(p)}
-  lineTo(...p){this.points.push(p)}
-  closePath(){this.closed=true}
-  arc(x,z,r){this.points.push([x,z]);this.radius=r}
+  moveTo(...p){this.parts.push({points:[p]})}
+  lineTo(...p){this.parts.at(-1).points.push(p)}
+  closePath(){this.parts.at(-1).closed=true}
+  arc(x,z,r){this.parts.push({points:[[x,z]],radius:r})}
 }
 const before=globalThis.Path2D;
 test.before(()=>{globalThis.Path2D=Path});
@@ -22,7 +22,10 @@ function radar(paths){
   const draw=gardenMini({...map.D,aqu:true,bqu:true,cqu:true,banshan:true,yiyunCourt:true,mingdu:true,haiqingWalk:true},tops,true,paths);
   return (x,z)=>{
     const paths=[];
-    draw({fill(p){paths.push([p,this.fillStyle])},stroke(p){paths.push([p,this.strokeStyle,this.lineWidth])}},x,z);
+    draw({
+      fill(p){for(const part of p.parts)paths.push([part,this.fillStyle,0,p])},
+      stroke(p){for(const part of p.parts)paths.push([part,this.strokeStyle,this.lineWidth,p])}
+    },x,z);
     return paths;
   };
 }
@@ -58,7 +61,7 @@ test('nearby park and lake paths are cached on first use across turns and return
   for(let i=0;i<50;i++)assert.equal(show(114+i/10,-420)[0][0],park[0][0]);
   assert.equal(count,cached);
   const lake=show(280,768);
-  assert.equal(lake.reduce((n,[p])=>n+(p.points.length>60?p.points.length:0),0),261);
+  assert.equal(lake.reduce((n,[p])=>n+(p.points.length>60?p.points.length:0),0),263);
   assert.ok(lake.some(([p])=>p.radius===6.65));
   const loaded=count;
   show(114,-420);
@@ -75,4 +78,34 @@ test('Cuihu passages and the palm walk share their map traces with the rotating 
   }
   const basin=show(735,136).find(([line,ink])=>ink==='#4a8fa6'&&line.points.length===16);
   assert.ok(basin[0].closed&&inside(basin[0].points,735.33,135.57));
+});
+
+test('lake routes follow the full map around the basins and net, including both docks',()=>{
+  const show=radar();
+  const rounded=p=>p.map(pair=>pair.map(v=>Math.round(v*100)/100));
+  const links=map.walks.filter(r=>r.shore);
+  assert.equal(links.length,18);
+  for(const {p,w} of links){
+    const match=show(...p[0]).find(([line,,width])=>width>=3&&
+      JSON.stringify(rounded(line.points))===JSON.stringify(p));
+    assert.ok(match,p[0].join());
+    assert.equal(match[1],w<1?'#bb9e7d':'#dfc6a5');
+  }
+  const north=show(351,392),pier=show(536,787);
+  assert.ok(north.some(([p,ink])=>p.radius===8.92&&ink==='#4a8fa6'));
+  assert.ok(pier.some(([p,ink])=>p.closed&&ink==='#4a8fa6'&&inside(p.points,575,808)));
+  const court=show(353,842);
+  const sand=court.findIndex(([p,ink])=>p.closed&&ink==='#aa8861'&&inside(p.points,353,842));
+  assert.ok(sand>=0);
+  for(const x of [329.71,346.1])
+    assert.ok(court.findIndex(([p])=>p.points[0][0]===x&&p.points[0][1]===835.55)>sand);
+});
+
+test('nearby matching strokes share one cached path with separate subpaths',()=>{
+  const lines=Array.from({length:32},(_,i)=>({w:2,p:[[100+i,1400],[100+i,1410]]}));
+  const show=radar(lines),visible=show(110,1400);
+  assert.deepEqual(visible.map(([part])=>part.points),lines.map(r=>r.p));
+  assert.equal(new Set(visible.map(row=>row[3])).size,1);
+  assert.equal(show(119,1410)[0][3],visible[0][3]);
+  assert.equal(show(650,1400).length,0);
 });
