@@ -270,14 +270,15 @@ function guard(W,x){
   }
 }
 
+const numberUV=id=>unit.map(([p,q])=>[((id-1)*48+1+46*p)/384,(2+q*60)/576]);
+
 function row(W,sign){
   const {box,panel}=W;
   const yaw=sign<0?0:pi;
   const front=(m,x,y,z,w,h,col,uv)=>panel(m,x,y,sign*z,w,h,yaw,col,uv);
   const block=(x,y,z,w,h,d,col,m='plain')=>box(m,x,y,z*sign,w,h,d,col);
   const tab=(x,y,z,id,w)=>{
-    const coords=unit.map(([p,q])=>[((id-1)*48+1+46*p)/384,(2+q*60)/576]);
-    front('prints',x,y,z,w,w,'#f1e6d8',coords);
+    front('prints',x,y,z,w,w,'#f1e6d8',numberUV(id));
   };
   function locker(x,w,h,id){
     const gap=.012;
@@ -301,9 +302,10 @@ function row(W,sign){
     // Cream headboard, low side rails, inset supports and numbered foot.
     block(x,0,3.021,1.026,.756,.062,ivory);
     block(x,.011,1.05,1.029,.427,.047,ivory);
-    block(x,.262,2.03,.97,.046,1.97,'#a99b84');
+    // Both ends of the platform and rails are inside the boards.
+    box('plain',x,.262,2.03*sign,.97,.046,1.97,'#a99b84',0,0,0,true);
     for(const s of sides){
-      block(x+s*.483,.179,2.031,.048,.195,1.943,cream);
+      box('plain',x+s*.483,.179,2.031*sign,.048,.195,1.943,cream,0,0,0,true);
       // Image 02 shows raised half-rails, absent in the wide room view.
       if(sign>0)guard(W,x+s*.483);
       block(x+s*.488,.011,1.021,.052,.427,.012,ivory);
@@ -399,6 +401,9 @@ function windowWall(W){
       face('plain',-2.469,.04,seam+d*w*.25,w*.5-.012,h-.055,'#bfbbb0');
       face('metal',-2.466,h*.44,seam+d*.041,.026,.104,'#736f69');
       face('metal',-2.464,h*.449,seam+d*.041,.012,.092,'#dbd9d1');
+      // The short pair starts the run of number tabs in the window photo.
+      const id=(count===1?1:5-2*j)+(d<0?1:0);
+      panel('prints',-2.466,h-.104,seam+d*w*.33,.043,.043,pi/2,'#f1e6d8',numberUV(id));
     }
   }
 }

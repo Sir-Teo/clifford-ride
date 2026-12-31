@@ -24,11 +24,11 @@ for(const compact of [true,false])test('Six beds, east sill and west dormitory s
     const sheet=material.map?.image;
     if(sheet)pixels+=sheet.width*sheet.height;
   }
-  assert.ok(meshes.length<=7&&triangles<8600&&vertices<9000);
+  assert.ok(meshes.length<=7&&triangles<8410&&vertices<9000);
   assert.ok(pixels<=(compact?1001000:1132000));
   const print=meshes.find(m=>m.material.map?.image.labels.length);
   assert.deepEqual(print.material.map.image.labels,['1','2','3','4','5','6']);
-  assert.equal(print.geometry.index.count/6,6+12+2+1,'footboards, paired cupboards, two pictures and wall decal');
+  assert.equal(print.geometry.index.count/6,6+12+6+2+1,'footboards, bedside and window cupboards, pictures and wall decal');
   const ray=(x,y,z,dir,distance)=>new Raycaster(new Vector3(x,y,z),new Vector3(dir,0,0),0,distance)
     .intersectObjects(meshes,false).length;
   for(const s of [-1,1]){
@@ -79,6 +79,14 @@ for(const compact of [true,false])test('Six beds, east sill and west dormitory s
   assert.ok(ray(-2.34,.48,-.66,-1,.15));
   assert.equal(ray(-2.34,.75,-.66,-1,.15),0);
   assert.ok(ray(-2.34,.75,-1.55,-1,.15));
+
+  // Read left to right from the aisle. Each tab uses a different
+  // part of the same number sheet as the bed ends.
+  for(const [i,z] of [-.462,-.858,-1.158,-1.7,-1.98,-2.522].entries()){
+    const hit=new Raycaster(new Vector3(-2.34,i<2?.53:.85,z),new Vector3(-1,0,0),0,.15)
+      .intersectObjects(meshes,false)[0];
+    assert.ok(hit?.object===print&&Math.floor(hit.uv.x*8)===i,'window tab '+(i+1));
+  }
 
   // Four bearings from the uncropped 1080 x 810 image. The posters
   // should stay above the two bed heads as the camera is adjusted.
