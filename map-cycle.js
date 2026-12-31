@@ -1,6 +1,6 @@
 import {villaName} from './villa-streets.js';
 import {mapBike} from './map-bike.js';
-import {streetName,districtName,walkArea} from './explore-places.js';
+import {streetName,districtName,walkArea,walkTitle} from './explore-places.js';
 
 // Register input only during a walk. Keep the original IDs and public API
 // so bookmarks, map recovery and changes of mode share the same controls.
@@ -23,7 +23,7 @@ export function cycleControls($,world,lookup,t,follow){
   function stats(){
     const n=villaName(walker.road,walker.x);
     if(n&&lastName!==n){lastName=n;english=streetName(n)}
-    const {villa,garden,title}=walker.road;
+    const {villa,garden}=walker.road,title=walkTitle(walker.road);
     let name;
     const area=walkArea(walker.road);
     if(area)name=title?t(title[1],title[0]):t(area[1],area[0]);

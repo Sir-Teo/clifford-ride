@@ -1,7 +1,7 @@
 import {villaName} from './villa-streets.js';
 import {campusMapStart} from './campus-map-start.js';
 import {cycleControls} from './map-cycle.js';
-import {catalogue,districtName,streetName,walkArea} from './explore-places.js';
+import {catalogue,districtName,streetName,walkArea,walkTitle} from './explore-places.js';
 import {mapPainter} from './explore-paint.js';
 import {visitScene,parsePosition,ridePoint,transformView,viewHash} from './explore-position.js';
 import {groundStart} from './campus-grounds.js';
@@ -112,7 +112,7 @@ export function startExplorer($,world,pins,lang,toggle,plan,lookup){
   function describe(){
     const {x,z}=view;
     const nearby=district(x,z),road=start?.r?.n?villaName(start.r,start.x):'';
-    const park=walkArea(start?.r),labels=start?.r?.title;
+    const park=walkArea(start?.r),labels=walkTitle(start?.r);
     const name=park?(labels?t(labels[1],labels[0]):t(park[1],park[0])):lang()==='en'?streetName(road):road;
     const title=campus?.[lang()]||selected?.[lang()]||name||nearby||t('Clifford Estates','祈福新邨');
     const distance=start?Math.round(Math.hypot(start.x-x,start.z-z)):0;

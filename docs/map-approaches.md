@@ -59,3 +59,9 @@ Open `dist/map-approaches/index.html` with both profiles captured. The maps show
 [The test](../tests/map-approaches.cjs) selects each Places button, then checks the six road variants separately. It runs the game at fixed 50 ms steps with a seeded scene and reduced motion. It sends W, A, S and D key events to pedal, steer and brake. It checks the road projection, steering targets, travel distance, final position within 45 cm, final speed below 0.28 m/s and rendering. A difference over 2 mm between a tick's displacement and free bicycle motion fails the check. The test never moves the bike directly between targets.
 
 These are simulated approaches in the 3D game. The test does not play the 380 map routes, check every door, enter buildings, establish public access or verify a real-world bicycle route. It checks one vehicle sequence. Decorative features and pedestrians can lack collision surfaces. At the 天湖居 doors the nearest point of interest was a kindergarten. The test now checks the entrance label directly. Both profiles now include the southern club lobby and apron. Compact retains the simpler roof and upper windows.
+
+## Transporting the street map
+
+The Pages [packer](../tools/pages/map-pack.mjs) and [reader](../tools/pages/map-unpack.js) use format 4 to store successive changes in each coordinate. The leading digit on a road, walking path or plan selects decimetres, centimetres or millimetres. When none preserves every coordinate exactly the entire line stays in its original form. The build also records the grid index and the single-precision bit pattern for each terrain correction. If a correction needs more precision, the original array is retained.
+
+Before writing the bundle the packer compares the decoded JSON to the original snapshot, including road order and all floating-point coordinates. Run `node --test tests/map-snapshot.test.mjs` for the round trip, backward compatibility with the three previous formats, and routing checks.

@@ -16,6 +16,11 @@ import {kornvillePoolRing} from '../../kornville-pool.js';
 import {courtPools} from '../../shan-court.js';
 import {springPaths} from '../../shan-walk-map.js';
 import {walkLinks} from '../../haiqing-walk.js';
+import {luyiSiteIndex} from '../../luyi-site.js';
+import {nineCourt} from '../../luyi-nine.js';
+import {tenthCourt} from '../../luyi-courts.js';
+import {eastBay,tenthFrame} from '../../luyi-ten-frame.js';
+import {luyiWalks} from '../../luyi-paths.js';
 import {eastPavement,qianseLinks} from '../../qianse-paths.js';
 import {plazaOutline} from '../../qianse.js';
 import {columns} from '../../qianse-court.js';
@@ -80,6 +85,35 @@ function sitePlans(){
   }
   const oval=(x,z,w,d)=>Array.from({length:24},(_,i)=>
     [x+w*Math.cos(Math.PI*i/12),z+d*Math.sin(Math.PI*i/12)]);
+  if(world.D.luyiNine){
+    const rect=(ink,x,z,w,d)=>add(ink,[[x-w,z-d],[x+w,z-d],[x+w,z+d],[x-w,z+d]]);
+    // Use the actual screen openings. The Ninth Street axes in the
+    // parking survey can differ from the door centres by several cm.
+    const jambs=[];
+    for(const l of luyiSiteIndex(world.D,world).values()){
+      if(l.roadIndex!==592&&l.roadIndex!==593)continue;
+      const c=(l.roadIndex===592?nineCourt:tenthCourt)(l,world.ground);
+      if(!c||c.partner)continue;
+      const k=c.scale||1,z=c.z-c.e.nz*(c.short?.56:c.e.run-.05)*k/2;
+      jambs.push([c.x-.91*k,z],[c.x+.91*k,z]);
+      const bay=eastBay(l);
+      if(bay?.x===80.1&&bay.side<0){
+        const {point}=tenthFrame({buf(){}},bay);
+        for(const u of [3.338,6.407]){
+          const [X,,Z]=point(u,0,1.074);
+          add('lantern',oval(X,Z,.44,.44).filter((_,i)=>i%3===0));
+        }
+      }
+    }
+    if(jambs.length)add('jambs',jambs);
+    rect('gate',-110.73,28.44,1.96,.76);
+    rect('mast',-108.01,28.44,.735,.0775);
+    for(const x of [-115.16,-112.29,-109.24])rect('mast',x,31.83,.1875,.1875);
+    for(const [x,z] of [[-89.84,29.83],[-77.84,32.99]]){
+      rect('bench',x,z,.246,.9645);
+      for(const dz of [-1.407,1.407])add('pad',oval(x,z+dz,.43,.43).filter((_,i)=>i%4===0));
+    }
+  }
   if(world.D.aqu&&world.D.bqu){
     add('pool',oval(...palmBasin));
     palmBeds((path,half,colour)=>{
@@ -265,6 +299,7 @@ export function snapshot(){
     qianseLinks(parkLink);
     parkLink(.8,.5,pavement,'绿怡东路步道','Lüyi East footway');
   }
+  walks.push(...luyiWalks(D));
   // Cross the kerbs but keep selectable starts on the paving.
   walks[1].p.unshift([237.84,697]);
   walks[1].inset=5.5;

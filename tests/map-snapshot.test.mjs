@@ -96,3 +96,25 @@ test('translated outlines preserve rounding on both axes and references to resto
   const legacy={delta:2,D:{trees:''},terrain:{nx:1,h:''},footprints:[[10,10,123,-234]]};
   assert.deepEqual(unpackMap(legacy).footprints,[[[10,10],[11.23,7.66]]]);
 });
+
+test('metric lines keep exact bends, unrounded survey points and floating grade corrections',()=>{
+  const source={D:{trees:[],sitePlans:[['pad',[[.1,0],[15.77,.98],[-2,1]]]],
+    water:[[1,[20,-14,-3,4,7,8],[[1,2,3,4,5,6]]]],areas:[[2,[-20,-10,22,100]]]},
+    roads:[{p:[[-4.2,1],[8.5,-3]]},{p:[[1.011,4],[5,6]]},{p:[[Math.PI,2],[3,4]]}],
+    walks:[{p:[[0,-3.25],[-1,0]]}],footprints:[],
+    terrain:{nx:2,h:[0,1,2,3],grades:[0,Math.fround(9.11),3,Math.fround(-.007)]}};
+  const packed=JSON.parse(packMap(source));
+  assert.equal(packed.delta,4);
+  assert.equal(typeof packed.terrain.grades,'string');
+  assert.equal(packed.roads[0].p[0],'1');
+  assert.equal(packed.roads[1].p[0],'3');
+  assert.deepEqual(packed.roads[2],source.roads[2]);
+  const broken=structuredClone(packed);
+  broken.walks[0].p='2#';
+  assert.throws(()=>unpackMap(broken),/Incomplete map pair/);
+  assert.deepEqual(unpackMap(packed),source);
+  source.terrain.grades[1]=Math.PI;
+  assert.deepEqual(unpackMap(JSON.parse(packMap(source))),source);
+  const previous={delta:3,D:{trees:''},roads:source.roads,terrain:{nx:1,h:'',grades:[1,.5]},footprints:[]};
+  assert.deepEqual(unpackMap(previous).roads,source.roads);
+});

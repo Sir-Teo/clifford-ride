@@ -20,11 +20,12 @@ const symbols={
   poi:['#386863','M-4 5V-5L5 -2L-4 1'],
   zone:['#637979','M-4 5V-4H2V5M2 0H5V5M-1 -2V-1M-1 2V3']
 };
-function shape(p,closed=true){
+function shape(p,closed=true,jambs=false){
   const path=new Path2D();
   let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity;
   for(const [x,z] of p){
-    path.lineTo(x,z);
+    if(jambs)path.rect(x-.21,z-.35,.42,.7);
+    else path.lineTo(x,z);
     if(x<l)l=x;if(x>r)r=x;if(z<t)t=z;if(z>b)b=z;
   }
   if(closed)path.closePath();
@@ -56,10 +57,10 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
   const paths=places.labelRoads.filter(r=>r.i!==713&&r.i!==718).concat(mapRoads.slice(roads.length)).map(r=>({...shape(r.p,false),road:r,name:r.n&&streetName(r.n)}))
     .sort((a,b)=>b.road.c-a.road.c||a.road.len-b.road.len);
   const blocks=footprints.map(p=>shape(p));
-  const detailInk={sand:'#efdcb6',court:'#ebe2d5',deck:'#e8cfab',sail:'#fffdf3',fold:'#eae6d6',mast:'#a29475',gate:'#425956',
+  const detailInk={lantern:'#c75136',sand:'#efdcb6',court:'#ebe2d5',deck:'#e8cfab',sail:'#fffdf3',fold:'#eae6d6',mast:'#a29475',gate:'#425956',
     flowers:'#dc8a93',pool:'#93d4e1',roundel:'#f6ecd6',shelter:'#b7b79d',bench:'#b7b79d',pad:'#a5c3ae',tortoise:'#418e7b',rabbit:'#fffcef'};
   const plans=(D.sitePlans||[]).map(([kind,ring])=>{
-    const plan=shape(ring);
+    const plan=shape(ring,true,kind==='jambs');
     if(kind==='steps'){
       // Cache transverse lines at symbol scale, about one per metre.
       const [[x,z],[u,v],[U,V],[X,Z]]=ring;
@@ -76,6 +77,10 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
     for(const plan of plans){
       const {kind,path}=plan;
       if(above!==plan.above||!visible(plan))continue;
+      if(kind==='jambs'){
+        if(s>=2){g.fillStyle='#817764';g.fill(path)}
+        continue;
+      }
       if(kind==='steps'){
         if(s>=2){g.strokeStyle='#8b775c99';g.lineWidth=.8/s;g.stroke(path)}
         continue;

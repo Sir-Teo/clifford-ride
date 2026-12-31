@@ -1,4 +1,4 @@
-import {unpackMap} from './map-unpack.js';
+import {mapLines,unpackMap} from './map-unpack.js';
 
 function difference(values,stride){
   for(let i=values.length-1;i>=stride;i--)values[i]-=values[i-stride];
@@ -20,10 +20,37 @@ function digits(values){
   return text;
 }
 
+function pairs(values){
+  difference(values,2);
+  return digits(values);
+}
+
+// Use the smallest exact metric unit for each polyline. Keep fitted
+// curves and off-grid corners verbatim when millimetres do not suffice.
+function points(line){
+  const coords=line.flat();
+  for(let exponent=1;exponent<=3;exponent++){
+    const scale=10**exponent;
+    if(coords.every(v=>Math.round(v*scale)/scale===v))
+      return exponent+pairs(coords.map(v=>Math.round(v*scale)));
+  }
+  return line;
+}
+
 export function packMap(snapshot){
   const json=JSON.stringify(snapshot);
   const map=JSON.parse(json);
-  map.delta=3;
+  map.delta=4;
+  mapLines(map,points,pairs);
+  const {grades}=map.terrain;
+  if(grades&&grades.every((v,i)=>i%2===0||Math.fround(v)===v)){
+    const height=new Float32Array(1),bits=new Int32Array(height.buffer);
+    for(let i=1;i<grades.length;i+=2){
+      height[0]=grades[i];
+      grades[i]=bits[0];
+    }
+    map.terrain.grades=pairs(grades);
+  }
   difference(map.D.trees,2);
   difference(map.terrain.h,1);
   difference(map.terrain.h,map.terrain.nx);

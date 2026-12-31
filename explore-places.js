@@ -15,8 +15,10 @@ const neighbourhoods={
   祈福缤纷汇:'Binfenhui',祈福名都:'Mingdu','祈福·半山臻品':'Banshan Zhenpin','祈福·名望天下':'Mingwang Tianxia'
 };
 export const districtName=zh=>neighbourhoods[zh]||zh;
-const lakeNames=['祈福湖','Clifford Lake'],parkNames=['千色园','Qianse Garden'];
-export const walkArea=r=>r?.park?parkNames:r?.shore?lakeNames:null;
+const lakeNames=['祈福湖','Clifford Lake'],parkNames=['千色园','Qianse Garden'],luyiNames=['绿怡居','Lüyi'];
+export const walkArea=r=>r?.park?parkNames:r?.shore?lakeNames:r?.luyi?luyiNames:null;
+const ninthEntry=['九街院门','9th St entrance'],tenthEntry=['十街院门','10th St entrance'];
+export const walkTitle=r=>r?.title||(r?.luyi===9?ninthEntry:r?.luyi===10?tenthEntry:null);
 const streets={
   千色园:'Qianse Garden',
   豪景西路:'Haojing West Road',倚湖路:'Yihu Road',倚湖街:'Yihu Street',青怡路:'Qingyi Road',
@@ -280,10 +282,11 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
       caption:{zh:r.title[0],en:r.title[1].replace(' Road gate',' gate')},
       alias:r.garden==='E区'?'翠湖居 '+r.title[0]+' '+r.title[1]:'第十九街棕榈步道 19th Street palm walk'});
   }
-  for(const r of mapRoads)if((r.shore||r.park)&&r.title){
+  for(const r of mapRoads)if(r.title&&walkArea(r)){
     const [x,z]=at(r,r.len*(r.stop??.5)),[zh,en]=r.title;
     const area=walkArea(r);
-    add({zh:area[0]+' · '+zh,en:area[1]+' · '+en,x,z,type:'street',r,caption:{zh,en}});
+    add({zh:area[0]+' · '+zh,en:area[1]+' · '+en,x,z,type:'street',r,caption:{zh,en},
+      alias:r.luyi?'绿怡'+zh:undefined});
   }
   const rank=p=>p.type==='ground'?4:p.type==='room'?3:p.type==='view'?2:p.type==='photo'?1:0;
   const labels=all.filter(p=>p.pr!=null).sort((a,b)=>a.pr-b.pr);
