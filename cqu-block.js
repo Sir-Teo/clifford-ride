@@ -2,7 +2,7 @@
 // U points east, V out towards the street, Y starts at the entrance.
 import {terraceMosaic,offsetMosaic} from './abc-mosaic.js';
 import {wallSeed} from './architecture.js';
-import {cquBay,photographedStreet,slotStair,stairLight} from './cqu-compact.js';
+import {entryHood,cquBay,photographedStreet,slotStair,stairLight} from './cqu-compact.js';
 import {cquPoint} from './cqu-site.js';
 import {terraceColour,terraceHatch,terraceSurvey,tileRepair} from './cqu-roofs.js';
 
@@ -95,15 +95,7 @@ function entry(k,s,c){
   front(-.71,.71,10.817,2.16,2.39,'#aab5b1','foyer',one);
   front(-.71,.71,10.873,1.01,1.057,silver,'metal');
   front(.38,.664,10.85,2.305,2.375,steel,'metal');
-  // Little pitched canopy over the steel grille.
-  panel('tile',[[-1.21,2.91,e],[-1.21,2.5,11.74],[1.21,2.5,11.74],[1.21,2.91,e]],
-    slotStair(s)||s.pitched?[.96,.72,.72]:[.84,.8,.74],[[0,.24],[0,0],[.86,0],[.86,.24]]);
-  block(0,2.416,11.315,2.46,.086,.862,stone);
-  front(1.21,-1.21,e-.004,2.5,2.91,stone);
-  for(const d of [-1,1]){
-    const x=1.21*d;
-    panel(k.wall,[[x,2.5,11.74],[x,2.5,e],[x,2.91,e],[x,2.515,11.74]],c);
-  }
+  entryHood(s,panel);
   if(s.pitched){
     flat(-shaft,shaft,recess,e,top,stone);
     light(0,e,3.64,1.12,1.45,2,wallSeed(s.seed,1));

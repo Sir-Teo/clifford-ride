@@ -22,6 +22,10 @@ export function stairLight(front,v,bars){
   }
   for(const side of [-1,1]){
     const u=side*.36;
+    if(bars){
+      bars(u-.195,u+.195,v+.038,9.55,9.78,'#ecece7',[.47,.47,1,1]);
+      continue;
+    }
     front(u-.115,u+.115,v+.037,9.5,9.65,'#b6b5af','plain');
     front(u-.195,u+.195,v+.038,9.65,9.78,'#ecece7','plain');
   }
@@ -76,6 +80,18 @@ export function compactBayGlass(s,B,n){
 
 const wall='#e2e1d9',ledge='#ccc9bd',stone='#bbb9ae',ink='#3f4444';
 const rect=(u,v,U,V)=>[[u,v],[U,v],[U,V],[u,V]];
+// The fascia runs continuously below four courses of clay tile on 十一街.
+// The back is inset slightly into the stair, leaving no coplanar faces.
+export function entryHood(s,panel){
+  const back=11.326,lip=11.74;
+  const a=[-1.21,2.91,back],b=[-1.21,2.5,lip],c=[1.21,2.5,lip],d=[1.21,2.91,back];
+  const [A,B,C,D]=[a,b,c,d].map(([x,,v])=>[x,2.4,v]);
+  panel('tile',[a,b,c,d],slotStair(s)||s.pitched?'#fccaca':'#ede9e1',
+    [[0,.44],[0,0],[.86,0],[.86,.44]]);
+  for(const p of [[B,C,c,b],[A,B,b,a],[C,D,d,c],[D,A,a,d],[D,C,B,A]])
+    panel('plain',p,ledge);
+}
+
 export function compactLoggias({s,quad,at,gate}){
   const y=s.base,a=s.width/2,lip=11.4,south=s.n>=17;
   const P=(x,h,v)=>[x,h+y,v];
@@ -112,10 +128,11 @@ export function compactLoggias({s,quad,at,gate}){
         rect(.032,.044,.209,.148),wallSeed(s.seed,5,Math.floor(h)));
     }
   }
-  quad('tile',[P(-1.22,2.97,shaft),P(-1.22,2.51,11.78),P(1.22,2.51,11.78),
-    P(1.22,2.97,shaft)],slot?'#fec6b7':'#efe8d8',rect(0,0,.23,.84));
-  slab(-1.24,1.24,shaft,11.78,2.51,stone);
-  face(-1.24,1.24,11.78,2.412,2.515,ledge);
+  entryHood(s,(m,p,c,uv)=>{
+    const q=p.map(a=>P(...a));
+    if(s.side<0){q.reverse();uv?.reverse()}
+    quad(m,q,c,uv);
+  });
   if(south){
     quad('tile',[P(-1.16,10.27,11.66),P(-.04,10.76,shaft),P(.04,10.76,shaft),
       P(1.16,10.27,11.66)],'#f7eee9',rect(0,0,.78,.25));
@@ -169,7 +186,7 @@ export function compactLoggias({s,quad,at,gate}){
       }
     }
     cheek(d*1.04,10.86,shaft,foot,top,ledge);
-    face(d*.878,d*.878+.084,shaft+.04,2.91,top,ledge);
+    if(!s.pitched)face(d*.92-.042,d*.92+.042,shaft+.04,2.91,top,ledge);
     for(const x of [l,r])cheek(x,10.86,lip,foot,top,wall);
     for(const x of [L,R])cheek(x,rear,lip,0,3.12*s.floors-.03,ledge);
     face(l,L,lip,foot,top,wall,[.66,.73,.83,.96]);
@@ -204,7 +221,12 @@ export function compactLoggias({s,quad,at,gate}){
       const j=i+1;
       quad('plain',[pt(i,2.83),pt(j,2.83),pt(j,3.18),pt(i,3.18)],ledge,
         undefined,[.66,.66,age(d,j),age(d,i)]);
-      for(const h of [2.83,3.18])quad('plain',[pt(i,h,lip),pt(i,h),pt(j,h),pt(j,h,lip)],stone);
+    }
+    // Preserve the five curved edges with three quads on each flat face.
+    for(const h of [2.83,3.18]){
+      const rim=[pt(0,h,lip),...Array.from({length:6},(_,i)=>pt(i,h)),pt(5,h,lip)];
+      if((h===2.83)===(s.side>0))rim.reverse();
+      for(let j=1;j<7;j+=2)quad('plain',[rim[0],rim[j],rim[j+1],rim[j+2]],stone);
     }
     const base=at(d*1.27,gate)-y;
     face(d*1.27-.29,d*1.27+.29,gate+.022,base-.12,base+2.19,wall,[.37,.41,.99,.94]);
