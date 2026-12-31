@@ -1,3 +1,4 @@
+import {drawGateFive,drawCrossing} from './gate-five-map.js';
 import {at,pts} from './road-surface.js';
 import {streetName} from './explore-places.js';
 
@@ -133,6 +134,8 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
       }
     }
     drawPlans(g,s,visible,false);
+    const gate=s>=.9&&visible({l:232,r:339,t:-396,b:-284});
+    if(gate)drawGateFive(g,s);
     if(s>.18){
       const shown=blocks.filter(visible);
       g.save();g.translate(.65,Math.min(1.8,2/s));g.fillStyle='#c5c1b5';
@@ -159,6 +162,7 @@ export function mapPainter(canvas,{D,roads,mapRoads=roads,footprints,box},places
       }
     }
     drawPlans(g,s,visible,true);
+    if(gate)drawCrossing(g,s);
     g.restore();
     return active;
   }

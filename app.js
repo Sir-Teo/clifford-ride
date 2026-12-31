@@ -1,3 +1,4 @@
+import {drawGateFive,drawCrossing} from './gate-five-map.js';
 import {tianhuCurveBay} from './tianhu-curve.js';
 import {westApproach as atWestTurn,westOpposingTurn,westYield} from './west-turn.js';
 import {haiqingYield} from './haiqing-merge.js';
@@ -3239,6 +3240,9 @@ function streetMini(school,guide){
     }
     mini.fillStyle='#528061';mini.fillRect(259,-578,93,173);
     mini.fillStyle='#62bfdd';mini.fillRect(345.8,-261,25,50);
+  }
+  if(D.academy&&Math.abs(player.x-286)<214&&Math.abs(player.z+340)<216){
+    drawGateFive(mini,.95);drawCrossing(mini,.95);
   }
   if(school){
     mini.fillStyle='#64e6ca';mini.strokeStyle='#15493d';mini.lineWidth=2;
