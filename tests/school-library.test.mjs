@@ -20,6 +20,15 @@ for(const compact of [true,false])test('Lower Elementary library entrance, shelf
       for(const z of [6.615,8.405])assert.ok(hit(y,z));
     }
     assert.ok(hit(2.47,7.51));
+    // Two vent columns, a break in each run, slots and a lower seam.
+    const cabinet=(y,z)=>new Raycaster(new Vector3(-5,y,z),new Vector3(-1,0,0),0,.3)
+      .intersectObjects(meshes,false)[0].point.x;
+    for(const s of [-1,1]){
+      const z=6.007+s*.286;
+      for(const y of [1.2,1.349,1.949])assert.ok(Math.abs(cabinet(y,z)+5.272)<.0001);
+      for(const y of [.79,1.669])assert.ok(Math.abs(cabinet(y,z)+5.276)<.0001);
+    }
+    assert.ok(Math.abs(cabinet(.5,6.007)+5.272)<.0001);
     // Walk in across the rug, then turn past the two tables to each aisle.
     const p={x:-5.7,z:7.51};
     function walk(x,z){
@@ -28,6 +37,7 @@ for(const compact of [true,false])test('Lower Elementary library entrance, shelf
       assert.ok(Math.hypot(x-p.x,z-p.z)<.001,'Blocked near '+[p.x,p.z]);
     }
     assert.ok(floor.safe(p.x,p.z));
+    walk(-4.526,7.51);walk(-4.526,6.007);walk(-4.526,7.51);
     walk(4.95,7.51);walk(-1.34,7.51);walk(-1.34,4.86);
     const aisles=[-5.1,-3.65,-1.34,.53,2.84,4.66];
     for(const x of aisles){walk(x,4.86);walk(x,.54);walk(x,4.86)}
@@ -48,7 +58,7 @@ for(const compact of [true,false])test('Lower Elementary library entrance, shelf
     assert.ok(words.includes('WE GO BANANAS FOR BOOKS'));
     const spines=meshes.find(m=>m.material.map?.image.height===192);
     assert.equal(spines.geometry.index.count,3130*6);
-    assert.ok(meshes.length<=10&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<=35012);
+    assert.ok(meshes.length<=10&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<=34670);
   }finally{
     room?.dispose();
     if(saved)globalThis.document=saved;else delete globalThis.document;

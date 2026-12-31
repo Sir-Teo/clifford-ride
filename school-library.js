@@ -213,14 +213,19 @@ export function makeLibrary(W){
   shadow(-5.72,9.968,.67,3.03);
   shadow(-5.631,6.007,.7,.946);
   b(-5.631,0,6.007,.65,2.14,.944,'#bcbdb1');
-  for(const h of [0,1.07]){
-    b(-5.296,h+.026,6.007,.04,1.017,.9,trim);
-    b(-5.257,h+.417,6.384,.036,.182,.039,steel);
-    for(let i=0;i<4;i++)for(const s of [-1,1])
-      b(-5.266,h+.79+i*.04,6.007+s*.31,.017,.014,.22,steel);
+  // Both photographs show paired lower doors and two narrow vent
+  // columns above the dark horizontal slots flanking the notice.
+  for(const h of [0,1.07])b(-5.296,h+.026,6.007,.04,1.017,.9,trim);
+  const face=(y,z,w,h,c=steel)=>W.panel('plain',-5.272,y,z,w,h,pi/2,c);
+  face(.026,6.007,.013,1.017);
+  for(const s of [-1,1]){
+    b(-5.257,.417,6.007+s*.358,.036,.182,.039,steel);
+    const z=6.007+s*.286;
+    face(1.184,z,.108,.04,ink);
+    for(let i=0;i<16;i++)if(i!==8)face(1.343+i*.04,z,.063,.012);
   }
-  W.panel('plain',-5.271,1.322,6.021,.249,.338,pi/2,pearl);
-  for(let j=0;j<7;j++)W.panel('plain',-5.268,1.37+j*.037,6.021,.141+.023*(j%3),.009,pi/2,steel);
+  face(1.162,6.007,.278,.544,pearl);
+  for(let j=0;j<7;j++)W.panel('plain',-5.268,1.228+j*.062,6.007,.141+.023*(j%3),.009,pi/2,steel);
   for(const [x,z] of [[-3.312,6.14],[.684,6.11],[3.934,12.21]]){
     const radius=z<8?.609:.72,reach=radius+.145;
     shadow(x,z,1.55,1.31);
@@ -235,7 +240,7 @@ export function makeLibrary(W){
       shadow(u,v,.41,.421);
       for(const t of [-.15,.15]){
         for(const d of [-1,1])beam('metal',p(t,-.003,d*.202),p(t,.37,d*.148),.023,.023,steel,true);
-        beam('metal',p(t,.37,.141),p(t,.737,.21),.023,.024,steel);
+        beam('metal',p(t,.37,.141),p(t,.737,.21),.023,.024,steel,true);
       }
       const tone=i%2?'#c9b99f':'#415781';
       box('plain',u,.359,v,.403,.053,.404,tone,a);
