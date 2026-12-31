@@ -11,7 +11,7 @@ export const hupanYard=({front,index})=>front<0&&index===31?['hedge','#a0bc77']:
 export const hupanDeckTint=i=>deckColour[decks[i]]??deckColour.r;
 export const hupanEastDoor=site=>-.065*site.width;
 export const hupanEastGarage=site=>.244*site.width;
-export function hupanEast({block,windowBay,quad,lin,rng},site){
+export function hupanEast({block,windowBay,quad,lin,rng,buf,point},site){
   const {width:w,depth:d,foundation,index:i,seed}=site;
   const rand=rng(seed),a=w/2-.35,b=d/2,fh=3.2,H=3*fh;
   const wall=lin(['#efede6','#faf9f4','#e5e5df','#ede8db'][rand()*4|0]);
@@ -106,7 +106,32 @@ export function hupanEast({block,windowBay,quad,lin,rng},site){
     };
     const top=k=>edge(k,y),bottom=k=>edge(k,y-h);
     const back=p=>[p[0],p[1],start];
-    function balustrade(p,q){
+    const rim=[back(top(0)),...Array.from({length:n+1},(_,i)=>top(i)),back(top(n))];
+    // The slab is convex. Share the bowed edge and fan from one rear
+    // corner instead of splitting the hidden wall edge at every bay.
+    const slab=buf('white',site.x,site.z);
+    for(const up of [1,-1]){
+      const first=slab.nv;
+      for(const [u,,v] of rim)
+        slab.v(...point(u,up>0?y:y-h,v),0,up,0,0,0,...(up>0?stone:wall));
+      for(let k=1;k<rim.length-1;k++){
+        const j=first+k;
+        if(side===up)slab.tri(first,j+1,j);
+        else slab.tri(first,j,j+1);
+      }
+    }
+    // Mitre the cap at each joint, including the two side returns.
+    const caps=guard&&guard!=='closed'&&rim.map(([u,,v],k)=>{
+      const normal=i=>{
+        const dx=rim[i+1][0]-rim[i][0],dz=rim[i+1][2]-rim[i][2],l=Math.hypot(dx,dz);
+        return [dz/l,-dx/l];
+      };
+      const [a,b]=normal(Math.max(0,k-1)),[c,d]=normal(Math.min(k,n+1));
+      const scale=side*.036/(1+a*c+b*d);
+      return [-scale,scale].map(t=>[u+(a+c)*t,y+.982,v+(b+d)*t]);
+    });
+    function balustrade(k){
+      const p=rim[k],q=rim[k+1];
       const length=Math.hypot(p[0]-q[0],p[2]-q[2]);
       const panel=(lo,hi,c,m)=>face([p,q,q,p].map(([u,,v],j)=>[u,y+(j<2?lo:hi),v]),
         c,m,[[0,0],[length*.78,0],[length*.78,1],[0,1]]);
@@ -123,18 +148,13 @@ export function hupanEast({block,windowBay,quad,lin,rng},site){
         panel(.89,.92,metal,'metal');
       }else panel(0,.92,bronze,'rail');
       panel(.92,.982,bronze,'metal');
-      // The cap also reads as a solid band looking down from above.
-      const dx=side*(q[2]-p[2])*.036/length,dz=-side*(q[0]-p[0])*.036/length;
-      const cap=([u,,v],s)=>[u+s*dx,y+.982,v+s*dz];
-      face([cap(p,-1),cap(q,-1),cap(q,1),cap(p,1)],bronze,'metal');
+      face([caps[k][0],caps[k+1][0],caps[k+1][1],caps[k][1]],bronze,'metal');
     }
     for(let k=0;k<n;k++){
       const p=top(k),q=top(k+1),r=bottom(k),s=bottom(k+1);
       face([r,s,q,p],trim);
-      face([p,q,back(q),back(p)],stone);
-      face([back(r),back(s),s,r],wall);
       if(guard){
-        balustrade(p,q);
+        balustrade(k+1);
         if(guard==='closed')block(p[0],y,p[2],.048,3,.048,metal,'metal');
         else if(k%2===0)block(p[0],y,p[2],.047,.984,.047,bronze,'metal');
       }
@@ -142,7 +162,7 @@ export function hupanEast({block,windowBay,quad,lin,rng},site){
     for(const k of [0,n]){
       const p=top(k),r=bottom(k),s=back(r),q=back(p);
       face(k?[r,s,q,p]:[s,r,p,q],trim);
-      if(guard)balustrade(...(k?[p,q]:[q,p]));
+      if(guard)balustrade(k?n+1:0);
     }
     if(guard)block(top(n)[0],y,top(n)[2],.047,guard==='closed'?3:.984,.047,bronze,'metal');
   }
