@@ -210,11 +210,27 @@ function shade(W){
     box('plain',X,Y+2.94,z,19.84,.277,.294,shell);
     for(let i=-2;i<=2;i++){
       const x=X+4.71*i;
-      cyl('plain',x,Y-.1,z,.147,3.07,'#dfd2c1',9);
+      // Both ends sit inside the foot and beam. Keep the UV seam.
+      const shaft=W.buf('plain',x,z),c=W.lin('#dfd2c1');
+      for(let j=0;j<=9;j++){
+        const a=j*2*Math.PI/9,u=Math.sin(a),v=Math.cos(a),k=shaft.nv;
+        for(const t of [0,1])shaft.v(x+.147*u,Y+(t?2.97:.136),z+.147*v,u,0,v,j/9,t,...c);
+        if(j)shaft.tri(k-2,k,k-1,k,k+1,k-1);
+      }
       cyl('plain',x,Y+.017,z,.164,.14,'#bcb4a9',8);
       solid(x,z,.291,.291);
       if(side<0)box('plain',x,Y+2.95,-1.6,.24,.246,3.69,shell);
     }
+  }
+  // CA film 01:45.26–01:46, main lawn. Carry the uneven trailing
+  // greenery over one edge here, using the avenue's two leaf sprays.
+  const leaves=W.buf('vergeSprays',X,-2.96);
+  for(let i=0;i<31;i++){
+    const x=X+(i-15)*.626,u=i%2?.004:.504;
+    const drop=.34+.107*Math.cos(2.4*i)+(i%7===3?.36:0);
+    const p=(s,t)=>[x+s*(.5-.19*t)+t*.17*Math.sin(i),Y+3.21-drop*t,-2.816+t*(.061+.036*s*Math.cos(i))];
+    for(const d of [-1,1])leaves.quad(p(-1,0),p(1,0),p(1,1),p(-1,1),
+      [0,.15*d,.989*d],[[u,.507],[u+.49,.507],[u+.49,.994],[u,.994]],[.14,.28,.061]);
   }
   // Shallow paired battens cast alternating shadows on the crosswalk.
   for(let j=-16;j<=16;j++)box('plain',X+j*.59,Y+3.188,-1.6,.119,.181,3.76,shell);

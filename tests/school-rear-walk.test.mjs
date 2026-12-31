@@ -11,11 +11,11 @@ import {campusLenses} from '../campus-light.js';
 
 W.setData(data);
 W.prepRoads();
-const walls=[],boxes=[],posts=[],quads=[];
+const walls=[],boxes=[],posts=[],quads=[],shafts=new W.Buf();
 const plants=makeRearWalk({
   ground:W.ground,lin:W.lin,solid:(...a)=>walls.push(a),
   box:(...a)=>boxes.push(a),cyl:(...a)=>posts.push(a),
-  buf:m=>({quad:(...q)=>quads.push([m,...q])})
+  buf:m=>m==='plain'?shafts:({quad:(...q)=>quads.push([m,...q])})
 },{top:45.5});
 
 test('the two coloured paths and both yards tie into the old walk without lawn gaps',()=>{
@@ -55,8 +55,8 @@ test('the bridge covers only the passage and each lamp has a corresponding baked
   for(const {x,z,h} of lights){
     assert.ok(posts.some(([m,X,y,Z])=>m==='white'&&x===X&&Math.abs(z-Z)<.01&&Math.abs(W.ground(x,z)+h-y)<.01));
   }
-  const triangles=boxes.length*12+quads.length*2+posts.reduce((n,p)=>n+4*p[7],0);
-  assert.ok(triangles<3600,triangles+' triangles');
+  const triangles=shafts.ni/3+boxes.length*12+quads.length*2+posts.reduce((n,p)=>n+4*p[7],0);
+  assert.ok(triangles<3540,triangles+' triangles');
 });
 
 test('three open paint pots and two brushes remain on the grass, clear of the chair and tiled path',()=>{
@@ -85,5 +85,36 @@ test('the lawn easels carry overlapping sheets and an open spring clip on each b
     const rim=plane(.1).filter(f=>f.every(([,h])=>h>1.36));
     assert.equal(rim.length,6);
     for(const [u,h] of rim.flat())assert.ok(Math.hypot(u,h-1.404)>.016);
+  }
+});
+
+test('ten open shafts meet the shaded walk and trailing leaves start on its north beam',()=>{
+  const y=W.ground(340.4,-1.6);
+  assert.equal(shafts.ni/3,10*9*2);
+  assert.equal(shafts.nv,200);
+  for(let i=0;i<shafts.nv;i+=20){
+    const [x,h,z]=shafts.P.subarray(3*i,3*i+3);
+    assert.ok(Math.abs(h-y-.136)<.001);
+    assert.ok(walls.some(([u,v])=>Math.hypot(x-u,z-.147-v)<.001));
+    assert.ok(Math.abs(shafts.P[3*i+4]-y-2.97)<.001);
+  }
+  const leaves=quads.filter(q=>q[0]==='vergeSprays');
+  assert.ok(leaves.length>0);
+  // The leaf atlas is front-sided. Buffer orientation must expose
+  // one face in each direction from the same four positions.
+  const sprays=new W.Buf();
+  for(const [, ...args] of leaves)sprays.quad(...args);
+  sprays.orient();
+  for(let i=0;i<sprays.ni;i+=12){
+    const indices=Array.from(sprays.I.slice(i,i+12),k=>k%4);
+    const [a,b,c,d,e,f]=indices;
+    assert.deepEqual(indices.slice(6),[a,c,b,d,f,e]);
+  }
+  for(const [,a,b,c,d] of leaves){
+    for(const [x,h,z] of [a,b]){
+      assert.ok(Math.abs(x-340.4)<9.92&&Math.abs(z+2.96)<.147);
+      assert.ok(h>y+2.94&&h<y+3.217);
+    }
+    for(const [,h,z] of [c,d])assert.ok(h>y+2.35&&h<a[1]&&z> -2.81);
   }
 });
