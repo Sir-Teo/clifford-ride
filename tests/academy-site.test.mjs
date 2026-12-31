@@ -403,7 +403,12 @@ test('hall, pool wing and both classroom elevations vary reflections while other
   makeAcademyHall(f.env);
   const panes=f.planes.filter(([m])=>m==='foyer'||m==='lobbyGlass');
   const lookout=panes.filter(([m,a])=>m==='foyer'&&a[0]>400&&a[2]>-339&&a[2]<-335);
-  assert.equal(lookout.length,4);
+  // Four fixed windows and the smaller pane inset in the west door.
+  assert.equal(lookout.length,5);
+  const door=lookout.filter(([,a])=>close(a[0],400.723));
+  assert.equal(door.length,1);
+  assert.deepEqual(door[0][5],[-1,0,0]);
+  assert.ok(close(door[0][2][2]-door[0][1][2],.696));
   const wing=panes.filter(([m,a])=>m==='foyer'&&a[0]>380&&a[0]<400);
   assert.equal(wing.length,38);
   const pool=panes.filter(([m,a,,,d,n])=>m==='foyer'&&n[0]===1&&a[0]>335.4&&a[0]<335.6&&
@@ -419,7 +424,7 @@ test('hall, pool wing and both classroom elevations vary reflections while other
     const [m,a,b,c,d,n,uv,col]=q;
     if(lookout.includes(q)){
       assert.deepEqual(uv,[[0,0],[1,0],[1,1],[0,1]]);
-      assert.deepEqual(col,W.lin(n[0]===-1?'#4e6463':'#566968'));
+      assert.deepEqual(col,W.lin(q===door[0]?'#485959':n[0]===-1?'#4e6463':'#566968'));
       continue;
     }
     const courtFace=m==='foyer'&&n[0]>.99&&a[0]>334.6&&a[0]<335.6&&a[2]<-327;
