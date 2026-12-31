@@ -142,3 +142,31 @@ test('the grass shoulder keeps the open Hupan walk clear across to 621',()=>{
   }
   assert.equal(last,.176);
 });
+
+test('fieldstone and raised path edges face outward, with the tile grid on grade',()=>{
+  let walls=0,edges=0,surfaces=0,short=0,long=0;
+  function quad(a,b,c,d,n){
+    const p=[a,b,c,d];
+    if(!p.every(([x,,z])=>x>=222&&x<=233.4&&z>679&&z<714))return;
+    if(n[0]===1&&a[0]===222.148){
+      assert.ok((b[1]-a[1])*(c[2]-a[2])-(c[1]-a[1])*(b[2]-a[2])>0);
+      walls++;
+    }
+    if(!p.every(([x,,z])=>Math.abs(z-697-.9*(237.8-x)/51.2)<1.455))return;
+    if(n[2]){
+      assert.ok(n[2]*(b[0]-a[0])*(c[1]-a[1])>0);
+      edges++;
+    }else if(n[1]===1){
+      const h=a[1]-W.ground(a[0],a[2]);
+      if(Math.abs(h-.146)<1e-6)surfaces++;
+      else if(c[0]-a[0]<.01)short++;
+      else long++;
+      for(const [i,j] of [[0,1],[1,2],[2,3],[3,0],[0,2]]){
+        const [x,y,z]=p[i].map((v,k)=>(v+p[j][k])/2);
+        assert.ok(Math.abs(y-W.ground(x,z)-h)<.0001,[x,z,h].join());
+      }
+    }
+  }
+  lakeviewPassage({...W,buf:m=>m==='hedge'?{quad(){}}:{quad},box(){},cyl(){},solid(){},sign(){}},true);
+  assert.deepEqual({walls,edges,surfaces,short,long},{walls:10,edges:12,surfaces:6,short:42,long:50});
+});

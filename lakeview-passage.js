@@ -51,19 +51,29 @@ function pavement({buf,ground,lin}){
     p.map(([x,,z])=>[x*scale,z*scale]),c);
   const tile=lin('#c3bcaf'),joint=lin('#847d72');
   // Under the pergola the square cream tiles give way to irregular stone.
-  for(const [a,b,count,m] of [[222,223.45,7,'plain'],[223.45,226.1,6,'hupanStone'],[226.1,233.4,35,'plain']]){
+  // The taper changes at 226.5 and 232.5, the terrain grade at 230.
+  // Run the joints continuously between those breaks, under the cross seams.
+  for(const [a,count,ends] of [[222,7,[223.45]],[223.45,0,[226.1]],[226.1,35,[226.5,230,232.5,233.4]]]){
+    const b=ends.at(-1);
+    const quad=(l,r,s,u,h)=>[path(l,s,h),path(l,u,h),path(r,u,h),path(r,s,h)];
     for(let i=0;i<count;i++){
-      const x=a+(b-a)*i/count,X=a+(b-a)*(i+1)/count;
-      const quad=(l,r,s,u,h)=>[path(l,s,h),path(l,u,h),path(r,u,h),path(r,s,h)];
-      panel(m,quad(x,X,-1,1,.146),m==='plain'?tile:[.69,.67,.64],m==='plain'?.43:.68);
-      if(m==='plain'){
-        panel(m,quad(x,x+.009,-1,1,.148),joint);
+      const x=a+(b-a)*i/count;
+      panel('plain',quad(x,x+.009,-1,1,.149),joint);
+    }
+    let x=a;
+    for(const X of ends){
+      if(count){
+        panel('plain',quad(x,X,-1,1,.146),tile);
         for(let j=1;j<11;j++){
           const d=2*j/11-1;
-          panel(m,quad(x+.009,X,d,d+.008,.148),joint);
+          panel('plain',quad(x,X,d,d+.008,.148),joint);
         }
+      }else panel('hupanStone',quad(x,X,-1,1,.146),[.69,.67,.64],.68);
+      for(const s of [-1,1]){
+        const edge=[path(x,s,-.052),path(X,s,-.052),path(X,s,.146),path(x,s,.146)];
+        panel('plain',s<0?edge.reverse():edge,joint,.4,[0,0,s]);
       }
-      for(const s of [-1,1])panel('plain',[path(x,s,-.052),path(X,s,-.052),path(X,s,.146),path(x,s,.146)],joint,.4,[0,0,s]);
+      x=X;
     }
   }
   // White end markings between the parked saloons on the lake side.
@@ -164,6 +174,7 @@ function gardens(W,compact){
     for(let i=0;i<5;i++){
       const z=a+(start-a)*i/5,Z=a+(start-a)*(i+1)/5,h=ground(222,z),H=ground(222,Z);
       const pts=[[222.148,h-.14,z],[222.148,h+1.89,z],[222.148,H+1.89,Z],[222.148,H-.14,Z]];
+      if(s<0)pts.reverse();
       buf('hupanStone',222,z).quad(...pts,[1,0,0],pts.map(([,v,u])=>[u*.23,v*.75]),[.88,.82,.71]);
       box('plain',222.19,h-.2,z,.38,2.54,.37,ivory);
       box('plain',222.19,h+2.34,z,.44,.08,.45,stone);

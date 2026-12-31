@@ -21,3 +21,11 @@ The [passage model](../lakeview-passage.js) connects the end of the existing vil
 Two parked cars formerly occupied the villa side. One crossed the riding line about 3.5 m into the footway. The cars now occupy two estimated lake-side spaces with a gap opposite the gate. Four trees from the original survey that the villa overlay had hidden reappear on the verge. The local plant and car records keep their original counts.
 
 Run `node --test tests/lakeview-passage.test.mjs tests/hupan-paths.test.mjs tests/lakeview-east.test.mjs`. The [checks](../tests/lakeview-passage.test.mjs) cover the first 祈福新邨 polygon, post clearance, both pavement joins and the car tyres in both graphics modes. Browser rides covered the passage and the adjacent stretch of 环湖西路 in both directions with moving traffic switched off.
+
+## Stone facing and the tiled approach
+
+[Look west from the road](../index.html#survey/232/697.1/270/-7/65/1.7). The 2017 entrance and kerb views above show the change from square paving to stone under the pergola. The northern fieldstone panels and raised path edge had their faces reversed, so their lighting flipped when viewed from outside. Both now face outwards. The tile spacing and the exact points where the walkway widens remain estimates.
+
+The paving now follows the two changes in width and the terrain break at x 230. The 42 cross joints remain visible. Running the lengthwise joints through each flat section reduces the path mesh from 1,212 to 220 triangles in both profiles. The source module grew by 139 bytes with gzip at level 9, with no new textures or materials.
+
+The [passage checks](../tests/lakeview-passage.test.mjs) compare the mesh against the terrain and verify the direction of both stone faces and path edges. Desktop Chromium and mobile WebKit covered 39.87 m from the road through the gate to x 216 and back, with a maximum height change of 1.23 cm per simulation step.
