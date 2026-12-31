@@ -39,7 +39,7 @@ test('both 湖景路 mouths have clear kerbs and a continuous passage between th
   assert.equal(plates.length,4);
   for(const [,x,y,z,w,h,d] of plates){
     assert.ok(poles.some(([,X,Y,Z,r])=>X===x&&Z===z&&Y<y&&w>2*r&&d>2*r));
-    assert.ok(y<W.ground(x,z)+.09&&y+h>W.ground(x,z)+.09);
+    assert.ok(y<W.ground(x,z)+.156&&y+h>W.ground(x,z)+.156);
   }
   const plaque=boxes.filter(([m])=>m==='plain');
   assert.equal(plaque.length,1);
@@ -47,8 +47,8 @@ test('both 湖景路 mouths have clear kerbs and a continuous passage between th
   assert.ok(z>695&&z<697&&segmentDistance(x,z,...W.roads[719].p)-d/2>1.39);
   assert.ok(boxes.some(([m,X,Y,Z,width,height,depth])=>m==='hedge'&&
     x<X-width/2&&x+w/2>X-width/2&&y>Y&&y+h<Y+height&&Math.abs(z-Z)<depth/2));
-  assert.equal(mesh.ni/3,160);
+  assert.equal(mesh.ni/3,160+4*(5*16+6));
   const triangles=mesh.ni/3+boxes.length*12+poles.reduce((n,p)=>n+4*p[7],0);
-  assert.ok(triangles<=1360,triangles);
+  assert.ok(triangles<=1064,triangles);
   assert.ok(mesh.P.subarray(0,mesh.nv*3).every(Number.isFinite));
 });

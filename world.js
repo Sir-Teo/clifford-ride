@@ -1,3 +1,5 @@
+import {lakeviewStreet,thresholdDrop} from './lakeview-grade.js';
+import {thresholdSamples,thresholdPaving,nearThreshold,inThreshold} from './lakeview-thresholds.js';
 import {tianhuBayLift} from './tianhu-parking.js';
 import {mingjiaBayLift} from './mingjia-parking.js';
 import {onStationSlope,stationDrop,stationPaint,stationRoad,stationSamples} from './station-return.js';
@@ -1127,8 +1129,9 @@ function outerStep(i,d){
 }
 function ribbon(m,r,cols,yo,uv,shut){
   const ramp=m==='pave'&&cols[0][0]>0&&clubZebraRoad(r);
+  const villa=shut&&cols[0][0]>0&&lakeviewStreet(r);
   const mouth=shut&&cols[0][0]>0&&stationRoad(r);
-  const all=ribbonStations(r,0,r.len),base=ramp?clubZebraStations(r,all):mouth?stationSamples(r,all):all;
+  const all=ribbonStations(r,0,r.len),base=villa?thresholdSamples(r,all):ramp?clubZebraStations(r,all):mouth?stationSamples(r,all):all;
   const stations=shut&&D.qiWest?turnStations(r,base):base,surface=m==='road'||m==='lane';
   const batch=buf(m,...r.p[0]),first=batch.nv,start=batch.ni;
   const path=!surface&&r.c>=8;
@@ -1151,6 +1154,10 @@ function ribbon(m,r,cols,yo,uv,shut){
         shut(x+tx*1.55,z+tz*1.55,r,.9))y=.056;
       if(D.qiWest)y=turnLevel(r.i,d,o)??y;
       if(mouth&&onStationSlope(x))y=yo;
+      if(villa&&nearThreshold(q[1])){
+        // The tiled apron replaces the two middle panels.
+        y=inThreshold(q[1])?.056:yo;
+      }
     }
     const verge=r.i===649&&m==='pave'&&cols[0][0]>0&&villaMargins(r,q[1]);
     const bend=bends&&bends.get(d),extra=shut?outerStep(r.i,d):0;
@@ -1160,7 +1167,7 @@ function ribbon(m,r,cols,yo,uv,shut){
       const x=bend?bend[0][0]+fraction*(bend[1][0]-bend[0][0]):q[0]-tz*offset*mi;
       const z=bend?bend[0][1]+fraction*(bend[1][1]-bend[0][1]):q[1]+tx*offset*mi;
       const u=walk?walk+(path?o:Math.abs(o)-r.w/2-(r.c===7?.08:1.135)):surface?offset:x*uv;
-      const i=batch.v(x,ground(x,z)-(ramp?clubZebraDrop(x,z):mouth&&y===yo?stationDrop(x):0)+(y===yo?y-(verge&&drop===.15?.33:drop):y),z,0,1,0,east?u+east[1]:u,surface||walk?d:z*uv,c[0],c[1],c[2]);
+      const i=batch.v(x,ground(x,z)-(villa&&y===yo?thresholdDrop(q[1]):ramp?clubZebraDrop(x,z):mouth&&y===yo?stationDrop(x):0)+(y===yo?y-(verge&&drop===.15?.33:drop):y),z,0,1,0,east?u+east[1]:u,surface||walk?d:z*uv,c[0],c[1],c[2]);
       if(surface)batch.C[i*4+3]=profile;
     }
     // Both carriageways and the flat crossover already provide
@@ -1521,8 +1528,9 @@ function kerbs(bays,compact){
       if(s<0&&D.fireStation&&r.i===648)continue;
       const ramp=s>0&&clubZebraRoad(r);
       const mouth=s>0&&stationRoad(r);
-      const samples=mouth||ramp?(mouth&&stations)||Array.from({length:n+1},(_,i)=>r.len*i/n):null;
-      const cuts=mouth?stationSamples(r,samples):ramp?clubZebraStations(r,samples):garden?gardenKerbSamples(r,s,compact):stations??
+      const villa=s>0&&lakeviewStreet(r);
+      const samples=mouth||ramp||villa?(mouth&&stations)||Array.from({length:n+1},(_,i)=>r.len*i/n):null;
+      const cuts=villa?thresholdSamples(r,samples):mouth?stationSamples(r,samples):ramp?clubZebraStations(r,samples):garden?gardenKerbSamples(r,s,compact):stations??
         (s>0&&D.fuyiCourt?stopKerbs(r,n):null);
       let p0=null,w0=null,previous=0;
       for(let i=0;i<=(cuts?cuts.length-1:n);i++){
@@ -1540,7 +1548,7 @@ function kerbs(bays,compact){
           (D.bqu&&!r.s&&k[0]>605&&k[0]<856&&/^福华.+街$/.test(r.n))||
           (D.cqu&&!r.s&&k[0]>413&&k[0]<605&&/^福华.+街$/.test(r.n))||
           (D.hujing&&!r.s&&/^湖景.+街$/.test(r.n))||(D.kangyi&&r.i>=D.kangyi.start)||D.hupan&&r.n==='豪景西路'&&k[2]>352&&k[2]<857;
-        const top=y+(driveway?.02:garden?drivewayKerb(k[0],k[2]):.12)-(mouth?stationDrop(k[0]):0);
+        const top=y+(driveway?.02:garden?drivewayKerb(k[0],k[2]):.12)-(villa?thresholdDrop(q[1]):mouth?stationDrop(k[0]):0);
         // Only the outside shoulders of the two 月明轩 drives return
         // around the grass banks. Their last stones are in yue-entrance.
         const gateReturn=D.yue&&s===1&&(r.i===D.yue.start+2&&d<13.7||r.i===D.yue.start+7&&d>15.4);
@@ -1628,6 +1636,7 @@ export function makeRoads(bays=D.bays||[],compact=false){
   for(const r of roads){
     const h=r.w/2,y=RY[r.c],main=r.c<8,[m,finish]=streetFinish(r);
     const c=tints[finish];
+    if(lakeviewStreet(r))thresholdPaving({buf,ground,lin,roads},r);
     // The cross-slope transitions on these streets can hide the lane
     // surface under a terrain triangle if a single face spans its width.
     const cs=[];const n=broadRibbon(r,compact)?1:Math.max(1,Math.ceil(r.w/(r.i===191?1.3:2.6)));for(let k=0;k<=n;k++)cs.push([-h+r.w*k/n,c]);

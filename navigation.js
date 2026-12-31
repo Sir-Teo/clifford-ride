@@ -1,3 +1,4 @@
+import {lakeviewStreet,thresholdDrop} from './lakeview-grade.js';
 import {stationDrop,stationRoad} from './station-return.js';
 import {clubZebraRoad,clubZebraDrop} from './office-landing.js';
 import {villaMargins,villaPaved} from './fuyi-verge.js';
@@ -100,13 +101,18 @@ export function roadLift(roadH,x,z,height){
        z<Math.min(a[1],b[1])-reach||z>Math.max(a[1],b[1])+reach)continue;
     const d=segmentDistance(x,z,a,b,r.widths?projection:null);
     const half=(r.widths?laneWidth(projection[1]):r.w)/2;
-    if(d<half)deck=Math.max(deck,height(r.c));
-    else if(r.s&&(villa?villaPaved(villa,d-half):d<half+2.1)){
-      walk=Math.max(walk,height(r.c)+.11-(clubZebraRoad(r)?clubZebraDrop(x,z):z<849&&stationRoad(r)?stationDrop(x):0));
+    if(d<half){
+      deck=Math.max(deck,height(r.c));
+      if((r.i===715||r.i===719)&&x>119&&x<125.4&&thresholdDrop(z)){
+        entry=true;
+        walk=Math.max(walk,.156);
+      }
+    }else if(r.s&&(villa?villaPaved(villa,d-half):d<half+2.1)){
+      walk=Math.max(walk,height(r.c)+.11-(x>119&&lakeviewStreet(r)?thresholdDrop(z):clubZebraRoad(r)?clubZebraDrop(x,z):z<849&&stationRoad(r)?stationDrop(x):0));
       if(r.i===449||r.i===725)entry=true;
     }
   }
-  // Paths 435 and 561 pass under uncut entry paving. A vehicle road
+  // Paths 435, 561, 715 and 719 pass under entry paving. A vehicle road
   // still removes the kerb and takes precedence at the junction.
   return entry&&deck===height(9)?walk:deck||walk;
 }

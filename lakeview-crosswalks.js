@@ -38,6 +38,24 @@ function disc(W,x,z,dog){
   mark(W,x-.031,y,z,.242,.045,'#a62124',-1);
 }
 
+// The five paint bands share a shaft. Only the exposed top needs a lid.
+function reflector(W,x,y,z){
+  const B=W.buf('plain',x,z),red=W.lin('#a2362e'),white=W.lin('#eeeae0');
+  const ring=Array.from({length:8},(_,i)=>[Math.cos(i*Math.PI/4),Math.sin(i*Math.PI/4)]);
+  for(let j=0;j<5;j++){
+    const start=B.nv;
+    for(const [i,[u,v]] of ring.entries()){
+      const a=start+i*2,b=start+((i+1)%8)*2;
+      for(const k of [0,1])
+        B.v(x+.061*u,y+.202*(j+k),z+.061*v,u,0,v,i/8,k,...(j%2?white:red));
+      B.tri(a,a+1,b,b,a+1,b+1);
+    }
+  }
+  const top=B.nv;
+  for(const [u,v] of ring)B.v(x+.061*u,y+1.01,z+.061*v,0,1,0,u,v,...red);
+  for(let i=1;i<7;i++)B.tri(top,top+i+1,top+i);
+}
+
 export function lakeviewCrosswalks(W){
   if(W.roads?.[622]?.n!=='湖景路')return;
   for(const [id,x] of [[715,121.54],[719,122.18]]){
@@ -45,11 +63,11 @@ export function lakeviewCrosswalks(W){
     const z=a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]);
     for(const side of [-1,1]){
       const t=z+side*.845,y=W.ground(x,t);
-      W.cyl('metal',x,y+.064,t,.037,.897,'#b3b3a9',8);
-      W.box('metal',x,y+.074,t,.122,.042,.16,'#726d61');
+      W.cyl('metal',x,y+.13,t,.037,.897,'#b3b3a9',8);
+      W.box('metal',x,y+.14,t,.122,.042,.16,'#726d61');
       W.walls.push([x,t-.037,x,t+.037]);
       const X=x+.43,Z=z+side*1.37,h=W.ground(X,Z);
-      for(let j=0;j<5;j++)W.cyl('plain',X,h+.202*j,Z,.061,.202,j%2?'#eeeae0':'#a2362e',8);
+      reflector(W,X,h,Z);
       W.walls.push([X,Z-.062,X,Z+.062]);
       // Set the two tiers back from the clear strip used by walkers.
       for(let i=0;i<3;i++){

@@ -27,7 +27,7 @@ async function run(){
       const {ground}=await import('./world.js');
       const {player:b,tick,key,R,S}=ride;
       const walker=S.getObjectByName('Walker');
-      let maxStep=0,peak,turns=0,distance=0,linkStep=0,drift=0;
+      let maxStep=0,peak,turns=0,distance=0,gateStep=0,linkStep=0,drift=0;
       function walk([x,z],onLink){
         const X=b.x,Z=b.z,length=Math.hypot(x-X,z-Z);
         distance+=length;
@@ -40,6 +40,8 @@ async function run(){
           tick(Math.min(.05,d/5.4));
           const step=Math.abs(b.y-y);
           if(!Number.isFinite(step))throw Error('Invalid floor at '+[b.x,b.z]);
+          if(b.x>119&&b.x<126&&(Math.abs(b.z-442.8)<3||Math.abs(b.z-697.9)<3))
+            gateStep=Math.max(gateStep,step);
           if(step>maxStep){maxStep=step;peak=[b.x,b.z]}
           if(onLink){
             // Reaching each waypoint alone can hide a sideways slide
@@ -87,11 +89,12 @@ async function run(){
       }
       key.w=key.shift=0;
       ride.render();
-      return {turns,distance,maxStep,peak,linkStep,drift,gl:R.getContext().getError(),same:!!walker&&walker===S.getObjectByName('Walker')};
+      return {turns,distance,maxStep,peak,gateStep,linkStep,drift,gl:R.getContext().getError(),same:!!walker&&walker===S.getObjectByName('Walker')};
     });
     assert.deepEqual(errors,[]);
     assert.equal(result.turns,59);
     assert.ok(result.distance>1400&&result.same&&result.maxStep<.165,JSON.stringify(result));
+    assert.ok(result.gateStep>0&&result.gateStep<.045,JSON.stringify(result));
     assert.equal(result.gl,0);
     console.log(phone?'WebKit':'Chromium',result);
   }finally{await browser.close()}
