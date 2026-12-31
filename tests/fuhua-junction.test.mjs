@@ -11,14 +11,14 @@ import {junctionSignals,masts} from '../fuhua-signals.js';
 
 W.setData(data);
 W.prepRoads();
-const buffers={},solids=[],walls=[];
+const buffers={},solids=[],walls=[],metal=[];
 const site={
-  ...W,walls,mats:{flatpaint:{}},box(){},cyl(){},sign(){},
+  ...W,walls,mats:{flatpaint:{}},box:(m,...args)=>{if(m==='metal')metal.push(args)},cyl(){},sign(){},
   solid:(...args)=>solids.push(args),buf:key=>buffers[key]??=new W.Buf()
 };
 const signals=junctionController(W.roads);
 crossingPaving(site);
-const planting=junctionEdges(site);
+const planting=junctionEdges(site),fenceMarks=buffers.metal.ni;
 junctionSignals(site,signals);
 const paintLength=buffers.flatpaint.nv;
 fuhuaPaving(site,true);
@@ -131,6 +131,36 @@ test('the parking bays clear the islands, entrance lane, and white fence',()=>{
   for(let z=-960;z<=-919;z++){
     assert.ok(inJunction(614.5,z)&&inJunction(593,z));
     assert.ok(!inJunction(580,z));
+  }
+});
+
+test('the white loops and single rail meet the posts on all seventeen sloping panels',()=>{
+  const {P,U,ni,nv}=buffers.fuhuaLoops;
+  assert.equal(nv,17*4);
+  assert.equal(ni,17*6);
+  const parts=metal.filter(([x,,z])=>x>611&&x<614&&z< -925);
+  const posts=parts.filter(p=>p[3]===.078),rails=parts.filter(p=>p[3]===.058);
+  assert.equal(posts.length,18);
+  assert.equal(rails.length,17);
+
+  assert.equal(fenceMarks,(18*2+2)*6);
+  assert.ok(parts.length*12+(ni+fenceMarks)/3<760);
+  const near=(a,b)=>assert.ok(Math.abs(a-b)<.0001,[a,b].join());
+  for(const [i,[x,y,z,,height,length,,yaw,pitch]] of rails.entries()){
+    const rise=-length*Math.sin(pitch),run=length*Math.cos(pitch);
+    assert.deepEqual([...U.slice(8*i,8*i+8)],[0,0,0,1,9,1,9,0]);
+    for(const j of [0,1]){
+      const d=j-.5,[X,Y,Z]=posts[i+j],base=W.ground(X,Z)+junctionLevel(Z);
+      near(x+d*run*Math.sin(yaw),X);
+      near(z+d*run*Math.cos(yaw),Z);
+      near(y+d*rise,base+.127);
+      near(Y,base+.06);
+      const v=i*12+j*9;
+      near(P[v],X);near(P[v+2],Z);
+      near(P[v+1],base+.18);
+      assert.ok(P[v+1]<y+d*rise+height);
+      near(P[v+1+(j?-3:3)],base+.64);
+    }
   }
 });
 

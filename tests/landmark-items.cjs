@@ -13,6 +13,33 @@ const bays=[
   [585.6,-858.6],[586.8,-823.47],[613.36,-820.4],[613.39,-815.3],[613.42,-809.7],
   [607.58,-957.96],[607.58,-952.43],[607.58,-946.99]
 ];
+// Replay ordinary controls at 20 Hz. A negative lead backs out. The
+// three northernmost spaces share the longer turns in deep-north.
+function departures(page,quality){
+  const arc=(lead,turn,roll=17)=>{
+    const gas=lead<0?-.59375:.2,lock=Math.sign(turn);
+    // Seven ticks means steer in place before moving.
+    const start=Math.abs(lead)===7?[7,0,lock]:[Math.abs(lead),gas,0];
+    return [start,[Math.abs(turn),gas,lock],[roll,gas,0],[10,0,0]];
+  };
+  const shift=(sign,n)=>[[12,0,sign],[n,.2,sign],[n+2,.2,-sign],[24,.2,0],[10,0,0]];
+  const plans=[
+    ...[[23,-38],[-9,-38],[24,38],[23,38],[-10,-38],[22,38],[23,38],[-7,-43],
+      [23,38],[-9,-38],[20,-38],[20,-38],[-7,43],[19,-38]].map(([d,s])=>[613,arc(d,s)]),
+    [608,shift(-1,27)],[608,shift(1,26)],[608,arc(27,-33)],[608,arc(18,42)],[608,arc(17,43)],
+    ...Array.from({length:9},(_,i)=>[4,shift(i%3?1:-1,20)]),
+    [245,[[12,0,1],[79,.2,1],[48,.2,0],[11,0,0]]],
+    [245,[[10,-1,1],...shift(-1,33)]],
+    [614,arc(34,25)],[614,quality==='compact'?arc(7,-56):arc(34,25)],[614,arc(-13,-25,21)]
+  ];
+  return require('./aisle-fixture.cjs')('landmarks',plans.map(([id,plan],i)=>
+    [id,...bays[i],plan]))(page,quality);
+}
+async function coverage(page){
+  const driven=await page.evaluate(()=>window.departures());
+  for(const [x,z] of bays)assert.ok(driven.some(([a,b])=>Math.hypot(a-x,b-z)<.01),
+    'Missing departure at '+[x,z]);
+}
 require('./drive-fixture.cjs')('survey/493.2/87/155/-17/76/3.4',[async(p,quality)=>{
   const result=await p.evaluate(async bays=>{
     const {thingH,access,clearFoot,blocked,surf,R,render,veh}=ride;
@@ -42,4 +69,4 @@ require('./drive-fixture.cjs')('survey/493.2/87/155/-17/76/3.4',[async(p,quality
   },bays);
   assert.equal(result,0);
   console.log(quality,bays.length,'accessible parked cars');
-}]);
+},departures,require('./deep-north.cjs'),coverage],true,52);

@@ -188,26 +188,7 @@ export function junctionEdges(W){
     plant(609.01,z,1,.71,.34);
     for(let j=0;j<5;j++)plant(608.6,z+j*.68-1.62,2,.67,.35);
   }
-  // Fan the northern fence out around the manoeuvring aisle, returning
-  // to the club-side island below the last bay. Leave the service lane
-  // east of the fence open along its entire length.
-  const fence=[[613.31,-959.38,0],[613.31,-945.48,7],[611.56,-939.66,3],[611.75,-926.08,7]];
-  for(let j=1;j<fence.length;j++){
-    const [a,b]=fence[j-1],[A,B,n]=fence[j];
-    const dx=(A-a)/n,dz=(B-b)/n,L=Math.hypot(dx,dz),h=Math.atan2(dx,dz);
-    W.solid((a+A)/2,(b+B)/2,.148,L*n,h);
-    for(let i=0;i<n+(j===fence.length-1);i++){
-      const x=a+i*dx,z=b+i*dz,y=W.ground(x,z);
-      W.box('metal',x,y+.12,z,.078,.784,.075,'#eeeeeb',h);
-      W.box('metal',x,y+.088,z,.319,.12,.27,'#444948',h);
-      if(i===n)break;
-      for(const sign of [-1,1]){
-        for(const v of [.42,.797])
-          W.box('metal',x+dx/2+.02*sign,y+v+.047,z+dz/2,.041,.036,L+.002,'#e5e8e6',h,-.054);
-        W.box('metal',x+dx/2+.028*sign,y+.65,z+dz/2,.036,.042,L+.072,'#ebede4',h,-.054+sign*.237);
-      }
-    }
-  }
+  parkingFence(W);
   for(const z of bays)plants.push({x:bayX,z,s:yaw,k:4});
   for(const x of [641.9,647.05,652.2,662,667.2,672.37,677.58,682.71,687.86,693.04,698.22,703.42]){
     const z=officeAxis(x),y=W.ground(x,z)+.151;
@@ -216,4 +197,55 @@ export function junctionEdges(W){
       W.cyl('metal',x,y+.036+i*.104,z,.122-i*.019,.104,i%2?'#ebeadb':'#15534a',8,.103-i*.019);
   }
   return plants;
+}
+
+// The reverse views at the palm bays show white loops on a single low
+// rail. Repeat one open arch per tile, with a shaded edge on the tube.
+function parkingFence({mats,cv,tx,buf,ground,box,solid}){
+  if(mats.rail&&!mats.fuhuaLoops){
+    const [c,g]=cv(64,128);
+    g.beginPath();g.moveTo(9,128);g.arc(32,29,23,Math.PI,2*Math.PI);g.lineTo(55,128);
+    g.lineWidth=9;g.strokeStyle='#a1a7a6';g.stroke();
+    g.lineWidth=6;g.strokeStyle='#ffffff';g.stroke();
+    const rail=mats.fuhuaLoops=mats.rail.clone();
+    rail.map=tx(c);
+    rail.map.wrapS=mats.rail.map.wrapS;
+  }
+  const hoops=buf('fuhuaLoops',613,-949),marks=buf('metal',613,-949);
+  const fence=[[613.31,-959.38,0],[613.31,-945.48,7],[611.56,-939.66,3],[611.75,-926.08,7]];
+  for(let j=1;j<fence.length;j++){
+    const [a,b]=fence[j-1],[A,B,n]=fence[j];
+    const dx=(A-a)/n,dz=(B-b)/n,L=Math.hypot(dx,dz),h=Math.atan2(dx,dz);
+    solid((a+A)/2,(b+B)/2,.148,L*n,h);
+    for(let i=0;i<=n;i++){
+      const x=a+i*dx,z=b+i*dz,y=ground(x,z)+junctionLevel(z);
+      if(i<n||j===fence.length-1){
+        box('metal',x,y-.034,z,.319,.114,.27,'#444948',h);
+        box('metal',x,y+.06,z,.078,.615,.075,'#eeeeeb',h);
+        // Low amber tabs face the lanes. The north end carries a
+        // diagonal yellow stripe facing back towards the parked row.
+        for(const s of [-1,1]){
+          const nx=s*dz/L,nz=-s*dx/L;
+          const tab=(u,v)=>[x+.041*nx-u*nz,y+v,z+.041*nz+u*nx];
+          marks.quad(tab(-.031,.21),tab(-.031,.29),tab(.031,.29),tab(.031,.21),
+            [nx,0,nz],uv,[1,.324,.042]);
+        }
+        if(j===1&&!i){
+          const plate=(v,V,tilt,d,c)=>{
+            const corner=(u,t)=>[x+u,y+t+u*tilt,z+d];
+            marks.quad(corner(-.034,v),corner(.034,v),corner(.034,V),corner(-.034,V),[0,0,1],uv,c);
+          };
+          plate(.327,.592,0,.04,[.035,.035,.029]);
+          plate(.416,.514,1,.043,[1,.815,.04]);
+        }
+      }
+      if(i===n)break;
+      const Y=ground(x+dx,z+dz)+junctionLevel(z+dz),slope=Y-y;
+      box('metal',x+dx/2,(y+Y)/2+.127,z+dz/2,.058,.066,Math.hypot(L,slope),
+        '#e5e8e6',h,-Math.atan2(slope,L));
+      const point=(t,v)=>[x+dx*t,y+slope*t+v,z+dz*t];
+      hoops.quad(point(0,.18),point(0,.64),point(1,.64),point(1,.18),
+        [dz/L,0,-dx/L],[[0,0],[0,1],[9,1],[9,0]],[1,1,1]);
+    }
+  }
 }
