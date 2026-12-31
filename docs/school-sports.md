@@ -27,6 +27,12 @@ The goal spans about 84 pixels and the front of the penalty area about 603. With
 
 **Walk nearby** starts on the pitch. To approach the [west pergola](https://teozeng.dev/clifford-ride/#campus/bend), walk straight from the south bend start, then turn left between the posts. The [two frames](../school-bend.js) use estimated bays, open slats, shrubs and trailing vines. Their posts and planters block movement only on the athletics deck. The [clearance checks](../tests/campus-deck.test.mjs) cover the curve outside lane eight, both openings and both aisles. The [map and gallery test](../tests/campus-photos.cjs) checks the transfer onto the deck and the Gate 5 walk.
 
+### The rear goal cord
+
+In the [公众号 · 祈福新邨 field photograph](https://q9.itc.cn/images01/20260319/1c71309a00e34157ba7ecd25b03ef050.jpeg), the top edge of the net dips behind the straight white crossbar. Compare the [2019 11B1 and 11B2 sports day film at 02:40](https://www.bilibili.com/video/BV1CJ41127ms/?t=160). Frames at 160.6, 161.0 and 161.5 seconds place the opposite goal beside the tent and red track. The cut at 162 seconds ends that view. The film establishes the setting, but the distant net cannot establish its shape. The 32 cm dip and use of the same curve at both ends are estimates.
+
+The [south goal close-up](../index.html#survey/305.5/-444/180/-12/73/8.28) shows where the roof and rear panels meet. Four sections share a continuous seam. The smaller practice goals keep their rigid frames and use eight sides per upright. This saves 32 mesh triangles across the six goals. The close-up submits 36 more triangles in each renderer, with draw calls unchanged at 217 on touch WebKit and 737 on desktop Chromium. The module grew by 285 bytes gzip. Both browsers completed a 178 m circuit from the [field start](../index.html#campus/field) around the south goal and back on the same deck.
+
 ## The southeast crossing on film
 
 The [school’s Pink Shirt Day video](https://cliffordschool.org/wp-content/uploads/2023/05/2023-pink-shirt-day-clifford-international-school-panyu-guangzhou-china.mp4) identifies the event as 2022 on screen. The file was posted under 2023. The teal window panels, twin stair towers and three central window banks behind the goal at 00:26 and 01:09–01:14 identify the recreation hall. The camera looks south across the striped field. The [overhead view](https://teozeng.dev/clifford-ride/#survey/322/-419/124/-30/65/26) reproduces the relationship between the bend and the courts.

@@ -354,9 +354,9 @@ function materials({mats,night,cv,tx}){
 
 // One mesh tile for goals, court nets and basket nets. Back and sides
 // meet at shared points even where the crossbar projects past its rear brace.
-function net({buf,lin},a,b,c,d,color=white,pitch=.108){
+function net({buf,lin},a,b,c,d,color=white,pitch=.108,grid){
   const A=new Vector3(...a),U=new Vector3(...b).sub(A),V=new Vector3(...d).sub(A);
-  const w=U.length()/(8*pitch),h=V.length()/(8*pitch);
+  const w=grid?.[0]??U.length()/(8*pitch),h=grid?.[1]??V.length()/(8*pitch);
   buf('schoolCord',a[0],a[2]).quad(a,b,c,d,U.cross(V).normalize().toArray(),
     [[0,0],[w,0],[w,h],[0,h]],lin(color));
 }
@@ -368,14 +368,28 @@ function goal(env,y,{x,z,dx,dz,half,h,d,r}){
   const p=(u,v,H)=>[x+dx*v-dz*u,y+H,z+dz*v+dx*u];
   for(const side of [-half,half]){
     const a=p(side,0,0),b=p(side,d,0),c=p(side,d*.52,h),e=p(side,0,h);
-    env.cyl('white',...a,r,h,white,10);
+    env.cyl('white',...a,r,h,white,dz?10:8);
     rod(env,a,b,.055);rod(env,b,c,.041);rod(env,c,e,.044);
     net(env,a,b,c,e);
   }
-  for(const [v,H,w] of [[0,h,r*2],[d*.52,h,.042],[d,.022,.048]])
+  for(const [v,H,w] of [[0,h,r*2],[d,.022,.048]])
     rod(env,p(-half,v,H),p(half,v,H),w);
-  net(env,p(-half,d,0),p(half,d,0),p(half,d*.52,h),p(-half,d*.52,h));
-  net(env,p(-half,0,h),p(half,0,h),p(half,d*.52,h),p(-half,d*.52,h));
+  // The south goal's rear cord dips between the braces. Keep the
+  // crossbar level and share the same knots across the roof and back.
+  if(!dz)rod(env,p(-half,d*.52,h),p(half,d*.52,h),.042);
+  const n=dz?4:1;
+  const knot=t=>p(t*half,d*.52,h-(dz?.32:0)*(1-t*t));
+  for(let i=0;i<n;i++){
+    const a=2*i/n-1,b=2*(i+1)/n-1,A=knot(a),B=knot(b);
+    // Sixteen cells per section. Keep the vertical count constant
+    // across sections even where the top seam drops towards the turf.
+    net(env,p(a*half,d,0),p(b*half,d,0),B,A,white,.108,dz?[2,3]:null);
+    net(env,p(a*half,0,h),p(b*half,0,h),B,A,white,.108,dz?[2,1.25]:null);
+    if(dz)for(const [v,H] of [[-.032,0],[0,-.032]]){
+      const hem=([X,Y,Z])=>[X,Y+H,Z+dz*v];
+      standFace(env,'metal',white,A,B,hem(B),hem(A));
+    }
+  }
 }
 
 // The near pair seen through the blue tents at 05:29.55 in 运动会.

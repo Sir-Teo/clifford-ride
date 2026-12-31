@@ -188,6 +188,28 @@ test('eight lanes on a 400 m oval surround six netted goal frames',()=>{
   }
 });
 
+test('full-size nets dip behind a level crossbar with matching roof and back seams',()=>{
+  for(const {x,z,dz,h,half,d} of schoolSportsPlan(W.D).goals.filter(g=>g.dz)){
+    const seam=z+dz*d*.52;
+    const strips=nets.filter(([,a,b,c,e])=>c[2]===seam&&e[2]===seam&&a[0]!==b[0]);
+    const roof=strips.filter(([,a])=>a[2]===z);
+    const back=strips.filter(([,a])=>a[2]===z+dz*d);
+    assert.equal(roof.length,4);
+    assert.equal(back.length,4);
+    for(const [i,[,a,b,c,e,,uv]] of roof.entries()){
+      assert.equal(a[1],deck+h);
+      assert.equal(b[1],deck+h);
+      assert.deepEqual([c,e],back[i].slice(3,5));
+      if(i)assert.deepEqual(e,roof[i-1][3]);
+      assert.equal(uv[1][0],back[i][6][1][0]);
+      for(const [X,Y] of [e,c]){
+        const dip=.32*(1-((X-x)/half)**2);
+        assert.ok(Math.abs(Y-(deck+h-dip))<1e-6);
+      }
+    }
+  }
+});
+
 test('one east-facing 9 by 5 display and six mast arrays share a night material',()=>{
   const panels=boxes.filter(([, , , , ,h,d])=>h===5&&d===9);
   assert.equal(panels.length,1);assert.ok(panels[0][1]>252.91);
