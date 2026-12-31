@@ -143,9 +143,28 @@ export function lakeForecourt(site){
     bars.quad(pt(l,b),pt(r,b),pt(r,t),pt(l,t),[0,0,1],uv,white);
   // Dark tapered street fixture with a grey domed cap at the east turn.
   const x=510.68,z=860.29,y=point(x,z)[1];
-  site.cyl('metal',x,y-.05,z,.224,.611,'#232a32',8,.181);
-  site.cyl('metal',x,y+.561,z,.251,.123,'#757f87',8,.182);
-  site.cyl('metal',x,y+.684,z,.182,.067,'#9aa2ab',8,.082);
+  // Both views show a projecting dark lip beneath the rounded grey cap.
+  // Reuse the dome rings, splitting only for hard edges or a colour change.
+  const shell=buf('metal',x,z),body=lin('#232a32'),cap=lin('#858e96');
+  function ring(r,h,ny,tint,from){
+    const start=shell.nv,n=Math.sqrt(1-ny*ny);
+    for(let i=0;i<8;i++){
+      const a=i*Math.PI/4,c=Math.cos(a),s=Math.sin(a);
+      shell.v(x+r*c,y+h,z+r*s,c*n,ny,s*n,0,0,...tint);
+      if(from!==undefined){
+        const j=(i+1)%8;
+        shell.tri(from+i,start+i,start+j,from+i,start+j,from+j);
+      }
+    }
+    return start;
+  }
+  ring(.181,.535,.08,body,ring(.224,-.05,.08,body));
+  ring(.251,.535,-1,body,ring(.181,.535,-1,body));
+  ring(.251,.57,0,body,ring(.251,.535,0,body));
+  const dome=ring(.251,.57,.3,cap);
+  const crown=ring(.103,.735,.92,cap,ring(.19,.676,.65,cap,dome));
+  const tip=shell.v(x,y+.756,z,0,1,0,0,0,...cap);
+  for(let i=0;i<8;i++)shell.tri(crown+i,tip,crown+(i+1)%8);
   solid(x,z,.44,.44);
   // The row of two-wheelers stops short of the pedestrian opening.
   for(const [x,s] of [[495.6,.17],[496.8,.12],[497.97,.32]])

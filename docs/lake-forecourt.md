@@ -39,3 +39,9 @@ The [walk](../tests/lake-forecourt-walk.cjs) follows the pink paving past the si
 A ridge on the 12 m grid made the player climb 12.66 cm in one step. The two cells beside the opening now use 2 m triangles. The grass approaches the existing landward coping, which contributes its 24 cm width to walking contact. The water side of the path and the shore keep their grades. At the other end the bricks taper down over six metres. An extra row at Z 848 follows the change of slope under the player's feet.
 
 The [route test](../tests/estate-lake.cjs) measured a maximum step of 2.25 cm on the grass crossing in both directions in desktop Chromium and touch WebKit. The [surface tests](../tests/lake-forecourt.test.mjs) sample five lines through the gap and check the grass against the path. The terrain adds 140 triangles and 91 vertices. Sharing the paving rows saves eight triangles and 173 vertices. The two views retained their draw counts and use the existing textures.
+
+## Eastern rim
+
+[Look down at the bend toward the first parking bay](../index.html#survey/509.7/862.2/27/-28/42/1.56). Both May 2017 views in “The plate and eastern corner” show a thin dark rim beneath the grey dome, extending past the narrow top of the body. The 7 cm projection, 3.5 cm rim thickness and curve of the dome are estimates. The images leave the fixture's use unclear.
+
+The open-bottom shell replaces three capped cylinders in the existing metal batch. It uses 88 triangles and 73 vertices, down from 96 and 156. The standalone module grew by 313 bytes with level 9 gzip. The collision footprint stays 44 cm square. Desktop Chromium and compact touch WebKit both completed the 42.69 m walk out to the first bay and back with a largest step of 3.11 cm and no WebGL errors.

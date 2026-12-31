@@ -15,15 +15,15 @@ test('the ring road forecourt keeps the turning space and tree gap clear',()=>{
   fanPlants(items);
   for(const {x,z,k} of items)if(k<4)assert.ok(!southFan(x,z,.58),[x,z].join());
   const mesh=new W.Buf(),solids=[],lamps=[],bikes=[],signs=[];
-  const buffers={lakePave:mesh},boxes=[],drums=[];
+  const buffers={lakePave:mesh},boxes=[];
   let triangles=0;
   lakeForecourt({ground:W.ground,lin:W.lin,mats:{lakePave:{},lakeDownlight:{}},items:bikes,sign:(...args)=>signs.push(args),
-    buf:m=>buffers[m]??=new W.Buf(),solid:(...q)=>solids.push(q),
-    cyl(...q){triangles+=4*q[7];drums.push(q)},
+    buf:(m,x)=>buffers[m==='metal'&&x>=500?'east':m]??=new W.Buf(),solid:(...q)=>solids.push(q),
+    cyl(...q){triangles+=4*q[7]},
     box(...q){triangles+=12;boxes.push(q)},
     at:(...q)=>q,put(m,g,p){triangles+=g.index.count/3;lamps.push(p)}});
   for(const b of Object.values(buffers))triangles+=b.ni/3;
-  assert.ok(triangles+2*signs.length<1700,String(triangles));
+  assert.ok(triangles+2*signs.length<=1672,String(triangles));
   assert.equal(signs.length,1);
   const [,u,H,v,a,w1,h1]=signs[0];
   const plate=boxes.find(b=>b[1]===u&&b[4]===w1);
@@ -45,11 +45,25 @@ test('the ring road forecourt keeps the turning space and tree gap clear',()=>{
     face++;
   }
   assert.equal(face,32);
-  const cap=drums.filter(q=>q[1]>510&&q[3]>860);
-  assert.equal(cap.length,3);
-  const [,x,y,z]=cap[0];
-  assert.ok(y<lakeFloor(x,z,W.ground,18.31)&&solids.some(([u,v])=>u===x&&v===z));
-  for(let i=1;i<3;i++)assert.ok(Math.abs(cap[i-1][2]+cap[i-1][5]-cap[i][2])<1e-6);
+  // The dark lip overhangs the stem by 7 cm. Only its underside faces down.
+  const shell=buffers.east,x=510.68,z=860.29;
+  assert.ok(solids.some(([u,v,w,d])=>u===x&&v===z&&w===.44&&d===.44));
+  assert.ok(shell.P[1]<lakeFloor(x,z,W.ground,18.31));
+  assert.ok(shell.nv<=73&&shell.ni/3<=88);
+  let underside=0;
+  for(let i=0;i<shell.ni;i+=3){
+    const [a,b,c]=shell.I.subarray(i,i+3);
+    const delta=j=>[0,1,2].map(k=>shell.P[j*3+k]-shell.P[a*3+k]);
+    const [u,v,s]=delta(b),[U,V,S]=delta(c);
+    const [nx,ny,nz]=shell.N.subarray(a*4,a*4+3);
+    assert.ok((v*S-s*V)*nx+(s*U-u*S)*ny+(u*V-v*U)*nz>0);
+    if(ny<0){
+      const r=[a,b,c].map(j=>Math.hypot(shell.P[j*3]-x,shell.P[j*3+2]-z));
+      assert.ok(Math.abs(Math.max(...r)-Math.min(...r)-.07)<.0001);
+      underside++;
+    }
+  }
+  assert.equal(underside,16);
   assert.equal(lamps.length,3);
   assert.equal(bikes.length,3);
   for(const {x,z} of bikes)solids.push([x,z,.95,1.9]);
