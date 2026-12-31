@@ -96,7 +96,10 @@ test('each silver rim closes against the roof and the underside faces down',()=>
     }
     assert.equal(underside,30);
     for(let i=0;i<32;i++){
-      const k=3*(base+3*i+1);
+      const top=base+3*i+1,k=3*top;
+      // The narrow rim should catch sky light at the top and turn down
+      // before the flat underside, without adding a second rim strip.
+      assert.ok(B.N[(top-1)*4+1]<0&&B.N[top*4+1]>0);
       assert.ok(Math.abs(Math.hypot(B.P[k]-x,B.P[k+2]-z)-shadeRadius)<.001);
       assert.ok(Math.abs(B.P[k+1]-y-.021)<.001);
       // A raised rib follows every even panel.
@@ -164,5 +167,26 @@ test('the 92 slim rail inserts meet the straight beams above the sloping terrace
       faces++;
     }
     assert.equal(faces,4*92);
+  }
+});
+
+test('each tiled drum seats on a closed ledge and meets the shade collar without internal caps',()=>{
+  const {batches:{plain:B}}=render(true);
+  const profile=[[.63,-.09],[.63,.13],[.565,.13],[.565,2.46],[.84,2.89]];
+  for(const [x,z] of shades){
+    const y=floor(x,z);
+    const match=(i,[r,h])=>Math.abs(Math.hypot(B.P[3*i]-x,B.P[3*i+2]-z)-r)<.0001&&
+      Math.abs(B.P[3*i+1]-y-h)<.0001;
+    const start=Array.from({length:B.nv},(_,i)=>i).find(i=>match(i,profile[0]));
+    assert.notEqual(start,undefined);
+    for(let k=0;k<4;k++)for(let i=0;i<16;i++){
+      const j=start+32*k+2*i;
+      assert.ok(match(j,profile[k])&&match(j+1,profile[k+1]));
+      if(k<3)assert.deepEqual(B.P.subarray(3*(j+1),3*(j+2)),B.P.subarray(3*(j+32),3*(j+33)));
+      if(k===3)assert.ok(B.C[4*j]>B.C[4*j+4]&&B.N[4*j+1]<0);
+    }
+    let count=0;
+    for(let i=0;i<B.ni;i++)if(B.I[i]>=start&&B.I[i]<start+128)count++;
+    assert.equal(count/3,128);
   }
 });

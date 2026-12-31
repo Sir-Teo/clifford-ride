@@ -121,21 +121,31 @@ function pavilion({cyl,solid,buf,lin},floor){
   for(const [x,z] of shades){
     const y=floor(x,z),eave=y+2.93;
     solid(x,z,1.1,1.1);
-    cyl('plain',x,y-.09,z,.63,.22,sand,16);
-    cyl('white',x,y+.11,z,.565,2.36,ivory,16);
-    cyl('plain',x,y+2.46,z,.56,.43,'#e5dac0',16,.84);
     cyl('metal',x,eave+.57,z,.43,.14,'#ad8465',16,.26);
     const stone=buf('plain',x,z),metal=buf('metal',x,z);
     const joint=lin('#b7aa91'),rib=lin('#edf2ee'),seam=lin('#7f6754');
     const skin=['#bacacb','#ced7d5','#bccacc','#d1d7d5'].map(lin);
     const point=(a,r,h)=>[x+r*Math.cos(a),eave+h,z+r*Math.sin(a)];
+    // Open rings share the exact edges of the plinth, tiled drum and
+    // collar. Shade the foot and the flare below the reflective rim.
+    for(const [r,l,R,h,c,L,H] of [[.63,-3.02,.63,-2.8,sand,.56,.95],
+      [.63,-2.8,.565,-2.8,sand,1,.85],[.565,-2.8,.565,-.47,ivory,.95,.79],
+      [.565,-.47,.84,-.04,'#e5dac0',.8,.46]]){
+      const start=stone.nv,t=Math.atan2(r-R,h-l),col=lin(c);
+      for(let i=0;i<16;i++){
+        const a=i*tau/16,f=Math.cos(t),j=start+2*i,k=start+2*((i+1)%16);
+        for(const [p,y,d] of [[r,l,L],[R,h,H]])
+          stone.v(...point(a,p,y),f*Math.cos(a),Math.sin(t),f*Math.sin(a),0,0,...col.map(v=>v*d));
+        stone.tri(j,j+1,k,k,j+1,k+1);
+      }
+    }
     // The silver skin closes the roof. Share the copper rim vertices
     // between sectors, with a separate flat, lighter underside.
     const base=metal.nv,edge=lin('#a0765f'),soffit=lin('#cfb899');
     for(let i=0;i<32;i++){
       const a=i*tau/32,j=base+3*i,k=base+3*((i+1)%32);
       for(const h of [-.13,.021])
-        metal.v(...point(a,shadeRadius,h),Math.cos(a),0,Math.sin(a),0,0,...edge);
+        metal.v(...point(a,shadeRadius,h),.8*Math.cos(a),h<0?-.6:.6,.8*Math.sin(a),0,0,...edge);
       metal.v(...point(a,shadeRadius,-.13),0,-1,0,0,0,...soffit);
       metal.tri(j,j+1,k,k,j+1,k+1);
       if(i>0&&i<31)metal.tri(base+2,j+2,k+2);
@@ -154,11 +164,11 @@ function pavilion({cyl,solid,buf,lin},floor){
       panel(metal,a-.006,a+.006,.39,.628,2.99,.036,rib);
       const quad=(A,B,l,h)=>{
         const t=(A+B)/2;
-        stone.quad(point(A,.575,l),point(A,.575,h),point(B,.575,h),point(B,.575,l),
+        stone.quad(point(A,.569,l),point(A,.569,h),point(B,.569,h),point(B,.569,l),
           [Math.cos(t),0,Math.sin(t)],[[0,0],[0,1],[1,1],[1,0]],joint);
       };
       // Dark tapered seams fan out above the tile joints. The collar
-      // widens from .56 to .84 over .43 m, ending inside the soffit.
+      // widens from .565 to .84 over .43 m, ending inside the soffit.
       stone.quad(point(a-.012,.569,-.47),point(a-.057,.798,-.124),
         point(a+.057,.798,-.124),point(a+.012,.569,-.47),
         [.838*Math.cos(a),-.546,.838*Math.sin(a)],[[0,0],[0,1],[1,1],[1,0]],seam);
