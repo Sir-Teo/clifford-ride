@@ -16,8 +16,9 @@ export function galleryMap(g,player,i,guide){
   g.beginPath();g.arc(132,132,132,0,Math.PI*2);g.clip();
   g.fillStyle='#233a35';g.fillRect(0,0,264,264);
   g.translate(132,150);g.rotate(-player.h);g.scale(scale,scale);
-  if(!i&&player.z< -315){
-    g.save();g.translate(-player.x,-player.z);drawAtrium(g);g.restore();
+  const upper=i===lastFloor;
+  if((!i||upper)&&player.z< -315){
+    g.save();g.translate(-player.x,-player.z);drawAtrium(g,scale,upper);g.restore();
   }
   // Only the floor plan uses gallery coordinates. The trail comes from
   // the outdoor map and crosses the threshold in campus coordinates.
@@ -31,8 +32,11 @@ export function galleryMap(g,player,i,guide){
     rect(frontX+5.72,frontZ+27.94,4.75,2.04,gold);
     for(let n=1;n<8;n++)rect(frontX+5.72+n*4.75/8,frontZ+27.94,.12,2.04,wall);
     rect(frontX+11.2,frontZ+30.1,2.3,3.25,entry);
-  }else if(i===lastFloor){
-    rect(classX,frontZ-14.45,9.9,2.46,floor);
+  }else if(upper){
+    // The library passage meets the west end of the upper balcony.
+    rect(classX,frontZ-14.45,9.85,2.46,floor);
+    rect(classX+9.47,frontZ-13.99,.83,1.54,entry);
+    rect(classX-.38,frontZ-14.04,.76,1.64,entry);
     rect(frontX+2.8,frontZ-28.95,8,14.15,'#9bcbb9');
   }else{
     const drama=studioDoors[i].id==='drama';
@@ -70,8 +74,11 @@ export function galleryMap(g,player,i,guide){
   }
   // A gold pointer shows which end of the flight to approach, even
   // beyond the edge of the radar. It disappears on the flight itself.
-  const dx=frontX+.98-x,dz=bottom+(i===lastFloor?run+1:-1)-z;
-  if(!guide&&Math.hypot(dx,dz)>13&&!(z>=bottom&&z<=bottom+run&&x<frontX+steps.edge)){
+  // Follow the passage to the hall before turning east. A straight
+  // bearing to the stairs from the library would cross Room 502.
+  const passage=upper&&player.x<292.6&&player.z< -331.48;
+  const dx=frontX+.98-x,dz=bottom+(upper?run+1:-1)-z;
+  if(!guide&&!passage&&Math.hypot(dx,dz)>13&&!(z>=bottom&&z<=bottom+run&&x<frontX+steps.edge)){
     g.save();g.translate(x,z);g.rotate(Math.atan2(dx,-dz));
     g.translate(0,-Math.min(10.8,Math.hypot(dx,dz)));
     g.fillStyle=gold;g.strokeStyle=wall;g.lineWidth=.29;
@@ -81,5 +88,6 @@ export function galleryMap(g,player,i,guide){
   g.restore();
   g.translate(-player.x,-player.z);
   if(guide)drawTrail(g,player,guide,scale);
+  else if(passage)drawTrail(g,player,{line:[[291.28,player.z],[291.28,-329.26],[330.1,-329.26]]},scale);
   g.restore();
 }

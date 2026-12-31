@@ -105,3 +105,21 @@ test('following the next campus waypoint reaches every room and leads back downs
     if(target.storey)follow(target,lobby);
   }
 });
+
+test('a library detour returns through the passage before turning towards 502 or the stairs',()=>{
+  for(const target of showcaseStops){
+    const start=B(291.28,-339,4,Math.PI);
+    for(const lang of ['en','zh']){
+      const guide=trailGuide(target,start,wing,lang);
+      assert.deepEqual(guide.line[1],[291.28,-329.26]);
+      assert.match(guide.text,lang==='en'?/↑ .*Back to the gallery/:/↑ .*返回长廊/);
+      assert.equal(guide.line[2][1],-329.26);
+      assert.ok(guide.line[2][0]>292.6);
+    }
+    for(const x of [291.28,292.7,293.52]){
+      const hall=trailGuide(target,B(x,-329.26,4,Math.PI/2),wing,'en');
+      assert.match(hall.text,/↑ .*(Along the gallery|Stairs down)/);
+      assert.equal(hall.line[1][1],-329.26);
+    }
+  }
+});

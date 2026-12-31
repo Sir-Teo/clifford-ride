@@ -76,6 +76,11 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact';
         render();
         if(R.getContext().getError())throw Error('Rendering floor '+(floor+1));
       }
+      // A detour into the library passage must lead back around 502.
+      to(291.28,-329.26);to(291.28,-339);
+      if(!trail.textContent.includes('Back to the gallery'))throw Error(trail.textContent);
+      to(291.28,-329.26);to(292.92,-329.26);
+      if(!trail.textContent.includes('Along the gallery'))throw Error(trail.textContent);
       to(314.77,-329.26);to(314.77,-332.05);to(314.77,-336.45);to(316.61,-336.45);
       key.w=0;
     });

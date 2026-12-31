@@ -248,6 +248,11 @@ function returnWay(x,y,z){
   // before joining the east-west aisle. Approach the lift facing west.
   if(z< -344.34&&(u< -12||u>16.3))return [X+(u<0?-11.3:15.5),z];
   if(u< -15.13)return [X-14.5,z];
+  // After stepping out, either car is directly behind the walker.
+  // Avoid pointing sideways to the aisle while already on its approach.
+  if(y&&u< -13.2)for(const car of liftCars){
+    if(Math.abs((Z-z)/scale-car)<liftPadWidth/2)return [X-15.34,z];
+  }
   if(z< -343.48&&a<9){
     const obstacle=u<0?(a<5?-2.95:-7.39):(a<5?2.64:6.92);
     if(Math.abs(obstacle-u)<1.31)return [x+(u<obstacle?-1:1),z];

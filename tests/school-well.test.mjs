@@ -74,7 +74,13 @@ for(const compact of [true,false])test('International lightwell, lift round trip
           assert.equal(b.h,Math.PI/2);
           assert.equal(b.dx,0);
           assert.equal(b.dz,0);
-          assert.equal(wing.location(b).id,'well');
+          const {id,body}=wing.location(b);
+          assert.equal(id,'well');
+          if(body.y){
+            const [x,z]=body.guide(body.x,body.y,body.z);
+            assert.ok(x<b.x&&z===b.z,'face the car directly on arrival');
+            assert.ok(wing.lift({...b,x,z,dx:-.06}),'the indicated pad changes floors');
+          }
           const landing=at(z> -343?-6.83:-4.672,b.y-base,-14.2);
           assert.ok(landing.distanceTo(new Vector3(b.x,b.y,b.z))<.001);
           return;
@@ -104,6 +110,8 @@ for(const compact of [true,false])test('International lightwell, lift round trip
     assert.ok(b.x>304.5+10.26&&b.x<304.5+10.58,'upper parapet');
     local(0,11.34);local(-5.75,11.34);local(-5.75,-14.2);
     local(-4.66,-14.2);local(-4.66,-15.39,'lift');
+    local(-4.66,-15.39,'lift');
+    local(-4.66,-15.39,'lift');
     assert.equal(b.y,base);
     for(const p of path.reverse())to(...p);
     to(304.5,-329.26);

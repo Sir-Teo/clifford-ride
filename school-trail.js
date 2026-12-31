@@ -1,6 +1,6 @@
 // An optional walk in the model. Follow the same narrow openings used
 // by the walking tests. No steering or teleporting between waypoints.
-import {frontX,frontZ,classX,width,steps,floors,showcaseStops,doorZ,depth} from './international-plan.js';
+import {frontX,frontZ,classX,width,steps,floors,lastFloor,showcaseStops,doorZ,depth} from './international-plan.js';
 import {entranceX,entranceZ,toCampus,toGallery} from './international-axis.js';
 import {streetStops} from './campus-street.js';
 
@@ -55,6 +55,9 @@ export function trailGuide(target,body,wing,lang){
   }else if(!floor){
     line.push(...street);
     add(hall,frontZ,'Into the lobby','进入大堂');
+  }else if(floor===lastFloor&&local.z<(goal?room.z:foot)){
+    // Recover a guided walk after a detour towards the library or lifts.
+    line.push([291.28,-341.5],[291.28,-329.26,'Back to the gallery','返回长廊']);
   }else{
     // Use the clear lane beside the handrail on the upper landings.
     add(rail,up||goal?top:foot);
