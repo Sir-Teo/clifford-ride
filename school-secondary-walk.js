@@ -101,7 +101,10 @@ export function secondaryWalk(X,y,Z,mount,release,place,body){
       const span=Math.abs(u-d.x),dist=Math.abs(v-d.z);
       if(d.contains(u,v)||inHall(u,v)&&span<2.88&&dist<3.66)prepare(d);
       else if(d.model){
-        if(span>10||dist>9.1||v>1.6||u>3.5){
+        // The camera can still see the lab across both doorways from
+        // deep in the dining aisle. Keep the last visible model until
+        // the sight line closes, even across multiple simulation steps.
+        if(!d.model.seen&&(span>10||dist>9.1||v>1.6||u>3.5)){
           release(d.model);d.model=null;
         }else d.model.room.setSky(t,wet);
       }
@@ -165,7 +168,7 @@ export function secondaryWalk(X,y,Z,mount,release,place,body){
         }
       }
       if(on&&!d.model)prepare(d);
-      if(d.model)d.model.group.visible=on;
+      if(d.model)d.model.group.visible=d.model.seen=on;
     }
     return !!here||side&&u< -3.64;
   }

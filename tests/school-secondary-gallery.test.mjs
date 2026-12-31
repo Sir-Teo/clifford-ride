@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {Scene,Raycaster,Vector3,PerspectiveCamera} from '../lib/three.module.min.js';
 import {teachingWalk,secondaryLayer} from '../school-teaching-walk.js';
+import {names} from '../school-entries.js';
 import {compass} from '../school-inside.js';
 import {studyDoors,north,south} from '../school-secondary-hall.js';
 import {highX as X,highZ,hallDepth} from '../secondary-stair.js';
@@ -99,6 +100,27 @@ for(const compact of [true,false]){
     for(const v of [north-.84,south+.84])assert.equal(hall.pass(X+12.2,Z-v),false,'project table');
     visit(0,16);
     assert.equal(scene.getObjectByName(title),undefined);
+  }));
+  test('A view from the dining aisle keeps the opposite lab until the camera turns, compact='+compact,()=>check(compact,(scene,hall)=>{
+    const lab=names('lab').slice(0,2).join(' · ');
+    const camera=new PerspectiveCamera(65,1.5,.04,100);
+    camera.position.copy(point(-18.82,-20));
+    camera.lookAt(point(-17.1,north));
+    const frame=()=>{
+      hall.update(camera.position.x,camera.position.z,camera.position.y,0,0);
+      hall.enclosed(camera);
+      return scene.getObjectByName(lab);
+    };
+    const first=frame();
+    assert.ok(first?.visible,'lab seen through both sills');
+    let disposed=0;
+    first.children[0].geometry.addEventListener('dispose',()=>disposed++);
+    for(let i=0;i<4;i++)assert.ok(frame()===first,'reused the visible lab');
+    assert.equal(disposed,0);
+    camera.lookAt(point(-18.82,-28));
+    frame();
+    assert.equal(frame(),undefined);
+    assert.equal(disposed,1);
   }));
   test('Compass from the Secondary camera positions clears both stair flights, compact='+compact,()=>check(compact,(_,hall)=>{
     let angle;
