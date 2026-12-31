@@ -3,7 +3,8 @@
 function lookout({box,solid,ground,buf,lin}){
   const x=401.81,z=-336.94,y=ground(x,z);
   const cream='#ede9d6',rim='#aaa993',shade='#555d55';
-  box('plain',x,y-.11,z,2.32,.265,3.2,'#a7a594');
+  const uv=[[0,0],[1,0],[1,1],[0,1]];
+  box('plain',x,y-.11,z,2.32,.265,3.2,'#757569');
   box('plain',x,y+.155,z,2.1,2.26,3.05,cream);
   box('metal',x,y+2.415,z,2.4,.09,3.37,shade);
   box('plain',x,y+2.505,z,2.58,.137,3.55,'#e7e4d9');
@@ -12,19 +13,33 @@ function lookout({box,solid,ground,buf,lin}){
   // Leave the cream wall visible between the panes and below them.
   for(const west of [false,true])for(const side of [-1,1]){
     const face=(m,h,H,c)=>{
-      const p=(u,v)=>west?[400.748,y+v,z+.48+u*side]:[x+u*side,y+v,z-1.537];
-      buf(m,x,z).quad(p(.049,h),p(.851,h),p(.851,H),p(.049,H),
-        west?[-1,0,0]:[0,0,-1],[[0,0],[1,0],[1,1],[0,1]],lin(c),undefined,m==='metal'?[1,1,.71,.71]:undefined);
+      const p=(u,v)=>west?[400.748,y+v,z+.48+u]:[x-u,y+v,z-1.537];
+      const l=side<0?-.851:.049,r=side<0?-.049:.851;
+      buf(m,x,z).quad(p(l,h),p(r,h),p(r,H),p(l,H),
+        west?[-1,0,0]:[0,0,-1],uv,lin(c),undefined,m==='metal'?[1,1,.71,.71]:undefined);
     };
     face('foyer',1.091,2.001,west?'#4e6463':'#566968');
     for(const h of [.314,.662])face('metal',h,h+.197,'#e2e0d2');
   }
   box('plain',400.71,y+1.034,z+.48,.189,.061,1.88,rim);
   box('plain',x,y+1.034,z-1.575,1.837,.061,.167,rim);
-  box('metal',400.74,y+.155,z-.91,.066,1.925,.913,rim);
-  box('plain',400.704,y+.155,z-.91,.036,1.87,.814,cream);
-  box('foyer',400.68,y+1.105,z-.91,.022,.857,.696,'#485959');
-  box('metal',400.652,y+.956,z-.585,.073,.046,.16,shade);
+  const door=z-.91,metal=buf('metal',x,z);
+  const panel=(m,u,h,H,w,c)=>{
+    const p=(v,t)=>[u,y+t,door+v];
+    buf(m,x,z).quad(p(-w,h),p(w,h),p(w,H),p(-w,H),[-1,0,0],uv,lin(c));
+  };
+  panel('metal',400.743,.155,2.08,.457,rim);
+  panel('metal',400.733,.155,2.025,.407,cream);
+  panel('foyer',400.723,1.105,1.962,.348,'#485959');
+  box('metal',400.699,y+.956,z-.585,.073,.046,.16,shade);
+  // The curved shade beside the flat roof is clear at 08:39.73.
+  // Its projection over this door and the rolled front edge are estimates.
+  const hood=(t,u=399.76,d=0)=>[u,y+2.4-.245*t*t-d,door+.735*t];
+  for(let i=-3;i<3;i++){
+    const a=i/3,b=(i+1)/3,s=(a+b)/3,n=Math.hypot(1,s);
+    metal.quad(hood(a,400.76),hood(a),hood(b),hood(b,400.76),[0,1/n,s/n],uv,lin('#a5a7a0'));
+    metal.quad(hood(a),hood(a,399.76,.046),hood(b,399.76,.046),hood(b),[-1,0,0],uv,lin(cream));
+  }
 }
 
 export function courtEdge(W){

@@ -13,9 +13,10 @@ test('the high screen faces the court, with an open approach under its east cano
     // The gatehouse beyond the east end is measured in school-court-edge.test.mjs.
     box:(m,x,y,z,w,h,d)=>{if(x<400)boxes.push({m,x,y,z,w,h,d})},
     solid:(...s)=>{if(s[0]<400)hits.push(s)},
-    buf:m=>({quad(...q){
+    buf:(m,x)=>({quad(...q){
       assert.ok(q.flat(2).every(v=>v===undefined||Number.isFinite(v)));
-      if(q[0][0]<400)quads.push({m,q});
+      // The gatehouse hood projects west of x=400. Use its batch origin.
+      if((x??q[0][0])<400)quads.push({m,q});
     }})});
   const rails=boxes.filter(b=>b.m==='metal'&&b.z===-337.32&&b.w>3);
   assert.equal(rails.length,7);

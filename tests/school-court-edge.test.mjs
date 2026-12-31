@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
+import {Vector3} from '../lib/three.module.min.js';
 import {courtEdge} from '../school-court-edge.js';
 
 W.setData(data);
@@ -17,9 +18,32 @@ for(const compact of [false,true])test('east court gate, two-sided lookout and w
       assert.ok(q.flat(2).every(a=>a===undefined||Number.isFinite(a)));
       quads.push({m,points:q.slice(0,4),n:q[4]});
     }})});
-  assert.ok(boxes.length*12+quads.length*2<972);
+  assert.ok(boxes.length*12+quads.length*2<854);
+  const hut=quads.filter(q=>q.points[0][0]<404);
+  // Both sides render, but reversed faces invert the reflected light.
+  for(const {points:[a,b,,d],n} of hut){
+    const edge=p=>new Vector3(...p).sub(new Vector3(...a));
+    assert.ok(edge(b).cross(edge(d)).normalize().dot(new Vector3(...n))>.999);
+  }
+  const canopy=hut.filter(q=>q.n[1]>0);
+  const lip=hut.filter(q=>q.points.every(p=>p[0]===399.76));
+  assert.equal(canopy.length,6);assert.equal(lip.length,6);
+  for(const [i,{points:[a,b,c,d]}] of canopy.entries()){
+    assert.equal(a[0],400.76);
+    assert.deepEqual(lip[i].points[0],b);
+    assert.deepEqual(lip[i].points[3],c);
+    if(i){
+      assert.deepEqual(canopy[i-1].points[2],b);
+      assert.deepEqual(canopy[i-1].points[3],a);
+    }
+    assert.ok(i<3?d[1]>a[1]:d[1]<a[1]);
+    for(const [x,y,z] of lip[i].points)assert.ok(y-W.ground(x,z)>2.05);
+  }
+  const door=hut.filter(q=>q.m==='foyer'&&q.n[0]===-1&&q.points[0][2]<-337.4);
+  assert.equal(door.length,1);
+  assert.ok(door[0].points.every(p=>p[2]>canopy[0].points[0][2]&&p[2]<canopy.at(-1).points[2][2]));
   for(const k of [0,2]){
-    const front=quads.filter(q=>q.n[k]===-1&&q.points[0][0]<404);
+    const front=quads.filter(q=>q.n[k]===-1&&q.points[0][0]<404&&q.points[0][2-k]>(k?400:-337.4));
     const glass=front.filter(q=>q.m==='foyer');
     assert.equal(glass.length,2);
     for(const {points:[a,b]} of glass){
