@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {PlaneGeometry} from '../lib/three.module.min.js';
+import {patchGeometry} from '../landmarks-core.js';
 import data from '../data/world.json' with {type:'json'};
 import tops from '../data/compact.json' with {type:'json'};
 import {academyWest} from '../academy-west.js';
-import {upperWestY} from '../academy-site.js';
+import {upperWestY,lowerWestY} from '../academy-site.js';
 import {busContact} from '../school-buses.js';
 import {yardShade} from '../school-bus-shade.js';
 import * as W from '../world.js';
@@ -35,9 +35,15 @@ for(const compact of [true,false])test('bus pavement, paint and west retaining e
   const paint=[],wall=[];
   let yard;
   academyWest({...W,tops,compact,box(){},solid(){},cyl(){},speck(){},
-    patch(x,z,X,Z,res,draw){
+    patch(x,z,X,Z,res,draw,yo,rough,grass,level){
       const w=X-x,d=Z-z;
-      const geometry=new PlaneGeometry(w,d,Math.ceil(w/3),Math.ceil(d/3)).rotateX(-Math.PI/2);
+      const geometry=patchGeometry(x,z,X,Z,yo,level);
+      assert.equal(geometry.attributes.position.count,4);
+      assert.equal(geometry.index.count,6);
+      const y=Math.fround(x===257.5?upperWestY:lowerWestY);
+      assert.deepEqual(geometry.boundingBox.min.toArray(),[x,y,z]);
+      assert.deepEqual(geometry.boundingBox.max.toArray(),[X,y,Z]);
+      assert.deepEqual([...geometry.attributes.uv.array],[0,1,1,1,0,0,1,0]);
       const material={polygonOffset:true};
       if(x===257.5&&z===-286){
         yard={geometry,material};

@@ -196,22 +196,14 @@ function grounds(W){
     const [x,z,X,Z,y]=north?[257.5,-286,272.5,-202,upperWestY]:[256,-120,271,-53,lowerWestY];
     const mid=(z+Z)*.5,D=Z-z,w=X-x;
     const density=north?(W.compact?6:8):(W.compact?7:13);
-    const {geometry:surface,material}=W.patch(x,z,X,Z,density,(g,width,depth)=>{
+    const {material}=W.patch(x,z,X,Z,density,(g,width,depth)=>{
       if(north)lanes(g,width,depth,W,x,z);
       else football(g,width,depth);
       W.speck(g,width,depth,north?2550:8300,north?.102:.07);
-    },.06,.9,false);
+    },.06,.9,false,y);
     // The patch sits above the terrain here. Its usual slope offset can
     // cover thin paint at a shallow viewing angle, even several metres away.
     if(north&&material)material.polygonOffset=false;
-    const p=surface.attributes.position;
-    for(let i=0;i<p.count;i++)p.setY(i,y);
-    // This level yard needs only the corner triangles of the terrain grid.
-    if(north&&surface.parameters?.widthSegments){
-      const row=surface.parameters.widthSegments+1,last=p.count-row;
-      surface.setIndex([0,last,row-1,last,p.count-1,row-1]);
-    }
-    p.needsUpdate=true;surface.computeBoundingSphere();
     // A retaining face on the low side spans the grade between the
     // street and the school plinth. Cap both ends up to level ground.
     box('plain',x+w/2,y-3.61,mid,w,3.579,D,'#b2afa8');

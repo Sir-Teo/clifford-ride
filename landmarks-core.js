@@ -278,7 +278,20 @@ let FM;function fence(P,h=1.9,step=6){if(!FM){const[c,g]=cv(256,256);g.fillStyle
 // a painted patch of ground: px pixels per metre
 // where painted ground is hard underfoot, so that no grass comes up through it; a small copy of each picture is kept
 const PAVED=[];export const paved=(x,z)=>{for(const p of PAVED){if(x<p.x0||x>p.x1||z<p.z0||z>p.z1)continue;const i=(Math.min(p.w-1,(x-p.x0)*2|0)+Math.min(p.h-1,(z-p.z0)*2|0)*p.w)*4,[r,g,b,a]=[p.d[i],p.d[i+1],p.d[i+2],p.d[i+3]];if(a>100&&!(g>r*1.1&&b<g*.66))return true}return false};
-function patch(x0,z0,x1,z1,px,draw,yo=.06,rough=.9,cutGrass=true){
+// Level terraces have their own absolute height. Avoid sampling terrain
+// beneath them and keep the bounds and UVs tied to the finished surface.
+export function patchGeometry(x0,z0,x1,z1,yo,level){
+  const w=x1-x0,d=z1-z0,flat=level!==undefined;
+  const G=new T.PlaneGeometry(w,d,flat?1:Math.ceil(w/3),flat?1:Math.ceil(d/3)).rotateX(-PI/2);
+  const p=G.attributes.position;
+  for(let i=0;i<p.count;i++){
+    const x=p.getX(i)+(x0+x1)/2,z=p.getZ(i)+(z0+z1)/2;
+    p.setXYZ(i,x,flat?level:ground(x,z)+yo,z);
+  }
+  G.computeBoundingBox();G.computeBoundingSphere();
+  return G;
+}
+function patch(x0,z0,x1,z1,px,draw,yo=.06,rough=.9,cutGrass=true,level){
   const w=x1-x0,d=z1-z0,[c,g]=cv(Math.round(w*px),Math.round(d*px));
   g.scale(px,px);
   draw(g,w,d);
@@ -288,8 +301,7 @@ function patch(x0,z0,x1,z1,px,draw,yo=.06,rough=.9,cutGrass=true){
     PAVED.push({x0,z0,x1,z1,w:W1,h:H1,d:q.getImageData(0,0,W1,H1).data});
     k.width=k.height=1;
   }
-  const G=new T.PlaneGeometry(w,d,Math.ceil(w/3),Math.ceil(d/3)).rotateX(-PI/2),p=G.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i)+(x0+x1)/2,z=p.getZ(i)+(z0+z1)/2;p.setXYZ(i,x,ground(x,z)+yo,z)}
-  G.computeBoundingBox();G.computeBoundingSphere();
+  const G=patchGeometry(x0,z0,x1,z1,yo,level);
   for(const attr of Object.values(G.attributes))attr.onUpload(dropUploadedArray);
   if(G.index)G.index.onUpload(dropUploadedArray);
   const m=new T.Mesh(G,new T.MeshStandardMaterial({map:tx(c),roughness:rough,transparent:true,alphaTest:.02,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));

@@ -41,13 +41,12 @@ function fixture(compact){
       assert.ok([x,y,z,r,h].every(Number.isFinite)&&Math.min(r,h)>0);
       poles.push({m,x,y,z,r,h});
     },
-    patch:(x,z,X,Z,res,draw)=>{
+    patch:(x,z,X,Z,res,draw,yo,rough,grass,level)=>{
       const ops=[];
       const ctx=new Proxy({},{get:(o,k)=>(...args)=>ops.push([k,...args])});
       draw(ctx,X-x,Z-z);
-      const heights=[];
-      patches.push({x,z,X,Z,res,ops,heights});
-      return {geometry:{attributes:{position:{count:6,setY:(i,y)=>heights[i]=y}},computeBoundingSphere(){}}};
+      patches.push({x,z,X,Z,res,ops,level});
+      return {};
     },speck(){}};
   academyWest(env);
   return {solids,boxes,panes,poles,patches};
@@ -152,9 +151,9 @@ test('every painted surface matches the rider level over the approach bank',()=>
     assert.equal(south.ops.filter(a=>a[0]==='strokeRect').length,10);
     assert.equal(south.ops.filter(a=>a[0]==='arc').length,6);
     let pixels=0;
-    for(const [i,{x,z,X,Z,heights,res}] of patches.entries()){
+    for(const [i,{x,z,X,Z,level:surface,res}] of patches.entries()){
       const y=i?lowerWestY:upperWestY;
-      assert.deepEqual(heights,Array(6).fill(y));
+      assert.equal(surface,y);
       pixels+=(X-x)*(Z-z)*res**2;
       for(let u=x;u<=X;u+=.5)for(let v=z;v<=Z;v+=.5){
         assert.ok(y>W.ground(u,v)&&y-W.ground(u,v)<3);
@@ -197,7 +196,8 @@ test('the west arcade has ten open skylights, lit beams and continuous jointed t
     const beams=poles.filter(p=>p.x===274.17&&p.r===.106);
     assert.equal(beams.length,21);
     const rings=panes.filter(({m,q:[A]})=>m==='white'&&Math.abs(A[1]-lowerWestY-4.58)<.0001);
-    assert.equal(rings.length,10*(i?24:32));
+    // Five exposed slab panels per skylight pair now share the roof batch.
+    assert.equal(rings.length,10*((i?24:32)+5));
     for(const {q:[a,b,c,d,n]} of rings){
       const cross=(b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]);
       assert.ok(cross>0&&n[1]===1);
