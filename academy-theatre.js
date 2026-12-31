@@ -42,14 +42,23 @@ export function makeAcademyTheatre(W,t){
     b.quad(...q,[sign,0,0],uv,W.lin(ivory));
   }
 
-  const glass=W.buf('foyer',mid,front);
+  const glass=W.buf('foyer',mid,front),bars=W.buf('metal',mid,front);
+  // Four rows of panes in the pool gallery photograph. The jambs
+  // enclose the ends of each transom and the glazing hides its back.
+  function transom(x,h,z,w){
+    const a=x-w/2,b=x+w/2,H=h+.03,L=h-.03,f=z-.078;
+    const A=[a,L,f],B=[a,H,f],C=[b,H,f],D=[b,L,f];
+    bars.quad(A,B,C,D,[0,0,-1],uv,W.lin(frame));
+    bars.quad(B,[a,H,z],[b,H,z],C,[0,1,0],uv,W.lin(ivory));
+    bars.quad(D,[b,L,z],[a,L,z],A,[0,-1,0],uv,W.lin('#828b90'));
+  }
   for(let i=0;i<5;i++)for(let j=0;j<2;j++){
     const x=mid+(i-2)*6.26,door=!j&&i===0,a=door?.02:.84+3.56*j,h=door?2.75:2.06;
     const z=front-.057,w=door?3.71:3.15;
     glass.quad([x+w/2,y+a,z],[x-w/2,y+a,z],[x-w/2,y+a+h,z],[x+w/2,y+a+h,z],
       [0,0,-1],uv,[.59,.75,.78]);
     for(let k=-2;k<=2;k++)box(x+k*w/4,a,z-.036,.063,h,.09,frame,'metal');
-    for(const f of door?[0,.76,1]:[0,.33,.67,1])box(x,a+h*f-.03,z-.046,w,.06,.082,frame,'metal');
+    for(const f of door?[0,.76,1]:[0,.25,.5,.75,1])transom(x,y+a+h*f,z,w);
     if(!door)box(x,a-.105,z-.04,w+.23,.11,.3,stone);
     else{
       for(const s of [-1,1]){
@@ -59,7 +68,7 @@ export function makeAcademyTheatre(W,t){
       box(x,a+.957,z-.059,w,.048,.082,frame,'metal');
     }
   }
-  // Quarter-circle hood with four visible metal ribs and a free path below.
+  // Approximate the narrow repeated bays across the gold awning.
   const a=347.14,c=355.69;
   const at=(x,i,d=0)=>[x,y+2.44+(1.04+d)*Math.cos(i*Math.PI/16),
     front-(1.96+d)*Math.sin(i*Math.PI/16)];
@@ -69,8 +78,8 @@ export function makeAcademyTheatre(W,t){
     const n=normal.map(v=>v/Math.hypot(...normal));
     const strip=(L,R,d,col)=>b.quad(at(L,i,d),at(R,i,d),at(R,i+1,d),at(L,i+1,d),n,uv,W.lin(col));
     strip(a,c,0,'#d7bd8a');
-    for(let j=0;j<4;j++){
-      const x=a+(c-a)*j/3;
+    for(let j=0;j<8;j++){
+      const x=a+(c-a)*j/7;
       strip(x-.045,x+.045,.029,'#827a68');
     }
     for(const [x,s] of [[a,-1],[c,1]]){

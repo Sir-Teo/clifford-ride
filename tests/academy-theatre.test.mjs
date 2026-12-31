@@ -53,3 +53,29 @@ test('two rows of glazing, a sloping roof and a raised hood face the pool',()=>{
   }
   assert.ok(roof>=4&&hood>=4);
 });
+
+test('four-by-four glazing faces the pool and the eight hood ribs leave the approach clear',()=>{
+  const {metal,plain,foyer}=cells;
+  const rows=Array.from({length:5},()=>[]);
+  for(let i=0;i<metal.nv;i+=4){
+    if(metal.N[4*i+2]!==-127)continue;
+    const centre=(metal.P[3*i]+metal.P[3*i+6])/2;
+    rows[2+Math.round((centre-362.15)/6.26)].push(metal.P[3*i+1]);
+  }
+  for(const [i,heights] of rows.entries()){
+    assert.equal(heights.length,i===0?8:10);
+    const upper=heights.slice(-5);
+    for(let j=1;j<upper.length;j++)assert.ok(Math.abs(upper[j]-upper[j-1]-.515)<.001);
+  }
+  const ribs=new Set();
+  for(let i=0;i<plain.nv;i+=4){
+    if(Math.abs(plain.P[3*i+3]-plain.P[3*i]-.09)>.001)continue;
+    ribs.add(plain.P[3*i]);
+    for(let j=i;j<i+4;j++){
+      const [x,y,z]=plain.P.subarray(3*j,3*j+3);
+      assert.ok(y-W.ground(x,z)>2.25);
+    }
+  }
+  assert.equal(ribs.size,8);
+  assert.ok(boxes.length*12+(plain.ni+metal.ni+foyer.ni)/3<1420);
+});
