@@ -90,8 +90,10 @@ export function campusGuide({$,go,visit,endTrail}){
   }
   tabs.forEach((t,i)=>t.onclick=()=>show(i));
   $('campusClose').onclick=()=>panel.close();
-  panel.addEventListener('close',()=>{$('view').focus({preventScroll:true})});
-  panel.onkeydown=e=>e.stopPropagation();
+  // The close event is queued. Chromium can send the first movement
+  // key to the old row before focus returns to the canvas.
+  panel.addEventListener('close',()=>{if(!panel.open)$('view').focus({preventScroll:true})});
+  panel.onkeydown=e=>{if(panel.open)e.stopPropagation()};
   return function open(lang,here,street,level,target){
     storey=level;
     near=here||campusStops[0];zh=lang==='zh';road=street;

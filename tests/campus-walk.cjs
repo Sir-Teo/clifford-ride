@@ -152,7 +152,15 @@ const walk=2.2,sprint=5.4;
       function start(id,section='grounds'){
         if(!$('campus').open)$('campusButton').click();
         $(section).click();
-        document.querySelector('[data-site="'+id+'"]').click();
+        const row=document.querySelector('[data-site="'+id+'"]');
+        row.click();
+        // Model a key delivered to the last focused row in the same
+        // task as close(), before the browser dispatches 'close'.
+        if(id==='upper'){
+          row.dispatchEvent(new KeyboardEvent('keydown',{key:'w',bubbles:true}));
+          if(!key.w)throw Error('Closed directory swallowed movement');
+          row.dispatchEvent(new KeyboardEvent('keyup',{key:'w',bubbles:true}));
+        }
         for(let i=0;i<12;i++)tick(.05);
       }
       function room(name,from){
