@@ -96,7 +96,14 @@ test('pebble garden leaves the upper paving open beside six chained posts',()=>{
   assert.equal(poles.filter(s=>s[4]===.124).length,6);
   const {P,nv}=bufs.pave;
   assert.equal(nv,24);
+  const bed=bufs.plain,edge=[];
+  for(let i=0;i<bed.nv;i++)if(bed.N[4*i+2]<0)edge.push(bed.P.slice(3*i,3*i+3));
+  assert.equal(edge.length,nv);
   for(let i=0;i<nv;i+=4){
+    // The two top corners of each riser match the paving exactly.
+    assert.deepEqual(edge[i],P.slice(3*i,3*i+3));
+    assert.deepEqual(edge[i+1],P.slice(3*i+9,3*i+12));
+    for(const [x,y,z] of edge.slice(i+2,i+4))assert.ok(Math.abs(y-W.ground(x,z)+.03)<.001);
     const [x,y,z]=P.slice(i*3,i*3+3),lift=pebbleLift(x+.001,z+.7);
     assert.ok(Math.abs(y-W.ground(x,z)-lift)<.001);
     assert.equal(pebbleLift(x,z-.12),0);
@@ -105,8 +112,38 @@ test('pebble garden leaves the upper paving open beside six chained posts',()=>{
     assert.ok(B.nv<1300);
     for(let j=0;j<B.nv;j++){
       const [x,y,z]=B.P.slice(3*j,3*j+3);
-      assert.ok(W.inside(estate,x,z)&&W.roadGap(x,z)>(B===bufs.pave?.35:2.7));
-      assert.ok(y>W.ground(x,z)+.02);
+      const riser=B===bed&&B.N[4*j+2]<0;
+      assert.ok(W.inside(estate,x,z)&&W.roadGap(x,z)>(B===bufs.pave||riser ? .35 : 2.7));
+      assert.ok(y>W.ground(x,z)+(riser?-.031:.02));
     }
   }
+});
+
+test('Tianhu garden light stays behind the chain and gravel follows the slope',()=>{
+  const walls=[],poles=[],bufs={};
+  const ground=(x,z)=>(x-1330)*.12+(z-84)*.04;
+  pebbleGarden({...W,ground,walls,cyl:(...a)=>poles.push(a),buf:k=>bufs[k]??=new W.Buf()});
+  const [[u,v,x,z]]=walls;
+  const lamp=poles.filter(([,a,,b,r])=>r<=.1&&a>u&&a<x&&b>v);
+  assert.equal(lamp.length,4);
+  for(const [,a,,b,r] of lamp){
+    assert.ok(b-r>v+(z-v)*(a-u)/(x-u));
+    assert.equal(pebbleLift(a,b),0);
+  }
+  const {P,I,ni,nv}=bufs.plain;
+  assert.ok(nv<=914&&ni<=372*3);
+  const offsets=new Set();
+  let stones=0;
+  for(let i=0;i<ni;i+=3){
+    const [a,b,c]=I.subarray(i,i+3);
+    if(bufs.plain.N[4*a+1]!==127||Math.abs(P[3*a]-P[3*c])>.12)continue;
+    const p=P[3*a],w=P[3*a+2],mid=(P[3*b]+P[3*c]+p)/3;
+    const [u,v,x,z]=walls.find(([u,,x])=>mid>u&&mid<x);
+    offsets.add(Math.round((w-v-(z-v)*(mid-u)/(x-u))*100));
+    const clearance=P[3*a+1]-ground(mid,w);
+    assert.ok(clearance>.0449&&clearance<.0481);
+    stones++;
+  }
+  assert.equal(stones,240);
+  assert.ok(offsets.size>140,'gravel should not line up in rows');
 });
