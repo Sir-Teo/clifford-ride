@@ -24,6 +24,26 @@ for(const compact of [true,false])test('International library sweep, book detail
     assert.equal(pictures.geometry.index.count,5*6);
     const bindings=meshes.find(m=>m.material.map?.image.width===1024&&m.material.map.image.height===384);
     assert.ok(bindings.geometry.index.count>3000*6);
+    // The wide reading-area headers and the small aisle cards share a
+    // single sheet. Check the surface visible from the carpet.
+    const cards=meshes.find(m=>m.material.map?.image.width===512&&m.material.map.image.height===96);
+    assert.equal(cards.geometry.index.count,16*6);
+    for(let i=0;i<4;i++){
+      const x=-3.08+i*1.97;
+      const aim=dx=>new Raycaster(new Vector3(x+dx,2.01,6.5),new Vector3(0,0,1))
+        .intersectObjects(meshes,false)[0];
+      const label=aim(0);
+      assert.equal(label.object,cards);
+      assert.equal(Math.floor(label.uv.x*4),i);
+      assert.ok(label.uv.y<.29);
+      for(const dx of [-.72,.72]){
+        const frame=aim(dx);
+        assert.notEqual(frame.object,cards);
+        assert.ok(frame.distance>label.distance&&frame.distance-label.distance<.01);
+      }
+    }
+    assert.equal(meshes.length,9);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<=35700);
     // The punched blue bookend in views 1 and 2 has an opening through
     // to the pink book's jacket, above the projecting foot.
     const stop=(x,y)=>new Raycaster(new Vector3(x,y,2.72),new Vector3(0,0,-1))

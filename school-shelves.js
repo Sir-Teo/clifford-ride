@@ -140,7 +140,9 @@ function ranges(W,block,shadow,r){
     for(let j=0;j<n;j++){
       const a=r()*.21-.105,c=bindings[Math.floor(16*r())];
       W.box('plain',x,y+j*.019,z,w,.018,d,c,a);
-      W.box('plain',x,y+j*.019+.002,z,w+.002,.014,d+.002,'#ddd5c0',a);
+      // The two horizontal faces are inside the cover. Turn the local
+      // open ends upright so only the four page edges are built.
+      W.box('plain',x,y+j*.019+.002,z,w+.002,d+.002,.014,'#ddd5c0',a,pi/2,0,true);
     }
   };
   for(let i=0;i<6;i++){
@@ -278,12 +280,14 @@ function reading(W,block,shadow,r){
       g.fillStyle=pearl;g.fillRect(x,0,128,96);
       g.fillStyle=bindings[1+j];g.fillRect(x+4,4,120,8);
       g.fillStyle=ink;g.font='bold 30px sans-serif';
-      g.fillText(['A – G','H – N','O – T','U – Z'][j],22+x,53);
-      g.font='16px sans-serif';g.fillText('F I C T I O N',18+x,79);
+      const letters=['A – G','H – N','O – T','U – Z'][j];
+      g.fillText(letters,22+x,42);
+      g.font='16px sans-serif';g.fillText('F I C T I O N',18+x,61);
+      g.font='bold 14px sans-serif';g.fillText('Fiction   '+letters,x+10,87,108);
     }
   });
   function label(x,y,z,s,k){
-    panel('ranges',x,y,z,.131,.09,s,pearl,uv.map(([u,v])=>[(k%4+.012+.976*u)/4,v]));
+    panel('ranges',x,y,z,.131,.09,s,pearl,uv.map(([u,v])=>[(k%4+.012+.976*u)/4,.31+.69*v]));
   }
   for(let i=0;i<6;i++){
     const x=pitch*(i-2.5);
@@ -314,7 +318,11 @@ function reading(W,block,shadow,r){
         }
       }
     }
-    label(x,1.781,7.522,pi,i);
+    // The Open Day photograph shows a broad white insert framed in
+    // blue above the books. Use the lower strip of the existing sheet.
+    block(x,1.856,7.56,1.805,.327,.064,royal);
+    panel('ranges',x,1.917,7.524,1.07,.205,pi,pearl,
+      uv.map(([u,v])=>[(i+.012+.976*u)/4,.013+.27*v]));
   }
   // Reading tables. Small open books sit on the blue rug and table tops.
   function spread(x,y,z){
