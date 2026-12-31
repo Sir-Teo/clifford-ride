@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {Vector3,Raycaster} from '../lib/three.module.min.js';
 import {compass} from '../school-inside.js';
 import {makeFitness,fitnessViews} from '../school-fitness.js';
 import {makeSchoolRoom} from '../school-room.js';
@@ -11,15 +12,19 @@ for(const compact of [true,false])test('pulley clearances and the walk to the tr
   try{
     const {scene,dispose,floors:[floor]}=makeSchoolRoom(makeFitness,compact);
     const meshes=scene.children.filter(o=>o.isMesh);
-    const p=meshes.find(m=>m.material.isMeshPhongMaterial).geometry.attributes.position;
     const [x,,z]=fitnessViews[6];
     assert.ok(floor.safe(x,z));
     for(let t=.1;t<=4.5;t+=.08)assert.ok(floor.safe(-3.991,t));
-    let wheels=0;
-    for(let i=0;i<p.count;i++){
-      if(Math.abs(p.getX(i)+2.66)<.03&&p.getY(i)>1.6&&p.getY(i)<2.08&&p.getZ(i)>2.966&&p.getZ(i)<3.684)wheels++;
+    // A ray from the aisle must strike the near rim first, on either
+    // flange. The cable groove sits 9 mm below the rim between them.
+    const metal=meshes.find(m=>m.material.isMeshPhongMaterial);
+    for(const [y,z] of [[1.983,3.44],[1.961,3.158],[1.742,3.081],[1.771,3.577]]){
+      for(const dx of [-.023,0,.023]){
+        const ray=new Raycaster(new Vector3(-2.66+dx,y,z-.11),new Vector3(0,0,1),0,.03);
+        const hit=ray.intersectObject(metal)[0];
+        assert.ok(Math.abs(hit?.distance-(dx ? .014 : .023))<.001);
+      }
     }
-    assert.ok(wheels>1000);
     // Track the weight room and adjoining filmed sitting area separately.
     let gym=0,lounge=0;
     for(const {geometry:g} of meshes){
@@ -29,7 +34,7 @@ for(const compact of [true,false])test('pulley clearances and the walk to the tr
         else gym++;
       }
     }
-    assert.ok(gym<21000&&lounge>17000&&lounge<22000,[gym,lounge].join());
+    assert.ok(gym<18200&&lounge>17000&&lounge<22000,[gym,lounge].join());
     assert.equal(fitnessViews.length,10);
     const cloth=meshes.find(m=>m.material.map?.image.width===256&&m.geometry.index.count>2000);
     assert.ok(cloth,'Both upholstered sofas and toy');

@@ -160,21 +160,24 @@ function shell(W,b){
 }
 
 // Horizontal axles. The two rings carry separate end and rim normals.
-function axle(W,x,y,z,r,d,col,n=12){
+// Include only exposed ends. The cable beds sit between larger flanges.
+function axle(W,x,y,z,r,d,col,n=12,caps=3){
   const b=W.buf('metal'),c=W.lin(col),k=b.nv;
-  b.v(x-d/2,y,z,-1,0,0,0,0,...c);
-  b.v(x+d/2,y,z,1,0,0,0,0,...c);
   for(let i=0;i<n;i++){
     const a=i*2*pi/n,v=Math.sin(a),w=Math.cos(a);
-    for(const s of [-1,1]){
-      b.v(x+s*d/2,y+r*v,z+r*w,s,0,0,0,0,...c);
-      b.v(x+s*d/2,y+r*v,z+r*w,0,v,w,0,0,...c);
-    }
+    for(const s of [-1,1])b.v(x+s*d/2,y+r*v,z+r*w,0,v,w,0,0,...c);
   }
   for(let i=0;i<n;i++){
-    const a=k+2+4*i,l=k+2+4*((i+1)%n);
-    b.tri(k,a,l,k+1,l+2,a+2);
-    b.tri(a+1,l+1,a+3,l+1,l+3,a+3);
+    const a=k+2*i,l=k+2*((i+1)%n);
+    b.tri(a,a+1,l,l,a+1,l+1);
+  }
+  for(const s of [-1,1])if(caps&(s<0?1:2)){
+    const start=b.nv;
+    for(let i=0;i<n;i++){
+      const a=-s*i*2*pi/n;
+      b.v(x+s*d/2,y+r*Math.sin(a),z+r*Math.cos(a),s,0,0,0,0,...c);
+      if(i>1)b.tri(start,start+i-1,start+i);
+    }
   }
 }
 
@@ -267,19 +270,19 @@ function pulleyRack(W,b,line,x){
   // Recessed beds for the cable, raised flanges on either face, washers
   // and hexagonal bolts through the plates on the outside of the wheel.
   const wheel=(y,z,high,side)=>{
-    axle(W,x,y,z,.087,.039,rim,26);
-    axle(W,x,y,z,.046,.079,graphite,20);
+    axle(W,x,y,z,.087,.039,rim,24,0);
     for(const k of [-1,1]){
+      const outer=k<0?1:2;
       axle(W,x+.023*k,y,z,.096,.009,graphite,24);
-      axle(W,x+.029*k,y,z,.082,.004,rim,24);
-      axle(W,x+.043*k,y,z,.049,.021,bracket,20);
+      axle(W,x+.029*k,y,z,.082,.004,rim,24,outer);
+      axle(W,x+.042*k,y,z,.049,.024,bracket,20,outer);
       const X=x+.068*k;
       if(high)b(X,y,z,.029,2.122-y,.094,bracket);
       if(side)b(X,y-.042,z+.088,.03,.084,.183,bracket);
-      axle(W,X,y,z,.046,.033,bracket,16);
-      axle(W,x+.09*k,y,z,.024,.014,rim,14);
-      axle(W,x+.101*k,y,z,.017,.015,bolt,6);
-      axle(W,x+.11*k,y,z,.009,.005,graphite,6);
+      axle(W,X,y,z,.046,.033,bracket,16,outer);
+      axle(W,x+.09*k,y,z,.024,.014,rim,14,outer);
+      axle(W,x+.101*k,y,z,.017,.015,side?graphite:bolt,6,outer);
+      axle(W,x+.11*k,y,z,.009,.005,rubber,6,outer);
     }
   };
   wheel(1.983,3.44,true,false);
