@@ -6,28 +6,46 @@ import {kerbstone} from './road-wear.js';
 const {C,S,p,w,L}=exitPlan;
 const up=[0,1,0],slab=[.608,.582,.546],grey=[.462,.435,.388];
 const ink=[.105,.094,.085],gold=[.772,.552,.043];
-function apron({ground},{lane,pt,deck}){
-  // Follow all three short segments at the bend into the ramp.
-  const face=coords=>{
-    const q=coords.map(([u,d])=>pt(u,d,ground(...p(u,d))+.133));
-    lane.quad(...q,up,q.map(([x,,z])=>[x*.5,z*.5]),slab);
-  };
+function apron({ground,buf},{lane,pt,deck,floor}){
+  // Carry each nine-point section through to the next chord. Keep the
+  // same triangle diagonal used by the wheel height checks.
+  const vertex=([x,z])=>lane.v(x,ground(x,z)+.133,z,0,1,0,x*.5,z*.5,...slab);
   const limit=-1.84;
   for(let k=1;k<lipBreaks.length;k++){
     const a=lipBreaks[k-1],b=lipBreaks[k],n=Math.ceil((b-a)/.886);
-    const point=(u,t)=>[u,mouth(u)*(1-t)+limit*t];
-    for(let i=0;i<n;i++)for(let j=0;j<8;j++){
-      const u=a+(b-a)*i/n,U=a+(b-a)*(i+1)/n;
-      face([point(u,j/8),point(u,(j+1)/8),point(U,(j+1)/8),point(U,j/8)]);
+    for(let i=k===1?0:1;i<=n;i++){
+      const u=a+(b-a)*i/n,d=mouth(u);
+      for(let j=0;j<=8;j++){
+        const v=vertex(p(u,d+(limit-d)*j/8));
+        if(i&&j)lane.tri(v-10,v-9,v,v-10,v,v-1);
+      }
     }
   }
-  // One small triangle under the curved pavement end.
-  const r=turn.map(([x,z])=>[x,ground(x,z)+.133,z]);
-  lane.quad(r[0],r[2],r[1],r[1],up,[[0,0],[1,0],[1,1],[1,1]],slab);
+  lane.tri(vertex(turn[0]),vertex(turn[2]),vertex(turn[1]));
   for(const [a,b] of [[limit,-1.009],[-1.009,-.503],[-.503,0]])
     for(let i=0;i<8;i++)deck(-w+i*w/4,-w+(i+1)*w/4,a,b,0,slab,lane);
-  deck(-w,w,-.493,-.115,.009,[.134,.138,.132]);
-  for(let j=-34;j<=34;j++)deck(.094*j-.024,.094*j+.024,-.488,-.122,.016,grey);
+  // The grate lies on a straight crossfall. Sample both ends once
+  // per row and interpolate across the twelve slotted plates.
+  const drain=buf('plain',...p(0,-.3)),slot=[.042,.043,.041];
+  const row=d=>{
+    const a=floor(-w,d),b=floor(w,d);
+    return (u,h)=>pt(u,d,a+(b-a)*(u+w)/(2*w)+h);
+  };
+  const low=row(-.493),high=row(-.115),near=row(-.426),far=row(-.182);
+  const rect=(a,b,l,r,h,col)=>{
+    const q=[l(a,h),r(a,h),r(b,h),l(b,h)];
+    drain.quad(...q,up,q.map(([x,,z])=>[x*.5,z*.5]),col);
+  };
+  const pitch=w/6;
+  rect(-w,w,low,high,.004,slot);
+  for(let i=0;i<12;i++){
+    const u=-w+i*pitch;
+    rect(u+.009,u+pitch-.009,low,high,.009,i%2?[.238,.225,.204]:[.202,.198,.181]);
+    for(let j=0;j<6;j++){
+      const x=u+pitch*(j+1)/7;
+      rect(x-.021,x+.021,near,far,.014,slot);
+    }
+  }
   for(const u of [-w+.133,w-.133]){
     for(let d=0;d<4;d+=.5)deck(u-.074,u+.074,d,d+.5,.009,gold);
     deck(u-.074,u+.074,-.95,-.51,.007,gold);
@@ -62,25 +80,30 @@ function footway({ground,buf}){
   const left=t=>[w,w+kerb].map(u=>p(u,leftEnd*t));
   for(let j=14;j>0;j--)edge(left(j/14),left((j-1)/14));
 }
-function fittings(W,{floor,pt,piece,front,panel,line,bottom}){
+function fittings(W,{floor,pt,piece,front,line,bottom}){
   const {cyl,walls}=W,post=2.522,d=-.988,h=floor(post,d);
   const yellow='#dcaf2e',black='#393631',white='#f2ebe0';
   piece(post,d,h-.008,.193,.277,.068,'#807b73');
-  for(let i=0;i<5;i++)cyl('metal',...pt(post,d,h+.06+i*.171),.046,.171,i%2?yellow:black,8);
+  cyl('metal',...pt(post,d,h+.06),.046,.855,black,8);
+  for(const i of [1,3])cyl('metal',...pt(post,d,h+.06+i*.171),.05,.171,yellow,8);
   walls.push([...p(post-.09,d),...p(post+.09,d)]);
   // A short pale chain to the left. Keep it away from the street.
   const end=-6.48;
-  const link=i=>[post+(w-post)*i/7,d+(end-d)*i/7,
-    h+.713+(floor(w,end)-h-.616)*i/7-.043*Math.sin(Math.PI*i/7)];
-  for(let i=0;i<7;i++)line(link(i),link(i+1),.018,white);
+  const low=floor(w,end)+.097;
+  const link=t=>[post+(w-post)*t,d+(end-d)*t,h+.713+(low-h-.713)*t-.043*Math.sin(Math.PI*t)];
+  for(let i=0;i<4;i++)line(link(i/4),link((i+1)/4),.018,white);
   walls.push([...p(post,d),...p(w,end)]);
   // One red disc at the right of a blue panel. Only the white bar
   // can be read reliably in the image.
   const x=-.344,y=bottom+2.982;
   piece(.334,L-.022,y-.258,.532,.037,.511,'#193568');
-  for(let j=0;j<12;j++){
-    const arc=(j,t)=>pt(x+t*Math.cos(j*Math.PI/6),L-.056,y+t*Math.sin(j*Math.PI/6));
-    panel([arc(j+1,.247),arc(j,.247),arc(j+1,0),arc(j,0)],front,[.399,.034,.024]);
+  const sign=W.buf('plain',...p(x,L)),red=[.399,.034,.024];
+  const dot=(a,b)=>sign.v(...pt(x+a,L-.056,y+b),...front,a,b,...red);
+  const centre=dot(0,0);
+  for(let j=0;j<16;j++){
+    const a=j*Math.PI/8;
+    dot(.247*Math.cos(a),.247*Math.sin(a));
+    sign.tri(centre,centre+(j+1)%16+1,centre+j+1);
   }
   piece(x,L-.073,y-.042,.379,.021,.085,white);
   for(const k of [-1,1])piece(k*(w-.021),L-1.189,bottom+.943,.059,.239,.402,'#33445c');

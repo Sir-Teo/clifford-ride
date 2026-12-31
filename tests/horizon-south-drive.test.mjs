@@ -80,23 +80,21 @@ test('the ramp stays inside both boundaries, clear of both towers and cut throug
 });
 
 const walls=[],items=[],deck=[],tiles=[];
-let triangles=0,rumble=0,slats=0;
-southGarage({ground,walls,V:(...u)=>new T.Vector3(...u),
-  buf:m=>({quad(a,b,c,d,n,uv,rgb){
-    for(const [x,y,z] of [a,b,c,d]){
-      inside(x,z);assert.ok(Number.isFinite(y));
+let triangles=0,rumble=0,queries=0;
+const batches={},slots=[],plates=[];
+class Surface extends W.Buf{
+  constructor(name){super();this.name=name}
+  quad(a,b,c,d,n,uv,rgb,...args){
+    super.quad(a,b,c,d,n,uv,rgb,...args);
+    if(this.name==='lane'&&rgb[0]===.673)rumble++;
+    if(this.name==='plain'){
+      if(rgb[0]===.042&&Math.hypot(a[0]-d[0],a[2]-d[2])<.05)slots.push([a,b,c,d]);
+      if(rgb[0]===.238||rgb[0]===.202)plates.push([a,b,c,d]);
     }
-    const dot=new T.Vector3(...b).sub(new T.Vector3(...a))
-      .cross(new T.Vector3(...c).sub(new T.Vector3(...a))).dot(new T.Vector3(...n));
-    assert.ok(dot>=-1e-7,[m,a,n].join());
-    triangles+=2;
-    if(m==='lane'){
-      deck.push(...a,...b,...c,...a,...c,...d);
-      if(rgb[0]===.673)rumble++;
-    }
-    if(m==='yihuBond')tiles.push(...a,...b,...c,...a,...c,...d);
-    if(m==='plain'&&rgb[0]===.462)slats++;
-  }}),
+  }
+}
+southGarage({ground:(x,z)=>{queries++;return ground(x,z)},walls,V:(...u)=>new T.Vector3(...u),
+  buf:m=>batches[m]??=new Surface(m),
   box(m,x,y,z,w,h,l,c,a){
     for(const i of [-1,1])for(const j of [-1,1])inside(x+i*w*.5*Math.cos(a)+j*l*.5*Math.sin(a),
       z+j*l*.5*Math.cos(a)-i*w*.5*Math.sin(a));
@@ -105,12 +103,37 @@ southGarage({ground,walls,V:(...u)=>new T.Vector3(...u),
   beam(m,a,b){inside(a.x,a.z);inside(b.x,b.z);triangles+=12},
   cyl(m,x,y,z,r,h,c,n){inside(x,z);triangles+=4*n}
 },items);
+for(const [m,{P,N,I,nv,ni}] of Object.entries(batches)){
+  for(let i=0;i<nv;i++){
+    const [x,y,z]=P.subarray(3*i,3*i+3);
+    inside(x,z);assert.ok(Number.isFinite(y));
+  }
+  triangles+=ni/3;
+  for(let i=0;i<ni;i+=3){
+    const [a,b,c]=I.subarray(i,i+3);
+    assert.ok(a<nv&&b<nv&&c<nv);
+    const point=k=>new T.Vector3().fromArray(P,3*k);
+    const A=point(a),B=point(b),C=point(c),normal=new T.Vector3().fromArray(N,4*a);
+    const dot=B.clone().sub(A).cross(C.clone().sub(A)).dot(normal);
+    assert.ok(dot>1e-8,[m,i,dot].join());
+    if(m==='lane')deck.push(...A,...B,...C);
+    if(m==='yihuBond')tiles.push(...A,...B,...C);
+  }
+}
+test('the drain has six dark slots per plate across the crossfall',()=>{
+  assert.equal(plates.length,12);
+  assert.equal(slots.length,72);
+  const plate=surface(plates.flatMap(([a,b,c,d])=>[...a,...b,...c,...a,...c,...d]));
+  for(const slot of slots)for(const [x,y,z] of slot)
+    assert.ok(Math.abs(y-plate(x,z)-.005)<.0001);
+  assert.ok(queries<=4150,queries);
+});
 const gap=(x,z)=>Math.min(...walls.map(w=>segmentDistance(x,z,w.slice(0,2),w.slice(2))));
 const trees=items.filter(t=>t.k<2).concat(D.items.filter(([x,z,k])=>k<2&&x>13840&&x<14130&&z>4160&&z<4500)
     .map(([x,z])=>({x:x/10,z:z/10})));
 test('four tyre lines meet the drain, the six yellow pairs and the ramp with a closed end',()=>{
-  assert.ok(triangles<2800,triangles.toString());
-  assert.equal(rumble,36);assert.equal(slats,69);
+  assert.ok(triangles<=2707,triangles.toString());
+  assert.equal(rumble,36);
   const hit=surface(deck);
   for(const {x,z} of items)inside(x,z);
   for(const u of [-2.23,-1.176,0,1.61]){
