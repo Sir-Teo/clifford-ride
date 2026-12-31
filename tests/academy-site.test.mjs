@@ -497,7 +497,11 @@ test('S-shaped pool rails terminate in paired deck sockets and the lane paint re
   assert.ok(shader.fragmentShader.includes('2.50*clamp(floor(p.x/2.50+.5),0.,7.)'));
   assert.ok(shader.fragmentShader.includes('#include <normal_fragment_maps>'));
   assert.ok(shader.fragmentShader.includes('#include <lights_fragment_maps>'));
-  assert.ok(f.planes.length<2200,'rails and folded fabric fit the existing static batches');
+  // Four exposed step faces replace each six-face box. Count triangles
+  // across all three primitives so either representation pays its cost.
+  const triangles=f.planes.length*2+f.boxes.length*12+
+    f.cylinders.reduce((total,[,,,,,,,segments=14])=>total+4*segments,0);
+  assert.ok(triangles<22000,'pool and stand geometry: '+triangles);
 });
 
 test('the school accepts either surveyed winding, retaining altered shells',()=>{

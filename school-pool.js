@@ -235,8 +235,19 @@ function bleachers(W,y){
       }
     }
     for(const [z,w] of runs){
-      box(x-step/4,h-rise-.01,z,step/2,.01+rise/2,w,cream);
-      const l=z-w/2,r=z+w/2;
+      // Bright aisle cheeks interrupt the dark seating edges in the CIS
+      // photograph. Shade the foot of each riser, leaving the top pale.
+      // Concrete encloses the underside and east face of each half step.
+      const l=z-w/2,r=z+w/2,t=x-step/2;
+      const base=y+h-rise-.01,lip=y+h-rise/2;
+      strip(t,h-rise/2,step/2,l,r,cream);
+      stone.quad([t,base,l],[t,base,r],[t,lip,r],[t,lip,l],
+        [-1,0,0],uv,W.lin(cream),65535,[.52,.52,.86,.86]);
+      for(const side of [-1,1]){
+        const a=side<0?x:t,b=side<0?t:x,end=side<0?l:r;
+        stone.quad([a,base,end],[b,base,end],[b,lip,end],[a,lip,end],
+          [0,0,side],uv,W.lin('#faf6e9'));
+      }
       strip(x,h+.005,step/2,l,r,'#ddd6c5');
       strip(x-step/2+.028,h-rise/2+.006,.041,l,r,'#978c76');
       strip(x+.028,h+.01,.041,l,r,'#978c76');

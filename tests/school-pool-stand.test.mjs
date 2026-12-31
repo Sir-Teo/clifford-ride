@@ -6,7 +6,7 @@ import {academyLift} from '../academy-site.js';
 import {campusStart,nearestStop} from '../campus-guide.js';
 import {lin} from '../mesh-buffer.js';
 
-const walls=[],boxes=[],blocks=[];
+const walls=[],boxes=[],blocks=[],steps=[],risers=[];
 let triangles=0;
 makeSchoolPool({
   walls,lin,ground:()=>-.125,patch(){},waterMat:{normalMap:{}},mats:{},tx:c=>c,
@@ -17,7 +17,12 @@ makeSchoolPool({
   },
   solid(...rect){blocks.push(rect)},
   cyl(m,x,y,z,r,h,c,n){if(x>374.6)triangles+=4*n},
-  buf:()=>({quad(a){if(a[0]>374.6)triangles+=2}})
+  buf:()=>({quad(a,b,c,d,n,uv,color,seed,shade){
+    if(a[0]>374.6)triangles+=2;
+    if(a[0]>=front-step/2&&n[0]===-1&&shade)risers.push({a,b,c,shade});
+    if(a[0]>=front-step/2&&a[0]<back&&n[1]===1&&Math.abs(c[0]-a[0]-step/2)<1e-6)
+      steps.push({x:(a[0]+c[0])/2,y:a[1],z:(a[2]+c[2])/2});
+  }})
 });
 const near=(a,b,tol=.001)=>assert.ok(Math.abs(a-b)<tol,[a,b]);
 const clear=(x,z)=>{
@@ -41,9 +46,9 @@ test('both pool stairs meet the deck, the half treads and the rear passage',()=>
       const dy=standLift(x+.27,z)-h;
       assert.ok(dy>=0&&dy<.156,[x,z,dy]);
     }
-    const stair=boxes.filter(b=>b.z===z&&b.w===step/2);
-    assert.equal(stair.length,seatRows);
-    for(const {x,y,h} of stair)near(standLift(x,z),y+h+.046,.024);
+    const stair=steps.filter(b=>b.z===z);
+    assert.equal(stair.length,seatRows*2);
+    for(const {x,y} of stair)near(standLift(x,z),y+.046,.024);
     for(let i=0;i<seatRows;i++)near(standLift(front+(i+.25)*step,z),(i+1)*seatRise+.046,.007);
     // The rail and its plinth end on each side of the opening.
     assert.ok(!boxes.some(b=>b.x<front&&b.h>1&&Math.abs(b.z-z)<b.d/2+.5));
@@ -51,7 +56,12 @@ test('both pool stairs meet the deck, the half treads and the rear passage',()=>
   near(standLift(373.5,-247.5),0);
   for(const [x,z] of [[back+.1,-247.5],[381,north-.15],[381,south+.1]])near(standLift(x,z),0);
   // Include the service covers, wall vents and rear cabinets in this budget.
-  assert.ok(triangles<6800,triangles);
+  assert.equal(risers.length,4*seatRows);
+  for(const {a,b,c,shade} of risers){
+    assert.ok(a[2]<b[2]&&b[1]<c[1]);
+    assert.ok(shade[0]<shade[3]&&shade[1]<shade[2]);
+  }
+  assert.ok(triangles<6400,triangles);
 });
 
 test('all 15 tiers are reachable from both stairs and guarded at the sides',()=>{
