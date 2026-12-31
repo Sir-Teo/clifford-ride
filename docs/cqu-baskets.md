@@ -6,4 +6,4 @@ The closed bases face down on both sides of the street. Compact rails are flush 
 
 Replacing a five-face hanger with two straps leaves room for the two quads under each pot. This saves two triangles per basket, or 1,192 triangles in full and 448 in compact. The standalone module grows by 241 bytes at gzip level 9. The materials and shoot atlas are unchanged.
 
-The common approach runs from (459.75, −206) to (459.75, −201.60). Compact renders a closed gate while full allows a closer approach to the entrance.
+The common approach runs from (459.75, −206) to (459.75, −201.60). Both graphics profiles now allow a closer approach via the [open gate](cqu-sills.md).

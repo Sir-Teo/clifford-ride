@@ -134,7 +134,7 @@ function kit({buf,lin,walls,ground,mats,rng},entry){
     at:(u,v)=>grade(s,ground,u,v)};
 }
 
-function path({s,gate,at,quad,steps,start,end,surface}){
+function path({s,gate,at,quad,steps,start,end,surface},compact=false){
   const a=s.width/2;
   const foot=([u,y,v])=>[u,Math.min(at(u,v),y)-.26,v];
   const fascia=(p,q)=>quad('plain',[foot(p),foot(q),q,p],'#a09b8e');
@@ -180,8 +180,15 @@ function path({s,gate,at,quad,steps,start,end,surface}){
     if(join)fascia(p[1],p[2]);
   }
   const h=surface(0,start),H=surface(0,end);
-  tread(door,start,h,h,'#afb9c3');
-  if(!steps)tread(start,end,h,H,'#b5c1ce');
+  // The compact stair wall is at 11.335 m, or 11.4 m on flat façades.
+  // Extend the existing ramp plane 1 cm under the wall in place of the
+  // hidden full-size landing. Its grade from start to end stays identical.
+  if(compact)steps=0;
+  else tread(door,start,h,h,'#afb9c3');
+  if(!steps){
+    const back=compact?.01:0;
+    tread(start-back,end,h+back*(h-H)/(end-start),H,'#b5c1ce');
+  }
   for(let i=0;i<steps;i++){
     const v=mix(start,end,i/steps),V=mix(start,end,(i+1)/steps);
     const y=surface(0,v),Y=surface(0,V),top=Math.max(y,Y),lip=Y>y?v:V;
@@ -374,7 +381,7 @@ export function cquAprons(env,sites){
   if(!sites?.length)return;
   for(const e of approaches(sites,env.ground).entries){
     if(env.roads[e.s.road]?.i!==e.s.road)continue;
-    path({...kit(env,e),steps:0});
+    path(kit(env,e),true);
   }
 }
 

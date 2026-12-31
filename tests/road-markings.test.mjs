@@ -88,7 +88,9 @@ test('the compact aprons cover the same A, B and C parking rows and include the 
     const groups={},sites=W.D[name].sites;
     build({...W,buf:k=>groups[k]??=new W.Buf()},sites);
     const {lane,pave,plain}=groups;
-    assert.ok(lane.nv>=8*sites.length&&pave.nv===12*sites.length&&plain.nv);
+    // The compact C stair wall covers the separate full-mode landing.
+    const perSite=name==='cqu'?8:12;
+    assert.ok(lane.nv>=8*sites.length&&pave.nv===perSite*sites.length&&plain.nv);
     count+=sites.length;
     for(const b of [lane,pave,plain]){
       triangles+=b.ni/3;
