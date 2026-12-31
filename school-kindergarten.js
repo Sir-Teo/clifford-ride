@@ -111,7 +111,8 @@ function galleries(W,Y){
       const u=(i+.5)*pitch,b=bow||above;
       for(let j=above?1:0;j<3;j++){
         const y=step*j,d=bow?.198:.115,w=b?pitch*.713:pitch*.552;
-        if(bow&&j===1)box(u,y-.15,.08,pitch-.05,3.75,.153,teal);
+        // The curved wall already closes each bay behind its coloured face.
+        if(bow&&j===1)panel(u,y-.15,.1565,pitch-.05,3.75,teal);
         const awards=front&&i===1&&!j;
         if(awards){
           // In both the 2021 awards portrait and 2024 dragon dance,
@@ -124,6 +125,13 @@ function galleries(W,Y){
             panel(v,y+.041,.116,.714,2.295,s<0?'#996d38':'#254b5b');
             panel(v,y+.998,.126,.226,1.106,'#202e36');
           }
+          // 2021 awards portrait. A pale landscape to the left, a dark
+          // plaque above a switch plate on the right. No legible text.
+          panel(u-1.95,1.28,.136,.19,.157,'#9ac4d0');
+          panel(u-1.95,1.28,.143,.19,.061,'#709d61');
+          panel(u+1.951,1.368,.136,.147,.058,'#243749');
+          panel(u+1.951,1.271,.136,.129,.077,white);
+          panel(u+1.951,1.28,.142,.068,.043,'#88aabd');
           continue;
         }
         glass(u+(b?0:.43),y+.846,d,w,1.912,b?3:6);

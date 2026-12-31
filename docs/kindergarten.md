@@ -22,6 +22,12 @@ These clues support the blue courtyard interpretation. They leave two uncertaint
 
 Compare the tilted windows in the [graduation film at 03:28.8–03:29.0](https://www.bilibili.com/video/BV1w4411K7jb/?t=208). Those are along the covered walk. I used their opening direction for the narrow panes here. In the [sports film at 03:04–03:06](https://www.bilibili.com/video/BV1CJ41127ms/?t=184), a pan past the turquoise fronts reveals paired square openings at the track. That is a different facade and provides no evidence for the kindergarten's location.
 
+## Beside the awards window
+
+Look between the five-part window and each door in the [2021 portrait](https://www.125school.com/Uploads/Ueditor/image/20210428/1619601736395246.jpg). A pale blue and green rectangle hangs to the left. On the right a dark plaque sits above a smaller light plate. The [2024 front photograph](https://www.eol.cn/guangdong/gdjc/202402/W020240221648549543918.jpg) shows similar dark and light pairs farther along the gallery. The game interprets the left rectangle as a landscape and the lower plate as a switch. The dimensions are estimates and the lettering is unreadable.
+
+The curved west wall already backs its six teal panels. Drawing just their exposed faces saves 50 triangles after adding these details. The collision shapes are unchanged.
+
 ## The beanbag awards
 
 [Look beneath the gallery](../index.html#survey/353.7/-47.7/0/15/72/1.55). The [school report](https://www.125school.com/xuexiao259/huodong/4781.html) describes first, second and third places for the beanbag throw. In the [wide photograph](https://www.125school.com/Uploads/Ueditor/image/20210428/1619601724719981.jpg), three red steps sit behind the yellow border, between two square piers. Broad leaves rise from pots beside the columns. In the [following photograph](https://www.125school.com/Uploads/Ueditor/image/20210428/1619601736395246.jpg), small yellow dots interrupt the blue tile joints. These are event details. The school's watermark is visible, but a direct link to the [original public account post](wechat-sources.md) remains unverified.
@@ -30,9 +36,9 @@ The [2024 return-to-school views](experimental-court.md) support placing the pod
 
 ## Checks
 
-The surface follows the terrain at +81 mm and meets the passage at z = −32. The last east pier returns to the jamb so the walk at x = 362.45 stays open. The focused tests sample three passage lines and the perimeter, check both upper windows, slide profiles and equipment obstacles, and cap geometry at or below 7,070 triangles before the sign and ground patch. The floor uses one 428 × 460 procedural drawing at full quality. No photographs or film frames ship with the scene.
+The surface follows the terrain at +81 mm and meets the passage at z = −32. The last east pier returns to the jamb so the walk at x = 362.45 stays open. The focused tests sample three passage lines and the perimeter, check both upper windows, slide profiles and equipment obstacles. The floor uses one 428 × 460 procedural drawing at full quality. No photographs or film frames ship with the scene.
 
-The [fixture checks](../tests/school-kindergarten.test.mjs) count 7,070 triangles in compact and 7,062 in full before the ground patch and sign. The [walking test](../tests/school-kindergarten-walk.cjs) covers the passage to the rear garden and the circuit around the slides. The [2024 comparison](experimental-court.md) records both browser runs.
+The [fixture checks](../tests/school-kindergarten.test.mjs) count 7,020 triangles in compact and 7,012 in full before the ground patch and sign. The [walking test](../tests/school-kindergarten-walk.cjs) covers the passage to the rear garden and the circuit around the slides. The [2024 comparison](experimental-court.md) records both browser runs.
 
 ## Following the slides
 
