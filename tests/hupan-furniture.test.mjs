@@ -91,3 +91,26 @@ test('site-local planting produces the same result and congested plots stay empt
     assert.equal(build(site,full).tris,0);
   }
 });
+
+test('both towel stripes wrap around the outer rail without covering the table gap',()=>{
+  let count=0,total=0;
+  for(const site of sites){
+    const {vertices,boxes,tris}=build(site);
+    if(!tris)continue;
+    total+=tris;
+    const table=boxes.find(b=>b.h===.041);
+    const cross=site.pool.type==='z'?2:0;
+    const centre=cross===2?table.z:table.x;
+    for(const side of [-1,1]){
+      const hem=vertices.filter(p=>Math.abs(p[1]-site.base-site.deck-.2)<.0001
+        &&(p[cross]-centre)*side>0);
+      if(!hem.length)continue;
+      count++;
+      assert.equal(hem.length,10); // five adjacent strips
+      for(const p of hem)assert.ok(Math.abs((p[cross]-centre)*side-1.078)<.0001);
+      assert.equal(new Set(hem.map(p=>p[2-cross])).size,6);
+    }
+  }
+  assert.equal(count,8);
+  assert.ok(total<=4216);
+});

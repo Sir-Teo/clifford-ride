@@ -65,7 +65,8 @@ export function hupanFurniture({block,quad,rng},site,plants){
       const ends=[a,b].map(t=>[back(-w,t,h),back(w,t,h),back(w,t,H),back(-w,t,H)]);
       quad('white',ends[0],color);
       quad('white',ends[1].slice().reverse(),color);
-      for(let i=0;i<4;i++){
+      // The headrest underside sits inside the back cushion.
+      for(let i=h?1:0;i<4;i++){
         const j=(i+1)%4;
         quad('white',[ends[0][i],ends[1][i],ends[1][j],ends[0][j]],color);
       }
@@ -77,8 +78,17 @@ export function hupanFurniture({block,quad,rng},site,plants){
       quad('metal',[back(x,.557,0),back(x,.609,0),P(s+x,.267,-.686),P(s+x,.267,-.628)],steel);
     }
     if(random()<.55){
-      piece(s,.408,.634,.702,.034,.317,accent);
-      for(const d of [.514,.747])piece(s,.441,d,.703,.005,.018,fabric);
+      // Carry both woven stripes over the outside rail in a single skin.
+      const out=Math.sign(s),bands=[.476,.505,.523,.738,.756,.792];
+      const row=(x,h)=>bands.map(t=>P(s+out*x,h,t));
+      let a=row(-.346,.418);
+      for(const b of [row(.35,.418),row(.373,.4),row(.385,.2)]){
+        for(let i=1;i<b.length;i++){
+          const face=[a[i-1],a[i],b[i],b[i-1]];
+          quad('white',out<0?face.reverse():face,i%2?accent:fabric);
+        }
+        a=b;
+      }
     }
   }
   lounge(-.693);
