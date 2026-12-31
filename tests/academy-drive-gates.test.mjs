@@ -10,8 +10,9 @@ import {parkingHeights} from '../parking-pose.js';
 W.setData(data);
 W.prepRoads();
 const {roads,at,ground,roadY}=W,drive=roads[409],lift=roadY(5)+.11;
-const mesh={},solids=[],boxes=[];
-driveGates({...W,solid:(...p)=>solids.push(p),box:(...p)=>boxes.push(p),cyl(){},
+const mesh={},solids=[],boxes=[],bolts=[];
+driveGates({...W,solid:(...p)=>solids.push(p),box:(...p)=>boxes.push(p),
+  cyl:(...p)=>{if(p[4]===.014)bolts.push(p)},
   buf:m=>mesh[m]??=new W.Buf()});
 const pave={},scene={children:[{isMesh:true,material:pave,geometry:mesh.pave.geo()}]};
 function gap(x,z,[a,b,w,d,yaw=0]){
@@ -47,7 +48,15 @@ test('the caster on each folded leaf touches the actual sloping pavers',()=>{
   for(const {x,y,z} of wheels.values()){
     const [base]=parkingHeights([x],[z],scene,{pave},ground);
     assert.ok(Math.abs(base-y)<.005);
+    const pickets=boxes.filter(([,X,,Z,,h])=>X>254&&Math.abs(Z-z)<.1&&h>1.8);
+    const [axle,end]=pickets.slice(-2);
+    assert.ok(Math.abs(axle[1]-x)<.025&&Math.abs(axle[3]-z)<.001);
+    const guide=boxes.find(([,X,,Z,w])=>X>axle[1]&&X<end[1]&&Math.abs(Z-z)<.1&&w===.198);
+    const bolt=bolts.find(b=>Math.abs(b[3]-z)<.09);
+    assert.ok(guide[2]>bolt[2]&&guide[2]+guide[5]<bolt[2]+bolt[5]);
+    assert.ok(bolt[1]-bolt[4]>axle[1]+.024&&bolt[1]+bolt[4]<end[1]);
   }
+  assert.equal(mesh.metal.ni/3,12,'six flat marks on the two bronze plaques');
 });
 
 test('the paths between both booths and the piers give the walker a paved through route',()=>{

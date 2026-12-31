@@ -74,14 +74,17 @@ function leaf(W,arm,side,lift){
     W.box('metal',X+.195,H+h,z(u),.202,.043,.076,edge);
     W.cyl('metal',u,H+h-.048,z(u),.048,.142,edge,8);
   }
-  // Fork, pair of grips, and vertical drop bolt at the free end.
-  W.box('metal',v-.057,L+.115,z(v),.096,.117,.063,edge);
-  wheel(W,v-.057,y(v-.057)+.083,z(v-.057),.083);
+  // In the north view each wheel sits one picket back from the meeting
+  // stile. A short crosspiece closes the bolt pocket above the wheel.
+  const axle=v-span/16;
+  W.box('metal',axle,y(axle)+.115,z(axle),.096,.117,.063,edge,yaw);
+  wheel(W,axle,y(axle)+.083,z(axle),.083);
+  W.box('metal',(axle+v)/2,L+.414,z((axle+v)/2),.198,.035,.081,edge,yaw);
   for(const s of [-1,1]){
     W.box('metal',v-.091,L+.92,z(v)+s*.075,.196,.028,.023,edge);
     W.box('metal',v-.021,L+.908,z(v)+s*.039,.043,.051,.097,edge);
   }
-  W.cyl('metal',v-.121,L+.024,z(v)-side*.04,.014,.445,edge,7);
+  W.cyl('metal',v-.09,L+.024,z(v-.09)-side*.04,.014,.445,edge,7);
   W.solid((u+v)/2,z((u+v)/2),span+.11,.14,yaw);
 }
 
@@ -114,8 +117,9 @@ export function driveGates(W){
       if(s>0)W.box('metal',X-.19,y+1.56,z,.022,.267,.186,'#245082');
       const q=arm.booth+s*.229,H=W.ground(250.2,q);
       W.box('metal',249.986,H+1.335,q,.046,.332,.248,'#88734c');
-      for(let i=0;i<3;i++)
-        W.box('metal',249.959,H+1.412+.075*i,q,.009,.017,.146,'#393224');
+      const plaque=W.buf('metal',249.954,q),p=(h,d)=>[249.954,H+h,q+d];
+      for(const h of [1.412,1.487,1.562])
+        plaque.quad(p(h,-.073),p(h,.073),p(h+.017,.073),p(h+.017,-.073),[-1,0,0],uv,W.lin('#393224'));
     }
   }
 }

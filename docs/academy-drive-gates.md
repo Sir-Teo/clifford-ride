@@ -11,3 +11,9 @@ The [model](../academy-drive-gates.js) swings the leaves inward along the two di
 Compare the [left pier](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800011705030930535759B&from=PC) with the [opposite pier in the adjoining tile](https://mapsv0.bdimg.com/?qt=pdata&pos=3_9&z=5&sid=09004800011705030930535759B&from=PC). Both widen above the round fitting to support a thin projecting slab. The [lower view of the north booth](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030930535759B&from=PC) shows the plain shaft below the disc. The blue plate is visible at the south booth only.
 
 The model estimates the flare at 90 mm per side over a rise of 120 mm, with a further 29 mm overhang. The same profile is inferred at the south drive. The four sloping faces meet the existing shaft and cap. The round fittings omit their concealed rear faces while the moving gate wheels keep both sides.
+
+## Where the two leaves meet
+
+Follow the [raised ends of the north gate](https://mapsv0.bdimg.com/?qt=pdata&pos=3_8&z=5&sid=09004800011705030930535759B&from=PC) into the [tile directly below](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800011705030930535759B&from=PC). Each [small wheel](../index.html#survey/254.1/-181.8/14/-27/52/1.02) sits one bar in from the join. A short horizontal piece spans the last gap on both leaves. The model interprets it as a guide for the drop bolt. Its height, fork shape and repetition on the south gate are estimates.
+
+The [CA film at 00:02.85–00:03.25](https://www.bilibili.com/video/BV1ft411Q7r5/?t=2) looks past the gable to the palms and flagpole in the [school photograph](https://oss.linstitute.net/wechatimg/2020/11/qifu.png). These views locate the central entrance between the drives. The street tiles supply the hardware detail. The bronze plaque marks now use flat faces, saving twelve triangles across the two drives even with the four new guides.
