@@ -107,7 +107,7 @@ function kit({buf,lin,walls,ground,mats,rng},entry){
     at:(u,v)=>grade(s,ground,u,v)};
 }
 
-function path({s,gate,at,quad,steps,start,end,surface,centre,gap,joined}){
+function path({s,gate,at,quad,steps,start,end,surface,centre,gap,joined},compact=false){
   const a=s.width/2;
   const foot=([u,y,v])=>[u,Math.min(at(u,v),y)-.26,v];
   const fascia=(p,q)=>quad('plain',[foot(p),foot(q),q,p],'#a09b8e');
@@ -132,7 +132,10 @@ function path({s,gate,at,quad,steps,start,end,surface,centre,gap,joined}){
     if(join)fascia(p[1],p[2]);
   }
   const h=surface(centre,start),H=surface(centre,end);
-  tread(door,start,h,h,'#b7b5aa');
+  // The compact A and B walls start at 11.4 m. They cover the
+  // recessed 10.8–11.34 m landing and both of its side faces.
+  if(compact)steps=0;
+  else tread(door,start,h,h,'#b7b5aa');
   if(!steps)tread(start,end,h,H,'#d5cdbc');
   for(let i=0;i<steps;i++){
     const v=mix(start,end,i/steps),V=mix(start,end,(i+1)/steps);
@@ -446,7 +449,7 @@ export function bquAprons(env,sites){
   if(!sites?.length)return;
   for(const e of approaches(sites,env.ground).entries){
     if(env.roads[e.s.road]?.i!==e.s.road)continue;
-    path({...kit(env,e),steps:0});
+    path(kit(env,e),true);
   }
 }
 
@@ -481,3 +484,5 @@ function gardens(env,sites,ids,details,includePath){
   for(const local of patios)tenthShade(local);
   return plants;
 }
+
+export {approaches as bquApproaches};
