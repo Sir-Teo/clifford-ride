@@ -6,7 +6,7 @@ export function courtWindows(W,t){
   const floor=W.ground(368,-336.6)+.085,step=(t.top-floor-1.21)/6;
   const box=(x,y,d,w,h,b,c)=>W.box('plain',x,floor+y,-336-d,w,h,b,c);
   const ivory='#f1f2ee',sash='#bfc9ca',shade='#c7cdca';
-  function panel(x,y,w,h,d,c,m='plain',crop=uv){
+  function panel(x,y,w,h,d,c,m=c===sash?'white':'plain',crop=uv){
     const q=(u,v)=>[x+u*w/2,floor+y+v*h,-336-d];
     W.buf(m,x,-336).quad(q(1,0),q(-1,0),q(-1,1),q(1,1),north,crop,
       Array.isArray(c)?c:W.lin(c));
@@ -26,18 +26,36 @@ export function courtWindows(W,t){
       for(let n=0;n<=8;n++)panel(x+w*(n/8-.5),y,.047,h,.172,sash);
       if(j<5){
         panel(x,Y+.025,w,step-h-.079,.174,i%2?'#3c8380':'#39817e');
-        box(x,y-.105,.186,w,.086,.255,shade);
+        // Return the sill into the two piers. Only the leading edge,
+        // underside and top project clear of the wall.
+        panel(x,y-.105,5.96,.086,.314,shade);
+        for(const s of [-1,1]){
+          const p=(a,d)=>[x+s*a*2.98,floor+y-.062+s*.043,-336-d];
+          W.buf('plain',x,-336).quad(p(1,.314),p(-1,.314),p(-1,.11),p(1,.11),
+            [0,s,0],uv,W.lin(shade));
+        }
         panel(x,Y+.023,w,.063,.189,'#336765');
       }
       for(let n=0;n<8;n++){
-        if(!(j===0&&(i===5?[3,5,6].includes(n):i===4?n===2:(n+i*3)%11===7))&&
-           !(j>0&&(n+17*k)%39===6))continue;
-        const a=x+w*((n+.5)/8-.5);
-        panel(a,y+.65,.68,.596,.186,'#283739');
-        const q=(s,f)=>[a+s*.331,floor+y+.663+f*.578,-336.352+f*.151];
-        W.buf('foyer',x,-336).quad(q(1,0),q(-1,0),q(-1,1),q(1,1),
-          [0,.253,-.967],uv,[.34,.49,.58]);
-        panel(a,y+.643,.72,.05,.36,sash);
+        // At 08:42.30 and 08:44.60 the nearer bank opens along
+        // the bottom row, one tier below the panes by the gatehouse.
+        const low=i===4&&!j;
+        const open=j?(n+17*k)%39===6:low?[0,1,3,4].includes(n):
+          i===5?[1,3,4].includes(n):(n+i*3)%11===7;
+        if(!open)continue;
+        const a=x+w*((n+.5)/8-.5),b=y+(low?.019:.663);
+        panel(a,b-.013,.68,.596,.186,'#283739');
+        const leaf=(l,r,h,H,d,m,c,crop=uv)=>{
+          const q=(u,f)=>[a+u,floor+b+f*.578,-336.352+f*.151-d];
+          W.buf(m,x,-336).quad(q(r,h),q(l,h),q(l,H),q(r,H),[0,.253,-.967],crop,c);
+        };
+        const u=(7-n)/8;
+        if(low&&lit)leaf(-.331,.331,0,1,0,pane,[1.1,1.24,1.27],
+          [[u,.04],[u+.125,.04],[u+.125,.26],[u,.26]]);
+        else leaf(-.331,.331,0,1,0,'foyer',[.34,.49,.58]);
+        for(const s of [-1,1])leaf(s*.331-.017,s*.331+.017,0,1,.008,'white',W.lin(sash));
+        if(low&&n===1)leaf(-.156,.071,.61,.91,.01,'white',W.lin(ivory));
+        panel(a,b-.02,.72,.05,.36,sash);
       }
     }
   }
