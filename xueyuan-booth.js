@@ -23,11 +23,22 @@ function artwork({mats,tx,cv}){
   // P board, yellow information sheet and small good-luck square.
   rect(0,120,101,136,'#144481');words(28,153,53,'P','white');
   words(70,162,12,'停车场');
-  for(let i=0;i<5;i++)rect(9,189+12*i,i%2?57:81,2,'#b5cacc');
+  // Paired pale labels beside two square marks. Their contents are blurred.
+  for(const y of [182,212]){
+    rect(68,y,24,24,'#b6bbc7');
+    rect(73,y+5,14,14,'#637289');
+    rect(8,y+7,51,3,'#c1d0dc');rect(8,y+14,37,2,'#90a8c7');
+  }
+  rect(7,244,86,3,'#bac7c3');
   rect(103,120,219,136,'#fcd542');words(211,141,20,'停车须知','#442a17');
   for(let i=0;i<8;i++)for(let k=0;k<23-i%3;k++)
     rect(114+k*8.5,163+i*10,7,4,'#a58029');
-  words(382,183,74,'福','#ffd463');
+  // The gold character stays upright on a red diamond against dark glass.
+  for(let j=0;j<112;j++){
+    const w=Math.abs(56-j)*.95;
+    rect(328,128+j,w+1,1,'#364448');rect(436-w,128+j,w+1,1,'#364448');
+  }
+  words(382,183,61,'福','#ffd463');
   // Paint the soft reflected skyline, trees and opposite pale wall behind
   // the actual sliding frames. Avoid a second camera or a cubemap.
   rect(447,120,577,136,'#758383');
@@ -66,7 +77,7 @@ export function boothPrint(env,centre,z0,north,soffit){
   };
   west(.613,-.305,1.233,.39,.55,2,122,98,254);
   west(.605,.792,.503,.81,.59,105,123,319,254);
-  west(.567,.297,1.643,.287,.288,329,128,435,240);
+  west(.567,.297,1.629,.316,.316,329,128,435,240);
 }
 
 // The two red discs above the railing face the school exit approach.
@@ -90,10 +101,15 @@ export function exitRailSigns({buf,box,ground,lin}){
       disc.quad(...[0,i,i+1,i+2].map(j=>p(x-.032,.236,j)),[-1,0,0],uv,white);
       disc.quad(...[0,i+2,i+1,i].map(j=>p(x+.019,.293,j)),[1,0,0],uv,grey);
     }
+    // Flat ink on the west face, just ahead of the white centre.
+    const ink=(v,y,w,H,a,c)=>{
+      const point=(u,t)=>[x-(a?.04:.036),h+y+t*Math.cos(a)-u*Math.sin(a),z+v+u*Math.cos(a)+t*Math.sin(a)];
+      disc.quad(point(-w,0),point(w,0),point(w,H),point(-w,H),[-1,0,0],uv,lin(c));
+    };
     for(const [v,y,w,H] of [[-.069,-.145,.038,.29],[.005,.107,.14,.038],
       [.005,-.026,.14,.038],[.065,-.007,.041,.13]])
-      box('metal',x-.036,h+y,z+v,.006,H,w,'#243748');
-    box('metal',x-.043,h-.022,z,.007,.044,.512,'#be2829',0,.79);
+      ink(v,y,w/2,H,0,'#243748');
+    ink(-.016,-.016,.256,.044,.79,'#be2829');
   }
 }
 

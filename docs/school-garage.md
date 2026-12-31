@@ -95,3 +95,11 @@ Run `node --test tests/school-hongfu.test.mjs` to check the deck edge, the drive
 Open [the track view](../index.html#survey/262.7/-462/270/-2/60/6.4), choose **Walk** and continue west to the stands. Switch to the aerial view and back without panning. The walker stays on the seating deck. A walker in the garage below stays beside the driving lane. Only the lower level offers the driving control here. A walking link on the northern railing now steps in towards the track.
 
 The [sports day footage around 01:09](https://www.bilibili.com/video/BV1CJ41127ms/?t=69), [track notes](school-track-paint.md) and [school publications](wechat-sources.md) inform the scene. The running lanes, pitch and light masts establish the field side. The exact floor heights and collision boundaries are game estimates. The [two-level check](../tests/survey-walk.cjs) walks from the track to the stands and independently stages the garage return.
+
+### 福 on the sliding pane
+
+[Face the ticket ledge](../index.html#survey/237.82/-523.42/90/-1/46/1.75). Follow the [west wall of the booth](https://mapsv0.bdimg.com/?qt=pdata&pos=4_9&z=5&sid=09004800011705030929446799B&from=PC) into the [ticket window close-up](https://mapsv0.bdimg.com/?qt=pdata&pos=4_10&z=5&sid=09004800011705030929446799B&from=PC) from 3 May 2017. The gold 福 sits upright on a red diamond. The blue parking board has two pale square marks below the large P. The game draws plain squares and short rules because their contents are unclear. The dark backing and print dimensions are estimates.
+
+The [December 2022 reverse angle](https://mapsv0.bdimg.com/?qt=pdata&pos=2_7&z=4&sid=09004800122212280820464996P&from=PC) confirms the planted island. The [bus film](road-backgrounds.md) stays on 鸿福路 and the [school programme and event references](wechat-sources.md#division-and-event-searches) give no later close-up of the window. The 2017 marks describe a past scene.
+
+The window uses its existing 1024 × 256 texture. Flat ink replaces ten boxes on the adjoining exit discs, saving 100 triangles in the model. The linked view drew 120 fewer triangles in both profiles, with 602 draw calls in full Chromium and 221 in compact WebKit. The minified module grew 136 bytes under gzip with esbuild 0.28.2. A 36 m return walk along the booth at x = 237.82 completed in 142 steps in both profiles.

@@ -8,10 +8,10 @@ import {northWall} from '../school-north-bend.js';
 W.setData(data);
 W.prepRoads();
 const deck=schoolDeckHeight(W.ground);
-const boxes=[],quads=[],walls=[],mats={},night=[],letters=[];
+const boxes=[],quads=[],walls=[],mats={},night=[],letters=[],paint=[];
 const env={ground:W.ground,lin:W.lin,box:(...args)=>boxes.push(args),
   buf:m=>({quad:(...args)=>quads.push([m,...args])}),walls,mats,night,
-  cv:(w,h)=>[{width:w,height:h},{fillRect(){},strokeRect(){},fillText:s=>letters.push(s)}],
+  cv:(w,h)=>[{width:w,height:h},{fillRect(...r){if(w===1024&&h===256)paint.push([...r,this.fillStyle])},strokeRect(){},fillText:s=>letters.push(s)}],
   tx:c=>c};
 schoolGarage(env);
 
@@ -160,4 +160,27 @@ test('the 学院路 island tree, glazing and notice artwork stay inside the prot
   const signs=boxes.filter(([m,x,,z,w,h])=>m==='metal'&&x<247&&z< -541&&w===.045&&h===.98);
   assert.equal(signs.length,2);
   for(const [,x,,z] of signs)assert.ok(z< -542&&W.roadGap(x,z)>.4);
+});
+
+test('ticket window print stays upright and both exit disc markings stay on their faces',()=>{
+  const pixel=(u,v)=>paint.findLast(([x,y,w,h])=>x<=u&&u<x+w&&y<=v&&v<y+h)[4];
+  for(const y of [194,224]){
+    assert.equal(pixel(80,y),'#637289');
+    assert.equal(pixel(69,y),'#b6bbc7');
+  }
+  // Before the glyph is drawn, check the four points and clipped corners.
+  for(const i of [-1,1]){
+    assert.equal(pixel(382+i*46,184),'#95252b');
+    assert.equal(pixel(382,184+i*46),'#95252b');
+    for(const j of [-1,1])assert.equal(pixel(382+i*40,184+j*40),'#364448');
+  }
+  for(const z of [-544.245,-543.12]){
+    const x=240.4-.4*(z+590.3)/194.5+5.95,h=W.ground(x,z)+2.158;
+    const ink=quads.filter(([m,a])=>m==='metal'&&Math.abs(a[2]-z)<.3&&a[0]<x-.032&&a[0]>x-.041);
+    assert.equal(ink.length,5);
+    for(const [,a,b,c,d,n] of ink){
+      assert.deepEqual(n,[-1,0,0]);
+      assert.ok([a,b,c,d].every(([X,Y,Z])=>X===a[0]&&Math.hypot(Y-h,Z-z)<.293));
+    }
+  }
 });
