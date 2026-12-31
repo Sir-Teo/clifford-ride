@@ -2,6 +2,12 @@
 
 The ride follows all 960.2 m of two-way road 192 between the two surveyed junctions. The centre line, width, through movements and school loop are unchanged. The road takes its name from the school at [祈福新邨学院路1号](https://ditu.amap.com/place/B00140UFWL).
 
+## Walking the two pavements
+
+Search the map for **学院路28号岗亭**, **Xueyuan Road Booth 28** or **College Road Booth 28**. The 17 street bookmarks use the same starting point and bearing in both views. From [Booth 28](../index.html#xueyuan/booth28), walk south on the west side and turn east across the [Gate 5 zebra](gate-five.md). The other pavement runs from [十六街](../index.html#xueyuan/sixteen) to the [lake approach](../index.html#xueyuan/lakeside). It crosses 绿怡南路 on the [ten painted bars](college-road.md) and turns past the white camera post.
+
+The [2019 graduation film](https://www.bilibili.com/video/BV1w4411K7jb/?t=119) at 01:59.5 and 02:00.1 shows the tiled plaza inside the school. The [祈福新闻中心 photograph](https://www.eol.cn/guangdong/gdjc/202402/W020240221648550764428.jpg) and [International open day directions](https://www.sohu.com/a/998368717_121293471) identify the Gate 5 approach. The exact walking lines between the landmarks are inferred from the existing scene. The 80 cm strips represent tested game paths, not surveyed pavement widths. [Walking checks](../tests/campus-paths.cjs) sample both edges and follow each centre line in both directions.
+
 ## Northern crossing and garage
 
 From the [eastbound lane on 鸿福路](../index.html#survey/242.1/-589.3/97/-4/55/2.14), the zebra, corner kiosk, circular 30 marker and white truss bridge line up in the direction of travel. In the [Bus 1 video at 06:14.43](https://www.bilibili.com/video/BV19h4y1D7Ha/?t=374), filmed on 6 August 2023, the 30 is on the right beyond the junction. A low clipped strip runs in front of a taller hedge under the school trees. The [reverse approach at 01:14–01:16](https://www.bilibili.com/video/BV19h4y1D7Ha/?t=74) shows the crossing from the other side, just before the 活力花园 stop. The bridge, housing and stop sequence locate the corner. The bus stays on 鸿福路 both ways.

@@ -1,10 +1,12 @@
 // Clifford School walking starts in estate metres. Heading runs clockwise
 // from north (−z). Rooms are related tour choices, not assignments to wings.
 // See docs/campus-grounds.md for the evidence and placement limits.
+import {streetStops} from './campus-street.js';
 const north=0,east=Math.PI/2,south=Math.PI,west=3*Math.PI/2;
 // Also used by the lightweight street map. Keep the original bookmark
 // when starting a walk on the upper deck rather than the garage below.
 export function groundStart(hash){
+  if(hash?.startsWith('#xueyuan/'))return streetStops.find(s=>s.id===hash.slice(9));
   if(hash==='#walkschool')return campusStops[0];
   if(hash?.startsWith('#campus/'))return campusStops.find(s=>s.id===hash.slice(8));
 }

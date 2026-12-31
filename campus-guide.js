@@ -6,7 +6,7 @@ import {campusStops,groundStart} from './campus-grounds.js';
 import {streetStops} from './campus-street.js';
 import {schoolDirectory} from './school-directory.js';
 import {poolStop} from './school-pool-stand.js';
-export const campusStart=hash=>groundStart(hash)||streetStops.find(s=>hash==='#xueyuan/'+s.id)||
+export const campusStart=hash=>groundStart(hash)||
   showcaseStops.find(s=>hash==='#showcase/'+s.id)||trailStart(hash);
 export function nearestStop(x,z,includeBuses=true){
   if(x<224||x>406||z< -584||z>76)return;

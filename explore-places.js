@@ -1,3 +1,4 @@
+import {streetStops} from './campus-street.js';
 import {avenueStops} from './luyi-crossings.js';
 import {labelSections} from './villa-streets.js';
 import {campusStops} from './campus-grounds.js';
@@ -78,7 +79,7 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
     p.en||=p.zh;
     // Keep the existing ride and exterior camera bookmarks independent.
     // A classroom reconstruction has no surveyed eye or map coordinates.
-    if(!p.photo&&p.zh==='祈福英语实验学校'){
+    if(!p.photo&&p.type!=='ground'&&p.zh==='祈福英语实验学校'){
       p.start='#walkschool';
       p.alias=(p.alias||'')+' 祈福英校 英校 Clifford School';
     }
@@ -243,6 +244,10 @@ export function catalogue({D,roads,mapRoads=roads,box},pins){
   if(school)for(const {id,en,zh,x,z} of campusStops){
     const start='#campus/'+id;
     add({type:'ground',x,z,en,zh,start,alias:start+' Clifford School '+en+' 祈福英校'+zh});
+  }
+  if(school)for(const {id,en,zh,x,z} of streetStops){
+    const start='#xueyuan/'+id;
+    add({type:'ground',x,z,en,zh,start,alias:start+' Xueyuan Road '+en+' College Road '+en+' 学院路'+zh});
   }
   if(cuiyi)add({zh:'翠怡居',en:districtName('翠怡居'),x:cuiyi[0],z:cuiyi[1],alias:'祈福新邨翠怡居',type:'zone',pr:4});
   entries.slice(original).forEach(addStreet);

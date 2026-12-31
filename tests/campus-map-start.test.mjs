@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {campusStops} from '../campus-grounds.js';
+import {streetStops} from '../campus-street.js';
+import {campusStops,groundStart} from '../campus-grounds.js';
 import {campusMapStart} from '../campus-map-start.js';
 import {catalogue} from '../explore-places.js';
 import {restoreMap} from '../map-snapshot.js';
@@ -17,6 +18,19 @@ test('every outdoor start is searchable in both languages without adding labels 
     for(const query of ['Clifford School '+p.en,'祈福英校'+p.zh]){
       assert.ok(places.search(query).includes(item),query);
     }
+  }
+});
+
+test('both street names and the Chinese address find the same pavement bookmark',()=>{
+  const places=catalogue(restoreMap(data),data.pins);
+  for(const p of streetStops){
+    const start='#xueyuan/'+p.id;
+    assert.equal(groundStart(start),p);
+    const item=places.search(start)[0];
+    assert.equal(item.start,start);
+    assert.ok(!places.labels.includes(item));
+    for(const query of ['Xueyuan Road '+p.en,'College Road '+p.en,'学院路'+p.zh])
+      assert.ok(places.search(query).includes(item),query);
   }
 });
 
@@ -46,10 +60,10 @@ test('2D school walks retain every outdoor landing and stay off the driving grap
   const {mapBike}=await import('../map-bike.js');
   const world=restoreMap(data),{nearRoad}=roadIndex(world.mapRoads);
   const paths=world.mapRoads.filter(r=>r.campus);
-  for(const site of campusStops){
+  for(const site of [...campusStops,...streetStops]){
     const {x,z,h}=mapBike(world,nearRoad,site);
     assert.deepEqual([x,z,h],[site.x,site.z,site.h],site.id);
-    assert.ok(paths.some(r=>r.campus===site.id&&r.p.some(([a,b])=>a===x&&b===z)),site.id);
+    assert.ok(paths.some(r=>r.campus===(streetStops.includes(site)?'xueyuan':site.id)&&r.p.some(([a,b])=>a===x&&b===z)),site.id);
   }
   for(const r of paths){
     assert.ok(r.foot&&!world.roads.includes(r));

@@ -1,5 +1,6 @@
 // School walk centre lines in estate metres. Reuse named outdoor landings
 // and the passages exercised by tests/campus-walk.cjs.
+import {streetStops} from '../../campus-street.js';
 import {campusStops} from '../../campus-grounds.js';
 
 export function campusWalks(){
@@ -12,8 +13,13 @@ export function campusWalks(){
     });
     lines.push({campus,p,w:.8,c:8,foot:true,inset:.14});
   }
+  const street=id=>{
+    const {x,z}=streetStops.find(s=>s.id===id);
+    return [x,z];
+  };
+  const eastZebra=[246,-298.8];
   // 学院路, the pedestrian gate and the tiled approach to 小广场.
-  link('wicket',[233.48,-391],[233.4,-355],[233.51,-298.8],[247.1,-298.8],[247.1,-303.23],'wicket',[258.13,-303.23],[258.13,-307.75]);
+  link('wicket',street('gatecrossing'),eastZebra,[247.1,-298.8],[247.1,-303.23],'wicket',[258.13,-303.23],[258.13,-307.75]);
   link('gatefive',[239.8,-307.75],'gatefive',[258.13,-307.75],[281,-307.75]);
   link('high',[281,-307.75],[304.5,-307.75],[306.8,-307.75],'high');
   link('international',[304.5,-307.75],'international',[304.5,-326.5]);
@@ -64,5 +70,14 @@ export function campusWalks(){
   link('tents','tents',[366,-476.1]);
   link('tennis','courts',[374,-485],[374,-565.2],'tennis');
   link('garage',[239.8,-425.7],'garage',[250.5,-425.7]);
+  // Follow each pavement independently. Bend around Booth 28 and meet
+  // the existing Gate 5 zebra on both sides of the carriageway.
+  link('xueyuan',street('hongfu'),street('canopy'),street('parked'),street('booth28'),
+    [234.04,-394.66],[234.04,-393],street('recreation'),street('gatecrossing'),street('facade'),
+    street('verge'),street('luyinan'),[232.3,176],street('palms'));
+  // At 绿怡南路 cross on the ten painted bars and pass inside the camera post.
+  link('xueyuan',street('sixteen'),eastZebra,street('schoolwall'),street('rail'),
+    street('crossing'),street('scooters'),[245.57,0],[246.65,74],[248.5,82],[248.5,95.1],
+    [246.32,95.4],[245.3,97.8],street('cuihu'),[245,259.3],street('lakeside'));
   return lines;
 }

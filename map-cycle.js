@@ -1,3 +1,4 @@
+import {streetStop} from './campus-street.js';
 import {campusMapStart} from './campus-map-start.js';
 import {avenueLabel} from './luyi-crossings.js';
 import {villaName} from './villa-streets.js';
@@ -29,7 +30,11 @@ export function cycleControls($,world,lookup,t,follow){
     let name;
     const area=walkArea(walker.road);
     const stop=walker.road.verge===8&&avenueLabel(walker.x,walker.z);
-    if(walker.road.campus||walker.road.i===409){
+    // At crossings the intersecting road can win the nearest-road tie.
+    const street=streetStop(walker.x,walker.z);
+    if(street&&Math.hypot(walker.x-street.x,walker.z-street.z)<3)name=t(street.en,street.zh);
+    else if(walker.road.campus==='xueyuan')name=t('Xueyuan Road','学院路');
+    else if(walker.road.campus||walker.road.i===409){
       const site=campusMapStart(walker.x,walker.z);
       name=site?t(site.en,site.zh):t('Clifford School','祈福英校');
     }else if(stop)name=t(stop[1],stop[0]);
