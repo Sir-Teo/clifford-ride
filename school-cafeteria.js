@@ -115,30 +115,28 @@ function tumbler(W,x,z){
   const lights=['#d7d1bf','#f4f4e8','#7f7a72','#464e4a','#787b75','#c4c0b6',
     '#bdbab3','#a29d93','#f6f5ef','#908c86','#535755','#c1c2b9'];
   const point=(a,r,y)=>[x+r*Math.cos(a),y,z+r*Math.sin(a)];
-  const base=lin('#4b4946');
-  const rim=a=>side.v(...point(a,.031,.87),0,1,0,0,0,...base);
-  const first=rim(0);
-  let last;
+  // A shaded funnel under the paper replaces the separate walls and cap.
+  // Share the lip vertices, keeping the vertical reflections faceted.
+  const cap=side.v(x,.862,z,0,1,0,0,0,...lin('#302f2c')),lip=lin(pewter),inside=lin('#77746f');
+  for(let j=0;j<12;j++){
+    const a=j*pi/6;
+    for(const r of [.041,.035])side.v(...point(a,r,.918),0,1,0,0,0,...lip);
+    side.v(...point(a,.035,.918),-.85*Math.cos(a),.53,-.85*Math.sin(a),0,0,...inside);
+  }
   for(let j=0;j<12;j++){
     const a=j*pi/6,b=(j+1)*pi/6,t=(a+b)/2;
     const n=[Math.cos(t),-.069,Math.sin(t)];
     const p=point(a,.041,.918),q=point(b,.041,.918);
     side.quad(point(a,.032,.792),point(b,.032,.792),q,p,n,uv,lin(lights[j]),undefined,[.57,.56,1,.94]);
-    side.quad(p,q,point(b,.035,.918),point(a,.035,.918),[0,1,0],uv,lin(pewter));
-    side.quad(point(a,.035,.918),point(b,.035,.918),point(b,.031,.87),point(a,.031,.87),
-      [-n[0],0,-n[2]],uv,lin('#67645f'));
-    if(j<11){
-      const next=rim(b);
-      if(j)side.tri(first,last,next);
-      last=next;
-    }
+    const i=cap+1+j*3,k=cap+1+(j+1)%12*3;
+    side.tri(i,i+1,k,k,i+1,k+1,i+2,cap,k+2);
   }
-  // A narrow V fold visible from either side of the table.
+  // The slips flare beyond the lip at different heights in the 04:42 pan.
   const paper=buf('plain');
   for(const s of sides){
-    const a=[x,.864,z-.011],b=[x+s*.022,.864,z+.01];
-    const c=[x+s*.032,.969+s*.006,z+.01],d=[x+.004,.984,z-.009];
-    for(const t of sides)paper.quad(a,b,c,d,[s*t*.69,0,-t*.72],uv,lin(s>0?'#f4efe6':'#fffdf9'));
+    const a=[x-.022,.91,z+s*.006],b=[x+.022,.91,z+s*.006];
+    const c=[x+.04+s*.006,.965+s*.012,z+s*.022],d=[x-.04+s*.006,.964,z+s*.022];
+    for(const t of sides)paper.quad(a,b,c,d,[0,-s*t*.28,t*.96],uv,lin(s>0?'#f4efe6':'#fffdf9'));
   }
 }
 

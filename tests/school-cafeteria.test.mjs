@@ -23,6 +23,16 @@ for(const compact of [true,false])test('Cafeteria door, window aisle and serving
     assert.ok(hit(-5.04,2.351,1)>-5.9);
     // The raised sash projects into the room, leaving an open slot beneath it.
     assert.ok(hit(5,1,7.42,1)<5.72&&hit(5,.899,7.42,1)>5.86);
+    // Look between the flared slips. Each tumbler has a complete level lip
+    // and an inset centre above the worktop, including the closing segment.
+    for(const x of [-2.367,-.544,1.279,3.102])for(let i=0;i<5;i++){
+      const z=2.275+i*1.554;
+      const height=(u,v)=>new Raycaster(new Vector3(x+u,1,z+v),new Vector3(0,-1,0),0,.2)
+        .intersectObjects(meshes,false)[0]?.point.y;
+      assert.ok(Math.abs(height(0,0)-.862)<.001);
+      assert.ok(Math.abs(height(.036,-.004)-.918)<.001);
+      assert.ok(height(.038,.021)>.97);
+    }
     assert.ok(!floor.safe(-4.613,4.81)&&!floor.safe(-2.93,1.87));
     const p={x:-5.62,z:1};
     function walk(x,z){
@@ -45,7 +55,7 @@ for(const compact of [true,false])test('Cafeteria door, window aisle and serving
       assert.ok(x<=-5.55&&Math.abs(z-1)<=.4);
     }
     assert.equal(meshes.length,8);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<15600);
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<14900);
     const pixels=meshes.reduce((n,m)=>{
       const img=m.material.map?.image;
       return n+(img?img.width*img.height:0);
