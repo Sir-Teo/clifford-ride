@@ -75,6 +75,10 @@ function shoulders({buf,ground,lin}){
 function spiral({buf,lin,cyl,box},x,y,z){
   const B=buf('plain',x,z),c=lin(red),trim=lin(orange);
   cyl('plain',x,y-.18,z,.121,1.49,red,10);
+  // Tie the inner curve to the post and carry the low exit down to sand.
+  box('plain',x,y+.12,z-.23,.128,.064,.46,red);
+  box('plain',x,y+1.18,z+.23,.128,.069,.46,red);
+  box('plain',x+.19,y-.08,z-.625,.19,.21,.32,red);
   // The low mouth points back towards the north ladder on 十七街.
   box('plain',x+.19,y+.11,z-.625,.44,.08,.51,red);
   for(const t of [-.86,-.39])box('plain',x+.19,y+.19,z+t,.44,.155,.04,red);
@@ -101,18 +105,27 @@ function spiral({buf,lin,cyl,box},x,y,z){
 
 // The pitch descends to the street. Keep each post down to the sand
 // while the decks and the handrails above them remain level.
-function play({ground,buf,lin,box,cyl,ball,beam,V,solid}){
+function play(W){
+  const {ground,buf,lin,box,cyl,ball,beam,V,solid}=W;
   const x=1149.4,z=6.86,y=ground(x,z)+.068;
   const B=buf('plain',x,z),sandColour=lin('#dcc79f'),rim=lin('#a99c7c');
   const p=(i,r,h)=>{
     const a=i*pi/16,X=x+5.58*r*Math.cos(a),Z=z+4.6*r*Math.sin(a);
     return [X,ground(X,Z)+h,Z];
   };
+  // Keep the five grade samples, sharing the centre and ring edges.
+  const k=B.nv;
+  B.v(x,y-.001,z,...up,0,0,...sandColour);
   for(let i=0;i<32;i++){
-    for(let j=0;j<5;j++){
-      const a=j/5,b=(j+1)/5;
-      B.quad(p(i,a,.067),p(i+1,a,.067),p(i+1,b,.067),p(i,b,.067),up,uv,sandColour);
+    for(let j=1;j<=5;j++){
+      const [X,Y,Z]=p(i,j/5,.067);
+      B.v(X,Y,Z,...up,(X-x)/3,(Z-z)/3,...sandColour);
     }
+  }
+  for(let i=0;i<32;i++){
+    const a=k+1+5*i,b=k+1+5*((i+1)%32);
+    B.tri(k,b,a);
+    for(let j=0;j<4;j++)B.tri(a+j,b+j,b+j+1,a+j,b+j+1,a+j+1);
     B.quad(p(i,1,.067),p(i+1,1,.067),p(i+1,1.024,.103),p(i,1.024,.103),up,uv,rim);
     B.quad(p(i,1.024,.103),p(i+1,1.024,.103),p(i+1,1.024,-.02),p(i,1.024,-.02),
       [Math.cos(i*pi/16),0,Math.sin(i*pi/16)],uv,rim);
@@ -124,7 +137,7 @@ function play({ground,buf,lin,box,cyl,ball,beam,V,solid}){
     cyl('metal',x+u,h,z+t,.039,y+2.18-h,blue,7);
   }
   panel(-.06,1.178,0,2.83,.1,.96,orange);
-  for(let i=0;i<4;i++)panel(-.02,.16+.26*i,-.47,1,.046,.15,blue);
+  for(let i=0;i<4;i++)panel(-.055,.16+.26*i,-.47,1.05,.046,.15,blue);
   for(const t of [-.46,.46]){
     for(let i=0;i<=6;i++)bar([-1.43+.139*i,1.28,t],[-1.43+.139*i,2.13,t]);
     bar([-1.48,2.13,t],[-.52,2.13,t],.054);
@@ -142,42 +155,88 @@ function play({ground,buf,lin,box,cyl,ball,beam,V,solid}){
     panel(t,1.38,-.49,.116,.79,.14,red);
   }
   const roof=(i,d)=>[x-.05+.54*Math.cos(i*pi/10),y+2.32+.35*Math.sin(i*pi/10),z+d];
+  const trim=W.details?W.details.batch('plain',x,z,W.Buf):B;
   for(let i=0;i<10;i++){
     const a=(i+.5)*pi/10;
     B.quad(roof(i,-.55),roof(i+1,-.55),roof(i+1,.55),roof(i,.55),
       [Math.cos(a),Math.sin(a),0],uv,lin('#ffd451'));
-    for(const d of [-.55,.55]){
-      const mid=[x-.05,y+2.32,z+d];
-      B.quad(roof(d<0?i+1:i,d),roof(d<0?i:i+1,d),mid,mid,[0,0,Math.sign(d)],uv,lin(ivory));
+  }
+  const cap=lin(ivory);
+  for(const d of [-.55,.55]){
+    const k=trim.nv;
+    for(let i=0;i<=10;i++){
+      trim.v(...roof(d<0?10-i:i,d),0,0,Math.sign(d),i/10,0,...cap);
+      if(i>1)trim.tri(k,k+i-1,k+i);
     }
   }
-  // Flat coloured discs stay on the face without an image or extra material.
-  const spot=(u,v,r,d,c)=>{
-    const p=i=>[x+u+r*Math.cos(i*pi/4),y+v+r*Math.sin(i*pi/4),z-d];
-    for(let i=0;i<8;i+=2)B.quad(p(i+2),p(i+1),p(i),[x+u,y+v,z-d], [0,0,-1],uv,lin(c));
-  };
-  spot(-.05,2.36,.218,.564,red);
-  spot(.24,1.57,.148,.55,blue);
-  for(const d of [-.053,.053]){
-    spot(.24+d,1.61,.039,.555,ivory);
-    spot(-.05+d,2.39,.027,.57,ivory);
+  // Layer the relief on the north panel. A single palette and the
+  // existing trim batch also serve the dots on the red arch.
+  function spot(u,v,r,d,c,arch=false){
+    const k=trim.nv,rgb=lin(c),n=arch?13:8;
+    for(let i=0;i<n;i++){
+      const a=arch?pi*i/12:pi*i/4;
+      trim.v(x+u+r*Math.cos(a),y+v+r*Math.sin(a),z-d,0,0,-1,.5,.5,...rgb);
+      if(i>1)trim.tri(k,k+i,k+i-1);
+    }
   }
+  const dark='#332622',green='#437b30';
+  spot(-.05,2.19,.44,.554,red,true);
+  spot(-.05,2.19,.333,.558,ivory,true);
+  spot(-.05,2.275,.139,.562,'#ae4127');
+  for(const d of [-1,1])spot(-.05+.049*d,2.31,.022,.568,ivory);
+  for(const u of [-.36,-.05,.26])spot(u,u===-.05?2.574:2.41,.032,.56,ivory);
   for(const u of [-.35,0,.35])spot(u,1.34,.036,.531,ivory);
-  panel(.06,1.4,-.516,.056,.466,.026,'#714336');
-  for(const u of [-.22,0,.22])bar([.06,1.87,-.53],[.06+u,1.76+Math.abs(u),-.54],.074,'#5b9931');
+  const stroke=(u,v,U,V,w,d,c)=>{
+    const l=w/Math.hypot(U-u,V-v),a=(V-v)*l,b=(u-U)*l;
+    const p=(X,Y,s)=>[x+X+s*a,y+Y+s*b,z-d];
+    trim.quad(p(u,v,1),p(u,v,-1),p(U,V,-1),p(U,V,1),[0,0,-1],uv,lin(c));
+  };
+  stroke(-.344,1.405,-.26,1.69,.027,.501,'#714336');
+  stroke(-.26,1.68,-.055,1.956,.027,.501,'#714336');
+  for(const [u,v] of [[-.32,2.04],[-.285,1.835],[.23,2.048],[.2,1.82]])
+    stroke(-.055,1.956,u,v,.044,.506,green);
+  for(const d of [-1,1]){
+    spot(-.089+.099*d,1.794,.049,.51,dark);
+    spot(-.089+.066*d,1.474,.047,.51,dark);
+  }
+  spot(-.089,1.6,.104,.514,'#a96633');
+  spot(-.089,1.71,.12,.518,'#ffedcb');
+  spot(.226,1.55,.153,.522,blue);
+  for(const d of [-1,1]){
+    spot(-.089+d*.047,1.717,.021,.522,dark);
+    spot(.226+d*.053,1.59,.043,.527,ivory);
+    spot(.226+d*.053,1.59,.019,.532,dark);
+  }
+  spot(.226,1.492,.049,.527,red);
   bar([.91,.025,-.893],[.91,2.43,-.893],.046);
   bar([.91,2.43,-.893],[1.26,2.43,-.46],.046);
   bar([1.26,2.43,-.46],[1.26,1.27,-.46],.046);
-  const coil=i=>[.91+.223*Math.cos(i*pi/6),.134+i*.0185,-.893+.223*Math.sin(i*pi/6)];
-  for(let i=0;i<60;i++)bar(coil(i),coil(i+1),.034);
+  // One continuous rail replaces sixty individually capped beams.
+  const tube=W.details?W.details.batch('metal',x,z,W.Buf,false):buf('metal',x,z);
+  const start=tube.nv,colour=lin(orange);
+  for(let i=0;i<=70;i++){
+    const a=i*pi/7,c=Math.cos(a),s=Math.sin(a);
+    for(const [r,h] of [[1,0],[0,1],[-1,0],[0,-1]]){
+      const R=.223+r*.023;
+      tube.v(x+.91+R*c,y+.134+1.11*i/70+.023*h,z-.893+R*s,r*c,h,r*s,0,0,...colour);
+    }
+    if(i)for(let j=0;j<4;j++){
+      const a=start+4*(i-1)+j,b=j===3?a-3:a+1;
+      tube.tri(a,b,b+4,a,b+4,a+4);
+    }
+  }
+  const end=tube.nv-4;
+  tube.tri(start,start+2,start+1,start,start+3,start+2,end,end+1,end+2,end,end+2,end+3);
+  for(const h of [.134,1.244])bar([.91,h,-.893],[1.133,h,-.893],.034);
   spiral({buf,lin,cyl,box},x-1.44,y,z);
   solid(x+.13,z+.02,5.02,1.1);
   solid(x-1.7,z,1.28,1.76);
   solid(x+.91,z-.9,.47,.46);
 }
 
-function cycad({ground,solid,cyl,buf,lin},x,z,h){
-  const y=ground(x,z),B=buf('plain',x,z);
+function cycad(W,x,z,h){
+  const {ground,solid,cyl,buf,lin}=W;
+  const y=ground(x,z),B=W.details?W.details.batch('plain',x,z,W.Buf):buf('plain',x,z);
   cyl('plain',x,y-.06,z,.168,h+.06,'#66503b',9,.23);
   solid(x,z,.32,.32);
   for(let i=0;i<27;i++){
@@ -187,8 +246,9 @@ function cycad({ground,solid,cyl,buf,lin},x,z,h){
     const base=point(.04,-.01,0),tip=point(1,v-.3,0);
     const a1=point(.36,v+.164,.094),a2=point(.36,v+.164,-.094);
     const b1=point(.8,v+.086,.076),b2=point(.8,v+.086,-.076);
-    B.quad(base,a1,b1,b2,up,uv,colour);B.quad(base,b2,a2,a2,up,uv,colour);
-    B.quad(b2,b1,tip,tip,up,uv,colour);
+    const k=B.nv;
+    for(const p of [base,a1,b1,b2,a2,tip])B.v(...p,...up,p[0]-x,p[2]-z,...colour);
+    B.tri(k,k+1,k+2,k,k+2,k+3,k,k+3,k+4,k+3,k+2,k+5);
   }
 }
 

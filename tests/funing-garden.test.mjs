@@ -89,7 +89,7 @@ test('both side streets have two separate wheel contacts, in either direction',(
 
 for(const compact of [true,false])test('garden furniture and east shoulder support in '+(compact?'compact':'full'),()=>{
   const walls=[];
-  for(const key of ['road','lane','kerb','pave','plain','paint'])W.mats[key]=new T.MeshBasicMaterial();
+  for(const key of ['road','lane','kerb','pave','plain','metal','paint'])W.mats[key]=new T.MeshBasicMaterial();
   try{
     W.roads.splice(0,W.roads.length,roads[48]);
     W.makeRoads([],compact);
@@ -172,7 +172,7 @@ test('the spiral descends from the deck to a supported north exit facing 十七�
     cyl:(m,x,y,z,r)=>{if(m==='metal')posts.push([x,z,r])},
     solid:(...args)=>walls.push(args),
     box:(_,x,y,z,w,h,d,c)=>{if(c==='#d62f27'&&d===.51)ends.push([x,y+h,z,w])},
-    buf:()=>({quad(a,b,c,d,n,uv,col){
+    buf:()=>({nv:0,v(){this.nv++},tri:noop,quad(a,b,c,d,n,uv,col){
       if(col==='#d62f27'&&n[1]===1&&Math.abs(a[2]-b[2])+Math.abs(a[0]-b[0])>.4)
         floors.push([a,b,c,d]);
     }})});
@@ -193,4 +193,53 @@ test('the spiral descends from the deck to a supported north exit facing 十七�
     for(const [X,Z,r] of posts)
       assert.ok(Math.abs(X-u)>width/2+r||Math.abs(Z-v)>.255+r,'post in slide opening');
   }
+});
+
+test('garden batches have no collapsed faces, the coil is closed and the slide exit meets the sand',()=>{
+  const buffers={},boxes=[],beams=[],noop=()=>{};
+  funingGarden({...W,details:null,box:(...args)=>boxes.push(args),
+    beam:(...args)=>beams.push(args),V:(...p)=>p,solid:noop,cyl:noop,ball:noop,
+    buf:k=>buffers[k]??=new W.Buf()});
+  // The pole and globe primitives are unchanged. Count the boxes, beams
+  // and indexed surfaces on the same basis as the original 3,820 triangles.
+  let cost=(boxes.length+beams.length)*12;
+  for(const {P,I,ni,nv} of Object.values(buffers)){
+    cost+=ni/3;
+    for(let j=0;j<ni;j+=3){
+      const [a,b,c]=I.subarray(j,j+3);
+      assert.ok(a<nv&&b<nv&&c<nv);
+      const delta=i=>[0,1,2].map(k=>P[3*i+k]-P[3*a+k]);
+      const [x,y,z]=delta(b),[u,v,w]=delta(c);
+      assert.ok(Math.hypot(y*w-z*v,z*u-x*w,x*v-y*u)>1e-8);
+    }
+  }
+  assert.ok(cost<=3506);
+  const {P,I,ni,nv}=buffers.metal,edges=new Set();
+  for(let i=0;i<ni;i+=3)for(let j=0;j<3;j++){
+    const a=I[i+j],b=I[i+(j+1)%3];
+    if(!edges.delete(b*nv+a)){
+      assert.ok(!edges.has(a*nv+b));
+      edges.add(a*nv+b);
+    }
+  }
+  assert.equal(edges.size,0);
+  // Five full turns, with the centre of the rail climbing steadily.
+  const x=1149.4+.91,z=6.86-.893;
+  let turns=0,lastAngle,lastHeight;
+  for(let i=0;i<nv;i+=4){
+    const angle=Math.atan2(P[i*3+2]-z,P[i*3]-x);
+    assert.ok(Math.abs(Math.hypot(P[i*3]-x,P[i*3+2]-z)-.246)<.0001);
+    if(i){
+      turns+=(angle-lastAngle+2*Math.PI)%(2*Math.PI);
+      assert.ok(P[i*3+1]>lastHeight);
+    }
+    lastAngle=angle;
+    lastHeight=P[i*3+1];
+  }
+  assert.ok(Math.abs(turns/(2*Math.PI)-5)<.001);
+  const [,X,Y,Z,,H]=boxes.find(([,a,,b,w])=>a<1149&&b<6.5&&w===.19);
+  const sand=ground(X,Z)+funingGardenLift(X,Z);
+  assert.ok(Y<sand&&Y+H>sand);
+  const mouth=boxes.find(([,a,,b,w])=>a===X&&b===Z&&w===.44);
+  assert.ok(Y+H>=mouth[2]&&Y+H<mouth[2]+mouth[5]);
 });
