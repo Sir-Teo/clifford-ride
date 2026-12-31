@@ -68,3 +68,25 @@ test('trunks clear the basin and the solid edge leaves both paths open',()=>{
     assert.ok(Math.hypot(x-t.x,z-t.z)>3.2&&!sailApproach(t.x,t.z));
   }
 });
+
+test('the lower rim has eight scallops, the upper lip is level and the mouldings share smooth ring normals',()=>{
+  const {mesh:{P,N,nv,ni},boxes}=draw(false);
+  assert.ok(nv<1600&&ni/3<1570);
+  const crests=new Set(),upper=new Set();
+  for(let i=0;i<nv;i++){
+    const u=P[3*i]-x,h=P[3*i+1]-y,v=P[3*i+2]-z,r=Math.hypot(u,v);
+    const [a,b,c]=N.subarray(4*i,4*i+3);
+    assert.ok(Math.abs(Math.hypot(a,b,c)-127)<1);
+    if(Math.abs(r-.84)<.001&&h>1.988)crests.add(Math.atan2(v,u));
+    if(Math.abs(r-.412)<.001&&h>2.3){
+      assert.ok(Math.abs(h-2.423)<.001);
+      upper.add(Math.atan2(v,u));
+    }
+    // The outer wall is cylindrical. Each normal follows its radius.
+    if(Math.abs(r-2.54)<.001&&b===0)assert.ok((a*u+c*v)/r>126);
+  }
+  assert.equal(crests.size,8);
+  assert.equal(upper.size,16);
+  for(let i=1;i<boxes.length;i++)
+    assert.ok(Math.abs(boxes[i-1][2]+boxes[i-1][5]-boxes[i][2])<1e-6);
+});
