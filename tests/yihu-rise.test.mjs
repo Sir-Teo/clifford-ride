@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {Mesh,Scene} from '../lib/three.module.min.js';
+import {parkingHeights} from '../parking-pose.js';
 import * as W from '../world.js';
 import raw from '../data/world.json' with {type:'json'};
 import roofs from '../data/compact.json' with {type:'json'};
@@ -7,7 +9,7 @@ import {shoreEntries} from '../shore-towers.js';
 import {clearLobbyApproaches} from '../tower-entry.js';
 import {yihuOneWall} from '../yihu-one-plan.js';
 import {oneTower} from '../yihu-one.js';
-import {riseTower,riseLift,risePoint,risePlan,riseClear,riseCut} from '../yihu-rise-plan.js';
+import {riseTower,riseLift,risePoint,riseLots,risePlan,riseClear,riseCut} from '../yihu-rise-plan.js';
 import {yihuRise} from '../yihu-rise.js';
 import {roadIndex,blocksTravelLane,segmentDistance} from '../navigation.js';
 import {obstructedParking} from '../parking-clearance.js';
@@ -159,5 +161,41 @@ for(const compact of [true,false])test('angled visors, palms, guard 57 and the o
     const a=x+u*(X-x),b=z+u*(Z-z);
     clear(a,b,.042);
     assert.ok(W.roadGap(a,b)>.25);
+  }
+});
+
+test('the shared grass tile joins across the bend and supports all 24 perpendicular cars',()=>{
+  const blocks=new W.Buf(),mats={},corners=new Map();
+  const site={...W,mats,walls:[],solid(){},cyl(){},ball(){},box(){},
+    buf:m=>({quad(a,b,c,d,n,uv,col){
+      if(m!=='shanPaver')return;
+      for(const [i,p] of [a,b,c,d].entries()){
+        const [u,v]=uv[i];
+        assert.ok(u>.1&&u<.9&&v>.4&&v<1);
+        const key=p.join();
+        if(corners.has(key))assert.deepEqual(corners.get(key),uv[i]);
+        corners.set(key,uv[i]);
+      }
+      blocks.quad(a,b,c,d,n,uv,col);
+    }})};
+  yihuRise(site);
+  const cols=riseLots.map(([a,b])=>Math.ceil((b-a)/1.12));
+  assert.equal(blocks.ni,cols.reduce((n,c)=>n+c*5*6,0));
+  assert.equal(corners.size,cols.reduce((n,c)=>n+(c+1)*6,0));
+  const scene=new Scene(),X=[],Z=[];
+  scene.add(new Mesh(blocks.geo(),mats.shanPaver));
+  for(const {x,z,s} of cars.slice(0,24))for(const u of [-.82,.82])for(const v of [-1.35,1.35]){
+    X.push(x+u*Math.cos(s)+v*Math.sin(s));
+    Z.push(z-u*Math.sin(s)+v*Math.cos(s));
+  }
+  // Include the fronts and backs of the courts where the slope changes.
+  for(const [a,b] of riseLots)for(let s=a+.12;s<b-.12;s+=.32)for(let d=2.83;d<8.38;d+=.32){
+    const [x,z]=risePoint(s,d);
+    X.push(x);Z.push(z);
+  }
+  const Y=parkingHeights(X,Z,scene,mats,W.ground);
+  for(const [i,y] of Y.entries()){
+    const delta=y-W.ground(X[i],Z[i]);
+    assert.ok(Math.abs(delta-.12)<.025,[i,delta].join());
   }
 });

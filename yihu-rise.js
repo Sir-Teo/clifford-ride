@@ -4,17 +4,22 @@
 import {risePoint as at,riseLots,aprons,footpath} from './yihu-rise-plan.js';
 import {guardHouse,stripedPosts} from './yihu-east.js';
 import {crest} from './yihu-one-garden.js';
+import {grassBlock} from './shan-pavers.js';
 import {globe} from './lakeside-verge.js';
 
 const up=[0,1,0],iron='#2a2928',uv=[[0,0],[1,0],[1,1],[0,1]];
-function paving({ground,buf}){
+function paving({ground,buf,mats}){
   const point=(s,d,h=.12)=>{
     const [x,z]=at(s,d);
     return [x,ground(x,z)+h,z];
   };
   const tile=(a,b,c,d,col,m='lane',h=.12)=>{
     const B=buf(m,...at((a+b)/2,(c+d)/2));
-    const cols=Math.ceil((b-a)/.85),rows=Math.ceil((d-c)/.85);
+    const grass=m==='shanPaver';
+    const cols=Math.ceil((b-a)/(grass?1.12:.85)),rows=grass?5:Math.ceil((d-c)/.85);
+    // Mirror five columns of paving at a time. The interior of the existing
+    // tile has open cells without the white edge stones of the lake bays.
+    const U=i=>(4+Math.abs(i%10-5)*4)/28;
     const p=(i,j)=>point(a+(b-a)*i/cols,c+(d-c)*j/rows,h);
     const row=j=>Array.from({length:cols+1},(_,i)=>p(i,j));
     let low=row(0);
@@ -22,25 +27,16 @@ function paving({ground,buf}){
       const high=row(j);
       for(let i=0;i<cols;i++){
         const q=[low[i],low[i+1],high[i+1],high[i]];
-        const u=q.map(([x,,z])=>m==='yihuBond'?[(x+z)/4.66,(z-x)/4.66]:[x*.65,z*.65]);
+        const u=grass?uv.map(([x,z])=>[U(i+x),(23+4*(j-1+z))/48])
+          :q.map(([x,,z])=>m==='yihuBond'?[(x+z)/4.66,(z-x)/4.66]:[x*.65,z*.65]);
         B.quad(...q,up,u,col);
       }
       low=high;
     }
   };
   for(const [a,b,d] of [...aprons,footpath])tile(a,b,2.68,d,[.379,.358,.342]);
-  for(const [a,b] of riseLots){
-    tile(a,b,2.68,8.49,[.334,.312,.258]);
-    const B=buf('plain',...at((a+b)/2,5.56));
-    // Stagger the green cells below the parked cars. Use the same road
-    // frame as the pavers to keep the pattern continuous over a turn.
-    for(let j=0;j<16;j++)for(let i=0;a+.409+i*.359<b;i++){
-      const s=a+.184+i*.359+(j%2)*.093,d=2.954+j*.351;
-      const p=(u,v)=>point(s+u,d+v,.127);
-      B.quad(p(-.124,0),p(0,-.118),p(.124,0),p(0,.118),up,uv,
-        (i+3*j)%4?[.115,.126,.044]:[.154,.115,.072]);
-    }
-  }
+  mats.shanPaver??=grassBlock();
+  for(const [a,b] of riseLots)tile(a,b,2.68,8.49,[.552,.578,.493],'shanPaver');
   // Small rectangular castings with paired rows of slots.
   for(const [s,d] of [[100.24,3.067],[151.46,5.82]]){
     const B=buf('metal',...at(s,d));
