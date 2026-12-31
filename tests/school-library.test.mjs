@@ -38,6 +38,23 @@ for(const compact of [true,false])test('Lower Elementary library entrance, shelf
       assert.ok(Math.abs(end(x+.14,y+.14)-4.442)<.0001);
     }
     for(const x of [-4.41,-2.86,3.61])assert.ok(Math.abs(end(x,1.22)-4.442)<.0001);
+    // The table edge has clear space underneath. Check each dark
+    // support from the centre, and the pale top between the books.
+    for(const [x,z,r] of [[-3.312,6.14,.609],[.684,6.11,.609],[3.934,12.21,.72]]){
+      const down=new Raycaster(new Vector3(x,1,z),new Vector3(0,-1,0),0,.97)
+        .intersectObjects(meshes,false);
+      assert.ok(down.length>0&&down.every(h=>Math.abs(h.point.y-.698)<.0001));
+      for(let i=0;i<3;i++){
+        const a=2*i*Math.PI/3,dir=new Vector3(Math.sin(a),0,Math.cos(a));
+        const leg=new Raycaster(new Vector3(x,.35,z),dir,0,r).intersectObjects(meshes,false)[0];
+        assert.ok(leg.distance>r*.64-.04&&leg.distance<r*.64-.03);
+      }
+    }
+    // On the chair nearest the rug the small oval sits just proud
+    // of the back, with the dark detail confined below the midpoint.
+    const d=Math.SQRT1_2,back=y=>new Raycaster(new Vector3(.684+d*1.1,y,6.11+d*1.1),
+      new Vector3(-d,0,-d),0,.18).intersectObjects(meshes,false)[0].distance;
+    assert.ok(Math.abs(back(.672)-back(.599)-.003)<.0001);
     // Walk in across the rug, then turn past the two tables to each aisle.
     const p={x:-5.7,z:7.51};
     function walk(x,z){
@@ -67,7 +84,7 @@ for(const compact of [true,false])test('Lower Elementary library entrance, shelf
     assert.ok(words.includes('WE GO BANANAS FOR BOOKS'));
     const spines=meshes.find(m=>m.material.map?.image.height===192);
     assert.equal(spines.geometry.index.count,3130*6);
-    assert.ok(meshes.length<=10&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<=34420);
+    assert.ok(meshes.length<=10&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<=34220);
   }finally{
     room?.dispose();
     if(saved)globalThis.document=saved;else delete globalThis.document;

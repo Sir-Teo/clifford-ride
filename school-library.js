@@ -238,10 +238,18 @@ export function makeLibrary(W){
   for(const [x,z] of [[-3.312,6.14],[.684,6.11],[3.934,12.21]]){
     const radius=z<8?.609:.72,reach=radius+.145;
     shadow(x,z,1.55,1.31);
-    cyl('metal',x,0,z,.29,.081,ink,16,.29,2);
-    cyl('metal',x,.065,z,.078,.57,ink,10,.078,0);
-    cyl('plain',x,.628,z,radius,.065,'#baa583',28,radius,1);
-    cyl('plain',x,.684,z,radius+.002,.014,pearl,28,radius+.002,2);
+    // Three dark legs are visible under the slim edging in both views.
+    for(let j=0;j<3;j++){
+      const a=j*2*pi/3,r=radius*.64;
+      cyl('metal',x+r*Math.sin(a),0,z+r*Math.cos(a),.039,.666,ink,6,.039,0);
+    }
+    cyl('plain',x,.659,z,radius+.002,.039,ink,28,radius+.002,1);
+    const top=W.buf('plain'),start=top.nv;
+    for(let j=0;j<28;j++){
+      const a=-j*pi/14;
+      top.v(x+(radius+.002)*Math.cos(a),.698,z+(radius+.002)*Math.sin(a),0,1,0,0,0,...W.lin(pearl));
+      if(j>1)top.tri(start,start+j-1,start+j);
+    }
     for(let i=0;i<4;i++){
       const a=i*pi/2+(z<8?pi/4:.361),c=Math.cos(a),s=Math.sin(a);
       const u=x+reach*s,v=z+reach*c;
@@ -251,10 +259,17 @@ export function makeLibrary(W){
         for(const d of [-1,1])beam('metal',p(t,-.003,d*.202),p(t,.37,d*.148),.023,.023,steel,true);
         beam('metal',p(t,.37,.141),p(t,.737,.21),.023,.024,steel,true);
       }
-      const tone=i%2?'#c9b99f':'#415781';
+      const tone='#cec2ae';
       box('plain',u,.359,v,.403,.053,.404,tone,a);
       box('plain',u+s*.207,.541,v+c*.207,.401,.213,.036,tone,a);
-      if(i<3)box('plain',x+s*.431,.7,z+c*.431,.166,.029,.253,paint[i*2],a);
+      // Small dark oval low on the back of the nearest pale chair.
+      const k=top.nv;
+      for(let j=0;j<8;j++){
+        const t=j*pi/4;
+        top.v(...p(.054*Math.cos(t),.599+.028*Math.sin(t),.228).toArray(),s,0,c,0,0,...W.lin(ink));
+        if(j>1)top.tri(k,k+j-1,k+j);
+      }
+      if(i<3)box('plain',x+s*.431,.698,z+c*.431,.166,.029,.253,paint[i*2],a);
     }
   }
 }
