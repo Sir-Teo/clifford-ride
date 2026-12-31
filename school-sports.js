@@ -457,16 +457,19 @@ function basket(env,x,y,z,s,east,half){
     for(const h of [.72,2.65,3.86])stay(p(-.21,h,.20),p(.21,h,.20));
   }else{
     if(east)box('metal',x,y,post,.51,.16,.56,'#285648');
-    // Mitre a single tube at the two changes of direction.
-    const r=east?.087:.106,sides=east?6:8;
-    const elbow=(v,h,k)=>i=>{
-      const a=s*i*2*PI/sides,b=r*Math.sin(a);
-      return p(r*Math.cos(a),h-b*k,v+b*(1-k));
+    // Each 45° bend cuts the tube at 22.5°. Keep the full diameter
+    // perpendicular to all three runs, including the sloping one.
+    const r=east?.087:.106,sides=east?6:8,k=Math.SQRT2-1;
+    const rib=i=>{
+      const a=s*i*2*PI/sides,b=r*Math.sin(a),x=r*Math.cos(a);
+      return [p(x,-.01,b),p(x,2.565-k*b,b),p(x,3.035-b,.47+k*b),p(x,3.035-b,1.69)];
     };
-    const sections=[elbow(0,-.01,0),elbow(0,2.565,.4),elbow(.47,3.035,.6),elbow(1.69,3.035,1)];
-    for(let j=0;j<3;j++){
-      const a=sections[j],b=sections[j+1];
-      for(let i=0;i<sides;i++)standFace(env,'metal',paint,a(i),b(i),b(i+1),a(i+1));
+    const first=rib(0);
+    let prev=first;
+    for(let i=1;i<=sides;i++){
+      const next=i===sides?first:rib(i);
+      for(let j=0;j<3;j++)standFace(env,'metal',paint,prev[j],prev[j+1],next[j+1],next[j]);
+      prev=next;
     }
     stay(p(0,2.05,0),p(0,3.035,.94),.035);
     stay(p(0,2.565,0),p(0,2.565,.49));
@@ -493,17 +496,24 @@ function basket(env,x,y,z,s,east,half){
   strip(-.846,3.896,.846,3.95,white);
   box('metal',x,y+2.90,board,1.8,.079,.063,paint);
   // The rolled ring has a continuous lip, with no end caps per segment.
-  const point=(i,r,H)=>[x+Math.sin(i*PI/6)*r,y+H,z+s*1.575+Math.cos(i*PI/6)*r];
+  const rib=i=>{
+    const u=Math.sin(i*PI/6),v=Math.cos(i*PI/6);
+    const point=(r,H)=>[x+u*r,y+H,z+s*1.575+v*r];
+    return [point(.237,3.062),point(.237,3.035),point(.213,3.062),
+      point(.225,3.05),half&&point(.151,2.89),point(.123,2.67)];
+  };
   box('metal',x,y+3.01,board+s*.10,.13,.05,.2,edge);
-  for(let i=0;i<12;i++){
-    const a=point(i,.237,3.062),b=point(i+1,.237,3.062);
-    standFace(env,'metal',edge,a,point(i,.237,3.035),point(i+1,.237,3.035),b);
-    standFace(env,'metal','#e77032',a,b,point(i+1,.213,3.062),point(i,.213,3.062));
+  const first=rib(0);
+  let a=first;
+  for(let i=1;i<=12;i++){
+    const b=i===12?first:rib(i);
+    standFace(env,'metal',edge,a[0],a[1],b[1],b[0]);
+    standFace(env,'metal','#e77032',a[0],b[0],b[2],a[2]);
     // 08:39.48, pale loops above the red lower mesh on the practice hoop.
-    const join=j=>point(j,.151,2.89);
-    if(half)net(env,point(i,.225,3.05),point(i+1,.225,3.05),join(i+1),join(i),white,.047,[.25,.375]);
-    const upper=j=>half?join(j):point(j,.225,3.05);
-    net(env,upper(i),upper(i+1),point(i+1,.123,2.67),point(i,.123,2.67),half?'#b43327':white,.047,half?[.25,.625]:null);
+    // Two complete mesh cells per sector keep every vertical seam closed.
+    if(half)net(env,a[3],b[3],b[4],a[4],white,.047,[.25,.375]);
+    net(env,a[4]||a[3],b[4]||b[3],b[5],a[5],half?'#b43327':white,.047,[.25,half?.625:1]);
+    a=b;
   }
   if(!east)walls.push([x-.18,post,x+.18,post]);
 }

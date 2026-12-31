@@ -438,7 +438,11 @@ test('the 08:39 pair has an open trestle opposite a single bent post, with both 
       const panels=nets.filter(([,a])=>close(a[1],y+3.05)&&
         close(Math.hypot(a[0]-x,a[2]-ring),.225));
       assert.equal(panels.length,12);
-      for(const [,,,c,d] of panels){
+      for(const [i,[,,b,c,d,,uv]] of panels.entries()){
+        const next=panels[(i+1)%panels.length];
+        assert.equal(next[1],b);
+        assert.equal(next[4],c);
+        assert.deepEqual(uv[2],[.25,half?.375:1]);
         assert.ok(close(c[1],y+(half?2.89:2.67)));
         assert.ok(close(Math.hypot(c[0]-x,c[2]-ring),half?.151:.123));
         if(half){
@@ -446,6 +450,7 @@ test('the 08:39 pair has an open trestle opposite a single bent post, with both 
           assert.ok(lower&&close(lower[3][1],y+2.67));
           assert.ok(close(Math.hypot(lower[3][0]-x,lower[3][2]-ring),.123));
           assert.ok(lower[7][0]>lower[7][1]*4);
+          assert.deepEqual(lower[6][2],[.25,.625]);
         }
       }
       if(half)assert.ok(stand.some(([m,a,b])=>m==='metal'&&close(a[2],line)&&
@@ -455,7 +460,18 @@ test('the 08:39 pair has an open trestle opposite a single bent post, with both 
           close(Math.hypot(a[0]-x,a[2]-post),east?.087:.106));
         const paired=east&&Math.abs(x-370.225)<.1&&Math.abs(line+462.6)<1;
         assert.equal(tube.length,paired?0:half?8:6);
-        for(const [,a,,,,n] of tube)assert.ok((a[0]-x)*n[0]+(a[2]-post)*n[2]>0);
+        for(const [,a,b,,,n] of tube){
+          assert.ok((a[0]-x)*n[0]+(a[2]-post)*n[2]>0);
+          const sloping=stand.find(([,p])=>p===b);
+          const arm=stand.find(([,p])=>p===sloping[2]);
+          const radius=Math.hypot(a[0]-x,a[2]-post);
+          // Distances from both mitres to the 45° centre line.
+          for(const [u,h,v] of [b,arm[1]]){
+            const off=(h-y-2.565-s*(v-post))*Math.SQRT1_2;
+            assert.ok(Math.abs(Math.hypot(u-x,off)-radius)<1e-7);
+          }
+          assert.ok(Math.abs(Math.hypot(arm[1][0]-x,arm[1][1]-y-3.035)-radius)<1e-7);
+        }
       }
     }
   }
