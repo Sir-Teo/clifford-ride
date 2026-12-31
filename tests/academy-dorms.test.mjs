@@ -39,7 +39,7 @@ test('dorm windows sit outside the source walls and each fold faces outward',()=
       }
     }
   }
-  assert.ok(triangles<=12736,'keep the two dorm facades within budget');
+  assert.ok(triangles<=12576,'keep the two dorm facades within budget');
 });
 
 test('paired opening fanlights, stepped returns and a clear cafeteria landing',()=>{
@@ -133,8 +133,25 @@ test('bike heights match the two landings and all six treads, including on a slo
 
 test('five repeated banks of paired condensers and two separate pointed canopies',()=>{
   assert.deepEqual([sw.floors,se.floors],[6,5]);
-  const units=sw.boxes.filter(b=>b.w===.984);
+  const shelves=sw.boxes.filter(b=>b.w===2.42&&b.h===.137);
+  assert.equal(shelves.length,20);
+  const fronts=(mesh,w,h)=>{
+    const {P,nv}=mesh,list=[];
+    for(let i=0;i+2<nv;i++){
+      const [a,y,b,c,,d]=P.subarray(3*i,3*i+6);
+      if(Math.abs(Math.hypot(c-a,d-b)-w)<.001&&Math.abs(P[3*i+7]-y-h)<.001)
+        list.push({x:(a+c)/2,y,z:(b+d)/2});
+    }
+    return list;
+  };
+  const units=fronts(sw.cells.foyer,.984,.667),lips=fronts(sw.cells.plain,2.42,.092);
   assert.equal(units.length,40);
+  assert.equal(lips.length,20);
+  for(const shelf of shelves){
+    const near=({x,z})=>Math.hypot(x-shelf.x,z-shelf.z)<1;
+    assert.equal(units.filter(q=>near(q)&&Math.abs(q.y-shelf.y-shelf.h)<.001).length,2);
+    assert.ok(lips.some(q=>near(q)&&Math.abs(q.y-shelf.y-.904)<.001));
+  }
   const heights=new Set(units.map(b=>b.y));
   assert.equal(heights.size,5);
   for(const y of heights)assert.equal(units.filter(b=>b.y===y).length,8);

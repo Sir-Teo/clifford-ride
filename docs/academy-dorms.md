@@ -16,7 +16,13 @@ From the [east dormitory](https://teozeng.dev/clifford-ride/#campus/eastdorm), s
 
 Turn towards the [west entrance](https://teozeng.dev/clifford-ride/#campus/dorms) for the two pairs of narrow sashes either side of the condensers. In Photo 2, the windows in the folded bays have three horizontal divisions, square guards and projecting white hoods. The [facades](../academy-dorms.js) repeat that detail around the south side of both blocks. The arrangement on those rear walls is inferred. The [WeChat-marked boarding photo](boarding.md) establishes interior fittings only.
 
-The [checks](../tests/academy-dorms.test.mjs) cover the opening panes, the path under the canopies and every level of the projecting shades. The two facade fixtures use 12,736 triangles, down from 12,784 before revising the fanlight frames. Texture sizes are unchanged. The [walking tests](../tests/school-south.test.mjs) cross both thresholds in both graphics modes.
+The [checks](../tests/academy-dorms.test.mjs) cover the opening panes, the path under the canopies and every level of the projecting shades. The [walking tests](../tests/school-south.test.mjs) cross both thresholds in both graphics modes.
+
+### Condenser hoods above the west entrance
+
+From the [garden steps](../index.html#campus/dorms), look above the open doors. In the [school entrance photo](https://image.jimcdn.com/app/cms/image/transf/none/path/se900770ef25b633a/image/ia9bb6d8292bca6b8/version/1789630139/image.jpg), a short projecting hood interrupts the long horizontal trim above each pair of outdoor units. The model estimates a 72 cm projection and repeats the hood on the opposite elevation. The [graduation walk at 03:28–03:30](https://www.bilibili.com/video/BV1w4411K7jb/?t=208) shows the separate columned arcade. The [公众号 boarding references](wechat-sources.md) show the indoor units. Neither establishes the exterior mounting details.
+
+The casings now rest on the shelves. Only the sides, top and fan face need drawing. Across the two facade fixtures this reduces the count from 12,736 to 12,576 triangles, including the 20 new hoods. The module adds 280 gzip bytes and reuses the existing textures.
 
 ## Overhead checks
 

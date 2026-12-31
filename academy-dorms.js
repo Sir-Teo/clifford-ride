@@ -210,13 +210,28 @@ function projectingBay(F,c,r,d,kind){
 }
 
 function acBank(F,c,y){
-  const {box,cell}=F;
+  const {W,box,cell,point,plan,angle}=F;
   box(c,y,.305,2.42,.137,.69,sill);
+  // The entrance photo shows a short hood above each pair, breaking
+  // the line of the long lintel. Its folded edge faces the garden.
+  const sheet=W.buf('white',...plan(c));
+  const plate=(u,h,w,d,col)=>sheet.quad(
+    point(u-w,h,-.025),point(u-w,h,d),point(u+w,h,d),point(u+w,h,-.025),
+    [0,1,0],uv,W.lin(col));
+  plate(c,y+.972,1.21,.716,lintel);
+  F.panel(c,y+.904,.715,2.42,.092,sill);
   for(const side of [-1,1]){
     const u=c+side*.556;
-    box(u,y+.15,.314,.984,.654,.43,'#dadbd2');
-    cell(u,y+.172,.55,.95,.61,5,'#fffdf7');
-    F.panel(u,y-.145,.451,.093,.156,shade);
+    // Seat the casing on its shelf. The wall closes the back and
+    // the existing fan texture covers the whole front.
+    plate(u,y+.804,.492,.529,'#dadbd2');
+    cell(u,y+.137,.529,.984,.667,5,'#fffdf7');
+    for(const s of [-1,1]){
+      const v=u+s*.492,a=s>0?.529:-.025,b=s>0?-.025:.529;
+      sheet.quad(point(v,y+.137,a),point(v,y+.137,b),point(v,y+.804,b),point(v,y+.804,a),
+        [s*Math.cos(angle),0,-s*Math.sin(angle)],uv,W.lin('#dadbd2'));
+    }
+    F.panel(u,y-.145,.029,.093,.156,shade);
   }
 }
 
