@@ -137,27 +137,32 @@ function openDay(W,p,shadow){
       W.panel('plain',x-.18,y+.046,u,.096,.032,-pi/2,'#4193c5');
     }
   }
-  // Small plastic visitor stools. A narrow top flares to the rubber
-  // feet, with a pair of open rectangular slots on each side.
-  function stool(x,z,i){
+  // Grade 8 parent day. The window stool has a tall opening and
+  // a small dark badge. The rear row has a second crossbar.
+  function stool(x,z,i,windowSide=false){
     const blue=i%2?'#214fa1':'#255cc2';
     shadow(x,z,.351,.338,.32);
     p(x,.415,z,.32,.038,.318,blue);
-    p(x,.454,z,.031,.002,.02,'#194070');
+    W.plane('plain',x,.455,z,.031,.02,'#194070');
+    if(windowSide){
+      W.panel('plain',x,.384,z-.154,.074,.034,pi,ink);
+      W.panel('plain',x,.397,z-.156,.053,.009,pi,'#d7c187');
+    }
     for(const s of [-1,1]){
       for(const t of [-1,1]){
         W.beam('plain',W.V(x+s*.153,.008,z+t*.152),W.V(x+s*.124,.429,z+t*.124),.064,.061,blue,true);
-        p(x+s*.153,.004,z+t*.152,.067,.015,.063,'#173b81');
+        p(x+s*.153,0,z+t*.152,.067,.019,.063,'#173b81');
       }
-      for(const h of [.054,.226,.371]){
-        const a=s*(.156-h*.073);
-        p(x+a,h,z,.048,.053,.276,blue);
-        p(x,h,z+a,.273,.053,.047,blue);
+      for(const h of windowSide?[.054,.371]:[.054,.226,.371]){
+        // Both ends of each rail sit inside the splayed legs.
+        const a=.156-h*.073;
+        p(x+s*a,h,z,.048,.053,2*a,blue,0,0,0,true);
+        p(x,h,z+s*a,.047,.053,2*a,blue,pi/2,0,0,true);
       }
     }
   }
   for(const [i,u] of [-2.956,-2.43,-1.904,-1.378,.42,.96,1.5,2.04].entries())stool(u,9.276,i);
-  for(let i=0;i<2;i++)stool(4.386,3.124+.473*i,i);
+  for(let i=0;i<2;i++)stool(4.386,3.124+.473*i,i,true);
   // A potted plant stands behind the seats in the parent row.
   shadow(-3.562,9.298,.435,.411,.5);
   W.cyl('plain',-3.562,.005,9.298,.112,.279,'#955434',12,.166);

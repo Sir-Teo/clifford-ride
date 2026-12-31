@@ -18,6 +18,12 @@ The [26 April 2021 report](https://www.sohu.com/a/462998093_120660084) covers se
 
 The photographs show different rooms and lessons. Exact quantities, placements, the clock time, lettering layout and bag decorations are estimates. The game keeps the newer reading displays and navy curtains, places eight bags on the outer desks to preserve the inner aisles and leaves a path between the visitor stools and the last row of chairs.
 
+### Visitor stools in the reading classroom
+
+Follow the window aisle past the green trays. The [front aisle photograph](https://p4.itc.cn/images01/20210426/dfdd89830e89452ea0619de8f30ec3fb.png) shows a tall opening below a dark badge on the nearest blue stool. In the [back row photograph](https://p6.itc.cn/images01/20210426/34de96cd70f64822b4a59aab7448fad8.png), the visible face has a middle rail and two smaller openings. The model repeats each pattern on all four sides of its stools. The badge colours, exact heights and grouping are estimates. The [division and event notes](wechat-sources.md#division-and-event-searches) distinguish this Grade 8 visit from the later writing exhibition. The [CA film at 01:00.63 and 01:02.22](https://www.bilibili.com/video/BV1ft411Q7r5/?t=60) shows the teaching wall but does not establish where visitors sat.
+
+The rubber feet now touch the floor. Flat seat marks and open rail ends inside the legs save 636 triangles and 1,272 vertices overall. The classroom uses 28,996 triangles in 12 meshes in both settings. The minified gzip module grew by 64 bytes without new textures.
+
 ## Fringe Festival · 校园戏剧节
 
 At the west end of the fourth-floor International gallery, [walk onto the foam mats](https://teozeng.dev/clifford-ride/#school/drama) between a folding screen and a zither. The International programme’s [school events page](https://cliffordschool.org/student-life/school-events/) describes a week of short performances. Its photographs show several temporary sets. The game arranges them inside a single classroom for comparison.

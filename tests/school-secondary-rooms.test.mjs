@@ -7,7 +7,7 @@ import {makeSecondary,secondaryViews,secondaryExit,readingBoard} from '../school
 
 for(const compact of [true,false]){
   for(const [build,views,turn,door,batches,tris] of [
-    [makeSecondary,secondaryViews,secondaryExit,1.51,12,30000],
+    [makeSecondary,secondaryViews,secondaryExit,1.51,12,29000],
     [makeLab,labViews,labExit,3.46,7,15350]
   ])test(build.name+' has a clear door and return aisles, compact='+compact,()=>{
     const old=globalThis.document,grad={addColorStop(){}};
@@ -37,6 +37,15 @@ for(const compact of [true,false]){
 
       const reading=build===makeSecondary;
       if(reading){
+        // The window stools have one tall opening beneath the badge.
+        // The back row keeps a middle rail and two smaller openings.
+        for(const [x,z,split] of [[4.386,3.124,false],[4.386,3.597,false],[-1.378,9.276,true]]){
+          const front=y=>ray([x,y,z-.32],[0,0,1],.22);
+          for(const y of [.074,.398])assert.ok(front(y));
+          for(const y of [.154,.32])assert.ok(!front(y));
+          assert.equal(!!front(.25),split);
+          if(!split)assert.ok(Math.abs(front(.4).point.z-z+.156)<.0001);
+        }
         // Two magnetic erasers on the narrow, fixed outer sections.
         for(const s of [-1,1])assert.ok(ray([2.418*s,2.16,.36],[0,0,-1],.23));
       }else{
