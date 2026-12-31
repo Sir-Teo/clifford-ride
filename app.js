@@ -3534,6 +3534,8 @@ function light(x,z,y,r,far){
 }
 let nextCheckpoint=0;
 const clock=new T.Clock(),P1=new T.Vector3(),Q1=new T.Quaternion();
+// Capture tools pause this callback by name, even in the minified build.
+Object.defineProperty(frame,'name',{value:'frame'});
 function frame(){
   if(graphicsLost)return;
   requestAnimationFrame(frame);

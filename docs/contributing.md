@@ -39,6 +39,8 @@ Run `node tools/school-cost.mjs` to compare both graphics profiles, or pass spec
 
 ## Build and publish
 
+The Pages job reports estimated gzip bytes for each starting view. Run `node tools/pages/size.mjs build-meta.json` after the workflow’s esbuild command to compare locally. Each row includes shared JavaScript once. The estimates exclude HTML, map data, textures, models and audio. The campus walk checks when the browser actually requests the school bundle.
+
 [Build the offline file](../README.md#run-locally) in `dist/`. Run `RIDE_HTML=dist/clifford-offline.html node tests/manual.cjs` to test it with networking disabled.
 
 Open the file in a modern browser with WebGL 2 and [import map support](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/script/type/importmap). The offline game streams compressed map and model data when needed. For browsers without `DecompressionStream`, add `--uncompressed` to the build command. For day and night previews of the available starts and views, build the [offline comparison gallery](street-review.md#offline-comparison-gallery). The standalone file uses system fonts. Saved discoveries in the hosted game will stay with the original site. Storage for local files depends on the browser. Managed browsers may block local HTML files.

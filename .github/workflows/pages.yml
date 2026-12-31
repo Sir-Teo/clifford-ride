@@ -34,7 +34,8 @@ jobs:
       # Keep the source modules for standalone builds and the other pages.
       - name: Bundle the 3D game and optional street map
         run: |
-          npx --yes esbuild@0.25.12 app.js tools/pages/map-ride.js --bundle --splitting --define:PACKED_SURVEY=true --charset=utf8 --minify --keep-names --format=esm --entry-names='[name]' --outdir=site/bundles
+          npx --yes esbuild@0.25.12 app.js tools/pages/map-ride.js --bundle --splitting --define:PACKED_SURVEY=true --charset=utf8 --minify --format=esm --entry-names='[name]' --outdir=site/bundles --metafile=build-meta.json
+          node tools/pages/size.mjs build-meta.json >> "$GITHUB_STEP_SUMMARY"
           node tools/pages/pack.mjs site/bundles
           sed -i "s|import('./app.js')|import('./bundles/app.js?v=${GITHUB_SHA}')|;s|import('./map-ride.js')|import('./bundles/map-ride.js?v=${GITHUB_SHA}')|" site/index.html
       - uses: actions/upload-pages-artifact@v3
