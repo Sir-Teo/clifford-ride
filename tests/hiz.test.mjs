@@ -22,7 +22,7 @@ test('hiding takes three answers in a row and one sighting undoes it',()=>{
 
 test('bins join up to a useful size but never span half a district',()=>{
   const bin=(x,n)=>({start:0,end:n,box:new T.Box3(new T.Vector3(x,0,0),new T.Vector3(x+10,4,10))});
-  const parts=[bin(0,90),bin(10,90),bin(20,900),bin(30,900),bin(40,30),bin(140,30)];
+  const parts=[bin(0,90),bin(10,90),bin(20,1300),bin(30,1300),bin(40,30),bin(140,30)];
   registerBins(parts);
   const ids=parts.map(p=>p.unit);
   assert.equal(ids[0],ids[1]);assert.equal(ids[1],ids[2]);
