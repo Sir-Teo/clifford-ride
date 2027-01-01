@@ -128,6 +128,9 @@ const shade=`
   vec2 sprig=(blade.gb-.5)*closeGrass*lawn*(.47-.39*bare);
 `;
 
+// With a scanned lawn on top, the small photo stops short of the blades.
+const quiet=shade.replace('2.03*(grain-.5)+1.26*(blade.a-.5)*closeGrass+scatter',
+  'mix(2.03,.55,closeGrass)*(grain-.5)+.25*(blade.a-.5)*closeGrass+scatter*mix(1.,.6,closeGrass)');
 export function turfMaterial(material,photo,random){
   const tile=turfDetail(random);
   tile.anisotropy=photo.anisotropy;
@@ -139,7 +142,7 @@ export function turfMaterial(material,photo,random){
       vTurf=vec3(position.xz,length(normal.xz));
     `);
     s.fragmentShader='varying vec3 vTurf; uniform sampler2D turfTile,turfPhoto;\n'+s.fragmentShader
-      .replace('#include <map_fragment>',shade)
+      .replace('#include <map_fragment>',material.userData.scan?quiet:shade)
       .replace('#include <normal_fragment_maps>',`
         #include <normal_fragment_maps>
         normal=normalize(normal+mat3(viewMatrix)*vec3(sprig.x,0.,sprig.y));

@@ -534,6 +534,7 @@ function patch(x0,z0,x1,z1,px,draw,yo=.06,rough=.9,cutGrass=true,level,fitted){
   if(G.index)G.index.onUpload(dropUploadedArray);
   const m=new T.Mesh(G,new T.MeshStandardMaterial({map:tx(c),roughness:rough,transparent:true,alphaTest:.02,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}));
   // The small paving mask above is all the ride needs after upload.
+  m.material.userData.ground=[w,d];                // size in metres, for the scanned grain
   m.material.map.onUpdate=releasePaint;
   if(cutGrass)lawn(m.material);m.receiveShadow=true;staticMeshes.push(m);S.add(m);return m}
 

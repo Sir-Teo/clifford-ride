@@ -103,7 +103,9 @@ const library=cache=>`
     #endif
     float c=cos(spin),s=sin(spin);mat2 R=mat2(c,s,-s,c)*mat2(1.,0.,0.,-1.);   // rows run down the scan
     vec2 at=R*uv+shift;
-    dx=R*dx*scanAsk.y;dy=R*dy*scanAsk.y;
+    // Blending the frames softens a picture by about half a level. Sample
+    // that much finer, and the page request with it.
+    dx=R*dx*scanAsk.y*.66;dy=R*dy*scanAsk.y*.66;
     // Level for the short side of the footprint. The sampler takes up to
     // eight steps along the other. One level is drawn by lot, not two.
     float l0=length(dx)*SCAN_SIZE,l1=length(dy)*SCAN_SIZE;
@@ -176,7 +178,10 @@ const library=cache=>`
 // where `mask` allows.
 const apply=detail=>`
   {
-    if(scanAsk.x>0.&&gl_FragCoord.z>texture2D(scanDepth,gl_FragCoord.xy*scanAsk.zw).r+4e-5)discard;
+    // A pixel of the request pass covers many of the picture's. Allow for the
+    // slope across it, which also scales the ground's depth offset.
+    float scanSlope=fwidth(gl_FragCoord.z);
+    if(scanAsk.x>0.&&gl_FragCoord.z>texture2D(scanDepth,gl_FragCoord.xy*scanAsk.zw).r+4e-5+2.*scanSlope)discard;
     float scanOn=SCAN_MASK;
     if(scanAsk.x>0.&&scanOn<.02)discard;
     scanSurface(SCAN_UV,vViewPosition,normalize(vNormal)*(gl_FrontFacing?1.:-1.));
@@ -206,7 +211,7 @@ const sky=`
 // `tiling` 1 turns and shifts each cell, 2 only shifts, 3 swaps whole slabs,
 // 0 repeats plainly.
 // `joints` is the grid of slabs in the scan. Shifts stay on it.
-export function scanned(material,cache,name,{look,cells=2.3,tiling=1,joints=null,relief,bump=1,crease=1,uv='vMapUv',detail=false,mask='1.'}){
+export function scanned(material,cache,name,{look,cells=2.3,tiling=1,joints=null,relief,bump=1,crease=1,uv='vMapUv',detail=false,mask='1.',fit=null}){
   const layer=cache.layers.findIndex(l=>l.head.name===name);
   if(layer<0)return material;
   const {head}=cache.layers[layer],mean=head.mean.map(v=>v**.5);
@@ -221,10 +226,11 @@ export function scanned(material,cache,name,{look,cells=2.3,tiling=1,joints=null
     // A clone may call the patched hook of the material it came from.
     if(s.fragmentShader.includes('#define SCAN_LAYER')||uv.includes('vP')&&!s.fragmentShader.includes('varying vec3 vP;'))return;
     Object.assign(s.uniforms,scan);
+    if(fit)s.uniforms.scanFit={value:new T.Vector2(...fit)};
     // Without the guessed normal map its coordinates are gone as well.
     if(!detail)s.vertexShader=s.vertexShader.replace(/^\s*vNormalMapUv\s*\+?=.*;\s*$/gm,'');
     const before=s.fragmentShader;
-    s.fragmentShader=text+noiseGLSL+before
+    s.fragmentShader=text+(fit?'uniform vec2 scanFit;\n':'')+noiseGLSL+before
       .replace('void main() {',library(cache)+'\nvoid main() {')
       .replace(detail?'#include <color_fragment>':'#include <map_fragment>',apply(detail)+(detail?'\n#include <color_fragment>':''))
       .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
