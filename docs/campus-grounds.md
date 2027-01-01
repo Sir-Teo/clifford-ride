@@ -87,3 +87,5 @@ The [court walk](court-sideline.md) uses the tiled sideline visible in the [2019
 The [Gate 5 paving](gate-five-map.md) widens into the secondary plaza. The tap region approximates the flare with a quadratic curve and includes the turn towards the [gym and courts](school-sports-map.md). Both gatehouses at [Gate 1](academy-entrance-map.md) lead to their respective driveways. The two outer edges of the south pool deck select the pool and poolside wing. The angled wall separates the theatre from Administration.
 
 At the [dormitory garden](rear-walk.md), the two dorm links end near the rim of the oval. Tap the centre to enter the garden, or the bar across the southern walk to approach the closed gate. Small margins around the painted paths make narrow ends easier to tap. These choices follow the existing reconstruction and add no new building assignments.
+
+The [ground notes](school-ground.md) list the surfaces, plants and lamps seen close up, and say which details are inferred.

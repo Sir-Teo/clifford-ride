@@ -230,7 +230,7 @@ function exhibits({art,box,panel,compact}){
     }
     paintings(g,rand);
     notices(g);
-  },true);
+  });
   for(const [i,x] of [-15.18,14.62].entries()){
     box('plain',x,.918,-10.019,4.54,1.186,.062,'#885b36');
     const v=(3-i)/4;

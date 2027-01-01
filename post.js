@@ -119,7 +119,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low||(R.getPi
     c*=ex;vec2 q=(u-.5)*vec2(min(asp,1.5),1.);c*=1.-dot(q,q)*.42;c=aces(c*1.35);
     float g=dot(c,vec3(.3,.59,.11));c=mix(vec3(g),c,sat);c=mix(c,c*c*(3.-2.*c),con);c+=lift*(1.-g)*(1.-g);
     c=mix(12.92*c,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));c+=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5)*.004;gl_FragColor=vec4(c,1.);}`,
-    {...U,dayAir:0,duskAir:0,shaftWeight:0,bloomK:.05,shafts:null,filterGlints:false,showers:false,reflections:null,t:main.texture,aot:ao.texture,bl:up[0]?.texture??null,ex:1,aerial:0,aoK:.95,hz:.0016,sat:.96,con:.18,asp:1,sv:new T.Vector3(),glow:new T.Color(),lift:new T.Vector3(.005,.005,.006),lakeUp:new T.Vector3(),toW:new T.Matrix3(),campusLight:null,campusDay:0,campusNight:0,streetSky:null,streetEye:new T.Vector3()});
+    {...U,dayAir:0,duskAir:0,shaftWeight:0,bloomK:.05,shafts:null,filterGlints:false,showers:false,reflections:null,t:main.texture,aot:ao.texture,bl:up[0]?.texture??null,ex:1,aerial:0,aoK:.95,hz:.0016,sat:.96,con:.18,asp:1,sv:new T.Vector3(),glow:new T.Color(),lift:new T.Vector3(.005,.005,.006),lakeUp:new T.Vector3(),toW:new T.Matrix3(),campusLight:null,campusDay:0,campusNight:0,campusIndoors:new T.Vector2(),streetSky:null,streetEye:new T.Vector3()});
   if(compact)mOut.defines.COMPACT=1;
   const pass=(m,t)=>{q.material=m;R.setRenderTarget(t);R.render(S,C)},v2=new T.Vector2();
   const occlusion=()=>{

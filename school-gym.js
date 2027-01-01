@@ -280,7 +280,7 @@ function wall(W,x,z,angle){
     box(u,.016,.14,w-.12,2.26,.055,'#46888b');
     for(const side of [-1,1]){
       box(u+side*(w*.21),1.18,.174,.145,.681,.019,frame);
-      box(u+side*(w*.21),1.207,.186,.105,.626,.014,'#cce5e5','glow');
+      box(u+side*(w*.21),1.207,.186,.105,.626,.014,'#cce5e5','gymWindow');
       box(u+side*(w/2-.039),0,.155,.084,2.37,.075,frame);
       box(u+side*.068,.9,.213,.033,.34,.039,'#a4b1ad','metal');
       box(u+side*(w/2-.108),2.24,.198,.038,.076,.033,steel,'metal');
@@ -292,7 +292,7 @@ function wall(W,x,z,angle){
   }
   function glass(u,y,w,h,n,k,lit=true){
     box(u,y,.042,w+.13,h+.13,.083,'#bec6ca');
-    box(u,y+.05,.11,w,h,.056,lit?'#e3fbff':'#567885',lit?'glow':'metal');
+    box(u,y+.05,.11,w,h,.056,lit?'#e3fbff':'#567885',lit?'gymWindow':'metal');
     // Mullions meet the sill and header. The intermediate bars end
     // inside the two jambs, including on the rotated end walls.
     const trim=lit?'#a3acad':'#39484e';
@@ -605,6 +605,8 @@ function roof(W){
 }
 
 export function makeGym(W){
+  // The clerestory and door lights follow the sky. Lamps stay on.
+  W.mats.gymWindow=W.mats.glow.clone();
   W.art('banner',512,512,banners);
   court(W);
   envelope(W);

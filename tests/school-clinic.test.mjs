@@ -83,6 +83,8 @@ for(const compact of [true,false])test('clinic threshold, sight lines and both b
       vertices+=m.geometry.attributes.position.count;
     }
     assert.ok(meshes.length<=7&&pixels<=622592);
-    assert.ok(triangles<=(compact?8180:10068)&&vertices<=(compact?10573:12837));
+    // Includes the eye chart, first-aid cabinet and switch.
+    // Their flat faces share no vertices.
+    assert.ok(triangles<=(compact?8404:10292)&&vertices<=(compact?11024:13290));
   }finally{room.dispose()}
 });

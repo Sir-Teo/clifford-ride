@@ -1,5 +1,6 @@
 // Secondary courtyard, building 5776. Layout from the return visit
 // at 01:46–01:51. See docs/school-tour.md for scale and orientation.
+import {groundFinish} from './school-ground.js';
 import {studyWindows} from './school-windows.js';
 import {teachingRoof} from './academy-court-roof.js';
 import {classroomGlass} from './academy-lawn.js';
@@ -8,7 +9,7 @@ import {schoolLenses} from './school-lenses.js';
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 const frame='#bbc2c0';
 function paint(g,w,d){
-  g.fillStyle='#b4a68f';g.fillRect(0,0,w,d);
+  g.fillStyle='#b4a68f';g.fillRect(0,0,w+1,d+1);
   g.fillStyle='#d1c3b1';
   for(let i=0;i<34;i++)for(let j=0;j<44;j++)g.fillRect(i*.6+.014,j*.6+.014,.572,.572);
   g.fillStyle='#a44448';g.fillRect(.04,0,18.682,23.385);
@@ -310,7 +311,19 @@ function stair(W,base,H){
 export function upperCourt(W,t){
   classroomGlass(W);
   teachingRoof(W,t);
-  W.patch(296.9,-253.7,317.3,-227.3,W.compact?16:32,paint,.08);
+  // Acrylic inside the red border, square tiles with open joints around it.
+  groundFinish(W.patch(296.9,-253.7,317.3,-227.3,W.compact?16:32,paint,.08),'acrylic',{sharp:true,name:'-yard',extra:`
+    {
+      vec2 q=groundPoint-vec2(296.9,-253.7),w=fwidth(q);
+      if(q.x<.04||q.x>18.722||q.y>23.385){
+        vec2 j=abs(fract(q/.6+.5)-.5)*.6;
+        vec2 cut=vec2(paintLine(j.x,.0035,w.x),paintLine(j.y,.0035,w.y));
+        float tone=cellHash(floor(q/.6));
+        diffuseColor.rgb*=(.95+.09*tone)*(1.-.46*max(cut.x,cut.y));
+        groundSheen-=.12*tone;
+      }
+    }
+  `});
   const h=t.top;
   const base=W.ground(307.1,-240.5)+.08,H=(h-base-.98)/6;
   gallery(W,base,H,-1);

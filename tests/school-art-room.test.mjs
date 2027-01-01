@@ -14,7 +14,8 @@ for(const compact of [true,false])test('Easel ledges, drawing table cable and si
     room=makeSchoolRoom(makeArt,compact);
     const meshes=room.scene.children.filter(m=>m.isMesh);
     assert.equal(meshes.length,8);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<31550);
+    // Includes the switches, sockets and other small wall fittings.
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<31600);
     // The dark fold sits just proud of the slanted sheet. Both ledges
     // have visible flecks on the front instead of buried in the wood.
     const ledge=(y,z)=>new Raycaster(new Vector3(-3.85,y,z),new Vector3(-1,0,0),0,.21)

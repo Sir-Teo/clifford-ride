@@ -84,7 +84,8 @@ for(const compact of [true,false])test('Lower Elementary library entrance, shelf
     assert.ok(words.includes('WE GO BANANAS FOR BOOKS'));
     const spines=meshes.find(m=>m.material.map?.image.height===192);
     assert.equal(spines.geometry.index.count,3130*6);
-    assert.ok(meshes.length<=10&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<=34220);
+    // Includes the grilles, speaker and hanging in the gallery photographs.
+    assert.ok(meshes.length<=10&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<=34360);
   }finally{
     room?.dispose();
     if(saved)globalThis.document=saved;else delete globalThis.document;

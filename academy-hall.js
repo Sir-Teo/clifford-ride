@@ -1,3 +1,4 @@
+import {clippedGlobe} from './xueyuan-planting.js';
 import {studyWindows} from './school-windows.js';
 import {hallPost as column,firstPost as start,postStep as step,postZ} from './school-sports-layout.js';
 import {highX,highZ,highY} from './secondary-stair.js';
@@ -415,7 +416,7 @@ function courtHall(W,t){
 
   const north=-390.15,south=-337,span=south-north,middle=(north+south)/2;
   const path=W.patch(334.73,north,339.53,-341.34,7,(g,width,d)=>{
-    g.fillStyle='#bcb39f';g.fillRect(0,0,width,d);
+    g.fillStyle='#bcb39f';g.fillRect(0,0,width+1,d+1);
     g.fillStyle='#958977';g.fillRect(0,0,.297,d);g.fillRect(width-.228,0,.228,d);
     for(let i=0;i<7;i++){
       g.fillStyle='#2f27251c';g.fillRect(0,0,width-.188*i,d);
@@ -765,8 +766,8 @@ function teachingForecourt(W,t){
       W.box('hedge',a,g+.43,z,.954,h,1.137,'#577441');
       if(!W.mats?.hedge||!W.rng||!W.mats.white)continue;
       const v=z+.155*Math.cos(a),r=.371+.071*Math.sin(5*a);
-      topiary({...W,ground:()=>g+.073},a,g+.762+h*.21,v,r);
-      for(const side of [-1,1])vergeSprays(W,a,z-.583,z+.583,.86,.45+h,side,[.232,.382,.066]);
+      // Clipped like the pots at 国际楼, pressed close enough to touch.
+      clippedGlobe(W,a,g+.75+h*.21,v,r+.14,.8);
     }
   }
 }

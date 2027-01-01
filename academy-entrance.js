@@ -97,14 +97,14 @@ function portico({box,cyl,solid,ground,sign,buf,lin}){
   }
   const wall=buf('white',x,z),side=lin(white);
   // Shallow panel joints along the underside of each lintel, visible
-  // from both sides of the gate. Cool tints soften reflected turf light.
+  // from both sides of the gate. Lift them a little, as white paint is.
   const soffit=(X,Y,Z,w,d,col)=>{
     const p=(u,v)=>[X+u*w/2,h+Y,Z+v*d/2];
     wall.quad(p(-1,-1),p(-1,1),p(1,1),p(1,-1),[0,-1,0],uv,col);
   };
   for(const s of both)for(let j=-16;j<16;j++)
-    soffit(x+s*1.132,4.288,z+(j+.5)*1.0175,.488,1.004,[1.44,1.33,1.85]);
-  for(let j=-2;j<=2;j++)soffit(x,4.435,z+4.277*j,1.794,4.246,[1.64,1.49,1.98]);
+    soffit(x+s*1.132,4.288,z+(j+.5)*1.0175,.488,1.004,[1.28,1.29,1.34]);
+  for(let j=-2;j<=2;j++)soffit(x,4.435,z+4.277*j,1.794,4.246,[1.46,1.44,1.44]);
   const ridge=(dir,w,H,a,c)=>{
     // At 00:01.83 and 00:02.33 a second fine shadow follows both slopes
     // halfway up the white face. Estimate a narrow reveal below the lip.
@@ -121,7 +121,7 @@ function portico({box,cyl,solid,ground,sign,buf,lin}){
       // Only the outer cap has an exposed top and ends. The two
       // inner courses run into the projecting returns at either side.
       if(s<0||cap)wall.quad(p(r,-1,s),p(l,-1,s),p(l,1,s),p(r,1,s),[0,s*.966,s*dir*.26],uv,
-        s<0?[1.42,1.31,1.82]:col);
+        s<0?[1.28,1.28,1.34]:col);
     }
     if(cap)wall.quad(p(1,-dir,-1),p(1,dir,-1),p(1,dir,1),p(1,-dir,1),[0,0,dir],uv,col);
   };

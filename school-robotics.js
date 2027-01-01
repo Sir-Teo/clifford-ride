@@ -1,5 +1,6 @@
 // Clifford bilingual elementary AI classes. The activity and kit photos
 // show the lobed desks, tablet stands, practice mats and tracked robot cart.
+import {sockets,switches} from './school-room-fittings.js';
 import {roomShell,pi,ink,steel,trim,pearl,paint} from './school-fittings.js';
 import {blueCurtain} from './school-secondary.js';
 import {projectBike,projectDisplay} from './school-project-bike.js';
@@ -278,6 +279,9 @@ function station(W,shadow,x,z,index){
 }
 
 export function makeRobotics(W){
+  // Plates by the door, at inferred heights.
+  switches(W,-4.8,2.54,Math.PI/2,3);
+  sockets(W,-4.8,2.54,Math.PI/2,2);
   const {block:p,shadow}=roomShell(W,9.6,9.6,3.68,{doorway:{z:1.38,width:1.76,height:2.46}});
   materials(W);
   for(const z of [2.08,6.944])blueCurtain(W,4.444,z,3.116,'#9c9b8b');

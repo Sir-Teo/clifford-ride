@@ -26,7 +26,8 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
   const mats={
     plain:new T.MeshLambertMaterial({vertexColors:true}),
     metal:new T.MeshPhongMaterial({vertexColors:true,shininess:46,specular:0x323436}),
-    glow:new T.MeshBasicMaterial({vertexColors:true})
+    glow:new T.MeshBasicMaterial({vertexColors:true}),
+    outlook:light.view.material()
   };
   const tx=canvas=>{
     const t=new T.CanvasTexture(canvas);
@@ -67,9 +68,12 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
       if(rotation)a.applyEuler(rotation);
       p.push([a.x+x,a.y+y+h/2,a.z+z]);
     }
+    // A wall is paler towards the ceiling. The piece over a doorway picks
+    // up the tone its neighbours have at that height.
+    const low=y>1.9?.8+.2*y/(y+h):.8;
     for(const [[i,j,k,l],n] of openEnds?sides:faces){
       const normal=rotation?V(...n).applyEuler(rotation).toArray():n;
-      const shade=m!=='glow'&&n[1]===0&&h>.24?[.8,.8,1,1]:undefined;
+      const shade=m!=='glow'&&n[1]===0&&h>.24?[low,low,1,1]:undefined;
       b.quad(p[i],p[j],p[k],p[l],normal,uv,col,undefined,shade);
     }
   }
@@ -129,7 +133,7 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     }
     light.turn(x,z,quarter);
   }
-  draw({V,lin,cv,tx,buf,box,cyl,beam,art,mats,panel,plane,compact,scene,turn});
+  draw({V,lin,cv,tx,buf,box,cyl,beam,art,mats,panel,plane,compact,scene,turn,frosted:light.view.material});
   const sky=new T.HemisphereLight(0xfffbf4,0xd5d1d0,2.25);
   const sun=new T.DirectionalLight(0xfffbf6,1.38);
   sun.position.set(7,9,4);
@@ -158,14 +162,14 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     meshes.push(mesh);
     scene.add(mesh);
   }
-  const volume=light.apply(meshes,compact,mats);
-  if(volume)volume.onUpdate=releasePixels;
+  const volumes=light.apply(meshes,compact,mats);
+  for(const t of volumes)t.onUpdate=releasePixels;
   const floors=levels.map(y=>walkFloor(meshes,y));
   let lastTime=0,lastRain=0;
   function setSky(time=0,rain=0,court=false){
     if(time===lastTime&&rain===lastRain)return;
     lastTime=time;lastRain=rain;
-    light.setSky(time,rain);
+    light.setSky(time,rain,court);
     const day=[1,.7,.09][time]*(1-rain*.32);
     scene.background.setHex([0xe2edf2,0xe8b896,0x1b304b][time]);
     sun.intensity=1.38*day;
@@ -174,7 +178,7 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     sky.color.setHex([0xfffbf4,0xffefdf,court?0x8eb3f7:0xffefdc][time]);
   }
   return {scene,floors,setSky,dispose(){
-    floors.length=0;volume?.dispose();
+    floors.length=0;for(const t of volumes)t.dispose();
     for(const {geometry} of meshes)geometry.dispose();
     for(const m of new Set(Object.values(mats))){if(m.map)textures.add(m.map);m.dispose()}
     // WebKit can retain the backing store of a detached canvas long after

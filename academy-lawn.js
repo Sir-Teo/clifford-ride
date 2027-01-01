@@ -1,5 +1,6 @@
 // The central beds and the climbing vine follow the school gallery views.
 // The paving decal remains below the coping, even at the downhill ends.
+import {vineClump} from './xueyuan-planting.js';
 const X=307.65,Z=-152.45,TAU=Math.PI*2;
 export function clippedLawns({buf,ground,lin}){
   const turf=buf('academyTurf',X,Z),rim=buf('plain',X,Z);
@@ -202,6 +203,7 @@ export function galleryGarden(W,x,z,sx,sz){
 
 // Climbing vines at the Administration parapet and trailing sprays.
 export function creeper(W,x,y,z,rx,h,rz,rnd){
+  if(vineClump(W,x,y,z,rx,h,rz,rnd))return;
   const b=W.buf('hedge',x,z),n=5;
   if(W.mats?.academyVine){
     const spray=W.buf('academyVine',x,z);

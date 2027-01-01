@@ -228,7 +228,7 @@ function shell(W,b){
     }
     const x=d*1.926;
     b(x,.481,depth-.074,3.307,2.671,.127,gold);
-    box('glow',x,.509,depth-.146,3.271,2.582,.021,'#fff8cf');
+    box('gymWindow',x,.509,depth-.146,3.271,2.582,.021,'#fff8cf');
     for(const k of [0,1,2,3])b(x,.51+k*.851,depth-.167,3.258,.031,.022,'#7d756c');
     b(x,.519,depth-.169,.051,2.589,.034,'#6f6864');
     box('metal',x,3.151,depth-.226,3.387,.034,.071,gold);
@@ -399,6 +399,8 @@ function worktables(W,b){
 }
 
 export function makeCalligraphy(W){
+  // The two tall lights between the curtains follow the sky outside.
+  W.mats.gymWindow=W.mats.glow.clone();
   const b=(...data)=>W.box('plain',...data);
   materials(W);
   shell(W,b);

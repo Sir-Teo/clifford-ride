@@ -461,7 +461,7 @@ export function trimDeck({index,attributes}){
 export function makeSchoolPool(W){
   const y=poolY(W.ground);
   const deck=W.patch(341.5,-268.5,389,-200.5,16,(g,w,d)=>{
-    g.fillStyle='#c7b9a8';g.fillRect(0,0,w,d);
+    g.fillStyle='#c7b9a8';g.fillRect(0,0,w+1,d+1);
     // Paired rose courses edged in darker stone, visible at the ladder.
     const stripe=(x,z,length,along)=>{
       for(const [a,b,col] of [[0,.125,'#a09187'],[.125,.25,'#bd8a81'],[.375,.25,'#d9ccbc'],
@@ -499,7 +499,7 @@ export function makeSchoolPool(W){
     g.clearRect(X-341.5-.1,Z+268.5-.1,25.2,50.2);
   },.079);
   if(deck?.geometry)trimDeck(deck.geometry);
-  walkingJoints(deck,47.5,68,.125,.125);
+  walkingJoints(deck,47.5,68,.125,.125,false,{whole:true,keep:[2.97,3.35,30.42,30.8]});
   competitionPool(W,y);bleachers(W,y);poolEquipment(W,y);
   for(const [x,z,dx,dz,n]of poolWalls){
     for(let i=0;i<=n;i++){

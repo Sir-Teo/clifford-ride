@@ -79,7 +79,8 @@ for(const compact of [true,false])test('walk from the hall through 孟丽红国�
       const img=m.material.map?.image;
       return n+(img?img.width*img.height:0);
     },0);
-    assert.ok(meshes.length<=15&&pixels<=(compact?1921024:2775040));
+    // One batch holds the window glass, which follows the sky at night.
+    assert.ok(meshes.length<=16&&pixels<=(compact?1921024:2775040));
     assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<(compact?27120:27990));
   }finally{room.dispose()}
 });

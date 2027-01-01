@@ -45,7 +45,8 @@ for(const compact of [true,false])test('International lightwell, lift round trip
     assert.equal(lamps.length,2);
     function lighting(){
       update(2,.7);
-      assert.ok(windows.material.color.r<.05&&windows.material.color.b<.16);
+      // Classrooms across the court use the night shader.
+      assert.equal(windows.material.userData.outlook.y,1);
       assert.equal(lifts.material.color.r,1);
       for(const lamp of lamps){
         assert.ok(lamp.visible&&lamp.layers.isEnabled(teachingLayer));
@@ -53,7 +54,7 @@ for(const compact of [true,false])test('International lightwell, lift round trip
       }
       update();
       assert.ok(lamps.every(l=>!l.visible));
-      assert.equal(windows.material.color.r,1);
+      assert.equal(windows.material.userData.outlook.y,0);
     }
     function to(x,z,stop){
       const n=Math.ceil(Math.hypot(x-b.x,z-b.z)/.073);

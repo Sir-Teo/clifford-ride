@@ -14,7 +14,7 @@ function stairGlass(W){
   for(const [z,w,h,y,n] of [[21.96,1.12,1.14,1.28,2],[26.38,3.69,1.94,.85,4]]){
     const l=z-w/2,d=Math.min(w,hallEnd[1]-.09-l);
     const bar=(t,u,H,L,c=steel)=>W.box('plain',.182,y+t,l+u,.054,H,L,c);
-    W.panel('hallPanes',.146,y,l+d/2,d,h,pi/2,'#cce1e6');
+    W.panel('outlook',.146,y,l+d/2,d,h,pi/2,'#ffffff');
     for(let j=0;j<n;j++)bar(0,j*w/n,h,.048);
     bar(0,d,h,.048);
     for(const v of [0,h*.68,h])bar(v-.023,d/2,.046,d,pearl);

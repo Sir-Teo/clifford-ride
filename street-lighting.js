@@ -109,7 +109,7 @@ export function streetLighting(lamps,box,ground,mats,lights,fixtures=[],trees,co
             float inside=clamp(min(rim.x,rim.y),0.,1.);
             vec3 away=-geometryViewDir*mat3(viewMatrix);
             if(inside>0.){
-              pool=mix(pool,.035+texture2D(streetStrip,at).r*2.8,inside);
+              pool=mix(pool,.035+texture2D(streetStrip,at).r*2.3,inside);
               // Traffic has polished two tracks in each lane. At a low
               // angle they pick up the lamp standing further along.
               float graze=1.-min(1.,abs(away.y)*3.4);

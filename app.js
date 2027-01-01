@@ -2316,6 +2316,11 @@ const avatar=createWalker(W,()=>readyToDress,readPeople,({mesh,mat})=>art.figure
   ()=>Math.hypot(cam.position.x-avatar.root.position.x,cam.position.z-avatar.root.position.z)-.5));
 S.add(avatar.root);
 for(const root of [avatar.root,sun,hemi])root.traverse(o=>{o.layers.enable(teachingLayer);o.layers.enable(secondaryLayer);o.layers.enable(recreationLayer);o.layers.enable(passageLayer);o.layers.enable(southLayer)});
+// Exposure under classroom lamps. It settles in the second or so after a
+// walker comes through the door, and returns to the street's on the way out.
+const ROOM_EXPOSURE=[1.6,1.6,1.3];
+const openAir=new Set(['atrium','garden','well']);
+let indoors=0;
 const currentRoom=()=>(player.z< -300?door?.wing.location(player):null)||door?.teaching(player.z,player.x).location(player);
 // The door action is local to the pedestrian. Keep aerial Drive as a
 // quick start and reject cars behind a fence or on a different floor.
@@ -3994,6 +3999,7 @@ function renderWorld(){
   hemi.groundColor.lerp(plasterLight,.89*warm);
   hemi.color.lerp(plasterLight,(time===2?.77:.37)*warm);
   hemi.intensity+=((time===2?1.41:2.09)-power)*warm;
+  if(!teaching&&time===2)PO.out.campusIndoors.value.set(k,entranceZ);
   const enclosed=(teaching?section:door.wing).enclosed(cam);
   if(enclosed)cam.layers.set(teaching?section.layer:teachingLayer);
   else if(teaching){
@@ -4007,6 +4013,7 @@ function renderWorld(){
     if(teaching)section.reflect?.(R,cam);
     PO.render(S,sdir,enclosed);
   }finally{
+    PO.out.campusIndoors.value.x=0;
     cam.userData.streetView=null;
     if(teaching)section.restore();
     else door.wing.showRooms();
@@ -4138,7 +4145,9 @@ function tick(dt,elapsed=dt){
   const campus=D.academy?nearGround*schoolWeight(c.x,c.z):0;
   windfall?.(c.x,c.z,wind.value,rain,campus);
   // Pale paving, rather than lawn, lights the soffits around the school.
-  hemi.groundColor.set(0x6f7350).lerp(col.set(0x8b857b),campus*.9);
+  // The sky probe already carries the green of lawns, so lean to violet.
+  // Less of it at night, and in compact, where plain walls skip the probe.
+  hemi.groundColor.set(0x6f7350).lerp(col.set(compact||time===2?0x90878c:0x968ba2),Math.min(1,campus*1.25));
   eveningCampus?.(c.x,c.z,time,campus,rain);
   PO.out.campusDay.value=campus*(1-rain)*(time===0?1:time===1?.35:0);
   PO.out.campusNight.value=campus*(time===2?1:time===1?.2:0);
@@ -4157,6 +4166,11 @@ function tick(dt,elapsed=dt){
     PO.out.sat.value*=1-.135*cloud;
     PO.out.ex.value*=1+(stopHash==='#lakeview'?-.07:.17)*cloud*(1-rain);
   }
+  const room=low?currentRoom():null;
+  // The entrance hall is no named room, but its lamps are as bright.
+  const roofed=room?!openAir.has(room.id):low&&mode==='ride'&&!fly&&!!door?.wing.inside(cam.position.x,cam.position.z);
+  indoors+=((roofed?1:0)-indoors)*(1-Math.exp(-4*dt));
+  if(indoors>.001)PO.out.ex.value+=(ROOM_EXPOSURE[time]-PO.out.ex.value)*indoors;
   drops.update(dt,cam,c.y-al,impact.value*nearGround,TIMES[time].n);
   PO.out.showers.value=weather.wet.value>0&&nearGround>0;
   if(rain>0&&nearGround>0){

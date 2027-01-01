@@ -24,3 +24,7 @@ In the [walk test](../tests/campus-walk.cjs), the same walker crosses Gate 1 fro
 ## Fit and cost
 
 The game brings the projects together in the foyer. Positions, sizes, paper designs, lettering and the four ledge placements are estimates or original artwork. No student names, portraits or photos are included. The [model](../school-upper-foyer.js) uses the left side of the existing classroom poster for both boards and the twelve paper faces. [Tests](../tests/school-upper-foyer.test.mjs) check the folds, door clearances, shared textures and resource release in both graphics modes.
+
+## English only sign
+
+The April 2021 photo of the writing display also shows part of a yellow diamond sign. The crop leaves the ends of the words **ENGLISH ONLY ZONE**. In the photo it hangs beside the display, above the extinguishers. The game places it over the direction signs on the same wall, where there is room. The display boards are now lit as printed paper and no longer glow after dark.

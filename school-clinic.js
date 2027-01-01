@@ -1,5 +1,6 @@
 // The two-bed end of the school clinic follows the unoccupied view in
 // the facilities gallery. The reverse is an estimate. All units in metres.
+import {eyeChart,firstAid,switches} from './school-room-fittings.js';
 import {ink,trim,pearl,steel,pi} from './school-fittings.js';
 
 export const clinicViews=[
@@ -65,6 +66,10 @@ function drapes({buf,V,lin,compact},s){
 }
 
 export function makeClinic(W){
+  // The gallery stops at the couch. These clinic fittings are inferred.
+  eyeChart(W,2.699,1.16,3.72,-Math.PI/2);
+  firstAid(W,-1.1,1.3,5.4,Math.PI);
+  switches(W,.29,5.4,Math.PI,2);
   const {box,cyl,plane,panel,art,beam,V}=W;
   const b=(...a)=>box('plain',...a);
   const hardware=(...a)=>box('metal',...a);

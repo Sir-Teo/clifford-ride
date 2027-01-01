@@ -72,7 +72,8 @@ for(const compact of [true,false])test('all four robotics stations retain the pr
       assert.ok(face(.705,.275)>.926&&face(.705,.361)<.905);
     }
     assert.ok(meshes.length<=12);
-    assert.ok(meshes.reduce((n,o)=>n+o.geometry.index.count/3,0)<23900);
+    // Includes the switches, sockets and other small wall fittings.
+    assert.ok(meshes.reduce((n,o)=>n+o.geometry.index.count/3,0)<23970);
     for(let z=2.61;z<8.82;z+=.051)assert.ok(floor.safe(0,z));
     for(let x=-3.6;x<3.65;x+=.042)assert.ok(floor.safe(x,5.16));
     assert.ok(floor.safe(-.625,5.441));

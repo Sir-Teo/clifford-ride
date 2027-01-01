@@ -12,7 +12,7 @@ for(const compact of [true,false])test('lower school openings match the front ph
   const boxes=[],walls=[],panes=[],noop=()=>{};
   const tops=outlines.filter(t=>[767,5776,5777].includes(t.academy));
   const {top,lo}=tops.find(t=>t.academy===767);
-  makeAcademyPlaza({...W,tops,compact,mats:{academyQuiet:{}},patch:noop,cyl:noop,sign:noop,
+  makeAcademyPlaza({...W,tops,compact,mats:{academyQuiet:{}},patch:noop,cyl:noop,ball:noop,sign:noop,
     box:(m,x,y,z,w,h,d)=>boxes.push({m,x,y,z,w,h,d}),
     solid:(x,z,w,d)=>walls.push({x,z,w,d}),
     buf:m=>m==='academyTurf'?new W.Buf():({quad(a,b,c,d){

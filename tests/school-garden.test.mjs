@@ -15,7 +15,8 @@ for(const compact of [true,false])test('Garden entrance and return paths, compac
       W.plane('plain',0,0,-12.6,1.76,1.2);
     },compact);
     const floor=room.floors[0],meshes=room.scene.children.filter(m=>m.isMesh);
-    assert.ok(meshes.length<=8);
+    // One batch holds the classrooms behind the yard glass.
+    assert.ok(meshes.length<=9);
     assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<=20660);
     assert.ok(meshes.reduce((n,m)=>n+m.geometry.attributes.position.count,0)<=34837);
     const hit=(a,b,len)=>new Raycaster(new Vector3(...a),new Vector3(...b),0,len).intersectObjects(meshes,false)[0];

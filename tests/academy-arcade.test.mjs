@@ -138,7 +138,9 @@ test('both planted rows, ten roof openings and dorm through walk use the existin
       cv(w,h){sizes.push(w*h);return [{},g]},tx(){},speck(){},cyl(...p){tris+=4*p[7]},
       buf(){return {quad(){tris+=2}}}};
     westArcade(site);
-    assert.ok(tris>18900&&tris<=(compact?18990:20462),String(tris));
+    // The clipped hedges are now rounded and close to the soil, which
+    // costs about 6,000 triangles over the 74 m run.
+    assert.ok(tris>18900&&tris<=(compact?25400:26900),String(tris));
     assert.equal(sizes.length,2);
     assert.ok(sizes[0]+sizes[1]<=640000);
     tris=0;

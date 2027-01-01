@@ -13,7 +13,8 @@ for(const compact of [true,false])test('Upper Elementary chair cover by the door
   const room=makeSchoolRoom(makeClassroom,compact);
   t.after(()=>room.dispose());
   const meshes=room.scene.children.filter(m=>m.isMesh);
-  assert.ok(meshes.length<=14&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<23300);
+  // Includes the yellow diamond sign in the hall outside.
+  assert.ok(meshes.length<=14&&meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<23330);
   // Both ends of the low stretcher meet posts that reach the seat.
   const frame=(u,y)=>new Raycaster(new Vector3(1.356+u,y,-11),new Vector3(0,0,-1),0,.4)
     .intersectObjects(meshes,false).length>0;

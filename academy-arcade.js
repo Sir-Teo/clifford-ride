@@ -2,7 +2,7 @@
 // The roof follows the 74 m strip on the western aerial. The basketball
 // equipment is kept just outside the later pair of small pitch markings.
 import {lowerWestY as y} from './academy-site.js';
-import {vergeSprays,vergeFan} from './xueyuan-planting.js';
+import {vergeSprays,vergeFan,crown,leafy} from './xueyuan-planting.js';
 
 import {walkX,firstBay,bays,pitch} from './academy-west-plan.js';
 export {walkX,firstBay,bays,pitch};
@@ -10,9 +10,9 @@ const beamY=y+3.984;
 export const lampY=beamY-.083;
 const x=walkX,side=1.56,cream='#eee5d7',up=[0,1,0],uv=[[0,0],[1,0],[1,1],[0,1]];
 const bottom=beamY+.358,top=bottom+.238;
-// A warm bounce from the terracotta paving softens the green sky fill
+// A warm bounce from the terracotta paving reaches the white ceiling
 // under the slab. Only downward faces pick up this tint.
-const bounce=[1.91,1.13,1.38],beamFace='#d9ae92';
+const bounce=[1.67,1.06,1.02],beamFace='#d9ae92';
 function soffit(W,X,Y,Z,w,d){
   const p=(u,v)=>[X+w*u/2,Y-.006,Z+d*v/2];
   W.buf('white',X,Z).quad(p(-1,-1),p(1,-1),p(1,1),p(-1,1),[0,-1,0],uv,bounce);
@@ -113,13 +113,17 @@ function skylight(W,z){
 function border(W,s,a,b){
   const X=x+s*2.49,w=.96,z=(a+b)/2,h=s<0?.91:.86;
   W.box('plain',X,y,z,w+.09,.097,b-a,'#827666');
-  W.box('hedge',X,y+.052,z,w,h-.062,b-a-.05,s<0?[.265,.395,.073]:[.111,.224,.056]);
   W.solid(X,z,w,b-a);
   const site={...W,ground:()=>y};
+  // Clipped box with small leaves, rounded at the shoulders and ends.
+  if(leafy(W))crown(site,X,a+.025,b-.025,h+.01,w,s<0?[.205,.36,.07]:[.1,.215,.052]);
+  else W.box('hedge',X,y+.052,z,w,h-.062,b-a-.05,s<0?[.265,.395,.073]:[.111,.224,.056]);
   vergeSprays(site,X,a,b,w,h,-s,s<0?[.294,.433,.091]:[.105,.216,.049]);
   if(s>0){
     // A continuous bank of spreading palms. Keep the stems rooted
     // behind the hedge and the overhanging tips out of the aisle.
+    // Their lower leaves close the gap down to the soil.
+    if(leafy(W))crown(site,277.42,a+.06,b-.06,1.12,.66,[.045,.1,.032]);
     vergeSprays(site,277.42,a,b,.72,1.36,-1,[.06,.135,.043]);
     for(let v=a+1.3;v<b-1.25;v+=1.69)vergeFan(site,277.27+.1*Math.cos(v),v,true);
   }

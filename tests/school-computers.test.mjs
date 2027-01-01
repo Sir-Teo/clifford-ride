@@ -43,7 +43,8 @@ for(const compact of [true,false])test('Elementary cabinets, headsets and monito
       assert.ok(rear(0,.25)&&!rear(0,.452)&&rear(0,.613));
     }
     assert.equal(meshes.length,10);
-    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<17550);
+    // Includes the switches, sockets and other small wall fittings.
+    assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<17620);
   }finally{
     room?.dispose();
     if(old===undefined)delete globalThis.document;else globalThis.document=old;

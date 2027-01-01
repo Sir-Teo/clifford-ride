@@ -39,7 +39,7 @@ export function roomBehind(points,n,study=.5){
     uv:points.map((p,i)=>[along[i]-left,ys[i]-floor])};
 }
 
-const head=`#include <common>
+export const classroomView=`#include <common>
 varying vec3 vRoomP,vRoomN;
 varying vec2 vRoom;
 uniform float roomL;
@@ -231,7 +231,7 @@ export function classroomMaterial(roomLight){
     s.vertexShader=s.vertexShader.replace('#include <common>',
       '#include <common>\nvarying vec3 vRoomP,vRoomN;varying vec2 vRoom;')
       .replace('#include <begin_vertex>','#include <begin_vertex>\nvRoomP=position;vRoomN=normal;vRoom=uv;');
-    s.fragmentShader=s.fragmentShader.replace('#include <common>',head)
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',classroomView)
       .replace('#include <color_fragment>',`
   Room room=roomOf(vColor);
   float roomPx=length(fwidth(vRoom))*.7;

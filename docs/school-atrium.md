@@ -25,3 +25,7 @@ Photo 4 of the supplied Rednote set shows flags on wires, navy anniversary penna
 The east-facing layout, carpet length, flag spacing and positions of the 16 displays are estimates. The event is shown as a snapshot. The small portraits are illustrations and the boards omit names and biographies. Cloth, displays and the backdrop share the column poster texture. The floor markings and shadows use the existing tile surface.
 
 The wires span from the north gallery railing to the bowed classroom frontage. Short uprights keep the wire ends out of the upstairs walking lane. The flag corners use the same wire height as the supporting spans. Each cloth panel leans slightly at the bottom. Its four corners and those of the portrait displays project onto the existing floor texture. The lean and direction of sunlight are estimates from Photo 4. These shadows stay fixed as the time of day changes.
+
+## Classrooms behind the glass
+
+The windows around the yard show classrooms with blinds, desks and lamps, using the same drawing as the outdoor elevations. Some are lit after dark. The rooms and the choice of lit windows are inferred.

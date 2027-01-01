@@ -18,6 +18,12 @@ From the [aisle beside the front wheel](../index.html#survey/264.1/-272.6/125/2/
 
 The lower pane now stops below the upper pane. A narrow gap between them exposes the dark frame, as does the gap between the two halves of a slider. Removing the extra layers saves 30 triangles per coach and 1,620 bytes in the shared mesh buffers. The source module grew by 38 gzip bytes. The mirror and wheel clearances are unchanged.
 
+## Paint and glass up close
+
+[The finish](../school-bus-finish.js) adds panel seams at the window posts, rivets, two pressed rails, road film along the sills and rain marks below the roof. Look into the side windows and you see two rows of seats against the windows opposite. No photograph shows the seats or the seams, so they are inferred. The paint is glossy and picks up the sky, so the sides no longer look flat at sunset. At night the ground under each coach stays dark.
+
+It is one material with the shapes drawn from their position on the body. There are no extra triangles, draw calls or textures.
+
 ## Rendering cost
 
 [The model](../school-buses.js) shares its body, wheel and soft ground shadow between years. A complete bus uses 900 triangles, down from 2,768. At full detail the five bays require 4,500 triangles across three instanced draws, previously 13,840. The painted faces and shadow falloff use vertex colours. No image files or texture maps are needed. [The geometry checks](../tests/school-bus-body.test.mjs) cover wheel contact, bonnet depth, high mirrors, window joints, shared geometry and triangle cost.

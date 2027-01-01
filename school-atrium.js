@@ -2,6 +2,7 @@
 // are relative to the centre of the 20.8 x 24 m yard in academy-site.js.
 // The rounded classroom bays follow footprint 767, facing north.
 import {DoubleSide,MeshLambertMaterial,RepeatWrapping} from './lib/three.module.min.js';
+import {yardWindows} from './school-yard-windows.js';
 
 import {anniversary,anniversaryFloor,anniversaryPrints} from './school-anniversary.js';
 
@@ -96,18 +97,6 @@ function tiles(W){
 
 function art(W){
   const rand=rnd(111);
-  W.art('sash',128,192,(g,w,h)=>{
-    const t=g.createLinearGradient(0,0,0,h);
-    t.addColorStop(0,'#4a6266');t.addColorStop(.354,'#708689');
-    t.addColorStop(.372,'#425c61');t.addColorStop(1,'#243f45');
-    g.fillStyle=t;g.fillRect(0,0,w,h);
-    for(let i=0;i<22;i++){
-      g.fillStyle=i%2?'#20373d40':'#ffffff0c';
-      g.fillRect(rand()*128,0,3+rand()*6,192);
-    }
-    g.fillStyle='#e1f2ef12';g.beginPath();g.moveTo(0,0);g.lineTo(117,0);
-    g.lineTo(45,192);g.lineTo(0,192);g.fill();
-  });
   W.art('blocks',256,256,(g,w,h)=>{
     // Pebbled glass blocks, with a dark distorted centre and double rim.
     g.fillStyle='#bacfc5';g.fillRect(0,0,w,h);
@@ -177,7 +166,8 @@ function edge(W,x,z,yaw){
   };
   const pane=(u,y,v,w,h,n=6,decor=false)=>{
     panel(u,y-.044,v,w+.11,h+.107,'#d3d4ca');
-    panel(u,y,v+.013,w,h,'#fcffff','sash');
+    const x=w/2,V=v+.013;
+    W.classroomPane([p(u-x,y,V),p(u+x,y,V),p(u+x,y+h,V),p(u-x,y+h,V)],[nx,0,nz]);
     if(decor){
       const colors=['#dbe796','#92c9bc','#f0d9a1','#82b6d6'];
       for(let i=0;i<n;i++){
@@ -465,6 +455,7 @@ function flowers(W){
 }
 
 export function makeAtrium(W){
+  W={...W,classroomPane:yardWindows(W,'rooms',.38)};
   tiles(W);
   art(W);
   walkwayFinish(W);

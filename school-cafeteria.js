@@ -1,5 +1,6 @@
 // The Student Cafeteria view in the school's facilities gallery.
 // See docs/school-dining.md for the source and estimated dimensions.
+import {clock,exitSign,switches} from './school-room-fittings.js';
 import {steel,pi,ink,trim,pearl} from './school-fittings.js';
 export const cafeViews=[
   [-5.683,1.506,9.446,46,-10.1,51],
@@ -410,4 +411,10 @@ export function makeCafeteria(W){
   service(W);
   air(W);
   benches(W);
+  // Inferred wall fittings beside the serving line.
+  const wall=-5.899;
+  exitSign(W,wall,2.56,1,Math.PI/2);
+  switches(W,wall,2.16,Math.PI/2,4);
+  clock(W,wall,2.55,4.85,Math.PI/2,.19);
+  for(const z of [3.1,6.6])W.panel('serviceSheet',wall+.004,1.52,z,.93,.58,Math.PI/2,pearl);
 }

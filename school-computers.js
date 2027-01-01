@@ -1,5 +1,6 @@
 // Bilingual elementary computer room. Inward-facing LCDs on individual
 // pale desks, vents in the side units and headsets on the tables.
+import {sockets,switches} from './school-room-fittings.js';
 import {roomShell,pearl,steel,ink,pi,trim} from './school-fittings.js';
 
 export const computerViews=[
@@ -8,6 +9,9 @@ export const computerViews=[
   [2.384,1.102,2.469,19,-17,42],[-.09,1.638,7.681,-29,-8,59]
 ];
 export function makeComputers(W){
+  // Plates by the door, at inferred heights.
+  switches(W,-4.8,2.54,Math.PI/2,3);
+  sockets(W,-4.8,2.54,Math.PI/2,2);
   const {art,beam,V,cyl,panel,plane}=W;
   const {block:b,shadow}=roomShell(W,9.6,8.7,3.48,{shades:true,doorway:{z:1.38,width:1.76,height:2.46}});
   computerLesson(W,b);

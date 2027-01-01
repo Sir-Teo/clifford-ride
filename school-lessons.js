@@ -1,6 +1,7 @@
 // Original classroom reconstructions from the CIS Showcase (00:25–00:48).
 // No video frames, names, faces, or actual student work are used as maps.
 import {boatBoard,buildBoats,buildCars} from './school-challenges.js';
+import {roomFittings} from './school-details.js';
 import {roomShell,paint,pearl,steel,trim,ink,pi} from './school-fittings.js';
 import {width,depth as defaultDepth,doorZ} from './international-plan.js';
 
@@ -126,7 +127,7 @@ function printLesson(g,id){
   }
 }
 
-export function lessonDoor(W){
+export function lessonDoor(W,depth=defaultDepth){
   const {box,plane}=W,b=(...a)=>box('plain',...a);
   // Open, teal-painted door. Separate stiles, a narrow inset pane and a
   // red stop allow a clear view of the class right from the corridor.
@@ -141,6 +142,10 @@ export function lessonDoor(W){
   b(x+.595,1.076,z,.234,.926,.056,'#9fbac0');
   box('metal',x+1.092,.875,z,.049,.15,.163,steel);
   box('metal',x+1.04,.957,z-.087,.166,.033,.038,trim);
+  // Overhead closer, its folded arm, and the usual wall fittings. Inferred.
+  box('metal',x+.33,2.232,z-.06,.235,.056,.062,steel);
+  W.beam('metal',W.V(x+.3,2.3,z-.06),W.V(x+.07,2.315,z-.3),.022,.012,trim);
+  roomFittings(W,width,depth,3.29,{z:doorZ,width:1.3});
 }
 
 export function makeLesson(W,d){
@@ -151,7 +156,7 @@ export function makeLesson(W,d){
   const worksheet=uv(0,824,410,200);
   art('lesson',1024,1024,g=>printLesson(g,d.id),true);
   const x=-width/2;
-  lessonDoor(W);
+  lessonDoor(W,depth);
 
   // Recessed screen in a long marker board, chalk rail, two sliding
   // boards, speakers and projecting scrolls of classroom work.

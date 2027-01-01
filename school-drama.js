@@ -1,5 +1,6 @@
 // A temporary classroom venue assembled from the International programme's
 // Fringe Festival gallery. The screens, mats and props move between plays.
+import {roomFittings} from './school-details.js';
 import {roomShell,bookcase,pi,ink,trim,pearl,steel,paint} from './school-fittings.js';
 import {studySet,blueCurtain,readingBoard} from './school-secondary.js';
 
@@ -191,6 +192,7 @@ function drop(W,shadow){
 export function makeDrama(W){
   const {box,cyl,art,panel}=W;
   const {block:p,shadow}=roomShell(W,9.6,9.6,3.72,{doorway:{z:2.36,width:1.54,height:2.36}});
+  roomFittings(W,9.6,9.6,3.72,{z:2.36,width:1.54},{side:1});
   blueCurtain(W,4.37,2.42,3.9);blueCurtain(W,4.37,7.85,2.38);
   // The Canada display continues above the folding stage flats.
   p(0,.704,.046,6.03,2.174,.086,'#be905c');
