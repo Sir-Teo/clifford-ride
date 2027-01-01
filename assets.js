@@ -59,7 +59,7 @@ if(vK>3.5){vec2 pq=vMapUv*vec2(1536.,2112.)-vec2(8.,2050.);if(pq.x>205.)pq.x-=21
     'lp ? smoothstep(-.005,.005,vLamps.z) : 0.'):m}
 async function cars(compact,street) {
   try {
-    const [data,map]=await Promise.all([pack('cars'),pic('cars.webp')]);
+    const [data,map,glass]=await Promise.all([pack('cars'),pic('cars.webp'),street]);
     // The UVs and plate coordinates refer to the source atlas. Halving both
     // axes preserves those coordinates and saves ~12 MiB with mipmaps.
     if(compact){
@@ -83,7 +83,7 @@ async function cars(compact,street) {
     if (cars.length!==8 || cars.some(c=>c.length<2)) throw new Error('Incomplete vehicle pack');
     SHEET||=plateSheet(compact);
     if(compact)fixedArtwork(SHEET);
-    return {cars,still:carPaint(map,false,street),moving:carPaint(map,true,street)};
+    return {cars,still:carPaint(map,false,glass),moving:carPaint(map,true,glass)};
   } catch (error) {
     console.warn('Using the built-in cars',error);
     return plainCars();
