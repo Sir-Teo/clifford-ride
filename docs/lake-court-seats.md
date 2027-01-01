@@ -1,0 +1,7 @@
+# Seating by the east bank basketball gate
+
+[Look through the fence](../index.html#survey/537.56/503.38/236/-14/65/1.79). In the 2 May 2017 Baidu [south corner view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800121705021551173779B&from=PC), three pale surfaces rise towards the short fence. The red court shows through the dark supports. The [adjoining panel](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021551173779B&from=PC) locates the seats beside the south key. In the [view a little farther north](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=09004800121705021551159069B&from=PC), the ends are partly visible at the left edge. See the [court survey](lake-court.md) for the inferred gate and path.
+
+The [model](../lake-court-seats.js) keeps the earlier 2.53 m span. A 37 cm row spacing, 28.3 cm rise, 44 mm plank thickness and four legs per row are estimates. The uprights use three faces each with both ends hidden. Two short barriers return towards the fence, keeping walkers out of the open frame while leaving the gate route clear.
+
+Three planks and twelve supports use 108 triangles, up from 24 for the two solid blocks. They share the same nearby plain batch and require no new material or image. The standalone source is 655 gzip bytes. The [mesh test](../tests/lake-court-seats.test.mjs) checks the seat heights, exposed face directions and gate clearance. Desktop Chrome and compact mobile WebKit each covered 160.93 m in the [combined gate and shoreline circuit](../tests/estate-shore.cjs) without WebGL errors.
