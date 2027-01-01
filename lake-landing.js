@@ -1,5 +1,6 @@
 // The aerial shows a square aligned with the jetty. Photo 1 resolves
 // the taller middle opening, cream bases and lantern above the tiled hip.
+import {lin} from './mesh-buffer.js';
 import {pierPoint,pierTop} from './lake-pier.js';
 
 const yaw=Math.PI/4,posts=[-4.93,-1.96,1.96,4.93],rim=posts[3];
@@ -24,6 +25,7 @@ export function landingLights(level){
 export function landing({box,cyl,solid,beam,V,buf,mats},level){
   const y=level+pierTop,[x,z]=centre;
   const slab=(h,r,H,c,m='plain')=>box(m,x,y+h,z,2*r,H,2*r,c,yaw);
+  const trim=buf(mats.lakeIvory?'lakeIvory':'white',x,z),paint=lin(ivory);
   const tiles=buf('tile',x,z),stone=buf(mats.lakeStone?'lakeStone':'plain',x,z);
   // The full length of the aisle meets the jetty at s=-1.65 and
   // plaza at s=-14. Only the side edges step down to the water.
@@ -109,14 +111,30 @@ export function landing({box,cyl,solid,beam,V,buf,mats},level){
     }
     for(const {u,r} of bays){
       const rise=u===0?1.42:.98;
-      const arch=k=>{
-        const t=k*Math.PI/16;
-        return [u-r*Math.cos(t),3.43+rise*Math.sin(t)];
+      // An unbroken cream band from capital to capital. Share each
+      // curve sample but keep the square arrises sharp across the depth.
+      const arc=k=>{
+        const t=k*Math.PI/16,c=-Math.cos(t),s=Math.sin(t),w=r-.16;
+        const l=u+w*c,h=3.43+rise*s;
+        const n=Math.hypot(c*rise,s*w),a=c*rise/n,b=s*w/n;
+        const normal=[-nz*a,b,nx*a],front=[nx,0,nz];
+        const corners=[[-1,1],[1,1],[1,-1],[-1,-1]].map(([d,v])=>
+          P(l+d*.135*c,rim+v*.293,h+d*.135*s));
+        const start=trim.nv;
+        for(let j=0;j<4;j++){
+          const dir=j<2?1:-1,m=j%2?normal:front;
+          for(const i of [j,(j+1)%4])
+            trim.v(...corners[i],dir*m[0],dir*m[1],dir*m[2],0,0,...paint);
+          if(k){
+            const q=start+j*2;
+            trim.tri(q-8,q-7,q+1,q-8,q+1,q);
+          }
+        }
+        return [l,h];
       };
-      for(let k=0;k<16;k++){
-        const [l,h]=arch(k),[R,H]=arch(k+1);
-        const A=V(...P(l,rim,h)),B=V(...P(R,rim,H)),overlap=B.clone().sub(A).setLength(.032);
-        beam('white',A.sub(overlap),B.add(overlap),.586,.325,ivory);
+      let [l,h]=arc(0);
+      for(let k=1;k<=16;k++){
+        const [R,H]=arc(k);
         // Two stone spandrels behind the projecting archivolt.
         for(const direction of [-1,1]){
           const v=rim+direction*.219;
@@ -124,8 +142,8 @@ export function landing({box,cyl,solid,beam,V,buf,mats},level){
             [direction*nx,0,direction*nz],uv,side===2&&direction>0?[.35,.24,.175]:[.78,.665,.489],
             undefined,[.94,.94,.8,.8]);
         }
+        l=R;h=H;
       }
-      block(u,rim,3.43+rise-.184,.28,.41,.656,'#f7ebd2');
     }
 
     // Four openings per face in the square lantern.

@@ -146,3 +146,23 @@ test('the square shafts fit the plinths and two wall lamps flank the inland arch
   near(stations[0],-1.96);
   near(stations[1],1.96);
 });
+
+test('twelve continuous cream arches meet the capitals and shade the inner curves smoothly',()=>{
+  const {P,N,I,nv,ni}=pavilion().meshes.white;
+  assert.equal(nv,12*17*8);
+  assert.equal(ni/3,12*16*8);
+  for(let i=0;i<nv;i+=8){
+    const k=(i/8)%17,bay=Math.floor(i/(17*8))%3;
+    if(!k||k===16)near(P[3*i+1],deck+3.43);
+    if(k===8)near(P[3*i+1],deck+3.43+(bay===1?1.42:.98)-.135);
+    for(let j=0;j<8;j+=2){
+      const a=i+j+1,b=i+(j+2)%8;
+      assert.deepEqual(P.slice(3*a,3*a+3),P.slice(3*b,3*b+3));
+    }
+  }
+  for(let i=0;i<ni;i+=3){
+    const [a,b,c]=Array.from(I.slice(i,i+3),k=>new Vector3().fromArray(P,k*3));
+    const n=b.sub(a).cross(c.sub(a)).normalize();
+    for(const k of I.slice(i,i+3))assert.ok(n.dot(new Vector3().fromArray(N,k*4))>120);
+  }
+});

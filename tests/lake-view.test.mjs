@@ -57,13 +57,21 @@ test('compact crowns and the reflected skyline follow all fourteen tower footpri
 });
 
 test('both sails, the twelve arches and the west hedge have finite geometry clear of the roads',()=>{
-  const boxes=[],beams=[],items=[],meshes={};
+  const boxes=[],items=[],meshes={};
   const site={ground:W.ground,mats:{},items,box:(...a)=>boxes.push(a),cyl(){},solid(){},
-    beam:(...a)=>beams.push(a),V:(...p)=>new T.Vector3(...p),buf:m=>meshes[m]??=new W.Buf()};
+    beam(){},V:(...p)=>new T.Vector3(...p),buf:m=>meshes[m]??=new W.Buf()};
   lakePromenade(site,level);
-  const canopy=beams.filter(([m,p])=>p.x>350&&m==='white');
-  assert.equal(canopy.length,12*16);
-  for(const [,a,b] of canopy)assert.ok(a.distanceTo(b)>.1&&a.distanceTo(b)<.9);
+  const {P,nv}=meshes.white;
+  let sections=0;
+  for(let i=0;i<nv;i+=8){
+    if(P[i*3]<550)continue;
+    if(sections%17){
+      const a=new T.Vector3().fromArray(P,i*3),b=new T.Vector3().fromArray(P,(i-8)*3);
+      assert.ok(a.distanceTo(b)>.1&&a.distanceTo(b)<.9);
+    }
+    sections++;
+  }
+  assert.equal(sections,12*17);
   const cloth=meshes.lakeCloth.geo();
   assert.ok(cloth.boundingBox.min.y>level+3&&cloth.boundingBox.max.y<level+8);
   for(const [,x,y,z,w,h,d] of boxes)assert.ok(w>0&&h>0&&d>0&&Number.isFinite(y)&&W.roadGap(x,z)>1);
