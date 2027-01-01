@@ -1,7 +1,6 @@
 // Cut-paper busts for the resident cards, drawn from a few words about the
 // person. They stand in for a photograph and never depict anyone real.
 // A resident may carry `portrait` (an image URL) to use instead.
-// The first six of residents.js, for a build without that file.
 // Hair and clothes follow the figure each resident is played with.
 const looks={
   student:{hair:'curly',top:'#b3262b',trim:'#8e1c21',strap:true},mum:{hair:'tail',top:'#c3c9c0',trim:'#a9c6e6'},
