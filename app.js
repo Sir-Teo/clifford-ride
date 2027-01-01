@@ -708,6 +708,7 @@ capSurfaceLevel(compact?2:3);
 const askedScale=Number(new URLSearchParams(location.search).get('scale'));
 const resolution=resolutionController({temporal:graphics.temporal,samples:graphics.samples,most:graphics.most,cap:surfaceLevel.cap,
   fixed:{aa:graphics.chosen,scale:askedScale>=.4&&askedScale<=1?askedScale:undefined}});
+const benching=new URLSearchParams(location.search).has('bench');
 const gpu=gpuTimer(R.getContext());
 function govern(){
   setSurfaceLevel(resolution.surface);
@@ -4074,7 +4075,7 @@ const clock=new T.Clock(),P1=new T.Vector3(),Q1=new T.Quaternion();
 Object.defineProperty(frame,'name',{value:'frame'});
 function frame(){
   // The benchmark draws its own frames.
-  if(graphicsLost||graphics.held)return;
+  if(graphicsLost||benching)return;
   requestAnimationFrame(frame);
   const raw=clock.getDelta();
   if(paused||document.hidden||$('campus').open){
@@ -4416,9 +4417,9 @@ performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.as
     },750);
   },30);
 };
-if(new URLSearchParams(location.search).has('bench'))import('./bench.js').then(bench=>{
+if(benching)import('./bench.js').then(bench=>{
   const wait=()=>$('load')?setTimeout(wait,200):bench.run({ride:window.ride,visitRoom,toAir,toggleDrive,gpu,
-    hold(){resolution.hold();size();govern();graphics.held=true},surface:()=>surfaceLevel.value}).catch(e=>{window.benchError=e;console.error(e)});
+    hold(){resolution.hold();size();govern()},surface:()=>surfaceLevel.value}).catch(e=>{window.benchError=e;console.error(e)});
   wait();
 });
 window.ride={avatar,boards,driving,motion,controls,art,quality:compact?'compact':'full',weather,setRain,life,finds,SHOPS,player,bike:player,look,land,setTime,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:renderWorld,get interior(){return currentRoom()?.id},hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};

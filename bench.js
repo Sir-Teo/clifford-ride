@@ -1,7 +1,7 @@
 // The same six places, the same path and the same random numbers on every
 // machine. Open the ride with ?bench=1. The page renders as fast as the
 // screen allows and then repeats each place without waiting for the screen.
-const pi=Math.PI;
+const pi=Math.PI,long=8; // Seconds of movement along every path.
 // Points are x, z, eye height. Headings follow the ride: 0 is north, pi/2 east.
 export const places=[
   {id:'xueyuan',zh:'学院路',en:'Xueyuan Road, on foot',time:0,path:t=>({x:240,z:-420+18*t,h:1.7,a:pi+.25*Math.sin(t*pi*2)})},
@@ -26,7 +26,7 @@ export function summary(times){
 
 export function options(search){
   const q=new URLSearchParams(search),n=(k,d,lo,hi)=>{const v=Number(q.get(k));return q.has(k)&&Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):d};
-  return {seconds:n('seconds',6,0,60),warm:Math.round(n('warm',45,1,600)),cost:Math.round(n('cost',60,0,600)),
+  return {seconds:n('seconds',6,0,60),warm:Math.round(n('warm',45,1,600)),cost:Math.round(n('cost',60,0,600)),stops:Math.round(n('stops',3,1,12)),
     only:q.get('places')?.split(',')??null};
 }
 
@@ -70,11 +70,10 @@ export async function run(api){
     }
     const heading=player.h;
     let i=0;
-    const total=opt.warm+Math.max(opt.seconds*60,opt.cost||1);
     // One fixed step a frame, however long the frame took. Every machine
     // therefore draws the same pictures.
     function advance(){
-      const s=i++*step,t=Math.min(1,s/(total*step)),p=place.path(t,s);
+      const s=i++*step,t=Math.min(1,s/long),p=place.path(t,s);
       if(place.air)Object.assign(ride.goal,p);
       else if(place.drive&&ride.driving.active)Object.assign(ride.driving.car,{x:p.x,z:p.z,h:p.a,v:25});
       else if(!place.room){player.x=p.x;player.z=p.z;player.h=p.a}
@@ -89,30 +88,33 @@ export async function run(api){
       cam.updateMatrixWorld(true);
     }
     const draws=[],triangles=[],paced=[],cost=[],script=[];
-    function render(){
-      gpu?.begin();ride.render();gpu?.end();
-      draws.push(R.info.render.calls);triangles.push(R.info.render.triangles);
-    }
-    for(let n=0;n<opt.warm;n++){advance();render();await (opt.seconds?frame():turn())}
-    gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,one);
-    draws.length=triangles.length=0;gpu?.take();
+    function render(){gpu?.begin();ride.render();gpu?.end()}
+    const count=()=>{draws.push(R.info.render.calls);triangles.push(R.info.render.triangles)};
+    if(opt.seconds)for(let n=0;n<opt.warm;n++){advance();render();await frame()}
+    gpu?.take();
     if(opt.seconds){
       let last=await frame();const end=last+opt.seconds*1000;
       while(last<end){
         const t0=performance.now();
         advance();render();
-        script.push(performance.now()-t0);
+        script.push(performance.now()-t0);count();
         const now=await frame();
         paced.push(now-last);last=now;
       }
     }
     const gpuMs=gpu?.take()??null;
+    // Without the screen: a few stretches spread along the same path.
     for(let n=0;n<opt.cost;n++){
+      if(n%Math.ceil(opt.cost/opt.stops)===0){
+        i=Math.round(n/opt.cost*long*60);
+        for(let j=0;j<Math.min(opt.warm,12);j++){advance();render();await turn()}
+        gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,one);
+      }
       const t0=performance.now();
       advance();render();
       // Reading one pixel waits for the picture to be finished.
       gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,one);
-      cost.push(performance.now()-t0);
+      cost.push(performance.now()-t0);count();
       await turn();
     }
     const mean=a=>a.length?Math.round(a.reduce((s,v)=>s+v,0)/a.length):null;

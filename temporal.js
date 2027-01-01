@@ -25,7 +25,8 @@ export function cutBetween(a,b,lensA,lensB){
 const glsl=(occlusion)=>`
   layout(location=0) out vec4 picture;
   layout(location=1) out vec4 steady;
-  uniform sampler2D colour,dep,history,past,shade;
+  layout(location=2) out vec4 swing;
+  uniform sampler2D colour,dep,history,past,swings,shade;
   uniform vec2 nf,tn,jitter,size;
   uniform mat4 again,bodyIn,bodyMove;
   uniform vec3 bodyLow,bodyHigh;
@@ -52,7 +53,7 @@ const glsl=(occlusion)=>`
     ivec2 p=ivec2(gl_FragCoord.xy),last=ivec2(size)-1;
     ${occlusion?`float soft=texture(shade,u).r;
     vec3 tint=mix(vec3(soft),pow(vec3(soft),vec3(.86,.95,1.1)),.6);`:''}
-    float near=1.,own=lz(texelFetch(dep,p,0).r);ivec2 front=p;
+    float near=1.,rear=0.,own=lz(texelFetch(dep,p,0).r);ivec2 front=p;
     ${occlusion?'float shading=shadeK*(1.-smoothstep(120.,260.,own));':''}
     vec3 sum=vec3(0.),m1=vec3(0.),m2=vec3(0.);float w=0.,tag=0.,low=9.,high=-9.;
     for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
@@ -68,7 +69,7 @@ const glsl=(occlusion)=>`
       sum+=c*k;tag+=s.a*k;w+=k;
       low=min(low,s.a);high=max(high,s.a);
       // The silhouette in front decides where an edge came from.
-      if((x*y!=0||x==y)){float e=texelFetch(dep,q,0).r;if(e<near){near=e;front=q;}}
+      if((x*y!=0||x==y)){float e=texelFetch(dep,q,0).r;rear=max(rear,e);if(e<near){near=e;front=q;}}
     }
     sum/=w;tag/=w;
     float z=lz(near);
@@ -89,7 +90,7 @@ const glsl=(occlusion)=>`
     bool gone=fresh||was.w<=0.||any(lessThan(from,vec2(0.)))||any(greaterThan(from,vec2(1.)));
     if(gone){
       picture=vec4(expand(join(sum)),tag);
-      steady=vec4(inv,0.,0.,1.);
+      steady=vec4(inv,0.,0.,1.);swing=vec4(0.);
       return;
     }
     vec4 old=speed==0.?texelFetch(history,p,0):cubic(from);
@@ -97,8 +98,18 @@ const glsl=(occlusion)=>`
     // A much closer surface used to cover this point.
     float bare=min(speed,1.)*smoothstep(1.25,2.,seen*was.w);
     mix1=mix(mix1,.5,bare);
-    vec3 mean=m1/9.,spread=sqrt(max(m2/9.-mean*mean,0.))*mix(1.,1.6,still*(1.-min(speed,1.)))+.0008;
-    vec3 c=split(squeeze(old.rgb)),off=c-mean,r=abs(off)/spread;
+    vec3 c=split(squeeze(old.rgb));
+    // A railing thinner than a pixel is missing from many frames, and the
+    // clamp below would wear it away. Its history errs both ways in turn.
+    // Behind a passing car it errs one way only, and earns no slack.
+    // Once something wider covers the spot, what it learned is forgotten.
+    float cover=smoothstep(1.06,1.15,1./(lz(rear)*max(seen,1e-5)));
+    vec2 sway=texture(swings,from).rg*(1.-cover);
+    float d=sum.x-c.x;
+    swing=vec4(mix(sway,max(vec2(d,-d),0.),.1),0.,1.);
+    float slack=min(sway.x,sway.y)*mix(1.,.3,min(speed,1.));
+    vec3 mean=m1/9.,spread=sqrt(max(m2/9.-mean*mean,0.))*GAMMA+.0008+SLACK*slack*vec3(1.,.4,.4);
+    vec3 off=c-mean,r=abs(off)/spread;
     float far=max(r.x,max(r.y,r.z));
     if(far>1.)c=mean+off/far;
     picture=vec4(expand(clamp(join(mix(c,sum,mix1)),0.,.9999)),mix(clamp(old.a,low,high),tag,mix1));
@@ -107,8 +118,9 @@ const glsl=(occlusion)=>`
 
 export function temporalFilter(R,cam,{occlusion=true,format={}}={}){
   const target=()=>{
-    const t=new T.WebGLRenderTarget(4,4,{count:2,type:T.HalfFloatType,depthBuffer:false,...format});
+    const t=new T.WebGLRenderTarget(4,4,{count:3,type:T.HalfFloatType,depthBuffer:false,...format});
     t.textures[1].format=T.RedFormat;
+    t.textures[2].format=T.RGFormat;
     return t;
   };
   let now=target(),old=target(),index=0,fresh=true,frames=0,active=null;
@@ -116,13 +128,13 @@ export function temporalFilter(R,cam,{occlusion=true,format={}}={}){
   const before=new T.Matrix4(),inverse=new T.Matrix4();
   let moving=null,shown=false;
   const uniforms=Object.fromEntries(Object.entries({
-    colour:null,dep:null,history:null,past:null,shade:null,nf:null,tn:null,jitter,size,
+    colour:null,dep:null,history:null,past:null,swings:null,shade:null,nf:null,tn:null,jitter,size,
     again:new T.Matrix4(),bodyIn:new T.Matrix4(),bodyMove:new T.Matrix4(),bodyLow:new T.Vector3(),bodyHigh:new T.Vector3(),
     age:1,shadeK:0,still:0,fresh:true,body:false
   }).map(([k,value])=>[k,{value}]));
   const material=new T.ShaderMaterial({glslVersion:T.GLSL3,uniforms,depthTest:false,depthWrite:false,toneMapped:false,
     vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-    fragmentShader:'varying vec2 u;\n'+glsl(occlusion)});
+    fragmentShader:'#define SLACK 12.\n#define GAMMA 1.\nvarying vec2 u;\n'+glsl(occlusion)});
   // Offset the lens only for the upload inside this call.
   if(R.renderBufferDirect){
     const draw=R.renderBufferDirect;
@@ -159,7 +171,7 @@ export function temporalFilter(R,cam,{occlusion=true,format={}}={}){
       [now,old]=[old,now];
       frames=same?frames+1:0;
       u.dep.value=depth;u.colour.value=colour;u.shade.value=shade;u.nf.value=nf;u.tn.value=tn;u.shadeK.value=shadeK;
-      u.history.value=old.textures[0];u.past.value=old.textures[1];
+      u.history.value=old.textures[0];u.past.value=old.textures[1];u.swings.value=old.textures[2];
       u.fresh.value=!same;u.age.value=1/(frames+1);
       u.still.value=same&&pose.equals(cam.matrixWorld)&&lens.equals(cam.projectionMatrix)?1:0;
       // View space now to clip space then. Large world offsets cancel in

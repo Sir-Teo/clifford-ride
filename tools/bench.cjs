@@ -15,7 +15,7 @@ const [A,B]=process.argv.slice(2);
 if(!A){console.error('Usage: node tools/bench.cjs BEFORE_URL [AFTER_URL]');process.exit(2)}
 const env=process.env,rounds=Number(env.ROUNDS||1),[width,height]=(env.SIZE||'1280x720').split('x').map(Number);
 // Headless software rendering is far too slow for a timed pass.
-const base=env.QUERY??(env.HEADED?'':'seconds=0&warm=6&cost=10');
+const base=env.QUERY??(env.HEADED?'':'seconds=0&warm=6&cost=12');
 
 async function measure(name,address,extra=''){
   const url=new URL(address);
@@ -25,6 +25,8 @@ async function measure(name,address,extra=''){
   try{
     const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,...(env.MOBILE?{isMobile:true,hasTouch:true}:{})});
     page.setDefaultTimeout(0);
+    // The older build keeps adapting its resolution while it loads.
+    await page.addInitScript(()=>{window.benchHeld=true});
     page.on('pageerror',e=>console.error(name,'page:',e.message));
     await page.route('https://fonts.googleapis.com/**',r=>r.abort());
     const has=await page.request.get(new URL('bench.js',url).href).then(r=>r.ok()).catch(()=>false);

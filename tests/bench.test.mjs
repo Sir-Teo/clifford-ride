@@ -20,8 +20,8 @@ test('the path is fixed, finite and starts where the walker is placed',()=>{
   }
 });
 test('query values stay in range',()=>{
-  assert.deepEqual(options('?bench=1'),{seconds:6,warm:45,cost:60,only:null});
+  assert.deepEqual(options('?bench=1'),{seconds:6,warm:45,cost:60,stops:3,only:null});
   const o=options('?seconds=0&warm=-4&cost=1e9&places=lake,drive');
-  assert.deepEqual(o,{seconds:0,warm:1,cost:600,only:['lake','drive']});
+  assert.deepEqual(o,{seconds:0,warm:1,cost:600,stops:3,only:['lake','drive']});
   assert.equal(options('?seconds=abc').seconds,6);
 });
