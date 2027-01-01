@@ -24,8 +24,8 @@ for(const compact of [true,false])test('Six beds, east sill and west dormitory s
     const sheet=material.map?.image;
     if(sheet)pixels+=sheet.width*sheet.height;
   }
-  // Includes the switches, sockets and other small wall fittings.
-  assert.ok(meshes.length<=7&&triangles<8340&&vertices<8650);
+  // Includes the switches, sockets and other small wall fittings, and four pairs of slippers.
+  assert.ok(meshes.length<=7&&triangles<8530&&vertices<9050);
   assert.ok(pixels<=(compact?1001000:1132000));
   const print=meshes.find(m=>m.material.map?.image.labels.length);
   assert.deepEqual(print.material.map.image.labels,['1','2','3','4','5','6']);

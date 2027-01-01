@@ -23,3 +23,7 @@ The fabric meshes share vertices around each fold. The drawer pulls use flat hig
 In the gallery photograph above, look just below the right footboard rail. A short stem ends in a dark grip that widens towards the mattress. The headboard repeats that profile. The black sleeves at the bottom reach the tiles. The model repeats the fitting on all eight posts. The 50 mm grip height and 60 mm sleeve height are estimates. The adjacent CA frames at 00:19–00:23 and the [elementary event notes](wechat-sources.md#division-and-event-searches) give campus context only.
 
 The sleeves previously ended 14 mm above the floor. Bringing them down to the tile hides their lower caps. The stems and upper rails also end inside other fittings. Omitting those faces saves 112 triangles and 168 vertices per profile. The source module grew by 253 gzip bytes. The route between the beds and the return to the reading passage are unchanged.
+
+## Beside the door
+
+The gallery photograph does not show the wall beside the door. The eye chart above the end of the couch, the white first-aid cabinet and the switch are inferred. They add 224 triangles and no texture.

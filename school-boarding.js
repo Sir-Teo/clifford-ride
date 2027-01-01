@@ -469,4 +469,11 @@ export function makeBoarding(W){
   shell(W);
   for(const s of sides)row(W,s);
   switches(W,2.699,1.17,-pi/2,2,1.36);
+  // Indoor slippers left at the foot of four beds. Inferred.
+  for(const [i,s,c] of [[0,1,'#7fa6c4'],[2,1,'#d98f8f'],[1,-1,'#86ab7d'],[0,-1,'#c9b06b']])
+    for(const k of sides){
+      const x=beds[i]-.16+k*.062,z=s*(.9-.018*k),a=.07*k+.05*i;
+      W.box('plain',x,0,z,.08,.016,.215,'#4f5a66',a);
+      W.box('plain',x,.02,z+s*.028,.084,.014,.115,c,a,s*.2);
+    }
 }

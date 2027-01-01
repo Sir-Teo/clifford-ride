@@ -23,3 +23,11 @@ The [room](../school-library.js) has a 12 by 14 m floor. The opening in the west
 Look from the rug toward the two nearest tables, then compare the reverse view beside the yellow seats. Both photographs show pale circular tops with slim dark edges and separate black legs. The nearer chair in the wide view has a dark oval low on its pale back. The game repeats this as a surface mark. Its function is unclear. Readers obscure parts of the tables, so the three-leg arrangement, spacing and matching furniture at the far end are estimates.
 
 Each table uses a single pale top face above the dark rim. The tubular legs end inside the tops and the books rest directly on them. These changes save 198 triangles and 174 vertices overall. Both profiles use 34,216 triangles and 66,467 vertices in the same ten meshes. The minified gzip module grew by 124 bytes. The [aisle checks](../tests/school-library.test.mjs) cover the space under the tables and the return walk between the chairs.
+
+## Above the stacks
+
+The wide view shows three long air grilles and a black speaker high on the grey wall behind the shelves. Both photographs show a tall hanging above the stacks with a row of students in white shirts below two lines of lettering. The game adds the grilles, the speaker and one hanging. Its picture is a stand-in, with short strokes for the lettering, which is too small to read. Two invented display boards behind the shelves are gone, and the shelves are now the grey steel in the photographs.
+
+The photographs put the motto wall on the right when facing the stacks. In the game it is on the left, because the door from the passage is on that side.
+
+The children's drawings on the remaining boards are original. The room now has 34,354 triangles in the same ten meshes.

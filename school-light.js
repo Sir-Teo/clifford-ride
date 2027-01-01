@@ -214,7 +214,9 @@ vec3 bounceLight(vec3 base){
     float level=lampRig.x+lampRig.y*max(0.,ceil((schoolP.y-lampRig.x)/lampRig.y));
     float drop=max(0.,level-schoolP.y);
     vec3 above=vec3(schoolP.x+n.x*.7,schoolP.y,schoolP.z+n.z*.7);
-    float pool=mix(lampRig.z,fitting(above,vec3(0.,1.,0.)),1./(1.+.16*drop*drop));
+    // Level with the fittings, light arrives from the whole room.
+    float under=smoothstep(0.,.8,drop)/(1.+.16*drop*drop);
+    float pool=mix(lampRig.z,fitting(above,vec3(0.,1.,0.)),under);
     light+=lampTone*pool*(.64+.36*n.y)*(1.-.5*overhead);
   }
   light*=1.+coarse*.067+fine*.094;
