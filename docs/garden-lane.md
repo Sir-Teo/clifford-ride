@@ -2,11 +2,11 @@
 
 [Walk along 18th Street](https://teozeng.dev/clifford-ride/#ride18) or [start on the balcony](https://teozeng.dev/clifford-ride/#garden). Walk east for 52 metres and look to the right for the courtyard. Use **WASD** or the touch stick to move and drag to look around.
 
-On the balcony, **Walk nearby** starts the same route in the current light. The view looks northeast across the gate towards the junction at the eastern end of 十八街. The model places 绿怡花园18街2号 on the **south side** of the street. Use the lighting control to see the gate lamps at night. **Aerial view** returns to the estate overview and ride planner.
+On the balcony, **Land here** starts the same route in the current light. The view looks northeast across the gate towards the junction at the eastern end of 十八街. The model places 绿怡花园18街2号 on the **south side** of the street. Use the lighting control to see the gate lamps at night.
 
 ## The 18th Street panorama
 
-Open `#pan18` or choose **18th Street · Panorama** in the viewpoint menu. Press **Play** to follow the 8.73-second turn. Drag the time slider to compare a specific frame. Dragging the street pauses the turn so you can look around. Use **Ride 18th Street** to leave the panorama on the bike.
+Open `#pan18` or choose **18th Street · Panorama** in the viewpoint menu. Drag the time slider to compare a specific frame. Dragging the street pauses the turn so you can look around. Use **Ride 18th Street** to leave the panorama on the bike.
 
 The [camera path](../garden-pan.js) follows the supplied phone video. The opening view lines up the arrow and speed limit above the [white saloon](../garden-saloon.js). At 3.75 seconds, the two inspection covers frame the gate approach. At 8.62 seconds the blue street plate and second pair of signs sit above the dark green SUV. The [projection tests](../tests/garden-lane.test.mjs) use the phone's 720 × 1280 frame. Wider screens show more to either side.
 
@@ -40,8 +40,6 @@ The [view through the handrail](https://teozeng.dev/clifford-ride/#terrace) uses
 Switch views with the menu under the house name. Drag to turn your head and zoom with the wheel or a pinch. The camera stays put when zooming. Use **Ride 18th Street** to place the bike at the start of the street. Distances between the house, gate and lane, concealed sides of the villa and the position of the landing are estimates. The source photographs and actual registration marks are omitted.
 
 ## Reading the corner plan
-
-The [interactive corner plan](https://teozeng.dev/clifford-ride/layout.html#corner) has north at the top. The red dot marks the gate and the dark green line follows the fence beside 学院路. Select **Gate** to see the outward direction, **Parking** to compare the long axes of the vehicles with that direction, or **Plan** to hide the guides.
 
 Tap any point to see its distance and bearing from the gate. For keyboard measurements, focus the diagram and use the arrow keys to move the target one metre at a time. Hold Shift for five-metre steps. Bearings run clockwise from north. These measurements describe the reconstruction and are unsuitable for navigation or identifying a property.
 
@@ -146,30 +144,6 @@ To recreate both images from the drawing code with Noto Sans CJK SC and Noto Ser
 ## Verification
 
 Run `node --test tests/garden-*.test.mjs tests/school-garage.test.mjs` for footprint, road connectivity, sightline, parking, sign and garage checks. With Playwright and a local server, `node tests/garden-ride.cjs` checks manual street starts and touch controls. Run `node tests/buildings.cjs` to check the 3D batches and `node tests/manual.cjs` against the source server to check outlines and parked cars.
-
-### Private frame and photograph comparison
-
-To capture the live player, set `RIDE_URL` to the running game or the offline HTML file URL and `CHROMIUM_PATH` to a local Chromium executable. With Playwright installed, run `node tools/pan-footage.cjs /tmp/ride-pan`. The tool starts playback, records 253 numbered 720 × 1280 frames and visits the nine distinct photo angles at their original sizes. Encode just the game with `ffmpeg -framerate 29 -i /tmp/ride-pan/%03d.png -pix_fmt yuv420p -crf 15 -an /tmp/ride-pan.mp4`.
-
-To review the original recording beside the game, install FFmpeg with libx264 and use a Chromium browser with H.264 playback. From the project directory, first build the game and capture the frames. Set `MOVIE`, `COURTYARD` and `TERRACE` to the paths of the original clip, the portrait photo of the door and the landscape photo of the railing, respectively.
-
-```sh
-mkdir -p dist
-python3 -B tools/standalone.py dist/clifford-offline.html
-RIDE_URL="file://$PWD/dist/clifford-offline.html" node tools/pan-footage.cjs /tmp/ride-pan
-python3 -B tools/pan-review.py /tmp/ride-pan "$MOVIE" "$COURTYARD" "$TERRACE"
-node tests/pan-review.cjs
-```
-
-Open `dist/18th-street/index.html` locally. The first tab pairs the 253 frames by index. Use the landmarks to jump to a moment, then step one frame at a time. The **Courtyard** and **Terrace** tabs place each photograph over a render at the same resolution. Drag the divider or switch to either image. Each tab links to its playable view.
-
-For all ten comparisons, add `--places "$PHOTO_FOLDER"` to the Python review command. See [the photo index](photo-views.md) for the expected files.
-
-Keep this directory private. It contains copies of the selected photographs and a silent comparison showing the recording. Git ignores the directory. The offline game and `18th-street.mp4` only contain game assets.
-
-### Other checks
-
-After changing the corner geometry, run `node tools/garden-plan.mjs` to rebuild the diagram in [layout.html](../layout.html#corner). This command updates the embedded SVG. The neighbourhood comparison images have [separate rendering instructions](neighbourhood-review.md).
 
 ## How the trees change on the ride
 

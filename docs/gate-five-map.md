@@ -14,7 +14,7 @@ The [Gate 5 photograph credited to 祈福新闻中心](https://www.eol.cn/guangd
 
 The [ascent start](../index.html#campus/ascent) is on the south approach. The [graduation start](../index.html#campus/graduation) looks north from the western flare, two metres north of the reconstructed low camera at [03:23–03:23.6](https://www.bilibili.com/video/BV1w4411K7jb/?t=203). This keeps the walker on paving. The camera positions and the outline of the flare are estimates.
 
-At [walking scale](../index.html?quality=explore#explore/304.5/-333/7), take the central doors through to the [Open Day rooms](school-open-day.md). The east end of the hall leads down the short stair to the court sideline. The corridor bypasses the display in front of the lightwell. The [祈福新邨 programme photograph](https://q9.itc.cn/images01/20260319/5a3d7352a39243a6a24748c57dd9469d.jpeg) shows the guidance display. Neither this image nor the graduation film establishes the room order or the stair geometry. The map follows the game's estimated interior.
+At [walking scale](../index.html#explore/304.5/-333/7), take the central doors through to the [Open Day rooms](school-open-day.md). The east end of the hall leads down the short stair to the court sideline. The corridor bypasses the display in front of the lightwell. The [祈福新邨 programme photograph](https://q9.itc.cn/images01/20260319/5a3d7352a39243a6a24748c57dd9469d.jpeg) shows the guidance display. Neither this image nor the graduation film establishes the room order or the stair geometry. The map follows the game's estimated interior.
 
 ## Rejoining the Open Day route
 

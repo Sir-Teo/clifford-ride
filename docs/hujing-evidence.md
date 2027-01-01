@@ -1,6 +1,6 @@
 # 湖景居 · Lake View
 
-[Ride through 湖景居](https://teozeng.dev/clifford-ride/#hujing) · [Compare the street plans](https://teozeng.dev/clifford-ride/layout.html#hujing)
+[Ride through 湖景居](https://teozeng.dev/clifford-ride/#hujing)
 
 Head east along 湖景十二街, turn north beside the [湖畔豪庭 villas](hupan.md), then ride west on 湖景十八街. At the last turn, look across the street. Count four entrances along the first long terrace on the left. The shorter terrace opposite has two, spaced farther apart.
 

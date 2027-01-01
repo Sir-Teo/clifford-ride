@@ -25,7 +25,6 @@ function report(view,...entries){
 }
 
 console.log('### Cold JavaScript downloads\n\n| View | Files | Estimated gzip bytes |\n| --- | ---: | ---: |');
-report('Street map','tools/pages/map-ride.js');
 report('Compact aerial','app.js');
 report('Full aerial','app.js','landmarks-full.js');
 report('Compact school','app.js','school-interior-bundle.js');

@@ -835,7 +835,7 @@ function poolWingRoof(W,top){
   }
 }
 
-// Three-storey block south of the outdoor stand. This is separate from
+// Two-storey block south of the outdoor stand. This is separate from
 // the two rows of dark lights under the theatre's pale roof.
 function poolWing(W,t){
   if(!t)return;
@@ -862,7 +862,8 @@ function poolWing(W,t){
     block(0,-.45,.026,L,.67,.075,plinth);
     block(0,top-lo-.39,.08,L+.36,.23,.46,stone);
     block(0,top-lo-.18,.09,L+.58,.18,.49,white);
-    for(let f=0;f<3;f++){
+    if(east){wingPlant(W,face,lo);continue}
+    for(let f=0;f<t.floors;f++){
       const y=f*3.6;
       block(0,y+3.42,.052,L,.138,.119,stone);
       if(north){
@@ -870,10 +871,10 @@ function poolWing(W,t){
         if(f===0)window(-1.65,y+1.49,1.54,.72,3);
         continue;
       }
-      const bays=west?[-7.94,-4.53,-1.12,2.29]:east?[-7.78,-3.89,0,3.89,7.78]:[-1.74,1.74];
+      const bays=west?[-7.94,-4.53,-1.12,2.29]:[-1.74,1.74];
       for(const u of bays){
         if(west&&!f&&u===-4.53)continue;
-        const width=L===8?1.69:east?2.15:1.95;
+        const width=L===8?1.69:1.95;
         window(u,y+1.04,width,1.69,4);
         block(u,y+.91,.116,width+.23,.109,.31,stone);
       }
@@ -892,7 +893,7 @@ function poolWing(W,t){
       for(const u of [-2.74,2.74]){
         block(u,-.204,.142,.095,top-lo-.086,.118,grey,'metal');
         block(u,-.317,.138,.126,.149,.144,ink,'metal');
-        for(let j=0;j<5;j++)bar(u,j*2.19+.5,.212,.19,.074);
+        for(let j=0;j*2.19+1<top-lo;j++)bar(u,j*2.19+.5,.212,.19,.074);
         block(u,top-lo-.64,.144,.17,.217,.207,ink,'metal');
       }
     }
@@ -900,8 +901,9 @@ function poolWing(W,t){
       poolCover(W,face,angle,-10.308,1.24,1.985,.243,19);
       poolCover(W,face,angle,1.295,8.157,2.744,.377,12,true);
       // Enclosed stairs behind the tall slot facing the pool.
-      block(6.52,0,.08,3.39,9.98,.22,white);
+      block(6.52,0,.08,3.39,top-lo-1.82,.22,white);
       for(const y of [1.04,3.761,5.296,6.831,8.366]){
+        if(y+2>top-lo)break;
         window(6.52,y,1.64,1.31,3,.246);
         block(6.52,y-.145,.24,1.94,.105,.27,stone);
       }
@@ -929,10 +931,37 @@ function poolWing(W,t){
   }
 }
 
+// The lane side is a blank wall over the pool plant. Three pairs of louvred
+// openings, a small high vent and round outlets show in the 2017 street view.
+function wingPlant(W,{p,block},lo){
+  const B=W.buf('metal',391,-203.5),n=[1,0,0],c=W.lin('#cfd3d1');
+  const blades=(u,y,w,h)=>{
+    block(u,y-.06,.02,w+.12,h+.12,.06,'#c9ccc8','metal');
+    block(u,y,.045,w,h,.04,'#4b5357','metal');
+    const k=Math.round(h/.13);
+    for(let i=0;i<k;i++){
+      const v=y+h*(i+.5)/k;
+      B.quad(p(u-w/2,v-.045,.13),p(u+w/2,v-.045,.13),p(u+w/2,v+.045,.07),p(u-w/2,v+.045,.07),n,uv,c);
+    }
+  };
+  for(const [u,w] of [[-8.3,1.3],[-5.9,1.3],[-1.9,1.75],[-.02,1.75],[4.3,1.3],[5.7,1.3],[7.5,1.3]])
+    blades(u,3.05,w,1.18);
+  blades(.6,5.25,1.25,.62);
+  for(const u of [-6.9,2.9,6.6]){block(u,4.85,.03,.26,.26,.16,'#8d9492','metal');block(u,4.9,.12,.16,.16,.09,ink,'metal')}
+  // Two yellow gas cabinets, a steel door and pipe runs near the ground.
+  for(const u of [3.35,5.05])block(u,1.15,.03,.72,.62,.28,'#d2a127','metal');
+  block(-3.9,-.3,.03,1.15,2.3,.07,'#8c9a9c','metal');
+  block(-3.9,2.02,.06,1.35,.09,.3,stone);
+  block(4.1,1.0,.03,2.6,.06,.07,'#b98a2a','metal');
+  for(const u of [-9.9,1.2,9.9])block(u,-.5,.02,.1,7.5,.1,'#d8d9d4','metal');
+  W.canopyLamps?.push({x:391.5,z:-199.6,h:lo+3-W.ground(391.5,-199.6)});
+  block(-3.9,2.68,.2,.26,.1,.34,'#e5e3d6','metal');
+}
+
 // A compact export can reverse a surveyed ring. Require matching points
 // and floor count before covering the generic window atlas on that side.
 export function academyBlock(t,D){
-  if(!D?.academy||![765,766,767,5773,5774,5775,5776,5778,5779].includes(t.academy))return false;
+  if(!D?.academy||![765,766,767,5773,5774,5775,5776,5777,5778,5779].includes(t.academy))return false;
   const b=D.buildings[t.academy],n=t.p.length;
   if(!b||b[1]!==t.floors||b[4].length!==2*n)return false;
   const matches=(j,x,z)=>b[4][j*2]===Math.round(x*100)/10&&b[4][j*2+1]===Math.round(z*100)/10;

@@ -42,7 +42,7 @@ async function run(){
       }
     }
     await shot('horizon');
-    await p.click('#gardenRide');
+    await p.click('#bLand');
     await shot('tianhuroad');
     assert.equal(new URL(p.url()).hash,'#tianhuroad');
     const {rideStart}=await import('../ride-starts.js');

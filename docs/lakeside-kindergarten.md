@@ -1,6 +1,6 @@
 # 祈福倚湖湾幼儿园 · Lakeside Road
 
-[Ride north along 倚湖路](../index.html#lakeside). The ride follows the street for 203.5 metres and stops opposite a red and white gate. Turn right through the opening, bear right around the slide and follow the blue court to the projecting lobby. The [map comparison](https://teozeng.dev/clifford-ride/layout.html#yihu) shows both the dark L-shaped roof and a [separate pale building with a green court](east-court.md) uphill.
+[Ride north along 倚湖路](../index.html#lakeside). The ride follows the street for 203.5 metres and stops opposite a red and white gate. Turn right through the opening, bear right around the slide and follow the blue court to the projecting lobby.
 
 ## Locating the building
 

@@ -30,7 +30,7 @@ const assert=require('node:assert/strict');
     const view=await sample();
     assert.equal(view.mode,'air');
     assert.ok(view.walkers.length>=2,JSON.stringify(view));
-    await page.click('#bRideHere');
+    await page.click('#bLand');
     await page.waitForFunction(()=>ride.mode==='ride');
     const walk=await sample();
     assert.ok(Math.hypot(walk.x+593.3,walk.z-11.5)<.1);

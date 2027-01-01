@@ -1,6 +1,6 @@
 # Laundry balconies
 
-Open **Places → Photo views → Laundry balconies** or use `#laundry`. The 3:4 portrait framing follows the third supplied photograph. No copy of the photograph ships with the game.
+Open [`#laundry`](../index.html#laundry). The 3:4 portrait framing follows the third supplied photograph. No copy of the photograph ships with the game.
 
 ## What the photograph establishes
 

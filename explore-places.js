@@ -54,7 +54,7 @@ export function streetName(n){
   const k=+m[2],suffix=k%100>=11&&k%100<=13?'th':['th','st','nd','rd'][k%10]||'th';
   return prefixes[m[1]]+' '+k+suffix+(m[3]==='街'?' Street':' Road');
 }
-const normalize=s=>digits(s.toLowerCase().normalize('NFD')).replace(/新邨/g,'新村')
+export const normalize=s=>digits(s.toLowerCase().normalize('NFD')).replace(/新邨/g,'新村')
   .replace(/[\s.·\u0300-\u036f]/g,'').replace(/(\d+)(st|nd|rd|th)/g,'$1');
 const pinStarts={'千色园':'#parkride','祈福湖':'#lakewalk','祈福大道正门':'#maingate','市广路站':'#metrob',
   '祈福水上世界':'#club','祈福名都':'#mingduentry','绿怡花园十八街':'#ride18'};

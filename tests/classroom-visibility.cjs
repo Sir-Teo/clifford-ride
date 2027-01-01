@@ -34,7 +34,7 @@ async function run(){
     await p.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:120000});
     assert.equal(await p.evaluate(()=>ride.quality),quality);
     for(let view=1;view<=8;view++){
-      if(view>1&&view<=7)await p.click('#shotNext');
+      if(view>1&&view<=7)await p.evaluate(n=>ride.shot(n),view-1);
       // The desktop second lens just catches the lawn on the left. In
       // portrait the door is off screen. Also look straight through the
       // classroom and foyer doors so both profiles exercise the opening.

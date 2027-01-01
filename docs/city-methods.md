@@ -16,7 +16,7 @@ These are design references. The game uses its own geometry, data and implementa
 ## Applying those methods to the ride planner
 
 - New York’s visibility work suggested testing the main camera and shadow camera independently. [The rendering experiment](render-submissions.md) reorders static indices once and submits one contiguous range per draw. An isolated A/B comparison holds the camera positions, scene content and viewport constant.
-- The road graph now has one implementation shared by the browser and offline checks. A [replay](route-planner.md) tests each ordered pair against actual steering and collisions. A second sweep covers streets missed by the shortest paths.
+- The road graph now has one implementation shared by the browser and offline checks. A second sweep covers streets missed by the shortest paths.
 - Boston’s separation of city data from the runtime is particularly useful here. The [building replay](footprint-sources.md) can depend on pinned geometry software. The game continues to ship static files. The offline review records uncertainty without loading audit tables in WebGL.
 
 ## Rebuilding the map overlay

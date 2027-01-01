@@ -3,8 +3,8 @@
 const assert=require('node:assert/strict');
 const start=[785.4,-791,-1.73];
 async function check(p,quality){
-  if(quality==='compact')await p.tap('#bRideHere');
-  else await p.click('#bRideHere');
+  if(quality==='compact')await p.tap('#bLand');
+  else await p.click('#bLand');
   assert.equal(new URL(p.url()).hash,'#bike/785.400/-791.000/-1.73000');
   const result=await p.evaluate(async start=>{
     const {key,player:b,cam,R,render,tick,clearFoot,blocked,nearRoad}=ride;

@@ -101,7 +101,7 @@ import {foodLane,wonderlandSouth} from './wonderland-south.js';
 import {fuhuaVerge} from './fuhua-verge.js';
 import {buildHuoliAnnex} from './huoli-annex.js';
 import {fuhuaKerb,fuhuaPaving} from './fuhua-paving.js';
-import {schoolVerge,schoolParking,gardenGates,dormFront,dormApron} from './college-road.js';
+import {schoolVerge,schoolParking,gardenGates} from './college-road.js';
 import {hongfuRoad} from './hongfu-road.js';
 import {hongfuGardens} from './hongfu-gardens.js';
 import {wonderlandWest} from './wonderland-west.js';
@@ -261,8 +261,8 @@ function cliffordSchool(site,sports){
   if(academy){
     // Return behind the court gatehouse. The ironwork between the two returns is in courtEdge.
     fence([[398.5,-404.5],[398.5,-388]],2.2);
-    const tail=dormFront(W.roads)?[[398.5,42.8]]:[[398.5,70],[252,70]];
-    fence([[405,-325.6],[398.5,-325.6],...tail],2.2);
+    // academy-back.js carries the railings on from here to the mart.
+    fence([[405,-325.6],[398.5,-325.6],[398.5,-291.6],[400.94,-290]],2.2);
   }else fence([[398.08,-563.5],[398.5,-400],[398.5,70],[252,70]],2.2);
   if(academy){
     const block=i=>tops.find(t=>t.academy===i);

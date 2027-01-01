@@ -1,6 +1,6 @@
 # 湖畔豪庭 · 豪景西路
 
-[Ride north](https://teozeng.dev/clifford-ride/#haojing) for 485 metres or [compare the plans](https://teozeng.dev/clifford-ride/layout.html#hupan). Drag to look around as you ride past the two frontages.
+[Ride north](https://teozeng.dev/clifford-ride/#haojing) for 485 metres or Drag to look around as you ride past the two frontages.
 
 ## Counting the two rows
 
