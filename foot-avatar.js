@@ -263,7 +263,6 @@ export function createWalker(W,ready=()=>true,readPeople=peopleSource(),dressed=
       const a=root.rotation.y,c=Math.cos(a),s=Math.sin(a);
       dx=(W.ground(x+.3,z)-W.ground(x-.3,z))/.6;dz=(W.ground(x,z+.3)-W.ground(x,z-.3))/.6;
       const u=dx*c-dz*s,v=dx*s+dz*c;
-      shade.rotation.z=Math.atan(u);shade.rotation.x=-Math.atan(v);
       // Fit the shoes only to the terrain they are standing on, not to
       // the hill under a floor, a stair or a bridge.
       if(Math.abs(W.ground(x,z)-y)<.13&&Math.abs(u)<.4&&Math.abs(v)<.4){slopeX=u;slopeZ=v}
@@ -271,6 +270,7 @@ export function createWalker(W,ready=()=>true,readPeople=peopleSource(),dressed=
     input.x=x;input.z=z;input.yaw=root.rotation.y;input.distance=distance;input.motion=act?null:state;
     input.act=act;input.slopeX+=(slopeX-input.slopeX)*(1-Math.exp(-dt*12));
     input.slopeZ+=(slopeZ-input.slopeZ)*(1-Math.exp(-dt*12));
+    shade.rotation.z=Math.atan(input.slopeX);shade.rotation.x=-Math.atan(input.slopeZ);
     draw(dt);
     shade.visible=rig.visible;
     if(!rig.visible)return;
