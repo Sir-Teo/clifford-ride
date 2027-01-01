@@ -68,8 +68,7 @@ test('fixed model artwork includes explicitly marked plain textures and raw pixe
 });
 
 test('source photographs are released at the end of the compact build',()=>{
-  const photo=IM.plaster=canvas();
+  IM.plaster={n:1,image:canvas()};
   releaseTextureCopies(scene());
-  assert.equal(photo.width,1);
   assert.equal(IM.plaster,undefined);
 });

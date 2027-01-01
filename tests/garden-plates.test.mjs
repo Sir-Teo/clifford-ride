@@ -60,7 +60,7 @@ test('the two tree meshes clear the low approach to each numbered stair',()=>{
     return canvas;
   }};
   try{
-    W.IM.bark={width:1,height:1};
+    W.IM.bark={n:1,image:{width:1,height:1}};
     const plants=W.D.items.map(([x,z,k,s])=>({x:x/10,z:z/10,k,s:s/100}));
     fitGardenCrowns(plants);
     const fitted=plants.filter(t=>t.crownPose);

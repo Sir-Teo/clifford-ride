@@ -113,10 +113,12 @@ async function assets(page) {
       const world = await import('./world.js');
       await world.loadTextures(true);
       const fleet = await loadCars();
+      const pen = document.createElement('canvas').getContext('2d');
+      pen.drawImage(world.IM.road.image,0,0,64,64);
       return {
         cars: fleet.cars.length, scooter: fleet.scoot.length,
         painted: !!fleet.still.map, detailed: !!fleet.scootM.map,
-        road: Array.from(world.IM.road.getContext('2d').getImageData(50,50,1,1).data)
+        road: Array.from(pen.getImageData(50,50,1,1).data)
       };
     });
     assert.equal(data.cars,8);

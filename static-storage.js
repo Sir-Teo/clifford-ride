@@ -1,4 +1,4 @@
-import {BufferAttribute} from './lib/three.module.min.js';
+import {BufferAttribute,InterleavedBuffer,InterleavedBufferAttribute} from './lib/three.module.min.js';
 
 // Private builders only. Transfer hands ownership to the new view,
 // detaching the old backing store without waiting for the next GC.
@@ -25,6 +25,11 @@ export function nextCapacity(current,required,tight=false){
   return Math.max(required,current+step);
 }
 
+// Free a scratch or superseded array without waiting for a collection.
+export function discard(a){
+  if(a.byteLength>=16384&&a.buffer.transferToFixedLength)a.buffer.transferToFixedLength(0);
+}
+
 export function dropUploadedArray(){
   // These immutable attributes own their buffers. Relinquish large
   // allocations immediately while flying over new streets. Smaller arrays
@@ -46,17 +51,13 @@ export function compactAttributes(geometry,tints){
   const {uv,color}=geometry.attributes;
   if(uv?.array instanceof Float32Array&&uv.itemSize===2&&!uv.array.byteOffset){
     const a=uv.array;
-    let unit=true,binary=true;
-    for(let i=0;i<a.length;i++){
-      const value=a[i];
-      if(value===0||value===1)continue;
-      if(!(value>0&&value<1)){unit=false;break}
-      binary=false;
-    }
+    let unit=true;
+    for(let i=0;i<a.length;i++)if(!(a[i]>=0&&a[i]<=1)){unit=false;break}
     if(unit){
-      const b=binary?new Uint8Array(a.buffer):new Uint16Array(a.buffer);
-      const max=binary?255:65535;
-      for(let i=0;i<a.length;i++)b[i]=Math.round(a[i]*max);
+      // Metal copies any stream whose stride is not a multiple of four
+      // bytes, so two shorts are also the smallest form of a 0 / 1 corner.
+      const b=new Uint16Array(a.buffer);
+      for(let i=0;i<a.length;i++)b[i]=Math.round(a[i]*65535);
       geometry.setAttribute('uv',packed(b,a.length,2));
     }
   }
@@ -67,10 +68,14 @@ export function compactAttributes(geometry,tints){
   for(let i=3;i<a.length;i+=4)if(a[i]!==65535)return;
   // A square-root transfer preserves low-light detail. Decode before
   // interpolation, retaining the original [0,2) range of the tint.
+  // The fourth byte keeps the stride aligned. ANGLE's Metal backend would
+  // otherwise hold a padded second copy beside the three-byte original.
   const b=new Uint8Array(a.buffer);
-  for(let i=0,j=0;i<a.length;i+=4)
-    for(let c=0;c<3;c++)b[j++]=Math.round(Math.sqrt(a[i+c]/65535)*255);
-  geometry.setAttribute('color',packed(b,3*color.count,3));
+  for(let i=0;i<a.length;i+=4)
+    for(let c=0;c<3;c++)b[i+c]=Math.round(Math.sqrt(a[i+c]/65535)*255);
+  const data=new InterleavedBuffer(resizeStorage(b,a.length),4);
+  data.onUpload(dropUploadedArray);
+  geometry.setAttribute('color',new InterleavedBufferAttribute(data,3,0,true));
 }
 
 

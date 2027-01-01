@@ -47,7 +47,8 @@ function hilbert(size){
   }
   return curve;
 }
-const normalBins=hilbert(16),fineBins=hilbert(32);
+const normalBins=hilbert(16);
+export const fineBins=hilbert(32);
 
 function partition(geometry,work,shift=0,fine=false) {
   const size=fine?32:16,curve=fine?fineBins:normalBins;

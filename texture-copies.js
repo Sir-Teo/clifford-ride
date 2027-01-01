@@ -1,4 +1,20 @@
+import {Source} from './lib/three.module.min.js';
 import {releasePaint} from './static-paint.js';
+import {loadImage} from './loading.js';
+
+// The rider on foot is also one of the crowd. Textures with one Source and
+// the same settings share a decoded picture and its upload.
+export const walkerModel='male_adult_06';
+const walker=new Map();
+export async function loadPicture(path){
+  if(!path.includes(walkerModel))return new Source(await loadImage(path));
+  if(!walker.has(path)){
+    const source=loadImage(path).then(image=>new Source(image));
+    walker.set(path,source);
+    source.catch(()=>walker.delete(path));
+  }
+  return walker.get(path);
+}
 
 // Opt in model artwork at its owner. Never assume that an arbitrary
 // CanvasTexture attached to a scene mesh (e.g. the speedometer) is fixed.
