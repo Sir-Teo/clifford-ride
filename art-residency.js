@@ -50,6 +50,7 @@ export function artResidency(renderer,scene){
   let encode=pngWorker(),proof=null,proven=false;
   const entries=new Map(),order=[],checked=new WeakSet(),used=new WeakMap(),point=new T.Vector3();
   let cursor=0,job=null,lens=null,idle=0;
+  const leaving=[];
   let last=null,hurry=0,all=false,eyeX,eyeZ;
   const stats={entries:0,stored:0,jobs:0};
 
@@ -271,6 +272,7 @@ export function artResidency(renderer,scene){
     if(e.blob&&e.ready)drop(e);
   }
   function* trim(e,level){
+    if(!handle(e))return; // Disposed of since it was planned.
     adopt(e,trimmed(e,handle(e),e.level,level));
     e.level=level;
   }
@@ -317,6 +319,7 @@ export function artResidency(renderer,scene){
   }
   // Once a frame. Skip most frames when everything is in place.
   function update(camera){
+    if(leaving.length)depart();
     if(!proven||!encode||!order.length)return;
     if(hurry)hurry--;
     // A car at full speed covers over a metre a frame. Keep up with it.
@@ -351,6 +354,7 @@ export function artResidency(renderer,scene){
   function figure({material,geometry},near,meshes=[],cap=5){
     const {map,normalMap}=material,image=map?.image;
     if(!encode||!image)return;
+    const held=[];
     const texels=texelsPerMetre(geometry,image.width,image.height,.04);
     for(const t of [map,normalMap]){
       const e=t&&entry(t);
@@ -362,6 +366,35 @@ export function artResidency(renderer,scene){
       e.near=()=>{let d=Infinity;for(const f of e.nears)d=Math.min(d,f());return d};
       e.texels=texels*Math.min(1,e.w/image.width);
       watch(e,t);
+      held.push([e,t]);
+      // Three would hand a new texture of this picture the first upload,
+      // which may have been replaced since. Give it the current one.
+      const x=e.ready&&e.textures[0]!==t&&handle(e);
+      if(x&&!properties.get(t).__webglTexture){
+        const p=properties.get(t);
+        p.__webglTexture=x;p.__version=t.version;used.set(t,t.image);
+      }
+    }
+    // Call before the figure is disposed of.
+    return ()=>{for(const [e,t] of held.splice(0))leaving.push([e,t,near,material]);depart()};
+  }
+  // A picture being worked on leaves when that is done.
+  function depart(){
+    if(job)return;
+    for(const [e,t,near,material] of leaving.splice(0)){
+      e.textures=e.textures.filter(q=>q!==t);
+      e.nears=e.nears.filter(f=>f!==near);
+      e.materials.delete(material);
+      const p=properties.get(t),x=p.__webglTexture;
+      if(!p.__webglInit&&x){
+        // Three no longer knows this upload, or never did.
+        properties.remove(t);
+        if(!e.textures.length)gl.deleteTexture(x);
+      }
+      if(e.textures.length)continue;
+      for(const [k,v] of entries)if(v===e)entries.delete(k);
+      order.splice(order.indexOf(e),1);stats.entries--;
+      if(e.blob)stats.stored-=e.blob.size;
     }
   }
   return {collect,update,settle,figure,stats,entries:order};

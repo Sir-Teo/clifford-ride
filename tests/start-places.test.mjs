@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {placeGroups,findPlaces,readStart,writeStart,readResident,writeResident} from '../start-places.js';
 import {districts} from '../ride-starts.js';
-import {placeholder,portrait} from '../portraits.js';
+import {portrait} from '../portraits.js';
+import {residents} from '../residents.js';
 
 const groups=placeGroups(),all=groups.flatMap(g=>g.places);
 const shelf=(data={})=>({data,getItem:k=>data[k]??null,setItem(k,v){data[k]=v}});
@@ -36,8 +37,9 @@ test('the last choice comes back, and a damaged one is ignored',()=>{
   assert.equal(readStart(null,box),null);assert.equal(readResident(null),null);
 });
 test('every resident has a portrait, known or not',()=>{
-  for(const r of [...placeholder,{id:'someone',en:'A',zh:'甲'}]){
+  for(const r of [...residents,{id:'someone',en:'A',zh:'甲'}]){
     const s=portrait(r);
     assert.match(s,/^<svg/);assert.doesNotMatch(s,/undefined|NaN/);
   }
+  assert.equal(new Set(residents.map(portrait)).size,residents.length,'no two alike');
 });

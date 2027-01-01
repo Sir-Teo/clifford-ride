@@ -43,6 +43,7 @@ import {walkProfile,walkFrame} from './walk.js';
 import {alignScooter,riderHelmets} from './scooter-rider.js';
 import {scooterLamps} from './scooter-lamps.js';
 import {scooterWheels} from './scooter-wheels.js';
+import {passerBy} from './passer-by.js';
 import {merge} from './models.js';
 const PI=Math.PI,M=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(sx,sy,sz));
 // zones: 0 skin, 1 top, 2 trousers or skirt, 3 hair or helmet, 4 shoes, 5 long hair.  parts: 0 body, 1/2 legs, 3/4 arms
@@ -297,6 +298,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         p0.y-=sole*size;
         l.m.instanceMatrix.array.set(mx.compose(p0,q0,s0.setScalar(size)).elements,16*n);
         l.iF.setXYZ(n,f[0],f[1],f[2]);
+        if(l.iF.itemSize>3)l.iF.setW(n,o.rider?0:o.look||0);
         l.m.count=n+1;
         return true;
       }
@@ -304,6 +306,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       K.iA.setXYZW(c,o.ph,o.rider?0:o.am*(o.w?.74:1),o.rider?1:0,o.el);K.iTop.setXYZ(c,o.top[0],o.top[1],o.top[2]);K.iBot.setXYZ(c,o.bot[0],o.bot[1],o.bot[2]);K.iHair.setXYZ(c,o.hair[0],o.hair[1],o.hair[2])
     return true;
   }
+  const notice=passerBy(),roomy=(a,b)=>!blocked(a,b)&&(!clearFoot||clearFoot(a,b,.32));
   const range=compact?65:98;
   function nearby(path,x,z,margin=0){
     const reach=range+margin+(path.r||0),half=(path.straight||0)*.5;
@@ -334,7 +337,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     return Math.sqrt(d)-.5;
   }
   const cnt=[0,0];
-  return{people:all,estate,campus,closest,dress,zebras,update(dt,x,z,on,n,bike,night=false,water=0,preview=false){
+  return{people:all,estate,campus,closest,dress,zebras,notice,update(dt,x,z,on,n,bike,night=false,water=0,preview=false){
     // At low survey heights show the local groups without moving the
     // traffic simulation to the camera or spawning road users there.
     let show=!!on;
@@ -361,6 +364,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     }
     time.value+=dt;
     if(on)tick++;
+    notice.track(x,z,on?dt:0);
     if(view){
       camera.updateMatrixWorld();
       projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse);
@@ -543,6 +547,13 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         X-=a[3]*shift;Z+=a[2]*shift;
       }
       if(o.x==null){o.x=X;o.z=Z;if(!o.chat)o.h=Math.atan2(tx,tz)}
+      if(!o.rider){
+        // Give a runner or a slow car room, but never on a crossing and
+        // never off the edge of what the pavement allows.
+        notice.react(o,dt);
+        const room=notice.step(o,dt,!o.chat&&!o.cross&&!o.plan,roomy);
+        if(room){X+=o.stepX*room;Z+=o.stepZ*room}
+      }
       // Most pairs are streets apart. Keep the sequential pushes for
       // neighbours within sqrt(.5) metres, including across a hash edge.
       if(!o.chat&&!o.rider)for(const u of all)if(u!==o&&u.x!=null&&!u.rider){
@@ -596,7 +607,8 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const visible=!view||view.intersectsSphere(bounds);
       if(!visible&&!o.rider)continue;
       p0.set(o.x,y,o.z);
-      q0.setFromAxisAngle(UP,o.h);
+      // The shoulders follow the head a little, which also shows on plain figures.
+      q0.setFromAxisAngle(UP,o.h+(o.rider?0:o.look||0)*.25);
       const fit=o.rider&&folk?o.who.fit:null,size=fit?.scale??(folk?o.S:o.s);
       if(o.rider){
         const travel=Math.max(0,gx*Math.sin(o.h)+gz*Math.cos(o.h));
@@ -639,10 +651,12 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       // Keep a passing side through the encounter. Sample the actual
       // foot position on slopes instead of the centre of the lane.
       let px=o.x,pz=o.z;
-      if(on&&path.speed&&d2<4){
+      const wide=notice.room;
+      if(on)notice.react(o,dt);
+      if(on&&path.speed&&d2<wide*wide){
         const c=Math.cos(o.h),s=Math.sin(o.h);
         if(!o.side)o.side=(x-px)*c-(z-pz)*s>0?-1:1;
-        const offset=Math.min(1,(2-Math.sqrt(d2))/1.15)*o.side*(path.dodge??(path.r<1?.4:.68));
+        const offset=Math.min(1,(wide-Math.sqrt(d2))/(wide*.575))*o.side*(path.dodge??(path.r<1?.4:.68));
         px+=offset*c;
         pz-=offset*s;
       }else o.side=0;
@@ -663,7 +677,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
         if(!view.intersectsSphere(bounds))continue;
       }
       p0.set(px,y,pz);
-      q0.setFromAxisAngle(UP,o.h);
+      q0.setFromAxisAngle(UP,o.h+(o.rider?0:o.look||0)*.25);
       const travel=time.value*path.speed;
       o.ph=travel/o.s*4.6+o.i;
       o.am=path.speed?1:0;
@@ -689,6 +703,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const [start,m]=folk.clips[g[3]],u=((time.value/folk.dur[g[3]]+g[4]*.37)%1)*m,f=Math.floor(u);
       l.m.instanceMatrix.array.set(gateMatrices[j],16*k);
       l.iF.setXYZ(k,start+f,start+f+1,u-f);
+      if(l.iF.itemSize>3)l.iF.setW(k,0);
       l.m.count=k+1;
     }
     if(folk)for(const w of folk.who)for(const l of w.lod){

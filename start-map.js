@@ -4,7 +4,8 @@
 import {paintPin,ink} from './estate-map.js';
 import {mapPane} from './map-pane.js';
 import {placeGroups,findPlaces,readStart,writeStart,readResident,writeResident} from './start-places.js';
-import {placeholder,residentCards} from './portraits.js';
+import {residentCards} from './portraits.js';
+import {residents as everyone} from './residents.js';
 
 const text={
   en:{brand:'Clifford Estates',sub:'Panyu, Guangzhou',where:'Where to?',find:'Find a street, school or garden',
@@ -32,7 +33,7 @@ const html=`<canvas class="qfMap" tabindex="0" role="application"></canvas>
 <p class="qfLoad" role="status"></p></section>
 <small class="qfCredit"><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></small>`;
 
-export function openStart({map,describe,resolve,onStart,onLanguage,residents=placeholder,language='en',
+export function openStart({map,describe,resolve,onStart,onLanguage,residents=everyone,language='en',
   box,calm=false,budget,store=localStorage,places=placeGroups()}){
   let lang=language==='zh'?'zh':'en',ready=false,going=false,done=false,level=0,touched=false;
   const root=document.createElement('section');

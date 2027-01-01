@@ -2,18 +2,26 @@ import {Source} from './lib/three.module.min.js';
 import {releasePaint} from './static-paint.js';
 import {loadImage} from './loading.js';
 
-// The rider on foot is also one of the crowd. Textures with one Source and
-// the same settings share a decoded picture and its upload.
+// The person being played can also be one of the crowd. Textures with one
+// Source and the same settings share a decoded picture and its upload.
 export const walkerModel='male_adult_06';
-const walker=new Map();
+const people=new Map();
 export async function loadPicture(path){
-  if(!path.includes(walkerModel))return new Source(await loadImage(path));
-  if(!walker.has(path)){
-    const source=loadImage(path).then(image=>new Source(image));
-    walker.set(path,source);
-    source.catch(()=>walker.delete(path));
+  if(!/male_/.test(path))return new Source(await loadImage(path));
+  let entry=people.get(path);
+  if(!entry){
+    entry={users:0,source:loadImage(path).then(image=>new Source(image))};
+    people.set(path,entry);
+    const mine=entry;
+    entry.source.catch(()=>{if(people.get(path)===mine)people.delete(path)});
   }
-  return walker.get(path);
+  entry.users++;
+  return entry.source;
+}
+// Let go of a picture after the last figure using it is gone.
+export function dropPicture(path){
+  const entry=people.get(path);
+  if(entry&&--entry.users<=0)people.delete(path);
 }
 
 // Opt in model artwork at its owner. Never assume that an arbitrary

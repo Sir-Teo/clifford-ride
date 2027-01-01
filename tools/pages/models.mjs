@@ -44,10 +44,10 @@ export async function packModel(head,source){
 
 // Compact mode has no crowd. Keep the player's detailed geometry and
 // both clips, including the last frame that interpolates back to frame 0.
-export function packWalker(index,base){
+export function packWalker(index,base,name='male_adult_06'){
   const {bones,clips,dur}=index;
-  const w=structuredClone(index.who.find(p=>p.name==='male_adult_06'));
-  assert.equal(w.part,0);
+  const w=structuredClone(index.who.find(p=>p.name===name));
+  w.part=0;
   const parts=[];
   let size=0;
   function take([start,count],width){

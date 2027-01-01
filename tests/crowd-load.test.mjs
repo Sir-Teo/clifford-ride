@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Scene} from '../lib/three.module.min.js';
 import {loadPeople} from '../assets.js';
-import {loadPicture} from '../texture-copies.js';
+import {loadPicture,dropPicture} from '../texture-copies.js';
 
+const pack=JSON.parse(readFileSync(new URL('../models/people-index.json',import.meta.url)));
 function simulate(t,missing){
   const previous=globalThis.Image;
   t.after(()=>{if(previous)globalThis.Image=previous;else delete globalThis.Image});
@@ -29,6 +30,9 @@ test('missing pedestrian textures leave both mesh levels of the other people usa
     assert.ok(m.material.map&&m.material.normalMap);
     assert.ok(m.geometry.attributes.sj);
   }
+  // Any resident can now be played, so every figure's pictures are shared
+  // and kept. Let go of them, or the next test finds none missing.
+  for(const {name} of pack.who)for(const end of ['.webp','_n.jpg'])dropPicture('./models/'+name+end);
 });
 
 test('incomplete adult groups keep the built-in crowd without adding partial batches',async t=>{

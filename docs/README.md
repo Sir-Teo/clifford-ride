@@ -6,7 +6,7 @@
 
 | I want to… | Start here |
 | --- | --- |
-| Walk, drive or adjust graphics | [Player guide](player-guide.md) and [entering cars](car-entry.md) |
+| Walk, drive or adjust graphics | [Player guide](player-guide.md), [entering cars](car-entry.md) and [who you can play as](people.md) |
 | Find a classroom or revisit the anniversary | [Clifford School](school-guide.md) |
 | Visit the lake, main gate or residential streets | [Estate walks and drives](estate-guide.md) |
 | Compare routes or revisit a viewpoint | [Route planner](route-planner.md) and [street review](street-review.md) |

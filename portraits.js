@@ -2,14 +2,6 @@
 // person. They stand in for a photograph and never depict anyone real.
 // A resident may carry `portrait` (an image URL) to use instead.
 // The first six of residents.js, for a build without that file.
-export const placeholder=[
-  {id:'student',zh:'书包同学',en:'Satchel',role:{zh:'周末回家的大学生',en:'College student home for the weekend'}},
-  {id:'mum',zh:'接娃妈妈',en:'School-run Mum',role:{zh:'下午四点半在校门口等',en:'At the school gate by half past four'}},
-  {id:'kid',zh:'放学仔',en:'Home-time Kid',role:{zh:'五年级，书包留在家里',en:'Year five, school bag left at home'}},
-  {id:'teacher',zh:'英语老师',en:'English Teacher',role:{zh:'带早读，走路上班',en:'Takes morning reading, walks to work'}},
-  {id:'courier',zh:'快递小哥',en:'Courier',role:{zh:'一天跑二十栋楼',en:'Twenty buildings a day'}},
-  {id:'jogger',zh:'湖边跑友',en:'Lake Jogger',role:{zh:'每天绕湖两圈',en:'Twice round the lake every day'}}
-];
 // Hair and clothes follow the figure each resident is played with.
 const looks={
   student:{hair:'curly',top:'#b3262b',trim:'#8e1c21',strap:true},mum:{hair:'tail',top:'#c3c9c0',trim:'#a9c6e6'},
