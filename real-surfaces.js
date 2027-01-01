@@ -21,6 +21,11 @@ const styles={
   terrain:['leafy_grass',{look:[1,.45,.62],cells:1.7,tiling:1,relief:.045,detail:true,mask:'lawn',uv:'vTurf.xy*.5',bump:.8}]
 };
 styles.bark=['japanese_camphor_bark',{look:[150,.68,1.08],tiling:0,relief:.015}];
+// Painted façades keep their sheets. The plaster scan adds its grain and
+// hollows by position on the wall, everywhere but on the glass.
+const wall=['white_plaster_02',{look:[1,.5,.55],cells:1.1,tiling:2,relief:.003,bump:.7,detail:true,
+  uv:'(abs(vNo.y)>.7?vP.xz:abs(vNo.x)>abs(vNo.z)?vP.zy:vP.xy)',
+  mask:'(1.-smoothstep(.08,.35,texture2D(metalnessMap,vMapUv).r))*(1.-smoothstep(45.,80.,length(vViewPosition)))'}];
 const same={kerb:'plain'};
 
 export async function loadRealSurfaces(renderer,{compact=false,base='./tex/scan/'}={}){
@@ -42,6 +47,7 @@ export async function loadRealSurfaces(renderer,{compact=false,base='./tex/scan/
         const by=new Map(),maps=new Map(),done=new Set();
         for(const k in styles)if(mats[k]){by.set(mats[k],styles[k]);if(mats[k].map&&k!=='terrain')maps.set(mats[k].map,styles[k])}
         for(const k in same)if(mats[k])by.set(mats[k],styles[same[k]]);
+        for(const m of Object.values(mats))if(m?.metalnessMap&&!by.has(m))by.set(m,wall);   // only façades mark their glass
         scene.traverse(o=>{
           if(!o.isMesh)return;
           for(const m of [o.material].flat()){

@@ -209,7 +209,7 @@ export function scanned(material,cache,name,{look,cells=2.3,tiling=1,joints=null
   material.onBeforeCompile=(s,r)=>{
     prepare.call(material,s,r);
     // A clone may call the patched hook of the material it came from.
-    if(s.fragmentShader.includes('#define SCAN_LAYER'))return;
+    if(s.fragmentShader.includes('#define SCAN_LAYER')||uv.includes('vP')&&!s.fragmentShader.includes('varying vec3 vP;'))return;
     Object.assign(s.uniforms,scan);
     // Without the guessed normal map its coordinates are gone as well.
     if(!detail)s.vertexShader=s.vertexShader.replace(/^\s*vNormalMapUv\s*\+?=.*;\s*$/gm,'');
