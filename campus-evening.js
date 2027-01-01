@@ -7,6 +7,8 @@ import {schoolLenses} from './school-lenses.js';
 import {X,Z,piers,mast,entryPalms,schoolGatehouses,galleryPair} from './academy-entrance-plan.js';
 import {walkX,firstBay,pitch,bays,lampY} from './academy-arcade.js';
 import {entranceX,entranceZ} from './international-axis.js';
+import {beds} from './dorm-plan.js';
+import {porchLevel,gymDoorZ} from './school-apron.js';
 
 const TAU=Math.PI*2,down=[0,-1,0],warm=[1,.79,.5],soft=[1,.7,.38],cool=[.86,.95,1];
 // Each entry may have a pool on the light map (reach, level), a visible
@@ -23,7 +25,7 @@ export function eveningFittings(ground,trees=[],canopies=[]){
   for(const s of [-1,1])for(const u of s<0?[0,...piers]:piers)
     disc(251.5-(u<16?1.811:1.874),gate+(u<16?5.08:5.05)-.119,gz+s*u,.05);
   for(const u of [-6.11,-2.14,2.14,6.11])
-    disc(251.5,gate+4.431,gz+u,.125,{reach:6.2,level:.5});
+    disc(251.5,gate+4.431,gz+u,.125,{reach:5.4,level:.24});
   for(const z of [schoolGatehouses.north,schoolGatehouses.south]){
     const {x,width}=schoolGatehouses,y=ground(x,z)+3.226;
     for(const s of [-1,1])disc(x+s*(width/2+.4),y,z,.09,{reach:4.6,level:.44});
@@ -78,6 +80,18 @@ export function eveningFittings(ground,trees=[],canopies=[]){
   // Bulkhead lamps between the classroom piers, above the bus walk.
   for(const z of [-268,-254,-241,-226,-212])
     disc(278.95,ground(277,z)+3.35,z,.13,{reach:20,level:.5,free:true},[-1,0,0]);
+  // The two square panels already modelled in the 体艺综合楼 porch.
+  for(const s of [-1,1])strip(263.986,porchLevel(ground)+2.712,gymDoorZ+s*5.26,.15,down,{reach:8.6,level:.62},warm,.39);
+  // The lit hall spills through the open doors onto the steps between them.
+  strip(262.6,porchLevel(ground)+2.4,gymDoorZ,.01,down,{reach:7,level:.45,free:true,hide:true});
+  // Spots at the saplings on the pink path and the two trees of the oval.
+  for(const x of [267.58,270.78,275.64])spot(x-.42,-12.5,{reach:4.6,level:.5,lift:1.9});
+  for(const {tree:[x,z],s} of beds)spot(x-.9,z-s*.7,{reach:7.2,level:.44,lift:6});
+  // Ceiling lamps under the first gallery of the kindergarten, flush with
+  // the slab. The north and east walks join at the corner of the yard.
+  const play=ground(353,-40)+.081+3.394;
+  for(const [x,z] of [[346.57,-54.4],[353.7,-54.4],[360.3,-54.4],[363.8,-47.4],[363.8,-39.7],[355,-32.6],[348,-32.6]])
+    disc(x,play,z,.13,{reach:8.4,level:.5});
   return list;
 }
 

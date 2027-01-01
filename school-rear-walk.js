@@ -28,7 +28,9 @@ function floors(W){
     const h=type==='hall'?.081:.057;
     const paint=type==='clay'?'#c36f5e':'#e3c18d';
     const point=(x,z)=>[x,W.ground(x,z)+h,z];
-    const uv=(x,z)=>[(x-261.12)/1.92,(z+15.52)/1.92];
+    // Sixteen tiles to the sheet and fourteen across the walk, counted
+    // from its edge, so the pink rows end on a joint.
+    const pitch=1.92*16/14,uv=(x,z)=>[(x-a)/pitch,(z-b)/pitch];
     const panel=(x,z,X,Z,col)=>Q.quad(point(x,z),point(x,Z),point(X,Z),point(X,z),up,
       [uv(x,z),uv(x,Z),uv(X,Z),uv(X,z)],col);
     if(long){

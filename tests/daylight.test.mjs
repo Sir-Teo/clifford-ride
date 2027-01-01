@@ -35,3 +35,18 @@ test('switching from the balcony to the bike resets shadow depth even with the s
     assert.ok(Math.abs(back.z-1)<1e-6);
   }
 });
+
+test('the compact shadow map clears level ground at any sun height',()=>{
+  const {shadow}=new DirectionalLight();
+  shadow.mapSize.setScalar(1024);
+  fitSunShadow(shadow,68,420);
+  const texel=136/1024;
+  // A soft edge reaches almost two texels. Over that distance the depth of
+  // level ground changes by this much as seen from the sun.
+  for(const degrees of [10,30,43,48]){
+    const e=degrees*Math.PI/180;
+    const clear=shadow.normalBias/Math.sin(e)-shadow.bias*419;
+    assert.ok(clear>1.5*texel/Math.tan(e)-.01,degrees+': '+clear);
+  }
+  assert.ok(shadow.normalBias<.2);
+});

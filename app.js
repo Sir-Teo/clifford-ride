@@ -177,6 +177,7 @@ import {yuzhengLook,yuzhengViews} from './yuzheng-ride.js';
 import {acrossKangyiEntry,kangyiLook,kangyiViews} from './kangyi-ride.js';
 import {morningSun} from './morning-light.js';
 import {fitSunShadow} from './daylight.js';
+import {setSkylight} from './compact-skylight.js';
 import {qingluCanopy} from './qinglu-canopy.js';
 import {kangyiStreets,kangyiStreetLift,kangyiParkingCut} from './kangyi-streets.js';
 import {atKangyiDoor} from './kangyi-compact.js';
@@ -780,6 +781,7 @@ function atmosphere(){
   PO.out.glow.value.set(t.sun).multiplyScalar((time===2?.05:t.ha)*(1-.94*r));
   S.environmentIntensity=t.env*(1+.22*r)*(gardenDay?1-.53*(1-r):1);
   if(gardenDay&&gardenHash==='#portico')S.environmentIntensity*=1-.28*(1-r);
+  setSkylight(time,r,S.environmentIntensity);
   const cloud=daylightCloud()*(1-r);
   if(cloud){
     sun.color.lerp(col.set('#f4f6ff'),cloud);
@@ -913,14 +915,16 @@ function environment(){
   // when a destination actually changes the light, weather or sky texture.
   const key=[time,sdir.x,sdir.y,sdir.z,weather.enabled,stopHash,gardenHash,SU.ph.value?.id,SU.pk.value,SU.cov.value,daylightCloud()].join('/');
   if(key===envKey)return;
-  const r=SU.rain.value;
+  const r=SU.rain.value,star=SU.star.value;
   SU.rain.value=Number(weather.enabled);
+  // A star fills a whole texel of the probe and lands on glass as a blot.
+  SU.star.value=0;
   env?.dispose();
   env=PM.fromScene(envS,0,.1,100);
   sealEnvironment(R,PM,env);
   S.environment=env.texture;
   envKey=key;
-  SU.rain.value=r;
+  SU.rain.value=r;SU.star.value=star;
 }
 function setRain(on){
   if(weather.enabled===!!on)return;
@@ -4146,7 +4150,7 @@ function tick(dt,elapsed=dt){
   windfall?.(c.x,c.z,wind.value,rain,campus);
   // Pale paving, rather than lawn, lights the soffits around the school.
   // The sky probe already carries the green of lawns, so lean to violet.
-  // Less of it at night, and in compact, where plain walls skip the probe.
+  // Less of it at night, and in compact, where room walls skip the probe.
   hemi.groundColor.set(0x6f7350).lerp(col.set(compact||time===2?0x90878c:0x968ba2),Math.min(1,campus*1.25));
   eveningCampus?.(c.x,c.z,time,campus,rain);
   PO.out.campusDay.value=campus*(1-rain)*(time===0?1:time===1?.35:0);

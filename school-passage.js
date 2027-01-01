@@ -17,6 +17,8 @@ export const sill=2.656,fairZ=-110.26;
 const cream='#f0ebde',tile='#96c6bd',bronze='#a46a41',sea='#22736e',ivory='#fffdf3';
 export function makePassage({box,panel,plane,art,compact,mats}){
   mats.hallPanes=mats.glow.clone();
+  // Obscured glass: after dark it glows with the library and music room.
+  mats.hallPanes.userData.cloth=true;
   const b=(...a)=>box('plain',...a);
   const side=2.34,L=20.1,half=L/2;
   art('reading',compact?768:1536,compact?512:1024,(g,w,h)=>{

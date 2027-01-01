@@ -16,3 +16,9 @@ The lighter scene now uses the same plans as the detailed ride for the sites bel
 The station, school, park and garden references are of different dates. [Kornville's photographed street](https://img7.jiwu.com/xiaoqupic/20/0183/183526_m.jpg) informed the iron gates, globe lamps and hedge placement. The compact version models the split hipped roofs and terraced rooms of 222 Kornville homes and paired balconies and entrances at four 康怡三街 buildings. It also uses reduced sign and court textures, simplified cylinders and solid tints for some brick and glazing. Gate ornament and individual garden planting are estimates.
 
 Run `node --test tests/compact-grounds.test.mjs` to check that the assemblies match the exported footprints and submit finite vertices. [Street review](street-review.md) covers approaches and viewing directions.
+
+## Skylight on plain walls
+
+Plain walls and roofs in compact mode use a cheaper material that does not read the sky probe. In shade they turned slate blue, mauve or navy beside neighbours that do. [Six colours](../compact-skylight.js) now stand in for the probe, one for each way a face can point, blended by the surface normal. They were measured from the probe in the morning, at sunset and at night, dry and in rain. The colour from below is an estimate for pale paving. There is no texture and no extra pass.
+
+The compact sun shadow covers 136 m with 1,024 texels. Level ground used to shade itself in long streaks from the camera. The offset along the surface now follows the texel on the small maps, and the sharper map in full mode is unchanged.
