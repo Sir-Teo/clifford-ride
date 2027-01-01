@@ -28,6 +28,6 @@ Each table uses a single pale top face above the dark rim. The tubular legs end 
 
 The wide view shows three long air grilles and a black speaker high on the grey wall behind the shelves. Both photographs show a tall hanging above the stacks with a row of students in white shirts below two lines of lettering. The game adds the grilles, the speaker and one hanging. Its picture is a stand-in, with short strokes for the lettering, which is too small to read. Two invented display boards behind the shelves are gone, and the shelves are now the grey steel in the photographs.
 
-The photographs put the motto wall on the right when facing the stacks. In the game it is on the left, because the door from the passage is on that side.
+The photographs put the motto wall on the right when facing the stacks. In the game it is on the left, because the door from the passage is on that side. Mirroring the room would move its north and south walls 1.02 m along the passage and push it 0.6 m across the garden doorway. Moving the door instead would displace the passage displays and both entrances, whose positions are also estimates. The room stays as built.
 
 The children's drawings on the remaining boards are original. The room now has 34,354 triangles in the same ten meshes.

@@ -13,14 +13,13 @@ const limit=x=>Math.min(1,Math.max(0,x));
 // Two tent filters at different scales. The depth of clear air above each
 // surface is sampled separately for overhangs and the undersides of desks.
 function filter(a,b,nx,ny,k){
-  const slab=nx*ny;
-  function axis(src,out,stride){
-    for(let i=stride;i<src.length-stride;i++)
-      out[i]=.5*src[i]+.25*(src[i-stride]+src[i+stride]);
+  const n=a.length;
+  function axis(src,out,s){
+    for(let i=s;i<n-s;i++)out[i]=.5*src[i]+.25*(src[i-s]+src[i+s]);
   }
   axis(a,b,k);
   axis(b,a,k*nx);
-  axis(a,b,k*slab);
+  axis(a,b,k*nx*ny);
 }
 
 // Transfer daylight one slice at a time. Each slice receives a bilinear
@@ -119,20 +118,24 @@ function volume(meshes,compact,boxes,lamps,windows){
   if(dx||dz)transmit(ray,solid,nx,ny,nz,size,dx,dz);
   filter(solid,soft,nx,ny,1);
   for(let i=0;i<len;i++){
-    data[4*i]=Math.round(255*soft[i]);
-    data[4*i+2]=Math.round(255*ray[i]);
-    data[4*i+3]=Math.round(255*limit(ambient[i]));
+    const k=4*i,glow=ambient[i];
+    data[k]=255*soft[i]+.5;
+    data[k+2]=255*ray[i]+.5;
+    data[k+3]=glow>=1?255:255*glow+.5;
   }
   // Fade down through open air. Overhead surfaces have a much softer
   // influence on the floor than a nearby book on a desk.
   const fade=Math.exp(-size*2.26);
   for(let k=0;k<nz;k++)for(let j=ny-2;j>=0;j--){
     const row=nx*(j+k*ny);
-    for(let i=row;i<row+nx;i++)soft[i]=Math.max(soft[i],fade*soft[i+nx]);
+    for(let i=row;i<row+nx;i++){
+      const above=fade*soft[i+nx];
+      if(above>soft[i])soft[i]=above;
+    }
   }
   filter(soft,solid,nx,ny,2);
   filter(solid,soft,nx,ny,1);
-  for(let i=0;i<len;i++)data[4*i+1]=Math.round(255*soft[i]);
+  for(let i=0;i<len;i++)data[4*i+1]=255*soft[i]+.5;
   const texture=new Data3DTexture(data,nx,ny,nz);
   texture.magFilter=texture.minFilter=LinearFilter;
   texture.needsUpdate=true;

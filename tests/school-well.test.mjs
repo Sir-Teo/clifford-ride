@@ -41,19 +41,13 @@ for(const compact of [true,false])test('International lightwell, lift round trip
       const hits=new Raycaster(eye,delta.clone().normalize(),0,delta.length()-.1).intersectObjects(meshes,false);
       assert.equal(hits.length,0,i?'Across to the gallery':'Down to the hedges');
     }
-    const lamps=scene.getObjectByName('International · 国际楼').children.filter(m=>m.isPointLight);
-    assert.equal(lamps.length,2);
+    scene.traverse(m=>assert.ok(!m.isPointLight));
     function lighting(){
       update(2,.7);
       // Classrooms across the court use the night shader.
       assert.equal(windows.material.userData.outlook.y,1);
       assert.equal(lifts.material.color.r,1);
-      for(const lamp of lamps){
-        assert.ok(lamp.visible&&lamp.layers.isEnabled(teachingLayer));
-        assert.ok(Math.abs(lamp.getWorldPosition(new Vector3()).y-b.y-2.76)<.001);
-      }
       update();
-      assert.ok(lamps.every(l=>!l.visible));
       assert.equal(windows.material.userData.outlook.y,0);
     }
     function to(x,z,stop){

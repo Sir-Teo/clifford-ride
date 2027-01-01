@@ -93,7 +93,7 @@ The [Administration and dorm rooms](../school-south.js) load as the walker appro
 
 A second, coarser texture of 20–30 KB holds the part of the soft light that comes from the windows. After dark it fades while the lamps stay on, so each room is lit by its own fittings. Polished floors reflect the tubes, clear panes reflect the lit room and drawn curtains stay pale. The photographs were taken by day, so the look after dark is inferred.
 
-The [small wall fittings](../school-room-fittings.js) are shared by the elementary rooms, dormitory and cafeteria. The row of sockets beside the classroom bookcase is photographed. The other sockets, the switches, their heights and the exit signs over the library, upper library and cafeteria doors are inferred. So are the cafeteria clock and notices, and the slippers beside four dormitory beds.
+The [small wall fittings](../school-details.js) are shared by the elementary rooms, dormitory and cafeteria. The row of sockets beside the classroom bookcase is photographed. The other sockets, the switches, their heights and the exit signs over the library, upper library and cafeteria doors are inferred. So are the cafeteria clock and notices, and the slippers beside four dormitory beds.
 
 The shaded materials share the texture and require no separate shadow pass. Tests cap its storage at 1.7 MB in compact mode and 3.4 MB at full quality, check that a partition blocks the light and verify disposal on exit.
 
