@@ -2313,6 +2313,11 @@ const readPeople=peopleSource(compact);
 const avatar=createWalker(W,()=>readyToDress,readPeople);
 S.add(avatar.root);
 for(const root of [avatar.root,sun,hemi])root.traverse(o=>{o.layers.enable(teachingLayer);o.layers.enable(secondaryLayer);o.layers.enable(recreationLayer);o.layers.enable(passageLayer);o.layers.enable(southLayer)});
+// Exposure under classroom lamps. It settles in the second or so after a
+// walker comes through the door, and returns to the street's on the way out.
+const ROOM_EXPOSURE=[1.6,1.6,1.3];
+const openAir=new Set(['atrium','garden','well']);
+let indoors=0;
 const currentRoom=()=>(player.z< -300?door?.wing.location(player):null)||door?.teaching(player.z,player.x).location(player);
 // The door action is local to the pedestrian. Keep aerial Drive as a
 // quick start and reject cars behind a fence or on a different floor.
@@ -4153,6 +4158,9 @@ function tick(dt,elapsed=dt){
     PO.out.sat.value*=1-.135*cloud;
     PO.out.ex.value*=1+(stopHash==='#lakeview'?-.07:.17)*cloud*(1-rain);
   }
+  const room=low?currentRoom():null;
+  indoors+=((room&&!openAir.has(room.id)?1:0)-indoors)*(1-Math.exp(-4*dt));
+  if(indoors>.001)PO.out.ex.value+=(ROOM_EXPOSURE[time]-PO.out.ex.value)*indoors;
   drops.update(dt,cam,c.y-al,impact.value*nearGround,TIMES[time].n);
   PO.out.showers.value=weather.wet.value>0&&nearGround>0;
   if(rain>0&&nearGround>0){
