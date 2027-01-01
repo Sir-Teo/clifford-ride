@@ -443,6 +443,7 @@ import {driver,drivingWater,schoolDrive} from './player-drive.js';
 import {dashboard} from './player-dashboard.js';
 import {directions} from './school-directions.js';
 import {createWalker} from './foot-avatar.js';
+import {boarding} from './boarding.js';
 import {peopleSource} from './model-pack.js';
 import {followCamera,stickAxes} from './third-person.js';
 import {mover,push,met,land as touchdown,bodyTop,clears} from './foot-move.js';
@@ -2315,6 +2316,13 @@ let readyToDress=false;
 const readPeople=peopleSource(compact);
 const avatar=createWalker(W,()=>readyToDress,readPeople);
 S.add(avatar.root);
+// The driver who hands over a car in traffic. Compact shows the plain figure.
+function neighbour(id){
+  const w=createWalker(W,()=>readyToDress&&!compact,readPeople,id,false);
+  w.root.traverse(o=>{for(const n of [teachingLayer,secondaryLayer,recreationLayer,passageLayer,southLayer])o.layers.enable(n)});
+  S.add(w.root);return w;
+}
+const boards=boarding({avatar,calm,spawn:neighbour,ground:(x,z)=>surf(x,z),clear:(x,z)=>!blocked(x,z)&&clearFoot(x,z,.32)});
 for(const root of [avatar.root,sun,hemi])root.traverse(o=>{o.layers.enable(teachingLayer);o.layers.enable(secondaryLayer);o.layers.enable(recreationLayer);o.layers.enable(passageLayer);o.layers.enable(southLayer)});
 // Exposure under classroom lamps. It settles in the second or so after a
 // walker comes through the door, and returns to the street's on the way out.
@@ -2568,7 +2576,7 @@ function walkCam(P,Q,dt){
   P.set(view.x,view.y,view.z);
   const rise=framing*clamp((10-Math.hypot(player.x-318.5,player.z+153.28))/6,0,1);
   Q.setFromEuler(rideAngles.set(view.pitch+.062*rise,-view.yaw,0,'YXZ'));
-  avatar.update(body.x,body.y,body.z,view.heading,walkDistance,dt,view.fade);
+  avatar.update(body.x,body.y,body.z,view.heading,walkDistance,dt,view.fade,legs);
   // Keep the sound on the animation's alternating foot plants while the
   // stride grows from a careful analogue step into a full sprint.
   stepPhase+=walkDistance/avatar.stepLength;
@@ -4269,7 +4277,10 @@ function tick(dt,elapsed=dt){
   }
   lawn?.update(dt,mode==='ride'&&!driving.active&&!lens.active?player:null,wind.value,calm,
     Math.abs(fx-292)<135&&Math.abs(fz+153)<126);
-  finds?.update(dt,player,mode==='ride'&&!underground,time);avatar.root.visible=!driving.active&&!lens.active&&(mode==='ride'||fly?.to==='ride');traffic(dt,fx,fz);
+  finds?.update(dt,player,mode==='ride'&&!underground,time);avatar.root.visible=(!driving.active||boards.active)&&!lens.active&&(mode==='ride'||fly?.to==='ride');
+  boards.update(dt,player);if(boards.active&&driving.active)avatar.update(0,0,0,0,0,dt);
+  boards.doors.seat(playerModel.root,driving.active&&!boards.active,driving.car);life.notice.car=driving.active;
+  traffic(dt,fx,fz);
   let fleet=veh;
   if(driving.actor){trafficList.length=0;trafficList.push(driving.actor);for(let i=0;i<veh.length;i++)trafficList.push(veh[i]);fleet=trafficList}
   streetLights.traffic(fleet,fx,fz,low?Math.max(TIMES[time].n,rain*.65):0,lampSizes,thingH,wallH,low);
@@ -4334,7 +4345,7 @@ performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.as
     },750);
   },30);
 };
-window.ride={driving,motion,controls,quality:compact?'compact':'full',weather,setRain,life,finds,SHOPS,player,bike:player,look,land,setTime,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:renderWorld,get interior(){return currentRoom()?.id},hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
+window.ride={avatar,boards,driving,motion,controls,quality:compact?'compact':'full',weather,setRain,life,finds,SHOPS,player,bike:player,look,land,setTime,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:renderWorld,get interior(){return currentRoom()?.id},hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({ride:mode==='ride',x:player.x,z:player.z,h:player.h,time,tunnel:!!player.tunnel}));
 if (hot?.ready) {
   hot.ready(d=>begin(d).catch(error=>window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:error}))));

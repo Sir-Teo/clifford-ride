@@ -4,6 +4,8 @@ import * as world from '../../world.js';
 import {snapshot} from './map.mjs';
 import {packMap} from './map-pack.mjs';
 import {packModel,packVehicles,packWalker} from './models.mjs';
+import {residents} from '../../residents.js';
+import {walkerModel} from '../../texture-copies.js';
 import {packSurvey} from './survey.mjs';
 import {packOutlines} from './outlines.mjs';
 
@@ -31,9 +33,11 @@ for(const [part,id] of ['people-base','people-extra'].entries()){
   const file=await packModel({...index,part},data);
   writeFileSync(join(folder,id+'.bin'),file);
   console.log(id,file.length,'bytes');
-  if(!part){
-    const walker=await packWalker(index,data);
-    writeFileSync(join(folder,'walker.bin'),walker);
-    console.log('walker',walker.length,'bytes');
+  // One small file each for the people you can play as in compact quality.
+  for(const name of new Set(residents.map(r=>r.model))){
+    if(index.who.find(p=>p.name===name).part!==part)continue;
+    const walker=await packWalker(index,data,name),as=name===walkerModel?'walker':'walker-'+name;
+    writeFileSync(join(folder,as+'.bin'),walker);
+    console.log(as,walker.length,'bytes');
   }
 }

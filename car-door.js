@@ -212,6 +212,10 @@ export function carDoors(){
   function seat(root,show,car,shirt){
     const cabin=root.count&&root.material.userData.cabin;
     if(!cabin)return false;
+    // Called every frame. Only a change needs measuring.
+    if(!show){cabin.sitter.value.w=0;cabin.who=null;return true}
+    if(cabin.who===car&&cabin.sitter.value.w)return true;
+    cabin.who=car;
     cabin.sitter.value.set((car.halfWidth??.95)*.4,seatHeight(roofOf(root)),frontDoor(car.k).z0+.18,show?1:0);
     if(shirt)cabin.shirt.value.set(shirt);
     return true;
