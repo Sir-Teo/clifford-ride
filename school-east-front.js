@@ -85,7 +85,7 @@ export function schoolEastFront(env,deck){
     box('metal',back+.1,base-.05,z,.02,2.22,.03,ink);
     box('metal',back+.12,base+.95,z+.1,.05,.16,.03,'#c9c9c2');
   }
-  for(let z=mouth.s+5.2;z<-412;z+=8.4){
+  for(let z=mouth.s+5.2;z<lane.s-2;z+=8.4){
     const y=Math.max(ground(back,z),ground(back,z+4))+1.35;
     rear(z,z+4.6,'#22282a',y,y+1.15,back+.045,'metal',[.8,.8,.5,.5]);
     for(let j=0;j<5;j++)box('metal',back+.08,y+.1+j*.21,z+2.3,.07,.045,4.5,'#5d6568');

@@ -33,9 +33,9 @@ test('福荫路 falls below the deck and returns to its old level either side',(
 
 test('the slab clears the lane, and every support reaches it from the ground',()=>{
   for(const [,a,b,c,d,n] of quads.slice(0,front))if(n[1]===-1&&a[0]>396)
-    for(const [x,y,z] of [a,b,c,d])if(z< -412)assert.ok(y-W.ground(x,z)>2.9,[x,y,z]);
+    for(const [x,y,z] of [a,b,c,d])if(z< -424.5)assert.ok(y-W.ground(x,z)>2.9,[x,y,z]);
   for(const z of pillars){
-    const p=boxes.find(b=>b[3]===z&&b[5]>3);
+    const p=boxes.find(b=>b[3]===z&&b[5]>(z>lane.s?1.4:3));
     assert.ok(p&&p[2]<W.ground(400.55,z)&&p[2]+p[5]>deck-1.1);
   }
   assert.ok(slabs[0].s===mouth.n&&slabs[1].n===mouth.s);
@@ -55,7 +55,7 @@ test('paving follows the walking height',()=>{
 
 test('the lane under the deck can be walked from the barriers to the gap in the wall',()=>{
   const clear=(x,z)=>walls.every(([a,b,c,d])=>seg(x,z,[a,b],[c,d])[0]>.34);
-  for(const path of [[[405.6,-578],[403.9,-570],[403.9,-528],[402.4,-522],[402.4,-409]],
+  for(const path of [[[405.6,-578],[403.9,-570],[403.9,-528],[402.4,-522],[402.4,-428]],
     [[402.4,-456.8],[408.1,-456.8]]])
     for(let i=1;i<path.length;i++){
       const [a,b]=path[i-1],[c,d]=path[i],n=Math.ceil(Math.hypot(c-a,d-b)/.1);

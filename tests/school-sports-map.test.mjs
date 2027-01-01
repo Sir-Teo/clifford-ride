@@ -56,7 +56,7 @@ test('minimap omits fine paint, close views reuse the same lane, key and pitch p
     for(let z=-388;z< -327;z+=.1)clear(336.96,z);
     for(let x=337;x<400;x+=.1)clear(x,-339.35);
     // Under the east edge of the deck, then out past the tiled wall.
-    for(let z=-576;z< -408;z+=.1)clear(402.4,z);
+    for(let z=-576;z< -427;z+=.1)clear(402.4,z);
     for(let x=402.4;x<407;x+=.1)clear(x,-456.8);
     assert.ok(covers(posts,401.81,-336.94)&&covers(posts,405,-345));
     for(const x of [344.98,379])assert.ok(covers(posts,x,-338.456));

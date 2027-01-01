@@ -18,8 +18,9 @@ export function fuyinDrop(x,z){
   // The mall front returns to its level sooner than the houses.
   if(z< -610&&x>412)return d*clamp((530-x)/118);
   if(x>424)return d*(1-ease((x-424)/164));
-  // The south courts and the ramp keep their level behind the bank.
-  if(z>-406)return x>=404?d:0;
+  // The south courts and the walk below the deck keep their level. A
+  // bank closes the last few metres under the slab.
+  if(z>-418)return x>=404?d:0;
   // Saved views above the field measure from the ground beneath it.
   if(z>-578)return d*clamp((x-374)/12);
   // 鸿福路 stays level as far as the footbridge in the 2022 drive.

@@ -29,6 +29,7 @@ Baidu records a camera height with every panorama. On 福荫路 it falls from 26
 | Hedge blocks, dark low shrubs, grey-white piers with flat caps and round bosses | Filmed 2017 |
 | Deep eave, flared piers, condensers, garden door on the teaching block | Filmed 2017, counts fitted |
 | Spacing of supports, louvres, doors, pipes, hanging lights, stains | Inferred |
+| Bank closing the south end under the slab | Inferred |
 | Steps behind the locked gate, gap at the south end of the tiled wall | Inferred |
 
 In 2017 a level garden path led from the locked gate to the school. The asphalt yard had replaced it by 2021. The gate is kept as a remnant and stays shut. The turnstiles and closed road end at 鸿福路 are left out because the game's road continues through the junction.

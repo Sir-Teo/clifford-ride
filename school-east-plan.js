@@ -12,7 +12,7 @@ export const pillarX=400.55,pillarW=.86;
 export const wall={n:-577.2,s:-458.1};
 export const railings={x:405,n:-455.5,s:-388};
 export const backGate={n:-392.6,s:-390};
-export const lane={l:396.55,r:406.1,n:-549.5,s:-407.6,path:403.4};
+export const lane={l:396.55,r:406.1,n:-549.5,s:-426.8,path:403.4};
 // Way out to the pavement where the tiled wall stops short of the railings.
 export const gap={n:-457.85,s:-455.75,r:407.1};
 export const laneTrees=[[404.9,-523.6],[405.1,-508.2],[404.8,-489.1],[405.2,-476.3],[404.9,-452.4],
