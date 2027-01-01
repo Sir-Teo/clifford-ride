@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {MeshStandardMaterial} from '../lib/three.module.min.js';
+import {MeshStandardMaterial,Vector3} from '../lib/three.module.min.js';
 import * as W from '../world.js';
 import data from '../data/world.json' with {type:'json'};
 import {roadIndex,seg} from '../navigation.js';
 import {egretHome} from '../finds.js';
 import {onLakePlaza} from '../lake-plaza.js';
 import {rideStart} from '../ride-starts.js';
-import {bankLimits,lakeFloor,lakePaving,lakePlants,lakeRoute,lakeWalk,westApproach} from '../lake-walk.js';
+import {bankLimits,lakeFloor,lakePaving,lakePlants,lakeRoute,lakeWalk,westApproach,westLookout} from '../lake-walk.js';
 
 W.setData(data);
 W.prepRoads();
@@ -15,6 +15,38 @@ const [height,ring]=data.water.find(w=>w[3]==='祈福湖');
 const level=height/100,o=W.pts(ring),bank=bankLimits({o},W.roads[718]);
 const {nearRoad}=roadIndex(W.roads);
 const floor=(x,z)=>lakeFloor(x,z,W.ground,level);
+
+test('west dome has a continuous tiled skin, sixteen raised ribs and supported seats',()=>{
+  const tile=new W.Buf(),plain=new W.Buf(),boards=[],feet=[];
+  westLookout({V:(...v)=>new Vector3(...v),buf:m=>({tile,plain})[m],
+    cyl:(m,x,y,z,r)=>{if(r===.31)feet.push([x,z])},
+    solid(){},beam:(m,a,b,w,h)=>boards.push({a,b,w,h})},level);
+  for(const B of [tile,plain]){
+    const p=i=>new Vector3().fromArray(B.P,3*i);
+    for(let i=0;i<B.ni;i+=3){
+      const [a,b,c]=B.I.subarray(i,i+3);
+      const normal=p(b).sub(p(a)).cross(p(c).sub(p(a)));
+      assert.ok(normal.dot(new Vector3().fromArray(B.N,4*a))>0);
+    }
+  }
+  assert.equal(tile.ni/3,960);
+  assert.equal(plain.ni/3,16*40);
+  for(let j=0;j<=10;j++){
+    const i=j*49,k=i+48;
+    assert.deepEqual(tile.P.subarray(3*i,3*i+3),tile.P.subarray(3*k,3*k+3));
+    assert.equal(tile.U[2*k]-tile.U[2*i],6);
+  }
+  const bearers=boards.filter(q=>q.h>.1),slats=boards.filter(q=>q.h<.1);
+  assert.equal(bearers.length,4);
+  assert.equal(slats.length,10);
+  for(const {a,b,h} of bearers){
+    assert.ok(feet.some(([x,z])=>Math.hypot(a.x-x,(a.z+b.z)/2-z)<.31));
+    for(const slat of slats.filter(q=>Math.sign(q.a.z-768)===Math.sign(a.z-768))){
+      assert.ok([slat.a,slat.b].some(p=>p.x===a.x&&p.z>a.z&&p.z<b.z));
+      assert.ok(Math.abs(a.y+h/2-slat.a.y+slat.h/2)<.001);
+    }
+  }
+});
 
 test('west walk connects the kerb at 环湖西路 with two surveyed footpaths',()=>{
   const a=lakeRoute[0],b=lakeRoute.at(-1);

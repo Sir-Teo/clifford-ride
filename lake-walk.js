@@ -357,7 +357,7 @@ export function lakeWalk(W,level,bounds){
 
 // The round west shelter, previously full-only. The column circle, roof
 // span and location are retained. Rib profile and mouldings are estimates.
-export function westLookout({cyl,solid,beam,V},level){
+export function westLookout({cyl,solid,beam,V,buf},level){
   const x=283,z=768,y=level+.628,ivory='#f0e9dc',honey='#d7c0a3';
   const ring=(angle,r,h)=>V(x+r*Math.cos(angle),y+h,z+r*Math.sin(angle));
   for(let i=0;i<8;i++){
@@ -366,25 +366,44 @@ export function westLookout({cyl,solid,beam,V},level){
     cyl('white',p.x,y+.25,p.z,.214,2.94,ivory,12,.168);
     cyl('plain',p.x,y+3.08,p.z,.19,.18,honey,12,.34);
     solid(p.x,p.z,.49,.49);
-    // Curved bench on the two side bays, with a gap for lake views.
+    // Rest the five slats on short bearers over the stone feet.
     if(i===1||i===5){
       const a=ring(angle,3.3,.42),b=ring(angle+Math.PI/4,3.3,.42);
-      for(let j=-2;j<=2;j++){
-        const u=ring(angle,3.3+.108*j,.44),v=ring(angle+Math.PI/4,3.3+.108*j,.44);
-        beam('plain',u,v,.087,.065,j%2?'#794c31':'#99684d');
-      }
+      const plank=(p,d,h)=>V(p.x-Math.sign(p.x-x)*.186,y+h,p.z+d);
+      for(const p of [a,b])
+        beam('plain',plank(p,-.246,.329),plank(p,.246,.329),.095,.158,'#64412e');
+      for(let j=-2;j<=2;j++)
+        beam('plain',plank(a,.103*j,.44),plank(b,.103*j,.44),.087,.065,j%2?'#794c31':'#99684d');
       solid((a.x+b.x)/2,(a.z+b.z)/2,a.distanceTo(b),.5);
     }
   }
   cyl('plain',x,y+3.24,z,3.8,.18,honey,48,4.02);
   cyl('white',x,y+3.42,z,4.04,.22,ivory,48);
   cyl('plain',x,y+3.64,z,3.94,.09,'#794738',48);
-  const dome=(a,t)=>ring(a,3.82*Math.cos(t),3.73+2.09*Math.sin(t));
-  for(let j=0;j<10;j++){
-    const a=j*Math.PI/20,b=(j+1)*Math.PI/20;
-    cyl('tile',x,dome(0,a).y,z,3.8*Math.cos(a),dome(0,b).y-dome(0,a).y,
-      '#e3ad92',48,3.8*Math.cos(b));
-    for(let k=0;k<16;k++)beam('plain',dome(k*Math.PI/8,a),dome(k*Math.PI/8,b),.067,.07,'#a97663');
+  // Continuous tile courses and folded ribs, ending inside the finial.
+  // Only the tile wrap needs a duplicate seam at the back.
+  const roof=buf('tile',x,z),rib=buf('plain',x,z);
+  const red=new T.Color('#e3ad92'),clay=new T.Color('#a97663');
+  function join(B,stride){
+    const k=B.nv-1;
+    B.tri(k-stride-1,k-1,k,k-stride-1,k,k-stride);
+  }
+  for(let j=0;j<=10;j++){
+    const t=j*Math.acos(.14/3.8)/10,r=3.8*Math.cos(t),h=y+3.73+2.09*Math.sin(t);
+    const slope=Math.atan2(3.8*Math.sin(t),2.09*Math.cos(t)),n=Math.cos(slope),m=Math.sin(slope);
+    for(let i=0;i<=48;i++){
+      const a=i*Math.PI/24,c=Math.cos(a),s=Math.sin(a);
+      roof.v(x+r*c,h,z+r*s,n*c,m,n*s,i/8,j*.32,red.r,red.g,red.b);
+      if(i&&j)join(roof,49);
+      if(i===48||i%3)continue;
+      for(const d of [-1,0,1]){
+        const lift=d?-.009:.052,R=r+n*lift,w=d*Math.min(.046,r*.13);
+        const f=d?.8:1,g=.6*d;
+        rib.v(x+R*c-w*s,h+m*lift,z+R*s+w*c,f*n*c-g*s,f*m,f*n*s+g*c,
+          d*.02,j*.16,clay.r,clay.g,clay.b);
+        if(j&&d!==-1)join(rib,48);
+      }
+    }
   }
   cyl('plain',x,y+5.78,z,.23,.21,honey,16,.12);
 }
