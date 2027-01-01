@@ -4133,7 +4133,7 @@ function tick(dt,elapsed=dt){
     PO.out.ex.value*=1+campus*(time===0?-.05:time===2?.29:0);
   }
   PO.out.dayAir.value=nearGround*(1-rain)*(time===0?1:time===1?.54:0);
-  PO.out.duskAir.value=time===1?1.9*nearGround*(1-rain):0;
+  PO.out.duskAir.value=time===1?1.55*nearGround*(1-rain):0;
   halos.damp(rain);
   const cloud=daylightCloud();
   if(cloud){

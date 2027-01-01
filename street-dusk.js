@@ -71,8 +71,11 @@ export const leafGlow=`
     float through=max(0.,dot(-geometryViewDir,directionalLights[0].direction));
     float open=directLight.color.r/max(.001,source.r);
     float lobe=.10+.34*through*through+.98*pow(through,7.);
-    reflectedLight.directDiffuse+=lowSun*source*pow(diffuseColor.rgb,vec3(.84))*
-      vec3(1.16,.87,.25)*lobe*(.13+.87*open);
+    // Petals and red foliage are thicker and stay close to their own colour.
+    float green=smoothstep(.45,.95,diffuseColor.g/max(.004,diffuseColor.r));
+    vec3 glow=source*pow(diffuseColor.rgb,vec3(.84))*vec3(1.16,.87,.25)*
+      lobe*(.13+.87*open)*(.15+.85*green);
+    reflectedLight.directDiffuse+=lowSun*glow/(1.+.45*glow.r);
   }
   #endif`;
 
