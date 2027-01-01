@@ -77,11 +77,41 @@ export function sailGate(site,floor){
   // The visible wheel sits at the hedge end in the head-on view.
   for(const [i,z] of [862.439,863.237].entries()){
     const x=388.19,y=floor(x,z),blue=i?'#345b92':'#214a88';
-    box('plain',x,y+.036,z,.544,.811,.565,blue);
-    box('metal',x,y+.823,z,.614,.077,.669,blue);
-    box('plain',x,y+.898,z,.521,.021,.496,blue);
-    box('metal',x-.338,y+.846,z,.036,.03,.376,'#223053');
-    for(const s of [-1,1])box('metal',x+.229,y-.021,z+s*.217,.15,.154,.071,'#2d3135');
+    const b=site.buf('plain',x,z),paint=lin(blue),lip=lin('#152f56'),tyre=lin('#2d3135');
+    const ring=(w,d,h)=>[[-w,d],[w,d],[w,-d],[-w,-d]].map(([u,v])=>[x+u,y+h,z+v]);
+    const foot=ring(.23,.214,.021),body=ring(.27,.281,.821);
+    const rim=ring(.314,.331,.874),lid=ring(.241,.246,.925);
+    // A flared pull lip beneath the bevel replaces the separate grip.
+    function sides(a,c,tint){
+      for(let j=0;j<4;j++){
+        const k=(j+1)%4,[u,v]=[[0,1],[1,0],[0,-1],[-1,0]][j];
+        const d=(a[j][0]-c[j][0])*u+(a[j][2]-c[j][2])*v;
+        const h=c[j][1]-a[j][1],l=Math.hypot(h,d);
+        b.quad(a[j],a[k],c[k],c[j],[u*h/l,d/l,v*h/l],uv,tint);
+      }
+    }
+    sides(foot,body,paint);
+    sides(body,rim,lip);
+    sides(rim,lid,paint);
+    b.quad(...lid,[0,1,0],uv,paint);
+    b.quad(...foot.reverse(),[0,-1,0],uv,lip);
+    for(const s of [-1,1]){
+      const X=x+.227,Z=z+s*.246,Y=floor(X,Z)+.071;
+      const k=b.nv;
+      for(let j=0;j<6;j++){
+        const a=j*Math.PI/3,u=Math.cos(a),v=Math.sin(a);
+        for(const side of [-1,1]){
+          const p=[X+.082*u,Y+.082*v,Z+side*.035];
+          b.v(...p,u,v,0,0,0,...tyre);
+          b.v(...p,0,0,side,0,0,...tyre);
+        }
+      }
+      for(let j=0;j<6;j++){
+        const a=k+j*4,c=k+(j+1)%6*4;
+        b.tri(a,c,c+2,a,c+2,a+2);
+        if(j>0&&j<5)b.tri(k+1,c+1,a+1,k+3,a+3,c+3);
+      }
+    }
     solid(x,z,.567,.599);
   }
 

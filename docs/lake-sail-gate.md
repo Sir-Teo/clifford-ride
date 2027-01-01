@@ -43,3 +43,9 @@ A single face uses the existing kerb shader for the slots. The gate now uses 1,1
 The bearings are about 6° and −43° relative to the centre of the panorama, from tile positions 8.26 and 6.08. They intersect near (377, 869) before the local street correction described above. The [panel](../lake-sails.js) sits at (377, 862.52). Its dimensions of 53 × 41 cm and height are estimates. The small print is schematic. The images do not establish a current route or stop name.
 
 The [walk test](../tests/lake-sail-notice.cjs) follows the sidewalk west, returns to the opening and walks through to the deck. Both desktop Chromium and compact WebKit covered 77.48 m without drifting, with a maximum step of 4.43 cm and no WebGL errors. In the linked view the notice adds 74 triangles with no extra draw calls. The compact view faces 10° at −4° pitch.
+
+## Bin profiles beside the eastern pier
+
+[Face the bins from the kerb](../index.html#survey/387.42/865.13/20/-23/52/1.59). The [centre photograph](https://mapsv0.bdimg.com/?qt=pdata&pos=4_8&z=5&sid=09004800121705021557401509B&from=PC) shows the lid rising above a projecting rim and the wheel beside the drain. The [east angle](https://mapsv0.bdimg.com/?qt=pdata&pos=4_6&z=5&sid=09004800121705021557426629B&from=PC) separates the two tapered bodies. The model estimates the flare, bevel and 8.2 cm wheel radius. It repeats the visible wheel on the hidden side of each bin.
+
+The [geometry test](../tests/lake-sail-gate.test.mjs) checks the lid widths, wheel contact and winding. The two bins use 208 vertices and 136 triangles, down from 288 and 144. The gate now totals 1,142 triangles. Its minified module grew by 308 bytes under gzip -9, with no new assets. Both Chromium and mobile WebKit walked east from the sailwalk start to (388.7, 864.28), returned to the opening and went north to (384, 801) and back. The 135.96 m round trip had no drift or WebGL errors and a maximum height change of 4.44 cm.
