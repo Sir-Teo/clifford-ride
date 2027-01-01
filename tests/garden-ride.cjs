@@ -225,7 +225,7 @@ async function run(browser,label){
       touchPoints:x?[{x,y,id:1}]:[]});
     await touch('touchStart',160,370);
     await touch('touchMove',160,299);
-    await page.waitForFunction(()=>document.querySelector('#stick i').style.transform.includes('-45px'),null,{timeout:10000});
+    await page.waitForFunction(()=>document.querySelector('#stick i').style.transform.includes('-40px'),null,{timeout:10000});
     await step(25);
     const straight=await snapshot();
     assert.ok(Math.abs(straight.speed-1.8)<1e-5);

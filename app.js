@@ -3736,7 +3736,7 @@ function showWay(){
   if(s===wayShown)return;
   wayShown=s;$('wayLeft').hidden=!s;$('wayLeft').textContent=s;
 }
-const screen=pauseMenu({$,map:estatePlan,people:residents,lang:()=>lang,calm,budget:compact?900000:2600000,waypoint:way,
+const screen=pauseMenu({$,map:estatePlan,people:residents,lang:()=>lang,calm,budget:compact?1200000:2600000,waypoint:way,
   state:()=>({player:mode==='ride'||fly?player:{x:lk.x,z:lk.z,h:-lk.yaw},car:driving.active?null:driving.car,
     canCall:mode==='ride'&&!driving.active&&!driveBlocked,canPhoto:mode==='ride'&&!driving.active,
     resident,rain:weather.enabled,sound:snd,time,compact,fixedQuality:graphics.mobileSafari||!hdr||maxSize<4096,
@@ -4485,7 +4485,7 @@ performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.as
     },750);
   },30);
 };
-window.ride={driving,motion,controls,quality:compact?'compact':'full',weather,setRain,life,finds,SHOPS,player,bike:player,look,land,setTime,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:renderWorld,get interior(){return currentRoom()?.id},hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
+window.ride={driving,motion,controls,quality:compact?'compact':'full',weather,setRain,life,finds,SHOPS,player,bike:player,look,land,setTime,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:renderWorld,get interior(){return currentRoom()?.id},get canDrive(){return !driveBlocked},hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({ride:mode==='ride',x:player.x,z:player.z,h:player.h,time,tunnel:!!player.tunnel}));
 if (hot?.ready) {
   hot.ready(d=>begin(d).catch(error=>window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:error}))));

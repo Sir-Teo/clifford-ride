@@ -80,7 +80,7 @@ async function cross(browser,quality){
   await page.keyboard.up('w');
   // Approach the sagging net and the nearest arc of the south garden
   // head-on. The walker must stay on the accessible side in the rain.
-  await page.click('#bMap');
+  await page.keyboard.press('v');
   await page.evaluate(()=>{for(let i=0;i<60;i++)ride.tick(.05)});
   await page.click('#bPlaces');
   await page.click('#streetMode');

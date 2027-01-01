@@ -151,7 +151,7 @@ async function review(browser,quality){
     assert.ok(result.stage===way.length-1&&result.error<.45&&result.speed<.28,detail);
     assert.ok(result.driven>12&&Math.abs(result.driven-result.length)<6,detail);
     console.log(name,result.label,result.driven.toFixed(1)+' m');
-    await page.click('#bMap');
+    await page.keyboard.press('v');
     await page.evaluate(()=>{for(let k=0;k<6;k++)ride.tick(.05)});
   }
   if(dir)writeFileSync(join(dir,quality+'.json'),JSON.stringify(routes));

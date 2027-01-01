@@ -50,7 +50,7 @@ export function pauseMenu({$,map,people,lang,calm,budget,state,act,waypoint,plac
   const canvas=q('canvas'),search=q('.qfFind input'),list=q('.qfList');
   let tab='map',pick=null,pane,cards,note='',opened=new Set(),timer;
   const wide=()=>innerWidth>=900&&innerHeight>=560;
-  const inset=()=>wide()?{l:24,r:24,t:24,b:110}:{l:10,r:10,t:10,b:96};
+  const inset=()=>wide()?{l:24,r:360,t:24,b:110}:{l:10,r:10,t:10,b:96};
   function marks(g,at,s){
     for(const p of all){const [a,b]=at(p.x,p.z);g.beginPath();g.arc(a,b,s>.5?4.5:3.2,0,7);g.fillStyle=ink.lamp;g.fill();g.lineWidth=1.5;g.strokeStyle='#10302a';g.stroke()}
     const course=waypoint.course;
@@ -123,7 +123,14 @@ export function pauseMenu({$,map,people,lang,calm,budget,state,act,waypoint,plac
     if(k==='all'){pick=null;caption();pane.focus(player.x,player.z,1)}else if(k)pane.zoom(k==='in'?1.6:1/1.6)};
   $('pzGo').onclick=()=>{const p=pick;pick=null;act.go(p)};
   $('pzMark').onclick=()=>{
-    if(pick){waypoint.set({x:pick.x,z:pick.z},state().player);pick=null}else waypoint.clear();
+    if(pick){
+      const {player}=state();
+      waypoint.set({x:pick.x,z:pick.z},player);pick=null;
+      // Show the whole way there.
+      const all=[[player.x,player.z],...(waypoint.course||[[waypoint.goal.x,waypoint.goal.z]])],xs=all.map(p=>p[0]),zs=all.map(p=>p[1]);
+      const l=Math.min(...xs),r=Math.max(...xs),t=Math.min(...zs),b=Math.max(...zs),i=inset();
+      pane.focus((l+r)/2,(t+b)/2,Math.min(2,(canvas.clientWidth-i.l-i.r-60)/(r-l+1),(canvas.clientHeight-i.t-i.b-60)/(b-t+1)));
+    }else waypoint.clear();
     caption();pane.draw();
   };
   for(const [id,f] of [['pzCar','car'],['pzAir','air'],['pzFlat','flat'],['pzRoutes','routes'],['pzCamera','camera'],['bLang','language'],['sound','sound'],['quality','quality']])

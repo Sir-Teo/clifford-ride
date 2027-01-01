@@ -78,7 +78,7 @@ async function review(browser,quality){
     const distance=Math.hypot(X-x,Z-z);
     console.log(quality,name,x.toFixed(1),z.toFixed(1),distance.toFixed(2));
     if(distance<.85)shorts.push(name);
-    await page.click('#bMap');
+    await page.keyboard.press('v');
     await tick(5);
   }
   assert.deepEqual(errors,[]);

@@ -159,7 +159,7 @@ const apple=!!process.env.WEBKIT,quality=process.env.QUALITY||'compact',shots=pr
     await p.click('#campusClose');
     const {groundStart}=await import('../campus-grounds.js');
     for(const [photo,id] of [['garageexit','outbound'],['xueyuanentry','canopy'],['ticketwindow','window']]){
-      await p.click('#bMap');
+      await p.keyboard.press('v');
       await tick(60);
       await p.click('#bPlaces');
       await p.click('#photoViews');

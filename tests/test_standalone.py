@@ -25,7 +25,7 @@ class OfflineGameTests(unittest.TestCase):
         self.assertIn('OpenStreetMap contributors', page)
         imports, files = self.check_bundle(page, compressed=True)
         for name in ('ride/app.js', 'ride/school-inside.js', 'ride/ride-display.js', 'ride/lib/three.module.min.js', 'ride/plan-ui.js',
-                     'ride/car-access.js', 'ride/player-car.js', 'ride/player-dashboard.js', 'ride/player-drive.js',
+                     'ride/car-access.js', 'ride/player-car.js', 'ride/start-map.js', 'ride/drive-hud.js', 'ride/touch-pad.js', 'ride/pause-menu.js', 'ride/player-drive.js',
                      'ride/map-snapshot.js', 'ride/explorer.js', 'ride/explore-paint.js',
                      'ride/metro.js', 'ride/data/junctions.js'):
             self.assertIn(name, imports)

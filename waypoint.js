@@ -35,15 +35,15 @@ export function waypoints({roads,landing,nearRoad,plan=(a,b)=>routePlanner(roads
       if(!course){left=straight;return}
       const on=onCourse(course,p.x,p.z);
       left=on.length-on.along+on.gap;
-      if(on.gap>strayed&&straight>strayed){trace(p);next=4}
+      if(on.gap>strayed&&straight>strayed){trace(p);next=8}
     },
     draw(g,zoom,ink){
       if(!goal)return;
       if(course){
         if(!path){path=new Path2D();course.forEach(([x,z],i)=>i?path.lineTo(x,z):path.moveTo(x,z))}
         g.lineJoin=g.lineCap='round';
-        g.strokeStyle='#10302a';g.lineWidth=8/zoom;g.stroke(path);
-        g.strokeStyle=ink;g.lineWidth=4.6/zoom;g.stroke(path);
+        g.strokeStyle='#10302a';g.lineWidth=10/zoom;g.stroke(path);
+        g.strokeStyle=ink;g.lineWidth=6/zoom;g.stroke(path);
       }
       g.beginPath();g.arc(goal.x,goal.z,7/zoom,0,7);g.fillStyle=ink;g.fill();
       g.lineWidth=3/zoom;g.strokeStyle='#fff6e2';g.stroke();
