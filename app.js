@@ -161,6 +161,8 @@ import {parkWalk,parkCanopy,parkPlants,parkPaving,parkLift} from './park-walk.js
 import {filmSources,setFilmSource} from './school-film-links.js';
 import {photoNames,photoLook,landmarkViews,landmarkLook,photoDaylight,cloudCover,gardenNames} from './photo-views.js';
 import {ensureRoundRect} from './canvas-compat.js';
+import {gpuTimer} from './gpu-timer.js';
+import {surfaceLevel,capSurfaceLevel,setSurfaceLevel} from './surface-level.js';
 import {drawingRatio,qualityURL,resolutionController} from './graphics.js';
 import {blocksMetroBParking} from './metro-b-approach.js';
 import {isVehicleShed} from './north-landmarks.js';
@@ -520,6 +522,7 @@ import {fittingModels} from './fittings.js';
 import {distantTrees,orbitCanopy,bandBounds,selectBand} from './distance.js';
 import {registerRidge,wallView} from './wall-view.js';
 import {instanceView,streetVisibility,trafficRange,trafficBatch} from './instance-view.js';
+import {culling,occlusionCuller,registerMeshes} from './hiz.js';
 import {terrainTiles,enableStaticSpans} from './static-range.js';
 import {centreAir,gestureAir,moveAir,northYaw} from './air-map.js';
 import {photoStops,mapEye} from './explore-photos.js';
@@ -741,7 +744,17 @@ const step=async p=>{
   checkGraphics();
 };
 // ---------- renderer
-const resolution=resolutionController();
+capSurfaceLevel(compact?2:3);
+const askedScale=Number(new URLSearchParams(location.search).get('scale'));
+const resolution=resolutionController({temporal:graphics.temporal,samples:graphics.samples,most:graphics.most,cap:surfaceLevel.cap,
+  fixed:{aa:graphics.chosen,scale:askedScale>=.4&&askedScale<=1?askedScale:undefined}});
+const benching=new URLSearchParams(location.search).has('bench');
+const gpu=gpuTimer(R.getContext());
+function govern(){
+  setSurfaceLevel(resolution.surface);
+  if(!!PO.temporal!==resolution.temporal||PO.main.samples!==resolution.samples)
+    PO.antialias({temporal:resolution.temporal,samples:resolution.samples});
+}
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.NoToneMapping;W.setAniso(Math.min(compact?2:8,R.capabilities.getMaxAnisotropy()));
 const S=new T.Scene();S.matrixAutoUpdate=false;S.fog=new T.FogExp2(0xc8d6dc,.0005);
 const sun=new T.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapSize.setScalar(compact?1024:touch?2048:4096);sun.shadow.bias=-.0004;depthShadow(R,sun);S.add(sun,sun.target);const hemi=new T.HemisphereLight(0xffffff,0x6f7350,.6);S.add(hemi);
@@ -846,6 +859,7 @@ function atmosphere(){
 let photographer;
 function setTime(i){
   time=i;
+  PO.cut();
   const recording=i===0&&gardenHash==='#pan18';
   if(recording&&!photographer){
     photographer=phoneShadow(ground);
@@ -2005,6 +2019,7 @@ const canopyTiles=[];
    groups.forEach((group,index)=>{
      if(!group.n)return;
      const m=index?TM.twins[k]:main;
+     group.fixed=graphics.cull;
      layer(group,m.hi,0,HI,1,1000);
      layer(group,m.mid,HI,MI,1,5000);
    });
@@ -2013,6 +2028,7 @@ const canopyTiles=[];
  const [palms,fans]=split(by[1],t=>Number(TM.fan.matches(t)),2);
  by[1]=palms;
  for(const [group,p] of [[palms,TM.palm],[fans,TM.fan]])if(group.n){
+   group.fixed=graphics.cull;
    layer(group,p.hi,0,HI,1,1600);layer(group,p.mid,HI,MI,1,9000);
  }
  // Nine compact crowns keep their fan outline even on the aerial map.
@@ -2043,8 +2059,9 @@ S.onBeforeRender=(_renderer,_scene,camera)=>{
   // In Three r170 the scene callback runs one frame counter increment
   // before mesh callbacks. Both passes can use the same opaque panels.
   const walls=wallView(_renderer,_scene,camera,_renderer.info.render.frame+1);
-  streetView.update(camera.userData.streetView||treeView,sun.shadow.getFrustum(),walls);
+  streetView.update(camera.userData.streetView||treeView,sun.shadow.getFrustum(),walls,culling.active&&camera===culling.camera);
 };
+by[2].fixed=graphics.cull;
 layer(by[2],TM.shrub,0,110*q,1,5000);
 const lampLayer=layer(by[3],[[lamps.g,lamps.m],[lamps.k,lamps.h]],0,compact?155:650,1,3000);
 lampLayer.ms[1].castShadow=false;
@@ -2129,6 +2146,7 @@ performance.mark('L-parked');// sills, grilles and air conditioners on the house
       mx.compose(v0.set(f[1],f[2],f[3]),q0.setFromAxisAngle(UP,f[4]),v1.set(f[5],f[6],1)).toArray(o.m,i*16);
       o.c.set(f[7],i*3);
     });
+    o.fixed=graphics.cull;
     const batch=layer(o,[models[t]],0,[70,60,60,80][t]*q,1,[3500,900,900,1800][t]);
     batch.condenser=models[t]===FT.ac;
   });
@@ -2566,6 +2584,7 @@ function perch(x,z,y){
   return top;
 }
 function snap(resumeDeck=false){
+  PO.cut();
   // Refresh the distance too. A jump from a dock to the bank can
   // leave the same nearest road ID in the minimap cache.
   player.on=player.tunnel?{r:W.tunnel.link,e:0}:nearRoad(player.x,player.z);
@@ -4188,7 +4207,8 @@ const clock=new T.Clock(),P1=new T.Vector3(),Q1=new T.Quaternion();
 // Capture tools pause this callback by name, even in the minified build.
 Object.defineProperty(frame,'name',{value:'frame'});
 function frame(){
-  if(graphicsLost)return;
+  // The benchmark draws its own frames.
+  if(graphicsLost||benching)return;
   requestAnimationFrame(frame);
   const raw=clock.getDelta();
   if(paused||document.hidden||$('campus').open){
@@ -4199,16 +4219,28 @@ function frame(){
     checkpoint(...mapPosition());
     nextCheckpoint=clock.elapsedTime+2;
   }
-  if(resolution.sample(raw))size();
+  if(resolution.sample(raw,gpu.take()))size();
+  govern();
   PO.out.filterGlints.value=compact&&resolution.filter;
   // Nothing to draw under the opening. Save the battery for the map.
   if(opening?.active)return;
   tick(Math.min(.05,raw),raw);
+  gpu.begin();
   renderWorld();
+  gpu.end();
   art.update(cam);
 }
 const wingSkyBackup=new T.Color(),streetBounce=new T.Color(),plasterLight=new T.Color('#fff5e6');
+// The temporal filter follows the car or the figure in front of the lens.
+const bodyLow=new T.Vector3(),bodyHigh=new T.Vector3();
+function followBody(){
+  const drive=driving.active&&!boards.active;
+  bodyHigh.set(drive?playerModel.halfWidth+.1:.5,drive?2.4:2,drive?playerModel.halfLength+.1:.5);
+  bodyLow.set(-bodyHigh.x,.05,-bodyHigh.z);
+  PO.temporal?.follow(drive?playerModel.root:avatar.root,bodyLow,bodyHigh);
+}
 function renderWorld(){
+  followBody();
   const {x,z}=cam.position;
   if(fleet)fleet(cam.position,stopHash,graduationWalk);
   if(mode!=='ride'||fly||!door)return PO.render(S,sdir);
@@ -4440,7 +4472,7 @@ function tick(dt,elapsed=dt){
     const x=player.x-Math.sin(a)*38,z=player.z-Math.cos(a)*38;
     shadowAge+=dt;
     R.shadowMap.autoUpdate=false;
-    const stepLim=compact?3:.75,rate=compact?1/15:1/24;
+    const stepLim=(compact?3:.75)*resolution.shadow,rate=(compact?1/15:1/24)*resolution.shadow;
     if(shK!=='street'||sun.shadow.needsUpdate||shadowAge>=rate||
         Math.abs(x-sun.target.position.x)>stepLim||Math.abs(z-sun.target.position.z)>stepLim){
       light(x,z,player.y,68,420);
@@ -4486,6 +4518,11 @@ for(const m of vbus){
 }
 scans?.install(S,W.mats);art.collect();packScene(S);
 if(scans)PO.seen=scans.seen;
+if(graphics.cull){
+  PO.culler=occlusionCuller(R,cam);
+  culling.enabled=!!PO.culler;
+  if(PO.culler)registerMeshes(S);
+}
 performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.assign(player,{x:d.x,z:d.z,h:d.h,y:d.y??0,tunnel:d.tunnel&&W.tunnel?.nearest(d.x,d.z)});placed=true;afternoon=!!D.academy&&schoolWeight(player.x,player.z)>.5;setTime(d.time|0);snap();mode='ride'}
   if(roomStart){
     await ensureSchool();
@@ -4534,7 +4571,12 @@ performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.as
     },750);
   },30);
 };
-window.ride={scans,avatar,boards,driving,motion,controls,art,quality:compact?'compact':'full',weather,setRain,life,finds,SHOPS,player,bike:player,look,land,setTime,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:renderWorld,get interior(){return currentRoom()?.id},get canDrive(){return !driveBlocked},hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
+if(benching)import('./bench.js').then(bench=>{
+  const wait=()=>$('load')?setTimeout(wait,200):bench.run({ride:window.ride,visitRoom,toAir,toggleDrive,gpu,
+    hold(){resolution.hold();size();govern()},surface:()=>surfaceLevel.value}).catch(e=>{window.benchError=e;console.error(e)});
+  wait();
+});
+window.ride={scans,avatar,boards,driving,motion,controls,art,quality:compact?'compact':'full',weather,setRain,life,finds,SHOPS,player,bike:player,look,land,setTime,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:renderWorld,get interior(){return currentRoom()?.id},hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({ride:mode==='ride',x:player.x,z:player.z,h:player.h,time,tunnel:!!player.tunnel}));
 if (hot?.ready) {
   hot.ready(d=>begin(d).catch(error=>window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:error}))));

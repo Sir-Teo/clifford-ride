@@ -4,6 +4,7 @@
 // the same scans return at 4K and 8K with their measured height, normals,
 // roughness and occlusion. See docs/surfaces.md. If the files or the GPU
 // features are missing the ride keeps its earlier materials.
+import {surfaceLevel} from './surface-level.js';
 import {surfaceCache} from './neural-pages.js';
 import {scanned,useCache,scan} from './scan-shading.js';
 import {pageFeedback} from './page-feedback.js';
@@ -27,6 +28,7 @@ const wall=['white_plaster_02',{look:[1,.5,.55],cells:1.1,tiling:2,relief:.003,b
   uv:'(abs(vNo.y)>.7?vP.xz:abs(vNo.x)>abs(vNo.z)?vP.zy:vP.xy)',
   mask:'(1.-smoothstep(.08,.35,texture2D(metalnessMap,vMapUv).r))*(1.-smoothstep(45.,80.,length(vViewPosition)))'}];
 const same={kerb:'plain'};
+const STEPS=[[0,0],[0,0],[5,0],[8,4]];           // relief and sun steps by surface level
 
 export async function loadRealSurfaces(renderer,{compact=false,base='./tex/scan/'}={}){
   const q=new URLSearchParams(location.search).get('surface');
@@ -41,7 +43,10 @@ export async function loadRealSurfaces(renderer,{compact=false,base='./tex/scan/
     const feedback=pageFeedback(renderer,cache,{every:compact?4:3});
     let last=null;
     return {cache,feedback,scan,
-      seen(...view){last=view;feedback.update(...view)},
+      seen(...view){
+        // The governor trims relief before it lowers the resolution.
+        scan.scanSteps.value.fromArray(STEPS[surfaceLevel.value]);
+        last=view;feedback.update(...view)},
       settle:()=>feedback.settle(...last),
       install(scene,mats){
         const by=new Map(),maps=new Map(),done=new Set();

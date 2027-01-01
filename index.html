@@ -875,6 +875,7 @@ async function start(){
     throw Object.assign(new Error('WebGL 2 unavailable'),{rideStage:'webgl'});
   }
   if(cameraOrigin)addEventListener('pagehide',clearCamera,{once:true});
+  if(new URLSearchParams(location.search).has('bench'))await import('./bench-meter.js');
   return import('./app.js');
 }
 start().catch(showFailure);
