@@ -10,7 +10,7 @@ The [window view](../school-outlook.js) has three states:
 
 Classroom windows across the atrium are switched on or off one bay at a time after dark. Drawn curtains stay lit from the room side.
 
-The open atrium, the window banks and the twin tube lights follow the sources in the [International notes](school-international-hall.md) and [campus film guide](school-bilibili.md). No night footage of these interiors was found. The lit block, its distance, the choice of lit bays and every night level are inferred.
+The views and the night levels are inferred, including the lit block, its distance and the choice of lit classrooms. No source was checked for these rooms after dark. Sources for the rooms themselves are in the [campus film guide](school-bilibili.md).
 
 ## Fittings
 
