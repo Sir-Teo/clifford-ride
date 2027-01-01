@@ -27,6 +27,7 @@ async function capture(mode,out){
     let s=7;Math.random=()=>(s=Math.imul(s,48271)%0x7fffffff,(s>>>0)/4294967296);
     window.reseed=()=>{s=7};
   });
+  if(process.env.NOART)await page.addInitScript(()=>{window.noArt=true});
   await page.goto(url.href);
   await page.waitForFunction(()=>!document.querySelector('#load')||document.querySelector('#load.failed'));
   await page.evaluate(async()=>{window.__W=await import('/world.js')});
@@ -40,7 +41,7 @@ async function capture(mode,out){
   for(const time of (process.env.TIMES||'0,2').split(',').map(Number)){
     await save('no2-'+time,async time=>{
       reseed();ride.setTime(time);for(let i=0;i<6;i++)ride.tick(.05);
-      ride.render();await new Promise(r=>setTimeout(r,1500));ride.render();
+      ride.render();await new Promise(r=>setTimeout(r,1500));window.noArt||await ride.art?.settle(ride.cam);ride.render();
       return ride.R.domElement.toDataURL().split(',')[1];
     },time);
     for(const [name,view] of Object.entries(cameras))await save(name+'-'+time,async([[x,z,h,X,Z,H,f],time])=>{
@@ -48,7 +49,7 @@ async function capture(mode,out){
       const look=()=>{const c=ride.cam;c.position.set(x,__W.ground(x,z)+h,z);c.up.set(0,1,0);c.lookAt(X,__W.ground(X,Z)+H,Z);c.fov=f;c.updateProjectionMatrix();c.updateMatrixWorld(true)};
       ride.hop(x,z,Math.atan2(X-x,z-Z));ride.tick(.02);
       const lens=ride.cam.fov;
-      look();ride.render();await new Promise(r=>setTimeout(r,700));look();ride.render();
+      look();ride.render();await new Promise(r=>setTimeout(r,700));look();window.noArt||await ride.art?.settle(ride.cam);look();ride.render();
       const png=ride.R.domElement.toDataURL().split(',')[1];
       ride.cam.fov=lens;ride.cam.updateProjectionMatrix();
       return png;

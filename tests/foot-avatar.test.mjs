@@ -76,7 +76,7 @@ test('choosing someone else swaps the figure and frees the last one',async t=>{
   t.after(()=>{if(original)globalThis.Image=original;else delete globalThis.Image});
   globalThis.Image=class{set src(path){this.onload()}};
   t.mock.method(globalThis,'fetch',async path=>new Response(readFileSync(new URL('../'+path,import.meta.url))));
-  const w=createWalker(null,()=>true,undefined,'student',false);
+  const w=createWalker(null,()=>true,undefined,undefined,'student',false);
   assert.equal(await w.setResident('mum'),true);
   assert.equal(w.loaded,'mum');
   const freed=new Set(),watch=o=>o.addEventListener('dispose',()=>freed.add(o));

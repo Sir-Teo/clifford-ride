@@ -155,7 +155,9 @@ function shadow(){
   return mesh;
 }
 
-export function createWalker(W,ready=()=>true,readPeople=peopleSource(),id=savedResident(),remember=true){
+// dressed({mesh,mat}) hears about each figure once it is on screen and may
+// return a function to call before that figure is freed.
+export function createWalker(W,ready=()=>true,readPeople=peopleSource(),dressed=()=>{},id=savedResident(),remember=true){
   const root=new T.Group(),rig=new T.Group(),body=proxy(),shade=shadow();
   root.name='Walker';
   const bones=Array.from({length:boneCount},()=>new T.Bone());
@@ -172,6 +174,7 @@ export function createWalker(W,ready=()=>true,readPeople=peopleSource(),id=saved
   rig.scale.setScalar(input.scale);
   function free(g,m){g.dispose();m.map?.dispose();m.normalMap?.dispose();m.dispose()}
   function strip(){
+    model?.undress?.();
     free(body.geometry,body.material);
     if(model)for(const f of model.files)dropPicture(f);
   }
@@ -200,6 +203,7 @@ export function createWalker(W,ready=()=>true,readPeople=peopleSource(),id=saved
       input.scale=person.scale;rig.scale.setScalar(person.scale);
       dress(person);
       draw(0);
+      model.undress=dressed(next);
       for(const {resolve} of done)resolve(true);
     }catch(e){
       console.warn('Using the built-in walker',e);

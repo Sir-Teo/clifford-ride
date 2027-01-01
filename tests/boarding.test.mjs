@@ -28,7 +28,7 @@ const head=w=>{
   return new T.Vector3(...[0,1,2].map(n=>p[n]*J[15]+p[4+n]*J[16]+p[8+n]*J[17]+p[12+n])).multiplyScalar(w.scale).applyMatrix4(w.root.matrixWorld);
 };
 const setup=(more={})=>{
-  const avatar=createWalker(null,()=>false,undefined,more.id??'student',false);
+  const avatar=createWalker(null,()=>false,undefined,undefined,more.id??'student',false);
   return {avatar,b:boarding({avatar,ground:()=>0,...more})};
 };
 
@@ -105,7 +105,7 @@ test('the hand is on the door while it opens',()=>{
 });
 
 test('the driver of a car in traffic gets out the other side and strolls off',()=>{
-  const walkers=[],spawn=id=>{const w=createWalker(null,()=>false,undefined,id,false);walkers.push(w);return w};
+  const walkers=[],spawn=id=>{const w=createWalker(null,()=>false,undefined,undefined,id,false);walkers.push(w);return w};
   const {avatar,b}=setup({spawn}),c=car();
   b.stepOut(c,1);
   const [w]=walkers;
