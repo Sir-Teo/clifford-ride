@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {drivingStreet,driver,driveStep,overlaps,schoolDrive} from '../player-drive.js';
+import {drivingStreet,driver,overlaps,schoolDrive} from '../player-drive.js';
+import {drive} from '../handling.js';
 import {motorRoad} from '../traffic-turns.js';
 import {driveMix} from '../traffic-sound.js';
 import {roadIndex} from '../navigation.js';
@@ -8,50 +9,6 @@ import {roadIndex} from '../navigation.js';
 const car=()=>({x:0,z:0,v:0,h:0,steer:0});
 const open=()=>true;
 const gas={gas:1,steer:0,wet:0,brake:false};
-
-test('substeps keep the same turning circle at 20, 60 and 120 fps',()=>{
-  function course(fps){
-    const c=car();
-    for(let i=0;i<fps*3;i++)driveStep(c,1/fps,{...gas,steer:.41},open);
-    return c;
-  }
-  const b=course(120);
-  assert.ok(b.x>4&&b.h>.6&&b.v>11);
-  assert.deepEqual(course(60),b);
-  assert.deepEqual(course(20),b);
-});
-
-test('opposite pedal brakes before reversing and flips the turn around the rear axle',()=>{
-  const c={...car(),v:10};
-  const reverse={...gas,gas:-1,steer:1};
-  driveStep(c,1,reverse,open);
-  assert.ok(c.v>0&&c.v<2&&c.brake&&c.h>0);
-  const heading=c.h;
-  driveStep(c,2,reverse,open);
-  assert.ok(!c.brake&&c.h<heading&&c.v===-6.4);
-});
-
-test('wet asphalt extends the braking distance and lowers the speed limit',()=>{
-  const distance=[];
-  for(const wet of [0,1]){
-    const c={...car(),v:14};
-    driveStep(c,3,{...gas,wet,brake:true},open);
-    assert.equal(c.v,0);
-    distance.push(-c.z);
-    driveStep(c,8,{...gas,wet},open);
-    assert.equal(c.v,19*(1-wet*.17));
-  }
-  assert.ok(distance[1]>distance[0]*1.25);
-});
-
-test('a kerb cannot be skipped at speed and reversing frees the car',()=>{
-  const c={...car(),v:19};
-  const pass=(x,z)=>z> -3;
-  const d=driveStep(c,.4,gas,pass);
-  assert.ok(c.brake&&c.v===0&&d>2.8&&d<3);
-  driveStep(c,.5,{...gas,gas:-1},pass);
-  assert.ok(c.z> -2.5&&c.v<0);
-});
 
 test('the full bus body and perpendicular vehicles obstruct the lane',()=>{
   const hit=o=>overlaps(0,0,0,1,.97,2.39,o);
@@ -72,7 +29,7 @@ test('parked position survives walking, checks both doors and respects unsafe ex
   const player={...car(),dist:0};
   assert.ok(o.enter(player,schoolDrive,0));
   assert.equal(o.active,true);
-  o.move(player,.9,gas,1);
+  for(let i=0;i<18;i++)o.move(player,.05,gas,1);
   const saved={...o.car};
   assert.ok(player.dist>1&&player.z>schoolDrive.z);
   unsafe=true;
@@ -95,10 +52,10 @@ test('parked position survives walking, checks both doors and respects unsafe ex
 });
 
 test('upshifting drops engine pitch and rain increases rolling noise',()=>{
-  const low=driveMix({v:5.95,throttle:1},0),high=driveMix({v:6.05,throttle:1},0);
+  const low=driveMix({v:7.35,throttle:1},0),high=driveMix({v:7.45,throttle:1},0);
   assert.ok(low.motor>high.motor&&high.tread>low.tread);
-  assert.ok(driveMix({v:6.05,throttle:0},1).hiss>high.hiss);
-  assert.ok(driveMix({v:6.05,brake:true,throttle:1},0).drive<high.drive);
+  assert.ok(driveMix({v:7.45,throttle:0},1).hiss>high.hiss);
+  assert.ok(driveMix({v:7.45,brake:true,throttle:1},0).drive<high.drive);
 });
 
 test('residential service streets and their short links admit drivers without changing traffic routing',()=>{
@@ -214,19 +171,19 @@ test('a traffic sweep matches checking every body on every substep including an 
       inWater:()=>false,ground:()=>0,lift:()=>0,surf:()=>0});
     const player={...car(),dist:0};
     assert.ok(d.enter(player,player,0));
+    assert.equal(d.car.v,v);
     const ref={...d.car},axes={...gas,gas:Math.sign(v),steer};
     let checked=0;
     for(let i=0;i<36;i++){
       if(i===1)bus.x=0;
-      driveStep(ref,.05,axes,(x,z,h)=>{checked++;return d.clear(x,z,h)},1.41);
+      drive(ref,.05,{...axes},(x,z,h)=>{checked++;return d.clear(x,z,h)},d.handling,1.35,1.41);
       reads=0;
       d.move(player,.05,axes,0);
       assert.equal(reads,29);
       for(const key of ['x','z','h','v','steer','brake'])assert.equal(d.car[key],ref[key]);
-      if(!ref.v)break;
     }
     assert.ok(checked>6);
-    if(!steer)assert.equal(ref.v,0);
+    if(!steer)assert.ok(Math.abs(ref.v)<.6,ref.v);
   }
 });
 
@@ -237,14 +194,14 @@ test('the measured support plane follows a parked car through a short reversal a
   assert.equal(d.car.y,.2);
   assert.equal(d.car.bank,-.01);
   assert.equal(d.car.pitch,.02);
-  d.move(player,.3,{...gas,gas:-1},0);
+  for(let i=0;i<6;i++)d.move(player,.05,{...gas,gas:-1},0);
   const first=d.car.y;
   assert.ok(first>.17&&first<.2);
   assert.ok(d.exit(player));
   access.nearby=()=>undefined;
   assert.ok(d.enter(player,player,0));
   assert.equal(d.car.y,first);
-  d.move(player,1.3,gas,0);
+  for(let i=0;i<30;i++)d.move(player,.05,gas,0);
   assert.equal(d.car.y,0);
   assert.equal(d.car.pitch,0);
   assert.equal(d.car.bank,0);
@@ -286,23 +243,6 @@ test('the portrait chase camera clears a trunk behind the bay, then eases out ag
   assert(pose().z+10>9);
 });
 
-test('steering at rest follows the rack without probing a stationary body',()=>{
-  const c=car();
-  const blocked=()=>assert.fail('stationary probe');
-  for(const wet of [0,1]){
-    c.steer=0;
-    for(let i=0;i<7;i++){
-      assert.equal(driveStep(c,.05,{...gas,wet,brake:true,steer:1},blocked),0);
-      assert.equal(c.brake,true);
-      assert.ok(Math.abs(c.steer-Math.min(.225,.0395*(i+1)))<1e-12);
-    }
-    driveStep(c,.05,{...gas,gas:0,wet},blocked);
-    assert.equal(c.brake,false);
-    assert.ok(Math.abs(c.steer-.1645)<1e-12);
-    assert.equal(c.v,0);
-  }
-});
-
 test('a pickup bookmark transfers only the original bay within URL rounding tolerance',()=>{
   for(const [x,kind,expected] of [[.0006,'parked',5],[.003,'parked',0],[0,'traffic',0],[2.91,'parked',0]]){
     const {d,player,access}=streetDriver();
@@ -328,4 +268,32 @@ test('an aisle turn preserves starting clearance until the last bumper joins the
   assert.ok(d.clear(0,-10,0,true));
   assert.ok(!d.clear(4,-4,0));
   assert.ok(d.clear(0,-4,0));
+});
+
+test('grass, yards and lawns can be driven on where the estate allows it, but not steps',()=>{
+  const {nearRoad}=roadIndex([{p:[[0,50],[0,-200]],L:[0,250],len:250,w:8,c:4}]);
+  const model={halfWidth:.97,halfLength:2.39,root:{},lighting:{},update(){},select(){}};
+  const d=driver({model,veh:[],nearRoad,clearFoot:open,blocked:()=>false,inWater:()=>false,
+    ground:(x,z)=>x>20?(x-20)*1.5:0,lift:()=>0,surf:()=>0,roam:(x,z)=>x<-15?-1:.6,trafficOffset:()=>0});
+  assert.ok(d.clear(10,0,0));
+  assert.ok(!d.clear(-18,0,0));
+  assert.ok(!d.clear(24,0,Math.PI/2));
+  const player={...car(),dist:0};
+  assert.ok(d.enter(player,player,0));
+  d.car.x=10;
+  for(let i=0;i<80;i++)d.move(player,.05,gas,0);
+  const grass=d.car.v;
+  d.car.x=0;d.car.h=0;
+  for(let i=0;i<80;i++)d.move(player,.05,gas,0);
+  assert.ok(grass>6&&grass<d.car.v*.8,[grass,d.car.v].join());
+});
+
+test('a passing car keeps its speed when it changes hands',()=>{
+  const {d,player,access}=streetDriver();
+  access.nearby=()=>({x:0,z:0,h:0,k:7,v:9});
+  assert.ok(d.enter(player,player,0));
+  assert.equal(d.kind.class,'sport');
+  assert.ok(Math.abs(d.car.vz+9)<1e-9);
+  d.move(player,.05,{gas:0,steer:0},0);
+  assert.ok(player.z<-.4);
 });

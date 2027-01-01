@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {motion,followCamera,locomotion,stickAxes} from '../third-person.js';
+import {motion,followCamera,stickAxes} from '../third-person.js';
 import {campusStart,nearestStop} from '../campus-guide.js';
 import {campusStops} from '../campus-grounds.js';
 import {schoolDirectory} from '../school-directory.js';
@@ -94,39 +94,6 @@ test('in portrait the walker clears the view when reversing against a classroom 
   assert.ok(pose.y>1.55&&pose.z<1.02);
 });
 
-test('first stride and shift changes cover the same distance at 20, 60 and 144 Hz',()=>{
-  const run=hz=>{
-    const pace=locomotion();
-    let distance=0;
-    for(const sprint of [false,true,false]){
-      let speed;
-      for(let i=0;i<hz;i++){
-        speed=-pace.move(0,0,1,sprint,1/hz).dz;
-        distance+=speed/hz;
-      }
-      assert.ok(Math.abs(speed-(sprint?5.4:2.2))<1e-10);
-    }
-    return distance;
-  };
-  assert.ok(Math.abs(run(20)-run(144))<1e-10);
-  assert.ok(Math.abs(run(60)-run(144))<1e-10);
-});
-
-test('steering, braking and reversing keep doorways precise',()=>{
-  const control=locomotion(),move=(h,side,forward)=>control.move(h,side,forward,true,.05);
-  const first=move(0,0,1);
-  assert.ok(first.dz<0&&first.dz> -2);
-  for(let i=0;i<8;i++)move(0,0,1);
-  assert.ok(move(Math.PI/2,0,1).dx>5.39);
-  assert.ok(Math.abs(move(0,1,0).dz)<1e-9);
-  const reverse=move(0,-1,0);
-  assert.ok(reverse.dx<0&&Math.abs(reverse.dx-first.dz)<1e-8);
-  assert.deepEqual(move(0,0,0),{dx:0,dz:0});
-  assert.deepEqual(move(0,0,1),first);
-  control.reset();
-  assert.deepEqual(move(0,0,1),first);
-});
-
 test('the stick allows fine steps and caps diagonals at the straight-line pace',()=>{
   assert.deepEqual(stickAxes(.04,.03),{a:0,b:0});
   assert.deepEqual(stickAxes(.03,1),{a:0,b:1});
@@ -134,8 +101,6 @@ test('the stick allows fine steps and caps diagonals at the straight-line pace',
   assert.ok(Math.abs(half.b-.5)<1e-9);
   const diag=stickAxes(2,2);
   assert.ok(Math.abs(Math.hypot(diag.a,diag.b)-1)<1e-10);
-  const v=locomotion().move(0,0,.01,false,.05);
-  assert.ok(Math.abs(v.dz+.022)<1e-9);
 });
 
 test('sprint camera eases back in the open and respects walls and reduced motion',()=>{

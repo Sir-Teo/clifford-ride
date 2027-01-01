@@ -1,6 +1,7 @@
 // Bike heading zero faces -Z. Traffic heading zero faces +Z.
 // Keep the listener's view independent of the direction they are pedalling.
 import {wallLimit} from './wall-ray.js';
+import {gear} from './handling.js';
 
 // Share the original wind texture with the traffic effects.
 export function roadNoise(context,random=Math.random){
@@ -156,18 +157,37 @@ export function trafficSound(context,noise){
 // A stationary listener in the chase camera hears the car at the same
 // distance through a turn. Two upshifts drop the motor pitch while tyre
 // noise continues to follow road speed, including when coasting.
-export function driveMix({v,throttle,brake},wet){
-  const speed=Math.abs(v),roll=unit(speed/19),load=brake?0:Math.abs(throttle);
-  const ratio=v<0||speed<6?13:speed<12?7.3:5;
-  const motor=46+speed*ratio+load*12;
-  return {pan:0,level:1,doppler:1,cutoff:2800,tread:810+speed*59,
-    hiss:(.19+.09*wet)*roll**1.2,rumble:motor*1.6,body:.053+.08*load+.07*roll,
-    motor,drive:.008+.019*load+.005*roll};
+export function driveMix({v,throttle=0,brake,slip=0,sliding,hit=0},wet,spec){
+  const speed=Math.abs(v),roll=unit(speed/24),load=brake?0:Math.abs(throttle);
+  const {revs}=gear(v,spec),motor=38+112*revs+10*load;
+  // Tyres squeal on dry ground and hiss on wet.
+  const squeal=sliding?unit(Math.abs(slip)*2.2+.25)*unit(speed/7):0,dry=1-.75*wet;
+  return {pan:0,level:1+Math.min(.8,hit*.07),doppler:1,cutoff:2800+2200*squeal*dry,
+    tread:810+speed*48+900*squeal*dry,hiss:(.19+.09*wet)*roll**1.2+.3*squeal,
+    rumble:motor*1.6+hit*4,body:.053+.08*load+.07*roll+Math.min(.5,hit*.06),
+    motor,drive:.008+.021*load+.006*roll};
+}
+
+// Two reeds a third apart, as most saloons have.
+export function hornSound(context){
+  const level=context.createGain();
+  level.gain.value=0;level.connect(context.destination);
+  const tones=[392,494].map(hz=>{
+    const o=context.createOscillator(),filter=context.createBiquadFilter();
+    o.type='sawtooth';o.frequency.value=hz;filter.type='lowpass';filter.frequency.value=1900;
+    o.connect(filter).connect(level);o.start();return o;
+  });
+  let on=false;
+  return press=>{
+    if(press===on)return;
+    on=press;level.gain.setTargetAtTime(on?.055:0,context.currentTime,.012);
+    return tones;
+  };
 }
 
 export function driveSound(context,noise){
   let motor,next=0;
-  return (car,wet)=>{
+  return (car,wet,spec)=>{
     const t=context.currentTime;
     if(!car){
       if(motor?.vehicle)motor.fade(t);
@@ -176,6 +196,6 @@ export function driveSound(context,noise){
     if(t<next)return;
     next=t+.025;
     motor??=voice(context,noise,1.5);
-    motor.set(driveMix(car,wet),t,car);
+    motor.set(driveMix(car,wet,spec),t,car);
   };
 }

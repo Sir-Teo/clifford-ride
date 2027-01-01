@@ -8,32 +8,6 @@ export function motion(h,side,forward,run){
   const c=Math.cos(h),s=Math.sin(h);
   return {dx:(side*c+forward*s)*k,dz:(side*s-forward*c)*k};
 }
-// Accelerate along the requested direction, never carry the player
-// sideways through a doorway. Integrate the ramp exactly, including the
-// constant-speed portion of a frame that crosses the target speed.
-export function locomotion(){
-  let speed=0,lastSide=0,lastForward=0;
-  function reset(){speed=lastSide=lastForward=0}
-  function move(h,side,forward,run,dt){
-    const length=Math.hypot(side,forward);
-    if(!length){reset();return {dx:0,dz:0}}
-    const turn=(side*lastSide+forward*lastForward)/length;
-    lastSide=side/length;lastForward=forward/length;
-    const goal=(run?sprintSpeed:walkSpeed)*Math.min(length,1);
-    // A short first stride keeps taps useful. Reversing plants the foot
-    // immediately. Changing the camera angle doesn't restart the stride.
-    if(!speed||turn<-.75)speed=Math.min(.52,goal);
-    const rate=goal<speed?31:run?23:14;
-    const ramp=Math.min(dt,Math.abs(goal-speed)/rate);
-    const next=speed+Math.sign(goal-speed)*rate*ramp;
-    const average=dt>0?((speed+next)*.5*ramp+goal*(dt-ramp))/dt:0;
-    speed=next;
-    const v=motion(h,side,forward,run),k=average/goal;
-    return {dx:v.dx*k,dz:v.dz*k};
-  }
-  return {move,reset};
-}
-
 // Radial dead zone with a continuous response for lining up with a door.
 // Small deviations on a straight push stay on the intended axis.
 export function stickAxes(x,y){
