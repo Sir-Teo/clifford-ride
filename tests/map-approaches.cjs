@@ -66,8 +66,10 @@ async function review(browser,quality){
     let seed=66;
     Math.random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
   });
-  url.hash='overview';
   await page.goto(url.href);
+  // A plain visit opens on the map. Go on to the view from the air.
+  await page.click('#startMap .qfAir');
+  await page.waitForSelector('#startMap',{state:'detached',timeout:180000});
   await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:180000});
   assert.equal(await page.evaluate(()=>ride.quality),quality);
   for(const [k,[i,...way]] of paths.entries()){

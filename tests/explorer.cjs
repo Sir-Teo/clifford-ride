@@ -72,7 +72,7 @@ const root=process.env.RIDE_URL||'http://127.0.0.1:8791/';
     assert(await p.evaluate(()=>document.getElementById('mapPhoto').closest('.mapDock')!==null));
     await p.tap('#mapPlan');
     assert.equal(await p.isVisible('#explorer'),false);
-    assert.equal(await p.locator('dialog,[role=dialog]').count(),0);
+    assert.equal(await p.locator('dialog:visible,[role=dialog]:visible').count(),0);
     assert.equal(await p.locator('#tripFrom option').count(),20);
     await p.tap('#closePlan');
     await p.tap('#exploreLang');

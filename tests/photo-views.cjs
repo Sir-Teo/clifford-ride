@@ -19,8 +19,10 @@ async function run(browser,quality){
   });
   const url=new URL(process.env.RIDE_URL||'http://127.0.0.1:8791/');
   url.searchParams.set('quality',quality);
-  url.hash='overview';
   await page.goto(url.href);
+  // A plain visit opens on the map. Go on to the view from the air.
+  await page.click('#startMap .qfAir');
+  await page.waitForSelector('#startMap',{state:'detached',timeout:180000});
   await page.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:180000});
   const select=page.locator('#gardenFacing');
   const render=async(label,n=5)=>{

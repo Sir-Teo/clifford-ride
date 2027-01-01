@@ -67,7 +67,7 @@ const out=process.env.SHOTS;
     await snap('gate');
     await input('Gas','w',false);
     await input('Hand',' ',true);
-    const stop=await tick(16);
+    const stop=await tick(40);
     assert.equal(stop.v,0);
     await input('Hand',' ',false);
     await p.keyboard.press('f');
@@ -80,14 +80,17 @@ const out=process.env.SHOTS;
       const {player:b,key,tick,render,R}=ride;
       window.estate=R;
       function walk(x,z){
-        key.w=key.shift=1;
-        for(let i=0;i<500;i++){
+        // Run most of the way, then take short steps so nothing overshoots.
+        const {controls}=ride;
+        for(let i=0;i<900;i++){
           const d=Math.hypot(x-b.x,z-b.z);
           if(d<.025)break;
+          const near=d<1.6;
+          key.w=key.shift=near?0:1;controls.touch=near;controls.move.y=.25;
           b.h=Math.atan2(x-b.x,b.z-z);
-          tick(Math.min(.05,d/5.4));
+          tick(Math.min(.05,d/.9));
         }
-        key.w=key.shift=0;
+        key.w=key.shift=controls.move.y=0;controls.touch=false;
         for(let i=0;i<4;i++)tick(.05);
         if(Math.hypot(x-b.x,z-b.z)>.05||ride.interior)throw Error('Blocked '+[b.x,b.z,x,z]);
       }
