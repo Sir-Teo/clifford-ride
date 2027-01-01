@@ -1580,7 +1580,9 @@ const surf=(x,z)=>{
       if(D.hujing&&x> -115&&z>97&&z<846)bump(courtHeight(x,z)||hujingLift(x,z,D.hujing.sites,ground));
     }
   }
-  return ground(x,z)+best;
+  if(x> -152&&x< -130)bump(W.medianLift(x,z));
+  const base=ground(x,z);
+  return Math.max(base+best,W.bayHeight(x,z));
 };
 performance.mark('I-surf');
 // road graph

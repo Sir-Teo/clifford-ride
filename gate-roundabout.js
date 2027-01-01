@@ -4,7 +4,7 @@
 import * as T from './lib/three.module.min.js';
 import {roadProfile} from './road-wear.js';
 
-const X=-143,Z=-607,R=16.74,level=.165,top=.297,tau=Math.PI*2;
+const X=-143,Z=-607,R=16.74,brow=-166,level=.165,top=.297,tau=Math.PI*2;
 const polar=(t,r)=>[X+r*Math.cos(t),Z+r*Math.sin(t)];
 const upward=[0,1,0];
 export function gateCircle(x,z){
@@ -101,8 +101,30 @@ export function gateRoundabout({ground,buf,mats,lin,rng,cyl,box,walls,sign},plan
   const uv=q=>q.map(([x,,z])=>[x-X,z-Z]);
   const ring=(b,a,c,r,s,h,k,color,n=upward)=>{
     const q=[point(a,r,h),point(c,r,h),point(c,s,k),point(a,s,k)];
+    if(b===pavement&&q.some(p=>p[0]<brow)&&q.some(p=>p[0]>brow)){
+      for(const side of [-1,1])browHalf(q,[h,h,k,k],side,color);
+      return;
+    }
     b.quad(...q,n,uv(q),color,b===pavement?seed:undefined);
   };
+  // The bank levels off along this terrain line on the west side. A slab
+  // laid straight across it left a trough up to 10 cm deep beside road 120.
+  function browHalf(q,lifts,side,color){
+    const part=[];
+    for(let i=0;i<4;i++){
+      const j=(i+1)%4,a=q[i],b=q[j],t=(brow-a[0])/(b[0]-a[0]);
+      if((a[0]-brow)*side>=0)part.push(a);
+      if((a[0]-brow)*(b[0]-brow)<0){
+        const z=a[2]+t*(b[2]-a[2]);
+        part.push([brow,ground(brow,z)+lifts[i]+t*(lifts[j]-lifts[i]),z]);
+      }
+    }
+    // Repeat the last corner of a triangle to keep the batch in quads.
+    for(let i=1;i<part.length-1;i+=2){
+      const face=[part[0],part[i],part[i+1],part[Math.min(i+2,part.length-1)]];
+      pavement.quad(...face,upward,uv(face),color,seed);
+    }
+  }
   const grey=lin('#84857f'),lip=lin('#a8a79d');
   const N=120;
   for(let i=0;i<N;i++){
