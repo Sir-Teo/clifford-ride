@@ -20,7 +20,7 @@ export function shower(){
 const overcast=[
   {top:0x637588,horizon:0xbdced7,cloud:0xd8e3eb,sun:0xdce8f8,direct:.48,ambient:1.48},
   {top:0x565d77,horizon:0xc1a49b,cloud:0xe6c9b3,sun:0xffcab1,direct:.64,ambient:1.16},
-  {top:0x101b30,horizon:0x364760,cloud:0x43536f,sun:0xb1c2d9,direct:.09,ambient:.64}
+  {top:0x12151d,horizon:0x393d47,cloud:0x4b4a50,sun:0xb1c2d9,direct:.09,ambient:.64}
 ];
 export function showerLight(time){
   return overcast[time];
