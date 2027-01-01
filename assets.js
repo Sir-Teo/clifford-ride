@@ -59,18 +59,11 @@ if(vK>3.5){vec2 pq=vMapUv*vec2(1536.,2112.)-vec2(8.,2050.);if(pq.x>205.)pq.x-=21
     'lp ? smoothstep(-.005,.005,vLamps.z) : 0.'):m}
 async function cars(compact,street) {
   try {
-    const [data,map,glass]=await Promise.all([pack('cars'),pic('cars.webp'),street]);
+    const [data,map,glass]=await Promise.all([pack('cars'),pic((compact?'compact-':'')+'cars.webp'),street]);
     // The UVs and plate coordinates refer to the source atlas. Halving both
-    // axes preserves those coordinates and saves ~12 MiB with mipmaps.
-    if(compact){
-      const atlas=document.createElement('canvas');
-      atlas.width=map.image.width/2;
-      atlas.height=map.image.height/2;
-      atlas.getContext('2d').drawImage(map.image,0,0,atlas.width,atlas.height);
-      map.image=atlas;
-      fixedArtwork(map);
-      map.anisotropy=2;
-    }
+    // axes preserves those coordinates and saves ~12 MiB with mipmaps, as
+    // well as the 13 MB needed to decode the full picture.
+    if(compact)map.anisotropy=2;
     const cars=data.h.cars.map(c=>{
       const levels=geos(data,c.geo);
       if(c.name==='compact'){
