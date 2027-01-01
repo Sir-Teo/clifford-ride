@@ -57,7 +57,7 @@ The path starts on the outside pavement and follows six posts up the slope. Widt
 
 ### Path light and chain
 
-[Look along the chain](../index.html#survey/1329.8/83.4/99/-12/68/.83). The two views above show the same short black light from opposite sides of the path. The pale band has a narrow dark divider. Its 54 cm height, offset behind the first post and the exposed edge of the paving are estimates. The fitting uses existing materials without a dynamic light. The [palm strip lights](tianhu-verge.md) follow the same pattern across the street.
+[Look along the chain](../index.html#survey/1329.8/83.4/99/-12/68/1). The two views above show the same short black light from opposite sides of the path. The pale band has a narrow dark divider. Its 54 cm height, offset behind the first post and the exposed edge of the paving are estimates. The fitting uses existing materials without a dynamic light. The [palm strip lights](tianhu-verge.md) follow the same pattern across the street.
 
 The hanging chain follows a curve between post heights. The gravel has 240 flecks scattered over the two sloping strips. Each fleck samples the height of the underlying face. The [slope test](../tests/tianhu-entry.test.mjs) checks the clearance on a synthetic incline and the spread across the bed. Desktop Chromium and mobile WebKit each covered the 17.77 m spur and the 720.20 m return route to 福宁路 with maximum steps of 12.51 and 12.42 cm respectively.
 

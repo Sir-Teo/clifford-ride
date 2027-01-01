@@ -69,7 +69,7 @@ test('draw facade channels at upload resolution, sharing the metal and roughness
   for(const name of ['old','mid','hi','villa','city','civic','hosp','glass']){
     const {map,normalMap,roughnessMap,metalnessMap,emissiveMap}=W.mats[name];
     assert.equal(metalnessMap,roughnessMap);
-    for(const [texture,size] of [[map,1536],[normalMap,1024],[roughnessMap,512],[emissiveMap,512]]){
+    for(const [texture,size] of [[map,1024],[normalMap,512],[roughnessMap,512],[emissiveMap,512]]){
       assert.equal(texture.image.width,size);
       assert.equal(texture.image.height,size);
       assert.equal(texture.onUpdate,releasePaint);

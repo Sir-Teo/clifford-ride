@@ -208,6 +208,11 @@ export function wallView(renderer,scene,camera,frame=renderer?.info?.render?.fra
       if(mesh.visible&&mesh.parent===scene&&mesh.layers.test(camera.layers)&&
          fixed(mesh)&&mesh.matrixWorld.equals(identity)){valid=false;break}
     }
+    // The hillside has its own conditions: the camera mode, the terrain
+    // tiles and their paint can all change without moving the lens.
+    const hill=state.hill??=[];hill.length=0;
+    addRidge(scene,camera,cache.reach,hill);
+    if(hill.length!==cache.hill||hill.length&&hill[0]!==candidates[candidates.length-hill.length])valid=false;
     if(valid)return active;
   }
   active.length=0;active.sectors=null;candidates.length=0;skipped.length=0;
@@ -255,7 +260,9 @@ export function wallView(renderer,scene,camera,frame=renderer?.info?.render?.fra
       candidates[k]=p;
     }
   }
+  const walls=candidates.length;
   addRidge(scene,camera,near,candidates);
+  cache.reach=near;cache.hill=candidates.length-walls;
   state.pool??=Array.from({length:limit+ridges.length},()=>new Float64Array(20));
   for(let i=0;i<candidates.length;i++)active.push(pyramid(candidates[i],eye,state.pool[i]));
   indexWalls(state,eye);
