@@ -363,7 +363,7 @@ function walls(W){
     W.panel('score',-17.959,2.42,z,.59,.37,Math.PI/2,'#ffffff',[[0,0],[1/6,0],[1/6,.247],[0,.247]]);
   }
   // Inferred. Cylinders and alarm beside the double doors.
-  firePoint(W,17.9,-8.4,[-1,0]);
+  firePoint(W,17.9,-8.4,-Math.PI/2);
   stacks.forEach((z,i)=>seat(W,z,i));
 }
 

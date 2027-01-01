@@ -1,5 +1,6 @@
 // The International gym's equipment classes come from the campus guide.
 // Layout, counts, finish and graphics are illustrative. See docs/school-fitness.md.
+import {switches,sockets} from './school-details.js';
 import {trophyLounge,trophyViews} from './school-trophy.js';
 
 export const fitnessViews=[
@@ -440,6 +441,8 @@ function frieze(W,b){
 export function makeFitness(W){
   const b=(...p)=>W.box('plain',...p);
   const line=(a,b,w,h,c)=>W.beam('metal',W.V(...a),W.V(...b),w,h,c);
+  switches(W,.72,5.198,Math.PI,4,{top:3.41});
+  sockets(W,4.469,-.6,-Math.PI/2,1,.36);sockets(W,-1.2,5.125,Math.PI,2,.36);
   artwork(W);shell(W,b);frieze(W,b);
   for(const x of mills)treadmill(W,b,line,x);
   freeWeights(W,b,line);

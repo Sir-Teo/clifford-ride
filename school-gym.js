@@ -606,7 +606,7 @@ function roof(W){
 
 export function makeGym(W){
   // The clerestory and door lights follow the sky. Lamps stay on.
-  W.mats.gymWindow=W.mats.glow.clone();
+  W.mats.gymWindow=W.frosted(.45);
   W.art('banner',512,512,banners);
   court(W);
   envelope(W);

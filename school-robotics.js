@@ -1,6 +1,6 @@
 // Clifford bilingual elementary AI classes. The activity and kit photos
 // show the lobed desks, tablet stands, practice mats and tracked robot cart.
-import {sockets,switches} from './school-room-fittings.js';
+import {sockets,switches} from './school-details.js';
 import {roomShell,pi,ink,steel,trim,pearl,paint} from './school-fittings.js';
 import {blueCurtain} from './school-secondary.js';
 import {projectBike,projectDisplay} from './school-project-bike.js';

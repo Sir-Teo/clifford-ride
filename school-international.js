@@ -1,5 +1,5 @@
 // All five galleries share the estate's walker, camera, sun and render target.
-import {Box3,Frustum,Group,Matrix4,PointLight,Vector3} from './lib/three.module.min.js';
+import {Box3,Frustum,Group,Matrix4,Vector3} from './lib/three.module.min.js';
 import {frontX,frontZ,classX,doorZ,depth,width,hallEnd,westEnd,floors,lastFloor,steps,stairRise,landing,lintel} from './international-plan.js';
 import {toCampus,toGallery,entranceX,entranceZ} from './international-axis.js';
 import {courtDoor,courtSill,courtVisible,passage,passageClear,passageFloor} from './school-court-stair.js';
@@ -60,7 +60,6 @@ export function internationalWalk(S,ground,compact,base){
       }))];
   });
   const spaces=levels.flat(),hall=levels[0][0];
-  const lamps=[0,1].map(()=>new PointLight(0xfff4e3,19,11,1.55));
   function mount(p,i){
     p.room=makeSchoolRoom(p.draw,compact);
     p.group=new Group();
@@ -69,7 +68,6 @@ export function internationalWalk(S,ground,compact,base){
     p.group.rotation.y=Math.PI/2;
     p.group.position.set(position.x,p.Y,position.z);
     p.group.add(...p.room.scene.children.filter(m=>m.isMesh));
-    if(p===hall)p.group.add(...lamps);
     // Upper floors have no sightline to the exterior.
     p.group.traverse(o=>i?o.layers.set(teachingLayer):o.layers.enable(teachingLayer));
     S.add(p.group);
@@ -77,7 +75,7 @@ export function internationalWalk(S,ground,compact,base){
   function release(p){
     S.remove(p.group);p.group.clear();p.room.dispose();p.group=p.room=null;
   }
-  function update(x,z,time,rain,eye,body,otherLamps){
+  function update(x,z,time,rain,eye,body){
     const dist=Math.hypot(x-frontX,z-frontZ);
     const current=body&&inside(x,z)?nearest(body.y):0;
     const world=toCampus(x,z);
@@ -111,14 +109,6 @@ export function internationalWalk(S,ground,compact,base){
     // Keep the passage visible to the lens resident between frames.
     const gallery=eye!=null&&eye>=height(4)&&x>classX+width?4:current;
     cis.update(world.x,world.z,gallery,time,rain);
-    if(!hall.room)return;
-    const local=lessonAt(z,current),inClass=x>classX&&local&&!cis.at(world.x,world.z,current);
-    const lift=onSteps(x,z)?stepHeight(z,body?.y??(eye!=null?eye-1.6:y))-y:current*rise;
-    for(const [i,lamp] of lamps.entries()){
-      lamp.visible=time===2&&!otherLamps;
-      const centre=inClass?local.z+3.04:z;
-      lamp.position.set(inClass?9.2+(i?1.48:-1.48):2.34,2.76+lift,Math.min(hallEnd[1]-1.8,Math.max(-12.7,centre-frontZ+(i?2.65:-2.65))));
-    }
   }
   function lessonAt(z,i=0){
     return floors[+i].find(d=>z>d.z-doorZ&&z<d.z-doorZ+(d.depth??depth));
@@ -205,11 +195,7 @@ export function internationalWalk(S,ground,compact,base){
       const visible=i===current||inFlight||!sideRoom&&!local&&adjacent&&(
         view.intersectsBox(flights[Math.min(i,current)])||i<current&&view.intersectsBox(signs[i]));
       const group=level[0].group;
-      if(group){
-        // Keep the shared pair of lamps active even above the lobby.
-        if(i===0){for(const o of group.children)if(o.isMesh)o.visible=!hide&&visible}
-        else group.visible=!hide&&visible;
-      }
+      if(group)group.visible=!hide&&visible;
       for(const p of level)if(p.lesson&&p.room)
         p.group.visible=!sideRoom&&(inFlight||i===current)&&(local?p.lesson===local:x>classX-.34||view.intersectsBox(p.aperture));
     }
@@ -217,7 +203,6 @@ export function internationalWalk(S,ground,compact,base){
   function showRooms(){
     cis.exterior();
     for(const p of spaces)if(p.room)p.group.visible=true;
-    if(hall.room)for(const o of hall.group.children)if(o.isMesh)o.visible=true;
   }
   function enclosed(cam){
     const {x,z}=toGallery(cam.position.x,cam.position.z),h=cam.position.y;
@@ -268,7 +253,7 @@ export function internationalWalk(S,ground,compact,base){
   const lessonFloor=(i,d)=>levels[i].find(p=>p.lesson===d).room?.floors[0];
   return {
     inside:(x,z)=>inside(into(z),along(x)),
-    update:(x,z,time,rain,eye,body,otherLamps)=>update(into(z),along(x),time,rain,eye,body,otherLamps),
+    update:(x,z,time,rain,eye,body)=>update(into(z),along(x),time,rain,eye,body),
     pass:(x,z,eye,feet)=>pass(into(z),along(x),eye,feet),
     level:(x,z,feet)=>level(into(z),along(x),feet),
     onSteps:(x,z)=>onSteps(into(z),along(x)),

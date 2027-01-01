@@ -1,6 +1,6 @@
 // Clifford Elementary's Music Room. The camera looks across the rug
 // toward the blue cabinet and the teaching desk. See docs/school-music.md.
-import {sockets,switches} from './school-room-fittings.js';
+import {sockets,switches} from './school-details.js';
 import {ensemble,instruments} from './school-ensemble.js';
 import {roomShell,bookSpine,ink,steel,pearl,trim,paint,pi} from './school-fittings.js';
 

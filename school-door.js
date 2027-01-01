@@ -2,7 +2,7 @@
 // face the lawn. The classroom's local -X wall faces north in the estate.
 import {southRooms} from './school-south.js';
 import {linkPass} from './school-south-plan.js';
-import {Group,PointLight} from './lib/three.module.min.js';
+import {Group} from './lib/three.module.min.js';
 import {recreationWalk} from './school-recreation.js';
 import {teachingWalk,secondaryLayer} from './school-teaching-walk.js';
 import {teachingLayer,internationalWalk} from './school-international.js';
@@ -16,7 +16,7 @@ export const schoolStart={x:307.65,z:-142.1,h:Math.PI};
 const X=schoolStart.x;
 export function schoolDoor(S,ground,compact,internationalBase){
   const floor=ground(X,-132.36)+.464;
-  let room,passage,group,light;
+  let room,passage,group;
   const clamp=t=>Math.max(0,Math.min(1,t));
   const adminTop=ground(330.14,-153.28)+.13;
   const stair=x=>adminTop+.17*clamp((x-338.91)/.38)+1.63*clamp((x-339.29)/2.28);
@@ -39,15 +39,15 @@ export function schoolDoor(S,ground,compact,internationalBase){
     south.update(x,z,time,rain);
     lower.update(x,z,time,rain,eye);
     sports.update(x,z,eye,time,rain);
-    const highLit=high.update(x,z,eye,time,rain);
-    wing.update(x,z,time,rain,eye,body,highLit);
-    const upperLit=upper.update(x,z,eye,time,rain);
+    high.update(x,z,eye,time,rain);
+    wing.update(x,z,time,rain,eye,body);
+    upper.update(x,z,eye,time,rain);
     const d=(x-304)**2+(z+121)**2;
     if(room&&d>110**2){
       lower.connect(null,null);
       S.remove(group);
       group.clear();room.dispose();passage.dispose();passage=null;
-      room=group=light=null;
+      room=group=null;
     }else if(!room&&(d<72**2||lower.inside(x,z))){
       room=makeSchoolRoom(makeOpenLowerRoom,compact);
       group=new Group();
@@ -57,13 +57,6 @@ export function schoolDoor(S,ground,compact,internationalBase){
       // Only the meshes join the estate. Its own sun, weather, render
       // target and camera continue across the threshold.
       group.add(...room.scene.children.filter(m=>m.isMesh));
-      // Ceiling lights over the carpet and in the porch. Keep the
-      // exterior surroundings dark enough to read through the open door.
-      light=new Group();
-      for(const [x,y,z,intensity] of [[0,3,4.8,26],[-6.95,2.64,1.46,16]]){
-        const lamp=new PointLight(0xfff3df,intensity,9,1.6);
-        lamp.position.set(x,y,z);light.add(lamp);
-      }
       passage=makeSchoolRoom(W=>{
         makePassage(W);
         roomDoors(W,[...passageRooms,
@@ -75,20 +68,13 @@ export function schoolDoor(S,ground,compact,internationalBase){
       hall.rotation.y=Math.PI/2;
       hall.position.set(4.8,0,1.46);
       hall.add(...passage.scene.children.filter(m=>m.isMesh));
-      group.add(light,hall);
+      group.add(hall);
       lower.connect(group,hall);
-      // Retain the two-light budget when moving between the rooms.
-      for(let j=0;j<2;j++){
-        const lamp=new PointLight(0xfff3df,39,12,1.45);
-        lamp.position.set(9.4+j*10.6,2.9,1.46);light.add(lamp);
-      }
       group.traverse(o=>o.layers.enable(passageLayer));
       S.add(group);
     }
-    if(light){
+    if(room){
       room.setSky(time,rain);passage.setSky(time,rain);
-      light.visible=time===2&&!upperLit;
-      light.children.forEach((lamp,i)=>lamp.visible=(i<2)===(z<passageZ));
     }
   }
   function inside(x,z){

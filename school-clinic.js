@@ -1,6 +1,6 @@
 // The two-bed end of the school clinic follows the unoccupied view in
 // the facilities gallery. The reverse is an estimate. All units in metres.
-import {eyeChart,firstAid,switches} from './school-room-fittings.js';
+import {eyeChart,firstAid,switches} from './school-details.js';
 import {ink,trim,pearl,steel,pi} from './school-fittings.js';
 
 export const clinicViews=[

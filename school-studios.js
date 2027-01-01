@@ -291,7 +291,7 @@ function studio(W,maker){
       b(x,.598,z+.164,.387,.272,.034,c,0,.104);
     }else{
       const edge=maker?birch:maple,face=maker?maple:birch;
-      turned(W,'plain',x,.429,z,[[.19,0],[.195,.041],[.186,.052],[0,.052]],[edge,edge,face,face],12);
+      turned(W,'plain',x,.429,z,[[.19,0],[.195,.047]],edge,16);turned(W,'plain',x,.476,z,[[.195,0],[0,.005]],face,16);
     }
     for(const s of [-1,1]){
       b(x,.163,z+s*.142,.295,.018,.019,steel);
@@ -443,9 +443,8 @@ export function makeArt(W){
   }
   function fruit(x,y,z,n){
     const c=n%2?'#dc5429':'#ffb02f';
-    cyl('plain',x,y,z,.033,.059,c,10,.075,1);
-    cyl('plain',x,y+.059,z,.075,.084,c,10,.044,2);
-    rod([x,y+.142,z],[x-.021,y+.184,z],.01,ink);
+    turned(W,'plain',x,y,z,[[.03,0],[.062,.022],[.077,.06],[.071,.1],[.047,.134],[.016,.137],[0,.126]],c,W.compact?10:12);
+    rod([x,y+.126,z],[x-.021,y+.184,z],.01,ink);
     b(x+.031,y+.153,z,.079,.014,.038,leaf,-.41,0,.28);
   }
   for(const [j,[x,z]] of positions.entries()){
@@ -470,9 +469,7 @@ export function makeArt(W){
   for(const z of [2,5.1,6.24,9.924])brushes(4.617,.836,z,Math.floor(z));
   // Demonstration still life, with the same citrus motif as the prints.
   b(0,.8,.655,1.383,.015,.753,teal,.072);
-  cyl('plain',-.27,.815,.616,.118,.226,blue,16,.161,0);
-  cyl('plain',-.27,1.041,.616,.161,.118,blue,16,.065,0);
-  cyl('plain',-.27,1.159,.616,.065,.091,blue,16,.065,2);
+  turned(W,'plain',-.27,.815,.616,[[.112,0],[.139,.09],[.161,.2],[.152,.26],[.088,.335],[.066,.38],[.073,.435],[.058,.435],[.05,.38]],blue,18);
   for(let j=0;j<6;j++){
     const x=-.27+.212*Math.cos(j*6.95),y=1.469+.117*Math.sin(j*1.24),z=.616+.141*Math.sin(j*6.95);
     rod([-.27,1.237,.616],[x,y,z],.009,leaf);

@@ -282,21 +282,13 @@ test('the facade and both survey seams clear the upper entrance in either windin
   }
 });
 
-for(const compact of [true,false])test('one lamp pair covers both sides of the elementary lawn at night, compact='+compact,()=>fixtures(()=>{
+for(const compact of [true,false])test('crossing the elementary lawn at night never changes the estate light count, compact='+compact,()=>fixtures(()=>{
   const scene=new Scene(),d=schoolDoor(scene,()=>33,compact);
   for(const z of [-128,-142,-154,-160,-182,-191,-201,-185,-160,-141,-122,-108]){
     d.update(X,z,2,0,35);
-    const lights=[];
-    scene.traverseVisible(o=>{if(o.isPointLight)lights.push(o)});
-    assert.equal(lights.length,2,String(z));
-    for(const lamp of lights){
-      let p=lamp;
-      while(p.parent!==scene)p=p.parent;
-      assert.ok(p.name.startsWith(z< -156.5?'Upper':'Lower'));
-    }
+    assert.ok(scene.children.length);
+    scene.traverse(o=>assert.ok(!o.isPointLight,String(z)));
   }
-  d.update(X,-160,0,0,35);
-  scene.traverseVisible(o=>assert.ok(!o.isPointLight));
   d.update(0,0,0);
 }));
 

@@ -1,5 +1,6 @@
 // Sports day, 03:42–04:45. Local room axes, inferred floor plan and exit.
 // The gallery's backless benches remain in school-cafeteria.js.
+import {turned} from './school-details.js';
 import {DoubleSide} from './lib/three.module.min.js';
 
 export const diningViews=[
@@ -381,7 +382,8 @@ function satchel({box,buf,lin}){
 
 // The camera shifts focus from the meal to two dark, padded earcups
 // at 03:44–46. Their axis lies across the table, the band rests flat.
-function headphones({buf,lin,beam,V,cyl,box}){
+function headphones(W){
+  const {buf,lin,beam,V,box}=W;
   const x=bandX,z=bandZ,b=buf('metal');
   const bands=[[.047,.024,'#242731'],[.044,.036,'#232630'],[.05,.048,'#303543'],
     [.071,.048,'#171e27'],[.074,.044,'#495b75'],[.081,.046,'#344962'],[.097,.044,'#28394d'],[.104,.037]];
@@ -409,8 +411,8 @@ function headphones({buf,lin,beam,V,cyl,box}){
     buf('shell').quad(q(a,0),q(A,0),q(A,.026),q(a,.026),[Math.cos(t),0,Math.sin(t)],uv,lin('#263549'));
     b.quad(q(a,.026),q(A,.026),q(A,.026,.091),q(a,.026,.091),[0,1,0],uv,lin('#425169'));
   }
-  cyl('plain',bottleX,.774,bottleZ,.042,.204,'#64abc8',12);
-  cyl('plain',bottleX,.978,bottleZ,.045,.052,'#78b9db',12,.039);
+  turned(W,'plain',bottleX,.774,bottleZ,[[.039,0],[.042,.006],[.042,.198],[.038,.204],[.045,.206],[.045,.243],[.038,.256],[0,.258]],
+    ['#5c9fbb','#64abc8','#64abc8','#3d7d97','#78b9db','#78b9db','#8ac6e4','#8ac6e4'],18);
   box('plain',bottleX+.041,.969,bottleZ,.012,.028,.019,'#347293');
 }
 
@@ -458,7 +460,8 @@ function service({box,beam,V,cyl,buf,lin}){
   }
 }
 
-function meal({box,cyl,buf,lin,panel},x,z,milk){
+function meal(W,x,z,milk){
+  const {box,buf,lin,panel}=W;
   // A shallow divided metal tray with chopsticks and a bun.
   const m=(...p)=>box('metal',...p);
   m(x,.776,z,.302,.023,.426,'#839095');
@@ -483,8 +486,8 @@ function meal({box,cyl,buf,lin,panel},x,z,milk){
   }
   for(let j=0;j<3;j++){
     const u=x-.087,Z=z+.046+j*.05;
-    cyl('plain',u,.799,Z,.023,.031,'#d87d25',10,.026,2);
-    cyl('plain',u,.83,Z,.024,.009,'#ffc053',10,.014,2);
+    turned(W,'plain',u,.799,Z,[[.016,0],[.028,.015],[.019,.035],[0,.04]],
+      ['#d87d25','#dd8127','#ffb649','#ffc053'],10);
     for(const s of sides)box('plain',u+.019*s,.803+.008*j,z-.052-.054*j,.04,.022,.068,
       s<0?'#759135':'#4d792c',s*.47,j*.14,s*.23);
   }

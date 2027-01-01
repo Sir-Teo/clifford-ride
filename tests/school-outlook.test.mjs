@@ -76,7 +76,7 @@ test('wall fittings stay flush and the extinguisher box blocks the walker',()=>{
   const room=makeSchoolRoom(W=>{
     W.box('plain',0,-.1,4,8,.1,8,'#ffffff');
     roomFittings(W,8,8,3.2,{z:2,width:1.2});
-    firePoint(W,-4,6,[1,0]);
+    firePoint(W,-4,6,Math.PI/2);
   },true);
   const [{geometry}]=meshes(room),p=geometry.attributes.position;
   for(let i=0;i<p.count;i++){

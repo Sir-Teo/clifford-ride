@@ -190,7 +190,7 @@ test('upper school paving, four badminton courts and all six levels share the su
 
 test('room cylinders share ring vertices with separate flat caps and no degenerate faces',()=>{
   for(const r1 of [0,.5,1]){
-    const {scene,dispose}=build(W=>W.cyl('metal',0,0,0,1,2,'#ffffff',16,r1),true);
+    const {scene,dispose}=build(W=>W.cyl('metal',0,1,0,1,2,'#ffffff',16,r1),true);
     const g=scene.children.find(m=>m.isMesh).geometry;
     const p=g.attributes.position;
     assert.equal(p.count,66);

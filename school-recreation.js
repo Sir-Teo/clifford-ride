@@ -1,6 +1,6 @@
 // Face east from 学院路. Lobby +X points south and +Z points back to
 // the steps. Use the same transforms for floors, the lens and the exit.
-import {Box3,Frustum,Group,Matrix4,PointLight,Vector3} from './lib/three.module.min.js';
+import {Box3,Frustum,Group,Matrix4,Vector3} from './lib/three.module.min.js';
 import {makeSchoolRoom} from './school-room.js';
 import {makeStudio,danceViews} from './school-dance.js';
 import {makeFitness,fitnessViews} from './school-fitness.js';
@@ -127,7 +127,7 @@ export function recreationWalk(S,ground,compact){
     return {room,group};
   }
   function lobby(W){makeFoyer(W,'sports');courtHall(W)}
-  let hall,dance,weights,court,lights,link,steps,badminton,music,event;
+  let hall,dance,weights,court,link,steps,badminton,music,event;
   function alumni(W){
     makeAlumni(W);
     // Share both display textures and the local light volume at any distance.
@@ -161,16 +161,10 @@ export function recreationWalk(S,ground,compact){
     if(!hall){
       if(eye>y+16||!inside(x,z)&&(eye>y+8||r>32**2||d<-.5))return;
       hall=mount(lobby,'Recreation Center · 体艺综合楼');
-      lights=new Group();
-      for(let i=0;i<2;i++){
-        const lamp=new PointLight(0xfff3db,35,13,1.43);
-        lamp.layers.enable(layer);lights.add(lamp);
-      }
-      hall.group.add(lights);
     }else if(eye>y+16||r>43**2&&!inside(x,z)){
       release(hall);release(dance);release(weights);release(court);
       release(steps);release(link);release(badminton);release(music);release(event);
-      music=event=dance=weights=court=hall=lights=link=steps=badminton=null;
+      music=event=dance=weights=court=hall=link=steps=badminton=null;
       return;
     }
     const h=eye-y,upper=h>8.5,well=stairWell(x,z),route=passage(x,z);
@@ -214,36 +208,6 @@ export function recreationWalk(S,ground,compact){
     for(const p of [dance,weights,court,music,event])if(p){
       p.group.visible=d<.35;
       p.room.setSky(time,rain);
-    }
-    lights.visible=time===2;
-    if(lights.visible){
-      const k=Math.max(0,Math.min(1,(Math.abs(u)-1.2)/3.8));
-      const west=Math.min(1,Math.max(0,(-v-6)/10));
-      const [a,b]=lights.children;
-      if(above){
-        const high=upper&&!well;
-        const t=high?1:well?Math.min(1,Math.max(0,(h-10.6)/1.1)):0;
-        const point=(l,px,py,pz,qx,qz)=>{
-          l.position.set(pz-Z+t*(qz-pz),py+t*(topFloor+7-py),X-px-t*(qx-px));
-          l.intensity=16+t*109;l.distance=14+t*13;
-        };
-        point(a,270,Math.min(h+1.3,topFloor+3),axis,289,-382);
-        point(b,route?285:274,h+.9,route?-387:axis,310,-370);
-      }else if(south){
-        a.position.set(12.3,4.39,-12);
-        b.position.set(18.66,4.21,-15.5);
-        a.intensity=b.intensity=49;a.distance=b.distance=14;
-      }else if(v< -17){
-        const t=Math.min(1,(-v-17)/6);
-        a.position.set(-7*t,3+4*t,-15-13*t);
-        b.position.set(7*t,3+4*t,-19-30*t);
-        a.intensity=b.intensity=24+t*107;a.distance=b.distance=13+t*17;
-      }else{
-        const f=u<0;
-        a.intensity=b.intensity=24-(f?12:5)*k*(1-west);a.distance=b.distance=13;
-        a.position.set((f?-7:7)*k,3,-.28-2.57*k-14.72*west);
-        b.position.set((f?-8:14.7)*k,3,-7.6+(f?-1.86:4.74)*k-11.4*west);
-      }
     }
   }
   function level(x,z,feet=y){

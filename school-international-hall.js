@@ -399,7 +399,7 @@ function upperGallery(W,storey){
     }
   }
   // Inferred. Cylinders stand below the boards between windows.
-  for(const z of [-6.3,11.36])firePoint(W,.124,z,[1,0],{alarm:false});
+  for(const z of [-6.3,11.36])firePoint(W,.124,z,Math.PI/2,{alarm:false});
   for(const z of [-7.4,3.55,12.6])detector(W,1.62,3.3,z);
   W.art('poetry',1024,1024,g=>{
     landingGuide(g,storey);
