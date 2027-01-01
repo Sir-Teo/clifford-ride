@@ -2,7 +2,7 @@
 
 [Look down at the plaza](https://teozeng.dev/clifford-ride/#qianse). The long garden separates 绿怡东路 on the west from the narrow lane along 绿怡花园 on the east. The round paving lies just south of the axis of 绿怡花园十二街. In the [map export](../data/world.json) these are area 135 and roads 580, 626 and 633. The 千色园 place label marks the park near the plaza.
 
-Choose **Places → Qianse Garden** to [ride to the tortoise and rabbit](../index.html#parkride). The photographer confirmed that the figures are in 千色园. The [street views and measured bearings](park-walk.md#locating-the-court-on-绿怡东路) put them in the northern grove by 绿怡十七街. The path to the plaza includes an estimated connection under the trees. The [brick walk](../index.html#brickride) has its own start.
+Choose **Qianse Garden** at the start to [ride to the tortoise and rabbit](../index.html#parkride). The photographer confirmed that the figures are in 千色园. The [street views and measured bearings](park-walk.md#locating-the-court-on-绿怡东路) put them in the northern grove by 绿怡十七街. The path to the plaza includes an estimated connection under the trees. The [brick walk](../index.html#brickride) has its own start.
 
 ## Locating the centre
 

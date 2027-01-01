@@ -1,8 +1,5 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {join} from 'node:path';
-import * as world from '../../world.js';
-import {snapshot} from './map.mjs';
-import {packMap} from './map-pack.mjs';
 import {packModel,packVehicles,packWalker} from './models.mjs';
 import {residents} from '../../residents.js';
 import {walkerModel} from '../../texture-copies.js';
@@ -16,9 +13,6 @@ writeFileSync(join(folder,'world.bin'),survey);
 console.log('world',survey.length,'bytes');
 const outlines=JSON.parse(readFileSync(new URL('../../data/compact.json',import.meta.url)));
 writeFileSync(join(folder,'compact.json'),JSON.stringify(packOutlines(outlines,data.buildings)));
-world.setData(data);
-world.prepRoads();
-writeFileSync(join(folder,'map.json'),packMap(snapshot()));
 
 for(const id of ['cars','scooter']){
   const model=JSON.parse(readFileSync(new URL('../../models/'+id+'.json',import.meta.url)));

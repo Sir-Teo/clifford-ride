@@ -15,7 +15,6 @@ const tag=apple?'webkit':quality;
     const errors=[],requests=[];
     p.on('request',r=>{if(new URL(r.url()).hostname.endsWith('bilibili.com'))requests.push(r.url())});
     const {schoolRooms}=await import('../school-tour.js');
-    const {roomFilms}=await import('../school-film-links.js');
     p.on('pageerror',e=>errors.push(e.message));
     p.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|THREE/.test(m.text()))errors.push(m.text().slice(0,300))});
     await p.addInitScript(zh=>{
@@ -32,13 +31,10 @@ const tag=apple?'webkit':quality;
       for(let i=0;i<count;i++)ride.tick(.05);
       if(draw)ride.render();
       const {R,cam,mode,interior}=ride,$=id=>document.getElementById(id);
-      const link=$('shotSource'),box=link.getBoundingClientRect();
-      return {pins:!$('pins').hidden,mode,interior,eye:cam.position.toArray(),direction:cam.getWorldDirection(cam.position.clone()).toArray(),
+      return {mode,interior,eye:cam.position.toArray(),direction:cam.getWorldDirection(cam.position.clone()).toArray(),
         hash:location.hash,fov:cam.fov,aspect:cam.aspect,zoom:cam.zoom,
         triangles:R.info.render.triangles,calls:R.info.render.calls,
-        error:draw?R.getContext().getError():0,film:link.getAttribute('href'),
-        reachable:document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)===link,
-        view:$('roomShots').hidden?null:$('shotNumber').textContent,camera:!$('lens').hidden};
+        error:draw?R.getContext().getError():0,camera:!$('lens').hidden};
     },[count,draw]);
     // With hundreds of changes WebKit may suspend even fragment writes.
     // Check the camera immediately and give only the address bar time to catch up.
@@ -47,6 +43,7 @@ const tag=apple?'webkit':quality;
       await p.waitForFunction(hash=>location.hash===hash,expected,{timeout:14000,polling:50});
       return {...s,hash:await p.evaluate(()=>location.hash)};
     };
+    const shot=n=>p.evaluate(n=>ride.shot(n-1),n);
     const near=(a,b,id)=>assert.ok(Math.abs(a-b)<1e-5,id+' '+a+' expected '+b);
     // The compact map rounds the ground elevation at the west wing.
     const cisFloor=quality==='full'?31.669166:31.67;
@@ -70,13 +67,8 @@ const tag=apple?'webkit':quality;
       assert.equal(s.error,0,key);
       assert.equal(s.mode,'ride');
       assert.equal(s.interior,lower?undefined:id,key);
-      assert.equal(s.pins,false,key);
       assert.equal(s.camera,true,key);
       assert.equal(s.hash,'#school/'+key);
-      assert.equal(s.view,n+' / '+views.length,key);
-      const source=roomFilms[id]?.[n];
-      assert.equal(s.film,source?'https://www.bilibili.com/video/'+source[0]+'/?t='+source[1]:null,key);
-      assert.equal(s.reachable,!!source,key);
       near(s.eye[0],south?south[0]+x*south[3]:cis?cis[0]-x:well?304.5+(entry?x:z):
         court?305.2+x:play?307.2-x:garden?326.5+x:clinic?299.594+z:music?300.869-x:library?316.306+x:second?314.58-z:lab?320.39+z:dining?325.57-x:science?315.25+x:wing?wing[0]+z:ink?313.65+x:lower?309.11-z:upper?307.65+x:ca?306.75-x:dance?268.7-z:gym?309.2-z:concert?277.25+.85*z:alumni?344.4-z:weights?269.92+x:x,key);
       if(south)near(s.eye[1],south[1]+y,key);
@@ -104,7 +96,7 @@ const tag=apple?'webkit':quality;
     await snap('direct');
     await p.mouse.move(202,345);await p.mouse.down();
     await p.mouse.move(70,375,{steps:5});await p.mouse.up();
-    await p.click('#lensIn');
+    await p.keyboard.press('=');
     const aimed=await info();
     assert.notDeepEqual(aimed.direction,direct.direction);
     assert.deepEqual(aimed.eye,direct.eye);
@@ -123,51 +115,32 @@ const tag=apple?'webkit':quality;
         throw new DOMException('Rate limited','SecurityError');
       };
     });
-    await p.keyboard.press('[');
-    check('ca',2,await info());
-    await p.keyboard.press(']');
-    check('ca',3,await info());
+    for(const n of [2,3]){await shot(n);check('ca',n,await info())}
     await p.keyboard.press('Escape');
     const walk=await info();
     assert.equal(walk.camera,false);
     assert.equal(walk.hash,'#school/ca');
     assert.equal(walk.interior,'ca');
-    assert.ok(await p.isVisible('#campusButton'));
     await snap('walk');
     await p.keyboard.press('p');
     const here=await info();
-    assert.equal(here.view,apple?'当前视角':'Your view');
-    assert.equal(here.film,null);
     assert.notDeepEqual(here.eye,direct.eye);
-    await p.click('#shotPrev');
-    check('ca',9,await info());
-    await p.click('#shotNext');
-    check('ca',1,await info());
-    await p.keyboard.press('p');await info();
-    await p.keyboard.press('p');
-    assert.deepEqual((await info()).eye,here.eye);
     await p.click('#lensClose');
     await p.keyboard.down('s');
     assert.equal((await info(20)).interior,'high');
     await p.keyboard.up('s');
-    await p.keyboard.press('p');
-    assert.equal((await info()).view,null);
-    await p.keyboard.press('p');
     await snap('lobby');
     // Open every registered room from the directory. Both elementary classrooms
     // CA and the open Recreation Center rooms share the outdoor scene and the campus coordinate frame.
     let total=0;
     for(const [id,,,,views] of schoolRooms){
-      await p.keyboard.press('e');await p.click('#indoors');
-      await p.click('[data-site="'+id+'"]');
+      await p.evaluate(id=>ride.go('#school/'+id),id);
       const initial=await info(4,false);
       if(id==='lower')initialFloor=await p.evaluate(()=>ride.player.y);
       assert.ok(!initial.camera,id);
       await p.keyboard.press('p');
-      const eye=await info(1,false);
-      assert.equal(eye.view,here.view,id);
       for(let j=1;j<=views.length;j++){
-        await p.click('#shotNext');
+        await shot(j);
         const s=await info(1,j===1||!!output);
         check(id,j,await settledHash(s,'#school/'+id+'/'+j));
         if(j===1&&id!=='lower'){
@@ -186,29 +159,18 @@ const tag=apple?'webkit':quality;
     assert.deepEqual(requests,[]);
     // An unnumbered room from the map starts on foot, with its exit
     // compass and the same P control as an ordinary visit.
-    url.searchParams.set('quality','explore');
-    url.hash='#explore/255/-156/3';
-    await p.goto(url.href,{waitUntil:'domcontentloaded'});
-    await p.waitForSelector('#load',{state:'detached'});
-    await p.fill('#mapSearch',apple?'祈福英语实验学校':'Clifford School');
+    await p.click('#bPause');
+    await p.fill('.qfFind input',apple?'医务室':'Upper Elementary library');
     await p.keyboard.press('Enter');
-    assert.equal(await p.isVisible('#mapPhoto'),false);
-    assert.ok(await p.isEnabled('#rideHere'));
-    await p.fill('#mapSearch',apple?'祈福英校校医室':'Clifford School Upper Elementary library');
-    await p.keyboard.press('Enter');
-    await p.waitForSelector('#mapPhoto');
-    await snap('map');
-    await p.click('#mapPhoto');
+    await p.click('#pzGo');
     const id=apple?'clinic':'stacks';
     await p.waitForURL(u=>u.hash==='#school/'+id);
-    await ready();
     const arrival=await info(8);
     assert.equal(arrival.mode,'ride');
     assert.equal(arrival.interior,id);
     assert.equal(arrival.camera,false);
-    assert.ok(await p.isVisible('#campusButton'));
     await p.keyboard.press('p');
-    await p.click('#shotNext');
+    await shot(1);
     check(id,1,await info());
     if(id==='stacks'){
       await p.click('#lensClose');

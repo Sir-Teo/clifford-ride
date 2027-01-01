@@ -1,6 +1,6 @@
 # 绿怡花园 · Reading the roofs
 
-The [十八街 ride](https://teozeng.dev/clifford-ride/#ride18) passes the two rows beside the featured courtyard. The [九街 ride](https://teozeng.dev/clifford-ride/#ride9) follows the transition between the detached houses and the wider blocks. North is up in the [garden plan](https://teozeng.dev/clifford-ride/layout.html#corner).
+The [十八街 ride](https://teozeng.dev/clifford-ride/#ride18) passes the two rows beside the featured courtyard. The [九街 ride](https://teozeng.dev/clifford-ride/#ride9) follows the transition between the detached houses and the wider blocks. North is up in the
 
 ## The two rows on 十八街
 

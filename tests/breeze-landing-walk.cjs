@@ -5,7 +5,7 @@ const assert=require('node:assert/strict');
 const bays=require('./aisle-fixture.cjs')('迎风阁 photo row',[354.3,351.4,348.5].map((z,i)=>
   [20,-1110.1,z,[[i?25:24,.2,0],[38,.2,-1],[17,.2,0],[10,0,0]]]));
 run('survey/-1105.37/355.9/355/9/72/1.76',[async(p,q)=>{
-  await p[q==='compact'?'tap':'click']('#bRideHere');
+  await p[q==='compact'?'tap':'click']('#bLand');
   const result=await p.evaluate(async()=>{
     const {tick,render,player:b,key,blocked,clearFoot,surf,R}=ride;
     const W=await import('./world.js');

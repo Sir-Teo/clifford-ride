@@ -1,6 +1,6 @@
 # Development notes · Main gate to Clifford Lake
 
-The current [route planner](route-planner.md) connects 20 stops, including 千色园 (Qianse Garden), across 380 directed routes. In 3D, rides start at rest and use manual controls. See [Start riding](../README.md#start-riding), [building sources](footprint-sources.md), [station entrances](shiguanglu.md) and [rendering measurements](render-submissions.md).
+In 3D, rides start at rest and use manual controls. See [Start riding](../README.md#start-riding), [building sources](footprint-sources.md), [station entrances](shiguanglu.md) and [rendering measurements](render-submissions.md).
 
 The measurements below describe the earlier guided build at `b260c4f`, when the map had 19 stops.
 

@@ -33,7 +33,7 @@ async function bootFailures(page) {
   await retry.waitFor();
   assert.match(await message.innerText(), /could not start/);
 
-  const map=page.locator('#load a[data-mode="explore"]');
+  const map=page.locator('#load a');
   const historyLength=await page.evaluate(()=>history.length);
   // A modified click must reach the browser. Cancel the synthetic event
   // at the document so this check doesn't actually open a second tab.
@@ -43,34 +43,22 @@ async function bootFailures(page) {
     link.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true,metaKey:true}));
     return handled;
   }),false);
-  await map.click();
-  await page.waitForSelector('#mapCycle');
+  await Promise.all([page.waitForEvent('load'),map.click()]);
+  assert.equal(new URL(page.url()).searchParams.get('quality'),'compact');
+  await retry.waitFor();
+  assert.equal(await map.isVisible(),false);
   assert.equal(await page.evaluate(()=>history.length),historyLength);
 }
 
-async function rejectedHistory(page){
-  // Emulate an offline tab where the restored map cannot rewrite the
-  // compact URL. A fragment-only change would leave this map running.
-  await page.addInitScript(()=>{
-    history.replaceState=()=>{throw new DOMException('Blocked','SecurityError')};
-  });
+// Links to the former street map open the same place in the game.
+async function formerMap(page){
   await page.route('**/app.js',r=>r.fulfill({contentType:'text/javascript',
-    body:'document.body.dataset.scene=location.hash'}));
-  await page.goto(url+'?quality=explore');
-  await page.waitForSelector('#mapCycle');
-  for(const [button,hash] of [['mapPhoto','#no2'],['mapAir','#air/'],['rideHere','#bike/']]){
-    await page.evaluate(()=>sessionStorage.setItem('clifford-ride-compact-pending','1'));
-    const source=url+'?quality=compact&time=night#bike/215/-519/0';
-    await page.goto(source);
-    await page.waitForSelector('#mapCycle');
-    assert.equal(page.url(),source);
-    assert.equal(await page.evaluate(()=>document.body.dataset.mapRecovery),'interrupted');
-    await page.fill('#mapSearch','No. 2');
-    await page.keyboard.press('Enter');
-    await page.click('#'+button);
+    body:'document.body.dataset.scene=location.search+location.hash'}));
+  for(const mode of ['map','explore']){
+    await page.goto('about:blank');
+    await page.goto(url+'?quality='+mode+'&time=night#explore/215/-519/2');
     await page.waitForFunction(()=>document.body.dataset.scene);
-    assert.ok(new URL(page.url()).hash.startsWith(hash));
-    assert.equal(new URL(page.url()).searchParams.get('time'),'night');
+    assert.equal(await page.evaluate(()=>document.body.dataset.scene),'?time=night#explore/215/-519/2');
   }
 }
 
@@ -135,7 +123,7 @@ async function run() {
     args: ['--enable-unsafe-swiftshader','--use-angle=swiftshader']
   });
   try {
-    for (const check of [bootFailures,rejectedHistory,assets]) {
+    for (const check of [bootFailures,formerMap,assets]) {
       const page = await browser.newPage({viewport:{width:390,height:844}});
       const errors = [];
       page.on('pageerror',e => errors.push(e.message));

@@ -39,6 +39,6 @@ At build time the 3D doorway planner finds the selected stair, its outward norma
 
 Before choosing a direction the builder checks the clearance used by the ride, including the angle and length of nearby parked vehicles. It can switch to the other side on a two-way lane when the usual starting position is obstructed. One-way restrictions still apply. The six [opposing approaches on 康怡六街](kangyi-upper.md) use the lane between their doors. The direction places the rider on the side nearest the selected garden path. This keeps the starts for the two records marked 6 on opposite sides, 2.2 m apart.
 
-The [map tests](../tests/kangyi-map.test.mjs) check source links, site limits, search, the two copies of number 6 and each start against the modelled walk. The [browser test](../tests/qingyi-addresses.cjs) drives away from every start here and in 青怡居 in both graphics modes. The [mobile check](../tests/explorer.cjs) opens both sixth-street results and tests the displayed names and riding positions.
+The [map tests](../tests/kangyi-map.test.mjs) check source links, site limits, search, the two copies of number 6 and each start against the modelled walk. The [browser test](../tests/qingyi-addresses.cjs) drives away from every start here and in 青怡居 in both graphics modes.
 
 Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL.

@@ -2,7 +2,7 @@
 
 The club stands across 福华路 from 祈福缤纷世界, at the end of the [east footbridge](wonderland-bridges.md). From street level, look for the cream curved entrance with dark windows and a sweeping canopy. From above, look for **four blue tennis courts** in two pairs with a green surround. The pool complex lies east of the courts.
 
-[Ride the 140 m lane](https://teozeng.dev/clifford-ride/#club) past the clock and the curved entrance. The ride takes about 69 seconds. [Compare the earlier game layout with this one](https://teozeng.dev/clifford-ride/layout.html#club). The comparison shows two versions of the model. It does not assign a construction date to either version.
+[Ride the 140 m lane](https://teozeng.dev/clifford-ride/#club) past the clock and the curved entrance. The ride takes about 69 seconds. The comparison shows two versions of the model. It does not assign a construction date to either version.
 
 | View | What to look for |
 | --- | --- |

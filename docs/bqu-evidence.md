@@ -1,6 +1,6 @@
 # B区 · The two signs on 福临十一街
 
-[Ride through B区](https://teozeng.dev/clifford-ride/#bqu) or [compare the plans](https://teozeng.dev/clifford-ride/layout.html#bqu). The bike follows 610 metres of streets. It starts eastbound on 8th Street, turns south along 福临路, then returns west on 11th Street. Look left at the last pair of gates.
+[Ride through B区](https://teozeng.dev/clifford-ride/#bqu) or The bike follows 610 metres of streets. It starts eastbound on 8th Street, turns south along 福临路, then returns west on 11th Street. Look left at the last pair of gates.
 
 ## Identifying the corner
 

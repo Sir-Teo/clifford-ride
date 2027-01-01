@@ -8,7 +8,7 @@ The [shared entrance plan](../academy-entrance-plan.js) locates the gatehouses, 
 
 ## Download measurements
 
-The [Pages packer](../tools/pages/map-pack.mjs) encodes tree and height differences as printable digits. Coordinates with more than two decimal places can refer to an identical value within the last 1,024 coordinates. The [reader](../tools/pages/map-unpack.js) also accepts the earlier delta format and plain snapshots. The build restores the survey and compares it with the original before writing the file.
+Coordinates with more than two decimal places can refer to an identical value within the last 1,024 coordinates. The build restores the survey and compares it with the original before writing the file.
 
 Compared with e3ec329, the packed map went from 637,111 to 590,299 bytes under Node gzip. Cold street map JavaScript grew from 51,232 to 52,721 bytes across the same five files. That saves 45,323 bytes combined. Actual transfer sizes vary with server compression. [Snapshot tests](../tests/map-snapshot.test.mjs) compare all restored data and route elevations, including precision at the reference window boundary.
 

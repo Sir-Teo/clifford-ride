@@ -1,6 +1,6 @@
 # The road west of 祈福新邨学校
 
-[Start on the access road](https://teozeng.dev/clifford-ride/#estates). Heading north, the school is on your right. The low red roofs, long white block and diagonal roof are on your left. The [school plan](https://teozeng.dev/clifford-ride/layout.html#estates) shows all five outlines. The [district plan](https://teozeng.dev/clifford-ride/layout.html#estate) continues farther west to the [hall beside the two basins](west-works.md) and the [building with the western parking apron](west-yard.md).
+[Start on the access road](https://teozeng.dev/clifford-ride/#estates). Heading north, the school is on your right. The low red roofs, long white block and diagonal roof are on your left.
 
 ## Working from the images
 
