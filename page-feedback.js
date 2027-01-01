@@ -14,7 +14,7 @@ export function readPages(data,keyOf,into=new Map()){
     if(data[i+3]!==255)continue;
     const raw=data[i]|data[i+1]<<8|data[i+2]<<16;
     if(raw!==last){last=raw;key=keyOf(data[i+2]>>3,data[i+2]&7,data[i],data[i+1])}
-    into.set(key,(into.get(key)||0)+1);
+    if(key>=0)into.set(key,(into.get(key)||0)+1);
   }
   return into;
 }

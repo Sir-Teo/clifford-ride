@@ -51,13 +51,14 @@ export async function loadRealSurfaces(renderer,{compact=false,base='./tex/scan/
       install(scene,mats){
         const by=new Map(),maps=new Map(),done=new Set();
         for(const k in styles)if(mats[k]){by.set(mats[k],styles[k]);if(mats[k].map&&k!=='terrain')maps.set(mats[k].map,styles[k])}
+        by.set(mats.paint,null);                       // reads the road picture as a wear mask
         for(const k in same)if(mats[k])by.set(mats[k],styles[same[k]]);
         for(const m of Object.values(mats))if(m?.metalnessMap&&!by.has(m))by.set(m,wall);   // only façades mark their glass
         scene.traverse(o=>{
           if(!o.isMesh)return;
           for(const m of [o.material].flat()){
             // Clones share the picture, not the hook.
-            const style=by.get(m)??(m.name==='bark'?styles.bark:null)??(m.isMeshStandardMaterial&&!m.transparent&&maps.get(m.map));
+            const style=by.has(m)?by.get(m):m.name==='bark'?styles.bark:(m.isMeshStandardMaterial&&!m.transparent&&maps.get(m.map));
             if(!style||done.has(m))continue;
             done.add(m);
             scanned(m,cache,...style);

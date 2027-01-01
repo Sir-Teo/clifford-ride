@@ -61,3 +61,8 @@ test('the visibility buffer counts each page and skips empty pixels',()=>{
   assert.equal(r.get(key(6,1,3,4)),2);
   assert.equal(r.get(key(2,0,63,63)),1);
 });
+
+test('a reading which names no page is left out',()=>{
+  const data=new Uint8Array([1,2,9,255,200,0,9,255]);
+  assert.deepEqual([...readPages(data,(l,m,x,y)=>x<16?l*1000+m*100+y*10+x:-1)],[[1121,1]]);
+});

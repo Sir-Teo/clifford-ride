@@ -238,7 +238,8 @@ export async function surfaceCache(renderer,files,{side=15,get=fetch,parallel=6,
 
   // ---- residency
   const slots=Array.from({length:side*side},(_,i)=>({i,key:-1,used:0})),where=new Map(),waiting=new Map();
-  const keyOf=(l,m,x,y)=>l*2**20+m*2**16+y*256+x;
+  // -1 for a reading which names no page
+  const keyOf=(l,m,x,y)=>{const n=layers[l]?.head.table[m]?.pages;return x<n&&y<n?l*2**20+m*2**16+y*256+x:-1};
   const entry=(l,n,x,y)=>{const [a,b]=levelAt[n];return ((l*ROWS+b+y)*COLUMNS+a+x)*4};
   // Point a page, and every finer page without its own copy, at the best
   // level in memory.
