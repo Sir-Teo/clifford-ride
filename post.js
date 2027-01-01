@@ -182,7 +182,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low||(R.getPi
   return{main,out:mOut.uniforms,ao:!compact||hdr,antialias,
     get temporal(){return filter},
     // Forget the last frames after a jump or a change of light.
-    cut(){filter?.cut()},
+    cut(){filter?.cut();this.culler?.forget()},
     setStreetSky({data,width,height}){
       const tex=new T.DataTexture(data,width,height,T.RGFormat);
       tex.minFilter=tex.magFilter=T.LinearFilter;
@@ -191,7 +191,10 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low||(R.getPi
       mOut.uniforms.streetSky.value=tex;
     },
     size(){R.getDrawingBufferSize(v2);const{x,y}=v2;main.setSize(x,y);filter?.setSize(x,y);U.depSize.set(x,y);U.invDepSize.set(1/Math.max(1,x),1/Math.max(1,y));for(const t of[ao,ao2])t.setSize(Math.max(1,Math.floor(x/(compact?3:2))),Math.max(1,Math.floor(y/(compact?3:2))));let w=x,h=y;for(let i=0;i<N;i++){w=Math.max(2,w>>1);h=Math.max(2,h>>1);dn[i].setSize(w,h);up[i]?.setSize(w,h)}},
+    // Set by the ride once its static scene is complete.
+    culler:null,
     render(scene,sun,enclosed=false){const auto=R.info.autoReset;R.info.autoReset=false;R.info.reset();R.setRenderTarget(main);
+      this.culler?.begin(!enclosed&&!cam.userData.streetView);
       filter?.begin();
       try{R.render(scene,cam)}finally{filter?.end()}
       // All passes share these vectors. Use the actual projection, including
@@ -199,6 +202,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low||(R.getPi
       const projection=cam.projectionMatrix.elements;
       U.nf.set(cam.near,cam.far);
       U.tn.set(1/projection[0],1/projection[5]);
+      if(!enclosed)this.culler?.test(main.depthTexture,main.width,main.height,U.nf,U.tn);
       // A closed room or high aerial view has no wet street or close glare.
       // Skip the outdoor bloom pyramid when it has negligible visual contribution.
       const o=mOut.uniforms,rain=o.showers.value,highAir=cam.position.y>420&&cam.near>5;

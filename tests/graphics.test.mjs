@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as T from '../lib/three.module.min.js';
 import {closeDetails,trimBox,trimPanel,trimRod} from '../detail.js';
-import {compactMode,drawingRatio,resolutionController} from '../graphics.js';
+import {antialiasing,compactMode,drawingRatio,resolutionController} from '../graphics.js';
 
 const pc={memory:16,cores:12,hdr:true,maxTexture:8192};
 test('default to compact before any large allocation on touch and modest devices',()=>{
@@ -81,4 +81,62 @@ test('fixture tiles accept small posts but keep long beams and wide supports at 
   assert.ok(trimRod(.41,.4));
   for(const [w,h] of [[.04,4.5],[.45,.11],[.26,2],[0,3],[1,-2],[.12,0]])
     assert.equal(trimRod(w,h),false);
+});
+
+test('the governor trims shading before pixels and returns in reverse',()=>{
+  const c=resolutionController({temporal:true,samples:0,most:4});
+  const play=(fps,seconds,gpu)=>{for(let i=0;i<fps*seconds;i++)c.sample(1/fps,gpu)};
+  assert.deepEqual([c.surface,c.shadow,c.temporal,c.samples],[3,1,true,0]);
+  play(36,5);
+  assert.equal(c.scale,1);assert.ok(c.surface<3);
+  play(36,16);
+  assert.equal(c.scale,1);assert.equal(c.surface,1);assert.ok(c.shadow>1);
+  play(12,12);
+  assert.ok(c.scale<.6);assert.equal(c.surface,0);
+  play(60,400);
+  assert.deepEqual([c.scale,c.surface,c.shadow,c.temporal],[1,3,1,true]);
+  assert.equal(c.samples,0,'extra samples need a measured GPU time');
+});
+
+test('a fast GPU behind a slow frame keeps its resolution and shading',()=>{
+  const c=resolutionController({temporal:true,most:4});
+  for(let i=0;i<20*12;i++)c.sample(1/20,6);
+  assert.equal(c.scale,1);assert.equal(c.surface,3);
+  for(let i=0;i<20*12;i++)c.sample(1/20,48);
+  assert.ok(c.scale<1&&c.surface<3);
+});
+
+test('a raise that fails waits longer before the next one',()=>{
+  const c=resolutionController({temporal:true});
+  const play=(fps,seconds)=>{for(let i=0;i<fps*seconds;i++)c.sample(1/fps)};
+  play(36,4);
+  const low=c.surface;assert.ok(low<3);
+  const waits=[];
+  for(let k=0;k<3;k++){
+    let s=0;
+    while(c.surface<=low&&s<200){play(60,1);s++}
+    waits.push(s);
+    while(c.surface>low)play(36,1);
+  }
+  assert.ok(waits[1]>waits[0]&&waits[2]>waits[1],waits.join());
+});
+
+test('a held or named setting is not adapted',()=>{
+  const c=resolutionController({temporal:true,samples:2,most:4,fixed:{scale:.8,aa:true}});
+  for(let i=0;i<600;i++)c.sample(1/12);
+  assert.equal(c.scale,.8);assert.equal(c.samples,2);
+  const d=resolutionController({temporal:true});
+  d.hold();
+  for(let i=0;i<600;i++)assert.equal(d.sample(1/12),false);
+  assert.deepEqual([d.scale,d.surface],[1,3]);
+});
+
+test('named antialiasing maps to samples and blending',()=>{
+  const full={compact:false,hdr:true,most:4};
+  const of=(n,o=full)=>{const {temporal,samples}=antialiasing(n,o);return [temporal,samples]};
+  assert.deepEqual(of(null),[true,0]);
+  assert.deepEqual(of('msaa'),[false,4]);
+  assert.deepEqual(of('none'),[false,0]);
+  assert.deepEqual(of('both'),[true,4]);
+  assert.deepEqual(of(null,{...full,hdr:false}),[false,4]);
 });

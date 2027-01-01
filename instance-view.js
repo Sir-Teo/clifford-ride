@@ -3,6 +3,7 @@
 // that move when the visible subset changes.
 import * as T from './lib/three.module.min.js';
 import {hidden} from './wall-view.js';
+import {culling,register,unseen} from './hiz.js';
 
 // Reuse the bound expanded for wind and scale. A partial overlap
 // must leave the instance visible, including its moving tips.
@@ -38,10 +39,11 @@ function changed(previous,current){
 export function streetVisibility(layers,tiles){
   const camera=new T.Frustum(),sun=new T.Frustum();
   const previous=[];
-  let fresh=true;
+  let fresh=true,answers=-1;
   return {
     reset(){fresh=true},
-    update(view,shadow,walls){
+    update(view,shadow,walls,ask=false){
+      if(answers!==culling.version){answers=culling.version;fresh=true}
       // A panel can disappear or be replaced at a stationary camera.
       // The wall pass reuses its scratch arrays across frames.
       const panels=walls?.panels??walls,n=panels?.length??0;
@@ -53,12 +55,13 @@ export function streetVisibility(layers,tiles){
       const moved=changed(camera,view)||fresh,lit=changed(sun,shadow)||fresh;
       if(!moved&&!lit)return;
       for(const tile of tiles)if(moved||tile.cast)tile.cull(view,walls,shadow);
-      for(const layer of layers)if(moved||layer.cast)layer.instances.draw(view,shadow,walls);
+      for(const layer of layers)if(moved||layer.cast)layer.instances.draw(view,shadow,walls,ask);
       fresh=false;
     }
   };
 }
 
+const cell=22;
 export function instanceView(source,meshes,limit,cast){
   const shape=new T.Box3();
   let vertices=0;
@@ -101,9 +104,30 @@ export function instanceView(source,meshes,limit,cast){
       mesh.onAfterShadow=mesh.onAfterRender;
     }
   }
+  // A planting cell stands or falls as one box. Rows never leave it. The
+  // detail levels of one kind share the cells, with room for their outlines.
+  const cells=source.fixed?source.cells??=plantingCells():null;
+  function plantingCells(){
+    const ids=new Uint32Array(source.n),found=new Map();
+    for(let i=0;i<source.n;i++){
+      bound(i,0);
+      const key=Math.floor(source.m[16*i+12]/cell)*65536+Math.floor(source.m[16*i+14]/cell);
+      let c=found.get(key);
+      if(!c)found.set(key,c={box:new T.Box3(),rows:[]});
+      const [x,y,z,s]=spheres,r=1.12*s+.1;
+      box.min.set(x-r,y-r,z-r);box.max.set(x+r,y+r,z+r);
+      c.box.union(box);c.rows.push(i);
+    }
+    for(const c of found.values()){const id=register(c.box);for(const i of c.rows)ids[i]=id}
+    return ids;
+  }
   function reset(){size=0}
   function add(i){
     rows[size]=i;
+    bound(i,size);
+    size++;
+  }
+  function bound(i,size){
     // Transform the padded box directly from the packed affine matrix.
     // A tall tree can stretch vertically without widening its whole crown.
     const m=source.m,j=i*16,k=size*4;
@@ -116,9 +140,8 @@ export function instanceView(source,meshes,limit,cast){
     // Bound all eight signed sums of the half axes, even under shear.
     const cross=Math.abs(a*d+b*e+c*f)+Math.abs(a*g+b*h+c*l)+Math.abs(d*g+e*h+f*l);
     spheres[k+3]=Math.sqrt(a*a+b*b+c*c+d*d+e*e+f*f+g*g+h*h+l*l+2*cross)+.01;
-    size++;
   }
-  function draw(view,shadow,walls){
+  function draw(view,shadow,walls,ask){
     // A distant silhouette costs less to draw than to check against
     // every nearby wall. Reserve the check for more detailed models.
     const screen=vertices>=480&&walls?.length;
@@ -127,7 +150,7 @@ export function instanceView(source,meshes,limit,cast){
     for(let j=0;j<size;j++){
       if(view){
         const k=j*4,x=spheres[k],y=spheres[k+1],z=spheres[k+2],cut=-spheres[k+3];
-        if(!inView(view.planes,x,y,z,cut)||screen&&behind(walls,x,y,z,-cut)){
+        if(!inView(view.planes,x,y,z,cut)||ask&&cells&&unseen(cells[rows[j]])||screen&&behind(walls,x,y,z,-cut)){
           if(cast&&inView(shadow.planes,x,y,z,cut))order[--back]=j;
           continue;
         }

@@ -2,6 +2,7 @@
 // visible spans independently, keeping the original order within a bin.
 import * as T from './lib/three.module.min.js';
 import {dropUploadedArray,workArray} from './static-storage.js';
+import {culling,mark,registerBins,skip,unseen} from './hiz.js';
 import {collectWalls,wallView,batchWalls,hidden} from './wall-view.js';
 const identity=new T.Matrix4(),matrix=new T.Matrix4(),local=new T.Frustum();
 const world=new T.Frustum();
@@ -9,17 +10,18 @@ const nearbyWalls=[];
 // Through an open door only world-space batches beyond its edges can
 // appear. Keep both tests for narrow phones and oblique views.
 const throughDoor={intersectsBox:box=>world.intersectsBox(box)&&lastCamera.userData.streetView.intersectsBox(box)};
-let lastFrame,lastCamera,lastView,lastScene,revision=0;
+let lastFrame,lastCamera,lastView,lastScene,revision=0,answers=-1;
 const lens=new T.Matrix4(),pose=new T.Matrix4(),origin=new T.Vector3(),panels=[];
 // A stationary walker or parked driver can reuse the opaque spans.
 // The wall list is rebuilt first, since another object may have moved
 // or hidden an occluder. Keep one shared snapshot across static batches.
 function updateView(camera,view){
   const walls=view?.panels;
-  if(lens.equals(camera.projectionMatrix)&&pose.equals(camera.matrixWorldInverse)&&
+  if(answers===culling.version&&lens.equals(camera.projectionMatrix)&&pose.equals(camera.matrixWorldInverse)&&
       origin.equals(camera.position)&&panels.length===(walls?.length??0)&&
       panels.every((p,i)=>p===walls[i]))return;
   revision++;
+  answers=culling.version;
   lens.copy(camera.projectionMatrix);
   pose.copy(camera.matrixWorldInverse);
   origin.copy(camera.position);
@@ -146,6 +148,7 @@ export function trimRange(mesh,work){
     // All tiles share the same unit box. Only its owner may change the
     // instance count, never the shared geometry's draw range.
     const count=mesh.count;
+    mark(mesh,mesh.boundingBox,.02);
     if(count<100)return;
     bindRange(mesh,mesh.boundingBox.clone().expandByScalar(.01),null,count);
     mesh.onAfterRender=mesh.onAfterShadow=()=>{mesh.count=count};
@@ -190,18 +193,42 @@ export function terrainTiles(mesh){
 
 // An extra draw is worth making only for a large contiguous gap.
 // Small holes remain in the original draw to limit driver overhead.
-const gap=12000; // indices, or 4,000 triangles
+// With WEBGL_multi_draw the later spans share one call, so smaller holes pay.
+// At 1,000 triangles the school views drew an eighth fewer for a tenth more
+// calls. Single calls keep the wider limit of 4,000.
+let gap=12000;
+export const setSpanGap=n=>{gap=n;revision++};
 const spans=Symbol('static draw spans');
+export const spanCalls={many:true};
 export function enableStaticSpans(renderer){
-  const draw=renderer.renderBufferDirect;
+  const draw=renderer.renderBufferDirect,gl=renderer.getContext?.();
+  const many=gl?.getExtension('WEBGL_multi_draw');
+  if(many)setSpanGap(3000);
+  let counts=new Int32Array(64),offsets=new Int32Array(64);
   renderer.renderBufferDirect=function(camera,scene,geometry,material,object,group){
     // Let the next pass restore the span without issuing an empty draw.
-    if(geometry.drawRange.count===0)return;
+    if(geometry.drawRange.count===0||skip(camera,object))return;
     const cuts=geometry[spans];
     // Three intersects a group's range with the geometry's drawRange.
     // Respect existing material groups, non-triangles and wireframe views.
     if(!cuts?.length||group||material.wireframe||!object.isMesh)
       return draw.call(this,camera,scene,geometry,material,object,group);
+    if(many&&spanCalls.many&&cuts.length>2){
+      // Three binds the program, the vertex array and every texture for the
+      // first span. They stay bound, so the others need no second setup.
+      draw.call(this,camera,scene,geometry,material,object,cuts[0]);
+      const n=cuts.length-1,size=geometry.index.array.BYTES_PER_ELEMENT;
+      if(n>counts.length){counts=new Int32Array(2*n);offsets=new Int32Array(2*n)}
+      let total=0;
+      for(let i=0;i<n;i++){
+        const {start,count}=cuts[i+1];
+        counts[i]=count;offsets[i]=start*size;total+=count;
+      }
+      many.multiDrawElementsWEBGL(gl.TRIANGLES,counts,0,size===4?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,offsets,0,n);
+      const {render}=this.info;
+      render.calls++;render.triangles+=total/3;
+      return;
+    }
     for(let i=0;i<cuts.length;i++){
       const part=cuts[i];
       draw.call(this,camera,scene,geometry,material,object,part);
@@ -212,7 +239,8 @@ export function enableStaticSpans(renderer){
 function bindRange(mesh,bounds,parts,count,reach=0,skipHigh=false){
   const {geometry}=mesh;
   geometry.userData.parts=parts;
-  const cuts=parts&&parts.at(-1).end-parts[0].start>gap?[]:null;
+  if(parts)registerBins(parts);
+  const cuts=parts&&parts.at(-1).end-parts[0].start>3000?[]:null;
   // Reuse the groups even as the camera moves between disjoint spans.
   const pool=[];
   function add(start,end){
@@ -221,7 +249,7 @@ function bindRange(mesh,bounds,parts,count,reach=0,skipHigh=false){
     cuts.push(group);
   }
   if(cuts)geometry[spans]=cuts;
-  let eye,limit,previousLimit,selected=-1;
+  let eye,limit,previousLimit,selected=-1,ask=false;
   function outside(box,frustum,view){
     return !frustum.intersectsBox(box)||eye&&box.distanceToPoint(eye)>limit||view&&hidden(box,view);
   }
@@ -236,17 +264,18 @@ function bindRange(mesh,bounds,parts,count,reach=0,skipHigh=false){
     if(!parts)return geometry.setDrawRange(0,count);
     if(view&&parts.filterWalls&&!view.sectors)view=batchWalls(bounds,view,nearbyWalls);
     // First discard the invisible prefix and suffix at no draw cost.
+    const gone=part=>ask&&unseen(part.unit)||outside(part.box,frustum,view);
     let a=0,b=parts.length-1;
-    while(a<=b &&outside(parts[a].box,frustum,view))a++;
+    while(a<=b &&gone(parts[a]))a++;
     if(a>b)return geometry.setDrawRange(0,0);
-    while(a<b &&outside(parts[b].box,frustum,view))b--;
+    while(a<b &&gone(parts[b]))b--;
     let first=parts[a].start;
     geometry.setDrawRange(first,parts[b].end-first);
     if(!cuts||b-a<2||parts[b].start-parts[a].end<gap)return;
     let end=parts[a].end;
     for(let i=a+1;i<=b;i++){
       const bin=parts[i];
-      if(i<b&&outside(bin.box,frustum,view))continue;
+      if(i<b&&gone(bin))continue;
       if(bin.start-end>=gap){
         add(first,end);
         first=bin.start;
@@ -265,6 +294,7 @@ function bindRange(mesh,bounds,parts,count,reach=0,skipHigh=false){
   // six frustum planes once per camera pass, including shadow passes.
   let staticId;
   function draw(renderer,scene,camera){
+    ask=false;
     if(skipHigh&&(scene?camera.isPerspectiveCamera&&camera.position.y>420&&camera.near>5:camera.isOrthographicCamera&&camera.right>200)){
       if(cuts)cuts.length=0;
       selected=-1;
@@ -290,6 +320,8 @@ function bindRange(mesh,bounds,parts,count,reach=0,skipHigh=false){
       lastView=view?.length?view:undefined;
       if(scene&&camera.isPerspectiveCamera)updateView(camera,lastView);
     }
+    // Only the lens pass may skip what its own depth has hidden.
+    ask=culling.active&&!!scene&&camera===culling.camera;
     // Shadow passes write their own ranges. Doorways have an additional
     // changing frustum and instance counts are restored after each draw.
     if(!mesh.isInstancedMesh&&scene&&camera.isPerspectiveCamera&&!camera.userData?.streetView){
