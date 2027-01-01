@@ -23,7 +23,8 @@ export function yihuGarage({ground,buf,box,walls},items,compact){
     const corners=[[u,s],[u,t],[v,t],[v,s]];
     const p=corners.map(([a,b])=>point(a,b,floor(a,b)+h));
     const a=(p[0][1]-p[3][1])/(v-u),b=(p[0][1]-p[1][1])/(t-s);
-    batch.quad(...p,[a*C+b*S,1,b*C-a*S],corners.map(([x,z])=>[x*.49,z*.49]),c);
+    const k=1/Math.hypot(a,1,b);
+    batch.quad(...p,[(a*C+b*S)*k,k,(b*C-a*S)*k],corners.map(([x,z])=>[x*.49,z*.49]),c);
   }
   // Transverse grooves on the incline and the slotted threshold drain.
   // Keep both materials on the same eased slope as the bicycle wheels.
@@ -33,9 +34,14 @@ export function yihuGarage({ground,buf,box,walls},items,compact){
   }
   for(let s=.684;s<L-.22;s+=compact?.228:.166)
     deck(-w,w,s,s+.027,.008,[.123,.117,.107]);
-  for(const s of [.062,.243]){
-    deck(-w,w,s,s+.158,.014,[.041,.037,.031]);
-    for(let u=-3.053;u<3.05;u+=.093)deck(u,u+.018,s,s+.158,.02,[.246,.222,.196]);
+  // The oblique view shows breaks between grate panels. A single run
+  // of bars passes beneath the spine separating the two rows of slots.
+  const iron=[.139,.128,.112],joint=[.224,.203,.178];
+  deck(-w,w,.062,.401,.012,[.036,.034,.031]);
+  for(const s of [.062,.222,.383])deck(-w,w,s,s+.018,.025,iron);
+  for(let i=0;i<=66;i++){
+    const u=w*(i/33-1),r=i%6?.009:.018;
+    deck(Math.max(-w,u-r),Math.min(w,u+r),.08,.383,.019,i%6?iron:joint);
   }
   for(const dir of [-1,1]){
     const u=dir*w,ext=dir*(w+.348),inner=[-dir*C,0,dir*S],outer=[dir*C,0,-dir*S];

@@ -26,6 +26,12 @@ The [downhill detail](https://mapsv0.bdimg.com/?qt=pdata&pos=4_14&z=5&sid=090048
 
 Two spans per wall replace 23 short pieces. Facing the undersides downward and matching the top normals to the slope costs no extra material. The garage saves 244 triangles in each profile and sharing adjacent wall samples saves 792 ground queries at construction. The unminified module grows by 228 bytes gzipped.
 
+## Iron grating at the ramp mouth
+
+The [head-on view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_15&z=5&sid=09004800121705021601287069B&from=PC) shows a dark drain with heavier joints at intervals. The [oblique view](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021601306979B&from=PC) and [adjoining strip](https://mapsv0.bdimg.com/?qt=pdata&pos=4_1&z=5&sid=09004800121705021601306979B&from=PC) distinguish the grid at the entrance from the thinner grooves farther downhill. Eleven sections, six gaps per row in each section, the central divider and exact colours are estimates.
+
+The bars now run across both rows beneath a centre strip. The recessed dark surface under the bars suggests the openings. The grating drops from 268 to 142 triangles, saving 504 ground queries during construction. The standalone source module adds 129 bytes gzipped. Both profiles use the same wheel surface and collisions as before. The [mesh checks](../tests/yihu-garage.test.mjs) probe each slot, bar and seam. The [128.01 m walk](../tests/yihu-link-walk.cjs) crossed the grate in both directions in Chromium and mobile WebKit with a maximum vertical step of 4.86 cm.
+
 ## Checks
 
 The [terrain cut](../hongfu-cut.js) only opens the rectangle under the two walls, ramp and lintel. It preserves the original elevation grid, terrain outside the cut and the existing tunnel ramps. All re-triangulated terrain vertices for the garage, all rendered corners and the two banks of greenery sit within both the 祈福新邨 perimeter and the 倚湖湾 district. The private drive and garage do not add navigation edges.

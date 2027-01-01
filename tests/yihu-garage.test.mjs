@@ -150,3 +150,29 @@ test('both overhanging caps meet at the grade break and expose the shaded unders
   const half=[[0,9,1],[0,9,-1],[9,L,1],[9,L,-1]];
   assert.deepEqual(spans.sort(),half.concat(half).sort());
 });
+
+test('the drain has two rows of open slots divided by a continuous raised spine',()=>{
+  const [X,Z]=p(0,0),[x,z]=p(0,1),verts=[];
+  yihuGarage({ground,walls:[],box(){},buf:m=>({quad(a,b,c,d,n){
+    if(m==='lane')assert.ok(Math.abs(Math.hypot(...n)-1)<1e-8);
+    const s=(a[0]-X)*(x-X)+(a[2]-Z)*(z-Z);
+    if(m!=='plain'||s<.06||s>.402||n[1]<.95)return;
+    assert.ok(Math.abs(Math.hypot(...n)-1)<1e-8);
+    verts.push(...a,...b,...c,...a,...c,...d);
+  }})},[],false);
+  assert.equal(verts.length/9,142);
+  const grate=new T.BufferGeometry();
+  grate.setAttribute('position',new T.Float32BufferAttribute(verts,3));
+  const hit=probe(new T.Mesh(grate));
+  const gap=(u,s)=>hit(u,s).point.y-y(u,s);
+  for(let i=0;i<66;i++){
+    const u=3.08*(i/33-1);
+    for(const s of [.15,.31]){
+      const bar=gap(u+.004,s),slot=gap(u+.046,s);
+      assert.ok(bar>slot+.004&&slot>.008);
+      const shoulder=gap(u+.014,s);
+      assert.ok(i%6?shoulder<bar-.004:Math.abs(shoulder-bar)<.001);
+    }
+    for(const s of [.071,.231,.392])assert.ok(gap(u+.046,s)>.022);
+  }
+});
