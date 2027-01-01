@@ -1,4 +1,4 @@
-import {fixedArtwork} from './texture-copies.js';
+import {fixedArtwork,loadPicture} from './texture-copies.js';
 // Detailed vehicles and baked Rocketbox avatars. See README for credits.
 import * as T from './lib/three.module.min.js';
 import {carLight,carLow,tintPaint,brakeLamps} from './models.js';
@@ -7,11 +7,12 @@ import {scooterTrim} from './scooter-trim.js';
 import {fitRider} from './scooter-rider.js';
 import {scooterModel} from './life.js';
 import {plateSheet} from './fittings.js';
-import {fetchAsset,loadImage} from './loading.js';
+import {fetchAsset} from './loading.js';
 import {packedModels,loadModel,peopleSource} from './model-pack.js';
 
 async function pic(file,srgb=true) {
-  const texture=new T.Texture(await loadImage('./models/'+file));
+  const texture=new T.Texture();
+  texture.source=await loadPicture('./models/'+file);
   if (srgb) texture.colorSpace=T.SRGBColorSpace;
   texture.flipY=false;
   texture.anisotropy=4;

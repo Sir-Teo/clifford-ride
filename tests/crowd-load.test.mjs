@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {Scene} from '../lib/three.module.min.js';
 import {loadPeople} from '../assets.js';
+import {loadPicture} from '../texture-copies.js';
 
 function simulate(t,missing){
   const previous=globalThis.Image;
@@ -35,4 +36,13 @@ test('incomplete adult groups keep the built-in crowd without adding partial bat
   const scene=new Scene();
   await assert.rejects(loadPeople(scene,true,24,false));
   assert.equal(scene.children.length,0);
+});
+
+test('the rider on foot shares the pictures of the same figure in the crowd',async t=>{
+  simulate(t,/^$/);
+  const path='./models/male_adult_06.webp';
+  assert.equal(await loadPicture(path),await loadPicture(path));
+  const {who}=await loadPeople(new Scene(),true,24,false);
+  const source=await loadPicture(path);
+  assert.ok(who.some(w=>w.lod[0].m.material.map.source===source));
 });

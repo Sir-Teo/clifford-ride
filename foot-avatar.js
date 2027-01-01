@@ -3,19 +3,19 @@
 // The player owns a single skeleton so Three's depth pass sees the same
 // pose as the camera. See models/ROCKETBOX-LICENSE.txt.
 import * as T from './lib/three.module.min.js';
-import {loadImage} from './loading.js';
+import {loadPicture,walkerModel as actor} from './texture-copies.js';
 import {peopleSource} from './model-pack.js';
 import {merge} from './models.js';
 import {walkProfile,walkFrame} from './walk.js';
 
 const count=22,scale=.94,tau=2*Math.PI;
-const actor='male_adult_06',clamp=x=>Math.min(1,Math.max(0,x));
+const clamp=x=>Math.min(1,Math.max(0,x));
 const smooth=x=>x*x*(3-2*x);
 
 async function loadAdult(readPeople){
   const [{h,b:bytes,size},photo,normal]=await Promise.all([
     readPeople(),
-    loadImage('./models/'+actor+'.webp'),loadImage('./models/'+actor+'_n.jpg')
+    loadPicture('./models/'+actor+'.webp'),loadPicture('./models/'+actor+'_n.jpg')
   ]);
   const w=h.who.find(p=>p.name===actor);
   if(!w||w.part!==0||h.bones!==count||size!==h.sizes[0])throw Error('Missing walker');
@@ -28,7 +28,9 @@ async function loadAdult(readPeople){
   mesh.setIndex(new T.BufferAttribute(new Uint16Array(bytes,...g.lod[0]),1));
   mesh.setAttribute('skinIndex',new T.BufferAttribute(new Uint8Array(bytes,...w.j),4));
   mesh.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(bytes,...w.w),4,true));
-  const map=new T.Texture(photo),normalMap=new T.Texture(normal);
+  const map=new T.Texture(),normalMap=new T.Texture();
+  map.source=photo;
+  normalMap.source=normal;
   map.colorSpace=T.SRGBColorSpace;
   for(const t of [map,normalMap]){t.flipY=false;t.anisotropy=4;t.needsUpdate=true}
   const mat=new T.MeshStandardMaterial({map,normalMap,roughness:.78,alphaTest:.42,side:T.DoubleSide});
