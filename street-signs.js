@@ -243,6 +243,7 @@ export function streetSigns(scene,roads,index,streetName,compact=false){
     if(!materials.has(key)){
       const map=new T.CanvasTexture(paintBlade(name,eastWest));
       map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+      map.onUpdate=function(){if(this.image){this.image.width=this.image.height=1}this.onUpdate=null};
       materials.set(key,new T.MeshStandardMaterial({map,roughness:.45,emissiveMap:map,emissive:0x333333}));
     }
     return materials.get(key);
@@ -279,9 +280,11 @@ export function streetSigns(scene,roads,index,streetName,compact=false){
       if(used.has(m))continue;
       materials.delete(key);
       m.map.dispose();
-      m.map.image.width=m.map.image.height=1;
+      if(m.map.image)m.map.image.width=m.map.image.height=1;
       m.dispose();
     }
+    poles.instanceMatrix.clearUpdateRanges();
+    poles.instanceMatrix.addUpdateRange(0,poles.count*16);
     poles.instanceMatrix.needsUpdate=true;
     poles.computeBoundingSphere();
   };

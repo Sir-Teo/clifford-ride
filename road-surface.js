@@ -85,7 +85,7 @@ export function grid(x,z){
   return terr.bend&&terr.bend.field.contains(x,z)?y+terr.bend.offset(x,z):y;
 }
 export const pts=r=>{const o=[];for(let i=0;i<r.length;i+=2)o.push([r[i]/10,r[i+1]/10]);return o};
-export function at(r,d){d=clamp(d,0,r.len);const L=r.L,n=L.length-1;let k=1;if(n>10){let lo=1,hi=n;while(lo<hi){const m=(lo+hi)>>1;if(L[m]<d)lo=m+1;else hi=m}k=lo}else while(k<n&&L[k]<d)k++;const a=r.p[k-1],b=r.p[k],l=L[k]-L[k-1]||1,t=(d-L[k-1])/l;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,(b[0]-a[0])/l,(b[1]-a[1])/l]}
+export function at(r,d,out){d=clamp(d,0,r.len);const L=r.L,n=L.length-1;let k=1;if(n>10){let lo=1,hi=n;while(lo<hi){const m=(lo+hi)>>1;if(L[m]<d)lo=m+1;else hi=m}k=lo}else while(k<n&&L[k]<d)k++;const a=r.p[k-1],b=r.p[k],l=L[k]-L[k-1]||1,t=(d-L[k-1])/l,dx=b[0]-a[0],dz=b[1]-a[1];if(out){out[0]=a[0]+dx*t;out[1]=a[1]+dz*t;out[2]=dx/l;out[3]=dz/l;return out}return[a[0]+dx*t,a[1]+dz*t,dx/l,dz/l]}
 
 // Interpolate a three-metre cell of the road ribbon, including its diagonal.
 // A single broad strip replaces the usual narrower columns in compact mode.

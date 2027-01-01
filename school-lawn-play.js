@@ -42,6 +42,7 @@ function flagMesh(S,ground){
   const {x,z,top}=mast;
   flag.position.set(x,ground(x,z)+top-.301,z);
   flag.scale.setScalar(.711);
+  flag.updateMatrix();flag.matrixAutoUpdate=false;
   flag.name='Gate 1 · flag';flag.castShadow=flag.receiveShadow=true;
   S.add(flag);
   geom.boundingSphere=new T.Sphere(new T.Vector3(0,-1.58,-1.5),3.32);

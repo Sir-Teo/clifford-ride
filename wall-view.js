@@ -178,14 +178,40 @@ function indexWalls(state,eye){
   }
 }
 
+const _lastProj=new WeakMap();
 export function wallView(renderer,scene,camera,frame=renderer?.info?.render?.frame){
   const state=scenes.get(scene);
   if(!state||!camera.isPerspectiveCamera||scene.overrideMaterial||!renderer?.info)return;
   if(state.frame===frame&&state.camera===camera)return state.active;
   state.frame=frame;state.camera=camera;
   const {active,candidates,grid}=state,eye=camera.position,m=camera.matrixWorldInverse.elements;
-  active.length=0;active.sectors=null;candidates.length=0;
-  if(camera.parent||camera.near>1)return;
+  if(camera.parent||camera.near>1){
+    active.length=0;active.sectors=null;candidates.length=0;
+    state.cached=false;
+    return;
+  }
+  const skipped=state.skipped??=[];
+  let cache=state.cache;
+  if(!cache){
+    cache=state.cache={proj:new T.Matrix4(),inv:new T.Matrix4(),eye:new T.Vector3(),count:-1,layers:0,near:0};
+  }
+  if(state.cached&&cache.count===scene.children.length&&cache.layers===camera.layers.mask&&
+     cache.near===camera.near&&cache.eye.equals(eye)&&
+     cache.proj.equals(camera.projectionMatrix)&&cache.inv.equals(camera.matrixWorldInverse)){
+    let valid=true;
+    for(let i=0;i<candidates.length;i++){
+      const mesh=candidates[i].mesh;
+      if(mesh&&(!mesh.visible||mesh.parent!==scene||!mesh.layers.test(camera.layers)||
+         !fixed(mesh)||!mesh.matrixWorld.equals(identity))){valid=false;break}
+    }
+    if(valid)for(let i=0;i<skipped.length;i++){
+      const mesh=skipped[i];
+      if(mesh.visible&&mesh.parent===scene&&mesh.layers.test(camera.layers)&&
+         fixed(mesh)&&mesh.matrixWorld.equals(identity)){valid=false;break}
+    }
+    if(valid)return active;
+  }
+  active.length=0;active.sectors=null;candidates.length=0;skipped.length=0;
   // Every point on the near clipping plane fits inside this radius.
   // A long wall crossing the side of the view can still hide scenery.
   const projection=camera.projectionMatrix.elements;
@@ -220,7 +246,7 @@ export function wallView(renderer,scene,camera,frame=renderer?.info?.render?.fra
       let k=candidates.length;
       if(k===limit&&p.score<=candidates[k-1].score)continue;
       if(!mesh.visible||mesh.parent!==scene||!mesh.layers.test(camera.layers)||
-        !fixed(mesh)||!mesh.matrixWorld.equals(identity))continue;
+        !fixed(mesh)||!mesh.matrixWorld.equals(identity)){skipped.push(mesh);continue}
       // Keep a short sorted list without sorting every nearby facade.
       if(k===limit)k--;
       while(k>0&&p.score>candidates[k-1].score){
@@ -234,6 +260,13 @@ export function wallView(renderer,scene,camera,frame=renderer?.info?.render?.fra
   state.pool??=Array.from({length:limit+ridges.length},()=>new Float64Array(20));
   for(let i=0;i<candidates.length;i++)active.push(pyramid(candidates[i],eye,state.pool[i]));
   indexWalls(state,eye);
+  cache.proj.copy(camera.projectionMatrix);
+  cache.inv.copy(camera.matrixWorldInverse);
+  cache.eye.copy(eye);
+  cache.count=scene.children.length;
+  cache.layers=camera.layers.mask;
+  cache.near=camera.near;
+  state.cached=true;
   return active;
 }
 // The two side planes of a wall's shadow on the horizontal plane have
