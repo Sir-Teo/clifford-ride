@@ -8,7 +8,8 @@ const words={
   en:{title:'Menu',map:'Map',you:'You',set:'Settings',resume:'Resume',find:'Search',here:'You are here',spot:'This spot',
     go:'Go there',mark:'Set destination',unmark:'Clear destination',car:'Drive from here',air:'See from above',
     away:m=>m<950?m+' m away':(m/1000).toFixed(1)+' km away',outside:'That is outside the estate',none:'Nothing by that name',clear:'Clear search',
-    mapLabel:'Map of the estate. Arrow keys move the pin.',time:'Time of day',times:['Morning','Sunset','Night'],rain:'Rain',sound:'Sound',
+    mapLabel:'Map of the estate. Arrow keys move the pin.',time:'Time of day',times:['Morning','Sunset','Night','Now'],rain:'Rain',live:'Live weather',
+    liveNote:'Asks Open-Meteo about this fixed place. Shown with Now.',liveSky:c=>c+'°C now. ',usual:'No reading yet. ',sound:'Sound',
     langLabel:'Language',lang:'中文',quality:'Graphics',full:'Full',compact:'Light',reload:'Changing this reloads the estate',
     camera:'Take a picture',keys:'Controls',credits:'Credits',
     k:[['W A S D','Walk or drive'],['Drag or arrows','Look'],['Shift','Run'],['Space','Jump, or handbrake'],['F','Get in or out'],['H','Horn'],
@@ -18,7 +19,8 @@ const words={
   zh:{title:'菜单',map:'地图',you:'人物',set:'设置',resume:'继续',find:'搜索',here:'你在这里',spot:'这里',
     go:'去这里',mark:'设为目的地',unmark:'取消目的地',car:'从这里开车',air:'从空中看',
     away:m=>m<950?'距离 '+m+' 米':'距离 '+(m/1000).toFixed(1)+' 公里',outside:'这里在小区外面',none:'没有找到',clear:'清除搜索',
-    mapLabel:'小区地图。方向键移动图钉。',time:'时间',times:['早晨','日落','夜晚'],rain:'下雨',sound:'声音',
+    mapLabel:'小区地图。方向键移动图钉。',time:'时间',times:['早晨','日落','夜晚','此刻'],rain:'下雨',live:'实时天气',
+    liveNote:'向 Open-Meteo 查询小区固定坐标的天气，配合“此刻”使用。',liveSky:c=>'现在 '+c+'°C。',usual:'暂未收到数据。',sound:'声音',
     langLabel:'语言',lang:'English',quality:'画质',full:'高清',compact:'轻量',reload:'切换后会重新加载',
     camera:'拍照',keys:'操作',credits:'制作与来源',
     k:[['W A S D','行走或开车'],['拖动或方向键','环顾四周'],['Shift','奔跑'],['空格','跳跃或手刹'],['F','上下车'],['H','喇叭'],
@@ -126,12 +128,13 @@ export function pauseMenu({$,map,roads,people,lang,calm,budget,state,act,waypoin
     pane.draw();
   };
   for(const [id,f] of [['pzCar','car'],['pzAir','air'],['pzCamera','camera'],['bLang','language'],['quality','quality']])$(id).onclick=()=>act[f]();
-  for(const [id,f] of [['bRain','rain'],['sound','sound']])$(id).onclick=()=>{act[f]();update()};
+  for(const [id,f] of [['bRain','rain'],['sound','sound'],['bLive','live']])$(id).onclick=()=>{act[f]();update()};
+  $('bLive').addEventListener('click',()=>setTimeout(update,2500));
   const times=[...q('.pzTime').children];
   times.forEach((b,i)=>{b.onclick=()=>{act.time(i);update()}});
   q('.pzTime').addEventListener('keydown',e=>{
     const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;
-    e.preventDefault();const i=(state().time+d+3)%3;act.time(i);update();times[i].focus();
+    e.preventDefault();const i=(state().time+d+times.length)%times.length;act.time(i);update();times[i].focus();
   });
   const cards=residentCards(q('.pzPeople'),people,{lang,chosen:state().resident,choose:id=>act.resident(id)});
   function update(){
@@ -141,9 +144,11 @@ export function pauseMenu({$,map,roads,people,lang,calm,budget,state,act,waypoin
     for(const e of root.querySelectorAll('[data-w]'))e.textContent=T(e.dataset.w);
     search.placeholder=T('find');search.setAttribute('aria-label',T('find'));
     canvas.setAttribute('aria-label',T('mapLabel'));q('.qfShut').setAttribute('aria-label',T('clear'));
-    times.forEach((b,i)=>{b.lastChild.textContent=T('times')[i];const on=s.time===i;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
+    times.forEach((b,i)=>{b.querySelector('span').textContent=T('times')[i]+(i===3&&s.clock?' '+s.clock:'');const on=s.time===i;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
     q('.pzTime').setAttribute('aria-label',T('time'));q('.pzPeople').setAttribute('aria-label',T('you'));
     $('bRain').setAttribute('aria-pressed',s.rain);$('sound').setAttribute('aria-pressed',s.sound);$('bLang').textContent=T('lang');
+    $('bLive').setAttribute('aria-pressed',!!s.live);
+    $('liveNote').textContent=!s.live?T('liveNote'):s.sky?.source==='live'?T('liveSky')(Math.round(s.sky.temp)):s.sky?T('usual'):T('liveNote')+' ';$('liveBy').hidden=!s.live;
     $('quality').parentElement.hidden=s.fixedQuality;$('quality').textContent=T(s.compact?'compact':'full');
     $('pzCamera').hidden=!s.canPhoto;
     q('.pzKeys').innerHTML=T('k').map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');

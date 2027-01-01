@@ -27,6 +27,8 @@ import {insideWalk,insidePoint} from './tianhu-footway.js';
 import {movingRange} from './instance-view.js';
 import {lakeFootway} from './lake-footways.js';
 import {estateWalkers} from './estate-life.js';
+import {whereIs} from './living-places.js';
+import {placeOf} from './living-plan.js';
 import {campusWalkers,positionOnPath} from './campus-life.js';
 import {eastWalk,shadeWalk,southRow} from './luyi-east-parking.js';
 import {eastArmLane} from './qingyi-east.js';
@@ -45,6 +47,8 @@ import {scooterLamps} from './scooter-lamps.js';
 import {scooterWheels} from './scooter-wheels.js';
 import {passerBy} from './passer-by.js';
 import {merge} from './models.js';
+import {resident} from './residents.js';
+const modelOf=id=>resident(id).model;
 const PI=Math.PI,M=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(sx,sy,sz));
 // zones: 0 skin, 1 top, 2 trousers or skirt, 3 hair or helmet, 4 shoes, 5 long hair.  parts: 0 body, 1/2 legs, 3/4 arms
 function figure(woman,compact){
@@ -264,7 +268,9 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     const A=[P.who.filter(w=>!w.f&&!w.kid),P.who.filter(w=>w.f),P.who.filter(w=>w.kid)];
     for(const o of all.concat(locals)){
       const L=o.s<.8&&A[2].length?A[2]:A[o.w];
-      o.who=L[(L.k=(L.k||0)+1)%L.length];
+      // An invented resident keeps the figure of their card.
+      const own=o.path?.person&&P.who.find(w=>w.name===modelOf(o.path.person));
+      o.who=own||L[(L.k=(L.k||0)+1)%L.length];
       o.gait=walkProfile(o.who.step,P.clips.walk[1]);
       o.S=o.s<.8?.82+o.s*.2:.955*(.96+(o.i*37%11)*.007);
     }
@@ -337,7 +343,40 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     return Math.sqrt(d)-.5;
   }
   const cnt=[0,0];
-  return{people:all,estate,campus,closest,dress,zebras,notice,update(dt,x,z,on,n,bike,night=false,water=0,preview=false){
+  // The hour's plan from living-plan.js. With `live` set the whole crowd
+  // follows the clock. Without it only the timed groups do.
+  let plan=null,when=null,asked='';
+  function setPlan(next,time,live=false,played=''){
+    const jump=!plan||plan.live!==live||Math.abs(plan.hour-next.hour)>.2&&Math.abs(plan.hour-next.hour)<23.8;
+    plan=next;plan.live=live;when=time;asked=played;
+    for(const o of estate)if(o.path.person){
+      const at=o.path.person===asked?null:whereIs(o.path.person,when,plan.rain)?.path??null;
+      if(at===o.spot)continue;
+      // Nobody appears or leaves in plain sight.
+      if(!jump&&(o.visible||at&&!hidden(at)))continue;
+      o.spot=at;
+      o.path={...(at??{x:0,z:0,h:0,speed:0,away:true}),person:o.path.person,area:'living'};
+      o.visible=false;o.side=0;o.ground=undefined;localX=Infinity;
+    }
+  }
+  let eyeX=1e9,eyeZ=1e9;
+  const hidden=p=>distanceSq(p.x-eyeX,p.z-eyeZ)>45**2;
+  // How full a local group's place is, against its own fixed rank.
+  function shown(o,night,water){
+    const path=o.path;
+    if(path.person)return !path.away;
+    if(path.place)return !!plan&&path.rank<plan.places[path.place];
+    const wet=water>.5&&(path.dry||path.deck||path.area==='track');
+    if(wet)return false;
+    if(plan?.live){
+      const p=placeOf(path);
+      o.rank??=((o.chat?path.area.length*.37+path.area.charCodeAt(0)*.11:o.i*.618034)%1)*.9;
+      return o.rank<plan.places[p];
+    }
+    const indoors=night&&(path.day||path.area==='track'||(path.area==='stop'?o.chat:o.i%3));
+    return !(indoors||path.evening&&!night);
+  }
+  return{people:all,setPlan,get plan(){return plan},estate,campus,closest,dress,zebras,notice,update(dt,x,z,on,n,bike,night=false,water=0,preview=false){
     // At low survey heights show the local groups without moving the
     // traffic simulation to the camera or spawning road users there.
     let show=!!on;
@@ -363,6 +402,11 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       if(!show)return;
     }
     time.value+=dt;
+    eyeX=x;eyeZ=z;
+    // The pool never grows. Quiet hours leave part of it at home, and a
+    // seventh makes room for the timed groups.
+    let riding=NS;
+    if(plan?.live){n=Math.round(NP*Math.min(.85*plan.walkers,night?.6:1));riding=Math.round(NS*plan.riders)}
     if(on)tick++;
     notice.track(x,z,on?dt:0);
     if(view){
@@ -382,7 +426,11 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     }
     cnt[0]=cnt[1]=0;let sc=0;
     if(on)for(const o of all){
-      if(!o.rider&&o.i>=n&&!o.cross)continue;
+      if(o.rider?o.i-NP>=riding:o.i>=n&&!o.cross){
+        if(!plan?.live)continue;
+        // Walk on until out of the way.
+        if(o.x==null||first||distanceSq(o.x-x,o.z-z)>70**2){zebras.release(o);o.r=null;o.x=null;continue}
+      }
       if(!o.r||o.x!=null&&distanceSq(o.x-x,o.z-z)>175**2){const mate=o.chat&&o.i%7===1?all[o.i-1]:null;if(mate){if(!mate.r||mate.x==null)continue;o.r=mate.r;o.d=mate.d;o.dir=mate.dir;o.side=mate.side;o.out=0;o.x=null}else if(!place(o,x,z,first?9:80))continue}
       if(!o.chat){
         let v=o.rider&&night?Math.min(o.sp,4.1):o.sp,signalLimit=Infinity;
@@ -632,16 +680,14 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       const path=o.path;
       o.visible=false;
       // Reject distant circuits before sampling turns or ground height.
-      const wet=water>.5&&(path.dry||path.deck||path.area==='track');
-      const indoors=night&&(path.day||path.area==='track'||(path.area==='stop'?o.chat:o.i%3));
-      if(wet||indoors||path.evening&&!night||!nearby(path,x,z)){
+      if(!shown(o,night,water)||!nearby(path,x,z)){
         o.side=0;
         continue;
       }
       if(path.speed)positionOnPath(path,time.value,o);
       else{
         o.x=path.x;o.z=path.z;o.h=path.h;
-        o.el=o.chat?.46+.38*Math.sin(time.value*2.3+o.i*3):.15;
+        o.el=o.chat?.46+.38*Math.sin(time.value*2.3+o.i*3):path.sway?.9+.5*Math.sin(time.value*.9):.15;
       }
       const d2=distanceSq(x-o.x,z-o.z);
       if(d2>range*range||on&&!path.speed&&d2<.48**2){
@@ -687,7 +733,7 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
     // neighbours at their gates; they stay where they are, and fewer are out at night
     if(on&&folk)for(let j=0;j<gs.length;j++){
       const g=gs[j],d2=distanceSq(g[0]-x,g[1]-z),e=g[4]>>(g[3]==='talk'?0:1);
-      if(d2<.6**2||(n<30&&!touch||touch&&n<20)&&e%3)continue;
+      if(d2<.6**2||(plan?.live?(g[4]*.618034)%1>.12+.88*plan.places.stroll:(n<30&&!touch||touch&&n<20)&&e%3))continue;
       const L=folk.adults||(folk.adults=folk.who.filter(w=>!w.kid)),w=L[(g[4]*7+(g[4]>>3))%L.length];
       const l=w.lod[d2<(touch?9:20)**2?0:1],k=l.m.count;
       if(k>=l.iF.count)continue;

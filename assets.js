@@ -184,4 +184,4 @@ export async function loadPeople(S,few,cap=24,scan=true,readPeople=peopleSource(
     const lod=geos(a,w.geo).map(g=>{g.setAttribute('sj',j);g.setAttribute('sw',ww);const iF=new T.InstancedBufferAttribute(new Float32Array(cap*4),4);iF.setUsage(T.DynamicDrawUsage);g.setAttribute('iF',iF);const e=new T.InstancedMesh(g,m,cap);e.customDepthMaterial=d;e.castShadow=e.receiveShadow=true;e.frustumCulled=false;e.matrixAutoUpdate=false;e.count=0;S.add(e);return{m:e,iF}});
     const kid=/child/.test(w.name);
     const fit=kid?null:fitRider(lod[0].m.geometry,tx.image.data,h.clips.ride[0],h.bones,w.f,scan);
-    return{f:w.f,kid,step:w.step,lod,fit}})}}
+    return{name:w.name,f:w.f,kid,step:w.step,lod,fit}})}}

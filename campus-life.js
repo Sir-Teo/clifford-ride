@@ -43,7 +43,18 @@ export function eveningPaths(){
   ].map(path=>({...path,evening:true}));
 }
 
+// A dance square: along one side, a quick quarter turn, along the next.
+function inStep({x,z,square:side,speed},t,out){
+  const d=(t*speed)%(4*side),k=Math.floor(d/side),u=d-k*side,turn=Math.min(1,u/(.3*side));
+  const across=[0,1,1,0],down=[0,0,1,1],n=(k+1)%4,f=u/side;
+  out.x=x+(across[k]+(across[n]-across[k])*f-.5)*side;
+  out.z=z+(down[k]+(down[n]-down[k])*f-.5)*side;
+  out.h=pi/2*(1-k)+pi/2*(1-turn*turn*(3-2*turn));
+  return out;
+}
+
 export function positionOnPath(path,t,out){
+  if(path.square)return inStep(path,t,out);
   const {x,z,straight,r,half,speed,start}=path;
   const d=(t*speed+start)%(2*half),side=d<half?1:-1;
   const u=d%half,angle=Math.max(0,u-straight)/r;

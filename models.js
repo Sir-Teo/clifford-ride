@@ -99,6 +99,9 @@ function leafSheet(S){
   }else leafPen.canvas.width=S; // clears the sheet and the pen's state
   return leafPen;
 }
+// Share of the 紫荆 flowers on the street trees that are open, by month.
+// Petals are the only magenta in any leaf sheet.
+export const flowering={value:1};
 function leafMat(draw,opt={},S=512){const g=leafSheet(S);g.scale(S/256,S/256);draw(g);
   // Spread leaf colour into the empty pixels. A canvas holds colour times
   // alpha in whole steps, so at an alpha of one each channel is on or off.
@@ -110,12 +113,18 @@ function leafMat(draw,opt={},S=512){const g=leafSheet(S);g.scale(S/256,S/256);dr
   t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=t.flipY=t.needsUpdate=true;
   fixedArtwork(t);
   const m=new T.MeshStandardMaterial({map:t,alphaTest:.4,alphaToCoverage:true,side:T.DoubleSide,vertexColors:true,roughness:1,envMapIntensity:.6,...opt});
-  m.onBeforeCompile=s=>{s.uniforms.wind=wind;s.uniforms.lowSun=lowSun;s.fragmentShader='uniform float lowSun;\n'+s.fragmentShader;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float wind;').replace('#include <begin_vertex>','#include <begin_vertex>\nfloat ph=instanceMatrix[3].x*.7+instanceMatrix[3].z;transformed.xz+=vec2(sin(wind*1.3+ph+position.y),cos(wind*1.1+ph+position.x))*.01*position.y;transformed.y+=sin(wind*2.7+position.x*3.+position.z*2.+ph)*.012;');
+  m.onBeforeCompile=s=>{s.uniforms.wind=wind;s.uniforms.lowSun=lowSun;s.uniforms.flowering=flowering;s.fragmentShader='uniform float lowSun,flowering;\n'+s.fragmentShader;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float wind;').replace('#include <begin_vertex>','#include <begin_vertex>\nfloat ph=instanceMatrix[3].x*.7+instanceMatrix[3].z;transformed.xz+=vec2(sin(wind*1.3+ph+position.y),cos(wind*1.1+ph+position.x))*.01*position.y;transformed.y+=sin(wind*2.7+position.x*3.+position.z*2.+ph)*.012;');
     // Stabilise cutout coverage against bright sky. A derivative-based
     // threshold changes with the neighbouring pixels as a twig moves.
     // Use a slightly coarser mip and a continuous, fixed coverage ramp.
     s.fragmentShader=s.fragmentShader
-     .replace('#include <map_fragment>',T.ShaderChunk.map_fragment.replace('map, vMapUv )','map, vMapUv, .46 )'))
+     .replace('#include <map_fragment>',T.ShaderChunk.map_fragment.replace('map, vMapUv )','map, vMapUv, .46 )')+`
+       // Distant mips blend petals into the leaves. Judge by hue so that the
+       // blend turns green too, and leave bark alone.
+       {vec3 c=diffuseColor.rgb;
+       float petal=smoothstep(.35,.6,c.b/max(c.g,.001))*smoothstep(.5,.68,c.b/max(c.r,.001))*(1.-flowering);
+       float leafy=max(c.g,.24*(c.r+c.b));
+       diffuseColor.rgb=mix(c,leafy*vec3(.52,1.,.22),petal);}`)
      .replace('#include <alphatest_fragment>',`
        #ifdef ALPHA_TO_COVERAGE
          diffuseColor.a=smoothstep(.17,.97,diffuseColor.a);
