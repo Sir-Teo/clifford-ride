@@ -2,21 +2,23 @@
 
 [**Play Clifford Ride**](https://teozeng.dev/clifford-ride/) · [Start driving](https://teozeng.dev/clifford-ride/#drive) · [Walk into school](https://teozeng.dev/clifford-ride/#campus/upper) · [Visit the lake](https://teozeng.dev/clifford-ride/#lakewalk)
 
-Explore Clifford Estates in Panyu, Guangzhou on foot or by car. The game opens in 3D above 学院路 and 祈福英语实验学校. Walk through the school gates, follow the covered corridors into the classrooms or pick up a car and explore the neighborhood.
+Explore Clifford Estates in Panyu, Guangzhou on foot or by car. The game opens on a map of the whole estate. Start anywhere on it. Walk through the school gates, follow the covered corridors into the classrooms or pick up a car and explore the neighborhood.
 
 [![Tree-lined street in 海晴居 in Clifford Ride](media/haiqing.jpg)](https://teozeng.dev/clifford-ride/#bike/-622.4/251.64/1.57)
 
 ## Start riding
 
-Drag the aerial view to move and scroll or pinch to zoom. Choose **Walk** or **Drive** near the center of the view. **Places** lists destinations.
+Tap a spot on the map or choose a named place, pick a resident and press **Set off**. Next time, **Continue** brings back the same choice. **Aerial view** opens the estate from above.
 
 | Action | Keyboard and mouse | Touch |
 | --- | --- | --- |
 | Walk and look | WASD to move, drag or arrow keys to look | Left stick to move, drag on the right to look |
-| Run | Hold Shift or Space | Hold Run |
+| Run and jump | Hold Shift, press Space | Hold Run or tap it to keep running, tap Jump |
 | Enter a nearby car | Click the car or face it and press F | Tap the car or use Get in |
-| Drive | W to accelerate, S to brake or reverse, A/D to steer, Space to brake | Steer on the left, pedals on the right |
+| Drive | W to accelerate, S to brake or reverse, A/D to steer, Space for the handbrake, H for the horn | Steer on the left, pedals on the right |
 | Park and step out | F | Exit car |
+| Map and menu | M or Escape | Menu button |
+| Aerial view | V | Menu, then Aerial view |
 
 You can take over a passing passenger car. It keeps its speed. See the [vehicle guide](docs/car-entry.md) for the full list.
 
