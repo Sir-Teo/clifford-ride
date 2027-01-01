@@ -88,10 +88,26 @@ export function tintPaint(m,moving){
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float carL;').replace('#include <emissivemap_fragment>','if(vColor.r>.4&&vColor.g<.02&&vColor.b<.02)totalEmissiveRadiance+=vec3(1.,.03,.02)*(.12+carL*.6);if(vColor.b>.97&&vColor.r<.8)totalEmissiveRadiance+=vec3(1.,.93,.8)*carL*2.2;')};m.customProgramCacheKey=()=>key;
   return moving?brakeLamps(m,'vColor.r>.4 && vColor.g<.02 && vColor.b<.02 ? 1. : 0.',
     '(vColor.r>.4 && vColor.g<.02 && vColor.b<.02 || vColor.b>.97 && vColor.r<.8) ? smoothstep(-.007,.007,vLamps.z) : 0.'):m}
-function leafMat(draw,opt={},S=512){const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d',{willReadFrequently:true});g.scale(S/256,S/256);draw(g);
-  // spread leaf colour into the empty pixels so edges stay green, not black
-  const im=g.getImageData(0,0,S,S),a=im.data;let R=0,G=0,B=0,n=0;for(let i=0;i<a.length;i+=4)if(a[i+3]>200){R+=a[i];G+=a[i+1];B+=a[i+2];n++}for(let i=0;i<a.length;i+=4)if(a[i+3]<8){a[i]=R/n;a[i+1]=G/n;a[i+2]=B/n;a[i+3]=1}g.putImageData(im,0,0);
-  const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
+// Every leaf sheet of one build step is drawn on the same canvas, and only
+// its pixels are kept until the upload.
+let leafPen=null;
+function leafSheet(S){
+  if(leafPen?.canvas.width!==S){
+    const c=document.createElement('canvas');c.width=c.height=S;
+    leafPen=c.getContext('2d',{willReadFrequently:true});
+    setTimeout(()=>{leafPen=null});
+  }else leafPen.canvas.width=S; // clears the sheet and the pen's state
+  return leafPen;
+}
+function leafMat(draw,opt={},S=512){const g=leafSheet(S);g.scale(S/256,S/256);draw(g);
+  // Spread leaf colour into the empty pixels. A canvas holds colour times
+  // alpha in whole steps, so at an alpha of one each channel is on or off.
+  const a=g.getImageData(0,0,S,S).data,step=v=>v<127.5?0:255;let R=0,G=0,B=0,n=0;
+  for(let i=0;i<a.length;i+=4)if(a[i+3]>200){R+=a[i];G+=a[i+1];B+=a[i+2];n++}
+  R=step(R/n);G=step(G/n);B=step(B/n);
+  for(let i=0;i<a.length;i+=4)if(a[i+3]<8){a[i]=R;a[i+1]=G;a[i+2]=B;a[i+3]=1}
+  const t=new T.DataTexture(new Uint8Array(a.buffer),S,S);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
+  t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=t.flipY=t.needsUpdate=true;
   fixedArtwork(t);
   const m=new T.MeshStandardMaterial({map:t,alphaTest:.4,alphaToCoverage:true,side:T.DoubleSide,vertexColors:true,roughness:1,envMapIntensity:.6,...opt});
   m.onBeforeCompile=s=>{s.uniforms.wind=wind;s.uniforms.lowSun=lowSun;s.fragmentShader='uniform float lowSun;\n'+s.fragmentShader;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float wind;').replace('#include <begin_vertex>','#include <begin_vertex>\nfloat ph=instanceMatrix[3].x*.7+instanceMatrix[3].z;transformed.xz+=vec2(sin(wind*1.3+ph+position.y),cos(wind*1.1+ph+position.x))*.01*position.y;transformed.y+=sin(wind*2.7+position.x*3.+position.z*2.+ph)*.012;');

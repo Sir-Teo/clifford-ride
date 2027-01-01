@@ -132,6 +132,7 @@ export function splitWide(geometry,curve,work){
     g.setIndex(new T.BufferAttribute(short,1).onUpload(dropUploadedArray));
     g.computeBoundingBox();
     g.computeBoundingSphere();
+    g.userData.texels=geometry.userData.texels;
     out.push(g);
   }
   for(const a of [...Object.values(attributes),geometry.index])discard((a.data??a).array);

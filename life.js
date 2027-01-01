@@ -324,8 +324,17 @@ export function makeLife({S,touch,compact=false,camera,sunDirection,W,advance,do
       else{o.visible=false;o.side=0}
     }
   }
+  // Distance from the camera to the nearest figure of one model, including
+  // those behind it. The picture is then ready when the camera turns.
+  function closest(w){
+    let d=Infinity;
+    const {x,z}=camera.position,ask=o=>{if(o.who===w&&o.x!=null)d=Math.min(d,distanceSq(o.x-x,o.z-z))};
+    all.forEach(ask);candidates.forEach(ask);
+    if(folk.adults?.includes(w))for(const g of gates)d=Math.min(d,distanceSq(g[0]-x,g[1]-z));
+    return Math.sqrt(d)-.5;
+  }
   const cnt=[0,0];
-  return{people:all,estate,campus,dress,zebras,update(dt,x,z,on,n,bike,night=false,water=0,preview=false){
+  return{people:all,estate,campus,closest,dress,zebras,update(dt,x,z,on,n,bike,night=false,water=0,preview=false){
     // At low survey heights show the local groups without moving the
     // traffic simulation to the camera or spawning road users there.
     let show=!!on;

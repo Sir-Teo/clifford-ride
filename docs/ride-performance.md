@@ -95,15 +95,20 @@ In a Chromium snapshot after startup and garbage collection at `?quality=compact
 | | Full, startup | Full, after a tour | Compact, startup | Compact, after a tour |
 | --- | ---: | ---: | ---: | ---: |
 | Before | 1,378 | 2,029 | 372 | 473 |
-| After | 1,111 | 1,745 | 333 | 435 |
+| Smaller formats | 1,110 | 1,746 | 332 | 435 |
+| Packed positions and mip levels on demand | 803 | 1,048 | 299 | 359 |
 
 - The [sun's shadow](../shadow-depth.js) is one 16-bit depth texture. Three keeps a packed colour copy and a second depth buffer. One depth step is 8.5 mm across the 560 m volume, far below the shadow bias.
 - [Static batches](../pack-geometry.js) store tiled coordinates as half floats where the error stays within 1/128 of a tile, and tints as square-root bytes. Batches with wide indices are divided so that each part fits 16 bits.
+- Static [positions](../pack-position.js) take 8 bytes instead of 12. Every batch uses the same grid, so joints still meet. The error is at most half a millimetre. Batches beyond 2,047 m east or west keep floats.
+- Signs, paving, shop art, façades, figures and buses hold only the [mip levels this view can show](../art-residency.js). The [density](../art-density.js) of each picture on its surface and the lens give the sharpest level the filter can read at a distance. A lossless PNG (63 MB in full, 11 MB in compact) replaces the canvas. A worker encodes it and the browser decodes it off the main thread. Uploads are cut into pieces of 2 MB, one a frame, except for 90 frames after a jump.
+- A picture read by a custom shader at another scale, or on anything which moves without a known distance, stays at full size. So does the terrain: at 1.1 texels a metre its largest level is in use out to about 570 m.
+- Façade window light is one channel. Shop signs and rooms take their night light from the daytime sheet in the shader.
 - Normal maps hold x and y. The shader recovers z. The façades' metal and roughness masks share two channels.
 - The phone has its own [vehicle atlas](../tools/compact-cars.py), so it no longer decodes the full picture. Run that tool again after changing `cars.webp`.
 - The rider on foot and the same figure in the crowd share one pair of pictures.
 
-`node tests/memory-pixels.cjs compact out` draws 16 fixed views, morning and night. Compared with the previous build the differences are rounding along edges and in gradients. In compact detail at most 0.12% of the pixels in a view moved by more than 8 levels of 255.
+`node tests/memory-pixels.cjs compact out` draws fixed views, morning to night, for comparison with another build. Compared with float positions, edges round differently and coplanar roofs in the view from 260 m flicker in other places. `node tests/art-residency.cjs compact` checks the mip levels: at eight cameras it compares each view with every picture at full size. In compact (morning, sunset and night) and full detail (sunset and night) no pixel changed. It then moves the camera along 学院路 and two more streets at 50 km/h. Over 4,284 frames in full detail, one of two runs had a picture one step too soft for 7 frames. The other had none, like the compact run. The slowest step took 25 ms in full and 10 ms in compact, in a software renderer on a busy machine.
 
 ## Rendering
 
