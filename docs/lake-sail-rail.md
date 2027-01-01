@@ -7,3 +7,9 @@ The views support a pale terrace with a straight edge beside the water. They can
 The posts use 728 triangles instead of 1,008 and reuse the stone batch. The minified, gzipped module grew by 140 bytes. Desktop Chromium and mobile WebKit both covered 152.22 m from the [gate](../index.html#sailwalk) to the terrace, along the rail and back. The largest height change was 4.44 cm, with no WebGL errors.
 
 At the linked view, both profiles submitted 190 fewer triangles with unchanged draw calls of 987 in desktop Chromium and 412 in mobile WebKit. These are whole-scene measurements.
+
+## Rails along the sloping deck
+
+[Look along the eastern return](../index.html#survey/389.9/812/18/-11/65/1.7). The aerial sequence above establishes the terrace outline. The timber colour, two rail heights and 17 mm bevel facing the walker are estimates. Each span follows the heights of the two posts, including the transition from the level platform to the bank. The three collision lines remain unchanged.
+
+The 54 crossbars use five exposed faces each. Omitting the ends inside the posts reduces the bars from 648 to 540 triangles and from 1,296 to 1,080 vertices. They share the existing stone and timber batch so the mast lights still reach them at night.

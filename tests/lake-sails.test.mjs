@@ -74,12 +74,12 @@ test('both graphics levels keep the new deck above the slope with a clipped hedg
   const a=build(false),b=build(true);
   assert.deepEqual(a.solids,b.solids);
   assert.deepEqual(a.posts,b.posts);
-  assert.deepEqual(Object.keys(b.meshes).sort(),['hedge','kerb','lakeDownlight','lakeStone','metal','pave']);
+  assert.deepEqual(Object.keys(b.meshes).sort(),['hedge','kerb','lakeDownlight','lakeStone','metal','pave','plain']);
   let triangles=0;
   for(const [key,mesh] of Object.entries(b.meshes)){
     // Keep the previous deck budget separate from the lamp shells
     // that replaced cylinders. Count all gate primitives below.
-    if(key!=='metal'&&key!=='lakeDownlight')triangles+=mesh.ni/3;
+    if(key!=='metal'&&key!=='lakeDownlight'&&key!=='plain')triangles+=mesh.ni/3;
     assert.equal(a.meshes[key].ni,mesh.ni);
     for(let i=0;i<mesh.nv;i++){
       const [x,y,z]=mesh.P.subarray(3*i,3*i+3);
@@ -95,26 +95,35 @@ test('both graphics levels keep the new deck above the slope with a clipped hedg
         assert.ok(Math.abs(y-W.ground(x,z)-rise-.011)<.0001);
         continue;
       }
-      if(key==='lakeStone'&&i>=b.floorEnd)continue; // Rail and retaining wall.
+      if(key==='plain'||key==='lakeStone'&&i>=b.floorEnd)continue; // Bins, rail and retaining wall.
       if(mesh.N[4*i+1]<124)continue;
       const h=sailFloor(x,z,W.ground,level);
       assert.ok(y>W.ground(x,z)+.074,'terrain intrusion at '+[x,z]);
       assert.ok(Math.abs(y-h)<.01,'floor mismatch at '+[x,z]);
     }
   }
-  assert.ok(triangles-28*26<2400); // Exclude posts previously drawn as boxes.
+  assert.ok(triangles-28*26-54*10<2400); // Exclude posts and rails previously drawn as boxes.
 });
 
 test('the 28 posts share watertight courses and a single cap on each square shaft',()=>{
   const mesh=new W.Buf(),walls=[];
   sailRail({ground:W.ground,mats:{},buf:()=>mesh,beam(){},V:(...p)=>new Vector3(...p),
     solid:(...a)=>walls.push(a)},level);
-  assert.equal(mesh.ni/3,28*26+3*18*4);
+  assert.equal(mesh.ni/3,28*26+3*18*4+54*10);
+  let rails=0;
   const tops=[];
   for(let i=0;i<mesh.nv;i+=4){
     const p=k=>new Vector3().fromArray(mesh.P,3*(i+k));
     const n=new Vector3().fromArray(mesh.N,4*i).normalize();
     assert.ok(p(1).sub(p(0)).cross(p(3).sub(p(0))).normalize().dot(n)>.999);
+    if(p(0).distanceTo(p(1))>1){
+      rails++;
+      for(const {x,y,z} of [p(0),p(1),p(2),p(3)]){
+        const h=y-sailFloor(x,z,W.ground,level);
+        assert.ok(Math.min(Math.abs(h-.35),Math.abs(h-.696))<.067);
+      }
+      continue;
+    }
     if(n.y<.999)continue;
     const {x,y,z}=p(0).lerp(p(2),.5);
     assert.ok(Math.abs(y-sailFloor(x,z,W.ground,level)-.915)<.001);
@@ -129,6 +138,7 @@ test('the 28 posts share watertight courses and a single cap on each square shaf
     }
   }
   assert.equal(tops.length,28);
+  assert.equal(rails,54*5);
 });
 
 test('only the fishing set at the entrance moves, keeping its identity and reach',()=>{
@@ -190,9 +200,12 @@ test('the three caged lights have open internal seams and the slotted grate stay
   const {lakeDownlight:glass,metal}=meshes;
   assert.equal(glass.ni/3,3*32);
   assert.equal(metal.ni/3,3*(32+8)+20);
-  const wheels=boxes.filter(([,x,,,w,h])=>x>388&&w===.15&&h===.154);
-  assert.equal(wheels.length,4);
-  const right=Math.max(...wheels.map(([,x,,,w])=>x+w/2));
+  const tyre=W.lin('#2d3135'),wheels=[],{plain}=meshes;
+  for(let i=0;i<plain.nv;i++){
+    if(tyre.every((v,j)=>Math.abs(plain.C[i*4+j]-v*32768)<1))wheels.push(plain.P[i*3]);
+  }
+  assert.equal(wheels.length,4*24);
+  const right=Math.max(...wheels);
   let cover=0;
   for(let i=0;i<metal.nv;i++){
     const [x,y,z]=metal.P.subarray(3*i,3*i+3);
@@ -206,7 +219,7 @@ test('the three caged lights have open internal seams and the slotted grate stay
   const cost=Object.values(meshes).reduce((n,b)=>n+b.ni/3,0)+12*boxes.length+
     posts.reduce((n,row)=>n+4*row[7],0);
   assert.equal(meshes.kerb.ni,6);
-  assert.equal(cost,1150);
+  assert.equal(cost,1142);
 });
 
 test('number 2 and its palm stand in the hedge west of the promenade',()=>{

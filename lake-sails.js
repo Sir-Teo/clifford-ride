@@ -164,7 +164,7 @@ export function sailPromenade(site,level){
 
 // The protected deck lies above the water polygon. The rear balustrades
 // climb with the paving to avoid clipping through the grass.
-export function sailRail({ground,beam,V,solid,buf,mats},level){
+export function sailRail({ground,V,solid,buf,mats},level){
   const height=(x,z)=>sailFloor(x,z,ground,level);
   const mesh=buf(mats.lakeStone?'lakeStone':'plain',384,806);
   const dark=[.22,.172,.126],light=[.42,.336,.276];
@@ -184,6 +184,23 @@ export function sailRail({ground,beam,V,solid,buf,mats},level){
     course(.838,.153,.915,.186,cap);
     mesh.quad(...corners.map(([u,v])=>p(u,v,.915,.186)),up,uv,cap);
   }
+  // A small bevel faces the walk. End faces are buried in the stone.
+  const profile=[[.0535,-.0595],[.0535,.0425],[.0365,.0595],[-.0535,.0595],[-.0535,-.0595]];
+  const wood=[.188,.093,.069];
+  function rails(a,b){
+    const dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),u=dx/len,v=dz/len,slope=(b.y-a.y)/len;
+    const B=profile.map(([r,h])=>[a.x-v*r,a.y+h,a.z+u*r]);
+    const C=profile.map(([r,h])=>[b.x-v*r,b.y+h,b.z+u*r]);
+    for(let j=0;j<5;j++){
+      const k=(j+1)%5,r=profile[k][0]-profile[j][0],h=profile[k][1]-profile[j][1];
+      const scale=Math.hypot(h,r,r*slope);
+      const n=[(u*slope*r-v*h)/scale,-r/scale,(v*slope*r+u*h)/scale];
+      for(const y of [.35,.696]){
+        const q=[B[j],C[j],C[k],B[k]].map(([x,H,z])=>[x,H+y,z]);
+        mesh.quad(...q,n,uv,wood,undefined,j===1?[1,1,1,1]:[.78,.78,.94,.94]);
+      }
+    }
+  }
   for(const side of [-1,0,1]){
     const point=(u,h)=>{
       const x=side?384+7.3*side:376.7+u,z=side?799.065+u:799.065;
@@ -193,12 +210,12 @@ export function sailRail({ground,beam,V,solid,buf,mats},level){
       Array.from({length:10},(_,i)=>i*14.6/9);
     const c=point(runs.at(-1)/2,0);
     solid(c.x,c.z,side?.36:14.94,side?14.58:.36);
+    let prev;
     for(let j=0;j<runs.length;j++){
-      const u=runs[j],A=point(u,0);
+      const A=point(runs[j],0);
       if(!side||j)post(A);
-      if(!j)continue;
-      const a=runs[j-1];
-      for(const h of [.35,.696])beam('plain',point(a,h),point(u,h),.107,.119,'#78564a');
+      if(prev)side===-1?rails(A,prev):rails(prev,A);
+      prev=A;
     }
     // Recessed joints and algae-darkened course across all three visible
     // sides of the retaining wall. No additional texture or material.
