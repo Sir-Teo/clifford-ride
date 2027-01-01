@@ -44,14 +44,28 @@ export function northFloor(x,z,ground,level){
 }
 const tau=2*Math.PI,ivory='#efe5ce',sand='#ad967e',wood='#765039',bronze='#5b5445';
 function terrace({buf,ground,lin,items},floor){
-  const pave=buf('pave',388,402),stone=buf('plain',388,402),up=[0,1,0];
+  const pave=buf('pave',388,402),stone=buf('plain',388,402);
   const colour=['#c7b496','#ccb998','#cdb89a','#d2bc9f','#bc9a73','#e3d0ad','#8d7156','#d8c9ac','#5fa9a0','#fff8de','#f4eccc','#a39b80'].map(lin);
-  const tile=(q,k,f=1)=>pave.quad(...q,up,q.map(([x,,z])=>[x*.57,z*.57]),colour[k],undefined,
-    q.map(([x,,z])=>f*(.68+.32*clamp((Math.hypot(x-387.8,z-402.7)-2)/3))));
+  // Reuse each row corner while the tile finish stays continuous.
+  // Index 12 is the darker outer course of the pale border.
+  function vertex(p,k,f=1){
+    if(p.finish===k)return p.index;
+    const [x,y,z]=p,[r,g,b]=colour[k];
+    const s=f*(.68+.32*clamp((Math.hypot(x-387.8,z-402.7)-2)/3));
+    p.finish=k;
+    return p.index=pave.v(x,y,z,0,1,0,x*.57,z*.57,r*s,g*s,b*s);
+  }
+  colour.push(colour[7].map(v=>v*.8));
+  function tile(a,b,c,d,k,f=1){
+    const A=vertex(a,k,f),B=vertex(b,k,f),C=vertex(c,k),D=vertex(d,k);
+    pave.tri(A,B,C,A,C,D);
+  }
   for(const rows of [path,east,west]){
     const along=rows===path;
     for(let i=1;i<rows.length;i++){
       const [a,l,r]=rows[i-1],[d,L,R]=rows[i];
+      // This entire span sits 9 mm under the western clearing.
+      if(along&&a===381&&d===389.8)continue;
       const steps=Math.ceil((d-a)/.69),n=Math.ceil(Math.max(r-l,R-L)/1.15);
       const row=t=>{
         const lo=l+t*(L-l),hi=r+t*(R-r),v=a+t*(d-a);
@@ -69,7 +83,8 @@ function terrace({buf,ground,lin,items},floor){
         for(let k=1;k<p.length;k++){
           const edge=Math.min(k,p.length-k);
           const field=rows===east?(q[k][2]<393.06?4:5):(i+j+Math.floor(k/3))%4;
-          tile([p[k-1],p[k],q[k],q[k-1]],edge===2?6:edge<=3?7:field,edge===1?.8:1);
+          const tint=edge===1?12:edge===2?6:edge===3?7:field;
+          tile(p[k-1],p[k],q[k],q[k-1],tint);
         }
         for(const dir of [-1,1]){
           const k=dir<0?0:p.length-1,A=p[k],B=q[k],dx=B[0]-A[0],dz=B[2]-A[2];
@@ -108,8 +123,11 @@ function terrace({buf,ground,lin,items},floor){
     // channel has a pale lip and a shaded outer bank except at entries.
     const open=Math.abs(u-approach)<1.25;
     for(const [a,b,k] of [[.5,2.25,9+i%2],[2.25,2.36,open?7:9],
-      [2.36,2.79,open?5:8],[2.79,2.87,open?7:11]])
-      tile([point(0,a),point(1,a),point(1,b),point(0,b)],k);
+      [2.36,2.79,open?5:8],[2.79,2.87,open?7:11]]){
+      // Contact shade at the drum foot and the inner lip of the channel.
+      const f=a===.5?.62:k===8?.54:1;
+      tile(point(0,a),point(1,a),point(1,b),point(0,b),k,f);
+    }
   }
 }
 

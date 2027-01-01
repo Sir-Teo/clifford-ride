@@ -59,3 +59,9 @@ The [three silver roofs](../index.html#explore/384/402/12) and the [red gable](.
 The 2017 views above show reflective panels over a narrow warm rim. The [view farther west](https://mapsv0.bdimg.com/?qt=pdata&pos=4_0&z=5&sid=09004800121705021607147909B&from=PC) shows the red tiled shelter. Roof sizes, underside colour and the exact paving edges under trees are estimates. The light sectors on the map indicate reflections, not a count of panels. The images do not establish a continuous upper path through the trees, so the map keeps the existing trail alignment.
 
 The silver panels meet the rim directly. Sharing the edge vertices and removing the covered cap saves 34 triangles per roof in both detail levels. The map reuses the existing cached canopy drawing and adds no image files.
+
+## Crossing the clearing
+
+From [between the columns](../index.html#survey/387.8/402.7/299/-11/62/1.73), compare the pale pads with the two adjacent May 2017 views linked above. The dark line at the inner edge of each blue-green band and the shade around the base are estimated from the photographs. Both use the existing paving colours at the vertices. The breaks through the bands remain level.
+
+Between x = 381 and 389.8 the western terrace covers the full width of the approach. It now carries the walk by itself, saving 312 triangles including the buried sides. Sharing paving corners of the same finish removes 2,813 duplicate vertices. The route, planting and collision boundaries stay in place.

@@ -154,6 +154,24 @@ test('each flared collar has a seam per tile and the circular paving has no coll
   }
 });
 
+test('the western clearing carries the through walk without a second buried surface',()=>{
+  const {batches:{pave:B}}=render(true);
+  const {I,P}=B;
+  for(let x=381.1;x<389.8;x+=.29)for(let z=394.2;z<=396.2;z+=.47){
+    let covered=false;
+    const side=(a,b)=>(P[b]-P[a])*(z-P[a+2])-(P[b+2]-P[a+2])*(x-P[a]);
+    for(let i=0;i<B.ni;i+=3){
+      const a=3*I[i],b=3*I[i+1],c=3*I[i+2];
+      const u=side(a,b),v=side(b,c),w=side(c,a);
+      if(Math.min(u,v,w)<0&&Math.max(u,v,w)>0)continue;
+      for(const j of [a,b,c])assert.ok(P[j+1]>=floor(P[j],P[j+2])-.001);
+      covered=true;
+    }
+    assert.ok(covered,[x,z].join());
+  }
+  assert.ok(B.nv<B.ni*.55);
+});
+
 test('the 92 slim rail inserts meet the straight beams above the sloping terrace',()=>{
   for(const compact of [false,true]){
     const {batches:{metal},walls}=render(compact);
