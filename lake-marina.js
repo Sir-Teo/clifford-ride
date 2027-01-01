@@ -112,15 +112,21 @@ export function lakeMarina(site,level){
       const [a,b]=pierPoint(s+(S-s)*(along?f:u),t+(T-t)*(along?u:f));
       return [a,level+(ramp?rampTop(t+(T-t)*f):y),b];
     };
+    // The crosswalks exchange the long and short axes. Walk the grain
+    // backwards there to keep the top face up and the same grain direction.
+    const left=along?0:1,right=1-left;
+    let A=point(0,left),B=point(0,right);
     for(let j=0;j<n;j++){
-      const a=j/n,b=(j+1)/n,offset=r(),row=Math.floor(r()*8)/8,end=offset+span/3.35;
-      const q=[point(a,0),point(a,1),point(b,1),point(b,0)];
+      const b=(j+1)/n,offset=r(),row=Math.floor(r()*8)/8;
+      const start=offset+left*span/3.35,end=offset+right*span/3.35;
+      const C=point(b,right),D=point(b,left);
       const light=.82+.18*r();
       // Positive t runs northeast. Follow the slope with the plank normal.
-      const slope=(q[2][1]-q[1][1])*n/(T-t),len=Math.hypot(1,slope);
+      const slope=(C[1]-B[1])*n/(T-t),len=Math.hypot(1,slope);
       const nx=-slope*Math.SQRT1_2/len;
-      boards.quad(...q,[nx,1/len,-nx],[[offset,row],[end,row],[end,row+.125],[offset,row+.125]],
+      boards.quad(A,B,C,D,[nx,1/len,-nx],[[start,row],[end,row],[end,row+.125],[start,row+.125]],
         colour,undefined,[light,light,.94*light,.94*light]);
+      A=D;B=C;
     }
   }
   // A flared stone neck joins the pavilion at the same height.
@@ -183,9 +189,10 @@ export function lakeMarina(site,level){
           return [x,level+h,z];
         };
         const d=u===a?Math.SQRT1_2:-Math.SQRT1_2;
-        buf('plain',547,779).quad(point(t,pierTop),point(T,dockTop),
-          point(T,dockTop-.12),point(t,dockTop-.12),[d,0,d],
-          [[0,0],[2.4,0],[2.4,.12],[0,.42]],lin('#625242'));
+        const q=[point(t,pierTop),point(T,dockTop),point(T,dockTop-.12),point(t,dockTop-.12)];
+        const uv=[[0,0],[2.4,0],[2.4,.12],[0,.42]];
+        if(d*side>0){q.reverse();uv.reverse()}
+        buf('plain',547,779).quad(...q,[d,0,d],uv,lin('#625242'));
       }
     }
     edge(a,18.05,b,18.05);

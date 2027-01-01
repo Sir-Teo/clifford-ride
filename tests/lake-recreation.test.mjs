@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as W from '../world.js';
-import {Vector3,MeshStandardMaterial} from '../lib/three.module.min.js';
+import {Vector3,MeshStandardMaterial,FrontSide,RedFormat} from '../lib/three.module.min.js';
 import data from '../data/world.json' with {type:'json'};
 import {dockRows,dockFingers,pierStation,pierPoint,onPier,pierTip,pierAxis,pierHeight,dockHalfWidth} from '../lake-pier.js';
 import {berths,hull} from '../lake-marina.js';
@@ -99,6 +99,49 @@ test('both settings keep the same waterline, shelters, dock piles and crossings'
   for(const [x,y,z] of full.posts){
     assert.ok(y>W.ground(x,z)&&Math.hypot(x-562,z-795)>6.42);
   }
+});
+
+test('the single-channel grain covers upward-facing boards on both floating crossings',()=>{
+  const {night,buffers:{jettyDeck:deck}}=draw(true);
+  const [material]=night[1],{map}=material;
+  assert.equal(material.side,FrontSide);
+  assert.equal(map.format,RedFormat);
+  assert.equal(map.image.data.byteLength,512*256);
+  const shader={fragmentShader:'#include <map_fragment>\n#include <emissivemap_fragment>'};
+  material.onBeforeCompile(shader);
+  assert.match(shader.fragmentShader,/\.rrr/);
+  assert.match(shader.fragmentShader,/vColor\.a/);
+  const {P,I,N,ni}=deck;
+  const ramps=new Set();
+  for(let j=0;j<ni;j+=3){
+    const [a,b,c]=Array.from(I.subarray(j,j+3),i=>new Vector3().fromArray(P,3*i));
+    const normal=b.sub(a).cross(c.sub(a)).normalize();
+    assert.ok(normal.y>.98);
+    assert.ok(normal.dot(new Vector3().fromArray(N,4*I[j]).normalize())>.9999);
+    if(normal.y<.999){
+      const [s,t]=pierStation(a.x,a.z);
+      ramps.add([s>25,t>pierAxis].join());
+    }
+  }
+  assert.equal(ramps.size,4);
+});
+
+test('the eight side panels under the sloping boards face the water',()=>{
+  const {P,N,nv}=draw(true).buffers.plain;
+  let panels=0;
+  for(let i=0;i<nv;i+=4){
+    const p=j=>new Vector3().fromArray(P,3*(i+j));
+    const a=p(0),b=p(1),c=p(2),d=p(3);
+    const [s,t]=pierStation(a.x,a.z);
+    const row=dockRows.find(r=>Math.abs(Math.abs(s-r)-dockHalfWidth)<.001);
+    if(!row||Math.abs(Math.abs(t-pierAxis)-2.5)>.001)continue;
+    if(Math.abs(a.distanceTo(d)-.42)>.001)continue;
+    const normal=b.sub(a).cross(c.sub(a)).normalize();
+    assert.ok(normal.dot(new Vector3().fromArray(N,4*i).normalize())>.999);
+    assert.equal(Math.sign(normal.x),Math.sign(row-s));
+    panels++;
+  }
+  assert.equal(panels,8);
 });
 
 test('inset lights follow the evening cycle and fade across the plank vertices',()=>{

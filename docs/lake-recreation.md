@@ -82,6 +82,14 @@ The [surface calculation](../lake-pier.js) and [plank geometry](../lake-marina.j
 
 The [dock circuit](../tests/lake-docks.cjs) covers all four slopes and both ends of the short landing in 282.25 m. The largest height change in a step is 3.38 cm. The [road approach](../tests/lake-plaza-drive.cjs) enters a parked car at the park-side door, turns onto road 5, stops and continues 108.09 m on foot beside the [rounded pool](lake-plaza.md), through the arch and down to the short landing. The largest step is 10.71 cm at the road edge. Both routes passed in desktop Chromium and compact touch WebKit. Moving traffic is paused in the car test.
 
+### Timber at the four ramps
+
+The [landing tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227776/427190) and [adjoining northern tile](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227775/427190) show the broad pale jetty and the slender walks branching off it. Plank widths, grain, material and lighting are inferred. See also [the three pedal boats](lake-boats.md).
+
+The boards on those branches now face upward like the fixed deck, with the same grain direction as before. Each of the eight sloping side panels faces out toward the water. The [geometry checks](../tests/lake-recreation.test.mjs) cover the plank normals, both sides of each ramp and the night light channel. The 512 by 256 grain map uses one byte per texel, saving 384 KiB before mipmaps. All 131,072 brightness samples matched the previous map. Colour still comes from individual boards.
+
+The [extended dock circuit](../tests/lake-docks.cjs) now includes the reflecting pool. Desktop Chrome and mobile WebKit covered 339.12 m in 1,307 steps, with a maximum height change of 3.38 cm and no WebGL errors.
+
 ### Across the short landing
 
 [Look southwest from the jetty](../index.html#survey/542.787/776.343/207/-10/65/5.907). A triangular patch of grass used to project through the wall towards the nearest moorings. The [terrain correction](../lake-pier.js) lowers one 12 m grid sample behind the wall at (530, 812) and brings two adjacent samples up towards the back of the stonework. Their heights are estimates. The waterline is 18.31 m in game coordinates.
