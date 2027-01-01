@@ -15,7 +15,7 @@ export function onCourse(p,x,z){
   return {gap:best,along,length:run};
 }
 export function waypoints({roads,landing,nearRoad,plan=(a,b)=>routePlanner(roads,[a,b],{landing,nearRoad})(0,1)}){
-  let goal=null,course=null,path=null,next=0,left=0;
+  let goal=null,course=null,path=null,next=0,left=0,rest=0;
   function trace(from){
     let r=null;
     try{r=plan({x:from.x,z:from.z,en:'from',zh:'from'},{x:goal.x,z:goal.z,en:'to',zh:'to'})}catch{}
@@ -24,18 +24,21 @@ export function waypoints({roads,landing,nearRoad,plan=(a,b)=>routePlanner(roads
   }
   return {
     get goal(){return goal},get left(){return left},get course(){return course},
-    set(place,from){goal=place;trace(from);next=0},
+    set(place,from){goal=place;trace(from);next=rest=0},
     clear(){goal=course=path=null},
     // At most twice a second. Returns 'arrived' once, on reaching the place.
     update(dt,p){
-      if(!goal||(next-=dt)>0)return;
+      if(!goal)return;
+      rest-=dt;
+      if((next-=dt)>0)return;
       next=.5;
       const straight=Math.hypot(goal.x-p.x,goal.z-p.z);
       if(straight<arrived){this.clear();return 'arrived'}
       if(!course){left=straight;return}
       const on=onCourse(course,p.x,p.z);
       left=on.length-on.along+on.gap;
-      if(on.gap>strayed&&straight>strayed){trace(p);next=8}
+      // Planning takes up to a tenth of a second, so not again straight away.
+      if(on.gap>strayed&&straight>strayed&&rest<=0){trace(p);rest=8}
     },
     draw(g,zoom,ink){
       if(!goal)return;
