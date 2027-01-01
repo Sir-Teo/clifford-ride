@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import data from '../data/world.json' with {type:'json'};
 import * as W from '../world.js';
 import {Scene} from '../lib/three.module.min.js';
-import {eveningFittings,campusEvening,flagGeometry,mothLamp} from '../campus-evening.js';
+import {eveningFittings,campusEvening,mothLamp} from '../campus-evening.js';
 import {schoolLenses} from '../school-lenses.js';
 import {bakeCampus,campusLenses,schoolWeight} from '../campus-light.js';
 import {eveningPaths,campusWalkers,positionOnPath} from '../campus-life.js';
@@ -53,19 +53,19 @@ test('unlit texels keep a lamp height above their own ground, so pools have no d
   for(const f of fittings)if(f.reach)assert.ok(at(field,f.x,f.z)[0]>40);
 });
 
-test('the evening adds four small meshes, none of them drawn away from the school',()=>{
+test('the evening adds two small meshes, neither drawn away from the school',()=>{
   const scene=new Scene(),night=[],clock={value:12};
   const update=campusEvening(scene,{ground:W.ground,night},fittings,clock);
-  assert.equal(scene.children.length,4);
+  assert.equal(scene.children.length,2);
   const triangles=scene.children.reduce((n,{geometry:g})=>n+(g.index?.count??g.attributes.position.count)/3,0);
-  assert.ok(triangles<1900,triangles);
+  assert.ok(triangles<1100,triangles);
   const shown=()=>scene.children.filter(m=>m.visible).map(m=>m.name);
   update(262,-154,2,1,0);
   assert.deepEqual(shown(),['School lenses','Moths']);
   update(262,-154,1,1,0);
-  assert.ok(shown().includes('School flag')&&!shown().includes('Moths'));
+  assert.deepEqual(shown(),['School lenses']);
   update(304,-310,2,1,0);
-  assert.ok(shown().includes('Damp tiles')&&!shown().includes('Moths'));
+  assert.deepEqual(shown(),['School lenses']);
   update(0,0,2,0,0);
   assert.deepEqual(shown(),[]);
   assert.equal(night.length,1);
@@ -74,16 +74,6 @@ test('the evening adds four small meshes, none of them drawn away from the schoo
   assert.ok(!still.children.some(m=>m.name==='Moths'));
   const lamp=mothLamp(W.ground);
   assert.ok(fittings.some(f=>f.form==='disc'&&Math.hypot(f.x-lamp.x,f.z-lamp.z)<.01&&Math.abs(f.y-lamp.y)<.3));
-});
-
-test('the flag keeps five gold stars in the hoist half',()=>{
-  const {position:p,color:c}=flagGeometry().attributes;
-  let gold=0;
-  for(let i=0;i<p.count;i++)if(c.getY(i)>.1){
-    gold++;
-    assert.ok(p.getX(i)>0&&p.getX(i)<.75&&p.getY(i)<0&&p.getY(i)>-.55);
-  }
-  assert.equal(gold,5*10*3*2);
 });
 
 test('students on the way to class keep to paved walks and come out only at night',()=>{

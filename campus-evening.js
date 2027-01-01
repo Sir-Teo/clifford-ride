@@ -1,6 +1,6 @@
 // Fittings and small movement for 晚自修, from the Gate 1 court to 小广场
-// and the bus yard. Estate metres. One batch of lenses, one flag, one
-// cluster of moths and one batch of damp tiles. No lights or textures.
+// and the bus yard. Estate metres. One batch of lenses
+// and one cluster of moths. No lights or textures.
 // See docs/campus-evening.md for what is filmed and what is inferred.
 import {BufferAttribute,BufferGeometry,Color,Mesh,MeshStandardMaterial,Sphere,Vector3} from './lib/three.module.min.js';
 import {schoolLenses} from './school-lenses.js';
@@ -9,7 +9,6 @@ import {walkX,firstBay,pitch,bays,lampY} from './academy-arcade.js';
 import {entranceX,entranceZ} from './international-axis.js';
 
 const TAU=Math.PI*2,down=[0,-1,0],warm=[1,.79,.5],soft=[1,.7,.38],cool=[.86,.95,1];
-export const potRows=[[4.04,2.067-.247],[6.85,2.067],[9.71,2.067],[12.58,2.067],[15.46,2.067]];
 // Each entry may have a pool on the light map (reach, level), a visible
 // lens (form, normal, radius or width) or both. A pool with free:true
 // stands in the open and casts no column shadows.
@@ -114,64 +113,6 @@ function lensGeometry(list){
   return g;
 }
 
-// 5 × 3 cloth with the star layout of the national flag. Both sides are
-// drawn from one sheet, offset a few millimetres for the stars.
-export function flagGeometry(){
-  const P=[],C=[];
-  const red=[.47,.004,.007],gold=[.95,.6,.03];
-  const put=(u,v,d,c)=>{P.push(u,v,d);C.push(...c)};
-  for(let i=0;i<18;i++)for(let j=0;j<3;j++){
-    const a=i/12,b=(i+1)/12,c=-j/3,d=-(j+1)/3;
-    for(const [u,v] of [[a,c],[a,d],[b,d],[a,c],[b,d],[b,c]])put(u,v,0,red);
-  }
-  for(const s of [-1,1])for(const [x,y,r] of [[5,5,3],[10,2,1],[12,4,1],[12,7,1],[10,9,1]]){
-    const a=r===3?-Math.PI/2:Math.atan2(5-y,5-x);
-    const p=i=>{const t=a+i*Math.PI/5,k=i%2?r*.382:r;return [(x+k*Math.cos(t))/20,-(y+k*Math.sin(t))/20]};
-    for(let i=0;i<10;i++){
-      put(x/20,-y/20,.006*s,gold);put(...p(i),.006*s,gold);put(...p(i+1),.006*s,gold);
-    }
-  }
-  const g=new BufferGeometry();
-  g.setAttribute('position',new BufferAttribute(new Float32Array(P),3));
-  g.setAttribute('color',new BufferAttribute(new Float32Array(C),3));
-  g.setAttribute('normal',new BufferAttribute(new Float32Array(P.map((_,i)=>i%3===2?1:0)),3));
-  return g;
-}
-
-// Water left by the evening round with the hose, darker tiles that shine
-// at a low angle. Each patch runs a little way down the drainage fall.
-function dampGeometry(ground){
-  const P=[],C=[],ids=[];
-  const patch=(x,z,r,s,seed)=>{
-    const first=P.length/3,n=14,rings=[.42,.78,1];
-    const put=(a,k)=>{
-      const wob=1+.17*Math.sin(a*2+seed)+.13*Math.sin(a*3-seed*2)+.07*Math.sin(a*7+seed*5);
-      const u=x+Math.cos(a)*r*k*wob,v=z+Math.sin(a)*r*s*k*wob+(s-1)*r*.8;
-      P.push(u,ground(u,v)+.068,v);
-      C.push(.035,.036,.04,k===1?0:k>.7?.46:.6);
-    };
-    put(0,0);
-    for(const k of rings)for(let i=0;i<n;i++)put(TAU*i/n,k);
-    for(let i=0;i<n;i++){
-      const j=(i+1)%n;ids.push(first,first+1+j,first+1+i);
-      for(let k=0;k<2;k++){
-        const a=first+1+k*n+i,b=first+1+k*n+j;
-        ids.push(a,b,b+n,a,b+n,a+n);
-      }
-    }
-  };
-  for(const s of [-1,1])for(const [i,[u,d]] of potRows.entries()){
-    if(i===0||(i+s)%3===0)continue;
-    patch(entranceX+s*u,entranceZ+d+.5,(.58+.13*(i%2)),1.3,i*3.1+s);
-  }
-  const g=new BufferGeometry();
-  g.setAttribute('position',new BufferAttribute(new Float32Array(P),3));
-  g.setAttribute('normal',new BufferAttribute(new Int8Array(P.map((_,i)=>i%3===1?127:0)),3,true));
-  g.setAttribute('color',new BufferAttribute(new Float32Array(C),4));
-  g.setIndex(ids);
-  return g;
-}
-
 export const mothLamp=ground=>new Vector3(251.5,ground(251.5,-154.45)+4.66,-156.59);
 function mothGeometry(n=11){
   const P=[],S=[],W=[];
@@ -207,55 +148,28 @@ export function campusEvening(scene,W,fittings,clock,calm=false){
   mesh('School lenses',lensGeometry(fittings.concat(schoolLenses)),lens);
 
   const time={value:0};
-  const cloth=new MeshStandardMaterial({vertexColors:true,roughness:.72,side:2});
-  const top=new Vector3(mast.x+.07,ground(mast.x,mast.z)+.304+mast.top-.62,mast.z);
-  cloth.onBeforeCompile=s=>{
-    s.uniforms.flagTime=time;s.uniforms.flagTop={value:top};
-    s.vertexShader='uniform float flagTime;uniform vec3 flagTop;\n'+s.vertexShader
-      .replace('#include <beginnormal_vertex>',`
-        float q=position.x/1.5,w=position.x*5.1-flagTime*3.4-position.y*.7;
-        float slope=.095*5.1*cos(w)*min(1.,q*2.)+.3;
-        vec3 objectNormal=normalize(vec3(-slope,0.,1.)).xyz;
-        objectNormal=vec3(objectNormal.z*.35+objectNormal.x*.94,0.,objectNormal.z*.94-objectNormal.x*.35);`)
-      .replace('#include <begin_vertex>',`
-        float r=.095*sin(w)*min(1.,q*2.)+.03*sin(w*1.9+1.)*q+position.z;
-        float droop=.33*q*q+.05*q*sin(flagTime*.9);
-        vec3 transformed=flagTop+vec3(position.x*.91+r*.35,position.y-droop,-position.x*.32+r*.94);`);
-  };
-  cloth.customProgramCacheKey=()=>'school-flag';
-  const flag=mesh('School flag',flagGeometry(),cloth,new Vector3(mast.x+.7,top.y-.6,mast.z),1.7);
-
-  const damp=new MeshStandardMaterial({vertexColors:true,transparent:true,depthWrite:false,side:2,roughness:.14,metalness:0,
-    envMapIntensity:.32,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3});
-  const wet=mesh('Damp tiles',dampGeometry(ground),damp);
-  wet.receiveShadow=true;
-  wet.renderOrder=3;
-
   let moths;
   if(!calm){
     const at=mothLamp(ground);
     const wing=new MeshStandardMaterial({color:new Color(.72,.6,.42),side:2,roughness:1,emissive:0xffcf8a,emissiveIntensity:.42});
     wing.onBeforeCompile=s=>{
-      s.uniforms.flagTime=time;s.uniforms.lamp={value:at};
-      s.vertexShader='uniform float flagTime;uniform vec3 lamp;attribute vec3 orbit;attribute float wing;\n'+s.vertexShader
+      s.uniforms.mothTime=time;s.uniforms.lamp={value:at};
+      s.vertexShader='uniform float mothTime;uniform vec3 lamp;attribute vec3 orbit;attribute float wing;\n'+s.vertexShader
         .replace('#include <begin_vertex>',`
-          float a=orbit.x+flagTime*orbit.z*(1.6+.4*sin(orbit.x*7.)),h=sin(flagTime*orbit.z*2.3+orbit.x*5.);
-          float r=orbit.y*(1.+.45*sin(flagTime*1.7+orbit.x*3.));
-          float flap=abs(wing)*.014*sin(flagTime*41.+orbit.x*11.);
+          float a=orbit.x+mothTime*orbit.z*(1.6+.4*sin(orbit.x*7.)),h=sin(mothTime*orbit.z*2.3+orbit.x*5.);
+          float r=orbit.y*(1.+.45*sin(mothTime*1.7+orbit.x*3.));
+          float flap=abs(wing)*.014*sin(mothTime*41.+orbit.x*11.);
           mat2 turn=mat2(cos(a),sin(a),-sin(a),cos(a));
           vec3 transformed=lamp+vec3(r*cos(a),-.17+.13*h-r*.35,r*sin(a))+vec3(turn*position.xz,flap).xzy;`);
     };
     wing.customProgramCacheKey=()=>'school-moths';
     moths=mesh('Moths',mothGeometry(),wing,at,1);
   }
-  // The flag comes down before evening study. Its halyards stay up.
   return function update(x,z,hour,weight,rain){
     const near=weight>0;
     for(const m of group)m.visible=near;
     if(!near)return;
     if(!calm)time.value=clock.value%3600;
-    flag.visible=hour<2&&rain<.5;
     if(moths)moths.visible=hour===2&&rain<.2&&(x-251.5)**2+(z+154.45)**2<26**2;
-    wet.visible=(x-entranceX)**2+(z-entranceZ)**2<70**2;
   };
 }

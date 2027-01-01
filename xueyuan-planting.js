@@ -370,11 +370,11 @@ export function topiary(W,x,y,z,r,potted=false){
 export function clippedGlobe(W,x,y,z,r,sy=.83){
   if(!atlas(W))return W.ball('hedge',x,y,z,r,[.53,.94,.58],sy);
   const B=W.buf('vergeSprays',x,z),rand=W.rng(Math.round(x*71-z*17));
-  const n=W.compact?11:16,rows=W.compact?6:9,tint=[.139,.292,.058];
+  const n=W.compact?11:16,rows=W.compact?6:9,tint=[.225,.49,.1];
   const wob=Array.from({length:n*(rows+1)},()=>.905+.06*rand());
   const vertex=(i,j,u,v)=>{
     const a=tau*i/n,b=Math.PI*(j/rows-.5),k=wob[j*n+i%n]*r,c=Math.cos(b),N=[c*Math.cos(a),Math.sin(b),c*Math.sin(a)];
-    const l=(.26+.74*Math.pow(j/rows,.7))*(.93+1.5*(wob[j*n+i%n]-.935));
+    const l=(.36+.64*Math.pow(j/rows,.7))*(.93+1.5*(wob[j*n+i%n]-.935));
     return B.v(x+k*N[0],y+sy*k*N[1],z+k*N[2],...N,u,v,...tint.map(t=>t*l));
   };
   for(let j=0;j<rows;j++)for(let i=0;i<n;i++){

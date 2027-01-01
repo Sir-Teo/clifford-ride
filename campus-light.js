@@ -180,8 +180,8 @@ export const campusGrade=`
       vec3 spill=mask.r*vec3(1.,.585,.275)+mask.g*vec3(.24,.32,.4)/(1.+lum*lum*600.);
       // Divide the blue of the night sky out of the surface before the
       // lamp colour goes on. Keep the hue, compress only its brightness.
-      vec3 bounce=c*vec3(1.25,1.,.66)*(3.7/sqrt(lum+.006));
-      vec3 add=air*campusNight*gain*facing*spill*bounce*(1.-smoothstep(.2,.9,lum));
+      vec3 bounce=c*vec3(1.25,1.,.58)*(3.7/sqrt(lum+.006));
+      vec3 add=air*campusNight*gain*facing*spill*bounce*(1.-smoothstep(.15,.68,lum));
       c+=add/(1.+.9*dot(add,vec3(.3,.6,.1)));
       // Glazed tile carries a soft image of the lamps overhead. Trace the
       // mirrored ray up to their height and read the same map there.
