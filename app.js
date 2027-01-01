@@ -2318,11 +2318,13 @@ let readyToDress=false;
 const readPeople=peopleSource(compact);
 const tailor=who=>({mesh,mat})=>art.figure({material:mat,geometry:mesh},
   ()=>{const p=who().root.position;return Math.hypot(cam.position.x-p.x,cam.position.z-p.z)-.5});
-const avatar=createWalker(W,()=>readyToDress,readPeople,tailor(()=>avatar));
+// Paving and lawns can lie at another angle than the survey below them.
+const footing={ground:surf};
+const avatar=createWalker(footing,()=>readyToDress,readPeople,tailor(()=>avatar));
 S.add(avatar.root);
 // The driver who hands over a car in traffic. Compact shows the plain figure.
 function neighbour(id){
-  const w=createWalker(W,()=>readyToDress&&!compact,readPeople,tailor(()=>w),id,false);
+  const w=createWalker(footing,()=>readyToDress&&!compact,readPeople,tailor(()=>w),id,false);
   w.root.traverse(o=>{for(const n of [teachingLayer,secondaryLayer,recreationLayer,passageLayer,southLayer])o.layers.enable(n)});
   S.add(w.root);return w;
 }
