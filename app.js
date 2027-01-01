@@ -893,7 +893,7 @@ function setTime(i){
     }
     SU.glow.value.multiplyScalar(1-cloud);
   }
-  SU.pt.value.set(t.pt);SU.pa.value=a;SU.ph.value=PHOTO[Math.min(i,1)];
+  SU.pt.value.set(t.pt);SU.pa.value=a;{const photo=PHOTO[Math.min(i,1)];if(SU.ph.value!==photo)SU.ph.value?.dispose();SU.ph.value=photo}
   W.roomLight.value=t.rl;
   PO.out.ex.value=t.exp;PO.out.hz.value=i===1?.0035:.0016;PO.out.aoK.value=i===2?.7:.95;
   for(const[m,k,day=0]of W.night)m.emissiveIntensity=day+(k-day)*t.n;
@@ -4205,6 +4205,7 @@ function tick(dt,elapsed=dt){
 const initialTime=new URLSearchParams(location.search).get('time')==='night'||
   (mall&&location.hash==='#eastbridge')?2:0;
 size();words();setTime(initialTime);snap();
+W.releaseUnworn(S);
 packScene(S);
 performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.assign(player,{x:d.x,z:d.z,h:d.h,y:d.y??0,tunnel:d.tunnel&&W.tunnel?.nearest(d.x,d.z)});placed=true;afternoon=!!D.academy&&schoolWeight(player.x,player.z)>.5;setTime(d.time|0);snap();mode='ride'}
   if(roomStart){

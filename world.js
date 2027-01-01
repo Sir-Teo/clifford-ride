@@ -481,7 +481,9 @@ export function setData(d){metroSite=stationSite(d.buildings);const campus=acade
 export function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
 export function inside(p,x,z){let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[i],b=p[j];if((a[1]>z)!==(b[1]>z)&&x<(b[0]-a[0])*(z-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
-const cv=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:true})]};
+// Drawings which only leave a mask or relief behind hand on their canvas.
+const spare=[];
+const cv=(w,h=w)=>{const i=spare.findIndex(c=>c.width===w&&c.height===h),c=i<0?document.createElement('canvas'):spare.splice(i,1)[0];c.width=w;c.height=h;return[c,c.getContext('2d',{willReadFrequently:true})]};
 let aniso=4;export const setAniso=v=>aniso=v;
 function tex(c,srgb,rep=true){const t=new T.CanvasTexture(c);if(srgb)t.colorSpace=T.SRGBColorSpace;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=aniso;return t}
 // grain comes from one ready-made strip of random numbers, read from a new place on every row
@@ -491,6 +493,7 @@ function noise(g,w,h,amt,r,step=1){const d=g.getImageData(0,0,w,h),a=d.data,W4=w
 // The browser can drop the decoded picture of an image between draws.
 export const IM={};
 import {tileUV,splitWide} from './pack-geometry.js';
+import {measureArt} from './art-density.js';
 import {loadImage} from './loading.js';
 export async function loadTextures(small,compact=false) {
   const n=compact?256:small?512:1024;
@@ -518,6 +521,23 @@ export function releaseTextureCopies(scene){
   for(const key of Object.keys(IM))delete IM[key];
   if(scratch)scratch[0].width=scratch[0].height=1;
   scratch=null;
+  for(const c of spare)c.width=c.height=1;
+  spare.length=0;
+}
+// Some façades and gate sheets are drawn before we know whether any building
+// in this map wears them. Only `flush` uses these. Free the others once the
+// estate stands.
+export function releaseUnworn(scene){
+  const worn=new Set();
+  scene.traverse(o=>{for(const m of [o.material].flat())worn.add(m)});
+  for(const k of ['old','old2','old3','mid','mid2','hi','bay','city','apt','village','fence','plate']){
+    const m=mats[k];
+    if(!m||worn.has(m))continue;
+    for(const t of [m.map,m.normalMap,m.roughnessMap,m.emissiveMap]){
+      if(t?.isDataTexture)t.image.data=null;
+      else if(t?.image?.getContext)t.image.width=t.image.height=1;
+    }
+  }
 }
 export const photoTex=(...a)=>tex(photo(...a),true);
 // One canvas for drawings which only leave their height field behind.
@@ -540,7 +560,7 @@ chunk.normal_fragment_maps=chunk.normal_fragment_maps.replace(sampled,sampled+
 chunk.metalnessmap_fragment=chunk.metalnessmap_fragment.replace('texelMetalness.b','texelMetalness.r');
 function finishMap(c){
   const w=c.width,h=c.height,a=c.getContext('2d').getImageData(0,0,w,h).data,b=new Uint8Array(2*w*h);
-  c.width=c.height=1;
+  spare.push(c);
   for(let y=0,k=0;y<h;y++)for(let i=(h-1-y)*w*4,e=i+4*w;i<e;i+=4){b[k++]=a[i+2];b[k++]=a[i+1]}
   return pairTexture(b,w,h);
 }
@@ -548,16 +568,25 @@ function finishMap(c){
 // which has no other use than its relief.
 function normalFrom(c,k,spent=false){
   const w=c.width,h=c.height,a=c.getContext('2d').getImageData(0,0,w,h).data,L=new Uint8Array(w*h),K=k/255;
-  if(spent&&c!==scratch?.[0])c.width=c.height=1;
+  if(spent&&c!==scratch?.[0])spare.push(c);
   for(let i=0;i<L.length;i++)L[i]=a[i*4];
   // Canvas rows run down the page. Store them the way GL reads them.
   const b=new Uint8ClampedArray(2*w*h);
   for(let y=0;y<h;y++){const r=y*w,u=(y?y-1:h-1)*w,d=(y<h-1?y+1:0)*w;for(let x=0;x<w;x++){const dx=(L[r+(x?x-1:w-1)]-L[r+(x<w-1?x+1:0)])*K,dy=(L[d+x]-L[u+x])*K,l=127.5/Math.sqrt(dx*dx+dy*dy+1),i=((h-1-y)*w+x)*2;b[i]=dx*l+127.5;b[i+1]=dy*l+127.5}}
   return pairTexture(b,w,h);
 }
-// Two bytes a texel for masks and normals, released once uploaded.
-function pairTexture(b,w,h){
-  const t=new T.DataTexture(new Uint8Array(b.buffer),w,h,T.RGFormat);
+// The lit panes are a grey mask. Keep one byte in linear light, as the
+// GPU would filter the colours of a picture.
+const linearByte=Uint8Array.from({length:256},(_,v)=>Math.round(v<11?v/12.92:255*((v/255+.055)/1.055)**2.4));
+function paneMask(c){
+  const w=c.width,h=c.height,a=c.getContext('2d').getImageData(0,0,w,h).data,b=new Uint8Array(w*h);
+  spare.push(c);
+  for(let y=0,k=0;y<h;y++)for(let i=(h-1-y)*w*4,e=i+4*w;i<e;i+=4)b[k++]=linearByte[a[i]];
+  return pairTexture(b,w,h,T.RedFormat);
+}
+// One or two bytes a texel for masks and normals, released once uploaded.
+function pairTexture(b,w,h,format=T.RGFormat){
+  const t=new T.DataTexture(new Uint8Array(b.buffer),w,h,format);
   t.wrapS=t.wrapT=T.RepeatWrapping;
   t.magFilter=T.LinearFilter;t.minFilter=T.LinearMipmapLinearFilter;
   t.generateMipmaps=true;
@@ -617,7 +646,7 @@ export function weather(m,wall){m.onBeforeCompile=s=>{s.vertexShader=s.vertexSha
 // a room behind every pane: the view ray is followed into a box the size of one bay and one storey
 export const roomLight={value:1};
 let roomAtlas;
-function rooms(m,home,bay){const f0=m.onBeforeCompile;m.onBeforeCompile=s=>{f0(s);s.uniforms.roomL=roomLight;if(home)s.uniforms.roomAtlas={value:roomAtlas};s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float roomL;'+(home?'uniform sampler2D roomAtlas;':'')).replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a=opacity;').replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
+function rooms(m,home,bay){const f0=m.onBeforeCompile;m.onBeforeCompile=s=>{f0(s);s.uniforms.roomL=roomLight;if(home)s.uniforms.roomAtlas={value:roomAtlas};s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform float roomL;'+(home?'uniform sampler2D roomAtlas;':'')).replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.a=opacity;').replace('#include <emissivemap_fragment>',`${m.emissiveMap?.format===T.RedFormat?'totalEmissiveRadiance*=texture2D(emissiveMap,vEmissiveMapUv).r;':'#include <emissivemap_fragment>'}
   // The canvas only masks the panes. Pick occupancy and colour from the wall,
   // unwrapped floor and bay so the atlas repetition is invisible at night.
   vec2 roomCell=floor(vMapUv*4.);
@@ -639,7 +668,7 @@ function rooms(m,home,bay){const f0=m.onBeforeCompile;m.onBeforeCompile=s=>{f0(s
     ${home?`{float tc=.2/max(-dot(d,n),.06);vec2 wc=f+g*tc;float h3=wh(id*.311+bs+7.1),h4=wh(id*.173+bs+1.9),cw=mix(.24,.44,h3),on=0.;if(h4<.72)on=step(.5-cw,abs(wc.x-.5));else if(h4<.9)on=step(mix(.35,.62,h3),wc.y);
       if(tc<t&&on>.5){vec3 cc=h2<.3?vec3(.86,.8,.68):h2<.55?vec3(.62,.68,.72):h2<.75?vec3(.74,.55,.5):h2<.9?vec3(.9,.89,.85):vec3(.42,.5,.42);float pl=h4<.72?.74+.26*sin(wc.x*95.+sin(wc.y*3.+h*9.)*1.2):.8+.2*step(.35,fract(wc.y*22.));c=cc*pl*1.25;z=.08;}}`:''}
     c*=mix(1.,.28,z)*(.75+.5*h);totalEmissiveRadiance=mix(totalEmissiveRadiance,totalEmissiveRadiance*c*c*3.4+c*roomL*(.5+.5*(1.-smoothstep(0.,1.,z))),k);}}`)};
-  const rk='rooms-'+(home?'h':'n')+(bay?'b':'');
+  const rk='rooms-'+(home?'h':'n')+(bay?'b':'')+(m.emissiveMap?.format===T.RedFormat?'r':'');
   const prev=m.customProgramCacheKey;
   m.customProgramCacheKey=prev===T.Material.prototype.customProgramCacheKey?()=>rk:()=>prev.call(m)+'-'+rk;
   return m}
@@ -769,7 +798,7 @@ function facade(kind){
   }
   const RM=finishMap(rc);
   const m=new T.MeshStandardMaterial({map:fixedMap(c,true),normalMap:normalFrom(hc,3.2,true),
-    roughnessMap:RM,metalnessMap:RM,metalness:1,emissiveMap:fixedMap(ec,true),emissive:0xffffff,
+    roughnessMap:RM,metalnessMap:RM,metalness:1,emissiveMap:paneMask(ec),emissive:0xffffff,
     emissiveIntensity:0,vertexColors:true,roughness:1,envMapIntensity:1});
   night.push([m,kind==='bay'?.75:1.5]);
   const ms=/^(old|apt|village)/.test(kind)?2:1;
@@ -791,7 +820,22 @@ const shopRoom=s=>{s.fragmentShader=s.fragmentShader.replace('#include <map_frag
     sU=vec2((floor(q.x)+w.x)/16.,w.y);if(t<tz){if(ty<tx){sU.y=g.y>0.?.655:.03;sK=g.y>0.?1.1:.55+.3*z;}else{sU.y=mix(w.y,.6,.75);sK=.5+.3*z;}}else sK=.95;}}}
   vec4 sC=textureGrad(map,sU,dFdx(vMapUv),dFdy(vMapUv));if(sK<0.)sC=vec4(.62,.63,.63,1.);else sC.rgb*=sK;diffuseColor*=sC;`)
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(roughness,.07,sG);')
-  .replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=sK<0.?vec3(.05):textureGrad(emissiveMap,sU,dFdx(vMapUv),dFdy(vMapUv)).rgb*sK*mix(vec3(1.),vec3(1.75,1.5,1.15),sG);')};
+  // The sign and the room behind the glass give off their own colours, the
+  // room under a warm wash. Everything else in the sheet stays dark. Soften
+  // the two edges by the reach of the texture filter, and take the colour
+  // from far enough inside that the pale frame never lights up.
+  .replace('#include <emissivemap_fragment>',`vec2 gx=dFdx(vMapUv),gy=dFdy(vMapUv);
+  if(sK<0.)totalEmissiveRadiance*=.05;
+  else if(emissive.r>0.){
+    vec2 at=vec2(fract(sU.x*16.),1.-sU.y)*256.,q=(abs(gx)+abs(gy))*vec2(4096.,256.);
+    float reach=max(.5,max(min(q.x,q.y),max(q.x,q.y)*.125));
+    bool board=at.y<75.;
+    vec2 lo=board?vec2(4.,8.):vec2(10.,78.),hi=board?vec2(252.,72.):vec2(246.,256.),e=.4*q+.7*reach,c=min(vec2(reach+.5),.5*(hi-lo));
+    vec2 lit=smoothstep(-e,e,at-lo)*smoothstep(-e,e,hi-at),to=clamp(at,lo+c,hi-c);
+    vec3 glow=textureGrad(map,vec2((floor(sU.x*16.)+to.x/256.)/16.,1.-to.y/256.),gx,gy).rgb;
+    if(!board)glow=sRGBTransferEOTF(vec4(mix(sRGBTransferOETF(vec4(glow,1.)).rgb,vec3(1.,.788,.514),.3),1.)).rgb;
+    totalEmissiveRadiance*=glow*lit.x*lit.y*sK*mix(vec3(1.),vec3(1.75,1.5,1.15),sG);
+  }`)};
 // which shops of each sheet sell fruit and set crates out
 const FRUIT={shop:[1,11],mall2:[2,8],mall3:[1,8]};
 function shopTrim(mt,s,w,l,gl,fh,cx,cz,P,n,ex,ez){const S=buf(mt,cx,cz),W=buf('white',cx,cz),M=buf('metal',cx,cz),cw=l/w,y0=gl+fh*.695,y1=gl+fh*.985,D=.3,u4=[[0,0],[1,0],[1,1],[0,1]],up=[0,1,0],dn=[0,-1,0],E=[ex,0,ez],e=[-ex,0,-ez],lt=[.78,.77,.73],dk=[.3,.3,.3],
@@ -832,7 +876,7 @@ function shopTrim(mt,s,w,l,gl,fh,cx,cz,P,n,ex,ez){const S=buf(mt,cx,cz),W=buf('w
   }
 }
 function shopfront(list){
-  const W=4096,H=256,r=rng(5),[c,g]=cv(W,H),[ec,eg]=cv(W,H);g.fillStyle='#8a8a86';g.fillRect(0,0,W,H);eg.fillStyle='#000';eg.fillRect(0,0,W,H);
+  const W=4096,H=256,r=rng(5),[c,g]=cv(W,H);g.fillStyle='#8a8a86';g.fillRect(0,0,W,H);
   (list||[['便利店','#0b8a4b'],['新鲜水果','#d8432b'],['大药房','#1d6fb8'],['发型屋','#222'],['肠粉','#c8261c'],['糖水铺','#e08a1e'],['五金','#33557a'],['奶茶','#7a4b2c'],['茶餐厅','#0f6b5a',4],['文具店','#d8902a',0],['房产中介','#1f8a57',7],['水果捞','#c23b6b',1],['眼镜店','#23405e',2],['美甲','#a8577f',3],['烘焙坊','#8a5a2f',5],['电器维修','#c23a22',6]]).forEach(([n,k,like],j)=>{const x=j*256,i=like??j;
     g.fillStyle='#d9d5ca';g.fillRect(x,0,256,H);const q=g.createLinearGradient(0,80,0,256);q.addColorStop(0,'#66757a');q.addColorStop(1,'#20282b');g.fillStyle=q;g.fillRect(x+10,78,236,178);
     // each trade has its own inside: 0 convenience, 1 fruit, 2 pharmacy, 3 hair, 4 rice rolls, 5 sweet soups, 6 hardware, 7 milk tea
@@ -847,9 +891,8 @@ function shopfront(list){
     else if(i===6){for(let k=0;k<44;k++){const X=18+(k%11)*20.5,Y=104+(k/11|0)*30;k%3?R(X,Y,4,20,hs([10,45,210,0][k%4],k%2?60:5,45)):O(X+5,Y+9,8,'#8e9599');R(X-1,Y-3,14,1.5,'#777')}for(let k=0;k<6;k++){R(20+k*37,216,30,22,hs([210,0,45,120,25,205][k],50,40));R(20+k*37,214,30,3,'#ddd')}}
     else{R(16,96,224,38,'#f3ead8');for(let k=0;k<8;k++){R(26+k*26,102,14,18,hs([25,340,95,45][k%4],50,58));R(26+k*26,123,16,3,'#8a6b50')}R(20,192,216,46,'#efe4cf');R(20,188,216,6,'#8a5a36');for(let k=0;k<10;k++){R(34+k*20,172,10,16,hs([28,335,30,90][k%4],45,62));R(33+k*20,170,12,3,'#fff')}people(82,'#7a4b2c');people(170,'#7a4b2c')}
     g.restore();
-    g.fillStyle=k;g.fillRect(x+4,8,248,64);g.fillStyle='#fff';g.font=`700 ${n.length>3?38:42}px "Noto Sans SC","PingFang SC",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(n,x+128,42);
-    eg.drawImage(c,x+4,8,248,64,x+4,8,248,64);eg.drawImage(c,x+10,78,236,178,x+10,78,236,178);eg.globalAlpha=.3;eg.fillStyle='#ffc983';eg.fillRect(x+10,78,236,178);eg.globalAlpha=1});
-  const m=new T.MeshStandardMaterial({map:fixedMap(c,true),emissiveMap:fixedMap(ec,true),emissive:0xffffff,emissiveIntensity:0,roughness:.55});night.push([m,1.1]);m.onBeforeCompile=shopRoom;m.customProgramCacheKey=()=>'shop';return m}
+    g.fillStyle=k;g.fillRect(x+4,8,248,64);g.fillStyle='#fff';g.font=`700 ${n.length>3?38:42}px "Noto Sans SC","PingFang SC",sans-serif`;g.textAlign='center';g.textBaseline='middle';g.fillText(n,x+128,42);});
+  const m=new T.MeshStandardMaterial({map:fixedMap(c,true),emissive:0xffffff,emissiveIntensity:0,roughness:.55});night.push([m,1.1]);m.onBeforeCompile=shopRoom;m.customProgramCacheKey=()=>'shop';return m}
 // The single-building view needs the same materials without the full
 // estate's high-resolution tower, shop and villa facade sheets.
 export function makeMaterials({singleBuilding=false,compact=false,tight=false}={}){
@@ -2337,6 +2380,7 @@ const shortTint=m=>m.vertexColors&&tinted.some(k=>mats[k]===m);
 const tiled=['plain','pave','hedge','bquTile','hujingTile'];
 const packBatch=(g,m,work)=>{
   weldStatic(g,m===mats.kerb||m===mats.pave,work);
+  measureArt(g,m);
   // wornPaint reads position.xz for grain and the material for its
   // tint. The UV and colour streams have no consumers on this pass.
   if(m===mats.paint&&!m.vertexColors){
