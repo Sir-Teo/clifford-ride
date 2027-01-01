@@ -108,10 +108,13 @@ async function run(browser){
       const ext=ride.R.getContext().getExtension('WEBGL_lose_context');
       ext.loseContext();
     });
-    const retry=page.locator('#retry');
+    const retry=page.locator('#retry'),compact=page.locator('#load a');
     await retry.waitFor();
-    assert.equal(await retry.innerText(),'Open compact game');
-    await Promise.all([page.waitForEvent('domcontentloaded'),retry.tap()]);
+    assert.equal(await retry.innerText(),'Try again');
+    // A page already in compact offers only the reload.
+    const light=new URL(page.url()).searchParams.get('quality')==='compact';
+    assert.equal(await compact.isVisible(),!light);
+    await Promise.all([page.waitForEvent('domcontentloaded'),(light?retry:compact).tap()]);
     const target=new URL(page.url());
     assert.equal(target.hash,route);
     assert.equal(target.searchParams.get('quality'),'compact');
