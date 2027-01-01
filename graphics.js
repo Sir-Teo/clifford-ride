@@ -45,10 +45,18 @@ export function graphicsProfile(renderer,coarse){
   function arm(){try{sessionStorage.setItem(compact?compactKey:key,'1')}catch{}}
   arm();
   addEventListener('pagehide',clear);
-  const samples=compact?0:[4,2].find(n=>[gl.RGBA16F,gl.DEPTH_COMPONENT24].every(format=>
+  const most=compact?0:[4,2].find(n=>[gl.RGBA16F,gl.DEPTH_COMPONENT24].every(format=>
     gl.getInternalformatParameter(gl.RENDERBUFFER,format,gl.SAMPLES)?.includes(n)))||0;
+  const {temporal,samples}=antialiasing(new URLSearchParams(location.search).get('aa'),{compact,hdr,most});
   const mobileSafari=appleTouch(navigator.userAgent,navigator.maxTouchPoints);
-  return {compact,hdr,maxSize,samples,arm,clear,interrupted,mobileSafari};
+  return {compact,hdr,maxSize,samples,most,temporal,arm,clear,interrupted,mobileSafari};
+}
+
+// Blending frames replaces multisampling. ?aa=msaa, none or both compares
+// them on the same build. Both needs the samples and the two histories.
+export function antialiasing(choice,{compact,hdr,most}){
+  const temporal=hdr&&(choice==='taa'||choice==='both'||choice!=='msaa'&&choice!=='none');
+  return {temporal,samples:choice==='none'||temporal&&choice!=='both'?0:most};
 }
 
 export function qualityURL(mode){

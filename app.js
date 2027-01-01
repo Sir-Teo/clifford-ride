@@ -805,6 +805,7 @@ function atmosphere(){
 let photographer;
 function setTime(i){
   time=i;
+  PO.cut();
   const recording=i===0&&gardenHash==='#pan18';
   if(recording&&!photographer){
     photographer=phoneShadow(ground);
@@ -2524,6 +2525,7 @@ function perch(x,z,y){
   return top;
 }
 function snap(resumeDeck=false){
+  PO.cut();
   // Refresh the distance too. A jump from a dock to the bank can
   // leave the same nearest road ID in the minimap cache.
   player.on=player.tunnel?{r:W.tunnel.link,e:0}:nearRoad(player.x,player.z);
@@ -4073,7 +4075,16 @@ function frame(){
   art.update(cam);
 }
 const wingSkyBackup=new T.Color(),streetBounce=new T.Color(),plasterLight=new T.Color('#fff5e6');
+// The temporal filter follows the car or the figure in front of the lens.
+const bodyLow=new T.Vector3(),bodyHigh=new T.Vector3();
+function followBody(){
+  const drive=driving.active&&!boards.active;
+  bodyHigh.set(drive?playerModel.halfWidth+.1:.5,drive?2.4:2,drive?playerModel.halfLength+.1:.5);
+  bodyLow.set(-bodyHigh.x,.05,-bodyHigh.z);
+  PO.temporal?.follow(drive?playerModel.root:avatar.root,bodyLow,bodyHigh);
+}
 function renderWorld(){
+  followBody();
   const {x,z}=cam.position;
   if(fleet)fleet(cam.position,stopHash,graduationWalk);
   if(mode!=='ride'||fly||!door)return PO.render(S,sdir);
