@@ -96,6 +96,8 @@ Look south from the eastbound lane opposite 祈福缤纷世界. Baidu's [23 Nove
 
 Just beyond the courts, the [4 November 2019 panorama](https://map.baidu.com/@12616964.33,2611992.04,19z#panoid=09004800121911041000018378V&panotype=street&heading=165&pitch=-7&l=19&tn=B_NORMAL_MAP) shows a zebra across the driveway, paired barrier islands, reader cabinets, yellow bands on the centre bollards and a dark P sign beside the entrance. The [28 December 2022 reverse view](https://map.baidu.com/@12616975.65,2611996.36,19z#panoid=09004800122212280903488786P&panotype=street&heading=219&pitch=0&l=19&tn=B_NORMAL_MAP) helps place the sign and the end of the wall. This private opening faces the road from the south side. The tunnel occupies the median. Neither the destination of the driveway beyond the barriers nor the present access rules are established by the pictures. The ride models only the visible approach, with both arms closed. The letter, pictogram and chevrons are redrawn.
 
+The lanes past the barriers continue [under the east edge of the deck](school-back-north.md), which stands open to 福荫路.
+
 Run `node --test tests/school-hongfu.test.mjs` to check the deck edge, the driveway's joint with the street, pavement clearance and barrier collisions.
 
 ## Keeping the right floor at the west stands

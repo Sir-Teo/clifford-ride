@@ -29,9 +29,7 @@ test('the Clifford School track is fully supported at a common height above 学�
   for(const [,x,y,z,w,h,d] of boxes){
     assert.ok([x,y,z,w,h,d].every(Number.isFinite)&&w>0&&h>0&&d>0);
     for(const u of [-w/2,w/2])for(const v of [-d/2,d/2]){
-      // 福华三街 is mapped a few metres past the axis of 福荫路. Its stub
-      // ends under the school wall and carries no traffic.
-      if(!(x>406&&Math.abs(z+492.5)<5))assert.ok(W.roadGap(x+u,z+v)>.3);
+      assert.ok(W.roadGap(x+u,z+v)>.3);
     }
   }
   assert.ok(walls.every(w=>w.every(Number.isFinite)));

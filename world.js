@@ -1121,6 +1121,9 @@ export function prepRoads(overlay=junctions){
     if(i===632&&r[4]==='绿怡花园十三街'&&r[1]===5.5&&raw.join()==='138.8,-305.1,221.4,-305.4,239.8,-305.5'&&
        D.roads[635]?.[5].join()==='2228,891,2204,-5753'&&D.roads[192]?.[5].join()==='2404,-5903,2383,3699')
       raw.pop();
+    // 福华三街 is mapped seven metres past 福荫路 and through the school
+    // wall. End it at their junction.
+    if(i===695&&D.academy&&raw.length===3&&raw[0].join()==='406.7,-492.5')raw.shift();
     // Extend the dead end only after the original intersections have
     // been matched. Every surveyed node keeps its original index.
     if(i===705&&D.yuxian&&raw.at(-1)[0]===1171.2&&raw.at(-1)[1]===210.3)
