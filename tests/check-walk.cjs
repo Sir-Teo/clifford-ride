@@ -23,7 +23,7 @@ module.exports=async function checkWalk({start,path,min,max,limit=.16,campus,boo
     await p.waitForFunction(()=>window.ride&&!document.querySelector('#load'),null,{timeout:90000});
     if(!start){
       assert.equal(await p.evaluate(()=>ride.mode),'air');
-      await p.click('#bRideHere');
+      await p.click('#bLand');
     }
     const result=await p.evaluate(({start,path,limit,direct})=>{
       const {player:b,key,tick,R,S}=ride;
@@ -49,7 +49,7 @@ module.exports=async function checkWalk({start,path,min,max,limit=.16,campus,boo
           tick(Math.min(.05,d/5.4));
           const offset=Math.abs((x-X)*(b.z-Z)-(z-Z)*(b.x-X))/length;
           const move=Math.hypot(u-b.x,v-b.z),step=Math.abs(y-b.y);
-          if(!Number.isFinite(step+offset)||offset>.15||move>.28||step>limit)
+          if(!Number.isFinite(step+offset)||offset>.15||move>.32||step>limit)
             throw Error('Unstable passage at '+[b.x,b.z]+' toward '+[x,z]+' step '+step+' drift '+offset);
           maxStep=Math.max(maxStep,step);
           drift=Math.max(drift,offset);

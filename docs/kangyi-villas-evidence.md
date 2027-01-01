@@ -27,7 +27,7 @@ The [Jiwu gallery](https://gz.jiwu.com/loupan/84280.html) supplies a [corner vie
 
 ## Reconstructing the layout
 
-[Compare the plans](https://teozeng.dev/clifford-ride/layout.html#kornville) or [follow the outer bend](https://teozeng.dev/clifford-ride/#kornville). The model uses 222 homes. That total agrees with the count of visible roof groups and the Lianjia figure. It does not settle the discrepancy between listings.
+[Follow the outer bend](https://teozeng.dev/clifford-ride/#kornville). The model uses 222 homes. That total agrees with the count of visible roof groups and the Lianjia figure. It does not settle the discrepancy between listings.
 
 We compared the [Esri World Imagery view around the fountain](https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/19/227772/427174) with the oblique views above. The [site plan](../kangyi-site.js) uses the circular garden as a local anchor. Roof centres and slopes were read on a north-up grid from tile 427170, 227770 at level 19, with about 0.275 metres per pixel. The model allows small shifts for clearance, especially where the southern boundary narrows. Tree cover, perspective, unknown image dates and the width of the roof overhang limit the accuracy of ground positions.
 

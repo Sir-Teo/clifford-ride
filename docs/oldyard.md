@@ -1,6 +1,6 @@
 # 原祈福巴士总站 · The platforms beside Clifford Square
 
-[Ride the 168 m north lane](https://teozeng.dev/clifford-ride/#busyard) · [Ride the 108 m south aisle](../index.html#shelters) · [Look across the platforms](https://teozeng.dev/clifford-ride/#platforms) · [Face the display from the square](https://teozeng.dev/clifford-ride/#square) · [Compare the plans](https://teozeng.dev/clifford-ride/layout.html#busyard)
+[Ride the 168 m north lane](https://teozeng.dev/clifford-ride/#busyard) · [Ride the 108 m south aisle](../index.html#shelters) · [Look across the platforms](https://teozeng.dev/clifford-ride/#platforms) · [Face the display from the square](https://teozeng.dev/clifford-ride/#square)
 
 Watch the three pale roofs converge at the eastern end of the yard. Across the curved drive stand the nine illuminated flowers of 祈福广场. The old station sits west of the flowers. The [transport centre](transport-roof.md) is farther east, beside Clifford Hotel.
 

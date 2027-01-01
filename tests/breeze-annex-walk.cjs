@@ -1,7 +1,7 @@
 const run=require('./drive-fixture.cjs');
 const assert=require('node:assert/strict');
 run('survey/-964.6/244.4/13/-14/72/1.83',[async(p,q)=>{
-  await p[q==='compact'?'tap':'click']('#bRideHere');
+  await p[q==='compact'?'tap':'click']('#bLand');
   const result=await p.evaluate(async()=>{
     const {tick,render,player:b,key,blocked,clearFoot,surf,R}=ride;
     const W=await import('./world.js');

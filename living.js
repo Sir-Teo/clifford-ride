@@ -4,7 +4,6 @@
 import {livingClock,lightAt,sunAt,clockText} from './living-clock.js';
 import {livingPlan} from './living-plan.js';
 import {liveWeather} from './living-weather.js';
-import {whereText} from './living-places.js';
 
 const key='qf-clock',every=3;
 export function living({life,access,cars=[],player,played,light,setLight,setRain,season,now=()=>Date.now(),store=globalThis.localStorage,ask}){
@@ -69,7 +68,6 @@ export function living({life,access,cars=[],player,played,light,setLight,setRain
       sun=null;refresh(true);
       if(i!==3)setLight(i);
     },
-    rainByHand(on){byHand=true;raining=on;refresh()},
-    where:(id,zh)=>whereText(id,zh,clock.read())
+    rainByHand(on){byHand=true;raining=on;refresh()}
   };
 }

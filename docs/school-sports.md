@@ -25,7 +25,7 @@ Run `node --test tests/school-sports.test.mjs tests/school-garage.test.mjs` for 
 
 The goal spans about 84 pixels and the front of the penalty area about 603. With the model’s 7.32 m goal and 40.32 m penalty area separated by 16.5 m, the change in scale suggests a camera around 22 m above the pitch. The fitted view looks down 16.5° with a 53.3° vertical field of view. The [projection test](../tests/school-sports.test.mjs) checks the two posts, penalty spot and corners of the box within five pixels at the source aspect ratio. Those markings helped fit the camera, so this measures alignment only. The source supplies no surveyed dimensions or camera coordinates.
 
-**Walk nearby** starts on the pitch. To approach the [west pergola](https://teozeng.dev/clifford-ride/#campus/bend), walk straight from the south bend start, then turn left between the posts. The [two frames](../school-bend.js) use estimated bays, open slats, shrubs and trailing vines. Their posts and planters block movement only on the athletics deck. The [clearance checks](../tests/campus-deck.test.mjs) cover the curve outside lane eight, both openings and both aisles. The [map and gallery test](../tests/campus-photos.cjs) checks the transfer onto the deck and the Gate 5 walk.
+**Land here** starts on the pitch. To approach the [west pergola](https://teozeng.dev/clifford-ride/#campus/bend), walk straight from the south bend start, then turn left between the posts. The [two frames](../school-bend.js) use estimated bays, open slats, shrubs and trailing vines. Their posts and planters block movement only on the athletics deck. The [clearance checks](../tests/campus-deck.test.mjs) cover the curve outside lane eight, both openings and both aisles.
 
 ### The rear goal cord
 
@@ -78,7 +78,6 @@ The [seven canopies](../school-sports-day.js) leave four metres between groups. 
 [Look across the running track](https://teozeng.dev/clifford-ride/#schoolfield) or [turn south along 学院路](https://teozeng.dev/clifford-ride/#schoolside). These two angles match the supplied photographs most closely in a 4∶3 window. The [higher view](https://teozeng.dev/clifford-ride/#track) shows the track and the court markings in plan.
 
 The camera fit keeps the near canopy, goal frames and first rows of villas in view. At 1280 × 960 the pitch centre projects within 4 pixels of the photograph. The two full-size goals differ by about 21 and 7 pixels. The scoreboard centre is 6.79 m above the track. In the field view its projection is about 34 pixels right and 5 pixels low. In the view down the avenue the same centre falls about 5 pixels left and 10 pixels low. Moving the board east to close the first gap would widen the second. Neither camera is a surveyed position. The turf colours, court paint and sunlight approximate the photographs. See the [projection checks](../tests/xueyuan-grade.test.mjs).
-
 
 ## Afternoon light
 

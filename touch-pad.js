@@ -131,7 +131,7 @@ export function readGamepad(look,driving,out=controls){
     readGamepad.live=out.touch=!!(x||y||p.buttons.some(b=>b.pressed));
   }
   look.x=dead(p.axes[2]||0);look.y=dead(p.axes[3]||0);
-  fresh.enter=on(3)&&!was[3];fresh.pause=on(9)&&!was[9];fresh.guide=on(2)&&!was[2];
+  fresh.enter=on(3)&&!was[3];fresh.pause=on(9)&&!was[9];
   if(on(0)&&!was[0]&&!driving)out.jump();
   for(let i=0;i<17;i++)was[i]=on(i);
   return fresh;

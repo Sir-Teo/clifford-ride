@@ -18,7 +18,7 @@ Observation is of the place only: counts, shares, timetables, species and weathe
 
 The pools do not grow. A quiet hour uses part of the crowd and the traffic. Surplus people and cars leave when they are out of view, and parked cars come and go at least 140 m away. Covered, modelled and roof-deck cars stay.
 
-**Time of day** in the pause menu has a fourth choice, Now in Guangzhou. A first plain visit starts there. Links, photo views and the three fixed lights keep their full parking and traffic. `?time=now`, `?time=morning`, `?time=sunset` and `?time=night` set it from the address. Under a fixed light the timed groups use 07:42, 17:24 or 20:00.
+**Time of day** in Settings has a fourth choice, Now, with the time in Guangzhou. A first plain visit starts there. Links, photo views and the three fixed lights keep their full parking and traffic. `?time=now`, `?time=morning`, `?time=sunset` and `?time=night` set it from the address. Under a fixed light the timed groups use 07:42, 17:24 or 20:00.
 
 The sun follows its real path by day. It is relit after every 5° and never drops below 14° by day or 8° at sunset, because shadows get too long for the shadow map. The moonlight is fixed.
 
@@ -26,7 +26,7 @@ The sun follows its real path by day. It is relit after every 5° and never drop
 
 The switch is off until the visitor turns it on. The game then asks [Open-Meteo](https://open-meteo.com/) for the weather at 22.97 N, 113.33 E, at most once in 15 minutes. That fixed point is the whole request. It carries no cookie or referrer. As with any web request the service sees the visitor's IP address. Its terms say that logs are kept for up to 90 days.
 
-The free service is for non-commercial use, up to 10,000 calls a day, and its data is CC BY 4.0. The menu credits it beside the reading. After a refusal (HTTP 429) the game waits an hour. Without a reading from the last three hours it shows the usual weather for the month and says so.
+The free service is for non-commercial use, up to 10,000 calls a day, and its data is CC BY 4.0. Settings credits it below the switch. After a refusal (HTTP 429) the game waits an hour. Without a reading from the last three hours it shows the usual weather for the month and says so.
 
 ## Observed
 
@@ -85,7 +85,7 @@ Textures do not change. The morning rise comes from the low sun, which makes mor
 
 ## The residents
 
-Each resident has a short round for weekdays and, for most, another for the weekend. Between places they are at home, at work or in the city and are not drawn. The one being played is left out. Each keeps the figure of their card in the full version. The People page says where each one is now. Rain sends home everyone who has no need to be out.
+Each resident has a short round for weekdays and, for most, another for the weekend. Between places they are at home, at work or in the city and are not drawn. The one being played is left out. Each keeps the figure of their card in the full version. Rain sends home everyone who has no need to be out.
 
 ## Gaps
 

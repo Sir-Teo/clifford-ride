@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {livingPeople,spots,whereIs,whereText,hasRoutine} from '../living-places.js';
+import {livingPeople,spots,whereIs,hasRoutine} from '../living-places.js';
 import {positionOnPath} from '../campus-life.js';
 import {residents} from '../residents.js';
 import {estateWalkers} from '../estate-life.js';
@@ -41,7 +41,7 @@ test('rain sends people home unless they have to be out',()=>{
   assert.equal(whereIs('dance',t).place,'dance');
   assert.equal(whereIs('dance',t,1).place,'home');
   assert.equal(whereIs('mum',at('2026-11-03T07:50'),1).place,'gate');
-  assert.equal(whereText('kid',true,at('2026-11-03T09:00')),'学校里');
+  assert.equal(whereIs('kid',at('2026-11-03T09:00')).place,'school');
 });
 
 test('timed groups use ranks, places in the plan and finite positions',()=>{

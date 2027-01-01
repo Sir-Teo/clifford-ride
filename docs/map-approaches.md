@@ -4,7 +4,7 @@ The local Chromium run reached all **20 Places targets, a second club entrance a
 
 ## From Places in 3D
 
-Open **Places** and choose a stop from the first tab. Distances are cumulative bike travel in the game, rounded to 0.1 m. Compact and full gave the same distances to that precision. The road column is the [planner's projected road index](../routing.js), including when Places starts elsewhere.
+Each walk starts at one of the twenty mapped stops. Distances are cumulative bike travel in the game, rounded to 0.1 m. Compact and full gave the same distances to that precision. The road column is the [planner's projected road index](../routing.js), including when Places starts elsewhere.
 
 | ID | Place | Road | Metres | What the rider can reach |
 |---:|---|---:|---:|---|
@@ -33,7 +33,7 @@ The second [club approach](water-club.md#southern-lobby) continues past the cloc
 
 ## Where the map and Places differ
 
-The [map planner](route-planner.md) uses a road centreline. The 3D rider starts alongside it, with room for parked cars. For six destinations, Places instead selects a specific 3D viewpoint for riding. The second check uses the original place coordinates with the game's road landing function, then rides from there. The two starts can lead to different sides of the same site.
+The 3D rider starts alongside it, with room for parked cars. For six destinations, Places instead selects a specific 3D viewpoint for riding. The second check uses the original place coordinates with the game's road landing function, then rides from there. The two starts can lead to different sides of the same site.
 
 | ID | 3D start | Extra ride from projected road |
 |---:|---|---|
@@ -54,14 +54,8 @@ node tools/approach-gallery.mjs
 node tests/approach-gallery.cjs
 ```
 
-Open `dist/map-approaches/index.html` with both profiles captured. The maps show the bicycle positions sampled every three simulation steps, with north at the top. Select an approach or use the left and right arrows. Links use the adjacent [offline game and views](street-review.md#offline-comparison-gallery). Where no matching ride bookmark exists, use the Places menu in the game.
+Open `dist/map-approaches/index.html` with both profiles captured. The maps show the bicycle positions sampled every three simulation steps, with north at the top. Select an approach or use the left and right arrows. Links use the adjacent [offline game and views](street-review.md#offline-comparison-gallery).
 
 [The test](../tests/map-approaches.cjs) selects each Places button, then checks the six road variants separately. It runs the game at fixed 50 ms steps with a seeded scene and reduced motion. It sends W, A, S and D key events to pedal, steer and brake. It checks the road projection, steering targets, travel distance, final position within 45 cm, final speed below 0.28 m/s and rendering. A difference over 2 mm between a tick's displacement and free bicycle motion fails the check. The test never moves the bike directly between targets.
 
 These are simulated approaches in the 3D game. The test does not play the 380 map routes, check every door, enter buildings, establish public access or verify a real-world bicycle route. It checks one vehicle sequence. Decorative features and pedestrians can lack collision surfaces. At the 天湖居 doors the nearest point of interest was a kindergarten. The test now checks the entrance label directly. Both profiles now include the southern club lobby and apron. Compact retains the simpler roof and upper windows.
-
-## Transporting the street map
-
-The Pages [packer](../tools/pages/map-pack.mjs) and [reader](../tools/pages/map-unpack.js) use format 4 to store successive changes in each coordinate. The leading digit on a road, walking path or plan selects decimetres, centimetres or millimetres. When none preserves every coordinate exactly the entire line stays in its original form. The build also records the grid index and the single-precision bit pattern for each terrain correction. If a correction needs more precision, the original array is retained.
-
-Before writing the bundle the packer compares the decoded JSON to the original snapshot, including road order and all floating-point coordinates. Run `node --test tests/map-snapshot.test.mjs` for the round trip, backward compatibility with the three previous formats, and routing checks.

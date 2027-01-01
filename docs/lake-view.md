@@ -32,11 +32,11 @@ Map data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright
 
 ## Cycling past the western lawn
 
-[Start on the west walk](../index.html#lakewalk) or choose **Clifford Lake** from Places. From the first photographic view, **Walk nearby** starts you about 4.3 metres behind the camera on the paved bend. Look across the water at the towers and follow the curve to the right. The same walk passes the domed lookout and joins the southern loop.
+[Start on the west walk](../index.html#lakewalk) or choose **Clifford Lake** from Places. From the first photographic view, **Land here** starts you about 4.3 metres behind the camera on the paved bend. Look across the water at the towers and follow the curve to the right. The same walk passes the domed lookout and joins the southern loop.
 
 The [aerial tracing](../tools/places.py) records the clearing near (283, 767), the route through (270, 790) and (284, 815), and the way south. The [164-metre link](../lake-walk.js) interpolates the gaps between the original footpaths and the opening on 环湖西路. Its northern approach, paving, column profiles, benches, shrubs and the crest behind the hedge are estimates. The original west lookout location, roof span and column circle carry over to compact mode. The eight columns face a gap eastward so the lake remains visible.
 
-The [geometry check](../tests/lake-walk.test.mjs) covers the joins, water polygon, growth around the path and wheel heights. The [browser ride](../tests/photo-views.cjs) uses the photo selector and the bicycle controls to reach the southern loop. It records the furthest deviation from the sampled path for each leg.
+The [geometry check](../tests/lake-walk.test.mjs) covers the joins, water polygon, growth around the path and wheel heights. It records the furthest deviation from the sampled path for each leg.
 
 ## After sunset
 

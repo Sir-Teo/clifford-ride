@@ -2,27 +2,27 @@
 // Everyone here is made up. Hours come from data/life-week.js, positions
 // were chosen on clear paving in the game and are not anyone's real habit.
 import {circuit} from './campus-life.js';
-import {weekend,guangzhouTime} from './living-clock.js';
+import {weekend} from './living-clock.js';
 
 const stand=(x,z,h,more)=>({x,z,h,speed:0,...more});
 const walk=(x,z,straight,r,speed,start,more)=>({...circuit(x,z,straight,r,speed,start),...more});
 // Each place keeps a few spots so that two people never share one.
 export const spots={
-  gate:{zh:'学校门口',en:'at the school gate',at:[stand(246.8,-159.8,2.6),stand(247.1,-149.6,.7),stand(246.5,-162.9,1.4)]},
-  school:{zh:'学校里',en:'at school',at:[walk(306.75,-308,26,1.05,1.21,44),walk(294,-317.8,14,.91,1.17,18,{eastWest:true}),stand(262.6,-149.2,-1.3)]},
-  market:{zh:'福怡路街市',en:'at the Fuyi Road shops',at:[walk(-504.6,-741,11,.34,.82,3,{dodge:.3}),stand(-504.7,-752.2,-1.5),stand(-504.6,-757.4,-1.7),
+  gate:{at:[stand(246.8,-159.8,2.6),stand(247.1,-149.6,.7),stand(246.5,-162.9,1.4)]},
+  school:{at:[walk(306.75,-308,26,1.05,1.21,44),walk(294,-317.8,14,.91,1.17,18,{eastWest:true}),stand(262.6,-149.2,-1.3)]},
+  market:{at:[walk(-504.6,-741,11,.34,.82,3,{dodge:.3}),stand(-504.7,-752.2,-1.5),stand(-504.6,-757.4,-1.7),
     walk(-504.6,-741,11,.34,.82,16,{dodge:.3})]},
-  mall:{zh:'缤纷汇',en:'at Binfen Plaza',at:[walk(436,-966,18,1.1,.96,5),stand(431,-946,1.1),walk(436,-966,18,1.1,.96,27),stand(442.5,-950,-2)]},
-  lake:{zh:'祈福湖边',en:'by the lake',at:[walk(274.9,738,22,.72,1.02,12,{dodge:.4}),walk(274.9,738,22,.72,1.14,34,{dodge:.4}),stand(583.6,818.4,-.8),
+  mall:{at:[walk(436,-966,18,1.1,.96,5),stand(431,-946,1.1),walk(436,-966,18,1.1,.96,27),stand(442.5,-950,-2)]},
+  lake:{at:[walk(274.9,738,22,.72,1.02,12,{dodge:.4}),walk(274.9,738,22,.72,1.14,34,{dodge:.4}),stand(583.6,818.4,-.8),
     walk(274.9,738,22,.72,.84,26,{dodge:.4}),stand(590.2,819.6,-1),stand(588.6,825.4,-2.6)]},
-  metro:{zh:'市广路站',en:'at Shiguanglu station',at:[walk(776.5,-967.4,9,.5,1.25,2,{eastWest:true,dodge:.4}),stand(771.6,-966,1.9)]},
-  terminal:{zh:'交通中心候车',en:'waiting for the shuttle',at:[stand(755.6,-880.9,.4),stand(757.4,-880.1,-.3)]},
-  dance:{zh:'跳广场舞',en:'dancing on the plaza',at:[]},
-  track:{zh:'田径场',en:'on the running track',at:[walk(-551,-25,78,39.25,1.5,140,{lift:.089,dodge:.68})]},
-  garden:{zh:'千色园',en:'in Qianse Garden',at:[stand(116.2,-249.4,.6),stand(115.3,-248.3,-2.5),walk(118,-246.6,3,.9,.8,2,{eastWest:true}),stand(121.6,-248.2,-1.8)]},
-  home:{zh:'家里',en:'at home'},
-  work:{zh:'上班',en:'at work'},
-  city:{zh:'市区',en:'in the city'}
+  metro:{at:[walk(776.5,-967.4,9,.5,1.25,2,{eastWest:true,dodge:.4}),stand(771.6,-966,1.9)]},
+  terminal:{at:[stand(755.6,-880.9,.4),stand(757.4,-880.1,-.3)]},
+  dance:{at:[]},
+  track:{at:[walk(-551,-25,78,39.25,1.5,140,{lift:.089,dodge:.68})]},
+  garden:{at:[stand(116.2,-249.4,.6),stand(115.3,-248.3,-2.5),walk(118,-246.6,3,.9,.8,2,{eastWest:true}),stand(121.6,-248.2,-1.8)]},
+  home:{},
+  work:{},
+  city:{}
 };
 // From this hour on, [place, spot]. The list wraps round past midnight.
 const routines={
@@ -53,9 +53,8 @@ export function whereIs(id,t,rain=0){
   let now=day[0];for(const row of day)if(t.hour>=row[0])now=row;
   let [,place,spot]=now;
   if(rain>.3&&!sheltered.has(place)){place='home';spot=undefined}
-  return {place,path:spots[place].at?.[spot]??null,zh:spots[place].zh,en:spots[place].en};
+  return {place,path:spots[place].at?.[spot]??null};
 }
-export const whereText=(id,zh,t=guangzhouTime())=>{const w=whereIs(id,t);return w?w[zh?'zh':'en']:''};
 
 // Four steps one way, a quarter turn and four more: a routine seen on many
 // Guangzhou squares. Rows are 1.7 m apart and everyone moves together.
@@ -87,6 +86,11 @@ export function livingPeople(D,add,residents=[],looks){
   }
   // People walking between the station steps and the towers.
   if(D?.estate)group('metro',[5,11,17,23].map((s,i)=>walk(776.5,-967.4,11,.95,1.3+.07*i,s,{eastWest:true,dodge:.4})),i=>.95+.015*i);
+  // 3号门 and the lane behind the theatre. Staff by day, parents at the bell.
+  if(school){
+    group('gate',[[403.1,-161.2,1.4],[403.6,-162,-2.2],[403.3,-142.4,1.8]].map(p=>stand(...p,{dodge:.3})),.96);
+    group('school',[20,95].map((s,i)=>walk(395.9,-228,66,.75,1.06+.1*i,s,{dodge:.4})),.97);
+  }
   const lake=D?.water?.some(w=>w[3]==='祈福湖');
   if(lake){
     group('dance',floor(585.9,821.7,3,3,.9),i=>.94+.01*(i%3));
