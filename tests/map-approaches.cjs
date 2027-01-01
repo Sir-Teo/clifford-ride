@@ -90,7 +90,8 @@ async function review(browser,quality){
       // the road centre, including a small adjustment around parked cars.
       const index=N.roadIndex(W.roads),pose=index.landing(pin.x,pin.z);
       const n=index.nearRoad(pose.x,pose.z,N.rideable);
-      if(road)ride.land(pin.x,pin.z);
+      // Taps on park paving stay there. Start this leg out on the road.
+      if(road)ride.land(...i===19?[pose.x,pose.z]:[pin.x,pin.z]);
       for(let j=0;j<6;j++)tick(.05);
       const capture=()=>{
         ride.render();
