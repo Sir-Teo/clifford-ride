@@ -148,13 +148,14 @@ async function run(browser,label){
     '#aqu':99,'#fuxiang10':40,'#bqu':105,'#fulin11':51,'#cqu':116,'#fuhua22':55,'#equ':82,
     '#shelters':108,'#depotlane':118,'#huoliwalk':41}[label];
   if(distance){
-    const {pace}=await import('../foot-move.js');
+    // The enclosed yard keeps the indoor pace.
+    const {pace}=await import('../foot-move.js'),yard=label==='#yardride';
     await page.keyboard.down('w');
     await step(8);
-    assert.ok(Math.abs((await snapshot()).speed-pace.jog)<1e-5,label+' jogging speed');
+    assert.ok(Math.abs((await snapshot()).speed-(yard?pace.walk*.9:pace.jog))<1e-5,label+' jogging speed');
     await page.keyboard.down('Shift');
     await step(8);
-    assert.ok(Math.abs((await snapshot()).speed-pace.sprint)<1e-5,label+' sprinting speed');
+    assert.ok(Math.abs((await snapshot()).speed-(yard?pace.jog:pace.sprint))<1e-5,label+' sprinting speed');
     const leg=await page.evaluate(({start,distance})=>{
       let advance=0,drift=0;
       const dx=Math.sin(start.h),dz=-Math.cos(start.h);
