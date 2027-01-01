@@ -88,6 +88,23 @@ Comparisons use the previous published build at `e859c67`. The 3D rows include t
 
 In a Chromium snapshot after startup and garbage collection at `?quality=compact#ride18`, the JavaScript heap fell from 93.56 MB to 87.47 MB. Array and external string storage fell from 90.60 MB to 84.62 MB. These are separate Chromium DevTools Protocol `Runtime.getHeapUsage` counters. The comparison used a 1200 × 720 viewport, fixed random seed, paused animation loop and suppressed WebGL draws. It excludes GPU memory and does not measure peak usage.
 
+### GPU memory
+
+[`tools/memory-ledger.cjs`](../tools/memory-ledger.cjs) wraps every WebGL allocation and adds up the sizes from format, mipmaps and samples. Drivers add padding, so the totals describe what the ride asks for, not what a device resides. These figures are in MB (2²⁰ bytes) at 1280 × 720 for full detail and 390 × 844 for compact.
+
+| | Full, startup | Full, after a tour | Compact, startup | Compact, after a tour |
+| --- | ---: | ---: | ---: | ---: |
+| Before | 1,378 | 2,029 | 372 | 473 |
+| After | 1,111 | 1,745 | 333 | 435 |
+
+- The [sun's shadow](../shadow-depth.js) is one 16-bit depth texture. Three keeps a packed colour copy and a second depth buffer. One depth step is 8.5 mm across the 560 m volume, far below the shadow bias.
+- [Static batches](../pack-geometry.js) store tiled coordinates as half floats where the error stays within 1/128 of a tile, and tints as square-root bytes. Batches with wide indices are divided so that each part fits 16 bits.
+- Normal maps hold x and y. The shader recovers z. The façades' metal and roughness masks share two channels.
+- The phone has its own [vehicle atlas](../tools/compact-cars.py), so it no longer decodes the full picture. Run that tool again after changing `cars.webp`.
+- The rider on foot and the same figure in the crowd share one pair of pictures.
+
+`node tests/memory-pixels.cjs compact out` draws 16 fixed views, morning and night. Compared with the previous build the differences are rounding along edges and in gradients. In compact detail at most 0.12% of the pixels in a view moved by more than 8 levels of 255.
+
 ## Rendering
 
 Distance bands retain the existing viewing distances. The scene tests nearby instances against both the camera and the sunlight. The shadow pass can draw offscreen casters. The camera uses the visible prefix of the same instance buffer. Distant canopies are culled in smaller subcells during a ride and restored on the overhead map. Bounds account for wind, scale and every part of each model.
