@@ -1,4 +1,4 @@
-import {creeper} from './academy-lawn.js';
+import {clippedGlobe} from './xueyuan-planting.js';
 import {highX,highZ,highY} from './secondary-stair.js';
 
 // The school facilities photo faces the silver-framed entrance from
@@ -131,13 +131,11 @@ export function upperReception(W,{point,block,x,z}){
     });
   }
   // The clipped shrub sits in front of the left plaque board, beyond
-  // the table. Reuse the lawn foliage without the long hanging sprays.
+  // the table. Same leaves and shape as the pots at 国际楼.
   const pot=(r,h,H,c,R)=>W.cyl('plain',...point(-2.31,h,1.996),r,H,c,8,R);
   pot(.179,-.047,.346,'#91472e',.237);
   pot(.249,.277,.058,'#aa5135',.249);
-  const foliage={buf:W.buf},rand=W.rng(136);
-  creeper(foliage,...point(-2.31,.295,1.996),.376,.684,.372,rand);
-  creeper(foliage,...point(-2.31,.617,1.996),.305,.493,.312,rand);
+  clippedGlobe(W,...point(-2.31,.72,1.996),.41,.95);
   solid(-2.31,1.996,.688,.688);
   // A water bottle beside the papers at the consultation desk.
   for(const [h,r,H,c] of [[.8,.044,.156,'#adcad3'],[.956,.023,.031,'#526a99']])

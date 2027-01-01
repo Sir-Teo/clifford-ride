@@ -42,7 +42,7 @@ function exterior(compact){
       W.walls.length=nw;
     }
   }
-  makeAcademyPlaza({...W,compact,tops,buf,mats:undefined,patch:noop,cyl:noop,sign:noop,
+  makeAcademyPlaza({...W,compact,tops,buf,mats:undefined,patch:noop,cyl:noop,ball:noop,sign:noop,
     solid:(x,z,w,d)=>solids.push([x,z,w,d]),
     box(m,x,y,z,w,h,d,c,ry=0){
       if(z<-139||z>-111||y>floor+3.5)return;
