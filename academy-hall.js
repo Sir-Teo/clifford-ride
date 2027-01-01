@@ -313,15 +313,16 @@ function plantRow(W,axis,trees,alongZ=false){
       for(let j=0;j<n;j++){
         const angle=phase+(j+rand()*.47)*Math.PI*2/n,c=Math.cos(angle),s=Math.sin(angle);
         const r=radius*(.69+.38*rand()),h=Y+rand()*.86-.43,rise=-.07+.84*rand();
-        const col=.65+.38*t+.25*rand();
+        // Vertex colour holds at most twice the sheet.
+        const col=.9+.36*t+.24*rand();
         for(const sign of [-1,1]){
           const w=sign*r*(.37+.31*rand()),drop=.22+.59*rand();
           const side=(v,d)=>[x+c*v-s*w,h+d-drop,z+s*v+c*w];
           const root=[x,h,z],end=[x+c*r,h+rise,z+s*r],normal=[-s*sign*.6,.8,c*sign*.6];
           if(sign>0)b.quad(root,side(0,0),side(r,rise),end,normal,
-            [[.5,0],[1,0],[1,1],[.5,1]],[col,col,col]);
+            [[.5,0],[1,0],[1,1],[.5,1]],[col,col,col*.86],undefined,[.42,.62,1.2,1.3]);
           else b.quad(side(0,0),root,end,side(r,rise),normal,
-            [[0,0],[.5,0],[.5,1],[0,1]],[col,col,col]);
+            [[0,0],[.5,0],[.5,1],[0,1]],[col,col,col*.86],undefined,[.62,.42,1.3,1.2]);
         }
         // A smaller upright spray breaks up the flat edge of each fan.
         const along=(t,v)=>[x+c*r*t,h+rise*t+v,z+s*r*t],lift=.37+.31*leaf();
@@ -729,7 +730,8 @@ function teachingForecourt(W,t){
   }
   for(let j=1;j<t.floors;j++){
     const h=t.lo-y+j*3.6;
-    block(0,h-.38,3.78,7.51,.321,7.59,stone);
+    // Pale tiles lift the whole ceiling. The sky probe has only lawn below.
+    block(0,h-.38,3.78,7.51,.321,7.59,[1.34,1.22,1.16]);
     block(0,h-.214,7.48,7.43,1.037,.296,white);
     block(0,h+.794,7.48,7.46,.103,.343,plinth);
     block(0,h+.897,7.48,7.31,.059,.197,sash,'metal');
