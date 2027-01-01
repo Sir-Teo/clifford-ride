@@ -24,7 +24,7 @@ const styles={
 styles.bark=['japanese_camphor_bark',{look:[150,.68,1.08],tiling:0,relief:.015}];
 // Painted façades keep their sheets. The plaster scan adds its grain and
 // hollows by position on the wall, everywhere but on the glass.
-const wall=['white_plaster_02',{look:[1,.5,.55],cells:1.1,tiling:2,relief:.003,bump:.7,detail:true,
+const wall=['white_plaster_02',{look:[1,.5,.36],cells:1.1,tiling:2,relief:.003,bump:.7,detail:true,
   uv:'(abs(vNo.y)>.7?vP.xz:abs(vNo.x)>abs(vNo.z)?vP.zy:vP.xy)',
   mask:'(1.-smoothstep(.08,.35,texture2D(metalnessMap,vMapUv).r))*(1.-smoothstep(45.,80.,length(vViewPosition)))'}];
 // Squares and paths painted as one picture. The grain goes on all but the
