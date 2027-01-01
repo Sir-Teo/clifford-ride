@@ -1,6 +1,7 @@
 // Real dry steering at a steady 3 m/s. Include three metres of approach
 // and four and a half metres to unwind and leave on the new heading.
-import {driveStep,drivingStreet} from '../player-drive.js';
+import {drivingStreet} from '../player-drive.js';
+import {roll as driveStep} from '../tests/parking-roll.mjs';
 import {canReverse} from '../road-direction.js';
 import {at} from '../road-surface.js';
 
