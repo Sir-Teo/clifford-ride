@@ -466,7 +466,7 @@ import {inJunction,junctionLevel,blocksFuhuaJunction} from './fuhua-junction.js'
 import {fuhuaLighting} from './fuhua-light.js';
 import {fuhuaTrees,fuhuaWalk} from './fuhua-courts.js';
 import {inFuhuaVerge} from './fuhua-verge.js';
-import {streetLighting} from './street-lighting.js';
+import {streetLighting,lensPosition} from './street-lighting.js';
 import {makeFinds,fitStreetScenes} from './finds.js';
 import {treeModels,litterModels,lampModel,distantLamp,carLow,parkedCarSilhouette,busModel,wind,carLight} from './models.js';
 import {shower,showerLight,rainClouds} from './showers.js';
@@ -476,6 +476,7 @@ import {rainSound} from './rain-sound.js';
 import {display} from './ride-display.js';
 import {bookmark,currentBookmark} from './bookmark.js';
 import {streetSky} from './street-sky.js';
+import {nightSky,duskSky,lampHalos,lowSun} from './street-dusk.js';
 import {atFuyiBed} from './fuyi-median.js';
 import {gateCircle,circlePlants} from './gate-roundabout.js';
 import {clearMedianLamps} from './gate-median.js';
@@ -698,16 +699,18 @@ const sun=new T.DirectionalLight(0xffffff,3);sun.castShadow=true;sun.shadow.mapS
 // Draw the sky at far depth after solid geometry. The depth test skips
 // cloud and haze shading behind buildings, roads and tree silhouettes.
 const weather=shower(),drops=rainField(S,reduced),impact={value:0};
-const SU={cirrus:{value:0},land:{value:landCoverTexture()},rain:weather.rain,stormTop:{value:new T.Color()},stormCloud:{value:new T.Color()},stormHorizon:{value:new T.Color()},sd:{value:new T.Vector3()},top:{value:new T.Color()},hor:{value:new T.Color()},glow:{value:new T.Color()},cl:{value:new T.Color()},tm:{value:0},star:{value:0},cov:{value:.5},ph:{value:null},pk:{value:0},pt:{value:new T.Color()},pa:{value:0}};
+const SU={lowSun,cirrus:{value:0},land:{value:landCoverTexture()},rain:weather.rain,stormTop:{value:new T.Color()},stormCloud:{value:new T.Color()},stormHorizon:{value:new T.Color()},sd:{value:new T.Vector3()},top:{value:new T.Color()},hor:{value:new T.Color()},glow:{value:new T.Color()},cl:{value:new T.Color()},tm:{value:0},star:{value:0},cov:{value:.5},ph:{value:null},pk:{value:0},pt:{value:new T.Color()},pa:{value:0}};
 const sky=new T.Mesh(new T.SphereGeometry(1,48,24),new T.ShaderMaterial({uniforms:SU,side:T.BackSide,depthWrite:false,fog:false,vertexShader:'varying vec3 d;void main(){d=position;vec4 p=projectionMatrix*mat4(mat3(modelViewMatrix))*vec4(position*100.,1.);gl_Position=p.xyww;}',
- fragmentShader:`varying vec3 d;uniform vec3 sd,top,hor,glow,cl,stormTop,stormCloud,stormHorizon;uniform float rain;uniform float tm,star,cov,pk,pa,cirrus;uniform sampler2D ph;uniform vec3 pt;
+ fragmentShader:`varying vec3 d;uniform vec3 sd,top,hor,glow,cl,stormTop,stormCloud,stormHorizon;uniform float rain;uniform float tm,star,cov,pk,pa,cirrus,lowSun;uniform sampler2D ph;uniform vec3 pt;
  float h(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
  float fb(vec2 p){float a=.5,s=0.;for(int i=0;i<5;i++){s+=a*n(p);p=p*2.03+17.;a*=.5;}return s;}
  ${lowlandHaze}
+ ${nightSky}
+ ${duskSky}
  void main(){vec3 v=normalize(d);float y=max(v.y,0.);float gradient=cirrus>0.?1.-exp(-4.55*pow(y,.96)):pow(y,.48);
- vec3 c=mix(hor,top,gradient);float m=max(dot(v,sd),0.);c+=glow*(pow(m,6.)*.28+pow(m,60.)*.5)+glow*smoothstep(.9994,.9998,m)*6.;
- if(star>0.&&v.y>0.){vec2 q=floor(v.xz/(v.y+.35)*190.);float s=step(.9965,h(q));c+=s*star*.6*h(q+3.);}
- if(pk>0.){vec2 q=vec2(fract((atan(v.x,-v.z)-pa)/6.28318+.6),clamp(asin(clamp(y,0.,1.))/1.5708,.002,.998));vec3 e=pow(texture2D(ph,q).rgb,vec3(2.2));e=min(e/(1.-min(e,.93)),vec3(7.))*pt*pk;e+=glow*(pow(m,40.)*.25+smoothstep(.9994,.9998,m)*6.);c=mix(e,hor,exp(-y*15.));}
+ vec3 c=mix(hor,top,gradient);float m=max(dot(v,sd),0.);c+=glow*(pow(m,6.)*.28+pow(m,60.)*.5)*(1.-.9*star)+glow*smoothstep(.9994,.9998,m)*6.*(1.-star);
+ if(star>0.)c=nightSky(c,v,sd);
+ if(pk>0.){vec2 q=vec2(fract((atan(v.x,-v.z)-pa)/6.28318+.6),clamp(asin(clamp(y,0.,1.))/1.5708,.002,.998));vec3 e=pow(texture2D(ph,q).rgb,vec3(2.2));e=min(e/(1.-min(e,.93)),vec3(7.))*pt*pk;if(lowSun>0.)e=mix(e,duskSky(e,v,sd),lowSun);e+=glow*(pow(m,40.)*.25+smoothstep(.9994,.9998,m)*6.);c=mix(e,hor,exp(-y*15.));}
  else if(cirrus>0.&&v.y>.012){
    // Photo 3. Wisps of high cloud cross the blue gap above the towers.
    // Sample in world direction so they move through the view when panning.
@@ -729,11 +732,12 @@ const sky=new T.Mesh(new T.SphereGeometry(1,48,24),new T.ShaderMaterial({uniform
  gl_FragColor=vec4(lowlandHaze(c,v,cameraPosition.y,rain),1.);
 
  }`}));sky.layers.enable(passageLayer);sky.layers.enable(teachingLayer);sky.frustumCulled=false;sky.renderOrder=1000;S.add(sky);
+PO.sun=sun;
 const relief=distantRidges(S,SU);
 const PM=hdr?new T.PMREMGenerator(R):null,envS=new T.Scene(),envSky=new T.Mesh(new T.SphereGeometry(50,32,16),sky.material.clone());envSky.material.uniforms=SU;envSky.material.vertexShader='varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}';envSky.material.fragmentShader=envSky.material.fragmentShader.replace('gl_FragColor=','if(v.y<0.)c=mix(hor*.55,vec3(.10,.115,.06)*dot(hor,vec3(.6)),smoothstep(0.,-.12,v.y));gl_FragColor=');envS.add(envSky);let env,envKey;
 const TIMES=[{pk:.8,pt:'#dcecff',rl:.2,az:118,el:43,sun:'#ffe9c5',si:5.2,ha:1.1,top:'#1f5fae',hor:'#b4cad6',glow:'#fff1cf',cl:'#ffffff',fog:'#b4cad6',he:.42,exp:1.6,env:.76,n:0,cov:.56},
- {pk:.95,pt:'#ffdcc4',rl:.12,az:262,el:10,sun:'#ffb070',si:6,ha:2.6,top:'#3c639e',hor:'#ffc48e',glow:'#ffa552',cl:'#ffd9bd',fog:'#ffc48e',he:.6,exp:1.9,env:.7,n:.35,cov:.52},
- {pk:0,pt:'#fff',rl:.004,az:140,el:48,sun:'#9db8ff',si:.42,top:'#060d20',hor:'#26344f',glow:'#40557c',cl:'#2a3550',fog:'#26344f',he:.7,exp:1.9,env:1,n:1,cov:.55}];
+ {pk:.95,pt:'#ffdcc4',rl:.12,az:262,el:10,sun:'#ffb672',si:6.4,ha:2.6,top:'#3c639e',hor:'#ffc48e',glow:'#ffa552',cl:'#ffd9bd',fog:'#ffc48e',he:.54,exp:1.9,env:.7,n:.35,cov:.52},
+ {pk:0,pt:'#fff',rl:.004,az:140,el:48,sun:'#c6d0ea',si:.36,top:'#050a17',hor:'#262c38',glow:'#40557c',cl:'#35343a',fog:'#262c38',he:.98,exp:1.9,env:1,n:1,cov:.55}];
 let afternoon=false,time=0;const col=new T.Color(),sdir=new T.Vector3(),lamps=lampModel(),plights=[];
 for(let i=0;i<4;i++){const p=new T.PointLight(0xffc27a,0,26,1.6);p.visible=false;S.add(p);plights.push(p)}
 // Diffuse skylight in the shaded villa strip. Blend back into the
@@ -753,7 +757,7 @@ function atmosphere(){
     sun.color.lerp(col.set('#ffcf8d'),.78*(1-r));
     sun.intensity+=1.52*(1-r);
   }
-  hemi.color.set(t.hor).lerp(col.set('#fff3dc'),time===2?0:.5-.32*courtyardLight).lerp(SU.stormHorizon.value,r);
+  hemi.color.set(time===1?'#a9b4d6':t.hor).lerp(col.set('#fff3dc'),time===2?0:time===1?.22:.5-.32*courtyardLight).lerp(SU.stormHorizon.value,r);
   if(afternoon&&time===0){
     sun.color.lerp(col.set('#ffdca2'),.68*(1-r));
     sun.intensity+=1.05*(1-r);
@@ -787,6 +791,7 @@ function atmosphere(){
     sun.intensity*=1-boreFill;
   }
   carLight.value=Math.max(t.n*1.6,r);
+  lowSun.value=time===1?1-r:0;
 }
 let photographer;
 function setTime(i){
@@ -889,7 +894,7 @@ function setTime(i){
   PO.out.ex.value=t.exp;PO.out.hz.value=i===1?.0035:.0016;PO.out.aoK.value=i===2?.7:.95;
   for(const[m,k,day=0]of W.night)m.emissiveIntensity=day+(k-day)*t.n;
   lamps.h.emissiveIntensity=t.n*5;
-  streetLights.setLevel(t.n);
+  streetLights.setLevel(t.n);halos.setLevel(t.n);
   fuhua?.setLevel(t.n);
   for(const p of plights){p.visible=i===2;p.intensity=0}
   atmosphere();
@@ -1843,7 +1848,8 @@ if(D.academy){
   lightCampus(PO.out,bakeCampus(ground,by[0].a,lenses));
   canopyLamps.push(...lenses);
 }
-const streetLights=streetLighting(D.office?[...by[3].a,conventionPost]:by[3].a,D.box,ground,W.mats,plights,canopyLamps);
+const streetLights=streetLighting(D.office?[...by[3].a,conventionPost]:by[3].a,D.box,ground,W.mats,plights,canopyLamps,D.academy?by[0].a:null,compact,weather.wet);
+const halos=lampHalos(S,by[3].a.map(lensPosition),ground);
 const fuhua=mall&&!compact?fuhuaLighting(W.mats,ground):null;
 wetRoads(W.mats,weather.wet,weather.clock,impact);
 performance.mark('I-by');
@@ -1928,7 +1934,7 @@ function doTurf(x,z){
 }
 const layer=(o,parts,near,far,cast,max)=>{
   o.bounds??=bandBounds(o.a);
-  const n=Math.min(o.n,max),ms=parts.map(([g,m])=>{const i=new T.InstancedMesh(g,m,n);i.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);i.frustumCulled=false;i.castShadow=!!cast;i.receiveShadow=true;i.matrixAutoUpdate=false;i.count=0;S.add(i);return i});for(const i of ms.slice(1)){i.instanceMatrix=ms[0].instanceMatrix;i.instanceColor=ms[0].instanceColor}const l={o,ms,near,far,cast,max:n,instances:instanceView(o,ms,n,cast)};layers.push(l);return l};
+  const n=Math.min(o.n,max),ms=parts.map(([g,m])=>{const i=new T.InstancedMesh(g,m,n);i.instanceColor=new T.InstancedBufferAttribute(new Float32Array(n*3),3);if(cast&&m.userData.shade)i.customDepthMaterial=m.userData.shade;i.frustumCulled=false;i.castShadow=!!cast;i.receiveShadow=true;i.matrixAutoUpdate=false;i.count=0;S.add(i);return i});for(const i of ms.slice(1)){i.instanceMatrix=ms[0].instanceMatrix;i.instanceColor=ms[0].instanceColor}const l={o,ms,near,far,cast,max:n,instances:instanceView(o,ms,n,cast)};layers.push(l);return l};
 performance.mark('L-cells');const q=compact?.44:touch?.7:1,HI=compact?21:75*q,MI=compact?78:300*q;
 // split one list of things into several, keeping every place and colour
 const split=(o,of,n)=>{const L=Array.from({length:n},()=>[]);for(let i=0;i<o.n;i++)L[of(o.a[i],i)].push(i);return L.map(ix=>{const p=mk(ix.map(i=>o.a[i]));ix.forEach((i,j)=>{p.m.set(o.m.subarray(i*16,i*16+16),j*16);p.c.set(o.c.subarray(i*3,i*3+3),j*3)});return p})};
@@ -4129,6 +4135,8 @@ function tick(dt,elapsed=dt){
     PO.out.ex.value*=1+campus*(time===0?-.05:time===2?.29:0);
   }
   PO.out.dayAir.value=nearGround*(1-rain)*(time===0?1:time===1?.54:0);
+  PO.out.duskAir.value=time===1?1.55*nearGround*(1-rain):0;
+  halos.damp(rain);
   const cloud=daylightCloud();
   if(cloud){
     S.fog.density+=(stopHash==='#lakeview'?.00093:.00139)*cloud;

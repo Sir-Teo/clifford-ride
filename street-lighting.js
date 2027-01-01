@@ -4,6 +4,7 @@ import * as T from './lib/three.module.min.js';
 import {beamShader,trafficLighting} from './traffic-lighting.js';
 import {spatialHash} from './navigation.js';
 import {releasePixels} from './texture-copies.js';
+import {bakeStrip,stripTexture,strip,lowSun} from './street-dusk.js';
 
 export function lensPosition(lamp){
   return {x:lamp.x+1.5*Math.cos(lamp.s),z:lamp.z-1.5*Math.sin(lamp.s)};
@@ -66,7 +67,7 @@ export function localLights(lenses,ground){
   };
 }
 
-export function streetLighting(lamps,box,ground,mats,lights,fixtures=[]){
+export function streetLighting(lamps,box,ground,mats,lights,fixtures=[],trees,compact=false,wet={value:0}){
   // Under a canopy the fitting is already at the measured centre. It
   // has no street bracket, and its mounting height sets the pool size.
   const lenses=lamps.map(lensPosition).concat(fixtures);
@@ -77,6 +78,8 @@ export function streetLighting(lamps,box,ground,mats,lights,fixtures=[]){
   field.generateMipmaps=true;
   field.onUpdate=releasePixels;
   field.needsUpdate=true;
+  // 学院路 gets its own narrow map with the shade of the crowns in it.
+  const school=trees?stripTexture(bakeStrip(lenses,trees,ground,compact?1:.5)):null;
   const strength={value:0},traffic=trafficLighting();
   const transform=new T.Vector4(box[0],box[2],1/(box[1]-box[0]),1/(box[3]-box[2]));
   // These static batches use map coordinates directly. Modulate diffuse
@@ -89,20 +92,44 @@ export function streetLighting(lamps,box,ground,mats,lights,fixtures=[]){
       shader.uniforms.streetField={value:field};
       shader.uniforms.streetTransform={value:transform};
       shader.uniforms.streetStrength=strength;
+      shader.uniforms.streetStrip={value:school};
+      shader.uniforms.lowSun=lowSun;
+      shader.uniforms.streetWet=wet;
       Object.assign(shader.uniforms,traffic.uniforms);
       shader.vertexShader='uniform vec4 streetTransform; varying vec2 vStreetUv,vStreetPoint;\n'+shader.vertexShader
         .replace('#include <begin_vertex>',`#include <begin_vertex>
           vStreetPoint=position.xz;
           vStreetUv=(position.xz-streetTransform.xy)*streetTransform.zw;`);
-      shader.fragmentShader='uniform sampler2D streetField; uniform float streetStrength; varying vec2 vStreetUv,vStreetPoint;\n'+beamShader+shader.fragmentShader
+      shader.fragmentShader='uniform sampler2D streetField,streetStrip; uniform float streetStrength,lowSun,streetWet; varying vec2 vStreetUv,vStreetPoint;\n'+beamShader+shader.fragmentShader
         .replace('#include <lights_fragment_maps>',`#include <lights_fragment_maps>
           if(streetStrength>0.0){
             float pool=texture2D(streetField,vStreetUv).r;
-            irradiance+=vec3(1.,.63,.32)*pool*streetStrength;
+            ${school?`vec2 at=(vStreetPoint-vec2(${strip.x}.,${strip.z}.))/vec2(${strip.w}.,${strip.d}.);
+            vec2 rim=min(at,1.-at)*vec2(${strip.w}.,${strip.d}.);
+            float inside=clamp(min(rim.x,rim.y),0.,1.);
+            vec3 away=-geometryViewDir*mat3(viewMatrix);
+            if(inside>0.){
+              pool=mix(pool,.028+texture2D(streetStrip,at).r*1.9,inside);
+              // Traffic has polished two tracks in each lane. At a low
+              // angle they pick up the lamp standing further along.
+              float graze=1.-min(1.,abs(away.y)*3.4);
+              // A wet surface does the same at full strength.
+              float gloss=(smoothstep(.93,.60,roughnessFactor)+2.6*streetWet)*graze*graze;
+              if(gloss>.01){
+                vec2 lead=away.xz*min(9.,.42*vViewPosition.z)/vec2(${strip.w}.,${strip.d}.);
+                float glint=texture2D(streetStrip,at+lead).r+texture2D(streetStrip,at+lead*1.9).r+
+                  streetWet*(texture2D(streetStrip,at+lead*.5).r+texture2D(streetStrip,at+lead*3.).r);
+                reflectedLight.indirectSpecular+=vec3(1.,.66,.36)*glint*gloss*streetStrength*.030*inside;
+              }
+            }`:''}
+            irradiance+=vec3(1.,.60,.29)*pool*streetStrength;
           }
           float openness=1.;
           if(beamCount>0)irradiance+=trafficSpill(vStreetPoint,openness);`)
         .replace('#include <aomap_fragment>',`#include <aomap_fragment>
+          // Rough concrete faces the low sun with the side of every grain.
+          // A flat Lambert surface would take only a sixth of its light.
+          reflectedLight.directDiffuse*=1.+4.2*lowSun;
           if(openness<1.){
             reflectedLight.indirectDiffuse*=openness;
             reflectedLight.indirectSpecular*=openness;

@@ -1,3 +1,4 @@
+import {leafGlow,lacyShadow,lowSun} from './street-dusk.js';
 import {fixedArtwork} from './texture-copies.js';
 import {dropUploadedArray} from './static-storage.js';
 import {greens,mandarins,basketMotion} from './market-basket.js';
@@ -93,7 +94,7 @@ function leafMat(draw,opt={},S=512){const c=document.createElement('canvas');c.w
   const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;
   fixedArtwork(t);
   const m=new T.MeshStandardMaterial({map:t,alphaTest:.4,alphaToCoverage:true,side:T.DoubleSide,vertexColors:true,roughness:1,envMapIntensity:.6,...opt});
-  m.onBeforeCompile=s=>{s.uniforms.wind=wind;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float wind;').replace('#include <begin_vertex>','#include <begin_vertex>\nfloat ph=instanceMatrix[3].x*.7+instanceMatrix[3].z;transformed.xz+=vec2(sin(wind*1.3+ph+position.y),cos(wind*1.1+ph+position.x))*.01*position.y;transformed.y+=sin(wind*2.7+position.x*3.+position.z*2.+ph)*.012;');
+  m.onBeforeCompile=s=>{s.uniforms.wind=wind;s.uniforms.lowSun=lowSun;s.fragmentShader='uniform float lowSun;\n'+s.fragmentShader;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float wind;').replace('#include <begin_vertex>','#include <begin_vertex>\nfloat ph=instanceMatrix[3].x*.7+instanceMatrix[3].z;transformed.xz+=vec2(sin(wind*1.3+ph+position.y),cos(wind*1.1+ph+position.x))*.01*position.y;transformed.y+=sin(wind*2.7+position.x*3.+position.z*2.+ph)*.012;');
     // Stabilise cutout coverage against bright sky. A derivative-based
     // threshold changes with the neighbouring pixels as a twig moves.
     // Use a slightly coarser mip and a continuous, fixed coverage ramp.
@@ -110,7 +111,8 @@ function leafMat(draw,opt={},S=512){const c=document.createElement('canvas');c.w
      .replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
      #if NUM_DIR_LIGHTS > 0
      {float back=pow(saturate(dot(-geometryViewDir,directLight.direction)*.6+.4),4.);reflectedLight.directDiffuse+=directLight.color*diffuseColor.rgb*vec3(1.,1.15,.3)*(back*.42+.05);}
-     #endif`)};m.customProgramCacheKey=()=>'leaf-wind';return m}
+     #endif
+     ${leafGlow}`)};m.customProgramCacheKey=()=>'leaf-wind';m.userData.shade=lacyShadow(m);return m}
 const card=(p,n,s,q,shade,bend=0,warmth=0)=>{
   const g=new T.PlaneGeometry(s,s);
   if(bend){

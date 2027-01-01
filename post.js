@@ -1,5 +1,6 @@
 // Camera pipeline: HDR scene -> ambient occlusion -> sun haze -> bloom -> film tone curve.
 import {shaftMask,sunInFrame} from './morning-light.js';
+import {airMarch,airLight} from './street-dusk.js';
 import {campusGrade} from './campus-light.js';
 import {streetShade} from './street-sky.js';
 import {lakeMirror} from './lake-mirror.js';
@@ -22,6 +23,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low||(R.getPi
   // Allocate the extra half-resolution target on the first wet ride.
   const shafts=rt(mask),origin=new T.Vector2();
   const scatter=mat('uniform sampler2D dep;'+shaftMask,{dep:main.depthTexture,origin});
+  const air=mat('#define STEPS '+(compact?10:16)+'\n'+airMarch,{...U,shade:null,shadeAt:new T.Matrix4(),toW:new T.Matrix3(),eye:new T.Vector3()});
   const sheen=rt(),reflection=mat(DEP+wetReflections(low),{...U,street:main.texture,upView:new T.Vector3()});
   const taps=compact?8:10;
   const mAO=mat(DEP+`uniform vec2 px;void main(){vec3 p=vp(u);if(-p.z>260.){gl_FragColor=vec4(1.);return;}
@@ -34,10 +36,11 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low||(R.getPi
   const mBl=mat(DEP+`uniform sampler2D t;uniform vec2 d;void main(){float z=lz(u),s=0.,w=0.;for(int i=-2;i<=2;i++){vec2 p=u+d*float(i);float k=exp(-abs(lz(p)-z)/(z*.03+.02))*(1.-abs(float(i))*.22);s+=texture2D(t,p).r*k;w+=k;}gl_FragColor=vec4(s/w,0.,0.,1.);}`,{...U,t:null,d:new T.Vector2()});
   const mDn=mat(`uniform sampler2D t;uniform vec2 d;uniform float th;void main(){vec3 c=vec3(0.);for(int i=0;i<4;i++){vec2 o=vec2(i<2?-1.:1.,(i==0||i==2)?-1.:1.);vec3 s=min(texture2D(t,u+o*d).rgb,vec3(18.));c+=s;}c*=.25;float l=max(c.r,max(c.g,c.b));if(th>0.)c*=smoothstep(th,th*2.5,l);gl_FragColor=vec4(c,1.);}`,{t:null,d:new T.Vector2(),th:0});
   const mUp=mat(`uniform sampler2D t,b;uniform vec2 d;void main(){vec2 h=d*.5;vec3 c=(texture2D(t,u+vec2(-h.x,-h.y)).rgb+texture2D(t,u+vec2(h.x,-h.y)).rgb+texture2D(t,u+vec2(-h.x,h.y)).rgb+texture2D(t,u+vec2(h.x,h.y)).rgb)*.25;gl_FragColor=vec4(c+texture2D(b,u).rgb,1.);}`,{t:null,b:null,d:new T.Vector2()});
-  const mOut=mat(DEP+`uniform sampler2D t,aot,bl,reflections,shafts;uniform float dayAir,shaftWeight,bloomK;uniform bool showers,filterGlints;uniform float ex,aoK,hz,sat,con,asp,aerial;uniform vec3 sv,glow,lift;uniform mat3 toW;
+  const mOut=mat(DEP+`uniform sampler2D t,aot,bl,reflections;uniform float dayAir,shaftWeight,bloomK;uniform bool showers,filterGlints;uniform float ex,aoK,hz,sat,con,asp,aerial;uniform vec3 sv,glow,lift;uniform mat3 toW;
     ${lakeMirror}
     ${streetShade}
     ${campusGrade}
+    ${airLight}
     vec3 aces(vec3 c){c=mat3(.59719,.076,.0284,.35458,.90834,.13383,.04823,.01566,.83777)*c;c=(c*(c+.0245786)-.000090537)/(c*(.983729*c+.432951)+.238081);return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.);}
     // Resolve single-pixel glints in swaying leaves and railings in
     // compressed luminance. Keep broad boundaries and text edges sharp.
@@ -88,7 +91,11 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low||(R.getPi
       vec3 worldPos=streetEye+toW*ray*z;
       float shade=streetShadow(worldPos,z)*(1.-smoothstep(.46,1.72,l));
       c*=1.-vec3(.34,.30,.235)*shade;
+      vec3 street=c;
       c=schoolLight(c,worldPos,z);
+      // The garage floodlights stop at the fence. West of it the street has
+      // its own lamps, traced through the crowns in street-dusk.js.
+      if(campusNight>.5)c=mix(street,c,smoothstep(250.,252.5,worldPos.x));
     }
     vec3 v=normalize(ray);float m=max(dot(v,sv),0.);float m2=m*m,m4=m2*m2,m5=m4*m,m8=m4*m4,m24=m8*m8*m8;
     float d=1.-exp(-min(z,2500.)*hz);c+=glow*(m5*.22+m24*.25+.018)*d;
@@ -108,10 +115,11 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low||(R.getPi
         c+=vec3(1.,.69,.37)*shaftWeight*light*light*lobe*path;
       }
     }
+    if(duskAir>0.)c=duskHaze(c,z,m,(toW*v).y);
     c*=ex;vec2 q=(u-.5)*vec2(min(asp,1.5),1.);c*=1.-dot(q,q)*.42;c=aces(c*1.35);
     float g=dot(c,vec3(.3,.59,.11));c=mix(vec3(g),c,sat);c=mix(c,c*c*(3.-2.*c),con);c+=lift*(1.-g)*(1.-g);
     c=mix(12.92*c,1.055*pow(max(c,0.),vec3(1./2.4))-.055,step(.0031308,c));c+=(fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))))-.5)*.004;gl_FragColor=vec4(c,1.);}`,
-    {...U,dayAir:0,shaftWeight:0,bloomK:.05,shafts:null,filterGlints:false,showers:false,reflections:null,t:main.texture,aot:ao.texture,bl:up[0]?.texture??null,ex:1,aerial:0,aoK:.95,hz:.0016,sat:.96,con:.18,asp:1,sv:new T.Vector3(),glow:new T.Color(),lift:new T.Vector3(.005,.005,.006),lakeUp:new T.Vector3(),toW:new T.Matrix3(),campusLight:null,campusDay:0,campusNight:0,streetSky:null,streetEye:new T.Vector3()});
+    {...U,dayAir:0,duskAir:0,shaftWeight:0,bloomK:.05,shafts:null,filterGlints:false,showers:false,reflections:null,t:main.texture,aot:ao.texture,bl:up[0]?.texture??null,ex:1,aerial:0,aoK:.95,hz:.0016,sat:.96,con:.18,asp:1,sv:new T.Vector3(),glow:new T.Color(),lift:new T.Vector3(.005,.005,.006),lakeUp:new T.Vector3(),toW:new T.Matrix3(),campusLight:null,campusDay:0,campusNight:0,streetSky:null,streetEye:new T.Vector3()});
   if(compact)mOut.defines.COMPACT=1;
   const pass=(m,t)=>{q.material=m;R.setRenderTarget(t);R.render(S,C)},v2=new T.Vector2();
   const occlusion=()=>{
@@ -163,10 +171,23 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low||(R.getPi
       o.lakeUp.value.set(0,1,0).transformDirection(cam.matrixWorldInverse);
       o.sv.value.copy(sun).transformDirection(cam.matrixWorldInverse);
       o.asp.value=cam.aspect;
-      o.shaftWeight.value=enclosed?0:o.dayAir.value*sunInFrame(o.sv.value,U.tn,origin);
+      // At sunset the sun's shadow map gives the shafts from any angle.
+      const level=o.duskAir.value,map=this.sun?.shadow.map;
+      if(enclosed||!map)o.duskAir.value=0;
+      o.shaftWeight.value=enclosed||o.duskAir.value>0?0:o.dayAir.value*sunInFrame(o.sv.value,U.tn,origin);
       if(o.shaftWeight.value>0){
         shafts.setSize(Math.max(1,main.width>>2),Math.max(1,main.height>>2));
         pass(scatter,shafts);
+        o.shafts.value=shafts.texture;
+      }
+      if(o.duskAir.value>0){
+        const a=air.uniforms;
+        a.shade.value=map.texture;
+        a.shadeAt.value=this.sun.shadow.matrix;
+        a.toW.value=o.toW.value;
+        a.eye.value=o.streetEye.value;
+        shafts.setSize(Math.max(1,main.width>>2),Math.max(1,main.height>>2));
+        pass(air,shafts);
         o.shafts.value=shafts.texture;
       }
       const strength=o.aoK.value;
@@ -174,6 +195,7 @@ export function makePost(R,cam,low,{compact=false,hdr=true,samples=low||(R.getPi
       pass(mOut,null);
       o.aoK.value=strength;
       o.showers.value=rain;
+      o.duskAir.value=level;
       R.info.autoReset=auto;
     }
   };
