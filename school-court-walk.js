@@ -121,7 +121,7 @@ function sidelineKit({box,buf,lin},y){
 export function courtWalk(W){
   courtEdge(W);
   const tile=W.patch(338.75,sideline,400.76,-336.53,8,(g,w,d)=>{
-    g.fillStyle='#d4cac2';g.fillRect(0,0,w,d);
+    g.fillStyle='#d4cac2';g.fillRect(0,0,w+1,d+1);
     g.fillStyle='#b8817e';
     for(const t of tileBands)g.fillRect(0,t,w,.193);
     for(const x of crossBands)g.fillRect(x,0,.191,d);
@@ -130,7 +130,7 @@ export function courtWalk(W){
     }
   },.085);
   if(tile?.material)tile.material.polygonOffset=false;
-  walkingJoints(tile,62.01,-336.53-sideline,.103,.103);
+  walkingJoints(tile,62.01,-336.53-sideline,.103,.103,false,{whole:true});
   const y=W.ground(360,-338)+.085;
   screen(W,y);
   planting(W,y);

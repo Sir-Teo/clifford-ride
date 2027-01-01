@@ -1,5 +1,6 @@
 // Eastern court of the lower school. The aerial resolves the bow, blue
 // surface, circular pad and equipment footprint. See docs/kindergarten.md.
+import {groundFinish} from './school-ground.js';
 import {playFrame,westTower as left,eastTower as right,towerZ as z} from './dorm-plan.js';
 import {kindergartenLink} from './school-kindergarten-link.js';
 import {sportsToys,awardsBay} from './school-kindergarten-sports.js';
@@ -11,14 +12,11 @@ export function kindergartenLift(x,z){
 }
 
 function pad(g,w,d){
-  g.fillStyle='#d4c5b2';g.fillRect(0,0,w,d);
+  g.fillStyle='#d4c5b2';g.fillRect(0,0,w+1,d+1);
   // Blue square rubber tiles and the yellow border beside the gallery.
   g.fillStyle='#71aec5';g.fillRect(.69,.69,w-1.38,d-1.38);
   g.fillStyle='#edbf61';g.fillRect(1.12,1.12,w-2.24,d-2.24);
   g.fillStyle='#3b8bbb';g.fillRect(1.39,1.39,w-2.78,d-2.78);
-  g.fillStyle='#12365a35';
-  for(let u=1.39;u<w-1.39;u+=.5)g.fillRect(u,1.39,.042,d-2.78);
-  for(let v=1.39;v<d-1.39;v+=.5)g.fillRect(1.39,v,w-2.78,.042);
   // Circles are in local court metres. A slightly paler edge separates
   // the safety surface from the blue rubber around it.
   for(const [r,c] of [[5.41,'#7196b2'],[5.28,'#804743'],[4.97,'#693e42']]){
@@ -333,7 +331,31 @@ function play(W,y){
 }
 
 export function makeKindergarten(W){
-  W.patch(west,north,east,south,20,pad,lift);
+  // Interlocking half-metre rubber tiles and the round mat under the slides.
+  groundFinish(W.patch(west,north,east,south,20,pad,lift),'acrylic',{sharp:true,name:'-pad',extra:`
+    {
+      vec2 q=groundPoint-vec2(${west.toFixed(3)},${north.toFixed(3)}),w=fwidth(q);
+      vec2 size=vec2(${(east-west).toFixed(3)},${(south-north).toFixed(3)});
+      float px=max(w.x,w.y),r=length(q-vec2(9.94,12.17));
+      bool inner=all(greaterThan(q,vec2(1.39)))&&all(lessThan(q,size-1.39));
+      float rings=abs(r-5.41)<.07||abs(r-5.28)<.07||abs(r-4.97)<.07?1.:0.;
+      if(rings>.5){
+        // Redraw the three rims, which would otherwise show their texels.
+        vec3 mat=vec3(.141,.048,.054);
+        mat=mix(mat,vec3(.215,.058,.056),smoothstep(4.97-px*.5,4.97+px*.5,r));
+        mat=mix(mat,vec3(.161,.304,.444),smoothstep(5.28-px*.5,5.28+px*.5,r));
+        mat=mix(mat,vec3(.044,.258,.497),smoothstep(5.41-px*.5,5.41+px*.5,r));
+        diffuseColor.rgb=mat;
+      }
+      if(inner&&r>5.41){
+        vec2 t=(q-1.411)/.5,j=abs(fract(t+.5)-.5)*.5;
+        // Short fingers lock each tile into the next.
+        float key=.006*sign(sin(q.x*78.5)*sin(q.y*78.5))*resolved(.04,px);
+        vec2 cut=vec2(paintLine(j.x+key,.004,w.x),paintLine(j.y+key,.004,w.y));
+        diffuseColor.rgb*=(.94+.12*cellHash(floor(t)))*(1.-.42*max(cut.x,cut.y));
+      }
+    }
+  `});
   const y=W.ground(353,-40)+lift;
   kindergartenLink(W);
   galleries(W,y);
