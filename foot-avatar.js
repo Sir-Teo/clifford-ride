@@ -168,7 +168,7 @@ export function createWalker(W,ready=()=>true,readPeople=peopleSource(),id=saved
   let who=resident(id),shown=who,bag=null,model=null,started=false,closed=false,ticket=0;
   let motion=bodyMotion(builds.man),waiting=[],solid=true,slopeX=0,slopeZ=0,act=null;
   const spin=new T.Matrix4();
-  const input={x:0,z:0,yaw:0,distance:0,scale:.94,motion:null,act:null,slopeX:0,slopeZ:0};
+  const input={x:0,z:0,yaw:0,distance:0,scale:.94,motion:null,act:null,slopeX:0,slopeZ:0,gaze:0};
   rig.scale.setScalar(input.scale);
   function free(g,m){g.dispose();m.map?.dispose();m.normalMap?.dispose();m.dispose()}
   function strip(){
@@ -247,7 +247,7 @@ export function createWalker(W,ready=()=>true,readPeople=peopleSource(),id=saved
   // state is the mover's own record, {air,vy,landed,lean,wind}, if any.
   function update(x,y,z,heading,distance,dt,opacity=1,state=null){
     if(closed)return;
-    if(act){x=act.x;y=act.y;z=act.z;heading=act.h;distance=act.distance}
+    if(act){x=act.x;y=act.y;z=act.z;heading=act.h;distance=act.distance;opacity*=act.fade??1}
     root.position.set(x,y,z);
     root.rotation.y=Math.PI-heading;
     opacity=clamp(opacity);
@@ -291,6 +291,8 @@ export function createWalker(W,ready=()=>true,readPeople=peopleSource(),id=saved
   return {root,body,update,dispose,setResident,
     // A pose held by boarding.js, or null to walk again.
     set act(a){if(act&&!a)motion.reset();act=a},get act(){return act},
+    // Turn of the head in radians, positive to the left.
+    set gaze(a){input.gaze=a},
     get id(){return who.id},get resident(){return who},get loaded(){return model?shown.id:null},
     get motion(){return motion},get scale(){return input.scale},
     get steps(){return motion.steps},get stepLength(){return motion.stride/2}};

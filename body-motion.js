@@ -498,7 +498,7 @@ export function bodyMotion(J,style={}){
 
   // distance is the ground covered this frame in world metres.
   // m is the mover's own state and may be missing. act is a boarding pose.
-  function update(dt,{x=0,z=0,yaw=0,distance=0,scale=1,motion:m,act,slopeX=0,slopeZ=0}){
+  function update(dt,{x=0,z=0,yaw=0,distance=0,scale=1,motion:m,act,slopeX=0,slopeZ=0,gaze=0}){
     clock+=dt;
     const now=dt>0?Math.abs(distance)/dt:0,flying=!!m?.air;
     speed+=(now-speed)*near(now<speed?20:26,dt);
@@ -566,7 +566,7 @@ export function bodyMotion(J,style={}){
     tilt(1,chest*.5,0,0);tilt(3,-chest,0,0);
     if(spent>.35&&running<1){const s=(spent-.35)*.42*(1-running);tilt(2,s,0,0);tilt(5,-s*.8,0,0)}
     // ---- into the turn
-    const look=clamp(spin*.13,-.42,.42)*(1-.4*running);
+    const look=clamp(clamp(spin*.13,-.42,.42)*(1-.4*running)+gaze,-1.1,1.1);
     tilt(3,0,look*.25,0);tilt(5,0,look*.6,0);
 
     // ---- off the ground
@@ -655,6 +655,7 @@ export function bodyMotion(J,style={}){
   }
   // Hips, trunk, head, ankles and hands given directly, see boarding.js.
   // body: hip x,y,z, pitch, yaw, roll, curl, head pitch, head yaw.
+  // Everything is in body metres and in the walker's own frame.
   function actPose(o,{body:b,feet:f}){
     o[0]=b[0];o[1]=b[1];o[2]=b[2];
     euler(o,3,b[3],b[4],b[5]);euler(o,7,b[6]*.25,0,0);euler(o,11,b[6]*.35,0,0);euler(o,15,b[6]*.4,0,0);

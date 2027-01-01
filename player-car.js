@@ -2,6 +2,7 @@ import * as T from './lib/three.module.min.js';
 import {prepareRollingWheels,localWheels} from './wheels.js';
 import {turnLenses} from './indicators.js';
 import {gardenCar} from './garden-cars.js';
+import {cabinView} from './car-door.js';
 
 // The built-in low-data model has four cylindrical wheels with unpainted
 // dark tyres and silver rims. Only the wrapped car gets the missing tags.
@@ -164,6 +165,7 @@ export function makePlayerCar({S,CARS}){
     const wheels=root.userData.axles;
     if(shared.customProgramCacheKey().endsWith('-rolling-wheels'))copyPaint();
     driverLights(paint,level,reverse,tagged&&source===CARS.cars[0][0],origin);
+    cabinView(paint);
     return {geometry,paint,roll,depth:root.customDepthMaterial,axles:wheels,...dimensions(geometry.boundingBox)};
   }
   function select({k=0,color=teal,plate=18,vehicle,body}={}){
