@@ -55,7 +55,7 @@ export function paveRingEntry({buf,lin,ground}){
         pts.map(([x,,z])=>[x*.59,z*.63]),border?edge:record[0]<=855.65?tile:walk);
     }
     for(const j of [0,5]){
-      const a=j?p[j]:q[j],b=j?q[j]:p[j],low=([x,,z])=>[x,ground(x,z)-.1,z];
+      const a=j?p[j]:q[j],b=j?q[j]:p[j],low=([x,y,z])=>[x,y-entryRise(z)-.111,z];
       buf('kerb',279,record[0]).quad(a,b,low(b),low(a),[j?1:-1,0,0],
         [[0,0],[1,0],[1,.17],[0,.17]],edge);
     }
@@ -92,22 +92,33 @@ function parking({box,cyl,buf,solid,ground,lin}){
   solid(x,z,.12,.12);
 }
 
-// Broad square bases, sloping dark bands and a black cap. A single
-// strip per side replaces the five stacks of capped cylinders.
-function cones({box,ground,buf,solid,lin}){
-  const z=865.97,dark=lin('#1d3154'),white=lin('#edece2');
+// Share each square section so the diagonal bands meet on all four
+// corners. The foot and taller black cap meet the taper without boxes.
+function cones({ground,buf,solid,lin}){
+  const z=865.97,dark=lin('#1d3154'),white=lin('#edece2'),rubber=lin('#1e2226');
+  const uv=[[0,0],[1,0],[1,1],[0,1]],sides=[[0,1],[1,0],[0,-1],[-1,0]];
   for(const x of [274.72,282.21]){
-    const h=ground(x,z)+.15,B=buf('white',x,z);
-    box('plain',x,h,z,.411,.085,.411,'#252935');
-    for(const [u,v] of [[0,1],[1,0],[0,-1],[-1,0]]){
-      const p=(d,j)=>{
-        const t=j===0?0:j===7?.585:j*.083+d*.026,r=.14-.134*t;
-        return [x+(u+d*v)*r,h+.085+t,z+(v-d*u)*r];
-      };
-      for(let j=0;j<7;j++)B.quad(p(-1,j),p(1,j),p(1,j+1),p(-1,j+1),
-        [u,.134,v],[[0,0],[1,0],[1,1],[0,1]],j%2?white:dark);
+    const h=ground(x,z)+.15,B=buf('white',x,z),ends=buf('plain',x,z);
+    const section=(y,r,slope=0)=>sides.map(([u,v],j)=>{
+      const d=j%2?slope:-slope,w=r-.14*d;
+      return [x+(u-v)*w,h+y+d,z+(v+u)*w];
+    });
+    let bottom=section(0,.2055);
+    const course=(top,mesh,c,lean)=>{
+      const l=Math.hypot(1,lean);
+      for(const [j,[u,v]] of sides.entries()){
+        const k=(j+1)%4;
+        mesh.quad(bottom[j],bottom[k],top[k],top[j],[u/l,lean/l,v/l],uv,c);
+      }
+      bottom=top;
+    };
+    course(section(.075,.14),ends,rubber,.0655/.075);
+    for(let j=1;j<=7;j++){
+      const t=j*.073;
+      course(section(.075+t,.14-.14*t,j===7?0:.026),B,j%2?dark:white,.14);
     }
-    box('plain',x,h+.661,z,.126,.049,.126,'#1e2226');
+    course(section(.71,.052),ends,rubber,(.14-.14*.511-.052)/.124);
+    ends.quad(...bottom,[0,1,0],uv,rubber);
     solid(x,z,.397,.397);
   }
 }

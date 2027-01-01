@@ -58,7 +58,11 @@ test('the apron has two distinct lids, diagonal cone bands and a clear walk behi
 
 test('the western marker is narrower with a high numeral and the car nose clears the plate',()=>{
   const panels={},obstacles=[],plates=[];
-  ringFurniture({ground:W.ground,lin:W.lin,buf:(m,x,z)=>panels[m==='plain'&&(z===861.57||z===862.37)?'bins':m]??=new W.Buf(),
+  ringFurniture({ground:W.ground,lin:W.lin,buf:(m,x,z)=>{
+    if(m==='plain'&&(z===861.57||z===862.37))m='bins';
+    if(m==='plain'&&z===865.97)m='rubber';
+    return panels[m]??=new W.Buf();
+  },
     box:(...a)=>plates.push(a),solid:(...a)=>obstacles.push(a),cyl(){}});
   const [west,east]=plates.filter(a=>a[5]===.42);
   assert.ok(west[4]<east[4]);
@@ -106,7 +110,9 @@ test('the fire passage joins both roads inside the estate with the centre pair o
 
 test('both rows point toward the ring road with no collapsed triangles or bare gaps',()=>{
   const lane=new W.Buf(),other=new W.Buf();
-  paveRingEntry({ground:W.ground,lin:W.lin,buf:m=>m==='lane'?lane:other});
+  let samples=0;
+  paveRingEntry({ground:(x,z)=>{samples++;return W.ground(x,z)},lin:W.lin,buf:m=>m==='lane'?lane:other});
+  assert.ok(samples<=177);
   const {P,I,C,ni,nv}=lane;
   assert.equal(ni/3,48);
   assert.ok(nv<=80);
@@ -129,4 +135,29 @@ test('both rows point toward the ring road with no collapsed triangles or bare g
   }
   assert.deepEqual(rows,[8,8]);
   assert.ok(Math.abs(area-3.68*1.31)<.001);
+});
+
+test('each band closes around four corners and the cone cap sits on the final band',()=>{
+  const cones={};
+  ringFurniture({ground:W.ground,lin:W.lin,box(){},cyl(){},solid(){},buf:(m,x,z)=>{
+    if(z!==865.97)return new W.Buf();
+    cones[x]??={};
+    return cones[x][m]??=new W.Buf();
+  }});
+  for(const x of [274.72,282.21]){
+    const {white:b,plain:p}=cones[x];
+    assert.equal((b.ni+p.ni)/3,74);
+    const point=(mesh,i)=>mesh.P.slice(i*3,i*3+3);
+    for(let i=0;i<7;i++)for(let j=0;j<4;j++){
+      const a=i*16+j*4,next=i*16+(j+1)%4*4;
+      assert.deepEqual(point(b,a+1),point(b,next));
+      assert.deepEqual(point(b,a+2),point(b,next+3));
+      if(!i)assert.deepEqual(point(b,a),point(p,j*4+3));
+      if(i<6)assert.deepEqual(point(b,a+3),point(b,a+16));
+      else assert.deepEqual(point(b,a+3),point(p,16+j*4));
+    }
+    const top=point(p,32);
+    assert.ok(Math.abs(top[1]-point(p,16)[1]-.124)<.0001);
+    assert.ok(Math.abs(top[1]-W.ground(x,865.97)-.86)<.0001);
+  }
 });
