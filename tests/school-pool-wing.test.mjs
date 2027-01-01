@@ -7,7 +7,7 @@ import {academyLift} from '../academy-site.js';
 
 W.setData(data);
 const p=W.pts(W.D.buildings[5778][4]),lo=Math.max(...p.map(q=>W.ground(...q)))+.25;
-const top=lo+11.8,wing={academy:5778,p,lo,top,floors:3};
+const top=lo+8.2,wing={academy:5778,p,lo,top,floors:2};
 const close=(a,b)=>Math.abs(a-b)<1e-6;
 
 for(const compact of [true,false])test('the pool cover follows the wing and clears the stand return, compact='+compact,()=>{

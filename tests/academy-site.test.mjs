@@ -384,9 +384,12 @@ test('the small wing south of the stand has a recessed entry, stair lights and a
   assert.ok(supports.every(([,,y])=>y<=roof&&y>roof-.1));
   const panels=f.planes.filter(([m,a,b])=>m==='foyer'&&a[0]>390.8&&a[0]<391.5&&
     a[2]>=-214&&b[2]<=-193&&a[1]>t.lo);
-  assert.equal(panels.length,15);
+  // 福荫路, 2 May 2017: no windows on this side, only louvred plant openings.
+  assert.equal(panels.length,0);
+  const louvres=f.boxes.filter(([m,x,y,z,w,h])=>m==='metal'&&Math.abs(x-391.045)<.001&&h>.6&&h<1.2);
+  assert.equal(louvres.length,8);
   const lights=f.planes.filter(([m,a])=>m==='foyer'&&a[0]>382.5&&a[0]<383&&a[2]>-199&&a[2]<-195);
-  assert.equal(lights.length,5);
+  assert.equal(lights.length,3); // two storeys in the same views
   const piers=f.solids.filter(([x,z])=>Math.abs(x-381.68)<.01&&z> -214&&z< -193);
   for(const x of [381.125,381.7,382.66]){
     const z=-208.03;
@@ -410,7 +413,7 @@ test('hall, pool wing and both classroom elevations vary reflections while other
   assert.deepEqual(door[0][5],[-1,0,0]);
   assert.ok(close(door[0][2][2]-door[0][1][2],.696));
   const wing=panes.filter(([m,a])=>m==='foyer'&&a[0]>380&&a[0]<400);
-  assert.equal(wing.length,38);
+  assert.equal(wing.length,15);
   const pool=panes.filter(([m,a,,,d,n])=>m==='foyer'&&n[0]===1&&a[0]>335.4&&a[0]<335.6&&
     a[2]>-272&&a[2]<-196&&d[1]>a[1]);
   assert.equal(pool.length,8*6);
@@ -436,16 +439,7 @@ test('hall, pool wing and both classroom elevations vary reflections while other
       assert.deepEqual(col,[.78,.94,1]);
     }
   }
-  const east=wing.filter(([,a])=>a[0]>391);
-  for(let i=0;i<3;i++){
-    const row=east.filter(([,a])=>close(a[1],top(5778).lo+1.04+i*3.6));
-    assert.equal(row.length,5);
-    assert.ok(new Set(row.map(q=>q[7].join())).size>=3);
-    for(let j=1;j<row.length;j++){
-      const [a,b]=[row[j-1][6],row[j][6]];
-      assert.ok(a[0][0]<b[0][0]&&a[0][1]===b[0][1]);
-    }
-  }
+  assert.equal(wing.filter(([,a])=>a[0]>391).length,0);
 });
 
 test('riding from the pool deck to the wing follows the nosing and landing smoothly',()=>{
