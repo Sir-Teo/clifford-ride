@@ -1,7 +1,7 @@
 // Scalloped lower bowl, smaller upper bowl, brown stepped plinth and shallow circular basin.
 // Keep the crossing open on the west and south. See lake-sail-fountain.md.
 const x=388.65,z=837.2;
-export function sailFountain({ground,buf,box,solid,mats}){
+export function sailFountain({ground,buf,solid,mats}){
   const y=ground(x,z),B=buf(mats.lakeStone?'lakeStone':'plain',x,z);
   const stone=[.62,.469,.237],lip=[.88,.78,.546],shade=[.391,.253,.12];
   // Share vertices around each course, keeping sharp profile breaks.
@@ -36,9 +36,21 @@ export function sailFountain({ground,buf,box,solid,mats}){
   const terra=[.22,.106,.066],rim=[.433,.338,.256];
   turn(28,[[2.54,-.16],[2.54,.28,terra],[2.6,.31,rim],[2.6,.373,terra],
     [2.4,.373,rim],[2.4,.236,terra],[.88,.236,[.058,.129,.117]]]);
-  for(const [h,w,t,c] of [[.15,2.23,.415,'#885039'],[.565,2.31,.066,'#bb8c68'],
-    [.631,2.05,.229,'#704132'],[.86,2.12,.045,'#c8a17d']])
-    box('plain',x,y+h,z,w,t,w,c);
+  // The pale edges catch the light on both steps. Run the outward bevel
+  // into each horizontal ledge without stacking coplanar box contacts.
+  const steps=[[1.115,.15],[1.115,.565,terra],[1.155,.631,[.49,.274,.14]],
+    [1.025,.631,rim],[1.025,.86,[.169,.068,.042]],[1.06,.905,[.58,.356,.214]]];
+  const uv=[[0,0],[0,1],[1,1],[1,0]];
+  for(const [u,v] of [[1,0],[0,1],[-1,0],[0,-1]]){
+    const p=(r,h,s)=>[x+r*(u-s*v),y+h,z+r*(v+s*u)];
+    for(let j=1;j<steps.length;j++){
+      const [r,h]=steps[j-1],[R,H,col]=steps[j],d=Math.hypot(H-h,r-R);
+      B.quad(p(r,h,-1),p(R,H,-1),p(R,H,1),p(r,h,1),
+        [u*(H-h)/d,(r-R)/d,v*(H-h)/d],uv,col);
+    }
+  }
+  const [w,h]=steps.at(-1);
+  B.quad([x-w,y+h,z-w],[x-w,y+h,z+w],[x+w,y+h,z+w],[x+w,y+h,z-w],[0,1,0],uv,rim);
   // Wide foot, raised belt and narrow neck below the lobed lower bowl.
   turn(12,[[.4,.895],[.4,.97,stone],[.348,1.012,lip],[.302,1.136,stone],
     [.352,1.15,shade],[.352,1.188,lip],[.26,1.23,stone],[.222,1.371,shade],

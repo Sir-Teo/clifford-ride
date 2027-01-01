@@ -8,19 +8,18 @@ import {sailFountain} from '../lake-sail-fountain.js';
 W.setData(data);W.prepRoads();
 const x=388.65,z=837.2,y=W.ground(x,z);
 function draw(compact){
-  const mesh=new W.Buf(),boxes=[],solids=[];
+  const mesh=new W.Buf(),solids=[];
   sailFountain({compact,ground:W.ground,mats:{lakeStone:{}},
     buf:key=>{assert.equal(key,'lakeStone');return mesh},
-    box:(...b)=>boxes.push(b),solid:(...w)=>solids.push(w)});
-  return {mesh,boxes,solids};
+    solid:(...w)=>solids.push(w)});
+  return {mesh,solids};
 }
 
 test('the two bowls sit on a stepped plinth above a level, embedded basin',()=>{
-  const {mesh,boxes,solids}=draw(true),full=draw(false);
+  const {mesh,solids}=draw(true),full=draw(false);
   assert.deepEqual(solids,full.solids);
   assert.deepEqual(mesh.P,full.mesh.P);
-  assert.equal(boxes.length,4);
-  assert.ok(mesh.ni/3+12*boxes.length<1700);
+  assert.ok(mesh.ni/3<1612);
   let height=0,bottom=0,lower=0,upper=0;
   for(let i=0;i<mesh.nv;i++){
     const [u,h,v]=mesh.P.subarray(i*3,i*3+3);
@@ -70,8 +69,8 @@ test('trunks clear the basin and the solid edge leaves both paths open',()=>{
 });
 
 test('the lower rim has eight scallops, the upper lip is level and the mouldings share smooth ring normals',()=>{
-  const {mesh:{P,N,nv,ni},boxes}=draw(false);
-  assert.ok(nv<1600&&ni/3<1570);
+  const {mesh:{P,N,nv,ni}}=draw(false);
+  assert.ok(nv<1662&&ni/3<1612);
   const crests=new Set(),upper=new Set();
   for(let i=0;i<nv;i++){
     const u=P[3*i]-x,h=P[3*i+1]-y,v=P[3*i+2]-z,r=Math.hypot(u,v);
@@ -87,6 +86,34 @@ test('the lower rim has eight scallops, the upper lip is level and the mouldings
   }
   assert.equal(crests.size,8);
   assert.equal(upper.size,16);
-  for(let i=1;i<boxes.length;i++)
-    assert.ok(Math.abs(boxes[i-1][2]+boxes[i-1][5]-boxes[i][2])<1e-6);
+});
+
+test('the square plinth has two bevels, a closed top and no hidden box faces',()=>{
+  const {mesh:{P,N,I,ni}}=draw(false);
+  const edges=new Map(),levels=new Set();
+  let count=0;
+  for(let i=0;i<ni;i+=3){
+    const ids=[I[i],I[i+1],I[i+2]];
+    const pts=ids.map(j=>[P[3*j]-x,P[3*j+1]-y,P[3*j+2]-z]);
+    if(!pts.every(([a,,b])=>Math.max(Math.abs(a),Math.abs(b))>1&&Math.hypot(a,b)<1.7))continue;
+    count++;
+    const [a,b,c]=pts;
+    const [u,v,w]=b.map((q,j)=>q-a[j]),[U,V,Z]=c.map((q,j)=>q-a[j]);
+    const [nx,ny,nz]=N.subarray(4*ids[0],4*ids[0]+3);
+    assert.ok((v*Z-w*V)*nx+(w*U-u*Z)*ny+(u*V-v*U)*nz>0);
+    for(const [j,p] of pts.entries()){
+      const [X,h,Z]=p;
+      levels.add([Math.round(Math.max(Math.abs(X),Math.abs(Z))*1000),Math.round(h*1000)].join());
+      const key=[p.join(),pts[(j+1)%3].join()].sort().join('|');
+      edges.set(key,(edges.get(key)||0)+1);
+    }
+  }
+  assert.equal(count,42);
+  assert.deepEqual(levels,new Set(['1115,150','1115,565','1155,631','1025,631','1025,860','1060,905']));
+  // Only the four submerged edges are open.
+  assert.equal([...edges.values()].filter(n=>n===1).length,4);
+  for(const [key,n] of edges){
+    if(n===1)assert.ok(key.split('|').every(p=>Math.abs(+p.split(',')[1]-.15)<.001));
+    else assert.equal(n,2);
+  }
 });
