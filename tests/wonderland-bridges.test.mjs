@@ -27,9 +27,7 @@ test('bridge decks end on mapped faces with clearance over the road',()=>{
   assert.deepEqual(bridgePlans([],ground),[]);
   const [east,south]=bridges;
   assert.ok(Math.abs(east.y-37.2875)<.001);
-  // The deck follows 鸿福路, which now falls towards 福荫路. Its walkway
-  // meets the mall at the floor inside, 30.08 m.
-  assert.ok(Math.abs(south.y-29.6892)<.001);
+  assert.ok(Math.abs(south.y-31.7792)<.001);
   assert.equal(east.point(0,0)[1],-832);
   assert.equal(south.point(0,0)[0],353);
   assert.ok(inside(tops[923].p,...east.point(east.length+.01,0)));

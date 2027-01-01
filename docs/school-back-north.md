@@ -15,7 +15,7 @@ The two halves of this street changed at different times, so each follows its ow
 
 Baidu records a camera height with every panorama. On 福荫路 it falls from 26.2 m beside the teaching block to 23.5 m at the north end. On 学院路 it is 25.6 m at the same latitude. The elevation tiles had read the trees and terrace roofs as a ridge, which put the street level with the playing deck and hid its open side.
 
-[The grade](../fuyin-grade.js) lowers the road by up to 4.5 m, then blends back before the clubhouse on the east, 学院路 on the west and 祈福缤纷世界 on the north. The deck, courts and teaching block keep their heights. The climb between the south courts and the deck is steeper in the game than on the real street, at about 7%, because the school plinth keeps its existing level.
+[The grade](../fuyin-grade.js) lowers the road by up to 4.5 m, then blends back before the clubhouse on the east and the front of 祈福缤纷世界 on the north. 鸿福路 stays level as far as the footbridge, as it does in the 2022 drive. The roof and map exports in `data/` were rebuilt with `node tools/compact-map.mjs`. The deck, courts and teaching block keep their heights. The climb between the south courts and the deck is steeper in the game than on the real street, at about 7%, because the school plinth keeps its existing level.
 
 ## What is filmed and what is fitted
 
