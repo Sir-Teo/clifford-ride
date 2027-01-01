@@ -25,7 +25,7 @@ export function lane(z){
   if(z<northEnd||z>-56.8)return;
   if(z<-271)return [mix(397.2,393,(z+282)/9),mix(400.2,398.6,(z+282)/9)];
   if(z<-166)return [z>-184.6?394.1:393,398.6];
-  if(z<=-136)return [z<-163?392:z>-141?390.3:389.6,399.6];
+  if(z<=-136)return [z>-144?385:386.4,399.6];
   if(z<-72)return [z<-106?394.1:393,397.8];
   return [388.3,400.4];
 }
@@ -36,7 +36,7 @@ export const inNursery=z=>z>nursery.n&&z<nursery.s;
 export function backLift(x,z){
   if(x<383||x>410||z<northEnd||z>southEnd)return 0;
   const u=x-skew(z);
-  if(u>=kerbX&&u<=paveX)return z>terrace.n&&z<terrace.s?bayLift:bayLift;
+  if(u>=kerbX&&u<=paveX)return bayLift;
   if(u>=kerbX)return 0;
   if(z>terrace.n&&z<terrace.s&&u>=terrace.back){
     // Three low steps along the east side and a level deck.

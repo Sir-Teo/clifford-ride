@@ -72,7 +72,7 @@ test('the drum overhangs its set-back base and stays inside the lane',()=>{
   const ring=tops[1].p;
   for(const [x,z] of drum){
     assert.ok(!W.inside(ring,x,z),'base is set back at '+z);
-    const l=lane(z);assert.ok(!l||x<l[0]+3);
+    const l=lane(z);assert.ok(!l||x<l[0]+4);
   }
   assert.ok(theatreEdge.every(([x])=>x<=387.6));
 });
@@ -83,7 +83,8 @@ test('planting leaves both gates open and cars stay in the angled bays',()=>{
   assert.ok(cars.length>20&&cars.length<46,String(cars.length));
   for(const t of trees){
     assert.ok(!inGate(t.z)&&t.x<fenceX+skew(t.z));
-    const l=lane(t.z);if(l)assert.ok(t.x>l[1]+.3,t.x+','+t.z);
+    const l=lane(t.z);if(l)assert.ok(t.x>l[1]+.3||t.x<l[0]-2, // one court tree stands west of the lane
+      t.x+','+t.z);
   }
   for(const c of cars){
     const u=c.x-skew(c.z);

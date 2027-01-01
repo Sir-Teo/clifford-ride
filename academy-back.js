@@ -7,8 +7,8 @@ import {studyWindows} from './school-windows.js';
 import {skew,northEnd,southEnd,fenceX,kerbX,paveX,bayLift,gate,nursery,terrace,drum,dock,
   annex,pumps,lane,path,inGate,inNursery,backLift} from './academy-back-plan.js';
 
-const ivory='#e9e6dd',cap='#c9c5b8',iron='#1f2422',blue='#c3d6e6',white='#eeece6';
-const green=[.62,.95,.55],low=[.5,.74,.42],up=[0,1,0];
+const ivory='#e9e6dd',cap='#c9c5b8',iron='#1f2422',blue='#afcbe6',white='#eeece6';
+const green=[.47,.69,.38],low=[.4,.58,.32],up=[0,1,0];
 const uv=[[0,0],[1,0],[1,1],[0,1]];
 
 // An upright panel. Seen from outside it runs left to right from a to b.
@@ -73,7 +73,7 @@ export function beltRow(W,a,b,seed=0){
   for(let i=0;i<n;i++){
     const z=a+i*s,Z=z+s,x=X(z),x2=X(Z),m=(z+Z)/2,y=ground(x,z),y2=ground(x2,Z);
     const q=buf('rail',x,m);
-    q.quad([x,y+.45,z],[x2,y2+.45,Z],[x2,y2+1.98,Z],[x,y+1.98,z],[1,0,0],
+    q.quad([x2,y2+.45,Z],[x,y+.45,z],[x,y+1.98,z],[x2,y2+1.98,Z],[1,0,0],
       [[0,0],[s*.85,0],[s*.85,1],[0,1]],lin(iron));
     const ym=(y+y2)/2,tilt=Math.atan2(y-y2,s);
     box('plain',X(m),ym-.3,m,.24,.77,s-.3,'#d5d1c5',0,tilt);
@@ -152,7 +152,7 @@ function gatehouse(W){
     const v=Z[1]+.35+i*.62,d=.16+.09*Math.sin(i*5);
     roof.quad([X[3]+.004,t-.02-d,v+.05],[X[3]+.004,t-.02-d,v],[X[3]+.004,t-.01,v],[X[3]+.004,t-.01,v+.06],[1,0,0],uv,lin('#bdb9ad'));
   }
-  fits?.push([3,w+1.1,t+.03,cz+.7,Math.PI/2,1,1,[.84,.84,.8]]);
+  fits?.push([3,e-.55,t+.03,cz+.55,Math.PI/2,1,1,[.84,.84,.8]]);
   W.canopyLamps?.push({x:e+.35,z:cz,h:b-.03-ground(e+.35,cz)});
   // Wicket, left open for the walk, under a small lean-to sheet.
   const px=e+.05,pz=gate.pier;
@@ -166,13 +166,12 @@ function gatehouse(W){
   };
   leaf(e-.1,n-.1,e-1.42,n-.35);
   box('metal',e-.1,y+2.5,(n+pz)/2,1.9,.045,2.3,'#4b7464',0,0,-.07);
-  box('metal',px+.27,ground(px,pz)+1.84,pz,.02,.34,.36,'#e6eaea');
-  W.put('metal',new CircleGeometry(.185,24).rotateY(Math.PI/2),W.at(px+.284,ground(px,pz)+2.01-.02,pz),'#1f5a9c');
-  W.put('metal',new CircleGeometry(.155,24).rotateY(Math.PI/2),W.at(px+.287,ground(px,pz)+2.01-.02,pz),'#f2f4f2');
-  W.sign('3',px+.29,ground(px,pz)+1.99,pz,Math.PI/2,.2,.25,{fg:['#1f5a9c'],fill:.99,weight:900,glow:.03,pixelsPerMetre:200});
+  W.put('metal',new CircleGeometry(.225,24).rotateY(Math.PI/2),W.at(px+.284,ground(px,pz)+1.79,pz),'#1f5a9c');
+  W.put('metal',new CircleGeometry(.19,24).rotateY(Math.PI/2),W.at(px+.289,ground(px,pz)+1.79,pz),'#f2f4f2');
+  W.sign('3',px+.297,ground(px,pz)+1.79,pz,Math.PI/2,.24,.3,{fg:['#1f5a9c'],fill:.99,weight:900,glow:.03,pixelsPerMetre:200});
   // Paper notices, without invented wording.
   const sheet=(v,h,c)=>box('plain',px+.256,ground(px,pz)+v,pz,.012,h,.3,c);
-  sheet(1.3,.42,'#e7c9c6');sheet(.86,.36,'#cfe0cc');
+  sheet(1.09,.4,'#e7c9c6');sheet(.66,.36,'#cfe0cc');
   concertina(W,px,pz-.42,gate.n+.1);
   boards(W,e,s);
 }
@@ -187,18 +186,28 @@ function concertina(W,x,a,b){
   box('metal',x+.26,h(a-.2)+.12,a-.2,.02,.22,.16,'#8d2b2a');
   for(let i=0;i<=n;i++){
     const z=a-.55-i*s,y=h(z);
-    for(const d of [-.17,.17])box('metal',x+d,y+.07,z,.034,1.5,.034,steel);
-    box('metal',x,y+1.55,z,.42,.06,.06,steel);
+    for(const d of [-.17,.17])box('metal',x+d,y+.07,z,.05,1.62,.05,steel);
+    box('metal',x,y+1.66,z,.44,.09,.085,steel);
     box('metal',x,y+.05,z,.5,.045,.05,dark);
     if(i===n)break;
-    const l=Math.hypot(s,.94),t=Math.atan2(.94,s);
+    const l=Math.hypot(s,1.1),t=Math.atan2(1.1,s);
     for(const k of [-1,1])
-      box('metal',x+.17*k,y+.9-.014,z-s/2,.022,.028,l,steel,0,k*t);
+      box('metal',x+.17*k,y+.98-.018,z-s/2,.03,.036,l,steel,0,k*t);
     box('metal',x+.19,y+.28,z-s/2,.02,.03,Math.hypot(s,.3),steel,0,(i%2?1:-1)*Math.atan2(.3,s));
   }
   // The rail it runs on, and small ramp plates along the gutter.
   for(const d of [-.2,.2])box('metal',x+d,h((a+b)/2)-.008,(a+b)/2,.045,.02,a-b,dark,0,Math.atan2(h(b)-h(a),a-b));
   solid(x,(a+b)/2,.5,a-b);
+}
+// Loose concrete covers over the gutter in front of each vehicle gate.
+function plates(W,n,s,u){
+  const k=Math.round((s-n)/.82),l=(s-n)/k;
+  for(let i=0;i<k;i++){
+    const z=n+i*l,x=u+skew(z)+.05*Math.sin(i*4),y=(a,b)=>W.ground(a,b)+backLift(a,b)+.016;
+    const p=[[x-.5,z+.03],[x-.5,z+l-.03],[x+.5,z+l-.03],[x+.5,z+.03]];
+    W.buf('plain',x,z).quad(...p.map(([a,b])=>[a,y(a,b),b]),up,uv,W.lin(['#aaa79d','#9b988f','#b3b0a6'][i%3]));
+    for(const v of [z,z+l-.03])floor(W,'plain',x-.5,x+.5,v,v+.03,(a,b)=>backLift(a,b)+.013,'#4d4b45');
+  }
 }
 function boards(W,e,s){
   const {box,ground,solid}=W,board=(x,z,ry,w,h,c)=>{
@@ -230,7 +239,7 @@ function boards(W,e,s){
   }
 }
 function hatching(W){
-  const {ground,buf,lin}=W,n=gate.n-.2,s=-147.6,a=kerbX+.3,b=411.1,c=lin('#d8a531');
+  const {ground,buf,lin}=W,n=gate.n-.2,s=-147.6,a=kerbX+.3,b=411.1,c=lin('#b8923c');
   const q=(u,v)=>{const x=u+skew(v);return [x,ground(x,v)+bayLift+.009,v]};
   const stroke=(u,v,U,V,w=.13)=>{
     const l=Math.hypot(U-u,V-v),x=(V-v)/l*w/2,z=-(U-u)/l*w/2;
@@ -306,7 +315,7 @@ export function theatreBack(W,t){
   // Shadowed underside and the three round dock columns' beam line.
   const under=lin('#b9b9b2');
   const inner=[[385.25,-141.6],[387,-146.4],[387.45,-150.35],[383.2,-150.35],[383.2,-158.7],[387.55,-158.7],[387,-164.8],[385.9,-170.3],[385,-172]];
-  const fan=(a,b,c,d)=>R.quad(...[a,b,c,d].map(([x,z])=>[x,soffit,z]),[0,-1,0],uv,under);
+  const fan=(a,b,c,d)=>R.quad(...[a,d,c,b].map(([x,z])=>[x,soffit,z]),[0,-1,0],uv,under);
   fan(drum[0],drum[1],inner[2],inner[0]);
   fan(drum[1],drum[2],inner[5],inner[2]);
   fan(inner[2],inner[5],inner[4],inner[3]);
@@ -314,8 +323,8 @@ export function theatreBack(W,t){
   fan(drum[3],drum[4],inner[7],inner[6]);
   box('plain',387.6,soffit-.42,(dock.n+dock.s)/2,.34,.42,dock.s-dock.n,'#e1dfd8');
   kitchenDock(W,lo,soffit);
-  annexBlock(W,lo);
-  southStair(W,S,lo);
+  annexBlock(W,lo);annexCourt(W);
+  steelStair(W,S,lo+4.02);
 }
 function kitchenDock(W,lo,soffit){
   const {box,ground,solid,fits,buf,lin}=W,{n,s,back,h}=dock,y=ground(390,-154)+.05,z=(n+s)/2,L=s-n,e=388.35;
@@ -374,12 +383,26 @@ function annexBlock(W,lo){
   box('metal',e+.05,y+2.37,s-2.4,.08,.09,1.7,'#6f7674');
   W.canopyLamps?.push({x:e+.6,z:s-2.4,h:3.38});
 }
+// Small service court between the store and the pool plant: a lean-to, a
+// pair of doors and stacked bins. Only its roofs show in the overheads.
+function annexCourt(W){
+  const {box,ground,solid}=W,{w,e,n}=annex,y=ground(390,n-1)+.05;
+  floor(W,'lane',386,394.2,-190.8,n+.02,.05,'#b3b0a8');
+  box('metal',(w+e)/2-.4,y+2.75,n-1.2,5.6,.07,2.6,'#8ba0a8',0,-.1);
+  for(const x of [387.3,392.3])box('metal',x,y,n-2.35,.07,2.66,.07,'#6c7473');
+  for(const x of [388.2,391.1]){box('metal',x,y,n-.03,1.05,2.15,.06,'#8796a0');box('metal',x,y+2.15,n-.05,1.2,.08,.09,'#5f6868')}
+  for(const [x,c] of [[389.4,'#2f6845'],[390.05,'#2f6845'],[392.9,'#3b3f40']]){
+    box('plain',x,y+.06,n-.42,.55,.86,.55,c);box('plain',x,y+.92,n-.42,.6,.07,.6,c);solid(x,n-.42,.6,.6);
+  }
+  for(const x of [387.3,392.3])solid(x,n-2.35,.1,.1);
+  W.canopyLamps?.push({x:389.7,z:n-.8,h:2.66});
+}
 // The escape stair drops north along the flank, with a pale green guard.
-function southStair(W,S,lo){
+function steelStair(W,S,top){
   const {ground,box,walls}=W,n=24,tread=.27;
   const L=Math.hypot(S[1][0]-S[0][0],S[1][1]-S[0][1]),dx=(S[1][0]-S[0][0])/L,dz=(S[1][1]-S[0][1])/L;
   const at=(u,d)=>[S[0][0]+dx*u-dz*d,S[0][1]+dz*u+dx*d],yaw=-Math.atan2(dz,dx);
-  const top=lo+4.02,foot=ground(...at(11,1)),rise=(top-foot)/n,rail='#b8d3cb';
+  const foot=ground(...at(9.8,1)),rise=(top-foot)/n,rail='#b8d3cb';
   const slab=(u,d,y,l,h,w,c,m='plain')=>{const [x,z]=at(u,d);box(m,x,y,z,l,h,w,c,yaw)};
   slab(2.35,.74,top-.16,2.3,.16,1.3,'#d5d3ca');
   slab(1.7,.12,top,1.05,2.1,.07,'#5b6d72','metal');
@@ -451,7 +474,7 @@ function nurseryGate(W){
   const {ground,buf,lin,box,walls}=W,{n,s}=nursery,x=nursery.x+skew(-64),m=(n+s)/2;
   for(const [a,b] of [[n,m-.03],[m+.03,s]]){
     const y=ground(x,a)+backLift(x,a+.1)+.07,c=(a+b)/2,l=b-a;
-    buf('rail',x,c).quad([x,y,a],[x,y,b],[x,y+2.02,b],[x,y+2.02,a],[1,0,0],[[0,0],[l*.9,0],[l*.9,1],[0,1]],lin('#1d2b28'));
+    buf('rail',x,c).quad([x,y,b],[x,y,a],[x,y+2.02,a],[x,y+2.02,b],[1,0,0],[[0,0],[l*.9,0],[l*.9,1],[0,1]],lin('#1d2b28'));
     for(const h of [0,.95,1.98])box('metal',x,y+h,c,.055,.06,l,'#1d2b28');
     for(const z of [a+.03,b-.03])box('metal',x,y-.03,z,.075,2.08,.075,'#1d2b28');
   }
@@ -475,6 +498,14 @@ function nurseryWall(W,t){
     const n=Math.max(1,Math.round((a-b)/7.45)),s=(a-b)/n;
     for(let i=0;i<n;i++){
       const q=a-i*s,g=q-s*.3,w=3.55,p=q-s*.79;
+      if(x<390&&i===n-1){
+        // End bay: one low strip window behind a steel stair, no teal.
+        window(q-s*.5,4.5,lo+.95,1.5,5,1);window(g,2.5,lo+6.05,1.6,3,2);window(g,2.5,lo+9.05,1.55,3,2);
+        box('plain',x+.07,lo+5.55,(q-s+q)/2,.14,.2,s,'#f1efe9');
+        box('plain',x+.07,lo-.5,q-s*.06,.14,top-lo+.35,.42,'#f1efe9');
+        steelStair(W,[[x,q+.7],[x,q-12]],lo+3.72);
+        continue;
+      }
       window(g,w,lo+.55,3.45,5,4);
       // The teal field carries a slight shade under its projecting sill.
       plain.quad([x+.07,lo+4.14,g+w/2],[x+.07,lo+4.14,g-w/2],[x+.07,lo+5.72,g-w/2],[x+.07,lo+5.72,g+w/2],
@@ -533,30 +564,56 @@ function oldTerrace(W){
   W.canopyLamps?.push({x:X+.25,z:22.1,h:bayLift+h+2.2});
 }
 
+// A parked car under a silver sheet. Several stood here in 2017.
+function shroud(W,x,z){
+  const yaw=-Math.PI*.243,f=[Math.sin(yaw),Math.cos(yaw)],y=W.ground(x,z)+bayLift,c=W.lin('#a3a8ab');
+  const B=W.buf('metal',x,z),S=[[-2.3,.62,.72],[-2.05,1,.84],[-1.15,1.38,.8],[.35,1.43,.8],[1.25,1.02,.86],[2.1,.86,.84],[2.32,.5,.72]];
+  const at=(u,v,h)=>[x+f[0]*u+f[1]*v,y+h,z+f[1]*u-f[0]*v];
+  const side=(s,n)=>[f[1]*s*n,.25,-f[0]*s*n];
+  for(let i=0;i+1<S.length;i++){
+    const [u,h,w]=S[i],[U,H,Q]=S[i+1],e=Math.hypot(U-u,H-h),k=-(H-h)/e;
+    B.quad(at(u,-w*.8,h),at(U,-Q*.8,H),at(U,Q*.8,H),at(u,w*.8,h),[f[0]*k,(U-u)/e,f[1]*k],uv,c);
+    for(const s of [-1,1]){
+      const p=[at(u,s*w*1.06,.14),at(U,s*Q*1.06,.14),at(U,s*Q*.8,H),at(u,s*w*.8,h)];
+      B.quad(...s<0?p:[p[1],p[0],p[3],p[2]],side(s,1),uv,c,undefined,[.7,.7,1,1]);
+    }
+  }
+  for(const s of [-1,1]){
+    const [u,h,w]=S[s<0?0:S.length-1],p=[at(u,-w*1.06,.14),at(u,w*1.06,.14),at(u,w*.8,h),at(u,-w*.8,h)];
+    B.quad(...s>0?p:[p[1],p[0],p[3],p[2]],[f[0]*s,0,f[1]*s],uv,c,undefined,[.7,.7,1,1]);
+  }
+  W.solid(x,z,1.75,4.6,yaw);
+}
+
 export function schoolBack(W){
   const t=W.tops.find(t=>t.academy===5777),items=[];
   if(!W.D?.academy||!t)return items;
   bays(W);hatching(W);paving(W);
   runs().forEach(([a,b],i)=>beltRow(W,a,b,i*17));
-  gatehouse(W);theatreBack(W,t);pumpRoom(W);roadSigns(W);
+  gatehouse(W);theatreBack(W,t);pumpRoom(W);roadSigns(W);plates(W,gate.n+.3,-150,403.9);plates(W,nursery.n+.6,nursery.s-.6,403.6);
   const nurseryBlock=W.tops.find(t=>t.academy===767);
   if(nurseryBlock)nurseryWall(W,nurseryBlock);
   nurseryGate(W);oldTerrace(W);
   cctv(W,404.1+skew(-106),-106);cctv(W,404.15,3.1,5.6);cctv(W,404+skew(-236),-236);
   // The belt. Crowns meet over the fence and hide most of the lane.
   const clear=z=>z>gate.n-2.2&&z<gate.booth[1]+1.6||z>nursery.n-2.4&&z<nursery.s+2.4||z>terrace.n-1&&z<terrace.s+.6;
-  for(let z=northEnd+2.2,i=0;z<southEnd-3;z+=4.9,i++){
+  for(let z=northEnd+2.2,i=0;z<southEnd-3;z+=4.35,i++){
     const v=z+.8*Math.sin(i*2.3);
     if(clear(v))continue;
-    const s=1.0+.13*Math.sin(i*1.71);
-    items.push({x:fenceX+skew(v)-1.15-.35*Math.sin(i*3.1),z:v,k:0,crown:i%3?0:1,s,
-      stretch:(1.17+.1*Math.cos(i*2.9))/s,azimuth:i*2.4,c:[.8+.08*Math.sin(i),.95+.05*Math.cos(i*1.3),.72],lift:.12});
+    const s=1.04+.13*Math.sin(i*1.71);
+    const edge=(lane(v)?.[1]??0)+.45;
+    items.push({x:Math.max(edge,fenceX+skew(v)-1.15-.35*Math.sin(i*3.1)),z:v,k:0,crown:i%3?0:1,s,
+      stretch:(1.32+.13*Math.cos(i*2.9))/s,azimuth:i*2.4,c:[.6+.07*Math.sin(i),.74+.06*Math.cos(i*1.3),.5],lift:.12});
   }
+  items.push({x:390.1,z:-74.6,k:0,crown:1,s:.82,stretch:1.05,azimuth:1.2,c:[.55,.66,.5],lift:.1});
   // Angled parking: most noses face the hedge, a few point out.
   const light=[.83,.82,.79],cars=[ink,light,light,silver,ink,[.022,.051,.135],[.39,.04,.045],light,[.16,.1,.08],silver];
   let n=0;
   for(let z=northEnd+5.4,i=0;z<southEnd-4;z+=3.45,i++){
-    if(!openBay(z+.5)||!openBay(z-4.4)||!openBay(z-6)||(i*7+(i>>2)*3)%5>1)continue;
+    if(!openBay(z+.5)||!openBay(z-4.4)||!openBay(z-6)||(i*7+(i>>2)*3)%5>1){
+      if((i===18||i===47)&&openBay(z+.5)&&openBay(z-4.4)&&openBay(z-6))shroud(W,kerbX+2.4+skew(z-3.77),z-3.77);
+      continue;
+    }
     const c=z-2.05-1.72,x=kerbX+2.4+skew(c),out=(i*5)%7<2;
     items.push({x,z:c,k:4,s:out?Math.PI*.757:-Math.PI*.243+.03*Math.sin(i*9),c:cars[(n++*7+i)%10],parkModel:(i*3)%7});
   }
