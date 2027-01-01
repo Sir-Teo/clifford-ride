@@ -486,7 +486,7 @@ import {fuhuaTrees,fuhuaWalk} from './fuhua-courts.js';
 import {inFuhuaVerge} from './fuhua-verge.js';
 import {streetLighting,lensPosition} from './street-lighting.js';
 import {makeFinds,fitStreetScenes} from './finds.js';
-import {treeModels,litterModels,lampModel,distantLamp,carLow,parkedCarSilhouette,busModel,wind,carLight} from './models.js';
+import {treeModels,litterModels,lampModel,distantLamp,carLow,parkedCarSilhouette,busModel,wind,carLight,flowering} from './models.js';
 import {shower,showerLight,rainClouds} from './showers.js';
 import {rainField} from './rain-field.js';
 import {wetRoads} from './wet-road.js';
@@ -512,6 +512,8 @@ import {compactSite,compactLandmarks,freezeStatic,updateSigns,canopyLamps,lakeIt
 import {crossingSites} from './crossing-sites.js';
 import {zebraLimit} from './pedestrian-crossings.js';
 import {makeLife} from './life.js';
+import {living} from './living.js';
+import {busStopLimit} from './bus-stops.js';
 import {loadCars,loadPeople} from './assets.js';
 import {fetchAsset,loadImage} from './loading.js';
 import {isCliffordHotel,hotelApproach} from './hotel.js';
@@ -786,7 +788,7 @@ const PM=hdr?new T.PMREMGenerator(R):null,envS=new T.Scene(),envSky=new T.Mesh(n
 const TIMES=[{pk:.8,pt:'#dcecff',rl:.2,az:118,el:43,sun:'#ffe9c5',si:5.2,ha:1.1,top:'#1f5fae',hor:'#b4cad6',glow:'#fff1cf',cl:'#ffffff',fog:'#b4cad6',he:.42,exp:1.6,env:.76,n:0,cov:.56},
  {pk:.95,pt:'#ffdcc4',rl:.12,az:262,el:10,sun:'#ffb672',si:6.4,ha:2.6,top:'#3c639e',hor:'#ffc48e',glow:'#ffa552',cl:'#ffd9bd',fog:'#ffc48e',he:.54,exp:1.9,env:.7,n:.35,cov:.52},
  {pk:0,pt:'#fff',rl:.004,az:140,el:48,sun:'#b9c9f0',si:.5,top:'#07112a',hor:'#27354f',glow:'#40557c',cl:'#303a50',fog:'#27354f',he:1.1,exp:2.2,env:1,n:1,cov:.55}];
-let afternoon=false,time=0;const col=new T.Color(),sdir=new T.Vector3(),lamps=lampModel(),plights=[];
+let afternoon=false,time=0,rhythm=null;const col=new T.Color(),sdir=new T.Vector3(),lamps=lampModel(),plights=[];
 for(let i=0;i<4;i++){const p=new T.PointLight(0xffc27a,0,26,1.6);p.visible=false;S.add(p);plights.push(p)}
 // Diffuse skylight in the shaded villa strip. Blend back into the
 // wider scene continuously on the ride out and when pulling up to the map.
@@ -882,8 +884,13 @@ function setTime(i){
   // Low sunlight catches the west faces reflected in the balcony photo.
   const photoSun=i===0&&(afternoon?{az:292,el:29}:gardenDaylight[gardenHash]??(
     stopHash==='#buses2022'?{az:280,el:53}:stopHash==='#laundry'?{az:75,el:56}:morningSun(location.hash)));
-  const t=TIMES[i],a=(photoSun?photoSun.az:schoolLight?114:thirdStreet?49:lakeView?(location.hash==='#hujingwest'?201:71):markets?103:schoolside?283:house?66:luyiDay?135:roofDay?168:clinicDay?150:dormDay?111:gardenDay?(northWing?138:146):shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
-    e=(photoSun?photoSun.el:schoolLight?41:thirdStreet?47:lakeView?(location.hash==='#hujingwest'?49:36):markets?43:schoolside?31:house?33:luyiDay?49:roofDay?72:clinicDay?50:dormDay?61:gardenDay?(northWing?62:68):shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180,storm=showerLight(i);
+  const t=TIMES[i],storm=showerLight(i);
+  let a=(photoSun?photoSun.az:schoolLight?114:thirdStreet?49:lakeView?(location.hash==='#hujingwest'?201:71):markets?103:schoolside?283:house?66:luyiDay?135:roofDay?168:clinicDay?150:dormDay?111:gardenDay?(northWing?138:146):shops?(westDrive?234:150):station?(north?329:231):court?84:yard?282:westClub?246:poolDay?194:t.az)*Math.PI/180,
+    e=(photoSun?photoSun.el:schoolLight?41:thirdStreet?47:lakeView?(location.hash==='#hujingwest'?49:36):markets?43:schoolside?31:house?33:luyiDay?49:roofDay?72:clinicDay?50:dormDay?61:gardenDay?(northWing?62:68):shops?(westDrive?64:50):station?(north?61:47):court?74:yard?56:westClub?61:poolDay?65:t.el)*Math.PI/180;
+  // On Guangzhou time the sun stands where it really is. Keep it clear of
+  // the horizon, where the shadow map runs out.
+  const real=i<2&&rhythm?.sun;
+  if(real){a=real.az*Math.PI/180;e=Math.max(i?8:14,real.el)*Math.PI/180}
   sdir.set(Math.sin(a)*Math.cos(e),Math.sin(e),-Math.cos(a)*Math.cos(e));
   SU.sd.value.copy(sdir);
   SU.top.value.set(t.top);SU.hor.value.set(t.hor);SU.glow.value.set(t.glow);SU.cl.value.set(t.cl);
@@ -968,13 +975,15 @@ function environment(){
   envKey=key;
   SU.rain.value=r;SU.star.value=star;
 }
-function setRain(on){
-  if(weather.enabled===!!on)return;
-  weather.set(on);
+function setRain(on,strength=1){
+  const same=weather.enabled===!!on;
+  weather.set(on,strength);
+  if(same)return;
   $('bRain').setAttribute('aria-pressed',String(weather.enabled));
   environment();
   if(on)audio();
 }
+function handRain(){setRain(!weather.enabled);rhythm.rainByHand(weather.enabled)}
 // ---------- world
 await step(62);W.makeMaterials({compact,tight:true});await step(68);const terrain=W.makeTerrain(compact);W.mats.terrain=terrain.material;const terrainGroup=terrainTiles(terrain);
 S.add(terrainGroup);registerRidge(S,terrainGroup,terrain.geometry);
@@ -2227,6 +2236,8 @@ for(let id=0;id<NV+4;id++){
   veh.push({bus,i,k,batch,r:null,v:0,sp:bus?7:6+trafficRandom()*4,h:0});
   if(!bus)vcar[batch].setColorAt(i,col.set(CAR[trafficRandom()*8|0]));
 }
+const shuttleRoads=/^(祈福大道|福怡路|鸿福路|学院路|福荫路|福宁路|环湖南路)$/,BR=VR.filter(r=>r.w>=6.4&&shuttleRoads.test(r.n||''));
+veh.forEach((f,i)=>{f.order=f.bus?f.i:i});
 // Use the same green-plate column as carPaint, including repeated instances.
 for(const f of veh)if(!f.bus){
   const g=vcar[f.batch].geometry;
@@ -2242,7 +2253,7 @@ for(const m of [...trafficBatches.map(b=>b.mesh),...vbus,...vbw]){
 }
 const dodge=parkedAvoidance(thingH,gateLane),carAngles=new T.Euler(),spawnAt=[0,0,0,0],carPose={rise:0,pitch:0,bank:0};
 let trafficLag=0;
-function spawn(f,x,z,any){resetTurns(f);f.braking=f.wait=0;for(let k=0;k<40;k++){const r=VR[trafficRandom()*VR.length|0];if(f.bus&&r.w<6.4)continue;const d=trafficRandom()*r.len,p=W.at(r,d,spawnAt),e=Math.hypot(p[0]-x,p[1]-z);if(e>(any?25:130)&&e<520){f.r=r;f.d=d;f.dir=!canReverse(r,d)||trafficRandom()<.5?1:-1;f.v=f.sp;f.x=null;return}}f.r=null;f.x=f.z=null}
+function spawn(f,x,z,any){resetTurns(f);f.braking=f.wait=0;for(let k=0;k<40;k++){const roads=f.bus&&k<25&&BR.length?BR:VR,r=roads[trafficRandom()*roads.length|0];if(f.bus&&r.w<6.4)continue;const d=trafficRandom()*r.len,p=W.at(r,d,spawnAt),e=Math.hypot(p[0]-x,p[1]-z);if(e>(any?25:130)&&e<520){f.r=r;f.d=d;f.dir=!canReverse(r,d)||trafficRandom()<.5?1:-1;f.v=f.sp;f.x=null;return}}f.r=null;f.x=f.z=null}
 const laneOffset=(r,z,o,x,dir,bus,d)=>{
   o=parkingLane(r,d,dir,bus,o);
   // Fit both tangent points before interpolating a turn onto 湖景一街.
@@ -2255,10 +2266,16 @@ function traffic(dt,x,z){
   if(mode==='air'&&!fly&&lk.d>650&&dt>.002){trafficLag+=dt;if(trafficLag<.1)return;dt=trafficLag;trafficLag=0}
   else if(trafficLag){dt+=trafficLag;trafficLag=0}
   let carDirty=0,busDirty=0;
-  for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batch];if(!f.r||Math.hypot((f.x??x)-x,(f.z??z)-z)>600)spawn(f,x,z);if(!f.r){m.setMatrixAt(f.i,mx.makeScale(0,0,0));if(f.bus)busDirty|=1<<f.k;else carDirty|=1<<f.batch;continue}
+  for(const f of veh){const m=f.bus?vbus[f.k]:vcar[f.batch];
+    // Cars beyond the hour's number drive on until they are out of sight.
+    const resting=rhythm?.live&&f.order>=(f.bus?rhythm.buses(f.k):rhythm.cars(NV));
+    if(resting){if(f.r&&(f.x==null||rhythm.settling||Math.hypot(f.x-x,f.z-z)>150)){f.r=null;f.x=f.z=null}}
+    else if(!f.r||Math.hypot((f.x??x)-x,(f.z??z)-z)>600)spawn(f,x,z);
+    if(!f.r){m.setMatrixAt(f.i,mx.makeScale(0,0,0));if(f.bus)busDirty|=1<<f.k;else carDirty|=1<<f.batch;continue}
     const water=weather.wet.value;
     let lim=Math.min(f.sp*(1-.16*water),turnSpeed(f,advance,trafficRandom)),waitingForWalker=false;
     const fx=Math.sin(f.h),fz=Math.cos(f.h);
+    if(f.bus&&f.x!=null)lim=Math.min(lim,busStopLimit(f,dt));
     if(f.x!=null){
       const crossingSpeed=zebraLimit(life.zebras.active,f,fx,fz,f.bus?5.3:2.5,f.bus?1.25:1,7);
       waitingForWalker=crossingSpeed<f.v && crossingSpeed<1.5;
@@ -2389,6 +2406,7 @@ const access=carAccess({S,CARS,playerBody:playerModel.root,compact,proxy:carProx
     if(Math.abs(y-p.y)>1.1)return false;
     return seatPath(p,x,z,wallH,blocked);
   }});
+rhythm=living({life,access,cars:by[4].a,player,store,played:()=>resident,light:()=>time,setLight:setTime,setRain,season(p){flowering.value=p?Math.min(1,p.bloom.bauhinia*1.6):1}});
 const driving=driver({access,apronSurface:(x,z)=>D.dquCourts&&tianhuBayLift(x,z)>0||D.mingjia&&mingjiaBayLift(x,z)>0||D.hujing&&southBayDrive(x,z)||D.zhongfu&&(zhongfuApron(x,z)||squareDrive(x,z))||
   x>1099&&x<1297&&z< -520&&z> -835&&
     (showroomLift(x,z,showCourts)>0||loadingLift(x,z,loadingYard)>0||D.warehouse&&freightLift(x,z)>0)||
@@ -2810,7 +2828,7 @@ const lens=walkCamera({$,cam,player,look,key,resetInput,language:()=>lang,bookma
     openRooms[id]?door?.[openRooms[id]].branches[id]??door?.[openRooms[id]].shots:schoolRooms?.find(r=>r[0]===id)?.[4],
   frame:()=>door?campusFrame(player,look):null,
   draw:()=>{tick(.001);renderWorld()},
-  time:()=>setTime((time+1)%3),rain:()=>setRain(!weather.enabled),
+  time:()=>rhythm.choose((time+1)%3,false),rain:()=>handRain(),
   sky:()=>({time:L('time')[time],rain:L('rain'),raining:weather.enabled})});
 addEventListener('keydown',e=>{
   if($('campus').open)return;
@@ -2833,8 +2851,8 @@ addEventListener('keydown',e=>{
   if(k==='e')nearby();
   if(k==='m')pause(true);
   if(k==='v')mode==='air'?back():toAir();
-  if(k==='t')setTime((time+1)%3);
-  if(k==='r')setRain(!weather.enabled);
+  if(k==='t')rhythm.choose((time+1)%3,false);
+  if(k==='r')handRain();
   if(k==='escape')pause(true);
 });
 addEventListener('keyup',e=>key[e.key.toLowerCase()]=0);
@@ -3775,7 +3793,7 @@ function showWay(){
 const screen=pauseMenu({$,map:estatePlan,people:residents,lang:()=>lang,calm,budget:compact?1200000:2600000,waypoint:way,
   state:()=>({player:mode==='ride'||fly?player:{x:lk.x,z:lk.z,h:-lk.yaw},car:driving.active?null:driving.car,
     canCall:mode==='ride'&&!driving.active&&!driveBlocked&&avatar.resident.drives,canPhoto:mode==='ride'&&!driving.active,
-    resident,rain:weather.enabled,sound:snd,time,compact,fixedQuality:graphics.mobileSafari||!hdr||maxSize<4096,
+    resident,rain:weather.enabled,sound:snd,time:rhythm.live?3:time,clock:rhythm.text,liveSky:rhythm.weather.on,sky:rhythm.sky,where:rhythm.where,compact,fixedQuality:graphics.mobileSafari||!hdr||maxSize<4096,
     photos:Object.entries(photoOptions).map(([hash,[en,zh]])=>[hash,en,zh])}),
   act:{resolve:standNear,describe:spotName,resume:()=>pause(false),
     go:p=>{pause(false);audio();arrive(p)},
@@ -3787,8 +3805,9 @@ const screen=pauseMenu({$,map:estatePlan,people:residents,lang:()=>lang,calm,bud
     language(){lang=lang==='zh'?'en':'zh';try{localStorage.setItem('ride-lang',lang)}catch{}words()},
     sound(){snd=!snd;if(!snd&&AC){AC.close();AC=horn=passing=engine=showerSound=ambient=null}words()},
     quality:changeQuality,
-    rain(){setRain(!weather.enabled);weather.tick(30,true);AC?.suspend();glimpse()},
-    time(i){setTime(i);glimpse()},
+    rain(){handRain();weather.tick(30,true);AC?.suspend();glimpse()},
+    time(i){rhythm.choose(i);glimpse()},
+    sky(){rhythm.weather.set(!rhythm.weather.on);if(!rhythm.weather.on)setRain(false);weather.tick(30,true);glimpse()},
     photo(hash){
       if(driving.active&&!leaveCar())return;
       pause(false);mode='air';player.v=0;openPhoto(hash);cvs.focus({preventScroll:true});
@@ -4270,7 +4289,7 @@ const LOW_SAT=[1.008,1.015,1],LOW_CON=[.285,.265,.2],LOW_HZ=[.0009,.0035,.0016],
 function tick(dt,elapsed=dt){
   if(panPlaying)seekPan(panSeconds+elapsed);
   const oldRain=weather.rain.value;
-  weather.tick(dt,calm);
+  weather.tick(dt,calm);rhythm.tick(dt);
   const rain=weather.rain.value;
   if(oldRain!==rain)atmosphere();
   impact.value=calm?0:rain;
@@ -4470,12 +4489,14 @@ function tick(dt,elapsed=dt){
     if(!showerSound&&rain>0)showerSound=rainSound(AC,AC.destination);
     showerSound?.update(rain*nearGround,v);
     passing?.(veh,walking&&!underground?player:null,look.x,wallH,t);
-    ambient?.(walking&&!underground?player:null,look.x,time,rain);
+    ambient?.(walking&&!underground?player:null,look.x,time,rain,rhythm.plan?.sound);
   }
 }
 // ---------- go
-const initialTime=new URLSearchParams(location.search).get('time')==='night'||
-  (mall&&location.hash==='#eastbridge')?2:0;
+const askedTime=new URLSearchParams(location.search).get('time')||(mall&&location.hash==='#eastbridge'?'night':'');
+// A plain visit opens on Guangzhou time. Photo views and links keep the
+// light they were matched in, unless the address asks otherwise.
+const initialTime=rhythm.begin(askedTime,!!location.hash,inPhotos||!!stopHash);
 size();words();setTime(initialTime);snap();
 W.releaseUnworn(S);
 const art=artResidency(R,S);
@@ -4532,7 +4553,7 @@ performance.mark('built');const begin=async d=>{if(d?.x!=null&&d.ride){Object.as
     },750);
   },30);
 };
-window.ride={avatar,boards,driving,motion,controls,art,quality:compact?'compact':'full',weather,setRain,life,finds,SHOPS,player,bike:player,look,land,setTime,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:renderWorld,get interior(){return currentRoom()?.id},get canDrive(){return !driveBlocked},hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
+window.ride={rhythm,free:(x,z,r)=>!blocked(x,z)&&clearFoot(x,z,r),surf,nearRoad,avatar,boards,driving,motion,controls,art,quality:compact?'compact':'full',weather,setRain,life,finds,SHOPS,player,bike:player,look,land,setTime,tick,R,S,cam,veh,goal,lk,key,get mode(){return mode},get fly(){return!!fly},PO,TIMES,render:renderWorld,get interior(){return currentRoom()?.id},get canDrive(){return !driveBlocked},hop(x,z,h){land(x,z,h);for(let i=0;i<80;i++)tick(.05)}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({ride:mode==='ride',x:player.x,z:player.z,h:player.h,time,tunnel:!!player.tunnel}));
 if (hot?.ready) {
   hot.ready(d=>begin(d).catch(error=>window.dispatchEvent(new CustomEvent('ride-boot-error',{detail:error}))));

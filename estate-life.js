@@ -19,6 +19,9 @@ import {canalPaths} from './canal-life.js';
 
 import {mallPeople} from './mall-people.js';
 import {terminalPeople} from './terminal-people.js';
+import {livingPeople} from './living-places.js';
+import {residents as played} from './residents.js';
+import {lookOf} from './portraits.js';
 import {stopPeople} from './stop-people.js';
 
 export function estateWalkers(D,colour){
@@ -127,5 +130,7 @@ export function estateWalkers(D,colour){
   gateThreePeople(D,add,circuit);
   if(lake)northTrailPeople(add,circuit);
   menuReaders(D,add);
+  // Timed groups and the invented residents. They only show with a plan.
+  livingPeople(D,add,played,r=>lookOf(r).top);
   return residents;
 }

@@ -270,5 +270,13 @@ export function carAccess({S,CARS,compact,proxy,near,things,traffic,batches,park
     saved.add(t);
     refresh();
   }
-  return {available,nearby,take,leave,starter,reachable,update:saved.update};
+  // Ordinary cars out for the day. Their bays become free to drive into.
+  function outing(cars){
+    for(const t of cars){
+      if(t.out){t.out=t.taken=false;indexCar(things,t)}
+      else{unpark(things,t);t.out=t.taken=true}
+    }
+    if(cars.length){px=undefined;refresh()}
+  }
+  return {available,nearby,take,leave,outing,starter,reachable,update:saved.update};
 }

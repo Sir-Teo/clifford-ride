@@ -41,7 +41,7 @@ export function portrait(r){
     `<path d="M45 55q5 4 10 0" stroke="#a14f3b" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`;
 }
 // Cards behave as one radio group: arrows move, and only one is in the tab order.
-export function residentCards(host,people,{lang,chosen,choose}){
+export function residentCards(host,people,{lang,chosen,choose,where}){
   host.setAttribute('role','radiogroup');
   const cards=people.map(r=>{
     const b=document.createElement('button');
@@ -75,7 +75,8 @@ export function residentCards(host,people,{lang,chosen,choose}){
   function words(){
     const zh=lang()==='zh';
     cards.forEach((b,i)=>{b.children[1].textContent=zh?people[i].zh:people[i].en;
-      b.children[2].textContent=people[i].role?.[zh?'zh':'en']||''});
+      const role=people[i].role?.[zh?'zh':'en']||'',now=where?.(people[i].id,zh);
+      b.children[2].textContent=role+(now?(zh?'，此刻':', ')+now:'')});
   }
   set(current);words();
   return {set,step,words,get id(){return current}};

@@ -2,14 +2,15 @@
 // The road stays damp as the sky clears. Durations are compressed for play.
 export function shower(){
   const rain={value:0},wet={value:0},clock={value:0};
-  let enabled=false;
+  let enabled=false,strength=1;
   const fade=(x,d)=>Math.max(0,Math.min(1,x+d));
   return {
     rain,wet,clock,
     get enabled(){return enabled},
-    set(on){enabled=!!on},
+    set(on,level=1){enabled=!!on;strength=Math.max(.25,Math.min(1,level))},
     tick(dt,calm){
-      rain.value=fade(rain.value,(enabled?1:-1)*dt/2);
+      const goal=enabled?strength:0;
+      rain.value=rain.value<goal?Math.min(goal,rain.value+dt/2):Math.max(goal,rain.value-dt/2);
       wet.value=fade(wet.value,enabled?dt/3:-dt/12);
       if(!calm&&rain.value>0)clock.value+=dt;
     }

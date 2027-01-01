@@ -10,7 +10,10 @@ const words={
     resume:'Resume',find:'Find a street, school or garden',here:'You are here',go:'Go there now',mark:'Set as destination',unmark:'Clear destination',
     air:'Aerial view',flat:'Street map',car:'Drive from here',away:m=>m<950?m+' m away':(m/1000).toFixed(1)+' km away',
     outside:'That is outside the estate.',none:'No place by that name',mapLabel:'Map of the estate. Arrow keys move the pin.',
-    who:'Who are you today?',time:['Morning','Sunset','Night'],when:'Time of day',rain:'Rain',rainNote:'A summer shower over the whole estate',
+    who:'Who are you today?',time:['Morning','Sunset','Night','Now in Guangzhou'],
+    live:'Live weather',liveNote:'Asks Open-Meteo for the sky over the estate. Only this fixed place is sent. Works with Now in Guangzhou.',
+    fromLive:(c,r)=>`${c}°C now, ${r?'with rain':'no rain'}. Data from `,fromTypical:'No reading yet, so this is usual weather for the month. Data from ',weatherBy:'Open-Meteo (CC BY 4.0)',
+    when:'Time of day',rain:'Rain',rainNote:'A summer shower over the whole estate',
     photos:'Photo views',photosNote:'Modelled from photographs and film of the estate',routes:'Walking routes',routesNote:'Plan a walk with its distance and climbs',
     camera:'Take a picture',cameraNote:'Aim, zoom and save what you see',flatNote:'Search every street in two dimensions',
     lang:'中文',langLabel:'Language',sound:'Sound',on:'On',off:'Off',full:'Full detail',compact:'Compact',quality:'Graphics',reload:'Changing this reloads the estate',
@@ -24,7 +27,10 @@ const words={
     resume:'继续',find:'搜索街道、学校或花园',here:'你在这里',go:'现在就去',mark:'设为目的地',unmark:'取消目的地',
     air:'俯瞰',flat:'街道地图',car:'从这里开车',away:m=>m<950?'距离 '+m+' 米':'距离 '+(m/1000).toFixed(1)+' 公里',
     outside:'这里在小区外面。',none:'没有找到这个地点',mapLabel:'小区地图。方向键移动图钉。',
-    who:'今天你是谁？',time:['早晨','日落','夜晚'],when:'时间',rain:'下雨',rainNote:'全小区下一场夏天的阵雨',
+    who:'今天你是谁？',time:['早晨','日落','夜晚','广州此刻'],when:'时间',rain:'下雨',
+    live:'实时天气',liveNote:'向 Open-Meteo 查询小区上空的天气，只发送这里的固定坐标。选“广州此刻”时生效。',
+    fromLive:(c,r)=>`现在 ${c}°C，${r?'有雨':'无雨'}。数据来自`,fromTypical:'暂时没有收到数据，先按本月常见天气显示。数据来自',weatherBy:'Open-Meteo（CC BY 4.0）',
+   rainNote:'全小区下一场夏天的阵雨',
     photos:'实景视角',photosNote:'对照小区照片和影片搭建',routes:'步行路线',routesNote:'规划路线，查看距离和坡度',
     camera:'拍照',cameraNote:'取景、变焦，保存眼前的画面',flatNote:'在二维地图上搜索每条街道',
     lang:'English',langLabel:'语言',sound:'声音',on:'开',off:'关',full:'高清版',compact:'轻量版',quality:'画质',reload:'切换后会重新加载',
@@ -136,13 +142,14 @@ export function pauseMenu({$,map,people,lang,calm,budget,state,act,waypoint,plac
   for(const [id,f] of [['pzCar','car'],['pzAir','air'],['pzFlat','flat'],['pzRoutes','routes'],['pzCamera','camera'],['bLang','language'],['sound','sound'],['quality','quality']])
     $(id).onclick=()=>act[f]();
   $('bRain').onclick=()=>{act.rain();update()};
+  $('bLive').onclick=()=>{act.sky();update();setTimeout(update,2500)};
   const times=[...q('.pzTime').children];
   times.forEach((b,i)=>{b.onclick=()=>{act.time(i);update()}});
   q('.pzTime').addEventListener('keydown',e=>{
     const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;
-    e.preventDefault();const i=(state().time+d+3)%3;act.time(i);update();times[i].focus();
+    e.preventDefault();const i=(state().time+d+times.length)%times.length;act.time(i);update();times[i].focus();
   });
-  cards=residentCards(q('.pzPeople'),people,{lang,chosen:state().resident,choose:id=>{act.resident(id);caption()}});
+  cards=residentCards(q('.pzPeople'),people,{lang,chosen:state().resident,where:(id,zh)=>state().where?.(id,zh)||'',choose:id=>{act.resident(id);caption()}});
   const photos=q('.pzPhotos');
   function update(){
     const s=state(),zh=lang()==='zh';
@@ -153,8 +160,13 @@ export function pauseMenu({$,map,people,lang,calm,budget,state,act,waypoint,plac
     search.placeholder=T('find');search.setAttribute('aria-label',T('find'));
     canvas.setAttribute('aria-label',T('mapLabel'));q('.qfShut').setAttribute('aria-label',T('close'));
     for(const [k,n] of [['in','zoomIn'],['out','zoomOut'],['all','all']]){const b=q(`[data-z=${k}]`);b.title=T(n);b.setAttribute('aria-label',T(n))}
-    times.forEach((b,i)=>{b.lastChild.textContent=T('time')[i];const on=s.time===i;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
+    times.forEach((b,i)=>{b.querySelector('span').textContent=T('time')[i];const on=s.time===i;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1});
     q('.pzTime').setAttribute('aria-label',T('when'));
+    q('.pzClock').textContent=s.clock||'';
+    $('bLive').setAttribute('aria-pressed',!!s.liveSky);
+    const sky=s.sky,credit=q('.pzSource');credit.hidden=!s.liveSky;
+    credit.firstChild.textContent=sky?.source==='live'?T('fromLive')(Math.round(sky.temp),sky.rain>.02):T('fromTypical');
+    credit.lastChild.textContent=T('weatherBy');
     $('bRain').setAttribute('aria-pressed',s.rain);$('bLang').textContent=T('lang');
     $('sound').textContent=T(s.sound?'on':'off');$('sound').setAttribute('aria-pressed',s.sound);
     $('quality').parentElement.hidden=s.fixedQuality;$('quality').textContent=T(s.compact?'compact':'full');

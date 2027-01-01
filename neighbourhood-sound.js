@@ -2,6 +2,7 @@
 // The same placed trees and water polygons that render the world drive the mix.
 import {fetchAsset} from './loading.js';
 import {seg} from './navigation.js';
+import {seasonMix,seasonSound} from './living-sound.js';
 
 const unit=n=>Math.max(0,Math.min(1,n));
 const emptyThings=[],seenTrunks=new Set();
@@ -38,14 +39,19 @@ function shelter(x,z,things){
   return unit(shade/7.5);
 }
 
-export function surroundings(bike,look,time,rain,things,waters){
+// season: this month's birds, crickets, cicadas and frogs from living-plan.js.
+// Trees and water heard from here are left in `heard` for the summer layers.
+const heard={cover:0,water:0};
+export function surroundings(bike,look,time,rain,things,waters,season){
+  heard.cover=heard.water=0;
   if(!bike)return [0,0,0,0];
   const {x,z,h,v}=bike;
   const canopy=shelter(x,z,things);
   const cover=(.12+.88*canopy)*(1-.84*rain)*(1-.39*unit(Math.abs(v)/10));
-  const birds=cover*[.175,.054,0][time],insects=cover*[0,.076,.098][time];
+  const birds=cover*[.175,.054,0][time]*(season?.3+.7*season.birds:1),insects=cover*[0,.076,.098][time]*(season?.15+.85*season.crickets:1);
   const {distance,dx,dz}=shore(x,z,waters);
   const wet=.142*unit((31-distance)/24)**2*(1-.6*rain);
+  heard.cover=cover;heard.water=unit((31-distance)/24);
   const pan=.83*(dx*Math.cos(h-look)+dz*Math.sin(h-look))/Math.max(2,distance);
   return [birds,insects,wet*Math.sqrt(.5-.5*pan),wet*Math.sqrt(.5+.5*pan)];
 }
@@ -55,6 +61,7 @@ export function surroundings(bike,look,time,rain,things,waters){
 export function neighbourhoodSound(ac,things,waters,output=ac.destination){
   const layers=['morning','dusk','bank'];
   const active=new Set(),gains=[];
+  const summer=seasonSound(ac,output);
   let next=0,mix;
   async function start(i){
     const bytes=await fetchAsset('./media/ride-'+layers[i]+'.mp3',r=>r.arrayBuffer());
@@ -81,11 +88,12 @@ export function neighbourhoodSound(ac,things,waters,output=ac.destination){
     }
     source.start();
   }
-  return (bike,look,time,rain)=>{
+  return (bike,look,time,rain,season)=>{
     const t=ac.currentTime;
     if(t<next)return;
     next=t+.1;
-    mix=surroundings(bike,look,time,rain,things,waters);
+    mix=surroundings(bike,look,time,rain,things,waters,season);
+    summer(seasonMix(heard,season),t);
     for(let j=0;j<mix.length;j++){
       const i=Math.min(j,2);
       if(mix[j]>.0005&&!active.has(i)){
