@@ -2,9 +2,13 @@
 // when the desks and walls are mounted at the estate's classroom door.
 // No per-frame ray queries, extra draws or moving shadow maps.
 import {Box3,Data3DTexture,LinearFilter,Vector3} from './lib/three.module.min.js';
+import {outlook,paintedPanes} from './school-outlook.js';
 
 const glass=new Set(['daylight','frost','milkGlass','glazing','day','sky']);
 const polished=['ash','floor','diningFloor','dormTiles','linoleum','labTiles','tiles','court','surface','gymFloor','gymPaint'];
+// The camera opens up after sunset for the grounds. Rooms hold their own
+// level, so paper, tiles and desks keep their edges at any hour.
+const levels=[.90,.82,.62],print=[1,.84,.73];
 const limit=x=>Math.min(1,Math.max(0,x));
 
 // Two tent filters at different scales. The depth of clear air above each
@@ -144,7 +148,7 @@ const varying='varying vec3 schoolP,schoolN,schoolEye; varying vec2 schoolUV;';
 const light=`
 uniform highp sampler3D roomVolume;
 uniform vec3 roomMin,roomInv,roomSun,windowN,windowCentre,windowSpan;
-uniform float roomStep,polish,roomDay;
+uniform float roomStep,polish,roomDay,roomLevel;
 float square(float x){return x*x;}
 // Grain is anchored to the material. Fade before it becomes subpixel.
 float tooth(vec3 p){
@@ -176,6 +180,8 @@ vec3 bounceLight(vec3 base){
   float coarse=tooth(schoolP*90.)*(1.-smoothstep(.006,.022,scale));
   float fine=tooth(schoolP*324.)*(1.-smoothstep(.001,.006,scale));
   vec3 light=mix(vec3(.69,.732,.816),vec3(1.485,1.428,1.372),broad.a);
+  // Pale floors light the ceiling from below between the lamps.
+  if(n.y<-.86)light=mix(light,vec3(1.34,1.325,1.30),.52);
   light*=1.+coarse*.067+fine*.094;
   float direct=roomDay*local.b*(.26+.74*max(0.,dot(n,roomSun)));
   light+=vec3(1.1,.923,.7)*direct;
@@ -203,10 +209,12 @@ export function roomLighting(){
   const boxes=[],lamps=[],windows=[],daylight={value:1};
   // Tint the exterior view separately from printed artwork, room lamps
   // and screens. The shared light field keeps its baked contact shadows.
-  const panes=[];
+  const panes=[],art=[],view=outlook(),level={value:levels[0]};
   function setSky(time,rain){
     const wet=1-rain*.33;
     daylight.value=[1,.64,.04][time]*wet;
+    level.value=levels[time];view.setSky(time,rain);
+    for(const m of art)m.color.setScalar(print[time]);
     for(const m of panes){
       if(time===2)m.color.setRGB(.044,.09,.166);
       else if(time===1)m.color.setRGB(1,.68,.41);
@@ -215,9 +223,9 @@ export function roomLighting(){
     }
   }
   function box(m,x,y,z,w,h,d,rotation){
-    if(m==='glow'||m==='gymWindow'||m==='gymLamp'){
+    if(m==='glow'||m==='outlook'||m==='gymWindow'||m==='gymLamp'){
       if(h>1.5&&Math.max(w,d)>4)windows.push([x,y,z,Math.max(w,d),h,0,0,d>w]);
-      if(h<.18&&Math.max(w,d)>.33&&y>1.8)lamps.push([x,y,z]);
+      if(h<.18&&Math.max(w,d)>.33&&y>1.8&&m!=='outlook')lamps.push([x,y,z,w,h,d]);
       return;
     }
     if(w+h+d<.196)return;
@@ -234,8 +242,15 @@ export function roomLighting(){
     windows.push([x,y,z,w,h,Math.round(Math.sin(yaw)),Math.round(Math.cos(yaw))]);
   }
   function apply(meshes,compact,mats){
-    for(const name of [...glass,'gymWindow','gardenGlass','sash','cloth','hallPanes'])
-      if(mats[name]?.color)panes.push(mats[name]);
+    for(const name of [...glass,'gardenGlass','hallPanes'])
+      if(mats[name]?.color&&!mats[name].userData.outlook&&!paintedPanes.has(name))panes.push(mats[name]);
+    for(const name in mats){
+      const m=mats[name];
+      if(!m?.isMeshBasicMaterial||panes.includes(m)||m.userData.outlook)continue;
+      if(paintedPanes.has(name)&&m.map)view.adopt(m,name);
+      else if(m.map?.isCanvasTexture)art.push(m);
+    }
+    view.setLamps(lamps);
     if(!boxes.length)return;
     const {texture,low,dir,normal,centre,span,extent,size}=volume(meshes,compact,boxes,lamps,windows);
     boxes.length=lamps.length=windows.length=0;
@@ -246,7 +261,7 @@ export function roomLighting(){
         polished.some(k=>mats[k]===m) ? .42 : 0;
       m.customProgramCacheKey=()=>'room-volume';
       m.onBeforeCompile=s=>{
-        s.uniforms.roomDay=daylight;
+        s.uniforms.roomDay=daylight;s.uniforms.roomLevel=level;
         s.uniforms.windowN={value:normal};
         s.uniforms.windowCentre={value:centre};
         s.uniforms.windowSpan={value:span};
@@ -260,8 +275,9 @@ export function roomLighting(){
         s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\n'+varying+light)
           .replace('#include <color_fragment>','#include <color_fragment>\ndiffuseColor.rgb=bounceLight(diffuseColor.rgb);')
           .replace('#include <opaque_fragment>',`
-            float peak=max(outgoingLight.x,max(outgoingLight.y,outgoingLight.z));
-            if(peak>.73)outgoingLight*=(.73+.278*(1.-exp(-3.6*(peak-.73))))/peak;
+            outgoingLight*=roomLevel;
+            float peak=max(outgoingLight.x,max(outgoingLight.y,outgoingLight.z)),knee=.35*roomLevel,span=.52*roomLevel;
+            if(peak>knee)outgoingLight*=(knee+span*(1.-exp(-(peak-knee)/span)))/peak;
             #include <opaque_fragment>`);
       };
     }
@@ -273,7 +289,7 @@ export function roomLighting(){
       const u=p[0];
       p[0]=x+(quarter?p[2]:-u);
       p[2]=z-(quarter?u:p[2]);
-      if(items===boxes&&quarter)[p[3],p[5]]=[p[5],p[3]];
+      if((items===boxes||items===lamps)&&quarter)[p[3],p[5]]=[p[5],p[3]];
       if(items===windows){
         const a=p[5];
         p[5]=quarter?p[6]:-a;
@@ -282,5 +298,5 @@ export function roomLighting(){
       }
     }
   }
-  return {box,pane,apply,setSky,turn};
+  return {box,pane,apply,setSky,turn,view};
 }

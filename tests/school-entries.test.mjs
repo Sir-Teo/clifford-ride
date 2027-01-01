@@ -446,9 +446,10 @@ test('the two flights have 22 tiled treads at the same heights as the walker',()
     assert.ok(meshes.length<=5);
     const glass=meshes.find(m=>m.geometry.index.count===6).material;
     room.setSky(2,0);
-    assert.ok(glass.color.b<.2&&glass.color.r<.1);
+    // The pane shader switches to its night view. See school-outlook.js.
+    assert.equal(glass.userData.outlook.y,1);
     room.setSky(0,0);
-    assert.equal(glass.color.r,1);
+    assert.equal(glass.userData.outlook.y,0);
     assert.ok(meshes.reduce((n,m)=>n+m.geometry.index.count/3,0)<3500);
     for(const side of [-1,1])for(let i=0;i<11;i++){
       const x=side<0?2.49+i*.3:5.49-i*.3,d=side<0?3.77:6.23;

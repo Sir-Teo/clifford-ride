@@ -1,6 +1,7 @@
 // Clifford International School lists two art rooms and a maker space.
 // This pair of illustrative rooms borrows motifs from the school's Showcase,
 // not a surveyed layout. See docs/school-studios.md for the source limits.
+import {roomFittings,turned} from './school-details.js';
 import {modelShow} from './school-showcase.js';
 import {artwork,washCounter,easelWall,drawingTable,teachingDisplay} from './school-art-room.js';
 import {roomShell,pi,ink,pearl,steel,trim,paint} from './school-fittings.js';
@@ -216,6 +217,7 @@ function studio(W,maker){
   prints(W,maker);
   surfaces(W,maker);
   const {block:b,shadow}=roomShell(W,10.2,11.8,3.5,{doorway:{z:1.46,width:1.54,height:2.36}});
+  roomFittings(W,10.2,11.8,3.5,{z:1.46,width:1.54});
   const {box,panel,plane,cyl}=W;
   const rod=(a,z,w,col)=>W.beam('plain',W.V(...a),W.V(...z),w,w,col);
   const pin=(x,y,z,i,w,angle=0)=>{
@@ -288,8 +290,8 @@ function studio(W,maker){
       for(const t of [-1,1])b(x+t*.14,.453,z+.136,.02,.246,.027,steel);
       b(x,.598,z+.164,.387,.272,.034,c,0,.104);
     }else{
-      cyl('plain',x,.429,z,.194,.041,maker?birch:maple,12,.194,1);
-      cyl('plain',x,.463,z,.194,.018,maker?maple:birch,12,.194,2);
+      const edge=maker?birch:maple,face=maker?maple:birch;
+      turned(W,'plain',x,.429,z,[[.19,0],[.195,.041],[.186,.052],[0,.052]],[edge,edge,face,face],12);
     }
     for(const s of [-1,1]){
       b(x,.163,z+s*.142,.295,.018,.019,steel);

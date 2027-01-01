@@ -1,6 +1,7 @@
 // Clifford Science Lab. The entrance, display cases and glimpse through
 // the door follow the school photograph. The reverse wall is illustrative.
 // The railway study follows a separate open-day photograph.
+import {turned} from './school-details.js';
 import {scienceWorkshop} from './school-workshop.js';
 import {westernRailway,railwayPaint} from './school-railway.js';
 import {DoubleSide,MeshPhongMaterial} from './lib/three.module.min.js';
@@ -506,7 +507,7 @@ function lab(W,b){
     for(const s of [-1,1]){
       b(x+(w*.5-.149)*s,.015,z,.054,.734,.645,alloy,'metal');
       const u=x+.477*s;
-      W.cyl('plain',u,.421,z+.58,.168,.055,'#486d79',10);
+      turned(W,'plain',u,.421,z+.58,[[.158,0],[.168,.048],[0,.056]],'#486d79',10);
       W.cyl('metal',u,.041,z+.58,.028,.392,alloy,7,.028,0);
       W.cyl('metal',u,.006,z+.58,.16,.047,shale,8,.114,2);
     }

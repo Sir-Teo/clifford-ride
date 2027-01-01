@@ -1,4 +1,5 @@
 // International library aisle. See docs/school-shelves.md for references.
+import {roomFittings} from './school-details.js';
 import {roomShell,ink,steel,pearl,pi} from './school-fittings.js';
 
 export const shelfViews=[
@@ -256,6 +257,7 @@ export function makeShelves(W){
   let seed=20355;
   const r=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const {block,shadow}=roomShell(W,14.4,8,3.03,{doorway:{z:4.45,width:1.54,height:2.36}});
+  roomFittings(W,14.4,8,3.03,{z:4.45,width:1.54});
   shadow(0,1.57,14.4,3.1,.21);
   pictures(W,r);
   ranges(W,block,shadow,r);

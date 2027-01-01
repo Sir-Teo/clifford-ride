@@ -26,7 +26,8 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
   const mats={
     plain:new T.MeshLambertMaterial({vertexColors:true}),
     metal:new T.MeshPhongMaterial({vertexColors:true,shininess:46,specular:0x323436}),
-    glow:new T.MeshBasicMaterial({vertexColors:true})
+    glow:new T.MeshBasicMaterial({vertexColors:true}),
+    outlook:light.view.material()
   };
   const tx=canvas=>{
     const t=new T.CanvasTexture(canvas);
@@ -129,7 +130,7 @@ export function makeSchoolRoom(draw,compact,levels=[0]){
     }
     light.turn(x,z,quarter);
   }
-  draw({V,lin,cv,tx,buf,box,cyl,beam,art,mats,panel,plane,compact,scene,turn});
+  draw({V,lin,cv,tx,buf,box,cyl,beam,art,mats,panel,plane,compact,scene,turn,frosted:light.view.material});
   const sky=new T.HemisphereLight(0xfffbf4,0xd5d1d0,2.25);
   const sun=new T.DirectionalLight(0xfffbf6,1.38);
   sun.position.set(7,9,4);

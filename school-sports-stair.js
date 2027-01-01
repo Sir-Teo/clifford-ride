@@ -119,7 +119,7 @@ export function northPassage({box,art,panel}){
   }
   // Four banks of narrow pale windows around the turn.
   for(const x of [276.68,279.67,282.66,285.2]){
-    box('glow',x,1.17,-393.103,2.126,1.676,.039,'#bcdae6');
+    box('outlook',x,1.17,-393.103,2.126,1.676,.039,'#ffffff');
     for(const s of [-1,0,1])b(x+s*1.055,1.126,-393.04,.047,1.775,.106,steel);
     for(const y of [1.118,2.312,2.831])b(x,y,-393.031,2.201,.061,.119,steel);
     b(x,1.098,-392.988,2.288,.067,.281,grout);
@@ -162,7 +162,7 @@ export function sportsStair(W){
     landing(west,high,y+storey/2);
     // Bright window above the return, a low tiled sill and a guard bar.
     const h=y+storey/2+.83;
-    box('glow',west+.037,h,axis,.044,2.116,4.655,'#b5d7e3');
+    box('outlook',west+.037,h,axis,.044,2.116,4.655,'#ffffff');
     for(let k=-3;k<=3;k++)b(west+.093,h-.065,axis+k*.775,.11,2.204,.058,steel);
     for(const t of [-.058,1.39,2.084])b(west+.104,h+t,axis,.136,.064,4.714,steel);
     b(west+.161,h-.11,axis,.315,.105,4.873,grout);

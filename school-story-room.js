@@ -163,7 +163,7 @@ function drawProjects(g,food){
 export function makeStoryRoom(W,id){
   const food=id==='greek';
   const {block:b,shadow}=roomShell(W,width,depth,3.29,{doorway:{z:doorZ,width:1.3,height:2.4}});
-  lessonDoor(W);
+  lessonDoor(W,depth);
   W.art('projects',1024,1024,g=>drawProjects(g,food),true);
   const print=(...a)=>W.panel('projects',...a);
   b(0,.822,.064,6.76,1.723,.121,'#936f47');
