@@ -1,5 +1,6 @@
 // Traced clearing outlines in tools/places.py, including the island hole
 // in the exported water polygon. Dimensions of the fittings are estimates.
+import {Buf} from './mesh-buffer.js';
 import {fountainCourt} from './lake-fountain.js';
 import {lakeLookout} from './lake-lookout.js';
 import {ringFurniture} from './lake-ring-entry.js';
@@ -38,11 +39,14 @@ export function serviceBlock({box,solid,ground,hip,sign,buf,lin},x,z,w,d,yaw){
   // Inset the leaves behind the east wall. The threshold clears even
   // the high end of the graded approach at the last southern door.
   const B=buf('plain',x,z),uv=[[0,0],[1,0],[1,1],[0,1]];
+  // The reveals are part of the shell. Keep even narrow faces on the
+  // permanent mesh when nearby trim is culled at the street camera.
+  const face=Buf.prototype.quad.bind(B);
   const a=w/2,b=d/2,r=a-.103,low=.27,high=2.29;
   const P=(u,v,h)=>[x+u,y+h,z+v];
   const panel=(u,v,U,V,l,h,c)=>{
     const len=Math.hypot(U-u,V-v);
-    B.quad(P(u,v,l),P(U,V,l),P(U,V,h),P(u,v,h),[(v-V)/len,0,(U-u)/len],uv,lin(c));
+    face(P(u,v,l),P(U,V,l),P(U,V,h),P(u,v,h),[(v-V)/len,0,(U-u)/len],uv,lin(c));
   };
   panel(-a,-b,-a,b,-.65,2.705,cream);
   panel(-a,b,a,b,-.65,2.705,cream);
@@ -65,11 +69,16 @@ export function serviceBlock({box,solid,ground,hip,sign,buf,lin},x,z,w,d,yaw){
     panel(a,l,a,prev,low,high,cream);
     panel(r,l,a,l,low,high,cream);
     panel(a,t,r,t,low,high,cream);
-    B.quad(P(a,l,low),P(r,l,low),P(r,t,low),P(a,t,low),[0,1,0],uv,lin(stone));
-    B.quad(P(a,t,high),P(r,t,high),P(r,l,high),P(a,l,high),[0,-1,0],uv,lin(stone));
+    face(P(a,l,low),P(r,l,low),P(r,t,low),P(a,t,low),[0,1,0],uv,lin(stone));
+    face(P(a,t,high),P(r,t,high),P(r,l,high),P(a,l,high),[0,-1,0],uv,lin(stone));
     panel(r,t,r,l,low,high,z>520&&v===0?'#473f34':'#d7caab');
     if(paired)panel(r+.004,.009,r+.004,-.009,low,high,dark);
-    p(r+.036,v+(paired?0:.31),1.09,.084,paired?.245:.046,paired?.043:.192,dark);
+    const L=v+(paired?-.122:.287),R=v+(paired?.122:.333),U=r+.078,H=paired?1.133:1.282;
+    panel(U,R,U,L,1.09,H,dark);
+    panel(U,L,r,L,1.09,H,dark);
+    panel(r,R,U,R,1.09,H,dark);
+    face(P(U,L,H),P(r,L,H),P(r,R,H),P(U,R,H),[0,1,0],uv,lin(dark));
+    face(P(U,R,1.09),P(r,R,1.09),P(r,L,1.09),P(U,L,1.09),[0,-1,0],uv,lin(dark));
     prev=t;
     p(2.864,v-.81,1.83,.24,.149,.275,'#484538');
   }
