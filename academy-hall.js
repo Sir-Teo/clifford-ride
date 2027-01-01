@@ -733,7 +733,7 @@ function teachingForecourt(W,t){
   for(let j=1;j<t.floors;j++){
     const h=t.lo-y+j*3.6;
     // Pale tiles lift the whole ceiling. The sky probe has only lawn below.
-    block(0,h-.38,3.78,7.51,.321,7.59,[1.34,1.22,1.16]);
+    block(0,h-.38,3.78,7.51,.321,7.59,[1.3,1.23,1.2]);
     block(0,h-.214,7.48,7.43,1.037,.296,white);
     block(0,h+.794,7.48,7.46,.103,.343,plinth);
     block(0,h+.897,7.48,7.31,.059,.197,sash,'metal');
