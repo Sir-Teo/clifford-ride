@@ -4280,7 +4280,7 @@ function tick(dt,elapsed=dt){
     Math.abs(fx-292)<135&&Math.abs(fz+153)<126);
   finds?.update(dt,player,mode==='ride'&&!underground,time);avatar.root.visible=(!driving.active||boards.active)&&!lens.active&&(mode==='ride'||fly?.to==='ride');
   boards.update(dt,player);if(boards.active&&driving.active)avatar.update(0,0,0,0,0,dt);
-  boards.doors.seat(playerModel.root,driving.active&&!boards.active,driving.car);life.notice.car=driving.active;
+  boards.doors.seat(playerModel.root,driving.active&&!boards.active,driving.car,playerModel.halfWidth);life.notice.car=driving.active;
   traffic(dt,fx,fz);
   let fleet=veh;
   if(driving.actor){trafficList.length=0;trafficList.push(driving.actor);for(let i=0;i<veh.length;i++)trafficList.push(veh[i]);fleet=trafficList}

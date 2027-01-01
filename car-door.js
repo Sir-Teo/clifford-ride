@@ -209,14 +209,14 @@ export function carDoors(){
     g.dispose();
   }
   // Someone at the wheel, seen through the glass.
-  function seat(root,show,car,shirt){
+  function seat(root,show,car,width=.95,shirt){
     const cabin=root.count&&root.material.userData.cabin;
     if(!cabin)return false;
     // Called every frame. Only a change needs measuring.
     if(!show){cabin.sitter.value.w=0;cabin.who=null;return true}
     if(cabin.who===car&&cabin.sitter.value.w)return true;
     cabin.who=car;
-    cabin.sitter.value.set((car.halfWidth??.95)*.4,seatHeight(roofOf(root)),frontDoor(car.k).z0+.18,show?1:0);
+    cabin.sitter.value.set(width*.4,seatHeight(roofOf(root)),frontDoor(car.k).z0+.18,show?1:0);
     if(shirt)cabin.shirt.value.set(shirt);
     return true;
   }
