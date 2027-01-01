@@ -110,6 +110,7 @@ def tidy(d,im,id):
     p,z,t=d['p'],d['zone'],d['tri'];bone=d['j'][:,0];keep=np.ones(len(t),bool)
     for s in(1,-1):
         low=(z==2)&(p[:,0]*s>0);hem=np.percentile(p[low,1],1.5);skinleg=(z==0)&np.isin(bone,(14,15,16,18,19,20))&(p[:,0]*s>0)&(p[:,1]>hem+.012);keep&=~skinleg[t].all(1)
+        sock=(z==3)&(p[:,0]*s>0)&(p[:,1]>hem+.02);keep&=~sock[t].all(1)
     if id=='grandpa_he':
         l=sample(im,d['uv'],1)[:,:3].sum(1);keep&=~((z==1)&(l<60))[t].any(1)
     ey=p[d['eye']>.5];top=(ey[:,1].min()+ey[:,1].max())/2;keep&=~((z==6)&(p[:,1]<top-.003))[t].any(1);d['tri']=t[keep];return d

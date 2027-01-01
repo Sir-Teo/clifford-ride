@@ -69,8 +69,8 @@ export const habits={phone:.2,carry:.3,pram:.06,dog:.04,rain:.75,sun:.15};
 export function habit(o,w,sky,moving){
   const r=hash((o.i??0)*1.7+11),adult=!w.pupil;
   if(o.rider)return null;
-  if(adult&&sky.rain>.3&&r<habits.rain)return 'umbrella';
-  if(adult&&w.f&&sky.sun>.75&&hash((o.i??0)+71)<habits.sun)return 'umbrella';
+  if(adult&&!o.roof&&sky.rain>.3&&r<habits.rain)return 'umbrella';
+  if(adult&&!o.roof&&w.f&&sky.sun>.75&&hash((o.i??0)+71)<habits.sun)return 'umbrella';
   if(moving){
     if(!adult)return null;
     if(r<habits.pram&&w.age>24)return 'pram';
@@ -126,9 +126,11 @@ export function actFrame(o,w,t,am,sky){
   const row=frame[2]<.5?frame[0]:frame[1];
   if(o.since!=null){
     const k=(t-o.since)/FADE;
-    if(k<1&&k>=0){frame[0]=o.from;frame[1]=row;frame[2]=Math.max(.002,k*k*(3-2*k));frame[3]=sole;if(k>.5)o.row=row}
-    else{o.since=null;o.row=row}
-  }else o.row=row;
+    if(k<1&&k>=0){frame[0]=o.from;frame[1]=row;frame[2]=Math.max(.002,k*k*(3-2*k));frame[3]=sole;
+      // Halfway through, one object gives way to the next.
+      if(k>.5){o.row=row;o.had=o.prop}else o.prop=o.had??null;
+    }else{o.since=null;o.row=row;o.had=o.prop}
+  }else{o.row=row;o.had=o.prop}
   o.drawn=t;
   return frame;
 }
